@@ -1,3 +1,3 @@
-turn: orchestrator
+turn: teacher
 step: 00
-waiting_for: workshop/lessons/5-3.md and workshop/plan/5-3.md (orchestrator, step 00b), then the teacher confirms the plan
+waiting_for: the teacher confirms workshop/plan/5-3.md (or sends changes); then brief 01 (animations and deck 5.3) goes to the in-session implementer
