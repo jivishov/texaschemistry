@@ -1,3 +1,3 @@
-turn: orchestrator
+turn: teacher
 step: 00
-waiting_for: lessons/5-2.md and plan/5-2.md (orchestrator, step 00b); workshop for Unit 5 deck 5.2 on branch claude/blissful-faraday-u7wex6
+waiting_for: the teacher confirms plan/5-2.md (lesson sheet lessons/5-2.md); then the orchestrator writes brief 01 (animations and deck) and spawns the implementer
