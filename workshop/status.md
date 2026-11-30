@@ -1,3 +1,3 @@
-turn: teacher
-step: 00
-waiting_for: the teacher confirms workshop/plan/5-3.md (or sends changes); then brief 01 (animations and deck 5.3) goes to the in-session implementer
+turn: implementer
+step: 01
+waiting_for: reports/01-animations-and-deck.md (in-session implementer agent on brief 01: the six animations on the bench, then the 25-slide deck 5.3)
