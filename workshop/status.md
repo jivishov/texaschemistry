@@ -1,3 +1,3 @@
-turn: teacher
-step: 00
-waiting_for: the teacher confirms plan/5-2.md (lesson sheet lessons/5-2.md); then the orchestrator writes brief 01 (animations and deck) and spawns the implementer
+turn: implementer
+step: 01
+waiting_for: reports/01-animations-and-deck.md (in-session implementer agent on brief 01: the seven animations on the bench, then the 26-slide deck 5.2)
