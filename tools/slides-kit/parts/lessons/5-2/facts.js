@@ -59,8 +59,8 @@ function crystalCheck(m){const S=m.spheres||[],A=m.alphas||[],ro=m.ringOut||12.5
 //   ROW  each station's icon and word: centre lines within ROW px of each other, the icon beside the word (not over it), both inside
 //        the station by P;
 //   a mark that names boxes (apart) stays clear of them: the bridge arcs and the arrowhead below the stations, never across a border.
-// Distances are from the border's path to the drawing's box; TOL is rounding. Returns {fails, items, marks, boxes, rows, minM, minP, rowMax}.
-const INSIDE={M:16,P:10,ROW:4,TOL:.5};
+// Distances are from the border's path to the drawing's box; TOL is rounding (the records hold 0.1 px). Returns {fails, items, marks, boxes, rows, minM, minP, rowMax}.
+const INSIDE={M:16,P:10,ROW:4,TOL:.1};
 function insideCheck(L,B){const R=v=>Math.round(v*10)/10,txt=s=>{s=String(s);return s.length>30?s.slice(0,29)+'...':s};
   if(!L||!B||!L.panel)return {fails:['no record (meta().inside '+(L?'present':'missing')+', painter\'s record '+(B?'present':'missing')+')'],items:0,marks:0,boxes:0,rows:0,minM:null,minP:null,rowMax:null};
   const P0=L.panel,boxes=L.boxes||[],marks=L.marks||[],rows=L.rows||[],fails=[];

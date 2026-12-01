@@ -1,3 +1,3 @@
 turn: implementer
-step: 01c
-waiting_for: reports/01c-drawings-inside-boxes.md (in-session implementer agent on brief 01c: every drawing inside the borders of its box and of the panel, from the teacher's second remark)
+step: 01d
+waiting_for: reports/01d-bench-line-and-guides.md (in-session implementer agent on brief 01d: one bench line on slide 12 with a scale bar, clean guide lines on slide 2, padded outlines on slide 10)

@@ -52,9 +52,9 @@ function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Mat
 function lab(g,s,x,y,o){o=o||{};return g.chem(s,x,y,o.px||36,{align:o.align||'left',color:o.color||g.c('muted')})}
 function say(g,s,x,y,px,o){o=o||{};return g.chem(s,x,y,px,{align:o.align||'left',color:o.color||g.c('ink')})}
 /* a chip: the value inside a rounded box in its quantity's color; the text is drawn 1 px low and the box is centred on it, 11 px above
-   and below the text (brief 01c: a chip's text at least 10 px inside its box) */
-const chipW=(g,s,px)=>chemW(g,s,px||40)+36;
-function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,w=chipW(g,s,px),h=px+22,x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2,y0=y+1-h/2;
+   and below the text (brief 01c: a chip's text at least 10 px inside its box); o.pad, the side padding (default 18 px) */
+const chipW=(g,s,px,pad)=>chemW(g,s,px||40)+2*(pad||18);
+function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,w=chipW(g,s,px,o.pad),h=px+22,x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2,y0=y+1-h/2;
   g.rrect(x0,y0,w,h,14,D.mix(col,g.c('card'),.86),col,3);declare(g,'chip',s,x0,y0,w,h,3);g.chem(s,x0+w/2,y+1,px,{color:col});return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
 /* a wrong value: a chip in --bad with a strike line through its text */
 function struck(g,s,x,y,o){o=o||{};const b=chip(g,s,x,y,g.c('bad'),o),tw=chemW(g,s,o.px||40);g.line(b.x0+18-4,y+12,b.x0+18+tw+4,y-10,g.c('bad'),5);return b}
@@ -214,12 +214,13 @@ D.sim('tableCell',function(host){let ins=null;
       /* 90 carbon atoms of one size in a 10 × 9 grid, one in the darker shade (carbon-13) and ringed (brief 01a): naclUnit's ring-light
          weight (7 px, --warm) at 5 px outside the sphere, so it clears the sphere's outline and its "C", and its top stays below the
          "carbon-13" label; it is drawn after the grid, over the edges of the two neighbors it crosses (the grid is 1 px apart:
-         brief 01c, pitch 61 (was 62) and the labels 4 px lower, so the labels and the average line sit 16 px or more inside the panel) */
+         brief 01c, pitch 61 (was 62) and the labels 4 px lower, so the labels and the average line sit 16 px or more inside the panel;
+         the "carbon-13" label 4.5 px further left, as the ringed atom moved, so its arrow stays in the gap before "1.1%") */
       fade(g,p.iso,()=>{const R=30,pitch=61,gx=W/2-4.5*pitch,gy=100,dk=[9,0],A=[],RING={off:5,lw:7};
         for(let r=0;r<9;r++)for(let c=0;c<10;c++){const d=c===dk[0]&&r===dk[1];A.push({p:[c*pitch,-r*pitch,0],r:R,color:d?D.mix(CPK.C,'#000000',ISO_DK):CPK.C,label:'C',px:36,ringed:d})}
         const P=balls(g,A,[],gx,gy,1,{},st),q=P[A.findIndex(a=>a.ringed)],rr=q.r+RING.off;g.circle(q.x,q.y,rr,null,warm,RING.lw);
         const ly=40;lab(g,'carbon-12',gx-R,ly,{color:ink,px:40});g.line(gx,ly+22,gx,gy-R-6,mu,3);
-        const dx=gx+dk[0]*pitch,tip=q.y-rr-RING.lw/2+1;lab(g,'carbon-13: about '+ISO.pct+'%',W-20,ly,{color:ink,px:40,align:'right'});g.line(dx,ly+22,dx,tip-2,mu,3);arrowHead(g,dx,tip,Math.PI/2,mu,14);arrowHead(g,gx,gy-R-4,Math.PI/2,mu,14);
+        const dx=gx+dk[0]*pitch,tip=q.y-rr-RING.lw/2+1;lab(g,'carbon-13: about '+ISO.pct+'%',W-24.5,ly,{color:ink,px:40,align:'right'});g.line(dx,ly+22,dx,tip-2,mu,3);arrowHead(g,dx,tip,Math.PI/2,mu,14);arrowHead(g,gx,gy-R-4,Math.PI/2,mu,14);
         grid={n:A.length,dark:A.filter(a=>a.color!==CPK.C).length,sizes:new Set(A.map(a=>a.r)).size,shades:new Set(A.map(a=>a.color)).size,radius:R,
           ringed:A.filter(a=>a.ringed).map(a=>({dark:a.color!==CPK.C,col:Math.round(a.p[0]/pitch),row:Math.round(-a.p[1]/pitch)})),
           ring:{sphere:q.r,inner:rr-RING.lw/2,outer:rr+RING.lw/2,outline:q.r+1.5,lw:RING.lw,x0:q.x-rr-RING.lw/2,x1:q.x+rr+RING.lw/2,y0:q.y-rr-RING.lw/2,w:W,h:H,labelBottom:ly+20,arrowTip:tip}};
@@ -255,7 +256,7 @@ const FAM={
   NH4SO4:{f:'(NH4)2SO4',runs:[{box:'open'},{t:'('},{t:'N',el:'N'},{t:'H',el:'H'},{t:'4',sub:1},{t:')'},{box:'close'},{t:'2',ring:1},{t:'S',el:'S'},{t:'O',el:'O'},{t:'4',sub:1}],group:['N','H'],mult:{N:[1,2],H:[4,2]},
     wrong:[['one group only','NH4SO4'],['only N doubled','N2H4SO4']]},
   CaOH2:{f:'Ca(OH)2',runs:[{t:'Ca',el:'Ca'},{box:'open'},{t:'('},{t:'O',el:'O'},{t:'H',el:'H'},{t:')'},{box:'close'},{t:'2',ring:1}],group:['O','H']}};
-const WRONGM={NH4SO4:'114.10',N2H4SO4:'128.10'},CARD_H=169; /* CARD_H: the glucose card's height (brief 01c) */ /* checked against Mmil below (the reading's wrong totals) */
+const WRONGM={NH4SO4:'114.10',N2H4SO4:'128.10'},CARD_H=172; /* CARD_H: the glucose card's height (brief 01c) */ /* checked against Mmil below (the reading's wrong totals) */
 D.sim('molarBuilder',function(host){let ins=null;
   const st=stats(),z={fam:'O2',atom:0,mol:0,tbl:0,cnt:0,mul:0,prd:0,sum:0,res:0,pt:0,nm:0,wr:0,ion:0,arw:0,most:0,card:0,fy:130,fpx:72,ty:320};
   const P=(fam,o)=>Object.assign({},z,{fam},o);
@@ -316,7 +317,7 @@ D.sim('molarBuilder',function(host){let ins=null;
         chip(g,AM.O+' g/mol',c1,y+214,mu,{px:44,align:'center'});chip(g,Mshow('O2')+' g/mol',c2,y+214,mu,{px:44,align:'center'});
         say(g,'Name the particle.',W/2,y+340,44,{align:'center'})});
       /* the molecule (ball and stick) and its formula with the subscript ringed */
-      fade(g,p.mol,()=>{molecule(g,I,fam,F.mol==='co2'?232:210,140);const L=fLayout(g,F.runs,88);fDraw(g,L,Math.max(450,W-40-L.w),130,{st})});
+      fade(g,p.mol,()=>{molecule(g,I,fam,F.mol==='co2'?232:F.mol==='o2'?211:210,140); /* brief 01c: CO₂ 7 px and O₂ 1 px right (were 225, 210): their outer O 16 px or more inside the panel */const L=fLayout(g,F.runs,88);fDraw(g,L,Math.max(450,W-40-L.w),130,{st})});
       /* glucose: a formula card (no molecule drawing); brief 01c: the card 16 px inside the panel, the formula 18 px higher, so its ringed
          subscripts sit 10 px or more inside the card (was 184 tall at 16, 20, the formula at 138) */
       fade(g,p.card,()=>{g.rrect(21,21,W-42,CARD_H,20,g.c('card'),g.c('line'),3);declare(g,'card','glucose',21,21,W-42,CARD_H,3);st.add(CARD_H);lab(g,'glucose, a sugar',36,56,{color:ink,px:40});const L=fLayout(g,F.runs,72);fDraw(g,L,(W-L.w)/2,120,{st})});
@@ -567,7 +568,7 @@ D.sim('massMap',function(host){let ins=null;
       /* the three stations: grams, moles, particles (faded: Lesson 5.1) */
       const station=(i,title,col,val,name,icon,iw,faded)=>fade(g,faded?.42:1,()=>{const x=G.sx(i),cx=G.cx(i);g.rrect(x,G.top,G.cw,G.sh,22,D.mix(col,g.c('card'),.9),col,4);declare(g,'station',title,x,G.top,G.cw,G.sh,4);st.add(G.sh);
         const tw=chemW(g,title,40),hx=cx-(iw+10+tw)/2,ly=G.top+40,ib=icon(hx+iw/2,ly);say(g,title,hx+iw+10,ly,40,{color:col});row(g,title,ib,{x0:hx+iw+10,y0:ly-20,x1:hx+iw+10+tw,y1:ly+20});
-        if(val)chip(g,val,cx,G.top+106,col,{px:fitPx(g,val,G.cw-60,40,36),align:'center'});if(name)say(g,name,cx,G.top+166,fitPx(g,name,G.cw-24,36,36),{align:'center'})});
+        if(val)chip(g,val,cx,G.top+106,col,{px:fitPx(g,val,G.cw-50,40,36),pad:12,align:'center'}); /* brief 01c: 12 px side padding (was 18), so a 36 px value fits the station by P */if(name)say(g,name,cx,G.top+166,fitPx(g,name,G.cw-24,36,36),{align:'center'})});
       const gVal=X&&(giv==='g'&&p.gv>.5||rem==='g'&&p.re>.5)?(giv==='g'?X.given:X.res)+' g':p.one>.5?'':null,mVal=X&&(giv==='mol'&&p.gv>.5||rem==='mol'&&p.re>.5)?(giv==='mol'?X.given:X.res)+' mol':null;
       const nm=X?'of '+X.sub:null;
       /* the icons, each centred on (x, y): the balance 73 px wide, the mol badge 44, the particle dots 36 */
