@@ -4,7 +4,7 @@
 // more), nothing cut at the canvas edge, no live stage (the test-time instrumentation, and a still canvas at rest with motion on), the
 // still frame of every stage under reduced motion, and a tween on a stage change.
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/5-2/scratch-check.js
-const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),{facts,show,SHEET,WRONG,SYMBOLS,symbolCheck,paintedSymbols,crystalCheck,sameCount,symTxt}=require('./facts');
+const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),{facts,show,SHEET,WRONG,SYMBOLS,symbolCheck,paintedSymbols,crystalCheck,sameCount,symTxt,INSIDE,insideCheck}=require('./facts');
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
   /* the lesson sheet's molar masses and wrong values, computed from the formulas by the display rule */
@@ -43,6 +43,12 @@ const L=require('../../../audits/lib'),{instrument}=require('../../../audits/lay
       ok(`naclUnit:pair: the painter's record holds 27 sphere symbols; the picked-out pair's "+" and "−" found there (${pl.map(l=>l.text).sort().join(' ')}), neither under a disc painted after it`,
         sl.length===27&&pl.map(l=>l.text).sort().join()==='+,−'&&!under.length,{n:sl.length,found:pl.length,under:under.length})}
     else ok(`naclUnit:six: symbols in the painter's record ${pt?symTxt(pt.count):'none recorded'} (want + 1, − 6), none under a later disc`,pt&&sameCount(pt.count,{'+':1,'−':6})&&!pt.under.length,pt)}
+  /* brief 01c: every stage, the drawings inside the borders of their boxes (facts.js insideCheck, from meta().inside and the painter's
+     record): every label and shape, and every mark, at least M px inside the panel's border; every drawing in a declared box (station,
+     card, chip, table box, formula box, tray) at least P px inside it; each station's icon and word on one centre line */
+  for(const r of list){const v=await page.evaluate(([i,id])=>{Deck.go(i,0);const m=Deck.sims[id];m.redraw();return {ins:m.meta().inside,boxes:m.host.__boxes}},[r.i,r.host]);
+    const c=insideCheck(v.ins,v.boxes);
+    ok(`${r.sim}:${r.stage}: inside the borders: ${c.items} drawings and ${c.marks} marks ${INSIDE.M} px or more inside the panel (closest ${c.minM} px); ${c.boxes} boxes, their drawings ${INSIDE.P} px or more inside (closest ${c.minP} px)${c.rows?'; '+c.rows+' station rows, icon and word centre lines '+c.rowMax+' px apart':''}`,!c.fails.length,c.fails)}
   /* reduced motion: every stage is one still frame */
   let still=0;const moving=[];for(const r of list){await page.evaluate(i=>Deck.go(i,0),r.i);await L.wait(page,120);const a=await page.evaluate(id=>document.querySelector('#'+id+' canvas').toDataURL(),r.host);await L.wait(page,500);
     const b=await page.evaluate(id=>document.querySelector('#'+id+' canvas').toDataURL(),r.host);if(a===b)still++;else moving.push(r.sim+':'+r.stage)}

@@ -48,6 +48,43 @@ function crystalCheck(m){const S=m.spheres||[],A=m.alphas||[],ro=m.ringOut||12.5
   let ringGap=Infinity;S.filter(q=>q.ring).forEach(s=>S.forEach(q=>{if(q!==s)ringGap=Math.min(ringGap,Math.hypot(q.x-s.x,q.y-s.y)-q.r-s.r-ro)}));
   return {drawn:S.length,opaque:cnt(q=>q.alpha===1),mid:A.filter(a=>a>.01&&a<.99).length,hidden:A.filter(a=>a<=.01).length,ions:A.length,picked,
     rings:S.filter(q=>q.ring).map(q=>q.el).sort(),light:S.map(q=>q.light),ringGap:isFinite(ringGap)?Math.round(ringGap*10)/10:null}}
+// brief 01c: the drawings inside the borders of their boxes, on one paint. L is meta().inside (sims.html: the panel's border, the path
+// panel() strokes at 3 px; the declared boxes, each the path the painter strokes with its line width: stations, cards, chips, table boxes,
+// formula boxes, trays; each station's header row; marks, the lines and paths the painter's record misses), B the painter's record
+// (audits/layout.js instrument(): host.__boxes, every label box and shape box, strokes included). Rules (INSIDE):
+//   M    every recorded label and shape (the panel's own frame aside) and every mark lies at least M px inside the panel's border;
+//   P    every recorded label and shape whose centre lies in a declared box lies at least P px inside the innermost such box (the box's
+//        own frame, and a shape that encloses the box, aside): a station's icon, word, chip and substance line; a chip's text; a card's
+//        formula and rings; a table box's text;
+//   ROW  each station's icon and word: centre lines within ROW px of each other, the icon beside the word (not over it), both inside
+//        the station by P;
+//   a mark that names boxes (apart) stays clear of them: the bridge arcs and the arrowhead below the stations, never across a border.
+// Distances are from the border's path to the drawing's box; TOL is rounding. Returns {fails, items, marks, boxes, rows, minM, minP, rowMax}.
+const INSIDE={M:16,P:10,ROW:4,TOL:.5};
+function insideCheck(L,B){const R=v=>Math.round(v*10)/10,txt=s=>{s=String(s);return s.length>30?s.slice(0,29)+'...':s};
+  if(!L||!B||!L.panel)return {fails:['no record (meta().inside '+(L?'present':'missing')+', painter\'s record '+(B?'present':'missing')+')'],items:0,marks:0,boxes:0,rows:0,minM:null,minP:null,rowMax:null};
+  const P0=L.panel,boxes=L.boxes||[],marks=L.marks||[],rows=L.rows||[],fails=[];
+  const inner=(a,b)=>Math.min(a.x0-b.x0,a.y0-b.y0,b.x1-a.x1,b.y1-a.y1);
+  const side=(a,b)=>Object.entries({left:a.x0-b.x0,top:a.y0-b.y0,right:b.x1-a.x1,bottom:b.y1-a.y1}).sort((x,y)=>x[1]-y[1])[0][0];
+  const frame=(s,b)=>s.kind==='rrect'&&[s.x0-(b.x0-b.lw/2),s.y0-(b.y0-b.lw/2),s.x1-(b.x1+b.lw/2),s.y1-(b.y1+b.lw/2)].every(v=>Math.abs(v)<=1);
+  const encl=(a,b)=>a.x0<=b.x0&&a.y0<=b.y0&&a.x1>=b.x1&&a.y1>=b.y1,area=b=>(b.x1-b.x0)*(b.y1-b.y0);
+  const items=[...(B.labels||[]).map(l=>Object.assign({},l,{what:'label "'+txt(l.text)+'"'})),...(B.shapes||[]).map(s=>Object.assign({},s,{what:s.kind}))]
+    .filter(x=>!(x.kind==='rrect'&&encl(x,P0)));
+  let minM=Infinity,minP=Infinity,rowMax=0;
+  items.concat(marks.map(m=>Object.assign({},m,{what:'mark "'+m.name+'"'}))).forEach(x=>{const m=inner(x,P0);minM=Math.min(minM,m);
+    if(m<INSIDE.M-INSIDE.TOL)fails.push(`M: ${x.what} ${R(m)} px inside the panel (${side(x,P0)})`)});
+  items.forEach(x=>{const cx=(x.x0+x.x1)/2,cy=(x.y0+x.y1)/2;
+    const own=boxes.filter(b=>!frame(x,b)&&!encl(x,b)&&cx>=b.x0&&cx<=b.x1&&cy>=b.y0&&cy<=b.y1).sort((a,b)=>area(a)-area(b))[0];
+    if(!own)return;const m=inner(x,own);minP=Math.min(minP,m);
+    if(m<INSIDE.P-INSIDE.TOL)fails.push(`P: ${x.what} ${R(m)} px inside the ${own.kind} "${txt(own.name)}" (${side(x,own)})`)});
+  rows.forEach(r=>{const b=boxes.find(q=>q.kind==='station'&&q.name===r.box),d=Math.abs((r.icon.y0+r.icon.y1)/2-(r.word.y0+r.word.y1)/2);rowMax=Math.max(rowMax,d);
+    if(d>INSIDE.ROW)fails.push(`ROW: "${r.box}" icon and word centre lines ${R(d)} px apart`);
+    if(r.icon.x1>r.word.x0)fails.push(`ROW: "${r.box}" icon reaches ${R(r.icon.x1-r.word.x0)} px over its word`);
+    if(!b){fails.push(`ROW: no station "${r.box}"`);return}
+    [['icon',r.icon],['word',r.word]].forEach(([k,q])=>{const m=inner(q,b);minP=Math.min(minP,m);if(m<INSIDE.P-INSIDE.TOL)fails.push(`ROW: "${r.box}" ${k} ${R(m)} px inside its station (${side(q,b)})`)})});
+  marks.forEach(m=>(m.apart||[]).forEach(n=>{const b=boxes.find(q=>q.name===n);if(!b)return;const o={x0:b.x0-b.lw/2,y0:b.y0-b.lw/2,x1:b.x1+b.lw/2,y1:b.y1+b.lw/2};
+    if(m.x0<o.x1&&m.x1>o.x0&&m.y0<o.y1&&m.y1>o.y0)fails.push(`apart: mark "${m.name}" crosses the ${b.kind} "${n}" (${R(Math.min(o.y1-m.y0,m.y1-o.y0,o.x1-m.x0,m.x1-o.x0))} px)`)}));
+  return {fails,items:items.length,marks:marks.length,boxes:boxes.length,rows:rows.length,minM:isFinite(minM)?R(minM):null,minP:isFinite(minP)?R(minP):null,rowMax:R(rowMax)}}
 function famOk(m,f){const c=COMP[f],els=Object.keys(c),dec=e=>(AMS[e].split('.')[1]||'').length;
   return els.every(e=>m.counts[e]===c[e]&&m.masses[e]===AMS[e]&&m.products[e]===(c[e]*Math.round(AM[e]*1000)/1000).toFixed(dec(e)))&&Object.keys(m.counts).length===els.length&&
     m.sum===M(f).toFixed(3)&&m.result===show(f)+' g/mol'}
@@ -164,4 +201,4 @@ function facts(sim,stage,m){const out=[],ok=(n,p,i)=>out.push([`${sim} ${stage}:
       if(/\/result$/.test(stage))ok(`${r} of ${sub}: the printed division reproduces it from the printed molar mass, and the result names its substance`,m.result===r+' of '+sub&&(+calc.toPrecision(sf(r.split(' ')[0]))).toString()===String(+r.split(' ')[0])&&m.reproduces&&!!m.check);
       if(stage==='O2m/result')ok('3.00 mol × 32.00 g/mol = 96.0 g; × 15.999 = 48.0 g flagged (O atoms, half as much)',m.check==='3.00 mol × 32.00 g/mol = 96.0 g'&&m.wrong&&m.wrong.flagged&&m.wrong.value==='48.0 g'&&m.wrong.computed==='48.0'&&(3.00*15.999).toFixed(1)==='48.0',m.wrong)}}
   return out}
-module.exports={AM,AMS,COMP,M,show,SHEET,WRONG,SYMBOLS,symbolCheck,paintedSymbols,crystalCheck,sameCount,symTxt,facts,near};
+module.exports={AM,AMS,COMP,M,show,SHEET,WRONG,SYMBOLS,symbolCheck,paintedSymbols,crystalCheck,sameCount,symTxt,facts,near,INSIDE,insideCheck};

@@ -3,7 +3,7 @@
 // asserts), the label and shape floors of every placed instance, the animation on screen with each check, every molar mass and every
 // printed division in the slides' text recomputed, and the deck's text facts.
 const L=require('../../../audits/lib'); // DECK and OUT from the environment (suite.py)
-const fs=require('fs'),path=require('path'),{facts,show,M,SHEET,near,symbolCheck,paintedSymbols,crystalCheck,sameCount,symTxt}=require('./facts');
+const fs=require('fs'),path=require('path'),{facts,show,M,SHEET,near,symbolCheck,paintedSymbols,crystalCheck,sameCount,symTxt,INSIDE,insideCheck}=require('./facts');
 const {instrument}=require('../../../audits/layout'); // the painter's record of label and disc boxes (brief 01a: the symbols on slide 10's ions)
 const sf=r=>r.replace(/,/g,'').replace(/^0\.0*/,'').replace('.','').length,num=s=>+String(s).replace(/,/g,'');
 (async()=>{
@@ -63,6 +63,20 @@ const sf=r=>r.replace(/,/g,'').replace(/^0\.0*/,'').replace('.','').length,num=s
     const [c10,c11]=cv.map(a=>({on:a.slice(0,-1),n:a[a.length-1]}));
     ok(`slide 10: the caption on every frame (${c10.on.length} of ${c10.n})`,c10.on.length===c10.n,c10);
     ok(`slide 11: the caption on frames 3 and 4 only (on: ${c11.on.join(', ')})`,c11.on.join()==='3,4',c11)}
+  /* brief 01c: every frame of the deck that draws a canvas, the drawings inside the borders of their boxes (facts.js insideCheck, from
+     meta().inside and the painter's record, measured with reduced motion so every stage is at rest): every label, shape and mark at least
+     M px inside the panel's border; every drawing in a declared box at least P px inside it; each station's icon and word on one centre
+     line. One line per slide that holds an animation, naming its frames and the closest margin and padding */
+  {const rm=await L.open({browser,reduced:true,init:instrument});
+    const fr=await rm.page.evaluate(()=>{const out=[];Deck.slides.forEach((S,s)=>S.frames.forEach((x,f)=>{Deck.go(s,f);
+      S.el.querySelectorAll('.sim[data-sim]').forEach(h=>{const m=Deck.sims[h.id],cs=getComputedStyle(h),r=h.getBoundingClientRect();if(!m||cs.visibility!=='visible'||cs.display==='none'||!r.width||!r.height)return;
+        m.redraw();out.push({s,f,sid:S.id,host:h.id,sim:h.dataset.sim,stage:m.get(),ins:m.meta().inside,boxes:h.__boxes})})}));return out});
+    const by={};fr.forEach(x=>{(by[x.sid]=by[x.sid]||[]).push(Object.assign(x,{c:insideCheck(x.ins,x.boxes)}))});
+    Object.entries(by).forEach(([sid,X])=>{const bad=X.filter(x=>x.c.fails.length),mn=k=>Math.min(...X.map(x=>x.c[k]).filter(v=>v!=null)),rw=X.filter(x=>x.c.rows);
+      ok(`slide ${+sid.slice(1)} ${X[0].sim}: inside the borders on frames ${X.map(x=>x.f).join(', ')}: drawings ${INSIDE.M} px or more inside the panel (closest ${mn('minM')} px), ${INSIDE.P} px or more inside their boxes (closest ${mn('minP')} px)${rw.length?', station icons on their word\'s centre line (within '+Math.max(...rw.map(x=>x.c.rowMax))+' px)':''}`,
+        !bad.length,bad.map(x=>'f'+x.f+' '+x.stage+': '+x.c.fails.join('; ')))});
+    ok(`inside the borders: ${fr.length} frames with a canvas checked on ${Object.keys(by).length} slides`,fr.length>=100&&Object.keys(by).length>=13,{frames:fr.length,slides:Object.keys(by)});
+    errors.push(...rm.errors)}
   /* text facts */
   const T=await page.evaluate(()=>{const c=e=>{if(!e)return null;const k=e.cloneNode(true);k.querySelectorAll('br').forEach(x=>x.replaceWith(' '));return k.textContent.replace(/\s+/g,' ').trim()},t=id=>c(document.querySelector('[id="'+id+'"],[data-b="'+id+'"]'));
     const slideText=[...document.querySelectorAll('.slide')].map(S=>{const k=S.cloneNode(true);k.querySelectorAll('.notes,script').forEach(n=>n.remove());k.querySelectorAll('br').forEach(x=>x.replaceWith(' '));return {id:S.id,text:k.textContent.replace(/\s+/g,' ')}});
