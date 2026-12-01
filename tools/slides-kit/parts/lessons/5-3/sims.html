@@ -379,7 +379,7 @@ D.sim('diamondStone',function(host){
       if(n===3)out.push(part('cap3','',()=>{say(g,'each atom bonds to',RX,190,44);say(g,'four others',RX,246,44);chip(g,XTAL.bonds+' bonds',RX,320,warm,{px:40,align:'left'})},['each atom bonds to four others',RX-10,150,W-12,350]));
       if(n===4){out.push(part('cellchips','',()=>{say(g,'the cell',RX,96,44,{color:ink});chip(g,'edge '+XTAL.a+' pm',RX,170,ink,{px:40,align:'left'});chip(g,XTAL.perCell+' atoms per cell',RX,250,e,{px:40,align:'left'});
           lab(g,'corner and face atoms',RX,320,{px:36,color:ink});lab(g,'are shared',RX,364,{px:36,color:ink})},['the cell: edge and atoms',RX-10,60,W-12,390]))}
-      if(n===5)out.push(part('across','',()=>{const tx=760;stoneTop(g,tx+70,150,Dp,st);say(g,'about 18 million',tx,280,44);say(g,'cells across',tx,336,44)},['about 18 million cells across',tx-10,80,W-12,370]))}
+      const tx=760;if(n===5)out.push(part('across','',()=>{stoneTop(g,tx+70,150,Dp,st);say(g,'about 18 million',tx,280,44);say(g,'cells across',tx,336,44)},['about 18 million cells across',tx-10,80,W-12,370]))}
     return out}
   /* the cell's edge, measured along its front lower edge (as sims-51's cube) */
   const base=sceneSim(host,{stages:ST,dur:{scale:700,count:800,crystal:900,four:800,cell:800,across:800},live:s=>s==='crystal',bg:(g,I)=>panel(g,I,band),
@@ -474,7 +474,7 @@ D.sim('sizeLine',function(host){
     const ws=DEC.map(l=>chemW(g,l.t,36)),cxs=DEC.map((l,i)=>clamp(X(l.e),14+ws[i]/2,W-14-ws[i]/2)),two=DEC.some((l,i)=>i&&cxs[i]-cxs[i-1]<(ws[i]+ws[i-1])/2+10);
     const decY=i=>LY-72-(two&&i%2?42:0),moleY=LY+72,chipY=LY+150;
     if(S.zones)out.push(part('zones',S.lit||'',()=>{const c=g.ctx;Object.entries(ZONE).forEach(([k,[a,b]])=>{c.save();c.globalAlpha=S.lit&&S.lit!==k?.45:1;c.fillStyle=tint[k];c.fillRect(X(a),12,X(b)-X(a),H-24);c.restore()});
-      const tags={g:'mass',m:'moles',n:'particles'};Object.entries(ZONE).forEach(([k,[a,b]])=>{const w=chemW(g,tags[k],36);say(g,tags[k],clamp((X(a)+X(b))/2,16+w/2,W-16-w/2),24,36,{align:'center',color:col[k]})})},['the zones',X(-26),4,X(28),48]));
+      const tags={g:'mass',m:'moles',n:'particles'};Object.entries(ZONE).forEach(([k,[a,b]])=>{const w=chemW(g,tags[k],36);say(g,tags[k],clamp((X(a)+X(b))/2,16+w/2,W-16-w/2),24,36,{align:'center',color:col[k]})})},null));
     if(S.zones)[['g','the mass zone'],['m','the moles zone'],['n','the particle zone']].forEach(([k,l])=>{const [a,b]=ZONE[k];out.push(part('zu'+k,'',()=>{},[l,X(a)-30,4,X(b)+30,H-8]))});
     out.push(part('axis','',()=>{const c=g.ctx;g.line(G.x0-8,LY,G.x1+8,LY,ink,8);for(let e=-30;e<=50;e++){const M=e%10===0;g.line(X(e),LY-(M?44:30),X(e),LY+(M?44:30),M?ink:mu,M?4:2)}
       DEC.forEach((l,i)=>say(g,l.t,cxs[i],decY(i),36,{align:'center'}));

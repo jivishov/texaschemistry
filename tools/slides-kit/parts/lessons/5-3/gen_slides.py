@@ -35,10 +35,10 @@ def optli(p, opts, right, fb):
         g = f' data-ok="{1 if l == right else 0}" data-fb="{H.escape(f, quote=True)}"' if f is not None else ''
         out += f'<li class="opt" id="{p}-{l.lower()}"{g}><b>{l}</b><span>{t}</span></li>'
     return out
-def check(p, q, opts, col, ans, right, fb, extra=''):
+def check(p, q, opts, col, ans, right, fb, extra='', cc=''):
     # fb: one feedback line per option (the right option gets its reason); a mouse click shows it under the options
     L = 'col' if col else 'row'
-    return f'''      <div class="card check" id="{p}-check" data-label="check">
+    return f'''      <div class="card check{cc}" id="{p}-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">{q}</p>
         <ol class="opts{' col1' if L == 'col' else ''}{extra}" data-lay="{L}">{optli(p, opts, right, fb)}</ol>
@@ -214,7 +214,7 @@ S.append(slide('s07','t-concept cw c46','Let the units decide','Grams and partic
 {card('s07-rule','Rule','Put the unit you want to cancel on the bottom. Check the units left.','rule','rule reg')}
 {check('s07','Which setup finds the number of molecules in 5.00&nbsp;g of sucrose?',opt7,True,
   'Grams cancel, then moles cancel: '+sci('8.80','21')+' molecules.','A',
-  ['Grams cancel, then moles. Only molecules are left.','Grams sit on top of the first factor. They do not cancel.','The second factor is upside down. Moles do not cancel.'],' setups')}
+  ['Grams cancel, then moles. Only molecules are left.','Grams sit on top of the first factor. They do not cancel.','The second factor is upside down. Moles do not cancel.'],' setups',' tight')}
     </div>''',
  'The reading: "If the units left at the end are the units the question asks for, the setup is right, even before you calculate." The blueprint\'s first two misconceptions: Avogadro\'s number alone goes straight from grams to atoms; grams to particles multiplies by the molar mass. "Before you read" statement 1 (you can turn grams into atoms with a single conversion factor): agree, once you build it. Items u53-r1, u53-r5. <b>Honors (notes only, never assessed).</b> The combined factor written as one number: 6.022 × 10²³ ÷ 12.011 g = 5.014 × 10²² carbon atoms per gram; 0.200 g × 5.014 × 10²² atoms/g = 1.00 × 10²² atoms. It is still the path through the mole, so the course writes the two steps separately.',
  [dict(show='s07-c0',stage='s07-sim:C/result',focus='s07-sim',note='The right setup from slide 6. Point at the struck units: grams, then moles.'),
@@ -362,7 +362,7 @@ S.append(slide('s13','t-turn two','Warm-up','Warm-up, period 2','Reading §5.3.1
       <div class="card"><p>Answer in your notebook.</p></div>
       <div class="timer"></div>
     </div>
-    <table class="tbl fill" id="s13-tbl">
+    <table class="tbl fill wu" id="s13-tbl">
       <thead><tr><th>Question</th><th>Answer</th></tr></thead>
       <tbody>
         <tr><td>A calculator screen shows <span class="nw">2.99E-23</span>.<br>What number is that?</td><td class="slot"><span data-b="s13-a1" data-label="answer 1">{sci('2.99','−23')}: less than 1.<br>One water molecule's mass in grams.</span></td></tr>
@@ -408,7 +408,7 @@ S.append(slide('s15','t-concept','Divide or multiply?','Checking answers','Readi
 {card('s15-rule','Rule','Moles to particles: multiply by '+NA+'. A count below 1 means a division went the wrong way.','rule','rule reg')}
 {check('s15','A student finds '+sci('1.66','−24')+' atoms in 12.0&nbsp;g of carbon. What went wrong?',['divided by '+NA+' instead of multiplying','should have multiplied by 12.011','nothing: atoms are tiny, so the count is small'],True,
   '12.0&nbsp;g is about one mole: '+sci('6.02','23')+' atoms.','A',
-  ['A count below 1 means a division went the wrong way.','Dividing by 12.011 g/mol was right. The second step was wrong.','Each atom is tiny, so the count is enormous.'])}
+  ['A count below 1 means a division went the wrong way.','Dividing by 12.011 g/mol was right. The second step was wrong.','Each atom is tiny, so the count is enormous.'],'',' c36')}
     </div>''',
  'Objective 5.3.2\'s other error: dividing where you should multiply. The size of the answer catches it at once (§5.3.2): dividing by Avogadro\'s number gives a count far smaller than 1, such as 2.77 × 10⁻²⁶ atoms, "which cannot be right for a sample you can see". Slide 17 adds the other three checks. Item u53-r7.',
  [dict(show='s15-c0',stage='s15-sim:line',focus='s15-sim',note='A number line in powers of ten: each tick is ten times the one before. The marks: 1, and one mole, 6.022 × 10²³. Left of 1 means less than one.'),
