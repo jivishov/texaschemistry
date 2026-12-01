@@ -1,3 +1,3 @@
-turn: implementer
+turn: teacher
 step: 01a
-waiting_for: reports/01a-teacher-fixes.md (in-session implementer agent on brief 01a: the teacher's four remarks and review 01 F1 to F4)
+waiting_for: the teacher checks the fixed deck 5.3 (60cbc58e…) and answers one question (the diamond cell seen almost face-on); then step 02 (final: blueprint numbers, both themes, the zoom matrix, two small carried items)
