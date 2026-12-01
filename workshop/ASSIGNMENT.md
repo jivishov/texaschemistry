@@ -5,7 +5,7 @@ lessons: 5.3                    # one lesson in the start message ("unit 5, less
 mode: in-session, lean          # the orchestrator spawns the implementer as an in-session agent (Opus 5.5) per step; PROTOCOL.md Lean mode
 base: main                      # main at a2a7414 (pull request 2 merged): the reference decks, the generalized kit, workshop/ and the accepted 5.1 deck are all on main
 branch: ccr-e6d1acdf-l1b2cm     # the workshop branch (judgment call 1); created from main at a2a7414
-pull request: none yet (judgment call 2)
+pull request: #5 (https://github.com/jivishov/texaschemistry/pull/5), opened on the teacher's go-ahead after #3 merged
 reference decks: unit5/slides-5-1.html (the newest accepted deck of the unit, the first reference in lean mode; md5 f5bdd830591d8d23583af5409ad4dc98, 255,203 bytes), unit4/slides-4-1.html (md5 ebd342f1ee0e11c47157141cf3b2a59b), unit4/slides-4-2.html (md5 c3fa219a806963f9a66c3baf643153f4). The rebuilt 4.3 to 4.5 decks on main are not in the kit's registry and are not opened in this workshop. The 5.2 deck of pull request #3 is not on the base and is not reference.
 effort: build extra-high, fix high
 periods per lesson: 5.3 → 2 (blueprint lesson map)
