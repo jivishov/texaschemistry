@@ -349,14 +349,22 @@ D.sim('molarBuilder',function(host){
 });
 
 /* ---------- 4. naclUnit: 3D NaCl (5.1's naclCrystal), the marked pair, six neighbors, the electron hop of 4.1's ionHop, 58.44 g/mol ----------
-   stages: crystal, pair, six, atoms, hop, mass. The crystal turns while its stages tween (yaw per stage) and holds a fixed view at rest. */
+   stages: crystal, pair, six, atoms, hop, mass. The crystal turns while its stages tween (yaw per stage) and holds a fixed view at rest.
+   Brief 01b: every ion on the crystal stages is opaque and shaded. On pair the 25 ions not picked out keep their ion colors mixed LIGHT
+   (50%) toward the panel color; the picked-out Na⁺ and Cl⁻ keep full color and rings (at yaw −0.45 they are the two nearest ions: no
+   other sphere covers them). On six the 20 other ions fade out; the central Na⁺ and its six Cl⁻ keep their true radii (102 and 181 pm,
+   the lattice's scale) and their positions are spread from the centre by SPREAD, in SVIEW (a three-quarter view a little off the cube's body
+   diagonal, so the front and back Cl⁻ differ in depth; from it no sphere covers another); thin --muted lines join the Na⁺ to each Cl⁻ and only the Na⁺ is ringed. */
+const LIGHT=.5,SPREAD=1.9,SVIEW={yaw:-.68,pitch:.55,cy:262},RING_OUT=9+3.5; /* D.spheres draws a ring 9 px outside the sphere, 7 px wide */
 D.sim('naclUnit',function(host){
   const st=stats(),S=NACL_A/2,ions=[];
   for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const d=Math.abs(x)+Math.abs(y)+Math.abs(z);
     ions.push({p:[x,y,z],cat:((x+y+z)%2+2)%2===0,pair:(x===1&&y===1&&z===1)||(x===0&&y===1&&z===1),center:d===0,nb:d===1})}
-  const b={cr:1,yaw:-.6,pair:0,six:0,at:0,hop:0,ion:0,cap:0,sum:0};
-  const params={crystal:{...b},pair:{...b,yaw:-.45,pair:1},six:{...b,yaw:-.3,six:1},atoms:{...b,yaw:-.3,cr:0,at:1},hop:{...b,yaw:-.3,cr:0,at:1,hop:1,ion:1,cap:1},mass:{...b,yaw:-.3,cr:0,at:1,hop:1,ion:1,sum:1}};
-  const sc=104;
+  const b={cr:1,yaw:-.6,pitch:.4,cy:240,pair:0,six:0,at:0,hop:0,ion:0,cap:0,sum:0};
+  const params={crystal:{...b},pair:{...b,yaw:-.45,pair:1},six:{...b,...SVIEW,six:1},atoms:{...b,yaw:-.3,cr:0,at:1},hop:{...b,yaw:-.3,cr:0,at:1,hop:1,ion:1,cap:1},mass:{...b,yaw:-.3,cr:0,at:1,hop:1,ion:1,sum:1}};
+  const sc=104,SPREAD_LAB='pulled apart to see inside';
+  /* the crystal's spheres in the last paint (brief 01b): sphRec's records with the ion, picked out, ring, lightening and alpha; every ion's alpha */
+  let crys=null;
   /* the inset: 4.1's ionHop "flat" picture (Na atom 186 pm, Cl atom 99 pm, outer-shell dots; the electron hops; Na⁺ 102 pm, Cl⁻ 181 pm) */
   const geo=(w,h,ion)=>{const R=Math.min(w*.2,h*.25),cx=w/2,cy=196,rNa=R*lerp(1,R_NAP/R_NA,ion),rCl=R*lerp(R_CL/R_NA,R_CLM/R_NA,ion),dS=w*.46;return {R,cx,cy,rNa,rCl,nx:cx-dS/2,clx:cx+dS/2}};
   function inset(g,p,w,h){const ctx=g.ctx,q=geo(w,h,p.ion),slide=g.c('slide'),cNa=D.mix(g.c('metal'),g.c('cat'),p.ion),cCl=D.mix(g.c('nonmetal'),g.c('an'),p.ion);
@@ -370,25 +378,40 @@ D.sim('naclUnit',function(host){
     if(p.ion>.01)fade(g,p.ion,()=>{const k=Math.SQRT1_2;g.badge(q.nx-q.rNa*k-34,q.cy-q.rNa*k-34,'+',g.c('cat'),34);g.badge(q.clx+q.rCl*k+34,q.cy-q.rCl*k-34,'−',g.c('an'),34);st.add(68)});
     return q}
   return D.canvasSim(host,{stages:['crystal','pair','six','atoms','hop','mass'],params,dur:{crystal:700,pair:800,six:800,atoms:800,hop:900,mass:700},
-    draw(g,p,I){st.reset();panel(g,I);const W=I.w,H=I.h,e=g.c('e'),mu=g.c('muted'),ink=g.c('ink');
-      fade(g,p.cr,()=>{const atoms=ions.map(o=>{const lit=p.pair*(o.pair?1:0)+p.six*(o.center||o.nb?1:0),dim=Math.max(p.pair,p.six);
-          return {p:o.p,r:(o.cat?R_NAP:R_CLM)/S,color:o.cat?g.c('cat'):g.c('an'),label:o.cat?'+':'−',labelPx:48,alpha:lit>.5?(o.nb?1-.3*p.six:1):1-.86*dim,ring:lit>.5}});
-        const P=D.spheres(g,{atoms},{cx:W/2,cy:240,scale:sc,yaw:p.yaw,pitch:.4,dist:30,fog:.18,minLabel:36});P.forEach(q=>st.add(2*q.r));
+    draw(g,p,I){st.reset();panel(g,I);crys=null;const W=I.w,H=I.h,e=g.c('e'),mu=g.c('muted'),ink=g.c('ink');
+      fade(g,p.cr,()=>{const pc=D.mix(g.c('card'),g.c('slide'),.5),k=lerp(1,SPREAD,p.six),ci=ions.findIndex(o=>o.center);
+        const atoms=ions.map(o=>{const six=o.center||o.nb,light=LIGHT*clamp(p.pair*(o.pair?0:1)+p.six*(six?0:1),0,1),col=o.cat?g.c('cat'):g.c('an');
+          return {p:six?o.p.map(v=>v*k):o.p,r:(o.cat?R_NAP:R_CLM)/S,color:light>.001?D.mix(col,pc,light):col,label:o.cat?'+':'−',labelPx:48,alpha:six?1:1-p.six,
+            ring:(p.pair>.5&&o.pair)||(p.six>.5&&o.center),ion:o.cat?'Na⁺':'Cl⁻',pick:(p.pair>.5&&o.pair)||(p.six>.5&&six),light:+light.toFixed(3)}});
+        const lines=p.six>.01?ions.map((o,i)=>o.nb?{a:ci,b:i,w:.03,alpha:p.six}:null).filter(Boolean):[];
+        const P=D.spheres(g,{atoms,lines},{cx:W/2,cy:p.cy,scale:sc,yaw:p.yaw,pitch:p.pitch,dist:30,fog:.18,minLabel:36});P.forEach(q=>st.add(2*q.r));
+        const V=P.filter(q=>q.r>10&&(q.a.alpha==null||q.a.alpha>.01));
+        crys={spheres:sphRec(g,P,1).map((s,i)=>Object.assign(s,{el:V[i].a.ion,pick:!!V[i].a.pick,ring:!!V[i].a.ring,light:V[i].a.light,alpha:V[i].a.alpha,pm:Math.round(V[i].a.r*S),at:V[i].a.p.map(v=>Math.round(v*S))})),
+          alphas:P.map(q=>+q.a.alpha.toFixed(3)),lines:lines.map(l=>{const A=P[l.a],B=P[l.b];return +(Math.hypot(A.x-B.x,A.y-B.y)-A.r-RING_OUT-B.r).toFixed(1)})};
         const y=H-86;
         fade(g,1-p.pair-p.six,()=>say(g,'a crystal lattice of ions, no molecules',W/2,y,fitPx(g,'a crystal lattice of ions, no molecules',W-40,40,36),{align:'center'}));
         fade(g,p.pair,()=>chip(g,'one formula unit: one Na^+ and one Cl^−',W/2,y,e,{px:fitPx(g,'one formula unit: one Na^+ and one Cl^−',W-70,40,36),align:'center'}));
-        fade(g,p.six,()=>say(g,'six neighbors of the other kind',W/2,y,40,{align:'center'}))});
+        fade(g,p.six,()=>{say(g,'six neighbors of the other kind',W/2,y,40,{align:'center'});lab(g,SPREAD_LAB,W/2,H-36,{align:'center'})})});
       fade(g,p.at,()=>{g.rrect(12,12,W-24,H-24-(p.sum>.5?0:0),22,g.c('card'),g.c('line'),3);const q=inset(g,p,W,H);
         fade(g,1-p.hop,()=>{say(g,'one Na atom',q.nx,q.cy+q.R+58,40,{align:'center'});say(g,'one Cl atom',q.clx,q.cy+q.R+58,40,{align:'center'})});
         fade(g,p.cap*(1-p.sum),()=>{say(g,'The electron moves.',W/2,H-150,44,{align:'center'});say(g,'The total mass stays.',W/2,H-90,44,{align:'center'})});
         fade(g,p.sum,()=>{const s='Na '+AM.Na+' + Cl '+AM.Cl+' =',w=chemW(g,s,40),r=Mshow('NaCl')+' g/mol',x0=(W-w-14-chipW(g,r,40))/2;say(g,s,x0,H-160,40);chip(g,r,x0+w+14,H-160,mu,{px:40,align:'left'});
           chip(g,'per formula unit',W/2,H-80,ink,{px:40,align:'center'})})});
     },
-    units:(p,I)=>{const W=I.w,H=I.h;if(p.cr>.5){const out=[unit(W/2-260,20,520,440,'the crystal')];out.push(unit(12,H-130,W-24,90,p.pair>.5?'one formula unit':p.six>.5?'six neighbors':'a crystal lattice of ions'));
+    units:(p,I)=>{const W=I.w,H=I.h;if(p.cr>.5){const out=[p.six>.5?unit(W/2-260,10,520,486,'the crystal'):unit(W/2-260,20,520,440,'the crystal')];
+        out.push(p.six>.5?unit(12,H-130,W-24,126,'six neighbors'):unit(12,H-130,W-24,90,p.pair>.5?'one formula unit':'a crystal lattice of ions'));
         if(p.pair>.5)out.push(unit(W/2-30,40,320,240,'the marked pair'));return out}
       const out=[unit(20,20,W-40,370,p.ion>.5?'Na⁺ and Cl⁻':'one Na atom and one Cl atom')];if(p.cap>.5&&p.sum<.5)out.push(unit(12,H-190,W-24,150,'the electron moves'));if(p.sum>.5)out.push(unit(12,H-200,W-24,80,'the sum'),unit(12,H-120,W-24,80,'per formula unit'));return out},
     meta:(p,s,I)=>{const q0=geo(I.w,I.h,0),q1=geo(I.w,I.h,1);return {stage:s,radii:{Na:R_NA,Cl:R_CL,NaIon:R_NAP,ClIon:R_CLM},drawn:{Na:q0.rNa,Cl:q0.rCl,NaIon:q1.rNa,ClIon:q1.rCl},cell:NACL_A,
-      ions:ions.length,crystal:p.cr>.5,lit:p.pair>.5?ions.filter(o=>o.pair).map(o=>o.cat?'Na⁺':'Cl⁻').sort():p.six>.5?ions.filter(o=>o.center||o.nb).map(o=>o.cat?'Na⁺':'Cl⁻'):[],
+      ions:ions.length,crystal:p.cr>.5,
+      /* brief 01b: the crystal's spheres as drawn (crystal stages): ion, projected centre, radius, depth, symbol box, picked out, ring, lightening,
+         alpha; every ion's alpha; the visible length of each Na⁺–Cl⁻ line (px, outside the Na⁺ ring and the Cl⁻ disc); the symbols a reader can
+         see (symbolsSeen); the lightening, the spread factor and the view */
+      spheres:p.cr>.5&&crys?crys.spheres.map(q=>Object.assign({},q)):[],alphas:p.cr>.5&&crys?crys.alphas.slice():[],lines:p.cr>.5&&crys?crys.lines.slice():[],
+      symbols:p.cr>.5&&crys?symbolsSeen(crys.spheres).count:{},hiddenSymbols:p.cr>.5&&crys?symbolsSeen(crys.spheres).hidden:[],
+      symbolClearance:p.cr>.5&&crys?symbolsSeen(crys.spheres).clearance:null,sphereGap:p.cr>.5&&crys?symbolsSeen(crys.spheres).gap:null,
+      lighten:LIGHT,spread:SPREAD,spreadNow:p.six>.5?SPREAD:1,view:{yaw:p.yaw,pitch:p.pitch},ringOut:RING_OUT,label:p.six>.5&&p.cr>.5?SPREAD_LAB:null,
+      lit:p.pair>.5?ions.filter(o=>o.pair).map(o=>o.cat?'Na⁺':'Cl⁻').sort():p.six>.5?ions.filter(o=>o.center||o.nb).map(o=>o.cat?'Na⁺':'Cl⁻'):[],
       neighbors:ions.filter(o=>o.nb).length,neighborsAreAnions:ions.filter(o=>o.nb).every(o=>!o.cat),centerIsCation:ions.find(o=>o.center).cat,
       inset:p.at>.5,atoms:p.at>.5&&p.hop<.5?['Na atom','Cl atom']:p.at>.5?['Na⁺','Cl⁻']:[],electron:{from:'Na atom',to:'Cl atom',fromIon:false,hopped:p.hop>.5},donor:'Na atom',acceptor:'Cl atom',
       caption:p.cap>.5&&p.sum<.5?'The electron moves. The total mass stays.':null,sum:p.sum>.5?{Na:AM.Na,Cl:AM.Cl,total:Mshow('NaCl'),computed:two(mil('Na')+mil('Cl')),per:'formula unit'}:null,minShape:st.min}}});

@@ -35,6 +35,19 @@ function symbolCheck(S){const out={count:{},centreIn:[],boxIn:[],gap:Infinity};
     const hit=near.some(q=>{const nx=Math.min(Math.max(q.x,s.lx-s.lw/2),s.lx+s.lw/2),ny=Math.min(Math.max(q.y,s.ly-s.lh/2),s.ly+s.lh/2);return Math.hypot(nx-q.x,ny-q.y)<q.r});
     if(hit)out.boxIn.push(s.el);else out.count[s.el]=(out.count[s.el]||0)+1});
   return out}
+// brief 01b: the NaCl crystal stages, recomputed from the spheres meta() reports (ion el, centre x, y, radius r, depth z, symbol box, pick:
+// picked out, ring, light: the mix toward the panel color, alpha, pm: the scene radius in pm, at: the scene position in pm) and every ion's
+// alpha. drawn, opaque (alpha 1), mid (an alpha between 0.01 and 0.99), hidden (alpha 0.01 or less); for each picked-out sphere, its symbol
+// box clear of every nearer disc and cover, the smallest gap (px) between a nearer sphere that is not picked out and
+// its disc and ring (null: no such sphere; negative: that sphere covers it); ringGap, the smallest gap (px) between a ring's outer
+// edge and another sphere's disc (negative: the ring is covered or crosses it)
+const boxClear=(s,q)=>{const nx=Math.min(Math.max(q.x,s.lx-s.lw/2),s.lx+s.lw/2),ny=Math.min(Math.max(q.y,s.ly-s.lh/2),s.ly+s.lh/2);return Math.hypot(nx-q.x,ny-q.y)>=q.r};
+function crystalCheck(m){const S=m.spheres||[],A=m.alphas||[],ro=m.ringOut||12.5,cnt=f=>S.filter(f).length;
+  const picked=S.filter(q=>q.pick).map(s=>{const near=S.filter(q=>q!==s&&q.z>s.z);const g=near.filter(q=>!q.pick).map(q=>Math.hypot(q.x-s.x,q.y-s.y)-q.r-s.r-(s.ring?ro:0));
+    return {el:s.el,x:s.x,y:s.y,lx:s.lx,ly:s.ly,symbolClear:near.every(q=>boxClear(s,q)),cover:g.length?Math.round(Math.min(...g)*10)/10:null}});
+  let ringGap=Infinity;S.filter(q=>q.ring).forEach(s=>S.forEach(q=>{if(q!==s)ringGap=Math.min(ringGap,Math.hypot(q.x-s.x,q.y-s.y)-q.r-s.r-ro)}));
+  return {drawn:S.length,opaque:cnt(q=>q.alpha===1),mid:A.filter(a=>a>.01&&a<.99).length,hidden:A.filter(a=>a<=.01).length,ions:A.length,picked,
+    rings:S.filter(q=>q.ring).map(q=>q.el).sort(),light:S.map(q=>q.light),ringGap:isFinite(ringGap)?Math.round(ringGap*10)/10:null}}
 function famOk(m,f){const c=COMP[f],els=Object.keys(c),dec=e=>(AMS[e].split('.')[1]||'').length;
   return els.every(e=>m.counts[e]===c[e]&&m.masses[e]===AMS[e]&&m.products[e]===(c[e]*Math.round(AM[e]*1000)/1000).toFixed(dec(e)))&&Object.keys(m.counts).length===els.length&&
     m.sum===M(f).toFixed(3)&&m.result===show(f)+' g/mol'}
@@ -95,6 +108,27 @@ function facts(sim,stage,m){const out=[],ok=(n,p,i)=>out.push([`${sim} ${stage}:
     if(stage==='crystal')ok('the crystal, no ion lit',m.crystal&&!m.lit.length);
     if(stage==='pair')ok('one cation and one anion lit',m.lit.join()==='Cl⁻,Na⁺',m.lit);
     if(stage==='six')ok('one Na⁺ and its six Cl⁻ neighbors lit',m.neighbors===6&&m.neighborsAreAnions&&m.centerIsCation&&m.lit.filter(x=>x==='Cl⁻').length===6&&m.lit.filter(x=>x==='Na⁺').length===1,m.lit);
+    /* brief 01b: every ion on the crystal stages drawn solid and shaded; on pair the others lightened toward the panel and the pair clear
+       in front; on six the Na⁺ and its six Cl⁻ spread apart, nothing covering anything, six lines, the Na⁺ ringed */
+    if(stage==='crystal'||stage==='pair'||stage==='six'){const c=crystalCheck(m),S=m.spheres||[];
+      ok('every drawn ion opaque (alpha 1); at rest no ion at an alpha between 0.01 and 0.99',c.ions===27&&c.drawn===c.opaque&&c.mid===0&&c.drawn+c.hidden===27,{drawn:c.drawn,opaque:c.opaque,mid:c.mid,hidden:c.hidden});
+      if(stage==='crystal')ok('the plain crystal: 27 ions in full color, no ring, no line',c.drawn===27&&c.light.every(x=>x===0)&&!c.rings.length&&!(m.lines||[]).length,{light:[...new Set(c.light)],rings:c.rings});
+      if(stage==='pair'){
+        ok(`27 ions drawn; the 25 not picked out lightened ${Math.round(m.lighten*100)}% toward the panel color (45 to 55%); the picked-out Na⁺ and Cl⁻ in full color, ringed; no other ring`,
+          c.drawn===27&&m.lighten>=.45&&m.lighten<=.55&&S.filter(q=>!q.pick).length===25&&S.filter(q=>!q.pick).every(q=>q.light===m.lighten)&&S.filter(q=>q.pick).every(q=>q.light===0&&q.ring)&&c.rings.join()==='Cl⁻,Na⁺',
+          {light:[...new Set(c.light)],rings:c.rings});
+        ok(`the picked-out Na⁺ and Cl⁻ a front pair: no other sphere covers either of them or its ring (closest ${c.picked.map(q=>q.el+' '+(q.cover==null?'none in front':q.cover+' px')).join(', ')}), and each symbol is clear of every nearer sphere`,
+          c.picked.map(q=>q.el).sort().join()==='Cl⁻,Na⁺'&&c.picked.every(q=>q.symbolClear&&(q.cover==null||q.cover>=0)),c.picked);
+        ok(`view yaw ${m.view.yaw}, pitch ${m.view.pitch}; no spread on pair`,m.spreadNow===1&&m.view.pitch===.4,m.view)}
+      if(stage==='six'){const sc=symbolCheck(S),want={'Na⁺':1,'Cl⁻':6},na=S.find(q=>q.el==='Na⁺');
+        ok('7 spheres drawn (Na⁺ 1, Cl⁻ 6); the other 20 ions faded out (alpha 0)',c.drawn===7&&c.hidden===20&&sameCount(S.reduce((a,q)=>(a[q.el]=(a[q.el]||0)+1,a),{}),want),{drawn:c.drawn,hidden:c.hidden});
+        ok(`symbols ${symTxt(want)}: each symbol's box clear of every nearer sphere (recomputed), and meta() reports the same`,sameCount(sc.count,want)&&!sc.centreIn.length&&!sc.boxIn.length&&sameCount(m.symbols,want)&&!(m.hiddenSymbols||[]).length,{recomputed:sc.count,boxIn:sc.boxIn,meta:m.symbols});
+        ok(`no two spheres overlap (smallest gap ${Math.round(sc.gap*10)/10} px)`,sc.gap>=0&&Math.abs(sc.gap-m.sphereGap)<=.1,{gap:sc.gap,meta:m.sphereGap});
+        ok(`six Na⁺–Cl⁻ lines, each visible for 20 px or more (shortest ${Math.min(...(m.lines||[]))} px); the Na⁺ ringed, no Cl⁻ ringed, the ring clear of every Cl⁻ (gap ${c.ringGap} px)`,
+          (m.lines||[]).length===6&&Math.min(...m.lines)>=20&&c.rings.join()==='Na⁺'&&c.ringGap>=0,{lines:m.lines,rings:c.rings,ringGap:c.ringGap});
+        ok(`true radii Na⁺ 102 pm, Cl⁻ 181 pm; each Cl⁻ spread to ${m.spread} × 282 pm from the Na⁺ (factor 1.6 to 1.9); view yaw ${m.view.yaw}, pitch ${m.view.pitch}; the label "${m.label}" (5 words or fewer)`,
+          !!na&&na.pm===102&&S.filter(q=>q.el==='Cl⁻').every(q=>q.pm===181&&Math.abs(Math.hypot(...q.at.map((v,i)=>v-na.at[i]))-m.spread*282)<=1)&&m.spread>=1.6&&m.spread<=1.9&&m.spreadNow===m.spread&&
+          typeof m.view.yaw==='number'&&typeof m.view.pitch==='number'&&!!m.label&&m.label.split(' ').length<=5,{pm:S.map(q=>q.el+' '+q.pm),spread:m.spread,view:m.view,label:m.label})}}
     if(stage==='atoms')ok('the inset: one Na atom and one Cl atom drawn to 186 and 99 pm; no hop yet',m.inset&&m.atoms.join()==='Na atom,Cl atom'&&near(m.drawn.Cl/m.drawn.Na,99/186,.001)&&!m.electron.hopped);
     if(stage==='hop')ok('the electron goes from the Na atom to the Cl atom (never from an ion); now Na⁺ (102 pm) and Cl⁻ (181 pm); the caption',m.electron.from==='Na atom'&&m.electron.to==='Cl atom'&&!m.electron.fromIon&&m.electron.hopped&&
       m.donor==='Na atom'&&m.acceptor==='Cl atom'&&m.atoms.join()==='Na⁺,Cl⁻'&&near(m.drawn.NaIon/m.drawn.Na,102/186,.001)&&near(m.drawn.ClIon/m.drawn.Na,181/186,.001)&&m.caption==='The electron moves. The total mass stays.');
@@ -130,4 +164,4 @@ function facts(sim,stage,m){const out=[],ok=(n,p,i)=>out.push([`${sim} ${stage}:
       if(/\/result$/.test(stage))ok(`${r} of ${sub}: the printed division reproduces it from the printed molar mass, and the result names its substance`,m.result===r+' of '+sub&&(+calc.toPrecision(sf(r.split(' ')[0]))).toString()===String(+r.split(' ')[0])&&m.reproduces&&!!m.check);
       if(stage==='O2m/result')ok('3.00 mol × 32.00 g/mol = 96.0 g; × 15.999 = 48.0 g flagged (O atoms, half as much)',m.check==='3.00 mol × 32.00 g/mol = 96.0 g'&&m.wrong&&m.wrong.flagged&&m.wrong.value==='48.0 g'&&m.wrong.computed==='48.0'&&(3.00*15.999).toFixed(1)==='48.0',m.wrong)}}
   return out}
-module.exports={AM,AMS,COMP,M,show,SHEET,WRONG,SYMBOLS,symbolCheck,paintedSymbols,sameCount,symTxt,facts,near};
+module.exports={AM,AMS,COMP,M,show,SHEET,WRONG,SYMBOLS,symbolCheck,paintedSymbols,crystalCheck,sameCount,symTxt,facts,near};

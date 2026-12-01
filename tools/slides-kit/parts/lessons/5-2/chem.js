@@ -3,7 +3,7 @@
 // asserts), the label and shape floors of every placed instance, the animation on screen with each check, every molar mass and every
 // printed division in the slides' text recomputed, and the deck's text facts.
 const L=require('../../../audits/lib'); // DECK and OUT from the environment (suite.py)
-const fs=require('fs'),path=require('path'),{facts,show,M,SHEET,near,symbolCheck,paintedSymbols,sameCount,symTxt}=require('./facts');
+const fs=require('fs'),path=require('path'),{facts,show,M,SHEET,near,symbolCheck,paintedSymbols,crystalCheck,sameCount,symTxt}=require('./facts');
 const {instrument}=require('../../../audits/layout'); // the painter's record of label and disc boxes (brief 01a: the symbols on slide 10's ions)
 const sf=r=>r.replace(/,/g,'').replace(/^0\.0*/,'').replace('.','').length,num=s=>+String(s).replace(/,/g,'');
 (async()=>{
@@ -39,6 +39,23 @@ const sf=r=>r.replace(/,/g,'').replace(/^0\.0*/,'').replace('.','').length,num=s
     fr.forEach(x=>{const want=W[x.fam],c=symbolCheck(x.spheres),pt=paintedSymbols(x.boxes);
       ok(`slide 10 frame ${x.f} (${x.stage}): drawn symbols ${symTxt(want)}, from the projected spheres (no centre inside a nearer disc) and from the painter's record (none under a later disc)`,
         !!want&&sameCount(c.count,want)&&!c.centreIn.length&&!c.boxIn.length&&sameCount(x.symbols,want)&&pt&&sameCount(pt.count,want)&&!pt.under.length,{spheres:c,painter:pt,meta:x.symbols})})}
+  /* slide 11, every frame that shows the crystal picking out ions (brief 01b: pair on frames 1, 8 and 9, six on frame 2): every drawn ion
+     opaque, none between alpha 0.01 and 0.99; pair: 27 drawn, the picked-out Na⁺ and Cl⁻ a front pair with clear symbols (from meta()'s
+     projected spheres and from the painter's record); six: 7 drawn, symbols + 1 and − 6 clear (projected spheres and painter's record),
+     no two spheres overlapping, six lines, the Na⁺ ringed */
+  {const fr=await page.evaluate(()=>{const s=Deck.slides.findIndex(S=>S.id==='s11');return Deck.slides[s].frames.map((x,f)=>{Deck.go(s,f);const m=Deck.sims['s11-sim'];m.redraw();
+      return {f,stage:m.get(),meta:m.meta(),boxes:m.host.__boxes}}).filter(x=>x.stage==='pair'||x.stage==='six')});
+    ok(`slide 11: the crystal picks out ions on frames ${fr.map(x=>x.f+' ('+x.stage+')').join(', ')}`,fr.map(x=>x.f+x.stage).join()==='1pair,2six,8pair,9pair',fr.map(x=>x.f+' '+x.stage));
+    fr.forEach(x=>{const m=x.meta,c=crystalCheck(m),S=m.spheres||[],B=x.boxes||{},sl=(B.labels||[]).filter(l=>l.scene);
+      const under=l=>(B.shapes||[]).some(s=>s.disc&&s.i>l.i&&Math.hypot((l.x0+l.x1)/2-s.disc.cx,(l.y0+l.y1)/2-s.disc.cy)<s.disc.r);
+      if(x.stage==='pair'){const pl=c.picked.map(q=>sl.find(l=>Math.abs((l.x0+l.x1)/2-q.lx)<=1&&Math.abs((l.y0+l.y1)/2-q.ly)<=1)).filter(Boolean);
+        ok(`slide 11 frame ${x.f} (pair): 27 ions opaque, none between alpha 0.01 and 0.99, 25 lightened ${Math.round(m.lighten*100)}%; the picked-out Na⁺ and Cl⁻ ringed, uncovered, their symbols clear (projected spheres and painter's record)`,
+          c.drawn===27&&c.opaque===27&&c.mid===0&&S.filter(q=>!q.pick&&q.light===m.lighten).length===25&&c.rings.join()==='Cl⁻,Na⁺'&&c.picked.length===2&&c.picked.every(q=>q.symbolClear&&(q.cover==null||q.cover>=0))&&
+          pl.length===2&&pl.map(l=>l.text).sort().join()==='+,−'&&!pl.some(under),{drawn:c.drawn,mid:c.mid,picked:c.picked,painted:pl.length})}
+      else{const sc=symbolCheck(S),pt=paintedSymbols(B),want={'Na⁺':1,'Cl⁻':6};
+        ok(`slide 11 frame ${x.f} (six): 7 ions drawn opaque, 20 faded out, none between; symbols Na⁺ 1, Cl⁻ 6 clear of every nearer sphere (projected spheres) and none under a later disc (painter's record); no two spheres overlap (gap ${sc.gap==null?null:Math.round(sc.gap*10)/10} px); six lines; only the Na⁺ ringed`,
+          c.drawn===7&&c.opaque===7&&c.hidden===20&&c.mid===0&&sameCount(sc.count,want)&&!sc.boxIn.length&&pt&&sameCount(pt.count,{'+':1,'−':6})&&!pt.under.length&&sc.gap>=0&&(m.lines||[]).length===6&&c.rings.join()==='Na⁺'&&c.ringGap>=0,
+          {symbols:sc.count,boxIn:sc.boxIn,painter:pt,gap:sc.gap,lines:m.lines,rings:c.rings,ringGap:c.ringGap})}})}
   /* the caption "Atom colors show the element, not the charge" on screen: slide 10 every frame; slide 11 frames 3 and 4 only, where the inset
      draws the neutral Na and Cl atoms in element colors (brief 01a; frames 5 to 7 draw only Na⁺ and Cl⁻ in the ion colors) */
   {const cv=await page.evaluate(()=>['s10','s11'].map(id=>{const s=Deck.slides.findIndex(S=>S.id===id),e=document.getElementById(id+'-cap');
