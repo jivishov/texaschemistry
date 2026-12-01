@@ -474,6 +474,11 @@ html.flow #foot,html.flow #prog{display:none}
 .bank span:has(sup),.s3 .qrow .bank span:has(sup){padding-top:14px}
 /* the checkpoint banks: the taller chip keeps the write card inside its column (the bank's wrapped rows 4 px apart) */
 .t-routine .rt-main .bank{row-gap:4px}
+/* brief 02: a check option that holds a raised exponent gets the room above it, so the exponent clears the option's top border by 4 px
+   or more (the approach of the word-bank chips above): the options on one line, slide 15's wrapped option, slide 7's setups */
+.opt:has(sup){padding-top:8px}
+.acc .check.c36 .opts.col1 .opt:has(sup){padding-top:12px}
+.check.tight .opts.col1 .opt:has(sup){padding-top:8px}
 /* part: css-53 end */
 </style>
 </head>
@@ -1472,41 +1477,74 @@ D.sim('diamondStone',function(host){
   /* the block: the full covalent radius (as sims-51's crystal), a three-quarter view tilted 0.15 rad and 143 px per cell edge, so the
      whole block and its 60 px spheres keep 12 px or more inside the panel's border */
   const view=(I,cx,live)=>({cx,cy:(I.h-band)/2,scale:143,yaw:YAW+(live?.3*Math.sin(I.t*.6):0),pitch:.15,dist:200,fog:.18,minLabel:36});
-  /* the close-ups (brief 01a): no faded atoms; spheres at the ball-and-stick factor (BS of the covalent radius); a fixed view, found
-     numerically, in which no sphere and no bond lies in front of any part of another sphere's "C". four: the lit atom and its four
-     neighbors seen 0.15 rad and 0.1 rad off a two-fold axis, 360 px per cell edge, the neighbors marked with a 3 px ring drawn after
-     the spheres and clear of every other sphere and label. cell and across: the 18 atoms that touch the cell, its 16 bonds and its 12
-     edges, seen 0.04 rad off a cube axis and from 0.3 rad above, 250 px per cell edge, no rings; the cell sits so that its spheres
-     and the edge bar below it share the panel's height */
-  const RB=BS*RR,FOUR={scale:360,yaw:.15,pitch:.1},CELL={scale:250,yaw:.04,pitch:.3},RING={gap:5,lw:3};
+  /* the close-ups (briefs 01a and 02): no faded atoms; spheres at the ball-and-stick factor (BS of the covalent radius); fixed views
+     found numerically. four (brief 01a): the lit atom and its four neighbors seen 0.15 rad and 0.1 rad off a two-fold axis, 360 px per
+     cell edge, no sphere and no bond in front of any part of another sphere's "C", the neighbors marked with a 3 px ring drawn after
+     the spheres and clear of every other sphere and label. cell and across (brief 02, the teacher's choice of the angled view): the 18
+     atoms that touch the cell, its 16 bonds and its 12 edges, no rings, in a three-quarter view (yaw −0.505 rad, pitch 0.335 rad: the
+     faces z+, x+ and the top in sight, as step 01's −0.6 and 0.25), 236 px per cell edge (every sphere 60 px or more). In this view
+     the "C" of each of the 9 atoms nearest the viewer is wholly visible (3 px to spare), no bond, ring, chip or the edge bar lies over
+     any part of any "C", and the "C" of 6 back atoms is partly under a nearer sphere (hidden() below measures each) */
+  const RB=BS*RR,FOUR={scale:360,yaw:.15,pitch:.1},CELL={scale:236,yaw:-.505,pitch:.335},RING={gap:5,lw:3},COL=760;
   const CELLIDS=SIP.P.map((_,i)=>i).filter(i=>SIP.lit[i]),CIX=new Map(CELLIDS.map((j,k)=>[j,k]));
   const cellAt=p=>p.map(v=>v-.5);
   const project=(v,p)=>{const z1=-p[0]*Math.sin(v.yaw)+p[2]*Math.cos(v.yaw),x1=p[0]*Math.cos(v.yaw)+p[2]*Math.sin(v.yaw),y2=p[1]*Math.cos(v.pitch)-z1*Math.sin(v.pitch),z2=p[1]*Math.sin(v.pitch)+z1*Math.cos(v.pitch),f=v.dist/Math.max(.5,v.dist-z2);return [v.cx+x1*v.scale*f,v.cy-y2*v.scale*f]};
   /* the cell's edge bar: 46 px below the front lower edge (the cell's coordinates), joined to it by two ticks */
   const EDGE=[[-.5,-.5,.5],[.5,-.5,.5]],BAR=46;
   function barAt(v){const a=project(v,EDGE[0]),c=project(v,EDGE[1]),dx=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dx,dy)||1;return {a,c,nx:-dy/l*BAR,ny:dx/l*BAR}}
+  /* the bar as drawn: the bar, then the tick at each end, 5 px wide */
+  const barSegs=v=>{const {a,c,nx,ny}=barAt(v);return [[a[0]+nx,a[1]+ny,c[0]+nx,c[1]+ny,5],[a[0]+nx*.6,a[1]+ny*.6,a[0]+nx*1.4,a[1]+ny*1.4,5],[c[0]+nx*.6,c[1]+ny*.6,c[0]+nx*1.4,c[1]+ny*1.4,5]]};
+  /* the cell's spheres and the edge bar centred in the panel's height; the top spheres never closer than 12 px to the panel's top border */
   function cellView(I,cx){const v=Object.assign({cx,cy:0,dist:200,fog:.18,minLabel:36},CELL);let y0=Infinity,y1=-Infinity;
     CELLIDS.forEach(j=>{const q=project(v,cellAt(SIP.P[j]));y0=Math.min(y0,q[1]-RB*v.scale*1.01-2);y1=Math.max(y1,q[1]+RB*v.scale*1.01+2)});
-    const b=barAt(v);y1=Math.max(y1,b.a[1]+b.ny*1.4+3,b.c[1]+b.ny*1.4+3);v.cy=(I.h-band)/2-(y0+y1)/2;return v}
-  /* labels hidden in part: a sphere's "C" (its em box) under a nearer sphere, a nearer bond, or another atom's ring */
-  function covered(g,P,bonds,sc,rings){const hw=chemW(g,'C',36)/2,hh=18;let n=0;
-    P.forEach((a,i)=>{if(!(a.r>10))return;const yy=a.y+36*.03,b=[a.x-hw,yy-hh,a.x+hw,yy+hh],dd=(x,y)=>Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-y,0,y-b[3]));
-      const sph=P.some((q,j)=>j!==i&&q.z>a.z&&dd(q.x,q.y)<q.r+1.5);
-      const bnd=bonds.some(o=>{if(o.a===i||o.b===i)return false;const A=P[o.a],B=P[o.b];if((A.z+B.z)/2<=a.z)return false;const l=Math.hypot(B.x-A.x,B.y-A.y)||1,ux=(B.x-A.x)/l,uy=(B.y-A.y)/l,lw=o.w*sc*(A.f+B.f)/2+4;
-        for(let t=0;t<=1;t+=.02){const x=A.x+ux*A.r*.9+(B.x-ux*B.r*.9-A.x-ux*A.r*.9)*t,y=A.y+uy*A.r*.9+(B.y-uy*B.r*.9-A.y-uy*A.r*.9)*t;if(dd(x,y)<lw/2)return true}return false});
-      const rng=(rings||[]).some(j=>j!==i&&dd(P[j].x,P[j].y)<P[j].r+RING.gap+RING.lw/2+1);
-      if(sph||bnd||rng)n++});return n}
+    const b=barAt(v);y1=Math.max(y1,b.a[1]+b.ny*1.4+3,b.c[1]+b.ny*1.4+3);v.cy=Math.max((I.h-band)/2-(y0+y1)/2,16-y0);return v}
+  /* which "C" is hidden, and by what (brief 02). Each label's ink (its glyph drawn once off screen at the painter's font, size and
+     anchor; the pixels with alpha above 40 of 255) is tested against everything painted after it, in the renderer's order: the nearer
+     spheres (out to r plus half the 3 px stroke), the bonds whose depth is above the atom's (the renderer's sticks from each sphere's
+     surface with their 4 px outline), then the lesson's rings and lines (the edge bar). Each ink pixel counts for the topmost item
+     over it. Per atom: the share of its ink under a sphere, another atom's bond, its own bond (a stick leaving its sphere toward the
+     viewer), a ring or a line, and which item. */
+  const INK={},inkCv=document.createElement('canvas');
+  function inkOf(s,px){const f='700 '+px+'px '+SANS,c=inkCv.getContext('2d');c.font=f;const w=c.measureText(s).width,key=f+'|'+s+'|'+w.toFixed(2);if(INK[key])return INK[key];
+    const n=Math.ceil(px*2);inkCv.width=inkCv.height=n;c.font=f;c.textAlign='left';c.textBaseline='middle';c.fillStyle='#000000';c.fillText(s,n/2-w/2,n/2+px*.03);
+    const d=c.getImageData(0,0,n,n).data,o=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(d[(y*n+x)*4+3]>40)o.push([x+.5-n/2,y+.5-n/2]);return INK[key]=o}
+  const segD=(x,y,s)=>{const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-s[0])*dx+(y-s[1])*dy)/l));return Math.hypot(x-s[0]-dx*t,y-s[1]-dy*t)};
+  function hidden(P,bonds,sc,o){o=o||{};const it=P.map((p,i)=>({k:'sphere',i,z:p.z,p}));
+    bonds.forEach(b=>{const A=P[b.a],B=P[b.b],lw=b.w*sc*(A.f+B.f)/2,dx=B.x-A.x,dy=B.y-A.y,l2=Math.hypot(dx,dy)||1,
+      d3=Math.hypot(A.a.p[0]-B.a.p[0],A.a.p[1]-B.a.p[1],A.a.p[2]-B.a.p[2])*sc*(A.f+B.f)/2||1,sn=Math.min(1,l2/d3)*.9,ux=dx/l2,uy=dy/l2;
+      it.push({k:'bond',a:b.a,b:b.b,z:(A.z+B.z)/2-1e-6,s:[A.x+ux*A.r*sn,A.y+uy*A.r*sn,B.x-ux*B.r*sn,B.y-uy*B.r*sn],hw:(lw+4)/2})});
+    it.sort((u,w)=>u.z-w.z);
+    (o.rings||[]).forEach(j=>it.push({k:'ring',i:j,c:[P[j].x,P[j].y],R:P[j].r+RING.gap,hw:RING.lw/2}));
+    (o.lines||[]).forEach(s=>it.push({k:'line',s,hw:s[4]/2}));
+    const on=(t,x,y)=>t.k==='sphere'?Math.hypot(x-t.p.x,y-t.p.y)<t.p.r+1.5:t.k==='ring'?Math.abs(Math.hypot(x-t.c[0],y-t.c[1])-t.R)<t.hw:segD(x,y,t.s)<t.hw;
+    return P.map((p,i)=>{const r={sphere:0,bond:0,own:0,ring:0,line:0,by:[]},a=p.a;if(!a.label||!(p.r>10))return r;
+      const ink=inkOf(a.label,Math.max(36,Math.min(a.labelPx||p.r*.85,72))),k=it.findIndex(t=>t.k==='sphere'&&t.i===i),after=it.slice(k+1),by=new Map();
+      ink.forEach(([dx,dy])=>{const x=p.x+dx,y=p.y+dy;for(let m=after.length-1;m>=0;m--)if(on(after[m],x,y)){const t=after[m];r[t.k==='bond'&&(t.a===i||t.b===i)?'own':t.k]++;by.set(t,(by.get(t)||0)+1);break}});
+      ['sphere','bond','own','ring','line'].forEach(q=>{r[q]/=ink.length});r.by=[...by].map(([t,c])=>({k:t.k,i:t.i,a:t.a,b:t.b,share:c/ink.length}));return r})}
+  /* for meta(): the front half (the nearer half of the atoms by depth), every label hidden in part (by its atom's place) and by what */
+  function sumUp(P,H,name){const ord=P.map((_,i)=>i).sort((a,b)=>P[b].z-P[a].z),front=new Set(ord.slice(0,Math.floor(P.length/2)));
+    const cov=H.map((h,i)=>({i,h,t:h.sphere+h.bond+h.own+h.ring+h.line})).filter(x=>x.t>0),r2=v=>+v.toFixed(2);
+    return {front:{atoms:front.size,hidden:cov.filter(x=>front.has(x.i)).length},covered:cov.length,
+      coveredAtoms:cov.map(x=>({atom:name(x.i),half:front.has(x.i)?'front':'back',sphere:r2(x.h.sphere),bond:r2(x.h.bond),ownBond:r2(x.h.own),ring:r2(x.h.ring),line:r2(x.h.line),
+        under:x.h.by.map(b=>b.k==='bond'?'bond '+name(b.a)+' to '+name(b.b):b.k+' '+(b.i==null?'':name(b.i))).join(', ')})),
+      bySphere:cov.filter(x=>x.h.sphere>0).length,byBond:cov.filter(x=>x.h.bond>0).length,byOwnBond:cov.filter(x=>x.h.own>0).length,byRing:cov.filter(x=>x.h.ring>0).length,byLine:cov.filter(x=>x.h.line>0).length,maxHidden:cov.length?r2(Math.max(...cov.map(x=>x.t))):0}}
+  const frac=v=>({'0':'0','0.25':'¼','0.5':'½','0.75':'¾','1':'1'})[String(+v.toFixed(2))];
+  const cellName=k=>{const q=SIP.P[CELLIDS[k]],n=q.filter(c=>Math.abs(c-Math.round(c))<1e-9).length;return (n===3?'corner':n===1?'face':'inside')+' ('+q.map(frac).join(', ')+')'};
   function closeUp(g,I,cx,st){const c0=SIP.P[LIT],ids=[LIT,...NB],warm=g.c('warm');
     const atoms=ids.map(j=>{const q=SIP.P[j];return {p:[q[0]-c0[0],q[1]-c0[1],q[2]-c0[2]],r:RB,color:CPK.C,label:'C',px:36}});
     const bonds=NB.map((_,k)=>({a:0,b:k+1,w:.075})),v=Object.assign(view(I,cx,false),FOUR);
     const P=D.spheres(g,{atoms,bonds},v);P.slice(1).forEach(q=>g.circle(q.x,q.y,q.r+RING.gap,null,warm,RING.lw));P.forEach(q=>{if(q.r>.5)st.add(2*q.r)});
-    drawn.close={stage:'four',atoms:P.length,ghosts:0,rPm:+(RB*XTAL.a).toFixed(1),rPx:+Math.min(...P.map(q=>q.r)).toFixed(1),covered:covered(g,P,bonds,v.scale,[1,2,3,4]),ring:RING.lw};return P}
+    drawn.close=Object.assign({stage:'four',atoms:P.length,ghosts:0,rPm:+(RB*XTAL.a).toFixed(1),rPx:+Math.min(...P.map(q=>q.r)).toFixed(1),ring:RING.lw,view:FOUR,
+      right:Math.max(...P.map((q,i)=>q.x+q.r+(i?RING.gap+RING.lw/2:1.5)))},sumUp(P,hidden(P,bonds,v.scale,{rings:[1,2,3,4]}),i=>i?'neighbor '+i:'the lit atom'));return P}
   function cellUp(g,I,cx,st){const v=cellView(I,cx);
     const atoms=CELLIDS.map(j=>({p:cellAt(SIP.P[j]),r:RB,color:CPK.C,label:'C',px:36}));
     const bonds=SIP.B.filter(([a,b])=>SIP.lit[a]&&SIP.lit[b]).map(([a,b])=>({a:CIX.get(a),b:CIX.get(b),w:.05}));
     const lines=SIP.L.filter(([a,b])=>SIP.lit[a]&&SIP.lit[b]).map(([a,b])=>({a:CIX.get(a),b:CIX.get(b),w:.016,alpha:1}));
     const P=D.spheres(g,{atoms,bonds,lines},v);P.forEach(q=>{if(q.r>.5)st.add(2*q.r)});
-    drawn.close={stage:'cell',atoms:P.length,ghosts:0,bonds:bonds.length,edges:lines.length,rPm:+(RB*XTAL.a).toFixed(1),rPx:+Math.min(...P.map(q=>q.r)).toFixed(1),covered:covered(g,P,bonds,v.scale),ring:0};return P}
+    /* the three faces in sight, in px: the wider and the narrower side face across, the top face from front to back */
+    const cy=Math.abs(Math.cos(CELL.yaw)),sy=Math.abs(Math.sin(CELL.yaw)),faces={wide:Math.round(CELL.scale*Math.max(cy,sy)),narrow:Math.round(CELL.scale*Math.min(cy,sy)),top:Math.round(CELL.scale*Math.sin(CELL.pitch)*(cy+sy))};
+    drawn.close=Object.assign({stage:'cell',atoms:P.length,ghosts:0,bonds:bonds.length,edges:lines.length,rPm:+(RB*XTAL.a).toFixed(1),rPx:+Math.min(...P.map(q=>q.r)).toFixed(1),ring:0,view:CELL,faces,
+      right:Math.max(...P.map(q=>q.x+q.r+1.5))},sumUp(P,hidden(P,bonds,v.scale,{lines:barSegs(v)}),cellName));return P}
   function crystal(g,I,cx,mode,live,st){if(mode==='four')return closeUp(g,I,cx,st);if(mode==='cell')return cellUp(g,I,cx,st);
     const atoms=SIP.P.map(q=>({p:q,r:RR,color:CPK.C,label:'C',px:36})),bonds=SIP.B.map(([a,b])=>({a,b,w:.06}));
     const P=D.spheres(g,{atoms,bonds,lines:SIP.L.map(([a,b])=>({a,b,w:.02,alpha:.5}))},view(I,cx,live));
@@ -1530,17 +1568,17 @@ D.sim('diamondStone',function(host){
     if(n>=2){const live=s==='crystal'&&I.live,cx=n===5?330:360,mode=n===3?'four':n>=4?'cell':'all';
       out.push(part('xtal',mode+(live?I.t:''),()=>{crystal(g,I,cx,mode,live,st)},[mode==='four'?'the crystal: one atom and its four neighbors':mode==='cell'?'one cell lit':'the crystal',cx-260,8,cx+260,H0-8]));
       out.push(part('pure','',()=>lab(g,'One carat, treated as pure carbon',W-24,40,{align:'right'}),null));
-      const RX=760;
+      const RX=COL;
       if(n===2)out.push(part('cap2','',()=>say(g,'carbon atoms in a crystal',RX,200,44,{color:ink}),['carbon atoms in a crystal',RX-10,160,W-12,240]));
       if(n===3)out.push(part('cap3','',()=>{say(g,'each atom bonds to',RX,190,44);say(g,'four others',RX,246,44);chip(g,XTAL.bonds+' bonds',RX,320,warm,{px:40,align:'left'})},['each atom bonds to four others',RX-10,150,W-12,350]));
       if(n===4){out.push(part('cellchips','',()=>{say(g,'the cell',RX,96,44,{color:ink});chip(g,'edge '+XTAL.a+' pm',RX,170,ink,{px:40,align:'left'});chip(g,XTAL.perCell+' atoms per cell',RX,250,e,{px:40,align:'left'});
           lab(g,'corner and face atoms',RX,320,{px:36,color:ink});lab(g,'are shared',RX,364,{px:36,color:ink})},['the cell: edge and atoms',RX-10,60,W-12,390]))}
-      const tx=760;if(n===5)out.push(part('across','',()=>{stoneTop(g,tx+70,150,Dp,st);say(g,'about 18 million',tx,280,44);say(g,'cells across',tx,336,44)},['about 18 million cells across',tx-10,80,W-12,370]))}
+      const tx=COL;if(n===5)out.push(part('across','',()=>{stoneTop(g,tx+70,150,Dp,st);say(g,'about 18 million',tx,280,44);say(g,'cells across',tx,336,44)},['about 18 million cells across',tx-10,80,W-12,370]))}
     return out}
   /* the cell's edge, measured along its front lower edge (as sims-51's cube) */
   const base=sceneSim(host,{stages:ST,dur:{scale:700,count:800,crystal:900,four:800,cell:800,across:800},live:s=>s==='crystal',bg:(g,I)=>panel(g,I,band),
-    build:(g,I,s,st)=>{const out=build(g,I,s,st);const n=ST.indexOf(s);if(n>=4){out.push(part('edgebar','',()=>{const cx=n===5?330:360,{a,c,nx,ny}=barAt(cellView(I,cx)),w=g.c('warm');
-      g.line(a[0]+nx,a[1]+ny,c[0]+nx,c[1]+ny,w,5);g.line(a[0]+nx*.6,a[1]+ny*.6,a[0]+nx*1.4,a[1]+ny*1.4,w,5);g.line(c[0]+nx*.6,c[1]+ny*.6,c[0]+nx*1.4,c[1]+ny*1.4,w,5)},null))}return out},
+    build:(g,I,s,st)=>{const out=build(g,I,s,st);const n=ST.indexOf(s);if(n>=4){out.push(part('edgebar','',()=>{const cx=n===5?330:360,w=g.c('warm');
+      barSegs(cellView(I,cx)).forEach(q=>g.line(q[0],q[1],q[2],q[3],w,q[4]))},null))}return out},
     meta:s=>{const n=ST.indexOf(s),d=drawn,ok=(px,mm)=>Math.abs(px/(mm*PX_MM)-1)<=.02;
       return {mm:STONE.mm,nickelMm:COIN.dia,thickMm:COIN.thick,rulerMm:RULER,pxPerMm:PX_MM,drawn:n===0?{stone:d.stone&&d.stone.side,stoneTop:d.stone&&d.stone.top,nickel:d.nickel&&d.nickel.top,thick:d.nickel&&d.nickel.thick,ruler:d.ruler}:null,
         proportional:n===0?!!(d.stone&&d.nickel&&d.ruler&&ok(d.stone.side,STONE.mm)&&ok(d.stone.top,STONE.mm)&&ok(d.nickel.top,COIN.dia)&&ok(d.nickel.thick,COIN.thick)&&ok(d.ruler,RULER)):null,
@@ -1548,8 +1586,14 @@ D.sim('diamondStone',function(host){
         count:n===1?{g:STONE.g,molar:AM.C,mol:mol,atoms:uni(atoms),check:Math.abs(+mol/STONE.g*AM.C-1)<.001}:null,pure:n>=1,
         crystal:n>=2?{a:XTAL.a,atoms:SIP.P.length,cells:'2 × 2 × 2',bondsPerAtom:XTAL.bonds,litBonds:n===3?NB.length:null,radius:XTAL.rC,sphere:n>=3?'ball and stick, '+BS+' of the covalent radius':'the covalent radius (as sims-51)',cc:+CC.toFixed(1),
           perCell:n>=4?XTAL.perCell:null,cornerFaceInside:[8/8,6/2,4].reduce((a,b)=>a+b,0),ringed:n===3?NB.length:0,edgeText:n===4?'edge '+XTAL.a+' pm':null}:null,
-        /* the close-ups (brief 01a): atoms drawn, faded (ghost) atoms, the sphere radius in pm and px, labels hidden in part, ring width */
-        close:n>=3&&d.close?{atoms:d.close.atoms,ghosts:d.close.ghosts,radiusPm:d.close.rPm,radiusPx:d.close.rPx,covered:d.close.covered,ring:d.close.ring,bonds:d.close.bonds||null,edges:d.close.edges||null}:null,
+        /* the close-ups (briefs 01a and 02): atoms drawn, faded (ghost) atoms, the sphere radius in pm and px, ring width, bonds, edges;
+           the view and (cell) the three faces in sight in px; the front half and how many of its labels are hidden in part; every label
+           hidden in part (count, which atoms, by what and how much of its ink); how many labels are under a nearer sphere, another
+           atom's bond, the atom's own bond, a ring or a line; the gap to the
+           text and chip column on the right (positive: no chip or text line over any label) */
+        close:n>=3&&d.close?{atoms:d.close.atoms,ghosts:d.close.ghosts,radiusPm:d.close.rPm,radiusPx:d.close.rPx,ring:d.close.ring,bonds:d.close.bonds||null,edges:d.close.edges||null,
+          view:d.close.view,faces:d.close.faces||null,front:d.close.front,covered:d.close.covered,coveredAtoms:d.close.coveredAtoms,bySphere:d.close.bySphere,byBond:d.close.byBond,byOwnBond:d.close.byOwnBond,byRing:d.close.byRing,byLine:d.close.byLine,
+          maxHidden:d.close.maxHidden,chipGap:+(COL-d.close.right).toFixed(1)}:null,
         cellsAcross:n===5?{value:cells,shown:'about 18 million',sci:uni(sci(cells,3))}:null}}});
   return base;
 });
@@ -1763,7 +1807,7 @@ D.sim('atomCount',function(host){
   ]);</script>
 </section>
 
-<section class="slide t-hook" id="s02" data-period="1" data-title="Count by the roll" data-sec="Hook" data-ref="Reading §5.3 opener (Lesson 5.1's nickels)">
+<section class="slide t-hook" id="s02" data-period="1" data-title="Count by the roll" data-sec="Hook" data-ref="Reading §5.3 opener">
   <h2>Count by the roll</h2>
   <div class="body">
     <div class="sim" id="s02-sim" data-sim="nickelChain" aria-label="The bank bag of nickels on a scale, a roll of nickels, and three stations: grams, rolls, nickels."></div>
