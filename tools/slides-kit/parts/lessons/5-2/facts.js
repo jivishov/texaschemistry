@@ -20,9 +20,30 @@ const MP={H2O:['36.0 g','H2O','2.00 mol','H₂O',36.0/18.02],NaClm:['0.250 mol',
   glu:['0.500 mol','C6H12O6','90.1 g','glucose',0.500*180.16],CaCO3:['100.0 g','CaCO3','0.9991 mol','CaCO₃',100.0/100.09],H2Om:['2.00 mol','H2O','36.0 g','water',2.00*18.02],
   O2m:['3.00 mol','O2','96.0 g','O₂',3.00*32.00]};
 const sf=r=>r.replace(/^0\.0*/,'').replace('.','').length;
+// brief 01a: the element symbols a reader can see on the ions' spheres, per molarBuilder stage. CaOH2/add draws no ion (the formula and the
+// builder table only), so no sphere and no symbol there; its counts Ca 1, O 2, H 2 are the table rows (checked with the stage's rows).
+const SYMBOLS={'NH4SO4/group':{N:2,H:8,S:1,O:4},'CaOH2/formula':{Ca:1,O:2,H:2},'CaOH2/add':{}};
+const symTxt=c=>Object.keys(c).length?Object.entries(c).map(([e,n])=>e+' '+n).join(', '):'none';
+const sameCount=(a,b)=>{a=a||{};b=b||{};const k=new Set([...Object.keys(a),...Object.keys(b)]);return [...k].every(e=>(a[e]||0)===(b[e]||0))};
+// recomputed from the projected spheres meta() reports (centre x, y, radius r, depth z: larger is nearer; symbol centre lx, ly, box lw × lh):
+// centreIn, the symbols whose centre lies inside the disc of a nearer sphere (the brief's test); boxIn, the symbols whose box reaches into
+// such a disc (stricter); count, the symbols clear of every nearer disc, per element; gap, the smallest gap between two discs (px)
+function symbolCheck(S){const out={count:{},centreIn:[],boxIn:[],gap:Infinity};
+  S.forEach((s,i)=>{const near=S.filter(q=>q!==s&&q.z>s.z);
+    S.slice(i+1).forEach(q=>{out.gap=Math.min(out.gap,Math.hypot(s.x-q.x,s.y-q.y)-s.r-q.r)});
+    if(near.some(q=>Math.hypot(s.lx-q.x,s.ly-q.y)<q.r))out.centreIn.push(s.el);
+    const hit=near.some(q=>{const nx=Math.min(Math.max(q.x,s.lx-s.lw/2),s.lx+s.lw/2),ny=Math.min(Math.max(q.y,s.ly-s.lh/2),s.ly+s.lh/2);return Math.hypot(nx-q.x,ny-q.y)<q.r});
+    if(hit)out.boxIn.push(s.el);else out.count[s.el]=(out.count[s.el]||0)+1});
+  return out}
 function famOk(m,f){const c=COMP[f],els=Object.keys(c),dec=e=>(AMS[e].split('.')[1]||'').length;
   return els.every(e=>m.counts[e]===c[e]&&m.masses[e]===AMS[e]&&m.products[e]===(c[e]*Math.round(AM[e]*1000)/1000).toFixed(dec(e)))&&Object.keys(m.counts).length===els.length&&
     m.sum===M(f).toFixed(3)&&m.result===show(f)+' g/mol'}
+// the painter's own record (audits/layout.js instrument(): host.__boxes after a paint): the symbols drawn inside D.spheres scenes, each
+// counted when no disc painted after it covers its centre; under, the symbols a later disc covers
+function paintedSymbols(B){const out={count:{},under:[]};if(!B)return null;
+  (B.labels||[]).filter(l=>l.scene).forEach(l=>{const cx=(l.x0+l.x1)/2,cy=(l.y0+l.y1)/2,el=String(l.text).replace(/[_^].*$/,'');
+    if((B.shapes||[]).some(s=>s.disc&&s.i>l.i&&Math.hypot(cx-s.disc.cx,cy-s.disc.cy)<s.disc.r))out.under.push(el);else out.count[el]=(out.count[el]||0)+1});
+  return out}
 function facts(sim,stage,m){const out=[],ok=(n,p,i)=>out.push([`${sim} ${stage}: ${n}`,!!p,i===undefined?m:i]);
   if(sim==='dozenScale'){ok('no numeric mass drawn',!m.numericMass);
     if(stage==='pans')ok('two empty pans, the beam level, no numbers',m.grapes===0&&m.oranges===0&&m.level&&!m.chips.length);
@@ -35,6 +56,10 @@ function facts(sim,stage,m){const out=[],ok=(n,p,i)=>out.push([`${sim} ${stage}:
     if(stage==='mole')ok('1 mol of C atoms, 12.011 g, molar mass 12.011 g/mol',m.mole&&m.mole.flask==='1 mol of C atoms'&&m.mole.grams==='12.011 g'&&m.mole.molarMass==='12.011 g/mol');
     if(stage==='wrong')ok('6 g/mol (the atomic number counts protons) and 12 g/mol (only carbon-12), both flagged',m.wrong.length===2&&m.wrong[0].value==='6 g/mol'&&m.wrong[1].value==='12 g/mol'&&m.wrong.every(w=>w.flagged)&&/protons/.test(m.wrong[0].why)&&/carbon-12/.test(m.wrong[1].why));
     if(stage==='isotopes')ok('90 carbon atoms of one size (60 px or more), 1 darker (1 of 90 = 1.1%), the average 12.011',m.isotopes&&m.isotopes.atoms===90&&m.isotopes.heavy===1&&m.isotopes.percent===1.1&&m.isotopes.shown==='1.1%'&&m.isotopes.sizes===1&&m.isotopes.shades===2&&2*m.isotopes.radius>=60&&m.isotopes.average==='12.011'&&near(1/90*100,1.1,.02));
+    if(stage==='isotopes'){const I=m.isotopes||{},R=I.ring||{};
+      ok('one atom ringed, and it is the darker one (carbon-13)',I.ringed===1&&I.ringedIsDark===true,{ringed:I.ringed,dark:I.ringedIsDark});
+      ok('the ring lies outside the sphere and its outline (its "C" uncovered), inside the canvas, below the "carbon-13" label, the arrow ending on it',
+        R.inner>=R.outline&&R.outline>R.sphere&&R.x0>=0&&R.x1<=R.w&&R.y0>=R.labelBottom&&R.arrowTip>=R.y0&&R.arrowTip<=R.y0+R.lw,R)}
     if(stage==='metals')ok('Cu 63.546 g/mol, Al 26.982 g/mol',m.metals&&m.metals.Cu==='63.546 g/mol'&&m.metals.Al==='26.982 g/mol')}
   if(sim==='molarBuilder'){const k=stage.split('/')[0],f=FAMF[k];
     ok(`${m.formula}: counts, atomic masses, products, sum ${m.sum}, result ${m.result}, all recomputed from the formula`,m.family===k&&famOk(m,f));
@@ -51,6 +76,11 @@ function facts(sim,stage,m){const out=[],ok=(n,p,i)=>out.push([`${sim} ${stage}:
     if(stage==='glu/add')ok('180.156, 180.16 g/mol; C and O marked "most of the mass"',m.sumLine==='72.066 + 12.096 + 95.994 = 180.156'&&m.shown.most);
     if(stage==='CO2/formula')ok('the table empty, no numbers',m.shown.molecule&&!m.shown.counts&&!m.shown.result&&!m.rows.length);
     if(stage==='CO2/add')ok('12.011 + 31.998 = 44.009, 44.01 g/mol',m.sumLine==='12.011 + 31.998 = 44.009'&&m.result==='44.01 g/mol');
+    if(SYMBOLS[stage]){const want=SYMBOLS[stage],S=m.spheres||[],c=symbolCheck(S),n=Object.values(want).reduce((a,b)=>a+b,0);
+      ok(`${n?n+' spheres drawn':'no sphere drawn'}; no symbol's centre inside the disc of a nearer sphere (from the projected centres and radii)`,S.length===n&&!c.centreIn.length,{spheres:S.length,centreIn:c.centreIn});
+      ok(`drawn symbols ${symTxt(want)}: each symbol's box clear of every nearer sphere (recomputed), and meta() reports the same counts`,
+        sameCount(c.count,want)&&!c.boxIn.length&&sameCount(m.symbols,want)&&!(m.hiddenSymbols||[]).length,{recomputed:c.count,boxIn:c.boxIn,meta:m.symbols,hidden:m.hiddenSymbols});
+      if(n)ok(`no two spheres overlap (smallest gap ${Math.round(c.gap*10)/10} px)`,c.gap>=0&&Math.abs(c.gap-m.sphereGap)<=.1,{gap:c.gap,meta:m.sphereGap})}
     if(stage==='NH4SO4/formula')ok('the group boxed, the 2 ringed, no arrows, no numbers',m.group&&m.group.boxed&&m.group.ringed&&!m.group.arrowsTo.length&&!m.shown.table);
     if(stage==='NH4SO4/group')ok('two NH₄⁺ and one SO₄²⁻, one badge per group (+, +, 2−)',m.ions.map(x=>x.ion+x.badge).join()==='NH₄⁺+,NH₄⁺+,SO₄²⁻2−');
     if(stage==='NH4SO4/count')ok('arrows from the ringed 2 to N and H; N 1 × 2 = 2, H 4 × 2 = 8, S 1, O 4',m.group.arrowsTo.join()==='N,H'&&m.rows.join()==='N · 1 × 2 = 2,H · 4 × 2 = 8,S · 1,O · 4');
@@ -100,4 +130,4 @@ function facts(sim,stage,m){const out=[],ok=(n,p,i)=>out.push([`${sim} ${stage}:
       if(/\/result$/.test(stage))ok(`${r} of ${sub}: the printed division reproduces it from the printed molar mass, and the result names its substance`,m.result===r+' of '+sub&&(+calc.toPrecision(sf(r.split(' ')[0]))).toString()===String(+r.split(' ')[0])&&m.reproduces&&!!m.check);
       if(stage==='O2m/result')ok('3.00 mol × 32.00 g/mol = 96.0 g; × 15.999 = 48.0 g flagged (O atoms, half as much)',m.check==='3.00 mol × 32.00 g/mol = 96.0 g'&&m.wrong&&m.wrong.flagged&&m.wrong.value==='48.0 g'&&m.wrong.computed==='48.0'&&(3.00*15.999).toFixed(1)==='48.0',m.wrong)}}
   return out}
-module.exports={AM,AMS,COMP,M,show,SHEET,WRONG,facts,near};
+module.exports={AM,AMS,COMP,M,show,SHEET,WRONG,SYMBOLS,symbolCheck,paintedSymbols,sameCount,symTxt,facts,near};

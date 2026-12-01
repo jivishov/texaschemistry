@@ -1,3 +1,3 @@
-turn: implementer
+turn: teacher
 step: 01a
-waiting_for: reports/01a-ions-caption-isotope.md (in-session implementer agent on brief 01a: every atom of the slide 10 ions visible, the slide 11 caption on frames 3 and 4 only, a ring on carbon-13 on slide 6)
+waiting_for: the teacher's remarks on deck 5.2 (unit5/slides-5-2.html, sheets in workshop/artifacts/01a/deck/sheets/), then the word to release step 02 (final: blueprint numbers, dark theme and zoom matrix, README, handoff)

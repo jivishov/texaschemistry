@@ -4,7 +4,7 @@
 // more), nothing cut at the canvas edge, no live stage (the test-time instrumentation, and a still canvas at rest with motion on), the
 // still frame of every stage under reduced motion, and a tween on a stage change.
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/5-2/scratch-check.js
-const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),{facts,show,SHEET,WRONG}=require('./facts');
+const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),{facts,show,SHEET,WRONG,SYMBOLS,symbolCheck,paintedSymbols,sameCount,symTxt}=require('./facts');
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
   /* the lesson sheet's molar masses and wrong values, computed from the formulas by the display rule */
@@ -21,6 +21,15 @@ const L=require('../../../audits/lib'),{instrument}=require('../../../audits/lay
     ok(`${key}: not a live stage (instrumentation)`,!v.live);
     ok(`${key}: zoom sub-units`,v.units>=1,v.units);
     facts(r.sim,r.stage,m).forEach(([n,p,i])=>ok(n,p,p?undefined:i))}
+  /* brief 01a: the ions' symbols on NH4SO4/group, CaOH2/formula and CaOH2/add, twice: from meta()'s projected sphere centres and radii
+     (no symbol's centre inside a nearer sphere's disc; the counts), and from the painter's own record (the instrumentation's label and
+     disc boxes: no sphere symbol under a disc painted after it; the same counts) */
+  for(const [stage,want] of Object.entries(SYMBOLS)){const r=list.find(x=>x.sim==='molarBuilder'&&x.stage===stage);
+    if(!r){ok(`molarBuilder:${stage}: has a scratch slide`,false);continue}
+    const v=await page.evaluate(([i,id])=>{Deck.go(i,0);const m=Deck.sims[id];m.redraw();return {meta:m.meta(),boxes:m.host.__boxes}},[r.i,r.host]);
+    const c=symbolCheck(v.meta.spheres||[]),pt=paintedSymbols(v.boxes);
+    ok(`molarBuilder:${stage}: symbols from the projected spheres ${symTxt(c.count)} (want ${symTxt(want)}), no centre inside a nearer disc`,sameCount(c.count,want)&&!c.centreIn.length&&!c.boxIn.length,c);
+    ok(`molarBuilder:${stage}: symbols in the painter's record ${pt?symTxt(pt.count):'none recorded'} (want ${symTxt(want)}), none under a later disc`,pt&&sameCount(pt.count,want)&&!pt.under.length,pt)}
   /* reduced motion: every stage is one still frame */
   let still=0;const moving=[];for(const r of list){await page.evaluate(i=>Deck.go(i,0),r.i);await L.wait(page,120);const a=await page.evaluate(id=>document.querySelector('#'+id+' canvas').toDataURL(),r.host);await L.wait(page,500);
     const b=await page.evaluate(id=>document.querySelector('#'+id+' canvas').toDataURL(),r.host);if(a===b)still++;else moving.push(r.sim+':'+r.stage)}

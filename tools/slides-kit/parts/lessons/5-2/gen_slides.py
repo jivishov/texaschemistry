@@ -317,10 +317,10 @@ S.append(slide('s11','t-concept cw','Formula units in a crystal','Molar mass','R
   dict(hide='s11-c0',show='s11-c2',stage='s11-sim:six',note='One Na⁺ and its six Cl⁻ neighbors lit. The pair is a bookkeeping unit, not a separate particle.'),
   dict(hide='s11-c1',show=['s11-c3','s11-cap'],stage='s11-sim:atoms',note='Before the crystal formed: one Na atom and one Cl atom, as in Lesson 4.1. Read the caption: atom colors show the element, not the charge.'),
   dict(hide=['s11-c2','s11-c3'],show='s11-pred',stage='s11-sim:atoms',note='Prediction: Na gives an electron to Cl. Does the total mass change? Hands up for "more", "less", "the same". Misconception to listen for: "ions have a different mass from their atoms".'),
-  dict(hide='s11-pred',show='s11-c4',stage='s11-sim:hop',note='The electron moves from the Na atom to the Cl atom; they become Na⁺ and Cl⁻. The electron\'s mass stays inside the formula unit.'),
+  dict(hide=['s11-pred','s11-cap'],show='s11-c4',stage='s11-sim:hop',note='The electron moves from the Na atom to the Cl atom; they become Na⁺ and Cl⁻. The electron\'s mass stays inside the formula unit.'),
   dict(show='s11-c5',stage='s11-sim:mass',note='22.990 + 35.45 = 58.44 g/mol per formula unit: the same total as one Na atom and one Cl atom.'),
   dict(hide='s11-c4',show='s11-rule',note='Students copy the rule card.'),
-  dict(hide=['s11-c5','s11-rule','s11-cap'],show='s11-check',stage='s11-sim:pair',note='Hands up for A, B or C. The crystal returns with one formula unit lit.'),
+  dict(hide=['s11-c5','s11-rule'],show='s11-check',stage='s11-sim:pair',note='Hands up for A, B or C. The crystal returns with one formula unit lit.'),
   dict(show='s11-ans',cls={'s11-a':'right','s11-check':'done'},note='A is right: molar mass works for formula units just as for molecules, per mole of formula units. B (NaCl molecules): sodium chloride is a lattice of ions; it has no molecules. C (one ion pair, in grams): one ion pair is about 9.7 × 10⁻²³ g; 58.44 g is a mole of them.')]))
 # ---------- 12 the one-mole bench (wide; the check in the band)
 S.append(slide('s12','t-concept wide','The one-mole bench','One mole of each','Reading §5.2.1',f'''    <div class="sim" id="s12-sim" data-sim="moleBench" data-band="236" aria-label="One mole of copper, aluminum, sodium chloride, sucrose and water, drawn to one scale on a 20 cm ruler."></div>

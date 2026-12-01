@@ -1170,21 +1170,41 @@ function flask(g,cx,cy,R,st){const ink=g.c('ink'),e=g.c('e');
   for(let i=0;i<22;i++){const a=i*2.39996,q=Math.sqrt((i+.5)/22)*R*.78;g.circle(cx+q*Math.cos(a),cy+q*Math.sin(a)*.9+R*.05,Math.max(6,R*.07),e,null)}
   if(st)st.add(2*R)}
 /* a polyatomic ion as 4.2's polyIons draws it: CPK ball and stick (its positions and radii), a dashed outline around the group (one
-   unit), one charge badge for the group beside the outline; the fixed three-quarter view of polyIons, orthographic. Returns the outline. */
-const PI={NH4:{c:'N',o:'H',n:4,bl:1.25},OH:{c:'O',o:'H',n:1,bl:1.25},SO4:{c:'S',o:'O',n:4,bl:1.52}},PRAD={H:.30,N:.46,O:.44,S:.54},PVIEW={yaw:.5,pitch:.45};
+   unit), one charge badge for the group beside the outline; orthographic. Returns the outline. OH⁻ keeps polyIons' fixed view (PVIEW).
+   The tetrahedral ions (NH₄⁺, SO₄²⁻) are frozen in TVIEW: near one of the tetrahedron's two-fold axes (yaw 0, pitch 0 looks straight
+   down it: the four outer atoms at the corners of a square around the central atom), tilted a little so the group still reads as 3D.
+   In PVIEW one outer atom sits almost straight behind the central atom and its symbol is hidden; TVIEW (pitch 0.3 rad, about 17°, from
+   above) leaves every sphere clear of every other one, so each symbol is drawn whole (brief 01a). */
+const PI={NH4:{c:'N',o:'H',n:4,bl:1.25},OH:{c:'O',o:'H',n:1,bl:1.25},SO4:{c:'S',o:'O',n:4,bl:1.52}},PRAD={H:.30,N:.46,O:.44,S:.54},PVIEW={yaw:.5,pitch:.45},TVIEW={yaw:0,pitch:.3};
+const VIEW=k=>PI[k].n===4?TVIEW:PVIEW;
 function polyAtoms(k){const d=PI[k],at0=[{s:d.c,p:[0,0,0]}];
   if(d.n===1){at0[0].p=[-.55,0,0];at0.push({s:d.o,p:[-.55+d.bl,0,0]});return at0}
   [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v=>v.map(x=>x/Math.sqrt(3))).forEach(v=>at0.push({s:d.o,p:v.map(x=>x*d.bl)}));return at0}
-function polyBox(k,sc){const A=polyAtoms(k),cy=Math.cos(PVIEW.yaw),sy=Math.sin(PVIEW.yaw),cp=Math.cos(PVIEW.pitch),sp=Math.sin(PVIEW.pitch);
+function polyBox(k,sc){const A=polyAtoms(k),V=VIEW(k),cy=Math.cos(V.yaw),sy=Math.sin(V.yaw),cp=Math.cos(V.pitch),sp=Math.sin(V.pitch);
   const pr=A.map(a=>{const [x,y,z]=a.p,x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cp-z1*sp;return [x1*sc,-y2*sc,PRAD[a.s]*sc]});
   return {A,x0:Math.min(...pr.map(p=>p[0]-p[2])),x1:Math.max(...pr.map(p=>p[0]+p[2])),y0:Math.min(...pr.map(p=>p[1]-p[2])),y1:Math.max(...pr.map(p=>p[1]+p[2]))}}
 const PPAD=10,BADGE_R=32;
-function polyIon(g,k,cx,cy,sc,st,side,q){const b=polyBox(k,sc),ox=cx-(b.x0+b.x1)/2,oy=cy-(b.y0+b.y1)/2;
+/* the projected spheres of a balls() call, for the symbol check: element, centre, radius, depth (larger is nearer) and the symbol's centre
+   and box as D.spheres draws it (at the centre, lp px; the box from the measured width and lp × 0.75, the capital height with margin) */
+function sphRec(g,P,grp){return P.filter(q=>q.r>10&&(q.a.alpha==null||q.a.alpha>.01)).map(q=>{const lp=Math.max(36,Math.min(q.a.labelPx||q.r*.85,72)),
+  el=String(q.a.label).replace(/[_^].*$/,''),w=chemW(g,q.a.label,lp),ly=q.y+lp*.03;
+  return {el,grp,x:+q.x.toFixed(1),y:+q.y.toFixed(1),r:+q.r.toFixed(1),z:+q.z.toFixed(3),lx:+q.x.toFixed(1),ly:+ly.toFixed(1),lw:+w.toFixed(1),lh:+(lp*.75).toFixed(1)}})}
+function polyIon(g,k,cx,cy,sc,st,side,q,rec){const b=polyBox(k,sc),ox=cx-(b.x0+b.x1)/2,oy=cy-(b.y0+b.y1)/2,V=VIEW(k);
   const B={x0:b.x0+ox-PPAD,y0:b.y0+oy-PPAD,x1:b.x1+ox+PPAD,y1:b.y1+oy+PPAD},ctx=g.ctx;
   ctx.save();ctx.setLineDash([14,10]);g.rrect(B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,26,null,g.c('muted'),3);ctx.restore();
-  balls(g,b.A.map(a=>({p:a.p,r:PRAD[a.s],color:CPK[a.s],label:a.s,px:44})),b.A.slice(1).map((a,i)=>[0,i+1]),ox,oy,sc,{yaw:PVIEW.yaw,pitch:PVIEW.pitch},st,{bw:.14});
+  const P=balls(g,b.A.map(a=>({p:a.p,r:PRAD[a.s],color:CPK[a.s],label:a.s,px:44})),b.A.slice(1).map((a,i)=>[0,i+1]),ox,oy,sc,{yaw:V.yaw,pitch:V.pitch},st,{bw:.14});
+  if(rec)rec.push(...sphRec(g,P,rec.grp=(rec.grp||0)+1));
   const bx=side==='left'?B.x0-10-BADGE_R:side==='top'?B.x1-BADGE_R:B.x1+10+BADGE_R,by=side==='top'?B.y0-10-BADGE_R:B.y0+BADGE_R;
   g.badge(bx,by,q,q.includes('+')?g.c('cat'):g.c('an'),BADGE_R);if(st)st.add(2*BADGE_R);return Object.assign(B,{badge:[bx,by]})}
+/* the symbols a reader can see: a symbol counts when its box lies outside the disc of every nearer sphere (the centre test of brief 01a
+   is the weaker one: the box test implies it); returns the count per element, the smallest clearance (px) of a symbol's centre from a
+   nearer sphere's disc, and the smallest gap (px) between two spheres' discs (negative: they overlap) */
+function symbolsSeen(S){const cnt={},hid=[];let clr=Infinity,gap=Infinity;
+  S.forEach((a,i)=>S.slice(i+1).forEach(b=>{gap=Math.min(gap,Math.hypot(a.x-b.x,a.y-b.y)-a.r-b.r)}));
+  const boxOut=(s,q)=>{const nx=Math.min(Math.max(q.x,s.lx-s.lw/2),s.lx+s.lw/2),ny=Math.min(Math.max(q.y,s.ly-s.lh/2),s.ly+s.lh/2);return Math.hypot(nx-q.x,ny-q.y)>=q.r};
+  S.forEach(s=>{const near=S.filter(q=>q!==s&&q.z>s.z);near.forEach(q=>{clr=Math.min(clr,Math.hypot(s.lx-q.x,s.ly-q.y)-q.r)});
+    if(near.every(q=>boxOut(s,q)))cnt[s.el]=(cnt[s.el]||0)+1;else hid.push(s.el)});
+  return {count:cnt,hidden:hid,clearance:isFinite(clr)?Math.round(clr*10)/10:null,gap:isFinite(gap)?Math.round(gap*10)/10:null}}
 const polyW=(k,sc)=>{const b=polyBox(k,sc);return b.x1-b.x0+2*PPAD},polyH=(k,sc)=>{const b=polyBox(k,sc);return b.y1-b.y0+2*PPAD};
 
 /* a formula on one line: runs {t} letters (el: the element, for arrows), {t,sub:1} a subscript, {t,ring:1} a ringed subscript (sims-51's
@@ -1247,7 +1267,7 @@ D.sim('dozenScale',function(host){
    stages: cell, labels, mole, wrong, isotopes, metals */
 const ISO_DK=.4; /* the heavier isotope's shade: the element's color mixed 40% toward black (5.1's ISO_DK rule) */
 D.sim('tableCell',function(host){
-  const st=stats(),b={box:1,bx:0,lb:0,atom:0,mol:0,wr:0,iso:0,mt:0};let grid={n:0,dark:0,sizes:0,shades:0,radius:null};
+  const st=stats(),b={box:1,bx:0,lb:0,atom:0,mol:0,wr:0,iso:0,mt:0};let grid={n:0,dark:0,sizes:0,shades:0,radius:null,ringed:[],ring:null};
   const params={cell:{...b},labels:{...b,bx:1,lb:1,atom:1},mole:{...b,bx:1,lb:1,mol:1},wrong:{...b,bx:1,lb:1,wr:1},isotopes:{...b,box:0,bx:1,iso:1},metals:{...b,box:0,bx:1,mt:1}};
   function cellBox(g,x,y,w,h,sym,name,mass,z,o){o=o||{};const ink=g.c('ink');g.rrect(x,y,w,h,20,g.c('card'),o.edge||ink,o.lw||5);st.add(Math.min(w,h));
     const s=h/360;if(z!=null)say(g,String(z),x+26*s+8,y+48*s,Math.max(40,52*s));say(g,sym,x+w/2,y+h*.40,Math.max(72,150*s),{align:'center'});
@@ -1266,13 +1286,17 @@ D.sim('tableCell',function(host){
         chip(g,AM.C+' g',220,B0+184,warm,{px:44,align:'left'});const w=say(g,'molar mass:',220,B0+262,40);chip(g,AM.C+' g/mol',220+w+16,B0+262,mu,{px:40,align:'left'})});
       fade(g,p.wr,()=>{lab(g,'the atomic number counts protons',20,B0+60,{color:bad});struck(g,ZC+' g/mol',20,B0+120,{px:44,align:'left'});
         lab(g,'only carbon-12',20,B0+196,{color:bad});struck(g,C12+' g/mol',20,B0+256,{px:44,align:'left'})});
-      /* 90 carbon atoms of one size in a 10 × 9 grid, one in the darker shade (carbon-13) */
-      fade(g,p.iso,()=>{const R=30,pitch=62,gx=W/2-4.5*pitch,gy=100,dk=[9,0],A=[];
-        for(let r=0;r<9;r++)for(let c=0;c<10;c++){const d=c===dk[0]&&r===dk[1];A.push({p:[c*pitch,-r*pitch,0],r:R,color:d?D.mix(CPK.C,'#000000',ISO_DK):CPK.C,label:'C',px:36})}
-        grid={n:A.length,dark:A.filter(a=>a.color!==CPK.C).length,sizes:new Set(A.map(a=>a.r)).size,shades:new Set(A.map(a=>a.color)).size,radius:R};
-        balls(g,A,[],gx,gy,1,{},st);
+      /* 90 carbon atoms of one size in a 10 × 9 grid, one in the darker shade (carbon-13) and ringed (brief 01a): naclUnit's ring-light
+         weight (7 px, --warm) at 5 px outside the sphere, so it clears the sphere's outline and its "C", and its top stays below the
+         "carbon-13" label; it is drawn after the grid, over the edges of the two neighbors it crosses (the grid is 2 px apart) */
+      fade(g,p.iso,()=>{const R=30,pitch=62,gx=W/2-4.5*pitch,gy=100,dk=[9,0],A=[],RING={off:5,lw:7};
+        for(let r=0;r<9;r++)for(let c=0;c<10;c++){const d=c===dk[0]&&r===dk[1];A.push({p:[c*pitch,-r*pitch,0],r:R,color:d?D.mix(CPK.C,'#000000',ISO_DK):CPK.C,label:'C',px:36,ringed:d})}
+        const P=balls(g,A,[],gx,gy,1,{},st),q=P[A.findIndex(a=>a.ringed)],rr=q.r+RING.off;g.circle(q.x,q.y,rr,null,warm,RING.lw);
         const ly=36;lab(g,'carbon-12',gx-R,ly,{color:ink,px:40});g.line(gx,ly+22,gx,gy-R-6,mu,3);
-        const dx=gx+dk[0]*pitch;lab(g,'carbon-13: about '+ISO.pct+'%',W-20,ly,{color:ink,px:40,align:'right'});g.line(dx,ly+22,dx,gy-R-6,mu,3);arrowHead(g,dx,gy-R-4,Math.PI/2,mu,14);arrowHead(g,gx,gy-R-4,Math.PI/2,mu,14);
+        const dx=gx+dk[0]*pitch,tip=q.y-rr-RING.lw/2+1;lab(g,'carbon-13: about '+ISO.pct+'%',W-20,ly,{color:ink,px:40,align:'right'});g.line(dx,ly+22,dx,tip-2,mu,3);arrowHead(g,dx,tip,Math.PI/2,mu,14);arrowHead(g,gx,gy-R-4,Math.PI/2,mu,14);
+        grid={n:A.length,dark:A.filter(a=>a.color!==CPK.C).length,sizes:new Set(A.map(a=>a.r)).size,shades:new Set(A.map(a=>a.color)).size,radius:R,
+          ringed:A.filter(a=>a.ringed).map(a=>({dark:a.color!==CPK.C,col:Math.round(a.p[0]/pitch),row:Math.round(-a.p[1]/pitch)})),
+          ring:{sphere:q.r,inner:rr-RING.lw/2,outer:rr+RING.lw/2,outline:q.r+1.5,lw:RING.lw,x0:q.x-rr-RING.lw/2,x1:q.x+rr+RING.lw/2,y0:q.y-rr-RING.lw/2,w:W,h:H,labelBottom:ly+20,arrowTip:tip}};
         say(g,'The table gives the average: '+AM.C+'.',W/2,gy+8*pitch+R+38,40,{align:'center'})});
       fade(g,p.mt,()=>{lab(g,'Molar mass, read from the table',W/2,60,{align:'center',color:ink,px:40});const bw=215,gp=(W-3*bw)/4,y=130,h=340;
         [['C','carbon',AM.C],['Cu','copper',AM.Cu],['Al','aluminum',AM.Al]].forEach(([s,n,m],i)=>{const x=gp+i*(bw+gp);g.rrect(x,y,bw,h,20,g.c('card'),i?acc:ink,i?6:4);st.add(bw);
@@ -1288,7 +1312,8 @@ D.sim('tableCell',function(host){
     meta:(p,s)=>({stage:s,box:p.box>.5?{number:ZC,symbol:'C',name:'carbon',mass:AM.C}:null,labelsShown:p.lb>.5,labels:p.lb>.5?['atomic number (protons)','average atomic mass, in u']:[],
       atom:p.atom>.5?AM.C+' u':null,mole:p.mol>.5?{flask:'1 mol of C atoms',grams:AM.C+' g',molarMass:AM.C+' g/mol'}:null,
       wrong:p.wr>.5?[{value:ZC+' g/mol',why:'the atomic number counts protons',flagged:true},{value:C12+' g/mol',why:'only carbon-12',flagged:true}]:[],
-      isotopes:p.iso>.5?{atoms:grid.n,heavy:grid.dark,percent:+(grid.dark/grid.n*100).toFixed(1),shown:ISO.pct+'%',sizes:grid.sizes,shades:grid.shades,radius:grid.radius,average:AM.C}:null,
+      isotopes:p.iso>.5?{atoms:grid.n,heavy:grid.dark,percent:+(grid.dark/grid.n*100).toFixed(1),shown:ISO.pct+'%',sizes:grid.sizes,shades:grid.shades,radius:grid.radius,average:AM.C,
+        ringed:grid.ringed.length,ringedIsDark:grid.ringed.length===1&&grid.ringed[0].dark,ring:grid.ring}:null,
       metals:p.mt>.5?{Cu:AM.Cu+' g/mol',Al:AM.Al+' g/mol',C:AM.C+' g/mol'}:null,minShape:st.min})});
 });
 
@@ -1342,13 +1367,16 @@ D.sim('molarBuilder',function(host){
     const keys=Object.keys(LIT),bw=(W-24-6*10)/7,by=top+Lp.Y0+7*Lp.c+70;
     keys.forEach((k,i)=>{const x=12+i*(bw+10);g.rrect(x,by,bw,96,14,D.mix(acc,g.c('card'),.82),acc,4);st.add(Math.min(bw,96));g.chem(LIT[k],x+bw/2,by+48,fitPx(g,LIT[k],bw-14,44,36),{color:ink})});
     return {by,c:Lp.c}}
+  /* the spheres of the ions in the last paint (projected centres, radii, depths, symbol boxes), for the symbol check in meta() */
+  let sph=[];
   function ions(g,I,fam){const W=I.w,H=I.h,sc=100;
     if(fam==='NH4SO4'){const w4=polyW('NH4',sc),h4=polyH('NH4',sc),h5=polyH('SO4',sc),gap=16,y4=(H-h4-h5-16)/2+h4/2;
-      polyIon(g,'NH4',W/2-gap/2-w4/2,y4,sc,st,'left','+');polyIon(g,'NH4',W/2+gap/2+w4/2,y4,sc,st,'right','+');polyIon(g,'SO4',W/2,y4+h4/2+16+h5/2,sc,st,'right','2−');return}
+      polyIon(g,'NH4',W/2-gap/2-w4/2,y4,sc,st,'left','+',sph);polyIon(g,'NH4',W/2+gap/2+w4/2,y4,sc,st,'right','+',sph);polyIon(g,'SO4',W/2,y4+h4/2+16+h5/2,sc,st,'right','2−',sph);return}
     const wo=polyW('OH',sc),y=255,rc=.75*sc,gap=(W-2*wo-2*rc-24)/4;
-    polyIon(g,'OH',12+gap+wo/2,y,sc,st,'top','−');balls(g,[{p:[0,0,0],r:rc,color:g.c('cat'),label:'Ca^{2+}',px:44}],[],W/2,y,1,{},st);polyIon(g,'OH',W-12-gap-wo/2,y,sc,st,'top','−')}
+    polyIon(g,'OH',12+gap+wo/2,y,sc,st,'top','−',sph);const P=balls(g,[{p:[0,0,0],r:rc,color:g.c('cat'),label:'Ca^{2+}',px:44}],[],W/2,y,1,{},st);sph.push(...sphRec(g,P,sph.grp=(sph.grp||0)+1));
+    polyIon(g,'OH',W-12-gap-wo/2,y,sc,st,'top','−',sph)}
   return D.canvasSim(host,{stages,params,dur:800,
-    draw(g,p,I){st.reset();panel(g,I);const sw=String(I.from).split('/')[0]!==String(I.stage).split('/')[0]&&I.k<1;
+    draw(g,p,I){st.reset();sph=[];panel(g,I);const sw=String(I.from).split('/')[0]!==String(I.stage).split('/')[0]&&I.k<1;
       /* a change of family cross-fades whole stages: the old stage fades out, then the new one fades in, never a mix of the two */
       if(sw&&params[I.from]&&params[I.stage])p=Object.assign({},params[I.k<.5?I.from:I.stage]);
       const W=I.w,H=I.h,ctx=g.ctx,ink=g.c('ink'),warm=g.c('warm'),mu=g.c('muted'),fam=p.fam,F=FAM[fam];
@@ -1401,6 +1429,9 @@ D.sim('molarBuilder',function(host){
         named:p.nm>.5?{atoms:AM.O+' g/mol',molecules:Mshow('O2')+' g/mol'}:null,
         group:F.group?{multiplier:2,inside:F.group,boxed:true,ringed:true,arrowsTo:p.arw>.5?F.group:[]}:null,
         ions:p.ion>.5?(fam==='NH4SO4'?[{ion:'NH₄⁺',badge:'+'},{ion:'NH₄⁺',badge:'+'},{ion:'SO₄²⁻',badge:'2−'}]:[{ion:'OH⁻',badge:'−'},{ion:'Ca²⁺',badge:'2+'},{ion:'OH⁻',badge:'−'}]):[],
+        /* the ions' spheres as drawn (brief 01a): every symbol a reader can see, per element; the symbols under a nearer sphere (none) */
+        spheres:p.ion>.5?sph.map(q=>Object.assign({},q)):[],symbols:p.ion>.5?symbolsSeen(sph).count:{},hiddenSymbols:p.ion>.5?symbolsSeen(sph).hidden:[],
+        symbolClearance:p.ion>.5?symbolsSeen(sph).clearance:null,sphereGap:p.ion>.5?symbolsSeen(sph).gap:null,view:p.ion>.5?(fam==='NH4SO4'?{NH4:TVIEW,SO4:TVIEW}:{OH:PVIEW}):null,
         wrong:p.wr>.5?(fam==='H2O'?[{value:'10',text:WRONG_Z.H2O,flagged:true}]:F.wrong.map(([t,k])=>({text:t,value:WRONGM[k],computed:two(Mmil(k==='NH4SO4'?'NH4SO4':'N2H4SO4')),flagged:true}))):[],
         minShape:st.min}}});
 });
@@ -1945,10 +1976,10 @@ D.sim('massMap',function(host){
     {show:"s11-c2",hide:"s11-c0",stage:"s11-sim:six",t:0.25,note:"One Na⁺ and its six Cl⁻ neighbors lit. The pair is a bookkeeping unit, not a separate particle."},
     {show:["s11-c3", "s11-cap"],hide:"s11-c1",stage:"s11-sim:atoms",t:0.25,note:"Before the crystal formed: one Na atom and one Cl atom, as in Lesson 4.1. Read the caption: atom colors show the element, not the charge."},
     {show:"s11-pred",hide:["s11-c2", "s11-c3"],stage:"s11-sim:atoms",t:0.5,note:"Prediction: Na gives an electron to Cl. Does the total mass change? Hands up for \"more\", \"less\", \"the same\". Misconception to listen for: \"ions have a different mass from their atoms\"."},
-    {show:"s11-c4",hide:"s11-pred",stage:"s11-sim:hop",t:0.25,note:"The electron moves from the Na atom to the Cl atom; they become Na⁺ and Cl⁻. The electron's mass stays inside the formula unit."},
+    {show:"s11-c4",hide:["s11-pred", "s11-cap"],stage:"s11-sim:hop",t:0.25,note:"The electron moves from the Na atom to the Cl atom; they become Na⁺ and Cl⁻. The electron's mass stays inside the formula unit."},
     {show:"s11-c5",stage:"s11-sim:mass",t:0.5,note:"22.990 + 35.45 = 58.44 g/mol per formula unit: the same total as one Na atom and one Cl atom."},
     {show:"s11-rule",hide:"s11-c4",t:1,note:"Students copy the rule card."},
-    {show:"s11-check",hide:["s11-c5", "s11-rule", "s11-cap"],stage:"s11-sim:pair",t:1,note:"Hands up for A, B or C. The crystal returns with one formula unit lit."},
+    {show:"s11-check",hide:["s11-c5", "s11-rule"],stage:"s11-sim:pair",t:1,note:"Hands up for A, B or C. The crystal returns with one formula unit lit."},
     {show:"s11-ans",cls:{"s11-a": "right", "s11-check": "done"},t:0.25,note:"A is right: molar mass works for formula units just as for molecules, per mole of formula units. B (NaCl molecules): sodium chloride is a lattice of ions; it has no molecules. C (one ion pair, in grams): one ion pair is about 9.7 × 10⁻²³ g; 58.44 g is a mole of them."}
   ]);</script>
 </section>

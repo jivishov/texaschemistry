@@ -3,10 +3,11 @@
 // asserts), the label and shape floors of every placed instance, the animation on screen with each check, every molar mass and every
 // printed division in the slides' text recomputed, and the deck's text facts.
 const L=require('../../../audits/lib'); // DECK and OUT from the environment (suite.py)
-const fs=require('fs'),path=require('path'),{facts,show,M,SHEET,near}=require('./facts');
+const fs=require('fs'),path=require('path'),{facts,show,M,SHEET,near,symbolCheck,paintedSymbols,sameCount,symTxt}=require('./facts');
+const {instrument}=require('../../../audits/layout'); // the painter's record of label and disc boxes (brief 01a: the symbols on slide 10's ions)
 const sf=r=>r.replace(/,/g,'').replace(/^0\.0*/,'').replace('.','').length,num=s=>+String(s).replace(/,/g,'');
 (async()=>{
-  const {browser,page,errors}=await L.open({});const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
+  const {browser,page,errors}=await L.open({init:instrument});const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
   /* every placed animation at every stage the deck shows */
   const placed=await page.evaluate(()=>{const out=[],seen=new Set();Deck.slides.forEach((S,s)=>S.frames.forEach((fr,f)=>fr.stage.forEach(x=>{const k=S.id+'|'+x.sim+'|'+x.s;if(seen.has(k))return;seen.add(k);
     out.push({s,f,sid:S.id,host:x.sim,sim:document.getElementById(x.sim).dataset.sim,stage:x.s})})));return out});
@@ -28,6 +29,23 @@ const sf=r=>r.replace(/,/g,'').replace(/^0\.0*/,'').replace('.','').length,num=s
   /* slide 11: the electron from the Na atom to the Cl atom (never from an ion) */
   {const m=await page.evaluate(()=>{const s=Deck.slides.findIndex(S=>S.id==='s11'),f=Deck.slides[s].frames.findIndex(fr=>fr.stage.some(x=>x.s==='hop'));Deck.go(s,f);return Deck.sims['s11-sim'].meta()});
     ok('slide 11: the electron goes from the Na atom to the Cl atom, which become Na⁺ and Cl⁻',m.electron.from==='Na atom'&&m.electron.to==='Cl atom'&&!m.electron.fromIon&&m.donor==='Na atom'&&m.acceptor==='Cl atom',m.electron)}
+  /* slide 10, every frame that shows the ions (brief 01a): the symbols a reader can see on the spheres, from meta()'s projected centres and
+     radii (no symbol's centre inside the disc of a nearer sphere) and from the painter's record (none under a disc painted after it):
+     (NH₄)₂SO₄ N 2, H 8, S 1, O 4; Ca(OH)₂ Ca 1, O 2, H 2 */
+  {const W={NH4SO4:{N:2,H:8,S:1,O:4},CaOH2:{Ca:1,O:2,H:2}};
+    const fr=await page.evaluate(()=>{const s=Deck.slides.findIndex(S=>S.id==='s10');return Deck.slides[s].frames.map((x,f)=>{Deck.go(s,f);const m=Deck.sims['s10-sim'];m.redraw();const q=m.meta();
+      return {f,stage:m.get(),ions:!!(q.shown&&q.shown.ions),fam:q.family,spheres:q.spheres||[],symbols:q.symbols,boxes:m.host.__boxes}}).filter(x=>x.ions)});
+    ok(`slide 10: the ions drawn on frames ${fr.map(x=>x.f).join(', ')}`,fr.length>=3,fr.map(x=>x.f+' '+x.stage));
+    fr.forEach(x=>{const want=W[x.fam],c=symbolCheck(x.spheres),pt=paintedSymbols(x.boxes);
+      ok(`slide 10 frame ${x.f} (${x.stage}): drawn symbols ${symTxt(want)}, from the projected spheres (no centre inside a nearer disc) and from the painter's record (none under a later disc)`,
+        !!want&&sameCount(c.count,want)&&!c.centreIn.length&&!c.boxIn.length&&sameCount(x.symbols,want)&&pt&&sameCount(pt.count,want)&&!pt.under.length,{spheres:c,painter:pt,meta:x.symbols})})}
+  /* the caption "Atom colors show the element, not the charge" on screen: slide 10 every frame; slide 11 frames 3 and 4 only, where the inset
+     draws the neutral Na and Cl atoms in element colors (brief 01a; frames 5 to 7 draw only Na⁺ and Cl⁻ in the ion colors) */
+  {const cv=await page.evaluate(()=>['s10','s11'].map(id=>{const s=Deck.slides.findIndex(S=>S.id===id),e=document.getElementById(id+'-cap');
+      return Deck.slides[s].frames.map((x,f)=>{Deck.go(s,f);return getComputedStyle(e).visibility==='visible'?f:null}).filter(f=>f!==null).concat([Deck.slides[s].frames.length])}));
+    const [c10,c11]=cv.map(a=>({on:a.slice(0,-1),n:a[a.length-1]}));
+    ok(`slide 10: the caption on every frame (${c10.on.length} of ${c10.n})`,c10.on.length===c10.n,c10);
+    ok(`slide 11: the caption on frames 3 and 4 only (on: ${c11.on.join(', ')})`,c11.on.join()==='3,4',c11)}
   /* text facts */
   const T=await page.evaluate(()=>{const c=e=>{if(!e)return null;const k=e.cloneNode(true);k.querySelectorAll('br').forEach(x=>x.replaceWith(' '));return k.textContent.replace(/\s+/g,' ').trim()},t=id=>c(document.querySelector('[id="'+id+'"],[data-b="'+id+'"]'));
     const slideText=[...document.querySelectorAll('.slide')].map(S=>{const k=S.cloneNode(true);k.querySelectorAll('.notes,script').forEach(n=>n.remove());k.querySelectorAll('br').forEach(x=>x.replaceWith(' '));return {id:S.id,text:k.textContent.replace(/\s+/g,' ')}});
@@ -60,7 +78,7 @@ const sf=r=>r.replace(/,/g,'').replace(/^0\.0*/,'').replace('.','').length,num=s
   let gl={};try{const r=fs.readFileSync(path.join(path.dirname(L.DECK),'reading-5-2.html'),'utf8');for(const m2 of r.matchAll(/"([^"]+)":\{d:"[^"]*",es:"([^"]+)"\}/g))gl[m2[1]]=m2[2]}catch(e){}
   ok('slide 5 the cognates match the reading\'s glossary (unit5/reading-5-2.html)',COG.every(([t,e])=>gl[t]===e),COG.map(([t])=>t+': '+gl[t]));
   ok('slide 5 the Unit 5 legend: grams, moles, particles, cation, anion, atom',T.legend.join('|')==='ggrams (mass)|molmoles (amount)|#particles (number)|+cation|−anion|Oatom (CPK color = element)',T.legend);
-  ok('slides 10 and 11: the caption "Atom colors show the element, not the charge"',T.cap.every(c=>c==='Atom colors show the element, not the charge'),T.cap);
+  ok('slides 10 and 11: the caption "Atom colors show the element, not the charge" (on screen: slide 10 every frame, slide 11 frames 3 and 4, above)',T.cap.every(c=>c==='Atom colors show the element, not the charge'),T.cap);
   ok('the driving question in two sentences on the cover, the launch and the exit ticket',T.dq.length===3&&T.dq.every(d=>d==='No balance reads in moles. How can a chemist weigh out one mole of any substance?'),T.dq);
   ok('checkpoint 1 sample: 132.13 g/mol; checkpoint 3 sample: 10.0 g ÷ 342.30 g/mol = 0.0292 mol (3,423 is the product)',/132\.13 g\/mol/.test(T.s21)&&/10\.0 g ÷ 342\.30 g\/mol = 0\.0292 mol/.test(T.s23)&&(10.0/342.30).toPrecision(3)==='0.0292'&&Math.round(10.0*342.30)===3423&&show('C12H22O11')==='342.30',[T.s21,T.s23]);
   /* every molar mass printed in the slides' text with a formula, and every printed division or product, recomputed */
