@@ -363,9 +363,9 @@ D.sim('diamondStone',function(host){
     if(n===0){const nx=604,ny=H0/2,sx=870;
       out.push(part('nickel','',()=>{const m=g.c('metal');g.circle(nx,ny,Np/2,D.mix(m,g.c('card'),.3),D.mix(m,'#000000',.3),4);g.circle(nx,ny,Np/2*.86,null,D.mix(m,g.c('card'),.6),3);st.add(Np);
         lab(g,'nickel: '+COIN.dia+' mm',sx,52,{color:ink});g.rrect(sx,90,Np,Tp,8,D.mix(m,g.c('card'),.3),D.mix(m,'#000000',.3),3);drawn.nickel={top:Np,side:Np,thick:Tp}},['the nickel',nx-Np/2-8,ny-Np/2-8,sx+Np+8,ny+Np/2+8]));
-      out.push(part('ruler','',()=>{const y=182,rh=96,x0=sx;g.rrect(x0-14,y,Rp+28,rh,10,D.mix(g.c('warm'),g.c('card'),.82),ink,3);st.add(rh);
+      out.push(part('ruler','',()=>{const y=182,rh=96,x0=sx;g.rrect(x0-30,y,Rp+60,rh,10,D.mix(g.c('warm'),g.c('card'),.82),ink,3);st.add(rh);
         for(let k=0;k<=RULER;k++){const x=x0+k*PX_MM,L=k%5===0?38:k%1===0?22:0;g.line(x,y+2,x,y+2+L,ink,k%5===0?4:2)}
-        for(let k=0;k<=RULER;k+=5)say(g,String(k),x0+k*PX_MM,y+rh-28,36,{align:'center'});say(g,'mm',x0+Rp+40,y+rh/2,36,{color:mu});drawn.ruler=Rp},['the ruler',sx-20,170,sx+Rp+110,290]));
+        for(let k=0;k<=RULER;k+=5)say(g,String(k),x0+k*PX_MM,y+rh-28,36,{align:'center'});say(g,'mm',x0+Rp+44,y+rh/2,36,{color:mu});drawn.ruler=Rp},['the ruler',sx-20,170,sx+Rp+110,290]));
       out.push(part('samescale','',()=>lab(g,'drawn to the same scale',sx,350,{px:44,color:ink}),['drawn to the same scale',sx-10,310,sx+520,390]))}
     if(n===1){const y=230,x0=420;
       out.push(part('countlab','',()=>lab(g,'One carat, treated as pure carbon',x0,120,{px:40,color:ink}),null));
@@ -475,6 +475,7 @@ D.sim('sizeLine',function(host){
     const decY=i=>LY-72-(two&&i%2?42:0),moleY=LY+72,chipY=LY+150;
     if(S.zones)out.push(part('zones',S.lit||'',()=>{const c=g.ctx;Object.entries(ZONE).forEach(([k,[a,b]])=>{c.save();c.globalAlpha=S.lit&&S.lit!==k?.45:1;c.fillStyle=tint[k];c.fillRect(X(a),12,X(b)-X(a),H-24);c.restore()});
       const tags={g:'mass',m:'moles',n:'particles'};Object.entries(ZONE).forEach(([k,[a,b]])=>{const w=chemW(g,tags[k],36);say(g,tags[k],clamp((X(a)+X(b))/2,16+w/2,W-16-w/2),24,36,{align:'center',color:col[k]})})},['the zones',X(-26),4,X(28),48]));
+    if(S.zones)[['g','the mass zone'],['m','the moles zone'],['n','the particle zone']].forEach(([k,l])=>{const [a,b]=ZONE[k];out.push(part('zu'+k,'',()=>{},[l,X(a)-30,4,X(b)+30,H-8]))});
     out.push(part('axis','',()=>{const c=g.ctx;g.line(G.x0-8,LY,G.x1+8,LY,ink,8);for(let e=-30;e<=50;e++){const M=e%10===0;g.line(X(e),LY-(M?44:30),X(e),LY+(M?44:30),M?ink:mu,M?4:2)}
       DEC.forEach((l,i)=>say(g,l.t,cxs[i],decY(i),36,{align:'center'}));
       [[0,ink],[Math.log10(NA),vio]].forEach(([e,cc])=>{const x=X(e);c.beginPath();c.moveTo(x,LY-12);c.lineTo(x-14,LY-40);c.lineTo(x+14,LY-40);c.closePath();c.fillStyle=cc;c.fill()})},['the line',G.x0-10,LY-(two?132:90),G.x1+10,LY+50]));
@@ -528,13 +529,13 @@ D.sim('atomCount',function(host){
   function build(g,I,s,st){const W=I.w,H=I.h,S=SPEC[s],ink=g.c('ink'),warm=g.c('warm'),out=[],mx=190,my=150;
     out.push(part('mol',s.split('/')[0]+(S.ring||''),()=>{
       if(S.m==='H2O'){const w=water();w.atoms.forEach(a=>{if(S.ring==='all'||S.ring===a.s){a.ring=true;a.ringColor=warm}});balls(g,w.atoms,w.bonds,mx,my,1.7,{},st)}
-      if(S.m==='CH4'){const m=methane();m.atoms.forEach(a=>{if(a.s==='H'){a.ring=true;a.ringColor=warm}});balls(g,m.atoms,m.bonds,mx+20,my,1.62,{yaw:.26,pitch:.2},st)}
+      if(S.m==='CH4'){const m=methane();m.atoms.forEach(a=>{if(a.s==='H'){a.ring=true;a.ringColor=warm}});balls(g,m.atoms,m.bonds,mx+20,my-4,1.62,{yaw:.26,pitch:.06},st)}
       if(S.m==='NaCl'){const m=ionPair(g);m.atoms.forEach(a=>{if(S.ring==='all'){a.ring=true;a.ringColor=warm}});balls(g,m.atoms,[],mx+20,my,.52,{},st)}
       if(S.m==='card'){g.rrect(24,40,W-48,220,22,g.c('card'),g.c('line'),3);st.add(220)}},[S.m==='card'?'the formula card':S.m==='NaCl'?'one formula unit':'the molecule',8,8,S.m==='card'?W-8:440,290]));
     /* the formula, its subscripts ringed */
-    out.push(part('formula',JSON.stringify(S.f),()=>{const FPX=S.m==='card'?84:64,SPX=S.m==='card'?52:46;let w=0;S.f.forEach(([t,sb])=>{w+=sb?chemW(g,t,SPX)+44:chemW(g,t,FPX)+2});
+    out.push(part('formula',JSON.stringify(S.f),()=>{const FPX=S.m==='card'?84:64,SPX=S.m==='card'?52:46;let w=0;S.f.forEach(([t,sb])=>{w+=sb?2*Math.max(30,chemW(g,t,SPX)/2+12)+18:chemW(g,t,FPX)+2});
       let x=S.m==='card'?(W-w)/2:Math.max(W*.6,W-24-w),fy=S.m==='card'?140:my-10;
-      S.f.forEach(([t,sb])=>{if(sb){const tw=chemW(g,t,SPX),cx=x+tw/2+14,cy=fy+FPX*.3;g.circle(cx,cy,Math.max(30,tw/2+12),null,warm,5);say(g,t,cx,cy,SPX,{align:'center',color:warm});x=cx+tw/2+30}else{x+=say(g,t,x,fy,FPX)+2}})},
+      S.f.forEach(([t,sb])=>{if(sb){const tw=chemW(g,t,SPX),r=Math.max(30,tw/2+12),cx=x+r+8,cy=fy+FPX*.3;g.circle(cx,cy,r,null,warm,5);say(g,t,cx,cy,SPX,{align:'center',color:warm});x=cx+r+10}else{x+=say(g,t,x,fy,FPX)+2}})},
       ['the formula',S.m==='card'?24:W*.55,40,W-8,260]));
     let y=316;const ly=y;out.push(part('lab',S.lab,()=>lab(g,S.lab,20,ly,{px:fitPx(g,S.lab,W-40,40,36),color:ink}),['the sample',8,ly-30,W-8,ly+30]));y+=52;
     S.rows.forEach((r,j)=>{const y0=y;let h=0;

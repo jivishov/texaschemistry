@@ -58,3 +58,21 @@
 .fr{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.05}
 .fr>span{display:block;padding:0 .12em}.fr>span:first-child{border-bottom:3px solid currentColor}
 .opts.setups .opt{font-size:36px;padding-top:6px;padding-bottom:6px}
+/* slide 5: the eight words in two frames of four, each a 2 x 2 grid that fills the row */
+.words.w4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:16px}
+.w4 .wcard{grid-template-columns:160px minmax(0,1fr);column-gap:22px;padding:10px 22px}.w4 .wcard svg{width:160px;height:120px}
+.w4 .wcard .t{font-size:44px}.w4 .wcard .es{font-size:38px}.w4 .wcard .m{font-size:40px}
+/* slide 7: the map keeps a little less width so the setups of the check fit their options */
+.t-concept.cw.c48>.body{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
+/* slide 18: during the you-do the map steps aside and the table takes the full width */
+.t-example.w52.yd>.body{grid-template-columns:minmax(0,1fr)}.t-example.w52.yd>.body>.sim{display:none}
+.yd .tbl.yd td{font-size:40px}
+/* slide 7: the second factor's numerator wraps after its number, so each setup stays on one line of fractions */
+.opts.setups .fr{grid-template-columns:min-content;margin:0 .04em}.opts.setups .fr>span{padding:0}#s07-check .q{font-size:36px}#s07-check .ans,#s07-check .fb{font-size:36px}.opts.setups{gap:6px}
+/* slide 5: the I can card in large type, filling its card */
+#s05-ican{display:flex;flex-direction:column;justify-content:center}#s05-ican .ican{gap:18px}#s05-ican .ican li{font-size:52px;padding:16px 26px}#s05-ican .ican li b{font-size:40px}
+/* slide 7: a raised exponent in a denominator keeps clear of the bar; the check card fits its column */
+.opts.setups .fr{line-height:.98}.opts.setups .fr>span:last-child{padding-top:.16em}
+#s07-check{padding-top:8px;padding-bottom:8px}#s07-check .ans{margin-top:4px}#s07-check .opts.col1 .opt{padding-top:2px;padding-bottom:2px}
+/* slide 23: the ✓ badge of the right answer sits clear of a raised exponent at the end of the option */
+.t-exit .opts:not(.col1) .opt{padding-right:40px}
