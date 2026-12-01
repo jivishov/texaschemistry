@@ -1,0 +1,522 @@
+<script>
+/* ===== Animations for Lesson 5.2 (plan section 4). Each is a Deck.sim over Deck.canvasSim with named stages; every stage is a full
+   parameter set, so Back replays it exactly. No live stages: the NaCl crystal turns only while its stages tween, and holds a fixed
+   three-quarter view at rest and under reduced motion. Unit 5 color code (plan section 3): mass in grams and in u --warm, amount in
+   moles --accent, number of particles --e; a conversion factor (here the molar mass, g/mol) --muted, the canceled unit struck in --bad
+   and the unit that remains circled; subscripts ringed in --warm as sims-51 rings them, a parenthesis group boxed with a dashed --muted
+   outline; ions red "+" and blue "−" as in Unit 4 (a polyatomic ion as 4.2's polyIons draws it, a neutral Na or Cl atom as 4.1's ionHop
+   draws it); atoms in CPK with the symbol on every sphere; the hook's fruit in the lesson tokens --grape and --orange. Labels 36 px or
+   more, shapes 60 px or more, numbers as a label line then chips. No label crosses another label or a shape. Code adapted from sims-51
+   (helpers, naclCrystal, atomCounter, moleMap, the flask, ISO_DK), 4.1's ionHop and 4.2's polyIons. ===== */
+(function(){
+const D=window.Deck;
+const {CPK,CELLS,ptLayout}=D.chem,{clamp,lerp,rgba}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",MONO="'IBM Plex Mono', ui-monospace, 'DejaVu Sans Mono', monospace";
+
+/* ---------- lesson data: workshop/lessons/5-2.md, "Data the deck may use" (the reading's DATA and BENCH tables); no other numbers ---------- */
+const AM={H:'1.008',C:'12.011',N:'14.007',O:'15.999',Na:'22.990',Al:'26.982',S:'32.06',Cl:'35.45',Ca:'40.078',Cu:'63.546'}; // average atomic masses, as the table prints them
+const ZC=6,WRONG_Z={H2O:'1 + 1 + 8 = 10',CO2:'6 + 8 + 8 = 22'};       // carbon's atomic number; the atomic-number sums the reading names as wrong
+const UG={coef:'1.6605',exp:'−24'},NAV='6.022',C12=12;                 // 1 u = 1.6605 × 10⁻²⁴ g (Lesson 2.2); 6.022 × 10²³; carbon-12 is exactly 12 u
+const ISO={n:90,heavy:1,pct:'1.1'};                                     // natural carbon: about 1.1% carbon-13, drawn as 1 atom of 90
+const DENS={Cu:8.96,Al:2.70,NaCl:2.165,suc:1.587,water:0.99705};        // g/cm³ (water g/mL), near room temperature (the reading's BENCH)
+/* drawing data, never printed: covalent radii (Cordero 2008), bond lengths and angles (NIST CCCBDB), Shannon ionic radii and the
+   4.1 atom radii (pm), the NaCl cell (564 pm). Ball and stick: a sphere's radius is 0.6 of the covalent radius; bonds set distances. */
+const RCOV={H:31,C:69,N:71,O:66},BOND={OH:95.8,CO:116.0,OO:120.8},ANGLE={H2O:104.5},BS=.6;
+const R_NA=186,R_CL=99,R_NAP=102,R_CLM=181,NACL_A=564;
+
+/* ---------- molar masses from formulas: thousandths of u as integers, so 18.015 rounds to 18.02 exactly ---------- */
+const mil=e=>Math.round(parseFloat(AM[e])*1000),dec=e=>(AM[e].split('.')[1]||'').length;
+function parseF(f){const T=f.match(/[A-Z][a-z]?|\d+|[()]/g);let i=0;const order=[];
+  const group=()=>{const c={};while(i<T.length&&T[i]!==')'){let g;
+      if(T[i]==='('){i++;g=group();i++}else{g={[T[i]]:1};if(!order.includes(T[i]))order.push(T[i]);i++}
+      let n=1;if(i<T.length&&/^\d+$/.test(T[i])){n=+T[i];i++}
+      for(const k in g)c[k]=(c[k]||0)+g[k]*n}
+    return c};
+  const count=group();return {count,order}}
+const Mmil=f=>{const {count}=parseF(f);return Object.entries(count).reduce((a,[e,n])=>a+n*mil(e),0)};
+const two=m=>(Math.round(m/10)/100).toFixed(2);
+/* the display rule (the reading's box): an element alone as the periodic table prints it; a compound or a diatomic element to two decimals */
+const Mshow=f=>{const {count}=parseF(f),k=Object.keys(count);return k.length===1&&count[k[0]]===1?AM[k[0]]:two(Mmil(f))};
+const prod=(e,n)=>(n*mil(e)/1000).toFixed(dec(e)),sum3=m=>(m/1000).toFixed(3);
+
+/* ---------- helpers (from sims-51) ---------- */
+const fmt=(v,d)=>{const s=v.toFixed(d),q=s.split('.');return q[0].replace(/\B(?=(\d{3})+(?!\d))/g,',')+(q[1]?'.'+q[1]:'')};
+const sci=(c,e)=>c+' × 10^{'+e+'}',NA_T=sci(NAV,23),U_T=sci(UG.coef,UG.exp)+' g',uni=s=>D.chem.uni(s);
+function chemW(g,s,px,o){o=o||{};const ctx=g.ctx,re=/([_^])(\{[^}]*\}|.)/g,runs=[];let i=0,m;
+  while((m=re.exec(s))){if(m.index>i)runs.push([s.slice(i,m.index),0]);runs.push([m[2].replace(/[{}]/g,''),1]);i=re.lastIndex}
+  if(i<s.length)runs.push([s.slice(i),0]);let w=0;
+  runs.forEach(([t,k])=>{ctx.font=(o.wt||700)+' '+(k?Math.round(px*.7):px)+'px '+(o.mono?MONO:SANS);w+=ctx.measureText(t).width});return w}
+const fitPx=(g,s,maxW,max,min)=>{min=min||36;for(let px=max;px>min;px--)if(chemW(g,s,px)<=maxW)return px;return min};
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+/* a label line (muted, 36 px) and plain text; both return their width */
+function lab(g,s,x,y,o){o=o||{};return g.chem(s,x,y,o.px||36,{align:o.align||'left',color:o.color||g.c('muted')})}
+function say(g,s,x,y,px,o){o=o||{};return g.chem(s,x,y,px,{align:o.align||'left',color:o.color||g.c('ink')})}
+/* a chip: the value inside a rounded box in its quantity's color */
+const chipW=(g,s,px)=>chemW(g,s,px||40)+36;
+function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,w=chipW(g,s,px),h=px+20,x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2;
+  g.rrect(x0,y-h/2,w,h,14,D.mix(col,g.c('card'),.86),col,3);g.chem(s,x0+w/2,y+1,px,{color:col});return {x0,x1:x0+w,y0:y-h/2,y1:y+h/2,w,h}}
+/* a wrong value: a chip in --bad with a strike line through its text */
+function struck(g,s,x,y,o){o=o||{};const b=chip(g,s,x,y,g.c('bad'),o),tw=chemW(g,s,o.px||40);g.line(b.x0+18-4,y+12,b.x0+18+tw+4,y-10,g.c('bad'),5);return b}
+/* words wrapped to a width at a size (chem markup kept) */
+function wrap(g,s,maxW,px){const out=[];let cur='';s.split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(cur&&chemW(g,t,px)>maxW){out.push(cur);cur=w}else cur=t});if(cur)out.push(cur);return out}
+function arrowHead(g,x,y,ang,col,s){const c=g.ctx;s=s||18;c.beginPath();c.moveTo(x,y);c.lineTo(x-s*Math.cos(ang-.45),y-s*Math.sin(ang-.45));c.lineTo(x-s*Math.cos(ang+.45),y-s*Math.sin(ang+.45));c.closePath();c.fillStyle=col;c.fill()}
+/* the smallest primary shape of the last paint (spheres, fruit, boxes, cubes, flask, beaker, stations, badges), for the 60 px rule */
+function stats(){let m=Infinity;return {reset(){m=Infinity},add(d){if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null}}}
+/* the figure's panel: a soft card over the whole host (or above a kept band) */
+function panel(g,I,band){g.rrect(3,3,I.w-6,I.h-(band||0)-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
+const unit=(x,y,w,h,label)=>({x,y,w:Math.max(w,250),h:Math.max(h,130),label});
+/* spheres through Deck.spheres (positions in the drawing's units, k px per unit; orthographic, so every sphere keeps its size) */
+function balls(g,atoms,bonds,cx,cy,k,view,st,o){o=o||{};
+  const sc={atoms:atoms.map(a=>({p:a.p,r:a.r,color:a.color,label:a.label,labelPx:a.px||40,alpha:a.alpha,ring:a.ring,ringColor:a.ringColor})),
+    bonds:(bonds||[]).map(([i,j])=>({a:i,b:j,w:o.bw||16,alpha:o.balpha})),lines:o.lines||[]};
+  const P=D.spheres(g,sc,Object.assign({cx,cy,scale:k,yaw:0,pitch:0,dist:1e6,fog:.12,minLabel:36},view||{}));
+  if(st)P.forEach(q=>{if(q.r>.5&&(q.a.alpha==null||q.a.alpha>.01))st.add(2*q.r)});return P}
+const at=(s,p,o)=>Object.assign({s,p,r:BS*RCOV[s],color:CPK[s],label:s},o||{});
+function water(){const h=ANGLE.H2O/2*Math.PI/180,d=BOND.OH,c=d*Math.cos(h)/2;return {atoms:[at('O',[0,c,0]),at('H',[-d*Math.sin(h),-c,0]),at('H',[d*Math.sin(h),-c,0])],bonds:[[0,1],[0,2]]}}
+function co2(){const d=BOND.CO;return {atoms:[at('C',[0,0,0]),at('O',[-d,0,0]),at('O',[d,0,0])],bonds:[[0,1],[0,2]]}}
+function o2(){const d=BOND.OO/2;return {atoms:[at('O',[-d,0,0]),at('O',[d,0,0])],bonds:[[0,1]]}}
+/* the flask of particles (5.1's counting-units figure); the dots are an icon */
+function flask(g,cx,cy,R,st){const ink=g.c('ink'),e=g.c('e');
+  g.rrect(cx-R*.3,cy-R*1.62,R*.6,R*.8,10,rgba(D.mix(e,g.c('card'),.8),.5),ink,4);
+  g.circle(cx,cy,R,rgba(D.mix(e,g.c('card'),.8),.55),ink,4);
+  for(let i=0;i<22;i++){const a=i*2.39996,q=Math.sqrt((i+.5)/22)*R*.78;g.circle(cx+q*Math.cos(a),cy+q*Math.sin(a)*.9+R*.05,Math.max(6,R*.07),e,null)}
+  if(st)st.add(2*R)}
+/* a polyatomic ion as 4.2's polyIons draws it: CPK ball and stick (its positions and radii), a dashed outline around the group (one
+   unit), one charge badge for the group beside the outline; the fixed three-quarter view of polyIons, orthographic. Returns the outline. */
+const PI={NH4:{c:'N',o:'H',n:4,bl:1.25},OH:{c:'O',o:'H',n:1,bl:1.25},SO4:{c:'S',o:'O',n:4,bl:1.52}},PRAD={H:.30,N:.46,O:.44,S:.54},PVIEW={yaw:.5,pitch:.45};
+function polyAtoms(k){const d=PI[k],at0=[{s:d.c,p:[0,0,0]}];
+  if(d.n===1){at0[0].p=[-.55,0,0];at0.push({s:d.o,p:[-.55+d.bl,0,0]});return at0}
+  [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v=>v.map(x=>x/Math.sqrt(3))).forEach(v=>at0.push({s:d.o,p:v.map(x=>x*d.bl)}));return at0}
+function polyBox(k,sc){const A=polyAtoms(k),cy=Math.cos(PVIEW.yaw),sy=Math.sin(PVIEW.yaw),cp=Math.cos(PVIEW.pitch),sp=Math.sin(PVIEW.pitch);
+  const pr=A.map(a=>{const [x,y,z]=a.p,x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cp-z1*sp;return [x1*sc,-y2*sc,PRAD[a.s]*sc]});
+  return {A,x0:Math.min(...pr.map(p=>p[0]-p[2])),x1:Math.max(...pr.map(p=>p[0]+p[2])),y0:Math.min(...pr.map(p=>p[1]-p[2])),y1:Math.max(...pr.map(p=>p[1]+p[2]))}}
+const PPAD=10,BADGE_R=32;
+function polyIon(g,k,cx,cy,sc,st,side,q){const b=polyBox(k,sc),ox=cx-(b.x0+b.x1)/2,oy=cy-(b.y0+b.y1)/2;
+  const B={x0:b.x0+ox-PPAD,y0:b.y0+oy-PPAD,x1:b.x1+ox+PPAD,y1:b.y1+oy+PPAD},ctx=g.ctx;
+  ctx.save();ctx.setLineDash([14,10]);g.rrect(B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,26,null,g.c('muted'),3);ctx.restore();
+  balls(g,b.A.map(a=>({p:a.p,r:PRAD[a.s],color:CPK[a.s],label:a.s,px:44})),b.A.slice(1).map((a,i)=>[0,i+1]),ox,oy,sc,{yaw:PVIEW.yaw,pitch:PVIEW.pitch},st,{bw:.14});
+  const bx=side==='left'?B.x0-10-BADGE_R:side==='top'?B.x1-BADGE_R:B.x1+10+BADGE_R,by=side==='top'?B.y0-10-BADGE_R:B.y0+BADGE_R;
+  g.badge(bx,by,q,q.includes('+')?g.c('cat'):g.c('an'),BADGE_R);if(st)st.add(2*BADGE_R);return Object.assign(B,{badge:[bx,by]})}
+const polyW=(k,sc)=>{const b=polyBox(k,sc);return b.x1-b.x0+2*PPAD},polyH=(k,sc)=>{const b=polyBox(k,sc);return b.y1-b.y0+2*PPAD};
+
+/* a formula on one line: runs {t} letters (el: the element, for arrows), {t,sub:1} a subscript, {t,ring:1} a ringed subscript (sims-51's
+   ring, sized so the digits sit inside it), {box:'open'} and {box:'close'} a dashed --muted box around a parenthesis group. layout() measures,
+   draw() paints at a left x and a baseline-centre y; returns the letters' boxes, the ring and the group box (for the arrows). */
+function fLayout(g,runs,px){const spx=Math.round(px*.72),items=[];let x=0,b0=null,box=null;
+  for(const r of runs){
+    if(r.box==='open'){b0=x;x+=12;continue}
+    if(r.box==='close'){x+=12;box={x0:b0,x1:x};continue}
+    if(r.ring){const w=chemW(g,r.t,spx),rr=Math.max(31,px*.46,Math.hypot(w/2,spx/2)+5);x+=10;items.push({k:'ring',t:r.t,cx:x+rr,r:rr,w});x+=2*rr+10;continue}
+    if(r.sub){const w=chemW(g,r.t,spx);items.push({k:'sub',t:r.t,x,w});x+=w+2;continue}
+    const w=chemW(g,r.t,px);items.push({k:'let',t:r.t,x,w,el:r.el});x+=w+2}
+  return {items,box,w:x,px,spx}}
+function fDraw(g,L,x,y,o){o=o||{};const ink=g.c('ink'),warm=g.c('warm'),px=L.px,spx=L.spx,sy=y+px*.28,out={atoms:[],ring:null,box:null};
+  L.items.forEach(it=>{
+    if(it.k==='ring'){g.circle(x+it.cx,sy,it.r,null,warm,5);if(o.st)o.st.add(2*it.r);say(g,it.t,x+it.cx,sy,spx,{align:'center',color:warm});out.ring={cx:x+it.cx,cy:sy,r:it.r+2.5}}
+    else if(it.k==='sub')say(g,it.t,x+it.x,sy,spx,{color:ink});
+    else{say(g,it.t,x+it.x,y,px,{color:ink});if(it.el)out.atoms.push({el:it.el,cx:x+it.x+it.w/2,x0:x+it.x,x1:x+it.x+it.w})}});
+  if(L.box){const ctx=g.ctx,B={x0:x+L.box.x0,x1:x+L.box.x1,y0:y-px*.5-10,y1:sy+spx*.5+10};ctx.save();ctx.setLineDash([12,9]);
+    g.rrect(B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,16,null,g.c('muted'),3);ctx.restore();out.box=B}
+  out.x0=x;out.x1=x+L.w;return out}
+/* arrows from the ring to every atom of its group, over the top of the formula */
+function groupArrows(g,F,targets,top){const warm=g.c('warm'),c=g.ctx,R=F.ring;
+  targets.forEach((el,i)=>{const a=F.atoms.find(q=>q.el===el);if(!a)return;const y1=F.box.y0-6,x0=R.cx-10+i*20,y0=R.cy-R.r-4,cy=Math.min(top,y1-36);
+    c.beginPath();c.moveTo(x0,y0);c.bezierCurveTo(x0,cy,a.cx,cy,a.cx,y1-14);c.lineWidth=5;c.strokeStyle=warm;c.lineCap='round';c.stroke();arrowHead(g,a.cx,y1,Math.PI/2,warm,18)})}
+
+/* ---------- 1. dozenScale: the hook's market balance; a dozen grapes, a dozen oranges, one of each (no masses anywhere) ----------
+   stages: pans, grapes, oranges, one */
+D.sim('dozenScale',function(host){
+  const st=stats(),b={gr:0,or:0,tilt:0,cap:0,one:0};
+  const params={pans:{...b},grapes:{...b,gr:1,tilt:-.6},oranges:{...b,gr:1,or:1,tilt:1,cap:1},one:{...b,gr:1,or:1,tilt:1,one:1}};
+  const RG=31,RO=42,TH=.075;
+  /* a pile on a pan: rows from the bottom, staggered (grapes 5, 4, 3; oranges 4, 3, 3, 2) */
+  const pile=(rows,r,cx,base)=>{const out=[];rows.forEach((n,j)=>{for(let i=0;i<n;i++)out.push([cx-(n-1)*r+i*2*r,base-r-j*r*1.72])});return out};
+  const GR=[5,4,3],OR=[4,3,3,2];
+  function fruit(g,x,y,r,kind){const c=g.c(kind),ink=D.mix(c,'#000000',.4);g.circle(x,y,r,c,ink,3);
+    if(kind==='orange'){g.circle(x+r*.1,y-r*.62,r*.12,D.mix('#4e8a3a',g.c('card'),.1),null)}else g.circle(x-r*.3,y-r*.3,r*.22,D.mix(c,'#ffffff',.45),null);st.add(2*r)}
+  const geo=I=>{const W=I.w,H=I.h,cx=W/2,py=H-150,L=Math.min(430,W*.3);return {W,H,cx,py,L}};
+  return D.canvasSim(host,{stages:['pans','grapes','oranges','one'],params,dur:{pans:600,grapes:800,oranges:900,one:800},
+    draw(g,p,I){st.reset();panel(g,I);const {W,H,cx,py,L}=geo(I),ink=g.c('ink'),metal=g.c('metal'),th=TH*p.tilt,ex=L*Math.cos(th),ey=L*Math.sin(th);
+      /* stand and beam (a top-pan market balance): the pans sit on posts at the beam's ends */
+      g.rrect(cx-150,H-46,300,30,12,D.mix(metal,g.c('card'),.35),ink,3);g.rrect(cx-16,py,32,H-46-py,8,D.mix(metal,g.c('card'),.45),ink,3);
+      g.line(cx-ex,py-ey,cx+ex,py+ey,ink,14);g.circle(cx,py,16,ink,null);
+      [[-1,'grape',p.gr,GR,RG],[1,'orange',p.or,OR,RO]].forEach(([sd,kind,a,rows,r])=>{const x=cx+sd*ex,y=py+sd*ey,pt=y-70;
+        g.line(x,y,x,pt,ink,8);g.rrect(x-200,pt-14,400,22,11,D.mix(metal,g.c('card'),.3),ink,3);st.add(400);
+        fade(g,a,()=>{const P=pile(rows,r,x,pt-14-2),lift=p.one;P.forEach(([fx,fy],i)=>{if(i===P.length-1&&lift>.01)return;fruit(g,fx,fy,r,kind)});
+          if(lift>.01){const [fx,fy]=P[P.length-1],tx=cx+sd*170,ty=70;fade(g,lift,()=>g.line(fx,fy-r-6,tx,ty+r+14,g.c('muted'),4,[10,9]));fruit(g,lerp(fx,tx,lift),lerp(fy,ty,lift),r,kind)}
+          chip(g,'12',x+sd*((rows[0]-1)*r+r+72),pt-14-2-RO,g.c('e'),{px:48,align:'center'})})});
+      fade(g,p.cap*(1-p.one),()=>{say(g,'Same number.',cx,170,48,{align:'center'});say(g,'Different mass.',cx,232,48,{align:'center'})});
+      fade(g,p.one,()=>{say(g,'A dozen has 12 times',cx,170,44,{align:'center'});say(g,'the mass of one.',cx,226,44,{align:'center'})});
+    },
+    units:(p,I)=>{const {W,H,cx,py,L}=geo(I),out=[unit(cx-L-230,40,2*L+460,H-50,'the balance')];
+      if(p.gr>.5)out.push(unit(cx-L-230,40,460,py-10,'a dozen grapes'));if(p.or>.5)out.push(unit(cx+L-230,20,460,py+30,'a dozen oranges'));
+      if(p.cap>.5||p.one>.5)out.push(unit(cx-330,120,660,140,p.one>.5?'a dozen and one':'same number, different mass'));return out},
+    meta:(p,s)=>({stage:s,grapes:p.gr>.5?12:0,oranges:p.or>.5?12:0,chips:[p.gr>.5?'12':null,p.or>.5?'12':null].filter(Boolean),heavier:p.tilt>.5?'oranges':p.tilt<-.5?'grapes':null,
+      level:Math.abs(p.tilt)<.01,caption:p.one>.5?'A dozen has 12 times the mass of one.':p.cap>.5?'Same number. Different mass.':null,lifted:p.one>.5?['grape','orange']:[],numericMass:false,minShape:st.min})});
+});
+
+/* ---------- 2. tableCell: carbon's periodic-table box; u and g/mol; the 6 and 12 errors; the isotope mix; copper and aluminum ----------
+   stages: cell, labels, mole, wrong, isotopes, metals */
+const ISO_DK=.4; /* the heavier isotope's shade: the element's color mixed 40% toward black (5.1's ISO_DK rule) */
+D.sim('tableCell',function(host){
+  const st=stats(),b={box:1,bx:0,lb:0,atom:0,mol:0,wr:0,iso:0,mt:0};let grid={n:0,dark:0,sizes:0,shades:0,radius:null};
+  const params={cell:{...b},labels:{...b,bx:1,lb:1,atom:1},mole:{...b,bx:1,lb:1,mol:1},wrong:{...b,bx:1,lb:1,wr:1},isotopes:{...b,box:0,bx:1,iso:1},metals:{...b,box:0,bx:1,mt:1}};
+  function cellBox(g,x,y,w,h,sym,name,mass,z,o){o=o||{};const ink=g.c('ink');g.rrect(x,y,w,h,20,g.c('card'),o.edge||ink,o.lw||5);st.add(Math.min(w,h));
+    const s=h/360;if(z!=null)say(g,String(z),x+26*s+8,y+48*s,Math.max(40,52*s));say(g,sym,x+w/2,y+h*.40,Math.max(72,150*s),{align:'center'});
+    say(g,name,x+w/2,y+h*.69,fitPx(g,name,w-24,Math.max(36,Math.round(44*s)),36),{align:'center'});say(g,mass,x+w/2,y+h*.86,Math.max(40,52*s),{align:'center'});
+    if(o.unit)lab(g,o.unit,x+w/2,y+h+30,{align:'center'})}
+  return D.canvasSim(host,{stages:['cell','labels','mole','wrong','isotopes','metals'],params,dur:800,
+    draw(g,p,I){st.reset();panel(g,I);const W=I.w,H=I.h,ink=g.c('ink'),warm=g.c('warm'),mu=g.c('muted'),bad=g.c('bad'),acc=g.c('accent');
+      /* the box: centred and large (as the table prints it, no labels), then moved to the top left */
+      fade(g,p.box,()=>{const w=lerp(380,250,p.bx),h=lerp(456,300,p.bx),x=lerp(W/2-190,20,p.bx),y=lerp(H/2-238,24,p.bx);cellBox(g,x,y,w,h,'C','carbon',AM.C,ZC);
+        fade(g,p.lb,()=>{const lx=x+w+40,s=h/360;g.line(x+70,y+48*s,lx-12,y+48*s,mu,3,[8,7]);lab(g,'atomic number',lx,y+36,{color:ink});lab(g,'(protons)',lx,y+80,{color:ink});
+          g.line(x+w-36,y+h*.86,lx-12,y+h*.86,mu,3,[8,7]);lab(g,'average atomic',lx,y+h*.86-22,{color:ink});lab(g,'mass, in u',lx,y+h*.86+22,{color:ink})})});
+      const B0=360;
+      fade(g,p.atom,()=>{balls(g,[{p:[0,0,0],r:72,color:CPK.C,label:'C',px:60}],[],110,B0+170,1,{},st);
+        lab(g,'Average mass of',220,B0+90,{color:ink});lab(g,'a carbon atom',220,B0+134,{color:ink});chip(g,AM.C+' u',220,B0+214,warm,{px:44,align:'left'})});
+      fade(g,p.mol,()=>{flask(g,110,B0+205,68,st);say(g,'1 mol of C atoms',220,B0+60,40,{color:acc});lab(g,'Mass of one mole',220,B0+122,{color:ink});
+        chip(g,AM.C+' g',220,B0+184,warm,{px:44,align:'left'});const w=say(g,'molar mass:',220,B0+262,40);chip(g,AM.C+' g/mol',220+w+16,B0+262,mu,{px:40,align:'left'})});
+      fade(g,p.wr,()=>{lab(g,'the atomic number counts protons',20,B0+60,{color:bad});struck(g,ZC+' g/mol',20,B0+120,{px:44,align:'left'});
+        lab(g,'only carbon-12',20,B0+196,{color:bad});struck(g,C12+' g/mol',20,B0+256,{px:44,align:'left'})});
+      /* 90 carbon atoms of one size in a 10 × 9 grid, one in the darker shade (carbon-13) */
+      fade(g,p.iso,()=>{const R=30,pitch=62,gx=W/2-4.5*pitch,gy=100,dk=[9,0],A=[];
+        for(let r=0;r<9;r++)for(let c=0;c<10;c++){const d=c===dk[0]&&r===dk[1];A.push({p:[c*pitch,-r*pitch,0],r:R,color:d?D.mix(CPK.C,'#000000',ISO_DK):CPK.C,label:'C',px:36})}
+        grid={n:A.length,dark:A.filter(a=>a.color!==CPK.C).length,sizes:new Set(A.map(a=>a.r)).size,shades:new Set(A.map(a=>a.color)).size,radius:R};
+        balls(g,A,[],gx,gy,1,{},st);
+        const ly=36;lab(g,'carbon-12',gx-R,ly,{color:ink,px:40});g.line(gx,ly+22,gx,gy-R-6,mu,3);
+        const dx=gx+dk[0]*pitch;lab(g,'carbon-13: about '+ISO.pct+'%',W-20,ly,{color:ink,px:40,align:'right'});g.line(dx,ly+22,dx,gy-R-6,mu,3);arrowHead(g,dx,gy-R-4,Math.PI/2,mu,14);arrowHead(g,gx,gy-R-4,Math.PI/2,mu,14);
+        say(g,'The table gives the average: '+AM.C+'.',W/2,gy+8*pitch+R+38,40,{align:'center'})});
+      fade(g,p.mt,()=>{lab(g,'Molar mass, read from the table',W/2,60,{align:'center',color:ink,px:40});const bw=215,gp=(W-3*bw)/4,y=130,h=340;
+        [['C','carbon',AM.C],['Cu','copper',AM.Cu],['Al','aluminum',AM.Al]].forEach(([s,n,m],i)=>{const x=gp+i*(bw+gp);g.rrect(x,y,bw,h,20,g.c('card'),i?acc:ink,i?6:4);st.add(bw);
+          say(g,s,x+bw/2,y+110,100,{align:'center'});say(g,n,x+bw/2,y+196,fitPx(g,n,bw-24,40,36),{align:'center'});say(g,m,x+bw/2,y+252,44,{align:'center',color:mu});lab(g,'g/mol',x+bw/2,y+304,{align:'center',color:mu,px:36})})});
+    },
+    units:(p,I)=>{const W=I.w,H=I.h,out=[];
+      if(p.mt>.5){const bw=215,gp=(W-3*bw)/4;return [unit(8,20,W-16,90,'molar mass from the table'),...['carbon','copper','aluminum'].map((n,i)=>unit(gp+i*(bw+gp)-8,120,bw+16,420,n))]}
+      if(p.iso>.5)return [unit(W/2-320,70,640,580,'90 carbon atoms'),unit(8,8,W-16,70,'carbon-12 and carbon-13'),unit(8,H-90,W-16,80,'the average')];
+      if(p.bx<.5)return [unit(W/2-170,H/2-220,340,400,'carbon\'s box')];
+      out.push(unit(8,12,W-16,330,p.lb>.5?'carbon\'s box with its labels':'carbon\'s box'));
+      if(p.atom>.5)out.push(unit(8,370,W-16,300,'a carbon atom'));if(p.mol>.5)out.push(unit(8,370,W-16,300,'one mole of carbon'));
+      if(p.wr>.5)out.push(unit(8,390,W-16,150,'not 6'),unit(8,530,W-16,150,'not 12'));return out},
+    meta:(p,s)=>({stage:s,box:p.box>.5?{number:ZC,symbol:'C',name:'carbon',mass:AM.C}:null,labelsShown:p.lb>.5,labels:p.lb>.5?['atomic number (protons)','average atomic mass, in u']:[],
+      atom:p.atom>.5?AM.C+' u':null,mole:p.mol>.5?{flask:'1 mol of C atoms',grams:AM.C+' g',molarMass:AM.C+' g/mol'}:null,
+      wrong:p.wr>.5?[{value:ZC+' g/mol',why:'the atomic number counts protons',flagged:true},{value:C12+' g/mol',why:'only carbon-12',flagged:true}]:[],
+      isotopes:p.iso>.5?{atoms:grid.n,heavy:grid.dark,percent:+(grid.dark/grid.n*100).toFixed(1),shown:ISO.pct+'%',sizes:grid.sizes,shades:grid.shades,radius:grid.radius,average:AM.C}:null,
+      metals:p.mt>.5?{Cu:AM.Cu+' g/mol',Al:AM.Al+' g/mol',C:AM.C+' g/mol'}:null,minShape:st.min})});
+});
+
+/* ---------- 3. molarBuilder: the molar mass builder, parenthesis groups and molecule viewer ----------
+   stages: O2/atom, O2/molecule, O2/seven, O2/name; H2O/formula, count, mult, add, wrong; glu/formula, count, mult, add; CO2/formula, add;
+   NH4SO4/formula, group, count, add, wrong; CaOH2/formula, add. The drawing on top, the builder table beneath (Atom, Count, × atomic mass,
+   = mass), the sum line and the result chip (the molar mass, a conversion factor: --muted). */
+const FAM={
+  O2:{f:'O2',runs:[{t:'O',el:'O'},{t:'2',ring:1}],mol:'o2'},
+  H2O:{f:'H2O',runs:[{t:'H',el:'H'},{t:'2',ring:1},{t:'O',el:'O'}],mol:'water'},
+  glu:{f:'C6H12O6',runs:[{t:'C',el:'C'},{t:'6',ring:1},{t:'H',el:'H'},{t:'12',ring:1},{t:'O',el:'O'},{t:'6',ring:1}],name:'glucose',most:['C','O']},
+  CO2:{f:'CO2',runs:[{t:'C',el:'C'},{t:'O',el:'O'},{t:'2',ring:1}],mol:'co2'},
+  NH4SO4:{f:'(NH4)2SO4',runs:[{box:'open'},{t:'('},{t:'N',el:'N'},{t:'H',el:'H'},{t:'4',sub:1},{t:')'},{box:'close'},{t:'2',ring:1},{t:'S',el:'S'},{t:'O',el:'O'},{t:'4',sub:1}],group:['N','H'],mult:{N:[1,2],H:[4,2]},
+    wrong:[['one group only','NH4SO4'],['only N doubled','N2H4SO4']]},
+  CaOH2:{f:'Ca(OH)2',runs:[{t:'Ca',el:'Ca'},{box:'open'},{t:'('},{t:'O',el:'O'},{t:'H',el:'H'},{t:')'},{box:'close'},{t:'2',ring:1}],group:['O','H']}};
+const WRONGM={NH4SO4:'114.10',N2H4SO4:'128.10'}; /* checked against Mmil below (the reading's wrong totals) */
+D.sim('molarBuilder',function(host){
+  const st=stats(),z={fam:'O2',atom:0,mol:0,tbl:0,cnt:0,mul:0,prd:0,sum:0,res:0,pt:0,nm:0,wr:0,ion:0,arw:0,most:0,card:0,fy:130,fpx:72,ty:320};
+  const P=(fam,o)=>Object.assign({},z,{fam},o);
+  const params={'O2/atom':P('O2',{atom:1}),'O2/molecule':P('O2',{mol:1,tbl:1,cnt:1,mul:1,prd:1,res:1}),'O2/seven':P('O2',{pt:1}),'O2/name':P('O2',{nm:1}),
+    'H2O/formula':P('H2O',{mol:1,tbl:1}),'H2O/count':P('H2O',{mol:1,tbl:1,cnt:1}),'H2O/mult':P('H2O',{mol:1,tbl:1,cnt:1,mul:1}),'H2O/add':P('H2O',{mol:1,tbl:1,cnt:1,mul:1,prd:1,sum:1,res:1}),
+    'H2O/wrong':P('H2O',{mol:1,wr:1}),
+    'glu/formula':P('glu',{card:1,tbl:1,ty:250}),'glu/count':P('glu',{card:1,tbl:1,cnt:1,ty:250}),'glu/mult':P('glu',{card:1,tbl:1,cnt:1,mul:1,prd:1,ty:250}),
+    'glu/add':P('glu',{card:1,tbl:1,cnt:1,mul:1,prd:1,sum:1,res:1,most:1,ty:250}),
+    'CO2/formula':P('CO2',{mol:1,tbl:1}),'CO2/add':P('CO2',{mol:1,tbl:1,cnt:1,mul:1,prd:1,sum:1,res:1}),
+    'NH4SO4/formula':P('NH4SO4',{fy:250,fpx:96}),'NH4SO4/group':P('NH4SO4',{ion:1,fy:250,fpx:96}),'NH4SO4/count':P('NH4SO4',{arw:1,tbl:1,cnt:1,fy:110,fpx:72,ty:210}),
+    'NH4SO4/add':P('NH4SO4',{arw:1,tbl:1,cnt:1,mul:1,prd:1,sum:1,res:1,fy:110,fpx:72,ty:210}),'NH4SO4/wrong':P('NH4SO4',{wr:1,fy:110,fpx:72}),
+    'CaOH2/formula':P('CaOH2',{ion:1,tbl:1,fy:72,fpx:64,ty:420}),'CaOH2/add':P('CaOH2',{arw:1,tbl:1,cnt:1,mul:1,prd:1,sum:1,res:1,fy:110,fpx:72,ty:210})};
+  const stages=Object.keys(params);
+  /* the builder rows of a family: element, count text, × atomic mass, = product */
+  const rows=fam=>{const F=FAM[fam],{count,order}=parseF(F.f);return order.map(e=>{const n=count[e],mm=F.mult&&F.mult[e];
+    return {e,n,count:mm?mm[0]+' × '+mm[1]+' = '+n:String(n),mass:'× '+AM[e],prod:'= '+prod(e,n)}})};
+  const sumLine=fam=>{const R=rows(fam);return R.map(r=>r.prod.slice(2)).join(' + ')+' = '+sum3(Mmil(FAM[fam].f))};
+  const res=fam=>'M = '+Mshow(FAM[fam].f)+' g/mol';
+  const COLS=W=>{const c0=20,c1=c0+96,c2=c1+197,c3=c2+205;return [c0,c1,c2,c3,W-16]};
+  const pitch=n=>n>=4?56:60,rowY=(ty,n,i)=>ty+84+i*pitch(n),sumY=(ty,n)=>rowY(ty,n,n-1)+pitch(n)+6,resY=(ty,n)=>n>1?sumY(ty,n)+76:rowY(ty,n,0)+76;
+  function table(g,I,p,fam,ty){const W=I.w,ink=g.c('ink'),mu=g.c('muted'),warm=g.c('warm'),e=g.c('e'),C=COLS(W),R=rows(fam),F=FAM[fam],n=R.length;
+    lab(g,'Atom',C[0],ty);lab(g,'Count',C[1],ty);lab(g,'× atomic',C[2],ty-20);lab(g,'mass',C[2],ty+20);lab(g,'= mass',C[3],ty);g.line(C[0],ty+44,W-16,ty+44,g.c('line'),3);
+    R.forEach((r,i)=>{const y=rowY(ty,n,i);
+      if(p.most>.01&&F.most&&F.most.includes(r.e))fade(g,p.most,()=>g.rrect(C[0]-10,y-pitch(n)/2+2,W-16-C[0]+10,pitch(n)-4,12,D.mix(warm,g.c('card'),.85),null));
+      fade(g,p.cnt,()=>{say(g,r.e,C[0],y,44);say(g,r.count,C[1],y,fitPx(g,r.count,C[2]-C[1]-12,44,36),{color:e})});
+      fade(g,p.mul,()=>say(g,r.mass,C[2],y,fitPx(g,r.mass,C[3]-C[2]-12,44,36),{color:warm}));fade(g,p.prd,()=>say(g,r.prod,C[3],y,fitPx(g,r.prod,C[4]-C[3],44,36),{color:warm}))});
+    fade(g,p.sum,()=>{if(n>1){const s=sumLine(fam);say(g,s,C[0],sumY(ty,n),fitPx(g,s,W-24-C[0],40,36),{color:warm})}});
+    fade(g,p.res,()=>{const yy=resY(ty,n);chip(g,res(fam),C[0],yy,mu,{px:44,align:'left'});
+      if(p.most>.01)fade(g,p.most,()=>lab(g,'C and O carry most of the mass',C[0],yy+66,{color:ink,px:36}))})}
+  function molecule(g,I,fam,cx,cy){if(fam==='H2O'){const m=water();balls(g,m.atoms,m.bonds,cx,cy,2.0,{},st)}
+    if(fam==='CO2'){const m=co2();balls(g,m.atoms,m.bonds,cx,cy,1.35,{},st)}if(fam==='O2'){const m=o2();balls(g,m.atoms,m.bonds,cx,cy,1.9,{},st)}}
+  function seven(g,I){const W=I.w,acc=g.c('accent'),ink=g.c('ink'),top=84;say(g,'two-atom (diatomic) molecules',W/2,42,44,{align:'center'});
+    const Lp=ptLayout(W-8,300,{fblock:false}),LIT={H:'H_2',N:'N_2',O:'O_2',F:'F_2',Cl:'Cl_2',Br:'Br_2',I:'I_2'};
+    CELLS.forEach(c=>{if(c.f)return;const [x,y]=Lp.at(c.x,c.y),lit=c.s in LIT;g.rrect(4+x+2,top+y+2,Lp.c-4,Lp.c-4,5,lit?acc:g.c('card2'),lit?D.mix(acc,'#000000',.3):D.mix(g.c('line'),ink,.2),lit?3:2)});
+    const keys=Object.keys(LIT),bw=(W-24-6*10)/7,by=top+Lp.Y0+7*Lp.c+70;
+    keys.forEach((k,i)=>{const x=12+i*(bw+10);g.rrect(x,by,bw,96,14,D.mix(acc,g.c('card'),.82),acc,4);st.add(Math.min(bw,96));g.chem(LIT[k],x+bw/2,by+48,fitPx(g,LIT[k],bw-14,44,36),{color:ink})});
+    return {by,c:Lp.c}}
+  function ions(g,I,fam){const W=I.w,H=I.h,sc=100;
+    if(fam==='NH4SO4'){const w4=polyW('NH4',sc),h4=polyH('NH4',sc),h5=polyH('SO4',sc),gap=16,y4=(H-h4-h5-16)/2+h4/2;
+      polyIon(g,'NH4',W/2-gap/2-w4/2,y4,sc,st,'left','+');polyIon(g,'NH4',W/2+gap/2+w4/2,y4,sc,st,'right','+');polyIon(g,'SO4',W/2,y4+h4/2+16+h5/2,sc,st,'right','2−');return}
+    const wo=polyW('OH',sc),y=255,rc=.75*sc,gap=(W-2*wo-2*rc-24)/4;
+    polyIon(g,'OH',12+gap+wo/2,y,sc,st,'top','−');balls(g,[{p:[0,0,0],r:rc,color:g.c('cat'),label:'Ca^{2+}',px:44}],[],W/2,y,1,{},st);polyIon(g,'OH',W-12-gap-wo/2,y,sc,st,'top','−')}
+  return D.canvasSim(host,{stages,params,dur:800,
+    draw(g,p,I){st.reset();panel(g,I);const W=I.w,H=I.h,ctx=g.ctx,ink=g.c('ink'),warm=g.c('warm'),mu=g.c('muted'),fam=p.fam,F=FAM[fam];
+      const A=String(I.from).split('/')[0]!==String(I.stage).split('/')[0]&&I.k<1?Math.abs(1-2*I.k):1;ctx.save();ctx.globalAlpha*=A;
+      /* O₂: one atom with its two readouts; the seven diatomic elements; the particle named */
+      fade(g,p.atom,()=>{balls(g,[at('O',[0,0,0])],[],170,H*.45,2.6,{},st);const x=350;lab(g,'One O atom',x,H*.45-150,{color:ink,px:40});chip(g,AM.O+' u',x,H*.45-86,warm,{px:44,align:'left'});
+        lab(g,'1 mol of O atoms',x,H*.45+40,{color:ink,px:40});chip(g,AM.O+' g',x,H*.45+104,warm,{px:44,align:'left'})});
+      fade(g,p.pt,()=>seven(g,I));
+      fade(g,p.nm,()=>{const c1=W/4,c2=3*W/4,y=200;balls(g,[at('O',[0,0,0])],[],c1,y,1.7,{},st);const m=o2();balls(g,m.atoms,m.bonds,c2,y,1.35,{},st);
+        say(g,'O atoms',c1,y+130,44,{align:'center'});say(g,'O_2 molecules',c2,y+130,44,{align:'center'});
+        chip(g,AM.O+' g/mol',c1,y+214,mu,{px:44,align:'center'});chip(g,Mshow('O2')+' g/mol',c2,y+214,mu,{px:44,align:'center'});
+        say(g,'Name the particle.',W/2,y+340,44,{align:'center'})});
+      /* the molecule (ball and stick) and its formula with the subscript ringed */
+      fade(g,p.mol,()=>{molecule(g,I,fam,F.mol==='co2'?225:210,140);const L=fLayout(g,F.runs,88);fDraw(g,L,Math.max(450,W-40-L.w),130,{st})});
+      /* glucose: a formula card (no molecule drawing) */
+      fade(g,p.card,()=>{g.rrect(16,20,W-32,184,20,g.c('card'),g.c('line'),3);st.add(184);lab(g,'glucose, a sugar',36,60,{color:ink,px:40});const L=fLayout(g,F.runs,72);fDraw(g,L,(W-L.w)/2,138,{st})});
+      /* (NH₄)₂SO₄ and Ca(OH)₂: the formula, its group boxed, the 2 ringed; arrows from the ring to every atom of the group */
+      if(F.group)fade(g,fam==='CaOH2'?1:(1-p.ion)*(1-p.wr),()=>{const L=fLayout(g,F.runs,p.fpx),Fm=fDraw(g,L,(W-L.w)/2,p.fy,{st});if(p.arw>.01)fade(g,p.arw,()=>groupArrows(g,Fm,F.group,14))});
+      fade(g,p.ion*(fam==='NH4SO4'?1:0),()=>ions(g,I,'NH4SO4'));
+      if(fam==='CaOH2')fade(g,p.ion,()=>ions(g,I,'CaOH2'));
+      fade(g,p.tbl,()=>table(g,I,p,fam,p.ty));
+      /* the wrong totals, struck */
+      fade(g,p.wr,()=>{if(fam==='H2O'){chip(g,res('H2O'),20,350,mu,{px:44,align:'left'});lab(g,'atomic numbers count protons, not mass',20,440,{color:g.c('bad'),px:36});struck(g,WRONG_Z.H2O,20,504,{px:44,align:'left'});return}
+        const L=fLayout(g,F.runs,p.fpx);fDraw(g,L,(W-L.w)/2,p.fy,{st});chip(g,res(fam),20,230,mu,{px:44,align:'left'});lab(g,'Wrong totals',20,318,{color:ink,px:40});
+        F.wrong.forEach(([t,k],i)=>struck(g,t+': '+WRONGM[k],20,390+i*86,{px:40,align:'left'}))});
+      ctx.restore()},
+    units:(p,I)=>{const W=I.w,H=I.h,fam=p.fam,out=[];
+      if(p.atom>.5)return [unit(20,H*.45-130,300,260,'one O atom'),unit(330,H*.45-180,W-340,170,'the mass of one atom'),unit(330,H*.45+10,W-340,170,'the mass of one mole of atoms')];
+      if(p.pt>.5)return [unit(8,10,W-16,400,'the seven diatomic elements'),unit(8,420,W-16,170,'their molecules')];
+      if(p.nm>.5)return [unit(8,90,W/2-8,370,'O atoms'),unit(W/2,90,W/2-8,370,'O₂ molecules')];
+      if(p.ion>.5&&fam==='NH4SO4')return [unit(8,8,W-16,H-16,'two ammonium ions and a sulfate ion')];
+      if(p.mol>.5)out.push(unit(20,30,410,250,'the molecule'),unit(440,50,W-450,170,'the formula'));
+      if(p.card>.5)out.push(unit(16,20,W-32,184,'the formula'));
+      if(FAM[fam].group&&p.ion<.5)out.push(unit(8,p.fy-80,W-16,170,'the formula'));
+      if(fam==='CaOH2'&&p.ion>.5)out.push(unit(8,20,W-16,110,'the formula'),unit(8,150,W-16,220,'one Ca²⁺ and two OH⁻ ions'));
+      if(p.wr>.5){if(fam==='H2O')out.push(unit(8,300,W-16,100,'the molar mass'),unit(8,400,W-16,150,'not 10'));else out.push(unit(8,190,W-16,90,'the molar mass'),unit(8,290,W-16,250,'wrong totals'))}
+      if(p.tbl>.5){const n=rows(fam).length;out.push(unit(8,p.ty-50,W-16,100,'the table'));
+        if(p.cnt>.5)rows(fam).forEach((r,i)=>out.push(unit(8,rowY(p.ty,n,i)-30,W-16,60,r.e+' row')));
+        if(p.sum>.5&&n>1)out.push(unit(8,sumY(p.ty,n)-30,W-16,60,'the sum'));if(p.res>.5)out.push(unit(8,resY(p.ty,n)-34,W-16,68,'the molar mass'))}
+      return out},
+    meta:(p,s)=>{const fam=p.fam,F=FAM[fam],{count}=parseF(F.f),R=rows(fam);
+      return {stage:s,family:fam,formula:uni({O2:'O_2',H2O:'H_2O',glu:'C_6H_{12}O_6',CO2:'CO_2',NH4SO4:'(NH_4)_2SO_4',CaOH2:'Ca(OH)_2'}[fam]),counts:count,
+        masses:Object.fromEntries(R.map(r=>[r.e,AM[r.e]])),products:Object.fromEntries(R.map(r=>[r.e,r.prod.slice(2)])),sum:sum3(Mmil(F.f)),result:Mshow(F.f)+' g/mol',
+        shown:{atom:p.atom>.5,molecule:p.mol>.5,table:p.tbl>.5,counts:p.cnt>.5&&p.tbl>.5,masses:p.mul>.5&&p.tbl>.5,products:p.prd>.5&&p.tbl>.5,sum:p.sum>.5&&p.tbl>.5,result:p.res>.5&&p.tbl>.5,
+          seven:p.pt>.5,names:p.nm>.5,ions:p.ion>.5,arrows:p.arw>.5,wrong:p.wr>.5,most:p.most>.5},
+        rows:p.tbl>.5&&p.cnt>.5?R.map(r=>uni(r.e+' · '+r.count+(p.mul>.5?' · '+r.mass:'')+(p.prd>.5?' · '+r.prod:''))):[],
+        sumLine:p.sum>.5&&p.tbl>.5&&R.length>1?sumLine(fam):null,
+        atomShown:p.atom>.5?{u:AM.O+' u',mole:AM.O+' g'}:null,diatomic:p.pt>.5?['H₂','N₂','O₂','F₂','Cl₂','Br₂','I₂']:null,
+        named:p.nm>.5?{atoms:AM.O+' g/mol',molecules:Mshow('O2')+' g/mol'}:null,
+        group:F.group?{multiplier:2,inside:F.group,boxed:true,ringed:true,arrowsTo:p.arw>.5?F.group:[]}:null,
+        ions:p.ion>.5?(fam==='NH4SO4'?[{ion:'NH₄⁺',badge:'+'},{ion:'NH₄⁺',badge:'+'},{ion:'SO₄²⁻',badge:'2−'}]:[{ion:'OH⁻',badge:'−'},{ion:'Ca²⁺',badge:'2+'},{ion:'OH⁻',badge:'−'}]):[],
+        wrong:p.wr>.5?(fam==='H2O'?[{value:'10',text:WRONG_Z.H2O,flagged:true}]:F.wrong.map(([t,k])=>({text:t,value:WRONGM[k],computed:two(Mmil(k==='NH4SO4'?'NH4SO4':'N2H4SO4')),flagged:true}))):[],
+        minShape:st.min}}});
+});
+
+/* ---------- 4. naclUnit: 3D NaCl (5.1's naclCrystal), the marked pair, six neighbors, the electron hop of 4.1's ionHop, 58.44 g/mol ----------
+   stages: crystal, pair, six, atoms, hop, mass. The crystal turns while its stages tween (yaw per stage) and holds a fixed view at rest. */
+D.sim('naclUnit',function(host){
+  const st=stats(),S=NACL_A/2,ions=[];
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const d=Math.abs(x)+Math.abs(y)+Math.abs(z);
+    ions.push({p:[x,y,z],cat:((x+y+z)%2+2)%2===0,pair:(x===1&&y===1&&z===1)||(x===0&&y===1&&z===1),center:d===0,nb:d===1})}
+  const b={cr:1,yaw:-.6,pair:0,six:0,at:0,hop:0,ion:0,cap:0,sum:0};
+  const params={crystal:{...b},pair:{...b,yaw:-.45,pair:1},six:{...b,yaw:-.3,six:1},atoms:{...b,yaw:-.3,cr:0,at:1},hop:{...b,yaw:-.3,cr:0,at:1,hop:1,ion:1,cap:1},mass:{...b,yaw:-.3,cr:0,at:1,hop:1,ion:1,sum:1}};
+  const sc=104;
+  /* the inset: 4.1's ionHop "flat" picture (Na atom 186 pm, Cl atom 99 pm, outer-shell dots; the electron hops; Na⁺ 102 pm, Cl⁻ 181 pm) */
+  const geo=(w,h,ion)=>{const R=Math.min(w*.2,h*.25),cx=w/2,cy=196,rNa=R*lerp(1,R_NAP/R_NA,ion),rCl=R*lerp(R_CL/R_NA,R_CLM/R_NA,ion),dS=w*.46;return {R,cx,cy,rNa,rCl,nx:cx-dS/2,clx:cx+dS/2}};
+  function inset(g,p,w,h){const ctx=g.ctx,q=geo(w,h,p.ion),slide=g.c('slide'),cNa=D.mix(g.c('metal'),g.c('cat'),p.ion),cCl=D.mix(g.c('nonmetal'),g.c('an'),p.ion);
+    g.circle(q.nx,q.cy,q.rNa,D.mix(cNa,slide,.8),cNa,6);g.circle(q.clx,q.cy,q.rCl,D.mix(cCl,slide,.8),cCl,6);st.add(2*Math.min(q.rNa,q.rCl));
+    g.chem(p.ion<.5?'Na':'Na^+',q.nx,q.cy,68);g.chem(p.ion<.5?'Cl':'Cl^−',q.clx,q.cy,68);
+    /* chlorine's seven outer electrons: pairs top, right, bottom; one on the side that faces sodium */
+    const atc=(a,off)=>{const r=q.rCl,c=Math.cos(a),s=Math.sin(a);return [q.clx+c*r-s*off,q.cy+s*r+c*off]};
+    [-Math.PI/2,0,Math.PI/2].forEach(a=>{g.electron(...atc(a,-15),12);g.electron(...atc(a,15),12)});g.electron(q.clx-q.rCl,q.cy-15,12);
+    /* sodium's one outer electron hops to the open place on chlorine (from the Na atom to the Cl atom; never from an ion) */
+    const t=p.hop,ex=lerp(q.nx+q.rNa,q.clx-q.rCl,t),ey=lerp(q.cy,q.cy+15,t)-Math.sin(Math.PI*t)*h*.2;g.electron(ex,ey,14);g.line(ex-8,ey,ex+8,ey,'#ffffff',4);
+    if(p.ion>.01)fade(g,p.ion,()=>{const k=Math.SQRT1_2;g.badge(q.nx-q.rNa*k-34,q.cy-q.rNa*k-34,'+',g.c('cat'),34);g.badge(q.clx+q.rCl*k+34,q.cy-q.rCl*k-34,'−',g.c('an'),34);st.add(68)});
+    return q}
+  return D.canvasSim(host,{stages:['crystal','pair','six','atoms','hop','mass'],params,dur:{crystal:700,pair:800,six:800,atoms:800,hop:900,mass:700},
+    draw(g,p,I){st.reset();panel(g,I);const W=I.w,H=I.h,e=g.c('e'),mu=g.c('muted'),ink=g.c('ink');
+      fade(g,p.cr,()=>{const atoms=ions.map(o=>{const lit=p.pair*(o.pair?1:0)+p.six*(o.center||o.nb?1:0),dim=Math.max(p.pair,p.six);
+          return {p:o.p,r:(o.cat?R_NAP:R_CLM)/S,color:o.cat?g.c('cat'):g.c('an'),label:o.cat?'+':'−',labelPx:48,alpha:lit>.5?(o.nb?1-.3*p.six:1):1-.86*dim,ring:lit>.5}});
+        const P=D.spheres(g,{atoms},{cx:W/2,cy:240,scale:sc,yaw:p.yaw,pitch:.4,dist:30,fog:.18,minLabel:36});P.forEach(q=>st.add(2*q.r));
+        const y=H-86;
+        fade(g,1-p.pair-p.six,()=>say(g,'a crystal lattice of ions, no molecules',W/2,y,fitPx(g,'a crystal lattice of ions, no molecules',W-40,40,36),{align:'center'}));
+        fade(g,p.pair,()=>chip(g,'one formula unit: one Na^+ and one Cl^−',W/2,y,e,{px:fitPx(g,'one formula unit: one Na^+ and one Cl^−',W-70,40,36),align:'center'}));
+        fade(g,p.six,()=>say(g,'six neighbors of the other kind',W/2,y,40,{align:'center'}))});
+      fade(g,p.at,()=>{g.rrect(12,12,W-24,H-24-(p.sum>.5?0:0),22,g.c('card'),g.c('line'),3);const q=inset(g,p,W,H);
+        fade(g,1-p.hop,()=>{say(g,'one Na atom',q.nx,q.cy+q.R+58,40,{align:'center'});say(g,'one Cl atom',q.clx,q.cy+q.R+58,40,{align:'center'})});
+        fade(g,p.cap*(1-p.sum),()=>{say(g,'The electron moves.',W/2,H-150,44,{align:'center'});say(g,'The total mass stays.',W/2,H-90,44,{align:'center'})});
+        fade(g,p.sum,()=>{const s='Na '+AM.Na+' + Cl '+AM.Cl+' =',w=chemW(g,s,40),r=Mshow('NaCl')+' g/mol',x0=(W-w-14-chipW(g,r,40))/2;say(g,s,x0,H-160,40);chip(g,r,x0+w+14,H-160,mu,{px:40,align:'left'});
+          chip(g,'per formula unit',W/2,H-80,ink,{px:40,align:'center'})})});
+    },
+    units:(p,I)=>{const W=I.w,H=I.h;if(p.cr>.5){const out=[unit(W/2-260,20,520,440,'the crystal')];out.push(unit(12,H-130,W-24,90,p.pair>.5?'one formula unit':p.six>.5?'six neighbors':'a crystal lattice of ions'));
+        if(p.pair>.5)out.push(unit(W/2-30,40,320,240,'the marked pair'));return out}
+      const out=[unit(20,20,W-40,370,p.ion>.5?'Na⁺ and Cl⁻':'one Na atom and one Cl atom')];if(p.cap>.5&&p.sum<.5)out.push(unit(12,H-190,W-24,150,'the electron moves'));if(p.sum>.5)out.push(unit(12,H-200,W-24,80,'the sum'),unit(12,H-120,W-24,80,'per formula unit'));return out},
+    meta:(p,s,I)=>{const q0=geo(I.w,I.h,0),q1=geo(I.w,I.h,1);return {stage:s,radii:{Na:R_NA,Cl:R_CL,NaIon:R_NAP,ClIon:R_CLM},drawn:{Na:q0.rNa,Cl:q0.rCl,NaIon:q1.rNa,ClIon:q1.rCl},cell:NACL_A,
+      ions:ions.length,crystal:p.cr>.5,lit:p.pair>.5?ions.filter(o=>o.pair).map(o=>o.cat?'Na⁺':'Cl⁻').sort():p.six>.5?ions.filter(o=>o.center||o.nb).map(o=>o.cat?'Na⁺':'Cl⁻'):[],
+      neighbors:ions.filter(o=>o.nb).length,neighborsAreAnions:ions.filter(o=>o.nb).every(o=>!o.cat),centerIsCation:ions.find(o=>o.center).cat,
+      inset:p.at>.5,atoms:p.at>.5&&p.hop<.5?['Na atom','Cl atom']:p.at>.5?['Na⁺','Cl⁻']:[],electron:{from:'Na atom',to:'Cl atom',fromIon:false,hopped:p.hop>.5},donor:'Na atom',acceptor:'Cl atom',
+      caption:p.cap>.5&&p.sum<.5?'The electron moves. The total mass stays.':null,sum:p.sum>.5?{Na:AM.Na,Cl:AM.Cl,total:Mshow('NaCl'),computed:two(mil('Na')+mil('Cl')),per:'formula unit'}:null,minShape:st.min}}});
+});
+
+/* ---------- 5. moleBench: one mole of five substances drawn to one scale, a 20 cm ruler; counts, masses, density, sucrose ----------
+   stages: bench, count, mass, size, sugar. Edges from Volume = molar mass ÷ density (cubes) and the water's volume in a beaker 3.00 cm
+   across; s px per cm with the copper cube at least 64 px. data-band keeps the bottom band free for the row below. */
+const BENCH=[{k:'Cu',f:'Cu',name:'copper',part:'atoms',d:DENS.Cu,shape:'cube',color:'#c8763a',shown:'1.92'},{k:'Al',f:'Al',name:'aluminum',part:'atoms',d:DENS.Al,shape:'cube',color:'#b9c0c6',shown:'2.15'},
+  {k:'NaCl',f:'NaCl',name:'sodium chloride',part:'formula units',d:DENS.NaCl,shape:'cube',color:'#e7edf1',shown:'3.00'},{k:'suc',f:'C12H22O11',name:'sucrose',part:'molecules',d:DENS.suc,shape:'cube',color:'#f3ecdc',shown:'6.00'},
+  {k:'water',f:'H2O',name:'water',part:'molecules',d:DENS.water,shape:'beaker',color:'#9cc3ea',shown:'18.07'}];
+BENCH.forEach(s=>{s.M=Mshow(s.f);s.vol=parseFloat(s.M)/s.d;s.edge=s.shape==='cube'?Math.cbrt(s.vol):null;s.bw=3.00;s.bh=s.shape==='beaker'?s.vol/(Math.PI*1.5*1.5):null});
+D.sim('moleBench',function(host){
+  const st=stats(),band=+(host.dataset.band||0),b={cnt:0,ms:0,sz:0,sg:0};
+  const params={bench:{...b},count:{...b,cnt:1},mass:{...b,cnt:1,ms:1},size:{...b,sz:1},sugar:{...b,sg:1}};
+  const SC=34,OB=.346,OBY=.15,XS=[140,400,660,980,1310];
+  const geo=I=>{const H=I.h-band,base=H-100;return {W:I.w,H,base,rulerY:base,nameY:H-26,r1:30,r2:88}};
+  let drawn=[];
+  function cube(g,x0,base,e,col,lit){const ink=g.c('ink'),dx=OB*e,dy=OBY*e,c=g.ctx,top=D.mix(col,'#ffffff',.35),side=D.mix(col,'#000000',.22);
+    const poly=(pts,f)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=f;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.lineJoin='round';c.stroke()};
+    poly([[x0,base-e],[x0+dx,base-e-dy],[x0+e+dx,base-e-dy],[x0+e,base-e]],top);poly([[x0+e,base],[x0+e,base-e],[x0+e+dx,base-e-dy],[x0+e+dx,base-dy]],side);
+    g.rrect(x0,base-e,e,e,3,col,ink,3);if(lit){c.beginPath();[[x0,base],[x0,base-e],[x0+dx,base-e-dy],[x0+e+dx,base-e-dy],[x0+e+dx,base-dy],[x0+e,base]].forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.lineWidth=9;c.strokeStyle=g.c('warm');c.stroke()}st.add(e)}
+  function beaker(g,x0,base,wPx,hPx,col){const ink=g.c('ink'),wall=6,H2=hPx*1.32;g.rrect(x0,base-hPx,wPx,hPx,4,D.mix(col,g.c('card'),.2),null);
+    const c=g.ctx;c.beginPath();c.moveTo(x0-wall,base-H2);c.lineTo(x0-wall,base+2);c.lineTo(x0+wPx+wall,base+2);c.lineTo(x0+wPx+wall,base-H2);c.lineWidth=5;c.strokeStyle=ink;c.lineJoin='round';c.stroke();
+    g.line(x0-wall-10,base-H2,x0-wall,base-H2,ink,5);st.add(Math.min(wPx,hPx))}
+  return D.canvasSim(host,{stages:['bench','count','mass','size','sugar'],params,dur:800,
+    draw(g,p,I){st.reset();panel(g,I,band);const G=geo(I),ink=g.c('ink'),mu=g.c('muted'),e=g.c('e'),warm=g.c('warm');drawn=[];
+      /* the ruler: 20 cm with 1 cm marks, the left samples stand on it */
+      const rx=50,rw=20*SC,ry=G.rulerY;g.rrect(rx-12,ry,rw+44,52,8,D.mix('#e9d8a6',g.c('card'),.25),ink,3);
+      for(let i=0;i<=20;i++){const x=rx+i*SC,M=i%5===0;g.line(x,ry+2,x,ry+(M?14:9),ink,M?4:2)}
+      [0,5,10,15,20].forEach(i=>lab(g,i?String(i):'0 cm',rx+i*SC+(i?0:6),ry+33,{align:i?'center':'left',color:ink,px:36}));
+      g.line(rx+rw+44,ry,G.W-20,ry,ink,4);
+      lab(g,'drawn at true relative size',(rx+rw+G.W)/2+10,ry+30,{align:'center',color:ink,px:36});
+      BENCH.forEach((s,i)=>{const cx=XS[i],lit=p.sg>.5&&s.k==='suc';let top;
+        if(s.shape==='cube'){const e1=s.edge*SC,x0=cx-(e1+OB*e1)/2;cube(g,x0,G.base,e1,s.color,lit);top=G.base-e1-OBY*e1;drawn.push({k:s.k,edgePx:e1,edgeCm:e1/SC})}
+        else{const wPx=s.bw*SC,hPx=s.bh*SC;beaker(g,cx-wPx/2,G.base,wPx,hPx,s.color);top=G.base-hPx*1.32;drawn.push({k:s.k,widthCm:wPx/SC,heightCm:hPx/SC,volume:Math.PI*Math.pow(wPx/SC/2,2)*hPx/SC})}
+        say(g,s.name,cx,G.nameY,fitPx(g,s.name,240,36,36),{align:'center'});
+        fade(g,p.cnt*(1-p.sz)*(1-p.sg),()=>chip(g,NA_T,cx,G.r1,e,{px:36,align:'center'}));
+        fade(g,p.cnt*(1-p.ms)*(1-p.sz)*(1-p.sg),()=>say(g,s.part,cx,G.r2-10,36,{align:'center',color:e}));
+        fade(g,p.ms*(1-p.sz)*(1-p.sg),()=>chip(g,s.M+' g',cx,G.r2,warm,{px:36,align:'center'}))});
+      fade(g,p.sz,()=>{say(g,'Volume = molar mass ÷ density',30,G.r1,40);[['Cu','1.92'],['Al','2.15']].forEach(([k,ed],i)=>{const s=BENCH.find(x=>x.k===k),t=k+' '+fmt(s.d,2)+' g/cm^3: '+ed+' cm';
+        chip(g,t,30+i*470,G.r2,ink,{px:36,align:'left'})})});
+      fade(g,p.sg,()=>{const s=BENCH[3],t='C_{12}H_{22}O_{11}: 45 atoms per molecule';say(g,t,480,G.r1,40);const c=chip(g,s.M+' g',480,G.r2,warm,{px:36,align:'left'});say(g,'more than five times a mole of copper',c.x1+14,G.r2,36)});
+    },
+    units:(p,I)=>{const G=geo(I),out=[];BENCH.forEach((s,i)=>out.push(unit(XS[i]-125,p.cnt>.5||p.ms>.5?6:G.base-(s.edge||3.4)*SC*1.2-20,250,0,s.name)));
+      out.forEach((u,i)=>{u.h=Math.max(130,G.H-u.y-6)});out.push(unit(36,G.rulerY-10,20*SC+28,70,'the ruler'));
+      if(p.sz>.5)out.push(unit(14,2,960,130,'volume = molar mass ÷ density'));if(p.sg>.5)out.push(unit(470,2,G.W-480,130,'sucrose'));return out},
+    meta:(p,s)=>({stage:s,scale:SC,ruler:{cm:20,marks:21},caption:'drawn at true relative size',
+      samples:BENCH.map(x=>({k:x.k,name:x.name,particle:x.part,molarMass:x.M,density:x.d,volume:+x.vol.toFixed(2),edge:x.edge!=null?+x.edge.toFixed(3):null,shown:x.shown,
+        count:p.cnt>.5&&p.sz<.5&&p.sg<.5?uni(NA_T):null,mass:p.ms>.5&&p.sz<.5&&p.sg<.5?x.M+' g':null})),drawn,
+      size:p.sz>.5?{line:'Volume = molar mass ÷ density',chips:['Cu 8.96 g/cm³: 1.92 cm','Al 2.70 g/cm³: 2.15 cm']}:null,
+      sugar:p.sg>.5?{atoms:45,formula:'C₁₂H₂₂O₁₁',mass:'342.30 g',ratio:+(parseFloat(Mshow('C12H22O11'))/parseFloat(AM.Cu)).toFixed(2),lit:'sucrose'}:null,minShape:st.min})});
+});
+
+/* ---------- 6. atomToMole: from one carbon-12 atom to one mole; the u in grams; one gram is 6.022 × 10²³ u ----------
+   stages: one, u, gram, avogadro, dozen, mole, grams, match */
+D.sim('atomToMole',function(host){
+  const st=stats(),K=['one','u','gram','avogadro','dozen','mole','grams','match'],params={};K.forEach((k,i)=>{params[k]=Object.fromEntries(K.map(x=>[x,x===k?1:0]))});
+  const A12=C12,DOZ=12,DOZM=DOZ*A12,MOLEU=sci('7.226',24),GRAMS='12.00';
+  function weight(g,cx,base,st){const ink=g.c('ink'),m=g.c('metal');g.rrect(cx-170,base,340,26,12,D.mix(m,g.c('card'),.35),ink,3);
+    const c=g.ctx;c.beginPath();c.moveTo(cx-70,base);c.lineTo(cx-52,base-110);c.lineTo(cx+52,base-110);c.lineTo(cx+70,base);c.closePath();c.fillStyle=D.mix(m,g.c('card'),.15);c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();
+    g.rrect(cx-20,base-138,40,30,10,D.mix(m,g.c('card'),.15),ink,3);say(g,'1 g',cx,base-52,52,{align:'center'});st.add(110)}
+  function row(g,y,label,val,col,o){o=o||{};const w=lab(g,label,30,y,{color:g.c('ink'),px:40});if(o.pre){const w2=say(g,o.pre,30+w+16,y,40);chip(g,val,30+w+16+w2+14,y,col,{px:o.px||40,align:'left'})}else chip(g,val,o.x||330,y,col,{px:o.px||40,align:'left'})}
+  return D.canvasSim(host,{stages:K,params,dur:800,
+    draw(g,p,I){st.reset();panel(g,I);const W=I.w,H=I.h,ink=g.c('ink'),mu=g.c('muted'),warm=g.c('warm'),e=g.c('e'),acc=g.c('accent'),cx=W/2,cy=190;
+      fade(g,p.one,()=>{balls(g,[{p:[0,0,0],r:110,color:CPK.C,label:'C',px:72}],[],cx,cy,1,{},st);say(g,'carbon-12',cx,cy+150,40,{align:'center'});
+        row(g,450,'Atoms counted','1',e);row(g,540,'Mass in u',A12+' u',warm)});
+      fade(g,p.u,()=>{const R=150,x=cx-90,c=g.ctx;g.circle(x,cy+10,R,D.mix(CPK.C,g.c('card'),.55),ink,4);st.add(2*R);
+        c.beginPath();c.moveTo(x,cy+10);c.arc(x,cy+10,R-2,-Math.PI/2,-Math.PI/2+Math.PI/6);c.closePath();c.fillStyle=warm;c.fill();
+        for(let i=0;i<12;i++){const a=-Math.PI/2+i*Math.PI/6;g.line(x,cy+10,x+Math.cos(a)*(R-2),cy+10+Math.sin(a)*(R-2),ink,3)}
+        lab(g,'illustration',x+R+30,cy-90,{px:36});lab(g,'1 u: one twelfth of a carbon-12 atom',30,430,{color:ink,px:fitPx(g,'1 u: one twelfth of a carbon-12 atom',W-60,40,36)});chip(g,U_T,30,500,warm,{px:44,align:'left'})});
+      fade(g,p.gram,()=>{weight(g,cx,cy+120,st);say(g,'1 g ÷ '+U_T+' per u',30,430,fitPx(g,'1 g ÷ '+U_T+' per u',W-60,40,36));chip(g,'= '+NA_T+' u',30,510,warm,{px:44,align:'left'})});
+      fade(g,p.avogadro,()=>{flask(g,cx,cy+30,110,st);row(g,450,'Avogadro\'s number',NA_T,e,{x:420});row(g,540,'One gram',NA_T+' u',warm,{x:420})});
+      fade(g,p.dozen,()=>{const R=34,pt=82,x0=cx-1.5*pt,y0=cy-pt-10;g.rrect(x0-58,y0-56,3*pt+116,2*pt+112,22,D.mix('#9aa0a6',g.c('card'),.6),ink,3);
+        const A=[];for(let r=0;r<3;r++)for(let c=0;c<4;c++)A.push({p:[c*pt,-r*pt,0],r:R,color:CPK.C,label:'C',px:36});balls(g,A,[],x0,y0,1,{},st);
+        row(g,450,'Atoms counted',String(DOZ),e);row(g,540,'Mass in u','144 u',warm,{pre:'12 × 12 u ='})});
+      fade(g,p.mole,()=>{flask(g,cx,cy+30,110,st);row(g,450,'Atoms counted',NA_T+' atoms',e,{x:340,px:36});const t=NA_T+' × 12 u =';lab(g,'Mass in u',30,520,{color:ink,px:40});say(g,t,30,580,40);chip(g,MOLEU+' u',30+chemW(g,t,40)+14,580,warm,{px:40,align:'left'})});
+      fade(g,p.grams,()=>{flask(g,cx,cy+30,110,st);const t=MOLEU+' u ÷ '+NA_T+' u per g';say(g,t,30,450,fitPx(g,t,W-60,40,36));row(g,540,'Mass in grams',GRAMS+' g',warm)});
+      fade(g,p.match,()=>{balls(g,[{p:[0,0,0],r:80,color:CPK.C,label:'C',px:60}],[],W*.25,150,1,{},st);flask(g,W*.75,170,80,st);
+        chip(g,'one atom: 12 u',W*.25,300,warm,{px:40,align:'center'});chip(g,'one mole: 12 g',W*.75,300,warm,{px:40,align:'center'});
+        const c=g.ctx;g.line(W*.25+150,300,W*.75-160,300,mu,5);arrowHead(g,W*.75-150,300,0,mu,20);
+        lab(g,'The same number:',30,410,{color:ink,px:40});[['carbon: '+AM.C+' u → '+AM.C+' g/mol',480],['water: '+Mshow('H2O')+' u → '+Mshow('H2O')+' g/mol',550]].forEach(([t,y])=>say(g,t,30,y,fitPx(g,t,W-60,40,36)))});
+    },
+    units:(p,I)=>{const W=I.w;const pic=unit(W/2-260,20,520,370,'the picture');
+      if(p.match>.5)return [unit(8,40,W/2-8,300,'one atom: 12 u'),unit(W/2,40,W/2-8,300,'one mole: 12 g'),unit(8,380,W-16,220,'the same number')];
+      const lines=p.u>.5||p.gram>.5?[unit(8,400,W-16,140,p.u>.5?'1 u in grams':'one gram in u')]:p.grams>.5?[unit(8,410,W-16,80,'the division'),unit(8,500,W-16,80,'mass in grams')]:p.mole>.5?[unit(8,410,W-16,80,'atoms counted'),unit(8,490,W-16,120,'mass in u')]:[unit(8,410,W-16,80,'the count'),unit(8,500,W-16,80,'the mass')];
+      return [pic,...lines]},
+    meta:(p,s)=>({stage:s,atom:'carbon-12',massU:p.one>.5?A12+' u':null,u:p.u>.5?{slices:12,lit:1,label:'illustration',grams:uni(U_T),definition:'one twelfth of a carbon-12 atom'}:null,
+      gram:p.gram>.5?{line:uni('1 g ÷ '+U_T+' per u'),result:uni(NA_T+' u'),check:Math.abs(1/1.6605e-24/6.022e23-1)<1e-4}:null,avogadro:p.avogadro>.5?uni(NA_T):null,
+      dozen:p.dozen>.5?{atoms:DOZ,massU:DOZM,line:'12 × 12 u = 144 u'}:null,mole:p.mole>.5?{atoms:uni(NA_T)+' atoms',massU:uni(MOLEU)+' u',check:Math.abs(12*6.022e23/7.226e24-1)<1e-4}:null,
+      grams:p.grams>.5?{line:uni(MOLEU+' u ÷ '+NA_T+' u per g'),result:GRAMS+' g',check:(7.226e24/6.022e23).toFixed(2)===GRAMS}:null,
+      match:p.match>.5?{atom:'12 u',mole:'12 g',carbon:[AM.C+' u',AM.C+' g/mol'],water:[Mshow('H2O')+' u',Mshow('H2O')+' g/mol']}:null,minShape:st.min})});
+});
+
+/* ---------- 7. massMap: the grams–moles map; the molar mass is the bridge; particles faded as Lesson 5.1's station ----------
+   stages: map, H2O/factors; H2O, NaClm, CO2g, glu × given, setup, cancel, result; CaCO3/given, CaCO3/result; H2Om/given, H2Om/result;
+   O2m/setup, O2m/result; one. dir 1: grams to moles (grams on the bottom of the factor); dir −1: moles to grams (the factor turned over). */
+const MAP={
+  H2O:{dir:1,f:'H2O',sub:'H_2O',given:'36.0',res:'2.00',chk:'36.0 g is twice 18.02 g'},
+  NaClm:{dir:-1,f:'NaCl',sub:'NaCl',given:'0.250',res:'14.6',chk:'a quarter of a mole: about a quarter of 58 g'},
+  CO2g:{dir:1,f:'CO2',sub:'CO_2',given:'88.0',res:'2.00',chk:'88.0 g is twice 44.01 g'},
+  glu:{dir:-1,f:'C6H12O6',sub:'glucose',given:'0.500',res:'90.1',chk:'half a mole is half of 180.16 g'},
+  CaCO3:{dir:1,f:'CaCO3',sub:'CaCO_3',given:'100.0',res:'0.9991',chk:'just under one mole'},
+  H2Om:{dir:-1,f:'H2O',sub:'water',given:'2.00',res:'36.0',chk:'2 × 18.02 g'},
+  O2m:{dir:-1,f:'O2',sub:'O_2',given:'3.00',res:'96.0',chk:'3.00 mol × 32.00 g/mol = 96.0 g',wrong:'× 15.999 = 48.0 g',why:'O atoms, half as much'}};
+const unitOf=d=>d>0?['g','mol']:['mol','g'];
+D.sim('massMap',function(host){
+  const st=stats(),z={ex:'',gv:0,su:0,cn:0,re:0,fac:0,one:0},stages=['map','H2O/factors'],params={map:{...z},'H2O/factors':{...z,fac:1}};
+  ['H2O','NaClm','CO2g','glu'].forEach(k=>{params[k+'/given']={...z,ex:k,gv:1};params[k+'/setup']={...z,ex:k,gv:1,su:1};params[k+'/cancel']={...z,ex:k,gv:1,su:1,cn:1};params[k+'/result']={...z,ex:k,gv:1,su:1,cn:1,re:1};
+    stages.push(k+'/given',k+'/setup',k+'/cancel',k+'/result')});
+  ['CaCO3','H2Om'].forEach(k=>{params[k+'/given']={...z,ex:k,gv:1};params[k+'/result']={...z,ex:k,gv:1,su:1,cn:1,re:1};stages.push(k+'/given',k+'/result')});
+  params['O2m/setup']={...z,ex:'O2m',gv:1,su:1};params['O2m/result']={...z,ex:'O2m',gv:1,su:1,cn:1,re:1};stages.push('O2m/setup','O2m/result','one');params.one={...z,one:1};
+  /* number and unit as two labels, so a unit can be struck or circled on its own; returns the unit's box */
+  function nu(g,num,u,x,y,px,cn,cu,o){const wn=chemW(g,num,px),wu=chemW(g,u,px),gap=16,x0=o==='center'?x-(wn+gap+wu)/2:x;say(g,num,x0,y,px,{color:cn});say(g,u,x0+wn+gap,y,px,{color:cu});return {x0:x0+wn+gap,x1:x0+wn+gap+wu,w:wn+gap+wu}}
+  const nuW=(g,num,u,px)=>chemW(g,num,px)+16+chemW(g,u,px);
+  const geo=I=>{const W=I.w,gap=12,cw=(W-4*gap)/3;return {W,H:I.h,gap,cw,top:8,sh:196,cx:i=>gap+cw/2+i*(cw+gap)}};
+  function balanceIcon(g,x,y,col){const ink=g.c('ink');g.line(x-26,y,x+26,y,col,5);g.line(x,y,x,y+28,col,5);g.line(x-20,y+28,x+20,y+28,col,5);g.circle(x-26,y+8,9,null,col,3);g.circle(x+26,y+8,9,null,col,3)}
+  return D.canvasSim(host,{stages,params,dur:700,
+    draw(g,p,I){st.reset();panel(g,I);const G=geo(I),W=G.W,H=G.H,ink=g.c('ink'),mu=g.c('muted'),acc=g.c('accent'),e=g.c('e'),bad=g.c('bad'),warm=g.c('warm');
+      const X=p.ex&&MAP[p.ex],Mm=X?Mshow(X.f):null,ctx=g.ctx,col={g:warm,mol:acc};
+      const giv=X?unitOf(X.dir)[0]:null,rem=X?unitOf(X.dir)[1]:null;
+      /* the three stations: grams, moles, particles (faded: Lesson 5.1) */
+      const station=(i,title,col,val,name,icon,faded)=>fade(g,faded?.42:1,()=>{const x=G.gap+i*(G.cw+G.gap),cx=x+G.cw/2;g.rrect(x,G.top,G.cw,G.sh,22,D.mix(col,g.c('card'),.9),col,4);st.add(G.sh);
+        const tw=chemW(g,title,40);icon(cx-tw/2-30,G.top+32);say(g,title,cx-tw/2+14,G.top+40,40,{color:col});
+        if(val)chip(g,val,cx,G.top+106,col,{px:fitPx(g,val,G.cw-60,40,36),align:'center'});if(name)say(g,name,cx,G.top+166,fitPx(g,name,G.cw-24,36,36),{align:'center'})});
+      const gVal=X&&(giv==='g'&&p.gv>.5||rem==='g'&&p.re>.5)?(giv==='g'?X.given:X.res)+' g':p.one>.5?'':null,mVal=X&&(giv==='mol'&&p.gv>.5||rem==='mol'&&p.re>.5)?(giv==='mol'?X.given:X.res)+' mol':null;
+      const nm=X?'of '+X.sub:null;
+      station(0,'grams',warm,gVal,gVal?nm:null,(x,y)=>balanceIcon(g,x,y-14,warm));
+      station(1,'moles',acc,mVal,mVal?nm:null,(x,y)=>{g.circle(x,y+6,22,acc,null)});
+      station(2,'particles',e,null,'Lesson 5.1',(x,y)=>{[[-10,-4],[8,-8],[0,10],[14,10]].forEach(([dx,dy])=>g.circle(x+dx,y+6+dy,6,e,null))},true);
+      /* the bridges: grams–moles (live, the molar mass) and moles–particles (faded) */
+      const y0=G.top+G.sh+8,dir=X?X.dir:0;
+      const arc=(a,b,col,lw,al)=>fade(g,al,()=>{ctx.beginPath();ctx.moveTo(a,y0);ctx.quadraticCurveTo((a+b)/2,y0+64,b,y0);ctx.lineWidth=lw;ctx.strokeStyle=col;ctx.lineCap='round';ctx.stroke()});
+      arc(G.cx(0),G.cx(1),mu,6,1);if(dir>0)arrowHead(g,G.cx(1),y0,-.9,mu,22);if(dir<0)arrowHead(g,G.cx(0),y0,Math.PI+.9,mu,22);
+      arc(G.cx(1),G.cx(2),e,5,.42);
+      say(g,'molar mass (g/mol)',G.gap+4,y0+82,36,{color:mu});fade(g,.42,()=>say(g,NA_T,W-G.gap-4,y0+82,36,{align:'right',color:e}));
+      if(X)chip(g,Mm+' g/mol',G.gap+4,y0+146,mu,{px:40,align:'left'});
+      /* the two forms of water's factor, each equal to one */
+      fade(g,p.fac,()=>{const M=Mshow('H2O'),px=44;[[['1','mol'],[M,'g']],[[M,'g'],['1','mol']]].forEach(([n,d],i)=>{const cx=W*(i?.73:.27),fy=480,fw=Math.max(nuW(g,n[0],n[1],px),nuW(g,d[0],d[1],px))+20;
+        nu(g,n[0],n[1],cx-24,fy-40,px,n[1]==='g'?warm:acc,n[1]==='g'?warm:acc,'center');g.line(cx-24-fw/2,fy,cx-24+fw/2,fy,mu,4);nu(g,d[0],d[1],cx-24,fy+40,px,d[1]==='g'?warm:acc,d[1]==='g'?warm:acc,'center');say(g,'= 1',cx-24+fw/2+14,fy,px,{color:ink})});
+        lab(g,'1 mol of water is '+M+' g',W/2,610,{align:'center',color:ink,px:40})});
+      /* the setup, the cancel, the result */
+      if(X){const px=44,fy=470,num=X.dir>0?['1','mol']:[Mm,'g'],den=X.dir>0?[Mm,'g']:['1','mol'];
+        fade(g,p.su,()=>{if(p.ex==='O2m'&&p.re>.5)return;const wg=nuW(g,X.given,giv,px),wx=chemW(g,'×',px),fw=Math.max(nuW(g,num[0],num[1],px),nuW(g,den[0],den[1],px))+24,tot=wg+18+wx+18+fw,x0=(W-tot)/2,fc=x0+wg+18+wx+18+fw/2;
+          const gb=nu(g,X.given,giv,x0,fy,px,col[giv],col[giv]);say(g,'×',x0+wg+18,fy,px,{color:mu});const nb=nu(g,num[0],num[1],fc,fy-40,px,col[num[1]],col[num[1]],'center');
+          g.line(fc-fw/2,fy,fc+fw/2,fy,mu,4);const db=nu(g,den[0],den[1],fc,fy+40,px,col[den[1]],col[den[1]],'center');
+          fade(g,p.cn,()=>{g.line(gb.x0-6,fy+16,gb.x1+6,fy-16,bad,5);g.line(db.x0-6,fy+56,db.x1+6,fy+24,bad,5);g.rrect(nb.x0-9,fy-40-px/2-8,nb.x1-nb.x0+18,px+16,14,null,col[rem],4)})});
+        fade(g,p.re,()=>{if(p.ex==='O2m'){say(g,X.chk,W/2,fy-20,fitPx(g,X.chk,W-40,44,36),{align:'center',color:ink});struck(g,X.wrong,W/2,fy+70,{px:40,align:'center'});lab(g,X.why,W/2,fy+140,{align:'center',color:bad,px:40});return}
+          const r='= '+X.res+' '+rem+' of '+X.sub,w=chipW(g,r,44),x0=(W-w)/2;chip(g,r,x0,592,col[rem],{px:44,align:'left'});const lines=wrap(g,X.chk,W-40,36);lines.forEach((l,i)=>lab(g,l,W/2,654+i*42-(lines.length-1)*21,{align:'center',px:36}))})}
+      fade(g,p.one,()=>{lab(g,'To weigh out one mole:',W/2,400,{align:'center',color:ink,px:40});[['1.00 mol of copper: weigh '+AM.Cu+' g',480],['1.00 mol of sucrose: weigh '+Mshow('C12H22O11')+' g',570]].forEach(([t,y])=>chip(g,t,W/2,y,warm,{px:fitPx(g,t,W-80,40,36),align:'center'}))});
+    },
+    units:(p,I)=>{const G=geo(I),W=G.W,out=[unit(G.gap,8,G.cw,196,'grams'),unit(G.gap*2+G.cw,8,G.cw,196,'moles'),unit(G.gap*3+2*G.cw,8,G.cw,196,'particles'),unit(G.gap,210,W-2*G.gap,180,'the bridge')];
+      if(p.fac>.5)out.push(unit(8,400,W/2-8,170,'1 mol / 18.02 g = 1'),unit(W/2,400,W/2-8,170,'18.02 g / 1 mol = 1'));
+      if(p.su>.5)out.push(unit(8,400,W-16,150,'the fraction'));if(p.re>.5)out.push(unit(8,556,W-16,124,'the result'));if(p.one>.5)out.push(unit(8,370,W-16,240,'one mole'));return out},
+    meta:(p,s)=>{const X=p.ex&&MAP[p.ex];
+      if(X){const M=Mshow(X.f),u=unitOf(X.dir),calc=X.dir>0?parseFloat(X.given)/parseFloat(M):parseFloat(X.given)*parseFloat(M);
+        return {stage:s,key:p.ex,dir:X.dir>0?'grams to moles':'moles to grams',given:X.given+' '+u[0],substance:uni(X.sub),molarMass:M+' g/mol',
+          factor:X.dir>0?'1 mol / '+M+' g':M+' g / 1 mol',bottom:X.dir>0?'g':'mol',setup:p.su>.5,canceled:p.cn>.5?u[0]:null,remains:p.cn>.5?u[1]:null,
+          result:p.re>.5?X.res+' '+u[1]+' of '+uni(X.sub):null,resultValue:X.res,computed:calc,reproduces:p.re>.5?(+calc.toPrecision(X.res.replace(/^0\.0*/,'').replace('.','').length)).toString()===String(+X.res):null,
+          check:p.re>.5?X.chk:null,wrong:p.re>.5&&X.wrong?{text:X.wrong+': '+X.why,value:'48.0 g',computed:(parseFloat(X.given)*parseFloat(AM.O)).toFixed(1),flagged:true}:null,minShape:st.min}}
+      if(p.fac>.5)return {stage:s,key:'factors',forms:['1 mol / '+Mshow('H2O')+' g = 1',Mshow('H2O')+' g / 1 mol = 1'],minShape:st.min};
+      if(p.one>.5)return {stage:s,key:'one',chips:['1.00 mol of copper: weigh '+AM.Cu+' g','1.00 mol of sucrose: weigh '+Mshow('C12H22O11')+' g'],minShape:st.min};
+      return {stage:s,key:'map',stations:['grams','moles','particles'],faded:'particles',particlesLabel:'Lesson 5.1',bridge:'molar mass (g/mol)',minShape:st.min}}});
+});
+})();
+</script>
