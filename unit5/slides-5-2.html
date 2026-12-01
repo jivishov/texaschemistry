@@ -1196,7 +1196,9 @@ function polyAtoms(k){const d=PI[k],at0=[{s:d.c,p:[0,0,0]}];
 function polyBox(k,sc){const A=polyAtoms(k),V=VIEW(k),cy=Math.cos(V.yaw),sy=Math.sin(V.yaw),cp=Math.cos(V.pitch),sp=Math.sin(V.pitch);
   const pr=A.map(a=>{const [x,y,z]=a.p,x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cp-z1*sp;return [x1*sc,-y2*sc,PRAD[a.s]*sc]});
   return {A,x0:Math.min(...pr.map(p=>p[0]-p[2])),x1:Math.max(...pr.map(p=>p[0]+p[2])),y0:Math.min(...pr.map(p=>p[1]-p[2])),y1:Math.max(...pr.map(p=>p[1]+p[2]))}}
-const PPAD=10,BADGE_R=32;
+/* brief 01d: PPAD 12 (was 10): the outline's path 12 px from the spheres' discs, so 10.5 px from their 1.5 px outline strokes (the 01c
+   padding P); each outline is a declared box of the inside-the-borders check */
+const PPAD=12,BADGE_R=32;
 /* the projected spheres of a balls() call, for the symbol check: element, centre, radius, depth (larger is nearer) and the symbol's centre
    and box as D.spheres draws it (at the centre, lp px; the box from the measured width and lp × 0.75, the capital height with margin) */
 function sphRec(g,P,grp){return P.filter(q=>q.r>10&&(q.a.alpha==null||q.a.alpha>.01)).map(q=>{const lp=Math.max(36,Math.min(q.a.labelPx||q.r*.85,72)),
@@ -1204,11 +1206,17 @@ function sphRec(g,P,grp){return P.filter(q=>q.r>10&&(q.a.alpha==null||q.a.alpha>
   return {el,grp,x:+q.x.toFixed(1),y:+q.y.toFixed(1),r:+q.r.toFixed(1),z:+q.z.toFixed(3),lx:+q.x.toFixed(1),ly:+ly.toFixed(1),lw:+w.toFixed(1),lh:+(lp*.75).toFixed(1)}})}
 function polyIon(g,k,cx,cy,sc,st,side,q,rec){const b=polyBox(k,sc),ox=cx-(b.x0+b.x1)/2,oy=cy-(b.y0+b.y1)/2,V=VIEW(k);
   const B={x0:b.x0+ox-PPAD,y0:b.y0+oy-PPAD,x1:b.x1+ox+PPAD,y1:b.y1+oy+PPAD},ctx=g.ctx;
-  ctx.save();ctx.setLineDash([14,10]);g.rrect(B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,26,null,g.c('muted'),3);ctx.restore();
+  ctx.save();ctx.setLineDash([14,10]);g.rrect(B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,26,null,g.c('muted'),3);ctx.restore();declare(g,'outline',k+' ion',B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,3);
   const P=balls(g,b.A.map(a=>({p:a.p,r:PRAD[a.s],color:CPK[a.s],label:a.s,px:44})),b.A.slice(1).map((a,i)=>[0,i+1]),ox,oy,sc,{yaw:V.yaw,pitch:V.pitch},st,{bw:.14});
   if(rec)rec.push(...sphRec(g,P,rec.grp=(rec.grp||0)+1));
+  /* brief 01d: the padding (px) from the outline's path to its spheres' discs with their 1.5 px outline strokes */
+  const pad=Math.min(...P.filter(q=>q.r>.5).map(q=>Math.min(q.x-q.r-1.5-B.x0,q.y-q.r-1.5-B.y0,B.x1-(q.x+q.r+1.5),B.y1-(q.y+q.r+1.5))));
   const bx=side==='left'?B.x0-10-BADGE_R:side==='top'?B.x1-BADGE_R:B.x1+10+BADGE_R,by=side==='top'?B.y0-10-BADGE_R:B.y0+BADGE_R;
-  g.badge(bx,by,q,q.includes('+')?g.c('cat'):g.c('an'),BADGE_R);if(st)st.add(2*BADGE_R);return Object.assign(B,{badge:[bx,by]})}
+  g.badge(bx,by,q,q.includes('+')?g.c('cat'):g.c('an'),BADGE_R);if(st)st.add(2*BADGE_R);return Object.assign(B,{badge:[bx,by],ion:k,pad})}
+/* brief 01d: each outline's padding, and how far each badge's disc stays outside every outline (from the outline's stroke, 1.5 px outside
+   its path; negative: the badge reaches into it) */
+function outlineRec(O){const r1=v=>Math.round(v*10)/10;return O.map(o=>({ion:o.ion,pad:r1(o.pad),badgeClear:r1(Math.min(...O.map(b=>{const [x,y]=o.badge,
+  dx=Math.max(b.x0-1.5-x,0,x-b.x1-1.5),dy=Math.max(b.y0-1.5-y,0,y-b.y1-1.5);return (dx||dy?Math.hypot(dx,dy):-Math.min(x-b.x0+1.5,b.x1+1.5-x,y-b.y0+1.5,b.y1+1.5-y))-BADGE_R})))}))}
 /* the symbols a reader can see: a symbol counts when its box lies outside the disc of every nearer sphere (the centre test of brief 01a
    is the weaker one: the box test implies it); returns the count per element, the smallest clearance (px) of a symbol's centre from a
    nearer sphere's disc, and the smallest gap (px) between two spheres' discs (negative: they overlap) */
@@ -1237,7 +1245,7 @@ function fDraw(g,L,x,y,o){o=o||{};const ink=g.c('ink'),warm=g.c('warm'),px=L.px,
     else if(it.k==='sub')say(g,it.t,x+it.x,sy,spx,{color:ink});
     else{say(g,it.t,x+it.x,y,px,{color:ink});if(it.el)out.atoms.push({el:it.el,cx:x+it.x+it.w/2,x0:x+it.x,x1:x+it.x+it.w})}});
   if(L.box){const ctx=g.ctx,B={x0:x+L.box.x0,x1:x+L.box.x1,y0:y-px*.5-10,y1:sy+spx*.5+10};ctx.save();ctx.setLineDash([12,9]);
-    g.rrect(B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,16,null,g.c('muted'),3);ctx.restore();out.box=B}
+    g.rrect(B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,16,null,g.c('muted'),3);ctx.restore();declare(g,'outline','the group',B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,3);out.box=B}
   out.x0=x;out.x1=x+L.w;return out}
 /* arrows from the ring to every atom of its group, over the top of the formula */
 function groupArrows(g,F,targets,top){const warm=g.c('warm'),c=g.ctx,R=F.ring;
@@ -1246,7 +1254,7 @@ function groupArrows(g,F,targets,top){const warm=g.c('warm'),c=g.ctx,R=F.ring;
 
 /* ---------- 1. dozenScale: the hook's market balance; a dozen grapes, a dozen oranges, one of each (no masses anywhere) ----------
    stages: pans, grapes, oranges, one */
-D.sim('dozenScale',function(host){let ins=null;
+D.sim('dozenScale',function(host){let ins=null,gd=[];
   const st=stats(),b={gr:0,or:0,tilt:0,cap:0,one:0};
   const params={pans:{...b},grapes:{...b,gr:1,tilt:-.6},oranges:{...b,gr:1,or:1,tilt:1,cap:1},one:{...b,gr:1,or:1,tilt:1,one:1}};
   const RG=31,RO=42,TH=.075;
@@ -1256,24 +1264,42 @@ D.sim('dozenScale',function(host){let ins=null;
   function fruit(g,x,y,r,kind){const c=g.c(kind),ink=D.mix(c,'#000000',.4);g.circle(x,y,r,c,ink,3);
     if(kind==='orange'){g.circle(x+r*.1,y-r*.62,r*.12,D.mix('#4e8a3a',g.c('card'),.1),null)}else g.circle(x-r*.3,y-r*.3,r*.22,D.mix(c,'#ffffff',.45),null);st.add(2*r)}
   const geo=I=>{const W=I.w,H=I.h,cx=W/2,py=H-132,L=Math.min(430,W*.3);return {W,H,cx,py,L}}; /* brief 01c: the beam 18 px lower (was H − 150), so the tallest pile clears the panel's top by M */
+  /* brief 01d: on one, the fruit lifted from each pile is the top-row fruit nearest its lifted place (the grape: the right one, as before;
+     the orange: now the left one), and its guide line runs along its path from the empty place at the top of its own pile (the line starts
+     at that place's centre) to GAP px short of the lifted fruit, so it crosses no fruit; meta().guides measures it against every fruit, the caption and the "12" chips */
+  const GAP=10,segPt=(q,x,y)=>{const [x0,y0,x1,y1]=q,dx=x1-x0,dy=y1-y0,t=clamp(((x-x0)*dx+(y-y0)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x0+t*dx-x,y0+t*dy-y)};
+  const segBox=(q,b)=>{let m=Infinity;for(let i=0;i<=200;i++){const x=q[0]+(q[2]-q[0])*i/200,y=q[1]+(q[3]-q[1])*i/200;m=Math.min(m,Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.y0-y,0,y-b.y1)))}return m};
   return D.canvasSim(host,{stages:['pans','grapes','oranges','one'],params,dur:{pans:600,grapes:800,oranges:900,one:800},
-    draw(g,p,I){st.reset();ins=panel(g,I);const {W,H,cx,py,L}=geo(I),ink=g.c('ink'),metal=g.c('metal'),th=TH*p.tilt,ex=L*Math.cos(th),ey=L*Math.sin(th);
+    draw(g,p,I){st.reset();ins=panel(g,I);gd=[];const fr=[],keepOut=[];const {W,H,cx,py,L}=geo(I),ink=g.c('ink'),metal=g.c('metal'),th=TH*p.tilt,ex=L*Math.cos(th),ey=L*Math.sin(th);
       /* stand and beam (a top-pan market balance): the pans sit on posts at the beam's ends */
       g.rrect(cx-150,H-51,300,30,12,D.mix(metal,g.c('card'),.35),ink,3);g.rrect(cx-16,py,32,H-51-py,8,D.mix(metal,g.c('card'),.45),ink,3);
       g.line(cx-ex,py-ey,cx+ex,py+ey,ink,14);g.circle(cx,py,16,ink,null);
       [[-1,'grape',p.gr,GR,RG],[1,'orange',p.or,OR,RO]].forEach(([sd,kind,a,rows,r])=>{const x=cx+sd*ex,y=py+sd*ey,pt=y-70;
         g.line(x,y,x,pt,ink,8);g.rrect(x-200,pt-14,400,22,11,D.mix(metal,g.c('card'),.3),ink,3);st.add(400);
-        fade(g,a,()=>{const P=pile(rows,r,x,pt-14-2),lift=p.one;P.forEach(([fx,fy],i)=>{if(i===P.length-1&&lift>.01)return;fruit(g,fx,fy,r,kind)});
-          if(lift>.01){const [fx,fy]=P[P.length-1],tx=cx+sd*170,ty=70;fade(g,lift,()=>g.line(fx,fy-r-6,tx,ty+r+14,g.c('muted'),4,[10,9]));fruit(g,lerp(fx,tx,lift),lerp(fy,ty,lift),r,kind)}
-          chip(g,'12',x+sd*((rows[0]-1)*r+r+72),pt-14-2-RO,g.c('e'),{px:48,align:'center'})})});
-      fade(g,p.cap*(1-p.one),()=>{say(g,'Same number.',cx,170,48,{align:'center'});say(g,'Different mass.',cx,232,48,{align:'center'})});
-      fade(g,p.one,()=>{say(g,'A dozen has 12 times',cx,170,44,{align:'center'});say(g,'the mass of one.',cx,226,44,{align:'center'})});
+        fade(g,a,()=>{const P=pile(rows,r,x,pt-14-2),lift=p.one,tx=cx+sd*170,ty=70,top=P.length-rows[rows.length-1];
+          const li=P.slice(top).reduce((m,q,j)=>Math.abs(q[0]-tx)<Math.abs(P[m][0]-tx)?top+j:m,top);
+          P.forEach(([fx,fy],i)=>{if(i===li&&lift>.01)return;fruit(g,fx,fy,r,kind);fr.push({kind,x:fx,y:fy,r})});
+          if(lift>.01){const [fx,fy]=P[li],d=Math.hypot(tx-fx,ty-fy),ux=(tx-fx)/d,uy=(ty-fy)/d,o=r+GAP,q=[fx,fy,tx-ux*o,ty-uy*o];
+            fade(g,lift,()=>{g.line(q[0],q[1],q[2],q[3],g.c('muted'),4,[10,9]);mark(g,'the '+kind+' guide line',Math.min(q[0],q[2])-2,Math.min(q[1],q[3])-2,Math.max(q[0],q[2])+2,Math.max(q[1],q[3])+2)});
+            gd.push({fruit:kind,seg:q,from:[fx,fy],to:[tx,ty],r,topRow:li>=top});
+            const lx=lerp(fx,tx,lift),ly=lerp(fy,ty,lift);fruit(g,lx,ly,r,kind);fr.push({kind,x:lx,y:ly,r,lifted:true})}
+          keepOut.push(Object.assign({what:'the "12" chip'},chip(g,'12',x+sd*((rows[0]-1)*r+r+72),pt-14-2-RO,g.c('e'),{px:48,align:'center'})))})});
+      const cap=(t,y,px)=>{const w=say(g,t,cx,y,px,{align:'center'});if(g.ctx.globalAlpha>.01)keepOut.push({what:'the caption',x0:cx-w/2,x1:cx+w/2,y0:y-px/2,y1:y+px/2})};
+      fade(g,p.cap*(1-p.one),()=>{cap('Same number.',170,48);cap('Different mass.',232,48)});
+      fade(g,p.one,()=>{cap('A dozen has 12 times',170,44);cap('the mass of one.',226,44)});
+      /* each guide line's clearance (px, from the line's edge, 2 px either side of its centre line): from every fruit (disc and its 1.5 px
+         outline stroke), and from the caption's and the chips' boxes (the chip's box as stroked, 1.5 px outside its path) */
+      gd.forEach(q=>{const cl=f=>segPt(q.seg,f.x,f.y)-f.r-1.5-2;q.clearFruit=Math.min(...fr.map(cl));q.clearPile=Math.min(...fr.filter(f=>!f.lifted).map(cl));
+        q.clearText=Math.min(...keepOut.map(b=>segBox(q.seg,b.what==='the caption'?b:{x0:b.x0-1.5,y0:b.y0-1.5,x1:b.x1+1.5,y1:b.y1+1.5})-2));
+        q.len=Math.hypot(q.seg[2]-q.seg[0],q.seg[3]-q.seg[1])});
     },
     units:(p,I)=>{const {W,H,cx,py,L}=geo(I),out=[unit(cx-L-240,12,2*L+480,H-22,'the balance')];
       if(p.gr>.5)out.push(unit(cx-L-230,40,460,py-10,'a dozen grapes'));if(p.or>.5)out.push(unit(cx+L-230,20,460,py+30,'a dozen oranges'));
       if(p.cap>.5||p.one>.5)out.push(unit(cx-330,120,660,140,p.one>.5?'a dozen and one':'same number, different mass'));return out},
     meta:(p,s)=>({stage:s,grapes:p.gr>.5?12:0,oranges:p.or>.5?12:0,chips:[p.gr>.5?'12':null,p.or>.5?'12':null].filter(Boolean),heavier:p.tilt>.5?'oranges':p.tilt<-.5?'grapes':null,
-      level:Math.abs(p.tilt)<.01,caption:p.one>.5?'A dozen has 12 times the mass of one.':p.cap>.5?'Same number. Different mass.':null,lifted:p.one>.5?['grape','orange']:[],numericMass:false,minShape:st.min,inside:keep(ins)})});
+      level:Math.abs(p.tilt)<.01,caption:p.one>.5?'A dozen has 12 times the mass of one.':p.cap>.5?'Same number. Different mass.':null,lifted:p.one>.5?['grape','orange']:[],numericMass:false,minShape:st.min,inside:keep(ins),
+      guides:p.one>.5?gd.map(q=>({fruit:q.fruit,from:q.seg.slice(0,2).map(r1),to:q.seg.slice(2).map(r1),len:r1(q.len),fromTopRow:q.topRow,fromSlot:r1(Math.hypot(q.seg[0]-q.from[0],q.seg[1]-q.from[1])),
+        toFruit:r1(Math.hypot(q.seg[2]-q.to[0],q.seg[3]-q.to[1])-q.r),clearFruit:r1(q.clearFruit),clearPile:r1(q.clearPile),clearText:r1(q.clearText)})):[]})});
 });
 
 /* ---------- 2. tableCell: carbon's periodic-table box; u and g/mol; the 6 and 12 errors; the isotope mix; copper and aluminum ----------
@@ -1383,15 +1409,18 @@ D.sim('molarBuilder',function(host){let ins=null;
     keys.forEach((k,i)=>{const x=22+i*(bw+10);g.rrect(x,by,bw,96,14,D.mix(acc,g.c('card'),.82),acc,4);declare(g,'formula box',k,x,by,bw,96,4);st.add(Math.min(bw,96));g.chem(LIT[k],x+bw/2,by+48,fitPx(g,LIT[k],bw-24,44,36),{color:ink})});
     return {by,c:Lp.c}}
   /* the spheres of the ions in the last paint (projected centres, radii, depths, symbol boxes), for the symbol check in meta() */
-  let sph=[];
-  function ions(g,I,fam){const W=I.w,H=I.h,sc=100;
-    if(fam==='NH4SO4'){const w4=polyW('NH4',sc),h4=polyH('NH4',sc),h5=polyH('SO4',sc),gap=16,y4=(H-h4-h5-10)/2+h4/2;
-      polyIon(g,'NH4',W/2-gap/2-w4/2,y4,sc,st,'left','+',sph);polyIon(g,'NH4',W/2+gap/2+w4/2,y4,sc,st,'right','+',sph);polyIon(g,'SO4',W/2,y4+h4/2+10+h5/2,sc,st,'right','2−',sph);return}
+  let sph=[],outl=[];
+  function ions(g,I,fam){const W=I.w,H=I.h,sc=100,po=(...a)=>outl.push(polyIon(...a));
+    /* brief 01d: with PPAD 12 an NH₄⁺ outline over the SO₄²⁻ outline is 264.5 + 331.5 px of paths, more than the 640 px panel holds by M
+       with any gap between them; so the two NH₄⁺ stand in a column on the left (16 px apart, each badge on its left), the SO₄²⁻ beside them
+       on the right (32 px away, its badge on its right), the whole group centred in the panel. Scale, view and badges unchanged. */
+    if(fam==='NH4SO4'){const w4=polyW('NH4',sc),h4=polyH('NH4',sc),w5=polyW('SO4',sc),bd=10+2*BADGE_R,gx=32,gy=16,x0=(W-(bd+w4+gx+w5+bd))/2,xa=x0+bd+w4/2,xs=x0+bd+w4+gx+w5/2;
+      po(g,'NH4',xa,H/2-gy/2-h4/2,sc,st,'left','+',sph);po(g,'NH4',xa,H/2+gy/2+h4/2,sc,st,'left','+',sph);po(g,'SO4',xs,H/2,sc,st,'right','2−',sph);return}
     const wo=polyW('OH',sc),y=255,rc=.75*sc,gap=(W-2*wo-2*rc-24)/4;
-    polyIon(g,'OH',12+gap+wo/2,y,sc,st,'top','−',sph);const P=balls(g,[{p:[0,0,0],r:rc,color:g.c('cat'),label:'Ca^{2+}',px:44}],[],W/2,y,1,{},st);sph.push(...sphRec(g,P,sph.grp=(sph.grp||0)+1));
-    polyIon(g,'OH',W-12-gap-wo/2,y,sc,st,'top','−',sph)}
+    po(g,'OH',12+gap+wo/2,y,sc,st,'top','−',sph);const P=balls(g,[{p:[0,0,0],r:rc,color:g.c('cat'),label:'Ca^{2+}',px:44}],[],W/2,y,1,{},st);sph.push(...sphRec(g,P,sph.grp=(sph.grp||0)+1));
+    po(g,'OH',W-12-gap-wo/2,y,sc,st,'top','−',sph)}
   return D.canvasSim(host,{stages,params,dur:800,
-    draw(g,p,I){st.reset();sph=[];ins=panel(g,I);const sw=String(I.from).split('/')[0]!==String(I.stage).split('/')[0]&&I.k<1;
+    draw(g,p,I){st.reset();sph=[];outl=[];ins=panel(g,I);const sw=String(I.from).split('/')[0]!==String(I.stage).split('/')[0]&&I.k<1;
       /* a change of family cross-fades whole stages: the old stage fades out, then the new one fades in, never a mix of the two */
       if(sw&&params[I.from]&&params[I.stage])p=Object.assign({},params[I.k<.5?I.from:I.stage]);
       const W=I.w,H=I.h,ctx=g.ctx,ink=g.c('ink'),warm=g.c('warm'),mu=g.c('muted'),fam=p.fam,F=FAM[fam];
@@ -1447,7 +1476,7 @@ D.sim('molarBuilder',function(host){let ins=null;
         ions:p.ion>.5?(fam==='NH4SO4'?[{ion:'NH₄⁺',badge:'+'},{ion:'NH₄⁺',badge:'+'},{ion:'SO₄²⁻',badge:'2−'}]:[{ion:'OH⁻',badge:'−'},{ion:'Ca²⁺',badge:'2+'},{ion:'OH⁻',badge:'−'}]):[],
         /* the ions' spheres as drawn (brief 01a): every symbol a reader can see, per element; the symbols under a nearer sphere (none) */
         spheres:p.ion>.5?sph.map(q=>Object.assign({},q)):[],symbols:p.ion>.5?symbolsSeen(sph).count:{},hiddenSymbols:p.ion>.5?symbolsSeen(sph).hidden:[],
-        symbolClearance:p.ion>.5?symbolsSeen(sph).clearance:null,sphereGap:p.ion>.5?symbolsSeen(sph).gap:null,view:p.ion>.5?(fam==='NH4SO4'?{NH4:TVIEW,SO4:TVIEW}:{OH:PVIEW}):null,
+        symbolClearance:p.ion>.5?symbolsSeen(sph).clearance:null,sphereGap:p.ion>.5?symbolsSeen(sph).gap:null,outlines:p.ion>.5?outlineRec(outl):[],view:p.ion>.5?(fam==='NH4SO4'?{NH4:TVIEW,SO4:TVIEW}:{OH:PVIEW}):null,
         wrong:p.wr>.5?(fam==='H2O'?[{value:'10',text:WRONG_Z.H2O,flagged:true}]:F.wrong.map(([t,k])=>({text:t,value:WRONGM[k],computed:two(Mmil(k==='NH4SO4'?'NH4SO4':'N2H4SO4')),flagged:true}))):[],
         minShape:st.min,inside:keep(ins)}}});
 });
@@ -1526,14 +1555,13 @@ D.sim('naclUnit',function(host){let ins=null;
       caption:p.cap>.5&&p.sum<.5?'The electron moves. The total mass stays.':null,sum:p.sum>.5?{Na:AM.Na,Cl:AM.Cl,total:Mshow('NaCl'),computed:two(mil('Na')+mil('Cl')),per:'formula unit'}:null,minShape:st.min,inside:keep(ins)}}});
 });
 
-/* ---------- 5. moleBench: one mole of five substances drawn to one scale, a 20 cm ruler; counts, masses, density, sucrose ----------
+/* ---------- 5. moleBench: one mole of five substances drawn to one scale on one bench line, a 10 cm scale bar; counts, masses, density, sucrose ----------
    stages: bench, count, mass, size, sugar. Edges from Volume = molar mass ÷ density (cubes) and the water's volume in a beaker 3.00 cm
    across; s px per cm with the copper cube at least 64 px. data-band keeps the bottom band free for the row below.
-   Brief 01c: everything 16 px or more inside the panel. The two chip rows above the 6 cm sucrose cube, and a ruler and the names under
-   the bench line, do not fit the panel's height together at this scale (and the copper cube's 64 px floor leaves almost no room to
-   shrink), so the ruler lies on the bench: the bench line runs under it, copper, aluminum and sodium chloride stand on the ruler (52 px up),
-   sucrose and water on the bench line; the five names in one row under the bench line; "drawn at true relative size" over the ruler,
-   between the chips and the cubes. The scale (34 px per cm) and every size are unchanged. */
+   Brief 01c: everything 16 px or more inside the panel. Brief 01d: all five samples stand on one bench line, the five names in one row
+   under it; the 20 cm ruler is gone, and a 10 cm scale bar (1 cm marks, "0", "5", "10 cm") at the drawing's scale, with "drawn at true
+   relative size" under it, sits in the free space above copper and aluminum, below the chip rows (centred between the second chip row
+   and the aluminum cube's top). The scale (34 px per cm), every size and the chip rows are unchanged. */
 const BENCH=[{k:'Cu',f:'Cu',name:'copper',part:'atoms',d:DENS.Cu,shape:'cube',color:'#c8763a',shown:'1.92'},{k:'Al',f:'Al',name:'aluminum',part:'atoms',d:DENS.Al,shape:'cube',color:'#b9c0c6',shown:'2.15'},
   {k:'NaCl',f:'NaCl',name:'sodium chloride',part:'formula units',d:DENS.NaCl,shape:'cube',color:'#e7edf1',shown:'3.00'},{k:'suc',f:'C12H22O11',name:'sucrose',part:'molecules',d:DENS.suc,shape:'cube',color:'#f3ecdc',shown:'6.00'},
   {k:'water',f:'H2O',name:'water',part:'molecules',d:DENS.water,shape:'beaker',color:'#9cc3ea',shown:'18.07'}];
@@ -1542,8 +1570,12 @@ D.sim('moleBench',function(host){let ins=null;
   const st=stats(),band=+(host.dataset.band||0),b={cnt:0,ms:0,sz:0,sg:0};
   const params={bench:{...b},count:{...b,cnt:1},mass:{...b,cnt:1,ms:1},size:{...b,sz:1},sugar:{...b,sg:1}};
   const SC=34,OB=.346,OBY=.15,XS=[140,400,660,980,1310];
-  const geo=I=>{const H=I.h-band,base=H-67,r1=49,r2=r1+60,left=base-52;return {W:I.w,H,base,left,rulerY:left,nameY:base+24,r1,r2,capY:((r2+31.5)+(left-BENCH[2].edge*SC*(1+OBY)-1.5))/2}};
-  let drawn=[];
+  /* the scale bar group, from its top: the bar's line (4 px) at +2, its marks 9 px (1 cm) and 15 px (0, 5, 10 cm) down from it, the
+     labels' centre line at +43 (36 px), the caption's at +87 (36 px); 105 px in all */
+  const SBH=105,SBX=270;
+  const geo=I=>{const H=I.h-band,base=H-67,r1=49,r2=r1+60,free0=r2+31.5,free1=base-BENCH[1].edge*SC*(1+OBY)-1.5,sy=Math.round((free0+free1-SBH)/2);
+    return {W:I.w,H,base,nameY:base+24,r1,r2,sy,barY:sy+2,labY:sy+43,capY:sy+87,bx0:SBX-5*SC,bx1:SBX+5*SC}};
+  let drawn=[],G0=null;
   function cube(g,x0,base,e,col,lit){const ink=g.c('ink'),dx=OB*e,dy=OBY*e,c=g.ctx,top=D.mix(col,'#ffffff',.35),side=D.mix(col,'#000000',.22);
     const poly=(pts,f)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=f;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.lineJoin='round';c.stroke()};
     poly([[x0,base-e],[x0+dx,base-e-dy],[x0+e+dx,base-e-dy],[x0+e,base-e]],top);poly([[x0+e,base],[x0+e,base-e],[x0+e+dx,base-e-dy],[x0+e+dx,base-dy]],side);
@@ -1552,16 +1584,19 @@ D.sim('moleBench',function(host){let ins=null;
     const c=g.ctx;c.beginPath();c.moveTo(x0-wall,base-H2);c.lineTo(x0-wall,base+2);c.lineTo(x0+wPx+wall,base+2);c.lineTo(x0+wPx+wall,base-H2);c.lineWidth=5;c.strokeStyle=ink;c.lineJoin='round';c.stroke();
     g.line(x0-wall-10,base-H2,x0-wall,base-H2,ink,5);st.add(Math.min(wPx,hPx))}
   return D.canvasSim(host,{stages:['bench','count','mass','size','sugar'],params,dur:800,
-    draw(g,p,I){st.reset();ins=panel(g,I,band);const G=geo(I),ink=g.c('ink'),mu=g.c('muted'),e=g.c('e'),warm=g.c('warm');drawn=[];
-      /* the ruler: 20 cm with 1 cm marks, the left samples stand on it */
-      const rx=50,rw=20*SC,ry=G.rulerY;g.line(rx-12,G.base,G.W-22,G.base,ink,4);mark(g,'the bench line',rx-14,G.base-2,G.W-20,G.base+2);
-      g.rrect(rx-12,ry,rw+44,52,8,D.mix('#e9d8a6',g.c('card'),.25),ink,3);
-      for(let i=0;i<=20;i++){const x=rx+i*SC,M=i%5===0;g.line(x,ry+2,x,ry+(M?14:9),ink,M?4:2)}
-      [0,5,10,15,20].forEach(i=>lab(g,i?String(i):'0 cm',rx+i*SC+(i?0:6),ry+33,{align:i?'center':'left',color:ink,px:36}));
-      lab(g,'drawn at true relative size',rx+rw/2+10,G.capY,{align:'center',color:ink,px:36});
-      BENCH.forEach((s,i)=>{const cx=XS[i],lit=p.sg>.5&&s.k==='suc',b0=i<3?G.left:G.base;let top;
-        if(s.shape==='cube'){const e1=s.edge*SC,x0=cx-(e1+OB*e1)/2;cube(g,x0,b0,e1,s.color,lit);top=b0-e1-OBY*e1;mark(g,s.name,x0-(lit?4.5:1.5),top-(lit?4.5:1.5),x0+e1+OB*e1+(lit?4.5:1.5),b0+(lit?4.5:1.5));drawn.push({k:s.k,edgePx:e1,edgeCm:e1/SC})}
-        else{const wPx=s.bw*SC,hPx=s.bh*SC;beaker(g,cx-wPx/2,b0,wPx,hPx,s.color);top=b0-hPx*1.32;mark(g,s.name,cx-wPx/2-6-10-2.5,top-2.5,cx+wPx/2+6+2.5,b0+4.5);drawn.push({k:s.k,widthCm:wPx/SC,heightCm:hPx/SC,volume:Math.PI*Math.pow(wPx/SC/2,2)*hPx/SC})}
+    draw(g,p,I){st.reset();ins=panel(g,I,band);const G=geo(I),ink=g.c('ink'),mu=g.c('muted'),e=g.c('e'),warm=g.c('warm');drawn=[];G0=G;
+      /* the bench line: every sample stands on it */
+      g.line(38,G.base,G.W-22,G.base,ink,4);mark(g,'the bench line',36,G.base-2,G.W-20,G.base+2);
+      /* the scale bar: 10 cm at the drawing's scale (10 × 34 px), 1 cm marks, "0", "5", "10 cm" (the "10" centred on its mark) */
+      const bx0=G.bx0,bx1=G.bx1,by=G.barY;g.line(bx0,by,bx1,by,ink,4);
+      for(let i=0;i<=10;i++){const x=bx0+i*SC,M=i%5===0;g.line(x,by,x,by+(M?15:9),ink,M?4:2)}
+      mark(g,'the scale bar',bx0-2,by-2,bx1+2,by+17);
+      lab(g,'0',bx0,G.labY,{align:'center',color:ink,px:36});lab(g,'5',bx0+5*SC,G.labY,{align:'center',color:ink,px:36});
+      lab(g,'10 cm',bx1-chemW(g,'10',36)/2,G.labY,{align:'left',color:ink,px:36});
+      lab(g,'drawn at true relative size',SBX,G.capY,{align:'center',color:ink,px:36});
+      BENCH.forEach((s,i)=>{const cx=XS[i],lit=p.sg>.5&&s.k==='suc',b0=G.base;let top;
+        if(s.shape==='cube'){const e1=s.edge*SC,x0=cx-(e1+OB*e1)/2;cube(g,x0,b0,e1,s.color,lit);top=b0-e1-OBY*e1;mark(g,s.name,x0-(lit?4.5:1.5),top-(lit?4.5:1.5),x0+e1+OB*e1+(lit?4.5:1.5),b0+(lit?4.5:1.5));drawn.push({k:s.k,edgePx:e1,edgeCm:e1/SC,base:b0,nameY:G.nameY})}
+        else{const wPx=s.bw*SC,hPx=s.bh*SC;beaker(g,cx-wPx/2,b0,wPx,hPx,s.color);top=b0-hPx*1.32;mark(g,s.name,cx-wPx/2-6-10-2.5,top-2.5,cx+wPx/2+6+2.5,b0+4.5);drawn.push({k:s.k,widthCm:wPx/SC,heightCm:hPx/SC,volume:Math.PI*Math.pow(wPx/SC/2,2)*hPx/SC,base:b0,nameY:G.nameY})}
         say(g,s.name,cx,G.nameY,fitPx(g,s.name,240,36,36),{align:'center'});
         fade(g,p.cnt*(1-p.sz)*(1-p.sg),()=>chip(g,NA_T,cx,G.r1,e,{px:36,align:'center'}));
         fade(g,p.cnt*(1-p.ms)*(1-p.sz)*(1-p.sg),()=>say(g,s.part,cx,G.r2-10,36,{align:'center',color:e}));
@@ -1570,10 +1605,11 @@ D.sim('moleBench',function(host){let ins=null;
         chip(g,t,30+i*470,G.r2,ink,{px:36,align:'left'})})});
       fade(g,p.sg,()=>{const s=BENCH[3],t='C_{12}H_{22}O_{11}: 45 atoms per molecule';say(g,t,480,G.r1,40);const c=chip(g,s.M+' g',480,G.r2,warm,{px:36,align:'left'});say(g,'more than five times a mole of copper',c.x1+14,G.r2,36)});
     },
-    units:(p,I)=>{const G=geo(I),out=[];BENCH.forEach((s,i)=>out.push(unit(XS[i]-125,p.cnt>.5||p.ms>.5?14:(i<3?G.left:G.base)-(s.edge||3.4)*SC*1.2-20,250,0,s.name)));
-      out.forEach((u,i)=>{u.h=Math.max(130,G.H-u.y-6)});out.push(unit(36,G.rulerY-10,20*SC+28,70,'the ruler'));
+    units:(p,I)=>{const G=geo(I),out=[];BENCH.forEach((s,i)=>out.push(unit(XS[i]-125,p.cnt>.5||p.ms>.5?14:G.base-(s.edge||3.4)*SC*1.2-20,250,0,s.name)));
+      out.forEach((u,i)=>{u.h=Math.max(130,G.H-u.y-6)});out.push(unit(SBX-230,G.sy-12,460,SBH+24,'the ruler')); /* brief 01d: "the ruler" frames the scale bar, its labels and the caption */
       if(p.sz>.5)out.push(unit(14,2,960,130,'volume = molar mass ÷ density'));if(p.sg>.5)out.push(unit(470,2,G.W-480,130,'sucrose'));return out},
-    meta:(p,s)=>({stage:s,scale:SC,ruler:{cm:20,marks:21},caption:'drawn at true relative size',
+    meta:(p,s)=>({stage:s,scale:SC,caption:'drawn at true relative size',bench:{base:G0?G0.base:null,nameY:G0?G0.nameY:null},
+      scaleBar:G0?{cm:10,marks:11,labels:['0','5','10 cm'],x0:G0.bx0,x1:G0.bx1,y:G0.barY,lengthPx:G0.bx1-G0.bx0}:null,
       samples:BENCH.map(x=>({k:x.k,name:x.name,particle:x.part,molarMass:x.M,density:x.d,volume:+x.vol.toFixed(2),edge:x.edge!=null?+x.edge.toFixed(3):null,shown:x.shown,
         count:p.cnt>.5&&p.sz<.5&&p.sg<.5?uni(NA_T):null,mass:p.ms>.5&&p.sz<.5&&p.sg<.5?x.M+' g':null})),drawn,
       size:p.sz>.5?{line:'Volume = molar mass ÷ density',chips:['Cu 8.96 g/cm³: 1.92 cm','Al 2.70 g/cm³: 2.15 cm']}:null,

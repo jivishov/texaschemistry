@@ -1,3 +1,3 @@
-turn: implementer
+turn: teacher
 step: 01d
-waiting_for: reports/01d-bench-line-and-guides.md (in-session implementer agent on brief 01d: one bench line on slide 12 with a scale bar, clean guide lines on slide 2, padded outlines on slide 10)
+waiting_for: the teacher's remarks on the slides changed in 01c and 01d (2, 9, 10, 11, 12, 17, 18, 19; sheets in artifacts/01d/deck/sheets/), or "no remarks" to release brief 02 (final)

@@ -99,7 +99,12 @@ function facts(sim,stage,m){const out=[],ok=(n,p,i)=>out.push([`${sim} ${stage}:
     if(stage==='pans')ok('two empty pans, the beam level, no numbers',m.grapes===0&&m.oranges===0&&m.level&&!m.chips.length);
     if(stage==='grapes')ok('a dozen grapes on the left pan, chip "12"',m.grapes===12&&m.oranges===0&&m.chips.join()==='12');
     if(stage==='oranges')ok('12 and 12, the oranges\' side goes down, "Same number. Different mass."',m.grapes===12&&m.oranges===12&&m.chips.join()==='12,12'&&m.heavier==='oranges'&&m.caption==='Same number. Different mass.');
-    if(stage==='one')ok('one grape and one orange lifted, "A dozen has 12 times the mass of one."',m.lifted.join()==='grape,orange'&&m.caption==='A dozen has 12 times the mass of one.'&&m.heavier==='oranges')}
+    if(stage==='one')ok('one grape and one orange lifted, "A dozen has 12 times the mass of one."',m.lifted.join()==='grape,orange'&&m.caption==='A dozen has 12 times the mass of one.'&&m.heavier==='oranges');
+    /* brief 01d: each lifted fruit's guide line runs from the top of its own pile (it starts at the centre of the empty top-row place the
+       fruit was lifted from) to the fruit (it ends 8 px or more short of it), and crosses no fruit, the caption or a "12" chip (4 px or more
+       clear, from the line's edge) */
+    if(stage==='one'){const G=m.guides||[];ok(`two guide lines, the grape's and the orange's, each from the top of its own pile to its lifted fruit; clear of every fruit (closest ${G.map(q=>q.clearFruit).join(' and ')} px; of the piles ${G.map(q=>q.clearPile).join(' and ')} px) and of the caption and the "12" chips (closest ${G.map(q=>q.clearText).join(' and ')} px)`,
+      G.map(q=>q.fruit).join()==='grape,orange'&&G.every(q=>q.fromTopRow===true&&q.fromSlot<=1&&q.toFruit>=8&&q.clearFruit>=4&&q.clearText>=4),G)}}
   if(sim==='tableCell'){
     if(stage==='cell')ok('carbon\'s box as the table prints it (6, C, carbon, 12.011), no labels',m.box&&m.box.number===6&&m.box.symbol==='C'&&m.box.name==='carbon'&&m.box.mass===AMS.C&&!m.labelsShown&&!m.labels.length&&!m.atom&&!m.mole);
     if(stage==='labels')ok('"atomic number (protons)", "average atomic mass, in u"; a carbon atom, 12.011 u',m.labels.join('|')==='atomic number (protons)|average atomic mass, in u'&&m.atom==='12.011 u');
@@ -131,6 +136,9 @@ function facts(sim,stage,m){const out=[],ok=(n,p,i)=>out.push([`${sim} ${stage}:
       ok(`drawn symbols ${symTxt(want)}: each symbol's box clear of every nearer sphere (recomputed), and meta() reports the same counts`,
         sameCount(c.count,want)&&!c.boxIn.length&&sameCount(m.symbols,want)&&!(m.hiddenSymbols||[]).length,{recomputed:c.count,boxIn:c.boxIn,meta:m.symbols,hidden:m.hiddenSymbols});
       if(n)ok(`no two spheres overlap (smallest gap ${Math.round(c.gap*10)/10} px)`,c.gap>=0&&Math.abs(c.gap-m.sphereGap)<=.1,{gap:c.gap,meta:m.sphereGap})}
+    /* brief 01d: the dashed group outlines padded by P (10 px or more from their spheres, strokes included); every badge outside every outline */
+    if(stage==='NH4SO4/group'||stage==='CaOH2/formula'){const O=m.outlines||[];ok(`${O.length} dashed ion outlines, each ${INSIDE.P} px or more from its spheres (closest ${Math.min(...O.map(o=>o.pad))} px); every charge badge outside every outline (closest ${Math.min(...O.map(o=>o.badgeClear))} px)`,
+      O.length===(stage==='NH4SO4/group'?3:2)&&O.every(o=>o.pad>=INSIDE.P-INSIDE.TOL&&o.badgeClear>=4),O)}
     if(stage==='NH4SO4/formula')ok('the group boxed, the 2 ringed, no arrows, no numbers',m.group&&m.group.boxed&&m.group.ringed&&!m.group.arrowsTo.length&&!m.shown.table);
     if(stage==='NH4SO4/group')ok('two NH₄⁺ and one SO₄²⁻, one badge per group (+, +, 2−)',m.ions.map(x=>x.ion+x.badge).join()==='NH₄⁺+,NH₄⁺+,SO₄²⁻2−');
     if(stage==='NH4SO4/count')ok('arrows from the ringed 2 to N and H; N 1 × 2 = 2, H 4 × 2 = 8, S 1, O 4',m.group.arrowsTo.join()==='N,H'&&m.rows.join()==='N · 1 × 2 = 2,H · 4 × 2 = 8,S · 1,O · 4');
@@ -175,7 +183,13 @@ function facts(sim,stage,m){const out=[],ok=(n,p,i)=>out.push([`${sim} ${stage}:
       return b&&s.name===b[0]&&s.particle===b[1]&&s.molarMass===b[2]&&s.density===b[3]&&(s.edge!=null?Math.cbrt(vol).toFixed(2)===b[4]&&s.shown===b[4]:vol.toFixed(2)===b[4])}),m.samples);
     ok('the published volumes 7.09, 9.99, 27.0, 215.7 cm³ and 18.07 mL',[['Cu',7.09],['Al',9.99],['NaCl',27.0],['suc',215.7],['water',18.07]].every(([k,v])=>Math.abs(parseFloat(BEN[k][2])/BEN[k][3]-v)<.051));
     ok('drawn to one scale: sizes proportional to the edges within 2% (the water to 18.07 mL); the copper cube 64 px or more',m.drawn.every(d=>d.edgeCm!=null?near(d.edgeCm,Math.cbrt(parseFloat(BEN[d.k][2])/BEN[d.k][3]),.02):near(d.volume,18.07,.02))&&m.drawn.find(d=>d.k==='Cu').edgePx>=64,m.drawn);
-    ok('a 20 cm ruler with 1 cm marks; "drawn at true relative size"',m.ruler.cm===20&&m.ruler.marks===21&&m.caption==='drawn at true relative size',m.ruler);
+    /* brief 01d: one bench line for all five samples, the names in one row under it; the 10 cm scale bar replaces the 20 cm ruler. Its
+       length is checked against the drawing's own scale: the px per cm of the copper cube as drawn (its edge in px over the edge computed
+       from molar mass ÷ density) */
+    {const B=m.bench||{},D5=m.drawn||[],cu=D5.find(d=>d.k==='Cu'),pxcm=cu?cu.edgePx/Math.cbrt(parseFloat(BEN.Cu[2])/BEN.Cu[3]):NaN,S=m.scaleBar||{};
+      ok(`one bench line: all five samples stand on it (y ${B.base}), the five names in one row under it (y ${B.nameY})`,D5.length===5&&D5.every(d=>d.base===B.base&&d.nameY===B.nameY)&&B.nameY>B.base,D5.map(d=>[d.k,d.base,d.nameY]));
+      ok(`a 10 cm scale bar with 1 cm marks, "0", "5", "10 cm": ${Math.round(S.lengthPx*10)/10} px, ${Math.round(S.lengthPx/pxcm*1000)/1000} cm at the drawing's scale (within 1%); "drawn at true relative size"`,
+        S.cm===10&&S.marks===11&&(S.labels||[]).join('|')==='0|5|10 cm'&&near(S.lengthPx/pxcm,10,.01)&&Math.abs(S.x1-S.x0-S.lengthPx)<1e-9&&m.caption==='drawn at true relative size',S)}
     if(stage==='bench')ok('no counts or masses yet',m.samples.every(s=>!s.count&&!s.mass));
     if(stage==='count')ok('6.022 × 10²³ on each with its particle; no masses (the check stage)',m.samples.every(s=>s.count==='6.022 × 10²³'&&!s.mass)&&m.samples.map(s=>s.particle).join()==='atoms,atoms,formula units,molecules,molecules',m.samples.map(s=>s.count));
     if(stage==='mass')ok('63.546 g, 26.982 g, 58.44 g, 342.30 g, 18.02 g',m.samples.map(s=>s.mass).join()==='63.546 g,26.982 g,58.44 g,342.30 g,18.02 g',m.samples.map(s=>s.mass));
