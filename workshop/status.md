@@ -1,3 +1,3 @@
-turn: teacher
-step: 01
-waiting_for: the teacher's review of deck 5.4 (unit5/slides-5-4.html, d2fb10be…) with workshop/artifacts/01/sheets/; review 01 accepted it, four small items carried into step 02
+turn: implementer
+step: 01a
+waiting_for: reports/01a-slide13-5-4.md (in-session implementer agent on brief 01a: slide 13 made scientifically valid, slides 14 and 25 aligned, review 01's F2 to F4); step 02 follows once 01a is accepted
