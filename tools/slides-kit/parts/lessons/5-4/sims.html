@@ -1,0 +1,608 @@
+<script>
+/* ===== Animations for Lesson 5.4, Percent composition (workshop/plan/5-4.md section 4). Each is a Deck.sim over Deck.canvasSim with
+   named stages; every stage is a full parameter set, so Back replays it exactly; tweens 500 to 900 ms; under reduced motion every stage
+   is its end state. Unit 5 color code (plan section 3): grams and percent by mass --warm, percent of atoms and counts --e, "1 mol of the
+   compound" --accent, struck and wrong values --bad, a careful result --ok, a reference value --ink; element shares are bar segments in
+   the element's color (CPK for H, C, N, O; the reading's bar colors for the metals) with its symbol. Labels 36 px or more, shapes 60 px
+   or more, numbers as a label line then chips. No label crosses another label or cuts a shape. Every molar mass and percent is computed
+   here from its formula with exact decimal arithmetic (integers, BigInt fractions), percents rounded half away from zero. ===== */
+(function(){
+const D=window.Deck;
+const {CPK}=D.chem,{clamp,lerp}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",MONO="'IBM Plex Mono', ui-monospace, 'DejaVu Sans Mono', monospace";
+
+/* ---------- lesson data: workshop/lessons/5-4.md, "Data the deck may use" (CIAAW abridged masses as the reading prints them); no other numbers ---------- */
+const AMS={H:'1.008',C:'12.011',N:'14.007',O:'15.999',Na:'22.990',Mg:'24.305',K:'39.098',Ca:'40.078',Fe:'55.845',Cu:'63.546',Cl:'35.45',S:'32.06'};
+/* element colors: the shared CPK table for H, C, N, O (as 5.1's molecules); the reading's mass-share bar colors (ECOL) for the metals */
+const ECOL={Na:'#9b5ce0',Mg:'#86b81e',Ca:'#3fa34d',Fe:'#a8692b',Cu:'#c88033',Cl:'#2e9e5b'};
+const ENAME={H:'hydrogen',C:'carbon',N:'nitrogen',O:'oxygen',Na:'sodium',Mg:'magnesium',K:'potassium',Ca:'calcium',Fe:'iron',Cu:'copper',Cl:'chlorine'};
+const FORM={H2O:['water','H_2O',[['H',2],['O',1]]],CO2:['carbon dioxide','CO_2',[['C',1],['O',2]]],CaCO3:['calcium carbonate','CaCO_3',[['Ca',1],['C',1],['O',3]]],
+  NaHCO3:['baking soda','NaHCO_3',[['Na',1],['H',1],['C',1],['O',3]]],NH3:['ammonia','NH_3',[['N',1],['H',3]]],C2H6O:['ethanol','C_2H_6O',[['C',2],['H',6],['O',1]]],
+  urea:['urea','CH_4N_2O',[['C',1],['H',4],['N',2],['O',1]]],H2O2:['hydrogen peroxide','H_2O_2',[['H',2],['O',2]]],CH2O:['formaldehyde','CH_2O',[['C',1],['H',2],['O',1]]],
+  C6H12O6:['glucose','C_6H_{12}O_6',[['C',6],['H',12],['O',6]]],KNO3:['potassium nitrate','KNO_3',[['K',1],['N',1],['O',3]]],Fe2O3:['hematite','Fe_2O_3',[['Fe',2],['O',3]]],
+  Fe3O4:['magnetite','Fe_3O_4',[['Fe',3],['O',4]]],FeO:['iron(II) oxide','FeO',[['Fe',1],['O',1]]],MgO:['magnesium oxide','MgO',[['Mg',1],['O',1]]],
+  Mg3N2:['magnesium nitride','Mg_3N_2',[['Mg',3],['N',2]]],NaCl:['table salt','NaCl',[['Na',1],['Cl',1]]],CuO:['copper(II) oxide','CuO',[['Cu',1],['O',1]]]};
+/* the crucible (reading §5.4.3): its Watch, the item bank's run (s6, r8), the Finish it; the reading's simulated runs follow the model's rule */
+const RUN1=['26.105','26.405','26.601'],RUN2=['25.412','25.655','25.815'],FIN=['0.180','0.302'];
+const MODEL={mg:'0.243',smoke:'0.015',brief:'0.2',nitride:'0.15',water:'0.009'}; // g of Mg; g of smoke lost; share of Mg left unburned; share of Mg as nitride; g of water taken up
+/* element in a sample (reading §5.4.2): sample, its unit and decimals, the element, the result's decimals and the struck quotient */
+const SAMPLE={Fe2O3:{m:'250.',u:'g',el:'Fe',rd:1,name:'hematite'},urea:{m:'50.0',u:'g',el:'N',rd:1,name:'urea'},CaCO3:{m:'500.',u:'mg',el:'Ca',rd:0,name:'calcium carbonate'},
+  CuO:{m:'5.00',u:'g',el:'Cu',rd:2,name:'copper(II) oxide'},KNO3:{m:'200.',u:'g',el:'N',rd:1,name:'potassium nitrate'},NaCl:{m:'5.85',u:'g',el:'Na',rd:2,name:'table salt'}};
+const SALT={spoon:'6',limit:'2,300',ages:'14'}; // about 6 g in a level teaspoon; less than 2,300 mg of sodium a day, ages 14 and up (Dietary Guidelines for Americans; FDA)
+
+/* ---------- exact decimal arithmetic: integers and BigInt fractions; nothing printed comes from a binary float ---------- */
+const mil=(s,d)=>{const [a,b='']=String(s).split('.');return Number(a+(b+'0'.repeat(d)).slice(0,d))};   // "1.008",3 -> 1008
+const Q=(n,d)=>({n:BigInt(n),d:BigInt(d===undefined?1:d)});
+const qadd=(a,b)=>({n:a.n*b.d+b.n*a.d,d:a.d*b.d}),qmul=(a,b)=>({n:a.n*b.n,d:a.d*b.d});
+/* a*scale rounded half away from zero (a >= 0), as a Number */
+const qround=(a,scale)=>{const n=a.n*BigInt(scale===undefined?1:scale),q=n/a.d,r=n-q*a.d;return Number(2n*r>=a.d?q+1n:q)};
+/* an integer in units of 10^-d as a decimal string, thousands with commas */
+const dec=(v,d,sep)=>{let s=String(Math.abs(v)).padStart(d+1,'0');let i=s.slice(0,s.length-d);const f=d?s.slice(-d):'';if(sep!==false)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,',');return i+(d?'.'+f:'')};
+const AM=Object.fromEntries(Object.entries(AMS).map(([k,v])=>[k,mil(v,3)]));   // atomic masses in 0.001 u
+/* a compound from its formula: molar mass (exact sum, 0.001 g), each element's mass in 1 mol, percent by mass and percent of atoms (0.01 %) */
+function comp(k){const [name,f,el]=FORM[k],M=el.reduce((a,[s,n])=>a+AM[s]*n,0),N=el.reduce((a,[,n])=>a+n,0);
+  const E=el.map(([s,n])=>({s,n,am:AMS[s],m:AM[s]*n,ms:dec(AM[s]*n,3),p:qround(Q(AM[s]*n*10000,M)),pa:qround(Q(n*10000,N))}));
+  E.forEach(e=>{e.ps=dec(e.p,2);e.pas=dec(e.pa,2)});
+  return {k,name,f,M,M3:dec(M,3),M2:dec(qround(Q(M,10)),2),N,E,el:Object.fromEntries(E.map(e=>[e.s,e])),tot:E.reduce((a,e)=>a+e.p,0),tots:dec(E.reduce((a,e)=>a+e.p,0),2),
+    atot:dec(E.reduce((a,e)=>a+e.pa,0),2)}}
+const C={};Object.keys(FORM).forEach(k=>{C[k]=comp(k)});
+/* the crucible model's runs (reading's model, data notes): 0.243 g of magnesium; careful product = 0.243 × M(MgO) ÷ M(Mg); smoke: careful − 0.015 g;
+   too brief: 0.2 × 0.243 + 0.8 × careful; nitride: 0.85 × careful + 0.15 × 0.243 × M(Mg₃N₂) ÷ (3 × M(Mg)); water: careful + 0.009 g; each rounded to 0.001 g */
+const RUNS=(()=>{const mg=Q(mil(MODEL.mg,3)),care=qmul(mg,Q(C.MgO.M,AM.Mg)),b=mil(MODEL.brief,3),nt=mil(MODEL.nitride,3);
+  const x={careful:care,smoke:qadd(care,Q(-mil(MODEL.smoke,3))),brief:qadd(qmul(Q(b,1000),mg),qmul(Q(1000-b,1000),care)),
+    nitride:qadd(qmul(Q(1000-nt,1000),care),qmul(Q(nt,1000),qmul(mg,Q(C.Mg3N2.M,3*AM.Mg)))),water:qadd(care,Q(mil(MODEL.water,3)))};
+  const out={};for(const k in x){const p=qround(x[k]),pc=qround(Q(mil(MODEL.mg,3)*1000,p));out[k]={prod:p,prods:dec(p,3),final:dec(mil(RUN2[0],3)+p,3),pct:pc,pcts:dec(pc,1)}}
+  const c=out.careful.pct;for(const k in out)out[k].dir=out[k].pct>c?'too high':out[k].pct<c?'too low':'careful';return out})();
+/* sample × percent as a decimal (exact), rounded to the printed decimals */
+function sampleMass(k){const S=SAMPLE[k],c=C[k],e=c.el[S.el],sd=(S.m.split('.')[1]||'').length,sm=mil(S.m,sd);
+  const dv=dec(e.p,4,false).replace(/^0*\./,'0.'),r=qround(Q(sm*e.p,10**sd*10000),10**S.rd),q=qround(Q(sm*10000,10**sd*e.p),10**S.rd);
+  return {k,mass:S.m,u:S.u,el:S.el,name:S.name,pct:e.ps,dec:'0.'+String(e.p).padStart(4,'0'),res:dec(r,S.rd)+(S.rd?'':'.'),wrong:dec(q,S.rd)+(S.rd?'':'.'),frac:e.p/10000,sm,sd}}
+
+/* ---------- drawing helpers (copied from sims-51 and adapted) ---------- */
+function chemW(g,s,px,o){o=o||{};const ctx=g.ctx,re=/([_^])(\{[^}]*\}|.)/g,runs=[];let i=0,m;
+  while((m=re.exec(s))){if(m.index>i)runs.push([s.slice(i,m.index),0]);runs.push([m[2].replace(/[{}]/g,''),1]);i=re.lastIndex}
+  if(i<s.length)runs.push([s.slice(i),0]);let w=0;
+  runs.forEach(([t,k])=>{ctx.font=(o.wt||700)+' '+(k?Math.round(px*.7):px)+'px '+(o.mono?MONO:SANS);w+=ctx.measureText(t).width});return w}
+const fitPx=(g,s,maxW,max,min)=>{min=min||36;for(let px=max;px>min;px--)if(chemW(g,s,px)<=maxW)return px;return min};
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+const uni=s=>D.chem.uni(s);
+/* a label line (muted, 36 px) and plain text; both return their width */
+function lab(g,s,x,y,o){o=o||{};return g.chem(s,x,y,o.px||36,{align:o.align||'left',color:o.color||g.c('muted')})}
+function say(g,s,x,y,px,o){o=o||{};return g.chem(s,x,y,px,{align:o.align||'left',color:o.color||g.c('ink')})}
+/* a chip: the value inside a rounded box in its quantity's color */
+const chipW=(g,s,px)=>chemW(g,s,px||40)+36;
+function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,w=chipW(g,s,px),h=px+20,x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2;
+  g.rrect(x0,y-h/2,w,h,14,D.mix(col,g.c('card'),.86),col,3);g.chem(s,x0+w/2,y+1,px,{color:col});return {x0,x1:x0+w,y0:y-h/2,y1:y+h/2,w,h}}
+/* a badge that is a word ("illustration", "simulated runs"): a muted chip with a dashed outline */
+function tagW(g,s){return chemW(g,s,36)+40}
+function tag(g,s,x,y,o){o=o||{};const w=tagW(g,s),h=60,x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2,c=g.ctx,col=o.color||g.c('muted');
+  g.rrect(x0,y-h/2,w,h,30,D.mix(col,g.c('card'),.9),null);c.save();c.setLineDash([9,6]);c.beginPath();c.roundRect(x0,y-h/2,w,h,30);c.lineWidth=3;c.strokeStyle=col;c.stroke();c.restore();
+  g.chem(s,x0+w/2,y+1,36,{color:col});return {x0,x1:x0+w,w}}
+/* a struck value: a line through it in --bad */
+function strike(g,x0,x1,y){g.line(x0-6,y+10,x1+6,y-10,g.c('bad'),5)}
+/* one line of items (text or chip) from x; returns the x after it. rowW measures the same line */
+const itW=(g,it)=>it.c?chipW(g,it.s,it.px||36):chemW(g,it.s,it.px||36);
+const rowW=(g,items)=>items.reduce((a,it)=>a+itW(g,it),0)+16*(items.length-1);
+function row(g,items,x,y){const out=[];for(const it of items){if(it.c){const b=chip(g,it.s,x,y,it.c,{px:it.px||36,align:'left'});out.push(b);x=b.x1+16}
+  else{const w=say(g,it.s,x,y,it.px||36,{color:it.col});out.push({x0:x,x1:x+w});x+=w+16}}return out}
+/* the smallest primary shape of the last paint (spheres, balls, cells, bars, rocks, ingots, cards, badges), for the 60 px rule */
+function stats(){let m=Infinity;return {reset(){m=Infinity},add(d){if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null}}}
+/* the figure's panel: a soft card over the whole host, or above a band kept for the row below */
+function panel(g,I,band){g.rrect(3,3,I.w-6,I.h-(band||0)-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
+const unit=(x,y,w,h,label)=>({x,y,w:Math.max(w,250),h:Math.max(h,130),label});
+const ecol=s=>CPK[s]||ECOL[s];
+const onCol=c=>D.lum(c)>.3?'#10201c':'#ffffff';
+/* drawing data, never printed: covalent radii (Cordero 2008) in pm; bond lengths and angles (NIST CCCBDB), as 5.1's atomCounter */
+const RCOV={H:31,C:69,N:71,O:66},BOND={OH:95.8,NH:101.2,CO:116.0},ANGLE={H2O:104.5,NH3:106.7,CO2:180},BS=.6;
+const at=(s,p,o)=>Object.assign({s,p,r:BS*RCOV[s],color:CPK[s],label:s},o||{});
+function water(){const h=ANGLE.H2O/2*Math.PI/180,d=BOND.OH,c=d*Math.cos(h)/2;return {atoms:[at('O',[0,c,0]),at('H',[-d*Math.sin(h),-c,0]),at('H',[d*Math.sin(h),-c,0])],bonds:[[0,1],[0,2]]}}
+function nh3(){const th=ANGLE.NH3*Math.PI/180,s2=(1-Math.cos(th))/1.5,sa=Math.sqrt(s2),ca=Math.sqrt(1-s2),d=BOND.NH,c=d*ca/2,A=[at('N',[0,c,0])];
+  [90,210,330].forEach(f=>{const r=f*Math.PI/180;A.push(at('H',[d*sa*Math.cos(r),-c,d*sa*Math.sin(r)]))});return {atoms:A,bonds:[[0,1],[0,2],[0,3]]}}
+/* the projection Deck.spheres uses (yaw 0, orthographic): a model point to canvas px */
+const proj=(p,cx,cy,k,pitch)=>{const cp=Math.cos(pitch||0),sp=Math.sin(pitch||0);return [cx+p[0]*k,cy-(p[1]*cp-p[2]*sp)*k,p[1]*sp+p[2]*cp]};
+/* spheres through Deck.spheres; atoms in canvas px ({x, y, z, r, color, label}); one call is one scene */
+function spheres(g,A,bonds,st,o){o=o||{};const sc={atoms:A.map(a=>({p:[a.x,-a.y,a.z||0],r:a.r,color:a.color,label:a.label,labelPx:a.px||36,alpha:a.alpha})),
+    bonds:(bonds||[]).map(([i,j])=>({a:i,b:j,w:o.bw||16,alpha:o.balpha}))};
+  const P=D.spheres(g,sc,{cx:0,cy:0,scale:1,yaw:0,pitch:0,dist:1e6,fog:.12,minLabel:36});
+  if(st)P.forEach(q=>{if(q.r>.5&&(q.a.alpha==null||q.a.alpha>.01))st.add(2*q.r)});return P}
+/* a bar split into segments in the elements' colors: one outlined shape (the segments are fills inside it). A segment's label sits inside
+   when it fits; with o.min only a symbol, on a segment o.min px wide or more; else below the bar on the label row (o.gap below its
+   bottom) with a short leader, never over another label or the ranges in o.avoid. Returns the outside labels' boxes. */
+function segBar(g,x,y,w,h,segs,o){o=o||{};const c=g.ctx,px=o.px||36,out=[],avoid=(o.avoid||[]).slice();let cx=x;
+  c.save();c.beginPath();c.roundRect(x,y,w,h,12);c.clip();
+  segs.forEach(s=>{const sw=w*s.f;c.fillStyle=s.col;c.fillRect(cx,y,sw+.5,h);s.x0=cx;s.x1=cx+sw;cx+=sw});
+  segs.forEach((s,i)=>{if(i)g.line(s.x0,y,s.x0,y+h,g.c('card'),3)});c.restore();
+  g.rrect(x,y,w,h,12,null,g.c('ink'),3);
+  segs.forEach(s=>{if(!s.lab)return;const lw=chemW(g,s.lab,px),sw=s.x1-s.x0;s.inside=false;
+    if(lw+20<=sw&&(!o.min||sw>=o.min)){g.chem(s.lab,(s.x0+s.x1)/2,y+h/2+1,px,{color:onCol(s.col)});s.inside=true}
+    else if(!o.min&&o.out!==false){const mid=(s.x0+s.x1)/2;let lx=clamp(mid-lw/2,x,x+w-lw);
+      for(let k=0;k<40;k++){const hit=avoid.find(a=>lx<a[1]+16&&lx+lw>a[0]-16);if(!hit)break;lx=mid<(hit[0]+hit[1])/2&&hit[0]-16-lw>=x?hit[0]-16-lw:hit[1]+16}
+      lx=clamp(lx,x,x+w-lw);const ly=y+h+(o.gap||34);
+      g.line(mid,y+h+2,clamp(mid,lx+8,lx+lw-8),ly-px/2-3,g.c('muted'),3);g.chem(s.lab,lx,ly,px,{align:'left',color:o.lc||g.c('ink')});out.push({x0:lx,x1:lx+lw,lab:s.lab});avoid.push([lx,lx+lw])}});
+  return out}
+
+/* =====================================================================================================================================
+   1. ballBag: the hook (plan section 4). A mesh bag with two ping-pong balls and one golf ball; the share of the balls; the share of the
+      mass, first a guess; a pan balance; the mass bar filled with a thin slice (an illustration). No number is drawn anywhere.
+   stages: bag, count, guess, balance, share */
+D.sim('ballBag',function(host){
+  const st=stats(),said=[];let cap=null;
+  const b={ct:0,gs:0,bal:0,sh:0},params={bag:{...b},count:{...b,ct:1},guess:{...b,ct:1,gs:1},balance:{...b,ct:1,gs:1,bal:1},share:{...b,ct:1,gs:1,bal:1,sh:1}};
+  const R=50,RG=54,SLICE=.1,TILT=.12,LAB=36;
+  const geo=I=>{const W=I.w,H=I.h,LW=Math.min(660,Math.round(W*.44)),RX=LW+24,RW=W-RX-24,bx=Math.round(LW*.3),by=Math.round(H*.5),px=LW/2,py=Math.max(96,Math.round(H*.2)),L=Math.min(170,LW*.27);
+    return {W,H,LW,RX,RW,bx,by,px,py,L,rowA:64,barA:[96,96],rowB:Math.round(H*.48),barB:[Math.round(H*.48)+32,96],capY:Math.min(H-44,Math.round(H*.48)+186)}};
+  const T=(fn,s,...a)=>{said.push(s);return fn(s,...a)};
+  function golf(g,x,y,r){const gb=g.c('ball-golf');g.circle(x,y,r,gb,g.c('muted'),3);const c=g.ctx;c.fillStyle=D.mix(gb,'#000000',.18);
+    for(let i=0;i<14;i++){const a=i*2.4,q=Math.sqrt((i+.5)/14)*r*.72;c.beginPath();c.arc(x+q*Math.cos(a),y+q*Math.sin(a),Math.max(3,r*.07),0,7);c.fill()}st.add(2*r)}
+  function pong(g,x,y,r){const pp=g.c('ball-pp');g.circle(x,y,r,pp,D.mix(pp,'#000000',.35),3);g.circle(x-r*.32,y-r*.34,r*.22,D.mix(pp,'#ffffff',.55),null);st.add(2*r)}
+  function bag(g,G,a){fade(g,a,()=>{const c=g.ctx,x=G.bx,y=G.by,w=300,h=320,top=y-h/2-10,ink=g.c('ink');
+      const sack=()=>{c.beginPath();c.moveTo(x-60,top+18);c.bezierCurveTo(x-w/2-30,top+90,x-w/2-10,top+h,x,top+h);c.bezierCurveTo(x+w/2+10,top+h,x+w/2+30,top+90,x+60,top+18);c.closePath()};
+      c.save();sack();c.fillStyle=D.mix(g.c('card'),g.c('slide'),.2);c.fill();c.clip();c.strokeStyle=D.mix(g.c('muted'),g.c('card'),.35);c.lineWidth=3;
+      for(let k=-12;k<=12;k++){c.beginPath();c.moveTo(x+k*30-200,top);c.lineTo(x+k*30+200,top+h+20);c.stroke();c.beginPath();c.moveTo(x+k*30+200,top);c.lineTo(x+k*30-200,top+h+20);c.stroke()}
+      c.restore();sack();c.lineWidth=4;c.strokeStyle=ink;c.stroke();
+      g.line(x-70,top+16,x+70,top+16,ink,8);g.line(x,top+16,x-26,top-22,ink,6);g.line(x,top+16,x+26,top-22,ink,6)})}
+  function draw(g,p,I){st.reset();said.length=0;cap=null;panel(g,I);const G=geo(I),{W,H,RX,RW}=G,ink=g.c('ink'),e=g.c('e'),warm=g.c('warm');
+    /* the balls: in the bag, or on the pans */
+    const th=TILT*p.bal,lx=G.px-G.L*Math.cos(th),ly=G.py-G.L*Math.sin(th),rx=G.px+G.L*Math.cos(th),ry=G.py+G.L*Math.sin(th),HANG=150,lp=ly+HANG,rp=ry+HANG;
+    const inBag=[[G.bx-62,G.by+70],[G.bx+62,G.by+70],[G.bx,G.by-38]],onPan=[[lx-56,lp-R-8],[lx+56,lp-R-8],[rx,rp-RG-8]];
+    bag(g,G,1-p.bal);
+    fade(g,p.bal,()=>{const c=G.px,base=H-40,mt=D.mix(g.c('metal'),g.c('card'),.45);
+      g.rrect(c-12,G.py,24,base-G.py,8,mt,ink,3);g.rrect(c-140,base,280,24,10,mt,ink,3);
+      g.line(lx,ly,rx,ry,ink,12);g.circle(c,G.py,13,ink,null);
+      [[lx,ly,lp],[rx,ry,rp]].forEach(([x,y,pyy])=>{g.line(x,y,x-104,pyy,g.c('muted'),3);g.line(x,y,x+104,pyy,g.c('muted'),3);g.rrect(x-116,pyy,232,16,8,mt,ink,3)})});
+    const pos=inBag.map((q,i)=>[lerp(q[0],onPan[i][0],p.bal),lerp(q[1],onPan[i][1],p.bal)]);
+    pong(g,pos[0][0],pos[0][1],R);pong(g,pos[1][0],pos[1][1],R);golf(g,pos[2][0],pos[2][1],RG);
+    /* labels: beside the bag, then under the pans */
+    fade(g,1-p.bal,()=>{const x=G.bx+190;g.line(x-12,G.by-38,G.bx+RG+10,G.by-38,g.c('muted'),3);T((s,...a)=>say(g,s,...a),'golf ball',x,G.by-38,LAB);
+      g.line(x-12,G.by+70,G.bx+62+R+10,G.by+70,g.c('muted'),3);T((s,...a)=>say(g,s,...a),'ping-pong ball',x,G.by+70,LAB)});
+    fade(g,p.bal,()=>{T((s,...a)=>say(g,s,...a),'ping-pong balls',lx,lp+48,LAB,{align:'center'});T((s,...a)=>say(g,s,...a),'golf ball',rx,rp+48,LAB,{align:'center'})});
+    /* the share of the balls: three equal cells */
+    fade(g,p.ct,()=>{const w=T((s,...a)=>lab(g,s,...a),'Share of the balls',RX,G.rowA,{px:40,color:e});chip(g,'two of three',RX+w+20,G.rowA,e,{px:40,align:'left'});said.push('two of three');
+      const [y,h]=G.barA,cw=(RW-12)/3;['pp','pp','golf'].forEach((k,i)=>{const x=RX+i*(cw+6);g.rrect(x,y,cw,h,14,D.mix(g.c(k==='pp'?'ball-pp':'ball-golf'),g.c('card'),k==='pp'?.15:0),ink,3);st.add(Math.min(cw,h));
+        if(k==='pp')pong(g,x+cw/2,y+h/2,34);else golf(g,x+cw/2,y+h/2,34)})});
+    /* the share of the mass: a guess, then the filled bar (an illustration: no value) */
+    fade(g,p.gs,()=>{T((s,...a)=>lab(g,s,...a),'Share of the mass',RX,G.rowB,{px:40,color:warm});const [y,h]=G.barB;
+      g.rrect(RX,y,RW,h,14,g.c('card'),ink,3);st.add(h);
+      fade(g,1-p.sh,()=>{g.badge(RX+RW/2,y+h/2,'?',g.c('accent'),40);said.push('?');st.add(80)});
+      fade(g,p.sh,()=>{const sw=RW*SLICE,c=g.ctx;c.save();c.beginPath();c.roundRect(RX,y,RW,h,14);c.clip();c.fillStyle=g.c('ball-pp');c.fillRect(RX,y,sw,h);
+        c.fillStyle=g.c('ball-golf');c.fillRect(RX+sw,y,RW-sw,h);c.restore();g.line(RX+sw,y,RX+sw,y+h,ink,3);g.rrect(RX,y,RW,h,14,null,ink,3);
+        pong(g,RX+sw/2,y+h/2,30);golf(g,RX+sw+(RW-sw)/2,y+h/2,34);
+        tag(g,'illustration',RX+RW,G.rowB,{align:'right'});said.push('illustration');st.add(60);
+        cap='Most of the balls. Little of the mass.';T((s,...a)=>say(g,s,...a),cap,RX+RW/2,G.capY,fitPx(g,cap,RW,44,36),{align:'center'})})});
+  }
+  return D.canvasSim(host,{stages:['bag','count','guess','balance','share'],params,dur:{bag:600,count:700,guess:700,balance:900,share:800},draw,
+    units:(p,I)=>{const G=geo(I),out=[unit(16,16,G.LW-16,G.H-32,p.bal>.5?'the balance':'the bag')];
+      if(p.ct>.5)out.push(unit(G.RX-12,G.rowA-34,G.RW+24,G.barA[0]+G.barA[1]-G.rowA+46,'the share of the balls'));
+      if(p.gs>.5)out.push(unit(G.RX-12,G.rowB-34,G.RW+24,G.barB[0]+G.barB[1]-G.rowB+46,'the share of the mass'));
+      if(p.sh>.5)out.push(unit(G.RX-12,G.capY-34,G.RW+24,68,'most of the balls, little of the mass'));return out},
+    meta:(p,s)=>({stage:s,balls:{pingpong:2,golf:1},countShare:p.ct>.5?'two of three':null,guessBar:p.gs>.5&&p.sh<.5,heavier:p.bal>.5?'golf':null,
+      tips:p.bal>.5?'right, the golf ball':null,slice:p.sh>.5?SLICE:null,sliceUnderFifth:SLICE<.2,badge:p.sh>.5?'illustration':null,caption:cap,
+      texts:said.slice(),digits:said.filter(t=>/\d/.test(t)),numberDrawn:said.some(t=>/\d/.test(t)),minShape:st.min})});
+});
+
+/* =====================================================================================================================================
+   2. pctBuilder: the formula method on an atom tray. One row per element in formula order, one sphere per atom, every tray sphere one
+      size ("atoms, counted (not to scale)"); a row's subscript ringed; beside each row the mass in 1 mol of the compound (at all: its
+      percent); the sum, the molar mass; the divisions; the bar. H₂O and NH₃ also show 5.1's ball-and-stick molecule. The whole figure
+      scales (z, 1 to 1.4) to fill its host, the same z for every stage of one formula.
+   stages: H2O/atoms, H2O/masses, H2O/sum, H2O/divide, H2O/all; NH3/masses, NH3/result; CaCO3/atoms, CaCO3/masses, CaCO3/divide, CaCO3/all;
+           urea/atoms, urea/result; NaHCO3/masses, NaHCO3/all; C2H6O/answer */
+const TR=32,PITCH=70,ROWH=74,RING=34,BENEATH=62;
+const PB={ /* per stage: which parts show; div: the elements whose division line shows; only: the one row whose mass chip shows */
+  'H2O/atoms':{k:'H2O',mol:1},'H2O/masses':{k:'H2O',ms:1},'H2O/sum':{k:'H2O',ms:1,sum:1},'H2O/divide':{k:'H2O',ms:1,sum:1,div:['H']},
+  'H2O/all':{k:'H2O',pc:1,sum:1,bar:1,ck:1},'NH3/masses':{k:'NH3',ms:1,sum:1,ins:1},'NH3/result':{k:'NH3',pc:1,sum:1,div:['N'],bar:1,ck:1},
+  'CaCO3/atoms':{k:'CaCO3'},'CaCO3/masses':{k:'CaCO3',ms:1},'CaCO3/divide':{k:'CaCO3',ms:1,sum:1,div:['Ca','C','O']},'CaCO3/all':{k:'CaCO3',pc:1,sum:1,bar:1,ck:1},
+  'urea/atoms':{k:'urea',sum:1},'urea/result':{k:'urea',ms:1,only:'N',sum:1,div:['N'],str:1},'NaHCO3/masses':{k:'NaHCO3',ms:1,sum:1},'NaHCO3/all':{k:'NaHCO3',pc:1,sum:1,bar:1,ck:1,rnd:1},
+  'C2H6O/answer':{k:'C2H6O',ms:1,only:'C',sum:1,div:['C']}};
+D.sim('pctBuilder',function(host){
+  const st=stats(),keys=Object.keys(PB),params={},zc=new Map();let last={};
+  keys.forEach(s=>{const q=PB[s];params[s]={k:q.k,s,mol:q.mol||0,ms:q.ms||0,pc:q.pc||0,sum:q.sum||0,div:q.div?1:0,bar:q.bar||0,ck:q.ck||0,str:q.str||0,ins:q.ins||0,line:q.ms||q.pc?1:0}});
+  const sumLabel=k=>k==='H2O'?'Mass of 1 mol (the molar mass)':'Molar mass';
+  /* the layout of one formula at one stage on this host and scale z; ok is false when something would not fit */
+  function lay(g,c,s,W,H,z){const q=PB[s],P=v=>Math.round(v*z),x0=16,X1=W-16,tr=P(TR),pitch=P(PITCH),rowh=P(ROWH),ring=P(RING),cpx=Math.max(36,P(36)),bpx=Math.max(40,P(40)),gap=16;
+    let ok=true,y=P(72);const rows=[];
+    const chipTxt=(e,pc)=>pc?e.ps+'% '+e.s:e.n>1?'× '+e.am+' g = '+e.ms+' g':e.ms+' g';
+    const endOf=e=>x0+(e.n-1)*pitch+2*tr+(e.n>1?P(12)+2*ring:0),cxAll=Math.max(...c.E.map(endOf))+P(18);
+    if(x0+chemW(g,'Mass in 1 mol',cpx)+gap+chipW(g,'1 mol of '+c.f,bpx)>X1||x0+chemW(g,c.name+', '+c.f,bpx)>X1)ok=false;
+    if(Math.max(...c.E.map(endOf))>X1)ok=false;
+    c.E.forEach(e=>{const m=q.ms&&(!q.only||q.only===e.s),w=Math.max(m?chipW(g,chipTxt(e,0),cpx):0,q.pc?chipW(g,chipTxt(e,1),cpx):0);
+      let cx=q.only?endOf(e)+P(18):cxAll;if(cx+w>X1)cx=endOf(e)+P(18);const beneath=w>0&&cx+w>X1;if(beneath){cx=x0+pitch;if(cx+w>X1)ok=false}
+      rows.push({e,y:y+rowh/2,beneath,cx});y+=rowh+(beneath?P(BENEATH):0)});
+    const trayBot=y,capY=y+P(20);y=capY+P(28);
+    const sumL=sumLabel(c.k),sum1=x0+chemW(g,sumL,cpx)+gap+chipW(g,c.M3+' g',bpx)<=X1,sumY=y+P(32),sumCY=sum1?sumY:sumY+P(58);if(q.sum)y=sumCY+P(36);
+    const divs=(q.div||[]).map(sym=>{const e=c.el[sym],full=e.ms+' g ÷ '+c.M3+' g × 100 =',short=e.ms+' ÷ '+c.M3+' × 100 =',res=e.ps+'% '+sym;
+      const fits=t=>x0+chemW(g,t,cpx)+gap+chipW(g,res,cpx)<=X1,t=fits(full)?full:short,wrap=!fits(t);if(wrap&&x0+P(40)+chipW(g,res,cpx)>X1)ok=false;
+      const d={e,t,res,y:y+P(32),wrap};y+=wrap?P(124):P(64);return d});
+    const strY=y+P(32);if(q.str)y+=P(64);
+    const barY=y+P(10);if(q.bar)y+=P(90);
+    const ckItems=q.rnd?[{s:'Total:',col:'muted',px:cpx},{s:c.tots+'%',c:'warm',px:cpx},{s:'rounding',c:'muted',px:cpx}]:[{s:'Check:',col:'muted',px:cpx},{s:c.E.map(e=>e.ps).join(' + ')+' =',px:cpx},{s:c.tots+'%',c:'warm',px:cpx}];
+    const ckY=y+P(32),ckWrap=x0+rowW(g,ckItems)>X1;if(q.ck)y+=ckWrap?P(124):P(64);
+    const insY=y+P(150);if(q.ins)y+=P(290);
+    const h=y+6;if(h>H-8)ok=false;
+    return {z,ok,h,x0,X1,P,tr,pitch,rowh,ring,cpx,bpx,gap,rows,cxAll,trayBot,capY,sumL,sum1,sumY,sumCY,divs,strY,barY,ckY,ckWrap,ckItems,insY,chipTxt}}
+  function zOf(g,k,W,H){const key=k+'|'+W+'|'+H;if(zc.has(key))return zc.get(key);let z=1;
+    for(let t=140;t>=100;t-=5){const zz=t/100;if(keys.filter(s=>PB[s].k===k).every(s=>lay(g,C[k],s,W,H,zz).ok)){z=zz;break}}
+    zc.set(key,z);return z}
+  function draw(g,p,I){st.reset();panel(g,I);const W=I.w,H=I.h,c=C[p.k],q=PB[p.s],L=lay(g,c,p.s,W,H,zOf(g,p.k,W,H)),P=L.P,ink=g.c('ink'),warm=g.c('warm'),acc=g.c('accent'),mu=g.c('muted');
+    const col=t=>t?g.c(t):null;
+    last={k:p.k,stage:p.s,chips:[],divs:[],sum:null,struck:null,ring:[],line1:null,check:null,bar:null,molecule:null,tray:[],z:L.z,fits:L.ok};
+    /* line 1: the name and formula; from the masses on, "Mass in 1 mol" with the 1 mol chip (at all: "Percent by mass") */
+    const nameT=c.name[0].toUpperCase()+c.name.slice(1)+', '+c.f,y1=P(38);
+    fade(g,1-p.line,()=>{say(g,nameT,L.x0,y1,L.bpx);last.line1=uni(nameT)});
+    fade(g,p.line*(1-p.pc),()=>{const t='Mass in 1 mol',w=lab(g,t,L.x0,y1,{px:L.cpx});chip(g,'1 mol of '+c.f,L.x0+w+L.gap,y1,acc,{px:L.bpx,align:'left'});last.line1=t+' | 1 mol of '+uni(c.f)});
+    fade(g,p.pc,()=>{const t='Percent by mass',w=lab(g,t,L.x0,y1,{px:L.cpx,color:warm});say(g,c.f,L.x0+w+L.gap,y1,L.bpx);last.line1=t+' | '+uni(c.f)});
+    /* the tray: one sphere per atom, one radius; the ring holds the subscript */
+    const slots=[];L.rows.forEach(r=>{for(let j=0;j<r.e.n;j++)slots.push({s:r.e.s,x:L.x0+L.tr+j*L.pitch,y:r.y})});
+    const A=[];let bonds=[];
+    if(p.k==='H2O'&&p.mol>.01){const m=water(),k=1.7*L.z,cx=W*.42,cy=P(72)+P(150);
+      m.atoms.forEach((a,i)=>{const [mx,my,mz]=proj(a.p,cx,cy,k),tr=slots.filter(t=>t.s===a.s),ts=tr[a.s==='H'?i-1:0];
+        A.push({x:lerp(ts.x,mx,p.mol),y:lerp(ts.y,my,p.mol),z:mz*p.mol,r:lerp(L.tr,a.r*k,p.mol),color:a.color,label:a.s,px:Math.round(lerp(L.cpx,44*L.z,p.mol))})});
+      bonds=m.bonds;last.molecule=p.mol>.5?'H2O':null}
+    else slots.forEach(t=>A.push({x:t.x,y:t.y,z:0,r:L.tr,color:ecol(t.s),label:t.s,px:L.cpx}));
+    const TA=p.k==='H2O'?1-p.mol:1;
+    spheres(g,A,bonds,st,{balpha:p.mol});last.tray=TA>.5?A.map(a=>a.r):[];
+    fade(g,TA,()=>{L.rows.forEach(r=>{if(r.e.n<2)return;const x=L.x0+(r.e.n-1)*L.pitch+2*L.tr+P(12)+L.ring;g.circle(x,r.y,L.ring,null,ink,4);say(g,String(r.e.n),x,r.y+1,Math.max(40,P(40)),{align:'center'});last.ring.push(r.e.s+' '+r.e.n);st.add(2*L.ring)});
+      lab(g,'atoms, counted (not to scale)',L.x0,L.capY,{px:L.cpx})});
+    /* the row chips: the mass in 1 mol of the compound; at all, the percent */
+    fade(g,p.ms*(1-p.pc),()=>L.rows.forEach(r=>{if(q.only&&q.only!==r.e.s)return;const t=L.chipTxt(r.e,0);chip(g,t,r.cx,r.y+(r.beneath?P(BENEATH):0),warm,{px:L.cpx,align:'left'});last.chips.push(uni(t))}));
+    fade(g,p.pc,()=>L.rows.forEach(r=>{const t=L.chipTxt(r.e,1);chip(g,t,r.beneath?L.cxAll:r.cx,r.y,warm,{px:L.cpx,align:'left'});last.chips.push(uni(t))}));
+    /* the sum: the molar mass, the plain sum of the masses in 1 mol */
+    fade(g,p.sum,()=>{g.line(L.x0,L.sumY-P(38),L.X1,L.sumY-P(38),ink,3);const w=lab(g,L.sumL,L.x0,L.sumY,{px:L.cpx});chip(g,c.M3+' g',L.sum1?L.x0+w+L.gap:L.x0,L.sumCY,warm,{px:L.bpx,align:'left'});last.sum=L.sumL+' '+c.M3+' g'});
+    /* the divisions: each element's mass in 1 mol ÷ the molar mass × 100 */
+    fade(g,p.div*(p.s==='NH3/result'?1:1-p.pc),()=>L.divs.forEach(d=>{const w=say(g,d.t,L.x0,d.y,L.cpx);if(d.wrap)chip(g,d.res,L.x0+P(40),d.y+P(60),warm,{px:L.cpx,align:'left'});else chip(g,d.res,L.x0+w+L.gap,d.y,warm,{px:L.cpx,align:'left'});last.divs.push({text:uni(d.t),result:uni(d.res)})}));
+    /* urea: counting one nitrogen atom gives the wrong share, struck */
+    fade(g,p.str,()=>{const N1=qround(Q(AM.N*10000,c.M)),t='one N: '+dec(N1,2)+'%',b=chip(g,t,L.x0+P(40),L.strY,g.c('bad'),{px:L.cpx,align:'left'});strike(g,b.x0+14,b.x1-14,L.strY);last.struck=t});
+    /* the bar: 1 mol of the compound shared out by mass, symbols on segments 60 px or more; the check line */
+    fade(g,p.bar,()=>{const segs=c.E.map(e=>({col:ecol(e.s),f:e.p/c.tot,lab:e.s}));segBar(g,L.x0,L.barY,L.X1-L.x0,P(64),segs,{min:60,px:L.cpx});st.add(P(64));last.bar=c.E.map(e=>e.s+' '+e.ps)});
+    fade(g,p.ck,()=>{const it=L.ckItems.map(i=>Object.assign({},i,{c:col(i.c),col:col(i.col)}));if(!L.ckWrap)row(g,it,L.x0,L.ckY);else{row(g,it.slice(0,2),L.x0,L.ckY);row(g,it.slice(2),L.x0+P(40),L.ckY+P(60))}
+      last.check=uni(L.ckItems.slice(1).map(i=>i.s).join(' '))});
+    /* NH₃: the ball-and-stick molecule under its tray (5.1's atomCounter geometry) */
+    fade(g,p.ins,()=>{const m=nh3(),k=1.6*L.z,cx=W*.5,cy=L.insY,A2=m.atoms.map(a=>{const [x,y,z]=proj(a.p,cx,cy,k,.3);return {x,y,z,r:a.r*k,color:a.color,label:a.s,px:44}});
+      spheres(g,A2,m.bonds,st);last.molecule='NH3'});
+  }
+  const L0=(p,I)=>{const g0=D.painter(document.createElement('canvas').getContext('2d'));return lay(g0,C[p.k],p.s,I.w,I.h,zOf(g0,p.k,I.w,I.h))};
+  return D.canvasSim(host,{stages:keys,params,dur:{'H2O/masses':900},draw,
+    units:(p,I)=>{const W=I.w,H=I.h,L=L0(p,I),P=L.P,out=[unit(8,4,W-16,P(68),'line 1')];
+      if(p.mol>.5)out.push(unit(8,P(72),W-16,L.trayBot-P(72),'the molecule'));else{out.push(unit(8,P(66),W-16,L.trayBot-P(66)+P(34),'the tray'));
+        L.rows.forEach(r=>out.push(unit(8,r.y-L.rowh/2,W-16,L.rowh+(r.beneath?P(BENEATH):0),r.e.s+' row')))}
+      if(p.sum>.5)out.push(unit(8,L.sumY-P(34),W-16,L.sumCY-L.sumY+P(68),'the molar mass'));
+      if(p.div>.5&&(p.pc<.5||p.s==='NH3/result'))L.divs.forEach(d=>out.push(unit(8,d.y-P(32),W-16,d.wrap?P(124):P(64),d.e.s+' division')));
+      if(p.str>.5)out.push(unit(8,L.strY-P(32),W-16,P(64),'one N, struck'));
+      if(p.bar>.5)out.push(unit(8,L.barY-6,W-16,P(64)+12,'the bar'));if(p.ck>.5)out.push(unit(8,L.ckY-P(32),W-16,L.ckWrap?P(124):P(64),'the check'));
+      if(p.ins>.5)out.push(unit(W*.5-180,L.insY-140,360,280,'the ammonia molecule'));return out},
+    meta:(p,s)=>{const c=C[p.k],q=PB[s],cur=last.stage===s;return {stage:s,key:p.k,formula:uni(c.f),name:c.name,counts:Object.fromEntries(c.E.map(e=>[e.s,e.n])),atomic:Object.fromEntries(c.E.map(e=>[e.s,e.am])),
+      masses:Object.fromEntries(c.E.map(e=>[e.s,e.ms])),molar:c.M3,molar2:c.M2,percents:Object.fromEntries(c.E.map(e=>[e.s,e.ps])),atomsPct:Object.fromEntries(c.E.map(e=>[e.s,e.pas])),total:c.tots,
+      shown:{molecule:!!q.mol||!!q.ins,masses:!!q.ms&&!q.pc,percents:!!q.pc||!!q.div,sum:!!q.sum,divisions:(q.div||[]).length,bar:!!q.bar,check:!!q.ck},
+      chips:cur?last.chips:null,divs:cur?last.divs:null,sum:cur?last.sum:null,struck:cur?last.struck:null,rings:cur?last.ring:null,check:cur?last.check:null,line1:cur?last.line1:null,
+      molecule:cur?last.molecule:null,trayRadius:cur?Math.round(last.tray[0]*10)/10||null:null,trayRadii:cur?[...new Set(last.tray.map(r=>Math.round(r*10)/10))]:null,traySpheres:c.N,
+      scale:cur?last.z:null,fits:cur?last.fits:null,minShape:st.min}}});
+});
+
+/* =====================================================================================================================================
+   3. pctBar: the reading's mass-share bar. Per formula two full-width bars: "Percent by mass" (--warm) and "Percent of atoms" (--e), each
+      split into element segments in proportion, with symbol and percent on the segment, or below it with a short leader.
+   stages: H2O/glacier, H2O/lab, sums; H2O/atoms, H2O/mass, H2O/why, CO2, H2O2/atoms, H2O2/mass; CH2O, C6H12O6, same */
+const PBAR={'H2O/glacier':{fam:'src',a:1},'H2O/lab':{fam:'src',a:1,b:1},sums:{fam:'sums'},
+  'H2O/atoms':{fam:'pair',k:'H2O',at:1},'H2O/mass':{fam:'pair',k:'H2O',at:1,ma:1},'H2O/why':{fam:'pair',k:'H2O',at:1,ma:1,why:1},CO2:{fam:'pair',k:'CO2',at:1,ma:1,why:1},
+  'H2O2/atoms':{fam:'pair',k:'H2O2',at:1,q:1},'H2O2/mass':{fam:'pair',k:'H2O2',at:1,ma:1},CH2O:{fam:'twin',a:1},C6H12O6:{fam:'twin',a:1,b:1},same:{fam:'twin',a:1,b:1,r:1}};
+D.sim('pctBar',function(host){
+  const st=stats(),keys=Object.keys(PBAR),params={};let last={};
+  keys.forEach(s=>{const q=PBAR[s];params[s]={s,fam:q.fam,k:q.k||'',a:q.a||0,b:q.b||0,at:q.at||0,ma:q.ma||0,why:q.why||0,q:q.q||0,r:q.r||0}});
+  const massSegs=c=>c.E.map(e=>({col:ecol(e.s),f:e.p/c.tot,lab:e.s+' '+e.ps+'%'})),atomSegs=(c,full)=>c.E.map(e=>({col:ecol(e.s),f:e.n/c.N,n:e.n,lab:(full&&e.n>1?e.s+' '+e.n+' of '+c.N+': ':e.s+' ')+e.pas+'%'}));
+  const BH=64;
+  /* a bar under its label line; o.right: text right-aligned on the label line; o.empty: no shares yet, a "?" */
+  function block(g,label,col,segs,x,y,w,o){o=o||{};const lw=lab(g,label,x,y,{color:col});if(o.right)say(g,o.right,x+w,y,40,{align:'right'});const by=y+30;let outL=[];
+    if(o.empty){g.rrect(x,by,w,BH,12,g.c('card'),g.c('ink'),3);g.badge(x+w/2,by+BH/2,'?',g.c('accent'),40);st.add(80);last.labels.push('?')}
+    else{outL=segBar(g,x,by,w,BH,segs,{gap:o.gap||36,avoid:o.avoid});
+      last.labels.push(...segs.map(s=>uni(s.lab)))}
+    st.add(BH);return {bot:by+BH,out:outL,lw}}
+  function icon(g,kind,x,y){const c=g.ctx,ink=g.c('ink');
+    if(kind==='glacier'){c.beginPath();c.moveTo(x-80,y+60);c.lineTo(x-40,y-30);c.lineTo(x-14,y+4);c.lineTo(x+20,y-62);c.lineTo(x+80,y+60);c.closePath();c.fillStyle=D.mix('#9fd3ef',g.c('card'),.25);c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();
+      c.beginPath();c.moveTo(x+20,y-62);c.lineTo(x+5,y-30);c.lineTo(x+26,y-24);c.lineTo(x+38,y-28);c.closePath();c.fillStyle='#ffffff';c.fill();g.rrect(x-92,y+58,184,16,6,D.mix(g.c('an'),g.c('card'),.5),ink,2)}
+    else{c.beginPath();c.moveTo(x-18,y-66);c.lineTo(x-18,y-18);c.lineTo(x-66,y+58);c.lineTo(x+66,y+58);c.lineTo(x+18,y-18);c.lineTo(x+18,y-66);c.closePath();c.fillStyle=g.c('card');c.fill();
+      c.save();c.clip();c.fillStyle=D.mix(g.c('an'),g.c('card'),.55);c.fillRect(x-70,y+14,140,50);c.restore();c.lineWidth=4;c.strokeStyle=ink;c.stroke();g.line(x-26,y-66,x+26,y-66,ink,5)}
+    st.add(124)}
+  const geoTwin=H=>{const top=[14,Math.max(340,Math.round(H/2)+10)];return top};
+  function draw(g,p,I){st.reset();panel(g,I);const W=I.w,H=I.h,x0=16,X1=W-16,w=X1-x0,warm=g.c('warm'),e=g.c('e'),ink=g.c('ink'),mu=g.c('muted');last={stage:p.s,labels:[],chips:[],texts:[],outside:[]};
+    if(p.fam==='src'){const c=C.H2O,iw=200,bx=x0+iw,bw=X1-bx,rowsY=[24,Math.round(H/2)+10];
+      [['glacier','Water from a glacier',p.a,rowsY[0]],['lab','Water made in a lab',p.b,rowsY[1]]].forEach(([kd,t,a,y])=>fade(g,a,()=>{icon(g,kd,x0+iw/2-10,y+150);
+        say(g,t,bx,y+24,40);const r=block(g,'Percent by mass',warm,massSegs(c),bx,y+86,bw);last.outside.push(...r.out.map(o=>o.lab));last.texts.push(t)}))}
+    if(p.fam==='sums'){lab(g,'Percent by mass',x0,28,{color:warm});let y=60;
+      const fw=Math.max(...['H2O','CO2','CaCO3','NaHCO3'].map(k=>chemW(g,C[k].f,40)))+20;['H2O','CO2','CaCO3','NaHCO3'].forEach(k=>{const c=C[k],tot=c.tots+'%',tw=chipW(g,tot,36),bx=x0+fw,bw=X1-tw-16-bx;
+        say(g,c.f,x0,y+30,40);segBar(g,bx,y,bw,60,c.E.map(e=>({col:ecol(e.s),f:e.p/c.tot,lab:e.s})),{min:60});st.add(60);chip(g,tot,X1,y+30,warm,{px:36,align:'right'});last.chips.push(k+' '+tot);
+        const items=c.E.map(e=>({s:e.s+' '+e.ps+'%',c:warm}));if(k==='NaHCO3')items.push({s:'rounding',c:mu});
+        let rows=[items];if(x0+rowW(g,items)>X1){const h=Math.ceil(items.length/2);rows=[items.slice(0,h),items.slice(h)]}
+        rows.forEach((r,i)=>{row(g,r,x0,y+94+i*62);r.forEach(it=>last.chips.push(k+' '+it.s))});y+=60+rows.length*62+18})}
+    if(p.fam==='pair'){const c=C[p.k],yM=96,yA=282,nm=c.name[0].toUpperCase()+c.name.slice(1)+', '+c.f;
+      say(g,nm,x0,34,40);last.texts.push(uni(nm));
+      fade(g,p.ma,()=>{const r=block(g,'Percent by mass',warm,massSegs(c),x0,yM,w);last.outside.push(...r.out.map(o=>o.lab))});
+      fade(g,p.q,()=>block(g,'Percent by mass',warm,null,x0,yM,w,{empty:1}));
+      fade(g,p.at,()=>{const r=block(g,'Percent of atoms',e,atomSegs(c,p.k==='H2O'),x0,yA,w);last.outside.push(...r.out.map(o=>o.lab))});
+      fade(g,p.why,()=>{const y0=430,two=p.k==='CO2'?['C','O']:['O','H'],k=1.7,A=[];let x=x0+24;
+        lab(g,'Average atomic mass',x0,y0);
+        two.forEach(s=>{const r=BS*RCOV[s]*k;A.push({x:x+r,y:y0+126,z:0,r,color:CPK[s],label:s,px:44});x+=2*r+28});spheres(g,A,[],st);
+        const tx=Math.max(x+12,x0+330);two.forEach((s,i)=>{const t=s+' '+AMS[s]+' u';chip(g,t,tx,y0+62+i*68,warm,{px:40,align:'left'});last.chips.push(t)});
+        if(p.k==='H2O'){const t='nearly 16 times';chip(g,t,tx,y0+198,ink,{px:40,align:'left'});last.chips.push(t)}})}
+    if(p.fam==='twin'){const T=geoTwin(H);
+      [['CH2O',p.a],['C6H12O6',p.b]].forEach(([k,a],i)=>fade(g,a,()=>{const c=C[k],nm=c.name[0].toUpperCase()+c.name.slice(1)+', '+c.f,y=T[i]+22;
+        /* the mass bar's outside labels share the row of the atoms label line, to its right; pair A's atoms labels keep clear of the ratio chip */
+        const la=chemW(g,'Percent of atoms',36),m=block(g,'Percent by mass',warm,massSegs(c),x0,y,w,{right:nm,gap:34,avoid:[[x0,x0+la]]});
+        const at=block(g,'Percent of atoms',e,atomSegs(c),x0,m.bot+34,w,{gap:34,avoid:i?[]:[[W/2-chipW(g,'1 C : 2 H : 1 O',40)/2-4,W/2+chipW(g,'1 C : 2 H : 1 O',40)/2+4]]});
+        last.outside.push(...m.out.map(o=>o.lab),...at.out.map(o=>o.lab));last.texts.push(uni(nm))}));
+      fade(g,p.r,()=>{const t='1 C : 2 H : 1 O',y=T[1]-34;chip(g,t,W/2,y,e,{px:40,align:'center'});last.chips.push(t)})}
+  }
+  return D.canvasSim(host,{stages:keys,params,dur:800,draw,
+    units:(p,I)=>{const W=I.w,H=I.h,out=[];
+      if(p.fam==='src'){out.push(unit(8,8,W-16,Math.round(H/2)-8,'water from a glacier'));if(p.b>.5)out.push(unit(8,Math.round(H/2)+4,W-16,Math.round(H/2)-12,'water made in a lab'))}
+      if(p.fam==='sums'){let y=60;['H2O','CO2','CaCO3','NaHCO3'].forEach((k,i)=>{const h=i===3?60+2*62:60+62;out.push(unit(8,y-6,W-16,h+14,C[k].name));y+=h+18})}
+      if(p.fam==='pair'){if(p.ma>.5||p.q>.5)out.push(unit(8,70,W-16,180,'percent by mass'));out.push(unit(8,258,W-16,150,'percent of atoms'));if(p.why>.5)out.push(unit(8,408,W-16,H-416,'the two atoms'))}
+      if(p.fam==='twin'){const T=geoTwin(H);out.push(unit(8,T[0],W-16,T[1]-T[0]-60,'formaldehyde'));if(p.b>.5)out.push(unit(8,T[1],W-16,H-T[1]-8,'glucose'));if(p.r>.5)out.push(unit(8,T[1]-60,W-16,72,'the ratio'))}
+      return out},
+    meta:(p,s)=>{const q=PBAR[s],cur=last.stage===s,f=k=>({formula:uni(C[k].f),mass:Object.fromEntries(C[k].E.map(e=>[e.s,e.ps])),atoms:Object.fromEntries(C[k].E.map(e=>[e.s,e.pas])),total:C[k].tots,atomTotal:C[k].atot});
+      const o={stage:s,fam:q.fam,labels:cur?last.labels:null,chips:cur?last.chips:null,texts:cur?last.texts:null,outside:cur?last.outside:null,minShape:st.min};
+      if(q.fam==='src'){o.water=f('H2O');o.sources=q.b?['glacier','lab']:['glacier'];o.same=true}
+      if(q.fam==='sums')o.bars=['H2O','CO2','CaCO3','NaHCO3'].map(f);
+      if(q.fam==='pair'){o.compound=f(q.k);o.massShown=!!q.ma;o.massEmpty=!!q.q;o.why=q.why?(q.k==='CO2'?{C:AMS.C,O:AMS.O}:{O:AMS.O,H:AMS.H,ratio:dec(qround(Q(AM.O*100,AM.H)),2),text:'nearly 16 times'}):null}
+      if(q.fam==='twin'){o.pairs=(q.b?['CH2O','C6H12O6']:['CH2O']).map(f);o.ratio=q.r?'1 C : 2 H : 1 O':null}
+      return o}});
+});
+
+/* =====================================================================================================================================
+   4. elementMass: the mass of an element in a sample = sample mass × (percent ÷ 100). A sample on a scale (readout --warm), its name,
+      formula and percent chip, a sample bar with the element's part in its color, the steps as a chain under it.
+   stages: Fe2O3/hundred, Fe2O3/sample, Fe2O3/decimal, Fe2O3/multiply, Fe2O3/wrong; urea/given, urea/result; NaCl/spoon, NaCl/limit, NaCl/check;
+           CaCO3/given, CaCO3/result; CuO/given, CuO/result; KNO3/answer */
+const PEM={'Fe2O3/hundred':{k:'Fe2O3',gr:1},'Fe2O3/sample':{k:'Fe2O3',top:1},'Fe2O3/decimal':{k:'Fe2O3',top:1,dc:1},'Fe2O3/multiply':{k:'Fe2O3',top:1,dc:1,mu:1,ck:1},
+  'Fe2O3/wrong':{k:'Fe2O3',top:1,mu:1,wr:1},'urea/given':{k:'urea',top:1},'urea/result':{k:'urea',top:1,mu:1},'NaCl/spoon':{k:'NaCl',sp:1},'NaCl/limit':{k:'NaCl',sp:1,li:1},
+  'NaCl/check':{k:'NaCl',sp:1,nc:1},'CaCO3/given':{k:'CaCO3',top:1},'CaCO3/result':{k:'CaCO3',top:1,mu:1,nt:1},'CuO/given':{k:'CuO',top:1},'CuO/result':{k:'CuO',top:1,mu:1},
+  'KNO3/answer':{k:'KNO3',top:1,mu:1}};
+const OBJ={Fe2O3:{kind:'pile',col:'#8a3a28'},urea:{kind:'bag',col:'#f1efe6'},CaCO3:{kind:'tablet',col:'#f4f1ea'},CuO:{kind:'pile',col:'#2d2a28'},KNO3:{kind:'pile',col:'#f2f2ee'}};
+D.sim('elementMass',function(host){
+  const st=stats(),keys=Object.keys(PEM),params={};let last={};
+  keys.forEach(s=>{const q=PEM[s];params[s]={s,k:q.k,gr:q.gr||0,top:q.top||0,dc:q.dc||0,mu:q.mu||0,ck:q.ck||0,wr:q.wr||0,sp:q.sp||0,li:q.li||0,nc:q.nc||0,nt:q.nt||0}});
+  const RES={Fe2O3:'of iron',urea:'of nitrogen',CaCO3:'of calcium',CuO:'of copper',KNO3:'of nitrogen'};
+  const geo=(W,H)=>{const nar=W<680;return {nar,sx:nar?150:180,sw:nar?260:300,ST:nar?150:156,rx:nar?320:372,BL:nar?316:306,BY:nar?340:332,SB:Math.round((W-32)*(nar?.8:.62))}};
+  /* the chain's rows: the decimal, the multiplication (wrapped when it does not fit), then the check, the wrong division or the note */
+  function chain(g,s,W,H){const q=PEM[s],G=geo(W,H),S=sampleMass(q.k),y1=G.BY+118,yM=q.dc&&!q.wr?y1+70:y1,
+      wrap=16+rowW(g,[{s:S.mass+' '+S.u+' × '+S.dec+' =',px:40},{s:S.res+' '+S.u+' '+RES[q.k],c:1,px:40}])>W-16;return {y1,yM,wrap,yN:yM+(wrap?66:0)+70}}
+  function scale(g,cx,top,w,reading){const ink=g.c('ink'),mt=D.mix(g.c('metal'),g.c('card'),.45);g.rrect(cx-w/2,top,w,14,7,mt,ink,3);g.rrect(cx-w/2+12,top+14,w-24,96,14,g.c('card2'),ink,3);
+    const dw=w-70;g.rrect(cx-dw/2,top+32,dw,60,10,g.c('card'),ink,3);g.chem(reading,cx,top+63,fitPx(g,reading,dw-20,40,36),{color:g.c('warm')});st.add(96)}
+  function object(g,k,cx,base){const o=OBJ[k],ink=g.c('ink'),c=g.ctx;
+    if(o.kind==='pile'){c.beginPath();c.moveTo(cx-120,base);c.bezierCurveTo(cx-86,base-112,cx+86,base-112,cx+120,base);c.closePath();c.fillStyle=o.col;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();st.add(84)}
+    if(o.kind==='bag'){g.rrect(cx-84,base-126,168,126,26,o.col,ink,4);g.rrect(cx-30,base-146,60,26,10,D.mix(o.col,'#000000',.2),ink,3);st.add(126)}
+    if(o.kind==='tablet'){g.rrect(cx-96,base-66,192,66,33,o.col,ink,4);g.line(cx,base-58,cx,base-8,D.mix(ink,g.c('card'),.6),3);st.add(66)}}
+  function draw(g,p,I){st.reset();panel(g,I);const W=I.w,H=I.h,x0=16,X1=W-16,ink=g.c('ink'),warm=g.c('warm'),mu=g.c('muted'),bad=g.c('bad'),k=p.k,c=C[k],S=sampleMass(k),G=geo(W,H);
+    last={stage:p.s,chips:[],lines:[],struck:null,grid:null,texts:[]};
+    /* 100 g of hematite as a 10 × 10 grid of 1 g squares: 69.94 squares of iron (69 whole and 0.94 of the 70th) */
+    fade(g,p.gr,()=>{const n=10,sz=Math.min(W-2*x0-20,H-170),cs=sz/n,gx=(W-sz)/2,gy=62,fe=ecol('Fe'),ox=D.mix(CPK.O,g.c('card'),.55),lit=c.el.Fe.p/100,whole=Math.floor(lit),part=Math.round((lit-whole)*100)/100,cc=g.ctx;
+      lab(g,'In 100 g of hematite (1 square = 1 g)',x0,30);
+      for(let i=0;i<100;i++){const x=gx+(i%n)*cs,y=gy+Math.floor(i/n)*cs;cc.fillStyle=ox;cc.fillRect(x,y,cs,cs);if(i<whole){cc.fillStyle=fe;cc.fillRect(x,y,cs,cs)}else if(i===whole){cc.fillStyle=fe;cc.fillRect(x,y,cs*part,cs)}}
+      for(let i=1;i<n;i++){g.line(gx+i*cs,gy,gx+i*cs,gy+sz,g.c('card'),3);g.line(gx,gy+i*cs,gx+sz,gy+i*cs,g.c('card'),3)}
+      g.rrect(gx,gy,sz,sz,6,null,ink,4);st.add(sz);
+      const a=c.el.Fe.ps+' g of iron',b=dec(10000-c.el.Fe.p,2)+' g of oxygen',items=[{s:a,c:warm,px:40},{s:b,c:warm,px:40}],y=gy+sz+50;
+      if(x0+rowW(g,items)<=X1)row(g,items,(W-rowW(g,items))/2,y);else{row(g,[items[0]],x0,y);row(g,[items[1]],x0,y+66)}
+      last.grid={squares:lit,whole,part};last.chips.push(a,b)});
+    /* the sample on its scale; its name, formula and percent; the sample bar with the element's part */
+    const top=k!=='NaCl'&&p.top>.01;
+    fade(g,top?p.top:0,()=>{scale(g,G.sx,G.ST,G.sw,S.mass+' '+S.u);object(g,k,G.sx,G.ST);
+      if(k==='CaCO3'){const cw=X1-G.rx,px=fitPx(g,'calcium carbonate',cw-40,40,36);g.rrect(G.rx,20,cw,110,16,g.c('card'),ink,3);say(g,'500. mg',G.rx+20,52,px);say(g,'calcium carbonate',G.rx+20,98,px);last.texts.push('500. mg calcium carbonate');st.add(110);
+        const pc=c.f+': '+S.pct+'% '+S.el;chip(g,pc,G.rx,176,warm,{px:fitPx(g,pc,cw-36,40,36),align:'left'});last.chips.push(uni(pc))}
+      else if(G.nar){say(g,c.f,G.rx,62,48);const pc=S.pct+'% '+S.el;chip(g,pc,G.rx,140,warm,{px:40,align:'left'});last.texts.push(uni(c.f));last.chips.push(pc)}
+      else{const nm=S.name;say(g,nm,G.rx,62,fitPx(g,nm,X1-G.rx,44,36));const pc=c.f+': '+S.pct+'% '+S.el;chip(g,pc,G.rx,138,warm,{px:fitPx(g,pc,X1-G.rx-36,40,36),align:'left'});last.texts.push(nm);last.chips.push(uni(pc))}
+      const bl=S.mass+' '+S.u+' of '+(G.nar?S.name:S.name);lab(g,bl,x0,G.BL);last.texts.push(bl);
+      const fx=S.frac*G.SB,cc=g.ctx;cc.save();cc.beginPath();cc.roundRect(x0,G.BY,G.SB,64,12);cc.clip();cc.fillStyle=g.c('card2');cc.fillRect(x0,G.BY,G.SB,64);cc.fillStyle=ecol(S.el);cc.fillRect(x0,G.BY,fx,64);cc.restore();
+      g.line(x0+fx,G.BY,x0+fx,G.BY+64,ink,3);g.rrect(x0,G.BY,G.SB,64,12,null,ink,3);if(fx>=70)g.chem(S.el,x0+fx/2,G.BY+33,40,{color:onCol(ecol(S.el))});st.add(64)});
+    /* the chain under the bar */
+    const C2=chain(g,p.s,W,H),yM=C2.yM,yN=C2.yN;
+    fade(g,top?p.dc*(1-p.wr):0,()=>{const t=S.pct+'% ÷ 100 = '+S.dec;say(g,t,x0,C2.y1,40);last.lines.push(t)});
+    fade(g,top?p.mu:0,()=>{const t=S.mass+' '+S.u+' × '+S.dec+' =',r=S.res+' '+S.u+' '+RES[k],items=[{s:t,px:40},{s:r,c:warm,px:40}];
+      if(!C2.wrap)row(g,items,x0,yM);else{row(g,[items[0]],x0,yM);row(g,[items[1]],x0+40,yM+66)}last.lines.push(t+' '+r)});
+    fade(g,top?p.ck:0,()=>{const a=[{s:'Check:',col:mu,px:36},{s:'less than '+S.mass+' '+S.u+','},{s:'a bit over two thirds'}];
+      if(x0+rowW(g,a)<=X1)row(g,a,x0,yN);else{row(g,a.slice(0,2),x0,yN);row(g,a.slice(2),x0+40,yN+48)}last.lines.push('Check: less than '+S.mass+' '+S.u+', a bit over two thirds')});
+    fade(g,top?p.wr:0,()=>{const t=S.mass+' '+S.u+' ÷ '+S.dec+' = '+S.wrong+' '+S.u,y=yN+2,w=say(g,t,x0,y,40,{color:bad});strike(g,x0,x0+w,y);last.struck=t;
+      const wl=G.SB*(+S.wrong.replace(',',''))/(+S.mass),by=y+40;g.rrect(x0,by,wl,60,12,D.mix(bad,g.c('card'),.82),bad,3);g.line(x0+G.SB,by-8,x0+G.SB,by+68,ink,4);st.add(60);
+      say(g,'more than the whole: impossible',x0,by+96,36,{color:bad});last.lines.push('more than the whole: impossible')});
+    fade(g,top?p.nt:0,()=>{const t='the label gives the compound';chip(g,t,x0,yN,mu,{px:36,align:'left'});last.chips.push(t)});
+    /* table salt: a level teaspoon; the guideline; the check */
+    const NC=k==='NaCl';
+    fade(g,NC?p.sp:0,()=>{const cx=150,cy=112,cc=g.ctx;g.rrect(cx+100,cy-13,110,26,13,D.mix(g.c('metal'),g.c('card'),.35),ink,3);
+      cc.beginPath();cc.ellipse(cx,cy,120,64,0,0,Math.PI*2);cc.fillStyle=D.mix(g.c('metal'),g.c('card'),.3);cc.fill();cc.lineWidth=4;cc.strokeStyle=ink;cc.stroke();
+      cc.beginPath();cc.ellipse(cx,cy-4,96,42,0,0,Math.PI*2);cc.fillStyle='#f7f7f2';cc.fill();cc.lineWidth=2;cc.strokeStyle=D.mix(ink,g.c('card'),.5);cc.stroke();st.add(128);
+      const tx=372;lab(g,'A level teaspoon',tx,44);const t='about '+SALT.spoon+' g';chip(g,t,tx,104,warm,{px:40,align:'left'});last.chips.push(t)});
+    fade(g,NC?p.li:0,()=>{const y=236,h=262;g.rrect(x0,y,X1-x0,h,18,g.c('card'),ink,3);st.add(h);
+      const l1='less than '+SALT.limit+' mg of sodium a day,',l2='ages '+SALT.ages+' and up',px=fitPx(g,l1,X1-x0-40,40,36);say(g,l1,x0+20,y+40,px);say(g,l2,x0+20,y+90,px);
+      chip(g,'Dietary Guidelines',x0+20,y+152,mu,{px:36,align:'left'});chip(g,'FDA: about one teaspoon of salt',x0+20,y+216,mu,{px:36,align:'left'});last.texts.push(l1+' '+l2);last.chips.push('Dietary Guidelines','FDA: about one teaspoon of salt')});
+    fade(g,NC?p.nc:0,()=>{const tx=372,a='5.85 g: a little less',b2='than about '+SALT.spoon+' g';say(g,a,tx,166,36);say(g,b2,tx,210,36);
+      const y=290,pc='NaCl: '+S.pct+'% Na';chip(g,pc,x0,y,warm,{px:40,align:'left'});const t=S.mass+' g of salt × '+S.dec;say(g,t,x0,y+72,40);
+      const items=[{s:'=',px:40},{s:S.res+' g of sodium',c:warm,px:40},{s:'= '+SALT.limit+' mg',c:warm,px:40}];
+      if(x0+rowW(g,items)<=X1)row(g,items,x0,y+144);else{row(g,items.slice(0,2),x0,y+144);row(g,items.slice(2),x0+40,y+210)}
+      tag(g,'one teaspoon is rounded',x0,y+222,{align:'left'});last.texts.push(a+' '+b2);last.chips.push(uni(pc),S.res+' g of sodium','= '+SALT.limit+' mg','one teaspoon is rounded');last.lines.push(t+' = '+S.res+' g of sodium = '+SALT.limit+' mg')});
+  }
+  return D.canvasSim(host,{stages:keys,params,dur:800,draw,
+    units:(p,I)=>{const W=I.w,H=I.h,G=geo(W,H),g0=D.painter(document.createElement('canvas').getContext('2d')),C2=p.k==='NaCl'||p.gr>.5?null:chain(g0,p.s,W,H),out=[];
+      if(p.gr>.5)return [unit(8,8,W-16,H-110,'100 g of hematite'),unit(8,H-110,W-16,100,'the iron and the oxygen')];
+      if(p.k==='NaCl'){out.push(unit(8,8,W-16,222,'a level teaspoon'));if(p.li>.5)out.push(unit(8,228,W-16,278,'the guideline'));if(p.nc>.5)out.push(unit(8,252,W-16,300,'the check'));return out}
+      out.push(unit(8,8,W-16,G.BL-24,'the sample'),unit(8,G.BL-26,W-16,G.BY+64-G.BL+40,'the sample bar'));if(p.dc>.5&&p.wr<.5)out.push(unit(8,C2.y1-34,W-16,68,'the decimal'));
+      if(p.mu>.5)out.push(unit(8,C2.yM-34,W-16,C2.wrap?134:68,'the multiplication'));if(p.ck>.5)out.push(unit(8,C2.yN-34,W-16,116,'the check'));if(p.wr>.5)out.push(unit(8,C2.yN-34,W-16,H-C2.yN+26,'the wrong division'));
+      if(p.nt>.5)out.push(unit(8,C2.yN-34,W-16,68,'the label'));return out},
+    meta:(p,s)=>{const q=PEM[s],S=sampleMass(q.k),c=C[q.k],cur=last.stage===s;return {stage:s,key:q.k,formula:uni(c.f),sample:S.mass+' '+S.u,element:S.el,elementName:ENAME[S.el],percent:S.pct,decimal:S.dec,
+      result:q.mu||q.nc?S.res+' '+S.u:null,resultName:q.mu?RES[q.k]:null,wrong:q.wr?S.wrong+' '+S.u:null,shownResult:!!(q.mu||q.nc),grid:q.gr?{squares:c.el.Fe.p/100,whole:Math.floor(c.el.Fe.p/100),part:Math.round((c.el.Fe.p%100))/100,iron:c.el.Fe.ps,oxygen:dec(10000-c.el.Fe.p,2)}:null,
+      salt:q.k==='NaCl'?{spoon:SALT.spoon,limit:SALT.limit,ages:SALT.ages,percent:S.pct,mass:S.mass,sodium:S.res,check:!!q.nc}:null,lines:cur?last.lines:null,chips:cur?last.chips:null,
+      struck:cur?last.struck:null,texts:cur?last.texts:null,minShape:st.min}}});
+});
+
+/* =====================================================================================================================================
+   5. ironOres: one tonne each of pure hematite, magnetite and iron(II) oxide; the share of iron decides the iron per tonne, not the size of
+      the formula. Rocks carry "illustration"; ingots drawn in proportion. FeO is an oxide, never called an ore. The band below the
+      picture (the slide's caption, rule or check row) is read live from the slide's .ptrow; with a tall band the atoms label is left out.
+   stages: two, percent, iron, three, molar, ore */
+const ORES=['Fe2O3','Fe3O4','FeO'],ROCK={Fe2O3:'#8a3a28',Fe3O4:'#2a2a2c',FeO:'#3c3a38'};
+D.sim('ironOres',function(host){
+  const st=stats(),b={c3:0,pc:0,ig:0,ml:0,ore:0,ton:0};let last={};
+  const params={two:{...b,ton:1},percent:{...b,pc:1},iron:{...b,pc:1,ig:1},three:{...b,pc:1,ig:1,c3:1},molar:{...b,pc:1,ig:1,c3:1,ml:1},ore:{...b,pc:1,ig:1,ml:1,ore:1}};
+  const band=()=>{const r=host.parentElement&&host.parentElement.querySelector(':scope>.ptrow');return r?r.offsetHeight:(+host.dataset.band||0)};
+  const kg=k=>dec(qround(Q(1000*C[k].el.Fe.p,10000),10),1);
+  const geo=(W,H)=>{const A=H-band(),cmp=A<450,gap=16,cw=(W-2*16-2*gap)/3,d=cmp?54:0;
+    return {A,cmp,gap,cw,colX:i=>16+i*(cw+gap),Y:{name:36,rock:70,lab:222,chips:276-d,bar:318-d,ingot:414,cap:Math.min(A-34,504)}}};
+  function rock(g,k,x,y,w,h,veins){const c=g.ctx,ink=g.c('ink'),pts=[[0,.55],[.12,.18],[.38,0],[.62,.08],[.86,.02],[1,.4],[.94,.82],[.6,1],[.22,.96],[.04,.84]];
+    c.beginPath();pts.forEach(([a,b2],i)=>{const px=x+a*w,py=y+b2*h;if(i)c.lineTo(px,py);else c.moveTo(px,py)});c.closePath();c.fillStyle=veins?'#8d8a84':ROCK[k];c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();
+    if(veins){c.save();c.clip();c.strokeStyle='#2a2a2c';c.lineWidth=9;[[.1,.3,.5,.6,.9,.5],[.2,.85,.45,.7,.7,.95]].forEach(v=>{c.beginPath();c.moveTo(x+v[0]*w,y+v[1]*h);c.quadraticCurveTo(x+v[2]*w,y+v[3]*h,x+v[4]*w,y+v[5]*h);c.stroke()});c.restore()}
+    g.rrect(x-6,y+h+2,w+12,14,5,'#b98a4e',ink,2);st.add(Math.min(w,h))}
+  function draw(g,p,I){st.reset();const W=I.w,G=geo(W,I.h),Y=G.Y,cw=G.cw,ink=g.c('ink'),warm=g.c('warm');panel(g,I,band());last={stage:I.stage,chips:[],texts:[],kg:[],cmp:G.cmp};
+    const maxKg=+kg('FeO');
+    ORES.forEach((k,i)=>{const a=i<2?1:p.c3*(1-p.ore);fade(g,a,()=>{const c=C[k],x=G.colX(i),cx=x+cw/2,nm=c.name+', '+c.f;
+      say(g,nm,cx,Y.name,fitPx(g,nm,cw-8,40,36),{align:'center'});last.texts.push(uni(nm));
+      const rw=170,rh=100,gw=rw+24+Math.max(chipW(g,'1 tonne',36),tagW(g,'illustration')),gx=cx-gw/2;rock(g,k,gx,Y.rock,rw,rh);
+      chip(g,'1 tonne',gx+rw+24,Y.rock+28,warm,{px:36,align:'left'});tag(g,'illustration',gx+rw+24,Y.rock+90,{align:'left'});
+      fade(g,1-p.ml,()=>{if(!G.cmp)lab(g,'Atoms per formula unit',cx,Y.lab,{align:'center'});const items=c.E.map(e=>({s:e.s+' '+e.n,c:ink,px:36}));row(g,items,cx-rowW(g,items)/2,Y.chips);
+        last.texts.push('Atoms per formula unit: '+c.E.map(e=>e.s+' '+e.n).join(', '))});
+      fade(g,p.ml,()=>{lab(g,'Molar mass',cx,Y.lab,{align:'center'});const t=c.M2+' g/mol';chip(g,t,cx,Y.chips,warm,{px:36,align:'center'});last.chips.push(t)});
+      const bw=cw-8,segs=[{col:ecol('Fe'),f:c.el.Fe.p/10000,lab:p.pc>.5?'':'Fe'},{col:ecol('O'),f:c.el.O.p/10000,lab:'O'}];segBar(g,x+4,Y.bar,bw,72,segs,{min:60});st.add(72);
+      fade(g,p.pc,()=>{const t=c.el.Fe.ps+'% Fe';chip(g,t,x+4+bw*c.el.Fe.p/20000,Y.bar+36,warm,{px:36,align:'center'});last.chips.push(t)});
+      fade(g,p.ig,()=>{const t=kg(k)+' kg of iron',iw=150*(+kg(k))/maxKg,tw=chipW(g,t,36),gx2=cx-(iw+16+tw)/2,cc=g.ctx;
+        cc.beginPath();cc.moveTo(gx2,Y.ingot+60);cc.lineTo(gx2+14,Y.ingot);cc.lineTo(gx2+iw-14,Y.ingot);cc.lineTo(gx2+iw,Y.ingot+60);cc.closePath();cc.fillStyle=D.mix(g.c('metal'),g.c('card'),.15);cc.fill();cc.lineWidth=3;cc.strokeStyle=ink;cc.stroke();st.add(60);
+        chip(g,t,gx2+iw+16,Y.ingot+30,warm,{px:36,align:'left'});last.chips.push(t);last.kg.push({k,kg:+kg(k),w:Math.round(iw*10)/10})})})});
+    fade(g,p.ton,()=>{const x=G.colX(2),cx=x+cw/2,t='1 tonne = 1,000 kg';chip(g,t,cx,Y.rock+50,warm,{px:fitPx(g,t,cw-60,40,36),align:'center'});last.chips.push(t)});
+    fade(g,p.ml*(1-p.ore),()=>{const t='Smallest molar mass, largest share of iron.';say(g,t,W/2,Y.cap,fitPx(g,t,W-40,40,36),{align:'center'});last.texts.push(t)});
+    fade(g,p.ore,()=>{const x=G.colX(2),cx=x+cw/2;rock(g,'ore',cx-120,Y.rock-34,240,140,true);tag(g,'illustration',cx,Y.lab+12,{align:'center'});
+      const l=['Real ore is rock with the','mineral in it: less iron.'],px=Math.min(...l.map(t=>fitPx(g,t,cw-16,40,36)));
+      l.forEach((t,j)=>say(g,t,cx,Y.bar+30+j*54,px,{align:'center'}));last.texts.push(l.join(' '))});
+  }
+  return D.canvasSim(host,{stages:['two','percent','iron','three','molar','ore'],params,dur:800,draw,
+    units:(p,I)=>{const G=geo(I.w,I.h),out=[];const n=p.c3>.5&&p.ore<.5?3:2;
+      for(let i=0;i<n;i++){out.push(unit(G.colX(i),8,G.cw,(p.ig>.5?G.Y.ingot:G.Y.bar+72)-4,C[ORES[i]].name));if(p.ig>.5)out.push(unit(G.colX(i),G.Y.ingot-6,G.cw,72,'the iron in '+C[ORES[i]].name))}
+      if(p.ml>.5)out.push(unit(16,G.Y.lab-24,I.w-32,96,'molar masses'));if(p.ml>.5&&p.ore<.5)out.push(unit(16,G.Y.cap-30,I.w-32,60,'smallest molar mass, largest share'));
+      if(p.ore>.5)out.push(unit(G.colX(2),8,G.cw,G.Y.bar+100,'real ore'));if(p.ton>.5)out.push(unit(G.colX(2),G.Y.rock,G.cw,100,'1 tonne'));return out},
+    meta:(p,s)=>{const shown=p.c3>.5&&p.ore<.5?ORES:['Fe2O3','Fe3O4'],cur=last.stage===s;
+      return {stage:s,shown,names:shown.map(k=>C[k].name),percent:p.pc>.5?Object.fromEntries(shown.map(k=>[k,C[k].el.Fe.ps])):null,kgPerTonne:p.ig>.5?Object.fromEntries(shown.map(k=>[k,kg(k)])):null,
+        molar:p.ml>.5?Object.fromEntries(shown.map(k=>[k,C[k].M2])):null,byShare:[...ORES].sort((a,b2)=>C[b2].el.Fe.p-C[a].el.Fe.p),byMolar:[...ORES].sort((a,b2)=>C[b2].M-C[a].M),
+        ingots:cur?last.kg:null,ore:p.ore>.5,feoCalledOre:false,chips:cur?last.chips:null,texts:cur?last.texts:null,band:band(),compact:cur?last.cmp:null,minShape:st.min}}});
+});
+
+/* =====================================================================================================================================
+   6. crucible: burning magnesium in a porcelain crucible (a 2D side view). The balance reads to 0.001 g (--warm); the magnesium is the
+      mass with the ribbon minus the empty crucible; the product is the final mass minus the empty crucible.
+   stages: empty, ribbon, heat, cool, masses, percent; run/readings, run/product, run/percent; compare, low */
+const PCR={empty:{r:1,n:1},ribbon:{r:1,n:2,rb:1},heat:{r:1,n:2,ht:1,rb:1},cool:{r:1,n:3,pr:1},masses:{r:1,n:3,pr:1,sb:1},percent:{r:1,n:3,pr:1,sb:1,pc:1},
+  'run/readings':{r:2,n:3,pr:1},'run/product':{r:2,n:3,pr:1,sb:1},'run/percent':{r:2,n:3,pr:1,sb:1,pc:1},compare:{r:2,pr:1,cmp:1},low:{r:2,pr:1,cmp:1,lo:1}};
+D.sim('crucible',function(host){
+  const st=stats(),keys=Object.keys(PCR),params={};let last={};
+  keys.forEach(s=>{const q=PCR[s];params[s]={s,run:q.r,n:q.n||0,rb:q.rb||0,ht:q.ht||0,pr:q.pr||0,sb:q.sb||0,pc:q.pc||0,cmp:q.cmp||0,lo:q.lo||0}});
+  const RL=['Crucible and lid','With magnesium','After heating'];
+  const diff=(a,b2)=>dec(mil(a,3)-mil(b2,3),3),pct=(m,pr)=>dec(qround(Q(mil(m,3)*1000,mil(pr,3))),1);
+  const G={cx:196,BT:262,RX:430,Y:540,y0:452};
+  function crucible(g,cx,base,o){const c=g.ctx,ink=g.c('ink'),por=D.mix('#f5f2ea',g.c('card'),.1),h=124,tw=156,bw=100;
+    const cup=()=>{c.beginPath();c.moveTo(cx-tw/2,base-h);c.lineTo(cx+tw/2,base-h);c.lineTo(cx+bw/2,base);c.lineTo(cx-bw/2,base);c.closePath()};
+    cup();c.fillStyle=por;c.fill();c.save();cup();c.clip();
+    if(o.rb){c.strokeStyle='#9aa1a8';c.lineWidth=6;c.beginPath();for(let t=0;t<=1;t+=.02){const a=t*Math.PI*8,x=cx-36+t*72,y=base-38+Math.sin(a)*15;t?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+    if(o.pr){c.fillStyle='#ffffff';c.beginPath();c.ellipse(cx,base-18,46,24,0,0,Math.PI*2);c.fill();c.strokeStyle=D.mix(ink,'#ffffff',.6);c.lineWidth=2;c.stroke()}
+    if(o.glow){const gr=c.createRadialGradient(cx,base-54,4,cx,base-54,72);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(cx-90,base-140,180,140)}
+    c.restore();cup();c.lineWidth=4;c.strokeStyle=ink;c.stroke();
+    c.save();c.translate(cx+(o.tilt?tw/2-12:0),base-h-6);c.rotate(o.tilt?-.3:0);c.translate(o.tilt?-(tw/2-12):0,0);c.beginPath();c.ellipse(0,0,tw/2+10,12,0,0,Math.PI*2);c.fillStyle=por;c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();
+    c.beginPath();c.ellipse(0,-14,18,9,0,0,Math.PI*2);c.fill();c.stroke();c.restore();st.add(100)}
+  const rX=(X1,x0)=>v=>x0+40+(v-55)/10*(X1-x0-80);
+  function draw(g,p,I){st.reset();panel(g,I);const W=I.w,H=I.h,x0=16,X1=W-16,ink=g.c('ink'),warm=g.c('warm'),mu=g.c('muted'),ok=g.c('ok'),bad=g.c('bad'),cx=G.cx,BT=G.BT,RX=G.RX;
+    const R=p.run===1?RUN1:RUN2,mt=D.mix(g.c('metal'),g.c('card'),.45);last={stage:p.s,readings:[],lines:[],chips:[],texts:[]};
+    /* the scene: the balance, or the burner */
+    const reading=p.pr>.5?R[2]:p.rb>.5?R[1]:R[0];
+    fade(g,1-p.ht,()=>{g.rrect(cx-160,BT,320,14,7,mt,ink,3);g.rrect(cx-150,BT+14,300,100,14,g.c('card2'),ink,3);g.rrect(cx-116,BT+34,232,60,10,g.c('card'),ink,3);
+      g.chem(reading+' g',cx,BT+65,40,{color:warm});st.add(100);crucible(g,cx,BT,{rb:p.rb>.5&&p.pr<.5,pr:p.pr>.5});last.texts.push('balance '+reading+' g')});
+    fade(g,p.ht,()=>{const c=g.ctx,base=BT-34;g.line(cx-96,base+4,cx+96,base+4,'#b06a4a',8);g.line(cx-76,base+4,cx-120,base+120,ink,5);g.line(cx+76,base+4,cx+120,base+120,ink,5);
+      g.rrect(cx-28,base+74,56,104,8,mt,ink,3);g.rrect(cx-74,base+170,148,24,8,mt,ink,3);c.beginPath();c.moveTo(cx,base+8);c.quadraticCurveTo(cx-36,base+52,cx,base+74);c.quadraticCurveTo(cx+36,base+52,cx,base+8);c.fillStyle='#4b7bf0';c.fill();
+      crucible(g,cx,base,{rb:1,glow:1,tilt:1});g.line(cx+92,base-150,cx+200,base-206,ink,6);g.line(cx+104,base-138,cx+210,base-188,ink,6);
+      /* the UV badge right of the tripod and its label beside it, below the readings: clear of the legs, the clay triangle and the tongs */
+      g.badge(cx+184,base+80,'UV',g.c('accent'),40);lab(g,'UV light',RX,base+80,{color:ink});st.add(80);last.texts.push('UV light')});
+    /* the readings, one per step */
+    for(let i=0;i<3;i++){const a=clamp(p.n-i,0,1)*(1-p.cmp);fade(g,a,()=>{const y=46+i*118;lab(g,RL[i],RX,y);chip(g,R[i]+' g',RX,y+56,warm,{px:40,align:'left'});last.readings.push(RL[i]+' '+R[i]+' g')})}
+    /* the subtractions and the percent */
+    const mg=diff(R[1],R[0]),pr=diff(R[2],R[0]),y0=G.y0;
+    fade(g,p.sb*(1-p.cmp),()=>{const L1=p.run===1?[['Magnesium',R[1],R[0],mg],['Product',R[2],R[0],pr]]:[['Product',R[2],R[0],pr],['Magnesium',R[1],R[0],mg]];
+      L1.forEach(([n,a,b2,r],i)=>{const y=y0+i*66,items=[{s:n+':',col:mu,px:36},{s:a+' − '+b2+' =',px:40},{s:r+' g',c:warm,px:40}];row(g,items,x0,y);last.lines.push(n+': '+a+' − '+b2+' = '+r+' g')})});
+    fade(g,p.pc*(1-p.cmp),()=>{const r=pct(mg,pr),items=[{s:mg+' ÷ '+pr+' × 100 =',px:40},{s:r+'% Mg',c:warm,px:40}],y=y0+132;row(g,items,x0,y);last.lines.push(mg+' ÷ '+pr+' × 100 = '+r+'% Mg');
+      const t='pure MgO: '+C.MgO.el.Mg.ps+'%';chip(g,t,x0,y+68,ink,{px:36,align:'left'});last.chips.push(t)});
+    /* the percent ruler: 55% to 65%, pure MgO at 60.30% (--ink); the careful runs (--ok) */
+    const X=rX(X1,x0),Y=G.Y,pure=+C.MgO.el.Mg.ps;
+    fade(g,p.cmp,()=>{const a=pct(diff(RUN1[1],RUN1[0]),diff(RUN1[2],RUN1[0])),b2=pct(diff(RUN2[1],RUN2[0]),diff(RUN2[2],RUN2[0]));
+      lab(g,'Careful runs',RX,46);row(g,[{s:a+'%',c:ok,px:36},{s:b2+'%',c:ok,px:36}],RX,100);last.chips.push(a+'%',b2+'%');
+      g.line(X(55),Y,X(65),Y,ink,5);for(let v=55;v<=65;v++)g.line(X(v),Y-(v%5?10:18),X(v),Y+(v%5?10:18),v%5?mu:ink,v%5?3:4);
+      say(g,'55%',X(55),Y+46,36,{align:'center',color:mu});say(g,'65%',X(65),Y+46,36,{align:'center',color:mu});
+      g.line(X(pure),Y-96,X(pure),Y+28,ink,4);say(g,'pure MgO '+C.MgO.el.Mg.ps+'%',X(pure),Y-116,36,{align:'center'});
+      const tri=(v,col)=>{const c=g.ctx,x=X(v);c.beginPath();c.moveTo(x,Y+10);c.lineTo(x-14,Y+44);c.lineTo(x+14,Y+44);c.closePath();c.fillStyle=col;c.fill()};
+      tri(+b2,ok);tri(+a,ok);say(g,b2+'%',X(+b2)-18,Y+70,36,{align:'right',color:ok});say(g,a+'%',X(+a)+18,Y+70,36,{align:'left',color:ok});last.texts.push('ruler 55% to 65%, pure MgO '+C.MgO.el.Mg.ps+'%')});
+    fade(g,p.lo,()=>{const l=pct(FIN[0],FIN[1]),c=g.ctx,x=X(+l);c.beginPath();c.moveTo(x,Y-10);c.lineTo(x-14,Y-44);c.lineTo(x+14,Y-44);c.closePath();c.fillStyle=bad;c.fill();
+      say(g,l+'%',x-20,Y-40,36,{align:'right',color:bad});
+      lab(g,'Another group',RX,184);say(g,FIN[0]+' g ÷ '+FIN[1]+' g',RX,238,36);
+      const t='Too low: the product is too heavy.';say(g,t,W/2,Y+124,fitPx(g,t,W-40,40,36),{align:'center',color:bad});last.chips.push(l+'%');last.texts.push(FIN[0]+' g ÷ '+FIN[1]+' g',t)});
+  }
+  return D.canvasSim(host,{stages:keys,params,dur:{empty:600,ribbon:700,heat:900,cool:900,masses:700,percent:700,'run/readings':800,'run/product':700,'run/percent':700,compare:800,low:700},draw,
+    units:(p,I)=>{const W=I.w,H=I.h,out=[p.ht>.5?unit(8,8,W-16,G.BT+170,'heating'):unit(8,8,G.RX-24,G.BT+118,'the balance')];
+      if(p.cmp<.5)out.push(unit(G.RX-12,8,W-G.RX+4,Math.max(1,p.n)*118+20,'the readings'));
+      if(p.sb>.5&&p.cmp<.5)out.push(unit(8,G.y0-34,W-16,68,'first subtraction'),unit(8,G.y0+32,W-16,68,'second subtraction'));
+      if(p.pc>.5&&p.cmp<.5)out.push(unit(8,G.y0+98,W-16,136,'the percent'));
+      if(p.cmp>.5)out.push(unit(G.RX-12,8,W-G.RX+4,140,'careful runs'),unit(8,G.Y-140,W-16,236,'the percent ruler'));if(p.lo>.5)out.push(unit(G.RX-12,150,W-G.RX+4,120,'another group'),unit(8,G.Y+96,W-16,60,'too low'));return out},
+    meta:(p,s)=>{const R=p.run===1?RUN1:RUN2,q=PCR[s],mg=diff(R[1],R[0]),pr=diff(R[2],R[0]),cur=last.stage===s;return {stage:s,run:p.run,readings:q.cmp?null:R.slice(0,q.n),
+      magnesium:q.sb?mg:null,product:q.sb?pr:null,oxygen:diff(R[2],R[1]),percent:q.pc?pct(mg,pr):null,pure:C.MgO.el.Mg.ps,subtracted:!!q.sb,
+      compare:q.cmp?{runs:[pct(diff(RUN1[1],RUN1[0]),diff(RUN1[2],RUN1[0])),pct(diff(RUN2[1],RUN2[0]),diff(RUN2[2],RUN2[0]))],pure:C.MgO.el.Mg.ps,range:[55,65]}:null,
+      low:q.lo?{mg:FIN[0],product:FIN[1],percent:pct(FIN[0],FIN[1]),dir:'too low'}:null,uv:!!q.ht,lines:cur?last.lines:null,chips:cur?last.chips:null,texts:cur?last.texts:null,minShape:st.min}}});
+});
+
+/* =====================================================================================================================================
+   7. crucibleErrors: every error changes only the product's mass; the magnesium, weighed first, stays. The fraction magnesium ÷ product
+      × 100 drawn large; the denominator is a bar whose length is the product's mass; the result against pure MgO (60.30%). The runs are
+      the reading's simulated runs (badge "simulated runs").
+   stages: rule, smoke, water, brief, nitride, table */
+const ERR=['smoke','brief','nitride','water'],ERRT={smoke:'Smoke escapes',brief:'Heated too briefly',nitride:'Nitride forms',water:'Water absorbed'};
+D.sim('crucibleErrors',function(host){
+  const st=stats(),keys=['rule','smoke','water','brief','nitride','table'],params={};let last={};
+  keys.forEach(s=>{const run=s==='table'||s==='rule'?'careful':s;params[s]={s,run,prod:RUNS[run].prod,sm:+(s==='smoke'),wa:+(s==='water'),br:+(s==='brief'),ni:+(s==='nitride'),tb:+(s==='table')}});
+  const PXG=1100; // px per gram of product: 0.403 g → 443 px
+  function draw(g,p,I){st.reset();panel(g,I);const W=I.w,H=I.h,x0=16,X1=W-16,ink=g.c('ink'),warm=g.c('warm'),mu=g.c('muted'),ok=g.c('ok'),bad=g.c('bad'),c=g.ctx;
+    const run=RUNS[p.run],care=RUNS.careful,col=run.dir==='careful'?ok:bad;last={stage:p.s,chips:[],texts:[],rows:[]};
+    say(g,'magnesium ÷ product × 100',x0,38,40);
+    /* numerator: the magnesium, weighed first (locked) */
+    const ny=112,nc=chip(g,'Mg '+MODEL.mg+' g',x0,ny,warm,{px:40,align:'left'}),lx=nc.x1+26;
+    g.rrect(lx,ny-12,56,44,8,g.c('muted'),ink,3);c.beginPath();c.arc(lx+28,ny-12,17,Math.PI,0);c.lineWidth=7;c.strokeStyle=ink;c.stroke();st.add(64);
+    lab(g,'weighed first',lx+74,ny);last.chips.push('Mg '+MODEL.mg+' g','weighed first');
+    const fy=166,fx1=x0+Math.round(PXG*.475);g.line(x0,fy,fx1,fy,ink,5);
+    /* denominator: the product's mass as a bar; the careful length dashed */
+    const by=184,bl=PXG*p.prod/1000,cl=PXG*care.prod/1000;
+    c.save();c.setLineDash([10,8]);c.lineWidth=3;c.strokeStyle=mu;c.strokeRect(x0,by,cl,66);c.restore();
+    g.rrect(x0,by,bl,66,12,D.mix(warm,g.c('card'),.8),warm,3);st.add(66);chip(g,run.prods+' g',x0+bl-12,by+33,warm,{px:36,align:'right'});lab(g,'product',x0+14,by+33,{color:ink});last.chips.push(run.prods+' g');
+    /* × 100 = the result; an arrow for too high or too low */
+    const rx=fx1+24;say(g,'× 100 =',rx,fy,40);chip(g,run.pcts+'%',rx,fy+70,col,{px:44,align:'left'});last.chips.push(run.pcts+'%');
+    fade(g,run.dir==='careful'?0:1,()=>{const up=run.dir==='too high',ax=rx+18,ay=fy+146;c.beginPath();if(up){c.moveTo(ax,ay-32);c.lineTo(ax-20,ay);c.lineTo(ax+20,ay)}else{c.moveTo(ax,ay+32);c.lineTo(ax-20,ay);c.lineTo(ax+20,ay)}
+      c.closePath();c.fillStyle=bad;c.fill();g.line(ax,up?ay:ay-30,ax,up?ay+30:ay,bad,8);say(g,run.dir,ax+32,ay,36,{color:bad});st.add(62);last.texts.push(run.dir)});
+    /* the short percent ruler, pure MgO at 60.30% */
+    const r0=x0+30,r1=X1-30,Y=398,lo=56,hi=67,X=v=>r0+(v-lo)/(hi-lo)*(r1-r0),pure=+C.MgO.el.Mg.ps,v=run.pct/10;
+    fade(g,1-p.tb,()=>{g.line(r0,Y,r1,Y,ink,5);for(let t=lo;t<=hi;t++)g.line(X(t),Y-10,X(t),Y+10,mu,3);say(g,lo+'%',X(lo),Y+42,36,{align:'center',color:mu});say(g,hi+'%',X(hi),Y+42,36,{align:'center',color:mu});
+      g.line(X(pure),Y-66,X(pure),Y+20,ink,4);say(g,'pure MgO '+C.MgO.el.Mg.ps+'%',X(pure),Y-86,36,{align:'center'});
+      c.beginPath();c.moveTo(X(v),Y+8);c.lineTo(X(v)-14,Y+42);c.lineTo(X(v)+14,Y+42);c.closePath();c.fillStyle=col;c.fill();
+      if(Math.abs(v-pure)>.5)say(g,run.pcts+'%',X(v),Y+70,36,{align:'center',color:col});last.texts.push('ruler '+lo+'% to '+hi+'%')});
+    /* the crucible icon and what went wrong; the badge "simulated runs" */
+    fade(g,1-p.tb,()=>{const cx=110,base=H-40,h=104,tw=136,bw=88,por=D.mix('#f5f2ea',g.c('card'),.1),cup=()=>{c.beginPath();c.moveTo(cx-tw/2,base-h);c.lineTo(cx+tw/2,base-h);c.lineTo(cx+bw/2,base);c.lineTo(cx-bw/2,base);c.closePath()};
+      cup();c.fillStyle=por;c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();st.add(88);
+      c.save();cup();c.clip();c.fillStyle='#ffffff';c.beginPath();c.ellipse(cx,base-16,42,20,0,0,7);c.fill();
+      if(p.br>.01){c.globalAlpha*=p.br;c.strokeStyle='#8f969c';c.lineWidth=6;c.beginPath();for(let t=0;t<=1;t+=.02){const x=cx-32+t*64,y=base-42+Math.sin(t*Math.PI*8)*12;t?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+      c.restore();c.save();if(p.ni>.01){c.globalAlpha*=p.ni;c.fillStyle='#c8d23a';c.beginPath();c.ellipse(cx+14,base-22,28,12,0,0,7);c.fill()}c.restore();
+      const tx=cx+tw/2+36,ty=base-h/2;
+      fade(g,p.sm,()=>{c.strokeStyle=D.mix(g.c('muted'),g.c('card'),.2);c.lineWidth=7;for(let j=0;j<3;j++){c.beginPath();c.moveTo(cx-30+j*30,base-h-8);c.bezierCurveTo(cx-58+j*30,base-h-40,cx+j*30,base-h-56,cx-30+j*30,base-h-88);c.stroke()}
+        say(g,'MgO smoke',tx,ty,40);last.texts.push('MgO smoke')});
+      fade(g,p.wa,()=>{c.fillStyle=D.mix(g.c('an'),g.c('card'),.2);[[-26,-140],[16,-124],[48,-150]].forEach(([dx,dy])=>{const x=cx+dx,y=base+dy;c.beginPath();c.moveTo(x,y-18);c.quadraticCurveTo(x+14,y+4,x,y+10);c.quadraticCurveTo(x-14,y+4,x,y-18);c.fill()});
+        say(g,'water from the air',tx,ty,40);last.texts.push('water from the air')});
+      fade(g,p.br,()=>{say(g,'magnesium left over',tx,ty,40);last.texts.push('magnesium left over')});
+      fade(g,p.ni,()=>{const t='Mg_3N_2: '+C.Mg3N2.el.Mg.ps+'% Mg';say(g,t,tx,ty,40);last.texts.push(uni(t))});
+      tag(g,'simulated runs',X1,H-38,{align:'right'});last.texts.push('simulated runs')});
+    /* the table: each error, the product, the percent */
+    fade(g,p.tb,()=>{const y0=332,cw=[300,180,180],cx=[x0+16,x0+16+cw[0]+20,x0+16+cw[0]+cw[1]+40];lab(g,'Error',cx[0],y0);lab(g,'Product',cx[1],y0);lab(g,'Percent',cx[2],y0);
+      ERR.forEach((k,i)=>{const r=RUNS[k],y=y0+40+i*74,light=r.prod<RUNS.careful.prod;g.rrect(x0,y,X1-x0,64,14,g.c('card'),g.c('line'),2);
+        say(g,ERRT[k],cx[0],y+33,fitPx(g,ERRT[k],cw[0],40,36));say(g,light?'too light':'too heavy',cx[1],y+33,36,{color:ink});say(g,r.dir,cx[2],y+33,36,{color:bad});last.rows.push(ERRT[k]+': '+(light?'too light':'too heavy')+', '+r.dir)})});
+  }
+  return D.canvasSim(host,{stages:keys,params,dur:800,draw,
+    units:(p,I)=>{const W=I.w,H=I.h,out=[unit(8,72,W-16,190,'the fraction'),unit(8,176,W*.64,84,'the product bar'),unit(W*.64,130,W*.36-8,210,'the result')];
+      if(p.tb>.5)ERR.forEach((k,i)=>out.push(unit(8,368+i*74,W-16,68,ERRT[k])));else out.push(unit(8,316,W-16,180,'the percent ruler'),unit(8,H-230,W-16,222,'the crucible'));return out},
+    meta:(p,s)=>{const r=RUNS[p.run],cur=last.stage===s;return {stage:s,mg:MODEL.mg,locked:true,run:p.run,product:r.prods,percent:r.pcts,dir:r.dir,pure:C.MgO.el.Mg.ps,simulated:true,
+      runs:Object.fromEntries(Object.entries(RUNS).map(([k,v])=>[k,{product:v.prods,final:v.final,percent:v.pcts,dir:v.dir}])),barPx:Math.round(PXG*r.prod/1000),careBarPx:Math.round(PXG*RUNS.careful.prod/1000),
+      nitride:C.Mg3N2.el.Mg.ps,table:s==='table'?(cur?last.rows:null):null,chips:cur?last.chips:null,texts:cur?last.texts:null,minShape:st.min}}});
+});
+})();
+</script>

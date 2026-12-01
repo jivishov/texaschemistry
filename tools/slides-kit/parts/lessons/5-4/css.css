@@ -1,0 +1,70 @@
+/* ===== Lesson 5.4 deck only (inserted into the shared head at build time); rules copied from parts/lessons/5-1/css.css where they exist ===== */
+/* the hook's two balls (plan section 3): ping-pong orange and golf-ball white, never a quantity color; both themes */
+:root{--ball-pp:#f07a1f;--ball-golf:#ffffff}
+:root[data-theme="dark"]{--ball-pp:#ff8a33;--ball-golf:#f4f4f4}
+/* dark theme: the shared dark --e is amber-yellow like --warm, so the particle color gets its own violet (as css-51, review 02 F2) */
+:root[data-theme="dark"]{--e:#cc99ff}
+/* the picture with its caption under it (slides 7 and 20) */
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2}
+/* Unit 5 color code: the legend swatches and the quantity chips (grams --warm, moles --accent, particles --e) */
+.i-g{background:var(--warm)}.i-mol{background:var(--accent)}.i-n{background:var(--e)}.i-atom{background:#e3332a;color:#ffffff!important}
+.chip.g{color:var(--warm);border-color:var(--warm)}.chip.mol{color:var(--accent);border-color:var(--accent)}.chip.n{color:var(--e);border-color:var(--e)}
+/* slide 20 (t-example): the picture and the column share the width, so the caption under the picture is one line */
+.t-example.half>.body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+/* slide 13: the wide slide; its band holds one caption line, the rule card or (taller, .chk) the check; the check's question across the
+   band, its stacked options on the left and its answer and feedback lines on the right */
+.ptrow{height:150px}
+.ptrow.chk{height:330px}
+.ptrow .card.rule{padding:10px 30px}
+.ptrow .stack>.blk:not(.on){display:none}   /* hidden rows take no room, so the band is the row on screen */
+.ptrow .checkrow .q{font-size:40px}
+#s13-check{grid-template-columns:minmax(0,1fr) 430px;grid-template-areas:"q q" "o a";column-gap:28px;row-gap:10px;justify-items:stretch;align-items:center;width:100%}
+#s13-check .q{grid-area:q;text-align:center}
+#s13-check .opts{grid-area:o}
+#s13-check .opts .opt{font-size:40px}
+#s13-check .af{grid-area:a;justify-items:start}
+#s13-check .ans,#s13-check .fb{font-size:36px}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option: keep that room free of the question line above (css-51) */
+.check .opts:not(.col1){margin-top:28px}.checkrow .opts:not(.col1){margin-top:20px}
+/* the icons' quantity strokes and fills (the Unit 5 code) */
+.f-warm{fill:var(--warm)}.k-warm{stroke:var(--warm)}
+/* slide 5: eight word cards in four rows; the icon digits stay at 34 px (100 px icon, 34-unit text), as css-51 */
+.wcard{grid-template-columns:100px minmax(0,1fr);padding:6px 16px}.wcard svg{width:100px;height:100px}.wcard .t{font-size:36px}.wcard .es{font-size:34px}.words{gap:10px}
+/* slide 4: each question card fills the row below the prompt (css-51) */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+/* stacked options of a check inside an accumulating column: 40 px, so the card fits the column (css-51) */
+.acc .check .opts.col1 .opt{font-size:40px}.acc .check .q{font-size:40px}
+/* slide 14: the summary table fills its row; the thread line and the write step share the row below (css-51's .s3 rules); a narrower
+   row-name column and 34 px cells, so every cell holds its two lines */
+.t-summary.tfill>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.tfill .g3{grid-template-columns:150px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto repeat(3,minmax(0,1fr));align-items:stretch;height:100%}
+.tfill .g3 .rh{align-self:center}.tfill .g3 .cell{display:grid;align-content:center;font-size:34px;padding:6px 8px}
+.tfill .g3 .colh svg{width:110px;height:64px}.tfill .g3 .colh p{font-size:40px}
+.tfill .acc.s3b{gap:12px}.tfill .qrow .frames li{font-size:36px}
+/* slide 20: the you-do table */
+.tbl .why{font-size:34px;color:var(--muted)}.tbl.compact td{padding:4px 18px}.tbl.yd td{font-size:34px;line-height:1.1;padding:2px 14px}.tbl.yd td:first-child{width:52%}
+/* the you-do rows re-flow (zoom) as table rows: each cell's text is an inline block with a measure, so a zoomed row keeps to the slide's margins */
+.tbl.yd td>span{display:inline-block;max-width:12em}.tbl.yd td>span.yq{max-width:16em}
+/* slide 25: the two-sentence driving question stays on screen while students write; the exit ticket a little tighter (css-51) */
+.t-exit .dq p:not(.tag){font-size:36px}
+.t-exit .phaseB{gap:12px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:4px 6px}
+.t-exit .frames{font-size:34px}.t-exit .gap{width:3.4em}.t-exit .bank span{font-size:34px}
+/* slide 27: four mission cards */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:180px;height:180px}
+/* slide 3: once the driving question is up, the three cards keep their icon and name only (a finished card shrinks to its title) */
+.t-launch .trio.small .cap{display:none}.t-launch .trio.small .pcard{min-height:0}.t-launch .trio.small .pcard svg{width:176px;height:160px}
+/* slide 5: the eight word cards in two groups of four, each group filling the slide (two lines of term and Spanish, two of meaning) */
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr))}
+.t-words .wcard{grid-template-columns:120px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:120px;height:120px}
+.t-words .wcard .t{font-size:40px}.t-words .wcard .es{font-size:36px}.t-words .wcard .m{font-size:40px}
+/* checks in the accumulating column: a little less padding and 36 px row options, so the plan's one-row option lists stay in one row */
+.acc>.card.check{padding-left:22px;padding-right:22px}.acc .check .opts:not(.col1) .opt{font-size:36px}
+/* slide 18: the check with three long stacked options at 36 px, so the card and its answer line stay on the slide */
+#s18-check .q,#s18-check .opts.col1 .opt{font-size:36px}

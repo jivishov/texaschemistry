@@ -1,0 +1,837 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-hematite" viewBox="0 0 100 100"><path d="M6 60 18 28 44 12 70 18 92 38 90 72 62 90 26 86Z" fill="#8a3a28" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M44 12 50 44 92 38M50 44 26 86" fill="none" stroke="#b2604a" stroke-width="3"/><path d="M8 92h84" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-magnetite" viewBox="0 0 100 100"><path d="M8 54 22 22 50 10 78 22 94 48 84 80 52 92 20 84Z" fill="#2a2a2c" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M50 10 54 46 94 48M54 46 20 84" fill="none" stroke="#6b6b70" stroke-width="3"/><path d="M8 94h84" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-ironbar" viewBox="0 0 100 100"><path d="M8 76 22 36h56l14 40Z" class="f-metal k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M22 36 30 24h40l8 12" fill="none" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M8 88h84" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-pctcomp" viewBox="0 0 100 100"><rect x="6" y="34" width="40" height="32" fill="#50565c"/><rect x="46" y="34" width="10" height="32" fill="#f4f4f4"/><rect x="56" y="34" width="38" height="32" fill="#e3332a"/><rect x="6" y="34" width="88" height="32" rx="6" fill="none" class="k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-ldp" viewBox="0 0 100 100"><g><rect x="6" y="16" width="60" height="26" fill="#e3332a"/><rect x="66" y="16" width="28" height="26" fill="#f4f4f4"/><rect x="6" y="16" width="88" height="26" rx="6" fill="none" class="k-ink" stroke-width="4"/></g><g><rect x="6" y="58" width="60" height="26" fill="#e3332a"/><rect x="66" y="58" width="28" height="26" fill="#f4f4f4"/><rect x="6" y="58" width="88" height="26" rx="6" fill="none" class="k-ink" stroke-width="4"/></g></symbol>
+<symbol id="ic-molarmass" viewBox="0 0 100 100"><path d="M10 48h80l-10 16H20Z" class="f-metal k-ink" stroke-width="3" stroke-linejoin="round"/><path d="M50 64v12M28 80h44" class="k-ink" stroke-width="5" stroke-linecap="round"/><text x="50" y="36" text-anchor="middle" font-size="34" textLength="92" lengthAdjust="spacingAndGlyphs" class="f-warm">g/mol</text></symbol>
+<symbol id="ic-avgcell" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="10" class="f-card2 k-ink" stroke-width="4"/><text x="50" y="50" text-anchor="middle" font-size="44" class="f-ink">C</text><text x="50" y="86" text-anchor="middle" font-size="34" textLength="86" lengthAdjust="spacingAndGlyphs" class="f-warm">12.011</text></symbol>
+<symbol id="ic-formula" viewBox="0 0 100 100"><text x="2" y="62" font-size="40" class="f-ink">H</text><circle cx="48" cy="66" r="16" fill="none" class="k-ink" stroke-width="4"/><text x="48" y="78" text-anchor="middle" font-size="34" class="f-ink">2</text><text x="66" y="62" font-size="40" class="f-ink">O</text></symbol>
+<symbol id="ic-subscript" viewBox="0 0 100 100"><text x="4" y="66" font-size="62" class="f-ink">O</text><circle cx="72" cy="70" r="20" fill="none" class="k-ink" stroke-width="5"/><text x="72" y="82" text-anchor="middle" font-size="34" class="f-ink">2</text></symbol>
+<symbol id="ic-compound" viewBox="0 0 100 100"><path d="M34 50h32" class="k-ink" stroke-width="10" stroke-linecap="round"/><circle cx="28" cy="50" r="22" fill="#3fa34d" class="k-ink" stroke-width="3"/><circle cx="72" cy="50" r="22" fill="#e3332a" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-funit" viewBox="0 0 100 100"><circle cx="30" cy="52" r="22" class="f-cat"/><circle cx="68" cy="52" r="30" class="f-an"/><path d="M20 52h20M30 42v20M56 52h24" class="k-on" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="ic-tray" viewBox="0 0 100 100"><rect x="4" y="22" width="92" height="56" rx="12" class="f-card2 k-ink" stroke-width="3"/><circle cx="24" cy="50" r="15" fill="#f4f4f4" class="k-ink" stroke-width="3"/><circle cx="52" cy="50" r="15" fill="#f4f4f4" class="k-ink" stroke-width="3"/><circle cx="78" cy="50" r="15" fill="#e3332a" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-sample" viewBox="0 0 100 100"><path d="M10 52C20 18 80 18 90 52Z" fill="#8a3a28" class="k-ink" stroke-width="3"/><rect x="6" y="64" width="88" height="24" rx="6" class="f-card2"/><rect x="6" y="64" width="62" height="24" fill="#a8692b"/><rect x="6" y="64" width="88" height="24" rx="6" fill="none" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-twin" viewBox="0 0 100 100"><rect x="6" y="18" width="10" height="24" fill="#f4f4f4"/><rect x="16" y="18" width="78" height="24" fill="#e3332a"/><rect x="6" y="18" width="88" height="24" rx="6" fill="none" class="k-warm" stroke-width="5"/><rect x="6" y="58" width="58" height="24" fill="#f4f4f4"/><rect x="64" y="58" width="30" height="24" fill="#e3332a"/><rect x="6" y="58" width="88" height="24" rx="6" fill="none" class="k-e" stroke-width="5"/></symbol>
+<symbol id="ic-crucible" viewBox="0 0 100 100"><path d="M20 30h60L70 86H30Z" fill="#f5f2ea" class="k-ink" stroke-width="4" stroke-linejoin="round"/><ellipse cx="50" cy="24" rx="36" ry="8" fill="#f5f2ea" class="k-ink" stroke-width="4"/><ellipse cx="50" cy="76" rx="16" ry="6" fill="#ffffff" class="k-ink" stroke-width="2"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Percent composition" data-sec="Lesson 5.4" data-ref="Reading §5.4">
+  <h2>Percent composition</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>Which pure mineral holds more iron per kilogram: hematite, Fe₂O₃, or magnetite, Fe₃O₄? How can you find each element's share of a compound's mass?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Periods.</b> Two periods in the deck. The lesson map's third period is optional: students burn magnesium in the lab (the crucible of slides 16 and 17). <b>Safety for that lab</b> (the reading's line): burning magnesium emits ultraviolet light; hold the ribbon with tongs, do not look straight at it, and wear eye protection. <b>Simulated runs.</b> The crucible runs on slides 18 and 19 are simulated (the reading's model and data notes): 0.243 g of magnesium, each product rounded to the balance's 0.001 g. <b>Data and sources.</b> OpenStax Chemistry 2e, section 3.2; IUPAC CIAAW abridged atomic masses (H 1.008, C 12.011, N 14.007, O 15.999, Na 22.990, Mg 24.305, K 39.098, Ca 40.078, Fe 55.845, Cu 63.546, Cl 35.45, S 32.06); Royal Society of Chemistry, the change in mass when magnesium burns, and finding the formula of hydrated copper(II) sulfate; USGS iron ore statistics; Dietary Guidelines for Americans, 2025–2030; U.S. Food and Drug Administration (FDA), Sodium in Your Diet. Every percent and molar mass is computed from its formula with these masses. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="Count them, or weigh them?" data-sec="Hook" data-ref="Reading §5.4 opener">
+  <h2>Count them, or weigh them?</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="ballBag" aria-label="A mesh bag with two ping-pong balls and one golf ball; the share of the balls; the share of the mass on a pan balance."></div>
+    <div class="stack card band">
+      <p class="line" id="s02-l0">A bag of balls: two ping-pong balls and one golf ball.</p>
+      <p class="line" id="s02-l1" data-label="the count">Two of the three balls are ping-pong balls.</p>
+      <p class="line" id="s02-l2" data-label="predict">Predict: are the ping-pong balls two thirds of the mass?</p>
+      <p class="line" id="s02-l3" data-label="the balance">On a balance, one golf ball is heavier than both.</p>
+      <p class="line" id="s02-l4" data-label="the share of the mass">Most of the balls. Little of the mass.</p>
+      <p class="line" id="s02-l5" data-label="the thread">Don't count the pieces. Ask for the share of the mass.</p>
+    </div>
+  </div>
+  <aside class="notes">Narrative thread for 5.4: don't count the pieces, ask for the share of the mass. No chemistry yet and no numbers: the bar slice is an illustration. Slide 9 returns to the same picture with water: two light atoms and one heavy one.</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:bag",t:0.5,note:"A mesh bag with two ping-pong balls and one golf ball. If real balls are at hand, pass them around now."},
+    {show:"s02-l1",hide:"s02-l0",stage:"s02-sim:count",t:0.5,note:"Count together: two of the three balls are ping-pong balls, two of three."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:guess",t:0.5,note:"Prediction: are the ping-pong balls two thirds of the mass? Hands up for yes, then for no. Count the hands; do not judge. Listen for \"two of three, so two thirds\"."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:balance",t:0.5,note:"The pan balance: the one golf ball is heavier than both ping-pong balls; the beam tips toward it."},
+    {show:"s02-l4",hide:"s02-l3",stage:"s02-sim:share",t:0.25,note:"The share of the mass: the ping-pong balls are a thin slice. The slice is drawn, not measured (\"illustration\"). Compare with the hands raised."},
+    {show:"s02-l5",hide:"s02-l4",t:0.25,note:"The thread line. Students write it at the top of the page: don't count the pieces, ask for the share of the mass."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Two iron rocks" data-sec="Launch" data-ref="Reading §5.4 opener">
+  <h2>Two iron rocks</h2>
+  <div class="body">
+    <div class="trio" id="s03-trio">
+      <div class="card pcard slot"><div data-b="s03-hem" data-label="hematite"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a red-brown rock of hematite"><use href="#ic-hematite"/></svg><p class="nm lbl">hematite</p><p class="cap">Hematite, Fe<sub>2</sub>O<sub>3</sub>: only iron and oxygen.</p></div></div>
+      <div class="card pcard slot"><div data-b="s03-mag" data-label="magnetite"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a black rock of magnetite"><use href="#ic-magnetite"/></svg><p class="nm lbl">magnetite</p><p class="cap">Magnetite, Fe<sub>3</sub>O<sub>4</sub>: more of each atom.</p></div></div>
+      <div class="card pcard slot"><div data-b="s03-bar" data-label="iron"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a bar of iron"><use href="#ic-ironbar"/></svg><p class="nm lbl">iron</p><p class="cap">Iron is made from ores like these. Most U.S. ore comes from Minnesota and Michigan.</p></div></div>
+    </div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>Which pure mineral holds more iron per kilogram: hematite, Fe₂O₃, or magnetite, Fe₃O₄? How can you find each element's share of a compound's mass?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think <span class="gap"></span> holds more iron, because <span class="gap"></span>.</li></ol><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener: hematite, Fe₂O₃, and magnetite, Fe₃O₄, are most of the iron ore mined in the United States; both contain only iron and oxygen; magnetite has more of each atom in its formula. The answer comes on slide 13 and again in the exit ticket.</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-hem",t:0.5,note:"Hematite, Fe₂O₃: a red-brown rock, only iron and oxygen."},
+    {show:"s03-mag",t:0.5,note:"Magnetite, Fe₃O₄: black, also only iron and oxygen, and more of each atom in its formula."},
+    {show:"s03-bar",t:0.5,note:"Iron is made from ores like these. Most U.S. iron ore comes from Minnesota and Michigan."},
+    {show:"s03-dq",cls:{"s03-trio": "small"},t:0.5,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1,note:"Sixty seconds with the starter. Collect two answers; do not correct yet. Listen for \"magnetite, it has more iron atoms\" (a count, not a share) and \"hematite, it has less oxygen\"."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §5.4 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="card prompt"><p>One finger for A, two for B, three for C.</p></div>
+    <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Two of water's three atoms are hydrogen. What share of its mass is hydrogen?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>about two thirds</span></li><li class="opt"><b>B</b><span>much less than two thirds</span></li><li class="opt"><b>C</b><span>exactly one half</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">How do you find the iron in 250.&nbsp;g of hematite (69.94% iron)?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>multiply 250.&nbsp;g by 0.6994</span></li><li class="opt"><b>B</b><span>divide 250.&nbsp;g by 0.6994</span></li><li class="opt"><b>C</b><span>multiply 250.&nbsp;g by 69.94</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Smoke escapes while magnesium burns. What happens to the percent of magnesium?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>too high</span></li><li class="opt"><b>B</b><span>too low</span></li><li class="opt"><b>C</b><span>no change</span></li></ol></div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 25 returns all three answers. The questions come from the reading's "Before you read" statements.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.75,note:"Count hands for A, B, C and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Many choose A: two of three atoms."},
+    {show:"s04-q2",hide:"s04-q1",t:0.5,note:"Count hands. Listen for \"divide\": the decimal is a part of the whole, so it multiplies."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. The common idea is \"too low\", because something was lost. Keep the counts for slide 25."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §5.4 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>5.4.1</b>find the percent of each element from a formula.</li>
+        <li><b>5.4.2</b>find an element's mass in a sample; tell mass percents from atom percents.</li>
+        <li><b>5.4.3</b>find percent composition from lab masses; judge errors as too high or low.</li></ul></div>
+      <div class="words" id="s05-wa" data-label="words 1 to 4">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: percent composition"><use href="#ic-pctcomp"/></svg><p class="t">percent composition <span class="es">(composición porcentual)</span></p><p class="m">each element's percent of a compound's mass</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: law of definite proportions"><use href="#ic-ldp"/></svg><p class="t">law of definite proportions <span class="es">(ley de las proporciones definidas)</span></p><p class="m">a compound always has the same percents by mass</p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: molar mass"><use href="#ic-molarmass"/></svg><p class="t">molar mass <span class="es">(masa molar)</span></p><p class="m">the mass of one mole, in g/mol</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: average atomic mass"><use href="#ic-avgcell"/></svg><p class="t">average atomic mass <span class="es">(masa atómica promedio)</span></p><p class="m">the table's mass of an element</p></div>
+      </div>
+      <div class="words" id="s05-wb" data-label="words 5 to 8">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: chemical formula"><use href="#ic-formula"/></svg><p class="t">chemical formula <span class="es">(fórmula química)</span></p><p class="m">which atoms, and how many of each</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: subscript"><use href="#ic-subscript"/></svg><p class="t">subscript <span class="es">(subíndice)</span></p><p class="m">the small number after a symbol</p></div>
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: compound"><use href="#ic-compound"/></svg><p class="t">compound <span class="es">(compuesto)</span></p><p class="m">elements joined in a fixed ratio</p></div>
+        <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: formula unit"><use href="#ic-funit"/></svg><p class="t">formula unit <span class="es">(unidad fórmula)</span></p><p class="m">one set of ions, such as one Na<sup>+</sup> and one Cl<sup>−</sup></p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-g">g</i>grams (mass)</span><span><i class="i-mol">mol</i>moles (amount)</span><span><i class="i-n">#</i>particles (number)</span><span><i class="i-cat">+</i>cation</span><span><i class="i-an">−</i>anion</span><span><i class="i-atom">O</i>atom (CPK color = element)</span></div>
+  </div>
+  <aside class="notes">Unit 5 color code (plan section 3), the same in every Unit 5 deck: grams amber, moles teal, particles violet; cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere. In this lesson a percent by mass is a share of mass, so it is amber; a percent of atoms is a share of a count, so it is violet; "1 mol of the compound" is teal. Spanish cognates from the unit glossary. The glossary's "hydrate" is Honors only and is not on this slide.</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.75,note:"Read the three targets. Students copy 5.4.1 to 5.4.3; they rate themselves on slide 26."},
+    {show:"s05-wa",hide:"s05-ican",t:0.75,note:"Choral reading: English term, then the Spanish cognate. Students add the words to the glossary with the icon. Stress: percent composition is always percent by mass; the law of definite proportions is from Unit 2; molar mass is Lesson 5.2's word."},
+    {show:"s05-wb",hide:"s05-wa",t:0.5,note:"The next four words, the same way: English, then Spanish. The subscript counts atoms; a formula unit is one set of ions."},
+    {show:"s05-leg",t:0.5,note:"Color code: grams amber, moles teal, particles violet; cation red with +, anion blue with −; atoms in CPK colors. Here amber also marks a percent by mass, violet a percent of atoms."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s06" data-period="1" data-title="Percent from a formula" data-sec="Percent from a formula" data-ref="Reading §5.4.1">
+  <h2>Percent from a formula</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="pctBuilder" aria-label="A water molecule; its atoms in a tray, one sphere per atom; the mass in 1 mol of water of each element, the molar mass, the division."></div>
+    <div class="col acc">
+      <div class="card" id="s06-c0" data-label="water"><p class="tag">Water</p><p>One water molecule: two H atoms, one O atom.</p></div>
+      <div class="card" id="s06-pred" data-label="predict"><p class="tag">Predict</p><p>Hydrogen is 2 of the 3 atoms. Is it more or less than half the mass?</p></div>
+      <div class="card" id="s06-c1" data-label="mass in 1 mol"><p class="tag">Mass in 1 mol</p><p>In 1 mol of water: 2 × 1.008 = 2.016&nbsp;g of H, 15.999&nbsp;g of O.</p></div>
+      <div class="card" id="s06-c2" data-label="add"><p class="tag">Add</p><p>Add them: the mass of 1 mol, 18.015&nbsp;g.</p></div>
+      <div class="card" id="s06-c3" data-label="divide"><p class="tag">Divide</p><p>2.016&nbsp;g ÷ 18.015&nbsp;g × 100 = 11.19% hydrogen.</p></div>
+      <div class="card" id="s06-c4" data-label="percent composition"><p class="tag">Percent composition</p><p>Oxygen is the other 88.81%. These shares are water's percent composition.</p></div>
+      <div class="card" id="s06-c5" data-label="do not round first"><p class="tag">Do not round first</p><p>Divide by the full sum, 18.015&nbsp;g. Rounding first can change the last digit.</p></div>
+      <div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p>Percent of an element = its mass in 1 mol of compound ÷ molar mass × 100.</p></div>
+      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Ammonia, NH<sub>3</sub>, is 17.031 g/mol. What percent of its mass is nitrogen?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s06-a" data-ok="1" data-fb="Nitrogen is 14.007 g of the 17.031 g: 82.24%."><b>A</b><span>82.24%</span></li><li class="opt" id="s06-b" data-ok="0" data-fb="One atom of four is a percent of atoms. Use masses."><b>B</b><span>25.00%</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="17.76% is hydrogen&#x27;s share: 3.024 ÷ 17.031 × 100."><b>C</b><span>17.76%</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">A. 14.007 ÷ 17.031 × 100 = 82.24%. Nitrogen outweighs three H atoms.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's Watch (water) and Finish it (ammonia, NH₃, most of the world's nitrogen fertilizers). Each percent uses the unrounded molar mass, the plain sum of the atom masses: 15.999 ÷ 18.02 would give 88.79%. The tray draws every atom the same size: it is a count, not a size model ("atoms, counted (not to scale)").</aside>
+  <script>Deck.frames('s06',[
+    {show:"s06-c0",stage:"s06-sim:H2O/atoms",focus:"s06-sim",t:0.25,note:"One water molecule in ball and stick (CPK colors, the shared geometry): two H atoms, one O atom."},
+    {show:"s06-pred",stage:"s06-sim:H2O/atoms",t:0.5,note:"Prediction: hydrogen is 2 of the 3 atoms. More or less than half the mass? Hands up for \"more\", then \"less\". The answer, much less than half (11.19%), comes in three presses; slide 9 explains why."},
+    {show:"s06-c1",hide:["s06-c0", "s06-pred"],stage:"s06-sim:H2O/masses",t:0.25,note:"The atoms slide into the tray: one row per element. In 1 mol of water: 2 × 1.008 = 2.016 g of H and 15.999 g of O. Say \"1 mol of compound\", the whole water, not one mole of hydrogen."},
+    {show:"s06-c2",stage:"s06-sim:H2O/sum",t:0.25,note:"Add them: 18.015 g, the mass of 1 mol of water, its molar mass (Lesson 5.2). Ask for the units written."},
+    {show:"s06-c3",stage:"s06-sim:H2O/divide",t:0.25,note:"2.016 g ÷ 18.015 g × 100 = 11.19%. Read ÷ as \"divided by\". Misconception: \"divide by the number of atoms\" (2 of 3 gives 66.67%, a percent of atoms)."},
+    {show:"s06-c4",hide:["s06-c1", "s06-c2"],stage:"s06-sim:H2O/all",t:0.25,note:"Oxygen is the other 88.81%; 11.19 + 88.81 = 100.00%. Name the term once: these shares are water's percent composition."},
+    {show:"s06-c5",hide:"s06-c3",t:0.25,note:"Divide by the full sum, 18.015 g, not a rounded 18.02 g: rounding first can change the last digit (15.999 ÷ 18.02 gives 88.79%)."},
+    {show:"s06-rule",hide:"s06-c4",t:1,note:"Students copy the rule card (reading §5.4.1). Misconception \"divide by the sum of every atomic mass\" (s1): use only the atoms in the formula, each times its subscript. The r2 error counts one hydrogen atom: 1.008 ÷ 18.015 = 5.60%."},
+    {show:"s06-check",hide:["s06-c5", "s06-rule"],stage:"s06-sim:NH3/masses",t:1,note:"Hands up for A, B or C. The animation shows ammonia's tray, its masses and its molar mass, 17.031 g; no percent is drawn."},
+    {show:"s06-ans",stage:"s06-sim:NH3/result",cls:{"s06-a": "right", "s06-check": "done"},t:0.5,note:"A is right: 14.007 ÷ 17.031 × 100 = 82.24%; nitrogen is far heavier than three hydrogen atoms. B (25.00%): one atom of four is a percent of atoms; use masses. C (17.76%): that is hydrogen's share, 3.024 ÷ 17.031 × 100."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s07" data-period="1" data-title="Count every atom" data-sec="Percent from a formula" data-ref="Reading §5.4.1">
+  <h2>Count every atom</h2>
+  <div class="body">
+    <div class="leftcol"><div class="sim" id="s07-sim" data-sim="pctBuilder" aria-label="The atom tray of calcium carbonate: one Ca, one C, three O; the subscript multiplies; each element's share."></div><p class="simcap blk" id="s07-cap" data-zoom="caption">Atom colors show the element, not the charge.</p></div>
+    <div class="col acc">
+      <div class="card" id="s07-c0" data-label="calcium carbonate"><p class="tag">Calcium carbonate</p><p>Calcium carbonate, CaCO<sub>3</sub>: one Ca, one C and three O.</p></div>
+      <div class="card" id="s07-pred" data-label="predict"><p class="tag">Predict</p><p>Calcium is the heaviest atom. Does it have the largest share?</p></div>
+      <div class="card" id="s07-c1" data-label="the subscript"><p class="tag">The subscript</p><p>The subscript multiplies: 3 × 15.999 = 47.997&nbsp;g of O.</p></div>
+      <div class="card" id="s07-c2" data-label="divide"><p class="tag">Divide</p><p>Divide each mass by the molar mass, 100.086&nbsp;g.</p></div>
+      <div class="card" id="s07-c3" data-label="the shares"><p class="tag">The shares</p><p>Ca 40.04%, C 12.00%, O 47.96%. Three O atoms win.</p></div>
+      <div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p>Multiply each atomic mass by its subscript. Then divide by the molar mass.</p></div>
+      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Urea, CH<sub>4</sub>N<sub>2</sub>O (60.06 g/mol), is a fertilizer. What percent of its mass is nitrogen?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s07-a" data-ok="1" data-fb="Two nitrogen atoms make 28.014 g of the 60.056 g."><b>A</b><span>46.65%</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="That counts one nitrogen atom. Urea has two."><b>B</b><span>23.32%</span></li><li class="opt" id="s07-c" data-ok="0" data-fb="Two atoms of eight is a percent of atoms. Use masses."><b>C</b><span>25.00%</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">A. Two N atoms: 28.014&nbsp;g. 28.014 ÷ 60.056 × 100 = 46.65%.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's table carries calcium carbonate (CaCO₃, 100.09 g/mol: Ca 40.04%, C 12.00%, O 47.96%). Its formula unit is drawn as atoms in a tray, so the caption says that atom colors show the element. Urea is also written CO(NH₂)₂ (the blueprint's form; the parenthesis multiplies, Lesson 5.2). Slide 11 weighs the nitrogen in a bag of it.</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-c0", "s07-cap"],stage:"s07-sim:CaCO3/atoms",focus:"s07-sim",t:0.25,note:"Calcium carbonate, CaCO₃: one Ca, one C and three O. Read the caption: atom colors show the element, not the charge. The tray is a count, so every atom is one size."},
+    {show:"s07-pred",stage:"s07-sim:CaCO3/atoms",t:0.5,note:"Prediction: calcium is the heaviest atom. Does it have the largest share? Hands up. Listen for \"yes, the heaviest atom wins\"."},
+    {show:"s07-c1",hide:["s07-c0", "s07-pred"],stage:"s07-sim:CaCO3/masses",t:0.25,note:"The subscript multiplies: 3 × 15.999 = 47.997 g of O in 1 mol of CaCO₃. Misconception: \"count each element once, whatever its subscript\"."},
+    {show:"s07-c2",stage:"s07-sim:CaCO3/divide",t:0.25,note:"Divide each mass by the molar mass, 100.086 g: 40.04% Ca, 12.00% C, 47.96% O."},
+    {show:"s07-c3",hide:"s07-c1",stage:"s07-sim:CaCO3/all",t:0.25,note:"Three O atoms win: 47.96% O against 40.04% Ca. The answer to the prediction is no."},
+    {show:"s07-rule",hide:"s07-c2",t:1,note:"Students copy the rule card (reading §5.4.1: count the atoms with the subscripts, just as for molar mass)."},
+    {show:"s07-check",hide:["s07-c3", "s07-rule"],stage:"s07-sim:urea/atoms",t:1,note:"Hands up for A, B or C. The tray shows urea with the N row ringed 2 and its molar mass, 60.056 g; no percent is drawn."},
+    {show:"s07-ans",stage:"s07-sim:urea/result",cls:{"s07-a": "right", "s07-check": "done"},t:0.5,note:"A is right: two N atoms make 28.014 g; 28.014 ÷ 60.056 × 100 = 46.65%. B (23.32%): that counts one nitrogen atom; urea has two. C (25.00%): two atoms of eight is a percent of atoms; use masses."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s08" data-period="1" data-title="Adding up to 100 percent" data-sec="Percent from a formula" data-ref="Reading §5.4.1">
+  <h2>Adding up to 100 percent</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="pctBar" aria-label="The mass-share bar of water from a glacier and of water made in a lab; then four compounds, each adding up to 100%."></div>
+    <div class="col acc">
+      <div class="card" id="s08-c0" data-label="a glacier"><p class="tag">A glacier</p><p>Water from a glacier is 11.19% hydrogen by mass.</p></div>
+      <div class="card" id="s08-pred" data-label="predict"><p class="tag">Predict</p><p>Water made in a lab: the same percent, or different?</p></div>
+      <div class="card" id="s08-c1" data-label="a lab"><p class="tag">A lab</p><p>Lab water is 11.19% hydrogen too. Every pure sample matches.</p></div>
+      <div class="card" id="s08-c2" data-label="the law"><p class="tag">The law</p><p>Law of definite proportions (Unit 2): one compound, the same percents by mass.</p></div>
+      <div class="card" id="s08-c3" data-label="totals"><p class="tag">Totals</p><p>Four compounds. Each total is 100%, apart from rounding.</p></div>
+      <div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p>The percents of all the elements add up to 100%, apart from rounding.</p></div>
+      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">One compound's percents add up to 112%. What does that show?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s08-a" data-ok="1" data-fb="Right. Divide each element by the whole compound&#x27;s molar mass."><b>A</b><span>A mistake: the total must be 100%, apart from rounding.</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="A formula describes the pure compound. 112% is a math error."><b>B</b><span>The compound is impure.</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="Each element appears once, with its total mass. 112% is a math error."><b>C</b><span>Some elements count twice.</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">A. A total far from 100% means a mistake.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's table: water 11.19% H, 88.81% O; carbon dioxide 27.29% C, 72.71% O; calcium carbonate 40.04% Ca, 12.00% C, 47.96% O; baking soda 27.37% Na, 1.20% H, 14.30% C, 57.14% O, a total of 100.01%. A total of 99.99% or 100.01% is fine: each value was rounded. <b>Honors:</b> the hydrate is in the notes of slide 16.</aside>
+  <script>Deck.frames('s08',[
+    {show:"s08-c0",stage:"s08-sim:H2O/glacier",focus:"s08-sim",t:0.25,note:"Water from a glacier: 11.19% hydrogen by mass, 88.81% oxygen."},
+    {show:"s08-pred",stage:"s08-sim:H2O/glacier",t:0.25,note:"Prediction: water made in a lab, the same percent or different? Hands up. Listen for \"lab water is purer, so different\"."},
+    {show:"s08-c1",hide:["s08-c0", "s08-pred"],stage:"s08-sim:H2O/lab",t:0.25,note:"Lab water: the same bar, aligned under the first. Every pure sample of a compound has the same percent composition."},
+    {show:"s08-c2",t:0.25,note:"The law of definite proportions from Unit 2: one compound, the same percents by mass, whatever its source."},
+    {show:"s08-c3",hide:"s08-c1",stage:"s08-sim:sums",t:0.25,note:"Four compounds from the reading's table. Each total is 100%, apart from rounding: baking soda adds up to 100.01%."},
+    {show:"s08-rule",hide:"s08-c2",t:1,note:"Students copy the rule card. Misconception: \"percentages that do not add to exactly 100 show a mistake\"; 99.99% and 100.01% are rounding."},
+    {show:"s08-check",hide:["s08-c3", "s08-rule"],stage:"s08-sim:sums",t:1,note:"Hands up for A, B or C. The four bars and their totals stay on screen."},
+    {show:"s08-ans",cls:{"s08-a": "right", "s08-check": "done"},t:0.25,note:"A is right: a total far from 100% means a mistake, most often an element divided by the wrong molar mass or a subscript left out; check the molar mass. B (impure): a formula describes the pure compound; 112% is a math error. C (some elements count twice): each element appears once, with its total mass; 112% is a math error."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s09" data-period="1" data-title="Mass, not atoms" data-sec="Mass and atoms" data-ref="Reading §5.4.2">
+  <h2>Mass, not atoms</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="pctBar" aria-label="Water's percent of atoms and percent by mass as two bars; an oxygen atom and a hydrogen atom; then carbon dioxide and hydrogen peroxide."></div>
+    <div class="col acc">
+      <div class="card" id="s09-c0" data-label="count the atoms"><p class="tag">Count the atoms</p><p>Count the atoms: hydrogen is 2 of 3, or 66.67%.</p></div>
+      <div class="card" id="s09-c1" data-label="by mass"><p class="tag">By mass</p><p>By mass, hydrogen is only 11.19%, as slide 6 found.</p></div>
+      <div class="card" id="s09-c2" data-label="why"><p class="tag">Why</p><p>An oxygen atom has nearly 16 times the mass of a hydrogen atom.</p></div>
+      <div class="card" id="s09-pred" data-label="predict"><p class="tag">Predict</p><p>Carbon dioxide, CO<sub>2</sub>: carbon is 1 of 3 atoms. Is it a third of the mass?</p></div>
+      <div class="card" id="s09-c3" data-label="carbon dioxide"><p class="tag">Carbon dioxide</p><p>By mass, carbon is 27.29%. C and O atoms are closer in mass.</p></div>
+      <div class="card" id="s09-c4" data-label="equal masses"><p class="tag">Equal masses</p><p>The two percents agree only when the atoms have equal masses.</p></div>
+      <div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p>Percent composition always means percent by mass. A light element can be many of the atoms but little of the mass.</p></div>
+      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Hydrogen peroxide, H<sub>2</sub>O<sub>2</sub>, has equal numbers of H and O atoms. What percent of its mass is oxygen?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s09-a" data-ok="1" data-fb="Oxygen atoms are heavy: 31.998 g of the 34.014 g."><b>A</b><span>94.07%</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="50.00% is a percent of atoms. An O atom is about 16 times heavier."><b>B</b><span>50.00%</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="88.81% is oxygen in water, H₂O, not in H₂O₂."><b>C</b><span>88.81%</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">A. 31.998&nbsp;g of O in 34.014&nbsp;g: 94.07%. Equal atoms, unequal mass.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The hook's balls again: most of the balls, little of the mass. Water's 66.67% against 11.19% recaps slide 6, so the prediction is on carbon dioxide (33.33% of the atoms; 27.29% by mass, the reading's table). "Nearly 16 times": 15.999 ÷ 1.008 = 15.87.</aside>
+  <script>Deck.frames('s09',[
+    {show:"s09-c0",stage:"s09-sim:H2O/atoms",focus:"s09-sim",t:0.25,note:"Count the atoms: hydrogen is 2 of water's 3 atoms, 66.67% of the atoms (the violet bar, a percent of atoms)."},
+    {show:"s09-c1",stage:"s09-sim:H2O/mass",t:0.25,note:"By mass, hydrogen is only 11.19% (the amber bar), as slide 6 found. Misconception: \"percent by mass is the percent of atoms\"."},
+    {show:"s09-c2",hide:["s09-c0", "s09-c1"],stage:"s09-sim:H2O/why",t:0.25,note:"Why: an oxygen atom has nearly 16 times the mass of a hydrogen atom (15.999 u ÷ 1.008 u = 15.87)."},
+    {show:"s09-pred",stage:"s09-sim:H2O/why",t:0.5,note:"Prediction: carbon dioxide, CO₂: carbon is 1 of 3 atoms. Is it a third of the mass? Hands up for \"a third\", \"more\", \"less\". No number for carbon dioxide is on screen yet."},
+    {show:"s09-c3",hide:["s09-c2", "s09-pred"],stage:"s09-sim:CO2",t:0.25,note:"By mass, carbon is 27.29%, not 33.33%. Carbon (12.011 u) and oxygen (15.999 u) are closer in mass than hydrogen and oxygen, so the two bars are closer."},
+    {show:"s09-c4",t:0.25,note:"The reading's sentence: the two percents agree only when the atoms have equal masses."},
+    {show:"s09-rule",hide:"s09-c3",t:1,note:"Students copy the rule card (reading §5.4.2)."},
+    {show:"s09-check",hide:["s09-c4", "s09-rule"],stage:"s09-sim:H2O2/atoms",t:1,note:"Hands up for A, B or C. The animation shows hydrogen peroxide's atoms bar, 50.00% each, and an empty mass bar with a \"?\"."},
+    {show:"s09-ans",stage:"s09-sim:H2O2/mass",cls:{"s09-a": "right", "s09-check": "done"},t:0.75,note:"A is right: 2 × 15.999 = 31.998 g of oxygen in 34.014 g: 94.07%; equal atoms, unequal mass. B (50.00%): that is a percent of atoms; an O atom is about 16 times heavier. C (88.81%): that is oxygen in water, H₂O, not in H₂O₂."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s10" data-period="1" data-title="Same ratio, same percents" data-sec="Mass and atoms" data-ref="Reading §5.4.2">
+  <h2>Same ratio, same percents</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="pctBar" aria-label="The two bars of formaldehyde and the two bars of glucose, the same lengths; their ratio of atoms."></div>
+    <div class="col acc">
+      <div class="card" id="s10-c0" data-label="formaldehyde"><p class="tag">Formaldehyde</p><p>Formaldehyde, CH<sub>2</sub>O: one C, two H, one O.</p></div>
+      <div class="card" id="s10-pred" data-label="predict"><p class="tag">Predict</p><p>Glucose, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, is a much bigger molecule. Will its percents differ?</p></div>
+      <div class="card" id="s10-c1" data-label="glucose"><p class="tag">Glucose</p><p>Glucose is 40.00% carbon by mass, the same as formaldehyde.</p></div>
+      <div class="card" id="s10-c2" data-label="the ratio"><p class="tag">The ratio</p><p>Both have the ratio 1 C : 2 H : 1 O.</p></div>
+      <div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p>Compounds with the same ratio of atoms have the same percent composition.</p></div>
+      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Glucose and formaldehyde are both 40.00% carbon. Why?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s10-a" data-ok="1" data-fb="Same ratio, so each element has the same share of the mass."><b>A</b><span>The same ratio of atoms, 1 C : 2 H : 1 O.</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="Glucose is 180.16 g/mol, formaldehyde 30.03 g/mol. Only the ratio matches."><b>B</b><span>The same molar mass.</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="Carbon dioxide is 27.29% carbon. The 1 : 2 : 1 ratio explains the match."><b>C</b><span>Every compound with oxygen is 40.00% carbon.</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">A. Glucose has the atoms of six CH<sub>2</sub>O units.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Formaldehyde, CH₂O, 30.03 g/mol, and glucose, C₆H₁₂O₆, 180.16 g/mol: both 40.00% C, 6.71% H, 53.28% O (a total of 99.99%). Lesson 5.5 uses this to work back from percents to formulas. Formaldehyde is a gas and glucose a solid: equal percents do not mean one substance (Lesson 5.5's misconception, notes only).</aside>
+  <script>Deck.frames('s10',[
+    {show:"s10-c0",stage:"s10-sim:CH2O",focus:"s10-sim",t:0.25,note:"Formaldehyde, CH₂O: one C, two H, one O. Its percent by mass and its percent of atoms."},
+    {show:"s10-pred",stage:"s10-sim:CH2O",t:0.25,note:"Prediction: glucose, C₆H₁₂O₆, is a much bigger molecule. Will its percents differ? Hands up. Listen for \"bigger molecule, more carbon\"."},
+    {show:"s10-c1",hide:["s10-c0", "s10-pred"],stage:"s10-sim:C6H12O6",t:0.25,note:"Glucose: 40.00% carbon by mass, the same as formaldehyde. The two pairs of bars have the same lengths."},
+    {show:"s10-c2",stage:"s10-sim:same",t:0.25,note:"Both have the ratio 1 C : 2 H : 1 O: glucose has the atoms of six CH₂O units."},
+    {show:"s10-rule",hide:"s10-c1",t:1,note:"Students copy the rule card. Lesson 5.5 uses this to work back from percents to formulas."},
+    {show:"s10-check",hide:["s10-c2", "s10-rule"],stage:"s10-sim:same",t:0.75,note:"Hands up for A, B or C. The two pairs of bars and the ratio stay on screen."},
+    {show:"s10-ans",cls:{"s10-a": "right", "s10-check": "done"},t:0.25,note:"A is right: the same ratio of atoms gives each element the same share of the mass. B (the same molar mass): glucose is 180.16 g/mol, formaldehyde 30.03 g/mol; only the ratio matches. C (every compound with oxygen): carbon dioxide is 27.29% carbon; the 1 : 2 : 1 ratio explains the match."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s11" data-period="1" data-title="The iron in a sample" data-sec="The element in a sample" data-ref="Reading §5.4.2">
+  <h2>The iron in a sample</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="elementMass" aria-label="100 g of hematite as a grid of 1 g squares; a 250. g sample on a scale, its bar, and the steps to the mass of iron."></div>
+    <div class="col acc">
+      <div class="card" id="s11-c0" data-label="100 g"><p class="tag">100 g</p><p>Hematite is 69.94% iron. Every 100&nbsp;g holds 69.94&nbsp;g of iron.</p></div>
+      <div class="card" id="s11-c1" data-label="the sample"><p class="tag">The sample</p><p>Now take 250.&nbsp;g of pure hematite, Fe<sub>2</sub>O<sub>3</sub>.</p></div>
+      <div class="card" id="s11-pred" data-label="predict"><p class="tag">Predict</p><p>Is the iron more or less than 250.&nbsp;g?</p></div>
+      <div class="card" id="s11-c2" data-label="the decimal"><p class="tag">The decimal</p><p>Change the percent to a decimal: 69.94 ÷ 100 = 0.6994.</p></div>
+      <div class="card" id="s11-c3" data-label="multiply"><p class="tag">Multiply</p><p>250.&nbsp;g × 0.6994 = 174.9&nbsp;g of iron.</p></div>
+      <div class="card" id="s11-c4" data-label="not divide"><p class="tag">Not divide</p><p>Dividing&nbsp;gives 357.4&nbsp;g, more than the sample. Impossible.</p></div>
+      <div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p>Mass of an element = mass of sample × (percent ÷ 100). The part is less than the whole.</p></div>
+      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">How many&nbsp;grams of nitrogen are in a 50.0&nbsp;g bag of pure urea (46.65% N)?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s11-a" data-ok="1" data-fb="Multiply by the decimal: 50.0 g × 0.4665 = 23.3 g."><b>A</b><span>23.3&nbsp;g</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="That divides by 0.4665. The nitrogen is part of the 50.0 g."><b>B</b><span>107&nbsp;g</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="That multiplies by 46.65. Change the percent to a decimal first."><b>C</b><span>2330&nbsp;g</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">A. 50.0&nbsp;g × 0.4665 = 23.3&nbsp;g. Less than the bag.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Percent composition works like a conversion factor: the hundred-gram grid is the factor 69.94 g of iron per 100 g of hematite. The point in "250. g" marks three significant figures, as the reading writes it. 250. g ÷ 0.6994 = 357.4 g is the wrong division, computed from the reading's data.</aside>
+  <script>Deck.frames('s11',[
+    {show:"s11-c0",stage:"s11-sim:Fe2O3/hundred",focus:"s11-sim",t:0.25,note:"100 g of hematite as 100 squares of 1 g: 69.94 squares are iron (69 whole and most of the 70th), 30.06 are oxygen. Every 100 g holds 69.94 g of iron."},
+    {show:"s11-c1",hide:"s11-c0",stage:"s11-sim:Fe2O3/sample",t:0.25,note:"Now 250. g of pure hematite on a scale; its bar shows the iron part, 69.94% of it."},
+    {show:"s11-pred",stage:"s11-sim:Fe2O3/sample",t:0.25,note:"Prediction: is the iron more or less than 250. g? Hands up. Listen for \"more\", from dividing by the percent."},
+    {show:"s11-c2",hide:["s11-c1", "s11-pred"],stage:"s11-sim:Fe2O3/decimal",t:0.25,note:"Change the percent to a decimal: 69.94% ÷ 100 = 0.6994."},
+    {show:"s11-c3",stage:"s11-sim:Fe2O3/multiply",t:0.25,note:"250. g × 0.6994 = 174.9 g of iron. Check: less than 250. g, a bit over two thirds of it."},
+    {show:"s11-c4",hide:"s11-c2",stage:"s11-sim:Fe2O3/wrong",t:0.25,note:"Misconception: \"divide by the percent\". 250. g ÷ 0.6994 = 357.4 g, more than the whole sample: impossible."},
+    {show:"s11-rule",hide:"s11-c3",t:1,note:"Students copy the rule card (reading §5.4.2). The part is less than the whole."},
+    {show:"s11-check",hide:["s11-c4", "s11-rule"],stage:"s11-sim:urea/given",t:1,note:"Hands up for A, B or C. The animation shows a 50.0 g bag of urea and its 46.65% N; no result is drawn."},
+    {show:"s11-ans",stage:"s11-sim:urea/result",cls:{"s11-a": "right", "s11-check": "done"},t:0.75,note:"A is right: 50.0 g × 0.4665 = 23.3 g of nitrogen, less than the bag. B (107 g): that divides by 0.4665; the nitrogen is part of the 50.0 g. C (2330 g): that multiplies by 46.65; change the percent to a decimal first."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s12" data-period="1" data-title="Salt and sodium" data-sec="The element in a sample" data-ref="Reading §5.4.2">
+  <h2>Salt and sodium</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="elementMass" aria-label="A level teaspoon of table salt; the sodium guideline; the sodium in 5.85 g of salt; then a calcium tablet."></div>
+    <div class="col acc">
+      <div class="card" id="s12-c0" data-label="a teaspoon"><p class="tag">A teaspoon</p><p>A level teaspoon holds about 6&nbsp;g of table salt, NaCl.</p></div>
+      <div class="card" id="s12-c1" data-label="the guideline"><p class="tag">The guideline</p><p>Ages 14 and up: less than 2,300&nbsp;mg of sodium a day.</p></div>
+      <div class="card" id="s12-pred" data-label="predict"><p class="tag">Predict</p><p>The FDA calls that about one teaspoon of salt. Is it right?</p></div>
+      <div class="card" id="s12-c2" data-label="the check"><p class="tag">The check</p><p>Salt is 39.34% sodium. 5.85&nbsp;g of salt × 0.3934 = 2.30&nbsp;g of sodium.</p></div>
+      <div class="card" id="s12-c3" data-label="a little less"><p class="tag">A little less</p><p>2.30&nbsp;g is 2,300&nbsp;mg. And 5.85&nbsp;g is a little less than a teaspoon.</p></div>
+      <div class="card" id="s12-c4" data-label="rounded"><p class="tag">Rounded</p><p>So 'one teaspoon' is a rounded figure.</p></div>
+      <div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Rule</p><p>Health guidelines use the same factor: sample mass × percent as a decimal.</p></div>
+      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">A tablet holds 500.&nbsp;mg of calcium carbonate, CaCO<sub>3</sub> (40.04% Ca). How many&nbsp;mg of calcium?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s12-a" data-ok="1" data-fb="500. mg × 0.4004 = 200. mg of calcium."><b>A</b><span>200.&nbsp;mg</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="500. mg is the compound. Calcium is only part of it."><b>B</b><span>500.&nbsp;mg</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="100. mg uses one atom of five, a percent of atoms. Use 40.04%."><b>C</b><span>100.&nbsp;mg</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">A. 500.&nbsp;mg × 0.4004 = 200.&nbsp;mg. The label&nbsp;gives the compound.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's health example: table salt, NaCl, is 39.34% sodium; the Dietary Guidelines for Americans (2025–2030) advise everyone 14 and older to eat less than 2,300 mg of sodium a day; the FDA calls that about one teaspoon of table salt. 5.85 g is the salt that holds 2,300 mg of sodium; the reading's check starts from it (finding it means dividing, which this deck does not teach, so say it in words). Health advice stays the reading's, no more. The calcium tablet is the reading's On your own.</aside>
+  <script>Deck.frames('s12',[
+    {show:"s12-c0",stage:"s12-sim:NaCl/spoon",focus:"s12-sim",t:0.25,note:"A level teaspoon holds about 6 g of table salt, NaCl."},
+    {show:"s12-c1",stage:"s12-sim:NaCl/limit",t:0.25,note:"The Dietary Guidelines for Americans: ages 14 and up, less than 2,300 mg of sodium a day."},
+    {show:"s12-pred",hide:["s12-c0", "s12-c1"],stage:"s12-sim:NaCl/limit",t:0.25,note:"Prediction: the FDA calls 2,300 mg of sodium about one teaspoon of salt. Is it right? Hands up for yes, no, not sure."},
+    {show:"s12-c2",hide:"s12-pred",stage:"s12-sim:NaCl/check",t:0.25,note:"Salt is 39.34% sodium. Start from 5.85 g of salt, the salt that holds the limit: 5.85 g × 0.3934 = 2.30 g of sodium."},
+    {show:"s12-c3",stage:"s12-sim:NaCl/check",t:0.25,note:"2.30 g is 2,300 mg. And 5.85 g of salt is a little less than the 6 g of a level teaspoon."},
+    {show:"s12-c4",hide:"s12-c2",t:0.25,note:"So \"one teaspoon\" is a rounded figure. The FDA is close."},
+    {show:"s12-rule",hide:"s12-c3",t:1,note:"Students copy the rule card: health guidelines use the same factor as slide 11."},
+    {show:"s12-check",hide:["s12-c4", "s12-rule"],stage:"s12-sim:CaCO3/given",t:0.75,note:"Hands up for A, B or C. The animation shows a tablet labeled \"500. mg calcium carbonate\" and CaCO₃'s 40.04% Ca; no result is drawn. Misconception: the label's \"500 mg calcium carbonate\" read as calcium."},
+    {show:"s12-ans",stage:"s12-sim:CaCO3/result",cls:{"s12-a": "right", "s12-check": "done"},t:0.25,note:"A is right: 500. mg × 0.4004 = 200. mg of calcium; the label gives the compound, not the element. B (500. mg): 500. mg is the compound; calcium is only part of it. C (100. mg): that uses one atom of five, a percent of atoms; use 40.04%."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s13" data-period="1" data-title="Comparing iron ores" data-sec="Iron ores" data-ref="Reading §5.4.2">
+  <h2>Comparing iron ores</h2>
+  <div class="body">
+    <div class="sim" id="s13-sim" data-sim="ironOres" aria-label="One tonne each of hematite, magnetite and iron(II) oxide: their percent of iron, the iron in each tonne, their molar masses; real ore."></div>
+    <div class="ptrow blk" id="s13-row" data-label="the iron ores"><div class="stack">
+      <p class="caprow" id="s13-p0">One tonne each of pure hematite and pure magnetite.</p>
+      <p class="caprow" id="s13-p1" data-label="predict">Predict: which gives more iron per tonne?</p>
+      <p class="caprow" id="s13-p2" data-label="percent of iron">Hematite is 69.94% iron. Magnetite is 72.36% iron.</p>
+      <p class="caprow" id="s13-p3" data-label="iron per tonne">Per tonne: 699.4&nbsp;kg of iron against 723.6&nbsp;kg. Magnetite gives more.</p>
+      <p class="caprow" id="s13-p4" data-label="predict">Predict: FeO has the smallest formula of the three. More iron, or less?</p>
+      <p class="caprow" id="s13-p5" data-label="iron(II) oxide">Iron(II) oxide, FeO, is 77.73% iron: 777.3&nbsp;kg per tonne.</p>
+      <p class="caprow" id="s13-p6" data-label="molar masses">FeO has the smallest molar mass, yet the largest share of iron.</p>
+      <p class="caprow" id="s13-p7" data-label="real ore">Real ore is rock with the mineral in it. It holds less iron.</p>
+      <div class="card rule reg" id="s13-rule" data-label="rule"><p class="tag">Rule</p><p>More iron comes from a larger share of iron, not a larger formula.</p></div>
+      <div class="checkrow" id="s13-check" data-label="check">
+        <p class="q" id="s13-q"><span class="tag">Check:</span> Magnetite is 72.36% iron. Hematite is 69.94% iron. Which gives more iron per tonne?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s13-a" data-ok="1" data-fb="The larger share of iron gives more iron from the same mass."><b>A</b><span>Magnetite: a larger share is iron.</span></li><li class="opt" id="s13-b" data-ok="0" data-fb="What matters is the share of the mass that is iron."><b>B</b><span>Hematite: fewer oxygen atoms.</span></li><li class="opt" id="s13-c" data-ok="0" data-fb="Different formulas have different ratios of iron to oxygen."><b>C</b><span>The same: both are iron oxides.</span></li></ol>
+        <div class="af"><p class="ans" id="s13-ans" data-label="answer">A. Per tonne: 723.6&nbsp;kg against 699.4&nbsp;kg.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div></div>
+  </div>
+  <aside class="notes">A tonne is 1,000 kg (a metric ton). Most U.S. iron ore comes from taconite rock in Minnesota and Michigan, rich in magnetite and hematite. Real ore is mixed with rock, so a mine reports the percent of iron in the ore as a whole: the pure oxide sets the highest value possible. Iron(II) oxide, FeO (77.73% Fe, from the reading's "Iron in three oxides" model), is an oxide, not an ore. The rocks are illustrations; the ingots are drawn in proportion to the iron.</aside>
+  <script>Deck.frames('s13',[
+    {show:["s13-row", "s13-p0"],stage:"s13-sim:two",focus:"s13-sim",t:0.25,note:"One tonne each of pure hematite and pure magnetite: 1 tonne = 1,000 kg. The rocks are illustrations."},
+    {show:"s13-p1",hide:"s13-p0",stage:"s13-sim:two",t:0.5,note:"Prediction: which gives more iron per tonne? Hands up for hematite, magnetite, the same. Listen for \"magnetite, more iron atoms\" and \"magnetite, it is bigger\"."},
+    {show:"s13-p2",hide:"s13-p1",stage:"s13-sim:percent",t:0.25,note:"The share decides: hematite is 69.94% iron, magnetite 72.36% iron."},
+    {show:"s13-p3",hide:"s13-p2",stage:"s13-sim:iron",t:0.25,note:"Per tonne: 699.4 kg of iron from hematite, 723.6 kg from magnetite. The ingots are drawn in proportion."},
+    {show:"s13-p4",hide:"s13-p3",stage:"s13-sim:iron",t:0.5,note:"Prediction: FeO has the smallest formula of the three. More iron, or less? Misconception: \"the mineral with the larger molar mass holds more iron\"."},
+    {show:"s13-p5",hide:"s13-p4",stage:"s13-sim:three",t:0.25,note:"Iron(II) oxide, FeO: 77.73% iron, 777.3 kg per tonne. It is an oxide, not an ore."},
+    {show:"s13-p6",hide:"s13-p5",stage:"s13-sim:molar",t:0.25,note:"Molar masses: Fe₃O₄ 231.53, Fe₂O₃ 159.69, FeO 71.84 g/mol. The smallest molar mass has the largest share of iron."},
+    {show:"s13-p7",hide:"s13-p6",stage:"s13-sim:ore",t:0.25,note:"Real ore is rock with the mineral in it, so it holds less iron than the pure mineral. No number."},
+    {show:"s13-rule",hide:"s13-p7",t:1,note:"Students copy the rule card. The driving question is answered from formulas: magnetite."},
+    {show:"s13-check",hide:"s13-rule",stage:"s13-sim:percent",cls:{"s13-row": "chk"},t:0.75,note:"Hands up for A, B or C. The two minerals and their percents of iron are on screen."},
+    {show:"s13-ans",cls:{"s13-row": "chk", "s13-a": "right", "s13-check": "done"},t:0.25,note:"A is right: 1 tonne of magnetite holds 723.6 kg of iron, hematite 699.4 kg; the larger share gives more iron from the same mass. B (fewer oxygen atoms): what matters is the share of the mass that is iron. C (the same): different formulas have different ratios of iron to oxygen."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s14" data-period="1" data-title="One picture: a compound's mass, shared out" data-sec="Summary" data-ref="Reading §5.4.1 and §5.4.2">
+  <h2>One picture: a compound's mass, shared out</h2>
+  <div class="body">
+    <div class="g3">
+      <span></span>
+      <div class="colh slot"><div class="colin" data-b="s14-c1" data-label="From a formula"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: an atom tray"><use href="#ic-tray"/></svg><p>From a formula</p></div></div>
+      <div class="colh slot"><div class="colin" data-b="s14-c2" data-label="In a sample"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a sample of hematite and its bar"><use href="#ic-sample"/></svg><p>In a sample</p></div></div>
+      <div class="colh slot"><div class="colin" data-b="s14-c3" data-label="Mass, not atoms"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a bar by mass and a bar of atoms"><use href="#ic-twin"/></svg><p>Mass, not atoms</p></div></div>
+      <p class="rh">Do this</p>
+      <p class="cell slot lbl"><span data-b="s14-r1" data-label="do this">mass in 1&nbsp;mol of compound ÷ molar mass × 100</span></p>
+      <p class="cell slot lbl"><span data-b="s14-r1">sample mass × (percent ÷ 100)</span></p>
+      <p class="cell slot lbl"><span data-b="s14-r1">weigh the shares, do not count atoms</span></p>
+      <p class="rh">Example</p>
+      <p class="cell slot lbl"><span data-b="s14-r2" data-label="example">water: 11.19% H</span></p>
+      <p class="cell slot lbl"><span data-b="s14-r2">250.&nbsp;g of hematite: 174.9&nbsp;g of Fe</span></p>
+      <p class="cell slot lbl"><span data-b="s14-r2">water: 66.67% of atoms, 11.19% of mass</span></p>
+      <p class="rh">Check</p>
+      <p class="cell slot lbl"><span data-b="s14-r3" data-label="check">the percents add to 100%</span></p>
+      <p class="cell slot lbl"><span data-b="s14-r3">the part is less than the whole</span></p>
+      <p class="cell slot lbl"><span data-b="s14-r3">percent composition means mass</span></p>
+    </div>
+    <div class="acc s3b">
+      <p class="line" id="s14-thread" data-label="the thread">Don't count the pieces. Ask for the share of the mass.</p>
+      <div class="qrow" id="s14-w" data-label="write 90 s"><div><ol class="frames"><li>Magnetite gives more iron per tonne because <span class="gap"></span>.</li><li>To find an element's share of the mass, <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>share of the mass</span> <span>molar mass</span> <span>subscript</span> <span>× 100</span> <span>percent by mass</span></p></div><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1. Students copy the three columns as one diagram. Period 1 ends here: collect three notebooks as a quick check before period 2.</aside>
+  <script>Deck.frames('s14',[
+    {t:0.25,note:"The empty table. Ask: what three things did we do with a compound's mass today?"},
+    {show:"s14-c1",t:0.25,note:"From a formula: the atom tray of slides 6 and 7."},
+    {show:"s14-c2",t:0.25,note:"In a sample: the hematite of slide 11."},
+    {show:"s14-c3",t:0.25,note:"Mass, not atoms: the two bars of slide 9."},
+    {show:"s14-r1",t:0.25,note:"Do this: mass in 1 mol of compound ÷ molar mass × 100; sample mass × (percent ÷ 100); weigh the shares, do not count atoms."},
+    {show:"s14-r2",t:0.25,note:"Examples: water 11.19% H; 250. g of hematite holds 174.9 g of Fe; water is 66.67% of the atoms but 11.19% of the mass as hydrogen."},
+    {show:"s14-r3",t:0.25,note:"Checks: the percents add to 100%; the part is less than the whole; percent composition means mass."},
+    {show:"s14-thread",t:0.25,note:"The thread line, said together: don't count the pieces, ask for the share of the mass."},
+    {show:"s14-w",hide:"s14-thread",timer:90,t:1.5,note:"Ninety seconds of writing with the frames and the word bank. End of period 1; collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s15" data-period="2" data-title="Warm-up" data-sec="Warm-up, period 2" data-ref="Reading §5.4.1 and §5.4.2">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow">
+      <div class="card"><p>Answer in your notebook.</p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill" id="s15-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>Two of water's three atoms are hydrogen.<br>Is water 67% hydrogen by mass?</td><td class="slot"><span data-b="s15-a1" data-label="answer 1">No: 11.19%.<br>A hydrogen atom is very light.</span></td></tr>
+        <tr><td>How much iron is in 100&nbsp;g<br>of hematite (69.94% iron)?</td><td class="slot"><span data-b="s15-a2" data-label="answer 2">69.94&nbsp;g<br>(100&nbsp;g × 0.6994)</span></td></tr>
+        <tr><td>A student's percents add up to 99.99%.<br>Is that a mistake?</td><td class="slot"><span data-b="s15-a3" data-label="answer 3">No: each percent<br>was rounded.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve 5.4.1 and 5.4.2 from period 1: mass not atoms (slide 9), the element in a sample (slide 11), rounding (slide 8).</aside>
+  <script>Deck.frames('s15',[
+    {t:0.1,note:"Students read the questions while you take attendance."},
+    {timer:90,label:"timer 90 s",t:1.5,note:"Ninety seconds. Students answer in the notebook."},
+    {show:"s15-a1",t:0.1,note:"No: by mass, hydrogen is 11.19% of water; a hydrogen atom is very light. Misconception: \"percent by mass is the percent of atoms\"."},
+    {show:"s15-a2",t:0.15,note:"69.94 g: 100 g × 0.6994. Every 100 g of hematite holds 69.94 g of iron."},
+    {show:"s15-a3",t:0.15,note:"No: each percent was rounded, so a total of 99.99% or 100.01% is fine."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s16" data-period="2" data-title="Burning magnesium" data-sec="The crucible" data-ref="Reading §5.4.3">
+  <h2>Burning magnesium</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="crucible" aria-label="A porcelain crucible with its lid on a balance; magnesium ribbon inside; heating over a burner; the product weighed; the subtractions and the percent."></div>
+    <div class="col acc">
+      <div class="card" id="s16-c0" data-label="empty"><p class="tag">Empty</p><p>Weigh the empty crucible and lid: 26.105&nbsp;g.</p></div>
+      <div class="card" id="s16-c1" data-label="ribbon"><p class="tag">Ribbon</p><p>Add a coil of magnesium ribbon: 26.405&nbsp;g.</p></div>
+      <div class="card" id="s16-c2" data-label="heat"><p class="tag">Heat</p><p>Heat strongly. Lift the lid a little now and then. Air gets in; the white product stays.</p></div>
+      <div class="card" id="s16-safe" data-label="safety"><p class="tag">Safety</p><p>Burning magnesium gives off ultraviolet (UV) light. Do not look straight at it. Hold it with tongs. Wear eye protection.</p></div>
+      <div class="card" id="s16-pred" data-label="predict"><p class="tag">Predict</p><p>After burning, will it weigh more or less than 26.405&nbsp;g?</p></div>
+      <div class="card" id="s16-c3" data-label="cool"><p class="tag">Cool</p><p>Cool and weigh: 26.601&nbsp;g. More: oxygen joined the magnesium.</p></div>
+      <div class="card" id="s16-c4" data-label="subtract"><p class="tag">Subtract</p><p>Magnesium: 0.300&nbsp;g. Product: 0.496&nbsp;g. Subtract the empty crucible.</p></div>
+      <div class="card" id="s16-c5" data-label="percent"><p class="tag">Percent</p><p>0.300 ÷ 0.496 × 100 = 60.5% magnesium. Pure MgO is 60.30%.</p></div>
+      <div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p>Percent of magnesium = mass of magnesium ÷ mass of product × 100.</p></div>
+      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Crucible and lid: 25.412&nbsp;g. With magnesium: 25.655&nbsp;g. After heating: 25.815&nbsp;g. What is the product's mass?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s16-a" data-ok="1" data-fb="Final mass minus the empty crucible: 0.403 g."><b>A</b><span>0.403&nbsp;g</span></li><li class="opt" id="s16-b" data-ok="0" data-fb="0.160 g is the oxygen that joined: 25.815 − 25.655."><b>B</b><span>0.160&nbsp;g</span></li><li class="opt" id="s16-c" data-ok="0" data-fb="0.243 g is the magnesium: 25.655 − 25.412."><b>C</b><span>0.243&nbsp;g</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">A. 25.815 − 25.412 = 0.403&nbsp;g of magnesium oxide.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's procedure: a coil of magnesium ribbon is weighed in a porcelain crucible with its lid, heated strongly until it has all burned, the lid lifted a little now and then so air reaches the metal while the white product stays inside; cooled; weighed again. Pure magnesium oxide, MgO, is 60.30% magnesium. <b>Honors (notes only, never assessed).</b> Water inside a crystal: copper(II) sulfate pentahydrate, CuSO₄·5H₂O (the raised dot joins the two parts of one formula), 249.68 g/mol; 5 × 18.015 = 90.08 g of water; 36.08% water; heating leaves white anhydrous CuSO₄, 159.60 g/mol. Heating a hydrate to constant mass: heat, cool, weigh, repeat until two weighings agree; percent water = mass lost ÷ mass of hydrate × 100. <b>The optional lab period:</b> students burn magnesium themselves with the safety card on screen.</aside>
+  <script>Deck.frames('s16',[
+    {show:"s16-c0",stage:"s16-sim:empty",focus:"s16-sim",t:0.25,note:"Weigh the empty crucible and lid: 26.105 g. The balance reads to 0.001 g."},
+    {show:"s16-c1",stage:"s16-sim:ribbon",t:0.25,note:"Add a coil of magnesium ribbon and weigh again: 26.405 g."},
+    {show:["s16-c2", "s16-safe"],hide:["s16-c0", "s16-c1"],stage:"s16-sim:heat",t:0.5,note:"Heat strongly on a clay triangle; lift the lid a little now and then so air gets in and the white product stays. Read the safety card aloud: UV light, do not look straight at it, tongs, eye protection."},
+    {show:"s16-pred",hide:["s16-c2", "s16-safe"],stage:"s16-sim:heat",t:0.5,note:"Prediction: after burning, more or less than 26.405 g? Hands up. Misconception: \"burning always loses mass\"."},
+    {show:"s16-c3",hide:"s16-pred",stage:"s16-sim:cool",t:0.25,note:"Cool and weigh: 26.601 g, more than before. Oxygen from the air joined the magnesium."},
+    {show:"s16-c4",stage:"s16-sim:masses",t:0.25,note:"Magnesium: 26.405 − 26.105 = 0.300 g. Product: 26.601 − 26.105 = 0.496 g. Both subtract the empty crucible."},
+    {show:"s16-c5",hide:"s16-c3",stage:"s16-sim:percent",t:0.25,note:"0.300 ÷ 0.496 × 100 = 60.5% magnesium, close to 60.30% for pure MgO (the reading's Watch)."},
+    {show:"s16-rule",hide:"s16-c4",t:1,note:"Students copy the rule card (reading §5.4.3)."},
+    {show:"s16-check",hide:["s16-c5", "s16-rule"],stage:"s16-sim:run/readings",t:1,note:"Hands up for A, B or C. The animation shows the three readings of another run, nothing subtracted."},
+    {show:"s16-ans",stage:"s16-sim:run/product",cls:{"s16-a": "right", "s16-check": "done"},t:0.25,note:"A is right: final mass minus the empty crucible: 25.815 − 25.412 = 0.403 g of magnesium oxide. B (0.160 g): that is the oxygen that joined: 25.815 − 25.655. C (0.243 g): that is the magnesium: 25.655 − 25.412."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s17" data-period="2" data-title="Is the result right?" data-sec="The crucible" data-ref="Reading §5.4.3">
+  <h2>Is the result right?</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="crucible" aria-label="A percent ruler from 55% to 65% with the line for pure MgO at 60.30% and the results of careful runs; the result of another group."></div>
+    <div class="col acc">
+      <div class="card" id="s17-c0" data-label="compare"><p class="tag">Compare</p><p>Pure MgO is 60.30% magnesium. A careful result is close to that.</p></div>
+      <div class="card" id="s17-pred" data-label="predict"><p class="tag">Predict</p><p>Another&nbsp;group: 0.180&nbsp;g of magnesium, 0.302&nbsp;g of product. Above or below 60.30%?</p></div>
+      <div class="card" id="s17-c1" data-label="a little low"><p class="tag">A little low</p><p>0.180 ÷ 0.302 × 100 = 59.6%. A little low: the product is too heavy.</p></div>
+      <div class="card" id="s17-c2" data-label="the whole"><p class="tag">The whole</p><p>A part can never be more than 100% of the whole.</p></div>
+      <div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p>Compare the result with 60.30%, the value for pure MgO.</p></div>
+      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">0.243&nbsp;g of magnesium&nbsp;gave 0.403&nbsp;g of product. What percent is magnesium?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s17-a" data-ok="1" data-fb="Magnesium ÷ product × 100 = 60.3%."><b>A</b><span>60.3%</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="That divides the product by the magnesium. A part cannot pass 100%."><b>B</b><span>166%</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="39.7% is the oxygen: 0.160 ÷ 0.403 × 100."><b>C</b><span>39.7%</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. 0.243 ÷ 0.403 × 100 = 60.3%. Close to pure MgO.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's Finish it: 0.180 g of magnesium, 0.302 g of product, 59.6%: a little low, the product has more mass than pure MgO would. Real runs scatter around 60.30% for the reasons of slides 18 and 19.</aside>
+  <script>Deck.frames('s17',[
+    {show:"s17-c0",stage:"s17-sim:compare",focus:"s17-sim",t:0.25,note:"The ruler: pure MgO at 60.30% (a reference line); the two careful runs, 60.5% and 60.3%, sit close to it."},
+    {show:"s17-pred",stage:"s17-sim:compare",t:0.5,note:"Prediction: another group, 0.180 g of magnesium and 0.302 g of product. Above or below 60.30%? Hands up."},
+    {show:"s17-c1",hide:["s17-c0", "s17-pred"],stage:"s17-sim:low",t:0.25,note:"0.180 ÷ 0.302 × 100 = 59.6%: a little low. The product is too heavy (more mass than pure MgO would have)."},
+    {show:"s17-c2",t:0.25,note:"The reading's hint: a part can never be more than 100% of the whole, so magnesium ÷ product, never the reverse."},
+    {show:"s17-rule",hide:"s17-c1",t:1,note:"Students copy the rule card: compare the result with 60.30%, the value for pure MgO."},
+    {show:"s17-check",hide:["s17-c2", "s17-rule"],stage:"s17-sim:run/product",t:1,note:"Hands up for A, B or C. The animation shows the run of slide 16: 0.243 g of magnesium, 0.403 g of product; the percent is not drawn."},
+    {show:"s17-ans",stage:"s17-sim:run/percent",cls:{"s17-a": "right", "s17-check": "done"},t:0.25,note:"A is right: 0.243 ÷ 0.403 × 100 = 60.3%, close to pure MgO. B (166%): that divides the product by the magnesium; a part cannot pass 100%. C (39.7%): that is the oxygen: 0.160 ÷ 0.403 × 100."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s18" data-period="2" data-title="Too light or too heavy?" data-sec="Errors" data-ref="Reading §5.4.3">
+  <h2>Too light or too heavy?</h2>
+  <div class="body">
+    <div class="sim" id="s18-sim" data-sim="crucibleErrors" aria-label="The fraction magnesium divided by product times 100: the magnesium is locked; the product is a bar whose length changes with each error."></div>
+    <div class="col acc">
+      <div class="card" id="s18-c0" data-label="weighed first"><p class="tag">Weighed first</p><p>The magnesium was weighed first. Only the product's mass can change.</p></div>
+      <div class="card" id="s18-p1" data-label="predict smoke"><p class="tag">Predict</p><p>Smoke escapes from the crucible. Too high, or too low?</p></div>
+      <div class="card" id="s18-c1" data-label="smoke"><p class="tag">Smoke</p><p>The white smoke is magnesium oxide. Lost product is too light: 62.6%, too high.</p></div>
+      <div class="card" id="s18-p2" data-label="predict water"><p class="tag">Predict</p><p>The cooled product soaks up water from the air. High, or low?</p></div>
+      <div class="card" id="s18-c2" data-label="water"><p class="tag">Water</p><p>Extra water: the product is too heavy. 59.0% is too low.</p></div>
+      <div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Rule</p><p>Too light a product gives too high a percent. Too heavy gives too low.</p></div>
+      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Heated too briefly: is the percent high or low?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s18-a" data-ok="1" data-fb="Less mass in the denominator gives a larger percent."><b>A</b><span>Too high: the product is too light.</span></li><li class="opt" id="s18-b" data-ok="0" data-fb="All the magnesium is still there. The product is too light."><b>B</b><span>Too low: magnesium is unburned.</span></li><li class="opt" id="s18-c" data-ok="0" data-fb="The magnesium mass is fine. The product mass is too small."><b>C</b><span>No change: magnesium was weighed first.</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">A. A lighter product gives a larger percent.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The runs are simulated (the reading's model, data notes): 0.243 g of magnesium; careful 0.403 g (60.3%), smoke escapes 0.388 g (62.6%), heated too briefly 0.371 g (65.5%), some nitride 0.393 g (61.8%), water absorbed 0.412 g (59.0%). Every error changes the product's mass; the magnesium mass, weighed at the start, stays correct.</aside>
+  <script>Deck.frames('s18',[
+    {show:"s18-c0",stage:"s18-sim:rule",focus:"s18-sim",t:0.25,note:"The fraction: magnesium ÷ product × 100. The magnesium, 0.243 g, was weighed first: it is locked. Only the product bar can change. Careful run: 0.403 g, 60.3%."},
+    {show:"s18-p1",stage:"s18-sim:rule",t:0.5,note:"Prediction: smoke escapes. Too high or too low? Hands up. Misconception: \"any laboratory error makes the result too low\"."},
+    {show:"s18-c1",hide:["s18-c0", "s18-p1"],stage:"s18-sim:smoke",t:0.25,note:"The white smoke is magnesium oxide, the product itself. Lost product: the bar is shorter, 0.388 g, and 0.243 ÷ 0.388 gives 62.6%, too high."},
+    {show:"s18-p2",stage:"s18-sim:smoke",t:0.5,note:"Prediction: the cooled product soaks up water from the air. High or low? Hands up."},
+    {show:"s18-c2",hide:["s18-c1", "s18-p2"],stage:"s18-sim:water",t:0.25,note:"Extra water makes the product too heavy: 0.412 g, 59.0%, too low."},
+    {show:"s18-rule",t:1,note:"Students copy the rule card: a product that is too light gives a percent that is too high; too heavy, too low."},
+    {show:"s18-check",hide:["s18-c2", "s18-rule"],stage:"s18-sim:rule",t:1,note:"Hands up for A, B or C. The animation returns to the careful run."},
+    {show:"s18-ans",stage:"s18-sim:brief",cls:{"s18-a": "right", "s18-check": "done"},t:0.25,note:"A is right: the product gained less oxygen, so it is too light; a smaller product mass gives a larger percent (simulated: 0.371 g, 65.5%). B (too low): all the magnesium is still there, weighed at the start; the product is too light. C (no change): the magnesium mass is fine; the product mass is too small."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s19" data-period="2" data-title="Two hidden errors" data-sec="Errors" data-ref="Reading §5.4.3">
+  <h2>Two hidden errors</h2>
+  <div class="body">
+    <div class="sim" id="s19-sim" data-sim="crucibleErrors" aria-label="The fraction again: heated too briefly; some magnesium nitride; then a table of the four errors."></div>
+    <div class="col acc">
+      <div class="card" id="s19-c0" data-label="too briefly"><p class="tag">Too briefly</p><p>Heated too briefly: the product is too light. 65.5% is too high.</p></div>
+      <div class="card" id="s19-pred" data-label="predict"><p class="tag">Predict</p><p>Some magnesium reacts with nitrogen in the air. High, or low?</p></div>
+      <div class="card" id="s19-c1" data-label="nitride"><p class="tag">Nitride</p><p>Magnesium nitride, Mg<sub>3</sub>N<sub>2</sub>, is 72.24% Mg. The product is too light: 61.8%.</p></div>
+      <div class="card" id="s19-c2" data-label="four errors"><p class="tag">Four errors</p><p>Three errors make it too high. Only extra mass makes it too low.</p></div>
+      <div class="card rule reg" id="s19-rule" data-label="rule"><p class="tag">Rule</p><p>Ask one question: is the product too light or too heavy?</p></div>
+      <div class="card check" id="s19-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">A group got 59.6% magnesium, below 60.30%. Which error fits?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s19-a" data-ok="1" data-fb="Too heavy a product gives too low a percent."><b>A</b><span>The product absorbed water: too heavy.</span></li><li class="opt" id="s19-b" data-ok="0" data-fb="Lost smoke makes the percent too high, not too low."><b>B</b><span>Smoke escaped: too light.</span></li><li class="opt" id="s19-c" data-ok="0" data-fb="Nitride makes the product too light, so the percent comes out high."><b>C</b><span>Nitride formed: too light.</span></li></ol>
+        <div class="af"><p class="ans" id="s19-ans" data-label="answer">A. Only a product that is too heavy gives a low percent.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Some magnesium burns with the nitrogen of the air: magnesium nitride, Mg₃N₂, is 72.24% Mg against 60.30% in MgO, so the same magnesium makes less product. A few drops of water and a second heating turn the nitride into the oxide (the reading's r10 feedback; notes only). The runs are simulated.</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-c0",stage:"s19-sim:brief",focus:"s19-sim",t:0.25,note:"Heated too briefly: some magnesium is left over, so the product gained too little oxygen. Too light: 0.371 g, 65.5%, too high."},
+    {show:"s19-pred",stage:"s19-sim:brief",t:0.5,note:"Prediction: some magnesium reacts with nitrogen in the air. High or low? Hands up."},
+    {show:"s19-c1",hide:["s19-c0", "s19-pred"],stage:"s19-sim:nitride",t:0.25,note:"Magnesium nitride, Mg₃N₂, is 72.24% Mg: more magnesium per gram than MgO, so the product is too light. 0.393 g, 61.8%, too high. The fix (notes only): a few drops of water and a second heating turn the nitride into the oxide."},
+    {show:"s19-c2",stage:"s19-sim:table",t:0.25,note:"The table: smoke, too briefly and nitride make the product too light and the percent too high; only absorbed water makes it too heavy and too low."},
+    {show:"s19-rule",hide:"s19-c1",t:1,note:"Students copy the rule card: ask one question, is the product too light or too heavy?"},
+    {show:"s19-check",hide:["s19-c2", "s19-rule"],stage:"s19-sim:rule",t:1,note:"Hands up for A, B or C. The fraction alone is on screen; the table is hidden, since it would print the answer."},
+    {show:"s19-ans",stage:"s19-sim:water",cls:{"s19-a": "right", "s19-check": "done"},t:0.75,note:"A is right: only a product that is too heavy gives a percent below 60.30%; absorbed water adds mass. B (smoke escaped): lost smoke makes the percent too high, not too low. C (nitride formed): nitride makes the product too light, so the percent comes out high."}
+  ]);</script>
+</section>
+
+<section class="slide t-example half" id="s20" data-period="2" data-title="Percent composition: I do, we do, you do" data-sec="Practice" data-ref="Reading §5.4.1 to §5.4.3">
+  <h2>Percent composition: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s20-sim" data-sim="pctBuilder" aria-label="The atom tray of baking soda with its masses and percents; later ethanol."></div>
+      <div class="sim blk" id="s20-em" data-sim="elementMass" aria-label="5.00 g of copper(II) oxide on a scale; later 200. g of potassium nitrate."></div>
+    </div><p class="simcap blk" id="s20-cap" data-zoom="caption">Atom colors show the element, not the charge.</p></div>
+    <div class="acc">
+      <div class="card stepscard" id="s20-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">Formula</span><span>mass in 1 mol of compound ÷ molar mass × 100</span></li>
+        <li><span class="k">Sample</span><span>sample mass × (percent ÷ 100)</span></li>
+        <li><span class="k">Lab</span><span>element's mass ÷ product's mass × 100</span></li>
+        <li><span class="k">Check</span><span>totals near 100%; the part is less than the whole</span></li></ol></div>
+      <div class="card" id="s20-i" data-label="I do"><p class="tag">I do: baking soda, NaHCO<sub>3</sub></p><p>Masses in 1 mol of compound, then the molar mass: 84.006 g.</p></div>
+      <div class="card" id="s20-i2" data-label="I do: the shares"><p class="tag">I do: the shares</p><p>Na 27.37%, H 1.20%, C 14.30%, O 57.14%. Total 100.01%: rounding.</p></div>
+      <div class="card" id="s20-w" data-label="we do"><p class="tag">We do: copper(II) oxide, CuO</p><p>5.00&nbsp;g of CuO is 79.89% Cu. How much copper?</p></div>
+      <div class="card" id="s20-w2" data-label="we do: the copper"><p class="tag">We do: the copper</p><p>5.00&nbsp;g × 0.7989 = 3.99&nbsp;g of copper. Less than 5.00&nbsp;g.</p></div>
+      <div class="qrow" id="s20-yq" data-label="you do"><div class="card"><p><b>You do:</b> solve each one. Show the units.</p></div><div class="timer"></div></div>
+      <table class="tbl compact yd" id="s20-yd" data-label="you do table"><tbody>
+        <tr><td><span class="yq">Ethanol, C<sub>2</sub>H<sub>6</sub>O (46.07&nbsp;g/mol): percent carbon?</span></td><td class="slot"><span data-b="s20-a1" data-label="answer 1">52.14% C</span></td></tr>
+        <tr><td><span class="yq">200.&nbsp;g of KNO<sub>3</sub> (13.85% N):&nbsp;grams of nitrogen?</span></td><td class="slot"><span data-b="s20-a2" data-label="answer 2">27.7&nbsp;g of nitrogen</span></td></tr>
+        <tr><td><span class="yq">0.250&nbsp;g of Mg&nbsp;gives 0.420&nbsp;g of product: percent oxygen?</span></td><td class="slot"><span data-b="s20-a3" data-label="answer 3">0.170&nbsp;g of O. 0.170 ÷ 0.420 × 100 = 40.5% O. <span class="why">Pure MgO: 39.70%.</span></span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <aside class="notes">The reading's worked examples: baking soda (the table), copper(II) oxide (Finish it, §5.4.2), ethanol (On your own, §5.4.1, 2 × 12.011 = 24.022 g of C in 46.069 g), potassium nitrate (s8: 200. g × 0.1385 = 27.7 g of N), magnesium oxide (On your own, §5.4.3: oxygen 0.420 − 0.250 = 0.170 g). Calculators out. Circulate during the timer; look for division by the number of atoms, a missed subscript, dividing the sample by the decimal, and (row 3) forgetting to subtract to get the oxygen.</aside>
+  <script>Deck.frames('s20',[
+    {show:["s20-steps", "s20-cap"],stage:["s20-sim:NaHCO3/masses", "s20-em:CuO/given"],focus:"s20-steps",t:0.5,note:"The steps of every percent composition problem: from a formula, in a sample, in the lab, and the check."},
+    {show:"s20-i",stage:"s20-sim:NaHCO3/masses",focus:"s20-sim",t:0.25,note:"I do: baking soda, NaHCO₃. Think aloud: one row per element, the subscript 3 on oxygen, the masses in 1 mol of compound, the molar mass 84.006 g. Read the caption: atom colors show the element."},
+    {show:"s20-i2",stage:"s20-sim:NaHCO3/all",t:0.25,note:"Each mass ÷ 84.006 g × 100: Na 27.37%, H 1.20%, C 14.30%, O 57.14%. The total is 100.01%: rounding."},
+    {show:["s20-em", "s20-w"],hide:["s20-sim", "s20-i", "s20-i2"],stage:"s20-em:CuO/given",focus:"s20-em",t:0.25,note:"We do: 5.00 g of copper(II) oxide, CuO, 79.89% Cu. Students say the step before the press: change 79.89% to 0.7989, then multiply."},
+    {show:"s20-w2",stage:"s20-em:CuO/result",t:0.25,note:"5.00 g × 0.7989 = 3.99 g of copper. Check: less than the 5.00 g sample."},
+    {show:["s20-yq", "s20-yd"],hide:["s20-steps", "s20-w", "s20-w2"],t:0.25,note:"You do: three problems in the notebook. Read the three rows aloud."},
+    {timer:180,label:"timer 3 min",t:3,note:"Three minutes of silent work. Circulate."},
+    {show:["s20-sim", "s20-a1"],hide:"s20-em",stage:"s20-sim:C2H6O/answer",t:0.25,note:"Ethanol: 2 × 12.011 = 24.022 g of C; 24.022 ÷ 46.069 × 100 = 52.14% C. Misconception: dividing by the number of atoms."},
+    {show:["s20-em", "s20-a2"],hide:"s20-sim",stage:"s20-em:KNO3/answer",t:0.25,note:"200. g × 0.1385 = 27.7 g of nitrogen, less than the sample. Misconception: dividing by the decimal (1444 g)."},
+    {show:"s20-a3",t:0.25,note:"Oxygen: 0.420 − 0.250 = 0.170 g; 0.170 ÷ 0.420 × 100 = 40.5% O, against 39.70% for pure MgO. Misconception: forgetting to subtract."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 5.4.1 to 5.4.3">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses the same five steps.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s21-s1"><b class="lbl">Think · 30 s</b><span>alone, no talking</span></li>
+        <li id="s21-s2"><b class="lbl">Talk · 60 s</b><span>tell your partner, then listen</span></li>
+        <li id="s21-s3"><b class="lbl">Write · 90 s</b><span>use the sentence frames</span></li>
+        <li id="s21-s4"><b class="lbl">Self-check</b><span>tick each success criterion</span></li>
+        <li id="s21-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 22 to 24: think 30 s, talk 60 s, write 90 s, self-check, compare.</aside>
+  <script>Deck.frames('s21',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s21-r1": "now", "s21-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s21-r1": "done", "s21-s1": "", "s21-r2": "now", "s21-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s21-r1": "done", "s21-r2": "done", "s21-s1": "", "s21-s2": "", "s21-r3": "now", "s21-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s21-r1": "done", "s21-r2": "done", "s21-r3": "done", "s21-s1": "", "s21-s2": "", "s21-s3": "", "s21-r4": "now", "s21-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met."},
+    {cls:{"s21-r1": "done", "s21-r2": "done", "s21-r3": "done", "s21-r4": "done", "s21-s1": "", "s21-s2": "", "s21-s3": "", "s21-s4": "", "s21-r5": "now", "s21-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 5.4.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student finds carbon dioxide, CO<sub>2</sub>, is 27.29% C and 36.35% O. What went wrong?</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. Add the two percents.</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The percents add up to <span class="gap"></span>, not 100%.</li><li>The student counted <span class="gap"></span> oxygen atom. CO<sub>2</sub> has <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>63.64%</span> <span>one</span> <span>two</span> <span>the subscript</span> <span>2 × 15.999</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the total is far from 100%?</li><li>the subscript 2 was left out?</li><li>oxygen is 72.71%?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The percents add up to 63.64%, not 100%. The student counted one oxygen atom. CO<sub>2</sub> has two, so oxygen is 72.71%.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: what do the two percents add up to?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"it is just rounding\" (rounding moves the total by 0.01%, not by 36%)."},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.15,note:"Students tick each criterion they met and fix one line."},
+    {show:"s22-sample",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.15,note:"Compare with the sample. Reading §5.4.1: a total far from 100% means an error, most often an element divided by the wrong molar mass or a subscript left out. 15.999 ÷ 44.009 × 100 = 36.35%; with two oxygen atoms, 31.998 ÷ 44.009 × 100 = 72.71%."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 5.4.2">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student says water is 67% hydrogen. Two of its three atoms are hydrogen. Explain the error.</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. Which kind of percent is 67%?</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>67% is a percent of <span class="gap"></span>, not of <span class="gap"></span>.</li><li>Hydrogen is only <span class="gap"></span> of the mass, because <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>atoms</span> <span>mass</span> <span>11.19%</span> <span>a hydrogen atom is very light</span> <span>nearly 16 times</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>a percent of atoms?</li><li>11.19% by mass?</li><li>why: a light atom?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>67% is a percent of atoms, not of mass. Hydrogen is only 11.19% of the mass, because its atoms are light.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.2,note:"Read the prompt aloud. Ask: is 67% a share of the atoms or of the mass?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"more H atoms means more mass\"."},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.15,note:"Students tick each criterion they met and fix one line."},
+    {show:"s23-sample",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.15,note:"Compare with the sample. Reading §5.4.2: percent composition always means percent by mass; an oxygen atom has nearly 16 times the mass of a hydrogen atom."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s24" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 5.4.3">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student says every lab error makes the percent of magnesium too low. Use escaping smoke.</p></div>
+    <ol class="rail"><li id="s24-r1">Think</li><li id="s24-r2">Talk</li><li id="s24-r3">Write</li><li id="s24-r4">Self-check</li><li id="s24-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s24-read" data-label="read"><p class="big">Read the question. What happens to the product when smoke escapes?</p></div>
+        <div class="card phase" id="s24-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s24-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s24-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>When smoke escapes, the product is too <span class="gap"></span>.</li><li>The magnesium mass <span class="gap"></span>, so magnesium ÷ product is too <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>light</span> <span>heavy</span> <span>stays correct</span> <span>high</span> <span>low</span></p></div>
+        <div class="card phase" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the product is too light?</li><li>the magnesium mass is unchanged?</li><li>the percent is too high?</li></ul></div>
+        <div class="card phase reg" id="s24-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>When smoke escapes, the product is too light. The magnesium mass stays correct, so magnesium ÷ product is too high.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s24',[
+    {show:"s24-read",t:0.2,note:"Read the prompt aloud. Ask: which mass can an error change?"},
+    {show:"s24-think",hide:"s24-read",cls:{"s24-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s24-talk",hide:"s24-think",cls:{"s24-r1": "done", "s24-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"something was lost, so the result is lower\"."},
+    {show:"s24-write",hide:"s24-talk",cls:{"s24-r2": "done", "s24-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.15,note:"Students tick each criterion they met and fix one line."},
+    {show:"s24-sample",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.15,note:"Compare with the sample. Reading §5.4.3: every error changes the mass of the product, while the mass of magnesium, weighed at the start, stays correct; a product that is too light gives a percent that is too high."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s25" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 5.4.1 to 5.4.3">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s25-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s25-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Two of water's three atoms are hydrogen. What share of its mass is hydrogen?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>much less than two thirds</span></li></ol><div class="pchips"><span class="enrow"><span class="enl lbl">Percent by mass</span><span class="chips"><span class="chip g">H 11.19%</span><span class="chip g">O 88.81%</span></span></span></div><p class="reason">A hydrogen atom is very light: 11.19% of the mass.</p></div>
+      <div class="card check done" id="s25-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">How do you find the iron in 250.&nbsp;g of hematite (69.94% iron)?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>multiply 250.&nbsp;g by 0.6994</span></li></ol><p class="reason">250.&nbsp;g × 0.6994 = 174.9&nbsp;g of iron. Dividing&nbsp;gives more than the sample.</p></div>
+      <div class="card check done" id="s25-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Smoke escapes while magnesium burns. What happens to the percent of magnesium?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>too high</span></li></ol><p class="reason">Lost smoke makes the product too light, so the percent comes out high.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s25-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>Which pure mineral holds more iron per kilogram: hematite, Fe₂O₃, or magnetite, Fe₃O₄? How can you find each element's share of a compound's mass?</p></div>
+        <ol class="rail"><li id="s25-r1">Claim</li><li id="s25-r2">Evidence</li><li id="s25-r3">Reasoning</li><li id="s25-r4">Self-check</li><li id="s25-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s25-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s25-f1">Claim: Of the two iron minerals, <span class="gap"></span> holds more iron per kilogram.</li>
+              <li id="s25-f2" data-label="evidence">Evidence: Magnetite is <span class="gap"></span> iron and hematite <span class="gap"></span>. So 1&nbsp;kg gives <span class="gap"></span> and <span class="gap"></span> of iron.</li>
+              <li id="s25-f3" data-label="reasoning">Reasoning: To find an element's share of a compound's mass from its formula, <span class="gap"></span>. A percent of atoms is different because <span class="gap"></span>.</li>
+            </ol>
+            <p class="bank" id="s25-bank"><b>Word bank:</b> <span>72.36%</span> <span>69.94%</span> <span>723.6&nbsp;g</span> <span>699.4&nbsp;g</span> <span>molar mass</span> <span>subscript</span> <span>× 100</span> <span>percent by mass</span></p></div>
+            <div class="card" id="s25-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>a claim that names magnetite?</li><li>both percents and the iron in 1&nbsp;kg?</li><li>the method, and mass not atoms?</li></ul></div>
+            <div class="card reg" id="s25-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Magnetite holds more iron per kilogram. It is 72.36% iron, hematite 69.94%: 723.6&nbsp;g against 699.4&nbsp;g. Divide each element's mass in 1 mol of compound by the molar mass. A count of atoms is not a share of mass.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Then the CER exit ticket on the driving question, which stays on screen while the sample shows. 723.6 g and 699.4 g of iron per kilogram are the tonne values of slide 13 divided by 1,000. Collect the exit tickets.</aside>
+  <script>Deck.frames('s25',[
+    {show:["s25-A", "s25-p1"],t:0.5,note:"Answer 1: much less than two thirds, 11.19% by mass. Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s25-p2",hide:"s25-p1",t:0.25,note:"Answer 2: multiply 250. g by 0.6994 = 174.9 g of iron. Dividing gives 357.4 g, more than the sample. Ask a student who changed their mind to say why."},
+    {show:"s25-p3",hide:"s25-p2",t:0.25,note:"Answer 3: too high. Lost smoke makes the product too light. \"Too low\" was the common idea."},
+    {show:["s25-B", "s25-fr", "s25-f1"],hide:"s25-A",cls:{"s25-r1": "now"},t:0.5,note:"Exit ticket. Claim first: which pure mineral holds more iron per kilogram?"},
+    {show:"s25-f2",cls:{"s25-r1": "done", "s25-r2": "now"},t:0.25,note:"Evidence: both percents and the iron in 1 kg (723.6 g and 699.4 g)."},
+    {show:"s25-f3",cls:{"s25-r2": "done", "s25-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: the method from the formula, and why a percent of atoms is different. Three minutes of writing."},
+    {show:"s25-check",cls:{"s25-r3": "done", "s25-r4": "now"},t:0.25,note:"Self-check with the three criteria."},
+    {show:"s25-sample",cls:{"s25-r4": "done", "s25-r5": "now"},t:0.5,note:"Compare with the sample. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s26" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s26-t1"><span><b class="mono lbl">5.4.1</b> find the percent of each element from a formula.</span><span class="rev">Review: slides 6 to 8</span></li>
+        <li id="s26-t2"><span><b class="mono lbl">5.4.2</b> find an element's mass in a sample; tell mass percents from atom percents.</span><span class="rev">Review: slides 9 to 13</span></li>
+        <li id="s26-t3"><span><b class="mono lbl">5.4.3</b> find percent composition from lab masses; judge errors as too high or low.</span><span class="rev">Review: slides 16 to 19</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s26',[
+    {t:0.3,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s26-t1": "now"},label:"target 1",t:0.4,note:"Fingers for target 5.4.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s26-t1": "", "s26-t2": "now"},label:"target 2",t:0.4,note:"Fingers for target 5.4.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s26-t1": "", "s26-t2": "", "s26-t3": "now"},label:"target 3",t:0.4,note:"Fingers for target 5.4.3. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s27" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 5.4">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow">
+      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: an atom tray"><use href="#ic-tray"/></svg><b>Percent from a formula</b><span>4 cases</span></div>
+      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: a sample and its bar"><use href="#ic-sample"/></svg><b>Mass of an element</b><span>4 cases</span></div>
+      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: a bar by mass and a bar of atoms"><use href="#ic-twin"/></svg><b>Atoms or mass</b><span>4 cases</span></div>
+      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: a crucible"><use href="#ic-crucible"/></svg><b>The crucible experiment</b><span>4 runs</span></div>
+    </div>
+    <div class="card"><p class="big">Lesson 5.5 works backward: from percents to a formula.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 5.4: Percent from a formula (4 cases), Mass of an element (4 cases), Atoms or mass (4 cases), The crucible experiment (4 runs). Lesson 5.5 runs the calculation backward, from percents to a formula.</aside>
+  <script>Deck.frames('s27',[
+    {t:0.5,note:"Point to the four missions. Preview Lesson 5.5: from percents back to a formula."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
