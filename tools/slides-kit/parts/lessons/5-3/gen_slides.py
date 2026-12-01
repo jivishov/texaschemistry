@@ -203,7 +203,7 @@ S.append(slide('s06','t-concept cw','From grams to particles','Grams and particl
 opt7 = ['5.00&nbsp;g × '+fr('1&nbsp;mol','342.30&nbsp;g')+' × '+fr(NA+' molecules','1&nbsp;mol'),
         '5.00&nbsp;g × '+fr('342.30&nbsp;g','1&nbsp;mol')+' × '+fr(NA+' molecules','1&nbsp;mol'),
         '5.00&nbsp;g × '+fr('1&nbsp;mol','342.30&nbsp;g')+' × '+fr('1&nbsp;mol',NA+' molecules')]
-S.append(slide('s07','t-concept cw c48','Let the units decide','Grams and particles','Reading §5.3.1',f'''    <div class="sim" id="s07-sim" data-sim="convMap" aria-label="The map with the diamond's right setup, then two wrong setups struck, then the combined factor."></div>
+S.append(slide('s07','t-concept cw c46','Let the units decide','Grams and particles','Reading §5.3.1',f'''    <div class="sim" id="s07-sim" data-sim="convMap" aria-label="The map with the diamond's right setup, then two wrong setups struck, then the combined factor."></div>
     <div class="col acc">
 {card('s07-c0','The diamond','The diamond: 0.200&nbsp;g gives '+sci('1.00','22')+' C atoms.','the diamond')}
 {card('s07-pred','Predict','What if we multiply by 12.011&nbsp;g/mol instead?','predict')}
@@ -356,7 +356,7 @@ S.append(slide('s12','t-summary s3','One picture: grams, moles, particles','Summ
   dict(show='s12-r2',note='The three examples of the day, each result naming its particle or substance.'),
   dict(show='s12-r3',note='The keys, entered with EE. Students with a calculator check one column.'),
   dict(show='s12-thread',note='The thread line, said together: weigh it, stop at moles, then count.'),
-  dict(hide='s12-thread',show='s12-w',timer=90,note='Ninety seconds of writing with the frames and the word bank. End of period 1.')]))
+  dict(hide='s12-thread',show='s12-w',cls={'s12':'wr'},timer=90,note='Ninety seconds of writing with the frames and the word bank. End of period 1.')]))
 # ---------- 13 warm-up
 S.append(slide('s13','t-turn two','Warm-up','Warm-up, period 2','Reading §5.3.1 and §5.3.2',f'''    <div class="qrow">
       <div class="card"><p>Answer in your notebook.</p></div>
@@ -385,7 +385,7 @@ S.append(slide('s14','t-concept cw','Two entry errors','Calculator','Reading §5
 {card('s14-c2','Error 2','1.505 EE 24 ÷ 6.022 × 10 ^ 23 gives 2.499E46. Left to right, it divides by 6.022, then multiplies by '+sup('23')+'.','error 2')}
 {card('s14-c3','The fix','Use EE, or put parentheses around (6.022 × 10 ^ 23). Now: 2.499&nbsp;mol of molecules.','the fix')}
 {card('s14-rule','Rule','Never type × 10 before EE. Never divide by 6.022 × 10 ^ 23 without parentheses.','rule','rule reg')}
-{check('s14','A student types 6.022 × 10 EE 23. Why is the answer ten times too large?',['EE already means × 10, so the extra × 10 multiplies by ten again','the calculator rounds large numbers up','EE means "to the power of"'],True,
+{check('s14','A student types 6.022 × 10 EE 23. Why is it ten times too large?',['EE already means × 10, so the extra × 10 multiplies by ten again','the calculator rounds large numbers up','EE means "to the power of"'],True,
   'Type 6.022 EE 23.','A',
   ['The extra × 10 is the error. Type 6.022 EE 23.','The calculator did exactly what was typed.','EE means × 10 to the power, not to the power.'])}
     </div>''',
@@ -559,7 +559,7 @@ S.append(checkpoint('s21','Checkpoint 2','Objective 5.3.2',
   'Read the question. Look at the order of the keys.',
   ['Left to right, the calculator divided by '+gap()+' only.','Then it '+gap()+' by '+sup('23')+'.','Type 18.02 ÷ 6.022 EE 23 =. The mass is '+gap()+'.'],
   ['6.022','multiplied','parentheses',sci('2.99','−23')+'&nbsp;g'],
-  ['the left-to-right order named?','a fix with EE or parentheses?',sci('2.99','−23')+'&nbsp;g?','one molecule must have a tiny mass?'],
+  ['left to right named?','EE or parentheses?',sci('2.99','−23')+'&nbsp;g?','a tiny mass for one molecule?'],
   'The calculator divided by 6.022 only. Then it multiplied by '+sup('23')+'. Type 18.02 ÷ 6.022 EE 23 =. The mass is '+sci('2.99','−23')+'&nbsp;g.',
   ['Read the prompt aloud. Ask: can one molecule have a mass of 10²³ g? (No: check 1, size.)','Compare with the sample. Reading §5.3.2: a calculator works × and ÷ from left to right; use EE, or parentheses around (6.022 × 10 ^ 23). 18.02 ÷ 6.022 EE 23 = shows 2.99E-23.'],
   '"the calculator is broken".'))
@@ -569,7 +569,7 @@ S.append(checkpoint('s22','Checkpoint 3','Objective 5.3.3',
   ['9.01&nbsp;g is '+gap()+'&nbsp;mol of water.',sci('3.01','23')+' is the number of '+gap()+'.','Each molecule has '+gap()+' H atoms, so the sample has '+gap()+' H atoms.'],
   ['0.500','molecules','two',sci('6.02','23')],
   ['0.500&nbsp;mol?',sci('3.01','23')+' named as molecules?','× 2 gives '+sci('6.02','23')+' H atoms?','the particle named?'],
-  '9.01&nbsp;g is 0.500&nbsp;mol of water. '+sci('3.01','23')+' is the number of molecules. Each molecule has two H atoms, so '+sci('6.02','23')+' H atoms.',
+  '9.01&nbsp;g is 0.500&nbsp;mol of water. '+sci('3.01','23')+' is the number of molecules. Two H atoms per molecule: '+sci('6.02','23')+' H atoms.',
   ['Read the prompt aloud. Ask: what does 3.01 × 10²³ count, molecules or H atoms?','Compare with the sample. Reading §5.3.3: multiply the number of molecules by the subscript to count the atoms of one element; 9.01 g ÷ 18.02 g/mol = 0.500 mol; × 6.022 × 10²³ = 3.01 × 10²³ molecules; × 2 = 6.02 × 10²³ H atoms.'],
   '"molecules and atoms are the same".'))
 # ---------- 23 predictions and exit ticket
@@ -594,7 +594,7 @@ S.append(slide('s23','t-routine t-exit','Predictions and exit ticket','Exit tick
               <li id="s23-f2" data-label="evidence">Evidence: A one-carat diamond, 0.200&nbsp;g, holds <span class="gap"></span>.</li>
               <li id="s23-f3" data-label="reasoning">Reasoning: Moles are the middle step because <span class="gap"></span>. I know the answer is reasonable because <span class="gap"></span>.</li>
             </ol>
-            <p class="bank" id="s23-bank"><b>Word bank:</b> <span>molar mass</span> <span>Avogadro's number</span> <span>mole</span> <span>conversion factor</span> <span>dimensional analysis</span> <span>cancel</span> <span>scientific notation</span> <span>exponent</span></p></div>
+            <div class="bank" id="s23-bank"><b>Word bank:</b> <span>molar mass</span> <span>Avogadro's number</span> <span>mole</span> <span>conversion factor</span> <span>dimensional analysis</span> <span>cancel</span> <span>scientific notation</span> <span>exponent</span></div></div>
             <div class="card" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>divide by the molar mass, then multiply by {NA}?</li><li>the diamond's count?</li><li>both factors meet at moles?</li><li>a size check?</li></ul></div>
             <div class="card reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>To count atoms, divide by the molar mass, then multiply by {NA}. A one-carat diamond holds {sci('1.00','22')} atoms. Both factors meet at moles. A huge count fits a visible stone.</p></div>
           </div>
