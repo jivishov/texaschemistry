@@ -1,3 +1,3 @@
-turn: implementer
-step: 02
-waiting_for: reports/02-final.md (in-session implementer agent on brief 02: the cell at an angle, two carried cosmetics, blueprint numbers, both themes with the zoom matrix, README and handoff)
+turn: teacher
+step: final
+waiting_for: the teacher says "merge" (or "fix the bar" first); FINAL.md has the merge instruction
