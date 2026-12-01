@@ -1,3 +1,3 @@
-turn: orchestrator
+turn: teacher
 step: 00
-waiting_for: lessons/5-4.md and plan/5-4.md (orchestrator, step 00b)
+waiting_for: the teacher's confirmation of plan/5-4.md (revision 1) and of the judgment calls in ASSIGNMENT.md and plan section 6; then brief 01 (animations and deck)
