@@ -1,3 +1,3 @@
-turn: teacher
-step: 01a
-waiting_for: the teacher's remarks on deck 5.2 (unit5/slides-5-2.html, sheets in workshop/artifacts/01a/deck/sheets/), then the word to release step 02 (final: blueprint numbers, dark theme and zoom matrix, README, handoff)
+turn: implementer
+step: 01b
+waiting_for: reports/01b-crystal-visibility.md (in-session implementer agent on brief 01b: the slide 11 crystal stages pair and six solid, shaded and readable, from the teacher's remark)
