@@ -145,7 +145,7 @@ Q1 = f'One mole of oxygen gas, {O2}, has what mass?'
 Q2 = f'In {AS}, what does the 2 after the parenthesis double?'
 Q3 = 'To change grams into moles, what do you do?'
 O_Q1 = ['16.00&nbsp;g', '32.00&nbsp;g', NA + '&nbsp;g']
-O_Q2 = ['only the H atoms', 'the N and H atoms inside', 'every atom in the formula']
+O_Q2 = ['only the H atoms', 'the N and H atoms inside', 'every atom']
 O_Q3 = ['multiply by the molar mass', 'divide by the molar mass', 'multiply by ' + NA]
 S.append(slide('s04','t-routine pn','Predict now','Predict','Reading §5.2 Before you read',f'''    <div class="card prompt"><p>Hands up: one finger for A, two for B, three for C.</p></div>
     <div class="stack top">
@@ -217,7 +217,7 @@ S.append(slide('s07','t-concept cw','Diatomic elements','Molar mass','Reading §
 {card('s07-c1','Oxygen gas','Two atoms in each molecule: 2 × 15.999 = 32.00&nbsp;g/mol.','oxygen gas')}
 {card('s07-c2','Seven elements','Seven elements form two-atom (diatomic) molecules.','seven elements')}
 {card('s07-c3','Name it','Name the particle. O atoms: 15.999&nbsp;g/mol. '+O2+': 32.00&nbsp;g/mol.','name the particle')}
-{rule('s07-rule','Seven elements form two-atom molecules, such as '+O2+'. For these molecules, double the atomic mass. Always name the particle.')}
+{rule('s07-rule','Seven elements form two-atom molecules, like '+O2+'. For them, double the atomic mass. Always name the particle.')}
 {check('s07','Air is mostly nitrogen gas, '+N2+'. What is its molar mass?',['28.01&nbsp;g/mol','14.007&nbsp;g/mol','14&nbsp;g/mol'],False,'A. Two N atoms per molecule: 2 × 14.007 = 28.01&nbsp;g/mol.','A',
   ['N₂ has two atoms: 28.014, shown as 28.01.','That is one mole of N atoms. Nitrogen gas is N₂, so double it.','That is one atom and a mass number. Use 14.007, twice.'])}
     </div>''',
@@ -283,7 +283,7 @@ S.append(slide('s10','t-concept cw','Parentheses multiply the group','Molar mass
 {card('s10-c2','Count','The 2 multiplies everything inside: 2 N and 8 H. Then 1 S and 4 O.','count')}
 {card('s10-c3','Add','28.014 + 8.064 + 32.06 + 63.996 = 132.13&nbsp;g/mol.','add')}
 {card('s10-c4','Wrong totals','One group only gives 114.10. Doubling only N gives 128.10.','wrong totals')}
-{rule('s10-rule','A subscript after a parenthesis multiplies everything inside it.')}
+{rule('s10-rule','A subscript after a parenthesis multiplies the group. Count each atom in it that many times.')}
 {check('s10','In '+CAOH2+', what does the 2 after the parenthesis multiply?',['O and H: two hydroxide ions','the H only','the Ca'],True,'A. 1 Ca, 2 O and 2 H: 74.09&nbsp;g/mol.','A',
   ['Everything inside is doubled: 2 O and 2 H.','The subscript multiplies everything inside, the O as well.','The subscript belongs to the group, not to calcium.'])}
     </div>''',
@@ -308,7 +308,7 @@ S.append(slide('s11','t-concept cw','Formula units in a crystal','Molar mass','R
 {card('s11-c4','The electron',f'The electron moves from Na to Cl. Now they are {NAP} and {CLM}.','the electron moves')}
 {card('s11-c5','The mass','No mass is lost: 22.990 + 35.45 = 58.44&nbsp;g/mol per formula unit.','the mass')}
 {rule('s11-rule','Ionic compounds have no molecules. Their molar mass is per formula unit. Add the masses as usual.')}
-{check('s11','What does NaCl\'s molar mass, 58.44&nbsp;g/mol, describe?',[f'a mole of formula units, each {NAP} and {CLM}','a mole of NaCl molecules',f'one {NAP} plus one {CLM}, in grams'],True,'A. Per mole of formula units.','A',
+{check('s11','What does NaCl\'s molar mass, 58.44&nbsp;g/mol, describe?',[f'one mole of formula units, each {NAP} and {CLM}','one mole of NaCl molecules',f'one {NAP} plus one {CLM}, in grams'],True,'A. Per mole of formula units.','A',
   ['Per mole of formula units: one Na⁺ and one Cl⁻ each.','Sodium chloride is a lattice of ions. It has no molecules.','One ion pair is about 9.7 × 10⁻²³ g. 58.44 g is a mole of them.'])}
     </div>''',
  'Reading §5.2.1: an ionic compound has no molecules; NaCl is a crystal lattice of Na⁺ and Cl⁻ ions, and the formula gives the ratio. One Na⁺ and one Cl⁻ make one formula unit, "but they are not a separate particle"; each Na⁺ has six Cl⁻ neighbors. Say "a formula unit of NaCl", never "a molecule of NaCl". The hop is Unit 4\'s (Lesson 4.1, forming ions): "the electron that sodium loses is gained by chlorine", so the formula unit has the same total mass as one Na atom and one Cl atom. The crystal turns a little on each press and holds still between presses. The caption shows while the inset draws neutral atoms beside the ions.',
@@ -331,7 +331,7 @@ S.append(slide('s12','t-concept wide','The one-mole bench','One mole of each','R
       <p class="caprow" id="s12-p3" data-label="the masses">The masses differ, from 18.02&nbsp;g to 342.30&nbsp;g. The particles differ in mass.</p>
       <p class="caprow" id="s12-p4" data-label="the sizes">Sizes differ too: volume = molar mass ÷ density. Aluminum's cube is bigger, yet lighter.</p>
       <p class="caprow" id="s12-p5" data-label="sucrose">A sucrose molecule has 45 atoms. A mole of sucrose is 342.30&nbsp;g.</p>
-      <div class="rulerow reg" id="s12-rule" data-label="rule"><p>One mole of anything holds {NA} particles.</p><p>Masses differ because the particles differ.</p><p>Sizes also depend on density.</p></div>
+      <div class="rulerow reg" id="s12-rule" data-label="rule"><p>One mole of anything holds {NA} particles.</p><p>The masses differ because the particles differ.</p><p>The sizes also depend on density.</p></div>
       <div class="checkrow side" id="s12-check" data-label="check">
         <p class="q" id="s12-q"><span class="tag">Check:</span> Which one-mole sample on the bench has the greatest mass?</p>
         <ol class="opts col1" data-lay="col">{optli('s12',[f'sucrose, {SUC}','copper','the same mass, since each is one mole'],'A',['Same count, and each sucrose molecule has the most mass: 342.30 g.','Copper is densest, so its cube is smallest. Its mole is 63.546 g.','Each is the same number of particles, not the same mass.'])}</ol>
@@ -357,7 +357,7 @@ def scol(n, ic, name, part, do, ex, vb):
     return (f'      <div class="g4col" id="s13-k{n}" data-zoom="column" data-label="{name}"><div class="colh slot"><div class="colin" data-b="s13-c{n}">{use(ic,"Icon: "+name,"",vb)}<p class="lbl">{name}</p></div></div>'
             f'<p class="cell slot lbl"><span data-b="s13-c{n}">{part}</span></p><p class="cell slot lbl"><span data-b="s13-c{n}">{do}</span></p><p class="cell slot lbl"><span data-b="s13-c{n}">{ex}</span></p></div>')
 S.append(slide('s13','t-summary s4','One picture: four kinds of molar mass','Summary','Reading §5.2.1',f'''    <div class="g4" id="s13-tbl">
-      <div class="g4rh"><span></span><p class="rh">Particle</p><p class="rh">Do this</p><p class="rh">Example</p></div>
+      <div class="g4rh" id="s13-rh" data-zoom="column" data-label="the rows"><span></span><p class="rh">Particle</p><p class="rh">Do this</p><p class="rh">Example</p></div>
 {chr(10).join(scol(k+1,*c) for k,c in enumerate(SUMCOLS))}
     </div>
     <div class="acc s4b">
@@ -581,7 +581,7 @@ S.append(checkpoint('s23','Checkpoint 3','Objective 5.2.3',
   [f'The student {G} instead of {G}.',f'10.0&nbsp;g ÷ 342.30&nbsp;g/mol = {G}.',f'One mole of sucrose is 342.30&nbsp;g, so 10.0&nbsp;g is {G}.'],
   ['multiplied','divided','0.0292&nbsp;mol','less than one mole'],
   ['multiplying named as the error?','0.0292&nbsp;mol?','a check against one mole?'],
-  'The student multiplied instead of dividing. 10.0&nbsp;g ÷ 342.30&nbsp;g/mol = 0.0292&nbsp;mol. That is far less than one mole, as a 10&nbsp;g spoonful should be.',
+  'The student multiplied instead of dividing. 10.0&nbsp;g ÷ 342.30&nbsp;g/mol = 0.0292&nbsp;mol. Far less than one mole, as a 10&nbsp;g spoonful should be.',
   ['Read the prompt aloud. Ask: one mole of sucrose is 342.30 g. Can 10.0 g be 3,423 moles?','Compare with the sample. Reading §5.2.3: grams to moles divides by the molar mass; 10.0 g × 342.30 gives 3,423, and dividing the wrong way gives 34.2: both far more than a 10 g spoonful could be.'],
   '"34.2" (the division upside down).'))
 # ---------- 24 predictions and exit ticket
@@ -606,7 +606,7 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
               <li id="s24-f2" data-label="evidence">Evidence: The molar mass of a substance is {G}. To find it from a formula, {G}.</li>
               <li id="s24-f3" data-label="reasoning">Reasoning: One mole of copper and one mole of sucrose have different masses because {G}.</li>
             </ol>
-            <p class="bank" id="s24-bank"><b>Word bank:</b> <span>molar mass</span> <span>g/mol</span> <span>average atomic mass</span> <span>subscript</span> <span>parenthesis</span> <span>formula unit</span> <span>conversion factor</span> <span>density</span></p></div>
+            <p class="bank" id="s24-bank"><b>Word bank:</b> <span>molar mass</span> <span>g/mol</span> <span>average atomic mass</span> <span>subscript</span></p><p class="bank" id="s24-bank2"><span>parenthesis</span> <span>formula unit</span> <span>conversion factor</span> <span>density</span></p></div>
             <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>molar mass, defined in g/mol?</li><li>count, multiply, add?</li><li>weigh the molar mass in grams?</li><li>the particles differ in mass?</li></ul></div>
             <div class="card reg" id="s24-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>To weigh out one mole, weigh its molar mass in grams. Molar mass is the mass of one mole. Add the atomic masses in the formula. Sucrose molecules have more mass than copper atoms.</p></div>
           </div>
@@ -641,8 +641,8 @@ S.append(slide('s26','t-summary tnext','Next','Next','Missions 5.2','''    <div 
       <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: grams and moles, both ways"><use href="#ic-swap"/></svg><b>Grams and moles</b><span>5 cases</span></div>
       <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: cubes of different sizes"><use href="#ic-cubes"/></svg><b>The one-mole bench</b><span>3 cases</span></div>
     </div>
-    <div class="card"><p class="big">Lesson 5.3 joins grams, moles and particles in one calculation.</p></div>''',
- 'Missions for Lesson 5.2: Molar mass (4 cases), Grams and moles (5 cases), The one-mole bench (3 cases). Lesson 5.3 joins grams, moles and particles in one calculation.',
+    <div class="card"><p class="big">Lesson 5.3 joins grams, moles and particles in one problem.</p></div>''',
+ 'Missions for Lesson 5.2: Molar mass (4 cases), Grams and moles (5 cases), The one-mole bench (3 cases). Lesson 5.3 joins grams, moles and particles in one calculation (the reading\'s words; the slide says "in one problem" to keep the line at grade 8).',
  [dict(note='Point to the three missions. Preview Lesson 5.3: grams, moles and particles in one calculation.')]))
 
 html = '<main id="stage">\n<div id="prog"><i></i></div>\n' + SPRITE + '\n' + '\n'.join(S) + '''

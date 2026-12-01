@@ -1,3 +1,3 @@
 turn: implementer
-step: 01
-waiting_for: reports/01-animations-and-deck.md (in-session implementer agent on brief 01: the seven animations on the bench, then the 26-slide deck 5.2)
+step: 01a
+waiting_for: reports/01a-ions-caption-isotope.md (in-session implementer agent on brief 01a: every atom of the slide 10 ions visible, the slide 11 caption on frames 3 and 4 only, a ring on carbon-13 on slide 6)

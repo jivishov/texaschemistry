@@ -9,7 +9,7 @@ module.exports=(rec,{has,cnt})=>[
   ['every animation unit and sub-unit fills 0.6 or more',rec.filter(r=>r.kind==='animation'||r.kind==='part').every(r=>r.fill>=.6)],
   ['slide 5: each of the eight word cards is a unit',cnt(5,1,r=>r.kind==='wcard')===8&&cnt(5,2,r=>r.kind==='wcard')===8],
   ['slide 5: the color legend is a unit',has(5,2,r=>r.kind==='legend')],
-  ['slide 13: each of the four columns of the summary table is a unit',[4,5,6].every(f=>cnt(13,f,r=>r.kind==='column')===4)],
+  ['slide 13: each of the four columns of the summary table is a unit, and the row labels (the only unit of the empty table)',[4,5,6].every(f=>cnt(13,f,r=>r.kind==='column'&&/^s13-k/.test(r.id))===4)&&[0,4].every(f=>has(13,f,r=>r.id==='s13-rh'))],
   ['slide 14: each warm-up answer row is a unit (3)',cnt(14,4,r=>r.kind==='row')===3],
   ['slide 19: each you-do answer row is a unit (3)',cnt(19,11,r=>r.kind==='row')===3],
   ['slides 17 to 19: each station, the bridge, the fraction and the result of massMap are units',MAPF.every(([s,f])=>['grams','moles','particles','the bridge','the fraction','the result'].every(l=>has(s,f,r=>r.kind==='part'&&r.label===l)))],

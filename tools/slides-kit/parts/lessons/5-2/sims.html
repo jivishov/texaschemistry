@@ -148,7 +148,7 @@ D.sim('dozenScale',function(host){
       fade(g,p.cap*(1-p.one),()=>{say(g,'Same number.',cx,170,48,{align:'center'});say(g,'Different mass.',cx,232,48,{align:'center'})});
       fade(g,p.one,()=>{say(g,'A dozen has 12 times',cx,170,44,{align:'center'});say(g,'the mass of one.',cx,226,44,{align:'center'})});
     },
-    units:(p,I)=>{const {W,H,cx,py,L}=geo(I),out=[unit(cx-L-230,40,2*L+460,H-50,'the balance')];
+    units:(p,I)=>{const {W,H,cx,py,L}=geo(I),out=[unit(cx-L-240,12,2*L+480,H-22,'the balance')];
       if(p.gr>.5)out.push(unit(cx-L-230,40,460,py-10,'a dozen grapes'));if(p.or>.5)out.push(unit(cx+L-230,20,460,py+30,'a dozen oranges'));
       if(p.cap>.5||p.one>.5)out.push(unit(cx-330,120,660,140,p.one>.5?'a dozen and one':'same number, different mass'));return out},
     meta:(p,s)=>({stage:s,grapes:p.gr>.5?12:0,oranges:p.or>.5?12:0,chips:[p.gr>.5?'12':null,p.or>.5?'12':null].filter(Boolean),heavier:p.tilt>.5?'oranges':p.tilt<-.5?'grapes':null,
@@ -260,8 +260,11 @@ D.sim('molarBuilder',function(host){
     const wo=polyW('OH',sc),y=255,rc=.75*sc,gap=(W-2*wo-2*rc-24)/4;
     polyIon(g,'OH',12+gap+wo/2,y,sc,st,'top','−');balls(g,[{p:[0,0,0],r:rc,color:g.c('cat'),label:'Ca^{2+}',px:44}],[],W/2,y,1,{},st);polyIon(g,'OH',W-12-gap-wo/2,y,sc,st,'top','−')}
   return D.canvasSim(host,{stages,params,dur:800,
-    draw(g,p,I){st.reset();panel(g,I);const W=I.w,H=I.h,ctx=g.ctx,ink=g.c('ink'),warm=g.c('warm'),mu=g.c('muted'),fam=p.fam,F=FAM[fam];
-      const A=String(I.from).split('/')[0]!==String(I.stage).split('/')[0]&&I.k<1?Math.abs(1-2*I.k):1;ctx.save();ctx.globalAlpha*=A;
+    draw(g,p,I){st.reset();panel(g,I);const sw=String(I.from).split('/')[0]!==String(I.stage).split('/')[0]&&I.k<1;
+      /* a change of family cross-fades whole stages: the old stage fades out, then the new one fades in, never a mix of the two */
+      if(sw&&params[I.from]&&params[I.stage])p=Object.assign({},params[I.k<.5?I.from:I.stage]);
+      const W=I.w,H=I.h,ctx=g.ctx,ink=g.c('ink'),warm=g.c('warm'),mu=g.c('muted'),fam=p.fam,F=FAM[fam];
+      const A=sw?Math.abs(1-2*I.k):1;ctx.save();ctx.globalAlpha*=A;
       /* O₂: one atom with its two readouts; the seven diatomic elements; the particle named */
       fade(g,p.atom,()=>{balls(g,[at('O',[0,0,0])],[],170,H*.45,2.6,{},st);const x=350;lab(g,'One O atom',x,H*.45-150,{color:ink,px:40});chip(g,AM.O+' u',x,H*.45-86,warm,{px:44,align:'left'});
         lab(g,'1 mol of O atoms',x,H*.45+40,{color:ink,px:40});chip(g,AM.O+' g',x,H*.45+104,warm,{px:44,align:'left'})});
@@ -281,6 +284,7 @@ D.sim('molarBuilder',function(host){
       fade(g,p.tbl,()=>table(g,I,p,fam,p.ty));
       /* the wrong totals, struck */
       fade(g,p.wr,()=>{if(fam==='H2O'){chip(g,res('H2O'),20,350,mu,{px:44,align:'left'});lab(g,'atomic numbers count protons, not mass',20,440,{color:g.c('bad'),px:36});struck(g,WRONG_Z.H2O,20,504,{px:44,align:'left'});return}
+        if(!F.wrong)return; /* an interrupted tween can blend a wrong stage into another family's stage: nothing to draw then */
         const L=fLayout(g,F.runs,p.fpx);fDraw(g,L,(W-L.w)/2,p.fy,{st});chip(g,res(fam),20,230,mu,{px:44,align:'left'});lab(g,'Wrong totals',20,318,{color:ink,px:40});
         F.wrong.forEach(([t,k],i)=>struck(g,t+': '+WRONGM[k],20,390+i*86,{px:40,align:'left'}))});
       ctx.restore()},
@@ -472,7 +476,10 @@ D.sim('massMap',function(host){
   const geo=I=>{const W=I.w,gap=12,cw=(W-4*gap)/3;return {W,H:I.h,gap,cw,top:8,sh:196,cx:i=>gap+cw/2+i*(cw+gap)}};
   function balanceIcon(g,x,y,col){const ink=g.c('ink');g.line(x-26,y,x+26,y,col,5);g.line(x,y,x,y+28,col,5);g.line(x-20,y+28,x+20,y+28,col,5);g.circle(x-26,y+8,9,null,col,3);g.circle(x+26,y+8,9,null,col,3)}
   return D.canvasSim(host,{stages,params,dur:700,
-    draw(g,p,I){st.reset();panel(g,I);const G=geo(I),W=G.W,H=G.H,ink=g.c('ink'),mu=g.c('muted'),acc=g.c('accent'),e=g.c('e'),bad=g.c('bad'),warm=g.c('warm');
+    draw(g,p,I){st.reset();panel(g,I);const sw=params[I.from]&&params[I.stage]&&(params[I.from].ex!==params[I.stage].ex||params[I.from].one!==params[I.stage].one)&&I.k<1;
+      /* a change of example cross-fades whole stages, so no value of the next example shows while the stages tween */
+      if(sw)p=Object.assign({},params[I.k<.5?I.from:I.stage]);const ctx0=g.ctx;ctx0.save();ctx0.globalAlpha*=sw?Math.abs(1-2*I.k):1;
+      const G=geo(I),W=G.W,H=G.H,ink=g.c('ink'),mu=g.c('muted'),acc=g.c('accent'),e=g.c('e'),bad=g.c('bad'),warm=g.c('warm');
       const X=p.ex&&MAP[p.ex],Mm=X?Mshow(X.f):null,ctx=g.ctx,col={g:warm,mol:acc};
       const giv=X?unitOf(X.dir)[0]:null,rem=X?unitOf(X.dir)[1]:null;
       /* the three stations: grams, moles, particles (faded: Lesson 5.1) */
@@ -504,6 +511,7 @@ D.sim('massMap',function(host){
         fade(g,p.re,()=>{if(p.ex==='O2m'){say(g,X.chk,W/2,fy-20,fitPx(g,X.chk,W-40,44,36),{align:'center',color:ink});struck(g,X.wrong,W/2,fy+70,{px:40,align:'center'});lab(g,X.why,W/2,fy+140,{align:'center',color:bad,px:40});return}
           const r='= '+X.res+' '+rem+' of '+X.sub,w=chipW(g,r,44),x0=(W-w)/2;chip(g,r,x0,592,col[rem],{px:44,align:'left'});const lines=wrap(g,X.chk,W-40,36);lines.forEach((l,i)=>lab(g,l,W/2,654+i*42-(lines.length-1)*21,{align:'center',px:36}))})}
       fade(g,p.one,()=>{lab(g,'To weigh out one mole:',W/2,400,{align:'center',color:ink,px:40});[['1.00 mol of copper: weigh '+AM.Cu+' g',480],['1.00 mol of sucrose: weigh '+Mshow('C12H22O11')+' g',570]].forEach(([t,y])=>chip(g,t,W/2,y,warm,{px:fitPx(g,t,W-80,40,36),align:'center'}))});
+      ctx0.restore();
     },
     units:(p,I)=>{const G=geo(I),W=G.W,out=[unit(G.gap,8,G.cw,196,'grams'),unit(G.gap*2+G.cw,8,G.cw,196,'moles'),unit(G.gap*3+2*G.cw,8,G.cw,196,'particles'),unit(G.gap,210,W-2*G.gap,180,'the bridge')];
       if(p.fac>.5)out.push(unit(8,400,W/2-8,170,'1 mol / 18.02 g = 1'),unit(W/2,400,W/2-8,170,'18.02 g / 1 mol = 1'));

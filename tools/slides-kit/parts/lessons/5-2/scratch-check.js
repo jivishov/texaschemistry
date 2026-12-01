@@ -34,6 +34,11 @@ const L=require('../../../audits/lib'),{instrument}=require('../../../audits/lay
   {const a=list.find(r=>r.sim==='naclUnit'&&r.stage==='crystal');const t=await mo.page.evaluate(([i,id])=>new Promise(res=>{Deck.go(i,0);const S=Deck.sims[id],c=document.querySelector('#'+id+' canvas');
       setTimeout(()=>{const s0=c.toDataURL();S.set('pair',false);setTimeout(()=>{const s1=c.toDataURL();setTimeout(()=>{const s2=c.toDataURL();setTimeout(()=>res({mid:s1!==s0&&s1!==s2,end:s2===c.toDataURL()}),300)},900)},300)},300)}),[a.i,a.host]);
     ok('motion on: the crystal turns while its stage tweens (crystal → pair), then holds still',t.mid&&t.end,t)}
+  /* motion on: every animation tweens through all its stages in order and back to the first (cross-family and cross-example included): no page error */
+  {const e0=mo.errors.length,seenSim=new Set();for(const r of list){if(seenSim.has(r.sim))continue;seenSim.add(r.sim);
+      const st=list.filter(x=>x.sim===r.sim).map(x=>x.stage);await mo.page.evaluate(i=>Deck.go(i,0),r.i);await L.wait(mo.page,300);
+      for(const s of st.slice(1).concat([st[0]])){await mo.page.evaluate(([id,s])=>Deck.sims[id].set(s,false),[r.host,s]);await L.wait(mo.page,150);await mo.page.evaluate(([id])=>Deck.sims[id].redraw(),[r.host]);await L.wait(mo.page,350)}}
+    ok('motion on: each animation tweens through every stage in order (families and examples change mid-way): no page error',mo.errors.length===e0,mo.errors.slice(e0))}
   ok('every stage of section 4 has a scratch slide (76)',list.length===76&&new Set(list.map(r=>r.sim+':'+r.stage)).size===76,{slides:list.length});
   ok('no console errors',!errors.length&&!mo.errors.length,errors.concat(mo.errors));
   L.save('scratch-check-52.json',res);res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
