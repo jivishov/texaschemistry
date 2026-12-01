@@ -455,7 +455,8 @@ D.sim('calcKeys',function(host){
 /* ---------- 5. sizeLine: a power-of-ten line from 10^-30 to 10^50; pins with chips in rows above and below; the zones ----------
    stages: line, right, divided, ask12, ask12/x, zones, clip/ask, clip, careful, timesM, moles46. At most three pins per stage.
    The zones are full-height pale tints of their quantity, painted straight on the context behind everything (a background, as the
-   reading's figure shades them); every label lies on top of them. Pins of values below 1 sit below the line, the others above it. */
+   reading's figure shades them); every label lies on top of them. Every pin's chip sits below the line, in one row (the decade
+   labels and the stage's sample hold the room above it), each joined to its dot on the line by a leader. */
 const PIN={right:{v:STONE.g/AM.C*NA,s:3,u:'C atoms',kind:'ok'},divided:{v:STONE.g/AM.C/NA,s:3,u:'C atoms',kind:'bad'},ask12:{v:GIV.C12/AM.C/NA,s:3,u:'atoms',kind:'none'},
   clip:{v:GIV.clip/AM.Fe/NA,s:2,u:'atoms',kind:'bad'},careful:{v:GIV.clip/AM.Fe*NA,s:2,u:'atoms',kind:'ok'},timesM:{v:STONE.g*AM.C*NA,s:3,u:'atoms',kind:'bad'},moles46:{v:GIV.task/6.022*1e23,s:4,u:'mol',kind:'bad'}};
 const ZONE={g:[-23,-22],m:[-3,FEW_HUNDRED],n:[20,25]};

@@ -285,7 +285,7 @@ S.append(slide('s10','t-concept wide','The one-carat diamond','The diamond','Rea
       <p class="caprow" id="s10-p7" data-label="cells across">The stone is about 18 million cells across.</p>
       <div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p>A one-carat diamond holds {sci('1.00','22')} carbon atoms. Weighing it is enough to count them.</p></div>
       <div class="checkrow" id="s10-check" data-label="check">
-        <p class="q" id="s10-q"><span class="tag">Check:</span> A two-carat diamond is 0.400&nbsp;g of carbon. About how many atoms?</p>
+        <p class="q" id="s10-q"><span class="tag">Check:</span> A two-carat diamond is 0.400&nbsp;g of carbon. About how many atoms does it hold?</p>
         <ol class="opts" data-lay="row">{optli('s10',['about 2&nbsp;×&nbsp;'+sup('22')+' atoms','about 1&nbsp;×&nbsp;'+sup('22')+' atoms','about 2.9&nbsp;×&nbsp;'+sup('24')+' atoms'],'A',['Double the mass, double the atoms: about 2 × 10²².','That is one carat. Two carats hold twice as many.','That multiplies by 12.011. Divide by the molar mass.'])}</ol>
         <div class="af"><p class="ans" id="s10-ans" data-label="answer">Twice the mass, so twice the moles and twice the atoms.</p><p class="fb" aria-live="polite"></p></div>
       </div>

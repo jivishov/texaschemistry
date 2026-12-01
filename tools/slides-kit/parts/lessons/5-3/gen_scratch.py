@@ -6,7 +6,7 @@ import os
 CAP = 'Atom colors show the element, not the charge.'
 CONV = ['map', 'C/given', 'C/f1', 'C/mol', 'C/f2', 'C/result', 'C/wrongM', 'C/wrongNA', 'C/combined', 'NH3/given', 'NH3/result', 'suc/given', 'suc/result',
         'H2Ob/given', 'H2Ob/f1', 'H2Ob/mol', 'H2Ob/f2', 'H2Ob/result', 'Al/given', 'Al/result', 'one/ask', 'one/H2O', 'one/Cu']
-# (animation, template, stages, extra host attributes); templates: hook, cw, c58 (58/42), cwcap (with the caption under the host),
+# (animation, template, stages, extra host attributes); templates: hook, cw (52/48), c58 (58/42), cwcap (with the caption under the host),
 # wide (the band of 236 px kept for the row below), ex52 (t-example with the 52/48 columns of slide 18)
 SIMS = [
     ('nickelChain', 'hook', ['bag', 'roll', 'rolls', 'nickels', 'middle'], ''),

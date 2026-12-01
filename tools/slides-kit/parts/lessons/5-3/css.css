@@ -33,7 +33,7 @@
 /* slide 4: each question card fills the row below the prompt */
 .t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
 /* the wide slide with its check in the band */
-.ptrow .checkrow .q{font-size:40px}
+.ptrow .checkrow .q{font-size:36px}
 /* stacked options of a check inside an accumulating column: 40 px, so the card fits the column */
 .acc .check .opts.col1 .opt{font-size:40px}.acc .check .q{font-size:40px}
 /* the ✓ / ✗ badge of a row option sits 24 px above the option: keep that room free of the question line above */
@@ -90,3 +90,6 @@
 .t-exit .dq p:not(.tag){font-size:36px}.t-exit .phase{gap:6px;padding-top:10px;padding-bottom:10px}.t-exit .rail li{padding:2px 6px}.t-exit .bank{gap:8px}.t-exit .frames{gap:2px}
 /* slide 12: the word bank fits one line beside the timer, so the table rows keep the room their raised exponents need */
 .s3 .qrow .bank span{font-size:34px;padding:10px 16px 4px}
+/* slides 13 and 18: a warm-up or you-do row zooms by re-flow; side by side its two cells barely fit the slide (a you-do answer is one
+   long line), so in the re-flowed copy (.zflow) the question and the answer stack and the row zooms to the full 2.2x */
+.zflow .tbl.wu tr,.zflow .tbl.yd tr{display:block}.zflow .tbl.wu td,.zflow .tbl.yd td{display:block;width:auto;max-width:18em}
