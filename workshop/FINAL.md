@@ -27,6 +27,10 @@ Workshop branch `ccr-e6d1acdf-l1b2cm` over `main` (a2a7414), in-session lean mod
 - Kit round: `suite.py --only xcheck` on a fresh folder crashes instead of running or requiring the walk; the 250 × 130 px zoom-unit minimum shows cut pieces of neighbouring labels; the `.zflow` dependency in lesson CSS; tables zoomed by column only; the panel-margin assertion could move into the layout audit for every deck.
 - `unit5/blueprint.html` sections `l52`, `l54`, `l55` keep their old deck lines for their own workshops.
 
+## Merge state (2026-12-02)
+- Pull request 3 (deck 5.2) merged into `main` at 22:26 UTC on 2026-12-01; on the teacher's go-ahead this branch then: removed `workshop/artifacts/` and the brief 01a screenshots; merged `main` (2683411); reconciled the shared files so they hold both decks (`registry.json` with every entry equal to its source branch, the kit README, `unit5/old-slides/README.md`, the blueprint row "C.8(A) molar mass and grams" with "Deck 5.2, slides 6 to 13, 15 to 19; Deck 5.3, slides 6 to 10, 18"); kept 5.3's `workshop/` record (5.2's step files stay in main's history at 2683411; `lessons/` and `plan/` keep both lessons; `log.md` keeps both workshops' lines); switched on the 5.3 Slides link in `unit5/index.html` (one line, CRLF kept).
+- Verified after the merge: `build.py` reproduces all five registered decks byte-identical to their committed files (4.1 ebd342f1…, 4.2 c3fa219a…, 5.1 f5bdd830…, 5.2 6e65af0f…, as on `main`; 5.3 44876806…); xcheck on the merged blueprint: 5.1 60 of 60, 5.2 53 of 53 (after a light walk, 181 states, PASS), 5.3 75 of 75; no conflict markers in the tree; every resolved file keeps its line endings.
+
 ## Merge instruction
 1. The teacher says **"merge"** (or "fix the bar" first, which reopens a short fix brief).
 2. On "merge", one last commit on the workshop branch removes `workshop/artifacts/` and `workshop/briefs/01a/` (the screenshots) and switches on the 5.3 Slides link in `unit5/index.html`, as main did for 5.1; nothing else changes.

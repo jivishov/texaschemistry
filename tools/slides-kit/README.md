@@ -1,9 +1,9 @@
 # Slides kit: parts, builds and audits for the projector decks
 
-Every projector deck of the site (today `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html` and `unit5/slides-5-3.html`) is one standalone HTML page assembled
+Every projector deck of the site (today `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html`, `unit5/slides-5-2.html` and `unit5/slides-5-3.html`) is one standalone HTML page assembled
 from the parts in `parts/` by `build.py`, and audited by `suite.py`. Never hand-edit a built deck: edit a part or a generator, then build.
 `registry.json` lists every built deck and holds all of its deck-specific settings. `docs/handoff-4-1-4-2.md` has the clicker map,
-how the decks run, the animation list and the known limitations; `docs/handoff-5-1.md` has the same for 5.1, and `docs/handoff-5-3.md` for 5.3.
+how the decks run, the animation list and the known limitations; `docs/handoff-5-1.md` has the same for 5.1, `docs/handoff-5-2.md` for 5.2 and `docs/handoff-5-3.md` for 5.3.
 
 No path in the kit is absolute. `build.py` and `suite.py` find the repo root two folders above themselves (`../..`); the audits get
 every path from the environment that `suite.py` sets. If the repo moves, nothing in the kit changes. No absolute path remains:
@@ -32,6 +32,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `split_parts.py` | splits a built deck back into its parts |
 | `docs/handoff-4-1-4-2.md` | the 4.1 and 4.2 handoff (clicker map, animations, limitations) |
 | `docs/handoff-5-1.md` | the 5.1 handoff (clicker map, animations and stages, the Unit 5 color code, limitations, blueprint form) |
+| `docs/handoff-5-2.md` | the 5.2 handoff (clicker map, animations and stages, the Unit 5 color code, the inside-the-borders check, limitations, blueprint form) |
 | `docs/handoff-5-3.md` | the 5.3 handoff (clicker map, slides by period, animations and stages, the Unit 5 color code and the lesson tokens, the lesson's own checks, limitations, blueprint form) |
 
 ## Build
@@ -39,6 +40,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 cd tools/slides-kit
 python3 build.py 4 2                                   # 4.2 -> unit4/slides-4-2.html (runs parts/lessons/4-2/gen_slides.py first)
 python3 build.py 5 1                                   # 5.1 -> unit5/slides-5-1.html
+python3 build.py 5 2                                   # 5.2 -> unit5/slides-5-2.html
 python3 build.py 5 3                                   # 5.3 -> unit5/slides-5-3.html
 python3 build.py --all                                 # every registered deck
 python3 build.py 4 2 --out /path/outside/deck42.html   # the same deck, written elsewhere
@@ -64,7 +66,8 @@ change comes out byte-identical.
 4.2 `01-head-42` (CSS marker `01c-css-42`), `02-runtime`, `02b-shared`, `06-sims-42`, `08-slides-42`.
 Every new lesson uses `01-head-<U><L>`, `02-runtime`, `02b-shared`, `sims-<U><L>`, `slides-<U><L>`, and the CSS marker
 `css-<U><L>` if it has a `css.css`. Lesson 5.1 (built, `unit5/slides-5-1.html`): `01-head-51`, `02-runtime`, `02b-shared`, `sims-51`,
-`slides-51`, and the CSS marker `css-51` (it has a `css.css`). Lesson 5.3 (built, `unit5/slides-5-3.html`): `01-head-53`, `02-runtime`,
+`slides-51`, and the CSS marker `css-51` (it has a `css.css`). Lesson 5.2 (built, `unit5/slides-5-2.html`): `01-head-52`, `02-runtime`,
+`02b-shared`, `sims-52`, `slides-52`, and the CSS marker `css-52` (it has a `css.css`). Lesson 5.3 (built, `unit5/slides-5-3.html`): `01-head-53`, `02-runtime`,
 `02b-shared`, `sims-53`, `slides-53`, and the CSS marker `css-53` (it has a `css.css`).
 
 ## Test
