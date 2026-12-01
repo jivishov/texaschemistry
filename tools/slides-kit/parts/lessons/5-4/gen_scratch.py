@@ -1,6 +1,7 @@
 # Writes scratch.html: the Lesson 5.4 animation bench, one scratch slide per stage of every animation (plan section 4, in its order;
 # 71 stages). Each slide holds one host in the template and size the deck uses for that stage, a label naming the animation and the
-# stage, and sets the stage on frame 0. ironOres "percent" has a second frame with the taller band of slide 13's check frame.
+# stage, and sets the stage on frame 0. ironOres "two" and "iron" have a second frame with the taller band of slide 13's check and answer
+# frames (the check is staged on "two", its answer on "iron").
 # Run by build.py 5 4 --scratch; never part of a repo build.
 import os
 
@@ -43,8 +44,8 @@ for typ, tpl, stages in SIMS:
                     f'    <div class="acc"><div class="card" data-zoom="none">{lab}</div></div>')
         else:
             body = (f'{host}\n    <div class="ptrow" id="{sid}-row"><div class="stack"><p class="caprow" data-zoom="none" id="{sid}-lab">{label}</p></div></div>')
-            if stage == 'percent':  # the check frame of slide 13: the band is taller (.chk), the picture keeps the room left
-                frames += f",{{cls:{{'{sid}-row':'chk'}},label:'percent, check band',t:0.1}}"
+            if stage in ('two', 'iron'):  # slide 13's check (two) and answer (iron) frames: the band is taller (.chk), the picture keeps the room left
+                frames += f",{{cls:{{'{sid}-row':'chk'}},label:'{stage}, check band',t:0.1}}"
         out.append(f'''<section class="slide {TPL[tpl]}" id="{sid}" data-title="Bench: {label}" data-sec="Step 01 bench" data-ref="{typ}">
   <h2>{typ}: {stage}</h2>
   <div class="body">

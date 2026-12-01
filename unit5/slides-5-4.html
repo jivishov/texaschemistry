@@ -389,14 +389,15 @@ html.flow #foot,html.flow #prog{display:none}
 /* slide 13: the wide slide; its band holds one caption line, the rule card or (taller, .chk) the check; the check's question across the
    band, its stacked options on the left and its answer and feedback lines on the right */
 .ptrow{height:150px}
-.ptrow.chk{height:330px}
+.ptrow.chk{height:256px}
 .ptrow .card.rule{padding:10px 30px}
+#s13-rule{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;align-items:baseline}#s13-rule .tag{margin:0}   /* the two-line rule (revision 3) fits the 150 px band: tag beside the text */
 .ptrow .stack>.blk:not(.on){display:none}   /* hidden rows take no room, so the band is the row on screen */
 .ptrow .checkrow .q{font-size:40px}
-#s13-check{grid-template-columns:minmax(0,1fr) 430px;grid-template-areas:"q q" "o a";column-gap:28px;row-gap:10px;justify-items:stretch;align-items:center;width:100%}
-#s13-check .q{grid-area:q;text-align:center}
+#s13-check{grid-template-columns:minmax(0,1fr);grid-template-areas:"q" "o" "a";row-gap:6px;justify-items:start;align-items:center;width:100%}
+#s13-check .q{grid-area:q;text-align:left}   /* review 01 F3: the stem left-aligned with the options */
 #s13-check .opts{grid-area:o}
-#s13-check .opts .opt{font-size:40px}
+#s13-check .opts .opt{font-size:36px}
 #s13-check .af{grid-area:a;justify-items:start}
 #s13-check .ans,#s13-check .fb{font-size:36px}
 /* the ✓ / ✗ badge of a row option sits 24 px above the option: keep that room free of the question line above (css-51) */
@@ -1176,7 +1177,8 @@ function stats(){let m=Infinity;return {reset(){m=Infinity},add(d){if(d<m)m=d},g
 function panel(g,I,band){g.rrect(3,3,I.w-6,I.h-(band||0)-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
 const unit=(x,y,w,h,label)=>({x,y,w:Math.max(w,250),h:Math.max(h,130),label});
 const ecol=s=>CPK[s]||ECOL[s];
-const onCol=c=>D.lum(c)>.3?'#10201c':'#ffffff';
+/* a label on a filled segment: the dark label ink or white, whichever contrasts more (dark on Ca, Cu, Mg, Cl, H; white on C, N, O, Na, Fe) */
+const onCol=c=>{const l=D.lum(c);return (l+.05)/(D.lum('#10201c')+.05)>1.05/(l+.05)?'#10201c':'#ffffff'};
 /* drawing data, never printed: covalent radii (Cordero 2008) in pm; bond lengths and angles (NIST CCCBDB), as 5.1's atomCounter */
 const RCOV={H:31,C:69,N:71,O:66},BOND={OH:95.8,NH:101.2,CO:116.0},ANGLE={H2O:104.5,NH3:106.7,CO2:180},BS=.6;
 const at=(s,p,o)=>Object.assign({s,p,r:BS*RCOV[s],color:CPK[s],label:s},o||{});
@@ -1517,9 +1519,11 @@ D.sim('elementMass',function(host){
 });
 
 /* =====================================================================================================================================
-   5. ironOres: one tonne each of pure hematite, magnetite and iron(II) oxide; the share of iron decides the iron per tonne, not the size of
-      the formula. Rocks carry "illustration"; ingots drawn in proportion. FeO is an oxide, never called an ore. The band below the
-      picture (the slide's caption, rule or check row) is read live from the slide's .ptrow; with a tall band the atoms label is left out.
+   5. ironOres: one tonne each of pure hematite and pure magnetite (minerals, drawn as rocks on a pallet) and of iron(II) oxide (a lab
+      compound, drawn as a black powder in a shallow lab dish, never a rock, never on a pallet, never called an ore); the share of iron
+      decides the iron per tonne of pure compound, not the size of the formula. Rocks and dish carry "illustration"; ingots drawn in
+      proportion. The band below the picture (the slide's caption, rule or check row) is read live from the slide's .ptrow; with a tall
+      band (the check row) the layout is compact: smaller rocks, no atoms label line, every row moved up so the ingots still fit.
    stages: two, percent, iron, three, molar, ore */
 const ORES=['Fe2O3','Fe3O4','FeO'],ROCK={Fe2O3:'#8a3a28',Fe3O4:'#2a2a2c',FeO:'#3c3a38'};
 D.sim('ironOres',function(host){
@@ -1527,41 +1531,58 @@ D.sim('ironOres',function(host){
   const params={two:{...b,ton:1},percent:{...b,pc:1},iron:{...b,pc:1,ig:1},three:{...b,pc:1,ig:1,c3:1},molar:{...b,pc:1,ig:1,c3:1,ml:1},ore:{...b,pc:1,ig:1,ml:1,ore:1}};
   const band=()=>{const r=host.parentElement&&host.parentElement.querySelector(':scope>.ptrow');return r?r.offsetHeight:(+host.dataset.band||0)};
   const kg=k=>dec(qround(Q(1000*C[k].el.Fe.p,10000),10),1);
-  const geo=(W,H)=>{const A=H-band(),cmp=A<450,gap=16,cw=(W-2*16-2*gap)/3,d=cmp?54:0;
-    return {A,cmp,gap,cw,colX:i=>16+i*(cw+gap),Y:{name:36,rock:70,lab:222,chips:276-d,bar:318-d,ingot:414,cap:Math.min(A-34,504)}}};
+  const geo=(W,H)=>{const A=H-band(),cmp=A<450,gap=16,cw=(W-2*16-2*gap)/3;
+    return {A,cmp,gap,cw,colX:i=>16+i*(cw+gap),Y:cmp?{name:34,rock:62,rh:84,r1:24,r2:86,lab:0,chips:212,bar:254,bh:64,ingot:330,cap:A-34}
+      :{name:36,rock:70,rh:100,r1:28,r2:90,lab:222,chips:276,bar:318,bh:72,ingot:414,cap:Math.min(A-34,504)}}};
+  const KIND=k=>k==='FeO'?'lab compound':'mineral';
+  /* iron(II) oxide: a black powder heaped in a shallow porcelain lab dish (no rock, no pallet) */
+  function dish(g,x,y,w,h){const c=g.ctx,ink=g.c('ink'),por=D.mix('#f5f2ea',g.c('card'),.1),rim=y+h*.5,ry=9,cx=x+w/2;
+    /* the bowl: rim ellipse to a flat foot */
+    c.beginPath();c.moveTo(x,rim);c.bezierCurveTo(x+w*.06,y+h*.92,x+w*.24,y+h,cx,y+h);c.bezierCurveTo(x+w*.76,y+h,x+w*.94,y+h*.92,x+w,rim);c.closePath();c.fillStyle=por;c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();
+    c.beginPath();c.ellipse(cx,rim,w/2,ry,0,0,Math.PI*2);c.fillStyle=D.mix(por,'#000000',.08);c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+    /* the black powder heaped in the dish, with a few grains */
+    c.beginPath();c.moveTo(x+w*.1,rim);c.bezierCurveTo(x+w*.24,y-h*.15,x+w*.76,y-h*.15,x+w*.9,rim);c.ellipse(cx,rim,w*.4,ry*.75,0,0,Math.PI);c.closePath();c.fillStyle='#1c1c1e';c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+    c.fillStyle='#6d6d72';[[.32,.34],[.45,.22],[.58,.3],[.66,.4],[.4,.42],[.52,.38],[.27,.44],[.72,.47]].forEach(([a,b2])=>{c.beginPath();c.arc(x+w*a,y+h*b2,2.6,0,7);c.fill()});
+    st.add(h)}
   function rock(g,k,x,y,w,h,veins){const c=g.ctx,ink=g.c('ink'),pts=[[0,.55],[.12,.18],[.38,0],[.62,.08],[.86,.02],[1,.4],[.94,.82],[.6,1],[.22,.96],[.04,.84]];
     c.beginPath();pts.forEach(([a,b2],i)=>{const px=x+a*w,py=y+b2*h;if(i)c.lineTo(px,py);else c.moveTo(px,py)});c.closePath();c.fillStyle=veins?'#8d8a84':ROCK[k];c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();
     if(veins){c.save();c.clip();c.strokeStyle='#2a2a2c';c.lineWidth=9;[[.1,.3,.5,.6,.9,.5],[.2,.85,.45,.7,.7,.95]].forEach(v=>{c.beginPath();c.moveTo(x+v[0]*w,y+v[1]*h);c.quadraticCurveTo(x+v[2]*w,y+v[3]*h,x+v[4]*w,y+v[5]*h);c.stroke()});c.restore()}
     g.rrect(x-6,y+h+2,w+12,14,5,'#b98a4e',ink,2);st.add(Math.min(w,h))}
   function draw(g,p,I){st.reset();const W=I.w,G=geo(W,I.h),Y=G.Y,cw=G.cw,ink=g.c('ink'),warm=g.c('warm');panel(g,I,band());last={stage:I.stage,chips:[],texts:[],kg:[],cmp:G.cmp};
-    const maxKg=+kg('FeO');
+    const maxKg=+kg('FeO');last.rocks=[];last.dishes=[];
     ORES.forEach((k,i)=>{const a=i<2?1:p.c3*(1-p.ore);fade(g,a,()=>{const c=C[k],x=G.colX(i),cx=x+cw/2,nm=c.name+', '+c.f;
       say(g,nm,cx,Y.name,fitPx(g,nm,cw-8,40,36),{align:'center'});last.texts.push(uni(nm));
-      const rw=170,rh=100,gw=rw+24+Math.max(chipW(g,'1 tonne',36),tagW(g,'illustration')),gx=cx-gw/2;rock(g,k,gx,Y.rock,rw,rh);
-      chip(g,'1 tonne',gx+rw+24,Y.rock+28,warm,{px:36,align:'left'});tag(g,'illustration',gx+rw+24,Y.rock+90,{align:'left'});
+      if(KIND(k)==='lab compound'){/* row 1: the dish and the chip "lab compound"; row 2: "1 tonne" and "illustration" */
+        const dw=160,dh=68,w1=dw+16+chipW(g,'lab compound',36),x1=cx-w1/2,w2=chipW(g,'1 tonne',36)+12+tagW(g,'illustration'),x2=cx-w2/2;
+        dish(g,x1,Y.rock-8,dw,dh);chip(g,'lab compound',x1+dw+16,Y.rock+28,g.c('muted'),{px:36,align:'left'});
+        chip(g,'1 tonne',x2,Y.rock+92,warm,{px:36,align:'left'});tag(g,'illustration',x2+chipW(g,'1 tonne',36)+12,Y.rock+92,{align:'left'});
+        last.dishes.push(k);last.texts.push('lab compound');last.chips.push('1 tonne')}
+      else{const rw=G.cmp?150:170,rh=Y.rh,gw=rw+24+Math.max(chipW(g,'1 tonne',36),tagW(g,'illustration')),gx=cx-gw/2;rock(g,k,gx,Y.rock,rw,rh);
+        chip(g,'1 tonne',gx+rw+24,Y.rock+Y.r1,warm,{px:36,align:'left'});tag(g,'illustration',gx+rw+24,Y.rock+Y.r2,{align:'left'});last.rocks.push(k);last.chips.push('1 tonne')}
       fade(g,1-p.ml,()=>{if(!G.cmp)lab(g,'Atoms per formula unit',cx,Y.lab,{align:'center'});const items=c.E.map(e=>({s:e.s+' '+e.n,c:ink,px:36}));row(g,items,cx-rowW(g,items)/2,Y.chips);
         last.texts.push('Atoms per formula unit: '+c.E.map(e=>e.s+' '+e.n).join(', '))});
-      fade(g,p.ml,()=>{lab(g,'Molar mass',cx,Y.lab,{align:'center'});const t=c.M2+' g/mol';chip(g,t,cx,Y.chips,warm,{px:36,align:'center'});last.chips.push(t)});
-      const bw=cw-8,segs=[{col:ecol('Fe'),f:c.el.Fe.p/10000,lab:p.pc>.5?'':'Fe'},{col:ecol('O'),f:c.el.O.p/10000,lab:'O'}];segBar(g,x+4,Y.bar,bw,72,segs,{min:60});st.add(72);
-      fade(g,p.pc,()=>{const t=c.el.Fe.ps+'% Fe';chip(g,t,x+4+bw*c.el.Fe.p/20000,Y.bar+36,warm,{px:36,align:'center'});last.chips.push(t)});
+      fade(g,p.ml,()=>{if(!G.cmp)lab(g,'Molar mass',cx,Y.lab,{align:'center'});const t=c.M2+' g/mol';chip(g,t,cx,Y.chips,warm,{px:36,align:'center'});last.chips.push(t)});
+      const bw=cw-8,segs=[{col:ecol('Fe'),f:c.el.Fe.p/10000,lab:p.pc>.5?'':'Fe'},{col:ecol('O'),f:c.el.O.p/10000,lab:'O'}];segBar(g,x+4,Y.bar,bw,Y.bh,segs,{min:60});st.add(Y.bh);
+      fade(g,p.pc,()=>{const t=c.el.Fe.ps+'% Fe';chip(g,t,x+4+bw*c.el.Fe.p/20000,Y.bar+Y.bh/2,warm,{px:36,align:'center'});last.chips.push(t)});
       fade(g,p.ig,()=>{const t=kg(k)+' kg of iron',iw=150*(+kg(k))/maxKg,tw=chipW(g,t,36),gx2=cx-(iw+16+tw)/2,cc=g.ctx;
         cc.beginPath();cc.moveTo(gx2,Y.ingot+60);cc.lineTo(gx2+14,Y.ingot);cc.lineTo(gx2+iw-14,Y.ingot);cc.lineTo(gx2+iw,Y.ingot+60);cc.closePath();cc.fillStyle=D.mix(g.c('metal'),g.c('card'),.15);cc.fill();cc.lineWidth=3;cc.strokeStyle=ink;cc.stroke();st.add(60);
         chip(g,t,gx2+iw+16,Y.ingot+30,warm,{px:36,align:'left'});last.chips.push(t);last.kg.push({k,kg:+kg(k),w:Math.round(iw*10)/10})})})});
-    fade(g,p.ton,()=>{const x=G.colX(2),cx=x+cw/2,t='1 tonne = 1,000 kg';chip(g,t,cx,Y.rock+50,warm,{px:fitPx(g,t,cw-60,40,36),align:'center'});last.chips.push(t)});
+    fade(g,p.ton,()=>{const x=G.colX(2),cx=x+cw/2,t='1 tonne = 1,000 kg';chip(g,t,cx,Y.rock+Y.rh/2,warm,{px:fitPx(g,t,cw-60,40,36),align:'center'});last.chips.push(t)});
     fade(g,p.ml*(1-p.ore),()=>{const t='Smallest molar mass, largest share of iron.';say(g,t,W/2,Y.cap,fitPx(g,t,W-40,40,36),{align:'center'});last.texts.push(t)});
-    fade(g,p.ore,()=>{const x=G.colX(2),cx=x+cw/2;rock(g,'ore',cx-120,Y.rock-34,240,140,true);tag(g,'illustration',cx,Y.lab+12,{align:'center'});
-      const l=['Real ore is rock with the','mineral in it: less iron.'],px=Math.min(...l.map(t=>fitPx(g,t,cw-16,40,36)));
-      l.forEach((t,j)=>say(g,t,cx,Y.bar+30+j*54,px,{align:'center'}));last.texts.push(l.join(' '))});
+    fade(g,p.ore,()=>{const x=G.colX(2),cx=x+cw/2;rock(g,'ore',cx-120,Y.rock-34,240,140,true);last.rocks.push('ore');tag(g,'illustration',cx,Y.lab+12,{align:'center'});
+      const l=['Real ore has rock in it too:','less iron than','the pure mineral.'],px=Math.min(...l.map(t=>fitPx(g,t,cw-16,40,36)));
+      l.forEach((t,j)=>say(g,t,cx,Y.lab+84+j*54,px,{align:'center'}));last.texts.push(l.join(' '))});
   }
   return D.canvasSim(host,{stages:['two','percent','iron','three','molar','ore'],params,dur:800,draw,
     units:(p,I)=>{const G=geo(I.w,I.h),out=[];const n=p.c3>.5&&p.ore<.5?3:2;
       for(let i=0;i<n;i++){out.push(unit(G.colX(i),8,G.cw,(p.ig>.5?G.Y.ingot:G.Y.bar+72)-4,C[ORES[i]].name));if(p.ig>.5)out.push(unit(G.colX(i),G.Y.ingot-6,G.cw,72,'the iron in '+C[ORES[i]].name))}
       if(p.ml>.5)out.push(unit(16,G.Y.lab-24,I.w-32,96,'molar masses'));if(p.ml>.5&&p.ore<.5)out.push(unit(16,G.Y.cap-30,I.w-32,60,'smallest molar mass, largest share'));
-      if(p.ore>.5)out.push(unit(G.colX(2),8,G.cw,G.Y.bar+100,'real ore'));if(p.ton>.5)out.push(unit(G.colX(2),G.Y.rock,G.cw,100,'1 tonne'));return out},
+      if(p.ore>.5)out.push(unit(G.colX(2),8,G.cw,G.Y.lab+84+2*54+30,'real ore'));if(p.ton>.5)out.push(unit(G.colX(2),G.Y.rock,G.cw,100,'1 tonne'));return out},
     meta:(p,s)=>{const shown=p.c3>.5&&p.ore<.5?ORES:['Fe2O3','Fe3O4'],cur=last.stage===s;
       return {stage:s,shown,names:shown.map(k=>C[k].name),percent:p.pc>.5?Object.fromEntries(shown.map(k=>[k,C[k].el.Fe.ps])):null,kgPerTonne:p.ig>.5?Object.fromEntries(shown.map(k=>[k,kg(k)])):null,
         molar:p.ml>.5?Object.fromEntries(shown.map(k=>[k,C[k].M2])):null,byShare:[...ORES].sort((a,b2)=>C[b2].el.Fe.p-C[a].el.Fe.p),byMolar:[...ORES].sort((a,b2)=>C[b2].M-C[a].M),
-        ingots:cur?last.kg:null,ore:p.ore>.5,feoCalledOre:false,chips:cur?last.chips:null,texts:cur?last.texts:null,band:band(),compact:cur?last.cmp:null,minShape:st.min}}});
+        ingots:cur?last.kg:null,ore:p.ore>.5,feoCalledOre:false,kind:Object.fromEntries(shown.map(k=>[k,KIND(k)])),columns:shown.map(k=>({k,name:C[k].name,kind:KIND(k)})),
+        rocks:cur?last.rocks:null,dishes:cur?last.dishes:null,chips:cur?last.chips:null,texts:cur?last.texts:null,band:band(),compact:cur?last.cmp:null,minShape:st.min}}});
 });
 
 /* =====================================================================================================================================
@@ -1807,7 +1828,7 @@ D.sim('crucibleErrors',function(host){
       <div class="words" id="s05-wa" data-label="words 1 to 4">
         <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: percent composition"><use href="#ic-pctcomp"/></svg><p class="t">percent composition <span class="es">(composición porcentual)</span></p><p class="m">each element's percent of a compound's mass</p></div>
         <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: law of definite proportions"><use href="#ic-ldp"/></svg><p class="t">law of definite proportions <span class="es">(ley de las proporciones definidas)</span></p><p class="m">a compound always has the same percents by mass</p></div>
-        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: molar mass"><use href="#ic-molarmass"/></svg><p class="t">molar mass <span class="es">(masa molar)</span></p><p class="m">the mass of one mole, in g/mol</p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: molar mass"><use href="#ic-molarmass"/></svg><p class="t">molar&nbsp;mass <span class="es">(masa molar)</span></p><p class="m">the mass of one mole, in g/mol</p></div>
         <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: average atomic mass"><use href="#ic-avgcell"/></svg><p class="t">average atomic mass <span class="es">(masa atómica promedio)</span></p><p class="m">the table's mass of an element</p></div>
       </div>
       <div class="words" id="s05-wb" data-label="words 5 to 8">
@@ -1835,17 +1856,17 @@ D.sim('crucibleErrors',function(host){
     <div class="col acc">
       <div class="card" id="s06-c0" data-label="water"><p class="tag">Water</p><p>One water molecule: two H atoms, one O atom.</p></div>
       <div class="card" id="s06-pred" data-label="predict"><p class="tag">Predict</p><p>Hydrogen is 2 of the 3 atoms. Is it more or less than half the mass?</p></div>
-      <div class="card" id="s06-c1" data-label="mass in 1 mol"><p class="tag">Mass in 1 mol</p><p>In 1 mol of water: 2 × 1.008 = 2.016&nbsp;g of H, 15.999&nbsp;g of O.</p></div>
-      <div class="card" id="s06-c2" data-label="add"><p class="tag">Add</p><p>Add them: the mass of 1 mol, 18.015&nbsp;g.</p></div>
-      <div class="card" id="s06-c3" data-label="divide"><p class="tag">Divide</p><p>2.016&nbsp;g ÷ 18.015&nbsp;g × 100 = 11.19% hydrogen.</p></div>
+      <div class="card" id="s06-c1" data-label="mass in 1 mol"><p class="tag">Mass in 1&nbsp;mol</p><p>In 1&nbsp;mol of water: 2 × 1.008 = 2.016&nbsp;g of H, 15.999&nbsp;g of O.</p></div>
+      <div class="card" id="s06-c2" data-label="add"><p class="tag">Add</p><p>Add them: the mass of 1&nbsp;mol, 18.015&nbsp;g.</p></div>
+      <div class="card" id="s06-c3" data-label="divide"><p class="tag">Divide</p><p>2.016&nbsp;g ÷ 18.015&nbsp;g&nbsp;×&nbsp;100 = 11.19% hydrogen.</p></div>
       <div class="card" id="s06-c4" data-label="percent composition"><p class="tag">Percent composition</p><p>Oxygen is the other 88.81%. These shares are water's percent composition.</p></div>
       <div class="card" id="s06-c5" data-label="do not round first"><p class="tag">Do not round first</p><p>Divide by the full sum, 18.015&nbsp;g. Rounding first can change the last digit.</p></div>
-      <div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p>Percent of an element = its mass in 1 mol of compound ÷ molar mass × 100.</p></div>
+      <div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p>Percent of an element = its mass in 1&nbsp;mol of compound ÷&nbsp;molar&nbsp;mass&nbsp;×&nbsp;100.</p></div>
       <div class="card check" id="s06-check" data-label="check">
         <p class="tag">Check</p>
-        <p class="q">Ammonia, NH<sub>3</sub>, is 17.031 g/mol. What percent of its mass is nitrogen?</p>
-        <ol class="opts" data-lay="row"><li class="opt" id="s06-a" data-ok="1" data-fb="Nitrogen is 14.007 g of the 17.031 g: 82.24%."><b>A</b><span>82.24%</span></li><li class="opt" id="s06-b" data-ok="0" data-fb="One atom of four is a percent of atoms. Use masses."><b>B</b><span>25.00%</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="17.76% is hydrogen&#x27;s share: 3.024 ÷ 17.031 × 100."><b>C</b><span>17.76%</span></li></ol>
-        <div class="af"><p class="ans" id="s06-ans" data-label="answer">A. 14.007 ÷ 17.031 × 100 = 82.24%. Nitrogen outweighs three H atoms.</p><p class="fb" aria-live="polite"></p></div>
+        <p class="q">Ammonia, NH<sub>3</sub>, is 17.031&nbsp;g/mol. What percent of its mass is nitrogen?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s06-a" data-ok="1" data-fb="Nitrogen is 14.007&nbsp;g of the 17.031&nbsp;g: 82.24%."><b>A</b><span>82.24%</span></li><li class="opt" id="s06-b" data-ok="0" data-fb="One atom of four is a percent of atoms. Use masses."><b>B</b><span>25.00%</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="17.76% is hydrogen&#x27;s share: 3.024 ÷ 17.031&nbsp;×&nbsp;100."><b>C</b><span>17.76%</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">A. 14.007 ÷ 17.031&nbsp;×&nbsp;100 = 82.24%. Nitrogen outweighs three H atoms.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
   </div>
@@ -1872,14 +1893,14 @@ D.sim('crucibleErrors',function(host){
       <div class="card" id="s07-c0" data-label="calcium carbonate"><p class="tag">Calcium carbonate</p><p>Calcium carbonate, CaCO<sub>3</sub>: one Ca, one C and three O.</p></div>
       <div class="card" id="s07-pred" data-label="predict"><p class="tag">Predict</p><p>Calcium is the heaviest atom. Does it have the largest share?</p></div>
       <div class="card" id="s07-c1" data-label="the subscript"><p class="tag">The subscript</p><p>The subscript multiplies: 3 × 15.999 = 47.997&nbsp;g of O.</p></div>
-      <div class="card" id="s07-c2" data-label="divide"><p class="tag">Divide</p><p>Divide each mass by the molar mass, 100.086&nbsp;g.</p></div>
+      <div class="card" id="s07-c2" data-label="divide"><p class="tag">Divide</p><p>Divide each mass by the molar&nbsp;mass, 100.086&nbsp;g.</p></div>
       <div class="card" id="s07-c3" data-label="the shares"><p class="tag">The shares</p><p>Ca 40.04%, C 12.00%, O 47.96%. Three O atoms win.</p></div>
-      <div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p>Multiply each atomic mass by its subscript. Then divide by the molar mass.</p></div>
+      <div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p>Multiply each atomic mass by its subscript. Then divide by the molar&nbsp;mass.</p></div>
       <div class="card check" id="s07-check" data-label="check">
         <p class="tag">Check</p>
-        <p class="q">Urea, CH<sub>4</sub>N<sub>2</sub>O (60.06 g/mol), is a fertilizer. What percent of its mass is nitrogen?</p>
-        <ol class="opts" data-lay="row"><li class="opt" id="s07-a" data-ok="1" data-fb="Two nitrogen atoms make 28.014 g of the 60.056 g."><b>A</b><span>46.65%</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="That counts one nitrogen atom. Urea has two."><b>B</b><span>23.32%</span></li><li class="opt" id="s07-c" data-ok="0" data-fb="Two atoms of eight is a percent of atoms. Use masses."><b>C</b><span>25.00%</span></li></ol>
-        <div class="af"><p class="ans" id="s07-ans" data-label="answer">A. Two N atoms: 28.014&nbsp;g. 28.014 ÷ 60.056 × 100 = 46.65%.</p><p class="fb" aria-live="polite"></p></div>
+        <p class="q">Urea, CH<sub>4</sub>N<sub>2</sub>O (60.06&nbsp;g/mol), is a fertilizer. What percent of its mass is nitrogen?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s07-a" data-ok="1" data-fb="Two nitrogen atoms make 28.014&nbsp;g of the 60.056&nbsp;g."><b>A</b><span>46.65%</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="That counts one nitrogen atom. Urea has two."><b>B</b><span>23.32%</span></li><li class="opt" id="s07-c" data-ok="0" data-fb="Two atoms of eight is a percent of atoms. Use masses."><b>C</b><span>25.00%</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">A. Two N atoms: 28.014&nbsp;g. 28.014 ÷ 60.056&nbsp;×&nbsp;100 = 46.65%.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
   </div>
@@ -1910,7 +1931,7 @@ D.sim('crucibleErrors',function(host){
       <div class="card check" id="s08-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">One compound's percents add up to 112%. What does that show?</p>
-        <ol class="opts col1" data-lay="col"><li class="opt" id="s08-a" data-ok="1" data-fb="Right. Divide each element by the whole compound&#x27;s molar mass."><b>A</b><span>A mistake: the total must be 100%, apart from rounding.</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="A formula describes the pure compound. 112% is a math error."><b>B</b><span>The compound is impure.</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="Each element appears once, with its total mass. 112% is a math error."><b>C</b><span>Some elements count twice.</span></li></ol>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s08-a" data-ok="1" data-fb="Right. Divide each element by the whole compound&#x27;s molar&nbsp;mass."><b>A</b><span>A mistake: the total must be 100%, apart from rounding.</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="A formula describes the pure compound. 112% is a math error."><b>B</b><span>The compound is impure.</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="Each element appears once, with its total mass. 112% is a math error."><b>C</b><span>Some elements count twice.</span></li></ol>
         <div class="af"><p class="ans" id="s08-ans" data-label="answer">A. A total far from 100% means a mistake.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
@@ -1943,7 +1964,7 @@ D.sim('crucibleErrors',function(host){
       <div class="card check" id="s09-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">Hydrogen peroxide, H<sub>2</sub>O<sub>2</sub>, has equal numbers of H and O atoms. What percent of its mass is oxygen?</p>
-        <ol class="opts" data-lay="row"><li class="opt" id="s09-a" data-ok="1" data-fb="Oxygen atoms are heavy: 31.998 g of the 34.014 g."><b>A</b><span>94.07%</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="50.00% is a percent of atoms. An O atom is about 16 times heavier."><b>B</b><span>50.00%</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="88.81% is oxygen in water, H₂O, not in H₂O₂."><b>C</b><span>88.81%</span></li></ol>
+        <ol class="opts" data-lay="row"><li class="opt" id="s09-a" data-ok="1" data-fb="Oxygen atoms are heavy: 31.998&nbsp;g of the 34.014&nbsp;g."><b>A</b><span>94.07%</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="50.00% is a percent of atoms. An O atom is about 16 times heavier."><b>B</b><span>50.00%</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="88.81% is oxygen in water, H₂O, not in H₂O₂."><b>C</b><span>88.81%</span></li></ol>
         <div class="af"><p class="ans" id="s09-ans" data-label="answer">A. 31.998&nbsp;g of O in 34.014&nbsp;g: 94.07%. Equal atoms, unequal mass.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
@@ -1970,12 +1991,12 @@ D.sim('crucibleErrors',function(host){
       <div class="card" id="s10-c0" data-label="formaldehyde"><p class="tag">Formaldehyde</p><p>Formaldehyde, CH<sub>2</sub>O: one C, two H, one O.</p></div>
       <div class="card" id="s10-pred" data-label="predict"><p class="tag">Predict</p><p>Glucose, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, is a much bigger molecule. Will its percents differ?</p></div>
       <div class="card" id="s10-c1" data-label="glucose"><p class="tag">Glucose</p><p>Glucose is 40.00% carbon by mass, the same as formaldehyde.</p></div>
-      <div class="card" id="s10-c2" data-label="the ratio"><p class="tag">The ratio</p><p>Both have the ratio 1 C : 2 H : 1 O.</p></div>
+      <div class="card" id="s10-c2" data-label="the ratio"><p class="tag">The ratio</p><p>Both have the ratio 1&nbsp;C&nbsp;:&nbsp;2&nbsp;H&nbsp;:&nbsp;1&nbsp;O.</p></div>
       <div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p>Compounds with the same ratio of atoms have the same percent composition.</p></div>
       <div class="card check" id="s10-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">Glucose and formaldehyde are both 40.00% carbon. Why?</p>
-        <ol class="opts col1" data-lay="col"><li class="opt" id="s10-a" data-ok="1" data-fb="Same ratio, so each element has the same share of the mass."><b>A</b><span>The same ratio of atoms, 1 C : 2 H : 1 O.</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="Glucose is 180.16 g/mol, formaldehyde 30.03 g/mol. Only the ratio matches."><b>B</b><span>The same molar mass.</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="Carbon dioxide is 27.29% carbon. The 1 : 2 : 1 ratio explains the match."><b>C</b><span>Every compound with oxygen is 40.00% carbon.</span></li></ol>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s10-a" data-ok="1" data-fb="Same ratio, so each element has the same share of the mass."><b>A</b><span>The same ratio of atoms, 1&nbsp;C&nbsp;:&nbsp;2&nbsp;H&nbsp;:&nbsp;1&nbsp;O.</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="Glucose is 180.16&nbsp;g/mol, formaldehyde 30.03&nbsp;g/mol. Only the ratio matches."><b>B</b><span>The same molar&nbsp;mass.</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="Carbon dioxide is 27.29% carbon. The 1 : 2 : 1 ratio explains the match."><b>C</b><span>Every compound with oxygen is 40.00% carbon.</span></li></ol>
         <div class="af"><p class="ans" id="s10-ans" data-label="answer">A. Glucose has the atoms of six CH<sub>2</sub>O units.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
@@ -1997,17 +2018,17 @@ D.sim('crucibleErrors',function(host){
   <div class="body">
     <div class="sim" id="s11-sim" data-sim="elementMass" aria-label="100 g of hematite as a grid of 1 g squares; a 250. g sample on a scale, its bar, and the steps to the mass of iron."></div>
     <div class="col acc">
-      <div class="card" id="s11-c0" data-label="100 g"><p class="tag">100 g</p><p>Hematite is 69.94% iron. Every 100&nbsp;g holds 69.94&nbsp;g of iron.</p></div>
+      <div class="card" id="s11-c0" data-label="100 g"><p class="tag">100&nbsp;g</p><p>Hematite is 69.94% iron. Every 100&nbsp;g holds 69.94&nbsp;g of iron.</p></div>
       <div class="card" id="s11-c1" data-label="the sample"><p class="tag">The sample</p><p>Now take 250.&nbsp;g of pure hematite, Fe<sub>2</sub>O<sub>3</sub>.</p></div>
       <div class="card" id="s11-pred" data-label="predict"><p class="tag">Predict</p><p>Is the iron more or less than 250.&nbsp;g?</p></div>
-      <div class="card" id="s11-c2" data-label="the decimal"><p class="tag">The decimal</p><p>Change the percent to a decimal: 69.94 ÷ 100 = 0.6994.</p></div>
+      <div class="card" id="s11-c2" data-label="the decimal"><p class="tag">The decimal</p><p>Change the percent to a decimal: 69.94&nbsp;÷&nbsp;100 = 0.6994.</p></div>
       <div class="card" id="s11-c3" data-label="multiply"><p class="tag">Multiply</p><p>250.&nbsp;g × 0.6994 = 174.9&nbsp;g of iron.</p></div>
       <div class="card" id="s11-c4" data-label="not divide"><p class="tag">Not divide</p><p>Dividing&nbsp;gives 357.4&nbsp;g, more than the sample. Impossible.</p></div>
-      <div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p>Mass of an element = mass of sample × (percent ÷ 100). The part is less than the whole.</p></div>
+      <div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p>Mass of an element = mass of sample × (percent&nbsp;÷&nbsp;100). The part is less than the whole.</p></div>
       <div class="card check" id="s11-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">How many&nbsp;grams of nitrogen are in a 50.0&nbsp;g bag of pure urea (46.65% N)?</p>
-        <ol class="opts" data-lay="row"><li class="opt" id="s11-a" data-ok="1" data-fb="Multiply by the decimal: 50.0 g × 0.4665 = 23.3 g."><b>A</b><span>23.3&nbsp;g</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="That divides by 0.4665. The nitrogen is part of the 50.0 g."><b>B</b><span>107&nbsp;g</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="That multiplies by 46.65. Change the percent to a decimal first."><b>C</b><span>2330&nbsp;g</span></li></ol>
+        <ol class="opts" data-lay="row"><li class="opt" id="s11-a" data-ok="1" data-fb="Multiply by the decimal: 50.0&nbsp;g × 0.4665 = 23.3&nbsp;g."><b>A</b><span>23.3&nbsp;g</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="That divides by 0.4665. The nitrogen is part of the 50.0&nbsp;g."><b>B</b><span>107&nbsp;g</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="That multiplies by 46.65. Change the percent to a decimal first."><b>C</b><span>2330&nbsp;g</span></li></ol>
         <div class="af"><p class="ans" id="s11-ans" data-label="answer">A. 50.0&nbsp;g × 0.4665 = 23.3&nbsp;g. Less than the bag.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
@@ -2041,7 +2062,7 @@ D.sim('crucibleErrors',function(host){
       <div class="card check" id="s12-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">A tablet holds 500.&nbsp;mg of calcium carbonate, CaCO<sub>3</sub> (40.04% Ca). How many&nbsp;mg of calcium?</p>
-        <ol class="opts" data-lay="row"><li class="opt" id="s12-a" data-ok="1" data-fb="500. mg × 0.4004 = 200. mg of calcium."><b>A</b><span>200.&nbsp;mg</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="500. mg is the compound. Calcium is only part of it."><b>B</b><span>500.&nbsp;mg</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="100. mg uses one atom of five, a percent of atoms. Use 40.04%."><b>C</b><span>100.&nbsp;mg</span></li></ol>
+        <ol class="opts" data-lay="row"><li class="opt" id="s12-a" data-ok="1" data-fb="500.&nbsp;mg × 0.4004 = 200.&nbsp;mg of calcium."><b>A</b><span>200.&nbsp;mg</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="500.&nbsp;mg is the compound. Calcium is only part of it."><b>B</b><span>500.&nbsp;mg</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="100.&nbsp;mg uses one atom of five, a percent of atoms. Use 40.04%."><b>C</b><span>100.&nbsp;mg</span></li></ol>
         <div class="af"><p class="ans" id="s12-ans" data-label="answer">A. 500.&nbsp;mg × 0.4004 = 200.&nbsp;mg. The label&nbsp;gives the compound.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
@@ -2063,37 +2084,37 @@ D.sim('crucibleErrors',function(host){
 <section class="slide t-concept wide" id="s13" data-period="1" data-title="Comparing iron ores" data-sec="Iron ores" data-ref="Reading §5.4.2">
   <h2>Comparing iron ores</h2>
   <div class="body">
-    <div class="sim" id="s13-sim" data-sim="ironOres" aria-label="One tonne each of hematite, magnetite and iron(II) oxide: their percent of iron, the iron in each tonne, their molar masses; real ore."></div>
+    <div class="sim" id="s13-sim" data-sim="ironOres" aria-label="One tonne each of pure hematite and pure magnetite, and of iron(II) oxide, a lab compound in a dish: their percent of iron, the iron each tonne holds, their molar masses; real ore."></div>
     <div class="ptrow blk" id="s13-row" data-label="the iron ores"><div class="stack">
       <p class="caprow" id="s13-p0">One tonne each of pure hematite and pure magnetite.</p>
-      <p class="caprow" id="s13-p1" data-label="predict">Predict: which gives more iron per tonne?</p>
+      <p class="caprow" id="s13-p1" data-label="predict">Predict: which holds more iron per tonne?</p>
       <p class="caprow" id="s13-p2" data-label="percent of iron">Hematite is 69.94% iron. Magnetite is 72.36% iron.</p>
-      <p class="caprow" id="s13-p3" data-label="iron per tonne">Per tonne: 699.4&nbsp;kg of iron against 723.6&nbsp;kg. Magnetite gives more.</p>
-      <p class="caprow" id="s13-p4" data-label="predict">Predict: FeO has the smallest formula of the three. More iron, or less?</p>
-      <p class="caprow" id="s13-p5" data-label="iron(II) oxide">Iron(II) oxide, FeO, is 77.73% iron: 777.3&nbsp;kg per tonne.</p>
-      <p class="caprow" id="s13-p6" data-label="molar masses">FeO has the smallest molar mass, yet the largest share of iron.</p>
-      <p class="caprow" id="s13-p7" data-label="real ore">Real ore is rock with the mineral in it. It holds less iron.</p>
-      <div class="card rule reg" id="s13-rule" data-label="rule"><p class="tag">Rule</p><p>More iron comes from a larger share of iron, not a larger formula.</p></div>
+      <p class="caprow" id="s13-p3" data-label="iron per tonne">Per tonne of pure mineral: 699.4&nbsp;kg of iron against 723.6&nbsp;kg.</p>
+      <p class="caprow" id="s13-p4" data-label="predict">Predict: FeO has the smallest formula of the three oxides. More&nbsp;iron, or&nbsp;less?</p>
+      <p class="caprow" id="s13-p5" data-label="iron(II) oxide">Iron(II) oxide, FeO, is a lab compound, not an ore. Its formula gives 77.73%&nbsp;iron.</p>
+      <p class="caprow" id="s13-p6" data-label="molar masses">FeO has the smallest molar&nbsp;mass, yet the largest share of iron.</p>
+      <p class="caprow" id="s13-p7" data-label="real ore">Real ore has rock in it too. It holds less iron than the pure mineral.</p>
+      <div class="card rule reg" id="s13-rule" data-label="rule"><p class="tag">Rule</p><p>In pure compounds, a larger share of iron means more iron per tonne. A larger formula does not.</p></div>
       <div class="checkrow" id="s13-check" data-label="check">
-        <p class="q" id="s13-q"><span class="tag">Check:</span> Magnetite is 72.36% iron. Hematite is 69.94% iron. Which gives more iron per tonne?</p>
-        <ol class="opts col1" data-lay="col"><li class="opt" id="s13-a" data-ok="1" data-fb="The larger share of iron gives more iron from the same mass."><b>A</b><span>Magnetite: a larger share is iron.</span></li><li class="opt" id="s13-b" data-ok="0" data-fb="What matters is the share of the mass that is iron."><b>B</b><span>Hematite: fewer oxygen atoms.</span></li><li class="opt" id="s13-c" data-ok="0" data-fb="Different formulas have different ratios of iron to oxygen."><b>C</b><span>The same: both are iron oxides.</span></li></ol>
-        <div class="af"><p class="ans" id="s13-ans" data-label="answer">A. Per tonne: 723.6&nbsp;kg against 699.4&nbsp;kg.</p><p class="fb" aria-live="polite"></p></div>
+        <p class="q" id="s13-q"><span class="tag">Check:</span> Magnetite has 3&nbsp;Fe atoms, hematite&nbsp;2. Per tonne of pure mineral, does magnetite hold 1.5&nbsp;times the iron?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s13-a" data-ok="1" data-fb="Right. Each formula unit also has more oxygen, so the iron share rises only a little."><b>A</b><span>No, only a little more.</span></li><li class="opt" id="s13-b" data-ok="0" data-fb="That counts atoms. Shares of mass decide: 72.36% against 69.94%."><b>B</b><span>Yes, 3&nbsp;atoms against&nbsp;2.</span></li><li class="opt" id="s13-c" data-ok="0" data-fb="Hematite&#x27;s share is smaller: 69.94% against 72.36%."><b>C</b><span>No, hematite holds more.</span></li></ol>
+        <div class="af"><p class="ans" id="s13-ans" data-label="answer">A. 723.6&nbsp;kg against 699.4&nbsp;kg, about 3% more.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div></div>
   </div>
-  <aside class="notes">A tonne is 1,000 kg (a metric ton). Most U.S. iron ore comes from taconite rock in Minnesota and Michigan, rich in magnetite and hematite. Real ore is mixed with rock, so a mine reports the percent of iron in the ore as a whole: the pure oxide sets the highest value possible. Iron(II) oxide, FeO (77.73% Fe, from the reading's "Iron in three oxides" model), is an oxide, not an ore. The rocks are illustrations; the ingots are drawn in proportion to the iron.</aside>
+  <aside class="notes">A tonne is 1,000 kg (a metric ton). Taconite in Minnesota and Michigan is rock rich in magnetite and hematite (reading). A mine reports the percent of iron in the ore as a whole; the pure oxide sets the highest value possible (reading). So which real ore is richer depends on how much mineral the rock holds, not only on the mineral. Say "holds", not "gives": a furnace recovers less iron than the mineral holds. FeO is a lab compound: its mineral, wüstite, is rare and never mined as ore, and real samples hold slightly less iron than the formula FeO (written Fe₁₋ₓO); the deck uses the ideal formula, as the reading's "Iron in three oxides" tool does. Misconceptions: "the mineral with the larger molar mass holds more iron" (FeO shows it most plainly) and "three Fe atoms against two means 1.5 times the iron" (the check: 723.6 ÷ 699.4 = 1.035). The rocks and the dish are illustrations; the ingots are drawn in proportion to the iron.</aside>
   <script>Deck.frames('s13',[
-    {show:["s13-row", "s13-p0"],stage:"s13-sim:two",focus:"s13-sim",t:0.25,note:"One tonne each of pure hematite and pure magnetite: 1 tonne = 1,000 kg. The rocks are illustrations."},
-    {show:"s13-p1",hide:"s13-p0",stage:"s13-sim:two",t:0.5,note:"Prediction: which gives more iron per tonne? Hands up for hematite, magnetite, the same. Listen for \"magnetite, more iron atoms\" and \"magnetite, it is bigger\"."},
-    {show:"s13-p2",hide:"s13-p1",stage:"s13-sim:percent",t:0.25,note:"The share decides: hematite is 69.94% iron, magnetite 72.36% iron."},
-    {show:"s13-p3",hide:"s13-p2",stage:"s13-sim:iron",t:0.25,note:"Per tonne: 699.4 kg of iron from hematite, 723.6 kg from magnetite. The ingots are drawn in proportion."},
-    {show:"s13-p4",hide:"s13-p3",stage:"s13-sim:iron",t:0.5,note:"Prediction: FeO has the smallest formula of the three. More iron, or less? Misconception: \"the mineral with the larger molar mass holds more iron\"."},
-    {show:"s13-p5",hide:"s13-p4",stage:"s13-sim:three",t:0.25,note:"Iron(II) oxide, FeO: 77.73% iron, 777.3 kg per tonne. It is an oxide, not an ore."},
+    {show:["s13-row", "s13-p0"],stage:"s13-sim:two",focus:"s13-sim",t:0.25,note:"One tonne each of pure hematite and pure magnetite: 1 tonne = 1,000 kg. The rocks are illustrations, not drawn to volume."},
+    {show:"s13-p1",hide:"s13-p0",stage:"s13-sim:two",t:0.5,note:"Prediction: which holds more iron per tonne? Hands up for hematite, magnetite, the same. Listen for \"magnetite, more iron atoms\" and \"magnetite, it is bigger\"."},
+    {show:"s13-p2",hide:"s13-p1",stage:"s13-sim:percent",t:0.25,note:"The share decides: hematite is 69.94% iron, magnetite 72.36% iron. These are the pure minerals."},
+    {show:"s13-p3",hide:"s13-p2",stage:"s13-sim:iron",t:0.25,note:"Per tonne of pure mineral: hematite holds 699.4 kg of iron, magnetite 723.6 kg. Say \"holds\", not \"gives\": a furnace recovers less than the mineral holds. The ingots are drawn in proportion."},
+    {show:"s13-p4",hide:"s13-p3",stage:"s13-sim:iron",t:0.5,note:"Prediction: FeO has the smallest formula of the three oxides. More iron, or less? Misconception: \"the mineral with the larger molar mass holds more iron\"."},
+    {show:"s13-p5",hide:"s13-p4",stage:"s13-sim:three",t:0.25,note:"Iron(II) oxide, FeO: a black powder made in a lab, not an ore. Its mineral, wüstite, is rare and never mined; real samples hold slightly less iron than FeO (Fe₁₋ₓO). From the formula: 77.73% iron, 777.3 kg per tonne."},
     {show:"s13-p6",hide:"s13-p5",stage:"s13-sim:molar",t:0.25,note:"Molar masses: Fe₃O₄ 231.53, Fe₂O₃ 159.69, FeO 71.84 g/mol. The smallest molar mass has the largest share of iron."},
-    {show:"s13-p7",hide:"s13-p6",stage:"s13-sim:ore",t:0.25,note:"Real ore is rock with the mineral in it, so it holds less iron than the pure mineral. No number."},
-    {show:"s13-rule",hide:"s13-p7",t:1,note:"Students copy the rule card. The driving question is answered from formulas: magnetite."},
-    {show:"s13-check",hide:"s13-rule",stage:"s13-sim:percent",cls:{"s13-row": "chk"},t:0.75,note:"Hands up for A, B or C. The two minerals and their percents of iron are on screen."},
-    {show:"s13-ans",cls:{"s13-row": "chk", "s13-a": "right", "s13-check": "done"},t:0.25,note:"A is right: 1 tonne of magnetite holds 723.6 kg of iron, hematite 699.4 kg; the larger share gives more iron from the same mass. B (fewer oxygen atoms): what matters is the share of the mass that is iron. C (the same): different formulas have different ratios of iron to oxygen."}
+    {show:"s13-p7",hide:"s13-p6",stage:"s13-sim:ore",t:0.25,note:"Real ore has rock in it too, so it holds less iron than the pure mineral. A mine reports the percent of iron in the whole ore: which real ore is richer depends on how much mineral the rock holds. No number."},
+    {show:"s13-rule",hide:"s13-p7",t:1,note:"Students copy the rule card. It is about pure compounds. The driving question is answered from formulas: pure magnetite holds more iron per kilogram."},
+    {show:"s13-check",hide:"s13-rule",stage:"s13-sim:two",cls:{"s13-row": "chk"},t:0.75,note:"Hands up for A, B or C. The picture is back at the start: atom counts and 1 tonne, no percents, no kilograms. Misconception: \"three Fe atoms against two means 1.5 times the iron\"."},
+    {show:"s13-ans",stage:"s13-sim:iron",cls:{"s13-row": "chk", "s13-a": "right", "s13-check": "done"},t:0.25,note:"A is right: 723.6 kg against 699.4 kg is about 3% more (723.6 ÷ 699.4 = 1.035), not 1.5 times: each magnetite formula unit also has more oxygen, so the iron share rises only a little. B (yes, 3 atoms against 2): that counts atoms; shares of mass decide: 72.36% against 69.94%. C (hematite holds more): hematite's share is smaller: 69.94% against 72.36%."}
   ]);</script>
 </section>
 
@@ -2106,8 +2127,8 @@ D.sim('crucibleErrors',function(host){
       <div class="colh slot"><div class="colin" data-b="s14-c2" data-label="In a sample"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a sample of hematite and its bar"><use href="#ic-sample"/></svg><p>In a sample</p></div></div>
       <div class="colh slot"><div class="colin" data-b="s14-c3" data-label="Mass, not atoms"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a bar by mass and a bar of atoms"><use href="#ic-twin"/></svg><p>Mass, not atoms</p></div></div>
       <p class="rh">Do this</p>
-      <p class="cell slot lbl"><span data-b="s14-r1" data-label="do this">mass in 1&nbsp;mol of compound ÷ molar mass × 100</span></p>
-      <p class="cell slot lbl"><span data-b="s14-r1">sample mass × (percent ÷ 100)</span></p>
+      <p class="cell slot lbl"><span data-b="s14-r1" data-label="do this">mass in 1&nbsp;mol of compound ÷&nbsp;molar&nbsp;mass&nbsp;×&nbsp;100</span></p>
+      <p class="cell slot lbl"><span data-b="s14-r1">sample mass × (percent&nbsp;÷&nbsp;100)</span></p>
       <p class="cell slot lbl"><span data-b="s14-r1">weigh the shares, do not count atoms</span></p>
       <p class="rh">Example</p>
       <p class="cell slot lbl"><span data-b="s14-r2" data-label="example">water: 11.19% H</span></p>
@@ -2120,7 +2141,7 @@ D.sim('crucibleErrors',function(host){
     </div>
     <div class="acc s3b">
       <p class="line" id="s14-thread" data-label="the thread">Don't count the pieces. Ask for the share of the mass.</p>
-      <div class="qrow" id="s14-w" data-label="write 90 s"><div><ol class="frames"><li>Magnetite gives more iron per tonne because <span class="gap"></span>.</li><li>To find an element's share of the mass, <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>share of the mass</span> <span>molar mass</span> <span>subscript</span> <span>× 100</span> <span>percent by mass</span></p></div><div class="timer"></div></div>
+      <div class="qrow" id="s14-w" data-label="write 90 s"><div><ol class="frames"><li>Pure magnetite holds more iron per tonne because <span class="gap"></span>.</li><li>To find an element's share of the mass, <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>share of the mass</span> <span>molar&nbsp;mass</span> <span>subscript</span> <span>× 100</span> <span>percent by mass</span></p></div><div class="timer"></div></div>
     </div>
   </div>
   <aside class="notes">One picture closes period 1. Students copy the three columns as one diagram. Period 1 ends here: collect three notebooks as a quick check before period 2.</aside>
@@ -2175,12 +2196,12 @@ D.sim('crucibleErrors',function(host){
       <div class="card" id="s16-pred" data-label="predict"><p class="tag">Predict</p><p>After burning, will it weigh more or less than 26.405&nbsp;g?</p></div>
       <div class="card" id="s16-c3" data-label="cool"><p class="tag">Cool</p><p>Cool and weigh: 26.601&nbsp;g. More: oxygen joined the magnesium.</p></div>
       <div class="card" id="s16-c4" data-label="subtract"><p class="tag">Subtract</p><p>Magnesium: 0.300&nbsp;g. Product: 0.496&nbsp;g. Subtract the empty crucible.</p></div>
-      <div class="card" id="s16-c5" data-label="percent"><p class="tag">Percent</p><p>0.300 ÷ 0.496 × 100 = 60.5% magnesium. Pure MgO is 60.30%.</p></div>
-      <div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p>Percent of magnesium = mass of magnesium ÷ mass of product × 100.</p></div>
+      <div class="card" id="s16-c5" data-label="percent"><p class="tag">Percent</p><p>0.300 ÷ 0.496&nbsp;×&nbsp;100 = 60.5% magnesium. Pure MgO is 60.30%.</p></div>
+      <div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p>Percent of magnesium = mass of magnesium ÷ mass of product&nbsp;×&nbsp;100.</p></div>
       <div class="card check" id="s16-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">Crucible and lid: 25.412&nbsp;g. With magnesium: 25.655&nbsp;g. After heating: 25.815&nbsp;g. What is the product's mass?</p>
-        <ol class="opts" data-lay="row"><li class="opt" id="s16-a" data-ok="1" data-fb="Final mass minus the empty crucible: 0.403 g."><b>A</b><span>0.403&nbsp;g</span></li><li class="opt" id="s16-b" data-ok="0" data-fb="0.160 g is the oxygen that joined: 25.815 − 25.655."><b>B</b><span>0.160&nbsp;g</span></li><li class="opt" id="s16-c" data-ok="0" data-fb="0.243 g is the magnesium: 25.655 − 25.412."><b>C</b><span>0.243&nbsp;g</span></li></ol>
+        <ol class="opts" data-lay="row"><li class="opt" id="s16-a" data-ok="1" data-fb="Final mass minus the empty crucible: 0.403&nbsp;g."><b>A</b><span>0.403&nbsp;g</span></li><li class="opt" id="s16-b" data-ok="0" data-fb="0.160&nbsp;g is the oxygen that joined: 25.815 − 25.655."><b>B</b><span>0.160&nbsp;g</span></li><li class="opt" id="s16-c" data-ok="0" data-fb="0.243&nbsp;g is the magnesium: 25.655 − 25.412."><b>C</b><span>0.243&nbsp;g</span></li></ol>
         <div class="af"><p class="ans" id="s16-ans" data-label="answer">A. 25.815 − 25.412 = 0.403&nbsp;g of magnesium oxide.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
@@ -2207,14 +2228,14 @@ D.sim('crucibleErrors',function(host){
     <div class="col acc">
       <div class="card" id="s17-c0" data-label="compare"><p class="tag">Compare</p><p>Pure MgO is 60.30% magnesium. A careful result is close to that.</p></div>
       <div class="card" id="s17-pred" data-label="predict"><p class="tag">Predict</p><p>Another&nbsp;group: 0.180&nbsp;g of magnesium, 0.302&nbsp;g of product. Above or below 60.30%?</p></div>
-      <div class="card" id="s17-c1" data-label="a little low"><p class="tag">A little low</p><p>0.180 ÷ 0.302 × 100 = 59.6%. A little low: the product is too heavy.</p></div>
+      <div class="card" id="s17-c1" data-label="a little low"><p class="tag">A little low</p><p>0.180 ÷ 0.302&nbsp;×&nbsp;100 = 59.6%. A little low: the product is too heavy.</p></div>
       <div class="card" id="s17-c2" data-label="the whole"><p class="tag">The whole</p><p>A part can never be more than 100% of the whole.</p></div>
       <div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p>Compare the result with 60.30%, the value for pure MgO.</p></div>
       <div class="card check" id="s17-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">0.243&nbsp;g of magnesium&nbsp;gave 0.403&nbsp;g of product. What percent is magnesium?</p>
-        <ol class="opts" data-lay="row"><li class="opt" id="s17-a" data-ok="1" data-fb="Magnesium ÷ product × 100 = 60.3%."><b>A</b><span>60.3%</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="That divides the product by the magnesium. A part cannot pass 100%."><b>B</b><span>166%</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="39.7% is the oxygen: 0.160 ÷ 0.403 × 100."><b>C</b><span>39.7%</span></li></ol>
-        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. 0.243 ÷ 0.403 × 100 = 60.3%. Close to pure MgO.</p><p class="fb" aria-live="polite"></p></div>
+        <ol class="opts" data-lay="row"><li class="opt" id="s17-a" data-ok="1" data-fb="Magnesium ÷ product&nbsp;×&nbsp;100 = 60.3%."><b>A</b><span>60.3%</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="That divides the product by the magnesium. A part cannot pass 100%."><b>B</b><span>166%</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="39.7% is the oxygen: 0.160 ÷ 0.403&nbsp;×&nbsp;100."><b>C</b><span>39.7%</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. 0.243 ÷ 0.403&nbsp;×&nbsp;100 = 60.3%. Close to pure MgO.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
   </div>
@@ -2301,11 +2322,11 @@ D.sim('crucibleErrors',function(host){
     </div><p class="simcap blk" id="s20-cap" data-zoom="caption">Atom colors show the element, not the charge.</p></div>
     <div class="acc">
       <div class="card stepscard" id="s20-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
-        <li><span class="k">Formula</span><span>mass in 1 mol of compound ÷ molar mass × 100</span></li>
-        <li><span class="k">Sample</span><span>sample mass × (percent ÷ 100)</span></li>
-        <li><span class="k">Lab</span><span>element's mass ÷ product's mass × 100</span></li>
+        <li><span class="k">Formula</span><span>mass in 1&nbsp;mol of compound ÷&nbsp;molar&nbsp;mass&nbsp;×&nbsp;100</span></li>
+        <li><span class="k">Sample</span><span>sample mass × (percent&nbsp;÷&nbsp;100)</span></li>
+        <li><span class="k">Lab</span><span>element's mass ÷ product's mass&nbsp;×&nbsp;100</span></li>
         <li><span class="k">Check</span><span>totals near 100%; the part is less than the whole</span></li></ol></div>
-      <div class="card" id="s20-i" data-label="I do"><p class="tag">I do: baking soda, NaHCO<sub>3</sub></p><p>Masses in 1 mol of compound, then the molar mass: 84.006 g.</p></div>
+      <div class="card" id="s20-i" data-label="I do"><p class="tag">I do: baking soda, NaHCO<sub>3</sub></p><p>Masses in 1&nbsp;mol of compound, then the molar&nbsp;mass: 84.006&nbsp;g.</p></div>
       <div class="card" id="s20-i2" data-label="I do: the shares"><p class="tag">I do: the shares</p><p>Na 27.37%, H 1.20%, C 14.30%, O 57.14%. Total 100.01%: rounding.</p></div>
       <div class="card" id="s20-w" data-label="we do"><p class="tag">We do: copper(II) oxide, CuO</p><p>5.00&nbsp;g of CuO is 79.89% Cu. How much copper?</p></div>
       <div class="card" id="s20-w2" data-label="we do: the copper"><p class="tag">We do: the copper</p><p>5.00&nbsp;g × 0.7989 = 3.99&nbsp;g of copper. Less than 5.00&nbsp;g.</p></div>
@@ -2313,7 +2334,7 @@ D.sim('crucibleErrors',function(host){
       <table class="tbl compact yd" id="s20-yd" data-label="you do table"><tbody>
         <tr><td><span class="yq">Ethanol, C<sub>2</sub>H<sub>6</sub>O (46.07&nbsp;g/mol): percent carbon?</span></td><td class="slot"><span data-b="s20-a1" data-label="answer 1">52.14% C</span></td></tr>
         <tr><td><span class="yq">200.&nbsp;g of KNO<sub>3</sub> (13.85% N):&nbsp;grams of nitrogen?</span></td><td class="slot"><span data-b="s20-a2" data-label="answer 2">27.7&nbsp;g of nitrogen</span></td></tr>
-        <tr><td><span class="yq">0.250&nbsp;g of Mg&nbsp;gives 0.420&nbsp;g of product: percent oxygen?</span></td><td class="slot"><span data-b="s20-a3" data-label="answer 3">0.170&nbsp;g of O. 0.170 ÷ 0.420 × 100 = 40.5% O. <span class="why">Pure MgO: 39.70%.</span></span></td></tr>
+        <tr><td><span class="yq">0.250&nbsp;g of Mg&nbsp;gives 0.420&nbsp;g of product: percent oxygen?</span></td><td class="slot"><span data-b="s20-a3" data-label="answer 3">0.170&nbsp;g of O. 0.170 ÷ 0.420&nbsp;×&nbsp;100 = 40.5% O. <span class="why">Pure MgO: 39.70%.</span></span></td></tr>
       </tbody></table>
     </div>
   </div>
@@ -2338,9 +2359,9 @@ D.sim('crucibleErrors',function(host){
     <div class="card prompt"><p>Each checkpoint uses the same five steps.</p></div>
     <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
     <ol class="steprows">
-        <li id="s21-s1"><b class="lbl">Think · 30 s</b><span>alone, no talking</span></li>
-        <li id="s21-s2"><b class="lbl">Talk · 60 s</b><span>tell your partner, then listen</span></li>
-        <li id="s21-s3"><b class="lbl">Write · 90 s</b><span>use the sentence frames</span></li>
+        <li id="s21-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s21-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s21-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
         <li id="s21-s4"><b class="lbl">Self-check</b><span>tick each success criterion</span></li>
         <li id="s21-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
     </ol>
@@ -2462,9 +2483,9 @@ D.sim('crucibleErrors',function(host){
               <li id="s25-f2" data-label="evidence">Evidence: Magnetite is <span class="gap"></span> iron and hematite <span class="gap"></span>. So 1&nbsp;kg gives <span class="gap"></span> and <span class="gap"></span> of iron.</li>
               <li id="s25-f3" data-label="reasoning">Reasoning: To find an element's share of a compound's mass from its formula, <span class="gap"></span>. A percent of atoms is different because <span class="gap"></span>.</li>
             </ol>
-            <p class="bank" id="s25-bank"><b>Word bank:</b> <span>72.36%</span> <span>69.94%</span> <span>723.6&nbsp;g</span> <span>699.4&nbsp;g</span> <span>molar mass</span> <span>subscript</span> <span>× 100</span> <span>percent by mass</span></p></div>
+            <p class="bank" id="s25-bank"><b>Word bank:</b> <span>72.36%</span> <span>69.94%</span> <span>723.6&nbsp;g</span> <span>699.4&nbsp;g</span> <span>molar&nbsp;mass</span> <span>subscript</span> <span>× 100</span> <span>percent by mass</span></p></div>
             <div class="card" id="s25-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>a claim that names magnetite?</li><li>both percents and the iron in 1&nbsp;kg?</li><li>the method, and mass not atoms?</li></ul></div>
-            <div class="card reg" id="s25-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Magnetite holds more iron per kilogram. It is 72.36% iron, hematite 69.94%: 723.6&nbsp;g against 699.4&nbsp;g. Divide each element's mass in 1 mol of compound by the molar mass. A count of atoms is not a share of mass.</p></div>
+            <div class="card reg" id="s25-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Pure magnetite holds more iron per kilogram. It is 72.36% iron, hematite 69.94%: 723.6&nbsp;g against 699.4&nbsp;g. Divide each element's mass in 1&nbsp;mol of compound by molar&nbsp;mass. A count of atoms is not a share of mass.</p></div>
           </div>
           <div class="timer"></div>
         </div>

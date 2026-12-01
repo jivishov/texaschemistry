@@ -91,7 +91,8 @@ function stats(){let m=Infinity;return {reset(){m=Infinity},add(d){if(d<m)m=d},g
 function panel(g,I,band){g.rrect(3,3,I.w-6,I.h-(band||0)-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
 const unit=(x,y,w,h,label)=>({x,y,w:Math.max(w,250),h:Math.max(h,130),label});
 const ecol=s=>CPK[s]||ECOL[s];
-const onCol=c=>D.lum(c)>.3?'#10201c':'#ffffff';
+/* a label on a filled segment: the dark label ink or white, whichever contrasts more (dark on Ca, Cu, Mg, Cl, H; white on C, N, O, Na, Fe) */
+const onCol=c=>{const l=D.lum(c);return (l+.05)/(D.lum('#10201c')+.05)>1.05/(l+.05)?'#10201c':'#ffffff'};
 /* drawing data, never printed: covalent radii (Cordero 2008) in pm; bond lengths and angles (NIST CCCBDB), as 5.1's atomCounter */
 const RCOV={H:31,C:69,N:71,O:66},BOND={OH:95.8,NH:101.2,CO:116.0},ANGLE={H2O:104.5,NH3:106.7,CO2:180},BS=.6;
 const at=(s,p,o)=>Object.assign({s,p,r:BS*RCOV[s],color:CPK[s],label:s},o||{});
@@ -432,9 +433,11 @@ D.sim('elementMass',function(host){
 });
 
 /* =====================================================================================================================================
-   5. ironOres: one tonne each of pure hematite, magnetite and iron(II) oxide; the share of iron decides the iron per tonne, not the size of
-      the formula. Rocks carry "illustration"; ingots drawn in proportion. FeO is an oxide, never called an ore. The band below the
-      picture (the slide's caption, rule or check row) is read live from the slide's .ptrow; with a tall band the atoms label is left out.
+   5. ironOres: one tonne each of pure hematite and pure magnetite (minerals, drawn as rocks on a pallet) and of iron(II) oxide (a lab
+      compound, drawn as a black powder in a shallow lab dish, never a rock, never on a pallet, never called an ore); the share of iron
+      decides the iron per tonne of pure compound, not the size of the formula. Rocks and dish carry "illustration"; ingots drawn in
+      proportion. The band below the picture (the slide's caption, rule or check row) is read live from the slide's .ptrow; with a tall
+      band (the check row) the layout is compact: smaller rocks, no atoms label line, every row moved up so the ingots still fit.
    stages: two, percent, iron, three, molar, ore */
 const ORES=['Fe2O3','Fe3O4','FeO'],ROCK={Fe2O3:'#8a3a28',Fe3O4:'#2a2a2c',FeO:'#3c3a38'};
 D.sim('ironOres',function(host){
@@ -442,41 +445,58 @@ D.sim('ironOres',function(host){
   const params={two:{...b,ton:1},percent:{...b,pc:1},iron:{...b,pc:1,ig:1},three:{...b,pc:1,ig:1,c3:1},molar:{...b,pc:1,ig:1,c3:1,ml:1},ore:{...b,pc:1,ig:1,ml:1,ore:1}};
   const band=()=>{const r=host.parentElement&&host.parentElement.querySelector(':scope>.ptrow');return r?r.offsetHeight:(+host.dataset.band||0)};
   const kg=k=>dec(qround(Q(1000*C[k].el.Fe.p,10000),10),1);
-  const geo=(W,H)=>{const A=H-band(),cmp=A<450,gap=16,cw=(W-2*16-2*gap)/3,d=cmp?54:0;
-    return {A,cmp,gap,cw,colX:i=>16+i*(cw+gap),Y:{name:36,rock:70,lab:222,chips:276-d,bar:318-d,ingot:414,cap:Math.min(A-34,504)}}};
+  const geo=(W,H)=>{const A=H-band(),cmp=A<450,gap=16,cw=(W-2*16-2*gap)/3;
+    return {A,cmp,gap,cw,colX:i=>16+i*(cw+gap),Y:cmp?{name:34,rock:62,rh:84,r1:24,r2:86,lab:0,chips:212,bar:254,bh:64,ingot:330,cap:A-34}
+      :{name:36,rock:70,rh:100,r1:28,r2:90,lab:222,chips:276,bar:318,bh:72,ingot:414,cap:Math.min(A-34,504)}}};
+  const KIND=k=>k==='FeO'?'lab compound':'mineral';
+  /* iron(II) oxide: a black powder heaped in a shallow porcelain lab dish (no rock, no pallet) */
+  function dish(g,x,y,w,h){const c=g.ctx,ink=g.c('ink'),por=D.mix('#f5f2ea',g.c('card'),.1),rim=y+h*.5,ry=9,cx=x+w/2;
+    /* the bowl: rim ellipse to a flat foot */
+    c.beginPath();c.moveTo(x,rim);c.bezierCurveTo(x+w*.06,y+h*.92,x+w*.24,y+h,cx,y+h);c.bezierCurveTo(x+w*.76,y+h,x+w*.94,y+h*.92,x+w,rim);c.closePath();c.fillStyle=por;c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();
+    c.beginPath();c.ellipse(cx,rim,w/2,ry,0,0,Math.PI*2);c.fillStyle=D.mix(por,'#000000',.08);c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+    /* the black powder heaped in the dish, with a few grains */
+    c.beginPath();c.moveTo(x+w*.1,rim);c.bezierCurveTo(x+w*.24,y-h*.15,x+w*.76,y-h*.15,x+w*.9,rim);c.ellipse(cx,rim,w*.4,ry*.75,0,0,Math.PI);c.closePath();c.fillStyle='#1c1c1e';c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+    c.fillStyle='#6d6d72';[[.32,.34],[.45,.22],[.58,.3],[.66,.4],[.4,.42],[.52,.38],[.27,.44],[.72,.47]].forEach(([a,b2])=>{c.beginPath();c.arc(x+w*a,y+h*b2,2.6,0,7);c.fill()});
+    st.add(h)}
   function rock(g,k,x,y,w,h,veins){const c=g.ctx,ink=g.c('ink'),pts=[[0,.55],[.12,.18],[.38,0],[.62,.08],[.86,.02],[1,.4],[.94,.82],[.6,1],[.22,.96],[.04,.84]];
     c.beginPath();pts.forEach(([a,b2],i)=>{const px=x+a*w,py=y+b2*h;if(i)c.lineTo(px,py);else c.moveTo(px,py)});c.closePath();c.fillStyle=veins?'#8d8a84':ROCK[k];c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();
     if(veins){c.save();c.clip();c.strokeStyle='#2a2a2c';c.lineWidth=9;[[.1,.3,.5,.6,.9,.5],[.2,.85,.45,.7,.7,.95]].forEach(v=>{c.beginPath();c.moveTo(x+v[0]*w,y+v[1]*h);c.quadraticCurveTo(x+v[2]*w,y+v[3]*h,x+v[4]*w,y+v[5]*h);c.stroke()});c.restore()}
     g.rrect(x-6,y+h+2,w+12,14,5,'#b98a4e',ink,2);st.add(Math.min(w,h))}
   function draw(g,p,I){st.reset();const W=I.w,G=geo(W,I.h),Y=G.Y,cw=G.cw,ink=g.c('ink'),warm=g.c('warm');panel(g,I,band());last={stage:I.stage,chips:[],texts:[],kg:[],cmp:G.cmp};
-    const maxKg=+kg('FeO');
+    const maxKg=+kg('FeO');last.rocks=[];last.dishes=[];
     ORES.forEach((k,i)=>{const a=i<2?1:p.c3*(1-p.ore);fade(g,a,()=>{const c=C[k],x=G.colX(i),cx=x+cw/2,nm=c.name+', '+c.f;
       say(g,nm,cx,Y.name,fitPx(g,nm,cw-8,40,36),{align:'center'});last.texts.push(uni(nm));
-      const rw=170,rh=100,gw=rw+24+Math.max(chipW(g,'1 tonne',36),tagW(g,'illustration')),gx=cx-gw/2;rock(g,k,gx,Y.rock,rw,rh);
-      chip(g,'1 tonne',gx+rw+24,Y.rock+28,warm,{px:36,align:'left'});tag(g,'illustration',gx+rw+24,Y.rock+90,{align:'left'});
+      if(KIND(k)==='lab compound'){/* row 1: the dish and the chip "lab compound"; row 2: "1 tonne" and "illustration" */
+        const dw=160,dh=68,w1=dw+16+chipW(g,'lab compound',36),x1=cx-w1/2,w2=chipW(g,'1 tonne',36)+12+tagW(g,'illustration'),x2=cx-w2/2;
+        dish(g,x1,Y.rock-8,dw,dh);chip(g,'lab compound',x1+dw+16,Y.rock+28,g.c('muted'),{px:36,align:'left'});
+        chip(g,'1 tonne',x2,Y.rock+92,warm,{px:36,align:'left'});tag(g,'illustration',x2+chipW(g,'1 tonne',36)+12,Y.rock+92,{align:'left'});
+        last.dishes.push(k);last.texts.push('lab compound');last.chips.push('1 tonne')}
+      else{const rw=G.cmp?150:170,rh=Y.rh,gw=rw+24+Math.max(chipW(g,'1 tonne',36),tagW(g,'illustration')),gx=cx-gw/2;rock(g,k,gx,Y.rock,rw,rh);
+        chip(g,'1 tonne',gx+rw+24,Y.rock+Y.r1,warm,{px:36,align:'left'});tag(g,'illustration',gx+rw+24,Y.rock+Y.r2,{align:'left'});last.rocks.push(k);last.chips.push('1 tonne')}
       fade(g,1-p.ml,()=>{if(!G.cmp)lab(g,'Atoms per formula unit',cx,Y.lab,{align:'center'});const items=c.E.map(e=>({s:e.s+' '+e.n,c:ink,px:36}));row(g,items,cx-rowW(g,items)/2,Y.chips);
         last.texts.push('Atoms per formula unit: '+c.E.map(e=>e.s+' '+e.n).join(', '))});
-      fade(g,p.ml,()=>{lab(g,'Molar mass',cx,Y.lab,{align:'center'});const t=c.M2+' g/mol';chip(g,t,cx,Y.chips,warm,{px:36,align:'center'});last.chips.push(t)});
-      const bw=cw-8,segs=[{col:ecol('Fe'),f:c.el.Fe.p/10000,lab:p.pc>.5?'':'Fe'},{col:ecol('O'),f:c.el.O.p/10000,lab:'O'}];segBar(g,x+4,Y.bar,bw,72,segs,{min:60});st.add(72);
-      fade(g,p.pc,()=>{const t=c.el.Fe.ps+'% Fe';chip(g,t,x+4+bw*c.el.Fe.p/20000,Y.bar+36,warm,{px:36,align:'center'});last.chips.push(t)});
+      fade(g,p.ml,()=>{if(!G.cmp)lab(g,'Molar mass',cx,Y.lab,{align:'center'});const t=c.M2+' g/mol';chip(g,t,cx,Y.chips,warm,{px:36,align:'center'});last.chips.push(t)});
+      const bw=cw-8,segs=[{col:ecol('Fe'),f:c.el.Fe.p/10000,lab:p.pc>.5?'':'Fe'},{col:ecol('O'),f:c.el.O.p/10000,lab:'O'}];segBar(g,x+4,Y.bar,bw,Y.bh,segs,{min:60});st.add(Y.bh);
+      fade(g,p.pc,()=>{const t=c.el.Fe.ps+'% Fe';chip(g,t,x+4+bw*c.el.Fe.p/20000,Y.bar+Y.bh/2,warm,{px:36,align:'center'});last.chips.push(t)});
       fade(g,p.ig,()=>{const t=kg(k)+' kg of iron',iw=150*(+kg(k))/maxKg,tw=chipW(g,t,36),gx2=cx-(iw+16+tw)/2,cc=g.ctx;
         cc.beginPath();cc.moveTo(gx2,Y.ingot+60);cc.lineTo(gx2+14,Y.ingot);cc.lineTo(gx2+iw-14,Y.ingot);cc.lineTo(gx2+iw,Y.ingot+60);cc.closePath();cc.fillStyle=D.mix(g.c('metal'),g.c('card'),.15);cc.fill();cc.lineWidth=3;cc.strokeStyle=ink;cc.stroke();st.add(60);
         chip(g,t,gx2+iw+16,Y.ingot+30,warm,{px:36,align:'left'});last.chips.push(t);last.kg.push({k,kg:+kg(k),w:Math.round(iw*10)/10})})})});
-    fade(g,p.ton,()=>{const x=G.colX(2),cx=x+cw/2,t='1 tonne = 1,000 kg';chip(g,t,cx,Y.rock+50,warm,{px:fitPx(g,t,cw-60,40,36),align:'center'});last.chips.push(t)});
+    fade(g,p.ton,()=>{const x=G.colX(2),cx=x+cw/2,t='1 tonne = 1,000 kg';chip(g,t,cx,Y.rock+Y.rh/2,warm,{px:fitPx(g,t,cw-60,40,36),align:'center'});last.chips.push(t)});
     fade(g,p.ml*(1-p.ore),()=>{const t='Smallest molar mass, largest share of iron.';say(g,t,W/2,Y.cap,fitPx(g,t,W-40,40,36),{align:'center'});last.texts.push(t)});
-    fade(g,p.ore,()=>{const x=G.colX(2),cx=x+cw/2;rock(g,'ore',cx-120,Y.rock-34,240,140,true);tag(g,'illustration',cx,Y.lab+12,{align:'center'});
-      const l=['Real ore is rock with the','mineral in it: less iron.'],px=Math.min(...l.map(t=>fitPx(g,t,cw-16,40,36)));
-      l.forEach((t,j)=>say(g,t,cx,Y.bar+30+j*54,px,{align:'center'}));last.texts.push(l.join(' '))});
+    fade(g,p.ore,()=>{const x=G.colX(2),cx=x+cw/2;rock(g,'ore',cx-120,Y.rock-34,240,140,true);last.rocks.push('ore');tag(g,'illustration',cx,Y.lab+12,{align:'center'});
+      const l=['Real ore has rock in it too:','less iron than','the pure mineral.'],px=Math.min(...l.map(t=>fitPx(g,t,cw-16,40,36)));
+      l.forEach((t,j)=>say(g,t,cx,Y.lab+84+j*54,px,{align:'center'}));last.texts.push(l.join(' '))});
   }
   return D.canvasSim(host,{stages:['two','percent','iron','three','molar','ore'],params,dur:800,draw,
     units:(p,I)=>{const G=geo(I.w,I.h),out=[];const n=p.c3>.5&&p.ore<.5?3:2;
       for(let i=0;i<n;i++){out.push(unit(G.colX(i),8,G.cw,(p.ig>.5?G.Y.ingot:G.Y.bar+72)-4,C[ORES[i]].name));if(p.ig>.5)out.push(unit(G.colX(i),G.Y.ingot-6,G.cw,72,'the iron in '+C[ORES[i]].name))}
       if(p.ml>.5)out.push(unit(16,G.Y.lab-24,I.w-32,96,'molar masses'));if(p.ml>.5&&p.ore<.5)out.push(unit(16,G.Y.cap-30,I.w-32,60,'smallest molar mass, largest share'));
-      if(p.ore>.5)out.push(unit(G.colX(2),8,G.cw,G.Y.bar+100,'real ore'));if(p.ton>.5)out.push(unit(G.colX(2),G.Y.rock,G.cw,100,'1 tonne'));return out},
+      if(p.ore>.5)out.push(unit(G.colX(2),8,G.cw,G.Y.lab+84+2*54+30,'real ore'));if(p.ton>.5)out.push(unit(G.colX(2),G.Y.rock,G.cw,100,'1 tonne'));return out},
     meta:(p,s)=>{const shown=p.c3>.5&&p.ore<.5?ORES:['Fe2O3','Fe3O4'],cur=last.stage===s;
       return {stage:s,shown,names:shown.map(k=>C[k].name),percent:p.pc>.5?Object.fromEntries(shown.map(k=>[k,C[k].el.Fe.ps])):null,kgPerTonne:p.ig>.5?Object.fromEntries(shown.map(k=>[k,kg(k)])):null,
         molar:p.ml>.5?Object.fromEntries(shown.map(k=>[k,C[k].M2])):null,byShare:[...ORES].sort((a,b2)=>C[b2].el.Fe.p-C[a].el.Fe.p),byMolar:[...ORES].sort((a,b2)=>C[b2].M-C[a].M),
-        ingots:cur?last.kg:null,ore:p.ore>.5,feoCalledOre:false,chips:cur?last.chips:null,texts:cur?last.texts:null,band:band(),compact:cur?last.cmp:null,minShape:st.min}}});
+        ingots:cur?last.kg:null,ore:p.ore>.5,feoCalledOre:false,kind:Object.fromEntries(shown.map(k=>[k,KIND(k)])),columns:shown.map(k=>({k,name:C[k].name,kind:KIND(k)})),
+        rocks:cur?last.rocks:null,dishes:cur?last.dishes:null,chips:cur?last.chips:null,texts:cur?last.texts:null,band:band(),compact:cur?last.cmp:null,minShape:st.min}}});
 });
 
 /* =====================================================================================================================================

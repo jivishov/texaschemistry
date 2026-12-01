@@ -17,14 +17,15 @@
 /* slide 13: the wide slide; its band holds one caption line, the rule card or (taller, .chk) the check; the check's question across the
    band, its stacked options on the left and its answer and feedback lines on the right */
 .ptrow{height:150px}
-.ptrow.chk{height:330px}
+.ptrow.chk{height:256px}
 .ptrow .card.rule{padding:10px 30px}
+#s13-rule{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;align-items:baseline}#s13-rule .tag{margin:0}   /* the two-line rule (revision 3) fits the 150 px band: tag beside the text */
 .ptrow .stack>.blk:not(.on){display:none}   /* hidden rows take no room, so the band is the row on screen */
 .ptrow .checkrow .q{font-size:40px}
-#s13-check{grid-template-columns:minmax(0,1fr) 430px;grid-template-areas:"q q" "o a";column-gap:28px;row-gap:10px;justify-items:stretch;align-items:center;width:100%}
-#s13-check .q{grid-area:q;text-align:center}
+#s13-check{grid-template-columns:minmax(0,1fr);grid-template-areas:"q" "o" "a";row-gap:6px;justify-items:start;align-items:center;width:100%}
+#s13-check .q{grid-area:q;text-align:left}   /* review 01 F3: the stem left-aligned with the options */
 #s13-check .opts{grid-area:o}
-#s13-check .opts .opt{font-size:40px}
+#s13-check .opts .opt{font-size:36px}
 #s13-check .af{grid-area:a;justify-items:start}
 #s13-check .ans,#s13-check .fb{font-size:36px}
 /* the ✓ / ✗ badge of a row option sits 24 px above the option: keep that room free of the question line above (css-51) */

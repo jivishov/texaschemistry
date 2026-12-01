@@ -18,8 +18,29 @@ def frames(sid, fr):
     for f, t in zip(fr, TIMES[sid]): f['t'] = t
     rows = ['{' + ','.join(f"{k}:{js(f[k])}" for k in ['show','hide','stage','cls','timer','focus','label','cue','t','note'] if k in f) + '}' for f in fr]
     return f"<script>Deck.frames('{sid}',[\n    " + ',\n    '.join(rows) + "\n  ]);</script>"
+# Review 01 F2: a quantity or an expression never breaks across lines on screen. In every text node of a slide body (not notes, scripts
+# or icons) and every feedback line (data-fb), a number and its unit, "÷ 100" and "× 100" with the word before them, "molar mass",
+# "÷ molar", "1.5 times" and the ratio "1 C : 2 H : 1 O" are joined with non-breaking spaces.
+import re as _re
+def nb_text(t):
+    t = _re.sub(r'(\d\.?) (g/mol|kg|mg|g|mol|u|tonnes?|min|s)(?![\w/])', r'\1&nbsp;\2', t)
+    t = _re.sub(r'(\S) ([÷×]) (100)(?!\d)', r'\1&nbsp;\2&nbsp;\3', t)
+    t = t.replace('molar mass', 'molar&nbsp;mass').replace('÷ molar', '÷&nbsp;molar').replace('1.5 times', '1.5&nbsp;times')
+    return t.replace('1 C : 2 H : 1 O', '1&nbsp;C&nbsp;:&nbsp;2&nbsp;H&nbsp;:&nbsp;1&nbsp;O')
+def nb_html(h):
+    out, skip = [], 0
+    for part in _re.split(r'(<[^>]+>)', h):
+        if part.startswith('<'):
+            if _re.match(r'<(script|aside|svg|style)\b', part): skip += 1
+            elif _re.match(r'</(script|aside|svg|style)>', part): skip -= 1
+            part = _re.sub(r'data-fb="([^"]*)"', lambda m: 'data-fb="' + nb_text(m.group(1)) + '"', part)
+            out.append(part)
+        else:
+            out.append(part if skip else nb_text(part))
+    return ''.join(out)
 def slide(sid, cls, title, sec, ref, body, notes, fr):
     per = '1' if int(sid[1:]) <= 14 else '2'
+    body = nb_html(body)
     return f'''<section class="slide {cls}" id="{sid}" data-period="{per}" data-title="{title}" data-sec="{sec}" data-ref="{ref}">
   <h2>{title}</h2>
   <div class="body">
@@ -347,35 +368,35 @@ S.append(slide('s12','t-concept cw','Salt and sodium','The element in a sample',
   dict(hide=['s12-c4','s12-rule'],show='s12-check',stage='s12-sim:CaCO3/given',note='Hands up for A, B or C. The animation shows a tablet labeled "500. mg calcium carbonate" and CaCO₃\'s 40.04% Ca; no result is drawn. Misconception: the label\'s "500 mg calcium carbonate" read as calcium.'),
   dict(show='s12-ans',stage='s12-sim:CaCO3/result',cls={'s12-a':'right','s12-check':'done'},note=ans_note('A','500. mg × 0.4004 = 200. mg of calcium; the label gives the compound, not the element.',[('B','500. mg','500. mg is the compound; calcium is only part of it.'),('C','100. mg','that uses one atom of five, a percent of atoms; use 40.04%.')]))]))
 # ---------- 13 comparing iron ores (wide; the check in the band)
-S.append(slide('s13','t-concept wide','Comparing iron ores','Iron ores','Reading §5.4.2',f'''    {sim('s13-sim','ironOres','One tonne each of hematite, magnetite and iron(II) oxide: their percent of iron, the iron in each tonne, their molar masses; real ore.')}
+S.append(slide('s13','t-concept wide','Comparing iron ores','Iron ores','Reading §5.4.2',f'''    {sim('s13-sim','ironOres','One tonne each of pure hematite and pure magnetite, and of iron(II) oxide, a lab compound in a dish: their percent of iron, the iron each tonne holds, their molar masses; real ore.')}
     <div class="ptrow blk" id="s13-row" data-label="the iron ores"><div class="stack">
       <p class="caprow" id="s13-p0">One tonne each of pure hematite and pure magnetite.</p>
-      <p class="caprow" id="s13-p1" data-label="predict">Predict: which gives more iron per tonne?</p>
+      <p class="caprow" id="s13-p1" data-label="predict">Predict: which holds more iron per tonne?</p>
       <p class="caprow" id="s13-p2" data-label="percent of iron">Hematite is 69.94% iron. Magnetite is 72.36% iron.</p>
-      <p class="caprow" id="s13-p3" data-label="iron per tonne">Per tonne: 699.4&nbsp;kg of iron against 723.6&nbsp;kg. Magnetite gives more.</p>
-      <p class="caprow" id="s13-p4" data-label="predict">Predict: FeO has the smallest formula of the three. More iron, or less?</p>
-      <p class="caprow" id="s13-p5" data-label="iron(II) oxide">Iron(II) oxide, FeO, is 77.73% iron: 777.3&nbsp;kg per tonne.</p>
+      <p class="caprow" id="s13-p3" data-label="iron per tonne">Per tonne of pure mineral: 699.4&nbsp;kg of iron against 723.6&nbsp;kg.</p>
+      <p class="caprow" id="s13-p4" data-label="predict">Predict: FeO has the smallest formula of the three oxides. More&nbsp;iron, or&nbsp;less?</p>
+      <p class="caprow" id="s13-p5" data-label="iron(II) oxide">Iron(II) oxide, FeO, is a lab compound, not an ore. Its formula gives 77.73%&nbsp;iron.</p>
       <p class="caprow" id="s13-p6" data-label="molar masses">FeO has the smallest molar mass, yet the largest share of iron.</p>
-      <p class="caprow" id="s13-p7" data-label="real ore">Real ore is rock with the mineral in it. It holds less iron.</p>
-      <div class="card rule reg" id="s13-rule" data-label="rule"><p class="tag">Rule</p><p>More iron comes from a larger share of iron, not a larger formula.</p></div>
+      <p class="caprow" id="s13-p7" data-label="real ore">Real ore has rock in it too. It holds less iron than the pure mineral.</p>
+      <div class="card rule reg" id="s13-rule" data-label="rule"><p class="tag">Rule</p><p>In pure compounds, a larger share of iron means more iron per tonne. A larger formula does not.</p></div>
       <div class="checkrow" id="s13-check" data-label="check">
-        <p class="q" id="s13-q"><span class="tag">Check:</span> Magnetite is 72.36% iron. Hematite is 69.94% iron. Which gives more iron per tonne?</p>
-        <ol class="opts col1" data-lay="col">{optli('s13',['Magnetite: a larger share is iron.','Hematite: fewer oxygen atoms.','The same: both are iron oxides.'],'A',['The larger share of iron gives more iron from the same mass.','What matters is the share of the mass that is iron.','Different formulas have different ratios of iron to oxygen.'])}</ol>
-        <div class="af"><p class="ans" id="s13-ans" data-label="answer">A. Per tonne: 723.6&nbsp;kg against 699.4&nbsp;kg.</p><p class="fb" aria-live="polite"></p></div>
+        <p class="q" id="s13-q"><span class="tag">Check:</span> Magnetite has 3&nbsp;Fe atoms, hematite&nbsp;2. Per tonne of pure mineral, does magnetite hold 1.5&nbsp;times the iron?</p>
+        <ol class="opts" data-lay="row">{optli('s13',['No, only a little more.','Yes, 3&nbsp;atoms against&nbsp;2.','No, hematite holds more.'],'A',['Right. Each formula unit also has more oxygen, so the iron share rises only a little.','That counts atoms. Shares of mass decide: 72.36% against 69.94%.',"Hematite's share is smaller: 69.94% against 72.36%."])}</ol>
+        <div class="af"><p class="ans" id="s13-ans" data-label="answer">A. 723.6&nbsp;kg against 699.4&nbsp;kg, about 3% more.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div></div>''',
- 'A tonne is 1,000 kg (a metric ton). Most U.S. iron ore comes from taconite rock in Minnesota and Michigan, rich in magnetite and hematite. Real ore is mixed with rock, so a mine reports the percent of iron in the ore as a whole: the pure oxide sets the highest value possible. Iron(II) oxide, FeO (77.73% Fe, from the reading\'s "Iron in three oxides" model), is an oxide, not an ore. The rocks are illustrations; the ingots are drawn in proportion to the iron.',
- [dict(show=['s13-row','s13-p0'],stage='s13-sim:two',focus='s13-sim',note='One tonne each of pure hematite and pure magnetite: 1 tonne = 1,000 kg. The rocks are illustrations.'),
-  dict(hide='s13-p0',show='s13-p1',stage='s13-sim:two',note='Prediction: which gives more iron per tonne? Hands up for hematite, magnetite, the same. Listen for "magnetite, more iron atoms" and "magnetite, it is bigger".'),
-  dict(hide='s13-p1',show='s13-p2',stage='s13-sim:percent',note='The share decides: hematite is 69.94% iron, magnetite 72.36% iron.'),
-  dict(hide='s13-p2',show='s13-p3',stage='s13-sim:iron',note='Per tonne: 699.4 kg of iron from hematite, 723.6 kg from magnetite. The ingots are drawn in proportion.'),
-  dict(hide='s13-p3',show='s13-p4',stage='s13-sim:iron',note='Prediction: FeO has the smallest formula of the three. More iron, or less? Misconception: "the mineral with the larger molar mass holds more iron".'),
-  dict(hide='s13-p4',show='s13-p5',stage='s13-sim:three',note='Iron(II) oxide, FeO: 77.73% iron, 777.3 kg per tonne. It is an oxide, not an ore.'),
+ 'A tonne is 1,000 kg (a metric ton). Taconite in Minnesota and Michigan is rock rich in magnetite and hematite (reading). A mine reports the percent of iron in the ore as a whole; the pure oxide sets the highest value possible (reading). So which real ore is richer depends on how much mineral the rock holds, not only on the mineral. Say "holds", not "gives": a furnace recovers less iron than the mineral holds. FeO is a lab compound: its mineral, wüstite, is rare and never mined as ore, and real samples hold slightly less iron than the formula FeO (written Fe₁₋ₓO); the deck uses the ideal formula, as the reading\'s "Iron in three oxides" tool does. Misconceptions: "the mineral with the larger molar mass holds more iron" (FeO shows it most plainly) and "three Fe atoms against two means 1.5 times the iron" (the check: 723.6 ÷ 699.4 = 1.035). The rocks and the dish are illustrations; the ingots are drawn in proportion to the iron.',
+ [dict(show=['s13-row','s13-p0'],stage='s13-sim:two',focus='s13-sim',note='One tonne each of pure hematite and pure magnetite: 1 tonne = 1,000 kg. The rocks are illustrations, not drawn to volume.'),
+  dict(hide='s13-p0',show='s13-p1',stage='s13-sim:two',note='Prediction: which holds more iron per tonne? Hands up for hematite, magnetite, the same. Listen for "magnetite, more iron atoms" and "magnetite, it is bigger".'),
+  dict(hide='s13-p1',show='s13-p2',stage='s13-sim:percent',note='The share decides: hematite is 69.94% iron, magnetite 72.36% iron. These are the pure minerals.'),
+  dict(hide='s13-p2',show='s13-p3',stage='s13-sim:iron',note='Per tonne of pure mineral: hematite holds 699.4 kg of iron, magnetite 723.6 kg. Say "holds", not "gives": a furnace recovers less than the mineral holds. The ingots are drawn in proportion.'),
+  dict(hide='s13-p3',show='s13-p4',stage='s13-sim:iron',note='Prediction: FeO has the smallest formula of the three oxides. More iron, or less? Misconception: "the mineral with the larger molar mass holds more iron".'),
+  dict(hide='s13-p4',show='s13-p5',stage='s13-sim:three',note='Iron(II) oxide, FeO: a black powder made in a lab, not an ore. Its mineral, wüstite, is rare and never mined; real samples hold slightly less iron than FeO (Fe₁₋ₓO). From the formula: 77.73% iron, 777.3 kg per tonne.'),
   dict(hide='s13-p5',show='s13-p6',stage='s13-sim:molar',note='Molar masses: Fe₃O₄ 231.53, Fe₂O₃ 159.69, FeO 71.84 g/mol. The smallest molar mass has the largest share of iron.'),
-  dict(hide='s13-p6',show='s13-p7',stage='s13-sim:ore',note='Real ore is rock with the mineral in it, so it holds less iron than the pure mineral. No number.'),
-  dict(hide='s13-p7',show='s13-rule',note='Students copy the rule card. The driving question is answered from formulas: magnetite.'),
-  dict(hide='s13-rule',show='s13-check',stage='s13-sim:percent',cls={'s13-row':'chk'},note='Hands up for A, B or C. The two minerals and their percents of iron are on screen.'),
-  dict(show='s13-ans',cls={'s13-row':'chk','s13-a':'right','s13-check':'done'},note=ans_note('A','1 tonne of magnetite holds 723.6 kg of iron, hematite 699.4 kg; the larger share gives more iron from the same mass.',[('B','fewer oxygen atoms','what matters is the share of the mass that is iron.'),('C','the same','different formulas have different ratios of iron to oxygen.')]))]))
+  dict(hide='s13-p6',show='s13-p7',stage='s13-sim:ore',note='Real ore has rock in it too, so it holds less iron than the pure mineral. A mine reports the percent of iron in the whole ore: which real ore is richer depends on how much mineral the rock holds. No number.'),
+  dict(hide='s13-p7',show='s13-rule',note='Students copy the rule card. It is about pure compounds. The driving question is answered from formulas: pure magnetite holds more iron per kilogram.'),
+  dict(hide='s13-rule',show='s13-check',stage='s13-sim:two',cls={'s13-row':'chk'},note='Hands up for A, B or C. The picture is back at the start: atom counts and 1 tonne, no percents, no kilograms. Misconception: "three Fe atoms against two means 1.5 times the iron".'),
+  dict(show='s13-ans',stage='s13-sim:iron',cls={'s13-row':'chk','s13-a':'right','s13-check':'done'},note=ans_note('A','723.6 kg against 699.4 kg is about 3% more (723.6 ÷ 699.4 = 1.035), not 1.5 times: each magnetite formula unit also has more oxygen, so the iron share rises only a little.',[('B','yes, 3 atoms against 2','that counts atoms; shares of mass decide: 72.36% against 69.94%.'),('C','hematite holds more','hematite\'s share is smaller: 69.94% against 72.36%.')]))]))
 # ---------- 14 one picture
 def colh(n, ic, name, label):
     return f'      <div class="colh slot"><div class="colin" data-b="s14-c{n}" data-label="{name}">{use(ic,label)}<p>{name}</p></div></div>'
@@ -393,7 +414,7 @@ S.append(slide('s14','t-summary tfill','One picture: a compound\'s mass, shared 
 {rh}    </div>
     <div class="acc s3b">
       <p class="line" id="s14-thread" data-label="the thread">Don't count the pieces. Ask for the share of the mass.</p>
-      <div class="qrow" id="s14-w" data-label="write 90 s"><div><ol class="frames"><li>Magnetite gives more iron per tonne because <span class="gap"></span>.</li><li>To find an element's share of the mass, <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>share of the mass</span> <span>molar mass</span> <span>subscript</span> <span>× 100</span> <span>percent by mass</span></p></div><div class="timer"></div></div>
+      <div class="qrow" id="s14-w" data-label="write 90 s"><div><ol class="frames"><li>Pure magnetite holds more iron per tonne because <span class="gap"></span>.</li><li>To find an element's share of the mass, <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>share of the mass</span> <span>molar mass</span> <span>subscript</span> <span>× 100</span> <span>percent by mass</span></p></div><div class="timer"></div></div>
     </div>''',
  'One picture closes period 1. Students copy the three columns as one diagram. Period 1 ends here: collect three notebooks as a quick check before period 2.',
  [dict(note='The empty table. Ask: what three things did we do with a compound\'s mass today?'),
@@ -635,7 +656,7 @@ S.append(slide('s25','t-routine t-exit','Predictions and exit ticket','Exit tick
             </ol>
             <p class="bank" id="s25-bank"><b>Word bank:</b> <span>72.36%</span> <span>69.94%</span> <span>723.6&nbsp;g</span> <span>699.4&nbsp;g</span> <span>molar mass</span> <span>subscript</span> <span>× 100</span> <span>percent by mass</span></p></div>
             <div class="card" id="s25-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>a claim that names magnetite?</li><li>both percents and the iron in 1&nbsp;kg?</li><li>the method, and mass not atoms?</li></ul></div>
-            <div class="card reg" id="s25-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>{G("Magnetite holds more iron per kilogram. It is 72.36% iron, hematite 69.94%: 723.6 g against 699.4 g. Divide each element's mass in 1 mol of compound by the molar mass. A count of atoms is not a share of mass.")}</p></div>
+            <div class="card reg" id="s25-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>{G("Pure magnetite holds more iron per kilogram. It is 72.36% iron, hematite 69.94%: 723.6 g against 699.4 g. Divide each element's mass in 1 mol of compound by molar mass. A count of atoms is not a share of mass.")}</p></div>
           </div>
           <div class="timer"></div>
         </div>
