@@ -295,8 +295,8 @@ S.append(slide('s10','t-concept wide','The one-carat diamond','The diamond','Rea
   dict(hide='s10-p0',show='s10-p1',stage='s10-sim:count',note='Treated as pure carbon: 0.200 g → 0.01665 mol → 1.00 × 10²² C atoms (slide 6). "Ten thousand billion billion atoms in a stone small enough to lose in a carpet."'),
   dict(hide='s10-p1',show='s10-p2',stage='s10-sim:count',note='Prediction: how are the atoms arranged? Collect ideas: in a pile, in rows, in a pattern.'),
   dict(hide='s10-p2',show='s10-p3',stage='s10-sim:crystal',note='A crystal: the same pattern repeats in three dimensions. The model turns slowly.'),
-  dict(hide='s10-p3',show='s10-p4',stage='s10-sim:four',note='One atom lit: four bonds to four neighbors (ringed). Every atom is held in place from four directions; that is why diamond is so hard.'),
-  dict(hide='s10-p4',show='s10-p5',stage='s10-sim:cell',note='One cell lit: a cube 356.7 pm on each edge. The 18 ringed atoms touch the cell.'),
+  dict(hide='s10-p3',show='s10-p4',stage='s10-sim:four',note='One atom and its four neighbors (thin rings): four bonds. Every atom is held in place from four directions; that is why diamond is so hard.'),
+  dict(hide='s10-p4',show='s10-p5',stage='s10-sim:cell',note='One cell: a cube 356.7 pm on each edge. The 18 atoms drawn are those that touch the cell.'),
   dict(hide='s10-p5',show='s10-p6',stage='s10-sim:cell',note='Corner and face atoms are shared with the next cells: 8 corners × 1/8 + 6 faces × 1/2 + 4 inside = 8 atoms per cell.'),
   dict(hide='s10-p6',show='s10-p7',stage='s10-sim:across',note='The stone, about 6.5 mm across, is about 18 million cells across.'),
   dict(hide='s10-p7',show='s10-rule',stage='s10-sim:across',note='Students copy the rule card. Weighing is enough to count the atoms.'),
@@ -347,7 +347,7 @@ S.append(slide('s12','t-summary s3','One picture: grams, moles, particles','Summ
       <p class="line" id="s12-thread" data-label="the thread">Weigh it. Stop at moles. Then count.</p>
       <div class="qrow" id="s12-w" data-label="write 90 s"><div><ol class="frames"><li>To count atoms from grams, <span class="gap"></span>.</li><li>Moles are the middle stop because <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>molar mass</span> <span>6.022&nbsp;×&nbsp;10<sup>23</sup></span> <span>divide</span> <span>multiply</span> <span>cancel</span></p></div><div class="timer"></div></div>
     </div>''',
- 'One picture closes period 1. Students copy the three columns as one diagram. The keys row evaluates left to right to the printed values: 1.002747481E22, 72.11573...; 2.99E-23. Period 1 ends here: collect three notebooks as a quick check before period 2.',
+ 'One picture closes period 1. Students copy the three columns as one diagram. The keys row evaluates left to right to the printed values: 1.002747481E22, 72.11590834; 2.99E-23. Period 1 ends here: collect three notebooks as a quick check before period 2.',
  [dict(note='The empty table. Ask: what three conversions did we do today?'),
   dict(show='s12-c1',note='Grams to particles: the diamond.'),
   dict(show='s12-c2',note='Particles to grams: the glass of water.'),
@@ -358,7 +358,7 @@ S.append(slide('s12','t-summary s3','One picture: grams, moles, particles','Summ
   dict(show='s12-thread',note='The thread line, said together: weigh it, stop at moles, then count.'),
   dict(hide='s12-thread',show='s12-w',cls={'s12':'wr'},timer=90,note='Ninety seconds of writing with the frames and the word bank. End of period 1.')]))
 # ---------- 13 warm-up
-S.append(slide('s13','t-turn two','Warm-up','Warm-up, period 2','Reading §5.3.1 and §5.3.2',f'''    <div class="qrow">
+S.append(slide('s13','t-turn two','Warm-up','Warm-up, period 2','Reading §5.3.1, §5.3.2',f'''    <div class="qrow">
       <div class="card"><p>Answer in your notebook.</p></div>
       <div class="timer"></div>
     </div>
@@ -399,7 +399,7 @@ S.append(slide('s14','t-concept cw','Two entry errors','Calculator','Reading §5
   dict(hide=['s14-c3','s14-rule'],show='s14-check',stage='s14-sim:ask10',note='Hands up for A, B or C. The calculator shows the student\'s keys and 6.022E24, ten times too large, with no reason.'),
   dict(show='s14-ans',cls={'s14-a':'right','s14-check':'done'},stage='s14-sim:tenEE',note='A is right: EE already means × 10, so the extra × 10 multiplies by ten again; type 6.022 EE 23. B (the calculator rounds large numbers up): the calculator did exactly what was typed. C (EE means "to the power of"): EE means × 10 to the power, not to the power.')]))
 # ---------- 15 divide or multiply
-S.append(slide('s15','t-concept','Divide or multiply?','Checking answers','Reading §5.3.2',f'''    <div class="sim" id="s15-sim" data-sim="sizeLine" aria-label="A line of powers of ten from 10 to the minus 30 to 10 to the 50, with the diamond's count done right and divided the wrong way."></div>
+S.append(slide('s15','t-concept','Divide or multiply?','Checking answers','§5.3.2',f'''    <div class="sim" id="s15-sim" data-sim="sizeLine" aria-label="A line of powers of ten from 10 to the minus 30 to 10 to the 50, with the diamond's count done right and divided the wrong way."></div>
     <div class="col acc">
 {card('s15-c0','Powers of ten','A line of powers of ten. Left of 1 means less than one.','powers of ten')}
 {card('s15-c1','Done right','The diamond, done right: '+sci('1.00','22')+' C atoms.','done right')}

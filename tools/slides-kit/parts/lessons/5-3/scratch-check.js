@@ -2,10 +2,32 @@
 // asserts every meta() fact of plan section 4, the painter's smallest label (36 px or more), the smallest primary shape (60 px or
 // more), the live flag (only diamondStone crystal), the reduced-motion still frame of the live stage and its motion with motion on,
 // the calculator's key caps lit all at once under reduced motion, and the calculator screens against an independent evaluator
-// written here (shunting-yard to postfix; not the deck's calcEval).
+// written here (shunting-yard to postfix; not the deck's calcEval). Brief 01a adds the panel margin on every stage (PANEL53 below)
+// and the diamond close-ups' meta (atoms drawn, no ghost atoms, the sphere radius, no covered label).
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/5-3/scratch-check.js
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout');
 const near=(a,b,r)=>Math.abs(a/b-1)<=(r||.005);
+/* brief 01a: the panel margin. Every canvas label recorded by the layout audit's painter instrumentation (host.__boxes, from
+   instrument() of audits/layout.js), taken at its glyph extents (each run measured with measureText's actual bounding box at the
+   painter's sizes and offsets: raised runs 0.7 of the size, 0.36 of it up; lowered runs 0.28 down), and every recorded shape box
+   (circles, discs and rings with half their stroke, rounded rectangles) lies inside the animation's panel with 12 px or more to the
+   inner edge of its 2 px border. The panel is the first shape painted (panel() in sims-53). Defined in the page as window.__panel53. */
+const PANEL53=`window.__panel53=function(id){const h=document.getElementById(id),B=h&&h.__boxes;if(!B||!B.shapes.length)return {min:null,err:'no recorded paint'};
+  const P=B.shapes[0];if(P.kind!=='rrect'||P.x0>4||P.y0>4)return {min:null,err:'the first shape is not the panel'};
+  const I={x0:P.x0+2,y0:P.y0+2,x1:P.x1-2,y1:P.y1-2},cv=document.createElement('canvas').getContext('2d');
+  const FAM=["'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif","'IBM Plex Mono', ui-monospace, 'DejaVu Sans Mono', monospace"];
+  const runs=s=>{const o=[],re=/([_^])(\\{[^}]*\\}|.)/g;let i=0,m;while((m=re.exec(s))){if(m.index>i)o.push({t:s.slice(i,m.index),k:0});o.push({t:m[2].replace(/[{}]/g,''),k:m[1]==='_'?1:2});i=re.lastIndex}if(i<s.length)o.push({t:s.slice(i),k:0});return o};
+  const glyph=l=>{const px=Math.round(l.y1-l.y0),y=(l.y0+l.y1)/2,R=l.kind==='chem'?runs(l.text):[{t:l.text,k:0}];let best=null;
+    for(const fam of FAM)for(const wt of [700,600,400]){let x=l.x0,a=1e9,b=1e9,c=-1e9,d=-1e9,w=0;
+      R.forEach(r=>{const sz=r.k?Math.round(px*.7):px;cv.font=wt+' '+sz+'px '+fam;cv.textBaseline='middle';cv.textAlign='left';const M=cv.measureText(r.t),yy=y+(r.k===1?px*.28:r.k===2?-px*.36:0);
+        a=Math.min(a,x-M.actualBoundingBoxLeft);c=Math.max(c,x+M.actualBoundingBoxRight);b=Math.min(b,yy-M.actualBoundingBoxAscent);d=Math.max(d,yy+M.actualBoundingBoxDescent);x+=M.width;w+=M.width});
+      const err=Math.abs(w-(l.x1-l.x0));if(!best||err<best.err)best={err,x0:a,y0:b,x1:c,y1:d}}
+    return best};
+  const mg=b=>Math.min(b.x0-I.x0,b.y0-I.y0,I.x1-b.x1,I.y1-b.y1),all=[];
+  B.labels.forEach(l=>{const g=glyph(l);all.push({what:'label "'+l.text+'"',m:mg(g),box:[g.x0,g.y0,g.x1,g.y1].map(v=>Math.round(v))})});
+  B.shapes.slice(1).forEach(q=>all.push({what:q.kind,m:mg(q),box:[q.x0,q.y0,q.x1,q.y1].map(v=>Math.round(v))}));
+  all.sort((a,b)=>a.m-b.m);return {min:all.length?+all[0].m.toFixed(1):null,n:all.length,under:all.filter(x=>x.m<12).slice(0,6).map(x=>x.what+' '+x.m.toFixed(1)+' px '+JSON.stringify(x.box))}};`;
+
 const NA=6.022e23,SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','−':'⁻'};
 /* printed forms, computed here from the lesson sheet's data */
 const sci=(v,sf)=>{const [m,e]=v.toExponential(sf-1).split('e');return m+' × 10'+String(+e).replace('-','−').split('').map(c=>SUP[c]).join('')};
@@ -23,12 +45,12 @@ function disp(x){const p=x.toPrecision(10);if(/e/.test(p)){let [m,e]=p.split('e'
     if(Math.abs(n)>9)return m+'E'+n;return String(Number(x.toPrecision(10)))}return String(Number(p))}
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
-  const {browser,page,errors}=await L.open({reduced:true,init:instrument});
+  const {browser,page,errors}=await L.open({reduced:true,init:instrument});await page.evaluate(PANEL53);
   const list=await page.evaluate(()=>Deck.slides.map((S,i)=>{const h=S.el.querySelector('.sim[data-sim]');return {i,id:S.id,sim:h.dataset.sim,host:h.id,stage:S.frames[0].stage[0].s}}));
   const seen={};
   const at=async(sim,stage)=>{const x=list.find(r=>r.sim===sim&&r.stage===stage);if(!x)return {missing:true,meta:{}};seen[sim+':'+stage]=1;
     return page.evaluate(([i,id])=>{Deck.go(i,0);const m=Deck.sims[id];const B=m.host.__boxes;
-      return {meta:m.meta(),minFont:m.minFont,live:!!m.host.__live,units:(m.units&&m.units()||[]).length,rings:B?B.shapes.filter(q=>q.kind==='rrect'&&!q.opaque).length:null}},[x.i,x.host])};
+      return {meta:m.meta(),minFont:m.minFont,live:!!m.host.__live,units:(m.units&&m.units()||[]).length,rings:B?B.shapes.filter(q=>q.kind==='rrect'&&!q.opaque).length:null,panel:window.__panel53(id)}},[x.i,x.host])};
   const T=m=>(m.texts||[]).join(' | '),J=m=>(m.texts||[]).join(' '),has=(m,s)=>(m.texts||[]).some(t=>t.includes(s)),none=(m,arr)=>arr.every(s=>!T(m).includes(s));
   const NOSHAPE=new Set(['calcKeys:notation','calcKeys:small','sizeLine:line','sizeLine:ask12','sizeLine:ask12/x','sizeLine:zones','sizeLine:moles46']);
   /* every stage: label floor, shape floor, live flag, at least one zoom sub-unit, no ellipsis drawn */
@@ -37,7 +59,8 @@ function disp(x){const p=x.toPrecision(10);if(/e/.test(p)){let [m,e]=p.split('e'
     ok(`${key}: primary shapes at 60 px or more (${m.minShape==null?'none on this stage: text, the line and its marks only':'smallest '+m.minShape})`,m.minShape==null?NOSHAPE.has(key):m.minShape>=60);
     ok(`${key}: live flag ${live} (meta and instrumentation)`,!!m.live===live&&v.live===live,{meta:m.live,inst:v.live});
     ok(`${key}: zoom sub-units`,v.units>=1,v.units);
-    ok(`${key}: no ellipsis character drawn`,!/…/.test(T(m)))}
+    ok(`${key}: no ellipsis character drawn`,!/…/.test(T(m)));
+    ok(`${key}: every canvas label (glyph extents, superscripts included) and every shape 12 px or more inside the panel's border (smallest ${v.panel.min} px, ${v.panel.n} boxes)`,v.panel.min!=null&&v.panel.min>=12,v.panel.err||v.panel.under)}
   let m,v;
   /* 1. nickelChain */
   m=(await at('nickelChain','bag')).meta;ok('nickelChain bag: 1,250.0 g, the readout "Mass of the nickels", three stations grams, rolls, nickels',m.bag===1250&&has(m,'1,250.0 g')&&has(m,'Mass of the nickels')&&m.stations.join()==='grams,rolls,nickels'&&m.rolls===null,m.texts);
@@ -90,10 +113,15 @@ function disp(x){const p=x.toPrecision(10);if(/e/.test(p)){let [m,e]=p.split('e'
   m=(await at('diamondStone','count')).meta;ok('diamondStone count: one carat, treated as pure carbon: 0.200 g → 0.01665 mol → 1.00 × 10²² C atoms',has(m,'One carat, treated as pure carbon')&&has(m,'0.200 g')&&has(m,'0.01665 mol')&&has(m,'1.00 × 10²² C atoms')&&m.count.mol===sig(.2/12.011,4),m);
   m=(await at('diamondStone','crystal')).meta;ok('diamondStone crystal: 2 × 2 × 2 cells of diamond-cubic carbon (95 atoms), C–C 154.5 pm from 356.7 pm, turning (live), "carbon atoms in a crystal", treated as pure carbon',
     m.crystal.atoms===95&&m.crystal.a===356.7&&Math.abs(m.crystal.cc-356.7*Math.sqrt(3)/4)<.06&&m.live&&has(m,'carbon atoms in a crystal')&&has(m,'treated as pure carbon'),m);
-  m=(await at('diamondStone','four')).meta;ok('diamondStone four: one atom lit, its four bonds and four neighbors ringed, "each atom bonds to four others"',m.crystal.litBonds===4&&m.crystal.ringed===4&&m.crystal.bondsPerAtom===4&&has(m,'each atom bonds to')&&has(m,'four others')&&has(m,'treated as pure carbon'),m);
-  m=(await at('diamondStone','cell')).meta;ok('diamondStone cell: edge 356.7 pm, 8 atoms per cell (8 × 1/8 + 6 × 1/2 + 4), 18 atoms ringed, shared corner and face atoms, no measuring claim',
-    m.crystal.perCell===8&&m.crystal.cornerFaceInside===8&&m.crystal.ringed===18&&has(m,'edge 356.7 pm')&&has(m,'8 atoms per cell')&&has(m,'corner and face atoms')&&!/X-ray/.test(T(m)),m);
+  m=(await at('diamondStone','four')).meta;ok('diamondStone four: one atom lit, its four bonds and four neighbors marked, "each atom bonds to four others"',m.crystal.litBonds===4&&m.crystal.ringed===4&&m.crystal.bondsPerAtom===4&&has(m,'each atom bonds to')&&has(m,'four others')&&has(m,'treated as pure carbon'),m);
+  ok('diamondStone four (brief 01a): 5 atoms drawn, no ghost atoms, ball and stick (0.6 × 76 pm = 45.6 pm, 30 px or more), no covered label, rings 3 px or less',
+    m.close&&m.close.atoms===5&&m.close.ghosts===0&&m.close.radiusPm===45.6&&m.close.radiusPx>=30&&m.close.covered===0&&m.close.ring<=3,m.close);
+  m=(await at('diamondStone','cell')).meta;ok('diamondStone cell: edge 356.7 pm, 8 atoms per cell (8 × 1/8 + 6 × 1/2 + 4), shared corner and face atoms, no measuring claim',
+    m.crystal.perCell===8&&m.crystal.cornerFaceInside===8&&has(m,'edge 356.7 pm')&&has(m,'8 atoms per cell')&&has(m,'corner and face atoms')&&!/X-ray/.test(T(m)),m);
+  ok('diamondStone cell (brief 01a): the 18 atoms that touch the cell, its 16 bonds and 12 edges, no ghost atoms, ball and stick (45.6 pm, 30 px or more), no covered label, no rings',
+    m.close&&m.close.atoms===18&&m.close.ghosts===0&&m.close.bonds===16&&m.close.edges===12&&m.close.radiusPm===45.6&&m.close.radiusPx>=30&&m.close.covered===0&&m.close.ring===0&&m.crystal.ringed===0,m.close);
   m=(await at('diamondStone','across')).meta;ok('diamondStone across: 6.5 mm ÷ 356.7 pm = 1.82 × 10⁷, about 18 million cells across',near(m.cellsAcross.value,6.5e-3/356.7e-12,1e-9)&&m.cellsAcross.sci==='1.82 × 10⁷'&&has(m,'about 18 million')&&has(m,'cells across'),m);
+  ok('diamondStone across (brief 01a): the same 18 atoms, no ghost atoms, 45.6 pm spheres 30 px or more, no covered label, no rings',m.close&&m.close.atoms===18&&m.close.ghosts===0&&m.close.radiusPx>=30&&m.close.covered===0&&m.close.ring===0,m.close);
   /* 4. calcKeys: the screens against the independent evaluator */
   const SEQ={type:['6.022','EE','23','='],neg:['2.99','EE','(−)','23','='],diamond:['0.200','÷','12.011','×','6.022','EE','23','='],ask10:['6.022','×','10','EE','23','='],tenEE:['6.022','×','10','EE','23','='],
     paren:['1.505','EE','24','÷','6.022','×','10','^','23','=']},WANT={type:'6.022E23',neg:'2.99E-23',diamond:'1.002747481E22',ask10:'6.022E24',tenEE:'6.022E24',paren:'2.499169711E46'};

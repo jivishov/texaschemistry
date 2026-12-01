@@ -93,3 +93,10 @@
 /* slides 13 and 18: a warm-up or you-do row zooms by re-flow; side by side its two cells barely fit the slide (a you-do answer is one
    long line), so in the re-flowed copy (.zflow) the question and the answer stack and the row zooms to the full 2.2x */
 .zflow .tbl.wu tr,.zflow .tbl.yd tr{display:block}.zflow .tbl.wu td,.zflow .tbl.yd td{display:block;width:auto;max-width:18em}
+/* brief 01a (F2): slide 10's band check zooms by re-flow like the other checks: in the re-flowed copy (.zflow) the stem stays above and
+   the options stack, each mark beside its option as in a stacked list, so the check grows up to 2.2x */
+.zflow .checkrow .opts{flex-direction:column;align-items:stretch;gap:8px}
+.zflow .checkrow .opt{white-space:normal;padding-right:14px}
+.zflow .checkrow .opts .opt::after{position:static;width:auto;height:auto;border:0;background:none;font-size:inherit;line-height:inherit;display:inline;margin-left:2px}
+/* brief 01a (F4): a word-bank chip that holds a raised exponent gets the room above it, so the exponent clears the chip's border */
+.bank span:has(sup),.s3 .qrow .bank span:has(sup){padding-top:14px}
