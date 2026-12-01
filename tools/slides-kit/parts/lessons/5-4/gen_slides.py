@@ -651,7 +651,7 @@ S.append(slide('s25','t-routine t-exit','Predictions and exit ticket','Exit tick
           <div class="acc">
             <div class="card phase" id="s25-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
               <li id="s25-f1">Claim: Of the two iron minerals, {GAP} holds more iron per kilogram.</li>
-              <li id="s25-f2" data-label="evidence">Evidence: Magnetite is {GAP} iron and hematite {GAP}. So 1&nbsp;kg gives {GAP} and {GAP} of iron.</li>
+              <li id="s25-f2" data-label="evidence">Evidence: Magnetite is {GAP} iron and hematite {GAP}. So 1&nbsp;kg holds {GAP} and {GAP} of iron.</li>
               <li id="s25-f3" data-label="reasoning">Reasoning: To find an element's share of a compound's mass from its formula, {GAP}. A percent of atoms is different because {GAP}.</li>
             </ol>
             <p class="bank" id="s25-bank"><b>Word bank:</b> <span>72.36%</span> <span>69.94%</span> <span>723.6&nbsp;g</span> <span>699.4&nbsp;g</span> <span>molar mass</span> <span>subscript</span> <span>× 100</span> <span>percent by mass</span></p></div>

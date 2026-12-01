@@ -1,9 +1,9 @@
 # Slides kit: parts, builds and audits for the projector decks
 
-Every projector deck of the site (today `unit4/slides-4-1.html`, `unit4/slides-4-2.html` and `unit5/slides-5-1.html`) is one standalone HTML page assembled
+Every projector deck of the site (today `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html` and `unit5/slides-5-4.html`) is one standalone HTML page assembled
 from the parts in `parts/` by `build.py`, and audited by `suite.py`. Never hand-edit a built deck: edit a part or a generator, then build.
 `registry.json` lists every built deck and holds all of its deck-specific settings. `docs/handoff-4-1-4-2.md` has the clicker map,
-how the decks run, the animation list and the known limitations; `docs/handoff-5-1.md` has the same for 5.1.
+how the decks run, the animation list and the known limitations; `docs/handoff-5-1.md` has the same for 5.1, `docs/handoff-5-4.md` for 5.4.
 
 No path in the kit is absolute. `build.py` and `suite.py` find the repo root two folders above themselves (`../..`); the audits get
 every path from the environment that `suite.py` sets. If the repo moves, nothing in the kit changes. No absolute path remains:
@@ -24,7 +24,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `parts/lessons/<U>-<L>/chem.js` | the lesson's chemistry audit (`meta()` of each placed animation, checked against the reading's data) |
 | `parts/lessons/<U>-<L>/zoomchecks.js` | optional: the teacher's explicit zoom checks for this deck (`module.exports=(rec,{has,cnt})=>[[name, ok], …]`), run by the zoom audit after its two generic checks |
 | `parts/lessons/<U>-<L>/scratch.html` | animation test bench: scratch slides of every stage (never in a repo deck) |
-| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (4.2 and 5.1 have one; 4.1's `scratch.html` is hand-written) |
+| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (4.2, 5.1 and 5.4 have one; 4.1's `scratch.html` is hand-written) |
 | `registry.json` | every built deck: file, head strings, periods, checks, markers, audit settings (fields below) |
 | `build.py` | assembles decks (repo, `--out`, `--scratch`) |
 | `suite.py` | runs a deck's audits and writes logs, JSON, screenshots and sheets outside the repo |
@@ -32,12 +32,14 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `split_parts.py` | splits a built deck back into its parts |
 | `docs/handoff-4-1-4-2.md` | the 4.1 and 4.2 handoff (clicker map, animations, limitations) |
 | `docs/handoff-5-1.md` | the 5.1 handoff (clicker map, animations and stages, the Unit 5 color code, limitations, blueprint form) |
+| `docs/handoff-5-4.md` | the 5.4 handoff (timers, animations and stages, the Unit 5 color code with 5.4's additions, slide 13's science, limitations, blueprint form) |
 
 ## Build
 ```sh
 cd tools/slides-kit
 python3 build.py 4 2                                   # 4.2 -> unit4/slides-4-2.html (runs parts/lessons/4-2/gen_slides.py first)
 python3 build.py 5 1                                   # 5.1 -> unit5/slides-5-1.html
+python3 build.py 5 4                                   # 5.4 -> unit5/slides-5-4.html
 python3 build.py --all                                 # every registered deck
 python3 build.py 4 2 --out /path/outside/deck42.html   # the same deck, written elsewhere
 python3 build.py 4 2 --scratch --out /path/outside/scratch42.html   # the 4.2 animation bench (runs gen_scratch.py first)
@@ -62,7 +64,8 @@ change comes out byte-identical.
 4.2 `01-head-42` (CSS marker `01c-css-42`), `02-runtime`, `02b-shared`, `06-sims-42`, `08-slides-42`.
 Every new lesson uses `01-head-<U><L>`, `02-runtime`, `02b-shared`, `sims-<U><L>`, `slides-<U><L>`, and the CSS marker
 `css-<U><L>` if it has a `css.css`. Lesson 5.1 (built, `unit5/slides-5-1.html`): `01-head-51`, `02-runtime`, `02b-shared`, `sims-51`,
-`slides-51`, and the CSS marker `css-51` (it has a `css.css`).
+`slides-51`, and the CSS marker `css-51` (it has a `css.css`). Lesson 5.4 (built, `unit5/slides-5-4.html`): `01-head-54`, `02-runtime`,
+`02b-shared`, `sims-54`, `slides-54`, and the CSS marker `css-54`.
 
 ## Test
 Needs Node with Playwright and Chromium (`require('playwright')`, `chromium.launch()`; in a Claude cloud session both are installed:
@@ -199,6 +202,9 @@ cd tools/slides-kit
 XCHECK='[{"lesson": "5.1", "blueprint": "../../unit5/blueprint.html", "section": "l51", "next": "l52", "form": "unit5",
   "teks_rows": {"C.8(A)": ["5.1.1", "5.1.2"], "C.8(B)": ["5.1.3", "5.1.4"]}, "objectives": ["5.1.1", "5.1.2", "5.1.3", "5.1.4"]}]' \
   node audits/xcheck.js --dry          # or XCHECK_DRY=1
+XCHECK='[{"lesson": "5.4", "blueprint": "../../unit5/blueprint.html", "section": "l54", "next": "l55", "form": "unit5",
+  "teks_rows": {"C.8(C)": ["5.4.1", "5.4.2", "5.4.3"]}, "objectives": ["5.4.1", "5.4.2", "5.4.3"]}]' \
+  node audits/xcheck.js --dry          # the same for 5.4
 ```
 
 ## registry.json

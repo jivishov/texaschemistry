@@ -1569,15 +1569,15 @@ D.sim('ironOres',function(host){
         chip(g,t,gx2+iw+16,Y.ingot+30,warm,{px:36,align:'left'});last.chips.push(t);last.kg.push({k,kg:+kg(k),w:Math.round(iw*10)/10})})})});
     fade(g,p.ton,()=>{const x=G.colX(2),cx=x+cw/2,t='1 tonne = 1,000 kg';chip(g,t,cx,Y.rock+Y.rh/2,warm,{px:fitPx(g,t,cw-60,40,36),align:'center'});last.chips.push(t)});
     fade(g,p.ml*(1-p.ore),()=>{const t='Smallest molar mass, largest share of iron.';say(g,t,W/2,Y.cap,fitPx(g,t,W-40,40,36),{align:'center'});last.texts.push(t)});
-    fade(g,p.ore,()=>{const x=G.colX(2),cx=x+cw/2;rock(g,'ore',cx-120,Y.rock-34,240,140,true);last.rocks.push('ore');tag(g,'illustration',cx,Y.lab+12,{align:'center'});
-      const l=['Real ore has rock in it too:','less iron than','the pure mineral.'],px=Math.min(...l.map(t=>fitPx(g,t,cw-16,40,36)));
-      l.forEach((t,j)=>say(g,t,cx,Y.lab+84+j*54,px,{align:'center'}));last.texts.push(l.join(' '))});
+    /* real ore: a rock with veins of mineral and its "illustration" badge, centred in the third column; the slide's caption line says it
+       in words (review 01a G1: no second caption inside the animation) */
+    fade(g,p.ore,()=>{const x=G.colX(2),cx=x+cw/2;rock(g,'ore',cx-120,Y.lab-97,240,140,true);last.rocks.push('ore');tag(g,'illustration',cx,Y.lab+101,{align:'center'})});
   }
   return D.canvasSim(host,{stages:['two','percent','iron','three','molar','ore'],params,dur:800,draw,
     units:(p,I)=>{const G=geo(I.w,I.h),out=[];const n=p.c3>.5&&p.ore<.5?3:2;
       for(let i=0;i<n;i++){out.push(unit(G.colX(i),8,G.cw,(p.ig>.5?G.Y.ingot:G.Y.bar+72)-4,C[ORES[i]].name));if(p.ig>.5)out.push(unit(G.colX(i),G.Y.ingot-6,G.cw,72,'the iron in '+C[ORES[i]].name))}
       if(p.ml>.5)out.push(unit(16,G.Y.lab-24,I.w-32,96,'molar masses'));if(p.ml>.5&&p.ore<.5)out.push(unit(16,G.Y.cap-30,I.w-32,60,'smallest molar mass, largest share'));
-      if(p.ore>.5)out.push(unit(G.colX(2),8,G.cw,G.Y.lab+84+2*54+30,'real ore'));if(p.ton>.5)out.push(unit(G.colX(2),G.Y.rock,G.cw,100,'1 tonne'));return out},
+      if(p.ore>.5)out.push(unit(G.colX(2),G.Y.lab-109,G.cw,250,'real ore'));if(p.ton>.5)out.push(unit(G.colX(2),G.Y.rock,G.cw,100,'1 tonne'));return out},
     meta:(p,s)=>{const shown=p.c3>.5&&p.ore<.5?ORES:['Fe2O3','Fe3O4'],cur=last.stage===s;
       return {stage:s,shown,names:shown.map(k=>C[k].name),percent:p.pc>.5?Object.fromEntries(shown.map(k=>[k,C[k].el.Fe.ps])):null,kgPerTonne:p.ig>.5?Object.fromEntries(shown.map(k=>[k,kg(k)])):null,
         molar:p.ml>.5?Object.fromEntries(shown.map(k=>[k,C[k].M2])):null,byShare:[...ORES].sort((a,b2)=>C[b2].el.Fe.p-C[a].el.Fe.p),byMolar:[...ORES].sort((a,b2)=>C[b2].M-C[a].M),
@@ -2480,7 +2480,7 @@ D.sim('crucibleErrors',function(host){
           <div class="acc">
             <div class="card phase" id="s25-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
               <li id="s25-f1">Claim: Of the two iron minerals, <span class="gap"></span> holds more iron per kilogram.</li>
-              <li id="s25-f2" data-label="evidence">Evidence: Magnetite is <span class="gap"></span> iron and hematite <span class="gap"></span>. So 1&nbsp;kg gives <span class="gap"></span> and <span class="gap"></span> of iron.</li>
+              <li id="s25-f2" data-label="evidence">Evidence: Magnetite is <span class="gap"></span> iron and hematite <span class="gap"></span>. So 1&nbsp;kg holds <span class="gap"></span> and <span class="gap"></span> of iron.</li>
               <li id="s25-f3" data-label="reasoning">Reasoning: To find an element's share of a compound's mass from its formula, <span class="gap"></span>. A percent of atoms is different because <span class="gap"></span>.</li>
             </ol>
             <p class="bank" id="s25-bank"><b>Word bank:</b> <span>72.36%</span> <span>69.94%</span> <span>723.6&nbsp;g</span> <span>699.4&nbsp;g</span> <span>molar&nbsp;mass</span> <span>subscript</span> <span>× 100</span> <span>percent by mass</span></p></div>
