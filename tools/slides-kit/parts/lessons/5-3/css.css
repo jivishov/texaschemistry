@@ -1,0 +1,109 @@
+/* ===== Lesson 5.3 deck only (inserted into the shared head at build time); rules copied from parts/lessons/5-1/css.css where they exist ===== */
+/* lesson tokens (plan section 3), both themes, never a quantity color: the diamond stone clear with pale facet shading; the size line's
+   three zones as pale tints of the quantity they describe (particles, moles, one particle's mass). The calculator uses --ink on --card. */
+:root{--stone:#e4eef3;--zone-n:#efe4f8;--zone-m:#d9eee9;--zone-g:#f5e8d0}
+/* dark theme: the shared dark --e is amber-yellow like --warm, so the particle color gets its own violet (css-51, ASSIGNMENT call 5) */
+:root[data-theme="dark"]{--e:#cc99ff;--stone:#283a42;--zone-n:#34294a;--zone-m:#173731;--zone-g:#3b3120}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2}
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission svg{width:120px;height:120px}
+.mission b{font-size:44px;line-height:1.1}
+.mission span{font-size:34px;color:var(--muted)}
+.mission.card{padding:18px 16px 22px}
+.tbl .why{font-size:34px;color:var(--muted)}
+.tbl.compact td{padding:4px 18px}
+.t-summary.tfill>.body{grid-template-rows:auto auto minmax(0,1fr);align-content:stretch}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}
+.t-summary.tnext .mission svg{width:180px;height:180px}
+.t-summary.tnext .mission b{font-size:48px}
+.t-summary.tnext .mission span{font-size:36px}
+.ptrow{height:214px}
+.ptrow.tall{height:236px}
+/* Unit 5 color code: the legend swatches and the quantity chips (grams --warm, moles --accent, particles --e) */
+.i-g{background:var(--warm)}.i-mol{background:var(--accent)}.i-n{background:var(--e)}.i-atom{background:#e3332a;color:#ffffff!important}
+.chip.g{color:var(--warm);border-color:var(--warm)}.chip.mol{color:var(--accent);border-color:var(--accent)}.chip.n{color:var(--e);border-color:var(--e)}
+.f-rope{fill:var(--rope)}.f-warm{fill:var(--warm)}.k-warm{stroke:var(--warm)}.k-bad{stroke:var(--bad)}.f-tan{fill:#c19458}.f-stone{fill:var(--stone)}
+.f-nickel{fill:color-mix(in srgb,var(--metal) 70%,var(--card))}.f-paper{fill:color-mix(in srgb,#c9a46a 65%,var(--card))}
+/* slide 5: eight word cards in four rows; the icon digits stay at 34 px (100 px icon, 34-unit text) */
+.wcard{grid-template-columns:100px minmax(0,1fr);padding:6px 16px}.wcard svg{width:100px;height:100px}.wcard .t{font-size:36px}.wcard .es{font-size:34px}.words{gap:10px}
+/* slide 4: each question card fills the row below the prompt */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+/* the wide slide with its check in the band */
+.ptrow .checkrow .q{font-size:36px}
+/* stacked options of a check inside an accumulating column: 40 px, so the card fits the column */
+.acc .check .opts.col1 .opt{font-size:40px}.acc .check .q{font-size:40px}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option: keep that room free of the question line above */
+.check .opts:not(.col1){margin-top:28px}.checkrow .opts:not(.col1){margin-top:20px}
+/* slide 12: the summary table fills its row; the thread line and the write step share the row below; the keys row in monospace */
+.t-summary.s3>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.s3 .g3{grid-template-rows:auto repeat(3,minmax(0,1fr));align-items:stretch;height:100%}
+.s3 .g3 .rh{align-self:center}.s3 .g3 .cell{display:grid;align-content:center;font-size:36px}
+.s3 .g3 .cell.keys{font-family:var(--mono);font-weight:600;font-size:34px}
+.s3 .g3 .colh svg{width:120px;height:80px}
+.s3 .acc.s3b{gap:12px}
+.s3 .qrow .frames li{font-size:36px}
+/* slide 13 and 18: the answer tables */
+.tbl.yd td{font-size:36px;width:50%}
+/* slide 18: the example column as wide as a concept slide's, so the three-station map keeps its width */
+.t-example.w52>.body{grid-template-columns:minmax(0,52fr) minmax(0,48fr)}
+/* slide 23: the two-sentence driving question stays on screen while students write */
+.t-exit .dq p:not(.tag){font-size:40px}
+.t-exit .phaseB{gap:12px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:4px 6px}
+.t-exit .frames{font-size:36px}.t-exit .gap{width:3.4em}.t-exit .bank span{font-size:34px}
+/* slide 7: the options are setups with stacked fractions */
+.fr{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.05}
+.fr>span{display:block;padding:0 .12em}.fr>span:first-child{border-bottom:3px solid currentColor}
+.opts.setups .opt{font-size:36px;padding-top:6px;padding-bottom:6px}
+/* slide 5: the eight words in two frames of four, each a 2 x 2 grid that fills the row */
+.words.w4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:16px}
+.w4 .wcard{grid-template-columns:160px minmax(0,1fr);column-gap:22px;padding:10px 22px}.w4 .wcard svg{width:160px;height:120px}
+.w4 .wcard .t{font-size:44px}.w4 .wcard .es{font-size:38px}.w4 .wcard .m{font-size:40px}
+/* slide 7: 46/54, so each setup of the check fits one line of fractions in its option */
+.t-concept.cw.c46>.body{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
+/* slide 18: during the you-do the map steps aside and the table takes the full width */
+.t-example.w52.yd>.body{grid-template-columns:minmax(0,1fr)}.t-example.w52.yd>.body>.sim{display:none}
+.yd .tbl.yd td{font-size:40px}
+/* slide 7: the second factor's numerator wraps after its number, so each setup stays on one line of fractions */
+.opts.setups .fr{grid-template-columns:min-content;margin:0 .04em}.opts.setups .fr>span{padding:0}.check.tight .q{font-size:36px}.check.tight .ans,.check.tight .fb{font-size:36px}.opts.setups{gap:6px}
+/* slide 5: the I can card in large type, filling its card */
+#s05-ican{display:flex;flex-direction:column;justify-content:center}#s05-ican .ican{gap:18px}#s05-ican .ican li{font-size:52px;padding:16px 26px}#s05-ican .ican li b{font-size:40px}
+/* slide 7: a raised exponent in a denominator keeps clear of the bar; the check card fits its column */
+.opts.setups .fr{line-height:.98}.opts.setups .fr>span:last-child{padding-top:.16em}
+.acc>.card.check.tight{padding-top:8px;padding-bottom:8px}.check.tight .opts.col1 .opt{padding-top:2px;padding-bottom:2px}
+/* slide 23: the ✓ badge of the right answer sits clear of a raised exponent at the end of the option */
+.t-exit .opts:not(.col1) .opt{padding-right:40px}
+/* fit fixes from the first deck walk: slide 7's raised exponents inside the option, a tighter card */
+.opts.setups .fr sup{top:-.32em}.check.tight .tag{margin-bottom:0}.check.tight .opts.col1{margin-top:4px}.check.tight .af{margin-top:2px}.check.tight .ans{margin-top:0}
+/* slide 12: the table compacts while the write step shows */
+.s3 .g3 .cell{line-height:1.28}.s3.wr .g3 .cell{font-size:36px;padding:2px 6px;min-height:0}.s3.wr .g3 .cell.keys{font-size:34px}.s3.wr .g3 .colh svg{height:52px}.s3.wr .g3 .colh p{font-size:40px}.s3.wr .g3{row-gap:6px}
+/* slide 13: the warm-up table fits below the timer row */
+.tbl.wu td{font-size:40px;padding:8px 20px}.tbl.wu{border-spacing:0 8px}
+/* slide 15: the check in the narrower column */
+.acc .check.c36 .q{font-size:36px}.acc .check.c36 .opts.col1 .opt{font-size:36px}
+/* checkpoints: three or four sentence frames and the bank fit beside the timer */
+.t-routine .rt-main .frames{font-size:38px}.t-routine .rt-main .bank span{font-size:34px}.t-routine .rt-main .phase{gap:8px}
+/* slide 23: the exit ticket's frames, bank and question fit with the rail */
+.t-exit .dq p:not(.tag){font-size:36px}.t-exit .phase{gap:6px;padding-top:10px;padding-bottom:10px}.t-exit .rail li{padding:2px 6px}.t-exit .bank{gap:8px}.t-exit .frames{gap:2px}
+/* slide 12: the word bank fits one line beside the timer, so the table rows keep the room their raised exponents need */
+.s3 .qrow .bank span{font-size:34px;padding:10px 16px 4px}
+/* slides 13 and 18: a warm-up or you-do row zooms by re-flow; side by side its two cells barely fit the slide (a you-do answer is one
+   long line), so in the re-flowed copy (.zflow) the question and the answer stack and the row zooms to the full 2.2x */
+.zflow .tbl.wu tr,.zflow .tbl.yd tr{display:block}.zflow .tbl.wu td,.zflow .tbl.yd td{display:block;width:auto;max-width:18em}
+/* brief 01a (F2): slide 10's band check zooms by re-flow like the other checks: in the re-flowed copy (.zflow) the stem stays above and
+   the options stack, each mark beside its option as in a stacked list, so the check grows up to 2.2x */
+.zflow .checkrow .opts{flex-direction:column;align-items:stretch;gap:8px}
+.zflow .checkrow .opt{white-space:normal;padding-right:14px}
+.zflow .checkrow .opts .opt::after{position:static;width:auto;height:auto;border:0;background:none;font-size:inherit;line-height:inherit;display:inline;margin-left:2px}
+/* brief 01a (F4): a word-bank chip that holds a raised exponent gets the room above it, so the exponent clears the chip's border */
+.bank span:has(sup),.s3 .qrow .bank span:has(sup){padding-top:14px}
+/* the checkpoint banks: the taller chip keeps the write card inside its column (the bank's wrapped rows 4 px apart) */
+.t-routine .rt-main .bank{row-gap:4px}
+/* brief 02: a check option that holds a raised exponent gets the room above it, so the exponent clears the option's top border by 4 px
+   or more (the approach of the word-bank chips above): the options on one line, slide 15's wrapped option, slide 7's setups */
+.opt:has(sup){padding-top:8px}
+.acc .check.c36 .opts.col1 .opt:has(sup){padding-top:12px}
+.check.tight .opts.col1 .opt:has(sup){padding-top:8px}

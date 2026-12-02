@@ -1,44 +1,24 @@
-# Review 02: Final: two note fixes, the blueprint's 5.2 numbers, both themes with the zoom matrix, the kit records
+# Review 02: Final step for deck 5.3
 
-Step: 02 · Report: `reports/02-final.md` (in-session agent, one run, extra-high effort) · Verdict: **accepted**. Every audit passes in both themes with the full zoom matrix, xcheck passes in full for 5.2 and for 5.1, the three reference decks are byte-identical, and the only deck change is in speaker notes and one screen-reader label. FINAL.md follows.
+Step: 02 · Lesson: 5.3 · Report: `reports/02-final.md` · Verdict: **accepted**; one choice left to the teacher (the cell's edge bar, deviation 1)
 
-## Verified by the orchestrator (not from the report)
-1. `git status --short`: `README.md`, `gen_slides.py` and its `slides.html`, `unit5/blueprint.html`, `unit5/slides-5-2.html`, `log.md`, `status.md`, and the new `docs/handoff-5-2.md`, `artifacts/02/` and report. No shared part, audit, `build.py`, `suite.py`, `registry.json`, `sims.html`, `css.css`, `facts.js`, `chem.js`, `unit4/` or `unit5/index.html` change. No browser process left running.
-2. `build.py --out` run here for all four decks:
-   - 5.2 is `6e65af0fa5ac3dd4cd087b23cb0120f8` (269,268 B, 2,544 lines), as reported, and equal to the repo file.
-   - 4.1 `ebd342f1…`, 4.2 `c3fa219a…` and 5.1 `f5bdd830…` are byte-identical.
-3. `git diff` of `gen_slides.py` read in full: four string replacements, all in speaker notes or the `s12-sim` `aria-label`. On-screen text is unchanged. The texts match brief 02 A1 and A2 word for word.
-4. `git diff unit5/blueprint.html`: five lines, numbers only (the `l52` deck line, the three Slides cells, the C.8(A) matrix row). No prose changed. md5 `273899bcd9818a43023f6fb3e17616fa`.
-5. Re-run here:
-   - `suite.py 5 2 --theme light --only walk,chem,xcheck`: walk 181 states, chem 318 checks, **xcheck 53 of 53**.
-   - `suite.py 5 1 --theme light --only walk,xcheck`: walk 197 states, **xcheck 60 of 60**.
-6. The final run's logs read: `suite-final.txt` 23 of 23 PASS (layout 0 intersections in both themes, no baseline, 13 of 13 canvases instrumented; zoom 1,031 states per theme, min fill 71%), `suite-fonts-dark.txt` PASS, `matrix.txt` 12 of 12 combinations per theme with 375 zoomed states and 0 fails each.
-7. Dark crops opened: slides 2 f4, 5 f2, 10 f1, 11 f2, 12 f7, 17 f9. The dark contact sheet part covering slides 9 to 15 was opened too, including slide 11's `pair` frame (open question 4).
-8. `docs/handoff-5-2.md` and the README diff read in full. The handoff's stage list adds up to 76 stages, the bench's scratch slide count.
-9. Artifacts: 9.0 MB, JPEG and text only, none over 800 KB, no PNG or PDF.
+## Verified here
+- Scope since 8037c9b: the 5.3 lesson parts, `unit5/slides-5-3.html`, `unit5/blueprint.html`, `tools/slides-kit/README.md`, the new `tools/slides-kit/docs/handoff-5-3.md`, the report and `artifacts/02/**`; no shared part, audit, registry value, index or other deck.
+- md5s from my own builds: 5.3 44876806ce72dfde1cc9639f00d621d2 (281,102 B), equal to the repo file; 4.1 ebd342f1…, 4.2 c3fa219a…, 5.1 f5bdd830… unchanged. Blueprint 6d83b925afd23ae20e049d4fc252458b.
+- Blueprint word diff against 8037c9b: six lines, only digits, "to" and commas: the deck line ("Deck: 25 slides. Checkpoints 19 to 22, predictions revisited 23, CER exit ticket 23, self-rating 24."), the cells 5.3.1 "6 to 10, 18", 5.3.2 "11, 14, 15", 5.3.3 "16 to 18", and the 5.3 parts of the two matrix rows ("slides 6 to 10, 18"; "slides 6 to 11, 14 to 18"). Brief 02 said "seven"; its list names six; the orchestrator's miscount.
+- Re-run here, light: walk PASS (179 states, max empty 22%), xcheck **75 of 75** for 5.3, xcheck **60 of 60** for 5.1, chem PASS (346), readability PASS. No ellipsis character in the deck.
+- **Correction to reviews 01 and 01a.** My xcheck re-runs there ran in output folders without the light walk's JSON, so xcheck crashed on a missing file and I read the crash as the expected old-number failure. The implementer's own runs (logs in `artifacts/01/logs` and `artifacts/01a/logs`) did list the 15 old-number lines; this review is the first time I ran xcheck properly, and it passes. Kit note: `suite.py --only xcheck` on a fresh folder should run or require the walk instead of crashing (report open question 2).
+- Crops of the cell and `across` in both themes opened: the cell reads as a cube (three faces visible), the nine front atoms' "C" fully visible, six back atoms partly under nearer spheres (the teacher's choice B), no ring, bond, chip or bar over any "C".
 
-## Findings
-- **F1 (accepted): notes and label.** Slide 12 now names "a 10 cm scale bar" in its label and both notes; slide 11's note reads "the neutral Na and Cl atoms". The remaining "ruler" and "20 cm" hits are code comments, the internal zoom unit name and the CSS class `rulerow`; students never see any of them.
-- **F2 (accepted): blueprint.** The numbers follow plan section 5's alignment line and review 01 decision 5.
-- **F3 (accepted): suites.** As in item 6.
-- **F4 (accepted): kit records.** README names 5.2 in the decks list, the handoff sentence, the build block and the marker paragraph; one table row points to the handoff. `registry.json` unchanged.
+## Items
+1. Cell at an angle: done (yaw −0.505, pitch 0.335; `four` unchanged, byte-identical on the bench). **Deviation 1**: the cell's edge bar ends about 4 px from the panel's bottom border (inside it, not crossing; the panel-margin assertion covers labels and shapes, not lines). The only view that keeps every margin moves the bar under the narrow face and lets two back atoms' own bonds touch their "C" (2.4%). A third way, not tried: put the bar beside a vertical edge, where the panel has room. **For the teacher**: accept, or a short fix round (bar moved, the margin assertion extended to lines).
+2. Exponents in options: done (5 px or more of clearance in both themes; slide 15 option A was −3 px).
+3. Slide 2's footer: done ("Reading §5.3 opener"; no footer wraps on any of 179 frames in either theme).
+4. Blueprint numbers: done (above).
+5. Kit records: README lines for 5.3; `docs/handoff-5-3.md`; registry checked and unchanged.
 
-## Deviations
-1. 5.1 checked as `--only walk,xcheck`, because xcheck reads `walk-light.json` from its own output folder. Accepted; the orchestrator's re-run does the same.
-2. xcheck has 53 rows, not 49: the new lists name four more slides. Accepted.
-3. Fonts in the dark theme run separately, since `--theme both` runs fonts in light only. Accepted; it closes a gap.
-4. The README's build block and marker paragraph counted as places that list built decks. Accepted.
-5. Extra artifacts (bench logs, tools, `md5-before.txt`). Accepted; all artifacts are removed before the merge.
+## Suite (implementer's final run, `suite.py 5 3 --theme both --matrix`)
+23 of 23 PASS: walk, back, layout (0 intersections, no baseline; 11 covered labels, all on the turning crystal), zoom, contact and zoomsheet in both themes; fonts, keys (48), readability, print, render3d, extras, chem (346), timing (39.5 and 46.75 min), supgap, click, xcheck (75 of 75). Zoom matrix: 12 cells per theme (1024×768, 1366×768, 1536×864, 1920×1080 at x1, x1.25, x1.5), 415 zoomed states per cell, 0 fails. Bench: 6 of 6 PASS, scratch-check 557 of 557.
 
-## Open questions
-1. Slide 11 frame 2's note does not say the drawing is pulled apart (review 01b F3); brief 02 left it out. The slide itself says "pulled apart to see inside". Left for later, in FINAL.md.
-2. The README's `gen_scratch.py` row still says "4.2 and 5.1 have one". Left for later, in FINAL.md.
-3. The internal unit name "the ruler" and the history comments stay. No change.
-4. Slide 11 `pair` in the dark theme: the 25 other ions read darker, the lit pair stands out. No change.
-
-## Observations for FINAL.md (not defects; the teacher saw both in earlier rounds)
-- Slide 2 frame 4 shows "A dozen has 12 times the mass of one." twice: the canvas caption and the row below. This is the plan's design (`sims.html` caption plus the `s02-l4` line).
-- Slide 5's word cards run close to their bottom edges in three places (the atomic mass unit and average atomic mass definitions, and "Cl⁻" wrapping alone in the formula unit card). The layout gate passes with 0 clipped lines.
-
-## Next
-FINAL.md for 5.2. The teacher's "make it live" stands, so the orchestrator then makes the publish commit: remove `workshop/artifacts/` and the brief images in `briefs/01b/` and `briefs/01c/`, switch on the 5.2 Slides link in `unit5/index.html`, and merge pull request 3 into `main`.
+## Accepted deviations
+`four`'s own-bond touch on its central "C" (3%, capped at 5% by its assertion); the stricter label measure (glyph ink, own bonds counted) from this step on; the 5.1 xcheck run needing a light walk in its folder first.
