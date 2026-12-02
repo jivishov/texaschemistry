@@ -1,3 +1,3 @@
-turn: teacher
-step: 00
-waiting_for: the teacher's confirmation of plan/5-5.md (revision 2, after the fidelity review); then brief 01 (animations and deck) goes to the implementer (in-session agent, extra-high effort)
+turn: implementer
+step: 01
+waiting_for: reports/01-deck-5-5.md (brief 01: the five animations on a bench, then the 25-slide deck 5.5, light-theme suite; in-session agent, extra-high effort)
