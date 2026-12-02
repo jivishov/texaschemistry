@@ -1,3 +1,3 @@
-turn: done
-step: merged
-waiting_for: nothing; pull request 4 merged into main on the teacher's "check for conflicts and merge 5.4 into main if safe" (main's decks 5.2 and 5.3 reconciled first; deck 5.4 published, its Slides link on). The next workshop starts from the teacher's start message.
+turn: teacher
+step: 00
+waiting_for: the teacher's confirmation of plan/5-5.md (revision 1); then brief 01 (animations and deck) goes to the implementer (in-session agent, extra-high effort)
