@@ -1,0 +1,86 @@
+/* ===== Lesson 5.5 deck only (inserted into the shared head at build time); rules copied from parts/lessons/5-1/ and 5-4/css.css where they exist ===== */
+/* the hook's beads (plan section 3): the CPK colors of carbon, hydrogen and oxygen as lesson tokens, never a quantity color; both themes */
+:root{--bead-c:#50565c;--bead-h:#f4f4f4;--bead-o:#e3332a}
+:root[data-theme="dark"]{--bead-c:#50565c;--bead-h:#f4f4f4;--bead-o:#e3332a}
+/* dark theme: the shared dark --e is amber-yellow like --warm, so the particle color gets its own violet (as css-51, review 02 F2) */
+:root[data-theme="dark"]{--e:#cc99ff}
+/* the picture with its caption under it (slides 9, 16, 17, 18) */
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2}
+/* Unit 5 color code: the legend swatches and the quantity chips (grams --warm, moles --accent, particles --e) */
+.i-g{background:var(--warm)}.i-mol{background:var(--accent)}.i-n{background:var(--e)}.i-atom{background:#e3332a;color:#ffffff!important}
+.chip.g{color:var(--warm);border-color:var(--warm)}.chip.mol{color:var(--accent);border-color:var(--accent)}.chip.n{color:var(--e);border-color:var(--e)}
+/* the icons' quantity strokes and fills (the Unit 5 code) */
+.f-warm{fill:var(--warm)}.k-warm{stroke:var(--warm)}
+/* the extension (slides 15 to 17): the word "Extension" in the title */
+.ext{color:var(--accent)}
+/* wide slides 6 and 8 (plan: slide 8 wide; slide 6 wide for the glucose model, report 01): a one-line band under the picture on the
+   caption frames (.ptrow.slim), and a side column with the cw geometry (691 px, the 48% column of t-concept cw) on the rule and check
+   frames; the picture reads whichever the frame shows and draws its panel in the room left */
+.t-concept.wide .ptrow.slim{height:84px}
+.ptrow .stack>.blk:not(.on){display:none}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex}
+.caprow.pctrow{display:flex;justify-content:center}
+.caprow.pctrow .enrow{display:flex;align-items:center;gap:18px;margin:0}.caprow.pctrow .enl{font-size:34px}.caprow.pctrow .chip{font-size:40px}
+/* slide 8's check: three long stacked options, each may wrap inside the side column */
+#s08-check .opts.col1 .opt{white-space:normal;font-size:36px;line-height:1.15}
+#s08-check .q{font-size:40px}
+/* slide 3: the percent row of the launch */
+.t-launch .pchips{display:flex;justify-content:center}
+.t-launch .pchips .enrow{display:flex;align-items:center;gap:18px;margin:0}.t-launch .pchips .enl{font-size:36px}.t-launch .pchips .chip{font-size:44px}
+/* slide 18 (t-example): the picture 58%, the column 42% (the ladder's three columns need the width) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.t-example.w58 .stepscard .steps li{grid-template-columns:170px minmax(0,1fr);font-size:36px}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option: keep that room free of the question line above (css-51) */
+.check .opts:not(.col1){margin-top:28px}.checkrow .opts:not(.col1){margin-top:20px}
+/* slide 5: eight word cards in two groups of four, each group filling the slide (css-54) */
+.wcard{grid-template-columns:100px minmax(0,1fr);padding:6px 16px}.wcard svg{width:100px;height:100px}.wcard .t{font-size:36px}.wcard .es{font-size:34px}.words{gap:10px}
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr))}
+.t-words .wcard{grid-template-columns:120px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:120px;height:120px}
+.t-words .wcard .t{font-size:40px}.t-words .wcard .es{font-size:36px}.t-words .wcard .m{font-size:40px}
+/* slide 4: each question card fills the row below the prompt (css-51) */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+/* stacked options of a check inside an accumulating column: 40 px, so the card fits the column (css-51) */
+.acc .check .opts.col1 .opt{font-size:40px}.acc .check .q{font-size:40px}
+/* checks in the accumulating column: a little less padding and 36 px row options, so the plan's one-row option lists stay in one row (css-54) */
+.acc>.card.check{padding-left:22px;padding-right:22px}.acc .check .opts:not(.col1) .opt{font-size:36px}
+/* slide 13: the summary table fills its row; the thread line and the write step share the row below (css-54) */
+.t-summary.tfill>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.tfill .g3{grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto repeat(3,minmax(0,1fr));align-items:stretch;height:100%}
+.tfill .g3 .rh{align-self:center}.tfill .g3 .cell{display:grid;align-content:center;font-size:34px;padding:6px 8px}
+.tfill .g3 .colh svg{width:110px;height:64px}.tfill .g3 .colh p{font-size:40px}
+.tfill .acc.s3b{gap:12px}.tfill .qrow .frames li{font-size:36px}
+/* slide 18: the you-do table (css-54) */
+.tbl .why{font-size:34px;color:var(--muted)}.tbl.compact td{padding:4px 18px}.tbl.yd td{font-size:34px;line-height:1.1;padding:2px 14px}.tbl.yd td:first-child{width:52%}
+.tbl.yd td>span{display:inline-block;max-width:12em}.tbl.yd td>span.yq{max-width:16em}
+/* slide 23: the driving question stays on screen while students write; the exit ticket a little tighter (css-51) */
+.t-exit .dq p:not(.tag){font-size:40px}
+.t-exit .phaseB{gap:12px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:4px 6px}
+.t-exit .frames{font-size:34px}.t-exit .gap{width:3.4em}.t-exit .bank span{font-size:34px}
+/* slide 25: four mission cards (css-54) */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:180px;height:180px}
+/* slide 3: once the driving question is up, the three cards keep their icon and name only (a finished card shrinks to its title) */
+.t-launch .trio.small .cap{display:none}.t-launch .trio.small .pcard{min-height:0}.t-launch .trio.small .pcard svg{width:176px;height:160px}
+/* slide 14: the warm-up table at 40 px, so each question keeps to two lines */
+.tbl.wu td{font-size:40px;line-height:1.15;padding:10px 20px}.tbl.wu td:first-child{width:58%}
+/* slide 18: the you-do rows stacked, the question over its answer, so the 42% column holds them */
+.tbl.ydstack td{display:block;width:auto!important;border-radius:18px!important;border:2px solid var(--line)!important;padding:6px 16px}
+.tbl.ydstack td>span{display:block;max-width:none}.tbl.ydstack .yq{font-weight:700}.tbl.ydstack .ya{color:var(--ok);font-weight:700;margin-top:2px}
+#s18 .qrow{gap:16px}#s18 .qrow .card{padding:10px 20px}#s18 .qrow .card p{font-size:40px}#s18 .timer{font-size:64px;padding:6px 18px 10px}
+.tbl.ydstack td{line-height:1.05}.tbl.ydstack{border-spacing:0 8px}
+/* slide 18: each step one paragraph, its key word first */
+.t-example.w58 .stepscard .steps li{display:block;font-size:36px;line-height:1.15}.t-example.w58 .stepscard .steps .k{margin-right:14px}
+/* slide 23: the two-sentence question and the write card fit above the footer */
+.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15}.t-exit .frames{line-height:1.15}.t-exit .bank{gap:6px}.t-exit .bank span{padding:0 12px}
+/* slide 3: the two-sentence driving question at 44 px, so the write row stays above the footer */
+.t-launch .dq p:not(.tag){font-size:44px}
+.t-exit .bank{gap:4px}.t-exit .bank span{padding:0 8px}
+.tbl.ydstack{border-spacing:0 6px}
+.t-exit .phaseB{gap:8px}.t-exit .rail li{padding:2px 6px}.t-exit .phase{padding:12px 24px}.t-exit .frames{gap:2px;line-height:1.1}.t-exit .dq p:not(.tag){font-size:34px}

@@ -1,0 +1,8 @@
+41c41
+<   const dk=new RegExp('Deck '+d.lesson.replace(/\./g,'\\.')+', slides? (\\d+(?: to \\d+)?(?:, \\d+(?: to \\d+)?)*)');
+---
+>   const dk=new RegExp('Deck '+d.lesson.replace(/\./g,'\\.')+', slides? (\\d+(?: to \\d+)?(?:, \\d+(?: to \\d+)?)*)(?:; extension (\\d+(?: to \\d+)?(?:, \\d+(?: to \\d+)?)*))?'); // the 5.5 row adds "; extension A to B" (brief 01 B10)
+45c45
+<     rows[code]={n:hit.length,list:hit.length?hit[0].m[1]:null,first:hit.length?hit[0].c[0]:'',objCell:hit.length?hit[0].c[1]||'':''};
+---
+>     rows[code]={n:hit.length,list:hit.length?hit[0].m[1]+(hit[0].m[2]?', '+hit[0].m[2]:''):null,first:hit.length?hit[0].c[0]:'',objCell:hit.length?hit[0].c[1]||'':''};
