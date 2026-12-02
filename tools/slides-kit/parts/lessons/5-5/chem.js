@@ -8,6 +8,9 @@
 // section 6 item 9; struck values drawn struck; the hook's counts; slide 8's predictions before their stages; the check frames and
 // answer frames (slides 9 and 12 by name); the text facts of slides 4, 5, 13, 14, 18, 20 to 24; the captions; "Extension"; the
 // check slides; the period split and the check count against the registry; the lesson's color tokens; no ellipsis; no console errors.
+// Brief 01a: slide 9's new order by name (item 1); every printed product "a × n = b" (and "= b ≈ w") and sum reproduced from its
+// printed factors, canvas products from the painter's own records included (item 2); the footer's left text one line high on every
+// frame (item 4); the wording repairs of item 5.
 // Run by suite.py (DECK and OUT from the environment).
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path');
 const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles,K,fix,qd,Q}=F;
@@ -54,13 +57,24 @@ const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles
   /* 4. every printed division, product and difference reproduces its printed result (slides, notes, feedback, canvas labels) */
   const SCAN=(DT+' '+NOTES+' '+[...labelsAll].join(' | ')).replace(/ /g,' ');const num='(\\d+(?:\\.\\d+)?)';
   const dv=[...SCAN.matchAll(new RegExp(num+' ?(?:g )?÷ ?'+num+'(?: g)? ?= ?'+num,'g'))].map(m=>[m[1],m[2],m[3]]);
-  const ml=[...SCAN.matchAll(new RegExp('(?<![\\d.])'+num+' ?× ?'+num+' ?= ?'+num+'(?![\\d.])','g'))].map(m=>[m[1],m[2],m[3]]);
+  /* a product "a × n = b" or "a × n = b ≈ w" (brief 01a item 2): b from the printed a and n at b's decimals, w the nearest whole number to b */
+  const ml=[...SCAN.matchAll(new RegExp('(?<![\\d.+] ?)(?<![\\d.])'+num+' ?× ?'+num+' ?= ?'+num+'(?: ?≈ ?(\\d+))?(?![\\d.])(?! ?[+×])','g'))].map(m=>[m[1],m[2],m[3]+(m[4]?' ≈ '+m[4]:'')]);
+  const canvasProducts=[];placed.filter(p=>p.sim==='pctToFormula').forEach(p=>(AT[p.sid+':'+p.stage].meta.products||[]).forEach(t=>{const m=t.match(new RegExp('^'+num+' × '+num+' = '+num+'(?: ≈ (\\d+))?$'));
+    canvasProducts.push(m?[m[1],m[2],m[3]+(m[4]?' ≈ '+m[4]:'')]:[t,'?','?'])}));ml.push(...canvasProducts);
+  /* a sum "a + n × b + c = r" (slide 10's empirical formula mass, brief 01a item 5a): every term from its printed numbers, r at its decimals */
+  const sm=[...SCAN.matchAll(new RegExp('(?<![\\d.×] ?)(?<![\\d.])((?:\\d+(?:\\.\\d+)?(?: ?× ?\\d+(?:\\.\\d+)?)? ?\\+ ?)+\\d+(?:\\.\\d+)?(?: ?× ?\\d+(?:\\.\\d+)?)?) ?= ?'+num+'(?![\\d.])','g'))].map(m=>[m[1].replace(/ /g,''),m[2]]);
   const sb=[...SCAN.matchAll(new RegExp(num+' ?− ?'+num+' ?= ?'+num,'g'))].map(m=>[m[1],m[2],m[3]]);
   const uniq=a=>[...new Map(a.map(x=>[x.join(),x])).values()];
-  const dvBad=uniq(dv).filter(([a,b,r])=>!divOk(a,b,r)),mlBad=uniq(ml).filter(([a,b,r])=>{const x=Q(a),y=Q(b),d=(r.split('.')[1]||'').length;return fix({n:x.n*y.n,d:x.d*y.d},d)!==r}),
+  const dvBad=uniq(dv).filter(([a,b,r])=>!divOk(a,b,r)),mlBad=uniq(ml).filter(([a,b,r])=>{if(b==='?')return true;const [r0,w]=r.split(' ≈ '),x=Q(a),y=Q(b),d=(r0.split('.')[1]||'').length,P={n:x.n*y.n,d:x.d*y.d};
+      return fix(P,d)!==r0||(w!=null&&fix(P,0)!==w)}),
+    smBad=uniq(sm).filter(([t,r])=>{let n=0n,dd=1n;t.split('+').forEach(term=>{const [a,b]=term.split('×'),x=Q(a),y=b?Q(b):{n:1n,d:1n},q={n:x.n*y.n,d:x.d*y.d};n=n*q.d+q.n*dd;dd=dd*q.d});
+      return fix({n,d:dd},(r.split('.')[1]||'').length)!==r}),
     sbBad=uniq(sb).filter(([a,b,r])=>{const x=Q(a),y=Q(b),d=(r.split('.')[1]||'').length;return fix({n:x.n*y.d-y.n*x.d,d:x.d*y.d},d)!==r});
   ok(`every printed division reproduces its printed result (${uniq(dv).length} distinct: ${uniq(dv).map(x=>x[0]+' ÷ '+x[1]+' = '+x[2]).join('; ')})`,uniq(dv).length>=30&&!dvBad.length,dvBad);
-  ok(`every printed product reproduces its printed result (${uniq(ml).length} distinct: ${uniq(ml).map(x=>x[0]+' × '+x[1]+' = '+x[2]).join('; ')})`,uniq(ml).length>=1&&!mlBad.length,mlBad);
+  ok(`every printed product reproduces its printed result from its printed factors, at its decimals; after "≈" the nearest whole number (${uniq(ml).length} distinct, ${canvasProducts.length} drawn on the canvas: ${uniq(ml).map(x=>x[0]+' × '+x[1]+' = '+x[2]).join('; ')})`,
+    uniq(ml).length>=5&&!mlBad.length&&['1.33,3,3.99 ≈ 4','1,3,3','1.50,2,3','2.67,3,8.01','1.33,3,3.99','2,30.03,60.06'].every(k=>uniq(ml).some(x=>x.join()===k)),mlBad);
+  ok(`every printed sum reproduces its printed result from its printed terms (${uniq(sm).length} distinct: ${uniq(sm).map(x=>x[0].replace(/\+/g,' + ').replace(/×/g,' × ')+' = '+x[1]).join('; ')}); slide 10's 12.011 + 2 × 1.008 + 15.999 = 30.026, printed 30.03`,
+    uniq(sm).some(x=>x.join()==='12.011+2×1.008+15.999,30.03')&&!smBad.length,smBad);
   ok(`every printed difference reproduces its printed result (${uniq(sb).length} distinct: ${uniq(sb).map(x=>x[0]+' − '+x[1]+' = '+x[2]).join('; ')})`,uniq(sb).length>=2&&!sbBad.length,sbBad);
   ok('every division of every pctToFormula stage reproduces its printed result (moles to the printed figures)',placed.filter(p=>p.sim==='pctToFormula').every(p=>(AT[p.sid+':'+p.stage].meta.divisions||[]).every(d=>divOk(d.a,d.b,d.r,d.what==='moles'?d.r.replace(/^0\.0*/,'').replace('.','').length:null))),
     placed.filter(p=>p.sim==='pctToFormula').flatMap(p=>(AT[p.sid+':'+p.stage].meta.divisions||[]).filter(d=>!divOk(d.a,d.b,d.r,d.what==='moles'?d.r.replace(/^0\.0*/,'').replace('.','').length:null)).map(d=>p.sid+' '+p.stage+' '+d.a+'÷'+d.b+'='+d.r)));
@@ -75,13 +89,13 @@ const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles
   /* 6. the computed values of plan section 6 item 9 */
   const sub3=(a,b)=>{const x=Q(a),y=Q(b);return fix({n:x.n*y.d-y.n*x.d,d:x.d*y.d},3)};
   const I9=[['glucose from its percents: 3.330, 6.657, 3.330 mol; 1 : 2.00 : 1',moles('40.00','C',4)==='3.330'&&moles('6.71','H',4)==='6.657'&&moles('53.28','O',4)==='3.330'&&divOk('6.657','3.330','2.00')],
-    ['magnetite from 5.4\'s percents: 1.296 and 1.728 mol, 1 : 1.33, × 3: 3 : 4.00, Fe₃O₄',moles('72.36','Fe',4)==='1.296'&&moles('27.64','O',4)==='1.728'&&divOk('1.728','1.296','1.33')&&fix({n:1728n*3n,d:1296n},2)==='4.00'&&emp('Fe3O4')==='Fe3O4'],
+    ['magnetite from 5.4\'s percents: 1.296 and 1.728 mol, 1 : 1.33; 1.33 × 3 = 3.99 ≈ 4 (from the printed ratio, brief 01a item 2): 3 : 4, Fe₃O₄',moles('72.36','Fe',4)==='1.296'&&moles('27.64','O',4)==='1.728'&&divOk('1.728','1.296','1.33')&&fix({n:133n*3n,d:100n},2)==='3.99'&&fix({n:133n*3n,d:100n},0)==='4'&&emp('Fe3O4')==='Fe3O4'],
     ['burning magnesium, 5.4\'s careful run: 25.815 − 25.412 = 0.403 g of product; 0.403 − 0.243 = 0.160 g O; 0.0100 mol each (three figures)',sub3('25.815','25.412')==='0.403'&&sub3('0.403','0.243')==='0.160'&&moles('0.243','Mg',3)==='0.0100'&&moles('0.160','O',3)==='0.0100'],
     ['burning magnesium, 5.4\'s worked example: 26.405 − 26.105 = 0.300 g Mg, 26.601 − 26.105 = 0.496 g of product; 0.196 g O; 0.0123 mol each',sub3('26.405','26.105')==='0.300'&&sub3('26.601','26.105')==='0.496'&&sub3('0.496','0.300')==='0.196'&&moles('0.300','Mg',3)==='0.0123'&&moles('0.196','O',3)==='0.0123'],
     ['the percent-by-percent error 72.71 ÷ 27.29 = 2.66',divOk('72.71','27.29','2.66')],['hexane by 6: 14 ÷ 6 = 2.33',divOk('14','6','2.33')],
     ['checkpoint 2\'s upside-down k: 13.02 ÷ 26.04 = 0.500',divOk('13.02','26.04','0.500')&&DT.includes('k = 0.500')],
     ['C₄H₄ at 52.08 g/mol; C₃H₆O₃ reduces to CH₂O',M2('C4H4')==='52.08'&&emp('C3H6O3')==='CH2O'],
-    ['checkpoint 3\'s fuel gas: 81.71 ÷ 12.011 = 6.803 mol C, 18.29 ÷ 1.008 = 18.14 mol H, 18.14 ÷ 6.803 = 2.67, × 3: 3 : 8.00, C₃H₈',moles('81.71','C',4)==='6.803'&&moles('18.29','H',4)==='18.14'&&divOk('18.14','6.803','2.67')&&fix(qd('54.42','6.803'),2)==='8.00'&&emp('C3H8')==='C3H8']];
+    ['checkpoint 3\'s fuel gas: 81.71 ÷ 12.011 = 6.803 mol C, 18.29 ÷ 1.008 = 18.14 mol H, 18.14 ÷ 6.803 = 2.67; 2.67 × 3 = 8.01, 3 : 8 within rounding (brief 01a item 2), C₃H₈',moles('81.71','C',4)==='6.803'&&moles('18.29','H',4)==='18.14'&&divOk('18.14','6.803','2.67')&&fix({n:267n*3n,d:100n},2)==='8.01'&&fix({n:267n*3n,d:100n},0)==='8'&&NOTES.includes('2.67 × 3 = 8.01, which is 3 : 8 within rounding')&&emp('C3H8')==='C3H8']];
   I9.forEach(([n,p])=>ok('computed value (plan 6.9): '+n,p));
   ok('the molecules\' sizes at the deck\'s scale (reported below): every model 60 px spheres at its still view',Object.values(models).every(x=>x.minDiam>=60),models);
   /* 7. struck values drawn struck (meta.struck is filled by the painter's strike; each struck text is an instrumented label) */
@@ -108,8 +122,19 @@ const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles
     ok(`slide ${+sid.slice(1)} check frame ${c.q.f}: the animation at "${q}" (its subject), the answer line hidden, no option marked, and no answer (${re.source}) on the canvas or elsewhere on the slide`,c.q.checkShown&&c.q.stage===q&&!c.q.ans&&!c.q.marked.length&&!c.q.labels.some(l=>re.test(l))&&!re.test(c.q.text),{stage:c.q.stage,ans:c.q.ans,marked:c.q.marked,hit:c.q.labels.filter(l=>re.test(l)).concat((c.q.text.match(re)||[]).slice(0,1))});
     ok(`slide ${+sid.slice(1)} answer frame ${c.a.f}: the animation at "${a}", the answer line shown, option A marked right`,c.a.stage===a&&c.a.ans&&c.a.marked.some(x=>/-a opt right/.test(x)),c.a);
     ok(`slide ${+sid.slice(1)}: no frame before the check shows the answer line or a marked option`,c.before.every(b=>!b.ans&&!b.marked.length),c.before.filter(b=>b.ans||b.marked.length).map(b=>b.f))});
-  ok('slide 9 by name: no frame before the answer frame shows the answer line ("NaCl gives the ratio of ions in a formula unit.") or marks option A; the check frame shows the lattice alone (27 ions, no pair, no "formula unit")',
-    cf.s09.before.every(b=>!b.ans&&!/in a formula unit\./.test(b.text))&&cf.s09.q.stage==='NaCl/cell'&&!cf.s09.q.labels.some(l=>/formula unit|1 Na⁺ : 1 Cl⁻/.test(l)),cf.s09.before.map(b=>b.f+':'+b.stage));
+  /* slide 9 by name (brief 01a item 1): six frames; before the check no frame shows the lattice or the pair, and no card but the rule card
+     says "ion" or "crystal"; the check frame shows the lattice alone (its first appearance); the answer frame the picked pair */
+  const s9=await page.evaluate(()=>{const s=Deck.slides.findIndex(S=>S.id==='s09'),S=Deck.slides[s],m=Deck.sims['s09-sim'],sub='₀₁₂₃₄₅₆₇₈₉';const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
+    const out=S.frames.map((fr,f)=>{Deck.go(s,f);const me=m.meta();return {f,stage:m.get(),picked:me.nacl&&me.nacl.drawn?(me.nacl.drawn.picked||[]).length:null,labels:(m.host.__boxes||{labels:[]}).labels.map(l=>l.text),
+      cards:[...S.el.querySelectorAll('.col .card:not(.check)')].filter(vis).map(c=>({id:c.id,t:c.textContent.replace(/\s+/g,' ').trim()}))}});
+    return {n:S.frames.length,cards:[...S.el.querySelectorAll('.col .card:not(.check)')].map(c=>c.id),out}});
+  const q9=s9.out.findIndex(x=>x.stage==='NaCl/cell'),pre9=s9.out.slice(0,q9),ion=/\bions?\b|crystal/i;
+  ok('slide 9 by name (brief 01a item 1): six frames (simplest, ethanol prediction, ethanol, rule, check, answer); the cards are "No common factor", the prediction, "Ethanol" and the rule (the salt prediction and the cards "Salt" and "Ionic formulas" gone)',
+    s9.n===6&&s9.cards.join()==='s09-c0,s09-p1,s09-c1,s09-rule'&&eq(s9.out.map(x=>x.stage),['simplest','simplest','simplest','simplest','NaCl/cell','NaCl'])&&q9===4,s9.out.map(x=>x.f+':'+x.stage+':'+x.cards.map(c=>c.id).join('+')));
+  ok('slide 9: no frame before the check shows the lattice or the pair, or "ion" or "crystal" in a card other than the rule card; the rule card (frame 3) sits over water, carbon dioxide and methane',
+    pre9.length===4&&pre9.every(x=>x.stage==='simplest'&&x.picked==null&&!x.cards.some(c=>c.id!=='s09-rule'&&ion.test(c.t)))&&pre9[3].cards.some(c=>c.id==='s09-rule'),pre9.map(x=>({f:x.f,stage:x.stage,hit:x.cards.filter(c=>c.id!=='s09-rule'&&ion.test(c.t)).map(c=>c.id)})));
+  ok('slide 9: the check frame shows the lattice alone (no picked pair, no "formula unit", no "Na⁺ : Cl⁻"); the answer frame shows the picked pair with "formula unit" and "1 Na⁺ : 1 Cl⁻"',
+    s9.out[4].picked===0&&!s9.out[4].labels.some(l=>/formula unit|Na\^\+|Na⁺/.test(l))&&s9.out[5].stage==='NaCl'&&s9.out[5].picked===2&&s9.out[5].labels.includes('formula unit')&&s9.out[5].labels.some(l=>/1 Na\^\+ : 1 Cl\^−/.test(l)),[s9.out[4],s9.out[5]]);
   ok('slide 12 by name: no frame before the answer frame shows "impossible" (canvas or slide), the struck half block, or the answer line; the check frame shows "k = 2.5?" with no verdict',
     cf.s12.before.every(b=>!b.ans&&b.stage!=='half'&&!b.labels.some(l=>/impossible/.test(l))&&!/impossible/.test(b.text))&&cf.s12.q.labels.includes('k = 2.5?')&&!cf.s12.q.labels.some(l=>/impossible/.test(l)),cf.s12.before.map(b=>b.f+':'+b.stage));
   /* 11. text facts */
@@ -134,23 +159,32 @@ const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles
   ok('slide 14 warm-up: the three questions and answers as plan section 5 prints them; "Answer in your notebook."',T.s14p==='Answer in your notebook.'&&eq(T.s14q,['What is the empirical formula of benzene, C₆H₆?','Water, H₂O, or hydrogen peroxide, H₂O₂: which formula is already empirical?','Two compounds are both CH. What tells them apart?'])&&
     eq(T.s14a,['CH: both subscripts divide by 6.','Water: 2 : 1 cannot be reduced. H₂O₂ reduces to HO.','Their molar masses: acetylene 26.04, benzene 78.11 g/mol.'])&&emp('C6H6')==='CH'&&emp('H2O2')==='HO'&&emp('H2O')==='H2O',T.s14a);
   ok('slide 18 the steps card as plan section 5 prints it',eq(T.s18steps,['Reduce divide every subscript by the greatest common factor.','Find k molar mass ÷ empirical formula mass.','Extension percent → grams in 100 g → moles → ÷ smallest.','Check whole numbers. Never round 1.5 or 1.33.']),T.s18steps);
-  ok('slide 18 I do and we do lines as plan section 5 prints them (glucose from its percents; magnetite)',eq(T.s18cards,['Moles: 3.330 C, 6.657 H, 3.330 O. Ratio 1 : 2.00 : 1, so CH₂O.','180.16 ÷ 30.03 = 6.00: C₆H₁₂O₆. The percents alone gave only CH₂O.','Magnetite is 72.36% Fe and 27.64% O.','1.296 mol Fe, 1.728 mol O: 1 : 1.33.','× 3: 3 : 4.00, Fe₃O₄. It is ionic: no molecular formula.']),T.s18cards);
+  ok('slide 18 I do and we do lines as plan section 5 prints them (glucose from its percents; magnetite)',eq(T.s18cards,['Moles: 3.330 C, 6.657 H, 3.330 O. Ratio 1 : 2.00 : 1, so CH₂O.','180.16 ÷ 30.03 = 6.00: C₆H₁₂O₆. The percents alone gave only CH₂O.','Magnetite is 72.36% Fe and 27.64% O.','1.296 mol Fe, 1.728 mol O: 1 : 1.33.','× 3 gives 3 : 3.99, which is 3 : 4 within rounding. Fe₃O₄ is ionic: no molecular formula.']),T.s18cards);
   ok('slide 18 you-do questions and answers as plan section 5 prints them (numbered 1 to 3); C₈H₁₈ → C₄H₉; 92.01 ÷ 46.01 = 2.00, N₂O₄; 0.196 g O, 0.0123 mol each',
     eq(T.s18q,['1. Octane, C₈H₁₈: empirical formula?','2. Empirical formula NO₂ (46.01 g/mol), molar mass 92.01 g/mol: molecular formula?','3. Extension. 0.300 g of Mg gave 0.496 g of product: empirical formula?'])&&
     eq(T.s18a,['C₄H₉: divide both by 2. A ratio, not a molecule.','k = 92.01 ÷ 46.01 = 2.00: N₂O₄.','Oxygen 0.196 g. 0.0123 mol of each: 1 : 1, MgO.'])&&emp('C8H18')==='C4H9'&&divOk('92.01','46.01','2.00')&&M2('NO2')==='46.01'&&M2('N2O4')==='92.01'&&sub3('0.496','0.300')==='0.196',[T.s18q,T.s18a]);
-  const CPX=[{prompt:'A student says glucose, C₆H₁₂O₆, has the empirical formula C₃H₆O₃. Explain the error.',frames:['The student divided by ____, but the greatest common factor is ____.','The simplest ratio is ____, so the empirical formula is ____.'],bank:['2','6','1 : 2 : 1','CH₂O','greatest common factor'],
-      crit:['the division by 2?','the factor 6?','CH₂O?'],sample:'The student divided by 2, but the greatest common factor is 6. The simplest ratio is 1 : 2 : 1: CH₂O.'},
-    {prompt:'Acetylene: empirical formula CH (13.02 g/mol), molar mass 26.04 g/mol. A student finds k = 0.500. Explain the error.',frames:['The student divided ____ by ____.','k = ____ ÷ ____ = ____, so the molecular formula is ____.'],bank:['13.02','26.04','2','C₂H₂','molar mass','empirical formula mass'],
-      crit:['the upside-down division?','k = 2?','C₂H₂?'],sample:'The student divided 13.02 by 26.04. k = 26.04 ÷ 13.02 = 2, so the molecular formula is C₂H₂.'},
-    {prompt:'A fuel gas gives a ratio of 1 C : 2.67 H. A student rounds it to CH₃. Explain the error.',frames:['2.67 is about ____, not a whole number.','Multiply both by ____ to get ____, so the formula is ____.'],bank:['2⅔','thirds','3','3 : 8','C₃H₈','never round'],
-      crit:['2.67 is two and two thirds?','multiply by 3?','C₃H₈?'],sample:'2.67 is about 2⅔, not a whole number. Multiply both by 3 to get 3 : 8, so the formula is C₃H₈.'}];
-  CPX.forEach((x,i)=>ok(`slide ${20+i} checkpoint ${i+1}: prompt, frames, bank, criteria and sample as plan section 5 prints them${i?'':' (the sample\'s last two sentences joined, deviation, report 01)'}`,eq(T.cp[i],x),T.cp[i]));
+  const CPX=[{prompt:'A student says glucose, C₆H₁₂O₆, has the empirical formula C₃H₆O₃. Explain the error.',frames:['The student divided by ____, but the greatest common factor is ____.','So the empirical formula is ____.'],bank:['2','6','CH₂O','greatest common factor'],
+      crit:['the division by 2?','the factor 6?','CH₂O?'],sample:'The student divided by 2, but the greatest common factor is 6. So the empirical formula is CH₂O.'},
+    {prompt:'Acetylene: empirical formula CH (13.02 g/mol), molar mass 26.04 g/mol. A student finds k = 0.500. Explain the error.',frames:['The student divided ____ by ____.','k = ____ ÷ ____ = ____, so the molecular formula is ____.'],bank:['13.02','26.04','2.00','C₂H₂','molar mass','empirical formula mass'],
+      crit:['the upside-down division?','k = 2.00?','C₂H₂?'],sample:'The student divided 13.02 by 26.04. k = 26.04 ÷ 13.02 = 2.00, so the molecular formula is C₂H₂.'},
+    {prompt:'A fuel gas gives the ratio 1 C : 2.67 H. A student rounds it to CH₃. Explain the error.',frames:['2.67 is about ____, not a whole number.','Multiply both by ____ to get ____, so the empirical formula is ____.'],bank:['2⅔','thirds','3','3 : 8','C₃H₈','never round'],
+      crit:['2.67 is two and two thirds?','multiply by 3?','C₃H₈?'],sample:'2.67 is about 2⅔, not a whole number. Multiply both by 3 to get 3 : 8, so the empirical formula is C₃H₈.'}];
+  CPX.forEach((x,i)=>ok(`slide ${20+i} checkpoint ${i+1}: prompt, frames, bank, criteria and sample as plan section 5 and brief 01a item 5${'cde'[i]} print them`,eq(T.cp[i],x),T.cp[i]));
+  const fill=(fr,xs)=>xs.reduce((t,x)=>t.replace('____',x),fr);
+  ok('the checkpoint samples complete their own write frames word for word (brief 01a item 5c; checkpoint 1 without the ratio, its fallback), and no ratio is followed by a colon',
+    T.cp[0].sample===fill(T.cp[0].frames[0],['2','6'])+' '+fill(T.cp[0].frames[1],['CH₂O'])&&T.cp[1].sample===fill(T.cp[1].frames[0],['13.02','26.04'])+' '+fill(T.cp[1].frames[1],['26.04','13.02','2.00','C₂H₂'])
+    &&T.cp[2].sample===fill(T.cp[2].frames[0],['2⅔'])+' '+fill(T.cp[2].frames[1],['3','3 : 8','C₃H₈'])&&!/\d : \d+:/.test(T.cp.map(c=>c.sample).join(' ')),T.cp);
   ok('checkpoint arithmetic: C₆H₁₂O₆ ÷ 6 → CH₂O, ÷ 2 → C₃H₆O₃ (3, 6 and 3 still share 3); 26.04 ÷ 13.02 = 2, CH × 2 = C₂H₂; C₃H₈ already simplest',emp('C6H12O6')==='CH2O'&&gcf('C3H6O3')===3&&divOk('26.04','13.02','2')&&emp('C2H2')==='CH'&&emp('C3H8')==='C3H8');
   ok('slide 23 the three predictions: B, A, C with plan section 5\'s answers and reasons; each is slide 4\'s option',eq(T.pred.map(p=>[p.letter,p.right,p.reason]),[['B','No: they are different substances.','Same ratio, same percents. A gas, a liquid and a solid: different molecules.'],['A','No: an ionic compound has none.','Salt has no molecules. NaCl gives the ratio of ions.'],['C','Multiply both by 2: 2 : 3.','Rounding changes the compound. Hematite\'s 1 : 1.50 became Fe₂O₃.']])&&
     T.q4[0].opts[1]===T.pred[0].right&&T.q4[1].opts[0]===T.pred[1].right&&T.q4[2].opts[2]===T.pred[2].right&&T.pred.every((p,i)=>p.q===T.q4[i].q)&&T.hands==='Hands up if you predicted this.'&&divOk('1.879','1.252','1.50'),{pred:T.pred,q4:T.q4});
   ok('slide 23 the exit ticket: the driving question on screen, the reading\'s three starters, the bank, the self-check, the sample (35 words or fewer)',T.dq23===T.dq1&&T.dq23===T.dq3&&eq(T.s23f,['Claim: Formaldehyde, acetic acid and glucose all have the empirical formula ____.','Evidence: Each reduces to ____. Their molar masses are ____, ____ and ____ g/mol.','Reasoning: Percent composition depends only on ____. They are different substances because ____. To tell them apart, you need ____.'])&&
     eq(T.s23b,['empirical formula','molecular formula','simplest whole-number ratio','subscript','molar mass','multiple','30.03','60.05','180.16'])&&T.s23s==='All three have the empirical formula CH₂O. Percent composition depends only on that ratio. They are different substances because their molecules differ in size. To tell them apart, you need the molar mass.'&&T.s23s.split(' ').length<=35&&
     ['CH2O','C2H4O2','C6H12O6'].map(M2).join()==='30.03,60.05,180.16'&&['CH2O','C2H4O2','C6H12O6'].every(f=>emp(f)==='CH2O'),[T.dq23,T.s23f,T.s23b,T.s23c,T.s23s]);
+  const W5=await page.evaluate(()=>{const t=q=>{const e=document.querySelector(q);if(!e)return null;const c=e.cloneNode(true);c.querySelectorAll('.tag').forEach(x=>x.remove());const sub='₀₁₂₃₄₅₆₇₈₉';c.querySelectorAll('sub').forEach(s=>s.replaceWith(s.textContent.replace(/\d/g,d=>sub[d])));return c.textContent.replace(/[\s\u00a0]+/g,' ').trim()};
+    return {a0:t('#s10-c0'),a1:t('#s10-c1'),a1tag:document.querySelector('#s10-c1 .tag').textContent,b:t('#s11-c2'),f:t('#s25 .card p.big'),g:document.querySelector('#s01 .notes').textContent}});
+  ok('the wording repairs of brief 01a item 5: slide 10 f0 "Acetic acid: empirical formula CH₂O, 30.03 g/mol." and f1 "Empirical formula mass" "The mass of CH₂O: 12.011 + 2 × 1.008 + 15.999 = 30.03 g/mol."; slide 11 "the molar mass 62.07 g/mol"; slide 25 "Then open the case file: Checking a fertilizer label." (and the reading\'s "It uses every lesson in this unit."); the cover notes "so that every atom shows"',
+    W5.a0==='Acetic acid: empirical formula CH₂O, 30.03 g/mol.'&&W5.a1tag==='Empirical formula mass'&&W5.a1==='The mass of CH₂O: 12.011 + 2 × 1.008 + 15.999 = 30.03 g/mol.'&&W5.b==='Antifreeze: CH₃O is 31.03 g/mol, the molar mass 62.07 g/mol. k = 2.00: C₂H₆O₂.'
+    &&W5.f==='Then open the case file: Checking a fertilizer label. It uses every lesson in this unit.'&&W5.g.includes('so that every atom shows.')&&!W5.g.includes('hides behind'),W5);
   ok('slide 24 review lines: 5.5.1 slides 6 to 9; 5.5.2 slides 10 to 12; 5.5.3 slides 15 to 17',eq(T.rev,['Review: slides 6 to 9','Review: slides 10 to 12','Review: slides 15 to 17']),T.rev);
   const COG=[['empirical formula','fórmula empírica'],['molecular formula','fórmula molecular'],['chemical formula','fórmula química'],['subscript','subíndice'],['molecule','molécula'],['formula unit','unidad fórmula'],['molar mass','masa molar'],['percent composition','composición porcentual']];
   ok('slide 5 the eight Spanish cognates of the lesson sheet',eq(T.es,COG),T.es);
@@ -167,6 +201,16 @@ const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles
   const reg=JSON.parse(fs.readFileSync(path.join(__dirname,'../../../registry.json'),'utf8')).decks.find(d=>d.unit===5&&d.lesson===5);
   ok(`registry: ${reg.checks} checks and periods ${JSON.stringify(reg.periods)} match the deck (${T.n} slides)`,T.checks.length===reg.checks&&T.n===reg.periods[1][1]&&T.periods.every((p,i)=>p===(i+1<=reg.periods[0][1]?1:2)),{checks:T.checks.length,periods:T.periods.join('')});
   ok('no ellipsis character in any student-facing text or feedback line',!T.ell.length,T.ell);
+  /* 12b. the footer (brief 01a item 4): the left text (section label and reference) is one line high on every frame at 1600 x 900;
+     slides 15 to 17 read "Extension: percent to formula · Reading §5.5.3" */
+  const FT=await L.open({browser,viewport:{width:1600,height:900}});
+  const foot=await FT.page.evaluate(()=>{const out=[],refs={};Deck.slides.forEach((S,s)=>S.frames.forEach((fr,f)=>{Deck.go(s,f);const e=document.getElementById('sec'),r=document.createRange();r.selectNodeContents(e);
+    const tops=new Set([...r.getClientRects()].filter(q=>q.width>0).map(q=>Math.round(q.top)));const lh=parseFloat(getComputedStyle(e).lineHeight),h=e.getBoundingClientRect().height;
+    if(!f)refs[S.id]=e.textContent;out.push({s:s+1,f,lines:tops.size,h:Math.round(h),lh:Math.round(lh)})}));return {out,refs}});
+  const two=foot.out.filter(x=>x.lines!==1||x.h>x.lh*1.5);
+  ok(`the footer's left text is one line high on every frame (${foot.out.length} frames at 1600 x 900; line height ${foot.out[0].lh} px)`,foot.out.length>=170&&!two.length,two.slice(0,10));
+  ok('slides 15 to 17: the footer reads "Extension: percent to formula · Reading §5.5.3" (brief 01a item 4)',['s15','s16','s17'].every(k=>foot.refs[k]==='Extension: percent to formula · Reading §5.5.3'),['s15','s16','s17'].map(k=>foot.refs[k]));
+  await FT.page.context().close();errors.push(...FT.errors);
   /* 13. colors: the bead tokens in both themes, never a quantity color; dark particles violet */
   const TK=await page.evaluate(()=>{const R=document.documentElement,was=R.getAttribute('data-theme'),v=()=>['warm','accent','e','bead-c','bead-h','bead-o'].map(n=>getComputedStyle(R).getPropertyValue('--'+n).trim().toLowerCase());
     R.setAttribute('data-theme','light');const light=v();R.setAttribute('data-theme','dark');const dark=v();if(was)R.setAttribute('data-theme',was);else R.removeAttribute('data-theme');return {light,dark}});

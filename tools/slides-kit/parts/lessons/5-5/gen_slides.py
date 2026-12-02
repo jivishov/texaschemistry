@@ -1,4 +1,4 @@
-# Generates slides.html: the 25 slides of Lesson 5.5, Empirical and molecular formulas (workshop/plan/5-5.md revision 2, section 5).
+# Generates slides.html: the 25 slides of Lesson 5.5, Empirical and molecular formulas (workshop/plan/5-5.md revision 3, section 5).
 # Run by build.py 5 5.
 import json, os, re, html as H
 OUT = os.path.join(os.path.dirname(__file__), 'slides.html')
@@ -7,16 +7,20 @@ def js(v): return json.dumps(v, ensure_ascii=False)
 TIMES = {
  's01':[0.5], 's02':[0.25,0.25,0.5,0.25,0.25,0.5,0.25,0.25], 's03':[0.5,0.5,0.5,0.25,0.25,1], 's04':[0.75,0.5,0.75], 's05':[0.75,0.75,0.5,0.5],
  's06':[0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,1,1,0.5], 's07':[0.25,0.25,0.25,0.25,0.25,0.25,0.25,1,1,0.25],
- 's08':[0.25,0.25,0.25,0.25,0.25,0.25,1,0.25,0.25,1,1], 's09':[0.25,0.25,0.25,0.25,0.25,0.25,1,1,1],
+ 's08':[0.25,0.25,0.25,0.25,0.25,0.25,1,0.25,0.25,1,1], 's09':[0.25,0.25,0.25,1,1,1.5],
  's10':[0.25,0.25,0.5,0.25,0.25,0.25,0.25,1,1,0.5], 's11':[0.25,0.25,0.25,0.25,0.25,1,1,0.25], 's12':[0.25,0.25,0.25,0.25,1,1,0.5],
  's13':[0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,1.5],
  's14':[0.1,1.5,0.1,0.15,0.15], 's15':[0.25,0.5,0.25,0.25,0.25,0.25,0.25,0.25,1,1,0.75], 's16':[0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,1,1,0.75],
  's17':[0.25,0.25,0.25,0.25,0.25,0.25,1,1,1], 's18':[0.25,0.25,0.25,0.25,0.25,0.25,0.2,4,0.1,0.1,0.1],
  's19':[0.5,0.1,0.1,0.1,0.1,0.1], 's20':[0.2,0.5,1,1.5,0.15,0.15], 's21':[0.2,0.5,1,1.5,0.15,0.15], 's22':[0.2,0.5,1,1.5,0.15,0.15],
  's23':[0.5,0.25,0.25,0.5,0.25,3,0.25,0.5], 's24':[0.3,0.4,0.4,0.4], 's25':[0.5]}
+# every footer fits one line at 1600 x 900 (brief 01a item 4): on these last frames the runtime's cue "slide N: <whole title>" would
+# leave the section label and reference less than their width, so the cue names the next slide by its number and its title's first word
+LASTCUE = {'s14': 'slide 15: Extension', 's15': 'slide 16: Extension', 's16': 'slide 17: Extension', 's17': 'slide 18: Formulas', 's22': 'slide 23: Predictions'}
 def frames(sid, fr):
     assert len(TIMES[sid]) == len(fr), (sid, len(TIMES[sid]), len(fr))
     for f, t in zip(fr, TIMES[sid]): f['t'] = t
+    if sid in LASTCUE: fr[-1]['cue'] = LASTCUE[sid]
     rows = ['{' + ','.join(f"{k}:{js(f[k])}" for k in ['show','hide','stage','cls','timer','focus','label','cue','t','note'] if k in f) + '}' for f in fr]
     return f"<script>Deck.frames('{sid}',[\n    " + ',\n    '.join(rows) + "\n  ]);</script>"
 # a quantity never breaks across lines on screen (5.4's review 01 F2): in every text node of a slide body (not notes, scripts or icons)
@@ -131,7 +135,7 @@ S.append(slide('s01','t-cover','Empirical and molecular formulas','Lesson 5.5','
  'NIST CCCBDB measured shapes (water, carbon dioxide, methane, formaldehyde, acetylene, benzene, nitrogen dioxide, dinitrogen tetraoxide); PubChem computed shapes of acetic acid and glucose, formulas and molar masses; '
  'IUPAC Nomenclature of Inorganic Chemistry for "dinitrogen tetraoxide". Every molar mass, percent and mole amount is computed from the formula with these masses. '
  '<b>Models.</b> The molecules are drawn at their measured or computed shapes, every one at the same scale; ball sizes are the covalent radii (Cordero 2008), so the sizes compare. '
- 'Glucose is turned 11° and tilted 11° from the reading\'s start view, so that no atom hides behind another. '
+ 'Glucose is turned 11° and tilted 11° from the reading\'s start view, so that every atom shows. '
  '<b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; '
  'the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. '
  'Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.',
@@ -320,9 +324,6 @@ S.append(slide('s09','t-concept cw','Already the simplest ratio','Formula famili
 {card('s09-c0','No common factor','Water, carbon dioxide, methane: no common factor. Each is already simplest.','no common factor')}
 {card('s09-p1','Predict',f'Ethanol is {F("C2H6O")}. Can you divide it by 2?','predict ethanol')}
 {card('s09-c1','Ethanol',f'No: ÷ 2 would leave half an O atom. {F("C2H6O")} is already simplest.','ethanol')}
-{card('s09-p2','Predict','Table salt is NaCl. Is salt made of NaCl molecules?','predict salt')}
-{card('s09-c2','Salt',f'No. Salt is a crystal of ions. One {NAP} for each {CLM}.','salt')}
-{card('s09-c3','Ionic formulas','So NaCl has no molecular formula. It gives the ratio of ions.','ionic formulas')}
 {card('s09-rule','Rule','If no factor is shared, the formula is already empirical. An ionic formula gives a ratio of ions.','rule','rule reg')}
 {check('s09','Why does sodium chloride have no molecular formula?',['Salt is a crystal of ions.','Its formula cannot be reduced.','Its molar mass is unknown.'],True,
   'A. NaCl gives the ratio of ions in a formula unit.','A',['Right. A molecular formula counts the atoms in one molecule. Salt has none.','Being already reduced is not the reason. Salt has no molecules to count.','Its molar mass is 58.44 g/mol. The reason is that salt has no molecules.'])}
@@ -334,17 +335,14 @@ S.append(slide('s09','t-concept cw','Already the simplest ratio','Formula famili
  [dict(show=['s09-c0','s09-cap'],stage='s09-sim:simplest',focus='s09-sim',note='Water, carbon dioxide and methane: the subscripts share no factor, so each molecular formula is also the empirical formula. Read the caption: atom colors show the element, not the charge.'),
   dict(show='s09-p1',note='Prediction: ethanol is C₂H₆O. Can you divide it by 2? Hands up. Listen for "2 and 6 are even, so yes".'),
   dict(hide=['s09-c0','s09-p1'],show='s09-c1',note='No: the factor must divide every subscript. ÷ 2 would leave half an O atom, so C₂H₆O is already simplest.'),
-  dict(show='s09-p2',note='Prediction: table salt is NaCl. Is salt made of NaCl molecules? Hands up for yes, no.'),
-  dict(hide=['s09-c1','s09-p2'],show='s09-c2',stage='s09-sim:NaCl',note='No. Salt is a crystal of ions, no molecules. One Na⁺ for each Cl⁻: the picked pair is one formula unit, a ratio, not a separate particle.'),
-  dict(show='s09-c3',note='So NaCl has no molecular formula: its formula gives the ratio of ions. Misconception: "NaCl is the molecular formula of salt".'),
-  dict(hide='s09-c2',show='s09-rule',note='Students copy the rule card (reading §5.5.1).'),
-  dict(hide=['s09-c3','s09-rule'],show='s09-check',stage='s09-sim:NaCl/cell',note='Hands up for A, B or C. The animation shows the lattice alone: ions with their charges, nothing else.'),
-  dict(show='s09-ans',stage='s09-sim:NaCl',cls={'s09-a':'right','s09-check':'done'},note=ans_note('A','salt is a crystal of ions with no molecules; NaCl gives the ratio of ions in a formula unit.',[('B','its formula cannot be reduced','being already reduced is not the reason; salt has no molecules to count.'),('C','its molar mass is unknown','its molar mass is 58.44 g/mol; the reason is that salt has no molecules.')]))]))
+  dict(show='s09-rule',note='Students copy the rule card (reading §5.5.1). The picture still shows water, carbon dioxide and methane.'),
+  dict(hide=['s09-c1','s09-rule'],show='s09-check',stage='s09-sim:NaCl/cell',note='Hands up for A, B or C. The animation shows the lattice alone, its first appearance: ions with their charges, nothing else. Misconception: "NaCl is the molecular formula of salt".'),
+  dict(show='s09-ans',stage='s09-sim:NaCl',cls={'s09-a':'right','s09-check':'done'},note=ans_note('A','salt is a crystal of ions with no molecules; one Na⁺ for each Cl⁻; the picked pair is one formula unit, a ratio, not a separate particle; NaCl gives the ratio of ions in a formula unit.',[('B','its formula cannot be reduced','being already reduced is not the reason; salt has no molecules to count.'),('C','its molar mass is unknown','its molar mass is 58.44 g/mol; the reason is that salt has no molecules.')]))]))
 # ---------- 10 finding the multiple
 S.append(slide('s10','t-concept cw','Finding the multiple','The multiple k','Reading §5.5.2',f'''    {sim('s10-sim','multipleK','A bar for the molar mass of acetic acid and blocks of its empirical formula mass, CH2O; k = 2; every subscript times 2; then glucose.')}
     <div class="col acc">
-{card('s10-c0','Acetic acid',f'Acetic acid: empirical formula {CH2O}. Its mass is 30.03 g/mol.','acetic acid')}
-{card('s10-c1','Empirical formula mass','That is the empirical formula mass: 12.011 + 2 × 1.008 + 15.999.','empirical formula mass')}
+{card('s10-c0','Acetic acid',f'Acetic acid: empirical formula {CH2O}, 30.03 g/mol.','acetic acid')}
+{card('s10-c1','Empirical formula mass',f'The mass of {CH2O}: 12.011 + 2 × 1.008 + 15.999 = 30.03 g/mol.','empirical formula mass')}
 {card('s10-pred','Predict',f'Its molar mass is 60.05 g/mol. How many {CH2O} units fit?','predict')}
 {card('s10-c2','Fit','Two blocks of 30.03 g/mol fill the bar.','fit')}
 {card('s10-c3','Divide','k = 60.05 ÷ 30.03 = 2.00.','divide')}
@@ -373,7 +371,7 @@ S.append(slide('s11','t-concept cw','One rule for every family','The multiple k'
 {card('s11-c0','Benzene','Benzene: empirical formula CH, 13.02 g/mol. Molar mass 78.11 g/mol.','benzene')}
 {card('s11-pred','Predict','Is k about 6, or about 78?','predict')}
 {card('s11-c1','Benzene, k',f'78.11 ÷ 13.02 = 6.00. (CH) × 6 = {C6H6}.','benzene, k')}
-{card('s11-c2','Antifreeze',f'Antifreeze: {F("CH3O")} is 31.03 g/mol, the molar mass 62.07. k = 2.00: {F("C2H6O2")}.','antifreeze')}
+{card('s11-c2','Antifreeze',f'Antifreeze: {F("CH3O")} is 31.03 g/mol, the molar mass 62.07 g/mol. k = 2.00: {F("C2H6O2")}.','antifreeze')}
 {card('s11-c3','Larger ÷ smaller','Divide the larger mass by the smaller. k is 1 or more.','larger ÷ smaller')}
 {card('s11-rule','Rule','Multiply every subscript by k, not just one.','rule','rule reg')}
 {check('s11','Empirical formula CH, 13.02 g/mol. Molar mass 104.15 g/mol. Which compound is it?',[F('C8H8'),C6H6,F('C4H4')],False,f'A. 104.15 ÷ 13.02 = 8.00: {F("C8H8")}, styrene.','A',
@@ -458,7 +456,7 @@ S.append(slide('s14','t-turn two','Warm-up','Warm-up, period 2','Reading §5.5.1
   dict(show='s14-a2',note='Water: 2 : 1 cannot be reduced, so its molecular formula is also its empirical formula (k = 1). H₂O₂ reduces to HO (k = 2).'),
   dict(show='s14-a3',note='Their molar masses: acetylene 26.04 g/mol (k = 2), benzene 78.11 g/mol (k = 6). The percents are the same.')]))
 # ---------- 15 extension: from percent to formula
-S.append(slide('s15','t-concept cw','Extension: from percent to formula','Extension: percent to formula','Reading §5.5.3, Extension',f'''    {sim('s15-sim','pctToFormula','The finder as a ladder for a gas that ripens fruit: percent by mass, grams in 100 g, moles, divided by the smallest, the empirical formula and k; then a compound of nitrogen and oxygen.')}
+S.append(slide('s15','t-concept cw','Extension: from percent to formula','Extension: percent to formula','Reading §5.5.3',f'''    {sim('s15-sim','pctToFormula','The finder as a ladder for a gas that ripens fruit: percent by mass, grams in 100 g, moles, divided by the smallest, the empirical formula and k; then a compound of nitrogen and oxygen.')}
     <div class="col acc">
 {card('s15-c0','A gas','A gas that ripens fruit is 85.63% C and 14.37% H.','a gas')}
 {card('s15-pred','Predict','Imagine exactly 100 g of the gas. How many grams of carbon?','predict')}
@@ -487,7 +485,7 @@ S.append(slide('s15','t-concept cw','Extension: from percent to formula','Extens
   dict(hide='s15-rule',show='s15-check',stage='s15-sim:NO2/pct',note='Hands up for A, B or C. The animation shows the percents only: 30.45% N, 69.55% O.'),
   dict(show='s15-ans',stage='s15-sim:NO2/result',cls={'s15-a':'right','s15-check':'done'},note=ans_note('A','30.45 ÷ 14.007 = 2.174 mol N; 69.55 ÷ 15.999 = 4.347 mol O; ÷ 2.174: 1 : 2.00, NO₂.',[('B','N₃O₇','that reads the percents as atom counts; change to moles first.'),('C','N₂O','that flips the ratio; O has about twice the moles of N.')]))]))
 # ---------- 16 extension: moles, not percents
-S.append(slide('s16','t-concept cw','Extension: moles, not percents','Extension: percent to formula','Reading §5.5.3, Extension',f'''    <div class="leftcol">{sim('s16-sim','pctToFormula','The ladder for carbon dioxide, with the wrong division of percents struck; then burning magnesium from lab masses; then a sample of carbon and hydrogen.')}<p class="simcap lbl blk" id="s16-cap" data-zoom="caption">{CAP}</p></div>
+S.append(slide('s16','t-concept cw','Extension: moles, not percents','Extension: percent to formula','Reading §5.5.3',f'''    <div class="leftcol">{sim('s16-sim','pctToFormula','The ladder for carbon dioxide, with the wrong division of percents struck; then burning magnesium from lab masses; then a sample of carbon and hydrogen.')}<p class="simcap lbl blk" id="s16-cap" data-zoom="caption">{CAP}</p></div>
     <div class="col acc">
 {card('s16-c0','A gas','A gas is 27.29% C and 72.71% O by mass.','a gas')}
 {card('s16-pred','Predict','Is the ratio of O to C just 72.71 ÷ 27.29?','predict')}
@@ -518,7 +516,7 @@ S.append(slide('s16','t-concept cw','Extension: moles, not percents','Extension:
   dict(hide=['s16-c6','s16-rule'],show='s16-check',stage='s16-sim:CH2/moles',note='Hands up for A, B or C. The animation shows the moles only: 0.0300 mol C, 0.0600 mol H.'),
   dict(show='s16-ans',stage='s16-sim:CH2/result',cls={'s16-a':'right','s16-check':'done'},note=ans_note('A','divide both by 0.0300: 1 : 2, CH₂.',[('B','C₃H₆','3 : 6 reduces further, to 1 : 2.'),('C','C₂H','that flips the ratio; there are more moles of H.')]))]))
 # ---------- 17 extension: ratios that are not whole
-S.append(slide('s17','t-concept cw','Extension: ratios that are not whole','Extension: percent to formula','Reading §5.5.3, Extension',f'''    <div class="leftcol">{sim('s17-sim','pctToFormula','The ladder for hematite: grams in 100 g, moles, divided by the smallest, 1 to 1.50; rounding struck; times 2; then a ratio of 1 to 1.33.')}<p class="simcap lbl blk" id="s17-cap" data-zoom="caption">{CAP}</p></div>
+S.append(slide('s17','t-concept cw','Extension: ratios that are not whole','Extension: percent to formula','Reading §5.5.3',f'''    <div class="leftcol">{sim('s17-sim','pctToFormula','The ladder for hematite: grams in 100 g, moles, divided by the smallest, 1 to 1.50; rounding struck; times 2; then a ratio of 1 to 1.33.')}<p class="simcap lbl blk" id="s17-cap" data-zoom="caption">{CAP}</p></div>
     <div class="col acc">
 {card('s17-c0','Hematite','Hematite: 100 g holds 1.252 mol Fe and 1.879 mol O.','hematite')}
 {card('s17-c1','÷ smallest','Divide by 1.252: 1 Fe to 1.50 O.','÷ smallest')}
@@ -558,7 +556,7 @@ S.append(slide('s18','t-example w58','Formulas: I do, we do, you do','Practice',
 {card('s18-i2','I do: k',f'180.16 ÷ 30.03 = 6.00: {GLU}. The percents alone gave only {CH2O}.','I do: k')}
 {card('s18-w','We do: magnetite','Magnetite is 72.36% Fe and 27.64% O.','we do')}
 {card('s18-w2','We do: the ratio','1.296 mol Fe, 1.728 mol O: 1 : 1.33.','we do: the ratio')}
-{card('s18-w3','We do: × 3',f'× 3: 3 : 4.00, {F("Fe3O4")}. It is ionic: no molecular formula.','we do: × 3')}
+{card('s18-w3','We do: × 3',f'× 3 gives 3 : 3.99, which is 3 : 4 within rounding. {F("Fe3O4")} is ionic: no molecular formula.','we do: × 3')}
       <div class="qrow" id="s18-yq" data-label="you do"><div class="card"><p><b>You do:</b> three problems.</p></div><div class="timer"></div></div>
       <table class="tbl compact yd ydstack" id="s18-yd" data-label="you do table"><tbody>
         <tr><td><span class="yq">1. Octane, {F("C8H18")}: empirical formula?</span><span class="slot ya" data-b="s18-a1" data-label="answer 1">{F("C4H9")}: divide both by 2. A ratio, not a molecule.</span></td></tr>
@@ -567,14 +565,14 @@ S.append(slide('s18','t-example w58','Formulas: I do, we do, you do','Practice',
       </tbody></table>
     </div>''',
  'Calculators out. The I do is the driving question again: the percents give CH₂O for all three substances; the molar mass picks glucose. The we do is magnetite from Lesson 5.4\'s percents (72.36% Fe), the mission "A magnetic iron ore": 72.36 ÷ 55.845 = 1.296 mol Fe, 27.64 ÷ 15.999 = 1.728 mol O, '
- '1.728 ÷ 1.296 = 1.33, × 3: 3 : 4.00, Fe₃O₄; it is ionic, so it has no molecular formula. Row 3 of the you-do is Lesson 5.4\'s worked example (0.300 g of Mg, 0.496 g of product): oxygen 0.496 − 0.300 = 0.196 g; 0.300 ÷ 24.305 = 0.0123 mol Mg; 0.196 ÷ 15.999 = 0.0123 mol O. '
+ '1.728 ÷ 1.296 = 1.33; 1.33 × 3 = 3.99, which is 3 : 4 within rounding: Fe₃O₄; it is ionic, so it has no molecular formula. Row 3 of the you-do is Lesson 5.4\'s worked example (0.300 g of Mg, 0.496 g of product): oxygen 0.496 − 0.300 = 0.196 g; 0.300 ÷ 24.305 = 0.0123 mol Mg; 0.196 ÷ 15.999 = 0.0123 mol O. '
  'Circulate during the timer; look for dividing by any common factor, k upside down, percents divided by percents, rounding 1.33, and (row 3) the subtraction for oxygen forgotten.',
  [dict(show='s18-steps',stage='s18-sim:C6H12O6/pct',focus='s18-steps',note='The steps of every formula problem: reduce, find k, the extension\'s ladder, and the check. The ladder shows glucose\'s percents and its molar mass, 180.16 g/mol.'),
   dict(show='s18-i',stage='s18-sim:C6H12O6/formula',focus='s18-sim',note='I do: glucose from its percents. Think aloud: 40.00 ÷ 12.011 = 3.330 mol C; 6.71 ÷ 1.008 = 6.657 mol H; 53.28 ÷ 15.999 = 3.330 mol O; divide by 3.330: 1 : 2.00 : 1, CH₂O.'),
   dict(show='s18-i2',stage='s18-sim:C6H12O6/k',note='k = 180.16 ÷ 30.03 = 6.00, so C₆H₁₂O₆. The percents alone gave only CH₂O: formaldehyde and acetic acid have the same.'),
   dict(hide=['s18-steps','s18-i','s18-i2'],show=['s18-w','s18-cap'],stage='s18-sim:Fe3O4/pct',note='We do: magnetite, 72.36% Fe and 27.64% O. Students say each step before the press: moles first. Read the caption: atom colors show the element, not the charge.'),
   dict(show='s18-w2',stage='s18-sim:Fe3O4/ratio',note='1.296 mol Fe, 1.728 mol O; divide by 1.296: 1 : 1.33. Ask: round it? No: thirds.'),
-  dict(show='s18-w3',stage='s18-sim:Fe3O4/times',note='× 3: 3 : 4.00, Fe₃O₄. Magnetite is ionic: no molecular formula, no k.'),
+  dict(show='s18-w3',stage='s18-sim:Fe3O4/times',note='× 3: 1 × 3 = 3 and 1.33 × 3 = 3.99, which is 3 : 4 within rounding: Fe₃O₄. Magnetite is ionic: no molecular formula, no k.'),
   dict(hide=['s18-w','s18-w2','s18-w3'],show=['s18-yq','s18-yd'],note='You do: three problems in the notebook. Read the three rows aloud.'),
   dict(timer=240,label='timer 4 min',note='Four minutes of silent work. Circulate.'),
   dict(show='s18-a1',note='Octane, C₈H₁₈: 8 and 18 share 2, so C₄H₉. C₄H₉ is not a stable molecule: an empirical formula is a ratio.'),
@@ -619,29 +617,29 @@ GAP = '<span class="gap"></span>'
 S.append(checkpoint('s20','Checkpoint 1','Objective 5.5.1',
   f'A student says glucose, {GLU}, has the empirical formula {F("C3H6O3")}. Explain the error.',
   'Read the question. Which number did the student divide by?',
-  [f'The student divided by {GAP}, but the greatest common factor is {GAP}.',f'The simplest ratio is {GAP}, so the empirical formula is {GAP}.'],
-  ['2','6','1 : 2 : 1',CH2O,'greatest common factor'],
+  [f'The student divided by {GAP}, but the greatest common factor is {GAP}.',f'So the empirical formula is {GAP}.'],
+  ['2','6',CH2O,'greatest common factor'],
   ['the division by 2?','the factor 6?',f'{CH2O}?'],
-  f'The student divided by 2, but the greatest common factor is 6. The simplest ratio is 1 : 2 : 1: {CH2O}.',
+  f'The student divided by 2, but the greatest common factor is 6. So the empirical formula is {CH2O}.',
   ['Read the prompt aloud. Ask: which number did the student divide by?','Compare with the sample. Reading §5.5.1: divide every subscript by the greatest common factor; C₆H₁₂O₆ ÷ 2 gives C₃H₆O₃, smaller but not simplest, because 3, 6 and 3 still share 3.'],
   '"C₃H₆O₃ is smaller, so it is simpler".'))
 S.append(checkpoint('s21','Checkpoint 2','Objective 5.5.2',
   'Acetylene: empirical formula CH (13.02 g/mol), molar mass 26.04 g/mol. A student finds k = 0.500. Explain the error.',
   'Read the question. Which mass did the student divide by which?',
   [f'The student divided {GAP} by {GAP}.',f'k = {GAP} ÷ {GAP} = {GAP}, so the molecular formula is {GAP}.'],
-  ['13.02','26.04','2',C2H2,'molar mass','empirical formula mass'],
-  ['the upside-down division?','k = 2?',f'{C2H2}?'],
-  f'The student divided 13.02 by 26.04. k = 26.04 ÷ 13.02 = 2, so the molecular formula is {C2H2}.',
+  ['13.02','26.04','2.00',C2H2,'molar mass','empirical formula mass'],
+  ['the upside-down division?','k = 2.00?',f'{C2H2}?'],
+  f'The student divided 13.02 by 26.04. k = 26.04 ÷ 13.02 = 2.00, so the molecular formula is {C2H2}.',
   ['Read the prompt aloud. Ask: which way does the division go?','Compare with the sample. Reading §5.5.2: k = molar mass ÷ empirical formula mass, always a whole number of 1 or more; 13.02 ÷ 26.04 = 0.500 is upside down.'],
   '"k can be a decimal".'))
 S.append(checkpoint('s22','Checkpoint 3','Objective 5.5.3, Extension',
-  f'A fuel gas gives a ratio of 1 C : 2.67 H. A student rounds it to {F("CH3")}. Explain the error.',
+  f'A fuel gas gives the ratio 1 C : 2.67 H. A student rounds it to {F("CH3")}. Explain the error.',
   'Read the question. What fraction is 0.67?',
-  [f'2.67 is about {GAP}, not a whole number.',f'Multiply both by {GAP} to get {GAP}, so the formula is {GAP}.'],
+  [f'2.67 is about {GAP}, not a whole number.',f'Multiply both by {GAP} to get {GAP}, so the empirical formula is {GAP}.'],
   ['2⅔','thirds','3','3 : 8',F('C3H8'),'never round'],
   ['2.67 is two and two thirds?','multiply by 3?',f'{F("C3H8")}?'],
-  f'2.67 is about 2⅔, not a whole number. Multiply both by 3 to get 3 : 8, so the formula is {F("C3H8")}.',
-  ['Read the prompt aloud. Ask: is 2.67 close to a whole number?','Compare with the sample. Reading §5.5.3: never round a ratio near 2.67; multiply by 3 for a third or two thirds. The fuel gas is the finder\'s sample: 81.71% C and 18.29% H; 81.71 ÷ 12.011 = 6.803 mol C, 18.29 ÷ 1.008 = 18.14 mol H; 18.14 ÷ 6.803 = 2.67; × 3 gives 3 : 8.00, C₃H₈ (k = 44.10 ÷ 44.10 = 1).'],
+  f'2.67 is about 2⅔, not a whole number. Multiply both by 3 to get 3 : 8, so the empirical formula is {F("C3H8")}.',
+  ['Read the prompt aloud. Ask: is 2.67 close to a whole number?','Compare with the sample. Reading §5.5.3: never round a ratio near 2.67; multiply by 3 for a third or two thirds. The fuel gas is the finder\'s sample: 81.71% C and 18.29% H; 81.71 ÷ 12.011 = 6.803 mol C, 18.29 ÷ 1.008 = 18.14 mol H; 18.14 ÷ 6.803 = 2.67; 2.67 × 3 = 8.01, which is 3 : 8 within rounding: C₃H₈ (k = 44.10 ÷ 44.10 = 1).'],
   '"2.67 is close enough to 3".'))
 # ---------- 23 predictions and exit ticket
 def pa(p, n, q, letter, right, reason, lab, extra=''):
@@ -700,7 +698,7 @@ S.append(slide('s25','t-summary tnext','Next','Next','Missions 5.5','''    <div 
       <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: the finder's ladder"><use href="#ic-ladder"/></svg><b>From percent to formula</b><span>4 cases</span></div>
       <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: a crucible"><use href="#ic-crucible"/></svg><b>From lab masses</b><span>4 cases</span></div>
     </div>
-    <div class="card"><p class="big">Then open the case file. Checking a fertilizer label.</p></div>''',
+    <div class="card"><p class="big">Then open the case file: Checking a fertilizer label. It uses every lesson in this unit.</p></div>''',
  'Missions for Lesson 5.5: Empirical formulas (4 cases), Finding the multiple (4 cases), From percent to formula (4 cases), From lab masses (4 cases). Then the case file, which uses every lesson in this unit: Checking a fertilizer label.',
  [dict(note='Point to the four missions, then the case file: Checking a fertilizer label.')]))
 

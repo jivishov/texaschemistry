@@ -1203,7 +1203,34 @@ function row(g,items,x,y){const out=[];for(const it of items){if(it.c){const b=c
   else{const w=say(g,it.s,x,y,it.px||36,{color:it.col});out.push({x0:x,x1:x+w});x+=w+16}}return out}
 /* the smallest primary shape of the last paint (spheres, beads, bags, tiles, blocks, discs, cards), for the 60 px rule */
 function stats(){let m=Infinity;return {reset(){m=Infinity},add(d){if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null}}}
-const unit=(x,y,w,h,label)=>({x,y,w:Math.max(w,250),h:Math.max(h,130),label});
+/* a sub-unit's box in host px. Zoomed, it must fill 60% of the slide's width or height at the runtime's 4x at most, so only a unit
+   narrower than 250 px AND lower than 130 px grows, about its centre, along the side that needs less (brief 01a item 3: the old rule
+   grew every unit to 250 x 130 to the right and down, past its part and into the next part) */
+const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
+/* what the painter draws at a stage, as boxes in host px: a dry render on a detached canvas (as bounds() makes one), recording every
+   label (text, chem, fit, badge) and shape (circle, rrect, electron, badge) the way the layout audit's instrument records them; the
+   panel's own background is left out */
+function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
+  const add=(x0,y0,x1,y1)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d})};
+  const ax=(x,w,al)=>al==='left'||al==='start'?x:al==='right'||al==='end'?x-w:x-w/2,ay=(y,h,b)=>b==='top'||b==='hanging'?y:b==='bottom'||b==='ideographic'?y-h:b==='alphabetic'?y-.8*h:y-h/2;
+  const T=(s,x0,y0,w,h)=>{if(String(s).trim())add(x0,y0,x0+w,y0+h)};
+  const W={text(s,x,y,px,o){const r=g.text(s,x,y,px,o);o=o||{};const w=ctx.measureText(String(s)).width;T(s,ax(x,w,o.align||'center'),ay(y,px,o.base||'middle'),w,px);return r},
+    chem(s,x,y,px,o){const w=g.chem(s,x,y,px,o);o=o||{};T(s,o.align==='left'?x:o.align==='right'?x-w:x-w/2,y-px/2,w,px);return w},
+    badge(x,y,txt,col,r){const out=g.badge(x,y,txt,col,r);const R=r||36,px=Math.max(36,R*1.1),w=ctx.measureText(String(txt)).width;add(x-R,y-R,x+R,y+R);T(txt,x-w/2,y+2-px/2,w,px);return out},
+    fit(s,x,y,px,maxW,o){const ok=g.fit(s,x,y,px,maxW,o);if(ok){const w=Math.min(ctx.measureText(String(s)).width,maxW);T(s,x-w/2,y-px/2,w,px)}return ok},
+    circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+    rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out},
+    electron(x,y,r){const out=g.electron(x,y,r);const R=(r||13)+1.5;add(x-R,y-R,x+R,y+R);return out}};
+  draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false});
+  return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
+/* every drawn box whose centre lies inside a sub-unit lies wholly inside it: the unit grows to hold it, 4 px clear, until no box with
+   its centre inside sticks out (brief 01a item 3; zoomparts.js asserts it with the instrument's own records, 2 px tolerance) */
+function enclose(U,B){return U.map(u=>{if(u.el)return u;let x0=u.x,y0=u.y,x1=u.x+u.w,y1=u.y+u.h;
+  for(let n=0;n<16;n++){let grew=false;for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>x0&&cx<x1&&cy>y0&&cy<y1))continue;
+      if(b.x0<x0+1){x0=b.x0-4;grew=true}if(b.y0<y0+1){y0=b.y0-4;grew=true}if(b.x1>x1-1){x1=b.x1+4;grew=true}if(b.y1>y1-1){y1=b.y1+4;grew=true}}if(!grew)break}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0})})}
 /* the room an animation has: the whole host, or on a wide slide the host above its band (.ptrow) or left of its side column
    (.sidecol), whichever the frame shows; the panel fills the room and everything is drawn 12 px or more inside its border */
 function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full';
@@ -1330,10 +1357,10 @@ D.sim('beadBags',function(host){
       say(g,'six of bag 1',pan[0],by+48,40,{align:'center'});say(g,'bag 3',pan[1],by+48,40,{align:'center'});last.level=tilt===0});
   }
   return D.canvasSim(host,{stages:['bags','pour','ratio','share','weigh'],params,dur:{bags:600,pour:900,ratio:700,share:700,weigh:900},draw,
-    units:(p,I)=>{const g0=D.painter(document.createElement('canvas').getContext('2d')),G=geo(g0,I),out=[];
+    units:(p,I)=>enclose(((p,I)=>{const g0=D.painter(document.createElement('canvas').getContext('2d')),G=geo(g0,I),out=[];
       if(p.weigh>.5)return [unit(16,G.top-34,I.w-32,G.base+40-G.top,'the balance')];
       G.x.forEach((x,i)=>{const w=Math.max(G.gw[i],BAGH[i]*.9,260)+24;out.push(unit(x-w/2,G.hdr-30,w,(p.pour>.5?G.grid+G.gh:G.base)-G.hdr+40,'bag '+(i+1)))});
-      if(p.sets>.5)out.push(unit(I.w/2-300,G.top-32,600,64,'the shared mix'));if(p.share>.5)out.push(unit(12,G.bar[0]-12,I.w-24,G.bar[1]+24,'the share bars'));return out},
+      if(p.sets>.5)out.push(unit(I.w/2-300,G.top-32,600,64,'the shared mix'));if(p.share>.5)out.push(unit(12,G.bar[0]-12,I.w-24,G.bar[1]+24,'the share bars'));return out})(p,I),drawn(draw,p,I)),
     meta:(p,s)=>{const counts=SETS.map(n=>({black:n,white:2*n,red:n,beads:4*n,sets:n}));const digits=said.filter(t=>/\d/.test(t));
       return {stage:s,counts,sets:SETS.slice(),drawnBeads:last.stage===s?last.beads:null,beadPx:BEAD,mix:'1 black : 2 white : 1 red',setsShown:p.sets>.5?last.sets:[],
         shares:p.share>.5?last.bars:[],sharesEqual:p.share>.5&&last.bars.length===3&&last.bars.every(x=>JSON.stringify(x)===JSON.stringify([.25,.5,.25])),
@@ -1401,12 +1428,12 @@ D.sim('reduceFormula',function(host){
   }
   const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
   return D.canvasSim(host,{stages:keys,params,dur:700,draw,
-    units:(p,I)=>{const R=room(host,I),g=g0(),Y=lay(g,p,R),out=[];
+    units:(p,I)=>enclose(((p,I)=>{const R=room(host,I),g=g0(),Y=lay(g,p,R),out=[];
       if(Y.withModel){const r=Y.mreg;out.push(unit(r.x-6,r.y-6,r.w+12,r.h+68,'the model'));if(p.tiles<.5)out.push(unit(Y.treg.x-8,Y.treg.y+Y.treg.h/2-180,Math.min(Y.treg.w,640),300,'the counts'))}
       if(p.tiles>.5){const L=fitTiles(g,p.k,Y.treg),y=L.y,x=L.x0-12,w=Math.max(L.W,420)+24;out.push(unit(x,y[0],w,y[3]+L.T+12-y[0],'the formula with its tiles'));
         if(p.divide>.5)L.cols.forEach(c=>out.push(unit(c.tx-40,y[4],L.T+80,y[5]+L.T+12-y[4],c.s+' bridge')));
         if(p.result>.5||p.half>.5||p.six>.5)out.push(unit(x,y[6]-4,Y.treg.w-8,68,'the result line'));if(p.check>.5||p.half>.5||p.six>.5)out.push(unit(x,y[7]-4,Y.treg.w-8,64,'the check line'))}
-      return out},
+      return out})(p,I),drawn(draw,p,I)),
     meta:(p,s)=>{const K=RFK[p.k],q=RF[s],cur=last.stage===s,E=parse(K.f);
       return {stage:s,key:p.k,name:K.name,formula:uni(mk(K.f)),subscripts:Object.fromEntries(E),factor:K.fac,gcf:gcdA(E.map(e=>e[1])),divisor:q.divide?q.by:null,
         empirical:q.result?uni(mk(empF(K.f))):null,after:q.divide?after(K.f,q.by).map(a=>a.s+' '+a.v):null,
@@ -1513,7 +1540,7 @@ D.sim('molFamily',function(host){
   }
   const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
   return D.canvasSim(host,{stages:keys,params,dur:800,draw,live:s=>s==='NO2'||s==='CH',
-    units:(p,I)=>{const R=room(host,I),g=g0(),s=I.stage,L=plan(g,s,R),out=[];
+    units:(p,I)=>enclose(((p,I)=>{const R=room(host,I),g=g0(),s=I.stage,L=plan(g,s,R),out=[];
       L.mols.forEach(M=>{const b=molBox(M.m[0],M.hold?'still':modeFor(M.m[0],M.slot.w,M.slot.h)),x=M.slot.x,y=M.slot.y;
         const bh=M.blk?(M.blk.one?64:blockH(g,M.m[1],M.m[2],M.blk.w)):(s==='simplest'?140:0),bx=M.blk&&!M.blk.one?Math.min(x,M.blk.x):x,bw=M.blk&&!M.blk.one?Math.max(x+M.slot.w,M.blk.x+M.blk.w)-bx:M.slot.w;
         out.push(unit(bx,y,bw,(M.blk&&M.blk.x>x+M.slot.w-1?M.slot.h:M.slot.h+bh+16),M.m[1]))});
@@ -1521,7 +1548,7 @@ D.sim('molFamily',function(host){
       if(L.key&&s!=='CH')out.push(unit(L.key.x,L.key.y-24,L.key.w,90,'the key'));if(s==='simplest')out.push(unit(R.x0,L.simple.y+140,R.x1-R.x0,66,'molecular = empirical'));
       if(FAM[s].pairs){const W=R.x1-R.x0,rh=(R.y1-R.y0-40)/3;[0,1,2].forEach(i=>out.push(unit(R.x0,R.y0+i*(rh+20),W,rh,'pair '+'ABC'[i])))}
       if(FAM[s].nacl){const h=LB.y1-LB.y0,ly=p.pair>.5?R.y0:R.y0+(R.y1-R.y0-h)/2;out.push(unit(R.x0,ly,R.x1-R.x0,h,'the lattice'));if(p.pair>.5)out.push(unit(R.x0,R.y0+h,R.x1-R.x0,R.y1-R.y0-h,'the formula unit'))}
-      return out},
+      return out})(p,I),drawn(draw,p,I)),
     meta:(p,s)=>{const F=FAM[s],cur=last.stage===s;const fam=(F.mols||[]).map(m=>({formula:uni(mk(m[0])),name:m[1],state:m[2],empirical:uni(mk(empF(m[0]))),molar:M2(m[0])}));
       return {stage:s,family:fam,mols:cur?last.mols:null,cards:cur?last.cards:null,blocks:cur?last.blocks:null,key:cur?last.key:null,pct:cur?last.pct:null,
         pctComputed:F.pct?['C','H','O'].map(x=>pctOf('CH2O',x)):null,chips:cur?last.chips:null,pairs:cur?last.pairs||null:null,mode:cur?last.mode:null,room:cur?last.room:null,
@@ -1589,13 +1616,13 @@ D.sim('multipleK',function(host){
     fade(g,p.res,()=>{const t=q.c==='benzene'?'('+mk(C.e)+') × '+K.k+' = '+mk(C.f):'molecular formula: '+mk(C.f);say(g,t,G.x0,y.tl,44);last.lines.push(uni(t));if(q.c==='styrene'){say(g,'styrene',G.x0,y.mf,40)}});
   }
   return D.canvasSim(host,{stages:keys,params,dur:800,draw,
-    units:(p,I)=>{const R=room(host,I),s=I.stage,q=MK[s],W=R.x1-R.x0,out=[];
+    units:(p,I)=>enclose(((p,I)=>{const R=room(host,I),s=I.stage,q=MK[s],W=R.x1-R.x0,out=[];
       if(q.c==='two')return [unit(R.x0,R.y0,W,190,'acetylene'),unit(R.x0,R.y0+196,W,190,'benzene'),unit(R.x0,R.y0+386,W,110,'empirical formula mass'),unit(R.x0,R.y0+524,W,110,'the caption')];
       if(q.c==='half')return [unit(R.x0,R.y0+130,W,290,'the bar and the blocks'),...(p.bad>.5?[unit(R.x0,R.y0+410,W,R.y1-R.y0-410,'half a unit: impossible')]:[])];
       const g=D.painter(document.createElement('canvas').getContext('2d')),G=geo(g,q.c,R),y=G.y;
       out.push(unit(R.x0,y.mm-34,W,y.bar+60-y.mm+40,'the bar'),unit(R.x0,y.bl-26,W,y.ch+34-y.bl,'the blocks'));
       if(p.div>.5)out.push(unit(R.x0,y.kl-26,W,y.kr+34-y.kl,'the k line'));if(p.mul>.5)out.push(unit(R.x0,y.tl-36,W,y.mf+26-y.tl,'the tiles'));
-      if(p.chk>.5)out.push(unit(R.x0,y.c1-26,W,y.c2+26-y.c1,'the check'));if(p.res>.5)out.push(unit(R.x0,y.tl-30,W,q.c==='styrene'?y.mf+26-y.tl:60,'the molecular formula'));return out},
+      if(p.chk>.5)out.push(unit(R.x0,y.c1-26,W,y.c2+26-y.c1,'the check'));if(p.res>.5)out.push(unit(R.x0,y.tl-30,W,q.c==='styrene'?y.mf+26-y.tl:60,'the molecular formula'));return out})(p,I),drawn(draw,p,I)),
     meta:(p,s)=>{const q=MK[s],cur=last.stage===s,o={stage:s,kind:q.c,chips:cur?last.chips:null,lines:cur?last.lines:null,struck:cur?last.struck:null,texts:cur?said.slice():null,minShape:st.min};
       if(MKC[q.c]){const C=MKC[q.c],K=kOf(q.c);Object.assign(o,{name:q.nm?C.name:null,formula:uni(mk(C.f)),empirical:uni(mk(C.e)),molar:M2(C.f),molar3:M3(C.f),empMass:M2(C.e),empMass3:M3(C.e),
         quotient:q.div?K.q:null,k:q.div?K.k:null,division:q.div?K.t:null,kSubscripts:parse(C.e).every(([s2,n2])=>parse(C.f).find(x=>x[0]===s2)[1]===n2*K.k),
@@ -1639,8 +1666,12 @@ function pcalc(key){if(PCALC[key])return PCALC[key];const R=PRUN[key],o={key,els
     o.ratio=o.mol.map((x,i)=>{if(x===o.small||Number(x)===Number(o.small))return R.rsf===4?'1.000':'1';const q=qd(Q(x),Q(o.small));return R.rsf===1?String(Number(rnd(q.n,q.d))):sig(q,R.rsf)});
     o.mol.forEach((x,i)=>{if(i!==mi)o.divs.push({a:x,b:o.small,r:o.ratio[i],what:'÷ smallest'})})}
   if(R.ratio){o.ratio=R.ratio.slice()}
-  if(R.n){const n=R.n;o.n=n;o.times=o.ratio.map((r,i)=>{if(o.mol){const q=qm(qd(Q(o.mol[i]),Q(o.small)),Q(String(n)));return key==='Fe3O4'&&i===1?fix(q,2):String(Number(rnd(q.n,q.d)))}
-      const q=qm(Q(r),Q(String(n)));return String(Number(rnd(q.n,q.d)))});o.whole=o.times.map(t=>Math.round(+t))}
+  /* × n: every product from its printed factors (brief 01a item 2). A run prints the product at two decimals with its whole number
+     ("1.33 × 3 = 3.99 ≈ 4"), or the whole number alone where the product is whole ("1.50 × 2 = 3"); the check's ratio (third) prints
+     no equation, only the whole numbers */
+  if(R.n){const n=R.n;o.n=n;o.times=o.ratio.map(r=>{const q=qm(Q(r),Q(String(n))),w=rnd(q.n,q.d);if(!o.mol)return String(Number(w));
+      return q.n%q.d===0n?String(q.n/q.d):fix(q,2)+' ≈ '+w});o.whole=o.times.map(t=>Math.round(parseFloat(t)));
+    if(o.mol)o.products=o.ratio.map((r,i)=>r+' × '+n+' = '+o.times[i])}
   const W=o.whole||o.ratio.map(r=>Math.round(+r));if(R.els){o.emp=R.els.map((s,i)=>s+(W[i]>1?W[i]:'')).join('');o.empMass=M2(o.emp)}
   if(R.rows.includes('k')){o.molar=M2(R.f);o.kq=div(o.molar,o.empMass,{p:2});o.k=Math.round(+o.kq);o.kf=R.f;o.divs.push({a:o.molar,b:o.empMass,r:o.kq,what:'k'})}
   if(key==='CO2'){o.wrong={a:o.pct[1],b:o.pct[0],r:div(o.pct[1],o.pct[0],{p:2})}}
@@ -1660,7 +1691,7 @@ D.sim('pctToFormula',function(host){
   function draw(g,p,I){st.reset();said=[];SAID=said;const Rm=room(host,I);panel(g,Rm);const T=params[I.stage],F0=params[I.from],c0=g.ctx;
     if(T&&F0&&F0.run!==T.run){p=Object.assign({},T);c0.globalAlpha=Math.max(.02,I.k)}
     const key=p.run,P=PRUN[key],C=pcalc(key),G=geo(g,key,Rm),y=G.y,warm=g.c('warm'),acc=g.c('accent'),e=g.c('e'),mu=g.c('muted'),bad=g.c('bad'),ink=g.c('ink');
-    last={stage:I.stage,rows:[],cells:{},lines:[],struck:[],chips:[],divisions:[],badge:null,discs:[]};
+    last={stage:I.stage,rows:[],cells:{},lines:[],struck:[],chips:[],divisions:[],products:[],badge:null,discs:[]};
     const cell=(i,ys,s,col,o)=>{o=o||{};if(o.chip)chip(g,s,G.cx(i),ys,col,{px:o.px||36,align:'center'});else say(g,s,G.cx(i),ys,o.px||36,{align:'center',color:col})};
     /* the lab sentence and its badge */
     fade(g,p.lab,()=>{const t1=C.lab.mg+' g of '+(key==='MgO'?'magnesium burned to':'Mg gave'),t2=C.lab.prod+' g of product';say(g,t1,Rm.x0,y.lab,40);say(g,t2,Rm.x0,y.lab+46,40);last.lines.push(t1+' '+t2);
@@ -1682,10 +1713,14 @@ D.sim('pctToFormula',function(host){
     fade(g,p.ratio,()=>{const w=lab(g,'÷ smallest',Rm.x0,y.ratio,{color:e});if(C.small){say(g,'÷ '+C.small,Rm.x0+w+20,y.ratio,36,{color:mu})}
       if(P.n)fade(g,p.times,()=>{lab(g,'× n',Rm.x0+w+20+(C.small?chemW(g,'÷ '+C.small,36)+28:0),y.ratio,{color:e})});
       last.rows.push('÷ smallest');last.cells.ratio=C.ratio.slice();
-      C.ratio.forEach((r,i)=>{const tw=P.n&&p.times>.01?chipW(g,r,40)+16+chemW(g,'× '+P.n+' =',36)+16+chipW(g,C.times[i],40):chipW(g,r,40),x0=G.cx(i)-tw/2;
-        chip(g,r,x0,y.ratio+54,e,{px:40,align:'left'});
-        if(P.n)fade(g,p.times,()=>{const xx=x0+chipW(g,r,40)+16;say(g,'× '+P.n+' =',xx,y.ratio+54,36,{color:mu});chip(g,C.times[i],xx+chemW(g,'× '+P.n+' =',36)+16,y.ratio+54,e,{px:40,align:'left'})})});
-      if(P.n&&p.times>.5){last.rows.push('× n');last.cells.times=C.times.slice()}});
+      /* each cell's chip, and with × n its product ("1.33 × 3 = 3.99 ≈ 4", brief 01a item 2); the row keeps 40 px chips and 16 px gaps
+         where every cell fits its column (12 px spare), else 36 px chips, then 10 px gaps; a cell stays inside the panel */
+      const tms=P.n&&p.times>.01,eqT='× '+P.n+' =',cw=(px,gp)=>C.ratio.map((r,i)=>chipW(g,r,px)+(tms?gp+chemW(g,eqT,36)+gp+chipW(g,C.times[i],px):0));
+      const [rpx,gp]=[[40,16],[36,16],[36,10]].find(([a,b])=>cw(a,b).every(w=>w<=G.cw-12))||[36,10],TW=cw(rpx,gp);
+      C.ratio.forEach((r,i)=>{const tw=TW[i],x0=Math.max(Rm.x0,Math.min(G.cx(i)-tw/2,Rm.x1-tw));
+        chip(g,r,x0,y.ratio+54,e,{px:rpx,align:'left'});
+        if(P.n)fade(g,p.times,()=>{const xx=x0+chipW(g,r,rpx)+gp;say(g,eqT,xx,y.ratio+54,36,{color:mu});chip(g,C.times[i],xx+chemW(g,eqT,36)+gp,y.ratio+54,e,{px:rpx,align:'left'})})});
+      if(P.n&&p.times>.5){last.rows.push('× n');last.cells.times=C.times.slice();if(C.products)last.products=C.products.slice()}});
     fade(g,p.round,()=>{const t='round to 1 : 2? FeO_2',b=chip(g,t,Rm.x0,y.round,bad,{px:36,align:'left'});strike(g,b.x0+14,b.x1-14,y.round);const t2='a different compound',one=b.x1+20+chemW(g,t2,36)<=Rm.x1;say(g,t2,one?b.x1+20:Rm.x0,one?y.round:y.round+52,36,{color:bad});
       last.struck.push(uni(t));last.lines.push('a different compound')});
     fade(g,p.res,()=>{const w=lab(g,'empirical formula',Rm.x0,y.res),t=mk(C.emp)+(key==='C2H4'||key==='C6H12O6'?' ('+C.empMass+' g/mol)':'');say(g,t,Rm.x0+w+20,y.res,44);last.result=uni(t);
@@ -1694,16 +1729,25 @@ D.sim('pctToFormula',function(host){
     fade(g,p.k,()=>{const t=C.molar+' ÷ '+C.empMass+' = '+C.kq+': '+mk(C.kf)+(key==='C2H4'?', ethene':'');say(g,t,Rm.x0,y.k,40);last.lines.push(uni(t));
       if(key==='C6H12O6'){chip(g,'the percents alone give only CH_2O',Rm.x0,y.kc,ink,{px:36,align:'left'});last.chips.push('the percents alone give only CH₂O')}});
   }
+  /* the sub-units enclose what they draw (brief 01a item 3). Where a line that spans the ladder stands inside an element column's
+     strip (the struck percent division of CO2, the oxygen subtraction of the two lab runs), holding it would widen that column past
+     its own strip (by 40 px or more), on slide 16 to the whole ladder: there the rows are the units, and the discs make the row
+     "the elements" (RULES 4: each row or column) */
+  function pUnits(p,I,raw){const B=drawn(draw,p,I),U=enclose(raw,B),P=PRUN[p.run];if(!P.els)return U;
+    const R=room(host,I),G=geo(null,p.run,R),cols=U.filter(u=>/ column$/.test(u.label));
+    if(!cols.some(u=>u.w>G.cw+40))return U;
+    const i=U.findIndex(u=>/ column$/.test(u.label)),E=enclose([unit(R.x0,G.y.disc-42,R.x1-R.x0,84,'the elements')],B);
+    return U.slice(0,i).concat(E,U.slice(i).filter(u=>!/ column$/.test(u.label)))}
   return D.canvasSim(host,{stages:keys,params,dur:700,draw,
-    units:(p,I)=>{const R=room(host,I),key=p.run,P=PRUN[key],G=geo(null,key,R),y=G.y,W=R.x1-R.x0,out=[];if(key==='third'){const cy=R.y0+(R.y1-R.y0)/2-90;return [unit(R.x0,cy-120,W,160,'the ratio'),...(p.times>.5?[unit(R.x0,cy+50,W,160,'× 3')]:[])]}
-      if(p.lab>.5)out.push(unit(R.x0,R.y0,W,y.badge+30-R.y0,'the lab masses'));if(P.els)P.els.forEach((s,i)=>out.push(unit(G.cx(i)-G.cw/2,y.disc-34,G.cw,y.disc+60,ENAME[s]+' column')));
+    units:(p,I)=>pUnits(p,I,((p,I)=>{const R=room(host,I),key=p.run,P=PRUN[key],G=geo(null,key,R),y=G.y,W=R.x1-R.x0,out=[];if(key==='third'){const cy=R.y0+(R.y1-R.y0)/2-90;return [unit(R.x0,cy-120,W,160,'the ratio'),...(p.times>.5?[unit(R.x0,cy+50,W,160,'× 3')]:[])]}
+      if(p.lab>.5)out.push(unit(R.x0,R.y0,W,y.badge+30-R.y0,'the lab masses'));/* an element column: its disc and its cells down to the last row shown (brief 01a item 3: the old box stopped 60 px under the disc) */if(P.els){const C=pcalc(key);let cb=y.disc+40;if(p.pct>.5)cb=Math.max(cb,y.pct+86);if(p.grams>.5)cb=Math.max(cb,y.grams+86);if(p.moles>.5)cb=Math.max(cb,y.moles+(C.grams?100:54)+32);if(p.ratio>.5)cb=Math.max(cb,y.ratio+86);P.els.forEach((s,i)=>out.push(unit(G.cx(i)-G.cw/2,y.disc-42,G.cw,cb-y.disc+42,ENAME[s]+' column')))}
       [['pct',102,'percent by mass'],['grams',102,'grams in 100 g'],['moles',150,'moles'],['ratio',102,'÷ smallest'],['wrong',118,'percents are not moles'],['round',62,'round to 1 : 2?'],['res',62,'the empirical formula'],['ionic',62,'ionic'],['ox',52,'the oxygen'],['k',56,'the k line']].forEach(([r,h,l])=>{if(p[r]>.5&&y[r]!=null)out.push(unit(R.x0,y[r]-26,W,h,l))});
-      if(p.mm>.5&&p.k<.5)out.push(unit(R.x0,y.k-30,W,60,'the molar mass'));return out},
+      if(p.mm>.5&&p.k<.5)out.push(unit(R.x0,y.k-30,W,60,'the molar mass'));return out})(p,I)),
     meta:(p,s)=>{const [key]=PF[s],P=PRUN[key],C=pcalc(key),cur=last.stage===s;
       return {stage:s,key,els:P.els,formula:P.f?uni(mk(P.f)):null,percents:C.pct||null,grams:C.grams||null,lab:C.lab||null,moles:C.mol||null,smallest:C.small||null,ratio:C.ratio||null,n:C.n||null,times:C.times||null,
         empirical:C.emp?uni(mk(C.emp)):null,empMass:C.empMass||null,molar:C.molar||null,kq:C.kq||null,k:C.k||null,wrong:C.wrong||null,divisions:C.divs,
         shown:{pct:!!p.pct,grams:!!p.grams,moles:!!p.moles,ratio:!!p.ratio,times:!!p.times,res:!!p.res,k:!!p.k,mm:!!p.mm,wrong:!!p.wrong,round:!!p.round,ox:!!p.ox,lab:!!p.lab,ionic:!!p.ionic},
-        rows:cur?last.rows:null,cells:cur?last.cells:null,lines:cur?last.lines:null,chips:cur?last.chips:null,struck:cur?last.struck:null,drawnDivisions:cur?last.divisions:null,result:cur?last.result||null:null,
+        rows:cur?last.rows:null,cells:cur?last.cells:null,lines:cur?last.lines:null,chips:cur?last.chips:null,struck:cur?last.struck:null,drawnDivisions:cur?last.divisions:null,products:cur?last.products:null,result:cur?last.result||null:null,
         badge:cur?last.badge:null,discs:cur?last.discs:null,texts:cur?said.slice():null,minShape:st.min}}});
 });
 })();
@@ -1744,7 +1788,7 @@ D.sim('pctToFormula',function(host){
       <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
     </div>
   </div>
-  <aside class="notes"><b>Order.</b> Teach after Lesson 5.4, as the blueprint orders the lessons: the launch on slide 3 recalls 5.4's formaldehyde and glucose, both 40.00% carbon. <b>Periods.</b> Two periods. Period 1 ends with the one-picture summary: objectives 5.5.1 and 5.5.2, everything TEKS C.8(D) names, and the driving question answered on slide 8. Period 2 opens with the warm-up and teaches the extension, 5.5.3, beyond the exact words of C.8(D) (taught, practiced and checked), then the mixed practice, the checkpoints and the exit ticket. <b>Honors</b> (combustion analysis, the formula of a hydrate) is in the notes of slide 17 only: never on a slide, never assessed. <b>The driving question, the blueprint's form:</b> Formaldehyde, acetic acid and glucose: a sharp-smelling gas, the acid in vinegar and the sugar in blood are all 40.00% carbon, 6.71% hydrogen and 53.28% oxygen by mass. How can different substances have the same percent composition? <b>Data and sources.</b> OpenStax Chemistry 2e, section 3.2; IUPAC CIAAW abridged atomic masses (H 1.008, C 12.011, N 14.007, O 15.999, Na 22.990, Mg 24.305, Cl 35.45, Fe 55.845); NIST CCCBDB measured shapes (water, carbon dioxide, methane, formaldehyde, acetylene, benzene, nitrogen dioxide, dinitrogen tetraoxide); PubChem computed shapes of acetic acid and glucose, formulas and molar masses; IUPAC Nomenclature of Inorganic Chemistry for "dinitrogen tetraoxide". Every molar mass, percent and mole amount is computed from the formula with these masses. <b>Models.</b> The molecules are drawn at their measured or computed shapes, every one at the same scale; ball sizes are the covalent radii (Cordero 2008), so the sizes compare. Glucose is turned 11° and tilted 11° from the reading's start view, so that no atom hides behind another. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <aside class="notes"><b>Order.</b> Teach after Lesson 5.4, as the blueprint orders the lessons: the launch on slide 3 recalls 5.4's formaldehyde and glucose, both 40.00% carbon. <b>Periods.</b> Two periods. Period 1 ends with the one-picture summary: objectives 5.5.1 and 5.5.2, everything TEKS C.8(D) names, and the driving question answered on slide 8. Period 2 opens with the warm-up and teaches the extension, 5.5.3, beyond the exact words of C.8(D) (taught, practiced and checked), then the mixed practice, the checkpoints and the exit ticket. <b>Honors</b> (combustion analysis, the formula of a hydrate) is in the notes of slide 17 only: never on a slide, never assessed. <b>The driving question, the blueprint's form:</b> Formaldehyde, acetic acid and glucose: a sharp-smelling gas, the acid in vinegar and the sugar in blood are all 40.00% carbon, 6.71% hydrogen and 53.28% oxygen by mass. How can different substances have the same percent composition? <b>Data and sources.</b> OpenStax Chemistry 2e, section 3.2; IUPAC CIAAW abridged atomic masses (H 1.008, C 12.011, N 14.007, O 15.999, Na 22.990, Mg 24.305, Cl 35.45, Fe 55.845); NIST CCCBDB measured shapes (water, carbon dioxide, methane, formaldehyde, acetylene, benzene, nitrogen dioxide, dinitrogen tetraoxide); PubChem computed shapes of acetic acid and glucose, formulas and molar masses; IUPAC Nomenclature of Inorganic Chemistry for "dinitrogen tetraoxide". Every molar mass, percent and mole amount is computed from the formula with these masses. <b>Models.</b> The molecules are drawn at their measured or computed shapes, every one at the same scale; ball sizes are the covalent radii (Cordero 2008), so the sizes compare. Glucose is turned 11° and tilted 11° from the reading's start view, so that every atom shows. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
   <script>Deck.frames('s01',[
     {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
   ]);</script>
@@ -1975,9 +2019,6 @@ D.sim('pctToFormula',function(host){
       <div class="card" id="s09-c0" data-label="no common factor"><p class="tag">No common factor</p><p>Water, carbon dioxide, methane: no common factor. Each is already simplest.</p></div>
       <div class="card" id="s09-p1" data-label="predict ethanol"><p class="tag">Predict</p><p>Ethanol is C<sub>2</sub>H<sub>6</sub>O. Can you divide it by 2?</p></div>
       <div class="card" id="s09-c1" data-label="ethanol"><p class="tag">Ethanol</p><p>No:&nbsp;÷&nbsp;2 would leave half an O atom. C<sub>2</sub>H<sub>6</sub>O is already simplest.</p></div>
-      <div class="card" id="s09-p2" data-label="predict salt"><p class="tag">Predict</p><p>Table salt is NaCl. Is salt made of NaCl molecules?</p></div>
-      <div class="card" id="s09-c2" data-label="salt"><p class="tag">Salt</p><p>No. Salt is a crystal of ions. One Na<sup>+</sup> for each Cl<sup>−</sup>.</p></div>
-      <div class="card" id="s09-c3" data-label="ionic formulas"><p class="tag">Ionic formulas</p><p>So NaCl has no molecular formula. It gives the ratio of ions.</p></div>
       <div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p>If no factor is shared, the formula is already empirical. An ionic formula gives a ratio of ions.</p></div>
       <div class="card check" id="s09-check" data-label="check">
         <p class="tag">Check</p>
@@ -1992,12 +2033,9 @@ D.sim('pctToFormula',function(host){
     {show:["s09-c0", "s09-cap"],stage:"s09-sim:simplest",focus:"s09-sim",t:0.25,note:"Water, carbon dioxide and methane: the subscripts share no factor, so each molecular formula is also the empirical formula. Read the caption: atom colors show the element, not the charge."},
     {show:"s09-p1",t:0.25,note:"Prediction: ethanol is C₂H₆O. Can you divide it by 2? Hands up. Listen for \"2 and 6 are even, so yes\"."},
     {show:"s09-c1",hide:["s09-c0", "s09-p1"],t:0.25,note:"No: the factor must divide every subscript. ÷ 2 would leave half an O atom, so C₂H₆O is already simplest."},
-    {show:"s09-p2",t:0.25,note:"Prediction: table salt is NaCl. Is salt made of NaCl molecules? Hands up for yes, no."},
-    {show:"s09-c2",hide:["s09-c1", "s09-p2"],stage:"s09-sim:NaCl",t:0.25,note:"No. Salt is a crystal of ions, no molecules. One Na⁺ for each Cl⁻: the picked pair is one formula unit, a ratio, not a separate particle."},
-    {show:"s09-c3",t:0.25,note:"So NaCl has no molecular formula: its formula gives the ratio of ions. Misconception: \"NaCl is the molecular formula of salt\"."},
-    {show:"s09-rule",hide:"s09-c2",t:1,note:"Students copy the rule card (reading §5.5.1)."},
-    {show:"s09-check",hide:["s09-c3", "s09-rule"],stage:"s09-sim:NaCl/cell",t:1,note:"Hands up for A, B or C. The animation shows the lattice alone: ions with their charges, nothing else."},
-    {show:"s09-ans",stage:"s09-sim:NaCl",cls:{"s09-a": "right", "s09-check": "done"},t:1,note:"A is right: salt is a crystal of ions with no molecules; NaCl gives the ratio of ions in a formula unit. B (its formula cannot be reduced): being already reduced is not the reason; salt has no molecules to count. C (its molar mass is unknown): its molar mass is 58.44 g/mol; the reason is that salt has no molecules."}
+    {show:"s09-rule",t:1,note:"Students copy the rule card (reading §5.5.1). The picture still shows water, carbon dioxide and methane."},
+    {show:"s09-check",hide:["s09-c1", "s09-rule"],stage:"s09-sim:NaCl/cell",t:1,note:"Hands up for A, B or C. The animation shows the lattice alone, its first appearance: ions with their charges, nothing else. Misconception: \"NaCl is the molecular formula of salt\"."},
+    {show:"s09-ans",stage:"s09-sim:NaCl",cls:{"s09-a": "right", "s09-check": "done"},t:1.5,note:"A is right: salt is a crystal of ions with no molecules; one Na⁺ for each Cl⁻; the picked pair is one formula unit, a ratio, not a separate particle; NaCl gives the ratio of ions in a formula unit. B (its formula cannot be reduced): being already reduced is not the reason; salt has no molecules to count. C (its molar mass is unknown): its molar mass is 58.44 g/mol; the reason is that salt has no molecules."}
   ]);</script>
 </section>
 
@@ -2006,8 +2044,8 @@ D.sim('pctToFormula',function(host){
   <div class="body">
     <div class="sim" id="s10-sim" data-sim="multipleK" aria-label="A bar for the molar mass of acetic acid and blocks of its empirical formula mass, CH2O; k = 2; every subscript times 2; then glucose."></div>
     <div class="col acc">
-      <div class="card" id="s10-c0" data-label="acetic acid"><p class="tag">Acetic acid</p><p>Acetic acid: empirical formula CH<sub>2</sub>O. Its mass is 30.03&nbsp;g/mol.</p></div>
-      <div class="card" id="s10-c1" data-label="empirical formula mass"><p class="tag">Empirical formula mass</p><p>That is the empirical formula mass: 12.011 + 2&nbsp;×&nbsp;1.008 + 15.999.</p></div>
+      <div class="card" id="s10-c0" data-label="acetic acid"><p class="tag">Acetic acid</p><p>Acetic acid: empirical formula CH<sub>2</sub>O, 30.03&nbsp;g/mol.</p></div>
+      <div class="card" id="s10-c1" data-label="empirical formula mass"><p class="tag">Empirical formula mass</p><p>The mass of CH<sub>2</sub>O: 12.011 + 2&nbsp;×&nbsp;1.008 + 15.999 = 30.03&nbsp;g/mol.</p></div>
       <div class="card" id="s10-pred" data-label="predict"><p class="tag">Predict</p><p>Its molar&nbsp;mass is 60.05&nbsp;g/mol. How many CH<sub>2</sub>O units fit?</p></div>
       <div class="card" id="s10-c2" data-label="fit"><p class="tag">Fit</p><p>Two blocks of 30.03&nbsp;g/mol fill the bar.</p></div>
       <div class="card" id="s10-c3" data-label="divide"><p class="tag">Divide</p><p>k = 60.05&nbsp;÷&nbsp;30.03 = 2.00.</p></div>
@@ -2045,7 +2083,7 @@ D.sim('pctToFormula',function(host){
       <div class="card" id="s11-c0" data-label="benzene"><p class="tag">Benzene</p><p>Benzene: empirical formula CH, 13.02&nbsp;g/mol. Molar mass 78.11&nbsp;g/mol.</p></div>
       <div class="card" id="s11-pred" data-label="predict"><p class="tag">Predict</p><p>Is k about 6, or about 78?</p></div>
       <div class="card" id="s11-c1" data-label="benzene, k"><p class="tag">Benzene, k</p><p>78.11&nbsp;÷&nbsp;13.02 = 6.00. (CH)&nbsp;×&nbsp;6 = C<sub>6</sub>H<sub>6</sub>.</p></div>
-      <div class="card" id="s11-c2" data-label="antifreeze"><p class="tag">Antifreeze</p><p>Antifreeze: CH<sub>3</sub>O is 31.03&nbsp;g/mol, the molar&nbsp;mass 62.07. k = 2.00: C<sub>2</sub>H<sub>6</sub>O<sub>2</sub>.</p></div>
+      <div class="card" id="s11-c2" data-label="antifreeze"><p class="tag">Antifreeze</p><p>Antifreeze: CH<sub>3</sub>O is 31.03&nbsp;g/mol, the molar&nbsp;mass 62.07&nbsp;g/mol. k = 2.00: C<sub>2</sub>H<sub>6</sub>O<sub>2</sub>.</p></div>
       <div class="card" id="s11-c3" data-label="larger ÷ smaller"><p class="tag">Larger ÷ smaller</p><p>Divide the larger mass by the smaller. k is 1 or more.</p></div>
       <div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p>Multiply every subscript by k, not just one.</p></div>
       <div class="card check" id="s11-check" data-label="check">
@@ -2161,11 +2199,11 @@ D.sim('pctToFormula',function(host){
     {timer:90,label:"timer 90 s",t:1.5,note:"Ninety seconds. Students answer in the notebook."},
     {show:"s14-a1",t:0.1,note:"CH: 6 and 6 share 6. Misconception: \"the empirical formula is the formula of the molecule\"."},
     {show:"s14-a2",t:0.15,note:"Water: 2 : 1 cannot be reduced, so its molecular formula is also its empirical formula (k = 1). H₂O₂ reduces to HO (k = 2)."},
-    {show:"s14-a3",t:0.15,note:"Their molar masses: acetylene 26.04 g/mol (k = 2), benzene 78.11 g/mol (k = 6). The percents are the same."}
+    {show:"s14-a3",cue:"slide 15: Extension",t:0.15,note:"Their molar masses: acetylene 26.04 g/mol (k = 2), benzene 78.11 g/mol (k = 6). The percents are the same."}
   ]);</script>
 </section>
 
-<section class="slide t-concept cw" id="s15" data-period="2" data-title="Extension: from percent to formula" data-sec="Extension: percent to formula" data-ref="Reading §5.5.3, Extension">
+<section class="slide t-concept cw" id="s15" data-period="2" data-title="Extension: from percent to formula" data-sec="Extension: percent to formula" data-ref="Reading §5.5.3">
   <h2><span class="ext">Extension:</span> from percent to formula</h2>
   <div class="body">
     <div class="sim" id="s15-sim" data-sim="pctToFormula" aria-label="The finder as a ladder for a gas that ripens fruit: percent by mass, grams in 100 g, moles, divided by the smallest, the empirical formula and k; then a compound of nitrogen and oxygen."></div>
@@ -2199,11 +2237,11 @@ D.sim('pctToFormula',function(host){
     {show:"s15-c5",hide:["s15-c3", "s15-c4", "s15-p2"],stage:"s15-sim:C2H4/k",t:0.25,note:"No: k = 28.05 ÷ 14.03 = 2.00, so the gas is C₂H₄, ethene (slide 10's rule)."},
     {show:"s15-rule",hide:"s15-c5",t:1,note:"Students copy the rule card: percent, grams in 100 g, moles, divide by the smallest, whole numbers."},
     {show:"s15-check",hide:"s15-rule",stage:"s15-sim:NO2/pct",t:1,note:"Hands up for A, B or C. The animation shows the percents only: 30.45% N, 69.55% O."},
-    {show:"s15-ans",stage:"s15-sim:NO2/result",cls:{"s15-a": "right", "s15-check": "done"},t:0.75,note:"A is right: 30.45 ÷ 14.007 = 2.174 mol N; 69.55 ÷ 15.999 = 4.347 mol O; ÷ 2.174: 1 : 2.00, NO₂. B (N₃O₇): that reads the percents as atom counts; change to moles first. C (N₂O): that flips the ratio; O has about twice the moles of N."}
+    {show:"s15-ans",stage:"s15-sim:NO2/result",cls:{"s15-a": "right", "s15-check": "done"},cue:"slide 16: Extension",t:0.75,note:"A is right: 30.45 ÷ 14.007 = 2.174 mol N; 69.55 ÷ 15.999 = 4.347 mol O; ÷ 2.174: 1 : 2.00, NO₂. B (N₃O₇): that reads the percents as atom counts; change to moles first. C (N₂O): that flips the ratio; O has about twice the moles of N."}
   ]);</script>
 </section>
 
-<section class="slide t-concept cw" id="s16" data-period="2" data-title="Extension: moles, not percents" data-sec="Extension: percent to formula" data-ref="Reading §5.5.3, Extension">
+<section class="slide t-concept cw" id="s16" data-period="2" data-title="Extension: moles, not percents" data-sec="Extension: percent to formula" data-ref="Reading §5.5.3">
   <h2><span class="ext">Extension:</span> moles, not percents</h2>
   <div class="body">
     <div class="leftcol"><div class="sim" id="s16-sim" data-sim="pctToFormula" aria-label="The ladder for carbon dioxide, with the wrong division of percents struck; then burning magnesium from lab masses; then a sample of carbon and hydrogen."></div><p class="simcap lbl blk" id="s16-cap" data-zoom="caption">Atom colors show the element, not the charge.</p></div>
@@ -2239,11 +2277,11 @@ D.sim('pctToFormula',function(host){
     {show:"s16-c6",stage:"s16-sim:MgO/result",t:0.25,note:"0.243 ÷ 24.305 = 0.0100 mol Mg; 0.160 ÷ 15.999 = 0.0100 mol O: 1 : 1, MgO."},
     {show:"s16-rule",hide:"s16-c5",t:1,note:"Students copy the rule card: divide moles by moles, never percents by percents."},
     {show:"s16-check",hide:["s16-c6", "s16-rule"],stage:"s16-sim:CH2/moles",t:1,note:"Hands up for A, B or C. The animation shows the moles only: 0.0300 mol C, 0.0600 mol H."},
-    {show:"s16-ans",stage:"s16-sim:CH2/result",cls:{"s16-a": "right", "s16-check": "done"},t:0.75,note:"A is right: divide both by 0.0300: 1 : 2, CH₂. B (C₃H₆): 3 : 6 reduces further, to 1 : 2. C (C₂H): that flips the ratio; there are more moles of H."}
+    {show:"s16-ans",stage:"s16-sim:CH2/result",cls:{"s16-a": "right", "s16-check": "done"},cue:"slide 17: Extension",t:0.75,note:"A is right: divide both by 0.0300: 1 : 2, CH₂. B (C₃H₆): 3 : 6 reduces further, to 1 : 2. C (C₂H): that flips the ratio; there are more moles of H."}
   ]);</script>
 </section>
 
-<section class="slide t-concept cw" id="s17" data-period="2" data-title="Extension: ratios that are not whole" data-sec="Extension: percent to formula" data-ref="Reading §5.5.3, Extension">
+<section class="slide t-concept cw" id="s17" data-period="2" data-title="Extension: ratios that are not whole" data-sec="Extension: percent to formula" data-ref="Reading §5.5.3">
   <h2><span class="ext">Extension:</span> ratios that are not whole</h2>
   <div class="body">
     <div class="leftcol"><div class="sim" id="s17-sim" data-sim="pctToFormula" aria-label="The ladder for hematite: grams in 100 g, moles, divided by the smallest, 1 to 1.50; rounding struck; times 2; then a ratio of 1 to 1.33."></div><p class="simcap lbl blk" id="s17-cap" data-zoom="caption">Atom colors show the element, not the charge.</p></div>
@@ -2273,7 +2311,7 @@ D.sim('pctToFormula',function(host){
     {show:"s17-c4",hide:"s17-c2",t:0.25,note:"Which number: 2 for a half, 4 for a quarter, 3 for a third or two thirds (1.33 or 2.67)."},
     {show:"s17-rule",hide:"s17-c3",t:1,note:"Students copy the rule card."},
     {show:"s17-check",hide:["s17-c4", "s17-rule"],stage:"s17-sim:third/ratio",t:1,note:"Hands up for A, B or C. The animation shows the ratio only: 1 : 1.33."},
-    {show:"s17-ans",stage:"s17-sim:third/times",cls:{"s17-a": "right", "s17-check": "done"},t:1,note:"A is right: 0.33 means thirds; × 3 gives 3 : 4. B (2, giving 2 : 2.66): 2.66 is still not whole; thirds need 3. C (round to 1 : 1): 0.33 is too far from a whole number to round away."}
+    {show:"s17-ans",stage:"s17-sim:third/times",cls:{"s17-a": "right", "s17-check": "done"},cue:"slide 18: Formulas",t:1,note:"A is right: 0.33 means thirds; × 3 gives 3 : 4. B (2, giving 2 : 2.66): 2.66 is still not whole; thirds need 3. C (round to 1 : 1): 0.33 is too far from a whole number to round away."}
   ]);</script>
 </section>
 
@@ -2293,7 +2331,7 @@ D.sim('pctToFormula',function(host){
       <div class="card" id="s18-i2" data-label="I do: k"><p class="tag">I do: k</p><p>180.16&nbsp;÷&nbsp;30.03 = 6.00: C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>. The percents alone gave only CH<sub>2</sub>O.</p></div>
       <div class="card" id="s18-w" data-label="we do"><p class="tag">We do: magnetite</p><p>Magnetite is 72.36% Fe and 27.64% O.</p></div>
       <div class="card" id="s18-w2" data-label="we do: the ratio"><p class="tag">We do: the ratio</p><p>1.296&nbsp;mol Fe, 1.728&nbsp;mol O: 1&nbsp;:&nbsp;1.33.</p></div>
-      <div class="card" id="s18-w3" data-label="we do: × 3"><p class="tag">We do:&nbsp;×&nbsp;3</p><p>× 3: 3&nbsp;:&nbsp;4.00, Fe<sub>3</sub>O<sub>4</sub>. It is ionic: no molecular formula.</p></div>
+      <div class="card" id="s18-w3" data-label="we do: × 3"><p class="tag">We do:&nbsp;×&nbsp;3</p><p>× 3 gives 3&nbsp;:&nbsp;3.99, which is 3&nbsp;:&nbsp;4 within rounding. Fe<sub>3</sub>O<sub>4</sub> is ionic: no molecular formula.</p></div>
       <div class="qrow" id="s18-yq" data-label="you do"><div class="card"><p><b>You do:</b> three problems.</p></div><div class="timer"></div></div>
       <table class="tbl compact yd ydstack" id="s18-yd" data-label="you do table"><tbody>
         <tr><td><span class="yq">1. Octane, C<sub>8</sub>H<sub>18</sub>: empirical formula?</span><span class="slot ya" data-b="s18-a1" data-label="answer 1">C<sub>4</sub>H<sub>9</sub>: divide both by 2. A ratio, not a molecule.</span></td></tr>
@@ -2302,14 +2340,14 @@ D.sim('pctToFormula',function(host){
       </tbody></table>
     </div>
   </div>
-  <aside class="notes">Calculators out. The I do is the driving question again: the percents give CH₂O for all three substances; the molar mass picks glucose. The we do is magnetite from Lesson 5.4's percents (72.36% Fe), the mission "A magnetic iron ore": 72.36 ÷ 55.845 = 1.296 mol Fe, 27.64 ÷ 15.999 = 1.728 mol O, 1.728 ÷ 1.296 = 1.33, × 3: 3 : 4.00, Fe₃O₄; it is ionic, so it has no molecular formula. Row 3 of the you-do is Lesson 5.4's worked example (0.300 g of Mg, 0.496 g of product): oxygen 0.496 − 0.300 = 0.196 g; 0.300 ÷ 24.305 = 0.0123 mol Mg; 0.196 ÷ 15.999 = 0.0123 mol O. Circulate during the timer; look for dividing by any common factor, k upside down, percents divided by percents, rounding 1.33, and (row 3) the subtraction for oxygen forgotten.</aside>
+  <aside class="notes">Calculators out. The I do is the driving question again: the percents give CH₂O for all three substances; the molar mass picks glucose. The we do is magnetite from Lesson 5.4's percents (72.36% Fe), the mission "A magnetic iron ore": 72.36 ÷ 55.845 = 1.296 mol Fe, 27.64 ÷ 15.999 = 1.728 mol O, 1.728 ÷ 1.296 = 1.33; 1.33 × 3 = 3.99, which is 3 : 4 within rounding: Fe₃O₄; it is ionic, so it has no molecular formula. Row 3 of the you-do is Lesson 5.4's worked example (0.300 g of Mg, 0.496 g of product): oxygen 0.496 − 0.300 = 0.196 g; 0.300 ÷ 24.305 = 0.0123 mol Mg; 0.196 ÷ 15.999 = 0.0123 mol O. Circulate during the timer; look for dividing by any common factor, k upside down, percents divided by percents, rounding 1.33, and (row 3) the subtraction for oxygen forgotten.</aside>
   <script>Deck.frames('s18',[
     {show:"s18-steps",stage:"s18-sim:C6H12O6/pct",focus:"s18-steps",t:0.25,note:"The steps of every formula problem: reduce, find k, the extension's ladder, and the check. The ladder shows glucose's percents and its molar mass, 180.16 g/mol."},
     {show:"s18-i",stage:"s18-sim:C6H12O6/formula",focus:"s18-sim",t:0.25,note:"I do: glucose from its percents. Think aloud: 40.00 ÷ 12.011 = 3.330 mol C; 6.71 ÷ 1.008 = 6.657 mol H; 53.28 ÷ 15.999 = 3.330 mol O; divide by 3.330: 1 : 2.00 : 1, CH₂O."},
     {show:"s18-i2",stage:"s18-sim:C6H12O6/k",t:0.25,note:"k = 180.16 ÷ 30.03 = 6.00, so C₆H₁₂O₆. The percents alone gave only CH₂O: formaldehyde and acetic acid have the same."},
     {show:["s18-w", "s18-cap"],hide:["s18-steps", "s18-i", "s18-i2"],stage:"s18-sim:Fe3O4/pct",t:0.25,note:"We do: magnetite, 72.36% Fe and 27.64% O. Students say each step before the press: moles first. Read the caption: atom colors show the element, not the charge."},
     {show:"s18-w2",stage:"s18-sim:Fe3O4/ratio",t:0.25,note:"1.296 mol Fe, 1.728 mol O; divide by 1.296: 1 : 1.33. Ask: round it? No: thirds."},
-    {show:"s18-w3",stage:"s18-sim:Fe3O4/times",t:0.25,note:"× 3: 3 : 4.00, Fe₃O₄. Magnetite is ionic: no molecular formula, no k."},
+    {show:"s18-w3",stage:"s18-sim:Fe3O4/times",t:0.25,note:"× 3: 1 × 3 = 3 and 1.33 × 3 = 3.99, which is 3 : 4 within rounding: Fe₃O₄. Magnetite is ionic: no molecular formula, no k."},
     {show:["s18-yq", "s18-yd"],hide:["s18-w", "s18-w2", "s18-w3"],t:0.2,note:"You do: three problems in the notebook. Read the three rows aloud."},
     {timer:240,label:"timer 4 min",t:4,note:"Four minutes of silent work. Circulate."},
     {show:"s18-a1",t:0.1,note:"Octane, C₈H₁₈: 8 and 18 share 2, so C₄H₉. C₄H₉ is not a stable molecule: an empirical formula is a ratio."},
@@ -2352,9 +2390,9 @@ D.sim('pctToFormula',function(host){
         <div class="card phase" id="s20-read" data-label="read"><p class="big">Read the question. Which number did the student divide by?</p></div>
         <div class="card phase" id="s20-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
         <div class="card phase" id="s20-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
-        <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The student divided by <span class="gap"></span>, but the greatest common factor is <span class="gap"></span>.</li><li>The simplest ratio is <span class="gap"></span>, so the empirical formula is <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>2</span> <span>6</span> <span>1&nbsp;:&nbsp;2&nbsp;:&nbsp;1</span> <span>CH<sub>2</sub>O</span> <span>greatest common factor</span></p></div>
+        <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The student divided by <span class="gap"></span>, but the greatest common factor is <span class="gap"></span>.</li><li>So the empirical formula is <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>2</span> <span>6</span> <span>CH<sub>2</sub>O</span> <span>greatest common factor</span></p></div>
         <div class="card phase" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the division by 2?</li><li>the factor 6?</li><li>CH<sub>2</sub>O?</li></ul></div>
-        <div class="card phase reg" id="s20-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The student divided by 2, but the greatest common factor is 6. The simplest ratio is 1&nbsp;:&nbsp;2&nbsp;:&nbsp;1: CH<sub>2</sub>O.</p></div>
+        <div class="card phase reg" id="s20-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The student divided by 2, but the greatest common factor is 6. So the empirical formula is CH<sub>2</sub>O.</p></div>
       </div>
       <div class="timer"></div>
     </div>
@@ -2380,9 +2418,9 @@ D.sim('pctToFormula',function(host){
         <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. Which mass did the student divide by which?</p></div>
         <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
         <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
-        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The student divided <span class="gap"></span> by <span class="gap"></span>.</li><li>k = <span class="gap"></span> ÷ <span class="gap"></span> = <span class="gap"></span>, so the molecular formula is <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>13.02</span> <span>26.04</span> <span>2</span> <span>C<sub>2</sub>H<sub>2</sub></span> <span>molar&nbsp;mass</span> <span>empirical formula mass</span></p></div>
-        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the upside-down division?</li><li>k = 2?</li><li>C<sub>2</sub>H<sub>2</sub>?</li></ul></div>
-        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The student divided 13.02 by 26.04. k = 26.04&nbsp;÷&nbsp;13.02 = 2, so the molecular formula is C<sub>2</sub>H<sub>2</sub>.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The student divided <span class="gap"></span> by <span class="gap"></span>.</li><li>k = <span class="gap"></span> ÷ <span class="gap"></span> = <span class="gap"></span>, so the molecular formula is <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>13.02</span> <span>26.04</span> <span>2.00</span> <span>C<sub>2</sub>H<sub>2</sub></span> <span>molar&nbsp;mass</span> <span>empirical formula mass</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the upside-down division?</li><li>k = 2.00?</li><li>C<sub>2</sub>H<sub>2</sub>?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The student divided 13.02 by 26.04. k = 26.04&nbsp;÷&nbsp;13.02 = 2.00, so the molecular formula is C<sub>2</sub>H<sub>2</sub>.</p></div>
       </div>
       <div class="timer"></div>
     </div>
@@ -2401,16 +2439,16 @@ D.sim('pctToFormula',function(host){
 <section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 5.5.3, Extension">
   <h2>Checkpoint 3</h2>
   <div class="body">
-    <div class="card prompt reg"><p>A fuel gas gives a ratio of 1 C&nbsp;:&nbsp;2.67 H. A student rounds it to CH<sub>3</sub>. Explain the error.</p></div>
+    <div class="card prompt reg"><p>A fuel gas gives the ratio 1 C&nbsp;:&nbsp;2.67 H. A student rounds it to CH<sub>3</sub>. Explain the error.</p></div>
     <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
     <div class="rt-main">
       <div class="acc">
         <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What fraction is 0.67?</p></div>
         <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
         <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
-        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>2.67 is about <span class="gap"></span>, not a whole number.</li><li>Multiply both by <span class="gap"></span> to get <span class="gap"></span>, so the formula is <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>2⅔</span> <span>thirds</span> <span>3</span> <span>3&nbsp;:&nbsp;8</span> <span>C<sub>3</sub>H<sub>8</sub></span> <span>never round</span></p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>2.67 is about <span class="gap"></span>, not a whole number.</li><li>Multiply both by <span class="gap"></span> to get <span class="gap"></span>, so the empirical formula is <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>2⅔</span> <span>thirds</span> <span>3</span> <span>3&nbsp;:&nbsp;8</span> <span>C<sub>3</sub>H<sub>8</sub></span> <span>never round</span></p></div>
         <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>2.67 is two and two thirds?</li><li>multiply by 3?</li><li>C<sub>3</sub>H<sub>8</sub>?</li></ul></div>
-        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>2.67 is about 2⅔, not a whole number. Multiply both by 3 to get 3&nbsp;:&nbsp;8, so the formula is C<sub>3</sub>H<sub>8</sub>.</p></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>2.67 is about 2⅔, not a whole number. Multiply both by 3 to get 3&nbsp;:&nbsp;8, so the empirical formula is C<sub>3</sub>H<sub>8</sub>.</p></div>
       </div>
       <div class="timer"></div>
     </div>
@@ -2422,7 +2460,7 @@ D.sim('pctToFormula',function(host){
     {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"2.67 is close enough to 3\"."},
     {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
     {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.15,note:"Students tick each criterion they met and fix one line."},
-    {show:"s22-sample",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.15,note:"Compare with the sample. Reading §5.5.3: never round a ratio near 2.67; multiply by 3 for a third or two thirds. The fuel gas is the finder's sample: 81.71% C and 18.29% H; 81.71 ÷ 12.011 = 6.803 mol C, 18.29 ÷ 1.008 = 18.14 mol H; 18.14 ÷ 6.803 = 2.67; × 3 gives 3 : 8.00, C₃H₈ (k = 44.10 ÷ 44.10 = 1)."}
+    {show:"s22-sample",cls:{"s22-r4": "done", "s22-r5": "now"},cue:"slide 23: Predictions",t:0.15,note:"Compare with the sample. Reading §5.5.3: never round a ratio near 2.67; multiply by 3 for a third or two thirds. The fuel gas is the finder's sample: 81.71% C and 18.29% H; 81.71 ÷ 12.011 = 6.803 mol C, 18.29 ÷ 1.008 = 18.14 mol H; 18.14 ÷ 6.803 = 2.67; 2.67 × 3 = 8.01, which is 3 : 8 within rounding: C₃H₈ (k = 44.10 ÷ 44.10 = 1)."}
   ]);</script>
 </section>
 
@@ -2499,7 +2537,7 @@ D.sim('pctToFormula',function(host){
       <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: the finder's ladder"><use href="#ic-ladder"/></svg><b>From percent to formula</b><span>4 cases</span></div>
       <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: a crucible"><use href="#ic-crucible"/></svg><b>From lab masses</b><span>4 cases</span></div>
     </div>
-    <div class="card"><p class="big">Then open the case file. Checking a fertilizer label.</p></div>
+    <div class="card"><p class="big">Then open the case file: Checking a fertilizer label. It uses every lesson in this unit.</p></div>
   </div>
   <aside class="notes">Missions for Lesson 5.5: Empirical formulas (4 cases), Finding the multiple (4 cases), From percent to formula (4 cases), From lab masses (4 cases). Then the case file, which uses every lesson in this unit: Checking a fertilizer label.</aside>
   <script>Deck.frames('s25',[
