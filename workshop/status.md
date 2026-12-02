@@ -1,3 +1,3 @@
-turn: teacher
-step: final
-waiting_for: the teacher says "merge" on the 5.3 pull request (main merged in and reconciled; FINAL.md, "Merge state")
+turn: done
+step: merged
+waiting_for: nothing; pull request 5 merged into main on the teacher's "merge it" (deck 5.3 published, its Slides link on). The next workshop starts from the teacher's start message.
