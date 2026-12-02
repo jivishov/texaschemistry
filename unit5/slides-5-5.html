@@ -1729,13 +1729,13 @@ D.sim('pctToFormula',function(host){
     fade(g,p.k,()=>{const t=C.molar+' ÷ '+C.empMass+' = '+C.kq+': '+mk(C.kf)+(key==='C2H4'?', ethene':'');say(g,t,Rm.x0,y.k,40);last.lines.push(uni(t));
       if(key==='C6H12O6'){chip(g,'the percents alone give only CH_2O',Rm.x0,y.kc,ink,{px:36,align:'left'});last.chips.push('the percents alone give only CH₂O')}});
   }
-  /* the sub-units enclose what they draw (brief 01a item 3). Where a line that spans the ladder stands inside an element column's
-     strip (the struck percent division of CO2, the oxygen subtraction of the two lab runs), holding it would widen that column past
-     its own strip (by 40 px or more), on slide 16 to the whole ladder: there the rows are the units, and the discs make the row
-     "the elements" (RULES 4: each row or column) */
+  /* the sub-units enclose what they draw (brief 01a item 3). Where a line that spans the ladder stands inside the element columns'
+     strip (the struck percent division of CO2 once the moles are under it, the oxygen subtraction of the two lab runs), holding it
+     would widen the first column far past its own strip, on slide 16 to the whole ladder: there the rows are the units, and the
+     discs make the row "the elements" (RULES 4: each row or column) */
   function pUnits(p,I,raw){const B=drawn(draw,p,I),U=enclose(raw,B),P=PRUN[p.run];if(!P.els)return U;
-    const R=room(host,I),G=geo(null,p.run,R),cols=U.filter(u=>/ column$/.test(u.label));
-    if(!cols.some(u=>u.w>G.cw+40))return U;
+    const R=room(host,I),G=geo(null,p.run,R);
+    if(!(p.ox>.5||p.wrong>.5&&p.moles>.5))return U;
     const i=U.findIndex(u=>/ column$/.test(u.label)),E=enclose([unit(R.x0,G.y.disc-42,R.x1-R.x0,84,'the elements')],B);
     return U.slice(0,i).concat(E,U.slice(i).filter(u=>!/ column$/.test(u.label)))}
   return D.canvasSim(host,{stages:keys,params,dur:700,draw,
