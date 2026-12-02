@@ -1,3 +1,3 @@
-turn: implementer
-step: 01a
-waiting_for: reports/01a-fixes-5-5.md (brief 01a: slide 9 order, printed products, zoom sub-units, extension footers, wording; in-session agent, high effort)
+turn: teacher
+step: 02
+waiting_for: the teacher's review of deck 5.5 (accepted after fix 01a; deck and sheets sent); remarks become part of brief 02 (final: blueprint numbers, zoom grouping F7, zoomed footer F8, dark theme, zoom matrix, README, handoff, FINAL.md)

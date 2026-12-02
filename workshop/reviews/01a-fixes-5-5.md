@@ -54,7 +54,22 @@ Step: 01a · Report: `reports/01a-fixes-5-5.md` (in-session agent run of brief 0
 2. Slide 9 f3 shows the ethanol card beside the rule card: accepted. The two do not touch, the layout audit passes, and the check frame clears both.
 
 ## Audit re-run
-<!-- filled from the orchestrator's re-run -->
+Light theme, the orchestrator's run (337 s), identical to the report:
+
+| Audit | Result |
+|---|---|
+| walk | 179 states, max empty 25% |
+| keys | 48 checks |
+| readability | PASS |
+| extras | PASS |
+| chem | 319 checks |
+| timing | 43.25 / 41.5 min |
+| supgap | 150 pairs |
+| click | 51 assertions |
+| layout | 179 frames, 26 option lists (11 stacked, 15 in a row), 0 clipped, **overlap: 0 intersections on 0 frames, no baseline**, 5,627 boxes, 44 spheres scenes, 12 of 12 animations instrumented |
+| xcheck | 45 of 58; the same 13 old-blueprint rows as review 01 (F6) |
+
+The zoom audit with the new zoomparts assertions was not re-run here. The report's numbers (1,019 zoomed states, min fill 62%; 461 sub-units, 0 cut, 0 outside) were checked against zoomparts sheet 6 and three zoomed frames regenerated here.
 
 ## Next
 Commit the implementer's 01a files and this review, push, and send the deck and its sheets to the teacher for the review round. Brief 02 (final) carries:
