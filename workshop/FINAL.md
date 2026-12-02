@@ -9,7 +9,7 @@ Workshop on branch `claude/vigilant-goldberg-8ysgg5` over `main` (a2a7414), in-s
 - `unit5/old-slides/slides-5-4.html`: the rejected deck, byte for byte (`7e89c6bbf7f0841adcb502fb86402164`), named on the last line of `unit5/old-slides/README.md`; never read.
 - `tools/slides-kit/registry.json`: the 5.4 entry (built). README: 5.4 wherever 5.1 is listed. `docs/handoff-5-4.md`: timers, animations and stages, the color code with 5.4's additions, slide 13's science, limitations, blueprint form.
 - Reference decks unchanged throughout: `unit4/slides-4-1.html` `ebd342f1ee0e11c47157141cf3b2a59b`, `unit4/slides-4-2.html` `c3fa219a806963f9a66c3baf643153f4`, `unit5/slides-5-1.html` `f5bdd830591d8d23583af5409ad4dc98`. No shared part, audit, `build.py` or `suite.py` changed.
-- Workshop record: `ASSIGNMENT.md`, `lessons/5-4.md`, `plan/5-4.md` (revision 3), briefs 01, 01a, 02 with their reports and reviews, `log.md`, `artifacts/01`, `/01a`, `/02` (the final sheets in both themes are in `artifacts/02/sheets/`).
+- Workshop record: `ASSIGNMENT.md`, `lessons/5-4.md`, `plan/5-4.md` (revision 3), briefs 01, 01a, 02 with their reports and reviews, `log.md`. The step artifacts (`artifacts/01`, `/01a`, `/02`, with the final sheets in both themes in `artifacts/02/sheets/`) were removed before the merge and stay in the branch history at 01fc27e.
 
 ## Suite summary (final deck `adb1eab7…`, both themes, zoom matrix on)
 `suite.py 5 4 --theme both --matrix`: **23 of 23 PASS** (walk 183 states per theme; back 183 forward and 183 back; fonts in both themes (dark in the dark-first run); keys 48; readability; print 27 slides, 13 pages; render3d; extras; chem 192; timing 45.75 and 42.5 min; supgap 30; zoom 1,021 zoomed states per theme, min fill 64%; **zoom matrix 12 of 12 viewport and scale combinations per theme, 4,500 states each, 0 fails**; click 12 checks, 3 Predict-now, 59 assertions; layout 0 intersections in both themes with no baseline, 4,960 boxes, 15 of 15 canvases instrumented; xcheck 70 of 70; contact and zoom sheets in both themes). The dark theme passed 17 of 17 before any change, so no part changed for it. Bench: scratch-check 389 of 389. The orchestrator rebuilt the deck (same md5), re-ran walk and xcheck on the new blueprint, and read the slide 13 and 25 frames and the dark sheets.
@@ -36,14 +36,7 @@ Workshop on branch `claude/vigilant-goldberg-8ysgg5` over `main` (a2a7414), in-s
 7. **Dark-theme particle violet** is set in the lesson's own `css-54`, as 5.1 does. A kit round can move it to the shared head and re-audit every deck.
 
 ## Left for later (not in this branch)
-- Pull request https://github.com/jivishov/texaschemistry/pull/3, the 5.2 workshop on branch `claude/blissful-faraday-u7wex6`, is open. It touches the same few files as this branch:
-  - `tools/slides-kit/registry.json` (one entry each);
-  - the last line of `unit5/old-slides/README.md`;
-  - `workshop/ASSIGNMENT.md`, `status.md`, `log.md` and `FINAL.md`;
-  - `unit5/blueprint.html`, in different sections (`l52` and `l54`);
-  - the kit README, if its last step edits it.
-
-  Whichever pull request merges second needs those files reconciled by hand. No shared part differs.
+- Main moved while this workshop ran: decks 5.2 and 5.3 were merged (pull requests 3 and 5, main at 4f0b868). This branch merged main and reconciled the shared files: the registry (each entry equal to its source), the kit README, `unit5/old-slides/README.md`, and the blueprint's matrix rows. All six registered decks rebuild byte-identical, and xcheck passes for 5.1 to 5.4 on the merged blueprint.
 - Kit-round items. None of them blocks this deck.
   - The extras audit on a scratch bench needs its own bench configuration.
   - The overlap instrumentation does not record canvas strokes.
@@ -55,4 +48,6 @@ Workshop on branch `claude/vigilant-goldberg-8ysgg5` over `main` (a2a7414), in-s
 ## Merge instruction
 1. The teacher says **"merge"**, or asks for changes first. A change reopens a fix brief.
 2. On "merge", the implementer makes one last commit on `claude/vigilant-goldberg-8ysgg5` that removes `workshop/artifacts/`. There are no brief images, and nothing else changes. The orchestrator pushes it.
-3. The teacher merges pull request 4 into `main`, or says "commit and push" and merges later. If pull request 3 merged first, the orchestrator first reconciles the files listed above, on the teacher's word. Nobody but the teacher merges or pushes to `main`.
+3. The teacher merges pull request 4 into `main`, or says "commit and push" and merges later. Nobody but the teacher merges or pushes to `main`.
+
+**Done 2026-12-02.** The teacher said "check for conflicts and merge 5.4 into main if safe". Main was merged into this branch and reconciled (above), `workshop/artifacts/` was removed, the 5.4 Slides link on the Unit 5 page was switched on, and pull request 4 was merged on the teacher's word.
