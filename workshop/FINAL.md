@@ -1,37 +1,53 @@
-# FINAL: Unit 5, Lesson 5.3 deck (Converting mass, moles and particles)
+# FINAL: Unit 5, Lesson 5.4 deck (Percent composition)
 
-Workshop branch `ccr-e6d1acdf-l1b2cm` over `main` (a2a7414), in-session lean mode, run per `workshop/ORCHESTRATOR.md`. No pull request is open yet (ASSIGNMENT judgment call 2). Turn: **teacher**.
+Workshop on branch `claude/vigilant-goldberg-8ysgg5` over `main` (a2a7414), in-session lean mode, run per `workshop/ORCHESTRATOR.md`. Pull request: https://github.com/jivishov/texaschemistry/pull/4 (draft, to `main`). Turn: **teacher**.
 
 ## What is on the branch
-- `unit5/slides-5-3.html`: 25 slides, 179 frames, 10 graded checks (slides 6, 7, 8, 9, 10, 11, 14, 15, 16, 17), 3 Predict-now questions, period 1 slides 1 to 12 (39.5 min), period 2 slides 13 to 25 (46.75 min). Built by `python3 tools/slides-kit/build.py 5 3`, never hand-edited. **md5 `44876806ce72dfde1cc9639f00d621d2` (281,102 bytes, 2,560 lines)**, reproduced by the orchestrator's own build.
-- `tools/slides-kit/parts/lessons/5-3/`: six animations in `sims.html` (`nickelChain`, `convMap`, `diamondStone`, `calcKeys`, `sizeLine`, `atomCount`), the deck generator `gen_slides.py`, `budget.json`, `chem.js` (346 checks, with the 12 px panel-margin assertion), `zoomchecks.js`, `css.css` (`css-53`, with the dark-theme particle violet), the bench `gen_scratch.py` and `scratch-check.js` (557 assertions).
-- `unit5/blueprint.html`: the 5.3 numbers only (the deck line, three Slides cells, the 5.3 parts of two matrix rows; six lines). md5 `6d83b925afd23ae20e049d4fc252458b`.
-- `unit5/old-slides/slides-5-3.html`: the rejected deck, moved byte for byte, never read; the README's last line names the active decks.
-- Reference decks unchanged throughout: `unit4/slides-4-1.html` `ebd342f1ee0e11c47157141cf3b2a59b`, `unit4/slides-4-2.html` `c3fa219a806963f9a66c3baf643153f4`, `unit5/slides-5-1.html` `f5bdd830591d8d23583af5409ad4dc98`. No shared part changed.
-- Kit: `registry.json` with 5.3 built, `README.md` lines for 5.3, `docs/handoff-5-3.md`.
-- Workshop record: `ASSIGNMENT.md`, `lessons/5-3.md`, `plan/5-3.md` (revision 2), briefs 01, 01a (with the teacher's screenshots under `briefs/01a/`), 02, their reports and reviews, `log.md`, `artifacts/01`, `/01a`, `/02` (the final sheets in both themes are in `artifacts/02/sheets/`).
+- `unit5/slides-5-4.html`: 27 slides, 183 frames, 12 graded checks (slides 6 to 13 and 16 to 19), 3 Predict-now questions, period 1 slides 1 to 14 (45.75 min), period 2 slides 15 to 27 (42.5 min). Built by `python3 tools/slides-kit/build.py 5 4`, never hand-edited. **md5 `adb1eab7fade3e6f2f0b30fe42d89e43` (272,338 bytes, 2,554 lines)**, reproduced by the orchestrator's own rebuild.
+- `tools/slides-kit/parts/lessons/5-4/`: seven animations (71 stages) in `sims.html`, the deck generator `gen_slides.py`, `budget.json`, `chem.js` (192 checks), `zoomchecks.js`, `css.css` (`css-54`, with the dark-theme particle violet copied from `css-51`), the bench `gen_scratch.py` and `scratch-check.js` (389 assertions).
+- `unit5/blueprint.html`: the 5.4 numbers only (deck line, three Slides cells, the C.8(C) matrix cell; 5 lines, nothing in `l52`). md5 `aac7d72ce0b18346d9c154b2b5834a75`.
+- `unit5/old-slides/slides-5-4.html`: the rejected deck, byte for byte (`7e89c6bbf7f0841adcb502fb86402164`), named on the last line of `unit5/old-slides/README.md`; never read.
+- `tools/slides-kit/registry.json`: the 5.4 entry (built). README: 5.4 wherever 5.1 is listed. `docs/handoff-5-4.md`: timers, animations and stages, the color code with 5.4's additions, slide 13's science, limitations, blueprint form.
+- Reference decks unchanged throughout: `unit4/slides-4-1.html` `ebd342f1ee0e11c47157141cf3b2a59b`, `unit4/slides-4-2.html` `c3fa219a806963f9a66c3baf643153f4`, `unit5/slides-5-1.html` `f5bdd830591d8d23583af5409ad4dc98`. No shared part, audit, `build.py` or `suite.py` changed.
+- Workshop record: `ASSIGNMENT.md`, `lessons/5-4.md`, `plan/5-4.md` (revision 3), briefs 01, 01a, 02 with their reports and reviews, `log.md`. The step artifacts (`artifacts/01`, `/01a`, `/02`, with the final sheets in both themes in `artifacts/02/sheets/`) were removed before the merge and stay in the branch history at 01fc27e.
 
-## Suite summary (final deck `44876806…`)
-`suite.py 5 3 --theme both --matrix`: **23 of 23 PASS** (walk 179 states in both themes, max empty 22%; back; fonts; keys 48; readability; print; render3d; extras; chem 346; timing 39.5 and 46.75 min; supgap; zoom 1,257 zoomed states, min fill 63%, matrix 12 of 12 cells per theme with 415 zoomed states each and 0 fails; click 10 checks, 3 Predict-now, 51 assertions; layout 0 intersections in both themes with no baseline; xcheck 75 of 75; contact and zoom sheets in both themes). Bench: 6 of 6 audits, scratch-check 557 of 557. 5.1's xcheck after the blueprint change: 60 of 60. The orchestrator re-ran walk, xcheck (5.3 and 5.1), chem and readability on the final bytes: identical results.
+## Suite summary (final deck `adb1eab7…`, both themes, zoom matrix on)
+`suite.py 5 4 --theme both --matrix`: **23 of 23 PASS** (walk 183 states per theme; back 183 forward and 183 back; fonts in both themes (dark in the dark-first run); keys 48; readability; print 27 slides, 13 pages; render3d; extras; chem 192; timing 45.75 and 42.5 min; supgap 30; zoom 1,021 zoomed states per theme, min fill 64%; **zoom matrix 12 of 12 viewport and scale combinations per theme, 4,500 states each, 0 fails**; click 12 checks, 3 Predict-now, 59 assertions; layout 0 intersections in both themes with no baseline, 4,960 boxes, 15 of 15 canvases instrumented; xcheck 70 of 70; contact and zoom sheets in both themes). The dark theme passed 17 of 17 before any change, so no part changed for it. Bench: scratch-check 389 of 389. The orchestrator rebuilt the deck (same md5), re-ran walk and xcheck on the new blueprint, and read the slide 13 and 25 frames and the dark sheets.
 
 ## Judgment calls for the teacher (all made; say the word to change any)
-1. **Hook**: count by the roll (5.1's bag of nickels, 200.0 g rolls of 40), the roll as the middle stop, as the mole is.
-2. **Slide 7** splits 46/54 (RULES 3 names 52/48 or 58/42) so the three setup options keep their stacked fractions on one line at 36 px.
-3. **The diamond cell** at an angle (the teacher's choice B): six back atoms' "C" partly hidden by nearer spheres; every front "C" fully visible.
-4. **The cell's edge bar** ends about 4 px above the panel's bottom border (inside it). Say "fix the bar" for a short round that moves it beside a vertical edge and extends the margin check to lines.
-5. **Wording tightened** on slides 14 and 15 and in the checkpoints for the 35-word frame budget; meaning and numbers unchanged.
-6. **Dark theme**: particles violet `#cc99ff` by a rule in the lesson's own CSS, as 5.1 does.
+1. **Slide 13, made scientifically valid on your request** (plan revision 3).
+   - Every per-tonne line says "pure mineral" and "holds" ("Per tonne of pure mineral: 699.4 kg of iron against 723.6 kg.").
+   - Iron(II) oxide is a black powder in a lab dish with the chip "lab compound", never an ore. Wüstite and Fe₁₋ₓO appear in the notes only.
+   - The real-ore stage says "Real ore has rock in it too. It holds less iron than the pure mineral."
+   - The rule card is limited to pure compounds.
+   - The check targets "3 Fe atoms against 2 means 1.5 times the iron" (answer: about 3% more).
+   - Say "two ores only" to drop FeO from the slide.
+2. **27 slides, not the blueprint's 21.** Three objectives in RULES 6's shape give 27. Period 1 ends after 5.4.2 on the one-picture summary; period 2 is the laboratory objective, the mixed practice and the routines. The blueprint's numbers now point at this deck.
+3. **The Honors hydrate** (CuSO₄·5H₂O, 36.08% water) lives in slide 16's notes, never on screen, and the blueprint says "with the Honors hydrate at 16". Say "an Honors slide" to put it on screen.
+4. **Values the reading does not print** are computed from its data and asserted by `chem.js`:
+   - 357.4 g, the wrong division on slide 11;
+   - 777.3 kg, FeO per tonne;
+   - 723.6 g and 699.4 g per kilogram, the exit ticket;
+   - 36.35% and 63.64%, checkpoint 1;
+   - "nearly 16 times";
+   - the crucible model's runs.
+5. **Check wording cut to the 35-word gate** on slides 8, 10, 13, 18 and 19 (review 01, deviation 1). Every stem asks the same question, and every wrong option keeps its misconception.
+6. **Atom trays draw every atom the same size**, captioned "atoms, counted (not to scale)": the tray is a count, and mass is shown only by the chips and bars. The ball-and-stick H₂O and NH₃ keep 5.1's sizes.
+7. **Dark-theme particle violet** is set in the lesson's own `css-54`, as 5.1 does. A kit round can move it to the shared head and re-audit every deck.
 
 ## Left for later (not in this branch)
-- Pull request https://github.com/jivishov/texaschemistry/pull/3 (the 5.2 workshop) runs from the same main. Whichever merges second reconciles by hand: the `workshop/` record, `registry.json`, the kit README, `unit5/old-slides/README.md` and one blueprint line (the "C.8(A) molar mass and grams" row holds both the "Deck 5.2" and the "Deck 5.3" part).
-- Kit round: `suite.py --only xcheck` on a fresh folder crashes instead of running or requiring the walk; the 250 × 130 px zoom-unit minimum shows cut pieces of neighbouring labels; the `.zflow` dependency in lesson CSS; tables zoomed by column only; the panel-margin assertion could move into the layout audit for every deck.
-- `unit5/blueprint.html` sections `l52`, `l54`, `l55` keep their old deck lines for their own workshops.
-
-## Merge state (2026-12-02)
-- Pull request 3 (deck 5.2) merged into `main` at 22:26 UTC on 2026-12-01; on the teacher's go-ahead this branch then: removed `workshop/artifacts/` and the brief 01a screenshots; merged `main` (2683411); reconciled the shared files so they hold both decks (`registry.json` with every entry equal to its source branch, the kit README, `unit5/old-slides/README.md`, the blueprint row "C.8(A) molar mass and grams" with "Deck 5.2, slides 6 to 13, 15 to 19; Deck 5.3, slides 6 to 10, 18"); kept 5.3's `workshop/` record (5.2's step files stay in main's history at 2683411; `lessons/` and `plan/` keep both lessons; `log.md` keeps both workshops' lines); switched on the 5.3 Slides link in `unit5/index.html` (one line, CRLF kept).
-- Verified after the merge: `build.py` reproduces all five registered decks byte-identical to their committed files (4.1 ebd342f1…, 4.2 c3fa219a…, 5.1 f5bdd830…, 5.2 6e65af0f…, as on `main`; 5.3 44876806…); xcheck on the merged blueprint: 5.1 60 of 60, 5.2 53 of 53 (after a light walk, 181 states, PASS), 5.3 75 of 75; no conflict markers in the tree; every resolved file keeps its line endings.
+- Main moved while this workshop ran: decks 5.2 and 5.3 were merged (pull requests 3 and 5, main at 4f0b868). This branch merged main and reconciled the shared files: the registry (each entry equal to its source), the kit README, `unit5/old-slides/README.md`, and the blueprint's matrix rows. All six registered decks rebuild byte-identical, and xcheck passes for 5.1 to 5.4 on the merged blueprint.
+- Kit-round items. None of them blocks this deck.
+  - The extras audit on a scratch bench needs its own bench configuration.
+  - The overlap instrumentation does not record canvas strokes.
+  - Slide 14's summary table zooms by column, not by row; this is a runtime limit.
+  - The shared CPK carbon `#50565c` reads 2.24:1 on the dark animation panel. It is mitigated by an outline and its symbol.
+  - Iron brown and oxygen red are distinguished by hue and labels, not by luminance (1.01:1).
+- 5.1's open kit items stand: the ✓ badge pseudo-element above row options, and the stage time of a live first stage.
 
 ## Merge instruction
-1. The teacher says **"merge"** (or "fix the bar" first, which reopens a short fix brief).
-2. On "merge", one last commit on the workshop branch removes `workshop/artifacts/` and `workshop/briefs/01a/` (the screenshots) and switches on the 5.3 Slides link in `unit5/index.html`, as main did for 5.1; nothing else changes.
-3. The orchestrator opens a pull request from `ccr-e6d1acdf-l1b2cm` to `main` titled "Workshop: unit 5 deck 5.3" on the teacher's word, and the teacher merges it (or tells the orchestrator to). Nobody pushes to `main` directly.
+1. The teacher says **"merge"**, or asks for changes first. A change reopens a fix brief.
+2. On "merge", the implementer makes one last commit on `claude/vigilant-goldberg-8ysgg5` that removes `workshop/artifacts/`. There are no brief images, and nothing else changes. The orchestrator pushes it.
+3. The teacher merges pull request 4 into `main`, or says "commit and push" and merges later. Nobody but the teacher merges or pushes to `main`.
+
+**Done 2026-12-02.** The teacher said "check for conflicts and merge 5.4 into main if safe". Main was merged into this branch and reconciled (above), `workshop/artifacts/` was removed, the 5.4 Slides link on the Unit 5 page was switched on, and pull request 4 was merged on the teacher's word.
