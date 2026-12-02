@@ -1,3 +1,3 @@
-turn: teacher
+turn: implementer
 step: 01a
-waiting_for: the teacher's go on briefs/01a-fixes-5-5.md and any remarks on the step-01 deck to fold into it (review 01: fix round; deck and sheets sent for an early look)
+waiting_for: reports/01a-fixes-5-5.md (brief 01a: slide 9 order, printed products, zoom sub-units, extension footers, wording; in-session agent, high effort)
