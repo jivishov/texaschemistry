@@ -6,6 +6,8 @@
 // pair; the painter's smallest label (36 px or more) and smallest shape (60 px or more) per stage; the 12 px panel margin; at least one
 // zoom sub-unit per stage; no canvas text cut at an edge; no number drawn by beadBags but counts; check subjects without their answer;
 // the turn rule with motion on; no console errors.
+// Brief 02 item 1f: the bar model of multipleK on every stage and side column (facts.js barModel, the same rule chem.js asserts on the
+// deck) and the bar label and block text at 4.5:1 or more against their fills in both themes.
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/5-5/scratch-check.js
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),F=require('./facts');
 const {M2,M3,pct,emp,uni,divOk,molCheck,PANEL55}=F;
@@ -17,7 +19,8 @@ const eq=F.eq;
   const seen={},shares=[],modes=[];
   const at=async(sim,stage,f)=>{const x=list.find(r=>r.sim===sim&&r.stage===stage);if(!x)return {meta:{missing:true}};seen[sim+':'+stage]=1;
     return page.evaluate(([i,id,f])=>{Deck.go(i,f||0);const m=Deck.sims[id],B=m.host.__boxes||{labels:[],shapes:[]};
-      return {meta:m.meta(),minFont:m.minFont,out:m.outText,units:(m.units&&m.units()||[]).length,labels:B.labels.map(l=>l.text),panel:window.__panel55(id),live:!!m.host.__live}},[x.i,x.host,f])};
+      const bx=m.host.dataset.sim==='multipleK'?{labels:B.labels.map(l=>({text:l.text,x0:l.x0,y0:l.y0,x1:l.x1,y1:l.y1})),shapes:B.shapes.map(q=>({kind:q.kind,x0:q.x0,y0:q.y0,x1:q.x1,y1:q.y1})),units:(m.units&&m.units()||[]).map(u=>({label:u.label,x:u.x,y:u.y,w:u.w,h:u.h}))}:null;
+      return {meta:m.meta(),minFont:m.minFont,out:m.outText,units:(m.units&&m.units()||[]).length,labels:B.labels.map(l=>l.text),panel:window.__panel55(id),live:!!m.host.__live,boxes:bx}},[x.i,x.host,f])};
   /* every stage (and every second frame): floors, sub-units, the edge, the 12 px panel margin */
   for(const r of list)for(let f=0;f<r.nf;f++){const v=await at(r.sim,r.stage,f),m=v.meta,key=r.sim+':'+r.stage+(f?' (side column)':'');
     ok(`${key}: labels at 36 px or more (painter minFont ${v.minFont})`,v.minFont>=36);
@@ -27,7 +30,14 @@ const eq=F.eq;
     ok(`${key}: every label and shape 12 px or more inside the panel's border (closest ${v.panel.min} px${v.panel.worst?', '+v.panel.worst:''})`,v.panel.min!=null&&v.panel.min>=12,v.panel);
     if(r.sim==='beadBags')ok(`${key}: no number drawn but counts (meta and instrumented labels)`,m.onlyCounts&&!m.massDrawn&&v.labels.filter(t=>/\d/.test(t)).every(t=>['bag 1','bag 2','bag 3','1 set','2 sets','6 sets','1 black : 2 white : 1 red','six of bag 1'].includes(t)),v.labels.filter(t=>/\d/.test(t)));
     (m.mols||[]).concat(m.model?[m.model]:[]).forEach(x=>{if(!shares.some(s=>s.key===x.key))shares.push({key:x.key,still:x.still,start:x.start,size:x.size,turn:x.turn,rock:x.rock,minDisc:x.minDisc,minInk:x.minInk,minDiam:x.minDiam,shares:x.shares});
-      modes.push({stage:key,key:x.key,mode:x.mode,diam:x.diam});ok(`${key} ${x.key}: the reading's coordinates, bonds and start view; Cordero radii (carbon by bonds); 60 px spheres; a quarter of every disc and symbol in sight`,!molCheck(x).length,molCheck(x))})}
+      modes.push({stage:key,key:x.key,mode:x.mode,diam:x.diam});ok(`${key} ${x.key}: the reading's coordinates, bonds and start view; Cordero radii (carbon by bonds); 60 px spheres; a quarter of every disc and symbol in sight`,!molCheck(x).length,molCheck(x))});
+    if(r.sim==='multipleK'){const e=F.barModel(m,v.boxes,v.boxes&&v.boxes.units);ok(`${key}: the bar model (brief 02 item 1): the label inside the bar (beside acetylene's), the blocks under it, aligned, k of them ending at its end, one on a given stage, the label line under them, one unit "the bar and the blocks" holding them (CH/two: its own units)`,!e.length,e)}}
+  /* brief 02 item 1f: the bar label and the block text against their fills in both themes, every multipleK stage and side column */
+  for(const th of ['light','dark']){const lo={bar:Infinity,block:Infinity};
+    for(const r of list.filter(x=>x.sim==='multipleK'))for(let f=0;f<r.nf;f++){const bm=await page.evaluate(([i,id,f,th])=>{if(document.documentElement.dataset.theme!==th)Deck.theme(th);Deck.go(i,f);return Deck.sims[id].meta().barModel},[r.i,r.host,f,th]);
+      (bm?bm.bars:[]).forEach(b=>{lo.bar=Math.min(lo.bar,F.contrast(b.ink,b.fill))});(bm?bm.blocks:[]).filter(q=>q.text).forEach(q=>{lo.block=Math.min(lo.block,F.contrast(q.ink,q.fill))})}
+    ok(`${th} theme: the bar label (lowest ${lo.bar.toFixed(2)}:1) and the block text (lowest ${lo.block.toFixed(2)}:1) 4.5:1 or more against their fills on every multipleK stage`,lo.bar>=4.5&&lo.block>=4.5&&isFinite(lo.bar)&&isFinite(lo.block),lo)}
+  await page.evaluate(()=>Deck.theme('light'));
   let m,v;
   /* the per-stage facts of section 4 (facts.js STAGES; chem.js asserts the same on the deck) */
   for(const [sim,stage,fn] of F.STAGES){m=(await at(sim,stage)).meta;const [n,p,i]=fn(m);ok(n,p,i)}

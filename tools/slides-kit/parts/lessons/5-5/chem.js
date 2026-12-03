@@ -11,6 +11,10 @@
 // Brief 01a: slide 9's new order by name (item 1); every printed product "a × n = b" (and "= b ≈ w") and sum reproduced from its
 // printed factors, canvas products from the painter's own records included (item 2); the footer's left text one line high on every
 // frame (item 4); the wording repairs of item 5.
+// Brief 02: the bar model of multipleK on every frame that shows it (item 1f; facts.js barModel: the label "molar mass · M g/mol"
+// inside the bar, or beside acetylene's short bar clear of its k chip; the blocks under the bar, aligned, k of them ending at its
+// right end; one block on a given stage; the label line under the blocks), the bar label and block text at 4.5:1 or more in both
+// themes, the text of the three new icons 34 px or more at 1600 x 900 (item 1e), and the footers of item 3.
 // Run by suite.py (DECK and OUT from the environment).
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path');
 const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles,K,fix,qd,Q}=F;
@@ -21,9 +25,10 @@ const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles
   const map=await page.evaluate(()=>Deck.slides.map((S,s)=>{const h=S.el.querySelector('.sim[data-sim]');if(!h)return null;let cur=null;
     return {s,sid:S.id,host:h.id,sim:h.dataset.sim,stages:S.frames.map(fr=>{fr.stage.forEach(x=>{if(x.sim===h.id)cur=x.s});return cur})}}).filter(Boolean));
   const visit=(s,f,host)=>page.evaluate(([s,f,host])=>{Deck.go(s,f);const m=Deck.sims[host],B=m.host.__boxes||{labels:[],shapes:[]};
-    return {meta:m.meta(),stage:m.get(),minFont:m.minFont,out:m.outText,units:(m.units&&m.units()||[]).length,labels:B.labels.map(l=>l.text),panel:window.__panel55(host),live:!!m.host.__live}},[s,f,host]);
+    const bx=m.host.dataset.sim==='multipleK'?{labels:B.labels.map(l=>({text:l.text,x0:l.x0,y0:l.y0,x1:l.x1,y1:l.y1})),shapes:B.shapes.map(q=>({kind:q.kind,x0:q.x0,y0:q.y0,x1:q.x1,y1:q.y1})),units:(m.units&&m.units()||[]).map(u=>({label:u.label,x:u.x,y:u.y,w:u.w,h:u.h}))}:null;
+    return {meta:m.meta(),stage:m.get(),minFont:m.minFont,out:m.outText,units:(m.units&&m.units()||[]).length,labels:B.labels.map(l=>l.text),panel:window.__panel55(host),live:!!m.host.__live,boxes:bx}},[s,f,host]);
   /* 1. every frame that shows an animation: floors, edge, margin, sub-units, the molecules; the hook's numbers */
-  const models={},modes=[],labelsAll=new Set();let frames=0;
+  const models={},modes=[],labelsAll=new Set(),mkFrames=[];let frames=0;
   for(const r of map)for(let f=0;f<r.stages.length;f++){if(!r.stages[f])continue;const v=await visit(r.s,f,r.host),m=v.meta,key=`slide ${r.s+1} frame ${f} (${r.sim} ${v.stage})`;frames++;
     v.labels.forEach(t=>labelsAll.add(t));
     const bad=[];if(!(v.minFont>=36))bad.push('label '+v.minFont+' px');if(!(m.minShape>=60))bad.push('shape '+m.minShape+' px');if(v.out)bad.push(v.out+' texts cut');
@@ -31,9 +36,18 @@ const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles
     if(r.sim==='beadBags'&&!(m.onlyCounts&&!m.massDrawn&&v.labels.filter(t=>/\d/.test(t)).every(t=>['bag 1','bag 2','bag 3','1 set','2 sets','6 sets','1 black : 2 white : 1 red','six of bag 1'].includes(t))))bad.push('a number other than a count: '+v.labels.filter(t=>/\d/.test(t)).join(' | '));
     (m.mols||[]).concat(m.model?[m.model]:[]).forEach(x=>{const e=molCheck(x);if(e.length)bad.push(x.key+': '+e.join('; '));modes.push({key,mol:x.key,mode:x.mode,diam:x.diam});
       if(!models[x.key])models[x.key]={still:x.still,start:x.start,size:x.size,minDiam:x.minDiam,minDisc:x.minDisc,minInk:x.minInk,where:key}});
-    ok(`${key}: labels 36 px or more, shapes 60 px or more, nothing cut, 12 px inside the panel, a zoom sub-unit${(m.mols||[]).length||m.model?', the molecules as the reading draws them':''}${r.sim==='beadBags'?', no number but counts':''}`,!bad.length,bad)}
+    ok(`${key}: labels 36 px or more, shapes 60 px or more, nothing cut, 12 px inside the panel, a zoom sub-unit${(m.mols||[]).length||m.model?', the molecules as the reading draws them':''}${r.sim==='beadBags'?', no number but counts':''}`,!bad.length,bad);
+    if(r.sim==='multipleK'){const e=F.barModel(m,v.boxes,v.boxes&&v.boxes.units);mkFrames.push({s:r.s,f,host:r.host,stage:v.stage});
+      ok(`${key}: the bar model (brief 02 item 1): ${m.barModel&&m.barModel.bars.map(b=>'"'+b.text+'" '+(b.inside?'inside':'beside')).join(', ')}; ${m.barModel&&m.barModel.bars.length>1?'2 and 6 blocks under the bars':(m.barModel&&m.barModel.blocks.length)+' block(s) under the bar'}, touching and aligned${/^half/.test(v.stage)?'':'; the label line under the blocks'}${/^CH/.test(v.stage)?'':'; one unit "the bar and the blocks" holding them'}`,!e.length,e)}}
   const nfr=map.reduce((a,r)=>a+r.stages.filter(Boolean).length,0),tot=map.reduce((a,r)=>a+r.stages.length,0);
   ok(`frames with an animation: ${frames} of ${tot} frames on the ${map.length} animation slides (every one audited above)`,frames===nfr&&nfr===tot,{frames,tot});
+  /* 1b. brief 02 item 1f: the bar label and the block text against their fills, 4.5:1 or more, in both themes, on every bar model frame */
+  for(const th of ['light','dark']){const lo={bar:Infinity,block:Infinity,barAt:'',blockAt:''};
+    for(const x of mkFrames){const bm=await page.evaluate(([s,f,host,th])=>{if(document.documentElement.dataset.theme!==th)Deck.theme(th);Deck.go(s,f);return Deck.sims[host].meta().barModel},[x.s,x.f,x.host,th]);
+      (bm?bm.bars:[]).forEach(b=>{const c=F.contrast(b.ink,b.fill);if(c<lo.bar){lo.bar=c;lo.barAt=`slide ${x.s+1} frame ${x.f} "${b.text}"`}});
+      (bm?bm.blocks:[]).filter(q=>q.text).forEach(q=>{const c=F.contrast(q.ink,q.fill);if(c<lo.block){lo.block=c;lo.blockAt=`slide ${x.s+1} frame ${x.f} "${q.text}"`}})}
+    ok(`${th} theme: the bar label and the block text 4.5:1 or more against their fills on all ${mkFrames.length} bar model frames (lowest: bar label ${lo.bar.toFixed(2)}:1 at ${lo.barAt}; block text ${lo.block.toFixed(2)}:1 at ${lo.blockAt})`,lo.bar>=4.5&&lo.block>=4.5&&isFinite(lo.bar)&&isFinite(lo.block),lo)}
+  await page.evaluate(()=>Deck.theme('light'));
   /* 2. the facts of section 4 at every placed instance (the first frame of each slide that reaches the stage) */
   const placed=[];map.forEach(r=>[...new Set(r.stages.filter(Boolean))].forEach(st=>placed.push({...r,stage:st,f:r.stages.indexOf(st)})));
   const AT={};for(const p of placed){const v=await visit(p.s,p.f,p.host);AT[p.sid+':'+p.stage]=v;
@@ -202,14 +216,25 @@ const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles
   ok(`registry: ${reg.checks} checks and periods ${JSON.stringify(reg.periods)} match the deck (${T.n} slides)`,T.checks.length===reg.checks&&T.n===reg.periods[1][1]&&T.periods.every((p,i)=>p===(i+1<=reg.periods[0][1]?1:2)),{checks:T.checks.length,periods:T.periods.join('')});
   ok('no ellipsis character in any student-facing text or feedback line',!T.ell.length,T.ell);
   /* 12b. the footer (brief 01a item 4): the left text (section label and reference) is one line high on every frame at 1600 x 900;
-     slides 15 to 17 read "Extension: percent to formula · Reading §5.5.3" */
+     brief 02 item 3: slides 15 to 17 read "Extension · Reading §5.5.3", slide 14 "Warm-up · Reading §5.5.1, §5.5.2" (one line zoomed too:
+     zoomparts.js (d)) */
   const FT=await L.open({browser,viewport:{width:1600,height:900}});
   const foot=await FT.page.evaluate(()=>{const out=[],refs={};Deck.slides.forEach((S,s)=>S.frames.forEach((fr,f)=>{Deck.go(s,f);const e=document.getElementById('sec'),r=document.createRange();r.selectNodeContents(e);
     const tops=new Set([...r.getClientRects()].filter(q=>q.width>0).map(q=>Math.round(q.top)));const lh=parseFloat(getComputedStyle(e).lineHeight),h=e.getBoundingClientRect().height;
     if(!f)refs[S.id]=e.textContent;out.push({s:s+1,f,lines:tops.size,h:Math.round(h),lh:Math.round(lh)})}));return {out,refs}});
   const two=foot.out.filter(x=>x.lines!==1||x.h>x.lh*1.5);
   ok(`the footer's left text is one line high on every frame (${foot.out.length} frames at 1600 x 900; line height ${foot.out[0].lh} px)`,foot.out.length>=170&&!two.length,two.slice(0,10));
-  ok('slides 15 to 17: the footer reads "Extension: percent to formula · Reading §5.5.3" (brief 01a item 4)',['s15','s16','s17'].every(k=>foot.refs[k]==='Extension: percent to formula · Reading §5.5.3'),['s15','s16','s17'].map(k=>foot.refs[k]));
+  ok('slides 15 to 17: the footer reads "Extension · Reading §5.5.3"; slide 14 "Warm-up · Reading §5.5.1, §5.5.2" (brief 02 item 3)',['s15','s16','s17'].every(k=>foot.refs[k]==='Extension · Reading §5.5.3')&&foot.refs.s14==='Warm-up · Reading §5.5.1, §5.5.2',['s14','s15','s16','s17'].map(k=>foot.refs[k]));
+  /* 12c. brief 02 item 1e: the text of the new icons (the finder's steps, the crucible's readout) 34 px or more at 1600 x 900 wherever
+     they are drawn; the six blocks under a bar; aria-labels as drawn */
+  const IC=await FT.page.evaluate(()=>{const out=[];Deck.slides.forEach((S,s)=>{const us=S.el.querySelectorAll('svg use');if(!us.length)return;Deck.go(s,0);
+    us.forEach(u=>{const id=(u.getAttribute('href')||'').slice(1),sym=document.getElementById(id);if(!/^ic-(sixblocks|ladder|crucible)$/.test(id)||!sym)return;
+      const sv=u.closest('svg'),r=sv.getBoundingClientRect(),vb=sym.viewBox.baseVal,k=Math.min(r.width/vb.width,r.height/vb.height);
+      const fs=[...sym.querySelectorAll('text')].map(t=>{let e=t;while(e&&e!==sym&&!e.getAttribute('font-size'))e=e.parentElement;return {t:t.textContent,px:+((e&&e.getAttribute('font-size'))||16)*k}});
+      out.push({slide:s+1,id,w:Math.round(r.width),aria:sv.getAttribute('aria-label'),texts:fs.map(x=>({t:x.t,px:Math.round(x.px*10)/10})),rects:sym.querySelectorAll('rect').length})})});return out});
+  const ICW={'ic-sixblocks':'Icon: a molar mass bar with six equal blocks under it that fill it','ic-ladder':'Icon: the finder\'s steps, g, then mol, then ratio','ic-crucible':'Icon: a crucible on a balance that reads 0.403 g'};
+  ok(`the new icons (brief 02 item 1e): ${IC.map(x=>`slide ${x.slide} ${x.id} (${x.w} px${x.texts.length?': '+x.texts.map(t=>'"'+t.t+'" '+t.px+' px').join(', '):''})`).join('; ')}; text 34 px or more; the aria-labels`,
+    IC.length>=4&&['ic-sixblocks','ic-ladder','ic-crucible'].every(id=>IC.some(x=>x.id===id))&&IC.every(x=>x.texts.every(t=>t.px>=34)&&x.aria===ICW[x.id])&&IC.filter(x=>x.id==='ic-ladder').every(x=>eq(x.texts.map(t=>t.t),['g','mol','ratio']))&&IC.filter(x=>x.id==='ic-crucible').every(x=>eq(x.texts.map(t=>t.t),['0.403 g']))&&IC.filter(x=>x.id==='ic-sixblocks').every(x=>x.rects===7&&!x.texts.length),IC);
   await FT.page.context().close();errors.push(...FT.errors);
   /* 13. colors: the bead tokens in both themes, never a quantity color; dark particles violet */
   const TK=await page.evaluate(()=>{const R=document.documentElement,was=R.getAttribute('data-theme'),v=()=>['warm','accent','e','bead-c','bead-h','bead-o'].map(n=>getComputedStyle(R).getPropertyValue('--'+n).trim().toLowerCase());

@@ -8,6 +8,10 @@
 //      visible area: the clip the runtime puts on the zoomed host (the unit's rect and its pad), the slide, and above the footer.
 //      A neighbour's box (centre outside the unit) that the clip cuts is allowed (the runtime does not mask neighbours): counted
 //      and listed ("sliced neighbours").
+//  (c) Brief 02 item 2 (review 01a F7): in every zoomed state of (b), no sliced neighbour's text box shares a line with the unit's own
+//      text: it overlaps none of the unit's own text boxes vertically by more than half that box's height.
+//  (d) Brief 02 item 3 (review 01a F8): the footer's left text (section label and reference) is one line high in every zoomed state:
+//      on every frame of every slide at 1600 x 900, each unit of the Blank cycle zoomed in turn (the runtime's own Deck.dot()).
 //  Sheet: every sub-unit of every placed animation instance (slide and stage), zoomed, on the last frame where that instance is on
 //  screen, captioned with the slide, the frame and the unit's name.
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path');
@@ -24,7 +28,7 @@ const theme=process.argv[2]||'light',TOL=2,SHEET=process.env.ZP_SHEET!=='0';
   const shotFrames=new Set([...lastOf.entries()].map(([k,f])=>k.split(':')[0]+':'+f));
   const rest=()=>page.waitForFunction(()=>!document.getAnimations().some(a=>a.playState==='running'&&/transform|clip/.test(a.transitionProperty||'')),null,{timeout:3000}).then(()=>true,()=>false);
   const raf=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-  const A=[],B=[],sliced=[],shots=[];let frames=0,units=0,boxesA=0,zooms=0,boxesB=0;
+  const A=[],B=[],sliced=[],shots=[],lines=[];let frames=0,units=0,boxesA=0,zooms=0,boxesB=0,slicedText=0;
   for(const r of map)for(let f=0;f<r.stages.length;f++){if(!r.stages[f])continue;
     if((await L.state(page)).zoom){await page.keyboard.press('Escape');await L.wait(page,200)}
     await page.evaluate(([s,f])=>Deck.go(s,f),[r.s,f]);await L.wait(page,140);await raf();
@@ -54,8 +58,8 @@ const theme=process.argv[2]||'light',TOL=2,SHEET=process.env.ZP_SHEET!=='0';
         const clip=cp?{x0:+cp[4],y0:+cp[1],x1:W-cp[2],y1:H-cp[3]}:{x0:0,y0:0,x1:W,y1:H};
         const sr=document.querySelector('.slide.current').getBoundingClientRect(),ft=document.getElementById('foot').getBoundingClientRect().top,k=sr.width/1600;
         const Bx=h.__boxes||{labels:[],shapes:[]};
-        const all=Bx.labels.map(l=>({kind:l.kind,text:l.text,x0:l.x0,y0:l.y0,x1:l.x1,y1:l.y1}))
-          .concat(Bx.shapes.filter(q=>!(q.kind==='rrect'&&q.x0<6&&q.y0<6&&(q.x1-q.x0)>W*.4&&(q.y1-q.y0)>H*.4)).map(q=>({kind:q.kind,text:'',x0:q.x0,y0:q.y0,x1:q.x1,y1:q.y1})));
+        const all=Bx.labels.map(l=>({t:'label',kind:l.kind,text:l.text,x0:l.x0,y0:l.y0,x1:l.x1,y1:l.y1}))
+          .concat(Bx.shapes.filter(q=>!(q.kind==='rrect'&&q.x0<6&&q.y0<6&&(q.x1-q.x0)>W*.4&&(q.y1-q.y0)>H*.4)).map(q=>({t:'shape',kind:q.kind,text:'',x0:q.x0,y0:q.y0,x1:q.x1,y1:q.y1})));
         const scr=b=>({l:hr.left+b.x0*s,t:hr.top+b.y0*s,r:hr.left+b.x1*s,b:hr.top+b.y1*s});
         const own=[],bad=[],cut=[];
         all.forEach(b=>{const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,mine=cx>u.x&&cx<u.x+u.w&&cy>u.y&&cy<u.y+u.h,q=scr(b),t=tol*k;
@@ -66,18 +70,36 @@ const theme=process.argv[2]||'light',TOL=2,SHEET=process.env.ZP_SHEET!=='0';
             if(why.length)bad.push({kind:b.kind,text:b.text,why:why.join(', ')})}
           else{const ix=Math.min(b.x1,clip.x1)-Math.max(b.x0,clip.x0),iy=Math.min(b.y1,clip.y1)-Math.max(b.y0,clip.y0);
             const inside=b.x0>=clip.x0-tol&&b.y0>=clip.y0-tol&&b.x1<=clip.x1+tol&&b.y1<=clip.y1+tol;
-            if(ix>tol&&iy>tol&&!inside)cut.push({kind:b.kind,text:b.text})}});
-        return {z:st.zoomScale,own:own.length,bad,cut,clip:[clip.x0,clip.y0,clip.x1,clip.y1].map(v=>Math.round(v)),slide:[sr.left,sr.top,sr.right,sr.bottom].map(v=>Math.round(v)),foot:Math.round(ft)}},
+            if(ix>tol&&iy>tol&&!inside)cut.push({t:b.t,kind:b.kind,text:b.text,y0:b.y0,y1:b.y1})}});
+        /* (c) a sliced neighbour's text sharing a line with the unit's own text */
+        const line=[];cut.filter(c=>c.t==='label').forEach(c=>own.filter(o=>o.t==='label').forEach(o=>{const ov=Math.min(c.y1,o.y1)-Math.max(c.y0,o.y0);
+          if(ov>(o.y1-o.y0)/2)line.push({text:c.text,own:o.text,ov:Math.round(ov),h:Math.round(o.y1-o.y0)})}));
+        return {z:st.zoomScale,own:own.length,bad,cut,line,clip:[clip.x0,clip.y0,clip.x1,clip.y1].map(v=>Math.round(v)),slide:[sr.left,sr.top,sr.right,sr.bottom].map(v=>Math.round(v)),foot:Math.round(ft)}},
         [r.host,z.label,z.rect,TOL]);
       zooms++;
       if(b.err){B.push({slide:r.s+1,f,unit:z.label,bad:[{why:b.err}]});continue}
       boxesB+=b.own;if(b.bad.length)B.push({slide:r.s+1,f,stage:a.stage,unit:z.label,z:b.z,bad:b.bad});
-      b.cut.forEach(c=>sliced.push({slide:r.s+1,f,stage:a.stage,unit:z.label,kind:c.kind,text:c.text}));
+      b.cut.forEach(c=>{sliced.push({slide:r.s+1,f,stage:a.stage,unit:z.label,kind:c.kind,text:c.text});if(c.t==='label')slicedText++});
+      b.line.forEach(c=>lines.push({slide:r.s+1,f,stage:a.stage,unit:z.label,text:c.text,own:c.own,ov:c.ov,h:c.h}));
       if(doShot&&lastOf.get(r.sid+':'+a.stage)===f){const file=`${String(shots.length).padStart(4,'0')}-s${r.s+1}f${f}.jpg`;
         const sr=await page.evaluate(()=>{const q=document.getElementById('stage').getBoundingClientRect();return {x:q.left,y:q.top,width:q.width,height:q.height}});
         await page.screenshot({path:dir+'/'+file,type:'jpeg',quality:70,clip:sr});shots.push({file,slide:r.s+1,f,stage:a.stage,unit:z.label,z:+b.z.toFixed(2)})}}
     await page.keyboard.press('.');await L.wait(page,120);await rest();
     const st=await L.state(page);if(st.zoom)await page.keyboard.press('Escape')}
+  /* (d) the footer in every zoomed state, at 1600 x 900: every frame, every unit of the Blank cycle (Deck.dot(), the runtime's own key
+     action; 410 ms after the first press, as a second press within 400 ms blanks) */
+  const FP=await (await browser.newContext({viewport:{width:1600,height:900},reducedMotion:'reduce'})).newPage();
+  await FP.goto('file://'+L.DECK+'?theme='+theme);await FP.waitForFunction(()=>window.Deck&&Deck.slides.length>0);await FP.waitForTimeout(400);
+  const foot=await FP.evaluate(async()=>{const sleep=ms=>new Promise(r=>setTimeout(r,ms)),out=[];let states=0,frames=0,lh=0;
+    const meas=()=>{const e=document.getElementById('sec'),r=document.createRange();r.selectNodeContents(e);lh=parseFloat(getComputedStyle(e).lineHeight);
+      return {lines:new Set([...r.getClientRects()].filter(q=>q.width>0).map(q=>Math.round(q.top))).size,h:e.getBoundingClientRect().height}};
+    for(let s=0;s<Deck.slides.length;s++)for(let f=0;f<Deck.slides[s].frames.length;f++){Deck.go(s,f);if(!Deck.zoomUnits().length)continue;frames++;
+      Deck.dot();let i=0;while(Deck.state().zoom&&i<80){states++;const m=meas();
+        if(m.lines!==1||m.h>lh*1.5)out.push({slide:s+1,f,i:i+1,sec:document.getElementById('sec').textContent,cue:document.getElementById('cue').textContent,lines:m.lines});
+        if(!i)await sleep(410);Deck.dot();i++}
+      if(Deck.state().zoom||Deck.state().blank)out.push({slide:s+1,f,err:'the cycle did not end unzoomed'})}
+    return {states,frames,lh:Math.round(lh),wraps:out}});
+  await FP.context().close();
   /* the instances on the sheet: every placed instance must have its sub-units shot */
   const missing=[...lastOf.keys()].filter(k=>{const [sid,st]=[k.slice(0,3),k.slice(4)];return !shots.some(x=>'s'+String(x.slide).padStart(2,'0')===sid&&x.stage===st)});
   let sheets=[];
@@ -91,10 +113,13 @@ const theme=process.argv[2]||'light',TOL=2,SHEET=process.env.ZP_SHEET!=='0';
       await sp.goto('file://'+dir+'/sheet.html');await sp.waitForTimeout(600);const name=`zoomparts-${theme}-${n+1}.jpg`;
       await sp.screenshot({path:L.OUT+'/'+name,fullPage:true,type:'jpeg',quality:62});sheets.push(name+' ('+groups[n].length+' shots, '+Math.round(fs.statSync(L.OUT+'/'+name).size/1024)+' KB)')}
     await sp.close()}
-  const out={theme,frames,units,boxesA,failsA:A,zooms,boxesB,failsB:B,sliced,instances:lastOf.size,shots:shots.length,missing,sheets,errors};
+  const out={theme,frames,units,boxesA,failsA:A,zooms,boxesB,failsB:B,sliced,slicedText,shareLine:lines,footer:foot,instances:lastOf.size,shots:shots.length,missing,sheets,errors};
   L.save('zoomparts-'+theme+'.json',out);
   console.log(`zoomparts ${theme}: (a) ${frames} frames, ${units} sub-unit boxes, ${boxesA} painter boxes inside them, ${A.length} sub-units cut their own boxes; (b) ${zooms} zoomed sub-units, ${boxesB} own boxes, ${B.length} outside the visible area; sliced neighbours ${sliced.length}; sheet ${shots.length} shots of ${lastOf.size} instances${missing.length?' (missing '+missing.join(', ')+')':''}; ${sheets.join(', ')}`);
   A.slice(0,60).forEach(x=>console.log(`  (a) s${x.slide}f${x.f} ${x.stage} "${x.unit}" ${JSON.stringify(x.rect)}: `+x.bad.map(b=>`${b.kind} "${b.text}" ${JSON.stringify(b.box)} out ${b.out}`).join('; ')));
   B.slice(0,60).forEach(x=>console.log(`  (b) s${x.slide}f${x.f} ${x.stage||''} "${x.unit}": `+x.bad.map(b=>`${b.kind||''} "${b.text||''}" ${b.why}`).join('; ')));
-  await browser.close();process.exitCode=(A.length||B.length||errors.length||missing.length)?1:0;
+  console.log(`zoomparts ${theme}: (c) ${slicedText} sliced neighbour text boxes over ${zooms} zoomed sub-units, ${lines.length} share a line with the unit's own text; (d) footer ${foot.states} zoomed states over ${foot.frames} frames (line height ${foot.lh} px), ${foot.wraps.length} on two lines`);
+  lines.slice(0,60).forEach(x=>console.log(`  (c) s${x.slide}f${x.f} ${x.stage} "${x.unit}": neighbour "${x.text}" on the line of "${x.own}" (${x.ov} of ${x.h} px)`));
+  foot.wraps.slice(0,40).forEach(x=>console.log(`  (d) s${x.slide}f${x.f} zoom ${x.i||''}: ${x.err||'"'+x.sec+'" with "'+x.cue+'", '+x.lines+' lines'}`));
+  await browser.close();process.exitCode=(A.length||B.length||lines.length||foot.wraps.length||errors.length||missing.length)?1:0;
 })();

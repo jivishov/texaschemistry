@@ -124,4 +124,50 @@ const STAGES=[
   ['pctToFormula','MgO/result',m=>['pctToFormula MgO/result: "simulated run, Lesson 5.4"; no "Grams in 100 g" row; 0.243 g of Mg, 0.403 g of product',m.badge==='simulated run, Lesson 5.4'&&!m.rows.includes('Grams in 100 g')&&m.lines[0].startsWith('0.243 g of '),m]],
   ['pctToFormula','run/answer',m=>['pctToFormula run/answer: "simulated run, Lesson 5.4"; no "Grams in 100 g" row; 0.300 g of Mg, 0.496 g of product',m.badge==='simulated run, Lesson 5.4'&&!m.rows.includes('Grams in 100 g')&&m.lines[0].startsWith('0.300 g of '),m]]
 ];
-module.exports={STAGES,eq,moles,K,Q,AM,AMS,parse,emp,molar,M2,M3,pct,sig,fix,qd,divOk,uni,MOLS,NACL_A,NACL_R,radius,SCALE,molCheck,PANEL55};
+/* brief 02 item 1f: the bar model of multipleK as drawn, from its meta().barModel (geometry in host px) and the layout instrument's own
+   records (host.__boxes). The bar's label is "molar mass · M g/mol" with the bar's own M (recomputed here from the formula), or
+   "molar mass" on the student's illustration; its text box lies inside the bar with 12 px or more of padding (on CH/two acetylene's
+   short bar: beside it, 0 to 12 px past its right end, centred on its height within 1 px, 4 px or more clear of every k chip); the
+   blocks touch the bar (their top edge 0 to 4 px under its bottom edge), the first starts at the bar's left edge (1 px), each next one
+   where the last ends (1 px), all in one row; k blocks end within 2 px of the bar's right end; a given stage draws one block. */
+const MKF={acetic:'C2H4O2',glucose:'C6H12O6',benzene:'C6H6',glycol:'C2H6O2',styrene:'C8H8'};
+function barModel(m,boxes,units){const bad=[],bm=m&&m.barModel,stage=m&&m.stage||'';if(!bm)return ['no barModel in meta()'];const c=stage.split('/')[0];
+  const want=c==='CH'?[['C2H2',2],['C6H6',6]]:c==='half'?[[null,null]]:[[MKF[c],Math.round(+M2(MKF[c])/+M2(emp(MKF[c])))]];
+  if(bm.bars.length!==want.length)bad.push(bm.bars.length+' bars drawn, '+want.length+' expected');
+  /* the old "Molar mass" word and the chip beside the bar are gone */
+  if((m.texts||[]).includes('Molar mass'))bad.push('the word "Molar mass" is still drawn');
+  const L=(boxes&&boxes.labels)||[],S=(boxes&&boxes.shapes)||[];
+  bm.bars.forEach((b,i)=>{const [f,k]=want[i]||[],text=f?'molar mass · '+M2(f)+' g/mol':'molar mass',r=b.rect,l=b.label;
+    if(b.text!==text)bad.push(`bar ${i+1}: label "${b.text}", expected "${text}"`);
+    if((m.chips||[]).includes(f&&M2(f)+' g/mol'))bad.push(`bar ${i+1}: a chip "${M2(f)} g/mol" is still drawn`);
+    if(!L.some(x=>x.text===text&&Math.abs(x.x0-l.x0)<1&&Math.abs(x.x1-l.x1)<1&&Math.abs(x.y0-l.y0)<1&&Math.abs(x.y1-l.y1)<1))bad.push(`bar ${i+1}: the instrument recorded no label "${text}" at ${[l.x0,l.y0,l.x1,l.y1].map(Math.round)}`);
+    if(!S.some(x=>x.kind==='rrect'&&Math.abs(x.x0-(r.x-1.5))<1&&Math.abs(x.x1-(r.x+r.w+1.5))<1&&Math.abs(x.y0-(r.y-1.5))<1&&Math.abs(x.y1-(r.y+r.h+1.5))<1))bad.push(`bar ${i+1}: the instrument recorded no bar at ${[r.x,r.y,r.w,r.h].map(Math.round)}`);
+    if(l.y1-l.y0<36)bad.push(`bar ${i+1}: label ${l.y1-l.y0} px high`);
+    const dy=Math.abs((l.y0+l.y1)/2-(r.y+r.h/2));if(dy>1)bad.push(`bar ${i+1}: label ${dy.toFixed(1)} px off the bar's centre line`);
+    if(b.inside){const pad=Math.min(l.x0-r.x,r.x+r.w-l.x1,l.y0-r.y,r.y+r.h-l.y1),dx=Math.abs((l.x0+l.x1)/2-(r.x+r.w/2));
+      if(!(pad>=12-1e-6))bad.push(`bar ${i+1}: label padding ${pad.toFixed(1)} px inside the bar`);if(dx>1)bad.push(`bar ${i+1}: label ${dx.toFixed(1)} px off the bar's centre`)}
+    else{const gap=l.x0-(r.x+r.w);if(!(c==='CH'&&i===0))bad.push(`bar ${i+1}: label outside the bar`);
+      if(!(gap>=0&&gap<=12))bad.push(`bar ${i+1}: label ${gap.toFixed(1)} px past the bar's end`);
+      (bm.kchips||[]).forEach(q=>{const sx=Math.max(q.x0-l.x1,l.x0-q.x1),sy=Math.max(q.y0-l.y1,l.y0-q.y1);if(Math.max(sx,sy)<4)bad.push(`bar ${i+1}: label ${Math.max(sx,sy).toFixed(1)} px from a k chip`)})}
+    /* the blocks under this bar: those whose top lies within 8 px of the bar's bottom */
+    const blk=bm.blocks.filter(q=>Math.abs(q.y0-(r.y+r.h))<8).sort((a,b)=>a.x0-b.x0);if(!blk.length){bad.push(`bar ${i+1}: no block under it`);return}
+    blk.forEach((q,j)=>{const g=q.y0-(r.y+r.h),x=j?blk[j-1].x1:r.x;if(!(g>=0&&g<=4))bad.push(`bar ${i+1} block ${j+1}: ${g.toFixed(1)} px under the bar`);
+      if(Math.abs(q.x0-x)>1)bad.push(`bar ${i+1} block ${j+1}: left edge ${q.x0.toFixed(1)}, expected ${x.toFixed(1)}`);
+      if(!S.some(z=>z.kind==='rrect'&&Math.abs(z.x0-(q.x0-1.5))<1&&Math.abs(z.x1-(q.x1+1.5))<1&&Math.abs(z.y0-(q.y0-1.5))<1&&Math.abs(z.y1-(q.y1+1.5))<1))bad.push(`bar ${i+1} block ${j+1}: not recorded by the instrument`)});
+    const full=blk.filter(q=>!q.half);if(k&&full.length===k&&Math.abs(full[k-1].x1-(r.x+r.w))>2)bad.push(`bar ${i+1}: ${k} blocks end ${(full[k-1].x1-(r.x+r.w)).toFixed(1)} px from the bar's right end`);
+    if(c==='half'&&Math.abs(blk[blk.length-1].x1-(r.x+r.w))>2)bad.push('half: two and a half blocks end off the bar\'s right end');
+    if(bm.given&&c!=='half'&&blk.length!==1)bad.push(`given stage: ${blk.length} blocks drawn`)});
+  /* the label line "empirical formula mass (mass of …)" sits under the blocks */
+  const low=Math.max(...bm.blocks.map(q=>q.y1)),ll=L.filter(x=>/^empirical formula mass/.test(x.text));
+  if(c!=='half'&&!ll.length)bad.push('no label line "empirical formula mass (mass of …)"');ll.forEach(x=>{if(x.y0<low)bad.push(`the label line "${x.text}" ${(low-x.y0).toFixed(1)} px above the blocks' bottom`)});
+  /* one zoom unit "the bar and the blocks" (item 1d) holds the bar, its label, every block and the label line (CH/two keeps its units) */
+  if(units&&c!=='CH'){const u=units.filter(x=>x.label==='the bar and the blocks'),inU=q=>u.length===1&&q.x0>=u[0].x-2&&q.y0>=u[0].y-2&&q.x1<=u[0].x+u[0].w+2&&q.y1<=u[0].y+u[0].h+2;
+    if(u.length!==1)bad.push(u.length+' units "the bar and the blocks"');if(units.some(x=>x.label==='the bar'||x.label==='the blocks'))bad.push('a unit "the bar" or "the blocks" is left');
+    const all=bm.bars.map(b=>({x0:b.rect.x,y0:b.rect.y,x1:b.rect.x+b.rect.w,y1:b.rect.y+b.rect.h})).concat(bm.bars.map(b=>b.label),bm.blocks,ll);
+    if(!all.every(inU))bad.push('"the bar and the blocks" does not hold '+all.filter(q=>!inU(q)).length+' of the bar, its label, the blocks and the label line')}
+  return bad}
+/* WCAG 2 contrast of two CSS colours (hex or rgb()) */
+const lumC=c=>{c=String(c).trim();let v;if(c[0]==='#'){const n=parseInt(c.slice(1,7),16);v=[n>>16&255,n>>8&255,n&255]}else v=c.match(/[\d.]+/g).slice(0,3).map(Number);
+  v=v.map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const contrast=(a,b)=>{const x=lumC(a),y=lumC(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+module.exports={barModel,contrast,STAGES,eq,moles,K,Q,AM,AMS,parse,emp,molar,M2,M3,pct,sig,fix,qd,divOk,uni,MOLS,NACL_A,NACL_R,radius,SCALE,molCheck,PANEL55};

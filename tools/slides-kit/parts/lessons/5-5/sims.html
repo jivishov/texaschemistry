@@ -111,10 +111,10 @@ const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=25
    panel's own background is left out */
 function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
   const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
-  const add=(x0,y0,x1,y1)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
-    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d})};
+  const add=(x0,y0,x1,y1,t)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape'})};
   const ax=(x,w,al)=>al==='left'||al==='start'?x:al==='right'||al==='end'?x-w:x-w/2,ay=(y,h,b)=>b==='top'||b==='hanging'?y:b==='bottom'||b==='ideographic'?y-h:b==='alphabetic'?y-.8*h:y-h/2;
-  const T=(s,x0,y0,w,h)=>{if(String(s).trim())add(x0,y0,x0+w,y0+h)};
+  const T=(s,x0,y0,w,h)=>{if(String(s).trim())add(x0,y0,x0+w,y0+h,'label')};
   const W={text(s,x,y,px,o){const r=g.text(s,x,y,px,o);o=o||{};const w=ctx.measureText(String(s)).width;T(s,ax(x,w,o.align||'center'),ay(y,px,o.base||'middle'),w,px);return r},
     chem(s,x,y,px,o){const w=g.chem(s,x,y,px,o);o=o||{};T(s,o.align==='left'?x:o.align==='right'?x-w:x-w/2,y-px/2,w,px);return w},
     badge(x,y,txt,col,r){const out=g.badge(x,y,txt,col,r);const R=r||36,px=Math.max(36,R*1.1),w=ctx.measureText(String(txt)).width;add(x-R,y-R,x+R,y+R);T(txt,x-w/2,y+2-px/2,w,px);return out},
@@ -130,6 +130,13 @@ function enclose(U,B){return U.map(u=>{if(u.el)return u;let x0=u.x,y0=u.y,x1=u.x
   for(let n=0;n<16;n++){let grew=false;for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>x0&&cx<x1&&cy>y0&&cy<y1))continue;
       if(b.x0<x0+1){x0=b.x0-4;grew=true}if(b.y0<y0+1){y0=b.y0-4;grew=true}if(b.x1>x1-1){x1=b.x1+4;grew=true}if(b.y1>y1-1){y1=b.y1+4;grew=true}}if(!grew)break}
   return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0})})}
+/* a sub-unit is not separable from its neighbours when, zoomed, a neighbour's text box that the zoom's clip slices (the unit's box and
+   the runtime's 12 px pad) shares a line with the unit's own text: it overlaps one of the unit's own text boxes vertically by more
+   than half that box's height (brief 02 item 2, review 01a F7: slide 18's carbon column showed "40.00 ÷ 12.011 = 6.7" with the
+   hydrogen column's division cut at the edge); zoomparts.js asserts the same on every zoomed state */
+function sharesLine(u,B){const P=12,cx0=u.x-P,cy0=u.y-P,cx1=u.x+u.w+P,cy1=u.y+u.h+P,inU=b=>{const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;return cx>u.x&&cx<u.x+u.w&&cy>u.y&&cy<u.y+u.h};
+  const own=B.filter(b=>b.t==='label'&&inU(b)),nb=B.filter(b=>b.t==='label'&&!inU(b)&&Math.min(b.x1,cx1)-Math.max(b.x0,cx0)>2&&Math.min(b.y1,cy1)-Math.max(b.y0,cy0)>2&&!(b.x0>=cx0-2&&b.y0>=cy0-2&&b.x1<=cx1+2&&b.y1<=cy1+2));
+  return nb.some(n=>own.some(o=>Math.min(n.y1,o.y1)-Math.max(n.y0,o.y0)>(o.y1-o.y0)/2))}
 /* the room an animation has: the whole host, or on a wide slide the host above its band (.ptrow) or left of its side column
    (.sidecol), whichever the frame shows; the panel fills the room and everything is drawn 12 px or more inside its border */
 function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full';
@@ -326,13 +333,18 @@ D.sim('reduceFormula',function(host){
         chip(g,'not a whole number',L.x0,y[7]+28,bad,{px:36,align:'left'});last.check='not a whole number'})});
   }
   const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
-  return D.canvasSim(host,{stages:keys,params,dur:700,draw,
-    units:(p,I)=>enclose(((p,I)=>{const R=room(host,I),g=g0(),Y=lay(g,p,R),out=[];
+  function rfUnits(p,I){const R=room(host,I),g=g0(),Y=lay(g,p,R),out=[];
       if(Y.withModel){const r=Y.mreg;out.push(unit(r.x-6,r.y-6,r.w+12,r.h+68,'the model'));if(p.tiles<.5)out.push(unit(Y.treg.x-8,Y.treg.y+Y.treg.h/2-180,Math.min(Y.treg.w,640),300,'the counts'))}
       if(p.tiles>.5){const L=fitTiles(g,p.k,Y.treg),y=L.y,x=L.x0-12,w=Math.max(L.W,420)+24;out.push(unit(x,y[0],w,y[3]+L.T+12-y[0],'the formula with its tiles'));
         if(p.divide>.5)L.cols.forEach(c=>out.push(unit(c.tx-40,y[4],L.T+80,y[5]+L.T+12-y[4],c.s+' bridge')));
         if(p.result>.5||p.half>.5||p.six>.5)out.push(unit(x,y[6]-4,Y.treg.w-8,68,'the result line'));if(p.check>.5||p.half>.5||p.six>.5)out.push(unit(x,y[7]-4,Y.treg.w-8,64,'the check line'))}
-      return out})(p,I),drawn(draw,p,I)),
+      return out}
+  return D.canvasSim(host,{stages:keys,params,dur:700,draw,
+    /* the ÷ bridges are column units while they are separable; when a neighbour column's text would show sliced on a line of the
+       zoomed column's own text (brief 02 item 2), they give way to one row unit, "the division" (the bridges and the new tiles) */
+    units:(p,I)=>{const B=drawn(draw,p,I),U=enclose(rfUnits(p,I),B),isB=u=>/ bridge$/.test(u.label);if(!U.some(u=>isB(u)&&sharesLine(u,B)))return U;
+      const g=g0(),Y=lay(g,p,room(host,I)),L=fitTiles(g,p.k,Y.treg),y=L.y,at=U.findIndex(isB),rest=U.filter(u=>!isB(u));
+      return enclose(rest.slice(0,at).concat([unit(L.x0-12,y[4]-4,Math.max(L.W,420)+24,y[5]+L.T+16-y[4],'the division')],rest.slice(at)),B)},
     meta:(p,s)=>{const K=RFK[p.k],q=RF[s],cur=last.stage===s,E=parse(K.f);
       return {stage:s,key:p.k,name:K.name,formula:uni(mk(K.f)),subscripts:Object.fromEntries(E),factor:K.fac,gcf:gcdA(E.map(e=>e[1])),divisor:q.divide?q.by:null,
         empirical:q.result?uni(mk(empF(K.f))):null,after:q.divide?after(K.f,q.by).map(a=>a.s+' '+a.v):null,
@@ -455,9 +467,16 @@ D.sim('molFamily',function(host){
 });
 
 /* =====================================================================================================================================
-   4. multipleK: how many empirical units fit in one molecule's mass. A full-width bar for the molar mass (--warm) and under it blocks
-      of the empirical formula mass (a lighter --warm, outlined), drawn to scale; k = molar mass ÷ empirical formula mass (--e);
-      every subscript times k. Check stages show the given data only: no k, no count of blocks, no verdict.
+   4. multipleK: how many empirical units fit in one molecule's mass, as the bar model students know from math: the whole on top, equal
+      parts under it (brief 02 item 1, the teacher's "What do the thick bars represent?"). A full-width bar for the molar mass (--warm)
+      names itself inside, centred, in --ink at 36 px with 12 px or more of padding: "molar mass · 60.05 g/mol" (the compound's own
+      value; "molar mass" alone on the student's illustration). Directly under it, touching it (2 px) and aligned at its left edge,
+      blocks of the empirical formula mass (a lighter --warm, outlined, each with its formula), drawn to scale, so k blocks divide the
+      bar into k equal parts and the last one ends at the bar's right end. Under the blocks the label line "empirical formula mass
+      (mass of CH₂O)" and its chip; then k = molar mass ÷ empirical formula mass (--e) and every subscript times k. Check stages show
+      the given data only: the bar and one block, no k, no count of blocks, no division marks, no verdict. The name row above the bar
+      keeps only the compound's name (none on styrene/given). On CH/two acetylene's bar is too short for its label, which stands
+      12 px past the bar's right end, centred on the bar's height, clear of the k chip beside the blocks.
    stages: acetic/given, acetic/fit, acetic/divide, acetic/multiply, acetic/check; glucose/given, glucose/result; benzene/given,
            benzene/result; glycol/result; styrene/given, styrene/result; CH/two; half/given, half */
 const MKC={acetic:{name:'acetic acid',f:'C2H4O2',e:'CH2O'},glucose:{name:'glucose',f:'C6H12O6',e:'CH2O'},benzene:{name:'benzene',f:'C6H6',e:'CH'},
@@ -468,42 +487,56 @@ const MK={'acetic/given':{c:'acetic',n:1,nm:1},'acetic/fit':{c:'acetic',n:2,nm:1
   'styrene/given':{c:'styrene',n:1,nm:0},'styrene/result':{c:'styrene',n:8,nm:1,div:1,res:1},'CH/two':{c:'two'},'half/given':{c:'half'},half:{c:'half',bad:1}};
 /* k and its division from the two-decimal masses the reading prints (§5.5.2): 60.05 ÷ 30.03 = 2.00 */
 const kOf=c=>{const C=MKC[c],a=M2(C.f),b=M2(C.e),q=div(a,b,{p:2});return {a,b,q,k:Math.round(+q),t:a+' ÷ '+b+' = '+q}};
+/* the bar model's sizes: the bar 64 px high (a 36 px label and 14 px above and below it, so the label clears the 3 px outline by 12 px
+   or more), the blocks 60 px high and 2 px under the bar; the label stands inside the bar when it fits with 12 px at each end */
+const BH=64,BG=2,KH=60,BPAD=12;
+/* WCAG contrast of two colours with the runtime's D.lum */
+const cratio=(a,b)=>{const x=D.lum(a),y=D.lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 D.sim('multipleK',function(host){
   const st=stats(),keys=Object.keys(MK),params={};let said=[],last={};
   keys.forEach(s=>{const q=MK[s];params[s]={s,n:q.n||0,div:q.div||0,mul:q.mul||0,chk:q.chk||0,res:q.res||0,bad:q.bad||0}});
-  /* the fixed rows (cw room 717 × 655): name and molar mass, bar, block label line, blocks, mass chip, k label, k row, tiles, lines */
-  function geo(g,c,R){const W=R.x1-R.x0-4,C=MKC[c],one=chemW(g,C.name,40)+32+chemW(g,'Molar mass',36)+16+chipW(g,M2(C.f)+' g/mol',40)<=W;
-    const y={nm:R.y0+30,mm:one?R.y0+30:R.y0+84};y.bar=y.mm+36;y.bl=y.bar+60+30;y.blk=y.bl+26;y.ch=y.blk+60+34;y.kl=y.ch+58;y.kr=y.kl+50;y.tl=y.kr+70;y.mf=y.tl+70;y.c1=y.mf+52;y.c2=y.c1+46;
-    return {W,one,y,x0:R.x0+2,x1:R.x1}}
-  function blocks(g,x,y,w,n,e,mass,col,o){o=o||{};const out=[];for(let i=0;i<n;i++){const bx=x+i*w,c=g.ctx;
-      g.rrect(bx,y,w,60,10,D.mix(col,g.c('card'),.78),col,3);st.add(Math.min(w,60));
-      const t=mk(e),inside=mass&&chemW(g,t+'  ·  '+mass,36)+24<=w;if(inside)say(g,t+'  ·  '+mass,bx+w/2,y+31,36,{align:'center'});else if(chemW(g,t,36)+12<=w)say(g,t,bx+w/2,y+31,36,{align:'center'});
-      out.push({x0:bx,x1:bx+w,inside})}return out}
+  /* the fills: the bar --warm mixed 55% toward --card, the blocks 78% (a lighter tint); where the theme leaves the bar's --ink label
+     under 5 : 1 on that fill (the dark theme: 4.62 : 1 at 55%), the bar's mix moves toward --card in 5% steps until it reaches 5 : 1,
+     a margin over the 4.5 : 1 that brief 02 item 1f asks */
+  const barFill=g=>{const w=g.c('warm'),c=g.c('card'),ink=g.c('ink');let t=.55;while(t<.9&&cratio(ink,D.mix(w,c,t))<5)t+=.05;return D.mix(w,c,t)};
+  const blockFill=(g,col)=>D.mix(col,g.c('card'),.78);
+  /* the fixed rows (cw room 713 × 651): the name, the bar with its label, the blocks under it, the label line and the block's mass
+     chip, then the k label, the k row, the tiles, the formula and the check lines */
+  function geo(R){const W=R.x1-R.x0-4,y={nm:R.y0+30};y.bar=y.nm+36;y.blk=y.bar+BH+BG;y.bl=y.blk+KH+30;y.ch=y.bl+52;y.kl=y.ch+58;y.kr=y.kl+50;y.tl=y.kr+70;y.mf=y.tl+70;
+    y.c1=y.mf+52;y.c2=y.c1+46;return {W,y,x0:R.x0+2,x1:R.x1}}
+  /* the bar and its label, recorded for meta() (geometry in host px) */
+  function bar(g,x,y,w,txt){const warm=g.c('warm'),ink=g.c('ink'),fill=barFill(g);g.rrect(x,y,w,BH,10,fill,warm,3);st.add(BH);
+    const tw=chemW(g,txt,36),inside=tw+2*BPAD<=w,lx=inside?x+w/2:x+w+BPAD,cy=y+BH/2;say(g,txt,lx,cy,36,{align:inside?'center':'left',color:ink});
+    const b={text:uni(txt),rect:{x,y,w,h:BH},label:{x0:inside?lx-tw/2:lx,x1:inside?lx+tw/2:lx+tw,y0:cy-18,y1:cy+18},inside,fill,ink};
+    if(g.ctx.globalAlpha>.5)last.bars.push(b);return b}
+  function blocks(g,x,y,w,n,e,mass,col){const out=[];for(let i=0;i<n;i++){const bx=x+i*w,fill=blockFill(g,col);
+      g.rrect(bx,y,w,KH,10,fill,col,3);st.add(Math.min(w,60));
+      const t=mk(e),inside=mass&&chemW(g,t+'  ·  '+mass,36)+24<=w,txt=inside?t+'  ·  '+mass:chemW(g,t,36)+12<=w?t:null;
+      if(txt)say(g,txt,bx+w/2,y+KH/2+1,36,{align:'center'});
+      const r={x0:bx,x1:bx+w,y0:y,y1:y+KH,inside:!!inside,text:txt?uni(txt):null,fill,ink:g.c('ink')};out.push(r);if(g.ctx.globalAlpha>.5)last.blockRects.push(r)}return out}
   function draw(g,p,I){st.reset();said=[];SAID=said;const R=room(host,I);panel(g,R);if(MK[I.from]&&MK[I.from].c!==MK[I.stage].c){p=Object.assign({},params[I.stage]);g.ctx.globalAlpha=Math.max(.02,I.k)}const s=I.stage,q=MK[s],warm=g.c('warm'),e=g.c('e'),mu=g.c('muted'),bad=g.c('bad'),ink=g.c('ink');
-    last={stage:s,blocks:0,lines:[],chips:[],bar:null,blockW:null,k:null,tiles:[],struck:[]};
+    last={stage:s,blocks:0,lines:[],chips:[],bar:null,blockW:null,k:null,tiles:[],struck:[],bars:[],blockRects:[],kchips:[]};
     if(q.c==='two'){/* two bars to one scale: acetylene and benzene, both CH */
       const W=R.x1-R.x0-4,mb=M2('C6H6'),scale=(W-150)/(+mb),bw=+M2('CH')*scale;
-      [['acetylene','C2H2'],['benzene','C6H6']].forEach(([n,f],i)=>{const y0=R.y0+i*196,M=M2(f),L=+M*scale,K=kOf(n),w1=say(g,n,R.x0,y0+30,40);
-        lab(g,'Molar mass',R.x0+w1+24,y0+30);chip(g,M+' g/mol',R.x0+w1+24+chemW(g,'Molar mass',36)+16,y0+30,warm,{px:36,align:'left'});last.chips.push(M+' g/mol');
-        g.rrect(R.x0,y0+66,L,60,10,D.mix(warm,g.c('card'),.55),warm,3);st.add(60);blocks(g,R.x0,y0+132,bw,K.k,'CH',null,warm);
-        chip(g,'k = '+K.k,R.x0+Math.max(L,K.k*bw)+20,y0+162,e,{px:40,align:'left'});
+      [['acetylene','C2H2'],['benzene','C6H6']].forEach(([n,f],i)=>{const y0=R.y0+i*196,M=M2(f),L=+M*scale,K=kOf(n),yb=y0+66+BH+BG;say(g,n,R.x0,y0+30,40);
+        bar(g,R.x0,y0+66,L,'molar mass · '+M+' g/mol');blocks(g,R.x0,yb,bw,K.k,'CH',null,warm);
+        const kc=chip(g,'k = '+K.k,R.x0+Math.max(L,K.k*bw)+20,yb+KH/2,e,{px:40,align:'left'});last.kchips.push({x0:kc.x0,x1:kc.x1,y0:kc.y0,y1:kc.y1});
         last.lines.push(n+' '+M+' g/mol, k = '+K.k);last.chips.push('k = '+K.k)});
       const ey=R.y0+410;lab(g,'empirical formula mass (mass of CH)',R.x0,ey);chip(g,M2('CH')+' g/mol',R.x0,ey+52,warm,{px:36,align:'left'});last.chips.push(M2('CH')+' g/mol');
       const t1='Same empirical formula.',t2='The molar mass tells which.';say(g,t1,R.x0,R.y0+556,40);say(g,t2,R.x0,R.y0+604,40);last.lines.push(t1+' '+t2);return}
-    if(q.c==='half'){/* a student's k = 2.5: two and a half CH₂O blocks (an illustration, no molar mass) */
-      const W=R.x1-R.x0-4,bw=Math.floor((W-40)/2.5),y=R.y0+150;lab(g,'A student’s result',R.x0,R.y0+30);tag(g,'illustration',R.x1,R.y0+30,{align:'right'});
-      g.rrect(R.x0,y,bw*2.5,60,10,D.mix(warm,g.c('card'),.55),warm,3);st.add(60);blocks(g,R.x0,y+70,bw,2,'CH2O',null,warm);
-      const hx=R.x0+2*bw,c=g.ctx;g.rrect(hx,y+70,bw/2,60,10,D.mix(p.bad>.5?bad:warm,g.c('card'),.78),p.bad>.5?bad:warm,3);st.add(60);
+    if(q.c==='half'){/* a student's k = 2.5: two and a half CH₂O blocks under a bar that says only "molar mass" (an illustration, no value) */
+      const W=R.x1-R.x0-4,bw=Math.floor((W-40)/2.5),y=R.y0+150,yb=y+BH+BG;lab(g,'A student’s result',R.x0,R.y0+30);tag(g,'illustration',R.x1,R.y0+30,{align:'right'});
+      bar(g,R.x0,y,bw*2.5,'molar mass');blocks(g,R.x0,yb,bw,2,'CH2O',null,warm);
+      const hx=R.x0+2*bw,hc=p.bad>.5?bad:warm,hf=blockFill(g,hc);g.rrect(hx,yb,bw/2,KH,10,hf,hc,3);st.add(60);last.blockRects.push({x0:hx,x1:hx+bw/2,y0:yb,y1:yb+KH,half:true,text:null,fill:hf,ink});
       chip(g,'k = 2.5?',R.x0,y+190,e,{px:44,align:'left'});last.chips.push('k = 2.5?');last.blocks=2.5;
-      fade(g,p.bad,()=>{strike(g,hx+6,hx+bw/2-6,y+100);last.struck.push('half a block');say(g,'half a unit: impossible',R.x0,y+290,40,{color:bad});
+      fade(g,p.bad,()=>{strike(g,hx+6,hx+bw/2-6,yb+KH/2);last.struck.push('half a block');say(g,'half a unit: impossible',R.x0,y+290,40,{color:bad});
         say(g,'check the masses and',R.x0,y+360,40);say(g,'the empirical formula',R.x0,y+406,40);last.lines.push('half a unit: impossible','check the masses and the empirical formula')});return}
-    const C=MKC[q.c],G=geo(g,q.c,R),y=G.y,W=G.W,M=M2(C.f),E=M2(C.e),scale=W/(+M),bw=(+E)*scale,K=kOf(q.c);last.blockW=Math.round(bw*10)/10;
-    if(q.nm){const w1=say(g,C.name,G.x0,y.nm,40);if(G.one){lab(g,'Molar mass',G.x0+w1+32,y.mm);chip(g,M+' g/mol',G.x0+w1+32+chemW(g,'Molar mass',36)+16,y.mm,warm,{px:40,align:'left'})}}
-    if(!q.nm||!G.one){lab(g,'Molar mass',G.x0,y.mm);chip(g,M+' g/mol',G.x0+chemW(g,'Molar mass',36)+16,y.mm,warm,{px:40,align:'left'})}
-    last.chips.push(M+' g/mol');g.rrect(G.x0,y.bar,W,60,10,D.mix(warm,g.c('card'),.55),warm,3);st.add(60);last.bar=Math.round(W);
-    const bl='empirical formula mass (mass of '+mk(C.e)+')';lab(g,bl,G.x0,y.bl);
+    const C=MKC[q.c],G=geo(R),y=G.y,W=G.W,M=M2(C.f),E=M2(C.e),scale=W/(+M),bw=(+E)*scale,K=kOf(q.c);last.blockW=Math.round(bw*10)/10;
+    if(q.nm)say(g,C.name,G.x0,y.nm,40);
+    bar(g,G.x0,y.bar,W,'molar mass · '+M+' g/mol');last.bar=Math.round(W);
     const n=Math.round(p.n),fit=clamp(p.n-Math.floor(p.n),0,1);const B=blocks(g,G.x0,y.blk,bw,Math.max(1,Math.floor(p.n)),C.e,E+' g/mol',warm);
     if(fit>.01&&fit<.99)fade(g,fit,()=>blocks(g,G.x0+Math.floor(p.n)*bw,y.blk,bw,1,C.e,E+' g/mol',warm));
+    lab(g,'empirical formula mass (mass of '+mk(C.e)+')',G.x0,y.bl);
     last.blocks=n;if(!B[0].inside){chip(g,E+' g/mol',G.x0,y.ch,warm,{px:40,align:'left'})}last.chips.push(E+' g/mol');
     fade(g,p.div,()=>{lab(g,'k (units in one molecule)',G.x0,y.kl,{color:e});const w=say(g,K.t,G.x0,y.kr,44);chip(g,'k = '+K.k,G.x0+w+24,y.kr,e,{px:44,align:'left'});last.k=K.k;last.chips.push('k = '+K.k);last.lines.push(K.t)});
     fade(g,p.mul,()=>{/* every subscript of the empirical formula times k */const E2=parse(C.e),T=60;let x=G.x0;E2.forEach(([s2,n2])=>{const lw=say(g,s2,x,y.tl,44);x+=lw+8;
@@ -518,17 +551,23 @@ D.sim('multipleK',function(host){
     units:(p,I)=>enclose(((p,I)=>{const R=room(host,I),s=I.stage,q=MK[s],W=R.x1-R.x0,out=[];
       if(q.c==='two')return [unit(R.x0,R.y0,W,190,'acetylene'),unit(R.x0,R.y0+196,W,190,'benzene'),unit(R.x0,R.y0+386,W,110,'empirical formula mass'),unit(R.x0,R.y0+524,W,110,'the caption')];
       if(q.c==='half')return [unit(R.x0,R.y0+130,W,290,'the bar and the blocks'),...(p.bad>.5?[unit(R.x0,R.y0+410,W,R.y1-R.y0-410,'half a unit: impossible')]:[])];
-      const g=D.painter(document.createElement('canvas').getContext('2d')),G=geo(g,q.c,R),y=G.y;
-      out.push(unit(R.x0,y.mm-34,W,y.bar+60-y.mm+40,'the bar'),unit(R.x0,y.bl-26,W,y.ch+34-y.bl,'the blocks'));
+      /* one unit "the bar and the blocks" (brief 02 item 1d): the name, the bar with its label, the blocks, the label line under them
+         and its chip */
+      const G=geo(R),y=G.y,top=q.nm?y.nm-26:y.bar-12;
+      out.push(unit(R.x0,top,W,y.ch+34-top,'the bar and the blocks'));
       if(p.div>.5)out.push(unit(R.x0,y.kl-26,W,y.kr+34-y.kl,'the k line'));if(p.mul>.5)out.push(unit(R.x0,y.tl-36,W,y.mf+26-y.tl,'the tiles'));
       if(p.chk>.5)out.push(unit(R.x0,y.c1-26,W,y.c2+26-y.c1,'the check'));if(p.res>.5)out.push(unit(R.x0,y.tl-30,W,q.c==='styrene'?y.mf+26-y.tl:60,'the molecular formula'));return out})(p,I),drawn(draw,p,I)),
-    meta:(p,s)=>{const q=MK[s],cur=last.stage===s,o={stage:s,kind:q.c,chips:cur?last.chips:null,lines:cur?last.lines:null,struck:cur?last.struck:null,texts:cur?said.slice():null,minShape:st.min};
+    /* meta(): the chemistry, and the bar model as drawn (brief 02 item 1f): every bar with its label's text, box, fill and ink, every
+       block drawn (rect, text, fill, ink), the k chips of CH/two; geometry in host px */
+    meta:(p,s)=>{const q=MK[s],cur=last.stage===s,o={stage:s,kind:q.c,chips:cur?last.chips:null,lines:cur?last.lines:null,struck:cur?last.struck:null,texts:cur?said.slice():null,minShape:st.min,
+        barModel:cur?{bars:last.bars.map(b=>Object.assign({},b)),blocks:last.blockRects.map(b=>Object.assign({},b)),kchips:last.kchips.slice(),given:/\/given$/.test(s)}:null};
       if(MKC[q.c]){const C=MKC[q.c],K=kOf(q.c);Object.assign(o,{name:q.nm?C.name:null,formula:uni(mk(C.f)),empirical:uni(mk(C.e)),molar:M2(C.f),molar3:M3(C.f),empMass:M2(C.e),empMass3:M3(C.e),
         quotient:q.div?K.q:null,k:q.div?K.k:null,division:q.div?K.t:null,kSubscripts:parse(C.e).every(([s2,n2])=>parse(C.f).find(x=>x[0]===s2)[1]===n2*K.k),
         blocksDrawn:cur?last.blocks:null,blocksNeeded:K.k,blockW:cur?last.blockW:null,barW:cur?last.bar:null,blockRatio:+(+M2(C.e)/(+M2(C.f))).toFixed(4),tiles:cur?last.tiles:null,
-        check:q.chk?K.k+' × '+M2(C.e)+' = '+fix(qm(Q(String(K.k)),Q(M2(C.e))),2):null})}
-      if(q.c==='two')o.bars=[['acetylene','C2H2'],['benzene','C6H6']].map(([n,f])=>({name:n,molar:M2(f),k:kOf(n).k,quotient:kOf(n).q}));
-      if(q.c==='half')o.half={k:'2.5?',illustration:true,molarShown:false,verdict:!!q.bad};return o}});
+        check:q.chk?K.k+' × '+M2(C.e)+' = '+fix(qm(Q(String(K.k)),Q(M2(C.e))),2):null,barLabels:[{text:'molar mass · '+M2(C.f)+' g/mol',molar:M2(C.f)}]})}
+      if(q.c==='two'){o.bars=[['acetylene','C2H2'],['benzene','C6H6']].map(([n,f])=>({name:n,molar:M2(f),k:kOf(n).k,quotient:kOf(n).q}));
+        o.barLabels=[['acetylene','C2H2'],['benzene','C6H6']].map(([n,f])=>({text:'molar mass · '+M2(f)+' g/mol',molar:M2(f),name:n,k:kOf(n).k}))}
+      if(q.c==='half'){o.half={k:'2.5?',illustration:true,molarShown:false,verdict:!!q.bad};o.barLabels=[{text:'molar mass',molar:null}]}return o}});
 });
 
 /* =====================================================================================================================================
@@ -634,13 +673,16 @@ D.sim('pctToFormula',function(host){
      discs make the row "the elements" (RULES 4: each row or column) */
   function pUnits(p,I,raw){const B=drawn(draw,p,I),U=enclose(raw,B),P=PRUN[p.run];if(!P.els)return U;
     const R=room(host,I),G=geo(null,p.run,R);
-    if(!(p.ox>.5||p.wrong>.5&&p.moles>.5))return U;
+    /* brief 02 item 2 (review 01a F7): a ladder whose columns are not separable (a neighbour column's text shares a line with a
+       column's own text in its zoomed view) gives way to rows as well */
+    if(!(p.ox>.5||p.wrong>.5&&p.moles>.5||U.some(u=>/ column$/.test(u.label)&&sharesLine(u,B))))return U;
     const i=U.findIndex(u=>/ column$/.test(u.label)),E=enclose([unit(R.x0,G.y.disc-42,R.x1-R.x0,84,'the elements')],B);
     return U.slice(0,i).concat(E,U.slice(i).filter(u=>!/ column$/.test(u.label)))}
   return D.canvasSim(host,{stages:keys,params,dur:700,draw,
     units:(p,I)=>pUnits(p,I,((p,I)=>{const R=room(host,I),key=p.run,P=PRUN[key],G=geo(null,key,R),y=G.y,W=R.x1-R.x0,out=[];if(key==='third'){const cy=R.y0+(R.y1-R.y0)/2-90;return [unit(R.x0,cy-120,W,160,'the ratio'),...(p.times>.5?[unit(R.x0,cy+50,W,160,'× 3')]:[])]}
       if(p.lab>.5)out.push(unit(R.x0,R.y0,W,y.badge+30-R.y0,'the lab masses'));/* an element column: its disc and its cells down to the last row shown (brief 01a item 3: the old box stopped 60 px under the disc) */if(P.els){const C=pcalc(key);let cb=y.disc+40;if(p.pct>.5)cb=Math.max(cb,y.pct+86);if(p.grams>.5)cb=Math.max(cb,y.grams+86);if(p.moles>.5)cb=Math.max(cb,y.moles+(C.grams?100:54)+32);if(p.ratio>.5)cb=Math.max(cb,y.ratio+86);P.els.forEach((s,i)=>out.push(unit(G.cx(i)-G.cw/2,y.disc-42,G.cw,cb-y.disc+42,ENAME[s]+' column')))}
-      [['pct',102,'percent by mass'],['grams',102,'grams in 100 g'],['moles',150,'moles'],['ratio',102,'÷ smallest'],['wrong',118,'percents are not moles'],['round',62,'round to 1 : 2?'],['res',62,'the empirical formula'],['ionic',62,'ionic'],['ox',52,'the oxygen'],['k',56,'the k line']].forEach(([r,h,l])=>{if(p[r]>.5&&y[r]!=null)out.push(unit(R.x0,y[r]-26,W,h,l))});
+      /* the rows; "round to 1 : 2?" holds its struck badge and its explanation "a different compound" under it (brief 02 item 2) */
+      [['pct',102,'percent by mass'],['grams',102,'grams in 100 g'],['moles',150,'moles'],['ratio',102,'÷ smallest'],['wrong',118,'percents are not moles'],['round',114,'round to 1 : 2?'],['res',62,'the empirical formula'],['ionic',62,'ionic'],['ox',52,'the oxygen'],['k',56,'the k line']].forEach(([r,h,l])=>{if(p[r]>.5&&y[r]!=null)out.push(unit(R.x0,y[r]-26,W,h,l))});
       if(p.mm>.5&&p.k<.5)out.push(unit(R.x0,y.k-30,W,60,'the molar mass'));return out})(p,I)),
     meta:(p,s)=>{const [key]=PF[s],P=PRUN[key],C=pcalc(key),cur=last.stage===s;
       return {stage:s,key,els:P.els,formula:P.f?uni(mk(P.f)):null,percents:C.pct||null,grams:C.grams||null,lab:C.lab||null,moles:C.mol||null,smallest:C.small||null,ratio:C.ratio||null,n:C.n||null,times:C.times||null,

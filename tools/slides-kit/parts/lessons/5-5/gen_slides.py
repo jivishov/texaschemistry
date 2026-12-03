@@ -111,9 +111,9 @@ SPRITE = '''<svg class="sprite" aria-hidden="true" style="position:absolute;widt
 <symbol id="ic-molarmass" viewBox="0 0 100 100"><path d="M10 48h80l-10 16H20Z" class="f-metal k-ink" stroke-width="3" stroke-linejoin="round"/><path d="M50 64v12M28 80h44" class="k-ink" stroke-width="5" stroke-linecap="round"/><text x="50" y="36" text-anchor="middle" font-size="34" textLength="92" lengthAdjust="spacingAndGlyphs" class="f-warm">g/mol</text></symbol>
 <symbol id="ic-pctcomp" viewBox="0 0 100 100"><rect x="6" y="34" width="40" height="32" fill="#50565c"/><rect x="46" y="34" width="10" height="32" fill="#f4f4f4"/><rect x="56" y="34" width="38" height="32" fill="#e3332a"/><rect x="6" y="34" width="88" height="32" rx="6" fill="none" class="k-ink" stroke-width="4"/></symbol>
 <symbol id="ic-glumodel" viewBox="0 0 100 100"><circle cx="30" cy="40" r="16" fill="#f4f4f4" class="k-ink" stroke-width="3"/><circle cx="72" cy="34" r="18" fill="#e3332a" class="k-ink" stroke-width="3"/><circle cx="50" cy="58" r="22" fill="#50565c" class="k-ink" stroke-width="3"/><circle cx="24" cy="78" r="14" fill="#f4f4f4" class="k-ink" stroke-width="3"/><circle cx="78" cy="74" r="16" fill="#e3332a" class="k-ink" stroke-width="3"/></symbol>
-<symbol id="ic-sixblocks" viewBox="0 0 100 100"><rect x="4" y="18" width="92" height="26" rx="5" class="f-warm" opacity=".55"/><rect x="4" y="18" width="92" height="26" rx="5" fill="none" class="k-warm" stroke-width="3"/><g fill="none" class="k-warm" stroke-width="3"><rect x="4" y="54" width="15.3" height="26" rx="3"/><rect x="19.3" y="54" width="15.3" height="26" rx="3"/><rect x="34.6" y="54" width="15.3" height="26" rx="3"/><rect x="49.9" y="54" width="15.3" height="26" rx="3"/><rect x="65.2" y="54" width="15.3" height="26" rx="3"/><rect x="80.5" y="54" width="15.3" height="26" rx="3"/></g></symbol>
-<symbol id="ic-ladder" viewBox="0 0 100 100"><rect x="6" y="8" width="88" height="22" rx="8" fill="none" class="k-warm" stroke-width="5"/><rect x="6" y="39" width="88" height="22" rx="8" fill="none" class="k-acc" stroke-width="5"/><rect x="6" y="70" width="88" height="22" rx="8" fill="none" class="k-e" stroke-width="5"/></symbol>
-<symbol id="ic-crucible" viewBox="0 0 100 100"><path d="M20 30h60L70 86H30Z" fill="#f5f2ea" class="k-ink" stroke-width="4" stroke-linejoin="round"/><ellipse cx="50" cy="24" rx="36" ry="8" fill="#f5f2ea" class="k-ink" stroke-width="4"/><ellipse cx="50" cy="76" rx="16" ry="6" fill="#ffffff" class="k-ink" stroke-width="2"/></symbol>
+<symbol id="ic-sixblocks" viewBox="0 0 100 100"><rect x="4" y="26" width="92" height="24" rx="5" class="f-warmbar k-warm" stroke-width="3"/><g class="f-warmblk k-warm" stroke-width="3"><rect x="4" y="50" width="15.33" height="24" rx="3"/><rect x="19.33" y="50" width="15.33" height="24" rx="3"/><rect x="34.67" y="50" width="15.33" height="24" rx="3"/><rect x="50" y="50" width="15.33" height="24" rx="3"/><rect x="65.33" y="50" width="15.33" height="24" rx="3"/><rect x="80.67" y="50" width="15.33" height="24" rx="3"/></g></symbol>
+<symbol id="ic-ladder" viewBox="0 0 100 100"><rect x="12" y="2" width="76" height="24" rx="9" class="f-warmt k-warm" stroke-width="3"/><text x="50" y="12.5" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-warm">g</text><rect x="12" y="38" width="76" height="24" rx="9" class="f-acct k-acc" stroke-width="3"/><text x="50" y="49" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-acc">mol</text><rect x="12" y="74" width="76" height="24" rx="9" class="f-et k-e" stroke-width="3"/><text x="50" y="85.5" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-e">ratio</text><path d="M50 28v8M46 32l4 4 4-4" fill="none" class="k-muted" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 64v8M46 68l4 4 4-4" fill="none" class="k-muted" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-crucible" viewBox="0 0 100 100"><path d="M34 12h32l-5 28H39Z" fill="#f5f2ea" class="k-ink" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="50" cy="12" rx="18" ry="5" fill="#f5f2ea" class="k-ink" stroke-width="3.5"/><rect x="18" y="41" width="64" height="7" rx="3" class="f-muted"/><rect x="45" y="48" width="10" height="6" class="f-muted"/><rect x="2" y="54" width="96" height="44" rx="9" class="f-card2 k-ink" stroke-width="3"/><rect x="8" y="60" width="84" height="32" rx="5" class="f-warmt k-warm" stroke-width="2.5"/><text x="50" y="76" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-warm">0.403 g</text></symbol>
 </defs></svg>'''
 
 S = []
@@ -420,7 +420,7 @@ S.append(slide('s13','t-summary tfill','One picture: same ratio, different size'
       <span></span>
 {colh(1,'ic-glumodel','Molecular formula','Icon: a glucose model')}
 {colh(2,'ic-empirical','Empirical formula','Icon: the CH2O tiles')}
-{colh(3,'ic-sixblocks','The multiple k','Icon: a bar with six blocks')}
+{colh(3,'ic-sixblocks','The multiple k','Icon: a molar mass bar with six equal blocks under it that fill it')}
 {rh}    </div>
     <div class="acc s3b">
       <p class="line" id="s13-thread" data-label="the thread">Same ratio, different size. The molar mass tells which.</p>
@@ -437,7 +437,7 @@ S.append(slide('s13','t-summary tfill','One picture: same ratio, different size'
   dict(show='s13-thread',note='The thread line, said together: same ratio, different size; the molar mass tells which.'),
   dict(hide='s13-thread',show='s13-w',timer=90,note='Ninety seconds of writing with the frames and the word bank. End of period 1; collect three notebooks.')]))
 # ---------- 14 warm-up
-S.append(slide('s14','t-turn two','Warm-up','Warm-up, period 2','Reading §5.5.1 and §5.5.2','''    <div class="qrow">
+S.append(slide('s14','t-turn two','Warm-up','Warm-up','Reading §5.5.1, §5.5.2','''    <div class="qrow">
       <div class="card"><p>Answer in your notebook.</p></div>
       <div class="timer"></div>
     </div>
@@ -456,7 +456,7 @@ S.append(slide('s14','t-turn two','Warm-up','Warm-up, period 2','Reading §5.5.1
   dict(show='s14-a2',note='Water: 2 : 1 cannot be reduced, so its molecular formula is also its empirical formula (k = 1). H₂O₂ reduces to HO (k = 2).'),
   dict(show='s14-a3',note='Their molar masses: acetylene 26.04 g/mol (k = 2), benzene 78.11 g/mol (k = 6). The percents are the same.')]))
 # ---------- 15 extension: from percent to formula
-S.append(slide('s15','t-concept cw','Extension: from percent to formula','Extension: percent to formula','Reading §5.5.3',f'''    {sim('s15-sim','pctToFormula','The finder as a ladder for a gas that ripens fruit: percent by mass, grams in 100 g, moles, divided by the smallest, the empirical formula and k; then a compound of nitrogen and oxygen.')}
+S.append(slide('s15','t-concept cw','Extension: from percent to formula','Extension','Reading §5.5.3',f'''    {sim('s15-sim','pctToFormula','The finder as a ladder for a gas that ripens fruit: percent by mass, grams in 100 g, moles, divided by the smallest, the empirical formula and k; then a compound of nitrogen and oxygen.')}
     <div class="col acc">
 {card('s15-c0','A gas','A gas that ripens fruit is 85.63% C and 14.37% H.','a gas')}
 {card('s15-pred','Predict','Imagine exactly 100 g of the gas. How many grams of carbon?','predict')}
@@ -485,7 +485,7 @@ S.append(slide('s15','t-concept cw','Extension: from percent to formula','Extens
   dict(hide='s15-rule',show='s15-check',stage='s15-sim:NO2/pct',note='Hands up for A, B or C. The animation shows the percents only: 30.45% N, 69.55% O.'),
   dict(show='s15-ans',stage='s15-sim:NO2/result',cls={'s15-a':'right','s15-check':'done'},note=ans_note('A','30.45 ÷ 14.007 = 2.174 mol N; 69.55 ÷ 15.999 = 4.347 mol O; ÷ 2.174: 1 : 2.00, NO₂.',[('B','N₃O₇','that reads the percents as atom counts; change to moles first.'),('C','N₂O','that flips the ratio; O has about twice the moles of N.')]))]))
 # ---------- 16 extension: moles, not percents
-S.append(slide('s16','t-concept cw','Extension: moles, not percents','Extension: percent to formula','Reading §5.5.3',f'''    <div class="leftcol">{sim('s16-sim','pctToFormula','The ladder for carbon dioxide, with the wrong division of percents struck; then burning magnesium from lab masses; then a sample of carbon and hydrogen.')}<p class="simcap lbl blk" id="s16-cap" data-zoom="caption">{CAP}</p></div>
+S.append(slide('s16','t-concept cw','Extension: moles, not percents','Extension','Reading §5.5.3',f'''    <div class="leftcol">{sim('s16-sim','pctToFormula','The ladder for carbon dioxide, with the wrong division of percents struck; then burning magnesium from lab masses; then a sample of carbon and hydrogen.')}<p class="simcap lbl blk" id="s16-cap" data-zoom="caption">{CAP}</p></div>
     <div class="col acc">
 {card('s16-c0','A gas','A gas is 27.29% C and 72.71% O by mass.','a gas')}
 {card('s16-pred','Predict','Is the ratio of O to C just 72.71 ÷ 27.29?','predict')}
@@ -516,7 +516,7 @@ S.append(slide('s16','t-concept cw','Extension: moles, not percents','Extension:
   dict(hide=['s16-c6','s16-rule'],show='s16-check',stage='s16-sim:CH2/moles',note='Hands up for A, B or C. The animation shows the moles only: 0.0300 mol C, 0.0600 mol H.'),
   dict(show='s16-ans',stage='s16-sim:CH2/result',cls={'s16-a':'right','s16-check':'done'},note=ans_note('A','divide both by 0.0300: 1 : 2, CH₂.',[('B','C₃H₆','3 : 6 reduces further, to 1 : 2.'),('C','C₂H','that flips the ratio; there are more moles of H.')]))]))
 # ---------- 17 extension: ratios that are not whole
-S.append(slide('s17','t-concept cw','Extension: ratios that are not whole','Extension: percent to formula','Reading §5.5.3',f'''    <div class="leftcol">{sim('s17-sim','pctToFormula','The ladder for hematite: grams in 100 g, moles, divided by the smallest, 1 to 1.50; rounding struck; times 2; then a ratio of 1 to 1.33.')}<p class="simcap lbl blk" id="s17-cap" data-zoom="caption">{CAP}</p></div>
+S.append(slide('s17','t-concept cw','Extension: ratios that are not whole','Extension','Reading §5.5.3',f'''    <div class="leftcol">{sim('s17-sim','pctToFormula','The ladder for hematite: grams in 100 g, moles, divided by the smallest, 1 to 1.50; rounding struck; times 2; then a ratio of 1 to 1.33.')}<p class="simcap lbl blk" id="s17-cap" data-zoom="caption">{CAP}</p></div>
     <div class="col acc">
 {card('s17-c0','Hematite','Hematite: 100 g holds 1.252 mol Fe and 1.879 mol O.','hematite')}
 {card('s17-c1','÷ smallest','Divide by 1.252: 1 Fe to 1.50 O.','÷ smallest')}
@@ -694,9 +694,9 @@ S.append(slide('s24','t-routine','Rate your learning','Reflect','All objectives'
 # ---------- 25 next
 S.append(slide('s25','t-summary tnext','Next','Next','Missions 5.5','''    <div class="mrow">
       <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: CH2O tiles"><use href="#ic-empirical"/></svg><b>Empirical formulas</b><span>4 cases</span></div>
-      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: a bar with six blocks"><use href="#ic-sixblocks"/></svg><b>Finding the multiple</b><span>4 cases</span></div>
-      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: the finder's ladder"><use href="#ic-ladder"/></svg><b>From percent to formula</b><span>4 cases</span></div>
-      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: a crucible"><use href="#ic-crucible"/></svg><b>From lab masses</b><span>4 cases</span></div>
+      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: a molar mass bar with six equal blocks under it that fill it"><use href="#ic-sixblocks"/></svg><b>Finding the multiple</b><span>4 cases</span></div>
+      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: the finder's steps, g, then mol, then ratio"><use href="#ic-ladder"/></svg><b>From percent to formula</b><span>4 cases</span></div>
+      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: a crucible on a balance that reads 0.403 g"><use href="#ic-crucible"/></svg><b>From lab masses</b><span>4 cases</span></div>
     </div>
     <div class="card"><p class="big">Then open the case file: Checking a fertilizer label. It uses every lesson in this unit.</p></div>''',
  'Missions for Lesson 5.5: Empirical formulas (4 cases), Finding the multiple (4 cases), From percent to formula (4 cases), From lab masses (4 cases). Then the case file, which uses every lesson in this unit: Checking a fertilizer label.',
