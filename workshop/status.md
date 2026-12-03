@@ -1,3 +1,3 @@
-turn: implementer
+turn: orchestrator
 step: 02
-waiting_for: report 02 (final: the teacher's bar-model remark and icons, zoom grouping F7, zoomed footer F8, blueprint numbers, dark theme, zoom matrix, README, handoff); in-session agent, extra-high effort
+waiting_for: review 02 final (verdict fix round 02a; the orchestrator's light-suite re-run still running), then the teacher's go on brief 02a
