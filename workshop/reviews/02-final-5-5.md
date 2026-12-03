@@ -87,9 +87,24 @@ Not findings:
 3. The dashed dividers became the bar model: reported to the teacher with this review.
 
 ## Audit re-run
-Light theme, the orchestrator's run:
+Light theme, the orchestrator's run (1,096 s), identical to the report:
 
-Still running when this draft was committed. The table follows in the next commit.
+| Audit | Result |
+|---|---|
+| walk | 179 states, max empty 25% (s13f8) |
+| back | 179 forward, 179 back |
+| fonts, keys | PASS, 48 checks |
+| readability, print, render3d, extras | PASS |
+| chem | 347 checks |
+| timing | 43.25 / 41.5 min |
+| supgap | 150 pairs |
+| zoom | 979 zoomed states, min fill 62%, the lesson's 26 rows all PASS: zoomparts (a) 421 sub-units, 0 cut; (b) 0 outside; (c) 462 sliced text boxes, 0 sharing a line; (d) 979 zoomed states, 0 footers on two lines |
+| click | 51 assertions |
+| layout | 179 frames, 26 option lists (11 stacked, 15 in a row), 0 clipped, **overlap: 0 intersections on 0 frames, no baseline**, 5,575 boxes, 12 of 12 animations instrumented |
+| xcheck | 56 of 56 |
+| sheets | contact and zoom sheets |
+
+The dark theme and the zoom matrix were not re-run here. The report's dark lines and `matrix-summary.txt` were checked against the dark frames and the dark contact sheet opened above.
 
 ## Next
 Commit the implementer's step 02 files and this review, then push. Send the teacher the bar-model frames and the slide 25 icons, with the note on the dividers, and ask for the go on brief 02a. After 02a: review 02a, write FINAL.md, then turn: teacher.
