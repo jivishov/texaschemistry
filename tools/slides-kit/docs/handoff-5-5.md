@@ -41,15 +41,18 @@ both views and the visible shares).
 bar is the whole: its label "molar mass · M g/mol" (the compound's own value; "molar mass" alone on the student's illustration,
 `half/given` and `half`) sits inside it, centered, in `--ink` at 36 px with at least 12 px of padding. The blocks are the parts: each
 is one empirical formula unit, drawn to the same scale, directly under the bar (gap 2 px), left edges aligned, and k of them end at
-the bar's right end. The label line "empirical formula mass (mass of …)" sits under the blocks, then the k line, the tiles, the check
-and the result. On `CH/two` the two bars share one scale: benzene's label is inside its bar, acetylene's bar is too short, so its
+the bar's right end. A block holds only the empirical formula ("CH₃O"), never its mass (brief 02a): the mass is always the chip
+"E g/mol" under the label line "empirical formula mass (mass of …)", which sits 12 px under the blocks on every stage, `CH/two`
+included (12 px or more under benzene's "k = 6" chip too); then the k line, the tiles, the check and the result. On `CH/two` the two bars share one scale: benzene's label is inside its bar, acetylene's bar is too short, so its
 label sits 12 px past the bar's end, centered on its height and clear of the k chip. The `given` stages draw the bar and one block,
 with no count, k or division. One zoom unit, "the bar and the blocks", holds the name, the bar, the blocks and the label line on every
 stage but `CH/two`, which keeps its four units. `facts.js` `barModel` asserts all of it on every frame (`chem.js`) and every stage
 (`scratch-check.js`), with the bar label and block text at 4.5:1 or more against their fills in both themes. The icons draw the same
 model: `ic-sixblocks` (six blocks filling the width under a bar), `ic-ladder` ("g", "mol", "ratio" in the finder's colors, with
 arrows), `ic-crucible` (5.4's crucible on a balance reading "0.403 g", slide 16's product mass); their text renders at 36 px on
-slide 25.
+slide 25. Slide 13's "Empirical formula" header shows `ic-beadmix` (brief 02a): one black, two white and one red bead, the hook's
+1 : 2 : 1 mix, in the bead tokens outlined in `--ink`, with no text; `ic-empirical` stays on slides 5 and 25. Every icon's text
+renders at 34 px or more on every frame (`chem.js`).
 
 **Unit 5 color code** (legend on slide 5, 5.1's six entries word for word; plan section 3) and 5.5's additions:
 

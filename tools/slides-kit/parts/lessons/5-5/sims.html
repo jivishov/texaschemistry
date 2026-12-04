@@ -509,24 +509,31 @@ D.sim('multipleK',function(host){
     const tw=chemW(g,txt,36),inside=tw+2*BPAD<=w,lx=inside?x+w/2:x+w+BPAD,cy=y+BH/2;say(g,txt,lx,cy,36,{align:inside?'center':'left',color:ink});
     const b={text:uni(txt),rect:{x,y,w,h:BH},label:{x0:inside?lx-tw/2:lx,x1:inside?lx+tw/2:lx+tw,y0:cy-18,y1:cy+18},inside,fill,ink};
     if(g.ctx.globalAlpha>.5)last.bars.push(b);return b}
-  function blocks(g,x,y,w,n,e,mass,col){const out=[];for(let i=0;i<n;i++){const bx=x+i*w,fill=blockFill(g,col);
+  /* the blocks hold only the empirical formula, never its mass (brief 02a item 4, review 02 F12): the mass is always the chip under
+     the label line */
+  function blocks(g,x,y,w,n,e,col){const out=[];for(let i=0;i<n;i++){const bx=x+i*w,fill=blockFill(g,col);
       g.rrect(bx,y,w,KH,10,fill,col,3);st.add(Math.min(w,60));
-      const t=mk(e),inside=mass&&chemW(g,t+'  ·  '+mass,36)+24<=w,txt=inside?t+'  ·  '+mass:chemW(g,t,36)+12<=w?t:null;
+      const t=mk(e),txt=chemW(g,t,36)+12<=w?t:null;
       if(txt)say(g,txt,bx+w/2,y+KH/2+1,36,{align:'center'});
-      const r={x0:bx,x1:bx+w,y0:y,y1:y+KH,inside:!!inside,text:txt?uni(txt):null,fill,ink:g.c('ink')};out.push(r);if(g.ctx.globalAlpha>.5)last.blockRects.push(r)}return out}
+      const r={x0:bx,x1:bx+w,y0:y,y1:y+KH,text:txt?uni(txt):null,fill,ink:g.c('ink')};out.push(r);if(g.ctx.globalAlpha>.5)last.blockRects.push(r)}return out}
+  /* the label line under the blocks and the chip of the empirical formula mass under it, recorded for meta() */
+  function massRow(g,e,x,y,cy,px){lab(g,'empirical formula mass (mass of '+mk(e)+')',x,y);const c=chip(g,M2(e)+' g/mol',x,cy,g.c('warm'),{px,align:'left'});
+    if(g.ctx.globalAlpha>.5)last.echips.push({text:M2(e)+' g/mol',x0:c.x0,x1:c.x1,y0:c.y0,y1:c.y1});last.chips.push(M2(e)+' g/mol');return c}
   function draw(g,p,I){st.reset();said=[];SAID=said;const R=room(host,I);panel(g,R);if(MK[I.from]&&MK[I.from].c!==MK[I.stage].c){p=Object.assign({},params[I.stage]);g.ctx.globalAlpha=Math.max(.02,I.k)}const s=I.stage,q=MK[s],warm=g.c('warm'),e=g.c('e'),mu=g.c('muted'),bad=g.c('bad'),ink=g.c('ink');
-    last={stage:s,blocks:0,lines:[],chips:[],bar:null,blockW:null,k:null,tiles:[],struck:[],bars:[],blockRects:[],kchips:[]};
+    last={stage:s,blocks:0,lines:[],chips:[],bar:null,blockW:null,k:null,tiles:[],struck:[],bars:[],blockRects:[],kchips:[],echips:[]};
     if(q.c==='two'){/* two bars to one scale: acetylene and benzene, both CH */
       const W=R.x1-R.x0-4,mb=M2('C6H6'),scale=(W-150)/(+mb),bw=+M2('CH')*scale;
       [['acetylene','C2H2'],['benzene','C6H6']].forEach(([n,f],i)=>{const y0=R.y0+i*196,M=M2(f),L=+M*scale,K=kOf(n),yb=y0+66+BH+BG;say(g,n,R.x0,y0+30,40);
-        bar(g,R.x0,y0+66,L,'molar mass · '+M+' g/mol');blocks(g,R.x0,yb,bw,K.k,'CH',null,warm);
+        bar(g,R.x0,y0+66,L,'molar mass · '+M+' g/mol');blocks(g,R.x0,yb,bw,K.k,'CH',warm);
         const kc=chip(g,'k = '+K.k,R.x0+Math.max(L,K.k*bw)+20,yb+KH/2,e,{px:40,align:'left'});last.kchips.push({x0:kc.x0,x1:kc.x1,y0:kc.y0,y1:kc.y1});
         last.lines.push(n+' '+M+' g/mol, k = '+K.k);last.chips.push('k = '+K.k)});
-      const ey=R.y0+410;lab(g,'empirical formula mass (mass of CH)',R.x0,ey);chip(g,M2('CH')+' g/mol',R.x0,ey+52,warm,{px:36,align:'left'});last.chips.push(M2('CH')+' g/mol');
-      const t1='Same empirical formula.',t2='The molar mass tells which.';say(g,t1,R.x0,R.y0+556,40);say(g,t2,R.x0,R.y0+604,40);last.lines.push(t1+' '+t2);return}
+      /* the label line 12 px under benzene's blocks (R.y0+388) and its "k = 6" chip, as on every other stage (brief 02a item 3, review
+         02 F11): its 36 px box starts at R.y0+400; the chip and the caption follow 8 px lower than in step 02 */
+      const ey=R.y0+418;massRow(g,'CH',R.x0,ey,ey+52,36);
+      const t1='Same empirical formula.',t2='The molar mass tells which.';say(g,t1,R.x0,R.y0+564,40);say(g,t2,R.x0,R.y0+612,40);last.lines.push(t1+' '+t2);return}
     if(q.c==='half'){/* a student's k = 2.5: two and a half CH₂O blocks under a bar that says only "molar mass" (an illustration, no value) */
       const W=R.x1-R.x0-4,bw=Math.floor((W-40)/2.5),y=R.y0+150,yb=y+BH+BG;lab(g,'A student’s result',R.x0,R.y0+30);tag(g,'illustration',R.x1,R.y0+30,{align:'right'});
-      bar(g,R.x0,y,bw*2.5,'molar mass');blocks(g,R.x0,yb,bw,2,'CH2O',null,warm);
+      bar(g,R.x0,y,bw*2.5,'molar mass');blocks(g,R.x0,yb,bw,2,'CH2O',warm);
       const hx=R.x0+2*bw,hc=p.bad>.5?bad:warm,hf=blockFill(g,hc);g.rrect(hx,yb,bw/2,KH,10,hf,hc,3);st.add(60);last.blockRects.push({x0:hx,x1:hx+bw/2,y0:yb,y1:yb+KH,half:true,text:null,fill:hf,ink});
       chip(g,'k = 2.5?',R.x0,y+190,e,{px:44,align:'left'});last.chips.push('k = 2.5?');last.blocks=2.5;
       fade(g,p.bad,()=>{strike(g,hx+6,hx+bw/2-6,yb+KH/2);last.struck.push('half a block');say(g,'half a unit: impossible',R.x0,y+290,40,{color:bad});
@@ -534,10 +541,9 @@ D.sim('multipleK',function(host){
     const C=MKC[q.c],G=geo(R),y=G.y,W=G.W,M=M2(C.f),E=M2(C.e),scale=W/(+M),bw=(+E)*scale,K=kOf(q.c);last.blockW=Math.round(bw*10)/10;
     if(q.nm)say(g,C.name,G.x0,y.nm,40);
     bar(g,G.x0,y.bar,W,'molar mass · '+M+' g/mol');last.bar=Math.round(W);
-    const n=Math.round(p.n),fit=clamp(p.n-Math.floor(p.n),0,1);const B=blocks(g,G.x0,y.blk,bw,Math.max(1,Math.floor(p.n)),C.e,E+' g/mol',warm);
-    if(fit>.01&&fit<.99)fade(g,fit,()=>blocks(g,G.x0+Math.floor(p.n)*bw,y.blk,bw,1,C.e,E+' g/mol',warm));
-    lab(g,'empirical formula mass (mass of '+mk(C.e)+')',G.x0,y.bl);
-    last.blocks=n;if(!B[0].inside){chip(g,E+' g/mol',G.x0,y.ch,warm,{px:40,align:'left'})}last.chips.push(E+' g/mol');
+    const n=Math.round(p.n),fit=clamp(p.n-Math.floor(p.n),0,1);blocks(g,G.x0,y.blk,bw,Math.max(1,Math.floor(p.n)),C.e,warm);
+    if(fit>.01&&fit<.99)fade(g,fit,()=>blocks(g,G.x0+Math.floor(p.n)*bw,y.blk,bw,1,C.e,warm));
+    massRow(g,C.e,G.x0,y.bl,y.ch,40);last.blocks=n;
     fade(g,p.div,()=>{lab(g,'k (units in one molecule)',G.x0,y.kl,{color:e});const w=say(g,K.t,G.x0,y.kr,44);chip(g,'k = '+K.k,G.x0+w+24,y.kr,e,{px:44,align:'left'});last.k=K.k;last.chips.push('k = '+K.k);last.lines.push(K.t)});
     fade(g,p.mul,()=>{/* every subscript of the empirical formula times k */const E2=parse(C.e),T=60;let x=G.x0;E2.forEach(([s2,n2])=>{const lw=say(g,s2,x,y.tl,44);x+=lw+8;
         g.rrect(x,y.tl-T/2,T,T,12,D.mix(e,g.c('card'),.88),e,3);say(g,String(n2),x+T/2,y.tl+1,36,{align:'center',color:e});st.add(T);x+=T+6;
@@ -549,7 +555,7 @@ D.sim('multipleK',function(host){
   }
   return D.canvasSim(host,{stages:keys,params,dur:800,draw,
     units:(p,I)=>enclose(((p,I)=>{const R=room(host,I),s=I.stage,q=MK[s],W=R.x1-R.x0,out=[];
-      if(q.c==='two')return [unit(R.x0,R.y0,W,190,'acetylene'),unit(R.x0,R.y0+196,W,190,'benzene'),unit(R.x0,R.y0+386,W,110,'empirical formula mass'),unit(R.x0,R.y0+524,W,110,'the caption')];
+      if(q.c==='two')return [unit(R.x0,R.y0,W,190,'acetylene'),unit(R.x0,R.y0+196,W,190,'benzene'),unit(R.x0,R.y0+394,W,110,'empirical formula mass'),unit(R.x0,R.y0+532,W,110,'the caption')];
       if(q.c==='half')return [unit(R.x0,R.y0+130,W,290,'the bar and the blocks'),...(p.bad>.5?[unit(R.x0,R.y0+410,W,R.y1-R.y0-410,'half a unit: impossible')]:[])];
       /* one unit "the bar and the blocks" (brief 02 item 1d): the name, the bar with its label, the blocks, the label line under them
          and its chip */
@@ -560,7 +566,7 @@ D.sim('multipleK',function(host){
     /* meta(): the chemistry, and the bar model as drawn (brief 02 item 1f): every bar with its label's text, box, fill and ink, every
        block drawn (rect, text, fill, ink), the k chips of CH/two; geometry in host px */
     meta:(p,s)=>{const q=MK[s],cur=last.stage===s,o={stage:s,kind:q.c,chips:cur?last.chips:null,lines:cur?last.lines:null,struck:cur?last.struck:null,texts:cur?said.slice():null,minShape:st.min,
-        barModel:cur?{bars:last.bars.map(b=>Object.assign({},b)),blocks:last.blockRects.map(b=>Object.assign({},b)),kchips:last.kchips.slice(),given:/\/given$/.test(s)}:null};
+        barModel:cur?{bars:last.bars.map(b=>Object.assign({},b)),blocks:last.blockRects.map(b=>Object.assign({},b)),kchips:last.kchips.slice(),echips:last.echips.slice(),given:/\/given$/.test(s)}:null};
       if(MKC[q.c]){const C=MKC[q.c],K=kOf(q.c);Object.assign(o,{name:q.nm?C.name:null,formula:uni(mk(C.f)),empirical:uni(mk(C.e)),molar:M2(C.f),molar3:M3(C.f),empMass:M2(C.e),empMass3:M3(C.e),
         quotient:q.div?K.q:null,k:q.div?K.k:null,division:q.div?K.t:null,kSubscripts:parse(C.e).every(([s2,n2])=>parse(C.f).find(x=>x[0]===s2)[1]===n2*K.k),
         blocksDrawn:cur?last.blocks:null,blocksNeeded:K.k,blockW:cur?last.blockW:null,barW:cur?last.bar:null,blockRatio:+(+M2(C.e)/(+M2(C.f))).toFixed(4),tiles:cur?last.tiles:null,

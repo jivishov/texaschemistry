@@ -390,6 +390,10 @@ html.flow #foot,html.flow #prog{display:none}
    the finder's chips in a 14% tint of their quantity color, a muted arrow, the balance's readout in --warm */
 .f-warmbar{fill:color-mix(in srgb,var(--warm) 45%,var(--card))}.f-warmblk{fill:color-mix(in srgb,var(--warm) 22%,var(--card))}
 .f-warmt{fill:color-mix(in srgb,var(--warm) 14%,var(--card))}.f-acct{fill:color-mix(in srgb,var(--accent) 14%,var(--card))}.f-et{fill:color-mix(in srgb,var(--e) 14%,var(--card))}
+/* brief 02a item 2: ic-beadmix, the hook's beads in their lesson tokens (outlined in --ink as beadBags draws them) */
+.f-beadc{fill:var(--bead-c)}.f-beadh{fill:var(--bead-h)}.f-beado{fill:var(--bead-o)}
+/* brief 02a item 1: a write-frame blank and the punctuation after it never break apart (gen_slides.py gapkeep) */
+.gapk{white-space:nowrap}
 /* the extension (slides 15 to 17): the word "Extension" in the title */
 .ext{color:var(--accent)}
 /* wide slides 6 and 8 (plan: slide 8 wide; slide 6 wide for the glucose model, report 01): a one-line band under the picture on the
@@ -1614,24 +1618,31 @@ D.sim('multipleK',function(host){
     const tw=chemW(g,txt,36),inside=tw+2*BPAD<=w,lx=inside?x+w/2:x+w+BPAD,cy=y+BH/2;say(g,txt,lx,cy,36,{align:inside?'center':'left',color:ink});
     const b={text:uni(txt),rect:{x,y,w,h:BH},label:{x0:inside?lx-tw/2:lx,x1:inside?lx+tw/2:lx+tw,y0:cy-18,y1:cy+18},inside,fill,ink};
     if(g.ctx.globalAlpha>.5)last.bars.push(b);return b}
-  function blocks(g,x,y,w,n,e,mass,col){const out=[];for(let i=0;i<n;i++){const bx=x+i*w,fill=blockFill(g,col);
+  /* the blocks hold only the empirical formula, never its mass (brief 02a item 4, review 02 F12): the mass is always the chip under
+     the label line */
+  function blocks(g,x,y,w,n,e,col){const out=[];for(let i=0;i<n;i++){const bx=x+i*w,fill=blockFill(g,col);
       g.rrect(bx,y,w,KH,10,fill,col,3);st.add(Math.min(w,60));
-      const t=mk(e),inside=mass&&chemW(g,t+'  ·  '+mass,36)+24<=w,txt=inside?t+'  ·  '+mass:chemW(g,t,36)+12<=w?t:null;
+      const t=mk(e),txt=chemW(g,t,36)+12<=w?t:null;
       if(txt)say(g,txt,bx+w/2,y+KH/2+1,36,{align:'center'});
-      const r={x0:bx,x1:bx+w,y0:y,y1:y+KH,inside:!!inside,text:txt?uni(txt):null,fill,ink:g.c('ink')};out.push(r);if(g.ctx.globalAlpha>.5)last.blockRects.push(r)}return out}
+      const r={x0:bx,x1:bx+w,y0:y,y1:y+KH,text:txt?uni(txt):null,fill,ink:g.c('ink')};out.push(r);if(g.ctx.globalAlpha>.5)last.blockRects.push(r)}return out}
+  /* the label line under the blocks and the chip of the empirical formula mass under it, recorded for meta() */
+  function massRow(g,e,x,y,cy,px){lab(g,'empirical formula mass (mass of '+mk(e)+')',x,y);const c=chip(g,M2(e)+' g/mol',x,cy,g.c('warm'),{px,align:'left'});
+    if(g.ctx.globalAlpha>.5)last.echips.push({text:M2(e)+' g/mol',x0:c.x0,x1:c.x1,y0:c.y0,y1:c.y1});last.chips.push(M2(e)+' g/mol');return c}
   function draw(g,p,I){st.reset();said=[];SAID=said;const R=room(host,I);panel(g,R);if(MK[I.from]&&MK[I.from].c!==MK[I.stage].c){p=Object.assign({},params[I.stage]);g.ctx.globalAlpha=Math.max(.02,I.k)}const s=I.stage,q=MK[s],warm=g.c('warm'),e=g.c('e'),mu=g.c('muted'),bad=g.c('bad'),ink=g.c('ink');
-    last={stage:s,blocks:0,lines:[],chips:[],bar:null,blockW:null,k:null,tiles:[],struck:[],bars:[],blockRects:[],kchips:[]};
+    last={stage:s,blocks:0,lines:[],chips:[],bar:null,blockW:null,k:null,tiles:[],struck:[],bars:[],blockRects:[],kchips:[],echips:[]};
     if(q.c==='two'){/* two bars to one scale: acetylene and benzene, both CH */
       const W=R.x1-R.x0-4,mb=M2('C6H6'),scale=(W-150)/(+mb),bw=+M2('CH')*scale;
       [['acetylene','C2H2'],['benzene','C6H6']].forEach(([n,f],i)=>{const y0=R.y0+i*196,M=M2(f),L=+M*scale,K=kOf(n),yb=y0+66+BH+BG;say(g,n,R.x0,y0+30,40);
-        bar(g,R.x0,y0+66,L,'molar mass · '+M+' g/mol');blocks(g,R.x0,yb,bw,K.k,'CH',null,warm);
+        bar(g,R.x0,y0+66,L,'molar mass · '+M+' g/mol');blocks(g,R.x0,yb,bw,K.k,'CH',warm);
         const kc=chip(g,'k = '+K.k,R.x0+Math.max(L,K.k*bw)+20,yb+KH/2,e,{px:40,align:'left'});last.kchips.push({x0:kc.x0,x1:kc.x1,y0:kc.y0,y1:kc.y1});
         last.lines.push(n+' '+M+' g/mol, k = '+K.k);last.chips.push('k = '+K.k)});
-      const ey=R.y0+410;lab(g,'empirical formula mass (mass of CH)',R.x0,ey);chip(g,M2('CH')+' g/mol',R.x0,ey+52,warm,{px:36,align:'left'});last.chips.push(M2('CH')+' g/mol');
-      const t1='Same empirical formula.',t2='The molar mass tells which.';say(g,t1,R.x0,R.y0+556,40);say(g,t2,R.x0,R.y0+604,40);last.lines.push(t1+' '+t2);return}
+      /* the label line 12 px under benzene's blocks (R.y0+388) and its "k = 6" chip, as on every other stage (brief 02a item 3, review
+         02 F11): its 36 px box starts at R.y0+400; the chip and the caption follow 8 px lower than in step 02 */
+      const ey=R.y0+418;massRow(g,'CH',R.x0,ey,ey+52,36);
+      const t1='Same empirical formula.',t2='The molar mass tells which.';say(g,t1,R.x0,R.y0+564,40);say(g,t2,R.x0,R.y0+612,40);last.lines.push(t1+' '+t2);return}
     if(q.c==='half'){/* a student's k = 2.5: two and a half CH₂O blocks under a bar that says only "molar mass" (an illustration, no value) */
       const W=R.x1-R.x0-4,bw=Math.floor((W-40)/2.5),y=R.y0+150,yb=y+BH+BG;lab(g,'A student’s result',R.x0,R.y0+30);tag(g,'illustration',R.x1,R.y0+30,{align:'right'});
-      bar(g,R.x0,y,bw*2.5,'molar mass');blocks(g,R.x0,yb,bw,2,'CH2O',null,warm);
+      bar(g,R.x0,y,bw*2.5,'molar mass');blocks(g,R.x0,yb,bw,2,'CH2O',warm);
       const hx=R.x0+2*bw,hc=p.bad>.5?bad:warm,hf=blockFill(g,hc);g.rrect(hx,yb,bw/2,KH,10,hf,hc,3);st.add(60);last.blockRects.push({x0:hx,x1:hx+bw/2,y0:yb,y1:yb+KH,half:true,text:null,fill:hf,ink});
       chip(g,'k = 2.5?',R.x0,y+190,e,{px:44,align:'left'});last.chips.push('k = 2.5?');last.blocks=2.5;
       fade(g,p.bad,()=>{strike(g,hx+6,hx+bw/2-6,yb+KH/2);last.struck.push('half a block');say(g,'half a unit: impossible',R.x0,y+290,40,{color:bad});
@@ -1639,10 +1650,9 @@ D.sim('multipleK',function(host){
     const C=MKC[q.c],G=geo(R),y=G.y,W=G.W,M=M2(C.f),E=M2(C.e),scale=W/(+M),bw=(+E)*scale,K=kOf(q.c);last.blockW=Math.round(bw*10)/10;
     if(q.nm)say(g,C.name,G.x0,y.nm,40);
     bar(g,G.x0,y.bar,W,'molar mass · '+M+' g/mol');last.bar=Math.round(W);
-    const n=Math.round(p.n),fit=clamp(p.n-Math.floor(p.n),0,1);const B=blocks(g,G.x0,y.blk,bw,Math.max(1,Math.floor(p.n)),C.e,E+' g/mol',warm);
-    if(fit>.01&&fit<.99)fade(g,fit,()=>blocks(g,G.x0+Math.floor(p.n)*bw,y.blk,bw,1,C.e,E+' g/mol',warm));
-    lab(g,'empirical formula mass (mass of '+mk(C.e)+')',G.x0,y.bl);
-    last.blocks=n;if(!B[0].inside){chip(g,E+' g/mol',G.x0,y.ch,warm,{px:40,align:'left'})}last.chips.push(E+' g/mol');
+    const n=Math.round(p.n),fit=clamp(p.n-Math.floor(p.n),0,1);blocks(g,G.x0,y.blk,bw,Math.max(1,Math.floor(p.n)),C.e,warm);
+    if(fit>.01&&fit<.99)fade(g,fit,()=>blocks(g,G.x0+Math.floor(p.n)*bw,y.blk,bw,1,C.e,warm));
+    massRow(g,C.e,G.x0,y.bl,y.ch,40);last.blocks=n;
     fade(g,p.div,()=>{lab(g,'k (units in one molecule)',G.x0,y.kl,{color:e});const w=say(g,K.t,G.x0,y.kr,44);chip(g,'k = '+K.k,G.x0+w+24,y.kr,e,{px:44,align:'left'});last.k=K.k;last.chips.push('k = '+K.k);last.lines.push(K.t)});
     fade(g,p.mul,()=>{/* every subscript of the empirical formula times k */const E2=parse(C.e),T=60;let x=G.x0;E2.forEach(([s2,n2])=>{const lw=say(g,s2,x,y.tl,44);x+=lw+8;
         g.rrect(x,y.tl-T/2,T,T,12,D.mix(e,g.c('card'),.88),e,3);say(g,String(n2),x+T/2,y.tl+1,36,{align:'center',color:e});st.add(T);x+=T+6;
@@ -1654,7 +1664,7 @@ D.sim('multipleK',function(host){
   }
   return D.canvasSim(host,{stages:keys,params,dur:800,draw,
     units:(p,I)=>enclose(((p,I)=>{const R=room(host,I),s=I.stage,q=MK[s],W=R.x1-R.x0,out=[];
-      if(q.c==='two')return [unit(R.x0,R.y0,W,190,'acetylene'),unit(R.x0,R.y0+196,W,190,'benzene'),unit(R.x0,R.y0+386,W,110,'empirical formula mass'),unit(R.x0,R.y0+524,W,110,'the caption')];
+      if(q.c==='two')return [unit(R.x0,R.y0,W,190,'acetylene'),unit(R.x0,R.y0+196,W,190,'benzene'),unit(R.x0,R.y0+394,W,110,'empirical formula mass'),unit(R.x0,R.y0+532,W,110,'the caption')];
       if(q.c==='half')return [unit(R.x0,R.y0+130,W,290,'the bar and the blocks'),...(p.bad>.5?[unit(R.x0,R.y0+410,W,R.y1-R.y0-410,'half a unit: impossible')]:[])];
       /* one unit "the bar and the blocks" (brief 02 item 1d): the name, the bar with its label, the blocks, the label line under them
          and its chip */
@@ -1665,7 +1675,7 @@ D.sim('multipleK',function(host){
     /* meta(): the chemistry, and the bar model as drawn (brief 02 item 1f): every bar with its label's text, box, fill and ink, every
        block drawn (rect, text, fill, ink), the k chips of CH/two; geometry in host px */
     meta:(p,s)=>{const q=MK[s],cur=last.stage===s,o={stage:s,kind:q.c,chips:cur?last.chips:null,lines:cur?last.lines:null,struck:cur?last.struck:null,texts:cur?said.slice():null,minShape:st.min,
-        barModel:cur?{bars:last.bars.map(b=>Object.assign({},b)),blocks:last.blockRects.map(b=>Object.assign({},b)),kchips:last.kchips.slice(),given:/\/given$/.test(s)}:null};
+        barModel:cur?{bars:last.bars.map(b=>Object.assign({},b)),blocks:last.blockRects.map(b=>Object.assign({},b)),kchips:last.kchips.slice(),echips:last.echips.slice(),given:/\/given$/.test(s)}:null};
       if(MKC[q.c]){const C=MKC[q.c],K=kOf(q.c);Object.assign(o,{name:q.nm?C.name:null,formula:uni(mk(C.f)),empirical:uni(mk(C.e)),molar:M2(C.f),molar3:M3(C.f),empMass:M2(C.e),empMass3:M3(C.e),
         quotient:q.div?K.q:null,k:q.div?K.k:null,division:q.div?K.t:null,kSubscripts:parse(C.e).every(([s2,n2])=>parse(C.f).find(x=>x[0]===s2)[1]===n2*K.k),
         blocksDrawn:cur?last.blocks:null,blocksNeeded:K.k,blockW:cur?last.blockW:null,barW:cur?last.bar:null,blockRatio:+(+M2(C.e)/(+M2(C.f))).toFixed(4),tiles:cur?last.tiles:null,
@@ -1822,6 +1832,7 @@ D.sim('pctToFormula',function(host){
 <symbol id="ic-sixblocks" viewBox="0 0 100 100"><rect x="4" y="26" width="92" height="24" rx="5" class="f-warmbar k-warm" stroke-width="3"/><g class="f-warmblk k-warm" stroke-width="3"><rect x="4" y="50" width="15.33" height="24" rx="3"/><rect x="19.33" y="50" width="15.33" height="24" rx="3"/><rect x="34.67" y="50" width="15.33" height="24" rx="3"/><rect x="50" y="50" width="15.33" height="24" rx="3"/><rect x="65.33" y="50" width="15.33" height="24" rx="3"/><rect x="80.67" y="50" width="15.33" height="24" rx="3"/></g></symbol>
 <symbol id="ic-ladder" viewBox="0 0 100 100"><rect x="12" y="2" width="76" height="24" rx="9" class="f-warmt k-warm" stroke-width="3"/><text x="50" y="12.5" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-warm">g</text><rect x="12" y="38" width="76" height="24" rx="9" class="f-acct k-acc" stroke-width="3"/><text x="50" y="49" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-acc">mol</text><rect x="12" y="74" width="76" height="24" rx="9" class="f-et k-e" stroke-width="3"/><text x="50" y="85.5" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-e">ratio</text><path d="M50 28v8M46 32l4 4 4-4" fill="none" class="k-muted" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 64v8M46 68l4 4 4-4" fill="none" class="k-muted" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="ic-crucible" viewBox="0 0 100 100"><path d="M34 12h32l-5 28H39Z" fill="#f5f2ea" class="k-ink" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="50" cy="12" rx="18" ry="5" fill="#f5f2ea" class="k-ink" stroke-width="3.5"/><rect x="18" y="41" width="64" height="7" rx="3" class="f-muted"/><rect x="45" y="48" width="10" height="6" class="f-muted"/><rect x="2" y="54" width="96" height="44" rx="9" class="f-card2 k-ink" stroke-width="3"/><rect x="8" y="60" width="84" height="32" rx="5" class="f-warmt k-warm" stroke-width="2.5"/><text x="50" y="76" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-warm">0.403 g</text></symbol>
+<symbol id="ic-beadmix" viewBox="0 0 172 100"><g class="k-ink" stroke-width="4"><circle cx="26" cy="40" r="22" class="f-beadc"/><circle cx="66" cy="62" r="22" class="f-beadh"/><circle cx="106" cy="40" r="22" class="f-beadh"/><circle cx="146" cy="62" r="22" class="f-beado"/></g></symbol>
 </defs></svg>
 <section class="slide t-cover" id="s01" data-period="1" data-title="Empirical and molecular formulas" data-sec="Lesson 5.5" data-ref="Reading §5.5">
   <h2>Empirical and molecular formulas</h2>
@@ -1878,7 +1889,7 @@ D.sim('pctToFormula',function(host){
     </div>
     <div class="pchips" id="s03-pc" data-label="percent by mass" data-zoom="chips"><span class="enrow"><span class="enl lbl">Percent by mass, all three</span><span class="chips"><span class="chip g">40.00% C</span><span class="chip g">6.71% H</span><span class="chip g">53.28% O</span></span></span></div>
     <div class="card dq reg" id="s03-dq" data-label="driving question"><p>A gas, an acid and a sugar share one percent composition. How can different substances have the same percent composition?</p></div>
-    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think they share percents because <span class="gap"></span>.</li></ol><div class="timer"></div></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think they share percents because <span class="gapk"><span class="gap"></span>.</span></li></ol><div class="timer"></div></div>
   </div>
   <aside class="notes">The reading's opener: formaldehyde is a gas with a sharp smell, acetic acid gives vinegar its sour taste, glucose is the sugar carried in blood; analysis gives all three the same result, 40.00% C, 6.71% H, 53.28% O. Lesson 5.4 showed that formaldehyde and glucose share 40.00% carbon. The drop is blood (glucose is the sugar in blood); a sugar cube would be sucrose. The answer comes on slide 8 and again in the exit ticket.</aside>
   <script>Deck.frames('s03',[
@@ -2189,7 +2200,7 @@ D.sim('pctToFormula',function(host){
     <div class="g3">
       <span></span>
       <div class="colh slot"><div class="colin" data-b="s13-c1" data-label="Molecular formula"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a glucose model"><use href="#ic-glumodel"/></svg><p>Molecular formula</p></div></div>
-      <div class="colh slot"><div class="colin" data-b="s13-c2" data-label="Empirical formula"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: the CH2O tiles"><use href="#ic-empirical"/></svg><p>Empirical formula</p></div></div>
+      <div class="colh slot"><div class="colin" data-b="s13-c2" data-label="Empirical formula"><svg class="" viewBox="0 0 172 100" role="img" aria-label="Icon: one black, two white and one red bead, a 1 : 2 : 1 mix"><use href="#ic-beadmix"/></svg><p>Empirical formula</p></div></div>
       <div class="colh slot"><div class="colin" data-b="s13-c3" data-label="The multiple k"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a molar mass bar with six equal blocks under it that fill it"><use href="#ic-sixblocks"/></svg><p>The multiple k</p></div></div>
       <p class="rh">What it tells</p>
       <p class="cell slot lbl"><span data-b="s13-r1" data-label="what it tells">the atoms in one molecule</span></p>
@@ -2206,7 +2217,7 @@ D.sim('pctToFormula',function(host){
     </div>
     <div class="acc s3b">
       <p class="line" id="s13-thread" data-label="the thread">Same ratio, different size. The molar&nbsp;mass tells which.</p>
-      <div class="qrow" id="s13-w" data-label="write 90 s"><div><ol class="frames"><li>Formaldehyde and glucose share the same percents because <span class="gap"></span>.</li><li>To find glucose's molecular formula, <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>empirical formula</span> <span>simplest whole-number ratio</span> <span>molar&nbsp;mass</span> <span>k</span> <span>multiply every subscript</span></p></div><div class="timer"></div></div>
+      <div class="qrow" id="s13-w" data-label="write 90 s"><div><ol class="frames"><li>Formaldehyde and glucose share the same percents because <span class="gapk"><span class="gap"></span>.</span></li><li>To find glucose's molecular formula, <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>empirical formula</span> <span>simplest whole-number ratio</span> <span>molar&nbsp;mass</span> <span>k</span> <span>multiply every subscript</span></p></div><div class="timer"></div></div>
     </div>
   </div>
   <aside class="notes">One picture closes period 1. Students copy the three columns as one diagram. Period 1 ends here: collect three notebooks as a quick check before period 2.</aside>
@@ -2436,7 +2447,7 @@ D.sim('pctToFormula',function(host){
         <div class="card phase" id="s20-read" data-label="read"><p class="big">Read the question. Which number did the student divide by?</p></div>
         <div class="card phase" id="s20-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
         <div class="card phase" id="s20-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
-        <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The student divided by <span class="gap"></span>, but the greatest common factor is <span class="gap"></span>.</li><li>So the empirical formula is <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>2</span> <span>6</span> <span>CH<sub>2</sub>O</span> <span>greatest common factor</span></p></div>
+        <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The student divided by <span class="gapk"><span class="gap"></span>,</span> but the greatest common factor is <span class="gapk"><span class="gap"></span>.</span></li><li>So the empirical formula is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>2</span> <span>6</span> <span>CH<sub>2</sub>O</span> <span>greatest common factor</span></p></div>
         <div class="card phase" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the division by 2?</li><li>the factor 6?</li><li>CH<sub>2</sub>O?</li></ul></div>
         <div class="card phase reg" id="s20-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The student divided by 2, but the greatest common factor is 6. So the empirical formula is CH<sub>2</sub>O.</p></div>
       </div>
@@ -2464,7 +2475,7 @@ D.sim('pctToFormula',function(host){
         <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. Which mass did the student divide by which?</p></div>
         <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
         <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
-        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The student divided <span class="gap"></span> by <span class="gap"></span>.</li><li>k = <span class="gap"></span> ÷ <span class="gap"></span> = <span class="gap"></span>, so the molecular formula is <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>13.02</span> <span>26.04</span> <span>2.00</span> <span>C<sub>2</sub>H<sub>2</sub></span> <span>molar&nbsp;mass</span> <span>empirical formula mass</span></p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The student divided <span class="gap"></span> by <span class="gapk"><span class="gap"></span>.</span></li><li>k = <span class="gap"></span> ÷ <span class="gap"></span> = <span class="gapk"><span class="gap"></span>,</span> so the molecular formula is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>13.02</span> <span>26.04</span> <span>2.00</span> <span>C<sub>2</sub>H<sub>2</sub></span> <span>molar&nbsp;mass</span> <span>empirical formula mass</span></p></div>
         <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the upside-down division?</li><li>k = 2.00?</li><li>C<sub>2</sub>H<sub>2</sub>?</li></ul></div>
         <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The student divided 13.02 by 26.04. k = 26.04&nbsp;÷&nbsp;13.02 = 2.00, so the molecular formula is C<sub>2</sub>H<sub>2</sub>.</p></div>
       </div>
@@ -2492,7 +2503,7 @@ D.sim('pctToFormula',function(host){
         <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What fraction is 0.67?</p></div>
         <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
         <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
-        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>2.67 is about <span class="gap"></span>, not a whole number.</li><li>Multiply both by <span class="gap"></span> to get <span class="gap"></span>, so the empirical formula is <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>2⅔</span> <span>thirds</span> <span>3</span> <span>3&nbsp;:&nbsp;8</span> <span>C<sub>3</sub>H<sub>8</sub></span> <span>never round</span></p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>2.67 is about <span class="gapk"><span class="gap"></span>,</span> not a whole number.</li><li>Multiply both by <span class="gap"></span> to get <span class="gapk"><span class="gap"></span>,</span> so the empirical formula is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>2⅔</span> <span>thirds</span> <span>3</span> <span>3&nbsp;:&nbsp;8</span> <span>C<sub>3</sub>H<sub>8</sub></span> <span>never round</span></p></div>
         <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>2.67 is two and two thirds?</li><li>multiply by 3?</li><li>C<sub>3</sub>H<sub>8</sub>?</li></ul></div>
         <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>2.67 is about 2⅔, not a whole number. Multiply both by 3 to get 3&nbsp;:&nbsp;8, so the empirical formula is C<sub>3</sub>H<sub>8</sub>.</p></div>
       </div>
@@ -2528,9 +2539,9 @@ D.sim('pctToFormula',function(host){
         <div class="rt-main">
           <div class="acc">
             <div class="card phase" id="s23-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
-              <li id="s23-f1">Claim: Formaldehyde, acetic acid and glucose all have the empirical formula <span class="gap"></span>.</li>
-              <li id="s23-f2" data-label="evidence">Evidence: Each reduces to <span class="gap"></span>. Their molar&nbsp;masses are <span class="gap"></span>, <span class="gap"></span> and <span class="gap"></span> g/mol.</li>
-              <li id="s23-f3" data-label="reasoning">Reasoning: Percent composition depends only on <span class="gap"></span>. They are different substances because <span class="gap"></span>. To tell them apart, you need <span class="gap"></span>.</li>
+              <li id="s23-f1">Claim: Formaldehyde, acetic acid and glucose all have the empirical formula <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s23-f2" data-label="evidence">Evidence: Each reduces to <span class="gapk"><span class="gap"></span>.</span> Their molar&nbsp;masses are <span class="gapk"><span class="gap"></span>,</span> <span class="gap"></span> and <span class="gap"></span> g/mol.</li>
+              <li id="s23-f3" data-label="reasoning">Reasoning: Percent composition depends only on <span class="gapk"><span class="gap"></span>.</span> They are different substances because <span class="gapk"><span class="gap"></span>.</span> To tell them apart, you need <span class="gapk"><span class="gap"></span>.</span></li>
             </ol>
             <p class="bank" id="s23-bank"><b>Word bank:</b> <span>empirical formula</span> <span>molecular formula</span> <span>simplest whole-number ratio</span> <span>subscript</span> <span>molar&nbsp;mass</span> <span>multiple</span> <span>30.03</span> <span>60.05</span> <span>180.16</span></p></div>
             <div class="card" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>CH<sub>2</sub>O as the empirical formula?</li><li>the 1&nbsp;:&nbsp;2&nbsp;:&nbsp;1 ratio and the three molar&nbsp;masses?</li><li>the ratio, the size of the molecules and the molar&nbsp;mass?</li></ul></div>

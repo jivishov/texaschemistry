@@ -15,6 +15,9 @@
 // inside the bar, or beside acetylene's short bar clear of its k chip; the blocks under the bar, aligned, k of them ending at its
 // right end; one block on a given stage; the label line under the blocks), the bar label and block text at 4.5:1 or more in both
 // themes, the text of the three new icons 34 px or more at 1600 x 900 (item 1e), and the footers of item 3.
+// Brief 02a: a write-frame blank keeps the punctuation after it on its line, every frame (item 1); every visible icon's text 34 px
+// or more on every frame of the deck, and ic-beadmix on slide 13 (item 2); the label line 12 px under the blocks and the k chips
+// (item 3) and the mass only as the chip under it, never in a block (item 4), summed over the bar model frames (facts.js barModel).
 // Run by suite.py (DECK and OUT from the environment).
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path');
 const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles,K,fix,qd,Q}=F;
@@ -37,10 +40,18 @@ const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles
     (m.mols||[]).concat(m.model?[m.model]:[]).forEach(x=>{const e=molCheck(x);if(e.length)bad.push(x.key+': '+e.join('; '));modes.push({key,mol:x.key,mode:x.mode,diam:x.diam});
       if(!models[x.key])models[x.key]={still:x.still,start:x.start,size:x.size,minDiam:x.minDiam,minDisc:x.minDisc,minInk:x.minInk,where:key}});
     ok(`${key}: labels 36 px or more, shapes 60 px or more, nothing cut, 12 px inside the panel, a zoom sub-unit${(m.mols||[]).length||m.model?', the molecules as the reading draws them':''}${r.sim==='beadBags'?', no number but counts':''}`,!bad.length,bad);
-    if(r.sim==='multipleK'){const e=F.barModel(m,v.boxes,v.boxes&&v.boxes.units);mkFrames.push({s:r.s,f,host:r.host,stage:v.stage});
+    if(r.sim==='multipleK'){const e=F.barModel(m,v.boxes,v.boxes&&v.boxes.units);mkFrames.push({s:r.s,f,host:r.host,stage:v.stage,stats:e.stats||null,errs:e.slice()});
       ok(`${key}: the bar model (brief 02 item 1): ${m.barModel&&m.barModel.bars.map(b=>'"'+b.text+'" '+(b.inside?'inside':'beside')).join(', ')}; ${m.barModel&&m.barModel.bars.length>1?'2 and 6 blocks under the bars':(m.barModel&&m.barModel.blocks.length)+' block(s) under the bar'}, touching and aligned${/^half/.test(v.stage)?'':'; the label line under the blocks'}${/^CH/.test(v.stage)?'':'; one unit "the bar and the blocks" holding them'}`,!e.length,e)}}
   const nfr=map.reduce((a,r)=>a+r.stages.filter(Boolean).length,0),tot=map.reduce((a,r)=>a+r.stages.length,0);
   ok(`frames with an animation: ${frames} of ${tot} frames on the ${map.length} animation slides (every one audited above)`,frames===nfr&&nfr===tot,{frames,tot});
+  /* 1a. brief 02a items 3 and 4 (review 02 F11, F12; facts.js barModel asserts both on every frame above), summed over the bar model
+     frames: the label line 12 px (±1) under the lowest block and 12 px or more under a k chip that shares its span; no block holds
+     "g/mol"; every label line has the chip "E g/mol" under it */
+  {const W=mkFrames.filter(x=>x.stats&&x.stats.lines),gaps=W.flatMap(x=>x.stats.gaps),kg=W.flatMap(x=>x.stats.kgaps),f11=mkFrames.filter(x=>x.errs.some(t=>/^F11/.test(t))),f12=mkFrames.filter(x=>x.errs.some(t=>/^F12/.test(t)));
+    ok(`brief 02a item 3 (F11): on all ${W.length} frames with a label line, its top ${Math.min(...gaps)} to ${Math.max(...gaps)} px under the lowest block (12 ±1) and ${kg.length?Math.min(...kg)+' px or more under the '+kg.length+' k chip(s) sharing its span (CH/two)':'no k chip sharing its span'}; frames failing: ${f11.length}`,
+      W.length>=23&&!f11.length&&gaps.every(g=>Math.abs(g-12)<=1)&&kg.length>=1&&kg.every(g=>g>=12),f11.map(x=>`slide ${x.s+1} frame ${x.f} (${x.stage}): ${x.errs.filter(t=>/^F11/.test(t)).join('; ')}`));
+    ok(`brief 02a item 4 (F12): on all ${mkFrames.length} bar model frames no block text holds "g/mol" (${mkFrames.reduce((a,x)=>a+(x.stats?x.stats.blockTexts:0),0)} block texts); on all ${W.length} frames with a label line the chip "E g/mol" under it (${W.reduce((a,x)=>a+x.stats.chips,0)} chips); frames failing: ${f12.length}`,
+      W.length>=23&&!f12.length&&W.every(x=>x.stats.chips===x.stats.lines),f12.map(x=>`slide ${x.s+1} frame ${x.f} (${x.stage}): ${x.errs.filter(t=>/^F12/.test(t)).join('; ')}`))}
   /* 1b. brief 02 item 1f: the bar label and the block text against their fills, 4.5:1 or more, in both themes, on every bar model frame */
   for(const th of ['light','dark']){const lo={bar:Infinity,block:Infinity,barAt:'',blockAt:''};
     for(const x of mkFrames){const bm=await page.evaluate(([s,f,host,th])=>{if(document.documentElement.dataset.theme!==th)Deck.theme(th);Deck.go(s,f);return Deck.sims[host].meta().barModel},[x.s,x.f,x.host,th]);
@@ -225,16 +236,47 @@ const F=require('./facts');const {M2,pct,emp,uni,divOk,molCheck,PANEL55,eq,moles
   const two=foot.out.filter(x=>x.lines!==1||x.h>x.lh*1.5);
   ok(`the footer's left text is one line high on every frame (${foot.out.length} frames at 1600 x 900; line height ${foot.out[0].lh} px)`,foot.out.length>=170&&!two.length,two.slice(0,10));
   ok('slides 15 to 17: the footer reads "Extension · Reading §5.5.3"; slide 14 "Warm-up · Reading §5.5.1, §5.5.2" (brief 02 item 3)',['s15','s16','s17'].every(k=>foot.refs[k]==='Extension · Reading §5.5.3')&&foot.refs.s14==='Warm-up · Reading §5.5.1, §5.5.2',['s14','s15','s16','s17'].map(k=>foot.refs[k]));
-  /* 12c. brief 02 item 1e: the text of the new icons (the finder's steps, the crucible's readout) 34 px or more at 1600 x 900 wherever
-     they are drawn; the six blocks under a bar; aria-labels as drawn */
-  const IC=await FT.page.evaluate(()=>{const out=[];Deck.slides.forEach((S,s)=>{const us=S.el.querySelectorAll('svg use');if(!us.length)return;Deck.go(s,0);
-    us.forEach(u=>{const id=(u.getAttribute('href')||'').slice(1),sym=document.getElementById(id);if(!/^ic-(sixblocks|ladder|crucible)$/.test(id)||!sym)return;
-      const sv=u.closest('svg'),r=sv.getBoundingClientRect(),vb=sym.viewBox.baseVal,k=Math.min(r.width/vb.width,r.height/vb.height);
-      const fs=[...sym.querySelectorAll('text')].map(t=>{let e=t;while(e&&e!==sym&&!e.getAttribute('font-size'))e=e.parentElement;return {t:t.textContent,px:+((e&&e.getAttribute('font-size'))||16)*k}});
-      out.push({slide:s+1,id,w:Math.round(r.width),aria:sv.getAttribute('aria-label'),texts:fs.map(x=>({t:x.t,px:Math.round(x.px*10)/10})),rects:sym.querySelectorAll('rect').length})})});return out});
-  const ICW={'ic-sixblocks':'Icon: a molar mass bar with six equal blocks under it that fill it','ic-ladder':'Icon: the finder\'s steps, g, then mol, then ratio','ic-crucible':'Icon: a crucible on a balance that reads 0.403 g'};
-  ok(`the new icons (brief 02 item 1e): ${IC.map(x=>`slide ${x.slide} ${x.id} (${x.w} px${x.texts.length?': '+x.texts.map(t=>'"'+t.t+'" '+t.px+' px').join(', '):''})`).join('; ')}; text 34 px or more; the aria-labels`,
-    IC.length>=4&&['ic-sixblocks','ic-ladder','ic-crucible'].every(id=>IC.some(x=>x.id===id))&&IC.every(x=>x.texts.every(t=>t.px>=34)&&x.aria===ICW[x.id])&&IC.filter(x=>x.id==='ic-ladder').every(x=>eq(x.texts.map(t=>t.t),['g','mol','ratio']))&&IC.filter(x=>x.id==='ic-crucible').every(x=>eq(x.texts.map(t=>t.t),['0.403 g']))&&IC.filter(x=>x.id==='ic-sixblocks').every(x=>x.rects===7&&!x.texts.length),IC);
+  /* 12c. brief 02a item 2 (review 02 F10), widening brief 02 item 1e from slide 25 to the whole deck: on every frame at 1600 x 900,
+     every visible icon (an svg <use> of a sprite symbol ic-*, on the current slide, its box and every ancestor shown) renders each
+     <text> at 34 px or more: its font size (its own or its nearest ancestor's in the symbol) times the icon's scale (the svg's
+     viewBox fitted into its box, then the symbol's viewBox into the use's box, as SVG's xMidYMid meet does). Kept from brief 02: the
+     new icons' aria-labels, the ladder's three words, the crucible's readout, six blocks under a bar; and ic-beadmix (slide 13's
+     "Empirical formula" header) draws one black, two white and one red bead in the bead tokens, outlined in --ink, with no text */
+  const RT=await L.open({browser,reduced:true,viewport:{width:1600,height:900}});
+  const IC=await RT.page.evaluate(()=>{const out=[];const shown=e=>{for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)<=0.01)return false}return true};
+    const fit=(w,h,vb)=>Math.min(w/vb.width,h/vb.height);
+    Deck.slides.forEach((S,s)=>{const us=[...S.el.querySelectorAll('svg use')].filter(u=>/^#ic-/.test(u.getAttribute('href')||''));if(!us.length)return;
+      S.frames.forEach((fr,f)=>{Deck.go(s,f);us.forEach(u=>{const id=u.getAttribute('href').slice(1),sym=document.getElementById(id),sv=u.closest('svg'),r=sv.getBoundingClientRect();
+        if(!sym||r.width<1||r.height<1||!shown(sv))return;const svb=sv.viewBox.baseVal,k1=svb&&svb.width?fit(r.width,r.height,svb):1,uw=u.width.baseVal.value||(svb?svb.width:r.width),uh=u.height.baseVal.value||(svb?svb.height:r.height);
+        const yvb=sym.viewBox.baseVal,k=k1*(yvb&&yvb.width?fit(uw,uh,yvb):1);
+        const texts=[...sym.querySelectorAll('text')].map(t=>{let e=t;while(e&&e!==sym&&!e.getAttribute('font-size'))e=e.parentElement;return {t:t.textContent,px:Math.round(+((e&&e.getAttribute('font-size'))||16)*k*10)/10}});
+        const circ=[...sym.querySelectorAll('circle')].map(c=>{const cs=getComputedStyle(c);return {fill:cs.fill,stroke:cs.stroke,cls:c.getAttribute('class')}});
+        out.push({slide:s+1,f,id,w:Math.round(r.width),h:Math.round(r.height),k:Math.round(k*1000)/1000,aria:sv.getAttribute('aria-label'),texts,rects:sym.querySelectorAll('rect').length,circ})})})});
+    const R=getComputedStyle(document.documentElement),tok=['--bead-c','--bead-h','--bead-o','--ink'].map(n=>R.getPropertyValue(n).trim());return {out,tok}});
+  const ICU=IC.out,ICk=new Set(ICU.map(x=>x.slide+':'+x.id)),ICf=new Set(ICU.map(x=>x.slide+':'+x.f)),ICsmall=ICU.flatMap(x=>x.texts.filter(t=>t.px<34).map(t=>`slide ${x.slide} frame ${x.f} ${x.id} "${t.t}" ${t.px} px`));
+  const ICmin={};ICU.forEach(x=>x.texts.forEach(t=>{const key=`slide ${x.slide} ${x.id}`;ICmin[key]=Math.min(ICmin[key]??Infinity,t.px)}));
+  ok(`every visible icon's text 34 px or more on every frame (brief 02a item 2, the whole deck): ${ICU.length} icon uses on ${ICf.size} frames (${ICk.size} placed icons on ${new Set(ICU.map(x=>x.slide)).size} slides), ${ICU.reduce((a,x)=>a+x.texts.length,0)} texts measured; smallest per icon with text: ${Object.entries(ICmin).map(([k2,v2])=>k2+' '+v2+' px').join(', ')}; under 34 px: ${ICsmall.length}`,
+    ICU.length>=50&&!ICsmall.length,ICsmall.slice(0,20));
+  const ICW={'ic-sixblocks':'Icon: a molar mass bar with six equal blocks under it that fill it','ic-ladder':'Icon: the finder\'s steps, g, then mol, then ratio','ic-crucible':'Icon: a crucible on a balance that reads 0.403 g','ic-beadmix':'Icon: one black, two white and one red bead, a 1 : 2 : 1 mix'};
+  const ICN=ICU.filter(x=>ICW[x.id]),ICone=[...new Map(ICN.map(x=>[x.slide+':'+x.id,x])).values()];
+  ok(`the new icons (brief 02 item 1e, brief 02a item 2): ${ICone.map(x=>`slide ${x.slide} ${x.id} (${x.w} × ${x.h} px${x.texts.length?': '+x.texts.map(t=>'"'+t.t+'" '+t.px+' px').join(', '):', no text'})`).join('; ')}; the aria-labels; ic-beadmix on slide 13's "Empirical formula" header, ic-empirical on slides 5 and 25 only`,
+    ICone.length>=5&&Object.keys(ICW).every(id=>ICone.some(x=>x.id===id))&&ICN.every(x=>x.aria===ICW[x.id])&&ICN.filter(x=>x.id==='ic-ladder').every(x=>eq(x.texts.map(t=>t.t),['g','mol','ratio']))&&ICN.filter(x=>x.id==='ic-crucible').every(x=>eq(x.texts.map(t=>t.t),['0.403 g']))&&ICN.filter(x=>x.id==='ic-sixblocks').every(x=>x.rects===7&&!x.texts.length)
+    &&ICone.some(x=>x.id==='ic-beadmix'&&x.slide===13)&&eq([...new Set(ICU.filter(x=>x.id==='ic-empirical').map(x=>x.slide))].sort((a,b)=>a-b),[5,25]),ICone);
+  const BM=ICU.find(x=>x.id==='ic-beadmix'),rgb=c=>{const n=parseInt(c.slice(1),16);return `rgb(${n>>16&255}, ${n>>8&255}, ${n&255})`};
+  ok(`ic-beadmix (brief 02a item 2): one black, two white and one red bead (fills --bead-c, --bead-h, --bead-h, --bead-o), each outlined in --ink, no text; ${BM?BM.w+' × '+BM.h+' px on slide 13, scale '+BM.k+', beads '+Math.round(44*BM.k)+' px':'not drawn'}`,
+    !!BM&&!BM.texts.length&&BM.rects===0&&eq(BM.circ.map(c=>c.fill),[IC.tok[0],IC.tok[1],IC.tok[1],IC.tok[2]].map(rgb))&&BM.circ.every(c=>c.stroke===rgb(IC.tok[3])),BM);
+  /* 12d. brief 02a item 1 (review 02 F9): on every frame at 1600 x 900, every visible write-frame blank followed by punctuation keeps
+     it on its own line: the top of the punctuation's first character lies above the blank's bottom */
+  const GP=await RT.page.evaluate(()=>{const out=[];const shown=e=>{for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)<=0.01)return false}return true};
+    Deck.slides.forEach((S,s)=>{const gs=[...S.el.querySelectorAll('.body .gap')];if(!gs.length)return;
+      S.frames.forEach((fr,f)=>{Deck.go(s,f);gs.forEach((g,gi)=>{const b=g.getBoundingClientRect();if(b.width<1||!shown(g))return;
+        const w=document.createTreeWalker(S.el,NodeFilter.SHOW_TEXT);w.currentNode=g;let n=w.nextNode();while(n&&!n.textContent.length)n=w.nextNode();
+        if(!n||!/^[.,;:?!)]/.test(n.textContent))return;const r=document.createRange();r.setStart(n,0);r.setEnd(n,1);const q=r.getClientRects()[0]||r.getBoundingClientRect();
+        out.push({slide:s+1,f,gi,ch:n.textContent[0],top:Math.round(q.top*10)/10,bottom:Math.round(b.bottom*10)/10,ok:q.top<b.bottom,li:(g.closest('li,p')||g.parentElement).textContent.replace(/\s+/g,' ').trim().slice(0,90)})})})});return out});
+  const GPbad=GP.filter(x=>!x.ok),GPd=new Set(GP.map(x=>x.slide+':'+x.gi));
+  ok(`every visible blank followed by punctuation keeps it on the blank's line, on every frame (brief 02a item 1): ${GP.length} blank-and-frame pairs tested (${GPd.size} distinct blanks on slides ${[...new Set(GP.map(x=>x.slide))].join(', ')}); punctuation on the next line: ${GPbad.length}`,
+    GPd.size>=10&&!GPbad.length,GPbad.map(x=>`slide ${x.slide} frame ${x.f} "${x.ch}" top ${x.top} below the blank's bottom ${x.bottom}: ${x.li}`));
+  await RT.page.context().close();errors.push(...RT.errors);
   await FT.page.context().close();errors.push(...FT.errors);
   /* 13. colors: the bead tokens in both themes, never a quantity color; dark particles violet */
   const TK=await page.evaluate(()=>{const R=document.documentElement,was=R.getAttribute('data-theme'),v=()=>['warm','accent','e','bead-c','bead-h','bead-o'].map(n=>getComputedStyle(R).getPropertyValue('--'+n).trim().toLowerCase());

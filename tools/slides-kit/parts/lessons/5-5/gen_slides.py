@@ -42,11 +42,15 @@ def nb_html(h):
         else:
             out.append(part if skip else nb_text(part))
     return ''.join(out)
+# a write-frame blank keeps its punctuation (brief 02a item 1, review 02 F9): every blank followed by . , ; : ? ! or ) is wrapped
+# with that punctuation in one span that does not break (css-55 .gapk), so the mark never starts a line of its own
+def gapkeep(h):
+    return re.sub(r'<span class="gap"></span>([.,;:?!)])', r'<span class="gapk"><span class="gap"></span>\1</span>', h)
 H2 = {}  # titles with the word "Extension" styled (slides 15 to 17); filled after EXT
 def slide(sid, cls, title, sec, ref, body, notes, fr, h2=None):
     per = '1' if int(sid[1:]) <= 13 else '2'
     h2 = h2 or H2.get(sid)
-    body = nb_html(body)
+    body = gapkeep(nb_html(body))
     return f'''<section class="slide {cls}" id="{sid}" data-period="{per}" data-title="{title}" data-sec="{sec}" data-ref="{ref}">
   <h2>{h2 or title}</h2>
   <div class="body">
@@ -114,6 +118,7 @@ SPRITE = '''<svg class="sprite" aria-hidden="true" style="position:absolute;widt
 <symbol id="ic-sixblocks" viewBox="0 0 100 100"><rect x="4" y="26" width="92" height="24" rx="5" class="f-warmbar k-warm" stroke-width="3"/><g class="f-warmblk k-warm" stroke-width="3"><rect x="4" y="50" width="15.33" height="24" rx="3"/><rect x="19.33" y="50" width="15.33" height="24" rx="3"/><rect x="34.67" y="50" width="15.33" height="24" rx="3"/><rect x="50" y="50" width="15.33" height="24" rx="3"/><rect x="65.33" y="50" width="15.33" height="24" rx="3"/><rect x="80.67" y="50" width="15.33" height="24" rx="3"/></g></symbol>
 <symbol id="ic-ladder" viewBox="0 0 100 100"><rect x="12" y="2" width="76" height="24" rx="9" class="f-warmt k-warm" stroke-width="3"/><text x="50" y="12.5" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-warm">g</text><rect x="12" y="38" width="76" height="24" rx="9" class="f-acct k-acc" stroke-width="3"/><text x="50" y="49" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-acc">mol</text><rect x="12" y="74" width="76" height="24" rx="9" class="f-et k-e" stroke-width="3"/><text x="50" y="85.5" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-e">ratio</text><path d="M50 28v8M46 32l4 4 4-4" fill="none" class="k-muted" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 64v8M46 68l4 4 4-4" fill="none" class="k-muted" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="ic-crucible" viewBox="0 0 100 100"><path d="M34 12h32l-5 28H39Z" fill="#f5f2ea" class="k-ink" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="50" cy="12" rx="18" ry="5" fill="#f5f2ea" class="k-ink" stroke-width="3.5"/><rect x="18" y="41" width="64" height="7" rx="3" class="f-muted"/><rect x="45" y="48" width="10" height="6" class="f-muted"/><rect x="2" y="54" width="96" height="44" rx="9" class="f-card2 k-ink" stroke-width="3"/><rect x="8" y="60" width="84" height="32" rx="5" class="f-warmt k-warm" stroke-width="2.5"/><text x="50" y="76" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-warm">0.403 g</text></symbol>
+<symbol id="ic-beadmix" viewBox="0 0 172 100"><g class="k-ink" stroke-width="4"><circle cx="26" cy="40" r="22" class="f-beadc"/><circle cx="66" cy="62" r="22" class="f-beadh"/><circle cx="106" cy="40" r="22" class="f-beadh"/><circle cx="146" cy="62" r="22" class="f-beado"/></g></symbol>
 </defs></svg>'''
 
 S = []
@@ -408,8 +413,8 @@ S.append(slide('s12','t-concept cw','k is a whole number','The multiple k','Read
   dict(hide=['s12-c2','s12-rule'],show='s12-check',stage='s12-sim:half/given',note='Hands up for A, B or C. The animation shows a student\'s result: two and a half CH₂O blocks and "k = 2.5?", an illustration; no verdict.'),
   dict(show='s12-ans',stage='s12-sim:half',cls={'s12-a':'right','s12-check':'done'},note=ans_note('A','half a unit is impossible; a result such as 2.5 points to an error in a molar mass or in the empirical formula.',[('B','half an atom','a molecule cannot hold half an atom.'),('C','ionic','an ionic compound has no molecular formula at all.')]))]))
 # ---------- 13 one picture
-def colh(n, ic, name, label):
-    return f'      <div class="colh slot"><div class="colin" data-b="s13-c{n}" data-label="{name}">{use(ic,label)}<p>{name}</p></div></div>'
+def colh(n, ic, name, label, vb='0 0 100 100'):
+    return f'      <div class="colh slot"><div class="colin" data-b="s13-c{n}" data-label="{name}">{use(ic,label,vb=vb)}<p>{name}</p></div></div>'
 rows = [('What it tells',['the atoms in one molecule','the simplest whole-number ratio','how many empirical units in one molecule'],'s13-r1','what it tells'),
         ('Example',[f'glucose, {GLU}',CH2O,'180.16 ÷ 30.03 = 6.00'],'s13-r2','example'),
         ('Check',['ionic compounds have none','divide by the greatest factor','k is a whole number'],'s13-r3','check')]
@@ -419,7 +424,7 @@ for name, cells, b, lab in rows:
 S.append(slide('s13','t-summary tfill','One picture: same ratio, different size','Summary','Reading §5.5.1 and §5.5.2',f'''    <div class="g3">
       <span></span>
 {colh(1,'ic-glumodel','Molecular formula','Icon: a glucose model')}
-{colh(2,'ic-empirical','Empirical formula','Icon: the CH2O tiles')}
+{colh(2,'ic-beadmix','Empirical formula','Icon: one black, two white and one red bead, a 1 : 2 : 1 mix','0 0 172 100')}
 {colh(3,'ic-sixblocks','The multiple k','Icon: a molar mass bar with six equal blocks under it that fill it')}
 {rh}    </div>
     <div class="acc s3b">

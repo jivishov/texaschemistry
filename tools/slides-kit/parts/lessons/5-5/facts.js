@@ -160,6 +160,19 @@ function barModel(m,boxes,units){const bad=[],bm=m&&m.barModel,stage=m&&m.stage|
   /* the label line "empirical formula mass (mass of …)" sits under the blocks */
   const low=Math.max(...bm.blocks.map(q=>q.y1)),ll=L.filter(x=>/^empirical formula mass/.test(x.text));
   if(c!=='half'&&!ll.length)bad.push('no label line "empirical formula mass (mass of …)"');ll.forEach(x=>{if(x.y0<low)bad.push(`the label line "${x.text}" ${(low-x.y0).toFixed(1)} px above the blocks' bottom`)});
+  /* brief 02a item 3 (review 02 F11): the label line's top 12 px (±1) under the lowest block, and 12 px or more under every k chip whose
+     horizontal span it shares (CH/two: benzene's "k = 6"); the label line's box as the layout instrument recorded it */
+  const st={lines:ll.length,gaps:[],kgaps:[],chips:0,blockTexts:bm.blocks.filter(q=>q.text).length};bad.stats=st;
+  ll.forEach(x=>{const gap=x.y0-low;st.gaps.push(+gap.toFixed(1));if(Math.abs(gap-12)>1)bad.push(`F11: the label line "${x.text}" ${gap.toFixed(1)} px under the lowest block, expected 12 (±1)`);
+    (bm.kchips||[]).filter(q=>Math.min(q.x1,x.x1)-Math.max(q.x0,x.x0)>0).forEach(q=>{const kg=x.y0-q.y1;st.kgaps.push(+kg.toFixed(1));
+      if(!(kg>=12-1e-6))bad.push(`F11: the label line "${x.text}" ${kg.toFixed(1)} px under a k chip it shares a span with, expected 12 or more`)})});
+  /* brief 02a item 4 (review 02 F12): no block holds the mass; under every label line the chip "E g/mol" (E the stage's empirical
+     formula mass), recorded by the instrument (its text) directly under the line, within the line's span, and by meta() */
+  bm.blocks.filter(q=>/g\/mol/.test(q.text||'')).forEach(q=>bad.push(`F12: a block holds the mass, "${q.text}"`));
+  const ef=c==='CH'?'CH':MKF[c]?emp(MKF[c]):null,et=ef&&M2(ef)+' g/mol';
+  if(et)ll.forEach(x=>{const ch=L.filter(z=>z.text===et&&z.y0>=x.y1-1e-6&&z.y0<=x.y1+40&&z.x0<x.x1&&z.x1>x.x0);
+    if(!ch.length)bad.push(`F12: no chip "${et}" under the label line "${x.text}"`);else st.chips++;
+    if(bm.echips&&!bm.echips.some(q=>q.text===et&&q.y0>=x.y1-1e-6&&q.x0<x.x1&&q.x1>x.x0))bad.push(`F12: meta() records no chip "${et}" under the label line`)});
   /* one zoom unit "the bar and the blocks" (item 1d) holds the bar, its label, every block and the label line (CH/two keeps its units) */
   if(units&&c!=='CH'){const u=units.filter(x=>x.label==='the bar and the blocks'),inU=q=>u.length===1&&q.x0>=u[0].x-2&&q.y0>=u[0].y-2&&q.x1<=u[0].x+u[0].w+2&&q.y1<=u[0].y+u[0].h+2;
     if(u.length!==1)bad.push(u.length+' units "the bar and the blocks"');if(units.some(x=>x.label==='the bar'||x.label==='the blocks'))bad.push('a unit "the bar" or "the blocks" is left');
