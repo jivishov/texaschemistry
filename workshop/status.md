@@ -1,3 +1,3 @@
-turn: teacher
-step: final
-waiting_for: the teacher's "merge" or changes (open offer: slide 13 frame 2 note, "fix the note"); see workshop/FINAL.md
+turn: implementer
+step: 02b
+waiting_for: report 02b (slide 13 frame 2 note; light suite; then the merge preparation: the 5.5 Slides link on the Unit 5 page, workshop/artifacts removed); in-session agent, high effort
