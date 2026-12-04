@@ -1,0 +1,801 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-gas" viewBox="0 0 100 100"><path d="M18 74a16 16 0 0 1 2-31 20 20 0 0 1 36-12 16 16 0 0 1 28 10 14 14 0 0 1-2 33Z" fill="#dfe7e4" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M30 22l6-8 6 8 6-8 6 8M58 14l6-8 6 8 6-8" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-vinegar" viewBox="0 0 100 100"><path d="M40 6h20v18l10 14v54H30V38l10-14Z" fill="#f5f2ea" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M32 52h36v38H32Z" fill="#c8963c"/><path d="M40 6h20v18l10 14v54H30V38l10-14Z" fill="none" class="k-ink" stroke-width="4" stroke-linejoin="round"/><rect x="38" y="2" width="24" height="10" rx="3" class="f-ink"/></symbol>
+<symbol id="ic-drop" viewBox="0 0 100 100"><path d="M50 6C38 30 20 46 20 64a30 30 0 0 0 60 0C80 46 62 30 50 6Z" fill="#c0392b" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M36 62a14 14 0 0 0 10 16" fill="none" stroke="#f3b7ae" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-empirical" viewBox="0 0 100 100"><g class="f-ink" font-size="34" font-weight="700" text-anchor="middle"><text x="16" y="36">C</text><text x="50" y="36">H</text><text x="84" y="36">O</text></g><g class="f-card2 k-e" stroke-width="3"><rect x="2" y="48" width="28" height="46" rx="6"/><rect x="36" y="48" width="28" height="46" rx="6"/><rect x="70" y="48" width="28" height="46" rx="6"/></g><g class="f-e" font-size="34" font-weight="700" text-anchor="middle"><text x="16" y="84">1</text><text x="50" y="84">2</text><text x="84" y="84">1</text></g></symbol>
+<symbol id="ic-molecular" viewBox="0 0 100 100"><g class="f-ink" font-size="34" font-weight="700" text-anchor="middle"><text x="16" y="36">C</text><text x="50" y="36">H</text><text x="84" y="36">O</text></g><g class="f-card2 k-e" stroke-width="3"><rect x="2" y="48" width="28" height="46" rx="6"/><rect x="34" y="48" width="32" height="46" rx="6"/><rect x="70" y="48" width="28" height="46" rx="6"/></g><g class="f-e" font-size="34" font-weight="700" text-anchor="middle"><text x="16" y="84">6</text><text x="50" y="84" textLength="28" lengthAdjust="spacingAndGlyphs">12</text><text x="84" y="84">6</text></g></symbol>
+<symbol id="ic-formula" viewBox="0 0 100 100"><text x="2" y="62" font-size="40" class="f-ink">H</text><circle cx="48" cy="66" r="16" fill="none" class="k-ink" stroke-width="4"/><text x="48" y="78" text-anchor="middle" font-size="34" class="f-ink">2</text><text x="66" y="62" font-size="40" class="f-ink">O</text></symbol>
+<symbol id="ic-subscript" viewBox="0 0 100 100"><text x="4" y="66" font-size="62" class="f-ink">O</text><circle cx="72" cy="70" r="20" fill="none" class="k-ink" stroke-width="5"/><text x="72" y="82" text-anchor="middle" font-size="34" class="f-ink">2</text></symbol>
+<symbol id="ic-molecule" viewBox="0 0 100 100"><path d="M50 46 22 70M50 46l28 24" class="k-ink" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="44" r="24" class="f-nm"/><circle cx="20" cy="72" r="14" class="f-nms k-nm" stroke-width="3"/><circle cx="80" cy="72" r="14" class="f-nms k-nm" stroke-width="3"/></symbol>
+<symbol id="ic-funit" viewBox="0 0 100 100"><circle cx="30" cy="52" r="22" class="f-cat"/><circle cx="68" cy="52" r="30" class="f-an"/><path d="M20 52h20M30 42v20M56 52h24" class="k-on" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="ic-molarmass" viewBox="0 0 100 100"><path d="M10 48h80l-10 16H20Z" class="f-metal k-ink" stroke-width="3" stroke-linejoin="round"/><path d="M50 64v12M28 80h44" class="k-ink" stroke-width="5" stroke-linecap="round"/><text x="50" y="36" text-anchor="middle" font-size="34" textLength="92" lengthAdjust="spacingAndGlyphs" class="f-warm">g/mol</text></symbol>
+<symbol id="ic-pctcomp" viewBox="0 0 100 100"><rect x="6" y="34" width="40" height="32" fill="#50565c"/><rect x="46" y="34" width="10" height="32" fill="#f4f4f4"/><rect x="56" y="34" width="38" height="32" fill="#e3332a"/><rect x="6" y="34" width="88" height="32" rx="6" fill="none" class="k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-glumodel" viewBox="0 0 100 100"><circle cx="30" cy="40" r="16" fill="#f4f4f4" class="k-ink" stroke-width="3"/><circle cx="72" cy="34" r="18" fill="#e3332a" class="k-ink" stroke-width="3"/><circle cx="50" cy="58" r="22" fill="#50565c" class="k-ink" stroke-width="3"/><circle cx="24" cy="78" r="14" fill="#f4f4f4" class="k-ink" stroke-width="3"/><circle cx="78" cy="74" r="16" fill="#e3332a" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-sixblocks" viewBox="0 0 100 100"><rect x="4" y="26" width="92" height="24" rx="5" class="f-warmbar k-warm" stroke-width="3"/><g class="f-warmblk k-warm" stroke-width="3"><rect x="4" y="50" width="15.33" height="24" rx="3"/><rect x="19.33" y="50" width="15.33" height="24" rx="3"/><rect x="34.67" y="50" width="15.33" height="24" rx="3"/><rect x="50" y="50" width="15.33" height="24" rx="3"/><rect x="65.33" y="50" width="15.33" height="24" rx="3"/><rect x="80.67" y="50" width="15.33" height="24" rx="3"/></g></symbol>
+<symbol id="ic-ladder" viewBox="0 0 100 100"><rect x="12" y="2" width="76" height="24" rx="9" class="f-warmt k-warm" stroke-width="3"/><text x="50" y="12.5" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-warm">g</text><rect x="12" y="38" width="76" height="24" rx="9" class="f-acct k-acc" stroke-width="3"/><text x="50" y="49" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-acc">mol</text><rect x="12" y="74" width="76" height="24" rx="9" class="f-et k-e" stroke-width="3"/><text x="50" y="85.5" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-e">ratio</text><path d="M50 28v8M46 32l4 4 4-4" fill="none" class="k-muted" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 64v8M46 68l4 4 4-4" fill="none" class="k-muted" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-crucible" viewBox="0 0 100 100"><path d="M34 12h32l-5 28H39Z" fill="#f5f2ea" class="k-ink" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="50" cy="12" rx="18" ry="5" fill="#f5f2ea" class="k-ink" stroke-width="3.5"/><rect x="18" y="41" width="64" height="7" rx="3" class="f-muted"/><rect x="45" y="48" width="10" height="6" class="f-muted"/><rect x="2" y="54" width="96" height="44" rx="9" class="f-card2 k-ink" stroke-width="3"/><rect x="8" y="60" width="84" height="32" rx="5" class="f-warmt k-warm" stroke-width="2.5"/><text x="50" y="76" dominant-baseline="central" text-anchor="middle" font-size="20" font-weight="700" class="f-warm">0.403 g</text></symbol>
+<symbol id="ic-beadmix" viewBox="0 0 172 100"><g class="k-ink" stroke-width="4"><circle cx="26" cy="40" r="22" class="f-beadc"/><circle cx="66" cy="62" r="22" class="f-beadh"/><circle cx="106" cy="40" r="22" class="f-beadh"/><circle cx="146" cy="62" r="22" class="f-beado"/></g></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Empirical and molecular formulas" data-sec="Lesson 5.5" data-ref="Reading §5.5">
+  <h2>Empirical and molecular formulas</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>A gas, an acid and a sugar share one percent composition. How can different substances have the same percent composition?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Order.</b> Teach after Lesson 5.4, as the blueprint orders the lessons: the launch on slide 3 recalls 5.4's formaldehyde and glucose, both 40.00% carbon. <b>Periods.</b> Two periods. Period 1 ends with the one-picture summary: objectives 5.5.1 and 5.5.2, everything TEKS C.8(D) names, and the driving question answered on slide 8. Period 2 opens with the warm-up and teaches the extension, 5.5.3, beyond the exact words of C.8(D) (taught, practiced and checked), then the mixed practice, the checkpoints and the exit ticket. <b>Honors</b> (combustion analysis, the formula of a hydrate) is in the notes of slide 17 only: never on a slide, never assessed. <b>The driving question, the blueprint's form:</b> Formaldehyde, acetic acid and glucose: a sharp-smelling gas, the acid in vinegar and the sugar in blood are all 40.00% carbon, 6.71% hydrogen and 53.28% oxygen by mass. How can different substances have the same percent composition? <b>Data and sources.</b> OpenStax Chemistry 2e, section 3.2; IUPAC CIAAW abridged atomic masses (H 1.008, C 12.011, N 14.007, O 15.999, Na 22.990, Mg 24.305, Cl 35.45, Fe 55.845); NIST CCCBDB measured shapes (water, carbon dioxide, methane, formaldehyde, acetylene, benzene, nitrogen dioxide, dinitrogen tetraoxide); PubChem computed shapes of acetic acid and glucose, formulas and molar masses; IUPAC Nomenclature of Inorganic Chemistry for "dinitrogen tetraoxide". Every molar mass, percent and mole amount is computed from the formula with these masses. <b>Models.</b> The molecules are drawn at their measured or computed shapes, every one at the same scale; ball sizes are the covalent radii (Cordero 2008), so the sizes compare. Glucose is turned 11° and tilted 11° from the reading's start view, so that every atom shows. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="Same mix, different size?" data-sec="Hook" data-ref="Reading §5.5 opener">
+  <h2>Same mix, different size?</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="beadBags" aria-label="Three mesh bags of beads, small, middle and big; the beads sorted into rows by color; the sets and the shared mix; the share bars; a pan balance with six small bags against the big one."></div>
+    <div class="stack card band">
+      <p class="line" id="s02-l0">Three bags of beads: small, middle and big.</p>
+      <p class="line" id="s02-l1" data-label="pour">Pour them out. Sort each bag by color.</p>
+      <p class="line" id="s02-l2" data-label="predict">Predict: do the three bags have the same mix?</p>
+      <p class="line" id="s02-l3" data-label="the mix">Each bag repeats one mix: one black, two white, one red.</p>
+      <p class="line" id="s02-l4" data-label="the shares">So the shares match: a quarter black, half white, a quarter red.</p>
+      <p class="line" id="s02-l5" data-label="predict">Predict: mix one bag's beads in a cup. Can the mix tell which bag?</p>
+      <p class="line" id="s02-l6" data-label="the balance">No. Weighing a whole bag can: six small bags balance the big one.</p>
+      <p class="line" id="s02-l7" data-label="the thread">Same mix, different size.</p>
+    </div>
+  </div>
+  <aside class="notes">Narrative thread for 5.5: same ratio, different size; the molar mass tells which. No chemistry yet and no numbers but counts. Collect hands on both predictions. Slide 6 reveals what the bead colors stand for (carbon, hydrogen and oxygen); slide 10 returns to the balance (six small bags balance one big bag: the multiple k).</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:bags",t:0.25,note:"Three closed mesh bags: small, middle and big. If real bags of beads are at hand, hold them up."},
+    {show:"s02-l1",hide:"s02-l0",stage:"s02-sim:pour",t:0.25,note:"Pour each bag out and sort it by color: rows of black, white, white and red. Count aloud: 4 beads, 8 beads, 24 beads."},
+    {show:"s02-l2",hide:"s02-l1",t:0.5,note:"Prediction: do the three bags have the same mix? Hands up for yes, then for no. Count the hands; do not judge. Listen for \"the big bag has more black, so a different mix\"."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:ratio",t:0.25,note:"Each column is one set: one black, two white, one red. Bag 1 holds 1 set, bag 2 holds 2 sets, bag 3 holds 6 sets. One mix in every bag."},
+    {show:"s02-l4",hide:"s02-l3",stage:"s02-sim:share",t:0.25,note:"The share bars: a quarter black, half white, a quarter red, the same for all three bags. The same mix gives the same shares."},
+    {show:"s02-l5",hide:"s02-l4",t:0.5,note:"Prediction: tip one bag's beads into a cup. Can the mix tell which bag they came from? Hands up. Listen for \"yes, the big bag has more beads\" (the count, not the mix)."},
+    {show:"s02-l6",hide:"s02-l5",stage:"s02-sim:weigh",t:0.25,note:"No: every bag has the same mix. Weighing a whole bag tells them apart: six small bags balance the big one. The beam is level; no mass is drawn."},
+    {show:"s02-l7",hide:"s02-l6",t:0.25,note:"The thread line. Students write it at the top of the page: same mix, different size."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="One recipe, three substances" data-sec="Launch" data-ref="Reading §5.5 opener">
+  <h2>One recipe, three substances</h2>
+  <div class="body">
+    <div class="trio" id="s03-trio">
+      <div class="card pcard slot"><div data-b="s03-a" data-label="formaldehyde"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a gas cloud with a sharp smell"><use href="#ic-gas"/></svg><p class="nm lbl">formaldehyde</p><p class="cap">Formaldehyde, CH<sub>2</sub>O: a gas with a sharp smell.</p></div></div>
+      <div class="card pcard slot"><div data-b="s03-b" data-label="acetic acid"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a bottle of vinegar"><use href="#ic-vinegar"/></svg><p class="nm lbl">acetic acid</p><p class="cap">Acetic acid, C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>: it makes vinegar sour.</p></div></div>
+      <div class="card pcard slot"><div data-b="s03-c" data-label="glucose"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a drop of blood"><use href="#ic-drop"/></svg><p class="nm lbl">glucose</p><p class="cap">Glucose, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>: the sugar carried in blood.</p></div></div>
+    </div>
+    <div class="pchips" id="s03-pc" data-label="percent by mass" data-zoom="chips"><span class="enrow"><span class="enl lbl">Percent by mass, all three</span><span class="chips"><span class="chip g">40.00% C</span><span class="chip g">6.71% H</span><span class="chip g">53.28% O</span></span></span></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>A gas, an acid and a sugar share one percent composition. How can different substances have the same percent composition?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think they share percents because <span class="gapk"><span class="gap"></span>.</span></li></ol><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener: formaldehyde is a gas with a sharp smell, acetic acid gives vinegar its sour taste, glucose is the sugar carried in blood; analysis gives all three the same result, 40.00% C, 6.71% H, 53.28% O. Lesson 5.4 showed that formaldehyde and glucose share 40.00% carbon. The drop is blood (glucose is the sugar in blood); a sugar cube would be sucrose. The answer comes on slide 8 and again in the exit ticket.</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-a",t:0.5,note:"Formaldehyde, CH₂O: a gas with a sharp smell."},
+    {show:"s03-b",t:0.5,note:"Acetic acid, C₂H₄O₂: the acid that makes vinegar sour."},
+    {show:"s03-c",t:0.5,note:"Glucose, C₆H₁₂O₆: the sugar carried in blood."},
+    {show:"s03-pc",t:0.25,note:"Percent by mass, all three: 40.00% C, 6.71% H, 53.28% O. The same numbers for a gas, a liquid and a solid."},
+    {show:"s03-dq",cls:{"s03-trio": "small"},t:0.25,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1,note:"Sixty seconds with the starter. Collect two answers; do not correct yet. Listen for \"they are the same substance\" (the blueprint's first misconception) and \"it is a coincidence\"."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §5.5 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="card prompt"><p>One finger for A, two for B, three for C.</p></div>
+    <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Formaldehyde and glucose share a percent composition. Are they one substance?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes: the same substance.</span></li><li class="opt"><b>B</b><span>No: they are different substances.</span></li><li class="opt"><b>C</b><span>Only when both are gases.</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Does every compound have a molecular formula?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>No: an ionic compound has none.</span></li><li class="opt"><b>B</b><span>Yes: every compound has one.</span></li><li class="opt"><b>C</b><span>Only compounds with carbon.</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">A mole ratio comes out 1&nbsp;:&nbsp;1.5. What should you do?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Round it to 1&nbsp;:&nbsp;2.</span></li><li class="opt"><b>B</b><span>Drop the half: 1&nbsp;:&nbsp;1.</span></li><li class="opt"><b>C</b><span>Multiply both by 2: 2&nbsp;:&nbsp;3.</span></li></ol></div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 23 returns all three answers. The questions come from the reading's "Before you read" statements.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.75,note:"Count hands for A, B, C and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Many choose A: the same percents."},
+    {show:"s04-q2",hide:"s04-q1",t:0.5,note:"Count hands. Listen for \"every compound has one\": salt has no molecules."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. The common idea is \"round it\". Keep the counts for slide 23."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §5.5 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>5.5.1</b>tell an empirical formula from a molecular formula, and reduce one</li>
+        <li><b>5.5.2</b>find a molecular formula from an empirical formula and a molar&nbsp;mass</li>
+        <li><b>5.5.3</b>Extension: find an empirical formula from percents or lab masses</li></ul></div>
+      <div class="words" id="s05-wa" data-label="words 1 to 4">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: empirical formula"><use href="#ic-empirical"/></svg><p class="t">empirical formula <span class="es">(fórmula empírica)</span></p><p class="m">the simplest whole-number ratio of the atoms</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: molecular formula"><use href="#ic-molecular"/></svg><p class="t">molecular formula <span class="es">(fórmula molecular)</span></p><p class="m">the real number of each atom in one molecule</p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: chemical formula"><use href="#ic-formula"/></svg><p class="t">chemical formula <span class="es">(fórmula química)</span></p><p class="m">which atoms, and how many of each</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: subscript"><use href="#ic-subscript"/></svg><p class="t">subscript <span class="es">(subíndice)</span></p><p class="m">the small number after a symbol</p></div>
+      </div>
+      <div class="words" id="s05-wb" data-label="words 5 to 8">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: molecule"><use href="#ic-molecule"/></svg><p class="t">molecule <span class="es">(molécula)</span></p><p class="m">a neutral group of atoms joined by covalent bonds</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: formula unit"><use href="#ic-funit"/></svg><p class="t">formula unit <span class="es">(unidad fórmula)</span></p><p class="m">one set of ions, such as one Na<sup>+</sup> and one Cl<sup>−</sup></p></div>
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: molar mass"><use href="#ic-molarmass"/></svg><p class="t">molar&nbsp;mass <span class="es">(masa molar)</span></p><p class="m">the mass of one mole, in g/mol</p></div>
+        <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: percent composition"><use href="#ic-pctcomp"/></svg><p class="t">percent composition <span class="es">(composición porcentual)</span></p><p class="m">each element's percent of a compound's mass</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-g">g</i>grams (mass)</span><span><i class="i-mol">mol</i>moles (amount)</span><span><i class="i-n">#</i>particles (number)</span><span><i class="i-cat">+</i>cation</span><span><i class="i-an">−</i>anion</span><span><i class="i-atom">O</i>atom (CPK color = element)</span></div>
+  </div>
+  <aside class="notes">Unit 5 color code, the same in every Unit 5 deck: grams amber, moles teal, particles violet; cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere. In this lesson subscripts, atom counts, mole ratios and k are counts, so they are violet; molar masses and percents by mass are amber; moles in the finder are teal; a formula is a name, in black. Spanish cognates from the unit glossary. "Greatest common factor" and "empirical formula mass" are not glossary terms: they are said in plain words first on their slides.</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.75,note:"Read the three targets. Students copy 5.5.1 to 5.5.3; 5.5.3 is the extension, taught in period 2. They rate themselves on slide 24."},
+    {show:"s05-wa",hide:"s05-ican",t:0.75,note:"Choral reading: English term, then the Spanish cognate. Stress: the empirical formula is a ratio; the molecular formula counts the atoms in one molecule."},
+    {show:"s05-wb",hide:"s05-wa",t:0.5,note:"The next four words, the same way: English, then Spanish. A formula unit is one set of ions, not a molecule; molar mass is Lesson 5.2's word, percent composition 5.4's."},
+    {show:"s05-leg",t:0.5,note:"Color code: grams amber, moles teal, particles violet; cation red with +, anion blue with −; atoms in CPK colors. Here violet also marks subscripts and k."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Two kinds of formula" data-sec="Two kinds of formula" data-ref="Reading §5.5.1">
+  <h2>Two kinds of formula</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="reduceFormula" aria-label="One glucose molecule in 3D with its counts; its subscripts as tiles, divided by 6; the empirical formula CH2O; then hydrogen peroxide."></div>
+    <div class="ptrow slim" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0">One glucose molecule: 6 C, 12 H and 6 O atoms.</p>
+      <p class="caprow" id="s06-p1" data-label="molecular formula">Molecular formula: the real count in one molecule, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>.</p>
+      <p class="caprow" id="s06-p2" data-label="predict">Predict: what is the simplest ratio of C to H to O?</p>
+      <p class="caprow" id="s06-p3" data-label="the subscripts">Write the subscripts: C 6, H 12, O 6.</p>
+      <p class="caprow" id="s06-p4" data-label="the factor">6 divides 6, 12 and 6 exactly.</p>
+      <p class="caprow" id="s06-p5" data-label="divide">Divide each by 6: 1, 2 and 1.</p>
+      <p class="caprow" id="s06-p6" data-label="the empirical formula">CH<sub>2</sub>O: 1&nbsp;:&nbsp;2&nbsp;:&nbsp;1 shares no factor. This is the empirical formula.</p>
+      <p class="caprow" id="s06-p7" data-label="the beads">The beads were C, H and O: black, white, red.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s06-side">
+      <div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p>A molecular formula counts the atoms in one molecule. An empirical formula gives their simplest ratio. Its numbers are whole and as small as they can be.</p></div>
+      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Hydrogen peroxide is H<sub>2</sub>O<sub>2</sub>. What is its empirical formula?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s06-a" data-ok="1" data-fb="2 and 2 share 2. Divide both: HO."><b>A</b><span>HO</span></li><li class="opt" id="s06-b" data-ok="0" data-fb="H₂O is water, a different compound with a different ratio."><b>B</b><span>H<sub>2</sub>O</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="2&nbsp;:&nbsp;2 can be reduced to 1&nbsp;:&nbsp;1."><b>C</b><span>H<sub>2</sub>O<sub>2</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">A. Both subscripts divide by 2: HO.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's Watch (§5.5.1): glucose, C₆H₁₂O₆; 6 divides 6, 12 and 6; 6 ÷ 6 = 1, 12 ÷ 6 = 2, 6 ÷ 6 = 1: CH₂O; 1 : 2 : 1 shares no factor. Misconception: "the empirical formula is the formula of the molecule". The hook's small bag was CH₂O and the big bag C₆H₁₂O₆, but the bags are only a picture: glucose is not built from formaldehyde molecules, and CH₂O is a ratio, not a building block. The model is the β ring form, the most common form in solution (the reading's note); crystals of ordinary glucose hold the α form, which differs only in how one OH group points at one carbon. Both are C₆H₁₂O₆, so the slide says "one glucose molecule" and never "in water" or "in the solid". The model is seen 11° turned and 11° higher than the reading's start view, so every atom shows; it holds still (a turn of glucose does not fit the slide).</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-row", "s06-p0"],stage:"s06-sim:C6H12O6/model",focus:"s06-sim",t:0.25,note:"One glucose molecule at the deck's scale: 6 C, 12 H and 6 O atoms. Count a few aloud with the class; the chips give the totals."},
+    {show:"s06-p1",hide:"s06-p0",t:0.25,note:"The molecular formula, C₆H₁₂O₆: the real count of each atom in one molecule."},
+    {show:"s06-p2",hide:"s06-p1",t:0.25,note:"Prediction: what is the simplest ratio of C to H to O? Students write a guess. Listen for \"6 : 12 : 6 is already the ratio\"."},
+    {show:"s06-p3",hide:"s06-p2",stage:"s06-sim:C6H12O6/tiles",t:0.25,note:"The subscripts as tiles: C 6, H 12, O 6. The model stays beside them."},
+    {show:"s06-p4",hide:"s06-p3",stage:"s06-sim:C6H12O6/factor",t:0.25,note:"6 divides 6, 12 and 6 exactly: the largest number that does (the greatest common factor; slide 7 names it)."},
+    {show:"s06-p5",hide:"s06-p4",stage:"s06-sim:C6H12O6/divide",t:0.25,note:"Divide each subscript by 6: 1, 2 and 1. Read ÷ as \"divided by\"."},
+    {show:"s06-p6",hide:"s06-p5",stage:"s06-sim:C6H12O6/result",t:0.25,note:"CH₂O: 1 : 2 : 1 (\"one to two to one\") shares no factor, so it is the simplest ratio, the empirical formula."},
+    {show:"s06-p7",hide:"s06-p6",t:0.25,note:"The hook's bead colors were the atom colors: black carbon, white hydrogen, red oxygen. The bags are only a picture: a molecule is not built from smaller molecules."},
+    {show:["s06-side", "s06-rule"],hide:"s06-row",t:1,note:"Students copy the rule card (reading §5.5.1). The model gives way to the tiles."},
+    {show:"s06-check",stage:"s06-sim:H2O2/tiles",t:1,note:"Hands up for A, B or C. The animation shows hydrogen peroxide's tiles, 2 and 2; no division and no result."},
+    {show:"s06-ans",stage:"s06-sim:H2O2/result",cls:{"s06-a": "right", "s06-check": "done"},t:0.5,note:"A is right: both subscripts divide by 2: HO. B (H₂O): H₂O is water, a different compound with a different ratio. C (H₂O₂): 2 : 2 can be reduced to 1 : 1."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s07" data-period="1" data-title="The greatest factor" data-sec="Two kinds of formula" data-ref="Reading §5.5.1">
+  <h2>The greatest factor</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="reduceFormula" aria-label="Glucose’s subscript tiles divided by 2; hexane’s tiles divided by 6 and by 2; then butane."></div>
+    <div class="col acc">
+      <div class="card" id="s07-pred" data-label="predict"><p class="tag">Predict</p><p>Could you divide glucose's subscripts by 2 instead?</p></div>
+      <div class="card" id="s07-c0" data-label="÷ 2"><p class="tag">÷ 2</p><p>÷ 2 gives C<sub>3</sub>H<sub>6</sub>O<sub>3</sub>. Smaller, but 3, 6 and 3 still share 3.</p></div>
+      <div class="card" id="s07-c1" data-label="greatest common factor"><p class="tag">Greatest common factor</p><p>Use the largest number that divides every subscript (greatest common factor).</p></div>
+      <div class="card" id="s07-c2" data-label="hexane"><p class="tag">Hexane</p><p>Hexane, C<sub>6</sub>H<sub>14</sub>, is a liquid in gasoline.</p></div>
+      <div class="card" id="s07-p2" data-label="predict hexane"><p class="tag">Predict</p><p>Divide hexane by 6, or by 2?</p></div>
+      <div class="card" id="s07-c3" data-label="÷ 6"><p class="tag">÷ 6</p><p>14&nbsp;÷&nbsp;6 = 2.33. Not a whole number, so not 6.</p></div>
+      <div class="card" id="s07-c4" data-label="÷ 2 for hexane"><p class="tag">÷ 2</p><p>Divide by 2: C<sub>3</sub>H<sub>7</sub>. 3 and 7 share no factor.</p></div>
+      <div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p>Divide each subscript by the greatest common factor. Each result must be a whole number.</p></div>
+      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Butane is C<sub>4</sub>H<sub>10</sub>. What is its empirical formula?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s07-a" data-ok="1" data-fb="Both subscripts divide by 2: C₂H₅."><b>A</b><span>C<sub>2</sub>H<sub>5</sub></span></li><li class="opt" id="s07-b" data-ok="0" data-fb="An empirical formula uses whole numbers. Divide by 2, not 4."><b>B</b><span>CH<sub>2.5</sub></span></li><li class="opt" id="s07-c" data-ok="0" data-fb="4 and 10 share a factor of 2. Reduce it."><b>C</b><span>C<sub>4</sub>H<sub>10</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">A. 4 and 10 share 2: C<sub>2</sub>H<sub>5</sub>.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The blueprint's misconception: "any common factor gives the empirical formula" (C₆H₁₂O₆ ÷ 2 gives C₃H₆O₃, smaller but not simplest). The reading's Finish it: hexane, C₆H₁₄, and its hint: "An empirical formula keeps whole numbers. Do not divide by 6." Octane, C₈H₁₈ → C₄H₉, is the you-do on slide 18 ("C₄H₉ is not a stable molecule; an empirical formula is a ratio").</aside>
+  <script>Deck.frames('s07',[
+    {show:"s07-pred",stage:"s07-sim:C6H12O6/tiles",focus:"s07-sim",t:0.25,note:"Glucose's tiles again. Prediction: could you divide by 2 instead of 6? Hands up for yes, no."},
+    {show:"s07-c0",hide:"s07-pred",stage:"s07-sim:C6H12O6/half",t:0.25,note:"÷ 2 gives C₃H₆O₃: smaller, but 3, 6 and 3 still share 3, so it is not the simplest ratio. Misconception: \"any common factor gives the empirical formula\"."},
+    {show:"s07-c1",t:0.25,note:"Use the largest number that divides every subscript: the greatest common factor. For glucose it is 6."},
+    {show:"s07-c2",hide:["s07-c0", "s07-c1"],stage:"s07-sim:C6H14/tiles",t:0.25,note:"Hexane, C₆H₁₄, a liquid in gasoline. Its tiles: 6 and 14."},
+    {show:"s07-p2",t:0.25,note:"Prediction: divide hexane by 6, or by 2? Hands up. Listen for \"6, the first subscript\"."},
+    {show:"s07-c3",hide:["s07-c2", "s07-p2"],stage:"s07-sim:C6H14/six",t:0.25,note:"14 ÷ 6 = 2.33: not a whole number, so 6 does not divide every subscript. The reading's hint: do not divide by 6."},
+    {show:"s07-c4",stage:"s07-sim:C6H14/result",t:0.25,note:"Divide by 2: C₃H₇. 3 and 7 share no factor, so C₃H₇ is the empirical formula."},
+    {show:"s07-rule",hide:"s07-c3",t:1,note:"Students copy the rule card: divide by the greatest common factor; every result must be a whole number."},
+    {show:"s07-check",hide:["s07-c4", "s07-rule"],stage:"s07-sim:C4H10/tiles",t:1,note:"Hands up for A, B or C. The animation shows butane's tiles, 4 and 10; no result."},
+    {show:"s07-ans",stage:"s07-sim:C4H10/result",cls:{"s07-a": "right", "s07-check": "done"},t:0.25,note:"A is right: 4 and 10 share 2: C₂H₅. B (CH₂.₅): an empirical formula uses whole numbers; divide by 2, not 4. C (C₄H₁₀): 4 and 10 share a factor of 2; reduce it."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="Formula families" data-sec="Formula families" data-ref="Reading §5.5.1">
+  <h2>Formula families</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="molFamily" aria-label="Formaldehyde, acetic acid and glucose at one scale, each with its formulas; their percents by mass; nitrogen dioxide and dinitrogen tetraoxide; three pairs of formulas; acetylene and benzene."></div>
+    <div class="ptrow slim" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0">Formaldehyde, CH<sub>2</sub>O, is a gas. Its formula is already simplest.</p>
+      <p class="caprow" id="s08-p1" data-label="predict">Predict: acetic acid is C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>. What does it reduce to?</p>
+      <p class="caprow" id="s08-p2" data-label="acetic acid">Acetic acid, a liquid, reduces to CH<sub>2</sub>O too.</p>
+      <p class="caprow" id="s08-p3" data-label="predict">Predict: glucose reduces to CH<sub>2</sub>O too. Is it the same substance?</p>
+      <p class="caprow" id="s08-p4" data-label="glucose">No. Glucose is a solid sugar, with a much bigger molecule.</p>
+      <div class="caprow pctrow" id="s08-p5" data-label="percent by mass"><span class="enrow"><span class="enl lbl">Percent by mass, all three</span><span class="chips"><span class="chip g">40.00% C</span><span class="chip g">6.71% H</span><span class="chip g">53.28% O</span></span></span></div>
+      <p class="caprow" id="s08-p6" data-label="predict">Predict: N<sub>2</sub>O<sub>4</sub> reduces to NO<sub>2</sub>. Can NO<sub>2</sub> be a real molecule too?</p>
+      <p class="caprow" id="s08-p7" data-label="nitrogen dioxide">Yes. Nitrogen dioxide, NO<sub>2</sub>, is a brown gas of its own.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s08-side">
+      <div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p>Compounds with one empirical formula have the same percents. They can still be different substances.</p></div>
+      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Which pair has the same empirical formula?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s08-a" data-ok="1" data-fb="2&nbsp;:&nbsp;2 and 6&nbsp;:&nbsp;6 both reduce to 1&nbsp;:&nbsp;1."><b>A</b><span>C<sub>2</sub>H<sub>2</sub> and C<sub>6</sub>H<sub>6</sub></span></li><li class="opt" id="s08-b" data-ok="0" data-fb="H₂O is 2&nbsp;:&nbsp;1. H₂O₂ reduces to HO, 1&nbsp;:&nbsp;1."><b>B</b><span>H<sub>2</sub>O and H<sub>2</sub>O<sub>2</sub></span></li><li class="opt" id="s08-c" data-ok="0" data-fb="CO is 1&nbsp;:&nbsp;1 and CO₂ is 1&nbsp;:&nbsp;2. Both are already simplest."><b>C</b><span>CO and CO<sub>2</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">A. Both reduce to CH: one C for each H.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">This slide answers the driving question (the item bank's r13): formaldehyde, acetic acid and glucose share the empirical formula CH₂O, so they share one percent composition; they are a gas, a liquid and a solid, with molecules of different sizes. The three bags of the hook on slide 2 were these three molecules; the exit ticket on slide 23 argues the same answer. The models stand at one scale, so the sizes compare; with glucose the three do not fit side by side, so glucose stands alone and the first two become formula cards. The reading's name is "dinitrogen tetraoxide"; many textbooks spell it "tetroxide": both name the same compound. Pure N₂O₄ is colorless; the brown is NO₂, so the deck calls only NO₂ a brown gas. Misconception: "NO₂ can only be an empirical formula" (nitrogen dioxide is a real molecule).</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-row", "s08-p0"],stage:"s08-sim:CH2O/one",focus:"s08-sim",t:0.25,note:"Formaldehyde, CH₂O, a gas. 1 : 2 : 1 shares no factor, so its formula is already the empirical formula."},
+    {show:"s08-p1",hide:"s08-p0",t:0.25,note:"Prediction: acetic acid is C₂H₄O₂. What does it reduce to? Students write it. Listen for \"C₁H₂O₁\" (the 1s are not written)."},
+    {show:"s08-p2",hide:"s08-p1",stage:"s08-sim:CH2O/two",t:0.25,note:"Acetic acid, a liquid: 2, 4 and 2 share 2, so it reduces to CH₂O too. The two models stand at one scale."},
+    {show:"s08-p3",hide:"s08-p2",t:0.25,note:"Prediction: glucose reduces to CH₂O too. Is it the same substance? Hands up for yes, no. Misconception: \"same percent composition means the same substance\"."},
+    {show:"s08-p4",hide:"s08-p3",stage:"s08-sim:CH2O/six",t:0.25,note:"No. Glucose is a solid sugar with a much bigger molecule. At the deck's scale glucose fills the left of the slide; the first two stand as formula cards."},
+    {show:"s08-p5",hide:"s08-p4",t:0.25,note:"All three: 40.00% C, 6.71% H, 53.28% O. The same ratio of atoms gives the same percents by mass (Lesson 5.4)."},
+    {show:["s08-side", "s08-rule"],hide:"s08-row",t:1,note:"Students copy the rule card. The driving question is answered: one empirical formula, one percent composition, still different substances."},
+    {show:["s08-row", "s08-p6"],hide:["s08-side", "s08-p5"],t:0.25,note:"Prediction: N₂O₄ reduces to NO₂. Can NO₂ be a real molecule too? Hands up. Misconception: \"NO₂ can only be an empirical formula\"."},
+    {show:"s08-p7",hide:"s08-p6",stage:"s08-sim:NO2",t:0.25,note:"Yes: nitrogen dioxide, NO₂, is a brown gas with molecules of its own. N₂O₄ reduces to NO₂, and NO₂ is also a molecule. Many textbooks spell the name \"tetroxide\"."},
+    {show:["s08-side", "s08-check"],hide:"s08-row",stage:"s08-sim:pairs",t:1,note:"Hands up for A, B or C. The animation shows the three pairs as formulas only; no reductions."},
+    {show:"s08-ans",stage:"s08-sim:CH",cls:{"s08-a": "right", "s08-check": "done"},t:1,note:"A is right: both reduce to CH, one C for each H: 2 : 2 and 6 : 6 are both 1 : 1. The two models turn slowly. B (water and hydrogen peroxide): H₂O is 2 : 1; H₂O₂ reduces to HO, 1 : 1. C (carbon monoxide and carbon dioxide): CO is 1 : 1 and CO₂ is 1 : 2; both are already simplest."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s09" data-period="1" data-title="Already the simplest ratio" data-sec="Formula families" data-ref="Reading §5.5.1">
+  <h2>Already the simplest ratio</h2>
+  <div class="body">
+    <div class="leftcol"><div class="sim" id="s09-sim" data-sim="molFamily" aria-label="Water, carbon dioxide and methane, each already simplest; the sodium chloride lattice; one sodium ion and one chloride ion picked out."></div><p class="simcap lbl blk" id="s09-cap" data-zoom="caption">Atom colors show the element, not the charge.</p></div>
+    <div class="col acc">
+      <div class="card" id="s09-c0" data-label="no common factor"><p class="tag">No common factor</p><p>Water, carbon dioxide, methane: no common factor. Each is already simplest.</p></div>
+      <div class="card" id="s09-p1" data-label="predict ethanol"><p class="tag">Predict</p><p>Ethanol is C<sub>2</sub>H<sub>6</sub>O. Can you divide it by 2?</p></div>
+      <div class="card" id="s09-c1" data-label="ethanol"><p class="tag">Ethanol</p><p>No:&nbsp;÷&nbsp;2 would leave half an O atom. C<sub>2</sub>H<sub>6</sub>O is already simplest.</p></div>
+      <div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p>If no factor is shared, the formula is already empirical. An ionic formula gives a ratio of ions.</p></div>
+      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Why does sodium chloride have no molecular formula?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s09-a" data-ok="1" data-fb="Right. A molecular formula counts the atoms in one molecule. Salt has none."><b>A</b><span>Salt is a crystal of ions.</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="Being already reduced is not the reason. Salt has no molecules to count."><b>B</b><span>Its formula cannot be reduced.</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="Its molar&nbsp;mass is 58.44&nbsp;g/mol. The reason is that salt has no molecules."><b>C</b><span>Its molar&nbsp;mass is unknown.</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">A. NaCl gives the ratio of ions in a formula unit.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's table: water H₂O / H₂O; methane CH₄ / CH₄; ethanol C₂H₆O / C₂H₆O; hydrogen peroxide H₂O₂ / HO; benzene C₆H₆ / CH; sodium chloride (ionic): no molecular formula, NaCl. The ionic formulas of this unit, NaCl, MgO, Fe₂O₃ and CaCO₃, are simplest ratios. <b>Teacher warning</b> (blueprint): a few ionic formulas are not, such as sodium peroxide, Na₂O₂, whose peroxide ion holds two oxygen atoms, and Hg₂Cl₂. Misconception: "NaCl is the molecular formula of salt" (the item bank's r5; Predict now, question 2). The formula unit is Unit 4's word: a ratio, not a separate particle. The item bank's r4 (water: molecular = empirical, k = 1) is the warm-up's second question on slide 14.</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-c0", "s09-cap"],stage:"s09-sim:simplest",focus:"s09-sim",t:0.25,note:"Water, carbon dioxide and methane: the subscripts share no factor, so each molecular formula is also the empirical formula. Read the caption: atom colors show the element, not the charge."},
+    {show:"s09-p1",t:0.25,note:"Prediction: ethanol is C₂H₆O. Can you divide it by 2? Hands up. Listen for \"2 and 6 are even, so yes\"."},
+    {show:"s09-c1",hide:["s09-c0", "s09-p1"],t:0.25,note:"No: the factor must divide every subscript. ÷ 2 would leave half an O atom, so C₂H₆O is already simplest."},
+    {show:"s09-rule",t:1,note:"Students copy the rule card (reading §5.5.1). The picture still shows water, carbon dioxide and methane."},
+    {show:"s09-check",hide:["s09-c1", "s09-rule"],stage:"s09-sim:NaCl/cell",t:1,note:"Hands up for A, B or C. The animation shows the lattice alone, its first appearance: ions with their charges, nothing else. Misconception: \"NaCl is the molecular formula of salt\"."},
+    {show:"s09-ans",stage:"s09-sim:NaCl",cls:{"s09-a": "right", "s09-check": "done"},t:1.5,note:"A is right: salt is a crystal of ions with no molecules; one Na⁺ for each Cl⁻; the picked pair is one formula unit, a ratio, not a separate particle; NaCl gives the ratio of ions in a formula unit. B (its formula cannot be reduced): being already reduced is not the reason; salt has no molecules to count. C (its molar mass is unknown): its molar mass is 58.44 g/mol; the reason is that salt has no molecules."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s10" data-period="1" data-title="Finding the multiple" data-sec="The multiple k" data-ref="Reading §5.5.2">
+  <h2>Finding the multiple</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="multipleK" aria-label="A bar for the molar mass of acetic acid and blocks of its empirical formula mass, CH2O; k = 2; every subscript times 2; then glucose."></div>
+    <div class="col acc">
+      <div class="card" id="s10-c0" data-label="acetic acid"><p class="tag">Acetic acid</p><p>Acetic acid: empirical formula CH<sub>2</sub>O, 30.03&nbsp;g/mol.</p></div>
+      <div class="card" id="s10-c1" data-label="empirical formula mass"><p class="tag">Empirical formula mass</p><p>The mass of CH<sub>2</sub>O: 12.011 + 2&nbsp;×&nbsp;1.008 + 15.999 = 30.03&nbsp;g/mol.</p></div>
+      <div class="card" id="s10-pred" data-label="predict"><p class="tag">Predict</p><p>Its molar&nbsp;mass is 60.05&nbsp;g/mol. How many CH<sub>2</sub>O units fit?</p></div>
+      <div class="card" id="s10-c2" data-label="fit"><p class="tag">Fit</p><p>Two blocks of 30.03&nbsp;g/mol fill the bar.</p></div>
+      <div class="card" id="s10-c3" data-label="divide"><p class="tag">Divide</p><p>k = 60.05&nbsp;÷&nbsp;30.03 = 2.00.</p></div>
+      <div class="card" id="s10-c4" data-label="multiply"><p class="tag">Multiply</p><p>Multiply every subscript by 2: C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>.</p></div>
+      <div class="card" id="s10-c5" data-label="check line"><p class="tag">Check</p><p>Check: 2&nbsp;×&nbsp;30.03 = 60.06. That matches 60.05 within rounding.</p></div>
+      <div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p>k = molar&nbsp;mass ÷ empirical formula mass. Multiply each subscript by k.</p></div>
+      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Glucose: CH<sub>2</sub>O is 30.03&nbsp;g/mol. Its molar&nbsp;mass is 180.16&nbsp;g/mol. What is k?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s10-a" data-ok="1" data-fb="Molar mass ÷ empirical formula mass = 6.00."><b>A</b><span>6</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="That divides the wrong way: 30.03&nbsp;÷&nbsp;180.16."><b>B</b><span>0.167</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="That subtracts. Divide 180.16 by 30.03."><b>C</b><span>150</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">A. 180.16&nbsp;÷&nbsp;30.03 = 6.00, so glucose is C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's Watch (§5.5.2): acetic acid, empirical formula CH₂O, molar mass 60.05 g/mol; the empirical formula mass 12.011 + 2 × 1.008 + 15.999 = 30.03 g/mol; k = 60.05 ÷ 30.03 = 2.00; (CH₂O) × 2 = C₂H₄O₂; check: 2 × 30.03 = 60.06, which matches 60.05 within rounding. The hook's balance, six small bags against one big bag, is k = 6: glucose holds six CH₂O units. The molar mass is measured; the empirical formula mass is added up from the formula. Misconception: "the multiple is the empirical formula mass ÷ the molar mass" (upside down gives 0.200 for a k of 5).</aside>
+  <script>Deck.frames('s10',[
+    {show:"s10-c0",stage:"s10-sim:acetic/given",focus:"s10-sim",t:0.25,note:"Acetic acid: empirical formula CH₂O. The bar is its molar mass; one block is the mass of CH₂O, 30.03 g/mol."},
+    {show:"s10-c1",stage:"s10-sim:acetic/given",t:0.25,note:"That is the empirical formula mass, the mass of the simplest formula: 12.011 + 2 × 1.008 + 15.999 = 30.03 g/mol (Lesson 5.2's molar mass of CH₂O)."},
+    {show:"s10-pred",hide:["s10-c0", "s10-c1"],stage:"s10-sim:acetic/given",t:0.5,note:"Prediction: the molar mass is 60.05 g/mol. How many CH₂O units fit? Students write a number."},
+    {show:"s10-c2",hide:"s10-pred",stage:"s10-sim:acetic/fit",t:0.25,note:"Two blocks of 30.03 g/mol fill the bar: the molecule holds two CH₂O units."},
+    {show:"s10-c3",stage:"s10-sim:acetic/divide",t:0.25,note:"k = 60.05 ÷ 30.03 = 2.00. k is the number of empirical units in one molecule, a count, so violet."},
+    {show:"s10-c4",hide:"s10-c2",stage:"s10-sim:acetic/multiply",t:0.25,note:"Multiply every subscript of CH₂O by 2: C₂H₄O₂, the molecular formula."},
+    {show:"s10-c5",hide:"s10-c3",stage:"s10-sim:acetic/check",t:0.25,note:"Check: 2 × 30.03 = 60.06. That matches 60.05 within rounding (each mass was rounded)."},
+    {show:"s10-rule",hide:"s10-c4",t:1,note:"Students copy the rule card (the reading's box)."},
+    {show:"s10-check",hide:["s10-c5", "s10-rule"],stage:"s10-sim:glucose/given",t:1,note:"Hands up for A, B or C. The animation shows glucose's bar, 180.16 g/mol, and one CH₂O block; no k, no count of blocks."},
+    {show:"s10-ans",stage:"s10-sim:glucose/result",cls:{"s10-a": "right", "s10-check": "done"},t:0.5,note:"A is right: 180.16 ÷ 30.03 = 6.00: six blocks fill the bar, so glucose is C₆H₁₂O₆. B (0.167): that divides the wrong way: 30.03 ÷ 180.16. C (150): that subtracts; divide 180.16 by 30.03."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s11" data-period="1" data-title="One rule for every family" data-sec="The multiple k" data-ref="Reading §5.5.2">
+  <h2>One rule for every family</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="multipleK" aria-label="Benzene’s bar and CH blocks, k = 6; ethylene glycol’s bar and CH3O blocks, k = 2; then a compound of 104.15 g/mol."></div>
+    <div class="col acc">
+      <div class="card" id="s11-c0" data-label="benzene"><p class="tag">Benzene</p><p>Benzene: empirical formula CH, 13.02&nbsp;g/mol. Molar mass 78.11&nbsp;g/mol.</p></div>
+      <div class="card" id="s11-pred" data-label="predict"><p class="tag">Predict</p><p>Is k about 6, or about 78?</p></div>
+      <div class="card" id="s11-c1" data-label="benzene, k"><p class="tag">Benzene, k</p><p>78.11&nbsp;÷&nbsp;13.02 = 6.00. (CH)&nbsp;×&nbsp;6 = C<sub>6</sub>H<sub>6</sub>.</p></div>
+      <div class="card" id="s11-c2" data-label="antifreeze"><p class="tag">Antifreeze</p><p>Antifreeze: CH<sub>3</sub>O is 31.03&nbsp;g/mol, the molar&nbsp;mass 62.07&nbsp;g/mol. k = 2.00: C<sub>2</sub>H<sub>6</sub>O<sub>2</sub>.</p></div>
+      <div class="card" id="s11-c3" data-label="larger ÷ smaller"><p class="tag">Larger ÷ smaller</p><p>Divide the larger mass by the smaller. k is 1 or more.</p></div>
+      <div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p>Multiply every subscript by k, not just one.</p></div>
+      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Empirical formula CH, 13.02&nbsp;g/mol. Molar mass 104.15&nbsp;g/mol. Which compound is it?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s11-a" data-ok="1" data-fb="k = 8.00, so multiply CH by 8."><b>A</b><span>C<sub>8</sub>H<sub>8</sub></span></li><li class="opt" id="s11-b" data-ok="0" data-fb="C₆H₆ is 78.11&nbsp;g/mol. Divide 104.15 by 13.02."><b>B</b><span>C<sub>6</sub>H<sub>6</sub></span></li><li class="opt" id="s11-c" data-ok="0" data-fb="C₄H₄ is 52.08&nbsp;g/mol, half the molar&nbsp;mass."><b>C</b><span>C<sub>4</sub>H<sub>4</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">A. 104.15&nbsp;÷&nbsp;13.02 = 8.00: C<sub>8</sub>H<sub>8</sub>, styrene.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's Finish it (benzene: CH, 13.02 g/mol, molar mass 78.11 g/mol; k = 6.00; hint: "Divide the larger mass by the smaller: k is at least 1") and On your own (ethylene glycol, used in car antifreeze: CH₃O, 31.03 g/mol, molar mass 62.07 g/mol; k = 2.00; C₂H₆O₂). Styrene, C₈H₈, is used to make polystyrene (the item bank's s8). Errors from the bank: C₂H₂O₂ for (CH₂O) × 2, the hydrogen not multiplied (s4); N₄O₂ for (NO₂) × 2, one subscript multiplied (s3).</aside>
+  <script>Deck.frames('s11',[
+    {show:"s11-c0",stage:"s11-sim:benzene/given",focus:"s11-sim",t:0.25,note:"Benzene: empirical formula CH, 13.02 g/mol; molar mass 78.11 g/mol. One CH block under the bar."},
+    {show:"s11-pred",t:0.25,note:"Prediction: is k about 6, or about 78? Hands up. Listen for \"78, the molar mass\"."},
+    {show:"s11-c1",hide:["s11-c0", "s11-pred"],stage:"s11-sim:benzene/result",t:0.25,note:"78.11 ÷ 13.02 = 6.00: six CH blocks fill the bar. (CH) × 6 = C₆H₆."},
+    {show:"s11-c2",stage:"s11-sim:glycol/result",t:0.25,note:"Ethylene glycol, car antifreeze: CH₃O is 31.03 g/mol, the molar mass 62.07 g/mol. k = 2.00: C₂H₆O₂."},
+    {show:"s11-c3",hide:"s11-c1",t:0.25,note:"The reading's hint: divide the larger mass by the smaller, so k is 1 or more."},
+    {show:"s11-rule",hide:"s11-c2",t:1,note:"Students copy the rule card. Errors to watch: C₂H₂O₂ (the hydrogen not multiplied) and N₄O₂ (one subscript multiplied)."},
+    {show:"s11-check",hide:["s11-c3", "s11-rule"],stage:"s11-sim:styrene/given",t:1,note:"Hands up for A, B or C. The animation shows the bar of 104.15 g/mol and one CH block; no k and no name."},
+    {show:"s11-ans",stage:"s11-sim:styrene/result",cls:{"s11-a": "right", "s11-check": "done"},t:0.25,note:"A is right: 104.15 ÷ 13.02 = 8.00: C₈H₈, styrene, used to make polystyrene. B (C₆H₆): C₆H₆ is 78.11 g/mol; divide 104.15 by 13.02. C (C₄H₄): C₄H₄ is 52.08 g/mol, half the molar mass."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s12" data-period="1" data-title="k is a whole number" data-sec="The multiple k" data-ref="Reading §5.5.2">
+  <h2>k is a whole number</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="multipleK" aria-label="Two bars to one scale, acetylene and benzene, both CH: k = 2 and k = 6; then a student’s k = 2.5."></div>
+    <div class="col acc">
+      <div class="card" id="s12-pred" data-label="predict"><p class="tag">Predict</p><p>Acetylene and benzene are both CH. What can tell them apart?</p></div>
+      <div class="card" id="s12-c0" data-label="two bars"><p class="tag">Two bars</p><p>Acetylene, 26.04&nbsp;g/mol: k = 2. Benzene, 78.11&nbsp;g/mol: k = 6.</p></div>
+      <div class="card" id="s12-c1" data-label="same percents"><p class="tag">Same percents</p><p>Same empirical formula, same percents. The molar&nbsp;mass tells which.</p></div>
+      <div class="card" id="s12-c2" data-label="in the lab"><p class="tag">In the lab</p><p>The molar&nbsp;mass is measured in a lab, often with a mass spectrometer.</p></div>
+      <div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Rule</p><p>k is always a whole number, 1 or more. A molecule holds only whole units.</p></div>
+      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">A student finds k = 2.5. What does that show?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s12-a" data-ok="1" data-fb="Right. A molecule holds whole empirical units."><b>A</b><span>A mistake: k must be a whole number.</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="A molecule cannot hold half an atom."><b>B</b><span>The molecule holds half an atom of one element.</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="An ionic compound has no molecular formula at all."><b>C</b><span>The compound is ionic.</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">A. Half a unit is impossible.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The item bank's s5: the percents cannot tell acetylene from benzene; the molar mass can (acetylene 26.04 g/mol, k = 2; benzene 78.11 g/mol, k = 6). Acetylene is a welding gas and benzene a liquid (the reading's family model). The reading: "A result such as 2.5 points to an error in a molar mass or in the empirical formula." The molar mass itself is measured in a laboratory, often with a mass spectrometer (no more about the instrument).</aside>
+  <script>Deck.frames('s12',[
+    {show:"s12-pred",stage:"s12-sim:benzene/given",focus:"s12-sim",t:0.25,note:"Prediction: acetylene and benzene are both CH. What can tell them apart? Hands up for \"the percents\", \"the molar mass\", \"nothing\"."},
+    {show:"s12-c0",hide:"s12-pred",stage:"s12-sim:CH/two",t:0.25,note:"Two bars to one scale. Acetylene, 26.04 g/mol: two CH blocks, k = 2. Benzene, 78.11 g/mol: six CH blocks, k = 6."},
+    {show:"s12-c1",t:0.25,note:"Same empirical formula, so the same percents (92.26% C). Only the molar mass tells which."},
+    {show:"s12-c2",hide:"s12-c0",t:0.25,note:"The molar mass is measured in a lab, often with a mass spectrometer."},
+    {show:"s12-rule",hide:"s12-c1",t:1,note:"Students copy the rule card: k is always a whole number, 1 or more; a molecule holds only whole units."},
+    {show:"s12-check",hide:["s12-c2", "s12-rule"],stage:"s12-sim:half/given",t:1,note:"Hands up for A, B or C. The animation shows a student's result: two and a half CH₂O blocks and \"k = 2.5?\", an illustration; no verdict."},
+    {show:"s12-ans",stage:"s12-sim:half",cls:{"s12-a": "right", "s12-check": "done"},t:0.5,note:"A is right: half a unit is impossible; a result such as 2.5 points to an error in a molar mass or in the empirical formula. B (half an atom): a molecule cannot hold half an atom. C (ionic): an ionic compound has no molecular formula at all."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s13" data-period="1" data-title="One picture: same ratio, different size" data-sec="Summary" data-ref="Reading §5.5.1 and §5.5.2">
+  <h2>One picture: same ratio, different size</h2>
+  <div class="body">
+    <div class="g3">
+      <span></span>
+      <div class="colh slot"><div class="colin" data-b="s13-c1" data-label="Molecular formula"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a glucose model"><use href="#ic-glumodel"/></svg><p>Molecular formula</p></div></div>
+      <div class="colh slot"><div class="colin" data-b="s13-c2" data-label="Empirical formula"><svg class="" viewBox="0 0 172 100" role="img" aria-label="Icon: one black, two white and one red bead, a 1 : 2 : 1 mix"><use href="#ic-beadmix"/></svg><p>Empirical formula</p></div></div>
+      <div class="colh slot"><div class="colin" data-b="s13-c3" data-label="The multiple k"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a molar mass bar with six equal blocks under it that fill it"><use href="#ic-sixblocks"/></svg><p>The multiple k</p></div></div>
+      <p class="rh">What it tells</p>
+      <p class="cell slot lbl"><span data-b="s13-r1" data-label="what it tells">the atoms in one molecule</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r1">the simplest whole-number ratio</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r1">how many empirical units in one molecule</span></p>
+      <p class="rh">Example</p>
+      <p class="cell slot lbl"><span data-b="s13-r2" data-label="example">glucose, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></span></p>
+      <p class="cell slot lbl"><span data-b="s13-r2">CH<sub>2</sub>O</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r2">180.16&nbsp;÷&nbsp;30.03 = 6.00</span></p>
+      <p class="rh">Check</p>
+      <p class="cell slot lbl"><span data-b="s13-r3" data-label="check">ionic compounds have none</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r3">divide by the greatest factor</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r3">k is a whole number</span></p>
+    </div>
+    <div class="acc s3b">
+      <p class="line" id="s13-thread" data-label="the thread">Same ratio, different size. The molar&nbsp;mass tells which.</p>
+      <div class="qrow" id="s13-w" data-label="write 90 s"><div><ol class="frames"><li>Formaldehyde and glucose share the same percents because <span class="gapk"><span class="gap"></span>.</span></li><li>To find glucose's molecular formula, <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>empirical formula</span> <span>simplest whole-number ratio</span> <span>molar&nbsp;mass</span> <span>k</span> <span>multiply every subscript</span></p></div><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1. Students copy the three columns as one diagram. Period 1 ends here: collect three notebooks as a quick check before period 2.</aside>
+  <script>Deck.frames('s13',[
+    {t:0.25,note:"The empty table. Ask: what three things did we learn about a formula today?"},
+    {show:"s13-c1",t:0.25,note:"The molecular formula: the glucose model."},
+    {show:"s13-c2",t:0.25,note:"The empirical formula: the bead mix, 1 black, 2 white, 1 red, as in CH₂O."},
+    {show:"s13-c3",t:0.25,note:"The multiple k: six blocks fill the bar."},
+    {show:"s13-r1",t:0.25,note:"What each tells: the atoms in one molecule; the simplest whole-number ratio; how many empirical units are in one molecule."},
+    {show:"s13-r2",t:0.25,note:"Examples: glucose, C₆H₁₂O₆; CH₂O; 180.16 ÷ 30.03 = 6.00."},
+    {show:"s13-r3",t:0.25,note:"Checks: ionic compounds have no molecular formula; divide by the greatest factor; k is a whole number."},
+    {show:"s13-thread",t:0.25,note:"The thread line, said together: same ratio, different size; the molar mass tells which."},
+    {show:"s13-w",hide:"s13-thread",timer:90,t:1.5,note:"Ninety seconds of writing with the frames and the word bank. End of period 1; collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §5.5.1, §5.5.2">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow">
+      <div class="card"><p>Answer in your notebook.</p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>What is the empirical formula<br>of benzene, C<sub>6</sub>H<sub>6</sub>?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">CH: both subscripts<br>divide by 6.</span></td></tr>
+        <tr><td>Water, H<sub>2</sub>O, or hydrogen peroxide, H<sub>2</sub>O<sub>2</sub>:<br>which formula is already empirical?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">Water: 2&nbsp;:&nbsp;1 cannot be reduced.<br>H<sub>2</sub>O<sub>2</sub> reduces to HO.</span></td></tr>
+        <tr><td>Two compounds are both CH.<br>What tells them apart?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">Their molar&nbsp;masses: acetylene<br>26.04, benzene 78.11&nbsp;g/mol.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve 5.5.1 and 5.5.2 from period 1: reducing a formula, a formula already in simplest form (the item bank's r4), and the molar mass as the tie-breaker.</aside>
+  <script>Deck.frames('s14',[
+    {t:0.1,note:"Students read the questions while you take attendance."},
+    {timer:90,label:"timer 90 s",t:1.5,note:"Ninety seconds. Students answer in the notebook."},
+    {show:"s14-a1",t:0.1,note:"CH: 6 and 6 share 6. Misconception: \"the empirical formula is the formula of the molecule\"."},
+    {show:"s14-a2",t:0.15,note:"Water: 2 : 1 cannot be reduced, so its molecular formula is also its empirical formula (k = 1). H₂O₂ reduces to HO (k = 2)."},
+    {show:"s14-a3",cue:"slide 15: Extension",t:0.15,note:"Their molar masses: acetylene 26.04 g/mol (k = 2), benzene 78.11 g/mol (k = 6). The percents are the same."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s15" data-period="2" data-title="Extension: from percent to formula" data-sec="Extension" data-ref="Reading §5.5.3">
+  <h2><span class="ext">Extension:</span> from percent to formula</h2>
+  <div class="body">
+    <div class="sim" id="s15-sim" data-sim="pctToFormula" aria-label="The finder as a ladder for a gas that ripens fruit: percent by mass, grams in 100 g, moles, divided by the smallest, the empirical formula and k; then a compound of nitrogen and oxygen."></div>
+    <div class="col acc">
+      <div class="card" id="s15-c0" data-label="a gas"><p class="tag">A gas</p><p>A gas that ripens fruit is 85.63% C and 14.37% H.</p></div>
+      <div class="card" id="s15-pred" data-label="predict"><p class="tag">Predict</p><p>Imagine exactly 100&nbsp;g of the gas. How many grams of carbon?</p></div>
+      <div class="card" id="s15-c1" data-label="100 g"><p class="tag">100&nbsp;g</p><p>In 100&nbsp;g, each percent becomes grams: 85.63&nbsp;g C, 14.37&nbsp;g H.</p></div>
+      <div class="card" id="s15-c2" data-label="moles"><p class="tag">Moles</p><p>Change grams to moles: 7.129&nbsp;mol C, 14.26&nbsp;mol H.</p></div>
+      <div class="card" id="s15-c3" data-label="÷ smallest"><p class="tag">÷ smallest</p><p>Divide both by the smallest, 7.129: 1 C to 2 H.</p></div>
+      <div class="card" id="s15-c4" data-label="empirical formula"><p class="tag">Empirical formula</p><p>The empirical formula is CH<sub>2</sub>, 14.03&nbsp;g/mol.</p></div>
+      <div class="card" id="s15-p2" data-label="predict k"><p class="tag">Predict</p><p>The gas's molar&nbsp;mass is 28.05&nbsp;g/mol. Is the gas CH<sub>2</sub>?</p></div>
+      <div class="card" id="s15-c5" data-label="k"><p class="tag">k</p><p>No: k = 28.05&nbsp;÷&nbsp;14.03 = 2.00. The gas is C<sub>2</sub>H<sub>4</sub>, ethene.</p></div>
+      <div class="card rule reg" id="s15-rule" data-label="rule"><p class="tag">Rule</p><p>Percent → grams in 100&nbsp;g → moles → ÷ smallest → whole numbers.</p></div>
+      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">A compound is 30.45% N and 69.55% O by mass. What is its empirical formula?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s15-a" data-ok="1" data-fb="Moles first, then divide by the smallest: 1&nbsp;:&nbsp;2."><b>A</b><span>NO<sub>2</sub></span></li><li class="opt" id="s15-b" data-ok="0" data-fb="That reads the percents as atom counts. Change to moles first."><b>B</b><span>N<sub>3</sub>O<sub>7</sub></span></li><li class="opt" id="s15-c" data-ok="0" data-fb="That flips the ratio. O has about twice the moles of N."><b>C</b><span>N<sub>2</sub>O</span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">A. 2.174&nbsp;mol N, 4.347&nbsp;mol O. Divide by 2.174: 1&nbsp;:&nbsp;2.00.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Extension (objective 5.5.3): beyond the exact words of C.8(D), taught and practiced. The reading's Watch (§5.5.3): a gas that ripens fruit, 85.63% C and 14.37% H, molar mass 28.05 g/mol; in 100 g, 85.63 g C and 14.37 g H; 85.63 ÷ 12.011 = 7.129 mol C; 14.37 ÷ 1.008 = 14.26 mol H; ÷ 7.129: 1.000 C : 2.000 H, so CH₂ (14.03 g/mol); k = 28.05 ÷ 14.03 = 2.00: C₂H₄, ethene. Why 100 g (the item bank's r11): any mass gives the same ratio; exactly 100 g makes each percent a mass in grams.</aside>
+  <script>Deck.frames('s15',[
+    {show:"s15-c0",stage:"s15-sim:C2H4/pct",focus:"s15-sim",t:0.25,note:"A gas that ripens fruit: 85.63% C and 14.37% H by mass. The molar mass, 28.05 g/mol, waits at the bottom."},
+    {show:"s15-pred",t:0.5,note:"Prediction: imagine exactly 100 g of the gas. How many grams of carbon? Students write it."},
+    {show:"s15-c1",hide:["s15-c0", "s15-pred"],stage:"s15-sim:C2H4/grams",t:0.25,note:"In 100 g, each percent becomes grams: 85.63 g C, 14.37 g H. Any mass gives the same ratio; 100 g is the easy one."},
+    {show:"s15-c2",stage:"s15-sim:C2H4/moles",t:0.25,note:"Grams to moles with each molar mass: 85.63 ÷ 12.011 = 7.129 mol C; 14.37 ÷ 1.008 = 14.26 mol H."},
+    {show:"s15-c3",hide:"s15-c1",stage:"s15-sim:C2H4/ratio",t:0.25,note:"Divide both by the smallest, 7.129: 1.000 C to 2.000 H."},
+    {show:"s15-c4",hide:"s15-c2",stage:"s15-sim:C2H4/formula",t:0.25,note:"The empirical formula is CH₂, 14.03 g/mol."},
+    {show:"s15-p2",t:0.25,note:"Prediction: the gas's molar mass is 28.05 g/mol. Is the gas CH₂? Hands up for yes, no."},
+    {show:"s15-c5",hide:["s15-c3", "s15-c4", "s15-p2"],stage:"s15-sim:C2H4/k",t:0.25,note:"No: k = 28.05 ÷ 14.03 = 2.00, so the gas is C₂H₄, ethene (slide 10's rule)."},
+    {show:"s15-rule",hide:"s15-c5",t:1,note:"Students copy the rule card: percent, grams in 100 g, moles, divide by the smallest, whole numbers."},
+    {show:"s15-check",hide:"s15-rule",stage:"s15-sim:NO2/pct",t:1,note:"Hands up for A, B or C. The animation shows the percents only: 30.45% N, 69.55% O."},
+    {show:"s15-ans",stage:"s15-sim:NO2/result",cls:{"s15-a": "right", "s15-check": "done"},cue:"slide 16: Extension",t:0.75,note:"A is right: 30.45 ÷ 14.007 = 2.174 mol N; 69.55 ÷ 15.999 = 4.347 mol O; ÷ 2.174: 1 : 2.00, NO₂. B (N₃O₇): that reads the percents as atom counts; change to moles first. C (N₂O): that flips the ratio; O has about twice the moles of N."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s16" data-period="2" data-title="Extension: moles, not percents" data-sec="Extension" data-ref="Reading §5.5.3">
+  <h2><span class="ext">Extension:</span> moles, not percents</h2>
+  <div class="body">
+    <div class="leftcol"><div class="sim" id="s16-sim" data-sim="pctToFormula" aria-label="The ladder for carbon dioxide, with the wrong division of percents struck; then burning magnesium from lab masses; then a sample of carbon and hydrogen."></div><p class="simcap lbl blk" id="s16-cap" data-zoom="caption">Atom colors show the element, not the charge.</p></div>
+    <div class="col acc">
+      <div class="card" id="s16-c0" data-label="a gas"><p class="tag">A gas</p><p>A gas is 27.29% C and 72.71% O by mass.</p></div>
+      <div class="card" id="s16-pred" data-label="predict"><p class="tag">Predict</p><p>Is the ratio of O to C just 72.71&nbsp;÷&nbsp;27.29?</p></div>
+      <div class="card" id="s16-c1" data-label="percents"><p class="tag">Percents</p><p>That gives 2.66. But percents are not moles.</p></div>
+      <div class="card" id="s16-c2" data-label="moles"><p class="tag">Moles</p><p>Moles: 2.272&nbsp;mol C and 4.545&nbsp;mol O.</p></div>
+      <div class="card" id="s16-c3" data-label="carbon dioxide"><p class="tag">CO<sub>2</sub></p><p>4.545&nbsp;÷&nbsp;2.272 = 2.00. The formula is CO<sub>2</sub>.</p></div>
+      <div class="card" id="s16-c4" data-label="from a lab"><p class="tag">From a lab</p><p>From a lab: 0.243&nbsp;g of magnesium burned to 0.403&nbsp;g of product.</p></div>
+      <div class="card" id="s16-p2" data-label="predict oxygen"><p class="tag">Predict</p><p>How many grams of oxygen joined the magnesium?</p></div>
+      <div class="card" id="s16-c5" data-label="oxygen"><p class="tag">Oxygen</p><p>0.403 − 0.243 = 0.160&nbsp;g of oxygen. Lab masses are grams already.</p></div>
+      <div class="card" id="s16-c6" data-label="magnesium oxide"><p class="tag">MgO</p><p>0.0100&nbsp;mol Mg and 0.0100&nbsp;mol O: 1&nbsp;:&nbsp;1, MgO.</p></div>
+      <div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p>Divide moles by moles, not percents by percents.</p></div>
+      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">A sample holds 0.0300&nbsp;mol C and 0.0600&nbsp;mol H. What is its empirical formula?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s16-a" data-ok="1" data-fb="Divide by the smaller amount: 1&nbsp;:&nbsp;2."><b>A</b><span>CH<sub>2</sub></span></li><li class="opt" id="s16-b" data-ok="0" data-fb="3&nbsp;:&nbsp;6 reduces further, to 1&nbsp;:&nbsp;2."><b>B</b><span>C<sub>3</sub>H<sub>6</sub></span></li><li class="opt" id="s16-c" data-ok="0" data-fb="That flips the ratio. There are more moles of H."><b>C</b><span>C<sub>2</sub>H</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">A. Divide both by 0.0300: 1&nbsp;:&nbsp;2, CH<sub>2</sub>.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's Finish it (§5.5.3): a gas 27.29% C and 72.71% O; 27.29 ÷ 12.011 = 2.272 mol C; 72.71 ÷ 15.999 = 4.545 mol O; 4.545 ÷ 2.272 = 2.00: CO₂; its hint: "Divide moles by moles, not percents by percents." 72.71 ÷ 27.29 = 2.66 is a ratio of masses: an O atom is heavier than a C atom, so it overstates the oxygen (Lesson 5.4: mass, not atoms). It is not a two-thirds ratio to multiply. "Or from masses" (objective 5.5.3): the magnesium run is Lesson 5.4's simulated careful run (its check on burning magnesium), so the badge says "simulated run". Moles from lab masses keep three significant figures, as the masses have. The mission "Burning magnesium again" practises it.</aside>
+  <script>Deck.frames('s16',[
+    {show:"s16-c0",stage:"s16-sim:CO2/pct",focus:"s16-sim",t:0.25,note:"A gas: 27.29% C and 72.71% O by mass."},
+    {show:"s16-pred",t:0.25,note:"Prediction: is the ratio of O to C just 72.71 ÷ 27.29? Hands up for yes, no."},
+    {show:"s16-c1",hide:["s16-c0", "s16-pred"],stage:"s16-sim:CO2/wrong",t:0.25,note:"That gives 2.66, a ratio of masses. Percents are not moles: an O atom is heavier than a C atom."},
+    {show:"s16-c2",stage:"s16-sim:CO2/moles",t:0.25,note:"Moles: 27.29 ÷ 12.011 = 2.272 mol C; 72.71 ÷ 15.999 = 4.545 mol O."},
+    {show:"s16-c3",hide:"s16-c1",stage:"s16-sim:CO2/ratio",t:0.25,note:"4.545 ÷ 2.272 = 2.00: CO₂. Divide moles by moles."},
+    {show:["s16-c4", "s16-cap"],hide:["s16-c2", "s16-c3"],stage:"s16-sim:MgO/grams",t:0.25,note:"From a lab, a simulated run of Lesson 5.4: 0.243 g of magnesium burned to 0.403 g of product. Read the caption: atom colors show the element, not the charge."},
+    {show:"s16-p2",t:0.25,note:"Prediction: how many grams of oxygen joined the magnesium? Students write it. Misconception: forgetting to subtract."},
+    {show:"s16-c5",hide:["s16-c4", "s16-p2"],stage:"s16-sim:MgO/oxygen",t:0.25,note:"0.403 − 0.243 = 0.160 g of oxygen. Lab masses are grams already, so there is no 100 g step."},
+    {show:"s16-c6",stage:"s16-sim:MgO/result",t:0.25,note:"0.243 ÷ 24.305 = 0.0100 mol Mg; 0.160 ÷ 15.999 = 0.0100 mol O: 1 : 1, MgO."},
+    {show:"s16-rule",hide:"s16-c5",t:1,note:"Students copy the rule card: divide moles by moles, never percents by percents."},
+    {show:"s16-check",hide:["s16-c6", "s16-rule"],stage:"s16-sim:CH2/moles",t:1,note:"Hands up for A, B or C. The animation shows the moles only: 0.0300 mol C, 0.0600 mol H."},
+    {show:"s16-ans",stage:"s16-sim:CH2/result",cls:{"s16-a": "right", "s16-check": "done"},cue:"slide 17: Extension",t:0.75,note:"A is right: divide both by 0.0300: 1 : 2, CH₂. B (C₃H₆): 3 : 6 reduces further, to 1 : 2. C (C₂H): that flips the ratio; there are more moles of H."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s17" data-period="2" data-title="Extension: ratios that are not whole" data-sec="Extension" data-ref="Reading §5.5.3">
+  <h2><span class="ext">Extension:</span> ratios that are not whole</h2>
+  <div class="body">
+    <div class="leftcol"><div class="sim" id="s17-sim" data-sim="pctToFormula" aria-label="The ladder for hematite: grams in 100 g, moles, divided by the smallest, 1 to 1.50; rounding struck; times 2; then a ratio of 1 to 1.33."></div><p class="simcap lbl blk" id="s17-cap" data-zoom="caption">Atom colors show the element, not the charge.</p></div>
+    <div class="col acc">
+      <div class="card" id="s17-c0" data-label="hematite"><p class="tag">Hematite</p><p>Hematite: 100&nbsp;g holds 1.252&nbsp;mol Fe and 1.879&nbsp;mol O.</p></div>
+      <div class="card" id="s17-c1" data-label="÷ smallest"><p class="tag">÷ smallest</p><p>Divide by 1.252: 1 Fe to 1.50 O.</p></div>
+      <div class="card" id="s17-pred" data-label="predict"><p class="tag">Predict</p><p>Should you round 1.50 up to 2?</p></div>
+      <div class="card" id="s17-c2" data-label="rounding"><p class="tag">Rounding</p><p>Rounding gives FeO<sub>2</sub>, a different compound.</p></div>
+      <div class="card" id="s17-c3" data-label="× 2"><p class="tag">× 2</p><p>Multiply both by 2: 2&nbsp;:&nbsp;3. The formula is Fe<sub>2</sub>O<sub>3</sub>.</p></div>
+      <div class="card" id="s17-c4" data-label="which number"><p class="tag">Which number</p><p>Use 2 for a half, 4 for a quarter. Use 3 for a third or two thirds.</p></div>
+      <div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p>Never round a ratio near 1.5, 1.33 or 2.67. Multiply every ratio to whole numbers.</p></div>
+      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">A ratio comes out 1&nbsp;:&nbsp;1.33. Multiply both numbers by what?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s17-a" data-ok="1" data-fb="Thirds need 3: 3&nbsp;:&nbsp;4."><b>A</b><span>3, giving 3&nbsp;:&nbsp;4</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="2.66 is still not whole. Thirds need 3."><b>B</b><span>2, giving 2&nbsp;:&nbsp;2.66</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="0.33 is too far from a whole number to round away."><b>C</b><span>Nothing: round to 1&nbsp;:&nbsp;1</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. 0.33 means thirds.&nbsp;×&nbsp;3 gives 3&nbsp;:&nbsp;4.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading (§5.5.3, ratios that are not whole): a ratio near 1.5, 1.33 or 2.67 must never be rounded; multiply by 2 for a half, 3 for a third or two thirds, 4 for a quarter. Hematite: a 100 g sample holds 69.94 g of iron (1.252 mol) and 30.06 g of oxygen (1.879 mol); ÷ 1.252: 1 Fe : 1.50 O; × 2: 2 : 3, Fe₂O₃. Hematite's percents are Lesson 5.4's (69.94% Fe). Hematite is ionic, so the formula unit Fe₂O₃ is its empirical formula and it has no molecular formula and no k. The item bank's r10: FeO and FeO₂ both round. <b>Honors (notes only, never assessed).</b> <b>Combustion analysis:</b> a compound of carbon, hydrogen and oxygen is burned completely in pure oxygen; mass of carbon = mass of CO₂ × 12.011 ÷ 44.009; mass of hydrogen = mass of H₂O × 2.016 ÷ 18.015; oxygen by difference. The finder's sample burns 0.2000 g of ethanol and gives 0.3821 g of CO₂ and 0.2346 g of H₂O. <b>The formula of a hydrate:</b> 2.500 g of blue copper(II) sulfate crystals heated to constant mass leave 1.598 g of white CuSO₄, so 0.902 g of water; 0.902 ÷ 18.02 = 0.05006 mol of water and 1.598 ÷ 159.60 = 0.01001 mol of CuSO₄; 0.05006 ÷ 0.01001 = 5.00: CuSO₄·5H₂O.</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-c0", "s17-cap"],stage:"s17-sim:Fe2O3/moles",focus:"s17-sim",t:0.25,note:"Hematite, 69.94% Fe and 30.06% O: in 100 g, 69.94 ÷ 55.845 = 1.252 mol Fe and 30.06 ÷ 15.999 = 1.879 mol O. Read the caption: atom colors show the element, not the charge."},
+    {show:"s17-c1",stage:"s17-sim:Fe2O3/ratio",t:0.25,note:"Divide by the smallest, 1.252: 1 Fe to 1.50 O."},
+    {show:"s17-pred",t:0.25,note:"Prediction: should you round 1.50 up to 2? Hands up for yes, no. Misconception: \"a ratio of 1.5 can be rounded to 2\"."},
+    {show:"s17-c2",hide:["s17-c0", "s17-pred"],stage:"s17-sim:Fe2O3/round",t:0.25,note:"Rounding gives FeO₂, a different compound. Never round a ratio like 1.50."},
+    {show:"s17-c3",hide:"s17-c1",stage:"s17-sim:Fe2O3/times",t:0.25,note:"Multiply both by 2: 2 : 3. The formula is Fe₂O₃."},
+    {show:"s17-c4",hide:"s17-c2",t:0.25,note:"Which number: 2 for a half, 4 for a quarter, 3 for a third or two thirds (1.33 or 2.67)."},
+    {show:"s17-rule",hide:"s17-c3",t:1,note:"Students copy the rule card."},
+    {show:"s17-check",hide:["s17-c4", "s17-rule"],stage:"s17-sim:third/ratio",t:1,note:"Hands up for A, B or C. The animation shows the ratio only: 1 : 1.33."},
+    {show:"s17-ans",stage:"s17-sim:third/times",cls:{"s17-a": "right", "s17-check": "done"},cue:"slide 18: Formulas",t:1,note:"A is right: 0.33 means thirds; × 3 gives 3 : 4. B (2, giving 2 : 2.66): 2.66 is still not whole; thirds need 3. C (round to 1 : 1): 0.33 is too far from a whole number to round away."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s18" data-period="2" data-title="Formulas: I do, we do, you do" data-sec="Practice" data-ref="Reading §5.5.1 to §5.5.3">
+  <h2>Formulas: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s18-sim" data-sim="pctToFormula" aria-label="The ladder for glucose from its percents, then magnetite, then a magnesium run."></div>
+    </div><p class="simcap lbl blk" id="s18-cap" data-zoom="caption">Atom colors show the element, not the charge.</p></div>
+    <div class="acc">
+      <div class="card stepscard" id="s18-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">Reduce</span><span>divide every subscript by the greatest common factor.</span></li>
+        <li><span class="k">Find k</span><span>molar&nbsp;mass ÷ empirical formula mass.</span></li>
+        <li><span class="k">Extension</span><span>percent → grams in 100&nbsp;g → moles → ÷ smallest.</span></li>
+        <li><span class="k">Check</span><span>whole numbers. Never round 1.5 or 1.33.</span></li></ol></div>
+      <div class="card" id="s18-i" data-label="I do"><p class="tag">I do: glucose from its percents</p><p>Moles: 3.330 C, 6.657 H, 3.330 O. Ratio 1&nbsp;:&nbsp;2.00&nbsp;:&nbsp;1, so CH<sub>2</sub>O.</p></div>
+      <div class="card" id="s18-i2" data-label="I do: k"><p class="tag">I do: k</p><p>180.16&nbsp;÷&nbsp;30.03 = 6.00: C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>. The percents alone gave only CH<sub>2</sub>O.</p></div>
+      <div class="card" id="s18-w" data-label="we do"><p class="tag">We do: magnetite</p><p>Magnetite is 72.36% Fe and 27.64% O.</p></div>
+      <div class="card" id="s18-w2" data-label="we do: the ratio"><p class="tag">We do: the ratio</p><p>1.296&nbsp;mol Fe, 1.728&nbsp;mol O: 1&nbsp;:&nbsp;1.33.</p></div>
+      <div class="card" id="s18-w3" data-label="we do: × 3"><p class="tag">We do:&nbsp;×&nbsp;3</p><p>× 3 gives 3&nbsp;:&nbsp;3.99, which is 3&nbsp;:&nbsp;4 within rounding. Fe<sub>3</sub>O<sub>4</sub> is ionic: no molecular formula.</p></div>
+      <div class="qrow" id="s18-yq" data-label="you do"><div class="card"><p><b>You do:</b> three problems.</p></div><div class="timer"></div></div>
+      <table class="tbl compact yd ydstack" id="s18-yd" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. Octane, C<sub>8</sub>H<sub>18</sub>: empirical formula?</span><span class="slot ya" data-b="s18-a1" data-label="answer 1">C<sub>4</sub>H<sub>9</sub>: divide both by 2. A ratio, not a molecule.</span></td></tr>
+        <tr><td><span class="yq">2. Empirical formula NO<sub>2</sub> (46.01&nbsp;g/mol), molar&nbsp;mass 92.01&nbsp;g/mol: molecular formula?</span><span class="slot ya" data-b="s18-a2" data-label="answer 2">k = 92.01&nbsp;÷&nbsp;46.01 = 2.00: N<sub>2</sub>O<sub>4</sub>.</span></td></tr>
+        <tr><td><span class="yq">3. Extension. 0.300&nbsp;g of Mg gave 0.496&nbsp;g of product: empirical formula?</span><span class="slot ya" data-b="s18-a3" data-label="answer 3">Oxygen 0.196&nbsp;g. 0.0123&nbsp;mol of each: 1&nbsp;:&nbsp;1, MgO.</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <aside class="notes">Calculators out. The I do is the driving question again: the percents give CH₂O for all three substances; the molar mass picks glucose. The we do is magnetite from Lesson 5.4's percents (72.36% Fe), the mission "A magnetic iron ore": 72.36 ÷ 55.845 = 1.296 mol Fe, 27.64 ÷ 15.999 = 1.728 mol O, 1.728 ÷ 1.296 = 1.33; 1.33 × 3 = 3.99, which is 3 : 4 within rounding: Fe₃O₄; it is ionic, so it has no molecular formula. Row 3 of the you-do is Lesson 5.4's worked example (0.300 g of Mg, 0.496 g of product): oxygen 0.496 − 0.300 = 0.196 g; 0.300 ÷ 24.305 = 0.0123 mol Mg; 0.196 ÷ 15.999 = 0.0123 mol O. Circulate during the timer; look for dividing by any common factor, k upside down, percents divided by percents, rounding 1.33, and (row 3) the subtraction for oxygen forgotten.</aside>
+  <script>Deck.frames('s18',[
+    {show:"s18-steps",stage:"s18-sim:C6H12O6/pct",focus:"s18-steps",t:0.25,note:"The steps of every formula problem: reduce, find k, the extension's ladder, and the check. The ladder shows glucose's percents and its molar mass, 180.16 g/mol."},
+    {show:"s18-i",stage:"s18-sim:C6H12O6/formula",focus:"s18-sim",t:0.25,note:"I do: glucose from its percents. Think aloud: 40.00 ÷ 12.011 = 3.330 mol C; 6.71 ÷ 1.008 = 6.657 mol H; 53.28 ÷ 15.999 = 3.330 mol O; divide by 3.330: 1 : 2.00 : 1, CH₂O."},
+    {show:"s18-i2",stage:"s18-sim:C6H12O6/k",t:0.25,note:"k = 180.16 ÷ 30.03 = 6.00, so C₆H₁₂O₆. The percents alone gave only CH₂O: formaldehyde and acetic acid have the same."},
+    {show:["s18-w", "s18-cap"],hide:["s18-steps", "s18-i", "s18-i2"],stage:"s18-sim:Fe3O4/pct",t:0.25,note:"We do: magnetite, 72.36% Fe and 27.64% O. Students say each step before the press: moles first. Read the caption: atom colors show the element, not the charge."},
+    {show:"s18-w2",stage:"s18-sim:Fe3O4/ratio",t:0.25,note:"1.296 mol Fe, 1.728 mol O; divide by 1.296: 1 : 1.33. Ask: round it? No: thirds."},
+    {show:"s18-w3",stage:"s18-sim:Fe3O4/times",t:0.25,note:"× 3: 1 × 3 = 3 and 1.33 × 3 = 3.99, which is 3 : 4 within rounding: Fe₃O₄. Magnetite is ionic: no molecular formula, no k."},
+    {show:["s18-yq", "s18-yd"],hide:["s18-w", "s18-w2", "s18-w3"],t:0.2,note:"You do: three problems in the notebook. Read the three rows aloud."},
+    {timer:240,label:"timer 4 min",t:4,note:"Four minutes of silent work. Circulate."},
+    {show:"s18-a1",t:0.1,note:"Octane, C₈H₁₈: 8 and 18 share 2, so C₄H₉. C₄H₉ is not a stable molecule: an empirical formula is a ratio."},
+    {show:"s18-a2",t:0.1,note:"k = 92.01 ÷ 46.01 = 2.00: (NO₂) × 2 = N₂O₄. Misconception: N₄O₂, one subscript multiplied."},
+    {show:"s18-a3",stage:"s18-sim:run/answer",t:0.1,note:"Oxygen: 0.496 − 0.300 = 0.196 g; 0.0123 mol Mg and 0.0123 mol O: 1 : 1, MgO. Misconception: forgetting to subtract for oxygen."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s19" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 5.5.1 to 5.5.3">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses the same five steps.</p></div>
+    <ol class="rail"><li id="s19-r1">Think</li><li id="s19-r2">Talk</li><li id="s19-r3">Write</li><li id="s19-r4">Self-check</li><li id="s19-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s19-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s19-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s19-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s19-s4"><b class="lbl">Self-check</b><span>tick each success criterion</span></li>
+        <li id="s19-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 20 to 22: think 30 s, talk 60 s, write 90 s, self-check, compare.</aside>
+  <script>Deck.frames('s19',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s19-r1": "now", "s19-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s19-r1": "done", "s19-s1": "", "s19-r2": "now", "s19-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s19-r1": "done", "s19-r2": "done", "s19-s1": "", "s19-s2": "", "s19-r3": "now", "s19-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s19-r1": "done", "s19-r2": "done", "s19-r3": "done", "s19-s1": "", "s19-s2": "", "s19-s3": "", "s19-r4": "now", "s19-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met."},
+    {cls:{"s19-r1": "done", "s19-r2": "done", "s19-r3": "done", "s19-r4": "done", "s19-s1": "", "s19-s2": "", "s19-s3": "", "s19-s4": "", "s19-r5": "now", "s19-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 5.5.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student says glucose, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, has the empirical formula C<sub>3</sub>H<sub>6</sub>O<sub>3</sub>. Explain the error.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s20-read" data-label="read"><p class="big">Read the question. Which number did the student divide by?</p></div>
+        <div class="card phase" id="s20-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s20-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The student divided by <span class="gapk"><span class="gap"></span>,</span> but the greatest common factor is <span class="gapk"><span class="gap"></span>.</span></li><li>So the empirical formula is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>2</span> <span>6</span> <span>CH<sub>2</sub>O</span> <span>greatest common factor</span></p></div>
+        <div class="card phase" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the division by 2?</li><li>the factor 6?</li><li>CH<sub>2</sub>O?</li></ul></div>
+        <div class="card phase reg" id="s20-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The student divided by 2, but the greatest common factor is 6. So the empirical formula is CH<sub>2</sub>O.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s20',[
+    {show:"s20-read",t:0.2,note:"Read the prompt aloud. Ask: which number did the student divide by?"},
+    {show:"s20-think",hide:"s20-read",cls:{"s20-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s20-talk",hide:"s20-think",cls:{"s20-r1": "done", "s20-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"C₃H₆O₃ is smaller, so it is simpler\"."},
+    {show:"s20-write",hide:"s20-talk",cls:{"s20-r2": "done", "s20-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s20-check",cls:{"s20-r3": "done", "s20-r4": "now"},t:0.15,note:"Students tick each criterion they met and fix one line."},
+    {show:"s20-sample",cls:{"s20-r4": "done", "s20-r5": "now"},t:0.15,note:"Compare with the sample. Reading §5.5.1: divide every subscript by the greatest common factor; C₆H₁₂O₆ ÷ 2 gives C₃H₆O₃, smaller but not simplest, because 3, 6 and 3 still share 3."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 5.5.2">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>Acetylene: empirical formula CH (13.02&nbsp;g/mol), molar&nbsp;mass 26.04&nbsp;g/mol. A student finds k = 0.500. Explain the error.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. Which mass did the student divide by which?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The student divided <span class="gap"></span> by <span class="gapk"><span class="gap"></span>.</span></li><li>k = <span class="gap"></span> ÷ <span class="gap"></span> = <span class="gapk"><span class="gap"></span>,</span> so the molecular formula is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>13.02</span> <span>26.04</span> <span>2.00</span> <span>C<sub>2</sub>H<sub>2</sub></span> <span>molar&nbsp;mass</span> <span>empirical formula mass</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the upside-down division?</li><li>k = 2.00?</li><li>C<sub>2</sub>H<sub>2</sub>?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The student divided 13.02 by 26.04. k = 26.04&nbsp;÷&nbsp;13.02 = 2.00, so the molecular formula is C<sub>2</sub>H<sub>2</sub>.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Ask: which way does the division go?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"k can be a decimal\"."},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.15,note:"Students tick each criterion they met and fix one line."},
+    {show:"s21-sample",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.15,note:"Compare with the sample. Reading §5.5.2: k = molar mass ÷ empirical formula mass, always a whole number of 1 or more; 13.02 ÷ 26.04 = 0.500 is upside down."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 5.5.3, Extension">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A fuel gas gives the ratio 1 C&nbsp;:&nbsp;2.67 H. A student rounds it to CH<sub>3</sub>. Explain the error.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What fraction is 0.67?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>2.67 is about <span class="gapk"><span class="gap"></span>,</span> not a whole number.</li><li>Multiply both by <span class="gap"></span> to get <span class="gapk"><span class="gap"></span>,</span> so the empirical formula is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>2⅔</span> <span>thirds</span> <span>3</span> <span>3&nbsp;:&nbsp;8</span> <span>C<sub>3</sub>H<sub>8</sub></span> <span>never round</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>2.67 is two and two thirds?</li><li>multiply by 3?</li><li>C<sub>3</sub>H<sub>8</sub>?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>2.67 is about 2⅔, not a whole number. Multiply both by 3 to get 3&nbsp;:&nbsp;8, so the empirical formula is C<sub>3</sub>H<sub>8</sub>.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: is 2.67 close to a whole number?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"2.67 is close enough to 3\"."},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.15,note:"Students tick each criterion they met and fix one line."},
+    {show:"s22-sample",cls:{"s22-r4": "done", "s22-r5": "now"},cue:"slide 23: Predictions",t:0.15,note:"Compare with the sample. Reading §5.5.3: never round a ratio near 2.67; multiply by 3 for a third or two thirds. The fuel gas is the finder's sample: 81.71% C and 18.29% H; 81.71 ÷ 12.011 = 6.803 mol C, 18.29 ÷ 1.008 = 18.14 mol H; 18.14 ÷ 6.803 = 2.67; 2.67 × 3 = 8.01, which is 3 : 8 within rounding: C₃H₈ (k = 44.10 ÷ 44.10 = 1)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s23" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 5.5.1 to 5.5.3">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s23-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s23-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Formaldehyde and glucose share a percent composition. Are they one substance?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No: they are different substances.</span></li></ol><p class="reason">Same ratio, same percents. A gas, a liquid and a solid: different molecules.</p></div>
+      <div class="card check done" id="s23-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">Does every compound have a molecular formula?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>No: an ionic compound has none.</span></li></ol><p class="reason">Salt has no molecules. NaCl gives the ratio of ions.</p></div>
+      <div class="card check done" id="s23-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">A mole ratio comes out 1&nbsp;:&nbsp;1.5. What should you do?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>Multiply both by 2: 2&nbsp;:&nbsp;3.</span></li></ol><p class="reason">Rounding changes the compound. Hematite's 1&nbsp;:&nbsp;1.50 became Fe<sub>2</sub>O<sub>3</sub>.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s23-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>A gas, an acid and a sugar share one percent composition. How can different substances have the same percent composition?</p></div>
+        <ol class="rail"><li id="s23-r1">Claim</li><li id="s23-r2">Evidence</li><li id="s23-r3">Reasoning</li><li id="s23-r4">Self-check</li><li id="s23-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s23-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s23-f1">Claim: Formaldehyde, acetic acid and glucose all have the empirical formula <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s23-f2" data-label="evidence">Evidence: Each reduces to <span class="gapk"><span class="gap"></span>.</span> Their molar&nbsp;masses are <span class="gapk"><span class="gap"></span>,</span> <span class="gap"></span> and <span class="gap"></span> g/mol.</li>
+              <li id="s23-f3" data-label="reasoning">Reasoning: Percent composition depends only on <span class="gapk"><span class="gap"></span>.</span> They are different substances because <span class="gapk"><span class="gap"></span>.</span> To tell them apart, you need <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s23-bank"><b>Word bank:</b> <span>empirical formula</span> <span>molecular formula</span> <span>simplest whole-number ratio</span> <span>subscript</span> <span>molar&nbsp;mass</span> <span>multiple</span> <span>30.03</span> <span>60.05</span> <span>180.16</span></p></div>
+            <div class="card" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>CH<sub>2</sub>O as the empirical formula?</li><li>the 1&nbsp;:&nbsp;2&nbsp;:&nbsp;1 ratio and the three molar&nbsp;masses?</li><li>the ratio, the size of the molecules and the molar&nbsp;mass?</li></ul></div>
+            <div class="card reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>All three have the empirical formula CH<sub>2</sub>O. Percent composition depends only on that ratio. They are different substances because their molecules differ in size. To tell them apart, you need the molar&nbsp;mass.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Then the CER exit ticket on the driving question, which stays on screen while the sample shows. The reading's starters; the molar masses 30.03, 60.05 and 180.16 g/mol. Collect the exit tickets.</aside>
+  <script>Deck.frames('s23',[
+    {show:["s23-A", "s23-p1"],t:0.5,note:"Answer 1: B, they are different substances: same ratio, same percents; a gas, a liquid and a solid with different molecules. Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s23-p2",hide:"s23-p1",t:0.25,note:"Answer 2: A, an ionic compound has no molecular formula: salt has no molecules; NaCl gives the ratio of ions."},
+    {show:"s23-p3",hide:"s23-p2",t:0.25,note:"Answer 3: C, multiply both by 2: 2 : 3. Rounding changes the compound: hematite's 1 : 1.50 became Fe₂O₃. \"Round it\" was the common idea."},
+    {show:["s23-B", "s23-fr", "s23-f1"],hide:"s23-A",cls:{"s23-r1": "now"},t:0.5,note:"Exit ticket. Claim first: the empirical formula the three share."},
+    {show:"s23-f2",cls:{"s23-r1": "done", "s23-r2": "now"},t:0.25,note:"Evidence: each reduces to 1 : 2 : 1; their molar masses 30.03, 60.05 and 180.16 g/mol."},
+    {show:"s23-f3",cls:{"s23-r2": "done", "s23-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: what percent composition depends on, why they are different substances, and what tells them apart. Three minutes of writing."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.25,note:"Self-check with the three criteria."},
+    {show:"s23-sample",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.5,note:"Compare with the sample. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s24" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s24-t1"><span><b class="mono lbl">5.5.1</b> tell an empirical formula from a molecular formula, and reduce one</span><span class="rev small">Review: slides 6 to 9</span></li>
+        <li id="s24-t2"><span><b class="mono lbl">5.5.2</b> find a molecular formula from an empirical formula and a molar&nbsp;mass</span><span class="rev small">Review: slides 10 to 12</span></li>
+        <li id="s24-t3"><span><b class="mono lbl">5.5.3</b> Extension: find an empirical formula from percents or lab masses</span><span class="rev small">Review: slides 15 to 17</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s24',[
+    {t:0.3,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s24-t1": "now"},label:"target 1",t:0.4,note:"Fingers for target 5.5.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s24-t1": "", "s24-t2": "now"},label:"target 2",t:0.4,note:"Fingers for target 5.5.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s24-t1": "", "s24-t2": "", "s24-t3": "now"},label:"target 3",t:0.4,note:"Fingers for target 5.5.3. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s25" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 5.5">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow">
+      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: CH2O tiles"><use href="#ic-empirical"/></svg><b>Empirical formulas</b><span>4 cases</span></div>
+      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: a molar mass bar with six equal blocks under it that fill it"><use href="#ic-sixblocks"/></svg><b>Finding the multiple</b><span>4 cases</span></div>
+      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: the finder's steps, g, then mol, then ratio"><use href="#ic-ladder"/></svg><b>From percent to formula</b><span>4 cases</span></div>
+      <div class="mission card"><svg viewBox="0 0 100 100" role="img" aria-label="Icon: a crucible on a balance that reads 0.403 g"><use href="#ic-crucible"/></svg><b>From lab masses</b><span>4 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Then open the case file: Checking a fertilizer label. It uses every lesson in this unit.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 5.5: Empirical formulas (4 cases), Finding the multiple (4 cases), From percent to formula (4 cases), From lab masses (4 cases). Then the case file, which uses every lesson in this unit: Checking a fertilizer label.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.5,note:"Point to the four missions, then the case file: Checking a fertilizer label."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>

@@ -38,11 +38,11 @@ function parse5(d){
   const obj={};for(const r of SEC.matchAll(/<tr><td>(\d+\.\d+\.\d+)<\/td><td>.*?<\/td><td>.*?<\/td><td>([^<]*)<\/td><\/tr>/g))obj[r[1]]=r[2].trim();
   const MS=BP.slice(BP.indexOf('id="matrix"')),MX=MS.slice(0,MS.indexOf('</section>'));
   const cells=row=>[...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(c=>c[1].replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim());
-  const dk=new RegExp('Deck '+d.lesson.replace(/\./g,'\\.')+', slides? (\\d+(?: to \\d+)?(?:, \\d+(?: to \\d+)?)*)');
+  const dk=new RegExp('Deck '+d.lesson.replace(/\./g,'\\.')+', slides? (\\d+(?: to \\d+)?(?:, \\d+(?: to \\d+)?)*)(?:; extension (\\d+(?: to \\d+)?(?:, \\d+(?: to \\d+)?)*))?'); // the 5.5 row adds "; extension A to B" (brief 01 B10)
   const rows={};
   for(const code of Object.keys(d.teks_rows||{})){
     const hit=[...MX.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(r=>cells(r[1])).filter(c=>c.length&&c[0].includes(code)).map(c=>({c,m:c.join(' | ').match(dk)})).filter(x=>x.m);
-    rows[code]={n:hit.length,list:hit.length?hit[0].m[1]:null,first:hit.length?hit[0].c[0]:'',objCell:hit.length?hit[0].c[1]||'':''};
+    rows[code]={n:hit.length,list:hit.length?hit[0].m[1]+(hit[0].m[2]?', '+hit[0].m[2]:''):null,first:hit.length?hit[0].c[0]:'',objCell:hit.length?hit[0].c[1]||'':''};
   }
   return {line,obj,rows};
 }

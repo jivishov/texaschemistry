@@ -1,9 +1,9 @@
 # Slides kit: parts, builds and audits for the projector decks
 
-Every projector deck of the site (today `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html`, `unit5/slides-5-2.html`, `unit5/slides-5-3.html` and `unit5/slides-5-4.html`) is one standalone HTML page assembled
+Every projector deck of the site (today `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html`, `unit5/slides-5-2.html`, `unit5/slides-5-3.html`, `unit5/slides-5-4.html` and `unit5/slides-5-5.html`) is one standalone HTML page assembled
 from the parts in `parts/` by `build.py`, and audited by `suite.py`. Never hand-edit a built deck: edit a part or a generator, then build.
 `registry.json` lists every built deck and holds all of its deck-specific settings. `docs/handoff-4-1-4-2.md` has the clicker map,
-how the decks run, the animation list and the known limitations; `docs/handoff-5-1.md` has the same for 5.1, `docs/handoff-5-2.md` for 5.2, `docs/handoff-5-3.md` for 5.3 and `docs/handoff-5-4.md` for 5.4.
+how the decks run, the animation list and the known limitations; `docs/handoff-5-1.md` has the same for 5.1, `docs/handoff-5-2.md` for 5.2, `docs/handoff-5-3.md` for 5.3, `docs/handoff-5-4.md` for 5.4 and `docs/handoff-5-5.md` for 5.5.
 
 No path in the kit is absolute. `build.py` and `suite.py` find the repo root two folders above themselves (`../..`); the audits get
 every path from the environment that `suite.py` sets. If the repo moves, nothing in the kit changes. No absolute path remains:
@@ -24,7 +24,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `parts/lessons/<U>-<L>/chem.js` | the lesson's chemistry audit (`meta()` of each placed animation, checked against the reading's data) |
 | `parts/lessons/<U>-<L>/zoomchecks.js` | optional: the teacher's explicit zoom checks for this deck (`module.exports=(rec,{has,cnt})=>[[name, ok], …]`), run by the zoom audit after its two generic checks |
 | `parts/lessons/<U>-<L>/scratch.html` | animation test bench: scratch slides of every stage (never in a repo deck) |
-| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (4.2, 5.1, 5.2, 5.3 and 5.4 have one; 4.1's `scratch.html` is hand-written) |
+| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (4.2, 5.1, 5.2, 5.3, 5.4 and 5.5 have one; 4.1's `scratch.html` is hand-written) |
 | `registry.json` | every built deck: file, head strings, periods, checks, markers, audit settings (fields below) |
 | `build.py` | assembles decks (repo, `--out`, `--scratch`) |
 | `suite.py` | runs a deck's audits and writes logs, JSON, screenshots and sheets outside the repo |
@@ -35,6 +35,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `docs/handoff-5-2.md` | the 5.2 handoff (clicker map, animations and stages, the Unit 5 color code, the inside-the-borders check, limitations, blueprint form) |
 | `docs/handoff-5-3.md` | the 5.3 handoff (clicker map, slides by period, animations and stages, the Unit 5 color code and the lesson tokens, the lesson's own checks, limitations, blueprint form) |
 | `docs/handoff-5-4.md` | the 5.4 handoff (timers, animations and stages, the Unit 5 color code with 5.4's additions, slide 13's science, limitations, blueprint form) |
+| `docs/handoff-5-5.md` | the 5.5 handoff (deck facts, timers, animations and stages, the molecules, the bar model, the Unit 5 color code with 5.5's additions, limitations, blueprint form) |
 
 ## Build
 ```sh
@@ -44,6 +45,7 @@ python3 build.py 5 1                                   # 5.1 -> unit5/slides-5-1
 python3 build.py 5 2                                   # 5.2 -> unit5/slides-5-2.html
 python3 build.py 5 3                                   # 5.3 -> unit5/slides-5-3.html
 python3 build.py 5 4                                   # 5.4 -> unit5/slides-5-4.html
+python3 build.py 5 5                                   # 5.5 -> unit5/slides-5-5.html
 python3 build.py --all                                 # every registered deck
 python3 build.py 4 2 --out /path/outside/deck42.html   # the same deck, written elsewhere
 python3 build.py 4 2 --scratch --out /path/outside/scratch42.html   # the 4.2 animation bench (runs gen_scratch.py first)
@@ -72,6 +74,7 @@ Every new lesson uses `01-head-<U><L>`, `02-runtime`, `02b-shared`, `sims-<U><L>
 `02b-shared`, `sims-52`, `slides-52`, and the CSS marker `css-52` (it has a `css.css`). Lesson 5.3 (built, `unit5/slides-5-3.html`): `01-head-53`, `02-runtime`,
 `02b-shared`, `sims-53`, `slides-53`, and the CSS marker `css-53` (it has a `css.css`). Lesson 5.4 (built, `unit5/slides-5-4.html`): `01-head-54`, `02-runtime`,
 `02b-shared`, `sims-54`, `slides-54`, and the CSS marker `css-54` (it has a `css.css`).
+Lesson 5.5 (built, `unit5/slides-5-5.html`): `01-head-55`, `02-runtime`, `02b-shared`, `sims-55`, `slides-55`, and the CSS marker `css-55` (it has a `css.css`).
 
 ## Test
 Needs Node with Playwright and Chromium (`require('playwright')`, `chromium.launch()`; in a Claude cloud session both are installed:
@@ -211,6 +214,9 @@ XCHECK='[{"lesson": "5.1", "blueprint": "../../unit5/blueprint.html", "section":
 XCHECK='[{"lesson": "5.4", "blueprint": "../../unit5/blueprint.html", "section": "l54", "next": "l55", "form": "unit5",
   "teks_rows": {"C.8(C)": ["5.4.1", "5.4.2", "5.4.3"]}, "objectives": ["5.4.1", "5.4.2", "5.4.3"]}]' \
   node audits/xcheck.js --dry          # the same for 5.4
+XCHECK='[{"lesson": "5.5", "blueprint": "../../unit5/blueprint.html", "section": "l55", "next": "case", "form": "unit5",
+  "teks_rows": {"C.8(D)": ["5.5.1", "5.5.2", "5.5.3"]}, "objectives": ["5.5.1", "5.5.2", "5.5.3"]}]' \
+  node audits/xcheck.js --dry          # the same for 5.5
 ```
 
 ## registry.json
