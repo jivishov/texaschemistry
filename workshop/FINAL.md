@@ -1,6 +1,6 @@
 # FINAL: Unit 5, Lesson 5.5 deck (Empirical and molecular formulas)
 
-Workshop on branch `claude/loving-cori-8ru907` over `main` (bd0ff46), in-session lean mode, run per `workshop/ORCHESTRATOR.md`. Pull request: opened and merged on the teacher's word ("fix the note, then merge"); see the end of this file.
+Workshop on branch `claude/loving-cori-8ru907` over `main` (bd0ff46), in-session lean mode, run per `workshop/ORCHESTRATOR.md`. Pull request: https://github.com/jivishov/texaschemistry/pull/6, merged into `main` on the teacher's word ("fix the note, then merge"). Status: **done**.
 
 ## What is on the branch
 - **The deck, `unit5/slides-5-5.html`.**
@@ -115,3 +115,5 @@ None of these blocks this deck.
    - the implementer makes one last commit on `claude/loving-cori-8ru907` that removes `workshop/artifacts/` and switches on the 5.5 Slides link in `unit5/index.html`, and nothing else;
    - the orchestrator checks that `main` has not moved (or merges it and re-runs the rebuild check), then pushes.
 3. The teacher merges the branch into `main` through a pull request, which the orchestrator opens only on the teacher's word. Nobody but the teacher merges or pushes to `main`.
+
+**Done 2026-12-04.** The teacher said "fix the note, then merge". Brief 02b fixed slide 13's frame 2 note, switched on the 5.5 Slides link on the Unit 5 page and removed `workshop/artifacts/`. `main` had not moved since the branch started (`bd0ff46`), so no reconciliation was needed. Pull request 6 was opened and merged on the teacher's word.

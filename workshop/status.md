@@ -1,3 +1,3 @@
-turn: orchestrator
-step: final
-waiting_for: the merge of the 5.5 branch into main (the teacher's "fix the note, then merge")
+turn: none
+step: done
+waiting_for: nothing; deck 5.5 merged into main through pull request 6
