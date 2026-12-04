@@ -1,6 +1,6 @@
 # FINAL: Unit 5, Lesson 5.5 deck (Empirical and molecular formulas)
 
-Workshop on branch `claude/loving-cori-8ru907` over `main` (bd0ff46), in-session lean mode, run per `workshop/ORCHESTRATOR.md`. No pull request (ASSIGNMENT judgment call 2: only on the teacher's word). Turn: **teacher**.
+Workshop on branch `claude/loving-cori-8ru907` over `main` (bd0ff46), in-session lean mode, run per `workshop/ORCHESTRATOR.md`. Pull request: opened and merged on the teacher's word ("fix the note, then merge"); see the end of this file.
 
 ## What is on the branch
 - **The deck, `unit5/slides-5-5.html`.**
@@ -9,7 +9,7 @@ Workshop on branch `claude/loving-cori-8ru907` over `main` (bd0ff46), in-session
   - Period 1 is slides 1 to 13 (43.25 min); period 2 is slides 14 to 25 (41.5 min).
   - The extension is slides 15 to 17; the Honors combustion analysis is in slide 17's notes.
   - Built by `python3 tools/slides-kit/build.py 5 5`, never hand-edited.
-  - **md5 `c0eb99ba0cf0ec612eb0560161c9f210` (284,479 bytes, 2,614 lines)**, reproduced by the orchestrator's own rebuild.
+  - **md5 `4c00c2f2362c353084281678d3145498` (284,502 bytes, 2,614 lines)**, reproduced by the orchestrator's own rebuild.
 - **The lesson parts, `tools/slides-kit/parts/lessons/5-5/`.**
   - Five animations with 72 stages in `sims.html`: `beadBags`, `reduceFormula`, `molFamily`, `multipleK` and `pctToFormula`.
   - The deck generator `gen_slides.py` and `budget.json`.
@@ -34,11 +34,12 @@ Workshop on branch `claude/loving-cori-8ru907` over `main` (bd0ff46), in-session
   - No shared part, `build.py` or `suite.py` changed.
 - **Workshop record.**
   - `ASSIGNMENT.md`, `lessons/5-5.md`, `plan/5-5.md` (revision 3).
-  - Briefs 01, 01a, 02 and 02a, with their reports and reviews, and `log.md`.
-  - The step artifacts are in `artifacts/01`, `/01a`, `/02` and `/02a`. The final sheets in both themes are in `artifacts/02a/sheets/`.
+  - Briefs 01, 01a, 02, 02a and 02b, with their reports and reviews, and `log.md`.
+  - The step artifacts (`artifacts/01`, `/01a`, `/02` and `/02a`, with the final sheets in both themes in `artifacts/02a/sheets/`) were removed before the merge. They stay in the branch history at `8e8c220`.
+- **The Unit 5 page, `unit5/index.html`:** the 5.5 Slides link is switched on, in the same form as 5.4's (one line).
 
 ## Suite summary
-**Final deck `c0eb99ba…`, both themes:**
+**Deck `c0eb99ba…` (02a), both themes:**
 - `suite.py 5 5 --theme both` gives **23 of 23 PASS**:
   - walk: 179 states per theme, max empty 25%;
   - back: 179 forward and 179 back;
@@ -59,6 +60,8 @@ Workshop on branch `claude/loving-cori-8ru907` over `main` (bd0ff46), in-session
 **The zoom matrix** ran once, in step 02 (`suite.py 5 5 --theme both --matrix`, 23 of 23): **12 of 12 viewport and scale combinations per theme, 0 fails**. Fix round 02a moves nothing at the viewport level.
 
 **The dark theme** passed every lesson audit before any change, so no part changed for it.
+
+**The final deck `4c00c2f2…` (02b)** differs from `c0eb99ba…` only in slide 13's frame 2 note. Its light suite: **17 of 17 PASS** (chem 352, xcheck 56 of 56, overlap 0).
 
 **The orchestrator's own checks:**
 - rebuilt every deck (same md5s);
@@ -93,10 +96,8 @@ Workshop on branch `claude/loving-cori-8ru907` over `main` (bd0ff46), in-session
 9. **Fe and Mg keep 5.4's colors.** They sit close to the grams amber and `--ok`, but a disc always carries its symbol.
 10. **Slide 14's footer** reads "Warm-up · Reading §5.5.1, §5.5.2". "Warm-up, period 2" wrapped the footer when zoomed.
 
-## Open item for the teacher
-- **Slide 13, frame 2's note** still reads "The empirical formula: the CH₂O tiles, 1, 2 and 1." The header now shows the beads. Nothing on screen is wrong.
-  - Say "fix the note" and it becomes, for example, "The empirical formula: the bead mix, 1 black, 2 white, 1 red, as in CH₂O."
-  - That is one line in `gen_slides.py`, a rebuild and a light suite.
+## The teacher's last change
+- **Slide 13, frame 2's note** named the CH₂O tiles icon that 02a replaced. On "fix the note" (brief 02b) it reads "The empirical formula: the bead mix, 1 black, 2 white, 1 red, as in CH₂O."
 
 ## Left for later (not in this branch)
 None of these blocks this deck.
@@ -107,7 +108,6 @@ None of these blocks this deck.
   - The runtime's zoom cue is longer than the frame cue; 5.5 shortened its own footer labels instead.
   - The layout audit does not look for a line that holds only punctuation. 5.5 asserts it in `chem.js`; a shared audit could do it for every deck.
 - **Content:** the reading's finder labels its N₂O₄ sample "A brown gas", while pure N₂O₄ is colorless. The deck calls only NO₂ brown. A fix to the reading is outside this workshop.
-- **The Unit 5 page:** the 5.5 Slides link in `unit5/index.html` is switched on only at merge, on the teacher's word.
 
 ## Merge instruction
 1. The teacher says **"merge"**, or asks for changes first ("fix the note", or any other). A change reopens a fix brief.
