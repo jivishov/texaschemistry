@@ -434,7 +434,7 @@ S.append(slide('s13','t-summary tfill','One picture: same ratio, different size'
  'One picture closes period 1. Students copy the three columns as one diagram. Period 1 ends here: collect three notebooks as a quick check before period 2.',
  [dict(note='The empty table. Ask: what three things did we learn about a formula today?'),
   dict(show='s13-c1',note='The molecular formula: the glucose model.'),
-  dict(show='s13-c2',note='The empirical formula: the CH₂O tiles, 1, 2 and 1.'),
+  dict(show='s13-c2',note='The empirical formula: the bead mix, 1 black, 2 white, 1 red, as in CH₂O.'),
   dict(show='s13-c3',note='The multiple k: six blocks fill the bar.'),
   dict(show='s13-r1',note='What each tells: the atoms in one molecule; the simplest whole-number ratio; how many empirical units are in one molecule.'),
   dict(show='s13-r2',note='Examples: glucose, C₆H₁₂O₆; CH₂O; 180.16 ÷ 30.03 = 6.00.'),
