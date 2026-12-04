@@ -61,7 +61,18 @@ Step: 02a · Report: `reports/02a-fixes-5-5.md` (in-session agent run of brief 0
 ## Audit re-run
 Light theme, the orchestrator's run of the audits these fixes touch:
 
-Still running when this draft was committed. The table follows in the next commit.
+7 of 7 PASS (270 s), identical to the report:
+
+| Audit | Result |
+|---|---|
+| walk | 179 states, max empty 25% (s13f8) |
+| readability, extras | PASS |
+| chem | 352 checks |
+| timing | 43.25 / 41.5 min |
+| layout | 179 frames, 26 option lists (11 stacked, 15 in a row), 0 clipped, **overlap: 0 intersections on 0 frames, no baseline**, 5,581 boxes |
+| xcheck | 56 of 56 |
+
+xcheck's parser was also dry-run on the blueprint for 5.1 to 5.5, to cover step 01's `parse5` change: every item is found.
 
 The dark theme, the zoom audit and the sheets were not re-run here. The report's suite (23 of 23 in both themes) was checked against the dark header crop and the four measurements above.
 
