@@ -4,7 +4,7 @@
 // the molecules and scenes against the reading (coordinates plus the reported moves, the atom map, Cordero radii at the deck's one
 // scale, 60 px spheres, 12 px particle gaps, the visible shares), the hook's counts and no other number, no change chip before a mix.
 // Every meta() fact of facts.js STAGES (the rows scratch-check.js asserts on the bench) on every placed instance at the deck's own
-// stages (by slide id, host and stage). Every molar mass recomputed and printed; every printed sum, product, quotient and chain on the
+// stages (by slide id, host and stage). No mole and no molar mass anywhere (brief 01c item 1); every printed sum, product, quotient and chain on the
 // slides, notes, feedback lines and canvas reproduced from its printed numbers. A prediction before every animation outcome (slides 2,
 // 6, 8, 9, 10, 11, 12, 15, 16, 17, 18) and slide 7's by text; the check frames show their subjects and no answer, the answer frames
 // their answers; the text facts of slides 4, 13, 14, 19, 21 to 26; the cognates on slide 5 against the reading's glossary and the
@@ -14,10 +14,15 @@
 // Brief 01b: slide 4's pick mode after a click in each question, both themes (item 1); every whole water mirrored and every sphere at 85%
 // of its disc and all of its symbol at every frame (items 2 and 5, with the scene and model checks above); no "Unit 5" in the built deck
 // (item 3); the bag's arrows (item 4, a STAGES row); the regrouping tweens of slides 6, 11, 17 and 18 sampled at 60 Hz (item 6).
+// Brief 01c: no mole or molar mass in any text, label, title, note or the run-sheet, none of the molar-mass numbers anywhere in the file,
+// 36.04 only on slide 11's check frames, the legend's five entries (item 1); the overlap rule on every regroup and presses during a
+// regroup on the deck itself (items 2 and 3); the one named floor of facts.js FLOOR_EXC (item 5).
 // Run by suite.py (DECK and OUT from the environment).
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path');
-const F=require('./facts');const {M2,uni,PANEL61,eq,parse,eqParse,eqUni,tally,balanced,lowest}=F;
+const F=require('./facts');const {uni,PANEL61,eq,parse,eqParse,eqUni,tally,balanced,lowest}=F;
 const ROOT=path.join(__dirname,'../../../../..');
+/* the distinct printed chains on the deck: 10 or more before brief 01c; 9 after item 1 took the molar-mass sums out (report 01c) */
+const CHAINS_MIN=9;
 /* exact decimals: a printed number as a fraction, rounded half away from zero to d places */
 const Q=s=>{const [a,b='']=s.split('.');return {n:BigInt(a+b),d:10n**BigInt(b.length)}};
 const fix=(q,d)=>{let n=q.n,dd=q.d;if(dd<0n){n=-n;dd=-dd}const neg=n<0n;if(neg)n=-n;const s=10n**BigInt(d),v=(2n*n*s+dd)/(2n*dd),t=v.toString().padStart(d+1,'0');
@@ -56,7 +61,7 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
     (m.mols||[]).forEach(x=>{const e=F.molCheck(x);if(e.length)bad.push(x.key+': '+e.join('; '));if(!allMods.some(q=>q.key===x.key&&q.mode===x.mode))allMods.push({key:x.key,mode:x.mode,where:key,x});if(!models[x.key])models[x.key]={mode:x.mode,view:x.view,turn:x.turn,rock:x.rock,angles:x.angles,sym:x.sym,minDisc:x.minDisc,minInk:x.minInk,px:x.radiiPx,where:key,full:x}});
     if(m.scene&&!m.scene.placed&&m.room!=='side')bad.push('the scene is not drawn');
     if(m.scene&&m.scene.placed){const e=F.sceneCheck(m.scene,m.scene.scene,m.scene.key);if(e.length)bad.push(m.scene.scene+' '+m.scene.key+': '+e.join('; '));
-      scenesAt.push({key,scene:m.scene.scene,k:m.scene.key,view:m.scene.view,turns:m.scene.turns,waters:m.scene.waters,size:m.scene.size,gap:m.scene.gap.min,minDisc:m.scene.minDisc,minInk:m.scene.minInk,minDiam:m.scene.placed&&m.scene.placed.minDiam})}
+      scenesAt.push({key,scene:m.scene.scene,k:m.scene.key,view:m.scene.view,turns:m.scene.turns,waters:m.scene.waters,size:m.scene.size,gap:m.scene.gap.min,minDisc:m.scene.minDisc,minInk:m.scene.minInk,minDiam:m.scene.placed&&m.scene.placed.minDiam,shares:m.scene.shares})}
     ok(`${key}: labels 36 px or more (${v.minFont}), shapes 60 px or more (${m.minShape==null?'text only':m.minShape}), nothing cut, 12 px inside the panel (${v.panel.min}), ${v.units} zoom sub-unit(s)${m.fits===undefined||m.fits===null?'':', inside its room'}${(m.mols||[]).length?', the molecules as the reading draws them':''}${m.scene?(m.scene.placed?', the '+m.scene.scene+' scene at '+m.scene.key+' as the reading places it (particles '+m.scene.gap.min+' px apart)':', the side column: equation and tally, no 3D view'):''}${r.sim==='brickToys'?', no number but counts':''}`,!bad.length,bad)}
   const tot=map.reduce((a,r)=>a+r.stages.length,0);
   ok(`frames with an animation: ${frames} of ${tot} frames on the ${map.length} animation slides; the other ${covers.length} (${covers.map(c=>'slide '+c.s+' frame '+c.f).join(', ')}) are prediction or rule covers with the animation hidden`,frames+covers.length===tot&&covers.every(c=>!c.shown)&&frames>=100,covers);
@@ -76,15 +81,36 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   const NT=await page.evaluate(()=>Deck.slides.map(S=>({aside:S.el.querySelector('.notes')?.textContent.replace(/[\s ]+/g,' ')||'',frames:S.frames.map(fr=>fr.note||'')})));
   const NOTES=NT.map(n=>n.aside+' '+n.frames.join(' ')).join(' ');
   const SCAN=(DT.join(' ')+' '+NOTES+' | '+[...labelsAll].join(' | ')).replace(/ /g,' ');
-  const MM={NaHCO3:'84.01',C2H4O2:'60.05',NaC2H3O2:'82.03',H2O:'18.02',CO2:'44.01',H2:'2.02',O2:'32.00',H2O2:'34.01'};
-  Object.entries(MM).forEach(([f,v])=>ok(`molar mass of ${uni(f)}: ${M2(f)} g/mol from the course's masses; printed ${v} in the deck (slides, notes or canvas)`,M2(f)===v&&SCAN.includes(v),M2(f)));
+  /* brief 01c item 1: no mole and no molar mass. The terms, case ignored, nowhere in the slides' text (every slide, shown or not, with the
+     feedback lines and zoom labels), the canvas texts of every frame (the painter's record and the animations' own texts), the aria
+     labels, the titles, the slide and frame notes or the run-sheet; the molar-mass numbers nowhere in the built file; 36.04 only on slide
+     11's check frames (its check card, the canvas of those frames and their frame notes) */
+  const MT=await page.evaluate(()=>{const X=e=>e?e.textContent.replace(/[\s\u00a0]+/g,' '):'';const out=[];Deck.slides.forEach((S,s)=>{const h=S.el.querySelector('.sim[data-sim]');S.frames.forEach((fr,f)=>{if(!h)return;Deck.go(s,f);
+      const m=Deck.sims[h.id];out.push({s:s+1,f,t:(m.meta().texts||[]).concat((m.host.__boxes||{labels:[]}).labels.map(l=>l.text),(m.units&&m.units()||[]).map(u=>u.label||''))})})});
+    return {canvas:out,aria:[...document.querySelectorAll('[aria-label]')].map(e=>e.getAttribute('aria-label')),titles:[document.title].concat([...document.querySelectorAll('[data-title],[title]')].map(e=>(e.dataset.title||'')+' '+(e.getAttribute('title')||'')),Deck.slides.map(S=>S.title||'')),
+      labels:[...document.querySelectorAll('[data-label]')].map(e=>e.dataset.label),runsheet:X(document.getElementById('runsheet')),s11out:(()=>{const c=document.getElementById('s11').cloneNode(true);c.querySelectorAll('#s11-check,.notes,script').forEach(x=>x.remove());return X(c)})()}});
+  const TERMS=F.NO_TERMS,canvasHits=MT.canvas.flatMap(x=>x.t.filter(t=>TERMS.test(t)).map(t=>'slide '+x.s+' f'+x.f+': '+t));
+  const molHits={slides:DT.map((t,i)=>TERMS.test(t)?'slide '+(i+1)+': '+t.match(TERMS)[0]:null).filter(Boolean),notes:NT.flatMap((n,i)=>[n.aside].concat(n.frames).filter(t=>TERMS.test(t)).map(t=>'slide '+(i+1)+': '+t.slice(0,80))),
+    canvas:canvasHits,aria:MT.aria.filter(t=>TERMS.test(t)),titles:MT.titles.filter(t=>TERMS.test(t)),zoomLabels:MT.labels.filter(t=>TERMS.test(t)),runsheet:TERMS.test(MT.runsheet)?[MT.runsheet.match(TERMS)[0]]:[]};
+  ok(`brief 01c item 1: no "mol", "mole(s)", "molar", "g/mol", "Avogadro" or "6.022" (case ignored) in the slides' text and feedback (${DT.length} slides), the canvas texts and zoom units of every frame (${MT.canvas.length} frames), the aria labels (${MT.aria.length}), the titles, the data labels, the slide and frame notes or the run-sheet (${MT.runsheet.length} characters)`,
+    Object.values(molHits).every(v=>!v.length)&&MT.canvas.length>=100&&MT.runsheet.length>1000,molHits);
+  const RAW0=fs.readFileSync(L.DECK,'utf8'),NUMS=F.NO_NUMBERS(),nre=n=>new RegExp('(?<![\\d.])'+n.replace('.','\\.')+'(?!\\d)','g');
+  const numHits=NUMS.map(n=>[n,(RAW0.match(nre(n))||[]).length]).filter(x=>x[1]);
+  ok(`brief 01c item 1: none of the molar-mass numbers ${NUMS.join(', ')} (each recomputed in facts.js, the brief's list included) anywhere in the built file (${RAW0.length} characters: slides, notes, styles, scripts)`,!numHits.length,numHits);
+  const N36=/(?<![\d.])36\.04(?!\d)/,h36=[];
+  DT.forEach((t,i)=>{if(i!==10&&N36.test(t))h36.push('slide '+(i+1)+' text')});if(N36.test(MT.s11out))h36.push('slide 11 text outside its check card');
+  NT.forEach((n,i)=>{if(N36.test(n.aside))h36.push('slide '+(i+1)+' slide note');n.frames.forEach((t,f)=>{if(N36.test(t)&&!(i===10&&(f===9||f===10)))h36.push('slide '+(i+1)+' frame '+f+' note')})});
+  MT.canvas.forEach(x=>{if(x.t.some(t=>N36.test(t))&&!(x.s===11&&(x.f===9||x.f===10)))h36.push('slide '+x.s+' frame '+x.f+' canvas')});
+  [MT.aria,MT.titles,MT.labels].forEach((L,k)=>{if(L.some(t=>N36.test(t)))h36.push(['aria labels','titles','data labels'][k])});
+  const c36=MT.canvas.filter(x=>x.s===11&&(x.f===9||x.f===10)).map(x=>x.t.filter(t=>N36.test(t)).length);
+  ok(`brief 01c item 1: 36.04 only on slide 11's check frames 9 and 10 (the check card, their canvas, ${c36.join(' and ')} chips, and their frame notes)`,!h36.length&&c36.length===2&&c36[0]>=1&&c36[1]>=2&&N36.test(NT[10].frames[10])&&N36.test(DT[10]),h36);
   /* 4. every printed sum, product, quotient and chain reproduces its printed result from its printed numbers */
   const chains=[...new Set([...SCAN.matchAll(CHAIN)].map(m=>m[0].replace(/ ?= ?/g,' = ')).filter(c=>/[+×÷−]/.test(c)))],cbad=chains.filter(c=>!chainOk(c));
-  const need=['84.01 + 60.05 = 144.06 g','82.03 + 18.02 + 44.01 = 144.06 g','2 × 2.02 + 32.00 = 36.04 g','2 × 18.02 = 36.04 g','H 2 × 2 = 4','O 2 × 1 = 2','6 + 4 = 10','10 ÷ 2 = 5'];
+  const need=['H 2 × 2 = 4','O 2 × 1 = 2','6 + 4 = 10','10 ÷ 2 = 5'];
   ok(`every printed sum, product and quotient reproduces its printed result from its printed numbers, at its decimals (${chains.length} distinct, slides, notes, feedback and canvas: ${chains.join('; ')})`,
-    !cbad.length&&chains.length>=10&&need.every(n=>SCAN.includes(n)),{bad:cbad,missing:need.filter(n=>!SCAN.includes(n))});
-  ok('the printed sums of the lesson from the course\'s masses: 84.01 + 60.05 = 144.06; 82.03 + 18.02 + 44.01 = 144.06; 2 × 2.02 + 32.00 = 36.04; 2 × 18.02 = 36.04 (facts.js sumOk, molar masses recomputed)',
-    ['84.01 + 60.05 = 144.06 g','82.03 + 18.02 + 44.01 = 144.06 g','2 × 2.02 + 32.00 = 36.04 g','2 × 18.02 = 36.04 g'].every(F.sumOk)&&M2('NaHCO3')==='84.01'&&M2('NaC2H3O2')==='82.03');
+    !cbad.length&&chains.length>=CHAINS_MIN&&need.every(n=>SCAN.includes(n)),{bad:cbad,missing:need.filter(n=>!SCAN.includes(n))});
+  ok(`the masses of the lesson without molar masses (brief 01c item 1): the sealed jar 171.20 g before and after (slide 11's readings, change ${F.change('jar')}); slide 11's check: the reactants ${F.S8_TOTAL()} g and the product ${F.S8_TOTAL()} g (facts.js: 2 × H₂ + O₂ and 2 × H₂O from the course's masses, both ${F.S8_TOTAL()})`,
+    F.change('jar')==='0.00'&&F.S8_TOTAL()==='36.04'&&SCAN.includes('before 171.20 g')&&SCAN.includes('after 171.20 g'));
   ok('the balance readings are the reading\'s constants: open 27.20 → 26.68 (change −0.52), jar 171.20 → 171.20 (0.00), bag 26.20 → 25.86 (−0.34), each change end − start',
     F.change('open')==='−0.52'&&F.change('jar')==='0.00'&&F.change('bag')==='−0.34'&&['27.20','26.68','171.20','26.20','25.86'].every(v=>SCAN.includes(v+' g')));
   /* 5. the hook: the counts and the beam angles, no other number */
@@ -111,7 +137,7 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   const RIGHT={s06:'B',s07:'C',s08:'C',s09:'B',s10:'A',s11:'C',s12:'B',s15:'A',s16:'C',s17:'B',s18:'A'};
   const CK={s06:['vinegar/eq','vinegar/eqparts',/^(reactants|products)/,/NaCH₃COO, H₂O and CO₂|right of the arrow is made/],s08:['vinegar/eq','vinegar/eqO',/O atoms|^5$/,/5 O atoms|NaCH₃COO 2/],
     s09:['both','both/gas',/carbon dioxide|leaves|stays/,/carbon dioxide|escap|left the cup|into the room/i],s10:['bag/swell','bag/buoy',/air pushes|buoyancy/,/pushes up|buoyancy|no mass was lost/i],
-    s11:['water/massgiven','water/mass',/2 × 18\.02|18\.02 = /,/2 × 18\.02|18\.02 = 36\.04/],s12:['pair/student','pair/fixed',/peroxide|changed|2H₂ \+ O₂ → 2H₂O/,/hydrogen peroxide|2H₂ \+ O₂ → 2H₂O/,/subscript changed|2H₂ \+ O₂ → 2H₂O/],
+    s11:['water/massgiven','water/mass',/^Exactly|ends up in water|Same atoms, same mass/,/ends up in water/],s12:['pair/student','pair/fixed',/peroxide|changed|2H₂ \+ O₂ → 2H₂O/,/hydrogen peroxide|2H₂ \+ O₂ → 2H₂O/,/subscript changed|2H₂ \+ O₂ → 2H₂O/],
     s15:['propane/skeleton','propane/last',/holds only oxygen|last/i,/O₂ holds only oxygen|set it last|O is in both products/],s16:['peroxide/words','peroxide/balanced',/2H₂O₂|→ 2H₂O/,/2H₂O₂ → 2H₂O \+ O₂|4 H and 4 O/],
     s17:['HCl/words','HCl/balanced',/2HCl|Cl₂/,/H₂ \+ Cl₂ → 2HCl|2 H and 2 Cl/],s18:['al/words','al/balanced',/4Al|3O₂|2Al₂O₃/,/4Al \+ 3O₂ → 2Al₂O₃|4 Al and 6 O/]};
   const cf=await page.evaluate(ids=>{const sub='₀₁₂₃₄₅₆₇₈₉';const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
@@ -154,7 +180,7 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   /* each prediction frame and the strings that would answer it (case ignored); slide 17 frame 3: "H₂" (the f0 rule card that lists H₂ is not on screen there) */
   const PF={'s02:1':['stays level','still level','Still 4 white','Still 2 red'],'s02:4':['rises','left the pan','falls'],'s06:1':['None is made or lost','4 | 4','still 4 hydrogen','no atom is lost'],
     's07:1':['(aq)','aqueous'],'s08:0':['two molecules','2 × 2 = 4','4 H'],'s09:2':['carbon dioxide','escap','left the cup','into the room'],'s10:1':['25.86','buoyancy','pushes up','falls'],
-    's11:1':['from the baking soda','C–O bond of HCO₃','baking soda\'s carbon'],'s11:6':['144.06','Mass of 1 mol'],'s12:0':['hydrogen peroxide','new substance','34.01'],
+    's11:1':['from the baking soda','C–O bond of HCO₃','baking soda\'s carbon'],'s11:6':['before 171.20','after 171.20','Balance reading','Same atoms, same mass'],'s12:0':['hydrogen peroxide','new substance'],
     's15:2':['C: 1 on each side','Already balanced','carbon first'],'s16:1':['2AgNO₃'],'s16:4':['N₂ + 3H₂ → 2NH₃','divides by 2','share no factor'],'s17:3':['H₂'],'s18:1':['2MgO','two MgO','2Mg + O₂']};
   const PV=VT.filter(v=>v.prompt.length),pkeys=PV.map(v=>v.sid+':'+v.f);
   const phits=PV.map(v=>{const hay=[...v.outside,...v.labels,...v.texts].map(t=>t.toLowerCase());return {k:v.sid+':'+v.f,hits:(PF[v.sid+':'+v.f]||[]).filter(x=>hay.some(t=>t.includes(x.toLowerCase())))}}).filter(x=>x.hits.length);
@@ -186,7 +212,7 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
     's08-check':['Count the O atoms on the product side of the baking soda reaction.',['3','4','5']],
     's09-check':['The open cup\'s reading fell by 0.52 g. Why?',['Some mass was destroyed.','Carbon dioxide gas left the cup, carrying its mass.','The bubbles made the liquid lighter.']],
     's10-check':['Nothing escaped, yet the reading fell. Which explanation fits?',['Air pushes up on the swollen bag. No mass was lost.','Gas leaked out.','Some mass was destroyed.']],
-    's11-check':['2H₂ + O₂ → 2H₂O. The reactants are 36.04 g. What mass of product forms?',['18.02 g','34.02 g','36.04 g']],
+    's11-check':['2H₂ + O₂ → 2H₂O. The reactants are 36.04 g. What mass of water forms?',['Less than 36.04 g','More than 36.04 g','Exactly 36.04 g']],
     's12-check':['A student "balances" H₂ + O₂ → H₂O this way. What went wrong?',['Nothing. The atoms now match.','A subscript changed, making hydrogen peroxide.','A coefficient was changed.']],'s15-check':['C₃H₈ + O₂ → CO₂ + H₂O: which element is best left until last?',['Oxygen','Carbon','Hydrogen']],
     's16-check':['Hydrogen peroxide breaks down into water and oxygen. Which equation is balanced?',['H₂O₂ → H₂O + O₂','H₂O₂ → H₂ + O₂','2H₂O₂ → 2H₂O + O₂']],'s17-check':['Hydrogen gas reacts with chlorine gas to make HCl. Which equation is correct?',['H + Cl → HCl','H₂ + Cl₂ → 2HCl','H₂ + Cl₂ → H₂Cl₂']],
     's18-check':['Aluminum reacts with oxygen gas to make Al₂O₃. Which equation is balanced?',['4Al + 3O₂ → 2Al₂O₃','2Al + 3O → Al₂O₃','Al + O₂ → AlO₂']]};
@@ -195,13 +221,13 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
     &&Object.keys(CQW).length===11&&Object.entries(CQW).every(([id,[q,o]])=>{const c=CQ.find(x=>x.id===id);return c&&c.q===q&&(!o||eq(c.opts,o))}),CQ.map(c=>c.id+': '+c.q+' | '+c.opts.join(' / ')+' | '+c.ans));
   /* brief 01a item 6: each right option at the table's letter; every feedback line moved with its option; the answer line's letter; the
      answer frame's note names the new letters ("B is right: …" and each wrong option as "A (its text): its feedback") */
-  const RO={s06:'NaCH₃COO, H₂O and CO₂',s07:'NaHCO₃(s)',s08:'5',s09:'Carbon dioxide gas left the cup, carrying its mass.',s10:'Air pushes up on the swollen bag. No mass was lost.',s11:'36.04 g',
+  const RO={s06:'NaCH₃COO, H₂O and CO₂',s07:'NaHCO₃(s)',s08:'5',s09:'Carbon dioxide gas left the cup, carrying its mass.',s10:'Air pushes up on the swollen bag. No mass was lost.',s11:'Exactly 36.04 g',
     s12:'A subscript changed, making hydrogen peroxide.',s15:'Oxygen',s16:'2H₂O₂ → 2H₂O + O₂',s17:'H₂ + Cl₂ → 2HCl',s18:'4Al + 3O₂ → 2Al₂O₃'};
   const FBW={'NaCH₃COO, H₂O and CO₂':'Right. All three are right of the arrow.','NaHCO₃ and CH₃COOH':'Those are left of the arrow. They are the reactants.','CO₂ only':'CO₂ is the gas you see. Two more products form.',
     'NaHCO₃(s)':'Right. A powder is a solid.','NaHCO₃(aq)':'(aq) means dissolved in water. A dry powder is a solid.','NaHCO₃(l)':'(l) is for a pure liquid. A powder is a solid.',
     '5':'Right: 2 + 1 + 2 = 5.','3':'That counts one O per product. Read the subscripts.','4':'NaCH₃COO holds two O atoms. The total is 5.',
     'Carbon dioxide gas left the cup, carrying its mass.':'Right. The mass is in the gas that escaped.','The bubbles made the liquid lighter.':'The bubbles are the gas. When they leave, their mass leaves the balance.',
-    '36.04 g':'Right. Mass is conserved.','18.02 g':'That is 1 mol of water. The coefficient is 2.','34.02 g':'That adds 2.02 + 32.00 and skips the 2 in 2H₂.',
+    'Exactly 36.04 g':'Right. Same atoms, same mass.','Less than 36.04 g':'No atom is lost. Every H and O ends up in water.','More than 36.04 g':'No atom is made. The 2 counts molecules, not grams.',
     'A subscript changed, making hydrogen peroxide.':'Right. Only coefficients may change.','Nothing. The atoms now match.':'The atoms match, but the product is no longer water.','A coefficient was changed.':'The 2 went inside the formula. That is a subscript.',
     '2H₂O₂ → 2H₂O + O₂':'Right: H 4 = 4, O 4 = 4.','H₂O₂ → H₂O + O₂':'Count O: 2 on the left, 3 on the right.','H₂O₂ → H₂ + O₂':'The products are water and oxygen, not hydrogen.',
     'H₂ + Cl₂ → 2HCl':'Right. Diatomic gases first, then a coefficient.','H + Cl → HCl':'Hydrogen and chlorine gases are H₂ and Cl₂.','H₂ + Cl₂ → H₂Cl₂':'The product is HCl. Use a coefficient: 2HCl.'};
@@ -239,8 +265,8 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
       checks:[...document.querySelectorAll('.slide')].filter(s=>s.querySelector('.card.check[id$="-check"]')).map(s=>+s.id.slice(1)),periods:Deck.slides.map(S=>+S.period),n:Deck.slides.length,
       ell:[...document.querySelectorAll('.slide')].filter(s=>{const c=s.cloneNode(true);c.querySelectorAll('.notes,script').forEach(x=>x.remove());return /…/.test(c.textContent)||[...s.querySelectorAll('[data-fb]')].some(e=>/…/.test(e.dataset.fb))}).map(s=>s.id),
       dq1:one('#s01 .dq p:not(.tag)'),dq3:one('#s03-dq p')}});
-  ok('slide 13 the summary: columns "Atoms", "Mass", "Equation"; rows "What happens", "Evidence", "Watch for"; the nine cells as plan section 5 prints them (4 H and 2 O from 2H₂ + O₂ → 2H₂O; 171.20 g the jar; 144.06 g each side)',
-    eq(T.s13h,['Atoms','Mass','Equation'])&&eq(T.s13rh,['What happens','Evidence','Watch for'])&&eq(T.s13,['Atoms change partners. None is made or lost.','The total mass stays the same.','Both sides have the same atoms.','4 H and 2 O before and after.','The sealed jar stays at 171.20 g.','144.06 g on each side.',
+  ok('slide 13 the summary: columns "Atoms", "Mass", "Equation"; rows "What happens", "Evidence", "Watch for"; the nine cells as plan section 5 prints them (4 H and 2 O from 2H₂ + O₂ → 2H₂O; 171.20 g the jar; brief 01c item 1: the Evidence row\'s Equation cell "The tally: H 4 | 4, O 2 | 2.")',
+    eq(T.s13h,['Atoms','Mass','Equation'])&&eq(T.s13rh,['What happens','Evidence','Watch for'])&&eq(T.s13,['Atoms change partners. None is made or lost.','The total mass stays the same.','Both sides have the same atoms.','4 H and 2 O before and after.','The sealed jar stays at 171.20 g.','The tally: H 4 | 4, O 2 | 2.',
       'Coefficient × subscript counts the atoms.','An open cup loses the escaping gas.','Change coefficients, never subscripts.'])&&eq(tally('2H2 + O2 -> 2H2O',['H','O']).map(r=>[r.l,r.r]),[[4,4],[2,2]])&&F.change('jar')==='0.00',T);
   ok('slide 13 the thread line, the write frame and the bank as plan section 5 prints them',T.thread==='Same atoms, new partners. Count every one.'&&eq(T.s13f,['The open cup got lighter because ____.','A balanced equation shows ____.'])
     &&eq(T.s13b,['carbon dioxide','gas','escape','atoms','rearranged','the same mass','coefficient']),[T.thread,T.s13f,T.s13b]);
@@ -257,9 +283,9 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   ok(`slide 19 you do: the three questions as plan section 5 prints them; the answers recomputed with their tallies (${YD.map(yfmt).join('; ')}), each balanced and in lowest terms`,
     eq(T.s19q,['1. Balance: H₂O → H₂ + O₂ (splitting water).','2. Write and balance: potassium + bromine → potassium bromide (KBr).','3. Write and balance: chlorine + potassium bromide → potassium chloride (KCl) + bromine.'])
     &&eq(T.s19a,YD.map(yfmt))&&YD.every(([e,o])=>balanced(e,o)&&lowest(eqParse(e))),[T.s19q,T.s19a]);
-  const CPX=[{prompt:'A student says the 2 in 2H₂O means 2 grams of water. Explain the error.',frames:['A coefficient counts ____, not ____.','2H₂O means two water ____, or 2 ____.','2 mol has a mass of 2 × ____ = ____ g.'],
-      bank:['particles','grams','molecules','mol','18.02','36.04'],crit:['a coefficient counts particles or moles?','two molecules or 2 mol?','the mass as the molar mass times the coefficient?'],
-      sample:'A coefficient counts particles, not grams. 2H₂O means two water molecules, or 2 mol. 2 mol has a mass of 2 × 18.02 = 36.04 g.'},
+  const CPX=[{prompt:'A student says the 2 in 2H₂O means 2 grams of water. Explain the error.',frames:['A coefficient counts ____, not ____.','2H₂O means two water ____.','So 2H₂O holds ____ H atoms and ____ O atoms.'],
+      bank:['particles','grams','molecules','4','2'],crit:['a coefficient counts particles, not grams?','two water molecules?','4 H atoms and 2 O atoms?'],
+      sample:'A coefficient counts particles, not grams. 2H₂O means two water molecules. So 2H₂O holds 4 H atoms and 2 O atoms.'},
     {prompt:'A student balances H₂ + O₂ → H₂O by writing H₂ + O₂ → H₂O₂. Explain the error. Then fix it.',frames:['A ____ changed, not a ____.','H₂O₂ is ____.','Fix: ____.'],
       bank:['subscript','coefficient','hydrogen peroxide','a new substance','2H₂ + O₂ → 2H₂O'],crit:['the changed subscript?','the new substance?','2H₂ + O₂ → 2H₂O?'],
       sample:'A subscript changed, not a coefficient. H₂O₂ is hydrogen peroxide. Fix: 2H₂ + O₂ → 2H₂O.'},
@@ -267,11 +293,11 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
       crit:['oxygen gas is diatomic, O₂?','coefficients only?','2Mg + O₂ → 2MgO?'],sample:'Oxygen gas is diatomic, so it is written O₂. Balance with coefficients: 2Mg + O₂ → 2MgO.'}];
   CPX.forEach((x,i)=>ok(`slide ${21+i} checkpoint ${i+1}: prompt, frames, bank, self-check and sample as plan section 5 prints them (the self-check lines as "did you write" questions; slides 21 and 22: frames and sample cut for the 35-word budget, report: wording)`,eq(T.cp[i],x),T.cp[i]));
   const fill=(fr,xs)=>xs.reduce((t,x)=>t.replace('____',x),fr);
-  ok('the checkpoint samples complete their own write frames word for word; 2 × 18.02 = 36.04; 2H₂ + O₂ → 2H₂O and 2Mg + O₂ → 2MgO balanced in lowest terms; H₂ + O₂ → H₂O not balanced',
-    T.cp[0].sample===[fill(T.cp[0].frames[0],['particles','grams']),fill(T.cp[0].frames[1],['molecules','mol']),fill(T.cp[0].frames[2],['18.02','36.04'])].join(' ')
+  ok('the checkpoint samples complete their own write frames word for word; 2H₂O holds 2 × 2 = 4 H and 2 × 1 = 2 O (recomputed); 2H₂ + O₂ → 2H₂O and 2Mg + O₂ → 2MgO balanced in lowest terms; H₂ + O₂ → H₂O not balanced',
+    T.cp[0].sample===[fill(T.cp[0].frames[0],['particles','grams']),fill(T.cp[0].frames[1],['molecules']),fill(T.cp[0].frames[2],[String(2*parse('H2O').H),String(2*parse('H2O').O)])].join(' ')&&2*parse('H2O').H===4&&2*parse('H2O').O===2
     &&T.cp[1].sample===[fill(T.cp[1].frames[0],['subscript','coefficient']),fill(T.cp[1].frames[1],['hydrogen peroxide']),fill(T.cp[1].frames[2],['2H₂ + O₂ → 2H₂O'])].join(' ')
     &&T.cp[2].sample===[fill(T.cp[2].frames[0],['diatomic','O₂']),fill(T.cp[2].frames[1],['2Mg + O₂ → 2MgO'])].join(' ')
-    &&F.sumOk('2 × 18.02 = 36.04 g')&&M2('H2O')==='18.02'&&balanced('2H2 + O2 -> 2H2O',['H','O'])&&lowest(eqParse('2H2 + O2 -> 2H2O'))&&balanced('2Mg + O2 -> 2MgO',['Mg','O'])&&lowest(eqParse('2Mg + O2 -> 2MgO'))&&!balanced('H2 + O2 -> H2O',['H','O']),T.cp.map(c=>c.sample));
+    &&balanced('2H2 + O2 -> 2H2O',['H','O'])&&lowest(eqParse('2H2 + O2 -> 2H2O'))&&balanced('2Mg + O2 -> 2MgO',['Mg','O'])&&lowest(eqParse('2Mg + O2 -> 2MgO'))&&!balanced('H2 + O2 -> H2O',['H','O']),T.cp.map(c=>c.sample));
   const Q4=[{q:'Baking soda and vinegar fizz in an open cup. Is some mass destroyed?',opts:['Yes: some mass is destroyed.','No: a gas carries some mass away.','No: the gas makes it heavier.'],lay:'col',mode:'pick'},
     {q:'May you change a subscript to balance an equation?',opts:['Yes, if the atoms then match.','Yes, but only on the product side.','No: a new subscript makes a new substance.'],lay:'col',mode:'pick'},{q:'How is oxygen gas written in an equation?',opts:['O₂','O','2O'],lay:'row',mode:'pick'}];
   ok('slide 4 predict now: the three questions with the plan\'s options in brief 01a item 6\'s order (Q2 right at C, Q3 right at A), stacked, stacked and one row, data-mode "pick"',eq(T.q4,Q4),T.q4);
@@ -291,13 +317,17 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
     &&eq(T.rev,['Review: slides 6 to 8','Review: slides 9 to 11','Review: slides 12, 15 and 16','Review: slides 17 and 18']),{ican:T.ican,t25:T.t25,rev:T.rev});
   ok('slide 26: the three mission cards and "Next: Lesson 6.2 sorts reactions into five types."',eq(T.m26,[['Reading equations','5 cases'],['Balancing bench','skeleton equations'],['Equations from words','5 cases']])&&T.n26==='Next: Lesson 6.2 sorts reactions into five types.',[T.m26,T.n26]);
   const COG=[['chemical equation','ecuación química','formulas and an arrow that show a reaction'],['reactant','reactivo','a substance used up, left of the arrow'],['product','producto','a substance made, right of the arrow'],
-    ['coefficient','coeficiente','the number in front of a formula: particles or moles'],['subscript','subíndice','the small number after a symbol: atoms in one molecule'],['state symbol','símbolo de estado','(s), (l), (g) or (aq) after a formula'],
+    ['coefficient','coeficiente','the number in front of a formula: how many particles'],['subscript','subíndice','the small number after a symbol: atoms in one molecule'],['state symbol','símbolo de estado','(s), (l), (g) or (aq) after a formula'],
     ['balanced equation','ecuación balanceada','the same atoms of each element on both sides'],['law of conservation of mass','ley de conservación de la masa','products have the same total mass as reactants'],['diatomic molecule','molécula diatómica','two atoms joined, such as O₂'],
     ['chemical reaction','reacción química','substances change into new substances']];
   ok('slide 5 ten word cards (judgment call 13: the tenth, "chemical reaction", fits): term, Spanish and meaning as plan section 5 and the lesson sheet print them',eq(T.es,COG),T.es);
   let gl={};try{const r=fs.readFileSync(path.join(ROOT,'unit6/reading-6-1.html'),'utf8');for(const m2 of r.matchAll(/"([^"]+)":\{d:"[^"]*",es:"([^"]+)"\}/g))gl[m2[1]]=m2[2]}catch(e){}
   ok('slide 5 the cognates match the reading\'s glossary (unit6/reading-6-1.html) exactly',COG.every(([t,e])=>gl[t]===e),COG.map(([t])=>t+': '+gl[t]));
-  ok('slide 5 the Unit 6 legend: the course\'s six entries word for word',T.legend.join('|')==='ggrams (mass)|molmoles (amount)|#particles (number)|+cation|−anion|Oatom (CPK color = element)',T.legend);
+  ok('slide 5 the Unit 6 legend (brief 01c item 1): exactly five entries, "grams (mass)", "particles (number)", "+ cation", "− anion", "atom (CPK color = element)", word for word',T.legend.length===5&&T.legend.join('|')==='ggrams (mass)|#particles (number)|+cation|−anion|Oatom (CPK color = element)',T.legend);
+  /* brief 01c item 4: slide 12's models rock, they do not turn */
+  {const a12=await page.evaluate(()=>(document.getElementById('s12-sim')||{getAttribute:()=>''}).getAttribute('aria-label')||'');
+    ok('slide 12 (brief 01c item 4): the aria label says the models are "each rocking gently" and frame 1\'s note says "Each rocks gently: look at the shapes."; no "turning" on the slide\'s aria label or notes',
+      /each rocking gently/.test(a12)&&NT[11].frames[1].includes('Each rocks gently: look at the shapes.')&&!/turning|turns slowly/i.test(a12+' '+NT[11].aside+' '+NT[11].frames.join(' ')),{aria:a12,f1:NT[11].frames[1]})}
   /* 10. the caption of B6 on every frame that draws an ion (slides 11, 17, 18), 34 px or more, outside the canvas */
   const CAPT='Atom colors show the element, not the charge.';
   const ION=st=>/^(vinegar\/(start|break|move|form)|sodium\/(start|form)|mgo\/(start|form))$/.test(st||'');
@@ -328,7 +358,7 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   const sidx=sid=>+sid.slice(1)-1;
   ok(`the reading's ${SAFE.length} safety lines, word for word, in the notes of the first slide that shows each reaction (slides 3, 6, 15, 16, 17, 18)`,SAFE.length===6&&SF.every(([sid,re])=>{const t=SAFE.find(x=>re.test(x));return t&&NT[sidx(sid)].aside.includes(t)}),SF.map(([sid,re])=>sid+': '+(SAFE.find(x=>re.test(x))||'?').slice(0,40)));
   const where=re=>NT.map((n,i)=>re.test(n.aside+' '+n.frames.join(' '))?i+1:0).filter(Boolean),onSlide=re=>DT.map((t,i)=>re.test(t)?i+1:0).filter(Boolean);
-  const B11=[['Honors (ethane, a fraction on the way) only in slide 16\'s notes',/\bethane\b|C₂H₆/,[16]],['0.524 g, 0.01190 mol and 0.29 L only in the notes of slides 9 and 10',/0\.524|0\.01190|0\.29 L/,[9,10]],['electron transfer only in the notes of slides 17 and 18',/electron/i,[17,18]]];
+  const B11=[['Honors (ethane, a fraction on the way) only in slide 16\'s notes',/\bethane\b|C₂H₆/,[16]],['0.524 g and 0.29 L only in the notes of slides 9 and 10',/0\.524|0\.29 L/,[9,10]],['electron transfer only in the notes of slides 17 and 18',/electron/i,[17,18]]];
   B11.forEach(([n,re,sl])=>{const w=where(re),o=onSlide(re);ok(`B11: ${n} (notes of slides ${w.join(', ')||'none'}; on screen: ${o.join(', ')||'none'})`,w.length&&w.every(x=>sl.includes(x))&&!o.length,{notes:w,screen:o})});
   ok('B11: the Lomonosov wording difference (plan item 16) in slide 10\'s notes; "schematic" explained in slide 6\'s notes',/not published at the time/.test(NT[9].aside+NT[9].frames.join(' '))&&/never published/.test(NT[9].aside+NT[9].frames.join(' '))&&/schematic/i.test(NT[5].aside+' '+NT[5].frames.join(' ')));
   /* 13. checks, periods, registry, ellipsis */
@@ -356,10 +386,10 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   const CHsmall=IC.chips.filter(c=>c.px<34),CHmin=Math.min(...IC.chips.map(c=>c.px));
   ok(`every visible chip's text 34 px or more on every frame (${IC.chips.length} chip-frames; smallest ${CHmin} px)`,IC.chips.length>=10&&!CHsmall.length,CHsmall.slice(0,10));
   await RT.page.context().close();errors.push(...RT.errors);
-  /* 15. colors: grams, moles and particles differ in both themes (dark particles #cc99ff); the brick tokens in both themes, never a quantity color */
+  /* 15. colors: grams (--warm), particles (--e) and the accent differ in both themes (dark particles #cc99ff); the brick tokens in both themes, never a quantity color */
   const TK=await page.evaluate(()=>{const R=document.documentElement,was=R.getAttribute('data-theme'),v=()=>['warm','accent','e','brick-h','brick-o'].map(n=>getComputedStyle(R).getPropertyValue('--'+n).trim().toLowerCase());
     R.setAttribute('data-theme','light');const light=v();R.setAttribute('data-theme','dark');const dark=v();if(was)R.setAttribute('data-theme',was);else R.removeAttribute('data-theme');return {light,dark}});
-  ok('Unit 6 colors: grams, moles and particles differ in both themes (dark particles #cc99ff); the brick tokens #f4f4f4 and #e3332a in both themes, never a quantity color',
+  ok('Unit 6 colors: grams, particles and the accent differ in both themes (dark particles #cc99ff); the brick tokens #f4f4f4 and #e3332a in both themes, never a quantity color',
     [TK.light,TK.dark].every(t=>new Set(t.slice(0,3)).size===3&&eq(t.slice(3),['#f4f4f4','#e3332a'])&&!t.slice(3).some(c=>t.slice(0,3).includes(c)))&&TK.dark[2]==='#cc99ff',TK);
   /* 17. brief 01b item 1: slide 4's pick mode after a click in each question, light and dark: the picked option solid --accent with an
      --accent border and --slide text, its letter badge inverted (--slide fill, --accent letter), the other options at opacity 0.45 or
@@ -387,16 +417,32 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   const WD=scenesAt.flatMap(x=>(x.waters||[]).map(w=>({where:x.key,particle:w.particle.join(' '),dl:w.dl,da:w.da,tilt:w.tilt}))),MD=allMods.filter(q=>q.key==='H2O').map(q=>({where:q.where,mode:q.mode,...F.molSym(q.x)}));
   ok(`every whole water on the deck mirrored about its bisector (within 2 px and 2°): ${WD.length} scene waters on ${new Set(WD.map(w=>w.where)).size} frames (largest ${Math.max(0,...WD.map(w=>w.dl))} px, ${Math.max(0,...WD.map(w=>w.da))}°), the water models (${MD.map(w=>w.mode).join(', ')}) over ${MD.reduce((a,w)=>a+w.views,0)} views (largest ${Math.max(0,...MD.map(w=>w.dl))} px, ${Math.max(0,...MD.map(w=>w.da))}°, O on top within ${Math.max(0,...MD.map(w=>Math.abs(w.tilt)))}°)`,
     WD.length>=6&&WD.every(w=>w.dl<=2&&w.da<=2)&&MD.length>=2&&MD.every(w=>w.ok),{scene:WD,models:MD});
-  const LOW=scenesAt.filter(x=>!(x.minDisc>=.85&&x.minInk>=1)).map(x=>x.key+' disc '+x.minDisc+' ink '+x.minInk).concat(allMods.filter(q=>!(q.x.minDisc>=.85&&q.x.minInk>=1)).map(q=>q.key+' '+q.mode+' disc '+q.x.minDisc+' ink '+q.x.minInk));
-  ok(`every sphere on the deck shows 85% or more of its disc and all of its symbol (${scenesAt.length} scene frames; ${allMods.map(q=>q.key+' '+q.mode+' over '+q.x.angles+' views').join(', ')}): smallest disc ${Math.min(...scenesAt.map(x=>x.minDisc),...allMods.map(q=>q.x.minDisc))}, ink ${Math.min(...scenesAt.map(x=>x.minInk),...allMods.map(q=>q.x.minInk))}`,!LOW.length,LOW);
+  /* brief 01c item 5: each sphere at its own floor (facts.js FLOOR_EXC: the one named sphere at the one key) */
+  const LOW=scenesAt.filter(x=>F.floorFails(x.scene,x.k,x.shares).length).map(x=>x.key+' '+JSON.stringify(F.floorFails(x.scene,x.k,x.shares))).concat(allMods.filter(q=>!(q.x.minDisc>=F.FLOOR.disc&&q.x.minInk>=F.FLOOR.ink)).map(q=>q.key+' '+q.mode+' disc '+q.x.minDisc+' ink '+q.x.minInk));
+  const EXC=F.FLOOR_EXC.map(x=>{const at=scenesAt.filter(q=>q.scene===x.scene&&q.k===x.key).map(q=>(q.shares||[]).find(a=>a.atom===x.atom)).filter(Boolean);return Object.assign({},x,{frames:at.length,disc:at.length?Math.min(...at.map(a=>a.disc)):null,ink:at.length?Math.min(...at.map(a=>a.ink)):null,floor:x.disc})});
+  const other=Math.min(...scenesAt.map(x=>Math.min(...(x.shares||[]).filter(a=>!F.FLOOR_EXC.some(e=>e.scene===x.scene&&e.key===x.k&&e.atom===a.atom)).map(a=>a.disc))),...allMods.map(q=>q.x.minDisc));
+  ok(`every sphere on the deck shows 85% or more of its disc and all of its symbol (${scenesAt.length} scene frames; ${allMods.map(q=>q.key+' '+q.mode+' over '+q.x.angles+' views').join(', ')}), but for the one named floor of facts.js FLOOR_EXC (${F.FLOOR_EXC[0].cite}): ${EXC.map(x=>x.scene+' '+x.key+' '+x.atom+' '+x.disc+' of its disc (floor '+x.floor+'), ink '+x.ink+', on '+x.frames+' frames').join('; ')}; every other sphere: smallest disc ${other}, ink ${Math.min(...scenesAt.map(x=>x.minInk),...allMods.map(q=>q.x.minInk))}`,
+    !LOW.length&&F.FLOOR_EXC.length===1&&EXC.every(x=>x.frames>0&&x.disc>=x.floor&&x.ink>=1),LOW);
   /* 20. brief 01b item 6: the presses that regroup atoms on slides 6 and 11 (break, move, form) and the glides of slides 17 and 18,
      pressed on the deck itself (Deck.go to the next frame), each frame sampled at 60 Hz (16 ms under the test's clock) */
   const GL=[];map.filter(r=>['rxnAtoms','wordsToEq'].includes(r.sim)).forEach(r=>r.stages.forEach((st,f)=>{if(!f||!st)return;const pv=r.stages[f-1];
     const a=/^(water|vinegar)\/(break|move|form)$/.exec(st),b=/^(sodium|mgo)\/form$/.exec(st);if(a&&pv===a[1]+'/'+{break:'start',move:'break',form:'move'}[a[2]]||b&&pv===b[1]+'/start')GL.push({s:r.s,f,host:r.host,stage:st,from:pv})}));
   const MRD=await F.motionRun(browser,L.DECK,GL.map(g=>({name:`slide ${g.s+1} frame ${g.f} ${g.stage}`,prep:`(()=>{Deck.go(${g.s},${g.f-1});return ${JSON.stringify(g.host)}})()`,press:`Deck.go(${g.s},${g.f},{dir:1})`,ms:4400,meta:`Deck.sims[${JSON.stringify(g.host)}].meta().motion`})));
   errors.push(...MRD.errors);const motion=[];
-  MRD.out.forEach(o=>{const b=F.motionCheck(o,o.meta);(o.meta?o.meta.segs:[]).forEach((g,i)=>motion.push({where:o.name,segment:g.from+' → '+g.to,path:g.path,atom:g.atom,ms:g.ms,measured:o.runs[i]&&o.runs[i].ms,peak:o.runs[i]&&o.runs[i].peak,keys:o.runs[i]&&[o.runs[i].first,o.runs[i].last]}));
+  MRD.out.forEach(o=>{const b=F.motionCheck(o,o.meta);(o.meta?o.meta.segs:[]).forEach((g,i)=>motion.push({where:o.name,segment:g.from+' → '+g.to,path:g.path,atom:g.atom,ms:g.ms,measured:o.runs[i]&&o.runs[i].ms,peak:o.runs[i]&&o.runs[i].peak,keys:o.runs[i]&&[o.runs[i].first,o.runs[i].last],overlap:o.overlap.runs[i]?o.overlap.runs[i].worst:null}));
     ok(`${o.name}, the press with motion on, sampled every ${o.dt} ms: ${o.runs.length} eased segment(s) of ${o.runs.map(r=>r.ms).join(', ')} ms (scheduled ${o.meta?o.meta.segs.map(g=>g.ms).join(', '):'?'})${o.rests.length?', at rest '+o.rests.join(', ')+' ms between':''}; peak ${o.peak} px/s (400 or less); at the keys ${o.runs.map(r=>r.first+'/'+r.last).join(', ')} px/s`,!b.length,b.length?b:o.runs)});
+  /* brief 01c item 3 on the deck: presses during a regroup, each a Deck.go to the next frame (dir 1) as the clicker makes it: slide 6, a
+     press at 0.7 s into break → move; a double press there (the next frame at 0.3 s, then the one after, which does not name the
+     animation, at 0.5 s); slide 11, a press at 0.5 s into start → break */
+  const gw=GL.find(g=>g.stage==='water/move'),gv=GL.find(g=>g.stage==='vinegar/break'),DP=[];
+  if(gw)DP.push({name:`slide ${gw.s+1} frame ${gw.f} water/move, a press at 0.7 s (frame ${gw.f+1})`,g:gw,at:[700],n:2},{name:`slide ${gw.s+1} frame ${gw.f} water/move, a double press (frame ${gw.f+1} at 0.3 s, frame ${gw.f+2} at 0.5 s)`,g:gw,at:[300,500],n:2});
+  if(gv)DP.push({name:`slide ${gv.s+1} frame ${gv.f} vinegar/break, a press at 0.5 s (frame ${gv.f+1})`,g:gv,at:[500],n:2});
+  const MRP=await F.motionRun(browser,L.DECK,DP.map(d=>({name:d.name,prep:`(()=>{Deck.go(${d.g.s},${d.g.f-1});return ${JSON.stringify(d.g.host)}})()`,ms:7000,meta:`Deck.sims[${JSON.stringify(d.g.host)}].meta().plan`,
+    press:`Deck.go(${d.g.s},${d.g.f},{dir:1});`+d.at.map((t,i)=>`setTimeout(()=>Deck.go(${d.g.s},${d.g.f+1+i},{dir:1}),${t})`).join(';')})));
+  errors.push(...MRP.errors);const presses=[];
+  MRP.out.forEach((o,i)=>{const b=F.pressCheck(o);if(o.runs.length!==DP[i].n)b.push(o.runs.length+' runs, not '+DP[i].n);
+    presses.push({where:o.name,runs:o.runs.map(r=>r.ms),rests:o.rests,peak:o.peak,keys:o.runs.map(r=>r.first+'/'+r.last),jumps:o.jumps.length,snaps:o.snaps.length,maxStep:o.maxStep,overlap:o.overlap.worst});
+    ok(`${o.name} (brief 01c item 3): ${o.runs.length} eased runs of ${o.runs.map(r=>r.ms).join(', ')} ms${o.rests.length?', at rest '+o.rests.join(', ')+' ms between':''}; peak ${o.peak} px/s; at the keys ${o.runs.map(r=>r.first+'/'+r.last).join(', ')} px/s; ${o.jumps.length} jumps, ${o.snaps.length} snaps (largest step ${o.maxStep} px); overlap rule worst excess ${o.overlap.worst} px`,!b.length,b.length?b:o.runs)});
   ok(`regrouping presses on the deck: ${GL.map(g=>'slide '+(g.s+1)+' '+g.stage).join(', ')}`,['water/break','water/move','water/form','vinegar/break','vinegar/move','vinegar/form','sodium/form','mgo/form'].every(st=>GL.some(g=>g.stage===st)),GL);
   /* 16. the turning models with motion on, at two moments: they move, spheres 60 px or more, labels 36 px, inside the 12 px margin */
   const turning=placed.filter(p=>(AT[p.sid+':'+p.stage].meta.mols||[]).some(x=>/turn|rock/.test(x.mode)));
@@ -409,10 +455,12 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   ok(`turning stages on the deck: ${turning.map(p=>'slide '+(p.s+1)+' '+p.stage).join(', ')}`,turning.length>=2,turning.length);
   await mo.page.context().close();errors.push(...mo.errors);
   ok('no console errors',!errors.length,errors);
-  L.save('chem61-deck.json',{res,models,scenes:scenesAt,chains,pick:PK,motion,waters:{scene:WD,models:MD}});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
+  L.save('chem61-deck.json',{res,models,scenes:scenesAt,chains,pick:PK,motion,presses,floorExc:EXC,waters:{scene:WD,models:MD}});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   Object.entries(models).forEach(([k,x])=>console.log(`  model ${k} (${x.where}): ${x.mode}, turn ${JSON.stringify(x.turn)}, still view ${JSON.stringify(x.view)}${x.rock?', rock ±'+x.rock.a+'°':''}, ${x.angles} views, spheres ${x.px.join(', ')} px, smallest visible disc ${x.minDisc}, symbol ink ${x.minInk}${x.sym?', mirror '+x.sym.dl+' px '+x.sym.da+'°':''}`));
   WD.filter((w,i)=>WD.findIndex(q=>q.particle===w.particle&&q.where.split(' (')[1]===w.where.split(' (')[1])===i).forEach(w=>console.log(`  water ${w.where} ${w.particle}: ${w.dl} px, ${w.da}°, bisector ${w.tilt}° from straight down`));
-  motion.forEach(q=>console.log(`  motion ${q.where} ${q.segment}: longest path ${q.path} px (${q.atom}), ${q.ms} ms (measured ${q.measured}), peak ${q.peak} px/s, at the keys ${q.keys&&q.keys.join(' / ')} px/s`));
+  motion.forEach(q=>console.log(`  motion ${q.where} ${q.segment}: longest path ${q.path} px (${q.atom}), ${q.ms} ms (measured ${q.measured}), peak ${q.peak} px/s, at the keys ${q.keys&&q.keys.join(' / ')} px/s, overlap excess ${q.overlap} px`));
+  presses.forEach(q=>console.log(`  press ${q.where}: runs ${q.runs.join(', ')} ms, rests ${q.rests.join(', ')} ms, peak ${q.peak} px/s, keys ${q.keys.join(', ')} px/s, largest step ${q.maxStep} px, jumps ${q.jumps}, snaps ${q.snaps}, overlap excess ${q.overlap} px`));
+  console.log(`  chains: ${chains.length} distinct: ${chains.join('; ')}`);
   const sc={};scenesAt.forEach(x=>{const k=x.scene+' '+x.k;if(!sc[k])sc[k]=x});Object.values(sc).forEach(x=>console.log(`  scene ${x.scene} ${x.k} (${x.key}): view ${JSON.stringify(x.view)}, ${JSON.stringify(x.size)} px, particles ${x.gap} px apart, smallest sphere ${x.minDiam} px, smallest visible disc ${x.minDisc}, symbol ink ${x.minInk}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem61 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();

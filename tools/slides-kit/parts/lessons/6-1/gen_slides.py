@@ -179,8 +179,7 @@ S.append(slide('s01','t-cover','Baking soda on a balance','Lesson 6.1','Reading 
  '<b>Models.</b> The 3D scenes are models: real reactions involve vastly more particles, and the motion is schematic, not the mechanism. Ions are drawn the size of their atoms; the water around dissolved ions is not shown. '
  '<b>Honors</b> (a fraction on the way) is in slide 16\'s notes only: never on a slide, never assessed. '
  '<b>Sources.</b> OpenStax Chemistry 2e, section 4.1; Science History Institute on Lavoisier; Le Moyne College\'s Lavoisier memoir; Crease and Shiltsev 2024 on Lomonosov; ChemPRIME 12.3 on magnesium nitride; NIST CCCBDB and PubChem for the shapes; IUPAC CIAAW atomic masses (H 1.008, C 12.011, N 14.007, O 15.999, Na 22.990, Mg 24.305). '
- 'Every molar mass and sum is computed from the formula with these masses. '
- '<b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; '
+  '<b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; '
  'the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. '
  'Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.',
  [dict(note='Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose.')]))
@@ -243,7 +242,7 @@ S.append(slide('s04','t-routine pn','Predict now','Predict','Reading §6.1 Befor
 W = [('ic-equation','chemical equation','ecuación química','formulas and an arrow that show a reaction'),
      ('ic-reactant','reactant','reactivo','a substance used up, left of the arrow'),
      ('ic-product','product','producto','a substance made, right of the arrow'),
-     ('ic-coef','coefficient','coeficiente','the number in front of a formula: particles or moles'),
+     ('ic-coef','coefficient','coeficiente','the number in front of a formula: how many particles'),
      ('ic-subscript','subscript','subíndice','the small number after a symbol: atoms in one molecule'),
      ('ic-state','state symbol','símbolo de estado','(s), (l), (g) or (aq) after a formula'),
      ('ic-balanced','balanced equation','ecuación balanceada','the same atoms of each element on both sides'),
@@ -266,15 +265,15 @@ S.append(slide('s05','t-words','Targets and words','Targets','Reading §6.1 Voca
 {chr(10).join(wcs[7:])}
       </div>
     </div>
-    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-g">g</i>grams (mass)</span><span><i class="i-mol">mol</i>moles (amount)</span><span><i class="i-n">#</i>particles (number)</span><span><i class="i-cat">+</i>cation</span><span><i class="i-an">−</i>anion</span><span><i class="i-atom">O</i>atom (CPK color = element)</span></div>''',
- 'Unit 6 color code: grams amber, moles teal, particles violet; cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere. '
- 'In this lesson coefficients and atom counts are counts, so they are violet; molar masses and balance readings are amber; moles are teal; a formula is a name, in black; the gray dashed badges are status and safety notes, not quantities. '
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-g">g</i>grams (mass)</span><span><i class="i-n">#</i>particles (number)</span><span><i class="i-cat">+</i>cation</span><span><i class="i-an">−</i>anion</span><span><i class="i-atom">O</i>atom (CPK color = element)</span></div>''',
+ 'Unit 6 color code: grams amber, particles violet; cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere. '
+ 'In this lesson coefficients and atom counts are counts, so they are violet; masses and balance readings are amber; a formula is a name, in black; the gray dashed badges are status and safety notes, not quantities. '
  'Spanish cognates from the unit glossary. "Buoyancy" and "polyatomic ion" are not word cards: they are said in plain words first on their slides ("an upward push from the air", "a group of atoms with a charge"; polyatomic ion is a Unit 4 term, ion poliatómico).',
  [dict(show='s05-ican',note='Read the four targets. Students copy 6.1.1 to 6.1.4. They rate themselves on slide 25.'),
-  dict(hide='s05-ican',show='s05-wa',note='Choral reading: English term, then the Spanish cognate. Stress: reactants are used up, products are made; a coefficient counts particles or moles.'),
+  dict(hide='s05-ican',show='s05-wa',note='Choral reading: English term, then the Spanish cognate. Stress: reactants are used up, products are made; a coefficient counts particles.'),
   dict(hide='s05-wa',show='s05-wb',note='The next three words, the same way. A subscript counts atoms inside one molecule; a state symbol follows the formula.'),
   dict(hide='s05-wb',show='s05-wc',note='The last three words. The law of conservation of mass is the reason an equation must balance; oxygen gas is a diatomic molecule, O₂.'),
-  dict(show='s05-leg',note='Color code: grams amber, moles teal, particles violet; cation red with +, anion blue with −; atoms in CPK colors. Here violet also marks coefficients and atom counts.')]))
+  dict(show='s05-leg',note='Color code: grams amber, particles violet; cation red with +, anion blue with −; atoms in CPK colors. Here violet also marks coefficients and atom counts.')]))
 # ---------- 6 reading an equation (wide: the water scene needs the width; a side column for the rule and the check)
 S.append(slide('s06','t-concept wide','Reading an equation','Reading equations','Reading §6.1.1',f'''    {sim('s06-sim','rxnAtoms','Two hydrogen molecules and one oxygen molecule in 3D; their bonds break, the atoms regroup and two water molecules form; then the equation with its parts and the baking soda equation.')}
 {band('s06',2,[(f'Two {H2} molecules meet one {O2} molecule.',None),('Predict: when they react, will any atom be lost?','predict'),('Their bonds break apart.','break'),
@@ -328,22 +327,22 @@ S.append(slide('s07','t-concept cw','State symbols','Reading equations','Reading
   dict(hide=['s07-s','s07-l','s07-g','s07-aq','s07-rule','s07-check'],show='s07-strip',cls={'s07-left':'half','s07-right':'on'},note='The whole baking soda reaction with state symbols: NaHCO₃(s) + CH₃COOH(aq) → NaCH₃COO(aq) + H₂O(l) + CO₂(g). Read each symbol aloud.')]))
 # ---------- 8 coefficients count particles (wide)
 S.append(slide('s08','t-concept wide','Coefficients count particles','Reading equations','Reading §6.1.1',f'''{cover('s08-pq',f'<div class="card prompt"><p class="tag">Predict</p><p class="big">2{H2O}: how many molecules? How many H atoms?</p></div>','predict')}
-    {sim('s08-sim','rxnAtoms','Two water molecules in 3D beside a large 2H₂O with its coefficient and subscript labeled; the atoms in 2H₂O; the water equation read in molecules and in moles; then the baking soda equation.')}
+    {sim('s08-sim','rxnAtoms','Two water molecules in 3D beside a large 2H₂O with its coefficient and subscript labeled; the atoms in 2H₂O; the water equation read in molecules; then the baking soda equation.')}
 {band('s08',2,[('The 2 in front counts molecules: two water molecules.',None),('A coefficient multiplies every atom: 2 × 2 = 4 H, 2 × 1 = 2 O.','the atoms'),
-  (f'A coefficient of 1 is not written. {O2} means one {O2}.','coefficient 1'),('Read it in molecules, or read it in moles.','molecules or moles')])}
+  (f'A coefficient of 1 is not written. {O2} means one {O2}.','coefficient 1'),('Read the whole equation in molecules.','in molecules')])}
     <div class="sidecol col acc" id="s08-side">
-{card('s08-rule','Rule','A coefficient counts particles or moles. It multiplies each atom in its formula.','rule','rule reg')}
+{card('s08-rule','Rule','A coefficient counts particles, such as molecules. It multiplies each atom in its formula.','rule','rule reg')}
 {check('s08','Count the O atoms on the product side of the baking soda reaction.',['3','4','5'],False,f'C. NaCH<sub>3</sub>COO 2, {H2O} 1, {CO2} 2: 5 O atoms. Every coefficient here is 1, not written.','C',
   ['That counts one O per product. Read the subscripts.','NaCH₃COO holds two O atoms. The total is 5.','Right: 2 + 1 + 2 = 5.'])}
     </div>''',
  'The left side of the baking soda reaction has 3 + 2 = 5 O too; slide 11 counts it. '
- 'Misconceptions: "a coefficient changes the formula" (the item bank\'s r2, "two O atoms"); "a coefficient is a mass in grams" (2H₂O is two molecules or 2 mol, never 2 g). The bank files r6 under 6.1.2 (judgment call 4).',
+ 'Misconceptions: "a coefficient changes the formula" (the item bank\'s r2, "two O atoms"); "a coefficient is a mass in grams" (2H₂O is two molecules, never 2 g). The bank files r6 under 6.1.2 (judgment call 4).',
  [dict(show='s08-pq',note='Prediction: 2H₂O, how many molecules, how many H atoms? Students write both numbers. Listen for "2 H atoms" (the subscript alone) and "2 g".'),
   dict(hide='s08-pq',show=['s08-sim','s08-row','s08-p0'],stage='s08-sim:count/2H2O',focus='s08-sim',note='The 2 in front is the coefficient: two water molecules. The subscript 2 counts the H atoms inside each molecule.'),
   dict(hide='s08-p0',show='s08-p1',stage='s08-sim:count/atoms',note='A coefficient multiplies every atom in its formula: 2 × 2 = 4 H, 2 × 1 = 2 O. The prediction\'s answers: 2 molecules, 4 H atoms.'),
   dict(hide='s08-p1',show='s08-p2',note='A coefficient of 1 is not written: O₂ in an equation means one O₂ molecule.'),
-  dict(hide='s08-p2',show='s08-p3',stage='s08-sim:count/moles',note='Read 2H₂ + O₂ → 2H₂O two ways: 2 H₂ molecules + 1 O₂ molecule → 2 H₂O molecules, or 2 mol H₂ + 1 mol O₂ → 2 mol H₂O.'),
-  dict(hide='s08-row',show=['s08-side','s08-rule'],note='Students copy the rule card: a coefficient counts particles or moles and multiplies every atom in its formula.'),
+  dict(hide='s08-p2',show='s08-p3',stage='s08-sim:count/molecules',note='Read 2H₂ + O₂ → 2H₂O in molecules: 2 H₂ molecules + 1 O₂ molecule → 2 H₂O molecules. The 1 in front of O₂ is not written.'),
+  dict(hide='s08-row',show=['s08-side','s08-rule'],note='Students copy the rule card: a coefficient counts particles, such as molecules, and multiplies every atom in its formula.'),
   dict(show='s08-check',stage='s08-sim:vinegar/eq',note='Hands up for A, B or C. The animation shows the baking soda equation alone; no counts.'),
   dict(show='s08-ans',stage='s08-sim:vinegar/eqO',cls={'s08-c':'right','s08-check':'done'},note=ans_note('C','NaCH₃COO 2, H₂O 1, CO₂ 2: 5 O atoms; every coefficient here is 1.',[('A','3','that counts one O per product; read the subscripts.'),('B','4','NaCH₃COO holds two O atoms; the total is 5.')]))]))
 # ---------- 9 where did the mass go? (wide)
@@ -357,7 +356,7 @@ S.append(slide('s09','t-concept wide','Where did the mass go?','Conservation of 
 {card('s09-rule','Rule','Mass is conserved. An open cup loses only the gas that escapes.','rule','rule reg')}
     </div>''',
  'The launch already showed both readings, so the prediction asks why (judgment call 5). The hook\'s brick that left the pan: the gas is the piece that leaves. '
- 'The numbers are calculated: 1.00 g of baking soda makes 0.524 g of carbon dioxide (Lesson 6.4 shows how: 1.00 g ÷ 84.01 g/mol = 0.01190 mol NaHCO₃, which gives 0.01190 mol CO₂; 0.01190 mol × 44.01 g/mol = 0.524 g), and a real cup loses a little less, because some gas stays dissolved. '
+ 'The numbers are calculated: 1.00 g of baking soda makes 0.524 g of carbon dioxide (Lesson 6.4 shows how), and a real cup loses a little less, because some gas stays dissolved. '
  'The item bank\'s r4 says "about 0.5 g"; the screen shows 0.52 g (item 19). r5 (the jar stays the same) is the launch\'s evidence, not a check. ' + SAFEN['vin'],
  [dict(show=['s09-row','s09-p0','s09-bd'],stage='s09-sim:open/start',focus='s09-sim',note='An open cup of vinegar on a digital balance, a dish of baking soda above it: 27.20 g. The readings are simulated. A class activity: eye protection on.'),
   dict(hide='s09-p0',show='s09-p1',stage='s09-sim:open/fizz',note='The dish tips; they mix and fizz; bubbles rise and leave the top. The reading falls to 26.68 g: change −0.52 g.'),
@@ -391,21 +390,20 @@ S.append(slide('s10','t-concept wide','A fair test','Conservation of mass','Read
   dict(show='s10-hist',note='Early 1770s: Lavoisier heated tin in sealed glass vessels. The tin gained mass, but the sealed vessel\'s mass did not change. The tin\'s extra mass came from the air inside.'),
   dict(show='s10-lom',note='Lomonosov saw the same in 1756; it was not published at the time. Lavoisier\'s 1789 textbook made conservation of mass a working rule.')]))
 # ---------- 11 why equations balance (wide)
-S.append(slide('s11','t-concept wide','Why equations balance','Conservation of mass','Reading §6.1.2',f'''    {sim('s11-sim','rxnAtoms','Acetic acid, a hydrogen carbonate ion and a sodium ion in 3D; bonds break, the atoms regroup into acetate, water and carbon dioxide; the outlined carbon ends in carbon dioxide; then the molar masses; then the water equation and its masses.')}
+S.append(slide('s11','t-concept wide','Why equations balance','Conservation of mass','Reading §6.1.2',f'''    {sim('s11-sim','rxnAtoms','Acetic acid, a hydrogen carbonate ion and a sodium ion in 3D; bonds break, the atoms regroup into acetate, water and carbon dioxide; the outlined carbon ends in carbon dioxide; then the atom tally and the sealed jar\'s readings; then the water equation and its masses.')}
 {band('s11',2,[(f'Acetic acid meets {HCO3} from baking soda. {NAP} waits nearby.',None),('Predict: where will the carbon in CO<sub>2</sub> come from?','predict'),
   (f'The acid gives up H<sup>+</sup>. One C–O bond of {HCO3} breaks.','break'),(f'The H<sup>+</sup> joins the OH group.','move'),
   (f'Acetate, water and carbon dioxide form. {NAP} does not change.','form'),(f'The carbon in {CO2} came from baking soda.','the carbon'),
-  ('Predict: will both sides have the same mass?','predict mass'),('Add the masses: 144.06 g on each side.','the masses')],[[badge('s11-bd','vin'),capline('s11-cap')]])}
+  ('Predict: will both sides have the same mass?','predict mass'),('Same atoms, same mass: the sealed jar stayed at 171.20 g.','same mass')],[[badge('s11-bd','vin'),capline('s11-cap')]])}
     <div class="sidecol col acc" id="s11-side">
       {badge('s11-sb','vin','side')}
       {capline('s11-cap2')}
 {card('s11-rule','Rule','No atom is made or lost. Both sides have the same atoms and the same mass.','rule','rule reg')}
-{check('s11',f'2{H2} + {O2} → 2{H2O}. The reactants are 36.04 g. What mass of product forms?',['18.02 g','34.02 g','36.04 g'],False,'C. 2 × 18.02 = 36.04 g. Multiply each molar mass by its coefficient.','C',
-  ['That is 1 mol of water. The coefficient is 2.','That adds 2.02 + 32.00 and skips the 2 in 2H₂.','Right. Mass is conserved.'])}
+{check('s11',f'2{H2} + {O2} → 2{H2O}. The reactants are 36.04 g. What mass of water forms?',['Less than 36.04 g','More than 36.04 g','Exactly 36.04 g'],True,'C. Every H and O atom ends up in water: 36.04 g.','C',
+  ['No atom is lost. Every H and O ends up in water.','No atom is made. The 2 counts molecules, not grams.','Right. Same atoms, same mass.'])}
     </div>''',
  'The reading\'s scene (§6.1.2): acetic acid gives up H⁺; one C–O bond of HCO₃⁻ breaks; the H⁺ joins the OH group; acetate, water and carbon dioxide form; Na⁺ does not change. The outlined carbon atom ends in CO₂: it came from baking soda (the reading\'s Try it). '
- 'Every coefficient here is 1. The masses, from the CIAAW atomic masses: NaHCO₃ 84.01, CH₃COOH 60.05, NaCH₃COO 82.03, H₂O 18.02, CO₂ 44.01 g/mol; 84.01 + 60.05 = 144.06 g and 82.03 + 18.02 + 44.01 = 144.06 g. '
- 'The item bank\'s r7 wrong sums: 100.04 leaves out CO₂, 126.04 leaves out water. Misconception: "every element appears on both sides, so it is balanced": H₂ + O₂ → H₂O has two O on the left and one on the right. ' + SAFEN['vin'],
+ 'Every coefficient here is 1. Same atoms, same mass: the sealed jar on slide 9 stayed at 171.20 g. The check is the item bank\'s s8, asked with the reactants\' total mass only. Misconception: "every element appears on both sides, so it is balanced": H₂ + O₂ → H₂O has two O on the left and one on the right. ' + SAFEN['vin'],
  [dict(show=['s11-row','s11-p0','s11-bd','s11-cap'],stage='s11-sim:vinegar/start',focus='s11-sim',note='Acetic acid, CH₃COOH, and a hydrogen carbonate ion, HCO₃⁻, from baking soda; Na⁺ is nearby. Read the caption: atom colors show the element, not the charge; the badges show the charges.'),
   dict(hide='s11-p0',show='s11-p1',note='Prediction: where will the carbon in CO₂ come from, the acid or the baking soda? Hands up. The outlined carbon is the one to watch.'),
   dict(hide='s11-p1',show='s11-p2',stage='s11-sim:vinegar/break',note='The acid gives up its H⁺: that O–H bond breaks, and one C–O bond of HCO₃⁻ breaks.'),
@@ -413,13 +411,13 @@ S.append(slide('s11','t-concept wide','Why equations balance','Conservation of m
   dict(hide='s11-p3',show='s11-p4',stage='s11-sim:vinegar/form',note='Products: an acetate ion, a water molecule and a carbon dioxide molecule. Na⁺ did not change. The tally: Na 1 | 1, H 5 | 5, C 3 | 3, O 5 | 5.'),
   dict(hide='s11-p4',show='s11-p5',note='The outlined carbon ended in CO₂: the carbon in carbon dioxide came from baking soda. The prediction\'s answer.'),
   dict(hide='s11-p5',show='s11-p6',note='Prediction: will both sides have the same mass? Hands up for yes, then no.'),
-  dict(hide='s11-p6',show='s11-p7',stage='s11-sim:vinegar/mass',note='Add the molar masses: 84.01 + 60.05 = 144.06 g; 82.03 + 18.02 + 44.01 = 144.06 g. The same atoms, the same mass.'),
+  dict(hide='s11-p6',show='s11-p7',stage='s11-sim:vinegar/mass',note='Same atoms on both sides, so the same mass. The tally: Na 1 | 1, H 5 | 5, C 3 | 3, O 5 | 5. The evidence is the sealed jar on slide 9: 171.20 g before and after.'),
   dict(hide='s11-row',show=['s11-side','s11-rule','s11-sb','s11-cap2'],note='Students copy the rule card: no atom is made or lost; both sides have the same atoms and the same mass.'),
-  dict(hide=['s11-sb','s11-cap2'],show='s11-check',stage='s11-sim:water/massgiven',note='Hands up for A, B or C. The reactants\' sum is on screen; the product\'s mass is a question mark.'),
-  dict(show='s11-ans',stage='s11-sim:water/mass',cls={'s11-c':'right','s11-check':'done'},note=ans_note('C','2 × 18.02 = 36.04 g; multiply each molar mass by its coefficient.',[('A','18.02 g','that is 1 mol of water; the coefficient is 2.'),('B','34.02 g','that adds 2.02 + 32.00 and skips the 2 in 2H₂.')])+' Then ask: which equation has two O on the left and one on the right? H₂ + O₂ → H₂O: every element appears on both sides, but it is not balanced.')]))
+  dict(hide=['s11-sb','s11-cap2'],show='s11-check',stage='s11-sim:water/massgiven',note='Hands up for A, B or C. The reactants\' mass is on screen; the product\'s mass is a question mark.'),
+  dict(show='s11-ans',stage='s11-sim:water/mass',cls={'s11-c':'right','s11-check':'done'},note=ans_note('C','every H and O atom ends up in water, so 36.04 g of water forms.',[('A','less than 36.04 g','no atom is lost; every H and O ends up in water.'),('B','more than 36.04 g','no atom is made; the 2 counts molecules, not grams.')])+' Then ask: which equation has two O on the left and one on the right? H₂ + O₂ → H₂O: every element appears on both sides, but it is not balanced.')]))
 # ---------- 12 coefficients, not subscripts (wide)
 S.append(slide('s12','t-concept wide','Coefficients, not subscripts','Balancing','Reading §6.1.3',f'''{cover('s12-pq',f'<div class="card prompt"><p class="tag">Predict</p><p class="big">Water is {H2O}. Could we write {H2O2} to get more oxygen?</p></div>','predict')}
-    {sim('s12-sim','rxnAtoms','Two water molecules beside one hydrogen peroxide molecule in 3D, each turning slowly; their counts and molar masses; then a student\'s equation and its fix.')}
+    {sim('s12-sim','rxnAtoms','Two water molecules beside one hydrogen peroxide molecule in 3D, each rocking gently; their atom counts; then a student\'s equation and its fix.')}
 {band('s12',1,[(f'2{H2O}: two water molecules. {H2O2}: one hydrogen peroxide molecule.',None),('Both have 2 O atoms. Only one is water.','oxygen')])}
     <div class="sidecol col acc" id="s12-side">
 {card('s12-c1','Safety',f'{H2O2} is hydrogen peroxide, a bleach. Never swallow it.','hydrogen peroxide')}
@@ -427,11 +425,11 @@ S.append(slide('s12','t-concept wide','Coefficients, not subscripts','Balancing'
 {check('s12',f'A student "balances" {H2} + {O2} → {H2O} this way. What went wrong?',['Nothing. The atoms now match.','A subscript changed, making hydrogen peroxide.','A coefficient was changed.'],True,f'B. Use coefficients: 2{H2} + {O2} → 2{H2O}.','B',
   ['The atoms match, but the product is no longer water.','Right. Only coefficients may change.','The 2 went inside the formula. That is a subscript.'])}
     </div>''',
- 'The bench\'s "Change a subscript" demonstration: H₂O is water, 18.02 g/mol; H₂O₂ is hydrogen peroxide, 34.01 g/mol; the substance and its molar mass change. Both models are the reading\'s (NIST CCCBDB), at one scale. '
+ 'The bench\'s "Change a subscript" demonstration: H₂O is water; H₂O₂ is hydrogen peroxide; the substance changes. Both models are the reading\'s (NIST CCCBDB), at one scale. '
  'The item bank\'s s5 is the warm-up (slide 14). Misconception: "a subscript may be changed to balance, if the atoms then match" (r8, s5).',
  [dict(show='s12-pq',note='Prediction: water is H₂O. Could we write H₂O₂ to get more oxygen? Hands up for yes, then no. Listen for "yes, then the O atoms match".'),
-  dict(hide='s12-pq',show=['s12-sim','s12-row','s12-p0'],stage='s12-sim:pair/models',focus='s12-sim',note='Two water molecules, 2H₂O, beside one hydrogen peroxide molecule, H₂O₂. Each turns slowly: look at the shapes.'),
-  dict(hide='s12-p0',show='s12-p1',stage='s12-sim:pair/oxygen',note='2H₂O: 4 H and 2 O, water, 18.02 g/mol. H₂O₂: 2 H and 2 O, hydrogen peroxide, 34.01 g/mol. Both have 2 O atoms; only one is water.'),
+  dict(hide='s12-pq',show=['s12-sim','s12-row','s12-p0'],stage='s12-sim:pair/models',focus='s12-sim',note='Two water molecules, 2H₂O, beside one hydrogen peroxide molecule, H₂O₂. Each rocks gently: look at the shapes.'),
+  dict(hide='s12-p0',show='s12-p1',stage='s12-sim:pair/oxygen',note='2H₂O: 4 H and 2 O, water. H₂O₂: 2 H and 2 O, hydrogen peroxide. Both have 2 O atoms; only one is water.'),
   dict(hide='s12-row',show=['s12-side','s12-c1'],note='H₂O₂ is hydrogen peroxide, a bleach: never swallow it. A different subscript, a different substance.'),
   dict(show='s12-rule',note='Students copy the rule card: balance with coefficients only; a new subscript makes a new substance.'),
   dict(hide='s12-c1',show='s12-check',stage='s12-sim:pair/student',note='Hands up for A, B or C. The student\'s equation and its tally; no verdict.'),
@@ -440,7 +438,7 @@ S.append(slide('s12','t-concept wide','Coefficients, not subscripts','Balancing'
 def colh(n, ic, name, label, vb='0 0 100 100'):
     return f'      <div class="colh slot"><div class="colin" data-b="s13-c{n}" data-label="{name}">{use(ic,label,vb=vb)}<p>{name}</p></div></div>'
 rows = [('What happens',['Atoms change partners. None is made or lost.','The total mass stays the same.','Both sides have the same atoms.'],'s13-r1','what happens'),
-        ('Evidence',['4 H and 2 O before and after.','The sealed jar stays at 171.20 g.','144.06 g on each side.'],'s13-r2','evidence'),
+        ('Evidence',['4 H and 2 O before and after.','The sealed jar stays at 171.20 g.','The tally: H 4 | 4, O 2 | 2.'],'s13-r2','evidence'),
         ('Watch for',['Coefficient × subscript counts the atoms.','An open cup loses the escaping gas.','Change coefficients, never subscripts.'],'s13-r3','watch for')]
 rh = ''
 for name, cells, b, lab in rows:
@@ -461,7 +459,7 @@ S.append(slide('s13','t-summary tfill','One picture: same atoms, new partners','
   dict(show='s13-c2',note='Mass: the sealed jar on its balance.'),
   dict(show='s13-c3',note='Equation: the water equation with its tally.'),
   dict(show='s13-r1',note='What happens: atoms change partners, none is made or lost; the total mass stays the same; both sides have the same atoms.'),
-  dict(show='s13-r2',note='Evidence: 4 H and 2 O before and after; the sealed jar stays at 171.20 g; 144.06 g on each side.'),
+  dict(show='s13-r2',note='Evidence: 4 H and 2 O before and after; the sealed jar stays at 171.20 g; the tally reads H 4 | 4, O 2 | 2.'),
   dict(show='s13-r3',note='Watch for: coefficient × subscript counts the atoms; an open cup loses the escaping gas; change coefficients, never subscripts.'),
   dict(show='s13-thread',note='The thread line, said together: same atoms, new partners; count every one.'),
   dict(hide='s13-thread',show='s13-w',timer=90,note='Ninety seconds of writing with the frames and the word bank. End of period 1; collect three notebooks.')]))
@@ -657,11 +655,11 @@ GAP = '<span class="gap"></span>'
 S.append(checkpoint('s21','Checkpoint 1','Objective 6.1.1',
   f'A student says the 2 in 2{H2O} means 2 grams of water. Explain the error.',
   'Read the question. What does a coefficient count?',
-  [f'A coefficient counts {GAP}, not {GAP}.',f'2{H2O} means two water {GAP}, or 2 {GAP}.',f'2 mol has a mass of 2 × {GAP} = {GAP} g.'],
-  ['particles','grams','molecules','mol','18.02','36.04'],
-  ['a coefficient counts particles or moles?','two molecules or 2 mol?','the mass as the molar mass times the coefficient?'],
-  f'A coefficient counts particles, not grams. 2{H2O} means two water molecules, or 2 mol. 2 mol has a mass of 2 × 18.02 = 36.04 g.',
-  ['Read the prompt aloud. Ask: what does a coefficient count?','Compare with the sample. Reading §6.1.1: a coefficient counts particles or moles; the mass is the molar mass times the coefficient, 2 × 18.02 = 36.04 g.'],
+  [f'A coefficient counts {GAP}, not {GAP}.',f'2{H2O} means two water {GAP}.',f'So 2{H2O} holds {GAP} H atoms and {GAP} O atoms.'],
+  ['particles','grams','molecules','4','2'],
+  ['a coefficient counts particles, not grams?','two water molecules?','4 H atoms and 2 O atoms?'],
+  f'A coefficient counts particles, not grams. 2{H2O} means two water molecules. So 2{H2O} holds 4 H atoms and 2 O atoms.',
+  ['Read the prompt aloud. Ask: what does a coefficient count?','Compare with the sample. Reading §6.1.1: a coefficient counts particles and multiplies every atom in its formula: 2 × 2 = 4 H, 2 × 1 = 2 O.'],
   '"the 2 means 2 g".'))
 S.append(checkpoint('s22','Checkpoint 2','Objective 6.1.3',
   f'A student balances {H2} + {O2} → {H2O} by writing {H2} + {O2} → {H2O2}. Explain the error. Then fix it.',
@@ -670,7 +668,7 @@ S.append(checkpoint('s22','Checkpoint 2','Objective 6.1.3',
   ['subscript','coefficient','hydrogen peroxide','a new substance',f'2{H2} + {O2} → 2{H2O}'],
   ['the changed subscript?','the new substance?',f'2{H2} + {O2} → 2{H2O}?'],
   f'A subscript changed, not a coefficient. {H2O2} is hydrogen peroxide. Fix: 2{H2} + {O2} → 2{H2O}.',
-  ['Read the prompt aloud. Ask: which number changed, and where is it?','Compare with the sample. Reading §6.1.3: balance with coefficients only; a new subscript makes a new substance (H₂O₂, hydrogen peroxide, 34.01 g/mol).'],
+  ['Read the prompt aloud. Ask: which number changed, and where is it?','Compare with the sample. Reading §6.1.3: balance with coefficients only; a new subscript makes a new substance (H₂O₂, hydrogen peroxide).'],
   '"the atoms match, so it is fine".'))
 S.append(checkpoint('s23','Checkpoint 3','Objective 6.1.4',
   'A student writes Mg + O → MgO for burning magnesium. Explain the error. Then fix it.',

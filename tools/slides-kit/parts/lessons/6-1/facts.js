@@ -4,6 +4,8 @@
 // the full Cordero radius (carbon by its bonds, ions at their atoms' radii); scene positions recomputed from the reading's entries
 // plus the moves report 01 lists and the rigid turns of brief 01b; particle gaps, the water mirror rule, the bag's arrows and the
 // regrouping schedules recomputed from the reported geometry; motionRun samples the regrouping tweens at 60 Hz (brief 01b item 6).
+// Brief 01c: the overlap rule on the sampled frames and the press checks (items 2 and 3); the one named floor exception (item 5); the
+// numbers and terms the deck must not show (item 1: no mole, no molar mass), the molar masses computed here only to name those numbers.
 const fs=require('fs'),path=require('path');
 const AM={H:1008,C:12011,N:14007,O:15999,Na:22990,Mg:24305,Al:26982,Cl:35450,K:39098,Cu:63546,Br:79904,Ag:107870};
 const SUB='₀₁₂₃₄₅₆₇₈₉',uni=f=>f.replace(/\d/g,d=>SUB[d]);
@@ -89,6 +91,15 @@ function sceneWant(name){const X=RX[name],C=SCN[name],atoms={},start={},form={},
 function gapOf(pos,atoms,parts,view){let min=Infinity,who='';for(let a=0;a<parts.length;a++)for(let b=a+1;b<parts.length;b++)for(const i of parts[a])for(const j of parts[b]){
     const A=proj(pos[i],view),B=proj(pos[j],view),g=Math.hypot(A[0]-B[0],A[1]-B[1])-(atoms[i].pm+atoms[j].pm)*SCALE;if(g<min){min=g;who=i+' / '+j}}return {min:Math.round(min*10)/10,who}}
 const KEYS=['start','break','move','form'];
+/* brief 01c item 5 (review 01b F1): the one named exception to the floor of 85% of every sphere's disc and 100% of its symbol's ink.
+   Acetic acid's acidic H at vinegar's start key (0.788 of its disc measured in step 01b; no rigid turn or view reaches 0.85, the best is
+   0.836) needs 0.78 of its disc and all of its symbol's ink. A list of one entry for that sphere at that key, not a lower floor for the
+   scene or the molecule; every other sphere at every key keeps 0.85 and 1. scratch-check.js and chem.js read it from here. */
+const FLOOR_EXC=[{scene:'vinegar',key:'start',atom:'0.7 H',disc:.78,ink:1,cite:'brief 01c item 5 (review 01b F1)'}];
+const FLOOR={disc:.85,ink:1};
+const floorOf=(scene,key,atom)=>FLOOR_EXC.find(x=>x.scene===scene&&x.key===key&&x.atom===atom)||FLOOR;
+/* the spheres of a reported scene (meta shares) under their floors: [] when every sphere holds its own */
+const floorFails=(scene,key,shares)=>(shares||[]).filter(a=>{const f=floorOf(scene,key,a.atom);return !(a.disc>=f.disc&&a.ink>=f.ink)}).map(a=>({atom:a.atom,disc:a.disc,ink:a.ink,floor:floorOf(scene,key,a.atom).disc}));
 /* a scene's meta (sims-61 sceneFacts) against the reading and the rules of A3: [] when every fact holds */
 function sceneCheck(sc,name,key){const W=sceneWant(name),C=SCN[name],bad=[].concat(W.errs);if(!sc)return ['no scene'];
   if(sc.scene!==name)bad.push('scene '+sc.scene);if(sc.key!==key)bad.push('key '+sc.key+' not '+key);
@@ -106,9 +117,9 @@ function sceneCheck(sc,name,key){const W=sceneWant(name),C=SCN[name],bad=[].conc
   else{const R=key==='break'?W.start:W.form;W.particles.break.forEach(fr=>{const d=[0,1,2].map(q=>pos[fr[0]][q]-R[fr[0]][q]);fr.forEach(id=>{if(!near(pos[id],add3(R[id],d),.11))bad.push('fragment of '+fr[0]+' not rigid at '+id)})})}
   const g=gapOf(pos,W.atoms,W.particles[key],C.view);if(!(g.min>=12))bad.push('particles '+g.min+' px apart ('+g.who+')');
   if(Math.abs(g.min-sc.gap.min)>.3)bad.push('reported gap '+sc.gap.min+', recomputed '+g.min);
-  /* brief 01b item 5: 85% of every disc and all of every symbol's ink */
-  if(!(sc.minDisc>=.85))bad.push('a disc under 85% visible ('+sc.minDisc+': '+(sc.shares||[]).filter(a=>a.disc<.85).map(a=>a.atom+' '+a.disc).join(', ')+')');
-  if(!(sc.minInk>=1))bad.push('a symbol not wholly visible ('+sc.minInk+': '+(sc.shares||[]).filter(a=>a.ink<1).map(a=>a.atom+' '+a.ink).join(', ')+')');
+  /* brief 01b item 5: 85% of every disc and all of every symbol's ink, each sphere at its own floor (brief 01c item 5: FLOOR_EXC) */
+  if((sc.shares||[]).length!==sc.atoms.length)bad.push((sc.shares||[]).length+' visible shares reported for '+sc.atoms.length+' spheres');
+  const ff=floorFails(name,key,sc.shares);if(ff.length)bad.push('spheres under their floor: '+ff.map(a=>a.atom+' disc '+a.disc+' (floor '+a.floor+'), ink '+a.ink).join('; '));
   /* brief 01b item 2: every whole water at this key mirrors about its bisector, recomputed from the reported positions */
   const ws=(W.waters[key]||[]).map(ids=>mirror(...ids.map(i=>proj(pos[i],C.view))));ws.forEach((w,i)=>{if(!w.ok)bad.push('water '+W.waters[key][i].join(' ')+' off its mirror: '+w.dl+' px, '+w.da+'°')});
   if((sc.waters||[]).length!==ws.length)bad.push((sc.waters||[]).length+' waters reported, '+ws.length+' whole at '+key);
@@ -117,7 +128,7 @@ function sceneCheck(sc,name,key){const W=sceneWant(name),C=SCN[name],bad=[].conc
   if((C.ring||null)!==(sc.ring||null))bad.push('ring '+sc.ring);if(C.ring&&!W.map.find(([k])=>k==='CO2')[1].includes(C.ring))bad.push('the ringed carbon does not end in CO₂');
   return bad}
 const TORD={water:['H','O'],vinegar:['Na','H','C','O'],sodium:['Na','H','O'],mgo:['Mg','O']};
-const tallyEq=(a,b)=>JSON.stringify(a.map(r=>[r.s,r.l,r.r,r.mark||(r.ok?'=':'≠')]))===JSON.stringify(b.map(r=>[r.s,r.l,r.r,r.mark]));
+const tallyEq=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&JSON.stringify(a.map(r=>[r.s,r.l,r.r,r.mark||(r.ok?'=':'≠')]))===JSON.stringify(b.map(r=>[r.s,r.l,r.r,r.mark]));
 /* a molecule model (sims-61 molFacts) against the reading's MOLS entry and the rules of A2 */
 /* brief 01b: water and hydrogen peroxide are the reading's coordinates under one rigid turn, seen at pitch 0 from a three-quarter still
    yaw, rocking ±30° or less about the front view; for water, O on top with the bisector vertical and the two H mirrored at the still view
@@ -172,7 +183,7 @@ async function motionRun(browser,deck,jobs,o){const ctx=await browser.newContext
   await page.clock.install({time:0});await page.goto('file://'+deck);
   await page.clock.pauseAt(await page.evaluate(()=>Date.now())+500);await page.clock.runFor(1500);   // the clock moves only when the test runs it
   await page.evaluate(()=>{const o=Deck.spheres;Deck.spheres=function(g){const P=o.apply(this,arguments),r=window.__rec;if(r&&g.ctx.canvas===r.cv){const t=performance.now(),L=r.frames[r.frames.length-1];
-    const xy=P.map(q=>[q.x,q.y]);if(L&&L.paint===r.paint)L.P=L.P.concat(xy);else r.frames.push({t,paint:r.paint,P:xy})}return P}});
+    const xy=P.map(q=>[q.x,q.y,q.r]);if(L&&L.paint===r.paint)L.P=L.P.concat(xy);else r.frames.push({t,paint:r.paint,P:xy})}return P}});
   const out=[];
   for(const j of jobs){const host=await page.evaluate(j.prep);await page.clock.runFor(600);
     await page.evaluate(host=>{const cv=document.getElementById(host).querySelector('canvas'),c=cv.getContext('2d');window.__rec={cv,frames:[],paint:0};
@@ -180,7 +191,7 @@ async function motionRun(browser,deck,jobs,o){const ctx=await browser.newContext
       if(!c.__wrapped){const o=c.clearRect;c.clearRect=function(){if(window.__rec&&window.__rec.cv===cv)window.__rec.paint++;return o.apply(this,arguments)};c.__wrapped=1}window.__t0=performance.now();Deck.sims[host].redraw()},host);
     await page.evaluate(j.press);await page.clock.runFor(j.ms);
     const r=await page.evaluate(()=>{const o={t0:window.__t0,frames:window.__rec.frames};window.__rec=null;return o});
-    const F=r.frames.map(f=>({t:f.t-r.t0,P:f.P})),st=motionStats(F),A=F[0],Z=F[F.length-1];
+    const F=r.frames.map(f=>({t:f.t-r.t0,P:f.P})),st=motionStats(F),A=F[0],Z=F[F.length-1];st.overlap=overlapRule(F);if(j.keep)st.F=F;
     st.endsAt=A&&Z&&A.P.length===Z.P.length?Math.round(Math.max(...Z.P.map((p,i)=>Math.hypot(p[0]-A.P[i][0],p[1]-A.P[i][1])))*100)/100:null;   // the last frame against the first
     out.push(Object.assign({name:j.name,meta:j.meta?await page.evaluate(j.meta):null},st))}
   await ctx.close();return {out,errors}}
@@ -189,13 +200,35 @@ async function motionRun(browser,deck,jobs,o){const ctx=await browser.newContext
    time between two paints (the frame at rest just before the press is the first) */
 function motionStats(F){const v=[],jumps=[];for(let k=1;k<F.length;k++){const dt=F[k].t-F[k-1].t;if(F[k].P.length!==F[k-1].P.length)continue;
     let d=0;F[k].P.forEach((p,i)=>{d=Math.max(d,Math.hypot(p[0]-F[k-1].P[i][0],p[1]-F[k-1].P[i][1]))});if(dt<=0){if(d>1e-4)jumps.push({t:F[k].t,d:Math.round(d*10)/10});continue}v.push({a:F[k-1].t,b:F[k].t,dt,d,v:d/dt*1000})}
-  /* a snap: a step more than twice the step before it plus 3 px (a smooth tween grows its steps gradually; a jump to another key does not) */
-  const snaps=v.filter((x,i)=>i&&x.d>2*v[i-1].d+3).map(x=>({t:Math.round(x.a),d:Math.round(x.d*10)/10}));
+  /* a snap: a step more than twice the step before it plus 3 px (a smooth tween grows its steps gradually; a jump to another key does not),
+     both steps scaled to a 16 ms frame (brief 01c: a press paints at once, between two frames, and a short step is not a slow one) */
+  const snaps=v.filter((x,i)=>i&&x.d/x.dt*16>2*v[i-1].d/v[i-1].dt*16+3).map(x=>({t:Math.round(x.a),d:Math.round(x.d*10)/10}));
   const runs=[];let cur=null;v.forEach(x=>{if(x.d>1e-4){if(!cur)runs.push(cur={from:x.a,to:x.b,peak:0,first:x.v,last:x.v,path:0});cur.to=x.b;cur.peak=Math.max(cur.peak,x.v);cur.last=x.v;cur.path+=x.d}else cur=null});
   const dts=v.map(x=>x.dt).sort((a,b)=>a-b);
   return {jumps,snaps,frames:F.length,dt:dts.length?dts[dts.length>>1]:null,peak:Math.round(Math.max(0,...v.map(x=>x.v))*10)/10,maxStep:Math.round(Math.max(0,...v.map(x=>x.d))*10)/10,
     runs:runs.map(r=>({start:Math.round(r.from),ms:Math.round(r.to-r.from),peak:Math.round(r.peak*10)/10,first:Math.round(r.first*10)/10,last:Math.round(r.last*10)/10,path:Math.round(r.path*10)/10})),
     rests:runs.slice(1).map((r,i)=>Math.round(r.from-runs[i].to))}}
+/* brief 01c item 2, the overlap rule, on sampled frames (each sphere [x, y, r] in px): within each run of motion (a segment, from the rest
+   frame at its start key to the frame that reaches its end key), at every frame, for every pair of spheres, overlap = r₁ + r₂ − d is
+   no more than the larger of 0 and the pair's overlap at the two keys, plus 1 px. Returns the worst excess, the pairs that break it
+   (with their worst overlap) and, per run, its worst excess */
+function overlapRule(F){const runs=[];let a=null;
+  for(let k=1;k<F.length;k++){if(F[k].P.length!==F[k-1].P.length){a=null;continue}const d=Math.max(0,...F[k].P.map((p,i)=>Math.hypot(p[0]-F[k-1].P[i][0],p[1]-F[k-1].P[i][1])));
+    if(d>1e-4){if(a==null)a=k-1}else if(a!=null){runs.push([a,k-1]);a=null}}if(a!=null)runs.push([a,F.length-1]);
+  const out={worst:null,breaks:[],runs:[]};
+  runs.forEach(([s,e])=>{const A=F[s].P,B=F[e].P,n=A.length;let w=-Infinity;
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const ov=P=>P[i][2]+P[j][2]-Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]),m=Math.max(0,ov(A),ov(B));let pw=-Infinity,po=-Infinity,pt=0;
+      for(let k=s;k<=e;k++){const o=ov(F[k].P),x=o-m;if(x>pw){pw=x;po=o;pt=F[k].t}}if(pw>w)w=pw;
+      if(pw>1)out.breaks.push({pair:[i,j],t:Math.round(pt),overlap:Math.round(po*10)/10,keys:Math.round(m*10)/10,excess:Math.round(pw*10)/10})}
+    out.runs.push({from:Math.round(F[s].t),to:Math.round(F[e].t),worst:Math.round(w*100)/100});out.worst=out.worst==null?w:Math.max(out.worst,w)});
+  out.worst=out.worst==null?null:Math.round(out.worst*100)/100;return out}
+/* brief 01c item 3: a run with a press in it (no schedule to compare: the plan is checked by its own rules): no jump (a change with no
+   time between paints) and no snap; every run of motion 1.0 s or more, eased (20 px/s or less in the frames that leave and reach its keys),
+   at 400 px/s or less; rests of 0.3 s or more between runs; the overlap rule */
+function pressCheck(s){const bad=[];if(s.jumps.length)bad.push('jumps '+JSON.stringify(s.jumps));if(s.snaps.length)bad.push('snaps '+JSON.stringify(s.snaps));
+  s.runs.forEach((r,i)=>{if(!(r.ms>=1000-34))bad.push('run '+i+' moves '+r.ms+' ms');if(!(r.first<=20&&r.last<=20))bad.push('run '+i+' leaves or reaches its key at '+r.first+' / '+r.last+' px/s')});
+  if(!(s.peak<=400))bad.push('peak '+s.peak+' px/s');s.rests.forEach((t,i)=>{if(!(t>=300-34))bad.push('rest '+i+' '+t+' ms')});
+  if(!s.overlap||s.overlap.worst==null||!(s.overlap.worst<=1))bad.push('overlap rule: worst excess '+(s.overlap&&s.overlap.worst)+' px '+JSON.stringify(s.overlap&&s.overlap.breaks.slice(0,6)));return bad}
 /* a sampled regroup against its meta motion (segs, rest): one run per segment, each 1.0 s or more and within two frames of its schedule,
    peak 400 px/s or less, the speed at each key 20 px/s or less, the rests 0.3 s or more (two frames' tolerance) */
 function motionCheck(s,M){const bad=[];if(!M||!M.segs)return ['no motion reported'];
@@ -204,17 +237,29 @@ function motionCheck(s,M){const bad=[];if(!M||!M.segs)return ['no motion reporte
     if(!(r.first<=20&&r.last<=20))bad.push('segment '+i+' leaves or reaches its key at '+r.first+' / '+r.last+' px/s')});
   M.segs.forEach((g,i)=>{if(!(g.ms>=1000))bad.push('scheduled segment '+i+' '+g.ms+' ms')});
   if(!(s.peak<=400))bad.push('peak '+s.peak+' px/s');s.rests.forEach((t,i)=>{if(!(t>=300-34))bad.push('rest '+i+' '+t+' ms')});
-  if(M.segs.length>1&&M.rest!==300)bad.push('rest '+M.rest);return bad}
-/* a reported schedule (meta motion): n segments, key to key, each 1.0 s or more with its fastest atom at 400 px/s or less (π/2 × path ÷
-   duration, the sine ease's peak, recomputed), 0.3 s rests between, the total their sum */
+  if(M.segs.length>1&&M.rest!==300)bad.push('rest '+M.rest);
+  if(!s.overlap||s.overlap.worst==null||!(s.overlap.worst<=1))bad.push('overlap rule: worst excess '+(s.overlap&&s.overlap.worst)+' px '+JSON.stringify(s.overlap&&s.overlap.breaks.slice(0,6)));return bad}
+/* a reported schedule (meta motion): n segments, key to key, each 1.0 s or more with its fastest atom at 400 px/s or less (brief 01c: on a
+   curved path the reported peak, which is at least the longest path ÷ the duration; the sampled peak is checked by motionCheck), 0.3 s
+   rests between, the total their sum */
 function scheduleCheck(M,n){const bad=[];if(!M||!M.segs)return ['no schedule reported'];if(M.segs.length!==n)bad.push(M.segs.length+' segments, not '+n);let t=0;
   M.segs.forEach((g,i)=>{if(i)t+=M.rest;if(g.t0!==t)bad.push('segment '+i+' starts at '+g.t0);if(Math.abs(g.k1-g.k0)!==1)bad.push('segment '+i+' spans '+g.k0+' to '+g.k1);
-    if(!(g.ms>=1000))bad.push('segment '+i+' '+g.ms+' ms');const pk=Math.PI/2*g.path/g.ms*1000;if(!(pk<=400))bad.push('segment '+i+' peak '+pk.toFixed(1)+' px/s');t+=g.ms});
+    if(!(g.ms>=1000))bad.push('segment '+i+' '+g.ms+' ms');if(!(g.peak<=400&&g.peak>=g.path/g.ms*1000-.1))bad.push('segment '+i+' peak '+g.peak+' px/s, path '+g.path+' px in '+g.ms+' ms');t+=g.ms});
   if(n>1&&M.rest!==300)bad.push('rest '+M.rest);if(M.total!==t)bad.push('total '+M.total);return bad}
 /* WCAG contrast of two #rrggbb colors */
 const lumH=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const contrast=(a,b)=>{const x=lumH(a),y=lumH(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 
+/* brief 01c item 1: the item bank's s8 total mass (the reactants' 36.04 g, given in the question), checked here against the course's
+   atomic masses: 2 × H₂ + O₂ and 2 × H₂O, each to two decimals, both 36.04 */
+const S8_TOTAL=()=>{const r=p2(2*hund('H2')+hund('O2')),p=p2(2*hund('H2O'));if(r!=='36.04'||p!=='36.04')throw new Error('s8 total '+r+' / '+p);return r};
+/* the numbers the deck must not print (brief 01c item 1), each a molar mass or a molar-mass sum of the lesson's formulas, recomputed */
+const NO_NUMBERS=()=>{const m=f=>p2(hund(f)),L=['NaHCO3','C2H4O2','NaC2H3O2','CO2','H2O','H2O2','H2','O2'].map(m);
+  /* the sums: both sides of the baking soda equation; the item bank's r7 wrong sums (CO₂ or water left out); s8's wrong B (2 × 1 H₂ + O₂) */
+  const m2=a=>p2(a.reduce((x,f)=>x+hund(f),0));L.push(m2(['NaHCO3','C2H4O2']),m2(['NaC2H3O2','H2O']),m2(['NaC2H3O2','CO2']),m2(['H2','O2']));
+  /* and the brief's own list (the item bank's printed r7 sums among them) */
+  ['84.01','60.05','82.03','44.01','18.02','34.01','34.02','2.02','32.00','144.06','100.04','126.04'].forEach(x=>{if(!L.includes(x))L.push(x)});return L};
+const NO_TERMS=/(?<!\p{L})(?:mol|moles?)(?!\p{L})|molar|g\/mol|avogadro|6\.022/iu;   // letters on both sides by Unicode ("molécula" is a word of its own)
 /* the meta() facts of plan section 4, per stage: [animation, stage, meta => [name, pass, info]]; scratch-check.js asserts them on the
    bench, chem.js on every placed instance at the deck's own stages */
 const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -244,17 +289,24 @@ const STAGES=[
   ['rxnAtoms','vinegar/eqO',m=>{const O=['NaCH3COO','H2O','CO2'].map(f=>parse(f).O);return [`rxnAtoms vinegar/eqO: each product's O count ${O.join(', ')} and "${O.reduce((a,b)=>a+b)} O atoms"`,eq(m.ocount,O)&&m.ototal===O.reduce((a,b)=>a+b)&&has(m,O.reduce((a,b)=>a+b)+' O atoms'),m]}],
   ['rxnAtoms','count/2H2O',m=>{const b=[].concat(...(m.mols||[]).map(molCheck));const w=(m.mols||[])[0]||{};return [`rxnAtoms count/2H2O: two water molecules (the reading's H₂O, CCCBDB, under one rigid turn ${JSON.stringify(w.turn)}: O on top, the bisector vertical, the two H mirrored (${w.sym?w.sym.dl+' px, '+w.sym.da+'°':'?'}), still view ${JSON.stringify(w.view)}; ${w.minDisc} of every disc and ${w.minInk} of every symbol visible),`+' 2H₂O with "coefficient 2: two molecules" and "subscript 2: two H in each"; no atom count yet',(m.mols||[]).length===2&&m.mols.every(x=>x.key==='H2O')&&!b.length&&eq(m.big,['coefficient 2: two molecules','subscript 2: two H in each'])&&!m.atoms,b]}],
   ['rxnAtoms','count/atoms',m=>{const p=parse('H2O');return [`rxnAtoms count/atoms: "Atoms in 2H₂O": "H 2 × ${p.H} = ${2*p.H}", "O 2 × ${p.O} = ${2*p.O}"`,eq(m.atoms,[`H 2 × ${p.H} = ${2*p.H}`,`O 2 × ${p.O} = ${2*p.O}`])&&has(m,'Atoms in 2H₂O'),m.atoms]}],
-  ['rxnAtoms','count/moles',m=>['rxnAtoms count/moles: "2 H₂ molecules + 1 O₂ molecule → 2 H₂O molecules" and "2 mol H₂ + 1 mol O₂ → 2 mol H₂O" (the coefficients of 2H₂ + O₂ → 2H₂O)',eq(m.read,['2 H2 molecules + 1 O2 molecule → 2 H2O molecules','2 mol H2 + 1 mol O2 → 2 mol H2O'])&&eq(eqParse('2H2 + O2 -> 2H2O').L.concat(eqParse('2H2 + O2 -> 2H2O').R).map(t=>t.c),[2,1,2]),m.read]],
+  ['rxnAtoms','count/molecules',m=>{const c=eqParse('2H2 + O2 -> 2H2O').L.concat(eqParse('2H2 + O2 -> 2H2O').R).map(t=>t.c),r=`${c[0]} H₂ molecules + ${c[1]} O₂ molecule → ${c[2]} H₂O molecules`;
+    return [`rxnAtoms count/molecules (brief 01c item 1): "2H₂ + O₂ → 2H₂O" and "${r}" (its coefficients ${c.join(', ')}), nothing else`,eq(m.texts,[eqUni(eqParse('2H2 + O2 -> 2H2O')),r])&&eq(c,[2,1,2]),m.texts]}],
   rxScene('vinegar/start','vinegar','start',false),rxScene('vinegar/break','vinegar','break',false),rxScene('vinegar/move','vinegar','move',false),rxScene('vinegar/form','vinegar','form',true),
-  ['rxnAtoms','vinegar/mass',m=>{const R=['NaHCO3','CH3COOH'].map(f=>hund(f.replace('CH3COOH','C2H4O2'))),P=['NaCH3COO','H2O','CO2'].map(f=>hund(f.replace('NaCH3COO','NaC2H3O2'))),rs=R.map(p2).join(' + ')+' = '+sum(R)+' g',ps=P.map(p2).join(' + ')+' = '+sum(P)+' g';
-    return [`rxnAtoms vinegar/mass: "Mass of 1 mol of each (g)": "${rs}", "${ps}" (each addend the molar mass to two decimals; each sum from its printed addends; equal)`,eq(m.sums,[rs,ps])&&m.sums.every(sumOk)&&sum(R)===sum(P)&&has(m,'Mass of 1 mol of each (g)'),m.sums]}],
-  ['rxnAtoms','water/massgiven',m=>{const h=M2('H2'),o=M2('O2'),rs=`2 × ${h} + ${o} = ${p2(2*toH(h)+toH(o))} g`;return [`rxnAtoms water/massgiven (check subject): "${rs}", "Product ? g"; no 3D, the product's mass not shown`,eq(m.sums,[rs,'? g'])&&sumOk(rs)&&!m.scene&&!(m.texts||[]).some(t=>/= 36\.04 g$/.test(t)&&t.startsWith('2 × '+M2('H2O'))),m.sums]}],
-  ['rxnAtoms','water/mass',m=>{const w=M2('H2O'),ps=`2 × ${w} = ${p2(2*toH(w))} g`;return [`rxnAtoms water/mass: "${ps}", equal to the reactants' 36.04 g`,m.sums[1]===ps&&sumOk(ps)&&sumOk(m.sums[0])&&p2(2*toH(w))===p2(2*toH(M2('H2'))+toH(M2('O2'))),m.sums]}],
+  /* brief 01c item 1: the masses without molar masses. vinegar/mass: the equation, its tally and the sealed jar's readings (slide 9's
+     constants, change 0.00) with the status badge; water/massgiven and water/mass: the item bank's s8 total masses (36.04 g given; the
+     product's the same, every atom in water), recomputed here from the course's atomic masses as 2 × H₂ + O₂ and as 2 × H₂O */
+  ['rxnAtoms','vinegar/mass',m=>{const E=eqParse('NaHCO3 + CH3COOH -> NaCH3COO + H2O + CO2'),T=tally(E,TORD.vinegar),rd=['before '+BAL.jar[0]+' g','after '+BAL.jar[1]+' g'];
+    return [`rxnAtoms vinegar/mass: "${eqUni(E)}", the tally ${T.map(r=>r.s+' '+r.l+' | '+r.r+' '+r.mark).join(', ')}, "Balance reading, sealed jar" with "${rd.join('", "')}" (change ${change('jar')}) and the badge "simulated readings"; no 3D`,
+      has(m,eqUni(E))&&tallyEq(m.tally,T)&&eq(m.tallyDrawn,T.map(r=>r.l+' | '+r.r))&&T.every(r=>r.mark==='=')&&eq(m.readings,rd)&&has(m,rd[0])&&has(m,rd[1])&&change('jar')==='0.00'&&m.massLabel==='Balance reading, sealed jar'&&has(m,'Balance reading, sealed jar')&&has(m,'simulated readings')&&m.tag===true&&!m.scene,m]}],
+  ['rxnAtoms','water/massgiven',m=>{const g=S8_TOTAL();return [`rxnAtoms water/massgiven (check subject): "2H₂ + O₂ → 2H₂O", "Total mass": "Reactants ${g} g", "Product ? g"; no 3D, no tally, the product's mass not shown`,
+      eq(m.texts,['2H₂ + O₂ → 2H₂O','Total mass','Reactants',g+' g','Product','? g'])&&eq(m.masses,[g+' g','? g'])&&!m.scene&&!(m.tallyDrawn||[]).length,m]}],
+  ['rxnAtoms','water/mass',m=>{const g=S8_TOTAL(),T=tally('2H2 + O2 -> 2H2O',['H','O']);return [`rxnAtoms water/mass: "Reactants ${g} g", "Product ${g} g" (${g} = ${g}: the course's masses give 2 × H₂ + O₂ = ${p2(2*hund('H2')+hund('O2'))} and 2 × H₂O = ${p2(2*hund('H2O'))}), then the tally ${T.map(r=>r.s+' '+r.l+' | '+r.r+' '+r.mark).join(', ')}`,
+      eq(m.texts,['2H₂ + O₂ → 2H₂O','Total mass','Reactants',g+' g','Product',g+' g','Atoms (left | right)','H','4 | 4','=','O','2 | 2','='])&&eq(m.masses,[g+' g',g+' g'])&&tallyEq(m.tally,T)&&eq(m.tallyDrawn,['4 | 4','2 | 2'])&&!m.scene,m]}],
   ['rxnAtoms','pair/models',m=>{const b=[].concat(...(m.mols||[]).map(molCheck));const ms=m.mols||[],w=ms[0]||{},h=ms[2]||{};return [`rxnAtoms pair/models: two H₂O and one H₂O₂ (the reading's, CCCBDB, each under one rigid turn: water's O on top with the two H mirrored (${w.sym?w.sym.dl+' px, '+w.sym.da+'°':'?'} over ${w.angles} views), both at pitch 0 from the three-quarter still view ${JSON.stringify(w.view)}, rocking ${w.rock?'±'+w.rock.a+'°':'(held)'} about the front view; smallest visible disc ${ms.map(x=>x.minDisc).join(', ')}, symbol ink ${ms.map(x=>x.minInk).join(', ')}), labels "2H₂O" and "H₂O₂"; mode ${m.mode}`,(m.mols||[]).map(x=>x.key).join()==='H2O,H2O,H2O2'&&!b.length&&/turn|rock|hold/.test(m.mode)&&has(m,'2H₂O')&&has(m,'H₂O₂'),b.length?b:m.mode]}],
   ['rxnAtoms','pair/oxygen',m=>{const c=f=>Object.entries(parse(f)).map(([s,n])=>n+' '+s).join(', ');const W=Object.fromEntries(Object.entries(parse('H2O')).map(([s,n])=>[s,2*n]));
-    return [`rxnAtoms pair/oxygen: "2H₂O · water" ${W.H} H, ${W.O} O, ${M2('H2O')} g/mol; "H₂O₂ · hydrogen peroxide" ${c('H2O2')}, ${M2('H2O2')} g/mol; no sentence on the canvas (the band caption "Both have 2 O atoms. Only one is water." is its only copy; review 01 F1)`,
-      has(m,'2H₂O · water')&&has(m,`${W.H} H, ${W.O} O`)&&has(m,M2('H2O')+' g/mol')&&has(m,'H₂O₂ · hydrogen peroxide')&&has(m,'2 H, 2 O')&&parse('H2O2').H===2&&parse('H2O2').O===2&&has(m,M2('H2O2')+' g/mol')
-      &&!(m.texts||[]).some(t=>/Both have|Only one is water/.test(t))&&(m.mols||[]).map(x=>x.key).join()==='H2O,H2O,H2O2',m.texts]}],
+    return [`rxnAtoms pair/oxygen: "2H₂O · water" with "${W.H} H, ${W.O} O" and "H₂O₂ · hydrogen peroxide" with "${c('H2O2')}", each label line with its count chip only (brief 01c item 1: no mass chip); no sentence on the canvas (the band caption "Both have 2 O atoms. Only one is water." is its only copy; review 01 F1)`,
+      (m.texts||[]).filter(t=>!/^2H₂O$|^H₂O₂$/.test(t)).join('|')===['2H₂O · water',`${W.H} H, ${W.O} O`,'H₂O₂ · hydrogen peroxide',c('H2O2')].join('|')&&parse('H2O2').H===2&&parse('H2O2').O===2
+      &&!(m.texts||[]).some(t=>/Both have|Only one is water|g\/mol/.test(t))&&(m.mols||[]).map(x=>x.key).join()==='H2O,H2O,H2O2',m.texts]}],
   ['rxnAtoms','pair/student',m=>{const T=tally('H2 + O2 -> H2O2',['H','O']);return [`rxnAtoms pair/student (check subject): "H₂ + O₂ → H₂O₂" with ${T.map(r=>r.s+' '+r.l+'|'+r.r+' '+r.mark).join(', ')}; no verdict, nothing struck, no models`,
       m.texts.includes(eqUni(eqParse('H2 + O2 -> H2O2')))&&!m.struck&&!m.mols&&!m.texts.some(t=>/peroxide|changed|2H₂O/.test(t))&&T.every(r=>r.mark==='='),m.texts]}],
   ['rxnAtoms','pair/fixed',m=>['rxnAtoms pair/fixed: "H₂O₂" struck with "subscript changed: hydrogen peroxide", then "2H₂ + O₂ → 2H₂O" (H 4|4, O 2|2, balanced)',m.struck==='H₂O₂'&&has(m,'subscript changed: hydrogen peroxide')&&has(m,eqUni(eqParse('2H2 + O2 -> 2H2O')))&&balanced('2H2 + O2 -> 2H2O',['H','O']),m.texts]],
@@ -298,5 +350,5 @@ const STAGES=[
     if(m.eq!==eqUni(E))e.push('equation '+m.eq);if(!tallyEq(m.tally,T))e.push('tally');if(!m.balanced||!m.lowest)e.push('not balanced in lowest terms');
     if(!/three eased segments/.test(m.glide||''))e.push('glide');if(key==='form')e.push(...scheduleCheck(m.motion,3));return e})),
 ];
-module.exports={scheduleCheck,bagCheck,motionRun,motionStats,motionCheck,mirror,molSym,MODEL_TURN,AM,parse,molar,M2,hund,p2,toH,sumOk,eqParse,eqUni,tally,balanced,lowest,uni,MOLS,IONS,RX,radius,px,SCN,READING_VIEW,place,proj,sceneWant,sceneCheck,gapOf,molCheck,
+module.exports={FLOOR_EXC,FLOOR,floorOf,floorFails,overlapRule,pressCheck,S8_TOTAL,NO_NUMBERS,NO_TERMS,scheduleCheck,bagCheck,motionRun,motionStats,motionCheck,mirror,molSym,MODEL_TURN,AM,parse,molar,M2,hund,p2,toH,sumOk,eqParse,eqUni,tally,balanced,lowest,uni,MOLS,IONS,RX,radius,px,SCN,READING_VIEW,place,proj,sceneWant,sceneCheck,gapOf,molCheck,
   BAL,change,PANEL61,contrast,STAGES,eq,KEYS};

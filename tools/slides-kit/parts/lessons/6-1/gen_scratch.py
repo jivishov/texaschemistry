@@ -8,7 +8,7 @@ import os
 ORDER = [
     ('brickToys', ['toys', 'apart', 'rebuild', 'drop', 'back']),
     ('rxnAtoms', ['water/start', 'water/break', 'water/move', 'water/form', 'water/parts', 'vinegar/eq', 'vinegar/eqparts', 'vinegar/eqO',
-                  'count/2H2O', 'count/atoms', 'count/moles', 'vinegar/start', 'vinegar/break', 'vinegar/move', 'vinegar/form', 'vinegar/mass',
+                  'count/2H2O', 'count/atoms', 'count/molecules', 'vinegar/start', 'vinegar/break', 'vinegar/move', 'vinegar/form', 'vinegar/mass',
                   'water/massgiven', 'water/mass', 'pair/models', 'pair/oxygen', 'pair/student', 'pair/fixed']),
     ('balanceCups', ['open/start', 'open/fizz', 'jar/start', 'jar/fizz', 'both', 'both/gas', 'bag/start', 'bag/swell', 'bag/buoy']),
     ('balBench', ['methane/skeleton', 'methane/C', 'methane/H', 'methane/O', 'methane/check', 'propane/skeleton', 'propane/last', 'propane/C',
@@ -21,7 +21,7 @@ ORDER = [
 # side = beside the side column; bothN = band, then the side column on frame 1; ex = t-example w58 (slide 19)
 ROOM = {'brickToys': 'hook',
         'water/start': 'b2', 'water/break': 'b2', 'water/move': 'b2', 'water/form': 'b2', 'water/parts': 'both2', 'vinegar/eq': 'side',
-        'vinegar/eqparts': 'side', 'vinegar/eqO': 'side', 'count/2H2O': 'b2', 'count/atoms': 'b2', 'count/moles': 'both2',
+        'vinegar/eqparts': 'side', 'vinegar/eqO': 'side', 'count/2H2O': 'b2', 'count/atoms': 'b2', 'count/molecules': 'both2',
         'vinegar/start': 'b2', 'vinegar/break': 'b2', 'vinegar/move': 'b2', 'vinegar/form': 'b2', 'vinegar/mass': 'both2',
         'water/massgiven': 'side', 'water/mass': 'side', 'pair/models': 'b1', 'pair/oxygen': 'both1', 'pair/student': 'side', 'pair/fixed': 'side',
         'open/start': 'b2', 'open/fizz': 'b2', 'jar/start': 'b2', 'jar/fizz': 'b2', 'both': 'side', 'both/gas': 'side', 'bag/start': 'b2',
