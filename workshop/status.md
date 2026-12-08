@@ -1,3 +1,3 @@
-turn: implementer
-step: 01d
-waiting_for: reports/01d-fixes-6-1.md (brief 01d: slide 8's rule card wording, the slide 9 mention in the registry, slide 8 frame 4's molecules; in-session agent, high effort)
+turn: teacher
+step: 02
+waiting_for: the teacher's remarks on the accepted deck 6.1 (reviews/01d-fixes-6-1.md) and the go for step 02, the final step (blueprint numbers, dark theme and zoom matrix, kit README, handoff-6-1.md, FINAL.md)

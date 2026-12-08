@@ -32,7 +32,22 @@ All four items of brief 01d are met:
    - each group is centred under its term's centre on the reading line;
    - the `count/molecules` row asserts one model per particle from the coefficients, `molCheck` on each (85% of every disc, every symbol whole, the waters' mirror rule), the one scale and the placement under the terms. In the side column it asserts no model;
    - the zoom unit "the molecules" is required on frame 4 and refused on frame 5.
-8. **Audits re-run here:** PENDING.
+8. **Audits re-run here** (light theme, full suite, matrix off, 813 s), the same as the report:
+
+   | Audit | Result |
+   |---|---|
+   | walk | 188 states, max empty 24% (s13f8; the report 25%, the layout audit 25%) |
+   | back | 188 forward, 188 back |
+   | fonts, keys (48), print, render3d, extras, supgap (186) | PASS |
+   | readability | PASS (slide 8's rule card: grade 7) |
+   | chem | PASS, 306 checks |
+   | timing | 44.5 / 45.0 min |
+   | zoom | 775 states over 188 frames, min fill 62% |
+   | click | 11 checks, 3 Predict-now questions, 55 assertions |
+   | layout | 0 overlaps, 0 clipped, 28 option lists (22 stacked, 6 in one row); 49 sphere scenes with live moments (44 in 01c; slide 8 frame 4 adds five models) |
+   | xcheck | 65 of 82. The 17 failures are 01c's 18 minus `6.1 s11 mentions slide 9`, which now passes: the old-blueprint rows step 02 writes |
+
+   16 of 17 pass.
 9. **Frames and sheets opened:**
    - slide 8 frame 4: the equation, the reading line in the particles color (`--e`), and under it two upright H₂, one upright O₂ and two waters with the O on top;
    - slide 8 frame 5: the two text lines beside the new rule card, which wraps to four lines with nothing clipped;
