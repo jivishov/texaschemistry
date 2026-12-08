@@ -150,8 +150,9 @@ const STAGES=[
   ['rxnAtoms','water/mass',m=>{const w=M2('H2O'),ps=`2 × ${w} = ${p2(2*toH(w))} g`;return [`rxnAtoms water/mass: "${ps}", equal to the reactants' 36.04 g`,m.sums[1]===ps&&sumOk(ps)&&sumOk(m.sums[0])&&p2(2*toH(w))===p2(2*toH(M2('H2'))+toH(M2('O2'))),m.sums]}],
   ['rxnAtoms','pair/models',m=>{const b=[].concat(...(m.mols||[]).map(molCheck));return [`rxnAtoms pair/models: two H₂O and one H₂O₂ (the reading's, CCCBDB), labels "2H₂O" and "H₂O₂"; mode ${m.mode}`,(m.mols||[]).map(x=>x.key).join()==='H2O,H2O,H2O2'&&!b.length&&/turn|rock|hold/.test(m.mode)&&has(m,'2H₂O')&&has(m,'H₂O₂'),b.length?b:m.mode]}],
   ['rxnAtoms','pair/oxygen',m=>{const c=f=>Object.entries(parse(f)).map(([s,n])=>n+' '+s).join(', ');const W=Object.fromEntries(Object.entries(parse('H2O')).map(([s,n])=>[s,2*n]));
-    return [`rxnAtoms pair/oxygen: "2H₂O · water" ${W.H} H, ${W.O} O, ${M2('H2O')} g/mol; "H₂O₂ · hydrogen peroxide" ${c('H2O2')}, ${M2('H2O2')} g/mol; "Both have 2 O atoms. Only one is water."`,
-      has(m,'2H₂O · water')&&has(m,`${W.H} H, ${W.O} O`)&&has(m,M2('H2O')+' g/mol')&&has(m,'H₂O₂ · hydrogen peroxide')&&has(m,'2 H, 2 O')&&parse('H2O2').H===2&&parse('H2O2').O===2&&has(m,M2('H2O2')+' g/mol')&&has(m,'Both have 2 O atoms. Only one is water.'),m.texts]}],
+    return [`rxnAtoms pair/oxygen: "2H₂O · water" ${W.H} H, ${W.O} O, ${M2('H2O')} g/mol; "H₂O₂ · hydrogen peroxide" ${c('H2O2')}, ${M2('H2O2')} g/mol; no sentence on the canvas (the band caption "Both have 2 O atoms. Only one is water." is its only copy; review 01 F1)`,
+      has(m,'2H₂O · water')&&has(m,`${W.H} H, ${W.O} O`)&&has(m,M2('H2O')+' g/mol')&&has(m,'H₂O₂ · hydrogen peroxide')&&has(m,'2 H, 2 O')&&parse('H2O2').H===2&&parse('H2O2').O===2&&has(m,M2('H2O2')+' g/mol')
+      &&!(m.texts||[]).some(t=>/Both have|Only one is water/.test(t))&&(m.mols||[]).map(x=>x.key).join()==='H2O,H2O,H2O2',m.texts]}],
   ['rxnAtoms','pair/student',m=>{const T=tally('H2 + O2 -> H2O2',['H','O']);return [`rxnAtoms pair/student (check subject): "H₂ + O₂ → H₂O₂" with ${T.map(r=>r.s+' '+r.l+'|'+r.r+' '+r.mark).join(', ')}; no verdict, nothing struck, no models`,
       m.texts.includes(eqUni(eqParse('H2 + O2 -> H2O2')))&&!m.struck&&!m.mols&&!m.texts.some(t=>/peroxide|changed|2H₂O/.test(t))&&T.every(r=>r.mark==='='),m.texts]}],
   ['rxnAtoms','pair/fixed',m=>['rxnAtoms pair/fixed: "H₂O₂" struck with "subscript changed: hydrogen peroxide", then "2H₂ + O₂ → 2H₂O" (H 4|4, O 2|2, balanced)',m.struck==='H₂O₂'&&has(m,'subscript changed: hydrogen peroxide')&&has(m,eqUni(eqParse('2H2 + O2 -> 2H2O')))&&balanced('2H2 + O2 -> 2H2O',['H','O']),m.texts]],
@@ -182,7 +183,8 @@ const STAGES=[
   bench('peroxide/balanced','2H2O2 -> 2H2O + O2',['H','O'],null,{}),
   bench('nitride/skeleton','Mg + N2 -> Mg3N2',['N','Mg'],null,{}),
   bench('nitride/balanced','3Mg + N2 -> Mg3N2',['N','Mg'],null,{pulse:['L0']}),
-  ['wordsToEq','sodium/words',m=>['wordsToEq sodium/words: "sodium + water → sodium hydroxide + hydrogen" with "Na: a metal, single atoms" and "hydrogen gas: H₂"; no equation',m.words==='sodium + water → sodium hydroxide + hydrogen'&&eq(m.chips,['Na: a metal, single atoms','hydrogen gas: H₂'])&&!m.eq,m]],
+  ['wordsToEq','sodium/words',m=>['wordsToEq sodium/words: "sodium + water → sodium hydroxide + hydrogen" with "Na: a metal, single atoms" and "hydrogen: a gas"; no equation; no "H₂" drawn (slide 17 asks for it next; review 01 F2)',
+    m.words==='sodium + water → sodium hydroxide + hydrogen'&&eq(m.chips,['Na: a metal, single atoms','hydrogen: a gas'])&&!m.eq&&Array.isArray(m.texts)&&m.texts.length>0&&!m.texts.some(t=>/H₂|H2(?!O)/.test(t)),m]],
   ...[['sodium/skeleton','Na + H2O -> NaOH + H2',['Na','H','O']],['sodium/balanced','2Na + 2H2O -> 2NaOH + H2',['Na','H','O']],['HCl/balanced','H2 + Cl2 -> 2HCl',['H','Cl']],
       ['mgo/skeleton','Mg + O2 -> MgO',['Mg','O']],['al/balanced','4Al + 3O2 -> 2Al2O3',['Al','O']]].map(([st,e,o])=>['wordsToEq',st,m=>{const E=eqParse(e),T=tally(E,o);
     return [`wordsToEq ${st}: ${eqUni(E)}; ${T.map(r=>r.s+' '+r.l+'|'+r.r+' '+r.mark).join(', ')}; ${balanced(E,o)?'balanced, '+(lowest(E)?'lowest terms':'not lowest'):'not balanced'}`,m.eq===eqUni(E)&&eq(m.coefficients,E.L.concat(E.R).map(t=>t.c))&&tallyEq(m.tally,T)&&m.balanced===balanced(E,o)&&m.lowest===lowest(E)&&!m.subject,m]}]),

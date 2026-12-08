@@ -104,6 +104,8 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   ok('slide 9: the prediction asks where the 0.52 g went ("Predict: where could the 0.52 g have gone?"), before the jar',PT['s09-p2']==='Predict: where could the 0.52 g have gone?',PT['s09-p2']);
   /* 7. the check frames show their subjects, the answer frames their answers; no check frame shows its answer (canvas cv, slide tx); no
      frame before the check shows the answer (pre, tx unless given: slide 12 teaches "H₂O₂ is hydrogen peroxide" before its check) */
+  /* the right letter of each check (brief 01a item 6, the teacher's answer to review 01 Q1: vary the letters) */
+  const RIGHT={s06:'B',s07:'C',s08:'C',s09:'B',s10:'A',s11:'C',s12:'B',s15:'A',s16:'C',s17:'B',s18:'A'};
   const CK={s06:['vinegar/eq','vinegar/eqparts',/^(reactants|products)/,/NaCH₃COO, H₂O and CO₂|right of the arrow is made/],s08:['vinegar/eq','vinegar/eqO',/O atoms|^5$/,/5 O atoms|NaCH₃COO 2/],
     s09:['both','both/gas',/carbon dioxide|leaves|stays/,/carbon dioxide|escap|left the cup|into the room/i],s10:['bag/swell','bag/buoy',/air pushes|buoyancy/,/pushes up|buoyancy|no mass was lost/i],
     s11:['water/massgiven','water/mass',/2 × 18\.02|18\.02 = /,/2 × 18\.02|18\.02 = 36\.04/],s12:['pair/student','pair/fixed',/peroxide|changed|2H₂ \+ O₂ → 2H₂O/,/hydrogen peroxide|2H₂ \+ O₂ → 2H₂O/,/subscript changed|2H₂ \+ O₂ → 2H₂O/],
@@ -119,26 +121,99 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   Object.entries(CK).forEach(([sid,[q,a,cv,tx,pre]])=>{const c=cf[sid];pre=pre||tx;
     ok(`slide ${+sid.slice(1)} check frame ${c.q.f}: the animation at "${q}" (its subject), the answer line hidden, no option marked, no answer on the canvas (${cv.source}) or elsewhere on the slide (${tx.source})`,
       c.q.checkShown&&c.q.stage===q&&!c.q.ans&&!c.q.marked.length&&!c.q.labels.some(l=>cv.test(l))&&!tx.test(c.q.text),{stage:c.q.stage,ans:c.q.ans,marked:c.q.marked,hit:c.q.labels.filter(l=>cv.test(l)).concat((c.q.text.match(tx)||[]).slice(0,1))});
-    ok(`slide ${+sid.slice(1)} answer frame ${c.a.f}: the animation at "${a}", the answer line shown, option A marked right`,c.a.stage===a&&c.a.ans&&c.a.marked.some(x=>/-a opt right/.test(x)),{stage:c.a.stage,ans:c.a.ans,marked:c.a.marked});
+    ok(`slide ${+sid.slice(1)} answer frame ${c.a.f}: the animation at "${a}", the answer line shown, option ${RIGHT[sid]} marked right`,c.a.stage===a&&c.a.ans&&c.a.marked.some(x=>new RegExp('-'+RIGHT[sid].toLowerCase()+' opt right').test(x))&&c.a.marked.length===1,{stage:c.a.stage,ans:c.a.ans,marked:c.a.marked});
     ok(`slide ${+sid.slice(1)}: no frame before the check shows the answer line or a marked option, or the answer on the slide (${pre.source})`,c.before.every(b=>!b.ans&&!b.marked.length&&!pre.test(b.text)),c.before.filter(b=>b.ans||b.marked.length||pre.test(b.text)).map(b=>b.f))});
   {const c=cf.s07,S7=await page.evaluate(()=>(document.getElementById('s07-s')||{textContent:''}).textContent.replace(/\s+/g,' ').trim());
-    ok(`slide 7 by text: the (s) card is "Mg(s), magnesium ribbon" (plan item 17); no frame before the check (frame ${c.q.f}) shows "NaHCO₃(s)" or the answer line; the answer frame shows the answer line with A marked right`,
-      /Mg\(s\), magnesium ribbon/.test(S7)&&c.before.every(b=>!/NaHCO₃\(s\)|powder is a solid/.test(b.text)&&!b.ans&&!b.marked.length)&&c.q.checkShown&&!c.q.ans&&!c.q.marked.length&&!/powder is a solid/.test(c.q.text)&&c.a.ans&&c.a.marked.some(x=>/-a opt right/.test(x)),{S7,before:c.before.filter(b=>/NaHCO₃\(s\)/.test(b.text)).map(b=>b.f)})}
+    ok(`slide 7 by text: the (s) card is "Mg(s), magnesium ribbon" (plan item 17); no frame before the check (frame ${c.q.f}) shows "NaHCO₃(s)" or the answer line; the answer frame shows the answer line with C marked right`,
+      /Mg\(s\), magnesium ribbon/.test(S7)&&c.before.every(b=>!/NaHCO₃\(s\)|powder is a solid/.test(b.text)&&!b.ans&&!b.marked.length)&&c.q.checkShown&&!c.q.ans&&!c.q.marked.length&&!/powder is a solid/.test(c.q.text)&&c.a.ans&&c.a.marked.some(x=>/s07-c opt right/.test(x)),{S7,before:c.before.filter(b=>/NaHCO₃\(s\)/.test(b.text)).map(b=>b.f)})}
+  /* 7a. brief 01a items 1 and 2, on every frame of the deck: the visible DOM text of the current slide (leaf blocks, subscripts as
+     subscript characters; notes, scripts and icons left out) and the visible canvas text of its animations (the painter's instrumented
+     labels and its meta() texts). No sentence of six words or more appears twice (review 01 F1); on a frame whose band or card asks a
+     prediction, no visible text outside the prompt states that prediction's answer (review 01 F2) */
+  const VT=await page.evaluate(()=>{const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';const sub='₀₁₂₃₄₅₆₇₈₉';
+    const X=e=>{const c=e.cloneNode(true);c.querySelectorAll('sub').forEach(s=>s.replaceWith(s.textContent.replace(/\d/g,d=>sub[d])));c.querySelectorAll('svg,script').forEach(x=>x.remove());return c.textContent.replace(/[\s ]+/g,' ').trim()};
+    const uniF=s=>String(s).replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+d.replace(/\d/g,x=>sub[x]));
+    const out=[];Deck.slides.forEach((S,s)=>S.frames.forEach((fr,f)=>{Deck.go(s,f);
+      const leaves=[...S.el.querySelectorAll('h2,p,li,td,th,.chip')].filter(e=>!e.closest('.notes')&&!e.querySelector('p,li,td,th')&&vis(e));
+      const pr=[...S.el.querySelectorAll('.body .caprow, .body .card, .body p.line')].filter(e=>vis(e)&&/^Predict(?! now)/.test(X(e)));
+      const hosts=[...S.el.querySelectorAll('.sim[data-sim]')].filter(vis);
+      const labels=hosts.flatMap(h=>(h.__boxes||{labels:[]}).labels.map(l=>l.text)),texts=hosts.flatMap(h=>(Deck.sims[h.id].meta().texts||[]).map(uniF));
+      out.push({sid:S.id,s:s+1,f,dom:leaves.map(X).filter(Boolean),outside:leaves.filter(e=>!pr.some(p=>p.contains(e))).map(X).filter(Boolean),labels,texts,prompt:pr.map(X)})}));return out});
+  /* a "sentence" is each sentence of a text (split after . ? !) and also each whole text item (a leaf block or a canvas label), so that a
+     caption of short sentences ("Both have 2 O atoms. Only one is water.": 5 and 4 words, 9 in all) counts too; six words or more */
+  const words=x=>x.split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).length,norm=x=>x.replace(/[.?!:;,]+$/,'').trim().toLowerCase();
+  const sents=t=>t.split(/(?<=[.?!])\s+/).map(norm).filter(x=>words(x)>=6);
+  const dups=[];VT.forEach(v=>{const seen={},items={};[...v.dom,...v.labels].forEach(t=>{sents(t).forEach(k=>{seen[k]=(seen[k]||0)+1});if(words(t)>=6){const k=norm(t);items[k]=(items[k]||0)+1}});
+    Object.entries(seen).filter(([,n])=>n>1).forEach(([k,n])=>dups.push(`slide ${v.s} frame ${v.f}: sentence "${k}" ×${n}`));
+    Object.entries(items).filter(([,n])=>n>1).forEach(([k,n])=>dups.push(`slide ${v.s} frame ${v.f}: text "${k}" ×${n}`))});
+  ok(`brief 01a item 1: on every frame of the deck (${VT.length} frames checked), no sentence of six words or more appears twice among the visible DOM text and the visible canvas text of the current slide (slide 12 frame 2: "Both have 2 O atoms. Only one is water." once, in the band)`,
+    VT.length===189&&!dups.length&&(()=>{const v=VT.find(x=>x.sid==='s12'&&x.f===2);return v&&v.dom.filter(t=>t==='Both have 2 O atoms. Only one is water.').length===1&&!v.labels.some(t=>/Both have|Only one is water/.test(t))})(),dups);
+  /* each prediction frame and the strings that would answer it (case ignored); slide 17 frame 3: "H₂" (the f0 rule card that lists H₂ is not on screen there) */
+  const PF={'s02:1':['stays level','still level','Still 4 white','Still 2 red'],'s02:4':['rises','left the pan','falls'],'s06:1':['None is made or lost','4 | 4','still 4 hydrogen','no atom is lost'],
+    's07:1':['(aq)','aqueous'],'s08:0':['two molecules','2 × 2 = 4','4 H'],'s09:2':['carbon dioxide','escap','left the cup','into the room'],'s10:1':['25.86','buoyancy','pushes up','falls'],
+    's11:1':['from the baking soda','C–O bond of HCO₃','baking soda\'s carbon'],'s11:6':['144.06','Mass of 1 mol'],'s12:0':['hydrogen peroxide','new substance','34.01'],
+    's15:2':['C: 1 on each side','Already balanced','carbon first'],'s16:1':['2AgNO₃'],'s16:4':['N₂ + 3H₂ → 2NH₃','divides by 2','share no factor'],'s17:3':['H₂'],'s18:1':['2MgO','two MgO','2Mg + O₂']};
+  const PV=VT.filter(v=>v.prompt.length),pkeys=PV.map(v=>v.sid+':'+v.f);
+  const phits=PV.map(v=>{const hay=[...v.outside,...v.labels,...v.texts].map(t=>t.toLowerCase());return {k:v.sid+':'+v.f,hits:(PF[v.sid+':'+v.f]||[]).filter(x=>hay.some(t=>t.includes(x.toLowerCase())))}}).filter(x=>x.hits.length);
+  ok(`brief 01a item 2: on each of the ${PV.length} prediction frames (${PV.map(v=>'slide '+v.s+' f'+v.f).join(', ')}) no visible DOM or canvas text outside the prompt states its answer (${Object.values(PF).flat().length} forbidden strings; slide 17 f3: "H₂")`,
+    eq(pkeys.slice().sort(),Object.keys(PF).sort())&&!phits.length&&PF['s17:3'].includes('H₂'),{missing:Object.keys(PF).filter(k=>!pkeys.includes(k)),unlisted:pkeys.filter(k=>!PF[k]),hits:phits});
+  ok('brief 01a item 2: slide 17 frame 2 shows the chips "Na: a metal, single atoms" and "hydrogen: a gas"; frame 4\'s step line is "Hydrogen gas is H₂. Now H is 2 on the left, 3 on the right."',
+    (()=>{const a=VT.find(v=>v.sid==='s17'&&v.f===2),b=VT.find(v=>v.sid==='s17'&&v.f===4);return a&&b&&a.labels.includes('Na: a metal, single atoms')&&a.labels.includes('hydrogen: a gas')&&!a.labels.some(t=>/H₂/.test(t))
+      &&b.dom.includes('Hydrogen gas is H₂. Now H is 2 on the left, 3 on the right.')})(),VT.filter(v=>v.sid==='s17'&&v.f>=2&&v.f<=4).map(v=>({f:v.f,labels:v.labels.slice(0,6)})));
+  /* brief 01a items 3 to 5: the icons and the labels */
+  const ICO=await page.evaluate(()=>{const sym=[...document.querySelectorAll('svg symbol')];Deck.go(4,1);const u=[...document.querySelectorAll('#s05 svg use')].find(u=>u.getAttribute('href')==='#ic-coef'),sv=u&&u.closest('svg'),R=sv&&sv.getBoundingClientRect();
+    const t=document.getElementById('ic-coef');let box=null;if(sv){const ns='http://www.w3.org/2000/svg',c=document.createElementNS(ns,'svg');c.setAttribute('viewBox','0 0 100 100');c.style.cssText=`position:fixed;left:0;top:0;width:${R.width}px;height:${R.height}px`;
+      t.querySelectorAll('text').forEach(e=>c.appendChild(e.cloneNode(true)));document.body.appendChild(c);box=[...c.querySelectorAll('text')].map(e=>{const b=e.getBBox();return {t:e.textContent,px:+e.getAttribute('font-size')*R.width/100,x0:b.x,x1:b.x+b.width,y0:b.y,y1:b.y+b.height}});c.remove()}
+    return {n:sym.length,tl:sym.filter(s=>s.querySelector('[textLength],[lengthAdjust]')).map(s=>s.id),coef:box,shown:!!sv&&sv.getClientRects().length>0,
+      aria:[...document.querySelectorAll('.slide [aria-label]')].map(e=>e.getAttribute('aria-label')),dl:[...document.querySelectorAll('.slide [data-label]')].map(e=>e.dataset.label),
+      c1:(()=>{const c=document.getElementById('s12-c1');return c?[c.querySelector('.tag').textContent,c.querySelector('p:not(.tag)').textContent.replace(/\s+/g,' '),c.dataset.label]:null})()}});
+  ok(`brief 01a item 3: no textLength or lengthAdjust in any sprite symbol (${ICO.n} symbols)`,ICO.n>0&&!ICO.tl.length,ICO.tl);
+  ok(`brief 01a item 3: the "coefficient" icon (slide 5 f1) reads "2H₂O" with a letter O at its natural width, every glyph box inside the 100-unit box, each text ${ICO.coef?ICO.coef.map(x=>x.px.toFixed(1)).join(', '):'?'} px on screen (34 or more)`,
+    ICO.shown&&ICO.coef&&ICO.coef.map(x=>x.t).join('')==='2H2O'&&ICO.coef.every(x=>x.x0>=0&&x.x1<=100&&x.y0>=0&&x.y1<=100&&x.px>=34),ICO.coef);
+  ok('brief 01a item 4: slide 12 f3\'s card label is "Safety" over "H₂O₂ is hydrogen peroxide, a bleach. Never swallow it."',ICO.c1&&ICO.c1[0]==='Safety'&&ICO.c1[1]==='H2O2 is hydrogen peroxide, a bleach. Never swallow it.',ICO.c1);
+  const ZU=await page.evaluate(()=>{const out=[];Deck.slides.forEach((S,s)=>S.frames.forEach((fr,f)=>{Deck.go(s,f);[...S.el.querySelectorAll('.sim[data-sim]')].forEach(h=>{const m=Deck.sims[h.id];if(m.units)(m.units()||[]).forEach(u=>out.push({s:s+1,f,l:u.label||''}))})}));return out});
+  const plainF=/(?:^|[^A-Za-z/])(?:\d?(?:[A-Z][a-z]?|\))+\d)/,zplain=[...new Set(ZU.filter(u=>plainF.test(u.l)).map(u=>u.l))],aplain=ICO.aria.concat(ICO.dl).filter(t=>plainF.test(t));
+  ok(`brief 01a item 5: every zoom-unit label (${new Set(ZU.map(u=>u.l)).size} distinct over ${ZU.length} on every frame) and every aria-label and data-label (${ICO.aria.length + ICO.dl.length}) writes its formulas with subscript characters; the slide 12 model labels "2H₂O: water" and "H₂O₂: hydrogen peroxide"`,
+    !zplain.length&&!aplain.length&&ZU.some(u=>u.s===12&&u.l==='2H₂O: water')&&ZU.some(u=>u.s===12&&u.l==='H₂O₂: hydrogen peroxide'),{zplain,aplain});
   /* 8. the checks: question, options, right letter and reason line as plan section 5 prints them; feedback lines 14 words or fewer */
   const CQ=await page.evaluate(()=>{const sub='₀₁₂₃₄₅₆₇₈₉';const X=e=>{if(!e)return null;const c=e.cloneNode(true);c.querySelectorAll('sub').forEach(s=>s.replaceWith(s.textContent.replace(/\d/g,d=>sub[d])));return c.textContent.replace(/[\s ]+/g,' ').trim()};
     return [...document.querySelectorAll('.card.check[id$="-check"]')].map(c=>({id:c.id,q:X(c.querySelector('.q')),opts:[...c.querySelectorAll('.opt')].map(o=>X(o.querySelector('span'))),right:[...c.querySelectorAll('.opt')].filter(o=>o.dataset.ok==='1').map(o=>o.querySelector('b').textContent),
       ans:X(c.querySelector('.ans')),fb:[...c.querySelectorAll('.opt')].map(o=>o.dataset.fb||''),lay:c.querySelector('.opts').dataset.lay}))});
-  const CQW={'s06-check':['The baking soda reaction: which substances are the products?',['NaCH₃COO, H₂O and CO₂','NaHCO₃ and CH₃COOH','CO₂ only']],'s07-check':['Baking soda is a white powder. How is it written?',['NaHCO₃(s)','NaHCO₃(aq)','NaHCO₃(l)']],
-    's08-check':['Count the O atoms on the product side of the baking soda reaction.',['5','3','4']],
-    's09-check':['The open cup\'s reading fell by 0.52 g. Why?',['Carbon dioxide gas left the cup, carrying its mass.','Some mass was destroyed.','The bubbles made the liquid lighter.']],
+  const CQW={'s06-check':['The baking soda reaction: which substances are the products?',['NaHCO₃ and CH₃COOH','NaCH₃COO, H₂O and CO₂','CO₂ only']],'s07-check':['Baking soda is a white powder. How is it written?',['NaHCO₃(aq)','NaHCO₃(l)','NaHCO₃(s)']],
+    's08-check':['Count the O atoms on the product side of the baking soda reaction.',['3','4','5']],
+    's09-check':['The open cup\'s reading fell by 0.52 g. Why?',['Some mass was destroyed.','Carbon dioxide gas left the cup, carrying its mass.','The bubbles made the liquid lighter.']],
     's10-check':['Nothing escaped, yet the reading fell. Which explanation fits?',['Air pushes up on the swollen bag. No mass was lost.','Gas leaked out.','Some mass was destroyed.']],
-    's11-check':['2H₂ + O₂ → 2H₂O. The reactants are 36.04 g. What mass of product forms?',['36.04 g','18.02 g','34.02 g']],
-    's12-check':['A student "balances" H₂ + O₂ → H₂O this way. What went wrong?',['A subscript changed, making hydrogen peroxide.','Nothing. The atoms now match.','A coefficient was changed.']],'s15-check':['C₃H₈ + O₂ → CO₂ + H₂O: which element is best left until last?',['Oxygen','Carbon','Hydrogen']],
-    's16-check':['Hydrogen peroxide breaks down into water and oxygen. Which equation is balanced?',['2H₂O₂ → 2H₂O + O₂','H₂O₂ → H₂O + O₂','H₂O₂ → H₂ + O₂']],'s17-check':['Hydrogen gas reacts with chlorine gas to make HCl. Which equation is correct?',['H₂ + Cl₂ → 2HCl','H + Cl → HCl','H₂ + Cl₂ → H₂Cl₂']],
+    's11-check':['2H₂ + O₂ → 2H₂O. The reactants are 36.04 g. What mass of product forms?',['18.02 g','34.02 g','36.04 g']],
+    's12-check':['A student "balances" H₂ + O₂ → H₂O this way. What went wrong?',['Nothing. The atoms now match.','A subscript changed, making hydrogen peroxide.','A coefficient was changed.']],'s15-check':['C₃H₈ + O₂ → CO₂ + H₂O: which element is best left until last?',['Oxygen','Carbon','Hydrogen']],
+    's16-check':['Hydrogen peroxide breaks down into water and oxygen. Which equation is balanced?',['H₂O₂ → H₂O + O₂','H₂O₂ → H₂ + O₂','2H₂O₂ → 2H₂O + O₂']],'s17-check':['Hydrogen gas reacts with chlorine gas to make HCl. Which equation is correct?',['H + Cl → HCl','H₂ + Cl₂ → 2HCl','H₂ + Cl₂ → H₂Cl₂']],
     's18-check':['Aluminum reacts with oxygen gas to make Al₂O₃. Which equation is balanced?',['4Al + 3O₂ → 2Al₂O₃','2Al + 3O → Al₂O₃','Al + O₂ → AlO₂']]};
-  ok(`eleven checks, each with three options, A right, a reason line and one feedback line per option of 14 words or fewer per sentence; the questions and options of all eleven as plan section 5 prints them, except one option each on slides 9, 10 and 12 cut for the 35-word budget (report: wording)`,
-    CQ.length===11&&CQ.every(c=>c.opts.length===3&&eq(c.right,['A'])&&c.ans&&/^A\. /.test(c.ans)&&c.fb.every(f=>f&&f.split(/(?<=[.?!])\s+/).every(s=>s.split(/\s+/).length<=14)))
+  ok(`eleven checks, each with three options, one right, a reason line and one feedback line per option of 14 words or fewer per sentence; the questions and options of all eleven as plan section 5 prints them, in brief 01a item 6's order, except one option each on slides 9, 10 and 12 cut for the 35-word budget (report: wording)`,
+    CQ.length===11&&CQ.every(c=>c.opts.length===3&&c.right.length===1&&c.ans&&c.fb.every(f=>f&&f.split(/(?<=[.?!])\s+/).every(s=>s.split(/\s+/).length<=14)))
     &&Object.keys(CQW).length===11&&Object.entries(CQW).every(([id,[q,o]])=>{const c=CQ.find(x=>x.id===id);return c&&c.q===q&&(!o||eq(c.opts,o))}),CQ.map(c=>c.id+': '+c.q+' | '+c.opts.join(' / ')+' | '+c.ans));
+  /* brief 01a item 6: each right option at the table's letter; every feedback line moved with its option; the answer line's letter; the
+     answer frame's note names the new letters ("B is right: …" and each wrong option as "A (its text): its feedback") */
+  const RO={s06:'NaCH₃COO, H₂O and CO₂',s07:'NaHCO₃(s)',s08:'5',s09:'Carbon dioxide gas left the cup, carrying its mass.',s10:'Air pushes up on the swollen bag. No mass was lost.',s11:'36.04 g',
+    s12:'A subscript changed, making hydrogen peroxide.',s15:'Oxygen',s16:'2H₂O₂ → 2H₂O + O₂',s17:'H₂ + Cl₂ → 2HCl',s18:'4Al + 3O₂ → 2Al₂O₃'};
+  const FBW={'NaCH₃COO, H₂O and CO₂':'Right. All three are right of the arrow.','NaHCO₃ and CH₃COOH':'Those are left of the arrow. They are the reactants.','CO₂ only':'CO₂ is the gas you see. Two more products form.',
+    'NaHCO₃(s)':'Right. A powder is a solid.','NaHCO₃(aq)':'(aq) means dissolved in water. A dry powder is a solid.','NaHCO₃(l)':'(l) is for a pure liquid. A powder is a solid.',
+    '5':'Right: 2 + 1 + 2 = 5.','3':'That counts one O per product. Read the subscripts.','4':'NaCH₃COO holds two O atoms. The total is 5.',
+    'Carbon dioxide gas left the cup, carrying its mass.':'Right. The mass is in the gas that escaped.','The bubbles made the liquid lighter.':'The bubbles are the gas. When they leave, their mass leaves the balance.',
+    '36.04 g':'Right. Mass is conserved.','18.02 g':'That is 1 mol of water. The coefficient is 2.','34.02 g':'That adds 2.02 + 32.00 and skips the 2 in 2H₂.',
+    'A subscript changed, making hydrogen peroxide.':'Right. Only coefficients may change.','Nothing. The atoms now match.':'The atoms match, but the product is no longer water.','A coefficient was changed.':'The 2 went inside the formula. That is a subscript.',
+    '2H₂O₂ → 2H₂O + O₂':'Right: H 4 = 4, O 4 = 4.','H₂O₂ → H₂O + O₂':'Count O: 2 on the left, 3 on the right.','H₂O₂ → H₂ + O₂':'The products are water and oxygen, not hydrogen.',
+    'H₂ + Cl₂ → 2HCl':'Right. Diatomic gases first, then a coefficient.','H + Cl → HCl':'Hydrogen and chlorine gases are H₂ and Cl₂.','H₂ + Cl₂ → H₂Cl₂':'The product is HCl. Use a coefficient: 2HCl.'};
+  const FBX={s09:{'Some mass was destroyed.':'Mass is never destroyed. The sealed jar shows it.'},s10:{'Some mass was destroyed.':'Mass is never destroyed. The air\'s upward push lowers the reading.'}};
+  const LT=Object.entries(RIGHT).map(([sid,L])=>{const c=CQ.find(x=>x.id===sid+'-check')||{opts:[],fb:[],right:[]},i='ABC'.indexOf(L),si=+sid.slice(1)-1,af=(cf[sid]||{a:{}}).a.f,note=NT[si].frames[af]||'';
+    const fbOk=c.opts.every((o,k)=>(c.fb[k]||'').replace(/\u00a0/g,' ')===((FBX[sid]||{})[o]||FBW[o]))||sid==='s10'||sid==='s15'||sid==='s18';
+    const wrongs=c.opts.map((o,k)=>[k,o]).filter(([k])=>k!==i).map(([k])=>'ABC'[k]);
+    const noteOk=note.startsWith(L+' is right: ')&&wrongs.every(w=>new RegExp('(^|[ .;:])'+w+' \\(').test(note))&&!new RegExp('(^|[ .;:])'+L+' \\(').test(note)
+      &&wrongs.map(w=>note.indexOf(' '+w+' (')).every((x,k,a)=>x>0&&(k===0||x>a[k-1]));
+    return {sid,L,right:c.right,opt:c.opts[i],ans:(c.ans||'').slice(0,3),fbOk,noteOk,note:note.slice(0,60)}});
+  ok(`brief 01a item 6: the right option's letter on each check is the table's (${LT.map(x=>'slide '+(+x.sid.slice(1))+' '+x.L).join(', ')}: ${['A','B','C'].map(l=>l+' '+LT.filter(x=>x.L===l).length+' times').join(', ')}); data-ok on that option only; its text the plan's right answer; the answer line starts with that letter and a full stop`,
+    LT.length===11&&LT.every(x=>eq(x.right,[x.L])&&x.opt===RO[x.sid]&&x.ans===x.L+'. '),LT.filter(x=>!(eq(x.right,[x.L])&&x.opt===RO[x.sid]&&x.ans===x.L+'. ')));
+  ok('brief 01a item 6: every feedback line moved with its option (the plan\'s line for each option text, on slides 6, 7, 8, 9, 11, 12, 16 and 17 that were reordered; slides 10, 15 and 18 unchanged)',
+    LT.every(x=>x.fbOk)&&['s10','s15','s18'].every(sid=>{const c=CQ.find(x=>x.id===sid+'-check');return c&&c.fb[0].startsWith('Right')}),LT.filter(x=>!x.fbOk).map(x=>x.sid));
+  ok('brief 01a item 6: each answer frame\'s note names the new letters ("<right> is right: …", then each wrong option as "<letter> (<its text>): …" in letter order)',LT.every(x=>x.noteOk),LT.filter(x=>!x.noteOk).map(x=>x.sid+': '+x.note));
   /* the balanced equations of the checks and their answers, recomputed */
   ok('the check answers recomputed: 2H₂O₂ → 2H₂O + O₂ balanced and in lowest terms (H 4|4, O 4|4), H₂O₂ → H₂O + O₂ not; H₂ + Cl₂ → 2HCl balanced (H 2|2, Cl 2|2); 4Al + 3O₂ → 2Al₂O₃ balanced, lowest (Al 4|4, O 6|6), 2Al + 3O → Al₂O₃ balanced but O not diatomic; the products of the baking soda reaction hold 2 + 1 + 2 = 5 O',
     balanced('2H2O2 -> 2H2O + O2',['H','O'])&&lowest(eqParse('2H2O2 -> 2H2O + O2'))&&!balanced('H2O2 -> H2O + O2',['H','O'])&&eq(tally('2H2O2 -> 2H2O + O2',['H','O']).map(r=>r.l),[4,4])
@@ -195,11 +270,13 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
     &&T.cp[2].sample===[fill(T.cp[2].frames[0],['diatomic','O₂']),fill(T.cp[2].frames[1],['2Mg + O₂ → 2MgO'])].join(' ')
     &&F.sumOk('2 × 18.02 = 36.04 g')&&M2('H2O')==='18.02'&&balanced('2H2 + O2 -> 2H2O',['H','O'])&&lowest(eqParse('2H2 + O2 -> 2H2O'))&&balanced('2Mg + O2 -> 2MgO',['Mg','O'])&&lowest(eqParse('2Mg + O2 -> 2MgO'))&&!balanced('H2 + O2 -> H2O',['H','O']),T.cp.map(c=>c.sample));
   const Q4=[{q:'Baking soda and vinegar fizz in an open cup. Is some mass destroyed?',opts:['Yes: some mass is destroyed.','No: a gas carries some mass away.','No: the gas makes it heavier.'],lay:'col',mode:'pick'},
-    {q:'May you change a subscript to balance an equation?',opts:['Yes, if the atoms then match.','No: a new subscript makes a new substance.','Yes, but only on the product side.'],lay:'col',mode:'pick'},{q:'How is oxygen gas written in an equation?',opts:['O','O₂','2O'],lay:'row',mode:'pick'}];
-  ok('slide 4 predict now: the three questions with the plan\'s options (revision 2), stacked, stacked and one row, data-mode "pick"',eq(T.q4,Q4),T.q4);
-  ok('slide 24 the three predictions: B, B, B with plan section 5\'s answers and reasons; each is slide 4\'s option B and question; "Hands up if you predicted this."',
-    eq(T.pred.map(p=>[p.letter,p.right,p.reason]),[['B','No: a gas carries some mass away.','The sealed jar stayed at 171.20 g.'],['B','No: a new subscript makes a new substance.','H₂O is water. H₂O₂ is hydrogen peroxide.'],
-      ['B','O₂','Oxygen gas is diatomic, like H₂, N₂, F₂, Cl₂, Br₂ and I₂.']])&&T.pred.every((p,i)=>p.q===T.q4[i].q&&p.right===T.q4[i].opts[1])&&T.hands==='Hands up if you predicted this.'&&F.change('jar')==='0.00',T.pred);
+    {q:'May you change a subscript to balance an equation?',opts:['Yes, if the atoms then match.','Yes, but only on the product side.','No: a new subscript makes a new substance.'],lay:'col',mode:'pick'},{q:'How is oxygen gas written in an equation?',opts:['O₂','O','2O'],lay:'row',mode:'pick'}];
+  ok('slide 4 predict now: the three questions with the plan\'s options in brief 01a item 6\'s order (Q2 right at C, Q3 right at A), stacked, stacked and one row, data-mode "pick"',eq(T.q4,Q4),T.q4);
+  const PL=['B','C','A'];
+  ok(`slide 24 the three predictions: ${PL.join(', ')} (brief 01a item 6) with plan section 5's answers and reasons; each is slide 4's question and its option at that letter; "Hands up if you predicted this."; the notes "Answer 1: B, …", "Answer 2: C, …", "Answer 3: A, O₂. …"`,
+    eq(T.pred.map(p=>[p.letter,p.right,p.reason]),[['B','No: a gas carries some mass away.','The sealed jar stayed at 171.20 g.'],['C','No: a new subscript makes a new substance.','H₂O is water. H₂O₂ is hydrogen peroxide.'],
+      ['A','O₂','Oxygen gas is diatomic, like H₂, N₂, F₂, Cl₂, Br₂ and I₂.']])&&T.pred.every((p,i)=>p.q===T.q4[i].q&&p.letter===PL[i]&&p.right===T.q4[i].opts['ABC'.indexOf(PL[i])])&&T.hands==='Hands up if you predicted this.'&&F.change('jar')==='0.00'
+    &&NT[23].frames[0].startsWith('Answer 1: B, ')&&NT[23].frames[1].startsWith('Answer 2: C, ')&&NT[23].frames[2].startsWith('Answer 3: A, O₂. '),{pred:T.pred,notes:NT[23].frames.slice(0,3).map(n=>n.slice(0,24))});
   ok('slide 24 the exit ticket: the driving question on screen (as slides 1 and 3), the reading\'s three starters, the bank, the self-check, the sample completing the starters',T.dq24===T.dq1&&T.dq24===T.dq3&&T.dq1==='If mass is never destroyed, why does the open cup get lighter?'
     &&eq(T.s24f,['Claim: In the open cup, the reading fell because ____.','Evidence: In the sealed, rigid jar, the reading ____.','Reasoning: This shows that mass is conserved, because atoms ____. A balanced equation shows this by ____.'])
     &&eq(T.s24b,['reactant','product','carbon dioxide','gas','escape','sealed','conservation of mass','atom','coefficient','balanced equation'])

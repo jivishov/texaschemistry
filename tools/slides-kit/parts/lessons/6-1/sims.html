@@ -553,19 +553,20 @@ D.sim('rxnAtoms',function(host){
     last.sums=[rs,ps];rows.forEach(r=>r.align='left');const L=layout(R,rows,{gap:22});
     /* the block is left-aligned on itself and centred in the room */
     const bw=Math.max(...L.placed.map(q=>q.x+q.it.w))-R.x0;L.placed.forEach(q=>{q.x+=(R.W-bw)/2});return L}
-  /* the pair: two water molecules beside one hydrogen peroxide molecule, each turning by 5.5's rule; then their counts and masses */
-  function pairPlan(g,c,R,I){const wide=R.W>=1000,sent='Both have 2 O atoms. Only one is water.';
+  /* the pair: two water molecules beside one hydrogen peroxide molecule, each turning by 5.5's rule; then their counts and masses
+     (no sentence on the canvas: the band caption "Both have 2 O atoms. Only one is water." is its only copy; review 01 F1) */
+  function pairPlan(g,c,R,I){const wide=R.W>=1000;
     const grp=(k,n,name)=>{const box=molBox(k,'turn'),slots=n,mw=box.w,mh=box.h;return {k,n,name,mw,mh}};
     const A=grp('H2O',2,'water'),B=grp('H2O2',1,'hydrogen peroxide');
     const info=(f,name,cnt,mm)=>{const l=itText(g,f+' · '+name,40,'ink'),c1=itChip(g,cnt,'e',40),c2=itChip(g,mm+' g/mol','warm',40);
-      return {w:Math.max(l.w,c1.w+20+c2.w),h:40+20+c1.h,unit:f+': '+name,draw:(x,y)=>{l.draw(x,y);c1.draw(x,y+60);c2.draw(x+c1.w+20,y+60)}}};
+      return {w:Math.max(l.w,c1.w+20+c2.w),h:40+20+c1.h,unit:uniF(f)+': '+name,draw:(x,y)=>{l.draw(x,y);c1.draw(x,y+60);c2.draw(x+c1.w+20,y+60)}}};
     const iA=info('2H2O','water','4 H, 2 O',M2('H2O')),iB=info('H2O2','hydrogen peroxide','2 H, 2 O',M2('H2O2'));
     if(wide){const mh=Math.max(A.mh,B.mh);const col=(G,inf)=>{const w=Math.max(G.n*G.mw+(G.n-1)*24,tw(g,uniF(G.k==='H2O'?'2H2O':'H2O2'),48),c.pair>1?inf.w:0);
         return {w,h:c.pair>1?mh+24+inf.h:mh+16+48,unit:G.k==='H2O'?'2H₂O':'H₂O₂',draw:(x,y)=>{const x0=x+(w-(G.n*G.mw+(G.n-1)*24))/2;
           for(let i=0;i<G.n;i++){const m=model(g,G.k,{x:x0+i*(G.mw+24),y,w:G.mw,h:mh},I,st,{mode:'turn'});(last.mols=last.mols||[]).push(molFacts(G.k,m))}
           if(c.pair>1)inf.draw(x+(w-inf.w)/2,y+mh+24);else say(g,G.k==='H2O'?'2H2O':'H2O2',x+w/2,y+mh+16+24,48,{align:'center'})}}};
-      const rows=[{items:[col(A,iA),col(B,iB)],gap:120,valign:'top'}];if(c.pair>1)rows.push({items:[itText(g,sent,44,'ink','the sentence')]});last.mode='turn';return layout(R,rows,{gap:36})}
-    const rows=c.pair>1?[{items:[iA]},{items:[iB]},{items:[itText(g,sent,40,'ink','the sentence')]}]:[{items:[itText(g,'2H2O and H2O2',44,'ink','the pair')]}];last.mode='none (side column)';return layout(R,rows,{gap:40})}
+      const rows=[{items:[col(A,iA),col(B,iB)],gap:120,valign:'top'}];last.mode='turn';return layout(R,rows,{gap:36})}
+    const rows=c.pair>1?[{items:[iA]},{items:[iB]}]:[{items:[itText(g,'2H2O and H2O2',44,'ink','the pair')]}];last.mode='none (side column)';return layout(R,rows,{gap:40})}
   /* the student's equation (no verdict) and the fix: H₂O₂ struck, "subscript changed: hydrogen peroxide", 2H₂ + O₂ → 2H₂O */
   function studentPlan(g,c,R){const Es=eqParse(EQ.student),Ef=eqParse(EQ.water);
     const st1=itEq(g,Es,R.W,{px:48},'the student\'s equation'),ts=itTally(g,TROW(Es,['H','O']),R.W,{},'the tally');
@@ -735,7 +736,7 @@ D.sim('balBench',function(host){
    stages: sodium/words, sodium/skeleton, sodium/balanced, sodium/start, sodium/form; HCl/words, HCl/balanced; mgo/words, mgo/skeleton,
            mgo/start, mgo/form; al/words, al/balanced */
 const WS='sodium + water → sodium hydroxide + hydrogen',WH='hydrogen + chlorine → hydrogen chloride (HCl)',WM='magnesium + oxygen → magnesium oxide (MgO)',WA='aluminum + oxygen → aluminum oxide (Al2O3)';
-const WE={'sodium/words':{w:WS,chips:['Na: a metal, single atoms','hydrogen gas: H2']},'sodium/skeleton':{w:WS,e:'Na + H2O -> NaOH + H2',ord:['Na','H','O']},
+const WE={'sodium/words':{w:WS,chips:['Na: a metal, single atoms','hydrogen: a gas']},'sodium/skeleton':{w:WS,e:'Na + H2O -> NaOH + H2',ord:['Na','H','O']},
   'sodium/balanced':{w:WS,e:'2Na + 2H2O -> 2NaOH + H2',ord:['Na','H','O']},'sodium/start':{sc:'sodium',key:0,e:'2Na + 2H2O -> 2NaOH + H2',ord:['Na','H','O']},
   'sodium/form':{sc:'sodium',key:3,e:'2Na + 2H2O -> 2NaOH + H2',ord:['Na','H','O']},
   'HCl/words':{w:WH,subject:1},'HCl/balanced':{w:WH,e:'H2 + Cl2 -> 2HCl',ord:['H','Cl']},

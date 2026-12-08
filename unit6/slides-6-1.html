@@ -1687,19 +1687,20 @@ D.sim('rxnAtoms',function(host){
     last.sums=[rs,ps];rows.forEach(r=>r.align='left');const L=layout(R,rows,{gap:22});
     /* the block is left-aligned on itself and centred in the room */
     const bw=Math.max(...L.placed.map(q=>q.x+q.it.w))-R.x0;L.placed.forEach(q=>{q.x+=(R.W-bw)/2});return L}
-  /* the pair: two water molecules beside one hydrogen peroxide molecule, each turning by 5.5's rule; then their counts and masses */
-  function pairPlan(g,c,R,I){const wide=R.W>=1000,sent='Both have 2 O atoms. Only one is water.';
+  /* the pair: two water molecules beside one hydrogen peroxide molecule, each turning by 5.5's rule; then their counts and masses
+     (no sentence on the canvas: the band caption "Both have 2 O atoms. Only one is water." is its only copy; review 01 F1) */
+  function pairPlan(g,c,R,I){const wide=R.W>=1000;
     const grp=(k,n,name)=>{const box=molBox(k,'turn'),slots=n,mw=box.w,mh=box.h;return {k,n,name,mw,mh}};
     const A=grp('H2O',2,'water'),B=grp('H2O2',1,'hydrogen peroxide');
     const info=(f,name,cnt,mm)=>{const l=itText(g,f+' · '+name,40,'ink'),c1=itChip(g,cnt,'e',40),c2=itChip(g,mm+' g/mol','warm',40);
-      return {w:Math.max(l.w,c1.w+20+c2.w),h:40+20+c1.h,unit:f+': '+name,draw:(x,y)=>{l.draw(x,y);c1.draw(x,y+60);c2.draw(x+c1.w+20,y+60)}}};
+      return {w:Math.max(l.w,c1.w+20+c2.w),h:40+20+c1.h,unit:uniF(f)+': '+name,draw:(x,y)=>{l.draw(x,y);c1.draw(x,y+60);c2.draw(x+c1.w+20,y+60)}}};
     const iA=info('2H2O','water','4 H, 2 O',M2('H2O')),iB=info('H2O2','hydrogen peroxide','2 H, 2 O',M2('H2O2'));
     if(wide){const mh=Math.max(A.mh,B.mh);const col=(G,inf)=>{const w=Math.max(G.n*G.mw+(G.n-1)*24,tw(g,uniF(G.k==='H2O'?'2H2O':'H2O2'),48),c.pair>1?inf.w:0);
         return {w,h:c.pair>1?mh+24+inf.h:mh+16+48,unit:G.k==='H2O'?'2H₂O':'H₂O₂',draw:(x,y)=>{const x0=x+(w-(G.n*G.mw+(G.n-1)*24))/2;
           for(let i=0;i<G.n;i++){const m=model(g,G.k,{x:x0+i*(G.mw+24),y,w:G.mw,h:mh},I,st,{mode:'turn'});(last.mols=last.mols||[]).push(molFacts(G.k,m))}
           if(c.pair>1)inf.draw(x+(w-inf.w)/2,y+mh+24);else say(g,G.k==='H2O'?'2H2O':'H2O2',x+w/2,y+mh+16+24,48,{align:'center'})}}};
-      const rows=[{items:[col(A,iA),col(B,iB)],gap:120,valign:'top'}];if(c.pair>1)rows.push({items:[itText(g,sent,44,'ink','the sentence')]});last.mode='turn';return layout(R,rows,{gap:36})}
-    const rows=c.pair>1?[{items:[iA]},{items:[iB]},{items:[itText(g,sent,40,'ink','the sentence')]}]:[{items:[itText(g,'2H2O and H2O2',44,'ink','the pair')]}];last.mode='none (side column)';return layout(R,rows,{gap:40})}
+      const rows=[{items:[col(A,iA),col(B,iB)],gap:120,valign:'top'}];last.mode='turn';return layout(R,rows,{gap:36})}
+    const rows=c.pair>1?[{items:[iA]},{items:[iB]}]:[{items:[itText(g,'2H2O and H2O2',44,'ink','the pair')]}];last.mode='none (side column)';return layout(R,rows,{gap:40})}
   /* the student's equation (no verdict) and the fix: H₂O₂ struck, "subscript changed: hydrogen peroxide", 2H₂ + O₂ → 2H₂O */
   function studentPlan(g,c,R){const Es=eqParse(EQ.student),Ef=eqParse(EQ.water);
     const st1=itEq(g,Es,R.W,{px:48},'the student\'s equation'),ts=itTally(g,TROW(Es,['H','O']),R.W,{},'the tally');
@@ -1869,7 +1870,7 @@ D.sim('balBench',function(host){
    stages: sodium/words, sodium/skeleton, sodium/balanced, sodium/start, sodium/form; HCl/words, HCl/balanced; mgo/words, mgo/skeleton,
            mgo/start, mgo/form; al/words, al/balanced */
 const WS='sodium + water → sodium hydroxide + hydrogen',WH='hydrogen + chlorine → hydrogen chloride (HCl)',WM='magnesium + oxygen → magnesium oxide (MgO)',WA='aluminum + oxygen → aluminum oxide (Al2O3)';
-const WE={'sodium/words':{w:WS,chips:['Na: a metal, single atoms','hydrogen gas: H2']},'sodium/skeleton':{w:WS,e:'Na + H2O -> NaOH + H2',ord:['Na','H','O']},
+const WE={'sodium/words':{w:WS,chips:['Na: a metal, single atoms','hydrogen: a gas']},'sodium/skeleton':{w:WS,e:'Na + H2O -> NaOH + H2',ord:['Na','H','O']},
   'sodium/balanced':{w:WS,e:'2Na + 2H2O -> 2NaOH + H2',ord:['Na','H','O']},'sodium/start':{sc:'sodium',key:0,e:'2Na + 2H2O -> 2NaOH + H2',ord:['Na','H','O']},
   'sodium/form':{sc:'sodium',key:3,e:'2Na + 2H2O -> 2NaOH + H2',ord:['Na','H','O']},
   'HCl/words':{w:WH,subject:1},'HCl/balanced':{w:WH,e:'H2 + Cl2 -> 2HCl',ord:['H','Cl']},
@@ -1921,7 +1922,7 @@ D.sim('wordsToEq',function(host){
 <symbol id="ic-equation" viewBox="0 0 100 100"><circle cx="14" cy="50" r="11" class="f-brickh k-ink" stroke-width="3"/><path d="M28 50h8M32 46v8" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="50" r="11" class="f-bricko k-ink" stroke-width="3"/><path d="M62 50h16M72 44l6 6-6 6" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="50" r="9" class="f-bricko k-ink" stroke-width="3"/></symbol>
 <symbol id="ic-reactant" viewBox="0 0 100 100"><rect x="2" y="26" width="58" height="48" rx="10" class="f-acct k-acc" stroke-width="3"/><circle cx="18" cy="50" r="11" class="f-brickh k-ink" stroke-width="3"/><circle cx="44" cy="50" r="11" class="f-bricko k-ink" stroke-width="3"/><path d="M66 50h18M78 44l6 6-6 6" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="ic-product" viewBox="0 0 100 100"><path d="M4 50h18M16 44l6 6-6 6" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="26" width="66" height="48" rx="10" class="f-acct k-acc" stroke-width="3"/><circle cx="52" cy="50" r="13" class="f-bricko k-ink" stroke-width="3"/><circle cx="74" cy="42" r="9" class="f-brickh k-ink" stroke-width="3"/><circle cx="74" cy="60" r="9" class="f-brickh k-ink" stroke-width="3"/></symbol>
-<symbol id="ic-coef" viewBox="0 0 100 100"><text x="17" y="70" text-anchor="middle" font-size="58" font-weight="700" class="f-e">2</text><text x="35" y="64" font-size="40" font-weight="700" class="f-ink">H</text><text x="64" y="78" font-size="30" font-weight="700" class="f-ink">2</text><text x="81" y="64" font-size="40" font-weight="700" class="f-ink" textLength="19" lengthAdjust="spacingAndGlyphs">O</text></symbol>
+<symbol id="ic-coef" viewBox="0 0 100 100"><text x="13" y="66" text-anchor="middle" font-size="46" font-weight="700" class="f-e">2</text><text x="27" y="64" font-size="36" font-weight="700" class="f-ink">H</text><text x="52" y="76" font-size="30" font-weight="700" class="f-ink">2</text><text x="69" y="64" font-size="36" font-weight="700" class="f-ink">O</text></symbol>
 <symbol id="ic-subscript" viewBox="0 0 100 100"><text x="4" y="66" font-size="62" class="f-ink">O</text><circle cx="72" cy="70" r="20" fill="none" class="k-ink" stroke-width="5"/><text x="72" y="82" text-anchor="middle" font-size="34" class="f-ink">2</text></symbol>
 <symbol id="ic-state" viewBox="0 0 100 100"><text x="50" y="64" text-anchor="middle" font-size="44" font-weight="700" class="f-muted">(aq)</text></symbol>
 <symbol id="ic-balanced" viewBox="0 0 100 100"><path d="M50 22v54M18 40h64" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M36 86h28" class="k-ink" stroke-width="6" stroke-linecap="round"/><circle cx="18" cy="56" r="11" class="f-bricko k-ink" stroke-width="3"/><circle cx="82" cy="56" r="11" class="f-bricko k-ink" stroke-width="3"/><path d="M18 40v5M82 40v5" class="k-ink" stroke-width="3"/></symbol>
@@ -2014,8 +2015,8 @@ D.sim('wordsToEq',function(host){
     <div class="card prompt"><p>A = 1 finger, B = 2, C = 3.</p></div>
     <div class="stack top">
       <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Baking soda and vinegar fizz in an open cup. Is some mass destroyed?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes: some mass is destroyed.</span></li><li class="opt"><b>B</b><span>No: a gas carries some mass away.</span></li><li class="opt"><b>C</b><span>No: the gas makes it heavier.</span></li></ol></div>
-      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">May you change a subscript to balance an equation?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes, if the atoms then match.</span></li><li class="opt"><b>B</b><span>No: a new subscript makes a new substance.</span></li><li class="opt"><b>C</b><span>Yes, but only on the product side.</span></li></ol></div>
-      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">How is oxygen gas written in an equation?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>O</span></li><li class="opt"><b>B</b><span>O<sub>2</sub></span></li><li class="opt"><b>C</b><span>2O</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">May you change a subscript to balance an equation?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes, if the atoms then match.</span></li><li class="opt"><b>B</b><span>Yes, but only on the product side.</span></li><li class="opt"><b>C</b><span>No: a new subscript makes a new substance.</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">How is oxygen gas written in an equation?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>O<sub>2</sub></span></li><li class="opt"><b>B</b><span>O</span></li><li class="opt"><b>C</b><span>2O</span></li></ol></div>
     </div>
   </div>
   <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers. The questions come from the reading's "Before you read" statements.</aside>
@@ -2084,8 +2085,8 @@ D.sim('wordsToEq',function(host){
       <div class="card check" id="s06-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">The baking soda reaction: which substances are the products?</p>
-        <ol class="opts col1" data-lay="col"><li class="opt" id="s06-a" data-ok="1" data-fb="Right. All three are right of the arrow."><b>A</b><span>NaCH<sub>3</sub>COO, H<sub>2</sub>O and CO<sub>2</sub></span></li><li class="opt" id="s06-b" data-ok="0" data-fb="Those are left of the arrow. They are the reactants."><b>B</b><span>NaHCO<sub>3</sub> and CH<sub>3</sub>COOH</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="CO₂ is the gas you see. Two more products form."><b>C</b><span>CO<sub>2</sub> only</span></li></ol>
-        <div class="af"><p class="ans" id="s06-ans" data-label="answer">A. Everything right of the arrow is made.</p><p class="fb" aria-live="polite"></p></div>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s06-a" data-ok="0" data-fb="Those are left of the arrow. They are the reactants."><b>A</b><span>NaHCO<sub>3</sub> and CH<sub>3</sub>COOH</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. All three are right of the arrow."><b>B</b><span>NaCH<sub>3</sub>COO, H<sub>2</sub>O and CO<sub>2</sub></span></li><li class="opt" id="s06-c" data-ok="0" data-fb="CO₂ is the gas you see. Two more products form."><b>C</b><span>CO<sub>2</sub> only</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. Everything right of the arrow is made.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
   </div>
@@ -2100,7 +2101,7 @@ D.sim('wordsToEq',function(host){
     {show:"s06-p6",hide:"s06-p5",stage:"s06-sim:water/parts",t:0.25,note:"The equation tells the same story with formulas: 2H₂(g) + O₂(g) → 2H₂O(l). \"yields\" over the arrow; reactants (used up) on the left, products (made) on the right."},
     {show:["s06-side", "s06-rule", "s06-sb"],hide:"s06-row",t:1,note:"Students copy the rule card (reading §6.1.1): reactants left, products right, the arrow means yields."},
     {show:"s06-check",hide:"s06-sb",stage:"s06-sim:vinegar/eq",t:1,note:"Hands up for A, B or C. The animation shows the baking soda equation alone, with no labels."},
-    {show:"s06-ans",stage:"s06-sim:vinegar/eqparts",cls:{"s06-a": "right", "s06-check": "done"},t:0.75,note:"A is right: everything right of the arrow is made: NaCH₃COO, H₂O and CO₂. B (NaHCO₃ and CH₃COOH): those are left of the arrow; they are the reactants. C (CO₂ only): CO₂ is the gas you see; two more products form."}
+    {show:"s06-ans",stage:"s06-sim:vinegar/eqparts",cls:{"s06-b": "right", "s06-check": "done"},t:0.75,note:"B is right: everything right of the arrow is made: NaCH₃COO, H₂O and CO₂. A (NaHCO₃ and CH₃COOH): those are left of the arrow; they are the reactants. C (CO₂ only): CO₂ is the gas you see; two more products form."}
   ]);</script>
 </section>
 
@@ -2120,8 +2121,8 @@ D.sim('wordsToEq',function(host){
       <div class="card check" id="s07-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">Baking soda is a white powder. How is it written?</p>
-        <ol class="opts" data-lay="row"><li class="opt" id="s07-a" data-ok="1" data-fb="Right. A powder is a solid."><b>A</b><span>NaHCO<sub>3</sub>(s)</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="(aq) means dissolved in water. A dry powder is a solid."><b>B</b><span>NaHCO<sub>3</sub>(aq)</span></li><li class="opt" id="s07-c" data-ok="0" data-fb="(l) is for a pure liquid. A powder is a solid."><b>C</b><span>NaHCO<sub>3</sub>(l)</span></li></ol>
-        <div class="af"><p class="ans" id="s07-ans" data-label="answer">A. A powder is a solid, so (s).</p><p class="fb" aria-live="polite"></p></div>
+        <ol class="opts" data-lay="row"><li class="opt" id="s07-a" data-ok="0" data-fb="(aq) means dissolved in water. A dry powder is a solid."><b>A</b><span>NaHCO<sub>3</sub>(aq)</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="(l) is for a pure liquid. A powder is a solid."><b>B</b><span>NaHCO<sub>3</sub>(l)</span></li><li class="opt" id="s07-c" data-ok="1" data-fb="Right. A powder is a solid."><b>C</b><span>NaHCO<sub>3</sub>(s)</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">C. A powder is a solid, so (s).</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
     <div class="card strip" id="s07-strip" data-label="the reaction with state symbols"><p class="tag">The baking soda reaction, with state symbols</p><p class="eqline"><span class="nw">NaHCO<sub>3</sub>(s) + CH<sub>3</sub>COOH(aq) →</span> <span class="nw">NaCH<sub>3</sub>COO(aq) + H<sub>2</sub>O(l) + CO<sub>2</sub>(g)</span></p></div>
@@ -2136,7 +2137,7 @@ D.sim('wordsToEq',function(host){
     {show:"s07-aq",t:0.25,note:"(aq) dissolved in water: the acid in vinegar, CH₃COOH(aq). The prediction's answer: (aq), not (l)."},
     {show:"s07-rule",cls:{"s07-left": "half", "s07-right": "on"},t:0.75,note:"Students copy the rule card: (s) solid, (l) liquid, (g) gas, (aq) dissolved in water."},
     {show:"s07-check",t:0.75,note:"Hands up for A, B or C."},
-    {show:"s07-ans",cls:{"s07-a": "right", "s07-check": "done"},t:0.25,note:"A is right: a powder is a solid, so (s). B (NaHCO₃(aq)): (aq) means dissolved in water; a dry powder is a solid. C (NaHCO₃(l)): (l) is for a pure liquid; a powder is a solid."},
+    {show:"s07-ans",cls:{"s07-c": "right", "s07-check": "done"},t:0.25,note:"C is right: a powder is a solid, so (s). A (NaHCO₃(aq)): (aq) means dissolved in water; a dry powder is a solid. B (NaHCO₃(l)): (l) is for a pure liquid; a powder is a solid."},
     {show:"s07-strip",hide:["s07-s", "s07-l", "s07-g", "s07-aq", "s07-rule", "s07-check"],cls:{"s07-left": "half", "s07-right": "on"},t:0.25,note:"The whole baking soda reaction with state symbols: NaHCO₃(s) + CH₃COOH(aq) → NaCH₃COO(aq) + H₂O(l) + CO₂(g). Read each symbol aloud."}
   ]);</script>
 </section>
@@ -2145,7 +2146,7 @@ D.sim('wordsToEq',function(host){
   <h2>Coefficients count particles</h2>
   <div class="body">
     <div class="pcover" id="s08-pq" data-label="predict"><div class="card prompt"><p class="tag">Predict</p><p class="big">2H<sub>2</sub>O: how many molecules? How many H atoms?</p></div></div>
-    <div class="sim" id="s08-sim" data-sim="rxnAtoms" aria-label="Two water molecules in 3D beside a large 2H2O with its coefficient and subscript labeled; the atoms in 2H2O; the water equation read in molecules and in moles; then the baking soda equation."></div>
+    <div class="sim" id="s08-sim" data-sim="rxnAtoms" aria-label="Two water molecules in 3D beside a large 2H₂O with its coefficient and subscript labeled; the atoms in 2H₂O; the water equation read in molecules and in moles; then the baking soda equation."></div>
     <div class="ptrow rows r2" id="s08-row" data-label="caption"><div class="stack">
       <p class="caprow" id="s08-p0">The 2 in front counts molecules: two water molecules.</p>
       <p class="caprow" id="s08-p1" data-label="the atoms">A coefficient multiplies every atom: 2&nbsp;×&nbsp;2 = 4 H, 2&nbsp;×&nbsp;1 = 2 O.</p>
@@ -2158,8 +2159,8 @@ D.sim('wordsToEq',function(host){
       <div class="card check" id="s08-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">Count the O atoms on the product side of the baking soda reaction.</p>
-        <ol class="opts" data-lay="row"><li class="opt" id="s08-a" data-ok="1" data-fb="Right: 2 + 1 + 2 = 5."><b>A</b><span>5</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="That counts one O per product. Read the subscripts."><b>B</b><span>3</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="NaCH₃COO holds two O atoms. The total is 5."><b>C</b><span>4</span></li></ol>
-        <div class="af"><p class="ans" id="s08-ans" data-label="answer">A. NaCH<sub>3</sub>COO 2, H<sub>2</sub>O 1, CO<sub>2</sub> 2: 5 O atoms. Every coefficient here is 1, not written.</p><p class="fb" aria-live="polite"></p></div>
+        <ol class="opts" data-lay="row"><li class="opt" id="s08-a" data-ok="0" data-fb="That counts one O per product. Read the subscripts."><b>A</b><span>3</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="NaCH₃COO holds two O atoms. The total is 5."><b>B</b><span>4</span></li><li class="opt" id="s08-c" data-ok="1" data-fb="Right: 2 + 1 + 2 = 5."><b>C</b><span>5</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">C. NaCH<sub>3</sub>COO 2, H<sub>2</sub>O 1, CO<sub>2</sub> 2: 5 O atoms. Every coefficient here is 1, not written.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
   </div>
@@ -2173,7 +2174,7 @@ D.sim('wordsToEq',function(host){
     {show:["s08-side", "s08-u5"],hide:"s08-row",t:0.5,note:"One word, two uses: in Unit 5, coefficient meant the 6.022 in 6.022 × 10²³. Here it is the number in front of a formula."},
     {show:"s08-rule",t:0.75,note:"Students copy the rule card: a coefficient counts particles or moles and multiplies every atom in its formula."},
     {show:"s08-check",stage:"s08-sim:vinegar/eq",t:1,note:"Hands up for A, B or C. The animation shows the baking soda equation alone; no counts."},
-    {show:"s08-ans",stage:"s08-sim:vinegar/eqO",cls:{"s08-a": "right", "s08-check": "done"},t:0.5,note:"A is right: NaCH₃COO 2, H₂O 1, CO₂ 2: 5 O atoms; every coefficient here is 1. B (3): that counts one O per product; read the subscripts. C (4): NaCH₃COO holds two O atoms; the total is 5."}
+    {show:"s08-ans",stage:"s08-sim:vinegar/eqO",cls:{"s08-c": "right", "s08-check": "done"},t:0.5,note:"C is right: NaCH₃COO 2, H₂O 1, CO₂ 2: 5 O atoms; every coefficient here is 1. A (3): that counts one O per product; read the subscripts. B (4): NaCH₃COO holds two O atoms; the total is 5."}
   ]);</script>
 </section>
 
@@ -2194,8 +2195,8 @@ D.sim('wordsToEq',function(host){
       <div class="card check" id="s09-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">The open cup's reading fell by 0.52&nbsp;g. Why?</p>
-        <ol class="opts col1" data-lay="col"><li class="opt" id="s09-a" data-ok="1" data-fb="Right. The mass is in the gas that escaped."><b>A</b><span>Carbon dioxide gas left the cup, carrying its mass.</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="Mass is never destroyed. The sealed jar shows it."><b>B</b><span>Some mass was destroyed.</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="The bubbles are the gas. When they leave, their mass leaves the balance."><b>C</b><span>The bubbles made the liquid lighter.</span></li></ol>
-        <div class="af"><p class="ans" id="s09-ans" data-label="answer">A. The gas carried 0.52&nbsp;g into the room.</p><p class="fb" aria-live="polite"></p></div>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s09-a" data-ok="0" data-fb="Mass is never destroyed. The sealed jar shows it."><b>A</b><span>Some mass was destroyed.</span></li><li class="opt" id="s09-b" data-ok="1" data-fb="Right. The mass is in the gas that escaped."><b>B</b><span>Carbon dioxide gas left the cup, carrying its mass.</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="The bubbles are the gas. When they leave, their mass leaves the balance."><b>C</b><span>The bubbles made the liquid lighter.</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">B. The gas carried 0.52&nbsp;g into the room.</p><p class="fb" aria-live="polite"></p></div>
       </div>
       <div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p>Mass is conserved. An open cup loses only the gas that escapes.</p></div>
     </div>
@@ -2208,7 +2209,7 @@ D.sim('wordsToEq',function(host){
     {show:"s09-p3",hide:"s09-p2",stage:"s09-sim:jar/start",t:0.25,note:"The same amounts in a sealed, rigid jar with its lid: 171.20 g."},
     {show:"s09-p4",hide:"s09-p3",stage:"s09-sim:jar/fizz",t:0.25,note:"It fizzes too; the bubbles stay inside under the lid. The reading stays at 171.20 g: change 0.00 g."},
     {show:["s09-side", "s09-check", "s09-sb"],hide:"s09-row",stage:"s09-sim:both",t:1,note:"Hands up for A, B or C. Both balances side by side at their end readings and changes; no arrows, no words about the gas."},
-    {show:"s09-ans",stage:"s09-sim:both/gas",cls:{"s09-a": "right", "s09-check": "done"},t:0.75,note:"A is right: the gas carried 0.52 g into the room; the jar kept it. B (some mass was destroyed): mass is never destroyed; the sealed jar shows it. C (the bubbles made the liquid lighter): the bubbles are the gas; when they leave, their mass leaves the balance."},
+    {show:"s09-ans",stage:"s09-sim:both/gas",cls:{"s09-b": "right", "s09-check": "done"},t:0.75,note:"B is right: the gas carried 0.52 g into the room; the jar kept it. A (some mass was destroyed): mass is never destroyed; the sealed jar shows it. C (the bubbles made the liquid lighter): the bubbles are the gas; when they leave, their mass leaves the balance."},
     {show:"s09-rule",t:1.25,note:"Students copy the rule card: mass is conserved; an open cup loses only the gas that escapes. This answers the driving question."}
   ]);</script>
 </section>
@@ -2271,8 +2272,8 @@ D.sim('wordsToEq',function(host){
       <div class="card check" id="s11-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O. The reactants are 36.04&nbsp;g. What mass of product forms?</p>
-        <ol class="opts" data-lay="row"><li class="opt" id="s11-a" data-ok="1" data-fb="Right. Mass is conserved."><b>A</b><span>36.04&nbsp;g</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="That is 1&nbsp;mol of water. The coefficient is 2."><b>B</b><span>18.02&nbsp;g</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="That adds 2.02 + 32.00 and skips the 2 in 2H₂."><b>C</b><span>34.02&nbsp;g</span></li></ol>
-        <div class="af"><p class="ans" id="s11-ans" data-label="answer">A. 2&nbsp;×&nbsp;18.02 = 36.04&nbsp;g. Multiply each molar mass by its coefficient.</p><p class="fb" aria-live="polite"></p></div>
+        <ol class="opts" data-lay="row"><li class="opt" id="s11-a" data-ok="0" data-fb="That is 1&nbsp;mol of water. The coefficient is 2."><b>A</b><span>18.02&nbsp;g</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="That adds 2.02 + 32.00 and skips the 2 in 2H₂."><b>B</b><span>34.02&nbsp;g</span></li><li class="opt" id="s11-c" data-ok="1" data-fb="Right. Mass is conserved."><b>C</b><span>36.04&nbsp;g</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">C. 2&nbsp;×&nbsp;18.02 = 36.04&nbsp;g. Multiply each molar mass by its coefficient.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
   </div>
@@ -2288,7 +2289,7 @@ D.sim('wordsToEq',function(host){
     {show:"s11-p7",hide:"s11-p6",stage:"s11-sim:vinegar/mass",t:0.5,note:"Add the molar masses: 84.01 + 60.05 = 144.06 g; 82.03 + 18.02 + 44.01 = 144.06 g. The same atoms, the same mass."},
     {show:["s11-side", "s11-rule", "s11-sb", "s11-cap2"],hide:"s11-row",t:0.75,note:"Students copy the rule card: no atom is made or lost; both sides have the same atoms and the same mass."},
     {show:"s11-check",hide:["s11-sb", "s11-cap2"],stage:"s11-sim:water/massgiven",t:1,note:"Hands up for A, B or C. The reactants' sum is on screen; the product's mass is a question mark."},
-    {show:"s11-ans",stage:"s11-sim:water/mass",cls:{"s11-a": "right", "s11-check": "done"},cue:"slide 12: Coefficients",t:0.75,note:"A is right: 2 × 18.02 = 36.04 g; multiply each molar mass by its coefficient. B (18.02 g): that is 1 mol of water; the coefficient is 2. C (34.02 g): that adds 2.02 + 32.00 and skips the 2 in 2H₂. Then ask: which equation has two O on the left and one on the right? H₂ + O₂ → H₂O: every element appears on both sides, but it is not balanced."}
+    {show:"s11-ans",stage:"s11-sim:water/mass",cls:{"s11-c": "right", "s11-check": "done"},cue:"slide 12: Coefficients",t:0.75,note:"C is right: 2 × 18.02 = 36.04 g; multiply each molar mass by its coefficient. A (18.02 g): that is 1 mol of water; the coefficient is 2. B (34.02 g): that adds 2.02 + 32.00 and skips the 2 in 2H₂. Then ask: which equation has two O on the left and one on the right? H₂ + O₂ → H₂O: every element appears on both sides, but it is not balanced."}
   ]);</script>
 </section>
 
@@ -2302,13 +2303,13 @@ D.sim('wordsToEq',function(host){
       <p class="caprow" id="s12-p1" data-label="oxygen">Both have 2 O atoms. Only one is water.</p>
     </div></div>
     <div class="sidecol col acc" id="s12-side">
-      <div class="card" id="s12-c1" data-label="hydrogen peroxide"><p class="tag">H<sub>2</sub>O<sub>2</sub></p><p>H<sub>2</sub>O<sub>2</sub> is hydrogen peroxide, a bleach. Never swallow it.</p></div>
+      <div class="card" id="s12-c1" data-label="hydrogen peroxide"><p class="tag">Safety</p><p>H<sub>2</sub>O<sub>2</sub> is hydrogen peroxide, a bleach. Never swallow it.</p></div>
       <div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Rule</p><p>Balance with coefficients only. A new subscript makes a new substance.</p></div>
       <div class="card check" id="s12-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">A student "balances" H<sub>2</sub> + O<sub>2</sub> → H<sub>2</sub>O this way. What went wrong?</p>
-        <ol class="opts col1" data-lay="col"><li class="opt" id="s12-a" data-ok="1" data-fb="Right. Only coefficients may change."><b>A</b><span>A subscript changed, making hydrogen peroxide.</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="The atoms match, but the product is no longer water."><b>B</b><span>Nothing. The atoms now match.</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="The 2 went inside the formula. That is a subscript."><b>C</b><span>A coefficient was changed.</span></li></ol>
-        <div class="af"><p class="ans" id="s12-ans" data-label="answer">A. Use coefficients: 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O.</p><p class="fb" aria-live="polite"></p></div>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s12-a" data-ok="0" data-fb="The atoms match, but the product is no longer water."><b>A</b><span>Nothing. The atoms now match.</span></li><li class="opt" id="s12-b" data-ok="1" data-fb="Right. Only coefficients may change."><b>B</b><span>A subscript changed, making hydrogen peroxide.</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="The 2 went inside the formula. That is a subscript."><b>C</b><span>A coefficient was changed.</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">B. Use coefficients: 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
   </div>
@@ -2320,7 +2321,7 @@ D.sim('wordsToEq',function(host){
     {show:["s12-side", "s12-c1"],hide:"s12-row",t:0.25,note:"H₂O₂ is hydrogen peroxide, a bleach: never swallow it. A different subscript, a different substance."},
     {show:"s12-rule",t:0.75,note:"Students copy the rule card: balance with coefficients only; a new subscript makes a new substance."},
     {show:"s12-check",hide:"s12-c1",stage:"s12-sim:pair/student",t:1,note:"Hands up for A, B or C. The student's equation and its tally; no verdict."},
-    {show:"s12-ans",stage:"s12-sim:pair/fixed",cls:{"s12-a": "right", "s12-check": "done"},t:1,note:"A is right: a subscript changed, so the product is hydrogen peroxide; use coefficients: 2H₂ + O₂ → 2H₂O. B (nothing): the atoms match, but the product is no longer water. C (a coefficient was changed): the 2 went inside the formula; that is a subscript."}
+    {show:"s12-ans",stage:"s12-sim:pair/fixed",cls:{"s12-b": "right", "s12-check": "done"},t:1,note:"B is right: a subscript changed, so the product is hydrogen peroxide; use coefficients: 2H₂ + O₂ → 2H₂O. A (nothing): the atoms match, but the product is no longer water. C (a coefficient was changed): the 2 went inside the formula; that is a subscript."}
   ]);</script>
 </section>
 
@@ -2448,8 +2449,8 @@ D.sim('wordsToEq',function(host){
       <div class="card check" id="s16-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">Hydrogen peroxide breaks down into water and oxygen. Which equation is balanced?</p>
-        <ol class="opts col1" data-lay="col"><li class="opt" id="s16-a" data-ok="1" data-fb="Right: H 4 = 4, O 4 = 4."><b>A</b><span>2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub></span></li><li class="opt" id="s16-b" data-ok="0" data-fb="Count O: 2 on the left, 3 on the right."><b>B</b><span>H<sub>2</sub>O<sub>2</sub> → H<sub>2</sub>O + O<sub>2</sub></span></li><li class="opt" id="s16-c" data-ok="0" data-fb="The products are water and oxygen, not hydrogen."><b>C</b><span>H<sub>2</sub>O<sub>2</sub> → H<sub>2</sub> + O<sub>2</sub></span></li></ol>
-        <div class="af"><p class="ans" id="s16-ans" data-label="answer">A. 4 H and 4 O on each side.</p><p class="fb" aria-live="polite"></p></div>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s16-a" data-ok="0" data-fb="Count O: 2 on the left, 3 on the right."><b>A</b><span>H<sub>2</sub>O<sub>2</sub> → H<sub>2</sub>O + O<sub>2</sub></span></li><li class="opt" id="s16-b" data-ok="0" data-fb="The products are water and oxygen, not hydrogen."><b>B</b><span>H<sub>2</sub>O<sub>2</sub> → H<sub>2</sub> + O<sub>2</sub></span></li><li class="opt" id="s16-c" data-ok="1" data-fb="Right: H 4 = 4, O 4 = 4."><b>C</b><span>2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">C. 4 H and 4 O on each side.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
   </div>
@@ -2463,7 +2464,7 @@ D.sim('wordsToEq',function(host){
     {show:"s16-p5",hide:"s16-p4",stage:"s16-sim:ammonia/lowest",t:0.25,note:"Every coefficient divides by 2: N₂ + 3H₂ → 2NH₃. 1, 3 and 2 share no factor: the smallest whole numbers."},
     {show:["s16-side", "s16-rule"],hide:"s16-row",t:0.75,note:"Students copy the rule card: keep a polyatomic ion whole; use the smallest whole numbers."},
     {show:"s16-check",stage:"s16-sim:peroxide/words",t:1,note:"Hands up for A, B or C. Only the word equation is on the bench."},
-    {show:"s16-ans",stage:"s16-sim:peroxide/balanced",cls:{"s16-a": "right", "s16-check": "done"},cue:"slide 17: Equations from words",t:0.75,note:"A is right: 4 H and 4 O on each side. B (H₂O₂ → H₂O + O₂): count O: 2 on the left, 3 on the right. C (H₂O₂ → H₂ + O₂): the products are water and oxygen, not hydrogen."}
+    {show:"s16-ans",stage:"s16-sim:peroxide/balanced",cls:{"s16-c": "right", "s16-check": "done"},cue:"slide 17: Equations from words",t:0.75,note:"C is right: 4 H and 4 O on each side. A (H₂O₂ → H₂O + O₂): count O: 2 on the left, 3 on the right. B (H₂O₂ → H₂ + O₂): the products are water and oxygen, not hydrogen."}
   ]);</script>
 </section>
 
@@ -2486,8 +2487,8 @@ D.sim('wordsToEq',function(host){
       <div class="card check" id="s17-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">Hydrogen gas reacts with chlorine gas to make HCl. Which equation is correct?</p>
-        <ol class="opts" data-lay="row"><li class="opt" id="s17-a" data-ok="1" data-fb="Right. Diatomic gases first, then a coefficient."><b>A</b><span>H<sub>2</sub> + Cl<sub>2</sub> → 2HCl</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="Hydrogen and chlorine gases are H₂ and Cl₂."><b>B</b><span>H + Cl → HCl</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="The product is HCl. Use a coefficient: 2HCl."><b>C</b><span>H<sub>2</sub> + Cl<sub>2</sub> → H<sub>2</sub>Cl<sub>2</sub></span></li></ol>
-        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. Both gases are diatomic. 2 H and 2 Cl on each side.</p><p class="fb" aria-live="polite"></p></div>
+        <ol class="opts" data-lay="row"><li class="opt" id="s17-a" data-ok="0" data-fb="Hydrogen and chlorine gases are H₂ and Cl₂."><b>A</b><span>H + Cl → HCl</span></li><li class="opt" id="s17-b" data-ok="1" data-fb="Right. Diatomic gases first, then a coefficient."><b>B</b><span>H<sub>2</sub> + Cl<sub>2</sub> → 2HCl</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="The product is HCl. Use a coefficient: 2HCl."><b>C</b><span>H<sub>2</sub> + Cl<sub>2</sub> → H<sub>2</sub>Cl<sub>2</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">B. Both gases are diatomic. 2 H and 2 Cl on each side.</p><p class="fb" aria-live="polite"></p></div>
       </div>
     </div>
   </div>
@@ -2502,7 +2503,7 @@ D.sim('wordsToEq',function(host){
     {show:["s17-p4", "s17-cap"],hide:"s17-p3",stage:"s17-sim:sodium/start",t:0.5,note:"Follow the atoms in the reading's scene: two Na atoms and two water molecules. Read the caption: atom colors show the element, not the charge."},
     {show:"s17-p5",hide:"s17-p4",stage:"s17-sim:sodium/form",t:0.5,note:"Two Na⁺ ions, two OH⁻ ions and one H₂ molecule form. The tally: Na 2 | 2, H 4 | 4, O 2 | 2. Each Na atom gave one electron (Lesson 6.3)."},
     {show:["s17-side", "s17-check"],hide:"s17-row",stage:"s17-sim:HCl/words",t:1,note:"Hands up for A, B or C. Only the word equation is on screen."},
-    {show:"s17-ans",stage:"s17-sim:HCl/balanced",cls:{"s17-a": "right", "s17-check": "done"},cue:"slide 18: More equations",t:0.5,note:"A is right: both gases are diatomic; 2 H and 2 Cl on each side. B (H + Cl → HCl): hydrogen and chlorine gases are H₂ and Cl₂. C (H₂ + Cl₂ → H₂Cl₂): the product is HCl; use a coefficient: 2HCl."}
+    {show:"s17-ans",stage:"s17-sim:HCl/balanced",cls:{"s17-b": "right", "s17-check": "done"},cue:"slide 18: More equations",t:0.5,note:"B is right: both gases are diatomic; 2 H and 2 Cl on each side. A (H + Cl → HCl): hydrogen and chlorine gases are H₂ and Cl₂. C (H₂ + Cl₂ → H₂Cl₂): the product is HCl; use a coefficient: 2HCl."}
   ]);</script>
 </section>
 
@@ -2707,8 +2708,8 @@ D.sim('wordsToEq',function(host){
       <div class="phaseA" id="s24-A" data-label="answers">
         <div class="stack">
       <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Baking soda and vinegar fizz in an open cup. Is some mass destroyed?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No: a gas carries some mass away.</span></li></ol><p class="reason">The sealed jar stayed at 171.20&nbsp;g.</p></div>
-      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">May you change a subscript to balance an equation?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No: a new subscript makes a new substance.</span></li></ol><p class="reason">H<sub>2</sub>O is water. H<sub>2</sub>O<sub>2</sub> is hydrogen peroxide.</p></div>
-      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">How is oxygen gas written in an equation?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>O<sub>2</sub></span></li></ol><p class="reason">Oxygen gas is diatomic, like H<sub>2</sub>, N<sub>2</sub>, F<sub>2</sub>, Cl<sub>2</sub>, Br<sub>2</sub> and I<sub>2</sub>.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">May you change a subscript to balance an equation?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>No: a new subscript makes a new substance.</span></li></ol><p class="reason">H<sub>2</sub>O is water. H<sub>2</sub>O<sub>2</sub> is hydrogen peroxide.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">How is oxygen gas written in an equation?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>O<sub>2</sub></span></li></ol><p class="reason">Oxygen gas is diatomic, like H<sub>2</sub>, N<sub>2</sub>, F<sub>2</sub>, Cl<sub>2</sub>, Br<sub>2</sub> and I<sub>2</sub>.</p></div>
         </div>
         <p class="handsup">Hands up if you predicted this.</p>
       </div>
@@ -2735,8 +2736,8 @@ D.sim('wordsToEq',function(host){
   <aside class="notes">Predictions from slide 4 come back first; students check their letters. Then the CER exit ticket on the driving question, which stays on screen while the sample shows. The reading's starters and word bank. Collect the exit tickets.</aside>
   <script>Deck.frames('s24',[
     {show:["s24-A", "s24-p1"],t:0.5,note:"Answer 1: B, no: a gas carries some mass away. The sealed jar stayed at 171.20 g; gas left the open cup. Hands up if you predicted it. Compare with the counts from slide 4."},
-    {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Answer 2: B, no: a new subscript makes a new substance. H₂O is water; H₂O₂ is hydrogen peroxide."},
-    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Answer 3: B, O₂. Oxygen gas is diatomic, like H₂, N₂, F₂, Cl₂, Br₂ and I₂. \"O\" was the common idea."},
+    {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Answer 2: C, no: a new subscript makes a new substance. H₂O is water; H₂O₂ is hydrogen peroxide."},
+    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Answer 3: A, O₂. Oxygen gas is diatomic, like H₂, N₂, F₂, Cl₂, Br₂ and I₂. \"O\" was the common idea."},
     {show:["s24-B", "s24-fr", "s24-f1"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.5,note:"Exit ticket. Claim first: why the open cup's reading fell."},
     {show:"s24-f2",cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: what the sealed, rigid jar's reading did."},
     {show:"s24-f3",cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: why mass is conserved, and how a balanced equation shows it. Three minutes of writing."},

@@ -9,7 +9,7 @@
 // turn rule with motion on; the contrast of the canvas texts, chips, badges and sphere symbols in both themes; no console errors.
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/6-1/scratch-check.js
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),F=require('./facts');
-const {PANEL61,contrast}=F;
+const {PANEL61,contrast,eq}=F;
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
   const {browser,page,errors}=await L.open({reduced:true,init:instrument});await page.evaluate(PANEL61);
@@ -17,7 +17,8 @@ const {PANEL61,contrast}=F;
   const seen={},floors=[];
   const at=async(sim,stage,f)=>{const x=list.find(r=>r.sim===sim&&r.stage===stage);if(!x)return {meta:{missing:true}};seen[sim+':'+stage]=1;
     return page.evaluate(([i,id,f])=>{Deck.go(i,f||0);const m=Deck.sims[id],B=m.host.__boxes||{labels:[],shapes:[]};
-      return {meta:m.meta(),minFont:m.minFont,out:m.outText,units:(m.units&&m.units()||[]).length,labels:B.labels.map(l=>l.text),panel:window.__panel61(id)}},[x.i,x.host,f])};
+      const U=(m.units&&m.units()||[]);return {meta:m.meta(),minFont:m.minFont,out:m.outText,units:U.length,unitLabels:U.map(u=>u.label||''),labels:B.labels.map(l=>l.text),panel:window.__panel61(id)}},[x.i,x.host,f])};
+  const plainF=/(?:^|[^A-Za-z/])(?:\d?(?:[A-Z][a-z]?|\))+\d)/;const unitPlain=[];
   /* every stage (and its side-column frame): floors, sub-units, the edge, the 12 px panel margin */
   for(const r of list)for(let f=0;f<r.nf;f++){const v=await at(r.sim,r.stage,f),m=v.meta,key=r.sim+':'+r.stage+(f?' (side column)':'');
     ok(`${key}: labels at 36 px or more (painter minFont ${v.minFont})`,v.minFont>=36);
@@ -29,7 +30,13 @@ const {PANEL61,contrast}=F;
     if(r.sim==='brickToys')ok(`${key}: no number drawn but counts (meta and instrumented labels)`,m.onlyCounts&&!m.massDrawn&&v.labels.filter(t=>/\d/.test(t)).every(t=>/^(Still )?[0-9] (white|red)$|^1 brick left the pan$/.test(t)),v.labels.filter(t=>/\d/.test(t)));
     if(r.sim==='balanceCups'){const unmixed=/start$/.test(r.stage)&&!/jar\/start/.test(r.stage);
       ok(`${key}: no change chip before the mix`,!unmixed||!m.changes.length,m.changes)}
+    v.unitLabels.filter(t=>plainF.test(t)).forEach(t=>unitPlain.push(key+': '+t));
+    if(r.sim==='rxnAtoms'&&r.stage==='pair/oxygen')ok(`${key}: no sentence on the canvas (the band caption "Both have 2 O atoms. Only one is water." is its only copy); the zoom units read ${v.unitLabels.join(' | ')}`,
+      !(m.texts||[]).some(t=>/Both have|Only one is water/.test(t))&&!v.labels.some(t=>/Both have|Only one is water/.test(t))&&(f?['2H₂O: water','H₂O₂: hydrogen peroxide']:['2H₂O','H₂O₂']).every(u=>v.unitLabels.includes(u)),{texts:m.texts,units:v.unitLabels});
+    if(r.sim==='wordsToEq'&&r.stage==='sodium/words')ok(`${key}: the chips "Na: a metal, single atoms" and "hydrogen: a gas"; no "H₂" on the canvas (slide 17 asks for it next)`,
+      eq(m.chips,['Na: a metal, single atoms','hydrogen: a gas'])&&!v.labels.some(t=>/H₂|H2(?!O)/.test(t))&&!(m.texts||[]).some(t=>/H₂|H2(?!O)/.test(t)),{chips:m.chips,labels:v.labels});
     floors.push({stage:key,minFont:v.minFont,minShape:m.minShape,units:v.units,panel:v.panel.min,room:m.room||null})}
+  ok(`every zoom-unit label of every stage writes its formulas with subscript characters, as the slides print them (${unitPlain.length} plain-digit labels)`,!unitPlain.length,unitPlain);
   let m;
   /* the per-stage facts of section 4 (facts.js STAGES; chem.js asserts the same on the deck) */
   const scenes=[];
