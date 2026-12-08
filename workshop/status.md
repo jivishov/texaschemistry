@@ -1,3 +1,3 @@
-turn: teacher
-step: 01c (brief not yet written)
-waiting_for: the teacher's remarks on deck 01b, the answer on the Unit 5 prerequisites (moles and molar mass on slides 5, 8, 11, 12) and on slide 6's crossing paths; then brief 01c (review 01b F1, F2 and those answers)
+turn: implementer
+step: 01c
+waiting_for: reports/01c-fixes-6-1.md (brief 01c: no moles or molar mass, curved regrouping, a press during a regroup, slide 12's wording, the vinegar start floor; in-session agent, high effort)
