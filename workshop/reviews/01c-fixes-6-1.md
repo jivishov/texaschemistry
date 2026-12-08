@@ -33,7 +33,22 @@ One frame is visibly sparse, though the walk audit passes it (F3).
    - Every changed line is the brief's wording.
    - One deviation, accepted: the brief's slide 11 note said "asked without molar masses", which breaks its own rule. It reads "asked with the reactants' total mass only".
    - No other text changed.
-6. **Audits re-run here** (light theme, full suite, matrix off): still running at this draft; the result follows in the final review.
+6. **Audits re-run here** (light theme, full suite, matrix off, 827 s), identical to the report:
+
+   | Audit | Result |
+   |---|---|
+   | walk | 188 states, max empty 25% (s13f8) |
+   | back | 188 forward, 188 back |
+   | fonts, keys (48), print, render3d, extras, supgap (186) | PASS |
+   | readability | FAIL, only slide 8's rule card at 9.1 (F1) |
+   | chem | PASS, 306 checks |
+   | timing | 44.5 / 45.0 min |
+   | zoom | 774 states over 188 frames, min fill 62% |
+   | click | 11 checks, 3 Predict-now questions, 55 assertions |
+   | layout | 0 overlaps, 0 clipped, 28 option lists (22 stacked, 6 in one row), none 2 + 1; 44 sphere scenes with live moments |
+   | xcheck | 64 of 82. The same 17 old-blueprint rows as 01b, plus `6.1 s11 mentions slide 9` (F2) |
+
+   15 of 17 pass.
 7. **Frames and sheets opened:**
    - slide 5's legend (five entries, the last on a second line);
    - slide 8 frames 4 and 5;
