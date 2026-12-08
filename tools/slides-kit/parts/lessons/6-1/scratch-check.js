@@ -1,0 +1,88 @@
+// Lesson 6.1 bench check (brief 01, A4): opens the scratch deck (build.py 6 1 --scratch), visits every stage of the five animations
+// (69 stages, plan section 4) and asserts every meta() fact of section 4, recomputed independently in facts.js (exact integer
+// arithmetic; the reading's molecules, ions and scenes read from the reading itself): every equation, coefficient, tally row and mark
+// recomputed from the formulas; lowest terms where claimed; every molar mass and printed sum; the balance readings and changes; the
+// brick counts and beam angles; every scene's coordinates against the reading's entries plus the reported moves, the atom map with no
+// atom lost, repeated or changed, every sphere's radius in pm and its diameter in px (60 or more), the 12 px particle gaps (recomputed)
+// and the visible shares at every key; no answer on a check-subject stage; the painter's smallest label (36 px or more) and smallest
+// shape (60 px or more) per stage; the 12 px panel margin; at least one zoom sub-unit per stage; no canvas text cut at an edge; the
+// turn rule with motion on; the contrast of the canvas texts, chips, badges and sphere symbols in both themes; no console errors.
+// Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/6-1/scratch-check.js
+const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),F=require('./facts');
+const {PANEL61,contrast}=F;
+(async()=>{
+  const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
+  const {browser,page,errors}=await L.open({reduced:true,init:instrument});await page.evaluate(PANEL61);
+  const list=await page.evaluate(()=>Deck.slides.map((S,i)=>{const h=S.el.querySelector('.sim[data-sim]');return {i,id:S.id,sim:h.dataset.sim,host:h.id,stage:S.frames[0].stage[0].s,nf:S.frames.length}}));
+  const seen={},floors=[];
+  const at=async(sim,stage,f)=>{const x=list.find(r=>r.sim===sim&&r.stage===stage);if(!x)return {meta:{missing:true}};seen[sim+':'+stage]=1;
+    return page.evaluate(([i,id,f])=>{Deck.go(i,f||0);const m=Deck.sims[id],B=m.host.__boxes||{labels:[],shapes:[]};
+      return {meta:m.meta(),minFont:m.minFont,out:m.outText,units:(m.units&&m.units()||[]).length,labels:B.labels.map(l=>l.text),panel:window.__panel61(id)}},[x.i,x.host,f])};
+  /* every stage (and its side-column frame): floors, sub-units, the edge, the 12 px panel margin */
+  for(const r of list)for(let f=0;f<r.nf;f++){const v=await at(r.sim,r.stage,f),m=v.meta,key=r.sim+':'+r.stage+(f?' (side column)':'');
+    ok(`${key}: labels at 36 px or more (painter minFont ${v.minFont})`,v.minFont>=36);
+    ok(`${key}: primary shapes at 60 px or more (${m.minShape==null?'no primary shape: text only':'smallest '+m.minShape})`,m.minShape==null?!(m.scene||m.mols):m.minShape>=60);
+    ok(`${key}: zoom sub-units (${v.units})`,v.units>=1);
+    ok(`${key}: no canvas text cut at an edge`,v.out===0,v.out);
+    ok(`${key}: every label and shape 12 px or more inside the panel's border (closest ${v.panel.min} px${v.panel.worst?', '+v.panel.worst:''})`,v.panel.min!=null&&v.panel.min>=12,v.panel);
+    if(m.fits!==undefined&&m.fits!==null)ok(`${key}: the layout fits its room (${m.room})`,m.fits===true,m.room);
+    if(r.sim==='brickToys')ok(`${key}: no number drawn but counts (meta and instrumented labels)`,m.onlyCounts&&!m.massDrawn&&v.labels.filter(t=>/\d/.test(t)).every(t=>/^(Still )?[0-9] (white|red)$|^1 brick left the pan$/.test(t)),v.labels.filter(t=>/\d/.test(t)));
+    if(r.sim==='balanceCups'){const unmixed=/start$/.test(r.stage)&&!/jar\/start/.test(r.stage);
+      ok(`${key}: no change chip before the mix`,!unmixed||!m.changes.length,m.changes)}
+    floors.push({stage:key,minFont:v.minFont,minShape:m.minShape,units:v.units,panel:v.panel.min,room:m.room||null})}
+  let m;
+  /* the per-stage facts of section 4 (facts.js STAGES; chem.js asserts the same on the deck) */
+  const scenes=[];
+  for(const [sim,stage,fn] of F.STAGES){m=(await at(sim,stage)).meta;const [n,p,i]=fn(m);ok(n,p,i);
+    if(m.scene)scenes.push({stage:sim+':'+stage,scene:m.scene.scene,key:m.scene.key,view:m.scene.view,moves:m.scene.moves,size:m.scene.size,gap:m.scene.gap,minDisc:m.scene.minDisc,minInk:m.scene.minInk,
+      shares:m.scene.shares.filter(s=>s.disc<.6||s.ink<.6),badges:(m.scene.badges||[]).map(b=>b.text)});
+    if(m.mols)m.mols.forEach(x=>scenes.push({stage:sim+':'+stage,model:x.key,mode:x.mode,view:x.view,minDisc:x.minDisc,minInk:x.minInk,px:x.radiiPx}))}
+  /* the facts behind the printed numbers, from the lesson sheet's data alone */
+  ok('facts: molar masses to two decimals: NaHCO₃ 84.01, CH₃COOH 60.05, NaCH₃COO 82.03, H₂O 18.02, CO₂ 44.01, H₂ 2.02, O₂ 32.00, H₂O₂ 34.01',
+    ['NaHCO3','C2H4O2','NaC2H3O2','H2O','CO2','H2','O2','H2O2'].map(F.M2).join()==='84.01,60.05,82.03,18.02,44.01,2.02,32.00,34.01');
+  ok('facts: every printed sum reproduces its printed result (84.01 + 60.05 = 144.06; 82.03 + 18.02 + 44.01 = 144.06; 2 × 2.02 + 32.00 = 36.04; 2 × 18.02 = 36.04)',
+    ['84.01 + 60.05 = 144.06 g','82.03 + 18.02 + 44.01 = 144.06 g','2 × 2.02 + 32.00 = 36.04 g','2 × 18.02 = 36.04 g'].every(F.sumOk)&&!F.sumOk('2 × 18.02 = 36.05 g'));
+  ok('facts: the balance changes, end − start: open −0.52, jar 0.00, bag −0.34',F.change('open')==='−0.52'&&F.change('jar')==='0.00'&&F.change('bag')==='−0.34');
+  ok('facts: the scene entries read from the reading (water, vinegar, sodium, mgo) at the reading\'s view [−10°, 14°]; vinegar\'s moved view [−9°, 15°] within 2° of it',
+    ['water','vinegar','sodium','mgo'].every(k=>F.RX[k]&&F.sceneWant(k).errs.length===0)&&Math.hypot(F.SCN.vinegar.view[0]+10,F.SCN.vinegar.view[1]-14)<2);
+  /* the contrast of the canvas texts against their fills, both themes */
+  const CT={};
+  for(const th of ['light','dark']){const c=await page.evaluate(th=>{if(document.documentElement.dataset.theme!==th)Deck.theme(th);const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue('--'+n).trim();
+      const hex=s=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=s;return x.fillStyle};const card=hex(v('card')),slide=hex(v('slide')),panel=hex(Deck.mix(card,slide,.5));
+      const chip=n=>({ink:hex(v(n)),fill:hex(Deck.mix(hex(v(n)),card,.86))});const CPK=Deck.chem.CPK,el={H:CPK.H,C:CPK.C,O:CPK.O,Na:'#9b5ce0',Mg:'#86b81e'};
+      return {panel,ink:hex(v('ink')),muted:hex(v('muted')),card,card2:hex(v('card2')),warm:hex(v('warm')),bad:hex(v('bad')),line:hex(v('line')),
+        chips:Object.fromEntries(['e','warm','accent','ink','muted'].map(n=>[n,chip(n)])),tag:{ink:hex(v('muted')),fill:hex(Deck.mix(hex(v('muted')),card,.9))},
+        badge:{on:hex(v('on-ion')),cat:hex(v('cat')),an:hex(v('an'))},spheres:Object.fromEntries(Object.entries(el).map(([k,col])=>[k,{col:hex(col),ink:Deck.lum(col)>.3?'#10201c':'#ffffff'}])),
+        brick:{h:hex(v('brick-h')),o:hex(v('brick-o'))}}},th);
+    const T=CT[th]={'labels --ink on the panel':contrast(c.ink,c.panel),'captions --muted on the panel':contrast(c.muted,c.panel),'subscript note --bad on the panel':contrast(c.bad,c.panel),
+      'balance display --warm on --card':contrast(c.warm,c.card)};
+    Object.entries(c.chips).forEach(([n,q])=>T['chip --'+n+' on its fill']=contrast(q.ink,q.fill));T['badge "simulated readings" --muted on its fill']=contrast(c.tag.ink,c.tag.fill);
+    T['charge mark --on-ion on --cat']=contrast(c.badge.on,c.badge.cat);T['charge mark --on-ion on --an']=contrast(c.badge.on,c.badge.an);
+    const S={};Object.entries(c.spheres).forEach(([k,q])=>S[k]=contrast(q.ink,q.col));CT[th+' spheres']=S;
+    CT[th+' bricks']={'white brick on the panel':contrast(c.brick.h,c.panel),'brick outline --ink on the panel':contrast(c.ink,c.panel),'red brick on the panel':contrast(c.brick.o,c.panel)};
+    const lo=Object.entries(T).sort((a,b)=>a[1]-b[1])[0];
+    ok(`${th} theme: canvas texts, chips, the status badge and the charge marks 4.5:1 or more against their fills (lowest ${lo[0]} ${lo[1].toFixed(2)}:1)`,lo[1]>=4.5,T);
+    const ls=Object.entries(S).sort((a,b)=>a[1]-b[1])[0];
+    ok(`${th} theme: sphere symbols (36 and 44 px bold, large text) 3:1 or more against their element's base color (lowest ${ls[0]} ${ls[1].toFixed(2)}:1)`,ls[1]>=3,S);
+    ok(`${th} theme: bricks 3:1 or more against the panel by fill or by their --ink outline`,Math.max(CT[th+' bricks']['white brick on the panel'],CT[th+' bricks']['brick outline --ink on the panel'])>=3&&CT[th+' bricks']['red brick on the panel']>=3,CT[th+' bricks'])}
+  await page.evaluate(()=>Deck.theme('light'));
+  /* the turn rule with motion on: the live stages turn (or rock), their spheres stay 60 px or more, labels 36 px, inside the margin */
+  const mo=await L.open({browser,init:instrument});await mo.page.evaluate(PANEL61);
+  for(const st of ['pair/models','pair/oxygen']){const x=list.find(r=>r.sim==='rxnAtoms'&&r.stage===st);
+    const a=await mo.page.evaluate(([i,id])=>{Deck.go(i,0);return new Promise(res=>setTimeout(()=>{const m=Deck.sims[id];const c1=m.host.querySelector('canvas').toDataURL();
+      setTimeout(()=>{const c2=m.host.querySelector('canvas').toDataURL(),me=m.meta();res({moved:c1!==c2,live:!!m.host.__live,modes:me.mols.map(q=>q.key+' '+q.mode),diam:Math.min(...[].concat(...me.mols.map(q=>q.radiiPx))),panel:window.__panel61(id),font:m.minFont,out:m.outText})},1200)},1400))},[x.i,x.host]);
+    ok(`rxnAtoms ${st} with motion on: the models turn (${a.modes.join(', ')}), spheres 60 px or more (${a.diam}), labels 36 px, inside the 12 px margin (${a.panel.min})`,a.moved&&a.modes.every(q=>/turn|rock/.test(q))&&a.diam>=60&&a.font>=36&&a.panel.min>=12&&a.out===0,a)}
+  /* a glide with motion on: mid-tween, the scene stays inside its panel and no text is cut */
+  for(const st of ['water/break','vinegar/move','sodium/form','mgo/form']){const sim=st.startsWith('water')||st.startsWith('vinegar')?'rxnAtoms':'wordsToEq',x=list.find(r=>r.sim===sim&&r.stage===st);
+    const a=await mo.page.evaluate(([i,id,stg])=>{Deck.go(i,0);const m=Deck.sims[id];const prev=m.stages[m.stages.indexOf(stg)-1];m.set(prev,true);m.set(stg);
+      const pick=()=>({panel:window.__panel61(id),font:m.minFont,out:m.outText});return new Promise(res=>{const r=[];setTimeout(()=>{r.push(pick());setTimeout(()=>{r.push(pick());res(r)},300)},300)})},[x.i,x.host,st]).catch(e=>[{err:String(e)}]);
+    ok(`${sim} ${st} with motion on, two moments of the glide: inside the 12 px margin (${a.map(q=>q.panel&&q.panel.min).join(', ')}), labels 36 px, no text cut`,a.every(q=>q.panel&&q.panel.min>=12&&q.font>=36&&q.out===0),a)}
+  await mo.page.context().close();errors.push(...mo.errors);
+  ok('every stage of section 4 has a scratch slide (69)',list.length===69&&Object.keys(seen).length===69,{slides:list.length,seen:Object.keys(seen).length});
+  ok('no console errors',!errors.length,errors);
+  L.save('scratch-check-61.json',{res,floors,scenes,contrast:CT});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
+  scenes.filter(s=>s.scene).forEach(s=>console.log(`  scene ${s.stage}: ${s.scene} ${s.key}, view ${JSON.stringify(s.view)}, moves ${JSON.stringify(s.moves)}, ${s.size.join(' × ')} px, smallest gap ${s.gap.min} px (${s.gap.between}), smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}; badges ${s.badges.join(', ')||'none'}`));
+  scenes.filter(s=>s.model).forEach(s=>console.log(`  model ${s.stage}: ${s.model} ${s.mode}, view ${JSON.stringify(s.view)}, spheres ${s.px.join('/')} px, smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}`));
+  Object.entries(CT).forEach(([k,v])=>console.log(`  contrast ${k}: `+Object.entries(v).map(([a,b])=>a+' '+b.toFixed(2)).join('; ')));
+  const n=res.filter(r=>!r.pass).length;console.log(`scratch-check 6.1: ${n?'FAIL ('+n+')':'PASS'} ${res.length} assertions`);await browser.close();process.exitCode=n?1:0;
+})();

@@ -1,0 +1,5 @@
+# Unit 6 decks before the clicker-first rebuild
+These are the Unit 6 slide decks from before the clicker-first rebuild, kept for reference only.
+They are not linked from the site.
+Do not read or reuse them when building new decks.
+The active decks live in `unit6/` (`unit6/slides-6-1.html`). The 6.2 to 6.6 decks in `unit6/` are still the earlier versions and move here when they are rebuilt.

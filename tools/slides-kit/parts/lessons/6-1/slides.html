@@ -1,0 +1,882 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-equation" viewBox="0 0 100 100"><circle cx="14" cy="50" r="11" class="f-brickh k-ink" stroke-width="3"/><path d="M28 50h8M32 46v8" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="50" r="11" class="f-bricko k-ink" stroke-width="3"/><path d="M62 50h16M72 44l6 6-6 6" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="50" r="9" class="f-bricko k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-reactant" viewBox="0 0 100 100"><rect x="2" y="26" width="58" height="48" rx="10" class="f-acct k-acc" stroke-width="3"/><circle cx="18" cy="50" r="11" class="f-brickh k-ink" stroke-width="3"/><circle cx="44" cy="50" r="11" class="f-bricko k-ink" stroke-width="3"/><path d="M66 50h18M78 44l6 6-6 6" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-product" viewBox="0 0 100 100"><path d="M4 50h18M16 44l6 6-6 6" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="26" width="66" height="48" rx="10" class="f-acct k-acc" stroke-width="3"/><circle cx="52" cy="50" r="13" class="f-bricko k-ink" stroke-width="3"/><circle cx="74" cy="42" r="9" class="f-brickh k-ink" stroke-width="3"/><circle cx="74" cy="60" r="9" class="f-brickh k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-coef" viewBox="0 0 100 100"><text x="17" y="70" text-anchor="middle" font-size="58" font-weight="700" class="f-e">2</text><text x="35" y="64" font-size="40" font-weight="700" class="f-ink">H</text><text x="64" y="78" font-size="30" font-weight="700" class="f-ink">2</text><text x="81" y="64" font-size="40" font-weight="700" class="f-ink" textLength="19" lengthAdjust="spacingAndGlyphs">O</text></symbol>
+<symbol id="ic-subscript" viewBox="0 0 100 100"><text x="4" y="66" font-size="62" class="f-ink">O</text><circle cx="72" cy="70" r="20" fill="none" class="k-ink" stroke-width="5"/><text x="72" y="82" text-anchor="middle" font-size="34" class="f-ink">2</text></symbol>
+<symbol id="ic-state" viewBox="0 0 100 100"><text x="50" y="64" text-anchor="middle" font-size="44" font-weight="700" class="f-muted">(aq)</text></symbol>
+<symbol id="ic-balanced" viewBox="0 0 100 100"><path d="M50 22v54M18 40h64" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M36 86h28" class="k-ink" stroke-width="6" stroke-linecap="round"/><circle cx="18" cy="56" r="11" class="f-bricko k-ink" stroke-width="3"/><circle cx="82" cy="56" r="11" class="f-bricko k-ink" stroke-width="3"/><path d="M18 40v5M82 40v5" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-conserve" viewBox="0 0 100 100"><rect x="4" y="30" width="38" height="40" rx="8" class="f-card2 k-ink" stroke-width="3"/><rect x="58" y="30" width="38" height="40" rx="8" class="f-card2 k-ink" stroke-width="3"/><text x="23" y="57" text-anchor="middle" font-size="30" font-weight="700" class="f-warm">g</text><text x="77" y="57" text-anchor="middle" font-size="30" font-weight="700" class="f-warm">g</text><path d="M44 44h12M44 56h12" class="k-ink" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-diatomic" viewBox="0 0 100 100"><circle cx="34" cy="50" r="24" class="f-bricko k-ink" stroke-width="3"/><circle cx="66" cy="50" r="24" class="f-bricko k-ink" stroke-width="3"/><circle cx="34" cy="50" r="24" fill="none" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-reaction" viewBox="0 0 100 100"><circle cx="14" cy="34" r="10" class="f-brickh k-ink" stroke-width="3"/><circle cx="14" cy="62" r="10" class="f-brickh k-ink" stroke-width="3"/><circle cx="38" cy="48" r="13" class="f-bricko k-ink" stroke-width="3"/><path d="M54 48h14M62 42l6 6-6 6" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="84" cy="48" r="13" class="f-bricko k-ink" stroke-width="3"/><circle cx="84" cy="26" r="9" class="f-brickh k-ink" stroke-width="3"/><circle cx="84" cy="70" r="9" class="f-brickh k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-cup" viewBox="0 0 120 100"><path d="M34 10h52l-6 52H40Z" class="f-card k-ink" stroke-width="3.5" stroke-linejoin="round"/><path d="M38 34h44l-3 28H41Z" class="f-water"/><path d="M34 10h52l-6 52H40Z" fill="none" class="k-ink" stroke-width="3.5" stroke-linejoin="round"/><circle cx="52" cy="26" r="4" fill="none" class="k-ink" stroke-width="2"/><circle cx="66" cy="18" r="3" fill="none" class="k-ink" stroke-width="2"/><rect x="14" y="64" width="92" height="8" rx="3" class="f-metal"/><rect x="18" y="72" width="84" height="26" rx="6" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="77" width="52" height="16" rx="3" class="f-card k-line" stroke-width="2"/></symbol>
+<symbol id="ic-jar" viewBox="0 0 120 100"><rect x="34" y="4" width="52" height="10" rx="3" class="f-muted"/><rect x="36" y="14" width="48" height="48" rx="10" class="f-card k-ink" stroke-width="3.5"/><path d="M38 34h44v18a8 8 0 0 1-8 8H46a8 8 0 0 1-8-8Z" class="f-water"/><rect x="36" y="14" width="48" height="48" rx="10" fill="none" class="k-ink" stroke-width="3.5"/><circle cx="52" cy="24" r="4" fill="none" class="k-ink" stroke-width="2"/><circle cx="68" cy="28" r="3" fill="none" class="k-ink" stroke-width="2"/><rect x="14" y="64" width="92" height="8" rx="3" class="f-metal"/><rect x="18" y="72" width="84" height="26" rx="6" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="77" width="52" height="16" rx="3" class="f-card k-line" stroke-width="2"/></symbol>
+<symbol id="ic-vessel" viewBox="0 0 100 100"><path d="M40 6h20v10h-4v18l24 40a10 10 0 0 1-9 16H29a10 10 0 0 1-9-16l24-40V16h-4Z" class="f-card k-ink" stroke-width="3.5" stroke-linejoin="round"/><rect x="38" y="2" width="24" height="10" rx="3" class="f-muted"/><path d="M28 78h44l4 6a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4Z" class="f-metal"/></symbol>
+<symbol id="ic-solid" viewBox="0 0 100 100"><g class="f-bricko k-ink" stroke-width="2.5"><circle cx="26" cy="30" r="12"/><circle cx="50" cy="30" r="12"/><circle cx="74" cy="30" r="12"/><circle cx="26" cy="54" r="12"/><circle cx="50" cy="54" r="12"/><circle cx="74" cy="54" r="12"/><circle cx="26" cy="78" r="12"/><circle cx="50" cy="78" r="12"/><circle cx="74" cy="78" r="12"/></g></symbol>
+<symbol id="ic-liquid" viewBox="0 0 100 100"><path d="M50 6C38 30 20 46 20 64a30 30 0 0 0 60 0C80 46 62 30 50 6Z" class="f-liq k-ink" stroke-width="4" stroke-linejoin="round"/></symbol>
+<symbol id="ic-gasb" viewBox="0 0 100 100"><g fill="none" class="k-ink" stroke-width="4"><circle cx="30" cy="70" r="14"/><circle cx="64" cy="58" r="18"/><circle cx="40" cy="30" r="10"/><circle cx="74" cy="20" r="8"/></g></symbol>
+<symbol id="ic-aq" viewBox="0 0 100 100"><path d="M18 10h64M24 10v74a8 8 0 0 0 8 8h36a8 8 0 0 0 8-8V10" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round"/><path d="M26 40h48v44a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6Z" class="f-water"/><g class="f-ink"><circle cx="38" cy="56" r="4"/><circle cx="60" cy="50" r="4"/><circle cx="48" cy="74" r="4"/><circle cx="66" cy="76" r="4"/></g></symbol>
+<symbol id="ic-ptable" viewBox="0 0 180 100"><g class="f-card2 k-line" stroke-width="2"><rect x="4" y="4" width="20" height="18"/><rect x="156" y="4" width="20" height="18"/><rect x="4" y="22" width="20" height="18"/><rect x="24" y="22" width="20" height="18"/><rect x="56" y="22" width="20" height="18"/><rect x="76" y="22" width="20" height="18"/><rect x="96" y="22" width="20" height="18"/><rect x="116" y="22" width="20" height="18"/><rect x="136" y="22" width="20" height="18"/><rect x="156" y="22" width="20" height="18"/><rect x="4" y="40" width="20" height="18"/><rect x="24" y="40" width="20" height="18"/><rect x="56" y="40" width="20" height="18"/><rect x="76" y="40" width="20" height="18"/><rect x="96" y="40" width="20" height="18"/><rect x="116" y="40" width="20" height="18"/><rect x="136" y="40" width="20" height="18"/><rect x="156" y="40" width="20" height="18"/><rect x="4" y="58" width="172" height="18"/><rect x="4" y="76" width="172" height="18"/></g><g class="f-acct k-acc" stroke-width="3"><rect x="4" y="4" width="20" height="18"/><rect x="96" y="22" width="20" height="18"/><rect x="116" y="22" width="20" height="18"/><rect x="136" y="22" width="20" height="18"/><rect x="136" y="40" width="20" height="18"/><rect x="136" y="58" width="20" height="18"/><rect x="136" y="76" width="20" height="18"/></g><path d="M106 31H146V85" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="14" y="19" text-anchor="middle" font-size="15" font-weight="700" class="f-ink">H</text></symbol>
+<symbol id="ic-scene" viewBox="0 0 100 100"><circle cx="30" cy="50" r="17" class="f-bricko k-ink" stroke-width="3"/><circle cx="18" cy="32" r="9" class="f-brickh k-ink" stroke-width="3"/><circle cx="18" cy="68" r="9" class="f-brickh k-ink" stroke-width="3"/><circle cx="72" cy="50" r="17" class="f-bricko k-ink" stroke-width="3"/><circle cx="84" cy="32" r="9" class="f-brickh k-ink" stroke-width="3"/><circle cx="84" cy="68" r="9" class="f-brickh k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-scale" viewBox="0 0 120 100"><rect x="36" y="14" width="48" height="44" rx="10" class="f-card k-ink" stroke-width="3.5"/><rect x="34" y="6" width="52" height="10" rx="3" class="f-muted"/><rect x="14" y="60" width="92" height="8" rx="3" class="f-metal"/><rect x="18" y="68" width="84" height="28" rx="6" class="f-card2 k-ink" stroke-width="3"/><rect x="30" y="76" width="60" height="12" rx="3" class="f-warm"/></symbol>
+<symbol id="ic-eqtally" viewBox="0 0 120 100"><g class="f-card2 k-ink" stroke-width="3"><rect x="4" y="12" width="28" height="26" rx="6"/><rect x="38" y="12" width="22" height="26" rx="6"/><rect x="88" y="12" width="28" height="26" rx="6"/></g><path d="M64 25h18M76 18l7 7-7 7" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="14" y="50" width="42" height="34" rx="8" class="f-et k-e" stroke-width="3"/><rect x="64" y="50" width="42" height="34" rx="8" class="f-et k-e" stroke-width="3"/><path d="M25 62h20M25 72h20M75 62h20M75 72h20" class="k-okm" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-bench" viewBox="0 0 120 100"><g class="f-card k-ink" stroke-width="3"><rect x="4" y="24" width="30" height="40" rx="6"/><rect x="46" y="24" width="30" height="40" rx="6"/><rect x="86" y="24" width="30" height="40" rx="6"/></g><text x="19" y="52" text-anchor="middle" font-size="24" font-weight="700" class="f-e">2</text><path d="M36 44h8M40 40v8M78 44h6M80 40l4 4-4 4" fill="none" class="k-ink" stroke-width="3" stroke-linecap="round"/><text x="61" y="52" text-anchor="middle" font-size="22" font-weight="700" class="f-ink">?</text><text x="101" y="52" text-anchor="middle" font-size="22" font-weight="700" class="f-ink">?</text><path d="M14 78h92" class="k-okm" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-words" viewBox="0 0 120 100"><rect x="6" y="14" width="108" height="30" rx="8" class="f-card2 k-ink" stroke-width="3"/><path d="M18 29h36M64 29h40" class="k-muted" stroke-width="5" stroke-linecap="round"/><path d="M60 50v14M54 58l6 6 6-6" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><text x="60" y="92" text-anchor="middle" font-size="22" font-weight="700" class="f-ink">2Na + 2H₂O</text></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Baking soda on a balance" data-sec="Lesson 6.1" data-ref="Reading §6.1">
+  <h2>Baking soda on a balance</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>If mass is never destroyed, why does the open cup get lighter?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Order.</b> Unit 6's first deck. The blueprint's order: 6.1 teaches how to read and write a balanced equation; 6.2 sorts reactions into types and balances what 6.1 taught to write. <b>Periods.</b> Two periods. Period 1 (slides 1 to 13): reading an equation, state symbols, coefficients, the open cup and the sealed jar, the fair test, why equations balance, coefficients not subscripts; the driving question is answered on slide 9 and explained on slide 11. Period 2 (slides 14 to 26): the balancing order, polyatomic units and lowest terms, equations from words, the I do, we do, you do, the checkpoints and the exit ticket. <b>Safety for the whole deck.</b> Baking soda and vinegar: a class activity with eye protection, small amounts, never a sealed glass bottle. Burning methane, propane and magnesium, and sodium in water: teacher demonstrations or simulations. Hydrogen and oxygen: simulation only. Silver nitrate: gloves and eye protection. <b>Readings.</b> The balance readings are simulated and calculated; a real open cup loses a little less, because some gas stays dissolved. <b>Models.</b> The 3D scenes are models: real reactions involve vastly more particles, and the motion is schematic, not the mechanism. Ions are drawn the size of their atoms; the water around dissolved ions is not shown. <b>Honors</b> (a fraction on the way) is in slide 16's notes only: never on a slide, never assessed. <b>Sources.</b> OpenStax Chemistry 2e, section 4.1; Science History Institute on Lavoisier; Le Moyne College's Lavoisier memoir; Crease and Shiltsev 2024 on Lomonosov; ChemPRIME 12.3 on magnesium nitride; NIST CCCBDB and PubChem for the shapes; IUPAC CIAAW atomic masses (H 1.008, C 12.011, N 14.007, O 15.999, Na 22.990, Mg 24.305). Every molar mass and sum is computed from the formula with these masses. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="Take it apart, build it again" data-sec="Hook" data-ref="Reading §6.1 opener">
+  <h2>Take it apart, build it again</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="brickToys" aria-label="A pan balance with three toys of toy bricks on the left pan and a plain block on the right; the toys come apart and are rebuilt; one brick slides off and comes back."></div>
+    <div class="stack card band">
+      <p class="line" id="s02-l0">Three toys on a balance: 4 white bricks, 2 red.</p>
+      <p class="line" id="s02-l1" data-label="predict">Predict: we take them apart and build new toys. Will the pan stay level?</p>
+      <p class="line" id="s02-l2" data-label="apart">Every toy comes apart. Count: 4 white, 2 red.</p>
+      <p class="line" id="s02-l3" data-label="rebuild">Two new toys, one red and two white each. Still level.</p>
+      <p class="line" id="s02-l4" data-label="predict">Predict: one brick rolls off the pan. What will the beam do?</p>
+      <p class="line" id="s02-l5" data-label="drop">The pan side rises. Nothing vanished: one brick left the pan.</p>
+      <p class="line" id="s02-l6" data-label="back">Put it back: level again.</p>
+      <p class="line" id="s02-l7" data-label="the thread">Same bricks, new toys. Count every one.</p>
+    </div>
+  </div>
+  <aside class="notes">Narrative thread for 6.1: same atoms, new partners; count every one. No chemistry yet and no numbers but counts. Collect hands on both predictions. Slide 6 reveals that the bricks were H and O atoms; slide 9 returns to "a piece left the pan" (the gas that leaves the open cup).</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:toys",t:0.25,note:"Three toys on the left pan: two of two white bricks, one of two red bricks. A plain block on the right pan balances them. If toy bricks are at hand, hold them up."},
+    {show:"s02-l1",hide:"s02-l0",t:0.5,note:"Prediction: we take the toys apart and build new toys. Will the pan stay level? Hands up for yes, then for no. Count the hands; do not judge. Listen for \"new toys weigh more\"."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:apart",t:0.25,note:"Every toy comes apart into loose bricks on the pan. Count aloud with the class: 4 white, 2 red. The beam stays level."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:rebuild",t:0.25,note:"Two new toys, each a red brick with a white brick on each side. Still 4 white and 2 red; still level."},
+    {show:"s02-l4",hide:"s02-l3",t:0.5,note:"Prediction: one brick rolls off the pan. What will the beam do? Hands up: the left pan rises, falls or stays. Listen for \"it stays, the brick is still there\"."},
+    {show:"s02-l5",hide:"s02-l4",stage:"s02-sim:drop",t:0.25,note:"The left pan rises: one white brick is on the floor, so the pan holds less. Nothing vanished; one brick left the pan."},
+    {show:"s02-l6",hide:"s02-l5",stage:"s02-sim:back",t:0.25,note:"Put the brick back: the beam is level again."},
+    {show:"s02-l7",hide:"s02-l6",t:0.25,note:"The thread line. Students write it at the top of the page: same bricks, new toys; count every one."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Baking soda on a balance" data-sec="Launch" data-ref="Reading §6.1 opener">
+  <h2>Baking soda on a balance</h2>
+  <div class="body">
+    <div class="trio two" id="s03-trio">
+      <div class="card pcard slot"><div data-b="s03-a" data-label="open cup"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: an open cup on a digital balance"><use href="#ic-cup"/></svg><p class="cap">Vinegar on baking soda in an open cup: it fizzes.</p><p class="sbadge tagb" id="s03-ta" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M4 24a13 13 0 0 1 26 0" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M17 24l7-10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>simulated readings</p></div><div class="rd" data-b="s03-ca" data-label="open cup readings"><span class="enrow"><span class="enl lbl">Balance reading</span><span class="chips"><span class="chip g">before 27.20&nbsp;g</span><span class="chip g">after 26.68&nbsp;g</span></span></span></div></div>
+      <div class="card pcard slot"><div data-b="s03-b" data-label="sealed jar"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: a sealed, rigid jar on a digital balance"><use href="#ic-jar"/></svg><p class="cap">The same amounts in a sealed, rigid jar.</p><p class="sbadge tagb" id="s03-tb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M4 24a13 13 0 0 1 26 0" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M17 24l7-10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>simulated readings</p></div><div class="rd" data-b="s03-cb" data-label="jar readings"><span class="enrow"><span class="enl lbl">Balance reading</span><span class="chips"><span class="chip g">before 171.20&nbsp;g</span><span class="chip g">after 171.20&nbsp;g</span></span></span></div></div>
+    </div>
+    <div class="srow lsafe" id="s03-safe"><p class="sbadge" id="s03-sb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Class activity: wear eye protection.</p></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>If mass is never destroyed, why does the open cup get lighter?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think the open cup got lighter because <span class="gapk"><span class="gap"></span>.</span></li></ol><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener: vinegar on baking soda in an open cup fizzes, and the balance reading falls from 27.20 g to 26.68 g; the same amounts in a sealed, rigid jar stay at 171.20 g. The readings are simulated and calculated; a real cup loses a little less, because some gas stays dissolved (slide 9's notes give the numbers). Safety (reading): wear eye protection. Vinegar stings the eyes. In a capped container the gas builds pressure, so use only a small amount of baking soda, and never seal a glass bottle. The jar must be rigid and the amounts small. The answer comes on slide 9 and again in the exit ticket.</aside>
+  <script>Deck.frames('s03',[
+    {show:["s03-a", "s03-sb"],t:0.5,note:"An open cup of vinegar on a digital balance; baking soda goes in and it fizzes. The badge: these readings are simulated. A class activity: everyone wears eye protection."},
+    {show:"s03-ca",t:0.5,note:"Balance reading: before 27.20 g, after 26.68 g. The open cup got lighter. Ask: did anyone see anything leave?"},
+    {show:["s03-b", "s03-cb"],t:0.5,note:"The same amounts in a sealed, rigid jar: before 171.20 g, after 171.20 g. It fizzes too, but the reading does not change."},
+    {show:"s03-dq",cls:{"s03-trio": "small"},t:0.5,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1,note:"Sixty seconds with the starter. Collect two answers; do not correct. Listen for \"mass was destroyed\", \"gas weighs nothing\" and \"the bubbles are lighter\"."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §6.1 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="card prompt"><p>A = 1 finger, B = 2, C = 3.</p></div>
+    <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Baking soda and vinegar fizz in an open cup. Is some mass destroyed?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes: some mass is destroyed.</span></li><li class="opt"><b>B</b><span>No: a gas carries some mass away.</span></li><li class="opt"><b>C</b><span>No: the gas makes it heavier.</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">May you change a subscript to balance an equation?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes, if the atoms then match.</span></li><li class="opt"><b>B</b><span>No: a new subscript makes a new substance.</span></li><li class="opt"><b>C</b><span>Yes, but only on the product side.</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">How is oxygen gas written in an equation?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>O</span></li><li class="opt"><b>B</b><span>O<sub>2</sub></span></li><li class="opt"><b>C</b><span>2O</span></li></ol></div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers. The questions come from the reading's "Before you read" statements.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.75,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"mass is destroyed\", the blueprint's first misconception."},
+    {show:"s04-q2",hide:"s04-q1",t:0.5,note:"Count hands. Listen for \"yes, if the atoms then match\"."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. The common idea is \"O\". Keep the counts for slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §6.1 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>6.1.1</b>read an equation: reactants, products, state symbols and coefficients.</li>
+        <li><b>6.1.2</b>explain with conservation of mass why an equation must balance.</li>
+        <li><b>6.1.3</b>balance an equation by changing only coefficients, and check it.</li>
+        <li><b>6.1.4</b>write a balanced equation from words.</li></ul></div>
+      <div class="words" id="s05-wa" data-label="words 1 to 4">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: chemical equation"><use href="#ic-equation"/></svg><p class="t">chemical equation <span class="es">(ecuación química)</span></p><p class="m">formulas and an arrow that show a reaction</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: reactant"><use href="#ic-reactant"/></svg><p class="t">reactant <span class="es">(reactivo)</span></p><p class="m">a substance used up, left of the arrow</p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: product"><use href="#ic-product"/></svg><p class="t">product <span class="es">(producto)</span></p><p class="m">a substance made, right of the arrow</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: coefficient"><use href="#ic-coef"/></svg><p class="t">coefficient <span class="es">(coeficiente)</span></p><p class="m">the number in front of a formula: particles or moles</p></div>
+      </div>
+      <div class="words" id="s05-wb" data-label="words 5 to 7">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: subscript"><use href="#ic-subscript"/></svg><p class="t">subscript <span class="es">(subíndice)</span></p><p class="m">the small number after a symbol: atoms in one molecule</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: state symbol"><use href="#ic-state"/></svg><p class="t">state symbol <span class="es">(símbolo de estado)</span></p><p class="m">(s), (l), (g) or (aq) after a formula</p></div>
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: balanced equation"><use href="#ic-balanced"/></svg><p class="t">balanced equation <span class="es">(ecuación balanceada)</span></p><p class="m">the same atoms of each element on both sides</p></div>
+      </div>
+      <div class="words" id="s05-wc" data-label="words 8 to 10">
+        <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: law of conservation of mass"><use href="#ic-conserve"/></svg><p class="t">law of conservation of mass <span class="es">(ley de conservación de la masa)</span></p><p class="m">products have the same total mass as reactants</p></div>
+        <div class="wcard" id="s05-w9"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: diatomic molecule"><use href="#ic-diatomic"/></svg><p class="t">diatomic molecule <span class="es">(molécula diatómica)</span></p><p class="m">two atoms joined, such as O<sub>2</sub></p></div>
+        <div class="wcard" id="s05-w10"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: chemical reaction"><use href="#ic-reaction"/></svg><p class="t">chemical reaction <span class="es">(reacción química)</span></p><p class="m">substances change into new substances</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-g">g</i>grams (mass)</span><span><i class="i-mol">mol</i>moles (amount)</span><span><i class="i-n">#</i>particles (number)</span><span><i class="i-cat">+</i>cation</span><span><i class="i-an">−</i>anion</span><span><i class="i-atom">O</i>atom (CPK color = element)</span></div>
+  </div>
+  <aside class="notes">Unit 6 color code, Unit 5's word for word: grams amber, moles teal, particles violet; cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere. In this lesson coefficients and atom counts are counts, so they are violet; molar masses and balance readings are amber; moles are teal; a formula is a name, in black; the gray dashed badges are status and safety notes, not quantities. Spanish cognates from the unit glossary. "Buoyancy" and "polyatomic ion" are not word cards: they are said in plain words first on their slides ("an upward push from the air", "a group of atoms with a charge"; polyatomic ion is a Unit 4 term, ion poliatómico).</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.5,note:"Read the four targets. Students copy 6.1.1 to 6.1.4. They rate themselves on slide 25."},
+    {show:"s05-wa",hide:"s05-ican",t:0.5,note:"Choral reading: English term, then the Spanish cognate. Stress: reactants are used up, products are made; a coefficient counts particles or moles."},
+    {show:"s05-wb",hide:"s05-wa",t:0.5,note:"The next three words, the same way. A subscript counts atoms inside one molecule; a state symbol follows the formula."},
+    {show:"s05-wc",hide:"s05-wb",t:0.5,note:"The last three words. The law of conservation of mass is the reason an equation must balance; oxygen gas is a diatomic molecule, O₂."},
+    {show:"s05-leg",t:0.5,note:"Color code: grams amber, moles teal, particles violet; cation red with +, anion blue with −; atoms in CPK colors. Here violet also marks coefficients and atom counts."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Reading an equation" data-sec="Reading equations" data-ref="Reading §6.1.1">
+  <h2>Reading an equation</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="rxnAtoms" aria-label="Two hydrogen molecules and one oxygen molecule in 3D; their bonds break, the atoms regroup and two water molecules form; then the equation with its parts and the baking soda equation."></div>
+    <div class="ptrow rows r2" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0">Two H<sub>2</sub> molecules meet one O<sub>2</sub> molecule.</p>
+      <p class="caprow" id="s06-p1" data-label="predict">Predict: when they react, will any atom be lost?</p>
+      <p class="caprow" id="s06-p2" data-label="break">Their bonds break apart.</p>
+      <p class="caprow" id="s06-p3" data-label="move">The same atoms move into new groups.</p>
+      <p class="caprow" id="s06-p4" data-label="form">Two water molecules form. Still 4 H and 2 O.</p>
+      <p class="caprow" id="s06-p5" data-label="the bricks">The bricks were atoms: white H, red O.</p>
+      <p class="caprow" id="s06-p6" data-label="the equation">The equation tells the same story with formulas.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s06-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Simulation only: this mixture explodes when lit.</p></div></div>
+    <div class="sidecol col acc" id="s06-side">
+      <p class="sbadge side" id="s06-sb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Simulation only: this mixture explodes when lit.</p>
+      <div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p>Reactants are on the left. Products are on the right. The arrow means yields.</p></div>
+      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">The baking soda reaction: which substances are the products?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s06-a" data-ok="1" data-fb="Right. All three are right of the arrow."><b>A</b><span>NaCH<sub>3</sub>COO, H<sub>2</sub>O and CO<sub>2</sub></span></li><li class="opt" id="s06-b" data-ok="0" data-fb="Those are left of the arrow. They are the reactants."><b>B</b><span>NaHCO<sub>3</sub> and CH<sub>3</sub>COOH</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="CO₂ is the gas you see. Two more products form."><b>C</b><span>CO<sub>2</sub> only</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">A. Everything right of the arrow is made.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's Watch the atoms (§6.1.1): two H₂ molecules and one O₂ molecule; the bonds break; the same atoms regroup; two H₂O molecules form, still 4 H and 2 O. Safety (reading): a mixture of hydrogen and oxygen explodes when lit. This reaction is shown by simulation only. "Schematic" (judgment call 14): the motion shows which atoms end up together, not the path they take; real reactions involve vastly more particles. The arrow is read "yields" or "produces"; the plus sign on the left means "reacts with", on the right "and". The check is the item bank's r1 question asked on the driving question's reaction (judgment call 3). Misconception: "the products are only what you can see".</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-row", "s06-p0", "s06-bd"],stage:"s06-sim:water/start",focus:"s06-sim",t:0.25,note:"Two H₂ molecules and one O₂ molecule: 4 hydrogen atoms and 2 oxygen atoms. The badge: this mixture explodes when lit, so it is a simulation only."},
+    {show:"s06-p1",hide:"s06-p0",t:0.5,note:"Prediction: when they react, will any atom be lost? Hands up for yes, then no. Count; do not judge. Listen for \"the hydrogen burns away\"."},
+    {show:"s06-p2",hide:"s06-p1",stage:"s06-sim:water/break",t:0.25,note:"The bonds in the reactant molecules break: the H atoms part, the O atoms part."},
+    {show:"s06-p3",hide:"s06-p2",stage:"s06-sim:water/move",t:0.25,note:"The same atoms move into new groups. The motion is schematic: it shows which atoms end up together, not the path."},
+    {show:"s06-p4",hide:"s06-p3",stage:"s06-sim:water/form",t:0.25,note:"New bonds form: two water molecules. Count with the class from the tally: still 4 H and 2 O. No atom was lost."},
+    {show:"s06-p5",hide:"s06-p4",t:0.25,note:"The hook's bricks were atoms: white for hydrogen, red for oxygen. The same bricks, new toys: the same atoms, new molecules."},
+    {show:"s06-p6",hide:"s06-p5",stage:"s06-sim:water/parts",t:0.25,note:"The equation tells the same story with formulas: 2H₂(g) + O₂(g) → 2H₂O(l). \"yields\" over the arrow; reactants (used up) on the left, products (made) on the right."},
+    {show:["s06-side", "s06-rule", "s06-sb"],hide:"s06-row",t:1,note:"Students copy the rule card (reading §6.1.1): reactants left, products right, the arrow means yields."},
+    {show:"s06-check",hide:"s06-sb",stage:"s06-sim:vinegar/eq",t:1,note:"Hands up for A, B or C. The animation shows the baking soda equation alone, with no labels."},
+    {show:"s06-ans",stage:"s06-sim:vinegar/eqparts",cls:{"s06-a": "right", "s06-check": "done"},t:0.75,note:"A is right: everything right of the arrow is made: NaCH₃COO, H₂O and CO₂. B (NaHCO₃ and CH₃COOH): those are left of the arrow; they are the reactants. C (CO₂ only): CO₂ is the gas you see; two more products form."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s07" data-period="1" data-title="State symbols" data-sec="Reading equations" data-ref="Reading §6.1.1">
+  <h2>State symbols</h2>
+  <div class="body">
+    <div class="col acc" id="s07-left">
+      <div class="card" id="s07-c0" data-label="state symbol"><p class="tag">State symbol</p><p>A state symbol shows a substance's state. It follows the formula.</p></div>
+      <div class="card" id="s07-pred" data-label="predict"><p class="tag">Predict</p><p>Vinegar is acetic acid dissolved in water. Which state is that?</p></div>
+      <div class="card symc" id="s07-s" data-label="(s)"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a cube of particles"><use href="#ic-solid"/></svg><p><b>(s)</b> solid · Mg(s), magnesium ribbon</p></div>
+      <div class="card symc" id="s07-l" data-label="(l)"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a drop"><use href="#ic-liquid"/></svg><p><b>(l)</b> liquid · H<sub>2</sub>O(l), liquid water</p></div>
+      <div class="card symc" id="s07-g" data-label="(g)"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: bubbles"><use href="#ic-gasb"/></svg><p><b>(g)</b> gas · CO<sub>2</sub>(g), carbon dioxide</p></div>
+      <div class="card symc" id="s07-aq" data-label="(aq)"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a beaker with particles spread out"><use href="#ic-aq"/></svg><p><b>(aq)</b> dissolved in water · CH<sub>3</sub>COOH(aq), the acid in vinegar</p></div>
+    </div>
+    <div class="col acc" id="s07-right">
+      <div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p>(s) solid, (l) liquid, (g) gas, (aq) dissolved in water.</p></div>
+      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Baking soda is a white powder. How is it written?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s07-a" data-ok="1" data-fb="Right. A powder is a solid."><b>A</b><span>NaHCO<sub>3</sub>(s)</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="(aq) means dissolved in water. A dry powder is a solid."><b>B</b><span>NaHCO<sub>3</sub>(aq)</span></li><li class="opt" id="s07-c" data-ok="0" data-fb="(l) is for a pure liquid. A powder is a solid."><b>C</b><span>NaHCO<sub>3</sub>(l)</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">A. A powder is a solid, so (s).</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+    <div class="card strip" id="s07-strip" data-label="the reaction with state symbols"><p class="tag">The baking soda reaction, with state symbols</p><p class="eqline"><span class="nw">NaHCO<sub>3</sub>(s) + CH<sub>3</sub>COOH(aq) →</span> <span class="nw">NaCH<sub>3</sub>COO(aq) + H<sub>2</sub>O(l) + CO<sub>2</sub>(g)</span></p></div>
+  </div>
+  <aside class="notes">The reading's table of state symbols (§6.1.1). The (s) card names magnesium ribbon, the reading's other solid: its own (s) example is baking soda, the check's answer (item 17). The item bank's r3, (aq) after CH₃COOH, is the warm-up on slide 14. Misconception: "(aq) means a liquid"; (l) is a pure liquid such as water, (aq) is dissolved in water.</aside>
+  <script>Deck.frames('s07',[
+    {show:"s07-c0",t:0.25,note:"A state symbol shows a substance's state and follows its formula. Read it aloud."},
+    {show:"s07-pred",t:0.25,note:"Prediction: vinegar is acetic acid dissolved in water. Which state is that? Students write a guess. Listen for \"liquid\"."},
+    {show:"s07-s",hide:["s07-c0", "s07-pred"],t:0.25,note:"(s) solid: magnesium ribbon, Mg(s). The particles sit packed in place."},
+    {show:"s07-l",t:0.25,note:"(l) liquid: liquid water, H₂O(l)."},
+    {show:"s07-g",t:0.25,note:"(g) gas: carbon dioxide, CO₂(g), the bubbles in the fizz."},
+    {show:"s07-aq",t:0.25,note:"(aq) dissolved in water: the acid in vinegar, CH₃COOH(aq). The prediction's answer: (aq), not (l)."},
+    {show:"s07-rule",cls:{"s07-left": "half", "s07-right": "on"},t:0.75,note:"Students copy the rule card: (s) solid, (l) liquid, (g) gas, (aq) dissolved in water."},
+    {show:"s07-check",t:0.75,note:"Hands up for A, B or C."},
+    {show:"s07-ans",cls:{"s07-a": "right", "s07-check": "done"},t:0.25,note:"A is right: a powder is a solid, so (s). B (NaHCO₃(aq)): (aq) means dissolved in water; a dry powder is a solid. C (NaHCO₃(l)): (l) is for a pure liquid; a powder is a solid."},
+    {show:"s07-strip",hide:["s07-s", "s07-l", "s07-g", "s07-aq", "s07-rule", "s07-check"],cls:{"s07-left": "half", "s07-right": "on"},t:0.25,note:"The whole baking soda reaction with state symbols: NaHCO₃(s) + CH₃COOH(aq) → NaCH₃COO(aq) + H₂O(l) + CO₂(g). Read each symbol aloud."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="Coefficients count particles" data-sec="Reading equations" data-ref="Reading §6.1.1">
+  <h2>Coefficients count particles</h2>
+  <div class="body">
+    <div class="pcover" id="s08-pq" data-label="predict"><div class="card prompt"><p class="tag">Predict</p><p class="big">2H<sub>2</sub>O: how many molecules? How many H atoms?</p></div></div>
+    <div class="sim" id="s08-sim" data-sim="rxnAtoms" aria-label="Two water molecules in 3D beside a large 2H2O with its coefficient and subscript labeled; the atoms in 2H2O; the water equation read in molecules and in moles; then the baking soda equation."></div>
+    <div class="ptrow rows r2" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0">The 2 in front counts molecules: two water molecules.</p>
+      <p class="caprow" id="s08-p1" data-label="the atoms">A coefficient multiplies every atom: 2&nbsp;×&nbsp;2 = 4 H, 2&nbsp;×&nbsp;1 = 2 O.</p>
+      <p class="caprow" id="s08-p2" data-label="coefficient 1">A coefficient of 1 is not written. O<sub>2</sub> means one O<sub>2</sub>.</p>
+      <p class="caprow" id="s08-p3" data-label="molecules or moles">Read it in molecules, or read it in moles.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s08-side">
+      <div class="card" id="s08-u5" data-label="Unit 5"><p class="tag">Unit 5</p><p>In Unit 5, coefficient meant the 6.022 in 6.022&nbsp;×&nbsp;10<sup>23</sup>. Here it is the number in front of a formula.</p></div>
+      <div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p>A coefficient counts particles or moles. It multiplies each atom in its formula.</p></div>
+      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Count the O atoms on the product side of the baking soda reaction.</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s08-a" data-ok="1" data-fb="Right: 2 + 1 + 2 = 5."><b>A</b><span>5</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="That counts one O per product. Read the subscripts."><b>B</b><span>3</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="NaCH₃COO holds two O atoms. The total is 5."><b>C</b><span>4</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">A. NaCH<sub>3</sub>COO 2, H<sub>2</sub>O 1, CO<sub>2</sub> 2: 5 O atoms. Every coefficient here is 1, not written.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's "One word, two uses" box (§6.1.1): in Unit 5 a coefficient was the 6.022 in 6.022 × 10²³; in an equation it is the number in front of a formula. The left side of the baking soda reaction has 3 + 2 = 5 O too; slide 11 counts it. Misconceptions: "a coefficient changes the formula" (the item bank's r2, "two O atoms"); "a coefficient is a mass in grams" (2H₂O is two molecules or 2 mol, never 2 g). The bank files r6 under 6.1.2 (judgment call 4).</aside>
+  <script>Deck.frames('s08',[
+    {show:"s08-pq",t:0.25,note:"Prediction: 2H₂O, how many molecules, how many H atoms? Students write both numbers. Listen for \"2 H atoms\" (the subscript alone) and \"2 g\"."},
+    {show:["s08-sim", "s08-row", "s08-p0"],hide:"s08-pq",stage:"s08-sim:count/2H2O",focus:"s08-sim",t:0.25,note:"The 2 in front is the coefficient: two water molecules. The subscript 2 counts the H atoms inside each molecule."},
+    {show:"s08-p1",hide:"s08-p0",stage:"s08-sim:count/atoms",t:0.25,note:"A coefficient multiplies every atom in its formula: 2 × 2 = 4 H, 2 × 1 = 2 O. The prediction's answers: 2 molecules, 4 H atoms."},
+    {show:"s08-p2",hide:"s08-p1",t:0.25,note:"A coefficient of 1 is not written: O₂ in an equation means one O₂ molecule."},
+    {show:"s08-p3",hide:"s08-p2",stage:"s08-sim:count/moles",t:0.25,note:"Read 2H₂ + O₂ → 2H₂O two ways: 2 H₂ molecules + 1 O₂ molecule → 2 H₂O molecules, or 2 mol H₂ + 1 mol O₂ → 2 mol H₂O."},
+    {show:["s08-side", "s08-u5"],hide:"s08-row",t:0.5,note:"One word, two uses: in Unit 5, coefficient meant the 6.022 in 6.022 × 10²³. Here it is the number in front of a formula."},
+    {show:"s08-rule",t:0.75,note:"Students copy the rule card: a coefficient counts particles or moles and multiplies every atom in its formula."},
+    {show:"s08-check",stage:"s08-sim:vinegar/eq",t:1,note:"Hands up for A, B or C. The animation shows the baking soda equation alone; no counts."},
+    {show:"s08-ans",stage:"s08-sim:vinegar/eqO",cls:{"s08-a": "right", "s08-check": "done"},t:0.5,note:"A is right: NaCH₃COO 2, H₂O 1, CO₂ 2: 5 O atoms; every coefficient here is 1. B (3): that counts one O per product; read the subscripts. C (4): NaCH₃COO holds two O atoms; the total is 5."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Where did the mass go?" data-sec="Conservation of mass" data-ref="Reading §6.1.2">
+  <h2>Where did the mass go?</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="balanceCups" aria-label="An open cup on a digital balance; baking soda tips in and it fizzes, the reading falls; then a sealed, rigid jar whose reading stays the same; both side by side; the gas leaving the cup."></div>
+    <div class="ptrow rows r2" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0">An open cup on a balance: 27.20&nbsp;g.</p>
+      <p class="caprow" id="s09-p1" data-label="fizz">They mix and fizz. The reading falls to 26.68&nbsp;g.</p>
+      <p class="caprow" id="s09-p2" data-label="predict">Predict: where could the 0.52&nbsp;g have gone?</p>
+      <p class="caprow" id="s09-p3" data-label="jar">The same amounts in a sealed, rigid jar: 171.20&nbsp;g.</p>
+      <p class="caprow" id="s09-p4" data-label="jar fizz">It fizzes too. The reading stays at 171.20&nbsp;g.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s09-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Class activity: wear eye protection.</p></div></div>
+    <div class="sidecol col acc" id="s09-side">
+      <p class="sbadge side" id="s09-sb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Class activity: wear eye protection.</p>
+      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">The open cup's reading fell by 0.52&nbsp;g. Why?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s09-a" data-ok="1" data-fb="Right. The mass is in the gas that escaped."><b>A</b><span>Carbon dioxide gas left the cup, carrying its mass.</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="Mass is never destroyed. The sealed jar shows it."><b>B</b><span>Some mass was destroyed.</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="The bubbles are the gas. When they leave, their mass leaves the balance."><b>C</b><span>The bubbles made the liquid lighter.</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">A. The gas carried 0.52&nbsp;g into the room.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p>Mass is conserved. An open cup loses only the gas that escapes.</p></div>
+    </div>
+  </div>
+  <aside class="notes">The launch already showed both readings, so the prediction asks why (judgment call 5). The hook's brick that left the pan: the gas is the piece that leaves. The numbers are calculated: 1.00 g of baking soda makes 0.524 g of carbon dioxide (Lesson 6.4 shows how: 1.00 g ÷ 84.01 g/mol = 0.01190 mol NaHCO₃, which gives 0.01190 mol CO₂; 0.01190 mol × 44.01 g/mol = 0.524 g), and a real cup loses a little less, because some gas stays dissolved. The item bank's r4 says "about 0.5 g"; the screen shows 0.52 g (item 19). r5 (the jar stays the same) is the launch's evidence, not a check. Safety (reading): wear eye protection. Vinegar stings the eyes. In a capped container the gas builds pressure, so use only a small amount of baking soda, and never seal a glass bottle.</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-row", "s09-p0", "s09-bd"],stage:"s09-sim:open/start",focus:"s09-sim",t:0.25,note:"An open cup of vinegar on a digital balance, a dish of baking soda above it: 27.20 g. The readings are simulated. A class activity: eye protection on."},
+    {show:"s09-p1",hide:"s09-p0",stage:"s09-sim:open/fizz",t:0.25,note:"The dish tips; they mix and fizz; bubbles rise and leave the top. The reading falls to 26.68 g: change −0.52 g."},
+    {show:"s09-p2",hide:"s09-p1",t:0.5,note:"Prediction: where could the 0.52 g have gone? Students write a guess. Listen for \"it was destroyed\" and \"gas weighs nothing\". Recall the brick that left the pan."},
+    {show:"s09-p3",hide:"s09-p2",stage:"s09-sim:jar/start",t:0.25,note:"The same amounts in a sealed, rigid jar with its lid: 171.20 g."},
+    {show:"s09-p4",hide:"s09-p3",stage:"s09-sim:jar/fizz",t:0.25,note:"It fizzes too; the bubbles stay inside under the lid. The reading stays at 171.20 g: change 0.00 g."},
+    {show:["s09-side", "s09-check", "s09-sb"],hide:"s09-row",stage:"s09-sim:both",t:1,note:"Hands up for A, B or C. Both balances side by side at their end readings and changes; no arrows, no words about the gas."},
+    {show:"s09-ans",stage:"s09-sim:both/gas",cls:{"s09-a": "right", "s09-check": "done"},t:0.75,note:"A is right: the gas carried 0.52 g into the room; the jar kept it. B (some mass was destroyed): mass is never destroyed; the sealed jar shows it. C (the bubbles made the liquid lighter): the bubbles are the gas; when they leave, their mass leaves the balance."},
+    {show:"s09-rule",t:1.25,note:"Students copy the rule card: mass is conserved; an open cup loses only the gas that escapes. This answers the driving question."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="A fair test" data-sec="Conservation of mass" data-ref="Reading §6.1.2">
+  <h2>A fair test</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="balanceCups" aria-label="A sealed plastic bag with vinegar and baking soda on a digital balance; the bag swells and the reading falls; arrows show the air pushing up on the bag."></div>
+    <div class="ptrow rows r2" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p0">A sealed plastic bag on the balance: 26.20&nbsp;g.</p>
+      <p class="caprow" id="s10-p1" data-label="predict">Predict: nothing can escape the bag. Will the reading stay the same?</p>
+      <p class="caprow" id="s10-p2" data-label="swell">The bag swells. The reading falls about 0.3&nbsp;g, to 25.86&nbsp;g.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s10-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Class activity: wear eye protection.</p></div></div>
+    <div class="sidecol col acc" id="s10-side">
+      <p class="sbadge side" id="s10-sb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Class activity: wear eye protection.</p>
+      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Nothing escaped, yet the reading fell. Which explanation fits?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s10-a" data-ok="1" data-fb="Right. Every atom is still in the bag."><b>A</b><span>Air pushes up on the swollen bag. No mass was lost.</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="A tight bag does this too. The air pushes up on it."><b>B</b><span>Gas leaked out.</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="Mass is never destroyed. The air&#x27;s upward push lowers the reading."><b>C</b><span>Some mass was destroyed.</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">A. The bag pushes air aside (buoyancy).</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p>A fair test traps every product, even gases. A rigid jar does not swell.</p></div>
+      <div class="card hist" id="s10-hist" data-label="history"><p class="tag">History</p><div class="hrow"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a sealed glass vessel"><use href="#ic-vessel"/></svg><p>Early 1770s: Lavoisier heated tin in sealed glass vessels. The tin gained mass. The sealed vessel's mass did not change.</p></div></div>
+      <div class="card" id="s10-lom" data-label="Lomonosov"><p class="tag">Lomonosov</p><p>Lomonosov saw the same in 1756. It was not published at the time.</p></div>
+    </div>
+  </div>
+  <aside class="notes">The bag swells by about 0.29 L, which pushes aside about 0.34 g of air (notes only; gas volumes are Unit 7). An upward push from the air on the swollen bag (buoyancy) lowers the reading; no mass was lost. Lavoisier's tin gained mass from the air inside the vessel; his 1789 textbook, Traité élémentaire de chimie, made conservation of mass a working rule. Lomonosov (item 16): the blueprint's data notes say his 1756 result "was not published at the time"; the reading says "never published". The slide uses the data notes' wording. SEP 2(D) and 4(B): a fair test controls what can enter or leave. Safety (reading): wear eye protection. Vinegar stings the eyes. In a capped container the gas builds pressure, so use only a small amount of baking soda, and never seal a glass bottle.</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-row", "s10-p0", "s10-bd"],stage:"s10-sim:bag/start",focus:"s10-sim",t:0.25,note:"A sealed plastic bag holding vinegar and a little baking soda, flat on the balance: 26.20 g. The same class activity: eye protection."},
+    {show:"s10-p1",hide:"s10-p0",t:0.25,note:"Prediction: nothing can escape the bag. Will the reading stay the same? Hands up for yes, then no. Listen for \"it stays the same\"."},
+    {show:"s10-p2",hide:"s10-p1",stage:"s10-sim:bag/swell",t:0.25,note:"The bag swells and the reading falls about 0.3 g, to 25.86 g: change −0.34 g. Ask: did anything leave?"},
+    {show:["s10-side", "s10-check", "s10-sb"],hide:"s10-row",t:1,note:"Hands up for A, B or C. The swollen bag and its reading stay on screen; no arrows yet."},
+    {show:"s10-ans",stage:"s10-sim:bag/buoy",cls:{"s10-a": "right", "s10-check": "done"},t:0.5,note:"A is right: the bag pushes air aside, and the air pushes up on it (buoyancy); no mass was lost. B (gas leaked out): a tight bag does this too; the air pushes up on it. C (mass was destroyed): mass is never destroyed; the air's upward push lowers the reading."},
+    {show:"s10-rule",hide:"s10-check",t:0.75,note:"Students copy the rule card: a fair test traps every product, even gases; a rigid jar does not swell."},
+    {show:"s10-hist",t:0.75,note:"Early 1770s: Lavoisier heated tin in sealed glass vessels. The tin gained mass, but the sealed vessel's mass did not change. The tin's extra mass came from the air inside."},
+    {show:"s10-lom",cue:"slide 11: Why equations balance",t:0.5,note:"Lomonosov saw the same in 1756; it was not published at the time. Lavoisier's 1789 textbook made conservation of mass a working rule."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Why equations balance" data-sec="Conservation of mass" data-ref="Reading §6.1.2">
+  <h2>Why equations balance</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="rxnAtoms" aria-label="Acetic acid, a hydrogen carbonate ion and a sodium ion in 3D; bonds break, the atoms regroup into acetate, water and carbon dioxide; the outlined carbon ends in carbon dioxide; then the molar masses; then the water equation and its masses."></div>
+    <div class="ptrow rows r2" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0">Acetic acid meets HCO<sub>3</sub><sup>−</sup> from baking soda. Na<sup>+</sup> waits nearby.</p>
+      <p class="caprow" id="s11-p1" data-label="predict">Predict: where will the carbon in CO<sub>2</sub> come from?</p>
+      <p class="caprow" id="s11-p2" data-label="break">The acid gives up H<sup>+</sup>. One C–O bond of HCO<sub>3</sub><sup>−</sup> breaks.</p>
+      <p class="caprow" id="s11-p3" data-label="move">The H<sup>+</sup> joins the OH group.</p>
+      <p class="caprow" id="s11-p4" data-label="form">Acetate, water and carbon dioxide form. Na<sup>+</sup> does not change.</p>
+      <p class="caprow" id="s11-p5" data-label="the carbon">The carbon in CO<sub>2</sub> came from baking soda.</p>
+      <p class="caprow" id="s11-p6" data-label="predict mass">Predict: will both sides have the same mass?</p>
+      <p class="caprow" id="s11-p7" data-label="the masses">Add the masses: 144.06&nbsp;g on each side.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s11-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Class activity: wear eye protection.</p><p class="simcap" id="s11-cap" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="sidecol col acc" id="s11-side">
+      <p class="sbadge side" id="s11-sb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Class activity: wear eye protection.</p>
+      <p class="simcap" id="s11-cap2" data-label="caption">Atom colors show the element, not the charge.</p>
+      <div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p>No atom is made or lost. Both sides have the same atoms and the same mass.</p></div>
+      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O. The reactants are 36.04&nbsp;g. What mass of product forms?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s11-a" data-ok="1" data-fb="Right. Mass is conserved."><b>A</b><span>36.04&nbsp;g</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="That is 1&nbsp;mol of water. The coefficient is 2."><b>B</b><span>18.02&nbsp;g</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="That adds 2.02 + 32.00 and skips the 2 in 2H₂."><b>C</b><span>34.02&nbsp;g</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">A. 2&nbsp;×&nbsp;18.02 = 36.04&nbsp;g. Multiply each molar mass by its coefficient.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's scene (§6.1.2): acetic acid gives up H⁺; one C–O bond of HCO₃⁻ breaks; the H⁺ joins the OH group; acetate, water and carbon dioxide form; Na⁺ does not change. The outlined carbon atom ends in CO₂: it came from baking soda (the reading's Try it). Every coefficient here is 1. The masses, from the CIAAW atomic masses: NaHCO₃ 84.01, CH₃COOH 60.05, NaCH₃COO 82.03, H₂O 18.02, CO₂ 44.01 g/mol; 84.01 + 60.05 = 144.06 g and 82.03 + 18.02 + 44.01 = 144.06 g. The item bank's r7 wrong sums: 100.04 leaves out CO₂, 126.04 leaves out water. Misconception: "every element appears on both sides, so it is balanced": H₂ + O₂ → H₂O has two O on the left and one on the right. Safety (reading): wear eye protection. Vinegar stings the eyes. In a capped container the gas builds pressure, so use only a small amount of baking soda, and never seal a glass bottle.</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-row", "s11-p0", "s11-bd", "s11-cap"],stage:"s11-sim:vinegar/start",focus:"s11-sim",t:0.25,note:"Acetic acid, CH₃COOH, and a hydrogen carbonate ion, HCO₃⁻, from baking soda; Na⁺ is nearby. Read the caption: atom colors show the element, not the charge; the badges show the charges."},
+    {show:"s11-p1",hide:"s11-p0",t:0.5,note:"Prediction: where will the carbon in CO₂ come from, the acid or the baking soda? Hands up. The outlined carbon is the one to watch."},
+    {show:"s11-p2",hide:"s11-p1",stage:"s11-sim:vinegar/break",t:0.25,note:"The acid gives up its H⁺: that O–H bond breaks, and one C–O bond of HCO₃⁻ breaks."},
+    {show:"s11-p3",hide:"s11-p2",stage:"s11-sim:vinegar/move",t:0.25,note:"The H⁺ joins the OH group of the hydrogen carbonate: that will be the water."},
+    {show:"s11-p4",hide:"s11-p3",stage:"s11-sim:vinegar/form",t:0.5,note:"Products: an acetate ion, a water molecule and a carbon dioxide molecule. Na⁺ did not change. The tally: Na 1 | 1, H 5 | 5, C 3 | 3, O 5 | 5."},
+    {show:"s11-p5",hide:"s11-p4",t:0.25,note:"The outlined carbon ended in CO₂: the carbon in carbon dioxide came from baking soda. The prediction's answer."},
+    {show:"s11-p6",hide:"s11-p5",t:0.5,note:"Prediction: will both sides have the same mass? Hands up for yes, then no."},
+    {show:"s11-p7",hide:"s11-p6",stage:"s11-sim:vinegar/mass",t:0.5,note:"Add the molar masses: 84.01 + 60.05 = 144.06 g; 82.03 + 18.02 + 44.01 = 144.06 g. The same atoms, the same mass."},
+    {show:["s11-side", "s11-rule", "s11-sb", "s11-cap2"],hide:"s11-row",t:0.75,note:"Students copy the rule card: no atom is made or lost; both sides have the same atoms and the same mass."},
+    {show:"s11-check",hide:["s11-sb", "s11-cap2"],stage:"s11-sim:water/massgiven",t:1,note:"Hands up for A, B or C. The reactants' sum is on screen; the product's mass is a question mark."},
+    {show:"s11-ans",stage:"s11-sim:water/mass",cls:{"s11-a": "right", "s11-check": "done"},cue:"slide 12: Coefficients",t:0.75,note:"A is right: 2 × 18.02 = 36.04 g; multiply each molar mass by its coefficient. B (18.02 g): that is 1 mol of water; the coefficient is 2. C (34.02 g): that adds 2.02 + 32.00 and skips the 2 in 2H₂. Then ask: which equation has two O on the left and one on the right? H₂ + O₂ → H₂O: every element appears on both sides, but it is not balanced."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Coefficients, not subscripts" data-sec="Balancing" data-ref="Reading §6.1.3">
+  <h2>Coefficients, not subscripts</h2>
+  <div class="body">
+    <div class="pcover" id="s12-pq" data-label="predict"><div class="card prompt"><p class="tag">Predict</p><p class="big">Water is H<sub>2</sub>O. Could we write H<sub>2</sub>O<sub>2</sub> to get more oxygen?</p></div></div>
+    <div class="sim" id="s12-sim" data-sim="rxnAtoms" aria-label="Two water molecules beside one hydrogen peroxide molecule in 3D, each turning slowly; their counts and molar masses; then a student's equation and its fix."></div>
+    <div class="ptrow rows r1" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0">2H<sub>2</sub>O: two water molecules. H<sub>2</sub>O<sub>2</sub>: one hydrogen peroxide molecule.</p>
+      <p class="caprow" id="s12-p1" data-label="oxygen">Both have 2 O atoms. Only one is water.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s12-side">
+      <div class="card" id="s12-c1" data-label="hydrogen peroxide"><p class="tag">H<sub>2</sub>O<sub>2</sub></p><p>H<sub>2</sub>O<sub>2</sub> is hydrogen peroxide, a bleach. Never swallow it.</p></div>
+      <div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Rule</p><p>Balance with coefficients only. A new subscript makes a new substance.</p></div>
+      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">A student "balances" H<sub>2</sub> + O<sub>2</sub> → H<sub>2</sub>O this way. What went wrong?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s12-a" data-ok="1" data-fb="Right. Only coefficients may change."><b>A</b><span>A subscript changed, making hydrogen peroxide.</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="The atoms match, but the product is no longer water."><b>B</b><span>Nothing. The atoms now match.</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="The 2 went inside the formula. That is a subscript."><b>C</b><span>A coefficient was changed.</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">A. Use coefficients: 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The bench's "Change a subscript" demonstration: H₂O is water, 18.02 g/mol; H₂O₂ is hydrogen peroxide, 34.01 g/mol; the substance and its molar mass change. Both models are the reading's (NIST CCCBDB), at one scale. The item bank's s5 is the warm-up (slide 14). Misconception: "a subscript may be changed to balance, if the atoms then match" (r8, s5).</aside>
+  <script>Deck.frames('s12',[
+    {show:"s12-pq",t:0.25,note:"Prediction: water is H₂O. Could we write H₂O₂ to get more oxygen? Hands up for yes, then no. Listen for \"yes, then the O atoms match\"."},
+    {show:["s12-sim", "s12-row", "s12-p0"],hide:"s12-pq",stage:"s12-sim:pair/models",focus:"s12-sim",t:0.25,note:"Two water molecules, 2H₂O, beside one hydrogen peroxide molecule, H₂O₂. Each turns slowly: look at the shapes."},
+    {show:"s12-p1",hide:"s12-p0",stage:"s12-sim:pair/oxygen",t:0.5,note:"2H₂O: 4 H and 2 O, water, 18.02 g/mol. H₂O₂: 2 H and 2 O, hydrogen peroxide, 34.01 g/mol. Both have 2 O atoms; only one is water."},
+    {show:["s12-side", "s12-c1"],hide:"s12-row",t:0.25,note:"H₂O₂ is hydrogen peroxide, a bleach: never swallow it. A different subscript, a different substance."},
+    {show:"s12-rule",t:0.75,note:"Students copy the rule card: balance with coefficients only; a new subscript makes a new substance."},
+    {show:"s12-check",hide:"s12-c1",stage:"s12-sim:pair/student",t:1,note:"Hands up for A, B or C. The student's equation and its tally; no verdict."},
+    {show:"s12-ans",stage:"s12-sim:pair/fixed",cls:{"s12-a": "right", "s12-check": "done"},t:1,note:"A is right: a subscript changed, so the product is hydrogen peroxide; use coefficients: 2H₂ + O₂ → 2H₂O. B (nothing): the atoms match, but the product is no longer water. C (a coefficient was changed): the 2 went inside the formula; that is a subscript."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s13" data-period="1" data-title="One picture: same atoms, new partners" data-sec="Summary" data-ref="Reading §6.1.1 to §6.1.3">
+  <h2>One picture: same atoms, new partners</h2>
+  <div class="body">
+    <div class="g3">
+      <span></span>
+      <div class="colh slot"><div class="colin" data-b="s13-c1" data-label="Atoms"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: two water molecules, the water scene"><use href="#ic-scene"/></svg><p>Atoms</p></div></div>
+      <div class="colh slot"><div class="colin" data-b="s13-c2" data-label="Mass"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: a sealed jar on a balance with its reading"><use href="#ic-scale"/></svg><p>Mass</p></div></div>
+      <div class="colh slot"><div class="colin" data-b="s13-c3" data-label="Equation"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: an equation and its tally, equal on both sides"><use href="#ic-eqtally"/></svg><p>Equation</p></div></div>
+      <p class="rh">What happens</p>
+      <p class="cell slot lbl"><span data-b="s13-r1" data-label="what happens">Atoms change partners. None is made or lost.</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r1">The total mass stays the same.</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r1">Both sides have the same atoms.</span></p>
+      <p class="rh">Evidence</p>
+      <p class="cell slot lbl"><span data-b="s13-r2" data-label="evidence">4 H and 2 O before and after.</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r2">The sealed jar stays at 171.20&nbsp;g.</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r2">144.06&nbsp;g on each side.</span></p>
+      <p class="rh">Watch for</p>
+      <p class="cell slot lbl"><span data-b="s13-r3" data-label="watch for">Coefficient × subscript counts the atoms.</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r3">An open cup loses the escaping gas.</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r3">Change coefficients, never subscripts.</span></p>
+    </div>
+    <div class="acc s3b">
+      <p class="line" id="s13-thread" data-label="the thread">Same atoms, new partners. Count every one.</p>
+      <div class="qrow" id="s13-w" data-label="write 90 s"><div><ol class="frames"><li>The open cup got lighter because <span class="gapk"><span class="gap"></span>.</span></li><li>A balanced equation shows <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>carbon dioxide</span> <span>gas</span> <span>escape</span> <span>atoms</span> <span>rearranged</span> <span>the same mass</span> <span>coefficient</span></p></div><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1. Students copy the three columns as one diagram. Period 1 ends here: collect three notebooks as a quick check before period 2.</aside>
+  <script>Deck.frames('s13',[
+    {t:0.25,note:"The empty table. Ask: what three things did we learn today about a reaction?"},
+    {show:"s13-c1",t:0.25,note:"Atoms: the water scene, the same atoms in new molecules."},
+    {show:"s13-c2",t:0.25,note:"Mass: the sealed jar on its balance."},
+    {show:"s13-c3",t:0.25,note:"Equation: the water equation with its tally."},
+    {show:"s13-r1",t:0.25,note:"What happens: atoms change partners, none is made or lost; the total mass stays the same; both sides have the same atoms."},
+    {show:"s13-r2",t:0.25,note:"Evidence: 4 H and 2 O before and after; the sealed jar stays at 171.20 g; 144.06 g on each side."},
+    {show:"s13-r3",t:0.25,note:"Watch for: coefficient × subscript counts the atoms; an open cup loses the escaping gas; change coefficients, never subscripts."},
+    {show:"s13-thread",t:0.25,note:"The thread line, said together: same atoms, new partners; count every one."},
+    {show:"s13-w",hide:"s13-thread",timer:90,t:1.5,note:"Ninety seconds of writing with the frames and the word bank. End of period 1; collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §6.1.1 to §6.1.3">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow">
+      <div class="card"><p>Answer in your notebook.</p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>How many H atoms are on each side<br>of 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">4 on each side: 2&nbsp;×&nbsp;2.</span></td></tr>
+        <tr><td>What does (aq) after<br>CH<sub>3</sub>COOH mean?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">Dissolved in water,<br>as the acid in vinegar is.</span></td></tr>
+        <tr><td>Why may you not change<br>a subscript to balance?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">A new subscript makes<br>a new substance.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: counting atoms with coefficients (6.1.1), a state symbol (the item bank's r3) and the subscript rule (s5).</aside>
+  <script>Deck.frames('s14',[
+    {t:0.2,note:"Students read the three questions while you take attendance."},
+    {timer:90,label:"timer 90 s",t:1.5,note:"Ninety seconds. Students answer in the notebook."},
+    {show:"s14-a1",t:0.1,note:"4 H on each side: 2 × 2 on the left, 2 × 2 on the right. Misconception: \"2 H atoms\" (the subscript alone)."},
+    {show:"s14-a2",t:0.1,note:"(aq): dissolved in water, as the acid in vinegar is. Misconception: \"(aq) means a liquid\"."},
+    {show:"s14-a3",t:0.1,note:"A new subscript makes a new substance: H₂O is water, H₂O₂ is hydrogen peroxide."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="Balancing step by step" data-sec="Balancing" data-ref="Reading §6.1.3">
+  <h2>Balancing step by step</h2>
+  <div class="body">
+    <div class="pcover" id="s15-rc" data-label="the balancing order"><div class="card rule reg ordc"><p class="tag">Rule: the balancing order</p><ol class="steps ord"><li><span class="k">1</span><span>Write correct formulas. Never change them.</span></li><li><span class="k">2</span><span>Balance elements found in one substance per side.</span></li><li><span class="k">3</span><span>Keep a polyatomic ion together.</span></li><li><span class="k">4</span><span>Balance H and O last.</span></li><li><span class="k">5</span><span>Use the smallest whole numbers. Count again.</span></li></ol></div></div>
+    <div class="sim" id="s15-sim" data-sim="balBench" aria-label="The balancing bench: the methane equation as term boxes with its tally under it; coefficients change one at a time; then propane."></div>
+    <div class="ptrow rows r2" id="s15-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s15-p0">Methane burns: CH<sub>4</sub> + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O.</p>
+      <p class="caprow" id="s15-p1" data-label="predict">Predict: which element should we balance first?</p>
+      <p class="caprow" id="s15-p2" data-label="C">C: 1 on each side. Already balanced.</p>
+      <p class="caprow" id="s15-p3" data-label="H">H: 4 on the left. Write 2H<sub>2</sub>O.</p>
+      <p class="caprow" id="s15-p4" data-label="O">O: now 2 + 2 = 4 on the right. Write 2O<sub>2</sub>.</p>
+      <p class="caprow" id="s15-p5" data-label="check">Check: C 1 = 1, H 4 = 4, O 4 = 4.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s15-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Flammable fuel: teacher demonstration or simulation only.</p></div></div>
+    <div class="sidecol col acc" id="s15-side">
+      <p class="sbadge side" id="s15-sb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Flammable fuel: teacher demonstration or simulation only.</p>
+      <div class="card" id="s15-c1" data-label="count again"><p class="tag">Count again</p><p>Change one coefficient, then count every atom again.</p></div>
+      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">C<sub>3</sub>H<sub>8</sub> + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O: which element is best left until last?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s15-a" data-ok="1" data-fb="Right. Setting O₂ last upsets nothing else."><b>A</b><span>Oxygen</span></li><li class="opt" id="s15-b" data-ok="0" data-fb="C is in one substance per side. Start with it."><b>B</b><span>Carbon</span></li><li class="opt" id="s15-c" data-ok="0" data-fb="H is in one substance per side here. Do it second."><b>C</b><span>Hydrogen</span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">A. O is in both products. O<sub>2</sub> holds only oxygen, so set it last.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's Watch (§6.1.3): methane, CH₄ + O₂ → CO₂ + H₂O; C first (1 = 1), then H (2H₂O), then O (2O₂); check: C 1 = 1, H 4 = 4, O 4 = 4. The item bank's s6 (2O₂) is its answer. The propane balance is slide 19's I do. Safety (reading): methane and propane are flammable fuels. Burning them is a teacher demonstration or a simulation in this course. Misconception: "balanced when every element appears on both sides".</aside>
+  <script>Deck.frames('s15',[
+    {show:"s15-rc",t:0.75,note:"The rule first: the balancing order. Read the five steps; students copy them. Every balance on this slide follows it."},
+    {show:["s15-sim", "s15-row", "s15-p0", "s15-bd"],hide:"s15-rc",stage:"s15-sim:methane/skeleton",focus:"s15-sim",t:0.25,note:"Methane burns: CH₄ + O₂ → CO₂ + H₂O. The tally: C 1 | 1 =, H 4 | 2 ≠, O 2 | 3 ≠. A flammable fuel: a teacher demonstration or a simulation only."},
+    {show:"s15-p1",hide:"s15-p0",t:0.5,note:"Prediction: which element should we balance first? Hands up: C, H or O. Listen for \"O, it is in everything\"."},
+    {show:"s15-p2",hide:"s15-p1",stage:"s15-sim:methane/C",t:0.25,note:"C: 1 on each side. Already balanced. C is in one substance per side, so it comes first."},
+    {show:"s15-p3",hide:"s15-p2",stage:"s15-sim:methane/H",t:0.25,note:"H: 4 on the left, 2 on the right. Write 2H₂O: now 4 = 4."},
+    {show:"s15-p4",hide:"s15-p3",stage:"s15-sim:methane/O",t:0.25,note:"O: now 2 + 2 = 4 on the right, 2 on the left. Write 2O₂: 4 = 4."},
+    {show:"s15-p5",hide:"s15-p4",stage:"s15-sim:methane/check",t:0.25,note:"Check every element: C 1 = 1, H 4 = 4, O 4 = 4. 1, 2, 1, 2 share no factor: the smallest whole numbers."},
+    {show:["s15-side", "s15-c1", "s15-sb"],hide:"s15-row",t:0.5,note:"Change one coefficient, then count every atom again: a change can upset an element you already balanced."},
+    {show:"s15-check",stage:"s15-sim:propane/skeleton",t:1,note:"Hands up for A, B or C. The propane skeleton with its tally; no coefficients, no highlight."},
+    {show:"s15-ans",stage:"s15-sim:propane/last",cls:{"s15-a": "right", "s15-check": "done"},cue:"slide 16: Ions as units",t:1,note:"A is right: O is in both products; O₂ holds only oxygen, so set it last. B (carbon): C is in one substance per side; start with it. C (hydrogen): H is in one substance per side here; do it second."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="Ions as units, smallest numbers" data-sec="Balancing" data-ref="Reading §6.1.3">
+  <h2>Ions as units, smallest numbers</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="balBench" aria-label="The balancing bench: copper in silver nitrate with nitrate counted as one unit; then ammonia doubled and halved; then hydrogen peroxide."></div>
+    <div class="ptrow rows r2" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p0">Copper in silver nitrate: Cu + AgNO<sub>3</sub> → Cu(NO<sub>3</sub>)<sub>2</sub> + Ag.</p>
+      <p class="caprow" id="s16-p1" data-label="predict">Predict: Cu(NO<sub>3</sub>)<sub>2</sub> holds two nitrates. What goes in front of AgNO<sub>3</sub>?</p>
+      <p class="caprow" id="s16-p2" data-label="nitrate">Count nitrate, NO<sub>3</sub>, as one unit. Write 2AgNO<sub>3</sub>.</p>
+      <p class="caprow" id="s16-p3" data-label="silver">Two Ag on the left, so write 2Ag.</p>
+      <p class="caprow" id="s16-p4" data-label="predict ammonia">Predict: 2N<sub>2</sub> + 6H<sub>2</sub> → 4NH<sub>3</sub>: the atoms match. Is it finished?</p>
+      <p class="caprow" id="s16-p5" data-label="lowest">Every coefficient divides by 2: N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s16-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Silver nitrate stains skin: gloves and eye protection.</p></div></div>
+    <div class="sidecol col acc" id="s16-side">
+      <div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p>Keep a polyatomic ion whole. Use the smallest whole numbers.</p></div>
+      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Hydrogen peroxide breaks down into water and oxygen. Which equation is balanced?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s16-a" data-ok="1" data-fb="Right: H 4 = 4, O 4 = 4."><b>A</b><span>2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub></span></li><li class="opt" id="s16-b" data-ok="0" data-fb="Count O: 2 on the left, 3 on the right."><b>B</b><span>H<sub>2</sub>O<sub>2</sub> → H<sub>2</sub>O + O<sub>2</sub></span></li><li class="opt" id="s16-c" data-ok="0" data-fb="The products are water and oxygen, not hydrogen."><b>C</b><span>H<sub>2</sub>O<sub>2</sub> → H<sub>2</sub> + O<sub>2</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">A. 4 H and 4 O on each side.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.1.3: copper in silver nitrate, Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag, with nitrate counted as one unit; a group of atoms with a charge is a polyatomic ion (Unit 4; ion poliatómico). Safety (reading): silver nitrate stains skin and damages eyes. Wear gloves and eye protection, and use small amounts of dilute solution. The item bank's r9 (ammonia in lowest terms) is the ammonia frames' content; the reading's §6.1.3 Finish it (N₂ + H₂ → NH₃) is answered here, so it is not a you-do row. Misconception: "balanced but not in lowest terms is finished". <b>Honors only (notes): a fraction on the way.</b> Ethane: C₂H₆ + __O₂ → 2CO₂ + 3H₂O needs 7/2 O₂ (4 + 3 = 7 O atoms on the right). Multiply every coefficient by 2: 2C₂H₆ + 7O₂ → 4CO₂ + 6H₂O (C 4 = 4, H 12 = 12, O 14 = 14).</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-row", "s16-p0", "s16-bd"],stage:"s16-sim:copper/skeleton",focus:"s16-sim",t:0.25,note:"Copper in silver nitrate: Cu + AgNO₃ → Cu(NO₃)₂ + Ag. The tally counts nitrate, NO₃, as one unit: Cu 1 | 1, Ag 1 | 1, NO₃ 1 | 2. Gloves and eye protection."},
+    {show:"s16-p1",hide:"s16-p0",t:0.5,note:"Prediction: Cu(NO₃)₂ holds two nitrates. What goes in front of AgNO₃? Students write a number. Listen for \"split NO₃ into N and O\"."},
+    {show:"s16-p2",hide:"s16-p1",stage:"s16-sim:copper/nitrate",t:0.25,note:"Count nitrate as one unit, a group of atoms with a charge (a polyatomic ion). Write 2AgNO₃: NO₃ 2 = 2."},
+    {show:"s16-p3",hide:"s16-p2",stage:"s16-sim:copper/silver",t:0.25,note:"Now two Ag on the left, so write 2Ag. Every row reads \"=\"."},
+    {show:"s16-p4",hide:["s16-p3", "s16-bd"],stage:"s16-sim:ammonia/double",t:0.5,note:"Prediction: 2N₂ + 6H₂ → 4NH₃; the atoms match. Is it finished? Hands up. The chip asks: every coefficient ÷ 2?"},
+    {show:"s16-p5",hide:"s16-p4",stage:"s16-sim:ammonia/lowest",t:0.25,note:"Every coefficient divides by 2: N₂ + 3H₂ → 2NH₃. 1, 3 and 2 share no factor: the smallest whole numbers."},
+    {show:["s16-side", "s16-rule"],hide:"s16-row",t:0.75,note:"Students copy the rule card: keep a polyatomic ion whole; use the smallest whole numbers."},
+    {show:"s16-check",stage:"s16-sim:peroxide/words",t:1,note:"Hands up for A, B or C. Only the word equation is on the bench."},
+    {show:"s16-ans",stage:"s16-sim:peroxide/balanced",cls:{"s16-a": "right", "s16-check": "done"},cue:"slide 17: Equations from words",t:0.75,note:"A is right: 4 H and 4 O on each side. B (H₂O₂ → H₂O + O₂): count O: 2 on the left, 3 on the right. C (H₂O₂ → H₂ + O₂): the products are water and oxygen, not hydrogen."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="Equations from words" data-sec="Equations from words" data-ref="Reading §6.1.4">
+  <h2>Equations from words</h2>
+  <div class="body">
+    <div class="pcover" id="s17-rc" data-label="the rule"><div class="card rule reg diac" id="s17-rule" data-label="rule"><svg class="" viewBox="0 0 180 100" role="img" aria-label="Picture: a periodic table outline; H and a 7 shape from N across to F and down to I"><use href="#ic-ptable"/></svg><div><p class="tag">Rule</p><p>Seven elements come in pairs: H<sub>2</sub>, N<sub>2</sub>, O<sub>2</sub>, F<sub>2</sub>, Cl<sub>2</sub>, Br<sub>2</sub>, I<sub>2</sub>.</p></div></div><div class="card" id="s17-c1" data-label="metals"><p>Metals are single atoms: Na, Mg, Al.</p></div></div>
+    <div class="sim" id="s17-sim" data-sim="wordsToEq" aria-label="A word equation for sodium and water, its formulas, the balanced equation and the reading's sodium scene in 3D; then hydrogen and chlorine."></div>
+    <div class="ptrow rows r3" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0">Write each formula first.</p>
+      <p class="caprow" id="s17-p1" data-label="predict">Predict: how do we write hydrogen gas?</p>
+      <p class="caprow" id="s17-p2" data-label="skeleton">Hydrogen gas is H<sub>2</sub>. Now H is 2 on the left, 3 on the right.</p>
+      <p class="caprow" id="s17-p3" data-label="balanced">Double Na, H<sub>2</sub>O and NaOH: 2Na + 2H<sub>2</sub>O → 2NaOH + H<sub>2</sub>.</p>
+      <p class="caprow" id="s17-p4" data-label="start">Follow the atoms: two Na atoms, two water molecules.</p>
+      <p class="caprow" id="s17-p5" data-label="form">Two Na<sup>+</sup>, two OH<sup>−</sup> and one H<sub>2</sub> molecule form.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s17-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 29 8v8c0 8-5 13-12 15C10 29 5 24 5 16V8Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M17 10v9M17 23v2" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>Teacher demonstration only: a pea-sized piece behind a screen.</p></div>
+    <div class="srow"><p class="simcap" id="s17-cap" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="sidecol col acc" id="s17-side">
+      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Hydrogen gas reacts with chlorine gas to make HCl. Which equation is correct?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s17-a" data-ok="1" data-fb="Right. Diatomic gases first, then a coefficient."><b>A</b><span>H<sub>2</sub> + Cl<sub>2</sub> → 2HCl</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="Hydrogen and chlorine gases are H₂ and Cl₂."><b>B</b><span>H + Cl → HCl</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="The product is HCl. Use a coefficient: 2HCl."><b>C</b><span>H<sub>2</sub> + Cl<sub>2</sub> → H<sub>2</sub>Cl<sub>2</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. Both gases are diatomic. 2 H and 2 Cl on each side.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's Watch (§6.1.4; "Lesson 3.3 dropped sodium into water"): sodium + water → sodium hydroxide + hydrogen. NaOH is Na⁺ and OH⁻ (Unit 4 rules). Each Na atom gives one electron to become Na⁺ (Lesson 6.3 explains it; notes only). Safety (reading): sodium reacts violently with water, and the hydrogen it makes is flammable. Only a teacher may show it, with a pea-sized piece behind a safety screen. The item bank's r11 and r13 are the slide's content. Misconception: "oxygen gas is written O"; seven elements are diatomic: H₂, N₂, O₂, F₂, Cl₂, Br₂, I₂.</aside>
+  <script>Deck.frames('s17',[
+    {show:"s17-rc",t:0.75,note:"The rule first, with the reading's picture: seven elements come in pairs, H₂ and the \"7\" from N across to F and down to I. Students copy the seven formulas."},
+    {show:"s17-c1",t:0.25,note:"Metals are single atoms in an equation: Na, Mg, Al."},
+    {show:["s17-sim", "s17-row", "s17-p0", "s17-bd"],hide:"s17-rc",stage:"s17-sim:sodium/words",focus:"s17-sim",t:0.25,note:"Sodium + water → sodium hydroxide + hydrogen. Write each formula first. A teacher demonstration only: a pea-sized piece behind a screen."},
+    {show:"s17-p1",hide:"s17-p0",t:0.5,note:"Prediction: how do we write hydrogen gas? Students write it. Listen for \"H\"."},
+    {show:"s17-p2",hide:"s17-p1",stage:"s17-sim:sodium/skeleton",t:0.25,note:"Hydrogen gas is H₂. The skeleton: Na + H₂O → NaOH + H₂. Now H is 2 on the left, 3 on the right."},
+    {show:"s17-p3",hide:"s17-p2",stage:"s17-sim:sodium/balanced",t:0.25,note:"Double Na, H₂O and NaOH: 2Na + 2H₂O → 2NaOH + H₂. Every row reads \"=\"."},
+    {show:["s17-p4", "s17-cap"],hide:"s17-p3",stage:"s17-sim:sodium/start",t:0.5,note:"Follow the atoms in the reading's scene: two Na atoms and two water molecules. Read the caption: atom colors show the element, not the charge."},
+    {show:"s17-p5",hide:"s17-p4",stage:"s17-sim:sodium/form",t:0.5,note:"Two Na⁺ ions, two OH⁻ ions and one H₂ molecule form. The tally: Na 2 | 2, H 4 | 4, O 2 | 2. Each Na atom gave one electron (Lesson 6.3)."},
+    {show:["s17-side", "s17-check"],hide:"s17-row",stage:"s17-sim:HCl/words",t:1,note:"Hands up for A, B or C. Only the word equation is on screen."},
+    {show:"s17-ans",stage:"s17-sim:HCl/balanced",cls:{"s17-a": "right", "s17-check": "done"},cue:"slide 18: More equations",t:0.5,note:"A is right: both gases are diatomic; 2 H and 2 Cl on each side. B (H + Cl → HCl): hydrogen and chlorine gases are H₂ and Cl₂. C (H₂ + Cl₂ → H₂Cl₂): the product is HCl; use a coefficient: 2HCl."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="More equations from words" data-sec="Equations from words" data-ref="Reading §6.1.4">
+  <h2>More equations from words</h2>
+  <div class="body">
+    <div class="sim" id="s18-sim" data-sim="wordsToEq" aria-label="A word equation for burning magnesium, its formulas and the balanced equation with the reading's magnesium oxide scene in 3D; then aluminum and oxygen."></div>
+    <div class="ptrow rows r3" id="s18-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p0">Magnesium burns in air with a very bright white light.</p>
+      <p class="caprow" id="s18-p1" data-label="predict">Predict: oxygen gas is O<sub>2</sub>. How many MgO can one O<sub>2</sub> make?</p>
+      <p class="caprow" id="s18-p2" data-label="skeleton">Mg + O<sub>2</sub> → MgO: two O on the left, one on the right.</p>
+      <p class="caprow" id="s18-p3" data-label="start">Write 2MgO, then 2Mg.</p>
+      <p class="caprow" id="s18-p4" data-label="form">2Mg + O<sub>2</sub> → 2MgO. Mg 2 = 2, O 2 = 2.</p>
+      <p class="caprow" id="s18-p5" data-label="nitride">Air is mostly nitrogen. Burning Mg also makes some Mg<sub>3</sub>N<sub>2</sub>.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s18-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Teacher demonstration or simulation only. Never look at the flame.</p></div>
+    <div class="srow"><p class="simcap" id="s18-cap" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="sidecol col acc" id="s18-side">
+      <p class="sbadge side" id="s18-sb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Teacher demonstration or simulation only. Never look at the flame.</p>
+      <p class="simcap" id="s18-cap2" data-label="caption">Atom colors show the element, not the charge.</p>
+      <div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Rule</p><p>An equation shows what reacts and what forms. It does not show if it happens, or how fast.</p></div>
+      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Aluminum reacts with oxygen gas to make Al<sub>2</sub>O<sub>3</sub>. Which equation is balanced?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s18-a" data-ok="1" data-fb="Right: Al 4 = 4, O 6 = 6."><b>A</b><span>4Al + 3O<sub>2</sub> → 2Al<sub>2</sub>O<sub>3</sub></span></li><li class="opt" id="s18-b" data-ok="0" data-fb="Oxygen gas is diatomic. Write O₂."><b>B</b><span>2Al + 3O → Al<sub>2</sub>O<sub>3</sub></span></li><li class="opt" id="s18-c" data-ok="0" data-fb="Aluminum oxide is Al₂O₃. Never change a formula to match."><b>C</b><span>Al + O<sub>2</sub> → AlO<sub>2</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">A. 4 Al and 6 O on each side.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.1.4: magnesium + oxygen → magnesium oxide; Mg + O₂ → MgO has two O on the left and one on the right; write 2MgO, then 2Mg. Each Mg atom gives two electrons to an O atom (Lesson 6.3; notes only). Safety (reading): burning magnesium gives off light bright enough to harm the eyes. It is a teacher demonstration or a simulation only. Never look straight at the flame. Mg₃N₂ needs its own equation: it is slide 19's we do. The formula of aluminum oxide is set by Al³⁺ and O²⁻ (Unit 4). SEP 2(A): the limits of the equation as a model. Misconceptions: oxygen as single atoms, "3O" (s7); changing an ionic formula to make the atoms match, "AlO₂" (s7).</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-row", "s18-p0", "s18-bd"],stage:"s18-sim:mgo/words",focus:"s18-sim",t:0.25,note:"Magnesium burns in air with a very bright white light: magnesium + oxygen → magnesium oxide. A teacher demonstration or a simulation only; never look at the flame."},
+    {show:"s18-p1",hide:"s18-p0",t:0.5,note:"Prediction: oxygen gas is O₂. How many MgO can one O₂ make? Students write a number."},
+    {show:"s18-p2",hide:"s18-p1",stage:"s18-sim:mgo/skeleton",t:0.25,note:"The skeleton: Mg + O₂ → MgO. Two O on the left, one on the right."},
+    {show:["s18-p3", "s18-cap"],hide:"s18-p2",stage:"s18-sim:mgo/start",t:0.25,note:"Write 2MgO for the two O atoms, then 2Mg for the two Mg in 2MgO. The reading's scene: two Mg atoms and one O₂ molecule. Read the caption: atom colors show the element, not the charge."},
+    {show:"s18-p4",hide:"s18-p3",stage:"s18-sim:mgo/form",t:0.5,note:"2Mg + O₂ → 2MgO: Mg²⁺ and O²⁻ ions, two formula units. Mg 2 = 2, O 2 = 2. One O₂ makes two MgO: the prediction's answer."},
+    {show:"s18-p5",hide:"s18-p4",t:0.25,note:"Air is mostly nitrogen, so burning magnesium also makes some magnesium nitride, Mg₃N₂. It needs its own equation: slide 19."},
+    {show:["s18-side", "s18-rule", "s18-sb", "s18-cap2"],hide:"s18-row",t:0.75,note:"Students copy the rule card: an equation shows what reacts and what forms, not if it happens or how fast."},
+    {show:"s18-check",hide:["s18-sb", "s18-cap2"],stage:"s18-sim:al/words",t:1,note:"Hands up for A, B or C. Only the word equation is on screen."},
+    {show:"s18-ans",stage:"s18-sim:al/balanced",cls:{"s18-a": "right", "s18-check": "done"},cue:"slide 19: Balancing",t:0.75,note:"A is right: 4 Al and 6 O on each side. B (2Al + 3O → Al₂O₃): oxygen gas is diatomic; write O₂. C (Al + O₂ → AlO₂): aluminum oxide is Al₂O₃; never change a formula to match."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s19" data-period="2" data-title="Balancing: I do, we do, you do" data-sec="Practice" data-ref="Reading §6.1.3 and §6.1.4">
+  <h2>Balancing: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s19-sim" data-sim="balBench" aria-label="The balancing bench: propane balanced step by step, then magnesium nitride."></div>
+    </div><div class="srow ex"><p class="sbadge" id="s19-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Flammable fuel: teacher demonstration or simulation only.</p></div></div>
+    <div class="col acc">
+      <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">Formulas</span><span>Write correct formulas. Diatomic gases get a 2.</span></li>
+        <li><span class="k">Singles</span><span>Balance single elements first.</span></li>
+        <li><span class="k">Ions</span><span>Keep polyatomic ions whole.</span></li>
+        <li><span class="k">Last</span><span>H and O last.</span></li>
+        <li><span class="k">Check</span><span>Smallest whole numbers. Count again.</span></li></ol></div>
+      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do: propane</p><p>Propane, the fuel in a gas grill, burns.</p><ol class="isteps">
+        <li id="s19-i1" data-label="I do: C">C: 3 on the left. Write 3CO<sub>2</sub>.</li>
+        <li id="s19-i2" data-label="I do: H">H: 8 on the left. Write 4H<sub>2</sub>O.</li>
+        <li id="s19-i3" data-label="I do: O">O: 6 + 4 = 10. 10&nbsp;÷&nbsp;2 = 5, so write 5O<sub>2</sub>.</li>
+        <li id="s19-i4" data-label="I do: check">C 3 = 3, H 8 = 8, O 10 = 10.</li></ol></div>
+      <div class="card" id="s19-w" data-label="we do"><p class="tag">We do: magnesium nitride</p><p>magnesium + nitrogen → magnesium nitride, Mg<sub>3</sub>N<sub>2</sub>. N: 2 = 2.</p></div>
+      <div class="card" id="s19-w2" data-label="we do: Mg"><p class="tag">We do: Mg</p><p>Mg<sub>3</sub>N<sub>2</sub> holds 3 Mg. Write 3Mg.</p></div>
+      <div class="qrow" id="s19-yq" data-label="you do"><div class="card"><p><b>You do:</b> three equations.</p></div><div class="timer"></div></div>
+      <table class="tbl compact yd ydstack" id="s19-yd" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. Balance: H<sub>2</sub>O → H<sub>2</sub> + O<sub>2</sub> (splitting water).</span><span class="slot ya" data-b="s19-a1" data-label="answer 1">2H<sub>2</sub>O → 2H<sub>2</sub> + O<sub>2</sub> · H 4 | 4, O 2 | 2</span></td></tr>
+        <tr><td><span class="yq">2. Write and balance: potassium + bromine → potassium bromide (KBr).</span><span class="slot ya" data-b="s19-a2" data-label="answer 2">2K + Br<sub>2</sub> → 2KBr · K 2 | 2, Br 2 | 2</span></td></tr>
+        <tr><td><span class="yq">3. Write and balance: chlorine + potassium bromide → potassium chloride (KCl) + bromine.</span><span class="slot ya" data-b="s19-a3" data-label="answer 3">Cl<sub>2</sub> + 2KBr → 2KCl + Br<sub>2</sub> · Cl 2 | 2, K 2 | 2, Br 2 | 2</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <aside class="notes">The I do is the reading's On your own (§6.1.3), propane: C₃H₈ + 5O₂ → 3CO₂ + 4H₂O (C 3 = 3, H 8 = 8, O 10 = 10). The we do is the reading's Finish it (§6.1.4), magnesium nitride: 3Mg + N₂ → Mg₃N₂. The you do: splitting water (judgment call 8), potassium and bromine, and chlorine with potassium bromide; revision 1's third row, N₂ + H₂ → NH₃, is answered on slide 16 (item 22). These equations are not run in class and carry no badge. Safety (reading): methane and propane are flammable fuels. Burning them is a teacher demonstration or a simulation in this course. Circulate during the timer; look for O instead of O₂ and Br instead of Br₂, a changed subscript, and coefficients that are not the smallest.</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-steps",stage:"s19-sim:propane/skeleton",focus:"s19-steps",t:0.3,note:"The steps of every balance. The bench shows propane's skeleton and its tally. Propane is a flammable fuel: a teacher demonstration or a simulation only."},
+    {show:"s19-i",stage:"s19-sim:propane/skeleton",focus:"s19-sim",t:0.15,note:"I do: propane, the fuel in a gas grill, burns. Think aloud: correct formulas first; C and H are each in one substance per side."},
+    {show:"s19-i1",stage:"s19-sim:propane/C",t:0.15,note:"C: 3 on the left. Write 3CO₂: C 3 = 3."},
+    {show:"s19-i2",stage:"s19-sim:propane/H",t:0.15,note:"H: 8 on the left. Write 4H₂O: H 8 = 8."},
+    {show:"s19-i3",stage:"s19-sim:propane/O",t:0.15,note:"O: 3 × 2 + 4 × 1 = 6 + 4 = 10 on the right. 10 ÷ 2 = 5, so write 5O₂."},
+    {show:"s19-i4",stage:"s19-sim:propane/check",t:0.15,note:"Check: C 3 = 3, H 8 = 8, O 10 = 10. 1, 5, 3, 4 share no factor."},
+    {show:"s19-w",hide:["s19-steps", "s19-i", "s19-bd"],stage:"s19-sim:nitride/skeleton",t:0.25,note:"We do: magnesium + nitrogen → magnesium nitride. Students say each step before the press: Mg₃N₂ from the name; nitrogen gas is N₂; N: 2 = 2."},
+    {show:"s19-w2",stage:"s19-sim:nitride/balanced",t:0.25,note:"Mg₃N₂ holds 3 Mg, so write 3Mg: 3Mg + N₂ → Mg₃N₂. Mg 3 = 3, N 2 = 2."},
+    {show:["s19-yq", "s19-yd"],hide:["s19-w", "s19-w2"],t:0.15,note:"You do: three equations in the notebook. Read the three rows aloud."},
+    {timer:240,label:"timer 4 min",t:4,note:"Four minutes of silent work. Circulate."},
+    {show:"s19-a1",t:0.1,note:"2H₂O → 2H₂ + O₂: H 4 | 4, O 2 | 2. Misconception: writing H₂O₂ to match the O atoms."},
+    {show:"s19-a2",t:0.1,note:"2K + Br₂ → 2KBr: K 2 | 2, Br 2 | 2. Bromine is diatomic, Br₂."},
+    {show:"s19-a3",t:0.1,note:"Cl₂ + 2KBr → 2KCl + Br₂: Cl 2 | 2, K 2 | 2, Br 2 | 2. Both halogens are diatomic."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 6.1.1 to 6.1.4">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses the same five steps.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s20-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s20-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s20-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>tick each success criterion</span></li>
+        <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as 5.5.</aside>
+  <script>Deck.frames('s20',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 6.1.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student says the 2 in 2H<sub>2</sub>O means 2 grams of water. Explain the error.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. What does a coefficient count?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>A coefficient counts <span class="gapk"><span class="gap"></span>,</span> not <span class="gapk"><span class="gap"></span>.</span></li><li>2H<sub>2</sub>O means two water <span class="gapk"><span class="gap"></span>,</span> or 2 <span class="gapk"><span class="gap"></span>.</span></li><li>2&nbsp;mol has a mass of 2 × <span class="gap"></span> = <span class="gap"></span> g.</li></ol><p class="bank"><b>Word bank:</b> <span>particles</span> <span>grams</span> <span>molecules</span> <span>mol</span> <span>18.02</span> <span>36.04</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>a coefficient counts particles or moles?</li><li>two molecules or 2&nbsp;mol?</li><li>the mass as the molar mass times the coefficient?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>A coefficient counts particles, not grams. 2H<sub>2</sub>O means two water molecules, or 2&nbsp;mol. 2&nbsp;mol has a mass of 2&nbsp;×&nbsp;18.02 = 36.04&nbsp;g.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Ask: what does a coefficient count?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the 2 means 2 g\"."},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line."},
+    {show:"s21-sample",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"Compare with the sample. Reading §6.1.1: a coefficient counts particles or moles; the mass is the molar mass times the coefficient, 2 × 18.02 = 36.04 g."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 6.1.3">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student balances H<sub>2</sub> + O<sub>2</sub> → H<sub>2</sub>O by writing H<sub>2</sub> + O<sub>2</sub> → H<sub>2</sub>O<sub>2</sub>. Explain the error. Then fix it.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. Which number did the student change?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>A <span class="gap"></span> changed, not a <span class="gapk"><span class="gap"></span>.</span></li><li>H<sub>2</sub>O<sub>2</sub> is <span class="gapk"><span class="gap"></span>.</span></li><li>Fix: <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>subscript</span> <span>coefficient</span> <span>hydrogen peroxide</span> <span>a new substance</span> <span>2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the changed subscript?</li><li>the new substance?</li><li>2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>A subscript changed, not a coefficient. H<sub>2</sub>O<sub>2</sub> is hydrogen peroxide. Fix: 2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: which number changed, and where is it?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the atoms match, so it is fine\"."},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line."},
+    {show:"s22-sample",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"Compare with the sample. Reading §6.1.3: balance with coefficients only; a new subscript makes a new substance (H₂O₂, hydrogen peroxide, 34.01 g/mol)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 6.1.4">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student writes Mg + O → MgO for burning magnesium. Explain the error. Then fix it.</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. How is oxygen gas written?</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Oxygen gas is <span class="gapk"><span class="gap"></span>,</span> so it is written <span class="gapk"><span class="gap"></span>.</span></li><li>Balance with coefficients: <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>diatomic</span> <span>O<sub>2</sub></span> <span>coefficient</span> <span>2Mg + O<sub>2</sub> → 2MgO</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>oxygen gas is diatomic, O<sub>2</sub>?</li><li>coefficients only?</li><li>2Mg + O<sub>2</sub> → 2MgO?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Oxygen gas is diatomic, so it is written O<sub>2</sub>. Balance with coefficients: 2Mg + O<sub>2</sub> → 2MgO.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.2,note:"Read the prompt aloud. Ask: which seven elements come in pairs?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"write MgO₂\"."},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line."},
+    {show:"s23-sample",cls:{"s23-r4": "done", "s23-r5": "now"},cue:"slide 24: Predictions",t:0.025,note:"Compare with the sample. Reading §6.1.4: oxygen gas is O₂; write 2MgO for the two O atoms, then 2Mg."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s24" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 6.1.1 to 6.1.4">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Baking soda and vinegar fizz in an open cup. Is some mass destroyed?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No: a gas carries some mass away.</span></li></ol><p class="reason">The sealed jar stayed at 171.20&nbsp;g.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">May you change a subscript to balance an equation?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No: a new subscript makes a new substance.</span></li></ol><p class="reason">H<sub>2</sub>O is water. H<sub>2</sub>O<sub>2</sub> is hydrogen peroxide.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">How is oxygen gas written in an equation?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>O<sub>2</sub></span></li></ol><p class="reason">Oxygen gas is diatomic, like H<sub>2</sub>, N<sub>2</sub>, F<sub>2</sub>, Cl<sub>2</sub>, Br<sub>2</sub> and I<sub>2</sub>.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>If mass is never destroyed, why does the open cup get lighter?</p></div>
+        <ol class="rail"><li id="s24-r1">Claim</li><li id="s24-r2">Evidence</li><li id="s24-r3">Reasoning</li><li id="s24-r4">Self-check</li><li id="s24-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s24-f1">Claim: In the open cup, the reading fell because <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f2" data-label="evidence">Evidence: In the sealed, rigid jar, the reading <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f3" data-label="reasoning">Reasoning: This shows that mass is conserved, because atoms <span class="gapk"><span class="gap"></span>.</span> A balanced equation shows this by <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s24-bank"><b>Word bank:</b> <span>reactant</span> <span>product</span> <span>carbon dioxide</span> <span>gas</span> <span>escape</span> <span>sealed</span></p><p class="bank" id="s24-bank2"><span>conservation of mass</span> <span>atom</span> <span>coefficient</span> <span>balanced equation</span></p></div>
+            <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the escaping carbon dioxide?</li><li>the jar's steady reading?</li><li>atoms rearranged, not made or lost?</li><li>the same atoms on both sides?</li></ul></div>
+            <div class="card reg" id="s24-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>In the open cup, the reading fell because carbon dioxide gas escaped. In the sealed, rigid jar, the reading stayed at 171.20&nbsp;g.</p></div>
+            <div class="card reg" id="s24-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>This shows that mass is conserved, because atoms are only rearranged. A balanced equation shows this by having the same atoms on both sides.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Then the CER exit ticket on the driving question, which stays on screen while the sample shows. The reading's starters and word bank. Collect the exit tickets.</aside>
+  <script>Deck.frames('s24',[
+    {show:["s24-A", "s24-p1"],t:0.5,note:"Answer 1: B, no: a gas carries some mass away. The sealed jar stayed at 171.20 g; gas left the open cup. Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Answer 2: B, no: a new subscript makes a new substance. H₂O is water; H₂O₂ is hydrogen peroxide."},
+    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Answer 3: B, O₂. Oxygen gas is diatomic, like H₂, N₂, F₂, Cl₂, Br₂ and I₂. \"O\" was the common idea."},
+    {show:["s24-B", "s24-fr", "s24-f1"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.5,note:"Exit ticket. Claim first: why the open cup's reading fell."},
+    {show:"s24-f2",cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: what the sealed, rigid jar's reading did."},
+    {show:"s24-f3",cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: why mass is conserved, and how a balanced equation shows it. Three minutes of writing."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.25,note:"Self-check with the four criteria."},
+    {show:"s24-sample",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.25,note:"Compare the claim and the evidence with the sample."},
+    {show:"s24-sample2",hide:["s24-fr", "s24-check"],t:0.25,note:"Compare the reasoning with the sample; the whole sample is on screen. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s25" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s25-t1"><span><b class="mono lbl">6.1.1</b> read an equation: reactants, products, state symbols and coefficients.</span><span class="rev small">Review: slides 6 to 8</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">6.1.2</b> explain with conservation of mass why an equation must balance.</span><span class="rev small">Review: slides 9 to 11</span></li>
+        <li id="s25-t3"><span><b class="mono lbl">6.1.3</b> balance an equation by changing only coefficients, and check it.</span><span class="rev small">Review: slides 12, 15 and 16</span></li>
+        <li id="s25-t4"><span><b class="mono lbl">6.1.4</b> write a balanced equation from words.</span><span class="rev small">Review: slides 17 and 18</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.3,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s25-t1": "now"},label:"target 1",t:0.3,note:"Fingers for target 6.1.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "now"},label:"target 2",t:0.3,note:"Fingers for target 6.1.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "now"},label:"target 3",t:0.3,note:"Fingers for target 6.1.3. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "", "s25-t4": "now"},label:"target 4",t:0.3,note:"Fingers for target 6.1.4. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s26" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 6.1">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: an equation and its tally, equal on both sides"><use href="#ic-eqtally"/></svg><b>Reading equations</b><span>5 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: term boxes of an equation with a coefficient"><use href="#ic-bench"/></svg><b>Balancing bench</b><span>skeleton equations</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: a word equation and the formulas under it"><use href="#ic-words"/></svg><b>Equations from words</b><span>5 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 6.2 sorts reactions into five types.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 6.1: Reading equations (5 cases), Balancing bench (skeleton equations), Equations from words (5 cases). Lesson 6.2 sorts reactions into five types and balances what 6.1 taught to write.</aside>
+  <script>Deck.frames('s26',[
+    {t:0.5,note:"Point to the three missions. Next lesson: five types of reaction."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
