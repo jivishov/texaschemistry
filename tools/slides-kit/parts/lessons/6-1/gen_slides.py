@@ -327,11 +327,11 @@ S.append(slide('s07','t-concept cw','State symbols','Reading equations','Reading
   dict(hide=['s07-s','s07-l','s07-g','s07-aq','s07-rule','s07-check'],show='s07-strip',cls={'s07-left':'half','s07-right':'on'},note='The whole baking soda reaction with state symbols: NaHCO₃(s) + CH₃COOH(aq) → NaCH₃COO(aq) + H₂O(l) + CO₂(g). Read each symbol aloud.')]))
 # ---------- 8 coefficients count particles (wide)
 S.append(slide('s08','t-concept wide','Coefficients count particles','Reading equations','Reading §6.1.1',f'''{cover('s08-pq',f'<div class="card prompt"><p class="tag">Predict</p><p class="big">2{H2O}: how many molecules? How many H atoms?</p></div>','predict')}
-    {sim('s08-sim','rxnAtoms','Two water molecules in 3D beside a large 2H₂O with its coefficient and subscript labeled; the atoms in 2H₂O; the water equation read in molecules; then the baking soda equation.')}
+    {sim('s08-sim','rxnAtoms','Two water molecules in 3D beside a large 2H₂O with its coefficient and subscript labeled; the atoms in 2H₂O; the water equation read in molecules, with two H₂, one O₂ and two H₂O molecules in 3D; then the baking soda equation.')}
 {band('s08',2,[('The 2 in front counts molecules: two water molecules.',None),('A coefficient multiplies every atom: 2 × 2 = 4 H, 2 × 1 = 2 O.','the atoms'),
   (f'A coefficient of 1 is not written. {O2} means one {O2}.','coefficient 1'),('Read the whole equation in molecules.','in molecules')])}
     <div class="sidecol col acc" id="s08-side">
-{card('s08-rule','Rule','A coefficient counts particles, such as molecules. It multiplies each atom in its formula.','rule','rule reg')}
+{card('s08-rule','Rule','A coefficient counts how many particles there are. It multiplies each atom in its formula.','rule','rule reg')}
 {check('s08','Count the O atoms on the product side of the baking soda reaction.',['3','4','5'],False,f'C. NaCH<sub>3</sub>COO 2, {H2O} 1, {CO2} 2: 5 O atoms. Every coefficient here is 1, not written.','C',
   ['That counts one O per product. Read the subscripts.','NaCH₃COO holds two O atoms. The total is 5.','Right: 2 + 1 + 2 = 5.'])}
     </div>''',
@@ -342,7 +342,7 @@ S.append(slide('s08','t-concept wide','Coefficients count particles','Reading eq
   dict(hide='s08-p0',show='s08-p1',stage='s08-sim:count/atoms',note='A coefficient multiplies every atom in its formula: 2 × 2 = 4 H, 2 × 1 = 2 O. The prediction\'s answers: 2 molecules, 4 H atoms.'),
   dict(hide='s08-p1',show='s08-p2',note='A coefficient of 1 is not written: O₂ in an equation means one O₂ molecule.'),
   dict(hide='s08-p2',show='s08-p3',stage='s08-sim:count/molecules',note='Read 2H₂ + O₂ → 2H₂O in molecules: 2 H₂ molecules + 1 O₂ molecule → 2 H₂O molecules. The 1 in front of O₂ is not written.'),
-  dict(hide='s08-row',show=['s08-side','s08-rule'],note='Students copy the rule card: a coefficient counts particles, such as molecules, and multiplies every atom in its formula.'),
+  dict(hide='s08-row',show=['s08-side','s08-rule'],note='Students copy the rule card: a coefficient counts how many particles there are and multiplies every atom in its formula.'),
   dict(show='s08-check',stage='s08-sim:vinegar/eq',note='Hands up for A, B or C. The animation shows the baking soda equation alone; no counts.'),
   dict(show='s08-ans',stage='s08-sim:vinegar/eqO',cls={'s08-c':'right','s08-check':'done'},note=ans_note('C','NaCH₃COO 2, H₂O 1, CO₂ 2: 5 O atoms; every coefficient here is 1.',[('A','3','that counts one O per product; read the subscripts.'),('B','4','NaCH₃COO holds two O atoms; the total is 5.')]))]))
 # ---------- 9 where did the mass go? (wide)

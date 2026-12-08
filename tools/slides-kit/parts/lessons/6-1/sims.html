@@ -468,7 +468,8 @@ function sceneFacts(S,ki,placed){const P=sceneAt(S,ki),sh=sceneShares(S,ki),b=bo
 const ORIENT={H2O:[0,0,-90],H2O2:[0,0,-90]};
 const ROCKV={H2O:{c:0,a:28},H2O2:{c:0,a:28}};
 const PITCH={H2O:0,H2O2:0};
-const STILL={H2O:[ROCKV.H2O.c+ROCKV.H2O.a,PITCH.H2O],H2O2:[ROCKV.H2O2.c+ROCKV.H2O2.a,PITCH.H2O2]};
+const STILL={H2O:[ROCKV.H2O.c+ROCKV.H2O.a,PITCH.H2O],H2O2:[ROCKV.H2O2.c+ROCKV.H2O2.a,PITCH.H2O2],
+  H2:MOLS.H2.v.slice(),O2:MOLS.O2.v.slice()};   // brief 01d item 3: slide 8's held H₂ and O₂, the reading's own view, no turn
 const molP=(k,i)=>{const a=MOLS[k].a[i];return rotE([a[1],a[2],a[3]],ORIENT[k])};
 function proj(k,view){const m=MOLS[k];return m.a.map((a,i)=>Object.assign(projP(molP(k,i),view),{i,el:a[0],r:radOf(m,i)*K3}))}
 const BOX={};
@@ -499,7 +500,7 @@ function molFacts(k,placed){const m=MOLS[k],mode=placed?placed.mode:'hold',key=k
       if(k==='H2O'){const w=waterSym(P[0],P[1],P[2]);sym={dl:Math.max(sym.dl,w.dl),da:Math.max(sym.da,w.da),tilt:Math.abs(w.tilt)>Math.abs(sym.tilt)?w.tilt:sym.tilt}}});
     const still=sharesOf(proj(k,STILL[k]));MF[key]={minDisc,minInk,worst,angles:views.length,sym:k==='H2O'?sym:null,stillShares:still}}
   const f=MF[key];
-  return {key:k,name:NAMES[k],src:m.src,view:STILL[k].slice(),turn:ORIENT[k].slice(),rock:mode==='rock'?Object.assign({period:ROCKP},ROCKV[k]):null,coords:m.a.map(a=>a.slice()),
+  return {key:k,name:NAMES[k],src:m.src,view:STILL[k].slice(),turn:ORIENT[k]?ORIENT[k].slice():null,rock:mode==='rock'?Object.assign({period:ROCKP},ROCKV[k]):null,coords:m.a.map(a=>a.slice()),
     radii:m.a.map((a,i)=>a[0]+' '+radOf(m,i)),radiiPx:m.a.map((a,i)=>Math.round(2*radOf(m,i)*K3*10)/10),
     minDisc:f.minDisc,minInk:f.minInk,worst:f.worst,angles:f.angles,sym:f.sym,shares:f.stillShares,mode:placed?placed.mode:null}}
 
@@ -627,8 +628,13 @@ D.sim('rxnAtoms',function(host){
       last.tallySide=side;return layout(R,[{items:side?[itScene(g,S,()=>p.key,st,last),Tv]:[itScene(g,S,()=>p.key,st,last)],gap:28},side?null:{items:[T2v]},{items:[caps]}],{gap:8})}   // 8 px: the turned vinegar scene (brief 01b) is 10 px taller
     if(c.eq){const E=eqParse(EQ.vinegar);const it=eqItem(g,E,R.W,c);return layout(R,[{items:[it]}])}
     if(c.count)return countPlan(g,c,R,I);
-    if(c.molecules){const E=eqParse(EQ.water),mw=R.W;
-      return layout(R,[{items:[itEq(g,E,mw,{px:EQPX_MOL},'the equation')]},{items:[readLine(g,['2 H2 molecules','1 O2 molecule','2 H2O molecules'],'e',mw,'in molecules')]}],{gap:30})}
+    if(c.molecules){const E=eqParse(EQ.water),mw=R.W,parts=['2 H2 molecules','1 O2 molecule','2 H2O molecules'],eqI=itEq(g,E,mw,{px:EQPX_MOL},'the equation'),rl=readLine(g,parts,'e',mw,'in molecules');
+      if(R.mode==='side')return layout(R,[{items:[eqI]},{items:[rl]}],{gap:30});
+      const M=molsItem(g,parts,rl,I),lineI={w:M.w,h:rl.h,draw:(x,y)=>rl.draw(x+M.pad,y)},L=layout(R,[{items:[eqI]},{items:[lineI]},{items:[M]}],{gap:30});
+      /* the reading line's zoom unit keeps the line's own box */
+      const pl=L.placed.find(q=>q.it===lineI);if(pl)L.placed.push({x:pl.x+M.pad,y:pl.y,it:{w:rl.w,h:rl.h,unit:'in molecules',draw:()=>{}}});
+      if(!L.fits)return layout(R,[{items:[eqI]},{items:[rl]}],{gap:30});
+      return L}
     if(c.mass)return massPlan(g,c,R);
     if(c.pair)return pairPlan(g,c,R,I);
     if(c.student)return studentPlan(g,c,R);
@@ -663,6 +669,19 @@ D.sim('rxnAtoms',function(host){
   function readLine(g,parts,col,maxW,u){const s=parts[0]+' + '+parts[1]+' → '+parts[2],w=lineW(g,s,40),two=w>maxW;const l1=parts[0]+' + '+parts[1]+' →',l2=parts[2];
     return {w:two?Math.max(lineW(g,l1,40),lineW(g,l2,40)+60):w,h:two?96:40,unit:u,draw:(x,y)=>{if(!two)say(g,s,x,y+20,40,{color:g.c(col)});else{say(g,l1,x,y+20,40,{color:g.c(col)});say(g,l2,x+60,y+76,40,{color:g.c(col)})}
       (last.read=last.read||[]).push(s)}}}
+  /* count/molecules in the wide room (brief 01d item 3): the molecules the reading line names, under it, each held at its still view at
+     the deck's one scale: two H₂ and one O₂ (the reading's water-scene reactants, at the reading's own view) and two H₂O (O on top, the
+     mirror rule). Each group is centred under its own term of the line where the groups keep 32 px apart; otherwise the groups sit in one
+     row in the line's order with "+" and "→" between them. pad: how far the row reaches past the line on each side */
+  function molsItem(g,parts,rl,I){const G=[['H2',2],['O2',1],['H2O',2]].map(([k,n])=>{const b=molBox(k,'still');return {k,n,bw:b.w,bh:b.h,w:n*b.w+(n-1)*24}}),h=Math.max(...G.map(q=>q.bh));
+    const s=parts[0]+' + '+parts[1]+' → '+parts[2],lw=lineW(g,s,40),pre=[parts[0],parts[0]+' + '+parts[1],s],cen=parts.map((t,i)=>lineW(g,pre[i],40)-lineW(g,t,40)/2);
+    const a=G.map((q,i)=>cen[i]-q.w/2),b=G.map((q,i)=>cen[i]+q.w/2),under=rl.h===40&&b[0]+32<=a[1]&&b[1]+32<=a[2];
+    const groups=(x,y,xs)=>G.forEach((q,i)=>{for(let j=0;j<q.n;j++){const m=model(g,q.k,{x:xs[i]+j*(q.bw+24),y,w:q.bw,h},I,st,{mode:'hold'});(last.mols=last.mols||[]).push(molFacts(q.k,m))}});
+    if(under){const pad=Math.max(0,-a[0],b[2]-lw),w=lw+2*pad;
+      return {w,h,pad,unit:'the molecules',draw:(x,y)=>{groups(x,y,a.map(v=>x+pad+v));last.molRow={layout:'under the terms',terms:cen.map(c=>Math.round((x+pad+c)*10)/10),groups:G.map((q,i)=>Math.round((x+pad+cen[i])*10)/10)}}}}
+    const ops=['+','→'].map(t=>({t,w:lineW(g,t,48)})),w=G.reduce((s0,q)=>s0+q.w,0)+ops.reduce((s0,o)=>s0+o.w,0)+4*32;
+    return {w,h,pad:Math.max(0,(w-rl.w)/2),unit:'the molecules',draw:(x,y)=>{const xs=[];let xx=x;G.forEach((q,i)=>{xs.push(xx);xx+=q.w+32;if(i<2){say(g,ops[i].t,xx,y+h/2,48,{color:g.c('ink')});xx+=ops[i].w+32}});
+      groups(x,y,xs);last.molRow={layout:'one row with + and →',groups:G.map((q,i)=>Math.round((xs[i]+q.w/2)*10)/10)}}}}
   /* count/2H2O and count/atoms: two water molecules; a large 2H₂O with its two labels and leaders; then the atoms in 2H₂O */
   function countPlan(g,c,R,I){const mb=molBox('H2O','still'),mw=mb.w,mh=mb.h,P=120,coefW=tw(g,'2',P),fW=runsW(g,fRuns('H2O',P)),fx=coefW+8;
     const L1='coefficient 2: two molecules',L2='subscript 2: two H in each',bigW=Math.max(fx+fW+20,tw(g,L1,36),tw(g,L2,36)),bigH=60+P*1.1+60;
@@ -733,7 +752,7 @@ D.sim('rxnAtoms',function(host){
       return {stage:s,room:cur?last.room:null,fits:cur?last.fits:null,scene:sc?sceneFacts(sc,ki,cur?last.scene:null):null,motion:sc&&!c.parts&&ki>0?motion(sc,ki-1,ki):null,plan:RG.info(s),
         tallyKeys:sc?[0,1,2,3].map(k=>tallyOf(eqParse(RX[c.sc].eq),{order:TORD[c.sc]})):null,tallyShown:c.sc?!!c.tally:null,
         eq:cur?last.eq||null:null,brackets:cur?last.brackets||null:null,ocount:cur?last.ocount||null:null,ototal:cur?last.ototal||null:null,parts:cur?last.parts||null:null,
-        big:cur?last.big||null:null,atoms:cur?last.atoms||null:null,read:cur?last.read||null:null,mols:cur?last.mols||null:null,mode:cur?last.mode||null:null,
+        big:cur?last.big||null:null,atoms:cur?last.atoms||null:null,molRow:cur?last.molRow||null:null,read:cur?last.read||null:null,mols:cur?last.mols||null:null,mode:cur?last.mode||null:null,
         masses:cur?last.masses||null:null,readings:cur?last.readings||null:null,massLabel:cur?last.massLabel||null:null,tag:cur?!!last.tag:null,
         tally:c.mass?TROW(eqParse(c.mass==='water'?EQ.water:EQ.vinegar),TORD[c.mass]).map(r=>({s:r.s,l:r.l,r:r.r,mark:r.ok?'=':'≠'})):null,tallyDrawn:cur&&c.mass?said_.filter(t=>/^\d+ \| \d+$/.test(t)):null,
         given:c.mass==='water'?{reactants:S8.reactants,product:S8.reactants}:null,jar:c.mass==='vinegar'?{start:BAL.jar.start,end:BAL.jar.end}:null,

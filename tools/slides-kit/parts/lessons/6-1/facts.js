@@ -290,7 +290,17 @@ const STAGES=[
   ['rxnAtoms','count/2H2O',m=>{const b=[].concat(...(m.mols||[]).map(molCheck));const w=(m.mols||[])[0]||{};return [`rxnAtoms count/2H2O: two water molecules (the reading's H₂O, CCCBDB, under one rigid turn ${JSON.stringify(w.turn)}: O on top, the bisector vertical, the two H mirrored (${w.sym?w.sym.dl+' px, '+w.sym.da+'°':'?'}), still view ${JSON.stringify(w.view)}; ${w.minDisc} of every disc and ${w.minInk} of every symbol visible),`+' 2H₂O with "coefficient 2: two molecules" and "subscript 2: two H in each"; no atom count yet',(m.mols||[]).length===2&&m.mols.every(x=>x.key==='H2O')&&!b.length&&eq(m.big,['coefficient 2: two molecules','subscript 2: two H in each'])&&!m.atoms,b]}],
   ['rxnAtoms','count/atoms',m=>{const p=parse('H2O');return [`rxnAtoms count/atoms: "Atoms in 2H₂O": "H 2 × ${p.H} = ${2*p.H}", "O 2 × ${p.O} = ${2*p.O}"`,eq(m.atoms,[`H 2 × ${p.H} = ${2*p.H}`,`O 2 × ${p.O} = ${2*p.O}`])&&has(m,'Atoms in 2H₂O'),m.atoms]}],
   ['rxnAtoms','count/molecules',m=>{const c=eqParse('2H2 + O2 -> 2H2O').L.concat(eqParse('2H2 + O2 -> 2H2O').R).map(t=>t.c),r=`${c[0]} H₂ molecules + ${c[1]} O₂ molecule → ${c[2]} H₂O molecules`;
-    return [`rxnAtoms count/molecules (brief 01c item 1): "2H₂ + O₂ → 2H₂O" and "${r}" (its coefficients ${c.join(', ')}), nothing else`,eq(m.texts,[eqUni(eqParse('2H2 + O2 -> 2H2O')),r])&&eq(c,[2,1,2]),m.texts]}],
+    /* brief 01d item 3: in the wide room, the molecules the line reads, one model per particle (count per formula from the coefficients),
+       each the reading's molecule held at its still view at the deck's one scale (SCALE px per pm, H 60 px across), the waters O on top
+       and mirrored, 85% of every disc and every symbol whole (molCheck); each group under its own term (or one row in the line's order);
+       in the side column, the two text lines only */
+    const want=[].concat(...eqParse('2H2 + O2 -> 2H2O').L.concat(eqParse('2H2 + O2 -> 2H2O').R).map(t=>Array(t.c).fill(t.f))),mols=m.mols||[],keys=mols.map(x=>x.key),side=m.room==='side';
+    const bad=[].concat(...mols.map(x=>molCheck(x).map(b=>x.key+': '+b))),scale=mols.every(x=>x.mode==='hold'&&eq(x.radiiPx,x.coords.map((a,i)=>px(radius(x.key,i))))),row=m.molRow;
+    const under=row&&(row.layout==='under the terms'?row.groups.length===3&&row.groups.every((g,i)=>Math.abs(g-row.terms[i])<=1):row.layout==='one row with + and →');
+    const models=side?!mols.length&&!row:eq(keys,want)&&!bad.length&&scale&&under;
+    return [`rxnAtoms count/molecules (briefs 01c item 1 and 01d item 3): "2H₂ + O₂ → 2H₂O" and "${r}" (its coefficients ${c.join(', ')}), no other text; `+
+      (side?'in the side column no model':`in the wide room ${want.length} held 3D models, ${want.map(uni).join(', ')} (${row?row.layout:'?'}), the reading's molecules at ${SCALE} px per pm, the waters O on top and mirrored, 85% of every disc and every symbol whole`),
+      eq(m.texts,[eqUni(eqParse('2H2 + O2 -> 2H2O')),r])&&eq(c,[2,1,2])&&models,{texts:m.texts,room:m.room,keys,bad,scale,row}]}],
   rxScene('vinegar/start','vinegar','start',false),rxScene('vinegar/break','vinegar','break',false),rxScene('vinegar/move','vinegar','move',false),rxScene('vinegar/form','vinegar','form',true),
   /* brief 01c item 1: the masses without molar masses. vinegar/mass: the equation, its tally and the sealed jar's readings (slide 9's
      constants, change 0.00) with the status badge; water/massgiven and water/mass: the item bank's s8 total masses (36.04 g given; the
