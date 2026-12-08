@@ -1,5 +1,7 @@
 # Brief 01a: Fixes to deck 6.1 from review 01
 
+Item 6: yes (the teacher's answer to review 01 Q1, 2026-12-08: vary the letters).
+
 Step: 01a · Kind: fix · Lesson: 6.1 · Effort: high · Time box: items 1 to 7 only
 
 ## Goal
