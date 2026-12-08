@@ -1,3 +1,3 @@
-turn: none
-step: done
-waiting_for: nothing; deck 5.5 merged into main through pull request 6
+turn: orchestrator
+step: 00
+waiting_for: lessons/6-1.md and plan/6-1.md (the orchestrator, step 00b)
