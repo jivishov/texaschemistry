@@ -8,7 +8,7 @@ def js(v): return json.dumps(v, ensure_ascii=False)
 TIMES = {
  's01':[0.5], 's02':[0.25,0.5,0.25,0.25,0.5,0.25,0.25,0.25], 's03':[0.5,0.5,0.5,0.5,1], 's04':[0.75,0.5,0.75], 's05':[0.5,0.5,0.5,0.5,0.5],
  's06':[0.25,0.5,0.25,0.25,0.25,0.25,0.25,1,1,0.75], 's07':[0.25,0.25,0.25,0.25,0.25,0.25,0.75,0.75,0.25,0.25],
- 's08':[0.25,0.25,0.25,0.25,0.25,0.5,0.75,1,0.5], 's09':[0.25,0.25,0.5,0.25,0.25,1,0.75,1.25],
+ 's08':[0.25,0.25,0.25,0.25,0.25,1.25,1,0.5], 's09':[0.25,0.25,0.5,0.25,0.25,1,0.75,1.25],
  's10':[0.25,0.25,0.25,1,0.5,0.75,0.75,0.5], 's11':[0.25,0.5,0.25,0.25,0.5,0.25,0.5,0.5,0.75,1,0.75],
  's12':[0.25,0.25,0.5,0.25,0.75,1,1], 's13':[0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,1.5],
  's14':[0.2,1.5,0.1,0.1,0.1], 's15':[0.75,0.25,0.5,0.25,0.25,0.25,0.25,0.5,1,1], 's16':[0.25,0.5,0.25,0.25,0.5,0.25,0.75,1,0.75],
@@ -267,7 +267,7 @@ S.append(slide('s05','t-words','Targets and words','Targets','Reading §6.1 Voca
       </div>
     </div>
     <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-g">g</i>grams (mass)</span><span><i class="i-mol">mol</i>moles (amount)</span><span><i class="i-n">#</i>particles (number)</span><span><i class="i-cat">+</i>cation</span><span><i class="i-an">−</i>anion</span><span><i class="i-atom">O</i>atom (CPK color = element)</span></div>''',
- 'Unit 6 color code, Unit 5\'s word for word: grams amber, moles teal, particles violet; cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere. '
+ 'Unit 6 color code: grams amber, moles teal, particles violet; cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere. '
  'In this lesson coefficients and atom counts are counts, so they are violet; molar masses and balance readings are amber; moles are teal; a formula is a name, in black; the gray dashed badges are status and safety notes, not quantities. '
  'Spanish cognates from the unit glossary. "Buoyancy" and "polyatomic ion" are not word cards: they are said in plain words first on their slides ("an upward push from the air", "a group of atoms with a charge"; polyatomic ion is a Unit 4 term, ion poliatómico).',
  [dict(show='s05-ican',note='Read the four targets. Students copy 6.1.1 to 6.1.4. They rate themselves on slide 25.'),
@@ -332,20 +332,18 @@ S.append(slide('s08','t-concept wide','Coefficients count particles','Reading eq
 {band('s08',2,[('The 2 in front counts molecules: two water molecules.',None),('A coefficient multiplies every atom: 2 × 2 = 4 H, 2 × 1 = 2 O.','the atoms'),
   (f'A coefficient of 1 is not written. {O2} means one {O2}.','coefficient 1'),('Read it in molecules, or read it in moles.','molecules or moles')])}
     <div class="sidecol col acc" id="s08-side">
-{card('s08-u5','Unit 5',f'In Unit 5, coefficient meant the 6.022 in 6.022 × 10<sup>23</sup>. Here it is the number in front of a formula.','Unit 5')}
 {card('s08-rule','Rule','A coefficient counts particles or moles. It multiplies each atom in its formula.','rule','rule reg')}
 {check('s08','Count the O atoms on the product side of the baking soda reaction.',['3','4','5'],False,f'C. NaCH<sub>3</sub>COO 2, {H2O} 1, {CO2} 2: 5 O atoms. Every coefficient here is 1, not written.','C',
   ['That counts one O per product. Read the subscripts.','NaCH₃COO holds two O atoms. The total is 5.','Right: 2 + 1 + 2 = 5.'])}
     </div>''',
- 'The reading\'s "One word, two uses" box (§6.1.1): in Unit 5 a coefficient was the 6.022 in 6.022 × 10²³; in an equation it is the number in front of a formula. The left side of the baking soda reaction has 3 + 2 = 5 O too; slide 11 counts it. '
+ 'The left side of the baking soda reaction has 3 + 2 = 5 O too; slide 11 counts it. '
  'Misconceptions: "a coefficient changes the formula" (the item bank\'s r2, "two O atoms"); "a coefficient is a mass in grams" (2H₂O is two molecules or 2 mol, never 2 g). The bank files r6 under 6.1.2 (judgment call 4).',
  [dict(show='s08-pq',note='Prediction: 2H₂O, how many molecules, how many H atoms? Students write both numbers. Listen for "2 H atoms" (the subscript alone) and "2 g".'),
   dict(hide='s08-pq',show=['s08-sim','s08-row','s08-p0'],stage='s08-sim:count/2H2O',focus='s08-sim',note='The 2 in front is the coefficient: two water molecules. The subscript 2 counts the H atoms inside each molecule.'),
   dict(hide='s08-p0',show='s08-p1',stage='s08-sim:count/atoms',note='A coefficient multiplies every atom in its formula: 2 × 2 = 4 H, 2 × 1 = 2 O. The prediction\'s answers: 2 molecules, 4 H atoms.'),
   dict(hide='s08-p1',show='s08-p2',note='A coefficient of 1 is not written: O₂ in an equation means one O₂ molecule.'),
   dict(hide='s08-p2',show='s08-p3',stage='s08-sim:count/moles',note='Read 2H₂ + O₂ → 2H₂O two ways: 2 H₂ molecules + 1 O₂ molecule → 2 H₂O molecules, or 2 mol H₂ + 1 mol O₂ → 2 mol H₂O.'),
-  dict(hide='s08-row',show=['s08-side','s08-u5'],note='One word, two uses: in Unit 5, coefficient meant the 6.022 in 6.022 × 10²³. Here it is the number in front of a formula.'),
-  dict(show='s08-rule',note='Students copy the rule card: a coefficient counts particles or moles and multiplies every atom in its formula.'),
+  dict(hide='s08-row',show=['s08-side','s08-rule'],note='Students copy the rule card: a coefficient counts particles or moles and multiplies every atom in its formula.'),
   dict(show='s08-check',stage='s08-sim:vinegar/eq',note='Hands up for A, B or C. The animation shows the baking soda equation alone; no counts.'),
   dict(show='s08-ans',stage='s08-sim:vinegar/eqO',cls={'s08-c':'right','s08-check':'done'},note=ans_note('C','NaCH₃COO 2, H₂O 1, CO₂ 2: 5 O atoms; every coefficient here is 1.',[('A','3','that counts one O per product; read the subscripts.'),('B','4','NaCH₃COO holds two O atoms; the total is 5.')]))]))
 # ---------- 9 where did the mass go? (wide)

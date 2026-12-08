@@ -11,6 +11,9 @@
 // legend; the caption of B6 and the safety badges of B7 on their frames (and no other badge); the safety lines in the notes; the
 // notes-only facts of B11; the check slides; the period split and the check count against the registry; no ellipsis; the footer one
 // line high; every icon and chip text 34 px or more; the lesson's color tokens; the turning models with motion on; no console errors.
+// Brief 01b: slide 4's pick mode after a click in each question, both themes (item 1); every whole water mirrored and every sphere at 85%
+// of its disc and all of its symbol at every frame (items 2 and 5, with the scene and model checks above); no "Unit 5" in the built deck
+// (item 3); the bag's arrows (item 4, a STAGES row); the regrouping tweens of slides 6, 11, 17 and 18 sampled at 60 Hz (item 6).
 // Run by suite.py (DECK and OUT from the environment).
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path');
 const F=require('./facts');const {M2,uni,PANEL61,eq,parse,eqParse,eqUni,tally,balanced,lowest}=F;
@@ -39,7 +42,7 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
     const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
     return {meta:m.meta(),stage:m.get(),minFont:m.minFont,out:m.outText,units:(m.units&&m.units()||[]).length,labels:B.labels.map(l=>l.text),panel:window.__panel61(host),shown:vis(m.host)}},[s,f,host]);
   /* 1. every frame that shows an animation */
-  const models={},labelsAll=new Set(),scenesAt=[];let frames=0;const covers=[];
+  const models={},allMods=[],labelsAll=new Set(),scenesAt=[];let frames=0;const covers=[];
   for(const r of map)for(let f=0;f<r.stages.length;f++){
     if(!r.stages[f]){const h=await page.evaluate(([s,f,host])=>{Deck.go(s,f);const e=document.getElementById(host);return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible'},[r.s,f,r.host]);covers.push({s:r.s+1,f,shown:h});continue}
     const v=await visit(r.s,f,r.host),m=v.meta,key=`slide ${r.s+1} frame ${f} (${r.sim} ${v.stage})`;frames++;v.labels.forEach(t=>labelsAll.add(t));
@@ -50,10 +53,10 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
     if(m.fits===false)bad.push('outside its room '+JSON.stringify(m.room));
     if(r.sim==='brickToys'&&!(m.onlyCounts&&!m.massDrawn&&v.labels.filter(t=>/\d/.test(t)).every(t=>/^(Still )?\d (white|red)$|^1 brick left the pan$/.test(t))))bad.push('a number other than a count: '+v.labels.filter(t=>/\d/.test(t)).join(' | '));
     if(r.sim==='balanceCups'&&/^(open|bag)\/start$/.test(v.stage)&&(m.changes||[]).length)bad.push('a change chip before the mix');
-    (m.mols||[]).forEach(x=>{const e=F.molCheck(x);if(e.length)bad.push(x.key+': '+e.join('; '));if(!models[x.key])models[x.key]={mode:x.mode,view:x.view,minDisc:x.minDisc,minInk:x.minInk,px:x.radiiPx,where:key}});
+    (m.mols||[]).forEach(x=>{const e=F.molCheck(x);if(e.length)bad.push(x.key+': '+e.join('; '));if(!allMods.some(q=>q.key===x.key&&q.mode===x.mode))allMods.push({key:x.key,mode:x.mode,where:key,x});if(!models[x.key])models[x.key]={mode:x.mode,view:x.view,turn:x.turn,rock:x.rock,angles:x.angles,sym:x.sym,minDisc:x.minDisc,minInk:x.minInk,px:x.radiiPx,where:key,full:x}});
     if(m.scene&&!m.scene.placed&&m.room!=='side')bad.push('the scene is not drawn');
     if(m.scene&&m.scene.placed){const e=F.sceneCheck(m.scene,m.scene.scene,m.scene.key);if(e.length)bad.push(m.scene.scene+' '+m.scene.key+': '+e.join('; '));
-      scenesAt.push({key,scene:m.scene.scene,k:m.scene.key,view:m.scene.view,size:m.scene.size,gap:m.scene.gap.min,minDisc:m.scene.minDisc,minInk:m.scene.minInk,minDiam:m.scene.placed&&m.scene.placed.minDiam})}
+      scenesAt.push({key,scene:m.scene.scene,k:m.scene.key,view:m.scene.view,turns:m.scene.turns,waters:m.scene.waters,size:m.scene.size,gap:m.scene.gap.min,minDisc:m.scene.minDisc,minInk:m.scene.minInk,minDiam:m.scene.placed&&m.scene.placed.minDiam})}
     ok(`${key}: labels 36 px or more (${v.minFont}), shapes 60 px or more (${m.minShape==null?'text only':m.minShape}), nothing cut, 12 px inside the panel (${v.panel.min}), ${v.units} zoom sub-unit(s)${m.fits===undefined||m.fits===null?'':', inside its room'}${(m.mols||[]).length?', the molecules as the reading draws them':''}${m.scene?(m.scene.placed?', the '+m.scene.scene+' scene at '+m.scene.key+' as the reading places it (particles '+m.scene.gap.min+' px apart)':', the side column: equation and tally, no 3D view'):''}${r.sim==='brickToys'?', no number but counts':''}`,!bad.length,bad)}
   const tot=map.reduce((a,r)=>a+r.stages.length,0);
   ok(`frames with an animation: ${frames} of ${tot} frames on the ${map.length} animation slides; the other ${covers.length} (${covers.map(c=>'slide '+c.s+' frame '+c.f).join(', ')}) are prediction or rule covers with the animation hidden`,frames+covers.length===tot&&covers.every(c=>!c.shown)&&frames>=100,covers);
@@ -147,7 +150,7 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
     Object.entries(seen).filter(([,n])=>n>1).forEach(([k,n])=>dups.push(`slide ${v.s} frame ${v.f}: sentence "${k}" ×${n}`));
     Object.entries(items).filter(([,n])=>n>1).forEach(([k,n])=>dups.push(`slide ${v.s} frame ${v.f}: text "${k}" ×${n}`))});
   ok(`brief 01a item 1: on every frame of the deck (${VT.length} frames checked), no sentence of six words or more appears twice among the visible DOM text and the visible canvas text of the current slide (slide 12 frame 2: "Both have 2 O atoms. Only one is water." once, in the band)`,
-    VT.length===189&&!dups.length&&(()=>{const v=VT.find(x=>x.sid==='s12'&&x.f===2);return v&&v.dom.filter(t=>t==='Both have 2 O atoms. Only one is water.').length===1&&!v.labels.some(t=>/Both have|Only one is water/.test(t))})(),dups);
+    VT.length===188&&!dups.length&&(()=>{const v=VT.find(x=>x.sid==='s12'&&x.f===2);return v&&v.dom.filter(t=>t==='Both have 2 O atoms. Only one is water.').length===1&&!v.labels.some(t=>/Both have|Only one is water/.test(t))})(),dups);
   /* each prediction frame and the strings that would answer it (case ignored); slide 17 frame 3: "H₂" (the f0 rule card that lists H₂ is not on screen there) */
   const PF={'s02:1':['stays level','still level','Still 4 white','Still 2 red'],'s02:4':['rises','left the pan','falls'],'s06:1':['None is made or lost','4 | 4','still 4 hydrogen','no atom is lost'],
     's07:1':['(aq)','aqueous'],'s08:0':['two molecules','2 × 2 = 4','4 H'],'s09:2':['carbon dioxide','escap','left the cup','into the room'],'s10:1':['25.86','buoyancy','pushes up','falls'],
@@ -294,7 +297,7 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   ok('slide 5 ten word cards (judgment call 13: the tenth, "chemical reaction", fits): term, Spanish and meaning as plan section 5 and the lesson sheet print them',eq(T.es,COG),T.es);
   let gl={};try{const r=fs.readFileSync(path.join(ROOT,'unit6/reading-6-1.html'),'utf8');for(const m2 of r.matchAll(/"([^"]+)":\{d:"[^"]*",es:"([^"]+)"\}/g))gl[m2[1]]=m2[2]}catch(e){}
   ok('slide 5 the cognates match the reading\'s glossary (unit6/reading-6-1.html) exactly',COG.every(([t,e])=>gl[t]===e),COG.map(([t])=>t+': '+gl[t]));
-  ok('slide 5 the Unit 6 legend: Unit 5\'s six entries word for word',T.legend.join('|')==='ggrams (mass)|molmoles (amount)|#particles (number)|+cation|−anion|Oatom (CPK color = element)',T.legend);
+  ok('slide 5 the Unit 6 legend: the course\'s six entries word for word',T.legend.join('|')==='ggrams (mass)|molmoles (amount)|#particles (number)|+cation|−anion|Oatom (CPK color = element)',T.legend);
   /* 10. the caption of B6 on every frame that draws an ion (slides 11, 17, 18), 34 px or more, outside the canvas */
   const CAPT='Atom colors show the element, not the charge.';
   const ION=st=>/^(vinegar\/(start|break|move|form)|sodium\/(start|form)|mgo\/(start|form))$/.test(st||'');
@@ -358,6 +361,43 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
     R.setAttribute('data-theme','light');const light=v();R.setAttribute('data-theme','dark');const dark=v();if(was)R.setAttribute('data-theme',was);else R.removeAttribute('data-theme');return {light,dark}});
   ok('Unit 6 colors: grams, moles and particles differ in both themes (dark particles #cc99ff); the brick tokens #f4f4f4 and #e3332a in both themes, never a quantity color',
     [TK.light,TK.dark].every(t=>new Set(t.slice(0,3)).size===3&&eq(t.slice(3),['#f4f4f4','#e3332a'])&&!t.slice(3).some(c=>t.slice(0,3).includes(c)))&&TK.dark[2]==='#cc99ff',TK);
+  /* 17. brief 01b item 1: slide 4's pick mode after a click in each question, light and dark: the picked option solid --accent with an
+     --accent border and --slide text, its letter badge inverted (--slide fill, --accent letter), the other options at opacity 0.45 or
+     less, no ✓ or ✗, nothing moved; the picked text and the badge letter 4.5:1 or more */
+  const PK=[];
+  for(const th of ['light','dark'])for(const [q,pick] of [[1,1],[2,2],[3,0]]){
+    await page.evaluate(([th,q])=>{const s=Deck.slides.findIndex(S=>S.id==='s04'),e=document.getElementById('s04-q'+q),vis=()=>e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible'&&+getComputedStyle(e).opacity>.9;
+      for(let f=0;f<Deck.slides[s].frames.length;f++){Deck.go(s,f);if(vis())break}if((document.documentElement.dataset.theme||'light')!==th)Deck.theme(th)},[th,q]);
+    const sel=`#s04-q${q} .opts>.opt`,before=await page.$$eval(sel,o=>o.map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(v=>Math.round(v*10)/10)}));
+    await page.click(`${sel}:nth-child(${pick+1})`);
+    const st=await page.evaluate(([sel,pick])=>{const O=[...document.querySelectorAll(sel)],P=O[pick],cs=e=>getComputedStyle(e),R=document.documentElement;
+      const hex=c=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=c;return x.fillStyle},tok=n=>hex(getComputedStyle(R).getPropertyValue('--'+n).trim());
+      const a=getComputedStyle(P,'::after');return {picked:P.classList.contains('picked'),only:O.filter(o=>o.classList.contains('picked')).length,bg:hex(cs(P).backgroundColor),border:hex(cs(P).borderTopColor),
+        text:hex(cs(P.querySelector('span')).color),badgeBg:hex(cs(P.querySelector('b')).backgroundColor),badgeInk:hex(cs(P.querySelector('b')).color),accent:tok('accent'),slide:tok('slide'),
+        others:O.filter(o=>o!==P).map(o=>+cs(o).opacity),mark:a.visibility==='visible'&&a.content!=='none'?a.content:null,marks:O.filter(o=>o.classList.contains('okmk')||o.classList.contains('wrong')).length,
+        rects:O.map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(v=>Math.round(v*10)/10)})}},[sel,pick]);
+    const c1=F.contrast(st.text,st.bg),c2=F.contrast(st.badgeInk,st.badgeBg);PK.push({th,q,c1,c2});
+    ok(`slide 4 question ${q}, ${th} theme, option ${'ABC'[pick]} clicked: solid --accent (${st.bg}) with an --accent border and --slide text (${st.text}, ${c1.toFixed(2)}:1); the letter badge inverted (${st.badgeBg} fill, ${st.badgeInk} letter, ${c2.toFixed(2)}:1); the others at opacity ${[...new Set(st.others)].join(', ')}; no ✓ or ✗; nothing moved`,
+      st.picked&&st.only===1&&st.bg===st.accent&&st.border===st.accent&&st.text===st.slide&&st.badgeBg===st.slide&&st.badgeInk===st.accent&&st.others.every(o=>o<=.45)&&!st.mark&&!st.marks&&eq(st.rects,before)&&c1>=4.5&&c2>=4.5,{st,before})}
+  await page.evaluate(()=>{Deck.theme('light');Deck.go(0,0)});
+  /* 18. brief 01b item 3: no "Unit 5" anywhere in the built deck (the file's text, case ignored) */
+  const RAW=fs.readFileSync(L.DECK,'utf8'),U5=[...RAW.matchAll(/unit\s*5/gi)].map(m=>RAW.slice(Math.max(0,m.index-40),m.index+40));
+  ok(`no "Unit 5" in the built deck (slides, notes, styles, scripts; case ignored): ${U5.length} found`,!U5.length,U5);
+  /* 19. brief 01b items 2 and 5 over the deck: every whole water at every frame that shows it, every model, every scene key */
+  const WD=scenesAt.flatMap(x=>(x.waters||[]).map(w=>({where:x.key,particle:w.particle.join(' '),dl:w.dl,da:w.da,tilt:w.tilt}))),MD=allMods.filter(q=>q.key==='H2O').map(q=>({where:q.where,mode:q.mode,...F.molSym(q.x)}));
+  ok(`every whole water on the deck mirrored about its bisector (within 2 px and 2°): ${WD.length} scene waters on ${new Set(WD.map(w=>w.where)).size} frames (largest ${Math.max(0,...WD.map(w=>w.dl))} px, ${Math.max(0,...WD.map(w=>w.da))}°), the water models (${MD.map(w=>w.mode).join(', ')}) over ${MD.reduce((a,w)=>a+w.views,0)} views (largest ${Math.max(0,...MD.map(w=>w.dl))} px, ${Math.max(0,...MD.map(w=>w.da))}°, O on top within ${Math.max(0,...MD.map(w=>Math.abs(w.tilt)))}°)`,
+    WD.length>=6&&WD.every(w=>w.dl<=2&&w.da<=2)&&MD.length>=2&&MD.every(w=>w.ok),{scene:WD,models:MD});
+  const LOW=scenesAt.filter(x=>!(x.minDisc>=.85&&x.minInk>=1)).map(x=>x.key+' disc '+x.minDisc+' ink '+x.minInk).concat(allMods.filter(q=>!(q.x.minDisc>=.85&&q.x.minInk>=1)).map(q=>q.key+' '+q.mode+' disc '+q.x.minDisc+' ink '+q.x.minInk));
+  ok(`every sphere on the deck shows 85% or more of its disc and all of its symbol (${scenesAt.length} scene frames; ${allMods.map(q=>q.key+' '+q.mode+' over '+q.x.angles+' views').join(', ')}): smallest disc ${Math.min(...scenesAt.map(x=>x.minDisc),...allMods.map(q=>q.x.minDisc))}, ink ${Math.min(...scenesAt.map(x=>x.minInk),...allMods.map(q=>q.x.minInk))}`,!LOW.length,LOW);
+  /* 20. brief 01b item 6: the presses that regroup atoms on slides 6 and 11 (break, move, form) and the glides of slides 17 and 18,
+     pressed on the deck itself (Deck.go to the next frame), each frame sampled at 60 Hz (16 ms under the test's clock) */
+  const GL=[];map.filter(r=>['rxnAtoms','wordsToEq'].includes(r.sim)).forEach(r=>r.stages.forEach((st,f)=>{if(!f||!st)return;const pv=r.stages[f-1];
+    const a=/^(water|vinegar)\/(break|move|form)$/.exec(st),b=/^(sodium|mgo)\/form$/.exec(st);if(a&&pv===a[1]+'/'+{break:'start',move:'break',form:'move'}[a[2]]||b&&pv===b[1]+'/start')GL.push({s:r.s,f,host:r.host,stage:st,from:pv})}));
+  const MRD=await F.motionRun(browser,L.DECK,GL.map(g=>({name:`slide ${g.s+1} frame ${g.f} ${g.stage}`,prep:`(()=>{Deck.go(${g.s},${g.f-1});return ${JSON.stringify(g.host)}})()`,press:`Deck.go(${g.s},${g.f},{dir:1})`,ms:4400,meta:`Deck.sims[${JSON.stringify(g.host)}].meta().motion`})));
+  errors.push(...MRD.errors);const motion=[];
+  MRD.out.forEach(o=>{const b=F.motionCheck(o,o.meta);(o.meta?o.meta.segs:[]).forEach((g,i)=>motion.push({where:o.name,segment:g.from+' → '+g.to,path:g.path,atom:g.atom,ms:g.ms,measured:o.runs[i]&&o.runs[i].ms,peak:o.runs[i]&&o.runs[i].peak,keys:o.runs[i]&&[o.runs[i].first,o.runs[i].last]}));
+    ok(`${o.name}, the press with motion on, sampled every ${o.dt} ms: ${o.runs.length} eased segment(s) of ${o.runs.map(r=>r.ms).join(', ')} ms (scheduled ${o.meta?o.meta.segs.map(g=>g.ms).join(', '):'?'})${o.rests.length?', at rest '+o.rests.join(', ')+' ms between':''}; peak ${o.peak} px/s (400 or less); at the keys ${o.runs.map(r=>r.first+'/'+r.last).join(', ')} px/s`,!b.length,b.length?b:o.runs)});
+  ok(`regrouping presses on the deck: ${GL.map(g=>'slide '+(g.s+1)+' '+g.stage).join(', ')}`,['water/break','water/move','water/form','vinegar/break','vinegar/move','vinegar/form','sodium/form','mgo/form'].every(st=>GL.some(g=>g.stage===st)),GL);
   /* 16. the turning models with motion on, at two moments: they move, spheres 60 px or more, labels 36 px, inside the 12 px margin */
   const turning=placed.filter(p=>(AT[p.sid+':'+p.stage].meta.mols||[]).some(x=>/turn|rock/.test(x.mode)));
   const mo=await L.open({browser,init:instrument});await mo.page.evaluate(PANEL61);
@@ -369,8 +409,10 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   ok(`turning stages on the deck: ${turning.map(p=>'slide '+(p.s+1)+' '+p.stage).join(', ')}`,turning.length>=2,turning.length);
   await mo.page.context().close();errors.push(...mo.errors);
   ok('no console errors',!errors.length,errors);
-  L.save('chem61-deck.json',{res,models,scenes:scenesAt,chains});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
-  Object.entries(models).forEach(([k,x])=>console.log(`  model ${k} (${x.where}): ${x.mode}, view ${JSON.stringify(x.view)}, spheres ${x.px.join(', ')} px, smallest visible disc ${x.minDisc}, symbol ink ${x.minInk}`));
+  L.save('chem61-deck.json',{res,models,scenes:scenesAt,chains,pick:PK,motion,waters:{scene:WD,models:MD}});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
+  Object.entries(models).forEach(([k,x])=>console.log(`  model ${k} (${x.where}): ${x.mode}, turn ${JSON.stringify(x.turn)}, still view ${JSON.stringify(x.view)}${x.rock?', rock ±'+x.rock.a+'°':''}, ${x.angles} views, spheres ${x.px.join(', ')} px, smallest visible disc ${x.minDisc}, symbol ink ${x.minInk}${x.sym?', mirror '+x.sym.dl+' px '+x.sym.da+'°':''}`));
+  WD.filter((w,i)=>WD.findIndex(q=>q.particle===w.particle&&q.where.split(' (')[1]===w.where.split(' (')[1])===i).forEach(w=>console.log(`  water ${w.where} ${w.particle}: ${w.dl} px, ${w.da}°, bisector ${w.tilt}° from straight down`));
+  motion.forEach(q=>console.log(`  motion ${q.where} ${q.segment}: longest path ${q.path} px (${q.atom}), ${q.ms} ms (measured ${q.measured}), peak ${q.peak} px/s, at the keys ${q.keys&&q.keys.join(' / ')} px/s`));
   const sc={};scenesAt.forEach(x=>{const k=x.scene+' '+x.k;if(!sc[k])sc[k]=x});Object.values(sc).forEach(x=>console.log(`  scene ${x.scene} ${x.k} (${x.key}): view ${JSON.stringify(x.view)}, ${JSON.stringify(x.size)} px, particles ${x.gap} px apart, smallest sphere ${x.minDiam} px, smallest visible disc ${x.minDisc}, symbol ink ${x.minInk}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem61 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();

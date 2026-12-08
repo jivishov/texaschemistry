@@ -31,7 +31,7 @@
 .leftcol>.stack>.sim{min-height:0}
 .leftcol>.srow{display:flex;justify-content:center;align-items:center;min-height:44px;min-width:0}
 .leftcol>.srow .sbadge{white-space:normal;border-radius:22px;max-width:100%;padding:4px 18px 8px 12px}
-/* Unit 6 color code (Unit 5's, plan section 3): the legend swatches and the quantity chips (grams --warm, moles --accent, particles --e), css-55 */
+/* Unit 6 color code (plan section 3): the legend swatches and the quantity chips (grams --warm, moles --accent, particles --e), css-55 */
 .i-g{background:var(--warm)}.i-mol{background:var(--accent)}.i-n{background:var(--e)}.i-atom{background:#e3332a;color:#ffffff!important}
 .chip.g{color:var(--warm);border-color:var(--warm)}.chip.mol{color:var(--accent);border-color:var(--accent)}.chip.n{color:var(--e);border-color:var(--e)}
 .f-warm{fill:var(--warm)}.k-warm{stroke:var(--warm)}.k-okm{stroke:var(--ok)}
@@ -117,3 +117,11 @@
 .t-launch .trio .pcard .sbadge svg{width:34px;height:34px}
 .t-launch .trio.small .pcard>div:first-child{display:flex;justify-content:center;align-items:center;gap:20px}
 .acc>.card.symc.act{flex-direction:row;justify-content:flex-start;align-items:center}
+/* Predict now (slide 4, pick mode; brief 01b item 1, the teacher's remark): the picked option is filled solid --accent with --slide
+   text, its letter badge inverted (--slide fill, --accent letter); while one option of a question is picked the others drop to 0.4;
+   no ✓ or ✗ (Predict now is not graded); the border keeps its width and the shadow is dropped, so the layout does not move. Grade mode
+   (okmk, wrong, right) is the shared style. The shared .opt.picked stays in the head for the other decks. */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}

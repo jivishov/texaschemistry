@@ -403,7 +403,7 @@ html.flow #foot,html.flow #prog{display:none}
 .leftcol>.stack>.sim{min-height:0}
 .leftcol>.srow{display:flex;justify-content:center;align-items:center;min-height:44px;min-width:0}
 .leftcol>.srow .sbadge{white-space:normal;border-radius:22px;max-width:100%;padding:4px 18px 8px 12px}
-/* Unit 6 color code (Unit 5's, plan section 3): the legend swatches and the quantity chips (grams --warm, moles --accent, particles --e), css-55 */
+/* Unit 6 color code (plan section 3): the legend swatches and the quantity chips (grams --warm, moles --accent, particles --e), css-55 */
 .i-g{background:var(--warm)}.i-mol{background:var(--accent)}.i-n{background:var(--e)}.i-atom{background:#e3332a;color:#ffffff!important}
 .chip.g{color:var(--warm);border-color:var(--warm)}.chip.mol{color:var(--accent);border-color:var(--accent)}.chip.n{color:var(--e);border-color:var(--e)}
 .f-warm{fill:var(--warm)}.k-warm{stroke:var(--warm)}.k-okm{stroke:var(--ok)}
@@ -489,6 +489,14 @@ html.flow #foot,html.flow #prog{display:none}
 .t-launch .trio .pcard .sbadge svg{width:34px;height:34px}
 .t-launch .trio.small .pcard>div:first-child{display:flex;justify-content:center;align-items:center;gap:20px}
 .acc>.card.symc.act{flex-direction:row;justify-content:flex-start;align-items:center}
+/* Predict now (slide 4, pick mode; brief 01b item 1, the teacher's remark): the picked option is filled solid --accent with --slide
+   text, its letter badge inverted (--slide fill, --accent letter); while one option of a question is picked the others drop to 0.4;
+   no ✓ or ✗ (Predict now is not graded); the border keeps its width and the shadow is dropped, so the layout does not move. Grade mode
+   (okmk, wrong, right) is the shared style. The shared .opt.picked stays in the head for the other decks. */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
 /* part: css-61 end */
 </style>
 </head>
@@ -1134,7 +1142,8 @@ D.util={clamp,lerp,f2,hash,rgba};
 <!-- part: sims-61 start -->
 <script>
 /* ===== Animations for Lesson 6.1, Baking soda on a balance (workshop/plan/6-1.md revision 2, section 4). Each is a Deck.sim over
-   Deck.canvasSim with named stages; every stage is a full parameter set, so Back replays it exactly; tweens 500 to 900 ms; under
+   Deck.canvasSim with named stages; every stage is a full parameter set, so Back replays it exactly; tweens 500 to 900 ms (the regrouping of
+   the scenes on slides 6, 11, 17 and 18 excepted: 1.0 s or more per key segment, brief 01b item 6); under
    reduced motion every stage is its end state and every model holds its still view. Unit 6 color code (plan section 3): coefficients,
    atom tallies and counts --e; masses (balance readings, their changes, molar masses, mass sums) --warm; moles --accent (only
    count/moles); formulas and their subscripts --ink; state symbols, bridges and status badges --muted; "=" --ok and "≠" --bad, each
@@ -1207,16 +1216,22 @@ const RX={
 const NAMES={H2:'hydrogen',N2:'nitrogen',O2:'oxygen',Cl2:'chlorine',H2O:'water',CO2:'carbon dioxide',H2O2:'hydrogen peroxide',C2H4O2:'acetic acid'};
 /* the deck's scenes (plan section 4 and its table, re-measured with this projection; report 01): the reading's view {yaw −10°,
    pitch 14°}, and whole particles moved, the same at every key ("r2" the third reactant instance, "p3" the fourth product instance).
-   vinegar: at the reading's view a methyl H of acetic acid shows 21% of its symbol's ink (under a quarter), so the scene takes the
-   nearest view within 20° where every sphere at every key shows a quarter of its disc and its symbol, {yaw −9°, pitch 15°}; Na⁺ 150 pm
-   farther right and 50 pm higher (110 pm right is the least move that clears 12 px there; the rest lets the scene and its two caption
-   lines fit the panel above the band). sodium: both Na 135 pm farther out (130 pm leaves 10 px at the move and form keys). mgo: the
-   second formula unit 30 pm farther up (an MgO unit counts as one particle; its ions touch). ring: the carbon atom that ends in CO₂ (the
-   reading's Try it). units: product instances that are one particle (a formula unit of MgO). */
+   vinegar: Na⁺ 150 pm farther right and 50 pm higher (110 pm right is the least move that clears 12 px; the rest lets the scene and its
+   two caption lines fit the panel above the band). sodium: both Na 135 pm farther out (130 pm leaves 10 px at the move and form keys).
+   mgo: the second formula unit 30 pm farther up (an MgO unit counts as one particle; its ions touch). ring: the carbon atom that ends in
+   CO₂ (the reading's Try it). units: product instances that are one particle (a formula unit of MgO).
+   turns (brief 01b, report 01b): rigid turns of whole particles, Euler degrees [x, y, z] about the particle's centroid before the
+   reading's spin, the same at every key where the particle is whole. Every whole water is rolled about its own H–O–H bisector (its x
+   axis), so its bisector keeps its direction on screen and its two H atoms are mirror images about it: roll = atan(−tan pitch /
+   cos(spin + yaw)), −14.2° at the reading's view (+14.2° for sodium's second water, spun 180°). vinegar: acetic acid and the acetate
+   ion take one turn, [173.7°, −42.7°, 8.1°], at the reading's view (step 01's view [−9°, 15°] is no longer needed): every sphere of the
+   acetate shows 85% or more of its disc (0.855) and all of its symbol at break, move and form; acetic acid at start cannot reach 85% at
+   any turn or view (the best is 0.836, at its methyl group and its acidic H), and this turn shows 0.788 of its acidic H's disc and all
+   of every symbol (report 01b, item 5). */
 const SCN={
- water:{view:[-10,14],moves:{}},
- vinegar:{view:[-9,15],moves:{r2:[150,50,0],p3:[150,50,0]},ring:'1.0'},
- sodium:{view:[-10,14],moves:{r0:[-135,0,0],r1:[135,0,0],p0:[-135,0,0],p1:[135,0,0]}},
+ water:{view:[-10,14],moves:{},turns:{p0:[-14.2,0,0],p1:[-14.2,0,0]}},
+ vinegar:{view:[-10,14],moves:{r2:[150,50,0],p3:[150,50,0]},turns:{r0:[173.7,-42.7,8.1],p0:[173.7,-42.7,8.1],p1:[-14.2,0,0]},ring:'1.0'},
+ sodium:{view:[-10,14],moves:{r0:[-135,0,0],r1:[135,0,0],p0:[-135,0,0],p1:[135,0,0]},turns:{r2:[-14.2,0,0],r3:[14.2,0,0]}},
  mgo:{view:[-10,14],moves:{p2:[0,30,0],p3:[0,30,0]},units:[[0,1],[2,3]]},
 };
 
@@ -1373,9 +1388,15 @@ const molOf=k=>MOLS[k]||IONS[k];
 const radOf=(m,i)=>{const e=m.a[i][0];if(e!=='C')return COV[e];return CBOND[Math.max(...m.b.filter(b=>b[0]===i||b[1]===i).map(b=>b[2]))]};
 const ecol=s=>CPK[s]||ECOL[s];
 const v3=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
-/* the reading's place(): a particle centred on its atoms' centroid, turned by spin (degrees) about y, moved to at */
-function place(m,at,spin){const n=m.a.length,c=[1,2,3].map(d=>m.a.reduce((s,a)=>s+a[d],0)/n),r=(spin||0)*RAD,cs=Math.cos(r),sn=Math.sin(r);
-  return m.a.map(a=>{const q=[a[1]-c[0],a[2]-c[1],a[3]-c[2]];return [q[0]*cs+q[2]*sn+at[0],q[1]+at[1],-q[0]*sn+q[2]*cs+at[2]]})}
+/* a rigid turn of a whole particle (brief 01b items 2 and 5): Euler angles [about x, about y, about z] in degrees, applied in that
+   order; distances inside the particle never change */
+function rotE(q,t){if(!t)return q;let [x,y,z]=q;const [a,b,c]=t.map(v=>v*RAD);
+  [y,z]=[y*Math.cos(a)-z*Math.sin(a),y*Math.sin(a)+z*Math.cos(a)];[x,z]=[x*Math.cos(b)+z*Math.sin(b),-x*Math.sin(b)+z*Math.cos(b)];
+  [x,y]=[x*Math.cos(c)-y*Math.sin(c),x*Math.sin(c)+y*Math.cos(c)];return [x,y,z]}
+/* the reading's place(): a particle centred on its atoms' centroid, turned by spin (degrees) about y, moved to at; the deck's rigid turn
+   (turn, Euler degrees) is applied about the centroid before the spin */
+function place(m,at,spin,turn){const n=m.a.length,c=[1,2,3].map(d=>m.a.reduce((s,a)=>s+a[d],0)/n),r=(spin||0)*RAD,cs=Math.cos(r),sn=Math.sin(r);
+  return m.a.map(a=>{const q=rotE([a[1]-c[0],a[2]-c[1],a[3]-c[2]],turn);return [q[0]*cs+q[2]*sn+at[0],q[1]+at[1],-q[0]*sn+q[2]*cs+at[2]]})}
 /* the projection Deck.spheres makes with yaw −view[0] and pitch view[1] and no perspective (the reading's convention), in px */
 function projP(p,view){const Y=-view[0]*RAD,P=view[1]*RAD,cy=Math.cos(Y),sy=Math.sin(Y),cp=Math.cos(P),sp=Math.sin(P),[x,y,z]=p;
   const x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cp-z1*sp,z2=y*sp+z1*cp;return {x:x1*K3,y:-y2*K3,z:z2}}
@@ -1386,14 +1407,14 @@ const GAP=16;   // the gap built into the break and move keys (12 px or more is 
    pair across fragments shows GAP px), move (the product places, each product's fragments pushed apart the same way), form (the
    product places); the particles at each key (for the 12 px rule), the charge labels per key (the reading's lab) */
 const SCN_={};
-function scene(name){if(SCN_[name])return SCN_[name];const X=RX[name],cfg=SCN[name],view=cfg.view,mv=cfg.moves||{};
+function scene(name){if(SCN_[name])return SCN_[name];const X=RX[name],cfg=SCN[name],view=cfg.view,mv=cfg.moves||{},tn=cfg.turns||{};
   const atoms=[],p0=[],inst=[],B0=new Set();let n=0;
-  X.react.forEach(([k,at,,spin],ri)=>{const m=molOf(k),d=mv['r'+ri]||[0,0,0],P=place(m,[at[0]+d[0],at[1]+d[1],at[2]+d[2]],spin),ids=[];
+  X.react.forEach(([k,at,,spin],ri)=>{const m=molOf(k),d=mv['r'+ri]||[0,0,0],P=place(m,[at[0]+d[0],at[1]+d[1],at[2]+d[2]],spin,tn['r'+ri]),ids=[];
     m.a.forEach((a,ai)=>{ids.push(n);atoms[n]={el:a[0],r:radOf(m,ai),name:ri+'.'+ai,k};p0[n]=P[ai];n++});
     m.b.forEach(([i,j])=>B0.add(pk(ids[i],ids[j])));inst.push({k,ids,bonds:m.b.map(([i,j])=>[ids[i],ids[j]]),q:m.q||0})});
   const id=s=>{const [i,a]=s.split('.').map(Number);return inst[i].ids[a]};
   const p3=[],pinst=[],B3=new Set(),used=new Set(),errs=[];
-  X.prod.forEach(([k,at,map,spin],pi)=>{const m=molOf(k),d=mv['p'+pi]||[0,0,0],P=place(m,[at[0]+d[0],at[1]+d[1],at[2]+d[2]],spin),ids=map.map(id);
+  X.prod.forEach(([k,at,map,spin],pi)=>{const m=molOf(k),d=mv['p'+pi]||[0,0,0],P=place(m,[at[0]+d[0],at[1]+d[1],at[2]+d[2]],spin,tn['p'+pi]),ids=map.map(id);
     ids.forEach((g,ai)=>{if(used.has(g))errs.push('atom '+atoms[g].name+' used twice');used.add(g);if(atoms[g].el!==m.a[ai][0])errs.push('atom '+atoms[g].name+' changes element');
       if(radOf(m,ai)!==atoms[g].r)errs.push('atom '+atoms[g].name+' changes radius');p3[g]=P[ai]});
     m.b.forEach(([i,j])=>B3.add(pk(ids[i],ids[j])));pinst.push({k,ids,bonds:m.b.map(([i,j])=>[ids[i],ids[j]]),q:m.q||0})});
@@ -1420,7 +1441,7 @@ function scene(name){if(SCN_[name])return SCN_[name];const X=RX[name],cfg=SCN[na
   const ionQ={'Na⁺':1,'Mg²⁺':2,'O²⁻':-2,'OH⁻':-1,'HCO₃⁻':-1,'CH₃COO⁻':-1};
   const labs=(X.lab||[{},{},{},{}]).map((L,ki)=>Object.keys(L).map(nm=>{const a=atoms.findIndex(x=>x.name===nm),P=(ki<2?inst:pinst).find(I=>I.ids.includes(a));return {atom:a,text:L[nm],q:ionQ[L[nm]],ids:P.ids}}));
   const ring=cfg.ring!=null?atoms.findIndex(a=>a.name===cfg.ring):-1;
-  const S={name,view,atoms,keys:[p0,p1,p2,p3],kept:[...kept],parts,labs,ring,inst,pinst,errs,spread:[s1,s2],moves:mv};
+  const S={name,view,atoms,keys:[p0,p1,p2,p3],kept:[...kept],parts,labs,ring,inst,pinst,errs,spread:[s1,s2],moves:mv,turns:tn};
   S.badges=[0,1,2,3].map(ki=>badgesAt(S,ki));
   S.box=[0,1,2,3].map(ki=>sceneBox(S,ki)).reduce(uni2);S.box.w=S.box.x1-S.box.x0;S.box.h=S.box.y1-S.box.y0;
   return SCN_[name]=S}
@@ -1458,6 +1479,36 @@ function drawScene(g,S,t,ox,oy,st,o){o=o||{};const k=Math.min(2,Math.floor(clamp
   B1.forEach(c=>{if(!B0.some(b=>same(b,c)))fade(g,u,()=>badge(g,c.x+ox,c.y+oy,c,1))});
   return P}
 function badge(g,x,y,b){g.badge(x,y,b.mark,g.c(b.q>0?'cat':'an'),BR);said(g,b.mark)}
+/* ---------- regrouping (brief 01b item 6): every tween that moves atoms between scene keys runs key segment by key segment (start →
+   break, break → move, move → form). Each segment eases in and out on its own with a sine ease, so every atom starts and ends it at rest
+   and never turns sharply at a key; it lasts 1.0 s or more, and long enough that the fastest atom's peak speed on the 1600 × 900 canvas
+   (π/2 × its path ÷ the duration) is 380 px/s or less, from the scene's own distances (rounded up to 50 ms). A glide over several keys
+   (wordsToEq: start → form in one press) rests 0.3 s at each key between. The runtime's tween supplies the elapsed fraction (I.k);
+   the key is computed here, so the runtime's own ease does not apply to the atoms. Reduced motion, Back and a press during a tween are
+   the runtime's: they jump to the end state; a press during a tween starts from wherever the atoms are, with the runtime's own tween, as
+   in step 01 (glideKey: the schedule runs only from a key at rest). ---------- */
+const VMAX=380,SEGMIN=1000,REST=300;
+const easeS=u=>.5-.5*Math.cos(Math.PI*clamp(u,0,1));
+function segPath(S,k){const A=sceneAt(S,k),B=sceneAt(S,k+1);let L=0,who='';A.forEach((a,i)=>{const d=Math.hypot(B[i].x-a.x,B[i].y-a.y);if(d>L){L=d;who=S.atoms[i].name+' '+S.atoms[i].el}});return {L,who}}
+function motion(S,k0,k1){const segs=[],dir=k1>k0?1:-1;let t=0;
+  for(let k=k0;k!==k1;k+=dir){const a=Math.min(k,k+dir),P=segPath(S,a),ms=Math.max(SEGMIN,Math.ceil(Math.PI/2*P.L/VMAX*1000/50)*50);if(segs.length)t+=REST;
+    segs.push({from:['start','break','move','form'][k],to:['start','break','move','form'][k+dir],k0:k,k1:k+dir,t0:t,ms,path:Math.round(P.L*10)/10,atom:P.who,peak:Math.round(Math.PI/2*P.L/ms*1000*10)/10});t+=ms}
+  return {segs,rest:segs.length>1?REST:0,total:t}}
+/* the key at ms into a motion: each segment's own ease; at rest between segments */
+function keyAt(M,ms){let key=M.segs.length?M.segs[0].k0:0;for(const g of M.segs){if(ms<=g.t0)return g.k0;if(ms<g.t0+g.ms)return g.k0+(g.k1-g.k0)*easeS((ms-g.t0)/g.ms);key=g.k1}return key}
+/* the stage's tween duration (ms): a scene key reached from the key before it (or, in one press, from start); else a fade */
+const sceneDur=(sc,k0,k1)=>motion(scene(sc),k0,k1).total;
+/* the key drawn during a glide to c from stage pc (G: the animation's own memory of the key it drew last): the tween's start key,
+   recovered from the runtime's eased mix (its ease written out here); from a key at rest (pc's), the segment schedule; otherwise (a press
+   during a tween) the runtime's own eased tween, as in step 01, from the key last drawn, so nothing jumps */
+const RT_EASE=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function glideKey(p,c,pc,I,G){let k=p.key;
+  if(I.k<1&&Math.abs(p.key-c.key)>1e-6){const e=RT_EASE(I.k),k0=e<1?(p.key-c.key*e)/(1-e):pc.key;
+    if(Math.abs(k0-pc.key)<=1e-3){const M=motion(scene(c.sc),pc.key,c.key);k=keyAt(M,I.k*M.total);G.intr=null}
+    else{if(!G.intr||Math.abs(G.intr.k0-k0)>1e-6)G.intr={k0,d0:G.last==null?k0:G.last};k=G.intr.d0+(c.key-G.intr.d0)*e}}
+  else G.intr=null;
+  G.last=k;return k}
+
 /* the gaps between particles at a key (px; the 12 px rule) */
 function gapsAt(S,ki){const P=sceneAt(S,ki),parts=S.parts[ki];let min=1e9,who='';
   for(let a=0;a<parts.length;a++)for(let b=a+1;b<parts.length;b++)for(const i of parts[a])for(const j of parts[b]){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y)-P[i].r-P[j].r;if(d<min){min=d;who=S.atoms[i].name+' '+S.atoms[i].el+' / '+S.atoms[j].name+' '+S.atoms[j].el}}
@@ -1477,30 +1528,57 @@ function sceneShares(S,ki){const key=S.name+ki;if(SH_[key])return SH_[key];const
   return SH_[key]={atoms:sh,minDisc:Math.min(...sh.map(a=>a.disc)),minInk:Math.min(...sh.map(a=>a.ink))}}
 /* a scene's facts for meta() at key ki */
 function sceneFacts(S,ki,placed){const P=sceneAt(S,ki),sh=sceneShares(S,ki),b=boxP(P);
-  return {scene:S.name,key:['start','break','move','form'][ki],eq:RX[S.name].eq,view:S.view.slice(),moves:JSON.parse(JSON.stringify(S.moves)),errs:S.errs.slice(),
+  /* every whole water at this key (reactants at start, products at form): the mirror rule measured on screen */
+  const W=(ki===0?S.inst:ki===3?S.pinst:[]).filter(I=>I.k==='H2O').map(I=>{const [o,h1,h2]=I.ids.map(i=>P[i]);return Object.assign({particle:I.ids.map(i=>S.atoms[i].name)},waterSym(o,h1,h2))});
+  return {scene:S.name,key:['start','break','move','form'][ki],eq:RX[S.name].eq,view:S.view.slice(),moves:JSON.parse(JSON.stringify(S.moves)),turns:JSON.parse(JSON.stringify(S.turns)),waters:W,errs:S.errs.slice(),
     atoms:S.atoms.map((a,i)=>({name:a.name,el:a.el,pm:a.r,px:Math.round(2*a.r*K3*10)/10,pos:S.keys[ki][i].map(v=>Math.round(v*10)/10)})),
     map:RX[S.name].prod.map(p=>[p[0],p[2].slice()]),kept:S.kept.length,gap:gapsAt(S,ki),minDisc:sh.minDisc,minInk:sh.minInk,shares:sh.atoms,
     size:[Math.round(b.x1-b.x0-3),Math.round(b.y1-b.y0-3)],badges:S.badges[ki].map(c=>({text:c.text,mark:c.mark,particle:c.particle})),ring:S.ring>=0?S.atoms[S.ring].name:null,
     say:RX[S.name].say[ki],tally:tallyOf(eqParse(RX[S.name].eq)),placed:placed||null}}
 
 /* ---------- single molecules (the pair and the counting stage): 5.5's model() with each molecule's own view ---------- */
-const STILL={H2O:MOLS.H2O.v.slice(),H2O2:MOLS.H2O2.v.slice()};
-function proj(k,view){const m=MOLS[k];return m.a.map((a,i)=>Object.assign(projP([a[1],a[2],a[3]],view),{i,el:a[0],r:radOf(m,i)*K3}))}
+/* brief 01b items 2 and 5: each model is the reading's molecule under one rigid turn (ORIENT, Euler degrees about the origin): water turned
+   −90° about z, so its H–O–H bisector is vertical with the O on top. Seen at pitch 0, the two H atoms are mirror images about that
+   bisector at every yaw. The still view (reduced motion, and the counting stage) is a three-quarter yaw; a model that moves rocks about its
+   front view, yaw = c + a·cos(2πt / ROCKP), so it starts at its still view (c + a) and never turns edge-on. Hydrogen peroxide (slide 12,
+   beside the water) rocks the same way about its own front view. */
+const ORIENT={H2O:[0,0,-90],H2O2:[0,0,-90]};
+const ROCKV={H2O:{c:0,a:28},H2O2:{c:0,a:28}};
+const PITCH={H2O:0,H2O2:0};
+const STILL={H2O:[ROCKV.H2O.c+ROCKV.H2O.a,PITCH.H2O],H2O2:[ROCKV.H2O2.c+ROCKV.H2O2.a,PITCH.H2O2]};
+const molP=(k,i)=>{const a=MOLS[k].a[i];return rotE([a[1],a[2],a[3]],ORIENT[k])};
+function proj(k,view){const m=MOLS[k];return m.a.map((a,i)=>Object.assign(projP(molP(k,i),view),{i,el:a[0],r:radOf(m,i)*K3}))}
 const BOX={};
-function molBox(k,mode){const key=k+mode;if(BOX[key])return BOX[key];const [y,p]=STILL[k];let views=[[y,p]];
-  if(mode==='turn')views=[...Array(180).keys()].map(i=>[y+2*i,p]);if(mode==='rock')views=[...Array(61).keys()].map(i=>[y-30+i,p]);
-  const b=views.map(v=>boxP(proj(k,v))).reduce(uni2);b.w=b.x1-b.x0;b.h=b.y1-b.y0;return BOX[key]=b}
+/* the views a mode passes through: the still view; every degree of a rock; every 2° of a turn */
+function viewsOf(k,mode){const [y,p]=STILL[k],R=ROCKV[k];if(mode==='turn')return [...Array(180).keys()].map(i=>[y+2*i,p]);
+  if(mode==='rock')return [...Array(2*R.a+1).keys()].map(i=>[R.c-R.a+i,p]);return [[y,p]]}
+function molBox(k,mode){const key=k+mode;if(BOX[key])return BOX[key];
+  const b=viewsOf(k,mode).map(v=>boxP(proj(k,v))).reduce(uni2);b.w=b.x1-b.x0;b.h=b.y1-b.y0;return BOX[key]=b}
 function modeFor(k,w,h){const t=molBox(k,'turn'),r=molBox(k,'rock');if(t.w<=w&&t.h<=h)return 'turn';if(r.w<=w&&r.h<=h)return 'rock';return 'hold'}
-const viewAt=(k,mode,t)=>{const [y,p]=STILL[k];return mode==='turn'?[y+360*t/TURN,p]:mode==='rock'?[y+ROCK*Math.sin(2*Math.PI*t/ROCKP),p]:[y,p]};
-/* a molecule centred in a slot {x, y, w, h} (its mode's box); turning only while the stage is live with motion on */
+const viewAt=(k,mode,t)=>{const [y,p]=STILL[k],R=ROCKV[k];return mode==='turn'?[y+360*t/TURN,p]:mode==='rock'?[R.c+R.a*Math.cos(2*Math.PI*t/ROCKP),p]:[y,p]};
+/* a molecule centred in a slot {x, y, w, h} (its mode's box); moving only while the stage is live with motion on */
 function model(g,k,slot,I,st,o){o=o||{};const mode=o.mode||modeFor(k,slot.w,slot.h),B=molBox(k,mode==='hold'?'still':mode);
   const cx=slot.x+slot.w/2-(B.x0+B.x1)/2,cy=o.align==='bottom'?slot.y+slot.h-B.y1:slot.y+slot.h/2-(B.y0+B.y1)/2,view=I.live&&mode!=='hold'?viewAt(k,mode,I.t):STILL[k],m=MOLS[k];
-  const atoms=m.a.map(([e,x,y,z],i)=>({p:[x,y,z],r:radOf(m,i),color:ecol(e),label:e,labelPx:e==='H'?36:44,alpha:o.alpha}));
+  const atoms=m.a.map(([e],i)=>({p:molP(k,i),r:radOf(m,i),color:ecol(e),label:e,labelPx:e==='H'?36:44,alpha:o.alpha}));
   const P=D.spheres(g,{atoms},{cx,cy,scale:K3,yaw:-view[0]*RAD,pitch:view[1]*RAD,dist:1e9,fog:.12,minLabel:36});if(st)P.forEach(q=>st.add(2*q.r));
   const S=molBox(k,'still');return {k,mode,cx,cy,box:{x0:cx+B.x0,y0:cy+B.y0,x1:cx+B.x1,y1:cy+B.y1},still:{x0:cx+S.x0,y0:cy+S.y0,x1:cx+S.x1,y1:cy+S.y1}}}
-function molFacts(k,placed){const m=MOLS[k],sh=sharesOf(proj(k,STILL[k]));
-  return {key:k,name:NAMES[k],src:m.src,view:STILL[k].slice(),coords:m.a.map(a=>a.slice()),radii:m.a.map((a,i)=>a[0]+' '+radOf(m,i)),radiiPx:m.a.map((a,i)=>Math.round(2*radOf(m,i)*K3*10)/10),
-    minDisc:Math.min(...sh.map(a=>a.disc)),minInk:Math.min(...sh.map(a=>a.ink)),shares:sh,mode:placed?placed.mode:null}}
+/* the mirror rule for a whole water on screen (brief 01b item 2): |O–H1| − |O–H2| (px) and the difference of the two angles between O–H
+   and the projected bisector (the line from O through the H–H midpoint), in degrees; tilt: the bisector's angle from straight down */
+function waterSym(O,H1,H2){const l1=Math.hypot(H1.x-O.x,H1.y-O.y),l2=Math.hypot(H2.x-O.x,H2.y-O.y),mx=(H1.x+H2.x)/2-O.x,my=(H1.y+H2.y)/2-O.y,
+  ang=H=>{const a=Math.atan2(H.y-O.y,H.x-O.x)-Math.atan2(my,mx);return Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))/RAD};
+  return {dl:Math.round(Math.abs(l1-l2)*100)/100,da:Math.round(Math.abs(ang(H1)-ang(H2))*100)/100,tilt:Math.round(Math.atan2(mx,my)/RAD*10)/10}}
+/* a model's facts: the reading's coordinates, its turn and views; the visible shares (disc, symbol ink) and, for water, the mirror rule,
+   at the still view and at every sampled view of its motion (every degree of a rock) */
+const MF={};
+function molFacts(k,placed){const m=MOLS[k],mode=placed?placed.mode:'hold',key=k+mode;
+  if(!MF[key]){const views=mode==='hold'?viewsOf(k,'still'):viewsOf(k,'still').concat(viewsOf(k,mode));let minDisc=1,minInk=1,worst=null,sym={dl:0,da:0,tilt:0};
+    views.forEach(v=>{const P=proj(k,v),sh=sharesOf(P);sh.forEach(a=>{if(a.disc<minDisc||a.ink<minInk)worst={view:v,atom:a.atom};minDisc=Math.min(minDisc,a.disc);minInk=Math.min(minInk,a.ink)});
+      if(k==='H2O'){const w=waterSym(P[0],P[1],P[2]);sym={dl:Math.max(sym.dl,w.dl),da:Math.max(sym.da,w.da),tilt:Math.abs(w.tilt)>Math.abs(sym.tilt)?w.tilt:sym.tilt}}});
+    const still=sharesOf(proj(k,STILL[k]));MF[key]={minDisc,minInk,worst,angles:views.length,sym:k==='H2O'?sym:null,stillShares:still}}
+  const f=MF[key];
+  return {key:k,name:NAMES[k],src:m.src,view:STILL[k].slice(),turn:ORIENT[k].slice(),rock:mode==='rock'?Object.assign({period:ROCKP},ROCKV[k]):null,coords:m.a.map(a=>a.slice()),
+    radii:m.a.map((a,i)=>a[0]+' '+radOf(m,i)),radiiPx:m.a.map((a,i)=>Math.round(2*radOf(m,i)*K3*10)/10),
+    minDisc:f.minDisc,minInk:f.minInk,worst:f.worst,angles:f.angles,sym:f.sym,shares:f.stillShares,mode:placed?placed.mode:null}}
 
 /* ---------- a small layout: rows of items stacked down the room, centred (each item {w, h, draw(x, y), unit}) ---------- */
 function layout(R,rows,o){o=o||{};rows=rows.filter(r=>r&&r.items.length);const gap=o.gap==null?20:o.gap;
@@ -1627,7 +1705,7 @@ D.sim('rxnAtoms',function(host){
       const T=itTally(g,TROW(eqParse(RX[c.sc].eq),TORD[c.sc]),Math.min(240,R.W-S.box.w-28),{split:true,cols:1}),Tv=Object.assign({},T,{draw:(x,y)=>fade(g,p.tal,()=>T.draw(x,y)),unit:p.tal>.5?'the tally':null});
       const side=S.box.w+28+T.w<=R.W,T2=side?null:itTally(g,TROW(eqParse(RX[c.sc].eq),TORD[c.sc]),R.W,{}),T2v=T2&&Object.assign({},T2,{draw:(x,y)=>fade(g,p.tal,()=>T2.draw(x,y)),unit:p.tal>.5?'the tally':null});
       const caps=itCap(g,[MODEL].concat(IONCAP[c.sc]&&c.sc!=='water'?[IONCAP[c.sc]]:[]),R.W);
-      last.tallySide=side;return layout(R,[{items:side?[itScene(g,S,()=>p.key,st,last),Tv]:[itScene(g,S,()=>p.key,st,last)],gap:28},side?null:{items:[T2v]},{items:[caps]}],{gap:12})}
+      last.tallySide=side;return layout(R,[{items:side?[itScene(g,S,()=>p.key,st,last),Tv]:[itScene(g,S,()=>p.key,st,last)],gap:28},side?null:{items:[T2v]},{items:[caps]}],{gap:8})}   // 8 px: the turned vinegar scene (brief 01b) is 10 px taller
     if(c.eq){const E=eqParse(EQ.vinegar);const it=eqItem(g,E,R.W,c);return layout(R,[{items:[it]}])}
     if(c.count)return countPlan(g,c,R,I);
     if(c.moles){const E=eqParse(EQ.water),mw=R.W;
@@ -1687,19 +1765,20 @@ D.sim('rxnAtoms',function(host){
     last.sums=[rs,ps];rows.forEach(r=>r.align='left');const L=layout(R,rows,{gap:22});
     /* the block is left-aligned on itself and centred in the room */
     const bw=Math.max(...L.placed.map(q=>q.x+q.it.w))-R.x0;L.placed.forEach(q=>{q.x+=(R.W-bw)/2});return L}
-  /* the pair: two water molecules beside one hydrogen peroxide molecule, each turning by 5.5's rule; then their counts and masses
+  /* the pair: two water molecules beside one hydrogen peroxide molecule, each rocking about its front view (brief 01b item 2: a full turn
+     passes water edge-on); then their counts and masses
      (no sentence on the canvas: the band caption "Both have 2 O atoms. Only one is water." is its only copy; review 01 F1) */
   function pairPlan(g,c,R,I){const wide=R.W>=1000;
-    const grp=(k,n,name)=>{const box=molBox(k,'turn'),slots=n,mw=box.w,mh=box.h;return {k,n,name,mw,mh}};
+    const grp=(k,n,name)=>{const box=molBox(k,'rock'),slots=n,mw=box.w,mh=box.h;return {k,n,name,mw,mh}};
     const A=grp('H2O',2,'water'),B=grp('H2O2',1,'hydrogen peroxide');
     const info=(f,name,cnt,mm)=>{const l=itText(g,f+' · '+name,40,'ink'),c1=itChip(g,cnt,'e',40),c2=itChip(g,mm+' g/mol','warm',40);
       return {w:Math.max(l.w,c1.w+20+c2.w),h:40+20+c1.h,unit:uniF(f)+': '+name,draw:(x,y)=>{l.draw(x,y);c1.draw(x,y+60);c2.draw(x+c1.w+20,y+60)}}};
     const iA=info('2H2O','water','4 H, 2 O',M2('H2O')),iB=info('H2O2','hydrogen peroxide','2 H, 2 O',M2('H2O2'));
     if(wide){const mh=Math.max(A.mh,B.mh);const col=(G,inf)=>{const w=Math.max(G.n*G.mw+(G.n-1)*24,tw(g,uniF(G.k==='H2O'?'2H2O':'H2O2'),48),c.pair>1?inf.w:0);
         return {w,h:c.pair>1?mh+24+inf.h:mh+16+48,unit:G.k==='H2O'?'2H₂O':'H₂O₂',draw:(x,y)=>{const x0=x+(w-(G.n*G.mw+(G.n-1)*24))/2;
-          for(let i=0;i<G.n;i++){const m=model(g,G.k,{x:x0+i*(G.mw+24),y,w:G.mw,h:mh},I,st,{mode:'turn'});(last.mols=last.mols||[]).push(molFacts(G.k,m))}
+          for(let i=0;i<G.n;i++){const m=model(g,G.k,{x:x0+i*(G.mw+24),y,w:G.mw,h:mh},I,st,{mode:'rock'});(last.mols=last.mols||[]).push(molFacts(G.k,m))}
           if(c.pair>1)inf.draw(x+(w-inf.w)/2,y+mh+24);else say(g,G.k==='H2O'?'2H2O':'H2O2',x+w/2,y+mh+16+24,48,{align:'center'})}}};
-      const rows=[{items:[col(A,iA),col(B,iB)],gap:120,valign:'top'}];last.mode='turn';return layout(R,rows,{gap:36})}
+      const rows=[{items:[col(A,iA),col(B,iB)],gap:120,valign:'top'}];last.mode='rock';return layout(R,rows,{gap:36})}
     const rows=c.pair>1?[{items:[iA]},{items:[iB]}]:[{items:[itText(g,'2H2O and H2O2',44,'ink','the pair')]}];last.mode='none (side column)';return layout(R,rows,{gap:40})}
   /* the student's equation (no verdict) and the fix: H₂O₂ struck, "subscript changed: hydrogen peroxide", 2H₂ + O₂ → 2H₂O */
   function studentPlan(g,c,R){const Es=eqParse(EQ.student),Ef=eqParse(EQ.water);
@@ -1709,16 +1788,19 @@ D.sim('rxnAtoms',function(host){
     const s1=Object.assign({},st1,{w:sw,h:st1.h+56,draw:(x,y)=>{const B=eqDraw(g,st1.L,x+(sw-st1.w)/2,y),t=B.terms.find(t=>t.side==='R');strike(g,t);
       const m=(t.x0+t.x1)/2;lab(g,'subscript changed: hydrogen peroxide',clamp(m-lw/2,x,x+sw-lw),t.y1+30,{color:g.c('bad')});last.struck=uniF(t.t.f)}});
     return layout(R,[{items:[s1]},{items:[itEq(g,Ef,R.W,{px:48},'the fixed equation')]},{items:[itTally(g,TROW(Ef,['H','O']),R.W,{},'the tally')]}],{gap:34})}
+  const G={last:null,intr:null};   // glideKey's memory
   function draw(g,p,I){st.reset();said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,c=RA[s],pc=RA[I.from]||{};
     last={stage:s,room:R.mode};
     /* a glide between keys of one scene moves; anything else fades in */
     const glide=c.sc&&pc.sc===c.sc&&!c.parts&&!pc.parts;const ctx=g.ctx;ctx.save();ctx.globalAlpha=!glide&&I.k<1?Math.max(.02,I.k):1;
-    const L=plan(g,s,R,p,I);paint(L);last.fits=L.fits;last.texts=null;ctx.restore();last.texts=said_.slice()}
-  return D.canvasSim(host,{stages:keys,params,dur:Object.fromEntries(keys.map(s=>[s,RA[s].sc&&!RA[s].parts?900:700])),draw,live:s=>!!RA[s].pair,
+    /* a glide between keys: the key from the elapsed fraction, segment by segment (brief 01b item 6) */
+    const pp=glide?Object.assign({},p,{key:glideKey(p,c,pc,I,G)}):(G.last=p.key,G.intr=null,p);
+    const L=plan(g,s,R,pp,I);paint(L);last.fits=L.fits;last.texts=null;ctx.restore();last.texts=said_.slice()}
+  return D.canvasSim(host,{stages:keys,params,dur:Object.fromEntries(keys.map(s=>{const c=RA[s];return [s,c.sc&&!c.parts?(c.key>0?sceneDur(c.sc,c.key-1,c.key):900):700]})),draw,live:s=>!!RA[s].pair,
     units:(p,I)=>{const R=room(host,I),L=plan(g0(),I.stage,R,p,I);return enclose(unitsOf(L),drawn(draw,p,I))},
     meta:(p,s)=>{const c=RA[s],cur=last.stage===s,E=c.sc?eqParse(RX[c.sc].eq):null;
       const sc=c.sc?scene(c.sc):null,ki=c.key;
-      return {stage:s,room:cur?last.room:null,fits:cur?last.fits:null,scene:sc?sceneFacts(sc,ki,cur?last.scene:null):null,
+      return {stage:s,room:cur?last.room:null,fits:cur?last.fits:null,scene:sc?sceneFacts(sc,ki,cur?last.scene:null):null,motion:sc&&!c.parts&&ki>0?motion(sc,ki-1,ki):null,
         tallyKeys:sc?[0,1,2,3].map(k=>tallyOf(eqParse(RX[c.sc].eq),{order:TORD[c.sc]})):null,tallyShown:c.sc?!!c.tally:null,
         eq:cur?last.eq||null:null,brackets:cur?last.brackets||null:null,ocount:cur?last.ocount||null:null,ototal:cur?last.ototal||null:null,parts:cur?last.parts||null:null,
         big:cur?last.big||null:null,atoms:cur?last.atoms||null:null,read:cur?last.read||null:null,sums:cur?last.sums||null:null,mols:cur?last.mols||null:null,mode:cur?last.mode||null:null,
@@ -1735,6 +1817,7 @@ const BCS={'open/start':{o:1},'open/fizz':{o:1,of:1},'jar/start':{o:1,of:1,j:1},
 const hund=s=>{const q=Q(s);return Number(q.n*100n/q.d)};                    // "27.20" -> 2720 (exact: two decimals)
 const shown=h=>kfmt(BigInt(Math.round(h)),2)+' g';
 const change=k=>fix(qs(Q(BAL[k].end),Q(BAL[k].start)),2);                   // "−0.52"
+const BUOY={x:[-32,16,64],tip:-67.5,tail:64.5};                               // the bag's arrows about its centre (px; brief 01b item 4)
 D.sim('balanceCups',function(host){
   const st=stats(),keys=Object.keys(BCS);let said_=[],last={};
   const Z={o:0,of:0,j:0,jf:0,still:0,gas:0,b:0,bf:0,buoy:0},params={};keys.forEach(s=>{params[s]=Object.assign({},Z,BCS[s])});
@@ -1743,8 +1826,8 @@ D.sim('balanceCups',function(host){
     g.rrect(x-140,y+30,280,96,16,g.c('card2'),ink,3);st.add(96);const d={x0:x-105,y0:y+46,x1:x+105,y1:y+110};g.rrect(d.x0,d.y0,210,64,10,g.c('card'),g.c('line'),3);
     const t=shown(h);g.text(t,x,y+79,40,{color:g.c('warm')});said(g,t);return d}
   /* bubbles (small details, not shapes of the drawing): n of them in a box, rising with u */
-  function bubbles(g,x0,y0,w,h,n,u,seed){const c=g.ctx;c.save();c.strokeStyle=g.c('ink');c.lineWidth=2;c.fillStyle=D.mix(g.c('card'),g.c('slide'),.2);
-    for(let i=0;i<n;i++){const a=((i*97+seed*31)%100)/100,b=((i*61+seed*17)%100)/100,r=6+((i*13)%7),yy=y0+h-((b+u)%1)*h;c.beginPath();c.arc(x0+a*w,yy,r,0,2*Math.PI);c.fill();c.stroke()}c.restore()}
+  function bubbles(g,x0,y0,w,h,n,u,seed){const c=g.ctx,out=[];c.save();c.strokeStyle=g.c('ink');c.lineWidth=2;c.fillStyle=D.mix(g.c('card'),g.c('slide'),.2);
+    for(let i=0;i<n;i++){const a=((i*97+seed*31)%100)/100,b=((i*61+seed*17)%100)/100,r=6+((i*13)%7),yy=y0+h-((b+u)%1)*h;c.beginPath();c.arc(x0+a*w,yy,r,0,2*Math.PI);c.fill();c.stroke();out.push({x:x0+a*w,y:yy,r,lw:2})}c.restore();return out}
   /* the dish of baking soda, resting across the rim (x centre, y rim), tipped by a (0..1) */
   function dish(g,x,y,a){const c=g.ctx,ink=g.c('ink');c.save();c.translate(x+40,y-6);c.rotate(-a*.9);
     c.beginPath();c.moveTo(-110,-30);c.lineTo(-96,0);c.lineTo(-24,0);c.lineTo(-10,-30);c.closePath();c.fillStyle=D.mix(g.c('metal'),g.c('card'),.65);c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
@@ -1762,7 +1845,7 @@ D.sim('balanceCups',function(host){
   function bag(g,x,y,u){const ink=g.c('ink'),w=300,h=lerp(76,180,u),c=g.ctx;c.beginPath();c.ellipse(x,y-h/2,w/2,h/2,0,0,2*Math.PI);c.fillStyle=D.mix(g.c('card'),g.c('slide'),.3);c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();
     c.save();c.beginPath();c.ellipse(x,y-h/2,w/2,h/2,0,0,2*Math.PI);c.clip();c.fillStyle=D.mix(g.c('warm'),g.c('card'),.82);c.fillRect(x-w/2,y-34,w,34);c.restore();
     g.rrect(x+w/2-24,y-h/2-12,24,24,6,D.mix(g.c('metal'),g.c('card'),.3),ink,3);st.add(Math.min(w,76));
-    if(u>.05)bubbles(g,x-w/2+50,y-h+20,w-100,h-50,10,u*.5,4);return {x0:x-w/2,y0:y-h,x1:x+w/2,y1:y}}
+    const bub=u>.05?bubbles(g,x-w/2+50,y-h+20,w-100,h-50,10,u*.5,4):[];return {x0:x-w/2,y0:y-h,x1:x+w/2,y1:y,ellipse:{cx:x,cy:y-h/2,a:w/2,b:h/2,lw:4},bubbles:bub}}
   /* the stage's slots: in a wide room two balances side by side (the open cup left, the jar right) or one (the bag) */
   function geo(g,R){const two=R.W>=900,sw=R.W/2;return {two,cx:[R.x0+sw/2,R.x0+sw*1.5],bx:two?R.x0+R.W/2:R.x0+190,plate:R.y1-210,sw,hc:two?1:.8}}
   function draw(g,p,I){st.reset();said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,G=geo(g,R),ink=g.c('ink'),warm=g.c('warm');
@@ -1781,7 +1864,12 @@ D.sim('balanceCups',function(host){
         else{arrow(g,ax,ob.y0-36,ax,ob.y0-90,ink,6);gasLabel(g,'carbon dioxide leaves:',lost,G.cx[0]-G.sw/2+12,R.y0+80,G.sw-24);gasLabel(g,'carbon dioxide stays',null,G.cx[1]-G.sw/2+12,R.y0+80,G.sw-24)}
         last.labels=['carbon dioxide leaves: '+lost+' g','carbon dioxide stays']})}
     else{const bb=one(G.bx,'bag');
-      if(p.buoy>.01)fade(g,p.buoy,()=>{[-90,0,90].forEach(dx=>arrow(g,G.bx+dx,G.plate-8,G.bx+dx,bb.y0+30,g.c('accent'),6));
+      /* the upward push: three vertical arrows wholly inside the swollen bag, 10 px or more clear of its outline's stroke and clear of the
+         bubbles, in --ink (a force carries no code colour; brief 01b item 4): x offsets and the tip and tail heights about the bag's
+         centre (its ellipse is 150 × 90 px at full swell), measured so every point of each arrow (shaft, round tail, head) is 13 px or
+         more inside the outline's centre line */
+      if(p.buoy>.01)fade(g,p.buoy,()=>{const E=bb.ellipse,ar=BUOY.x.map(dx=>({x:E.cx+dx,tail:E.cy+BUOY.tail,tip:E.cy+BUOY.tip,lw:6,head:18,spread:.45,col:'ink'}));
+        ar.forEach(a=>arrow(g,a.x,a.tail,a.x,a.tip,ink,a.lw));last.arrows=ar;last.bag={ellipse:E,bubbles:bb.bubbles};
         const lx=bb.x1+40;lab(g,'air pushes up',lx,G.plate-110,{color:ink});lab(g,'(buoyancy)',lx,G.plate-66,{color:ink});last.labels=['air pushes up (buoyancy)']})}
     ctx.restore();last.texts=said_.slice()}
   /* a gas label: its words (wrapped to w), then the mass as a --warm chip */
@@ -1795,7 +1883,7 @@ D.sim('balanceCups',function(host){
       out.push(unit(R.x0,cy,tagW(g0(),'simulated readings'),60,'simulated readings'));return enclose(out,drawn(draw,p,I))},
     meta:(p,s)=>{const cur=last.stage===s,k=['open','jar','bag'];
       return {stage:s,constants:JSON.parse(JSON.stringify(BAL)),computed:Object.fromEntries(k.map(x=>[x,{start:BAL[x].start,end:BAL[x].end,change:change(x)}])),
-        readings:cur?last.readings:null,changes:cur?last.changes:null,labels:cur?last.labels:null,tag:cur?!!last.tag:null,texts:cur?last.texts:null,room:cur?last.room:null,minShape:st.min}}});
+        readings:cur?last.readings:null,changes:cur?last.changes:null,labels:cur?last.labels:null,arrows:cur?last.arrows||null:null,bag:cur?last.bag||null:null,tag:cur?!!last.tag:null,texts:cur?last.texts:null,room:cur?last.room:null,minShape:st.min}}});
 });
 
 /* ---------- the bench's equation: term boxes (each 88 px tall: the coefficient slot --e 56 px, empty when 1 and keeping its width;
@@ -1866,7 +1954,8 @@ D.sim('balBench',function(host){
 /* =====================================================================================================================================
    5. wordsToEq: from a word equation to a balanced one (plan section 4): the word line (--ink, 40 px or more), the bench's term boxes and
       tally, then the reading's scene where it has one (sodium in water; burning magnesium), the start → form glide passing through the
-      break and move keys in one 900 ms tween. No electron is drawn (judgment call 15); no aluminum scene.
+      break and move keys in one press, as three eased segments with a 0.3 s rest at each key between (brief 01b item 6). No electron
+      is drawn (judgment call 15); no aluminum scene.
    stages: sodium/words, sodium/skeleton, sodium/balanced, sodium/start, sodium/form; HCl/words, HCl/balanced; mgo/words, mgo/skeleton,
            mgo/start, mgo/form; al/words, al/balanced */
 const WS='sodium + water → sodium hydroxide + hydrogen',WH='hydrogen + chlorine → hydrogen chloride (HCl)',WM='magnesium + oxygen → magnesium oxide (MgO)',WA='aluminum + oxygen → aluminum oxide (Al2O3)';
@@ -1898,14 +1987,18 @@ D.sim('wordsToEq',function(host){
     if(c.chips){const r=itRow(c.chips.map(t=>itChip(g,t,'ink',40)),24,'the hints');if(r.w<=R.W)rows.push({items:[r]});else c.chips.forEach(t=>rows.push({items:[itChip(g,t,'ink',40,'a hint')]}))}
     if(c.e){const E=eqParse(c.e);rows.push({items:[itBoxes(g,E,R.W)]});rows.push({items:[itTally(g,TROW(E,c.ord),R.W,{})]})}
     return layout(R,rows,{gap:28})}
+  const G={last:null,intr:null};   // glideKey's memory
   function draw(g,p,I){st.reset();st0=st;said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,c=WE[s],pc=WE[I.from]||{};last={stage:s,room:R.mode};
-    const glide=c.sc&&pc.sc===c.sc;const ctx=g.ctx;ctx.save();ctx.globalAlpha=!glide&&I.k<1?Math.max(.02,I.k):1;const L=plan(g,s,R,p);paint(L);last.fits=L.fits;ctx.restore();last.texts=said_.slice()}
-  return D.canvasSim(host,{stages:keys,params,dur:Object.fromEntries(keys.map(s=>[s,WE[s].sc?900:700])),draw,
+    const glide=c.sc&&pc.sc===c.sc;const ctx=g.ctx;ctx.save();ctx.globalAlpha=!glide&&I.k<1?Math.max(.02,I.k):1;
+    /* the start → form glide: three eased segments with 0.3 s rests at break and move (brief 01b item 6) */
+    const pp=glide?Object.assign({},p,{key:glideKey(p,c,pc,I,G)}):(G.last=p.key,G.intr=null,p);
+    const L=plan(g,s,R,pp);paint(L);last.fits=L.fits;ctx.restore();last.texts=said_.slice()}
+  return D.canvasSim(host,{stages:keys,params,dur:Object.fromEntries(keys.map(s=>{const c=WE[s];return [s,c.sc?(c.key>0?sceneDur(c.sc,0,c.key):900):700]})),draw,
     units:(p,I)=>{const R=room(host,I),L=plan(g0(),I.stage,R,p);return enclose(unitsOf(L),drawn(draw,p,I))},
     meta:(p,s)=>{const c=WE[s],cur=last.stage===s,E=c.e?eqParse(c.e):null,sc=c.sc?scene(c.sc):null;
       return {stage:s,words:c.w||null,chips:c.chips?c.chips.map(uniF):null,eq:E?eqText(E):null,coefficients:E?E.L.concat(E.R).map(t=>t.c):null,
         tally:E?TROW(E,c.ord).map(r=>({s:r.s,l:r.l,r:r.r,mark:r.ok?'=':'≠'})):null,balanced:E?TROW(E,c.ord).every(r=>r.ok):null,lowest:E?lowest(E):null,subject:!!c.subject,
-        scene:sc?sceneFacts(sc,c.key,cur?last.scene:null):null,glide:c.sc?'start → form in one 900 ms tween through break and move':null,
+        scene:sc?sceneFacts(sc,c.key,cur?last.scene:null):null,glide:c.sc?'start → form in one press: three eased segments through break and move, 0.3 s at rest at each':null,motion:sc&&c.key>0?motion(sc,0,c.key):null,
         layout:cur?last.layout||null:null,fits:cur?last.fits:null,room:cur?last.room:null,texts:cur?last.texts:null,minShape:st.min}}});
 });
 })();
@@ -2055,7 +2148,7 @@ D.sim('wordsToEq',function(host){
     </div>
     <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-g">g</i>grams (mass)</span><span><i class="i-mol">mol</i>moles (amount)</span><span><i class="i-n">#</i>particles (number)</span><span><i class="i-cat">+</i>cation</span><span><i class="i-an">−</i>anion</span><span><i class="i-atom">O</i>atom (CPK color = element)</span></div>
   </div>
-  <aside class="notes">Unit 6 color code, Unit 5's word for word: grams amber, moles teal, particles violet; cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere. In this lesson coefficients and atom counts are counts, so they are violet; molar masses and balance readings are amber; moles are teal; a formula is a name, in black; the gray dashed badges are status and safety notes, not quantities. Spanish cognates from the unit glossary. "Buoyancy" and "polyatomic ion" are not word cards: they are said in plain words first on their slides ("an upward push from the air", "a group of atoms with a charge"; polyatomic ion is a Unit 4 term, ion poliatómico).</aside>
+  <aside class="notes">Unit 6 color code: grams amber, moles teal, particles violet; cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere. In this lesson coefficients and atom counts are counts, so they are violet; molar masses and balance readings are amber; moles are teal; a formula is a name, in black; the gray dashed badges are status and safety notes, not quantities. Spanish cognates from the unit glossary. "Buoyancy" and "polyatomic ion" are not word cards: they are said in plain words first on their slides ("an upward push from the air", "a group of atoms with a charge"; polyatomic ion is a Unit 4 term, ion poliatómico).</aside>
   <script>Deck.frames('s05',[
     {show:"s05-ican",t:0.5,note:"Read the four targets. Students copy 6.1.1 to 6.1.4. They rate themselves on slide 25."},
     {show:"s05-wa",hide:"s05-ican",t:0.5,note:"Choral reading: English term, then the Spanish cognate. Stress: reactants are used up, products are made; a coefficient counts particles or moles."},
@@ -2154,7 +2247,6 @@ D.sim('wordsToEq',function(host){
       <p class="caprow" id="s08-p3" data-label="molecules or moles">Read it in molecules, or read it in moles.</p>
     </div></div>
     <div class="sidecol col acc" id="s08-side">
-      <div class="card" id="s08-u5" data-label="Unit 5"><p class="tag">Unit 5</p><p>In Unit 5, coefficient meant the 6.022 in 6.022&nbsp;×&nbsp;10<sup>23</sup>. Here it is the number in front of a formula.</p></div>
       <div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p>A coefficient counts particles or moles. It multiplies each atom in its formula.</p></div>
       <div class="card check" id="s08-check" data-label="check">
         <p class="tag">Check</p>
@@ -2164,15 +2256,14 @@ D.sim('wordsToEq',function(host){
       </div>
     </div>
   </div>
-  <aside class="notes">The reading's "One word, two uses" box (§6.1.1): in Unit 5 a coefficient was the 6.022 in 6.022 × 10²³; in an equation it is the number in front of a formula. The left side of the baking soda reaction has 3 + 2 = 5 O too; slide 11 counts it. Misconceptions: "a coefficient changes the formula" (the item bank's r2, "two O atoms"); "a coefficient is a mass in grams" (2H₂O is two molecules or 2 mol, never 2 g). The bank files r6 under 6.1.2 (judgment call 4).</aside>
+  <aside class="notes">The left side of the baking soda reaction has 3 + 2 = 5 O too; slide 11 counts it. Misconceptions: "a coefficient changes the formula" (the item bank's r2, "two O atoms"); "a coefficient is a mass in grams" (2H₂O is two molecules or 2 mol, never 2 g). The bank files r6 under 6.1.2 (judgment call 4).</aside>
   <script>Deck.frames('s08',[
     {show:"s08-pq",t:0.25,note:"Prediction: 2H₂O, how many molecules, how many H atoms? Students write both numbers. Listen for \"2 H atoms\" (the subscript alone) and \"2 g\"."},
     {show:["s08-sim", "s08-row", "s08-p0"],hide:"s08-pq",stage:"s08-sim:count/2H2O",focus:"s08-sim",t:0.25,note:"The 2 in front is the coefficient: two water molecules. The subscript 2 counts the H atoms inside each molecule."},
     {show:"s08-p1",hide:"s08-p0",stage:"s08-sim:count/atoms",t:0.25,note:"A coefficient multiplies every atom in its formula: 2 × 2 = 4 H, 2 × 1 = 2 O. The prediction's answers: 2 molecules, 4 H atoms."},
     {show:"s08-p2",hide:"s08-p1",t:0.25,note:"A coefficient of 1 is not written: O₂ in an equation means one O₂ molecule."},
     {show:"s08-p3",hide:"s08-p2",stage:"s08-sim:count/moles",t:0.25,note:"Read 2H₂ + O₂ → 2H₂O two ways: 2 H₂ molecules + 1 O₂ molecule → 2 H₂O molecules, or 2 mol H₂ + 1 mol O₂ → 2 mol H₂O."},
-    {show:["s08-side", "s08-u5"],hide:"s08-row",t:0.5,note:"One word, two uses: in Unit 5, coefficient meant the 6.022 in 6.022 × 10²³. Here it is the number in front of a formula."},
-    {show:"s08-rule",t:0.75,note:"Students copy the rule card: a coefficient counts particles or moles and multiplies every atom in its formula."},
+    {show:["s08-side", "s08-rule"],hide:"s08-row",t:1.25,note:"Students copy the rule card: a coefficient counts particles or moles and multiplies every atom in its formula."},
     {show:"s08-check",stage:"s08-sim:vinegar/eq",t:1,note:"Hands up for A, B or C. The animation shows the baking soda equation alone; no counts."},
     {show:"s08-ans",stage:"s08-sim:vinegar/eqO",cls:{"s08-c": "right", "s08-check": "done"},t:0.5,note:"C is right: NaCH₃COO 2, H₂O 1, CO₂ 2: 5 O atoms; every coefficient here is 1. A (3): that counts one O per product; read the subscripts. B (4): NaCH₃COO holds two O atoms; the total is 5."}
   ]);</script>

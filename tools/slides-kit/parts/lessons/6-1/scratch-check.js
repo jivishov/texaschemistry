@@ -7,6 +7,10 @@
 // and the visible shares at every key; no answer on a check-subject stage; the painter's smallest label (36 px or more) and smallest
 // shape (60 px or more) per stage; the 12 px panel margin; at least one zoom sub-unit per stage; no canvas text cut at an edge; the
 // turn rule with motion on; the contrast of the canvas texts, chips, badges and sphere symbols in both themes; no console errors.
+// Brief 01b: 85% of every sphere's disc and all of its symbol at every key and every sampled view of a model (item 5); every whole water
+// mirrored about its bisector, in the scenes and the models at every degree of their rock (item 2); the bag's arrows (item 4); every
+// regrouping tween sampled at 60 Hz under the test's clock: peak speed, rest at each key, the segment durations and rests, a press during
+// a tween, Back during a tween and reduced motion (item 6).
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/6-1/scratch-check.js
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),F=require('./facts');
 const {PANEL61,contrast,eq}=F;
@@ -41,17 +45,29 @@ const {PANEL61,contrast,eq}=F;
   /* the per-stage facts of section 4 (facts.js STAGES; chem.js asserts the same on the deck) */
   const scenes=[];
   for(const [sim,stage,fn] of F.STAGES){m=(await at(sim,stage)).meta;const [n,p,i]=fn(m);ok(n,p,i);
-    if(m.scene)scenes.push({stage:sim+':'+stage,scene:m.scene.scene,key:m.scene.key,view:m.scene.view,moves:m.scene.moves,size:m.scene.size,gap:m.scene.gap,minDisc:m.scene.minDisc,minInk:m.scene.minInk,
-      shares:m.scene.shares.filter(s=>s.disc<.6||s.ink<.6),badges:(m.scene.badges||[]).map(b=>b.text)});
-    if(m.mols)m.mols.forEach(x=>scenes.push({stage:sim+':'+stage,model:x.key,mode:x.mode,view:x.view,minDisc:x.minDisc,minInk:x.minInk,px:x.radiiPx}))}
+    if(m.scene&&!scenes.some(q=>q.stage===sim+':'+stage))scenes.push({stage:sim+':'+stage,scene:m.scene.scene,key:m.scene.key,view:m.scene.view,moves:m.scene.moves,turns:m.scene.turns,size:m.scene.size,gap:m.scene.gap,minDisc:m.scene.minDisc,minInk:m.scene.minInk,
+      shares:m.scene.shares.filter(s=>s.disc<.85||s.ink<1),waters:m.scene.waters,badges:(m.scene.badges||[]).map(b=>b.text)});
+    if(m.mols&&!scenes.some(q=>q.stage===sim+':'+stage))m.mols.forEach(x=>scenes.push({stage:sim+':'+stage,model:x.key,mode:x.mode,view:x.view,turn:x.turn,rock:x.rock,angles:x.angles,worst:x.worst,sym:x.sym,minDisc:x.minDisc,minInk:x.minInk,px:x.radiiPx,
+      indep:x.key==='H2O'?F.molSym(x):null}))}
+  /* brief 01b item 5: every scene key and every model (still view and every sampled view of its motion) */
+  const low=scenes.filter(q=>!(q.minDisc>=.85&&q.minInk>=1));
+  ok(`every sphere shows 85% or more of its disc and all of its symbol's ink, at every scene key (${scenes.filter(q=>q.scene).length} stages) and every model's still and sampled views (${scenes.filter(q=>q.model).length} models); smallest disc ${Math.min(...scenes.map(q=>q.minDisc))}, smallest ink ${Math.min(...scenes.map(q=>q.minInk))}`,
+    !low.length,low.map(q=>q.stage+' '+(q.scene?q.scene+' '+q.key:q.model)+' disc '+q.minDisc+' ink '+q.minInk+' '+JSON.stringify(q.shares||q.worst)));
+  /* brief 01b item 2: every whole water (scene keys from the reported positions; models over the still view and every degree of the rock) */
+  const W=[].concat(...scenes.filter(q=>q.scene).map(q=>(q.waters||[]).map(w=>({where:q.stage,particle:w.particle.join(' '),dl:w.dl,da:w.da,tilt:w.tilt})))),
+    WM=scenes.filter(q=>q.model==='H2O').map(q=>({where:q.stage,dl:q.indep.dl,da:q.indep.da,tilt:q.indep.tilt,views:q.indep.views,ok:q.indep.ok}));
+  ok(`every whole water mirrored about its bisector (|O–H₁| − |O–H₂| within 2 px, the angles within 2°): ${W.length} scene waters (largest ${Math.max(0,...W.map(w=>w.dl))} px, ${Math.max(0,...W.map(w=>w.da))}°) and ${WM.length} models over ${WM.reduce((a,w)=>a+w.views,0)} views (largest ${Math.max(0,...WM.map(w=>w.dl))} px, ${Math.max(0,...WM.map(w=>w.da))}°, O on top within ${Math.max(0,...WM.map(w=>Math.abs(w.tilt)))}°)`,
+    W.length>=6&&W.every(w=>w.dl<=2&&w.da<=2)&&WM.length>=3&&WM.every(w=>w.ok),{scene:W,models:WM});
   /* the facts behind the printed numbers, from the lesson sheet's data alone */
   ok('facts: molar masses to two decimals: NaHCO₃ 84.01, CH₃COOH 60.05, NaCH₃COO 82.03, H₂O 18.02, CO₂ 44.01, H₂ 2.02, O₂ 32.00, H₂O₂ 34.01',
     ['NaHCO3','C2H4O2','NaC2H3O2','H2O','CO2','H2','O2','H2O2'].map(F.M2).join()==='84.01,60.05,82.03,18.02,44.01,2.02,32.00,34.01');
   ok('facts: every printed sum reproduces its printed result (84.01 + 60.05 = 144.06; 82.03 + 18.02 + 44.01 = 144.06; 2 × 2.02 + 32.00 = 36.04; 2 × 18.02 = 36.04)',
     ['84.01 + 60.05 = 144.06 g','82.03 + 18.02 + 44.01 = 144.06 g','2 × 2.02 + 32.00 = 36.04 g','2 × 18.02 = 36.04 g'].every(F.sumOk)&&!F.sumOk('2 × 18.02 = 36.05 g'));
   ok('facts: the balance changes, end − start: open −0.52, jar 0.00, bag −0.34',F.change('open')==='−0.52'&&F.change('jar')==='0.00'&&F.change('bag')==='−0.34');
-  ok('facts: the scene entries read from the reading (water, vinegar, sodium, mgo) at the reading\'s view [−10°, 14°]; vinegar\'s moved view [−9°, 15°] within 2° of it',
-    ['water','vinegar','sodium','mgo'].every(k=>F.RX[k]&&F.sceneWant(k).errs.length===0)&&Math.hypot(F.SCN.vinegar.view[0]+10,F.SCN.vinegar.view[1]-14)<2);
+  ok('facts: the scene entries read from the reading (water, vinegar, sodium, mgo), each at the reading\'s view [−10°, 14°]; the brief 01b turns rigid (every distance inside a particle kept)',
+    ['water','vinegar','sodium','mgo'].every(k=>F.RX[k]&&F.sceneWant(k).errs.length===0&&eq(F.SCN[k].view,F.READING_VIEW))&&['water','vinegar','sodium'].every(k=>{const X=F.RX[k],C=F.SCN[k];
+      return X.react.map(r=>['r',r]).concat(X.prod.map(r=>['p',r])).every(([t,r],i)=>{const n=t==='r'?X.react.indexOf(r):X.prod.indexOf(r),tn=C.turns[t+n];if(!tn)return true;const m=F.MOLS[r[0]]||F.IONS[r[0]],A=F.place(m,[0,0,0],0),B=F.place(m,[0,0,0],0,tn);
+        return A.every((a,x)=>A.every((b,y)=>Math.abs(Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])-Math.hypot(B[x][0]-B[y][0],B[x][1]-B[y][1],B[x][2]-B[y][2]))<1e-9))})}));
   /* the contrast of the canvas texts against their fills, both themes */
   const CT={};
   for(const th of ['light','dark']){const c=await page.evaluate(th=>{if(document.documentElement.dataset.theme!==th)Deck.theme(th);const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue('--'+n).trim();
@@ -85,11 +101,30 @@ const {PANEL61,contrast,eq}=F;
       const pick=()=>({panel:window.__panel61(id),font:m.minFont,out:m.outText});return new Promise(res=>{const r=[];setTimeout(()=>{r.push(pick());setTimeout(()=>{r.push(pick());res(r)},300)},300)})},[x.i,x.host,st]).catch(e=>[{err:String(e)}]);
     ok(`${sim} ${st} with motion on, two moments of the glide: inside the 12 px margin (${a.map(q=>q.panel&&q.panel.min).join(', ')}), labels 36 px, no text cut`,a.every(q=>q.panel&&q.panel.min>=12&&q.font>=36&&q.out===0),a)}
   await mo.page.context().close();errors.push(...mo.errors);
+  /* brief 01b item 6: every regrouping tween sampled at 60 Hz (each animation frame, 16 ms apart under the test's clock) */
+  const prep=(st,from)=>`(()=>{const x=Deck.slides.map((S,i)=>({i,h:S.el.querySelector('.sim[data-sim]'),s:S.frames[0].stage[0].s})).find(r=>r.s===${JSON.stringify(st)});Deck.go(x.i,0);
+    const m=Deck.sims[x.h.id];m.set(${JSON.stringify(from)},true);window.__m=m;return x.h.id})()`;
+  const J=(st,from,ms,press)=>({name:st,prep:prep(st,from),press:press||`window.__m.set(${JSON.stringify(st)})`,ms,meta:'window.__m.meta().motion'});
+  const moves=[['water/break','water/start'],['water/move','water/break'],['water/form','water/move'],['vinegar/break','vinegar/start'],['vinegar/move','vinegar/break'],['vinegar/form','vinegar/move'],
+    ['sodium/form','sodium/start'],['mgo/form','mgo/start']];
+  const MR=await F.motionRun(browser,process.env.DECK,moves.map(([st,from])=>J(st,from,4400)).concat([
+    J('water/move','water/break',3000,`window.__m.set('water/move');setTimeout(()=>window.__m.set('water/form'),700)`),J('water/move','water/break',2000,`window.__m.set('water/move');setTimeout(()=>window.__m.set('water/break',true),700)`)]));
+  const RR=await F.motionRun(browser,process.env.DECK,[J('water/move','water/break',1000),J('sodium/form','sodium/start',1000)],{reduced:true});errors.push(...MR.errors,...RR.errors);
+  const motion=[];
+  MR.out.slice(0,moves.length).forEach(o=>{const b=F.motionCheck(o,o.meta);o.meta.segs.forEach((g,i)=>motion.push({stage:o.name,segment:g.from+' → '+g.to,path:g.path,atom:g.atom,ms:g.ms,measuredMs:o.runs[i]&&o.runs[i].ms,peak:o.runs[i]&&o.runs[i].peak,key:o.runs[i]&&[o.runs[i].first,o.runs[i].last]}));
+    ok(`${o.name} with motion on, sampled every ${o.dt} ms: ${o.runs.length} eased segment(s) of ${o.runs.map(r=>r.ms).join(', ')} ms (scheduled ${o.meta.segs.map(g=>g.ms).join(', ')})${o.rests.length?', rests '+o.rests.join(', ')+' ms':''}; peak ${o.peak} px/s (400 or less); at each key ${o.runs.map(r=>r.first+'/'+r.last).join(', ')} px/s`,!b.length,b.length?b:o.runs)});
+  const [pd,bk]=MR.out.slice(moves.length);
+  ok(`water/move, a press during the tween (at 0.7 s, to water/form): as in step 01, the runtime's own tween from where the atoms are, no jump or snap (${pd.jumps.length} jumps, ${pd.snaps.length} snaps; largest step ${pd.maxStep} px in one frame, peak ${pd.peak} px/s, ${pd.runs.map(r=>r.ms).join(', ')} ms of motion)`,!pd.jumps.length&&!pd.snaps.length,pd);
+  ok(`water/move, Back during the tween (at 0.7 s): the scene is at the break key at once and stays (${bk.endsAt} px from the rest frame; motion ends at ${bk.runs.length?bk.runs[bk.runs.length-1].start+bk.runs[bk.runs.length-1].ms:0} ms)`,
+    bk.endsAt<=.5&&bk.runs.every(r=>r.start+r.ms<=700+17),bk.runs);
+  RR.out.forEach(o=>ok(`${o.name} with reduced motion: one jump to the end state (${o.jumps.map(j=>j.d+' px').join(', ')}), no tween (${o.runs.length} runs)`,o.jumps.length===1&&!o.runs.length,o));
   ok('every stage of section 4 has a scratch slide (69)',list.length===69&&Object.keys(seen).length===69,{slides:list.length,seen:Object.keys(seen).length});
   ok('no console errors',!errors.length,errors);
-  L.save('scratch-check-61.json',{res,floors,scenes,contrast:CT});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
-  scenes.filter(s=>s.scene).forEach(s=>console.log(`  scene ${s.stage}: ${s.scene} ${s.key}, view ${JSON.stringify(s.view)}, moves ${JSON.stringify(s.moves)}, ${s.size.join(' × ')} px, smallest gap ${s.gap.min} px (${s.gap.between}), smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}; badges ${s.badges.join(', ')||'none'}`));
-  scenes.filter(s=>s.model).forEach(s=>console.log(`  model ${s.stage}: ${s.model} ${s.mode}, view ${JSON.stringify(s.view)}, spheres ${s.px.join('/')} px, smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}`));
+  L.save('scratch-check-61.json',{res,floors,scenes,contrast:CT,motion,waters:{scene:W,models:WM}});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
+  scenes.filter(s=>s.scene).forEach(s=>console.log(`  scene ${s.stage}: ${s.scene} ${s.key}, view ${JSON.stringify(s.view)}, moves ${JSON.stringify(s.moves)}, turns ${JSON.stringify(s.turns)}, ${s.size.join(' × ')} px, smallest gap ${s.gap.min} px (${s.gap.between}), smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}; badges ${s.badges.join(', ')||'none'}`));
+  scenes.filter(s=>s.model).forEach(s=>console.log(`  model ${s.stage}: ${s.model} ${s.mode}, turn ${JSON.stringify(s.turn)}, still view ${JSON.stringify(s.view)}${s.rock?', rock ±'+s.rock.a+'°':''}, ${s.angles} views, spheres ${s.px.join('/')} px, smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}${s.sym?', mirror '+s.sym.dl+' px '+s.sym.da+'°':''}`));
+  W.forEach(w=>console.log(`  water ${w.where} ${w.particle}: ${w.dl} px, ${w.da}°, bisector ${w.tilt}° from straight down`));
+  motion.forEach(q=>console.log(`  motion ${q.stage} ${q.segment}: longest path ${q.path} px (${q.atom}), ${q.ms} ms (measured ${q.measuredMs}), peak ${q.peak} px/s, at the keys ${q.key&&q.key.join(' / ')} px/s`));
   Object.entries(CT).forEach(([k,v])=>console.log(`  contrast ${k}: `+Object.entries(v).map(([a,b])=>a+' '+b.toFixed(2)).join('; ')));
   const n=res.filter(r=>!r.pass).length;console.log(`scratch-check 6.1: ${n?'FAIL ('+n+')':'PASS'} ${res.length} assertions`);await browser.close();process.exitCode=n?1:0;
 })();
