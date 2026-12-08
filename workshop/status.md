@@ -1,3 +1,3 @@
-turn: implementer
-step: 01b
-waiting_for: reports/01b-teacher-6-1.md (in-session agent, high effort; the teacher's six remarks, scopes decided: item 1 deck 6.1 only, item 3 no Unit 5 reference, item 6 slides 6, 11, 17, 18)
+turn: teacher
+step: 01c (brief not yet written)
+waiting_for: the teacher's remarks on deck 01b, the answer on the Unit 5 prerequisites (moles and molar mass on slides 5, 8, 11, 12) and on slide 6's crossing paths; then brief 01c (review 01b F1, F2 and those answers)
