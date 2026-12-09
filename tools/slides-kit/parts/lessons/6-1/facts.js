@@ -7,6 +7,7 @@
 // Brief 01c: the overlap rule on the sampled frames and the press checks (items 2 and 3); the one named floor exception (item 5); the
 // numbers and terms the deck must not show (item 1: no mole, no molar mass), the molar masses computed here only to name those numbers.
 // Brief 02a: acetic acid's move in the vinegar scene and the two reactants 60 px apart at start and break (APART, apartOf).
+// Brief 02b: entering a scene shows its own key from the first paint and holds it (entryCheck, sampled after Next).
 const fs=require('fs'),path=require('path');
 const AM={H:1008,C:12011,N:14007,O:15999,Na:22990,Mg:24305,Al:26982,Cl:35450,K:39098,Cu:63546,Br:79904,Ag:107870};
 const SUB='₀₁₂₃₄₅₆₇₈₉',uni=f=>f.replace(/\d/g,d=>SUB[d]);
@@ -250,6 +251,20 @@ function motionCheck(s,M){const bad=[];if(!M||!M.segs)return ['no motion reporte
   if(!(s.peak<=400))bad.push('peak '+s.peak+' px/s');s.rests.forEach((t,i)=>{if(!(t>=300-34))bad.push('rest '+i+' '+t+' ms')});
   if(M.segs.length>1&&M.rest!==300)bad.push('rest '+M.rest);
   if(!s.overlap||s.overlap.worst==null||!(s.overlap.worst<=1))bad.push('overlap rule: worst excess '+(s.overlap&&s.overlap.worst)+' px '+JSON.stringify(s.overlap&&s.overlap.breaks.slice(0,6)));return bad}
+/* brief 02b item 1 (the teacher's remark, plan item 46: "the proper order of visuals"): a frame that enters a scene (its stage is a scene
+   key; the frame before draws no scene of that name, or it is another slide) shows that key from its first paint and holds it. A
+   motionRun job with keep (every paint's sphere centres after the press): at each of ENTRY_AT ms after the press, the paint on screen
+   (the last one at or before that moment) has every sphere within ENTRY_TOL px of where it rests 1.5 s later; no run of motion; the key
+   the animation reports is the stage's own */
+const ENTRY_AT=[0,50,100,200,400],ENTRY_TOL=.5;
+const SCENE_STAGE=/^(water|vinegar)\/(start|break|move|form)$|^(sodium|mgo)\/(start|form)$/;
+function entryCheck(o,key){const F=(o.F||[]).filter(f=>f.P.length),Z=F[F.length-1],bad=[];if(!Z)return {bad:['no scene drawn in '+(o.F||[]).length+' paints'],samples:[]};
+  const samples=ENTRY_AT.map(T=>{const fr=F.filter(f=>f.t<=T+.5).pop();if(!fr)return {t:T,drawn:false,dev:null};
+    const dev=fr.P.length!==Z.P.length?Infinity:Math.max(...fr.P.map((q,i)=>Math.hypot(q[0]-Z.P[i][0],q[1]-Z.P[i][1])));return {t:T,paint:Math.round(fr.t),drawn:true,dev:Math.round(dev*100)/100}});
+  samples.forEach(x=>{if(!x.drawn)bad.push(x.t+' ms: the scene is not drawn yet');else if(!(x.dev<=ENTRY_TOL))bad.push(x.t+' ms: a sphere '+x.dev+' px from its place at the key')});
+  if(o.runs.length)bad.push(o.runs.length+' run(s) of motion '+JSON.stringify(o.runs.map(r=>({start:r.start,ms:r.ms,path:r.path}))));
+  if(key!==undefined&&o.meta!==key)bad.push('the animation reports key '+o.meta+', not '+key);
+  return {bad,samples}}
 /* a reported schedule (meta motion): n segments, key to key, each 1.0 s or more with its fastest atom at 400 px/s or less (brief 01c: on a
    curved path the reported peak, which is at least the longest path ÷ the duration; the sampled peak is checked by motionCheck), 0.3 s
    rests between, the total their sum */
@@ -371,5 +386,5 @@ const STAGES=[
     if(m.eq!==eqUni(E))e.push('equation '+m.eq);if(!tallyEq(m.tally,T))e.push('tally');if(!m.balanced||!m.lowest)e.push('not balanced in lowest terms');
     if(!/three eased segments/.test(m.glide||''))e.push('glide');if(key==='form')e.push(...scheduleCheck(m.motion,3));return e})),
 ];
-module.exports={APART,apartOf,FLOOR_EXC,FLOOR,floorOf,floorFails,overlapRule,pressCheck,S8_TOTAL,NO_NUMBERS,NO_TERMS,scheduleCheck,bagCheck,motionRun,motionStats,motionCheck,mirror,molSym,MODEL_TURN,AM,parse,molar,M2,hund,p2,toH,sumOk,eqParse,eqUni,tally,balanced,lowest,uni,MOLS,IONS,RX,radius,px,SCN,READING_VIEW,place,proj,sceneWant,sceneCheck,gapOf,molCheck,
+module.exports={ENTRY_AT,ENTRY_TOL,SCENE_STAGE,entryCheck,APART,apartOf,FLOOR_EXC,FLOOR,floorOf,floorFails,overlapRule,pressCheck,S8_TOTAL,NO_NUMBERS,NO_TERMS,scheduleCheck,bagCheck,motionRun,motionStats,motionCheck,mirror,molSym,MODEL_TURN,AM,parse,molar,M2,hund,p2,toH,sumOk,eqParse,eqUni,tally,balanced,lowest,uni,MOLS,IONS,RX,radius,px,SCN,READING_VIEW,place,proj,sceneWant,sceneCheck,gapOf,molCheck,
   BAL,change,PANEL61,contrast,STAGES,eq,KEYS};

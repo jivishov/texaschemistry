@@ -1550,7 +1550,9 @@ const sceneDur=(sc,k0,k1)=>motion(scene(sc),k0,k1).total;
    timed as above; at rest, the plan starts from the key on screen (after its 0.3 s rest, if the last segment just ended). The runtime's
    own tween is given the plan's remaining time (DUR[stage]) and supplies the elapsed fraction; plan.key(stage, k) is the key drawn. A
    frame that does not name the animation (the deck re-sets its stage at once) lets a running plan go on; Back (an earlier frame) and
-   every other jump are the runtime's: the exact state at once. A press to any other stage fades, as before. */
+   every other jump are the runtime's: the exact state at once. A press to a scene stage from a stage that does not draw that scene, or
+   to an earlier key of the same scene, draws its key at once (brief 02b: a scene's first frame shows its start key, and only Next
+   regroups forward). A press to any other stage fades, as before. */
 function regroup(DUR,keyOf){const DUR0=Object.assign({},DUR);let PL=null,on=false,stage=null;
   const stAt=(P,e)=>{let rest={k:P.k0,end:P.restEnd};for(const g of P.segs){if(e<g.t0)return {rest};if(e<g.t0+g.ms)return {g};rest={k:g.k1,end:g.t0+g.ms}}return {rest}};
   const keyAt=(P,e)=>{const q=stAt(P,e);if(q.rest)return q.rest.k;const g=q.g;return g.k0+(g.k1-g.k0)*easeS((e-g.t0)/g.ms)};
@@ -1562,9 +1564,15 @@ function regroup(DUR,keyOf){const DUR0=Object.assign({},DUR);let PL=null,on=fals
             queueMicrotask(()=>{const C=D.cur;if(PL&&C0&&C&&C.s===C0.s&&C.f<C0.f){PL=null;DUR[s]=DUR0[s];set0.call(api,s,true)}});return}
           PL=null;DUR[s]=DUR0[s];stage=s;return set0.call(api,s,instant)}
         const pc=stage==null?null:keyOf(stage);
+        /* brief 02b (the teacher's remark): a scene stage entered from a stage that does not draw that scene's key (a stage without a
+           scene, another scene) draws its own key at once; the runtime's tween would otherwise run the scene from the key the stage
+           before carries in its parameters (3, form) back to this one */
+        if(c&&(!pc||pc.sc!==c.sc)){PL=null;DUR[s]=DUR0[s];stage=s;return set0.call(api,s,true)}
         if(!c||!pc||pc.sc!==c.sc){PL=null;DUR[s]=DUR0[s];stage=s;return set0.call(api,s,false)}
         let T0=now,keep=[],kE=pc.key,start=0,restEnd=-1e9;
         if(PL&&PL.sc===c.sc){T0=PL.T0;const e=now-T0,q=stAt(PL,e);if(q.g){keep=[q.g];kE=q.g.k1;start=q.g.t0+q.g.ms+REST}else{kE=q.rest.k;restEnd=q.rest.end;start=Math.max(e,restEnd+REST)}}
+        /* brief 02b: only forward; an earlier key of the same scene is drawn at once */
+        if(c.key<kE){PL=null;DUR[s]=DUR0[s];stage=s;return set0.call(api,s,true)}
         const M=motion(scene(c.sc),kE,c.key),segs=keep.concat(M.segs.map(g=>Object.assign({},g,{t0:start+g.t0}))),e=now-T0,L=segs[segs.length-1],total=L?L.t0+L.ms:e;
         PL={sc:c.sc,stage:s,T0,segs,k0:segs.length?segs[0].k0:kE,restEnd:keep.length?-1e9:restEnd,total,off:e,dur:Math.max(1,total-e),presses:(PL&&PL.sc===c.sc&&running?PL.presses:0)+1};
         DUR[s]=PL.dur;stage=s;return set0.call(api,s,false)};

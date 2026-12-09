@@ -9,14 +9,14 @@ Workshop on branch `claude/intelligent-hypatia-vu8agw` over `main` (`416ce40`), 
   - Period 1 is slides 1 to 13 (44.5 min); period 2 is slides 14 to 26 (45.0 min).
   - No mole, molar mass or molar-mass sum on any slide or in any note (the teacher's word).
   - Built by `python3 tools/slides-kit/build.py 6 1`, never hand-edited.
-  - **md5 `ee49970fe1a6bdb39a3589aaa9f53b6e` (329,388 bytes, 2,983 lines)**, reproduced by the orchestrator's own rebuild.
+  - **md5 `be282a45170bddce53d8933fc9af9d36` (330,837 bytes, 2,996 lines)**, reproduced by the orchestrator's own rebuild. That is step 02's deck (`ee49970f…`) with the two fix rounds on your remarks (02a, slide 11; 02b, slides 17 and 18). They changed scene code only; no slide text changed.
 - **The lesson parts, `tools/slides-kit/parts/lessons/6-1/`.**
   - Five animations with 69 stages in `sims.html`: `brickToys`, `rxnAtoms`, `balanceCups`, `balBench` and `wordsToEq`.
   - The deck generator `gen_slides.py` and `budget.json`.
-  - `chem.js` (306 checks), with its independent recomputation `facts.js`.
+  - `chem.js` (312 checks), with its independent recomputation `facts.js`.
   - `zoomchecks.js`.
   - `css.css` (`css-61`).
-  - The bench: `gen_scratch.py` and `scratch-check.js` (567 assertions).
+  - The bench: `gen_scratch.py` and `scratch-check.js` (568 assertions).
 - **`unit6/blueprint.html`:** the 6.1 numbers only, in eight lines.
   - Section `l61`:
     - the four Slides cells: 6 to 8; 9 to 11; 12, 15, 16; 17, 18;
@@ -30,7 +30,7 @@ Workshop on branch `claude/intelligent-hypatia-vu8agw` over `main` (`416ce40`), 
 - **`unit6/old-slides/slides-6-1.html`:** the rejected deck, byte for byte (`3fbca194…`, 927,453 bytes). A new `unit6/old-slides/README.md` names it. It was never read.
 - **Kit records.**
   - `tools/slides-kit/registry.json`: the 6.1 entry (built).
-  - The README: 6.1 wherever 5.5 is listed, the `unit6` cross-check form and its dry run.
+  - The README: 6.1 wherever 5.5 is listed, the `unit6` cross-check form and its dry run, and the three lines that now name all three forms (review 02 F1, done in fix round 02a).
   - `docs/handoff-6-1.md`, for decks 6.2 to 6.6. It covers:
     - deck facts and timers;
     - the animations and the motion rules;
@@ -45,16 +45,16 @@ Workshop on branch `claude/intelligent-hypatia-vu8agw` over `main` (`416ce40`), 
   - The seven reference decks are byte-identical: 4.1 `ebd342f1ee0e11c47157141cf3b2a59b`, 4.2 `c3fa219a806963f9a66c3baf643153f4`, 5.1 `f5bdd830591d8d23583af5409ad4dc98`, 5.2 `6e65af0fa5ac3dd4cd087b23cb0120f8`, 5.3 `44876806ce72dfde1cc9639f00d621d2`, 5.4 `adb1eab7fade3e6f2f0b30fe42d89e43`, 5.5 `4c00c2f2362c353084281678d3145498`.
   - No shared part, `build.py` or `suite.py` changed.
 - **Workshop record.**
-  - `ASSIGNMENT.md`, `lessons/6-1.md`, `plan/6-1.md` (revision 5).
-  - Briefs 01, 01a, 01b (with the teacher's six screenshots), 01c, 01d and 02, with their reports and reviews, and `log.md`.
-  - The step artifacts in `artifacts/01` to `/02`. The final sheets in both themes are in `artifacts/02/sheets/`. They are removed before the merge and stay in the branch history.
+  - `ASSIGNMENT.md`, `lessons/6-1.md`, `plan/6-1.md` (revision 7).
+  - Briefs 01, 01a, 01b (with the teacher's six screenshots), 01c, 01d, 02, 02a (one screenshot) and 02b (one screenshot and two reproduction strips), with their reports and reviews, and `log.md`.
+  - The step artifacts in `artifacts/01` to `/02b`. The final sheets in both themes are in `artifacts/02a/sheets/`. They are removed before the merge and stay in the branch history.
 
 ## Suite summary
-**Deck `ee49970f…`, both themes, with the zoom matrix:** `suite.py 6 1 --theme both --matrix` gives **23 of 23 PASS** (2870 s).
+**The final deck `be282a45…`, both themes:** `suite.py 6 1 --theme both` gives **23 of 23 PASS** (1476.6 s; fonts dark in its own run, PASS).
 - walk: 188 states per theme, max empty 25%;
 - back: 188 forward and 188 back per theme;
 - fonts (both themes), keys (48), readability, print (26 slides, 15 pages), render3d, extras;
-- chem: 306 checks;
+- chem: 312 checks (306 at step 02, plus slide 11's gap row and five rows on entering a scene);
 - timing: 44.5 and 45.0 min;
 - supgap: 186 pairs;
 - zoom: 775 zoomed states per theme, min fill 62%;
@@ -63,7 +63,7 @@ Workshop on branch `claude/intelligent-hypatia-vu8agw` over `main` (`416ce40`), 
 - xcheck: **84 of 84**;
 - contact and zoom sheets in both themes.
 
-**The zoom matrix** ran once, in step 02: **12 of 12 viewport and scale combinations per theme, 3048 zoomed states each, 0 fails**.
+**The zoom matrix** ran once, in step 02 on `ee49970f…`: **12 of 12 viewport and scale combinations per theme, 3048 zoomed states each, 0 fails**. Fix rounds 02a and 02b changed only atom positions inside the scene's unchanged box and the way a scene is entered, so the matrix was not run again (brief 02a); the default zoom audit ran in both themes.
 
 **The dark theme** passed every audit before any change, so no lesson part changed for it. Contrast on the final deck (`artifacts/02/contrast.txt`):
 - every text, chip and badge reads 4.5 : 1 or more in both themes;
@@ -76,6 +76,13 @@ Workshop on branch `claude/intelligent-hypatia-vu8agw` over `main` (`416ce40`), 
 - read the contrast table, the dark contact sheets, the README diff and the handoff.
 
 In 01d it also re-ran the full light suite (16 of 17; the one failure was xcheck's old blueprint rows, which step 02 cleared).
+
+For 02a and 02b it:
+- rebuilt all eight decks again;
+- checked that the deck's diff is exactly the scene code's;
+- measured slide 11's gap with its own script: 61.6 px at start and break, 19.3 px before;
+- replayed Next into slides 17 and 18 in a browser on both decks;
+- ran the chem audit on the final deck (312 PASS) and on step 02's deck (14 failures: the new rows catch both remarks).
 
 ## Judgment calls for the teacher (all made; say the word to change any)
 1. **The matrix cell lists "slides 6 to 12, 15 to 18",** the union of the four objective cells. The plan said "6 to 19", which xcheck's union rule refuses. Slides 13, 14 and 19 still review and practice C.9(A).
@@ -92,6 +99,8 @@ In 01d it also re-ran the full light suite (16 of 17; the one failure was xcheck
 8. **Slide 6's caption** reads "Their bonds break apart." (the reading: "Their bonds break."). Three words could not fill 60% of the slide when zoomed.
 9. **Lomonosov (slide 10)** follows the blueprint: "It was not published at the time." The reading says "was never published".
 10. **The vinegar start** is the one named exception to the 85% sphere rule. Acetic acid's acidic H shows 0.788 of its disc with its whole symbol; the best possible is 0.836.
+11. **Slide 11's acetic acid moved 35 pm left and 30 pm up** (your remark 02a), not 50 pm left alone. The small rise reaches the 60 px gap (61.6 px) with the scene's box unchanged, so nothing else on slide 11 moves. Straight left would widen the scene by 10 px.
+12. **Entering a scene is a cut** (your remark 02b). On slides 17 and 18 the separate atoms, the equation and the tally appear at once, where the whole picture used to fade in over 0.9 s. The caption below still fades in as on every frame.
 
 ## The teacher's changes during the workshop
 - **Review 01's question:** vary the answer letters (fix round 01a).
@@ -106,10 +115,12 @@ In 01d it also re-ran the full light suite (16 of 17; the one failure was xcheck
   - no moles or molar mass anywhere;
   - curved atom paths on slide 6 and the other regroups.
 - **"Go with step 02."**
+- **Two remarks on the accepted deck:**
+  - more space between acetic acid and the baking soda on slide 11 (fix round 02a);
+  - the proper order on slide 18: separate atoms first, then MgO on your click; slide 17 had the same fault (fix round 02b).
 
 ## Left for later (not in this branch)
 None of these blocks this deck.
-- **For the merge-preparation step (review 02 F1):** three README lines still describe only two cross-check forms. They get `unit6` in the last commit.
 - **Kit-round items, for you to order:**
   - CPK carbon reads 2.24 : 1 on the dark panel. Its lit side and white symbol carry it, as in 5.5. A fix changes the shared sphere renderer.
   - White H spheres use the renderer's own stroke; a `--line` outline would be a shared change.
@@ -122,14 +133,14 @@ None of these blocks this deck.
 - **Seen in review, no change:**
   - a double tap on slide 6 takes about 4 s to settle;
   - the legend's fifth entry wraps to a second line;
-  - slide 8 frame 4's two H₂ molecules stand about 25 px apart.
+  - slide 8 frame 4's two H₂ molecules stand about 25 px apart;
+  - at slide 11's start, the reactants sit a little left of centre, so the scene keeps one box for all four keys.
 
 ## Merge instruction
 1. You say **"merge"**, or ask for changes first. A change reopens a fix brief.
 2. On "merge", one short merge-preparation brief (high effort). Its last commit on `claude/intelligent-hypatia-vu8agw` does only this:
-   - the three README lines of review 02 F1;
    - switch on the 6.1 Slides link in `unit6/index.html`, in the same form as 5.5's on the Unit 5 page (`<a href="slides-6-1.html">Slides</a>`);
-   - remove `workshop/artifacts/` and the six screenshots in `workshop/briefs/01b/`.
+   - remove `workshop/artifacts/` and the images in `workshop/briefs/01b/` (six), `02a/` (one) and `02b/` (three).
 
    The orchestrator checks that `main` has not moved (or merges it and re-runs the rebuild check), then pushes.
 3. You merge the branch into `main` through a pull request, which the orchestrator opens only on your word. Nobody but you merges or pushes to `main`.

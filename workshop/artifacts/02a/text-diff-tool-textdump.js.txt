@@ -1,0 +1,20 @@
+// every frame's text: the slide's visible DOM text, aria labels and titles, the canvas texts (painter labels and meta texts), the notes
+process.env.DECK=process.env.DECK||'x';process.env.OUT=process.env.OUT||'/tmp/claude-0/s/698316117653/scratchpad/impl02a/tmpout';
+const {chromium}=require('/opt/node-tools/node_modules/playwright');
+const {instrument}=require('/home/user/texaschemistry/tools/slides-kit/audits/layout');
+const fs=require('fs');
+(async()=>{const deck=process.argv[2],out=process.argv[3];const b=await chromium.launch();
+  const ctx=await b.newContext({viewport:{width:1600,height:900},reducedMotion:'reduce'}),p=await ctx.newPage();
+  await p.addInitScript(instrument);await p.goto('file://'+deck);await p.waitForFunction(()=>window.Deck&&Deck.slides.length>0);await p.waitForTimeout(500);
+  const n=await p.evaluate(()=>Deck.slides.map(S=>S.frames.length));const lines=[];
+  lines.push('frames per slide: '+n.join(' '));
+  lines.push('title: '+await p.evaluate(()=>document.title));
+  for(let s=0;s<n.length;s++)for(let f=0;f<n[s];f++){await p.evaluate(([s,f])=>Deck.go(s,f),[s,f]);await p.waitForTimeout(60);
+    const t=await p.evaluate(([s,f])=>{const S=Deck.slides[s],el=S.el,c=x=>(x||'').replace(/\s+/g,' ').trim();
+      const dom=c(el.innerText.replace(el.querySelector('.notes')?el.querySelector('.notes').innerText:'',''));
+      const aria=[...el.querySelectorAll('[aria-label],[title],[alt]')].concat([el]).map(e=>['aria-label','title','alt'].map(a=>e.getAttribute(a)).filter(Boolean).join(' | ')).filter(Boolean);
+      const canv=[];el.querySelectorAll('.sim[data-sim]').forEach(h=>{const B=h.__boxes;if(B)B.labels.forEach(l=>canv.push(l.text));const m=Deck.sims[h.id]&&Deck.sims[h.id].meta();if(m&&m.texts)m.texts.forEach(x=>canv.push('meta: '+x))});
+      return {dom,aria,canv,note:c(S.frames[f].note||''),aside:f===0?c(el.querySelector('.notes')?el.querySelector('.notes').textContent:''):null}},[s,f]);
+    const cs=process.env.SORTCANVAS?t.canv.filter(x=>!x.startsWith('meta: ')).sort().concat(t.canv.filter(x=>x.startsWith('meta: '))):t.canv;lines.push(`=== slide ${s+1} frame ${f}`,'DOM: '+t.dom,...t.aria.map(a=>'ARIA: '+a),...cs.map(x=>'CANVAS: '+x),'NOTE: '+t.note);if(t.aside!=null)lines.push('ASIDE: '+t.aside)}
+  /* the run-sheet (print) text */
+  fs.writeFileSync(out,lines.join('\n')+'\n');await b.close();console.log(out,lines.length)})();

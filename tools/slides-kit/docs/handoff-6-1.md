@@ -34,7 +34,8 @@ or less, and the atoms rest at every key. Where a straight path would carry a sp
 the screen (a cubic offset per pivot atom, `SCN` `bends`), and the atoms bonded to the pivot move with it as one rigid group. Slide 6's
 move takes 2.85 s and vinegar's 2.4 s (break and form 1.0 s each); slides 17 and 18 go from start to form in one press, three eased
 segments with 0.3 s rests (sodium 3.6 s, magnesium 4.0 s). A press during a regroup does not jump: the motion finishes along its own
-path, rests 0.3 s, then goes on. Under reduced motion every stage is its end state, a scene shows each key without a glide, every model
+path, rests 0.3 s, then goes on. A scene's first frame shows its start key at once, and only Next regroups forward (the teacher's
+remark, fix round 02b). Under reduced motion every stage is its end state, a scene shows each key without a glide, every model
 holds its still view, and Back restores the state exactly.
 
 **The molecules and scenes.** The reading's coordinates (pm) at one scale for the deck, 0.968 px per pm (a hydrogen sphere 60 px
@@ -45,7 +46,7 @@ touch. `sims-61` copies the reading's `MOLS` (NIST CCCBDB and PubChem), `IONS` (
 proves no atom is lost, repeated or changed, and the tally beside a scene never changes. The scenes keep the reading's view [−10°, 14°]
 and four keys (start, break, move, form); only whole particles move, the same at every key (vinegar's Na⁺ +150, +50 pm;
 vinegar's acetic acid 35 pm left and 30 pm up at start and break, so the two reactants stand 60 px or more apart (the teacher's
-remark, fix round 02a; 61.6 px at both keys, 19.4 px before); sodium's two Na
+remark, fix round 02a; 61.6 px at both keys, 19.3 px before); sodium's two Na
 ∓135 pm; mgo's second formula unit +30 pm), so no two particles come within 12 px at any key. Every sphere at every key, every held model
 and every sampled angle of a rocking model shows 85% or more of its disc and all of its symbol, with one named exception (`facts.js`
 `FLOOR_EXC`): acetic acid's acidic H at `vinegar/start` shows 0.788 of its disc with its whole symbol (the overlap is inside the molecule;

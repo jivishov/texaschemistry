@@ -18,6 +18,7 @@
 // 36.04 only on slide 11's check frames, the legend's five entries (item 1); the overlap rule on every regroup and presses during a
 // regroup on the deck itself (items 2 and 3); the one named floor of facts.js FLOOR_EXC (item 5).
 // Brief 02a: acetic acid and HCO₃⁻ 60 px or more apart at vinegar's start and break keys (item 1, facts.js APART).
+// Brief 02b: every Next into a scene shows the scene's own key from the first paint and holds it (item 1, facts.js entryCheck).
 // Run by suite.py (DECK and OUT from the environment).
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path');
 const F=require('./facts');const {uni,PANEL61,eq,parse,eqParse,eqUni,tally,balanced,lowest}=F;
@@ -450,6 +451,19 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   MRP.out.forEach((o,i)=>{const b=F.pressCheck(o);if(o.runs.length!==DP[i].n)b.push(o.runs.length+' runs, not '+DP[i].n);
     presses.push({where:o.name,runs:o.runs.map(r=>r.ms),rests:o.rests,peak:o.peak,keys:o.runs.map(r=>r.first+'/'+r.last),jumps:o.jumps.length,snaps:o.snaps.length,maxStep:o.maxStep,overlap:o.overlap.worst});
     ok(`${o.name} (brief 01c item 3): ${o.runs.length} eased runs of ${o.runs.map(r=>r.ms).join(', ')} ms${o.rests.length?', at rest '+o.rests.join(', ')+' ms between':''}; peak ${o.peak} px/s; at the keys ${o.runs.map(r=>r.first+'/'+r.last).join(', ')} px/s; ${o.jumps.length} jumps, ${o.snaps.length} snaps (largest step ${o.maxStep} px); overlap rule worst excess ${o.overlap.worst} px`,!b.length,b.length?b:o.runs)});
+  /* brief 02b item 1 (the teacher's remark): every Next that enters a scene, from a frame whose stage draws no scene of that name (slides
+     17 and 18) or from the slide before (slides 6 and 11), with motion on: the scene's own key from the first paint, held at 0, 50, 100,
+     200 and 400 ms after the press (facts.js entryCheck) */
+  const EN=[];map.filter(r=>['rxnAtoms','wordsToEq'].includes(r.sim)).forEach(r=>r.stages.forEach((st,f)=>{if(!st||!F.SCENE_STAGE.test(st))return;
+    const pv=f?r.stages[f-1]:null,sc=st.split('/')[0];if(f&&pv&&F.SCENE_STAGE.test(pv)&&pv.split('/')[0]===sc)return;
+    const prev=f?[r.s,f-1]:[r.s-1,null];EN.push({s:r.s,f,host:r.host,stage:st,from:f?pv||'(no stage)':'slide '+r.s,prev})}));
+  const MRE=await F.motionRun(browser,L.DECK,EN.map(g=>({name:`slide ${g.s+1} frame ${g.f} ${g.stage}, Next from ${g.f?'frame '+(g.f-1)+' ('+g.from+')':g.from}`,keep:true,ms:1500,
+    prep:`(()=>{${g.f?`Deck.go(${g.s},${g.f-1})`:`Deck.go(${g.s-1},Deck.slides[${g.s-1}].frames.length-1)`};return ${JSON.stringify(g.host)}})()`,press:`Deck.go(${g.s},${g.f},{dir:1})`,
+    meta:`Deck.sims[${JSON.stringify(g.host)}].meta().scene.key`})));
+  errors.push(...MRE.errors);const entries=[];
+  MRE.out.forEach((o,i)=>{const key=EN[i].stage.split('/')[1],e=F.entryCheck(o,key);entries.push({where:o.name,key,samples:e.samples,runs:o.runs.length,bad:e.bad});
+    ok(`${o.name} (brief 02b item 1), motion on: the ${key} key from the first paint and held, at ${F.ENTRY_AT.join(', ')} ms after the press ${e.samples.map(x=>x.drawn?x.dev+' px':'not drawn').join(', ')} from the key (${F.ENTRY_TOL} px or less); ${o.runs.length} runs of motion`,!e.bad.length,e.bad)});
+  ok(`Next into a scene (brief 02b item 1): ${EN.length} entries checked, ${EN.map(g=>'slide '+(g.s+1)+' frame '+g.f).join(', ')}; slides 17 and 18 among them`,EN.some(g=>g.s===16&&g.stage==='sodium/start')&&EN.some(g=>g.s===17&&g.stage==='mgo/start')&&EN.length>=4,EN.map(g=>g.stage));
   ok(`regrouping presses on the deck: ${GL.map(g=>'slide '+(g.s+1)+' '+g.stage).join(', ')}`,['water/break','water/move','water/form','vinegar/break','vinegar/move','vinegar/form','sodium/form','mgo/form'].every(st=>GL.some(g=>g.stage===st)),GL);
   /* 16. the turning models with motion on, at two moments: they move, spheres 60 px or more, labels 36 px, inside the 12 px margin */
   const turning=placed.filter(p=>(AT[p.sid+':'+p.stage].meta.mols||[]).some(x=>/turn|rock/.test(x.mode)));
@@ -462,7 +476,7 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   ok(`turning stages on the deck: ${turning.map(p=>'slide '+(p.s+1)+' '+p.stage).join(', ')}`,turning.length>=2,turning.length);
   await mo.page.context().close();errors.push(...mo.errors);
   ok('no console errors',!errors.length,errors);
-  L.save('chem61-deck.json',{res,models,scenes:scenesAt,chains,pick:PK,motion,presses,floorExc:EXC,apart:AP,waters:{scene:WD,models:MD}});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
+  L.save('chem61-deck.json',{res,models,scenes:scenesAt,chains,pick:PK,motion,presses,floorExc:EXC,apart:AP,entries,waters:{scene:WD,models:MD}});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   Object.entries(models).forEach(([k,x])=>console.log(`  model ${k} (${x.where}): ${x.mode}, turn ${JSON.stringify(x.turn)}, still view ${JSON.stringify(x.view)}${x.rock?', rock ±'+x.rock.a+'°':''}, ${x.angles} views, spheres ${x.px.join(', ')} px, smallest visible disc ${x.minDisc}, symbol ink ${x.minInk}${x.sym?', mirror '+x.sym.dl+' px '+x.sym.da+'°':''}`));
   WD.filter((w,i)=>WD.findIndex(q=>q.particle===w.particle&&q.where.split(' (')[1]===w.where.split(' (')[1])===i).forEach(w=>console.log(`  water ${w.where} ${w.particle}: ${w.dl} px, ${w.da}°, bisector ${w.tilt}° from straight down`));
   motion.forEach(q=>console.log(`  motion ${q.where} ${q.segment}: longest path ${q.path} px (${q.atom}), ${q.ms} ms (measured ${q.measured}), peak ${q.peak} px/s, at the keys ${q.keys&&q.keys.join(' / ')} px/s, overlap excess ${q.overlap} px`));
