@@ -6,6 +6,7 @@
 // regrouping schedules recomputed from the reported geometry; motionRun samples the regrouping tweens at 60 Hz (brief 01b item 6).
 // Brief 01c: the overlap rule on the sampled frames and the press checks (items 2 and 3); the one named floor exception (item 5); the
 // numbers and terms the deck must not show (item 1: no mole, no molar mass), the molar masses computed here only to name those numbers.
+// Brief 02a: acetic acid's move in the vinegar scene and the two reactants 60 px apart at start and break (APART, apartOf).
 const fs=require('fs'),path=require('path');
 const AM={H:1008,C:12011,N:14007,O:15999,Na:22990,Mg:24305,Al:26982,Cl:35450,K:39098,Cu:63546,Br:79904,Ag:107870};
 const SUB='₀₁₂₃₄₅₆₇₈₉',uni=f=>f.replace(/\d/g,d=>SUB[d]);
@@ -49,9 +50,11 @@ const radius=(k,i)=>{const m=molOf(k),e=m.a[i][0];if(e!=='C')return COV[e];const
 const SCALE=.968,px=r=>Math.round(2*r*SCALE*10)/10;
 /* the deck's scenes: the reading's view, the whole-particle moves report 01 lists, and the rigid turns of brief 01b (Euler degrees about
    x, y, z, about the particle's centroid, before the reading's spin): whole waters turned about their own bisector so the two H mirror,
-   the acetic acid and the acetate turned so their spheres show (items 2 and 5) */
+   the acetic acid and the acetate turned so their spheres show (items 2 and 5). Brief 02a (the teacher's remark, plan item 45): vinegar's
+   acetic acid (r0) 35 pm farther left and 30 pm higher at start and break, so the two reactants stand 60 px or more apart (APART below);
+   Na⁺ (r2, p3) as in report 01 */
 const SCN={water:{view:[-10,14],moves:{},turns:{p0:[-14.2,0,0],p1:[-14.2,0,0]}},
-  vinegar:{view:[-10,14],moves:{r2:[150,50,0],p3:[150,50,0]},turns:{r0:[173.7,-42.7,8.1],p0:[173.7,-42.7,8.1],p1:[-14.2,0,0]},ring:'1.0'},
+  vinegar:{view:[-10,14],moves:{r0:[-35,30,0],r2:[150,50,0],p3:[150,50,0]},turns:{r0:[173.7,-42.7,8.1],p0:[173.7,-42.7,8.1],p1:[-14.2,0,0]},ring:'1.0'},
   sodium:{view:[-10,14],moves:{r0:[-135,0,0],r1:[135,0,0],p0:[-135,0,0],p1:[135,0,0]},turns:{r2:[-14.2,0,0],r3:[14.2,0,0]}},
   mgo:{view:[-10,14],moves:{p2:[0,30,0],p3:[0,30,0]},turns:{},units:[[0,1],[2,3]]}};
 const READING_VIEW=[-10,14];
@@ -91,6 +94,14 @@ function sceneWant(name){const X=RX[name],C=SCN[name],atoms={},start={},form={},
 function gapOf(pos,atoms,parts,view){let min=Infinity,who='';for(let a=0;a<parts.length;a++)for(let b=a+1;b<parts.length;b++)for(const i of parts[a])for(const j of parts[b]){
     const A=proj(pos[i],view),B=proj(pos[j],view),g=Math.hypot(A[0]-B[0],A[1]-B[1])-(atoms[i].pm+atoms[j].pm)*SCALE;if(g<min){min=g;who=i+' / '+j}}return {min:Math.round(min*10)/10,who}}
 const KEYS=['start','break','move','form'];
+/* brief 02a item 1 (the teacher's remark, plan item 45: "two molecules, not one block"), apart from the 12 px particle rule: at vinegar's
+   start key every sphere of acetic acid (reactant r0, atoms "0.x"), and at its break key every sphere of the acetate part (r0 without its
+   acidic H "0.7", which is in transit and keeps the 12 px rule), stands 60 px or more, edge to edge on screen, from every sphere of HCO₃⁻
+   (reactant r1, atoms "1.x"). apartOf recomputes the gap from a scene's reported positions (pm), the Cordero radii and the view */
+const APART={scene:'vinegar',min:60,keys:{start:{a:'0.',b:'1.',not:[]},break:{a:'0.',b:'1.',not:['0.7']}},cite:'brief 02a item 1 (plan item 45)'};
+function apartOf(key,pos){const K=APART.keys[key],W=sceneWant(APART.scene),ids=Object.keys(W.atoms);
+  const A=ids.filter(i=>i.startsWith(K.a)&&!K.not.includes(i)),B=ids.filter(i=>i.startsWith(K.b));
+  return gapOf(pos,W.atoms,[A,B],SCN[APART.scene].view)}
 /* brief 01c item 5 (review 01b F1): the one named exception to the floor of 85% of every sphere's disc and 100% of its symbol's ink.
    Acetic acid's acidic H at vinegar's start key (0.788 of its disc measured in step 01b; no rigid turn or view reaches 0.85, the best is
    0.836) needs 0.78 of its disc and all of its symbol's ink. A list of one entry for that sphere at that key, not a lower floor for the
@@ -360,5 +371,5 @@ const STAGES=[
     if(m.eq!==eqUni(E))e.push('equation '+m.eq);if(!tallyEq(m.tally,T))e.push('tally');if(!m.balanced||!m.lowest)e.push('not balanced in lowest terms');
     if(!/three eased segments/.test(m.glide||''))e.push('glide');if(key==='form')e.push(...scheduleCheck(m.motion,3));return e})),
 ];
-module.exports={FLOOR_EXC,FLOOR,floorOf,floorFails,overlapRule,pressCheck,S8_TOTAL,NO_NUMBERS,NO_TERMS,scheduleCheck,bagCheck,motionRun,motionStats,motionCheck,mirror,molSym,MODEL_TURN,AM,parse,molar,M2,hund,p2,toH,sumOk,eqParse,eqUni,tally,balanced,lowest,uni,MOLS,IONS,RX,radius,px,SCN,READING_VIEW,place,proj,sceneWant,sceneCheck,gapOf,molCheck,
+module.exports={APART,apartOf,FLOOR_EXC,FLOOR,floorOf,floorFails,overlapRule,pressCheck,S8_TOTAL,NO_NUMBERS,NO_TERMS,scheduleCheck,bagCheck,motionRun,motionStats,motionCheck,mirror,molSym,MODEL_TURN,AM,parse,molar,M2,hund,p2,toH,sumOk,eqParse,eqUni,tally,balanced,lowest,uni,MOLS,IONS,RX,radius,px,SCN,READING_VIEW,place,proj,sceneWant,sceneCheck,gapOf,molCheck,
   BAL,change,PANEL61,contrast,STAGES,eq,KEYS};

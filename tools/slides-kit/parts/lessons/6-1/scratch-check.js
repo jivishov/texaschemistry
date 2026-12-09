@@ -14,6 +14,7 @@
 // Brief 01c: no molar mass (item 1: the new mass stages and their facts); the overlap rule on every regrouping tween (item 2); presses
 // during a regroup (item 3: at 0.3, 0.7 and 1.5 s into water break → move, during vinegar start → break, a double press); the one
 // named floor of facts.js FLOOR_EXC (item 5).
+// Brief 02a: acetic acid and HCO₃⁻ 60 px or more apart at vinegar's start and break keys (item 1, facts.js APART).
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/6-1/scratch-check.js
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),F=require('./facts');
 const {PANEL61,contrast,eq}=F;
@@ -49,7 +50,7 @@ const {PANEL61,contrast,eq}=F;
   const scenes=[];
   for(const [sim,stage,fn] of F.STAGES){m=(await at(sim,stage)).meta;const [n,p,i]=fn(m);ok(n,p,i);
     if(m.scene&&!scenes.some(q=>q.stage===sim+':'+stage))scenes.push({stage:sim+':'+stage,scene:m.scene.scene,key:m.scene.key,view:m.scene.view,moves:m.scene.moves,turns:m.scene.turns,size:m.scene.size,gap:m.scene.gap,minDisc:m.scene.minDisc,minInk:m.scene.minInk,
-      shares:m.scene.shares.filter(s=>s.disc<.85||s.ink<1),allShares:m.scene.shares,waters:m.scene.waters,badges:(m.scene.badges||[]).map(b=>b.text)});
+      shares:m.scene.shares.filter(s=>s.disc<.85||s.ink<1),allShares:m.scene.shares,pos:Object.fromEntries(m.scene.atoms.map(a=>[a.name,a.pos])),waters:m.scene.waters,badges:(m.scene.badges||[]).map(b=>b.text)});
     if(m.mols&&!scenes.some(q=>q.stage===sim+':'+stage))m.mols.forEach(x=>scenes.push({stage:sim+':'+stage,model:x.key,mode:x.mode,view:x.view,turn:x.turn,rock:x.rock,angles:x.angles,worst:x.worst,sym:x.sym,minDisc:x.minDisc,minInk:x.minInk,px:x.radiiPx,
       indep:x.key==='H2O'?F.molSym(x):null}))}
   /* brief 01b item 5: every scene key and every model (still view and every sampled view of its motion) */
@@ -58,6 +59,11 @@ const {PANEL61,contrast,eq}=F;
   const exc=F.FLOOR_EXC.map(x=>{const q=scenes.find(r=>r.scene===x.scene&&r.key===x.key),a=q&&q.allShares.find(b=>b.atom===x.atom);return Object.assign({},x,{measured:a?{disc:a.disc,ink:a.ink}:null})});
   ok(`every sphere shows 85% or more of its disc and all of its symbol's ink, at every scene key (${scenes.filter(q=>q.scene).length} stages) and every model's still and sampled views (${scenes.filter(q=>q.model).length} models), but for the one named floor (facts.js FLOOR_EXC, ${F.FLOOR_EXC[0].cite}): ${exc.map(x=>x.scene+' '+x.key+' '+x.atom+' '+(x.measured?x.measured.disc:'?')+' of its disc (floor '+x.disc+'), ink '+(x.measured?x.measured.ink:'?')).join('; ')}; every other sphere: smallest disc ${Math.min(...scenes.map(q=>q.scene?Math.min(...q.allShares.filter(a=>!F.FLOOR_EXC.some(x=>x.scene===q.scene&&x.key===q.key&&x.atom===a.atom)).map(a=>a.disc)):q.minDisc))}, smallest ink ${Math.min(...scenes.map(q=>q.minInk))}`,
     !low.length&&F.FLOOR_EXC.length===1&&exc.every(x=>x.measured&&x.measured.disc>=x.disc&&x.measured.ink>=x.ink),low.map(q=>q.stage+' '+(q.scene?q.scene+' '+q.key+' '+JSON.stringify(F.floorFails(q.scene,q.key,q.allShares)):q.model+' disc '+q.minDisc+' ink '+q.minInk+' '+JSON.stringify(q.worst))));
+  /* brief 02a item 1 (the teacher's remark): the two reactants apart, 60 px or more, at vinegar's start and break keys (facts.js APART,
+     recomputed from the reported positions; separate from the 12 px particle rule) */
+  const AP=Object.keys(F.APART.keys).map(k=>{const q=scenes.find(r=>r.scene===F.APART.scene&&r.key===k);return Object.assign({key:k,stage:q&&q.stage},q?F.apartOf(k,q.pos):{min:null,who:null})});
+  ok(`two molecules, not one block (${F.APART.cite}): acetic acid and HCO₃⁻ ${F.APART.min} px or more apart, edge to edge on screen: at vinegar/start ${AP[0].min} px (${AP[0].who}; the whole acid), at vinegar/break ${AP[1].min} px (${AP[1].who}; the acetate part, the H⁺ in transit keeps the 12 px rule)`,
+    AP.every(a=>a.min!=null&&a.min>=F.APART.min),AP);
   /* brief 01b item 2: every whole water (scene keys from the reported positions; models over the still view and every degree of the rock) */
   const W=[].concat(...scenes.filter(q=>q.scene).map(q=>(q.waters||[]).map(w=>({where:q.stage,particle:w.particle.join(' '),dl:w.dl,da:w.da,tilt:w.tilt})))),
     WM=scenes.filter(q=>q.model==='H2O').map(q=>({where:q.stage,dl:q.indep.dl,da:q.indep.da,tilt:q.indep.tilt,views:q.indep.views,ok:q.indep.ok}));
@@ -143,7 +149,7 @@ const {PANEL61,contrast,eq}=F;
   RR.out.forEach(o=>ok(`${o.name} with reduced motion: one jump to the end state (${o.jumps.map(j=>j.d+' px').join(', ')}), no tween (${o.runs.length} runs)`,o.jumps.length===1&&!o.runs.length,o));
   ok('every stage of section 4 has a scratch slide (69)',list.length===69&&Object.keys(seen).length===69,{slides:list.length,seen:Object.keys(seen).length});
   ok('no console errors',!errors.length,errors);
-  L.save('scratch-check-61.json',{res,floors,scenes,contrast:CT,motion,presses,floorExc:exc,waters:{scene:W,models:WM}});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
+  L.save('scratch-check-61.json',{res,floors,scenes,contrast:CT,motion,presses,floorExc:exc,apart:AP,waters:{scene:W,models:WM}});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   scenes.filter(s=>s.scene).forEach(s=>console.log(`  scene ${s.stage}: ${s.scene} ${s.key}, view ${JSON.stringify(s.view)}, moves ${JSON.stringify(s.moves)}, turns ${JSON.stringify(s.turns)}, ${s.size.join(' × ')} px, smallest gap ${s.gap.min} px (${s.gap.between}), smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}; badges ${s.badges.join(', ')||'none'}`));
   scenes.filter(s=>s.model).forEach(s=>console.log(`  model ${s.stage}: ${s.model} ${s.mode}, turn ${JSON.stringify(s.turn)}, still view ${JSON.stringify(s.view)}${s.rock?', rock ±'+s.rock.a+'°':''}, ${s.angles} views, spheres ${s.px.join('/')} px, smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}${s.sym?', mirror '+s.sym.dl+' px '+s.sym.da+'°':''}`));
   W.forEach(w=>console.log(`  water ${w.where} ${w.particle}: ${w.dl} px, ${w.da}°, bisector ${w.tilt}° from straight down`));

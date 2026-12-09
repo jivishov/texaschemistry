@@ -28,7 +28,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `registry.json` | every built deck: file, head strings, periods, checks, markers, audit settings (fields below) |
 | `build.py` | assembles decks (repo, `--out`, `--scratch`) |
 | `suite.py` | runs a deck's audits and writes logs, JSON, screenshots and sheets outside the repo |
-| `audits/` | `lib.js` (shared helpers) and the audits: walk, back, fonts, keys, readability, print, render3d, extras, timing, supgap, zoom, click, layout (with the overlap check), contact, zoomsheet, xcheck (Unit 4 and Unit 5 blueprint forms), units, cycle |
+| `audits/` | `lib.js` (shared helpers) and the audits: walk, back, fonts, keys, readability, print, render3d, extras, timing, supgap, zoom, click, layout (with the overlap check), contact, zoomsheet, xcheck (Unit 4, Unit 5 and Unit 6 blueprint forms), units, cycle |
 | `split_parts.py` | splits a built deck back into its parts |
 | `docs/handoff-4-1-4-2.md` | the 4.1 and 4.2 handoff (clicker map, animations, limitations) |
 | `docs/handoff-5-1.md` | the 5.1 handoff (clicker map, animations and stages, the Unit 5 color code, limitations, blueprint form) |
@@ -208,7 +208,7 @@ The registry's `blueprint.form` names how `unit<U>/blueprint.html` prints a deck
   registry's `checks` and `periods` and the deck, since a Unit 5 blueprint does not print them.
 - `"unit6"`: read exactly as `"unit5"`, except that the deck line reads "Checkpoint" (the Unit 6 blueprint's singular): "Deck: N slides.
   Checkpoint A to B, predictions revisited C, CER exit ticket D, self-rating E."
-- Both forms: the rate slide's review lines, every "slide N" mention (`mentions`) and the footer cues "slide N: title" of the walk.
+- All forms: the rate slide's review lines, every "slide N" mention (`mentions`) and the footer cues "slide N: title" of the walk.
 
 A dry run reads a Unit 5 or Unit 6 blueprint without a deck and prints the numbers it parsed (exit 1 if something is not found):
 ```sh
@@ -243,7 +243,7 @@ One entry per deck in `decks`:
 | `extras_cfg` | `hash` (a frame with the turning 3D model), `canvas` (its canvas selector), `block` (a block revealed on the next press), `slides` (the slide count) |
 | `budget`, `chem` | paths relative to the kit |
 | `zoom_checks` | optional: path of the lesson's `zoomchecks.js`, relative to the kit |
-| `blueprint` | `section`: the deck's section id in `unit<U>/blueprint.html`; `next`: the id of the section after it; `form`: `"unit4"` (absent means `"unit4"`) or `"unit5"` (xcheck's forms, above); `teks_rows` (form `"unit5"`): each TEKS code of the matrix section → the lesson's objectives in that row, `{"C.8(A)": ["5.1.1", "5.1.2"], "C.8(B)": ["5.1.3", "5.1.4"]}` |
+| `blueprint` | `section`: the deck's section id in `unit<U>/blueprint.html`; `next`: the id of the section after it; `form`: `"unit4"` (absent means `"unit4"`), `"unit5"` or `"unit6"` (xcheck's forms, above); `teks_rows` (forms `"unit5"` and `"unit6"`): each TEKS code of the matrix section → the lesson's objectives in that row, `{"C.8(A)": ["5.1.1", "5.1.2"], "C.8(B)": ["5.1.3", "5.1.4"]}` |
 | `matrix` | the lesson's objectives, as the blueprint's objective rows name them |
 | `mentions` | every "slide N" mention in the deck's notes and text: `"<slide id>:<N>"` → the title of the slide meant |
 | `extra_audits`, `extra_slides` | additional audits (`units`, `cycle`) and the slide range they cover |

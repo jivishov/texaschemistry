@@ -17,6 +17,7 @@
 // Brief 01c: no mole or molar mass in any text, label, title, note or the run-sheet, none of the molar-mass numbers anywhere in the file,
 // 36.04 only on slide 11's check frames, the legend's five entries (item 1); the overlap rule on every regroup and presses during a
 // regroup on the deck itself (items 2 and 3); the one named floor of facts.js FLOOR_EXC (item 5).
+// Brief 02a: acetic acid and HCO₃⁻ 60 px or more apart at vinegar's start and break keys (item 1, facts.js APART).
 // Run by suite.py (DECK and OUT from the environment).
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path');
 const F=require('./facts');const {uni,PANEL61,eq,parse,eqParse,eqUni,tally,balanced,lowest}=F;
@@ -61,7 +62,7 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
     (m.mols||[]).forEach(x=>{const e=F.molCheck(x);if(e.length)bad.push(x.key+': '+e.join('; '));if(!allMods.some(q=>q.key===x.key&&q.mode===x.mode))allMods.push({key:x.key,mode:x.mode,where:key,x});if(!models[x.key])models[x.key]={mode:x.mode,view:x.view,turn:x.turn,rock:x.rock,angles:x.angles,sym:x.sym,minDisc:x.minDisc,minInk:x.minInk,px:x.radiiPx,where:key,full:x}});
     if(m.scene&&!m.scene.placed&&m.room!=='side')bad.push('the scene is not drawn');
     if(m.scene&&m.scene.placed){const e=F.sceneCheck(m.scene,m.scene.scene,m.scene.key);if(e.length)bad.push(m.scene.scene+' '+m.scene.key+': '+e.join('; '));
-      scenesAt.push({key,scene:m.scene.scene,k:m.scene.key,view:m.scene.view,turns:m.scene.turns,waters:m.scene.waters,size:m.scene.size,gap:m.scene.gap.min,minDisc:m.scene.minDisc,minInk:m.scene.minInk,minDiam:m.scene.placed&&m.scene.placed.minDiam,shares:m.scene.shares})}
+      scenesAt.push({key,scene:m.scene.scene,k:m.scene.key,view:m.scene.view,turns:m.scene.turns,waters:m.scene.waters,size:m.scene.size,gap:m.scene.gap.min,minDisc:m.scene.minDisc,minInk:m.scene.minInk,minDiam:m.scene.placed&&m.scene.placed.minDiam,shares:m.scene.shares,pos:Object.fromEntries(m.scene.atoms.map(a=>[a.name,a.pos]))})}
     ok(`${key}: labels 36 px or more (${v.minFont}), shapes 60 px or more (${m.minShape==null?'text only':m.minShape}), nothing cut, 12 px inside the panel (${v.panel.min}), ${v.units} zoom sub-unit(s)${m.fits===undefined||m.fits===null?'':', inside its room'}${(m.mols||[]).length?', the molecules as the reading draws them':''}${m.scene?(m.scene.placed?', the '+m.scene.scene+' scene at '+m.scene.key+' as the reading places it (particles '+m.scene.gap.min+' px apart)':', the side column: equation and tally, no 3D view'):''}${r.sim==='brickToys'?', no number but counts':''}`,!bad.length,bad)}
   const tot=map.reduce((a,r)=>a+r.stages.length,0);
   ok(`frames with an animation: ${frames} of ${tot} frames on the ${map.length} animation slides; the other ${covers.length} (${covers.map(c=>'slide '+c.s+' frame '+c.f).join(', ')}) are prediction or rule covers with the animation hidden`,frames+covers.length===tot&&covers.every(c=>!c.shown)&&frames>=100,covers);
@@ -423,6 +424,12 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   const other=Math.min(...scenesAt.map(x=>Math.min(...(x.shares||[]).filter(a=>!F.FLOOR_EXC.some(e=>e.scene===x.scene&&e.key===x.k&&e.atom===a.atom)).map(a=>a.disc))),...allMods.map(q=>q.x.minDisc));
   ok(`every sphere on the deck shows 85% or more of its disc and all of its symbol (${scenesAt.length} scene frames; ${allMods.map(q=>q.key+' '+q.mode+' over '+q.x.angles+' views').join(', ')}), but for the one named floor of facts.js FLOOR_EXC (${F.FLOOR_EXC[0].cite}): ${EXC.map(x=>x.scene+' '+x.key+' '+x.atom+' '+x.disc+' of its disc (floor '+x.floor+'), ink '+x.ink+', on '+x.frames+' frames').join('; ')}; every other sphere: smallest disc ${other}, ink ${Math.min(...scenesAt.map(x=>x.minInk),...allMods.map(q=>q.x.minInk))}`,
     !LOW.length&&F.FLOOR_EXC.length===1&&EXC.every(x=>x.frames>0&&x.disc>=x.floor&&x.ink>=1),LOW);
+  /* brief 02a item 1 (the teacher's remark): the two reactants apart, 60 px or more, at vinegar's start and break keys on every frame that
+     draws them (facts.js APART, recomputed from the reported positions; separate from the 12 px particle rule) */
+  const AP=Object.keys(F.APART.keys).map(k=>{const at=scenesAt.filter(x=>x.scene===F.APART.scene&&x.k===k).map(x=>Object.assign({where:x.key},F.apartOf(k,x.pos)));
+    return {key:k,frames:at.length,min:at.length?Math.min(...at.map(g=>g.min)):null,who:at.length?at.reduce((a,g)=>g.min<a.min?g:a).who:null,at}});
+  ok(`two molecules, not one block (${F.APART.cite}): acetic acid and HCO₃⁻ ${F.APART.min} px or more apart, edge to edge on screen: at vinegar/start ${AP[0].min} px (${AP[0].who}; the whole acid), at vinegar/break ${AP[1].min} px (${AP[1].who}; the acetate part, the H⁺ in transit keeps the 12 px rule), on ${AP.map(a=>a.frames).join(' and ')} frames`,
+    AP.every(a=>a.frames>0&&a.at.every(g=>g.min>=F.APART.min)),AP);
   /* 20. brief 01b item 6: the presses that regroup atoms on slides 6 and 11 (break, move, form) and the glides of slides 17 and 18,
      pressed on the deck itself (Deck.go to the next frame), each frame sampled at 60 Hz (16 ms under the test's clock) */
   const GL=[];map.filter(r=>['rxnAtoms','wordsToEq'].includes(r.sim)).forEach(r=>r.stages.forEach((st,f)=>{if(!f||!st)return;const pv=r.stages[f-1];
@@ -455,7 +462,7 @@ const chainOk=c=>{const parts=c.split(/ ?= ?/),last=parts[parts.length-1].replac
   ok(`turning stages on the deck: ${turning.map(p=>'slide '+(p.s+1)+' '+p.stage).join(', ')}`,turning.length>=2,turning.length);
   await mo.page.context().close();errors.push(...mo.errors);
   ok('no console errors',!errors.length,errors);
-  L.save('chem61-deck.json',{res,models,scenes:scenesAt,chains,pick:PK,motion,presses,floorExc:EXC,waters:{scene:WD,models:MD}});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
+  L.save('chem61-deck.json',{res,models,scenes:scenesAt,chains,pick:PK,motion,presses,floorExc:EXC,apart:AP,waters:{scene:WD,models:MD}});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   Object.entries(models).forEach(([k,x])=>console.log(`  model ${k} (${x.where}): ${x.mode}, turn ${JSON.stringify(x.turn)}, still view ${JSON.stringify(x.view)}${x.rock?', rock ±'+x.rock.a+'°':''}, ${x.angles} views, spheres ${x.px.join(', ')} px, smallest visible disc ${x.minDisc}, symbol ink ${x.minInk}${x.sym?', mirror '+x.sym.dl+' px '+x.sym.da+'°':''}`));
   WD.filter((w,i)=>WD.findIndex(q=>q.particle===w.particle&&q.where.split(' (')[1]===w.where.split(' (')[1])===i).forEach(w=>console.log(`  water ${w.where} ${w.particle}: ${w.dl} px, ${w.da}°, bisector ${w.tilt}° from straight down`));
   motion.forEach(q=>console.log(`  motion ${q.where} ${q.segment}: longest path ${q.path} px (${q.atom}), ${q.ms} ms (measured ${q.measured}), peak ${q.peak} px/s, at the keys ${q.keys&&q.keys.join(' / ')} px/s, overlap excess ${q.overlap} px`));
