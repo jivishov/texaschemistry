@@ -1,3 +1,3 @@
-turn: implementer
-step: 02c (merge preparation)
-waiting_for: reports/02c-merge-6-1.md (the 6.1 Slides link on unit6/index.html; workshop/artifacts and the brief images removed); then the orchestrator's review, the pull request and the merge on the teacher's word ("merge")
+turn: none
+step: done
+waiting_for: nothing; deck 6.1 merged into main through pull request 7 (https://github.com/jivishov/texaschemistry/pull/7)

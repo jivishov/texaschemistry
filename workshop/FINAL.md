@@ -1,6 +1,8 @@
 # FINAL: Unit 6, Lesson 6.1 deck (Baking soda on a balance)
 
-Workshop on branch `claude/intelligent-hypatia-vu8agw` over `main` (`416ce40`), in-session lean mode, run per `workshop/ORCHESTRATOR.md`. Steps 00 to 01b ran on `claude/funny-wozniak-cgvedj`, which carries the same history (ASSIGNMENT judgment call 7). No pull request yet: it is opened on the teacher's word. Status: **waiting for the teacher's "merge"**. `main` has not moved since the branch started.
+Workshop on branch `claude/intelligent-hypatia-vu8agw` over `main` (`416ce40`), in-session lean mode, run per `workshop/ORCHESTRATOR.md`. Steps 00 to 01b ran on `claude/funny-wozniak-cgvedj`, which carries the same history (ASSIGNMENT judgment call 7). Pull request: https://github.com/jivishov/texaschemistry/pull/7, merged into `main` on the teacher's word ("merge"). Status: **done**.
+
+**Done 2026-12-09.** The teacher said "merge". Brief 02c switched on the 6.1 Slides link on the Unit 6 page and removed `workshop/artifacts/` and the brief images (review 02c). `main` had not moved since the branch started (`416ce40`), so no reconciliation was needed. Pull request 7 was opened and merged on the teacher's word, as in 5.5 (pull request 6).
 
 ## What is on the branch
 - **The deck, `unit6/slides-6-1.html`.**
@@ -27,6 +29,7 @@ Workshop on branch `claude/intelligent-hypatia-vu8agw` over `main` (`416ce40`), 
     - "The three predictions from slide 3 (slide 4 in deck 6.1) are revisited on slide 19 (slide 24 in deck 6.1, slide 20 in deck 6.3)".
 
   md5 `d811fe56328dbed29b2b789fd99a10c6`. The objectives' wording is unchanged.
+- **`unit6/index.html`:** the 6.1 Slides link switched on, in 5.5's form (step 02c). The 6.2 to 6.6 links stay disabled.
 - **`unit6/old-slides/slides-6-1.html`:** the rejected deck, byte for byte (`3fbca194…`, 927,453 bytes). A new `unit6/old-slides/README.md` names it. It was never read.
 - **Kit records.**
   - `tools/slides-kit/registry.json`: the 6.1 entry (built).
@@ -46,8 +49,8 @@ Workshop on branch `claude/intelligent-hypatia-vu8agw` over `main` (`416ce40`), 
   - No shared part, `build.py` or `suite.py` changed.
 - **Workshop record.**
   - `ASSIGNMENT.md`, `lessons/6-1.md`, `plan/6-1.md` (revision 7).
-  - Briefs 01, 01a, 01b (with the teacher's six screenshots), 01c, 01d, 02, 02a (one screenshot) and 02b (one screenshot and two reproduction strips), with their reports and reviews, and `log.md`.
-  - The step artifacts in `artifacts/01` to `/02b`. The final sheets in both themes are in `artifacts/02a/sheets/`. They are removed before the merge and stay in the branch history.
+  - Briefs 01 to 02c, with their reports and reviews, and `log.md`. The images of briefs 01b, 02a and 02b were removed before the merge.
+  - The step artifacts (`artifacts/01` to `/02b`, with the final sheets in both themes in `artifacts/02a/sheets/`) and the brief images were removed in step 02c. They stay in the branch history at `752d75b`.
 
 ## Suite summary
 **The final deck `be282a45…`, both themes:** `suite.py 6 1 --theme both` gives **23 of 23 PASS** (1476.6 s; fonts dark in its own run, PASS).
