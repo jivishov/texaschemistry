@@ -1,9 +1,9 @@
 # Slides kit: parts, builds and audits for the projector decks
 
-Every projector deck of the site (today `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html`, `unit5/slides-5-2.html`, `unit5/slides-5-3.html`, `unit5/slides-5-4.html` and `unit5/slides-5-5.html`) is one standalone HTML page assembled
+Every projector deck of the site (today `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html`, `unit5/slides-5-2.html`, `unit5/slides-5-3.html`, `unit5/slides-5-4.html`, `unit5/slides-5-5.html` and `unit6/slides-6-1.html`) is one standalone HTML page assembled
 from the parts in `parts/` by `build.py`, and audited by `suite.py`. Never hand-edit a built deck: edit a part or a generator, then build.
 `registry.json` lists every built deck and holds all of its deck-specific settings. `docs/handoff-4-1-4-2.md` has the clicker map,
-how the decks run, the animation list and the known limitations; `docs/handoff-5-1.md` has the same for 5.1, `docs/handoff-5-2.md` for 5.2, `docs/handoff-5-3.md` for 5.3, `docs/handoff-5-4.md` for 5.4 and `docs/handoff-5-5.md` for 5.5.
+how the decks run, the animation list and the known limitations; `docs/handoff-5-1.md` has the same for 5.1, `docs/handoff-5-2.md` for 5.2, `docs/handoff-5-3.md` for 5.3, `docs/handoff-5-4.md` for 5.4, `docs/handoff-5-5.md` for 5.5 and `docs/handoff-6-1.md` for 6.1.
 
 No path in the kit is absolute. `build.py` and `suite.py` find the repo root two folders above themselves (`../..`); the audits get
 every path from the environment that `suite.py` sets. If the repo moves, nothing in the kit changes. No absolute path remains:
@@ -24,11 +24,11 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `parts/lessons/<U>-<L>/chem.js` | the lesson's chemistry audit (`meta()` of each placed animation, checked against the reading's data) |
 | `parts/lessons/<U>-<L>/zoomchecks.js` | optional: the teacher's explicit zoom checks for this deck (`module.exports=(rec,{has,cnt})=>[[name, ok], …]`), run by the zoom audit after its two generic checks |
 | `parts/lessons/<U>-<L>/scratch.html` | animation test bench: scratch slides of every stage (never in a repo deck) |
-| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (4.2, 5.1, 5.2, 5.3, 5.4 and 5.5 have one; 4.1's `scratch.html` is hand-written) |
+| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (4.2, 5.1, 5.2, 5.3, 5.4, 5.5 and 6.1 have one; 4.1's `scratch.html` is hand-written) |
 | `registry.json` | every built deck: file, head strings, periods, checks, markers, audit settings (fields below) |
 | `build.py` | assembles decks (repo, `--out`, `--scratch`) |
 | `suite.py` | runs a deck's audits and writes logs, JSON, screenshots and sheets outside the repo |
-| `audits/` | `lib.js` (shared helpers) and the audits: walk, back, fonts, keys, readability, print, render3d, extras, timing, supgap, zoom, click, layout (with the overlap check), contact, zoomsheet, xcheck (Unit 4 and Unit 5 blueprint forms), units, cycle |
+| `audits/` | `lib.js` (shared helpers) and the audits: walk, back, fonts, keys, readability, print, render3d, extras, timing, supgap, zoom, click, layout (with the overlap check), contact, zoomsheet, xcheck (Unit 4, Unit 5 and Unit 6 blueprint forms), units, cycle |
 | `split_parts.py` | splits a built deck back into its parts |
 | `docs/handoff-4-1-4-2.md` | the 4.1 and 4.2 handoff (clicker map, animations, limitations) |
 | `docs/handoff-5-1.md` | the 5.1 handoff (clicker map, animations and stages, the Unit 5 color code, limitations, blueprint form) |
@@ -36,6 +36,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `docs/handoff-5-3.md` | the 5.3 handoff (clicker map, slides by period, animations and stages, the Unit 5 color code and the lesson tokens, the lesson's own checks, limitations, blueprint form) |
 | `docs/handoff-5-4.md` | the 5.4 handoff (timers, animations and stages, the Unit 5 color code with 5.4's additions, slide 13's science, limitations, blueprint form) |
 | `docs/handoff-5-5.md` | the 5.5 handoff (deck facts, timers, animations and stages, the molecules, the bar model, the Unit 5 color code with 5.5's additions, limitations, blueprint form) |
+| `docs/handoff-6-1.md` | the 6.1 handoff (deck facts, timers, animations and stages, the molecules and scenes, the balances, the motion rules, the Unit 6 color code, no moles in 6.1, limitations, blueprint form) |
 
 ## Build
 ```sh
@@ -46,6 +47,7 @@ python3 build.py 5 2                                   # 5.2 -> unit5/slides-5-2
 python3 build.py 5 3                                   # 5.3 -> unit5/slides-5-3.html
 python3 build.py 5 4                                   # 5.4 -> unit5/slides-5-4.html
 python3 build.py 5 5                                   # 5.5 -> unit5/slides-5-5.html
+python3 build.py 6 1                                   # 6.1 -> unit6/slides-6-1.html
 python3 build.py --all                                 # every registered deck
 python3 build.py 4 2 --out /path/outside/deck42.html   # the same deck, written elsewhere
 python3 build.py 4 2 --scratch --out /path/outside/scratch42.html   # the 4.2 animation bench (runs gen_scratch.py first)
@@ -75,6 +77,7 @@ Every new lesson uses `01-head-<U><L>`, `02-runtime`, `02b-shared`, `sims-<U><L>
 `02b-shared`, `sims-53`, `slides-53`, and the CSS marker `css-53` (it has a `css.css`). Lesson 5.4 (built, `unit5/slides-5-4.html`): `01-head-54`, `02-runtime`,
 `02b-shared`, `sims-54`, `slides-54`, and the CSS marker `css-54` (it has a `css.css`).
 Lesson 5.5 (built, `unit5/slides-5-5.html`): `01-head-55`, `02-runtime`, `02b-shared`, `sims-55`, `slides-55`, and the CSS marker `css-55` (it has a `css.css`).
+Lesson 6.1 (built, `unit6/slides-6-1.html`): `01-head-61`, `02-runtime`, `02b-shared`, `sims-61`, `slides-61`, and the CSS marker `css-61` (it has a `css.css`).
 
 ## Test
 Needs Node with Playwright and Chromium (`require('playwright')`, `chromium.launch()`; in a Claude cloud session both are installed:
@@ -203,9 +206,11 @@ The registry's `blueprint.form` names how `unit<U>/blueprint.html` prints a deck
   the code and names "Deck 5.1, slides …" (its objectives cell names the code's objectives; each listed slide carries one of them;
   the listed slides equal the union of the objectives' slides). The check count and the period split are asserted against the
   registry's `checks` and `periods` and the deck, since a Unit 5 blueprint does not print them.
-- Both forms: the rate slide's review lines, every "slide N" mention (`mentions`) and the footer cues "slide N: title" of the walk.
+- `"unit6"`: read exactly as `"unit5"`, except that the deck line reads "Checkpoint" (the Unit 6 blueprint's singular): "Deck: N slides.
+  Checkpoint A to B, predictions revisited C, CER exit ticket D, self-rating E."
+- All forms: the rate slide's review lines, every "slide N" mention (`mentions`) and the footer cues "slide N: title" of the walk.
 
-A dry run reads a Unit 5 blueprint without a deck and prints the numbers it parsed (exit 1 if something is not found):
+A dry run reads a Unit 5 or Unit 6 blueprint without a deck and prints the numbers it parsed (exit 1 if something is not found):
 ```sh
 cd tools/slides-kit
 XCHECK='[{"lesson": "5.1", "blueprint": "../../unit5/blueprint.html", "section": "l51", "next": "l52", "form": "unit5",
@@ -217,6 +222,9 @@ XCHECK='[{"lesson": "5.4", "blueprint": "../../unit5/blueprint.html", "section":
 XCHECK='[{"lesson": "5.5", "blueprint": "../../unit5/blueprint.html", "section": "l55", "next": "case", "form": "unit5",
   "teks_rows": {"C.8(D)": ["5.5.1", "5.5.2", "5.5.3"]}, "objectives": ["5.5.1", "5.5.2", "5.5.3"]}]' \
   node audits/xcheck.js --dry          # the same for 5.5
+XCHECK='[{"lesson": "6.1", "blueprint": "../../unit6/blueprint.html", "section": "l61", "next": "l62", "form": "unit6",
+  "teks_rows": {"C.9(A)": ["6.1.1", "6.1.2", "6.1.3", "6.1.4"]}, "objectives": ["6.1.1", "6.1.2", "6.1.3", "6.1.4"]}]' \
+  node audits/xcheck.js --dry          # the same for 6.1 (the Unit 6 form)
 ```
 
 ## registry.json
@@ -235,7 +243,7 @@ One entry per deck in `decks`:
 | `extras_cfg` | `hash` (a frame with the turning 3D model), `canvas` (its canvas selector), `block` (a block revealed on the next press), `slides` (the slide count) |
 | `budget`, `chem` | paths relative to the kit |
 | `zoom_checks` | optional: path of the lesson's `zoomchecks.js`, relative to the kit |
-| `blueprint` | `section`: the deck's section id in `unit<U>/blueprint.html`; `next`: the id of the section after it; `form`: `"unit4"` (absent means `"unit4"`) or `"unit5"` (xcheck's forms, above); `teks_rows` (form `"unit5"`): each TEKS code of the matrix section → the lesson's objectives in that row, `{"C.8(A)": ["5.1.1", "5.1.2"], "C.8(B)": ["5.1.3", "5.1.4"]}` |
+| `blueprint` | `section`: the deck's section id in `unit<U>/blueprint.html`; `next`: the id of the section after it; `form`: `"unit4"` (absent means `"unit4"`), `"unit5"` or `"unit6"` (xcheck's forms, above); `teks_rows` (forms `"unit5"` and `"unit6"`): each TEKS code of the matrix section → the lesson's objectives in that row, `{"C.8(A)": ["5.1.1", "5.1.2"], "C.8(B)": ["5.1.3", "5.1.4"]}` |
 | `matrix` | the lesson's objectives, as the blueprint's objective rows name them |
 | `mentions` | every "slide N" mention in the deck's notes and text: `"<slide id>:<N>"` → the title of the slide meant |
 | `extra_audits`, `extra_slides` | additional audits (`units`, `cycle`) and the slide range they cover |

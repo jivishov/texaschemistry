@@ -1,3 +1,3 @@
 turn: none
 step: done
-waiting_for: nothing; deck 5.5 merged into main through pull request 6
+waiting_for: nothing; deck 6.1 merged into main through pull request 7 (https://github.com/jivishov/texaschemistry/pull/7)

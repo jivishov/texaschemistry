@@ -1,0 +1,127 @@
+/* ===== Lesson 6.1 deck only (inserted into the shared head at build time); rules copied from parts/lessons/5-1/ and 5-5/css.css where they exist ===== */
+/* the hook's bricks (plan section 3): the CPK colors of hydrogen (white, outlined) and oxygen (red) as lesson tokens, never a quantity color */
+:root{--brick-h:#f4f4f4;--brick-o:#e3332a}
+:root[data-theme="dark"]{--brick-h:#f4f4f4;--brick-o:#e3332a}
+/* dark theme: the shared dark --e is amber-yellow like --warm, so the particle color gets its own violet (as css-51, review 02 F2) */
+:root[data-theme="dark"]{--e:#cc99ff}
+/* wide concept slides (6, 8 to 12, 15 to 18): a band under the picture (.ptrow) with the frame's caption on its first row and, on
+   rows under it, the reaction's status badge and the ion caption; a side column with the cw geometry (691 px, as css-55) on the rule
+   and check frames; the picture reads whichever the frame shows and draws its panel in the room left */
+.t-concept.wide .ptrow.r1{height:84px}.t-concept.wide .ptrow.r2{height:100px}.t-concept.wide .ptrow.r3{height:144px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack{height:auto;justify-items:center}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15}
+/* a charge in the band sits a little lower than the shared .5 em, so it stays inside its 44 px caption line */
+.ptrow sup{top:-.35em}
+.ptrow .srow{display:flex;justify-content:center;align-items:center;gap:28px;min-height:44px}
+.ptrow .srow>.blk:not(.on){display:none}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+/* a status badge (plan section 3 and 7): --muted with an icon, never a quantity color */
+.sbadge{display:inline-flex;align-items:center;gap:12px;margin:0;font-size:34px;line-height:1.1;color:var(--muted);border:3px dashed var(--muted);border-radius:30px;padding:0 18px 0 12px;white-space:nowrap}
+.sbadge svg{width:34px;height:34px;flex:none}
+/* the ion caption outside the canvas (5.5's CAP), 34 px */
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
+/* slide 19 (t-example): the bench 58%, the column 42% (css-55) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+/* the picture with its caption or badge under it (slide 19), css-55 */
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+.leftcol>.srow{display:flex;justify-content:center;align-items:center;min-height:44px;min-width:0}
+.leftcol>.srow .sbadge{white-space:normal;border-radius:22px;max-width:100%;padding:4px 18px 8px 12px}
+/* Unit 6 color code (plan section 3): the legend swatches and the quantity chips (grams --warm, particles --e), css-55 */
+.i-g{background:var(--warm)}.i-n{background:var(--e)}.i-atom{background:#e3332a;color:#ffffff!important}
+.chip.g{color:var(--warm);border-color:var(--warm)}.chip.n{color:var(--e);border-color:var(--e)}
+.f-warm{fill:var(--warm)}.k-warm{stroke:var(--warm)}.k-okm{stroke:var(--ok)}
+.f-warmt{fill:color-mix(in srgb,var(--warm) 14%,var(--card))}.f-acct{fill:color-mix(in srgb,var(--accent) 14%,var(--card))}.f-et{fill:color-mix(in srgb,var(--e) 14%,var(--card))}
+/* the hook's bricks in the icons, outlined in --ink as brickToys draws them */
+.f-brickh{fill:var(--brick-h)}.f-bricko{fill:var(--brick-o)}
+/* a write-frame blank and the punctuation after it never break apart (gapkeep), css-55 */
+.gapk{white-space:nowrap}
+.nw{white-space:nowrap}
+/* a big card over a wide slide's picture area (a prediction, or a rule taught first): the picture's host is hidden on that frame */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+.pcover .ordc .steps li{font-size:44px;line-height:1.2}
+.pcover .diac{display:flex;flex-direction:row;justify-content:flex-start;gap:40px;align-items:center}.pcover .diac svg{width:420px;height:233px;flex:none}.pcover .diac p:not(.tag){font-size:52px;font-weight:700;line-height:1.2}
+.pcover #s17-c1 p{font-size:48px;font-weight:700}
+/* a status badge in the side column may wrap */
+.sidecol .sbadge{white-space:normal;align-self:flex-start;border-radius:22px;padding:2px 18px 6px 12px}
+.sidecol .simcap{text-align:left}
+/* checks in the side column: long stacked options wrap (css-55's slide 8 rule, for every side check) */
+.sidecol .check .opts.col1 .opt{white-space:normal;font-size:36px;line-height:1.15}.sidecol .check .q{font-size:40px}
+/* slide 3: two cards, each with its readings under it; the vinegar badge on a row below */
+.t-launch .trio.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.t-launch .pcard .rd{display:flex;justify-content:center}.t-launch .pcard .rd .enrow{display:flex;align-items:center;gap:18px;margin:6px 0 0}
+.t-launch .pcard .enl{font-size:36px}.t-launch .pcard .chip{font-size:44px}.t-launch .pcard .sbadge{justify-self:center}
+.t-launch .trio:not(.small) .pcard svg{width:240px;height:200px}
+.t-launch .lsafe{display:flex;justify-content:center}
+.t-launch .trio.small .cap{display:none}.t-launch .trio.small .pcard{min-height:0}.t-launch .trio.small .pcard svg{width:150px;height:125px}
+/* slide 7: the symbol cards with their icon; the strip's equation at 40 px, broken only after the arrow */
+.symc{display:flex;align-items:center;gap:20px}.symc svg{width:72px;height:72px;flex:none}.symc p{margin:0}
+.strip .eqline{font-size:40px;font-weight:700;line-height:1.2;margin:0}
+/* slide 10: the history card with its sealed-vessel icon */
+/* slide 19 (t-example): the bench 58%, the column 42% (css-55); each step one paragraph, its key word first */
+.t-example.w58 .stepscard .steps li{display:block;font-size:36px;line-height:1.15}.t-example.w58 .stepscard .steps .k{margin-right:14px}
+.ido .isteps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}.ido .isteps>.blk:not(.on){display:none}.ido .isteps li{font-size:36px;line-height:1.15}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option (css-51) */
+.check .opts:not(.col1){margin-top:28px}
+/* slide 5: ten word cards in groups of four, three and three, each group in two columns (css-55) */
+.wcard{grid-template-columns:100px minmax(0,1fr);padding:6px 16px}.wcard svg{width:100px;height:100px}.wcard .t{font-size:36px}.wcard .es{font-size:34px}.words{gap:10px}
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr))}
+/* a frame of three words: the third card takes the whole second row, so no cell of the grid stays empty */
+.t-words .words>.wcard:nth-child(3):last-child{grid-column:1/-1}
+.t-words .wcard{grid-template-columns:120px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:120px;height:120px}
+.t-words .wcard .t{font-size:44px}.t-words .wcard .es{font-size:36px}.t-words .wcard .m{font-size:40px}
+/* slide 4: each question card fills the row below the prompt (css-51) */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+/* checks in an accumulating column (css-51, css-54) */
+.acc .check .opts.col1 .opt{font-size:40px}.acc .check .q{font-size:40px}
+.acc>.card.check{padding-left:22px;padding-right:22px}.acc .check .opts:not(.col1) .opt{font-size:36px}
+/* slide 13: the summary table fills its row; the thread line and the write step share the row below (css-54) */
+.t-summary.tfill>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.tfill .g3{grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto repeat(3,minmax(0,1fr));align-items:stretch;height:100%}
+.tfill .g3 .rh{align-self:center}.tfill .g3 .cell{display:grid;align-content:center;font-size:34px;padding:6px 8px}
+.tfill .g3 .colh svg{width:110px;height:64px}.tfill .g3 .colh p{font-size:40px}
+.tfill .acc.s3b{gap:12px}.tfill .qrow .frames li{font-size:36px}
+/* slide 14: the warm-up table at 40 px (css-55) */
+.tbl.wu td{font-size:40px;line-height:1.15;padding:10px 20px}.tbl.wu td:first-child{width:58%}
+/* slide 19: the you-do rows stacked, the question over its answer (css-55) */
+.tbl.compact td{padding:4px 18px}.tbl.yd td{font-size:34px;line-height:1.1;padding:2px 14px}
+.tbl.ydstack td{display:block;width:auto!important;border-radius:18px!important;border:2px solid var(--line)!important;padding:6px 16px;line-height:1.05}
+.tbl.ydstack td>span{display:block;max-width:none}.tbl.ydstack .yq{font-weight:700}.tbl.ydstack .ya{color:var(--ok);font-weight:700;margin-top:2px}.tbl.ydstack{border-spacing:0 6px}
+#s19 .qrow{gap:16px}#s19 .qrow .card{padding:10px 20px}#s19 .qrow .card p{font-size:40px}#s19 .timer{font-size:64px;padding:6px 18px 10px}
+/* slide 24: the driving question stays on screen while students write; the exit ticket tighter (css-55) */
+.t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 24px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15}
+/* slide 26: three mission cards (css-55, three columns) */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
+/* slide 3: the badge's own icon at its 34 px, not the card's picture size */
+.t-launch .trio .pcard .sbadge svg{width:34px;height:34px}
+/* slide 7: the strip card over both columns on its frame (the cards are hidden then); one line at 44 px, broken only after the arrow */
+#s07-strip{grid-column:1/-1;grid-row:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:28px 48px}#s07-strip .eqline{font-size:56px;line-height:1.3}#s07-strip .tag{font-size:44px}
+/* slide 7: the intro and the four symbol cards use the full width; from the rule card on, the symbols on the left, the rule and the check on the right */
+#s07-left{grid-row:1;grid-column:1/-1}#s07-left.half{grid-column:1}#s07-right{grid-row:1;grid-column:2}#s07-right:not(.on){display:none}
+/* slide 10: the history card, its icon beside the text under the tag */
+.hist .hrow{display:flex;gap:18px;align-items:center}.hist .hrow svg{width:84px;height:84px;flex:none}.hist .hrow p{margin:0}
+/* slide 3: once the driving question is up, the cards keep a small icon, the badge and the readings; the write row's timer at 64 px */
+.t-launch .trio.small .pcard svg{width:130px;height:108px}.t-launch .trio.small .pcard .chip{font-size:40px}
+#s03 .timer{font-size:64px;padding:6px 18px 10px}
+.t-launch .trio .pcard .sbadge svg{width:34px;height:34px}
+.t-launch .trio.small .pcard>div:first-child{display:flex;justify-content:center;align-items:center;gap:20px}
+.acc>.card.symc.act{flex-direction:row;justify-content:flex-start;align-items:center}
+/* Predict now (slide 4, pick mode; brief 01b item 1, the teacher's remark): the picked option is filled solid --accent with --slide
+   text, its letter badge inverted (--slide fill, --accent letter); while one option of a question is picked the others drop to 0.4;
+   no ✓ or ✗ (Predict now is not graded); the border keeps its width and the shadow is dropped, so the layout does not move. Grade mode
+   (okmk, wrong, right) is the shared style. The shared .opt.picked stays in the head for the other decks. */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
