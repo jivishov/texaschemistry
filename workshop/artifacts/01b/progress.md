@@ -161,3 +161,6 @@ Node: NODE_PATH=/opt/node22/lib/node_modules. Probes/audits need env DECK and OU
 - (18:46) Item 3 DONE. Item 4: deck suite RUNNING: suite.py 6 2 --theme light --out <scratch>/kit-out-62b > <scratch>/suite62b.txt. Artifacts written so far: artifacts/01b/thermite/badge-table.md, moved-particles.md, tools/.
 - (18:55) report DRAFT written: workshop/reports/01b-deck-6-2-thermite.md with PENDING_OTHER_SCENES / PENDING_SUITE / PENDING_REPO markers to fill after the deck suite (chem62-deck.json 'between' for other scenes with frames; suite table; md5s; git status). Deck suite RUNNING (suite62b.txt).
 - (19:08) PENDING_OTHER_SCENES filled from kit-out-62b/6-2/chem62-deck.json (24 of 52 between: halogen s9 K⁺1.0 f0-6, K⁺3.0 f0-6, Br⁻4.0 f0-2, Cl⁻0.1 f3-6; silver s10 Ag⁺0.0 f3-5). chem PASS 301. Suite still running.
+- (19:15) Item 4 DONE: deck suite 16/17 (xcheck the same 14 lines, sorted diff empty vs xfail-01a.txt); chem PASS 301; build --all: eight md5s unchanged; deck 4e7ad758 350206 B 3116 lines.
+  Artifacts DONE (tools/art01b.sh run; plus frames/s18f2-at-rest.jpg, s18f3-at-rest.jpg via tools/rest18.js on the built deck; deck/xcheck-fails-01b.txt, md5-after-build-all.txt). No PNGs.
+  Report DONE: workshop/reports/01b-deck-6-2-thermite.md (no PENDING markers left). Remaining: final message to the coordinator only.

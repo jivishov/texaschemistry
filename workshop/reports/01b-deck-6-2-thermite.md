@@ -134,21 +134,73 @@ The scratch-check on the bench lists the same 14 badge-keys (32 badges at 8 keys
   - zoom: 263 zoomed states, min fill 63%.
   - layout: 92 frames, overlap 0, clipped text 0, 83 of 83 animations instrumented.
 
-PENDING_SUITE
+**Deck suite:** `suite.py 6 2 --theme light --out <scratch>/kit-out-62b`, matrix off. Result: 16 of 17 PASS, 825 s (`artifacts/01b/deck/suite-62b.txt`).
+
+| audit | verdict | line |
+|---|---|---|
+| walk light | PASS | 194 states, max empty 15% (s3f6) |
+| back light | PASS | 194 forward, 194 back |
+| fonts light | PASS | fonts: PASS |
+| keys | PASS | 48 checks |
+| readability | PASS | readability: PASS |
+| print | PASS | stage hidden, 26 slides, 194 frame lines, 16 PDF pages |
+| render3d | PASS | render3d: PASS |
+| extras | PASS | extras: PASS |
+| chem | PASS | chem62 (deck): 301 checks; BADGE_EXC empty; 82 badges on 19 frames meet the one-third rule; 30 thermite badges on s18 f0 to f5 meet (b), smallest margin 12.1 px |
+| timing | PASS | period 1 45.5 min, period 2 45.75 min |
+| supgap | PASS | 186 symbol+charge pairs |
+| zoom light | PASS | 784 zoomed states over 194 frames, min fill 61% |
+| click | PASS | 11 graded checks, 3 Predict-now questions, 55 assertions |
+| layout light | PASS | 194 frames, overlap 0 on 0 frames, clipped text 0 |
+| xcheck | FAIL | 87 of 101 pass, 14 FAIL: the same 14 lines as 01a (`artifacts/01b/deck/xcheck-fails-01b.txt`; sorted, they diff empty against 01a's) |
+| contact light | PASS | 99 + 95 shots |
+| zoomsheet light | PASS | 102 + 9 shots |
+
+**Frames:** the suite's shots of s18 f2 and f3 are taken while the scene still moves, so their badges are faded out, as in 01a. `frames/s18f2-at-rest.jpg` and `s18f3-at-rest.jpg`, from `tools/rest18.js` with reduced motion on the built deck, show those keys with their badges.
 
 **Artifacts** under `workshop/artifacts/01b/`:
 - `deck/`: suite summary, every audit's JSON and txt, `logs/`;
 - `bench/`;
 - `scratch-check/`: the 01b run and the negative run on the 01a build, txt and JSON;
 - `thermite/`: `badge-table.md`, `moved-particles.md`, and thermprobe output for both builds;
-- `frames/s18f0.jpg` to `s18f5.jpg`;
+- `frames/s18f0.jpg` to `s18f5.jpg`, plus `s18f2-at-rest.jpg` and `s18f3-at-rest.jpg`;
+- `deck/xcheck-fails-01b.txt` and `deck/md5-after-build-all.txt`;
 - `sheets/contact-s18.jpg`;
 - `progress.md` and `tools/` (the scratch helpers, at the coordinator's request).
 - There are no PNGs.
 
 ## Repo state
 
-PENDING_REPO
+- **Deck:** `unit6/slides-6-2.html`, md5 4e7ad758f5ae23984035aa8d2b925040, 350206 bytes, 3116 lines. 01a's was 56cce258, 346950 bytes, 3085 lines.
+- **After `build.py --all`,** the eight reference decks, hashed by name, are unchanged:
+
+| deck | md5 |
+|---|---|
+| unit4/slides-4-1.html | ebd342f1ee0e11c47157141cf3b2a59b |
+| unit4/slides-4-2.html | c3fa219a806963f9a66c3baf643153f4 |
+| unit5/slides-5-1.html | f5bdd830591d8d23583af5409ad4dc98 |
+| unit5/slides-5-2.html | 6e65af0fa5ac3dd4cd087b23cb0120f8 |
+| unit5/slides-5-3.html | 44876806ce72dfde1cc9639f00d621d2 |
+| unit5/slides-5-4.html | adb1eab7fade3e6f2f0b30fe42d89e43 |
+| unit5/slides-5-5.html | 4c00c2f2362c353084281678d3145498 |
+| unit6/slides-6-1.html | be282a45170bddce53d8933fc9af9d36 |
+
+- **Git:** HEAD is 7b75180. The orchestrator's WIP snapshots (1dee067, cf2f416, 88092e2, 7b75180) already hold the part files, the deck and the draft report. `git status --short` before this report's final edit:
+
+```
+?? workshop/artifacts/01b/bench/
+?? workshop/artifacts/01b/deck/
+?? workshop/artifacts/01b/frames/
+?? workshop/artifacts/01b/scratch-check/
+?? workshop/artifacts/01b/sheets/
+?? workshop/artifacts/01b/thermite/thermprobe-01a-build.json
+?? workshop/artifacts/01b/thermite/thermprobe-01a-build.txt
+?? workshop/artifacts/01b/thermite/thermprobe-01b-build.json
+?? workshop/artifacts/01b/thermite/thermprobe-01b-build.txt
+?? workshop/artifacts/01b/tools/rest18.js
+```
+
+This report also shows as modified. I made no git state change.
 
 ## Deviations
 
@@ -169,4 +221,5 @@ PENDING_REPO
 
 1. Slide 18 `start`: the raised Al atoms sit at the lower sides of Fe₂O₃, not fully below it as the plan's `thermite` row says. Accept, or rebuild at the sphere floor (k 0.4545, O 60 px) with outward or lower moves only? The bound is about 419.8 px against 429; not built or checked.
 2. "Not between" on the other scenes: halogen and silver have badges between two other spheres at bench keys and on deck frames (listed above). Fix in a later round, or accept for ion lattices?
-3. The upper Al³⁺ badge at `form` sits upper left of its ion, between O²⁻ 4.0 and O²⁻ 2.0. Its (b) margin is 23.5 px; the nearest segment is Fe 0.0–O²⁻ 4.0. Please check frames s18f3 to f5 to confirm it reads as the Al³⁺'s.
+3. The lower Al³⁺ badge at `move` and `form` sits straight under its ion (own gap 14.2 / 24.2 px). It is 15.4 / 12.1 px clear of the Fe–Fe segment, so it sits below the line joining the two Fe atoms, not on it. It is still horizontally between them (s18f2-at-rest, s18f3-at-rest, s18f4). Rule (b) is met. Is that enough for the "Fe 3+ Fe" reading F5 named, or should (b) carry a larger pad for this scene?
+4. The upper Al³⁺ badge at `form` sits upper left of its ion, between O²⁻ 4.0 and O²⁻ 2.0. Its (b) margin is 23.5 px; the nearest segment is Fe 0.0–O²⁻ 4.0. Please check frames s18f3 to f5 to confirm it reads as the Al³⁺'s.

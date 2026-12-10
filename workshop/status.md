@@ -1,10 +1,10 @@
-turn: implementer
-step: 01b
-waiting_for: workshop/reports/01b-deck-6-2-thermite.md (brief 01b: slide 18's thermite badges by moving its Al and Fe atoms; in-session agent, the step 01 agent resumed with its context)
+turn: teacher
+step: 01
+waiting_for: the teacher's remarks on deck 6.2 (accepted in review 01b; deck md5 4e7ad758f5ae23984035aa8d2b925040; sent with contact and zoom sheets and judgment calls 1 to 10 on 2026-12-10)
 
 ## Handoff to a new orchestrator session (another account)
 
-Last updated 2026-12-10, 19:00 UTC, by the orchestrator of session 01Wzg9ae. This account may stop at its usage limit at any moment. Everything below is on the branch, so nothing has to be redone from scratch.
+Last updated 2026-12-10, 19:10 UTC, by the orchestrator of session 01Wzg9ae. This account may stop at its usage limit at any moment. Everything below is on the branch, so nothing has to be redone from scratch.
 
 Start line for the new account:
 
@@ -14,39 +14,28 @@ The mode is in-session and lean. The new orchestrator spawns the implementer its
 
 ### Where the work stands
 
+Deck 6.2 is **accepted** (review 01b, deck md5 4e7ad758f5ae23984035aa8d2b925040, 350206 bytes, 26 slides, 194 frames). It went to the teacher on 2026-12-10 with:
+- the contact sheets and zoom sheets, light theme, made by the 01b suite;
+- judgment calls 1 to 10: calls 1 to 7 are in review 01, call 8 is in review 01a (the teacher confirmed it), and calls 9 and 10 are in review 01b.
+
+The light suite passes 16 of 17 audits. xcheck fails only on the 14 lines that read the blueprint's old 6.2 numbers; step 02 updates them.
+
 **Commits on `workshop/unit6-6-2`, oldest first:**
 
 | commit | what it holds |
 |---|---|
-| 7559e6b | step 01 delivery |
+| 7559e6b | step 01 |
 | 959eaa0 | review 01, plan revision 4, brief 01a |
-| 9dfb254 | 01a delivery, review 01a, brief 01b. This is the last reviewed build: deck md5 56cce258a3c590236fa1612792f4cca3. |
-| b10fea1 | the teacher confirmed judgment call 8 |
-| 1dee067 and any later "WIP snapshot" commits | the implementer's unreviewed 01b work in progress |
+| 9dfb254 | 01a delivery, review 01a, brief 01b |
+| b10fea1 | the teacher confirmed call 8 |
+| 1dee067 to 7b75180 | WIP snapshots of 01b |
+| the commit after them | 01b delivery and review 01b |
 
-**Accepted in 01a:**
-- the readability gate (plan revision 4);
-- slide 17's beakers;
-- the badge rule (one third, edge to edge);
-- the wording, with every revision 4 line checked in the deck.
-
-**Open:** only F5 (review 01a). On slide 18's thermite scene, the lower Fe³⁺'s "3+" sits between the two neutral Al atoms at `start`, and the lower Al³⁺'s "3+" sits between the two neutral Fe atoms at `move` and `form`. Brief 01b fixes this by moving those Al and Fe atoms (thermite only) and adds a "not between" assertion. `BADGE_EXC` must end empty.
-
-**Running when this account stopped:** the in-session implementer on brief 01b. It ends with this session. Its progress notes are mirrored in `workshop/artifacts/01b/progress.md`; its scratch folder does not carry over.
-
-At 18:47 UTC, according to those notes:
-- Items 1 to 3 of brief 01b were done:
-  - the moves, with Al at `start` and `break` at pm (∓385, −212) and Fe at `move` and `form` at pm (∓385, −250);
-  - all 15 thermite badges passing (a) and (b);
-  - the negative run on the 01a build failing as it should;
-  - the break→move bends re-tuned;
-  - the bench.
-- The deck was rebuilt, and the light suite (item 4) was running.
-- A draft report was in `workshop/reports/01b-deck-6-2-thermite.md`, written at 18:55, with three placeholders to fill once the suite finished: PENDING_OTHER_SCENES, PENDING_SUITE and PENDING_REPO. The rebuilt deck's md5 was then 4e7ad758f5ae23984035aa8d2b925040. The deviations and open questions are already written; open question 1 is that the Al atoms sit at the lower sides of Fe₂O₃, not fully below it. The moved-particle list and the badge table are in `workshop/artifacts/01b/thermite/`, and the implementer's helper scripts are in `workshop/artifacts/01b/tools/`.
-
-If the report has no PENDING marker left, go to step 3. If it is not, the implementer only needs to finish item 4 and the report.
+Nothing is running. If the teacher's remarks arrive in a new session, continue from step 5 below.
 
 ### How to continue
+
+Steps 1 to 4 were done on 2026-12-10 and stay here as the record. Continue at step 5.
 
 1. `git pull`. If `workshop/reports/01b-deck-6-2-thermite.md` exists, go to step 3.
 2. Otherwise, spawn the implementer (Opus 5.5, high effort) with brief 01b and these notes:
@@ -71,7 +60,7 @@ If the report has no PENDING marker left, go to step 3. If it is not, the implem
       - calls 1 to 7 were reported on 2026-12-10, and the teacher has not objected so far.
    3. Also list plan judgment calls 1 to 16 (plan section 6), which the teacher confirmed in revision 3.
    4. Set `turn: teacher`, `step: 01`, `waiting_for: the teacher's remarks on deck 6.2`.
-5. **After the teacher answers:** write one fix brief per remark ("Teacher review rounds"), or, on the teacher's go, brief 02 (ORCHESTRATOR "last brief"). Brief 02 covers:
+5. **After the teacher answers** (fix rounds run at high effort; to regenerate the sheets, run `suite.py 6 2 --theme light --out <scratch>/s --only contact,zoomsheet`): write one fix brief per remark ("Teacher review rounds"), or, on the teacher's go, brief 02 (ORCHESTRATOR "last brief"). Brief 02 covers:
    - the blueprint numbers, including the 14 xcheck lines that read the old 6.2 numbers;
    - the dark theme;
    - the zoom matrix;
