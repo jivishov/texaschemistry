@@ -1,6 +1,6 @@
-turn: teacher
-step: 01
-waiting_for: the teacher's remarks on deck 6.2 (accepted in review 01b; deck md5 4e7ad758f5ae23984035aa8d2b925040; sent with contact and zoom sheets and judgment calls 1 to 10 on 2026-12-10)
+turn: implementer
+step: 02
+waiting_for: workshop/reports/02-final-6-2.md (brief 02: blueprint numbers, dark theme, zoom matrix, final suites, README, handoff-6-2; in-session agent, extra-high effort; progress notes in workshop/artifacts/02/progress.md)
 
 ## Handoff to a new orchestrator session (another account)
 
