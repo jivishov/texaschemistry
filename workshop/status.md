@@ -1,3 +1,3 @@
 turn: implementer
-step: 01
-waiting_for: workshop/reports/01-deck-6-2.md (brief 01: the 6.2 animations and deck; in-session agent, extra-high effort). The first run was stopped at the teacher's request before it changed any file in the repository; start brief 01 again from Build 0.
+step: 01a
+waiting_for: workshop/reports/01a-deck-6-2-fix.md (brief 01a: the readability gate by plan revision 4, slide 17's beakers, slide 18's badge; in-session agent, the step 01 agent resumed with its context)
