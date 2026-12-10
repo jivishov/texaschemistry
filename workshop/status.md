@@ -1,3 +1,3 @@
-turn: none
-step: done
-waiting_for: nothing; deck 6.1 merged into main through pull request 7 (https://github.com/jivishov/texaschemistry/pull/7)
+turn: orchestrator
+step: 00
+waiting_for: workshop/plan/6-2.md and workshop/lessons/6-2.md (the orchestrator writes them; then the teacher confirms the plan)
