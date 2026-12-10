@@ -4,7 +4,7 @@ waiting_for: workshop/reports/01b-deck-6-2-thermite.md (brief 01b: slide 18's th
 
 ## Handoff to a new orchestrator session (another account)
 
-Last updated 2026-12-10, 18:50 UTC, by the orchestrator of session 01Wzg9ae. This account may stop at its usage limit at any moment. Everything below is on the branch, so nothing has to be redone from scratch.
+Last updated 2026-12-10, 19:00 UTC, by the orchestrator of session 01Wzg9ae. This account may stop at its usage limit at any moment. Everything below is on the branch, so nothing has to be redone from scratch.
 
 Start line for the new account:
 
@@ -42,9 +42,9 @@ At 18:47 UTC, according to those notes:
   - the break→move bends re-tuned;
   - the bench.
 - The deck was rebuilt, and the light suite (item 4) was running.
-- A draft report was in `workshop/reports/01b-deck-6-2-thermite.md`. The moved-particle list and the badge table are in `workshop/artifacts/01b/thermite/`, and the implementer's helper scripts are in `workshop/artifacts/01b/tools/`.
+- A draft report was in `workshop/reports/01b-deck-6-2-thermite.md`, written at 18:55, with three placeholders to fill once the suite finished: PENDING_OTHER_SCENES, PENDING_SUITE and PENDING_REPO. The rebuilt deck's md5 was then 4e7ad758f5ae23984035aa8d2b925040. The deviations and open questions are already written; open question 1 is that the Al atoms sit at the lower sides of Fe₂O₃, not fully below it. The moved-particle list and the badge table are in `workshop/artifacts/01b/thermite/`, and the implementer's helper scripts are in `workshop/artifacts/01b/tools/`.
 
-If the report is complete (it ends with the suite table, the md5s, deviations and open questions), go to step 3. If it is not, the implementer only needs to finish item 4 and the report.
+If the report has no PENDING marker left, go to step 3. If it is not, the implementer only needs to finish item 4 and the report.
 
 ### How to continue
 

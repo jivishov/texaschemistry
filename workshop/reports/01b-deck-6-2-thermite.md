@@ -106,7 +106,23 @@ Full table with badge centres: `artifacts/01b/thermite/badge-table.md`. Own and 
 
 ### (b) on the other scenes (reported, not fixed)
 
-PENDING_OTHER_SCENES
+On the deck, chem.js measured 52 badges of the other scenes, on slides 9 and 10, frames 0 to 6. 24 of them sit between two other spheres. The margin is in px, with the pair that gives it.
+
+| scene (slide) | badge | frames between | margin (pair) |
+|---|---|---|---|
+| halogen (9) | K⁺ (1.0) | f0 to f6 (start, break, move, form) | −11.5 (2.0–3.0 at start and break; 0.0–3.0 at move and form) |
+| halogen (9) | K⁺ (3.0) | f0 to f6 | −4.5 (1.0–4.0 at start and break; 0.1–1.0 at move and form) |
+| halogen (9) | Br⁻ (4.0) | f0 to f2 (start, break) | −18.1 at start, −12 at break (0.0–3.0) |
+| halogen (9) | Cl⁻ (0.1) | f3 to f6 (move, form) | −0.2 at move, −6.9 at form (2.0–3.0) |
+| silver (10) | Ag⁺ (0.0) | f3 to f5 (move, form) | −14.2 at move, −14 at form (1.1–2.0) |
+
+The other 28 pass:
+- halogen Br⁻ (2.0): f0 to f2, 74.9 px or more;
+- halogen Cl⁻ (0.0): f3 to f6, 68.7 px or more;
+- silver Ag⁺ (0.0): f0 to f2, 35.4 px;
+- silver NO₃⁻, Na⁺ and Cl⁻: every frame, 38.5 px or more.
+
+The scratch-check on the bench lists the same 14 badge-keys (32 badges at 8 keys). Full lists: `artifacts/01b/deck/chem62-deck.json` (`between`) and the scratch-check output.
 
 ## Verification
 
