@@ -1,15 +1,16 @@
-turn: implementer
+turn: teacher
 step: 02
-waiting_for: workshop/reports/02-final-6-2.md (brief 02: blueprint numbers, dark theme, zoom matrix, final suites, README, handoff-6-2; in-session agent, extra-high effort; progress notes in workshop/artifacts/02/progress.md)
+waiting_for: the teacher's "merge" (or remarks) on deck 6.2 as summed up in workshop/FINAL.md; deck md5 59b0fc7137194a6bd1c377c33cd8e496, blueprint md5 e69164dd83dd08e3280c3bd0331f4919; step 02 accepted in review 02
 
 ## Handoff to a new orchestrator session (another account)
 
-**Update, 2026-12-10, session 01Wzg9ag (the teacher's first account):** the teacher answered the deck with "go. I'll check later." (no remarks). Brief 02 (`workshop/briefs/02-final-6-2.md`, commit 6f1320d) is out, and the implementer runs it in session at extra-high effort. To continue in a new session:
-1. `git pull`. If `workshop/reports/02-final-6-2.md` exists, review step 02 (ORCHESTRATOR "Reviews"; brief 02's Verify list), write `workshop/reviews/02-final-6-2.md` and `workshop/FINAL.md` (ORCHESTRATOR "Last step and the end"; the 6.1 workshop's `FINAL.md` at 6990424 is the model), commit the implementer's files with the record, push, and set `turn: teacher`.
-2. Otherwise, spawn the implementer (Opus 5.5, extra-high effort) with brief 02. It reads `workshop/artifacts/02/progress.md` if it exists and continues from there; its scratch folder is the new session's own scratchpad plus `/impl02`.
-3. Before writing FINAL.md, check the blueprint: md5 `e69164dd83dd08e3280c3bd0331f4919` (63048 bytes), `git diff --numstat` `7	7`, xcheck 103 of 103 (run here on a scratch copy with exactly those seven changes).
+**Current, 2026-12-10, session 01Wzg9ag:** step 02 is accepted (review 02) and `workshop/FINAL.md` is written. Nothing is running. When the teacher answers:
+1. **"merge":** write a short merge brief 02a (high effort). It switches on the 6.2 Slides link in `unit6/index.html` in 6.1's form, removes `workshop/artifacts/` (no brief images in this workshop), and changes nothing else. Then review it, check that `main` has not moved from `6990424` (else merge `main` and re-run the rebuild check), commit, push, and open the pull request to `main` only on the teacher's word. The teacher merges.
+2. **Remarks:** one fix brief per remark (ORCHESTRATOR "Teacher review rounds"). To regenerate sheets, run `suite.py 6 2 --theme light --out <scratch>/s --only walk,zoom,contact,zoomsheet`; the sheets need the walk and zoom outputs.
 
-The rest of this handoff describes step 01 and stays as the record.
+### Earlier handoff (step 01; kept as the record)
+
+
 
 Last updated 2026-12-10, 19:10 UTC, by the orchestrator of session 01Wzg9ae. This account may stop at its usage limit at any moment. Everything below is on the branch, so nothing has to be redone from scratch.
 
