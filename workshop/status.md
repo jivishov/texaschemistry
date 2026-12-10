@@ -1,3 +1,3 @@
 turn: implementer
-step: 01a
-waiting_for: workshop/reports/01a-deck-6-2-fix.md (brief 01a: the readability gate by plan revision 4, slide 17's beakers, slide 18's badge; in-session agent, the step 01 agent resumed with its context)
+step: 01b
+waiting_for: workshop/reports/01b-deck-6-2-thermite.md (brief 01b: slide 18's thermite badges by moving its Al and Fe atoms; in-session agent, the step 01 agent resumed with its context)

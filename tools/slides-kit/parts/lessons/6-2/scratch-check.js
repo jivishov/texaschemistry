@@ -1,5 +1,5 @@
 // Lesson 6.2 bench check (brief 01, A4): opens the scratch deck (build.py 6 2 --scratch), visits every stage of the six animations
-// (80 stages, plan section 4) and asserts every meta() fact of section 4, recomputed independently in facts.js: every equation,
+// (81 stages, plan section 4; brief 01a adds thermite/eqs) and asserts every meta() fact of section 4, recomputed independently in facts.js: every equation,
 // coefficient, tally row and mark recomputed from the formulas; lowest terms where claimed; every scene's coordinates against the
 // reading's entries plus the reported moves and turns; the atom map with no atom lost, repeated or changed; every sphere's radius in pm
 // and its diameter in px (60 or more) at its scene's scale; the 12 px gaps at every key and the 60 px gaps at start and form; the visible
@@ -18,7 +18,7 @@ const {contrast,eq}=F;
   const list=await page.evaluate(()=>Deck.slides.map((S,i)=>{const h=S.el.querySelector('.sim[data-sim]');return {i,id:S.id,sim:h.dataset.sim,host:h.id,stage:S.frames[0].stage[0].s,nf:S.frames.length,title:S.el.dataset.title}}));
   const seen={},floors=[];
   const visit=(x,f)=>page.evaluate(([i,id,f])=>{Deck.go(i,f||0);const m=Deck.sims[id],B=m.host.__boxes||{labels:[],shapes:[]};
-      const U=(m.units&&m.units()||[]);return {meta:m.meta(),minFont:m.minFont,out:m.outText,units:U.length,unitLabels:U.map(u=>u.label||''),labels:B.labels.map(l=>l.text),panel:window.__panel62(id)}},[x.i,x.host,f]);
+      const U=(m.units&&m.units()||[]);return {meta:m.meta(),minFont:m.minFont,out:m.outText,units:U.length,unitLabels:U.map(u=>u.label||''),labels:B.labels.map(l=>l.text),discs:B.shapes.filter(q=>q.kind==='badge').map(q=>q.disc),panel:window.__panel62(id)}},[x.i,x.host,f]);
   const at=async(sim,stage,f)=>{const x=list.find(r=>r.sim===sim&&r.stage===stage);if(!x)return {meta:{missing:true}};seen[sim+':'+stage]=1;return visit(x,f)};
   /* every stage in every room the deck gives it: floors, sub-units, the edge, the 12 px panel margin, the room */
   for(const r of list)for(let f=0;f<r.nf;f++){const v=await visit(r,f),m=v.meta,key=r.title.replace('Bench: ','')+(f?' (frame '+f+')':'');seen[r.sim+':'+r.stage]=1;
@@ -42,6 +42,16 @@ const {contrast,eq}=F;
     !low.length&&exc.every(x=>x.measured&&x.measured.disc>=x.disc&&x.measured.ink>=x.ink),low.map(q=>q.scene+' '+q.key+' '+JSON.stringify(F.floorFails(q.scene,q.key,q.shares))));
   const W=[].concat(...scenes.map(q=>(q.waters||[]).map(w=>({where:q.scene+' '+q.key,particle:w.particle.join(' '),dl:w.dl,da:w.da}))));
   ok(`every whole water mirrored about its bisector (2 px, 2°): ${W.length} waters (largest ${Math.max(0,...W.map(w=>w.dl))} px, ${Math.max(0,...W.map(w=>w.da))}°)`,W.length>=4&&W.every(w=>w.dl<=2&&w.da<=2),W);
+  /* brief 01a item 4: every charge badge at every scene key reads as its own particle's: its gap to its own particle's nearest sphere at
+     most one third of its gap to any other sphere (badge discs as painted, spheres by facts.js's projection of the reported positions),
+     but for the named exceptions of facts.js BADGE_EXC (each at or under its measured ratio). Thermite's break key is its start key
+     (the press from start to move passes it; the same positions give the same badges) */
+  const BG=[];
+  for(const r of list.filter(r=>r.sim==='rxnTypes')){const v=await visit(r,0),sc=v.meta.scene;if(!sc||!(sc.badges||[]).length)continue;
+    F.badgeGaps(sc,v.discs).forEach(b=>BG.push(Object.assign({scene:sc.scene,key:sc.key,stage:r.stage,drawn:v.discs.length,want:sc.badges.length},b)))}
+  const bgBad=F.badgeRuleFails(BG).concat(BG.filter(b=>b.drawn!==b.want).map(b=>b.stage+': '+b.drawn+' badges drawn, '+b.want+' reported'));
+  ok(`every charge badge at every scene key reads as its own particle's (${BG.length} badges at ${new Set(BG.map(b=>b.stage)).size} keys): its gap to its own particle at most one third of its gap to any other sphere (largest ratio met ${Math.max(...BG.filter(b=>b.pass).map(b=>b.ratio))}); named exceptions (facts.js BADGE_EXC, badges only cannot meet it): ${F.BADGE_EXC.map(e=>e.scene+' '+e.key+' '+e.badge+' '+(BG.find(b=>b.scene===e.scene&&b.key===e.key&&b.id===e.badge)||{}).ratio+' (ceiling '+e.ratio+', '+e.frames+')').join('; ')}`,
+    !bgBad.length&&BG.length>=40,bgBad);
   /* the scales: the deck's 0.968 where the scene fits, else the largest that fits, never below the floor (smallest sphere 60 px) */
   const SC=['hcl','h2o2','methane','halogen','silver','thermite'].map(n=>{const q=scenes.filter(r=>r.scene===n),dia=[].concat(...q.map(r=>r.px.map(s=>+s.split(' ')[1])));
     return {scene:n,scale:F.SCN[n].k,smallest:Math.min(...dia),floor:Math.round(60/(2*Math.min(...Object.values(F.sceneWant(n).atoms).map(a=>Math.min(a.pm0,a.pm3||a.pm0))))*1000)/1000,sizes:q.map(r=>r.key+' '+r.size.join(' × '))}});
@@ -106,7 +116,7 @@ const {contrast,eq}=F;
       glides.push(g)}}
   const moving=glides.filter(g=>g.moments.length),good=m=>!m.hits.length&&m.panel!=null&&m.panel>=12&&m.font>=36&&m.out===0;
   moving.forEach(g=>ok(`${g.sim} ${g.from} → ${g.to} with motion on (${g.ms} ms), at ${g.moments.map(m=>m.at).join(', ')} ms: overlaps by the layout audit's rule ${g.moments.map(m=>m.hits.length).join(', ')} (${g.moments.reduce((b,m)=>b+m.labels+m.shapes,0)} canvas boxes), closest to the panel's border ${Math.min(...g.moments.map(m=>m.panel))} px, smallest label ${Math.min(...g.moments.map(m=>m.font))} px, text cut ${g.moments.reduce((b,m)=>b+m.out,0)}`,g.moments.every(good),g.moments.filter(m=>!good(m))));
-  ok(`every stage change with motion on measured: ${moving.length} tweens of ${glides.length} stage changes (${glides.filter(g=>!g.moments.length).map(g=>g.from+' → '+g.to).join(', ')} at once: a scene's first key, or keys that coincide)`,glides.length===74&&moving.length>=60,glides.map(g=>g.from+' → '+g.to+' '+g.ms));
+  ok(`every stage change with motion on measured: ${moving.length} tweens of ${glides.length} stage changes (${glides.filter(g=>!g.moments.length).map(g=>g.from+' → '+g.to).join(', ')} at once: a scene's first key, or keys that coincide)`,glides.length===75&&moving.length>=60,glides.map(g=>g.from+' → '+g.to+' '+g.ms));
   await mo.page.context().close();errors.push(...mo.errors);
   /* the regroups sampled at 60 Hz (each animation frame, 16 ms apart under the test's clock) */
   const prep=(st,from)=>`(()=>{const x=Deck.slides.map((S,i)=>({i,h:S.el.querySelector('.sim[data-sim]'),s:S.frames[0].stage[0].s})).find(r=>r.s===${JSON.stringify(st)});Deck.go(x.i,0);
@@ -140,10 +150,11 @@ const {contrast,eq}=F;
     ok(`${o.name}: the key from the first paint, held (${e.samples.map(s=>s.t+' ms '+s.dev+' px').join(', ')}), no motion`,!e.bad.length,e.bad)});
   RR.out.forEach(o=>ok(`${o.name} with reduced motion: one jump to the end state (${o.jumps.map(j=>j.d+' px').join(', ')}), no tween (${o.runs.length} runs)`,o.jumps.length===1&&!o.runs.length,o));
   const stages=Object.keys(seen);
-  ok(`every stage of section 4 has a scratch slide (80 stages; ${list.length} slides, a stage the deck shows in a room of another template on its own slide too)`,stages.length===80&&F.STAGES.length===80&&new Set(list.map(r=>r.sim+':'+r.stage)).size===80,{slides:list.length,stages:stages.length});
+  ok(`every stage of section 4 has a scratch slide (81 stages; ${list.length} slides, a stage the deck shows in a room of another template on its own slide too)`,stages.length===81&&F.STAGES.length===81&&new Set(list.map(r=>r.sim+':'+r.stage)).size===81,{slides:list.length,stages:stages.length});
   ok('no console errors',!errors.length,errors);
-  L.save('scratch-check-62.json',{res,glides,floors,scenes,scales:SC,contrast:CT,motion,presses,entries,floorExc:exc,waters:W,classifier:CL});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
+  L.save('scratch-check-62.json',{res,badgeGaps:BG,glides,floors,scenes,scales:SC,contrast:CT,motion,presses,entries,floorExc:exc,waters:W,classifier:CL});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   scenes.forEach(s=>console.log(`  scene ${s.scene} ${s.key}: scale ${s.scale}, moves ${JSON.stringify(s.moves)}, turns ${JSON.stringify(s.turns)}, ${s.size.join(' × ')} px, spheres ${s.px.join(', ')} px, smallest gap ${s.gap.min} px (${s.gap.between})${s.gap60?', 60 px rule '+s.gap60.min:''}, smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}; badges ${s.badges.join(', ')||'none'}; charge ${s.charge&&s.charge.join('/')}`));
+  BG.forEach(b=>console.log(`  badge ${b.stage} ${b.id}: own gap ${b.own} px, nearest other sphere ${b.other} px (${b.nearest}), ratio ${b.ratio}${b.pass?'':' (over one third)'}`));
   W.forEach(w=>console.log(`  water ${w.where} ${w.particle}: ${w.dl} px, ${w.da}°`));
   motion.forEach(q=>console.log(`  motion ${q.stage} ${q.segment}: longest path ${q.path} px (${q.atom})${q.curved?', curved ('+q.bends.map(b=>b.pivot).join(', ')+')':''}, ${q.ms} ms (measured ${q.measuredMs}), peak ${q.peak} px/s, at the keys ${q.key&&q.key.join(' / ')} px/s, overlap excess ${q.overlap} px`));
   presses.forEach(q=>console.log(`  press ${q.name}: runs ${q.runs.join(', ')} ms (plan ${q.plan&&q.plan.join('; ')}), rests ${q.rests.join(', ')} ms, peak ${q.peak} px/s, jumps ${q.jumps}, snaps ${q.snaps}, overlap excess ${q.overlap} px`));

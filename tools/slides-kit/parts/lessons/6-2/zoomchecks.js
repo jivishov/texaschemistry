@@ -27,11 +27,12 @@ module.exports=(rec,{has,cnt})=>{
   ['slide 19: the steps card, the I do card and the we do cards are units',rg(0,5).every(f=>kind(19,f,'card','s19-steps'))&&rg(1,5).every(f=>kind(19,f,'card','s19-i'))&&kind(19,6,'card','s19-w')&&kind(19,7,'card','s19-w2')],
   ['the scenes (slides 7 to 11, 18): the 3D view on every key, the equation line and the tally on the form key',
     [7,8,9,10,11].every(s=>all(s,rg(0,3),['the 3D view'])&&all(s,[4],['the 3D view','the equation','the tally']))&&all(18,rg(0,2),['the 3D view'])&&all(18,[3],['the 3D view','the equation','the tally'])
-    &&all(7,[5,6,7],['the 3D view'])&&all(8,[5,6],['the 3D view'])&&all(9,[5,6],['the 3D view'])&&all(10,[5],['the 3D view'])&&all(11,[5,6],['the 3D view'])&&all(18,rg(4,7),['the 3D view'])],
-  ['the scenes\' equation lines on their check frames (slides 7, 8, 9, 10), the products (10, 11) and the tally where the answer shows it (8)',
-    all(7,[8,9],['the equation'])&&all(8,rg(7,10),['the equation'])&&all(8,rg(8,10),['the tally'])&&all(9,[7,8],['the equation'])&&all(10,rg(6,8),['the products','the equation'])&&all(11,rg(7,9),['the products'])],
-  ['each chip row of the scenes: slide 11\'s two burners (too little oxygen, CO, plenty of oxygen, no color, no smell) on the answer frames',
-    all(11,[8,9],['too little oxygen','plenty of oxygen','no color, no smell'])&&[8,9].every(f=>cnt(11,f,r=>r.kind==='part'&&r.label==='CO, carbon monoxide'&&r.fill>=.6)===2)],
+    &&all(7,[5,6,7],['the 3D view'])&&all(8,[5,6],['the 3D view'])&&all(9,[5,6],['the 3D view'])&&all(10,[5],['the 3D view'])&&all(11,[5,6],['the 3D view'])&&all(18,rg(4,5),['the 3D view'])],
+  ['the scenes\' equation lines on their check frames (slides 7, 8, 9, 10, 18; slides 10 and 18 show the equation alone, brief 01a), the products (11) and the tally where the answer shows it (8)',
+    all(7,[8,9],['the equation'])&&all(8,rg(7,10),['the equation'])&&all(8,rg(8,10),['the tally'])&&all(9,[7,8],['the equation'])&&all(10,rg(6,8),['the equation'])&&all(18,[6,7],['the equation'])
+    &&rg(6,8).every(f=>!has(10,f,r=>r.kind==='part'&&r.label==='the 3D view'))&&[6,7].every(f=>!has(18,f,r=>r.kind==='part'&&r.label==='the 3D view'))&&all(11,rg(7,9),['the products'])],
+  ['each chip row of the scenes: slide 11\'s two pictures (too little oxygen, CO, plenty of oxygen, no color, no smell) and the canvas badge (No class activity makes CO.) on the answer frames',
+    all(11,[8,9],['too little oxygen','plenty of oxygen','no color, no smell','the status badge'])&&[8,9].every(f=>cnt(11,f,r=>r.kind==='part'&&r.label==='CO, carbon monoxide'&&r.fill>=.6)===2)],
   ['the hook (slide 2): the floor with its dancers and the count line on every frame',rg(0,7).every(f=>part(2,f,'the floor and the dancers')&&has(2,f,r=>r.kind==='part'&&/alone|pair/.test(r.label)&&r.fill>=.6))],
   ['each beaker with its labels is a unit (slide 17: zinc from frame 0, copper from frame 3), and the status badge',all(17,rg(0,4),['the zinc beaker','the status badge'])&&all(17,[3,4],['the copper beaker'])],
   ['the weld drawing with its labels, its chip (molten iron) and its badge (slide 3 frames 0 to 4, slide 18 frames 8 and 9)',

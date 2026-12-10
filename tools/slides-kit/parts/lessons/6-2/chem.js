@@ -34,7 +34,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     const out=[];Deck.slides.forEach((S,s)=>{const hosts=[...S.el.querySelectorAll('.sim[data-sim]')],ck=document.getElementById(S.id+'-check');
       S.frames.forEach((fr,f)=>{Deck.go(s,f);const body=S.el.querySelector('.body'),muted=hex(getComputedStyle(document.documentElement).getPropertyValue('--muted').trim());
         const H=hosts.map(h=>{const m=Deck.sims[h.id],shown=vis(h),st=m.get?m.get():null;if(!shown)return {id:h.id,sim:h.dataset.sim,shown,stage:st};
-          const B=m.host.__boxes||{labels:[],shapes:[]},me=m.meta();return {id:h.id,sim:h.dataset.sim,shown,stage:st,meta:me,minFont:m.minFont,out:m.outText,units:(m.units&&m.units()||[]).map(u=>u.label||''),
+          const B=m.host.__boxes||{labels:[],shapes:[]},me=m.meta();return {id:h.id,sim:h.dataset.sim,shown,stage:st,meta:me,minFont:m.minFont,out:m.outText,units:(m.units&&m.units()||[]).map(u=>u.label||''),discs:B.shapes.filter(q=>q.kind==='badge').map(q=>q.disc),
             labels:B.labels.map(l=>l.text),texts:me.texts||[],panel:window.__panel62(h.id)}});
         const badges=[...S.el.querySelectorAll('.sbadge')].filter(vis).map(b=>({t:b.textContent.replace(/\s+/g,' ').trim(),muted:hex(getComputedStyle(b).color)===muted,icon:!!b.querySelector('svg'),dashed:getComputedStyle(b).borderTopStyle==='dashed'||getComputedStyle(b).outlineStyle==='dashed',px:parseFloat(getComputedStyle(b).fontSize)}));
         const caps=[...body.querySelectorAll('p,span,div')].filter(e=>e.children.length===0&&e.textContent.trim()==='Atom colors show the element, not the charge.'&&vis(e)).map(e=>({px:parseFloat(getComputedStyle(e).fontSize),inCanvas:!!e.closest('canvas')}));
@@ -59,7 +59,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
       if(v.out)bad.push(v.out+' texts cut');if(!(v.panel.min!=null&&v.panel.min>=12))bad.push('margin '+v.panel.min+' px '+(v.panel.worst||''));if(!(v.units.length>=1))bad.push('no sub-unit');
       if(m.fits!==true)bad.push('outside its room '+JSON.stringify(m.room));
       if(m.scene&&m.scene.placed){const e=F.sceneCheck(m.scene,m.scene.scene,m.scene.key);if(e.length)bad.push(m.scene.scene+' '+m.scene.key+': '+e.join('; '));
-        scenesAt.push({key,scene:m.scene.scene,k:m.scene.key,scale:m.scene.scale,px:m.scene.atoms.map(a=>a.px),shares:m.scene.shares,waters:m.scene.waters,size:m.scene.size,gap:m.scene.gap,minDisc:m.scene.minDisc,minInk:m.scene.minInk,charge:m.charge})}
+        scenesAt.push({key,sc:m.scene,discs:v.discs,scene:m.scene.scene,k:m.scene.key,scale:m.scene.scale,px:m.scene.atoms.map(a=>a.px),shares:m.scene.shares,waters:m.scene.waters,size:m.scene.size,gap:m.scene.gap,minDisc:m.scene.minDisc,minInk:m.scene.minInk,charge:m.charge})}
       if(!AT[x.sid+':'+v.id+':'+v.stage])AT[x.sid+':'+v.id+':'+v.stage]={x,v};
       ok(`${key}: labels 36 px or more (${v.minFont}), shapes 60 px or more (${m.minShape==null?'text only':m.minShape}), nothing cut, 12 px inside the panel (${v.panel.min}), ${v.units.length} zoom sub-unit(s), inside its room (${m.room})${m.scene&&m.scene.placed?', the '+m.scene.scene+' scene at its '+m.scene.key+' key as the reading places it':''}`,!bad.length,bad)}}
   const tot=FR.filter(x=>x.hosts.length).length;
@@ -70,13 +70,19 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   for(const {x,v} of placed){const rows=F.STAGES.filter(([sim,st])=>sim===v.sim&&st===v.stage);rows.forEach(([,,fn])=>{const [n,pass,i]=fn(v.meta);ok(`slide ${x.s+1} frame ${x.f}: ${n}`,pass,i)});
     if(!rows.length)ok(`slide ${x.s+1}: ${v.sim} ${v.stage} is a stage of section 4`,false)}
   const unplaced=F.STAGES.filter(([sim,st])=>!placed.some(p=>p.v.sim===sim&&p.v.stage===st)).map(([sim,st])=>sim+' '+st);
-  ok(`placed stages: ${placed.length} instances of ${new Set(placed.map(p=>p.v.sim+' '+p.v.stage)).size} of the ${F.STAGES.length} stages of section 4 (ethanol/skeleton on slides 15 and 19); not placed: ${unplaced.join(', ')||'none'}`,!unplaced.length&&F.STAGES.length===80,unplaced);
+  ok(`placed stages: ${placed.length} instances of ${new Set(placed.map(p=>p.v.sim+' '+p.v.stage)).size} of the ${F.STAGES.length} stages of section 4 (ethanol/skeleton on slides 15 and 19); not placed: ${unplaced.join(', ')||'none'}`,!unplaced.length&&F.STAGES.length===81,unplaced);
   /* 3. the scenes over the deck: floors, waters, one scale per scene, the CO model */
   const low=scenesAt.filter(q=>F.floorFails(q.scene,q.k,q.shares).length).map(q=>q.key+' '+JSON.stringify(F.floorFails(q.scene,q.k,q.shares)));
   const EXC=F.FLOOR_EXC.map(e=>{const at=scenesAt.filter(q=>q.scene===e.scene&&q.k===e.key).map(q=>(q.shares||[]).find(a=>a.atom===e.atom)).filter(Boolean);
     return {scene:e.scene,key:e.key,atom:e.atom,floor:e.disc,frames:at.length,disc:at.length?Math.min(...at.map(a=>a.disc)):null,ink:at.length?Math.min(...at.map(a=>a.ink)):null}});
   ok(`every sphere on the deck shows 85% or more of its disc and all of its symbol on every scene frame (${scenesAt.length}), but for the named floor of facts.js FLOOR_EXC (${EXC.map(e=>e.scene+' '+e.key+' '+e.atom+' '+e.disc+' of its disc, floor '+e.floor+', on '+e.frames+' frames').join('; ')})`,
     !low.length&&EXC.every(e=>e.frames>0&&e.disc>=e.floor&&e.ink>=1),low);
+  /* brief 01a item 4: every charge badge on every scene frame reads as its own particle's (facts.js badgeGaps: its gap to its own particle at
+     most one third of its gap to any other sphere), but for the named exceptions of facts.js BADGE_EXC at or under their ratios */
+  const BGD=[].concat(...scenesAt.map(q=>F.badgeGaps(q.sc,q.discs).map(b=>Object.assign({at:q.key,scene:q.scene,key:q.k,drawn:q.discs.length,want:(q.sc.badges||[]).length},b))));
+  const bgBad=F.badgeRuleFails(BGD).concat(BGD.filter(b=>b.drawn!==b.want).map(b=>b.at+': '+b.drawn+' badges drawn, '+b.want+' reported'));
+  ok(`every charge badge on every scene frame (${BGD.length} badges on ${new Set(BGD.map(b=>b.at)).size} frames) reads as its own particle's: its gap to its own particle at most one third of its gap to any other sphere, but for facts.js BADGE_EXC (${F.BADGE_EXC.map(e=>e.scene+' '+e.key+' '+e.badge+' at or under '+e.ratio+', '+e.frames).join('; ')})`,
+    !bgBad.length&&BGD.length>=40,bgBad);
   const WD=[].concat(...scenesAt.map(q=>(q.waters||[]).map(w=>({where:q.key,particle:w.particle.join(' '),dl:w.dl,da:w.da}))));
   ok(`every whole water on the deck mirrored about its bisector (2 px, 2°): ${WD.length} waters on ${new Set(WD.map(w=>w.where)).size} frames (largest ${Math.max(0,...WD.map(w=>w.dl))} px, ${Math.max(0,...WD.map(w=>w.da))}°)`,WD.length>=6&&WD.every(w=>w.dl<=2&&w.da<=2),WD.filter(w=>w.dl>2||w.da>2));
   const co=placed.find(p=>p.v.stage==='co/answer'),COM=co&&co.v.meta.co&&co.v.meta.co.model;
@@ -97,7 +103,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     ['s13','CH4 + 2O2 -> CO2 + 2H2O','combustion',/Combustion fuel \+ O₂ → CO₂ \+ H₂O CH₄ \+ 2O₂ → CO₂ \+ 2H₂O/],['s14','2Mg + O2 -> 2MgO','synthesis',/What type is 2Mg \+ O₂ → 2MgO\? Why\? Synthesis: two reactants make one product\./],
     ['s15','C3H8 + 5O2 -> 3CO2 + 4H2O','combustion',/Propane burns: C₃H₈ \+ O₂ → CO₂ \+ H₂O\./],['s16','2Al + 3CuO -> Al2O3 + 3Cu','single replacement',/Thermite can also use copper\(II\) oxide\./],
     ['s17','Zn + CuSO4 -> ZnSO4 + Cu','single replacement',/Zn \+ CuSO₄ → ZnSO₄ \+ Cu: zinc replaces copper\./],['s18','Fe2O3 + 2Al -> Al2O3 + 2Fe','single replacement',/So Al takes iron's place: single replacement\..*It is not combustion: no fuel reacts with O₂\./],
-    ['s19','C2H5OH + 3O2 -> 2CO2 + 3H2O','combustion',/Ethanol burns, so this is combustion\./],['s19','2KClO3 -> 2KCl + 3O2','decomposition',/KClO₃ → KCl \+ O₂: one reactant, so decomposition\./],
+    ['s19','C2H5OH + 3O2 -> 2CO2 + 3H2O','combustion',/Ethanol burns: combustion\./],['s19','2KClO3 -> 2KCl + 3O2','decomposition',/KClO₃ → KCl \+ O₂: one reactant, so decomposition\./],
     ['s19','2Na + 2H2O -> 2NaOH + H2','single replacement',/Single replacement: 2Na \+ 2H₂O → 2NaOH \+ H₂/],['s19','Mg + 2HCl -> MgCl2 + H2','single replacement',/Yes, Mg is above H₂: Mg \+ 2HCl → MgCl₂ \+ H₂/],
     ['s21','Fe2O3 + 2Al -> Al2O3 + 2Fe','single replacement',/So thermite is single replacement\./],['s24','Fe2O3 + 2Al -> Al2O3 + 2Fe','single replacement',/The thermite reaction is a single replacement because aluminum takes iron's place\./]];
   const TY=TYPED.map(([sid,e,t,re])=>({sid,eq:uniEq(e),want:t,got:typeOf(e),seen:re.test(DT[sidx(sid)])}));
@@ -113,9 +119,9 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   /* 5. the activity series: every "will it react" claim on the deck against the reading's table; the series card */
   const CLAIMS=[['Zn','Cu',true,'s17',/Zn \+ CuSO₄ → ZnSO₄ \+ Cu: zinc replaces copper\./],['Cu','Zn',false,'s17',/Nothing happens\. The wire stays copper-colored\./],['Cu','Zn',false,'s24',/Copper is below zinc, so it cannot replace it\./],
     ['Fe','Cu',true,'s17',/Iron is above copper in the series\./],['Ag','Cu',false,'s17',/Silver is below copper, so it cannot replace it\./],['Au','Cu',false,'s17',/Gold is at the bottom\. It replaces no other metal\./],
-    ['Mg','H2',true,'s19',/Yes, Mg is above H₂/],['Ag','H2',false,'s23',/Silver is below hydrogen in the activity series\. Only metals above hydrogen replace it in an acid\. So no reaction happens\./],
-    ['Zn','H2',true,'s09',/Zinc fizzes in hydrochloric acid\. The bubbles are hydrogen/],['Al','Fe',true,'s18',/Al is above Fe in the series\. So Al takes iron's place/],['Fe','Al',false,'s18',/A metal replaces only a metal below it\. So it runs one way\./],
-    ['Al','Fe',true,'s24',/aluminum is above iron, so it can replace it/]];
+    ['Mg','H2',true,'s19',/Yes, Mg is above H₂/],['Ag','H2',false,'s23',/Silver is below hydrogen in the series\. Only metals above hydrogen replace it in acid\. So no reaction happens\./],
+    ['Zn','H2',true,'s09',/Zinc fizzes in hydrochloric acid\. The bubbles are hydrogen/],['Al','Fe',true,'s18',/Al is above Fe in the series\. So Al takes iron's place/],['Fe','Al',false,'s18',/A metal replaces only metals below it\./],
+    ['Al','Fe',true,'s24',/aluminum is above iron\. So it can replace iron\./]];
   const CL=CLAIMS.map(([a,b,w,sid,re])=>({claim:a+(w?' replaces ':' does not replace ')+b,sid,series:above(a,b),seen:re.test(DT[sidx(sid)])}));
   ok(`every "will it react" claim agrees with the reading's series (${CL.map(c=>c.claim+' (slide '+sn(c.sid)+')').join('; ')}); Au is last`,CL.every((c,i)=>c.series===CLAIMS[i][2]&&c.seen)&&F.SER[F.SER.length-1]==='Au',CL.filter((c,i)=>c.series!==CLAIMS[i][2]||!c.seen));
   const SV=await page.evaluate(()=>({rows:[...document.querySelectorAll('#s17-tbl tr')].map(r=>[...r.querySelectorAll('.mt')].map(e=>e.textContent)),hr:[...document.querySelectorAll('#s17-tbl tr')].map(r=>r.classList.contains('hrule')),
@@ -134,16 +140,16 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   ok(`every equation printed on the slides parses (${EQS.length} distinct) and is balanced in lowest terms, or is one of the ${SKEL.length} skeletons the deck balances (${SKEL.map(uniEq).join('; ')}), each unbalanced`,
     EQS.length>=25&&EQS.every(x=>!x.err&&(x.skel?x.bal===false:x.bal&&x.low))&&SKEL.every(s=>EQS.some(x=>x.a===s)),EQS.filter(x=>x.err||(x.skel?x.bal!==false:!(x.bal&&x.low))));
   /* every printed tally and sum, recounted */
-  const TL=[['s15','C₃H₈ + 5O₂ → 3CO₂ + 4H₂O','C 3 and 3, H 8 and 8, O 10 and 10.'],['s19','C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O','C 2 and 2, H 6 and 6, O 7 and 7.']];
-  const tl=([sid,e,txt])=>{const T=tally(asc(e),['C','H','O']);return T.map(r=>r.s+' '+r.l+' and '+r.r).join(', ')+'.'===txt&&DT[sidx(sid)].includes(txt)};
+  const TL=[['s15','C₃H₈ + 5O₂ → 3CO₂ + 4H₂O','C 3 and 3, H 8 and 8, O 10 and 10.'],['s19','C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O','C 2, H 6, O 7 on each side.']];
+  const tl=([sid,e,txt])=>{const T=tally(asc(e),['C','H','O']);return (/on each side/.test(txt)?T.every(r=>r.l===r.r)&&T.map(r=>r.s+' '+r.l).join(', ')+' on each side.':T.map(r=>r.s+' '+r.l+' and '+r.r).join(', ')+'.')===txt&&DT[sidx(sid)].includes(txt)};
   const YD=[['2Na + 2H2O -> 2NaOH + H2',['Na','H','O']],['Mg + 2HCl -> MgCl2 + H2',['Mg','H','Cl']],['CaCl2 + Na2CO3 -> CaCO3 + 2NaCl',['Ca','Cl','Na','C','O']]];
   const ydt=YD.map(([e,o])=>uniEq(e)+' · '+tally(e,o).map(r=>r.s+' '+r.l+' | '+r.r).join(', '));
-  ok(`the printed tallies recounted: slide 15 "C 3 and 3, H 8 and 8, O 10 and 10."; slide 19 "C 2 and 2, H 6 and 6, O 7 and 7." and the you-do answers (${ydt.join('; ')}); slide 16's answer "Al 2, Cu 3 and O 3 on each side"; slide 8's "Ca 1 | 1, C 1 | 1, O 3 | 3" (notes)`,
+  ok(`the printed tallies recounted: slide 15 "C 3 and 3, H 8 and 8, O 10 and 10."; slide 19 "C 2, H 6, O 7 on each side." and the you-do answers (${ydt.join('; ')}); slide 16's answer "Al 2, Cu 3 and O 3 on each side"; slide 8's "Ca 1 | 1, C 1 | 1, O 3 | 3" (notes)`,
     TL.every(tl)&&ydt.every(t=>DT[18].includes(t))&&YD.every(([e])=>balanced(e)&&lowest(e))&&eq(tally('2Al + 3CuO -> Al2O3 + 3Cu',['Al','Cu','O']).map(r=>[r.l,r.r]),[[2,2],[3,3],[3,3]])&&DT[15].includes('Al 2, Cu 3 and O 3 on each side')
     &&eq(tally('CaCO3 -> CaO + CO2',['Ca','C','O']).map(r=>[r.l,r.r]),[[1,1],[1,1],[3,3]])&&notesOf(7).includes('Ca 1 | 1, C 1 | 1, O 3 | 3'),{TL:TL.map(tl),ydt});
   const O15=parse('CO2').O*3+parse('H2O').O*4,O19=parse('CO2').O*2+parse('H2O').O*3;
-  ok(`the printed sums recomputed: slide 15 "O: 3 × 2 + 4 × 1 = 10" (${O15}, so 5O₂); slide 19 "O: 4 + 3 = 7. Ethanol has 1, so write 3O₂." (${O19}; 7 − 1 = 6 = 3 × 2); slide 19 "O: 3 and 2 make 6" (2KClO₃: 6, 3O₂: 6)`,
-    O15===10&&O15===5*2&&DT[14].includes('O: 3 × 2 + 4 × 1 = 10 on the right. Write 5O₂.')&&O19===7&&O19-parse('C2H5OH').O===3*2&&DT[18].includes('O: 4 + 3 = 7. Ethanol has 1, so write 3O₂.')
+  ok(`the printed sums recomputed: slide 15 "O: 3 × 2 + 4 × 1 = 10" (${O15}, so 5O₂); slide 19 "O: 4 + 3 = 7, so write 3O₂." (${O19}; ethanol's 1 O: 7 − 1 = 6 = 3 × 2); slide 19 "O: 3 and 2 make 6" (2KClO₃: 6, 3O₂: 6)`,
+    O15===10&&O15===5*2&&DT[14].includes('O: 3 × 2 + 4 × 1 = 10 on the right. Write 5O₂.')&&O19===7&&O19-parse('C2H5OH').O===3*2&&DT[18].includes('O: 4 + 3 = 7, so write 3O₂.')
     &&2*parse('KClO3').O===6&&3*parse('O2').O===6&&DT[18].includes('O: 3 and 2 make 6. Write 2KClO₃, 2KCl and 3O₂.'));
   /* 7. the hook: the counts in its chips (STAGES rows above) and no number on the slide but none */
   const s2=await page.evaluate(()=>{const c=document.getElementById('s02').cloneNode(true);c.querySelectorAll('.notes,script,svg').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ')});
@@ -174,13 +180,13 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     's07-check':["What type of reaction is N₂ + 3H₂ → 2NH₃?",["Synthesis","Decomposition","Single replacement"],["Right. Two reactants, one product.","Decomposition has one reactant. This one has two.","No element takes another's place. Two elements combine."],"A. Two reactants combine into one product.","row"],
     's08-check':["Heating limestone: CaCO₃ → CaO + CO₂. What type of reaction is it?",["Synthesis","Combustion","Decomposition"],["Synthesis makes one product. Here one reactant gives two.","No fuel burns in oxygen. Heat alone breaks it apart.","Right. One reactant, two simpler products."],"C. One reactant gives two simpler products.","row"],
     's09-check':["In 2Na + 2H₂O → 2NaOH + H₂, which element is replaced?",["Hydrogen","Sodium","Oxygen"],["Right. Hydrogen is set free as H₂.","Sodium does the replacing. It starts alone and ends in NaOH.","Oxygen stays in the OH group. Hydrogen ends up alone."],"A. Sodium takes one H's place in each water. H₂ is set free.","row"],
-    's10-check':["Two clear solutions mix, and a cloudy white solid forms. How do you know it is a product?",["Every double replacement makes a solid.","You see it form, and the equation marks it (s).","The products of a reaction are always solids."],["Many pairs of solutions make no solid. Unit 8 says which.","Right. A solid is seen, or marked (s).","Products can be solids, liquids, gases or dissolved."],"B. Evidence, or an (s) in the equation, shows a solid product.","col"],
-    's11-check':["In the 2021 Texas freeze, generators run indoors poisoned people. Why?",["Complete combustion makes carbon monoxide.","Generators make CO only when they are cold.","With too little oxygen, the fuel made carbon monoxide."],["Complete combustion makes only CO₂ and H₂O.","The cause is too little oxygen, not the cold.","Right. Indoors, the oxygen runs low."],"C. Too little O₂: some carbon ends up in CO.","col"],
+    's10-check':["How do you know the solid is a product?",["All double replacements make solids.","It is seen forming and marked (s).","Products are always solids."],["Many pairs of solutions make no solid. Unit 8 says which.","Right. A solid is seen, or marked (s).","Products can be solids, liquids, gases or dissolved."],"B. You see it, or (s) marks it.","col"],
+    's11-check':["In the 2021 Texas freeze, indoor generators made carbon monoxide. Why?",["Complete combustion makes it.","Cold generators make it.","The fuel had too little oxygen."],["Complete combustion makes only CO₂ and H₂O.","The cause is too little oxygen, not the cold.","Right. Indoors, the oxygen runs low."],"C. Too little O₂: some carbon ends in CO.","col"],
     's12-check':["Which reaction is combustion?",["C₃H₈ + 5O₂ → 3CO₂ + 4H₂O","2H₂O₂ → 2H₂O + O₂","Zn + 2HCl → ZnCl₂ + H₂"],["Right. Fuel and O₂ in, CO₂ and H₂O out.","One reactant breaks apart: decomposition.","Zinc replaces hydrogen: single replacement."],"A. A fuel burns in O₂, giving CO₂ and H₂O.","col"],
-    's15-check':["C₂H₅OH + O₂ → CO₂ + H₂O: in the fixed order, which element goes last?",["Carbon","Oxygen","Hydrogen"],["Carbon comes first, as an element other than H and O.","Right. One coefficient on O₂ finishes the job.","Hydrogen comes second, before oxygen."],"B. O₂ holds only oxygen, so it goes last.","row"],
+    's15-check':["Balancing C₂H₅OH + O₂ → CO₂ + H₂O: which element goes last?",["Carbon","Oxygen","Hydrogen"],["Carbon comes first, as an element other than H and O.","Right. One coefficient on O₂ finishes the job.","Hydrogen comes second, before oxygen."],"B. O₂ holds only oxygen, so it goes last.","row"],
     's16-check':["Thermite can also use copper(II) oxide. Which coefficients balance Al + CuO → Al₂O₃ + Cu?",["2, 1, 1, 1","1, 3, 1, 3","2, 3, 1, 3"],["Count O: Al₂O₃ needs 3, so write 3CuO.","Count Al: Al₂O₃ holds 2 Al, so write 2Al.","Right. Al 2 = 2, Cu 3 = 3, O 3 = 3."],"C. 2Al + 3CuO → Al₂O₃ + 3Cu: Al 2, Cu 3 and O 3 on each side.","row"],
     's17-check':["Which metal can replace copper in copper(II) sulfate?",["Iron","Silver","Gold"],["Right. Fe is above Cu, so it replaces it.","Silver is below copper, so it cannot replace it.","Gold is at the bottom. It replaces no other metal."],"A. Iron is above copper in the series.","row"],
-    's18-check':["Why can Al take O from Fe₂O₃, but Fe cannot take it from Al₂O₃?",["Iron is heavier than aluminum.","Aluminum is above iron in the activity series.","Iron oxide melts at a lower temperature."],["Mass does not decide replacement. The series does.","Right. Al is above Fe, so it runs one way.","The heat comes from the reaction. The series decides the direction."],"B. A metal replaces only a metal below it. So it runs one way.","col"]};
+    's18-check':["Al takes O from iron(III) oxide. Why not the reverse?",["Iron is heavier.","Al is above Fe in the series.","Iron oxide melts more easily."],["Being heavier does not decide it. The series does.","Right. Al is above Fe, so it runs one way.","The heat comes from the reaction. The series decides the direction."],"B. A metal replaces only metals below it.","col"]};
   const RIGHT={s06:'B',s07:'A',s08:'C',s09:'A',s10:'B',s11:'C',s12:'A',s15:'B',s16:'C',s17:'A',s18:'B'};
   const CQbad=Object.entries(PLAN).filter(([id,[q,o,fb,a,lay]])=>{const c=CQ.find(x=>x.id===id);return !c||c.q!==q||!eq(c.opts,o)||(fb&&!eq(c.fb,fb))||(a&&c.ans!==a)||c.lay!==lay||!eq(c.letters,['A','B','C'])}).map(([id])=>id);
   const fbw=CQ.filter(c=>/-check$/.test(c.id)).every(c=>c.fb.every(f=>f.split(/(?<=[.?!])\s+/).every(s=>s.split(/\s+/).length<=14)));
@@ -193,12 +199,12 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     s07:['s1/eq','s1/ans',/reactant|product|synthesis/i,/synthesis|Two reactants combine/i,/Two reactants combine into one product/],
     s08:['lime/eq','lime/tally',/reactant|product|Atoms/,/decomposition|One reactant gives/i,/One reactant gives two simpler products/],
     s09:['sodium/eq','sodium/ans',/takes H's place|set free/,/takes one H's place|set free/,/takes one H's place|H₂ is set free/],
-    s10:['silver/eqs','silver/solid',/^solid$/,/Evidence, or an \(s\)/,/Evidence, or an \(s\)/],
-    s11:['co/subject','co/answer',/monoxide|too little|no color/i,/Too little O₂|No class activity makes CO|carbon monoxide/,/Too little O₂: some carbon/],
+    s10:['silver/eqs','silver/solid',/^solid$/,/You see it, or \(s\) marks it/,/You see it, or \(s\) marks it/],
+    s11:['co/subject','co/answer',/monoxide|too little|no color|No class activity/i,/Too little O₂|No class activity makes CO/,/Too little O₂: some carbon/],
     s12:['s3','s3/ans',/yes ✓|combustion/,/A fuel burns in O₂, giving/,/A fuel burns in O₂, giving CO₂ and H₂O/],
     s15:['ethanol/skeleton','ethanol/last',/last/i,/O₂ holds only oxygen|goes last|O last/,/so it goes last/],
     s16:['cuo/skeleton','cuo/balanced',/2Al|3CuO|3Cu/,/2Al \+ 3CuO|Al 2, Cu 3/,/2Al \+ 3CuO|Al 2, Cu 3/],
-    s18:['thermite/form','thermite/form',/above|below/,/only a metal below|runs one way/,/only a metal below it\. So it runs one way/]};
+    s18:['thermite/eqs','thermite/eqs',/above|below/,/replaces only metals below|runs one way/,/A metal replaces only metals below it/]};
   for(const [sid,[q,a,cv,tx,pre]] of Object.entries(CK)){const R=slideFR(sid),qf=R.findIndex(r=>r.show.includes(sid+'-check')),af=R.findIndex(r=>r.show.includes(sid+'-ans')),host=sid+'-sim';
     const st=r=>(r.hosts.find(h=>h.id===host)||{}).stage,cvs=r=>[].concat(...r.hosts.filter(h=>h.shown).map(h=>h.labels.concat(h.texts))),Q=R[qf]||{},A=R[af]||{};
     ok(`slide ${sn(sid)} check frame ${qf}: the animation at ${q} (its subject), the answer line hidden, no option marked, no answer on the canvas (${cv.source}) or elsewhere on the slide (${tx.source})`,
@@ -244,8 +250,8 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     &&eq(T.s14a,['Synthesis: two reactants make one product.','CO₂ and H₂O.','Ag⁺ and Na⁺: Ag⁺ ends with Cl⁻, Na⁺ with NO₃⁻.'])&&typeOf('2Mg + O2 -> 2MgO')==='synthesis'&&typeOf('AgNO3 + NaCl -> AgCl + NaNO3')==='double replacement',[T.s14p,T.s14q,T.s14a]);
   const TE=tally('C2H5OH + 3O2 -> 2CO2 + 3H2O',['C','H','O']);
   ok(`slide 19: the steps card, the I do (ethanol: 2CO₂, 3H₂O, O 4 + 3 = 7, C ${TE[0].l} = ${TE[0].r}, H ${TE[1].l} = ${TE[1].r}, O ${TE[2].l} = ${TE[2].r}) and the we do (2KClO₃ → 2KCl + 3O₂) as plan section 5 prints them`,
-    eq(T.s19steps,[['Type','Name the type: ask the five questions.'],['Formulas','Write correct formulas. Never change them.'],['Order','Balance other elements, then H, then O last.'],['Series','Single replacement? Check the series first.'],['Check','Smallest whole numbers. Count again.']])
-    &&eq(T.s19i,['I do: ethanol','Ethanol burns, so this is combustion.','C: 2 on the left. Write 2CO₂.','H: 6 on the left. Write 3H₂O.','O: 4 + 3 = 7. Ethanol has 1, so write 3O₂.','C 2 and 2, H 6 and 6, O 7 and 7.'])
+    eq(T.s19steps,[['Type','Name the type.'],['Formulas','Never change formulas.'],['Order','Other elements, then H, then O.'],['Series','Single replacement? Check the series.'],['Check','Smallest whole numbers. Count again.']])
+    &&eq(T.s19i,['I do: ethanol','Ethanol burns: combustion.','C: write 2CO₂.','H: write 3H₂O.','O: 4 + 3 = 7, so write 3O₂.','C 2, H 6, O 7 on each side.'])
     &&eq(T.s19w,['We do: potassium chlorate','KClO₃ → KCl + O₂: one reactant, so decomposition.','We do: O','O: 3 and 2 make 6. Write 2KClO₃, 2KCl and 3O₂.'])
     &&parse('C2H5OH').C===2&&parse('C2H5OH').H===6&&TE.every(r=>r.mark==='=')&&lowest('C2H5OH + 3O2 -> 2CO2 + 3H2O')&&balanced('2KClO3 -> 2KCl + 3O2')&&lowest('2KClO3 -> 2KCl + 3O2'),[T.s19steps,T.s19i,T.s19w]);
   ok(`slide 19 you do: "You do: three tasks in your notebook."; the three rows as plan section 5 prints them; the answers recomputed with their tallies (${ydt.join('; ')}); Mg above H₂ in the series`,
@@ -253,12 +259,12 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     &&eq(T.s19a,['Single replacement: '+ydt[0],'Yes, Mg is above H₂: '+ydt[1],ydt[2]])&&above('Mg','H2'),[T.s19q,T.s19a]);
   const CPX=[{prompt:'A student says thermite is combustion because it burns so hot. Explain the error.',frames:['Combustion is a ____ burning in ____.','In thermite, ____ takes the place of ____.','So thermite is ____.'],bank:['fuel','O₂','aluminum','iron','single replacement'],
       crit:['combustion needs a fuel and O₂?','aluminum replaces iron?','single replacement?'],sample:'Combustion is a fuel burning in O₂. In thermite, aluminum takes the place of iron. So thermite is single replacement.',fill:[['fuel','O₂'],['aluminum','iron'],['single replacement']]},
-    {prompt:'A student balances O first in CH₄ + O₂ → CO₂ + H₂O and gets stuck. Give a better order. Then balance it.',frames:['Balance ____ first, then ____, then ____ last.','O₂ holds only ____, so one coefficient finishes it.','The balanced equation is ____.'],bank:['C','H','O','oxygen','CH₄ + 2O₂ → CO₂ + 2H₂O'],
-      crit:['the order C, H, O?','why O goes last?','the balanced equation?'],sample:'Balance C first, then H, then O last. O₂ holds only oxygen, so one coefficient finishes it. The balanced equation is CH₄ + 2O₂ → CO₂ + 2H₂O.',fill:[['C','H','O'],['oxygen'],['CH₄ + 2O₂ → CO₂ + 2H₂O']]},
-    {prompt:'A student says silver will fizz in hydrochloric acid, like zinc. Explain the error.',frames:['Silver is ____ hydrogen in the activity series.','Only metals ____ hydrogen replace it in an acid.','So ____.'],bank:['above','below','no reaction happens'],
-      crit:['silver is below hydrogen?','only metals above hydrogen replace it?','no reaction?'],sample:'Silver is below hydrogen in the activity series. Only metals above hydrogen replace it in an acid. So no reaction happens.',fill:[['below'],['above'],['no reaction happens']]}];
-  CPX.forEach((x,i)=>{const c=T.cp[i],ph=c.phases;ok(`slide ${21+i} checkpoint ${i+1}: prompt, frames, bank, self-check and sample as plan section 5 prints them; the sample completes its own frames word for word${i===1?'; CH₄ + 2O₂ → CO₂ + 2H₂O balanced, lowest':''}${i===2?'; Ag below H₂ and Zn above it':''}`,
-    c.prompt===x.prompt&&eq(c.frames,x.frames)&&eq(c.bank,x.bank)&&eq(c.crit,x.crit)&&c.sample===x.sample&&x.frames.map((fr,k)=>fill(fr,x.fill[k])).join(' ')===x.sample&&ph[1]==='Think alone. Do not talk yet.'&&ph[2]==='Tell your partner your answer. Then listen.'
+    {prompt:'A student balances O first in CH₄ + O₂ → CO₂ + H₂O. Give a better order. Then balance it.',frames:['Balance ____, then ____, then ____ last.','O₂ holds only ____.','The balanced equation: ____.'],bank:['C','H','O','oxygen','CH₄ + 2O₂ → CO₂ + 2H₂O'],
+      crit:['the order C, H, O?','why O goes last?','the balanced equation?'],sample:'Balance C, then H, then O last. O₂ holds only oxygen. CH₄ + 2O₂ → CO₂ + 2H₂O.',fill:[['C','H','O'],['oxygen'],['CH₄ + 2O₂ → CO₂ + 2H₂O']],bare:2},
+    {prompt:'A student says silver will fizz in hydrochloric acid, like zinc. Explain the error.',frames:['Silver is ____ hydrogen in the series.','Only metals ____ hydrogen replace it in acid.','So ____.'],bank:['above','below','no reaction happens'],
+      crit:['silver is below hydrogen?','only metals above hydrogen replace it?','no reaction?'],sample:'Silver is below hydrogen in the series. Only metals above hydrogen replace it in acid. So no reaction happens.',fill:[['below'],['above'],['no reaction happens']]}];
+  CPX.forEach((x,i)=>{const c=T.cp[i],ph=c.phases;ok(`slide ${21+i} checkpoint ${i+1}: prompt, frames, bank, self-check and sample as plan section 5 prints them; the sample completes its own frames word for word${i===1?' (its third sentence the equation alone, the third frame\'s blank: plan revision 4); CH₄ + 2O₂ → CO₂ + 2H₂O balanced, lowest':''}${i===2?'; Ag below H₂ and Zn above it':''}`,
+    c.prompt===x.prompt&&eq(c.frames,x.frames)&&eq(c.bank,x.bank)&&eq(c.crit,x.crit)&&c.sample===x.sample&&x.frames.map((fr,k)=>k===x.bare?x.fill[k][0]+'.':fill(fr,x.fill[k])).join(' ')===x.sample&&ph[1]==='Think alone. Do not talk yet.'&&ph[2]==='Tell your partner your answer. Then listen.'
     &&(i!==1||balanced('CH4 + 2O2 -> CO2 + 2H2O')&&lowest('CH4 + 2O2 -> CO2 + 2H2O'))&&(i!==2||!above('Ag','H2')&&above('Zn','H2')),c)});
   ok('slide 24 the three predictions: B, C, A with plan section 5\'s reasons; each is slide 4\'s question and its option at that letter; "Hands up if you predicted this."; Q2 against the series (Cu below Zn)',
     eq(T.pred.map(p=>[p.letter,p.right,p.reason]),[['B',"Aluminum taking iron's place",'No fuel burns in O₂. It is single replacement.'],['C','Nothing happens.','Copper is below zinc, so it cannot replace it.'],['A','Carbon dioxide and water','With enough O₂, C ends in CO₂ and H in H₂O.']])
@@ -267,14 +273,14 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   ok('slide 24 the exit ticket: the driving question on screen (as slides 1 and 3); the reading\'s three starters, the bank, the self-check; the sample completes the starters word for word and its equation is balanced',
     T.dq24===DQ&&T.dq1===DQ&&T.dq3===DQ&&eq(T.s24f,['The thermite reaction is a single replacement because ____.','Knowing the type helps me predict the products. For example, ____.','The activity series tells me ____. I balanced the equation by ____.'])
     &&eq(T.s24b,['synthesis','decomposition','single replacement','double replacement','combustion','activity series','coefficient','pattern'])&&eq(T.s24c,['aluminum replacing iron?','one product predicted from a type?','aluminum above iron?','coefficients only?'])
-    &&T.s24s.join(' ')===[fill(T.s24f[0],["aluminum takes iron's place"]),fill(T.s24f[1],['a fuel burning completely makes CO₂ and H₂O']),fill(T.s24f[2],['aluminum is above iron, so it can replace it','changing only coefficients: Fe₂O₃ + 2Al → Al₂O₃ + 2Fe'])].join(' ')
+    &&T.s24s.join(' ')===[fill(T.s24f[0],["aluminum takes iron's place"]),fill(T.s24f[1],['a fuel burning completely makes CO₂ and H₂O']),fill(T.s24f[2],['aluminum is above iron. So it can replace iron','changing only coefficients: Fe₂O₃ + 2Al → Al₂O₃ + 2Fe'])].join(' ')
     &&balanced('Fe2O3 + 2Al -> Al2O3 + 2Fe')&&above('Al','Fe'),{dq:[T.dq1,T.dq3,T.dq24],f:T.s24f,s:T.s24s});
   const ICAN=['sort a reaction into one of five types by its pattern.','write and balance an equation of each type.','use the activity series to predict a single replacement.'];
   ok('slide 5 the three "I can" lines and slide 25 the same three targets with the review lines "slides 6 to 12", "slides 15 and 16", "slides 17 and 18"',eq(T.ican,ICAN)&&eq(T.t25,ICAN)&&eq(T.rev,['Review: slides 6 to 12','Review: slides 15 and 16','Review: slides 17 and 18']),{ican:T.ican,t25:T.t25,rev:T.rev});
   ok('slide 26: the three mission cards and "Next: Lesson 6.3 sorts reactions a second way: by what moves between the reactants."',eq(T.m26,[['Balance them','one skeleton of each type'],['Name the type','6 cases'],['Will it react','5 cases']])&&T.n26==='Next: Lesson 6.3 sorts reactions a second way: by what moves between the reactants.',[T.m26,T.n26]);
-  const COG=[['synthesis reaction','reacción de síntesis','two or more reactants make one product'],['decomposition reaction','reacción de descomposición','one reactant breaks into simpler products'],['single-replacement reaction','reacción de sustitución simple','an element takes another element\'s place in a compound'],
-    ['double-replacement reaction','reacción de doble sustitución','the positive ions of two compounds trade partners'],['combustion reaction','reacción de combustión','a fuel reacts with oxygen, giving off heat and light'],['activity series','serie de actividad','metals, with hydrogen, in order of how readily they replace others'],
-    ['reactivity','reactividad','how readily a substance reacts'],['displacement reaction','reacción de desplazamiento','Unit 3\'s word: a more reactive element takes a less reactive one\'s place']];
+  const COG=[['synthesis reaction','reacción de síntesis','two or more reactants make one product'],['decomposition reaction','reacción de descomposición','one reactant breaks into simpler products'],['single-replacement reaction','reacción de sustitución simple','an element takes the place of another in a compound'],
+    ['double-replacement reaction','reacción de doble sustitución','two compounds trade their positive ions'],['combustion reaction','reacción de combustión','a fuel burns in oxygen and gives off heat and light'],['activity series','serie de actividad','metals and hydrogen, ranked by how well they replace others'],
+    ['reactivity','reactividad','how easily a substance reacts'],['displacement reaction','reacción de desplazamiento','Unit 3\'s word. A more reactive element takes the place of a less reactive one']];
   ok('slide 5 eight word cards: term, Spanish and meaning as plan section 5 prints them',eq(T.es,COG),T.es);
   const gl={};try{const r=fs.readFileSync(path.join(ROOT,'unit6/reading-6-2.html'),'utf8');for(const m2 of r.matchAll(/"([^"]+)":\{d:"([^"]*)",es:"([^"]+)"\}/g))gl[m2[1]]={d:m2[2],es:m2[3]}}catch(e){}
   ok('slide 5 the cognates match the reading\'s glossary (unit6/reading-6-2.html) exactly; each meaning\'s key words come from the glossary\'s definition',COG.every(([t,e])=>gl[t]&&gl[t].es===e)
@@ -282,16 +288,17 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
       ['combustion reaction',['fuel reacts with oxygen','heat and light']],['activity series',['metals, with hydrogen','how readily they replace']],['reactivity',['How readily a substance']],['displacement reaction',['more reactive element','less reactive element']]].every(([t,ws])=>gl[t]&&ws.every(w=>gl[t].d.includes(w))),COG.map(([t])=>t+': '+(gl[t]&&gl[t].es)));
   ok('slide 5 the Unit 6 legend: exactly four entries, "particles (number)", "+ cation", "− anion", "atom (CPK color = element)", word for word as 6.1\'s',T.legend.join('|')==='#particles (number)|+cation|−anion|Oatom (CPK color = element)',T.legend);
   /* 11. the caption of B6 on exactly the frames that draw ions: the rxnTypes scenes halogen, silver and thermite (slides 9, 10, 18) */
-  const ionFrame=x=>x.hosts.some(h=>h.shown&&h.sim==='rxnTypes'&&/^(halogen|silver|thermite)\//.test(h.stage||''));
+  const ionFrame=x=>x.hosts.some(h=>h.shown&&h.sim==='rxnTypes'&&/^(halogen|silver|thermite)\/(start|break|move|form)$/.test(h.stage||''));
   const CAPF=FR.map(x=>({k:x.sid+' f'+x.f,need:ionFrame(x),n:x.caps.length,px:x.caps.map(c=>c.px),inCanvas:x.caps.some(c=>c.inCanvas)}));
   const capBad=CAPF.filter(c=>c.need?!(c.n===1&&c.px.every(p=>p>=34)&&!c.inCanvas):c.n>0);
-  ok(`B6: "Atom colors show the element, not the charge." outside the canvas, 34 px or more, once on exactly the ${CAPF.filter(c=>c.need).length} frames that draw ions (slide 9 halogen, slide 10 silver with silver/eqs and silver/solid, slide 18 thermite), on no other`,
+  ok(`B6: "Atom colors show the element, not the charge." outside the canvas, 34 px or more, once on exactly the ${CAPF.filter(c=>c.need).length} frames that draw ions (the scene frames of slide 9 halogen, slide 10 silver and slide 18 thermite; their check frames show equations alone, brief 01a), on no other`,
     !capBad.length&&['s09','s10','s18'].every(s=>CAPF.some(c=>c.need&&c.k.startsWith(s))),capBad);
   /* 12. the safety badges of B7 on exactly their frames (DOM badges, or drawn on the canvas by railWeld and metalSwap), and no other */
   const SB={mg:'Teacher demonstration only: do not stare at the light.',fuel:'Fuels burn only in a lab burner or a teacher demonstration.',na:'Teacher demonstration only.',therm:'Thermite is never done by students: a simulation or a video.',
     co:'No class activity makes CO.',agno3:'Silver nitrate stains skin: gloves and eye protection.',sim:'Simulation only.'};
   const byStage=(sim,st)=>{if(sim==='railWeld')return ['therm'];if(sim==='metalSwap')return ['sim'];if(!st)return [];
-    if(/^(hcl|h2o2|halogen)\//.test(st))return ['sim'];if(/^silver\//.test(st))return ['agno3'];if(/^(methane|co\/subject)/.test(st))return ['fuel'];if(st==='co/answer')return ['fuel','co'];if(/^sodium\//.test(st))return ['na'];
+    if(/^(silver|thermite)\/eqs$|^silver\/solid$|^co\/subject$/.test(st))return [];if(st==='co/answer')return ['co'];
+    if(/^(hcl|h2o2|halogen)\//.test(st))return ['sim'];if(/^silver\//.test(st))return ['agno3'];if(/^methane\//.test(st))return ['fuel'];if(/^sodium\//.test(st))return ['na'];
     if(/^(thermite|cuo)\//.test(st))return ['therm'];if(/^(propane|ethanol)\//.test(st))return ['fuel'];return []};
   const BV=FR.map(x=>{const w=new Set();x.hosts.filter(h=>h.shown).forEach(h=>byStage(h.sim,h.stage).forEach(k=>w.add(k)));if(x.sid==='s03')w.add('therm');if(x.sid==='s07'&&(x.f===5||x.f===6))w.add('mg');
     if(x.sid==='s19'&&x.f>=6)['fuel'].forEach(k=>w.delete(k));
@@ -299,7 +306,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     const got=x.badges.map(b=>b.t).concat(canvas).map(t=>Object.keys(SB).find(k=>SB[k]===t)||'? '+t);
     return {k:x.sid+' f'+x.f,want:[...w].sort(),got:[...new Set(got)].sort(),style:x.badges.every(b=>b.muted&&b.icon&&b.dashed&&b.px>=34)}});
   const Bbad=BV.filter(b=>!eq(b.want,b.got)||!b.style);
-  ok(`B7: every frame shows exactly the badges of the reactions it shows (${BV.filter(b=>b.got.length).length} frames with a badge; ${Object.keys(SB).map(k=>k+' '+BV.filter(b=>b.got.includes(k)).length).join(', ')}); the DOM badges --muted, dashed, with an icon, 34 px or more; the canvas badges of the weld drawing and the beakers drawn by their animations; slide 11's CO frames show the methane scene, so they carry the fuels badge too`,
+  ok(`B7: every frame shows exactly the badges of the reactions it shows (${BV.filter(b=>b.got.length).length} frames with a badge; ${Object.keys(SB).map(k=>k+' '+BV.filter(b=>b.got.includes(k)).length).join(', ')}); the DOM badges --muted, dashed, with an icon, 34 px or more; the canvas badges of the weld drawing, the beakers and slide 11's CO answer drawn by their animations; the check and answer frames of slides 10, 11 and 18 carry no DOM badge (plan revision 4 item 1)`,
     !Bbad.length&&Object.keys(SB).every(k=>BV.some(b=>b.got.includes(k))),Bbad);
   /* 13. the notes (B11): the reading's safety lines in full on each reaction's first frame; the notes-only facts */
   const RD=fs.readFileSync(path.join(ROOT,'unit6/reading-6-2.html'),'utf8'),R1=fs.readFileSync(path.join(ROOT,'unit6/reading-6-1.html'),'utf8');
@@ -322,20 +329,16 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     /combination/.test(notesOf(5))&&/single-displacement|single displacement/.test(notesOf(5))&&/displacement reaction/i.test(notesOf(8))&&/single displacement/i.test(notesOf(8))&&/[Ss]chematic/.test(notesOf(6))&&/not the path they really take/.test(notesOf(6)));
   ok('B11: slide 18\'s notes give the Goldschmidt details, the slag and "no power supply"; slide 18 answers the driving question; the cover notes hold the long driving question, the order of lessons, the scale note, the sources and the clicker map',
     /Goldschmidt/.test(notesOf(17))&&/slag/.test(notesOf(17))&&/no power supply/.test(notesOf(17))&&/driving question/i.test(notesOf(17))&&/A crew clamps a mold/.test(notesOf(0))&&/sizes compare within one scene/.test(notesOf(0))&&/CK-12/.test(notesOf(0))&&/[Cc]licker/.test(notesOf(0))&&/6\.3/.test(notesOf(0)));
-  /* 14. no "mol", "molar", "g" as a mass unit, "gram" or "Unit 5" anywhere the deck shows or says; "mass" only in slide 18's feedback line A (the plan's words) */
+  /* 14. no "mol", "molar", "mass", "g" as a unit, "gram" or "Unit 5" anywhere the deck shows or says (brief 01a: "mass" banned too) */
   const MT=await page.evaluate(()=>({aria:[...document.querySelectorAll('[aria-label]')].map(e=>e.getAttribute('aria-label')),titles:[document.title].concat(Deck.slides.map(S=>S.title||'')),labels:[...document.querySelectorAll('[data-label]')].map(e=>e.dataset.label),
     runsheet:(document.getElementById('runsheet')||{textContent:''}).textContent.replace(/[\s ]+/g,' ')}));
   const canvasT=[].concat(...FR.map(x=>[].concat(...x.hosts.filter(h=>h.shown).map(h=>h.texts.concat(h.labels,h.units).map(t=>({at:x.sid+' f'+x.f,t}))))));
-  const BAN=/(?<!\p{L})(?:mol|moles?|molar|grams?)(?!\p{L})|g\/mol|avogadro|unit\s*5|(?<![\p{L}\p{N}(/])g(?![\p{L}\p{N})/])/iu;
+  const BAN=/(?<!\p{L})(?:mol|moles?|molar|grams?|mass(?:es)?)(?!\p{L})|g\/mol|avogadro|unit\s*5|(?<![\p{L}\p{N}(/])g(?![\p{L}\p{N})/])/iu;
   const hits={slides:DT.map((t,i)=>BAN.test(t)?'slide '+(i+1)+': '+t.match(BAN)[0]:null).filter(Boolean),notes:NT.flatMap((n,i)=>[n.aside].concat(n.frames).filter(t=>BAN.test(t)).map(t=>'slide '+(i+1)+': '+t.match(BAN)[0])),
     canvas:canvasT.filter(x=>BAN.test(x.t)).map(x=>x.at+': '+x.t),aria:MT.aria.filter(t=>BAN.test(t)),titles:MT.titles.filter(t=>BAN.test(t)),labels:MT.labels.filter(t=>BAN.test(t)),runsheet:BAN.test(MT.runsheet)?[MT.runsheet.match(BAN)[0]]:[]};
   const RAW=fs.readFileSync(L.DECK,'utf8'),U5=[...RAW.matchAll(/unit\s*5/gi)].length;
-  ok(`no "mol", "mole(s)", "molar", "g/mol", "gram(s)", "g" as a unit or "Unit 5" (case ignored) in the slides' text and feedback (${DT.length} slides), the canvas texts and zoom units of every frame (${canvasT.length}), the aria labels, the titles, the data labels, the notes or the run-sheet (${MT.runsheet.length} characters); no "Unit 5" anywhere in the built file`,
+  ok(`no "mol", "mole(s)", "molar", "mass", "g/mol", "gram(s)", "g" as a unit or "Unit 5" (case ignored) in the slides' text and feedback (${DT.length} slides), the canvas texts and zoom units of every frame (${canvasT.length}), the aria labels, the titles, the data labels, the notes or the run-sheet (${MT.runsheet.length} characters); no "Unit 5" anywhere in the built file`,
     Object.values(hits).every(v=>!v.length)&&!U5&&MT.runsheet.length>1000,hits);
-  const MASS=/(?<!\p{L})mass(?:es)?(?!\p{L})/iu,mass={slides:DT.map((t,i)=>(t.match(new RegExp(MASS.source,'giu'))||[]).length?'slide '+(i+1)+' ×'+t.match(new RegExp(MASS.source,'giu')).length:null).filter(Boolean),
-    notes:NT.flatMap((n,i)=>[n.aside].concat(n.frames).filter(t=>MASS.test(t)).map(()=>'slide '+(i+1))),canvas:canvasT.filter(x=>MASS.test(x.t)).map(x=>x.at),other:MT.aria.concat(MT.titles,MT.labels,[MT.runsheet]).filter(t=>MASS.test(t))};
-  ok('"mass" in no note, no canvas text, no label and no run-sheet line; on the slides only in slide 18\'s feedback line for option A, "Mass does not decide replacement. The series does." (plan section 5\'s words)',
-    eq(mass.slides,['slide 18 ×1'])&&!mass.notes.length&&!mass.canvas.length&&!mass.other.length&&PLAN['s18-check'][2][0]==='Mass does not decide replacement. The series does.',mass);
   /* 15. ids, hosts, periods, checks, timers, ellipsis */
   ok('slides s01 to s26, hosts s<NN>-sim (and slide 18\'s weld drawing s18-weld over its scene)',eq(T.ids,Array.from({length:26},(_,i)=>'s'+String(i+1).padStart(2,'0')))&&T.hosts.every(h=>/^s\d\d-sim$/.test(h)||h==='s18-weld'),T.hosts);
   ok('eleven checks on slides 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18',T.checks.join()==='6,7,8,9,10,11,12,15,16,17,18',T.checks);
@@ -348,7 +351,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     Object.entries(TW).every(([sid,ss])=>eq(TM.filter(x=>x.at.startsWith(sid+' ')).map(x=>x.s),ss))&&TM.length===Object.values(TW).flat().length&&slots.every(Boolean)&&TM.every(x=>x.t*60>=x.s-1e-9),TM);
   ok('no ellipsis character in any student-facing text or feedback line, or on any canvas',!T.ell.length&&!canvasT.some(x=>/…/.test(x.t)),T.ell);
   ok('no console errors',!errors.length,errors);
-  L.save('chem62-deck.json',{res,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size,gap:q.gap,minDisc:q.minDisc,minInk:q.minInk})),scales:SC,floorExc:EXC,waters:WD,typed:TY,canvasTypes:CT,claims:CL,equations:EQS,badges:BV,captions:CAPF});
+  L.save('chem62-deck.json',{res,badgeGaps:BGD,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size,gap:q.gap,minDisc:q.minDisc,minInk:q.minInk})),scales:SC,floorExc:EXC,waters:WD,typed:TY,canvasTypes:CT,claims:CL,equations:EQS,badges:BV,captions:CAPF});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem62 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();

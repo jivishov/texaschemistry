@@ -238,12 +238,12 @@ S.append(slide('s04','t-routine pn','Predict now','Predict','Reading §6.2 Befor
 # ---------- 5 targets and words
 W = [('ic-synth','synthesis reaction','reacción de síntesis','two or more reactants make one product'),
      ('ic-decomp','decomposition reaction','reacción de descomposición','one reactant breaks into simpler products'),
-     ('ic-single','single-replacement reaction','reacción de sustitución simple','an element takes another element\'s place in a compound'),
-     ('ic-double','double-replacement reaction','reacción de doble sustitución','the positive ions of two compounds trade partners'),
-     ('ic-comb','combustion reaction','reacción de combustión','a fuel reacts with oxygen, giving off heat and light'),
-     ('ic-series','activity series','serie de actividad','metals, with hydrogen, in order of how readily they replace others'),
-     ('ic-react','reactivity','reactividad','how readily a substance reacts'),
-     ('ic-displace','displacement reaction','reacción de desplazamiento','Unit 3\'s word: a more reactive element takes a less reactive one\'s place')]
+     ('ic-single','single-replacement reaction','reacción de sustitución simple','an element takes the place of another in a compound'),
+     ('ic-double','double-replacement reaction','reacción de doble sustitución','two compounds trade their positive ions'),
+     ('ic-comb','combustion reaction','reacción de combustión','a fuel burns in oxygen and gives off heat and light'),
+     ('ic-series','activity series','serie de actividad','metals and hydrogen, ranked by how well they replace others'),
+     ('ic-react','reactivity','reactividad','how easily a substance reacts'),
+     ('ic-displace','displacement reaction','reacción de desplazamiento','Unit 3\'s word. A more reactive element takes the place of a less reactive one')]
 WIC = {'ic-synth':'two letter tiles, A and B, join into AB','ic-decomp':'the tiles AB come apart into A and B','ic-single':'A takes B\'s place beside C',
        'ic-double':'AB and CD trade partners: AD and CB','ic-comb':'a flame with O₂ giving CO₂ and H₂O','ic-series':'bars ranked from most to least reactive',
        'ic-react':'a metal in a test tube, fizzing','ic-displace':'A pushes B out of its place beside C'}
@@ -266,11 +266,11 @@ S.append(slide('s05','t-words','Targets and words','Targets','Reading §6.2 Voca
  'Spanish cognates from the unit glossary (part 2). "Displacement reaction" is Unit 3\'s word for single replacement (call 14); "main-group element" and "nonmetal" are not on the slides.',
  [dict(show='s05-ican',note='Read the three targets. Students copy 6.2.1 to 6.2.3. They rate themselves on slide 25.'),
   dict(hide='s05-ican',show='s05-wa',note='Choral reading: English term, then the Spanish cognate. Each type has a pattern: the icon shows it with letter tiles.'),
-  dict(hide='s05-wa',show='s05-wb',note='The next four words. Combustion needs a fuel and oxygen; the activity series ranks metals, with hydrogen, by how readily they replace others; Unit 3 called single replacement a displacement reaction.'),
+  dict(hide='s05-wa',show='s05-wb',note='The next four words. Combustion needs a fuel and oxygen; the activity series ranks metals and hydrogen by how well they replace others; Unit 3 called single replacement a displacement reaction.'),
   dict(show='s05-leg',note='Color code: particles violet; cation red with +, anion blue with −; atoms in CPK colors. No color stands for a type.')]))
 # ---------- 6 five patterns (wide; the rule first)
 PAT = [('Synthesis','A + B → AB'),('Decomposition','AB → A + B'),('Single replacement','A + BC → AC + B'),('Double replacement','AB + CD → AD + CB'),('Combustion',f'fuel + {O2} → {CO2} + {H2O}')]
-patl = ''.join(f'<li><span class="k">{a}:</span><span>{b}</span></li>' for a, b in PAT)
+patl = ''.join(f'<li><span class="k">{a}:</span><span>{b}.</span></li>' for a, b in PAT)
 RULE6 = f'<p class="tag">Rule: five types, five patterns</p><ol class="steps pat">{patl}</ol>'
 S.append(slide('s06','t-concept wide','Five patterns','Five types','Reading §6.2.1',f'''{cover('s06-cv',f'<div class="card prompt" id="s06-c0" data-label="the dancers"><p class="big">The dancers were patterns. Each letter is an element or a group of atoms.</p></div><div class="card rule reg patc" id="s06-rc" data-label="rule">{RULE6}</div>','the patterns')}
     {sim('s06-sim','partners','Letter tiles under each pattern: A + B gives AB; AB gives A + B; A + BC gives AC + B; AB + CD gives AD + CB; fuel + O₂ gives CO₂ + H₂O; then the check\'s equation.')}
@@ -334,7 +334,7 @@ S.append(slide('s08','t-concept wide','Decomposition','Five types','Reading §6.
   ('The atoms regroup.','move'),(f'Two products: two {H2O} molecules and one {O2} molecule.','form')],[[mcap(MODEL)],[badge('s08-bd','sim')]],[[mcap(MODEL)],[badge('s08-bdc','sim')]])}
     <div class="sidecol col acc" id="s08-side">
 {card('s08-c1','Hydrogen peroxide','Stored hydrogen peroxide slowly breaks down this way.','stored hydrogen peroxide')}
-{card('s08-rule','Rule','Decomposition: one reactant breaks into two or more simpler products.','rule','rule reg')}
+{card('s08-rule','Rule','Decomposition: one reactant breaks apart. It makes two or more simpler products.','rule','rule reg')}
 {check('s08',f'Heating limestone: {F("CaCO3")} → CaO + {CO2}. What type of reaction is it?',['Synthesis','Combustion','Decomposition'],False,'C. One reactant gives two simpler products.','C',
   ['Synthesis makes one product. Here one reactant gives two.','No fuel burns in oxygen. Heat alone breaks it apart.','Right. One reactant, two simpler products.'])}
       <div class="card" id="s08-kiln" data-label="kiln"><p class="tag">Kiln</p><p>A kiln heats limestone to about 950 °C or more.</p><p class="enrow"><span class="enl lbl">Kiln temperature</span><span class="chips"><span class="chip t">about 950 °C or more</span></span></p></div>
@@ -347,7 +347,7 @@ S.append(slide('s08','t-concept wide','Decomposition','Five types','Reading §6.
    'The O–O bonds and two O–H bonds break.','The atoms regroup.',
    'Two products: two H₂O molecules and one O₂ molecule. The tally: H 4 | 4, O 4 | 4. One reactant, two products: decomposition.']) +
  [dict(hide='s08-row',show=['s08-rowc','s08-side','s08-c1'],note='Stored hydrogen peroxide slowly breaks down this way, into water and oxygen. That is why old bottles lose their fizz.'),
-  dict(show='s08-rule',note='Students copy the rule card: decomposition, one reactant breaks into two or more simpler products (AB → A + B).'),
+  dict(show='s08-rule',note='Students copy the rule card: decomposition, one reactant breaks apart; it makes two or more simpler products (AB → A + B).'),
   dict(hide='s08-rowc',show='s08-check',stage='s08-sim:lime/eq',note='Hands up for A, B or C. The limestone equation alone: no brackets, no tally.'),
   dict(show='s08-ans',stage='s08-sim:lime/tally',cls={'s08-c':'right','s08-check':'done'},note=ans_note('C','one reactant gives two simpler products; the tally reads Ca 1 | 1, C 1 | 1, O 3 | 3.',[('A','synthesis','synthesis makes one product; here one reactant gives two.'),('B','combustion','no fuel burns in oxygen; heat alone breaks it apart.')])),
   dict(show='s08-kiln',note='A kiln heats limestone to about 950 °C or more (USGS). The product, lime, is calcium oxide.'),
@@ -358,7 +358,7 @@ S.append(slide('s09','t-concept wide','Single replacement','Five types','Reading
   (f'Cl takes the place of Br beside the {KP} ions.','move'),(f'The Br atoms pair up as {BR2}. {KP} did not change.','form')],[[mcap(MODEL)],[mcap(IONC)],[badge('s09-bd','sim'),capline('s09-cap')]],[[mcap(MODEL)],[mcap(IONC)],[badge('s09-bdc','sim'),capline('s09-capc')]])}
     <div class="sidecol col acc" id="s09-side">
 {card('s09-zn','Zinc in acid',f'Zinc fizzes in hydrochloric acid. The bubbles are hydrogen: Zn + 2HCl → {F("ZnCl2")} + {H2}.','zinc in acid')}
-{card('s09-rule','Rule','Single replacement: an element takes another element\'s place in a compound.','rule','rule reg')}
+{card('s09-rule','Rule','Single replacement: one element takes another\'s place. The other one is set free.','rule','rule reg')}
       {badge('s09-nb','na','side')}
 {check('s09',f'In 2Na + 2{H2O} → 2NaOH + {H2}, which element is replaced?',['Hydrogen','Sodium','Oxygen'],False,f'A. Sodium takes one H\'s place in each water. {H2} is set free.','A',
   ['Right. Hydrogen is set free as H₂.','Sodium does the replacing. It starts alone and ends in NaOH.','Oxygen stays in the OH group. Hydrogen ends up alone.'])}
@@ -372,17 +372,16 @@ S.append(slide('s09','t-concept wide','Single replacement','Five types','Reading
    'The Cl–Cl bond breaks.','Each Cl takes the place of a Br beside a K⁺ ion: the badges switch, Cl⁻ now and Br without a charge. (Each Br⁻ gave one electron: Lesson 6.3.)',
    'The Br atoms pair up as Br₂. K⁺ did not change. The tally: Cl 2 | 2, K 2 | 2, Br 2 | 2; the charge stays 0 on both sides. The prediction\'s answer: bromine.']) +
  [dict(hide='s09-row',show=['s09-rowc','s09-side','s09-zn'],note='Zinc fizzes in hydrochloric acid: the bubbles are hydrogen gas. Zinc replaces hydrogen: Zn + 2HCl → ZnCl₂ + H₂.'),
-  dict(show='s09-rule',note='Students copy the rule card: single replacement, an element takes another element\'s place in a compound (A + BC → AC + B).'),
+  dict(show='s09-rule',note='Students copy the rule card: single replacement, one element takes another\'s place; the other one is set free (A + BC → AC + B).'),
   dict(hide=['s09-rowc','s09-zn'],show=['s09-check','s09-nb'],stage='s09-sim:sodium/eq',note='Hands up for A, B or C. The sodium and water equation alone. The badge: a teacher demonstration only. ' + SAFEN['na']),
   dict(show='s09-ans',stage='s09-sim:sodium/ans',cls={'s09-a':'right','s09-check':'done'},note=ans_note('A','sodium takes one H\'s place in each water molecule, and hydrogen gas is set free.',[('B','sodium','sodium does the replacing; it starts alone and ends in NaOH.'),('C','oxygen','oxygen stays in the OH group; hydrogen ends up alone.')]))]))
 # 10 double replacement
 S.append(slide('s10','t-concept wide','Double replacement','Five types','Reading §6.2.1',f'''    {sim('s10-sim','rxnTypes','Silver, nitrate, sodium and chloride ions in 3D; the ions trade partners and silver chloride forms beside sodium and nitrate ions; then the equation.')}
 {scene_band('s10','b5','c4',[(f'Two compounds in water, AgNO<sub>3</sub> and NaCl, as four kinds of ions.','start'),('Predict: two clear solutions mix. What could form?','predict'),('No bonds break. The ions already move freely.','break'),
   (f'The ions trade partners. {AGP} meets {CLM}.','move'),(f'{AGP} and {CLM} form solid AgCl. {NAP} and {NO3M} stay dissolved.','form')],[[mcap(MODEL)],[mcap(IONC)],[badge('s10-bd','agno3')],[capline('s10-cap')]],[[mcap(MODEL)],[mcap(IONC)],[badge('s10-bdc','agno3')],[capline('s10-capc')]])}
-{band('s10-rowl','l3',[],[[capline('s10-capl')],[badge('s10-bdl','agno3')]])}
     <div class="sidecol col acc" id="s10-side">
-{card('s10-rule','Rule','Double replacement: the positive ions of two compounds trade partners.','rule','rule reg')}
-{check('s10','Two clear solutions mix, and a cloudy white solid forms. How do you know it is a product?',['Every double replacement makes a solid.','You see it form, and the equation marks it (s).','The products of a reaction are always solids.'],True,'B. Evidence, or an (s) in the equation, shows a solid product.','B',
+{card('s10-rule','Rule','Double replacement: two compounds trade partners. Their positive ions swap.','rule','rule reg')}
+{check('s10','How do you know the solid is a product?',['All double replacements make solids.','It is seen forming and marked (s).','Products are always solids.'],True,'B. You see it, or (s) marks it.','B',
   ['Many pairs of solutions make no solid. Unit 8 says which.','Right. A solid is seen, or marked (s).','Products can be solids, liquids, gases or dissolved.'])}
 {card('s10-c1','Not every pair','Not every pair of solutions makes a solid. Unit 8 explains which.','not every pair')}
     </div>''',
@@ -393,19 +392,19 @@ S.append(slide('s10','t-concept wide','Double replacement','Five types','Reading
    'Prediction: two clear solutions mix. What could form? Students write a guess. Listen for "nothing, they are both clear".',
    'No bonds break: the ions already move freely in the water.','The ions trade partners: Ag⁺ meets Cl⁻.',
    'Ag⁺ and Cl⁻ form solid silver chloride, AgCl: the cloudy white solid. Na⁺ and NO₃⁻ stay dissolved. The tally: Ag 1 | 1, N 1 | 1, O 3 | 3, Na 1 | 1, Cl 1 | 1; the charge stays 0.']) +
- [dict(hide='s10-row',show=['s10-rowc','s10-side','s10-rule'],note='Students copy the rule card: double replacement, the positive ions of two compounds trade partners (AB + CD → AD + CB).'),
-  dict(hide=['s10-rowc','s10-rule'],show=['s10-check','s10-rowl'],stage='s10-sim:silver/eqs',note='Hands up for A, B or C. The products and the equation, with (s) not marked.'),
-  dict(show='s10-ans',stage='s10-sim:silver/solid',cls={'s10-b':'right','s10-check':'done'},note=ans_note('B','the solid is seen forming, and the equation marks it (s).',[('A','every double replacement makes a solid','many pairs of solutions make no solid; Unit 8 says which.'),('C','products are always solids','products can be solids, liquids, gases or dissolved.')])),
+ [dict(hide='s10-row',show=['s10-rowc','s10-side','s10-rule'],note='Students copy the rule card: double replacement, two compounds trade partners; their positive ions swap (AB + CD → AD + CB).'),
+  dict(hide=['s10-rowc','s10-rule'],show='s10-check',stage='s10-sim:silver/eqs',note='Hands up for A, B or C. The equation alone, with (s) not marked. Recall the scene: two clear solutions mixed, and a cloudy white solid formed.'),
+  dict(show='s10-ans',stage='s10-sim:silver/solid',cls={'s10-b':'right','s10-check':'done'},note=ans_note('B','you see it, or (s) marks it: the solid is seen forming, and the equation marks it (s).',[('A','all double replacements make solids','many pairs of solutions make no solid; Unit 8 says which.'),('C','products are always solids','products can be solids, liquids, gases or dissolved.')])),
   dict(show='s10-c1',note='Not every pair of solutions makes a solid. Unit 8 explains which ionic compounds stay dissolved. Here a product counts as solid only if it is seen or marked (s).')]))
 # 11 combustion
 S.append(slide('s11','t-concept wide','Combustion','Five types','Reading §6.2.1',f'''    {sim('s11-sim','rxnTypes','A methane molecule and two oxygen molecules in 3D; every bond breaks, the atoms regroup into one carbon dioxide and two water molecules; then a carbon monoxide molecule beside them.')}
 {scene_band('s11','b3','c2',[(f'A fuel, CH<sub>4</sub>, and two {O2} molecules.','start'),('Predict: where will the carbon and the hydrogen end up?','predict'),('Every bond in the reactants breaks.','break'),
   ('C and H atoms move to O atoms.','move'),(f'Complete combustion: one {CO2} and two {H2O} molecules.','form')],[[mcap(MODEL)],[badge('s11-bd','fuel')]],[[mcap(MODEL)],[badge('s11-bdc','fuel')]])}
-{band('s11-rowl','l3',[],[[badge('s11-bdl','fuel')],[badge('s11-co','co')]])}
+{band('s11-rowl','l1',[],[[mcap(MODEL)]])}
     <div class="sidecol col acc" id="s11-side">
-{card('s11-rule','Rule',f'Combustion: a fuel burns in {O2}. With enough {O2}, a fuel of C, H and O makes {CO2} and {H2O}.','rule','rule reg')}
+{card('s11-rule','Rule',f'Combustion: a fuel burns in {O2}. With enough {O2}, C, H and O fuels make {CO2} and {H2O}.','rule','rule reg')}
 {card('s11-c1','Fuels','Propane in a grill and ethanol in some fuels burn this way.','fuels')}
-{check('s11','In the 2021 Texas freeze, generators run indoors poisoned people. Why?',['Complete combustion makes carbon monoxide.','Generators make CO only when they are cold.','With too little oxygen, the fuel made carbon monoxide.'],True,f'C. Too little {O2}: some carbon ends up in CO.','C',
+{check('s11','In the 2021 Texas freeze, indoor generators made carbon monoxide. Why?',['Complete combustion makes it.','Cold generators make it.','The fuel had too little oxygen.'],True,f'C. Too little {O2}: some carbon ends in CO.','C',
   ['Complete combustion makes only CO₂ and H₂O.','The cause is too little oxygen, not the cold.','Right. Indoors, the oxygen runs low.'])}
 {card('s11-c2','Burning magnesium',f'Burning Mg is synthesis here. Combustion means a fuel burning in {O2}.','burning magnesium')}
     </div>''',
@@ -416,10 +415,10 @@ S.append(slide('s11','t-concept wide','Combustion','Five types','Reading §6.2.1
    'Prediction: where will the carbon and the hydrogen end up? Students write a guess.',
    'Every bond in the reactants breaks: the C–H bonds and the O–O bonds.','The C and H atoms move to O atoms.',
    'Complete combustion: one CO₂ and two H₂O molecules. The tally: C 1 | 1, H 4 | 4, O 4 | 4. The prediction\'s answer: carbon in CO₂, hydrogen in H₂O.']) +
- [dict(hide='s11-row',show=['s11-rowc','s11-side','s11-rule'],note='Students copy the rule card: combustion, a fuel burns in O₂; with enough O₂, a fuel of C, H and O makes CO₂ and H₂O.'),
+ [dict(hide='s11-row',show=['s11-rowc','s11-side','s11-rule'],note='Students copy the rule card: combustion, a fuel burns in O₂; with enough O₂, C, H and O fuels make CO₂ and H₂O.'),
   dict(show='s11-c1',note='Propane in a grill and ethanol in some fuels burn this way. Slide 15 balances propane; slide 19 balances ethanol.'),
-  dict(hide=['s11-rowc','s11-rule','s11-c1'],show=['s11-check','s11-rowl'],stage='s11-sim:co/subject',note='Hands up for A, B or C. The methane products alone; no words.'),
-  dict(show=['s11-ans','s11-co'],stage='s11-sim:co/answer',cls={'s11-c':'right','s11-check':'done'},note=ans_note('C','with too little oxygen, the fuel burned incompletely and made carbon monoxide.',[('A','complete combustion makes CO','complete combustion makes only CO₂ and H₂O.'),('B','only when cold','the cause is too little oxygen, not the cold.')])+' The badge: no class activity makes CO. ' + SAFEN['co']),
+  dict(hide=['s11-rowc','s11-rule','s11-c1'],show=['s11-check','s11-rowl'],stage='s11-sim:co/subject',note='Hands up for A, B or C. The methane products alone, with the model caption; no words on the picture.'),
+  dict(show='s11-ans',stage='s11-sim:co/answer',cls={'s11-c':'right','s11-check':'done'},note=ans_note('C','the fuel had too little oxygen, so some carbon ended in CO; indoors, the oxygen runs low.',[('A','complete combustion makes it','complete combustion makes only CO₂ and H₂O.'),('B','cold generators make it','the cause is too little oxygen, not the cold.')])+' The picture\'s badge: no class activity makes CO. ' + SAFEN['co']),
   dict(show='s11-c2',note='Burning magnesium is synthesis in this course: its equation fits A + B → AB. Some books call it combustion; we keep combustion for a fuel burning in O₂.')]))
 # ---------- 12 sorting reactions (wide; the rule first)
 S.append(slide('s12','t-concept wide','Sorting reactions','Sorting','Reading §6.2.1',f'''{cover('s12-rc','<div class="card rule reg"><p class="tag">Rule</p><p class="big">Ask the five questions in order. The first yes names the type.</p></div>','rule')}
@@ -497,7 +496,7 @@ S.append(slide('s15','t-concept wide','Balancing each type','Balancing','Reading
     <div class="sidecol col acc" id="s15-side">
       {badge('s15-sb','fuel','side')}
 {card('s15-c1','One coefficient',f'{O2} holds only oxygen. One coefficient finishes the job.','one coefficient')}
-{check('s15',f'C<sub>2</sub>H<sub>5</sub>OH + {O2} → {CO2} + {H2O}: in the fixed order, which element goes last?',['Carbon','Oxygen','Hydrogen'],False,f'B. {O2} holds only oxygen, so it goes last.','B',
+{check('s15',f'Balancing C<sub>2</sub>H<sub>5</sub>OH + {O2} → {CO2} + {H2O}: which element goes last?',['Carbon','Oxygen','Hydrogen'],False,f'B. {O2} holds only oxygen, so it goes last.','B',
   ['Carbon comes first, as an element other than H and O.','Right. One coefficient on O₂ finishes the job.','Hydrogen comes second, before oxygen.'])}
     </div>''',
  'The reading\'s §6.2.2: every type is balanced as in Lesson 6.1, from correct formulas that never change; then elements other than H and O, then H, then O. Its Watch is propane: C₃H₈ + 5O₂ → 3CO₂ + 4H₂O (C 3 and 3, H 8 and 8, O 10 and 10). '
@@ -576,13 +575,12 @@ S.append(slide('s18','t-concept wide','Welding the rail','Activity series','Read
 {scene_band('s18','b5','c4',[(f'Iron(III) oxide, as {FE3} and {O2M} ions, and two Al atoms.','start'),('Aluminum meets iron(III) oxide. Which metal ends up with the oxygen?','predict'),
   ('Aluminum takes the place of iron beside the oxide ions.','move'),(f'Products: {F("Al2O3")} and two iron atoms. In the weld, the iron is liquid.','form')],
   [[mcap(MODEL)],[mcap(SOLC)],[badge('s18-bd','therm')],[capline('s18-cap')]],[[mcap(MODEL)],[mcap(SOLC)],[badge('s18-bdc','therm')],[capline('s18-capc')]])}
-{band('s18-rowl','l3',[],[[capline('s18-capl')],[badge('s18-bdl','therm')]])}
 {band('s18-roww','b1',[('s18-pw','The iron forms as a liquid near 2500 °C. It joins the rail ends.','pour')])}
     <div class="sidecol col acc" id="s18-side">
 {card('s18-rule','Rule','Al is above Fe in the series. So Al takes iron\'s place: single replacement.','rule','rule reg')}
 {card('s18-c1','Not combustion',f'It is not combustion: no fuel reacts with {O2}.','not combustion')}
-{check('s18',f'Why can Al take O from {F("Fe2O3")}, but Fe cannot take it from {F("Al2O3")}?',['Iron is heavier than aluminum.','Aluminum is above iron in the activity series.','Iron oxide melts at a lower temperature.'],True,'B. A metal replaces only a metal below it. So it runs one way.','B',
-  ['Mass does not decide replacement. The series does.','Right. Al is above Fe, so it runs one way.','The heat comes from the reaction. The series decides the direction.'])}
+{check('s18','Al takes O from iron(III) oxide. Why not the reverse?',['Iron is heavier.','Al is above Fe in the series.','Iron oxide melts more easily.'],True,'B. A metal replaces only metals below it.','B',
+  ['Being heavier does not decide it. The series does.','Right. Al is above Fe, so it runs one way.','The heat comes from the reaction. The series decides the direction.'])}
 {card('s18-c2','Goldschmidt','Hans Goldschmidt patented this process in 1895. Rail crews still use it.','Goldschmidt')}
     </div>''',
  'The reading\'s scene thermite (§6.2.3): Fe₂O₃ + 2Al → Al₂O₃ + 2Fe, with the reading\'s states 2Fe(l) and Al₂O₃(l) in the weld. Aluminum is above iron in the series: once the powders are lit, aluminum takes the oxygen from iron(III) oxide, leaving iron behind. '
@@ -597,24 +595,24 @@ S.append(slide('s18','t-concept wide','Welding the rail','Activity series','Read
   dict(hide='s18-p2',show='s18-p3',stage='s18-sim:thermite/form',note='Products: Al₂O₃ and two iron atoms. The tally: Fe 2 | 2, O 3 | 3, Al 2 | 2; the charge stays 0. In the weld, the iron is liquid. The prediction\'s answer: aluminum.'),
   dict(hide='s18-row',show=['s18-rowc','s18-side','s18-rule'],note='Students copy the rule card: Al is above Fe in the series, so Al takes iron\'s place: single replacement.'),
   dict(show='s18-c1',note='It is not combustion: no fuel reacts with O₂. Listen for "it is so hot, it must be combustion".'),
-  dict(hide=['s18-rowc','s18-c1'],show=['s18-check','s18-rowl'],note='Hands up for A, B or C. The thermite products stay on screen; no series.'),
-  dict(show='s18-ans',cls={'s18-b':'right','s18-check':'done'},note=ans_note('B','aluminum is above iron in the activity series, so the reaction runs only one way.',[('A','iron is heavier','what decides replacement is the series, not how heavy a metal is.'),('C','iron oxide melts lower','the heat comes from the reaction itself; which way it runs depends on the series.')])),
-  dict(hide=['s18-sim','s18-rowl','s18-side','s18-rule','s18-c1','s18-check'],show=['s18-weld','s18-roww'],stage='s18-weld:pour',note='Back to the weld: the iron forms as a liquid near 2500 °C and pours into the mold. Steel melts below that, so the rail ends fuse. The slag (aluminum oxide) floats on top and is chipped away.'),
+  dict(hide=['s18-rowc','s18-c1'],show='s18-check',stage='s18-sim:thermite/eqs',note='Hands up for A, B or C. The thermite equation alone; no series. The reverse: iron taking oxygen from aluminum oxide.'),
+  dict(show='s18-ans',cls={'s18-b':'right','s18-check':'done'},note=ans_note('B','a metal replaces only metals below it. Al is above Fe, so aluminum takes oxygen from iron(III) oxide. The reverse, iron taking oxygen from aluminum oxide, does not happen: iron is below aluminum.',[('A','iron is heavier','being heavier does not decide it; the series does.'),('C','iron oxide melts more easily','the heat comes from the reaction; the series decides the direction.')])),
+  dict(hide=['s18-sim','s18-side','s18-rule','s18-c1','s18-check'],show=['s18-weld','s18-roww'],stage='s18-weld:pour',note='Back to the weld: the iron forms as a liquid near 2500 °C and pours into the mold. Steel melts below that, so the rail ends fuse. The slag (aluminum oxide) floats on top and is chipped away.'),
   dict(show=['s18-side','s18-c2'],note='Hans Goldschmidt patented this process in 1895; by 1899 his company welded tram rails. Rail crews still use it: the kit is portable and needs no power supply. This answers the driving question.')]))
 # ---------- 19 type, balance, predict: I do, we do, you do (t-example: the bench left, an accumulating column right; 6.1's slide 19)
-STEPS = [('Type','Name the type: ask the five questions.'),('Formulas','Write correct formulas. Never change them.'),('Order','Balance other elements, then H, then O last.'),
-         ('Series','Single replacement? Check the series first.'),('Check','Smallest whole numbers. Count again.')]
+STEPS = [('Type','Name the type.'),('Formulas','Never change formulas.'),('Order','Other elements, then H, then O.'),
+         ('Series','Single replacement? Check the series.'),('Check','Smallest whole numbers. Count again.')]
 S.append(slide('s19','t-example w58','Type, balance, predict: I do, we do, you do','Practice','Reading §6.2.2 and §6.2.3',f'''    <div class="leftcol"><div class="stack">
       {sim('s19-sim','balBench','The balancing bench: ethanol balanced step by step, then potassium chlorate.')}
     </div><div class="srow ex">{badge('s19-bd','fuel')}</div></div>
     <div class="col acc">
       <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
 ''' + '\n'.join(f'        <li><span class="k">{a}</span><span>{b}</span></li>' for a, b in STEPS) + f'''</ol></div>
-      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do: ethanol</p><p>Ethanol burns, so this is combustion.</p><ol class="isteps">
-        <li id="s19-i1" data-label="I do: C">C: 2 on the left. Write 2{CO2}.</li>
-        <li id="s19-i2" data-label="I do: H">H: 6 on the left. Write 3{H2O}.</li>
-        <li id="s19-i3" data-label="I do: O">O: 4 + 3 = 7. Ethanol has 1, so write 3{O2}.</li>
-        <li id="s19-i4" data-label="I do: check">C 2 and 2, H 6 and 6, O 7 and 7.</li></ol></div>
+      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do: ethanol</p><p>Ethanol burns: combustion.</p><ol class="isteps">
+        <li id="s19-i1" data-label="I do: C">C: write 2{CO2}.</li>
+        <li id="s19-i2" data-label="I do: H">H: write 3{H2O}.</li>
+        <li id="s19-i3" data-label="I do: O">O: 4 + 3 = 7, so write 3{O2}.</li>
+        <li id="s19-i4" data-label="I do: check">C 2, H 6, O 7 on each side.</li></ol></div>
 {card('s19-w','We do: potassium chlorate',f'KClO<sub>3</sub> → KCl + {O2}: one reactant, so decomposition.','we do')}
 {card('s19-w2','We do: O',f'O: 3 and 2 make 6. Write 2KClO<sub>3</sub>, 2KCl and 3{O2}.','we do: O')}
       <div class="qrow" id="s19-yq" data-label="you do"><div class="card"><p><b>You do:</b> three tasks in your notebook.</p></div><div class="timer"></div></div>
@@ -628,11 +626,11 @@ S.append(slide('s19','t-example w58','Type, balance, predict: I do, we do, you d
  'The we do is the reading\'s bench list, potassium chlorate: 2KClO₃ → 2KCl + 3O₂. The you do (call 7): sodium and water (Lesson 6.1 balanced it; its type is new), magnesium in hydrochloric acid (the item bank\'s s7), and calcium chloride with sodium carbonate (the reaction slide 6\'s check named; now its coefficients). '
  'The we do and the you-do rows are equations, not run in class: no badge. Sodium and water is a teacher demonstration only (the reading\'s line). Circulate during the timer; look for a changed subscript and for Mg + HCl answered "no reaction".',
  [dict(show='s19-steps',stage='s19-sim:ethanol/skeleton',focus='s19-steps',note='The steps of every task today: name the type, correct formulas, the fixed order, the series for a single replacement, count again. The bench shows ethanol\'s skeleton and tally. The badge: fuels burn only in a lab burner or a teacher demonstration.'),
-  dict(show='s19-i',stage='s19-sim:ethanol/skeleton',focus='s19-sim',note='I do: ethanol burns, so this is combustion (question 1 says yes). Think aloud: correct formulas first; C, then H, then O last.'),
-  dict(show='s19-i1',stage='s19-sim:ethanol/C',note='C: 2 on the left. Write 2CO₂: C 2 = 2.'),
-  dict(show='s19-i2',stage='s19-sim:ethanol/H',note='H: 6 on the left (5 + 1). Write 3H₂O: H 6 = 6.'),
-  dict(show='s19-i3',stage='s19-sim:ethanol/O',note='O: 2 × 2 + 3 × 1 = 4 + 3 = 7 on the right. Ethanol has 1 O, so O₂ must give 6: write 3O₂.'),
-  dict(show='s19-i4',stage='s19-sim:ethanol/check',note='Check: C 2 and 2, H 6 and 6, O 7 and 7. 1, 3, 2, 3 share no factor.'),
+  dict(show='s19-i',stage='s19-sim:ethanol/skeleton',focus='s19-sim',note='I do: ethanol burns: combustion (question 1 says yes). Think aloud: correct formulas first; C, then H, then O last.'),
+  dict(show='s19-i1',stage='s19-sim:ethanol/C',note='C: write 2CO₂. Ethanol has 2 C, so C 2 = 2.'),
+  dict(show='s19-i2',stage='s19-sim:ethanol/H',note='H: write 3H₂O. Ethanol has 6 H (5 + 1), so H 6 = 6.'),
+  dict(show='s19-i3',stage='s19-sim:ethanol/O',note='O: 4 + 3 = 7, so write 3O₂. On the right 2 × 2 + 3 × 1 = 7; ethanol has 1 O, so O₂ must give 6.'),
+  dict(show='s19-i4',stage='s19-sim:ethanol/check',note='Check: C 2, H 6, O 7 on each side. 1, 3, 2, 3 share no factor.'),
   dict(hide=['s19-steps','s19-i','s19-bd'],show='s19-w',stage='s19-sim:kclo3/skeleton',note='We do: potassium chlorate. Students say each step before the press: one reactant, so decomposition; K 1 = 1, Cl 1 = 1, O 3 and 2.'),
   dict(show='s19-w2',stage='s19-sim:kclo3/balanced',note='O: 3 and 2 make 6. Write 2KClO₃, then 2KCl and 3O₂: K 2 = 2, Cl 2 = 2, O 6 = 6.'),
   dict(hide=['s19-w','s19-w2'],show=['s19-yq','s19-yd'],note='You do: three tasks in the notebook. Read the three rows aloud.'),
@@ -685,21 +683,21 @@ S.append(checkpoint('s21','Checkpoint 1','Objective 6.2.1',
   ['Read the prompt aloud. Ask: what does combustion need, and what does aluminum do in thermite?','Compare with the sample. Reading §6.2.1 and §6.2.3: combustion is a fuel reacting with oxygen; in thermite aluminum takes iron\'s place, so it is single replacement.'],
   '"it is hot, so it is combustion".'))
 S.append(checkpoint('s22','Checkpoint 2','Objective 6.2.2',
-  f'A student balances O first in {CH4} + {O2} → {CO2} + {H2O} and gets stuck. Give a better order. Then balance it.',
+  f'A student balances O first in {CH4} + {O2} → {CO2} + {H2O}. Give a better order. Then balance it.',
   'Read the question. Which element goes last?',
-  [f'Balance {GAP} first, then {GAP}, then {GAP} last.',f'{O2} holds only {GAP}, so one coefficient finishes it.',f'The balanced equation is {GAP}.'],
+  [f'Balance {GAP}, then {GAP}, then {GAP} last.',f'{O2} holds only {GAP}.',f'The balanced equation: {GAP}.'],
   ['C','H','O','oxygen',f'{CH4} + 2{O2} → {CO2} + 2{H2O}'],
   ['the order C, H, O?','why O goes last?','the balanced equation?'],
-  f'Balance C first, then H, then O last. {O2} holds only oxygen, so one coefficient finishes it. The balanced equation is {CH4} + 2{O2} → {CO2} + 2{H2O}.',
+  f'Balance C, then H, then O last. {O2} holds only oxygen. {CH4} + 2{O2} → {CO2} + 2{H2O}.',
   ['Read the prompt aloud. Ask: in the fixed order, which element goes last, and why?','Compare with the sample. Reading §6.2.2: other elements first, then H, then O; CH₄ + 2O₂ → CO₂ + 2H₂O (C 1 and 1, H 4 and 4, O 4 and 2 + 2 = 4; the item bank\'s r8).'],
   '"change H₂O to H₂O₂".'))
 S.append(checkpoint('s23','Checkpoint 3','Objective 6.2.3',
   'A student says silver will fizz in hydrochloric acid, like zinc. Explain the error.',
   'Read the question. Where is silver in the series?',
-  [f'Silver is {GAP} hydrogen in the activity series.',f'Only metals {GAP} hydrogen replace it in an acid.',f'So {GAP}.'],
+  [f'Silver is {GAP} hydrogen in the series.',f'Only metals {GAP} hydrogen replace it in acid.',f'So {GAP}.'],
   ['above','below','no reaction happens'],
   ['silver is below hydrogen?','only metals above hydrogen replace it?','no reaction?'],
-  'Silver is below hydrogen in the activity series. Only metals above hydrogen replace it in an acid. So no reaction happens.',
+  'Silver is below hydrogen in the series. Only metals above hydrogen replace it in acid. So no reaction happens.',
   ['Read the prompt aloud. Ask: where are silver and hydrogen in the series?','Compare with the sample. Reading §6.2.3: a metal above hydrogen replaces hydrogen in an acid; silver is below it, so no reaction (the item bank\'s r10).'],
   '"acids dissolve every metal".'))
 # ---------- 24 predictions and exit ticket
@@ -727,7 +725,7 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
             <p class="bank" id="s24-bank"><b>Word bank:</b> <span>synthesis</span> <span>decomposition</span> <span>single replacement</span> <span>double replacement</span></p><p class="bank" id="s24-bank2"><span>combustion</span> <span>activity series</span> <span>coefficient</span> <span>pattern</span></p></div>
             <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>aluminum replacing iron?</li><li>one product predicted from a type?</li><li>aluminum above iron?</li><li>coefficients only?</li></ul></div>
             <div class="card reg" id="s24-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>The thermite reaction is a single replacement because aluminum takes iron's place. Knowing the type helps me predict the products. For example, a fuel burning completely makes {CO2} and {H2O}.</p></div>
-            <div class="card reg" id="s24-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>The activity series tells me aluminum is above iron, so it can replace it. I balanced the equation by changing only coefficients: {F("Fe2O3")} + 2Al → {F("Al2O3")} + 2Fe.</p></div>
+            <div class="card reg" id="s24-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>The activity series tells me aluminum is above iron. So it can replace iron. I balanced the equation by changing only coefficients: {F("Fe2O3")} + 2Al → {F("Al2O3")} + 2Fe.</p></div>
           </div>
           <div class="timer"></div>
         </div>

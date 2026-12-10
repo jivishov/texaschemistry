@@ -112,6 +112,29 @@ function gapOf(pos,atoms,parts,view,k,key){const r=i=>(key==='move'||key==='form
 function badgesWant(name,ki){const W=sceneWant(name),L=ki<2?W.reac:W.prod;return L.filter(I=>(IONS[I.k]||{}).q).map(I=>({text:ionName(I.k),particle:I.ids.slice().sort()}))}
 function labCheck(name,ki,badges){const bad=[],lab=(RX[name].lab||[])[ki]||{};
   Object.entries(lab).forEach(([id,t])=>{const b=(badges||[]).find(x=>x.particle.includes(id));if(/[⁺⁻]/.test(t)){if(!b||b.text!==t)bad.push(id+' should carry '+t+(b?', carries '+b.text:''))}else if(b)bad.push(id+' is '+t+' (no charge) but carries '+b.text)});return bad}
+/* the badge-gap rule (brief 01a item 4): a charge badge reads as its own particle's when its disc's gap to the particle's nearest sphere
+   is at most one third of its gap to any other sphere. discs: the badge discs as painted (the layout instrument's records, in paint order,
+   which is sc.badges' order); spheres: this file's projection of sc.atoms (pm, at the key's radii) about the drawn scene origin */
+const BADGE_GAP=1/3;
+function badgeGaps(sc,discs){const o=sc.placed||{ox:0,oy:0},r1=v=>Math.round(v*10)/10;
+  const P=sc.atoms.map(a=>{const q=proj(a.pos,sc.view,sc.scale);return {name:a.name,x:o.ox+q[0],y:o.oy+q[1],r:a.px/2}});
+  return (sc.badges||[]).map((b,i)=>{const d=(discs||[])[i],id=b.text+' ('+b.particle.join(' ')+')';
+    if(!d)return {badge:b.text,particle:b.particle.join(' '),id,own:null,other:null,nearest:null,ratio:null,pass:false,missing:true};
+    const g=p=>Math.hypot(d.cx-p.x,d.cy-p.y)-p.r-d.r,go=Math.min(...P.filter(p=>b.particle.includes(p.name)).map(g)),
+      oth=P.filter(p=>!b.particle.includes(p.name)).map(p=>({n:p.name,g:g(p)})).sort((a,c)=>a.g-c.g),gt=oth.length?oth[0].g:Infinity;
+    return {badge:b.text,particle:b.particle.join(' '),id,own:r1(go),other:isFinite(gt)?r1(gt):null,nearest:oth.length?oth[0].n:null,ratio:isFinite(gt)?+(go/gt).toFixed(2):0,pass:go>=0&&go<=gt*BADGE_GAP}})}
+/* the badges that cannot meet the rule by moving the badge alone (report 01a): every place that meets it lies outside the scene's box,
+   which the scene fills in its room (slide 18 full width over the b5 band: 461 px tall), so the badge keeps its step 01 place. The
+   measured ratio is a ceiling: the badge may not move closer to another sphere */
+const BADGE_EXC=[
+  {scene:'thermite',key:'start',badge:'O²⁻ (4.0)',ratio:.61,frames:'slide 18 frames 0 and 1',why:'the top O²⁻ sits on the upper Fe³⁺: a place three times nearer it than the Fe³⁺ lies above it, outside the box'},
+  {scene:'thermite',key:'move',badge:'Al³⁺ (5.0)',ratio:.34,frames:'slide 18 frame 2',why:'the upper Al³⁺ lies between the top O²⁻ and the two lower O²⁻; a place meeting the rule lies above the box'},
+  {scene:'thermite',key:'move',badge:'O²⁻ (4.0)',ratio:.37,frames:'slide 18 frame 2',why:'as at start, above the upper Al³⁺'},
+  {scene:'thermite',key:'form',badge:'Al³⁺ (5.0)',ratio:.43,frames:'slide 18 frames 3 to 5',why:'as at move'},
+  {scene:'thermite',key:'form',badge:'O²⁻ (4.0)',ratio:.58,frames:'slide 18 frames 3 to 5',why:'as at start'}];
+/* rows: badgeGaps results with scene and key; [] when every badge meets the rule or is a named exception at or under its ratio */
+function badgeRuleFails(rows){const bad=[];rows.forEach(r=>{if(r.pass)return;const e=BADGE_EXC.find(x=>x.scene===r.scene&&x.key===r.key&&x.badge===r.id);
+  if(!e||r.ratio==null||r.ratio>e.ratio+.005)bad.push(r.scene+' '+r.key+' '+r.id+': own gap '+r.own+' px, '+r.other+' px to '+r.nearest+' (ratio '+r.ratio+(e?', named ceiling '+e.ratio:'')+')')});return bad}
 /* a scene's meta (sims-62 sceneFacts) against the reading and the rules of A2: [] when every fact holds */
 function sceneCheck(sc,name,key){const W=sceneWant(name),C=SCN[name],bad=[].concat(W.errs),ki=KEYS.indexOf(key);if(!sc)return ['no scene'];
   if(sc.scene!==name)bad.push('scene '+sc.scene);if(sc.key!==key)bad.push('key '+sc.key+' not '+key);
@@ -292,6 +315,12 @@ const eqStage=(st,eqs,o)=>['rxnTypes',st,m=>{o=o||{};const E=eqParse(eqs),T=tall
   if(o.texts&&!eq((m.texts||[]).map(tidy),o.texts))bad.push('texts '+JSON.stringify(m.texts));
   return [`rxnTypes ${st}: "${eqText(E,true)}" (${typeOf(E)}: the five questions; tally ${T.map(r=>r.s+' '+r.l+' | '+r.r).join(', ')}, balanced, lowest terms)${o.subject?'; the check subject: the equation alone, no answer':''}${o.brackets?'; brackets "'+o.brackets.join('", "')+'"':''}${o.marks?'; "'+o.marks.join('", "')+'"':''}${o.tally?'; the tally drawn':''}`,
     !bad.length,bad]}];
+/* brief 01a item 1: the check subjects of slides 10 and 18, a scene's equation alone (states as the reading writes them): no picture, no
+   ion (so no CAP), the type by the five questions; silver/solid adds "(s)" outlined on AgCl and the label "solid" */
+const rxEq=(st,name,o)=>{const e=RX[name].eq,t=eqText(eqParse(e),true),base=eqStage(st,e,Object.assign({texts:o.marks?[t,'solid']:[t]},o));
+  return ['rxnTypes',st,m=>{const [n,p,i]=base[2](m),bad=[];if(m.scene||m.charge||m.motion)bad.push('a scene, an ion or a motion drawn');if(m.type!==typeOf(e))bad.push('type '+m.type);
+    if(o.solid){const E=eqParse(e),q=E.R.find(r=>r.st==='(s)');if(!q||q.f!=='AgCl')bad.push('(s) is not on AgCl')}
+    return [n+'; the equation alone: no picture, no ion, no CAP',p&&!bad.length,bad.length?bad.concat(i&&i.length?i:[]):i]}]};
 /* rxnTypes scene stages: the scene against the reading, the equation and its tally at form, the charge kept. Thermite's press from
    start to move passes the reading's break key: in the reading that key is the start key itself (no bond joins the ions of Fe₂O₃ or
    the Al atoms, so nothing parts), so the press moves in one segment, break → move (report 01) */
@@ -377,19 +406,19 @@ const STAGES=[
   scnStage('halogen/start','halogen','start'),scnStage('halogen/break','halogen','break',{motion:['start → break']}),scnStage('halogen/move','halogen','move',{motion:['break → move']}),scnStage('halogen/form','halogen','form',{motion:['move → form']}),
   eqStage('sodium/eq',RTEQ.sodium,{subject:1,texts:['2Na(s) + 2H₂O(l) → 2NaOH(aq) + H₂(g)']}),eqStage('sodium/ans',RTEQ.sodium,{marks:["takes H's place",'set free'],texts:['2Na(s) + 2H₂O(l) → 2NaOH(aq) + H₂(g)',"takes H's place",'set free']}),
   scnStage('silver/start','silver','start'),scnStage('silver/break','silver','break',{motion:[]}),scnStage('silver/move','silver','move',{motion:['break → move']}),scnStage('silver/form','silver','form',{motion:['move → form']}),
-  scnStage('silver/eqs','silver','form',{pic:1,check:(m,bad)=>{const t=eqText(RX.silver.eq,true);if(!m.subject||m.eq!==t||m.marks||has(m,'solid')||!eq(words(m).map(tidy),[t]))bad.push('the check subject shows '+JSON.stringify({eq:m.eq,marks:m.marks,texts:m.texts}))}}),
-  scnStage('silver/solid','silver','form',{pic:1,check:(m,bad)=>{const t=eqText(RX.silver.eq,true),E=eqParse(RX.silver.eq),s=E.R.find(q=>q.st==='(s)');
-    if(m.subject||m.eq!==t||!eq(m.marks,['(s) outlined','solid'])||!has(m,'solid')||!s||s.f!=='AgCl')bad.push('the answer '+JSON.stringify({eq:m.eq,marks:m.marks,texts:m.texts}))}}),
+  rxEq('silver/eqs','silver',{subject:1}),rxEq('silver/solid','silver',{marks:['(s) outlined','solid'],solid:1}),
   scnStage('methane/start','methane','start'),scnStage('methane/break','methane','break',{motion:['start → break']}),scnStage('methane/move','methane','move',{motion:['break → move']}),scnStage('methane/form','methane','form',{motion:['move → form']}),
   scnStage('co/subject','methane','form',{pic:1,check:(m,bad)=>{if(!m.subject||words(m).length||m.co)bad.push('the check subject shows '+JSON.stringify({texts:m.texts,co:m.co}))}}),
   scnStage('co/answer','methane','form',{pic:1,check:(m,bad)=>{const c=m.co||{},M=c.model||{},R=MOLS.CO;
     if(m.subject||!eq(c.labels,['plenty of oxygen','too little oxygen','CO, carbon monoxide'])||c.chip!=='no color, no smell'||!has(m,'plenty of oxygen')||!has(m,'too little oxygen')||!has(m,'no color, no smell'))bad.push('labels '+JSON.stringify(c));
+    if(c.badge!=='No class activity makes CO.'||!has(m,'No class activity makes CO.'))bad.push('the canvas badge '+JSON.stringify(c.badge));
     if(M.key!=='CO'||M.src!==R.src||!eq(M.coords,R.a)||M.scale!==K3||!eq(M.radii,R.a.map((a,i)=>a[0]+' '+radius('CO',i)))||!eq(M.radiiPx,R.a.map((a,i)=>px(radius('CO',i))))||!(Math.min(...M.radiiPx)>=60))bad.push('the CO model '+JSON.stringify(M));
     if(!(M.minDisc>=.85&&M.minInk>=1))bad.push('the CO model shows '+M.minDisc+' of a disc, ink '+M.minInk)}}),
   scnStage('thermite/start','thermite','start'),scnStage('thermite/move','thermite','move',{motion:['break → move']}),scnStage('thermite/form','thermite','form',{motion:['move → form']}),
+  rxEq('thermite/eqs','thermite',{subject:1}),
   ...['zn','zn/no','zn/yes','none','s3','s3/ans'].map(sort),
   ...Object.keys(BX).map(bench),
   ...Object.keys(MS).map(swap)];
-module.exports={parse,eqParse,eqText,tally,tallyEq,lowest,balanced,coefs,uni,MOLS,IONS,RX,SERIES,SER,above,ionName,COV,radius,px,K3,SCN,KEYS,READING_VIEW,FLOOR_EXC,FLOOR,floorOf,floorFails,
+module.exports={BADGE_GAP,badgeGaps,BADGE_EXC,badgeRuleFails,parse,eqParse,eqText,tally,tallyEq,lowest,balanced,coefs,uni,MOLS,IONS,RX,SERIES,SER,above,ionName,COV,radius,px,K3,SCN,KEYS,READING_VIEW,FLOOR_EXC,FLOOR,floorOf,floorFails,
   place,proj,mirror,sceneWant,gapOf,badgesWant,labCheck,sceneCheck,QUESTIONS,TYPES,answers,typeOf,reasons,EXPECT,motionRun,motionStats,overlapRule,pressCheck,motionCheck,
   ENTRY_AT,ENTRY_TOL,entryCheck,scheduleCheck,lumH,contrast,PANEL62,NO_TERMS,STAGES,eq,has,RTEQ,QUIZ,quizTiles,BX,HOOK,PAT,RW,MS,SF};
