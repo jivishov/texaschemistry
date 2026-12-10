@@ -1,3 +1,3 @@
-turn: teacher
-step: 00
-waiting_for: the teacher confirms workshop/plan/6-2.md (revision 2, after the fidelity review the teacher asked for; changes in section 6 "Revision 2"), or asks for changes; then the orchestrator writes brief 01
+turn: implementer
+step: 01
+waiting_for: workshop/reports/01-deck-6-2.md (brief 01: the 6.2 animations and deck; in-session agent, extra-high effort)
