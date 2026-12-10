@@ -4,7 +4,7 @@ waiting_for: workshop/reports/01b-deck-6-2-thermite.md (brief 01b: slide 18's th
 
 ## Handoff to a new orchestrator session (another account)
 
-Last updated 2026-12-10, around 19:10 UTC, by the orchestrator of session 01Wzg9ae. This account may stop at its usage limit at any moment. Everything below is on the branch, so nothing has to be redone from scratch.
+Last updated 2026-12-10, 18:50 UTC, by the orchestrator of session 01Wzg9ae. This account may stop at its usage limit at any moment. Everything below is on the branch, so nothing has to be redone from scratch.
 
 Start line for the new account:
 
@@ -34,14 +34,17 @@ The mode is in-session and lean. The new orchestrator spawns the implementer its
 
 **Running when this account stopped:** the in-session implementer on brief 01b. It ends with this session. Its progress notes are mirrored in `workshop/artifacts/01b/progress.md`; its scratch folder does not carry over.
 
-At about 19:00 UTC, according to those notes:
-- The moves were done:
-  - Al at `start` and `break`: pm (∓385, −212);
-  - Fe at `move` and `form`: pm (∓385, −250).
-- All 15 thermite badges pass (a) and (b) in the probe.
-- The negative run on the 01a build fails as it should.
-- The break→move bends were re-tuned (peak 375 px/s, 1450 ms).
-- The bench, the deck build, the suite and the report were still to run.
+At 18:47 UTC, according to those notes:
+- Items 1 to 3 of brief 01b were done:
+  - the moves, with Al at `start` and `break` at pm (∓385, −212) and Fe at `move` and `form` at pm (∓385, −250);
+  - all 15 thermite badges passing (a) and (b);
+  - the negative run on the 01a build failing as it should;
+  - the break→move bends re-tuned;
+  - the bench.
+- The deck was rebuilt, and the light suite (item 4) was running.
+- A draft report was in `workshop/reports/01b-deck-6-2-thermite.md`. The moved-particle list and the badge table are in `workshop/artifacts/01b/thermite/`, and the implementer's helper scripts are in `workshop/artifacts/01b/tools/`.
+
+If the report is complete (it ends with the suite table, the md5s, deviations and open questions), go to step 3. If it is not, the implementer only needs to finish item 4 and the report.
 
 ### How to continue
 
