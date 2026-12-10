@@ -48,10 +48,18 @@ const {contrast,eq}=F;
      (the press from start to move passes it; the same positions give the same badges) */
   const BG=[];
   for(const r of list.filter(r=>r.sim==='rxnTypes')){const v=await visit(r,0),sc=v.meta.scene;if(!sc||!(sc.badges||[]).length)continue;
-    F.badgeGaps(sc,v.discs).forEach(b=>BG.push(Object.assign({scene:sc.scene,key:sc.key,stage:r.stage,drawn:v.discs.length,want:sc.badges.length},b)))}
+    const bt=F.badgeBetween(sc,v.discs);F.badgeGaps(sc,v.discs).forEach((b,n)=>BG.push(Object.assign({scene:sc.scene,key:sc.key,stage:r.stage,drawn:v.discs.length,want:sc.badges.length},b,{margin:bt[n].margin,pair:bt[n].pair,between:!bt[n].pass})))}
   const bgBad=F.badgeRuleFails(BG).concat(BG.filter(b=>b.drawn!==b.want).map(b=>b.stage+': '+b.drawn+' badges drawn, '+b.want+' reported'));
   ok(`every charge badge at every scene key reads as its own particle's (${BG.length} badges at ${new Set(BG.map(b=>b.stage)).size} keys): its gap to its own particle at most one third of its gap to any other sphere (largest ratio met ${Math.max(...BG.filter(b=>b.pass).map(b=>b.ratio))}); named exceptions (facts.js BADGE_EXC, badges only cannot meet it): ${F.BADGE_EXC.map(e=>e.scene+' '+e.key+' '+e.badge+' '+(BG.find(b=>b.scene===e.scene&&b.key===e.key&&b.id===e.badge)||{}).ratio+' (ceiling '+e.ratio+', '+e.frames+')').join('; ')}`,
     !bgBad.length&&BG.length>=40,bgBad);
+  /* brief 01b item 2: (a) the one-third rule above with no named exception (BADGE_EXC empty), and (b) "not between" for every thermite
+     badge at every key: for every pair of spheres outside its particle, the segment joining their centres passes no closer to the badge's
+     centre than its radius plus 12 px (facts.js badgeBetween). Rule (b) is measured on every other scene too and listed (not asserted) */
+  const TB=BG.filter(b=>b.scene==='thermite'),OB=BG.filter(b=>b.scene!=='thermite');
+  ok(`no named exception to the badge-gap rule (facts.js BADGE_EXC empty; ${F.BADGE_EXC.length} entries)`,F.BADGE_EXC.length===0,F.BADGE_EXC);
+  ok(`every thermite badge at every key sits between no two other spheres (${TB.length} badges at ${new Set(TB.map(b=>b.stage)).size} keys): the segment joining any two spheres outside its particle passes ${F.BETWEEN_PAD} px or more outside the badge's disc (smallest margin ${Math.min(...TB.map(b=>b.margin))} px)`,
+    TB.length>=15&&TB.every(b=>!b.between&&b.margin!=null),TB.filter(b=>b.between).map(b=>b.stage+' '+b.id+': '+b.margin+' px from the segment '+b.pair));
+  ok(`"not between" measured on the other scenes' badges and listed (${OB.length} badges, ${OB.filter(b=>b.between).length} between two other spheres; reported, not fixed: brief 01b)`,OB.length>=30&&OB.every(b=>b.margin!=null||b.between),OB.filter(b=>b.between).map(b=>b.stage+' '+b.id+' '+b.margin+' px ('+b.pair+')'));
   /* the scales: the deck's 0.968 where the scene fits, else the largest that fits, never below the floor (smallest sphere 60 px) */
   const SC=['hcl','h2o2','methane','halogen','silver','thermite'].map(n=>{const q=scenes.filter(r=>r.scene===n),dia=[].concat(...q.map(r=>r.px.map(s=>+s.split(' ')[1])));
     return {scene:n,scale:F.SCN[n].k,smallest:Math.min(...dia),floor:Math.round(60/(2*Math.min(...Object.values(F.sceneWant(n).atoms).map(a=>Math.min(a.pm0,a.pm3||a.pm0))))*1000)/1000,sizes:q.map(r=>r.key+' '+r.size.join(' × '))}});
@@ -154,7 +162,7 @@ const {contrast,eq}=F;
   ok('no console errors',!errors.length,errors);
   L.save('scratch-check-62.json',{res,badgeGaps:BG,glides,floors,scenes,scales:SC,contrast:CT,motion,presses,entries,floorExc:exc,waters:W,classifier:CL});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   scenes.forEach(s=>console.log(`  scene ${s.scene} ${s.key}: scale ${s.scale}, moves ${JSON.stringify(s.moves)}, turns ${JSON.stringify(s.turns)}, ${s.size.join(' × ')} px, spheres ${s.px.join(', ')} px, smallest gap ${s.gap.min} px (${s.gap.between})${s.gap60?', 60 px rule '+s.gap60.min:''}, smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}; badges ${s.badges.join(', ')||'none'}; charge ${s.charge&&s.charge.join('/')}`));
-  BG.forEach(b=>console.log(`  badge ${b.stage} ${b.id}: own gap ${b.own} px, nearest other sphere ${b.other} px (${b.nearest}), ratio ${b.ratio}${b.pass?'':' (over one third)'}`));
+  BG.forEach(b=>console.log(`  badge ${b.stage} ${b.id}: own gap ${b.own} px, nearest other sphere ${b.other} px (${b.nearest}), ratio ${b.ratio}${b.pass?'':' (over one third)'}; not between: margin ${b.margin} px (${b.pair})${b.between?' (BETWEEN)':''}`));
   W.forEach(w=>console.log(`  water ${w.where} ${w.particle}: ${w.dl} px, ${w.da}°`));
   motion.forEach(q=>console.log(`  motion ${q.stage} ${q.segment}: longest path ${q.path} px (${q.atom})${q.curved?', curved ('+q.bends.map(b=>b.pivot).join(', ')+')':''}, ${q.ms} ms (measured ${q.measuredMs}), peak ${q.peak} px/s, at the keys ${q.key&&q.key.join(' / ')} px/s, overlap excess ${q.overlap} px`));
   presses.forEach(q=>console.log(`  press ${q.name}: runs ${q.runs.join(', ')} ms (plan ${q.plan&&q.plan.join('; ')}), rests ${q.rests.join(', ')} ms, peak ${q.peak} px/s, jumps ${q.jumps}, snaps ${q.snaps}, overlap excess ${q.overlap} px`));

@@ -83,6 +83,13 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   const bgBad=F.badgeRuleFails(BGD).concat(BGD.filter(b=>b.drawn!==b.want).map(b=>b.at+': '+b.drawn+' badges drawn, '+b.want+' reported'));
   ok(`every charge badge on every scene frame (${BGD.length} badges on ${new Set(BGD.map(b=>b.at)).size} frames) reads as its own particle's: its gap to its own particle at most one third of its gap to any other sphere, but for facts.js BADGE_EXC (${F.BADGE_EXC.map(e=>e.scene+' '+e.key+' '+e.badge+' at or under '+e.ratio+', '+e.frames).join('; ')})`,
     !bgBad.length&&BGD.length>=40,bgBad);
+  /* brief 01b item 2: no named exception (BADGE_EXC empty); "not between" (facts.js badgeBetween) for every thermite badge on every
+     slide 18 scene frame, measured and listed on the other scenes' frames (not asserted there) */
+  const BTW=[].concat(...scenesAt.map(q=>F.badgeBetween(q.sc,q.discs).map(b=>Object.assign({at:q.key,scene:q.scene,key:q.k},b))));
+  ok(`no named exception to the badge-gap rule (facts.js BADGE_EXC empty)`,F.BADGE_EXC.length===0,F.BADGE_EXC);
+  const BTT=BTW.filter(b=>b.scene==='thermite'),BTO=BTW.filter(b=>b.scene!=='thermite');
+  ok(`every thermite charge badge on slide 18 (${BTT.length} badges on ${new Set(BTT.map(b=>b.at)).size} frames) sits between no two other spheres: every segment joining two spheres outside its particle passes ${F.BETWEEN_PAD} px or more outside its disc (smallest margin ${Math.min(...BTT.map(b=>b.margin))} px); other scenes, listed: ${BTO.filter(b=>!b.pass).map(b=>b.at+' '+b.id+' '+b.margin+' px ('+b.pair+')').join('; ')||'none between'}`,
+    BTT.length>=20&&BTT.every(b=>b.pass&&b.margin!=null),BTT.filter(b=>!b.pass).map(b=>b.at+' '+b.id+': '+b.margin+' px from '+b.pair));
   const WD=[].concat(...scenesAt.map(q=>(q.waters||[]).map(w=>({where:q.key,particle:w.particle.join(' '),dl:w.dl,da:w.da}))));
   ok(`every whole water on the deck mirrored about its bisector (2 px, 2°): ${WD.length} waters on ${new Set(WD.map(w=>w.where)).size} frames (largest ${Math.max(0,...WD.map(w=>w.dl))} px, ${Math.max(0,...WD.map(w=>w.da))}°)`,WD.length>=6&&WD.every(w=>w.dl<=2&&w.da<=2),WD.filter(w=>w.dl>2||w.da>2));
   const co=placed.find(p=>p.v.stage==='co/answer'),COM=co&&co.v.meta.co&&co.v.meta.co.model;
@@ -351,7 +358,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     Object.entries(TW).every(([sid,ss])=>eq(TM.filter(x=>x.at.startsWith(sid+' ')).map(x=>x.s),ss))&&TM.length===Object.values(TW).flat().length&&slots.every(Boolean)&&TM.every(x=>x.t*60>=x.s-1e-9),TM);
   ok('no ellipsis character in any student-facing text or feedback line, or on any canvas',!T.ell.length&&!canvasT.some(x=>/…/.test(x.t)),T.ell);
   ok('no console errors',!errors.length,errors);
-  L.save('chem62-deck.json',{res,badgeGaps:BGD,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size,gap:q.gap,minDisc:q.minDisc,minInk:q.minInk})),scales:SC,floorExc:EXC,waters:WD,typed:TY,canvasTypes:CT,claims:CL,equations:EQS,badges:BV,captions:CAPF});
+  L.save('chem62-deck.json',{res,badgeGaps:BGD,between:BTW,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size,gap:q.gap,minDisc:q.minDisc,minInk:q.minInk})),scales:SC,floorExc:EXC,waters:WD,typed:TY,canvasTypes:CT,claims:CL,equations:EQS,badges:BV,captions:CAPF});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem62 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();

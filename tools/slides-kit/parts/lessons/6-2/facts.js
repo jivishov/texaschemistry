@@ -57,7 +57,7 @@ const SCN={hcl:{view:[-10,14],k:K3,moves:{},turns:{}},
   methane:{view:[-10,14],k:K3,moves:{p1:[136,28,0],p2:[-136,28,0]},turns:{r0:[54,112,20],p1:[-14.2,0,0],p2:[-14.2,0,0]}},
   halogen:{view:[-10,14],k:.48,moves:{r1:[-58,348,0],p0:[-58,348,0],r3:[-478,-208,0],p2:[-478,-208,0],r2:[222.5,348,0],p1:[222.5,348,0],r4:[-197.5,-208,0],p3:[-197.5,-208,0],r0:[441,-160,0],p4:[441,-160,0]},turns:{}},
   silver:{view:[-10,14],k:.46,moves:{r1:[-454,129.7,0],p1:[-454,129.7,0],r2:[454,129.7,0],p2:[454,129.7,0],r0:[-254,-349.7,0],r3:[254,-349.7,0],p0:[34.5,379.7,0],p3:[34.5,379.7,0]},turns:{},units:[[0,3]]},
-  thermite:{view:[-10,14],k:.47,moves:{r0:[260,90,0],r1:[260,-24,0],r2:[252.4,33,0],r3:[267.6,33,0],r4:[260,163,0],p0:[260,90,0],p1:[260,-24,0],p2:[267.5,33,0],p3:[252.5,33,0],p4:[260,152,0],r5:[-593.2,-372,0],r6:[113.2,-222,0],p5:[-593.2,-372,0],p6:[113.2,-222,0]},turns:{},runits:[[0,1,2,3,4]],units:[[0,1,2,3,4]]}};
+  thermite:{view:[-10,14],k:.47,moves:{r0:[260,90,0],r1:[260,-24,0],r2:[252.4,33,0],r3:[267.6,33,0],r4:[260,163,0],p0:[260,90,0],p1:[260,-24,0],p2:[267.5,33,0],p3:[252.5,33,0],p4:[260,152,0],r5:[-625,-287,0],r6:[145,-137,0],p5:[-625,-287,0],p6:[145,-137,0]},turns:{},runits:[[0,1,2,3,4]],units:[[0,1,2,3,4]]}};
 const READING_VIEW=[-10,14],KEYS=['start','break','move','form'];
 /* the floor of every sphere at every key: 85% of its disc and all of its symbol's ink, but for the named exceptions: methane's start
    key, where CH₄'s two back H atoms sit behind its carbon. No rigid turn of CH₄ at the reading's view reaches 0.85 for every sphere (a
@@ -123,15 +123,21 @@ function badgeGaps(sc,discs){const o=sc.placed||{ox:0,oy:0},r1=v=>Math.round(v*1
     const g=p=>Math.hypot(d.cx-p.x,d.cy-p.y)-p.r-d.r,go=Math.min(...P.filter(p=>b.particle.includes(p.name)).map(g)),
       oth=P.filter(p=>!b.particle.includes(p.name)).map(p=>({n:p.name,g:g(p)})).sort((a,c)=>a.g-c.g),gt=oth.length?oth[0].g:Infinity;
     return {badge:b.text,particle:b.particle.join(' '),id,own:r1(go),other:isFinite(gt)?r1(gt):null,nearest:oth.length?oth[0].n:null,ratio:isFinite(gt)?+(go/gt).toFixed(2):0,pass:go>=0&&go<=gt*BADGE_GAP}})}
-/* the badges that cannot meet the rule by moving the badge alone (report 01a): every place that meets it lies outside the scene's box,
-   which the scene fills in its room (slide 18 full width over the b5 band: 461 px tall), so the badge keeps its step 01 place. The
-   measured ratio is a ceiling: the badge may not move closer to another sphere */
-const BADGE_EXC=[
-  {scene:'thermite',key:'start',badge:'O²⁻ (4.0)',ratio:.61,frames:'slide 18 frames 0 and 1',why:'the top O²⁻ sits on the upper Fe³⁺: a place three times nearer it than the Fe³⁺ lies above it, outside the box'},
-  {scene:'thermite',key:'move',badge:'Al³⁺ (5.0)',ratio:.34,frames:'slide 18 frame 2',why:'the upper Al³⁺ lies between the top O²⁻ and the two lower O²⁻; a place meeting the rule lies above the box'},
-  {scene:'thermite',key:'move',badge:'O²⁻ (4.0)',ratio:.37,frames:'slide 18 frame 2',why:'as at start, above the upper Al³⁺'},
-  {scene:'thermite',key:'form',badge:'Al³⁺ (5.0)',ratio:.43,frames:'slide 18 frames 3 to 5',why:'as at move'},
-  {scene:'thermite',key:'form',badge:'O²⁻ (4.0)',ratio:.58,frames:'slide 18 frames 3 to 5',why:'as at start'}];
+/* named exceptions to the badge-gap rule: none (brief 01b; report 01a named five thermite badges, which the thermite scene's moved
+   Al and Fe atoms now let meet the rule). A named entry {scene, key, badge, ratio} would be a ceiling the badge may not exceed */
+const BADGE_EXC=[];
+/* "not between" (brief 01b item 2b): a badge reads as its own particle's only if it sits between no two other spheres: for every pair of
+   spheres outside its particle, the segment joining their centres passes no closer to the badge's centre than its radius plus 12 px.
+   Same spheres and discs as badgeGaps; per badge the smallest margin (distance minus the badge's radius) and the pair that sets it */
+const BETWEEN_PAD=12;
+function segDist(x,y,a,b){const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;let t=L2?((x-a.x)*dx+(y-a.y)*dy)/L2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-(a.x+t*dx),y-(a.y+t*dy))}
+function badgeBetween(sc,discs){const o=sc.placed||{ox:0,oy:0},r1=v=>Math.round(v*10)/10;
+  const P=sc.atoms.map(a=>{const q=proj(a.pos,sc.view,sc.scale);return {name:a.name,x:o.ox+q[0],y:o.oy+q[1],r:a.px/2}});
+  return (sc.badges||[]).map((b,i)=>{const d=(discs||[])[i],id=b.text+' ('+b.particle.join(' ')+')';
+    if(!d)return {badge:b.text,id,margin:null,pair:null,pass:false,missing:true};
+    const O=P.filter(p=>!b.particle.includes(p.name));let m=Infinity,pr=null;
+    for(let u=0;u<O.length;u++)for(let v=u+1;v<O.length;v++){const q=segDist(d.cx,d.cy,O[u],O[v]);if(q<m){m=q;pr=O[u].name+'–'+O[v].name}}
+    const margin=isFinite(m)?m-d.r:null;return {badge:b.text,id,margin:margin==null?null:r1(margin),pair:pr,pass:margin==null||margin>=BETWEEN_PAD}})}
 /* rows: badgeGaps results with scene and key; [] when every badge meets the rule or is a named exception at or under its ratio */
 function badgeRuleFails(rows){const bad=[];rows.forEach(r=>{if(r.pass)return;const e=BADGE_EXC.find(x=>x.scene===r.scene&&x.key===r.key&&x.badge===r.id);
   if(!e||r.ratio==null||r.ratio>e.ratio+.005)bad.push(r.scene+' '+r.key+' '+r.id+': own gap '+r.own+' px, '+r.other+' px to '+r.nearest+' (ratio '+r.ratio+(e?', named ceiling '+e.ratio:'')+')')});return bad}
@@ -419,6 +425,6 @@ const STAGES=[
   ...['zn','zn/no','zn/yes','none','s3','s3/ans'].map(sort),
   ...Object.keys(BX).map(bench),
   ...Object.keys(MS).map(swap)];
-module.exports={BADGE_GAP,badgeGaps,BADGE_EXC,badgeRuleFails,parse,eqParse,eqText,tally,tallyEq,lowest,balanced,coefs,uni,MOLS,IONS,RX,SERIES,SER,above,ionName,COV,radius,px,K3,SCN,KEYS,READING_VIEW,FLOOR_EXC,FLOOR,floorOf,floorFails,
+module.exports={BADGE_GAP,badgeGaps,BADGE_EXC,badgeRuleFails,BETWEEN_PAD,badgeBetween,parse,eqParse,eqText,tally,tallyEq,lowest,balanced,coefs,uni,MOLS,IONS,RX,SERIES,SER,above,ionName,COV,radius,px,K3,SCN,KEYS,READING_VIEW,FLOOR_EXC,FLOOR,floorOf,floorFails,
   place,proj,mirror,sceneWant,gapOf,badgesWant,labCheck,sceneCheck,QUESTIONS,TYPES,answers,typeOf,reasons,EXPECT,motionRun,motionStats,overlapRule,pressCheck,motionCheck,
   ENTRY_AT,ENTRY_TOL,entryCheck,scheduleCheck,lumH,contrast,PANEL62,NO_TERMS,STAGES,eq,has,RTEQ,QUIZ,quizTiles,BX,HOOK,PAT,RW,MS,SF};
