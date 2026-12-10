@@ -244,7 +244,7 @@ const SCN={
  methane:{view:[-10,14],k:K3,moves:{"p1":[136,28,0],"p2":[-136,28,0]},turns:{"r0":[54,112,20],"p1":[-14.2,0,0],"p2":[-14.2,0,0]},bends:{"1":{"0.0":[44,28,11,2],"0.1":[0,0,35,0],"0.2":[-102,0,-18,0]}}},
  halogen:{view:[-10,14],k:0.48,moves:{"r1":[-58,348,0],"p0":[-58,348,0],"r3":[-478,-208,0],"p2":[-478,-208,0],"r2":[222.5,348,0],"p1":[222.5,348,0],"r4":[-197.5,-208,0],"p3":[-197.5,-208,0],"r0":[441,-160,0],"p4":[441,-160,0]},bends:{"1":{"0.0":[3,-1,4,-135],"0.1":[-2,-26,-1,-98],"2.0":[-2,77,-200,53],"4.0":[72,81,30,66]}}},
  silver:{view:[-10,14],k:0.46,moves:{"r1":[-454,129.7,0],"p1":[-454,129.7,0],"r2":[454,129.7,0],"p2":[454,129.7,0],"r0":[-254,-349.7,0],"r3":[254,-349.7,0],"p0":[34.5,379.7,0],"p3":[34.5,379.7,0]},units:[[0,3]],bends:{"1":{"0.0":[1,6,6,16]}}},
- thermite:{view:[-10,14],k:0.47,moves:{"r0":[260,90,0],"r1":[260,-24,0],"r2":[252.4,33,0],"r3":[267.6,33,0],"r4":[260,163,0],"p0":[260,90,0],"p1":[260,-24,0],"p2":[267.5,33,0],"p3":[252.5,33,0],"p4":[260,152,0],"r5":[-625,-287,0],"r6":[145,-137,0],"p5":[-625,-287,0],"p6":[145,-137,0]},runits:[[0,1,2,3,4]],units:[[0,1,2,3,4]],bends:{"1":{"0.0":[-35,-114,-87,-70],"1.0":[111,-98,169,-8],"2.0":[-154,-127,-202,-82],"3.0":[112,-126,13,-80],"4.0":[34,-15,0,0],"5.0":[96,20,35,27],"6.0":[-12,61,0,52]}}},
+ thermite:{view:[-10,14],k:0.47,moves:{"r0":[260,90,0],"r1":[260,-24,0],"r2":[252.4,33,0],"r3":[267.6,33,0],"r4":[260,163,0],"p0":[260,90,0],"p1":[260,-24,0],"p2":[267.5,33,0],"p3":[252.5,33,0],"p4":[260,152,0],"r5":[-625,-287,0],"r6":[145,-137,0],"p5":[-625,-325,0],"p6":[145,-175,0]},runits:[[0,1,2,3,4]],units:[[0,1,2,3,4]],bends:{"1":{"0.0":[-66,-148,-58,-36],"1.0":[73,-125,42,-67],"2.0":[-192,-86,-192,-133],"3.0":[142,-153,43,-42],"4.0":[0,-52,0,8],"5.0":[49,27,77,51],"6.0":[-8,65,-5,52]}}},
 };
 const radOf=(m,i)=>{const e=m.a[i][0];if(e!=='C')return COV[e];return CBOND[Math.max(...m.b.filter(b=>b[0]===i||b[1]===i).map(b=>b[2]))]};
 const ecol=s=>ECOL[s]||CPK[s];
@@ -366,7 +366,10 @@ function thirdPass(S,ki,lim,ray){const P=sceneAt(S,ki),B=S.badges[ki].map(b=>Obj
    of two spheres outside its particle passes BR + 12 px or more from its centre. A badge that misses either is placed again: rays 5°
    apart from its particle's centre (upper right first), the nearest place that keeps the clearances of badgesAt (14 px from every
    sphere, 12 px between badges) and meets both rules; growing the scene's box costs (8 per px up or down, 1 per px sideways: the room
-   is wide and short). A badge with no such place keeps its place (scratch-check and chem.js report it) */
+   is wide and short). A badge no ray reaches (a pocket narrower than the rays, such as the upper Al³⁺ at form, held by three O²⁻)
+   is looked for on a 0.5 px grid within 200 px of its particle: the place with the most room to spare on both rules (the smaller of
+   other gap/3 − own gap and (b)'s margin − 12, less the box growth). A badge with no such place keeps its place (scratch-check and
+   chem.js report it) */
 const BFIX={thermite:1},BPAD=12;
 function fixPass(S,ki,lim){const P=sceneAt(S,ki),B=S.badges[ki].map(b=>Object.assign({},b));
   const gapTo=(x,y,set)=>Math.min(...set.map(p=>Math.hypot(x-p.x,y-p.y)-p.r-BR)),clear=(x,y,set,m)=>set.every(p=>Math.hypot(x-p.x,y-p.y)>=p.r+BR+m);
@@ -382,6 +385,9 @@ function fixPass(S,ki,lim){const P=sceneAt(S,ki),B=S.badges[ki].map(b=>Object.as
       for(let e=0;e<240;e+=2){const x=cx+ux*(d+e),y=cy+uy*(d+e);
         if(ok(x,y)){const gy=Math.max(0,lim.y0-(y-BR-2))+Math.max(0,y+BR+2-lim.y1),gx=Math.max(0,lim.x0-(x-BR-2))+Math.max(0,x+BR+2-lim.x1);
           const sc=d+e+2*Math.min(s,72-s)+8*gy+gx;if(!best||sc<best.sc)best={x,y,sc};break}}}
+    if(!best)for(let x=cx-200;x<=cx+200;x+=.5)for(let y=cy-200;y<=cy+200;y+=.5){if(!ok(x,y))continue;
+      const gy=Math.max(0,lim.y0-(y-BR-2))+Math.max(0,y+BR+2-lim.y1),gx=Math.max(0,lim.x0-(x-BR-2))+Math.max(0,x+BR+2-lim.x1);
+      const sp=Math.min(gapTo(x,y,others)/3-gapTo(x,y,own),betw(x,y,others)-BR-BPAD)-8*gy-gx;if(!best||sp>best.sp)best={x,y,sp}}
     if(best){B[n].x=best.x;B[n].y=best.y}});
   return B}
 /* draws a scene at key t with its origin at (ox, oy): one Deck.spheres call, the ring, then the charge badges (fading between keys
