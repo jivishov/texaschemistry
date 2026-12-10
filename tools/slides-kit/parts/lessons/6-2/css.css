@@ -1,0 +1,42 @@
+/* ===== Lesson 6.2 deck only (inserted into the shared head at build time); rules copied from parts/lessons/6-1/css.css (css-61) where they exist ===== */
+/* the hook's dancers and the letter tiles (plan section 3): lesson tokens with --ink outlines and --ink letters, told apart by their
+   letters, never a quantity color; light tints in the light theme, deep tints in the dark theme (its --ink is light) */
+:root{--dancer-a:#ffd9a8;--dancer-b:#bfe3ff;--dancer-c:#c9f0c4;--dancer-d:#f3c9ee}
+:root[data-theme="dark"]{--dancer-a:#7a4b14;--dancer-b:#1d4e7a;--dancer-c:#2e6b33;--dancer-d:#74306c}
+/* dark theme: the particle color's own violet (css-61) */
+:root[data-theme="dark"]{--e:#cc99ff}
+/* wide concept slides (6 to 12, 15 to 18; css-61): a band under the picture (.ptrow) with the frame's caption on its first row and, on
+   rows under it, the model captions, the status badge and the ion caption; the 691 px side column on the rule and check frames. A band
+   without its caption row (c1 to c4) sits under the side column, which then stands above it. The picture reads whichever the frame
+   shows and draws its panel in the room left. */
+.t-concept.wide .ptrow.b1{height:84px}.t-concept.wide .ptrow.b2{height:100px}.t-concept.wide .ptrow.b3{height:144px}
+.t-concept.wide .ptrow.b4{height:188px}.t-concept.wide .ptrow.b5{height:226px;gap:0}
+.t-concept.wide .ptrow.c1{height:56px}.t-concept.wide .ptrow.c2{height:96px}.t-concept.wide .ptrow.c3{height:140px}.t-concept.wide .ptrow.c4{height:186px}
+.t-concept.wide>.body:has(>.ptrow.c1.on)>.sidecol{bottom:64px}.t-concept.wide>.body:has(>.ptrow.c2.on)>.sidecol{bottom:104px}
+.t-concept.wide>.body:has(>.ptrow.c3.on)>.sidecol{bottom:148px}.t-concept.wide>.body:has(>.ptrow.c4.on)>.sidecol{bottom:194px}
+.t-concept.wide>.body:has(>.ptrow.b1.on)>.sidecol{bottom:92px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack{height:auto;justify-items:center}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15}
+.ptrow sup{top:-.35em}
+.ptrow .srow{display:flex;justify-content:center;align-items:center;gap:28px;min-height:44px}
+.ptrow .srow>.blk:not(.on){display:none}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+/* a status badge (plan sections 3 and 7): --muted with an icon, never a quantity color (css-61) */
+.sbadge{display:inline-flex;align-items:center;gap:12px;margin:0;font-size:34px;line-height:1.1;color:var(--muted);border:3px dashed var(--muted);border-radius:30px;padding:0 18px 0 12px;white-space:nowrap}
+.sbadge svg{width:34px;height:34px;flex:none}
+/* the model and ion captions and CAP outside the canvas, 34 px */
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
+.sidecol .sbadge{white-space:normal;align-self:flex-start;border-radius:22px;padding:2px 18px 6px 12px}
+.sidecol .simcap{text-align:left}
+.sidecol .check .opts.col1 .opt{white-space:normal;font-size:36px;line-height:1.15}.sidecol .check .q{font-size:40px}
+/* a big card over a wide slide's picture area (css-61) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+/* slide 19 (t-example): the bench 58%, the column 42% (css-61) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+/* slide 3 (t-launch): the weld's picture above its caption band */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
