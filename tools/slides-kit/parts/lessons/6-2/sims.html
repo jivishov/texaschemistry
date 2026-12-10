@@ -196,7 +196,7 @@ const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
    --muted, "+" and "→" --ink; one line, or two broken after the arrow (the arrow ends line 1) where one line is wider than maxW ---------- */
 function eqLay(g,E,o){o=o||{};const P=o.px||44,segs=[];
   const term=(t,side,i)=>{const R=[];if(t.c>1)R.push({t:String(t.c),px:P,dy:0,col:'e',k:'c'});fRuns(t.f,P).forEach(r=>R.push(r));
-    if(o.states&&t.st)R.push({t:'\u2009'+t.st,px:Math.max(36,Math.round(P*.82)),dy:0,col:'muted',k:'st',wt:600});return {side,i,t,R,w:runsW(g,R)}};
+    if(o.states&&t.st){const sp=Math.max(36,Math.round(P*.82)),gap={t:'\u2009',px:sp,dy:0,col:'muted',k:'sp',wt:600};R.push(gap);R.push({t:t.st,px:sp,dy:0,col:'muted',k:'st',wt:600});if(o.stPad)R.push(Object.assign({},gap))}return {side,i,t,R,w:runsW(g,R)}};
   const op=s=>{const R=[{t:' '+s+' ',px:P,dy:0,col:'ink',k:'op'}];return {op:s,R,w:runsW(g,R)}};
   E.L.forEach((t,i)=>{if(i)segs.push(op('+'));segs.push(term(t,'L',i))});segs.push(op('→'));E.R.forEach((t,i)=>{if(i)segs.push(op('+'));segs.push(term(t,'R',i))});
   const all=segs.reduce((a,s)=>a+s.w,0),ai=segs.findIndex(s=>s.op==='→');
@@ -344,11 +344,14 @@ function drawScene(g,S,t,ox,oy,st,o){o=o||{};const k=Math.min(2,Math.floor(clamp
   const atoms=S.atoms.map((a,i)=>({p:P3[i],r:RR[i],color:ecol(a.el),label:a.el,labelPx:a.el==='H'?36:44,ring:i===S.ring,ringColor:g.c('ink'),alpha:o.alpha}));
   const P=D.spheres(g,{atoms},{cx:ox,cy:oy,scale:S.k,yaw:-S.view[0]*RAD,pitch:S.view[1]*RAD,dist:1e9,fog:.12,minLabel:36});
   if(st)P.forEach(q=>st.add(2*q.r));
-  /* the badges: those of the nearer key at full strength; where the label set changes between keys they cross-fade */
-  const B0=S.badges[k],B1=S.badges[k+1],same=(a,b)=>a.text===b.text&&a.particle.join()===b.particle.join();
-  B0.forEach(b=>{const m=B1.find(c=>same(b,c));if(m){badge(g,b.x+(m.x-b.x)*u+ox,b.y+(m.y-b.y)*u+oy,b,1)}else fade(g,1-u,()=>badge(g,b.x+ox,b.y+oy,b,1))});
-  B1.forEach(c=>{if(!B0.some(b=>same(b,c)))fade(g,u,()=>badge(g,c.x+ox,c.y+oy,c,1))});
+  /* the badges sit beside their spheres at the keys only: while the scene regroups they fade out as the spheres leave the key and back in
+     as they reach the next (a key's set at full strength at its key, gone once any sphere is BFADE px from it), so no badge crosses a sphere
+     or another badge on the way, and the set switches (the reading's lab) while none is drawn */
+  const K0=keyScr(S,k),K1=keyScr(S,k+1),end=u>=1-1e-9,dev=K=>Q?Math.max(...Q.map((q,i)=>Math.hypot(q.x-K[i].x,q.y-K[i].y))):(K===K1)===end?0:1e9;
+  const a0=clamp(1-dev(K0)/BFADE,0,1),a1=clamp(1-dev(K1)/BFADE,0,1),[B,a]=a0>=a1?[S.badges[k],a0]:[S.badges[k+1],a1];
+  B.forEach(b=>fade(g,a,()=>badge(g,b.x+ox,b.y+oy,b)));
   return P}
+const BFADE=6;
 function badge(g,x,y,b){g.badge(x,y,b.mark,g.c(b.q>0?'cat':'an'),BR);said(g,b.mark)}
 /* ---------- regrouping (brief 01b item 6, brief 01c items 2 and 3): every tween that moves atoms between scene keys runs key segment by
    key segment (start → break, break → move, move → form). Each segment eases in and out on its own with a sine ease, so every atom starts
@@ -614,7 +617,7 @@ D.sim('rxnTypes',function(host){
   function eqLayFit(g,E,maxW,o){for(const px of [56,52,48,44]){const L=eqLay(g,E,Object.assign({},o,{px,states:true,maxW}));if(!L.two)return L}return eqLay(g,E,Object.assign({},o,{px:48,states:true,maxW}))}
   function eqBlock(g,c,maxW,E){let L;
     if(c.eq==='sodium'){const one=eqLay(g,E,{px:48,states:true});L=eqLay(g,E,{px:48,states:true,maxW:Math.min(maxW,one.w-1),gap:150})}
-    else if(c.pic)L=eqLay(g,E,{px:40,states:true,maxW});
+    else if(c.pic)L=eqLay(g,E,{px:40,states:true,stPad:true,maxW});
     else L=eqLayFit(g,E,maxW,{gap:c.eq?78:16});
     const extra=c.eq==='s1'||c.eq==='lime'?64:c.eq==='sodium'||c.pic?64:0;
     return {w:L.w,h:L.h+extra,L,unit:'the equation',draw:(x,y)=>{const B=eqDraw(g,L,x,y);last.eq=eqText(E,{states:true});
@@ -629,7 +632,7 @@ D.sim('rxnTypes',function(host){
         const a=h2.x0+4,b=h2.x1-4,yb=h2.y1+10;g.line(a,yb,b,yb,g.c('line'),3);g.line(a,yb,a,yb-10,g.c('line'),3);g.line(b,yb,b,yb-10,g.c('line'),3);lab(g,'set free',(a+b)/2,yb+30,{align:'center',color:ink});
         last.marks=["takes H's place",'set free']}
       if(c.pic){const t=B.terms.find(q=>q.side==='R'&&q.t.f==='AgCl'),r=t.runs.find(q=>q.k==='st');last.stateS=r.t.trim();
-        const x0=r.x0+tw(g,'\u2009',36,600)-4;if(c.solid){g.rrect(x0,r.y0-2,r.x1-x0+2,r.y1-r.y0+6,10,null,g.c('ink'),3);lab(g,'solid',(r.x0+r.x1)/2,r.y1+34,{align:'center',color:g.c('ink')});last.marks=['(s) outlined','solid']}}}}}
+        const x0=r.x0-4;if(c.solid){const x1=r.x1+2;g.rrect(x0,r.y0-2,x1-x0,r.y1-r.y0+6,10,null,g.c('ink'),3);lab(g,'solid',(x0+x1)/2,r.y1+34,{align:'center',color:g.c('ink')});last.marks=['(s) outlined','solid']}}}}}
   /* the layout of a stage in its room */
   function plan(g,s,R,p,I){const c=RT[s];g0x=g;
     if(c.eq){const E=eqParse(RTEQ[c.eq]),it=eqBlock(g,c,R.W,E),rows=[{items:[it]}];
@@ -679,7 +682,8 @@ D.sim('rxnTypes',function(host){
    2. partners: the hook's dance floor, then the five patterns as letter tiles (plan section 4). No chemistry and no number on the floor
       but the count chips (--e). Dancers are simple figures (a head 68 px across, a shirt 104 × 120 px with its letter, legs; 250 px tall)
       in the lesson tokens --dancer-a to --dancer-d with --ink outlines, told apart by their letters; a pair's inner hands are joined by a
-      short --ink line. A dancer glides from its place at the stage before (900 ms, eased); one that joins or leaves fades.
+      short --ink line. A dancer glides from its place at the stage before (900 ms, eased); one that joins or leaves fades. Where two
+      dancers would pass each other, every dancer that changes place fades out at its old place, then in at its new: no dancer crosses another.
    stages: hook/two, hook/join, hook/split, hook/cut0, hook/cutin, hook/couples, hook/swap; pattern/synth, pattern/decomp,
            pattern/single, pattern/double, pattern/comb, pattern/quiz, pattern/quizans */
 const HOOK={'hook/two':{at:{A:.3,B:.7},pairs:[],chip:'2 alone'},
@@ -689,14 +693,22 @@ const HOOK={'hook/two':{at:{A:.3,B:.7},pairs:[],chip:'2 alone'},
   'hook/cut0':{at:{A:.18,C:.56,B:.56},pairs:[['C','B']],chip:'1 pair, 1 alone'},
   'hook/cutin':{at:{A:.44,C:.44,B:.84},pairs:[['A','C']],chip:'1 pair, 1 alone'},
   'hook/couples':{at:{A:.29,B:.29,D:.71,C:.71},pairs:[['A','B'],['D','C']],chip:'2 pairs'},
-  /* the DJ's swap: A and C keep their places, B and D change sides (B passes behind D) */
+  /* the DJ's swap: A and C keep their places, B and D change sides (fading out and in: no dancer passes another) */
   'hook/swap':{at:{A:.29,D:.29,B:.71,C:.71},pairs:[['A','D'],['B','C']],chip:'2 pairs'}};
 const PSP=150;   // a pair's two dancers, centre to centre (px)
-const PAT={'pattern/synth':{L:['A','B'],R:['AB'],line:'A + B → AB'},'pattern/decomp':{L:['AB'],R:['A','B'],line:'AB → A + B'},
-  'pattern/single':{L:['A','BC'],R:['AC','B'],line:'A + BC → AC + B'},'pattern/double':{L:['AB','CD'],R:['AD','CB'],line:'AB + CD → AD + CB'},
+/* each letter's way from its reactant place to its product place, as pieces [from, to (in the stage's 0 to 1 time), kind]: 'h' along its
+   row to the product's x, 'v' up or down to the product's row, 'ab' straight there; each piece eased on its own. The tiles of a row
+   never cross the other row, and a letter joins its partner from the side or from below, so no tile passes over another */
+const PAT={'pattern/synth':{L:['A','B'],R:['AB'],line:'A + B → AB',go:{A:[[0,1,'ab']],B:[[0,.6,'h'],[.6,1,'v']]}},
+  'pattern/decomp':{L:['AB'],R:['A','B'],line:'AB → A + B',go:{B:[[0,.4,'v'],[.4,1,'h']],A:[[.4,1,'ab']]}},
+  'pattern/single':{L:['A','BC'],R:['AC','B'],line:'A + BC → AC + B',go:{C:[[0,.5,'h'],[.5,.8,'v']],A:[[0,1,'ab']],B:[[.55,1,'ab']]}},
+  'pattern/double':{L:['AB','CD'],R:['AD','CB'],line:'AB + CD → AD + CB',go:{B:[[0,.35,'h'],[.35,.55,'v']],D:[[.35,.55,'v'],[.55,1,'h']],A:[[.55,1,'ab']],C:[[.55,1,'ab']]}},
   'pattern/comb':{L:['fuel','O2'],R:['CO2','H2O'],words:1,line:'fuel + O₂ → CO₂ + H₂O'},'pattern/quiz':{quiz:1},'pattern/quizans':{quiz:2}};
 const S2EQ='CaCl2(aq) + Na2CO3(aq) -> CaCO3(s) + 2NaCl(aq)',S2TILE={CaCl2:'AB',Na2CO3:'CD',CaCO3:'AD',NaCl:'CB'};
 const TILE=90;
+/* a letter's place at time k along its pieces (a: its reactant place, b: its product place) */
+function tilePath(go,a,b,k){let p={x:a.x,y:a.y};for(const [t0,t1,kind] of go){const q=kind==='h'?{x:b.x,y:p.y}:kind==='v'?{x:p.x,y:b.y}:{x:b.x,y:b.y};
+  if(k<=t0)return p;const e=easeS((k-t0)/(t1-t0));if(k<t1)return {x:p.x+(q.x-p.x)*e,y:p.y+(q.y-p.y)*e};p=q}return p}
 const tok=L=>'dancer-'+L.toLowerCase();
 D.sim('partners',function(host){
   const st=stats(),keys=Object.keys(HOOK).concat(Object.keys(PAT));let said_=[],last={};const params={};keys.forEach(s=>{params[s]={s:1}});
@@ -714,7 +726,11 @@ D.sim('partners',function(host){
     const chipI={w:chipW(g,c.chip,44),h:chipH(c.chip,44),unit:c.chip,draw:(x,y)=>{chip(g,c.chip,x,y+chipH(c.chip,44)/2,g.c('e'),{px:44,align:'left'});last.chips.push(c.chip)}};
     const floor={w:R.W,h:270,unit:'the floor and the dancers',draw:(x,y)=>{g.line(R.x0+10,fy,R.x1-10,fy,g.c('line'),4);
       /* hands first (under the shirts), then the dancers: B before D, so B passes behind D in the swap */
-      const at=L=>L in P1&&L in P0?P0[L]+(P1[L]-P0[L])*e:(P1[L]!=null?P1[L]:P0[L]),al=L=>L in P1&&L in P0?1:L in P1?e:1-e;
+      /* where two dancers would pass each other, every dancer that changes place fades out at the old place, then in at the new */
+      const both=all.filter(L=>L in P1&&L in P0),cross=both.some(a=>both.some(b=>(P0[a]-P0[b])*(P1[a]-P1[b])<0));
+      const thru=L=>cross&&!(L in P0&&L in P1&&Math.abs(P0[L]-P1[L])<.5);
+      const at=L=>thru(L)?(e<.5&&L in P0||!(L in P1)?P0[L]:P1[L]):L in P1&&L in P0?P0[L]+(P1[L]-P0[L])*e:(P1[L]!=null?P1[L]:P0[L]);
+      const al=L=>thru(L)?(e<.5?(L in P0?1-2*e:0):(L in P1?2*e-1:0)):L in P1&&L in P0?1:L in P1?e:1-e;
       const pr=e>=.98||!from?c.pairs:e<=.02?from.pairs:[];pr.forEach(([a,b])=>g.line(at(a)+50,fy-128,at(b)-50,fy-128,g.c('ink'),7));
       all.forEach(L=>{const C=e>=.5||!from?c:from;dancer(g,L,at(L),fy,pr.length?side(C,L):0,al(L))});
       last.pairs=pr.map(p=>p.join('–'))}};
@@ -732,14 +748,17 @@ D.sim('partners',function(host){
     const lineI={w:Lq.w,h:Lq.h,unit:'the pattern line',draw:(x,y)=>{B=eqDraw(g,Lq,x,y);last.pattern=c.line}};
     const tilesI={w:R.W,h:tH,unit:'the tiles',draw:()=>{const ar=B.ops.find(o=>o.op==='→'),mid=(ar.ax0+ar.ax1)/2,cl=Math.min(...B.terms.filter(t=>t.side==='L').map(t=>t.x0)),cr=Math.max(...B.terms.filter(t=>t.side==='R').map(t=>t.x1));
         /* the reactants' column centred under the left side, the products' under the right, each at least half a column clear of the arrow */
-        const xL=Math.min((cl+mid)/2,mid-colW/2-30),xR=Math.max((mid+cr)/2,mid+colW/2+30),from=I.from===s||I.k>=1?1:easeS(I.k);
+        const xL=Math.min((cl+mid)/2,mid-colW/2-30),xR=Math.max((mid+cr)/2,mid+colW/2+30),from=I.from===s||I.k>=1?1:easeS(I.k),k=I.from===s?1:clamp(I.k,0,1);
         const slot=(side,i,t)=>({x:(side==='L'?xL:xR)-grpW(g,t,c.words)/2,y:ty+i*(TILE+24)});
-        if(c.words){c.L.forEach((t,i)=>{const a=slot('L',i,t);group(g,t,a.x,a.y,1,1-from)});c.R.forEach((t,i)=>{const a=slot('L',i,c.L[i]),b=slot('R',i,t);group(g,t,a.x+(b.x-a.x)*from,a.y,1,from)});return}
+        /* the word tiles: "fuel" and "O₂" slide to the right side in their rows, fade out there, then "CO₂" and "H₂O" fade in */
+        if(c.words){if(from>=1){c.R.forEach((t,i)=>{const b=slot('R',i,t);group(g,t,b.x,b.y,1,1)});return}
+          const m=easeS(k/.55),o=clamp((k-.55)/.2,0,1),n=clamp((k-.75)/.25,0,1);
+          c.L.forEach((t,i)=>{const a=slot('L',i,t),b=slot('R',i,t);group(g,t,a.x+(b.x-a.x)*m,a.y,1,1-o)});c.R.forEach((t,i)=>{const b=slot('R',i,t);group(g,t,b.x,b.y,1,n)});return}
         /* each letter goes from its place in a reactant to its place in a product */
         const where=(side,L)=>{const arr=side==='L'?c.L:c.R,i=arr.findIndex(t=>t.includes(L)),t=arr[i],p=slot(side,i,t);return {x:p.x+t.indexOf(L)*TILE,y:p.y}};
         const letters=[...new Set(c.L.join(''))];
         if(from>=1){c.R.forEach((t,i)=>{const p=slot('R',i,t);group(g,t,p.x,p.y,0,1)})}
-        else letters.forEach(L=>{const a=where('L',L),b=where('R',L);group(g,L,a.x+(b.x-a.x)*from,a.y+(b.y-a.y)*from,0,1)})}};
+        else letters.forEach(L=>{const p=tilePath(c.go[L],where('L',L),where('R',L),k);group(g,L,p.x,p.y,0,1)})}};
     return {placed:[{x:xl,y:y0,it:lineI},{x:R.x0,y:ty,it:tilesI}],fits:Lq.w<=R.W&&H<=R.H}}
   /* u62-s2's equation alone (the check's subject); at the answer each formula's tile pair under it and the pattern line */
   function quizPlan(g,c,R){const E=eqParse(S2EQ);let Lq=null;for(const px of [56,52,48,44]){const L=eqLay(g,E,{px,states:true,maxW:R.W});if(!L.two){Lq=L;break}}

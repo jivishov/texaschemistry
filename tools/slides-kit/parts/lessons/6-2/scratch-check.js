@@ -4,12 +4,13 @@
 // reading's entries plus the reported moves and turns; the atom map with no atom lost, repeated or changed; every sphere's radius in pm
 // and its diameter in px (60 or more) at its scene's scale; the 12 px gaps at every key and the 60 px gaps at start and form; the visible
 // shares (85%, but for the named floor); water symmetry; the charge totals; the lab switches; the motion durations, peak speeds and
-// rests (sampled at 60 Hz under the test's clock), presses during a regroup, Back and reduced motion, the entry rule; the classifier's
+// rests (sampled at 60 Hz under the test's clock), presses during a regroup, Back and reduced motion, the entry rule; every glide
+// with motion on at five moments of its length, by the layout audit's own overlap check; the classifier's
 // row answers; the series claims; no answer on a check-subject stage; the painter's smallest label (36 px) and smallest shape (60 px)
 // per stage, the 12 px panel margin, a zoom sub-unit per stage, no canvas text cut at an edge; the contrast of the canvas texts, chips,
 // badges, sphere symbols and dancer tokens in both themes; no mass, mole or gram on any canvas; no console errors.
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/6-2/scratch-check.js
-const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),F=require('./facts');
+const L=require('../../../audits/lib'),{instrument,overlap}=require('../../../audits/layout'),F=require('./facts');
 const {contrast,eq}=F;
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
@@ -82,13 +83,30 @@ const {contrast,eq}=F;
     const D={'dancer and tile outlines --ink on the panel':contrast(c.ink,c.panel)};CT[th+' dancers']=Object.assign({},D,Object.fromEntries(Object.entries(c.dancers).map(([k,col])=>['--dancer-'+k+' on the panel',contrast(col,c.panel)])));
     ok(`${th} theme: the dancers' and tiles' --ink outlines 3:1 or more on the panel (${D['dancer and tile outlines --ink on the panel'].toFixed(2)}:1)`,D['dancer and tile outlines --ink on the panel']>=3,CT[th+' dancers'])}
   await page.evaluate(()=>Deck.theme('light'));
-  /* glides with motion on, at two moments: inside the 12 px margin, labels 36 px, no text cut */
-  const mo=await L.open({browser,init:instrument});await mo.page.evaluate(F.PANEL62);
-  for(const [sim,st] of [['rxnTypes','hcl/move'],['rxnTypes','halogen/move'],['rxnTypes','thermite/move'],['rxnTypes','methane/break'],['partners','hook/swap'],['partners','pattern/double'],['balBench','propane/C'],['railWeld','pour'],['metalSwap','zn/after'],['sortFlow','zn/yes']]){
-    const x=list.find(r=>r.sim===sim&&r.stage===st);
-    const a=await mo.page.evaluate(([i,id,stg])=>{Deck.go(i,0);const m=Deck.sims[id];const prev=m.stages[m.stages.indexOf(stg)-1];m.set(prev,true);m.set(stg);
-      const pick=()=>({panel:window.__panel62(id),font:m.minFont,out:m.outText});return new Promise(res=>{const r=[];setTimeout(()=>{r.push(pick());setTimeout(()=>{r.push(pick());res(r)},300)},300)})},[x.i,x.host,st]).catch(e=>[{err:String(e)}]);
-    ok(`${sim} ${st} with motion on, two moments of its tween: inside the 12 px margin (${a.map(q=>q.panel&&q.panel.min).join(', ')}), labels 36 px, no text cut`,a.every(q=>q.panel&&q.panel.min>=12&&q.font>=36&&q.out===0),a)}
+  /* every glide with motion on: each stage reached by a tween from the stage before it in its animation. A first run measures the
+     glide's length (the time of the canvas's last paint: it paints while it moves or fades); a second run stops it at 20%, 40%,
+     60%, 75% and 90% of that length (the brief's two moments, 40% and 75%, among them) and applies the layout audit's own overlap
+     check there (audits/layout.js overlap(): the gate's rule and tolerance, run on the moving frame; the gate's motion-on pass only
+     visits live stages, and 6.2 has none), with the 12 px margin, labels 36 px and no text cut */
+  const mo=await L.open({browser,init:instrument});await mo.page.evaluate(F.PANEL62);const glides=[];
+  const sims=[...new Set(list.map(r=>r.sim))];
+  for(const sim of sims){const x0=list.find(r=>r.sim===sim),order=await mo.page.evaluate(id=>Deck.sims[id].stages,x0.host);
+    for(let n=1;n<order.length;n++){const st=order[n],prev=order[n-1],x=list.find(r=>r.sim===sim&&r.stage===st)||x0;
+      const start=()=>mo.page.evaluate(([i,id,prev,st])=>{Deck.go(i,0);const m=Deck.sims[id],h=document.getElementById(id);m.set(prev,true);
+        return new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__g={t0:performance.now(),id};m.set(st);res()})))},[x.i,x.host,prev,st]);
+      await start();
+      const total=await mo.page.evaluate(()=>new Promise(res=>{const h=document.getElementById(window.__g.id),t0=window.__g.t0;
+        /* the canvas paints on every animation frame while it moves or fades and stops when the stage is reached (6.2 has no live stage) */
+        let last=t0,pb=h.__boxes;const step=()=>{const now=performance.now();if(h.__boxes!==pb){pb=h.__boxes;last=now}if(now-last>450||now-t0>15000)res(Math.round(last-t0));else requestAnimationFrame(step)};requestAnimationFrame(step)}));
+      const g={sim,from:prev,to:st,ms:total,moments:[]};
+      if(total>=100){await start();
+        for(const q of [.2,.4,.6,.75,.9]){const t=await mo.page.evaluate(ms=>new Promise(res=>{const step=()=>{const e=performance.now()-window.__g.t0;if(e>=ms)res(Math.round(e));else requestAnimationFrame(step)};step()}),q*total);
+          const o=await overlap(mo.page),v=await mo.page.evaluate(id=>{const m=Deck.sims[id];return {panel:window.__panel62(id),font:m.minFont,out:m.outText}},x.host);
+          g.moments.push({at:t,hits:o.hits.map(h=>h.a+' ∩ '+h.b),labels:o.labels,shapes:o.shapes,panel:v.panel.min,font:v.font,out:v.out})}}
+      glides.push(g)}}
+  const moving=glides.filter(g=>g.moments.length),good=m=>!m.hits.length&&m.panel!=null&&m.panel>=12&&m.font>=36&&m.out===0;
+  moving.forEach(g=>ok(`${g.sim} ${g.from} → ${g.to} with motion on (${g.ms} ms), at ${g.moments.map(m=>m.at).join(', ')} ms: overlaps by the layout audit's rule ${g.moments.map(m=>m.hits.length).join(', ')} (${g.moments.reduce((b,m)=>b+m.labels+m.shapes,0)} canvas boxes), closest to the panel's border ${Math.min(...g.moments.map(m=>m.panel))} px, smallest label ${Math.min(...g.moments.map(m=>m.font))} px, text cut ${g.moments.reduce((b,m)=>b+m.out,0)}`,g.moments.every(good),g.moments.filter(m=>!good(m))));
+  ok(`every stage change with motion on measured: ${moving.length} tweens of ${glides.length} stage changes (${glides.filter(g=>!g.moments.length).map(g=>g.from+' → '+g.to).join(', ')} at once: a scene's first key, or keys that coincide)`,glides.length===74&&moving.length>=60,glides.map(g=>g.from+' → '+g.to+' '+g.ms));
   await mo.page.context().close();errors.push(...mo.errors);
   /* the regroups sampled at 60 Hz (each animation frame, 16 ms apart under the test's clock) */
   const prep=(st,from)=>`(()=>{const x=Deck.slides.map((S,i)=>({i,h:S.el.querySelector('.sim[data-sim]'),s:S.frames[0].stage[0].s})).find(r=>r.s===${JSON.stringify(st)});Deck.go(x.i,0);
@@ -124,11 +142,12 @@ const {contrast,eq}=F;
   const stages=Object.keys(seen);
   ok(`every stage of section 4 has a scratch slide (80 stages; ${list.length} slides, a stage the deck shows in a room of another template on its own slide too)`,stages.length===80&&F.STAGES.length===80&&new Set(list.map(r=>r.sim+':'+r.stage)).size===80,{slides:list.length,stages:stages.length});
   ok('no console errors',!errors.length,errors);
-  L.save('scratch-check-62.json',{res,floors,scenes,scales:SC,contrast:CT,motion,presses,entries,floorExc:exc,waters:W,classifier:CL});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
+  L.save('scratch-check-62.json',{res,glides,floors,scenes,scales:SC,contrast:CT,motion,presses,entries,floorExc:exc,waters:W,classifier:CL});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   scenes.forEach(s=>console.log(`  scene ${s.scene} ${s.key}: scale ${s.scale}, moves ${JSON.stringify(s.moves)}, turns ${JSON.stringify(s.turns)}, ${s.size.join(' × ')} px, spheres ${s.px.join(', ')} px, smallest gap ${s.gap.min} px (${s.gap.between})${s.gap60?', 60 px rule '+s.gap60.min:''}, smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}; badges ${s.badges.join(', ')||'none'}; charge ${s.charge&&s.charge.join('/')}`));
   W.forEach(w=>console.log(`  water ${w.where} ${w.particle}: ${w.dl} px, ${w.da}°`));
   motion.forEach(q=>console.log(`  motion ${q.stage} ${q.segment}: longest path ${q.path} px (${q.atom})${q.curved?', curved ('+q.bends.map(b=>b.pivot).join(', ')+')':''}, ${q.ms} ms (measured ${q.measuredMs}), peak ${q.peak} px/s, at the keys ${q.key&&q.key.join(' / ')} px/s, overlap excess ${q.overlap} px`));
   presses.forEach(q=>console.log(`  press ${q.name}: runs ${q.runs.join(', ')} ms (plan ${q.plan&&q.plan.join('; ')}), rests ${q.rests.join(', ')} ms, peak ${q.peak} px/s, jumps ${q.jumps}, snaps ${q.snaps}, overlap excess ${q.overlap} px`));
+  glides.forEach(g=>console.log(`  glide ${g.sim} ${g.from} → ${g.to}: ${g.ms} ms${g.moments.length?', at '+g.moments.map(m=>m.at+' ms '+m.hits.length+' overlaps, margin '+m.panel+' px, font '+m.font+' px').join('; '):', at once'}`));
   Object.entries(CT).forEach(([k,v])=>console.log(`  contrast ${k}: `+Object.entries(v).map(([a,b])=>a+' '+b.toFixed(2)).join('; ')));
   const n=res.filter(r=>!r.pass).length;console.log(`scratch-check 6.2: ${n?'FAIL ('+n+')':'PASS'} ${res.length} assertions`);await browser.close();process.exitCode=n?1:0;
 })();

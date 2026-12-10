@@ -21,33 +21,38 @@ ORDER = [
     ('metalSwap', ['zn/start', 'zn/after', 'cu/start', 'cu/after']),
 ]
 assert sum(len(s) for _, s in ORDER) == 80
-# the deck's rooms per stage (plan section 5, report 01): hook; launch (slide 3); bN = wide slide over a band of class bN (caption, model
+# the deck's rooms per stage (gen_slides.py, report 01): hook; launch (slide 3); bN = wide slide over a band of class bN (caption, model
 # captions, status rows), side column hidden; b1s = the side column over a one-row band; cN = the side column over a band without its
-# caption row; side = the side column alone; ex = t-example w58 (slide 19)
+# caption row; lN = the full-height side column beside a band under the picture only (the check frames of slides 10, 11 and 18);
+# side = the side column alone; ex = t-example w58 (slide 19)
 def rooms(typ, st):
     if typ == 'partners':
         return ['hook'] if st.startswith('hook') else ['side'] if st.startswith('pattern/quiz') else ['b1s']
     if typ == 'railWeld':
-        return ['launch', 'b1s'] if st == 'pour' else ['launch']
+        return ['launch', 'b1', 'b1s'] if st == 'pour' else ['launch']
     if typ == 'rxnTypes':
         sc, k = st.split('/')
         if sc in ('s1', 'lime', 'sodium'): return ['side']
-        if st in ('silver/eqs', 'silver/solid'): return ['c4']
-        if sc == 'co': return ['c2']
+        if st in ('silver/eqs', 'silver/solid') or sc == 'co': return ['l3']
+        if st == 'thermite/form': return ['b5', 'c4', 'l3']
         b = {'hcl': 'b3', 'h2o2': 'b3', 'methane': 'b3', 'halogen': 'b4', 'silver': 'b5', 'thermite': 'b5'}[sc]
         c = {'b3': 'c2', 'b4': 'c3', 'b5': 'c4'}[b]
         return [b, c] if k == 'form' else [b]
     if typ == 'sortFlow':
         return ['side'] if st.startswith('s3') else ['b1']
     if typ == 'balBench':
+        if st in ('propane/check', 'thermite/O'): return ['b2', 'side']
         if st.startswith(('propane', 'thermite')): return ['b2']
-        if st in ('ethanol/skeleton', 'ethanol/last'): return ['side', 'ex']
+        if st == 'ethanol/skeleton': return ['side', 'ex']
+        if st == 'ethanol/last': return ['side']
         if st.startswith('cuo'): return ['side']
         return ['ex']
     if typ == 'metalSwap':
-        return ['b1', 'side'] if st == 'cu/after' else ['b1']
+        return ['b1']
 ICON = '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="currentColor" stroke-width="3"/><path d="M17 9v10M17 23v2" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>'
-NROW = {'b1': 0, 'b2': 1, 'b3': 2, 'b4': 3, 'b5': 4, 'c1': 1, 'c2': 2, 'c3': 3, 'c4': 4}
+# the hook's and the launch's band lines are 56 px; the deck's predictions there take two lines, so the bench band has two
+TWO = 'a second line, as the deck\'s longest lines take'
+NROW = {'b1': 0, 'b2': 1, 'b3': 2, 'b4': 3, 'b5': 4, 'c1': 1, 'c2': 2, 'c3': 3, 'c4': 4, 'l3': 3}
 
 def band(sid, cls, label):
     cap = f'<div class="stack"><p class="caprow" data-zoom="none">{label}</p></div>' if cls[0] == 'b' else ''
@@ -76,13 +81,13 @@ for typ, stages in ORDER:
             for i, r in enumerate(R):
                 st = f"stage:'{sid}-sim:{stage}'," if i == 0 else ''
                 if r == 'hook':
-                    parts.append(f'<div class="stack card band" data-zoom="none"><p class="line" data-zoom="none">{label}</p></div>')
+                    parts.append(f'<div class="stack card band" data-zoom="none"><p class="line" data-zoom="none">{label}<br>{TWO}</p></div>')
                     fr.append(f"{{{st}label:'{stage}',t:0.1}}")
                 elif r == 'launch':
-                    parts.append(f'<div class="stack card band" id="{sid}-lb" data-zoom="none"><p class="line" data-zoom="none">{label}</p></div>')
+                    parts.append(f'<div class="stack card band" id="{sid}-lb" data-zoom="none"><p class="line" data-zoom="none">{label}<br>{TWO}</p></div>')
                     fr.append(f"{{{st}label:'{stage}',t:0.1}}")
                 elif r == 'ex':
-                    parts = [f'<div class="stack">{host}</div>', f'<div class="acc"><div class="card" data-zoom="none"><p class="tag">Bench</p><p>{label}</p></div></div>']
+                    parts = [f'<div class="leftcol"><div class="stack">{host}</div><div class="srow ex"><p class="sbadge" data-zoom="none">{ICON}Bench badge row as the deck: Fuels burn only in a lab burner or a teacher demonstration.</p></div></div>', f'<div class="acc"><div class="card" data-zoom="none"><p class="tag">Bench</p><p>{label}</p></div></div>']
                     fr.append(f"{{{st}label:'{stage}',t:0.1}}")
                 else:
                     cls = 'b1' if r == 'b1s' else ('' if r == 'side' else r)
@@ -90,7 +95,7 @@ for typ, stages in ORDER:
                     if cls:
                         if cls not in bands: bands.append(cls)
                         shows.append(f'{sid}-{cls}')
-                    if r in ('b1s', 'side') or r[0] == 'c': shows.append(f'{sid}-side')
+                    if r in ('b1s', 'side') or r[0] in 'cl': shows.append(f'{sid}-side')
                     hides = [f'{sid}-{b}' for b in bands if b != cls] + ([f'{sid}-side'] if f'{sid}-side' not in shows else [])
                     h = f"hide:{hides!r}," if i and hides else ''
                     fr.append(f"{{show:{shows!r},{h}{st}label:'{stage} ({r})',t:0.1}}")

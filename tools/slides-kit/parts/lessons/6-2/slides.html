@@ -1,0 +1,923 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-synth" viewBox="0 0 120 100"><rect x="2" y="37" width="26" height="26" rx="6" class="f-da k-ink" stroke-width="2.5"/><text x="15.0" y="55.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">A</text><path d="M32 50h10M37 45v10" class="k-ink" stroke-width="3" stroke-linecap="round"/><rect x="45" y="37" width="26" height="26" rx="6" class="f-db k-ink" stroke-width="2.5"/><text x="58.0" y="55.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">B</text><path d="M76 50h12M83 45l5 5-5 5" fill="none" class="k-ink" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(94 24)"><rect x="0" y="0" width="26" height="26" rx="6" class="f-da k-ink" stroke-width="2.5"/><text x="13.0" y="18.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">A</text><rect x="0" y="26" width="26" height="26" rx="6" class="f-db k-ink" stroke-width="2.5"/><text x="13.0" y="44.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">B</text></g></symbol>
+<symbol id="ic-decomp" viewBox="0 0 120 100"><g transform="translate(4 24)"><rect x="0" y="0" width="26" height="26" rx="6" class="f-da k-ink" stroke-width="2.5"/><text x="13.0" y="18.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">A</text><rect x="0" y="26" width="26" height="26" rx="6" class="f-db k-ink" stroke-width="2.5"/><text x="13.0" y="44.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">B</text></g><path d="M36 50h12M43 45l5 5-5 5" fill="none" class="k-ink" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="54" y="37" width="26" height="26" rx="6" class="f-da k-ink" stroke-width="2.5"/><text x="67.0" y="55.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">A</text><path d="M82 50h10M87 45v10" class="k-ink" stroke-width="3" stroke-linecap="round"/><rect x="94" y="37" width="26" height="26" rx="6" class="f-db k-ink" stroke-width="2.5"/><text x="107.0" y="55.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">B</text></symbol>
+<symbol id="ic-single" viewBox="0 0 120 100"><rect x="2" y="12" width="26" height="26" rx="6" class="f-da k-ink" stroke-width="2.5"/><text x="15.0" y="30.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">A</text><path d="M30 25h10M35 20v10" class="k-ink" stroke-width="3" stroke-linecap="round"/><rect x="42" y="12" width="26" height="26" rx="6" class="f-db k-ink" stroke-width="2.5"/><text x="55.0" y="30.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">B</text><rect x="68" y="12" width="26" height="26" rx="6" class="f-dc k-ink" stroke-width="2.5"/><text x="81.0" y="30.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">C</text><path d="M54 62h12M61 57l5 5-5 5" fill="none" class="k-ink" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="56" width="26" height="26" rx="6" class="f-da k-ink" stroke-width="2.5"/><text x="15.0" y="74.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">A</text><rect x="28" y="56" width="26" height="26" rx="6" class="f-dc k-ink" stroke-width="2.5"/><text x="41.0" y="74.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">C</text><path d="M61 69h10M66 64v10" class="k-ink" stroke-width="3" stroke-linecap="round"/><rect x="76" y="56" width="26" height="26" rx="6" class="f-db k-ink" stroke-width="2.5"/><text x="89.0" y="74.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">B</text></symbol>
+<symbol id="ic-double" viewBox="0 0 120 100"><rect x="4" y="10" width="26" height="26" rx="6" class="f-da k-ink" stroke-width="2.5"/><text x="17.0" y="28.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">A</text><rect x="30" y="10" width="26" height="26" rx="6" class="f-db k-ink" stroke-width="2.5"/><text x="43.0" y="28.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">B</text><path d="M59 23h10M64 18v10" class="k-ink" stroke-width="3" stroke-linecap="round"/><rect x="72" y="10" width="26" height="26" rx="6" class="f-dc k-ink" stroke-width="2.5"/><text x="85.0" y="28.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">C</text><rect x="98" y="10" width="20" height="20" rx="6" class="f-dd k-ink" stroke-width="2.5"/><text x="108.0" y="24.4" text-anchor="middle" font-size="14" font-weight="700" class="f-ink">D</text><path d="M54 58h12M61 53l5 5-5 5" fill="none" class="k-ink" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="64" width="26" height="26" rx="6" class="f-da k-ink" stroke-width="2.5"/><text x="17.0" y="82.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">A</text><rect x="30" y="64" width="26" height="26" rx="6" class="f-dd k-ink" stroke-width="2.5"/><text x="43.0" y="82.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">D</text><path d="M59 77h10M64 72v10" class="k-ink" stroke-width="3" stroke-linecap="round"/><rect x="72" y="64" width="26" height="26" rx="6" class="f-dc k-ink" stroke-width="2.5"/><text x="85.0" y="82.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">C</text><rect x="98" y="64" width="20" height="20" rx="6" class="f-db k-ink" stroke-width="2.5"/><text x="108.0" y="78.4" text-anchor="middle" font-size="14" font-weight="700" class="f-ink">B</text></symbol>
+<symbol id="ic-comb" viewBox="0 0 120 100"><path d="M30 8c3 10 16 16 16 30a16 16 0 0 1-32 0c0-9 5-12 7-19 2 5 5 7 7 9 1-7 0-12 2-20Z" class="f-card2 k-ink" stroke-width="3.5" stroke-linejoin="round"/><text x="78" y="44" text-anchor="middle" font-size="30" font-weight="700" class="f-ink">+ O₂</text><text x="60" y="88" text-anchor="middle" font-size="24" font-weight="700" class="f-ink">CO₂ + H₂O</text></symbol>
+<symbol id="ic-series" viewBox="0 0 120 100"><g class="f-card2 k-ink" stroke-width="3"><rect x="6" y="8" width="90" height="16" rx="5"/><rect x="6" y="30" width="72" height="16" rx="5"/><rect x="6" y="52" width="54" height="16" rx="5"/><rect x="6" y="74" width="36" height="16" rx="5"/></g><path d="M108 88V14M101 22l7-8 7 8" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-react" viewBox="0 0 120 100"><path d="M44 8h32M50 8v56a10 10 0 0 0 20 0V8" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round"/><path d="M52 40h16v24a8 8 0 0 1-16 0Z" class="f-water"/><rect x="54" y="62" width="12" height="10" rx="2" class="f-metal"/><g fill="none" class="k-ink" stroke-width="2.5"><circle cx="60" cy="50" r="3"/><circle cx="57" cy="34" r="3"/><circle cx="63" cy="22" r="2.5"/></g><path d="M20 30l8 6M16 52h10M20 74l8-6M100 30l-8 6M104 52H94M100 74l-8-6" class="k-ink" stroke-width="3.5" stroke-linecap="round"/></symbol>
+<symbol id="ic-displace" viewBox="0 0 120 100"><rect x="4" y="37" width="26" height="26" rx="6" class="f-da k-ink" stroke-width="2.5"/><text x="17.0" y="55.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">A</text><path d="M34 50h16M44 44l6 6-6 6" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="56" y="37" width="26" height="26" rx="6" class="f-db k-ink" stroke-width="2.5"/><text x="69.0" y="55.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">B</text><rect x="82" y="37" width="26" height="26" rx="6" class="f-dc k-ink" stroke-width="2.5"/><text x="95.0" y="55.72" text-anchor="middle" font-size="18" font-weight="700" class="f-ink">C</text><path d="M70 32c4-14 14-20 26-20" fill="none" class="k-ink" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/></symbol>
+<symbol id="ic-bench" viewBox="0 0 120 100"><g class="f-card k-ink" stroke-width="3"><rect x="4" y="24" width="30" height="40" rx="6"/><rect x="46" y="24" width="30" height="40" rx="6"/><rect x="86" y="24" width="30" height="40" rx="6"/></g><text x="19" y="52" text-anchor="middle" font-size="24" font-weight="700" class="f-e">2</text><path d="M36 44h8M40 40v8M78 44h6M80 40l4 4-4 4" fill="none" class="k-ink" stroke-width="3" stroke-linecap="round"/><text x="61" y="52" text-anchor="middle" font-size="22" font-weight="700" class="f-ink">?</text><text x="101" y="52" text-anchor="middle" font-size="22" font-weight="700" class="f-ink">?</text><path d="M14 78h92" class="k-okm" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-sorter" viewBox="0 0 120 100"><g class="f-card2 k-ink" stroke-width="3"><rect x="6" y="6" width="80" height="16" rx="5"/><rect x="6" y="28" width="80" height="16" rx="5"/><rect x="6" y="50" width="80" height="16" rx="5"/><rect x="6" y="72" width="80" height="16" rx="5"/></g><path d="M96 14l5 5 9-10M96 36l12 0M96 58l12 0" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M95 80l6 6 10-12" fill="none" class="k-okm" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Types of reactions and the activity series" data-sec="Lesson 6.2" data-ref="Reading §6.2">
+  <h2>Types of reactions and the activity series</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>How can the pattern of a reaction help you predict its products?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Order.</b> Unit 6's second deck. The blueprint's order: 6.1 taught how to read, write and balance an equation; 6.2 sorts reactions into five types and balances what 6.1 taught to write; 6.3 sorts reactions a second way, by what moves between the reactants. <b>Driving question.</b> The reading's short form is on the slides. The blueprint's long form, with the phenomenon: "A crew clamps a mold around a gap between two rails and lights a crucible of aluminum powder and iron(III) oxide. Seconds later, glowing liquid iron pours down and fills the gap, with no electricity used." Slide 3 shows the weld; slide 18 answers it. <b>Periods.</b> Two periods. Period 1 (slides 1 to 13): the five types, one moving example each, and sorting by five questions in order (objective 6.2.1). Period 2 (slides 14 to 26): balancing each type, the activity series, thermite, the I do, we do, you do, the checkpoints and the exit ticket (objectives 6.2.2 and 6.2.3). <b>Safety for the whole deck</b> (the reading's lines in full): burning magnesium is a teacher demonstration only: its light can harm the eyes, so do not stare at it. Fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow. Sodium replaces hydrogen even in water, so fast that only a teacher demonstrates it. Thermite is never done by students; in this course it is a simulation or a video; only trained crews, outdoors and with face shields, light it. Carbon monoxide has no color or smell, so no activity in this course produces it. Silver nitrate (the 6.1 reading): it stains skin and damages eyes; gloves and eye protection. Every other reaction the deck shows happening carries "Simulation only." (the teacher confirmed); bare equations carry no badge. <b>Models.</b> The 3D scenes are models: real reactions involve vastly more particles, and the motion is schematic, not the mechanism. Ions are drawn the size of their atoms; the water around dissolved ions is not shown. Three scenes (chlorine and potassium bromide, silver nitrate and sodium chloride, thermite) are drawn at a smaller scale to fit the screen: sizes compare within one scene, not between scenes. <b>Honors.</b> Lesson 6.2 has no Honors box. <b>Sources.</b> CK-12 Introductory Chemistry 11.4 to 11.9 (the activity series order is its 11.8); RSC Education 2022 on thermite; the Goldschmidt company history (a company source); RSC "Observing chemical changes"; USGS OFR 2005-1152 (limestone in a kiln); ChemPRIME 12.3 (magnesium nitride); CDC on carbon monoxide; NIST CCCBDB for the shapes; Cordero 2008 for the atom sizes. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="Partners at a dance" data-sec="Hook" data-ref="Reading §6.2 opener">
+  <h2>Partners at a dance</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="partners" aria-label="Dancers with the letters A, B, C and D on their shirts: two pair up, a pair splits, one cuts in, two pairs swap partners."></div>
+    <div class="stack card band">
+      <p class="line" id="s02-l0">Two friends arrive at a dance alone: A and B.</p>
+      <p class="line" id="s02-l1" data-label="pair up">They pair up. Two alone become one pair.</p>
+      <p class="line" id="s02-l2" data-label="split">The song ends. The pair splits into two.</p>
+      <p class="line" id="s02-l3" data-label="predict">Predict: A walks up to the pair B and C. What could happen?</p>
+      <p class="line" id="s02-l4" data-label="cut in">A cuts in and dances with C. B is left alone.</p>
+      <p class="line" id="s02-l5" data-label="predict">Predict: two pairs meet. The DJ calls "swap!" Who ends up together?</p>
+      <p class="line" id="s02-l6" data-label="swap">A dances with D. C dances with B.</p>
+      <p class="line" id="s02-l7" data-label="the thread">Spot the pattern, and you can predict the new pairs.</p>
+    </div>
+  </div>
+  <aside class="notes">No chemistry yet, and no numbers but the count chips. The four moves are four of the five patterns (call 1): pair up (synthesis), split (decomposition), cut in (single replacement), swap (double replacement). Collect hands on both predictions; do not judge. Slide 6 says the dancers were patterns. Say "use the bus" and it becomes swapping seats on a bus.</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:hook/two",t:0.25,note:"Two friends arrive at a dance alone: A and B. The chip counts them: 2 alone."},
+    {show:"s02-l1",hide:"s02-l0",stage:"s02-sim:hook/join",t:0.25,note:"They pair up and join hands. The chip: 2 alone become 1 pair."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:hook/split",t:0.25,note:"The song ends and the pair splits: 1 pair becomes 2 alone."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:hook/cut0",t:0.5,note:"Prediction: A walks up to the pair B and C. What could happen? Hands up for each idea. Count; do not judge."},
+    {show:"s02-l4",hide:"s02-l3",stage:"s02-sim:hook/cutin",t:0.25,note:"A cuts in and dances with C. B is left alone. One partner took another's place."},
+    {show:"s02-l5",hide:"s02-l4",stage:"s02-sim:hook/couples",t:0.5,note:"Prediction: two pairs meet, A with B and C with D. The DJ calls \"swap!\" Who ends up together? Students write the two new pairs."},
+    {show:"s02-l6",hide:"s02-l5",stage:"s02-sim:hook/swap",t:0.25,note:"A dances with D, C dances with B: the partners traded."},
+    {show:"s02-l7",hide:"s02-l6",t:0.25,note:"The thread line. Students write it at the top of the page: find the pattern, predict the products."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Welding the rail" data-sec="Launch" data-ref="Reading §6.2 opener">
+  <h2>Welding the rail</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="railWeld" aria-label="A side view of two steel rail ends with a gap; a mold is clamped around the gap with a crucible above; molten iron pours into the mold; the joined rails, trimmed smooth."></div>
+    <div class="stack card band" id="s03-band">
+      <p class="line" id="s03-l0">Two steel rails meet with a gap to fill.</p>
+      <p class="line" id="s03-l1" data-label="clamp">A crew clamps a mold around the gap. A crucible sits above.</p>
+      <p class="line" id="s03-l2" data-label="pour">The powders are lit. Seconds later, liquid iron fills the gap.</p>
+      <p class="line" id="s03-l3" data-label="trim">The iron cools and joins the rails. The crew trims and grinds it.</p>
+      <p class="line" id="s03-l4" data-label="no electricity">No electricity was used.</p>
+    </div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>How can the pattern of a reaction help you predict its products?</p></div>
+    <div class="srow lsafe" id="s03-safe"><p class="sbadge" id="s03-sb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Thermite is never done by students: a simulation or a video.</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think the pattern helps because <span class="gapk"><span class="gap"></span>.</span></li></ol><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener (§6.2) and its three steps: clamp the mold, light and pour, trim and grind. The gap is a few centimeters wide. Safety (reading): thermite is never done by students. In this course it is a simulation or a video. Only trained crews, outdoors and with face shields, light it. The drawing carries the thermite badge on every stage. The answer comes on slide 18: the activity series predicts thermite's products. The exit ticket (slide 24) argues it.</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:gap",focus:"s03-sim",t:0.25,note:"Two steel rail ends meet with a gap a few centimeters wide. The badge: thermite is never done by students; it is a simulation or a video."},
+    {show:"s03-l1",hide:"s03-l0",stage:"s03-sim:clamp",t:0.25,note:"A crew clamps a mold around the gap. The crucible above holds aluminum powder and iron oxide."},
+    {show:"s03-l2",hide:"s03-l1",stage:"s03-sim:pour",t:0.25,note:"The powders are lit. Seconds later, liquid iron pours into the mold: about 2500 °C."},
+    {show:"s03-l3",hide:"s03-l2",stage:"s03-sim:trim",t:0.25,note:"The iron cools and joins the rails. The crew trims the joint and grinds it smooth."},
+    {show:"s03-l4",hide:"s03-l3",t:0.5,note:"No electricity was used: no welding machine, no power cable. Ask: where did the heat and the iron come from?"},
+    {show:["s03-dq", "s03-safe"],hide:["s03-sim", "s03-band"],t:0.5,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1,note:"Sixty seconds with the starter. Collect two answers; do not correct. Listen for \"it burns, so it is combustion\" (the blueprint's first misconception)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §6.2 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="card prompt"><p>A = 1 finger, B = 2, C = 3.</p></div>
+    <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Thermite makes liquid iron for a rail weld. What type of reaction is it?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>A fuel burning in oxygen</span></li><li class="opt"><b>B</b><span>Aluminum taking iron's place</span></li><li class="opt"><b>C</b><span>One substance breaking apart</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">A copper wire sits in zinc sulfate solution. What happens?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Zinc coats the wire.</span></li><li class="opt"><b>B</b><span>The wire fizzes.</span></li><li class="opt"><b>C</b><span>Nothing happens.</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Ethanol burns completely in plenty of air. What forms?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Carbon dioxide and water</span></li><li class="opt"><b>B</b><span>Carbon monoxide and water</span></li><li class="opt"><b>C</b><span>Carbon and hydrogen</span></li></ol></div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers. The questions come from the reading's "Before you read" statements (thermite, copper in zinc sulfate, ethanol); the other two (every reaction fits a type; oxygen balanced last) are slides 12 and 15.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.75,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"it is hot, so it is combustion\", the blueprint's first misconception."},
+    {show:"s04-q2",hide:"s04-q1",t:0.5,note:"Count hands. Listen for \"any metal replaces any other metal\"."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. Keep the counts for slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §6.2 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>6.2.1</b>sort a reaction into one of five types by its pattern.</li>
+        <li><b>6.2.2</b>write and balance an equation of each type.</li>
+        <li><b>6.2.3</b>use the activity series to predict a single replacement.</li></ul></div>
+      <div class="words" id="s05-wa" data-label="words 1 to 4">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: two letter tiles, A and B, join into AB"><use href="#ic-synth"/></svg><p class="t">synthesis reaction <span class="es">(reacción de síntesis)</span></p><p class="m">two or more reactants make one product</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: the tiles AB come apart into A and B"><use href="#ic-decomp"/></svg><p class="t">decomposition reaction <span class="es">(reacción de descomposición)</span></p><p class="m">one reactant breaks into simpler products</p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: A takes B's place beside C"><use href="#ic-single"/></svg><p class="t">single-replacement reaction <span class="es">(reacción de sustitución simple)</span></p><p class="m">an element takes another element's place in a compound</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: AB and CD trade partners: AD and CB"><use href="#ic-double"/></svg><p class="t">double-replacement reaction <span class="es">(reacción de doble sustitución)</span></p><p class="m">the positive ions of two compounds trade partners</p></div>
+      </div>
+      <div class="words" id="s05-wb" data-label="words 5 to 8">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: a flame with O₂ giving CO₂ and H₂O"><use href="#ic-comb"/></svg><p class="t">combustion reaction <span class="es">(reacción de combustión)</span></p><p class="m">a fuel reacts with oxygen, giving off heat and light</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: bars ranked from most to least reactive"><use href="#ic-series"/></svg><p class="t">activity series <span class="es">(serie de actividad)</span></p><p class="m">metals, with hydrogen, in order of how readily they replace others</p></div>
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: a metal in a test tube, fizzing"><use href="#ic-react"/></svg><p class="t">reactivity <span class="es">(reactividad)</span></p><p class="m">how readily a substance reacts</p></div>
+        <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: A pushes B out of its place beside C"><use href="#ic-displace"/></svg><p class="t">displacement reaction <span class="es">(reacción de desplazamiento)</span></p><p class="m">Unit 3's word: a more reactive element takes a less reactive one's place</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-n">#</i>particles (number)</span><span><i class="i-cat">+</i>cation</span><span><i class="i-an">−</i>anion</span><span><i class="i-atom">O</i>atom (CPK color = element)</span></div>
+  </div>
+  <aside class="notes">Unit 6 color code (four entries in 6.2, call 9): particles violet (coefficients and atom counts); cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere. Types are named in words and letter patterns, never by a color; the dancers and letter tiles are told apart by their letters. The gray dashed badges are status and safety notes. Spanish cognates from the unit glossary (part 2). "Displacement reaction" is Unit 3's word for single replacement (call 14); "main-group element" and "nonmetal" are not on the slides.</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.5,note:"Read the three targets. Students copy 6.2.1 to 6.2.3. They rate themselves on slide 25."},
+    {show:"s05-wa",hide:"s05-ican",t:0.75,note:"Choral reading: English term, then the Spanish cognate. Each type has a pattern: the icon shows it with letter tiles."},
+    {show:"s05-wb",hide:"s05-wa",t:0.75,note:"The next four words. Combustion needs a fuel and oxygen; the activity series ranks metals, with hydrogen, by how readily they replace others; Unit 3 called single replacement a displacement reaction."},
+    {show:"s05-leg",t:0.5,note:"Color code: particles violet; cation red with +, anion blue with −; atoms in CPK colors. No color stands for a type."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Five patterns" data-sec="Five types" data-ref="Reading §6.2.1">
+  <h2>Five patterns</h2>
+  <div class="body">
+    <div class="pcover" id="s06-cv" data-label="the patterns"><div class="card prompt" id="s06-c0" data-label="the dancers"><p class="big">The dancers were patterns. Each letter is an element or a group of atoms.</p></div><div class="card rule reg patc" id="s06-rc" data-label="rule"><p class="tag">Rule: five types, five patterns</p><ol class="steps pat"><li><span class="k">Synthesis:</span><span>A + B → AB</span></li><li><span class="k">Decomposition:</span><span>AB → A + B</span></li><li><span class="k">Single replacement:</span><span>A + BC → AC + B</span></li><li><span class="k">Double replacement:</span><span>AB + CD → AD + CB</span></li><li><span class="k">Combustion:</span><span>fuel + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O</span></li></ol></div></div>
+    <div class="sim" id="s06-sim" data-sim="partners" aria-label="Letter tiles under each pattern: A + B gives AB; AB gives A + B; A + BC gives AC + B; AB + CD gives AD + CB; fuel + O₂ gives CO₂ + H₂O; then the check's equation."></div>
+    <div class="ptrow rows b1" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="pattern 1">Two or more reactants make one product.</p>
+      <p class="caprow" id="s06-p1" data-label="pattern 2">One reactant breaks into simpler products.</p>
+      <p class="caprow" id="s06-p2" data-label="pattern 3">An element takes another element's place.</p>
+      <p class="caprow" id="s06-p3" data-label="pattern 4">Two compounds trade partners.</p>
+      <p class="caprow" id="s06-p4" data-label="pattern 5">A fuel burns in oxygen.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s06-side">
+      <div class="card rule reg patc" id="s06-rule" data-label="rule"><p class="tag">Rule: five types, five patterns</p><ol class="steps pat"><li><span class="k">Synthesis:</span><span>A + B → AB</span></li><li><span class="k">Decomposition:</span><span>AB → A + B</span></li><li><span class="k">Single replacement:</span><span>A + BC → AC + B</span></li><li><span class="k">Double replacement:</span><span>AB + CD → AD + CB</span></li><li><span class="k">Combustion:</span><span>fuel + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O</span></li></ol></div>
+      <div class="card" id="s06-c1" data-label="other names"><p class="tag">Other names</p><p>Other books say combination or single displacement. We use these five names.</p></div>
+      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">What type of reaction is CaCl<sub>2</sub> + Na<sub>2</sub>CO<sub>3</sub> → CaCO<sub>3</sub> + 2NaCl?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s06-a" data-ok="0" data-fb="Both reactants are compounds. No element stands alone."><b>A</b><span>Single replacement</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. Ca²⁺ and Na⁺ trade partners."><b>B</b><span>Double replacement</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="Synthesis has one product. This reaction has two."><b>C</b><span>Synthesis</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. Ca<sup>2+</sup> and Na<sup>+</sup> trade partners, and solid CaCO<sub>3</sub> forms.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's box "The five types" (§6.2.1). The hook's dancers were patterns: each letter stands for an element or a group of atoms. The item bank's r1 (which pattern is double replacement) is the rule card's content. Other names (the reading): a synthesis reaction is also called a combination reaction, and a single-replacement reaction a single-displacement reaction; this course uses only the five names. The check is u62-s2 as written. "→" is read "yields": "A + BC → AC + B" is read "A plus B-C yields A-C plus B".</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-cv", "s06-c0"],t:0.25,note:"The hook's dancers were patterns. Each letter stands for an element or a group of atoms. Ask: which dance move was \"cut in\"?"},
+    {show:"s06-rc",hide:"s06-c0",t:1,note:"The rule first: five types, five patterns. Read each pattern aloud: \"A plus B yields A-B\". Students copy the five lines."},
+    {show:["s06-sim", "s06-row", "s06-p0", "s06-side", "s06-rule"],hide:"s06-cv",stage:"s06-sim:pattern/synth",focus:"s06-sim",t:0.25,note:"Synthesis: A + B → AB. Two or more reactants make one product, like the pair that joined hands."},
+    {show:"s06-p1",hide:"s06-p0",stage:"s06-sim:pattern/decomp",t:0.25,note:"Decomposition: AB → A + B. One reactant breaks into simpler products, like the pair that split."},
+    {show:"s06-p2",hide:"s06-p1",stage:"s06-sim:pattern/single",t:0.25,note:"Single replacement: A + BC → AC + B. An element takes another element's place, like A cutting in."},
+    {show:"s06-p3",hide:"s06-p2",stage:"s06-sim:pattern/double",t:0.25,note:"Double replacement: AB + CD → AD + CB. Two compounds trade partners, like the swap."},
+    {show:"s06-p4",hide:"s06-p3",stage:"s06-sim:pattern/comb",t:0.25,note:"Combustion: fuel + O₂ → CO₂ + H₂O. A fuel burns in oxygen. The dance had no move for this one."},
+    {show:"s06-c1",t:0.25,note:"Other books say combination (for synthesis) or single displacement (for single replacement). We use only the five names."},
+    {show:"s06-check",hide:"s06-row",stage:"s06-sim:pattern/quiz",t:1,note:"Hands up for A, B or C. The animation shows the check's equation alone: no tiles, no labels."},
+    {show:"s06-ans",stage:"s06-sim:pattern/quizans",cls:{"s06-b": "right", "s06-check": "done"},t:0.5,note:"B is right: Ca²⁺ and Na⁺ trade partners, and solid CaCO₃ forms: AB + CD → AD + CB. A (single replacement): both reactants are compounds; no element stands alone. C (synthesis): synthesis has one product; this reaction has two."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="Synthesis" data-sec="Five types" data-ref="Reading §6.2.1">
+  <h2>Synthesis</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="rxnTypes" aria-label="One hydrogen molecule and one chlorine molecule in 3D; their bonds break, the atoms regroup and two hydrogen chloride molecules form; then the ammonia equation."></div>
+    <div class="ptrow rows b3" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s07-p0" data-label="start">One H<sub>2</sub> molecule and one Cl<sub>2</sub> molecule.</p>
+      <p class="caprow" id="s07-p1" data-label="predict">Predict: how many different products will form?</p>
+      <p class="caprow" id="s07-p2" data-label="break">The H–H and Cl–Cl bonds break.</p>
+      <p class="caprow" id="s07-p3" data-label="move">Each H atom moves to a Cl atom.</p>
+      <p class="caprow" id="s07-p4" data-label="form">One product forms: two HCl molecules.</p>
+    </div>
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="sbadge" id="s07-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Simulation only.</p></div></div>
+    <div class="ptrow rows c2" id="s07-rowc" data-label="caption">
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="sbadge" id="s07-bdc" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Simulation only.</p></div></div>
+    <div class="sidecol col acc" id="s07-side">
+      <div class="card" id="s07-mg" data-label="burning magnesium"><p class="tag">Burning magnesium</p><p>Burning magnesium is synthesis too: 2Mg + O<sub>2</sub> → 2MgO.</p><p class="sbadge side" id="s07-mgb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Teacher demonstration only: do not stare at the light.</p></div>
+      <div class="card" id="s07-mgn" data-label="magnesium nitride"><p class="tag">Magnesium nitride</p><p>In air, Mg also makes some Mg<sub>3</sub>N<sub>2</sub>. Two elements, one compound.</p></div>
+      <div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p>Synthesis: two or more reactants make one product.</p></div>
+      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">What type of reaction is N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub>?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s07-a" data-ok="1" data-fb="Right. Two reactants, one product."><b>A</b><span>Synthesis</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="Decomposition has one reactant. This one has two."><b>B</b><span>Decomposition</span></li><li class="opt" id="s07-c" data-ok="0" data-fb="No element takes another&#x27;s place. Two elements combine."><b>C</b><span>Single replacement</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">A. Two reactants combine into one product.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's scene hcl (§6.2.1 Try it): H₂ + Cl₂ → 2HCl at the deck's scale (a hydrogen sphere 60 px across). Safety: the reading gives no safety line for this reaction, so the deck shows it as a simulation only (the blueprint's SEP 1(C) status; the teacher confirmed). "Schematic" (6.1's wording): the motion shows which atoms end up together, not the path they really take; real reactions involve vastly more particles. Safety (reading): burning magnesium is a teacher demonstration only: its light can harm the eyes, so do not stare at it. The item bank's r3 (MgO and Mg₃N₂ both synthesis) is the two cards. The check is u62-s1. Misconception to listen for: "light means combustion".</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-row", "s07-p0"],stage:"s07-sim:hcl/start",focus:"s07-sim",t:0.25,note:"One H₂ molecule and one Cl₂ molecule. The badge: the reading gives no safety line for this reaction, so it is a simulation only. Read the model caption: the motion is schematic."},
+    {show:"s07-p1",hide:"s07-p0",t:0.5,note:"Prediction: how many different products will form? Hands up for one, two or three. Count; do not judge."},
+    {show:"s07-p2",hide:"s07-p1",stage:"s07-sim:hcl/break",t:0.25,note:"The H–H bond and the Cl–Cl bond break: each pair of atoms parts."},
+    {show:"s07-p3",hide:"s07-p2",stage:"s07-sim:hcl/move",t:0.25,note:"Each H atom moves to a Cl atom."},
+    {show:"s07-p4",hide:"s07-p3",stage:"s07-sim:hcl/form",t:0.25,note:"One product forms: two HCl molecules. The tally: H 2 | 2, Cl 2 | 2. Two reactants, one product: synthesis. The prediction's answer: one product."},
+    {show:["s07-rowc", "s07-side", "s07-mg"],hide:"s07-row",t:0.25,note:"Burning magnesium is synthesis too: 2Mg + O₂ → 2MgO. The badge: a teacher demonstration only; do not stare at the light. Safety (reading): burning magnesium is a teacher demonstration only: its light can harm the eyes, so do not stare at it."},
+    {show:"s07-mgn",t:0.25,note:"In air, magnesium also makes some magnesium nitride, Mg₃N₂. Two elements combine into one compound: synthesis again."},
+    {show:"s07-rule",t:1,note:"Students copy the rule card: synthesis, two or more reactants make one product (A + B → AB)."},
+    {show:"s07-check",hide:["s07-rowc", "s07-mg", "s07-mgn"],stage:"s07-sim:s1/eq",t:1,note:"Hands up for A, B or C. The animation shows the ammonia equation alone; no labels."},
+    {show:"s07-ans",stage:"s07-sim:s1/ans",cls:{"s07-a": "right", "s07-check": "done"},t:0.5,note:"A is right: two reactants combine into one product: \"2 reactants\", \"1 product\". B (decomposition): decomposition has one reactant; this one has two. C (single replacement): no element takes another's place; two elements combine."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="Decomposition" data-sec="Five types" data-ref="Reading §6.2.1">
+  <h2>Decomposition</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="rxnTypes" aria-label="Two hydrogen peroxide molecules in 3D; bonds break, the atoms regroup and two water molecules and one oxygen molecule form; then the limestone equation."></div>
+    <div class="ptrow rows b3" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="start">Two H<sub>2</sub>O<sub>2</sub> molecules: one reactant, hydrogen peroxide.</p>
+      <p class="caprow" id="s08-p1" data-label="predict">Predict: one reactant. How many products will form?</p>
+      <p class="caprow" id="s08-p2" data-label="break">The O–O bonds and two O–H bonds break.</p>
+      <p class="caprow" id="s08-p3" data-label="move" data-zoom="none">The atoms regroup.</p>
+      <p class="caprow" id="s08-p4" data-label="form">Two products: two H<sub>2</sub>O molecules and one O<sub>2</sub> molecule.</p>
+    </div>
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="sbadge" id="s08-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Simulation only.</p></div></div>
+    <div class="ptrow rows c2" id="s08-rowc" data-label="caption">
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="sbadge" id="s08-bdc" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Simulation only.</p></div></div>
+    <div class="sidecol col acc" id="s08-side">
+      <div class="card" id="s08-c1" data-label="stored hydrogen peroxide"><p class="tag">Hydrogen peroxide</p><p>Stored hydrogen peroxide slowly breaks down this way.</p></div>
+      <div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p>Decomposition: one reactant breaks into two or more simpler products.</p></div>
+      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Heating limestone: CaCO<sub>3</sub> → CaO + CO<sub>2</sub>. What type of reaction is it?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s08-a" data-ok="0" data-fb="Synthesis makes one product. Here one reactant gives two."><b>A</b><span>Synthesis</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="No fuel burns in oxygen. Heat alone breaks it apart."><b>B</b><span>Combustion</span></li><li class="opt" id="s08-c" data-ok="1" data-fb="Right. One reactant, two simpler products."><b>C</b><span>Decomposition</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">C. One reactant gives two simpler products.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="card" id="s08-kiln" data-label="kiln"><p class="tag">Kiln</p><p>A kiln heats limestone to about 950&nbsp;°C or more.</p><p class="enrow"><span class="enl lbl">Kiln temperature</span><span class="chips"><span class="chip t">about 950&nbsp;°C or more</span></span></p></div>
+      <div class="card" id="s08-c2" data-label="energy"><p class="tag">Energy</p><p>Most decompositions need energy: heat, light or electricity.</p></div>
+    </div>
+  </div>
+  <aside class="notes">The reading's scene h2o2 (§6.2.1): 2H₂O₂ → 2H₂O + O₂ at the deck's scale. Safety: the reading gives no safety line for this reaction, so the deck shows it as a simulation only (the blueprint's SEP 1(C) status; the teacher confirmed). The check is u62-r2, an equation (no badge); the limestone scene stays in the reading (call 11). Lime is calcium oxide. Lesson 6.6 splits water with electricity. Misconception: "heat makes it combustion".</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-row", "s08-p0"],stage:"s08-sim:h2o2/start",focus:"s08-sim",t:0.25,note:"Two hydrogen peroxide molecules, H₂O₂: one reactant. The badge: simulation only."},
+    {show:"s08-p1",hide:"s08-p0",t:0.25,note:"Prediction: one reactant. How many products will form? Hands up for one, two or three."},
+    {show:"s08-p2",hide:"s08-p1",stage:"s08-sim:h2o2/break",t:0.25,note:"The O–O bonds and two O–H bonds break."},
+    {show:"s08-p3",hide:"s08-p2",stage:"s08-sim:h2o2/move",t:0.25,note:"The atoms regroup."},
+    {show:"s08-p4",hide:"s08-p3",stage:"s08-sim:h2o2/form",t:0.25,note:"Two products: two H₂O molecules and one O₂ molecule. The tally: H 4 | 4, O 4 | 4. One reactant, two products: decomposition."},
+    {show:["s08-rowc", "s08-side", "s08-c1"],hide:"s08-row",t:0.25,note:"Stored hydrogen peroxide slowly breaks down this way, into water and oxygen. That is why old bottles lose their fizz."},
+    {show:"s08-rule",t:1,note:"Students copy the rule card: decomposition, one reactant breaks into two or more simpler products (AB → A + B)."},
+    {show:"s08-check",hide:"s08-rowc",stage:"s08-sim:lime/eq",t:1,note:"Hands up for A, B or C. The limestone equation alone: no brackets, no tally."},
+    {show:"s08-ans",stage:"s08-sim:lime/tally",cls:{"s08-c": "right", "s08-check": "done"},t:0.5,note:"C is right: one reactant gives two simpler products; the tally reads Ca 1 | 1, C 1 | 1, O 3 | 3. A (synthesis): synthesis makes one product; here one reactant gives two. B (combustion): no fuel burns in oxygen; heat alone breaks it apart."},
+    {show:"s08-kiln",t:0.25,note:"A kiln heats limestone to about 950 °C or more (USGS). The product, lime, is calcium oxide."},
+    {show:"s08-c2",t:0.25,note:"Most decompositions need energy from outside: heat, light or an electric current. Lesson 6.6 splits water with electricity."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Single replacement" data-sec="Five types" data-ref="Reading §6.2.1">
+  <h2>Single replacement</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="rxnTypes" aria-label="One chlorine molecule beside potassium and bromide ions in 3D; the Cl–Cl bond breaks, chlorine takes the place of bromide beside each potassium ion and the bromine atoms pair up; then the sodium and water equation."></div>
+    <div class="ptrow rows b4" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="start">Cl<sub>2</sub> meets KBr, dissolved as K<sup>+</sup> and Br<sup>−</sup> ions.</p>
+      <p class="caprow" id="s09-p1" data-label="predict">Predict: which element will end up on its own?</p>
+      <p class="caprow" id="s09-p2" data-label="break">The Cl–Cl bond breaks.</p>
+      <p class="caprow" id="s09-p3" data-label="move">Cl takes the place of Br beside the K<sup>+</sup> ions.</p>
+      <p class="caprow" id="s09-p4" data-label="form">The Br atoms pair up as Br<sub>2</sub>. K<sup>+</sup> did not change.</p>
+    </div>
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl">Ions are drawn the size of their atoms. The water around them is not shown.</p></div>
+    <div class="srow"><p class="sbadge" id="s09-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Simulation only.</p><p class="simcap" id="s09-cap" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="ptrow rows c3" id="s09-rowc" data-label="caption">
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl">Ions are drawn the size of their atoms. The water around them is not shown.</p></div>
+    <div class="srow"><p class="sbadge" id="s09-bdc" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Simulation only.</p><p class="simcap" id="s09-capc" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="sidecol col acc" id="s09-side">
+      <div class="card" id="s09-zn" data-label="zinc in acid"><p class="tag">Zinc in acid</p><p>Zinc fizzes in hydrochloric acid. The bubbles are hydrogen: Zn + 2HCl → ZnCl<sub>2</sub> + H<sub>2</sub>.</p></div>
+      <div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p>Single replacement: an element takes another element's place in a compound.</p></div>
+      <p class="sbadge side" id="s09-nb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 29 8v8c0 8-5 13-12 15C10 29 5 24 5 16V8Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M17 10v9M17 23v2" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>Teacher demonstration only.</p>
+      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">In 2Na + 2H<sub>2</sub>O → 2NaOH + H<sub>2</sub>, which element is replaced?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s09-a" data-ok="1" data-fb="Right. Hydrogen is set free as H₂."><b>A</b><span>Hydrogen</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="Sodium does the replacing. It starts alone and ends in NaOH."><b>B</b><span>Sodium</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="Oxygen stays in the OH group. Hydrogen ends up alone."><b>C</b><span>Oxygen</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">A. Sodium takes one H's place in each water. H<sub>2</sub> is set free.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's scene halogen (§6.2.1): Cl₂ + 2KBr → 2KCl + Br₂. Unit 3 called this a displacement reaction: chlorine water added to potassium bromide solution; chlorine, the more reactive halogen, frees bromine. Other name: single displacement. Scale note: this scene is drawn smaller than slide 7's to fit the screen (a K⁺ sphere would be 393 px at the deck's scale); sizes compare within one scene. Electron transfer is for Lesson 6.3 (notes only): each Br⁻ ion gives one electron, and each Cl atom takes one. Safety: the reading gives no safety line for this reaction, so the deck shows it as a simulation only (the blueprint's SEP 1(C) status; the teacher confirmed). Unit 3's reading (3.3) on chlorine water and the halide solutions: "In class, these reactions are shown by video only." The zinc card is an equation (no badge). The check is u62-r4; Lesson 6.1 balanced sodium and water. Misconception: "any metal replaces any other metal" (slide 17).</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-row", "s09-p0"],stage:"s09-sim:halogen/start",focus:"s09-sim",t:0.25,note:"Chlorine, Cl₂, meets potassium bromide dissolved as K⁺ and Br⁻ ions. Scale note: drawn smaller to fit; sizes compare within this scene. Read the captions: ions are drawn the size of their atoms; atom colors show the element, not the charge (the badges show the charges). Simulation only; in class these reactions are shown by video only."},
+    {show:"s09-p1",hide:"s09-p0",t:0.5,note:"Prediction: which element will end up on its own? Hands up: chlorine, potassium or bromine. Count; do not judge."},
+    {show:"s09-p2",hide:"s09-p1",stage:"s09-sim:halogen/break",t:0.25,note:"The Cl–Cl bond breaks."},
+    {show:"s09-p3",hide:"s09-p2",stage:"s09-sim:halogen/move",t:0.25,note:"Each Cl takes the place of a Br beside a K⁺ ion: the badges switch, Cl⁻ now and Br without a charge. (Each Br⁻ gave one electron: Lesson 6.3.)"},
+    {show:"s09-p4",hide:"s09-p3",stage:"s09-sim:halogen/form",t:0.25,note:"The Br atoms pair up as Br₂. K⁺ did not change. The tally: Cl 2 | 2, K 2 | 2, Br 2 | 2; the charge stays 0 on both sides. The prediction's answer: bromine."},
+    {show:["s09-rowc", "s09-side", "s09-zn"],hide:"s09-row",t:0.5,note:"Zinc fizzes in hydrochloric acid: the bubbles are hydrogen gas. Zinc replaces hydrogen: Zn + 2HCl → ZnCl₂ + H₂."},
+    {show:"s09-rule",t:1,note:"Students copy the rule card: single replacement, an element takes another element's place in a compound (A + BC → AC + B)."},
+    {show:["s09-check", "s09-nb"],hide:["s09-rowc", "s09-zn"],stage:"s09-sim:sodium/eq",t:1,note:"Hands up for A, B or C. The sodium and water equation alone. The badge: a teacher demonstration only. Safety (reading): sodium replaces hydrogen even in water, so fast that only a teacher demonstrates it."},
+    {show:"s09-ans",stage:"s09-sim:sodium/ans",cls:{"s09-a": "right", "s09-check": "done"},t:0.5,note:"A is right: sodium takes one H's place in each water molecule, and hydrogen gas is set free. B (sodium): sodium does the replacing; it starts alone and ends in NaOH. C (oxygen): oxygen stays in the OH group; hydrogen ends up alone."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Double replacement" data-sec="Five types" data-ref="Reading §6.2.1">
+  <h2>Double replacement</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="rxnTypes" aria-label="Silver, nitrate, sodium and chloride ions in 3D; the ions trade partners and silver chloride forms beside sodium and nitrate ions; then the equation."></div>
+    <div class="ptrow rows b5" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p0" data-label="start">Two compounds in water, AgNO<sub>3</sub> and NaCl, as four kinds of ions.</p>
+      <p class="caprow" id="s10-p1" data-label="predict">Predict: two clear solutions mix. What could form?</p>
+      <p class="caprow" id="s10-p2" data-label="break">No bonds break. The ions already move freely.</p>
+      <p class="caprow" id="s10-p3" data-label="move">The ions trade partners. Ag<sup>+</sup> meets Cl<sup>−</sup>.</p>
+      <p class="caprow" id="s10-p4" data-label="form">Ag<sup>+</sup> and Cl<sup>−</sup> form solid AgCl. Na<sup>+</sup> and NO<sub>3</sub><sup>−</sup> stay dissolved.</p>
+    </div>
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl">Ions are drawn the size of their atoms. The water around them is not shown.</p></div>
+    <div class="srow"><p class="sbadge" id="s10-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Silver nitrate stains skin: gloves and eye protection.</p></div>
+    <div class="srow"><p class="simcap" id="s10-cap" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="ptrow rows c4" id="s10-rowc" data-label="caption">
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl">Ions are drawn the size of their atoms. The water around them is not shown.</p></div>
+    <div class="srow"><p class="sbadge" id="s10-bdc" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Silver nitrate stains skin: gloves and eye protection.</p></div>
+    <div class="srow"><p class="simcap" id="s10-capc" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="ptrow rows l3" id="s10-rowl" data-label="caption">
+    <div class="srow"><p class="simcap" id="s10-capl" data-label="caption">Atom colors show the element, not the charge.</p></div>
+    <div class="srow"><p class="sbadge" id="s10-bdl" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Silver nitrate stains skin: gloves and eye protection.</p></div></div>
+    <div class="sidecol col acc" id="s10-side">
+      <div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p>Double replacement: the positive ions of two compounds trade partners.</p></div>
+      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Two clear solutions mix, and a cloudy white solid forms. How do you know it is a product?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s10-a" data-ok="0" data-fb="Many pairs of solutions make no solid. Unit 8 says which."><b>A</b><span>Every double replacement makes a solid.</span></li><li class="opt" id="s10-b" data-ok="1" data-fb="Right. A solid is seen, or marked (s)."><b>B</b><span>You see it form, and the equation marks it (s).</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="Products can be solids, liquids, gases or dissolved."><b>C</b><span>The products of a reaction are always solids.</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">B. Evidence, or an (s) in the equation, shows a solid product.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="card" id="s10-c1" data-label="not every pair"><p class="tag">Not every pair</p><p>Not every pair of solutions makes a solid. Unit 8 explains which.</p></div>
+    </div>
+  </div>
+  <aside class="notes">The reading's scene silver (§6.2.1): AgNO₃ + NaCl → AgCl + NaNO₃; the AgCl pair stands at the reading's 277 pm, as in the crystal. Scale note: this scene is drawn smaller than slide 7's to fit (an Ag⁺ sphere would be 281 px at the deck's scale); sizes compare within one scene. Safety (the 6.1 reading; the 6.2 reading gives none): silver nitrate stains skin and damages eyes. Wear gloves and eye protection, and use small amounts of dilute solution. The item bank's s2 (calcium chloride and sodium carbonate) was slide 6's check. Solubility rules are Unit 8. The check is u62-r5. Misconception: "every double replacement makes a solid".</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-row", "s10-p0"],stage:"s10-sim:silver/start",focus:"s10-sim",t:0.25,note:"Silver nitrate and sodium chloride in water, as four kinds of ions: Ag⁺, NO₃⁻, Na⁺ and Cl⁻. Scale note: drawn smaller to fit; sizes compare within this scene. The badge: silver nitrate stains skin; gloves and eye protection. Safety (the 6.1 reading; the 6.2 reading gives none): silver nitrate stains skin and damages eyes. Wear gloves and eye protection, and use small amounts of dilute solution."},
+    {show:"s10-p1",hide:"s10-p0",t:0.5,note:"Prediction: two clear solutions mix. What could form? Students write a guess. Listen for \"nothing, they are both clear\"."},
+    {show:"s10-p2",hide:"s10-p1",stage:"s10-sim:silver/break",t:0.25,note:"No bonds break: the ions already move freely in the water."},
+    {show:"s10-p3",hide:"s10-p2",stage:"s10-sim:silver/move",t:0.25,note:"The ions trade partners: Ag⁺ meets Cl⁻."},
+    {show:"s10-p4",hide:"s10-p3",stage:"s10-sim:silver/form",t:0.25,note:"Ag⁺ and Cl⁻ form solid silver chloride, AgCl: the cloudy white solid. Na⁺ and NO₃⁻ stay dissolved. The tally: Ag 1 | 1, N 1 | 1, O 3 | 3, Na 1 | 1, Cl 1 | 1; the charge stays 0."},
+    {show:["s10-rowc", "s10-side", "s10-rule"],hide:"s10-row",t:1,note:"Students copy the rule card: double replacement, the positive ions of two compounds trade partners (AB + CD → AD + CB)."},
+    {show:["s10-check", "s10-rowl"],hide:["s10-rowc", "s10-rule"],stage:"s10-sim:silver/eqs",t:1,note:"Hands up for A, B or C. The products and the equation, with (s) not marked."},
+    {show:"s10-ans",stage:"s10-sim:silver/solid",cls:{"s10-b": "right", "s10-check": "done"},t:0.5,note:"B is right: the solid is seen forming, and the equation marks it (s). A (every double replacement makes a solid): many pairs of solutions make no solid; Unit 8 says which. C (products are always solids): products can be solids, liquids, gases or dissolved."},
+    {show:"s10-c1",t:0.5,note:"Not every pair of solutions makes a solid. Unit 8 explains which ionic compounds stay dissolved. Here a product counts as solid only if it is seen or marked (s)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Combustion" data-sec="Five types" data-ref="Reading §6.2.1">
+  <h2>Combustion</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="rxnTypes" aria-label="A methane molecule and two oxygen molecules in 3D; every bond breaks, the atoms regroup into one carbon dioxide and two water molecules; then a carbon monoxide molecule beside them."></div>
+    <div class="ptrow rows b3" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="start">A fuel, CH<sub>4</sub>, and two O<sub>2</sub> molecules.</p>
+      <p class="caprow" id="s11-p1" data-label="predict">Predict: where will the carbon and the hydrogen end up?</p>
+      <p class="caprow" id="s11-p2" data-label="break">Every bond in the reactants breaks.</p>
+      <p class="caprow" id="s11-p3" data-label="move">C and H atoms move to O atoms.</p>
+      <p class="caprow" id="s11-p4" data-label="form">Complete combustion: one CO<sub>2</sub> and two H<sub>2</sub>O molecules.</p>
+    </div>
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="sbadge" id="s11-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Fuels burn only in a lab burner or a teacher demonstration.</p></div></div>
+    <div class="ptrow rows c2" id="s11-rowc" data-label="caption">
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="sbadge" id="s11-bdc" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Fuels burn only in a lab burner or a teacher demonstration.</p></div></div>
+    <div class="ptrow rows l3" id="s11-rowl" data-label="caption">
+    <div class="srow"><p class="sbadge" id="s11-bdl" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Fuels burn only in a lab burner or a teacher demonstration.</p></div>
+    <div class="srow"><p class="sbadge" id="s11-co" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 29 8v8c0 8-5 13-12 15C10 29 5 24 5 16V8Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M17 10v9M17 23v2" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>No class activity makes CO.</p></div></div>
+    <div class="sidecol col acc" id="s11-side">
+      <div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p>Combustion: a fuel burns in O<sub>2</sub>. With enough O<sub>2</sub>, a fuel of C, H and O makes CO<sub>2</sub> and H<sub>2</sub>O.</p></div>
+      <div class="card" id="s11-c1" data-label="fuels"><p class="tag">Fuels</p><p>Propane in a grill and ethanol in some fuels burn this way.</p></div>
+      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">In the 2021 Texas freeze, generators run indoors poisoned people. Why?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s11-a" data-ok="0" data-fb="Complete combustion makes only CO₂ and H₂O."><b>A</b><span>Complete combustion makes carbon monoxide.</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="The cause is too little oxygen, not the cold."><b>B</b><span>Generators make CO only when they are cold.</span></li><li class="opt" id="s11-c" data-ok="1" data-fb="Right. Indoors, the oxygen runs low."><b>C</b><span>With too little oxygen, the fuel made carbon monoxide.</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">C. Too little O<sub>2</sub>: some carbon ends up in CO.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="card" id="s11-c2" data-label="burning magnesium"><p class="tag">Burning magnesium</p><p>Burning Mg is synthesis here. Combustion means a fuel burning in O<sub>2</sub>.</p></div>
+    </div>
+  </div>
+  <aside class="notes">The reading's scene methane (§6.2.1): CH₄ + 2O₂ → CO₂ + 2H₂O at the deck's scale; the CO model is the reading's MOLS.CO (NIST CCCBDB) at the same scale. Safety (reading): fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow. Carbon monoxide: Safety (reading), on carbon monoxide: "This toxic gas has no color or smell, so no activity in this course produces it." (CDC: never run a generator or burn charcoal indoors.) The check is u62-r7. The blueprint's misconception: "combustion always makes fire and smoke, and any product may appear": for a fuel of C, H and O burning completely, the products are CO₂ and H₂O. Slide 4's Q3 is answered here (ethanol makes CO₂ and H₂O) and revisited on slide 24.</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-row", "s11-p0"],stage:"s11-sim:methane/start",focus:"s11-sim",t:0.25,note:"A fuel, methane (CH₄), and two O₂ molecules. The badge: fuels burn only in a lab burner or a teacher demonstration. Safety (reading): fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow."},
+    {show:"s11-p1",hide:"s11-p0",t:0.5,note:"Prediction: where will the carbon and the hydrogen end up? Students write a guess."},
+    {show:"s11-p2",hide:"s11-p1",stage:"s11-sim:methane/break",t:0.25,note:"Every bond in the reactants breaks: the C–H bonds and the O–O bonds."},
+    {show:"s11-p3",hide:"s11-p2",stage:"s11-sim:methane/move",t:0.25,note:"The C and H atoms move to O atoms."},
+    {show:"s11-p4",hide:"s11-p3",stage:"s11-sim:methane/form",t:0.25,note:"Complete combustion: one CO₂ and two H₂O molecules. The tally: C 1 | 1, H 4 | 4, O 4 | 4. The prediction's answer: carbon in CO₂, hydrogen in H₂O."},
+    {show:["s11-rowc", "s11-side", "s11-rule"],hide:"s11-row",t:1,note:"Students copy the rule card: combustion, a fuel burns in O₂; with enough O₂, a fuel of C, H and O makes CO₂ and H₂O."},
+    {show:"s11-c1",t:0.25,note:"Propane in a grill and ethanol in some fuels burn this way. Slide 15 balances propane; slide 19 balances ethanol."},
+    {show:["s11-check", "s11-rowl"],hide:["s11-rowc", "s11-rule", "s11-c1"],stage:"s11-sim:co/subject",t:1,note:"Hands up for A, B or C. The methane products alone; no words."},
+    {show:["s11-ans", "s11-co"],stage:"s11-sim:co/answer",cls:{"s11-c": "right", "s11-check": "done"},t:0.75,note:"C is right: with too little oxygen, the fuel burned incompletely and made carbon monoxide. A (complete combustion makes CO): complete combustion makes only CO₂ and H₂O. B (only when cold): the cause is too little oxygen, not the cold. The badge: no class activity makes CO. Safety (reading), on carbon monoxide: \"This toxic gas has no color or smell, so no activity in this course produces it.\""},
+    {show:"s11-c2",t:0.25,note:"Burning magnesium is synthesis in this course: its equation fits A + B → AB. Some books call it combustion; we keep combustion for a fuel burning in O₂."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Sorting reactions" data-sec="Sorting" data-ref="Reading §6.2.1">
+  <h2>Sorting reactions</h2>
+  <div class="body">
+    <div class="pcover" id="s12-rc" data-label="rule"><div class="card rule reg"><p class="tag">Rule</p><p class="big">Ask the five questions in order. The first yes names the type.</p></div></div>
+    <div class="sim" id="s12-sim" data-sim="sortFlow" aria-label="A ladder of five questions under an equation, each answered yes or no in order; the result line names the type."></div>
+    <div class="ptrow rows b1" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="zinc in acid">Zn + 2HCl → ZnCl<sub>2</sub> + H<sub>2</sub>: ask each question in order.</p>
+      <p class="caprow" id="s12-p1" data-label="predict">Predict: which question will say yes first?</p>
+      <p class="caprow" id="s12-p2" data-label="no" data-zoom="none">Questions 1 to 3: no.</p>
+      <p class="caprow" id="s12-p3" data-label="yes">Question 4: yes. It is single replacement.</p>
+      <p class="caprow" id="s12-p4" data-label="not a law">The types sort reactions. They are not a law of nature.</p>
+      <p class="caprow" id="s12-p5" data-label="fits none">CO<sub>2</sub> + 4H<sub>2</sub> → CH<sub>4</sub> + 2H<sub>2</sub>O: every answer is no.</p>
+      <p class="caprow" id="s12-p6" data-label="two or none">Some fit two patterns. Some fit none. Then describe what happens.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s12-side">
+      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Which reaction is combustion?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s12-a" data-ok="1" data-fb="Right. Fuel and O₂ in, CO₂ and H₂O out."><b>A</b><span>C<sub>3</sub>H<sub>8</sub> + 5O<sub>2</sub> → 3CO<sub>2</sub> + 4H<sub>2</sub>O</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="One reactant breaks apart: decomposition."><b>B</b><span>2H<sub>2</sub>O<sub>2</sub> → 2H<sub>2</sub>O + O<sub>2</sub></span></li><li class="opt" id="s12-c" data-ok="0" data-fb="Zinc replaces hydrogen: single replacement."><b>C</b><span>Zn + 2HCl → ZnCl<sub>2</sub> + H<sub>2</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">A. A fuel burns in O<sub>2</sub>, giving CO<sub>2</sub> and H<sub>2</sub>O.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's box "Questions to ask, in order" (§6.2.1): 1 a fuel and O₂, giving CO₂ and H₂O: combustion; 2 one reactant: decomposition; 3 one product: synthesis; 4 an element and a compound on each side: single replacement; 5 two compounds on each side, partners swapped: double replacement. The blueprint's misconception: "every reaction fits exactly one of the five types". CO₂ + 4H₂ → CH₄ + 2H₂O is the case file's reaction on the space station (call 8); give none of File 2's oxidation numbers away. Magnesium burning fits two patterns in some books. The check is u62-s3.</aside>
+  <script>Deck.frames('s12',[
+    {show:"s12-rc",t:1,note:"The rule first: ask the five questions in order; the first yes names the type. Students copy it."},
+    {show:["s12-sim", "s12-row", "s12-p0"],hide:"s12-rc",stage:"s12-sim:zn",focus:"s12-sim",t:0.25,note:"Zinc in hydrochloric acid: Zn + 2HCl → ZnCl₂ + H₂. Read the five questions on the ladder aloud. An equation: no badge."},
+    {show:"s12-p1",hide:"s12-p0",t:0.25,note:"Prediction: which question will say yes first? Hands up for 1 to 5. Listen for \"question 5: partners swapped\"."},
+    {show:"s12-p2",hide:"s12-p1",stage:"s12-sim:zn/no",t:0.25,note:"Question 1: no O₂. Question 2: two reactants. Question 3: two products. All three say no."},
+    {show:"s12-p3",hide:"s12-p2",stage:"s12-sim:zn/yes",t:0.25,note:"Question 4: an element and a compound on each side, yes. It is single replacement. The prediction's answer: question 4."},
+    {show:"s12-p4",hide:"s12-p3",t:0.25,note:"The types sort reactions; they are not a law of nature. Listen for \"every reaction fits exactly one type\"."},
+    {show:"s12-p5",hide:"s12-p4",stage:"s12-sim:none",t:0.25,note:"The case file's space-station reaction: CO₂ + 4H₂ → CH₄ + 2H₂O. Every answer is no: it fits none of the five patterns."},
+    {show:"s12-p6",hide:"s12-p5",t:0.5,note:"Some reactions fit two patterns; some fit none. Then describe what happens instead of forcing a label."},
+    {show:["s12-check", "s12-side"],hide:"s12-row",stage:"s12-sim:s3",t:1,note:"Hands up for A, B or C. The ladder stands empty; the three options are the subject."},
+    {show:"s12-ans",stage:"s12-sim:s3/ans",cls:{"s12-a": "right", "s12-check": "done"},t:0.5,note:"A is right: a fuel burns in O₂, giving CO₂ and H₂O: question 1 says yes. B (2H₂O₂ → 2H₂O + O₂): one reactant breaks apart: decomposition. C (Zn + 2HCl → ZnCl₂ + H₂): zinc replaces hydrogen: single replacement."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s13" data-period="1" data-title="One picture: five patterns" data-sec="Summary" data-ref="Reading §6.2.1">
+  <h2>One picture: five patterns</h2>
+  <div class="body">
+    <table class="tbl fill sum" id="s13-tbl">
+      <thead><tr><th>Type</th><th>Pattern</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td class="slot"><span data-b="s13-r1" data-label="synthesis">Synthesis</span></td><td class="slot"><span data-b="s13-r1">A + B → AB</span></td><td class="slot"><span data-b="s13-r1">2Mg + O<sub>2</sub> → 2MgO</span></td></tr>
+        <tr><td class="slot"><span data-b="s13-r2" data-label="decomposition">Decomposition</span></td><td class="slot"><span data-b="s13-r2">AB → A + B</span></td><td class="slot"><span data-b="s13-r2">CaCO<sub>3</sub> → CaO + CO<sub>2</sub></span></td></tr>
+        <tr><td class="slot"><span data-b="s13-r3" data-label="single replacement">Single replacement</span></td><td class="slot"><span data-b="s13-r3">A + BC → AC + B</span></td><td class="slot"><span data-b="s13-r3">Cl<sub>2</sub> + 2KBr → 2KCl + Br<sub>2</sub></span></td></tr>
+        <tr><td class="slot"><span data-b="s13-r4" data-label="double replacement">Double replacement</span></td><td class="slot"><span data-b="s13-r4">AB + CD → AD + CB</span></td><td class="slot"><span data-b="s13-r4">AgNO<sub>3</sub> + NaCl → AgCl + NaNO<sub>3</sub></span></td></tr>
+        <tr><td class="slot"><span data-b="s13-r5" data-label="combustion">Combustion</span></td><td class="slot"><span data-b="s13-r5">fuel + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O</span></td><td class="slot"><span data-b="s13-r5">CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O</span></td></tr>
+      </tbody>
+    </table>
+    <div class="acc s3b">
+      <p class="line" id="s13-thread" data-label="the thread">Find the pattern, predict the products.</p>
+      <div class="qrow" id="s13-w" data-label="write 90 s"><div><ol class="frames"><li>The pattern helps me predict products because <span class="gapk"><span class="gap"></span>.</span> For example, <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>synthesis</span> <span>decomposition</span> <span>single replacement</span> <span>double replacement</span> <span>combustion</span> <span>pattern</span> <span>product</span></p></div><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1: the five types, their patterns and one example each. The single-replacement and combustion rows use slides 9 and 11; the review table's thermite and propane rows wait for period 2 (slides 16 and 15). Each row is one zoom unit. Period 1 ends here: collect three notebooks as a quick check before period 2.</aside>
+  <script>Deck.frames('s13',[
+    {show:"s13-r1",t:0.5,note:"Ask: what five types did we meet today? Then the first row. Synthesis: A + B → AB. Example: burning magnesium, 2Mg + O₂ → 2MgO (slide 7)."},
+    {show:"s13-r2",t:0.25,note:"Decomposition: AB → A + B. Example: heating limestone, CaCO₃ → CaO + CO₂ (slide 8)."},
+    {show:"s13-r3",t:0.25,note:"Single replacement: A + BC → AC + B. Example: chlorine and potassium bromide, Cl₂ + 2KBr → 2KCl + Br₂ (slide 9)."},
+    {show:"s13-r4",t:0.25,note:"Double replacement: AB + CD → AD + CB. Example: silver nitrate and sodium chloride (slide 10)."},
+    {show:"s13-r5",t:0.25,note:"Combustion: fuel + O₂ → CO₂ + H₂O. Example: methane, CH₄ + 2O₂ → CO₂ + 2H₂O (slide 11)."},
+    {show:"s13-thread",t:0.5,note:"The thread line, said together: find the pattern, predict the products."},
+    {show:"s13-w",hide:"s13-thread",timer:90,t:1.5,note:"Ninety seconds of writing with the frame and the word bank. End of period 1; collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §6.2.1">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow">
+      <div class="card"><p>Answer in your notebook.</p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>What type is 2Mg + O<sub>2</sub> → 2MgO?<br>Why?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">Synthesis: two reactants<br>make one product.</span></td></tr>
+        <tr><td>A fuel of C, H and O burns<br>completely. What forms?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">CO<sub>2</sub> and H<sub>2</sub>O.</span></td></tr>
+        <tr><td>AgNO<sub>3</sub> + NaCl → AgCl + NaNO<sub>3</sub>:<br>which ions trade partners?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">Ag<sup>+</sup> and Na<sup>+</sup>: Ag<sup>+</sup> ends<br>with Cl<sup>−</sup>, Na<sup>+</sup> with NO<sub>3</sub><sup>−</sup>.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: a type from its pattern (synthesis), complete combustion's products, and double replacement's partners.</aside>
+  <script>Deck.frames('s14',[
+    {t:0.2,note:"Students read the three questions while you take attendance."},
+    {timer:90,label:"timer 90 s",t:1.5,note:"Ninety seconds. Students answer in the notebook."},
+    {show:"s14-a1",t:0.1,note:"Synthesis: two reactants make one product. Misconception: \"light means combustion\"."},
+    {show:"s14-a2",t:0.1,note:"CO₂ and H₂O: with enough oxygen, carbon ends in carbon dioxide and hydrogen in water."},
+    {show:"s14-a3",t:0.1,note:"Ag⁺ and Na⁺ trade partners: Ag⁺ ends with Cl⁻, Na⁺ with NO₃⁻."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="Balancing each type" data-sec="Balancing" data-ref="Reading §6.2.2">
+  <h2>Balancing each type</h2>
+  <div class="body">
+    <div class="pcover" id="s15-rc" data-label="the fixed order"><div class="card rule reg ordc"><p class="tag">Rule: the fixed order</p><ol class="steps ord"><li><span class="k">1</span><span>Write correct formulas. Never change them.</span></li><li><span class="k">2</span><span>Balance elements other than H and O.</span></li><li><span class="k">3</span><span>Balance H.</span></li><li><span class="k">4</span><span>Balance O last.</span></li><li><span class="k">5</span><span>Use the smallest whole numbers. Count again.</span></li></ol></div></div>
+    <div class="sim" id="s15-sim" data-sim="balBench" aria-label="The balancing bench: the propane equation as term boxes with its tally under it; coefficients change one at a time; then ethanol."></div>
+    <div class="ptrow rows b2" id="s15-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s15-p0" data-label="propane">Propane burns: C<sub>3</sub>H<sub>8</sub> + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O.</p>
+      <p class="caprow" id="s15-p1" data-label="predict">Predict: which element do we balance first?</p>
+      <p class="caprow" id="s15-p2" data-label="C">C: 3 on the left, so write 3CO<sub>2</sub>.</p>
+      <p class="caprow" id="s15-p3" data-label="H">H: 8 on the left, so write 4H<sub>2</sub>O.</p>
+      <p class="caprow" id="s15-p4" data-label="O">O: 3&nbsp;×&nbsp;2 + 4&nbsp;×&nbsp;1 = 10 on the right. Write 5O<sub>2</sub>.</p>
+      <p class="caprow" id="s15-p5" data-label="check">C 3 and 3, H 8 and 8, O 10 and 10.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s15-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Fuels burn only in a lab burner or a teacher demonstration.</p></div></div>
+    <div class="sidecol col acc" id="s15-side">
+      <p class="sbadge side" id="s15-sb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Fuels burn only in a lab burner or a teacher demonstration.</p>
+      <div class="card" id="s15-c1" data-label="one coefficient"><p class="tag">One coefficient</p><p>O<sub>2</sub> holds only oxygen. One coefficient finishes the job.</p></div>
+      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">C<sub>2</sub>H<sub>5</sub>OH + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O: in the fixed order, which element goes last?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s15-a" data-ok="0" data-fb="Carbon comes first, as an element other than H and O."><b>A</b><span>Carbon</span></li><li class="opt" id="s15-b" data-ok="1" data-fb="Right. One coefficient on O₂ finishes the job."><b>B</b><span>Oxygen</span></li><li class="opt" id="s15-c" data-ok="0" data-fb="Hydrogen comes second, before oxygen."><b>C</b><span>Hydrogen</span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">B. O<sub>2</sub> holds only oxygen, so it goes last.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.2.2: every type is balanced as in Lesson 6.1, from correct formulas that never change; then elements other than H and O, then H, then O. Its Watch is propane: C₃H₈ + 5O₂ → 3CO₂ + 4H₂O (C 3 and 3, H 8 and 8, O 10 and 10). Safety (reading): fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow. The blueprint's misconception: "oxygen should be balanced first in a combustion equation". The check is u62-s5; slide 19 balances ethanol.</aside>
+  <script>Deck.frames('s15',[
+    {show:"s15-rc",t:1,note:"The rule first: the fixed order. Read the five steps; students copy them. Every balance today follows it."},
+    {show:["s15-sim", "s15-row", "s15-p0", "s15-bd"],hide:"s15-rc",stage:"s15-sim:propane/skeleton",focus:"s15-sim",t:0.25,note:"Propane burns: C₃H₈ + O₂ → CO₂ + H₂O. The tally: C 3 | 1 ≠, H 8 | 2 ≠, O 2 | 3 ≠. The badge: fuels burn only in a lab burner or a teacher demonstration. Safety (reading): fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow."},
+    {show:"s15-p1",hide:"s15-p0",t:0.5,note:"Prediction: which element do we balance first? Hands up: C, H or O. Listen for \"O, it is in everything\"."},
+    {show:"s15-p2",hide:"s15-p1",stage:"s15-sim:propane/C",t:0.25,note:"C first: 3 on the left, so write 3CO₂. C 3 = 3."},
+    {show:"s15-p3",hide:"s15-p2",stage:"s15-sim:propane/H",t:0.25,note:"H next: 8 on the left, so write 4H₂O. H 8 = 8."},
+    {show:"s15-p4",hide:"s15-p3",stage:"s15-sim:propane/O",t:0.25,note:"O last: 3 × 2 + 4 × 1 = 10 on the right. 10 ÷ 2 = 5, so write 5O₂."},
+    {show:"s15-p5",hide:"s15-p4",stage:"s15-sim:propane/check",t:0.25,note:"Check: C 3 and 3, H 8 and 8, O 10 and 10. 1, 5, 3, 4 share no factor."},
+    {show:["s15-side", "s15-sb", "s15-c1"],hide:"s15-row",t:0.5,note:"O₂ holds only oxygen, so one coefficient finishes the job. That is why O goes last."},
+    {show:"s15-check",hide:"s15-c1",stage:"s15-sim:ethanol/skeleton",t:1,note:"Hands up for A, B or C. The ethanol skeleton with its tally; nothing highlighted."},
+    {show:"s15-ans",stage:"s15-sim:ethanol/last",cls:{"s15-b": "right", "s15-check": "done"},t:0.75,note:"B is right: O₂ holds only oxygen, so one coefficient finishes the job at the end. A (carbon): carbon comes first, as an element other than H and O. C (hydrogen): hydrogen comes second, before oxygen."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="Thermite on the bench" data-sec="Balancing" data-ref="Reading §6.2.2">
+  <h2>Thermite on the bench</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="balBench" aria-label="The balancing bench: the thermite equation as term boxes with its tally; aluminum, then iron, then oxygen; then aluminum and copper(II) oxide."></div>
+    <div class="ptrow rows b2" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p0" data-label="thermite">Thermite: Fe<sub>2</sub>O<sub>3</sub> + Al → Al<sub>2</sub>O<sub>3</sub> + Fe.</p>
+      <p class="caprow" id="s16-p1" data-label="predict">Predict: which element do we balance first?</p>
+      <p class="caprow" id="s16-p2" data-label="Al">Al first: Al<sub>2</sub>O<sub>3</sub> holds two Al, so write 2Al.</p>
+      <p class="caprow" id="s16-p3" data-label="Fe">Fe: Fe<sub>2</sub>O<sub>3</sub> gives two Fe, so write 2Fe.</p>
+      <p class="caprow" id="s16-p4" data-label="O">O: 3 on each side. It is balanced.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s16-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Thermite is never done by students: a simulation or a video.</p></div></div>
+    <div class="sidecol col acc" id="s16-side">
+      <p class="sbadge side" id="s16-sb" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Thermite is never done by students: a simulation or a video.</p>
+      <div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p>Every type balances the same way. Formulas never change.</p></div>
+      <div class="card" id="s16-c1" data-label="subscripts"><p class="tag">Subscripts</p><p>A new subscript makes a new substance: H<sub>2</sub>O<sub>2</sub> is not water.</p></div>
+      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Thermite can also use copper(II) oxide. Which coefficients balance Al + CuO → Al<sub>2</sub>O<sub>3</sub> + Cu?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s16-a" data-ok="0" data-fb="Count O: Al₂O₃ needs 3, so write 3CuO."><b>A</b><span>2, 1, 1, 1</span></li><li class="opt" id="s16-b" data-ok="0" data-fb="Count Al: Al₂O₃ holds 2 Al, so write 2Al."><b>B</b><span>1, 3, 1, 3</span></li><li class="opt" id="s16-c" data-ok="1" data-fb="Right. Al 2 = 2, Cu 3 = 3, O 3 = 3."><b>C</b><span>2, 3, 1, 3</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">C. 2Al + 3CuO → Al<sub>2</sub>O<sub>3</sub> + 3Cu: Al 2, Cu 3 and O 3 on each side.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.2.2 Finish it: "Balance the thermite reaction. Aluminum is first, then iron, then oxygen." Hint: "Two Al atoms are needed for one Al₂O₃, and Fe₂O₃ gives two Fe atoms." Result Fe₂O₃ + 2Al → Al₂O₃ + 2Fe. Safety (reading): thermite is never done by students. In this course it is a simulation or a video. Only trained crews, outdoors and with face shields, light it. The subscript card is the item bank's r9 (6.1's slide 12 check): H₂ + O₂ → H₂O₂ changes a subscript. The check is the reading's §6.2.3 Finish it, Al + CuO (call 6); u62-s4 (Al + O₂ → Al₂O₃) is not asked: 6.1's slide 18 asked it (the teacher's "No repeat"). Slide 18 shows why thermite happens.</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-row", "s16-p0", "s16-bd"],stage:"s16-sim:thermite/skeleton",focus:"s16-sim",t:0.25,note:"Thermite: Fe₂O₃ + Al → Al₂O₃ + Fe. The tally: Al 1 | 2 ≠, Fe 2 | 1 ≠, O 3 | 3 =. The badge: thermite is never done by students. Safety (reading): thermite is never done by students. In this course it is a simulation or a video. Only trained crews, outdoors and with face shields, light it."},
+    {show:"s16-p1",hide:"s16-p0",t:0.5,note:"Prediction: which element do we balance first? Hands up: Al, Fe or O. The fixed order: elements other than H and O first."},
+    {show:"s16-p2",hide:"s16-p1",stage:"s16-sim:thermite/Al",t:0.25,note:"Al first: Al₂O₃ holds two Al, so write 2Al. Al 2 = 2."},
+    {show:"s16-p3",hide:"s16-p2",stage:"s16-sim:thermite/Fe",t:0.25,note:"Fe: Fe₂O₃ gives two Fe, so write 2Fe. Fe 2 = 2."},
+    {show:"s16-p4",hide:"s16-p3",stage:"s16-sim:thermite/O",t:0.25,note:"O: 3 on each side. It is balanced: Fe₂O₃ + 2Al → Al₂O₃ + 2Fe."},
+    {show:["s16-side", "s16-sb", "s16-rule"],hide:"s16-row",t:1,note:"Students copy the rule card: every type balances the same way; formulas never change."},
+    {show:"s16-c1",t:0.5,note:"A new subscript makes a new substance: H₂O₂ is hydrogen peroxide, not water. Only coefficients change."},
+    {show:"s16-check",hide:"s16-c1",stage:"s16-sim:cuo/skeleton",t:1,note:"Hands up for A, B or C. The copper(II) oxide skeleton with its tally; no coefficients. Still thermite: the badge stays."},
+    {show:"s16-ans",stage:"s16-sim:cuo/balanced",cls:{"s16-c": "right", "s16-check": "done"},t:0.5,note:"C is right: 2Al + 3CuO → Al₂O₃ + 3Cu: Al 2 = 2, Cu 3 = 3, O 3 = 3. A (2, 1, 1, 1): count O: Al₂O₃ needs 3, so write 3CuO. B (1, 3, 1, 3): count Al: Al₂O₃ holds 2 Al, so write 2Al."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="The activity series" data-sec="Activity series" data-ref="Reading §6.2.3">
+  <h2>The activity series</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="metalSwap" aria-label="A beaker of blue copper(II) sulfate solution with a gray zinc strip; the strip turns red-brown and the blue fades; then a beaker of zinc sulfate solution with a copper wire that does not change."></div>
+    <div class="ptrow rows b1" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0" data-label="predict">Zinc goes into blue copper(II) sulfate solution. Will anything happen?</p>
+      <p class="caprow" id="s17-p1" data-label="zinc after">Copper coats the zinc. The blue color fades.</p>
+      <p class="caprow" id="s17-p2" data-label="zinc replaces copper">Zn + CuSO<sub>4</sub> → ZnSO<sub>4</sub> + Cu: zinc replaces copper.</p>
+      <p class="caprow" id="s17-p3" data-label="predict">Predict: copper wire goes into zinc sulfate. Will zinc coat it?</p>
+      <p class="caprow" id="s17-p4" data-label="copper after">Nothing happens. The wire stays copper-colored.</p>
+    </div></div>
+    <div class="scov" id="s17-cov" data-label="the activity series">
+      <div class="card sercard" id="s17-ser"><p class="lbl sl">The activity series of metals, most reactive first</p>
+        <table class="tbl ser" id="s17-tbl"><tbody>
+          <tr><td><span class="mt" id="s17-mli">Li</span>, <span class="mt" id="s17-mk">K</span>, <span class="mt" id="s17-mba">Ba</span>, <span class="mt" id="s17-msr">Sr</span>, <span class="mt" id="s17-mca">Ca</span>, <span class="mt" id="s17-mna">Na</span></td></tr>
+          <tr><td><span class="mt" id="s17-mmg">Mg</span>, <span class="mt" id="s17-mal">Al</span>, <span class="mt" id="s17-mzn">Zn</span>, <span class="mt" id="s17-mcr">Cr</span>, <span class="mt" id="s17-mfe">Fe</span>, <span class="mt" id="s17-mcd">Cd</span></td></tr>
+          <tr class="hrule"><td><span class="mt" id="s17-mco">Co</span>, <span class="mt" id="s17-mni">Ni</span>, <span class="mt" id="s17-msn">Sn</span>, <span class="mt" id="s17-mpb">Pb</span>, <span class="mt" id="s17-mh2">H₂</span></td></tr>
+          <tr><td><span class="mt" id="s17-mcu">Cu</span>, <span class="mt" id="s17-mhg">Hg</span>, <span class="mt" id="s17-mag">Ag</span>, <span class="mt" id="s17-mpt">Pt</span>, <span class="mt" id="s17-mau">Au</span></td></tr>
+        </tbody></table>
+        <p class="lbl snote">Metals before H₂ replace hydrogen in acids.</p>
+        <p class="lbl scmp"><span id="s17-zc">Zn is above Cu</span><span id="s17-fc">Fe is above Cu</span></p>
+      </div>
+    </div>
+    <div class="sidecol col acc" id="s17-side">
+      <div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p>A metal replaces a metal below it. A metal above H<sub>2</sub> replaces hydrogen in an acid.</p></div>
+      <div class="card" id="s17-c1" data-label="not a law"><p class="tag">Not a law</p><p>The series sums up what chemists saw. It is not a law.</p></div>
+      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Which metal can replace copper in copper(II) sulfate?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s17-a" data-ok="1" data-fb="Right. Fe is above Cu, so it replaces it."><b>A</b><span>Iron</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="Silver is below copper, so it cannot replace it."><b>B</b><span>Silver</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="Gold is at the bottom. It replaces no other metal."><b>C</b><span>Gold</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. Iron is above copper in the series.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.2.3 Watch (zinc in blue copper(II) sulfate: Zn is above Cu, so zinc replaces copper; the zinc turns red-brown as copper deposits and the blue fades) and Finish it (a copper wire in zinc sulfate: no reaction; Cu is below Zn). The drawing is a simulation only (call 5). The series card is the reading's table, read across its rows, in CK-12's order (11.8). The item bank's s8 (a summary of observations, not a law) is the card. The blueprint's misconception: "any metal replaces any other metal": copper wire in zinc sulfate stays bare. Slide 4's Q2 is answered here. The check is u62-s6. The reading's wrong-answer hint: find both metals in the series; the lone metal must be higher to replace the other one.</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-row", "s17-p0"],stage:"s17-sim:zn/start",focus:"s17-sim",t:0.5,note:"Prediction: zinc goes into blue copper(II) sulfate solution. Will anything happen? Hands up for yes, then no. The badge: simulation only."},
+    {show:"s17-p1",hide:"s17-p0",stage:"s17-sim:zn/after",t:0.25,note:"Copper coats the zinc strip, red-brown, and the blue color fades: copper ions leave the solution."},
+    {show:"s17-p2",hide:"s17-p1",t:0.25,note:"Zn + CuSO₄ → ZnSO₄ + Cu: zinc replaces copper. Single replacement."},
+    {show:"s17-p3",hide:"s17-p2",stage:"s17-sim:cu/start",t:0.5,note:"Prediction: copper wire goes into zinc sulfate solution. Will zinc coat it? Hands up for yes, then no. Listen for \"any metal replaces any other metal\"."},
+    {show:"s17-p4",hide:"s17-p3",stage:"s17-sim:cu/after",t:0.25,note:"Nothing happens: the wire stays copper-colored. Copper cannot replace zinc."},
+    {show:["s17-cov", "s17-zc"],hide:["s17-row", "s17-sim"],cls:{"s17-mzn": "pk", "s17-mcu": "pk"},t:0.5,note:"The activity series of metals, most reactive first (the reading's table, read across). Find Zn and Cu: Zn is above Cu, so zinc replaces copper and copper cannot replace zinc. H₂ sits in its place: metals before it replace hydrogen in acids."},
+    {show:["s17-side", "s17-rule"],t:1,note:"Students copy the rule card: a metal replaces a metal below it; a metal above H₂ replaces hydrogen in an acid."},
+    {show:"s17-c1",t:0.25,note:"The series sums up what chemists saw, tested many times. It is a summary of observations, not a law."},
+    {show:"s17-check",hide:"s17-zc",cls:{"s17-mzn": ""},t:1,note:"Hands up for A, B or C. Only Cu is outlined on the series card."},
+    {show:["s17-ans", "s17-fc"],cls:{"s17-mfe": "pk", "s17-a": "right", "s17-check": "done"},t:0.5,note:"A is right: iron is above copper in the activity series, so it replaces it. B (silver): silver is below copper, so it cannot replace it. C (gold): gold is at the bottom of the series; it replaces no other metal."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="Welding the rail" data-sec="Activity series" data-ref="Reading §6.2.3">
+  <h2>Welding the rail</h2>
+  <div class="body">
+    <div class="sim" id="s18-sim" data-sim="rxnTypes" aria-label="Iron(III) oxide as two iron ions and three oxide ions with two aluminum atoms in 3D; aluminum takes the place of iron beside the oxide ions; aluminum oxide and two iron atoms form."></div>
+    <div class="sim" id="s18-weld" data-sim="railWeld" aria-label="The rail weld in a side view: molten iron pours from the crucible into the mold around the gap."></div>
+    <div class="ptrow rows b5" id="s18-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p0" data-label="start">Iron(III) oxide, as Fe<sup>3+</sup> and O<sup>2−</sup> ions, and two Al atoms.</p>
+      <p class="caprow" id="s18-p1" data-label="predict">Aluminum meets iron(III) oxide. Which metal ends up with the oxygen?</p>
+      <p class="caprow" id="s18-p2" data-label="move">Aluminum takes the place of iron beside the oxide ions.</p>
+      <p class="caprow" id="s18-p3" data-label="form">Products: Al<sub>2</sub>O<sub>3</sub> and two iron atoms. In the weld, the iron is liquid.</p>
+    </div>
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl">Ions are drawn the size of their atoms. One formula unit stands for a whole crystal.</p></div>
+    <div class="srow"><p class="sbadge" id="s18-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Thermite is never done by students: a simulation or a video.</p></div>
+    <div class="srow"><p class="simcap" id="s18-cap" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="ptrow rows c4" id="s18-rowc" data-label="caption">
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl">Ions are drawn the size of their atoms. One formula unit stands for a whole crystal.</p></div>
+    <div class="srow"><p class="sbadge" id="s18-bdc" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Thermite is never done by students: a simulation or a video.</p></div>
+    <div class="srow"><p class="simcap" id="s18-capc" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="ptrow rows l3" id="s18-rowl" data-label="caption">
+    <div class="srow"><p class="simcap" id="s18-capl" data-label="caption">Atom colors show the element, not the charge.</p></div>
+    <div class="srow"><p class="sbadge" id="s18-bdl" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Thermite is never done by students: a simulation or a video.</p></div></div>
+    <div class="ptrow rows b1" id="s18-roww" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-pw" data-label="pour">The iron forms as a liquid near 2500&nbsp;°C. It joins the rail ends.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s18-side">
+      <div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Rule</p><p>Al is above Fe in the series. So Al takes iron's place: single replacement.</p></div>
+      <div class="card" id="s18-c1" data-label="not combustion"><p class="tag">Not combustion</p><p>It is not combustion: no fuel reacts with O<sub>2</sub>.</p></div>
+      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Why can Al take O from Fe<sub>2</sub>O<sub>3</sub>, but Fe cannot take it from Al<sub>2</sub>O<sub>3</sub>?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s18-a" data-ok="0" data-fb="Mass does not decide replacement. The series does."><b>A</b><span>Iron is heavier than aluminum.</span></li><li class="opt" id="s18-b" data-ok="1" data-fb="Right. Al is above Fe, so it runs one way."><b>B</b><span>Aluminum is above iron in the activity series.</span></li><li class="opt" id="s18-c" data-ok="0" data-fb="The heat comes from the reaction. The series decides the direction."><b>C</b><span>Iron oxide melts at a lower temperature.</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">B. A metal replaces only a metal below it. So it runs one way.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="card" id="s18-c2" data-label="Goldschmidt"><p class="tag">Goldschmidt</p><p>Hans Goldschmidt patented this process in 1895. Rail crews still use it.</p></div>
+    </div>
+  </div>
+  <aside class="notes">The reading's scene thermite (§6.2.3): Fe₂O₃ + 2Al → Al₂O₃ + 2Fe, with the reading's states 2Fe(l) and Al₂O₃(l) in the weld. Aluminum is above iron in the series: once the powders are lit, aluminum takes the oxygen from iron(III) oxide, leaving iron behind. Scale note: this scene is drawn smaller than slide 7's to fit; its five ions are spread until they touch (the reading places them schematically); sizes compare within one scene. Safety (reading): thermite is never done by students. In this course it is a simulation or a video. Only trained crews, outdoors and with face shields, light it. Electron transfer is for Lesson 6.3 (notes only): the reading's scene says each Al atom gives three electrons and each Fe³⁺ ion takes three; the press from the start to the move runs through that key. The weld: the reaction releases so much heat that the iron forms as a liquid near 2500 °C; steel melts below that, so the rail ends fuse with the new iron. The aluminum oxide is molten too; it floats on top as slag and is chipped away once it cools. Goldschmidt patented the aluminum process in Germany in 1895; by 1899 his company welded tram rails; crews still use thermite because the kit is portable and needs no power supply. The blueprint's misconception: "thermite is combustion because it burns so hot". Slide 4's Q1 is answered here, and the driving question: the series predicts the products of a single replacement. The check is u62-r11.</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-row", "s18-p0"],stage:"s18-sim:thermite/start",focus:"s18-sim",t:0.25,note:"Iron(III) oxide as Fe³⁺ and O²⁻ ions, and two Al atoms below it. Scale note: drawn smaller to fit; sizes compare within this scene. Read the captions: one formula unit stands for a whole crystal; atom colors show the element, not the charge. Safety (reading): thermite is never done by students. In this course it is a simulation or a video. Only trained crews, outdoors and with face shields, light it."},
+    {show:"s18-p1",hide:"s18-p0",t:0.5,note:"Prediction: aluminum meets iron(III) oxide. Which metal ends up with the oxygen? Hands up: aluminum or iron. Recall slide 17's series."},
+    {show:"s18-p2",hide:"s18-p1",stage:"s18-sim:thermite/move",t:0.25,note:"Aluminum takes the place of iron beside the oxide ions: the badges switch, Al³⁺ now and Fe without a charge. The press passes through the reading's electron key (Lesson 6.3)."},
+    {show:"s18-p3",hide:"s18-p2",stage:"s18-sim:thermite/form",t:0.25,note:"Products: Al₂O₃ and two iron atoms. The tally: Fe 2 | 2, O 3 | 3, Al 2 | 2; the charge stays 0. In the weld, the iron is liquid. The prediction's answer: aluminum."},
+    {show:["s18-rowc", "s18-side", "s18-rule"],hide:"s18-row",t:1,note:"Students copy the rule card: Al is above Fe in the series, so Al takes iron's place: single replacement."},
+    {show:"s18-c1",t:0.25,note:"It is not combustion: no fuel reacts with O₂. Listen for \"it is so hot, it must be combustion\"."},
+    {show:["s18-check", "s18-rowl"],hide:["s18-rowc", "s18-c1"],t:1,note:"Hands up for A, B or C. The thermite products stay on screen; no series."},
+    {show:"s18-ans",cls:{"s18-b": "right", "s18-check": "done"},t:0.75,note:"B is right: aluminum is above iron in the activity series, so the reaction runs only one way. A (iron is heavier): what decides replacement is the series, not how heavy a metal is. C (iron oxide melts lower): the heat comes from the reaction itself; which way it runs depends on the series."},
+    {show:["s18-weld", "s18-roww"],hide:["s18-sim", "s18-rowl", "s18-side", "s18-rule", "s18-c1", "s18-check"],stage:"s18-weld:pour",t:0.5,note:"Back to the weld: the iron forms as a liquid near 2500 °C and pours into the mold. Steel melts below that, so the rail ends fuse. The slag (aluminum oxide) floats on top and is chipped away."},
+    {show:["s18-side", "s18-c2"],t:0.25,note:"Hans Goldschmidt patented this process in 1895; by 1899 his company welded tram rails. Rail crews still use it: the kit is portable and needs no power supply. This answers the driving question."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s19" data-period="2" data-title="Type, balance, predict: I do, we do, you do" data-sec="Practice" data-ref="Reading §6.2.2 and §6.2.3">
+  <h2>Type, balance, predict: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s19-sim" data-sim="balBench" aria-label="The balancing bench: ethanol balanced step by step, then potassium chlorate."></div>
+    </div><div class="srow ex"><p class="sbadge" id="s19-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Fuels burn only in a lab burner or a teacher demonstration.</p></div></div>
+    <div class="col acc">
+      <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">Type</span><span>Name the type: ask the five questions.</span></li>
+        <li><span class="k">Formulas</span><span>Write correct formulas. Never change them.</span></li>
+        <li><span class="k">Order</span><span>Balance other elements, then H, then O last.</span></li>
+        <li><span class="k">Series</span><span>Single replacement? Check the series first.</span></li>
+        <li><span class="k">Check</span><span>Smallest whole numbers. Count again.</span></li></ol></div>
+      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do: ethanol</p><p>Ethanol burns, so this is combustion.</p><ol class="isteps">
+        <li id="s19-i1" data-label="I do: C">C: 2 on the left. Write 2CO<sub>2</sub>.</li>
+        <li id="s19-i2" data-label="I do: H">H: 6 on the left. Write 3H<sub>2</sub>O.</li>
+        <li id="s19-i3" data-label="I do: O">O: 4 + 3 = 7. Ethanol has 1, so write 3O<sub>2</sub>.</li>
+        <li id="s19-i4" data-label="I do: check">C 2 and 2, H 6 and 6, O 7 and 7.</li></ol></div>
+      <div class="card" id="s19-w" data-label="we do"><p class="tag">We do: potassium chlorate</p><p>KClO<sub>3</sub> → KCl + O<sub>2</sub>: one reactant, so decomposition.</p></div>
+      <div class="card" id="s19-w2" data-label="we do: O"><p class="tag">We do: O</p><p>O: 3 and 2 make 6. Write 2KClO<sub>3</sub>, 2KCl and 3O<sub>2</sub>.</p></div>
+      <div class="qrow" id="s19-yq" data-label="you do"><div class="card"><p><b>You do:</b> three tasks in your notebook.</p></div><div class="timer"></div></div>
+      <table class="tbl compact yd ydstack" id="s19-yd" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. Name the type, then balance: Na + H<sub>2</sub>O → NaOH + H<sub>2</sub>.</span><span class="slot ya" data-b="s19-a1" data-label="answer 1">Single replacement: 2Na + 2H<sub>2</sub>O → 2NaOH + H<sub>2</sub> · Na 2 | 2, H 4 | 4, O 2 | 2</span></td></tr>
+        <tr><td><span class="yq">2. Will it react? Mg + HCl. If yes, write and balance it.</span><span class="slot ya" data-b="s19-a2" data-label="answer 2">Yes, Mg is above H<sub>2</sub>: Mg + 2HCl → MgCl<sub>2</sub> + H<sub>2</sub> · Mg 1 | 1, H 2 | 2, Cl 2 | 2</span></td></tr>
+        <tr><td><span class="yq">3. Balance: CaCl<sub>2</sub> + Na<sub>2</sub>CO<sub>3</sub> → CaCO<sub>3</sub> + NaCl.</span><span class="slot ya" data-b="s19-a3" data-label="answer 3">CaCl<sub>2</sub> + Na<sub>2</sub>CO<sub>3</sub> → CaCO<sub>3</sub> + 2NaCl · Ca 1 | 1, Cl 2 | 2, Na 2 | 2, C 1 | 1, O 3 | 3</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <aside class="notes">The I do is the reading's On your own (§6.2.2), ethanol: C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O (C 2 = 2, H 6 = 6, O 1 + 6 = 7 = 4 + 3); "remember that ethanol contains one oxygen atom". Safety (reading): fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow. The we do is the reading's bench list, potassium chlorate: 2KClO₃ → 2KCl + 3O₂. The you do (call 7): sodium and water (Lesson 6.1 balanced it; its type is new), magnesium in hydrochloric acid (the item bank's s7), and calcium chloride with sodium carbonate (the reaction slide 6's check named; now its coefficients). The we do and the you-do rows are equations, not run in class: no badge. Sodium and water is a teacher demonstration only (the reading's line). Circulate during the timer; look for a changed subscript and for Mg + HCl answered "no reaction".</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-steps",stage:"s19-sim:ethanol/skeleton",focus:"s19-steps",t:0.3,note:"The steps of every task today: name the type, correct formulas, the fixed order, the series for a single replacement, count again. The bench shows ethanol's skeleton and tally. The badge: fuels burn only in a lab burner or a teacher demonstration."},
+    {show:"s19-i",stage:"s19-sim:ethanol/skeleton",focus:"s19-sim",t:0.15,note:"I do: ethanol burns, so this is combustion (question 1 says yes). Think aloud: correct formulas first; C, then H, then O last."},
+    {show:"s19-i1",stage:"s19-sim:ethanol/C",t:0.15,note:"C: 2 on the left. Write 2CO₂: C 2 = 2."},
+    {show:"s19-i2",stage:"s19-sim:ethanol/H",t:0.15,note:"H: 6 on the left (5 + 1). Write 3H₂O: H 6 = 6."},
+    {show:"s19-i3",stage:"s19-sim:ethanol/O",t:0.15,note:"O: 2 × 2 + 3 × 1 = 4 + 3 = 7 on the right. Ethanol has 1 O, so O₂ must give 6: write 3O₂."},
+    {show:"s19-i4",stage:"s19-sim:ethanol/check",t:0.15,note:"Check: C 2 and 2, H 6 and 6, O 7 and 7. 1, 3, 2, 3 share no factor."},
+    {show:"s19-w",hide:["s19-steps", "s19-i", "s19-bd"],stage:"s19-sim:kclo3/skeleton",t:0.25,note:"We do: potassium chlorate. Students say each step before the press: one reactant, so decomposition; K 1 = 1, Cl 1 = 1, O 3 and 2."},
+    {show:"s19-w2",stage:"s19-sim:kclo3/balanced",t:0.25,note:"O: 3 and 2 make 6. Write 2KClO₃, then 2KCl and 3O₂: K 2 = 2, Cl 2 = 2, O 6 = 6."},
+    {show:["s19-yq", "s19-yd"],hide:["s19-w", "s19-w2"],t:0.15,note:"You do: three tasks in the notebook. Read the three rows aloud."},
+    {timer:240,label:"timer 4 min",t:4,note:"Four minutes of silent work. Circulate."},
+    {show:"s19-a1",t:0.1,note:"Single replacement (question 4): sodium takes hydrogen's place. 2Na + 2H₂O → 2NaOH + H₂: Na 2 | 2, H 4 | 4, O 2 | 2. A teacher demonstration only."},
+    {show:"s19-a2",t:0.1,note:"Yes: Mg is above H₂ in the series. Mg + 2HCl → MgCl₂ + H₂: Mg 1 | 1, H 2 | 2, Cl 2 | 2. Misconception: \"MgH₂ + Cl₂\": the metal takes hydrogen's place, so hydrogen is set free."},
+    {show:"s19-a3",t:0.1,note:"CaCl₂ + Na₂CO₃ → CaCO₃ + 2NaCl: Ca 1 | 1, Cl 2 | 2, Na 2 | 2, C 1 | 1, O 3 | 3. Count carbonate as one unit if it helps."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 6.2.1 to 6.2.3">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses the same five steps.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s20-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s20-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s20-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>tick each success criterion</span></li>
+        <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as 6.1.</aside>
+  <script>Deck.frames('s20',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 6.2.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student says thermite is combustion because it burns so hot. Explain the error.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. What does combustion need?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Combustion is a <span class="gap"></span> burning in <span class="gapk"><span class="gap"></span>.</span></li><li>In thermite, <span class="gap"></span> takes the place of <span class="gapk"><span class="gap"></span>.</span></li><li>So thermite is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>fuel</span> <span>O<sub>2</sub></span> <span>aluminum</span> <span>iron</span> <span>single replacement</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>combustion needs a fuel and O<sub>2</sub>?</li><li>aluminum replaces iron?</li><li>single replacement?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Combustion is a fuel burning in O<sub>2</sub>. In thermite, aluminum takes the place of iron. So thermite is single replacement.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Ask: what does combustion need, and what does aluminum do in thermite?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"it is hot, so it is combustion\"."},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line."},
+    {show:"s21-sample",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"Compare with the sample. Reading §6.2.1 and §6.2.3: combustion is a fuel reacting with oxygen; in thermite aluminum takes iron's place, so it is single replacement."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 6.2.2">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student balances O first in CH<sub>4</sub> + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O and gets stuck. Give a better order. Then balance it.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. Which element goes last?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Balance <span class="gap"></span> first, then <span class="gapk"><span class="gap"></span>,</span> then <span class="gap"></span> last.</li><li>O<sub>2</sub> holds only <span class="gapk"><span class="gap"></span>,</span> so one coefficient finishes it.</li><li>The balanced equation is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>C</span> <span>H</span> <span>O</span> <span>oxygen</span> <span>CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the order C, H, O?</li><li>why O goes last?</li><li>the balanced equation?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Balance C first, then H, then O last. O<sub>2</sub> holds only oxygen, so one coefficient finishes it. The balanced equation is CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: in the fixed order, which element goes last, and why?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"change H₂O to H₂O₂\"."},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line."},
+    {show:"s22-sample",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"Compare with the sample. Reading §6.2.2: other elements first, then H, then O; CH₄ + 2O₂ → CO₂ + 2H₂O (C 1 and 1, H 4 and 4, O 4 and 2 + 2 = 4; the item bank's r8)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 6.2.3">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student says silver will fizz in hydrochloric acid, like zinc. Explain the error.</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. Where is silver in the series?</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Silver is <span class="gap"></span> hydrogen in the activity series.</li><li>Only metals <span class="gap"></span> hydrogen replace it in an acid.</li><li>So <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>above</span> <span>below</span> <span>no reaction happens</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>silver is below hydrogen?</li><li>only metals above hydrogen replace it?</li><li>no reaction?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Silver is below hydrogen in the activity series. Only metals above hydrogen replace it in an acid. So no reaction happens.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.2,note:"Read the prompt aloud. Ask: where are silver and hydrogen in the series?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"acids dissolve every metal\"."},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line."},
+    {show:"s23-sample",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.025,note:"Compare with the sample. Reading §6.2.3: a metal above hydrogen replaces hydrogen in an acid; silver is below it, so no reaction (the item bank's r10)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s24" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 6.2.1 to 6.2.3">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Thermite makes liquid iron for a rail weld. What type of reaction is it?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>Aluminum taking iron's place</span></li></ol><p class="reason">No fuel burns in O<sub>2</sub>. It is single replacement.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">A copper wire sits in zinc sulfate solution. What happens?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>Nothing happens.</span></li></ol><p class="reason">Copper is below zinc, so it cannot replace it.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Ethanol burns completely in plenty of air. What forms?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>Carbon dioxide and water</span></li></ol><p class="reason">With enough O<sub>2</sub>, C ends in CO<sub>2</sub> and H in H<sub>2</sub>O.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>How can the pattern of a reaction help you predict its products?</p></div>
+        <ol class="rail"><li id="s24-r1">Claim</li><li id="s24-r2">Evidence</li><li id="s24-r3">Reasoning</li><li id="s24-r4">Self-check</li><li id="s24-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s24-f1">The thermite reaction is a single replacement because <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f2" data-label="evidence">Knowing the type helps me predict the products. For example, <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f3" data-label="reasoning">The activity series tells me <span class="gapk"><span class="gap"></span>.</span> I balanced the equation by <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s24-bank"><b>Word bank:</b> <span>synthesis</span> <span>decomposition</span> <span>single replacement</span> <span>double replacement</span></p><p class="bank" id="s24-bank2"><span>combustion</span> <span>activity series</span> <span>coefficient</span> <span>pattern</span></p></div>
+            <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>aluminum replacing iron?</li><li>one product predicted from a type?</li><li>aluminum above iron?</li><li>coefficients only?</li></ul></div>
+            <div class="card reg" id="s24-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>The thermite reaction is a single replacement because aluminum takes iron's place. Knowing the type helps me predict the products. For example, a fuel burning completely makes CO<sub>2</sub> and H<sub>2</sub>O.</p></div>
+            <div class="card reg" id="s24-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>The activity series tells me aluminum is above iron, so it can replace it. I balanced the equation by changing only coefficients: Fe<sub>2</sub>O<sub>3</sub> + 2Al → Al<sub>2</sub>O<sub>3</sub> + 2Fe.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Then the CER exit ticket on the driving question, which stays on screen while the sample shows. The reading's starters and word bank. Collect the exit tickets.</aside>
+  <script>Deck.frames('s24',[
+    {show:["s24-A", "s24-p1"],t:0.5,note:"Answer 1: B, aluminum taking iron's place. No fuel burns in O₂; it is single replacement (slide 18). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Answer 2: C, nothing happens. Copper is below zinc, so it cannot replace it (slide 17)."},
+    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Answer 3: A, carbon dioxide and water. With enough oxygen, carbon ends in CO₂ and hydrogen in H₂O (slide 11)."},
+    {show:["s24-B", "s24-fr", "s24-f1"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.5,note:"Exit ticket. Claim first: why thermite is a single replacement."},
+    {show:"s24-f2",cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: one product predicted from a type."},
+    {show:"s24-f3",cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: what the activity series says, and how the equation was balanced. Three minutes of writing."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.25,note:"Self-check with the four criteria."},
+    {show:"s24-sample",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.25,note:"Compare the claim and the evidence with the sample."},
+    {show:"s24-sample2",hide:["s24-fr", "s24-check"],t:0.25,note:"Compare the reasoning with the sample; the whole sample is on screen. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s25" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s25-t1"><span><b class="mono lbl">6.2.1</b> sort a reaction into one of five types by its pattern.</span><span class="rev small">Review: slides 6 to 12</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">6.2.2</b> write and balance an equation of each type.</span><span class="rev small">Review: slides 15 and 16</span></li>
+        <li id="s25-t3"><span><b class="mono lbl">6.2.3</b> use the activity series to predict a single replacement.</span><span class="rev small">Review: slides 17 and 18</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.3,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s25-t1": "now"},label:"target 1",t:0.4,note:"Fingers for target 6.2.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "now"},label:"target 2",t:0.4,note:"Fingers for target 6.2.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "now"},label:"target 3",t:0.4,note:"Fingers for target 6.2.3. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s26" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 6.2">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: term boxes of an equation with a coefficient"><use href="#ic-bench"/></svg><b>Balance them</b><span>one skeleton of each type</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: a ladder of questions, one answered yes"><use href="#ic-sorter"/></svg><b>Name the type</b><span>6 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: metals ranked from most to least reactive"><use href="#ic-series"/></svg><b>Will it react</b><span>5 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 6.3 sorts reactions a second way: by what moves between the reactants.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 6.2: Balance them (one skeleton of each type in coefficient boxes), Name the type (6 cases: heating limestone, burning ethanol, a cloudy white solid, chlorine and bromide, magnesium in a flame, thermite), Will it react (5 cases: zinc in copper(II) sulfate, copper in zinc sulfate, zinc in acid, silver in acid, aluminum and iron oxide). Lesson 6.3 sorts reactions a second way: by what moves between the reactants.</aside>
+  <script>Deck.frames('s26',[
+    {t:0.5,note:"Point to the three missions. Next lesson: a second way to sort reactions."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
