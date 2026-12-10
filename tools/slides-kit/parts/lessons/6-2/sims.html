@@ -882,11 +882,12 @@ D.sim('railWeld',function(host){
       c.beginPath();c.moveTo(cx-w0/2+8,G.cy0+16);c.lineTo(cx+w0/2-8,G.cy0+16);c.lineTo(cx+w0/2-14,G.cy0+40);c.lineTo(cx-w0/2+14,G.cy0+40);c.closePath();c.fillStyle=p.f>.01?RWCOL.ironHot:RWCOL.powder;c.fill();
       c.fillStyle=ink;c.fillRect(cx-8,G.cy1,16,14);c.restore();st.add(G.crH);last.parts.push('the crucible')});
     if(p.f>.01)fade(g,p.f,()=>{c.save();c.fillStyle=RWCOL.iron;c.fillRect(G.gx-12,G.cy1+14,24,G.my0-G.cy1-14+4);c.restore();last.parts.push('the stream')});
-    /* the stage's labels (36 px, --muted, a --line leader to what each names) and the chip; they fade in with the stage */
-    const ax=R.x0+12+(G.gx-lw-R.x0-12)/2,rx=G.gx+G.moldW/2+28,lab0=(lines,x,y,tx,ty,o)=>{const b=leadLab(g,lines,x,y,tx,ty,o);last.labels.push(lines.join(' '));return b};
+    /* the stage's labels (36 px, --muted, a --line leader to what each names) and the chip; they fade in with the stage. Every label
+       sits on the panel, never on a drawn part (--muted on the steel gray is under 4.5 : 1 in both themes): "mold" sits under the mold */
+    const ax=R.x0+12+(G.gx-lw-R.x0-12)/2,lab0=(lines,x,y,tx,ty,o)=>{const b=leadLab(g,lines,x,y,tx,ty,o);last.labels.push(lines.join(' '));return b};
     fade(g,fa,()=>{
       if(s==='gap'){lab0(['rail end'],ax,G.ly,ax,G.ry1+2,{align:'center'});lab0(['gap: a few centimeters'],G.gx-30,G.cy1-20,G.gx,G.ry0-4,{align:'left'})}
-      if(s==='clamp'){lab0(['mold'],rx,(G.my0+G.my1)/2-18,G.gx+G.moldW/2,(G.my0+G.my1)/2);lab0(wrapLab(g,'crucible: aluminum powder and iron oxide',R.x1-(G.gx+G.crW/2+28)),G.gx+G.crW/2+28,G.cy0,G.gx+G.crW/2-8,G.cy0+30)}
+      if(s==='clamp'){lab0(['mold'],G.gx,G.ly,G.gx,G.my1,{align:'center'});lab0(wrapLab(g,'crucible: aluminum powder and iron oxide',R.x1-(G.gx+G.crW/2+28)),G.gx+G.crW/2+28,G.cy0,G.gx+G.crW/2-8,G.cy0+30)}
       if(s==='pour'){const y=G.cy0;lab0(['Molten iron'],G.gx+G.crW/2+28,y,G.gx+14,(G.cy1+G.my0)/2+8);const cw=nchipW(g,TEMP.weld,40);nchip(g,TEMP.weld,G.gx+G.crW/2+28,y+36+14+chipH(TEMP.weld,40)/2,{align:'left'});last.chips.push(TEMP.weld)}
       if(s==='trim')lab0(['joined rails'],G.gx,G.ly,G.gx,G.ry1+2,{align:'center'})});
     tag2(g,G.L,R.x0+(R.W-G.TB.w)/2,G.by,{align:'left'});last.badge=RWBADGE;last.fits=G.fits;last.texts=said_.slice()}

@@ -1,0 +1,287 @@
+Contrast (WCAG 2 ratios), deck 6.2 as rebuilt in step 02 (md5 59b0fc7137194a6bd1c377c33cd8e496), both themes.
+Measured by impl02/tools/contrast.js: tokens read from the deck (computed custom properties), the painters' own mixes (panel = mix(card, slide, .5);
+count chip mix(--e, card, .86); yes/no chips mix(col, card, .88); the canvas status tag mix(--muted, card, .9); a sphere mix(CPK, --slide, fog) with
+the renderer's symbol ink (lum > .3: #10201c, else #ffffff), stroke mix(c, black, .5) and lit side mix(c, white, .62)), and DOM rows read from
+computed styles on the deck's own frames after a click (alpha blended over the ancestors). Console errors: light 0, dark 0.
+Needs: text 4.5; sphere symbols 3 (large bold); shapes 3 against their background, or an outline that is.
+
+Tokens        light      dark
+  panel       #fefefe    #16201e
+  card        #ffffff    #1a2623
+  slide       #fcfdfc    #111a18
+  ink         #1b302e    #e8f0ec
+  muted       #4b5c57    #a9bab3
+  e           #7a2fc0    #cc99ff
+  ok          #1f6e4f    #7fd1a6
+  bad         #a8402f    #f39886
+  on-ion      #ffffff    #0d1614
+  cat         #c0391b    #ff8a6c
+  an          #2b55b8    #8fb3ff
+  accent      #0b5951    #73c7b4
+
+== Canvas text, chips, badges, marks (the rows of artifacts/01/measurements.txt "Contrast", plus the extra panel rows and the rail weld)
+  row                                                             light   dark  need  verdict
+  labels --ink on the panel                                       13.80  14.38   4.5  pass
+  captions --muted on the panel                                    7.02   8.23   4.5  pass
+  "yes ✓" --ok on the panel                                        6.12   9.19   4.5  pass
+  "=" --ok on --card                                               6.17   8.60   4.5  pass
+  "≠" --bad on --card                                              6.11   7.17   4.5  pass
+  "=" --ok on the panel                                            6.12   9.19   4.5  pass
+  "≠" --bad on the panel                                           6.05   7.66   4.5  pass
+  formula --ink on --card                                         13.92  13.46   4.5  pass
+  coefficient --e on --card                                        7.01   7.11   4.5  pass
+  coefficient --e on the panel                                     6.95   7.60   4.5  pass
+  coefficient --e on --slide                                       6.88   8.08   4.5  pass
+  neutral chip --ink on --card                                    13.92  13.46   4.5  pass
+  count chip --e on its fill                                       5.60   5.48   4.5  pass
+  "yes ✓" --ok on its fill                                         5.21   6.59   4.5  pass
+  "no ✗" --muted on its fill                                       5.91   6.03   4.5  pass
+  status badge (canvas) --muted on its fill (canvas badges, co/answer line)   6.13   6.30   4.5  pass
+  charge badge text --on-ion on --cat                              5.47   7.97   4.5  pass
+  charge badge text --on-ion on --an                               6.79   8.81   4.5  pass
+  dancer letter --ink on --dancer-a                               10.43   6.37   4.5  pass
+  dancer letter --ink on --dancer-b                               10.37   7.47   4.5  pass
+  dancer letter --ink on --dancer-c                               11.10   5.54   4.5  pass
+  dancer letter --ink on --dancer-d                                9.54   7.60   4.5  pass
+  railWeld labels --muted on the panel                             7.02   8.23   4.5  pass
+  railWeld "mold" before the fix: --muted on the steel             2.35   1.48   4.5  FAIL before the fix; the label now sits on the panel (row "railWeld labels")
+  railWeld steel fill on the panel                                 2.98   5.55   3.0  pass by the --ink outline (13.80 light, 14.38 dark)
+  railWeld mold fill on the panel                                  1.96   8.45   3.0  pass by the --ink outline (13.80 light, 14.38 dark)
+  railWeld crucible fill on the panel                              5.02   3.29   3.0  pass
+  railWeld iron fill on the panel                                  2.49   6.64   3.0  pass by the --ink outline (13.80 light, 14.38 dark)
+  railWeld part outlines --ink on the panel                       13.80  14.38   3.0  pass
+
+== DOM (slide 5 legend at its last frame; each status badge where it first shows; slide 7 check at frame 8, wrong B then right A from a fresh
+   frame; slide 4 Predict now, B picked)
+  row                                                                                                   light   dark  need  verdict
+  legend icon "#" (i-n, 34px weight 700) text on its fill                                                7.01   8.38   4.5  pass
+  legend icon "+" (i-cat, 34px weight 700) text on its fill                                              5.47   7.97   4.5  pass
+  legend icon "−" (i-an, 34px weight 700) text on its fill                                               6.79   8.81   4.5  pass
+  legend icon "O" (i-atom, 34px weight 700) text on its fill                                             4.40   4.40   3.0  pass as large bold text (34 px, 700); the icon is the O sphere's own pair (#ffffff on #e3332a), as in 5.2, 5.4 and 6.1
+  legend entry text "particles (number)" on its background                                              13.65  15.28   4.5  pass
+  legend entry text "cation" on its background                                                          13.65  15.28   4.5  pass
+  legend entry text "anion" on its background                                                           13.65  15.28   4.5  pass
+  legend entry text "atom (CPK color = element)" on its background                                      13.65  15.28   4.5  pass
+  status badge (DOM) "Thermite is never done by students: a simulation or a video." s3f5 text on its background   6.94   8.75   4.5  pass
+  status badge (DOM) "Thermite is never done by students: a simulation or a video." dashed outline on its background   6.94   8.75   3.0  pass
+  status badge (DOM) "Simulation only." s7f0 text on its background                                      6.94   8.75   4.5  pass
+  status badge (DOM) "Simulation only." dashed outline on its background                                 6.94   8.75   3.0  pass
+  status badge (DOM) "Teacher demonstration only: do not stare at the light." s7f5 text on its background   7.08   7.70   4.5  pass
+  status badge (DOM) "Teacher demonstration only: do not stare at the light." dashed outline on its background   7.08   7.70   3.0  pass
+  status badge (DOM) "Teacher demonstration only." s9f7 text on its background                           6.94   8.75   4.5  pass
+  status badge (DOM) "Teacher demonstration only." dashed outline on its background                      1.53   1.90   3.0  the shared done-block rule (.acc>.adone: border --line, as every done card); the badge text passes
+  status badge (DOM) "Silver nitrate stains skin: gloves and eye protection." s10f0 text on its background   6.94   8.75   4.5  pass
+  status badge (DOM) "Silver nitrate stains skin: gloves and eye protection." dashed outline on its background   6.94   8.75   3.0  pass
+  status badge (DOM) "Fuels burn only in a lab burner or a teacher demonstration." s11f0 text on its background   6.94   8.75   4.5  pass
+  status badge (DOM) "Fuels burn only in a lab burner or a teacher demonstration." dashed outline on its background   6.94   8.75   3.0  pass
+  graded check s7f8, picked wrong (B): option text on its fill                                          11.55  13.12   4.5  pass
+  graded check s7f8, picked wrong (B): letter badge text on its fill                                     5.99   8.14   4.5  pass
+  graded check s7f8, picked wrong (B): option border on the card                                         6.11   7.17   3.0  pass
+  graded check s7f8, picked wrong (B): feedback line 1 "Decomposition has one reactant. This one"        6.11   7.17   4.5  pass
+  graded check s7f8, picked right (A): option text on its fill                                          11.60  12.19   4.5  pass
+  graded check s7f8, picked right (A): letter badge text on its fill                                     6.17   9.13   4.5  pass
+  graded check s7f8, picked right (A): option border on the card                                         6.17   8.60   3.0  pass
+  graded check s7f8, picked right (A): feedback line 1 "Right. Two reactants, one product."              6.17   8.60   4.5  pass
+  Predict now s4f0, picked (B): option text on its fill                                                  8.04   8.91   4.5  pass
+  Predict now s4f0, picked (B): letter badge text on its fill                                            8.04   8.91   4.5  pass
+  Predict now s4f0, picked (B): option border on the card                                                8.20   7.85   3.0  pass
+
+== Sphere symbols on their fill (renderer ink)
+  sphere          light   dark  need  verdict
+  H               15.33  15.33   3.0  pass
+  H fog 0.06      15.43  13.61   3.0  pass
+  H fog 0.12      15.47  12.04   3.0  pass
+  C                7.43   7.43   3.0  pass
+  C fog 0.06       6.36   7.91   3.0  pass
+  C fog 0.12       5.46   8.33   3.0  pass
+  N                5.34   5.34   3.0  pass
+  N fog 0.06       4.78   5.77   3.0  pass
+  N fog 0.12       4.33   6.25   3.0  pass
+  O                4.40   4.40   3.0  pass
+  O fog 0.06       4.12   4.83   3.0  pass
+  O fog 0.12       3.85   5.30   3.0  pass
+  Na               4.20   4.20   3.0  pass
+  Na fog 0.06      3.81   4.58   3.0  pass
+  Na fog 0.12      3.48   5.02   3.0  pass
+  K                5.45   5.45   3.0  pass
+  K fog 0.06       4.91   5.89   3.0  pass
+  K fog 0.12       4.39   6.41   3.0  pass
+  Cl               7.45   7.45   3.0  pass
+  Cl fog 0.06      7.75   6.73   3.0  pass
+  Cl fog 0.12      8.15   5.99   3.0  pass
+  Br               7.07   7.07   3.0  pass
+  Br fog 0.06      6.34   7.59   3.0  pass
+  Br fog 0.12      5.67   8.14   3.0  pass
+  Ag               9.27   9.27   3.0  pass
+  Ag fog 0.06      9.67   8.32   3.0  pass
+  Ag fog 0.12      9.97   7.41   3.0  pass
+  Al               7.40   7.40   3.0  pass
+  Al fog 0.06      7.82   6.70   3.0  pass
+  Al fog 0.12      8.22   5.98   3.0  pass
+  Fe               3.43   3.43   3.0  pass
+  Fe fog 0.06      3.19   3.78   3.0  pass
+  Fe fog 0.12      5.66   4.17   3.0  pass
+
+== Sphere fills on the panel
+  sphere          light   dark  need  verdict
+  H                1.09  15.16        
+  H fog 0.06       1.08  13.46        
+  H fog 0.12       1.08  11.90        
+  C                7.37   2.24        
+  C fog 0.06       6.31   2.11        
+  C fog 0.12       5.42   2.00        
+  N                5.29   3.12        
+  N fog 0.06       4.74   2.89        
+  N fog 0.12       4.29   2.67        
+  O                4.36   3.79        
+  O fog 0.06       4.08   3.45        
+  O fog 0.12       3.82   3.15        
+  Na               4.16   3.97        
+  Na fog 0.06      3.78   3.64        
+  Na fog 0.12      3.46   3.32        
+  K                5.41   3.06        
+  K fog 0.06       4.87   2.83        
+  K fog 0.12       4.36   2.60        
+  Cl               2.24   7.37        
+  Cl fog 0.06      2.16   6.66        
+  Cl fog 0.12      2.05   5.93        
+  Br               7.01   2.36        
+  Br fog 0.06      6.29   2.20        
+  Br fog 0.12      5.62   2.05        
+  Ag               1.80   9.16        
+  Ag fog 0.06      1.73   8.22        
+  Ag fog 0.12      1.68   7.33        
+  Al               2.26   7.32        
+  Al fog 0.06      2.14   6.62        
+  Al fog 0.12      2.03   5.91        
+  Fe               3.40   4.86        
+  Fe fog 0.06      3.16   4.41        
+  Fe fog 0.12      2.95   4.00        
+
+== Sphere outlines (renderer stroke) on the panel
+  sphere          light   dark  need  verdict
+  H                4.26   3.88        
+  H fog 0.06       4.21   3.56        
+  H fog 0.12       4.20   3.22        
+  C               14.11   1.17        
+  C fog 0.06      13.16   1.14        
+  C fog 0.12      12.20   1.12        
+  N               12.15   1.36        
+  N fog 0.06      11.43   1.31        
+  N fog 0.12      10.86   1.26        
+  O               11.11   1.49        
+  O fog 0.06      10.67   1.41        
+  O fog 0.12      10.26   1.35        
+  Na              10.69   1.55        
+  Na fog 0.06     10.10   1.48        
+  Na fog 0.12      9.53   1.40        
+  K               12.32   1.34        
+  K fog 0.06      11.64   1.29        
+  K fog 0.12      10.93   1.25        
+  Cl               7.31   2.26        
+  Cl fog 0.06      7.06   2.11        
+  Cl fog 0.12      6.81   1.97        
+  Br              14.01   1.18        
+  Br fog 0.06     13.28   1.15        
+  Br fog 0.12     12.59   1.11        
+  Ag               6.24   2.65        
+  Ag fog 0.06      6.05   2.46        
+  Ag fog 0.12      5.87   2.27        
+  Al               7.28   2.27        
+  Al fog 0.06      6.98   2.12        
+  Al fog 0.12      6.79   1.98        
+  Fe               9.56   1.73        
+  Fe fog 0.06      9.10   1.64        
+  Fe fog 0.12      8.71   1.56        
+
+== Spheres on the panel: the better of fill and outline (the rule)
+  sphere          light   dark  need  verdict
+  H                4.26  15.16   3.0  pass
+  H fog 0.06       4.21  13.46   3.0  pass
+  H fog 0.12       4.20  11.90   3.0  pass
+  C               14.11   2.24   3.0  dark below 3: CPK carbon, 6.1's named limitation (stays)
+  C fog 0.06      13.16   2.11   3.0  dark below 3: CPK carbon, 6.1's named limitation (stays)
+  C fog 0.12      12.20   2.00   3.0  dark below 3: CPK carbon, 6.1's named limitation (stays)
+  N               12.15   3.12   3.0  pass
+  N fog 0.06      11.43   2.89   3.0  dark below 3: open question (CPK color kept; its lit side and symbol in the last list)
+  N fog 0.12      10.86   2.67   3.0  dark below 3: open question (CPK color kept; its lit side and symbol in the last list)
+  O               11.11   3.79   3.0  pass
+  O fog 0.06      10.67   3.45   3.0  pass
+  O fog 0.12      10.26   3.15   3.0  pass
+  Na              10.69   3.97   3.0  pass
+  Na fog 0.06     10.10   3.64   3.0  pass
+  Na fog 0.12      9.53   3.32   3.0  pass
+  K               12.32   3.06   3.0  pass
+  K fog 0.06      11.64   2.83   3.0  dark below 3: open question (CPK color kept; its lit side and symbol in the last list)
+  K fog 0.12      10.93   2.60   3.0  dark below 3: open question (CPK color kept; its lit side and symbol in the last list)
+  Cl               7.31   7.37   3.0  pass
+  Cl fog 0.06      7.06   6.66   3.0  pass
+  Cl fog 0.12      6.81   5.93   3.0  pass
+  Br              14.01   2.36   3.0  dark below 3: open question (CPK color kept; its lit side and symbol in the last list)
+  Br fog 0.06     13.28   2.20   3.0  dark below 3: open question (CPK color kept; its lit side and symbol in the last list)
+  Br fog 0.12     12.59   2.05   3.0  dark below 3: open question (CPK color kept; its lit side and symbol in the last list)
+  Ag               6.24   9.16   3.0  pass
+  Ag fog 0.06      6.05   8.22   3.0  pass
+  Ag fog 0.12      5.87   7.33   3.0  pass
+  Al               7.28   7.32   3.0  pass
+  Al fog 0.06      6.98   6.62   3.0  pass
+  Al fog 0.12      6.79   5.91   3.0  pass
+  Fe               9.56   4.86   3.0  pass
+  Fe fog 0.06      9.10   4.41   3.0  pass
+  Fe fog 0.12      8.71   4.00   3.0  pass
+
+== Sphere lit sides on the panel (the gradient's light end, for the open question)
+  sphere          light   dark  need  verdict
+  H                1.03  16.11        
+  H fog 0.06       1.03  15.43        
+  H fog 0.12       1.03  14.76        
+  C                1.83   9.04        
+  C fog 0.06       1.76   8.86        
+  C fog 0.12       1.70   8.73        
+  N                1.74   9.48        
+  N fog 0.06       1.69   9.27        
+  N fog 0.12       1.63   9.13        
+  O                1.77   9.33        
+  O fog 0.06       1.70   9.19        
+  O fog 0.12       1.64   9.01        
+  Na               1.62  10.22        
+  Na fog 0.06      1.56  10.04        
+  Na fog 0.12      1.52   9.78        
+  K                1.77   9.32        
+  K fog 0.06       1.70   9.20        
+  K fog 0.12       1.64   9.06        
+  Cl               1.37  12.06        
+  Cl fog 0.06      1.35  11.77        
+  Cl fog 0.12      1.32  11.33        
+  Br               1.94   8.53        
+  Br fog 0.06      1.85   8.39        
+  Br fog 0.12      1.79   8.29        
+  Ag               1.23  13.48        
+  Ag fog 0.06      1.20  12.99        
+  Ag fog 0.12      1.19  12.51        
+  Al               1.32  12.53        
+  Al fog 0.06      1.30  12.15        
+  Al fog 0.12      1.28  11.78        
+  Fe               1.55  10.67        
+  Fe fog 0.06      1.51  10.41        
+  Fe fog 0.12      1.47  10.13        
+
+== Dancers and letter tiles (partners, slides 2 and 6)
+  row                                                 light   dark  verdict
+  dancer and tile outlines --ink on the panel         13.80  14.38  pass
+  --dancer-a on the panel                              1.32   2.26  fill under 3; pass by the --ink outline (13.80 light, 14.38 dark)
+  --dancer-b on the panel                              1.33   1.92  fill under 3; pass by the --ink outline (13.80 light, 14.38 dark)
+  --dancer-c on the panel                              1.24   2.59  fill under 3; pass by the --ink outline (13.80 light, 14.38 dark)
+  --dancer-d on the panel                              1.45   1.89  fill under 3; pass by the --ink outline (13.80 light, 14.38 dark)
+
+== Below the rule, with the outline (spheres): every case is the dark theme
+  C              fill or outline 2.24; lit side 9.04; symbol 7.43  (6.1 limitation)
+  C fog 0.06     fill or outline 2.11; lit side 8.86; symbol 7.91  (6.1 limitation)
+  C fog 0.12     fill or outline 2.00; lit side 8.73; symbol 8.33  (6.1 limitation)
+  N fog 0.06     fill or outline 2.89; lit side 9.27; symbol 5.77
+  N fog 0.12     fill or outline 2.67; lit side 9.13; symbol 6.25
+  K fog 0.06     fill or outline 2.83; lit side 9.20; symbol 5.89
+  K fog 0.12     fill or outline 2.60; lit side 9.06; symbol 6.41
+  Br             fill or outline 2.36; lit side 8.53; symbol 7.07
+  Br fog 0.06    fill or outline 2.20; lit side 8.39; symbol 7.59
+  Br fog 0.12    fill or outline 2.05; lit side 8.29; symbol 8.14
