@@ -24,3 +24,11 @@ Start: HEAD b1d276d, deck 59b0fc7137194a6bd1c377c33cd8e496 (194 frames). Scratch
 - Fix: css.css, option rows of those two checks get 2 px padding top/bottom (was 4); font sizes unchanged. walk light and dark PASS (195 states each).
 - Deck now md5 ba87f0e68b532c222408b0afcce92c6c, 370459 bytes.
 - Next: full suite `suite.py 6 2 --theme both --matrix` in background (out impl02a/suite2), then build --all md5s, greps, frame-text diff, re-render s6f8/s8f7 frames, fill the report.
+
+## Orchestrator rulings (three messages, applied together)
+- Item 5: methane turn (132,196,76) with the proposal's bends; FLOOR_EXC now 0.3 H and 0.4 H at 0.76 (HEAD's 0.1 H 0.78 / 0.4 H 0.80 entries replaced). facts.js ch4Check/CH4_FLOOR; chem.js and scratch-check.js assert it (whole CH4 at start and break).
+- Slide 9: Cl2 (r0) and Br2 (p4) raised 50 pm (y 92.7 -> 142.7): smallest badge clearance 30 px (halogen), silver 71.9, mgo 65.1. facts.js badgeClear/BADGE_CLEAR 24; chem.js (both themes) and scratch-check.js assert it.
+- Slide 18: narrow-room sleepers spaced 2*96u + RW_A*320*s (clear gap one sleeper width): 2 sleepers on s18f9; slide 3 pixel-identical.
+- chem PASS 308; scratch-check PASS 774 (bench md5 5d9a8dd0c68147a917d6b179e26c5f41); deck md5 895b03afa64bf706d6105625e7e90a1d (370730 bytes).
+- Frames refreshed: s11f0, s11f2, s9f0/f4/f5/f6 (before+after), s18f8/f9 (after).
+- Next: full suite in background (out impl02a/suite3), then build --all, greps, frame-text diff, sheets, report, handoff.

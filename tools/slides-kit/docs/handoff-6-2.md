@@ -15,7 +15,7 @@ In 6.2 the timers are on slides 3 (60 s, the launch's starter), 13 and 14 (90 s)
 each: think, talk, write) and 24 (3 min, the exit ticket).
 
 **Animations** (`parts/lessons/6-2/sims.html`; the bench is `gen_scratch.py`, 85 scratch slides covering every stage and every room the
-deck shows it in, checked by `scratch-check.js` (772 assertions); `chem.js` checks every placed stage against the independent
+deck shows it in, checked by `scratch-check.js` (774 assertions); `chem.js` checks every placed stage against the independent
 recomputation in `facts.js`, which reads the reading's own entries from `unit6/reading-6-2.html`, and 6.1's `mgo` from
 `unit6/reading-6-1.html`). 83 stages:
 
@@ -56,9 +56,9 @@ peaks at 400 px/s or less; the atoms rest at every key; where a straight path wo
 in the plane of the screen (`SCN` `bends`, a cubic offset per pivot atom); a press during a regroup does not jump (the motion finishes
 along its own path, rests 0.3 s, 288 ms measured, then goes on); a scene's first frame shows its start key at once, and only Next
 regroups forward (a slide entry, Back or a jump draws the key at once). Measured on the bench (report 01b; halogen, silver and mgo
-report 02a): hcl 1.0, 1.7 and 1.0 s (peak 375.4 px/s), h2o2 1.0, 2.2 and 1.0 s (372.1), halogen 1.0, 1.95 and 1.0 s (375.6), silver
-one segment of 1.2 s (374.2; no bond breaks, so `start` and `break` hold the same places, and `move` and `form` too), methane 1.0, 1.0
-and 1.0 s (368.6). `mgo` (slide 7) runs from `start` to `form` on one press through `break` and `move` (6.1's way: its `move` caption
+report 02a): hcl 1.0, 1.7 and 1.0 s (peak 375.4 px/s), h2o2 1.0, 2.2 and 1.0 s (372.1), halogen 1.0, 2.0 and 1.0 s (370.8), silver
+one segment of 1.2 s (374.2; no bond breaks, so `start` and `break` hold the same places, and `move` and `form` too), methane 1.0, 1.55
+and 1.0 s (377.3). `mgo` (slide 7) runs from `start` to `form` on one press through `break` and `move` (6.1's way: its `move` caption
 is electron transfer only), 1.0, 1.0 and 1.0 s with 0.3 s rests (peak 228 px/s); the lower O atom curves right of the upper one from
 break to move (`bends`), so the two never overlap. Thermite has three stages: its `break` caption in the
 reading is electron transfer only, so the deck does not stop there; the press from `start` to `move` runs through `break` (`start` and
@@ -82,7 +82,7 @@ Fe 132, Mg 141 pm), ions their atoms' radii, bond lengths from the coordinates. 
   binds: the scene is 694 px wide with its badges). The room is the picture area left of 6.1's 691 px side column and above
   the caption band (749 × 461 px on slides 10 and 18, 749 × 499 on slide 9, less the 12 px panel margin; thermite 717 × 429 on frames 0
   to 3; slide 7's `mgo` 717 px wide beside the side column over the tight three-row band `c3 tight`). Extents at start / form (px): hcl
-  567 × 384 / 522 × 262, h2o2 617 × 283 / 649 × 459, methane 681 × 265 / 375 × 414, halogen 712 × 371 / 695 × 380, silver 703 × 173 /
+  567 × 384 / 522 × 262, h2o2 617 × 283 / 649 × 459, methane 681 × 265 / 375 × 414, halogen 712 × 394 / 695 × 403, silver 703 × 173 /
   703 × 173, thermite 470 × 358 / 480 × 375 (with its badges over all keys 490 × 423), mgo 694 × 223 / 694 × 223.
   Sizes compare within one scene; the notes of slides 9, 10 and 18 say so.
 - **Re-placed particles** (`SCN` `moves`, pm added to the reading's places, the same at every key that uses the place; "r2" the third
@@ -90,8 +90,8 @@ Fe 132, Mg 141 pm), ions their atoms' radii, bond lengths from the coordinates. 
   the spacing of particles in a crystal or a solution." Brief 02a (item 3) re-placed `halogen` and `silver` so that each ionic compound
   reads as one unit (see Charge badges). `halogen`: K⁺ r1/p0 (291.5, −127, 48.4) and r3/p2 (663.6, −127, 188), Br⁻ r2 (465.9, −46.4,
   90.5) and r4 (838, −46.4, 230.1), Cl⁻ p1 (448.9, −29, 83.1) and p3 (821, −29, 222.7): KBr and KBr side by side on one row, then KCl
-  and KCl; Cl₂ r0 (849.3, 92.7, 85.8) above the second unit and Br₂ p4 (233.8, 92.7, −22.7) above the first, each turned (0, 0, 90) to
-  lie along the row; `bends` for Cl 0.1 and Br 4.0 on break → move. `silver`: Ag⁺ r0 (466.7, −250.7, 59.7), NO₃⁻ r1 (608.4, −291.4,
+  and KCl; Cl₂ r0 (849.3, 142.7, 85.8) above the second unit and Br₂ p4 (233.8, 142.7, −22.7) above the first, each turned (0, 0, 90) to
+  lie along the row, raised 50 pm by the orchestrator's slide 9 ruling so that no badge sits just under them (badge clearance below); `bends` for Cl 0.1 and Br 4.0 on break → move. `silver`: Ag⁺ r0 (466.7, −250.7, 59.7), NO₃⁻ r1 (608.4, −291.4,
   130.3) / p1 (926.7, −291.4, 186.4), Na⁺ r2/p2 (1031.8, −271.1, 245.6), Cl⁻ r3 (540.2, −209, 178.5): AgNO₃ and NaCl (as Cl⁻ Na⁺) on one
   row; at move and form AgCl p0 (275.7, −0.7, 59.7) / p3 (270, 41, 97) where AgNO₃ was, its ions at the reading's 277 pm "as in the
   crystal", and NaNO₃ where NaCl was; `bends` for Ag 1.0 and Cl 3.0 (Cl⁻ dips under NO₃⁻ as NO₃⁻ rises over it). `mgo` (slide 7): Mg
@@ -103,16 +103,18 @@ Fe 132, Mg 141 pm), ions their atoms' radii, bond lengths from the coordinates. 
   oxide above), spread until the ions touch (Fe–O 198 pm, Al–O 187 pm, the sums of the radii); the two Al atoms r5 (−625, −287) and r6
   (145, −137) and the two Fe atoms p5 (−625, −325) and p6 (145, −175) stand at the lower sides of the oxide unit, not fully below it, so
   that every charge badge sits beside its own ion at 0.47 (call 9; the alternative is scale 0.4545 with the atoms fully below). `hcl`
-  and `h2o2` move nothing. Rigid turns only (`turns`, Euler degrees): CH₄ r0 (54, 112, 20) so its four H show; the waters of `h2o2` and
+  and `h2o2` move nothing. Rigid turns only (`turns`, Euler degrees): CH₄ r0 (132, 196, 76), the S4 view (call 6), so no H sits over the face of the C; the waters of `h2o2` and
   `methane` (−14.2, 0, 0) so each stands mirror-symmetric about its H–O–H bisector (0 px, 0° measured).
 - **Gaps and visible discs.** At every key no two particles come within 12 px (16 px built into break and move); at start and form
   separate particles stand 60 px or more apart (the teacher's 6.1 remark; the ions of one formula unit count as one particle): hcl 311.6
-  / 126.9, h2o2 220.9 / 136.5, halogen 63.7 / 69.7, silver 79.2 / 83.2, methane 98.8 / 66.3, thermite 64.6 / 69.5, mgo 76.7 / 62 px. Every sphere at
+  / 126.9, h2o2 220.9 / 136.5, halogen 63.7 / 82.5, silver 79.2 / 83.2, methane 99.7 / 66.3, thermite 64.6 / 69.5, mgo 76.7 / 62 px. Every sphere at
   every key shows 85% or more of its disc and its whole symbol, with one named exception (`facts.js` `FLOOR_EXC`, call 6): at
-  `methane/start` the two back H of CH₄ show 0.783 and 0.802 of their discs, symbols whole (no rigid turn of CH₄ reaches 0.85).
-  Brief 02a item 5 asked for a turn with no H over the face of the C and every H at 85%: no rigid turn meets both (with no H centre
-  over the C disc the best turn, (132, 196, 76), leaves the two back H at 0.766 and 0.769; every turn that gives all four H 85% puts
-  one over the C). The turn (54, 112, 20) and the exception stay until the orchestrator rules (report 02a).
+  `methane/start` the two back H of CH₄ (0.3 H and 0.4 H) show 0.766 and 0.769 of their discs, symbols whole, each named at the floor
+  0.76. Call 6 now reads: the S4 view, no H over the C face, the two back H at 0.766 and 0.769 named in `FLOOR_EXC`. Brief 02a item 5
+  asked for no H over the face of the C and every H at 85%; no rigid turn meets both (every turn that gives all four H 85% puts one over
+  the C), and the orchestrator ruled for the turn (132, 196, 76) (report 02a). `facts.js` `ch4Check` (`CH4_FLOOR` 0.76): at every key
+  where CH₄ is whole (start and break) no H centre lies inside the C disc (the closest 0.7 px outside its edge), every H shows 0.76 or
+  more and its whole symbol; `chem.js` asserts it on slide 11 in both themes and `scratch-check.js` on the bench.
 - **Captions.** Every scene carries "A model: real reactions involve vastly more particles. The motion is schematic."; `halogen` and
   `silver` add "Ions are drawn the size of their atoms. The water around them is not shown." (the reading's `ION_CAP`, cut);
   `thermite` adds "Ions are drawn the size of their atoms. One formula unit stands for a whole crystal." (`SOLID_CAP`, cut); every frame
@@ -135,6 +137,10 @@ Fe 132, Mg 141 pm), ions their atoms' radii, bond lengths from the coordinates. 
   form (Cl₂, Br₂ and NO₃⁻ each count as one). `facts.js` `unitCheck` holds the rule; `chem.js` asserts it on the 17 deck frames of the
   three scenes and `scratch-check.js` on the bench. The placement passes are `thirdPass`, `unitPass` (halogen, silver, mgo) and
   `fixPass` (thermite) in `sims-62`; "not between" is still measured and listed for the other scenes.
+  Badge clearance (the orchestrator's slide 9 ruling): in halogen, silver and mgo every badge's disc edge stands 24 px or more
+  (`facts.js` `BADGE_CLEAR`, `badgeClear`) from the disc edge of every sphere outside its own ion, so no badge sits just under a
+  neutral molecule; `chem.js` asserts it on every scene frame in both themes (64 badges each) and `scratch-check.js` at every bench key
+  (36 badges); smallest margins halogen 30 px (Cl⁻ to Br₂, form), silver 71.9 px, mgo 65.1 px.
 
 **Safety badges** (plan section 7; 6.1's rule with one 6.2 case). The reading's line on every frame that shows its reaction, a scene, a
 drawing, a bench or a check subject: burning magnesium "Teacher demonstration only: do not stare at the light."; fuels (methane,
@@ -164,7 +170,8 @@ no, Al with Fe₂O₃ yes, Fe with Al₂O₃ no).
 **The weld drawing** (`railWeld`, slides 3 and 18; brief 02a item 1, the teacher's "make the welding process look more realistic").
 A side view a little from above (an oblique projection, depth up and to the right): each rail is the rail profile extruded (a head 72
 mm wide with rounded top corners, a 16 mm web, a 150 mm foot, 172 mm high, drawn 100 px high at most), so the left rail's cut end shows
-the whole profile across the gap; three sleepers (two where the room is narrow, slide 18 frame 9: three narrower ones) over a gravel
+the whole profile across the gap; three sleepers (where the room is narrow, slide 18 frame 9: narrower ones, spaced so that two drawn sleepers, top and end faces
+included, keep a clear gap of one sleeper width; two fit there, one each side of the mold) over a gravel
 band in `--muted` tints (background only). `clamp`: the mold, two sand halves (front and back; the dashed parting line on its top)
 held by two steel clamps, with a pouring cup on top; its front half is cut away at the gap (hatched edges), so the gap and the cut rail
 end show inside; the crucible, a cone with a lid on a post-and-arm stand directly above the cup, its tap hole at the bottom, cut away to
@@ -244,7 +251,8 @@ limitations also apply):
 - Slide 18's thermite scene moves its two Al atoms and its two Fe atoms apart (call 8) and keeps them at the lower sides of the oxide
   unit at scale 0.47 (call 9).
 - Call 10 is replaced (brief 02a): on slides 7, 9 and 10 each ionic compound's badges sit on top of its own ions, level.
-- The methane start view still shows two H at 78% and 80% of their discs (call 6; brief 02a item 5 could not be met by a rigid turn).
+- The methane start view shows its two back H at 0.766 and 0.769 of their discs, named in `FLOOR_EXC` at 0.76 (call 6, the S4 view with
+  no H over the C face, by the orchestrator's ruling on brief 02a item 5).
 - Slides 12 and 17 show three plan cards as band captions under the picture (the sorter and the beakers keep the full width until the
   check); slide 6's frame labels are "pattern 1" to "pattern 5" so the footer cue does not name the check's answer; "Predict:" leads
   the predict captions as in 6.1, except slide 17 frame 0 and slide 18 frame 1, where it would wrap the line.

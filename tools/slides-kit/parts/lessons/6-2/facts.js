@@ -62,16 +62,18 @@ const K3=.968,px=(r,k)=>Math.round(2*r*(k||K3)*10)/10;
 const SCN={hcl:{view:[-10,14],k:K3,moves:{},turns:{}},
   h2o2:{view:[-10,14],k:K3,moves:{},turns:{p0:[-14.2,0,0],p1:[-14.2,0,0]}},
   methane:{view:[-10,14],k:K3,moves:{p1:[136,28,0],p2:[-136,28,0]},turns:{r0:[132,196,76],p1:[-14.2,0,0],p2:[-14.2,0,0]}},
-  halogen:{view:[-10,14],k:.48,moves:{r1:[291.5,-127,48.4],r2:[465.9,-46.4,90.5],r3:[663.6,-127,188],r4:[838,-46.4,230.1],p0:[291.5,-127,48.4],p1:[448.9,-29,83.1],p2:[663.6,-127,188],p3:[821,-29,222.7],r0:[849.3,92.7,85.8],p4:[233.8,92.7,-22.7]},turns:{r0:[0,0,90],p4:[0,0,90]},runits:[[1,2],[3,4]],units:[[0,1],[2,3]]},
+  halogen:{view:[-10,14],k:.48,moves:{r1:[291.5,-127,48.4],r2:[465.9,-46.4,90.5],r3:[663.6,-127,188],r4:[838,-46.4,230.1],p0:[291.5,-127,48.4],p1:[448.9,-29,83.1],p2:[663.6,-127,188],p3:[821,-29,222.7],r0:[849.3,142.7,85.8],p4:[233.8,142.7,-22.7]},turns:{r0:[0,0,90],p4:[0,0,90]},runits:[[1,2],[3,4]],units:[[0,1],[2,3]]},
   silver:{view:[-10,14],k:.52,moves:{r0:[466.7,-250.7,59.7],r1:[608.4,-291.4,130.3],r2:[1031.8,-271.1,245.6],r3:[540.2,-209,178.5],p0:[275.7,-0.7,59.7],p3:[270,41,97],p1:[926.7,-291.4,186.4],p2:[1031.8,-271.1,245.6]},turns:{},runits:[[0,1],[2,3]],units:[[0,3],[1,2]]},
   thermite:{view:[-10,14],k:.47,moves:{r0:[260,90,0],r1:[260,-24,0],r2:[252.4,33,0],r3:[267.6,33,0],r4:[260,163,0],p0:[260,90,0],p1:[260,-24,0],p2:[267.5,33,0],p3:[252.5,33,0],p4:[260,152,0],r5:[-625,-287,0],r6:[145,-137,0],p5:[-625,-325,0],p6:[145,-175,0]},turns:{},runits:[[0,1,2,3,4]],units:[[0,1,2,3,4]]},
   mgo:{view:[-10,14],k:.79,moves:{r0:[-43,13.1,0],r1:[43,-13.1,0],p0:[-73,73.1,0],p1:[-84.5,141.8,0],p2:[73,-73.1,0],p3:[91.2,12.5,0]},turns:{},units:[[0,1],[2,3]]}};
 const READING_VIEW=[-10,14],KEYS=['start','break','move','form'];
 /* the floor of every sphere at every key: 85% of its disc and all of its symbol's ink, but for the named exceptions: methane's start
-   key, where CH₄'s two back H atoms sit behind its carbon. No rigid turn of CH₄ at the reading's view reaches 0.85 for every sphere (a
-   search over every turn in 6° steps and its refinement in 2° steps: at best 0.83, and that turn breaks the 12 px rule at the break key;
-   0.783 and 0.802 with every gap kept); report 01. scratch-check.js and chem.js read it from here. */
-const FLOOR_EXC=[{scene:'methane',key:'start',atom:'0.1 H',disc:.78,ink:1,cite:'report 01: no rigid turn of CH₄ reaches 0.85'},{scene:'methane',key:'start',atom:'0.4 H',disc:.80,ink:1,cite:'report 01: no rigid turn of CH₄ reaches 0.85'}];
+   key, where CH₄'s two back H atoms sit behind its carbon. No rigid turn of CH₄ at the reading's view reaches 0.85 for every sphere
+   (report 01), and none gives every H 0.85 with no H over the face of the C (report 02a: every such turn puts one H over the C, which
+   then drops to 0.816). By the orchestrator's ruling on brief 02a item 5, CH₄ takes the turn (132, 196, 76), the S4 view: no H centre
+   over the C disc, the two back H at 0.766 (0.3 H) and 0.769 (0.4 H), each named here at the floor 0.76 and no lower (HEAD's turn
+   (54, 112, 20) named 0.1 H at 0.78 and 0.4 H at 0.80). scratch-check.js and chem.js read it from here. */
+const FLOOR_EXC=[{scene:'methane',key:'start',atom:'0.3 H',disc:.76,ink:1,cite:'brief 02a item 5, the orchestrator\'s ruling: the S4 view, no H over the C face'},{scene:'methane',key:'start',atom:'0.4 H',disc:.76,ink:1,cite:'brief 02a item 5, the orchestrator\'s ruling: the S4 view, no H over the C face'}];
 const FLOOR={disc:.85,ink:1};
 const floorOf=(scene,key,atom)=>FLOOR_EXC.find(x=>x.scene===scene&&x.key===key&&x.atom===atom)||FLOOR;
 const floorFails=(scene,key,shares)=>(shares||[]).filter(a=>{const f=floorOf(scene,key,a.atom);return !(a.disc>=f.disc&&a.ink>=f.ink)}).map(a=>({atom:a.atom,disc:a.disc,ink:a.ink,floor:floorOf(scene,key,a.atom).disc}));
@@ -141,6 +143,11 @@ function badgeGaps(sc,discs){const o=sc.placed||{ox:0,oy:0},r1=v=>Math.round(v*1
     const g=p=>Math.hypot(d.cx-p.x,d.cy-p.y)-p.r-d.r,go=Math.min(...P.filter(p=>b.particle.includes(p.name)).map(g)),
       oth=P.filter(p=>!b.particle.includes(p.name)).map(p=>({n:p.name,g:g(p)})).sort((a,c)=>a.g-c.g),gt=oth.length?oth[0].g:Infinity;
     return {badge:b.text,particle:b.particle.join(' '),id,own:r1(go),other:isFinite(gt)?r1(gt):null,nearest:oth.length?oth[0].n:null,ratio:isFinite(gt)?+(go/gt).toFixed(2):0,pass:go>=0&&go<=gt*BADGE_GAP}})}
+/* badge clearance (the orchestrator's slide 9 item, after brief 02a item 3): in the scenes with unit badges (halogen, silver, mgo), every
+   charge badge's disc edge 24 px or more from the disc edge of every sphere outside its own ion, so that no badge sits just under a
+   neutral molecule or another ion. Same spheres and discs as badgeGaps; per badge its clearance and the sphere that sets it */
+const BADGE_CLEAR=24;
+const badgeClear=(sc,discs)=>badgeGaps(sc,discs).map(b=>({badge:b.badge,particle:b.particle,clear:b.other,nearest:b.nearest,pass:!b.missing&&b.other!=null&&b.other>=BADGE_CLEAR}));
 /* named exceptions to the badge-gap rule: none (brief 01b; report 01a named five thermite badges, which the thermite scene's moved
    Al and Fe atoms now let meet the rule). A named entry {scene, key, badge, ratio} would be a ceiling the badge may not exceed */
 const BADGE_EXC=[];
@@ -477,6 +484,6 @@ const STAGES=[
   ...['zn','zn/no','zn/yes','none','s3','s3/ans'].map(sort),
   ...Object.keys(BX).map(bench),
   ...Object.keys(MS).map(swap)];
-module.exports={BADGE_GAP,badgeGaps,BADGE_EXC,badgeRuleFails,BETWEEN_PAD,badgeBetween,parse,eqParse,eqText,tally,tallyEq,lowest,balanced,coefs,uni,MOLS,IONS,RX,SERIES,SER,above,ionName,COV,radius,px,K3,SCN,KEYS,READING_VIEW,FLOOR_EXC,FLOOR,floorOf,floorFails,CH4_FLOOR,ch4Check,
+module.exports={BADGE_GAP,badgeGaps,BADGE_EXC,badgeRuleFails,BETWEEN_PAD,badgeBetween,parse,eqParse,eqText,tally,tallyEq,lowest,balanced,coefs,uni,MOLS,IONS,RX,SERIES,SER,above,ionName,COV,radius,px,K3,SCN,KEYS,READING_VIEW,FLOOR_EXC,FLOOR,floorOf,floorFails,CH4_FLOOR,ch4Check,BADGE_CLEAR,badgeClear,
   place,proj,mirror,sceneWant,gapOf,badgesWant,labCheck,sceneCheck,UNIT_WANT,unitCheck,QUESTIONS,TYPES,answers,typeOf,reasons,EXPECT,motionRun,motionStats,overlapRule,pressCheck,motionCheck,
   ENTRY_AT,ENTRY_TOL,entryCheck,scheduleCheck,lumH,contrast,PANEL62,NO_TERMS,STAGES,eq,has,RTEQ,QUIZ,quizTiles,BX,HOOK,PAT,RW,MS,SF};

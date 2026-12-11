@@ -4,7 +4,7 @@ Step: 02a · Lesson: 6.2 · Commit: none. This is the working tree on `workshop/
 
 ## Done
 
-Items 1, 2, 3, 4 and 6 are done. Item 5 is not done: no rigid turn of CH₄ meets both of its conditions without lowering the 85% gate (see Deviations).
+All six items are done. Item 5 is done by the orchestrator's ruling: no rigid turn of CH₄ meets both of its conditions, and the orchestrator chose the turn (132, 196, 76) with the two back H named at 0.76 (Deviation 1). Three later orchestrator items are also applied: Cl₂ and Br₂ on slide 9 are raised clear of the charge badges (item 3), slide 18's narrow-room sleepers are spaced apart (item 1), and the weld's oblique side view is accepted as it is.
 
 Files changed, all inside the brief's Constraints:
 - `tools/slides-kit/parts/lessons/6-2/`: `sims.html`, `gen_slides.py`, `css.css`, `facts.js`, `chem.js`, `zoomchecks.js`, `scratch-check.js`, `gen_scratch.py`, `budget.json`, plus the generated `slides.html` and `scratch.html`;
@@ -27,7 +27,7 @@ The drawing is redrawn in `sims.html` (the `railWeld` block), for all four stage
 - Each rail is the rail section extruded along the track, with a wide head with rounded top corners, a thin web and a wide flat foot (`RPROF`, in mm).
 - The left rail's cut end shows the whole profile across the gap.
 - The rails rest on three brown sleepers over a gravel band in `--muted` tints. The band is background only.
-- On slide 18 frame 9 (the room beside the side column), three narrower sleepers fit.
+- On slide 18 frame 9 (the room beside the side column), the sleepers are narrower and spaced so that two drawn sleepers (top and end faces included) keep a clear gap of one sleeper width. Two fit there, one each side of the mold (the orchestrator's slide 18 item; before, three touched). Slide 3 is pixel-identical.
 
 **`clamp`.**
 - The mold is two refractory sand halves, front and back, held by two steel clamps. A dashed parting line runs along its top, and a pouring cup sits on top.
@@ -65,7 +65,7 @@ The drawing is redrawn in `sims.html` (the `railWeld` block), for all four stage
 - `facts.js` weld checks (labels, chip, badge, no other number): unchanged, PASS.
 - Bench glides: gap → clamp 917 ms, clamp → pour 1617 ms, pour → trim 917 ms, with 0 overlaps and 12 px margins.
 
-**Frames:** `before-`/`after-{light,dark}-s3f0` to `s3f4`, `s18f8`, `s18f9`.
+**Frames:** `before-`/`after-{light,dark}-s3f0` to `s3f4`, `s18f8`, `s18f9` (the s18 after frames refreshed for the sleepers).
 
 ### 2. Slide 7: the magnesium atoms on the burning magnesium frames: done
 
@@ -130,14 +130,16 @@ The drawing is redrawn in `sims.html` (the `railWeld` block), for all four stage
 - One segment of 1.2 s at 374.2 px/s.
 - Start and break hold the same places (as before), and move and form do too. A form-key difference of 0.7 px inside AgCl is below the motion threshold; the bench lists move → form as "at once".
 
+**Badge clearance** (the orchestrator's slide 9 item). Cl₂ (start, break) and Br₂ (move, form and slide 9's later frames) are raised 50 pm (y 92.7 → 142.7), so every badge stands 24 px or more, disc edge to disc edge, from every sphere outside its own ion (`facts.js` `badgeClear`, `BADGE_CLEAR` 24). Before, Cl₂ sat 14 to 17 px above the second K⁺ badge, and Br₂ 7 to 17 px above the first unit's badges. `chem.js` asserts it on every scene frame in both themes (64 badges each), and `scratch-check.js` at every bench key (36 badges). Smallest margins: halogen 30 px (Cl⁻ to Br₂, s9f4), silver 71.9 px, mgo 65.1 px. The halogen run is now 1.0, 2.0 and 1.0 s, peak 370.8 px/s.
+
 **Measured on the deck** (`chem.js`, 17 frames, 32 units) and on the bench (10 slides, 18 units):
 - badges level within 0.2 px;
 - the gap inside a unit: halogen 20.6 to 23.1 px, silver 19.6 to 28 px (AgCl 15.6 px), always smaller than the gap to another particle (63.6 px or more);
-- units 63.7 / 69.7 px (halogen) and 79.2 / 83.2 px (silver) from everything else at start / form.
+- units 63.7 / 82.5 px (halogen) and 79.2 / 83.2 px (silver) from everything else at start / form.
 
 `facts.js` `unitCheck` holds the rule. `chem.js` and `scratch-check.js` assert it for every key of halogen, silver and mgo. Thermite is unchanged.
 
-**Frames:** `s9f0`, `s9f4`, `s10f0` and `s10f4` (start and form) in both themes.
+**Frames:** `s9f0`, `s9f4`, `s9f5`, `s9f6`, `s10f0` and `s10f4` in both themes (the s9 frames refreshed after the raise).
 
 ### 4. Every equation: one line, or broken only after its arrow: done
 
@@ -159,11 +161,15 @@ The drawing is redrawn in `sims.html` (the `railWeld` block), for all four stage
 
 **Frames:** `s9f6` (the zinc card: "Zn + 2HCl → ZnCl₂ + H₂." on one line), `s19f9` and `s19f12` (the you-do rows), and `s6f8` and `s8f7` (the checks), in both themes.
 
-### 5. Slide 11: methane: not done (see Deviations)
+### 5. Slide 11: methane: done by the orchestrator's ruling
 
-Methane keeps HEAD's turn (54, 112, 20), so `FLOOR_EXC` is still there.
+- CH₄ takes the turn (132, 196, 76), the S4 view, in `sims.html` and the `facts.js` mirror, with the proposal's bends for break → move.
+- No H centre lies over the C disc (the closest is 0.7 px outside its edge). The two back H, `0.3 H` and `0.4 H`, show 0.766 and 0.769 of their discs, symbols whole; `FLOOR_EXC` names each at 0.76, no lower. HEAD's entries (`0.1 H` at 0.78, `0.4 H` at 0.80) belonged to the old turn and are replaced (Deviation 1).
+- CH₄ is whole at the start and break keys (slide 11 frames 0, 1 and 2). Both pass: at break every H shows 0.85 or more.
+- `facts.js` `ch4Check` (`CH4_FLOOR` 0.76): no H centre inside the C disc, every H 0.76 or more, every H symbol whole. `chem.js` asserts it at every frame where CH₄ is whole, in both themes (3 frames each); `scratch-check.js` on the bench (start and break).
+- Motion: 1.0, 1.55 and 1.0 s, peak 377.3 px/s; the overlap rule's worst excess 0.98 px (break → move), within its tolerance.
 
-The proposal frames are `frames/proposal-methane-{light,dark}-s11f0.jpg`: turn (132, 196, 76), no H over the C, but two H at 0.766 and 0.769. The before and after of s11f0 are identical.
+**Frames:** `before-`/`after-{light,dark}-s11f0` (start) and `s11f2` (break). The proposal frames stay.
 
 ### 6. Item numbers carry a dot: done
 
@@ -190,6 +196,7 @@ The proposal frames are `frames/proposal-methane-{light,dark}-s11f0.jpg`: turn (
 - the unit badge rule, replacing call 10;
 - a new "The weld drawing" section;
 - a new "Slide 7: burning magnesium" section;
+- call 6 (the S4 view, the two back H at 0.766 and 0.769 named in `FLOOR_EXC`), `ch4Check`, the halogen raise and badge clearance, and the narrow-room sleepers;
 - the color list (the fresh weld dull red);
 - the label line;
 - the Known limitations.
@@ -204,13 +211,7 @@ REPO_PLACEHOLDER
 
 ## Deviations
 
-1. **Item 5 is not done.** The brief asks for a rigid turn of CH₄ with "no H over the face of the C" and "each H 85% or more of its disc … at every key". With the reading's geometry and the fixed view (yaw −10°, pitch 14°), no rigid turn meets both.
-   - I searched turns of CH₄ on a grid, then refined, with the scene engine outside the deck: scratch tools `ch4*.py` and `lay.js`.
-   - With no H centre over the C disc, the best turn is (132, 196, 76). Its two back H show 0.766 and 0.769 of their discs, with their symbols whole.
-   - Every turn that gives all four H 85% puts one H over the face of the C, and the C then drops to 0.816.
-   - Inside the current `FLOOR_EXC` floors (0.78 and 0.80), the best clearance between the front H and the C face is 65 px, against 63 px now. That is no visible change.
-
-   I did not lower the gate. Methane is unchanged, with turn (54, 112, 20) and `FLOOR_EXC`. The proposal frames are in `frames/proposal-methane-*`.
+1. **Item 5, by the orchestrator's ruling.** The brief asks for a rigid turn of CH₄ with "no H over the face of the C" and "each H 85% or more of its disc … at every key". With the reading's geometry and the fixed view (yaw −10°, pitch 14°), no rigid turn meets both: every turn that gives all four H 85% puts one H over the face of the C (which then drops to 0.816), and with no H centre over the C disc the best turn, (132, 196, 76), leaves the two back H at 0.766 and 0.769 (scratch tools `ch4*.py` and `lay.js`). I reported this and did not lower the gate. The orchestrator then ruled: take the turn (132, 196, 76) and name the two back H in `FLOOR_EXC` at 0.76, no lower. That is applied. One reading of "everything else in `FLOOR_EXC` stays as it is": HEAD's two entries (`0.1 H` 0.78, `0.4 H` 0.80) were the old turn's back H. At the new turn `0.1 H` shows its whole disc, so I removed its entry rather than keep an exception that no longer applies, and `0.4 H`'s entry now reads 0.76. `FLOOR_EXC` has no other entries.
 2. **Slide 7's band is `c3 tight`** (a lesson CSS rule: 118 px, line height 1.1 for its three one-line captions). This keeps the burning magnesium card whole, with its badge, beside the magnesium nitride card, as on HEAD's frame 6. The font size is unchanged (34 px).
 3. **The hcl "Simulation only." badge** no longer shows on slide 7's burning magnesium frames. The picture there is now the card's own reaction, and B7 allows only the badges of the reactions shown. This is the only removed text in the frame-text diff besides items 2 and 6.
 4. **The rule frame (s07 f8) keeps `mgo/form`.** The brief says the form picture "stays on the next card" and the rule card and check "follow as now". The check still cuts to `s1/eq`.
@@ -220,7 +221,6 @@ REPO_PLACEHOLDER
 
 ## Open questions
 
-1. Item 5: lower the methane floor? Two options:
-   - accept turn (132, 196, 76), with the back H at 0.766 and 0.769 and no H over the C, by naming them in `FLOOR_EXC` at those values;
-   - keep HEAD's view (0.783 and 0.802, with one H near the C face).
-2. Is the oblique side view of the weld what the teacher means by "a side view"? A flat elevation cannot show the rail profile (head, web, foot) the brief asks for.
+None open. The two questions of the first draft are settled by the orchestrator:
+1. Item 5: the turn (132, 196, 76), with the back H at 0.766 and 0.769 named in `FLOOR_EXC` at 0.76 (Deviation 1).
+2. The weld: the oblique side view is accepted as the teacher's "side view"; no change.

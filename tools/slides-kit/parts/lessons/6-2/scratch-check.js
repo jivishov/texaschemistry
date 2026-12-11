@@ -30,10 +30,15 @@ const {contrast,eq}=F;
     ok(`${key}: the layout fits its room (${m.room})`,m.fits===true,m.room);
     floors.push({stage:key,minFont:v.minFont,minShape:m.minShape,units:v.units,panel:v.panel.min,room:m.room||null})}
   /* the per-stage facts of section 4 (facts.js STAGES; chem.js asserts the same on the deck) */
-  const scenes=[];
+  const scenes=[],CH4=[];
   for(const [sim,stage,fn] of F.STAGES){const m=(await at(sim,stage)).meta;const [n,p,i]=fn(m);ok(n,p,i);
+    if(m.scene&&m.scene.scene==='methane'){const c=F.ch4Check(m.scene);if(c)CH4.push(Object.assign({stage:sim+':'+stage,key:m.scene.key},c))}
     if(m.scene&&!scenes.some(q=>q.scene===m.scene.scene&&q.key===m.scene.key))scenes.push({stage:sim+':'+stage,scene:m.scene.scene,key:m.scene.key,scale:m.scene.scale,moves:m.scene.moves,turns:m.scene.turns,size:m.scene.size,
       gap:m.scene.gap,gap60:m.scene.gap60,minDisc:m.scene.minDisc,minInk:m.scene.minInk,shares:m.scene.shares,px:[...new Set(m.scene.atoms.map(a=>a.el+' '+a.px))],waters:m.scene.waters,badges:(m.scene.badges||[]).map(b=>b.text),charge:m.charge,motion:m.motion})}
+  /* methane (brief 02a item 5, the orchestrator's ruling; chem.js asserts the same on the deck in both themes): at every stage where CH₄
+     is whole, no H centre inside the C disc, every H facts.js CH4_FLOOR of its disc or more and all of its symbol */
+  ok(`methane: at every bench stage where CH₄ is whole (${CH4.length}: ${[...new Set(CH4.map(c=>c.key))].join('/')}), no H centre inside the C disc (the closest ${CH4.length?Math.min(...[].concat(...CH4.map(c=>c.h.map(h=>h.fromC-h.cR)))).toFixed(1):'?'} px outside its edge), every H ${F.CH4_FLOOR} of its disc or more (smallest ${CH4.length?Math.min(...[].concat(...CH4.map(c=>c.h.map(h=>h.disc)))):'?'}) and all of its symbol`,
+    CH4.length>=1&&CH4.every(c=>!c.bad.length),CH4.filter(c=>c.bad.length));
   /* every sphere at its floor (85% of its disc, all of its symbol) at every scene key, but for facts.js FLOOR_EXC */
   const low=scenes.filter(q=>F.floorFails(q.scene,q.key,q.shares).length);
   const exc=F.FLOOR_EXC.map(x=>{const q=scenes.find(r=>r.scene===x.scene&&r.key===x.key),a=q&&q.shares.find(b=>b.atom===x.atom);return Object.assign({},x,{measured:a?{disc:a.disc,ink:a.ink}:null})});
@@ -52,9 +57,13 @@ const {contrast,eq}=F;
   /* brief 02a items 2 and 3: each ionic compound of halogen, silver and mgo reads as one unit at every key (facts.js unitCheck, as chem.js
      asserts on the deck) */
   const UB=[];for(const r of list.filter(r=>r.sim==='rxnTypes'&&/^(halogen|silver|mgo)\/(start|break|move|form)$/.test(r.stage))){const v=await visit(r,0),sc=v.meta.scene;if(!sc)continue;
-    const b=F.unitCheck(sc,v.discs,sc.scene,sc.key);UB.push({stage:r.stage,room:r.title,bad:b.slice(),units:b.units})}
+    const b=F.unitCheck(sc,v.discs,sc.scene,sc.key);UB.push({stage:r.stage,room:r.title,bad:b.slice(),units:b.units,clear:F.badgeClear(sc,v.discs)})}
   ok(`each ionic compound reads as one unit at every key of halogen, silver and mgo on the bench (${UB.length} slides, ${[].concat(...UB.map(u=>u.units||[])).length} units): the brief's pairs, each badge on top of its own ion and touching it, a unit's badges level within 2 px, the gap inside a unit smaller than every gap to another particle, 60 px between units at start and form`,
     UB.length>=10&&UB.every(u=>!u.bad.length),UB.filter(u=>u.bad.length).map(u=>u.stage+': '+u.bad.join('; ')));
+  /* badge clearance (the orchestrator's slide 9 item; chem.js asserts the same on the deck in both themes) */
+  const BCW=[].concat(...UB.map(u=>u.clear.map(b=>Object.assign({stage:u.stage,room:u.room},b)))),bcMin=n=>{const b=BCW.filter(x=>x.stage.startsWith(n+'/'));return b.length?b.reduce((a,c)=>c.clear<a.clear?c:a):null};
+  ok(`badge clearance at every key of halogen, silver and mgo on the bench (${BCW.length} badges): every badge ${F.BADGE_CLEAR} px or more from every sphere outside its own ion (smallest: ${['halogen','silver','mgo'].map(n=>{const w=bcMin(n);return n+' '+(w?w.clear+' px, '+w.badge+' to '+w.nearest+' at '+w.stage:'none')}).join('; ')})`,
+    BCW.length>=30&&BCW.every(b=>b.pass),BCW.filter(b=>!b.pass));
   const bgBad=F.badgeRuleFails(BG).concat(BG.filter(b=>b.drawn!==b.want).map(b=>b.stage+': '+b.drawn+' badges drawn, '+b.want+' reported'));
   ok(`every charge badge at every scene key reads as its own particle's (${BG.length} badges at ${new Set(BG.map(b=>b.stage)).size} keys): its gap to its own particle at most one third of its gap to any other sphere (largest ratio met ${Math.max(...BG.filter(b=>b.pass).map(b=>b.ratio))}); named exceptions (facts.js BADGE_EXC, badges only cannot meet it): ${F.BADGE_EXC.map(e=>e.scene+' '+e.key+' '+e.badge+' '+(BG.find(b=>b.scene===e.scene&&b.key===e.key&&b.id===e.badge)||{}).ratio+' (ceiling '+e.ratio+', '+e.frames+')').join('; ')}`,
     !bgBad.length&&BG.length>=40,bgBad);

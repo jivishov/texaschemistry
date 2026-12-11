@@ -371,6 +371,23 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   const EQCB=EQC.filter(c=>/^\s*(→|\+ )/.test(c.t)||/ \+\s*$/.test(c.t));   // a charge badge ("2+") is no equation line
   ok(`every equation on one line or broken once, right after its arrow: the HTML sides in no-wrap spans on every frame in both themes at 1920 × 1080 (${['light','dark'].map(t=>t+' '+EQW[t].frames+' frames, '+EQW[t].sides+' sides shown, '+EQW[t].two+' broken after the arrow').join('; ')}); the canvas lines with an arrow or a " + " (${EQC.length}, ${EQC.filter(c=>/→$/.test(c.t.trim())).length} ending at the arrow) never start with either or end with a "+" (brief 02a item 4)`,
     ['light','dark'].every(t=>EQW[t].frames===FR.length&&EQW[t].sides>=100&&!EQW[t].bad.length)&&!EQCB.length,{light:EQW.light.bad,dark:EQW.dark.bad,canvas:EQCB});
+  /* the orchestrator's rulings for brief 02a, in both themes, on every frame that shows the scene (the main pass is the default theme):
+     methane (item 5): at every key where CH₄ is whole, no H centre inside the C disc, every H 0.76 of its disc or more (facts.js
+     CH4_FLOOR) and all of its symbol; badge clearance (slide 9): in halogen, silver and mgo every badge 24 px or more from every sphere
+     outside its own ion (facts.js badgeClear) */
+  const SF2=[...new Set(scenesAt.filter(q=>['methane','halogen','silver','mgo'].includes(q.scene)).map(q=>q.key.match(/^slide (\d+) frame (\d+)/).slice(1).join(' ')))].map(t=>t.split(' ').map(Number));
+  const CH4={},BCL={};for(const theme of ['light','dark']){const o=await L.open({theme,browser,reduced:true,init:instrument});await o.page.evaluate(F.PANEL62);
+    const got=await o.page.evaluate(SF=>SF.map(([s,f])=>{Deck.go(s-1,f);const S=Deck.slides[s-1];return [...S.el.querySelectorAll('.sim[data-sim]')].filter(h=>h.getClientRects().length>0&&getComputedStyle(h).visibility==='visible').map(h=>{const m=Deck.sims[h.id],me=m.meta(),B=m.host.__boxes||{shapes:[]};
+      return {at:S.id+' f'+f,sc:me.scene||null,discs:B.shapes.filter(q=>q.kind==='badge').map(q=>q.disc)}}).filter(x=>x.sc&&x.sc.placed)}).flat(),SF2);
+    CH4[theme]=got.filter(g=>g.sc.scene==='methane').map(g=>Object.assign({at:g.at,key:g.sc.key},F.ch4Check(g.sc))).filter(c=>c.h);
+    BCL[theme]=[].concat(...got.filter(g=>['halogen','silver','mgo'].includes(g.sc.scene)).map(g=>F.badgeClear(g.sc,g.discs).map(b=>Object.assign({at:g.at,scene:g.sc.scene,key:g.sc.key},b))));
+    await o.page.close()}
+  const ch4min=t=>CH4[t].length?Math.min(...[].concat(...CH4[t].map(c=>c.h.map(h=>h.disc)))):null,ch4far=t=>CH4[t].length?Math.min(...[].concat(...CH4[t].map(c=>c.h.map(h=>h.fromC-h.cR)))):null;
+  ok(`methane (brief 02a item 5, the orchestrator's ruling): at every frame where CH₄ is whole (${['light','dark'].map(t=>t+' '+CH4[t].length+' frames, keys '+[...new Set(CH4[t].map(c=>c.key))].join('/')).join('; ')}), no H centre inside the C disc (the closest ${ch4far('light').toFixed(1)} px outside its edge), every H ${F.CH4_FLOOR} of its disc or more (smallest ${ch4min('light')} light, ${ch4min('dark')} dark) and all of its symbol`,
+    ['light','dark'].every(t=>CH4[t].length>=1&&CH4[t].every(c=>!c.bad.length)),{light:CH4.light.filter(c=>c.bad.length),dark:CH4.dark.filter(c=>c.bad.length)});
+  const bmin=(t,n)=>{const b=BCL[t].filter(x=>x.scene===n);if(!b.length)return 'none';const w=b.reduce((a,c)=>c.clear<a.clear?c:a);return w.clear+' px ('+w.badge+' to '+w.nearest+', '+w.at+')'};
+  ok(`badge clearance: in halogen, silver and mgo every charge badge ${F.BADGE_CLEAR} px or more from every sphere outside its own ion, on every frame in both themes (${['light','dark'].map(t=>t+' '+BCL[t].length+' badges').join('; ')}; smallest: ${['halogen','silver','mgo'].map(n=>n+' '+bmin('light',n)).join('; ')})`,
+    ['light','dark'].every(t=>BCL[t].length>=40&&BCL[t].every(b=>b.pass)),{light:BCL.light.filter(b=>!b.pass),dark:BCL.dark.filter(b=>!b.pass)});
   /* 15. ids, hosts, periods, checks, timers, ellipsis */
   ok('slides s01 to s26, hosts s<NN>-sim (and slide 18\'s weld drawing s18-weld over its scene)',eq(T.ids,Array.from({length:26},(_,i)=>'s'+String(i+1).padStart(2,'0')))&&T.hosts.every(h=>/^s\d\d-sim$/.test(h)||h==='s18-weld'),T.hosts);
   ok('eleven checks on slides 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18',T.checks.join()==='6,7,8,9,10,11,12,15,16,17,18',T.checks);
@@ -383,7 +400,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     Object.entries(TW).every(([sid,ss])=>eq(TM.filter(x=>x.at.startsWith(sid+' ')).map(x=>x.s),ss))&&TM.length===Object.values(TW).flat().length&&slots.every(Boolean)&&TM.every(x=>x.t*60>=x.s-1e-9),TM);
   ok('no ellipsis character in any student-facing text or feedback line, or on any canvas',!T.ell.length&&!canvasT.some(x=>/…/.test(x.t)),T.ell);
   ok('no console errors',!errors.length,errors);
-  L.save('chem62-deck.json',{res,eqLines:{html:EQW,canvas:EQC},badgeGaps:BGD,between:BTW,units:UQ,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size,gap:q.gap,minDisc:q.minDisc,minInk:q.minInk})),scales:SC,floorExc:EXC,waters:WD,typed:TY,canvasTypes:CT,claims:CL,equations:EQS,badges:BV,captions:CAPF});
+  L.save('chem62-deck.json',{res,eqLines:{html:EQW,canvas:EQC},ch4:CH4,badgeClear:BCL,badgeGaps:BGD,between:BTW,units:UQ,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size,gap:q.gap,minDisc:q.minDisc,minInk:q.minInk})),scales:SC,floorExc:EXC,waters:WD,typed:TY,canvasTypes:CT,claims:CL,equations:EQS,badges:BV,captions:CAPF});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem62 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();
