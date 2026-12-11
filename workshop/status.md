@@ -1,12 +1,15 @@
-turn: teacher
-step: 02
-waiting_for: the teacher's "merge" (or remarks) on deck 6.2 as summed up in workshop/FINAL.md; deck md5 59b0fc7137194a6bd1c377c33cd8e496, blueprint md5 e69164dd83dd08e3280c3bd0331f4919; step 02 accepted in review 02
+turn: implementer
+step: 02a
+waiting_for: workshop/reports/02a-deck-6-2-teacher.md (brief 02a: the teacher's six remarks on deck 6.2; in-session agent, high effort; progress notes in workshop/artifacts/02a/progress.md)
 
 ## Handoff to a new orchestrator session (another account)
 
-**Current, 2026-12-10, session 01Wzg9ag:** step 02 is accepted (review 02) and `workshop/FINAL.md` is written. Nothing is running. When the teacher answers:
-1. **"merge":** write a short merge brief 02a (high effort). It switches on the 6.2 Slides link in `unit6/index.html` in 6.1's form, removes `workshop/artifacts/` (no brief images in this workshop), and changes nothing else. Then review it, check that `main` has not moved from `6990424` (else merge `main` and re-run the rebuild check), commit, push, and open the pull request to `main` only on the teacher's word. The teacher merges.
-2. **Remarks:** one fix brief per remark (ORCHESTRATOR "Teacher review rounds"). To regenerate sheets, run `suite.py 6 2 --theme light --out <scratch>/s --only walk,zoom,contact,zoomsheet`; the sheets need the walk and zoom outputs.
+**Current, 2026-12-11, session 01Wzg9ag:** the teacher answered FINAL.md with six remarks (log, 2026-12-11; screenshots in `workshop/briefs/02a/`). Brief 02a (`workshop/briefs/02a-deck-6-2-teacher.md`) is out; the implementer runs it in session at high effort. To continue in a new session:
+1. `git pull`. If `workshop/reports/02a-deck-6-2-teacher.md` exists, review it (ORCHESTRATOR "Reviews"; brief 02a's Verify list): rebuild all nine decks, read the before and after frames of every item, re-run the searches, then write `reviews/02a-deck-6-2.md`, update `FINAL.md` (deck md5, frames, stages, suite lines, calls 6 and 10, the teacher's changes), commit with the implementer's files, push, send the teacher the deck and the frames, and set `turn: teacher`.
+2. Otherwise, spawn the implementer (Opus 5.5, high effort) with brief 02a; it continues from `workshop/artifacts/02a/progress.md` if that exists; its scratch folder is the new session's scratchpad plus `/impl02a`.
+
+### After step 02 (2026-12-10)
+Step 02 was accepted in review 02 and FINAL.md written; the merge instructions in FINAL.md stand once 02a is accepted.
 
 ### Earlier handoff (step 01; kept as the record)
 
