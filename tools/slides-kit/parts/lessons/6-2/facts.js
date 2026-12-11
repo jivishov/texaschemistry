@@ -61,7 +61,7 @@ const K3=.968,px=(r,k)=>Math.round(2*r*(k||K3)*10)/10;
    the most of their discs; runits / units: the ions of one formula unit, one particle (reactant and product instances) */
 const SCN={hcl:{view:[-10,14],k:K3,moves:{},turns:{}},
   h2o2:{view:[-10,14],k:K3,moves:{},turns:{p0:[-14.2,0,0],p1:[-14.2,0,0]}},
-  methane:{view:[-10,14],k:K3,moves:{p1:[136,28,0],p2:[-136,28,0]},turns:{r0:[54,112,20],p1:[-14.2,0,0],p2:[-14.2,0,0]}},
+  methane:{view:[-10,14],k:K3,moves:{p1:[136,28,0],p2:[-136,28,0]},turns:{r0:[132,196,76],p1:[-14.2,0,0],p2:[-14.2,0,0]}},
   halogen:{view:[-10,14],k:.48,moves:{r1:[291.5,-127,48.4],r2:[465.9,-46.4,90.5],r3:[663.6,-127,188],r4:[838,-46.4,230.1],p0:[291.5,-127,48.4],p1:[448.9,-29,83.1],p2:[663.6,-127,188],p3:[821,-29,222.7],r0:[849.3,92.7,85.8],p4:[233.8,92.7,-22.7]},turns:{r0:[0,0,90],p4:[0,0,90]},runits:[[1,2],[3,4]],units:[[0,1],[2,3]]},
   silver:{view:[-10,14],k:.52,moves:{r0:[466.7,-250.7,59.7],r1:[608.4,-291.4,130.3],r2:[1031.8,-271.1,245.6],r3:[540.2,-209,178.5],p0:[275.7,-0.7,59.7],p3:[270,41,97],p1:[926.7,-291.4,186.4],p2:[1031.8,-271.1,245.6]},turns:{},runits:[[0,1],[2,3]],units:[[0,3],[1,2]]},
   thermite:{view:[-10,14],k:.47,moves:{r0:[260,90,0],r1:[260,-24,0],r2:[252.4,33,0],r3:[267.6,33,0],r4:[260,163,0],p0:[260,90,0],p1:[260,-24,0],p2:[267.5,33,0],p3:[252.5,33,0],p4:[260,152,0],r5:[-625,-287,0],r6:[145,-137,0],p5:[-625,-325,0],p6:[145,-175,0]},turns:{},runits:[[0,1,2,3,4]],units:[[0,1,2,3,4]]},
@@ -75,6 +75,16 @@ const FLOOR_EXC=[{scene:'methane',key:'start',atom:'0.1 H',disc:.78,ink:1,cite:'
 const FLOOR={disc:.85,ink:1};
 const floorOf=(scene,key,atom)=>FLOOR_EXC.find(x=>x.scene===scene&&x.key===key&&x.atom===atom)||FLOOR;
 const floorFails=(scene,key,shares)=>(shares||[]).filter(a=>{const f=floorOf(scene,key,a.atom);return !(a.disc>=f.disc&&a.ink>=f.ink)}).map(a=>({atom:a.atom,disc:a.disc,ink:a.ink,floor:floorOf(scene,key,a.atom).disc}));
+/* brief 02a item 5, as ruled (the S4 view): at every key where CH₄ (the methane scene's particle 0) is whole (its four C–H distances
+   within 2 pm of one another), no H centre lies inside the C disc as drawn, every H shows CH4_FLOOR of its disc or more and all of its
+   symbol. sc: a scene meta (atoms in pm at the key, the drawn diameters, the shares). Returns null when the scene holds no whole CH₄ */
+const CH4_FLOOR=.76;
+function ch4Check(sc){const A=sc.atoms.filter(a=>/^0\.\d$/.test(a.name)),C=A.find(a=>a.el==='C'),H=A.filter(a=>a.el==='H');
+  if(!C||H.length!==4)return null;const ds=H.map(h=>Math.hypot(...[0,1,2].map(i=>h.pos[i]-C.pos[i])));
+  if(Math.max(...ds)-Math.min(...ds)>2)return null;const pc=proj(C.pos,sc.view,sc.scale),r1=v=>Math.round(v*10)/10;
+  const hs=H.map(h=>{const q=proj(h.pos,sc.view,sc.scale),sh=(sc.shares||[]).find(a=>a.atom===h.name+' H')||{};
+    return {atom:h.name+' H',fromC:r1(Math.hypot(q[0]-pc[0],q[1]-pc[1])),cR:r1(C.px/2),disc:sh.disc,ink:sh.ink}});
+  return {bond:r1(ds[0]),h:hs,bad:hs.filter(h=>!(h.fromC>h.cR&&h.disc>=CH4_FLOOR&&h.ink>=1))}}
 /* a rigid turn: rotation matrices about x, then y, then z (degrees) */
 const R3={x:a=>[[1,0,0],[0,Math.cos(a),-Math.sin(a)],[0,Math.sin(a),Math.cos(a)]],y:a=>[[Math.cos(a),0,Math.sin(a)],[0,1,0],[-Math.sin(a),0,Math.cos(a)]],
   z:a=>[[Math.cos(a),-Math.sin(a),0],[Math.sin(a),Math.cos(a),0],[0,0,1]]};
@@ -467,6 +477,6 @@ const STAGES=[
   ...['zn','zn/no','zn/yes','none','s3','s3/ans'].map(sort),
   ...Object.keys(BX).map(bench),
   ...Object.keys(MS).map(swap)];
-module.exports={BADGE_GAP,badgeGaps,BADGE_EXC,badgeRuleFails,BETWEEN_PAD,badgeBetween,parse,eqParse,eqText,tally,tallyEq,lowest,balanced,coefs,uni,MOLS,IONS,RX,SERIES,SER,above,ionName,COV,radius,px,K3,SCN,KEYS,READING_VIEW,FLOOR_EXC,FLOOR,floorOf,floorFails,
+module.exports={BADGE_GAP,badgeGaps,BADGE_EXC,badgeRuleFails,BETWEEN_PAD,badgeBetween,parse,eqParse,eqText,tally,tallyEq,lowest,balanced,coefs,uni,MOLS,IONS,RX,SERIES,SER,above,ionName,COV,radius,px,K3,SCN,KEYS,READING_VIEW,FLOOR_EXC,FLOOR,floorOf,floorFails,CH4_FLOOR,ch4Check,
   place,proj,mirror,sceneWant,gapOf,badgesWant,labCheck,sceneCheck,UNIT_WANT,unitCheck,QUESTIONS,TYPES,answers,typeOf,reasons,EXPECT,motionRun,motionStats,overlapRule,pressCheck,motionCheck,
   ENTRY_AT,ENTRY_TOL,entryCheck,scheduleCheck,lumH,contrast,PANEL62,NO_TERMS,STAGES,eq,has,RTEQ,QUIZ,quizTiles,BX,HOOK,PAT,RW,MS,SF};
