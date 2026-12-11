@@ -25,12 +25,13 @@ const RAD=Math.PI/180;
 
 /* ---------- lesson data: workshop/lessons/6-2.md, "Data the deck may use"; no other numbers ---------- */
 /* colours: Na as 6.1 (5.4's lesson colour); K, Cl, Br, Ag, Al and Fe the reading's CPK colours (unit6/reading-6-2.html); H, C, N and O
-   from the shared table */
-const ECOL={Na:'#9b5ce0',K:'#8f40d4',Cl:'#35c635',Br:'#a62929',Ag:'#c0c0c0',Al:'#bfa6a6',Fe:'#e06633'};
+   from the shared table; Mg 5.4's lesson colour, as 6.1 (brief 02a item 2: slide 7's burning magnesium) */
+const ECOL={Na:'#9b5ce0',K:'#8f40d4',Cl:'#35c635',Br:'#a62929',Ag:'#c0c0c0',Al:'#bfa6a6',Fe:'#e06633',Mg:'#86b81e'};
 /* the reading's Unit 6 data (unit6/reading-6-2.html), the entries the scenes and models draw, copied exactly: MOLS (v the reading's
    start view; src its source: the NIST CCCBDB experimental geometries), IONS (each ion drawn at the size of its element's atom), the RX
    scenes (react [[key, at, spin?]], prod [[key, at, map, spin?]]; map names, for each atom of the product in its data order, the
-   reactant atom it is, as "instance.atom"; lab, say, cap), ION_CAP and SOLID_CAP */
+   reactant atom it is, as "instance.atom"; lab, say, cap), ION_CAP and SOLID_CAP. The scene mgo and the ions Mg and Mg2+ are the 6.1
+   reading's (unit6/reading-6-1.html, U2.U6: RX.mgo, IONS), copied exactly from parts/lessons/6-1/sims.html (brief 02a item 2) */
 const dia=(a,b,L)=>[[a,0,L/2,0],[b,0,-L/2,0]];
 const MOLS={
  H2:{v:[-32,30],src:'cccbdb:1333740',a:dia('H','H',74.14),b:[[0,1,1]]},
@@ -49,6 +50,7 @@ const one=(e,q)=>({a:[[e,0,0,0]],b:[],q});
 const IONS={
  Al:one('Al',0),Fe:one('Fe',0),'Na+':one('Na',1),'K+':one('K',1),'Ag+':one('Ag',1),'Al3+':one('Al',3),'Fe3+':one('Fe',3),
  'Cl-':one('Cl',-1),'Br-':one('Br',-1),'O2-':one('O',-2),
+ Mg:one('Mg',0),'Mg2+':one('Mg',2),                                                     // the 6.1 reading's
  'NO3-':{a:[['N',0,0,0],...tri(0,'O',125)],b:[[0,1,2],[0,2,1],[0,3,1]],q:-1},
 };
 const ION_CAP='A particle model. Ions are drawn the size of their neutral atoms, and the surrounding water is not shown. Real reactions involve vastly more particles; the motion is schematic, not the mechanism.';
@@ -82,6 +84,12 @@ const RX={
   lab:[{'0.0':'Fe³⁺','1.0':'Fe³⁺','5.0':'Al','6.0':'Al'},{'0.0':'Fe³⁺','1.0':'Fe³⁺','5.0':'Al','6.0':'Al'},{'0.0':'Fe','1.0':'Fe','5.0':'Al³⁺','6.0':'Al³⁺'},{'0.0':'Fe','1.0':'Fe','5.0':'Al³⁺','6.0':'Al³⁺'}],
   say:['One formula unit of iron(III) oxide, as Fe³⁺ and O²⁻ ions, and two aluminum atoms.','Each Al atom gives three electrons. Each Fe³⁺ ion takes three.','Aluminum takes the place of iron beside the oxide ions.','Products: Al₂O₃, as Al³⁺ and O²⁻ ions, and two iron atoms, molten in the real weld.'],
   cap:SOLID_CAP},
+ /* the 6.1 reading's scene (unit6/reading-6-1.html, RX.mgo), copied exactly */
+ mgo:{eq:'2Mg(s) + O2(g) -> 2MgO(s)',type:'synth',name:'magnesium burning',
+  react:[['Mg',[-260,0,0]],['Mg',[260,0,0]],['O2',[0,0,0]]],
+  prod:[['Mg2+',[-230,-60,0],['0.0']],['O2-',[-19,-60,0],['2.0']],['Mg2+',[230,60,0],['1.0']],['O2-',[19,60,0],['2.1']]],
+  lab:[{},{},{'0.0':'Mg²⁺','1.0':'Mg²⁺','2.0':'O²⁻','2.1':'O²⁻'},{'0.0':'Mg²⁺','1.0':'Mg²⁺','2.0':'O²⁻','2.1':'O²⁻'}],
+  say:['Two magnesium atoms and one O₂ molecule.','The O=O bond breaks.','Each Mg atom gives two electrons to an O atom.','Mg²⁺ and O²⁻ ions, 211 pm apart as in the MgO crystal, make two formula units of MgO.'],cap:SOLID_CAP},
 };
 /* the activity series exactly as the reading's table (CK-12 Introductory Chemistry 11.8), read across its rows, most reactive first */
 const SERIES=[['Li','K','Ba','Sr','Ca','Na'],['Mg','Al','Zn','Cr','Fe','Cd'],['Co','Ni','Sn','Pb','H2'],['Cu','Hg','Ag','Pt','Au']];
@@ -230,21 +238,31 @@ function tallyDraw(g,T,x,y,o){o=o||{};const out={entries:[]};
     out.entries.push({s:r.s,l:r.l,r:r.r,mark:m,ok:r.ok})});
   out.box={x0:x,y0:y,x1:x+T.w,y1:y+T.h};return out}
 /* ---------- spheres and reaction scenes (plan section 4; 5.5's sphere block) ---------- */
-const COV={H:31,N:71,O:66,Na:166,Cl:102,K:203,Br:120,Ag:145,Al:121,Fe:132},CBOND={1:76,2:73,3:69};   // Cordero 2008, pm; carbon by its bonds
+const COV={H:31,N:71,O:66,Na:166,Cl:102,K:203,Br:120,Ag:145,Al:121,Fe:132,Mg:141},CBOND={1:76,2:73,3:69};   // Cordero 2008, pm; carbon by its bonds
 const K3=.968;   // the deck's scale, px per pm (a hydrogen sphere 60 px across); a re-laid scene has its own (SCN k)
 const molOf=k=>MOLS[k]||IONS[k];
 /* the deck's scenes (plan section 4, rules 1 to 8, and its scene table; report 01): the reading's view {yaw −10°, pitch 14°}; k the
    scene's one scale (px per pm) at every key; moves: whole particles re-placed, the same at every key that uses the place ("r2" the third
    reactant instance, "p3" the fourth product instance), in pm; runits / units: the ions of one formula unit, one particle (reactant and
    product instances); bends: the regrouping paths' cubic offsets [o₁x, o₁y, o₂x, o₂y] in px, by segment (1: break → move) and by the
-   pivot atom of the group they move (6.1's rule: the least bend that keeps every pair of spheres apart between keys). */
+   pivot atom of the group they move (6.1's rule: the least bend that keeps every pair of spheres apart between keys).
+   Brief 02a item 3 (the teacher's remarks on slides 9 and 10): halogen and silver are laid out again so that each formula unit's ions
+   sit side by side on one row, their tops level (UNITB below: each charge badge on top of its own ion), 16 px apart when dissolved
+   (AgCl keeps the reading's 277 pm), and every unit 60 px or more from every other particle at start and form. halogen, k 0.48: KBr
+   and KBr on one row, Cl₂ (turned to lie along the row) above the second unit; at form KCl and KCl on the same row, Br₂ above the first.
+   silver, k 0.52: AgNO₃ and NaCl (as Cl⁻ Na⁺) on one row; at form AgCl where AgNO₃ was and NaNO₃ where NaCl was: Cl⁻ dips under
+   NO₃⁻ as NO₃⁻ rises over it (the bends). mgo (brief 02a item 2, 6.1's scene): the two Mg atoms where the units form, O₂ between
+   them; at form each O²⁻ beside its Mg²⁺ at 211 pm, raised until their tops are level; k 0.79, the largest that fits the room left of
+   the side column on slide 7 with the step caption under it; the lower O atom curves right of the upper one from break to move (the
+   bend), so the two never overlap on the way. The moves were found outside the deck (report 02a). */
 const SCN={
  hcl:{view:[-10,14],k:K3,bends:{"1":{"0.1":[32,-75,-5,-43],"1.0":[8,93,60,94],"1.1":[34,129,78,163]}}},
  h2o2:{view:[-10,14],k:K3,turns:{"p0":[-14.2,0,0],"p1":[-14.2,0,0]},bends:{"1":{"0.1":[0,20,31,-25],"0.0":[-150,-79,-10,-108],"0.3":[0,0,224,0],"1.1":[-34,-7,-1,-23],"1.0":[50,-85,2,273],"1.3":[-208,-2,-172,106]}}},
  methane:{view:[-10,14],k:K3,moves:{"p1":[136,28,0],"p2":[-136,28,0]},turns:{"r0":[54,112,20],"p1":[-14.2,0,0],"p2":[-14.2,0,0]},bends:{"1":{"0.0":[44,28,11,2],"0.1":[0,0,35,0],"0.2":[-102,0,-18,0]}}},
- halogen:{view:[-10,14],k:0.48,moves:{"r1":[-58,348,0],"p0":[-58,348,0],"r3":[-478,-208,0],"p2":[-478,-208,0],"r2":[222.5,348,0],"p1":[222.5,348,0],"r4":[-197.5,-208,0],"p3":[-197.5,-208,0],"r0":[441,-160,0],"p4":[441,-160,0]},bends:{"1":{"0.0":[3,-1,4,-135],"0.1":[-2,-26,-1,-98],"2.0":[-2,77,-200,53],"4.0":[72,81,30,66]}}},
- silver:{view:[-10,14],k:0.46,moves:{"r1":[-454,129.7,0],"p1":[-454,129.7,0],"r2":[454,129.7,0],"p2":[454,129.7,0],"r0":[-254,-349.7,0],"r3":[254,-349.7,0],"p0":[34.5,379.7,0],"p3":[34.5,379.7,0]},units:[[0,3]],bends:{"1":{"0.0":[1,6,6,16]}}},
+ halogen:{view:[-10,14],k:0.48,moves:{"r1":[291.5,-127,48.4],"r2":[465.9,-46.4,90.5],"r3":[663.6,-127,188],"r4":[838,-46.4,230.1],"p0":[291.5,-127,48.4],"p1":[448.9,-29,83.1],"p2":[663.6,-127,188],"p3":[821,-29,222.7],"r0":[849.3,92.7,85.8],"p4":[233.8,92.7,-22.7]},turns:{"r0":[0,0,90],"p4":[0,0,90]},runits:[[1,2],[3,4]],units:[[0,1],[2,3]],bends:{"1":{"0.1":[28,-209,0,0],"4.0":[84,-90,1,-3]}}},
+ silver:{view:[-10,14],k:0.52,moves:{"r0":[466.7,-250.7,59.7],"r1":[608.4,-291.4,130.3],"r2":[1031.8,-271.1,245.6],"r3":[540.2,-209,178.5],"p0":[275.7,-0.7,59.7],"p3":[270,41,97],"p1":[926.7,-291.4,186.4],"p2":[1031.8,-271.1,245.6]},runits:[[0,1],[2,3]],units:[[0,3],[1,2]],bends:{"1":{"1.0":[0,-160,0,-160],"3.0":[0,140,0,150]}}},
  thermite:{view:[-10,14],k:0.47,moves:{"r0":[260,90,0],"r1":[260,-24,0],"r2":[252.4,33,0],"r3":[267.6,33,0],"r4":[260,163,0],"p0":[260,90,0],"p1":[260,-24,0],"p2":[267.5,33,0],"p3":[252.5,33,0],"p4":[260,152,0],"r5":[-625,-287,0],"r6":[145,-137,0],"p5":[-625,-325,0],"p6":[145,-175,0]},runits:[[0,1,2,3,4]],units:[[0,1,2,3,4]],bends:{"1":{"0.0":[-66,-148,-58,-36],"1.0":[73,-125,42,-67],"2.0":[-192,-86,-192,-133],"3.0":[142,-153,43,-42],"4.0":[0,-52,0,8],"5.0":[49,27,77,51],"6.0":[-8,65,-5,52]}}},
+ mgo:{view:[-10,14],k:0.79,moves:{"r0":[-43,13.1,0],"r1":[43,-13.1,0],"p0":[-73,73.1,0],"p1":[-84.5,141.8,0],"p2":[73,-73.1,0],"p3":[91.2,12.5,0]},units:[[0,1],[2,3]],bends:{"1":{"2.1":[70,10,0,0]}}},
 };
 const radOf=(m,i)=>{const e=m.a[i][0];if(e!=='C')return COV[e];return CBOND[Math.max(...m.b.filter(b=>b[0]===i||b[1]===i).map(b=>b[2]))]};
 const ecol=s=>ECOL[s]||CPK[s];
@@ -287,9 +305,10 @@ function scene(name){if(SCN_[name])return SCN_[name];const X=RX[name],cfg=SCN[na
     I.bonds.forEach(([i,j])=>{if(kept.has(pk(i,j)))par[f(i)]=f(j)});const g={};I.ids.forEach(i=>{const r=f(i);(g[r]=g[r]||[]).push(i)});return Object.values(g)};
   const cen=(P,ids)=>[0,1,2].map(d=>ids.reduce((s,i)=>s+P[i][d],0)/ids.length);
   const scr=(P,i)=>projP(P[i],view,K);
-  function spread(P,ids,F,log){if(F.length<2)return;const sz=F.map(f=>f.length),mx=Math.max(...sz),anc=sz.filter(s=>s===mx).length===1?F[sz.indexOf(mx)]:null;
+  function spread(P,ids,F,log,flat){if(F.length<2)return;const sz=F.map(f=>f.length),mx=Math.max(...sz),anc=sz.filter(s=>s===mx).length===1?F[sz.indexOf(mx)]:null;
     const C=cen(P,anc||ids),cf=F.map(f=>cen(P,f)),base={};ids.forEach(i=>base[i]=P[i].slice());
-    for(let s=1;s<6;s+=.005){F.forEach((f,fi)=>{if(f===anc)return;const d=[0,1,2].map(q=>(cf[fi][q]-C[q])*(s-1));f.forEach(i=>{P[i]=[base[i][0]+d[0],base[i][1]+d[1],base[i][2]+d[2]]})});
+    /* flat: the ions of one formula unit part sideways only, so the tops their charge badges sit on stay level (brief 02a item 3) */
+    for(let s=1;s<6;s+=.005){F.forEach((f,fi)=>{if(f===anc)return;const d=[0,1,2].map(q=>flat&&q?0:(cf[fi][q]-C[q])*(s-1));f.forEach(i=>{P[i]=[base[i][0]+d[0],base[i][1]+d[1],base[i][2]+d[2]]})});
       let ok=true;for(let a=0;a<F.length&&ok;a++)for(let b=a+1;b<F.length&&ok;b++)for(const i of F[a])for(const j of F[b]){const A=scr(P,i),B=scr(P,j);if(Math.hypot(A.x-B.x,A.y-B.y)-(atoms[i].r+atoms[j].r)*K<GAP){ok=false;break}}
       if(ok){log.push({particle:I0(ids),apart:+s.toFixed(3)});return}}
     errs.push('no spread for '+I0(ids))}
@@ -297,7 +316,7 @@ function scene(name){if(SCN_[name])return SCN_[name];const X=RX[name],cfg=SCN[na
   const units=(cfg.units||[]).map(u=>[].concat(...u.map(pi=>pinst[pi].ids)));     // product instances that are one particle
   const pUnits=units.length?units.concat(pinst.filter((P,pi)=>!(cfg.units||[]).some(u=>u.includes(pi))).map(P=>P.ids)):pinst.map(P=>P.ids);
   const p1=p0.map(p=>p.slice()),s1=[];inst.forEach(I=>spread(p1,I.ids,frags(I),s1));
-  const p2=p3.map(p=>p.slice()),s2=[];pUnits.forEach(ids=>{const Is=pinst.filter(P=>P.ids.every(i=>ids.includes(i)));spread(p2,ids,[].concat(...Is.map(frags)),s2)});
+  const p2=p3.map(p=>p.slice()),s2=[];pUnits.forEach(ids=>{const Is=pinst.filter(P=>P.ids.every(i=>ids.includes(i)));spread(p2,ids,[].concat(...Is.map(frags)),s2,UNITB[name]&&Is.length>1)});
   const rU=(cfg.runits||[]).map(u=>[].concat(...u.map(ri=>inst[ri].ids))),rUnits=rU.concat(inst.filter((I,ri)=>!(cfg.runits||[]).some(u=>u.includes(ri))).map(I=>I.ids));
   /* an ionic formula unit of reactants (thermite's Fe₂O₃) is one particle at start and at break: no bond joins its ions, so none breaks */
   const parts=[rUnits,[].concat(...rUnits.map(ids=>{const Is=inst.filter(I=>I.ids.every(i=>ids.includes(i)));return Is.length>1?[ids]:[].concat(...Is.map(frags))})),[].concat(...pUnits.map(ids=>[].concat(...pinst.filter(P=>P.ids.every(i=>ids.includes(i))).map(frags)))),pUnits];
@@ -307,13 +326,18 @@ function scene(name){if(SCN_[name])return SCN_[name];const X=RX[name],cfg=SCN[na
   const labs=[0,1,2,3].map(ki=>(ki<2?inst:pinst).filter(I=>I.q).map(I=>({atom:I.ids[0],text:ionText(I.k),q:I.q,ids:I.ids})));
   const ring=cfg.ring!=null?atoms.findIndex(a=>a.name===cfg.ring):-1;
   const S={name,view,k:K,atoms,keys:[p0,p1,p2,p3],kept:[...kept],parts,labs,ring,inst,pinst,errs,spread:[s1,s2],moves:mv,turns:tn};
+  /* the formula units at each key (brief 02a item 3): the reactant units at start and break, the product units at move and form */
+  S.units=[0,1,2,3].map(ki=>ki<2?rU:units);
   S.badges=[0,1,2,3].map(ki=>badgesAt(S,ki));
   S.box=[0,1,2,3].map(ki=>sceneBox(S,ki)).reduce(uni2);
   /* brief 01c item 2: the box holds the regrouping paths too (every 1% of each segment; the ring with its gap and stroke) */
   const kb=Object.assign({},S.box);for(let a=0;a<3;a++)for(let q=1;q<100;q++){const P=segAt(S,a,q/100);S.box=uni2(S.box,boxP(P));if(S.ring>=0){const c=P[S.ring],R=c.r+9+3.5;S.box=uni2(S.box,{x0:c.x-R,y0:c.y-R,x1:c.x+R,y1:c.y+R})}}
   S.grow=Math.round(Math.max(kb.x0-S.box.x0,S.box.x1-kb.x1,kb.y0-S.box.y0,S.box.y1-kb.y1)*10)/10;S.box.w=S.box.x1-S.box.x0;S.box.h=S.box.y1-S.box.y0;
   /* brief 01a item 4: the badges placed again where they miss the one-third rule, inside this box (so the scene keeps its place) */
-  if(!BFIX[name])S.badges=S.badges.map((B,ki)=>thirdPass(S,ki,S.box,(BRAY[name]||{})[ki]));
+  if(UNITB[name]){/* brief 02a item 3: each badge on top of its own ion, touching it; the box is taken again with them */
+    S.badges=S.badges.map((B,ki)=>unitPass(S,ki));S.box=[0,1,2,3].map(ki=>sceneBox(S,ki)).reduce(uni2);for(let a=0;a<3;a++)for(let q=1;q<100;q++)S.box=uni2(S.box,boxP(segAt(S,a,q/100)));
+    S.box.w=S.box.x1-S.box.x0;S.box.h=S.box.y1-S.box.y0}
+  else if(!BFIX[name])S.badges=S.badges.map((B,ki)=>thirdPass(S,ki,S.box,(BRAY[name]||{})[ki]));
   else{/* brief 01b: thermite's badges meet the one-third rule and "not between" (fixPass); the box is then taken again with them */
     const pre=Object.assign({},S.box);S.badges=S.badges.map((B,ki)=>fixPass(S,ki,pre));
     S.box=[0,1,2,3].map(ki=>sceneBox(S,ki)).reduce(uni2);for(let a=0;a<3;a++)for(let q=1;q<100;q++)S.box=uni2(S.box,boxP(segAt(S,a,q/100)));
@@ -371,6 +395,13 @@ function thirdPass(S,ki,lim,ray){const P=sceneAt(S,ki),B=S.badges[ki].map(b=>Obj
    other gap/3 − own gap and (b)'s margin − 12, less the box growth). A badge with no such place keeps its place (scratch-check and
    chem.js report it) */
 const BFIX={thermite:1},BPAD=12;
+/* brief 02a item 3 (it replaces call 10 on slides 7, 9 and 10): in the scenes of ionic compounds dissolved or solid (halogen, silver,
+   mgo) each formula unit's ions sit side by side on one row, their tops level (the scene's moves place them so), and each ion's charge
+   badge sits on top of it, touching it: straight above its centre (a polyatomic ion: above its atoms' centroid, on its highest sphere
+   under that point). The two badges of one unit then stand at one height (2 px; chem.js and scratch-check.js assert it) */
+const UNITB={halogen:1,silver:1,mgo:1},UGAP=1;   // 1 px: the badge's disc meets the sphere's outline
+function unitPass(S,ki){const P=sceneAt(S,ki);return S.badges[ki].map(b=>{const L=S.labs[ki].find(l=>l.atom===b.atom),own=L.ids.map(i=>P[i]),x=own.reduce((a,p)=>a+p.x,0)/own.length;
+  const R=p=>p.r+BR+UGAP,y=Math.min(...own.filter(p=>Math.abs(x-p.x)<R(p)).map(p=>p.y-Math.sqrt(R(p)*R(p)-(x-p.x)*(x-p.x))));return Object.assign({},b,{x,y})})}
 function fixPass(S,ki,lim){const P=sceneAt(S,ki),B=S.badges[ki].map(b=>Object.assign({},b));
   const gapTo=(x,y,set)=>Math.min(...set.map(p=>Math.hypot(x-p.x,y-p.y)-p.r-BR)),clear=(x,y,set,m)=>set.every(p=>Math.hypot(x-p.x,y-p.y)>=p.r+BR+m);
   const sd=(x,y,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;let t=L2?((x-a.x)*dx+(y-a.y)*dy)/L2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-a.x-t*dx,y-a.y-t*dy)};
@@ -525,7 +556,7 @@ function sceneFacts(S,ki,placed){const P=sceneAt(S,ki),sh=sceneShares(S,ki),b=bo
     scale:S.k,atoms:S.atoms.map((a,i)=>({name:a.name,el:a.el,pm:ki<2?a.r:a.r3||a.r,px:Math.round(2*(ki<2?a.r:a.r3||a.r)*S.k*10)/10,pos:S.keys[ki][i].map(v=>Math.round(v*10)/10)})),
     map:RX[S.name].prod.map(p=>[p[0],p[2].slice()]),kept:S.kept.length,gap:gapsAt(S,ki),minDisc:sh.minDisc,minInk:sh.minInk,shares:sh.atoms,
     size:[Math.round(b.x1-b.x0-3),Math.round(b.y1-b.y0-3)],badges:S.badges[ki].map(c=>({text:c.text,mark:c.mark,particle:c.particle})),lab:Object.values((RX[S.name].lab||[{},{},{},{}])[ki]),gap60:ki===0||ki===3?gapsAt(S,ki):null,ring:S.ring>=0?S.atoms[S.ring].name:null,
-    say:RX[S.name].say[ki],tally:tallyOf(eqParse(RX[S.name].eq)),placed:placed||null}}
+    say:RX[S.name].say[ki],tally:tallyOf(eqParse(RX[S.name].eq)),placed:placed||null,units:(S.units[ki]||[]).map(u=>u.map(i=>S.atoms[i].name))}}
 
 /* the mirror rule for a whole water on screen (brief 01b item 2): |O–H1| − |O–H2| (px) and the difference of the two angles between O–H
    and the projected bisector (the line from O through the H–H midpoint), in degrees; tilt: the bisector's angle from straight down */
@@ -613,7 +644,8 @@ const HAS=(f,s)=>parseF(f).some(a=>a[0]===s);
 /* a compound's two parts for "partners swapped": its first element (the positive ion) and the rest, a lone element without its count
    ("Cl2" -> "Cl") or a group without its brackets ("(NO3)2" -> "NO3") */
 function partsOf(f){const m=/^([A-Z][a-z]?)(\d*)(.*)$/.exec(f),rest=m[3];let a=rest;const g=/^\((.+)\)\d*$/.exec(rest);if(g)a=g[1];else{const e=/^([A-Z][a-z]?)\d*$/.exec(rest);if(e)a=e[1]}return [m[1],a]}
-const QS=['1 A fuel and O2, giving CO2 and H2O?','2 One reactant?','3 One product?','4 An element and a compound on each side?','5 Two compounds on each side, partners swapped?'];
+/* the item numbers carry a dot (brief 02a item 6: "1. A fuel and O₂, giving CO₂ and H₂O?") */
+const QS=['1. A fuel and O2, giving CO2 and H2O?','2. One reactant?','3. One product?','4. An element and a compound on each side?','5. Two compounds on each side, partners swapped?'];
 const QTYPE=['combustion','decomposition','synthesis','single replacement','double replacement'];
 function classify(eq){const E=typeof eq==='string'?eqParse(eq):eq,L=E.L.map(t=>t.f),R=E.R.map(t=>t.f);
   const q1=L.length===2&&L.includes('O2')&&L.some(f=>f!=='O2'&&HAS(f,'C')&&HAS(f,'H'))&&R.length===2&&R.includes('CO2')&&R.includes('H2O');
@@ -634,7 +666,7 @@ const TYPEOF={synth:'synthesis',decomp:'decomposition',single:'single replacemen
            /move, /form; sodium/eq, sodium/ans; silver/start, /break, /move, /form; silver/eqs, silver/solid; methane/start, /break,
            /move, /form; co/subject, co/answer; thermite/start, /move, /form, thermite/eqs */
 const RTEQ={s1:'N2(g) + 3H2(g) -> 2NH3(g)',lime:'CaCO3(s) -> CaO(s) + CO2(g)',sodium:'2Na(s) + 2H2O(l) -> 2NaOH(aq) + H2(g)'};
-const TORD={hcl:['H','Cl'],h2o2:['H','O'],halogen:['Cl','K','Br'],silver:['Ag','N','O','Na','Cl'],methane:['C','H','O'],thermite:['Fe','O','Al'],lime:['Ca','C','O'],s1:['N','H'],sodium:['Na','H','O']};
+const TORD={mgo:['Mg','O'],hcl:['H','Cl'],h2o2:['H','O'],halogen:['Cl','K','Br'],silver:['Ag','N','O','Na','Cl'],methane:['C','H','O'],thermite:['Fe','O','Al'],lime:['Ca','C','O'],s1:['N','H'],sodium:['Na','H','O']};
 const TUN={};   // the scenes' tallies count every atom by element (plan rule 1)
 const KEYN=['start','break','move','form'];
 const RT={};const addSc=sc=>KEYN.forEach((k,i)=>RT[sc+'/'+k]={sc,key:i});
@@ -646,8 +678,12 @@ addSc('methane');RT['co/subject']={sc:'methane',key:3,pic:1,co:1,subject:1};RT['
 RT['thermite/start']={sc:'thermite',key:0};RT['thermite/move']={sc:'thermite',key:2};RT['thermite/form']={sc:'thermite',key:3};
 /* brief 01a item 1: the check subjects of slides 10 and 18 are the reading's equations alone (no picture, no ion): rx names the scene */
 RT['thermite/eqs']={rx:'thermite',eqs:1,subject:1};
+/* brief 02a item 2: slide 7's burning magnesium, the 6.1 reading's scene mgo: its start key on the card's frame, then one press to form
+   (through the reading's break and move keys, 0.3 s at each: rule 8; move is electron transfer, Lesson 6.3, so the deck does not stop
+   there); its step caption drawn under it (the band under the picture holds the side column's model and ion captions) */
+RT['mgo/start']={sc:'mgo',key:0,cap:1};RT['mgo/form']={sc:'mgo',key:3,cap:1};
 /* the key a scene stage is reached from by Next (thermite's move from start: the press runs through the reading's break key, rule 8) */
-const RTPREV={'thermite/move':0};
+const RTPREV={'thermite/move':0,'mgo/form':0};
 const SIDEW=691;
 const COBADGE='No class activity makes CO.';
 /* the room a scene keeps on every frame: left of where the side column stands (the column shown or not), so the scene never moves when
@@ -701,6 +737,13 @@ D.sim('rxnTypes',function(host){
     if(c.pic&&c.co===2)return coPlan(g,S,R);
     /* a scene stage: the scene centred in the scene room; at form the equation and the tally in the column's place */
     const SR=sceneRoom(R,I),out=[],sc={w:S.box.w,h:S.box.h,unit:'the 3D view',draw:(x,y)=>{const ox=x-S.box.x0,oy=y-S.box.y0,Q=drawScene(g,S,p.key,ox,oy,st);last.scene={ox,oy,box:{x0:x,y0:y,x1:x+S.box.w,y1:y+S.box.h},minDiam:Math.round(Math.min(...Q.map(q=>2*q.r))*10)/10}}};
+    /* a stage with its step caption on the canvas (mgo): the reading's say at the stage's key, under the scene (36 px --muted, wrapped
+       to the scene's room); the two stand centred together in the room, the room taken for the taller of the scene's captioned keys'
+       captions, so the scene keeps its place from key to key */
+    if(c.cap){const C=itCap(g,[RX[c.sc].say[c.key]],SR.W,'the step caption'),Ch=Math.max(...Object.values(RT).filter(q=>q.cap&&q.sc===c.sc).map(q=>itCap(g,[RX[c.sc].say[q.key]],SR.W,'').h)),
+      H=S.box.h+24+Ch,y0=SR.y0+Math.max(0,(SR.H-H)/2);
+      out.push({x:SR.x0+(SR.W-S.box.w)/2,y:y0,it:sc});out.push({x:SR.x0+(SR.W-C.w)/2,y:y0+S.box.h+24,it:Object.assign({},C,{draw:(x,y)=>{C.draw(x,y);last.cap=RX[c.sc].say[c.key]}})});
+      return {placed:out,fits:S.box.w<=SR.W+.5&&H<=SR.H+.5&&C.w<=SR.W+.5}}
     const fits=S.box.w<=SR.W+.5&&S.box.h<=SR.H+.5;out.push({x:SR.x0+(SR.W-S.box.w)/2,y:SR.y0+Math.max(0,(SR.H-S.box.h)/2),it:sc});
     if(SR.right&&c.key===3){const E=eqParse(RX[c.sc].eq),Q=SR.right,eq=itEq(g,E,Q.W,{px:44,states:true},'the equation'),T=itTally(g,TROW(E,TORD[c.sc],TUN[c.sc]),Q.W,{},'the tally'),h=eq.h+32+T.h;
       const y0=Q.y0+Math.max(0,(Q.H-h)/2);
@@ -738,7 +781,7 @@ D.sim('rxnTypes',function(host){
       return {stage:s,room:cur?last.room:null,fits:cur?last.fits:null,scene:S?sceneFacts(S,ki,cur?last.scene:null):null,motion:S&&isScene(s)&&ki>0?motion(S,RTPREV[s]!=null?RTPREV[s]:ki-1,ki):null,plan:RG.info(s),
         eqAll:eq,type:rx?TYPEOF[RX[rx].type]:null,classified:classify(eq).type,tally:T.map(r=>({s:r.s,l:r.l,r:r.r,mark:r.ok?'=':'≠'})),balanced:T.every(r=>r.ok),charge,subject:!!c.subject,
         eq:cur?last.eq||null:null,tallyDrawn:cur?last.tally||null:null,side:cur?!!last.side:null,brackets:cur?last.brackets||null:null,marks:cur?last.marks||null:null,co:cur?last.co||null:null,
-        texts:cur?last.texts:null,minShape:st.min}}}));
+        texts:cur?last.texts:null,caption:cur?last.cap||null:null,minShape:st.min}}}));
 });
 
 /* =====================================================================================================================================
@@ -849,50 +892,127 @@ D.sim('partners',function(host){
 });
 
 /* =====================================================================================================================================
-   3. railWeld: the reading's three-step weld in a side view (plan section 4): two steel rail ends with a gap; the mold and the crucible;
-      the pour; the joint trimmed. Substances in their own colours, named in words: steel gray, the mold tan, molten iron orange. The
-      status badge on every stage; no number but the chip "about 2500 °C" under its label line.
+   3. railWeld: the reading's three-step weld as a rail crew sees it (plan section 4; brief 02a item 1): a side view, a little from above
+      (an oblique projection: depth runs up and to the right), so each rail shows its real profile (a wide rounded head, a thin web, a
+      wide flat foot; the cut end at the gap shows the whole profile) on three sleepers over a gravel band in muted tones. The mold: two
+      refractory sand halves (front and back; the parting line on its top) clamped around the gap, with a pouring cup on top; its front
+      half is cut away at the gap, so the gap inside shows. The crucible: a cone with a lid on a small stand directly above the cup, its
+      tap hole at the bottom, cut away to show its charge, the powder. The pour: the lit charge glows white-orange with a few sparks; the
+      stream of liquid iron runs from the tap hole into the cup and the iron fills the gap inside the mold, both growing over the stage's
+      tween (1.6 s; reduced motion shows the end state). The trim: the mold is gone; the weld is a short band, still a dull red, joining
+      the rails flush along the head (a collar left on the web and foot). Substances in their own colours, named in words; every part
+      outlined in --ink (3 : 1 or more on the panel in both themes); glows and sparks are decoration only, clipped to the panel and kept
+      clear of every label and the badge. The labels and the chip are the reading's words (36 px, --muted, a --line leader each), on the
+      panel beside the drawing; the status badge on every stage; no number but the chip "about 2500 °C" under its label line.
    stages: gap, clamp, pour, trim */
 const RW=['gap','clamp','pour','trim'];
-const RWCOL={steel:'#8d969e',steelDark:'#5f676e',mold:'#d2b48c',moldDark:'#8a6a3c',iron:'#f08a24',ironHot:'#ffb347',crucible:'#6b6f73',powder:'#b9b2a6'};
+const RWCOL={steel:'#8d969e',steelCut:'#c3c9ce',steelDark:'#5f676e',sleeper:'#7a5c3e',mold:'#d2b48c',moldCut:'#a8865a',moldIn:'#5a4630',
+  iron:'#f08a24',ironHot:'#ffb347',ironWhite:'#fff2c4',crucible:'#6b6f73',crucibleIn:'#45484c',powder:'#b9b2a6',grain:'#8f877a',weld:'#a2432c'};
 const RWBADGE='Thermite is never done by students: a simulation or a video.';
+/* the rail's cross-section in mm (z: front 0 to back 150, y: foot 0 to head 172), counter-clockwise: the foot 150 wide, the web 16, the
+   head 72 with rounded top corners; the weld's collar thickens the web and the foot and keeps the head (flush along the head) */
+const RPROF=[[0,0],[150,0],[150,10],[83,24],[83,110],[111,126],[111,163],[104,172],[46,172],[39,163],[39,126],[67,110],[67,24],[0,10]];
+const RCOLLAR=[[-6,0],[156,0],[156,16],[92,32],[92,112],[111,126],[111,163],[104,172],[46,172],[39,163],[39,126],[58,112],[58,32],[-6,16]];
+const RW_A=.5,RW_B=.3,RW_DUR={gap:900,clamp:900,pour:1600,trim:900};
 D.sim('railWeld',function(host){
   const st=stats();let said_=[],last={};const params={};RW.forEach((s,i)=>{params[s]={m:i>=1&&i<3?1:0,f:i===2?1:0,j:i===3?1:0}});
-  /* the drawing's geometry in its room: the gap a third of the way across, so the labels have the room right of it */
-  function geo(g,R){const L=tagLines(g,RWBADGE,R.W),TB=tagBox(g,L),railH=130,gapW=70,moldW=gapW+110,crW=150,crH=90,streamH=40;
-    const H=crH+16+streamH+(railH+40)+12+56+16+TB.h,top=R.y0+Math.max(0,(R.H-H)/2);
-    const gx=R.x0+Math.round(R.W*.36),cy0=top,cy1=cy0+crH,my0=cy1+16+streamH,ry0=my0+20,ry1=ry0+railH,my1=ry1+20,ly=my1+12,by=ly+56+16;
-    return {L,TB,railH,gapW,moldW,crW,crH,gx,cy0,cy1,my0,my1,ry0,ry1,ly,by,H,fits:H<=R.H+.5}}
-  /* a rail's side view: head, web and foot, from x0 to x1 (the end at the gap is square) */
-  function rail(g,x0,x1,y0,y1,col){const c=g.ctx,h=y1-y0,hh=h*.3,fh=h*.22;c.save();c.beginPath();
-    c.rect(x0,y0,x1-x0,hh);c.rect(x0,y0+hh,x1-x0,h-hh-fh);c.rect(x0,y1-fh,x1-x0,fh);c.fillStyle=col;c.fill();
-    c.strokeStyle=g.c('ink');c.lineWidth=3;c.strokeRect(x0,y0,x1-x0,h);c.beginPath();c.moveTo(x0,y0+hh);c.lineTo(x1,y0+hh);c.moveTo(x0,y1-fh);c.lineTo(x1,y1-fh);c.lineWidth=2;c.strokeStyle=RWCOL.steelDark;c.stroke();c.restore();st.add(h)}
-  function draw(g,p,I){st.reset();said_=[];SAID=said_;const R=room(host,I),G=geo(g,R),s=I.stage,c=g.ctx,ink=g.c('ink');panel(g,R);last={stage:s,room:R.mode,parts:[],labels:[],chips:[]};
-    const fa=!RW.includes(I.from)||I.from===s||I.k>=1?1:I.k;const lw=G.gapW/2;
-    /* the rails: two ends with the gap; once trimmed, one joined rail with the weld's smooth band */
-    rail(g,R.x0+12,G.gx-lw,G.ry0,G.ry1,RWCOL.steel);rail(g,G.gx+lw,R.x1-12,G.ry0,G.ry1,RWCOL.steel);last.parts.push('two rail ends');
-    if(p.j>.01)fade(g,p.j,()=>{c.save();c.fillStyle=RWCOL.steel;c.fillRect(G.gx-lw-2,G.ry0+1.5,G.gapW+4,G.railH-3);c.fillStyle=D.mix(RWCOL.steel,'#ffffff',.25);c.fillRect(G.gx-lw-14,G.ry0+1.5,G.gapW+28,G.railH-3);
-      c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(G.gx-lw-14,G.ry0);c.lineTo(G.gx+lw+14,G.ry0);c.moveTo(G.gx-lw-14,G.ry1);c.lineTo(G.gx+lw+14,G.ry1);c.stroke();c.restore();last.parts.push('the joint, ground smooth')});
-    /* the iron filling the gap (the pour) */
-    if(p.f>.01||p.j>.01)fade(g,Math.max(p.f,p.j)*(p.j>.01?1-p.j:1),()=>{c.save();c.fillStyle=RWCOL.iron;c.fillRect(G.gx-lw,G.ry0-6,G.gapW,G.railH+12);c.restore();last.parts.push('molten iron in the gap')});
-    /* the mold around the gap, the crucible above it, the stream */
-    if(p.m>.01)fade(g,p.m,()=>{const x0=G.gx-G.moldW/2;g.rrect(x0,G.my0,G.moldW,G.my1-G.my0,10,RWCOL.mold,ink,3);
-      c.save();c.fillStyle=p.f>.01?RWCOL.iron:D.mix(RWCOL.mold,'#000000',.25);c.fillRect(G.gx-lw,G.my0+3,G.gapW,G.my1-G.my0-6);c.restore();st.add(G.moldW);last.parts.push('the mold');
-      const cx=G.gx,w0=G.crW,w1=G.crW*.66;c.save();c.beginPath();c.moveTo(cx-w0/2,G.cy0);c.lineTo(cx+w0/2,G.cy0);c.lineTo(cx+w1/2,G.cy1);c.lineTo(cx-w1/2,G.cy1);c.closePath();c.fillStyle=RWCOL.crucible;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
-      c.beginPath();c.moveTo(cx-w0/2+8,G.cy0+16);c.lineTo(cx+w0/2-8,G.cy0+16);c.lineTo(cx+w0/2-14,G.cy0+40);c.lineTo(cx-w0/2+14,G.cy0+40);c.closePath();c.fillStyle=p.f>.01?RWCOL.ironHot:RWCOL.powder;c.fill();
-      c.fillStyle=ink;c.fillRect(cx-8,G.cy1,16,14);c.restore();st.add(G.crH);last.parts.push('the crucible')});
-    if(p.f>.01)fade(g,p.f,()=>{c.save();c.fillStyle=RWCOL.iron;c.fillRect(G.gx-12,G.cy1+14,24,G.my0-G.cy1-14+4);c.restore();last.parts.push('the stream')});
+  /* the geometry in the room: u scales the drawing to the room's height (1 = a rail 100 px high); the gap a third of the way across,
+     the labels on the panel right of the crucible and above the rails */
+  function geo(g,R){const L=tagLines(g,RWBADGE,R.W),TB=tagBox(g,L),S1=100/172,NEED=30+12+84+12+66+28+(222+RW_B*75)*S1+52,u=Math.min(1,(R.H-TB.h-16)/NEED),s=S1*u;
+    const H=NEED*u+16+TB.h,top=R.y0+Math.max(0,(R.H-H)/2),gap=72*u<60?60:72*u;
+    const lidT=top+30*u,rim=lidT+12*u,crB=rim+84*u,noz=crB+12*u,cupT=noz+66*u,cupB=cupT+28*u,mTop=cupB+RW_B*115*s,base=cupB+(222+RW_B*75)*s,bot=base+52*u,by=bot+16;
+    const gx=R.x0+Math.round(R.W*.36),P=(x,y,z)=>[x+RW_A*z*s,base-y*s-RW_B*z*s];
+    const crW=140*u,crBw=56*u;
+    const rEnd=R.x1-12-RW_A*150*s;
+    return {L,TB,u,s,top,lidT,rim,crB,noz,cupT,cupB,mTop,base,bot,by,gx,gap,P,cx:gx+RW_A*75*s,crW,crBw,rEnd,H,fits:H<=R.H+.5}}
+  /* a box (x0..x1 in screen x at the front plane, y and z in mm): its visible faces (top, front, right), --ink creases */
+  function box(g,G,x0,x1,y0,y1,z0,z1,col,o){o=o||{};const c=g.ctx,P=G.P,ink=g.c('ink'),q=(pts,f)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=f;c.fill();c.lineWidth=2.5;c.lineJoin='round';c.strokeStyle=ink;c.stroke()};
+    c.save();q([P(x0,y1,z0),P(x1,y1,z0),P(x1,y1,z1),P(x0,y1,z1)],D.mix(col,'#ffffff',.22));if(!o.noFront)q([P(x0,y0,z0),P(x1,y0,z0),P(x1,y1,z0),P(x0,y1,z0)],col);
+    q([P(x1,y0,z0),P(x1,y0,z1),P(x1,y1,z1),P(x1,y1,z0)],D.mix(col,'#000000',.18));c.restore()}
+  /* a rail (or the weld's band) from x0 to x1 at the front plane: the profile extruded along the track, its faces back to front, and the
+     end face at x1 (the end that faces the viewer's right: the left rail's cut end at the gap, the right rail's far end) */
+  function rail(g,G,x0,x1,prof,col,cut){const c=g.ctx,P=G.P,ink=g.c('ink'),F=[];
+    for(let i=0;i<prof.length;i++){const [z1,y1]=prof[i],[z2,y2]=prof[(i+1)%prof.length],dz=z2-z1,dy=y2-y1;if(!(-RW_B*dz-dy>1e-9))continue;
+      const nz=dy,ny=-dz,n=Math.hypot(nz,ny);F.push({pts:[P(x0,y1,z1),P(x1,y1,z1),P(x1,y2,z2),P(x0,y2,z2)],z:(z1+z2)/2,up:ny/n})}
+    F.sort((a,b)=>b.z-a.z);c.save();c.lineJoin='round';
+    F.forEach(f=>{c.beginPath();f.pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+      c.fillStyle=f.up>.2?D.mix(col,'#ffffff',.3*f.up):D.mix(col,'#000000',.12*f.z/150);c.fill();c.lineWidth=2.5;c.strokeStyle=ink;c.stroke()});
+    c.beginPath();prof.forEach(([z,y],i)=>{const [X,Y]=P(x1,y,z);i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath();c.fillStyle=cut||D.mix(col,'#ffffff',.3);c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.restore();
+    st.add(172*G.s)}
+  function draw(g,p,I){st.reset();said_=[];SAID=said_;const R=room(host,I),G=geo(g,R),s=I.stage,c=g.ctx,ink=g.c('ink'),u=G.u,P=G.P;panel(g,R);last={stage:s,room:R.mode,parts:[],labels:[],chips:[]};
+    const fa=!RW.includes(I.from)||I.from===s||I.k>=1?1:I.k,hw=G.gap/2,pan=D.mix(g.c('card'),g.c('slide'),.5),mut=g.c('muted');
+    const clip=()=>{c.beginPath();c.roundRect(6,6,R.w-12,R.h-12,20);c.clip()};
+    /* the gravel band (muted, background only) and the sleepers */
+    c.save();c.fillStyle=D.mix(mut,pan,.8);c.beginPath();c.roundRect(R.x0+4,G.base-52*u,R.W-8,104*u,18*u);c.fill();c.fillStyle=D.mix(mut,pan,.62);
+    for(let i=0,x=R.x0+20;x<R.x1-20;i++,x+=23*u){const y=G.base+((i*37)%90-45)*u*.95;c.beginPath();c.ellipse(x+((i*13)%9)*u,y,6*u,4*u,0,0,2*Math.PI);c.fill()}c.restore();
+    const mx0=G.gx-hw-64*u,mx1=G.gx+hw+64*u;let SL=[];
+    /* one sleeper left of the mold, then up to two right of it, each wholly inside the panel and clear of the mold: 130 px wide and
+       380 px apart, or, where fewer than three fit (the side column's room), 96 px wide and 120 px apart */
+    const lo=R.x0+12+RW_A*100*G.s+4,hi=R.x1-12-RW_A*220*G.s,ok=(a,b)=>a>=lo&&b<=hi&&(b<mx0-10||a>mx1+10);
+    for(const [sw,step] of [[130*u,380*u],[96*u,120*u]]){SL=[];const a0=Math.max(lo,G.gx-hw-330*u-sw/2);if(ok(a0,a0+sw))SL.push([a0,a0+sw]);
+      for(let k=0,a=Math.max(mx1+40*u,step>300*u?G.gx+hw+300*u-sw/2:0);k<2;k++,a+=step)if(ok(a,a+sw))SL.push([a,a+sw]);if(SL.length>=3)break}
+    SL.forEach(([a,b])=>{box(g,G,a,b,-40,0,-100,220,RWCOL.sleeper);st.add(b-a)});last.parts.push(SL.length+' sleepers');
+    /* the gap inside the mold (its back half), behind the rails */
+    if(p.m>.01)fade(g,p.m,()=>{c.save();const [wx0,wy0]=P(G.gx-hw,222,-40),[wx1,wy1]=P(G.gx+hw,-30,-40);c.fillStyle=RWCOL.moldIn;c.fillRect(wx0,wy0,wx1-wx0,wy1-wy0);c.restore()});
+    /* the rails: the left one ends at the gap (its cut end shows the profile), the right one starts there */
+    rail(g,G,R.x0+12,G.gx-hw,RPROF,RWCOL.steel,RWCOL.steelCut);rail(g,G,G.gx+hw,G.rEnd,RPROF,RWCOL.steel,RWCOL.steelCut);st.add(G.gap);last.parts.push('two rail ends','the gap');
+    /* the liquid iron filling the gap inside the mold (from the bottom up, after the stream reaches the cup) */
+    const fill=Math.max(0,Math.min(1,(p.f-.3)/.7));
+    if(p.m>.01&&fill>.01)fade(g,p.m,()=>{c.save();const [wx0,wy1]=P(G.gx-hw,-30,-40),[wx1,wy0]=P(G.gx+hw,222,-40),y=wy1-(wy1-wy0)*fill;
+      const gr=c.createLinearGradient(0,y,0,wy1);gr.addColorStop(0,RWCOL.ironHot);gr.addColorStop(1,RWCOL.iron);c.fillStyle=gr;c.fillRect(wx0,y,wx1-wx0,wy1-y);c.restore();last.parts.push('molten iron in the gap')});
+    /* the weld: a dull red band joining the rails, flush along the head */
+    if(p.j>.01)fade(g,p.j,()=>{rail(g,G,G.gx-hw-14*u,G.gx+hw+14*u,RCOLLAR,RWCOL.weld,RWCOL.weld);
+      st.add(G.gap+28*u);last.parts.push('the weld, a dull red band')});
+    /* the mold: its front half cut away at the gap; the parting line on its top; two clamps; the pouring cup */
+    if(p.m>.01)fade(g,p.m,()=>{const z0=-40,z1=190,y0=-30,y1=222,[wx0,wy0]=P(G.gx-hw,y1,z0),[wx1,wy1]=P(G.gx+hw,y0,z0),[fx0,fy0]=P(mx0,y1,z0),[fx1,fy1]=P(mx1,y0,z0);
+      box(g,G,mx0,mx1,y0,y1,z0,z1,RWCOL.mold,{noFront:true});c.save();c.beginPath();c.rect(fx0,fy0,fx1-fx0,fy1-fy0);c.rect(wx1,wy0,wx0-wx1,wy1-wy0);c.fillStyle=RWCOL.mold;c.fill('evenodd');
+      c.lineWidth=2.5;c.strokeStyle=ink;c.strokeRect(fx0,fy0,fx1-fx0,fy1-fy0);c.lineWidth=3;c.strokeStyle=ink;c.strokeRect(wx0,wy0,wx1-wx0,wy1-wy0);
+      c.strokeStyle=RWCOL.moldCut;c.lineWidth=3;for(let y=wy0+10;y<wy1-4;y+=16){c.beginPath();c.moveTo(wx0-10*u,y+8);c.lineTo(wx0-2,y);c.moveTo(wx1+2,y+8);c.lineTo(wx1+10*u,y);c.stroke()}
+      const [px0,py0]=P(mx0,y1,75),[px1,py1]=P(mx1,y1,75);c.setLineDash([10,7]);c.lineWidth=3;c.strokeStyle=ink;c.beginPath();c.moveTo(px0,py0);c.lineTo(px1,py1);c.stroke();c.setLineDash([]);c.restore();
+      [mx0+16*u,mx1-34*u].forEach(x=>{box(g,G,x,x+18*u,y1,y1+12,z0-12,z1+12,RWCOL.steelDark);const [bx,byy]=P(x,y1+12,z0-12);c.save();c.fillStyle=RWCOL.steelDark;c.fillRect(bx,byy,18*u,(y1-60+12)*G.s);c.lineWidth=2.5;c.strokeStyle=ink;c.strokeRect(bx,byy,18*u,(y1-60+12)*G.s);
+        c.beginPath();c.arc(bx+9*u,byy+(y1-60+12)*G.s-10*u,7*u,0,2*Math.PI);c.fillStyle=D.mix(RWCOL.steelDark,'#ffffff',.35);c.fill();c.stroke();c.restore()});
+      const ccx=G.cx,cw0=96*u,cw1=40*u;c.save();c.beginPath();c.moveTo(ccx-cw0/2,G.cupT);c.lineTo(ccx+cw0/2,G.cupT);c.lineTo(ccx+cw1/2,G.cupB);c.lineTo(ccx-cw1/2,G.cupB);c.closePath();c.fillStyle=RWCOL.mold;c.fill();c.lineWidth=2.5;c.strokeStyle=ink;c.stroke();
+      c.beginPath();c.ellipse(ccx,G.cupT,cw0/2,9*u,0,0,2*Math.PI);c.fillStyle=fill>.97?RWCOL.ironHot:RWCOL.moldIn;c.fill();c.stroke();c.restore();
+      st.add(mx1-mx0);st.add(fy1-fy0);st.add(cw0);last.parts.push('the mold, two halves clamped','the pouring cup')});
+    /* the stand (a post behind the rails and an arm with a ring) and the crucible: a cone with a lid, its tap hole at the bottom, cut
+       away to show its charge (the powder; lit: white-orange) */
+    const lit=p.f;
+    if(p.m>.01)fade(g,p.m,()=>{const cx=G.cx,w0=G.crW,w1=G.crBw,postX=mx0-34*u,ringY=G.rim+34*u,[,postB]=P(postX,172,110);c.save();
+      c.fillStyle=RWCOL.steelDark;c.lineWidth=2.5;c.strokeStyle=ink;c.fillRect(postX-7*u,G.rim+20*u,14*u,postB-(G.rim+20*u));c.strokeRect(postX-7*u,G.rim+20*u,14*u,postB-(G.rim+20*u));
+      c.fillRect(postX-7*u,ringY-7*u,cx-w0/2*.8-postX+7*u,14*u);c.strokeRect(postX-7*u,ringY-7*u,cx-w0/2*.8-postX+7*u,14*u);c.restore();
+      const cone=(inset)=>{const a=inset,ty=G.rim+a*.6,by=G.crB-a;c.beginPath();c.moveTo(cx-w0/2+a,ty);c.lineTo(cx+w0/2-a,ty);c.lineTo(cx+w1/2-a*.5,by);c.lineTo(cx-w1/2+a*.5,by);c.closePath()};
+      c.save();cone(0);c.fillStyle=RWCOL.crucible;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();cone(12*u);c.fillStyle=RWCOL.crucibleIn;c.fill();
+      c.save();cone(12*u);c.clip();const lvl=G.rim+26*u;
+      if(lit<.99){c.fillStyle=RWCOL.powder;c.fillRect(cx-w0,lvl,2*w0,G.crB-lvl);c.fillStyle=RWCOL.grain;for(let i=0;i<34;i++){c.beginPath();c.arc(cx-w0/2+((i*29)%(w0)),lvl+6+((i*17)%60)*u,2.6*u,0,2*Math.PI);c.fill()}}
+      if(lit>.01){c.globalAlpha*=lit;const gr=c.createRadialGradient(cx,lvl+28*u,4,cx,lvl+28*u,w0*.6);gr.addColorStop(0,RWCOL.ironWhite);gr.addColorStop(.45,RWCOL.ironHot);gr.addColorStop(1,RWCOL.iron);c.fillStyle=gr;c.fillRect(cx-w0,lvl-6*u,2*w0,G.crB-lvl+6*u)}
+      c.restore();cone(0);c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+      c.fillStyle=D.mix(RWCOL.steelDark,'#ffffff',.15);c.fillRect(cx-w0/2*.82-4*u,ringY-6*u,w0*.82+8*u,12*u);c.strokeRect(cx-w0/2*.82-4*u,ringY-6*u,w0*.82+8*u,12*u);
+      c.beginPath();c.roundRect(cx-w0/2-8*u,G.lidT,w0+16*u,12*u,4*u);c.fillStyle=D.mix(RWCOL.crucible,'#000000',.15);c.fill();c.stroke();c.beginPath();c.roundRect(cx-14*u,G.lidT-9*u,28*u,10*u,3*u);c.fill();c.stroke();
+      c.fillStyle=RWCOL.crucibleIn;c.fillRect(cx-9*u,G.crB,18*u,G.noz-G.crB);c.strokeRect(cx-9*u,G.crB,18*u,G.noz-G.crB);c.restore();
+      st.add(G.crB-G.lidT);st.add(w0);last.parts.push('the crucible with its lid, on its stand','the tap hole',lit>.5?'the lit charge glowing':'the powder')});
+    /* the pour: the stream from the tap hole into the cup grows first, then the fill; the glow and the sparks (decoration, clipped to
+       the panel, clear of the labels) */
+    const sl=Math.max(0,Math.min(1,p.f/.35));
+    if(p.m>.01&&sl>.01)fade(g,p.m,()=>{const cx=G.cx,y0=G.noz,y1=y0+(G.cupT-y0+4*u)*sl;c.save();const gr=c.createLinearGradient(cx-9*u,0,cx+9*u,0);gr.addColorStop(0,RWCOL.iron);gr.addColorStop(.5,RWCOL.ironWhite);gr.addColorStop(1,RWCOL.iron);
+      c.fillStyle=gr;c.fillRect(cx-8*u,y0,16*u,y1-y0);c.restore();st.add(G.cupT-G.noz);last.parts.push('the stream of liquid iron');
+      c.save();clip();c.globalAlpha*=Math.min(1,p.f);const gl=c.createRadialGradient(cx,G.rim,6,cx,G.rim,92*u);gl.addColorStop(0,'rgba(255,236,180,.85)');gl.addColorStop(.5,'rgba(255,170,60,.35)');gl.addColorStop(1,'rgba(255,140,40,0)');
+      c.fillStyle=gl;c.beginPath();c.arc(cx,G.rim,92*u,0,2*Math.PI);c.fill();c.strokeStyle='#ffd27a';c.lineWidth=3;c.lineCap='round';
+      [[-2.5,70,22],[-2.1,62,18],[-1.75,58,24],[-1.35,64,20],[-1.0,72,16],[-.62,60,22],[-2.85,52,14]].forEach(([a,r,l])=>{const x=cx+Math.cos(a)*r*u,y=G.lidT+Math.sin(a)*r*u*.55;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l*u,y+Math.sin(a)*l*u);c.stroke()});c.restore()});
     /* the stage's labels (36 px, --muted, a --line leader to what each names) and the chip; they fade in with the stage. Every label
-       sits on the panel, never on a drawn part (--muted on the steel gray is under 4.5 : 1 in both themes): "mold" sits under the mold */
-    const ax=R.x0+12+(G.gx-lw-R.x0-12)/2,lab0=(lines,x,y,tx,ty,o)=>{const b=leadLab(g,lines,x,y,tx,ty,o);last.labels.push(lines.join(' '));return b};
+       sits on the panel beside the drawing, never on a drawn part */
+    const lab0=(lines,x,y,tx,ty,o)=>{const b=leadLab(g,lines,x,y,tx,ty,o);last.labels.push(lines.join(' '));return b};
+    const [hx,hy]=P(G.gx-hw,172,0),[,topBack]=P(0,172,111),lx=G.cx+G.crW/2+56*u;
     fade(g,fa,()=>{
-      if(s==='gap'){lab0(['rail end'],ax,G.ly,ax,G.ry1+2,{align:'center'});lab0(['gap: a few centimeters'],G.gx-30,G.cy1-20,G.gx,G.ry0-4,{align:'left'})}
-      if(s==='clamp'){lab0(['mold'],G.gx,G.ly,G.gx,G.my1,{align:'center'});lab0(wrapLab(g,'crucible: aluminum powder and iron oxide',R.x1-(G.gx+G.crW/2+28)),G.gx+G.crW/2+28,G.cy0,G.gx+G.crW/2-8,G.cy0+30)}
-      if(s==='pour'){const y=G.cy0;lab0(['Molten iron'],G.gx+G.crW/2+28,y,G.gx+14,(G.cy1+G.my0)/2+8);const cw=nchipW(g,TEMP.weld,40);nchip(g,TEMP.weld,G.gx+G.crW/2+28,y+36+14+chipH(TEMP.weld,40)/2,{align:'left'});last.chips.push(TEMP.weld)}
-      if(s==='trim')lab0(['joined rails'],G.gx,G.ly,G.gx,G.ry1+2,{align:'center'})});
+      if(s==='gap'){lab0(['rail end'],G.gx-hw-150*u,topBack-120*u,G.gx-hw-10*u,hy+14*u,{align:'center'});lab0(['gap: a few centimeters'],G.gx+hw+24*u,topBack-150*u,G.gx+4*u,G.base-70*u,{align:'left'})}
+      if(s==='clamp'){const [mxr,myr]=P(mx1,150,190);lab0(['mold'],mxr+60*u,topBack-70*u,mxr-4*u,myr+16*u,{align:'left'});
+        lab0(wrapLab(g,'crucible: aluminum powder and iron oxide',R.x1-lx),lx,G.rim-14*u,G.cx+G.crW/2-12*u,G.rim+40*u)}
+      if(s==='pour'){const y=G.crB-30*u;lab0(['Molten iron'],lx,y,G.cx+10*u,(G.noz+G.cupT)/2);nchip(g,TEMP.weld,lx,y+36+14+chipH(TEMP.weld,40)/2,{align:'left'});last.chips.push(TEMP.weld)}
+      if(s==='trim')lab0(['joined rails'],G.gx+hw+60*u,topBack-120*u,G.gx+4*u,hy-2*u,{align:'left'})});
     tag2(g,G.L,R.x0+(R.W-G.TB.w)/2,G.by,{align:'left'});last.badge=RWBADGE;last.fits=G.fits;last.texts=said_.slice()}
-  return D.canvasSim(host,{stages:RW,params,dur:900,draw,
-    units:(p,I)=>{const R=room(host,I),g=g0(),G=geo(g,R),U=[unit(R.x0,G.cy0-8,R.W,G.ly+44-G.cy0+8,'the weld')];if(I.stage==='pour')U.push(unit(G.gx+G.crW/2+20,G.cy0-8,nchipW(g,TEMP.weld,40)+16,36+14+chipH(TEMP.weld,40)+16,'Molten iron: about 2500 °C'));U.push(unit(R.x0+(R.W-G.TB.w)/2-6,G.by-6,G.TB.w+12,G.TB.h+12,'the status badge'));
+  return D.canvasSim(host,{stages:RW,params,dur:RW_DUR,draw,
+    units:(p,I)=>{const R=room(host,I),g=g0(),G=geo(g,R),lx=G.cx+G.crW/2+56*G.u,U=[unit(R.x0,G.top-12,R.W,G.bot-G.top+24,'the weld')];
+      if(I.stage==='pour'){const y=G.crB-30*G.u;U.push(unit(lx-8,y-8,Math.max(lineW(g,'Molten iron',36),nchipW(g,TEMP.weld,40))+16,36+14+chipH(TEMP.weld,40)+16,'Molten iron: about 2500 °C'))}
+      U.push(unit(R.x0+(R.W-G.TB.w)/2-6,G.by-6,G.TB.w+12,G.TB.h+12,'the status badge'));
       return enclose(U,drawn(draw,p,I))},
     meta:(p,s)=>{const cur=last.stage===s,nums=(cur?last.texts:[]).filter(t=>/\d/.test(t));
       return {stage:s,room:cur?last.room:null,fits:cur?last.fits:null,parts:cur?[...new Set(last.parts)]:null,labels:cur?last.labels:null,chips:cur?last.chips:null,temp:s==='pour'?TEMP.weld:null,

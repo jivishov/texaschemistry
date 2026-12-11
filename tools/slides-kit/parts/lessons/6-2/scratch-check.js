@@ -1,5 +1,5 @@
 // Lesson 6.2 bench check (brief 01, A4): opens the scratch deck (build.py 6 2 --scratch), visits every stage of the six animations
-// (81 stages, plan section 4; brief 01a adds thermite/eqs) and asserts every meta() fact of section 4, recomputed independently in facts.js: every equation,
+// (83 stages, plan section 4; brief 01a adds thermite/eqs, brief 02a mgo/start and mgo/form) and asserts every meta() fact of section 4, recomputed independently in facts.js: every equation,
 // coefficient, tally row and mark recomputed from the formulas; lowest terms where claimed; every scene's coordinates against the
 // reading's entries plus the reported moves and turns; the atom map with no atom lost, repeated or changed; every sphere's radius in pm
 // and its diameter in px (60 or more) at its scene's scale; the 12 px gaps at every key and the 60 px gaps at start and form; the visible
@@ -49,6 +49,12 @@ const {contrast,eq}=F;
   const BG=[];
   for(const r of list.filter(r=>r.sim==='rxnTypes')){const v=await visit(r,0),sc=v.meta.scene;if(!sc||!(sc.badges||[]).length)continue;
     const bt=F.badgeBetween(sc,v.discs);F.badgeGaps(sc,v.discs).forEach((b,n)=>BG.push(Object.assign({scene:sc.scene,key:sc.key,stage:r.stage,drawn:v.discs.length,want:sc.badges.length},b,{margin:bt[n].margin,pair:bt[n].pair,between:!bt[n].pass})))}
+  /* brief 02a items 2 and 3: each ionic compound of halogen, silver and mgo reads as one unit at every key (facts.js unitCheck, as chem.js
+     asserts on the deck) */
+  const UB=[];for(const r of list.filter(r=>r.sim==='rxnTypes'&&/^(halogen|silver|mgo)\/(start|break|move|form)$/.test(r.stage))){const v=await visit(r,0),sc=v.meta.scene;if(!sc)continue;
+    const b=F.unitCheck(sc,v.discs,sc.scene,sc.key);UB.push({stage:r.stage,room:r.title,bad:b.slice(),units:b.units})}
+  ok(`each ionic compound reads as one unit at every key of halogen, silver and mgo on the bench (${UB.length} slides, ${[].concat(...UB.map(u=>u.units||[])).length} units): the brief's pairs, each badge on top of its own ion and touching it, a unit's badges level within 2 px, the gap inside a unit smaller than every gap to another particle, 60 px between units at start and form`,
+    UB.length>=10&&UB.every(u=>!u.bad.length),UB.filter(u=>u.bad.length).map(u=>u.stage+': '+u.bad.join('; ')));
   const bgBad=F.badgeRuleFails(BG).concat(BG.filter(b=>b.drawn!==b.want).map(b=>b.stage+': '+b.drawn+' badges drawn, '+b.want+' reported'));
   ok(`every charge badge at every scene key reads as its own particle's (${BG.length} badges at ${new Set(BG.map(b=>b.stage)).size} keys): its gap to its own particle at most one third of its gap to any other sphere (largest ratio met ${Math.max(...BG.filter(b=>b.pass).map(b=>b.ratio))}); named exceptions (facts.js BADGE_EXC, badges only cannot meet it): ${F.BADGE_EXC.map(e=>e.scene+' '+e.key+' '+e.badge+' '+(BG.find(b=>b.scene===e.scene&&b.key===e.key&&b.id===e.badge)||{}).ratio+' (ceiling '+e.ratio+', '+e.frames+')').join('; ')}`,
     !bgBad.length&&BG.length>=40,bgBad);
@@ -61,7 +67,7 @@ const {contrast,eq}=F;
     TB.length>=15&&TB.every(b=>!b.between&&b.margin!=null),TB.filter(b=>b.between).map(b=>b.stage+' '+b.id+': '+b.margin+' px from the segment '+b.pair));
   ok(`"not between" measured on the other scenes' badges and listed (${OB.length} badges, ${OB.filter(b=>b.between).length} between two other spheres; reported, not fixed: brief 01b)`,OB.length>=30&&OB.every(b=>b.margin!=null||b.between),OB.filter(b=>b.between).map(b=>b.stage+' '+b.id+' '+b.margin+' px ('+b.pair+')'));
   /* the scales: the deck's 0.968 where the scene fits, else the largest that fits, never below the floor (smallest sphere 60 px) */
-  const SC=['hcl','h2o2','methane','halogen','silver','thermite'].map(n=>{const q=scenes.filter(r=>r.scene===n),dia=[].concat(...q.map(r=>r.px.map(s=>+s.split(' ')[1])));
+  const SC=['hcl','h2o2','methane','halogen','silver','thermite','mgo'].map(n=>{const q=scenes.filter(r=>r.scene===n),dia=[].concat(...q.map(r=>r.px.map(s=>+s.split(' ')[1])));
     return {scene:n,scale:F.SCN[n].k,smallest:Math.min(...dia),floor:Math.round(60/(2*Math.min(...Object.values(F.sceneWant(n).atoms).map(a=>Math.min(a.pm0,a.pm3||a.pm0))))*1000)/1000,sizes:q.map(r=>r.key+' '+r.size.join(' × '))}});
   ok(`scene scales: ${SC.map(s=>s.scene+' '+s.scale+' (smallest sphere '+s.smallest+' px, floor '+s.floor+')').join('; ')}`,SC.every(s=>s.smallest>=60&&s.scale>=s.floor-1e-9&&(['hcl','h2o2','methane'].includes(s.scene)?s.scale===F.K3:s.scale<F.K3)),SC);
   /* the classifier: every equation of the lesson typed by the five questions as the plan types it */
@@ -124,14 +130,14 @@ const {contrast,eq}=F;
       glides.push(g)}}
   const moving=glides.filter(g=>g.moments.length),good=m=>!m.hits.length&&m.panel!=null&&m.panel>=12&&m.font>=36&&m.out===0;
   moving.forEach(g=>ok(`${g.sim} ${g.from} → ${g.to} with motion on (${g.ms} ms), at ${g.moments.map(m=>m.at).join(', ')} ms: overlaps by the layout audit's rule ${g.moments.map(m=>m.hits.length).join(', ')} (${g.moments.reduce((b,m)=>b+m.labels+m.shapes,0)} canvas boxes), closest to the panel's border ${Math.min(...g.moments.map(m=>m.panel))} px, smallest label ${Math.min(...g.moments.map(m=>m.font))} px, text cut ${g.moments.reduce((b,m)=>b+m.out,0)}`,g.moments.every(good),g.moments.filter(m=>!good(m))));
-  ok(`every stage change with motion on measured: ${moving.length} tweens of ${glides.length} stage changes (${glides.filter(g=>!g.moments.length).map(g=>g.from+' → '+g.to).join(', ')} at once: a scene's first key, or keys that coincide)`,glides.length===75&&moving.length>=60,glides.map(g=>g.from+' → '+g.to+' '+g.ms));
+  ok(`every stage change with motion on measured: ${moving.length} tweens of ${glides.length} stage changes (${glides.filter(g=>!g.moments.length).map(g=>g.from+' → '+g.to).join(', ')} at once: a scene's first key, or keys that coincide)`,glides.length===77&&moving.length>=60,glides.map(g=>g.from+' → '+g.to+' '+g.ms));
   await mo.page.context().close();errors.push(...mo.errors);
   /* the regroups sampled at 60 Hz (each animation frame, 16 ms apart under the test's clock) */
   const prep=(st,from)=>`(()=>{const x=Deck.slides.map((S,i)=>({i,h:S.el.querySelector('.sim[data-sim]'),s:S.frames[0].stage[0].s})).find(r=>r.s===${JSON.stringify(st)});Deck.go(x.i,0);
     const m=Deck.sims[x.h.id];m.set(${JSON.stringify(from)},true);window.__m=m;return x.h.id})()`;
   const J=(st,from,ms,press)=>({name:st,prep:prep(st,from),press:press||`window.__m.set(${JSON.stringify(st)})`,ms,meta:'window.__m.meta().motion'});
   const moves=[];['hcl','h2o2','halogen','silver','methane'].forEach(s=>[['break','start'],['move','break'],['form','move']].forEach(([k,f])=>moves.push([s+'/'+k,s+'/'+f])));
-  moves.push(['thermite/move','thermite/start'],['thermite/form','thermite/move']);
+  moves.push(['thermite/move','thermite/start'],['thermite/form','thermite/move'],['mgo/form','mgo/start']);   // mgo: brief 02a item 2 (start to form on one press, through break and move)
   const PRESS=[['hcl break → move, a press at 0.3 s (to hcl/form)','hcl/move','hcl/break',`window.__m.set('hcl/move');setTimeout(()=>window.__m.set('hcl/form'),300)`,2],
     ['hcl break → move, a press at 0.7 s (to hcl/form)','hcl/move','hcl/break',`window.__m.set('hcl/move');setTimeout(()=>window.__m.set('hcl/form'),700)`,2],
     ['halogen start → break, a press at 0.5 s (to halogen/move)','halogen/break','halogen/start',`window.__m.set('halogen/break');setTimeout(()=>window.__m.set('halogen/move'),500)`,2],
@@ -142,7 +148,7 @@ const {contrast,eq}=F;
   const MR=await F.motionRun(browser,process.env.DECK,moves.map(([st,from])=>J(st,from,4400)).concat([J('hcl/move','hcl/break',2000,`window.__m.set('hcl/move');setTimeout(()=>window.__m.set('hcl/break',true),700)`)],
     PRESS.map(([n,st,from,press])=>Object.assign(J(st,from,7000,press),{name:n,meta:'window.__m.meta().plan'})),
     ENTRY.map(([st,from,how])=>Object.assign(J(st,from,1500),{name:st+' entered '+how+' ('+from+')',keep:true,meta:null}))));
-  const RR=await F.motionRun(browser,process.env.DECK,[J('hcl/move','hcl/break',1000),J('thermite/move','thermite/start',1000)],{reduced:true});errors.push(...MR.errors,...RR.errors);
+  const RR=await F.motionRun(browser,process.env.DECK,[J('hcl/move','hcl/break',1000),J('thermite/move','thermite/start',1000),J('mgo/form','mgo/start',1000)],{reduced:true});errors.push(...MR.errors,...RR.errors);
   const motion=[];
   MR.out.slice(0,moves.length).forEach(o=>{const b=F.motionCheck(o,o.meta);(o.meta&&o.meta.segs||[]).forEach((g,i)=>motion.push({stage:o.name,segment:g.from+' → '+g.to,path:g.path,atom:g.atom,ms:g.ms,measuredMs:o.runs[i]&&o.runs[i].ms,peak:o.runs[i]&&o.runs[i].peak,
       key:o.runs[i]&&[o.runs[i].first,o.runs[i].last],curved:g.curved,bends:g.bends,overlap:o.overlap.runs[i]?o.overlap.runs[i].worst:null}));
@@ -158,9 +164,9 @@ const {contrast,eq}=F;
     ok(`${o.name}: the key from the first paint, held (${e.samples.map(s=>s.t+' ms '+s.dev+' px').join(', ')}), no motion`,!e.bad.length,e.bad)});
   RR.out.forEach(o=>ok(`${o.name} with reduced motion: one jump to the end state (${o.jumps.map(j=>j.d+' px').join(', ')}), no tween (${o.runs.length} runs)`,o.jumps.length===1&&!o.runs.length,o));
   const stages=Object.keys(seen);
-  ok(`every stage of section 4 has a scratch slide (81 stages; ${list.length} slides, a stage the deck shows in a room of another template on its own slide too)`,stages.length===81&&F.STAGES.length===81&&new Set(list.map(r=>r.sim+':'+r.stage)).size===81,{slides:list.length,stages:stages.length});
+  ok(`every stage of section 4 has a scratch slide (83 stages; ${list.length} slides, a stage the deck shows in a room of another template on its own slide too)`,stages.length===83&&F.STAGES.length===83&&new Set(list.map(r=>r.sim+':'+r.stage)).size===83,{slides:list.length,stages:stages.length});
   ok('no console errors',!errors.length,errors);
-  L.save('scratch-check-62.json',{res,badgeGaps:BG,glides,floors,scenes,scales:SC,contrast:CT,motion,presses,entries,floorExc:exc,waters:W,classifier:CL});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
+  L.save('scratch-check-62.json',{res,badgeGaps:BG,units:UB,glides,floors,scenes,scales:SC,contrast:CT,motion,presses,entries,floorExc:exc,waters:W,classifier:CL});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   scenes.forEach(s=>console.log(`  scene ${s.scene} ${s.key}: scale ${s.scale}, moves ${JSON.stringify(s.moves)}, turns ${JSON.stringify(s.turns)}, ${s.size.join(' × ')} px, spheres ${s.px.join(', ')} px, smallest gap ${s.gap.min} px (${s.gap.between})${s.gap60?', 60 px rule '+s.gap60.min:''}, smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}; badges ${s.badges.join(', ')||'none'}; charge ${s.charge&&s.charge.join('/')}`));
   BG.forEach(b=>console.log(`  badge ${b.stage} ${b.id}: own gap ${b.own} px, nearest other sphere ${b.other} px (${b.nearest}), ratio ${b.ratio}${b.pass?'':' (over one third)'}; not between: margin ${b.margin} px (${b.pair})${b.between?' (BETWEEN)':''}`));
   W.forEach(w=>console.log(`  water ${w.where} ${w.particle}: ${w.dl} px, ${w.da}°`));

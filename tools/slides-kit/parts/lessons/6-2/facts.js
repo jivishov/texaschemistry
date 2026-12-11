@@ -34,7 +34,14 @@ const AT=READ.indexOf('\nconst dia=(a,b,L)=>');
 const cut=(a,b)=>{const i=READ.indexOf('\n'+a,AT)+1,j=READ.indexOf(b,i);if(AT<0||i<1||j<0)throw new Error('reading: '+a);return READ.slice(i,j+b.length)};
 const RD=new Function(cut('const dia=','\n')+cut('const MOLS={','\n};')+'\n'+cut('const tri=','\n')+cut('const one=','\n')+cut('const IONS={','\n};')+'\n'+
   cut('const ION_CAP=','\n')+cut('const SOLID_CAP=','\n')+cut('const MOL_CAP=','\n')+cut('const RX={','\n};')+'\nreturn {MOLS,IONS,RX,ION_CAP,SOLID_CAP,MOL_CAP};')();
-const {MOLS,IONS,RX}=RD,molOf=k=>MOLS[k]||IONS[k];
+/* brief 02a item 2: slide 7's burning magnesium is the 6.1 reading's scene mgo (unit6/reading-6-1.html, RX.mgo), with its ions Mg and
+   Mg2+ (IONS) and its O2 (MOLS), read from that reading the same way; its O2 must be the 6.2 reading's (whose RX carries the same mgo) */
+const READ1=fs.readFileSync(path.join(__dirname,'../../../../../unit6/reading-6-1.html'),'utf8'),AT1=READ1.indexOf('\nconst dia=(a,b,L)=>');
+const cut1=(a,b)=>{const i=READ1.indexOf('\n'+a,AT1)+1,j=READ1.indexOf(b,i);if(AT1<0||i<1||j<0)throw new Error('reading 6.1: '+a);return READ1.slice(i,j+b.length)};
+const RD1=new Function(cut1('const dia=','\n')+cut1('const MOLS={','\n};')+'\n'+cut1('const tri=','\n')+cut1('const one=','\n')+cut1('const IONS={','\n};')+'\n'+
+  cut1('const ION_CAP=','\n')+cut1('const SOLID_CAP=','\n')+cut1('const MOL_CAP=','\n')+cut1('const RX={','\n};')+'\nreturn {MOLS,IONS,RX,SOLID_CAP};')();
+if(JSON.stringify(RD1.MOLS.O2.a)!==JSON.stringify(RD.MOLS.O2.a)||RD1.SOLID_CAP!==RD.SOLID_CAP)throw new Error('reading 6.1: O2 or SOLID_CAP differs from 6.2');
+const MOLS=RD.MOLS,IONS=Object.assign({},RD.IONS,{Mg:RD1.IONS.Mg,'Mg2+':RD1.IONS['Mg2+']}),RX=Object.assign({},RD.RX,{mgo:RD1.RX.mgo}),molOf=k=>MOLS[k]||IONS[k];
 /* the activity series, the reading's table (§6.2.3, "most reactive first"), read across its rows */
 const SERIES=(()=>{const m=/<table class="sum u62as">[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/.exec(READ);if(!m)throw new Error('reading: the activity series table');
   return [...m[1].matchAll(/<td>([\s\S]*?)<\/td>/g)].map(x=>x[1].replace(/<sub>(\d+)<\/sub>/g,'$1').replace(/<[^>]+>/g,'').split(',').map(s=>s.trim()))})();
@@ -44,7 +51,7 @@ const above=(a,b)=>SER.indexOf(a)>=0&&SER.indexOf(b)>=0&&SER.indexOf(a)<SER.inde
 /* an ion's name as printed: the charge from IONS (the "3" of NO₃⁻ a subscript, the "2" of O²⁻ the charge) */
 const ionName=k=>{const q=(IONS[k]||{}).q;if(!q)return k;const n=Math.abs(q),base=k.slice(0,k.length-(n>1?String(n).length+1:1));return uni(base)+(n>1?SUP[n]:'')+(q>0?'⁺':'⁻')};
 /* Cordero 2008 covalent radii (pm); carbon by its bonds (single 76, double 73, triple 69); ions at their atoms' radii */
-const COV={H:31,N:71,O:66,Na:166,Cl:102,K:203,Br:120,Ag:145,Al:121,Fe:132};
+const COV={H:31,N:71,O:66,Na:166,Cl:102,K:203,Br:120,Ag:145,Al:121,Fe:132,Mg:141};
 const radius=(k,i)=>{const m=molOf(k),e=m.a[i][0];if(e!=='C')return COV[e];const o=Math.max(1,...m.b.filter(b=>b[0]===i||b[1]===i).map(b=>b[2]));return {1:76,2:73,3:69}[o]};
 const K3=.968,px=(r,k)=>Math.round(2*r*(k||K3)*10)/10;
 /* the deck's scenes (report 01): the reading's view; k each scene's one scale (px per pm), the deck's 0.968 where the scene fits its
@@ -55,9 +62,10 @@ const K3=.968,px=(r,k)=>Math.round(2*r*(k||K3)*10)/10;
 const SCN={hcl:{view:[-10,14],k:K3,moves:{},turns:{}},
   h2o2:{view:[-10,14],k:K3,moves:{},turns:{p0:[-14.2,0,0],p1:[-14.2,0,0]}},
   methane:{view:[-10,14],k:K3,moves:{p1:[136,28,0],p2:[-136,28,0]},turns:{r0:[54,112,20],p1:[-14.2,0,0],p2:[-14.2,0,0]}},
-  halogen:{view:[-10,14],k:.48,moves:{r1:[-58,348,0],p0:[-58,348,0],r3:[-478,-208,0],p2:[-478,-208,0],r2:[222.5,348,0],p1:[222.5,348,0],r4:[-197.5,-208,0],p3:[-197.5,-208,0],r0:[441,-160,0],p4:[441,-160,0]},turns:{}},
-  silver:{view:[-10,14],k:.46,moves:{r1:[-454,129.7,0],p1:[-454,129.7,0],r2:[454,129.7,0],p2:[454,129.7,0],r0:[-254,-349.7,0],r3:[254,-349.7,0],p0:[34.5,379.7,0],p3:[34.5,379.7,0]},turns:{},units:[[0,3]]},
-  thermite:{view:[-10,14],k:.47,moves:{r0:[260,90,0],r1:[260,-24,0],r2:[252.4,33,0],r3:[267.6,33,0],r4:[260,163,0],p0:[260,90,0],p1:[260,-24,0],p2:[267.5,33,0],p3:[252.5,33,0],p4:[260,152,0],r5:[-625,-287,0],r6:[145,-137,0],p5:[-625,-325,0],p6:[145,-175,0]},turns:{},runits:[[0,1,2,3,4]],units:[[0,1,2,3,4]]}};
+  halogen:{view:[-10,14],k:.48,moves:{r1:[291.5,-127,48.4],r2:[465.9,-46.4,90.5],r3:[663.6,-127,188],r4:[838,-46.4,230.1],p0:[291.5,-127,48.4],p1:[448.9,-29,83.1],p2:[663.6,-127,188],p3:[821,-29,222.7],r0:[849.3,92.7,85.8],p4:[233.8,92.7,-22.7]},turns:{r0:[0,0,90],p4:[0,0,90]},runits:[[1,2],[3,4]],units:[[0,1],[2,3]]},
+  silver:{view:[-10,14],k:.52,moves:{r0:[466.7,-250.7,59.7],r1:[608.4,-291.4,130.3],r2:[1031.8,-271.1,245.6],r3:[540.2,-209,178.5],p0:[275.7,-0.7,59.7],p3:[270,41,97],p1:[926.7,-291.4,186.4],p2:[1031.8,-271.1,245.6]},turns:{},runits:[[0,1],[2,3]],units:[[0,3],[1,2]]},
+  thermite:{view:[-10,14],k:.47,moves:{r0:[260,90,0],r1:[260,-24,0],r2:[252.4,33,0],r3:[267.6,33,0],r4:[260,163,0],p0:[260,90,0],p1:[260,-24,0],p2:[267.5,33,0],p3:[252.5,33,0],p4:[260,152,0],r5:[-625,-287,0],r6:[145,-137,0],p5:[-625,-325,0],p6:[145,-175,0]},turns:{},runits:[[0,1,2,3,4]],units:[[0,1,2,3,4]]},
+  mgo:{view:[-10,14],k:.79,moves:{r0:[-43,13.1,0],r1:[43,-13.1,0],p0:[-73,73.1,0],p1:[-84.5,141.8,0],p2:[73,-73.1,0],p3:[91.2,12.5,0]},turns:{},units:[[0,1],[2,3]]}};
 const READING_VIEW=[-10,14],KEYS=['start','break','move','form'];
 /* the floor of every sphere at every key: 85% of its disc and all of its symbol's ink, but for the named exceptions: methane's start
    key, where CH₄'s two back H atoms sit behind its carbon. No rigid turn of CH₄ at the reading's view reaches 0.85 for every sphere (a
@@ -138,6 +146,37 @@ function badgeBetween(sc,discs){const o=sc.placed||{ox:0,oy:0},r1=v=>Math.round(
     const O=P.filter(p=>!b.particle.includes(p.name));let m=Infinity,pr=null;
     for(let u=0;u<O.length;u++)for(let v=u+1;v<O.length;v++){const q=segDist(d.cx,d.cy,O[u],O[v]);if(q<m){m=q;pr=O[u].name+'–'+O[v].name}}
     const margin=isFinite(m)?m-d.r:null;return {badge:b.text,id,margin:margin==null?null:r1(margin),pair:pr,pass:margin==null||margin>=BETWEEN_PAD}})}
+/* brief 02a items 2 and 3 (it replaces call 10 on slides 7, 9 and 10): each ionic compound reads as one unit. UNIT_WANT, the brief's
+   list: the ions of each formula unit at start and break (the reactants') and at move and form (the products'). unitCheck, at one key of
+   halogen, silver or mgo, from this file's projection of the reported atoms and the badge discs as painted: the units are the brief's
+   pairs (and the sim's); each ion's badge stands on top of it, over its centre (2 px), touching it (its disc's gap to the ion's nearest
+   sphere -0.5 to 2.5 px); the two badges of a unit at one height (2 px); the gap between a unit's two ions smaller than every gap from
+   the unit to any other sphere, and 12 px or more where the unit is dissolved (AgCl and MgO, solids, keep the reading's 277 pm and
+   211 pm, to 0.5 pm); at start and form every unit 60 px or more from every other particle. [] when every fact holds */
+const UNIT_WANT={halogen:[[['K+','Br-'],['K+','Br-']],[['K+','Cl-'],['K+','Cl-']]],silver:[[['Ag+','NO3-'],['Na+','Cl-']],[['Ag+','Cl-'],['Na+','NO3-']]],
+  mgo:[[],[['Mg2+','O2-'],['Mg2+','O2-']]]};
+const SOLID_UNIT={'Ag+|Cl-':277,'Mg2+|O2-':211};
+function unitCheck(sc,discs,name,key){const bad=[],W=sceneWant(name),C=SCN[name],ki=KEYS.indexOf(key),r1=v=>Math.round(v*10)/10;if(!sc)return ['no scene'];
+  const list=ki<2?W.reac:W.prod,U=(ki<2?C.runits:C.units)||[],units=U.map(u=>u.map(n=>list[n])),srt=a=>a.slice().sort();
+  const kinds=units.map(u=>srt(u.map(I=>I.k)).join('+')).sort(),want=UNIT_WANT[name][ki<2?0:1].map(u=>srt(u).join('+')).sort();
+  if(!eq(kinds,want))bad.push('units '+kinds.join(', ')+' not '+want.join(', '));
+  const ids=units.map(u=>srt([].concat(...u.map(I=>I.ids))).join(' ')).sort(),got=(sc.units||[]).map(u=>srt(u).join(' ')).sort();
+  if(!eq(ids,got))bad.push('the sim\'s units '+JSON.stringify(sc.units)+' not '+JSON.stringify(ids));
+  const o=sc.placed||{ox:0,oy:0},P={};sc.atoms.forEach(a=>{const q=proj(a.pos,sc.view,sc.scale);P[a.name]={x:o.ox+q[0],y:o.oy+q[1],r:a.px/2,pos:a.pos}});
+  const gap=(A,B)=>Math.min(...[].concat(...A.map(i=>B.map(j=>Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y)-P[i].r-P[j].r))));
+  const out=[];units.forEach(u=>{const all=[].concat(...u.map(I=>I.ids)),rest=Object.keys(P).filter(n=>!all.includes(n)),nm=u.map(I=>ionName(I.k)).join(' ');
+    const D=u.map(I=>{const i=(sc.badges||[]).findIndex(b=>eq(srt(b.particle),srt(I.ids))),d=(discs||[])[i];if(!d){bad.push(nm+': no badge drawn for '+I.k);return null}
+      const cx=I.ids.reduce((a,n)=>a+P[n].x,0)/I.ids.length,top=Math.min(...I.ids.map(n=>P[n].y)),touch=Math.min(...I.ids.map(n=>Math.hypot(d.cx-P[n].x,d.cy-P[n].y)-P[n].r-d.r));
+      if(!(Math.abs(d.cx-cx)<=2&&d.cy<top))bad.push(nm+': the '+ionName(I.k)+' badge is not on top of its ion ('+r1(d.cx-cx)+' px off its centre)');
+      if(!(touch>=-.5&&touch<=2.5))bad.push(nm+': the '+ionName(I.k)+' badge does not touch its ion (gap '+r1(touch)+' px)');return d});
+    if(D[0]&&D[1]&&!(Math.abs(D[0].cy-D[1].cy)<=2))bad.push(nm+': badges '+r1(Math.abs(D[0].cy-D[1].cy))+' px apart in height');
+    const inU=gap(u[0].ids,u[1].ids),oth=rest.length?gap(all,rest):Infinity,solid=SOLID_UNIT[srt(u.map(I=>I.k)).join('|')];
+    if(!(inU<oth))bad.push(nm+': its ions '+r1(inU)+' px apart, '+r1(oth)+' px from another particle');
+    if(solid){const a=P[u[0].ids[0]].pos,b=P[u[1].ids[0]].pos,dd=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(ki>=2&&key==='form'&&Math.abs(dd-solid)>.5)bad.push(nm+': '+r1(dd)+' pm apart, the reading\'s '+solid)}
+    else if(!(inU>=12))bad.push(nm+': its ions '+r1(inU)+' px apart (12 or more)');
+    if((key==='start'||key==='form')&&!(oth>=60))bad.push(nm+': '+r1(oth)+' px from another particle at '+key+' (60 or more)');
+    out.push({unit:nm,inU:r1(inU),other:r1(oth),level:D[0]&&D[1]?r1(Math.abs(D[0].cy-D[1].cy)):null})});
+  bad.units=out;return bad}
 /* rows: badgeGaps results with scene and key; [] when every badge meets the rule or is a named exception at or under its ratio */
 function badgeRuleFails(rows){const bad=[];rows.forEach(r=>{if(r.pass)return;const e=BADGE_EXC.find(x=>x.scene===r.scene&&x.key===r.key&&x.badge===r.id);
   if(!e||r.ratio==null||r.ratio>e.ratio+.005)bad.push(r.scene+' '+r.key+' '+r.id+': own gap '+r.own+' px, '+r.other+' px to '+r.nearest+' (ratio '+r.ratio+(e?', named ceiling '+e.ratio:'')+')')});return bad}
@@ -175,7 +214,7 @@ function sceneCheck(sc,name,key){const W=sceneWant(name),C=SCN[name],bad=[].conc
 /* the reading's "Questions to ask, in order", applied to the formulas (this file's own classifier): 1 a fuel (C and H) and O₂ on the left
    and exactly CO₂ and H₂O on the right; 2 one reactant; 3 one product; 4 an element and a compound on each side; 5 two compounds on each
    side, partners swapped (the first element of each compound and the rest, AB + CD → AD + CB). The first "yes" names the type. */
-const QUESTIONS=['1 A fuel and O₂, giving CO₂ and H₂O?','2 One reactant?','3 One product?','4 An element and a compound on each side?','5 Two compounds on each side, partners swapped?'];
+const QUESTIONS=['1. A fuel and O₂, giving CO₂ and H₂O?','2. One reactant?','3. One product?','4. An element and a compound on each side?','5. Two compounds on each side, partners swapped?'];   // the item numbers with a dot (brief 02a item 6)
 const TYPES=['combustion','decomposition','synthesis','single replacement','double replacement'];
 const isElement=f=>Object.keys(parse(f)).length===1;
 const partner=f=>{const m=/^([A-Z][a-z]?)\d*(.*)$/.exec(f),rest=m[2].replace(/^\((.*)\)\d*$/,'$1').replace(/^([A-Z][a-z]?)\d*$/,'$1');return [m[1],rest]};
@@ -334,8 +373,10 @@ const scnStage=(st,name,key,o)=>['rxnTypes',st,m=>{o=o||{};const bad=sceneCheck(
   if(m.eqAll!==RX[name].eq)bad.push('equation '+m.eqAll);if(m.classified!==typeOf(E)||m.type!==typeOf(E))bad.push('type '+m.type+' / '+m.classified+', the five questions give '+typeOf(E));
   if(!tallyEq(m.tally,T)||m.balanced!==true||!balanced(E)||!lowest(E))bad.push('tally '+JSON.stringify(m.tally));
   if(W.charge.react!==W.charge.prod||!eq(m.charge,[0,1,2,3].map(()=>W.charge.react)))bad.push('charge '+JSON.stringify(m.charge)+', the reading\'s ions sum to '+W.charge.react+' | '+W.charge.prod);
-  const atForm=key==='form'&&!o.pic;if(!o.pic&&atForm!==!!m.eq)bad.push((m.eq?'an':'no')+' equation drawn at '+key);if(atForm&&m.eq!==eqText(E,true))bad.push('equation drawn '+m.eq);
-  if(atForm&&!T.every(r=>has(m,r.l+' | '+r.r)))bad.push('tally drawn '+JSON.stringify(m.texts));if(!atForm&&!o.pic&&words(m).length)bad.push('texts at '+key+' '+JSON.stringify(m.texts));
+  const atForm=key==='form'&&!o.pic&&!o.cap;if(!o.pic&&atForm!==!!m.eq)bad.push((m.eq?'an':'no')+' equation drawn at '+key);if(atForm&&m.eq!==eqText(E,true))bad.push('equation drawn '+m.eq);
+  if(atForm&&!T.every(r=>has(m,r.l+' | '+r.r)))bad.push('tally drawn '+JSON.stringify(m.texts));if(!atForm&&!o.pic&&!o.cap&&words(m).length)bad.push('texts at '+key+' '+JSON.stringify(m.texts));
+  /* brief 02a item 2: slide 7's mgo frames draw the reading's step caption under the scene (the side column holds the card), no equation */
+  if(o.cap){const say=W.say[KEYS.indexOf(key)];if(m.caption!==say||words(m).join(' ')!==say)bad.push('the step caption '+JSON.stringify(m.caption)+', its lines '+JSON.stringify(words(m))+', not the reading\'s "'+say+'" (wrapped at word breaks only)')}
   if(o.motion){const M=m.motion;if(!M)bad.push('no motion');else{const n=scheduleCheck(M,o.motion.length);n.forEach(x=>bad.push(x));if(!eq(M.segs.map(g=>g.from+' → '+g.to),o.motion))bad.push('segments '+M.segs.map(g=>g.from+' → '+g.to).join(', '))}}
   if(o.check)o.check(m,bad);
   if((m.texts||[]).some(t=>/series|above|below/.test(t)))bad.push('the series on the canvas');
@@ -405,13 +446,14 @@ const STAGES=[
   ['partners','pattern/quizans',m=>{const E=eqParse(QUIZ),Q=quizTiles(),want=E.L.concat(E.R).map((t,i)=>uni(t.f)+' = '+Q.L.concat(Q.R)[i]);
     return [`partners pattern/quizans: tiles ${want.join(', ')} (from the formulas' parts) and the line "${Q.line}"`,m.pattern===Q.line&&eq(m.tiles,want)&&!m.subject&&has(m,Q.line),{tiles:m.tiles,pattern:m.pattern}]}],
   ...Object.keys(RW).map(weld),
+  scnStage('mgo/start','mgo','start',{cap:1}),scnStage('mgo/form','mgo','form',{cap:1,motion:['start → break','break → move','move → form']}),
   scnStage('hcl/start','hcl','start'),scnStage('hcl/break','hcl','break',{motion:['start → break']}),scnStage('hcl/move','hcl','move',{motion:['break → move']}),scnStage('hcl/form','hcl','form',{motion:['move → form']}),
   eqStage('s1/eq',RTEQ.s1,{subject:1,texts:['N₂(g) + 3H₂(g) → 2NH₃(g)']}),eqStage('s1/ans',RTEQ.s1,{brackets:['2 reactants','1 product'],texts:['N₂(g) + 3H₂(g) → 2NH₃(g)','2 reactants','1 product']}),
   scnStage('h2o2/start','h2o2','start'),scnStage('h2o2/break','h2o2','break',{motion:['start → break']}),scnStage('h2o2/move','h2o2','move',{motion:['break → move']}),scnStage('h2o2/form','h2o2','form',{motion:['move → form']}),
   eqStage('lime/eq',RTEQ.lime,{subject:1,texts:['CaCO₃(s) → CaO(s) + CO₂(g)']}),eqStage('lime/tally',RTEQ.lime,{brackets:['1 reactant','2 products'],tally:1}),
   scnStage('halogen/start','halogen','start'),scnStage('halogen/break','halogen','break',{motion:['start → break']}),scnStage('halogen/move','halogen','move',{motion:['break → move']}),scnStage('halogen/form','halogen','form',{motion:['move → form']}),
   eqStage('sodium/eq',RTEQ.sodium,{subject:1,texts:['2Na(s) + 2H₂O(l) → 2NaOH(aq) + H₂(g)']}),eqStage('sodium/ans',RTEQ.sodium,{marks:["takes H's place",'set free'],texts:['2Na(s) + 2H₂O(l) → 2NaOH(aq) + H₂(g)',"takes H's place",'set free']}),
-  scnStage('silver/start','silver','start'),scnStage('silver/break','silver','break',{motion:[]}),scnStage('silver/move','silver','move',{motion:['break → move']}),scnStage('silver/form','silver','form',{motion:['move → form']}),
+  scnStage('silver/start','silver','start'),scnStage('silver/break','silver','break',{motion:[]}),scnStage('silver/move','silver','move',{motion:['break → move']}),scnStage('silver/form','silver','form',{motion:[]}),
   rxEq('silver/eqs','silver',{subject:1}),rxEq('silver/solid','silver',{marks:['(s) outlined','solid'],solid:1}),
   scnStage('methane/start','methane','start'),scnStage('methane/break','methane','break',{motion:['start → break']}),scnStage('methane/move','methane','move',{motion:['break → move']}),scnStage('methane/form','methane','form',{motion:['move → form']}),
   scnStage('co/subject','methane','form',{pic:1,check:(m,bad)=>{if(!m.subject||words(m).length||m.co)bad.push('the check subject shows '+JSON.stringify({texts:m.texts,co:m.co}))}}),
@@ -426,5 +468,5 @@ const STAGES=[
   ...Object.keys(BX).map(bench),
   ...Object.keys(MS).map(swap)];
 module.exports={BADGE_GAP,badgeGaps,BADGE_EXC,badgeRuleFails,BETWEEN_PAD,badgeBetween,parse,eqParse,eqText,tally,tallyEq,lowest,balanced,coefs,uni,MOLS,IONS,RX,SERIES,SER,above,ionName,COV,radius,px,K3,SCN,KEYS,READING_VIEW,FLOOR_EXC,FLOOR,floorOf,floorFails,
-  place,proj,mirror,sceneWant,gapOf,badgesWant,labCheck,sceneCheck,QUESTIONS,TYPES,answers,typeOf,reasons,EXPECT,motionRun,motionStats,overlapRule,pressCheck,motionCheck,
+  place,proj,mirror,sceneWant,gapOf,badgesWant,labCheck,sceneCheck,UNIT_WANT,unitCheck,QUESTIONS,TYPES,answers,typeOf,reasons,EXPECT,motionRun,motionStats,overlapRule,pressCheck,motionCheck,
   ENTRY_AT,ENTRY_TOL,entryCheck,scheduleCheck,lumH,contrast,PANEL62,NO_TERMS,STAGES,eq,has,RTEQ,QUIZ,quizTiles,BX,HOOK,PAT,RW,MS,SF};

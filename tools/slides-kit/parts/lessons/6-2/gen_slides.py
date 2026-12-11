@@ -9,7 +9,7 @@ def js(v): return json.dumps(v, ensure_ascii=False)
 TIMES = {
  's01':[0.5], 's02':[0.25,0.25,0.25,0.5,0.25,0.5,0.25,0.25], 's03':[0.25,0.25,0.25,0.25,0.5,0.5,1], 's04':[0.75,0.5,0.75],
  's05':[0.5,0.75,0.75,0.5],
- 's06':[0.25,1,0.25,0.25,0.25,0.25,0.25,0.25,1,0.5], 's07':[0.25,0.5,0.25,0.25,0.25,0.25,0.25,1,1,0.5],
+ 's06':[0.25,1,0.25,0.25,0.25,0.25,0.25,0.25,1,0.5], 's07':[0.25,0.5,0.25,0.25,0.25,0.25,0.25,0.25,1,1,0.5],
  's08':[0.25,0.25,0.25,0.25,0.25,0.25,1,1,0.5,0.25,0.25], 's09':[0.25,0.5,0.25,0.25,0.25,0.5,1,1,0.5],
  's10':[0.25,0.5,0.25,0.25,0.25,1,1,0.5,0.5], 's11':[0.25,0.5,0.25,0.25,0.25,1,0.25,1,0.75,0.25],
  's12':[1,0.25,0.25,0.25,0.25,0.25,0.25,0.5,1,0.5], 's13':[0.5,0.25,0.25,0.25,0.25,0.5,1.5],
@@ -46,9 +46,17 @@ def nb_html(h):
 # a write-frame blank keeps its punctuation (6.1)
 def gapkeep(h):
     return re.sub(r'<span class="gap"></span>([.,;:?!)])', r'<span class="gapk"><span class="gap"></span>\1</span>', h)
+# brief 02a item 4 (the teacher's remark): an equation on screen stays on one line or breaks only right after its arrow. Each equation in
+# the slide's HTML (terms of formulas, sub- and superscripts and coefficients joined by " + ", one " → ") becomes two no-wrap spans
+# (css.css .nw): the left side with its arrow, and the right side with the punctuation that follows it; the line may break only at the
+# space after the arrow (or before the equation, which may then start a line of its own). No word changes
+EQT = r'(?:\d*(?:[A-Za-z()]|<su[bp]>[^<>]*</su[bp]>)+)'
+EQRE = re.compile(rf'(?<!\w)(?<!</sub>)(?<!</sup>)({EQT}(?: \+ {EQT})*) → ({EQT}(?: \+ {EQT})*)([.,:;?!]?)')
+def eqwrap(h):
+    return EQRE.sub(lambda m: f'<span class="nw eql">{m.group(1)} →</span> <span class="nw eqr">{m.group(2)}{m.group(3)}</span>', h)
 def slide(sid, cls, title, sec, ref, body, notes, fr):
     per = '1' if int(sid[1:]) <= 13 else '2'
-    body = gapkeep(nb_html(body))
+    body = eqwrap(gapkeep(nb_html(body)))
     return f'''<section class="slide {cls}" id="{sid}" data-period="{per}" data-title="{title}" data-sec="{sec}" data-ref="{ref}">
   <h2>{title}</h2>
   <div class="body">
@@ -307,8 +315,9 @@ def scene_frames(p, sc, caps_notes, first_extra=None):
     return fr
 # 7 synthesis
 S.append(slide('s07','t-concept wide','Synthesis','Five types','Reading §6.2.1',f'''    {sim('s07-sim','rxnTypes','One hydrogen molecule and one chlorine molecule in 3D; their bonds break, the atoms regroup and two hydrogen chloride molecules form; then the ammonia equation.')}
-{scene_band('s07','b3','c2',[(f'One {H2} molecule and one {CL2} molecule.','start'),('Predict: how many different products will form?','predict'),('The H–H and Cl–Cl bonds break.','break'),
-  ('Each H atom moves to a Cl atom.','move'),('One product forms: two HCl molecules.','form')],[[mcap(MODEL)],[badge('s07-bd','sim')]],[[mcap(MODEL)],[badge('s07-bdc','sim')]])}
+{band('s07-row','b3',[(f's07-p{k}',t,lab) for k,(t,lab) in enumerate([(f'One {H2} molecule and one {CL2} molecule.','start'),('Predict: how many different products will form?','predict'),('The H–H and Cl–Cl bonds break.','break'),
+  ('Each H atom moves to a Cl atom.','move'),('One product forms: two HCl molecules.','form')])],[[mcap(MODEL)],[badge('s07-bd','sim')]])}
+{band('s07-rowm','c3 tight',[],[[mcap(MODEL)],[f'<p class="simcap lbl" id="s07-sol" data-label="model caption">{SOLC}</p>'],[capline('s07-cap')]])}
     <div class="sidecol col acc" id="s07-side">
       <div class="card" id="s07-mg" data-label="burning magnesium"><p class="tag">Burning magnesium</p><p>Burning magnesium is synthesis too: 2Mg + {O2} → 2MgO.</p>{badge('s07-mgb','mg','side')}</div>
 {card('s07-mgn','Magnesium nitride',f'In air, Mg also makes some {F("Mg3N2")}. Two elements, one compound.','magnesium nitride')}
@@ -318,15 +327,16 @@ S.append(slide('s07','t-concept wide','Synthesis','Five types','Reading §6.2.1'
     </div>''',
  'The reading\'s scene hcl (§6.2.1 Try it): H₂ + Cl₂ → 2HCl at the deck\'s scale (a hydrogen sphere 60 px across). ' + SAFEN['sim'] + ' '
  '"Schematic" (6.1\'s wording): the motion shows which atoms end up together, not the path they really take; real reactions involve vastly more particles. '
- + SAFEN['mg'] + ' The item bank\'s r3 (MgO and Mg₃N₂ both synthesis) is the two cards. The check is u62-s1. Misconception to listen for: "light means combustion".',
+ + SAFEN['mg'] + ' The burning magnesium frames show the 6.1 reading\'s scene mgo (2Mg + O₂ → 2MgO): the atoms first, then the two MgO formula units on the press, as in Lesson 6.1. The item bank\'s r3 (MgO and Mg₃N₂ both synthesis) is the two cards. The check is u62-s1. Misconception to listen for: "light means combustion".',
  scene_frames('s07', 'hcl', ['One H₂ molecule and one Cl₂ molecule. The badge: the reading gives no safety line for this reaction, so it is a simulation only. Read the model caption: the motion is schematic.',
    'Prediction: how many different products will form? Hands up for one, two or three. Count; do not judge.',
    'The H–H bond and the Cl–Cl bond break: each pair of atoms parts.','Each H atom moves to a Cl atom.',
    'One product forms: two HCl molecules. The tally: H 2 | 2, Cl 2 | 2. Two reactants, one product: synthesis. The prediction\'s answer: one product.']) +
- [dict(hide='s07-row',show=['s07-rowc','s07-side','s07-mg'],note='Burning magnesium is synthesis too: 2Mg + O₂ → 2MgO. The badge: a teacher demonstration only; do not stare at the light. ' + SAFEN['mg']),
+ [dict(hide='s07-row',show=['s07-rowm','s07-side','s07-mg'],stage='s07-sim:mgo/start',note='Burning magnesium is synthesis too: 2Mg + O₂ → 2MgO. Show the atoms of the card\'s reaction; the press regroups them. Two magnesium atoms and one O₂ molecule. The badge: a teacher demonstration only; do not stare at the light. ' + SAFEN['mg']),
+  dict(show=['s07-sol','s07-cap'],stage='s07-sim:mgo/form',label='form',note='Mg²⁺ and O²⁻ ions, 211 pm apart as in the MgO crystal, make two formula units of MgO. The tally: Mg 2 | 2, O 2 | 2. Two reactants, one product: synthesis. Read the captions: ions are drawn the size of their atoms; atom colors show the element, not the charge (the badges show the charges).'),
   dict(show='s07-mgn',note='In air, magnesium also makes some magnesium nitride, Mg₃N₂. Two elements combine into one compound: synthesis again.'),
   dict(show='s07-rule',note='Students copy the rule card: synthesis, two or more reactants make one product (A + B → AB).'),
-  dict(hide=['s07-rowc','s07-mg','s07-mgn'],show='s07-check',stage='s07-sim:s1/eq',note='Hands up for A, B or C. The animation shows the ammonia equation alone; no labels.'),
+  dict(hide=['s07-rowm','s07-mg','s07-mgn'],show='s07-check',stage='s07-sim:s1/eq',note='Hands up for A, B or C. The animation shows the ammonia equation alone; no labels.'),
   dict(show='s07-ans',stage='s07-sim:s1/ans',cls={'s07-a':'right','s07-check':'done'},note=ans_note('A','two reactants combine into one product: "2 reactants", "1 product".',[('B','decomposition','decomposition has one reactant; this one has two.'),('C','single replacement','no element takes another\'s place; two elements combine.')]))]))
 # 8 decomposition
 S.append(slide('s08','t-concept wide','Decomposition','Five types','Reading §6.2.1',f'''    {sim('s08-sim','rxnTypes','Two hydrogen peroxide molecules in 3D; bonds break, the atoms regroup and two water molecules and one oxygen molecule form; then the limestone equation.')}
@@ -487,7 +497,7 @@ S.append(slide('s14','t-turn two','Warm-up','Warm-up','Reading §6.2.1',f'''    
   dict(show='s14-a3',note='Ag⁺ and Na⁺ trade partners: Ag⁺ ends with Cl⁻, Na⁺ with NO₃⁻.')]))
 # ---------- 15 balancing each type (wide; the rule first)
 ORDER = ['Write correct formulas. Never change them.','Balance elements other than H and O.','Balance H.','Balance O last.','Use the smallest whole numbers. Count again.']
-ordl = ''.join(f'<li><span class="k">{k+1}</span><span>{t}</span></li>' for k, t in enumerate(ORDER))
+ordl = ''.join(f'<li><span class="k">{k+1}.</span><span>{t}</span></li>' for k, t in enumerate(ORDER))   # the item numbers with a dot (brief 02a item 6)
 S.append(slide('s15','t-concept wide','Balancing each type','Balancing','Reading §6.2.2',f'''{cover('s15-rc',f'<div class="card rule reg ordc"><p class="tag">Rule: the fixed order</p><ol class="steps ord">{ordl}</ol></div>','the fixed order')}
     {sim('s15-sim','balBench','The balancing bench: the propane equation as term boxes with its tally under it; coefficients change one at a time; then ethanol.')}
 {band('s15-row','b2',[('s15-p0',f'Propane burns: C<sub>3</sub>H<sub>8</sub> + {O2} → {CO2} + {H2O}.','propane'),('s15-p1','Predict: which element do we balance first?','predict'),

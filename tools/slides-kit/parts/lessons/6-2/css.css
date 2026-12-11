@@ -14,6 +14,10 @@
 .t-concept.wide .ptrow.c1{height:56px}.t-concept.wide .ptrow.c2{height:96px}.t-concept.wide .ptrow.c3{height:140px}.t-concept.wide .ptrow.c4{height:186px}
 .t-concept.wide>.body:has(>.ptrow.c1.on)>.sidecol{bottom:64px}.t-concept.wide>.body:has(>.ptrow.c2.on)>.sidecol{bottom:104px}
 .t-concept.wide>.body:has(>.ptrow.c3.on)>.sidecol{bottom:148px}.t-concept.wide>.body:has(>.ptrow.c4.on)>.sidecol{bottom:194px}
+/* slide 7's burning magnesium band (brief 02a item 2): three one-line captions at line-height 1.1, so the side column keeps the
+   burning magnesium card whole, with its badge, beside the magnesium nitride card (as on the frame before 02a) */
+.t-concept.wide .ptrow.c3.tight{height:118px}.t-concept.wide .ptrow.c3.tight .srow{min-height:0}.t-concept.wide .ptrow.c3.tight .simcap{line-height:1.1}
+.t-concept.wide>.body:has(>.ptrow.c3.tight.on)>.sidecol{bottom:126px}
 .t-concept.wide>.body:has(>.ptrow.b1.on)>.sidecol{bottom:92px}
 .ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
 .ptrow.rows>.stack{height:auto;justify-items:center}
@@ -98,6 +102,9 @@
 /* checks in an accumulating column (css-61) */
 .acc .check .opts.col1 .opt{font-size:40px}.acc .check .q{font-size:40px}
 .acc>.card.check{padding-left:22px;padding-right:22px}.acc .check .opts:not(.col1) .opt{font-size:36px}
+/* slides 6 and 8: the check's equation keeps each side whole (brief 02a item 4), so its question takes three lines; the option
+   rows lose 2 px of padding above and below so the card stays inside the side column (sizes unchanged) */
+#s06-check .opts.col1 .opt,#s08-check .opts.col1 .opt{padding-top:2px;padding-bottom:2px}
 /* slide 13: the summary table fills its row (one row per type, each a zoom unit); the thread line and the write step below (css-61) */
 .t-summary.tfill>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
 .tbl.sum td{font-size:40px;line-height:1.15;padding:8px 22px}.tbl.sum th{font-size:36px}.tbl.sum td:first-child{width:30%}.tbl.sum td:nth-child(2){width:30%}
@@ -131,3 +138,5 @@
 #s03-dq.on{display:flex}
 /* slide 18: the weld's host lies over the scene's host (one picture area; one of them shows at a time) */
 #s18-weld{position:absolute;inset:0}
+/* an equation in a word-bank chip (slide 22) keeps its no-wrap sides (brief 02a item 4) without chip styling of its own */
+.bank>span>.nw{font-size:inherit;padding:0;border:0;border-radius:0;background:none}

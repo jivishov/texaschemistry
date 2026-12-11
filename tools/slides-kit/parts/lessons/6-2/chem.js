@@ -70,7 +70,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   for(const {x,v} of placed){const rows=F.STAGES.filter(([sim,st])=>sim===v.sim&&st===v.stage);rows.forEach(([,,fn])=>{const [n,pass,i]=fn(v.meta);ok(`slide ${x.s+1} frame ${x.f}: ${n}`,pass,i)});
     if(!rows.length)ok(`slide ${x.s+1}: ${v.sim} ${v.stage} is a stage of section 4`,false)}
   const unplaced=F.STAGES.filter(([sim,st])=>!placed.some(p=>p.v.sim===sim&&p.v.stage===st)).map(([sim,st])=>sim+' '+st);
-  ok(`placed stages: ${placed.length} instances of ${new Set(placed.map(p=>p.v.sim+' '+p.v.stage)).size} of the ${F.STAGES.length} stages of section 4 (ethanol/skeleton on slides 15 and 19); not placed: ${unplaced.join(', ')||'none'}`,!unplaced.length&&F.STAGES.length===81,unplaced);
+  ok(`placed stages: ${placed.length} instances of ${new Set(placed.map(p=>p.v.sim+' '+p.v.stage)).size} of the ${F.STAGES.length} stages of section 4 (ethanol/skeleton on slides 15 and 19); not placed: ${unplaced.join(', ')||'none'}`,!unplaced.length&&F.STAGES.length===83,unplaced);
   /* 3. the scenes over the deck: floors, waters, one scale per scene, the CO model */
   const low=scenesAt.filter(q=>F.floorFails(q.scene,q.k,q.shares).length).map(q=>q.key+' '+JSON.stringify(F.floorFails(q.scene,q.k,q.shares)));
   const EXC=F.FLOOR_EXC.map(e=>{const at=scenesAt.filter(q=>q.scene===e.scene&&q.k===e.key).map(q=>(q.shares||[]).find(a=>a.atom===e.atom)).filter(Boolean);
@@ -90,10 +90,17 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   const BTT=BTW.filter(b=>b.scene==='thermite'),BTO=BTW.filter(b=>b.scene!=='thermite');
   ok(`every thermite charge badge on slide 18 (${BTT.length} badges on ${new Set(BTT.map(b=>b.at)).size} frames) sits between no two other spheres: every segment joining two spheres outside its particle passes ${F.BETWEEN_PAD} px or more outside its disc (smallest margin ${Math.min(...BTT.map(b=>b.margin))} px); other scenes, listed: ${BTO.filter(b=>!b.pass).map(b=>b.at+' '+b.id+' '+b.margin+' px ('+b.pair+')').join('; ')||'none between'}`,
     BTT.length>=20&&BTT.every(b=>b.pass&&b.margin!=null),BTT.filter(b=>!b.pass).map(b=>b.at+' '+b.id+': '+b.margin+' px from '+b.pair));
+  /* brief 02a items 2 and 3 (call 10 replaced): on every frame of halogen, silver and mgo each ionic compound reads as one unit (facts.js
+     unitCheck: the brief's pairs; each badge on top of its own ion, touching it; a unit's badges level within 2 px; the gap inside a unit
+     smaller than every gap to another particle, 12 px or more when dissolved, AgCl at 277 pm and MgO at 211 pm; 60 px between units at
+     start and form) */
+  const UQ=scenesAt.filter(q=>['halogen','silver','mgo'].includes(q.scene)).map(q=>{const b=F.unitCheck(q.sc,q.discs,q.scene,q.k);return {at:q.key,scene:q.scene,key:q.k,bad:b.slice(),units:b.units}});
+  ok(`each ionic compound reads as one unit on every frame of halogen, silver and mgo (${UQ.length} frames, ${[].concat(...UQ.map(u=>u.units||[])).length} units: ${['halogen','silver','mgo'].map(n=>n+' '+[...new Set(UQ.filter(u=>u.scene===n).map(u=>u.key))].join('/')).join('; ')}): the brief's pairs, each badge on top of its own ion and touching it, a unit's badges level (largest difference ${Math.max(0,...[].concat(...UQ.map(u=>(u.units||[]).map(x=>x.level||0))))} px), the gap inside a unit smaller than every gap to another particle, 60 px between units at start and form`,
+    UQ.length>=17&&['start','form'].every(k=>UQ.some(u=>u.scene==='mgo'&&u.key===k))&&['start','break','move','form'].every(k=>UQ.some(u=>u.scene==='halogen'&&u.key===k)&&UQ.some(u=>u.scene==='silver'&&u.key===k))&&UQ.every(u=>!u.bad.length),UQ.filter(u=>u.bad.length).map(u=>u.at+': '+u.bad.join('; ')));
   const WD=[].concat(...scenesAt.map(q=>(q.waters||[]).map(w=>({where:q.key,particle:w.particle.join(' '),dl:w.dl,da:w.da}))));
   ok(`every whole water on the deck mirrored about its bisector (2 px, 2°): ${WD.length} waters on ${new Set(WD.map(w=>w.where)).size} frames (largest ${Math.max(0,...WD.map(w=>w.dl))} px, ${Math.max(0,...WD.map(w=>w.da))}°)`,WD.length>=6&&WD.every(w=>w.dl<=2&&w.da<=2),WD.filter(w=>w.dl>2||w.da>2));
   const co=placed.find(p=>p.v.stage==='co/answer'),COM=co&&co.v.meta.co&&co.v.meta.co.model;
-  const SC=['hcl','h2o2','methane','halogen','silver','thermite'].map(n=>{const q=scenesAt.filter(r=>r.scene===n);const want=F.sceneWant(n);
+  const SC=['hcl','h2o2','methane','halogen','silver','thermite','mgo'].map(n=>{const q=scenesAt.filter(r=>r.scene===n);const want=F.sceneWant(n);
     return {scene:n,scales:[...new Set(q.map(r=>r.scale))],frames:q.length,smallest:Math.min(...[].concat(...q.map(r=>r.px))),floor:Math.round(60/(2*Math.min(...Object.values(want.atoms).map(a=>Math.min(a.pm0,a.pm3||a.pm0))))*1000)/1000}});
   ok(`one scale per scene on every frame: ${SC.map(s=>s.scene+' '+s.scales.join('/')+' ('+s.frames+' frames, smallest sphere '+s.smallest+' px, floor '+s.floor+')').join('; ')}; the CO model at ${COM&&COM.scale}`,
     SC.every(s=>s.frames>0&&s.scales.length===1&&s.scales[0]===F.SCN[s.scene].k&&s.smallest>=60&&s.scales[0]>=s.floor-1e-9&&(['hcl','h2o2','methane'].includes(s.scene)?s.scales[0]===F.K3:s.scales[0]<F.K3))&&COM&&COM.scale===F.K3,SC);
@@ -232,14 +239,14 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
       c.querySelectorAll('.gap').forEach(g=>g.replaceWith('____'));c.querySelectorAll('.gapk').forEach(g=>g.replaceWith(g.textContent));c.querySelectorAll('sub').forEach(s=>s.replaceWith(s.textContent.replace(/\d/g,d=>sub[d])));
       c.querySelectorAll('sup').forEach(s=>s.replaceWith(s.textContent.replace(/\d/g,d=>sup[d]).replace('+','⁺').replace('−','⁻')));return c.textContent.replace(/[\s ]+/g,' ').trim()};
     const all=(q,d)=>[...document.querySelectorAll(q)].map(e=>X(e,d)),one=(q,d)=>X(document.querySelector(q),d);
-    return {s13h:all('#s13-tbl th'),s13:[...document.querySelectorAll('#s13-tbl tbody tr')].map(r=>[...r.querySelectorAll('td')].map(td=>X(td))),thread:one('#s13-thread'),s13f:all('#s13-w .frames li'),s13b:all('#s13-w .bank span'),
+    return {s13h:all('#s13-tbl th'),s13:[...document.querySelectorAll('#s13-tbl tbody tr')].map(r=>[...r.querySelectorAll('td')].map(td=>X(td))),thread:one('#s13-thread'),s13f:all('#s13-w .frames li'),s13b:all('#s13-w .bank>span'),
       s14p:one('#s14 .qrow .card'),s14q:all('#s14-tbl tbody td:first-child'),s14a:all('#s14-tbl tbody td:last-child'),
       s19steps:[...document.querySelectorAll('#s19-steps .steps li')].map(li=>[X(li.querySelector('.k')),X(li.querySelector('span:last-child'))]),s19i:[one('#s19-i .tag'),one('#s19-i>p:not(.tag)'),...all('#s19-i .isteps li')],
       s19w:[one('#s19-w .tag'),one('#s19-w p:not(.tag)'),one('#s19-w2 .tag'),one('#s19-w2 p:not(.tag)')],s19q:all('#s19-yd .yq'),s19a:all('#s19-yd .ya'),s19yq:one('#s19-yq .card'),
-      cp:['s21','s22','s23'].map(p=>({prompt:one('#'+p+' .card.prompt'),frames:all('#'+p+'-write .frames li'),bank:all('#'+p+'-write .bank span'),crit:all('#'+p+'-check .crit li'),sample:one('#'+p+'-sample p:not(.tag)'),
+      cp:['s21','s22','s23'].map(p=>({prompt:one('#'+p+' .card.prompt'),frames:all('#'+p+'-write .frames li'),bank:all('#'+p+'-write .bank>span'),crit:all('#'+p+'-check .crit li'),sample:one('#'+p+'-sample p:not(.tag)'),
         phases:[one('#'+p+'-read'),one('#'+p+'-think'),one('#'+p+'-talk')]})),
       pred:[1,2,3].map(i=>({letter:one('#s24-p'+i+' .opt.right b'),right:one('#s24-p'+i+' .opt.right span'),reason:one('#s24-p'+i+' .reason'),q:one('#s24-p'+i+' .q')})),hands:one('#s24 .handsup'),
-      dq24:one('#s24-B .dq p'),dq1:one('#s01 .dq p:not(.tag)')||one('#s01 .dq p'),dq3:one('#s03-dq p'),s24f:all('#s24-fr .frames li'),s24b:all('#s24-bank span, #s24-bank2 span'),s24c:all('#s24-check .crit li'),s24s:[one('#s24-sample p:not(.tag)'),one('#s24-sample2 p:not(.tag)')],
+      dq24:one('#s24-B .dq p'),dq1:one('#s01 .dq p:not(.tag)')||one('#s01 .dq p'),dq3:one('#s03-dq p'),s24f:all('#s24-fr .frames li'),s24b:all('#s24-bank>span, #s24-bank2>span'),s24c:all('#s24-check .crit li'),s24s:[one('#s24-sample p:not(.tag)'),one('#s24-sample2 p:not(.tag)')],
       rev:all('#s25 .rev'),t25:all('#s25 .rate li>span:first-child','b'),ican:all('#s05-ican li','b'),
       es:[...document.querySelectorAll('#s05 .wcard')].map(w=>[X(w.querySelector('.t'),'.es'),X(w.querySelector('.es')).replace(/^\(|\)$/g,''),X(w.querySelector('.m'))]),
       legend:all('#s05-leg>span'),m26:[...document.querySelectorAll('#s26 .mission')].map(m=>[X(m.querySelector('b')),X(m.querySelector('span'))]),n26:one('#s26 .card:not(.mission) p'),
@@ -295,10 +302,10 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
       ['combustion reaction',['fuel reacts with oxygen','heat and light']],['activity series',['metals, with hydrogen','how readily they replace']],['reactivity',['How readily a substance']],['displacement reaction',['more reactive element','less reactive element']]].every(([t,ws])=>gl[t]&&ws.every(w=>gl[t].d.includes(w))),COG.map(([t])=>t+': '+(gl[t]&&gl[t].es)));
   ok('slide 5 the Unit 6 legend: exactly four entries, "particles (number)", "+ cation", "− anion", "atom (CPK color = element)", word for word as 6.1\'s',T.legend.join('|')==='#particles (number)|+cation|−anion|Oatom (CPK color = element)',T.legend);
   /* 11. the caption of B6 on exactly the frames that draw ions: the rxnTypes scenes halogen, silver and thermite (slides 9, 10, 18) */
-  const ionFrame=x=>x.hosts.some(h=>h.shown&&h.sim==='rxnTypes'&&/^(halogen|silver|thermite)\/(start|break|move|form)$/.test(h.stage||''));
+  const ionFrame=x=>x.hosts.some(h=>h.shown&&h.sim==='rxnTypes'&&/^(halogen|silver|thermite)\/(start|break|move|form)$|^mgo\/form$/.test(h.stage||''));
   const CAPF=FR.map(x=>({k:x.sid+' f'+x.f,need:ionFrame(x),n:x.caps.length,px:x.caps.map(c=>c.px),inCanvas:x.caps.some(c=>c.inCanvas)}));
   const capBad=CAPF.filter(c=>c.need?!(c.n===1&&c.px.every(p=>p>=34)&&!c.inCanvas):c.n>0);
-  ok(`B6: "Atom colors show the element, not the charge." outside the canvas, 34 px or more, once on exactly the ${CAPF.filter(c=>c.need).length} frames that draw ions (the scene frames of slide 9 halogen, slide 10 silver and slide 18 thermite; their check frames show equations alone, brief 01a), on no other`,
+  ok(`B6: "Atom colors show the element, not the charge." outside the canvas, 34 px or more, once on exactly the ${CAPF.filter(c=>c.need).length} frames that draw ions (slide 7's mgo/form frames, brief 02a; the scene frames of slide 9 halogen, slide 10 silver and slide 18 thermite; their check frames show equations alone, brief 01a), on no other`,
     !capBad.length&&['s09','s10','s18'].every(s=>CAPF.some(c=>c.need&&c.k.startsWith(s))),capBad);
   /* 12. the safety badges of B7 on exactly their frames (DOM badges, or drawn on the canvas by railWeld and metalSwap), and no other */
   const SB={mg:'Teacher demonstration only: do not stare at the light.',fuel:'Fuels burn only in a lab burner or a teacher demonstration.',na:'Teacher demonstration only.',therm:'Thermite is never done by students: a simulation or a video.',
@@ -307,7 +314,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     if(/^(silver|thermite)\/eqs$|^silver\/solid$|^co\/subject$/.test(st))return [];if(st==='co/answer')return ['co'];
     if(/^(hcl|h2o2|halogen)\//.test(st))return ['sim'];if(/^silver\//.test(st))return ['agno3'];if(/^methane\//.test(st))return ['fuel'];if(/^sodium\//.test(st))return ['na'];
     if(/^(thermite|cuo)\//.test(st))return ['therm'];if(/^(propane|ethanol)\//.test(st))return ['fuel'];return []};
-  const BV=FR.map(x=>{const w=new Set();x.hosts.filter(h=>h.shown).forEach(h=>byStage(h.sim,h.stage).forEach(k=>w.add(k)));if(x.sid==='s03')w.add('therm');if(x.sid==='s07'&&(x.f===5||x.f===6))w.add('mg');
+  const BV=FR.map(x=>{const w=new Set();x.hosts.filter(h=>h.shown).forEach(h=>byStage(h.sim,h.stage).forEach(k=>w.add(k)));if(x.sid==='s03')w.add('therm');if(x.sid==='s07'&&x.f>=5&&x.f<=7)w.add('mg');
     if(x.sid==='s19'&&x.f>=6)['fuel'].forEach(k=>w.delete(k));
     const canvas=[].concat(...x.hosts.filter(h=>h.shown).map(h=>h.texts)).filter(t=>Object.values(SB).includes(t));
     const got=x.badges.map(b=>b.t).concat(canvas).map(t=>Object.keys(SB).find(k=>SB[k]===t)||'? '+t);
@@ -346,6 +353,24 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   const RAW=fs.readFileSync(L.DECK,'utf8'),U5=[...RAW.matchAll(/unit\s*5/gi)].length;
   ok(`no "mol", "mole(s)", "molar", "mass", "g/mol", "gram(s)", "g" as a unit or "Unit 5" (case ignored) in the slides' text and feedback (${DT.length} slides), the canvas texts and zoom units of every frame (${canvasT.length}), the aria labels, the titles, the data labels, the notes or the run-sheet (${MT.runsheet.length} characters); no "Unit 5" anywhere in the built file`,
     Object.values(hits).every(v=>!v.length)&&!U5&&MT.runsheet.length>1000,hits);
+  /* brief 02a item 4: every equation students see is on one line, or broken once, right after its arrow. HTML: gen_slides.py wraps each
+     side in a no-wrap span (.eql ends with the arrow, .eqr); on every frame, in both themes, at the default size, every shown side renders
+     on one line box and no shown arrow stands outside an .eql. Canvas: every drawn line with an arrow holds it inside or at its end; no
+     drawn line starts with an arrow or a "+", or ends with a "+" (the painters split only after the arrow) */
+  const EQW={};for(const theme of ['light','dark']){const o=await L.open({theme,browser});
+    EQW[theme]=await o.page.evaluate(()=>{const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';const out={frames:0,sides:0,two:0,bad:[]};
+      /* line boxes: the side's fragments (an inline side splits around an inline-block blank) merged where they share a vertical band */
+      const lines=e=>{const R=[...e.getClientRects()].filter(r=>r.width>0||r.height>0).sort((a,b)=>a.top-b.top),L=[];R.forEach(r=>{const l=L.find(q=>r.top<q.b-2&&r.bottom>q.t+2);if(l){l.t=Math.min(l.t,r.top);l.b=Math.max(l.b,r.bottom)}else L.push({t:r.top,b:r.bottom})});return L.length};
+      Deck.slides.forEach((S,s)=>S.frames.forEach((fr,f)=>{Deck.go(s,f);out.frames++;const at=S.id+' f'+f;
+        S.el.querySelectorAll('.eql,.eqr').forEach(e=>{if(!vis(e))return;out.sides++;const n=lines(e);if(n!==1)out.bad.push(at+' '+e.className+' "'+e.textContent+'" on '+n+' lines')});
+        S.el.querySelectorAll('.eql').forEach(e=>{const r=e.nextElementSibling;if(!vis(e)||!r||!r.classList.contains('eqr'))return;if(r.getBoundingClientRect().top>e.getBoundingClientRect().bottom-2)out.two++});
+        const w=document.createTreeWalker(S.el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const p=n.parentElement;if(!n.textContent.includes('→')||p.closest('svg,script,.notes,canvas'))continue;if(!vis(p))continue;
+          if(!p.closest('.eql'))out.bad.push(at+' an arrow outside a no-wrap side: "'+n.textContent.trim().slice(0,60)+'"')}}));
+      return out});await o.page.close()}
+  const EQC=[];FR.forEach(x=>x.hosts.filter(h=>h.shown).forEach(h=>(h.texts||[]).forEach(t=>{if(/→| \+ /.test(t))EQC.push({at:x.sid+' f'+x.f+' '+h.id,t})})));
+  const EQCB=EQC.filter(c=>/^\s*(→|\+ )/.test(c.t)||/ \+\s*$/.test(c.t));   // a charge badge ("2+") is no equation line
+  ok(`every equation on one line or broken once, right after its arrow: the HTML sides in no-wrap spans on every frame in both themes at 1920 × 1080 (${['light','dark'].map(t=>t+' '+EQW[t].frames+' frames, '+EQW[t].sides+' sides shown, '+EQW[t].two+' broken after the arrow').join('; ')}); the canvas lines with an arrow or a " + " (${EQC.length}, ${EQC.filter(c=>/→$/.test(c.t.trim())).length} ending at the arrow) never start with either or end with a "+" (brief 02a item 4)`,
+    ['light','dark'].every(t=>EQW[t].frames===FR.length&&EQW[t].sides>=100&&!EQW[t].bad.length)&&!EQCB.length,{light:EQW.light.bad,dark:EQW.dark.bad,canvas:EQCB});
   /* 15. ids, hosts, periods, checks, timers, ellipsis */
   ok('slides s01 to s26, hosts s<NN>-sim (and slide 18\'s weld drawing s18-weld over its scene)',eq(T.ids,Array.from({length:26},(_,i)=>'s'+String(i+1).padStart(2,'0')))&&T.hosts.every(h=>/^s\d\d-sim$/.test(h)||h==='s18-weld'),T.hosts);
   ok('eleven checks on slides 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18',T.checks.join()==='6,7,8,9,10,11,12,15,16,17,18',T.checks);
@@ -358,7 +383,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     Object.entries(TW).every(([sid,ss])=>eq(TM.filter(x=>x.at.startsWith(sid+' ')).map(x=>x.s),ss))&&TM.length===Object.values(TW).flat().length&&slots.every(Boolean)&&TM.every(x=>x.t*60>=x.s-1e-9),TM);
   ok('no ellipsis character in any student-facing text or feedback line, or on any canvas',!T.ell.length&&!canvasT.some(x=>/…/.test(x.t)),T.ell);
   ok('no console errors',!errors.length,errors);
-  L.save('chem62-deck.json',{res,badgeGaps:BGD,between:BTW,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size,gap:q.gap,minDisc:q.minDisc,minInk:q.minInk})),scales:SC,floorExc:EXC,waters:WD,typed:TY,canvasTypes:CT,claims:CL,equations:EQS,badges:BV,captions:CAPF});
+  L.save('chem62-deck.json',{res,eqLines:{html:EQW,canvas:EQC},badgeGaps:BGD,between:BTW,units:UQ,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size,gap:q.gap,minDisc:q.minDisc,minInk:q.minInk})),scales:SC,floorExc:EXC,waters:WD,typed:TY,canvasTypes:CT,claims:CL,equations:EQS,badges:BV,captions:CAPF});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem62 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();

@@ -1,5 +1,5 @@
 # Writes scratch.html: the Lesson 6.2 animation bench, one scratch slide per stage of every animation (plan section 4, in its order;
-# 81 stages). Each slide holds one host in the template and the rooms the deck gives that stage (the hook; the launch; a wide concept
+# 83 stages). Each slide holds one host in the template and the rooms the deck gives that stage (the hook; the launch; a wide concept
 # slide with its band, its band and side column, or its side column alone; t-example w58), a label naming the animation and the stage,
 # and sets the stage on frame 0; a stage the deck shows in more than one room gets one frame per room (frame 0 the first), and a room
 # of another template gets its own scratch slide right after.
@@ -10,7 +10,7 @@ ORDER = [
     ('partners', ['hook/two', 'hook/join', 'hook/split', 'hook/cut0', 'hook/cutin', 'hook/couples', 'hook/swap', 'pattern/synth',
                   'pattern/decomp', 'pattern/single', 'pattern/double', 'pattern/comb', 'pattern/quiz', 'pattern/quizans']),
     ('railWeld', ['gap', 'clamp', 'pour', 'trim']),
-    ('rxnTypes', ['hcl/start', 'hcl/break', 'hcl/move', 'hcl/form', 's1/eq', 's1/ans', 'h2o2/start', 'h2o2/break', 'h2o2/move', 'h2o2/form',
+    ('rxnTypes', ['hcl/start', 'hcl/break', 'hcl/move', 'hcl/form', 'mgo/start', 'mgo/form', 's1/eq', 's1/ans', 'h2o2/start', 'h2o2/break', 'h2o2/move', 'h2o2/form',
                   'lime/eq', 'lime/tally', 'halogen/start', 'halogen/break', 'halogen/move', 'halogen/form', 'sodium/eq', 'sodium/ans',
                   'silver/start', 'silver/break', 'silver/move', 'silver/form', 'silver/eqs', 'silver/solid', 'methane/start', 'methane/break',
                   'methane/move', 'methane/form', 'co/subject', 'co/answer', 'thermite/start', 'thermite/move', 'thermite/form',
@@ -21,10 +21,10 @@ ORDER = [
                   'cuo/balanced', 'kclo3/skeleton', 'kclo3/balanced']),
     ('metalSwap', ['zn/start', 'zn/after', 'cu/start', 'cu/after']),
 ]
-assert sum(len(s) for _, s in ORDER) == 81
+assert sum(len(s) for _, s in ORDER) == 83
 # the deck's rooms per stage (gen_slides.py, report 01): hook; launch (slide 3); bN = wide slide over a band of class bN (caption, model
 # captions, status rows), side column hidden; b1s = the side column over a one-row band; cN = the side column over a band without its
-# caption row; lN = the full-height side column beside a band under the picture only (the check frames of slide 11);
+# caption row (c3t: slide 7's tight c3 band, brief 02a); lN = the full-height side column beside a band under the picture only (the check frames of slide 11);
 # side = the side column alone; ex = t-example w58 (slide 19)
 def rooms(typ, st):
     if typ == 'partners':
@@ -38,6 +38,8 @@ def rooms(typ, st):
         # one-caption band l1 (the model caption where the fuels badge stood)
         if st in ('silver/eqs', 'silver/solid', 'thermite/eqs'): return ['side']
         if sc == 'co': return ['l1']
+        # brief 02a item 2: slide 7's burning magnesium frames, the side column over the tight three-row band (css.css c3 tight)
+        if sc == 'mgo': return ['c3t']
         b = {'hcl': 'b3', 'h2o2': 'b3', 'methane': 'b3', 'halogen': 'b4', 'silver': 'b5', 'thermite': 'b5'}[sc]
         c = {'b3': 'c2', 'b4': 'c3', 'b5': 'c4'}[b]
         return [b, c] if k == 'form' else [b]
@@ -55,12 +57,12 @@ def rooms(typ, st):
 ICON = '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="currentColor" stroke-width="3"/><path d="M17 9v10M17 23v2" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>'
 # the hook's and the launch's band lines are 56 px; the deck's predictions there take two lines, so the bench band has two
 TWO = 'a second line, as the deck\'s longest lines take'
-NROW = {'b1': 0, 'b2': 1, 'b3': 2, 'b4': 3, 'b5': 4, 'c1': 1, 'c2': 2, 'c3': 3, 'c4': 4, 'l1': 2, 'l3': 3}
+NROW = {'b1': 0, 'b2': 1, 'b3': 2, 'b4': 3, 'b5': 4, 'c1': 1, 'c2': 2, 'c3': 3, 'c4': 4, 'l1': 2, 'l3': 3, 'c3t': 3}
 
 def band(sid, cls, label):
     cap = f'<div class="stack"><p class="caprow" data-zoom="none">{label}</p></div>' if cls[0] == 'b' else ''
     extra = ''.join(f'<p class="simcap" data-zoom="none">Bench band row {i + 1}</p>' for i in range(NROW[cls]))
-    return f'<div class="ptrow rows {cls}" id="{sid}-{cls}">{cap}{extra}</div>'
+    return f'<div class="ptrow rows {"c3 tight" if cls == "c3t" else cls}" id="{sid}-{cls}">{cap}{extra}</div>'
 
 out = ['<main id="stage">\n<div id="prog"><i></i></div>\n']
 n = 0
