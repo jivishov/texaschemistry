@@ -187,13 +187,17 @@ video." stays under the drawing on every stage.
 
 **Slide 7: burning magnesium** (brief 02a item 2). The card "Burning magnesium is synthesis too: 2Mg + O₂ → 2MgO." (frame 5) cuts the
 picture to `mgo/start` with the 6.1 reading's caption "Two magnesium atoms and one O₂ molecule." (on the canvas, 36 px, under the
-scene); the next press (frame 6, new) regroups to `mgo/form`, captioned "Mg²⁺ and O²⁻ ions, 211 pm apart as in the MgO crystal, make two
-formula units of MgO.", with `SOLID_CAP` and "Atom colors show the element, not the charge." in the band. The hcl scene's "Simulation only." leaves with the hcl picture
+scene); the next press (frame 6, new) regroups to `mgo/form`, captioned "Mg²⁺ and O²⁻ ions, 211 pm apart, make two formula units of
+MgO." (13 words: the 6.1 reading's 17-word line cut to the register, brief 02b item 2; `facts.js` `MGO_FORM_CUT` is derived from the
+reading's `RX.mgo` say[3] and asserted; the band's `SOLID_CAP` carries the crystal; frame 6's note keeps the reading's full line), with `SOLID_CAP` and "Atom colors show the element, not the charge." in the band. The hcl scene's "Simulation only." leaves with the hcl picture
 (the mgo picture is the card's reaction, whose badge is the teacher demonstration line). The form picture stays on the
 magnesium nitride card (frame 7) and the rule card (frame 8); the check (9) and answer (10) show the ammonia equation as before. The
-band is `c3 tight` (`css-62`: three one-line captions at line-height 1.1, 118 px), so the side column keeps the burning magnesium card
-whole, with its badge "Teacher demonstration only: do not stare at the light.", beside the magnesium nitride card (frames 5 to 7, once
-per frame). The notes of frame 5 add "Show the atoms of the card's reaction; the press regroups them."; the slide's minutes are 4.75.
+band is `c3 tight` (`css-62`: three one-line captions at line-height 1.1, 118 px). The badge "Teacher demonstration only: do not stare
+at the light." shows on every frame of the `mgo` scene, frames 5 to 8, once per frame (brief 02b item 1): when the side column compacts
+the burning magnesium card to its tag line (frame 8, with the rule card; and frame 7 when it is reached by a press with motion on,
+because the runtime's layout pass measures while the entering card still carries `fadeUp`'s 18 px offset), a lesson CSS rule
+(`.acc>#s07-mg.cmp>#s07-mgb`) keeps the badge under the tag. `chem.js` B7 asks for it on every `mgo` frame, and a second B7 check
+reaches frames 5 to 8 by PageDown at the walk's conditions (1920 × 1080, F5, motion on, 1100 ms and 3 s) in both themes. The notes of frame 5 add "Show the atoms of the card's reaction; the press regroups them."; the slide's minutes are 4.75.
 
 **Unit 6 color code as 6.2 uses it** (plan section 3; `docs/handoff-6-1.md` has the full code). The legend on slide 5 prints the four
 entries 6.2 uses, word for word as 6.1's: "particles (number)", "+ cation", "− anion", "atom (CPK color = element)" (call 9; "grams
@@ -254,7 +258,10 @@ limitations also apply):
 - The methane start view shows its two back H at 0.766 and 0.769 of their discs, named in `FLOOR_EXC` at 0.76 (call 6, the S4 view with
   no H over the C face, by the orchestrator's ruling on brief 02a item 5).
 - Slides 12 and 17 show three plan cards as band captions under the picture (the sorter and the beakers keep the full width until the
-  check); slide 6's frame labels are "pattern 1" to "pattern 5" so the footer cue does not name the check's answer; "Predict:" leads
+  check); slide 6's frame labels are "pattern 1" to "pattern 5" so the footer cue does not name the check's answer; while a prediction
+  is open the cue names the step, never the outcome (RULES 2, brief 02b item 3): slide 2's "cut in", slide 12's "no" and "yes", slide 15's
+  "C" and slide 16's "Al" are now "answer", "questions 1 to 3", "question 4", "answer" and "answer", and `chem.js` checks the cues of all
+  13 predictions from the prompt's frame to the frame before its answer; "Predict:" leads
   the predict captions as in 6.1, except slide 17 frame 0 and slide 18 frame 1, where it would wrap the line.
 - Slide 17 frames 0 to 2 show one beaker (its ink spans 51 to 56% of the panel); slide 18's check frames keep the collapsed "✓ Rule" card.
 - The model and ion captions are HTML labels (`.lbl`), so the readability audit leaves them out of the 35-word prose budget as it left

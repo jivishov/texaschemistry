@@ -181,6 +181,19 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     const v=R[pf]||{text:'',hosts:[]},hay=[v.text.replace(PT[p],'')].concat(...v.hosts.filter(h=>h.shown).map(h=>h.texts.concat(h.labels))).join(' | '),hit=forb.filter(w=>hay.includes(w));
     ok(`slide ${sn(sid)}: the prediction "${PT[p]}" (frame ${pf}) comes before ${st} (frame ${sf}); its frame shows ${pf>=0?(hs(v).shown?hs(v).stage:'no animation'):'?'} and none of ${forb.map(w=>'"'+w+'"').join(', ')} outside the prompt`,
       pf>=0&&sf>pf&&hs(v).stage!==st&&/\?$/.test(PT[p])&&!hit.length,{frames:R.map(r=>r.f+':'+(hs(r).stage||'-')),hit})}
+  /* brief 02b item 3 (RULES 2: the footer cue never leaks an answer): while a prediction is open, from its prompt's frame to the frame
+     before its answer, the cue (the next frame's label) names no outcome; the labels name the step ("answer", "questions 1 to 3",
+     "question 4"). Each row: the slide, the prompt, the answer's first block, the outcome words no cue may hold (the cue without "Next ▶ ") */
+  const CP=[['s02','s02-l3','s02-l4',/cut|\bC\b/],['s02','s02-l5','s02-l6',/\bD\b|dance|with/],['s07','s07-p1','s07-p4',/one product|HCl|\b2\b/i],
+    ['s08','s08-p1','s08-p4',/two products|H₂O|O₂|water|oxygen/i],['s09','s09-p1','s09-p4',/Br₂|\bBr\b|bromine|pair/],['s10','s10-p1','s10-p4',/AgCl|solid/i],
+    ['s11','s11-p1','s11-p4',/CO₂|H₂O|water|carbon dioxide/i],['s12','s12-p1','s12-p3',/\byes\b|\bno\b|single/i],['s15','s15-p1','s15-p2',/^(C|H|O)$|carbon/i],
+    ['s16','s16-p1','s16-p2',/^(Al|Fe|O)$|alumin/i],['s17','s17-p0','s17-p1',/coat|copper|replace|fade/i],['s17','s17-p3','s17-p4',/nothing|no change|coat|stays/i],
+    ['s18','s18-p1','s18-p2',/Al₂O₃|alumin|takes|replace|iron/i]];
+  const CPS=[],cueLeak=[];for(const [sid,p,a,rx] of CP){const R=slideFR(sid),inc=(r,id)=>[].concat(r.show||[]).includes(id),pf=R.findIndex(r=>inc(r,p)),af=R.findIndex(r=>inc(r,a));
+    if(pf<0||af<=pf){cueLeak.push(sid+' '+p+': prompt or answer frame missing');continue}
+    const cs=R.slice(pf,af).map(r=>({f:r.f,c:r.cue.replace(/^Next ▶ /,'')}));CPS.push(sid+' f'+pf+' to f'+(af-1)+' "'+cs.map(x=>x.c).join('", "')+'"');
+    cs.filter(x=>rx.test(x.c)).forEach(x=>cueLeak.push(sid+' f'+x.f+': "'+x.c+'"'))}
+  ok(`the footer cue names no outcome while a prediction is open (RULES 2, brief 02b item 3; ${CP.length} predictions, the prompt's frame to the frame before its answer): ${CPS.join('; ')}`,!cueLeak.length,cueLeak);
   /* 9. the checks: wording as plan section 5 prints it; letters; subjects and answers; nothing before the check shows its answer; cues */
   const CQ=await page.evaluate(()=>{const sub='₀₁₂₃₄₅₆₇₈₉',sup='⁰¹²³⁴⁵⁶⁷⁸⁹';const X=e=>{if(!e)return null;const c=e.cloneNode(true);c.querySelectorAll('sub').forEach(s=>s.replaceWith(s.textContent.replace(/\d/g,d=>sub[d])));
       c.querySelectorAll('sup').forEach(s=>s.replaceWith(s.textContent.replace(/\d/g,d=>sup[d]).replace('+','⁺').replace('−','⁻')));return c.textContent.replace(/[\s ]+/g,' ').trim()};
@@ -280,21 +293,21 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   CPX.forEach((x,i)=>{const c=T.cp[i],ph=c.phases;ok(`slide ${21+i} checkpoint ${i+1}: prompt, frames, bank, self-check and sample as plan section 5 prints them; the sample completes its own frames word for word${i===1?' (its third sentence the equation alone, the third frame\'s blank: plan revision 4); CH₄ + 2O₂ → CO₂ + 2H₂O balanced, lowest':''}${i===2?'; Ag below H₂ and Zn above it':''}`,
     c.prompt===x.prompt&&eq(c.frames,x.frames)&&eq(c.bank,x.bank)&&eq(c.crit,x.crit)&&c.sample===x.sample&&x.frames.map((fr,k)=>k===x.bare?x.fill[k][0]+'.':fill(fr,x.fill[k])).join(' ')===x.sample&&ph[1]==='Think alone. Do not talk yet.'&&ph[2]==='Tell your partner your answer. Then listen.'
     &&(i!==1||balanced('CH4 + 2O2 -> CO2 + 2H2O')&&lowest('CH4 + 2O2 -> CO2 + 2H2O'))&&(i!==2||!above('Ag','H2')&&above('Zn','H2')),c)});
-  ok('slide 24 the three predictions: B, C, A with plan section 5\'s reasons; each is slide 4\'s question and its option at that letter; "Hands up if you predicted this."; Q2 against the series (Cu below Zn)',
-    eq(T.pred.map(p=>[p.letter,p.right,p.reason]),[['B',"Aluminum taking iron's place",'No fuel burns in O₂. It is single replacement.'],['C','Nothing happens.','Copper is below zinc, so it cannot replace it.'],['A','Carbon dioxide and water','With enough O₂, C ends in CO₂ and H in H₂O.']])
+  ok('slide 24 the three predictions: B, C, A with plan section 5\'s reasons (answer 1 begins "In thermite,", brief 02b item 5); each is slide 4\'s question and its option at that letter; "Hands up if you predicted this."; Q2 against the series (Cu below Zn)',
+    eq(T.pred.map(p=>[p.letter,p.right,p.reason]),[['B',"Aluminum taking iron's place",'In thermite, no fuel burns in O₂. It is single replacement.'],['C','Nothing happens.','Copper is below zinc, so it cannot replace it.'],['A','Carbon dioxide and water','With enough O₂, C ends in CO₂ and H in H₂O.']])
     &&T.pred.every((p,i)=>{const q=CQ.find(c=>c.id==='s04-q'+(i+1));return q&&p.q===q.q&&p.right===q.opts['ABC'.indexOf(p.letter)]})&&T.hands==='Hands up if you predicted this.'&&!above('Cu','Zn')&&typeOf('Fe2O3 + 2Al -> Al2O3 + 2Fe')==='single replacement',T.pred);
   const DQ='How can the pattern of a reaction help you predict its products?';
   ok('slide 24 the exit ticket: the driving question on screen (as slides 1 and 3); the reading\'s three starters, the bank, the self-check; the sample completes the starters word for word and its equation is balanced',
     T.dq24===DQ&&T.dq1===DQ&&T.dq3===DQ&&eq(T.s24f,['The thermite reaction is a single replacement because ____.','Knowing the type helps me predict the products. For example, ____.','The activity series tells me ____. I balanced the equation by ____.'])
     &&eq(T.s24b,['synthesis','decomposition','single replacement','double replacement','combustion','activity series','coefficient','pattern'])&&eq(T.s24c,['aluminum replacing iron?','one product predicted from a type?','aluminum above iron?','coefficients only?'])
-    &&T.s24s.join(' ')===[fill(T.s24f[0],["aluminum takes iron's place"]),fill(T.s24f[1],['a fuel burning completely makes CO₂ and H₂O']),fill(T.s24f[2],['aluminum is above iron. So it can replace iron','changing only coefficients: Fe₂O₃ + 2Al → Al₂O₃ + 2Fe'])].join(' ')
+    &&T.s24s.join(' ')===[fill(T.s24f[0],["aluminum takes iron's place"]),fill(T.s24f[1],['C, H and O fuels burn completely to CO₂ and H₂O']),fill(T.s24f[2],['aluminum is above iron. So it can replace iron','changing only coefficients: Fe₂O₃ + 2Al → Al₂O₃ + 2Fe'])].join(' ')
     &&balanced('Fe2O3 + 2Al -> Al2O3 + 2Fe')&&above('Al','Fe'),{dq:[T.dq1,T.dq3,T.dq24],f:T.s24f,s:T.s24s});
   const ICAN=['sort a reaction into one of five types by its pattern.','write and balance an equation of each type.','use the activity series to predict a single replacement.'];
   ok('slide 5 the three "I can" lines and slide 25 the same three targets with the review lines "slides 6 to 12", "slides 15 and 16", "slides 17 and 18"',eq(T.ican,ICAN)&&eq(T.t25,ICAN)&&eq(T.rev,['Review: slides 6 to 12','Review: slides 15 and 16','Review: slides 17 and 18']),{ican:T.ican,t25:T.t25,rev:T.rev});
   ok('slide 26: the three mission cards and "Next: Lesson 6.3 sorts reactions a second way: by what moves between the reactants."',eq(T.m26,[['Balance them','one skeleton of each type'],['Name the type','6 cases'],['Will it react','5 cases']])&&T.n26==='Next: Lesson 6.3 sorts reactions a second way: by what moves between the reactants.',[T.m26,T.n26]);
   const COG=[['synthesis reaction','reacción de síntesis','two or more reactants make one product'],['decomposition reaction','reacción de descomposición','one reactant breaks into simpler products'],['single-replacement reaction','reacción de sustitución simple','an element takes the place of another in a compound'],
     ['double-replacement reaction','reacción de doble sustitución','two compounds trade their positive ions'],['combustion reaction','reacción de combustión','a fuel burns in oxygen and gives off heat and light'],['activity series','serie de actividad','metals and hydrogen, ranked by how well they replace others'],
-    ['reactivity','reactividad','how easily a substance reacts'],['displacement reaction','reacción de desplazamiento','Unit 3\'s word. A more reactive element takes the place of a less reactive one']];
+    ['reactivity','reactividad','how easily a substance reacts'],['displacement reaction','reacción de desplazamiento','Unit 3\'s word: a more reactive element takes a less reactive one\'s place']]   // brief 02b item 6;
   ok('slide 5 eight word cards: term, Spanish and meaning as plan section 5 prints them',eq(T.es,COG),T.es);
   const gl={};try{const r=fs.readFileSync(path.join(ROOT,'unit6/reading-6-2.html'),'utf8');for(const m2 of r.matchAll(/"([^"]+)":\{d:"([^"]*)",es:"([^"]+)"\}/g))gl[m2[1]]={d:m2[2],es:m2[3]}}catch(e){}
   ok('slide 5 the cognates match the reading\'s glossary (unit6/reading-6-2.html) exactly; each meaning\'s key words come from the glossary\'s definition',COG.every(([t,e])=>gl[t]&&gl[t].es===e)
@@ -312,9 +325,9 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     co:'No class activity makes CO.',agno3:'Silver nitrate stains skin: gloves and eye protection.',sim:'Simulation only.'};
   const byStage=(sim,st)=>{if(sim==='railWeld')return ['therm'];if(sim==='metalSwap')return ['sim'];if(!st)return [];
     if(/^(silver|thermite)\/eqs$|^silver\/solid$|^co\/subject$/.test(st))return [];if(st==='co/answer')return ['co'];
-    if(/^(hcl|h2o2|halogen)\//.test(st))return ['sim'];if(/^silver\//.test(st))return ['agno3'];if(/^methane\//.test(st))return ['fuel'];if(/^sodium\//.test(st))return ['na'];
+    if(/^mgo\//.test(st))return ['mg'];if(/^(hcl|h2o2|halogen)\//.test(st))return ['sim'];if(/^silver\//.test(st))return ['agno3'];if(/^methane\//.test(st))return ['fuel'];if(/^sodium\//.test(st))return ['na'];
     if(/^(thermite|cuo)\//.test(st))return ['therm'];if(/^(propane|ethanol)\//.test(st))return ['fuel'];return []};
-  const BV=FR.map(x=>{const w=new Set();x.hosts.filter(h=>h.shown).forEach(h=>byStage(h.sim,h.stage).forEach(k=>w.add(k)));if(x.sid==='s03')w.add('therm');if(x.sid==='s07'&&x.f>=5&&x.f<=7)w.add('mg');
+  const BV=FR.map(x=>{const w=new Set();x.hosts.filter(h=>h.shown).forEach(h=>byStage(h.sim,h.stage).forEach(k=>w.add(k)));if(x.sid==='s03')w.add('therm');   // burning magnesium: its badge on every frame that shows the mgo scene (s07 f5 to f8; brief 02b item 1)
     if(x.sid==='s19'&&x.f>=6)['fuel'].forEach(k=>w.delete(k));
     const canvas=[].concat(...x.hosts.filter(h=>h.shown).map(h=>h.texts)).filter(t=>Object.values(SB).includes(t));
     const got=x.badges.map(b=>b.t).concat(canvas).map(t=>Object.keys(SB).find(k=>SB[k]===t)||'? '+t);
@@ -322,6 +335,26 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   const Bbad=BV.filter(b=>!eq(b.want,b.got)||!b.style);
   ok(`B7: every frame shows exactly the badges of the reactions it shows (${BV.filter(b=>b.got.length).length} frames with a badge; ${Object.keys(SB).map(k=>k+' '+BV.filter(b=>b.got.includes(k)).length).join(', ')}); the DOM badges --muted, dashed, with an icon, 34 px or more; the canvas badges of the weld drawing, the beakers and slide 11's CO answer drawn by their animations; the check and answer frames of slides 10, 11 and 18 carry no DOM badge (plan revision 4 item 1)`,
     !Bbad.length&&Object.keys(SB).every(k=>BV.some(b=>b.got.includes(k))),Bbad);
+  /* brief 02b item 1: the burning magnesium badge in the settled state of every mgo frame as the class reaches it, in both themes: walk's
+     conditions (1920 × 1080, F5, motion on, PageDown, 1100 ms), sampled again at 3 s. A forward press with motion on can compact the card
+     (the runtime measures while the entering card carries fadeUp's 18 px offset); the badge stays visible, inside its card and column */
+  const MGP={};for(const theme of ['light','dark']){const o=await L.open({theme,browser});await o.page.keyboard.press('F5');await L.wait(o.page,500);
+    await o.page.evaluate(()=>Deck.go(6,4));await L.wait(o.page,3000);MGP[theme]=[];
+    for(let f=5;f<=8;f++){await o.page.keyboard.press('PageDown');for(const ms of [1100,3000]){await L.wait(o.page,ms===1100?1100:1900);
+      MGP[theme].push(await o.page.evaluate(([f,ms,t])=>{const st=Deck.state(),b=document.getElementById('s07-mgb'),c=document.getElementById('s07-mg'),col=document.getElementById('s07-side');
+        const vis=e=>{for(let n=e;n&&n!==document.body;n=n.parentElement){const cs=getComputedStyle(n);if(cs.display==='none'||cs.visibility!=='visible'||+cs.opacity<1)return false}return e.getClientRects().length>0};
+        const R=e=>e.getBoundingClientRect(),inn=(a,o)=>a.left>=o.left-1&&a.right<=o.right+1&&a.top>=o.top-1&&a.bottom<=o.bottom+1;
+        const shown=vis(b)&&inn(R(b),R(c))&&inn(R(b),R(col))&&b.textContent.trim()===t;
+        return {at:'s'+(st.s+1)+'f'+st.f+' +'+ms+' ms',f:st.f,want:f,card:[...c.classList].filter(x=>/adone|cmp|act|lone/.test(x)).join('.')||'whole',shown}},[f,ms,SB.mg]))}}
+    await o.page.close()}
+  ok(`B7 (brief 02b item 1): the burning magnesium badge "${SB.mg}" visible, inside its card and the side column, on slide 7 f5 to f8 reached by PageDown at walk's conditions (1920 × 1080, F5, motion on), at 1100 ms and 3 s, in both themes (${['light','dark'].map(t=>t+': '+MGP[t].filter(m=>m.at.endsWith('1100 ms')).map(m=>'f'+m.f+' '+m.card).join(', ')).join('; ')})`,
+    ['light','dark'].every(t=>MGP[t].length===8&&MGP[t].every(m=>m.f===m.want&&m.shown)),{light:MGP.light.filter(m=>!(m.f===m.want&&m.shown)),dark:MGP.dark.filter(m=>!(m.f===m.want&&m.shown))});
+  /* brief 02b item 2: the mgo form caption, cut to the register (facts.js MGO_FORM_CUT, from the 6.1 reading's RX.mgo say[3]), on every
+     frame that shows mgo/form; the teacher note of its first frame keeps the reading's full line */
+  const MGF=FR.filter(x=>x.hosts.some(h=>h.shown&&h.stage==='mgo/form')).map(x=>({k:x.sid+' f'+x.f,t:[].concat(...x.hosts.filter(h=>h.shown).map(h=>h.texts||[])).join(' ')}));
+  const mgf6=FR.find(x=>x.sid==='s07'&&x.f===6);
+  ok(`slide 7 mgo/form caption "${F.MGO_FORM_CUT}" (13 words) on ${MGF.map(m=>m.k).join(', ')}, never the 17-word line; s07 f6's note keeps the reading's "${F.MGO_FORM_READING}"`,
+    MGF.length>=3&&MGF.every(m=>m.t.includes(F.MGO_FORM_CUT)&&!m.t.includes('as in the')&&!m.t.includes('crystal'))&&!!mgf6&&mgf6.note.includes(F.MGO_FORM_READING),MGF);
   /* 13. the notes (B11): the reading's safety lines in full on each reaction's first frame; the notes-only facts */
   const RD=fs.readFileSync(path.join(ROOT,'unit6/reading-6-2.html'),'utf8'),R1=fs.readFileSync(path.join(ROOT,'unit6/reading-6-1.html'),'utf8');
   const asides=[...RD.matchAll(/<aside class="key"><p class="label">Safety<\/p><p>([^<]+)<\/p><\/aside>/g)].map(m=>m[1].trim());

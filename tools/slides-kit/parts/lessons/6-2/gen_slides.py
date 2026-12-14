@@ -180,7 +180,7 @@ S.append(slide('s01','t-cover','Types of reactions and the activity series','Les
  '<b>Driving question.</b> The reading\'s short form is on the slides. The blueprint\'s long form, with the phenomenon: "A crew clamps a mold around a gap between two rails and lights a crucible of aluminum powder and iron(III) oxide. Seconds later, glowing liquid iron pours down and fills the gap, with no electricity used." Slide 3 shows the weld; slide 18 answers it. '
  '<b>Periods.</b> Two periods. Period 1 (slides 1 to 13): the five types, one moving example each, and sorting by five questions in order (objective 6.2.1). Period 2 (slides 14 to 26): balancing each type, the activity series, thermite, the I do, we do, you do, the checkpoints and the exit ticket (objectives 6.2.2 and 6.2.3). '
  '<b>Safety for the whole deck</b> (the reading\'s lines in full): burning magnesium is a teacher demonstration only: its light can harm the eyes, so do not stare at it. Fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow. Sodium replaces hydrogen even in water, so fast that only a teacher demonstrates it. Thermite is never done by students; in this course it is a simulation or a video; only trained crews, outdoors and with face shields, light it. Carbon monoxide has no color or smell, so no activity in this course produces it. Silver nitrate (the 6.1 reading): it stains skin and damages eyes; gloves and eye protection. Every other reaction the deck shows happening carries "Simulation only." (the teacher confirmed); bare equations carry no badge. '
- '<b>Models.</b> The 3D scenes are models: real reactions involve vastly more particles, and the motion is schematic, not the mechanism. Ions are drawn the size of their atoms; the water around dissolved ions is not shown. Three scenes (chlorine and potassium bromide, silver nitrate and sodium chloride, thermite) are drawn at a smaller scale to fit the screen: sizes compare within one scene, not between scenes. '
+ '<b>Models.</b> The 3D scenes are models: real reactions involve vastly more particles, and the motion is schematic, not the mechanism. Ions are drawn the size of their atoms; the water around dissolved ions is not shown. Four scenes (burning magnesium on slide 7, chlorine and potassium bromide, silver nitrate and sodium chloride, thermite) are drawn at a smaller scale to fit the screen (0.79, 0.48, 0.52 and 0.47 px per pm, against the deck\'s 0.968): sizes compare within one scene, not between scenes. '
  '<b>Honors.</b> Lesson 6.2 has no Honors box. '
  '<b>Sources.</b> CK-12 Introductory Chemistry 11.4 to 11.9 (the activity series order is its 11.8); RSC Education 2022 on thermite; the Goldschmidt company history (a company source); RSC "Observing chemical changes"; USGS OFR 2005-1152 (limestone in a kiln); ChemPRIME 12.3 (magnesium nitride); CDC on carbon monoxide; NIST CCCBDB for the shapes; Cordero 2008 for the atom sizes. '
  '<b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; '
@@ -191,7 +191,7 @@ S.append(slide('s01','t-cover','Types of reactions and the activity series','Les
 HL = ['Two friends arrive at a dance alone: A and B.','They pair up. Two alone become one pair.','The song ends. The pair splits into two.',
       'Predict: A walks up to the pair B and C. What could happen?','A cuts in and dances with C. B is left alone.',
       'Predict: two pairs meet. The DJ calls "swap!" Who ends up together?','A dances with D. C dances with B.','Spot the pattern, and you can predict the new pairs.']
-HLAB = [None,'pair up','split','predict','cut in','predict','swap','the thread']
+HLAB = [None,'pair up','split','predict','answer','predict','swap','the thread']   # brief 02b item 3: the cue on the predict frame names no outcome (was 'cut in')
 S.append(slide('s02','t-hook','Partners at a dance','Hook','Reading §6.2 opener',f'''    {sim('s02-sim','partners','Dancers with the letters A, B, C and D on their shirts: two pair up, a pair splits, one cuts in, two pairs swap partners.')}
     <div class="stack card band">
 ''' + '\n'.join(f'      <p class="line" id="s02-l{k}"{(" data-label=" + js(l)) if l else ""}>{t}</p>' for k, (t, l) in enumerate(zip(HL, HLAB))) + '''
@@ -251,7 +251,7 @@ W = [('ic-synth','synthesis reaction','reacción de síntesis','two or more reac
      ('ic-comb','combustion reaction','reacción de combustión','a fuel burns in oxygen and gives off heat and light'),
      ('ic-series','activity series','serie de actividad','metals and hydrogen, ranked by how well they replace others'),
      ('ic-react','reactivity','reactividad','how easily a substance reacts'),
-     ('ic-displace','displacement reaction','reacción de desplazamiento','Unit 3\'s word. A more reactive element takes the place of a less reactive one')]
+     ('ic-displace','displacement reaction','reacción de desplazamiento','Unit 3\'s word: a more reactive element takes a less reactive one\'s place')]
 WIC = {'ic-synth':'two letter tiles, A and B, join into AB','ic-decomp':'the tiles AB come apart into A and B','ic-single':'A takes B\'s place beside C',
        'ic-double':'AB and CD trade partners: AD and CB','ic-comb':'a flame with O₂ giving CO₂ and H₂O','ic-series':'bars ranked from most to least reactive',
        'ic-react':'a metal in a test tube, fizzing','ic-displace':'A pushes B out of its place beside C'}
@@ -269,13 +269,13 @@ S.append(slide('s05','t-words','Targets and words','Targets','Reading §6.2 Voca
       </div>
     </div>
     <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-n">#</i>particles (number)</span><span><i class="i-cat">+</i>cation</span><span><i class="i-an">−</i>anion</span><span><i class="i-atom">O</i>atom (CPK color = element)</span></div>''',
- 'Unit 6 color code (four entries in 6.2, call 9): particles violet (coefficients and atom counts); cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere. '
+ 'Unit 6 color code (four entries in 6.2, call 9): particles violet (yellow in the dark theme) (coefficients and atom counts); cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere. '
  'Types are named in words and letter patterns, never by a color; the dancers and letter tiles are told apart by their letters. The gray dashed badges are status and safety notes. '
  'Spanish cognates from the unit glossary (part 2). "Displacement reaction" is Unit 3\'s word for single replacement (call 14); "main-group element" and "nonmetal" are not on the slides.',
  [dict(show='s05-ican',note='Read the three targets. Students copy 6.2.1 to 6.2.3. They rate themselves on slide 25.'),
   dict(hide='s05-ican',show='s05-wa',note='Choral reading: English term, then the Spanish cognate. Each type has a pattern: the icon shows it with letter tiles.'),
   dict(hide='s05-wa',show='s05-wb',note='The next four words. Combustion needs a fuel and oxygen; the activity series ranks metals and hydrogen by how well they replace others; Unit 3 called single replacement a displacement reaction.'),
-  dict(show='s05-leg',note='Color code: particles violet; cation red with +, anion blue with −; atoms in CPK colors. No color stands for a type.')]))
+  dict(show='s05-leg',note='Color code: particles violet (yellow in the dark theme); cation red with +, anion blue with −; atoms in CPK colors. No color stands for a type.')]))
 # ---------- 6 five patterns (wide; the rule first)
 PAT = [('Synthesis','A + B → AB'),('Decomposition','AB → A + B'),('Single replacement','A + BC → AC + B'),('Double replacement','AB + CD → AD + CB'),('Combustion',f'fuel + {O2} → {CO2} + {H2O}')]
 patl = ''.join(f'<li><span class="k">{a}:</span><span>{b}.</span></li>' for a, b in PAT)
@@ -314,7 +314,7 @@ def scene_frames(p, sc, caps_notes, first_extra=None):
         fr.append(dict(hide=f'{p}-p{k+1}', show=f'{p}-p{k+2}', stage=f'{p}-sim:{sc}/{key}', note=caps_notes[k+2]))
     return fr
 # 7 synthesis
-S.append(slide('s07','t-concept wide','Synthesis','Five types','Reading §6.2.1',f'''    {sim('s07-sim','rxnTypes','One hydrogen molecule and one chlorine molecule in 3D; their bonds break, the atoms regroup and two hydrogen chloride molecules form; then the ammonia equation.')}
+S.append(slide('s07','t-concept wide','Synthesis','Five types','Reading §6.2.1',f'''    {sim('s07-sim','rxnTypes','One hydrogen molecule and one chlorine molecule in 3D; their bonds break, the atoms regroup and two hydrogen chloride molecules form; then two magnesium atoms and one O₂ molecule regroup into two formula units of MgO; then the ammonia equation.')}
 {band('s07-row','b3',[(f's07-p{k}',t,lab) for k,(t,lab) in enumerate([(f'One {H2} molecule and one {CL2} molecule.','start'),('Predict: how many different products will form?','predict'),('The H–H and Cl–Cl bonds break.','break'),
   ('Each H atom moves to a Cl atom.','move'),('One product forms: two HCl molecules.','form')])],[[mcap(MODEL)],[badge('s07-bd','sim')]])}
 {band('s07-rowm','c3 tight',[],[[mcap(MODEL)],[f'<p class="simcap lbl" id="s07-sol" data-label="model caption">{SOLC}</p>'],[capline('s07-cap')]])}
@@ -327,13 +327,13 @@ S.append(slide('s07','t-concept wide','Synthesis','Five types','Reading §6.2.1'
     </div>''',
  'The reading\'s scene hcl (§6.2.1 Try it): H₂ + Cl₂ → 2HCl at the deck\'s scale (a hydrogen sphere 60 px across). ' + SAFEN['sim'] + ' '
  '"Schematic" (6.1\'s wording): the motion shows which atoms end up together, not the path they really take; real reactions involve vastly more particles. '
- + SAFEN['mg'] + ' The burning magnesium frames show the 6.1 reading\'s scene mgo (2Mg + O₂ → 2MgO): the atoms first, then the two MgO formula units on the press, as in Lesson 6.1. The item bank\'s r3 (MgO and Mg₃N₂ both synthesis) is the two cards. The check is u62-s1. Misconception to listen for: "light means combustion".',
+ + SAFEN['mg'] + ' The burning magnesium frames show the 6.1 reading\'s scene mgo (2Mg + O₂ → 2MgO): the atoms first, then the two MgO formula units on the press, as in Lesson 6.1. Scale note: the burning magnesium scene is drawn at 0.79 px per pm, smaller than the hydrogen chloride scene\'s 0.968, to fit beside the side column; sizes compare within one scene. The item bank\'s r3 (MgO and Mg₃N₂ both synthesis) is the two cards. The check is u62-s1. Misconception to listen for: "light means combustion".',
  scene_frames('s07', 'hcl', ['One H₂ molecule and one Cl₂ molecule. The badge: the reading gives no safety line for this reaction, so it is a simulation only. Read the model caption: the motion is schematic.',
    'Prediction: how many different products will form? Hands up for one, two or three. Count; do not judge.',
    'The H–H bond and the Cl–Cl bond break: each pair of atoms parts.','Each H atom moves to a Cl atom.',
    'One product forms: two HCl molecules. The tally: H 2 | 2, Cl 2 | 2. Two reactants, one product: synthesis. The prediction\'s answer: one product.']) +
  [dict(hide='s07-row',show=['s07-rowm','s07-side','s07-mg'],stage='s07-sim:mgo/start',note='Burning magnesium is synthesis too: 2Mg + O₂ → 2MgO. Show the atoms of the card\'s reaction; the press regroups them. Two magnesium atoms and one O₂ molecule. The badge: a teacher demonstration only; do not stare at the light. ' + SAFEN['mg']),
-  dict(show=['s07-sol','s07-cap'],stage='s07-sim:mgo/form',label='form',note='Mg²⁺ and O²⁻ ions, 211 pm apart as in the MgO crystal, make two formula units of MgO. The tally: Mg 2 | 2, O 2 | 2. Two reactants, one product: synthesis. Read the captions: ions are drawn the size of their atoms; atom colors show the element, not the charge (the badges show the charges).'),
+  dict(show=['s07-sol','s07-cap'],stage='s07-sim:mgo/form',label='form',note='Mg²⁺ and O²⁻ ions, 211 pm apart as in the MgO crystal, make two formula units of MgO. Count the atoms aloud: Mg 2 | 2, O 2 | 2. Two reactants, one product: synthesis. Read the captions: ions are drawn the size of their atoms; atom colors show the element, not the charge (the badges show the charges).'),
   dict(show='s07-mgn',note='In air, magnesium also makes some magnesium nitride, Mg₃N₂. Two elements combine into one compound: synthesis again.'),
   dict(show='s07-rule',note='Students copy the rule card: synthesis, two or more reactants make one product (A + B → AB).'),
   dict(hide=['s07-rowm','s07-mg','s07-mgn'],show='s07-check',stage='s07-sim:s1/eq',note='Hands up for A, B or C. The animation shows the ammonia equation alone; no labels.'),
@@ -374,7 +374,7 @@ S.append(slide('s09','t-concept wide','Single replacement','Five types','Reading
   ['Right. Hydrogen is set free as H₂.','Sodium does the replacing. It starts alone and ends in NaOH.','Oxygen stays in the OH group. Hydrogen ends up alone.'])}
     </div>''',
  'The reading\'s scene halogen (§6.2.1): Cl₂ + 2KBr → 2KCl + Br₂. Unit 3 called this a displacement reaction: chlorine water added to potassium bromide solution; chlorine, the more reactive halogen, frees bromine. Other name: single displacement. '
- 'Scale note: this scene is drawn smaller than slide 7\'s to fit the screen (a K⁺ sphere would be 393 px at the deck\'s scale); sizes compare within one scene. '
+ 'Scale note: this scene is drawn smaller than slide 7\'s hydrogen chloride scene to fit the screen (a K⁺ sphere would be 393 px at the deck\'s scale); sizes compare within one scene. '
  'Electron transfer is for Lesson 6.3 (notes only): each Br⁻ ion gives one electron, and each Cl atom takes one. ' + SAFEN['sim'] + ' Unit 3\'s reading (3.3) on chlorine water and the halide solutions: "In class, these reactions are shown by video only." '
  'The zinc card is an equation (no badge). The check is u62-r4; Lesson 6.1 balanced sodium and water. Misconception: "any metal replaces any other metal" (slide 17).',
  scene_frames('s09', 'halogen', ['Chlorine, Cl₂, meets potassium bromide dissolved as K⁺ and Br⁻ ions. Scale note: drawn smaller to fit; sizes compare within this scene. Read the captions: ions are drawn the size of their atoms; atom colors show the element, not the charge (the badges show the charges). Simulation only; in class these reactions are shown by video only.',
@@ -396,7 +396,7 @@ S.append(slide('s10','t-concept wide','Double replacement','Five types','Reading
 {card('s10-c1','Not every pair','Not every pair of solutions makes a solid. Unit 8 explains which.','not every pair')}
     </div>''',
  'The reading\'s scene silver (§6.2.1): AgNO₃ + NaCl → AgCl + NaNO₃; the AgCl pair stands at the reading\'s 277 pm, as in the crystal. '
- 'Scale note: this scene is drawn smaller than slide 7\'s to fit (an Ag⁺ sphere would be 281 px at the deck\'s scale); sizes compare within one scene. '
+ 'Scale note: this scene is drawn smaller than slide 7\'s hydrogen chloride scene to fit (an Ag⁺ sphere would be 281 px at the deck\'s scale); sizes compare within one scene. '
  + SAFEN['agno3'] + ' The item bank\'s s2 (calcium chloride and sodium carbonate) was slide 6\'s check. Solubility rules are Unit 8. The check is u62-r5. Misconception: "every double replacement makes a solid".',
  scene_frames('s10', 'silver', ['Silver nitrate and sodium chloride in water, as four kinds of ions: Ag⁺, NO₃⁻, Na⁺ and Cl⁻. Scale note: drawn smaller to fit; sizes compare within this scene. The badge: silver nitrate stains skin; gloves and eye protection. ' + SAFEN['agno3'],
    'Prediction: two clear solutions mix. What could form? Students write a guess. Listen for "nothing, they are both clear".',
@@ -423,7 +423,7 @@ S.append(slide('s11','t-concept wide','Combustion','Five types','Reading §6.2.1
  'The blueprint\'s misconception: "combustion always makes fire and smoke, and any product may appear": for a fuel of C, H and O burning completely, the products are CO₂ and H₂O. Slide 4\'s Q3 is answered here (ethanol makes CO₂ and H₂O) and revisited on slide 24.',
  scene_frames('s11', 'methane', ['A fuel, methane (CH₄), and two O₂ molecules. The badge: fuels burn only in a lab burner or a teacher demonstration. ' + SAFEN['fuel'],
    'Prediction: where will the carbon and the hydrogen end up? Students write a guess.',
-   'Every bond in the reactants breaks: the C–H bonds and the O–O bonds.','The C and H atoms move to O atoms.',
+   'Every bond in the reactants breaks: the C–H bonds and the O=O bonds.','The C and H atoms move to O atoms.',
    'Complete combustion: one CO₂ and two H₂O molecules. The tally: C 1 | 1, H 4 | 4, O 4 | 4. The prediction\'s answer: carbon in CO₂, hydrogen in H₂O.']) +
  [dict(hide='s11-row',show=['s11-rowc','s11-side','s11-rule'],note='Students copy the rule card: combustion, a fuel burns in O₂; with enough O₂, C, H and O fuels make CO₂ and H₂O.'),
   dict(show='s11-c1',note='Propane in a grill and ethanol in some fuels burn this way. Slide 15 balances propane; slide 19 balances ethanol.'),
@@ -434,7 +434,7 @@ S.append(slide('s11','t-concept wide','Combustion','Five types','Reading §6.2.1
 S.append(slide('s12','t-concept wide','Sorting reactions','Sorting','Reading §6.2.1',f'''{cover('s12-rc','<div class="card rule reg"><p class="tag">Rule</p><p class="big">Ask the five questions in order. The first yes names the type.</p></div>','rule')}
     {sim('s12-sim','sortFlow','A ladder of five questions under an equation, each answered yes or no in order; the result line names the type.')}
 {band('s12-row','b1',[('s12-p0',f'Zn + 2HCl → {F("ZnCl2")} + {H2}: ask each question in order.','zinc in acid'),('s12-p1','Predict: which question will say yes first?','predict'),
-  ('s12-p2','Questions 1 to 3: no.','no'),('s12-p3','Question 4: yes. It is single replacement.','yes'),('s12-p4','The types sort reactions. They are not a law of nature.','not a law'),
+  ('s12-p2','Questions 1 to 3: no.','questions 1 to 3'),('s12-p3','Question 4: yes. It is single replacement.','question 4'),('s12-p4','The types sort reactions. They are not a law of nature.','not a law'),
   ('s12-p5',f'{CO2} + 4{H2} → {CH4} + 2{H2O}: every answer is no.','fits none'),('s12-p6','Some fit two patterns. Some fit none. Then describe what happens.','two or none')])}
     <div class="sidecol col acc" id="s12-side">
 {check('s12','Which reaction is combustion?',[f'C<sub>3</sub>H<sub>8</sub> + 5{O2} → 3{CO2} + 4{H2O}',f'2{H2O2} → 2{H2O} + {O2}',f'Zn + 2HCl → {F("ZnCl2")} + {H2}'],True,f'A. A fuel burns in {O2}, giving {CO2} and {H2O}.','A',
@@ -501,7 +501,7 @@ ordl = ''.join(f'<li><span class="k">{k+1}.</span><span>{t}</span></li>' for k, 
 S.append(slide('s15','t-concept wide','Balancing each type','Balancing','Reading §6.2.2',f'''{cover('s15-rc',f'<div class="card rule reg ordc"><p class="tag">Rule: the fixed order</p><ol class="steps ord">{ordl}</ol></div>','the fixed order')}
     {sim('s15-sim','balBench','The balancing bench: the propane equation as term boxes with its tally under it; coefficients change one at a time; then ethanol.')}
 {band('s15-row','b2',[('s15-p0',f'Propane burns: C<sub>3</sub>H<sub>8</sub> + {O2} → {CO2} + {H2O}.','propane'),('s15-p1','Predict: which element do we balance first?','predict'),
-  ('s15-p2',f'C: 3 on the left, so write 3{CO2}.','C'),('s15-p3',f'H: 8 on the left, so write 4{H2O}.','H'),('s15-p4',f'O: 3 × 2 + 4 × 1 = 10 on the right. Write 5{O2}.','O'),
+  ('s15-p2',f'C: 3 on the left, so write 3{CO2}.','answer'),('s15-p3',f'H: 8 on the left, so write 4{H2O}.','H'),('s15-p4',f'O: 3 × 2 + 4 × 1 = 10 on the right. Write 5{O2}.','O'),
   ('s15-p5','C 3 and 3, H 8 and 8, O 10 and 10.','check')],[[badge('s15-bd','fuel')]])}
     <div class="sidecol col acc" id="s15-side">
       {badge('s15-sb','fuel','side')}
@@ -524,7 +524,7 @@ S.append(slide('s15','t-concept wide','Balancing each type','Balancing','Reading
 # ---------- 16 thermite on the bench (wide)
 S.append(slide('s16','t-concept wide','Thermite on the bench','Balancing','Reading §6.2.2',f'''    {sim('s16-sim','balBench','The balancing bench: the thermite equation as term boxes with its tally; aluminum, then iron, then oxygen; then aluminum and copper(II) oxide.')}
 {band('s16-row','b2',[('s16-p0',f'Thermite: {F("Fe2O3")} + Al → {F("Al2O3")} + Fe.','thermite'),('s16-p1','Predict: which element do we balance first?','predict'),
-  ('s16-p2',f'Al first: {F("Al2O3")} holds two Al, so write 2Al.','Al'),('s16-p3',f'Fe: {F("Fe2O3")} gives two Fe, so write 2Fe.','Fe'),('s16-p4','O: 3 on each side. It is balanced.','O')],[[badge('s16-bd','therm')]])}
+  ('s16-p2',f'Al first: {F("Al2O3")} holds two Al, so write 2Al.','answer'),('s16-p3',f'Fe: {F("Fe2O3")} gives two Fe, so write 2Fe.','Fe'),('s16-p4','O: 3 on each side. It is balanced.','O')],[[badge('s16-bd','therm')]])}
     <div class="sidecol col acc" id="s16-side">
       {badge('s16-sb','therm','side')}
 {card('s16-rule','Rule','Every type balances the same way. Formulas never change.','rule','rule reg')}
@@ -594,7 +594,7 @@ S.append(slide('s18','t-concept wide','Welding the rail','Activity series','Read
 {card('s18-c2','Goldschmidt','Hans Goldschmidt patented this process in 1895. Rail crews still use it.','Goldschmidt')}
     </div>''',
  'The reading\'s scene thermite (§6.2.3): Fe₂O₃ + 2Al → Al₂O₃ + 2Fe, with the reading\'s states 2Fe(l) and Al₂O₃(l) in the weld. Aluminum is above iron in the series: once the powders are lit, aluminum takes the oxygen from iron(III) oxide, leaving iron behind. '
- 'Scale note: this scene is drawn smaller than slide 7\'s to fit; its five ions are spread until they touch (the reading places them schematically); sizes compare within one scene. ' + SAFEN['therm'] + ' '
+ 'Scale note: this scene is drawn smaller than slide 7\'s hydrogen chloride scene to fit; its five ions are spread until they touch (the reading places them schematically); sizes compare within one scene. ' + SAFEN['therm'] + ' '
  'Electron transfer is for Lesson 6.3 (notes only): the reading\'s scene says each Al atom gives three electrons and each Fe³⁺ ion takes three; the press from the start to the move runs through that key. '
  'The weld: the reaction releases so much heat that the iron forms as a liquid near 2500 °C; steel melts below that, so the rail ends fuse with the new iron. The aluminum oxide is molten too; it floats on top as slag and is chipped away once it cools. '
  'Goldschmidt patented the aluminum process in Germany in 1895; by 1899 his company welded tram rails; crews still use thermite because the kit is portable and needs no power supply. '
@@ -716,7 +716,7 @@ def pa(p, n, q, letter, right, reason, lab, extra=''):
 S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit ticket','Objectives 6.2.1 to 6.2.3',f'''    <div class="stack">
       <div class="phaseA" id="s24-A" data-label="answers">
         <div class="stack">
-{pa('s24-p1',1,Q1,'B','Aluminum taking iron\'s place',f'No fuel burns in {O2}. It is single replacement.','answer 1')}
+{pa('s24-p1',1,Q1,'B','Aluminum taking iron\'s place',f'In thermite, no fuel burns in {O2}. It is single replacement.','answer 1')}
 {pa('s24-p2',2,Q2,'C','Nothing happens.','Copper is below zinc, so it cannot replace it.','answer 2')}
 {pa('s24-p3',3,Q3,'A','Carbon dioxide and water',f'With enough {O2}, C ends in {CO2} and H in {H2O}.','answer 3')}
         </div>
@@ -734,7 +734,7 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
             </ol>
             <p class="bank" id="s24-bank"><b>Word bank:</b> <span>synthesis</span> <span>decomposition</span> <span>single replacement</span> <span>double replacement</span></p><p class="bank" id="s24-bank2"><span>combustion</span> <span>activity series</span> <span>coefficient</span> <span>pattern</span></p></div>
             <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>aluminum replacing iron?</li><li>one product predicted from a type?</li><li>aluminum above iron?</li><li>coefficients only?</li></ul></div>
-            <div class="card reg" id="s24-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>The thermite reaction is a single replacement because aluminum takes iron's place. Knowing the type helps me predict the products. For example, a fuel burning completely makes {CO2} and {H2O}.</p></div>
+            <div class="card reg" id="s24-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>The thermite reaction is a single replacement because aluminum takes iron's place. Knowing the type helps me predict the products. For example, C, H and O fuels burn completely to {CO2} and {H2O}.</p></div>
             <div class="card reg" id="s24-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>The activity series tells me aluminum is above iron. So it can replace iron. I balanced the equation by changing only coefficients: {F("Fe2O3")} + 2Al → {F("Al2O3")} + 2Fe.</p></div>
           </div>
           <div class="timer"></div>
@@ -742,7 +742,7 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
       </div>
     </div>''',
  'Predictions from slide 4 come back first; students check their letters. Then the CER exit ticket on the driving question, which stays on screen while the sample shows. The reading\'s starters and word bank. Collect the exit tickets.',
- [dict(show=['s24-A','s24-p1'],note='Answer 1: B, aluminum taking iron\'s place. No fuel burns in O₂; it is single replacement (slide 18). Hands up if you predicted it. Compare with the counts from slide 4.'),
+ [dict(show=['s24-A','s24-p1'],note='Answer 1: B, aluminum taking iron\'s place. In thermite, no fuel burns in O₂; it is single replacement (slide 18). Hands up if you predicted it. Compare with the counts from slide 4.'),
   dict(hide='s24-p1',show='s24-p2',note='Answer 2: C, nothing happens. Copper is below zinc, so it cannot replace it (slide 17).'),
   dict(hide='s24-p2',show='s24-p3',note='Answer 3: A, carbon dioxide and water. With enough oxygen, carbon ends in CO₂ and hydrogen in H₂O (slide 11).'),
   dict(hide='s24-A',show=['s24-B','s24-fr','s24-f1'],cls={'s24-r1':'now'},note='Exit ticket. Claim first: why thermite is a single replacement.'),

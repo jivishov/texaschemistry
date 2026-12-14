@@ -41,7 +41,13 @@ const cut1=(a,b)=>{const i=READ1.indexOf('\n'+a,AT1)+1,j=READ1.indexOf(b,i);if(A
 const RD1=new Function(cut1('const dia=','\n')+cut1('const MOLS={','\n};')+'\n'+cut1('const tri=','\n')+cut1('const one=','\n')+cut1('const IONS={','\n};')+'\n'+
   cut1('const ION_CAP=','\n')+cut1('const SOLID_CAP=','\n')+cut1('const MOL_CAP=','\n')+cut1('const RX={','\n};')+'\nreturn {MOLS,IONS,RX,SOLID_CAP};')();
 if(JSON.stringify(RD1.MOLS.O2.a)!==JSON.stringify(RD.MOLS.O2.a)||RD1.SOLID_CAP!==RD.SOLID_CAP)throw new Error('reading 6.1: O2 or SOLID_CAP differs from 6.2');
-const MOLS=RD.MOLS,IONS=Object.assign({},RD.IONS,{Mg:RD1.IONS.Mg,'Mg2+':RD1.IONS['Mg2+']}),RX=Object.assign({},RD.RX,{mgo:RD1.RX.mgo}),molOf=k=>MOLS[k]||IONS[k];
+/* brief 02b item 2: the mgo `form` caption cut to the register (RULES 7: no sentence over 14 words). Source: the 6.1 reading's RX.mgo
+   say[3] (unit6/reading-6-1.html, the scene's line "say:[...]"), 17 words; the cut drops "as in the MgO crystal" (the band's SOLID_CAP
+   "One formula unit stands for a whole crystal." carries the crystal) and is 13 words; the teacher note keeps the reading's full line.
+   The other three mgo captions are the reading's, unchanged. */
+const MGO_FORM_READING='Mg²⁺ and O²⁻ ions, 211 pm apart as in the MgO crystal, make two formula units of MgO.',MGO_FORM_CUT='Mg²⁺ and O²⁻ ions, 211 pm apart, make two formula units of MgO.';
+if(RD1.RX.mgo.say[3]!==MGO_FORM_READING||MGO_FORM_READING.replace(' as in the MgO crystal,',',')!==MGO_FORM_CUT||MGO_FORM_CUT.split(' ').length!==13)throw new Error('reading 6.1: RX.mgo say[3] or its cut');
+const MOLS=RD.MOLS,IONS=Object.assign({},RD.IONS,{Mg:RD1.IONS.Mg,'Mg2+':RD1.IONS['Mg2+']}),RX=Object.assign({},RD.RX,{mgo:Object.assign({},RD1.RX.mgo,{say:RD1.RX.mgo.say.map((t,i)=>i===3?MGO_FORM_CUT:t)})}),molOf=k=>MOLS[k]||IONS[k];
 /* the activity series, the reading's table (§6.2.3, "most reactive first"), read across its rows */
 const SERIES=(()=>{const m=/<table class="sum u62as">[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/.exec(READ);if(!m)throw new Error('reading: the activity series table');
   return [...m[1].matchAll(/<td>([\s\S]*?)<\/td>/g)].map(x=>x[1].replace(/<sub>(\d+)<\/sub>/g,'$1').replace(/<[^>]+>/g,'').split(',').map(s=>s.trim()))})();
@@ -484,6 +490,6 @@ const STAGES=[
   ...['zn','zn/no','zn/yes','none','s3','s3/ans'].map(sort),
   ...Object.keys(BX).map(bench),
   ...Object.keys(MS).map(swap)];
-module.exports={BADGE_GAP,badgeGaps,BADGE_EXC,badgeRuleFails,BETWEEN_PAD,badgeBetween,parse,eqParse,eqText,tally,tallyEq,lowest,balanced,coefs,uni,MOLS,IONS,RX,SERIES,SER,above,ionName,COV,radius,px,K3,SCN,KEYS,READING_VIEW,FLOOR_EXC,FLOOR,floorOf,floorFails,CH4_FLOOR,ch4Check,BADGE_CLEAR,badgeClear,
+module.exports={MGO_FORM_READING,MGO_FORM_CUT,BADGE_GAP,badgeGaps,BADGE_EXC,badgeRuleFails,BETWEEN_PAD,badgeBetween,parse,eqParse,eqText,tally,tallyEq,lowest,balanced,coefs,uni,MOLS,IONS,RX,SERIES,SER,above,ionName,COV,radius,px,K3,SCN,KEYS,READING_VIEW,FLOOR_EXC,FLOOR,floorOf,floorFails,CH4_FLOOR,ch4Check,BADGE_CLEAR,badgeClear,
   place,proj,mirror,sceneWant,gapOf,badgesWant,labCheck,sceneCheck,UNIT_WANT,unitCheck,QUESTIONS,TYPES,answers,typeOf,reasons,EXPECT,motionRun,motionStats,overlapRule,pressCheck,motionCheck,
   ENTRY_AT,ENTRY_TOL,entryCheck,scheduleCheck,lumH,contrast,PANEL62,NO_TERMS,STAGES,eq,has,RTEQ,QUIZ,quizTiles,BX,HOOK,PAT,RW,MS,SF};
