@@ -4,7 +4,9 @@ waiting_for: workshop/reports/02a-deck-6-2-teacher.md (brief 02a: the teacher's 
 
 ## Handoff to a new orchestrator session (another account)
 
-**Current, 2026-12-11, session 01Wzg9ag:** the teacher answered FINAL.md with six remarks (log, 2026-12-11; screenshots in `workshop/briefs/02a/`). Brief 02a (`workshop/briefs/02a-deck-6-2-teacher.md`) is out; the implementer runs it in session at high effort. To continue in a new session:
+**Current, 2026-12-14, session 01QHCxih:** the teacher re-sent the step 02 "go"; told that step 02 was accepted on 2026-12-10 and 02a was unfinished, the teacher chose to finish 02a on this branch. The 02a implementer is resumed in session at high effort for the final verification only (deck 895b03af rebuilt here to the same md5; full suite both themes with the matrix, build --all, frame-text diff against b1d276d, searches, sheets, report placeholders). Its scratch folder is `/tmp/claude-0/s/651903785307/scratchpad/impl02a`. If this session stops, continue with step 1 or 2 below.
+
+**Earlier, 2026-12-11, session 01Wzg9ag:** the teacher answered FINAL.md with six remarks (log, 2026-12-11; screenshots in `workshop/briefs/02a/`). Brief 02a (`workshop/briefs/02a-deck-6-2-teacher.md`) is out; the implementer runs it in session at high effort. To continue in a new session:
 1. `git pull`. If `workshop/reports/02a-deck-6-2-teacher.md` exists, review it (ORCHESTRATOR "Reviews"; brief 02a's Verify list): rebuild all nine decks, read the before and after frames of every item, re-run the searches, then write `reviews/02a-deck-6-2.md`, update `FINAL.md` (deck md5, frames, stages, suite lines, calls 6 and 10, the teacher's changes), commit with the implementer's files, push, send the teacher the deck and the frames, and set `turn: teacher`.
 2. Otherwise, spawn the implementer (Opus 5.5, high effort) with brief 02a; it continues from `workshop/artifacts/02a/progress.md` if that exists; its scratch folder is the new session's scratchpad plus `/impl02a`.
 
