@@ -1,6 +1,6 @@
 # Report 02a: the teacher's six remarks on deck 6.2
 
-Step: 02a · Lesson: 6.2 · Commit: none. This is the working tree on `workshop/unit6-6-2` at HEAD b1d276d; the orchestrator commits.
+Step: 02a · Lesson: 6.2 · Commit: none. This is the working tree on `workshop/unit6-6-2` at HEAD 14d1898 (the brief's commit was b1d276d; the orchestrator's WIP snapshots and log commits followed). The orchestrator commits.
 
 ## Done
 
@@ -17,7 +17,7 @@ Not changed:
 
 I did not open the rejected deck.
 
-Before and after frames are in `artifacts/02a/frames/`, as 1600 × 900 JPEGs named `before-<theme>-s<N>f<F>.jpg` and `after-<theme>-s<N>f<F>.jpg`. The before frames come from `git show HEAD:unit6/slides-6-2.html`. Slide 7 has one more frame after 02a, so `after-…-s7f6` is the new `form` frame and the old f6 to f9 are now f7 to f10.
+Before and after frames are in `artifacts/02a/frames/`, as 1600 × 900 JPEGs named `before-<theme>-s<N>f<F>.jpg` and `after-<theme>-s<N>f<F>.jpg`. The before frames come from step 02's deck, `git show b1d276d:unit6/slides-6-2.html` (the brief's HEAD; md5 59b0fc7137194a6bd1c377c33cd8e496). Slide 7 has one more frame after 02a, so `after-…-s7f6` is the new `form` frame and the old f6 to f9 are now f7 to f10.
 
 ### 1. The weld drawing (`railWeld`, slides 3 and 18): done
 
@@ -63,7 +63,7 @@ The drawing is redrawn in `sims.html` (the `railWeld` block), for all four stage
 
 **Checks.**
 - `facts.js` weld checks (labels, chip, badge, no other number): unchanged, PASS.
-- Bench glides: gap → clamp 917 ms, clamp → pour 1617 ms, pour → trim 917 ms, with 0 overlaps and 12 px margins.
+- Bench glides (final bench run): gap → clamp 904 ms, clamp → pour 1610 ms, pour → trim 914 ms, with 0 overlaps and 12 px margins.
 
 **Frames:** `before-`/`after-{light,dark}-s3f0` to `s3f4`, `s18f8`, `s18f9` (the s18 after frames refreshed for the sleepers).
 
@@ -78,7 +78,7 @@ The drawing is redrawn in `sims.html` (the `railWeld` block), for all four stage
 - **Frame 5** (the card "Burning magnesium is synthesis too: 2Mg + O₂ → 2MgO."): the picture cuts to `mgo/start`, captioned "Two magnesium atoms and one O₂ molecule.".
 - **Frame 6 (new)** regroups to `mgo/form`:
   - its caption is "Mg²⁺ and O²⁻ ions, 211 pm apart as in the MgO crystal, make two formula units of MgO.";
-  - the regroup runs through break and move: 1.0, 1.0 and 1.0 s, with rests of 272 and 288 ms, and a peak of 228 px/s;
+  - the regroup runs through break and move: 1.0, 1.0 and 1.0 s, with rests of 288 and 288 ms (final bench run), and a peak of 228 px/s;
   - `SOLID_CAP` and "Atom colors show the element, not the charge." are in the band;
   - its label is "form".
 - **Frame 7** (magnesium nitride) and **frame 8** (rule) keep the form picture.
@@ -127,7 +127,7 @@ The drawing is redrawn in `sims.html` (the `railWeld` block), for all four stage
 **`silver`** (slide 10): k 0.52 (was 0.46).
 - At start, AgNO₃ and NaCl (drawn as Cl⁻ Na⁺) sit on one row.
 - At move and form, AgCl stands where AgNO₃ was, at 277 pm (15.6 px), and NaNO₃ stands where NaCl was. Cl⁻ dips under NO₃⁻ as NO₃⁻ rises over it (`bends`).
-- One segment of 1.2 s at 374.2 px/s.
+- One segment of 1.2 s at 374.3 px/s (final bench run).
 - Start and break hold the same places (as before), and move and form do too. A form-key difference of 0.7 px inside AgCl is below the motion threshold; the bench lists move → form as "at once".
 
 **Badge clearance** (the orchestrator's slide 9 item). Cl₂ (start, break) and Br₂ (move, form and slide 9's later frames) are raised 50 pm (y 92.7 → 142.7), so every badge stands 24 px or more, disc edge to disc edge, from every sphere outside its own ion (`facts.js` `badgeClear`, `BADGE_CLEAR` 24). Before, Cl₂ sat 14 to 17 px above the second K⁺ badge, and Br₂ 7 to 17 px above the first unit's badges. `chem.js` asserts it on every scene frame in both themes (64 badges each), and `scratch-check.js` at every bench key (36 badges). Smallest margins: halogen 30 px (Cl⁻ to Br₂, s9f4), silver 71.9 px, mgo 65.1 px. The halogen run is now 1.0, 2.0 and 1.0 s, peak 370.8 px/s.
@@ -167,7 +167,7 @@ The drawing is redrawn in `sims.html` (the `railWeld` block), for all four stage
 - No H centre lies over the C disc (the closest is 0.7 px outside its edge). The two back H, `0.3 H` and `0.4 H`, show 0.766 and 0.769 of their discs, symbols whole; `FLOOR_EXC` names each at 0.76, no lower. HEAD's entries (`0.1 H` at 0.78, `0.4 H` at 0.80) belonged to the old turn and are replaced (Deviation 1).
 - CH₄ is whole at the start and break keys (slide 11 frames 0, 1 and 2). Both pass: at break every H shows 0.85 or more.
 - `facts.js` `ch4Check` (`CH4_FLOOR` 0.76): no H centre inside the C disc, every H 0.76 or more, every H symbol whole. `chem.js` asserts it at every frame where CH₄ is whole, in both themes (3 frames each); `scratch-check.js` on the bench (start and break).
-- Motion: 1.0, 1.55 and 1.0 s, peak 377.3 px/s; the overlap rule's worst excess 0.98 px (break → move), within its tolerance.
+- Motion: 1.0, 1.55 and 1.0 s, peak 377.4 px/s (final bench run); the overlap rule's worst excess 0.98 px (break → move), within its tolerance.
 
 **Frames:** `before-`/`after-{light,dark}-s11f0` (start) and `s11f2` (break). The proposal frames stay.
 
@@ -186,7 +186,7 @@ The drawing is redrawn in `sims.html` (the `railWeld` block), for all four stage
 `docs/handoff-6-2.md` is updated with:
 - frames (195) and stages (83);
 - period 1 at 45.75 min;
-- the bench (85 slides, 772 assertions);
+- the bench (85 slides, 774 assertions);
 - two new sections, "Equations never break mid-side" and "Item numbers carry a dot";
 - the motion figures for halogen, silver and mgo;
 - the scenes, with Mg, mgo, the scales (silver 0.52, mgo 0.79) and the extents;
@@ -203,11 +203,124 @@ The drawing is redrawn in `sims.html` (the `railWeld` block), for all four stage
 
 ## Verification
 
-SUITE_PLACEHOLDER
+### Build
+
+`python3 tools/slides-kit/build.py 6 2`: `unit6/slides-6-2.html`, **md5 895b03afa64bf706d6105625e7e90a1d**, 370730 bytes, 3249 lines; 26 slides, **195 frames** (walk, back and print count 195), **83 stages**. The generated `parts/lessons/6-2/slides.html` and `scratch.html` regenerate byte-identical (`gen_scratch.py`: 85 scratch slides, 6 animations).
+
+### The bench (`artifacts/02a/scratch-check/`)
+
+`build.py 6 2 --scratch`: md5 5d9a8dd0c68147a917d6b179e26c5f41 (292868 bytes). `scratch-check.js`: **PASS 774 assertions** (02: 755), exit 0. It covers `railWeld` ×4, `mgo` on slide 7, `halogen`, `silver` and `methane`.
+
+### Final suite (`artifacts/02a/suite-run.txt`)
+
+`python3 tools/slides-kit/suite.py 6 2 --theme both --matrix`: **`== 6.2: 23 of 23 pass, 0 fail, 2829.3 s`**, rc 0.
+
+| Audit | Light | Dark |
+|---|---|---|
+| walk | 195 states, max empty 15% (s3f6), PASS | 195 states, max empty 15% (s3f6), PASS |
+| back | 195 forward, 195 back, PASS | 195 forward, 195 back, PASS |
+| zoom | 791 zoomed states over 195 frames (re-flow 430, transform 361); min fill 61%; Back tests 26; PASS | the same counts, PASS |
+| zoom matrix | 12 of 12 combinations PASS, **0 fails**, 279 zoomed states each | 12 of 12 combinations PASS, **0 fails**, 279 zoomed states each |
+| layout | 195 frames, 28 option lists (stacked 20, row 8), clipped or ellipsized 0, **overlap 0 intersections on 0 frames, no baseline**, 5524 boxes (2551 DOM, 2001 canvas labels, 972 canvas shapes), 0 covered canvas labels, 47 sphere scenes, 15 of 15 animations instrumented, live 0 frames, PASS | the same counts, PASS |
+| contact | 100 + 95 shots, PASS | 100 + 95 shots, PASS |
+| zoomsheet | 102 + 9 shots, PASS | 102 + 9 shots, PASS |
+
+Audits that run once:
+- fonts: PASS (light pass);
+- keys: PASS 48 checks;
+- readability: PASS;
+- print: PASS stage hidden=true, 26 slides, 195 frame lines, 16 PDF pages;
+- render3d: PASS;
+- extras: PASS;
+- chem62 (deck): **PASS 308 checks** (02: 301);
+- timing: **period 1 45.75 min, period 2 45.75 min**, PASS (47 or less);
+- supgap: 186 symbol and charge pairs, PASS;
+- click: 11 graded checks, 3 Predict-now questions, 55 assertions, PASS;
+- xcheck: **103 of 103 pass**.
+
+**The zoom matrix** (`artifacts/02a/zoom-matrix.txt`): 1024×768, 1366×768, 1536×864 and 1920×1080, each at ×1, ×1.25 and ×1.5, loaded at another size, motion on. Light 12 PASS, 0 fails; dark 12 PASS, 0 fails. The fail-shot folders are empty.
+
+### `build.py --all` (`artifacts/02a/build-all.txt`, `md5-after-build-all.txt`)
+
+Run in the repo after the suite. Every reference deck is byte-identical to the brief's md5, and so are the committed files under `unit4/`, `unit5/` and `unit6/`:
+
+| Deck | md5 |
+|---|---|
+| 4.1 | ebd342f1ee0e11c47157141cf3b2a59b |
+| 4.2 | c3fa219a806963f9a66c3baf643153f4 |
+| 5.1 | f5bdd830591d8d23583af5409ad4dc98 |
+| 5.2 | 6e65af0fa5ac3dd4cd087b23cb0120f8 |
+| 5.3 | 44876806ce72dfde1cc9639f00d621d2 |
+| 5.4 | adb1eab7fade3e6f2f0b30fe42d89e43 |
+| 5.5 | 4c00c2f2362c353084281678d3145498 |
+| 6.1 | be282a45170bddce53d8933fc9af9d36 |
+| 6.2 | 895b03afa64bf706d6105625e7e90a1d (this step) |
+
+### Frame-text diff (`artifacts/02a/textdiff/`)
+
+Before: step 02's deck `git show b1d276d:unit6/slides-6-2.html` (md5 59b0fc71…, 194 frames). After: the final deck (195 frames). Tool: step 02's `frametext.js` (each frame's DOM text and canvas texts, light, reduced motion, 1600 × 900; console errors 0). Teacher notes: `artifacts/02a/tools/notes.py` (each slide's notes and each frame's note).
+
+Every changed line (`frametext-diff.txt`, 68 lines; `notes-diff.txt`):
+
+- **Item 2 (slide 7), and Deviation 3:**
+  - s7f5 DOM: "Simulation only." removed (Deviation 3); the canvas now draws "Two magnesium atoms and one O₂" / "molecule." (was no text).
+  - s7f6 (new frame `form`) DOM: the band adds "Ions are drawn the size of their atoms. One formula unit stands for a whole crystal. Atom colors show the element, not the charge."; no "Simulation only."; canvas "2+", "2−", "2+", "2−", "Mg²⁺ and O²⁻ ions, 211 pm apart as in the" / "MgO crystal, make two formula units of" / "MgO.".
+  - s7f7 (magnesium nitride, was f6) and s7f8 (rule, was f7): the same band text and canvas texts as s7f6; "Simulation only." removed.
+  - s7f9 and s7f10 (check, answer; were f8 and f9): text unchanged, renumbered.
+  - Notes: slide 7's notes add "The burning magnesium frames show the 6.1 reading's scene mgo (2Mg + O₂ → 2MgO): the atoms first, then the two MgO formula units on the press, as in Lesson 6.1."; s7f5's note adds "Show the atoms of the card's reaction; the press regroups them. Two magnesium atoms and one O₂ molecule."; the new s7f6 note is "Mg²⁺ and O²⁻ ions, 211 pm apart as in the MgO crystal, make two formula units of MgO. The tally: Mg 2 | 2, O 2 | 2. Two reactants, one product: synthesis. Read the captions: ions are drawn the size of their atoms; atom colors show the element, not the charge (the badges show the charges)."; the notes of the old f6 to f9 are unchanged on f7 to f10. No other slide's notes changed.
+- **Item 6:**
+  - s12f0 to s12f9 (10 lines), the ladder's canvas texts: "1 A fuel and O₂, …" → "1. A fuel and O₂, …", and likewise "2." to "5." (in s12f8 and s12f9 the wrapped form "1. A fuel and O₂, giving CO₂ and" / "H₂O?").
+  - s15f0 DOM: "1 Write correct formulas. … 5 Use the smallest whole numbers." → "1. … 5. …".
+- **Item 4:** no line (markup only).
+
+No other line differs. The refreshed diff is byte-identical to the one written before the orchestrator's last three items (they changed no text).
+
+### Searches (final deck)
+
+- `grep -c "…" unit6/slides-6-2.html` → **0**.
+- `grep -o -i -E '\bmol\b|moles?\b|molar|g/mol|Avogadro|6\.022|\bmass(es)?\b|\bgrams?\b|Unit 5' unit6/slides-6-2.html | sort | uniq -c` → **no output, 0 hits**.
+
+### Artifacts (`workshop/artifacts/02a/`, images JPEG only, each 800 KB or less)
+
+- `frames/`: 104 before and after frames of items 1 to 6, 1600 × 900, plus the methane proposal frames; unchanged in this run (the deck has not changed since they were refreshed).
+- `sheets/`: `contact-{light,dark}-1-a/b`, `contact-{light,dark}-2-a/b` (195 presses per theme), `zoomsheet-{light,dark}-1-a/b`, `zoomsheet-{light,dark}-2` (111 zoomed states per theme); 141 to 783 KB.
+- `suite-run.txt`, `zoom-matrix.txt`, `build-all.txt`, `md5-after-build-all.txt`, `scratch-check/`, `textdiff/`, `tools/notes.py`, `progress.md`.
+
+The final bench run's measured glides and peaks differ from the earlier runs by sampling only (up to 13 ms and 0.1 px/s); the report and the handoff give the final run's values.
 
 ## Repo state
 
-REPO_PLACEHOLDER
+| File | md5 | Size |
+|---|---|---|
+| `unit6/slides-6-2.html` | 895b03afa64bf706d6105625e7e90a1d | 370730 bytes |
+
+The reference decks are unchanged (table above). No shared part changed.
+
+Commit: none; the orchestrator commits. `git status --short` on HEAD 14d1898 (the deck, the parts and most of the handoff are already in the orchestrator's WIP snapshots):
+
+```
+ M tools/slides-kit/docs/handoff-6-2.md
+ M workshop/artifacts/02a/progress.md
+ M workshop/artifacts/02a/scratch-check/bench-md5.txt
+ M workshop/artifacts/02a/scratch-check/scratch-check-62.json
+ M workshop/artifacts/02a/scratch-check/scratch-check.txt
+ M workshop/reports/02a-deck-6-2-teacher.md
+?? workshop/artifacts/02a/build-all.txt
+?? workshop/artifacts/02a/md5-after-build-all.txt
+?? workshop/artifacts/02a/sheets/
+?? workshop/artifacts/02a/suite-run.txt
+?? workshop/artifacts/02a/textdiff/notes-02a.txt
+?? workshop/artifacts/02a/textdiff/notes-diff.txt
+?? workshop/artifacts/02a/textdiff/notes-head.txt
+?? workshop/artifacts/02a/tools/
+?? workshop/artifacts/02a/zoom-matrix.txt
+```
+
+In this run the handoff changed only the silver and methane peaks (374.2 → 374.3, 377.3 → 377.4 px/s, the final bench run). The bench records under `scratch-check/` differ only in sampled milliseconds and the scratch path.
+
+The whole change against the brief's commit (`git diff --name-only b1d276d`, the working tree), leaving out `workshop/artifacts/02a/`, `workshop/reports/02a-deck-6-2-teacher.md` and the orchestrator's own `workshop/` files: `tools/slides-kit/docs/handoff-6-2.md`, `tools/slides-kit/parts/lessons/6-2/` (`budget.json`, `chem.js`, `css.css`, `facts.js`, `gen_scratch.py`, `gen_slides.py`, `scratch-check.js`, `scratch.html`, `sims.html`, `slides.html`, `zoomchecks.js`) and `unit6/slides-6-2.html`. All are in the brief's list.
+
+No browser, node or suite process is left running.
 
 ## Deviations
 

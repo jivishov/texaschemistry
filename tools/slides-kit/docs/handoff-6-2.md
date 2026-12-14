@@ -57,8 +57,8 @@ in the plane of the screen (`SCN` `bends`, a cubic offset per pivot atom); a pre
 along its own path, rests 0.3 s, 288 ms measured, then goes on); a scene's first frame shows its start key at once, and only Next
 regroups forward (a slide entry, Back or a jump draws the key at once). Measured on the bench (report 01b; halogen, silver and mgo
 report 02a): hcl 1.0, 1.7 and 1.0 s (peak 375.4 px/s), h2o2 1.0, 2.2 and 1.0 s (372.1), halogen 1.0, 2.0 and 1.0 s (370.8), silver
-one segment of 1.2 s (374.2; no bond breaks, so `start` and `break` hold the same places, and `move` and `form` too), methane 1.0, 1.55
-and 1.0 s (377.3). `mgo` (slide 7) runs from `start` to `form` on one press through `break` and `move` (6.1's way: its `move` caption
+one segment of 1.2 s (374.3; no bond breaks, so `start` and `break` hold the same places, and `move` and `form` too), methane 1.0, 1.55
+and 1.0 s (377.4). `mgo` (slide 7) runs from `start` to `form` on one press through `break` and `move` (6.1's way: its `move` caption
 is electron transfer only), 1.0, 1.0 and 1.0 s with 0.3 s rests (peak 228 px/s); the lower O atom curves right of the upper one from
 break to move (`bends`), so the two never overlap. Thermite has three stages: its `break` caption in the
 reading is electron transfer only, so the deck does not stop there; the press from `start` to `move` runs through `break` (`start` and
