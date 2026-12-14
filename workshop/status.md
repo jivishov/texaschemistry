@@ -1,6 +1,6 @@
-turn: orchestrator
-step: merge
-waiting_for: nothing (02b accepted; merge preparation and the merge into `main` on the teacher's word of 2026-12-14)
+turn: none
+step: done
+waiting_for: nothing (deck 6.2 merged into `main` as 6d9d485 on 2026-12-14, the teacher's word; the 6.2 Slides link is live on the Unit 6 page)
 
 ## Handoff to a new orchestrator session (another account)
 
