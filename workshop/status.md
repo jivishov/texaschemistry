@@ -1,10 +1,12 @@
-turn: implementer
-step: 02b
-waiting_for: workshop/reports/02b-deck-6-2-fidelity.md (brief 02b: the fidelity review's seven items; in-session agent, high effort, the 02a agent continued; scratch /tmp/claude-0/s/651903785307/scratchpad/impl02b)
+turn: orchestrator
+step: merge
+waiting_for: nothing (02b accepted; merge preparation and the merge into `main` on the teacher's word of 2026-12-14)
 
 ## Handoff to a new orchestrator session (another account)
 
-**Current, 2026-12-14, session 01QHCxih, later:** 02a accepted (review 02a, delivery 0be2a32). The teacher asked for one more fidelity review, its fixes, then the merge to `main` with the 6.2 Slides link switched on (log). Brief 02b is out. To continue: if `reports/02b-deck-6-2-fidelity.md` exists, review it (brief 02b's Verify list, review 02a's F1 and F2), write `reviews/02b-deck-6-2.md`, update FINAL.md, then run the merge preparation (the 6.2 Slides link on `unit6/index.html` in 6.1's form, `workshop/artifacts/` and `workshop/briefs/02a/` images removed) and merge into `main` and push, on the teacher's word of 2026-12-14. Otherwise spawn the implementer with brief 02b.
+**Current, 2026-12-14, session 01QHCxih, last:** 02b accepted (review 02b). FINAL.md updated. The merge preparation (the 6.2 Slides link, artifacts and brief images removed) and the merge into `main` follow in this session. If it stops before `main` is pushed: check `git log origin/main`; if the merge is not there, do the merge preparation and the merge as FINAL.md's merge instruction says.
+
+**Earlier, 2026-12-14, session 01QHCxih, later:** 02a accepted (review 02a, delivery 0be2a32). The teacher asked for one more fidelity review, its fixes, then the merge to `main` with the 6.2 Slides link switched on (log). Brief 02b is out. To continue: if `reports/02b-deck-6-2-fidelity.md` exists, review it (brief 02b's Verify list, review 02a's F1 and F2), write `reviews/02b-deck-6-2.md`, update FINAL.md, then run the merge preparation (the 6.2 Slides link on `unit6/index.html` in 6.1's form, `workshop/artifacts/` and `workshop/briefs/02a/` images removed) and merge into `main` and push, on the teacher's word of 2026-12-14. Otherwise spawn the implementer with brief 02b.
 
 **Earlier, 2026-12-14, session 01QHCxih:** the teacher re-sent the step 02 "go"; told that step 02 was accepted on 2026-12-10 and 02a was unfinished, the teacher chose to finish 02a on this branch. The 02a implementer is resumed in session at high effort for the final verification only (deck 895b03af rebuilt here to the same md5; full suite both themes with the matrix, build --all, frame-text diff against b1d276d, searches, sheets, report placeholders). Its scratch folder is `/tmp/claude-0/s/651903785307/scratchpad/impl02a`. If this session stops, continue with step 1 or 2 below.
 
