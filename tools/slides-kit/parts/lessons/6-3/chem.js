@@ -70,6 +70,16 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   const COVERS=['s03 f7','s03 f8','s06 f0','s06 f1','s06 f6','s08 f0','s08 f1','s09 f7','s09 f8','s10 f0','s10 f1','s10 f2','s10 f3','s11 f0','s15 f0','s15 f8','s15 f9','s18 f0','s18 f9','s18 f10'];
   ok(`the scene under a shown oxNum picture draws its tally alone, labelled, and no equation, on exactly slide 15 frame 6 and slide 17 frame 5 (${TALONE.map(t=>t.at+' '+t.stage+': '+t.texts.join(' ')).join('; ')})`,
     eq(TALONE.map(t=>t.at),['s15 f6','s17 f5'])&&TALONE.every(t=>!t.eq&&!t.texts.some(w=>/→/.test(w))),TALONE);
+  /* review 01a judgment call 5 (brief 02 item 1): on slide 15 frame 6 and slide 17 frame 5 the tally keeps the place the frame before gave
+     it (slide 15 frame 5, slide 17 frame 4), so only the equation leaves; the box of its zoom unit "the tally", in canvas px, within 1 px */
+  const TK=await page.evaluate(()=>{const box=(s,f)=>{Deck.go(s-1,f);const S=Deck.slides[s-1].el,sr=S.getBoundingClientRect(),k=sr.width/1600;
+      const h=[...S.querySelectorAll('.sim[data-sim="rxnScenes"]')].find(e=>e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible');if(!h)return {at:'s'+s+' f'+f,box:null};
+      const m=Deck.sims[h.id],u=(m.units()||[]).find(u=>u.label==='the tally'),r=h.getBoundingClientRect();if(!u)return {at:'s'+s+' f'+f,stage:m.get(),box:null};
+      const x=(r.left-sr.left)/k+u.x,y=(r.top-sr.top)/k+u.y;return {at:'s'+s+' f'+f,stage:m.get(),box:[x,y,x+u.w,y+u.h].map(v=>Math.round(v*10)/10)}};
+    return [[15,5],[15,6],[17,4],[17,5]].map(([s,f])=>box(s,f))});
+  const sameBox=(a,b)=>!!a.box&&!!b.box&&a.box.every((v,i)=>Math.abs(v-b.box[i])<=1);
+  ok(`the tally keeps its place when the equation leaves (review 01a call 5): its box on slide 15 frame 6 equals frame 5's, and on slide 17 frame 5 frame 4's, within 1 px (${TK.map(t=>t.at+' '+(t.stage||'')+' '+(t.box?'['+t.box.join(', ')+']':'no tally unit')).join('; ')})`,
+    sameBox(TK[0],TK[1])&&sameBox(TK[2],TK[3]),TK);
   ok(`frames with an animation: ${frames} host-frames; the frames of animation slides with every host hidden are the rule, prompt and check covers (${covers.join(', ')})`,frames>=100&&eq(covers,COVERS),{frames,covers});
   /* 2. the facts of section 4 at every placed instance (the first frame of each slide and host that shows the stage) */
   const placed=Object.values(AT);
@@ -443,7 +453,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     Object.entries(TW).every(([sid,ss])=>eq(TMR.filter(x=>x.at.startsWith(sid+' ')).map(x=>x.s),ss))&&TMR.length===Object.values(TW).flat().length&&slots.every(Boolean)&&TMR.every(x=>x.t*60>=x.s-1e-9),TMR);
   ok('no ellipsis character in any student-facing text or feedback line, or on any canvas',!T.ell.length&&!canvasT.some(x=>/…/.test(x.t)),T.ell);
   ok('no console errors',!errors.length,errors);
-  L.save('chem63-deck.json',{lineHeights:LHB,supGaps:SPG,res,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size})),scales:SC,floorExc:EXC,waters:WD,badgeGaps:BGD,units:UQ,marks:MK,numbers:NV,changes:CV,readingOx:OXD,readingRedox:EQD,arithmetic:ARV,kinds:TY,equations:EQP,badges:BV,captions:CAPF,rest:RST});
+  L.save('chem63-deck.json',{lineHeights:LHB,supGaps:SPG,tallyKept:TK,res,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size})),scales:SC,floorExc:EXC,waters:WD,badgeGaps:BGD,units:UQ,marks:MK,numbers:NV,changes:CV,readingOx:OXD,readingRedox:EQD,arithmetic:ARV,kinds:TY,equations:EQP,badges:BV,captions:CAPF,rest:RST});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem63 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();
