@@ -80,11 +80,11 @@ const SHORT={hcl01:'HCl',vinegar:'vinegar',acidrain:'acid rain',rain:'rain',wate
 U2.indicatorTray=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u9sim');
   const IND=U9.INDICATORS,T=TRAY.map(k=>U9.SAMPLES.find(s=>s.k===k));let ki=Math.max(0,IND.findIndex(i=>i.k===o.start)),sel=4;
   const ctl=el('div','ctl');const s=seg(IND.map(i=>i.name),i=>{ki=i;paint()},ki);s.setAttribute('aria-label','Choose an indicator');s.classList.add('u9wrap');ctl.append(grp('Indicator',s));root.append(ctl);
-  const{c}=shell(root,+o.aspect||.5,'Nine test tubes in a rack, each holding a solution of known pH, from hydrochloric acid on the left to sodium hydroxide on the right. Each tube is colored by the chosen indicator. Tap a tube to read its pH and color.');
+  const asp=+o.aspect||.5;let curAr=asp;const{cv,c}=shell(root,asp,'Nine test tubes in a rack, each holding a solution of known pH, from hydrochloric acid on the left to sodium hydroxide on the right. Each tube is colored by the chosen indicator. Tap a tube to read its pH and color.');
   const rR=ro('Changes color',''),rS=ro('Tube',''),rK=ro('Color here','');const rs=el('div','ros');rs.append(rR,rS,rK);root.append(rs);
   const note=el('p','simnote','');root.append(note);
   const geo=w=>{const n=T.length,pad=w*.04,gap=(w-2*pad)/n;return{pad,gap,tw:Math.min(34,gap*.55)}};
-  const L=loop(c,()=>{const{x,w,h}=fit(c);x.fillStyle=css('--paper2');x.fillRect(0,0,w,h);const I=IND[ki],{pad,gap,tw}=geo(w);
+  const L=loop(c,()=>{const{x,w,h}=fit(c);const ar=w<480?Math.max(asp,.62):asp;if(ar!==curAr){curAr=ar;cv.style.aspectRatio=String(1/ar)}x.fillStyle=css('--paper2');x.fillRect(0,0,w,h);const I=IND[ki],{pad,gap,tw}=geo(w);
     const sc=Math.max(.7,Math.min(1.2,w/560)),top=h*.12,bot=h*.68;
     x.fillStyle=css('--line');x.fillRect(pad*.5,h*.46,w-pad,6);
     T.forEach((t,i)=>{const cx=pad+gap*(i+.5),col=U9.indColor(I,t.pH),on=i===sel;
@@ -105,7 +105,7 @@ U2.indicatorTray=function(root,opts={}){const o=Object.assign({},root.dataset,op
   function paint(){const I=IND[ki],t=T[sel],col=U9.indColor(I,t.pH);
     rR.v.textContent=`pH ${I.lo.toFixed(1)} to ${I.hi.toFixed(1)}, ${I.from} to ${I.to}`;rS.v.textContent=`${t.name}, pH ${t.approx?'about ':''}${U9.pht(t)}`;rK.v.textContent=col.word;
     const same=T.filter(u=>U9.indColor(I,u.pH).word===I.from).length,same2=T.filter(u=>U9.indColor(I,u.pH).word===I.to).length;
-    note.textContent=`${I.name} is ${I.from} at every pH below ${I.lo.toFixed(1)} and ${I.to} at every pH above ${I.hi.toFixed(1)} (CRC Handbook). So ${same} of these tubes look ${I.from} and ${same2} look ${I.to}: one indicator only tells you on which side of its range a solution lies. Colors are drawn approximations.`;L.kick()}
+    note.textContent=`${I.name} is ${I.from} below about pH ${I.lo.toFixed(1)} and ${I.to} above about pH ${I.hi.toFixed(1)} (CRC Handbook). So ${same} of these tubes look ${I.from} and ${same2} look ${I.to}${T.length-same-same2?`; ${T.length-same-same2===1?'1 is':(T.length-same-same2)+' are'} inside the range, an in-between color`:''}: one indicator only tells you on which side of its range a solution lies. Colors are drawn approximations.`;L.kick()}
   paint();return{root}};
 
 /* ---------- U2.dilutionLadder (Honors) ---------- */
@@ -133,7 +133,7 @@ U2.dilutionLadder=function(root,opts={}){const o=Object.assign({},root.dataset,o
     return false});
   function paint(){const cc=C(k),pw=U9.pHof(U9.strongWithWater(cc)),pn=-Math.log10(cc);
     rC.v.textContent=U9.sci(cc,2)+NB+'M';rN.v.textContent=pn.toFixed(2);rW.v.textContent=pw.toFixed(2);go.disabled=k>=N-1;
-    note.textContent=(pn>7?'The dashed mark has passed 7, which would make a dilute acid basic. It cannot be right: water\'s own ions add about 1.0 × 10⁻⁷ M of H₃O⁺, so the pH only creeps toward 7. ':pn>5?'Now water\'s own ions begin to matter, and the two values part. ':'Each tenfold dilution raises the pH by 1. ')+
-      'Calculated for pure water at 25 °C. Real water open to the air already has a pH near 5.6 from dissolved carbon dioxide, so a real dilution levels off there first. Bars: pH with water\'s ions; dashes: −log C alone.';L.kick()}
+    note.textContent=(pn>7?'The dashed mark has passed 7, which would make a dilute acid basic. It cannot be right: water\'s own ions add about 1.0 × 10⁻⁷ M of H₃O⁺, so the pH only creeps toward 7. ':Math.abs(pn-pw)>=.005?'Now water\'s own ions matter, and the two values part. ':pn>5?'Water\'s own ions are about to matter: one more dilution and the two values part. ':'Each tenfold dilution raises the pH by 1. ')+
+      'Calculated for pure water at 25 °C. Real water open to the air already has a pH near 5.7 from dissolved carbon dioxide, so a real dilution levels off there first. Bars: pH with water\'s ions; dashes: −log C alone.';L.kick()}
   paint();return{root}};
 })();

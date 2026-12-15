@@ -23,18 +23,20 @@ const SP={
   'AcO-':{f:'CH₃COO⁻',z:'−',atoms:[{e:'C',x:-40,y:-4,lab:'CH₃',r:15},{e:'C',x:-14,y:0},{e:'O',x:-6,y:-22},{e:'O',x:8,y:10}],site:[28,10]}};
 /* the reactions: donor and acceptor before; their conjugates after */
 const RX=[
-  {k:'hcl',name:'HCl + water',eq:'HCl(aq) + H₂O(l) → H₃O⁺(aq) + Cl⁻(aq)',d:'HCl',a:'H2Oa',cb:'Cl-',ca:'H3O+',
+  {k:'hcl',name:'HCl + water',eq:'HCl(g) + H₂O(l) → H₃O⁺(aq) + Cl⁻(aq)',d:'HCl',a:'H2Oa',cb:'Cl-',ca:'H3O+',
    pairs:'HCl/Cl⁻ · H₂O/H₃O⁺',ar:'HCl: an acid',
    arr:'By Arrhenius, HCl is an acid: in water it forms H₃O⁺.',
-   ext:'In water, almost every HCl molecule gives its H⁺ to a water molecule, so the single arrow is used.'},
+   ext:'In water, almost every HCl molecule gives its H⁺ to a water molecule, so the single arrow is used.',
+   rev:'In water this reverse step hardly happens: HCl is a strong acid, so Cl⁻ almost never takes the H⁺ back (Lesson 9.4).'},
   {k:'nh3',name:'Ammonia + water',eq:'NH₃(aq) + H₂O(l) ⇌ NH₄⁺(aq) + OH⁻(aq)',d:'H2Od',a:'NH3',cb:'OH-',ca:'NH4+',
    pairs:'H₂O/OH⁻ · NH₃/NH₄⁺',ar:'NH₃: a base, but how?',
    arr:'By Arrhenius, ammonia counts as a base because its solution contains OH⁻, but that definition cannot say where the OH⁻ comes from: NH₃ has none of its own.',
-   ext:'Only a small fraction of the NH₃ molecules take an H⁺ at any moment: about 1.3% at 0.10 M (calculated from Kb).'},
+   ext:'Only a small fraction of the NH₃ molecules take an H⁺ at any moment: about 1.3% at 0.10 M (calculated).'},
   {k:'gas',name:'HCl + NH₃ gases',eq:'HCl(g) + NH₃(g) → NH₄Cl(s)',d:'HCl',a:'NH3',cb:'Cl-',ca:'NH4+',
    pairs:'HCl/Cl⁻ · NH₃/NH₄⁺',ar:'does not apply',
    arr:'The Arrhenius definitions do not apply: there is no water.',
-   ext:'The ions NH₄⁺ and Cl⁻ pack into a solid, the white cloud of ammonium chloride. A teacher demonstration in a fume hood only.'},
+   ext:'The ions NH₄⁺ and Cl⁻ pack into a solid, the white cloud of ammonium chloride. A teacher demonstration in a fume hood only.',
+   rev:'At room temperature this reverse step hardly happens; it is shown only to name the conjugates.'},
   {k:'acetic',name:'Acetic acid + water',eq:'CH₃COOH(aq) + H₂O(l) ⇌ H₃O⁺(aq) + CH₃COO⁻(aq)',d:'AcOH',a:'H2Oa',cb:'AcO-',ca:'H3O+',
    pairs:'CH₃COOH/CH₃COO⁻ · H₂O/H₃O⁺',ar:'CH₃COOH: an acid',
    arr:'By Arrhenius, acetic acid is an acid: in water it forms some H₃O⁺.',
@@ -62,8 +64,8 @@ function drawSp(x,sp,cx,cy,s,skipMv,label,role,roleCol){
   if(role){x.fillStyle=roleCol;x.font=F(12.5*s,700,'--display');x.fillText(role,cx+mid*s,cy+48*s)}}
 
 U2.protonPass=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u9sim');
-  let k=Math.max(0,RX.findIndex(r=>r.k===o.start)),p=0,dir=0;
-  const ctl=el('div','ctl');const s=seg(RX.map(r=>r.name),i=>{k=i;p=0;dir=0;paint()},k);s.setAttribute('aria-label','Choose a reaction');s.classList.add('u9wrap');
+  let k=Math.max(0,RX.findIndex(r=>r.k===o.start)),p=0,dir=0,last=0;
+  const ctl=el('div','ctl');const s=seg(RX.map(r=>r.name),i=>{k=i;p=0;dir=0;last=0;paint()},k);s.setAttribute('aria-label','Choose a reaction');s.classList.add('u9wrap');
   const go=btn('Pass the proton','btn primary');ctl.append(grp('Reaction',s),go);root.append(ctl);
   const eqp=el('p','u9eq','');root.append(eqp);
   const{c}=shell(root,+o.aspect||.48,'Two particles side by side. The one on the left holds a hydrogen atom that it can give away as H plus; the one on the right can take it. Pressing the button moves the H plus across and relabels the particles as the conjugate base and the conjugate acid.');
@@ -71,7 +73,7 @@ U2.protonPass=function(root,opts={}){const o=Object.assign({},root.dataset,opts)
   const rs=el('div','ros');rs.append(rA,rB,rP,rR);root.append(rs);
   rA.hold(RX.flatMap(x=>[SP[x.d].f,SP[x.ca].f]));rB.hold(RX.flatMap(x=>[SP[x.a].f,SP[x.cb].f]));[[rP,'pairs'],[rR,'ar']].forEach(([r,f])=>r.hold(RX.map(x=>x[f])));
   const note=el('p','simnote','');root.append(note);
-  go.onclick=()=>{if(dir)return;dir=p<.5?1:-1;if(REDUCED){p=dir>0?1:0;dir=0;paint();return}L.run=true};
+  go.onclick=()=>{if(dir)return;dir=p<.5?1:-1;last=dir;if(REDUCED){p=dir>0?1:0;dir=0;paint();return}L.run=true};
   const L=loop(c,dt=>{if(dir){p=Math.max(0,Math.min(1,p+dir*dt/1.4));if((dir>0&&p>=1)||(dir<0&&p<=0)){dir=0;L.run=false;paint()}}
     const{x,w,h}=fit(c),R=RX[k];x.fillStyle=css('--paper2');x.fillRect(0,0,w,h);
     const sc=Math.max(.75,Math.min(2,Math.min(w/400,h/190)));
@@ -97,7 +99,9 @@ U2.protonPass=function(root,opts={}){const o=Object.assign({},root.dataset,opts)
     return!!dir});
   function paint(){const R=RX[k],back=p>=.5;eqp.textContent=R.eq;go.textContent=back?'Pass it back':'Pass the proton';
     rA.v.textContent=back?SP[R.ca].f:SP[R.d].f;rB.v.textContent=back?SP[R.cb].f:SP[R.a].f;rP.v.textContent=R.pairs;rR.v.textContent=R.ar;
-    note.textContent=(back?'Passed back: now '+SP[R.ca].f+' gives the H⁺ and '+SP[R.cb].f+' takes it, so the conjugates act as an acid and a base. ':'')+R.arr+' '+R.ext+' One pair of particles is shown; a solution holds enormous numbers of them. Shapes are a sketch.';L.kick()}
+    const ca=SP[R.ca].f,cb=SP[R.cb].f,rv=R.rev?R.rev+' ':'';
+    note.textContent=(back?'After the transfer, '+ca+' and '+cb+' are the conjugates. Press "Pass it back": in that step '+ca+' gives the H⁺ and '+cb+' takes it, so the conjugates act as an acid and a base. '+rv
+      :last<0?'Passed back: '+ca+' gave the H⁺ and '+cb+' took it, so the conjugates acted as an acid and a base. '+rv:'')+R.arr+' '+R.ext+' One pair of particles is shown; a solution holds enormous numbers of them. Shapes are a sketch.';L.kick()}
   paint();return{root}};
 U2.protonPass.RX=RX;
 })();

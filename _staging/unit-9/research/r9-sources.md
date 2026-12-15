@@ -30,9 +30,22 @@ Scope notes drawn from the wording:
   salt, water and carbon dioxide. Acid + ammonia gives a salt and no water: a contrast case only.
 - Titration is not named in C.12. It is the standard laboratory use of (D) and the course map lists it, so it appears in
   Lesson 9.5 as an investigation (SEP 1, 2).
-- (A) says "IUPAC nomenclature rules". The names taught (hydrochloric acid, sulfuric acid, sodium hydroxide) are the ones
-  OpenStax uses. Whether IUPAC 2005 lists each of these as an "acceptable" name was NOT CHECKED (Red Book not opened); the
-  pages do not claim it.
+- (A) says "IUPAC nomenclature rules". Checked in review against IUPAC, Nomenclature of Inorganic Chemistry,
+  Recommendations 2005 (the Red Book), https://iupac.org/wp-content/uploads/2016/07/Red_Book_2005.pdf. Verdict: confirmed
+  for oxyacids, with a caveat for binary acids.
+  > IR-8.1: "the use of the word 'acid' in any new name in inorganic nomenclature is discouraged. However, a number of the
+  > existing 'acid' names are so commonly used (sulfuric acid, perchloric acid, etc.) that it would be unrealistic to
+  > suggest replacing them altogether by systematic alternatives."
+  > Table IR-8.1, "Acceptable common names and systematic (additive) names for oxoacid and related structures", lists
+  > carbonic, nitric, nitrous, phosphoric, sulfuric ("H2SO4 = [SO2(OH)2] sulfuric acid dihydroxidodioxidosulfur"),
+  > sulfurous, perchloric, chloric, chlorous and hypochlorous acid.
+  > IR-8.1: "names which do not denote compounds of a definite composition, such as hydrochloric acid ... are outside the
+  > scope of the systematic nomenclature presented here. However, the chemical systems involved can always be discussed
+  > using systematic names such as hydrogen chloride".
+  > IR-1.5 and IR-5: prefix names are acceptable for binary compounds: "iron dichloride for the substance FeCl2";
+  > "HgCl2 mercury dichloride, or mercury(II) chloride". Unit 4 (4.2) already says IUPAC accepts "calcium dichloride".
+  Pages (9.2 key box) say this: oxyacid names are IUPAC-acceptable; hydrochloric acid names a solution, and IUPAC names
+  the compound hydrogen chloride; copper dihydroxide is acceptable, the course uses the Stock name.
 
 ## 2. Definitions: Arrhenius, Brønsted-Lowry, conjugate pairs, water
 
@@ -230,16 +243,30 @@ chlorite ClO2⁻, hypochlorite ClO⁻.
 | Normal rain about pH 5.6; acid rain usually 4.2 to 4.4 | EPA, "What is Acid Rain?": "Normal rain has a pH of about 5.6; it is slightly acidic because carbon dioxide (CO2) dissolves into it forming weak carbonic acid. Acid rain usually has a pH between 4.2 and 4.4." https://www.epa.gov/acidrain/what-acid-rain | confirmed |
 | Arterial blood pH 7.38 to 7.42 | MedlinePlus, Blood gases: "Arterial blood pH: 7.38 to 7.42" (normal values may vary slightly between labs, per the same page). https://medlineplus.gov/ency/article/003855.htm | confirmed |
 | Ocean average pH around 8.1; down 0.1 unit since the industrial revolution; "approximately a 30 percent increase in acidity" | NOAA Education, Ocean acidification. https://www.noaa.gov/education/resource-collections/ocean-coasts/ocean-acidification | confirmed. Calculated: 10^0.1 = 1.26, a 26% rise in [H3O+]; pages say "about 26%, which NOAA rounds to about 30%". |
-| East Texas soils "naturally acidic"; soil pH 5.2 rose to 6.4 one year after 2 tons/acre of ground agricultural limestone | Texas A&M AgriLife Extension, 2019-2020 Liming Material Study, result demonstration (Smith, Rains, Gregg and Henderson County agents), Tables I and II. https://agrilifeextension.tamu.edu/wp-content/uploads/2026/05/2020-Liming-Study.pdf | confirmed. A single unreplicated strip trial: pages say so. Product brand names and prices in the report are not used. Calculated: 10^1.2 = 16, so [H3O+] in the soil water fell about 16-fold. |
+| East Texas soils "naturally acidic"; with 2 tons/acre of ground agricultural limestone, soil pH 5.2 at 1 month after treatment, 5.9 at 2 months, 6.4 at 6 months and 6.4 at 1 year | Texas A&M AgriLife Extension, 2019-2020 Liming Material Study, result demonstration (Smith, Rains, Gregg and Henderson County agents), Tables I and II. https://agrilifeextension.tamu.edu/wp-content/uploads/2026/05/2020-Liming-Study.pdf. Quotes: "East Texas soils are naturally acidic"; "Nutrient availability is soil pH dependent"; "The result demonstration was a strip trial that was not replicated"; "A soil test was taken before the liming applications to determine the initial soil pH" (the value is NOT reported); Table II columns "Soil pH 1 MAT, 2 MAT, 6 MAT, 1 YAT": ground limestone 1 ton/acre 5.2, 5.7, 6.0, 6.2; pelleted lime 400 lbs/acre 5.2, 5.4, 5.7, 5.5; ground limestone 2 tons/acre 5.2, 5.9, 6.4, 6.4; liquid lime 2.5 gallons/acre 5.2, 5.2, 5.2, 5.2. | confirmed (corrected in review: 5.2 is the 1-month value, not a before-liming value). Pages say 5.2 "one month after liming" and that the starting value is not given. Product brand names and prices in the report are not used. Calculated: 10^1.2 = 16, so from 1 month to 6 months [H3O+] in the soil water fell about 16-fold. |
 | Stomach acid example pH 2.92; vinegar pH 2.4; air-saturated water 5.70 | OpenStax §14.2 worked examples (§3) | confirmed |
 
 UNCONFIRMED and not used: the USGS Water Science School pH chart; any Texas pool pH rule (25 TAC §265.204 is repealed);
-pH values for specific Texas rivers; measured pH of 0.10 M HCl; the IUPAC Red Book's status for each traditional acid name.
+pH values for specific Texas rivers; measured pH of 0.10 M HCl; the AgriLife soil pH before liming.
 
 ## 8. Safety wording (write once, copy everywhere)
 
-- Acids: "Even dilute acids irritate the eyes and skin: wear goggles and gloves, and the teacher prepares any acid
-  solution." (Unit 8, 8.2, word for word.)
-- Bases: "Bases such as sodium hydroxide also harm the eyes and skin, even when dilute: wear goggles and gloves."
+- Acids: "Even dilute acids irritate the eyes and skin: wear goggles and gloves. The teacher prepares every acid
+  solution, and only the teacher tests hydrochloric acid." (Unit 8, 8.2, word for word, as revised on its branch at
+  commit 73a342e.) A student titration of hydrochloric acid in 9.5 needs the teacher's decision (README).
+- Bases: "Bases such as sodium hydroxide also harm the eyes and skin, even when dilute." (Follows the acid sentence, so
+  the goggles and gloves are already stated.)
 - Ammonia and hydrogen chloride vapor (the white-cloud reaction): "a teacher demonstration in a fume hood only."
 - Nothing in the lab is tasted or touched to test it. Sour taste appears only as history (§2).
+
+## 9. Added in review (numbers the pages use that earlier sections did not quote)
+
+- 1923: OpenStax §14.1: "Johannes Brønsted and Thomas Lowry proposed a more general description in 1923". Confirmed.
+- 0.100 M NaCl 10.67 mS/cm at 25 °C (CRC, as quoted in Unit 8's research note r82 and in reading 8.2: "At 0.100 M, HCl
+  reads 39.1 mS/cm and NaCl 10.7, because the H3O⁺ ions that HCl forms move through water much faster than Na⁺ ions").
+  39.1 / 10.67 = 3.7: pages say "more than three times" and give Unit 8's reason.
+- OpenStax §14.3: "the conjugate bases of these strong acids" are very weak; pages say Cl⁻ "hardly takes H⁺ back".
+- titrationPH reproduces OpenStax Table 14.2 to within 0.01 at every row (2.88 against 2.87 at 0 mL of acetic acid;
+  4.75 against OpenStax's 4.74 at half-way). Pages quote OpenStax's printed values.
+- Acetic acid notation across units: Unit 6 writes sodium acetate NaCH3COO (reading 6.1 and 6.3); Unit 8 writes
+  NaC2H3O2. Unit 9 writes CH3COOH, CH3COO⁻ and NaCH3COO, and 9.2 names both notations.

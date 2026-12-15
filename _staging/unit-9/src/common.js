@@ -84,7 +84,7 @@ const ANIONS={
   SO4:{ion:'SO₄²⁻',z:-2,name:'sulfate',kind:'ate',root:'sulfur',acid:'sulfuric acid',poly:true,note:'The root is sulfur, not sulf: sulfuric, not "sulfic".'},
   SO3:{ion:'SO₃²⁻',z:-2,name:'sulfite',kind:'ite',root:'sulfur',acid:'sulfurous acid',poly:true,fresh:true,note:'The root is sulfur, not sulf: sulfurous, not "sulfous".'},
   PO4:{ion:'PO₄³⁻',z:-3,name:'phosphate',kind:'ate',root:'phosphor',acid:'phosphoric acid',poly:true,note:'The root is phosphor: phosphoric.'},
-  CH3COO:{ion:'CH₃COO⁻',z:-1,name:'acetate',kind:'ate',root:'acet',acid:'acetic acid',poly:true,fresh:true,
+  CH3COO:{ion:'CH₃COO⁻',z:-1,name:'acetate',kind:'ate',root:'acet',acid:'acetic acid',poly:true,
     note:'Its acid is written CH₃COOH, with the acidic H at the end; HC₂H₃O₂ and CH₃CO₂H are the same acid.'},
   ClO4:{ion:'ClO₄⁻',z:-1,name:'perchlorate',kind:'ate',root:'perchlor',acid:'perchloric acid',poly:true,fresh:true,honors:true},
   ClO3:{ion:'ClO₃⁻',z:-1,name:'chlorate',kind:'ate',root:'chlor',acid:'chloric acid',poly:true,fresh:true,honors:true},
@@ -136,12 +136,12 @@ const SAMPLES=[
   {k:'acetic01',name:'0.10 M acetic acid',pH:2.88,calc:true,src:'calc'},
   {k:'acidrain',name:'Acid rain',pH:4.3,t:'4.2 to 4.4',range:[4.2,4.4],src:'epaRain',note:'usually 4.2 to 4.4'},
   {k:'coffee',name:'Black coffee',pH:5,approx:true,src:'os142'},
-  {k:'soil',name:'East Texas pasture soil',pH:5.2,src:'agrilife',note:'one trial, before liming'},
+  {k:'soil',name:'East Texas pasture soil',pH:5.2,src:'agrilife',note:'one trial, one month after liming'},
   {k:'rain',name:'Normal rain',pH:5.6,src:'epaRain',note:'about 5.6, from dissolved CO₂'},
   {k:'water',name:'Pure water',pH:7.00,calc:true,src:'os142'},
   {k:'blood',name:'Arterial blood',pH:7.40,t:'7.38 to 7.42',range:[7.38,7.42],src:'medline',note:'normal range 7.38 to 7.42'},
   {k:'ocean',name:'Surface ocean',pH:8.1,src:'noaa',note:'average, around 8.1'},
-  {k:'mom',name:'Milk of magnesia',pH:10.5,approx:true,src:'os142'},
+  {k:'mom',name:'Magnesium hydroxide antacid',pH:10.5,approx:true,src:'os142'},
   {k:'ammonia',name:'Household ammonia',pH:12,approx:true,src:'os142'},
   {k:'naoh01',name:'0.10 M sodium hydroxide',pH:13.00,calc:true,src:'calc'},
   {k:'naoh1',name:'1.0 M sodium hydroxide',pH:14.00,calc:true,src:'calc'}];
@@ -166,7 +166,7 @@ function indColor(ind,pH){const t=Math.max(0,Math.min(1,(pH-ind.lo)/(ind.hi-ind.
   return{rgba:`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha.toFixed(2)})`,word,t}}
 
 /* ---------- the liming trial (AgriLife): soil pH 1, 2 and 6 months and 1 year after treatment ---------- */
-const SOIL={start:5.2,rows:[{what:'ground agricultural limestone, 1 ton/acre',pH:[5.2,5.7,6.0,6.2]},
+const SOIL={rows:[{what:'ground agricultural limestone, 1 ton/acre',pH:[5.2,5.7,6.0,6.2]},
   {what:'pelleted lime, 400 lb/acre',pH:[5.2,5.4,5.7,5.5]},{what:'ground agricultural limestone, 2 tons/acre',pH:[5.2,5.9,6.4,6.4]},
   {what:'liquid lime, 2.5 gallons/acre',pH:[5.2,5.2,5.2,5.2]}],when:['1 month','2 months','6 months','1 year'],
   note:'one unreplicated strip trial in East Texas',src:'agrilife'};
@@ -179,11 +179,11 @@ const MIX_ACIDS=['HCl','HNO3','H2SO4','H3PO4','CH3COOH'];
 const MIX_BASES={
   NaOH:{f:'NaOH',st:'aq',cat:'Na',k:'oh',name:'sodium hydroxide'},
   KOH:{f:'KOH',st:'aq',cat:'K',k:'oh',name:'potassium hydroxide'},
-  MgOH2:{f:'Mg(OH)₂',st:'s',cat:'Mg',k:'oh',name:'magnesium hydroxide',note:'an antacid; a solid suspended in water'},
-  AlOH3:{f:'Al(OH)₃',st:'s',cat:'Al',k:'oh',name:'aluminum hydroxide',note:'an antacid; a solid'},
+  MgOH2:{f:'Mg(OH)₂',st:'s',cat:'Mg',k:'oh',name:'magnesium hydroxide',note:'used in some antacids; a solid suspended in water'},
+  AlOH3:{f:'Al(OH)₃',st:'s',cat:'Al',k:'oh',name:'aluminum hydroxide',note:'used in some antacids; a solid'},
   NH3:{f:'NH₃',st:'aq',cat:'NH4',k:'nh3',name:'ammonia'},
   NaHCO3:{f:'NaHCO₃',st:'aq',cat:'Na',k:'hco3',name:'sodium hydrogen carbonate',note:'baking soda'},
-  CaCO3:{f:'CaCO₃',st:'s',cat:'Ca',k:'co3',name:'calcium carbonate',note:'limestone'}};
+  CaCO3:{f:'CaCO₃',st:'s',cat:'Ca',k:'co3',name:'calcium carbonate',note:'the main compound in limestone'}};
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const co=n=>n===1?'':String(n);
 function saltFormula(cat,an,x,y){const C=CATIONS[cat],A=ANIONS[an],ab=A.ion.replace(/[⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+$/,'');
@@ -243,10 +243,10 @@ const SLIP={
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
 function reading(scope=document){scope.querySelectorAll('.we').forEach(we=>{const ins=[...we.querySelectorAll('input.wein[data-slips]')],chk=we.querySelector('.wechk');
   if(!ins.length||!chk||chk._u9)return;chk._u9=1;
-  chk.addEventListener('click',()=>setTimeout(()=>{const m=we.querySelector('.wemsg');if(!m)return;if(m._base==null)m._base=m.textContent;let txt=null;
+  chk.addEventListener('click',()=>setTimeout(()=>{const m=we.querySelector('.wemsg');if(!m)return;let txt=null;
     for(const i of ins){const v=parseFloat(String(i.value).replace(/,/g,'')),a=+i.dataset.ans,tol=+i.dataset.tol;if(!isFinite(v)||Math.abs(v-a)<=tol)continue;
       for(const[w,k]of slips(i.dataset.slips)){if(Math.abs(v-w)<=Math.max(tol,Math.abs(w)*0.005)&&SLIP[k]){txt=SLIP[k];break}}if(txt)break}
-    m.textContent=txt||m._base},0))})}
+    if(txt)m.textContent=txt},0))})}
 
 /* ---------- style shared by the unit's models ---------- */
 const STY=`

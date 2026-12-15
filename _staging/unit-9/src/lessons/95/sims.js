@@ -28,7 +28,8 @@ U2.saltMaker=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
     const bits=[];if(B.note)bits.push(B.f+' is '+B.note+'.');
     if(R.saltState==='s')bits.push(R.salt+' is written (s): by Unit 8\'s solubility rules it does not dissolve.');
     if(B.k==='nh3')bits.push('Ammonia takes the H⁺ itself and becomes NH₄⁺, so no water molecule forms in the molecular equation. This is an acid-base reaction, but not one that forms water.');
-    if(!A.strong)bits.push('Acetic acid is weak, so the net ionic equation keeps it as a molecule.');
+    if(AK[a]==='CH3COOH')bits.push('Acetic acid is weak, so the net ionic equation keeps it as a molecule.');
+    if(AK[a]==='H3PO4')bits.push('Phosphoric acid is weak and gives its three H⁺ one at a time; with enough base, all three react, as the equation shows.');
     if(A.firstOnly)bits.push('Sulfuric acid gives both of its H⁺ to a base, although only the first is given up completely in water alone.');
     if(R.co2)bits.push('The carbonic acid formed breaks down into water and carbon dioxide gas, which bubbles out.');
     note.textContent=bits.join(' ')+' The salt is named cation first, then anion, as in Unit 4.'}

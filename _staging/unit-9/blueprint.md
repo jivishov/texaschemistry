@@ -43,7 +43,7 @@ because a name ("hydrochloric acid") only makes sense once "acid" is defined; pH
 SE order, swap the folder numbers: the texts refer back by lesson number in about ten places (search `§9.`).
 
 Boundaries with other units:
-- Unit 4 (C.7(B)): ionic names and the six polyatomic ions. 9.2 adds nitrite, sulfite, acetate.
+- Unit 4 (C.7(B)): ionic names and the six polyatomic ions. 9.2 adds nitrite and sulfite, and names acetate (met in Unit 6 as NaCH₃COO; Unit 8 writes NaC₂H₃O₂).
 - Unit 6 (C.9(B)): an acid-base reaction "passes H⁺ from an acid to a base"; "salt" is defined there. 9.1 and 9.5 build on it.
 - Unit 8 (C.11(B)): HCl ionizes; acetic acid is a weak electrolyte, 1.3% ionized at 0.10 M; net ionic equations and
   spectator ions (8.5); molarity and M₁V₁ = M₂V₂ (8.6). 9.4 and 9.5 reuse these.
@@ -129,7 +129,7 @@ them. 9.5.2 Write the net ionic equation H₃O⁺ + OH⁻ → 2H₂O and name th
 acid with a carbonate or hydrogen carbonate (a salt, water and CO₂), and contrast acid + ammonia (a salt, no water).
 9.5.4 Use titration data to find an unknown concentration.
 
-**Evidence and model.** The antacid equation (OpenStax §4.2); East Texas soil limed from pH 5.2 to 6.4 (AgriLife, one
+**Evidence and model.** The antacid equation (OpenStax §4.2); East Texas soil at pH 5.2 one month after liming and 6.4 at six months (AgriLife, one
 unreplicated trial); OpenStax Table 14.2 titration curves. Models: `saltMaker` (any acid with any base: the balanced
 equation, the salt's name and the net ionic equation), `neutralMix` (particles: H₃O⁺ and OH⁻ pair up; Na⁺ and Cl⁻
 stay), `titrate` (a buret, an indicator and the live curve, exact pH).
@@ -151,13 +151,14 @@ key first, key the longest option in no more than about a quarter of the items, 
 **Missions (3 tabs per lesson, `noCaseTab:true` until the case file exists).**
 - 9.1: Who gives the proton (5 reactions); Which definition fits (4: HCl in water, NH₃ in water, HCl + NH₃ gas, NaOH);
   Name the conjugate (4).
-- 9.2: Name it (6); Write the formula (6); Acid, base or neither (4).
+- 9.2: Name it (6); Write the formula (6); Name the base (4).
 - 9.3: pH from [H₃O⁺] (6, including rain and the soil trial); Back to [H₃O⁺] (4); How many times (4, including the ocean).
 - 9.4: Strong or weak (4); Same molarity, different pH (4); Strength against concentration (4).
 - 9.5: Predict the products (6); Net ionic and spectators (4); Titrate the unknown (4, from `titrate`).
 
 **Case file (optional, last).** Proposal: "Lime for an East Texas hay meadow." The AgriLife result demonstration gives
-real before-and-after soil pH values (5.2 to 6.4 with 2 tons/acre of ground limestone; liquid lime left it at 5.2).
+real soil pH values after treatment (5.2 at one month, 5.9 at two, 6.4 at six months and one year with 2 tons/acre of
+ground limestone; liquid lime stayed at 5.2). The pH before liming is not reported: do not invent one.
 Files: naming (calcium carbonate, calcium hydroxide), Brønsted roles of carbonate, pH arithmetic (16-fold fall in
 [H₃O⁺]), strong versus weak, products of acid + carbonate. Name no products or prices.
 
@@ -170,7 +171,8 @@ qualifier (Unit 8 rule). Honors boxes are not assessed in the reading checks. Ev
 
 - pH values for HCl, NaOH, acetic acid, HF and NH₃ are calculated from concentration (no activity correction) and are
   labelled "calculated".
-- Approximate positions from OpenStax Figure 14.2 (gastric juice, lime juice, coffee, milk of magnesia, household
+- Approximate positions from OpenStax Figure 14.2 (gastric juice, lime juice, coffee, a magnesium hydroxide antacid, household
   ammonia) are labelled "about".
-- Acetic acid's Ka is OpenStax's 1.8 × 10⁻⁵; CRC's 1.75 × 10⁻⁵ gives the same values to the digits shown.
+- Acetic acid's Ka is OpenStax's 1.8 × 10⁻⁵. CRC's pKa 4.756 (1.75 × 10⁻⁵) would shift the calculated pH values by
+  about 0.01 (2.38, 3.39, 3.91 instead of 2.37, 3.38, 3.90); pages use OpenStax's value throughout.
 - H₂SO₄ is strong in its first step only; no page computes the pH of a sulfuric acid solution.
