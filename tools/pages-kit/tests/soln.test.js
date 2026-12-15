@@ -142,6 +142,9 @@ test('judging: tolerance, and each listed slip is named', () => {
   assert.equal(S.judge(3.99, 6.242, {wrong: [[3.990, 'hydrate']]}).kind, 'hydrate');
   assert.equal(S.judge(6242, 6.242, {wrong: [[6242, 'mL']]}).kind, 'mL');
   assert.equal(S.judge(1, 6.242, {wrong: [[3.990, 'hydrate']]}).kind, 'none');
+  /* the window around a wrong value scales with that value: a small one does not catch every other small answer */
+  assert.equal(S.judge(0.0218, 45.78, {tol: 0.3, wrong: [[0.0458, 'units'], [0.0218, 'ratio']]}).kind, 'ratio');
+  assert.equal(S.judge(0.046, 45.78, {tol: 0.3, wrong: [[0.0458, 'units'], [0.0218, 'ratio']]}).kind, 'units');
   assert.equal(S.judge(NaN, 6.242).kind, 'none');
   assert.deepEqual(J(S.slips('12.3:mL|45.1:hydrate|x:y')), [[12.3, 'mL'], [45.1, 'hydrate']]);
   for (const k of ['mL', 'grams', 'mg', 'hydrate', 'anhydrous', 'mmion', 'sub', 'total', 'added', 'inverse', 'oneStep', 'water',

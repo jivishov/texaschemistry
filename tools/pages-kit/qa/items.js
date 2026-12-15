@@ -2,20 +2,23 @@
 // Item bank (items.js): for each item, the option lengths, whether the key is the longest, and whether it is longer than
 // 1.3 x the next; then the DOK spread by surface. Missions (missions.js): the same for each case's decide options, and the
 // place of the pick answer among the pick buttons (pick buttons are NOT shuffled on the page; decide options are).
-// Targets used for Lesson 8.1: key longest in no more than about a quarter of the items (chance), never by more than
-// 1.3 x; pick answers spread over the first, second and third buttons.
+// It also reports when the key is the shortest option: overcorrecting the first clue makes the other (8.2 first had the key
+// shortest in 8 of 14 mission decide tasks).
+// Targets: key longest, and key shortest, each in no more than about chance (1 in 4 for four options, 1 in 3 for three),
+// never longer than 1.3 x the next; pick answers spread over the first, second and third buttons.
 const fs = require('fs'), path = require('path');
 const dir = process.argv[2];
 if (!dir) { console.log('usage: node tools/pages-kit/qa/items.js <lesson source folder>'); process.exit(2); }
 const report = (label, rows) => {
-  let longest = 0, clear = 0;
+  let longest = 0, clear = 0, shortest = 0;
   for (const r of rows) {
     const L = r.opts.map(o => o.length), k = r.key, s = [...L].sort((a, b) => b - a);
     const isL = L[k] === s[0] && L.filter(x => x === s[0]).length === 1, isC = isL && s[0] > 1.3 * s[1];
-    longest += isL; clear += isC;
-    console.log(`${isC ? 'CLUE' : isL ? 'long' : '    '} ${r.id.padEnd(9)} ${L.join('/').padEnd(16)} key#${k}${r.extra || ''}`);
+    const lo = s[s.length - 1], isS = L[k] === lo && L.filter(x => x === lo).length === 1;
+    longest += isL; clear += isC; shortest += isS;
+    console.log(`${isC ? 'CLUE' : isL ? 'long' : isS ? 'shrt' : '    '} ${r.id.padEnd(9)} ${L.join('/').padEnd(16)} key#${k}${r.extra || ''}`);
   }
-  console.log(`${label}: key longest in ${longest} of ${rows.length}, by more than 1.3x in ${clear}\n`);
+  console.log(`${label}: key longest in ${longest} of ${rows.length}, by more than 1.3x in ${clear}; key shortest in ${shortest}\n`);
 };
 const w = {};
 new Function('window', fs.readFileSync(path.join(dir, 'items.js'), 'utf8'))(w);

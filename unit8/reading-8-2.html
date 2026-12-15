@@ -443,7 +443,7 @@ a.brand{color:inherit;text-decoration:none}
   </div>
   <div class="we" id="we3" data-msg="Not yet. Change 53.1 mS/cm to µS/cm first, then divide by 1,160 µS/cm.">
    <p class="weh"><span class="lvl">3 · On your own</span> Seawater of salinity 35 reads 53.1&nbsp;mS/cm at 25&nbsp;°C. How many times the Goliad median of 1,160&nbsp;µS/cm is that?</p>
-   <div class="row"><input type="number" step="any" class="wein" data-ans="45.78" data-tol="0.3" data-wrong="0.0458" data-slips="0.0458:units" aria-label="How many times larger"> times <button class="btn wechk" type="button">Check</button></div>
+   <div class="row"><input type="number" step="any" class="wein" data-ans="45.78" data-tol="0.3" data-wrong="0.0458,0.0218" data-slips="0.0458:units|0.0218:ratio" aria-label="How many times larger"> times <button class="btn wechk" type="button">Check</button></div>
    <p class="wex" hidden>53.1&nbsp;mS/cm = 53,100&nbsp;µS/cm; 53,100 ÷ 1,160 = <b>45.8</b>, about 46 times.</p>
   </div>
   <div data-item="u82-r2"></div>
@@ -588,7 +588,7 @@ a.brand{color:inherit;text-decoration:none}
  </div>
  <div class="page right">
   <details class="honors"><summary>Honors · Conductivity against concentration</summary>
-   <p>For a strong electrolyte, the reading rises almost in step with the concentration, but not quite. From 0.010 to 0.100&nbsp;M at 25&nbsp;°C, ten times the sodium chloride gives 9.0 times the reading, 1.1845 to 10.669&nbsp;mS/cm in the CRC rows (10.7 to three figures): in a more crowded solution, ions of opposite charge hold one another back a little. Dividing a reading by the concentration gives the molar conductivity, which for NaCl falls from 118.5 to 106.7&nbsp;S&nbsp;cm²/mol over that range. A weak electrolyte behaves very differently. At 20&nbsp;°C, acetic acid's reading levels off at 1.7&nbsp;mS/cm between 15% and 20% by mass and then falls. One reason it levels off is that the more concentrated a weak acid is, the smaller the fraction of its molecules that ionize; the fall at high concentration has further causes.</p></details>
+   <p>For a strong electrolyte, the reading rises almost in step with the concentration, but not quite. From 0.010 to 0.100&nbsp;M at 25&nbsp;°C, ten times the sodium chloride gives 9.0 times the reading, 1.18 to 10.67&nbsp;mS/cm in the CRC rows: in a more crowded solution, ions of opposite charge hold one another back a little. Dividing a reading by the concentration gives the molar conductivity, which for NaCl falls from 118.5 to 106.7&nbsp;S&nbsp;cm²/mol over that range. A weak electrolyte behaves very differently. At 20&nbsp;°C, acetic acid's reading levels off at 1.7&nbsp;mS/cm between 15% and 20% by mass and then falls. One reason it levels off is that the more concentrated a weak acid is, the smaller the fraction of its molecules that ionize; the fall at high concentration has further causes.</p></details>
   <p class="label">Honors · Try it · Reading against concentration</p>
   <p class="do">Compare the strong electrolytes at 25&nbsp;°C, then switch to acetic acid at 20&nbsp;°C.</p>
   <div data-sim="condConc"></div>
@@ -806,7 +806,7 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["Acetic acid barely dissolves, so its solution is cloudy.",0,"It dissolves: vinegar is a solution of acetic acid in water. Few of its molecules form ions."],
         ["Acetic acid forms ions, but its ions cannot move.",0,"Dissolved ions can move. Acetic acid simply forms very few of them."]]},
  {id:"u82-r10",obj:"8.2.4",sec:"8.2.4",surf:"reading",dok:3,q:"At 0.010 M and 25 °C, potassium chloride reads 1.41 mS/cm and sodium chloride 1.18 mS/cm. What does this comparison show?",
-  opts:[["Ions with the same charge can move at different speeds.",1,"Correct. Both give two ions per formula unit. K⁺ moves through water a little faster than Na⁺."],
+  opts:[["Ions with the same charge can move at different speeds.",1,"Correct. Both give two ions per formula unit, and Cl⁻ is the same in both. K⁺ moves through water faster than Na⁺."],
         ["KCl gives more ions per formula unit than NaCl does.",0,"Both give two ions: KCl → K⁺ + Cl⁻, NaCl → Na⁺ + Cl⁻."],
         ["Potassium ions carry a larger charge than sodium ions.",0,"Both carry a 1+ charge: K⁺ and Na⁺. They differ in how fast they move."],
         ["KCl is a strong electrolyte and NaCl is a weak one.",0,"Both are strong electrolytes, completely or almost completely ions in water."]]},
@@ -823,9 +823,9 @@ window.ITEMS=(window.ITEMS||[]).concat([
  /* ---------- slides ---------- */
  {id:"u82-s1",obj:"8.2.1",sec:"8.2.1",surf:"slides",dok:1,q:"Which substance is a nonelectrolyte?",
   opts:[["Ethanol",1,"Correct. Ethanol dissolves as whole molecules and forms no ions."],
-        ["Sodium chloride",0,"Sodium chloride dissociates into Na⁺ and Cl⁻ ions: an electrolyte."],
-        ["Hydrogen chloride",0,"Hydrogen chloride ionizes in water: a strong electrolyte."],
-        ["Calcium chloride",0,"Calcium chloride dissociates into Ca²⁺ and Cl⁻ ions: an electrolyte."]]},
+        ["Acetic acid",0,"A small fraction of acetic acid ionizes, so it is a weak electrolyte, not a nonelectrolyte."],
+        ["Sodium sulfate",0,"Sodium sulfate dissociates into Na⁺ and SO₄²⁻ ions: an electrolyte."],
+        ["Hydrogen chloride",0,"Hydrogen chloride ionizes in water: a strong electrolyte."]]},
  {id:"u82-s2",obj:"8.2.1",sec:"8.2.1",surf:"slides",dok:2,q:"At 25 °C, river water at Goliad typically reads 1,160 µS/cm and seawater about 53,100 µS/cm. Both look clear. What best explains the difference?",
   opts:[["Seawater holds far more dissolved ions per liter.",1,"Correct. More ions per liter carry more current. The eye cannot see dissolved ions; the meter detects them."],
         ["Seawater's water molecules conduct better.",0,"Water itself barely conducts. The dissolved ions carry the current."],
@@ -840,7 +840,7 @@ window.ITEMS=(window.ITEMS||[]).concat([
   opts:[["3",1,"Correct. K₂CO₃(s) → 2K⁺(aq) + CO₃²⁻(aq): two potassium ions and one carbonate ion."],
         ["2",0,"The subscript 2 means two K⁺ ions, plus the carbonate ion: three."],
         ["6",0,"Carbonate is a polyatomic ion. It stays whole, so count it as one."],
-        ["5",0,"Count the ions, not the atoms: two K⁺ and one CO₃²⁻."]]},
+        ["5",0,"That adds the subscripts 2 and 3. Count the ions: two K⁺ and one whole CO₃²⁻."]]},
  {id:"u82-s5",obj:"8.2.3",sec:"8.2.3",surf:"slides",dok:2,q:"0.10 mol of aluminum sulfate, Al₂(SO₄)₃, dissolves. How many moles of sulfate ions does it give?",
   opts:[["0.30 mol",1,"Correct. Each formula unit gives three SO₄²⁻ ions: 0.10 mol × 3 = 0.30 mol."],
         ["0.10 mol",0,"That leaves out the subscript 3 outside the parentheses."],
@@ -1945,12 +1945,13 @@ const cubeArea=(E,e)=>({n:Math.round(Math.pow(E/e,3)),area:6*E*E*E/e,before:6*E*
 
 /* ---------- answer judging ----------
    The same rule as U2.gas: about ±0.5% of the answer, never less than half a unit in the last decimal place shown. judge(v,
-   ans, {tol, wrong:[[value, kind], ...]}) -> {ok, kind}: within tolerance, or the first listed wrong path within tolerance of
-   v, or 'none'. A page lists each item's wrong paths (computed with these same functions), and a test checks that none of
+   ans, {tol, wrong:[[value, kind], ...]}) -> {ok, kind}: within tolerance, or the first listed wrong path within the same
+   relative tolerance of v (at least 0.5%), or 'none'. The window scales with each wrong value: with the answer's absolute
+   tolerance, a wrong value near zero would also catch every other small wrong answer (8.2's 0.0458 caught 0.0218). A page lists each item's wrong paths (computed with these same functions), and a test checks that none of
    them falls inside the answer's tolerance. The kinds and their feedback are in SLIP. */
 function tol(ans,dp=null,rel=.005){const t=Math.abs(ans)*rel;return dp==null?t:Math.max(t,.5*Math.pow(10,-dp))}
 function judge(v,ans,o={}){const t=o.tol!=null?o.tol:tol(ans);if(!isFinite(v))return{ok:false,kind:'none'};if(Math.abs(v-ans)<=t)return{ok:true,kind:'ok'};
-  for(const[w,kind]of(o.wrong||[]))if(Math.abs(v-w)<=Math.max(t,Math.abs(w)*.005))return{ok:false,kind};return{ok:false,kind:'none'}}
+  const rt=ans?Math.max(t/Math.abs(ans),.005):.005;for(const[w,kind]of(o.wrong||[]))if(Math.abs(v-w)<=Math.abs(w)*rt)return{ok:false,kind};return{ok:false,kind:'none'}}
 const SLIP={
   mL:'Your answer is off by a factor of 1,000. Molarity needs liters of solution: change milliliters to liters first.',
   grams:'Your answer uses the mass as if it were moles. Divide the mass by the molar mass first.',
@@ -2296,7 +2297,7 @@ U2.condBench=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
     x.fillStyle=css('--ink');x.font=F(12*sc,700);x.fillText('low-voltage meter',mx+mw/2,my-10*sc);
     return false});
   function paint(){const S=BENCH[k];rR.v.textContent=S.txt;rC.v.textContent=S.carry;rK.v.textContent=S.cls;
-    note.textContent='Sample: '+S.what+'. Source: '+S.src+'.'+(S.k==='hcl'?' Even dilute acids irritate the eyes and skin: wear goggles and gloves, and the teacher prepares any acid solution.':'')+' Dots are a sketch: real solutions hold far more ions.';L.kick()}
+    note.textContent='Sample: '+S.what+'. Source: '+S.src+'.'+(S.k==='hcl'?' Even dilute acids irritate the eyes and skin: wear goggles and gloves, and the teacher prepares any acid solution.':'')+' Dots are a sketch: purple for metal ions, red for H₃O⁺, green for negative ions'+(S.mol?', hexagons for sugar molecules':'')+'; real solutions hold far more ions.';L.kick()}
   paint();return{root}};
 U2.condBench.BENCH=BENCH;
 
@@ -2353,7 +2354,7 @@ U2.ionDrift=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
   const{c}=shell(root,+o.aspect||.56,'Two electrodes dip into a sample, wired to a low-voltage source: the left electrode is negative, the right positive. With the meter switched on, in salt solution and molten salt the purple positive ions drift toward the negative electrode and the green negative ions toward the positive one. Sugar molecules only jiggle. In solid salt the ions vibrate in place.');
   const rC=ro('Charge carriers',''),rM=ro('Motion when on',''),rI=ro('Current','');const rs=el('div','ros');rs.append(rC,rM,rI);root.append(rs);
   [[rC,'carry'],[rM,'move'],[rI,'cur']].forEach(([r,f])=>r.hold&&r.hold(MODES.map(x=>x[f])));
-  root.append(el('p','simnote','A sketch, not to scale: water molecules are left out, and a real solution holds far more ions. The source is a battery, so the voltage is steady; most meters reverse theirs many times a second. Electrons flow in the wires only. Reactions at the electrodes are not shown. Molten salt is a model only: it is far too hot for a lab.'));
+  root.append(el('p','simnote','A sketch, not to scale: water molecules are left out, and a real solution holds far more ions. The source is a battery, so the voltage is steady; most meters reverse theirs many times a second. Electrons flow in the wires only. Reactions at the electrodes are not shown. Molten salt is a model only: it is far too hot for a school lab.'));
   let P=[];const R=()=>Math.random();
   function make(){P=[];const M=MODES[m];
     if(M.solid){for(let j=0;j<4;j++)for(let i=0;i<6;i++)P.push({x:.32+i*.072,y:.58+j*.1,z:(i+j)%2?-1:1,fix:1,a:1})}
@@ -2412,13 +2413,15 @@ U2.condConc=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
     x.save();x.translate(12,(t+b)/2);x.rotate(-Math.PI/2);x.textBaseline='middle';x.fillText('mS/cm',0,0);x.restore();
     for(const S of pts){x.strokeStyle=S.c;x.fillStyle=S.c;x.lineWidth=2;x.beginPath();S.xs.forEach((v,i)=>{i?x.lineTo(X(v),Y(S.ys[i])):x.moveTo(X(v),Y(S.ys[i]))});x.stroke();
       S.xs.forEach((v,i)=>{x.beginPath();x.arc(X(v),Y(S.ys[i]),3,0,7);x.fill()});
-      if(!tab){const i=S.xs.length-1;x.font=F(fs,700);x.textAlign='left';x.textBaseline='middle';x.fillText(S.n,X(S.xs[i])+6,Y(S.ys[i])+(S.n==='KCl'?-6:S.n==='NaCl'?6:S.n==='CaCl₂'?-6:S.n==='Na₂SO₄'?7:0))}}
+      if(!tab){const i=S.xs.length-1;x.font=F(fs,700);x.textAlign='left';x.textBaseline='middle';const lx=X(S.xs[i])+6,ly=Y(S.ys[i])+(S.n==='KCl'?-6:S.n==='NaCl'?6:S.n==='CaCl₂'?-6:S.n==='Na₂SO₄'?7:0);
+        /* a halo in the chart's color keeps a label readable where another line crosses it */
+        x.lineJoin='round';x.lineWidth=4;x.strokeStyle=css('--sunk');x.strokeText(S.n,lx,ly);x.fillText(S.n,lx,ly)}}
     if(!tab){/* NaCl's line from the origin through its 0.010 M point: the measured 0.100 M point falls below it */
       const k=C.crc25.NaCl[3];   /* mS/cm per mol/L at 0.010 M */x.setLineDash([4,4]);x.strokeStyle=css('--muted');x.lineWidth=1;x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(.1),Y(k*.1));x.stroke();x.setLineDash([])}
     return false});
   function paint(){if(tab){rA.querySelector('small').textContent='Highest reading';rA.v.textContent='1.7 mS/cm, at 15% and 20%';rB.querySelector('small').textContent='At 50% by mass';rB.v.textContent='0.8 mS/cm';
       note.textContent='CRC Handbook, 20 °C, by mass. For comparison, 0.5% NaCl already reads 8.2 mS/cm. One reason it levels off: as acetic acid gets more concentrated, a smaller fraction of it ionizes.'}
-    else{rA.querySelector('small').textContent='NaCl, 0.010 → 0.100 M';rA.v.textContent='1.1845 → 10.669 mS/cm: 9.0×';rB.querySelector('small').textContent='HCl against NaCl, 0.100 M';rB.v.textContent='39.1 against 10.7 mS/cm';
+    else{rA.querySelector('small').textContent='NaCl, 0.010 → 0.100 M';rA.v.textContent='1.18 → 10.67 mS/cm: 9.0×';rB.querySelector('small').textContent='HCl against NaCl, 0.100 M';rB.v.textContent='39.1 against 10.7 mS/cm';
       note.textContent='CRC Handbook, 25 °C. The dashed line shows NaCl rising exactly in step with concentration from its 0.010 M reading; the measured points fall a little below it. CaCl₂ and Na₂SO₄ data stop at 0.05 M.'}
     L.kick()}
   paint();return{root}};

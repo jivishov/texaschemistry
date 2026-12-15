@@ -212,3 +212,9 @@ Both CRC tables were downloaded again from the Colorado State University pages a
 - CRC p. 5-74 (25 °C): all seven concentrations of the HCl, KCl, NaCl, ½CaCl2 and ½Na2SO4 rows, for the Honors chart (κ = Λ × c). From them: NaCl 0.010 M 1.18 and 0.100 M 10.67 mS/cm, a ratio of 9.0; molar conductivity 118.45 and 106.69 S cm² mol⁻¹.
 - Not used, because no source gives them: a measured conductivity of 0.10 M acetic acid at 25 °C, any value for Gulf water near Texas, MgSO4 at 25 °C, NaOH at 0.1 M, and any number for solid NaCl.
 - The blueprint's "CRC Handbook, 91st ed." for these tables was corrected: the 25 °C table's edition is not printed on the reproduced pages, and the 20 °C table cites the 70th edition.
+
+## Addendum, review of Lesson 8.2 (2026-12-15)
+
+- **Goliad statistics rechecked.** The same NWIS query, downloaded again, gives 249,883 values: median 1,160, 10th percentile 701, 90th percentile 1,420, minimum 122, maximum 1,750 µS/cm. These match the figures above.
+- **The minimum came during a flood: confirmed.** The record reads 122 µS/cm at 13:30 and 13:45 CDT on 2023-04-08. The USGS daily mean discharge at the same station (parameter 00060) was 248 to 265 ft³/s from 2023-04-02 to 04-06, then 5,450 on 04-07, 8,100 on 04-08 and 9,010 on 04-09, and back down to 825 by 04-13. That is about 35 times the flow of the week before. Source: https://waterservices.usgs.gov/nwis/dv/?format=rdb&sites=08188500&parameterCd=00060&startDT=2023-03-25&endDT=2023-04-20
+- **OpenStax's sentence on nonelectrolytes is not quoted on the pages.** It reads in full "Solutions of nonelectrolytes such as ethanol do not contain dissolved ions and cannot conduct electricity." The lesson teaches that such a solution reads about like its water, so mission s-2 paraphrases the first half: ethanol adds no ions.
