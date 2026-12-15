@@ -234,7 +234,12 @@ const SLIP={
   weakFull:'Your answer treats the weak acid as if every molecule gave its H⁺. Only a small fraction of a weak acid ionizes.',
   pct:'Your answer is a fraction, not a percent. Multiply by 100.',
   tenfold:'Your answer moves the pH by the dilution factor itself. Each tenfold dilution of a strong acid raises the pH by 1.',
-  sf:'Your answer has the right value but not the right precision. A pH has as many decimal places as [H₃O⁺] has significant figures.'};
+  sf:'Your answer has the right value but not the right precision. A pH has as many decimal places as [H₃O⁺] has significant figures.',
+  allIons:'Your answer counts every ion. The question asks only for the OH⁻ ions: leave out the metal ions.',
+  powSign:'Your answer uses 10 to the plus pH. [H₃O⁺] = 10^(−pH): the power is negative, so [H₃O⁺] is less than 1 M.',
+  ateIte:'Your answer uses the -ate ion. An -ous acid comes from the -ite ion, which has one O fewer.',
+  chargeBal:'Your answer does not balance the charges. Count the charge of the ion and add one H⁺ (or OH⁻) for each unit of it.',
+  conjDir:'Your answer adds an H⁺ instead of removing one. Adding H⁺ gives the conjugate acid; the conjugate base has one H fewer and a charge one lower.'};
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
 function reading(scope=document){scope.querySelectorAll('.we').forEach(we=>{const ins=[...we.querySelectorAll('input.wein[data-slips]')],chk=we.querySelector('.wechk');
   if(!ins.length||!chk||chk._u9)return;chk._u9=1;
