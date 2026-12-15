@@ -1,7 +1,8 @@
-# Unit 8 handoff: build Lesson 8.2, Electrolytes and nonelectrolytes
+# Unit 8 handoff: build Lesson 8.3, Saturation and solubility curves
 
-Written at the end of the session that built and reviewed Lesson 8.1 (commit `295050c`, then this handoff). A new
-session starts with no memory of that work; everything it needs is in this file and the repository.
+First written after Lesson 8.1 (commit `295050c`), then updated after Lesson 8.2 was built and reviewed (commits
+`d1587d4`, `f7dbdde`, `c09c886`, `73a342e`, `67693d2`). A new session starts with no memory of that work; everything it
+needs is in this file and the repository.
 
 ## 1. Working rules
 
@@ -37,92 +38,151 @@ session starts with no memory of that work; everything it needs is in this file 
 | 1. The kit (`tools/pages-kit/`) | Done. The original generator was lost; this one was rebuilt from the 74 published pages and reproduces them byte for byte. |
 | 2. Fact check and `unit8/blueprint.html` | Done. The blueprint is the plan for every lesson. |
 | 3. `soln.js`, the unit data (`src/unit8/common.js`), glossaries 1 to 6, tests, image prompts | Done. |
-| 4. Lessons, one step each | **8.1 and 8.2 done and reviewed.** Next: **8.3**, then 8.4 to 8.6. Sections 4, 5 and 7 below were written for 8.2; for a later lesson read its blueprint section and research note in their place. |
+| 4. Lessons, one step each | **8.1 and 8.2 done and reviewed.** Next: **8.3**, then 8.4 to 8.6. Sections 3, 4, 5 and 7 below are written for 8.3. |
 | 5. Unit hub page, course-home tile, final checks | Later. The user will make the 8 hub images with Codex from `src/unit8/image-prompts.md`. If they are not ready by then, draw simple tiles. |
 | 6. Case file, "Scale at the desalination plant" | Optional, last. Until it exists the missions pages keep `noCaseTab:true`. |
 
-**Not linked yet.** The pages `unit8/reading-8-1.html` and `unit8/missions-8-1.html` exist, but nothing links to them.
+**Not linked yet.** The pages `unit8/reading-8-1.html`, `missions-8-1.html`, `reading-8-2.html` and `missions-8-2.html`
+exist, but nothing links to them.
 The Unit 8 tile on `index.html` stays "planned" until step 5.
 
 ## 3. Read these first, in this order
 
 1. `tools/pages-kit/README.md`: the commands, the anatomy of a page, the modules and the source layout.
-2. `unit8/blueprint.html`, **section 5 (Lesson 8.2)**: the objectives, the evidence, the misconceptions, the surfaces
-   and the missions. Also read sections 11 to 14: the matrix, assessment, sources and molar masses.
-3. `tools/pages-kit/src/unit8/research/r82-conductivity.md`: the fact check behind every 8.2 number, with a verdict for
-   each. Items marked **UNCONFIRMED** or **NOT OPENED** must not be used, or must be checked first.
-4. Lesson 8.1's sources, `tools/pages-kit/src/unit8/lessons/81/`, as the format to copy: `lesson.json`,
-   `reading.html`, `items.js`, `sims.js`, `setup.js`, `missions.js`, `reading.css` and `missions-extra.css`.
-   Then run `git show 295050c --stat` and read the commit message: it lists every fix the 8.1 review needed.
-5. The 8.2 parts that already exist:
-   - `src/unit8/common.js`: `COND`, the sourced conductivity readings, and `SRC`, the source keys.
-   - `src/unit8/glossary-2.js`: the 8.2 terms.
-   - `tests/unit8.test.js`: the test named '8.2 electrolytes'.
-   - `modules/js/soln.js`: the ion table, `SLIP` and the judging functions.
+2. `unit8/blueprint.html`, **section 6 (Lesson 8.3)**: the objectives, the evidence, the misconceptions, the surfaces
+   and the missions. Also read sections 11 to 14: the matrix, assessment, sources and the data notes.
+3. `tools/pages-kit/src/unit8/research/r83-curves.md`, items 0 to 8: the fact check behind every 8.3 number, with a
+   verdict for each. Item 9 belongs to 8.4. Anything marked **not confirmed**, **not opened** or "do NOT cite" must not
+   be used, or must be checked first.
+4. Lesson 8.2's sources, `tools/pages-kit/src/unit8/lessons/82/`, as the format to copy. They are the most recently
+   reviewed lesson: `lesson.json`, `reading.html`, `items.js`, `sims.js`, `setup.js`, `missions.js`, `reading.css` and
+   `missions-extra.css`. Then read the commit messages of `git show --stat 295050c c09c886 73a342e`: they list every
+   fix the two reviews needed.
+5. The 8.3 parts that already exist:
+   - `src/unit8/common.js`, block "8.3 solubility curves": `CURVES` (nine salts, g per 100 g of water), `NA2SO4`,
+     `CE2SO43`, `SUCROSE`, `O2` and `o2(t)`, `TCEQ`, `POND`, `CO2`, `HEATPACK`; and `SRC`, the source keys. TPWD and
+     the UF/IFAS FA27 sheet from r83 item 7 have no key yet; add them if you cite them.
+   - `modules/js/soln.js`: `at`, `tempAt`, `place` (±2 g band) and `crystallize`, with the slips `read`, `oneTemp`
+     and `per100`.
+   - `src/unit8/glossary-3.js`: the 8.3 terms.
+   - `tests/unit8.test.js`: the test named '8.3 solubility curves and gases'.
 6. For comparison, a published lesson from an earlier unit:
    `python3 tools/pages-kit/kit.py import 7 /tmp/u7` writes it as sources, for example `/tmp/u7/lessons/71/`.
 
-## 4. What 8.2 should contain (from the blueprint)
+## 4. What 8.3 should contain (from the blueprint)
 
-- **Four sections, each numbered by its objective** (§8.2.1 to §8.2.4), as in Units 4 to 7. A section can run over
-  several spreads.
-- **About 22 paragraphs.** Each is `<p class="dual">` with a standard version and a simpler version.
-- **About 12 worked examples** in four sets: reading the meter, dissociation equations, moles of ions, and comparing
-  readings. Each set goes Watch, then Finish it, then On your own.
-- **Honors box:** conductivity against concentration.
+- **Driving question:** fish gulping at the surface of a Central Texas stock pond on a still August morning. Warm
+  water holds more sugar and slightly more salt than cold water, so why does it hold less oxygen?
+- **Four sections, each numbered by its objective** (§8.3.1 to §8.3.4). A section can run over several spreads.
+  - §8.3.1 Saturation as a balance between dissolving and crystallizing; unsaturated, saturated or supersaturated,
+    judged by what an added crystal does. C.11(B).
+  - §8.3.2 Reading solubility curves: a solubility, comparing substances, classifying a point, the mass that
+    crystallizes on cooling. C.11(B), C.11(C), 2(C).
+  - §8.3.3 Supersaturation and the sealed hand warmer. C.11(B).
+  - §8.3.4 Gas solubility against temperature with oxygen data; why fish are stressed in warm, still water.
+    C.11(C), 3(A).
+- **About 24 paragraphs.** Each is `<p class="dual">` with a standard version and a simpler version. The blueprint's
+  headings: A solution with a limit; Unsaturated, saturated, supersaturated; Solubility curves; Crystals on cooling;
+  The hand warmer: a supersaturated solution; Gases dissolve less when warm; Review.
+- **About 12 worked examples** in four sets: reading a solubility; classifying a point; the mass that crystallizes;
+  oxygen against a criterion. Each set goes Watch, then Finish it, then On your own.
+- **Honors box:** the sodium sulfate peak.
 - **Models:**
-  - the conductivity meter on the bench, with the sourced readings;
-  - ions moving between the electrodes;
-  - a logarithmic chart from pure water to seawater;
-  - conductivity against concentration (Honors).
+  - a saturated solution as particles leaving and joining a crystal at equal rates;
+  - the solubility curves for the nine salts and sugar (sugar needs its own scale);
+  - the curve tool with its beaker;
+  - a sealed hand warmer that crystallizes when its disc is clicked;
+  - oxygen at five temperatures against the Texas criteria;
+  - a pond's oxygen over two days, a simulation from a stated model and labeled as one.
 - **Missions:**
-  - Read the meter: 6 cases;
-  - Count the ions: 4 cases, NaCl, CaCl₂, Na₂SO₄ and Al₂(SO₄)₃;
-  - Strong, weak or none: 4 cases;
+  - Reading the curves: 6 readings from the curve tool;
+  - Saturated or not: 4 cases (a point below, on and above a curve; the crystals that form on cooling);
+  - Ponds and hand warmers: 4 cases (oxygen at a pond's temperature against the criteria; dawn and afternoon; a hand
+    warmer that does not start; reheating a hand warmer);
   - `noCaseTab:true`.
 - **Items:** 20 in all, 12 in the reading and 8 kept for the slides.
-- The anticipation guide, the vocabulary, the review table and list, the summary and the sources, as in 8.1.
+- The anticipation guide, the vocabulary, the review table and list, the summary and the sources, as in 8.2.
 
-## 5. Science traps specific to 8.2
+## 5. Science traps specific to 8.3
 
-- **Pure water.** In theory it reads about 0.055 µS/cm at 25 °C. Real distilled water open to the air reads about
-  1 µS/cm, because carbon dioxide dissolves in it (Hem). Write "barely conducts", never "does not conduct".
-- **Nonelectrolytes.** A solution of sugar or ethanol reads about the same as the water it was made with, not zero.
-  - The glossary-2 entry "nonelectrolyte" says its solution "does not conduct electricity". Fix it. That entry follows
-    OpenStax and is not copied from an earlier unit, so it may be edited.
-  - "electrolyte" (Unit 4) and "ion" (Unit 6) are copied word for word from earlier units, so leave them as they are.
-- **Charge carriers.** In the solution the ions carry the charge; electrons do not flow through the water. Cations
-  move toward the negative electrode, anions toward the positive one. Do not go into electrode reactions.
-- **Dissociation and ionization are different.**
-  - An ionic compound such as NaCl **dissociates**: its ions already exist and separate.
-  - A molecular compound such as HCl or acetic acid **ionizes**: it reacts with water to form ions.
-  - HCl is molecular, yet it is a strong electrolyte.
-- **Polyatomic ions stay whole.** Na₂SO₄ gives 2 Na⁺ and 1 SO₄²⁻, which is 3 ions. Al₂(SO₄)₃ gives 5.
-- **Ion count is not the whole story.** The CaCl₂ against NaCl comparison (2.31 against 1.18 mS/cm at 0.010 M) is
-  about a factor of 2. But conductivity depends on the charges and speeds of the ions, not only on how many there are.
-  Do not say conductivity is proportional to the number of ions.
-- **Strong is not concentrated.** Use the CRC data at 20 °C, as the research note says, and state the temperature of
-  every reading. Never compare a 20 °C value with a 25 °C value without saying so.
-- **Readings are reported at 25 °C** (temperature-compensated), and warmer water conducts more (EPA).
-  1 mS/cm = 1,000 µS/cm.
-- **Values that must be labelled.**
-  - Seawater, 53.1 mS/cm: computed with TEOS-10, not measured.
-  - Goliad, 1,160 µS/cm: a median computed for this course from the USGS 15-minute record, May 2018 to December 2026.
-    The research note corrects its attribution: it is not from OFR 2015-1213.
-- **Unconfirmed values: do not use them.**
-  - MgSO₄ at 25 °C.
-  - NaOH at 0.1 M.
-  - Any number for solid NaCl. Say only, qualitatively, that its ions cannot move.
-  - The molten value, 3.60 S/cm at 807 °C (NBS 1968), is confirmed.
-- **Safety.**
-  - Students use a low-voltage conductivity meter. A light-bulb apparatus is a teacher demonstration only.
-  - Acids are dilute, and their hazards are stated.
-  - Nothing is tasted.
+Check each of these as you write. Several are gaps in the blueprint itself: where the blueprint and this list differ,
+follow this list and update the blueprint's l83 section to match.
+
+**Units and data.**
+- **Curves are in grams of solute per 100 g of water.** Not per 100 mL, and not mass percent, which is what the CRC
+  prints. The conversion is 100·w/(100 − w). Label every axis "g per 100 g of water".
+- **Do not cite Wikipedia's solubility table** (r83 item 0), and do not mix its sugar or cerium rows with the
+  course's data sets.
+- **Sodium sulfate.** Use `NA2SO4` only, which is the USGS Bulletin 717 series. Its 30 °C value (40.0) differs from
+  the CRC's (41.3), so do not mix the two. Say "about 50 g per 100 g of water at 32.4 °C". "49.7 g at 32.384 °C" is
+  not confirmed. No value is printed at the transition itself.
+- **Cerium(III) sulfate.** These are 1904 data for the 9-hydrate, from 0 to 65 °C only. Date them on the page, and
+  never extend the curve past 65 °C.
+- **Sucrose.** Use the Herzfeld series (`SUCROSE`). Sources disagree by several percent at 100 °C, so do not
+  print an equation.
+- **Sodium acetate.** The jump between 50 and 60 °C is a change of solid, from the trihydrate to the anhydrous
+  salt, not smooth dissolving. Say so wherever the curve is shown.
+- **Reading tolerance.** A curve reading is accepted within ±2 g per 100 g of water, the curve tool's grid. On a
+  steep curve such as KNO₃ above 60 °C, 2 g is less than 1 °C of reading. Ask for readings where the curve is
+  readable, and when the answer is a temperature, set the tolerance in °C and show it.
+
+**Saturation.**
+- **Saturation is a dynamic balance.** Dissolving does not stop: particles leave and join the crystal at equal
+  rates. The glossary-3 entry "saturated solution" says added solid "stays undissolved"; reword it to "no more
+  dissolves overall" (it follows OpenStax and is not copied from an earlier unit, so it may be edited). "precipitate"
+  and "evaporation" are copied word for word from Units 6 and 1, so leave them.
+- **"A crystal left in a saturated solution changes shape while its mass holds steady."** The blueprint says this,
+  but r83 gives no source for it. Find a source and add it to r83, or drop the claim.
+- **Crystallize, not precipitate.** Crystals that form on cooling crystallize. Keep "precipitate" for the solid that
+  forms when two solutions are mixed (8.5), as the copied Unit 6 definition says.
+- **A point above the curve** is either a supersaturated solution with no solid, or a saturated solution with the
+  extra solid lying undissolved. Do not call every point above the curve supersaturated.
+- **The mass that crystallizes.** Use `crystallize()` only for salts that crystallize without water: KNO₃, NaNO₃,
+  KCl, NaCl, NH₄Cl, KClO₃, K₂Cr₂O₇ and Pb(NO₃)₂. Sodium sulfate (below 32.4 °C), sodium acetate (below about 58 °C)
+  and copper sulfate crystallize as hydrates, which take water out of the solution with them, so the simple
+  difference is wrong for them. Scale to the water in the problem: 50 g of water gives half.
+- **Not all solids dissolve more when warm.** NaCl barely changes (35.6 to 39.0 g). Sodium sulfate peaks and then
+  falls. Cerium(III) sulfate falls.
+- **Safety.** K₂Cr₂O₇ (toxic, a carcinogen), Pb(NO₃)₂ (toxic) and KClO₃ (a strong oxidizer) appear as data only,
+  never in a student activity. KNO₃ is an oxidizer too: if a lab with it is suggested, name goggles and keep it away
+  from heat sources and fuels.
+
+**The hand warmer.**
+- **The pouch stays sealed.** The teacher resets it in boiling water (a burn hazard: tongs, no students at the
+  pot). It is never opened, cut or tasted.
+- **Melting.** The UW figures (melting begins at 58 °C, all dissolved at 79 °C) are for pure sodium acetate
+  trihydrate, and a pouch's mix may differ. That is why it is reset in boiling water. Do not give the pouch's exact
+  contents.
+- **Temperature.** The pouch's 51.8 °C after one minute and 54.8 °C at most come from one tested pouch (Alp and
+  Balköse, 2024). Do not claim a pouch reaches 58 °C. If you explain why it stays below, keep to this: crystallizing
+  releases heat until the mix nears its melting point, while the pouch loses heat to the air.
+- **The UW wording.** The cooled solution is "supersaturated with respect to sodium acetate trihydrate". Keep to that.
+
+**Gases.**
+- **Oxygen values** are for fresh water in contact with air at 760 mm Hg (sea-level pressure). A pond a few hundred
+  meters up holds a few percent less. Say "at sea-level pressure", or "at 1 atm".
+- **TCEQ criteria** are set for Texas surface waters such as rivers, lakes and bays. r83 does not establish whether
+  they apply to a private stock pond, so use them as a benchmark ("the levels Texas sets to protect fish in its
+  rivers and lakes"), never as a rule the pond breaks. They are a 24-hour mean and a minimum. Quote the footnotes exactly if you use them, and do not paraphrase
+  the eight-hour rule.
+- **ppm and mg/L.** AgriLife writes ppm. In fresh water 1 ppm is about 1 mg/L. Say so once, and then use mg/L.
+- **Why fish die at dawn.** Several causes act together: warm water holds less oxygen, fish need more oxygen when
+  warm, and at night algae and plants respire without photosynthesis. Cloudy, still days make it worse (AgriLife,
+  TPWD). Do not blame solubility alone.
+- **The pond simulation.** State its model (photosynthesis by day, respiration day and night) and label it a
+  simulation on the chart, not data. Real ponds can exceed the 1 atm saturation value in the afternoon. If the model
+  does, explain it with a source; if it caps at saturation, say the model is simplified.
+- **Carbon dioxide values** (3.31, 1.74 and 1.07 g/kg) are under 1 atm of pure CO₂ gas. Air is about 0.04% CO₂, so
+  water open to air holds roughly 1/2,400 as much. Do not use these values for an open glass of water.
+- **Bubbles.** The small bubbles that form well below boiling are dissolved air coming out of solution. The large
+  bubbles at a full boil are water vapor. Do not tell students that boiling bubbles are not steam.
+- **Gas units.** Gases are in mg/L or g/kg and solids in g per 100 g of water. Never put both on one axis.
 
 ## 6. What went wrong in 8.1, and how to prevent it
 
 An independent review of 8.1 found 5 errors, 18 misleading statements and 23 minor issues, all fixed in `295050c`.
-Expect the same kinds of problems in 8.2 and check for them as you write.
+The 8.2 reviews found more (items 31 to 42 below). Expect the same kinds of problems in 8.3 and check for them as you
+write. Items that name an 8.1 or 8.2 fact are examples of a kind of error, not facts to repeat.
 
 ### Science and wording
 1. **Absolute claims that are false.** The page said "dissolves only if…", "dissolves more substances than any other
@@ -206,7 +266,8 @@ Expect the same kinds of problems in 8.2 and check for them as you write.
     earlier units stay word for word.
 29. **My own claim was wrong.** I said Unit 2's numbering was precedent; Units 4 to 7 do otherwise.
     - *Prevent:* check a convention against several units, not one.
-30. **The independent review found what self-review missed.** Launch one for 8.2 once it is built.
+30. **The independent review found what self-review missed.** Launch one for each lesson once it is built. In 8.2,
+    two reviewers worked best: one for science, sources and arithmetic, one for items, missions and wording.
     - Brief it on science accuracy, arithmetic, items (single defensible key, clues), consistency across files,
       simpler-language fidelity, and safety.
     - Give it the file paths and the sources, not your conclusions.
@@ -252,28 +313,33 @@ problems above recurred, and some new ones appeared. Lessons 8.3 to 8.6 should c
     Another said "about seven" but rejected 7.
     - *Prevent:* accept every rounding that the explanation itself names.
 
-## 7. Checks before you report 8.2 as done
+## 7. Checks before you report 8.3 as done
 
-Run all of these from the repository root.
+Run all of these from the repository root. Fetch the branch first.
 
 ```
 python3 tools/pages-kit/kit.py build 8
-node tools/pages-kit/qa.js unit8/reading-8-2.html unit8/missions-8-2.html   # items, sims mount, blanks, overflow at 3 widths, both themes
-node tools/pages-kit/qa/slips.js unit8/reading-8-2.html unit8/missions-8-2.html
-node tools/pages-kit/qa/items.js tools/pages-kit/src/unit8/lessons/82
-node tools/pages-kit/qa/sims.js unit8/reading-8-2.html /tmp/qa-sims        # then LOOK at every shot
-node tools/pages-kit/qa/frame3d.js unit8/reading-8-2.html "<expression for each 3D model or scene>"
-python3 tools/pages-kit/kit.py check                                        # must stay 74 of 74
+node tools/pages-kit/qa.js unit8/reading-8-3.html unit8/missions-8-3.html   # items, sims mount, blanks, overflow at 3 widths, both themes
+node tools/pages-kit/qa/slips.js unit8/reading-8-3.html unit8/missions-8-3.html
+node tools/pages-kit/qa/items.js tools/pages-kit/src/unit8/lessons/83      # key longest AND key shortest: keep both near chance
+node tools/pages-kit/qa/sims.js unit8/reading-8-3.html /tmp/qa-sims        # then LOOK at every shot
+node tools/pages-kit/qa/frame3d.js unit8/reading-8-3.html "<expression for each 3D model or scene>"
+python3 tools/pages-kit/kit.py check                                        # must stay 74 of 74; then git checkout -- tools/pages-kit/registry.json
 node --test tools/pages-kit/tests/*.test.js
-grep -rn "—" tools/pages-kit/src/unit8/lessons/82 unit8/*-8-2.html          # must print nothing
+grep -rn "—" tools/pages-kit/src/unit8/lessons/83 unit8/*-8-3.html          # must print nothing
 ```
+
+If you change `soln.js`, `common.js` or a glossary, every Unit 8 page inlines them: rebuild, and rerun `qa.js` and
+`slips.js` on the 8.1 and 8.2 pages too.
 
 Then do the following by hand:
 - Look at the screenshots at 1400 and 1000 px in both themes, and at 390 px in Scroll mode.
 - Check that every glossary term opens and that the simpler-language switch works.
-- Run the independent review and fix what it finds.
+- Recompute every number in the reading, items and missions from `common.js` or a test, not by hand.
+- Run the independent review (section 6, item 30) and fix what it finds.
 - Commit, push, and report to the user in plain language: what is new, what you checked, and what needs their decision.
-- Ask before starting 8.3.
+- Add any new kinds of problems to section 6 of this file, as items 43 onward.
+- Ask before starting 8.4.
 
 ## 8. How the existing pieces behave
 
