@@ -58,7 +58,10 @@ test('missions: objectives, picks and decide keys', () => {
       const w = `${L} ${c.id}`;
       assert.ok(ctx.OBJ[c.obj], `${w}: objective ${c.obj} not in OBJ`);
       assert.equal(c.opts.filter(o => o[1]).length, 1, `${w}: decide needs exactly one key`);
-      if (c.pick) assert.equal(c.pick.opts.filter(o => o[0] === c.pick.ans).length, 1, `${w}: pick answer not among its options`);
+      if (c.pick) {
+        assert.equal(c.pick.opts.filter(o => o[0] === c.pick.ans).length, 1, `${w}: pick answer not among its options`);
+        assert.ok(c.pick.why && (c.pick.no || M[t].pickNo), `${w}: pick needs why and no, or the page shows "undefined"`);
+      }
     }
   }
 });

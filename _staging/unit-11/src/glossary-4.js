@@ -9,6 +9,6 @@ window.GLOSS=Object.assign(window.GLOSS||{},{
  "moderator":{d:"A material in a reactor, such as water, that slows the neutrons, because slow neutrons cause uranium-235 to split most readily.",es:"moderador"},
  "nuclear fusion":{d:"The joining of light nuclei into a heavier nucleus, such as hydrogen into helium in the Sun's core. It starts only at temperatures of millions of degrees.",es:"fusión nuclear"},
  "mass defect":{d:"The amount by which a nucleus's mass is less than the total mass of its separate protons and neutrons. The same idea gives the mass lost in a nuclear reaction, which leaves as energy.",es:"defecto de masa"},
- "binding energy":{d:"The energy needed to pull a nucleus apart into its separate protons and neutrons. It equals the energy released when the nucleus forms from them.",es:"energía de enlace"},
+ "binding energy":{d:"The energy needed to pull a nucleus apart into its separate protons and neutrons. It equals the energy released when the nucleus forms from them.",es:"energía de enlace nuclear"},
  "solar cell":{d:"A device that turns light directly into electricity. It is not nuclear itself: the energy of the sunlight it uses came from fusion in the Sun's core.",es:"celda solar"}
 });

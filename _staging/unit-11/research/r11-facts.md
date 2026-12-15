@@ -224,3 +224,34 @@ Stability statistics (computed from the IAEA file):
   (common.js MASS). D + T: 0.018883 u, 17.59 MeV; 3.37 × 10¹⁴ J per kg of fuel, COMPUTED. USE.
 - "No power plant runs on fusion yet" (item u114-r12; 11.4 reading). TIME-SENSITIVE: true as of December 2026; recheck
   before publishing.
+
+## 11. Added or changed in the two fidelity reviews (2026-12-15)
+
+- Decay series direction. Each alpha decay removes 2 protons and 2 neutrons, so N/Z rises: OpenStax 21.3, the daughter of
+  an alpha decay "has a larger n:p ratio than the parent nuclide". Alpha decays alone would leave the nucleus ABOVE the
+  band (too many neutrons); beta decays turn neutrons into protons. The first draft said the reverse (11.2 spread 8 and
+  mission c-3): FIXED.
+- Live IAEA values (API, December 2026) that differ from the October 2023 file at printed precision: Th-234 24.157 d
+  (pages: 24.2 days), Th-230 75,584 y (75,600 years), N-13 9.9584 min (9.96 minutes). `nuclides.js` still holds the 2023
+  file; `common.js` (BUILDFIX) overrides C-14 (5,730 years, the ledger rule in section 2) and N-13 for display.
+  Regenerate `nuclides.js` in Phase 2.
+- Decay rates under pressure and bonding: Liu and Huh 2000, Be-7 "increases by about 1% at 400 kbar"; Ohtsuki et al.,
+  PRL 98, 252501 (2007), Be-7 in C60 at 5 K about 1.5% faster than in Be metal (reviewer's reading, not re-fetched);
+  Bosch et al., PRL 77, 5190 (1996), fully ionized Re-187 decays with a half-life of about 33 years instead of billions
+  (recalled, not fetched). Pages now say "about 1% in the most sensitive cases measured" and "only an atom stripped of
+  all its electrons, as can happen inside stars, decays very differently". HEDGE.
+- ITER magazine (iter.org/mag/2): plasma temperatures "between 150 and 300 million °C". Pages: "150 million °C or more
+  (ITER)" for D-T experiments; the Sun's core stays 15 million °C (NASA). USE.
+- Fusion fuel: the Sun fuses hydrogen-1 (proton-proton chain; mission k-4 shows the He-3 + He-3 step); D-T is the fuel of
+  experiments on Earth. The comparison table now says so. USE.
+- Iron and nickel: the key of u114-r7 now says iron-56 sits NEAR the peak (Ni-62 is highest, section 9). Fe-56 + He-4
+  releases energy, so "any change moves iron away from the peak" was false and is gone.
+- U-235 absorbing a slow neutron "usually" splits (thermal capture without fission is about 1 in 7; reviewer, not
+  re-fetched). HEDGE.
+- Real reactors run with each fission leading to only slightly more than 1 new fission while power rises; mission c-1
+  (2 per fission) is now labelled a thought experiment.
+- Texas reactors are light-water (pressurized water) reactors, which need enriched uranium (WNA, Physics of Nuclear
+  Energy). Plant type recalled, not fetched this session: confirm on the NRC plant pages in Phase 2.
+- USGS: Earth is about 4.54 billion years old (item u111-s8, "close to Earth's age"; recalled, not fetched).
+- Iodine-125 decays by electron capture and gives off low-energy gamma rays and X-rays (IAEA decay mode EC; photon
+  energies recalled, not fetched). The 11.3 therapy spread no longer groups it with beta and alpha emitters.

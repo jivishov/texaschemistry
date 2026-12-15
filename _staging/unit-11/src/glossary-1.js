@@ -14,7 +14,7 @@ window.GLOSS=Object.assign(window.GLOSS||{},{
  "chemical reaction":{d:"A process in which one or more substances change into new substances with different properties. Atoms are rearranged; none are created or destroyed.",es:"reacción química"},
  "nucleon":{d:"A proton or a neutron: either of the two kinds of particle in a nucleus. The mass number counts the nucleons.",es:"nucleón"},
  "nuclide":{d:"One kind of nucleus, set by its number of protons and its number of neutrons, such as carbon-14, with 6 protons and 8 neutrons.",es:"nucleido"},
- "strong nuclear force":{d:"The attraction that holds protons and neutrons together in a nucleus. Over distances of about 10⁻¹⁵&nbsp;m it is much stronger than the electric push between protons; a little farther away it is essentially zero.",es:"fuerza nuclear fuerte"},
+ "strong nuclear force":{d:"The attraction that holds protons and neutrons together in a nucleus. Over distances of about 10⁻¹⁵ m it is much stronger than the electric push between protons; a little farther away it is essentially zero.",es:"fuerza nuclear fuerte"},
  "nuclear reaction":{d:"A change in the nucleus of an atom. It can turn atoms of one element into atoms of another, which a chemical reaction never does.",es:"reacción nuclear"},
  "band of stability":{d:"The narrow region of a graph of neutrons against protons where the stable nuclei lie. Nuclei outside it are radioactive.",es:"banda de estabilidad"}
 });

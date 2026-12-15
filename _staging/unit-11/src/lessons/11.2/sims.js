@@ -137,7 +137,7 @@ U2.decayEq=function(root,opts={}){const o=Object.assign({},root.dataset,opts);ro
     const show=(side,f)=>parts(side).map(t=>String(t[f]).replace('-','−')).join(' + ');
     tb.innerHTML=`<thead><tr><th></th><th>Left side</th><th>Right side</th><th></th></tr></thead><tbody><tr><td>Mass numbers</td><td>${show(lhs,'A')} = ${sA.A}</td><td>${show(rhs,'A')} = ${sB.A}</td><td>${sA.A===sB.A?'equal':'not equal'}</td></tr><tr><td>Atomic numbers</td><td>${show(lhs,'Z')} = ${String(sA.Z).replace('-','−')}</td><td>${show(rhs,'Z')} = ${String(sB.Z).replace('-','−')}</td><td>${sA.Z===sB.Z?'equal':'not equal'}</td></tr></tbody>`;
     const real=p[4];const nm=p[0],dn=X.label(D.A,D.Z);
-    rR.v.textContent=real===m?`Yes: ${nm} decays by ${MNAME[m]}, to ${m==='g'?'technetium-99':dn}.`:`No: ${nm} decays by ${MNAME[real]}. This equation balances, but it describes a decay that does not happen.`;
+    rR.v.textContent=real===m?`Yes: ${nm} decays by ${MNAME[m]}, to ${m==='g'?'technetium-99':dn}.`:`No: ${nm} decays mainly by ${MNAME[real]}. This equation balances, but it is not how this nuclide mainly decays.`;
     note.textContent=m==='a'?'Alpha decay: the nucleus loses 2 protons and 2 neutrons. The mass number drops by 4 and the atomic number by 2, so the element changes.':
       m==='b'?'Beta decay: a neutron becomes a proton and the electron leaves. The mass number stays the same and the atomic number rises by 1.':
       m==='g'?'Gamma emission: the nucleus gives off extra energy as a gamma ray. Neither number changes, so the nuclide stays the same element and isotope.':

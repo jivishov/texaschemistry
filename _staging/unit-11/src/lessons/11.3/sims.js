@@ -102,6 +102,7 @@ U2.medPick=function(root,opts={}){const o=Object.assign({},root.dataset,opts);ro
   function paint(){const m=M[mi],k=m.k,e=MEDX[k];rR.v.textContent=e[0];rH.v.textContent=HLTXT(k);rU.v.textContent=m.what;
     note.textContent=(m.use==='imaging'?'Imaging: ':'Treatment: ')+m.how+'. '+(m.use==='imaging'?'A picture needs radiation that gets out of the body, and a half-life short enough that little is left after a day or two.':
       k==='Co-60'?'The beam is aimed at the tumor, and shaped to spare the healthy tissue around it as far as possible.':
+      k==='Ir-192'||k==='I-125'?'The source sits in or beside the tumor, and the dose falls off quickly with distance from it, so most of the energy lands nearby.':
       'Radiation that travels only a short way deposits its energy in the tissue around the source, where the cancer cells are.')+' Sources: WNA, NCI; half-lives IAEA.';L.kick()}
   paint();return{root}};
 })();

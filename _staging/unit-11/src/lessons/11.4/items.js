@@ -6,7 +6,7 @@
    OpenStax Table 5.2), D-T fusion 3.37 × 10¹⁴ J (computed). The correct option is listed first here; the page shuffles the
    options. Options are kept close in length, so the longest is not a clue. */
 (function(){
-const I=(A,Z,s)=>`<span class="isn"><span class="isn-az"><span>${A}</span><span>${String(Z).replace('-','−')}</span></span><span class="isn-s">${s}</span></span>`;
+const I=(A,Z,s)=>`<span class="isn" role="img" aria-label="${s}, mass number ${A}, atomic number ${Z}"><span class="isn-az"><span>${A}</span><span>${String(Z).replace('-','−')}</span></span><span class="isn-s">${s}</span></span>`;
 window.OBJ=Object.assign(window.OBJ||{},{
  "11.4.1":{teks:"C.14(B)",t:"Describe nuclear fission with a balanced equation, and explain a chain reaction, critical mass and control rods."},
  "11.4.2":{teks:"C.14(B)",t:"Describe nuclear fusion with a balanced equation, and explain why it happens in the Sun but is hard to start on Earth."},
@@ -46,16 +46,16 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["Both leave long-lived radioactive fragments as their products.",0,"Fusion's main product, helium-4, is stable. Fission leaves radioactive fragments."],
         ["Fusion splits heavy nuclei; fission joins light ones.",0,"Swapped: fission splits, fusion joins."]]},
  {id:"u114-r7",obj:"11.4.3",sec:"11.4.3",surf:"reading",dok:3,q:"Why would fusing two iron-56 nuclei, or splitting one, release no energy?",
-  opts:[["Iron is at the peak of binding energy per nucleon.",1,"Correct. Any change moves its nucleons away from the peak, so energy must be put in."],
+  opts:[["Iron-56 sits near the peak of binding energy per nucleon.",1,"Correct. Joining two iron nuclei or splitting one moves the nucleons away from the peak, so energy must be put in."],
         ["Iron is a metal, and metals cannot take part in fusion.",0,"Whether a nucleus releases energy depends on binding energy, not on metallic bonding."],
         ["Iron-56 is radioactive, so it decays instead of fusing.",0,"Iron-56 is stable. Its nucleons are already among the most tightly held."],
         ["Iron's nuclei are too small to split and too big to join.",0,"Nuclei much larger and smaller than iron do both. Iron sits at the peak."]]},
- {id:"u114-r8",obj:"11.4.3",sec:"11.4.3",surf:"reading",dok:3,q:"Honors. A nuclear reaction loses 0.0100 u of mass. How much energy is released?",
+ {id:"u114-r8",obj:"11.4.3",sec:"11.4.3",surf:"reading",dok:1,q:"Honors. A nuclear reaction loses 0.0100 u of mass. How much energy is released?",
   opts:[["9.3 MeV",1,"Correct. 0.0100 u × 931.5 MeV/u = 9.3 MeV."],
         ["0.0100 MeV",0,"Mass in u must be converted: multiply by 931.5 MeV per u."],
         ["93,150 MeV",0,"Multiply 0.0100 by 931.5, not 931.5 by 100."],
         ["931.5 MeV",0,"That is the energy for a whole 1 u of mass."]]},
- {id:"u114-r9",obj:"11.4.4",sec:"11.4.4",surf:"reading",dok:3,q:"Nuclear was 2.9% of ERCOT capacity but made 8.6% of the energy. What best explains this?",
+ {id:"u114-r9",obj:"11.4.4",sec:"11.4.4",surf:"reading",dok:2,q:"Nuclear was 2.9% of ERCOT capacity but made 8.6% of the energy. What best explains this?",
   opts:[["Reactors run at nearly full power almost all the time.",1,"Correct. A plant that runs all the time makes more energy than its capacity share suggests."],
         ["Nuclear plants make energy only during the day.",0,"That describes solar, whose energy share is smaller than its capacity share."],
         ["Each reactor holds 8.6% of the uranium in Texas.",0,"The shares are about electricity, not uranium."],
@@ -71,7 +71,7 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["It is stored in the control rods for later use.",0,"Control rods absorb neutrons. The heat makes steam."],
         ["It is released to the air; the light makes electricity.",0,"Reactors make electricity from steam, not light."]]},
  {id:"u114-r12",obj:"11.4.3",sec:"review",surf:"reading",dok:3,q:"A classmate says fusion would make a better power source than fission in every way. What is the strongest reply?",
-  opts:[["Fusion has advantages, but no power plant runs on it yet.",1,"Correct. More energy per kilogram and stable helium are advantages; reaching and holding millions of degrees is not yet done in a power plant."],
+  opts:[["Fusion has advantages, but as of 2026 no plant runs on it.",1,"Correct. More energy per kilogram and stable helium are advantages; reaching and holding millions of degrees is not yet done in a power plant."],
         ["Fusion would leave far more long-lived waste than fission.",0,"Fusion's helium is stable. Its difficulty is starting and holding the reaction."],
         ["Fusion would release less energy per kilogram than fission.",0,"D-T fusion releases about 4 times as much per kilogram."],
         ["Fusion would need uranium, which Texas would have to import.",0,"Fusion uses hydrogen isotopes, not uranium."]]},
@@ -90,7 +90,7 @@ window.ITEMS=(window.ITEMS||[]).concat([
   opts:[["1.5 million",1,"Correct. 8.2 × 10¹³ ÷ 5.55 × 10⁷."],["1,500",0,"Far more: about a million and a half."],["15 million",0,"Ten times too many: 8.2 × 10¹³ ÷ 5.55 × 10⁷ = 1.5 × 10⁶."],["4",0,"That is fusion compared with fission."]]},
  {id:"u114-s7",obj:"11.4.3",sec:"11.4.3",surf:"slides",dok:2,q:"Binding energy per nucleon peaks near…",
   opts:[["iron and nickel",1,"Correct, around mass number 60."],["hydrogen and helium",0,"Light nuclei sit below the peak: fusion climbs from there."],["lead and uranium",0,"Heavy nuclei are on the falling side: fission climbs from there."],["carbon and oxygen",0,"Both sit below the peak, which is near mass number 60."]]},
- {id:"u114-s8",obj:"11.4.4",sec:"11.4.4",surf:"slides",dok:1,q:"How many nuclear power plants does Texas have?",
+ {id:"u114-s8",obj:"11.4.4",sec:"11.4.4",surf:"slides",dok:1,q:"As of 2026, how many nuclear power plants does Texas have?",
   opts:[["2, with 2 reactors each",1,"Correct: Comanche Peak and the South Texas Project (EIA)."],["4, with 1 reactor each",0,"Two plants, two reactors each."],["1, with 4 reactors",0,"There are two plants."],["None",0,"Texas has two, near Glen Rose and near Bay City."]]}
 ]);
 })();

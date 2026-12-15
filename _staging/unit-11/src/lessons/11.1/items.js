@@ -1,14 +1,14 @@
 /* Lesson 11.1 item bank. Every item: id, objective, reading section, surface, DOK. Sections carry their objective's number.
-   opts: [text, correct?, feedback]. Data: IAEA LiveChart (modes, half-lives: P-32 14.3 d, N-13 9.97 min, Na-24 15.0 h, U-238
+   opts: [text, correct?, feedback]. Data: IAEA LiveChart (modes, half-lives: P-32 14.3 d, N-13 9.96 min, Na-24 15.0 h, U-238
    4.47 × 10⁹ y, Bi-209 2.01 × 10¹⁹ y; 244 stable nuclides, 140 even-even, 4 odd-odd); OpenStax 21.1 and 21.3 (strong force,
    band of stability, which nuclides decay which way); methane −890.8 kJ/mol (OpenStax Table 5.2); iodine-131 decay energy
    0.971 MeV per nucleus, 9.37 × 10⁷ kJ per mole (computed). The correct option is listed first here; the page shuffles the
    options. Options are kept close in length, so the longest is not a clue. */
 (function(){
-const I=(A,Z,s)=>`<span class="isn"><span class="isn-az"><span>${A}</span><span>${Z}</span></span><span class="isn-s">${s}</span></span>`;
+const I=(A,Z,s)=>`<span class="isn" role="img" aria-label="${s}, mass number ${A}, atomic number ${Z}"><span class="isn-az"><span>${A}</span><span>${Z}</span></span><span class="isn-s">${s}</span></span>`;
 window.OBJ=Object.assign(window.OBJ||{},{
- "11.1.1":{teks:"C.14(A)",t:"Distinguish nuclear reactions from chemical reactions by what changes in the atom, whether the element changes, and the energy involved."},
- "11.1.2":{teks:"C.14(A)",t:"Describe a nuclide by its mass number, atomic number and number of neutrons, and explain how the strong nuclear force and the push between protons compete in a nucleus."},
+ "11.1.1":{teks:"Supports C.14(A)",t:"Distinguish nuclear reactions from chemical reactions by what changes in the atom, whether the element changes, and the energy involved."},
+ "11.1.2":{teks:"Supports C.14(A)",t:"Describe a nuclide by its mass number, atomic number and number of neutrons, and explain how the strong nuclear force and the push between protons compete in a nucleus."},
  "11.1.3":{teks:"C.14(C)",t:"Use the band of stability to predict whether a nuclide is stable and, if not, which way it is likely to decay."},
  "11.1.4":{teks:"C.14(C)",t:"Describe the patterns among stable nuclei: the rising neutron-to-proton ratio, no stable nuclei beyond lead, and the even numbers most of them have."}
 });
@@ -49,31 +49,31 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["By positron emission, turning a proton into a neutron",0,"That fixes too many protons. Phosphorus-32 has too many neutrons."],
         ["By alpha decay, losing two protons and two neutrons",0,"Alpha decay is mainly for heavy nuclei beyond lead. Phosphorus is light."],
         ["It does not decay: one extra neutron keeps it stable",0,"Phosphorus has only one stable isotope, phosphorus-31. Phosphorus-32 is radioactive."]]},
- {id:"u111-r8",obj:"11.1.3",sec:"11.1.3",surf:"reading",dok:3,q:"Nitrogen-13, with 7 protons and 6 neutrons, is radioactive. Stable nitrogen-14 has 7 of each. Which prediction fits?",
-  opts:[["Too few neutrons: a proton becomes a neutron, giving carbon-13.",1,"Correct. With 6 protons and 7 neutrons, carbon-13 is stable. The IAEA lists nitrogen-13 as decaying this way, half-life 9.97 minutes."],
+ {id:"u111-r8",obj:"11.1.3",sec:"11.1.3",surf:"reading",dok:2,q:"Nitrogen-13, with 7 protons and 6 neutrons, is radioactive. Stable nitrogen-14 has 7 of each. Which prediction fits?",
+  opts:[["Too few neutrons: a proton becomes a neutron, giving carbon-13.",1,"Correct. With 6 protons and 7 neutrons, carbon-13 is stable. The IAEA lists nitrogen-13 as decaying this way, half-life 9.96 minutes."],
         ["Too many neutrons: a neutron becomes a proton, giving oxygen-13.",0,"Nitrogen-13 has one neutron fewer than stable nitrogen-14, not more."],
         ["Too many protons: it emits an alpha particle, giving boron-9.",0,"Alpha decay is mainly for heavy nuclei beyond lead. A light nucleus with too many protons turns one into a neutron."],
         ["Too few neutrons: it captures a neutron and becomes stable.",0,"A decay happens on its own, with nothing added from outside. It turns one of its own protons into a neutron."]]},
  {id:"u111-r9",obj:"11.1.4",sec:"11.1.4",surf:"reading",dok:1,q:"Which element has no stable isotope at all?",
-  opts:[["Technetium, Z = 43",1,"Correct. Technetium and promethium are the only elements lighter than lead with no stable isotope. Hospitals make their technetium fresh."],
+  opts:[["Technetium, Z = 43",1,"Correct. Technetium and promethium are the only elements lighter than lead with no stable isotope, so all technetium is made, not mined."],
         ["Magnesium, Z = 12",0,"Magnesium has three stable isotopes, magnesium-24 among them."],
         ["Lead, Z = 82",0,"Lead has stable isotopes; lead-208 is the heaviest stable nuclide."],
         ["Strontium, Z = 38",0,"Strontium has four stable isotopes. Strontium-90, made in fission, is a radioactive one."]]},
  {id:"u111-r10",obj:"11.1.4",sec:"11.1.4",surf:"reading",dok:2,q:"Of the 244 nuclides the IAEA lists as stable, 140 have even numbers of both protons and neutrons, and only 4 have odd numbers of both. What does this suggest?",
   opts:[["Paired protons and paired neutrons tend to make a nucleus stable.",1,"Correct. Nucleons pair up inside a nucleus, and paired nucleons tend to be held more tightly."],
-        ["Nuclei with odd numbers cannot exist, even for an instant.",0,"Many odd-odd nuclei exist; most are radioactive. Four are stable."],
-        ["Only light elements can have stable isotopes with even numbers.",0,"Lead-208, with 82 protons and 126 neutrons, is even-even and stable."],
-        ["An odd number of protons makes an element radioactive in every case.",0,"Nitrogen-14 has 7 protons and is stable. By the IAEA’s list, so are 51 other nuclides with odd numbers of protons."]]},
+        ["Odd numbers of both make a nucleus too heavy to hold together.",0,"Mass depends on how many nucleons there are, not on whether the counts are odd. Four odd-odd nuclides are stable."],
+        ["Even numbers are found mainly among the light stable nuclei.",0,"Lead-208, with 82 protons and 126 neutrons, is even-even and stable."],
+        ["An odd number of protons makes a nucleus radioactive.",0,"Nitrogen-14 has 7 protons and is stable. By the IAEA’s list, so are 51 other nuclides with odd numbers of protons."]]},
  {id:"u111-r11",obj:"11.1.4",sec:"11.1.4",surf:"reading",dok:2,q:"Bismuth-209 was long counted as stable. In 2003 its alpha decay was detected; its half-life is about 2 × 10¹⁹ years. Which statement is correct?",
   opts:[["Every element beyond lead is radioactive, bismuth included.",1,"Correct. No element beyond lead, Z = 82, has a stable isotope. Bismuth-209 just decays very slowly."],
         ["Bismuth-209 decays so fast that none is found in nature.",0,"It decays so slowly that nearly all of the bismuth in nature is still bismuth-209."],
         ["Bismuth is the heaviest element with a stable isotope.",0,"That was the old view. Since 2003, the heaviest element with a stable isotope is lead."],
         ["Alpha decay turns bismuth-209 into a heavier nucleus.",0,"An alpha particle carries off 4 nucleons. Bismuth-209 becomes thallium-205, a lighter nucleus."]]},
- {id:"u111-r12",obj:"11.1.3",sec:"11.1.3",surf:"reading",dok:3,q:"A nuclide lies below the band of stability. A student says it will become stable by beta decay, sending out an electron. Evaluate the claim.",
+ {id:"u111-r12",obj:"11.1.3",sec:"review",surf:"reading",dok:3,q:"A nuclide lies below the band of stability. A student says it will become stable by beta decay, sending out an electron. Evaluate the claim.",
   opts:[["Wrong: beta decay adds a proton and moves it farther from the band.",1,"Correct. Below the band means too many protons. Beta decay turns a neutron into a proton, which makes that worse; the nuclide needs a proton to become a neutron."],
-        ["Right: sending out an electron always makes a nucleus more stable.",0,"Beta decay suits nuclides with too many neutrons, above the band. Below the band it would add yet another proton."],
-        ["Right: every unstable nucleus decays by sending out electrons.",0,"Unstable nuclei decay in several ways: beta, positron emission, electron capture and alpha decay."],
-        ["Wrong: nuclides below the band are stable and never decay.",0,"Every nuclide off the band is radioactive. Below the band it tends to turn a proton into a neutron."]]},
+        ["Right: sending out an electron makes a nucleus more stable.",0,"Beta decay suits nuclides with too many neutrons, above the band. Below the band it would add yet another proton."],
+        ["Right: unstable nuclei decay by sending out electrons.",0,"Unstable nuclei decay in several ways: beta, positron emission, electron capture and alpha decay."],
+        ["Wrong: nuclides below the band are stable and do not decay.",0,"Every nuclide off the band is radioactive. Below the band it tends to turn a proton into a neutron."]]},
  /* ---------- slides ---------- */
  {id:"u111-s1",obj:"11.1.1",sec:"11.1.1",surf:"slides",dok:1,q:"Which kind of change can turn atoms of one element into atoms of another?",
   opts:[["A nuclear reaction",1,"Correct. Changing the number of protons changes the element, and only a nuclear reaction does that."],
@@ -110,7 +110,7 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["Uranium-238",0,"Uranium-238 is radioactive, with a half-life of 4.47 billion years."],
         ["Bismuth-209",0,"Bismuth-209 decays very slowly; its alpha decay was detected in 2003."],
         ["Radium-226",0,"Radium-226 is radioactive, with a half-life of 1,600 years."]]},
- {id:"u111-s8",obj:"11.1.4",sec:"11.1.4",surf:"slides",dok:3,q:"Uranium-238 is radioactive, yet it is still found in Earth’s rocks. Which explains this?",
+ {id:"u111-s8",obj:"11.1.4",sec:"11.1.4",surf:"slides",dok:2,q:"Uranium-238 is radioactive, yet it is still found in Earth’s rocks. Which explains this?",
   opts:[["Its half-life, 4.47 billion years, is close to Earth’s age.",1,"Correct. Since Earth formed, only about half of its uranium-238 has decayed."],
         ["It is stable inside rocks and decays only when exposed to air.",0,"Surroundings change a decay rate very little. It decays in the rock too."],
         ["The rocks shield it, so that its nuclei cannot decay at all.",0,"Shielding stops radiation from getting out; it does not stop nuclei from decaying."],

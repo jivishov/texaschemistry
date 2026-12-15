@@ -1,0 +1,11 @@
+--- items.js	2026-12-15 17:51:39.000000000 +0000
++++ items11.js	2026-12-15 18:18:25.251357777 +0000
+@@ -28,7 +28,7 @@
+ console.log('DOK spread:', JSON.stringify(dok), '\n');
+ const mf = path.join(dir, 'missions.js');
+ if (fs.existsSync(mf)) {
+-  const m = {U2: {soln: {missions() {}, reading() {}}}};
++  const m = {U2: {soln: {missions() {}, reading() {}}, nuc: {missions() {}, reading() {}, isoHTML: (A, Z, s) => `${A},${Z},${s}`}}};
+   new Function('window', 'U2', fs.readFileSync(mf, 'utf8'))(m, m.U2);
+   const M = m.MISSIONS, rows = [], picks = [0, 0, 0, 0];
+   for (const t of M.order) for (const c of M[t].cases) {

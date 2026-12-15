@@ -14,7 +14,7 @@ function el(z){if(z===0)return{s:'n',name:'neutron'};const d=ED()[z-1];return d?
 function nuclide(A,Z,m=''){const e=el(Z);return{A,Z,N:A-Z,s:e.s,name:e.name,m,label:`${e.name}-${A}${m}`}}
 const label=(A,Z,m='')=>nuclide(A,Z,m).label;
 /* stacked notation, the markup Unit 2 used: mass number over atomic number, left of the symbol */
-const isoHTML=(A,Z,s)=>`<span class="isn"><span class="isn-az"><span>${A}</span><span>${Z}</span></span><span class="isn-s">${s}</span></span>`;
+const isoHTML=(A,Z,s)=>`<span class="isn" role="img" aria-label="${s}, mass number ${A}, atomic number ${Z}"><span class="isn-az"><span>${A}</span><span>${Z}</span></span><span class="isn-s">${s}</span></span>`;
 
 /* ---------- particles (OpenStax Chemistry 2e, 21.2) ---------- */
 const PART={
@@ -127,7 +127,10 @@ const SLIP={
   escapeOnly:'Your answer is the number that escape. The question asks how many are left to cause new fissions.',
   diff:'Your answer subtracts. “How many times” asks you to divide one number by the other.',
   multiplied:'Your answer multiplies the two energies. Divide the larger energy by the smaller one.',
-  coef:'Your answer counts one particle where the equation shows more. Multiply each particle by the number in front of it.'
+  coef:'Your answer counts one particle where the equation shows more. Multiply each particle by the number in front of it.',
+  nucleons:'Your answer counts all the nucleons. Of an alpha particle’s 4 nucleons, 2 are protons and 2 are neutrons.',
+  alphaHalf:'Your answer divides by 2. Each alpha decay removes 4 from the mass number: divide the change in mass number by 4.',
+  twoHalves:'Your answer is the time for two half-lives, when 25% is left. The half-life is the time to fall to 50%.'
 };
 /* data-slips="12.3:once|45.1:linear" -> [[12.3,'once'],[45.1,'linear']] */
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);

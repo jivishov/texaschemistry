@@ -5,7 +5,7 @@
    Tc-99m 6.01 h, I-125 EC, K-40 β− 89% and EC 11%, P-32 β−, Bi-214 β−). The correct option is listed first here; the page
    shuffles the options. Options are kept close in length, so the longest is not a clue. */
 (function(){
-const I=(A,Z,s)=>`<span class="isn"><span class="isn-az"><span>${A}</span><span>${String(Z).replace('-','−')}</span></span><span class="isn-s">${s}</span></span>`;
+const I=(A,Z,s)=>`<span class="isn" role="img" aria-label="${s}, mass number ${A}, atomic number ${Z}"><span class="isn-az"><span>${A}</span><span>${String(Z).replace('-','−')}</span></span><span class="isn-s">${s}</span></span>`;
 window.OBJ=Object.assign(window.OBJ||{},{
  "11.2.1":{teks:"C.14(A)",t:"Describe alpha, beta and gamma radiation by what each is, its charge and mass, and what it takes to stop it."},
  "11.2.2":{teks:"C.14(A)",t:"Write and balance nuclear equations for alpha decay, keeping the mass numbers and the atomic numbers equal on both sides."},
@@ -64,12 +64,12 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["2 squares left and 2 squares down",0,"That is alpha decay: 2 fewer protons and 2 fewer neutrons."],
         ["1 square left and 1 square up",0,"That is a proton becoming a neutron: positron emission or electron capture."],
         ["It stays in the same square",0,"That is gamma emission. Beta decay changes a neutron into a proton."]]},
- {id:"u112-r11",obj:"11.2.4",sec:"11.2.4",surf:"reading",dok:3,q:"A series runs from a parent with A = 228 to a daughter with A = 208. How many alpha decays does it contain?",
+ {id:"u112-r11",obj:"11.2.4",sec:"11.2.4",surf:"reading",dok:1,q:"A series runs from a parent with A = 228 to a daughter with A = 208. How many alpha decays does it contain?",
   opts:[["5",1,"Correct. (228 − 208) ÷ 4 = 5. Only alpha decays change the mass number."],
         ["20",0,"That is the drop in mass number. Each alpha decay removes 4."],
         ["10",0,"Each alpha decay removes 4 nucleons, not 2."],
         ["4",0,"Divide the drop, 20, by 4."]]},
- {id:"u112-r12",obj:"11.2.2",sec:"review",surf:"reading",dok:3,q:`A student writes ${I(222,86,'Rn')} → ${I(218,84,'Po')} + ${I(4,2,'He')} + γ. Is it balanced?`,
+ {id:"u112-r12",obj:"11.2.2",sec:"review",surf:"reading",dok:2,q:`A student writes ${I(222,86,'Rn')} → ${I(218,84,'Po')} + ${I(4,2,'He')} + γ. Is it balanced?`,
   opts:[["Yes: a gamma ray adds 0 to both sums.",1,"Correct. 222 = 218 + 4 + 0 and 86 = 84 + 2 + 0. Gamma rays often go with alpha and beta decays."],
         ["No: the gamma ray adds 1 to the mass number.",0,"A gamma ray is a photon: no mass number, no charge."],
         ["No: the alpha particle should be on the left.",0,"The alpha particle leaves the nucleus, so it is a product."],
@@ -89,7 +89,7 @@ window.ITEMS=(window.ITEMS||[]).concat([
   opts:[["Beta decay",1,"Correct. A neutron becomes a proton: Z rises by 1."],["Alpha decay",0,"Alpha decay moves back two elements."],["Gamma emission",0,"Gamma emission leaves the element the same."],["Electron capture",0,"Electron capture moves back one element."]]},
  {id:"u112-s7",obj:"11.2.4",sec:"11.2.4",surf:"slides",dok:1,q:"Uranium-238's decay series ends at which stable nuclide?",
   opts:[["Lead-206",1,"Correct. 14 steps: 8 alpha and 6 beta decays (OpenStax 21.3)."],["Radon-222",0,"Radon-222 is in the middle of the series, and it is radioactive."],["Lead-208",0,"Lead-208 ends thorium-232's series."],["Thorium-234",0,"Thorium-234 is the first daughter."]]},
- {id:"u112-s8",obj:"11.2.4",sec:"11.2.4",surf:"slides",dok:2,q:"In a series, Z after all the alpha decays is 78, and the series ends at lead, Z = 82. How many beta decays are there?",
+ {id:"u112-s8",obj:"11.2.4",sec:"11.2.4",surf:"slides",dok:2,q:"After its alpha decays a series is at Z = 78. It ends at lead, Z = 82. How many beta decays?",
   opts:[["4",1,"Correct. Each beta decay raises Z by 1: 78 to 82 takes 4."],["2",0,"Each beta decay raises Z by 1, not 2."],["82",0,"That is lead's atomic number, not a count of decays."],["8",0,"From 78 to 82 is 4 steps of 1."]]}
 ]);
 })();

@@ -1,0 +1,20 @@
+--- slips.js	2026-12-15 17:51:39.000000000 +0000
++++ slips11.js	2026-12-15 18:18:13.370145570 +0000
+@@ -16,7 +16,7 @@
+     if (/reading-/.test(f)) {
+       await p.click('#mode button[data-m=scroll]'); await p.waitForTimeout(300);
+       res = await p.evaluate(async () => {
+-        const out = [], S = (U2.soln && U2.soln.SLIP) || {}, wait = () => new Promise(r => setTimeout(r, 60));
++        const out = [], S = (U2.nuc && U2.nuc.SLIP) || (U2.soln && U2.soln.SLIP) || {}, wait = () => new Promise(r => setTimeout(r, 60));
+         for (const we of document.querySelectorAll('.we')) {
+           const inp = we.querySelector('input.wein'); if (!inp) continue;
+           const msg = () => { const m = we.querySelector('.wemsg'); return m && !m.hidden ? m.textContent : ''; };
+@@ -33,7 +33,7 @@
+       });
+     } else {
+       res = await p.evaluate(() => {
+-        const out = [], S = (U2.soln && U2.soln.SLIP) || {};
++        const out = [], S = (U2.nuc && U2.nuc.SLIP) || (U2.soln && U2.soln.SLIP) || {};
+         const W = window.MISSIONS;
+         for (const t of W.order) for (const c of W[t].cases) {
+           if (!c.num) continue;

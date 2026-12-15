@@ -118,7 +118,7 @@ U2.forceTug=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
 /* ---------- U2.nucChart ---------- */
 /* the chart keeps square cells, so it is tall and narrow; the space to its right holds callouts with leader lines: marked
    nuclei, or (data-labels="regions") the three ways off the band. Callout facts: IAEA (half-lives, abundances). */
-const MARKS={light:[['C-12',6,6,'stable, 98.9% of carbon'],['C-14',6,8,'beta minus, half-life 5,700 years'],['O-16',8,8,'stable, N = Z'],['Ca-40',20,20,'stable: the heaviest with N = Z']],
+const MARKS={light:[['C-12',6,6,'stable, 98.9% of carbon'],['C-14',6,8,'beta minus, half-life 5,730 years'],['O-16',8,8,'stable, N = Z'],['Ca-40',20,20,'stable: the heaviest with N = Z']],
   all:[['Fe-56',26,30,'stable, N/Z = 1.15'],['Pb-208',82,126,'stable: the heaviest stable nuclide, N/Z = 1.54'],['U-238',92,146,'alpha, half-life 4.47 billion years']]};
 const REGIONS=[['--gold','Beyond lead','too big: alpha decay',88,136],['--neg','Above the band','too many neutrons: beta-minus decay',40,66],
   ['--ink','The band','stable nuclei',40,52],['--pos','Below the band','too many protons: positron emission or electron capture',60,66]];

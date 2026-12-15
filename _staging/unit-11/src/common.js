@@ -35,12 +35,12 @@ const SRC={
   nciRadon:'National Cancer Institute, Radon and Cancer'
 };
 
-/* ---------- half-lives (IAEA, ENSDF), in the unit printed ----------
+/* ---------- half-lives (IAEA, ENSDF; N-13, Th-234 and Th-230 updated to the live IAEA values of December 2026), in the unit printed ----------
    C-14 uses OpenStax's 5,730 years, the textbook value; the 2020 evaluation is 5,700 ± 30. Tc-99m is the 142.7 keV level. */
 const HL={
  'H-3':{A:3,Z:1,T:12.32,u:'years',mode:'b'},
  'C-14':{A:14,Z:6,T:5730,u:'years',mode:'b',note:'OpenStax value; IAEA 5,700 ± 30'},
- 'N-13':{A:13,Z:7,T:9.965,u:'minutes',mode:'p'},
+ 'N-13':{A:13,Z:7,T:9.958,u:'minutes',mode:'p'},
  'F-18':{A:18,Z:9,T:109.77,u:'minutes',mode:'p'},
  'Na-24':{A:24,Z:11,T:14.956,u:'hours',mode:'b'},
  'P-32':{A:32,Z:15,T:14.268,u:'days',mode:'b'},
@@ -68,8 +68,8 @@ const HL={
 /* ---------- uranium-238 to lead-206: the main branch, 8 alpha and 6 beta-minus steps (IAEA; OpenStax 21.3) ----------
    [A, Z, metastable, mode of the step that leaves this nuclide, half-life text]. The minor branches (Po-218 beta, 0.02%;
    Bi-214 alpha, 0.021%) are left out, and the model says so. */
-const SERIES=[[238,92,'','a','4.47 billion years'],[234,90,'','b','24.1 days'],[234,91,'m','b','1.16 minutes'],[234,92,'','a','245,500 years'],
- [230,90,'','a','75,400 years'],[226,88,'','a','1,600 years'],[222,86,'','a','3.82 days'],[218,84,'','a','3.10 minutes'],[214,82,'','b','27.1 minutes'],
+const SERIES=[[238,92,'','a','4.47 billion years'],[234,90,'','b','24.2 days'],[234,91,'m','b','1.16 minutes'],[234,92,'','a','245,500 years'],
+ [230,90,'','a','75,600 years'],[226,88,'','a','1,600 years'],[222,86,'','a','3.82 days'],[218,84,'','a','3.10 minutes'],[214,82,'','b','27.1 minutes'],
  [214,83,'','b','19.7 minutes'],[214,84,'','a','163 microseconds'],[210,82,'','b','22.2 years'],[210,83,'','b','5.01 days'],[210,84,'','a','138 days'],
  [206,82,'','','stable']];
 
@@ -177,5 +177,9 @@ if(typeof document!=='undefined'&&document.head&&!document.getElementById('u11co
 if(typeof document!=='undefined'&&document.addEventListener){const go=()=>{renderIso();const mb=document.getElementById('mbody');if(mb&&!mb._iso){mb._iso=1;new MutationObserver(()=>renderIso(mb)).observe(mb,{childList:true,subtree:true})}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else setTimeout(go,0)}
 
+/* nuclides.js holds the IAEA file of October 2023. The unit prints carbon-14 as OpenStax's 5,730 years (ledger, section 2)
+   and nitrogen-13 at the IAEA value of December 2026. */
+const BUILDFIX={'6-8':'5,730 years','7-6':'9.958 minutes'};
+if(U2.NUCDATA&&U2.NUCDATA.BUILD)for(const[k,v]of Object.entries(BUILDFIX))if(U2.NUCDATA.BUILD[k])U2.NUCDATA.BUILD[k][1]=v;
 U2.U11={SRC,HL,SERIES,RAYS,MED,MASS,ENERGY,SUN,ERCOT,TXNUC,MODECOL,modeName,nucleus,chart,renderIso,STY};
 })();

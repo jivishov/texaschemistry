@@ -1,0 +1,19 @@
+--- sims.js	2026-12-15 17:51:39.000000000 +0000
++++ sims11.js	2026-12-15 18:19:44.043975273 +0000
+@@ -37,12 +37,13 @@
+         }
+         continue;
+       }
+-      const btns = [];
+-      for (const h of await s.$$(':scope > .ctl .seg button')) if (await h.isVisible()) btns.push(h);
++      const all = await s.$$(':scope > .ctl .seg button'), btns = [], later = [];
++      for (const h of all) (await h.isVisible() ? btns : later).push(h);
++      btns.push(...later);
+       const play = (await s.$$(':scope > .ctl button')).length ? await s.$(':scope > .ctl button.primary') : null;
+       if (!btns.length) btns.push(null);
+       for (const [i, h] of btns.entries()) {
+-        if (h) { await h.click(); await p.waitForTimeout(500); }
++        if (h) { if (!(await h.isVisible())) continue; await h.click(); await p.waitForTimeout(500); }
+         if (play && /play|replay/i.test(await play.textContent())) {
+           await play.click(); await p.waitForTimeout(4500); await shot(`m${i}_mid`); await p.waitForTimeout(6000); await shot(`m${i}_end`);
+         } else await shot('m' + i);

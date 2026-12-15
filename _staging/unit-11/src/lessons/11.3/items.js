@@ -1,14 +1,14 @@
 /* Lesson 11.3 item bank. Every item: id, objective, reading section, surface, DOK. Sections carry their objective's number.
    opts: [text, correct?, feedback]. Data: IAEA LiveChart half-lives (F-18 110 min, Tc-99m 6.01 h, Na-24 15.0 h, Mo-99 66 h,
-   I-131 8.02 d, Rn-222 3.82 d, P-32 14.3 d, Co-60 5.27 y, Sr-90 28.9 y, Cs-137 30.1 y, C-14 5,700 y); OpenStax 21.3 and 21.5
+   I-131 8.02 d, Rn-222 3.82 d, P-32 14.3 d, Co-60 5.27 y, Sr-90 28.9 y, Cs-137 30.1 y, C-14 5,730 y, OpenStax); OpenStax 21.3 and 21.5
    (half-life, radiocarbon dating at 5,730 y, PET); World Nuclear Association, Radioisotopes in Medicine; National Cancer
    Institute, Radiation Therapy. The correct option is listed first here; the page shuffles the options. Options are kept
    close in length, so the longest is not a clue. */
 (function(){
 window.OBJ=Object.assign(window.OBJ||{},{
- "11.3.1":{teks:"C.14(A)",t:"Describe half-life: the time for half of the nuclei in a sample to decay, the same for any amount of a nuclide and almost unaffected by heat, pressure or chemical form."},
- "11.3.2":{teks:"C.14(A)",t:"Calculate the amount left after a whole number of half-lives, and the time for a sample to fall to a half, a quarter, an eighth and so on."},
- "11.3.3":{teks:"C.14(A)",t:"Read a decay curve to find a half-life and the amount left at a given time."},
+ "11.3.1":{teks:"Supports C.14(C)",t:"Describe half-life: the time for half of the nuclei in a sample to decay, the same for any amount of a nuclide and almost unaffected by heat, pressure or chemical form."},
+ "11.3.2":{teks:"Supports C.14(C)",t:"Calculate the amount left after a whole number of half-lives, and the time for a sample to fall to a half, a quarter, an eighth and so on."},
+ "11.3.3":{teks:"Supports C.14(C)",t:"Read a decay curve to find a half-life and the amount left at a given time."},
  "11.3.4":{teks:"C.14(C)",t:"Give examples of radioisotopes in diagnostic imaging and radiation therapy, and explain how each one's radiation and half-life suit its use."}
 });
 window.ITEMS=(window.ITEMS||[]).concat([
@@ -19,12 +19,12 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["About 500, the ones at the surface",0,"Position does not matter. Each nucleus decays on its own, with the same chance."],
         ["None: they all decay together",0,"They decay one at a time, at random. Half are left after one half-life."]]},
  {id:"u113-r2",obj:"11.3.1",sec:"11.3.1",surf:"reading",dok:2,q:"Sample A has 10 g of iodine-131 and sample B has 1 g. How do their half-lives compare?",
-  opts:[["They are the same: 8.02 days each.",1,"Correct. A half-life does not depend on how much of the nuclide there is."],
+  opts:[["They are the same.",1,"Correct. A half-life does not depend on how much of the nuclide there is."],
         ["A's is ten times longer than B's.",0,"More nuclei decay per second in A, but half of each sample still takes 8.02 days."],
         ["B's is ten times longer than A's.",0,"The half-life is a property of the nuclide, not of the amount."],
         ["A's is longer, but not ten times.",0,"Both are 8.02 days. Amount does not enter into it."]]},
  {id:"u113-r3",obj:"11.3.1",sec:"11.3.1",surf:"reading",dok:2,q:"A student heats a radioactive sample to 500 °C to use it up faster. What happens to its half-life?",
-  opts:[["It barely changes, if at all.",1,"Correct. Heat, pressure and chemical form change a half-life very little: at most about 1% in the most sensitive case known."],
+  opts:[["It barely changes, if at all.",1,"Correct. Heat, pressure and chemical form change a half-life very little: about 1% in the most sensitive cases measured."],
         ["It is cut roughly in half.",0,"That is how heat can affect a chemical reaction rate, not a nuclear decay."],
         ["It grows longer as the sample expands.",0,"The nuclei decay on their own, whatever the spacing between atoms."],
         ["It drops to zero: all of it decays.",0,"Heating does not make nuclei decay. Only time does, at the same pace."]]},
@@ -63,12 +63,12 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["A PET scan with fluorine-18",0,"A PET scan uses a radioactive tracer, fluorine-18."],
         ["A bone scan with technetium-99m",0,"A bone scan uses technetium-99m, a radioactive tracer."],
         ["Iodine-131 for the thyroid",0,"Iodine-131 is a radioactive drug: nuclear medicine."]]},
- {id:"u113-r11",obj:"11.3.4",sec:"11.3.4",surf:"reading",dok:3,q:"After which treatment is the patient NOT left giving off radiation?",
+ {id:"u113-r11",obj:"11.3.4",sec:"11.3.4",surf:"reading",dok:1,q:"After which treatment is the patient NOT left giving off radiation?",
   opts:[["A beam from an outside machine",1,"Correct. The beam passes through and stops when the machine is switched off; nothing radioactive stays in the body."],
         ["Iodine-125 seeds in the prostate",0,"Seeds stay in the body and give off radiation as they decay."],
         ["An iodine-131 capsule",0,"The iodine-131 is in the body until it decays or leaves it."],
         ["Radium-223 given through a vein",0,"Radium-223 settles in bone and decays there."]]},
- {id:"u113-r12",obj:"11.3.2",sec:"review",surf:"reading",dok:3,q:"A student says: \"After two half-lives, the sample is all gone.\" What is wrong?",
+ {id:"u113-r12",obj:"11.3.2",sec:"review",surf:"reading",dok:2,q:"A student says: \"After two half-lives, the sample is all gone.\" What is wrong?",
   opts:[["Each half-life halves what is left, so a quarter remains.",1,"Correct. ½ of ½ is ¼. The amount keeps halving and never quite reaches zero."],
         ["Nothing: two halves make a whole, so all of it decays.",0,"The second half-life removes half of the remaining half, not the whole other half."],
         ["Half-lives grow longer, so more than half is left.",0,"Every half-life is the same length. A quarter is left."],
@@ -86,9 +86,9 @@ window.ITEMS=(window.ITEMS||[]).concat([
   opts:[["The time axis",1,"Correct. A half-life is a time."],["The amount axis",0,"The amount axis tells you when you reach half; the answer is a time."],["Either axis",0,"Only the time axis gives a time."],["Neither: it is the slope",0,"Read the time at which the amount is half the start."]]},
  {id:"u113-s6",obj:"11.3.4",sec:"11.3.4",surf:"slides",dok:1,q:"Which isotope is used in about 80% of nuclear-medicine procedures?",
   opts:[["Technetium-99m",1,"Correct (World Nuclear Association)."],["Molybdenum-99",0,"Molybdenum-99 is shipped to hospitals to make technetium-99m; it is not the tracer itself."],["Phosphorus-32",0,"Phosphorus-32 is a beta emitter, not a common scan tracer."],["Fluorine-18",0,"Fluorine-18 is the main PET tracer, but PET is a small share of all procedures."]]},
- {id:"u113-s7",obj:"11.3.4",sec:"11.3.4",surf:"slides",dok:2,q:"Which radiation suits a treatment from inside a tumor?",
-  opts:[["Beta or alpha: short range",1,"Correct. Their energy lands close to the source."],["Gamma: long range",0,"Gamma rays leave the body. That suits imaging."],["X-rays from a machine",0,"X-rays come from outside, not from inside the tumor."],["Any kind works the same",0,"Range decides where the energy lands."]]},
- {id:"u113-s8",obj:"11.3.4",sec:"11.3.4",surf:"slides",dok:1,q:"A PET scan's tracer, fluorine-18, gives off…",
+ {id:"u113-s7",obj:"11.3.4",sec:"11.3.4",surf:"slides",dok:2,q:"A drug should deliver its energy to the cells that take it up. Which radiation suits it?",
+  opts:[["Beta or alpha: short range",1,"Correct. Their energy lands close to the source."],["Gamma: long range",0,"Gamma rays mostly pass out of the body, so much of their energy lands elsewhere."],["X-rays from a machine",0,"X-rays come from outside, not from inside the tumor."],["Any kind works the same",0,"Range decides where the energy lands."]]},
+ {id:"u113-s8",obj:"11.3.4",sec:"11.3.4",surf:"slides",dok:1,q:"Honors. A PET scan's tracer, fluorine-18, gives off…",
   opts:[["positrons",1,"Correct. Each positron meets an electron, and two gamma rays fly apart."],["alpha particles",0,"Fluorine-18 is light and has too many protons: it emits positrons."],["neutrons",0,"Fluorine-18 emits positrons (or captures electrons)."],["X-rays only",0,"The gamma rays come from positrons meeting electrons."]]}
 ]);
 })();
