@@ -79,3 +79,16 @@ lessons/81/reading.css, missions-extra.css
 
 In a recipe (`css`, `js`), a bare name is a kit module, `unit:<file>` is a unit file and any other name is a lesson
 file. `import` writes Units 1-7 in exactly this layout, so `src/` folders and imported units look the same.
+
+## Review scripts (`qa/`)
+
+Run these on each new lesson as well as `qa.js`. Each script's header comment says what it checks and what it cannot.
+
+| Command | What it does |
+|---|---|
+| `node tools/pages-kit/qa/sims.js unit8/reading-8-2.html [OUTDIR]` | Screenshots every simulation in every mode it offers, in light and dark, in Scroll mode. Steps a 3D scene through every key and plays a 2D animation to its end. Prints script errors. Look at every shot. |
+| `node tools/pages-kit/qa/items.js tools/pages-kit/src/unit8/lessons/82` | Answer-length clues: whether the key is the longest option, and by how much. Also the DOK spread by surface and where each pick answer sits among its buttons. |
+| `node tools/pages-kit/qa/slips.js unit8/reading-8-2.html [unit8/missions-8-2.html]` | Enters every slip value and checks that the right `U2.soln.SLIP` message appears, and that every answer is accepted. |
+| `node tools/pages-kit/qa/frame3d.js unit8/reading-8-2.html "<expression>"` | For a 3D model: the worst overlap, the smallest bond angle and how much of the frame it fills. For a step scene, the same at every key. |
+
+`src/unit8/HANDOFF.md` lists what the review of Lesson 8.1 found and how to prevent each problem in the next lessons.
