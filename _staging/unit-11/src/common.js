@@ -94,7 +94,7 @@ const MED=[
  {k:'Ra-223',use:'therapy',how:'alpha particles, stopped within a tiny distance of bone',what:'prostate cancer that has spread to bone'},
  {k:'I-125',use:'therapy',how:'low-energy radiation from seeds placed in the tumor',what:'early prostate cancer: 40 to 100 permanent seeds'},
  {k:'Ir-192',use:'therapy',how:'gamma rays from a source placed near the tumor for a short time',what:'implants, especially in the head and breast'},
- {k:'Co-60',use:'therapy',how:'a beam of gamma rays from outside the body',what:'gamma knife and older beam machines; most beams now come from X-ray machines'}];
+ {k:'Co-60',use:'therapy',how:'a beam of gamma rays from outside the body',what:'gamma knife and older beam machines; many beams now come from X-ray machines'}];
 
 /* ---------- energy (OpenStax 5.3 and 21.4; WNA; computed from AME2020 masses via IAEA, CODATA 2018) ---------- */
 const MASS={n:1.00866491595,H1:1.00782503190,H2:2.01410177784,H3:3.01604928132,He4:4.00260325413,U235:235.043928117,
