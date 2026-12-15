@@ -70,7 +70,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   for(const {x,v} of placed){const rows=F.STAGES.filter(([sim,st])=>sim===v.sim&&st===v.stage);rows.forEach(([,,fn])=>{const [n,pass,i]=fn(v.meta);ok(`slide ${x.s+1} frame ${x.f}: ${n}`,pass,i)});
     if(!rows.length)ok(`slide ${x.s+1}: ${v.sim} ${v.stage} is a stage of section 4`,false)}
   const unplaced=F.STAGES.filter(([sim,st])=>!placed.some(p=>p.v.sim===sim&&p.v.stage===st)).map(([sim,st])=>sim+' '+st);
-  ok(`placed stages: ${placed.length} instances of ${new Set(placed.map(p=>p.v.sim+' '+p.v.stage)).size} of the ${F.STAGES.length} stages of section 4 (ethanol/skeleton on slides 15 and 19); not placed: ${unplaced.join(', ')||'none'}`,!unplaced.length&&F.STAGES.length===83,unplaced);
+  ok(`placed stages: ${placed.length} instances of ${new Set(placed.map(p=>p.v.sim+' '+p.v.stage)).size} of the ${F.STAGES.length} stages of section 4 (ethanol/skeleton on slides 15 and 19); not placed: ${unplaced.join(', ')||'none'}`,!unplaced.length&&F.STAGES.length===88,unplaced);
   /* 3. the scenes over the deck: floors, waters, one scale per scene, the CO model */
   const low=scenesAt.filter(q=>F.floorFails(q.scene,q.k,q.shares).length).map(q=>q.key+' '+JSON.stringify(F.floorFails(q.scene,q.k,q.shares)));
   const EXC=F.FLOOR_EXC.map(e=>{const at=scenesAt.filter(q=>q.scene===e.scene&&q.k===e.key).map(q=>(q.shares||[]).find(a=>a.atom===e.atom)).filter(Boolean);
@@ -349,6 +349,29 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     await o.page.close()}
   ok(`B7 (brief 02b item 1): the burning magnesium badge "${SB.mg}" visible, inside its card and the side column, on slide 7 f5 to f8 reached by PageDown at walk's conditions (1920 × 1080, F5, motion on), at 1100 ms and 3 s, in both themes (${['light','dark'].map(t=>t+': '+MGP[t].filter(m=>m.at.endsWith('1100 ms')).map(m=>'f'+m.f+' '+m.card).join(', ')).join('; ')})`,
     ['light','dark'].every(t=>MGP[t].length===8&&MGP[t].every(m=>m.f===m.want&&m.shown)),{light:MGP.light.filter(m=>!(m.f===m.want&&m.shown)),dark:MGP.dark.filter(m=>!(m.f===m.want&&m.shown))});
+  /* brief 02c (the teacher's remark of 2026-12-15): slide 6's five patterns open at rest on their own frame and play only on the next
+     press. Reached by PageDown at the walk's conditions (1920 × 1080, F5, motion on), in both themes: on each start frame (f2, f4, f6, f8,
+     f10) at 150 ms (mid-fade), 1100 ms and 3 s every drawn tile at its reactant place, and at 1100 ms and 3 s the pattern line drawn and
+     the picture equal to the play stage's at k = 0; on each play frame (f3, f5, f7, f9, f11) at 450 ms the tiles on their way (some tile
+     at neither place), at 1100 ms and 3 s every tile at its product place; the play frames' label "the move" */
+  const P6=['synth','decomp','single','double','comb'],P6L={synth:'A + B → AB',decomp:'AB → A + B',single:'A + BC → AC + B',double:'AB + CD → AD + CB',comb:'fuel + O₂ → CO₂ + H₂O'};
+  const P6F=slideFR('s06').filter(x=>x.f>=2&&x.f<=11).map(x=>({f:x.f,stage:(x.hosts.find(h=>h.id==='s06-sim')||{}).stage,cue:x.cue,note:x.note}));
+  ok(`slide 6 frames 2 to 11: each pattern's start stage, then its play stage on the next frame (${P6F.map(x=>'f'+x.f+' '+x.stage).join(', ')}); the start frames' cue "Next ▶ the move"; each play frame's note "The press plays the move: <its line>."`,
+    P6F.length===10&&P6.every((p,i)=>P6F[2*i].stage==='pattern/'+p+'0'&&P6F[2*i+1].stage==='pattern/'+p&&P6F[2*i].cue==='Next ▶ the move'&&P6F[2*i+1].note==='The press plays the move: '+P6L[p]+'.'),P6F);
+  const near6=(a,b)=>!!a&&!!b&&Math.abs(a.x-b.x)<=.5&&Math.abs(a.y-b.y)<=.5,atPl=(at,pl)=>!!pl&&(at||[]).length===Object.keys(pl).length&&(at||[]).every(q=>near6(q,pl[q.t]));
+  const PP={};for(const theme of ['light','dark']){const o=await L.open({theme,browser});await o.page.keyboard.press('F5');await L.wait(o.page,500);
+    await o.page.evaluate(()=>Deck.go(5,1));await L.wait(o.page,3000);PP[theme]=[];
+    for(let f=2;f<=11;f++){await o.page.keyboard.press('PageDown');let t=0;
+      for(const ms of f%2?[450,1100,3000]:[150,1100,3000]){await L.wait(o.page,ms-t);t=ms;
+        PP[theme].push(await o.page.evaluate(([f,ms])=>{const st=Deck.state(),m=Deck.sims['s06-sim'],me=m.meta(),d=me.drawn||{};
+          return {f:st.f,want:f,ms,stage:m.get(),at:d.at||[],places:d.places||null,pattern:d.pattern||null,texts:me.texts||[],k0:me.k0&&me.k0.at}},[f,ms]))}}
+    await o.page.close()}
+  const P6bad=t=>PP[t].filter(r=>{const p=P6[Math.floor((r.want-2)/2)],start=r.want%2===0,line=P6L[p];if(r.f!==r.want||r.stage!=='pattern/'+p+(start?'0':''))return true;
+    if(start)return !atPl(r.at,r.places&&r.places.L)||(r.ms>150&&(r.pattern!==line||!r.texts.includes(line)||!(r.k0&&r.k0.length===r.at.length&&r.k0.every((q,i)=>q.t===r.at[i].t&&near6(q,r.at[i])))));
+    if(r.ms===450)return !r.places||!r.at.some(q=>!near6(q,r.places.L[q.t])&&!near6(q,r.places.R[q.t]));
+    return !atPl(r.at,r.places&&r.places.R)||r.pattern!==line});
+  ok(`slide 6 (brief 02c): reached by PageDown at the walk's conditions (1920 × 1080, F5, motion on), both themes: each start frame (f2, f4, f6, f8, f10) at rest, every tile at its reactant place at 150 ms, 1100 ms and 3 s, the pattern line drawn and the picture equal to the play stage's at k = 0; each play frame (f3, f5, f7, f9, f11) moving at 450 ms, every tile at its product place at 1100 ms and 3 s (${['light','dark'].map(t=>t+' '+PP[t].length+' samples').join('; ')})`,
+    ['light','dark'].every(t=>PP[t].length===30&&!P6bad(t).length),{light:P6bad('light'),dark:P6bad('dark')});
   /* brief 02b item 2: the mgo form caption, cut to the register (facts.js MGO_FORM_CUT, from the 6.1 reading's RX.mgo say[3]), on every
      frame that shows mgo/form; the teacher note of its first frame keeps the reading's full line */
   const MGF=FR.filter(x=>x.hosts.some(h=>h.shown&&h.stage==='mgo/form')).map(x=>({k:x.sid+' f'+x.f,t:[].concat(...x.hosts.filter(h=>h.shown).map(h=>h.texts||[])).join(' ')}));
@@ -433,7 +456,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     Object.entries(TW).every(([sid,ss])=>eq(TM.filter(x=>x.at.startsWith(sid+' ')).map(x=>x.s),ss))&&TM.length===Object.values(TW).flat().length&&slots.every(Boolean)&&TM.every(x=>x.t*60>=x.s-1e-9),TM);
   ok('no ellipsis character in any student-facing text or feedback line, or on any canvas',!T.ell.length&&!canvasT.some(x=>/…/.test(x.t)),T.ell);
   ok('no console errors',!errors.length,errors);
-  L.save('chem62-deck.json',{res,eqLines:{html:EQW,canvas:EQC},ch4:CH4,badgeClear:BCL,badgeGaps:BGD,between:BTW,units:UQ,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size,gap:q.gap,minDisc:q.minDisc,minInk:q.minInk})),scales:SC,floorExc:EXC,waters:WD,typed:TY,canvasTypes:CT,claims:CL,equations:EQS,badges:BV,captions:CAPF});
+  L.save('chem62-deck.json',{res,press6:PP,eqLines:{html:EQW,canvas:EQC},ch4:CH4,badgeClear:BCL,badgeGaps:BGD,between:BTW,units:UQ,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size,gap:q.gap,minDisc:q.minDisc,minInk:q.minInk})),scales:SC,floorExc:EXC,waters:WD,typed:TY,canvasTypes:CT,claims:CL,equations:EQS,badges:BV,captions:CAPF});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem62 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();

@@ -1,5 +1,5 @@
 # Writes scratch.html: the Lesson 6.2 animation bench, one scratch slide per stage of every animation (plan section 4, in its order;
-# 83 stages). Each slide holds one host in the template and the rooms the deck gives that stage (the hook; the launch; a wide concept
+# 88 stages; brief 02c adds the five pattern start stages). Each slide holds one host in the template and the rooms the deck gives that stage (the hook; the launch; a wide concept
 # slide with its band, its band and side column, or its side column alone; t-example w58), a label naming the animation and the stage,
 # and sets the stage on frame 0; a stage the deck shows in more than one room gets one frame per room (frame 0 the first), and a room
 # of another template gets its own scratch slide right after.
@@ -7,8 +7,9 @@
 import os
 
 ORDER = [
-    ('partners', ['hook/two', 'hook/join', 'hook/split', 'hook/cut0', 'hook/cutin', 'hook/couples', 'hook/swap', 'pattern/synth',
-                  'pattern/decomp', 'pattern/single', 'pattern/double', 'pattern/comb', 'pattern/quiz', 'pattern/quizans']),
+    ('partners', ['hook/two', 'hook/join', 'hook/split', 'hook/cut0', 'hook/cutin', 'hook/couples', 'hook/swap', 'pattern/synth0',
+                  'pattern/synth', 'pattern/decomp0', 'pattern/decomp', 'pattern/single0', 'pattern/single', 'pattern/double0',
+                  'pattern/double', 'pattern/comb0', 'pattern/comb', 'pattern/quiz', 'pattern/quizans']),
     ('railWeld', ['gap', 'clamp', 'pour', 'trim']),
     ('rxnTypes', ['hcl/start', 'hcl/break', 'hcl/move', 'hcl/form', 'mgo/start', 'mgo/form', 's1/eq', 's1/ans', 'h2o2/start', 'h2o2/break', 'h2o2/move', 'h2o2/form',
                   'lime/eq', 'lime/tally', 'halogen/start', 'halogen/break', 'halogen/move', 'halogen/form', 'sodium/eq', 'sodium/ans',
@@ -21,7 +22,7 @@ ORDER = [
                   'cuo/balanced', 'kclo3/skeleton', 'kclo3/balanced']),
     ('metalSwap', ['zn/start', 'zn/after', 'cu/start', 'cu/after']),
 ]
-assert sum(len(s) for _, s in ORDER) == 83
+assert sum(len(s) for _, s in ORDER) == 88
 # the deck's rooms per stage (gen_slides.py, report 01): hook; launch (slide 3); bN = wide slide over a band of class bN (caption, model
 # captions, status rows), side column hidden; b1s = the side column over a one-row band; cN = the side column over a band without its
 # caption row (c3t: slide 7's tight c3 band, brief 02a); lN = the full-height side column beside a band under the picture only (the check frames of slide 11);
