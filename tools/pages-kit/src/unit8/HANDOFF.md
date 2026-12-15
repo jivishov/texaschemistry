@@ -214,7 +214,7 @@ Expect the same kinds of problems in 8.2 and check for them as you write.
 
 ### Found again in the 8.2 review (items 31 to 42)
 
-Lesson 8.2 was built from this handoff, then reviewed twice more (commits `5e1b2c4` and the one after it). Several of the
+Lesson 8.2 was built from this handoff, then reviewed twice more (commits `c09c886` and `73a342e`). Several of the
 problems above recurred, and some new ones appeared. Lessons 8.3 to 8.6 should check for all of them.
 
 31. **An example that supports the claim it was meant to refute.** The anticipation guide said "Disagree: a strong
