@@ -31,7 +31,8 @@ def rooms(typ, st):
     if typ == 'partners':
         return ['hook'] if st.startswith('hook') else ['side'] if st.startswith('pattern/quiz') else ['b1s']
     if typ == 'railWeld':
-        return ['launch', 'b1', 'b1s'] if st == 'pour' else ['launch']
+        # brief 02d: slide 18 shows clamp at rest (f8) in the pour's room b1 before the press plays the pour
+        return ['launch', 'b1', 'b1s'] if st == 'pour' else ['launch', 'b1'] if st == 'clamp' else ['launch']
     if typ == 'rxnTypes':
         sc, k = st.split('/')
         if sc in ('s1', 'lime', 'sodium'): return ['side']

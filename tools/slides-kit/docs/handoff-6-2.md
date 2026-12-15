@@ -1,6 +1,6 @@
 # Unit 6 deck 6.2: handoff
 
-**Deck.** `unit6/slides-6-2.html`, Lesson 6.2 Types of reactions and the activity series (TEKS C.9(A)): 26 slides, 200 frames, 11 checks
+**Deck.** `unit6/slides-6-2.html`, Lesson 6.2 Types of reactions and the activity series (TEKS C.9(A)): 26 slides, 201 frames, 11 checks
 (slides 6 to 12 and 15 to 18) and 3 Predict-now questions on slide 4 (revisited on slide 24); period 1 = slides 1 to 13 (45.75 min),
 period 2 = 14 to 26 (45.75 min), per-slide minutes in `parts/lessons/6-2/budget.json`. Built by `python3 build.py 6 2` from
 `parts/shared/` and `parts/lessons/6-2/` (markers `01-head-62`, `css-62`, `02-runtime`, `02b-shared`, `sims-62`, `slides-62`); audited by
@@ -14,15 +14,15 @@ the Unit 6 color code).
 In 6.2 the timers are on slides 3 (60 s, the launch's starter), 13 and 14 (90 s), 19 (4 min, the you-do), 21 to 23 (30, 60 and 90 s
 each: think, talk, write) and 24 (3 min, the exit ticket).
 
-**Animations** (`parts/lessons/6-2/sims.html`; the bench is `gen_scratch.py`, 90 scratch slides covering every stage and every room the
-deck shows it in, checked by `scratch-check.js` (814 assertions); `chem.js` checks every placed stage against the independent
+**Animations** (`parts/lessons/6-2/sims.html`; the bench is `gen_scratch.py`, 91 scratch slides covering every stage and every room the
+deck shows it in, checked by `scratch-check.js` (820 assertions); `chem.js` checks every placed stage against the independent
 recomputation in `facts.js`, which reads the reading's own entries from `unit6/reading-6-2.html`, and 6.1's `mgo` from
 `unit6/reading-6-1.html`). 88 stages:
 
 | Animation | Stages | Slides |
 |---|---|---|
 | partners (19) | hook/two, /join, /split, /cut0, /cutin, /couples, /swap (dancers, no chemistry, count chips); pattern/synth0, /synth, /decomp0, /decomp, /single0, /single, /double0, /double, /comb0, /comb, /quiz, /quizans (letter tiles under the pattern line; each `0` stage is its pattern's start at rest, brief 02c) | 2, 6 |
-| railWeld (4) | gap, clamp, pour, trim (the weld as a rail crew sees it, see below; "Molten iron" then the chip "about 2500 °C") | 3, 18 (`pour` in `s18-weld`, over the scene's host) |
+| railWeld (4) | gap, clamp, pour, trim (the weld as a rail crew sees it, see below; "Molten iron" then the chip "about 2500 °C") | 3, 18 (`clamp` then `pour` in `s18-weld`, over the scene's host) |
 | rxnTypes (36) | hcl/start, /break, /move, /form; mgo/start, /form (slide 7's burning magnesium); s1/eq, /ans; h2o2/start to /form; lime/eq, /tally; halogen/start to /form; sodium/eq, /ans; silver/start to /form; silver/eqs, /solid; methane/start to /form; co/subject, /answer; thermite/start, /move, /form, /eqs | 7 to 11, 18 |
 | sortFlow (6) | zn, zn/no, zn/yes, none, s3, s3/ans (the reading's five questions as a ladder, "1." to "5.") | 12 |
 | balBench (19) | propane/skeleton, /C, /H, /O, /check; ethanol/skeleton, /last, /C, /H, /O, /check; thermite/skeleton, /Al, /Fe, /O; cuo/skeleton, /balanced; kclo3/skeleton, /balanced | 15, 16, 19 |
@@ -42,7 +42,7 @@ mark), so it stands on one line or breaks once, right after its arrow; an equati
 (slide 19's third you-do row breaks after its arrow; the check questions of slides 6 and 8 now take three lines, so their option rows
 have 2 px padding above and below instead of 4, `css.css`, to keep the card inside the side column). 49 equations are wrapped; the text is unchanged. The canvas painters (`eqLay`,
 the bench and the sorter) already split only at the arrow. `chem.js` asserts on every frame, in both themes at 1920 × 1080, that every
-shown side is one line box and no shown arrow stands outside an `.eql` (light and dark: 200 frames, 342 sides, none broken), and that no
+shown side is one line box and no shown arrow stands outside an `.eql` (light and dark: 201 frames, 342 sides, none broken), and that no
 drawn canvas line with an arrow or a " + " starts with either or ends with a "+".
 
 **Item numbers carry a dot** (brief 02a item 6): the five ladder questions ("1. A fuel and O₂, giving CO₂ and H₂O?" to "5. Two
@@ -53,9 +53,14 @@ compounds on each side, partners swapped?", `sims-62` `QS`, `facts.js` `QUESTION
 that moves tiles or atoms opens at rest on its own frame and plays on the press. Slide 6's five patterns each take two frames (f2 to
 f11, 0.125 min each): the start frame (`pattern/synth0`, `/decomp0`, `/single0`, `/double0`, `/comb0`: the pattern line and every tile
 at its reactant place, the play stage's picture at k = 0, faded in, no tile moving) and the play frame (label "the move", note "The press
-plays the move: <the line>."), where the next press plays the move; slide 7's `mgo/start` then `mgo/form` work the same way. `chem.js`
+plays the move: <the line>."), where the next press plays the move; slide 7's `mgo/start` then `mgo/form` work the same way. Slide 18's
+weld (brief 02d, the teacher's "Do the same for the slide 18 weld pour") takes two frames too: f8 `clamp` at rest (the mold clamped
+around the gap, the crucible above; 0.25 min; the band `s18-roww` shown without its caption, so the weld's room does not change at the
+press) and f9 `pour` (0.25 min; the caption `s18-pw` "The iron forms as a liquid near 2500 °C. It joins the rail ends.", label "pour",
+arrives with the pour), as slide 3's `clamp` then `pour`. `chem.js`
 reaches slide 6 by PageDown with motion on in both themes and checks the tiles at their reactant places (150 ms, 1100 ms, 3 s) and at
-their product places after the move. Every stage is a tween of 600 to 900 ms (the weld's
+their product places after the move; on slide 18 it checks that nothing pours on f8 (150 ms, 1100 ms, 3 s; `railWeld`'s
+meta `pourF` 0) and that the pour runs on f9 and ends with the iron in. Every stage is a tween of 600 to 900 ms (the weld's
 `pour` 1.6 s) to a still picture (where two dancers would pass, the movers fade out and back in at their new places; the pattern tiles move on per-letter
 paths), except the scene regroups, which keep 6.1's rules: each key segment eases in and out on its own, lasts 1.0 s or more and
 peaks at 400 px/s or less; the atoms rest at every key; where a straight path would carry a sphere through another, the path curves
@@ -176,7 +181,7 @@ no, Al with Fe₂O₃ yes, Fe with Al₂O₃ no).
 **The weld drawing** (`railWeld`, slides 3 and 18; brief 02a item 1, the teacher's "make the welding process look more realistic").
 A side view a little from above (an oblique projection, depth up and to the right): each rail is the rail profile extruded (a head 72
 mm wide with rounded top corners, a 16 mm web, a 150 mm foot, 172 mm high, drawn 100 px high at most), so the left rail's cut end shows
-the whole profile across the gap; three sleepers (where the room is narrow, slide 18 frame 9: narrower ones, spaced so that two drawn sleepers, top and end faces
+the whole profile across the gap; three sleepers (where the room is narrow, slide 18 frame 10: narrower ones, spaced so that two drawn sleepers, top and end faces
 included, keep a clear gap of one sleeper width; two fit there, one each side of the mold) over a gravel
 band in `--muted` tints (background only). `clamp`: the mold, two sand halves (front and back; the dashed parting line on its top)
 held by two steel clamps, with a pouring cup on top; its front half is cut away at the gap (hatched edges), so the gap and the cut rail
