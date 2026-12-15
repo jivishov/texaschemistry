@@ -2,7 +2,8 @@
    Loaded after the kit's elements.js and chem.js and the unit's thermo.js. U2.thermo does the arithmetic; this file holds
    only Unit 10's data, a few helpers built on it and the unit's CSS. Lessons add their models in their own files.
    U2.U10  SPEC (specific heats); CAR, AC, LADDER, RECORDS (10.1); NORMALS, PIER (10.2); SOLH, CUP, NEUT (10.3);
-           WATER (heating curve), RXN, PROCESSES (10.4); COMB, FUELS, HESS (10.5); SRC; spec(key), F(formula html)
+           WATER (heating curve), RXN, PROCESSES (10.4); COMB, FUELS, HESS (10.5); SRC; spec(key), tcol(T) (a temperature
+           as a drawing color), fx(v, dp) (fixed decimals with separators), F(formula html)
    Units: specific heat J/(g·°C); ΔH kJ per mole of reaction as written; temperatures °C unless a field says F or K.
    Every number a page prints is computed from these by U2.thermo or quoted from SRC. Values the research note marks
    unconfirmed (CaCl2's heat of solution, a precise ΔH for glucose) are not here. ===== */
@@ -49,17 +50,18 @@ const AC={removed:3,elec:1,src:'model'};AC.out=AC.removed+AC.elec;
 /* Texas extremes (Office of the Texas State Climatologist) */
 const RECORDS={high:{F:120,where:[['Seymour','August 12, 1936'],['Monahans','June 28, 1994']]},
   low:{F:-23,where:[['Tulia','February 12, 1899'],['Seminole','February 8, 1933']]},src:'otsc'};
-/* the temperature ladder, kelvins: label, K, source key, how it was found */
+/* the temperature ladder, kelvins: label, K, decimals to print in K, °C and °F (as many as the source justifies; null:
+   scientific notation), source key, how it was found */
 const LADDER=[
-  {k:'sun',name:'Surface of the Sun',K:5772,src:'iau',how:'nominal effective temperature'},
-  {k:'boil',name:'Water boils (1 atm)',K:373.15,src:'os103',how:'100 °C'},
-  {k:'txhi',name:'Texas record high',K:U2.thermo.FtoK(120),src:'otsc',how:'120 °F, Seymour 1936 and Monahans 1994'},
-  {k:'room',name:'A room',K:298.15,src:'model',how:'25 °C, for comparison'},
-  {k:'ice',name:'Ice melts (1 atm)',K:273.15,src:'os103',how:'0 °C'},
-  {k:'txlo',name:'Texas record low',K:U2.thermo.FtoK(-23),src:'otsc',how:'−23 °F, Tulia 1899 and Seminole 1933'},
-  {k:'dry',name:'Dry ice sublimes',K:273.15-78.5,src:'u4',how:'−78.5 °C'},
-  {k:'n2',name:'Liquid nitrogen boils',K:77.34,src:'nistN2',how:'about 77 K'},
-  {k:'rec',name:'Coldest lab temperature',K:38e-12,src:'deppner',how:'an effective 38 pK, from how slowly the atoms move'}];
+  {k:'sun',name:'Surface of the Sun',K:5772,dp:[0,0,0],src:'iau',how:'nominal effective temperature'},
+  {k:'boil',name:'Water boils (1 atm)',K:373.15,dp:[2,0,0],src:'os103',how:'100 °C'},
+  {k:'txhi',name:'Texas record high',K:U2.thermo.FtoK(120),dp:[0,1,0],src:'otsc',how:'120 °F, Seymour 1936 and Monahans 1994'},
+  {k:'room',name:'A room',K:298.15,dp:[2,0,0],src:'model',how:'25 °C, for comparison'},
+  {k:'ice',name:'Ice melts (1 atm)',K:273.15,dp:[2,0,0],src:'os103',how:'0 °C'},
+  {k:'txlo',name:'Texas record low',K:U2.thermo.FtoK(-23),dp:[0,1,0],src:'otsc',how:'−23 °F, Tulia 1899 and Seminole 1933'},
+  {k:'dry',name:'Dry ice sublimes',K:273.15-78.5,dp:[2,1,1],src:'u4',how:'−78.5 °C'},
+  {k:'n2',name:'Liquid nitrogen boils',K:77.34,dp:[2,2,1],src:'nistN2',how:'about 77 K'},
+  {k:'rec',name:'Coldest lab temperature',K:38e-12,dp:[null,2,2],src:'deppner',how:'an effective 38 pK, from how slowly the atoms move'}];
 
 /* ---------- 10.2 specific heat in Texas weather ---------- */
 /* NOAA 1991–2020 annual normals, °F: mean daily max, mean daily min, mean daily range (DUTR); July max and min; elevation, m */
@@ -124,16 +126,23 @@ const H2GAS={dH:-241.8,eq:'H₂(g) + ½O₂(g) → H₂O(g)'};
 /* Hess's law (Honors): C → CO → CO2, from Table 5.2 */
 const HESS={CtoCO2:-393.5,COtoCO2:-283.0};HESS.CtoCO=HESS.CtoCO2-HESS.COtoCO2;
 
+/* a temperature as a color for drawing: blue when cold, through purple, to red when hot, across lo..hi °C (clamped).
+   Dark enough for white text, on the light and the dark page alike */
+const tcol=(T,lo=0,hi=100)=>{const k=Math.max(0,Math.min(1,(T-lo)/(hi-lo))),A=[61,116,196],B=[214,69,65];return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')})`};
+/* a number with a fixed count of decimals, thousands separators and a true minus sign: fx(-1234.5,1) -> '−1,234.5' */
+const fx=(v,dp=0)=>{let s=(Math.round(v*Math.pow(10,dp))/Math.pow(10,dp)).toFixed(dp);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);const neg=s[0]==='-';if(neg)s=s.slice(1);
+  const[i,d]=s.split('.');return(neg?'−':'')+i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(d!=null?'.'+d:'')};
 /* a formula as HTML with subscripts: 'C3H8' -> 'C<sub>3</sub>H<sub>8</sub>' */
 const F=f=>String(f).replace(/(\d+)/g,'<sub>$1</sub>');
 
-U2.U10={SRC,SPEC,spec,CAR,AC,RECORDS,LADDER,NORMALS,PIER,SOLH,CUP,NEUT,WATER,RXN,PROCESSES,COMB,FUELS,H2GAS,HESS,F};
+U2.U10={SRC,SPEC,spec,tcol,fx,CAR,AC,RECORDS,LADDER,NORMALS,PIER,SOLH,CUP,NEUT,WATER,RXN,PROCESSES,COMB,FUELS,H2GAS,HESS,F};
 
 /* ---------- the unit's CSS: injected once, before the page's own styles so a lesson can override it ---------- */
 const STY=`
 .chem{text-transform:none}
 .u10sim .ctl{display:flex;flex-wrap:wrap;gap:.4em .8em;align-items:center;margin:.2em 0 .35em}
-.u10sim .ros{display:flex;flex-wrap:wrap;gap:.35em .5em;margin:.35em 0}
+.u10sim .ros{display:flex;flex-wrap:wrap;gap:.35em .5em;margin:.35em 0;align-items:flex-start}
+.u10sim .ros .ro.wide{flex-basis:100%}
 .u10sim .ros .ro{flex:1 1 8.5em;min-width:8.5em}
 .u10sim .ros .ro span{font-variant-numeric:tabular-nums}
 .u10sim .simnote{font-size:.8em;color:var(--muted);margin:.3em 0 0}
@@ -145,8 +154,8 @@ const STY=`
 .u10sim .sortcard{border:1px solid var(--line);border-radius:8px;padding:.45em .55em;background:var(--paper);font-size:.9em}
 .u10sim .sortcard p{margin:0 0 .35em}
 .u10sim .sortcard .seg{font-size:.85em}
-.u10sim .sortcard.ok{border-color:var(--good,#2f9e44)}
-.u10sim .sortcard.no{border-color:var(--bad,#d1495b)}
+.u10sim .sortcard.ok{border-color:var(--ok)}
+.u10sim .sortcard.no{border-color:var(--bad)}
 .u10sim .sortcard small{display:block;color:var(--muted);margin-top:.3em}
 /* a model whose detail needs room (.u10tall) starts taller, so the check after it moves to the next page */
 main.book .pbody>[data-sim].u10tall .cv{min-height:300px}

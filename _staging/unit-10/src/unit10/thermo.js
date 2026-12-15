@@ -88,8 +88,11 @@ const SLIP={
   state:'Your answer uses the ΔH for a different state of water. Liquid and gaseous water have different ΔH values.',
   oneStep:'Your answer counts only one part of the heating. Add the heat for every segment: warming and each change of phase.',
   phaseOnly:'Your answer leaves out the phase change. While ice melts or water boils, heat goes in with no change in temperature.',
-  elec:'Your answer leaves out the electrical energy. Energy is conserved: heat released outdoors = heat removed indoors + electrical energy.',
-  percent:'Your answer is a fraction, not a percent, or the reverse. Multiply a fraction by 100 to get a percent.'};
+  elec:'Your answer leaves out or subtracts the electrical energy. Energy is conserved: heat released outdoors = heat removed indoors + electrical energy.',
+  share:'Your answer is the wrong part of the total. The parts must add up to all of the energy: subtract the known part from the total.',
+  percent:'Your answer is a fraction, not a percent, or the reverse. Multiply a fraction by 100 to get a percent.',
+  KtoC:'Your answer adds 273 where it should subtract, or the reverse. K = °C + 273.15, so °C = K − 273.15.',
+  moved:'Your answer counts heat that only moved within the room. Heat taken from the air and released back into the same air adds nothing: only the electrical energy is new.'};
 /* data-slips="12.3:kJ|45.1:sign" -> [[12.3,'kJ'],[45.1,'sign']] */
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
 /* reading: after a worked example's Check, an input.wein[data-slips] that matches a wrong path gets that slip's feedback
