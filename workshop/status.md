@@ -1,6 +1,6 @@
-turn: implementer
-step: 02d
-waiting_for: workshop/reports/02d-deck-6-2-weld.md (brief 02d: slide 18's weld opens at rest and pours on the press; in-session agent, high effort; scratch /tmp/claude-0/s/651903785307/scratchpad/impl02d)
+turn: orchestrator
+step: merge 02d
+waiting_for: nothing (02d accepted; merge into `main` and push)
 
 ## Handoff to a new orchestrator session (another account)
 
