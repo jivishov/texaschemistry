@@ -1,6 +1,6 @@
-turn: orchestrator
-step: merge 02c
-waiting_for: nothing (02c accepted; artifacts removed, merge into `main` and push, on the teacher's answer of 2026-12-15)
+turn: teacher
+step: done
+waiting_for: the teacher's word on slide 18 frame 8 (the weld's pour opens moving; FINAL.md "Left for later"), if any. 02c merged into `main` on 2026-12-15.
 
 ## Handoff to a new orchestrator session (another account)
 
