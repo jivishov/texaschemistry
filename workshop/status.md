@@ -1,10 +1,12 @@
-turn: teacher
-step: 01a
-waiting_for: the teacher's remarks on the fixed 6.3 deck (md5 cc3e05c2e7a98c2b045094eee889071a) and the word to release brief 02 (final)
+turn: implementer
+step: 02
+waiting_for: the implementer's report `workshop/reports/02-final-6-3.md` and its commit on the branch (brief 02, its own cloud session, extra-high effort)
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-15, session 01QHCxik, review 01a:** fix round 01a delivered by its own cloud session (commit dc6ae62, report `workshop/reports/01a-deck-6-3-fix.md`) and reviewed (`workshop/reviews/01a-deck-6-3.md`, verdict accepted: F1, F2, F3 fixed; 10 of 10 audits re-run here PASS; negative test re-run FAIL (5) on the step 01 build as expected). The deck, contact sheets and zoom sheets go to the teacher. Next: brief 02 (final: blueprint numbers, dark theme, zoom matrix, README, handoff, FINAL.md, plus judgment call 5, the tally kept at frame 5's height on s15 f6 and s17 f5), written only on the teacher's confirmation.
+**Current, 2026-12-15, session 01QHCxik, final step:** the teacher said "Release step 02 and implement your recommendations in a new thread/session." Brief 02 (`workshop/briefs/02-final-6-3.md`: the tally kept at its height on s15 f6 and s17 f5, blueprint numbers with the scratch copy's md5 5079a999 and xcheck 111 of 111 on it, dark theme (pre-run here: 16 of 17, xcheck needs the light walk), zoom matrix, final suites, README, `docs/handoff-6-3.md`) runs in its own cloud session at extra-high effort and ends with one `[implementer] 02` commit pushed to this branch and status flipped to `turn: orchestrator`. Then: review 02, `workshop/FINAL.md`, turn to the teacher. No pull request, no merge, nothing to main.
+
+**Before, 2026-12-15, session 01QHCxik, review 01a:** fix round 01a delivered by its own cloud session (commit dc6ae62, report `workshop/reports/01a-deck-6-3-fix.md`) and reviewed (`workshop/reviews/01a-deck-6-3.md`, verdict accepted: F1, F2, F3 fixed; 10 of 10 audits re-run here PASS; negative test re-run FAIL (5) on the step 01 build as expected). The deck, contact sheets and zoom sheets go to the teacher. Next: brief 02 (final: blueprint numbers, dark theme, zoom matrix, README, handoff, FINAL.md, plus judgment call 5, the tally kept at frame 5's height on s15 f6 and s17 f5), written only on the teacher's confirmation.
 
 **Before, 2026-12-15, session 01QHCxik, fix round:** the teacher said "Start fix round 01a in a new thread/session." Brief 01a (`workshop/briefs/01a-deck-6-3-fix.md`, constraints adjusted for a separate session: one implementer commit pushed to this branch at the end, status flipped to `turn: orchestrator`) runs in a new cloud session. To continue: `git pull`; when `status.md` says `turn: orchestrator` and `workshop/reports/01a-deck-6-3-fix.md` exists, review it (ORCHESTRATOR "Reviews"), write `reviews/01a-deck-6-3.md`, then send the deck and sheets to the teacher. Until then do not push to the branch.
 
