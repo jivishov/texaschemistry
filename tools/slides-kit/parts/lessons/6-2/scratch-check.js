@@ -1,5 +1,5 @@
 // Lesson 6.2 bench check (brief 01, A4): opens the scratch deck (build.py 6 2 --scratch), visits every stage of the six animations
-// (83 stages, plan section 4; brief 01a adds thermite/eqs, brief 02a mgo/start and mgo/form) and asserts every meta() fact of section 4, recomputed independently in facts.js: every equation,
+// (88 stages, plan section 4; brief 01a adds thermite/eqs, brief 02a mgo/start and mgo/form, brief 02c the five pattern start stages) and asserts every meta() fact of section 4, recomputed independently in facts.js: every equation,
 // coefficient, tally row and mark recomputed from the formulas; lowest terms where claimed; every scene's coordinates against the
 // reading's entries plus the reported moves and turns; the atom map with no atom lost, repeated or changed; every sphere's radius in pm
 // and its diameter in px (60 or more) at its scene's scale; the 12 px gaps at every key and the 60 px gaps at start and form; the visible
@@ -139,7 +139,7 @@ const {contrast,eq}=F;
       glides.push(g)}}
   const moving=glides.filter(g=>g.moments.length),good=m=>!m.hits.length&&m.panel!=null&&m.panel>=12&&m.font>=36&&m.out===0;
   moving.forEach(g=>ok(`${g.sim} ${g.from} → ${g.to} with motion on (${g.ms} ms), at ${g.moments.map(m=>m.at).join(', ')} ms: overlaps by the layout audit's rule ${g.moments.map(m=>m.hits.length).join(', ')} (${g.moments.reduce((b,m)=>b+m.labels+m.shapes,0)} canvas boxes), closest to the panel's border ${Math.min(...g.moments.map(m=>m.panel))} px, smallest label ${Math.min(...g.moments.map(m=>m.font))} px, text cut ${g.moments.reduce((b,m)=>b+m.out,0)}`,g.moments.every(good),g.moments.filter(m=>!good(m))));
-  ok(`every stage change with motion on measured: ${moving.length} tweens of ${glides.length} stage changes (${glides.filter(g=>!g.moments.length).map(g=>g.from+' → '+g.to).join(', ')} at once: a scene's first key, or keys that coincide)`,glides.length===77&&moving.length>=60,glides.map(g=>g.from+' → '+g.to+' '+g.ms));
+  ok(`every stage change with motion on measured: ${moving.length} tweens of ${glides.length} stage changes (${glides.filter(g=>!g.moments.length).map(g=>g.from+' → '+g.to).join(', ')} at once: a scene's first key, or keys that coincide)`,glides.length===82&&moving.length>=60,glides.map(g=>g.from+' → '+g.to+' '+g.ms));
   await mo.page.context().close();errors.push(...mo.errors);
   /* the regroups sampled at 60 Hz (each animation frame, 16 ms apart under the test's clock) */
   const prep=(st,from)=>`(()=>{const x=Deck.slides.map((S,i)=>({i,h:S.el.querySelector('.sim[data-sim]'),s:S.frames[0].stage[0].s})).find(r=>r.s===${JSON.stringify(st)});Deck.go(x.i,0);
@@ -173,7 +173,7 @@ const {contrast,eq}=F;
     ok(`${o.name}: the key from the first paint, held (${e.samples.map(s=>s.t+' ms '+s.dev+' px').join(', ')}), no motion`,!e.bad.length,e.bad)});
   RR.out.forEach(o=>ok(`${o.name} with reduced motion: one jump to the end state (${o.jumps.map(j=>j.d+' px').join(', ')}), no tween (${o.runs.length} runs)`,o.jumps.length===1&&!o.runs.length,o));
   const stages=Object.keys(seen);
-  ok(`every stage of section 4 has a scratch slide (83 stages; ${list.length} slides, a stage the deck shows in a room of another template on its own slide too)`,stages.length===83&&F.STAGES.length===83&&new Set(list.map(r=>r.sim+':'+r.stage)).size===83,{slides:list.length,stages:stages.length});
+  ok(`every stage of section 4 has a scratch slide (88 stages; ${list.length} slides, a stage the deck shows in a room of another template on its own slide too)`,stages.length===88&&F.STAGES.length===88&&new Set(list.map(r=>r.sim+':'+r.stage)).size===88,{slides:list.length,stages:stages.length});
   ok('no console errors',!errors.length,errors);
   L.save('scratch-check-62.json',{res,badgeGaps:BG,units:UB,glides,floors,scenes,scales:SC,contrast:CT,motion,presses,entries,floorExc:exc,waters:W,classifier:CL});res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   scenes.forEach(s=>console.log(`  scene ${s.scene} ${s.key}: scale ${s.scale}, moves ${JSON.stringify(s.moves)}, turns ${JSON.stringify(s.turns)}, ${s.size.join(' × ')} px, spheres ${s.px.join(', ')} px, smallest gap ${s.gap.min} px (${s.gap.between})${s.gap60?', 60 px rule '+s.gap60.min:''}, smallest visible disc ${s.minDisc}, symbol ink ${s.minInk}; badges ${s.badges.join(', ')||'none'}; charge ${s.charge&&s.charge.join('/')}`));

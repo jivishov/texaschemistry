@@ -365,8 +365,20 @@ const hook=st=>['partners',st,m=>{const H=HOOK[st],n=H.dancers.length,alone=p=>[
 const PAT={'pattern/synth':['A + B → AB',['AB']],'pattern/decomp':['AB → A + B',['A','B']],'pattern/single':['A + BC → AC + B',['AC','B']],'pattern/double':['AB + CD → AD + CB',['AD','CB']],
   'pattern/comb':['fuel + O₂ → CO₂ + H₂O',['CO2','H2O']]};
 const pat=st=>['partners',st,m=>{const [line,tiles]=PAT[st],[l,r]=line.split(' → '),letters=s=>s.replace(/[^A-D]/g,'').split('').sort().join('');
-  return [`partners ${st}: the pattern line "${line}" drawn by the equation painter (${st==='pattern/comb'?'word tiles':'letters left = letters right: '+letters(l)}), the tiles ${tiles.join(', ')} on the right of the arrow`,
-    m.pattern===line&&eq(m.tiles,tiles)&&(st==='pattern/comb'||letters(l)===letters(r))&&eq(m.texts,[line].concat(st==='pattern/comb'?tiles.map(uni):[]))&&!m.subject,{pattern:m.pattern,tiles:m.tiles,texts:m.texts}]}];
+  return [`partners ${st}: the pattern line "${line}" drawn by the equation painter (${st==='pattern/comb'?'word tiles':'letters left = letters right: '+letters(l)}), the tiles ${tiles.join(', ')} on the right of the arrow, each at its product place at rest; the move starts from the reactant places`,
+    m.pattern===line&&eq(m.tiles,tiles)&&(st==='pattern/comb'||letters(l)===letters(r))&&eq(m.texts,[line].concat(st==='pattern/comb'?tiles.map(uni):[]))&&!m.subject
+      /* brief 02c: at rest every tile at its product place; the move starts from the reactant places (the start stage's picture) */
+      &&m.start===false&&!!m.drawn&&!!m.drawn.places&&atPlaces(m.drawn.at,m.drawn.places.R)&&!!m.k0&&atPlaces(m.k0.at,m.k0.places&&m.k0.places.L),{pattern:m.pattern,tiles:m.tiles,texts:m.texts,at:m.drawn&&m.drawn.at,k0:m.k0&&m.k0.at}]}];
+/* brief 02c: each pattern's start stage, at rest before the press: the same line, the reactants of the line as its tiles (no product
+   word), every drawn tile at its reactant place, and the picture equal to its play stage's at k = 0 (the dry render meta reports) */
+const near=(a,b)=>!!a&&!!b&&Math.abs(a.x-b.x)<=.5&&Math.abs(a.y-b.y)<=.5;
+const atPlaces=(at,places)=>!!places&&(at||[]).length===Object.keys(places).length&&(at||[]).every(q=>near(q,places[q.t]));
+const sameAt=(a,b)=>!!a&&!!b&&a.length===b.length&&a.every((q,i)=>q.t===b[i].t&&near(q,b[i]));
+const pat0=st=>['partners',st+'0',m=>{const [line]=PAT[st],l=line.split(' → ')[0].split(' + '),comb=st==='pattern/comb',tiles=l.map(t=>comb?t.replace(/[₀-₉]/g,d=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(d)):t);
+  const d=m.drawn||{},k0=m.k0||{},want=[line].concat(comb?l:[]);
+  return [`partners ${st}0: the start of ${st} at rest: the pattern line "${line}", the reactants ${l.join(', ')} as its tiles${comb?' (no product word)':''}, every drawn tile at its reactant place, the picture equal to ${st} at k = 0`,
+    m.start===true&&m.play===st&&m.pattern===line&&eq(m.tiles,tiles)&&eq(m.texts,want)&&!m.subject&&d.places&&atPlaces(d.at,d.places.L)&&sameAt(d.at,k0.at)&&d.pattern===line,
+    {pattern:m.pattern,tiles:m.tiles,texts:m.texts,at:d.at,places:d.places,k0:k0.at}]}];
 const QUIZ='CaCl2(aq) + Na2CO3(aq) -> CaCO3(s) + 2NaCl(aq)';
 /* the quiz's tiles from its own formulas: each reactant's first element and its rest are letters A, B / C, D; a product's tile is its two
    parts' letters */
@@ -463,7 +475,7 @@ const weld=st=>['railWeld',st,m=>{const bad=[];if(!eq(m.labels,RW[st]))bad.push(
   const nums=(m.texts||[]).filter(t=>/\d/.test(t));if(!eq(nums,chips)||!m.onlyTemp)bad.push('numbers '+JSON.stringify(nums));
   return [`railWeld ${st}: ${RW[st].map(t=>'"'+t+'"').join(', ')}${chips.length?', the chip "about 2500 °C" under the label line':''}; the badge "${BADGE_RW}"; no other number`,!bad.length,bad]}];
 const STAGES=[
-  ...Object.keys(HOOK).map(hook),...Object.keys(PAT).map(pat),
+  ...Object.keys(HOOK).map(hook),...[].concat(...Object.keys(PAT).map(st=>[pat0(st),pat(st)])),
   ['partners','pattern/quiz',m=>{const E=eqParse(QUIZ);return [`partners pattern/quiz: the check subject "${eqText(E,true)}" alone (${typeOf(E)} by the five questions): no tiles, no labels`,
     m.subject===true&&m.eq===eqText(E,true)&&eq(m.tiles,[])&&!m.pattern&&(m.texts||[]).length===1&&tidy(m.texts[0])===eqText(E,true)&&typeOf(E)==='double replacement'&&balanced(E)&&lowest(E),{texts:m.texts,tiles:m.tiles}]}],
   ['partners','pattern/quizans',m=>{const E=eqParse(QUIZ),Q=quizTiles(),want=E.L.concat(E.R).map((t,i)=>uni(t.f)+' = '+Q.L.concat(Q.R)[i]);

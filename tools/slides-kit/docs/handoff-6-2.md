@@ -1,6 +1,6 @@
 # Unit 6 deck 6.2: handoff
 
-**Deck.** `unit6/slides-6-2.html`, Lesson 6.2 Types of reactions and the activity series (TEKS C.9(A)): 26 slides, 195 frames, 11 checks
+**Deck.** `unit6/slides-6-2.html`, Lesson 6.2 Types of reactions and the activity series (TEKS C.9(A)): 26 slides, 200 frames, 11 checks
 (slides 6 to 12 and 15 to 18) and 3 Predict-now questions on slide 4 (revisited on slide 24); period 1 = slides 1 to 13 (45.75 min),
 period 2 = 14 to 26 (45.75 min), per-slide minutes in `parts/lessons/6-2/budget.json`. Built by `python3 build.py 6 2` from
 `parts/shared/` and `parts/lessons/6-2/` (markers `01-head-62`, `css-62`, `02-runtime`, `02b-shared`, `sims-62`, `slides-62`); audited by
@@ -14,14 +14,14 @@ the Unit 6 color code).
 In 6.2 the timers are on slides 3 (60 s, the launch's starter), 13 and 14 (90 s), 19 (4 min, the you-do), 21 to 23 (30, 60 and 90 s
 each: think, talk, write) and 24 (3 min, the exit ticket).
 
-**Animations** (`parts/lessons/6-2/sims.html`; the bench is `gen_scratch.py`, 85 scratch slides covering every stage and every room the
-deck shows it in, checked by `scratch-check.js` (774 assertions); `chem.js` checks every placed stage against the independent
+**Animations** (`parts/lessons/6-2/sims.html`; the bench is `gen_scratch.py`, 90 scratch slides covering every stage and every room the
+deck shows it in, checked by `scratch-check.js` (814 assertions); `chem.js` checks every placed stage against the independent
 recomputation in `facts.js`, which reads the reading's own entries from `unit6/reading-6-2.html`, and 6.1's `mgo` from
-`unit6/reading-6-1.html`). 83 stages:
+`unit6/reading-6-1.html`). 88 stages:
 
 | Animation | Stages | Slides |
 |---|---|---|
-| partners (14) | hook/two, /join, /split, /cut0, /cutin, /couples, /swap (dancers, no chemistry, count chips); pattern/synth, /decomp, /single, /double, /comb, /quiz, /quizans (letter tiles under the pattern line) | 2, 6 |
+| partners (19) | hook/two, /join, /split, /cut0, /cutin, /couples, /swap (dancers, no chemistry, count chips); pattern/synth0, /synth, /decomp0, /decomp, /single0, /single, /double0, /double, /comb0, /comb, /quiz, /quizans (letter tiles under the pattern line; each `0` stage is its pattern's start at rest, brief 02c) | 2, 6 |
 | railWeld (4) | gap, clamp, pour, trim (the weld as a rail crew sees it, see below; "Molten iron" then the chip "about 2500 °C") | 3, 18 (`pour` in `s18-weld`, over the scene's host) |
 | rxnTypes (36) | hcl/start, /break, /move, /form; mgo/start, /form (slide 7's burning magnesium); s1/eq, /ans; h2o2/start to /form; lime/eq, /tally; halogen/start to /form; sodium/eq, /ans; silver/start to /form; silver/eqs, /solid; methane/start to /form; co/subject, /answer; thermite/start, /move, /form, /eqs | 7 to 11, 18 |
 | sortFlow (6) | zn, zn/no, zn/yes, none, s3, s3/ans (the reading's five questions as a ladder, "1." to "5.") | 12 |
@@ -42,14 +42,20 @@ mark), so it stands on one line or breaks once, right after its arrow; an equati
 (slide 19's third you-do row breaks after its arrow; the check questions of slides 6 and 8 now take three lines, so their option rows
 have 2 px padding above and below instead of 4, `css.css`, to keep the card inside the side column). 49 equations are wrapped; the text is unchanged. The canvas painters (`eqLay`,
 the bench and the sorter) already split only at the arrow. `chem.js` asserts on every frame, in both themes at 1920 × 1080, that every
-shown side is one line box and no shown arrow stands outside an `.eql` (light and dark: 195 frames, 292 sides, none broken), and that no
+shown side is one line box and no shown arrow stands outside an `.eql` (light and dark: 200 frames, 342 sides, none broken), and that no
 drawn canvas line with an arrow or a " + " starts with either or ends with a "+".
 
 **Item numbers carry a dot** (brief 02a item 6): the five ladder questions ("1. A fuel and O₂, giving CO₂ and H₂O?" to "5. Two
 compounds on each side, partners swapped?", `sims-62` `QS`, `facts.js` `QUESTIONS`) and slide 15's fixed-order rows ("1." to "5.",
 `ordl`); slide 19's you-do rows already read "1." to "3.". Objective numbers (6.2.1), "Question 1" and "Checkpoint 1" stay as they are.
 
-**Live stages, reduced motion and the motion rules.** 6.2 has no live stage. Every stage is a tween of 600 to 900 ms (the weld's
+**Live stages, reduced motion and the motion rules.** 6.2 has no live stage. The rule (brief 02c, the teacher's remark of 2026-12-15): a stage
+that moves tiles or atoms opens at rest on its own frame and plays on the press. Slide 6's five patterns each take two frames (f2 to
+f11, 0.125 min each): the start frame (`pattern/synth0`, `/decomp0`, `/single0`, `/double0`, `/comb0`: the pattern line and every tile
+at its reactant place, the play stage's picture at k = 0, faded in, no tile moving) and the play frame (label "the move", note "The press
+plays the move: <the line>."), where the next press plays the move; slide 7's `mgo/start` then `mgo/form` work the same way. `chem.js`
+reaches slide 6 by PageDown with motion on in both themes and checks the tiles at their reactant places (150 ms, 1100 ms, 3 s) and at
+their product places after the move. Every stage is a tween of 600 to 900 ms (the weld's
 `pour` 1.6 s) to a still picture (where two dancers would pass, the movers fade out and back in at their new places; the pattern tiles move on per-letter
 paths), except the scene regroups, which keep 6.1's rules: each key segment eases in and out on its own, lasts 1.0 s or more and
 peaks at 400 px/s or less; the atoms rest at every key; where a straight path would carry a sphere through another, the path curves
@@ -258,7 +264,7 @@ limitations also apply):
 - The methane start view shows its two back H at 0.766 and 0.769 of their discs, named in `FLOOR_EXC` at 0.76 (call 6, the S4 view with
   no H over the C face, by the orchestrator's ruling on brief 02a item 5).
 - Slides 12 and 17 show three plan cards as band captions under the picture (the sorter and the beakers keep the full width until the
-  check); slide 6's frame labels are "pattern 1" to "pattern 5" so the footer cue does not name the check's answer; while a prediction
+  check); slide 6's frame labels are "pattern 1" to "pattern 5" (and "the move" on each play frame) so the footer cue does not name the check's answer; while a prediction
   is open the cue names the step, never the outcome (RULES 2, brief 02b item 3): slide 2's "cut in", slide 12's "no" and "yes", slide 15's
   "C" and slide 16's "Al" are now "answer", "questions 1 to 3", "question 4", "answer" and "answer", and `chem.js` checks the cues of all
   13 predictions from the prompt's frame to the frame before its answer; "Predict:" leads

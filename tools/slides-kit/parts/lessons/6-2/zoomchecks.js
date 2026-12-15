@@ -1,10 +1,10 @@
 // Lesson 6.2: the explicit zoom checks of brief 01 (V3), run by audits/zoom.js after its two generic checks (every zoomed check shows
 // its options; every prompt on a routine slide is a unit). rec: one row per zoomed state {s, f, i, n, kind, label, id, mode, fill, …};
 // has(s,f,pred) and cnt(s,f,pred) look rows up. Frame numbers are those of gen_slides.py: slide 3 ends on its driving question (the weld
-// hidden), slide 6 opens on the dancers' prompt and the rule card, slides 12 and 15 on their rule cards, and slide 17's series card covers
+// hidden), slide 6 opens on the dancers' prompt and the rule card (its five patterns each a start frame and a play frame, f2 to f11; brief 02c), slides 12 and 15 on their rule cards, and slide 17's series card covers
 // the beakers from frame 5 on. Slide 18 has two hosts: the thermite scene (s18-sim, frames 0 to 7) and the weld (s18-weld, frames 8, 9).
 // Slide 13's summary builds row by row (one row per reaction type), so the runtime zooms it by row (tbody rows are its units), not by column.
-const AF={2:[0,7],3:[0,4],6:[2,9],7:[0,10],8:[0,10],9:[0,8],10:[0,8],11:[0,9],12:[1,9],15:[1,9],16:[0,8],17:[0,4],18:[0,7],19:[0,12]};
+const AF={2:[0,7],3:[0,4],6:[2,14],7:[0,10],8:[0,10],9:[0,8],10:[0,8],11:[0,9],12:[1,9],15:[1,9],16:[0,8],17:[0,4],18:[0,7],19:[0,12]};
 const rg=(a,b)=>[...Array(b-a+1).keys()].map(i=>a+i),fr=s=>rg(...AF[s]),hid=s=>'s'+String(s).padStart(2,'0')+'-sim';
 module.exports=(rec,{has,cnt})=>{
   const part=(s,f,l,id)=>has(s,f,r=>r.kind==='part'&&r.label===l&&r.id===(id||hid(s))&&r.fill>=.6),all=(s,fs,ls,id)=>fs.every(f=>ls.every(l=>part(s,f,l,id)));
@@ -42,13 +42,13 @@ module.exports=(rec,{has,cnt})=>{
   ['the sorter (slide 12): the equation, the ladder and the result line',all(12,rg(1,7),['the equation','the ladder'])&&all(12,rg(4,7),['the result line'])&&all(12,[8,9],['the ladder'])&&all(12,[9],['the equation','the result line'])],
   ['the series card (slide 17) is one unit on frames 5 to 9 (a cover card; its four rows are not separate units)',rg(5,9).every(f=>cnt(17,f,r=>r.kind==='card'&&r.id==='s17-ser'&&r.fill>=.6)===1)],
   ['every rule card is a unit on its frames (slides 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18)',
-    kind(6,1,'rule','s06-rc')&&rg(2,9).every(f=>kind(6,f,'rule','s06-rule'))&&rg(8,10).every(f=>kind(7,f,'rule','s07-rule'))&&rg(6,10).every(f=>kind(8,f,'rule','s08-rule'))
+    kind(6,1,'rule','s06-rc')&&rg(2,14).every(f=>kind(6,f,'rule','s06-rule'))&&rg(8,10).every(f=>kind(7,f,'rule','s07-rule'))&&rg(6,10).every(f=>kind(8,f,'rule','s08-rule'))
     &&rg(6,8).every(f=>kind(9,f,'rule','s09-rule'))&&kind(10,5,'rule','s10-rule')&&rg(5,6).every(f=>kind(11,f,'rule','s11-rule'))&&kind(12,0,'rule')&&kind(15,0,'rule')
     &&rg(5,8).every(f=>kind(16,f,'rule','s16-rule'))&&rg(6,9).every(f=>kind(17,f,'rule','s17-rule'))&&rg(4,7).every(f=>kind(18,f,'rule','s18-rule'))],
   ['every prompt of the routine slides is a unit (slides 4, 20 to 24; slide 25 its scale) and the driving question (slides 1, 3)',
     rg(0,2).every(f=>kind(4,f,'prompt'))&&[[20,0],[21,0],[22,0],[23,0],[24,3]].every(([s,f])=>kind(s,f,'prompt'))&&kind(25,0,'scale')&&kind(1,0,'prompt')&&rg(5,6).every(f=>kind(3,f,'prompt','s03-dq'))],
   ['the caption under each scene, sorter and bench picture is a unit on every frame that shows it (slide 8 frame 3 and slide 12 frame 3: data-zoom="none")',
-    [[6,2,7],[7,0,4],[8,0,2],[8,4,4],[9,0,4],[10,0,4],[11,0,4],[12,1,2],[12,4,7],[15,1,6],[16,0,4],[17,0,4],[18,0,3],[18,8,9]].every(([s,a,b])=>rg(a,b).every(f=>kind(s,f,'caprow')))
+    [[6,2,12],[7,0,4],[8,0,2],[8,4,4],[9,0,4],[10,0,4],[11,0,4],[12,1,2],[12,4,7],[15,1,6],[16,0,4],[17,0,4],[18,0,3],[18,8,9]].every(([s,a,b])=>rg(a,b).every(f=>kind(s,f,'caprow')))
     &&!has(8,3,r=>r.kind==='caprow')&&!has(12,3,r=>r.kind==='caprow')],
   ['every check card with its options (the 11 checks, the three predict-now questions on slide 4 and the three answers on slide 24)',new Set(rec.filter(r=>r.kind==='check').map(r=>r.id)).size===17
     &&['s04-q1','s04-q2','s04-q3','s06-check','s07-check','s08-check','s09-check','s10-check','s11-check','s12-check','s15-check','s16-check','s17-check','s18-check','s24-p1','s24-p2','s24-p3'].every(id=>rec.some(r=>r.kind==='check'&&r.id===id))]];};

@@ -1952,8 +1952,13 @@ D.sim('rxnTypes',function(host){
       in the lesson tokens --dancer-a to --dancer-d with --ink outlines, told apart by their letters; a pair's inner hands are joined by a
       short --ink line. A dancer glides from its place at the stage before (900 ms, eased); one that joins or leaves fades. Where two
       dancers would pass each other, every dancer that changes place fades out at its old place, then in at its new: no dancer crosses another.
-   stages: hook/two, hook/join, hook/split, hook/cut0, hook/cutin, hook/couples, hook/swap; pattern/synth, pattern/decomp,
-           pattern/single, pattern/double, pattern/comb, pattern/quiz, pattern/quizans */
+      Each pattern opens at rest on its own start stage (brief 02c, the teacher's remark of 2026-12-15): pattern/synth0 to pattern/comb0
+      draw the pattern line and every tile at its reactant place, exactly the play stage's picture at k = 0 (for comb: "fuel" and "O₂" on
+      the left, no product words); entering one, the picture fades in as the sim changes stages, and no tile moves. The next press plays
+      the move (pattern/synth to pattern/comb, unchanged: the same paths, 900 ms, and a jump, Back or reduced motion shows the end state).
+   stages: hook/two, hook/join, hook/split, hook/cut0, hook/cutin, hook/couples, hook/swap; pattern/synth0, pattern/synth,
+           pattern/decomp0, pattern/decomp, pattern/single0, pattern/single, pattern/double0, pattern/double, pattern/comb0, pattern/comb,
+           pattern/quiz, pattern/quizans */
 const HOOK={'hook/two':{at:{A:.3,B:.7},pairs:[],chip:'2 alone'},
   'hook/join':{at:{A:.5,B:.5},pairs:[['A','B']],chip:'2 alone → 1 pair'},
   'hook/split':{at:{A:.3,B:.7},pairs:[],chip:'1 pair → 2 alone'},
@@ -1967,11 +1972,12 @@ const PSP=150;   // a pair's two dancers, centre to centre (px)
 /* each letter's way from its reactant place to its product place, as pieces [from, to (in the stage's 0 to 1 time), kind]: 'h' along its
    row to the product's x, 'v' up or down to the product's row, 'ab' straight there; each piece eased on its own. The tiles of a row
    never cross the other row, and a letter joins its partner from the side or from below, so no tile passes over another */
-const PAT={'pattern/synth':{L:['A','B'],R:['AB'],line:'A + B → AB',go:{A:[[0,1,'ab']],B:[[0,.6,'h'],[.6,1,'v']]}},
-  'pattern/decomp':{L:['AB'],R:['A','B'],line:'AB → A + B',go:{B:[[0,.4,'v'],[.4,1,'h']],A:[[.4,1,'ab']]}},
-  'pattern/single':{L:['A','BC'],R:['AC','B'],line:'A + BC → AC + B',go:{C:[[0,.5,'h'],[.5,.8,'v']],A:[[0,1,'ab']],B:[[.55,1,'ab']]}},
-  'pattern/double':{L:['AB','CD'],R:['AD','CB'],line:'AB + CD → AD + CB',go:{B:[[0,.35,'h'],[.35,.55,'v']],D:[[.35,.55,'v'],[.55,1,'h']],A:[[.55,1,'ab']],C:[[.55,1,'ab']]}},
-  'pattern/comb':{L:['fuel','O2'],R:['CO2','H2O'],words:1,line:'fuel + O₂ → CO₂ + H₂O'},'pattern/quiz':{quiz:1},'pattern/quizans':{quiz:2}};
+/* a start stage ({of: its play stage}) stands before each play stage (brief 02c) */
+const PAT={'pattern/synth0':{of:'pattern/synth'},'pattern/synth':{L:['A','B'],R:['AB'],line:'A + B → AB',go:{A:[[0,1,'ab']],B:[[0,.6,'h'],[.6,1,'v']]}},
+  'pattern/decomp0':{of:'pattern/decomp'},'pattern/decomp':{L:['AB'],R:['A','B'],line:'AB → A + B',go:{B:[[0,.4,'v'],[.4,1,'h']],A:[[.4,1,'ab']]}},
+  'pattern/single0':{of:'pattern/single'},'pattern/single':{L:['A','BC'],R:['AC','B'],line:'A + BC → AC + B',go:{C:[[0,.5,'h'],[.5,.8,'v']],A:[[0,1,'ab']],B:[[.55,1,'ab']]}},
+  'pattern/double0':{of:'pattern/double'},'pattern/double':{L:['AB','CD'],R:['AD','CB'],line:'AB + CD → AD + CB',go:{B:[[0,.35,'h'],[.35,.55,'v']],D:[[.35,.55,'v'],[.55,1,'h']],A:[[.55,1,'ab']],C:[[.55,1,'ab']]}},
+  'pattern/comb0':{of:'pattern/comb'},'pattern/comb':{L:['fuel','O2'],R:['CO2','H2O'],words:1,line:'fuel + O₂ → CO₂ + H₂O'},'pattern/quiz':{quiz:1},'pattern/quizans':{quiz:2}};
 const S2EQ='CaCl2(aq) + Na2CO3(aq) -> CaCO3(s) + 2NaCl(aq)',S2TILE={CaCl2:'AB',Na2CO3:'CD',CaCO3:'AD',NaCl:'CB'};
 const TILE=90;
 /* a letter's place at time k along its pieces (a: its reactant place, b: its product place) */
@@ -2005,10 +2011,14 @@ D.sim('partners',function(host){
     return {placed:[{x:R.x0+(R.W-chipI.w)/2,y:R.y0+6,it:chipI},{x:R.x0,y:fy-262,it:floor}],fits:R.H>=chipI.h+20+270}}
   /* a tile group: letters as 90 px squares touching side by side, or a word tile */
   const grpW=(g,t,words)=>words?Math.max(TILE,lineW(g,t,44)+40):TILE*t.length;
+  /* each drawn tile's top-left corner (a letter, or a word tile) goes to last.at for the tests (brief 02c) */
+  const r1=v=>Math.round(v*10)/10;
   function group(g,t,x,y,words,al){fade(g,al,()=>{const ink=g.c('ink');
-    if(words){const w=grpW(g,t,1);g.rrect(x,y,w,TILE,14,g.c('card'),ink,3);say(g,uniF(t),x+w/2,y+TILE/2,44,{align:'center'});st.add(TILE);last.tiles.push(t);return}
-    [...t].forEach((L,i)=>{g.rrect(x+i*TILE,y,TILE,TILE,12,g.c(tok(L)),ink,3);g.text(L,x+i*TILE+TILE/2,y+TILE/2+2,56,{color:ink,wt:800});st.add(TILE)});last.tiles.push(t)})}
+    if(words){const w=grpW(g,t,1);g.rrect(x,y,w,TILE,14,g.c('card'),ink,3);say(g,uniF(t),x+w/2,y+TILE/2,44,{align:'center'});st.add(TILE);last.tiles.push(t);if(last.at)last.at.push({t,x:r1(x),y:r1(y)});return}
+    [...t].forEach((L,i)=>{g.rrect(x+i*TILE,y,TILE,TILE,12,g.c(tok(L)),ink,3);g.text(L,x+i*TILE+TILE/2,y+TILE/2+2,56,{color:ink,wt:800});st.add(TILE);if(last.at)last.at.push({t:L,x:r1(x+i*TILE),y:r1(y)})});last.tiles.push(t)})}
   function patPlan(g,s,R,I){const c=PAT[s];
+    /* a start stage: its play stage's picture at k = 0, at rest (brief 02c) */
+    if(c.of)return patPlan(g,c.of,R,{from:null,k:0});
     if(c.quiz)return quizPlan(g,c,R);
     const E={L:c.L.map(f=>({c:1,f,st:''})),R:c.R.map(f=>({c:1,f,st:''}))},Lq=eqLay(g,E,{px:48});
     const colW=Math.max(...c.L.concat(c.R).map(t=>grpW(g,t,c.words))),nr=Math.max(c.L.length,c.R.length),tH=nr*TILE+(nr-1)*24,H=Lq.h+36+tH;
@@ -2018,6 +2028,9 @@ D.sim('partners',function(host){
         /* the reactants' column centred under the left side, the products' under the right, each at least half a column clear of the arrow */
         const xL=Math.min((cl+mid)/2,mid-colW/2-30),xR=Math.max((mid+cr)/2,mid+colW/2+30),from=I.from===s||I.k>=1?1:easeS(I.k),k=I.from===s?1:clamp(I.k,0,1);
         const slot=(side,i,t)=>({x:(side==='L'?xL:xR)-grpW(g,t,c.words)/2,y:ty+i*(TILE+24)});
+        /* the reactant and product places of every tile (a letter, or a word tile), for the tests (brief 02c) */
+        const pl=side=>{const o={};(side==='L'?c.L:c.R).forEach((t,i)=>{const p=slot(side,i,t);if(c.words)o[t]={x:r1(p.x),y:r1(p.y)};else [...t].forEach((L,j)=>{o[L]={x:r1(p.x+j*TILE),y:r1(p.y)}})});return o};
+        last.places={L:pl('L'),R:pl('R')};
         /* the word tiles: "fuel" and "O₂" slide to the right side in their rows, fade out there, then "CO₂" and "H₂O" fade in */
         if(c.words){if(from>=1){c.R.forEach((t,i)=>{const b=slot('R',i,t);group(g,t,b.x,b.y,1,1)});return}
           const m=easeS(k/.55),o=clamp((k-.55)/.2,0,1),n=clamp((k-.75)/.25,0,1);
@@ -2042,15 +2055,21 @@ D.sim('partners',function(host){
     if(c.quiz===2)out.push({x:R.x0+(R.W-P.w)/2,y:y0+Lq.h+TILE+20+40,it:{w:P.w,h:P.h,unit:'the pattern line',draw:(x,y)=>eqDraw(g,P,x,y)}});
     return {placed:out,fits:Lq.w<=R.W&&H<=R.H}}
   function plan(g,s,R,I){return HOOK[s]?hookPlan(g,s,R,I):patPlan(g,s,R,I)}
-  function draw(g,p,I){st.reset();said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage;last={stage:s,room:R.mode,dancers:[],tiles:[],chips:[],pairs:[]};
-    const glide=HOOK[s]&&HOOK[I.from]||PAT[s]&&!PAT[s].quiz;const ctx=g.ctx;ctx.save();ctx.globalAlpha=!glide&&I.k<1?Math.max(.02,I.k):1;const L=plan(g,s,R,I);paint(L);last.fits=L.fits;ctx.restore();last.texts=said_.slice()}
+  function draw(g,p,I){st.reset();said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage;last={stage:s,room:R.mode,dancers:[],tiles:[],chips:[],pairs:[],at:[]};
+    /* a play stage glides its tiles; a start stage (brief 02c), the quiz and a hook stage entered from elsewhere fade in */
+    const glide=HOOK[s]&&HOOK[I.from]||PAT[s]&&!PAT[s].quiz&&!PAT[s].of;const ctx=g.ctx;ctx.save();ctx.globalAlpha=!glide&&I.k<1?Math.max(.02,I.k):1;const L=plan(g,s,R,I);paint(L);last.fits=L.fits;ctx.restore();last.texts=said_.slice()}
   return D.canvasSim(host,{stages:keys,params,dur:900,draw,
     units:(p,I)=>{const R=room(host,I),L=plan(g0(),I.stage,R,{from:I.stage,k:1});return enclose(unitsOf(L),drawn(draw,p,I))},
-    meta:(p,s)=>{const cur=last.stage===s,h=HOOK[s],c=PAT[s];const prev=h?keys[keys.indexOf(s)-1]:null;
+    meta:(p,s,dim)=>{const cur=last.stage===s,h=HOOK[s],c0=PAT[s],c=c0&&c0.of?PAT[c0.of]:c0;const prev=h?keys[keys.indexOf(s)-1]:null;
+      /* brief 02c: a start stage reports its play stage, the reactants as its tiles, and (start and play stages) the play stage's tiles
+         at k = 0 from a dry render (the picture the start stage must equal) */
+      let k0=null;if(c&&!c.quiz&&dim&&dim.w&&dim.h){const sv=last,sa=SAID;SAID=null;last={tiles:[],at:[],chips:[],dancers:[],pairs:[]};
+        try{paint(patPlan(g0(),c0.of||s,room(host,dim),{from:null,k:0}));k0={at:last.at,places:last.places||null}}finally{last=sv;SAID=sa}}
       return {stage:s,room:cur?last.room:null,fits:cur?last.fits:null,chip:h?h.chip:null,pairsAfter:h?h.pairs.map(q=>q.join('–')):null,pairsBefore:h&&HOOK[prev]?HOOK[prev].pairs.map(q=>q.join('–')):null,
         alone:h?Object.keys(h.at).filter(L=>!h.pairs.some(q=>q.includes(L))):null,dancers:h?Object.keys(h.at):null,pattern:c&&!c.quiz?c.line:c&&c.quiz===2?'AB + CD → AD + CB':null,
-        tiles:c?(c.quiz===2?Object.entries(S2TILE).map(([f,t])=>uniF(f)+' = '+t):c.quiz?[]:c.R):null,eq:c&&c.quiz?eqText(eqParse(S2EQ),{states:true}):null,subject:s==='pattern/quiz',
-        type:c&&c.quiz?classify(S2EQ).type:null,drawn:cur?{dancers:last.dancers,tiles:last.tiles,chips:last.chips,pairs:last.pairs,pattern:last.pattern||null}:null,texts:cur?last.texts:null,minShape:st.min}}});
+        tiles:c?(c.quiz===2?Object.entries(S2TILE).map(([f,t])=>uniF(f)+' = '+t):c.quiz?[]:c0.of?c.L:c.R):null,eq:c&&c.quiz?eqText(eqParse(S2EQ),{states:true}):null,subject:s==='pattern/quiz',
+        start:c0?!!c0.of:null,play:c0&&c0.of?c0.of:null,k0,
+        type:c&&c.quiz?classify(S2EQ).type:null,drawn:cur?{dancers:last.dancers,tiles:last.tiles,chips:last.chips,pairs:last.pairs,pattern:last.pattern||null,at:last.at||null,places:last.places||null}:null,texts:cur?last.texts:null,minShape:st.min}}});
 });
 
 /* =====================================================================================================================================
@@ -2500,11 +2519,16 @@ D.sim('balBench',function(host){
   <script>Deck.frames('s06',[
     {show:["s06-cv", "s06-c0"],t:0.25,note:"The hook's dancers were patterns. Each letter stands for an element or a group of atoms. Ask: which dance move was \"cut in\"?"},
     {show:"s06-rc",hide:"s06-c0",t:1,note:"The rule first: five types, five patterns. Read each pattern aloud: \"A plus B yields A-B\". Students copy the five lines."},
-    {show:["s06-sim", "s06-row", "s06-p0", "s06-side", "s06-rule"],hide:"s06-cv",stage:"s06-sim:pattern/synth",focus:"s06-sim",t:0.25,note:"Synthesis: A + B → AB. Two or more reactants make one product, like the pair that joined hands."},
-    {show:"s06-p1",hide:"s06-p0",stage:"s06-sim:pattern/decomp",t:0.25,note:"Decomposition: AB → A + B. One reactant breaks into simpler products, like the pair that split."},
-    {show:"s06-p2",hide:"s06-p1",stage:"s06-sim:pattern/single",t:0.25,note:"Single replacement: A + BC → AC + B. An element takes another element's place, like A cutting in."},
-    {show:"s06-p3",hide:"s06-p2",stage:"s06-sim:pattern/double",t:0.25,note:"Double replacement: AB + CD → AD + CB. Two compounds trade partners, like the swap."},
-    {show:"s06-p4",hide:"s06-p3",stage:"s06-sim:pattern/comb",t:0.25,note:"Combustion: fuel + O₂ → CO₂ + H₂O. A fuel burns in oxygen. The dance had no move for this one."},
+    {show:["s06-sim", "s06-row", "s06-p0", "s06-side", "s06-rule"],hide:"s06-cv",stage:"s06-sim:pattern/synth0",focus:"s06-sim",t:0.125,note:"Synthesis: A + B → AB. Two or more reactants make one product, like the pair that joined hands."},
+    {stage:"s06-sim:pattern/synth",label:"the move",t:0.125,note:"The press plays the move: A + B → AB."},
+    {show:"s06-p1",hide:"s06-p0",stage:"s06-sim:pattern/decomp0",t:0.125,note:"Decomposition: AB → A + B. One reactant breaks into simpler products, like the pair that split."},
+    {stage:"s06-sim:pattern/decomp",label:"the move",t:0.125,note:"The press plays the move: AB → A + B."},
+    {show:"s06-p2",hide:"s06-p1",stage:"s06-sim:pattern/single0",t:0.125,note:"Single replacement: A + BC → AC + B. An element takes another element's place, like A cutting in."},
+    {stage:"s06-sim:pattern/single",label:"the move",t:0.125,note:"The press plays the move: A + BC → AC + B."},
+    {show:"s06-p3",hide:"s06-p2",stage:"s06-sim:pattern/double0",t:0.125,note:"Double replacement: AB + CD → AD + CB. Two compounds trade partners, like the swap."},
+    {stage:"s06-sim:pattern/double",label:"the move",t:0.125,note:"The press plays the move: AB + CD → AD + CB."},
+    {show:"s06-p4",hide:"s06-p3",stage:"s06-sim:pattern/comb0",t:0.125,note:"Combustion: fuel + O₂ → CO₂ + H₂O. A fuel burns in oxygen. The dance had no move for this one."},
+    {stage:"s06-sim:pattern/comb",label:"the move",t:0.125,note:"The press plays the move: fuel + O₂ → CO₂ + H₂O."},
     {show:"s06-c1",t:0.25,note:"Other books say combination (for synthesis) or single displacement (for single replacement). We use only the five names."},
     {show:"s06-check",hide:"s06-row",stage:"s06-sim:pattern/quiz",t:1,note:"Hands up for A, B or C. The animation shows the check's equation alone: no tiles, no labels."},
     {show:"s06-ans",stage:"s06-sim:pattern/quizans",cls:{"s06-b": "right", "s06-check": "done"},t:0.5,note:"B is right: Ca²⁺ and Na⁺ trade partners, and solid CaCO₃ forms: AB + CD → AD + CB. A (single replacement): both reactants are compounds; no element stands alone. C (synthesis): synthesis has one product; this reaction has two."}
