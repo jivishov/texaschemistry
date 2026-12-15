@@ -72,6 +72,8 @@
 .t-words .words{grid-template-rows:repeat(2,minmax(0,1fr))}
 .t-words .wcard{grid-template-columns:120px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:120px;height:120px}
 .t-words .wcard .t{font-size:40px;line-height:1.1}.t-words .wcard .es{font-size:34px}.t-words .wcard .m{font-size:36px;line-height:1.15}
+/* slide 5's base card: its meaning's H⁺ sits on its first line under the term, so the meaning stands 6 px under the term (brief 01a item 2, as slide 19's answers) */
+#s05-w3>.m{margin-top:6px}
 /* slide 4: each question card fills the row below the prompt (css-61) */
 .t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
 /* checks in an accumulating column (css-61) */
@@ -144,8 +146,8 @@
 .tbl.yd .sbadge{white-space:normal;border-radius:22px;padding:2px 18px 6px 12px;margin:4px 0;font-size:34px;max-width:100%}
 /* a status badge inside a card stays 34 px (a lone card's text grows to 48 px) */
 .card>p.sbadge{font-size:34px}
-/* slide 19's you-do table: tight rows so the three tasks, their answers and row 2's badge fit the column */
-#s19 .tbl.ydstack{border-spacing:0 4px}#s19 .tbl.ydstack td{padding:3px 12px;line-height:1.02}
+/* slide 19's you-do table: lines at 1.15 with each answer 6 px under its question (review 01 F1); tight gaps and paddings so the three tasks, their answers and row 2's badge fit the column */
+#s19 .tbl.ydstack{border-spacing:0 2px}#s19 .tbl.ydstack td{padding:1px 12px;line-height:1.15}#s19 .tbl.ydstack .ya{margin-top:6px}#s19 .tbl.yd .sbadge{margin:2px 0}
 /* slide 19: the you-do answers take room only once shown (the line above leaves at the first answer); the steps' H⁺ inside its row */
 #s19-yd .ya.blk:not(.on){display:none}
 .t-example.w58 .stepscard .steps li:has(sup){padding-top:26px}

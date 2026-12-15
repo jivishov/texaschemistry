@@ -53,10 +53,14 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   const NT=await page.evaluate(()=>Deck.slides.map(S=>({aside:(S.el.querySelector('.notes')||{textContent:''}).textContent.replace(/[\s ]+/g,' ').trim(),frames:S.frames.map(fr=>fr.note||'')})));
   const notesOf=i=>NT[i].aside+' '+NT[i].frames.join(' ');
   /* 1. every frame that shows an animation */
-  let frames=0;const covers=[],scenesAt=[],AT={};
+  let frames=0;const covers=[],scenesAt=[],AT={},TALONE=[];
   for(const x of FR){const shown=x.hosts.filter(h=>h.shown);if(!shown.length){if(x.hosts.length)covers.push(x.sid+' f'+x.f);continue}
     for(const v of shown){const m=v.meta,key=`slide ${x.s+1} frame ${x.f} (${v.sim} ${v.stage})`,bad=[];frames++;
-      if(!(v.minFont>=36))bad.push('label '+v.minFont+' px');if(m.minShape==null?!!(m.scene&&m.scene.placed):!(m.minShape>=60))bad.push('shape '+m.minShape+' px');   // text only: a scene's equation and tally beside a picture or a side column
+      if(!(v.minFont>=36))bad.push('label '+v.minFont+' px');if(m.minShape==null?!!(m.scene&&m.scene.placed):!(m.minShape>=60))bad.push('shape '+m.minShape+' px');   // text only: a scene's equation and tally beside a side column, or its tally alone beside a picture
+      /* the exception for a scene under a shown oxNum picture (slides 15 frame 6 and 17 frame 5, review 01 F2): the picture writes the
+         equation, so the scene's band room draws the tally alone with its label "Atoms (left | right)", and no equation */
+      if(v.sim==='rxnScenes'&&m.covered&&(m.texts||[]).length){const tx=m.texts,lab=tx.includes('Atoms (left | right)')||tx.includes('Atoms')&&tx.includes('(left | right)');
+        TALONE.push({at:x.sid+' f'+x.f,stage:v.stage,eq:m.eq,texts:tx});if(m.eq||tx.some(t=>/→/.test(t))||!lab||!(m.tally||[]).every(r=>tx.includes(r.l+' | '+r.r)))bad.push('the band room draws '+JSON.stringify(tx))}
       if(v.out)bad.push(v.out+' texts cut');if(!(v.panel.min!=null&&v.panel.min>=12))bad.push('margin '+v.panel.min+' px '+(v.panel.worst||''));if(!(v.units.length>=1))bad.push('no sub-unit');
       if(m.fits!==true)bad.push('outside its room '+JSON.stringify(m.room));
       if(m.scene&&m.scene.placed){const e=F.sceneCheck(m.scene,m.scene.scene,m.scene.key);if(e.length)bad.push(m.scene.scene+' '+m.scene.key+': '+e.join('; '));
@@ -64,6 +68,8 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
       if(!AT[x.sid+':'+v.id+':'+v.stage])AT[x.sid+':'+v.id+':'+v.stage]={x,v};
       ok(`${key}: labels 36 px or more (${v.minFont}), shapes 60 px or more (${m.minShape==null?'text only':m.minShape}), nothing cut, 12 px inside the panel (${v.panel.min}), ${v.units.length} zoom sub-unit(s), inside its room (${m.room})${m.scene&&m.scene.placed?', the '+m.scene.scene+' scene at its '+m.scene.key+' key as the reading places it':''}`,!bad.length,bad)}}
   const COVERS=['s03 f7','s03 f8','s06 f0','s06 f1','s06 f6','s08 f0','s08 f1','s09 f7','s09 f8','s10 f0','s10 f1','s10 f2','s10 f3','s11 f0','s15 f0','s15 f8','s15 f9','s18 f0','s18 f9','s18 f10'];
+  ok(`the scene under a shown oxNum picture draws its tally alone, labelled, and no equation, on exactly slide 15 frame 6 and slide 17 frame 5 (${TALONE.map(t=>t.at+' '+t.stage+': '+t.texts.join(' ')).join('; ')})`,
+    eq(TALONE.map(t=>t.at),['s15 f6','s17 f5'])&&TALONE.every(t=>!t.eq&&!t.texts.some(w=>/→/.test(w))),TALONE);
   ok(`frames with an animation: ${frames} host-frames; the frames of animation slides with every host hidden are the rule, prompt and check covers (${covers.join(', ')})`,frames>=100&&eq(covers,COVERS),{frames,covers});
   /* 2. the facts of section 4 at every placed instance (the first frame of each slide and host that shows the stage) */
   const placed=Object.values(AT);
@@ -384,6 +390,47 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
       const st=await o.page.evaluate(()=>Deck.state());RST.push({at:e.sid+' f'+e.f+' '+e.id+' '+e.stage,reached:st.s===e.s&&st.f===e.f,rest:snaps[0]===snaps[1]&&snaps[1]===snaps[2]&&snaps[0].length>2})}
     await o.page.close()}
   ok(`every animation that enters a frame opens at rest (${RST.length} entries, reached by PageDown with motion on; its drawing equal at 150 ms, 1100 ms and 3 s): ${RST.map(r=>r.at).join(', ')}`,RST.length>=20&&RST.every(r=>r.reached&&r.rest),RST.filter(r=>!(r.reached&&r.rest)));
+  /* 15b. sub- and superscripts clear of the neighbouring lines (review 01 F1, brief 01a item 2), on every frame at rest: every visible
+     block (the nearest box that is not inline) whose text wraps to two lines or more and holds a sub or sup has a computed line-height of
+     1.1 × its font size or more; every sup on the first line of a block is 2 px or more below the bottom of the line box above it in the
+     neighbouring block (the line box: the line's text box grown by half its leading). Canvas px. */
+  const LHB=[],SPG=[];let lhBlocks=0,supFirst=0;
+  for(let s=0;s<FR.reduce((a,x)=>Math.max(a,x.s+1),0);s++){const nf=FR.filter(x=>x.s===s).length;
+    for(let f=0;f<nf;f++){const r=await page.evaluate(async([s,f])=>{Deck.go(s,f);await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));
+      const S=Deck.slides[s].el,k=S.getBoundingClientRect().width/1600,body=S.querySelector('.body')||S;
+      const vis=e=>{if(!e.getClientRects().length)return false;for(let x=e;x&&x!==S;x=x.parentElement){const c=getComputedStyle(x);if(c.visibility==='hidden'||+c.opacity<.05)return false}return true};
+      const name=b=>(b.id?'#'+b.id:'')+(b.dataset&&b.dataset.b?'['+b.dataset.b+']':'')+'<'+b.tagName.toLowerCase()+(typeof b.className==='string'&&b.className.trim()?'.'+b.className.trim().split(/\s+/).join('.'):'')+'>';
+      const LH=b=>{const c=getComputedStyle(b),fs=parseFloat(c.fontSize),lh=c.lineHeight==='normal'?null:parseFloat(c.lineHeight);return {fs,lh}};
+      /* the line fragments of a block's own text (not inside a nested block, not inside a sub or sup) */
+      const frags=b=>{const out=[],w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.nodeValue.trim())continue;const p=n.parentElement;
+          if(p.closest('svg,script,.notes')||/^SU[BP]$/.test(p.tagName)||!vis(p))continue;
+          let q=p;while(q!==b&&getComputedStyle(q).display==='inline')q=q.parentElement;if(q!==b)continue;
+          const rg=document.createRange();rg.selectNodeContents(n);for(const R of rg.getClientRects())if(R.width>0.5)out.push(R)}return out};
+      const lines=(F,tol)=>{const L=[];F.slice().sort((a,b)=>a.top-b.top).forEach(R=>{const l=L.find(x=>Math.abs(x.mid-(R.top+R.bottom)/2)<tol);if(l){l.x0=Math.min(l.x0,R.left);l.x1=Math.max(l.x1,R.right);l.top=Math.min(l.top,R.top);l.bottom=Math.max(l.bottom,R.bottom)}else L.push({mid:(R.top+R.bottom)/2,x0:R.left,x1:R.right,top:R.top,bottom:R.bottom})});return L.sort((a,b)=>a.top-b.top)};
+      const marks=[...body.querySelectorAll('sub,sup')].filter(e=>!e.closest('svg,.notes')&&vis(e)&&e.textContent.trim());
+      const blocks=[...new Set(marks.map(m=>{let x=m.parentElement;while(x&&x!==body&&getComputedStyle(x).display==='inline')x=x.parentElement;return x}))].filter(Boolean);
+      const allText=[...new Set([...body.querySelectorAll('*')].filter(e=>getComputedStyle(e).display!=='inline'&&!e.closest('svg,.notes')&&vis(e)))];
+      const lineBoxes=new Map();const lb=b=>{if(lineBoxes.has(b))return lineBoxes.get(b);const {fs,lh}=LH(b),F=frags(b),L=lines(F,.45*(lh||fs*1.15)*k).map(l=>{const h=l.bottom-l.top,lead=lh?(lh*k-h)/2:0;return Object.assign(l,{boxTop:l.top-lead,boxBottom:l.bottom+lead})});lineBoxes.set(b,L);return L};
+      const lh=[],sp=[];
+      for(const b of blocks){const {fs,lh:l}=LH(b),L=lb(b);if(L.length<2)continue;
+        const ratio=l==null?(L.length>1?(L[1].top-L[0].top)/k/fs:null):l/fs;lh.push({at:'s'+String(s+1).padStart(2,'0')+' f'+f,block:name(b),lines:L.length,fs,lh:l==null?'normal':+(l).toFixed(2),ratio:ratio==null?null:+ratio.toFixed(3),text:b.textContent.replace(/\s+/g,' ').trim().slice(0,60)})}
+      /* the sup's top is the top of its glyphs: its baseline (the box top plus the font's ascent) less the glyphs' ink ascent, both from
+         the canvas text metrics of the sup's own computed font (the box of a sup is its whole content area, raised by the runtime) */
+      const cx=document.createElement('canvas').getContext('2d');
+      for(const m of marks.filter(e=>e.tagName==='SUP')){let b=m.parentElement;while(b&&b!==body&&getComputedStyle(b).display==='inline')b=b.parentElement;const L=lb(b);if(!L.length)continue;const R=m.getBoundingClientRect(),c=getComputedStyle(m);
+        cx.font=c.fontStyle+' '+c.fontWeight+' '+c.fontSize+' '+c.fontFamily;const mt=cx.measureText(m.textContent.trim()),base=R.top+mt.fontBoundingBoxAscent*k,top=base-mt.actualBoundingBoxAscent*k;
+        /* on the block's first line? (its baseline inside the first line's text box) */
+        if(!(base<=L[0].bottom+1&&base>=L[0].top-.5*parseFloat(c.fontSize)*k))continue;
+        let best=null;for(const o of allText){if(o===b||o.contains(b)||b.contains(o))continue;for(const x of lb(o)){if(x.x1<R.left-1||x.x0>R.right+1)continue;if((x.top+x.bottom)/2>=L[0].top)continue;if(!best||x.boxBottom>best.x.boxBottom)best={o,x}}}
+        if(!best)continue;const gap=(top-best.x.boxBottom)/k;if(gap>3*LH(b).fs)continue;
+        sp.push({at:'s'+String(s+1).padStart(2,'0')+' f'+f,sup:m.textContent,block:name(b),above:name(best.o),gap:+gap.toFixed(2)})}
+      return {lh,sp,nb:blocks.length}},[s,f]);
+      lhBlocks+=r.lh.length;supFirst+=r.sp.length;r.lh.forEach(x=>LHB.push(x));r.sp.forEach(x=>SPG.push(x))}}
+  const lhBad=LHB.filter(x=>!(x.ratio>=1.1-1e-9)),spBad=SPG.filter(x=>!(x.gap>=2));
+  const brief=a=>{const M=new Map();a.forEach(x=>{const key=x.at.slice(0,3)+' '+x.block+' '+(x.text||x.sup);const y=M.get(key);if(y){y.frames.push(x.at.slice(5));if(x.gap!=null)y.gap=Math.min(y.gap,x.gap)}else M.set(key,Object.assign({},x,{frames:[x.at.slice(5)]}))});
+    return [...M.values()].map(x=>Object.assign(x,{at:x.at.slice(0,3)+' '+x.frames.join('/')}))};
+  ok(`every visible block that wraps and holds a sub or sup has a line-height of 1.1 × its font size or more, on every frame (${LHB.length} block-frames, ${brief(LHB).length} blocks; lowest ${LHB.length?Math.min(...LHB.map(x=>x.ratio)):'-'}): ${lhBad.length?'too tight: '+brief(lhBad).map(x=>x.at+' '+x.block+' '+x.lh+'/'+x.fs+' "'+x.text+'"').join('; '):'none too tight'}`,LHB.length>0&&!lhBad.length,brief(lhBad));
+  ok(`every sup on the first line of a block is 2 px or more below the line box above it in the neighbouring block (${SPG.length} sup-frames; smallest ${SPG.length?Math.min(...SPG.map(x=>x.gap)):'-'} px): ${spBad.length?'too close: '+brief(spBad).map(x=>x.at+' '+x.block+' "'+x.sup+'" under '+x.above+' '+x.gap+' px').join('; '):'none too close'}`,!spBad.length,brief(spBad));
   /* 16. ids, hosts, periods, checks, timers, ellipsis, console */
   ok('slides s01 to s26, hosts s<NN>-sim and the oxNum hosts over or beside the scenes (s07-ox, s15-ox, s16-ox, s17-ox, s17-eq)',eq(T.ids,Array.from({length:26},(_,i)=>'s'+String(i+1).padStart(2,'0')))&&T.hosts.every(h=>/^s\d\d-sim$/.test(h)||['s07-ox','s15-ox','s16-ox','s17-ox','s17-eq'].includes(h)),T.hosts);
   ok('eleven checks on slides 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18',T.checks.join()==='6,7,8,9,10,11,12,15,16,17,18',T.checks);
@@ -396,7 +443,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     Object.entries(TW).every(([sid,ss])=>eq(TMR.filter(x=>x.at.startsWith(sid+' ')).map(x=>x.s),ss))&&TMR.length===Object.values(TW).flat().length&&slots.every(Boolean)&&TMR.every(x=>x.t*60>=x.s-1e-9),TMR);
   ok('no ellipsis character in any student-facing text or feedback line, or on any canvas',!T.ell.length&&!canvasT.some(x=>/…/.test(x.t)),T.ell);
   ok('no console errors',!errors.length,errors);
-  L.save('chem63-deck.json',{res,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size})),scales:SC,floorExc:EXC,waters:WD,badgeGaps:BGD,units:UQ,marks:MK,numbers:NV,changes:CV,readingOx:OXD,readingRedox:EQD,arithmetic:ARV,kinds:TY,equations:EQP,badges:BV,captions:CAPF,rest:RST});
+  L.save('chem63-deck.json',{lineHeights:LHB,supGaps:SPG,res,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size})),scales:SC,floorExc:EXC,waters:WD,badgeGaps:BGD,units:UQ,marks:MK,numbers:NV,changes:CV,readingOx:OXD,readingRedox:EQD,arithmetic:ARV,kinds:TY,equations:EQP,badges:BV,captions:CAPF,rest:RST});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem63 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();

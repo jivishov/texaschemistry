@@ -1,6 +1,6 @@
-turn: implementer
+turn: orchestrator
 step: 01a
-waiting_for: the implementer's report `workshop/reports/01a-deck-6-3-fix.md` and its commit on `claude/blissful-feynman-5frtxo` (brief 01a, run in its own cloud session at the teacher's request, high effort)
+waiting_for: review 01a (report `workshop/reports/01a-deck-6-3-fix.md`, deck md5 cc3e05c2e7a98c2b045094eee889071a)
 
 ## Handoff to a new orchestrator session
 

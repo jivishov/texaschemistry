@@ -384,7 +384,7 @@ S.append(slide('s09','t-concept wide','Beaker 3: baking soda and vinegar','What 
     </div>
 {cover('s09-cq',check('s09','Which reaction is acid-base?',[f'HCl + NaOH → NaCl + {H2O}',f'Zn + 2HCl → {F("ZnCl2")} + {H2}','AgNO<sub>3</sub> + NaCl → AgCl + NaNO<sub>3</sub>'],True,f'A. HCl gives {HP} to the {OHM} of NaOH. Water forms.','A',
   ['Right. H⁺ moves from HCl to OH⁻.','Zinc does not take H⁺. It gives electrons: that is redox.','No H⁺ moves. A solid forms: precipitation.']),'check','pcover pchk')}''',
- 'The reading\'s scene vinegar (§6.3.1; the 6.1 reading\'s scene): CH₃COOH + NaHCO₃ → CH₃COONa + H₂O + CO₂, at the deck\'s scale (0.968 px per pm, its hydrogen spheres 60 px across). The captions are 6.1\'s accepted cuts of the reading\'s keys. '
+ 'The reading\'s scene vinegar (§6.3.1; the 6.1 reading\'s scene): NaHCO₃ + CH₃COOH → NaCH₃COO + H₂O + CO₂, at the deck\'s scale (0.968 px per pm, its hydrogen spheres 60 px across). The captions are 6.1\'s accepted cuts of the reading\'s keys. '
  'The reading: acetic acid gives HCO₃⁻ an H⁺; "the product then decomposes into water and carbon dioxide, the gas in the bubbles". The item bank\'s r4 is the scene. ' + EH + ' ' + SAFEN['vin'] + ' '
  'Lesson 6.1 balanced this reaction. The misconception "every reaction that makes bubbles is redox": zinc in acid also fizzes, and slide 17 shows why that one is redox. Slide 4\'s Q3 is answered here. The check is u63-s3; the check stands alone, as its subject is its options.',
  scene_frames('s09', 'vinegar', ['Acetic acid, CH₃COOH, and a hydrogen carbonate ion, HCO₃⁻, from baking soda. Na⁺ waits nearby. ' + EH + ' The badge: a class activity, with eye protection. ' + SAFEN['vin'],

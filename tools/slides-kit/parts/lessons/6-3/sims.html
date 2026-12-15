@@ -787,7 +787,7 @@ function sumOK(f,q){const {n,els}=countsOf(f),r=oxOf(f,q);return r.ok&&Math.abs(
       model captions and the status badge in the HTML band under it; at form its equation (states as the reading writes them) and the
       tally beside it, in the side column's place while the column is hidden. A press moves one key (the regroup clock of 6.2); the e⁻
       chips and the H⁺ label ride with what moves. Where a shown picture host (.sim.pic: oxNum on slides 15 and 17) covers the picture
-      area, the scene is not drawn and is no zoom unit; the equation and the tally stay.
+      area, the scene is not drawn and is no zoom unit; the tally stays, alone (the picture writes the equation).
    stages (20): silver/start, /break, /move, /form; vinegar, copper, halogen and mgo the same four keys */
 const SCENES=['silver','vinegar','copper','halogen','mgo'];
 const TORD={silver:['Ag','N','O','Na','Cl'],vinegar:['Na','H','C','O'],copper:['Cu','Ag'],halogen:['Cl','K','Br'],mgo:['Mg','O']};
@@ -827,6 +827,9 @@ D.sim('rxnScenes',function(host){
     if(SR.right&&c.key===3){const E=eqParse(RX[c.sc].eq),Q=SR.right,eq=itEq(g,E,Q.W,{px:44,states:true},'the equation'),T=itTally(g,TROW(E,TORD[c.sc]),Q.W,{},'the tally'),h=eq.h+32+T.h;
       /* top-aligned, so the block keeps its place when the band under the picture changes (slides 15 and 17: the oxNum frame's band) */
       const y0=Q.y0+8;
+      /* under a shown picture host (cov: slides 15 frame 6 and 17 frame 5) the oxNum picture writes the equation with its numbers, so the
+         band room draws the tally alone, with its label (review 01 F2) */
+      if(cov){out.push({x:Q.x0+(Q.W-T.w)/2,y:y0,it:Object.assign({},T,{draw:(x,y)=>fade(g,p.tal,()=>{tallyDraw(g,T.T,x,y);last.tally=TROW(E,TORD[c.sc]).map(r=>r.s+' '+r.l+' | '+r.r)}),unit:p.tal>.5?T.unit:null})});last.side=true;return {placed:out,fits,SR}}
       out.push({x:Q.x0+(Q.W-eq.w)/2,y:y0,it:Object.assign({},eq,{draw:(x,y)=>fade(g,p.tal,()=>{eq.draw(x,y);last.eq=eqText(E,{states:true})}),unit:p.tal>.5?eq.unit:null})});
       out.push({x:Q.x0+(Q.W-T.w)/2,y:y0+eq.h+32,it:Object.assign({},T,{draw:(x,y)=>fade(g,p.tal,()=>{tallyDraw(g,T.T,x,y);last.tally=TROW(E,TORD[c.sc]).map(r=>r.s+' '+r.l+' | '+r.r)}),unit:p.tal>.5?T.unit:null})});
       last.side=true}

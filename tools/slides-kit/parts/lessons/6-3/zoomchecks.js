@@ -33,10 +33,10 @@ module.exports=(rec,{has,cnt})=>{
   ['slide 19: each you-do row (task and answer) is a unit (3) on the you-do frames 6 to 10; the steps card, the I do, "Also" and we do cards',
     rg(6,10).every(f=>cnt(19,f,r=>r.kind==='row'&&r.id==='s19-yd'&&r.fill>=.6)===3)&&rg(0,3).every(f=>kind(19,f,'card','s19-steps'))&&rg(1,3).every(f=>kind(19,f,'card','s19-i'))
     &&kind(19,3,'card','s19-sr')&&rg(4,5).every(f=>kind(19,f,'card','s19-w'))],
-  ['the scenes (slides 7, 9, 15, 16, 17): the 3D view on every key frame; the equation line and the tally on the form key (vinegar: the tally beside the scene at form, the equation and tally when the side column is shown)',
+  ['the scenes (slides 7, 9, 15, 16, 17): the 3D view on every key frame; the equation line and the tally on the form key (vinegar: the tally beside the scene at form, the equation and tally when the side column is shown; copper and mgo under their oxNum picture, slide 15 frame 6 and slide 17 frame 5: the tally alone)',
     all(7,rg(0,6),['the 3D view'])&&all(7,[4],['the equation','the tally'])&&all(9,rg(0,4),['the 3D view'])&&all(9,[4],['the tally'])&&all(9,[5,6],['the equation','the tally'])
-    &&all(15,rg(1,5),['the 3D view'])&&all(15,[5,6],['the equation','the tally'],'s15-sim')&&all(16,rg(0,5),['the 3D view'])&&all(16,[4],['the equation','the tally'])
-    &&all(17,rg(0,4),['the 3D view'])&&all(17,[4,5],['the equation','the tally'],'s17-sim')],
+    &&all(15,rg(1,5),['the 3D view'])&&all(15,[5],['the equation','the tally'],'s15-sim')&&all(15,[6],['the tally'],'s15-sim')&&!has(15,6,r=>r.id==='s15-sim'&&r.label==='the equation')&&all(16,rg(0,5),['the 3D view'])&&all(16,[4],['the equation','the tally'])
+    &&all(17,rg(0,4),['the 3D view'])&&all(17,[4],['the equation','the tally'],'s17-sim')&&all(17,[5],['the tally'],'s17-sim')&&!has(17,5,r=>r.id==='s17-sim'&&r.label==='the equation')],
   [`each caption under a scene or an equation is a unit on every frame that shows it (${Object.entries(CAP).map(([s,v])=>'slide '+s+' '+frs(v).join('/')).join('; ')}); the four short captions with data-zoom="none" are not (slide 10 frames 6, 7; slide 12 frames 1, 2)`,
     Object.entries(CAP).every(([s,v])=>frs(v).every(f=>kind(+s,f,'caprow')))&&[[10,6],[10,7],[12,1],[12,2]].every(([s,f])=>!has(s,f,r=>r.kind==='caprow'))],
   ['each beaker with its labels is a unit, with its status badge (slide 3 frames 0 to 6; slide 6 frames 2 to 5 the three beakers and two badges, frames 7 and 8 beaker 1 at the start and an hour later)',
