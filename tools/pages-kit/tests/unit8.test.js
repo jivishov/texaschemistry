@@ -152,6 +152,51 @@ test('8.3 solubility curves and gases', () => {
   assert.ok(U8.CURVES.NaC2H3O2.s[6] - U8.CURVES.NaC2H3O2.s[5] > 50);
 });
 
+test('8.3 worked examples, items and missions: every printed number and wrong path', () => {
+  const C = U8.CURVES, at = (t, T) => S.at(t, T);
+  // set A: reading a curve (±2 g; a temperature ±3 °C)
+  printed(at(C.KCl, 40), 40.0, 'KCl at 40');
+  printed(at(C.NH4Cl, 70), 59.9, 'NH4Cl at 70');
+  slips(59.9, [[55.0, 'read'], [65.0, 'read']], {tol: 2});
+  printed(S.tempAt(C.NH4Cl, 40), 26.1, 'NH4Cl reaches 40 g');
+  slips(26.1, [[at(C.NH4Cl, 40), 'axis']], {tol: 3});
+  // set B: a point on the graph
+  printed(at(C.KNO3, 40) - 50, 12.9, 'KNO3 room at 40');
+  slips(60, [[30, 'scale'], [15, 'scale']], {tol: 0.3});
+  assert.equal(S.place(C.KCl, 50, 60), 'above');
+  printed((at(C.KCl, 50) - 60) * -0.5, 8.6, 'KCl excess in 50 g');
+  printed((at(C.NH4Cl, 60) - 40) / 2, 7.5, 'NH4Cl room in 50 g');
+  slips(7.5, [[15, 'per100'], [55, 'room'], [27.5, 'room']], {tol: 1});
+  // set C: crystals on cooling
+  printed(S.crystallize(C.NH4Cl, 80, 20), 27.5, 'NH4Cl 80 to 20');
+  slips(27.5, [[65, 'oneTemp'], [37.5, 'oneTemp']], {tol: 2});
+  printed(S.crystallize(C.KCl, 90, 10, 50), 11.45, 'KCl 90 to 10 in 50 g');
+  slips(11.45, [[22.9, 'per100'], [26.9, 'oneTemp'], [15.45, 'oneTemp']], {tol: 1});
+  // set D: oxygen
+  printed(U8.O2.mgL[7] - U8.TCEQ.exceptional[0], 0.95, '35 °C against 6.0');
+  printed(U8.O2.mgL[3] - U8.O2.mgL[6], 2.52, '15 to 30 °C');
+  slips(2.52, [[7.56, 'diff'], [10.08, 'diff']], {tol: 0.02});
+  printed((U8.O2.mgL[4] - U8.O2.mgL[7]) / U8.O2.mgL[4] * 100, 23.5, 'percent drop');
+  slips(23.5, [[30.8, 'base'], [2.14, 'pct']], {tol: 0.3});
+  // items
+  printed(at(C.KCl, 60), 45.8, 'r4'); printed(at(C.NH4Cl, 50), 50.4, 'r5');
+  printed(S.crystallize(C.NaNO3, 70, 20), 48.0, 'r6'); printed(S.crystallize(C.KNO3, 50, 20, 50), 26.15, 's5');
+  // missions
+  printed(at(C.NaNO3, 30), 95.3, 'r-1'); slips(95.3, [[87.3, 'read'], [104.1, 'read']], {tol: 2});
+  printed(at(C.KClO3, 80), 36.8, 'r-2'); slips(36.8, [[29.3, 'read'], [46.0, 'read']], {tol: 2});
+  printed(S.tempAt(C.KNO3, 60), 38.3, 'r-3'); slips(38.3, [[109.2, 'axis']], {tol: 1});
+  printed(at(C.KCl, 50), 42.9, 'r-4'); printed(at(C.NaCl, 50), 36.7, 'r-4 NaCl'); slips(42.9, [[36.7, 'read'], [34.0, 'read']], {tol: 2});
+  printed(S.at(U8.NA2SO4, 60), 45.3, 'r-5'); slips(45.3, [[19.4, 'read'], [40.0, 'read']], {tol: 2});
+  printed(S.at(U8.CE2SO43, 50), 4.7, 'r-6'); slips(4.7, [[21.0, 'read']], {tol: 2});
+  printed(at(C.KCl, 30) - 20, 17.1, 's-1'); slips(17.1, [[37.1, 'room']], {tol: 2});
+  assert.equal(S.place(C.NaNO3, 50, 114), 'on');
+  printed(90 - at(C.KNO3, 40), 27.1, 's-3'); slips(27.1, [[62.9, 'room'], [90, 'room']], {tol: 2});
+  printed(S.crystallize(C.KNO3, 70, 30), 92.5, 's-4'); slips(92.5, [[138.1, 'oneTemp'], [45.6, 'oneTemp']], {tol: 2});
+  printed(U8.o2(31), 7.43, 'O2 at 31 °C'); slips(4.03, [[7.43, 'diff'], [3.4, 'diff']], {tol: 0.02});
+  slips(3, [[54.8, 'diff'], [51.8, 'diff']], {tol: 0.1});
+  assert.equal(JSON.stringify(U8.HEATPACK.trace.map(p => p[1])), JSON.stringify([U8.HEATPACK.oneMinute, U8.HEATPACK.max, 53.3]));
+});
+
 test('8.4 how fast a solid dissolves', () => {
   const c = S.cubeArea(U8.CUBE.edge, U8.CUBE.piece);
   assert.equal(c.n, 1000);

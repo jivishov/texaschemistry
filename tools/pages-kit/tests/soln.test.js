@@ -154,7 +154,7 @@ test('judging: tolerance, and each listed slip is named', () => {
   assert.deepEqual(J(S.slips('12.3:mL|45.1:hydrate|x:y')), [[12.3, 'mL'], [45.1, 'hydrate']]);
   for (const k of ['mL', 'grams', 'mg', 'hydrate', 'anhydrous', 'mmion', 'sub', 'total', 'added', 'inverse', 'oneStep', 'water',
     'recovery', 'excess', 'read', 'oneTemp', 'per100', 'area', 'ratio', 'solute', 'subtract', 'addVol', 'mlAsG',
-    'poly', 'allIons', 'units', 'convDir', 'formula'])
+    'poly', 'allIons', 'units', 'convDir', 'formula', 'scale', 'room', 'axis', 'diff', 'pct', 'base'])
     assert.ok(S.SLIP[k] && !/—/.test(S.SLIP[k]), k);
   assert.equal(S.fmtM(0.004927), '0.00493 M');
 });

@@ -22,6 +22,9 @@ const SRC={
   usgsDO:'U.S. Geological Survey, Dissolved oxygen, Techniques and Methods 9-A6.2 (2020), Table 6.2-2; Benson and Krause (1980, 1984)',
   tceq:'Texas Surface Water Quality Standards, 30 TAC §307.7(b)(3)(A)(i), Table 3 (effective September 29, 2022)',
   agrilife:'Texas A&M AgriLife Extension: AquaPlant, "Dissolved Oxygen"; Higginbotham and Sink, "My Fish Are Dying!"',
+  tpwd:'Texas Parks and Wildlife Department, "Kills and Spills: Determining Causes"',
+  os113:'OpenStax Chemistry 2e, section 11.3, "Solubility"',
+  ck12sat:'CK-12 Introductory Chemistry, sections 16.3, "Saturated and Unsaturated Solutions", and 16.5, "Supersaturated Solutions"',
   carroll:'Carroll, Slupsky and Mather, J. Phys. Chem. Ref. Data 20, 1201 (1991), Table 4',
   uwHeat:'University of Washington, Department of Chemistry, lecture demonstration "Supersaturation of Sodium Acetate"',
   alp:'Alp and Balköse, Sigma Journal of Engineering and Natural Sciences 42(2), 356-365 (2024)',
@@ -135,7 +138,9 @@ const TCEQ={exceptional:[6.0,4.0],high:[5.0,3.0],intermediate:[4.0,3.0],limited:
 const POND={stress:3,kills:2,lowest:'right at daylight',src:'agrilife'};
 /* carbon dioxide at 1 atm, g per kg of water */
 const CO2={T:[0,10,20,25,30,40,50,60],gkg:[3.31,2.35,1.74,1.52,1.34,1.07,0.88,0.74],src:'carroll'};
-const HEATPACK={meltsFrom:58,dissolvedAt:79,oneMinute:51.8,max:54.8,src:['uwHeat','alp']};
+/* the hand warmer: sodium acetate trihydrate begins to melt at 58 °C and is fully dissolved at 79 °C (UW); one tested pouch,
+   minutes after its disc was flexed against °C (Alp and Balköse, 2024: 51.8 at 1 min, a maximum of 54.8 at 8 min, 53.3 at 60 min) */
+const HEATPACK={meltsFrom:58,dissolvedAt:79,oneMinute:51.8,max:54.8,trace:[[1,51.8],[8,54.8],[60,53.3]],src:['uwHeat','alp']};
 
 /* ---------- 8.4 how fast a solid dissolves ---------- */
 const CUBE={edge:1,piece:0.1,unit:'cm'};   /* 1 cm cube cut into 1 mm cubes */

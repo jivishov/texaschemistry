@@ -28,8 +28,15 @@ w.ITEMS.forEach(it => { const k = it.surf + ' DOK' + it.dok; dok[k] = (dok[k] ||
 console.log('DOK spread:', JSON.stringify(dok), '\n');
 const mf = path.join(dir, 'missions.js');
 if (fs.existsSync(mf)) {
-  const m = {U2: {soln: {missions() {}, reading() {}}}};
-  new Function('window', 'U2', fs.readFileSync(mf, 'utf8'))(m, m.U2);
+  let m = {U2: {soln: {missions() {}, reading() {}}}};
+  try { new Function('window', 'U2', fs.readFileSync(mf, 'utf8'))(m, m.U2); }
+  catch (e) {   // a missions file that reads unit data or the lesson's models: load them for real, without a browser
+    const unit = path.relative(path.join(__dirname, '..'), path.resolve(dir, '..', '..'));
+    m = require('../tests/load')(['simkit', 'elements', 'chem', 'rxn', 'soln'],
+      [path.join(unit, 'common.js')].concat(fs.existsSync(path.join(dir, 'sims.js')) ? [path.relative(path.join(__dirname, '..'), path.join(dir, 'sims.js'))] : []));
+    m.U2.soln.missions = () => {};
+    new Function('window', 'U2', 'document', fs.readFileSync(mf, 'utf8'))(m, m.U2, {getElementById: () => null});
+  }
   const M = m.MISSIONS, rows = [], picks = [0, 0, 0, 0];
   for (const t of M.order) for (const c of M[t].cases) {
     let extra = '';
