@@ -264,8 +264,9 @@ table.dt td{padding:.45em .6em;border-bottom:1px solid var(--line)}
 /* page controls take the heading face */
 .mtabs button,.pager .pg{font-family:var(--display)}
 
-/* Lesson 8.3 missions additions */
-.u83note{font-size:.85em;color:var(--muted)}
+/* Lesson 8.3 missions additions: the curve tool in a case wraps its salt buttons, as in the reading */
+.u8sim .seg.u8wrap{flex-wrap:wrap;max-width:100%}
+.u8sim .seg.u8wrap button{flex:1 0 auto}
 
 a.brand{color:inherit;text-decoration:none}
 </style>
@@ -2045,35 +2046,35 @@ U2.curveTool=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
   function sync(){const S=SALTS[k];tIn.max=S.Tmax;tIn.value=T;gIn.value=g;tL.textContent=T+NB+'°C';gL.textContent=g+NB+'g';bCool.disabled=!S.cool||T<=20}
   tIn.oninput=()=>{T=+tIn.value;cooled=null;sync();paint()};gIn.oninput=()=>{g=+gIn.value;cooled=null;sync();paint()};
   bCool.onclick=()=>{const S=SALTS[k];if(!S.cool||T<=20)return;const T0=T;cooled={from:T0};
-    if(REDUCED){T=20;sync();paint();return}anim={t:0,T0};L.run=true};
+    if(REDUCED){T=20;sync();paint();return}anim={s:performance.now(),T0};L.run=true};
   function paint(){const S=SALTS[k],sv=sAt(S,T);
-    rS.v.textContent=isFinite(sv)?rd(sv)+' g per 100 g of water':'not read here (see the note)';rY.v.textContent=g+' g in 100 g of water, '+T+' °C';
+    rS.v.textContent=!isFinite(sv)?'not read here (see the note)':o.noread?'read it from the curve':rd(sv)+' g per 100 g of water';rY.v.textContent=g+' g in 100 g of water, '+T+' °C';
     const pl=isFinite(sv)?U2.soln.place(S.tb,T,g):null;
     rP.v.textContent=pl==='below'?'below the curve: unsaturated':pl==='on'?'on the curve (±2 g): saturated':pl==='above'?'above the curve: see the note':'not read here';
     if(cooled&&S.cool){const s20=U2.soln.at(S.tb,20),x=Math.max(0,g-s20);rC.v.textContent=x>0?rd(x)+' g crystallize, if crystals start':'none: still unsaturated'}
     else rC.v.textContent=S.cool?(T<=20?'already at or below 20 °C':'press Cool'):'not offered: it forms a hydrate';
-    let n='';if(pl==='above')n='Above the curve: '+rd(g-sv)+' g more than 100 g of water holds at '+T+' °C. With crystals present, that much stays solid; cooled with no crystals at all, the solution can hold it for a while, supersaturated (§8.3.3). ';
-    else if(pl==='below')n='Below the curve: about '+rd(sv-g)+' g more could dissolve at '+T+' °C. ';
+    let n='';if(pl==='above')n='Above the curve: more than 100 g of water holds at '+T+' °C'+(o.noread?'':', by '+rd(g-sv)+' g')+'. With crystals present, the extra stays solid; cooled with no crystals at all, the solution can hold it for a while, supersaturated (§8.3.3). ';
+    else if(pl==='below')n='Below the curve: more could dissolve at '+T+' °C'+(o.noread?'':', about '+rd(sv-g)+' g')+'. ';
     if(!S.cool)n+=S.hyd+HYDRATE+' ';
     if(S.jump)n+='Between 50 and 60 °C the solid changes from the trihydrate to the anhydrous salt, so the curve is not read there. ';
     if(S.peak)n+='Near its peak, about 50 g at 32.4 °C, the curve is not read between 30 and 35 °C. ';
     if(S.old)n+='Data of 1904, 0 to 65 °C only: it dissolves less as it warms. ';
     if(S.data)n+=DATAONLY+' ';n+='Source: '+srcOf(S)+'. Readings are accepted within ±2 g, the grid of this tool.';note.textContent=n;L.kick()}
   const L=loop(c,dt=>{const{x,w,h}=fit(c),S=SALTS[k];x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);const fs=Math.max(10,Math.min(12.5,w/46));
-    if(anim){anim.t+=dt;const f=Math.min(1,anim.t/1.6);T=Math.round(anim.T0+(20-anim.T0)*f);sync();if(f>=1){anim=null;L.run=false;paint()}else if(Math.random()<.3)paint()}
-    const l=44,r=w*.6,t=10,b=h-36,ym=Math.max(50,Math.ceil(Math.max(...S.tb.s,g)/50)*50),ys=ym>150?50:ym>60?20:10;
+    if(anim){const f=Math.min(1,(performance.now()-anim.s)/1600);T=Math.round(anim.T0+(20-anim.T0)*f);tL.textContent=T+NB+'°C';if(f>=1){anim=null;L.run=false;sync();setTimeout(paint,0)}}
+    const l=44,r=w*.6,t=10,b=h-36,ym=Math.max(50,Math.ceil(Math.max(...S.tb.s,g)*1.06/50)*50),ys=ym>150?50:ym>60?20:10;
     const X=v=>l+v/100*(r-l),Y=v=>b-v/ym*(b-t);axes(x,l,r,t,b,100,ym,ys,fs,'g per 100 g of water');
     if(isFinite(sAt(S,T))){const v=sAt(S,T);x.fillStyle='rgba(47,125,140,.12)';x.fillRect(X(T)-3,Y(v+2),6,Y(v-2)-Y(v+2))}
     drawCurve(x,S,X,Y,w,true);x.font=F(fs,700);x.fillStyle=S.c;x.textAlign='left';x.textBaseline='bottom';const e=pts(S).slice(-1)[0];x.fillText(S.t,Math.min(X(e[0])-40,r-60),Y(e[1])-6);
     if(cooled){x.strokeStyle=css('--muted');x.setLineDash([4,3]);x.beginPath();x.moveTo(X(cooled.from),Y(g));x.lineTo(X(T),Y(g));x.stroke();x.setLineDash([])}
     x.fillStyle=css('--ink');x.beginPath();x.arc(X(T),Y(g),5,0,7);x.fill();
     /* beaker */
-    const sv=sAt(S,T),solid=isFinite(sv)?Math.max(0,g-sv):0,bx=w*.68,bw=w*.26,by=h*.18,bh=h*.7;
+    const sv=sAt(S,T),solid=isFinite(sv)&&g>sv+2?g-sv:0,bx=w*.68,bw=w*.26,by=h*.18,bh=h*.7;
     x.fillStyle='rgba(120,180,230,.22)';x.fillRect(bx,by+bh*.15,bw,bh*.85);
     x.strokeStyle=css('--ink');x.lineWidth=1.6;x.beginPath();x.moveTo(bx,by);x.lineTo(bx,by+bh);x.lineTo(bx+bw,by+bh);x.lineTo(bx+bw,by);x.stroke();
     if(solid>0){const ph=Math.min(bh*.5,6+solid*.6);x.fillStyle='#e9edf2';x.strokeStyle='#8a94a3';x.beginPath();x.moveTo(bx+2,by+bh-1);x.quadraticCurveTo(bx+bw/2,by+bh-ph*2,bx+bw-2,by+bh-1);x.closePath();x.fill();x.stroke()}
     x.fillStyle=css('--muted');x.font=F(fs-1,600);x.textAlign='center';x.textBaseline='top';x.fillText('100 g of water',bx+bw/2,by+bh+5);
-    x.fillText(solid>0?rd(solid)+' g solid':'all dissolved',bx+bw/2,by-fs-6);
+    x.fillText(solid>0?(o.noread?'solid at the bottom':rd(solid)+' g solid'):isFinite(sv)&&g>=sv-2?'saturated (±2 g)':'all dissolved',bx+bw/2,by-fs-6);
     return false});
   sync();paint();return{root}};
 
@@ -2172,7 +2173,7 @@ const clock=t=>{const hh=((t%24)+24)%24,H=Math.floor(hh),M=Math.round((hh-H)*60)
 U2.pondSim=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u8sim');let cl=o.cloudy?1:0;
   const ctl=el('div','ctl');const s=seg(['Two sunny days','Sunny, then cloudy'],i=>{cl=i;paint()},cl);s.setAttribute('aria-label','Choose the weather');ctl.append(grp('Weather',s));root.append(ctl);
   const{c}=shell(root,+o.aspect||.58,'A simulation, not data: dissolved oxygen in a warm pond from noon of day 1 to noon of day 3. Night hours are shaded. The oxygen rises through each sunny day toward the saturation line and falls all night, lowest around dawn. When day 2 is cloudy, it barely rises that day and falls lower before the next dawn, below 2 milligrams per liter.');
-  const rD=ro('Lowest, morning of day 2',''),rA=ro('Highest, afternoon of day 2',''),rN=ro('Lowest, morning of day 3','');const rs=el('div','ros');rs.append(rD,rA,rN);root.append(rs);
+  const rD=ro('Low, day 2 morning',''),rA=ro('High, day 2 afternoon',''),rN=ro('Low, day 3 morning','');const rs=el('div','ros');rs.append(rD,rA,rN);root.append(rs);
   root.append(el('p','simnote','A simulation from a stated model, not measured data. Each hour: photosynthesis adds oxygen in daylight (30% of it on a cloudy day), respiration by fish, algae and other life removes the same amount day and night, and mixing with the air pulls the water toward its saturation value at sea-level pressure. The water warms from 27 °C before dawn to 31 °C in the afternoon. The model is simplified: it never lets the oxygen rise above saturation. Lines at 3 and 2 mg/L are AgriLife’s levels for pond fish.'));
   const L=loop(c,()=>{const{x,w,h}=fit(c);x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);const fs=Math.max(10,Math.min(12.5,w/46));const M=pondModel(cl);
     const l=40,r=w-12,t=22,b=h-34,X=v=>l+(v-PM.from)/(PM.to-PM.from)*(r-l),Y=v=>b-v/9*(b-t);
@@ -2183,7 +2184,8 @@ U2.pondSim=function(root,opts={}){const o=Object.assign({},root.dataset,opts);ro
     [[12,'noon'],[24,'midnight'],[36,'noon'],[48,'midnight'],[60,'noon']].forEach(([v,lab])=>{x.textAlign=v===60?'right':v===12?'left':'center';x.textBaseline='top';x.fillText(lab,X(v),b+4)});
     x.textAlign='center';x.fillText('day 1 → day 2 → day 3; O₂ in mg/L',(l+r)/2,b+17);
     if(cl){x.fillStyle='rgba(120,120,120,.10)';x.fillRect(X(30),t,X(44)-X(30),b-t);x.fillStyle=css('--muted');x.textBaseline='top';x.fillText('cloudy day',X(37),t+2)}
-    [[U8.POND.stress,'3'],[U8.POND.kills,'2']].forEach(([v])=>{x.strokeStyle='#8a6a2a';x.setLineDash([2,3]);x.lineWidth=1.5;x.beginPath();x.moveTo(l,Y(v));x.lineTo(r,Y(v));x.stroke();x.setLineDash([])});
+    [[U8.POND.stress,'AgriLife: below 3 stresses',1],[U8.POND.kills,'below 2 kills some',0]].forEach(([v,lab,up])=>{x.strokeStyle='#8a6a2a';x.setLineDash([2,3]);x.lineWidth=1.5;x.beginPath();x.moveTo(l,Y(v));x.lineTo(r,Y(v));x.stroke();x.setLineDash([]);
+      const ly=up?Y(v)-2:Y(v)+2;x.font=F(fs-1,700);x.textAlign='left';x.textBaseline=up?'bottom':'top';x.lineJoin='round';x.lineWidth=4;x.strokeStyle=css('--sunk');x.strokeText(lab,l+4,ly);x.fillStyle='#8a6a2a';x.fillText(lab,l+4,ly)});
     x.strokeStyle='#4a7ab8';x.setLineDash([6,4]);x.lineWidth=1.5;x.beginPath();M.pts.forEach((p,i)=>i?x.lineTo(X(p.t),Y(p.Cs)):x.moveTo(X(p.t),Y(p.Cs)));x.stroke();x.setLineDash([]);
     x.strokeStyle='#2f7d8c';x.lineWidth=2.6;x.beginPath();M.pts.forEach((p,i)=>i?x.lineTo(X(p.t),Y(p.C)):x.moveTo(X(p.t),Y(p.C)));x.stroke();
     [M.dawn2,M.dawn3].forEach(p=>{x.fillStyle='#d64541';x.beginPath();x.arc(X(p.t),Y(p.C),4,0,7);x.fill()});
@@ -2211,7 +2213,7 @@ U2.soln.missions();
   mount();new MutationObserver(mount).observe(body,{childList:true,subtree:true})})();
 const NB=' ',U8=U2.U8,r1=v=>Number(U2.chem.round(v,1)).toFixed(1);
 const slip=(ans,tol,s)=>`<span class="sslip" hidden data-ans="${ans}" data-tol="${tol}" data-slips="${s}"></span>`;
-const tool=(salt,t,g)=>`<div data-sim="curveTool" data-salt="${salt}" data-t="${t}" data-g="${g}" data-aspect=".62"></div>`;
+const tool=(salt,t,g)=>`<div data-sim="curveTool" data-salt="${salt}" data-t="${t}" data-g="${g}" data-aspect=".62" data-noread="1"></div>`;
 const DATAONLY='Potassium dichromate is toxic and a carcinogen, lead(II) nitrate is toxic, and potassium chlorate is a strong oxidizer: they appear here as data only, never in a student lab.';
 const HAND='The pouch stays sealed: it is never opened, cut or tasted. Only the teacher resets it in boiling water, using tongs, with no students at the pot.';
 const P0=U2.pondModel(0),dawn=Number(r1(P0.dawn2.C)),aft=Number(r1(P0.aft2.C)),swing=Number(r1(aft-dawn));

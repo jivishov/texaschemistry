@@ -277,3 +277,27 @@ Key to the reference codes:
 - "a temperature change not only affects the rate of dissolution, but also affects the amount of solute that dissolves."
 
 **Not found:** an OpenStax Chemistry 2e passage on this topic. Not searched further.
+
+---
+
+## 10. Saturation as a balance, supersaturation and gas bubbles (added for Lesson 8.3)
+
+**Verdict: confirmed.** Read 2026-12-15 with curl; both pages read in full.
+
+**CK-12 Foundation, *Introductory Chemistry (CK-12)*, §16.3 "Saturated and Unsaturated Solutions"**, LibreTexts. https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Introductory_Chemistry_(CK-12)/16%3A_Solutions/16.03%3A_Saturated_and_Unsaturated_Solutions
+- "At some point, the rate at which the solid salt is dissolving becomes equal to the rate at which the dissolved solute is recrystallizing. When that point is reached, the total amount of dissolved salt remains unchanged."
+- "If more solute is added and it does not dissolve, then the original solution was saturated. If the added solute dissolves, then the original solution was unsaturated."
+- Caution: the same page mixes "100 g" and "100 mL" of water for its NaCl example. Do not use its numbers.
+
+**CK-12, §16.5 "Supersaturated Solutions".** https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Introductory_Chemistry_(CK-12)/16%3A_Solutions/16.05%3A_Supersaturated_Solutions
+- "Some solutes, such as sodium acetate, do not recrystallize easily."
+- "The recrystallization of the excess dissolved solute in a supersaturated solution can be initiated by the addition of a tiny crystal of solute, called a seed crystal." "Recrystallization from a supersaturated solution is typically very fast."
+
+**OpenStax Chemistry 2e, §11.3 "Solubility".** https://openstax.org/books/chemistry-2e/pages/11-3-solubility
+- Limit: "no matter how long you stir the solution, undissolved sugar remains."
+- Supersaturated solutions "are interesting examples of nonequilibrium states".
+- "Precipitation of the excess solute can be initiated by adding a seed crystal ... or by mechanically agitating the solution."
+- Gases: "gas solubility typically decreasing as temperature increases". Figure 11.9: "The small bubbles of air in this glass of chilled water formed when the water warmed to room temperature and the solubility of its dissolved air decreased."
+- Solids: "a general trend of increasing solubility with temperature, although there are exceptions, as illustrated by the ionic compound cerium sulfate."
+
+**Not found:** a source for "a crystal left in a saturated solution changes shape while its mass holds steady". The claim is dropped from the lesson and the blueprint. Also not used: a source for bubbles on the sides of a pot below boiling; the lesson uses OpenStax's glass of chilled water instead.

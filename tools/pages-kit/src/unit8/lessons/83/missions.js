@@ -15,7 +15,7 @@ U2.soln.missions();
   mount();new MutationObserver(mount).observe(body,{childList:true,subtree:true})})();
 const NB=' ',U8=U2.U8,r1=v=>Number(U2.chem.round(v,1)).toFixed(1);
 const slip=(ans,tol,s)=>`<span class="sslip" hidden data-ans="${ans}" data-tol="${tol}" data-slips="${s}"></span>`;
-const tool=(salt,t,g)=>`<div data-sim="curveTool" data-salt="${salt}" data-t="${t}" data-g="${g}" data-aspect=".62"></div>`;
+const tool=(salt,t,g)=>`<div data-sim="curveTool" data-salt="${salt}" data-t="${t}" data-g="${g}" data-aspect=".62" data-noread="1"></div>`;
 const DATAONLY='Potassium dichromate is toxic and a carcinogen, lead(II) nitrate is toxic, and potassium chlorate is a strong oxidizer: they appear here as data only, never in a student lab.';
 const HAND='The pouch stays sealed: it is never opened, cut or tasted. Only the teacher resets it in boiling water, using tongs, with no students at the pot.';
 const P0=U2.pondModel(0),dawn=Number(r1(P0.dawn2.C)),aft=Number(r1(P0.aft2.C)),swing=Number(r1(aft-dawn));
