@@ -1,0 +1,205 @@
+/* ===== Unit 2 component kit: sims, checks, glossary (shared by every surface) ===== */
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.seg button{border:0;background:transparent;padding:.35em .8em;font-weight:700;cursor:pointer;min-height:2.2em;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--pick);color:var(--ink);border-color:var(--accent)}
+/* glossary terms */
+.term{border:0;background:none;padding:0;color:inherit;font:inherit;font-weight:700;cursor:help;border-bottom:2px dotted color-mix(in srgb,var(--accent) 70%,transparent);line-height:1.2}
+.gpop{position:fixed;z-index:60;max-width:min(340px,calc(100vw - 24px));background:var(--paper);border:1.5px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:.7em .9em;font-size:15px;line-height:1.4}
+.gpop b{font-family:var(--display);font-size:1.08em}
+.gpop .es{display:block;margin-top:.35em;font-size:.88em;color:var(--muted)}
+.gpop .es i{color:var(--ink);font-style:normal;font-weight:700}
+
+/* checks */
+.check{border:1.5px solid var(--line);border-radius:14px;background:var(--paper);padding:.8em 1em;display:flex;flex-direction:column;gap:.55em}
+.check .q{font-weight:700;margin:0}
+.check .opts{display:flex;flex-direction:column;gap:.4em}
+.check .opts .btn{display:block;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.3;padding:.45em .8em;font-weight:600}
+.check .fb{margin:0;font-size:.94em;border-radius:10px;padding:.5em .7em;display:none}
+.check .fb.ok{display:block;background:var(--ok-soft);border-left:4px solid var(--ok)}
+.check .fb.no{display:block;background:var(--bad-soft);border-left:4px solid var(--bad)}
+.check .meta{display:flex;justify-content:space-between;gap:.5em;font-family:var(--display);font-size:.68em;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+/* sim shells */
+.sim{display:flex;flex-direction:column;gap:.55em}
+.sim .cv{position:relative;width:100%;border-radius:12px;overflow:hidden;background:var(--paper2);border:1.5px solid var(--line)}
+.sim canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.sim .ctl{display:flex;flex-wrap:wrap;gap:.45em;align-items:center}
+.sim .ctl .grp{display:flex;align-items:center;gap:.4em;flex-wrap:wrap}
+.sim .ctl .lab{font-family:var(--display);font-size:.68em;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.ros{display:flex;flex-wrap:wrap;gap:.45em}
+.ro{background:var(--sunk);border-radius:10px;padding:.3em .6em;min-width:5.5em}
+.ro small{display:block;font-family:var(--display);font-size:.62em;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);white-space:nowrap;font-weight:700}
+.ro span{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+.simnote{font-size:.82em;color:var(--muted);margin:0}
+.say{font-size:.95em;margin:0;border-radius:10px;padding:.5em .7em;background:var(--accent-soft)}
+.say.ok{background:var(--ok-soft)}.say.no{background:var(--bad-soft)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* mass table */
+.tscroll{overflow-x:auto}
+table.masst{width:100%;border-collapse:collapse;font-size:.86em}
+table.masst th{font-family:var(--display);font-size:.72em;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);text-align:left;padding:.4em .45em;border-bottom:2px solid var(--line);vertical-align:bottom;font-weight:700}
+table.masst td{padding:.45em .45em;border-bottom:1px solid var(--line);vertical-align:middle}
+table.masst td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+table.masst tr.pe td{background:color-mix(in srgb,var(--warm-soft) 70%,transparent)}
+table.masst .calc{display:block;font-family:var(--mono);font-size:.78em;color:var(--muted)}
+/* model builder */
+.mbhead{margin:0;font-size:1em}
+.mbgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.8em;align-items:center}
+.mbopts{display:flex;flex-direction:column;gap:.55em}
+.mbrow{display:flex;flex-direction:column;gap:.25em}
+.mbrow .lab{font-family:var(--display);font-size:.68em;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.mbchoices{display:flex;flex-wrap:wrap;gap:.35em}
+.mbchoices .btn{font-size:.82em;min-height:2.1em;padding:.25em .65em;white-space:normal;text-align:left;font-weight:600}
+.mbprev svg{width:100%;max-width:220px;display:block;margin:0 auto}
+.mbuild>.btn.primary{align-self:flex-start}
+@media (max-width:600px){.mbgrid{grid-template-columns:minmax(0,1fr)}}
+/* timeline */
+ol.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.45em;counter-reset:tl}
+.tlc{display:grid;grid-template-columns:auto 52px minmax(0,1fr) minmax(0,1.6fr) auto;gap:.5em;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:.35em .5em;counter-increment:tl}
+.tlc .grip{cursor:grab;color:var(--muted);font-weight:800;letter-spacing:-.15em;padding:0 .2em;touch-action:none;user-select:none}
+.tlc .thumb svg{width:52px;height:52px;display:block}
+.tlc .tn{font-size:.92em;line-height:1.2}
+.tlc .tn::before{content:counter(tl)". ";font-family:var(--mono);color:var(--muted);font-size:.85em}
+.tlc select{font-size:.82em;width:100%}
+.tlc .ud{display:flex;flex-direction:column;gap:2px}
+.tlc .ud .btn{min-height:1.5em;padding:0 .45em;font-size:.7em}
+.tlc.dragging{box-shadow:var(--shadow);border-color:var(--accent);opacity:.92}
+.tlc{position:relative}
+.tlc.ok{border-color:var(--ok);background:var(--ok-soft)}
+.tlc.ok::after,.tlc.no::after{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--paper);box-shadow:0 0 0 2px var(--paper)}
+.tlc.ok::after{content:"✓";background:var(--ok)}
+.tlc.no::after{content:"✗";background:var(--bad)}
+.tlc.no{border-color:var(--bad);background:var(--bad-soft)}
+@media (max-width:600px){.tlc{grid-template-columns:auto 40px minmax(0,1fr) auto}.tlc .thumb svg{width:40px;height:40px}.tlc select{grid-column:2/4}}
+
+.sim .seg button{font-size:.82em;padding:.25em .65em;min-height:2.1em}
+.sim .ctl .btn{font-size:.85em;min-height:2.1em;padding:.25em .7em}
+.checkset{display:flex;flex-direction:column;gap:.5em;margin:0 0 1em}
+.checkset .tabs{display:flex;gap:.35em;flex-wrap:wrap}
+.checkset .tabs .btn{font-size:.78em;min-height:1.9em;padding:.15em .7em}
+.checkset .tabs .btn.done::before{content:"✓ ";color:var(--ok)}
+.checkset>.check{margin:0!important}
+table.masst .btn.sm{font-size:.85em}
+/* an element symbol or formula inside a capitalised label keeps its own case: "Na", not "NA" */
+.chem{text-transform:none!important}
+
+body{font-size:17px}
+/* the page's top bar only: a lesson's model may have a control row named .bar of its own */
+header.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 18px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:15px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:30px;height:30px;flex:none;display:block}
+.brand b{display:block;font-family:var(--display);font-size:16px;line-height:1.1}
+.brand small{display:block;color:var(--muted);font-size:12.5px}
+.mtabs{display:flex;gap:4px;flex-wrap:wrap}
+.mtabs button{border:0;background:none;padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer;color:var(--muted);display:flex;gap:6px;align-items:center;font-size:14.5px}
+.mtabs button[aria-current="true"]{background:var(--pick);color:var(--ink);border-color:var(--accent)}
+.mtabs button .c{font-family:var(--mono);font-size:11.5px;font-weight:600;opacity:.85}
+.mtabs button:disabled{opacity:.55;cursor:not-allowed}
+.mwrap{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+.mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+.mhead h1{font-family:var(--display);font-size:36px;line-height:1.05;margin:.1em 0 .2em}
+.mintro{margin:0;color:var(--muted)}
+.mhead>div:first-child{flex:1 1 18em;min-width:0}
+.mprog{text-align:right}
+.dots{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.dots button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;color:var(--muted)}
+.dots button.cur{background:var(--pick);border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent);color:var(--ink)}
+.dots button.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.dots button.part{background:var(--warm-soft);border-color:var(--warm)}
+#mscore{margin:.4em 0 0;font-size:13px;color:var(--muted)}
+.case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.case .ev{padding:24px 26px;background:var(--paper2);border-right:1px solid var(--line)}
+.case .tasks{padding:24px 26px;display:flex;flex-direction:column;gap:14px}
+/* the place label wraps like text: a long one breaks between words, not into a second column for "· Objective" */
+.ctx{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--label);font-weight:500}
+.ctx .oid{color:var(--muted);margin-left:.3em}
+.case h2{font-family:var(--display);font-size:28px;line-height:1.1;margin:.25em 0 .6em}
+.case .evb p{margin:0 0 .7em}
+table.dt{border-collapse:collapse;width:100%;font-size:.92em;margin:.3em 0 .8em;background:var(--paper);border-radius:10px;overflow:hidden}
+table.dt th{font-family:var(--display);font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);text-align:left;padding:.45em .6em;border-bottom:2px solid var(--line);font-weight:700}
+table.dt td{padding:.45em .6em;border-bottom:1px solid var(--line)}
+.lines svg{width:100%;height:auto;display:block;border-radius:8px}
+.task{border:1.5px solid var(--line);border-radius:14px;padding:.75em .95em;display:flex;flex-direction:column;gap:.5em}
+.task .tl{display:flex;justify-content:space-between;gap:10px;font-family:var(--display);font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.task .tl b{color:var(--warm)}
+.task.ok{border-color:var(--ok)}
+.task .q{margin:0;font-weight:700}
+.numrow{display:flex;gap:.5em;align-items:center;flex-wrap:wrap}
+.numrow input{width:8em}
+.numrow .u{color:var(--muted)}
+/* an answer-button row is laid out by missions.js (rows()): balanced rows, as many across as fit at --mbmin each and at most
+   --mbmax, fewer when a word would be cut. A lesson tunes a row with these two, never with grid-template-columns, which the
+   script sets. The grid here only shows until the script runs. */
+@property --mbmin{syntax:'<length>';inherits:true;initial-value:0px}
+@property --mbmax{syntax:'<integer>';inherits:true;initial-value:99}
+.mbtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4em;--mbmin:8em}
+.mbtns .btn{flex-direction:column;padding:.4em .3em;gap:.15em;font-size:.86em;white-space:normal;line-height:1.1}
+.mbtns .btn svg{width:42px;height:42px}
+.fbx{margin:0;font-size:.94em;border-radius:10px;padding:.5em .7em}
+.fbx.ok{background:var(--ok-soft);border-left:4px solid var(--ok)}
+.fbx.no{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.task .check{border:0;padding:0;background:none}
+.task .check .meta{display:none}
+.cnav{display:flex;justify-content:space-between;gap:10px;margin-top:4px}
+.build{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
+.build .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:20px 22px}
+.btrack{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.btrack li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--paper2)}
+.btrack li svg{width:56px;height:56px}
+.btrack li.cur{border-color:var(--accent)}
+.btrack li.done{border-color:var(--ok);background:var(--ok-soft)}
+.btrack li .yr{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.evq{display:flex;flex-direction:column;gap:.5em;margin-top:1em;border-top:1px solid var(--line);padding-top:1em}
+.summary{background:var(--ok-soft);border-radius:14px;padding:14px 18px;margin-top:16px}
+.summary h3{font-family:var(--display);margin:0 0 .3em}
+.locked{background:var(--paper);border:1.5px dashed var(--line);border-radius:18px;padding:28px;max-width:760px}
+.locked h2{font-family:var(--display);margin:.2em 0 .4em}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.pager .pg{min-height:34px;padding:.3em .8em;font-size:.86em;white-space:nowrap}
+.numrow,.qrow{min-width:0}
+/* docked (missions.js dock()): the header is the top strip of the .case card and holds the pager. The card grows with its
+   content and the page scrolls; the header stays frozen under the sticky bar. Sized for a 1536x726 laptop window. */
+.mwrap.docked{max-width:1440px;padding:0 20px calc(12px - var(--gapcut,0px))}
+/* the card hangs from the bar: no gap, no top border, square top corners */
+.docked .case{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);border-top:0;border-radius:0 0 18px 18px}
+/* flat (a view without a .case card, missions.js dock()): the header is a strip of its own above the view, shaped like the top of a card */
+.docked.flat>.mhead{border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;margin-bottom:16px}
+.docked .mhead{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"lab intro prog" "ttl intro prog";gap:0 24px;align-items:center;margin:0;padding:10px 24px;border-bottom:1px solid var(--line);background:var(--paper)}
+.docked .mhead>div:first-child{display:contents}
+.docked .mhead .label{grid-area:lab;align-self:end;margin:0;font-size:11.5px}
+.docked .mhead h1{grid-area:ttl;align-self:start;font-size:25px;margin:0}
+.docked .mhead .mintro{grid-area:intro;font-size:14.5px;line-height:1.4;padding-left:24px;border-left:1px solid var(--line);max-width:46em}
+.docked .mhead .mprog{grid-area:prog}
+/* frozen while the page scrolls: the header under the bar, the evidence column under the header. overflow:clip, not the base
+   hidden, which makes the card a scroll container that sticky parts would stick inside. The evidence column is only as tall as
+   its content, so it paints its background and divider through a border image reaching far above and below it (the card clips
+   it): the shading follows the column whatever the lesson makes the split. A column taller than the window sticks by its
+   bottom instead (missions.js frz() sets --evtop), so its end comes into view as the page scrolls. */
+@media (min-width:901px){.docked .case{overflow:clip}.docked .case>.ev{position:sticky;top:var(--evtop,calc(var(--barh,50px) + var(--mhh,80px)));align-self:start;border-right:0;background:none;border-image:linear-gradient(90deg,var(--paper2) calc(100% - 1px),var(--line) 0) fill 0/0/100vmax 0}.docked .mhead{position:sticky;top:var(--barh,50px);z-index:20;transition:box-shadow .2s}.docked.stuck .mhead{box-shadow:0 10px 14px -12px rgba(0,0,0,.35)}}
+.docked .mhead #mscore{margin:.35em 0 0;font-size:12px}
+.docked .case .ev,.docked .case .tasks{padding:16px 24px calc(18px - var(--padcut,0px))}
+.docked .case .tasks{gap:10px}
+.docked .case .tasks>.summary{margin:0}
+.docked .case h2{font-size:24px;margin:.2em 0 .5em}
+.docked .task{padding:.5em .85em .6em;gap:.3em}
+.docked .task .tl{margin:0;line-height:1.3}
+.docked .qrow{display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1em}
+.docked .qrow .q{flex:1 1 15em}
+.docked .task .check{gap:.35em}
+.docked .task .check .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:.45em}
+.docked .task .check .opts .btn{padding:.4em .7em;line-height:1.25;font-size:.94em}
+/* the Decide options in one row on a laptop, each as wide as its share of the text, so a long option does not wrap to five
+   lines beside two short ones and a third option is never left alone on a second row; none narrower than 9em, or than its
+   longest word (missions.js). Options with pictures keep the grid. */
+@media (min-width:901px){.docked .task .check .opts:not(:has(svg)){display:flex;flex-flow:row nowrap}.docked .task .check .opts:not(:has(svg))>.btn{flex:1 1 auto;min-width:9em}}
+/* a pick: the icon beside the label, at least 8em wide, so a short label like "Group 16" stays on one line (five across at
+   1536, three at 1024). A phone keeps the base layout: icon above the label, at most three across. */
+@media (min-width:901px){.docked .mbtns{grid-template-columns:repeat(auto-fit,minmax(8em,1fr))}.docked .mbtns .btn{flex-direction:row;justify-content:flex-start;gap:.5em;padding:.3em .6em;text-align:left;min-height:2.6em}.docked .mbtns .btn svg{width:40px;height:24px;flex:none}}
+/* a pick row where an icon beside its label would cut a word (missions.js, .stk): each icon above its label instead */
+@media (min-width:901px){.docked .mbtns.stk .btn{flex-direction:column;justify-content:center;text-align:center;gap:.2em;padding:.35em .3em}}
+.docked .ptx .pc{aspect-ratio:1.36/1}
+@media (max-width:1180px){.docked .mhead{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"lab prog" "ttl prog" "intro intro"}.docked .mhead .mintro{padding:6px 0 0;border-left:0;max-width:none}}
+@media (max-width:900px){.case,.docked .case,.build{grid-template-columns:minmax(0,1fr)}.case .ev{border-right:0;border-bottom:1px solid var(--line)}.mbtns{grid-template-columns:repeat(3,minmax(0,1fr));--mbmin:0px;--mbmax:3}.mhead h1{font-size:28px}.mprog{text-align:left}.dots,.pager{justify-content:flex-start}.docked .mhead{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ttl" "intro" "prog";row-gap:4px}.docked .mhead .mprog{margin-top:6px}.pager{flex-wrap:wrap}}
+/* page controls take the heading face */
+.mtabs button,.pager .pg{font-family:var(--display)}
