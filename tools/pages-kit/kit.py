@@ -50,6 +50,8 @@ MODULES = {
     'gasbox':       ('js',  'js/gasbox.js',         'unit7/reading-7-1.html',  '/* ===== A particle model of a gas'),
     'meas':         ('js',  'js/meas.js',           'unit1/reading-1-1.html',  '/* ===== Kit measurement arithmetic'),
     'reader':       ('js',  'js/reader.js',         'unit7/reading-7-1.html',  '/* ===== Reading chapter controller'),
+    # source-only modules: no published page holds them yet, so harvest leaves them alone
+    'soln':         ('js',  'js/soln.js',           None,                      '/* ===== Solution arithmetic'),
 }
 # The missions controller is one template per site; only these four strings change by unit.
 MISSIONS_TPL = 'js/missions.tpl.js'
@@ -229,6 +231,8 @@ def cmd_extract(page, out):
 
 def cmd_harvest():
     for name, (kind, f, page, prefix) in MODULES.items():
+        if page is None:
+            continue
         s = lf(ROOT / page)
         a = s.index('<style>\n') + 8
         b = s.index('</style>\n', a)

@@ -1,0 +1,244 @@
+// Unit 8's data and every number its blueprint prints, recomputed with U2.soln and the course's molar masses. Each printed
+// value is checked as printed (rounded the way the page rounds it), and each listed wrong path is checked to fall outside
+// the answer's tolerance, so a page that lists it can name the slip. Run: node --test tools/pages-kit/tests/*.test.js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs'), path = require('path');
+const load = require('./load');
+const U = 'src/unit8/';
+const ctx = load(['simkit', 'elements', 'chem', 'rxn', 'soln'],
+  [1, 2, 3, 4, 5, 6].map(k => `${U}glossary-${k}.js`).concat([`${U}common.js`]));
+const {soln: S, U8, chem} = ctx.U2;
+const mm = f => chem.molarMass(f).g;
+const r = (v, dp) => chem.round(v, dp);
+const sig = (v, n) => Number(chem.roundSig(v, n));
+/* printed: v rounds to the printed value at its decimal places */
+function printed(v, p, what) {
+  const dp = (String(p).split('.')[1] || '').length;
+  assert.equal(Number(r(v, dp)), p, `${what}: ${v} prints as ${r(v, dp)}, not ${p}`);
+}
+/* the answer and its wrong paths, as a page would list them */
+function slips(ans, wrong, o = {}) {
+  const t = o.tol != null ? o.tol : S.tol(ans, o.dp);
+  for (const [w, kind] of wrong) {
+    assert.ok(S.SLIP[kind], `no feedback for slip ${kind}`);
+    assert.ok(Math.abs(w - ans) > t, `slip ${kind} (${w}) is inside the tolerance of ${ans}`);
+    assert.equal(S.judge(w, ans, {tol: t, wrong}).kind, kind);
+  }
+  assert.equal(S.judge(ans, ans, {tol: t, wrong}).ok, true);
+}
+
+test('course molar masses (blueprint, section 14)', () => {
+  const want = {NaCl: 58.44, CaCl2: 110.98, 'CuSO4·5H2O': 249.68, NaF: 41.988, AgCl: 143.32, CaSO4: 136.13};
+  for (const [f, g] of Object.entries(want)) printed(mm(f), g, f);
+});
+
+test('8.1 water as a solvent', () => {
+  assert.equal(U8.WATER.angle, 104.5);
+  assert.ok(U8.WATER.en.O > U8.WATER.en.H);
+  assert.ok(U8.RADII['Cl-'] > U8.RADII['Na+']);
+  assert.equal(U8.HYDRATION['Na+'].n, 6);
+  assert.equal(U8.DISSOLVE.sugar20, U8.SUCROSE.s[2]);
+  assert.equal(U8.DISSOLVE.salt20, U8.CURVES.NaCl.s[2]);
+  printed(U8.DISSOLVE.sugar20, 204, 'sugar at 20 °C');
+  printed(U8.WATER.dielectric, 78, 'dielectric constant');
+  // mass is conserved: 100.0 g water + 10.0 g salt
+  printed(100.0 + 10.0, 110.0, 'solution mass');
+  assert.ok(U8.DISSOLVE.ethanolMix.total < U8.DISSOLVE.ethanolMix.ethanol + U8.DISSOLVE.ethanolMix.water);
+});
+
+test('8.2 electrolytes', () => {
+  const c = U8.COND;
+  assert.ok(c.pure < c.distilled && c.distilled < c.tap[0]);
+  assert.ok(c.goliad.p10 < c.goliad.median && c.goliad.median < c.goliad.p90);
+  assert.ok(c.goliad.median < c.sea);
+  assert.ok(c.at0100.HCl > c.at0100.NaCl);
+  assert.ok(c.at0010.CaCl2 > c.at0010.NaCl);  // more ions per formula unit
+  printed(S.fromMass(50, 'HC2H3O2', 1), 0.83, 'vinegar molarity');  // 5% is about 50 g per liter
+  printed(S.fromMass(5, 'NaCl', 1), 0.086, '0.5% saline molarity');
+  assert.ok(c.vinegarSaline.vinegar.M > c.vinegarSaline.saline.M && c.vinegarSaline.vinegar.mS < c.vinegarSaline.saline.mS);
+  assert.equal(S.dissociate('CaCl2').total, 3);
+  assert.equal(S.dissociate('Na2SO4').total, 3);
+});
+
+test('8.3 solubility curves and gases', () => {
+  for (const [k, c] of Object.entries(U8.CURVES)) {
+    assert.equal(c.T.length, c.s.length, k);
+    assert.equal(c.f, k);
+    for (let i = 1; i < c.s.length; i++) assert.ok(c.s[i] > c.s[i - 1], `${k} rises with temperature`);
+  }
+  // the KNO3 worked example: saturated at 60 °C, cooled to 20 °C
+  const x = S.crystallize(U8.CURVES.KNO3, 60, 20);
+  printed(x, 77.3, 'KNO3 crystallizes');
+  slips(77.3, [[109.2, 'oneTemp'], [31.9, 'oneTemp']], {tol: 2});
+  slips(S.crystallize(U8.CURVES.KNO3, 60, 20, 50), [[77.3, 'per100']], {tol: 2});
+  // reading a curve: within ±2 g per 100 g
+  assert.equal(S.place(U8.CURVES.KNO3, 40, 62), 'on');
+  assert.equal(S.place(U8.CURVES.KNO3, 40, 50), 'below');
+  assert.equal(S.place(U8.CURVES.KNO3, 40, 80), 'above');
+  // sodium sulfate rises to its peak, then falls; cerium(III) sulfate falls
+  const na = U8.NA2SO4, iPk = na.T.indexOf(35);
+  for (let i = 1; i <= iPk; i++) assert.ok(na.s[i] > na.s[i - 1]);
+  for (let i = iPk + 1; i < na.s.length; i++) assert.ok(na.s[i] < na.s[i - 1]);
+  assert.ok(na.peak.T > 30 && na.peak.T < 35 && na.peak.s >= Math.max(...na.s));
+  for (let i = 1; i < U8.CE2SO43.s.length; i++) assert.ok(U8.CE2SO43.s[i] < U8.CE2SO43.s[i - 1]);
+  // the oxygen table is the Benson-Krause equation, to two decimals
+  U8.O2.T.forEach((t, i) => printed(U8.o2(t), U8.O2.mgL[i], `O2 at ${t} °C`));
+  for (let i = 1; i < U8.CO2.gkg.length; i++) assert.ok(U8.CO2.gkg[i] < U8.CO2.gkg[i - 1]);
+  assert.ok(U8.TCEQ.high[1] === U8.POND.stress);
+  assert.ok(U8.HEATPACK.max < U8.HEATPACK.meltsFrom);
+  // the sodium acetate curve jumps between 50 and 60 °C, where the trihydrate gives way
+  assert.ok(U8.CURVES.NaC2H3O2.s[6] - U8.CURVES.NaC2H3O2.s[5] > 50);
+});
+
+test('8.4 how fast a solid dissolves', () => {
+  const c = S.cubeArea(U8.CUBE.edge, U8.CUBE.piece);
+  assert.equal(c.n, 1000);
+  printed(c.before, 6, 'one cube');
+  printed(c.area, 60, 'cut cubes');
+  slips(60, [[0.06, 'area'], [6, 'area']], {dp: 0});
+  assert.equal(S.place(U8.SUCROSE, 20, U8.TEA.sugar), 'below');  // the model tea is far from saturated
+});
+
+test('8.5 solubility rules and precipitates', () => {
+  // the three worked precipitates: 1.00 g of the first reactant, the other in excess
+  const yieldOf = (a, b, solid) => {
+    const p = S.precipitation(a, b), co = Array.from(p.coefs);
+    const i = p.products.findIndex(x => x.f === solid);
+    assert.ok(i >= 0 && p.products[i].soluble === false, `${solid} precipitates`);
+    return 1.00 / mm(a) * co[2 + i] / co[0] * mm(solid);
+  };
+  printed(yieldOf('AgNO3', 'NaCl', 'AgCl'), 0.844, 'AgCl from 1.00 g AgNO3');
+  printed(yieldOf('CaCl2', 'Na2CO3', 'CaCO3'), 0.902, 'CaCO3 from 1.00 g CaCl2');
+  printed(yieldOf('BaCl2', 'Na2SO4', 'BaSO4'), 1.121, 'BaSO4 from 1.00 g BaCl2');
+  slips(0.844, [[1.00, 'grams'], [1.00 / mm('AgNO3') * mm('NaCl'), 'mmion']]);
+  // silver chloride, about 0.002 g per liter (Honors box: from Ksp)
+  const ag = Math.sqrt(U8.KSP.AgCl) * mm('AgCl');
+  printed(ag, 0.002, 'AgCl g/L');
+  assert.ok(!('CaSO4' in U8.KSP));
+  // hard water
+  assert.equal(U8.hardClass(U8.EDWARDS.hardness), 'very hard');
+  assert.equal(U8.hardClass(60), 'soft');
+  assert.equal(U8.hardClass(150), 'hard');
+  // soap scum: calcium stearate is outside the table, so a page says so instead of using a rule
+  assert.equal(S.solubility('Ca(C17H35CO2)2').soluble, null);
+  for (const f of ['CaCO3', 'CaSO4', 'Mg(OH)2']) assert.equal(S.solubility(f).soluble, false, f);
+});
+
+test('8.6 molarity and dilution', () => {
+  // saline 0.9%: 9.0 g per liter
+  const sal = S.fromMass(U8.SALINE.gL, 'NaCl', 1);
+  printed(sal, 0.154, 'saline');
+  slips(0.154, [[9.0, 'grams'], [0.0154, 'mL']]);
+  // copper(II) sulfate from the hydrate
+  const hy = S.massFor(U8.CUSO4.M, {v: U8.CUSO4.mL, u: 'mL'}, U8.CUSO4.hydrate);
+  const an = S.massFor(U8.CUSO4.M, {v: U8.CUSO4.mL, u: 'mL'}, U8.CUSO4.anhydrous);
+  printed(hy, 6.242, 'CuSO4·5H2O');
+  printed(an, 3.990, 'CuSO4');
+  slips(6.242, [[3.990, 'hydrate'], [6242, 'mL']]);
+  slips(3.990, [[6.242, 'anhydrous']]);
+  // calcium chloride's ions
+  slips(0.20, [[0.10, 'sub'], [0.30, 'total']], {dp: 2});
+  // the fluoride stock and its standards
+  const naf = 100.0 * mm('NaF') / mm('F');
+  printed(naf, 221.0, 'mg NaF for 100.0 mg of F-');
+  printed(U8.FLUORIDE.niosh.gNaF * 1e6 * mm('F') / mm('NaF') / U8.FLUORIDE.niosh.mL, 100, 'NIOSH stock, µg/mL');
+  slips(221.0, [[100.0, 'mmion']]);
+  const stockM = S.mgLtoM(100.0, 'F');
+  assert.equal(chem.roundSig(stockM, 3), '0.00526');
+  const std = U8.FLUORIDE.standards.map(([a, b]) => S.dilute({M1: 100.0, V1: a, V2: b}));
+  assert.deepEqual(Array.from(std, v => String(r(v, 1))), ['10.0', '20.0', '40.0']);
+  slips(10.0, [[1000, 'inverse'], [S.dilute({M1: 100.0, V1: 10.00, V2: 90.0}), 'added']], {dp: 1});
+  printed(S.dilute({M1: 10.0, V1: 10.00, V2: 100.0}), 1.0, 'second step');
+  slips(1.0, [[10.0, 'oneStep']], {dp: 1});
+  assert.ok(U8.FLUORIDE.above / U8.FLUORIDE.wells === 1 / 3);
+});
+
+test('the case file: scale at the desalination plant', () => {
+  const b = U8.CASE.brine, f = U8.CASE.feed;
+  // File 1: what is in the brine
+  const M = k => S.mgLtoM(b[k], k);
+  printed(M('Cl'), 0.172, 'Cl-');
+  printed(M('Na'), 0.148, 'Na+');
+  printed(sig(M('Ca'), 3), 0.0180, 'Ca2+');
+  slips(0.172, [[b.Cl / mm('Cl'), 'mg'], [b.Cl / 1000 / mm('Na'), 'mmion']]);
+  assert.equal(Math.round(M('Na') / M('Ca')), 8);
+  assert.equal(Math.round(M('Cl') / M('SO4')), 12);
+  // File 2: the conductivity log
+  const A = b.TDS / b.EC;
+  printed(A, 0.621, 'TDS per µS/cm');
+  assert.ok(A > U8.CASE.hemRatio[0] && A < U8.CASE.hemRatio[1]);
+  assert.equal(sig(U8.CASE.setPoint * A, 3), 34100);
+  printed(b.SiO2 / b.TDS * 100, 1.14, 'silica, % of TDS');
+  slips(0.621, [[b.EC / b.TDS, 'ratio']]);
+  // File 3: how concentrated the brine gets
+  printed(S.cf(U8.CASE.plant.recovery), 5.00, 'CF at 80%');
+  slips(5.00, [[0.80, 'recovery']], {dp: 2});
+  printed(f.Ca * S.cf(0.80), 735, 'predicted Ca');
+  printed((f.Ca * S.cf(0.80) - b.Ca) / (f.Ca * S.cf(0.80)) * 100, 1.8, 'measured is lower by');
+  printed(S.cf(0.35), 1.54, 'second stage at 35%');
+  const ca2 = b.Ca * S.cf(0.35);
+  printed(ca2, 1111, 'Ca after the second stage');
+  printed(sig(S.mgLtoM(ca2, 'Ca'), 3), 0.0277, 'Ca after the second stage, M');
+  const run74 = U8.CASE.runs[2];
+  assert.equal(sig(run74.fedTDS * S.cf(run74.r), 3), 36900);
+  printed((run74.fedTDS * S.cf(run74.r) - run74.brineTDS) / (run74.fedTDS * S.cf(run74.r)) * 100, 7, 'measured less by, %');
+  // File 4: will gypsum form?
+  const lim = k => S.mgLtoM(U8.CASE.hemSO4[k], 'SO4') * mm('CaSO4');
+  printed(lim('pure'), 2.10, 'gypsum limit, pure water');
+  printed(lim('salty'), 2.55, 'gypsum limit, salty water');
+  const ions = {'Ca2+': M('Ca'), 'SO42-': M('SO4')};
+  const most = rr => S.maxSalt('CaSO4', {'Ca2+': ions['Ca2+'] * S.cf(rr), 'SO42-': ions['SO42-'] * S.cf(rr)});
+  assert.equal(most(0).limiting, 'SO42-');
+  printed(sig(M('SO4'), 3), 0.0147, 'sulfate, M');
+  printed(most(0).g, 2.00, 'CaSO4 possible in the brine');
+  printed(most(0.35).g, 3.07, 'at 35%');
+  printed(most(0.48).g, 3.84, 'at 48%');
+  printed(most(0.74).g, 7.69, 'at 74%');
+  slips(2.00, [[M('Ca') * mm('CaSO4'), 'excess']]);
+  // File 5: cooling the feed tank
+  printed(U8.gypsum(10), 2.07, 'gypsum limit at 10 °C');
+  printed(U8.gypsum(25), 2.10, 'at 25 °C');
+  printed(U8.gypsum(39), 2.06, 'at 39 °C');
+  const gain = U8.gypsum(26) - U8.gypsum(39);
+  printed(gain, 0.03, 'gain from cooling');
+  assert.ok(gain / U8.gypsum(39) < 0.02);
+  printed(most(0.48).g - U8.gypsum(26), 1.75, '48% brine over the 26 °C limit');
+  assert.ok(U8.logKanh(80) < U8.logKanh(25));  // anhydrite is less soluble when hot
+  // File 6: checking a brine sample
+  const s = U8.CASE.sample;
+  const M1 = S.dilute({M2: s.M2, V2: s.V2, V1: s.V1});
+  printed(M1, 0.02773, 'brine Ca, M');
+  printed(S.MtoMgL(M1, 'Ca'), 1111, 'brine Ca, mg/L');
+  slips(0.02773, [[s.M2 * s.V1 / s.V2, 'inverse'], [s.M2 * (s.V2 - s.V1) / s.V1, 'added']]);
+  // the recommendation
+  printed(S.overall(0.80, 0.35) * 100, 87, 'overall recovery, %');
+  printed(U8.CASE.plant.brineMgd * 0.35, 1.2, 'brine turned into fresh water, Mgal/d');
+});
+
+test('glossary parts: every entry has a definition and a Spanish term, and no em dash', () => {
+  const G = ctx.GLOSS;
+  assert.ok(Object.keys(G).length >= 45);
+  for (const [k, v] of Object.entries(G)) {
+    assert.ok(v.d && v.es, k);
+    assert.ok(!/—/.test(v.d), `${k}: em dash`);
+  }
+  for (const k of ['solution', 'solute', 'solvent', 'aqueous solution', 'electrolyte', 'nonelectrolyte', 'solubility',
+    'saturated solution', 'supersaturated solution', 'solubility curve', 'rate of dissolving', 'net ionic equation',
+    'spectator ion', 'hard water', 'molarity', 'dilution', 'stock solution']) assert.ok(G[k], k);
+  for (let k = 1; k <= 6; k++) {
+    const t = fs.readFileSync(path.join(__dirname, '..', U, `glossary-${k}.js`), 'utf8');
+    assert.match(t, new RegExp(`^/\\* Unit 8 glossary, part ${k}: the terms of Lesson 8\\.${k} `));
+    assert.ok(t.endsWith('});\n'));
+  }
+});
+
+test('every source a data set names is listed', () => {
+  const keys = new Set(Object.keys(U8.SRC));
+  const walk = o => {
+    if (!o || typeof o !== 'object') return;
+    if ('src' in o) for (const s of [].concat(o.src)) assert.ok(keys.has(s), `unknown source ${s}`);
+    for (const v of Object.values(o)) if (v && typeof v === 'object' && v !== U8.SRC) walk(v);
+  };
+  walk(U8);
+});

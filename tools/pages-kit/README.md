@@ -18,6 +18,7 @@ Run from the repository root.
 | `python3 tools/pages-kit/kit.py build N [OUT]` | Builds Unit N from `tools/pages-kit/src/unitN/` into `unitN/` (or `OUT`). Units 1-7 are never rebuilt in place. |
 | `python3 tools/pages-kit/kit.py harvest` | Copies the shared modules out of the published pages again. Only needed if a published page's shared code is changed on purpose. |
 | `node tools/pages-kit/qa.js unitN` | Browser checks of every reading and missions page of the unit (or of the pages named). |
+| `node --test tools/pages-kit/tests/*.test.js` | Node tests of the arithmetic modules and of each new unit's data: every number its blueprint prints is recomputed, and every listed wrong answer is checked to fall outside the tolerance. `tests/load.js` loads modules without a browser. |
 
 Results when the kit was rebuilt: `check` 74 of 74 byte-identical; `roundtrip` 74 of 74; `qa.js unit7` all pass.
 
@@ -56,6 +57,7 @@ each part. Pages are written with CRLF line endings, as published.
 | `rxn` | `U2.rxn`: equations, balancing, mole ratios | Units 6, 7 |
 | `gas`, `gasbox` | gas arithmetic; the particle box | Unit 7 |
 | `meas` | measurement arithmetic | Unit 1 |
+| `soln` | `U2.soln`: ion table, solubility rules (OpenStax 2e Table 4.1), precipitates and net ionic equations, molarity, dilution, mg/L, a membrane plant's concentration factor, reading solubility tables, answer judging with named slips | Unit 8 (source only: no published page holds it yet, so `check` and `harvest` skip it) |
 | `reader` | reading controller: pagination, book and scroll, simpler language, checks, worked examples, anticipation guide, vocabulary, listen | all readings |
 | `missions` (`missions.tpl.js`) | missions controller; `%%UNIT%%`, `%%CASE_TITLE%%`, `%%CASE_Q%%`, `%%CASE_BLURB%%` come from `unit.json` | all missions |
 

@@ -1,0 +1,147 @@
+/* ===== Unit 8 shared code: the unit's one copy of each data set, with its source.
+   Loaded after the kit's elements.js, chem.js, rxn.js and soln.js. U2.soln does the arithmetic (molarity, dilution, the
+   solubility rules, reading curves, the membrane plant's concentration factor); this file holds only Unit 8's data and the
+   few helpers built on it. Lessons add their models in their own files.
+   U2.U8   WATER, HYDRATION, RADII, DISSOLVE (8.1); COND (8.2); CURVES, NA2SO4, CE2SO43, SUCROSE, O2, o2(T), TCEQ, POND, CO2,
+           HEATPACK (8.3); CUBE, TEA (8.4); KSP, HARD, EDWARDS, HARDCLASS(mg/L) (8.5); SALINE, CUSO4, FLUORIDE, ACIDRULE (8.6);
+           SALT_MINE; CASE (the case file's plant, brine, feed water, pilot runs and gypsum limits), gypsum(T); SRC
+   Units: solubilities in g of anhydrous solute per 100 g of water; concentrations in mg/L or mol/L; conductivity in µS/cm;
+   temperatures in °C; lengths in pm. Every number a page prints is computed from these by U2.soln or quoted from SRC.
+   Values marked unconfirmed in the blueprint (section 14) are not here. ===== */
+(function(){
+const U2=window.U2;
+const S=()=>U2.soln;
+
+/* ---------- sources, cited by key ---------- */
+const SRC={
+  crc:'CRC Handbook of Chemistry and Physics, 91st ed. (2010), "Aqueous Solubility of Inorganic Compounds at Various Temperatures", converted from mass percent',
+  usgs717:'R. C. Wells, Sodium Sulphate: Its Sources and Uses, USGS Bulletin 717 (1923), Table 1',
+  seidell:'A. Seidell, Solubilities of Inorganic and Organic Compounds, 2nd ed. (1919), p. 243, from Koppel (1904)',
+  nbs440:'F. J. Bates and Associates, Polarimetry, Saccharimetry and the Sugars, NBS Circular C440 (1942), Table 134 (Herzfeld)',
+  usgsDO:'U.S. Geological Survey, Dissolved oxygen, Techniques and Methods 9-A6.2 (2020), Table 6.2-2; Benson and Krause (1980, 1984)',
+  tceq:'Texas Surface Water Quality Standards, 30 TAC §307.7(b)(3)(A)(i), Table 3 (effective September 29, 2022)',
+  agrilife:'Texas A&M AgriLife Extension: AquaPlant, "Dissolved Oxygen"; Higginbotham and Sink, "My Fish Are Dying!"',
+  carroll:'Carroll, Slupsky and Mather, J. Phys. Chem. Ref. Data 20, 1201 (1991), Table 4',
+  uwHeat:'University of Washington, Department of Chemistry, lecture demonstration "Supersaturation of Sodium Acetate"',
+  alp:'Alp and Balköse, Sigma Journal of Engineering and Natural Sciences 42(2), 356-365 (2024)',
+  ck12:'CK-12 Introductory Chemistry, section 16.2, "Rate of Dissolving"',
+  nist:'NIST Computational Chemistry Comparison and Benchmark Database (CCCBDB), water',
+  kss:'Kumar, Schmidt and Skinner, J. Chem. Phys. 126, 204107 (2007)',
+  mahler:'Mähler and Persson, Inorg. Chem. 51, 425-438 (2012)',
+  chloride:'Powell, Enderby, Neilson and others, Faraday Discussions (1988), neutron diffraction; Cl-O about 310 to 325 pm in neutron and X-ray studies',
+  shannon:'R. D. Shannon, Acta Cryst. A32, 751-767 (1976), six-coordinate ionic radii',
+  iapws:'IAPWS, Release on the Static Dielectric Constant of Ordinary Water Substance (1997)',
+  nbsEtoh:'National Bureau of Standards, density table for ethanol and water',
+  hem:'J. D. Hem, Study and Interpretation of the Chemical Characteristics of Natural Water, USGS Water-Supply Paper 2254 (1985)',
+  goliad:'USGS gage 08188500, San Antonio River at Goliad, specific conductance, May 2018 to December 2026',
+  teos:'TEOS-10, seawater of salinity 35 at 25 °C',
+  epa1201:'U.S. EPA Method 120.1, conductance',
+  openstax:'OpenStax Chemistry 2e (2019)',
+  edwards:'USGS Scientific Investigations Report 2018-5060, Edwards aquifer samples 2013-2016',
+  wrir:'USGS Water-Resources Investigations Report 02-4045, Table 3',
+  ofr03:'USGS Open-File Report 03-345, southern High Plains wells (2001)',
+  niosh:'NIOSH Manual of Analytical Methods, Method 8308, step 8',
+  illinois:'Illinois Division of Research Safety, acid dilution guidance',
+  mrds:'USGS Mineral Resources Data System, Grand Saline salt mine',
+  tarquin:'A. Tarquin, pilot study at the Kay Bailey Hutchison Desalination Plant, Texas Water Development Board (2011), Table 2.1',
+  macharg:'J. MacHarg, Texas Water Development Board (2011), feed water of July 2010',
+  twdb:'Texas Water Development Board, desalination fact sheets (2024 and 2025)',
+  usbr159:'U.S. Bureau of Reclamation, Desalination and Water Purification Research Report 159',
+  wateq:'Ball and Nordstrom, User\'s Manual for WATEQ4F, USGS Open-File Report 91-183 (1991), Table 1'};
+
+/* ---------- 8.1 water as a solvent ---------- */
+const WATER={OH:95.8,angle:104.5,en:{O:3.44,H:2.20},hbonds:3.4,hbondRange:[3.2,3.6],hbondsIce:4,dielectric:78.4,src:['nist','kss','iapws']};
+/* first layer of water around each ion: distance in pm, number of water molecules */
+const HYDRATION={'Na+':{n:6,toO:243,src:'mahler'},'Cl-':{n:6,toH:[220,230],toO:320,src:'chloride'}};
+const RADII={'Na+':102,'K+':138,'Ca2+':100,'Mg2+':72,'Ba2+':135,'Pb2+':119,'Cu2+':73,'Ag+':115,'F-':133,'Cl-':181,'Br-':196,'I-':220,'O2-':140,src:'shannon'};
+/* sugar and salt at 20 °C (g per 100 g of water), and the volume of two mixed liquids */
+const DISSOLVE={sugar20:203.9,salt20:35.9,ethanolMix:{ethanol:50.0,water:50.0,total:96.5,T:20},src:['nbs440','crc','nbsEtoh']};
+
+/* ---------- 8.2 electrolytes ---------- */
+const COND={
+  pure:0.055, distilled:1, tap:[50,800], rivers:[50,1500],
+  goliad:{median:1160,p10:701,p90:1420,old:777,site:'08188500'},
+  sea:53100,                     /* salinity 35, 25 °C */
+  kclStd:{M:0.0100,uS:1413},      /* EPA 120.1 check standard, 25 °C */
+  at0100:{NaCl:10.7,HCl:39.1},    /* mS/cm, 0.100 M, 25 °C (CRC) */
+  at0010:{CaCl2:2.31,Na2SO4:2.13,NaCl:1.18},  /* mS/cm, 0.010 M, 25 °C (CRC) */
+  aceticIonized:{M:0.10,pct:1.3},
+  vinegarSaline:{vinegar:{pct:5,M:0.83,mS:1.2},saline:{pct:0.5,M:0.086,mS:8.2},T:20},
+  moltenNaCl:{Scm:3.60,T:807},
+  src:['hem','goliad','teos','epa1201','crc','openstax']};
+
+/* ---------- 8.3 solubility curves ---------- */
+const T10=[0,10,20,30,40,50,60,70,80,90,100];
+const curve=(f,name,s,src='crc')=>({f,name,T:T10,s,src});
+const CURVES={
+  KNO3:curve('KNO3','potassium nitrate',[13.6,21.4,31.9,45.6,62.9,84.2,109.2,138.1,170.3,205.8,242.5]),
+  NaNO3:curve('NaNO3','sodium nitrate',[73.0,79.9,87.3,95.3,104.1,113.7,123.7,135.3,147.5,161.1,176.2]),
+  KCl:curve('KCl','potassium chloride',[27.8,30.9,34.0,37.1,40.0,42.9,45.8,48.5,51.2,53.8,56.4]),
+  NaCl:curve('NaCl','sodium chloride',[35.6,35.7,35.9,36.1,36.4,36.7,37.0,37.5,37.9,38.5,39.0]),
+  NH4Cl:curve('NH4Cl','ammonium chloride',[29.7,33.5,37.5,41.6,45.9,50.4,55.0,59.9,65.0,70.4,76.2]),
+  KClO3:curve('KClO3','potassium chlorate',[3.1,4.9,7.2,10.1,13.7,18.0,23.1,29.3,36.8,46.0,57.9]),
+  K2Cr2O7:curve('K2Cr2O7','potassium dichromate',[4.5,7.7,12.2,18.3,26.3,35.7,46.4,58.5,70.9,83.5,95.7]),
+  'Pb(NO3)2':curve('Pb(NO3)2','lead(II) nitrate',[39.8,47.3,55.4,64.1,73.1,82.4,91.9,101.7,111.5,121.3,131.2]),
+  /* the jump between 50 and 60 °C is the trihydrate giving way to the anhydrous salt near 58 °C */
+  NaC2H3O2:curve('NaC2H3O2','sodium acetate',[36.1,40.4,46.6,55.0,66.4,82.1,139.8,145.7,153.2,161.1,169.5])};
+/* sodium sulfate: rises to a peak of about 50 g at 32.4 °C, where Glauber's salt (the decahydrate) gives way to the anhydrous
+   salt, then falls. No value is printed at the transition itself. */
+const NA2SO4={f:'Na2SO4',name:'sodium sulfate',T:[0,10,15,20,25,30,35,40,50,60,70,80,90,100],
+  s:[5.0,9.0,13.2,19.4,28.0,40.0,49.4,48.2,46.8,45.3,44.5,43.7,42.9,42.7],peak:{T:32.4,s:50},transition:32.383,src:'usgs717'};
+/* cerium(III) sulfate 9-hydrate: less soluble as it warms (g Ce2(SO4)3 per 100 g of water). An older source: blueprint, section 14. */
+const CE2SO43={f:'Ce2(SO4)3',name:'cerium(III) sulfate',T:[0,15,21,31.6,45.6,50,60,65],s:[21.0,11.9,9.7,7.2,5.2,4.7,3.9,3.6],src:'seidell'};
+const SUCROSE={f:'C12H22O11',name:'sucrose',T:T10,s:[179.2,190.5,203.9,219.5,238.1,260.4,287.3,320.5,362.1,415.7,487.2],src:'nbs440'};
+/* oxygen in fresh water at 760 mm Hg, mg/L: the USGS table, and the Benson-Krause equation it comes from (0 to 40 °C) */
+const O2={T:[0,5,10,15,20,25,30,35],mgL:[14.62,12.77,11.29,10.08,9.09,8.26,7.56,6.95],src:'usgsDO'};
+function o2(t){const T=t+273.15;return Math.exp(-139.34411+1.575701e5/T-6.642308e7/T**2+1.243800e10/T**3-8.621949e11/T**4)}
+/* TCEQ freshwater dissolved-oxygen criteria, mg/L: 24-hour mean and minimum */
+const TCEQ={exceptional:[6.0,4.0],high:[5.0,3.0],intermediate:[4.0,3.0],limited:[3.0,2.0],minimal:[2.0,1.5],src:'tceq'};
+const POND={stress:3,kills:2,lowest:'right at daylight',src:'agrilife'};
+/* carbon dioxide at 1 atm, g per kg of water */
+const CO2={T:[0,10,20,25,30,40,50,60],gkg:[3.31,2.35,1.74,1.52,1.34,1.07,0.88,0.74],src:'carroll'};
+const HEATPACK={meltsFrom:58,dissolvedAt:79,oneMinute:51.8,max:54.8,src:['uwHeat','alp']};
+
+/* ---------- 8.4 how fast a solid dissolves ---------- */
+const CUBE={edge:1,piece:0.1,unit:'cm'};   /* 1 cm cube cut into 1 mm cubes */
+const TEA={sugar:5,water:100,src:'ck12'};   /* the model drink: 5 g of sugar in 100 g of water, far below saturation */
+
+/* ---------- 8.5 solubility rules and precipitates ---------- */
+const KSP={AgCl:1.6e-10,BaSO4:1.08e-10,PbI2:1.4e-8,CaCO3:8.7e-9,src:'openstax'};  /* Honors box only; no CaSO4 */
+const HARDCLASS=[[60,'soft'],[120,'moderately hard'],[180,'hard'],[Infinity,'very hard']];
+const hardClass=mg=>HARDCLASS.find(([lim])=>mg<=lim)[1];
+const EDWARDS={hardness:306,Ca:103.5,Mg:13.05,src:'edwards'};
+const SCALE={quote:'Hard water forms scale in boilers, water heaters, and pipes',src:'wrir'};
+
+/* ---------- 8.6 molarity and dilution ---------- */
+const SALINE={pct:0.9,gL:9.0,f:'NaCl'};
+const CUSO4={M:0.100,mL:250.0,hydrate:'CuSO4·5H2O',anhydrous:'CuSO4'};
+/* fluoride: the High Plains wells, and the stock solution of the course's lab (221.0 mg NaF in 1.000 L gives 100.0 mg/L F-) */
+const FLUORIDE={wells:48,above:16,limit:4,stock:{mgNaF:221.0,L:1.000},niosh:{gNaF:0.2211,mL:1000,ugPerML:100},
+  standards:[[10.00,100.0],[20.00,100.0],[40.00,100.0]],src:['ofr03','niosh']};
+const ACIDRULE={quote:'Always dilute by adding acid to water and not water to acid.',src:'illinois'};
+const SALT_MINE={topFt:213,bottomMiles:4,since:1931,src:'mrds'};
+
+/* ---------- the case file: scale at the desalination plant ---------- */
+const CASE={
+  plant:{opened:2007,mgd:27.5,membrane:15.0,blend:12.5,wells:16,blendWells:16,recovery:0.80,brineMgd:3.5,src:['twdb','usbr159']},
+  brine:{Na:3412,Cl:6099,Ca:722,SO4:1410,Mg:191,K:78,SiO2:145,TDS:12763,EC:20565,T:26.0,src:'tarquin'},
+  feed:{Ca:147,Mg:38,Na:963.6,K:34,SO4:320,Cl:1600,SiO2:31.2,TDS:3231,src:'macharg'},
+  hemRatio:[0.55,0.75],setPoint:55000,setPointReport:35000,setPointLab:34200,
+  /* the pilot's second stage, as a fraction of the brine recovered */
+  runs:[{r:0.35,result:'7 days with no rise in pressure'},{r:0.48,result:'fouled before the end of the second day'},
+        {r:0.74,result:'pressure held 3 hours, then climbed until shutdown',fedTDS:9600,brineTDS:34200,permeateTDS:850}],
+  antiscalant:[4,20],
+  /* gypsum at 25 °C: sulfate in water saturated with it (Hem 1985), pure and with 2,500 mg/L of sodium plus chloride */
+  hemSO4:{pure:1480,salty:1800},
+  tank:{hot:39,cooled:26},
+  sample:{V1:10.00,V2:250.0,M2:0.001109,fictional:true},
+  src:['tarquin','macharg','hem','wateq']};
+/* gypsum's limit in pure water, g/L of CaSO4, from Hem's 25 °C value and the WATEQ4F fit for log K (Ca and SO4 equal, so the
+   limit goes as the square root of K) */
+const logKgyp=t=>{const T=t+273.15;return 68.2401-3221.51/T-25.0627*Math.log10(T)};
+const logKanh=t=>{const T=t+273.15;return 197.52-8669.8/T-69.835*Math.log10(T)};
+function gypsum(t){return S().mgLtoM(CASE.hemSO4.pure,'SO4')*U2.chem.molarMass('CaSO4').g*Math.sqrt(Math.pow(10,logKgyp(t)-logKgyp(25)))}
+
+U2.U8={SRC,WATER,HYDRATION,RADII,DISSOLVE,COND,CURVES,NA2SO4,CE2SO43,SUCROSE,O2,o2,TCEQ,POND,CO2,HEATPACK,CUBE,TEA,KSP,HARDCLASS,
+  hardClass,EDWARDS,SCALE,SALINE,CUSO4,FLUORIDE,ACIDRULE,SALT_MINE,CASE,logKgyp,logKanh,gypsum};
+})();
