@@ -1,10 +1,12 @@
-turn: orchestrator
+turn: teacher
 step: 01a
-waiting_for: review 01a (report `workshop/reports/01a-deck-6-3-fix.md`, deck md5 cc3e05c2e7a98c2b045094eee889071a)
+waiting_for: the teacher's remarks on the fixed 6.3 deck (md5 cc3e05c2e7a98c2b045094eee889071a) and the word to release brief 02 (final)
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-15, session 01QHCxik, fix round:** the teacher said "Start fix round 01a in a new thread/session." Brief 01a (`workshop/briefs/01a-deck-6-3-fix.md`, constraints adjusted for a separate session: one implementer commit pushed to this branch at the end, status flipped to `turn: orchestrator`) runs in a new cloud session. To continue: `git pull`; when `status.md` says `turn: orchestrator` and `workshop/reports/01a-deck-6-3-fix.md` exists, review it (ORCHESTRATOR "Reviews"), write `reviews/01a-deck-6-3.md`, then send the deck and sheets to the teacher. Until then do not push to the branch.
+**Current, 2026-12-15, session 01QHCxik, review 01a:** fix round 01a delivered by its own cloud session (commit dc6ae62, report `workshop/reports/01a-deck-6-3-fix.md`) and reviewed (`workshop/reviews/01a-deck-6-3.md`, verdict accepted: F1, F2, F3 fixed; 10 of 10 audits re-run here PASS; negative test re-run FAIL (5) on the step 01 build as expected). The deck, contact sheets and zoom sheets go to the teacher. Next: brief 02 (final: blueprint numbers, dark theme, zoom matrix, README, handoff, FINAL.md, plus judgment call 5, the tally kept at frame 5's height on s15 f6 and s17 f5), written only on the teacher's confirmation.
+
+**Before, 2026-12-15, session 01QHCxik, fix round:** the teacher said "Start fix round 01a in a new thread/session." Brief 01a (`workshop/briefs/01a-deck-6-3-fix.md`, constraints adjusted for a separate session: one implementer commit pushed to this branch at the end, status flipped to `turn: orchestrator`) runs in a new cloud session. To continue: `git pull`; when `status.md` says `turn: orchestrator` and `workshop/reports/01a-deck-6-3-fix.md` exists, review it (ORCHESTRATOR "Reviews"), write `reviews/01a-deck-6-3.md`, then send the deck and sheets to the teacher. Until then do not push to the branch.
 
 **Before, 2026-12-15, session 01QHCxik, review 01:** step 01 delivered (report `workshop/reports/01-deck-6-3.md`) and reviewed (`workshop/reviews/01-deck-6-3.md`, verdict fix round 01a: F1 slide 19's you-do rows touch across lines, F2 slides 15 and 17 draw their equation twice, F3 slide 9's notes). The deck (md5 ace61a76c052a5e55d7ea2fddc95b3b0) and the implementer's files are committed with the review. Brief 01a was written and held for the teacher's go.
 
