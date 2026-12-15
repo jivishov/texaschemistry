@@ -1,10 +1,12 @@
-turn: teacher
-step: 00
-waiting_for: the teacher's confirmation of `workshop/plan/6-3.md` (revision 2) and its judgment calls 1 to 16 (plan section 6), or remarks on them
+turn: implementer
+step: 01
+waiting_for: the implementer's report `workshop/reports/01-deck-6-3.md` (brief 01, in-session agent, extra-high effort)
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-15, session 01QHCxik:** workshop unit 6, lesson 6.3 (in-session, lean; base `main` f006f54; branch `claude/blissful-feynman-5frtxo`, ASSIGNMENT judgment call 1). Step 00 is done: ASSIGNMENT.md, `lessons/6-3.md`, `plan/6-3.md` revision 2 (revision 1 plus the fidelity review the teacher asked for, plan section 6 "Revision 2"). The 6.2 workshop's briefs, reports, reviews and plan were removed from `workshop/` (kept in the history at f006f54); `lessons/` and `FINAL.md` (6.2's) stay. The nine registered decks rebuild byte-identical (ASSIGNMENT "Kit state").
+**Current, 2026-12-15, session 01QHCxik, later:** the teacher confirmed plan revision 2 ("Confirm"). Brief 01 (`workshop/briefs/01-deck-6-3.md`) is out; the implementer runs it in session at extra-high effort, scratch `/tmp/claude-0/s/374342395791/scratchpad/impl01` (its `progress.md` holds its state). To continue in a new session: if `workshop/reports/01-deck-6-3.md` exists, review it (ORCHESTRATOR "Reviews", brief 01's Verify list) and write `reviews/01-deck-6-3.md`; otherwise spawn the implementer (Opus 5.5, extra-high) with brief 01; it continues from the lesson parts already written and its progress note if they survive (a new session's scratch path replaces the brief's).
+
+**Earlier, 2026-12-15, session 01QHCxik:** workshop unit 6, lesson 6.3 (in-session, lean; base `main` f006f54; branch `claude/blissful-feynman-5frtxo`, ASSIGNMENT judgment call 1). Step 00 is done: ASSIGNMENT.md, `lessons/6-3.md`, `plan/6-3.md` revision 2 (revision 1 plus the fidelity review the teacher asked for, plan section 6 "Revision 2"). The 6.2 workshop's briefs, reports, reviews and plan were removed from `workshop/` (kept in the history at f006f54); `lessons/` and `FINAL.md` (6.2's) stay. The nine registered decks rebuild byte-identical (ASSIGNMENT "Kit state").
 
 To continue in a new session:
 1. `git pull` on `claude/blissful-feynman-5frtxo`. Read ASSIGNMENT.md, the plan and the log's last lines.
