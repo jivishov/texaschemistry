@@ -1,0 +1,888 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-ppt" viewBox="0 0 120 100"><path d="M38 38h44v42a6 6 0 0 1-6 6H44a6 6 0 0 1-6-6Z" class="f-water"/><path d="M34 12v68a8 8 0 0 0 8 8h36a8 8 0 0 0 8-8V12" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round"/><g class="f-white k-ink" stroke-width="2.5"><circle cx="46" cy="80" r="5"/><circle cx="56" cy="81" r="5"/><circle cx="66" cy="80" r="5"/><circle cx="75" cy="81" r="5"/><circle cx="51" cy="72" r="5"/><circle cx="61" cy="72" r="5"/><circle cx="70" cy="72" r="5"/></g><path d="M14 10c0 8 8 10 8 18M106 10c0 8-8 10-8 18" fill="none" class="k-ink" stroke-width="3" stroke-linecap="round"/><path d="M17 24l5 6 5-6M93 24l5 6 5-6" fill="none" class="k-ink" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-acid" viewBox="0 0 120 100"><circle cx="38" cy="62" r="32" class="f-card2 k-ink" stroke-width="3"/><path d="M62 40c6-6 10-10 16-12" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round"/><path d="M71 23l8 5-6 7" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><text x="98" y="40" text-anchor="middle" font-size="34" font-weight="700" class="f-ink">H⁺</text></symbol>
+<symbol id="ic-base" viewBox="0 0 120 100"><text x="22" y="40" text-anchor="middle" font-size="34" font-weight="700" class="f-ink">H⁺</text><path d="M42 30c8 2 14 6 18 12" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round"/><path d="M52 43l8 1 0-8" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="62" r="32" class="f-card2 k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-ab" viewBox="0 0 120 100"><circle cx="22" cy="74" r="20" class="f-card2 k-ink" stroke-width="3"/><circle cx="98" cy="74" r="20" class="f-card2 k-ink" stroke-width="3"/><text x="60" y="38" text-anchor="middle" font-size="34" font-weight="700" class="f-ink">H⁺</text><path d="M24 50c2-12 8-20 14-24" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round"/><path d="M31 25l8 0 0 8" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 28c6 4 12 12 14 22" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round"/><path d="M92 46l6 5 5-7" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-salt" viewBox="0 0 120 100"><circle cx="36" cy="27" r="22" class="f-cat k-ink" stroke-width="3"/><text x="36" y="39" text-anchor="middle" font-size="34" font-weight="700" class="f-on">+</text><circle cx="36" cy="73" r="22" class="f-an k-ink" stroke-width="3"/><text x="36" y="85" text-anchor="middle" font-size="34" font-weight="700" class="f-on">−</text><circle cx="84" cy="27" r="22" class="f-an k-ink" stroke-width="3"/><text x="84" y="39" text-anchor="middle" font-size="34" font-weight="700" class="f-on">−</text><circle cx="84" cy="73" r="22" class="f-cat k-ink" stroke-width="3"/><text x="84" y="85" text-anchor="middle" font-size="34" font-weight="700" class="f-on">+</text></symbol>
+<symbol id="ic-oxn" viewBox="0 0 120 100"><rect x="30" y="0" width="60" height="44" rx="12" class="f-card k-line" stroke-width="3"/><text x="60.0" y="34.24" text-anchor="middle" font-size="34" font-weight="700" class="f-ink">+2</text><circle cx="60" cy="72" r="27" class="f-copper k-ink" stroke-width="3"/><text x="60" y="83.9" text-anchor="middle" font-size="34" font-weight="700" class="f-ink">Cu</text></symbol>
+<symbol id="ic-oxred" viewBox="0 0 120 100"><circle cx="28" cy="78" r="20" class="f-card2 k-ink" stroke-width="3"/><circle cx="92" cy="78" r="20" class="f-card2 k-ink" stroke-width="3"/><rect x="2" y="0" width="52" height="44" rx="12" class="f-card k-ink" stroke-width="3"/><text x="28.0" y="34.24" text-anchor="middle" font-size="34" font-weight="700" class="f-ink">e⁻</text><rect x="66" y="0" width="52" height="44" rx="12" class="f-card k-ink" stroke-width="3"/><text x="92.0" y="34.24" text-anchor="middle" font-size="34" font-weight="700" class="f-ink">e⁻</text><path d="M28 56V48" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round"/><path d="M22 52l6-6 6 6" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 48v8" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round"/><path d="M86 52l6 6 6-6" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-redox" viewBox="0 0 120 100"><circle cx="20" cy="76" r="19" class="f-copper k-ink" stroke-width="3"/><circle cx="100" cy="76" r="19" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="0" width="52" height="44" rx="12" class="f-card k-ink" stroke-width="3"/><text x="60.0" y="34.24" text-anchor="middle" font-size="34" font-weight="700" class="f-ink">e⁻</text><path d="M24 54c2-12 6-18 10-22" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round"/><path d="M28 30l7 1-1 8" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 32c4 6 8 12 10 22" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round"/><path d="M92 52l6 4 4-7" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-classify" viewBox="0 0 120 100"><g fill="none" class="k-ink" stroke-width="3"><path d="M8 30v50a5 5 0 0 0 5 5h18a5 5 0 0 0 5-5V30M46 30v50a5 5 0 0 0 5 5h18a5 5 0 0 0 5-5V30M84 30v50a5 5 0 0 0 5 5h18a5 5 0 0 0 5-5V30"/></g><path d="M10 52h24v28a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3Z" class="f-water"/><path d="M48 52h24v28a3 3 0 0 1-3 3H51a3 3 0 0 1-3-3Z" class="f-card2"/><path d="M86 52h24v28a3 3 0 0 1-3 3H89a3 3 0 0 1-3-3Z" class="f-card2"/><rect x="19" y="6" width="6" height="40" rx="3" class="f-copper k-ink" stroke-width="1.5"/><g class="f-white k-ink" stroke-width="2"><circle cx="56" cy="78" r="4"/><circle cx="64" cy="78" r="4"/><circle cx="60" cy="71" r="4"/></g><g fill="none" class="k-ink" stroke-width="2"><circle cx="94" cy="66" r="4"/><circle cx="102" cy="58" r="3"/><circle cx="97" cy="46" r="3"/></g></symbol>
+<symbol id="ic-sorter" viewBox="0 0 120 100"><g class="f-card2 k-ink" stroke-width="3"><rect x="6" y="10" width="80" height="18" rx="5"/><rect x="6" y="40" width="80" height="18" rx="5"/><rect x="6" y="70" width="80" height="18" rx="5"/></g><path d="M96 49l12 0M96 79l12 0" fill="none" class="k-ink" stroke-width="3.5" stroke-linecap="round"/><path d="M95 19l6 6 10-12" fill="none" class="k-okm" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Acid-base, precipitation and redox reactions" data-sec="Lesson 6.3" data-ref="Reading §6.3">
+  <h2>Acid-base, precipitation and redox reactions</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>How can you tell what moves between the reactants in a reaction?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Order.</b> Unit 6's third deck. The blueprint's order: 6.1 taught how to read, write and balance an equation; 6.2 sorted reactions by the pattern of their formulas; 6.3 sorts them a second way, by what moves between the reactants; 6.4 uses balanced equations to find amounts. <b>Driving question.</b> The reading's short form is on the slides. The blueprint's long form, with the phenomenon: "Three beakers on a bench: gray crystals grow on a copper wire in silver nitrate solution, which turns blue; mixing silver nitrate and sodium chloride solutions makes a cloudy white solid at once; baking soda in vinegar fizzes." Slide 3 shows the three beakers; the exit ticket (slide 24) answers the question for each beaker. <b>Periods.</b> Two periods. Period 1 (slides 1 to 13): what moves in each beaker, precipitation and acid-base reactions, and the oxidation-number rules (objectives 6.3.1 and 6.3.2). Period 2 (slides 14 to 26): redox in beaker 1, Unit 3's halogen reaction, redox all around, telling the three kinds apart, the I do, we do, you do, the checkpoints and the exit ticket (objective 6.3.3). <b>Safety for the whole deck</b> (the readings' lines in full): the 6.3 reading: "Wear eye protection. Silver nitrate stains skin dark brown for days, so wear gloves and wash any spill at once. Sodium hydroxide is corrosive, even when dilute." "Burning magnesium is a teacher demonstration only. Its light can harm the eyes. Zinc and hydrochloric acid make hydrogen gas: no flames nearby, and wear eye protection." Baking soda and vinegar (the 6.1 reading): "wear eye protection. Vinegar stings the eyes. In a capped container the gas builds pressure, so use only a small amount of baking soda, and never seal a glass bottle." Fuels (the 6.2 reading): "Fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow." Chlorine water and potassium bromide (Unit 3): "In class, these reactions are shown by video only." (the badge "Simulation only."). Lithium hydroxide (the case file): "Lithium hydroxide is corrosive, and nothing in the case is done in class." Sodium burning in chlorine is not a class activity. Bare equations with no safety line carry no badge. <b>Models.</b> The 3D scenes are models: real reactions involve vastly more particles, and the motion is schematic, not the mechanism. Ions are drawn the size of their atoms; the water around dissolved ions is not shown. Four scenes are drawn smaller to fit the screen (silver nitrate and sodium chloride 0.52, copper and silver ions 0.68, chlorine and potassium bromide 0.48, burning magnesium 0.79 px per pm; baking soda and vinegar is drawn at the deck's 0.968 (its hydrogen spheres 60 px across)): sizes compare within one scene, not between scenes. <b>What moves is marked.</b> The e⁻ chips and the H⁺ label mark what moves, not its size, and they are not free electrons in the water. They are drawn large on purpose. The badges of two scenes switch one key before the reading's labels: Cu²⁺ appears as the two e⁻ chips leave the copper atom (slide 15), and the acetate's "−" appears as the H⁺ label leaves the acid (slide 9). <b>Honors.</b> The reading's Honors box (net ionic equations, spectator ions) is in the notes of slides 7, 8 and 15 only: never on screen, never assessed. <b>Sources.</b> OpenStax Chemistry 2e 4.2 (the oxidation-number rules) and 17.1 Figure 17.2 (copper in silver nitrate); CK-12 Introductory Chemistry Chapter 11; RSC Education on halogen displacement; NIST CCCBDB and PubChem for the shapes (the reading's MOLS sources); Cordero 2008 for the atom sizes. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="What moved?" data-sec="Hook" data-ref="Reading §6.3 opener">
+  <h2>What moved?</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="movers" aria-label="Kids with the letters A to I on their shirts: A passes a ball to B; C and D, from two tables, sit down together while E and F stay standing; G gives one coin each to H and I."></div>
+    <div class="stack card band">
+      <p class="line" id="s02-l0">A has a ball. B's hands are empty.</p>
+      <p class="line" id="s02-l1" data-label="pass">A passes the ball to B. One small thing moved.</p>
+      <p class="line" id="s02-l2" data-label="predict">C and E share one table. D and F share another. C and D are friends. What could happen?</p>
+      <p class="line" id="s02-l3" data-label="answer">C and D meet and sit down together. E and F stay standing.</p>
+      <p class="line" id="s02-l4" data-label="predict">G has two coins. H and I have none. Watch: who gives, and who gets?</p>
+      <p class="line" id="s02-l5" data-label="answer">G gives one coin to H and one to I.</p>
+      <p class="line" id="s02-l6" data-label="the thread">To know what happened, watch what moved.</p>
+    </div>
+  </div>
+  <aside class="notes">No chemistry yet and no numbers. Each move is one beaker's (plan call 1): the ball is H⁺ (one small thing passes), the pair is two ions that meet and drop out as a solid while the others stay dissolved, the coins are electrons (one gives two, two take one each, as one Cu atom gives to two Ag⁺ ions). Collect hands on both predictions; do not judge. Slide 6 says the three moves match the three beakers. Do not map the coin counts to oxidation numbers: losing an electron makes the number go up (slide 15). Say "use a lunch trade" and it becomes trading at a lunch table.</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:ball/start",t:0.25,note:"A has a ball. B's hands are empty. Nothing has moved yet."},
+    {show:"s02-l1",hide:"s02-l0",stage:"s02-sim:ball/pass",t:0.25,note:"A passes the ball to B. One small thing moved from one kid to another."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:pair/start",t:0.5,note:"Prediction: C and E share one table, D and F another; C and D are friends. What could happen? Hands up for each idea. Count; do not judge."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:pair/sit",t:0.25,note:"C and D meet and sit down together. E and F stay standing. Two met and dropped out of the crowd; the others did not change."},
+    {show:"s02-l4",hide:"s02-l3",stage:"s02-sim:coins/start",t:0.5,note:"Prediction: G has two coins; H and I have none. Who gives, and who gets? Students write a guess."},
+    {show:"s02-l5",hide:"s02-l4",stage:"s02-sim:coins/give",t:0.25,note:"G gives one coin to H and one to I. One gives two; two take one each."},
+    {show:"s02-l6",hide:"s02-l5",stage:"s02-sim:all",t:0.5,note:"The thread line. Students write it at the top of the page: to know what happened, watch what moved. The chips name the three moves: a ball, a pair sits, coins."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Three beakers" data-sec="Launch" data-ref="Reading §6.3 opener">
+  <h2>Three beakers</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="beakers" aria-label="Three beakers: a copper wire in clear silver nitrate solution that grows gray crystals as the liquid turns blue; two clear solutions that turn cloudy white when mixed; baking soda in vinegar that fizzes."></div>
+    <div class="stack card band" id="s03-band">
+      <p class="line" id="s03-l0">Beaker 1: copper wire in clear silver nitrate. Predict: what will change?</p>
+      <p class="line" id="s03-l1" data-label="beaker 1 later">Shiny gray crystals grow on the wire. The liquid slowly turns blue.</p>
+      <p class="line" id="s03-l2" data-label="beaker 2">Beaker 2: two clear solutions. Predict: what happens when they mix?</p>
+      <p class="line" id="s03-l3" data-label="beaker 2 mixed">A cloudy white solid forms at once.</p>
+      <p class="line" id="s03-l4" data-label="beaker 3">Beaker 3: baking soda and vinegar. Predict: what will you see?</p>
+      <p class="line" id="s03-l5" data-label="beaker 3 later">It fizzes. A colorless gas escapes.</p>
+      <p class="line" id="s03-l6" data-label="all three">All three are reactions. Each works a different way.</p>
+    </div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>How can you tell what moves between the reactants in a reaction?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think <span class="gap"></span> moves in beaker <span class="gapk"><span class="gap"></span>,</span> because <span class="gapk"><span class="gap"></span>.</span></li></ol><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener: three beakers on a bench, three kinds of change (crystals on a wire, a cloudy solid, bubbles). Each drawing carries its status badge: silver nitrate on beakers 1 and 2, the class activity on beaker 3. Beaker 1 takes about an hour in class. Safety (reading): "Wear eye protection. Silver nitrate stains skin dark brown for days, so wear gloves and wash any spill at once." Safety (the 6.1 reading): "wear eye protection. Vinegar stings the eyes. In a capped container the gas builds pressure, so use only a small amount of baking soda, and never seal a glass bottle." Collect two answers to the starter; do not correct. Listen for "all three are the same" and "bubbles mean electrons" (the reading's Before you read). The answers come on slides 6 to 9 and 15; the exit ticket (slide 24) answers the driving question for each beaker.</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:b1/start",focus:"s03-sim",t:0.25,note:"Beaker 1: a copper wire in clear silver nitrate solution. Predict: what will change? Hands up for ideas. The badge: Safety (reading): \"Wear eye protection. Silver nitrate stains skin dark brown for days, so wear gloves and wash any spill at once.\""},
+    {show:"s03-l1",hide:"s03-l0",stage:"s03-sim:b1/after",t:0.25,note:"About an hour later: shiny gray crystals grow on the wire, and the liquid slowly turns blue."},
+    {show:"s03-l2",hide:"s03-l1",stage:"s03-sim:b2/start",t:0.25,note:"Beaker 2: two clear solutions, silver nitrate and sodium chloride. Predict: what happens when they mix? The silver nitrate badge again."},
+    {show:"s03-l3",hide:"s03-l2",stage:"s03-sim:b2/after",t:0.25,note:"A cloudy white solid forms at once."},
+    {show:"s03-l4",hide:"s03-l3",stage:"s03-sim:b3/start",t:0.25,note:"Beaker 3: baking soda, a white powder, and vinegar. Predict: what will you see? The badge: a class activity, with eye protection. Safety (the 6.1 reading): \"wear eye protection. Vinegar stings the eyes. In a capped container the gas builds pressure, so use only a small amount of baking soda, and never seal a glass bottle.\""},
+    {show:"s03-l5",hide:"s03-l4",stage:"s03-sim:b3/after",t:0.25,note:"It fizzes: a colorless gas escapes."},
+    {show:"s03-l6",hide:"s03-l5",t:0.5,note:"All three are reactions, and each works a different way. Ask: what could be moving in each beaker?"},
+    {show:"s03-dq",hide:["s03-sim", "s03-band"],t:0.5,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1,note:"Sixty seconds with the starter. Collect two answers; do not correct. Listen for \"all three are the same\" and \"bubbles mean electrons\"."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §6.3 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="card prompt"><p>A = 1 finger, B = 2, C = 3.</p></div>
+    <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Two clear solutions mix, and a white solid appears. What is the solid?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>A new substance</span></li><li class="opt"><b>B</b><span>A reactant coming back out</span></li><li class="opt"><b>C</b><span>Nothing new: it only looks cloudy</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">In beaker 1, what happens to the copper atoms?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>They gain electrons.</span></li><li class="opt"><b>B</b><span>They stay the same.</span></li><li class="opt"><b>C</b><span>They lose electrons.</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Baking soda fizzes in vinegar. What moves between the reactants?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Electrons</span></li><li class="opt"><b>B</b><span>A hydrogen ion, H<sup>+</sup></span></li><li class="opt"><b>C</b><span>Nothing moves</span></li></ol></div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers. The questions come from the reading's "Before you read" statements (a solid from two solutions, copper in silver nitrate, baking soda and vinegar); the other two (bubbles and redox; oxygen always −2) come back on slides 9 and 11.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.75,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"it is just a reactant coming out\", the blueprint's misconception."},
+    {show:"s04-q2",hide:"s04-q1",t:0.5,note:"Count hands. Listen for \"the copper atoms gain electrons\", the blueprint's misconception."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. Listen for \"bubbles mean electrons\". Keep the counts for slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §6.3 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>6.3.1</b>spot precipitation and acid-base reactions from what I see and the equations.</li>
+        <li><b>6.3.2</b>find oxidation numbers by the rules, in order.</li>
+        <li><b>6.3.3</b>name what is oxidized and reduced, and tell the three kinds apart.</li></ul></div>
+      <div class="words" id="s05-wa" data-label="words 1 to 4">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: a beaker with a white solid settling at the bottom, two solutions poured in"><use href="#ic-ppt"/></svg><p class="t">precipitate <span class="es">(precipitado)</span> and precipitation reaction <span class="es">(reacción de precipitación)</span></p><p class="m">a solid that forms when two solutions mix; the reaction that makes one</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: a particle giving away an H⁺"><use href="#ic-acid"/></svg><p class="t">acid <span class="es">(ácido)</span></p><p class="m">gives hydrogen ions, H<sup>+</sup>, to another substance</p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: an H⁺ moving to another particle"><use href="#ic-base"/></svg><p class="t">base <span class="es">(base)</span></p><p class="m">takes H<sup>+</sup> from an acid; many give OH<sup>−</sup> ions</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: an H⁺ passing from one particle to another"><use href="#ic-ab"/></svg><p class="t">acid-base reaction <span class="es">(reacción ácido-base)</span></p><p class="m">an acid passes H<sup>+</sup> to a base</p></div>
+      </div>
+      <div class="words" id="s05-wb" data-label="words 5 to 8">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: a grid of cations and anions"><use href="#ic-salt"/></svg><p class="t">salt <span class="es">(sal)</span></p><p class="m">an ionic compound made in an acid-base reaction</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: a chip +2 above a copper atom"><use href="#ic-oxn"/></svg><p class="t">oxidation number <span class="es">(número de oxidación)</span></p><p class="m">a number for each atom, sign first, that tracks electrons</p></div>
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: an e⁻ chip leaving one atom, its arrow up, and an e⁻ chip reaching another, its arrow down"><use href="#ic-oxred"/></svg><p class="t">oxidation <span class="es">(oxidación)</span> and reduction <span class="es">(reducción)</span></p><p class="m">loss of electrons, the number goes up; gain of electrons, the number goes down</p></div>
+        <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: an e⁻ chip moving from a copper atom to another atom"><use href="#ic-redox"/></svg><p class="t">oxidation-reduction reaction <span class="es">(reacción de oxidación-reducción (redox))</span></p><p class="m">electrons move: one atom is oxidized, another is reduced</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-n">#</i>particles (number)</span><span><i class="i-cat">+</i>cation</span><span><i class="i-an">−</i>anion</span><span><i class="i-atom">O</i>atom (CPK color = element)</span><span><i class="i-ox">+2</i>oxidation number (not a real charge)</span><span><i class="i-el">e⁻</i>electron</span></div>
+  </div>
+  <aside class="notes">Unit 6 color code (six entries in 6.3, call 9): particles violet (yellow in the dark theme) (coefficients and atom counts); cation red with +, anion blue with −; atoms in CPK colors with the symbol on every sphere; oxidation numbers are neutral chips, sign first, never red or blue (a charge badge is a real charge, an oxidation number is bookkeeping); an "e⁻" chip marks an electron that moves. Kinds of reaction are named in words, never by a color. The gray dashed badges are status and safety notes. Spanish cognates from the unit glossary (part 3); precipitate shares a card with precipitation reaction, and oxidation with reduction (call 14).</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.5,note:"Read the three targets. Students copy 6.3.1 to 6.3.3. They rate themselves on slide 25."},
+    {show:"s05-wa",hide:"s05-ican",t:0.75,note:"Choral reading: English term, then the Spanish cognate. Precipitate: a solid from two solutions. An acid gives H⁺ (read \"H plus, a hydrogen ion\"); a base takes it."},
+    {show:"s05-wb",hide:"s05-wa",t:0.75,note:"The next four words. A salt comes from an acid-base reaction. An oxidation number is read sign first: \"+2\" is \"plus two\". Oxidation is loss of electrons, reduction is gain; redox is the short name."},
+    {show:"s05-leg",t:0.5,note:"Color code: particles violet (yellow in the dark theme); cation red with +, anion blue with −; atoms in CPK colors. New in 6.3: the neutral chip \"+2\" is an oxidation number, not a real charge; the \"e⁻\" chip is an electron that moves."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Three things can move" data-sec="What moves" data-ref="Reading §6.3.1">
+  <h2>Three things can move</h2>
+  <div class="body">
+    <div class="pcover" id="s06-cv" data-label="three moves"><div class="card prompt" id="s06-c0" data-label="the friends"><p class="big">The friends showed three moves. Reactions have the same three.</p></div><div class="card rule reg threec" id="s06-rc" data-label="rule"><p class="tag">Three things that can move</p><ol class="steps three"><li>An H<sup>+</sup> ion: an acid-base reaction (beaker 3).</li><li>Ions that meet and form a solid: a precipitation reaction (beaker 2).</li><li>Electrons: a redox reaction (beaker 1).</li></ol></div></div>
+    <div class="sim" id="s06-sim" data-sim="beakers" aria-label="The three beakers after their reactions, labeled Beaker 1 to Beaker 3; one press adds what moves in each; then beaker 1 at the start and an hour later."></div>
+    <div class="pcover" id="s06-cv2" data-label="a second way"><div class="card prompt" id="s06-c1" data-label="a second way"><p class="big">Lesson 6.2 sorted reactions by the pattern of their formulas. Now we ask what moves between the reactants.</p></div></div>
+    <div class="sidecol col acc" id="s06-side">
+      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Beaker 1, an hour later: what shows a reaction happened?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s06-a" data-ok="0" data-fb="Placing the wire is not evidence."><b>A</b><span>The wire was placed in the liquid.</span></li><li class="opt" id="s06-b" data-ok="0" data-fb="That is the starting state."><b>B</b><span>The solution was clear at the start.</span></li><li class="opt" id="s06-c" data-ok="1" data-fb="Right. The gray crystals are silver. The blue comes from Cu²⁺ ions."><b>C</b><span>New substances: a gray solid and a blue color.</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">C. New substances.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's box "Three things that can move" (§6.3.1), word for word on the rule card. The hook's ball, pair and coins (slide 2) map to H⁺, ions and electrons: the ball is a hydrogen ion passed from one particle to another (beaker 3), the pair is two ions that meet and drop out as a solid (beaker 2), the coins are electrons (beaker 1). The item bank's r1 (a solid from two solutions is evidence of precipitation) is the beaker 2 label. The reading's own line "This lesson sorts them a second way" becomes the card on frame 7 (its opening is a banned one on screen). The check is u63-s1. The beakers carry their status badges on the canvas (silver nitrate for beakers 1 and 2, the class activity for beaker 3); the check's two frames show beaker 1 again without one, as its badge was on this slide already. Safety (reading): "Wear eye protection. Silver nitrate stains skin dark brown for days, so wear gloves and wash any spill at once."</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-c0", "s06-cv"],t:0.25,note:"The friends in the hook showed three moves: a ball passed, a pair sat down, coins given. Reactions have the same three moves."},
+    {show:"s06-rc",hide:"s06-c0",t:1,note:"The rule first, the reading's box: three things that can move. Read each line. A hydrogen ion: acid-base (beaker 3). Ions that meet and form a solid: precipitation (beaker 2). Electrons: oxidation-reduction (beaker 1). Students copy it."},
+    {show:"s06-sim",hide:"s06-cv",stage:"s06-sim:all",focus:"s06-sim",t:0.25,note:"The three beakers after their reactions. Ask: which move matches which beaker? The badges: silver nitrate on beakers 1 and 2; a class activity on beaker 3."},
+    {stage:"s06-sim:all/b3",label:"beaker 3",t:0.25,note:"Beaker 3: H⁺ moves, acid-base. The ball of the hook."},
+    {stage:"s06-sim:all/b2",label:"beaker 2",t:0.25,note:"Beaker 2: ions meet, a solid forms: precipitation. The pair that sat down."},
+    {stage:"s06-sim:all/b1",label:"beaker 1",t:0.25,note:"Beaker 1: electrons move, redox. The coins."},
+    {show:["s06-c1", "s06-cv2"],hide:"s06-sim",t:0.5,note:"Lesson 6.2 sorted reactions by the pattern of their formulas. Lesson 6.3 sorts them a second way: by what moves between the reactants."},
+    {show:["s06-check", "s06-sim", "s06-side"],hide:"s06-cv2",stage:"s06-sim:s1/subject",t:1,note:"Hands up for A, B or C. Beaker 1 at the start and an hour later; nothing else is labeled."},
+    {show:"s06-ans",stage:"s06-sim:s1/answer",cls:{"s06-c": "right", "s06-check": "done"},t:0.5,note:"C is right: new substances form: the gray crystals are silver, and the blue comes from Cu²⁺ ions. A (the wire was placed in the liquid): placing the wire is not evidence. B (the solution was clear at the start): that is the starting state."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="Precipitation reactions" data-sec="What moves" data-ref="Reading §6.3.1">
+  <h2>Precipitation reactions</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="rxnScenes" aria-label="Silver, nitrate, sodium and chloride ions in 3D; the ions trade partners and solid silver chloride forms beside sodium and nitrate ions."></div>
+    <div class="sim over" id="s07-ox" data-sim="oxNum" aria-label="The equation of calcium chloride and sodium carbonate solutions, then its (s) outlined and labeled solid."></div>
+    <div class="ptrow rows b5" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s07-p0" data-label="start">Two compounds in water, AgNO<sub>3</sub> and NaCl, as four kinds of ions.</p>
+      <p class="caprow" id="s07-p1" data-label="predict">The solutions mix. Which two ions will meet?</p>
+      <p class="caprow" id="s07-p2" data-label="break">No bonds break. The ions already move freely.</p>
+      <p class="caprow" id="s07-p3" data-label="move">The ions trade partners. Ag<sup>+</sup> meets Cl<sup>−</sup>.</p>
+      <p class="caprow" id="s07-p4" data-label="form">Ag<sup>+</sup> and Cl<sup>−</sup> form solid AgCl. Na<sup>+</sup> and NO<sub>3</sub><sup>−</sup> stay dissolved.</p>
+    </div>
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl">Ions are drawn the size of their atoms. The water around them is not shown.</p></div>
+    <div class="srow"><p class="sbadge" id="s07-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Silver nitrate stains skin: gloves and eye protection.</p></div>
+    <div class="srow"><p class="simcap" id="s07-cap" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="ptrow rows c4" id="s07-rowc" data-label="caption">
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl">Ions are drawn the size of their atoms. The water around them is not shown.</p></div>
+    <div class="srow"><p class="sbadge" id="s07-bdc" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Silver nitrate stains skin: gloves and eye protection.</p></div>
+    <div class="srow"><p class="simcap" id="s07-capc" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="sidecol col acc" id="s07-side">
+      <div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p>A solid that forms from two solutions is a precipitate. The equation marks it (s).</p></div>
+      <div class="card" id="s07-c1" data-label="double replacement"><p class="tag">Double replacement</p><p>Each precipitation reaction in this unit is a double replacement. The ions trade partners.</p></div>
+      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q"><span class="nw eql">CaCl<sub>2</sub>(aq) + Na<sub>2</sub>CO<sub>3</sub>(aq) →</span> <span class="nw eqr">CaCO<sub>3</sub>(s) + 2NaCl(aq).</span> A white solid forms. What is it?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s07-a" data-ok="1" data-fb="Right. CaCO₃ is marked (s)."><b>A</b><span>CaCO<sub>3</sub>, calcium carbonate</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="NaCl is marked (aq). It stays dissolved."><b>B</b><span>NaCl, sodium chloride</span></li><li class="opt" id="s07-c" data-ok="0" data-fb="Na₂CO₃ is a reactant, dissolved at the start."><b>C</b><span>Na<sub>2</sub>CO<sub>3</sub>, sodium carbonate</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">A. It is marked (s). Ca<sup>2+</sup> and CO<sub>3</sub><sup>2−</sup> form it.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="card" id="s07-c2" data-label="chalk"><p class="tag">Chalk</p><p>Calcium carbonate is the mineral in chalk. Not every pair of solutions makes a solid. For now, use what you see or the (s).</p></div>
+    </div>
+  </div>
+  <aside class="notes">The reading's scene silver (§6.3.1): AgNO₃ + NaCl → AgCl + NaNO₃, the AgCl pair at the reading's 277 pm. Scale note: drawn smaller to fit; sizes compare within this scene. (0.52 px per pm, smaller than slide 9's 0.968). Safety (reading): "Wear eye protection. Silver nitrate stains skin dark brown for days, so wear gloves and wash any spill at once." The item bank's r2 (the precipitate in AgNO₃ + NaCl is AgCl) is the form caption. Honors (notes only, never on screen, never assessed): Na⁺ and NO₃⁻ are spectator ions; the net ionic equation is Ag⁺(aq) + Cl⁻(aq) → AgCl(s). The misconception "a solid is just a reactant coming out of solution": AgCl is new; its ions came from two solutions. The reading: "Unit 8 gives rules for which compounds dissolve." The check is u63-s2; its equation has no safety line in the reading, so it carries no badge.</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-p0", "s07-sim", "s07-row"],stage:"s07-sim:silver/start",focus:"s07-sim",t:0.25,note:"Silver nitrate and sodium chloride in water, as four kinds of ions: Ag⁺, NO₃⁻, Na⁺ and Cl⁻. Scale note: drawn smaller to fit; sizes compare within this scene. The badge: silver nitrate stains skin; gloves and eye protection. Safety (reading): \"Wear eye protection. Silver nitrate stains skin dark brown for days, so wear gloves and wash any spill at once.\""},
+    {show:"s07-p1",hide:"s07-p0",t:0.5,note:"Prediction: the solutions mix. Which two ions will meet? Students write a guess. Listen for \"nothing, they are both clear\"."},
+    {show:["s07-p2"],hide:"s07-p1",stage:"s07-sim:silver/break",t:0.25,note:"No bonds break: the ions already move freely in the water."},
+    {show:["s07-p3"],hide:"s07-p2",stage:"s07-sim:silver/move",t:0.25,note:"The ions trade partners: Ag⁺ meets Cl⁻."},
+    {show:["s07-p4"],hide:"s07-p3",stage:"s07-sim:silver/form",t:0.25,note:"Ag⁺ and Cl⁻ form solid silver chloride, AgCl: the cloudy white solid of beaker 2. Na⁺ and NO₃⁻ stay dissolved. The tally: Ag 1 | 1, N 1 | 1, O 3 | 3, Na 1 | 1, Cl 1 | 1; the charge stays 0. The prediction's answer: Ag⁺ and Cl⁻."},
+    {show:["s07-rule", "s07-rowc", "s07-side"],hide:"s07-row",t:1,note:"Students copy the rule card: a solid that forms from two solutions is a precipitate; the equation marks it (s). Listen for \"the solid is just a reactant coming back out\": AgCl is new."},
+    {show:"s07-c1",t:0.25,note:"Each precipitation reaction in this unit is a double replacement (Lesson 6.2): the ions trade partners, AB + CD → AD + CB."},
+    {show:["s07-check", "s07-ox"],hide:["s07-sim", "s07-rowc", "s07-rule", "s07-c1"],stage:"s07-ox:chalk/eq",t:1,note:"Hands up for A, B or C. The equation alone: calcium chloride and sodium carbonate solutions. No safety line in the reading for it, so no badge."},
+    {show:"s07-ans",stage:"s07-ox:chalk/solid",cls:{"s07-a": "right", "s07-check": "done"},t:0.5,note:"A is right: CaCO₃ is marked (s): Ca²⁺ and CO₃²⁻ form a solid. B (NaCl, sodium chloride): NaCl is marked (aq); it stays dissolved. C (Na₂CO₃, sodium carbonate): Na₂CO₃ is a reactant, dissolved at the start."},
+    {show:"s07-c2",t:0.25,note:"Calcium carbonate is the mineral in chalk. Not every pair of solutions makes a solid: the reading says \"Unit 8 gives rules for which compounds dissolve\". For now, use what you see or the (s)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="Acid-base reactions" data-sec="What moves" data-ref="Reading §6.3.1">
+  <h2>Acid-base reactions</h2>
+  <div class="body">
+    <div class="pcover acc" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rc" data-label="rule"><p class="tag">Rule</p><p class="big">An acid gives H<sup>+</sup> to a base. A base takes H<sup>+</sup>.</p></div><div class="card prompt" id="s08-c0" data-label="a proton"><p class="big">An H<sup>+</sup> ion is only a proton. Many bases give hydroxide ions, OH<sup>−</sup>.</p></div></div>
+    <div class="sim" id="s08-sim" data-sim="oxNum" aria-label="The equation of hydrochloric acid and sodium hydroxide; then a curved arrow labeled H⁺ from the H of HCl to the OH of NaOH, with brackets naming the salt and the water."></div>
+    <div class="ptrow rows l1" id="s08-rowl" data-label="caption">
+    <div class="srow"><p class="sbadge" id="s08-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 29 8v8c0 8-5 13-12 15C10 29 5 24 5 16V8Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M17 10v9M17 23v2" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>Sodium hydroxide is corrosive: wear eye protection.</p></div></div>
+    <div class="sidecol col acc" id="s08-side">
+      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Which is the acid?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s08-a" data-ok="0" data-fb="NaOH is the base. Its OH⁻ takes the H⁺."><b>A</b><span>NaOH, because it contains hydrogen</span></li><li class="opt" id="s08-b" data-ok="1" data-fb="Right. The H⁺ from HCl joins OH⁻."><b>B</b><span>HCl, because it gives H<sup>+</sup> to the base</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="NaCl is the salt that forms."><b>C</b><span>NaCl, because it is a product</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">B. Its H<sup>+</sup> joins OH<sup>−</sup>.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="card" id="s08-c1" data-label="a salt"><p class="tag">A salt</p><p>NaCl is a salt: an ionic compound made in an acid-base reaction. Its cation comes from the base. Its anion comes from the acid.</p></div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.3.1 on acids and bases: an acid gives H⁺ to a base; a base takes H⁺. An H⁺ ion is only a proton: a hydrogen atom without its one electron. Many bases give hydroxide ions, OH⁻, which take H⁺ to make water. The reading's pointer, notes only (the lesson sheet's out-of-core list): "Unit 9 (C.12) covers acid names, acid strength and pH." Safety (reading): "Wear eye protection." "Sodium hydroxide is corrosive, even when dilute." The check is the prediction: the answer frame keeps the equation still, and the next press plays the H⁺ arc (start at rest). The item bank's r5 (a salt) is the last card; the reading: "table salt is one of thousands of salts". Honors (notes only, never on screen, never assessed): H⁺(aq) + OH⁻(aq) → H₂O(l); Na⁺ and Cl⁻ are the spectators. The check is u63-r3.</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-rc", "s08-cv"],t:1,note:"The rule first: an acid gives H⁺ to a base; a base takes H⁺. Read \"H plus, a hydrogen ion\". Students copy it."},
+    {show:"s08-c0",t:0.5,note:"An H⁺ ion is only a proton: a hydrogen atom that lost its electron. Many bases give hydroxide ions, OH⁻."},
+    {show:["s08-check", "s08-sim", "s08-rowl", "s08-side"],hide:"s08-cv",stage:"s08-sim:neut/eq",focus:"s08-sim",t:1,note:"Hands up for A, B or C. The equation alone. The badge: sodium hydroxide is corrosive. Safety (reading): \"Wear eye protection.\" \"Sodium hydroxide is corrosive, even when dilute.\""},
+    {show:"s08-ans",cls:{"s08-b": "right", "s08-check": "done"},t:0.5,note:"B is right: HCl gives an H⁺ ion to the base: the H⁺ from HCl joins the OH⁻ from NaOH, and water forms. A (NaOH, because it contains hydrogen): NaOH is the base; its OH⁻ takes the H⁺. C (NaCl, because it is a product): NaCl is the salt that forms. The equation stays still on this frame; the next press plays the H⁺ arc."},
+    {stage:"s08-sim:neut/h",label:"the H⁺ arc",t:0.5,note:"The arc: the H⁺ from HCl moves to the OH⁻ of NaOH. Water forms; Na⁺ and Cl⁻ make the salt."},
+    {show:"s08-c1",t:0.5,note:"NaCl is a salt: an ionic compound made in an acid-base reaction. Its cation, Na⁺, comes from the base; its anion, Cl⁻, from the acid. Table salt is one of thousands of salts."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Beaker 3: baking soda and vinegar" data-sec="What moves" data-ref="Reading §6.3.1">
+  <h2>Beaker 3: baking soda and vinegar</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="rxnScenes" aria-label="Acetic acid, a hydrogen carbonate ion and a sodium ion in 3D; the acid gives its H⁺ to the hydrogen carbonate ion, which breaks into water and carbon dioxide; an acetate ion forms and the sodium ion does not change."></div>
+    <div class="ptrow rows b4" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="start">Acetic acid meets HCO<sub>3</sub><sup>−</sup> from baking soda. Na<sup>+</sup> waits nearby.</p>
+      <p class="caprow" id="s09-p1" data-label="predict">What will the acid give the HCO<sub>3</sub><sup>−</sup> ion?</p>
+      <p class="caprow" id="s09-p2" data-label="break">The acid gives up H<sup>+</sup>. One C–O bond of HCO<sub>3</sub><sup>−</sup> breaks.</p>
+      <p class="caprow" id="s09-p3" data-label="move">The H<sup>+</sup> joins the OH group of the hydrogen carbonate.</p>
+      <p class="caprow" id="s09-p4" data-label="form">Acetate, water and carbon dioxide form. Na<sup>+</sup> does not change.</p>
+    </div>
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl">Ions are drawn the size of their atoms. The water around them is not shown.</p></div>
+    <div class="srow"><p class="sbadge" id="s09-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Class activity: wear eye protection.</p><p class="simcap" id="s09-cap" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="ptrow rows c1" id="s09-rowc" data-label="caption">
+    <div class="srow"><p class="sbadge" id="s09-bdc" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Class activity: wear eye protection.</p></div></div>
+    <div class="sidecol col acc" id="s09-side">
+      <div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p>Beaker 3 is also acid-base. Acetic acid gives HCO<sub>3</sub><sup>−</sup> an H<sup>+</sup>. Then it breaks into water and carbon dioxide gas, the bubbles.</p></div>
+      <div class="card" id="s09-c1" data-label="the salt"><p class="tag">The salt</p><p>The salt here is sodium acetate.</p></div>
+    </div>
+    <div class="pcover pchk" id="s09-cq" data-label="check">      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Which reaction is acid-base?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s09-a" data-ok="1" data-fb="Right. H⁺ moves from HCl to OH⁻."><b>A</b><span><span class="nw eql">HCl + NaOH →</span> <span class="nw eqr">NaCl + H<sub>2</sub>O</span></span></li><li class="opt" id="s09-b" data-ok="0" data-fb="Zinc does not take H⁺. It gives electrons: that is redox."><b>B</b><span><span class="nw eql">Zn + 2HCl →</span> <span class="nw eqr">ZnCl<sub>2</sub> + H<sub>2</sub></span></span></li><li class="opt" id="s09-c" data-ok="0" data-fb="No H⁺ moves. A solid forms: precipitation."><b>C</b><span><span class="nw eql">AgNO<sub>3</sub> + NaCl →</span> <span class="nw eqr">AgCl + NaNO<sub>3</sub></span></span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">A. HCl gives H<sup>+</sup> to the OH<sup>−</sup> of NaOH. Water forms.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's scene vinegar (§6.3.1; the 6.1 reading's scene): CH₃COOH + NaHCO₃ → CH₃COONa + H₂O + CO₂, at the deck's scale (0.968 px per pm, its hydrogen spheres 60 px across). The captions are 6.1's accepted cuts of the reading's keys. The reading: acetic acid gives HCO₃⁻ an H⁺; "the product then decomposes into water and carbon dioxide, the gas in the bubbles". The item bank's r4 is the scene. The e⁻ chips and the H⁺ label mark what moves, not its size, and they are not free electrons in the water. They are drawn large on purpose. Safety (the 6.1 reading): "wear eye protection. Vinegar stings the eyes. In a capped container the gas builds pressure, so use only a small amount of baking soda, and never seal a glass bottle." Lesson 6.1 balanced this reaction. The misconception "every reaction that makes bubbles is redox": zinc in acid also fizzes, and slide 17 shows why that one is redox. Slide 4's Q3 is answered here. The check is u63-s3; the check stands alone, as its subject is its options.</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-p0", "s09-sim", "s09-row"],stage:"s09-sim:vinegar/start",focus:"s09-sim",t:0.25,note:"Acetic acid, CH₃COOH, and a hydrogen carbonate ion, HCO₃⁻, from baking soda. Na⁺ waits nearby. The e⁻ chips and the H⁺ label mark what moves, not its size, and they are not free electrons in the water. They are drawn large on purpose. The badge: a class activity, with eye protection. Safety (the 6.1 reading): \"wear eye protection. Vinegar stings the eyes. In a capped container the gas builds pressure, so use only a small amount of baking soda, and never seal a glass bottle.\""},
+    {show:"s09-p1",hide:"s09-p0",t:0.5,note:"Prediction: what will the acid give the HCO₃⁻ ion? Students write a guess. Recall slide 4's Q3."},
+    {show:["s09-p2"],hide:"s09-p1",stage:"s09-sim:vinegar/break",t:0.25,note:"The acid gives up its H⁺: that O–H bond breaks. One C–O bond of HCO₃⁻ breaks. The H⁺ label marks what moves, not its size. The acetate's \"−\" badge appears now, as the H⁺ label leaves the acid: one key before the reading's labels."},
+    {show:["s09-p3"],hide:"s09-p2",stage:"s09-sim:vinegar/move",t:0.25,note:"The H⁺ joins the OH group of the hydrogen carbonate."},
+    {show:["s09-p4"],hide:"s09-p3",stage:"s09-sim:vinegar/form",t:0.5,note:"Products: an acetate ion, a water molecule and a carbon dioxide molecule. Na⁺ did not change. The tally: C 3 | 3, H 5 | 5, O 5 | 5, Na 1 | 1. The prediction's answer: an H⁺."},
+    {show:["s09-rule", "s09-rowc", "s09-side"],hide:"s09-row",t:1,note:"Students copy the rule card: beaker 3 is also acid-base. Acetic acid gives the HCO₃⁻ ion an H⁺; then it breaks into water and carbon dioxide, the gas in the bubbles."},
+    {show:"s09-c1",t:0.25,note:"The salt here is sodium acetate: Na⁺ from the baking soda, acetate from the acid."},
+    {show:["s09-check", "s09-cq"],hide:["s09-sim", "s09-rowc", "s09-side"],t:1,note:"Hands up for A, B or C. The check stands alone: its subject is its three equations. Listen for \"bubbles mean redox\"."},
+    {show:"s09-ans",cls:{"s09-a": "right", "s09-check": "done"},t:0.25,note:"A is right: HCl gives H⁺ to the OH⁻ of NaOH, and water forms. B (Zn + 2HCl → ZnCl₂ + H₂): zinc does not take H⁺; it gives electrons: that is redox. C (AgNO₃ + NaCl → AgCl + NaNO₃): no H⁺ moves; a solid forms: precipitation."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Oxidation numbers" data-sec="Oxidation numbers" data-ref="Reading §6.3.2">
+  <h2>Oxidation numbers</h2>
+  <div class="body">
+    <div class="pcover" id="s10-cv" data-label="electrons"><div class="card prompt" id="s10-c0" data-label="Unit 4"><p class="big">Unit 4 showed a sodium atom giving an electron to a chlorine atom. Sodium became Na<sup>+</sup>. Chlorine became Cl<sup>−</sup>.</p></div><div class="card prompt" id="s10-c1" data-label="bookkeeping"><p class="big">Chemists keep track of electrons with numbers. An oxidation number is not a real charge. It is written sign first, such as +2, −1 or 0.</p></div></div>
+    <div class="pcover acc" id="s10-cr" data-label="rules"><div class="card rule reg ordc" id="s10-rule" data-label="rule"><p class="tag">Rules, in order</p><ol class="steps ord"><li><span class="k">1.</span><span>An element alone is 0: Cu, O<sub>2</sub>, Cl<sub>2</sub>.</span></li><li><span class="k">2.</span><span>A monatomic ion equals its charge: Na<sup>+</sup> is +1.</span></li><li><span class="k">3.</span><span>In compounds: F −1; O −2 (−1 in a peroxide); H +1 (−1 with a metal).</span></li><li><span class="k">4.</span><span>The numbers add up to the charge.</span></li></ol></div><div class="card prompt" id="s10-dis" data-label="the earlier rule"><p class="big">If two rules disagree, use the earlier rule.</p></div></div>
+    <div class="sim" id="s10-sim" data-sim="oxNum" aria-label="The nitrate ion, NO₃⁻, with its oxidation numbers found one rule at a time; then the sulfate ion."></div>
+    <div class="ptrow rows b1" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p0" data-label="nitrate">NO<sub>3</sub><sup>−</sup>: find the number of N.</p>
+      <p class="caprow" id="s10-p1" data-label="predict">Which rule gives a number first?</p>
+      <p class="caprow" id="s10-p2" data-label="answer" data-zoom="none">Rule 3: each O is −2.</p>
+      <p class="caprow" id="s10-p3" data-label="rule 4" data-zoom="none">Rule 4: N + 3(−2) = −1.</p>
+      <p class="caprow" id="s10-p4" data-label="N">So N is +5. Check: +5 + 3(−2) = −1.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s10-side">
+      <div class="card rchips" id="s10-rs" data-label="rules"><p class="tag">Rules, in order</p><p class="chips"><span class="chip"><span>1. elements 0</span></span><span class="chip"><span>2. monatomic ions: their charge</span></span><span class="chip"><span>3. F −1, O −2, H +1</span></span><span class="chip"><span>4. then the sum</span></span></p></div>
+      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">What is the oxidation number of S in the sulfate ion, SO<sub>4</sub><sup>2−</sup>?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s10-a" data-ok="0" data-fb="+8 makes the sum 0. The ion&#x27;s charge is 2−."><b>A</b><span>+8</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="−2 is the whole ion&#x27;s charge, not S&#x27;s number."><b>B</b><span>−2</span></li><li class="opt" id="s10-c" data-ok="1" data-fb="Right. S + 4(−2) = −2."><b>C</b><span>+6</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">C. 4 O make −8. S + (−8) = −2, so S is +6.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.3.2: an oxidation number is a "bookkeeping charge": the charge an atom would have if each shared electron belonged to one atom. "Oxidation state" is another name for it. Unit 4 (Lesson 4.1) showed sodium giving an electron to chlorine. The rules in order are the reading's; rule 3's two exceptions (a peroxide, H with a metal) are slide 11. The side column keeps the rules as four chips, the reading's review line (slide 13). The reading's Watch is the nitrate ion: O is −2 by rule 3; N + 3(−2) = −1, so N is +5. The check is u63-s4.</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-c0", "s10-cv"],t:0.25,note:"Unit 4 showed a sodium atom giving an electron to a chlorine atom. Sodium became Na⁺; chlorine became Cl⁻."},
+    {show:"s10-c1",hide:"s10-c0",t:0.5,note:"Chemists keep track of electrons with numbers. An oxidation number is not a real charge: it is bookkeeping. Read \"+2\" as \"plus two\": the sign comes first."},
+    {show:["s10-rule", "s10-cr"],hide:"s10-cv",t:1,note:"The rule first, for the tool: the four rules, in order. Read each rule; students copy them."},
+    {show:"s10-dis",t:0.25,note:"If two rules disagree, use the earlier rule. Rule 3 has exceptions: slide 11."},
+    {show:["s10-p0", "s10-rs", "s10-sim", "s10-row", "s10-side"],hide:"s10-cr",stage:"s10-sim:no3/f",focus:"s10-sim",t:0.25,note:"The reading's Watch: the nitrate ion, NO₃⁻. Find the number of N. The chips in the column are the four rules, in order."},
+    {show:"s10-p1",hide:"s10-p0",t:0.5,note:"Prediction: which rule gives a number first? Hands up for 1 to 4."},
+    {show:"s10-p2",hide:"s10-p1",stage:"s10-sim:no3/O",t:0.25,note:"Rule 3: each O is −2. The prediction's answer: rule 3."},
+    {show:"s10-p3",hide:"s10-p2",stage:"s10-sim:no3/sum",t:0.25,note:"Rule 4: the numbers add up to the charge. N + 3(−2) = −1."},
+    {show:"s10-p4",hide:"s10-p3",stage:"s10-sim:no3/N",t:0.5,note:"So N is +5. Check: +5 + 3(−2) = −1."},
+    {show:"s10-check",hide:"s10-row",stage:"s10-sim:so4/f",t:1,note:"Hands up for A, B or C. The sulfate ion alone; no numbers."},
+    {show:"s10-ans",stage:"s10-sim:so4/S",cls:{"s10-c": "right", "s10-check": "done"},t:0.25,note:"C is right: 4 O make −8; S + (−8) = −2, so S is +6. A (+8): +8 makes the sum 0; the ion's charge is 2−. B (−2): −2 is the whole ion's charge, not S's number."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Using the rules" data-sec="Oxidation numbers" data-ref="Reading §6.3.2">
+  <h2>Using the rules</h2>
+  <div class="body">
+    <div class="pcover" id="s11-cv" data-label="rule"><div class="card rule reg" id="s11-rc" data-label="rule"><p class="tag">Rule</p><p class="big">An oxidation number is for one atom. Not the whole formula.</p></div></div>
+    <div class="sim" id="s11-sim" data-sim="oxNum" aria-label="Copper(II) nitrate with its oxidation numbers; then hydrogen peroxide, a peroxide; then sodium hydride; then rust, iron(III) oxide."></div>
+    <div class="ptrow rows b1" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="copper(II) nitrate">In copper(II) nitrate, Cu(NO<sub>3</sub>)<sub>2</sub>, copper is +2.</p>
+      <p class="caprow" id="s11-p1" data-label="predict">Hydrogen peroxide, H<sub>2</sub>O<sub>2</sub>: is each O −2?</p>
+      <p class="caprow" id="s11-p2" data-label="answer">A peroxide: each O is −1. The two H make +2.</p>
+      <p class="caprow" id="s11-p3" data-label="hydride">In sodium hydride, NaH, hydrogen is bonded to a metal. So it is −1.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s11-side">
+      <div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p>An oxidation number is for one atom. Not the whole formula.</p></div>
+      <div class="card" id="s11-cn" data-label="nitrate"><p class="tag">Each nitrate ion</p><p>Each nitrate ion keeps its numbers: N is +5 and O is −2.</p></div>
+      <div class="card" id="s11-c1" data-label="O"><p class="tag">O is not always −2</p><p>O is not always −2: −1 in a peroxide, 0 in O<sub>2</sub>.</p></div>
+      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">What is the oxidation number of iron in rust, Fe<sub>2</sub>O<sub>3</sub>?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s11-a" data-ok="0" data-fb="+6 is both Fe together. Divide by 2."><b>A</b><span>+6</span></li><li class="opt" id="s11-b" data-ok="1" data-fb="Right. Each Fe is +3."><b>B</b><span>+3</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="2(+2) + 3(−2) = −2, not 0."><b>C</b><span>+2</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">B. Three O atoms make −6. So the two Fe atoms make +6 together. Each Fe atom is +3.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.3.2: "An ionic compound has no molecules, but the rules still apply to one formula unit." Copper(II) nitrate: the Roman numeral says copper is +2; each nitrate ion keeps N +5 and O −2 (slide 10). Rule 3's exceptions: O is −1 in a peroxide (H₂O₂) and 0 in the element O₂ (rule 1 comes first); H is −1 bonded to a metal (NaH). The misconception "oxygen is always −2" (the item bank's r8 is the H₂O₂ frame). The reading's own Fe₂O₃ paragraph is the answer: three O make −6, so the two Fe make +6 together, and each Fe is +3. The check is u63-s5.</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-rc", "s11-cv"],t:1,note:"The rule first: an oxidation number is for one atom, not the whole formula. Students copy it."},
+    {show:["s11-p0", "s11-rule", "s11-cn", "s11-sim", "s11-row", "s11-side"],hide:"s11-cv",stage:"s11-sim:cuno3",focus:"s11-sim",t:0.5,note:"Copper(II) nitrate, Cu(NO₃)₂: the Roman numeral says copper is +2. Each nitrate ion keeps its numbers: N +5 and O −2. The bracket: one formula unit."},
+    {show:"s11-p1",hide:["s11-p0", "s11-cn"],stage:"s11-sim:h2o2/f",t:0.5,note:"Prediction: hydrogen peroxide, H₂O₂. Is each O −2? Hands up for yes, then no. Listen for \"oxygen is always −2\"."},
+    {show:"s11-p2",hide:"s11-p1",stage:"s11-sim:h2o2/O",t:0.25,note:"A peroxide: each O is −1. The two H make +2, so the two O make −2 together. The prediction's answer: no."},
+    {show:"s11-p3",hide:"s11-p2",stage:"s11-sim:nah",t:0.5,note:"Sodium hydride, NaH: hydrogen is bonded to a metal, so it is −1. Na is +1 by rule 2's idea: the sum is 0."},
+    {show:"s11-c1",t:0.25,note:"O is not always −2: −1 in a peroxide, 0 in O₂. Rule 1 comes before rule 3."},
+    {show:"s11-check",hide:["s11-row", "s11-c1"],stage:"s11-sim:fe2o3/f",t:1,note:"Hands up for A, B or C. Rust, Fe₂O₃, alone; no numbers."},
+    {show:"s11-ans",stage:"s11-sim:fe2o3/each",cls:{"s11-b": "right", "s11-check": "done"},t:0.5,note:"B is right: three O atoms make −6, so the two Fe atoms make +6 together; each Fe atom is +3. A (+6): +6 is both Fe together; divide by 2. C (+2): 2(+2) + 3(−2) = −2, not 0."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Your turn: oxidation numbers" data-sec="Oxidation numbers" data-ref="Reading §6.3.2">
+  <h2>Your turn: oxidation numbers</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="oxNum" aria-label="The carbonate ion with its oxidation numbers found one rule at a time; then sulfuric acid; then ammonia."></div>
+    <div class="ptrow rows b1" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="carbonate">CO<sub>3</sub><sup>2−</sup>: find C. Which rule first?</p>
+      <p class="caprow" id="s12-p1" data-label="answer" data-zoom="none">Rule 3: each O is −2.</p>
+      <p class="caprow" id="s12-p2" data-label="rule 4" data-zoom="none">Rule 4: C + 3(−2) = −2.</p>
+      <p class="caprow" id="s12-p3" data-label="C">C is +4. The sum is −2, not 0.</p>
+      <p class="caprow" id="s12-p4" data-label="you do">Find S in sulfuric acid, H<sub>2</sub>SO<sub>4</sub>. Write it in your notebook.</p>
+      <p class="caprow" id="s12-p5" data-label="S">2(+1) + S + 4(−2) = 0. S is +6.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s12-side">
+      <div class="card rchips" id="s12-we" data-label="we do"><p class="tag">We do</p><p>Say each step before the press.</p><p class="chips"><span class="chip"><span>1. elements 0</span></span><span class="chip"><span>2. monatomic ions: their charge</span></span><span class="chip"><span>3. F −1, O −2, H +1</span></span><span class="chip"><span>4. then the sum</span></span></p></div>
+      <div class="qrow" id="s12-yq" data-label="you do 60 s"><div class="card" data-zoom="none"><p class="tag">You do</p><p>Work alone.</p></div><div class="timer"></div></div>
+      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">What is the oxidation number of N in ammonia, NH<sub>3</sub>?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s12-a" data-ok="1" data-fb="Right. N + 3(+1) = 0."><b>A</b><span>−3</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="The sign is reversed. The sum must be 0."><b>B</b><span>+3</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="N is 0 only in the element, N₂."><b>C</b><span>0</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">A. 3 H at +1 make +3, so N is −3.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The we do is the reading's Finish it: the carbonate ion, CO₃²⁻ (O −2 by rule 3; C + 3(−2) = −2, so C is +4). Students say each step before the press. The reading's hint: "Type a minus sign for a negative number. The sum is −2, not 0." The reading's wrong-step line (weMsg): check the sum against the ion's charge. The you do is the reading's On your own: sulfuric acid, H₂SO₄ (2(+1) + S + 4(−2) = 0, so S is +6). The check is u63-r7.</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-p0", "s12-we", "s12-sim", "s12-row", "s12-side"],stage:"s12-sim:co3/f",focus:"s12-sim",t:0.25,note:"We do: the carbonate ion, CO₃²⁻. Students say each step before the press. Which rule first? Rule 3."},
+    {show:"s12-p1",hide:"s12-p0",stage:"s12-sim:co3/O",t:0.25,note:"Rule 3: each O is −2."},
+    {show:"s12-p2",hide:"s12-p1",stage:"s12-sim:co3/sum",t:0.25,note:"Rule 4: the numbers add up to the charge. C + 3(−2) = −2."},
+    {show:"s12-p3",hide:"s12-p2",stage:"s12-sim:co3/C",t:0.5,note:"C is +4. The sum is −2, not 0: the ion's charge. The reading's hint: type a minus sign for a negative number."},
+    {show:["s12-p4", "s12-yq"],hide:"s12-p3",stage:"s12-sim:h2so4/f",timer:60,t:1,note:"You do: find S in sulfuric acid, H₂SO₄. Sixty seconds in the notebook, alone."},
+    {show:"s12-p5",hide:"s12-p4",stage:"s12-sim:h2so4/S",t:0.25,note:"2(+1) + S + 4(−2) = 0, so S is +6. Hands up if you found +6."},
+    {show:"s12-check",hide:["s12-row", "s12-yq"],stage:"s12-sim:nh3/f",t:1,note:"Hands up for A, B or C. Ammonia, NH₃, alone; no numbers."},
+    {show:"s12-ans",stage:"s12-sim:nh3/N",cls:{"s12-a": "right", "s12-check": "done"},cue:"slide 13: One picture",t:0.5,note:"A is right: 3 H at +1 make +3, so N is −3: N + 3(+1) = 0. B (+3): the sign is reversed; the sum must be 0. C (0): N is 0 only in the element, N₂."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s13" data-period="1" data-title="One picture: what moves, and how to count" data-sec="Summary" data-ref="Reading Review">
+  <h2>One picture: what moves, and how to count</h2>
+  <div class="body">
+    <div class="g3 sum4" id="s13-sum">
+      <p class="rh">Kind</p>
+      <div class="colh"><p>What moves</p></div>
+      <div class="colh"><p>Evidence</p></div>
+      <div class="colh"><p>Example</p></div>
+      <p class="rh"><span data-b="s13-r1" data-label="precipitation">Precipitation</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r1">dissolved ions meet and form a solid</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r1">a cloudy solid; (s) in the equation</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r1"><span class="nw eql">AgNO<sub>3</sub> + NaCl →</span> <span class="nw eqr">AgCl + NaNO<sub>3</sub></span></span></p>
+      <p class="rh"><span data-b="s13-r2" data-label="acid-base">Acid-base</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r2">H<sup>+</sup>, from an acid to a base</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r2">water or a gas often forms; a salt forms</span></p>
+      <p class="cell slot lbl"><span data-b="s13-r2"><span class="nw eql">HCl + NaOH →</span> <span class="nw eqr">NaCl + H<sub>2</sub>O</span></span></p>
+    </div>
+    <div class="acc s3b">
+      <div class="rstrip" id="s13-rs" data-label="the rules" data-zoom="strip"><p class="lbl">Oxidation numbers, in order</p><p class="chips"><span class="chip"><span>elements 0</span></span><span class="chip"><span>monatomic ions: their charge</span></span><span class="chip"><span>F −1, O −2, H +1</span></span><span class="chip"><span>then the sum</span></span></p></div>
+      <p class="line" id="s13-thread" data-label="the thread">Follow what moves.</p>
+      <div class="qrow" id="s13-w" data-label="write 90 s"><div><ol class="frames"><li>In <span class="gapk"><span class="gap"></span>,</span> <span class="gap"></span> moves. The evidence is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>precipitate</span> <span>acid</span> <span>base</span> <span>salt</span> <span>H<sup>+</sup></span> <span>oxidation number</span></p></div><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1: the reading's review table, its first two rows (precipitation, acid-base); its third row, redox, is period 2's (slides 15 to 18; slide 18 closes with the reading's box, which sorts all three). The rules strip is the reading's review line for 6.3.2, as a label line and four chips. Each column and the rules strip are zoom units. Period 1 ends here: collect three notebooks.</aside>
+  <script>Deck.frames('s13',[
+    {show:"s13-r1",t:0.5,note:"Ask: what can move in a reaction? The first row: precipitation. Dissolved ions meet and form a solid; the evidence is a cloudy solid, or (s) in the equation. Example: silver nitrate and sodium chloride (slide 7)."},
+    {show:"s13-r2",t:0.5,note:"Acid-base: H⁺ moves from an acid to a base. Water or a gas often forms, and a salt forms. Example: HCl + NaOH (slide 8)."},
+    {show:"s13-rs",t:0.5,note:"How to count: oxidation numbers, in order: elements 0; monatomic ions their charge; F −1, O −2, H +1; then the sum (slides 10 to 12)."},
+    {show:"s13-thread",t:0.25,note:"The thread line, said together: follow what moves."},
+    {show:"s13-w",hide:"s13-thread",timer:90,t:1.75,note:"Ninety seconds of writing with the frame and the word bank. End of period 1; collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §6.3.1 and §6.3.2">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow">
+      <div class="card"><p>Answer in your notebook.</p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td><span class="nw eql">AgNO<sub>3</sub>(aq) + NaCl(aq) →</span> <span class="nw eqr">AgCl(s) + NaNO<sub>3</sub>(aq):</span> which product is the precipitate? How do you know?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">AgCl: it is marked (s), a solid from two solutions.</span></td></tr>
+        <tr><td>In an acid-base reaction, what moves?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">H<sup>+</sup>, from the acid to the base.</span></td></tr>
+        <tr><td>Find O in H<sub>2</sub>O<sub>2</sub> and H in NaH.</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">O is −1: a peroxide. H is −1: bonded to a metal.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: the precipitate and its evidence (slide 7), what moves in an acid-base reaction (slide 8), and rule 3's two exceptions (slide 11).</aside>
+  <script>Deck.frames('s14',[
+    {t:0.2,note:"Students read the three questions while you take attendance."},
+    {timer:90,label:"timer 90 s",t:1.5,note:"Ninety seconds. Students answer in the notebook."},
+    {show:"s14-a1",t:0.1,note:"AgCl: it is marked (s), a solid from two solutions. Listen for \"it is a reactant coming back out\"."},
+    {show:"s14-a2",t:0.1,note:"H⁺, a hydrogen ion, from the acid to the base."},
+    {show:"s14-a3",t:0.1,note:"O is −1 in a peroxide; H is −1 bonded to a metal. Listen for \"oxygen is always −2\"."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="Redox: beaker 1" data-sec="Redox" data-ref="Reading §6.3.3">
+  <h2>Redox: beaker 1</h2>
+  <div class="body">
+    <div class="pcover" id="s15-cv" data-label="key idea"><div class="card rule reg" id="s15-rc" data-label="rule"><p class="tag">Key idea</p><p class="big">Oxidation is loss of electrons: the number goes up. Reduction is gain of electrons: the number goes down. A redox reaction is any reaction in which electrons move.</p></div></div>
+    <div class="sim" id="s15-sim" data-sim="rxnScenes" aria-label="A copper atom and two silver ions in 3D; the copper atom gives one electron to each silver ion; the copper ion moves into the solution and two silver atoms stay on the wire."></div>
+    <div class="sim pic" id="s15-ox" data-sim="oxNum" aria-label="The equation of copper and silver nitrate with each oxidation number; copper and silver outlined where they change."></div>
+    <div class="ptrow rows b5" id="s15-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s15-p0" data-label="start">A Cu atom on the wire and two Ag<sup>+</sup> ions. The NO<sub>3</sub><sup>−</sup> ions are not shown.</p>
+      <p class="caprow" id="s15-p1" data-label="predict">Which way will the electrons go?</p>
+      <p class="caprow" id="s15-p2" data-label="break">The Cu atom loses two electrons: it is oxidized.</p>
+      <p class="caprow" id="s15-p3" data-label="move">Each Ag<sup>+</sup> ion gains one electron: it is reduced.</p>
+      <p class="caprow" id="s15-p4" data-label="form">The Cu<sup>2+</sup> ion moves into the solution. Two silver atoms stay on the wire.</p>
+    </div>
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl">Ions are drawn the size of their atoms. The water around them is not shown.</p></div>
+    <div class="srow"><p class="sbadge" id="s15-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Silver nitrate stains skin: gloves and eye protection.</p></div>
+    <div class="srow"><p class="simcap" id="s15-cap" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="ptrow rows b2" id="s15-rowo" data-label="caption"><div class="stack">
+      <p class="caprow" id="s15-po" data-label="the numbers">Copper: 0 → +2. Silver: +1 → 0. Nitrogen and oxygen do not change.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s15-bdo" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Silver nitrate stains skin: gloves and eye protection.</p></div></div>
+    <div class="ptrow rows c1" id="s15-rowk" data-label="caption">
+    <div class="srow"><p class="sbadge" id="s15-bdk" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Silver nitrate stains skin: gloves and eye protection.</p></div></div>
+    <div class="sidecol col acc" id="s15-side">
+      <div class="card rule reg" id="s15-c1" data-label="together"><p class="tag">Together</p><p>Oxidation and reduction always go together. If any number changes, it is redox.</p></div>
+    </div>
+    <div class="pcover pchk" id="s15-cq" data-label="check">      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Which reaction is oxidation-reduction?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s15-a" data-ok="0" data-fb="No number changes. The ions only trade partners."><b>A</b><span><span class="nw eql">AgNO<sub>3</sub> + NaCl →</span> <span class="nw eqr">AgCl + NaNO<sub>3</sub></span></span></li><li class="opt" id="s15-b" data-ok="0" data-fb="No number changes: H +1, O −2. It is acid-base."><b>B</b><span><span class="nw eql">HCl + NaOH →</span> <span class="nw eqr">NaCl + H<sub>2</sub>O</span></span></li><li class="opt" id="s15-c" data-ok="1" data-fb="Right. Mg is oxidized, O is reduced."><b>C</b><span><span class="nw eql">2Mg + O<sub>2</sub> →</span> <span class="nw eqr">2MgO</span></span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">C. Mg goes from 0 to +2. O goes from 0 to −2.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's Key idea (§6.3.3) on the rule card, and its scene copper (OpenStax Chemistry 2e 17.1, Figure 17.2): Cu(s) + 2AgNO₃(aq) → Cu(NO₃)₂(aq) + 2Ag(s). Two Ag⁺ ions take the two electrons from one Cu atom; the blue of beaker 1 is Cu²⁺. Scale note: drawn smaller to fit; sizes compare within this scene. (0.68 px per pm). The e⁻ chips and the H⁺ label mark what moves, not its size, and they are not free electrons in the water. They are drawn large on purpose. The badges switch one key before the reading's labels: Cu²⁺ appears as the two e⁻ chips leave the copper atom. Safety (reading): "Wear eye protection. Silver nitrate stains skin dark brown for days, so wear gloves and wash any spill at once." The misconception "the copper atoms gain electrons". The item bank's r10 (silver is reduced) is the move caption. Slide 4's Q2 is answered here. Honors (notes only, never on screen, never assessed): Cu(s) + 2Ag⁺(aq) → Cu²⁺(aq) + 2Ag(s); nitrate is the spectator; the charge is +2 on each side. The check is u63-r11; it stands alone, as its subject is its options.</aside>
+  <script>Deck.frames('s15',[
+    {show:["s15-rc", "s15-cv"],t:1,note:"The rule first, the reading's Key idea: oxidation is loss of electrons, and the number goes up; reduction is gain of electrons, and the number goes down. A redox reaction is any reaction in which electrons move. Students copy it. The e⁻ chips and the H⁺ label mark what moves, not its size, and they are not free electrons in the water. They are drawn large on purpose."},
+    {show:["s15-p0", "s15-sim", "s15-row"],hide:"s15-cv",stage:"s15-sim:copper/start",focus:"s15-sim",t:0.25,note:"A copper atom on the wire and two Ag⁺ ions in the solution; the NO₃⁻ ions are not shown. Scale note: drawn smaller to fit; sizes compare within this scene. The e⁻ chips and the H⁺ label mark what moves, not its size, and they are not free electrons in the water. They are drawn large on purpose. The badge: silver nitrate stains skin; gloves and eye protection. Safety (reading): \"Wear eye protection. Silver nitrate stains skin dark brown for days, so wear gloves and wash any spill at once.\""},
+    {show:"s15-p1",hide:"s15-p0",t:0.5,note:"Prediction: which way will the electrons go? Hands up: from copper to silver, or from silver to copper. Recall slide 4's Q2."},
+    {show:["s15-p2"],hide:"s15-p1",stage:"s15-sim:copper/break",t:0.25,note:"The Cu atom loses two electrons: it is oxidized. The two e⁻ chips leave it, and its badge becomes Cu²⁺."},
+    {show:["s15-p3"],hide:"s15-p2",stage:"s15-sim:copper/move",t:0.25,note:"Each Ag⁺ ion gains one electron: it is reduced. Listen for \"the copper gains electrons\"."},
+    {show:["s15-p4"],hide:"s15-p3",stage:"s15-sim:copper/form",t:0.25,note:"The Cu²⁺ ion moves into the solution: the blue. Two silver atoms stay on the wire: the gray crystals. The tally: Cu 1 | 1, Ag 2 | 2; the charge +2 | +2. The prediction's answer: from copper to silver."},
+    {show:["s15-po", "s15-ox", "s15-rowo"],hide:"s15-row",stage:"s15-ox:cuag/ox",t:0.5,note:"The whole equation with its oxidation numbers: copper 0 → +2, up, oxidized; silver +1 → 0, down, reduced. Nitrogen and oxygen do not change. The tally stays in the column."},
+    {show:["s15-c1", "s15-rowk", "s15-side"],hide:["s15-sim", "s15-rowo"],t:0.5,note:"Oxidation and reduction always happen together: the electrons copper loses are the ones silver gains. If any oxidation number changes, the reaction is redox."},
+    {show:["s15-check", "s15-cq"],hide:["s15-ox", "s15-rowk", "s15-side"],t:1,note:"Hands up for A, B or C. The check stands alone: its subject is its three equations."},
+    {show:"s15-ans",cls:{"s15-c": "right", "s15-check": "done"},t:0.5,note:"C is right: Mg goes from 0 to +2 (oxidized), and O goes from 0 to −2 (reduced). A (AgNO₃ + NaCl → AgCl + NaNO₃): no number changes; the ions only trade partners. B (HCl + NaOH → NaCl + H₂O): no number changes: H +1, O −2; it is acid-base."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="Chlorine takes bromide's electron" data-sec="Redox" data-ref="Reading §6.3.3">
+  <h2>Chlorine takes bromide's electron</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="rxnScenes" aria-label="One chlorine molecule beside potassium and bromide ions in 3D; the Cl–Cl bond breaks, each bromide ion gives one electron to a chlorine atom, chlorine takes the place of bromide and the bromine atoms pair up."></div>
+    <div class="sim over" id="s16-ox" data-sim="oxNum" aria-label="The equation of chlorine and potassium bromide, then each oxidation number with bromine and chlorine outlined where they change."></div>
+    <div class="ptrow rows b4" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p0" data-label="start">Cl<sub>2</sub> meets KBr, dissolved as K<sup>+</sup> and Br<sup>−</sup> ions.</p>
+      <p class="caprow" id="s16-p1" data-label="predict">Which atom will give an electron?</p>
+      <p class="caprow" id="s16-p2" data-label="break">The Cl–Cl bond breaks.</p>
+      <p class="caprow" id="s16-p3" data-label="move">Each Br<sup>−</sup> ion gives one electron to a Cl atom. Cl takes the place of Br.</p>
+      <p class="caprow" id="s16-p4" data-label="form">The Br atoms pair up as Br<sub>2</sub>. K<sup>+</sup> did not change.</p>
+    </div>
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl">Ions are drawn the size of their atoms. The water around them is not shown.</p></div>
+    <div class="srow"><p class="sbadge" id="s16-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Simulation only.</p><p class="simcap" id="s16-cap" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="ptrow rows c3" id="s16-rowc" data-label="caption">
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl">Ions are drawn the size of their atoms. The water around them is not shown.</p></div>
+    <div class="srow"><p class="sbadge" id="s16-bdc" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 30h12M17 24v6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Simulation only.</p><p class="simcap" id="s16-capc" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="sidecol col acc" id="s16-side">
+      <div class="card" id="s16-c1" data-label="Unit 3"><p class="tag">Unit 3</p><p>You met this redox reaction in Unit 3, Lesson 3.3. Chlorine water freed bromine from potassium bromide.</p></div>
+      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">In <span class="nw eql">Cl<sub>2</sub> + 2KBr →</span> <span class="nw eqr">2KCl + Br<sub>2</sub>,</span> which atom is oxidized?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s16-a" data-ok="0" data-fb="Chlorine&#x27;s number goes down, so chlorine is reduced."><b>A</b><span>Chlorine: 0 in Cl<sub>2</sub> to −1 in KCl</span></li><li class="opt" id="s16-b" data-ok="1" data-fb="Right. Bromine&#x27;s number goes up: it is oxidized."><b>B</b><span>Bromine: −1 in KBr to 0 in Br<sub>2</sub></span></li><li class="opt" id="s16-c" data-ok="0" data-fb="K stays +1 on both sides."><b>C</b><span>Potassium</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">B. Each Br<sup>−</sup> ion loses one electron. Chlorine gains it and is reduced.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's scene halogen (§6.3.3; 6.2's scene): Cl₂ + 2KBr → 2KCl + Br₂. Scale note: drawn smaller to fit; sizes compare within this scene. (0.48 px per pm). The e⁻ chips and the H⁺ label mark what moves, not its size, and they are not free electrons in the water. They are drawn large on purpose. Safety: the 6.3 reading gives no line for chlorine and potassium bromide. Unit 3's reading (Lesson 3.3) on chlorine water and the halide solutions: "In class, these reactions are shown by video only." The deck marks it "Simulation only.", as 6.2 did. Unit 3 (Lesson 3.3) called it a displacement, shown by video only; Lesson 6.2 called it single replacement. The check is u63-s6; its subject was shown with its badge earlier on this slide, so the check frames carry none.</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-p0", "s16-sim", "s16-row"],stage:"s16-sim:halogen/start",focus:"s16-sim",t:0.5,note:"One Cl₂ molecule meets KBr, dissolved as K⁺ and Br⁻ ions. Scale note: drawn smaller to fit; sizes compare within this scene. The e⁻ chips and the H⁺ label mark what moves, not its size, and they are not free electrons in the water. They are drawn large on purpose. The badge: simulation only. Safety: the 6.3 reading gives no line for chlorine and potassium bromide. Unit 3's reading (Lesson 3.3) on chlorine water and the halide solutions: \"In class, these reactions are shown by video only.\" The deck marks it \"Simulation only.\", as 6.2 did."},
+    {show:"s16-p1",hide:"s16-p0",t:0.5,note:"Prediction: which atom will give an electron? Hands up: chlorine, bromine or potassium."},
+    {show:["s16-p2"],hide:"s16-p1",stage:"s16-sim:halogen/break",t:0.25,note:"The Cl–Cl bond breaks."},
+    {show:["s16-p3"],hide:"s16-p2",stage:"s16-sim:halogen/move",t:0.5,note:"Each Br⁻ ion gives one electron to a Cl atom. Cl takes the place of Br beside the K⁺ ions."},
+    {show:["s16-p4"],hide:"s16-p3",stage:"s16-sim:halogen/form",t:0.5,note:"The Br atoms pair up as Br₂. K⁺ did not change. The tally: Cl 2 | 2, K 2 | 2, Br 2 | 2; the charge stays 0. The prediction's answer: bromine."},
+    {show:["s16-c1", "s16-rowc", "s16-side"],hide:"s16-row",t:0.75,note:"You met this redox reaction in Unit 3, Lesson 3.3: chlorine water freed bromine from potassium bromide (shown by video only). Lesson 6.2 called it single replacement."},
+    {show:["s16-check", "s16-ox"],hide:["s16-sim", "s16-rowc", "s16-c1"],stage:"s16-ox:halogen/eq",t:1,note:"Hands up for A, B or C. The equation alone; no numbers."},
+    {show:"s16-ans",stage:"s16-ox:halogen/ox",cls:{"s16-b": "right", "s16-check": "done"},t:0.5,note:"B is right: bromine goes from −1 in KBr to 0 in Br₂: each Br⁻ ion loses one electron. Chlorine gains it and is reduced. A (chlorine): chlorine's number goes down, so chlorine is reduced. C (potassium): K stays +1 on both sides."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="Redox all around" data-sec="Redox" data-ref="Reading §6.3.3">
+  <h2>Redox all around</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="rxnScenes" aria-label="Two magnesium atoms and one O₂ molecule in 3D; the O=O bond breaks, each magnesium atom gives two electrons to an oxygen atom, and two formula units of MgO form."></div>
+    <div class="sim pic" id="s17-ox" data-sim="oxNum" aria-label="The equation of burning magnesium with each oxidation number."></div>
+    <div class="sim over" id="s17-eq" data-sim="oxNum" aria-label="The equations of methane burning, zinc in hydrochloric acid and silver nitrate with sodium chloride, each with its oxidation numbers; then sodium and chlorine."></div>
+    <div class="ptrow rows b5" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0" data-label="start">Two magnesium atoms and one O<sub>2</sub> molecule.</p>
+      <p class="caprow" id="s17-p1" data-label="predict">Which atoms will give electrons?</p>
+      <p class="caprow" id="s17-p2" data-label="break">The O=O bond breaks.</p>
+      <p class="caprow" id="s17-p3" data-label="move">Each Mg atom gives two electrons to an O atom.</p>
+      <p class="caprow" id="s17-p4" data-label="form">Mg<sup>2+</sup> and O<sup>2−</sup> ions, 211&nbsp;pm apart, make two formula units of MgO.</p>
+    </div>
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="simcap lbl" id="s17-sol" data-label="model caption">Ions are drawn the size of their atoms. One formula unit stands for a whole crystal.</p></div>
+    <div class="srow"><p class="sbadge" id="s17-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Teacher demonstration only: do not stare at the light.</p></div>
+    <div class="srow"><p class="simcap" id="s17-cap" data-label="caption">Atom colors show the element, not the charge.</p></div></div>
+    <div class="ptrow rows b2" id="s17-rowo" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-po" data-label="the numbers">Mg: 0 → +2, oxidized. O: 0 → −2, reduced.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s17-bdo" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Teacher demonstration only: do not stare at the light.</p></div></div>
+    <div class="ptrow rows b3" id="s17-rowa" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-pa" data-label="not redox">The double replacements in this lesson are not redox. The ions only change partners.</p>
+    </div>
+    <div class="srow"><p class="sbadge" id="s17-bda" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Silver nitrate stains skin: gloves and eye protection.</p></div></div>
+    <div class="sidecol col acc" id="s17-side">
+      <div class="card" id="s17-c1" data-label="combustion"><p class="tag">Combustion</p><p>Every combustion is redox too. Carbon is −4 in methane and +4 in carbon dioxide.</p><p class="sbadge side" id="s17-c1b" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Fuels burn only in a lab burner or a teacher demonstration.</p></div>
+      <div class="card" id="s17-c2" data-label="single replacement"><p class="tag">Single replacement</p><p>Every single replacement is redox. A lone element, at 0, goes into a compound.</p><p class="sbadge side" id="s17-c2b" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Hydrogen forms: no flames nearby, and eye protection.</p></div>
+      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Sodium burns in chlorine: <span class="nw eql">2Na + Cl<sub>2</sub> →</span> <span class="nw eqr">2NaCl.</span> Which kind is it?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s17-a" data-ok="1" data-fb="Right. Electrons move from Na to Cl."><b>A</b><span>Oxidation-reduction</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="No solutions are mixed. Numbers change: redox."><b>B</b><span>Precipitation: NaCl is a solid.</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="No acid gives H⁺. Numbers change: redox."><b>C</b><span>Acid-base: a salt forms.</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. Na goes from 0 to +1. Cl goes from 0 to −1.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's scene mgo (§6.3.3; the 6.1 reading's scene): 2Mg + O₂ → 2MgO; the Mg²⁺ and O²⁻ ions stand 211 pm apart, as in the crystal. Scale note: drawn smaller to fit; sizes compare within this scene. (0.79 px per pm). The e⁻ chips and the H⁺ label mark what moves, not its size, and they are not free electrons in the water. They are drawn large on purpose. The reading's full safety box: "Burning magnesium is a teacher demonstration only. Its light can harm the eyes. Zinc and hydrochloric acid make hydrogen gas: no flames nearby, and wear eye protection." Safety (the 6.2 reading): "Fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow." Lesson 6.2 sorted burning magnesium as synthesis and zinc in acid as single replacement: the same reactions carry a second label here (the blueprint: "combustion and single replacement are always redox"; "a double replacement is usually precipitation or acid-base"). Sodium burning in chlorine is not a class activity: the check's equation has no safety line in the reading, so it carries no badge. The check is u63-s8.</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-p0", "s17-sim", "s17-row"],stage:"s17-sim:mgo/start",focus:"s17-sim",t:0.25,note:"Two magnesium atoms and one O₂ molecule. Scale note: drawn smaller to fit; sizes compare within this scene. The e⁻ chips and the H⁺ label mark what moves, not its size, and they are not free electrons in the water. They are drawn large on purpose. The badge: a teacher demonstration only; do not stare at the light. Safety (reading): \"Burning magnesium is a teacher demonstration only. Its light can harm the eyes.\""},
+    {show:"s17-p1",hide:"s17-p0",t:0.5,note:"Prediction: which atoms will give electrons? Hands up: magnesium or oxygen."},
+    {show:["s17-p2"],hide:"s17-p1",stage:"s17-sim:mgo/break",t:0.25,note:"The O=O bond breaks."},
+    {show:["s17-p3", "s17-sol", "s17-cap"],hide:"s17-p2",stage:"s17-sim:mgo/move",t:0.25,note:"Each Mg atom gives two electrons to an O atom. Read the captions: one formula unit stands for a whole crystal; atom colors show the element, not the charge."},
+    {show:["s17-p4"],hide:"s17-p3",stage:"s17-sim:mgo/form",t:0.25,note:"Mg²⁺ and O²⁻ ions, 211 pm apart as in the MgO crystal, make two formula units of MgO. The tally: Mg 2 | 2, O 2 | 2. The prediction's answer: magnesium."},
+    {show:["s17-po", "s17-ox", "s17-rowo"],hide:"s17-row",stage:"s17-ox:mgo/ox",t:0.5,note:"The equation with its oxidation numbers: Mg 0 → +2, oxidized; O 0 → −2, reduced. Burning magnesium is redox."},
+    {show:["s17-c1", "s17-eq", "s17-side"],hide:["s17-sim", "s17-ox", "s17-rowo"],stage:"s17-eq:ch4/ox",t:0.5,note:"Every combustion is redox too: carbon is −4 in methane and +4 in carbon dioxide; oxygen goes from 0 to −2. The badge: fuels burn only in a lab burner or a teacher demonstration. Safety (the 6.2 reading): \"Fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow.\""},
+    {show:"s17-c2",stage:"s17-eq:znhcl/ox",t:0.5,note:"Every single replacement is redox: a lone element, at 0, goes into a compound. Zinc 0 → +2; hydrogen +1 → 0. Zinc in acid fizzes too, and here electrons move. The badge: hydrogen forms. Safety (reading): \"Zinc and hydrochloric acid make hydrogen gas: no flames nearby, and wear eye protection.\""},
+    {show:["s17-pa", "s17-rowa"],hide:["s17-side", "s17-c1", "s17-c2"],stage:"s17-eq:agcl/ox",t:0.5,note:"The double replacements in this lesson are not redox: no number changes; the ions only change partners. The badge: silver nitrate. A double replacement is usually precipitation or acid-base. Safety (reading): \"Wear eye protection. Silver nitrate stains skin dark brown for days, so wear gloves and wash any spill at once.\""},
+    {show:["s17-check", "s17-side"],hide:"s17-rowa",stage:"s17-eq:na/eq",t:1,note:"Hands up for A, B or C. Sodium burns in chlorine: the equation alone. Not a class activity."},
+    {show:"s17-ans",stage:"s17-eq:na/ox",cls:{"s17-a": "right", "s17-check": "done"},t:0.5,note:"A is right: Na goes from 0 to +1 and Cl goes from 0 to −1: electrons move from Na to Cl. B (precipitation): no solutions are mixed; numbers change: redox. C (acid-base): no acid gives H⁺; numbers change: redox."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="Telling the three apart" data-sec="Three kinds" data-ref="Reading §6.3.3">
+  <h2>Telling the three apart</h2>
+  <div class="body">
+    <div class="pcover" id="s18-cv" data-label="rule"><div class="card rule reg" id="s18-rc" data-label="rule"><p class="tag">Rule: ask in order</p><p class="big">Check the oxidation numbers first. If any number changes, it is redox.</p><p class="big">If not, look for H<sup>+</sup> moving from an acid to a base.</p><p class="big">If none moves, look for a solid forming from two solutions.</p></div></div>
+    <div class="sim" id="s18-sim" data-sim="sortKinds" aria-label="A ladder of three questions under an equation, each answered yes or no in order; the result line names the kind."></div>
+    <div class="ptrow rows b1" id="s18-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p0" data-label="zinc in acid">Zn + 2HCl: ask in order.</p>
+      <p class="caprow" id="s18-p1" data-label="predict">Which question will say yes first?</p>
+      <p class="caprow" id="s18-p2" data-label="answer">Question 1: yes. It is redox.</p>
+      <p class="caprow" id="s18-p3" data-label="acid and base">HCl + NaOH: ask in order.</p>
+      <p class="caprow" id="s18-p4" data-label="question 1">Question 1: no number changes.</p>
+      <p class="caprow" id="s18-p5" data-label="question 2">Question 2: yes. It is acid-base.</p>
+      <p class="caprow" id="s18-p6" data-label="lithium hydroxide">Spacecraft remove carbon dioxide with lithium hydroxide.</p>
+      <p class="caprow" id="s18-p7" data-label="none">Every answer is no. Some reactions fit none of the three.</p>
+    </div></div>
+    <div class="pcover" id="s18-cb" data-label="the two questions"><div class="card boxc" id="s18-box" data-label="the two questions"><p class="tag">Two questions sort the reactions in this lesson</p><table class="tbl box2" id="s18-tbl"><thead><tr><th>Oxidation numbers</th><th>H<sup>+</sup> moves: acid-base</th><th>Solid from two solutions: precipitation</th><th>Neither</th></tr></thead>
+        <tbody><tr><td>Change: redox</td><td colspan="3">Cu + 2AgNO<sub>3</sub>, Cl<sub>2</sub> + 2KBr, 2Mg + O<sub>2</sub>, CH<sub>4</sub> + 2O<sub>2</sub>, Zn + 2HCl</td></tr>
+        <tr><td>No change</td><td>HCl + NaOH, baking soda and vinegar</td><td>AgNO<sub>3</sub> + NaCl, CaCl<sub>2</sub> + Na<sub>2</sub>CO<sub>3</sub></td><td>2LiOH + CO<sub>2</sub>, <span class="nw eql">CaCO<sub>3</sub> →</span> <span class="nw eqr">CaO + CO<sub>2</sub></span></td></tr></tbody></table><p class="boxl">Read down the first column, then across.</p></div><div class="card" id="s18-two" data-label="two labels"><p class="tag">Two labels</p><p>One reaction can carry two labels. Zn + 2HCl is single replacement and redox.</p><p class="sbadge side" id="s18-twob" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Hydrogen forms: no flames nearby, and eye protection.</p></div></div>
+    <div class="sidecol col acc" id="s18-side">
+      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Baking soda and vinegar fizz. Is it oxidation-reduction?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s18-a" data-ok="0" data-fb="A gas can form with no electron transfer."><b>A</b><span>Yes, because a gas forms.</span></li><li class="opt" id="s18-b" data-ok="1" data-fb="Right. The acid gives H⁺: acid-base."><b>B</b><span>No. Every oxidation number stays the same: it is acid-base.</span></li><li class="opt" id="s18-c" data-ok="0" data-fb="C is +4 in HCO₃⁻ and +4 in CO₂."><b>C</b><span>Yes, because carbon moves into a new compound.</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">B. Only H<sup>+</sup> moves.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's paragraph (§6.3.3) on the rule card: check the oxidation numbers first; if any number changes, it is redox; if not, look for H⁺ moving from an acid to a base; if there is none, look for a solid forming from two solutions. The ladder is the reading's class sorter, asked in order; every answer is computed from the oxidation numbers. The reading's box "Two questions sort the reactions in this lesson" is frame 10 (call 7). The item bank's r12 (LiOH and CO₂ is none of the three) is the lithium hydroxide frames. Safety (the case file): "Lithium hydroxide is corrosive, and nothing in the case is done in class." The case file's File 2 asks the same of the scrubber and the Sabatier reaction (not on the slide). The two-labels card uses zinc, which slides 17 and 18 showed, so checkpoint 3 (slide 23) asks the blueprint's own example, Mg + 2HCl, as a transfer. Safety (reading): "Zinc and hydrochloric acid make hydrogen gas: no flames nearby, and wear eye protection." The sorter ladder carries no badge (plan section 7). The misconception "a reaction has only one correct label". The blueprint: "a double replacement is usually precipitation or acid-base". The check is u63-s7.</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-rc", "s18-cv"],t:1,note:"The rule first, the reading's paragraph: check the oxidation numbers first; if any number changes, it is redox. If not, look for H⁺ moving from an acid to a base. If none moves, look for a solid forming from two solutions. Students copy the three questions."},
+    {show:["s18-p0", "s18-sim", "s18-row"],hide:"s18-cv",stage:"s18-sim:zn",focus:"s18-sim",t:0.25,note:"Zinc in hydrochloric acid: Zn + 2HCl → ZnCl₂ + H₂. Ask the questions in order."},
+    {show:"s18-p1",hide:"s18-p0",t:0.5,note:"Prediction: which question will say yes first? Hands up for 1, 2 or 3. Listen for \"question 2: there is an acid\"."},
+    {show:"s18-p2",hide:"s18-p1",stage:"s18-sim:zn/q1",t:0.25,note:"Question 1: yes. Zn 0 → +2, H +1 → 0. It is redox; stop here. The prediction's answer: question 1."},
+    {show:"s18-p3",hide:"s18-p2",stage:"s18-sim:neut",t:0.25,note:"Hydrochloric acid and sodium hydroxide: HCl + NaOH → NaCl + H₂O. Ask in order."},
+    {show:"s18-p4",hide:"s18-p3",stage:"s18-sim:neut/q1",t:0.25,note:"Question 1: no number changes. H stays +1, O −2, Na +1, Cl −1."},
+    {show:"s18-p5",hide:"s18-p4",stage:"s18-sim:neut/q2",t:0.25,note:"Question 2: yes. HCl gives H⁺ to the OH⁻. It is acid-base."},
+    {show:"s18-p6",hide:"s18-p5",stage:"s18-sim:lioh",t:0.25,note:"Spacecraft remove carbon dioxide with lithium hydroxide: 2LiOH + CO₂ → Li₂CO₃ + H₂O. Safety (the case file): \"Lithium hydroxide is corrosive, and nothing in the case is done in class.\""},
+    {show:"s18-p7",hide:"s18-p6",stage:"s18-sim:lioh/all",t:0.25,note:"Every answer is no: no number changes, CO₂ has no H⁺ to give, no solutions are mixed. Some reactions fit none of the three; then describe what happens."},
+    {show:["s18-box", "s18-cb"],hide:["s18-sim", "s18-row"],t:0.5,note:"The reading's box: two questions sort the reactions in this lesson. Read down the first column (do the numbers change?), then across (does H⁺ move, does a solid form from two solutions, or neither?)."},
+    {show:"s18-two",t:0.25,note:"One reaction can carry two labels: Zn + 2HCl is single replacement (Lesson 6.2) and redox. Listen for \"a reaction has only one correct label\". The badge: hydrogen forms."},
+    {show:["s18-check", "s18-sim", "s18-side"],hide:"s18-cb",stage:"s18-sim:s7",t:1,note:"Hands up for A, B or C. The ladder with the vinegar equation; nothing answered."},
+    {show:"s18-ans",stage:"s18-sim:s7/ans",cls:{"s18-b": "right", "s18-check": "done"},t:0.25,note:"B is right: every oxidation number stays the same; only an H⁺ moves: acid-base. A (yes, because a gas forms): a gas can form with no electron transfer. C (yes, because carbon moves into a new compound): C is +4 in HCO₃⁻ and +4 in CO₂."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s19" data-period="2" data-title="Name what moves: I do, we do, you do" data-sec="Practice" data-ref="Reading §6.3.2 and §6.3.3">
+  <h2>Name what moves: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s19-sim" data-sim="oxNum" aria-label="Zinc in copper(II) sulfate with each oxidation number; then copper(II) sulfate and sodium hydroxide, where no number changes."></div>
+    </div><div class="srow ex"><p class="sbadge" id="s19-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 29 8v8c0 8-5 13-12 15C10 29 5 24 5 16V8Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M17 10v9M17 23v2" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>Sodium hydroxide is corrosive: wear eye protection.</p></div></div>
+    <div class="col acc">
+      <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Write each oxidation number.</span></li>
+        <li><span class="k">2.</span><span>A number changes? Name what is oxidized and reduced.</span></li>
+        <li><span class="k">3.</span><span>No change? Look for H<sup>+</sup> moving.</span></li>
+        <li><span class="k">4.</span><span>No H<sup>+</sup>? Look for a solid from two solutions.</span></li>
+        <li><span class="k">5.</span><span>No solid either? None of the three.</span></li></ol></div>
+      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do: zinc in copper(II) sulfate</p><ol class="isteps">
+        <li id="s19-i1" data-label="I do: equation"><span class="nw eql">Zn + CuSO<sub>4</sub> →</span> <span class="nw eqr">ZnSO<sub>4</sub> + Cu.</span></li>
+        <li id="s19-i2" data-label="I do: numbers">Zn 0 → +2: oxidized. Cu +2 → 0: reduced. It is redox.</li></ol></div>
+      <div class="card" id="s19-sr" data-label="also"><p class="tag">Also</p><p>It is also single replacement, as in Lesson 6.2.</p></div>
+      <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do: copper(II) sulfate and sodium hydroxide</p><ol class="isteps">
+        <li id="s19-w1" data-label="we do: equation"><span class="nw eql">CuSO<sub>4</sub> + 2NaOH →</span> <span class="nw eqr">Cu(OH)<sub>2</sub>(s) + Na<sub>2</sub>SO<sub>4</sub>.</span></li>
+        <li id="s19-w2" data-label="we do: kind">No number changes. No H<sup>+</sup> moves. A pale blue solid forms: precipitation.</li></ol></div>
+      <div class="qrow" id="s19-yq" data-label="you do"><div class="card" data-zoom="none"><p><b>You do:</b> three tasks.</p></div><div class="timer"></div></div>
+      <table class="tbl compact yd ydstack" id="s19-yd" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. Find each number in <span class="nw eql">NH<sub>3</sub> + HCl →</span> <span class="nw eqr">NH<sub>4</sub>Cl.</span> Which kind is it?</span><span class="slot ya" data-b="s19-a1" data-label="answer 1">N stays −3. HCl gives H<sup>+</sup> to NH<sub>3</sub>: acid-base.</span></td></tr>
+        <tr><td><span class="yq">2. <span class="nw eql">AgNO<sub>3</sub>(aq) + KI(aq) →</span> <span class="nw eqr">AgI(s) + KNO<sub>3</sub>(aq):</span> which kind? What is the evidence?</span><p class="sbadge yd" id="s19-bdy" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 17c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S7 24 3 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg>Silver nitrate stains skin: gloves and eye protection.</p><span class="slot ya" data-b="s19-a2" data-label="answer 2">A pale yellow solid forms from two solutions: precipitation.</span></td></tr>
+        <tr><td><span class="yq">3. <span class="nw eql">CaCO<sub>3</sub>(s) →</span> <span class="nw eqr">CaO(s) + CO<sub>2</sub>(g):</span> which kind, if any?</span><span class="slot ya" data-b="s19-a3" data-label="answer 3">Ca +2, C +4 and O −2 stay. No H<sup>+</sup> moves. No solutions are mixed: none of the three.</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <aside class="notes">The I do is the reading's equation list (OXE): zinc in copper(II) sulfate, Zn + CuSO₄ → ZnSO₄ + Cu (Zn 0 → +2, oxidized; Cu +2 → 0, reduced). It is also single replacement (Lesson 6.2). An equation with no safety line: no badge. The we do is the reading's §6.3.1 equation and its sorter line "NaOH is a base, but no H⁺ moves here": CuSO₄ + 2NaOH → Cu(OH)₂(s) + Na₂SO₄. Safety (reading): "Wear eye protection." "Sodium hydroxide is corrosive, even when dilute." The you do (call 10), with the reading's class-sorter lines: row 1 makes NH₄⁺ and links to slide 12's NH₃ (N −3, H +1, Cl −1 on both sides); row 2 is also the mission "A yellow solid" (c-4), and the we do is "A base that makes a precipitate" (c-6): the reading offers no other precipitation (no number changes in row 2); row 3 sits in the reading's box on slide 18, so students justify it with the three answers rather than recall it. Row 2 carries the silver nitrate badge from the frame the table appears (the 6.3 reading's line is about silver nitrate itself); rows 1 and 3 have no line. Safety (reading): "Wear eye protection. Silver nitrate stains skin dark brown for days, so wear gloves and wash any spill at once." Circulate during the timer.</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-steps",stage:"s19-sim:zncu/eq",focus:"s19-steps",t:0.3,note:"The steps of every task today: write each oxidation number; a number changes, so name what is oxidized and reduced; no change, look for H⁺ moving; no H⁺, look for a solid from two solutions; no solid either, none of the three."},
+    {show:["s19-i", "s19-i1"],stage:"s19-sim:zncu/eq",focus:"s19-sim",t:0.2,note:"I do: zinc in copper(II) sulfate, Zn + CuSO₄ → ZnSO₄ + Cu. Think aloud: step 1, write each oxidation number."},
+    {show:"s19-i2",stage:"s19-sim:zncu/ox",t:0.3,note:"Zn 0 → +2: oxidized. Cu +2 → 0: reduced. A number changes, so it is redox; stop at step 2."},
+    {show:"s19-sr",t:0.15,note:"It is also single replacement, as in Lesson 6.2: zinc takes copper's place. Two labels for one reaction."},
+    {show:["s19-w", "s19-w1", "s19-bd"],hide:["s19-steps", "s19-i", "s19-sr"],stage:"s19-sim:cuoh/eq",t:0.2,note:"We do: copper(II) sulfate and sodium hydroxide. Students say each step before the press: step 1, the numbers. The badge: sodium hydroxide is corrosive. Safety (reading): \"Wear eye protection.\" \"Sodium hydroxide is corrosive, even when dilute.\""},
+    {show:"s19-w2",stage:"s19-sim:cuoh/ox",t:0.3,note:"No number changes; no H⁺ moves (NaOH is a base, but no H⁺ moves here); a pale blue solid forms from two solutions: precipitation."},
+    {show:["s19-yq", "s19-yd"],hide:"s19-w",t:0.25,note:"You do: three tasks in the notebook. Read the three rows aloud. Row 2's badge: silver nitrate."},
+    {timer:240,label:"timer 4 min",t:4,note:"Four minutes of silent work. Circulate; look for row 1 answered \"redox\"."},
+    {show:"s19-a1",hide:"s19-yq",t:0.1,note:"The timer is done; the you-do line leaves so the three answers fit. N stays −3 (H +1, Cl −1 on both sides). HCl gives H⁺ to NH₃, making NH₄⁺: acid-base."},
+    {show:"s19-a2",t:0.1,note:"No number changes. A pale yellow solid, AgI, forms from two solutions: precipitation."},
+    {show:"s19-a3",t:0.1,note:"Ca +2, C +4 and O −2 stay. No H⁺ moves. No solutions are mixed: none of the three (the reading's box on slide 18)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 6.3.1 to 6.3.3">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses the same five steps.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s20-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s20-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s20-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>tick each success criterion</span></li>
+        <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as 6.2.</aside>
+  <script>Deck.frames('s20',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 6.3.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student says the solid in beaker 2 is just NaCl coming back out. Explain the error.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. Where did the solid's ions come from?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The solid is <span class="gapk"><span class="gap"></span>,</span> a new compound.</li><li>Its ions came from <span class="gap"></span> solutions.</li><li>So it is a <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>silver chloride</span> <span>AgCl</span> <span>two</span> <span>precipitate</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>names AgCl?</li><li>ions from two solutions?</li><li>a precipitate?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The solid is silver chloride, a new compound. Its ions came from two solutions. So it is a precipitate.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Ask: what is the solid, and where did its two ions come from?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"it is the salt coming out\"."},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line."},
+    {show:"s21-sample",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"Compare with the sample. Reading §6.3.1: Ag⁺ came from the silver nitrate solution and Cl⁻ from the sodium chloride solution; the solid, AgCl, is a precipitate. NaCl stays dissolved."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 6.3.2">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student says O is always −2, so O in H<sub>2</sub>O<sub>2</sub> is −2. Explain the error. Find the right number.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What kind of compound is H<sub>2</sub>O<sub>2</sub>?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>H<sub>2</sub>O<sub>2</sub> is a <span class="gapk"><span class="gap"></span>.</span></li><li>Two H at +1 make <span class="gapk"><span class="gap"></span>.</span></li><li>So each O is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>peroxide</span> <span>+2</span> <span>−1</span> <span>rule 3</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>names the peroxide?</li><li>the sum of H?</li><li>each O −1?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>H<sub>2</sub>O<sub>2</sub> is a peroxide. Two H at +1 make +2. So each O is −1.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: which rule has an exception for oxygen?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the sum is −2\"."},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line."},
+    {show:"s22-sample",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"Compare with the sample. Reading §6.3.2: rule 3, O is −1 in a peroxide; 2(+1) + 2(O) = 0, so each O is −1 (the item bank's r8)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 6.3.3">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student says <span class="nw eql">Mg + 2HCl →</span> <span class="nw eqr">MgCl<sub>2</sub> + H<sub>2</sub></span> has only one label. Explain the error.</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. What pattern, and what numbers?</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Mg takes the place of <span class="gapk"><span class="gap"></span>:</span> single replacement.</li><li>Mg goes from <span class="gap"></span> to <span class="gapk"><span class="gap"></span>.</span> H goes from <span class="gap"></span> to <span class="gapk"><span class="gap"></span>.</span></li><li>So it is also <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>hydrogen</span> <span>0</span> <span>+2</span> <span>+1</span> <span>redox</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>single replacement?</li><li>both changes?</li><li>redox?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Mg takes the place of hydrogen: single replacement. Mg goes from 0 to +2. H goes from +1 to 0. So it is also redox.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.2,note:"Read the prompt aloud. Ask: what pattern does it fit, and does any oxidation number change?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"acid, so it is acid-base\"."},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line."},
+    {show:"s23-sample",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.025,note:"Compare with the sample. Reading §6.3.3: every single replacement is redox; Mg 0 → +2 (oxidized), H +1 → 0 (reduced). The blueprint's own example of two labels."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s24" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 6.3.1 to 6.3.3">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Two clear solutions mix, and a white solid appears. What is the solid?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>A new substance</span></li></ol><p class="reason">AgCl is new. Its ions came from two solutions.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">In beaker 1, what happens to the copper atoms?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>They lose electrons.</span></li></ol><p class="reason">Cu goes from 0 to +2. The Ag<sup>+</sup> ions gain them.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Baking soda fizzes in vinegar. What moves between the reactants?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>A hydrogen ion, H<sup>+</sup></span></li></ol><p class="reason">No number changes. It is acid-base.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>How can you tell what moves between the reactants in a reaction?</p></div>
+        <ol class="rail"><li id="s24-r1">Claim</li><li id="s24-r2">Evidence</li><li id="s24-r3">Reasoning</li><li id="s24-r4">Self-check</li><li id="s24-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s24-f1">In beaker 1, <span class="gap"></span> moves, so the reaction is <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f2" data-label="evidence">In beaker 2, the evidence of a precipitate is <span class="gapk"><span class="gap"></span>.</span> In beaker 3, the acid gives <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f3" data-label="reasoning">To check for redox, I <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s24-bank"><b>Word bank:</b> <span>precipitate</span> <span>acid</span> <span>base</span> <span>salt</span> <span>H<sup>+</sup></span></p><p class="bank" id="s24-bank2"><span>electron</span> <span>oxidation number</span> <span>oxidized</span> <span>reduced</span> <span>redox</span></p></div>
+            <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">electrons in beaker 1: redox</span></span><span class="chip"><span class="line">a solid or (s) in beaker 2</span></span><span class="chip"><span class="line">H<sup>+</sup> in beaker 3</span></span><span class="chip"><span class="line">check the numbers first</span></span></p></div>
+            <div class="card reg" id="s24-sample" data-label="sample: beakers 1 and 2"><p class="tag">Sample: beakers 1 and 2</p><p>In beaker 1, electrons move, so the reaction is redox. In beaker 2, the evidence of a precipitate is the cloudy white solid, AgCl.</p></div>
+            <div class="card reg" id="s24-sample2" data-label="sample: beaker 3 and redox"><p class="tag">Sample: beaker 3 and redox</p><p>In beaker 3, the acid gives H<sup>+</sup> to the HCO<sub>3</sub><sup>−</sup> ion. To check for redox, I find each oxidation number. A change means redox.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Then the CER exit ticket on the driving question, which stays on screen while the sample shows. The reading's starters and word bank. Collect the exit tickets.</aside>
+  <script>Deck.frames('s24',[
+    {show:["s24-A", "s24-p1"],t:0.5,note:"Answer 1: A, a new substance. AgCl is new: its ions came from two solutions (slide 7). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Answer 2: C, they lose electrons. Cu goes from 0 to +2; the Ag⁺ ions gain them (slide 15)."},
+    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Answer 3: B, a hydrogen ion, H⁺. No number changes; it is acid-base (slides 9 and 18)."},
+    {show:["s24-B", "s24-fr", "s24-f1"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.5,note:"Exit ticket. Claim first: what moves in beaker 1, and what kind of reaction it is."},
+    {show:"s24-f2",cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: the precipitate in beaker 2, and what the acid gives in beaker 3."},
+    {show:"s24-f3",cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: how to check for redox. Three minutes of writing."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.25,note:"Self-check with the four chips: electrons in beaker 1, redox; a solid or (s) in beaker 2; H⁺ in beaker 3; the numbers checked first."},
+    {show:"s24-sample",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.25,note:"Compare beakers 1 and 2 with the sample."},
+    {show:"s24-sample2",hide:["s24-fr", "s24-check"],t:0.25,note:"Compare beaker 3 and the redox check with the sample; the whole sample is on screen. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s25" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s25-t1"><span><b class="mono lbl">6.3.1</b> spot precipitation and acid-base reactions from what I see and the equations.</span><span class="rev small">Review: slides 6 to 9</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">6.3.2</b> find oxidation numbers by the rules, in order.</span><span class="rev small">Review: slides 10 to 12</span></li>
+        <li id="s25-t3"><span><b class="mono lbl">6.3.3</b> name what is oxidized and reduced, and tell the three kinds apart.</span><span class="rev small">Review: slides 15 to 18</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.3,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s25-t1": "now"},label:"target 1",t:0.4,note:"Fingers for target 6.3.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "now"},label:"target 2",t:0.4,note:"Fingers for target 6.3.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "now"},label:"target 3",t:0.4,note:"Fingers for target 6.3.3. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s26" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 6.3">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow">
+      <div class="mission card"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: three beakers: a wire in a solution, a white solid, and bubbles"><use href="#ic-classify"/></svg><b>Classify it</b><span>6 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: a chip +2 above a copper atom"><use href="#ic-oxn"/></svg><b>Oxidation numbers</b><span>7 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: an e⁻ chip moving from a copper atom to another atom"><use href="#ic-redox"/></svg><b>Who gives electrons</b><span>6 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Icon: a ladder of questions, one answered yes"><use href="#ic-sorter"/></svg><b>Sort them all</b><span>the class sorter</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 6.4 uses balanced equations to find amounts.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 6.3 (the reading's): Classify it (6 cases), Oxidation numbers (7 cases), Who gives electrons (6 cases), Sort them all (the class sorter). The reading's Next: Lesson 6.4 uses balanced equations to calculate amounts.</aside>
+  <script>Deck.frames('s26',[
+    {t:0.5,note:"Point to the four missions. Next lesson: balanced equations to calculate amounts."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>

@@ -1,10 +1,12 @@
-turn: implementer
-step: 01
-waiting_for: the implementer's report `workshop/reports/01-deck-6-3.md` (brief 01, in-session agent, extra-high effort)
+turn: teacher
+step: 01a
+waiting_for: the teacher's go for fix brief 01a (`workshop/briefs/01a-deck-6-3-fix.md`), and any remarks on the step 01 deck to add to it
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-15, session 01QHCxik, later:** the teacher confirmed plan revision 2 ("Confirm"). Brief 01 (`workshop/briefs/01-deck-6-3.md`) is out; the implementer runs it in session at extra-high effort, scratch `/tmp/claude-0/s/374342395791/scratchpad/impl01` (its `progress.md` holds its state). To continue in a new session: if `workshop/reports/01-deck-6-3.md` exists, review it (ORCHESTRATOR "Reviews", brief 01's Verify list) and write `reviews/01-deck-6-3.md`; otherwise spawn the implementer (Opus 5.5, extra-high) with brief 01; it continues from the lesson parts already written and its progress note if they survive (a new session's scratch path replaces the brief's).
+**Current, 2026-12-15, session 01QHCxik, latest:** step 01 delivered (report `workshop/reports/01-deck-6-3.md`) and reviewed (`workshop/reviews/01-deck-6-3.md`, verdict fix round 01a: F1 slide 19's you-do rows touch across lines, F2 slides 15 and 17 draw their equation twice, F3 slide 9's notes). The deck (md5 ace61a76c052a5e55d7ea2fddc95b3b0) and the implementer's files are committed with the review. Brief 01a is written and waits for the teacher's go (the teacher's preference: confirm each step before it runs). To continue: if the teacher said go, add any remarks of theirs to brief 01a as numbered items, then spawn the implementer in session (Opus 5.5, high effort) with brief 01a, scratch `/tmp/claude-0/s/374342395791/scratchpad/impl01` (a new session's scratch path replaces it); then review 01a, send the deck and sheets to the teacher.
+
+**Before, 2026-12-15, session 01QHCxik, later:** the teacher confirmed plan revision 2 ("Confirm"). Brief 01 (`workshop/briefs/01-deck-6-3.md`) is out; the implementer runs it in session at extra-high effort, scratch `/tmp/claude-0/s/374342395791/scratchpad/impl01` (its `progress.md` holds its state). To continue in a new session: if `workshop/reports/01-deck-6-3.md` exists, review it (ORCHESTRATOR "Reviews", brief 01's Verify list) and write `reviews/01-deck-6-3.md`; otherwise spawn the implementer (Opus 5.5, extra-high) with brief 01; it continues from the lesson parts already written and its progress note if they survive (a new session's scratch path replaces the brief's).
 
 **Earlier, 2026-12-15, session 01QHCxik:** workshop unit 6, lesson 6.3 (in-session, lean; base `main` f006f54; branch `claude/blissful-feynman-5frtxo`, ASSIGNMENT judgment call 1). Step 00 is done: ASSIGNMENT.md, `lessons/6-3.md`, `plan/6-3.md` revision 2 (revision 1 plus the fidelity review the teacher asked for, plan section 6 "Revision 2"). The 6.2 workshop's briefs, reports, reviews and plan were removed from `workshop/` (kept in the history at f006f54); `lessons/` and `FINAL.md` (6.2's) stay. The nine registered decks rebuild byte-identical (ASSIGNMENT "Kit state").
 
