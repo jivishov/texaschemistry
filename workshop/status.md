@@ -1,6 +1,6 @@
-turn: implementer
+turn: orchestrator
 step: 02
-waiting_for: the implementer's report `workshop/reports/02-final-6-3.md` and its commit on the branch (brief 02, its own cloud session, extra-high effort)
+waiting_for: review 02 (report `workshop/reports/02-final-6-3.md`, deck md5 19097b019e37f1ff68accf1588e10714, blueprint md5 5079a9992d036bee097bf0ca6a7e5645)
 
 ## Handoff to a new orchestrator session
 

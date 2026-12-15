@@ -37,3 +37,8 @@ Running (scratch): bench suite (out w02/bench), dark suite (w02/dark), final sui
 - Nine reference decks rebuilt with --out: all md5s as the brief.
 - Report drafted (markers «XCHECK», «ITEM5», «VERIFY», «REPO», «HSIZE» wait for the final suite).
 - Final suite --theme both --matrix: walk, back, fonts, keys, readability, print, render3d, extras PASS so far.
+
+## Final
+- Final suite --theme both --matrix: 23 of 23 PASS, 2839.4 s; xcheck 111 of 111; matrix 12 x 271 states per theme, 0 fails; chem dark by wrapper PASS 299.
+- build.py --all: nine reference md5s unchanged; 6.3 19097b01.
+- Handoff and report complete; status flipped to turn: orchestrator, step 02, waiting_for review 02; log line appended. Final commit [implementer] 02 follows.

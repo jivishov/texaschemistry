@@ -278,6 +278,10 @@ limitations also apply):
   with their charge badges faded out; the settled keys are checked by layout (reduced motion), chem (at rest 3 s after the press), zoom
   and the bench.
 - The model and ion captions are HTML labels (`.lbl`), so the readability audit leaves them out of the 35-word prose budget, as in 6.2.
+- `chem.js` opens the deck in the light theme: `suite.py` passes the theme as an argument and `chem.js` does not read it, so a
+  `--theme both` run checks the chemistry, the sub/sup spacing and the tally's place in the light theme only. Step 02 ran it once in the
+  dark theme by a test-time wrapper (`workshop/artifacts/02/tools/chem-dark.js`, which opens the page with `?theme=dark`): PASS 299, the
+  same lines as in the light theme.
 - The beaker drawings in the dark theme (slides 3 and 6; step 02's by-eye check, no audit measures it): the liquids keep their real,
   light colors in both themes, and the marks inside them are outlined in `--ink`, which is light in the dark theme. The bubbles inside
   beaker 3 (outline only) read 1.15:1 against the vinegar, the settled powder 1.15 (outline) and 1.33 (fill), beaker 2's settled solid
@@ -302,5 +306,5 @@ objective cells (the other cells stay); in section `package`, "Teacher deck of 2
 Lesson 6.3)."; in section `assess`, "The three predictions from slide 3 (slide 4 in deck 6.1, slide 4 in deck 6.2, slide 4 in deck 6.3)
 are revisited on slide 19 (slide 24 in deck 6.1, slide 24 in deck 6.2, slide 24 in deck 6.3)". Slides 5 (Vocabulary), 13 (Review) and
 14 (the warm-up) are not in the objective cells, as the plan's blueprint alignment sets them (slide 25's review lines name the same ranges). The blueprint prints no check
-count or period split: xcheck asserts those against the registry and the deck ({{XCHECK}}). The dry run for `l63` is the README's 6.3
+count or period split: xcheck asserts those against the registry and the deck (111 of 111). The dry run for `l63` is the README's 6.3
 example.
