@@ -673,7 +673,7 @@ window.GLOSS=Object.assign(window.GLOSS||{},{
    own meaning. */
 window.GLOSS=Object.assign(window.GLOSS||{},{
  "nonelectrolyte":{d:"A substance that dissolves in water as whole molecules, without forming ions. Its solution conducts about as well as the water it was made with; with distilled water, barely at all. Sugar and ethanol are nonelectrolytes.",es:"no electrolito"},
- "strong electrolyte":{d:"An electrolyte that is completely, or almost completely, in the form of ions in water, such as sodium chloride or hydrochloric acid. At the same concentration, its solution conducts much better than a solution of a weak electrolyte.",es:"electrolito fuerte"},
+ "strong electrolyte":{d:"An electrolyte that is completely, or almost completely, in the form of ions in water, such as sodium chloride or hydrogen chloride. At the same concentration, its solution conducts much better than a solution of a weak electrolyte.",es:"electrolito fuerte"},
  "weak electrolyte":{d:"An electrolyte of which only a small fraction forms ions in water, such as acetic acid, the acid in vinegar. At the same concentration, its solution conducts much less well than a solution of a strong electrolyte.",es:"electrolito débil"},
  "dissociation":{d:"The separation of an ionic compound into its ions as it dissolves, as in NaCl(s)&nbsp;→&nbsp;Na⁺(aq)&nbsp;+&nbsp;Cl⁻(aq). The ions were already there in the crystal.",es:"disociación"},
  "ionization":{d:"The forming of ions from a molecular substance that had none, as when hydrogen chloride reacts with water to give H₃O⁺ and Cl⁻ ions.",es:"ionización"},
@@ -6678,12 +6678,15 @@ const cubeArea=(E,e)=>({n:Math.round(Math.pow(E/e,3)),area:6*E*E*E/e,before:6*E*
 /* ---------- answer judging ----------
    The same rule as U2.gas: about ±0.5% of the answer, never less than half a unit in the last decimal place shown. judge(v,
    ans, {tol, wrong:[[value, kind], ...]}) -> {ok, kind}: within tolerance, or the first listed wrong path within the same
-   relative tolerance of v (at least 0.5%), or 'none'. The window scales with each wrong value: with the answer's absolute
-   tolerance, a wrong value near zero would also catch every other small wrong answer (8.2's 0.0458 caught 0.0218). A page lists each item's wrong paths (computed with these same functions), and a test checks that none of
+   relative tolerance of v (at least 0.5%), or a wrong value rounded to 2 or 3 significant figures, as a student would type
+   it, unless that is also the answer so rounded; or 'none'. The window scales with each wrong value: with the answer's
+   absolute tolerance, a wrong value near zero would also catch every other small wrong answer (8.2's 0.0458 caught 0.0218). A page lists each item's wrong paths (computed with these same functions), and a test checks that none of
    them falls inside the answer's tolerance. The kinds and their feedback are in SLIP. */
 function tol(ans,dp=null,rel=.005){const t=Math.abs(ans)*rel;return dp==null?t:Math.max(t,.5*Math.pow(10,-dp))}
 function judge(v,ans,o={}){const t=o.tol!=null?o.tol:tol(ans);if(!isFinite(v))return{ok:false,kind:'none'};if(Math.abs(v-ans)<=t)return{ok:true,kind:'ok'};
-  const rt=ans?Math.max(t/Math.abs(ans),.005):.005;for(const[w,kind]of(o.wrong||[]))if(Math.abs(v-w)<=Math.abs(w)*rt)return{ok:false,kind};return{ok:false,kind:'none'}}
+  const rt=ans?Math.max(t/Math.abs(ans),.005):.005,sg=(x,k)=>{if(!x)return 0;const p=Math.pow(10,k-1-Math.floor(Math.log10(Math.abs(x))));return Math.round(x*p)/p},
+    eq=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1e-6,Math.abs(b));
+  for(const[w,kind]of(o.wrong||[])){if(Math.abs(v-w)<=Math.abs(w)*rt)return{ok:false,kind};for(const k of[2,3])if(eq(v,sg(w,k))&&!eq(v,sg(ans,k)))return{ok:false,kind}}return{ok:false,kind:'none'}}
 const SLIP={
   mL:'Your answer is off by a factor of 1,000. Molarity needs liters of solution: change milliliters to liters first.',
   grams:'Your answer uses the mass as if it were moles. Divide the mass by the molar mass first.',
@@ -6779,6 +6782,7 @@ const SRC={
   swrcb:'California State Water Resources Control Board, Clean Water Team, Electrical conductivity/salinity fact sheet (2004)',
   nbs15:'Janz and others, Molten Salts, vol. 1, NSRDS-NBS 15 (1968), Table 20',
   ofr72:'Blakey, Hawkinson and Steele, USGS Open-File Report 72-37 (1972)',
+  wsp2311:'Miller, Bradford and Peters, Specific Conductance, USGS Water-Supply Paper 2311 (1988), Table 1',
   hem:'J. D. Hem, Study and Interpretation of the Chemical Characteristics of Natural Water, USGS Water-Supply Paper 2254 (1985)',
   goliad:'USGS gage 08188500, San Antonio River at Goliad, specific conductance, May 2018 to December 2026',
   teos:'TEOS-10, seawater of salinity 35 at 25 °C',
@@ -6810,11 +6814,11 @@ const NACL_A=564.0;
 /* ---------- 8.2 electrolytes ---------- */
 const COND={
   /* µS/cm at 25 °C unless marked. pure: calculated from water's own ions (Hem: "would approach 0.05"). distilled: pure water
-     saturated with CO2 from the air, 1.10 (CRC table of NIST data). Ranges: distilled 0.5 to 3 and U.S. rivers 50 to 1,500
+     in equilibrium with the CO2 in air, 1.10 (CRC table of NIST data). Ranges: distilled 0.5 to 3 and U.S. rivers 50 to 1,500
      (EPA), tap water 50 to 800 (California Water Board). */
   pure:0.055, distilled:1.10, distilledRange:[0.5,3], tap:[50,800], rivers:[50,1500],
   /* the median, 10th and 90th percentiles of the USGS 15-minute record, May 2018 to December 2026, computed for this course;
-     the 1962 to 1966 mean (USGS Open-File Report 72-37) */
+     the minimum came on 2023-04-08, in a flood; the 1962 to 1966 mean at 25 °C (USGS Open-File Report 72-37) */
   goliad:{median:1160,p10:701,p90:1420,min:122,max:1750,old:777,site:'08188500'},
   sea:53100,                     /* salinity 35, 25 °C, computed with TEOS-10 */
   kclStd:{M:0.0100,uS:1413},      /* EPA 120.1 check standard, 25 °C */
@@ -6823,6 +6827,7 @@ const COND={
   aceticIonized:{M:0.10,pct:1.3},
   vinegarSaline:{vinegar:{pct:5,M:0.83,mS:1.2},saline:{pct:0.5,M:0.086,mS:8.2},T:20},
   moltenNaCl:{Scm:3.60,T:807},
+  kcl20:{M:0.01,uS:1275.09,src:'wsp2311'},   /* 0.01 N KCl at 20 °C, USGS WSP 2311 Table 1 */
   /* CRC, "Equivalent Conductivity of Electrolytes in Aqueous Solution" (Vanýsek), 25 °C: molar conductivity in S cm² mol⁻¹ at
      each concentration c (mol/L). For ½CaCl2 and ½Na2SO4, c counts half formula units, so a formula concentration C reads the
      row at 2C. kappa(f, C) gives the conductivity in mS/cm: Λ × c. */
@@ -6836,8 +6841,9 @@ const COND={
   crc20:{pct:[0.5,1,2,5,10,15,20,25,30,40,50],
     acetic:[0.3,0.6,0.8,1.2,1.5,1.7,1.7,1.6,1.4,1.1,0.8],
     NaCl:[8.2,16.0,30.2,70.1,126,171,204,222],
-    HCl:[45.1,92.9,183],src:'crc71'},
-  src:['hem','goliad','ofr72','teos','epa1201','epa59','swrcb','crc74','crc71','nbs15','openstax']};
+    HCl:[45.1,92.9,183],
+    CaCl2:[8.1,15.7,29.4,67.0,117,157,177,183,172,106],src:'crc71'},
+  src:['hem','goliad','ofr72','teos','epa1201','epa59','swrcb','crc74','crc71','nbs15','wsp2311','openstax']};
 /* conductivity in mS/cm of a solution of formula concentration C (mol/L) at 25 °C, from the CRC rows (C must be a row's c, or half
    of one for CaCl2 and Na2SO4) */
 function kappa(f,C){const t=COND.crc25,h=t.half.includes(f),c=h?2*C:C,i=t.c.findIndex(x=>Math.abs(x-c)<1e-9);

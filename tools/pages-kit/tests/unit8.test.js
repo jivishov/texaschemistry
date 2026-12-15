@@ -76,12 +76,12 @@ test('8.2 electrolytes', () => {
   printed(c.at0100.NaCl * 1000, 10700, 'we1');
   slips(1.16, [[1160000, 'convDir'], [1160, 'units']], {tol: 0.01});                         // we2
   printed(c.sea / c.goliad.median, 45.8, 'we3');
-  slips(45.78, [[53.1 / 1160, 'units']], {tol: 0.3});               // we3
+  slips(45.78, [[53.1 / 1160, 'units'], [1160 / 53100, 'ratio']], {tol: 0.3});               // we3
   // set B: ions per formula unit
-  slips(3, [[7, 'poly'], [2, 'sub']], {tol: 0.1});                                          // we5 Na2SO4
+  slips(4, [[8, 'poly'], [2, 'sub']], {tol: 0.1});                                          // we5 K3PO4: 3 K+ and 1 PO4 3-; 8 atoms
   slips(5, [[17, 'poly'], [2, 'sub']], {tol: 0.1});                                         // we6 Al2(SO4)3
   // set C: moles of ions
-  printed(0.50 * S.dissociate('CaCl2').total, 1.5, 'we7');
+  printed(0.500 * S.dissociate('CaCl2').total, 1.50, 'we7');
   slips(0.400, [[0.200, 'sub'], [0.600, 'allIons']], {tol: 0.002});                         // we8 Na+ from 0.200 mol Na2SO4
   slips(0.750, [[0.300, 'total'], [0.450, 'total'], [2.55, 'poly'], [0.150, 'formula']], {tol: 0.004});  // we9
   // set D: comparing readings
@@ -95,16 +95,31 @@ test('8.2 electrolytes', () => {
   // missions
   printed(c.distilled / c.pure, 20, 'rm-1');
   slips(20, [[c.pure / c.distilled, 'ratio']], {tol: 0.5});
-  slips(10700, [[10.7, 'units']], {tol: 60});                           // rm-3
-  slips(3.654, [[0.274, 'ratio']], {tol: 0.05});
-  slips(1.16, [[1160000, 'convDir'], [1160, 'units']], {tol: 0.01});                        // m-4                                             // rm-5
-  slips(53100, [[53.1, 'units']], {tol: 270});                          // rm-6
+  printed(k('NaCl', 0.05), 5.55, 'm-3 0.0500 M NaCl');
+  slips(5550, [[5.55, 'units'], [0.00555, 'convDir']], {tol: 28});                           // m-3
+  printed(k('HCl', 0.01), 4.12, 'm-5 0.010 M HCl'); printed(4.12 / 1.18, 3.49, 'm-5 ratio');
+  slips(3.492, [[0.286, 'ratio']], {tol: 0.03});                                            // m-5
+  slips(1.42, [[1420000, 'convDir'], [1420, 'units']], {tol: 0.01});                        // m-4                                             // rm-5
+  slips(53100, [[53.1, 'units'], [0.0531, 'convDir']], {tol: 270});                          // m-6
   slips(0.500, [[0.250, 'formula']], {tol: 0.003});              // ci-1
   slips(0.200, [[0.100, 'sub'], [0.300, 'allIons']], {tol: 0.001});                          // ci-2
   slips(0.150, [[0.350, 'poly'], [0.100, 'total'], [0.050, 'formula']], {tol: 0.001});        // ci-3
   slips(0.0600, [[0.0200, 'sub'], [0.300, 'poly'], [0.100, 'allIons']], {tol: 0.0003});    // ci-4
-  printed(45.1 / 0.3, 150, 'sw-1'); slips(150, [[0.3 / 45.1, 'ratio']], {tol: 20});
-  printed(8.2 / 1.2, 6.8, 'sw-3'); slips(8.2 / 1.2, [[1.2 / 8.2, 'ratio']], {tol: 0.05});
+  printed(45.1 / 0.3, 150, 'sw-1'); slips(150, [[0.3 / 45.1, 'ratio']], {tol: 50}); assert.ok(Math.abs(200 - 150) <= 50);  // 2 x 10^2 to one figure
+  printed(8.2 / 1.2, 6.8, 'sw-3'); slips(8.2 / 1.2, [[1.2 / 8.2, 'ratio']], {tol: 0.17}); assert.ok(Math.abs(7 - 8.2 / 1.2) <= 0.17);
+  // a strong electrolyte reading below a weak one, both at 20 °C: 0.010 M KCl (USGS) against 10% acetic acid (CRC)
+  printed(c.kcl20.uS / 1000, 1.28, 'KCl 0.010 M at 20 °C');
+  assert.ok(c.kcl20.uS / 1000 < c.crc20.acetic[c.crc20.pct.indexOf(10)]);
+  assert.equal(sig(S.fromMass(100, 'HC2H3O2', 1) / c.kcl20.M, 2), 170);
+  // Honors: tenfold acetic acid gives four times the reading, tenfold NaCl 8.5 times; CaCl2 peaks at 183 at 25%
+  const ac = c.crc20.acetic, na = c.crc20.NaCl, pi = x => c.crc20.pct.indexOf(x);
+  printed(ac[pi(5)] / ac[pi(0.5)], 4, 'acetic tenfold'); printed(na[pi(5)] / na[pi(0.5)], 8.5, 'NaCl tenfold');
+  assert.equal(Math.max(...c.crc20.CaCl2), 183); assert.equal(c.crc20.CaCl2[pi(25)], 183);
+  // slide s7: 2% NaCl against 20% acetic acid at 20 °C
+  printed(S.fromMass(20, 'NaCl', 1), 0.34, 's7 NaCl'); printed(S.fromMass(200, 'HC2H3O2', 1), 3.3, 's7 acetic');
+  assert.equal(sig(na[pi(2)] / ac[pi(20)], 2), 18);
+  // slide s5: Ca(NO3)2
+  assert.equal(S.dissociate('Ca(NO3)2').total, 3);
 });
 
 test('8.3 solubility curves and gases', () => {

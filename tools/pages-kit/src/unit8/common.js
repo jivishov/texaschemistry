@@ -39,6 +39,7 @@ const SRC={
   swrcb:'California State Water Resources Control Board, Clean Water Team, Electrical conductivity/salinity fact sheet (2004)',
   nbs15:'Janz and others, Molten Salts, vol. 1, NSRDS-NBS 15 (1968), Table 20',
   ofr72:'Blakey, Hawkinson and Steele, USGS Open-File Report 72-37 (1972)',
+  wsp2311:'Miller, Bradford and Peters, Specific Conductance, USGS Water-Supply Paper 2311 (1988), Table 1',
   hem:'J. D. Hem, Study and Interpretation of the Chemical Characteristics of Natural Water, USGS Water-Supply Paper 2254 (1985)',
   goliad:'USGS gage 08188500, San Antonio River at Goliad, specific conductance, May 2018 to December 2026',
   teos:'TEOS-10, seawater of salinity 35 at 25 °C',
@@ -70,11 +71,11 @@ const NACL_A=564.0;
 /* ---------- 8.2 electrolytes ---------- */
 const COND={
   /* µS/cm at 25 °C unless marked. pure: calculated from water's own ions (Hem: "would approach 0.05"). distilled: pure water
-     saturated with CO2 from the air, 1.10 (CRC table of NIST data). Ranges: distilled 0.5 to 3 and U.S. rivers 50 to 1,500
+     in equilibrium with the CO2 in air, 1.10 (CRC table of NIST data). Ranges: distilled 0.5 to 3 and U.S. rivers 50 to 1,500
      (EPA), tap water 50 to 800 (California Water Board). */
   pure:0.055, distilled:1.10, distilledRange:[0.5,3], tap:[50,800], rivers:[50,1500],
   /* the median, 10th and 90th percentiles of the USGS 15-minute record, May 2018 to December 2026, computed for this course;
-     the 1962 to 1966 mean (USGS Open-File Report 72-37) */
+     the minimum came on 2023-04-08, in a flood; the 1962 to 1966 mean at 25 °C (USGS Open-File Report 72-37) */
   goliad:{median:1160,p10:701,p90:1420,min:122,max:1750,old:777,site:'08188500'},
   sea:53100,                     /* salinity 35, 25 °C, computed with TEOS-10 */
   kclStd:{M:0.0100,uS:1413},      /* EPA 120.1 check standard, 25 °C */
@@ -83,6 +84,7 @@ const COND={
   aceticIonized:{M:0.10,pct:1.3},
   vinegarSaline:{vinegar:{pct:5,M:0.83,mS:1.2},saline:{pct:0.5,M:0.086,mS:8.2},T:20},
   moltenNaCl:{Scm:3.60,T:807},
+  kcl20:{M:0.01,uS:1275.09,src:'wsp2311'},   /* 0.01 N KCl at 20 °C, USGS WSP 2311 Table 1 */
   /* CRC, "Equivalent Conductivity of Electrolytes in Aqueous Solution" (Vanýsek), 25 °C: molar conductivity in S cm² mol⁻¹ at
      each concentration c (mol/L). For ½CaCl2 and ½Na2SO4, c counts half formula units, so a formula concentration C reads the
      row at 2C. kappa(f, C) gives the conductivity in mS/cm: Λ × c. */
@@ -96,8 +98,9 @@ const COND={
   crc20:{pct:[0.5,1,2,5,10,15,20,25,30,40,50],
     acetic:[0.3,0.6,0.8,1.2,1.5,1.7,1.7,1.6,1.4,1.1,0.8],
     NaCl:[8.2,16.0,30.2,70.1,126,171,204,222],
-    HCl:[45.1,92.9,183],src:'crc71'},
-  src:['hem','goliad','ofr72','teos','epa1201','epa59','swrcb','crc74','crc71','nbs15','openstax']};
+    HCl:[45.1,92.9,183],
+    CaCl2:[8.1,15.7,29.4,67.0,117,157,177,183,172,106],src:'crc71'},
+  src:['hem','goliad','ofr72','teos','epa1201','epa59','swrcb','crc74','crc71','nbs15','wsp2311','openstax']};
 /* conductivity in mS/cm of a solution of formula concentration C (mol/L) at 25 °C, from the CRC rows (C must be a row's c, or half
    of one for CaCl2 and Na2SO4) */
 function kappa(f,C){const t=COND.crc25,h=t.half.includes(f),c=h?2*C:C,i=t.c.findIndex(x=>Math.abs(x-c)<1e-9);

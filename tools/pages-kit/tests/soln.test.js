@@ -145,6 +145,11 @@ test('judging: tolerance, and each listed slip is named', () => {
   /* the window around a wrong value scales with that value: a small one does not catch every other small answer */
   assert.equal(S.judge(0.0218, 45.78, {tol: 0.3, wrong: [[0.0458, 'units'], [0.0218, 'ratio']]}).kind, 'ratio');
   assert.equal(S.judge(0.046, 45.78, {tol: 0.3, wrong: [[0.0458, 'units'], [0.0218, 'ratio']]}).kind, 'units');
+  /* a wrong value rounded to two figures, as typed, still names its slip; a rounding of the answer itself does not */
+  assert.equal(S.judge(0.27, 3.654, {tol: 0.05, wrong: [[0.274, 'ratio']]}).kind, 'ratio');
+  assert.equal(S.judge(0.15, 6.833, {tol: 0.17, wrong: [[0.146, 'ratio']]}).kind, 'ratio');
+  assert.equal(S.judge(0.92, 0.926, {tol: 0.005, wrong: [[0.894, 'addVol']]}).kind, 'none');
+  assert.equal(S.judge(0.89, 0.926, {tol: 0.005, wrong: [[0.894, 'addVol']]}).kind, 'addVol');
   assert.equal(S.judge(NaN, 6.242).kind, 'none');
   assert.deepEqual(J(S.slips('12.3:mL|45.1:hydrate|x:y')), [[12.3, 'mL'], [45.1, 'hydrate']]);
   for (const k of ['mL', 'grams', 'mg', 'hydrate', 'anhydrous', 'mmion', 'sub', 'total', 'added', 'inverse', 'oneStep', 'water',

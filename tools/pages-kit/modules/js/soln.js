@@ -164,12 +164,15 @@ const cubeArea=(E,e)=>({n:Math.round(Math.pow(E/e,3)),area:6*E*E*E/e,before:6*E*
 /* ---------- answer judging ----------
    The same rule as U2.gas: about ±0.5% of the answer, never less than half a unit in the last decimal place shown. judge(v,
    ans, {tol, wrong:[[value, kind], ...]}) -> {ok, kind}: within tolerance, or the first listed wrong path within the same
-   relative tolerance of v (at least 0.5%), or 'none'. The window scales with each wrong value: with the answer's absolute
-   tolerance, a wrong value near zero would also catch every other small wrong answer (8.2's 0.0458 caught 0.0218). A page lists each item's wrong paths (computed with these same functions), and a test checks that none of
+   relative tolerance of v (at least 0.5%), or a wrong value rounded to 2 or 3 significant figures, as a student would type
+   it, unless that is also the answer so rounded; or 'none'. The window scales with each wrong value: with the answer's
+   absolute tolerance, a wrong value near zero would also catch every other small wrong answer (8.2's 0.0458 caught 0.0218). A page lists each item's wrong paths (computed with these same functions), and a test checks that none of
    them falls inside the answer's tolerance. The kinds and their feedback are in SLIP. */
 function tol(ans,dp=null,rel=.005){const t=Math.abs(ans)*rel;return dp==null?t:Math.max(t,.5*Math.pow(10,-dp))}
 function judge(v,ans,o={}){const t=o.tol!=null?o.tol:tol(ans);if(!isFinite(v))return{ok:false,kind:'none'};if(Math.abs(v-ans)<=t)return{ok:true,kind:'ok'};
-  const rt=ans?Math.max(t/Math.abs(ans),.005):.005;for(const[w,kind]of(o.wrong||[]))if(Math.abs(v-w)<=Math.abs(w)*rt)return{ok:false,kind};return{ok:false,kind:'none'}}
+  const rt=ans?Math.max(t/Math.abs(ans),.005):.005,sg=(x,k)=>{if(!x)return 0;const p=Math.pow(10,k-1-Math.floor(Math.log10(Math.abs(x))));return Math.round(x*p)/p},
+    eq=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1e-6,Math.abs(b));
+  for(const[w,kind]of(o.wrong||[])){if(Math.abs(v-w)<=Math.abs(w)*rt)return{ok:false,kind};for(const k of[2,3])if(eq(v,sg(w,k))&&!eq(v,sg(ans,k)))return{ok:false,kind}}return{ok:false,kind:'none'}}
 const SLIP={
   mL:'Your answer is off by a factor of 1,000. Molarity needs liters of solution: change milliliters to liters first.',
   grams:'Your answer uses the mass as if it were moles. Divide the mass by the molar mass first.',

@@ -37,7 +37,7 @@ session starts with no memory of that work; everything it needs is in this file 
 | 1. The kit (`tools/pages-kit/`) | Done. The original generator was lost; this one was rebuilt from the 74 published pages and reproduces them byte for byte. |
 | 2. Fact check and `unit8/blueprint.html` | Done. The blueprint is the plan for every lesson. |
 | 3. `soln.js`, the unit data (`src/unit8/common.js`), glossaries 1 to 6, tests, image prompts | Done. |
-| 4. Lessons, one step each | **8.1 done and reviewed.** Next: **8.2**, then 8.3 to 8.6. |
+| 4. Lessons, one step each | **8.1 and 8.2 done and reviewed.** Next: **8.3**, then 8.4 to 8.6. Sections 4, 5 and 7 below were written for 8.2; for a later lesson read its blueprint section and research note in their place. |
 | 5. Unit hub page, course-home tile, final checks | Later. The user will make the 8 hub images with Codex from `src/unit8/image-prompts.md`. If they are not ready by then, draw simple tiles. |
 | 6. Case file, "Scale at the desalination plant" | Optional, last. Until it exists the missions pages keep `noCaseTab:true`. |
 
@@ -211,6 +211,46 @@ Expect the same kinds of problems in 8.2 and check for them as you write.
       simpler-language fidelity, and safety.
     - Give it the file paths and the sources, not your conclusions.
     - Tell it to report findings without editing, ranked by severity.
+
+### Found again in the 8.2 review (items 31 to 42)
+
+Lesson 8.2 was built from this handoff, then reviewed twice more (commits `5e1b2c4` and the one after it). Several of the
+problems above recurred, and some new ones appeared. Lessons 8.3 to 8.6 should check for all of them.
+
+31. **An example that supports the claim it was meant to refute.** The anticipation guide said "Disagree: a strong
+    electrolyte does not always conduct better". Its example then showed the strong one conducting better.
+    - *Prevent:* for every "Disagree", "not always" or "can even" claim, check that the example really is a counterexample.
+32. **Fixing one length clue made the opposite one.** After the first review removed "the key is the longest", the key
+    was the shortest option in 8 of 14 mission questions.
+    - *Prevent:* `qa/items.js` now reports both. Keep each near chance.
+33. **Missions reused the worked examples' numbers.** Students could copy the answers.
+    - *Prevent:* give missions new sourced values (`U2.U8.kappa()` gives any CRC row).
+34. **A fixed "negative electrode" in a meter that reverses its voltage.**
+    - *Prevent:* say "at any moment", or name a battery, whenever direction matters.
+35. **A claim about a source that nobody checked.** The page said a 1972 report "does not state the temperature basis",
+    but its figure axes say 25 °C.
+    - *Prevent:* open the source before saying what it lacks.
+36. **A phrase that changes the science.** "Saturated with CO₂" suggests soda water; the source means water in
+    equilibrium with the CO₂ in air.
+37. **A contrast that the same table contradicts.** The page said only weak electrolytes pass a peak. The same CRC table
+    shows calcium chloride peaking too.
+    - *Prevent:* before stating "X behaves differently", scan the other rows of the source.
+38. **An unsourced reading for an everyday material.** Table sugar carries traces of minerals and can read a few µS/cm
+    above its water.
+    - *Prevent:* name the pure substance (lab-grade sucrose) when a result depends on purity, and say what a real
+      sample may do.
+39. **Distractors that the stem or evidence rules out recurred** (r3, r8, r11, s8, m-2, s-4). So did evidence that states
+    the key.
+    - *Prevent:* reread each case's evidence against its decide options.
+40. **Missions repeated reading items.** For example, m-1's decide was item r12.
+    - *Prevent:* compare missions.js with items.js before the review.
+41. **Slip matching.** `U2.soln.judge` matches a wrong value within the answer's relative tolerance, scaled to that
+    value, or rounded to 2 or 3 significant figures. Wrong values near zero no longer catch each other.
+    - *Prevent:* run `qa/slips.js` on every lesson. Remember that `soln.js` is in every Unit 8 page, so rebuild all of
+      them.
+42. **Tolerance and significant figures disagreed.** One explanation said "2 × 10² to one figure" but rejected 200.
+    Another said "about seven" but rejected 7.
+    - *Prevent:* accept every rounding that the explanation itself names.
 
 ## 7. Checks before you report 8.2 as done
 

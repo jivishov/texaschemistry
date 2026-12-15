@@ -14,8 +14,8 @@ const show=(uS,dp)=>uS<1000?grouped(uS)+NB+'µS/cm':grouped(dp!=null?(uS/1000).t
 
 /* ---------- U2.condBench ---------- */
 const BENCH=[
- {k:'dist',name:'Distilled water',uS:C.distilled,txt:'1.1'+NB+'µS/cm',what:'distilled water left open to the air',carry:'water’s own few ions, plus ions from dissolved carbon dioxide',cls:'barely conducts',src:'CRC table of NIST data: pure water saturated with CO₂',dots:1,acid:1},
- {k:'sugar',name:'Sugar water',uS:C.distilled,txt:'about 1'+NB+'µS/cm',what:'sugar dissolved in that same distilled water',carry:'only the water’s few ions: sugar stays as molecules',cls:'nonelectrolyte',src:'EPA: organic compounds such as sugar “do not conduct electrical current very well”',dots:1,mol:1,acid:1},
+ {k:'dist',name:'Distilled water',uS:C.distilled,txt:'1.1'+NB+'µS/cm',what:'distilled water left open to the air',carry:'water’s own few ions, plus ions from dissolved carbon dioxide',cls:'barely conducts',src:'CRC table of NIST data: pure water in equilibrium with the CO₂ in air',dots:1,acid:1},
+ {k:'sugar',name:'Sugar water',uS:C.distilled,txt:'about 1'+NB+'µS/cm',what:'pure sucrose, lab-grade sugar, dissolved in that same distilled water',carry:'only the water’s few ions: sugar stays as molecules',cls:'nonelectrolyte',src:'EPA: organic compounds such as sugar “do not conduct electrical current very well”',dots:1,mol:1,acid:1},
  {k:'river',name:'River at Goliad',uS:C.goliad.median,txt:'1,160'+NB+'µS/cm',what:'San Antonio River at Goliad, median 2018 to 2026',carry:'dissolved ions',cls:'electrolytes dissolved',src:'USGS station 08188500; median computed for this course',dots:4},
  {k:'kcl',name:'KCl standard',uS:C.kclStd.uS,txt:'1,413'+NB+'µS/cm',what:'0.0100 M potassium chloride, the meter’s check standard',carry:'K⁺ and Cl⁻ ions',cls:'strong electrolyte',src:'EPA Method 120.1',dots:4},
  {k:'nacl',name:'NaCl, 0.100 M',uS:C.at0100.NaCl*1000,txt:'10.7'+NB+'mS/cm',what:'0.100 M sodium chloride',carry:'Na⁺ and Cl⁻ ions',cls:'strong electrolyte',src:'CRC Handbook, 25 °C',dots:7},
@@ -55,14 +55,14 @@ U2.condBench=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
     x.fillStyle=css('--ink');x.font=F(12*sc,700);x.fillText('low-voltage meter',mx+mw/2,my-10*sc);
     return false});
   function paint(){const S=BENCH[k];rR.v.textContent=S.txt;rC.v.textContent=S.carry;rK.v.textContent=S.cls;
-    note.textContent='Sample: '+S.what+'. Source: '+S.src+'.'+(S.k==='hcl'?' Even dilute acids irritate the eyes and skin: wear goggles and gloves, and the teacher prepares any acid solution.':'')+' Dots are a sketch: purple for metal ions, red for H₃O⁺, green for negative ions'+(S.mol?', hexagons for sugar molecules':'')+'; real solutions hold far more ions.';L.kick()}
+    note.textContent='Sample: '+S.what+'. Source: '+S.src+'.'+(S.k==='hcl'?' Even dilute acids irritate the eyes and skin: wear goggles and gloves. The teacher prepares every acid solution, and only the teacher tests hydrochloric acid.':'')+(S.k==='sugar'?' Table sugar holds traces of minerals, so its solution can read a few µS/cm higher.':'')+' Dots are a sketch, not to scale: purple for metal ions, red for H₃O⁺, green for negative ions'+(S.mol?', hexagons for sugar molecules':'')+'. Real solutions hold far more ions, and the number of dots does not follow the reading.';L.kick()}
   paint();return{root}};
 U2.condBench.BENCH=BENCH;
 
 /* ---------- U2.condLog ---------- */
 const LOG=[
  {name:'Pure water (calc.)',v:C.pure,txt:'0.055 µS/cm, 25 °C',src:'calculated from water’s own ions (Hem: “would approach 0.05”)',calc:1},
- {name:'Distilled water',lo:C.distilledRange[0],hi:C.distilledRange[1],v:C.distilled,txt:'0.5 to 3 µS/cm; 1.1 saturated with CO₂',src:'EPA (range); CRC table of NIST data (1.1)'},
+ {name:'Distilled water',lo:C.distilledRange[0],hi:C.distilledRange[1],v:C.distilled,txt:'0.5 to 3 µS/cm; 1.1 with the CO₂ of air',src:'EPA (range); CRC table of NIST data (1.1)'},
  {name:'Tap water',lo:C.tap[0],hi:C.tap[1],txt:'about 50 to 800 µS/cm',src:'California Water Board; depends on the source'},
  {name:'U.S. rivers',lo:C.rivers[0],hi:C.rivers[1],txt:'generally 50 to 1,500 µS/cm',src:'EPA'},
  {name:'River at Goliad',lo:C.goliad.p10,hi:C.goliad.p90,v:C.goliad.median,txt:'median 1,160; 80% within 701 to 1,420 µS/cm',src:'USGS station 08188500, 2018 to 2026; computed for this course'},
@@ -75,7 +75,7 @@ U2.condLog=function(root,opts={}){const o=Object.assign({},root.dataset,opts);ro
   const{c}=shell(root,+o.aspect||.72,'A chart with a logarithmic scale from 0.01 microsiemens per centimeter to 10 million. Each row is a water or solution: pure water at 0.055 (calculated), distilled water 0.5 to 3, tap water 50 to 800, U.S. rivers 50 to 1,500, the river at Goliad 701 to 1,420 with a median of 1,160, the potassium chloride standard 1,413, 0.100 molar sodium chloride 10,700, 0.100 molar hydrochloric acid 39,100, seawater 53,100 (calculated), and molten sodium chloride 3,600,000 at 807 degrees Celsius.');
   const rV=ro('Value',''),rS=ro('Source','');const rs=el('div','ros');rs.append(rV,rS);root.append(rs);
   [[rV,'txt'],[rS,'src']].forEach(([r,f])=>r.hold&&r.hold(LOG.map(b=>b[f])));
-  root.append(el('p','simnote','Each step to the right is ten times the last. Bars are ranges, dots single values; open dots are calculated, not measured. Readings at 25 °C, except the tap-water range, whose source gives no temperature, and molten salt at 807 °C, shown only for comparison.'));
+  root.append(el('p','simnote','Each gridline is ten times the one before; labels mark every second line. Bars are ranges, dots single values; open dots are calculated, not measured. Readings at 25 °C, except the tap-water range, whose source gives no temperature, and molten salt at 807 °C, shown only for comparison.'));
   let geo=null;
   const L=loop(c,()=>{const{x,w,h}=fit(c);x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);
     const fs=Math.max(10,Math.min(13,w/42));x.font=F(fs,600);const lw=Math.max(...LOG.map(r=>x.measureText(r.name).width))+12;
@@ -178,7 +178,7 @@ U2.condConc=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
       const k=C.crc25.NaCl[3];   /* mS/cm per mol/L at 0.010 M */x.setLineDash([4,4]);x.strokeStyle=css('--muted');x.lineWidth=1;x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(.1),Y(k*.1));x.stroke();x.setLineDash([])}
     return false});
   function paint(){if(tab){rA.querySelector('small').textContent='Highest reading';rA.v.textContent='1.7 mS/cm, at 15% and 20%';rB.querySelector('small').textContent='At 50% by mass';rB.v.textContent='0.8 mS/cm';
-      note.textContent='CRC Handbook, 20 °C, by mass. For comparison, 0.5% NaCl already reads 8.2 mS/cm. One reason it levels off: as acetic acid gets more concentrated, a smaller fraction of it ionizes.'}
+      note.textContent='CRC Handbook, 20 °C, by mass. From 0.5% to 5%, ten times the acetic acid gives four times the reading; ten times the sodium chloride gives 8.5 times, 8.2 to 70.1 mS/cm. One reason: the more concentrated a weak acid is, the smaller the fraction of it that ionizes.'}
     else{rA.querySelector('small').textContent='NaCl, 0.010 → 0.100 M';rA.v.textContent='1.18 → 10.67 mS/cm: 9.0×';rB.querySelector('small').textContent='HCl against NaCl, 0.100 M';rB.v.textContent='39.1 against 10.7 mS/cm';
       note.textContent='CRC Handbook, 25 °C. The dashed line shows NaCl rising exactly in step with concentration from its 0.010 M reading; the measured points fall a little below it. CaCl₂ and Na₂SO₄ data stop at 0.05 M.'}
     L.kick()}
