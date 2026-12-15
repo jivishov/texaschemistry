@@ -1,8 +1,10 @@
-turn: teacher
-step: done
-waiting_for: the teacher's word on slide 18 frame 8 (the weld's pour opens moving; FINAL.md "Left for later"), if any. 02c merged into `main` on 2026-12-15.
+turn: implementer
+step: 02d
+waiting_for: workshop/reports/02d-deck-6-2-weld.md (brief 02d: slide 18's weld opens at rest and pours on the press; in-session agent, high effort; scratch /tmp/claude-0/s/651903785307/scratchpad/impl02d)
 
 ## Handoff to a new orchestrator session (another account)
+
+**Current, 2026-12-15, session 01QHCxih, later:** 02c is on `main` (f006f54). The teacher asked for the same on slide 18's weld pour; brief 02d is out, and the merge into `main` and push follow the review as for 02c. To continue: if `reports/02d-deck-6-2-weld.md` exists, review it (brief 02d's Verify list), write `reviews/02d-deck-6-2.md`, update FINAL.md, remove `workshop/artifacts/`, merge into `main` and push. Otherwise spawn the implementer with brief 02d.
 
 **Current, 2026-12-15, session 01QHCxih:** deck 6.2 is on `main` (6d9d485, a1e721f). The teacher asked for slide 6's pattern animations to start on the click; asked, they chose the next clicker press, and the merge into `main` and push after the review. Brief 02c is out. To continue: if `reports/02c-deck-6-2-patterns.md` exists, review it (brief 02c's Verify list), write `reviews/02c-deck-6-2.md`, update FINAL.md, remove `workshop/artifacts/`, merge into `main` and push. Otherwise spawn the implementer with brief 02c (it continues from `artifacts/02c/progress.md` if that exists).
 
