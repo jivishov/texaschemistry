@@ -188,7 +188,10 @@ const SLIP={
   oneTemp:'Your answer is the solubility at one temperature. The mass that crystallizes is the difference between the two solubilities.',
   per100:'Your answer is for 100 g of water. Scale it to the mass of water in the problem.',
   area:'Your answer is the area of one small cube. Multiply by the number of cubes.',
-  ratio:'Your answer has a ratio upside down. Check which quantity goes on top.'};
+  ratio:'Your answer has a ratio upside down. Check which quantity goes on top.',
+  solute:'Your answer is the mass of one part only. The mass of a solution is the mass of the solute plus the mass of the solvent.',
+  subtract:'Your answer subtracts where it should add. Nothing is lost when a solute dissolves: the masses add.',
+  addVol:'Your answer adds the volumes. Masses add when liquids mix, but volumes do not simply add.'};
 /* data-slips="12.3:mL|45.1:hydrate" -> [[12.3,'mL'],[45.1,'hydrate']] */
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
 /* reading: after a worked example's Check, an input.wein[data-slips] that matches a wrong path gets the slip's feedback in the

@@ -233,6 +233,24 @@ test('glossary parts: every entry has a definition and a Spanish term, and no em
   }
 });
 
+test('glossary: each term defined once, and every term a written lesson marks has an entry', () => {
+  const seen = new Map();
+  for (let k = 1; k <= 6; k++) {
+    const t = fs.readFileSync(path.join(__dirname, '..', U, `glossary-${k}.js`), 'utf8');
+    for (const [, key] of t.matchAll(/^ "([^"]+)":\{d:/gm)) {
+      assert.ok(!seen.has(key), `"${key}" is defined in part ${seen.get(key)} and again in part ${k}`);
+      seen.set(key, k);
+    }
+  }
+  const dir = path.join(__dirname, '..', U, 'lessons');
+  for (const code of fs.readdirSync(dir)) {
+    const f = path.join(dir, code, 'reading.html');
+    if (!fs.existsSync(f)) continue;
+    for (const [, term] of fs.readFileSync(f, 'utf8').matchAll(/class="term" type="button" data-t="([^"]+)"/g))
+      assert.ok(ctx.GLOSS[term], `lesson ${code}: no glossary entry for "${term}"`);
+  }
+});
+
 test('every source a data set names is listed', () => {
   const keys = new Set(Object.keys(U8.SRC));
   const walk = o => {

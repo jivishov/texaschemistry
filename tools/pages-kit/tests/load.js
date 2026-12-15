@@ -14,7 +14,7 @@ module.exports = function load(mods, files = []) {
   ctx.window = ctx; ctx.self = ctx;
   vm.createContext(ctx);
   const reg = {simkit: 'simkit', keepcase: 'keepcase', elements: 'elements', chem: 'chem', markup: 'markup', rxn: 'rxn',
-    gas: 'gas', soln: 'soln', meas: 'meas'};
+    gas: 'gas', soln: 'soln', meas: 'meas', three: 'three-r184', view3d: 'view3d', anim3d: 'anim3d'};
   for (const m of mods) {
     const f = path.join(KIT, 'modules', 'js', (reg[m] || m) + '.js');
     vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, {filename: f});

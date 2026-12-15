@@ -12,6 +12,7 @@ In a recipe (css, js lists) a bare name is a kit module (modules/), "unit:<file>
 is a lesson file. "missions" is the missions controller, filled with unit.json's case strings.
 """
 import json
+import sys
 import pathlib
 import re
 
@@ -39,6 +40,9 @@ def pages_of(src):
     n = u['unit']
     for code in u['lessons']:
         ld = src / 'lessons' / code
+        if not (ld / 'lesson.json').exists():  # a unit in progress lists lessons not written yet
+            print(f'lesson {code}: no lesson.json yet, skipped', file=sys.stderr)
+            continue
         lj = _load(ld / 'lesson.json')
         lesson = f'{code[0]}-{code[1:]}' if len(code) == 2 else code.replace('.', '-')
         for kind in ('reading', 'missions'):

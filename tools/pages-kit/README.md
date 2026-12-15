@@ -15,7 +15,7 @@ Run from the repository root.
 | `python3 tools/pages-kit/kit.py check` | Rebuilds the 74 published Unit 1-7 pages in memory from the kit modules and templates, compares bytes, and rewrites `registry.json` (each page's modules and md5). |
 | `python3 tools/pages-kit/kit.py roundtrip DIR` | Imports Units 1-7 into source folders under `DIR`, builds them from there, compares bytes. |
 | `python3 tools/pages-kit/kit.py import N DIR` | Writes published Unit N as a source folder in `DIR` (to edit a lesson of Units 1-7 elsewhere). |
-| `python3 tools/pages-kit/kit.py build N [OUT]` | Builds Unit N from `tools/pages-kit/src/unitN/` into `unitN/` (or `OUT`). Units 1-7 are never rebuilt in place. |
+| `python3 tools/pages-kit/kit.py build N [OUT]` | Builds Unit N from `tools/pages-kit/src/unitN/` into `unitN/` (or `OUT`). Units 1-7 are never rebuilt in place. A lesson listed in `unit.json` without a `lesson.json` yet is skipped, with a note. |
 | `python3 tools/pages-kit/kit.py harvest` | Copies the shared modules out of the published pages again. Only needed if a published page's shared code is changed on purpose. |
 | `node tools/pages-kit/qa.js unitN` | Browser checks of every reading and missions page of the unit (or of the pages named). |
 | `node --test tools/pages-kit/tests/*.test.js` | Node tests of the arithmetic modules and of each new unit's data: every number its blueprint prints is recomputed, and every listed wrong answer is checked to fall outside the tolerance. `tests/load.js` loads modules without a browser. |

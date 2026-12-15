@@ -1,8 +1,13 @@
 /* Unit 8 glossary, part 1: the terms of Lesson 8.1 (water as a solvent). "solution", "solute" and "solvent" follow OpenStax Chemistry 2e, section 3.3.
    "homogeneous mixture" is copied word for word from Unit 1 (1.2), "polar molecule", "partial charge" and "hydrogen bonding"
-   from Unit 4 (4.4, 4.1 and 4.5), "state symbol" from Unit 6 (6.1). "hydration" is the surrounding of a dissolved particle by
+   from Unit 4 (4.4, 4.1 and 4.5), "state symbol" from Unit 6 (6.1), "polar covalent bond" from Unit 4 (4.1), "intermolecular force" from Unit 4 (4.5, as Unit 7 has it),
+   "crystal lattice" from Unit 5 and "density" from Unit 1 (as Unit 7 has it). "hydration" is the surrounding of a dissolved particle by
    water; the glossary's "hydrate" (Unit 5) is a different word and the entry says so. */
 window.GLOSS=Object.assign(window.GLOSS||{},{
+ "polar covalent bond":{d:"A covalent bond in which the shared electrons are pulled closer to the more electronegative atom, so the two atoms carry partial charges.",es:"enlace covalente polar"},
+ "intermolecular force":{d:"An attraction between separate molecules: dispersion forces, dipole-dipole forces or hydrogen bonding. It is much weaker than a covalent bond.",es:"fuerza intermolecular"},
+ "crystal lattice":{d:"A regular pattern of particles that repeats in three dimensions, such as the ions in a crystal of sodium chloride.",es:"red cristalina"},
+ "density":{d:"The mass of a substance in a given volume, often in grams per cubic centimeter (g/cm³).",es:"densidad"},
  "solution":{d:"A homogeneous mixture of two or more substances. It is made of a solute dissolved in a solvent; salt water and air are solutions.",es:"solución"},
  "solute":{d:"A substance dissolved in a solution, usually the one present in the smaller amount, such as the salt in salt water.",es:"soluto"},
  "solvent":{d:"The substance a solute dissolves in, usually the one present in the larger amount, such as the water in salt water.",es:"disolvente"},

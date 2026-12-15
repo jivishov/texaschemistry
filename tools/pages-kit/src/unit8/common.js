@@ -4,7 +4,8 @@
    few helpers built on it. Lessons add their models in their own files.
    U2.U8   WATER, HYDRATION, RADII, DISSOLVE (8.1); COND (8.2); CURVES, NA2SO4, CE2SO43, SUCROSE, O2, o2(T), TCEQ, POND, CO2,
            HEATPACK (8.3); CUBE, TEA (8.4); KSP, HARD, EDWARDS, HARDCLASS(mg/L) (8.5); SALINE, CUSO4, FLUORIDE, ACIDRULE (8.6);
-           SALT_MINE; CASE (the case file's plant, brine, feed water, pilot runs and gypsum limits), gypsum(T); SRC
+           SALT_MINE; CASE (the case file's plant, brine, feed water, pilot runs and gypsum limits), gypsum(T); SRC;
+           NACL_A and MODEL (water molecules, the water around an ion, a block of rock salt, for the 3D scenes)
    Units: solubilities in g of anhydrous solute per 100 g of water; concentrations in mg/L or mol/L; conductivity in µS/cm;
    temperatures in °C; lengths in pm. Every number a page prints is computed from these by U2.soln or quoted from SRC.
    Values marked unconfirmed in the blueprint (section 14) are not here. ===== */
@@ -55,7 +56,10 @@ const WATER={OH:95.8,angle:104.5,en:{O:3.44,H:2.20},hbonds:3.4,hbondRange:[3.2,3
 const HYDRATION={'Na+':{n:6,toO:243,src:'mahler'},'Cl-':{n:6,toH:[220,230],toO:320,src:'chloride'}};
 const RADII={'Na+':102,'K+':138,'Ca2+':100,'Mg2+':72,'Ba2+':135,'Pb2+':119,'Cu2+':73,'Ag+':115,'F-':133,'Cl-':181,'Br-':196,'I-':220,'O2-':140,src:'shannon'};
 /* sugar and salt at 20 °C (g per 100 g of water), and the volume of two mixed liquids */
-const DISSOLVE={sugar20:203.9,salt20:35.9,ethanolMix:{ethanol:50.0,water:50.0,total:96.5,T:20},src:['nbs440','crc','nbsEtoh']};
+const DISSOLVE={sugar20:203.9,salt20:35.9,ethanolMix:{ethanol:50.0,water:50.0,total:96.5,T:20,rhoEthanol:0.7893,rhoWater:0.9982},
+  src:['nbs440','crc','nbsEtoh']};
+/* rock salt: the NaCl crystal's cell edge (pm), so neighboring Na+ and Cl- are 282 pm apart */
+const NACL_A=564.0;
 
 /* ---------- 8.2 electrolytes ---------- */
 const COND={
@@ -142,6 +146,59 @@ const logKgyp=t=>{const T=t+273.15;return 68.2401-3221.51/T-25.0627*Math.log10(T
 const logKanh=t=>{const T=t+273.15;return 197.52-8669.8/T-69.835*Math.log10(T)};
 function gypsum(t){return S().mgLtoM(CASE.hemSO4.pure,'SO4')*U2.chem.molarMass('CaSO4').g*Math.sqrt(Math.pow(10,logKgyp(t)-logKgyp(25)))}
 
+/* ---------- particle models shared by the lessons and the case file ----------
+   Positions in pm. Water has NIST's shape (O-H 95.8 pm, H-O-H 104.5°). An ion is drawn with Shannon's radius (U2.view3d draws
+   a ball at 0.42 of the radius it is given, in ball-and-stick mode, so every ion keeps its true size relative to the others).
+   water(o, d, w): a molecule with its O at o; d points from between the two H atoms toward the O (the way its arrow of
+   charge points, toward the negative end); w lies in the molecule's plane. waterH(o, e, w): the same molecule with one O-H
+   bond pointing along e. Each returns [{el,p}] in the order O, H, H. */
+const v3=()=>U2.view3d;
+const vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],vmul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vlen=a=>Math.sqrt(vdot(a,a)),vnorm=a=>vmul(a,1/(vlen(a)||1));
+const vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const perp=(w,d)=>{let q=vsub(w,vmul(d,vdot(w,d)));if(vlen(q)<1e-6)q=vcross(d,Math.abs(d[1])<.9?[0,1,0]:[1,0,0]);return vnorm(q)};
+const HALF=WATER.angle/2*Math.PI/180;
+function water(o,d,w=[1,0,0]){d=vnorm(d);const u=perp(w,d),c=WATER.OH*Math.cos(HALF),sn=WATER.OH*Math.sin(HALF);
+  return[{el:'O',p:o},{el:'H',p:vadd(o,vadd(vmul(d,-c),vmul(u,sn)))},{el:'H',p:vadd(o,vadd(vmul(d,-c),vmul(u,-sn)))}]}
+function waterH(o,e,w=[0,1,0]){e=vnorm(e);const u=perp(w,e),a=WATER.angle*Math.PI/180,e2=vadd(vmul(e,Math.cos(a)),vmul(u,Math.sin(a)));
+  return[{el:'O',p:o},{el:'H',p:vadd(o,vmul(e,WATER.OH))},{el:'H',p:vadd(o,vmul(e2,WATER.OH))}]}
+const AXES=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+/* the first layer of water around an ion at P: a cation's six waters point their O atoms at it (O 243 pm away for Na+), an
+   anion's six waters point one H atom at it (H about 225 pm away, so the O is about 321 pm away). dirs: which of the six
+   directions to fill (default all). Returns a list of waters, each [O, H, H]. */
+function shell(P,sign,dirs=AXES,dist){return dirs.map((a,k)=>{const w=AXES[(AXES.indexOf(a)+2)%6]||[0,1,0];
+  if(sign>0)return water(vadd(P,vmul(a,dist||HYDRATION['Na+'].toO)),vmul(a,-1),w);
+  const r=(dist||225)+WATER.OH;return waterH(vadd(P,vmul(a,r)),vmul(a,-1),w)})}
+const ION3D={Na:{el:'Na',r:RADII['Na+'],color:'#9a5ae6',label:'Na⁺'},Cl:{el:'Cl',r:RADII['Cl-'],color:'#2fb35a',label:'Cl⁻'},
+  Ca:{el:'Ca',r:RADII['Ca2+'],color:'#c9a227',label:'Ca²⁺'}};
+/* a block of rock salt, n ions along each edge, centered on the origin: [{el, p, ijk}] (Na where i+j+k is even) */
+function rockSalt(n=2){const h=NACL_A/2,out=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++){const el=(i+j+k)%2?'Cl':'Na';
+  out.push({el,p:[(i-(n-1)/2)*h,(j-(n-1)/2)*h,(k-(n-1)/2)*h],ijk:[i,j,k]})}return out}
+const MODEL={water,waterH,shell,rockSalt,AXES,ION3D,vadd,vsub,vmul,vnorm,vlen,vdot,vcross};
+
+/* ---------- style shared by the unit's models ---------- */
+const STY=`
+.chem{text-transform:none}
+.u8sim .ctl{display:flex;flex-wrap:wrap;gap:.4em .8em;align-items:center;margin:.2em 0 .35em}
+.u8sim .ros{display:flex;flex-wrap:wrap;gap:.35em .5em;margin:.35em 0}
+.u8sim .ros .ro{flex:1 1 9em;min-width:9em}
+.u8sim .ros .ro span{font-variant-numeric:tabular-nums}
+.u8sim .simnote{font-size:.8em;color:var(--muted);margin:.3em 0 0}
+/* a dissolving scene has no reactants and products, so the animation's atom tally is not shown */
+.u8sim.u8dis .a3side{display:none}
+/* a book page gives a step-through model a real drawing area: the kit lets only a model whose canvas is its direct child
+   grow into the rest of the page, and holds every other one at 150 px. Here the root, its row and its view box grow as
+   columns, so the canvas takes the space left; the reader still shrinks it toward 150 px when the page is short */
+main.book .pbody>[data-sim].u8dis{flex:1 1 auto}
+main.book .pbody>[data-sim].u8dis .a3row{flex:1 1 auto;min-height:0}
+main.book .pbody>[data-sim].u8dis .a3view{display:flex;flex-direction:column}
+main.book .pbody>[data-sim].u8dis .cv{min-height:260px}
+/* a model whose detail needs room (.u8tall) starts taller, so the check after it moves to the next page */
+main.book .pbody>[data-sim].u8tall .cv{min-height:330px}
+/* a unit struck through where it cancels */
+.cx{text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:1.5px}`;
+if(typeof document!=='undefined'&&document.head&&!document.getElementById('u8common')){const s=document.createElement('style');s.id='u8common';s.textContent=STY;document.head.prepend(s)}
+
 U2.U8={SRC,WATER,HYDRATION,RADII,DISSOLVE,COND,CURVES,NA2SO4,CE2SO43,SUCROSE,O2,o2,TCEQ,POND,CO2,HEATPACK,CUBE,TEA,KSP,HARDCLASS,
-  hardClass,EDWARDS,SCALE,SALINE,CUSO4,FLUORIDE,ACIDRULE,SALT_MINE,CASE,logKgyp,logKanh,gypsum};
+  hardClass,EDWARDS,SCALE,SALINE,CUSO4,FLUORIDE,ACIDRULE,SALT_MINE,CASE,logKgyp,logKanh,gypsum,NACL_A,MODEL};
 })();
