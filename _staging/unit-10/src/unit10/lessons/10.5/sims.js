@@ -8,7 +8,7 @@
    masses from U2.chem. ===== */
 (function(){
 const U2=window.U2;const{el,btn,seg,ro,grp,shell,fit,loop,css,F,arrow}=U2;
-const U10=U2.U10,TH=U2.thermo,fx=U10.fx,NB=' ';
+const U10=U2.U10,TH=U2.thermo,fx=U10.fx,NB=' ';
 const RED='#d64541',BLUE='#3d74c4',GOLD='#c9971c',GREEN='#2f7d8c';
 const sgn=v=>(v>0?'+':v<0?'−':'')+fx(Math.abs(v),1);
 

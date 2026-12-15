@@ -61,7 +61,7 @@ const LADDER=[
   {k:'txlo',name:'Texas record low',K:U2.thermo.FtoK(-23),dp:[0,1,0],src:'otsc',how:'−23 °F, Tulia 1899 and Seminole 1933'},
   {k:'dry',name:'Dry ice sublimes',K:273.15-78.5,dp:[2,1,1],src:'u4',how:'−78.5 °C'},
   {k:'n2',name:'Liquid nitrogen boils',K:77.34,dp:[2,2,1],src:'nistN2',how:'about 77 K'},
-  {k:'rec',name:'Coldest lab temperature',K:38e-12,dp:[null,2,2],src:'deppner',how:'an effective 38 pK, from how slowly the atoms move'}];
+  {k:'rec',name:'Atoms cooled in 2021',K:38e-12,dp:[null,2,2],src:'deppner',how:'an effective 38 pK, from how slowly the atoms move'}];
 
 /* ---------- 10.2 specific heat in Texas weather ---------- */
 /* NOAA 1991–2020 annual normals, °F: mean daily max, mean daily min, mean daily range (DUTR); July max and min; elevation, m */
@@ -109,7 +109,7 @@ const PROCESSES=[
   {k:'dew',name:'Dew forms on a cold can',sys:'water vapor condensing',t:'can warms slightly',endo:0},
   {k:'ice',name:'Ice melts in a glass of tea',sys:'the ice',t:'tea cools',endo:1},
   {k:'freeze',name:'Water freezes in a tray',sys:'the water',t:'the freezer must remove heat',endo:0},
-  {k:'photo',name:'A leaf makes sugar in sunlight',sys:'carbon dioxide and water reacting',t:'absorbs light energy',endo:1}];
+  {k:'photo',name:'A leaf makes sugar in sunlight',sys:'carbon dioxide and water reacting',t:'the energy comes from absorbed light, not from warm surroundings',endo:1,light:1}];
 
 /* ---------- 10.5 thermochemical equations ---------- */
 /* combustion, kJ per mole of fuel (OpenStax Table 5.2; propane NIST); products CO2(g) and H2O(l) */

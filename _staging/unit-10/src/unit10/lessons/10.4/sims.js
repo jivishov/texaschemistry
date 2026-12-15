@@ -5,11 +5,12 @@
                   1 atm, with each part named and its heat given
    U2.u10Diagram  energy diagrams for five reactions with sourced ΔH, and a bonds view: energy absorbed breaking bonds, energy
                   released forming them
-   Water's data from OpenStax 10.3 (U2.U10.WATER); ΔH values from U2.U10.RXN. On every energy diagram ΔH is to scale within
-   that diagram, and the activation-energy hump is not to scale. In the bonds view only the difference, ΔH, is to scale. ===== */
+   Water's data from OpenStax 10.3 (U2.U10.WATER); ΔH values from U2.U10.RXN. Every energy diagram draws ΔH to one scale shared by all
+   five reactions (2,800 kJ spans 55% of the height); the activation-energy hump is not to scale. In the bonds view only
+   the difference, ΔH, is to scale. ===== */
 (function(){
 const U2=window.U2;const{el,btn,seg,ro,grp,shell,fit,loop,css,F,REDUCED,arrow}=U2;
-const U10=U2.U10,TH=U2.thermo,fx=U10.fx,NB=' ';
+const U10=U2.U10,TH=U2.thermo,fx=U10.fx,NB=' ';
 const RED='#d64541',BLUE='#3d74c4',GOLD='#c9971c',GREEN='#2f7d8c';
 
 /* ---------- U2.u10Sorter ---------- */
@@ -18,11 +19,11 @@ U2.u10Sorter=function(root,opts={}){root.classList.add('sim','u10sim');let right
   const grid=el('div','sortgrid');P.forEach(p=>{const card=el('div','sortcard');card.append(el('p','',`<b>${p.name}</b>`));
     const fb=el('small','');fb.hidden=true;let answered=false;
     const s=seg(['Exothermic','Endothermic'],i=>{const ok=(i===1)===!!p.endo;card.classList.toggle('ok',ok);card.classList.toggle('no',!ok);fb.hidden=false;
-      fb.innerHTML=`${ok?'Yes.':'Not quite.'} System: ${p.sys}. ${p.endo?'It absorbs heat':'It releases heat'}: ${p.t}. ΔH ${p.endo?'&gt;':'&lt;'} 0.`;
+      fb.innerHTML=`${ok?'Yes.':'Not quite.'} System: ${p.sys}. ${p.light?'It absorbs energy':p.endo?'It absorbs heat':'It releases heat'}: ${p.t}. ΔH ${p.endo?'&gt;':'&lt;'} 0.`;
       if(!answered){answered=true;done++;if(ok)right++}score.textContent=`${done} of ${P.length} sorted, ${right} right on the first try.`},-1);
     s.setAttribute('aria-label','Classify: '+p.name);card.append(s,fb);grid.append(card)});
   root.append(grid,score);score.textContent=`0 of ${P.length} sorted.`;
-  root.append(el('p','simnote','Name the system first; a thermometer in the surroundings shows the opposite of what the system does.'));return{root}};
+  root.append(el('p','simnote','Name the system first. When heat is what is exchanged, a thermometer in the surroundings shows the opposite of what the system does.'));return{root}};
 
 /* ---------- U2.u10Curve ---------- */
 const W=U10.WATER,T1=-20,T2=120;
@@ -67,16 +68,16 @@ U2.u10Diagram=function(root,opts={}){const o=Object.assign({},root.dataset,opts)
   rE.hold&&rE.hold(DR.map(d=>U10.RXN[d.k].eq));rK.hold&&rK.hold(['exothermic: products below reactants','endothermic: products above reactants']);
   const note=el('p','simnote');root.append(note);
   function show(){const R=U10.RXN[DR[k].k];rE.v.textContent=R.eq;rH.v.textContent=(R.about?'about ':'')+(R.dH>0?'+':'−')+fx(Math.abs(R.dH),R.about?0:1)+NB+'kJ';rK.v.textContent=R.dH<0?'exothermic: products below reactants':'endothermic: products above reactants';
-    note.textContent=bonds?'Bonds view: the up and down arrows are not to scale; only their difference, ΔH, is. Breaking bonds always absorbs energy; forming bonds always releases it.':'ΔH is to scale within each diagram; the height of the hump, the activation energy, is not. '+(DR[k].k==='photo'?'Light supplies the energy photosynthesis absorbs.':DR[k].k==='split'?'Electrical energy can supply it, as in electrolysis.':'A spark or flame gets the reactants over the hump.');L.kick()}
+    note.textContent=bonds?'Bonds view: the up and down arrows are not to scale; only their difference, ΔH, is. Breaking bonds always absorbs energy; forming bonds always releases it.':'ΔH is drawn to one scale for all five reactions; the hump, the activation energy, is not to scale. '+(DR[k].k==='photo'?'Light supplies the energy photosynthesis absorbs.':DR[k].k==='split'?'Electrical energy can supply it, as in electrolysis.':'A spark or flame gets the reactants over the hump.');L.kick()}
   const L=loop(c,()=>{const R=U10.RXN[DR[k].k],exo=R.dH<0;const{x,w,h}=fit(c);x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);const fs=Math.max(10,Math.min(13,w/42));
     const l=fs*2.4,r=w-12,t=fs*2.2,b=h-fs*2.4,span=b-t;
     x.strokeStyle=css('--muted');x.lineWidth=1.5;x.beginPath();x.moveTo(l,t-8);x.lineTo(l,b);x.lineTo(r,b);x.stroke();x.fillStyle=css('--muted');arrow(x,l,t,l,t-10,7);
     x.save();x.translate(fs*.9,(t+b)/2);x.rotate(-Math.PI/2);x.font=F(fs-1,600);x.textAlign='center';x.textBaseline='middle';x.fillText('energy',0,0);x.restore();
     x.font=F(fs-1,600);x.textAlign='center';x.textBaseline='top';x.fillText(bonds?'reactants → separated atoms → products':'reaction progress →',(l+r)/2,b+5);
-    const hi=bonds?t+span*.3:t+span*.25,lo=b-span*.12,yR=exo?hi+span*.18:lo,yP=exo?lo:hi+span*.18;
+    const lo=b-span*.12,gap=span*.55*Math.abs(R.dH)/2800,yR=exo?lo-gap:lo,yP=exo?lo:lo-gap;
     const xR0=l+(r-l)*.06,xR1=l+(r-l)*.3,xP0=l+(r-l)*.7,xP1=l+(r-l)*.94;
-    const lvl=(a,z,y,txt)=>{x.strokeStyle=css('--ink');x.lineWidth=3;x.beginPath();x.moveTo(a,y);x.lineTo(z,y);x.stroke();x.fillStyle=css('--ink');x.font=F(fs-1,700);x.textAlign='center';x.textBaseline='bottom';x.fillText(txt,(a+z)/2,y-5)};
-    lvl(xR0,xR1,yR,'reactants');lvl(xP0,xP1,yP,'products');
+    const lvl=(a,z,y,txt,dn)=>{x.strokeStyle=css('--ink');x.lineWidth=3;x.beginPath();x.moveTo(a,y);x.lineTo(z,y);x.stroke();x.fillStyle=css('--ink');x.font=F(fs-1,700);x.textAlign='center';x.textBaseline=dn?'top':'bottom';x.fillText(txt,(a+z)/2,dn?y+5:y-5)};
+    lvl(xR0,xR1,yR,'reactants');lvl(xP0,xP1,yP,'products',exo);
     if(!bonds){const top=t+span*.02;x.strokeStyle=GREEN;x.lineWidth=2.5;x.beginPath();x.moveTo(xR1,yR);x.bezierCurveTo(xR1+(xP0-xR1)*.3,yR,(xR1+xP0)/2-(xP0-xR1)*.12,top,(xR1+xP0)/2,top);x.bezierCurveTo((xR1+xP0)/2+(xP0-xR1)*.12,top,xP0-(xP0-xR1)*.3,yP,xP0,yP);x.stroke();
       const ex=(xR1+xP0)/2-(xP0-xR1)*.22;x.strokeStyle=GREEN;x.fillStyle=GREEN;x.lineWidth=1.5;x.setLineDash([4,3]);x.beginPath();x.moveTo(xR0,yR);x.lineTo(xR1+20,yR);x.stroke();x.setLineDash([]);
       arrow(x,ex,yR-2,ex,top+6,7);arrow(x,ex,top+6,ex,yR-2,7);x.font=F(fs-1,700);x.textAlign='right';x.textBaseline='middle';x.fillText('activation',ex-6,(yR+top)/2-fs*.6);x.fillText('energy',ex-6,(yR+top)/2+fs*.6)}

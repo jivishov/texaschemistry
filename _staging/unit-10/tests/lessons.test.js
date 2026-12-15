@@ -117,6 +117,21 @@ for (const l of LESSONS) {
   });
 }
 
+/* answers rounded correctly to the data's significant figures, which the page must accept; and near values it must not */
+const ACCEPT = {'10.2': {missions: {'hu-5': 140}}, '10.3': {missions: {'m-1': 0.45, 'm-2': 0.36, 'p-1': 26}},
+  '10.4': {reading: {we3: 3600}}, '10.5': {missions: {'e-2': -444}}};
+const REJECT = {'10.5': {missions: {'e-2': -445.4}}};
+test('rounded answers accepted, near misses rejected', () => {
+  for (const [table, inside] of [[ACCEPT, true], [REJECT, false]]) for (const l of Object.keys(table)) {
+    const all = [...inputs(l), ...nums(l)];
+    for (const kind of ['reading', 'missions']) for (const [id, v] of Object.entries(table[l][kind] || {})) {
+      const t = all.find(x => x.id === id);
+      assert.ok(t, `${l} ${id}: not found`);
+      assert.equal(Math.abs(v - t.ans) <= t.tol, inside, `${l} ${id}: ${v} against ${t.ans} ± ${t.tol}`);
+    }
+  }
+});
+
 test('no em dash anywhere in the staged unit', () => {
   const root = path.resolve(__dirname, '..');
   const walk = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);

@@ -69,7 +69,7 @@ const SLIP={
   dTorder:'Your answer has ΔT backwards. ΔT = T(final) − T(initial): it is negative when the temperature falls.',
   sign:'Your answer has the wrong sign. Heat is positive for what gains energy and negative for what loses it.',
   kJ:'Your answer is off by a factor of 1,000: joules and kilojoules are mixed. 1 kJ = 1,000 J.',
-  cal:'Your answer is off by a factor of 4.184: calories and joules are mixed. 1 cal = 4.184 J.',
+  cal:'Your answer multiplies by 4.184 where it should divide, or divides where it should multiply. 1 cal = 4.184 J, so the same energy is a larger number in joules than in calories.',
   Cal:'Your answer is off by a factor of 1,000. A food Calorie (capital C) is a kilocalorie: 1 Cal = 1,000 cal.',
   soluteMass:'Your answer leaves out the solute. The mass of the solution is the water plus the solute that dissolved in it.',
   wrongC:'Your answer uses the wrong specific heat. Use the specific heat of the substance whose temperature changed.',
@@ -95,6 +95,8 @@ const SLIP={
   diff32:'Your answer subtracts 32. A temperature difference converts with the 5/9 alone: the 32 cancels between the two readings.',
   bothMoles:'Your answer divides by the moles of acid and base together. Per mole of water formed, use the moles that react: 0.0500 mol of acid gives 0.0500 mol of water.',
   fusVap:'Your answer uses the heat of fusion (melting) where the heat of vaporization (boiling) belongs, or the reverse. Melting and freezing use 6.01 kJ/mol; boiling and condensing use 40.67 kJ/mol.',
+  onePart:'Your answer is only one of the parts. Heat released outdoors = heat removed indoors + electrical energy: add the two.',
+  accepted:'Your answer divides by the measured value. Percent error divides the difference by the accepted (table) value.',
   molesOnly:'Your answer is in moles. Multiply by the molar mass to get grams.',
   moved:'Your answer counts heat that only moved within the room. Heat taken from the air and released back into the same air adds nothing: only the electrical energy is new.'};
 /* data-slips="12.3:kJ|45.1:sign" -> [[12.3,'kJ'],[45.1,'sign']] */

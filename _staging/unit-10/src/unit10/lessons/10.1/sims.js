@@ -11,7 +11,7 @@
    from B does not change B's temperature. ===== */
 (function(){
 const U2=window.U2;const{el,btn,seg,ro,grp,shell,fit,loop,css,F,REDUCED,ptr,arrow,spread}=U2;
-const U10=U2.U10,TH=U2.thermo,fx=U10.fx,NB=' ';
+const U10=U2.U10,TH=U2.thermo,fx=U10.fx,NB=' ';
 const RED='#d64541',BLUE='#3d74c4',GOLD='#c9971c',ELEC='#d8a31a';
 
 /* ---------- U2.u10Blocks ---------- */
@@ -140,8 +140,9 @@ U2.u10AC=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root
 /* ---------- U2.u10Ladder ---------- */
 const LAD=U10.LADDER,SRC=U10.SRC;
 const ladK=r=>r.dp[0]==null?'0.000 000 000 038'+NB+'K (38'+NB+'pK)':fx(r.K,r.dp[0])+NB+'K';
-const ladC=r=>fx(r.K-273.15,r.dp[1])+NB+'°C';
-const ladF=r=>fx((r.K-273.15)*9/5+32,r.dp[2])+NB+'°F';
+/* the 2021 atoms differ from 0 K only far past the last decimal shown, so say so instead of printing a value equal to 0 K's */
+const ladC=r=>r.dp[0]==null?'just above −273.15'+NB+'°C':fx(r.K-273.15,r.dp[1])+NB+'°C';
+const ladF=r=>r.dp[0]==null?'just above −459.67'+NB+'°F':fx((r.K-273.15)*9/5+32,r.dp[2])+NB+'°F';
 U2.u10Ladder=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u10sim','u10tall');let sel=Math.max(0,LAD.findIndex(r=>r.k===(o.start||'txlo')));
   const{c}=shell(root,+o.aspect||.95,'A vertical scale of temperature in kelvins, on a logarithmic scale from 10 thousand kelvins at the top to a trillionth of a kelvin at the bottom. Marked from the top: the surface of the Sun, 5,772 K; water boils, 373 K; the Texas record high, 322 K; a room, 298 K; ice melts, 273 K; the Texas record low, 243 K; dry ice, 195 K; liquid nitrogen, 77 K; and, far below, the coldest lab temperature, 38 picokelvins. Absolute zero is never reached and lies below the bottom of any log scale.');
   const rK=ro('Kelvin',''),rC=ro('Celsius',''),rF=ro('Fahrenheit',''),rS=ro('Source','');rS.classList.add('wide');const rs=el('div','ros');rs.append(rK,rC,rF,rS);root.append(rs);

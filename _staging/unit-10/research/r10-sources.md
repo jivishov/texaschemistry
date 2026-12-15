@@ -32,7 +32,7 @@ April 2021. Phase 2 should use one wording for both units.
 | Second law: "all spontaneous changes cause an increase in the entropy of the universe"; heat flows spontaneously from the hotter to the cooler object, "never observed" the other way | OpenStax Chem 2e, 16.3 | CONFIRMED |
 | Third law: "the entropy of a pure, perfect crystalline substance at 0 K is zero" | 16.3 | CONFIRMED |
 | Zeroth law: if A is in thermal equilibrium with B and B with C, then A is with C; named "zeroth" by Ralph Fowler in the 1930s | OpenStax University Physics vol. 2, 1.1 | CONFIRMED |
-| Unattainability of 0 K as a form of the third law | standard statement (OpenStax Univ. Physics 2, 4.? not opened) | The pages state it as "no process can cool anything all the way to 0 K" and cite the record below as evidence; the entropy statement above is the cited form. CONFIRMED in substance; exact OpenStax wording of the unattainability form NOT OPENED, so the page does not quote it. |
+| Unattainability of 0 K as a form of the third law | Masanes and Oppenheim, "A general derivation and quantification of the third law of thermodynamics", Nature Communications 8, 14538 (2017), doi 10.1038/ncomms14538 (metadata checked through Crossref) | CONFIRMED: absolute zero cannot be reached in a finite number of steps. OpenStax 16.3 gives only the entropy form, which the Honors box quotes. |
 
 ## Specific heats, J/(g·°C), at 25 °C and 1 bar unless noted (OpenStax Chem 2e, Table 5.1): CONFIRMED
 
@@ -108,7 +108,14 @@ Per gram (COMPUTED with course molar masses): CH₄ 890.8/16.043 = 55.53 kJ/g; C
 | July normals (°F) max/min | Galveston 91.3/79.7; El Paso 95.8/73.0; Amarillo 92.9/66.4; Houston 94.5/75.7 | NCEI normals-monthly-1991-2020 | CONFIRMED |
 | Elevations | Galveston 1.5 m; El Paso 1,194 m; Amarillo 1,093 m | NCEI station metadata | CONFIRMED |
 | Galveston Pier 21, Aug 5–11, 2024, hourly | water 31.3–33.5 °C, daily ranges 0.8–1.9 °C; air 27.9–33.9 °C, daily ranges 3.1–6.0 °C | NOAA CO-OPS station 8771450, products water_temperature and air_temperature, metric, LST/LDT | CONFIRMED (API read); used only in a mission |
-| Car fuel use | "only 12–30% of the energy put into a conventional car is used" to move it; combined city/highway: engine losses 68–72%, power to wheels 16–25% | U.S. DOE Vehicle Technologies Office, Fact of the Week #1044 (August 27, 2018), from the DOE/EPA Fuel Economy Guide | CONFIRMED |
+| Car fuel use | "only 12–30% of the energy put into a conventional car is used" to move it; combined city/highway: engine losses 68–72%, power to wheels 16–25% | U.S. DOE Vehicle Technologies Office, Fact of the Week #1044 (August 27, 2018), from the DOE/EPA Fuel Economy Guide | CONFIRMED at https://www.energy.gov/cmei/vehicles/articles/fotw-1044-august-27-2018-12-30-energy-put-conventional-car-used-move-car (the older URL returns 404) |
+| Natural gas | methane is its largest component; odorants (mercaptan) are added so leaks can be detected | U.S. EIA, Natural gas explained, https://www.eia.gov/energyexplained/natural-gas/ | CONFIRMED |
+| Propane | stored and carried as a liquid in pressurized containers; many rural homes have no natural gas service; mercaptan is added | U.S. EIA, Energy Kids: Propane, https://www.eia.gov/kids/energy-sources/propane/ | CONFIRMED |
+| Sea breeze | light reaches 150 to 200 m into clear tropical water, but the sun's rays are confined to a few inches of dry ground; mixing spreads heat through the water | NOAA NWS JetStream, Sea breeze, as hosted at https://cimss.ssec.wisc.edu/sage/oceanography/lesson3/ocean/seabreezes.htm | CONFIRMED |
+| Ethanol boils | 351.5 K (78.4 °C) | NIST Chemistry WebBook, ethanol, phase change data | CONFIRMED |
+| Sweat in a day | OpenStax 10.3: "In very hot climates, we can lose as much as 1.5 L of sweat per day." Physiology sources report rates above 1 L per hour in heat | OpenStax 10.3; the reviewers' sources (NCBI NBK236237; Sports Med. 2015, doi 10.1007/s40279-015-0395-7, not opened here) | The page now calls 1.5 L OpenStax's example, not a maximum |
+| Steam versus water at 100 °C | 1 g of steam condensing releases 2.26 kJ; 1 g of water cooling from 100 to 37 °C releases 0.26 kJ | computed from OpenStax 10.3 values | COMPUTED; the page states only the comparison, not a medical claim |
+| Methane's 890.8 kJ and condensing | 2 mol of H₂O(g) condensing at 25 °C releases 88.0 kJ (2 × 44.0) | OpenStax 5.3 (−571.6 and −483.6 kJ for 2H₂O(l) and 2H₂O(g)) | COMPUTED |
 | Coldest lab temperature | effective 38 pK (rubidium Bose–Einstein condensate, Bremen drop tower) | Deppner and others, Phys. Rev. Lett. 127, 100401 (2021), DOI checked with Crossref | CONFIRMED; the page says "effective" temperature, from how slowly the atoms move |
 | Sun's surface | 5,772 K, nominal effective temperature | Prša and others, IAU 2015 Resolution B3, Astron. J. 152, 41 (2016), DOI checked | CONFIRMED |
 | Liquid nitrogen boils | 77.3 K (77.34, TRC) | NIST Chemistry WebBook, nitrogen, phase change data | CONFIRMED; page says "about 77 K" |
@@ -124,8 +131,10 @@ Per gram (COMPUTED with course molar masses): CH₄ 890.8/16.043 = 55.53 kJ/g; C
   and releases 4 J outdoors. MODEL, not measured data; the page says so. The first-law sum is exact.
 - Coffee-cup calorimeter (10.3): mixing to the computed final temperature, with an optional heat leak to the room at a
   stated rate so students see how an open cup biases the result. MODEL.
-- Energy diagrams (10.4): ΔH values are sourced; the height of the activation-energy hump is not to scale and the page
-  says so.
+- Energy diagrams (10.4): ΔH values are sourced. The simulation draws ΔH to one scale for all five reactions (2,800 kJ spans
+  55% of the height); the activation-energy hump is not to scale. Mission diagrams are labelled sketches, not to scale.
+- Dissolving (10.3): the final temperature from the very dilute enthalpy of solution; the page says real values differ a
+  little at these concentrations. MODEL.
 - Heating curve (10.4): constant heater power, no heat lost; values from OpenStax 10.3. MODEL.
 
 ## Course molar masses (U2.chem, CIAAW abridged), COMPUTED

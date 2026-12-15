@@ -63,7 +63,7 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["Breaking methane's C–H bonds releases the energy as heat",0,"Breaking bonds absorbs energy. The energy comes from forming stronger bonds."],
         ["Methane's bonds store heat that escapes when they break",0,"Bonds do not store heat. The release comes from forming new, stronger bonds."],
         ["The spark that lights it supplies the 890.8 kJ released",0,"The spark only starts the reaction. The reaction itself releases the 890.8 kJ."]]},
- {id:"u104-r11",obj:"10.4.3",sec:"10.4.4",surf:"reading",dok:2,q:"A gas stove needs a spark, even though burning methane is exothermic. Why?",
+ {id:"u104-r11",obj:"10.4.3",sec:"10.4.3",surf:"reading",dok:2,q:"A gas stove needs a spark, even though burning methane is exothermic. Why?",
   opts:[["The reactants must first gain activation energy",1,"Correct. Once some molecules react, the heat they release starts the next ones."],
         ["The spark is what makes the reaction exothermic",0,"The reaction is exothermic either way. The spark only gets it over the hump."],
         ["Exothermic reactions need more energy than they release",0,"They release more than the activation energy, which is why they keep going."],

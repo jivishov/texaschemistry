@@ -94,10 +94,10 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["+285.8 kJ",0,"The coefficients did not change, so the size stays 571.6 kJ."],
         ["0 kJ",0,"Splitting water absorbs energy."]]},
  {id:"u105-s5",obj:"10.5.3",sec:"10.5.3",surf:"slides",dok:2,q:"0.250 mol of methane burns (ΔH = −890.8 kJ per mol CH<sub>4</sub>). What is <i>q</i>?",
-  opts:[["−222.7 kJ",1,"Correct. 0.250 × (−890.8) = −222.7 kJ."],
+  opts:[["−223 kJ",1,"Correct. 0.250 × (−890.8) = −222.7, or −223 kJ to three significant figures."],
         ["−890.8 kJ",0,"That is for a whole mole."],
         ["−3,563 kJ",0,"That divides by 0.250. Multiply instead."],
-        ["+222.7 kJ",0,"Burning releases heat: negative q."]]},
+        ["+223 kJ",0,"Burning releases heat: negative q."]]},
  {id:"u105-s6",obj:"10.5.4",sec:"10.5.4",surf:"slides",dok:2,q:"Methane releases 890.8 kJ/mol; its molar mass is 16.043 g/mol. How much heat per gram?",
   opts:[["55.5 kJ/g",1,"Correct. 890.8 ÷ 16.043 = 55.5 kJ/g."],
         ["14,291 kJ/g",0,"That multiplies. Divide kJ/mol by g/mol."],
@@ -108,9 +108,9 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["Propane",0,"Propane gives 50.3 kJ/g."],
         ["Isooctane",0,"Isooctane gives 47.8 kJ/g."],
         ["Ethanol",0,"Ethanol gives 29.7 kJ/g, the least of these."]]},
- {id:"u105-s8",obj:"10.5.1",sec:"10.5.1",surf:"slides",dok:2,q:"1 mol of H<sub>2</sub> burns. Which product gives off more heat?",
-  opts:[["H₂O(l), by 44.0 kJ",1,"Correct. −285.8 against −241.8 kJ: condensing adds 44.0 kJ."],
-        ["H₂O(g), by 44.0 kJ",0,"Vapor still holds the heat it would release on condensing."],
-        ["Both give the same",0,"The state changes ΔH by 44.0 kJ."],
-        ["It depends on the pressure only",0,"The state of the water is what changes ΔH here."]]}
+ {id:"u105-s8",obj:"10.5.1",sec:"10.5.1",surf:"slides",dok:2,q:"1 mol of H<sub>2</sub> burns. Which way releases more heat: forming H₂O(l) or H₂O(g)?",
+  opts:[["Forming H₂O(l), by 44.0 kJ",1,"Correct. −285.8 against −241.8 kJ: condensing releases another 44.0 kJ."],
+        ["Forming H₂O(g), by 44.0 kJ",0,"Vapor is higher in energy. Condensing it would release another 44.0 kJ."],
+        ["Both release the same heat",0,"The state changes ΔH by 44.0 kJ."],
+        ["It depends only on the pressure",0,"The state of the water is what changes ΔH here."]]}
 ]);

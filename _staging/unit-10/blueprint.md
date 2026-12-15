@@ -79,7 +79,7 @@ Evidence and model. Definitions follow OpenStax Chemistry 2e 5.1 and 5.2; the ze
 Physics 2, 1.1; the second and third laws OpenStax Chemistry 2e 16.3. 1 cal = 4.184 J exactly; 1 Cal = 1 kcal. Cars: DOE says
 only 12 to 30% of a conventional car's fuel energy moves it (combined driving: 16 to 25% to the wheels, engine losses 68 to
 72%). The air conditioner ledger is a stated model (3 J removed per 1 J of electricity, 4 J released outdoors). Temperature
-ladder: the Sun's surface 5,772 K (IAU), Texas's record high 120 °F (322 K) and low −23 °F (242 K) (Office of the Texas State
+ladder: the Sun's surface 5,772 K (IAU), Texas's record high 120 °F (322 K) and low −23 °F (243 K) (Office of the Texas State
 Climatologist), dry ice −78.5 °C (Unit 4), liquid nitrogen about 77 K (NIST), and the coldest lab temperature, an effective
 38 pK (Deppner and others, 2021).
 
@@ -144,14 +144,14 @@ soothe a sprain. Where does its "cold" come from, and how do chemists measure th
 | ID | Students will | TEKS | Reading |
 |---|---|---|---|
 | 10.3.1 | Describe a coffee-cup calorimeter and explain why the heat lost by one part equals the heat gained by the other, stating the assumptions. | C.13(B) | §10.3.1 |
-| 10.3.2 | Find a metal's specific heat from a calorimetry experiment and identify the metal. | C.13(B) C.13(D) 2(C) | §10.3.2 |
+| 10.3.2 | Measure a metal's specific heat in a calorimetry investigation and identify the metal. | C.13(B) C.13(D) 2(C) | §10.3.2 |
 | 10.3.3 | Find the heat of dissolving or of neutralization from the temperature change of the solution, per gram and per mole. | C.13(B) C.13(C) 2(C) | §10.3.3 |
 | 10.3.4 | Identify sources of error in a coffee-cup calorimeter and the direction each biases the result. | C.13(B) 2(B) | §10.3.4 |
 
 Evidence and model. OpenStax 5.2: q(process) = −q(solution) only if the calorimeter absorbs no heat and exchanges none with
 the outside; the solution is treated as water (c 4.184, density 1.0 g/mL); coffee-cup calorimeters are less accurate.
 Enthalpies of solution at infinite dilution, 25 °C (CRC from NSRDS-NBS 2): NH₄NO₃ +25.69, KCl +17.22, NaCl +3.88,
-NaOH −44.51 kJ/mol. OpenStax's cold-pack example (3.21 g NH₄NO₃ in 50.0 g water, 24.9 to 20.3 °C) gives about +25 kJ/mol.
+NaOH −44.51 kJ/mol. OpenStax's cold-pack example (3.21 g NH₄NO₃ in 50.0 g water, 24.9 to 20.3 °C) gives +26 kJ/mol (25.5 before rounding).
 Neutralization: about −58 kJ per mole of water formed (OpenStax). The calorimeter simulation is a model with a stated heat
 leak when the lid is off.
 
@@ -164,7 +164,8 @@ leak when the lid is off.
 | A temperature drop means the process released heat. | The solution lost heat to the process: the process absorbed it. |
 
 Surfaces. Reading §10.3, about 20 paragraphs: The coffee-cup calorimeter; System and surroundings in the cup; Heat lost equals
-heat gained; Identify the metal; Cold packs and hot packs; Per gram and per mole; Neutralization; What can go wrong; Review.
+heat gained; Identify the metal; Investigate: identify a metal (a student investigation planned in the notebook,
+with safety, procedure, data and error analysis; not a worksheet); Cold packs and hot packs; Per gram and per mole; Neutralization; What can go wrong; Review.
 Nine worked examples in three sets (final temperature of a mix and c of a metal; heat of dissolving per mole; error
 direction). Honors box: the bomb calorimeter and why its heat is not quite ΔH.
 
@@ -189,9 +190,9 @@ it, and how can a graph show the difference?
 | 10.4.4 | Explain with bonds why a reaction is exothermic or endothermic: breaking bonds absorbs energy and forming bonds releases it. | C.13(C) | §10.4.4 |
 
 Evidence and model. Water: ΔHfus 6.01 kJ/mol (333.6 J/g), ΔHvap 40.67 kJ/mol at 100 °C (2,257.6 J/g); c ice 2.09, water
-4.184, steam 1.86 (OpenStax 10.3); sweat up to 1.5 L per day in very hot climates, ΔHvap 43.46 kJ/mol at 37 °C. Iron hand
+4.184, steam 1.86 (OpenStax 10.3); OpenStax's example of 1.5 L of sweat in a day in a very hot climate, ΔHvap 43.46 kJ/mol at 37 °C. Iron hand
 warmer 4Fe + 3O₂ → 2Fe₂O₃, ΔH = −1648.4 kJ; methane −890.8; decomposing water +571.6; ammonium nitrate dissolving +25.69;
-photosynthesis about +2,800 kJ per mole of glucose. Energy diagrams: ΔH to scale within one diagram, activation energy not
+photosynthesis about +2,800 kJ per mole of glucose. Energy diagrams: in the simulation ΔH is drawn to one scale shared by all five reactions; mission diagrams are sketches; activation energy not
 to scale.
 
 | Misconception | Evidence that corrects it |

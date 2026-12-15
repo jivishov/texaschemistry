@@ -7,7 +7,7 @@
    is not a clue. */
 window.OBJ=Object.assign(window.OBJ||{},{
  "10.3.1":{teks:"C.13(B)",t:"Describe a coffee-cup calorimeter and explain why the heat lost by one part equals the heat gained by the other, stating the assumptions."},
- "10.3.2":{teks:"C.13(B) C.13(D)",t:"Find a metal's specific heat from a calorimetry experiment and identify the metal."},
+ "10.3.2":{teks:"C.13(B) C.13(D)",t:"Measure a metal's specific heat in a calorimetry investigation and identify the metal."},
  "10.3.3":{teks:"C.13(B) C.13(C)",t:"Find the heat of dissolving or of neutralization from the temperature change of the solution, per gram and per mole."},
  "10.3.4":{teks:"C.13(B)",t:"Identify sources of error in a coffee-cup calorimeter and the direction each one pushes the result."}
 });
@@ -68,11 +68,11 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["ΔT looks 0.5 °C smaller, so the heat comes out too small",0,"The final reading is unchanged. A higher start makes the drop look larger, not smaller."],
         ["No effect, since the offset cancels",0,"Only an offset on both readings cancels. Here only the start is off."],
         ["The sign of the heat changes",0,"The water still cools. Only the size of the drop is wrong."]]},
- {id:"u103-r12",obj:"10.3.2",sec:"review",surf:"reading",dok:3,q:"A student finds c = 0.41 J/(g·°C) for a metal, with the lid off. Which conclusion is best?",
+ {id:"u103-r12",obj:"10.3.2",sec:"review",surf:"reading",dok:3,q:"A student finds c = 0.43 J/(g·°C) for a metal, with the lid off. Which conclusion is best?",
   opts:[["Iron (0.449): lost heat pushes the measured c down",1,"Correct. Escaping heat lowers the water's gain, which lowers the c calculated for the metal."],
-        ["Copper (0.385), the nearest value to 0.41",0,"0.41 is a little nearer copper, but lost heat pushes the measured c down, so the true value is above 0.41. Iron fits that; copper does not."],
-        ["A new metal, since 0.41 matches nothing",0,"Measured values differ from the table. Name the closest, then think about which way the error pushed."],
-        ["Gold (0.129), since lost heat makes c too large",0,"Lost heat makes c too small, not too large, and 0.41 is far from 0.129."]]},
+        ["Copper (0.385), since lost heat lowers a measured c",0,"Lost heat pushes the measured c below the true value, so copper would read below 0.385. A reading of 0.43 points to iron."],
+        ["A new metal, since 0.43 matches nothing",0,"Measured values differ from the table. Name the closest, then think about which way the error pushed."],
+        ["Gold (0.129), since lost heat makes c too large",0,"Lost heat makes c too small, not too large, and 0.43 is far from 0.129."]]},
  /* ---------- slides ---------- */
  {id:"u103-s1",obj:"10.3.1",sec:"10.3.1",surf:"slides",dok:1,q:"In a coffee-cup calorimeter, what is q(process) equal to?",
   opts:[["−q(water)",1,"Correct. What the process releases, the water absorbs, and the other way around."],
@@ -80,10 +80,10 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["Zero",0,"q(process) + q(water) = 0, but each one alone is not zero."],
         ["The water's temperature",0,"A temperature is not a heat. Use q = mcΔT for the water."]]},
  {id:"u103-s2",obj:"10.3.1",sec:"10.3.1",surf:"slides",dok:2,q:"Which assumption does q(process) = −q(water) rely on?",
-  opts:[["The cup absorbs no heat and none passes to the room",1,"Correct. Then every joule shows up in the water."],
+  opts:[["The cup absorbs no heat; none passes to the room",1,"Correct. Then every joule shows up in the water."],
         ["The water starts at room temperature",0,"The starting temperature does not matter to the heat balance."],
         ["The process releases heat rather than absorbing it",0,"The equation works for both directions."],
-        ["The water has the same mass as the sample",0,"Any known mass of water works."]]},
+        ["The water has the same mass as the sample does",0,"Any known mass of water works."]]},
  {id:"u103-s3",obj:"10.3.2",sec:"10.3.2",surf:"slides",dok:2,q:"Hot copper and cool water reach one temperature in a cup. Which is true?",
   opts:[["q(copper) + q(water) = 0",1,"Correct. The copper's loss equals the water's gain."],
         ["ΔT(copper) = ΔT(water)",0,"Each has its own ΔT. The copper's is much larger."],
@@ -109,9 +109,9 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["The heat absorbed comes out too large",0,"The reading misses part of the drop, so the heat is too small."],
         ["No effect, since all the solid dissolves eventually",0,"The heat is calculated from the reading taken, which missed part of the drop."],
         ["The process appears to release heat",0,"The water still cooled. Only the size of the drop is wrong."]]},
- {id:"u103-s8",obj:"10.3.4",sec:"10.3.4",surf:"slides",dok:2,q:"Why does a bomb calorimeter give more accurate values than a foam cup?",
-  opts:[["It is sealed, so almost no heat escapes",1,"Correct. OpenStax notes that coffee-cup calorimeters exchange more heat with the outside."],
-        ["It uses no water, so nothing absorbs heat",0,"A bomb sits in a known mass of water, which absorbs the heat."],
-        ["Its steel absorbs all of the heat",0,"The method counts the heat the water and bomb take in; the gain is in sealing."],
-        ["It measures temperature without a thermometer",0,"It still reads a temperature change. The gain is in sealing the heat in."]]}
+ {id:"u103-s8",obj:"10.3.4",sec:"10.3.4",surf:"slides",dok:2,q:"Why does a coffee-cup calorimeter need a lid?",
+  opts:[["It keeps heat from escaping to the air",1,"Correct. Heat that leaves through an open top is never counted in the water."],
+        ["It keeps the thermometer from breaking",0,"The thermometer passes through the lid, but the lid is there to hold heat in."],
+        ["It adds heat so the reading stays steady",0,"A lid adds no heat. It slows the heat leaving the cup."],
+        ["It makes the reaction go much faster",0,"A lid does not speed a reaction. It keeps the heat in the cup."]]}
 ]);

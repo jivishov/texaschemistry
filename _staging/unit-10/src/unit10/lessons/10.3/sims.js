@@ -10,7 +10,7 @@
    from NSRDS-NBS 2). The size of each error on the bench is a stated example, not a measurement. ===== */
 (function(){
 const U2=window.U2;const{el,btn,seg,ro,grp,shell,fit,loop,css,F,REDUCED,arrow}=U2;
-const U10=U2.U10,TH=U2.thermo,fx=U10.fx,NB=' ';
+const U10=U2.U10,TH=U2.thermo,fx=U10.fx,NB=' ';
 const RED='#d64541',BLUE='#3d74c4',GOLD='#c9971c';
 const mm=f=>U2.chem.molarMass(f).g;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -69,22 +69,22 @@ U2.u10Dissolve=function(root,opts={}){const o=Object.assign({},root.dataset,opts
   const r=el('label','rng');r.innerHTML='<span>Amount</span>';const inp=el('input');inp.type='range';inp.min=.01;inp.max=.2;inp.step=.01;inp.value=n;const out=el('b');r.append(inp,out);inp.oninput=()=>{n=+inp.value;restart()};ctl.append(r);root.append(ctl);
   const{c}=shell(root,+o.aspect||.5,'A foam cup holding 100 grams of water at 22 degrees Celsius, with a thermometer. A chosen solid dissolves in it. Ammonium nitrate, potassium chloride and sodium chloride make the water colder; sodium hydroxide makes it warmer. A bar beside the cup shows the temperature change.');
   const rS=ro('Solid',''),rT=ro('Final temperature',''),rQ=ro('q, solution → process',''),rK=ro('It is','');const rs=el('div','ros');rs.append(rS,rT,rQ,rK);root.append(rs);
-  rK.hold&&rK.hold(['endothermic: a cold pack','exothermic: a hot pack; teacher demonstration only (corrosive)']);rS.hold&&rS.hold(['20.0 g, 0.200 mol (ΔH +25.69 kJ/mol)']);
+  rK.hold&&rK.hold(['endothermic: absorbs heat, as in a cold pack','exothermic: releases heat; teacher demonstration only (corrosive)']);rS.hold&&rS.hold(['20.0 g, 0.200 mol (ΔH +25.69 kJ/mol)']);
   root.append(el('p','simnote','100.0 g of water at 22.0 °C, no heat lost; the solution is treated as water, c = 4.184 J/(g·°C), and its mass includes the solid. Enthalpies of solution for very dilute solution, 25 °C (CRC Handbook): at these concentrations the real values differ a little.'));
   const fin=()=>{const f=SOLS[k],g=n*mm(f);return TW+TH.solnDT(n,U10.SOLH[f].dH,MWAT,g)};
   function restart(){shown=TW;t0=0;show();L.run=true}
   function show(){const f=SOLS[k],S=U10.SOLH[f],g=n*mm(f),Tf=fin(),qs=TH.qSolution(MWAT+g,TW,Tf);out.textContent=fx(n,3)+NB+'mol';
     rS.v.textContent=`${fx(g,2)} g, ${fx(n,3)} mol (ΔH ${S.dH>0?'+':'−'}${fx(Math.abs(S.dH),2)} kJ/mol)`;rT.v.textContent=fx(Tf,1)+NB+'°C';
-    rQ.v.textContent=`${qs>0?'+':'−'}${fx(Math.abs(qs))} J → ${qs>0?'−':'+'}${fx(Math.abs(qs))} J`;rK.v.textContent=S.dH>0?'endothermic: a cold pack':'exothermic: a hot pack; teacher demonstration only (corrosive)'}
+    rQ.v.textContent=`${qs>0?'+':'−'}${fx(Math.abs(qs))} J → ${qs>0?'−':'+'}${fx(Math.abs(qs))} J`;rK.v.textContent=S.dH>0?'endothermic: absorbs heat, as in a cold pack':'exothermic: releases heat; teacher demonstration only (corrosive)'}
   const L=loop(c,dt=>{const Tf=fin();t0+=dt;shown=REDUCED?Tf:Tf+(TW-Tf)*Math.exp(-t0*1.6);if(Math.abs(shown-Tf)<.01)shown=Tf;
     const{x,w,h}=fit(c);x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);const fs=Math.max(10,Math.min(13,w/42));
-    const cw=w*.26,cx=w*.1,cy=h*.22,chh=h*.62;cup(x,cx,cy,cw,chh,shown,true,10,35);thermo(x,cx+cw*.7,cy-30,chh*.72,shown,0,40,fs);
+    const cw=w*.26,cx=w*.1,cy=h*.22,chh=h*.62;cup(x,cx,cy,cw,chh,shown,true,10,45);thermo(x,cx+cw*.7,cy-30,chh*.72,shown,0,50,fs);
     /* undissolved crystals fade as the temperature settles */
     const left=Math.abs(Tf-TW)>1e-6?Math.abs(shown-Tf)/Math.abs(Tf-TW):0;x.fillStyle=css('--muted');x.globalAlpha=Math.min(1,left*1.2);for(let i=0;i<8;i++)x.fillRect(cx+cw*.25+i*cw*.05,cy+chh-10-(i%3)*4,6,5);x.globalAlpha=1;
     /* ΔT bar on a fixed scale */
-    const ax=w*.62,top=h*.12,bot=h*.88,Y=v=>bot-(v+12)/24*(bot-top),z=Y(0);x.strokeStyle=css('--muted');x.lineWidth=1.2;x.beginPath();x.moveTo(ax,top);x.lineTo(ax,bot);x.stroke();
-    x.font=F(fs-1,600);x.textAlign='right';x.textBaseline='middle';for(let v=-12;v<=12;v+=4){x.fillStyle=css('--muted');x.fillText((v>0?'+':v<0?'−':'')+Math.abs(v)+' °C',ax-5,Y(v));x.strokeStyle=css('--line');x.beginPath();x.moveTo(ax,Y(v));x.lineTo(w-10,Y(v));x.stroke()}
-    const d=shown-TW,dc=Math.max(-12,Math.min(12,d));x.fillStyle=d<0?BLUE:RED;x.fillRect(ax+14,Math.min(z,Y(dc)),w*.12,Math.abs(Y(dc)-z));
+    const ax=w*.62,top=h*.12,bot=h*.88,Y=v=>bot-(v+20)/40*(bot-top),z=Y(0);x.strokeStyle=css('--muted');x.lineWidth=1.2;x.beginPath();x.moveTo(ax,top);x.lineTo(ax,bot);x.stroke();
+    x.font=F(fs-1,600);x.textAlign='right';x.textBaseline='middle';for(let v=-20;v<=20;v+=5){x.fillStyle=css('--muted');x.fillText((v>0?'+':v<0?'−':'')+Math.abs(v)+' °C',ax-5,Y(v));x.strokeStyle=css('--line');x.beginPath();x.moveTo(ax,Y(v));x.lineTo(w-10,Y(v));x.stroke()}
+    const d=shown-TW,dc=Math.max(-20,Math.min(20,d));x.fillStyle=d<0?BLUE:RED;x.fillRect(ax+14,Math.min(z,Y(dc)),w*.12,Math.abs(Y(dc)-z));
     x.fillStyle=css('--ink');x.font=F(fs,700);x.textAlign='left';x.fillText('ΔT = '+(d>0?'+':d<0?'−':'')+fx(Math.abs(d),1)+' °C',ax+18+w*.12,Y(dc));
     return!REDUCED&&Math.abs(shown-Tf)>.01});
   show();return{root}};

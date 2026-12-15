@@ -6,7 +6,7 @@
    Specific heats from OpenStax Table 5.1 (U2.U10.SPEC); every number is computed by U2.thermo. ===== */
 (function(){
 const U2=window.U2;const{el,btn,seg,ro,grp,shell,fit,loop,css,F,ptr,arrow}=U2;
-const U10=U2.U10,TH=U2.thermo,fx=U10.fx,NB=' ';
+const U10=U2.U10,TH=U2.thermo,fx=U10.fx,NB=' ';
 const RED='#d64541',BLUE='#3d74c4',SAND='#c8692a';
 const rng=(label,min,max,step,val,on)=>{const r=el('label','rng');r.innerHTML=`<span>${label}</span>`;const i=el('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=val;const b=el('b');r.append(i,b);i.oninput=()=>on(+i.value);r.inp=i;r.out=b;return r};
 const cap=s=>s[0].toUpperCase()+s.slice(1);
@@ -72,11 +72,11 @@ U2.u10Texas=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
   const{c}=shell(root,+o.aspect||.62,'Floating bars of daily temperature range. Four cities: each bar runs from the average daily low to the average daily high, NOAA 1991 to 2020 normals: Galveston 65.8 to 78.8, Houston 60.5 to 80.4, El Paso 53.8 to 78.6, Amarillo 44.9 to 72.5 degrees Fahrenheit. Pier 21: for each day of August 5 to 11, 2024, a narrow bar for the water, about 1 to 2 degrees Celsius tall, beside a taller bar for the air, about 3 to 6 degrees.');
   const rA=ro('Selected',''),rB=ro('Low to high',''),rC=ro('Daily range',''),rD=ro('Note','');const rs=el('div','ros');rs.append(rA,rB,rC,rD);root.append(rs);
   const src=el('p','simnote');root.append(src);
-  rD.hold&&rD.hold(NOR.map(n=>`${n.note}; elevation ${fx(n.elev,n.elev<10?1:0)} m`).concat(['water: the Gulf at the pier; air: the sensor on the pier']));
+  rD.hold&&rD.hold(NOR.map(n=>`${n.note}; elevation ${fx(n.elev,n.elev<10?1:0)} m`).concat(['water: the channel at the pier; air: the sensor on the pier']));
   const rows=()=>mode?PIER.days.map((d,i)=>({name:d,bars:[[...PIER.water[i],BLUE,'water'],[...PIER.air[i],RED,'air']]})):NOR.map(n=>{const lo=july?n.jul[1]:n.min,hi=july?n.jul[0]:n.max;return{name:n.name,bars:[[lo,hi,n.k==='galv'?BLUE:n.k==='hou'?'#6a63b5':SAND]]}});
   function show(){const R=rows()[sel];
     if(mode){const w=PIER.water[sel],a=PIER.air[sel];rA.v.textContent=PIER.days[sel]+', 2024';rB.v.textContent=`water ${fx(w[0],1)}–${fx(w[1],1)}; air ${fx(a[0],1)}–${fx(a[1],1)} °C`;
-      rC.v.textContent=`water ${fx(w[1]-w[0],1)} °C; air ${fx(a[1]-a[0],1)} °C`;rD.v.textContent='water: the Gulf at the pier; air: the sensor on the pier';
+      rC.v.textContent=`water ${fx(w[1]-w[0],1)} °C; air ${fx(a[1]-a[0],1)} °C`;rD.v.textContent='water: the channel at the pier; air: the sensor on the pier';
       src.textContent='NOAA Tides and Currents, Galveston Pier 21 (station 8771450): the lowest and highest hourly reading each day. Tap a day.'}
     else{const n=NOR[sel],lo=july?n.jul[1]:n.min,hi=july?n.jul[0]:n.max;rA.v.textContent=`${n.name} (${july?'July':'whole year'})`;rB.v.textContent=`${fx(lo,1)}–${fx(hi,1)} °F`;
       rC.v.textContent=`${fx(hi-lo,1)} °F`;rD.v.textContent=`${n.note}; elevation ${fx(n.elev,n.elev<10?1:0)} m`;
