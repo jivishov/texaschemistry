@@ -191,7 +191,8 @@ const SLIP={
   ratio:'Your answer has a ratio upside down. Check which quantity goes on top.',
   solute:'Your answer is the mass of one part only. The mass of a solution is the mass of the solute plus the mass of the solvent.',
   subtract:'Your answer subtracts where it should add. Nothing is lost when a solute dissolves: the masses add.',
-  addVol:'Your answer adds the volumes. Masses add when liquids mix, but volumes do not simply add.'};
+  addVol:'Your answer adds the volumes. Masses add when liquids mix, but volumes do not simply add.',
+  mlAsG:'Your answer treats milliliters as grams. Multiply each volume by its density to find its mass.'};
 /* data-slips="12.3:mL|45.1:hydrate" -> [[12.3,'mL'],[45.1,'hydrate']] */
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
 /* reading: after a worked example's Check, an input.wein[data-slips] that matches a wrong path gets the slip's feedback in the
