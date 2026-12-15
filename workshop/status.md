@@ -1,8 +1,10 @@
-turn: none
-step: done
-waiting_for: nothing (deck 6.2 merged into `main` as 6d9d485 on 2026-12-14, the teacher's word; the 6.2 Slides link is live on the Unit 6 page)
+turn: implementer
+step: 02c
+waiting_for: workshop/reports/02c-deck-6-2-patterns.md (brief 02c: slide 6's five patterns open at rest and play on the press; in-session agent, high effort; scratch /tmp/claude-0/s/651903785307/scratchpad/impl02c)
 
 ## Handoff to a new orchestrator session (another account)
+
+**Current, 2026-12-15, session 01QHCxih:** deck 6.2 is on `main` (6d9d485, a1e721f). The teacher asked for slide 6's pattern animations to start on the click; asked, they chose the next clicker press, and the merge into `main` and push after the review. Brief 02c is out. To continue: if `reports/02c-deck-6-2-patterns.md` exists, review it (brief 02c's Verify list), write `reviews/02c-deck-6-2.md`, update FINAL.md, remove `workshop/artifacts/`, merge into `main` and push. Otherwise spawn the implementer with brief 02c (it continues from `artifacts/02c/progress.md` if that exists).
 
 **Current, 2026-12-14, session 01QHCxih, last:** 02b accepted (review 02b). FINAL.md updated. The merge preparation (the 6.2 Slides link, artifacts and brief images removed) and the merge into `main` follow in this session. If it stops before `main` is pushed: check `git log origin/main`; if the merge is not there, do the merge preparation and the merge as FINAL.md's merge instruction says.
 
