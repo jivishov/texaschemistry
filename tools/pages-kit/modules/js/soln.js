@@ -192,7 +192,11 @@ const SLIP={
   solute:'Your answer is the mass of one part only. The mass of a solution is the mass of the solute plus the mass of the solvent.',
   subtract:'Your answer subtracts where it should add. Nothing is lost when a solute dissolves: the masses add.',
   addVol:'Your answer adds the volumes. Masses add when liquids mix, but volumes do not simply add.',
-  mlAsG:'Your answer treats milliliters as grams. Multiply each volume by its density to find its mass.'};
+  mlAsG:'Your answer treats milliliters as grams. Multiply each volume by its density to find its mass.',
+  poly:'Your answer splits a polyatomic ion into its atoms. A polyatomic ion such as sulfate stays whole in water: count it as one ion.',
+  allIons:'Your answer counts every ion. The question asks about one kind of ion only.',
+  units:'Your answer is off by a factor of 1,000. Put both readings in the same unit first: 1 mS/cm = 1,000 µS/cm.',
+  convDir:'Your answer converts the wrong way. 1 mS/cm = 1,000 µS/cm, so the same reading is a larger number in µS/cm than in mS/cm.'};
 /* data-slips="12.3:mL|45.1:hydrate" -> [[12.3,'mL'],[45.1,'hydrate']] */
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
 /* reading: after a worked example's Check, an input.wein[data-slips] that matches a wrong path gets the slip's feedback in the

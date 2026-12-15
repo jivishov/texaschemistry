@@ -103,7 +103,7 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["No part in particular",0,"Water turns to face each ion with its oppositely charged end."]]},
  {id:"u81-s6",obj:"8.1.3",sec:"8.1.3",surf:"slides",dok:2,q:"At 20 °C, 100 g of water dissolves about 204 g of sugar but only 35.9 g of salt. Which conclusion is supported?",
   opts:[["A substance does not have to form ions to dissolve well in water.",1,"Correct. Sugar dissolves as whole molecules, held by hydrogen bonds to water, and more grams of it dissolve than of salt."],
-        ["Sugar must be an ionic compound.",0,"Sugar water does not conduct electricity, so sugar forms no ions. It is molecular."],
+        ["Sugar must be an ionic compound.",0,"Sugar water conducts about as poorly as plain water, so sugar forms no ions. It is molecular."],
         ["Sugar breaks into more ions than salt does.",0,"Sugar forms no ions at all."],
         ["Salt water conducts electricity only weakly because less salt dissolves.",0,"Salt water conducts well; Lesson 8.2 measures how well."]]},
  {id:"u81-s7",obj:"8.1.4",sec:"8.1.4",surf:"slides",dok:2,q:"Using \"like dissolves like\", which pair would you predict to mix completely?",

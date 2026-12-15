@@ -199,3 +199,16 @@ Rows list Λ° then Λ at 0.0005, 0.001, 0.005, 0.01, 0.02, 0.05 and 0.1 mol/L.
 - States 20 °C: CRC 5-71 (mass-% table).
 - Gives temperature through equations: TEOS-10 (15 °C definition; 25 °C values computed); NSRDS-15 (molten, K given).
 - No temperature: California SWRCB ranges table; WSP 2311 Table 5 caption; Hem's "approach 0.05" sentence (25 °C standard stated nearby).
+
+## Addendum, while building Lesson 8.2 (2026-12-15)
+
+Both CRC tables were downloaded again from the Colorado State University pages and read with pdftotext. Every row quoted above matches. The lesson also uses these further values, read from the same tables:
+
+- CRC p. 5-71 (20 °C, mS/cm), full rows by mass percent 0.5, 1, 2, 5, 10, 15, 20, 25, 30, 40, 50:
+  - "Acetic acid CH3COOH 0.3 0.6 0.8 1.2 1.5 1.7 1.7 1.6 1.4 1.1 0.8"
+  - "Sodium chloride NaCl 8.2 16.0 30.2 70.1 126 171 204 222"
+  - The table's reference line reads "CRC Handbook of Chemistry, and Physics, 70th Edition, Weast, R. C., Ed., CRC Press, Boca Raton, FL, 1989, p. D-221."
+  - Used: the Honors chart of acetic acid (rises to 1.7 mS/cm at 15 to 20 %, then falls) and worked example 12 (1 % NaCl 16.0 against 10 % acetic acid 1.5). Molarities from mass percent assume 1 L of solution weighs about 1,000 g, so they are given as "about".
+- CRC p. 5-74 (25 °C): all seven concentrations of the HCl, KCl, NaCl, ½CaCl2 and ½Na2SO4 rows, for the Honors chart (κ = Λ × c). From them: NaCl 0.010 M 1.18 and 0.100 M 10.67 mS/cm, a ratio of 9.0; molar conductivity 118.45 and 106.69 S cm² mol⁻¹.
+- Not used, because no source gives them: a measured conductivity of 0.10 M acetic acid at 25 °C, any value for Gulf water near Texas, MgSO4 at 25 °C, NaOH at 0.1 M, and any number for solid NaCl.
+- The blueprint's "CRC Handbook, 91st ed." for these tables was corrected: the 25 °C table's edition is not printed on the reproduced pages, and the 20 °C table cites the 70th edition.

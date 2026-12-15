@@ -2,7 +2,7 @@
    Loaded after the kit's elements.js, chem.js, rxn.js and soln.js. U2.soln does the arithmetic (molarity, dilution, the
    solubility rules, reading curves, the membrane plant's concentration factor); this file holds only Unit 8's data and the
    few helpers built on it. Lessons add their models in their own files.
-   U2.U8   WATER, HYDRATION, RADII, DISSOLVE (8.1); COND (8.2); CURVES, NA2SO4, CE2SO43, SUCROSE, O2, o2(T), TCEQ, POND, CO2,
+   U2.U8   WATER, HYDRATION, RADII, DISSOLVE (8.1); COND, kappa (8.2); CURVES, NA2SO4, CE2SO43, SUCROSE, O2, o2(T), TCEQ, POND, CO2,
            HEATPACK (8.3); CUBE, TEA (8.4); KSP, HARD, EDWARDS, HARDCLASS(mg/L) (8.5); SALINE, CUSO4, FLUORIDE, ACIDRULE (8.6);
            SALT_MINE; CASE (the case file's plant, brine, feed water, pilot runs and gypsum limits), gypsum(T); SRC;
            NACL_A and MODEL (water molecules, the water around an ion, a block of rock salt, for the 3D scenes)
@@ -33,6 +33,12 @@ const SRC={
   shannon:'R. D. Shannon, Acta Cryst. A32, 751-767 (1976), six-coordinate ionic radii',
   iapws:'IAPWS, Release on the Static Dielectric Constant of Ordinary Water Substance (1997)',
   nbsEtoh:'National Bureau of Standards, density table for ethanol and water',
+  crc74:'CRC Handbook of Chemistry and Physics, "Equivalent Conductivity of Electrolytes in Aqueous Solution" (P. Vanýsek), 25 °C, as reproduced by Colorado State University (edition not printed on the pages)',
+  crc71:'CRC Handbook of Chemistry and Physics, "Electrical Conductivity of Aqueous Solutions", 20 °C, from the 70th ed. (1989), p. D-221',
+  epa59:'U.S. EPA, Volunteer Stream Monitoring: A Methods Manual, section 5.9, Conductivity (1997)',
+  swrcb:'California State Water Resources Control Board, Clean Water Team, Electrical conductivity/salinity fact sheet (2004)',
+  nbs15:'Janz and others, Molten Salts, vol. 1, NSRDS-NBS 15 (1968), Table 20',
+  ofr72:'Blakey, Hawkinson and Steele, USGS Open-File Report 72-37 (1972)',
   hem:'J. D. Hem, Study and Interpretation of the Chemical Characteristics of Natural Water, USGS Water-Supply Paper 2254 (1985)',
   goliad:'USGS gage 08188500, San Antonio River at Goliad, specific conductance, May 2018 to December 2026',
   teos:'TEOS-10, seawater of salinity 35 at 25 °C',
@@ -63,16 +69,39 @@ const NACL_A=564.0;
 
 /* ---------- 8.2 electrolytes ---------- */
 const COND={
-  pure:0.055, distilled:1, tap:[50,800], rivers:[50,1500],
-  goliad:{median:1160,p10:701,p90:1420,old:777,site:'08188500'},
-  sea:53100,                     /* salinity 35, 25 °C */
+  /* µS/cm at 25 °C unless marked. pure: calculated from water's own ions (Hem: "would approach 0.05"). distilled: pure water
+     saturated with CO2 from the air, 1.10 (CRC table of NIST data). Ranges: distilled 0.5 to 3 and U.S. rivers 50 to 1,500
+     (EPA), tap water 50 to 800 (California Water Board). */
+  pure:0.055, distilled:1.10, distilledRange:[0.5,3], tap:[50,800], rivers:[50,1500],
+  /* the median, 10th and 90th percentiles of the USGS 15-minute record, May 2018 to December 2026, computed for this course;
+     the 1962 to 1966 mean (USGS Open-File Report 72-37) */
+  goliad:{median:1160,p10:701,p90:1420,min:122,max:1750,old:777,site:'08188500'},
+  sea:53100,                     /* salinity 35, 25 °C, computed with TEOS-10 */
   kclStd:{M:0.0100,uS:1413},      /* EPA 120.1 check standard, 25 °C */
   at0100:{NaCl:10.7,HCl:39.1},    /* mS/cm, 0.100 M, 25 °C (CRC) */
-  at0010:{CaCl2:2.31,Na2SO4:2.13,NaCl:1.18},  /* mS/cm, 0.010 M, 25 °C (CRC) */
+  at0010:{CaCl2:2.31,Na2SO4:2.13,NaCl:1.18,KCl:1.41},  /* mS/cm, 0.010 M, 25 °C (CRC) */
   aceticIonized:{M:0.10,pct:1.3},
   vinegarSaline:{vinegar:{pct:5,M:0.83,mS:1.2},saline:{pct:0.5,M:0.086,mS:8.2},T:20},
   moltenNaCl:{Scm:3.60,T:807},
-  src:['hem','goliad','teos','epa1201','crc','openstax']};
+  /* CRC, "Equivalent Conductivity of Electrolytes in Aqueous Solution" (Vanýsek), 25 °C: molar conductivity in S cm² mol⁻¹ at
+     each concentration c (mol/L). For ½CaCl2 and ½Na2SO4, c counts half formula units, so a formula concentration C reads the
+     row at 2C. kappa(f, C) gives the conductivity in mS/cm: Λ × c. */
+  crc25:{c:[0.0005,0.001,0.005,0.01,0.02,0.05,0.1],
+    HCl:[422.53,421.15,415.59,411.80,407.04,398.89,391.13],
+    KCl:[147.74,146.88,143.48,141.20,138.27,133.30,128.90],
+    NaCl:[124.44,123.68,120.59,118.45,115.70,111.01,106.69],
+    CaCl2:[131.86,130.30,124.19,120.30,115.59,108.42,102.41],
+    Na2SO4:[125.68,124.09,117.09,112.38,106.73,97.70,89.94],half:['CaCl2','Na2SO4'],src:'crc74'},
+  /* CRC, "Electrical Conductivity of Aqueous Solutions", 20 °C, mS/cm against mass percent */
+  crc20:{pct:[0.5,1,2,5,10,15,20,25,30,40,50],
+    acetic:[0.3,0.6,0.8,1.2,1.5,1.7,1.7,1.6,1.4,1.1,0.8],
+    NaCl:[8.2,16.0,30.2,70.1,126,171,204,222],
+    HCl:[45.1,92.9,183],src:'crc71'},
+  src:['hem','goliad','ofr72','teos','epa1201','epa59','swrcb','crc74','crc71','nbs15','openstax']};
+/* conductivity in mS/cm of a solution of formula concentration C (mol/L) at 25 °C, from the CRC rows (C must be a row's c, or half
+   of one for CaCl2 and Na2SO4) */
+function kappa(f,C){const t=COND.crc25,h=t.half.includes(f),c=h?2*C:C,i=t.c.findIndex(x=>Math.abs(x-c)<1e-9);
+  if(i<0)throw new Error('U8.kappa: no CRC row for '+f+' at '+C+' M');return t[f][i]*c}
 
 /* ---------- 8.3 solubility curves ---------- */
 const T10=[0,10,20,30,40,50,60,70,80,90,100];
@@ -200,5 +229,5 @@ main.book .pbody>[data-sim].u8tall .cv{min-height:330px}
 if(typeof document!=='undefined'&&document.head&&!document.getElementById('u8common')){const s=document.createElement('style');s.id='u8common';s.textContent=STY;document.head.prepend(s)}
 
 U2.U8={SRC,WATER,HYDRATION,RADII,DISSOLVE,COND,CURVES,NA2SO4,CE2SO43,SUCROSE,O2,o2,TCEQ,POND,CO2,HEATPACK,CUBE,TEA,KSP,HARDCLASS,
-  hardClass,EDWARDS,SCALE,SALINE,CUSO4,FLUORIDE,ACIDRULE,SALT_MINE,CASE,logKgyp,logKanh,gypsum,NACL_A,MODEL};
+  hardClass,kappa,EDWARDS,SCALE,SALINE,CUSO4,FLUORIDE,ACIDRULE,SALT_MINE,CASE,logKgyp,logKanh,gypsum,NACL_A,MODEL};
 })();

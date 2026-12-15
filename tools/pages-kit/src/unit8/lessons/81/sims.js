@@ -115,7 +115,7 @@ U2.dissolveCompare=function(root,opts={}){const o=Object.assign({},root.dataset,
   const{c}=shell(root,+o.aspect||.5,'A beaker of water seen from the side, with a small crystal at the bottom. Salt: the crystal breaks into separate positive and negative ions, each surrounded by water molecules. Sugar: whole sugar molecules leave the crystal, each held by a few water molecules through hydrogen bonds.');
   const rP=ro('Particles in the water',''),rC=ro('Conducts electricity?',''),rM=ro('In 100 g of water at 20 °C','');const rs=el('div','ros');rs.append(rP,rC,rM);root.append(rs);
   root.append(el('p','simnote','A sketch, not to scale. Sugar molecules are drawn as one shape each; a sucrose molecule has 45 atoms and is much larger than an ion. Masses dissolved: CRC Handbook (salt), NBS Circular 440 (sugar).'));
-  const T=[['separate ions: Na⁺ and Cl⁻','yes: the ions carry a current','35.9 g of salt dissolves'],['whole molecules, no ions','no: the sugar adds no ions','about 204 g of sugar dissolves']];
+  const T=[['separate ions: Na⁺ and Cl⁻','yes: the ions carry a current','35.9 g of salt dissolves'],['whole molecules, no ions','barely: the sugar adds no ions','about 204 g of sugar dissolves']];
   [rP,rC,rM].forEach((r,i)=>r.hold&&r.hold(T.map(x=>x[i])));
   /* the crystal: 4 x 3 for salt, 3 x 2 for sugar, resting on the bottom. It loses its top layer first, edges before middle.
      Each particle ends in its own slot on a staggered grid (the n-th to leave in the n-th slot, top row first), so no two

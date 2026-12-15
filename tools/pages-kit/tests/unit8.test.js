@@ -50,15 +50,59 @@ test('8.1 water as a solvent', () => {
 test('8.2 electrolytes', () => {
   const c = U8.COND;
   assert.ok(c.pure < c.distilled && c.distilled < c.tap[0]);
+  assert.ok(c.distilledRange[0] <= c.distilled && c.distilled <= c.distilledRange[1]);
   assert.ok(c.goliad.p10 < c.goliad.median && c.goliad.median < c.goliad.p90);
   assert.ok(c.goliad.median < c.sea);
   assert.ok(c.at0100.HCl > c.at0100.NaCl);
   assert.ok(c.at0010.CaCl2 > c.at0010.NaCl);  // more ions per formula unit
   printed(S.fromMass(50, 'HC2H3O2', 1), 0.83, 'vinegar molarity');  // 5% is about 50 g per liter
   printed(S.fromMass(5, 'NaCl', 1), 0.086, '0.5% saline molarity');
+  printed(S.fromMass(5, 'HCl', 1), 0.14, '0.5% HCl molarity');
+  printed(S.fromMass(5, 'HC2H3O2', 1), 0.083, '0.5% acetic acid molarity');
   assert.ok(c.vinegarSaline.vinegar.M > c.vinegarSaline.saline.M && c.vinegarSaline.vinegar.mS < c.vinegarSaline.saline.mS);
-  assert.equal(S.dissociate('CaCl2').total, 3);
-  assert.equal(S.dissociate('Na2SO4').total, 3);
+  // the summary values are the CRC rows, Λ × c, rounded as printed
+  const k = U8.kappa;
+  printed(k('NaCl', 0.1), c.at0100.NaCl, 'NaCl 0.100 M'); printed(k('HCl', 0.1), c.at0100.HCl, 'HCl 0.100 M');
+  for (const f of ['NaCl', 'KCl', 'CaCl2', 'Na2SO4']) printed(k(f, 0.01), c.at0010[f], f + ' 0.010 M');
+  printed(k('KCl', 0.1), 12.89, 'KCl 0.100 M');
+  printed(k('NaCl', 0.1) / k('NaCl', 0.01), 9.0, 'NaCl tenfold concentration gives 9.0 times the reading');
+  assert.equal(sig(c.moltenNaCl.Scm * 1000 / k('NaCl', 0.1), 2), 340);  // about 340 times
+  assert.deepEqual(c.crc20.pct.length, c.crc20.acetic.length);
+  assert.equal(Math.max(...c.crc20.acetic), 1.7);
+  // ions per formula unit
+  for (const [f, n] of [['NaCl', 2], ['CaCl2', 3], ['Na2SO4', 3], ['Al2(SO4)3', 5]]) assert.equal(S.dissociate(f).total, n, f);
+  assert.equal(S.dissociationText('Al2(SO4)3').replace(/\u00a0/g, ' '), 'Al₂(SO₄)₃(s) → 2Al³⁺(aq) + 3SO₄²⁻(aq)');
+  // worked examples, set A: reading the meter
+  printed(c.at0100.NaCl * 1000, 10700, 'we1');
+  slips(1.16, [[1160000, 'convDir'], [1160, 'units']], {tol: 0.01});                         // we2
+  printed(c.sea / c.goliad.median, 45.8, 'we3');
+  slips(45.78, [[53.1 / 1160, 'units']], {tol: 0.3});               // we3
+  // set B: ions per formula unit
+  slips(3, [[7, 'poly'], [2, 'sub']], {tol: 0.1});                                          // we5 Na2SO4
+  slips(5, [[17, 'poly'], [2, 'sub']], {tol: 0.1});                                         // we6 Al2(SO4)3
+  // set C: moles of ions
+  printed(0.50 * S.dissociate('CaCl2').total, 1.5, 'we7');
+  slips(0.400, [[0.200, 'sub'], [0.600, 'allIons']], {tol: 0.002});                         // we8 Na+ from 0.200 mol Na2SO4
+  slips(0.750, [[0.300, 'total'], [0.450, 'total'], [2.55, 'poly'], [0.150, 'total']], {tol: 0.004});  // we9
+  // set D: comparing readings
+  printed(c.at0010.CaCl2 / c.at0010.NaCl, 1.96, 'we10');
+  printed(c.at0100.HCl / c.at0100.NaCl, 3.65, 'we11');
+  slips(39.1 / 10.7, [[10.7 / 39.1, 'ratio']], {tol: 0.03});
+  printed(16.0 / 1.5, 10.7, 'we12');
+  slips(16.0 / 1.5, [[1.5 / 16.0, 'ratio']], {tol: 0.1});
+  printed(S.fromMass(100, 'HC2H3O2', 1) / S.fromMass(10, 'NaCl', 1), 9.7, 'we12 concentration ratio');
+  // missions
+  printed(c.distilled / c.pure, 20, 'rm-1');
+  slips(20, [[c.pure / c.distilled, 'ratio']], {tol: 0.5});
+  slips(10700, [[10.7, 'units']], {tol: 50});                           // rm-3
+  slips(3.65, [[0.274, 'ratio']], {tol: 0.03});                                             // rm-5
+  slips(53100, [[53.1, 'units']], {tol: 100});                          // rm-6
+  slips(0.500, [[0.250, 'total']], {tol: 0.003});              // ci-1
+  slips(0.200, [[0.100, 'sub'], [0.300, 'allIons']], {tol: 0.001});                          // ci-2
+  slips(0.150, [[0.350, 'poly'], [0.100, 'total'], [0.050, 'total']], {tol: 0.001});        // ci-3
+  slips(0.0600, [[0.0200, 'sub'], [0.300, 'poly'], [0.100, 'allIons']], {tol: 0.0003});    // ci-4
+  printed(45.1 / 0.3, 150, 'sw-1'); slips(150, [[0.3 / 45.1, 'ratio']], {tol: 2});
+  printed(8.2 / 1.2, 6.8, 'sw-3'); slips(8.2 / 1.2, [[1.2 / 8.2, 'ratio']], {tol: 0.05});
 });
 
 test('8.3 solubility curves and gases', () => {
