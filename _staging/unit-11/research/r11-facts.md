@@ -207,3 +207,20 @@ Stability statistics (computed from the IAEA file):
 | "Radiation therapy makes a patient radioactive." | Not for external beam (NCI); only implanted or swallowed sources give off radiation for a while. |
 | "Elements above 83 have no stable isotopes, so bismuth is the heaviest stable element." | Bi-209 decays (2003); the heaviest element with a stable isotope is lead. |
 | A US average annual dose figure | Not confirmed on an official page this session: not used. |
+
+## 10. Values added while writing the lessons (checked 2026-12-15)
+
+- IAEA LiveChart API, ground states (nds.iaea.org/relnsd/v1/data?fields=ground_states): Q values in keV. Co-60 Qβ− 2822.8058
+  (11.1 case k-4: 2.823 MeV per decay, 2.72 × 10⁸ kJ per mole, COMPUTED with CODATA 2018); I-131 Qβ− 970.8477; C-14 Qβ−
+  156.4765; U-238 Qα 4269.8581. USE.
+- NASA, Sun facts (science.nasa.gov/sun/facts): "about 93 million miles (150 million kilometers) from Earth"; core "about 27
+  million degrees Fahrenheit (15 million degrees Celsius)"; photosphere "a relatively cool 10,000 °F (5,500 °C)" (item
+  u114-s5). USE. Age: this page says "a 4.5 billion-year-old yellow dwarf star"; the page cited in section 7 says it formed
+  "about 4.6 billion years ago". The lessons print "4.6 billion years". HEDGE: both are NASA; a reviewer may prefer "about
+  4.5 billion".
+- IAU 2015 Resolution B3: nominal solar luminosity 3.828 × 10²⁶ W. Mass turned into energy each second, L ÷ c² = 4.26 × 10⁹
+  kg, COMPUTED (11.4 Honors spread). USE.
+- Fission of U-235 + n into Ba-141 + Kr-92 + 3n: mass lost 0.18602 u, 173.3 MeV, COMPUTED from AME2020 atomic masses
+  (common.js MASS). D + T: 0.018883 u, 17.59 MeV; 3.37 × 10¹⁴ J per kg of fuel, COMPUTED. USE.
+- "No power plant runs on fusion yet" (item u114-r12; 11.4 reading). TIME-SENSITIVE: true as of December 2026; recheck
+  before publishing.
