@@ -1,6 +1,6 @@
-turn: orchestrator
-step: merge 02d
-waiting_for: nothing (02d accepted; merge into `main` and push)
+turn: none
+step: done
+waiting_for: nothing. Deck 6.2 is final on `main` (5cdd9f2, deck d6bab391, 201 frames). The 6.3 deck is built in another session; this session does not continue with it.
 
 ## Handoff to a new orchestrator session (another account)
 
