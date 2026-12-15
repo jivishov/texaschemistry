@@ -34,7 +34,7 @@ April 2021. Phase 2 should use one wording for both units.
 | Zeroth law: if A is in thermal equilibrium with B and B with C, then A is with C; named "zeroth" by Ralph Fowler in the 1930s | OpenStax University Physics vol. 2, 1.1 | CONFIRMED |
 | Unattainability of 0 K as a form of the third law | standard statement (OpenStax Univ. Physics 2, 4.? not opened) | The pages state it as "no process can cool anything all the way to 0 K" and cite the record below as evidence; the entropy statement above is the cited form. CONFIRMED in substance; exact OpenStax wording of the unattainability form NOT OPENED, so the page does not quote it. |
 
-## Specific heats, J/(g·°C), at 25 °C and 1 bar unless noted (OpenStax Chem 2e, Table 5.1) — CONFIRMED
+## Specific heats, J/(g·°C), at 25 °C and 1 bar unless noted (OpenStax Chem 2e, Table 5.1): CONFIRMED
 
 water(l) 4.184 · ethanol(l) 2.376 · ice 2.093 (at −10 °C) · water vapor 1.864 · nitrogen 1.040 · air 1.007 · oxygen 0.918 ·
 aluminum 0.897 · carbon dioxide 0.853 · silicon 0.712 · iron 0.449 · copper 0.385 · lead 0.130 · gold 0.129 · helium 5.193 ·
@@ -47,7 +47,7 @@ Worked examples copied as models (numbers recomputed in the tests):
 
 The staged pages use their own numbers (not OpenStax's) for worked examples, computed with `U2.thermo`.
 
-## Phase changes of water (OpenStax Chem 2e, 10.3) — CONFIRMED
+## Phase changes of water (OpenStax Chem 2e, 10.3): CONFIRMED
 
 ΔHfus = 6.01 kJ/mol at 0 °C (melting endothermic; freezing −6.01). ΔHvap = 40.67 kJ/mol at 100 °C ("used here instead of
 the value at standard temperature (44.01 kJ/mol)"); 43.46 kJ/mol at 37 °C (sweat example). Heating-curve example uses
@@ -57,7 +57,7 @@ remains constant." Sweat: "In very hot climates, we can lose as much as 1.5 L of
 Staged choice: the heating-curve model uses 2.09, 4.184, 1.86, 6.01 kJ/mol, 40.67 kJ/mol and M(H₂O) = 18.015 g/mol
 (course molar masses). Per gram: 6010/18.015 = 333.6 J/g; 40,670/18.015 = 2,257.6 J/g (COMPUTED).
 
-## Enthalpies of solution at infinite dilution, 25 °C, kJ/mol — CONFIRMED
+## Enthalpies of solution at infinite dilution, 25 °C, kJ/mol: CONFIRMED
 
 CRC Handbook table "Enthalpy of Solution of Electrolytes" (from Parker, NSRDS-NBS 2, 1965), as reproduced by Colorado
 State University: NH₄NO₃ +25.69, KCl +17.22, NH₄Cl +14.78, KNO₃ +34.89, NaCl +3.88, NaOH −44.51, LiCl −37.03, KOH −57.61.
@@ -74,7 +74,7 @@ and specific heat; the page says the simulation assumes infinite-dilution values
 Neutralization (OpenStax Example 5.5): 50.0 mL 1.00 M HCl + 50.0 mL 1.00 M NaOH, 22.0 to 28.9 °C, q = −2.9 kJ for 0.0500 mol,
 about −58 kJ/mol (5.3 thermochemical-equation example). CONFIRMED.
 
-## Enthalpies of combustion and formation — CONFIRMED
+## Enthalpies of combustion and formation: CONFIRMED
 
 OpenStax Table 5.2 (kJ/mol at 25 °C): C −393.5; H₂ −285.8 (to H₂O(l)); Mg −601.6; S −296.8; CO −283.0; CH₄ −890.8;
 C₂H₂ −1301.1; C₂H₅OH −1366.8; CH₃OH −726.1; isooctane −5465.5 in the table, "−5460" in the worked example's text.

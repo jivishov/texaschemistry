@@ -3,7 +3,7 @@
    coefficients, and the reading says so where it first uses one. The rest follow OpenStax Chemistry 2e, 5.3. */
 window.GLOSS=Object.assign(window.GLOSS||{},{
  "enthalpy change":{d:"ΔH: the heat a process absorbs or releases at constant pressure, in kJ. It is negative for an exothermic process and positive for an endothermic one.",es:"cambio de entalpía"},
- "thermochemical equation":{d:"A balanced equation with state symbols, followed by its ΔH. The ΔH belongs to the moles in the equation as written: multiply the equation and ΔH is multiplied by the same factor; reverse it and ΔH changes sign.",es:"ecuación termoquímica"},
+ "thermochemical equation":{d:"An equation balanced atom for atom, with state symbols, followed by its ΔH. Its coefficients may be fractions, such as ½O<sub>2</sub>, so that it is written per mole of one substance. The ΔH belongs to the moles in the equation as written: multiply the equation and ΔH is multiplied by the same factor; reverse it and ΔH changes sign.",es:"ecuación termoquímica"},
  "enthalpy of combustion":{d:"The ΔH when 1 mol of a substance burns completely in oxygen: −890.8 kJ/mol for methane, forming carbon dioxide gas and liquid water.",es:"entalpía de combustión"},
  "Hess's law":{d:"If a reaction can be written as the sum of two or more steps, its ΔH is the sum of the ΔH values of the steps.",es:"ley de Hess"},
  "combustion reaction":{d:"A reaction in which a fuel reacts with oxygen and gives off heat and light. With enough oxygen, a fuel made of carbon and hydrogen, or of carbon, hydrogen and oxygen, gives carbon dioxide and water.",es:"reacción de combustión"},

@@ -75,7 +75,7 @@ const SLIP={
   wrongC:'Your answer uses the wrong specific heat. Use the specific heat of the substance whose temperature changed.',
   waterC:'Your answer uses water’s specific heat for the metal (or the metal’s for the water). Each part has its own c.',
   ratio:'Your answer has a ratio upside down. Check which quantity goes on top.',
-  multiply:'Your answer multiplies where it should divide. Solve q = m × c × ΔT for the quantity asked before you put in numbers.',
+  multiply:'Your answer multiplies where it should divide. Solve for the quantity asked before you put in numbers, and check that the units cancel.',
   halfway:'Your answer is the average of the two temperatures. The final temperature lies nearer the starting temperature of the part with the larger m × c.',
   kelvin:'Your answer adds 273 to a temperature change. A change of 1 °C is a change of 1 K, so ΔT has the same number in both.',
   partDT:'Your answer uses one part’s temperature change for the other. The metal and the water each have their own ΔT.',
@@ -95,6 +95,7 @@ const SLIP={
   diff32:'Your answer subtracts 32. A temperature difference converts with the 5/9 alone: the 32 cancels between the two readings.',
   bothMoles:'Your answer divides by the moles of acid and base together. Per mole of water formed, use the moles that react: 0.0500 mol of acid gives 0.0500 mol of water.',
   fusVap:'Your answer uses the heat of fusion (melting) where the heat of vaporization (boiling) belongs, or the reverse. Melting and freezing use 6.01 kJ/mol; boiling and condensing use 40.67 kJ/mol.',
+  molesOnly:'Your answer is in moles. Multiply by the molar mass to get grams.',
   moved:'Your answer counts heat that only moved within the room. Heat taken from the air and released back into the same air adds nothing: only the electrical energy is new.'};
 /* data-slips="12.3:kJ|45.1:sign" -> [[12.3,'kJ'],[45.1,'sign']] */
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
