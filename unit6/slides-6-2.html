@@ -2085,7 +2085,8 @@ D.sim('partners',function(host){
       outlined in --ink (3 : 1 or more on the panel in both themes); glows and sparks are decoration only, clipped to the panel and kept
       clear of every label and the badge. The labels and the chip are the reading's words (36 px, --muted, a --line leader each), on the
       panel beside the drawing; the status badge on every stage; no number but the chip "about 2500 °C" under its label line.
-   stages: gap, clamp, pour, trim */
+   stages: gap, clamp, pour, trim (slides 3 and 18 show clamp at rest before the press plays the pour; brief 02d). meta's pourF is the
+   drawn pour's progress (0 at rest, 1 when the iron is in), read by chem.js's press check */
 const RW=['gap','clamp','pour','trim'];
 const RWCOL={steel:'#8d969e',steelCut:'#c3c9ce',steelDark:'#5f676e',sleeper:'#7a5c3e',mold:'#d2b48c',moldCut:'#a8865a',moldIn:'#5a4630',
   iron:'#f08a24',ironHot:'#ffb347',ironWhite:'#fff2c4',crucible:'#6b6f73',crucibleIn:'#45484c',powder:'#b9b2a6',grain:'#8f877a',weld:'#a2432c'};
@@ -2120,7 +2121,7 @@ D.sim('railWeld',function(host){
       c.fillStyle=f.up>.2?D.mix(col,'#ffffff',.3*f.up):D.mix(col,'#000000',.12*f.z/150);c.fill();c.lineWidth=2.5;c.strokeStyle=ink;c.stroke()});
     c.beginPath();prof.forEach(([z,y],i)=>{const [X,Y]=P(x1,y,z);i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath();c.fillStyle=cut||D.mix(col,'#ffffff',.3);c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.restore();
     st.add(172*G.s)}
-  function draw(g,p,I){st.reset();said_=[];SAID=said_;const R=room(host,I),G=geo(g,R),s=I.stage,c=g.ctx,ink=g.c('ink'),u=G.u,P=G.P;panel(g,R);last={stage:s,room:R.mode,parts:[],labels:[],chips:[]};
+  function draw(g,p,I){st.reset();said_=[];SAID=said_;const R=room(host,I),G=geo(g,R),s=I.stage,c=g.ctx,ink=g.c('ink'),u=G.u,P=G.P;panel(g,R);last={stage:s,room:R.mode,parts:[],labels:[],chips:[],f:p.f};
     const fa=!RW.includes(I.from)||I.from===s||I.k>=1?1:I.k,hw=G.gap/2,pan=D.mix(g.c('card'),g.c('slide'),.5),mut=g.c('muted');
     const clip=()=>{c.beginPath();c.roundRect(6,6,R.w-12,R.h-12,20);c.clip()};
     /* the gravel band (muted, background only) and the sleepers */
@@ -2198,7 +2199,7 @@ D.sim('railWeld',function(host){
       return enclose(U,drawn(draw,p,I))},
     meta:(p,s)=>{const cur=last.stage===s,nums=(cur?last.texts:[]).filter(t=>/\d/.test(t));
       return {stage:s,room:cur?last.room:null,fits:cur?last.fits:null,parts:cur?[...new Set(last.parts)]:null,labels:cur?last.labels:null,chips:cur?last.chips:null,temp:s==='pour'?TEMP.weld:null,
-        badge:RWBADGE,badgeDrawn:cur?last.badge===RWBADGE:null,numbers:nums,onlyTemp:nums.every(t=>t===TEMP.weld),texts:cur?last.texts:null,minShape:st.min}}});
+        badge:RWBADGE,badgeDrawn:cur?last.badge===RWBADGE:null,numbers:nums,onlyTemp:nums.every(t=>t===TEMP.weld),texts:cur?last.texts:null,minShape:st.min,pourF:cur?last.f:null}}});
 });
 
 /* =====================================================================================================================================
@@ -3025,7 +3026,8 @@ D.sim('balBench',function(host){
     {show:"s18-c1",t:0.25,note:"It is not combustion: no fuel reacts with O₂. Listen for \"it is so hot, it must be combustion\"."},
     {show:"s18-check",hide:["s18-rowc", "s18-c1"],stage:"s18-sim:thermite/eqs",t:1,note:"Hands up for A, B or C. The thermite equation alone; no series. The reverse: iron taking oxygen from aluminum oxide."},
     {show:"s18-ans",cls:{"s18-b": "right", "s18-check": "done"},t:0.75,note:"B is right: a metal replaces only metals below it. Al is above Fe, so aluminum takes oxygen from iron(III) oxide. The reverse, iron taking oxygen from aluminum oxide, does not happen: iron is below aluminum. A (iron is heavier): being heavier does not decide it; the series does. C (iron oxide melts more easily): the heat comes from the reaction; the series decides the direction."},
-    {show:["s18-weld", "s18-roww"],hide:["s18-sim", "s18-side", "s18-rule", "s18-c1", "s18-check"],stage:"s18-weld:pour",t:0.5,note:"Back to the weld: the iron forms as a liquid near 2500 °C and pours into the mold. Steel melts below that, so the rail ends fuse. The slag (aluminum oxide) floats on top and is chipped away."},
+    {show:["s18-weld", "s18-roww"],hide:["s18-sim", "s18-side", "s18-rule", "s18-c1", "s18-check"],stage:"s18-weld:clamp",t:0.25,note:"Back to the weld from slide 3: the mold is clamped around the gap, with the crucible above. The press plays the pour."},
+    {show:"s18-pw",stage:"s18-weld:pour",t:0.25,note:"Back to the weld: the iron forms as a liquid near 2500 °C and pours into the mold. Steel melts below that, so the rail ends fuse. The slag (aluminum oxide) floats on top and is chipped away."},
     {show:["s18-side", "s18-c2"],t:0.25,note:"Hans Goldschmidt patented this process in 1895; by 1899 his company welded tram rails. Rail crews still use it: the kit is portable and needs no power supply. This answers the driving question."}
   ]);</script>
 </section>

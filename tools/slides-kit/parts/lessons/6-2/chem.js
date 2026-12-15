@@ -372,6 +372,32 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     return !atPl(r.at,r.places&&r.places.R)||r.pattern!==line});
   ok(`slide 6 (brief 02c): reached by PageDown at the walk's conditions (1920 × 1080, F5, motion on), both themes: each start frame (f2, f4, f6, f8, f10) at rest, every tile at its reactant place at 150 ms, 1100 ms and 3 s, the pattern line drawn and the picture equal to the play stage's at k = 0; each play frame (f3, f5, f7, f9, f11) moving at 450 ms, every tile at its product place at 1100 ms and 3 s (${['light','dark'].map(t=>t+' '+PP[t].length+' samples').join('; ')})`,
     ['light','dark'].every(t=>PP[t].length===30&&!P6bad(t).length),{light:P6bad('light'),dark:P6bad('dark')});
+  /* brief 02d (the teacher's remark of 2026-12-15, "Do the same for the slide 18 weld pour"): slide 18's weld opens at rest on f8 (clamp:
+     the mold clamped around the gap, the crucible above, the band s18-roww shown without its caption so the weld's room does not change at
+     the press) and the press plays the pour on f9 (the caption s18-pw arrives with it); f10 the Goldschmidt card. Reached by PageDown at the
+     walk's conditions (1920 × 1080, F5, motion on), both themes: on f8 at 150 ms, 1100 ms and 3 s nothing pours (pourF 0; no stream, no iron
+     in the gap, the charge unlit); on f9 at 450 ms the pour running (0 < pourF < 1, the stream drawn), at 1100 ms further on, at 3 s ended
+     (pourF 1, the iron in the gap) */
+  const W18=slideFR('s18').filter(x=>x.f>=7).map(x=>({f:x.f,stage:(x.hosts.find(h=>h.id==='s18-weld'&&h.shown)||{}).stage||null,cue:x.cue,note:x.note}));
+  const W18N='Back to the weld: the iron forms as a liquid near 2500 °C and pours into the mold. Steel melts below that, so the rail ends fuse. The slag (aluminum oxide) floats on top and is chipped away.';
+  ok(`slide 18 frames 8 to 10: the weld at rest, then the pour on the press (${W18.map(x=>'f'+x.f+' '+(x.stage||'-')).join(', ')}); f8's cue "Next ▶ pour" and its note ending "The press plays the pour."; f9 keeps the pour's note; 11 frames`,
+    slideFR('s18').length===11&&W18.length===4&&W18[1].stage==='clamp'&&W18[2].stage==='pour'&&W18[3].stage==='pour'&&W18[1].cue==='Next ▶ pour'&&/^Back to the weld from slide 3: .*The press plays the pour\.$/.test(W18[1].note)&&W18[2].note===W18N,W18);
+  const WP={};for(const theme of ['light','dark']){const o=await L.open({theme,browser});await o.page.keyboard.press('F5');await L.wait(o.page,500);
+    await o.page.evaluate(()=>Deck.go(17,7));await L.wait(o.page,3000);WP[theme]=[];
+    for(const f of [8,9]){await o.page.keyboard.press('PageDown');let t=0;
+      for(const ms of f===8?[150,1100,3000]:[450,1100,3000]){await L.wait(o.page,ms-t);t=ms;
+        WP[theme].push(await o.page.evaluate(([f,ms])=>{const st=Deck.state(),m=Deck.sims['s18-weld'],me=m.meta(),on=id=>{const e=document.getElementById(id),cs=getComputedStyle(e);return e.classList.contains('on')&&cs.display!=='none'&&cs.visibility==='visible'};
+          return {f:st.f,want:f,ms,stage:m.get(),pourF:me.pourF,room:me.room,parts:me.parts||[],band:on('s18-roww'),cap:on('s18-pw'),badge:me.badgeDrawn}},[f,ms]))}}
+    await o.page.close()}
+  const POURS=['molten iron in the gap','the stream of liquid iron','the lit charge glowing'];
+  const W18bad=t=>WP[t].filter((r,i,a)=>{if(r.f!==r.want||r.room!=='band'||!r.band||!r.badge)return true;
+    if(r.want===8)return r.stage!=='clamp'||r.cap||r.pourF!==0||r.parts.some(x=>POURS.includes(x))||!r.parts.includes('the powder');
+    if(r.stage!=='pour'||!r.cap)return true;
+    if(r.ms===450)return !(r.pourF>0&&r.pourF<1)||!r.parts.includes('the stream of liquid iron');
+    if(r.ms===1100)return !(r.pourF>a[i-1].pourF);
+    return r.pourF!==1||!r.parts.includes('molten iron in the gap')});
+  ok(`slide 18 (brief 02d): reached by PageDown at the walk's conditions (1920 × 1080, F5, motion on), both themes: f8 (clamp) at rest at 150 ms, 1100 ms and 3 s, nothing pouring (no stream, no iron in the gap, the powder unlit), the caption not yet shown; f9 the pour running at 450 ms (${['light','dark'].map(t=>t+' '+((WP[t][3]||{}).pourF||0).toFixed(2)).join(', ')}), further at 1100 ms, the iron in at 3 s; the same room (band) and the status badge drawn on both (${['light','dark'].map(t=>t+' '+WP[t].length+' samples').join('; ')})`,
+    ['light','dark'].every(t=>WP[t].length===6&&!W18bad(t).length),{light:W18bad('light'),dark:W18bad('dark')});
   /* brief 02b item 2: the mgo form caption, cut to the register (facts.js MGO_FORM_CUT, from the 6.1 reading's RX.mgo say[3]), on every
      frame that shows mgo/form; the teacher note of its first frame keeps the reading's full line */
   const MGF=FR.filter(x=>x.hosts.some(h=>h.shown&&h.stage==='mgo/form')).map(x=>({k:x.sid+' f'+x.f,t:[].concat(...x.hosts.filter(h=>h.shown).map(h=>h.texts||[])).join(' ')}));
@@ -456,7 +482,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     Object.entries(TW).every(([sid,ss])=>eq(TM.filter(x=>x.at.startsWith(sid+' ')).map(x=>x.s),ss))&&TM.length===Object.values(TW).flat().length&&slots.every(Boolean)&&TM.every(x=>x.t*60>=x.s-1e-9),TM);
   ok('no ellipsis character in any student-facing text or feedback line, or on any canvas',!T.ell.length&&!canvasT.some(x=>/…/.test(x.t)),T.ell);
   ok('no console errors',!errors.length,errors);
-  L.save('chem62-deck.json',{res,press6:PP,eqLines:{html:EQW,canvas:EQC},ch4:CH4,badgeClear:BCL,badgeGaps:BGD,between:BTW,units:UQ,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size,gap:q.gap,minDisc:q.minDisc,minInk:q.minInk})),scales:SC,floorExc:EXC,waters:WD,typed:TY,canvasTypes:CT,claims:CL,equations:EQS,badges:BV,captions:CAPF});
+  L.save('chem62-deck.json',{res,press6:PP,press18:WP,eqLines:{html:EQW,canvas:EQC},ch4:CH4,badgeClear:BCL,badgeGaps:BGD,between:BTW,units:UQ,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size,gap:q.gap,minDisc:q.minDisc,minInk:q.minInk})),scales:SC,floorExc:EXC,waters:WD,typed:TY,canvasTypes:CT,claims:CL,equations:EQS,badges:BV,captions:CAPF});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem62 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();
