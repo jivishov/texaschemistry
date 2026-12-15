@@ -381,7 +381,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   const W18=slideFR('s18').filter(x=>x.f>=7).map(x=>({f:x.f,stage:(x.hosts.find(h=>h.id==='s18-weld'&&h.shown)||{}).stage||null,cue:x.cue,note:x.note}));
   const W18N='Back to the weld: the iron forms as a liquid near 2500 °C and pours into the mold. Steel melts below that, so the rail ends fuse. The slag (aluminum oxide) floats on top and is chipped away.';
   ok(`slide 18 frames 8 to 10: the weld at rest, then the pour on the press (${W18.map(x=>'f'+x.f+' '+(x.stage||'-')).join(', ')}); f8's cue "Next ▶ pour" and its note ending "The press plays the pour."; f9 keeps the pour's note; 11 frames`,
-    slideFR('s18').length===11&&W18.length===4&&W18[1].stage==='clamp'&&W18[2].stage==='pour'&&W18[3].stage==='pour'&&W18[1].cue==='Next ▶ pour'&&/^Back to the weld from slide 3: .*The press plays the pour\.$/.test(W18[1].note)&&W18[2].note===W18N,W18);
+    slideFR('s18').length===11&&W18.length===4&&W18[1].stage==='clamp'&&W18[2].stage==='pour'&&W18[3].stage==='pour'&&W18[1].cue==='Next ▶ pour'&&/^Back to the weld: the mold is clamped .*The press plays the pour\.$/.test(W18[1].note)&&W18[2].note===W18N,W18);
   const WP={};for(const theme of ['light','dark']){const o=await L.open({theme,browser});await o.page.keyboard.press('F5');await L.wait(o.page,500);
     await o.page.evaluate(()=>Deck.go(17,7));await L.wait(o.page,3000);WP[theme]=[];
     for(const f of [8,9]){await o.page.keyboard.press('PageDown');let t=0;
