@@ -94,6 +94,7 @@ const SLIP={
   KtoC:'Your answer adds 273 where it should subtract, or the reverse. K = °C + 273.15, so °C = K − 273.15.',
   diff32:'Your answer subtracts 32. A temperature difference converts with the 5/9 alone: the 32 cancels between the two readings.',
   bothMoles:'Your answer divides by the moles of acid and base together. Per mole of water formed, use the moles that react: 0.0500 mol of acid gives 0.0500 mol of water.',
+  fusVap:'Your answer uses the heat of fusion (melting) where the heat of vaporization (boiling) belongs, or the reverse. Melting and freezing use 6.01 kJ/mol; boiling and condensing use 40.67 kJ/mol.',
   moved:'Your answer counts heat that only moved within the room. Heat taken from the air and released back into the same air adds nothing: only the electrical energy is new.'};
 /* data-slips="12.3:kJ|45.1:sign" -> [[12.3,'kJ'],[45.1,'sign']] */
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
