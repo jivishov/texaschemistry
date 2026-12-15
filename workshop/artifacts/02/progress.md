@@ -31,3 +31,9 @@ Running (scratch): bench suite (out w02/bench), dark suite (w02/dark), final sui
 - contrast.txt written (final deck, both themes). By-eye finding, no audit fails: dark-theme beaker marks inside light liquids outlined in --ink read 1.07 to 1.33:1 -> open question 1, sims-63 not changed.
 - frames/ written (light s15 f5 f6, s17 f4 f5; dark list + extras).
 - Handoff: only {{XCHECK}} left. Report: to write once the final suite ends.
+
+## WIP snapshot 3
+- Dark-first suite done: 16 of 17 PASS (xcheck: no walk-light.json in a dark-only run); log artifacts/02/dark-first-suite-run.txt.
+- Nine reference decks rebuilt with --out: all md5s as the brief.
+- Report drafted (markers «XCHECK», «ITEM5», «VERIFY», «REPO», «HSIZE» wait for the final suite).
+- Final suite --theme both --matrix: walk, back, fonts, keys, readability, print, render3d, extras PASS so far.
