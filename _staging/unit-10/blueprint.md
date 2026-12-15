@@ -98,7 +98,7 @@ surroundings; Units of energy; Thermal equilibrium (zeroth law); Energy is conse
 units; balancing an energy account; the air conditioner's ledger). Honors box: entropy, the spreading of energy.
 
 Models: two blocks in contact; the air conditioner ledger; the temperature ladder.
-Missions: Heat or temperature? (5 cases); Which law? (5 cases, one per law plus a car engine); Follow the energy (4 cases).
+Missions: Heat or temperature? (5 cases); Which law? (5 cases, one per law plus a car engine); Follow the energy (5 cases).
 
 ## 5. Lesson 10.2 · Specific heat
 
@@ -128,8 +128,8 @@ specific heat of water is one reason, not the only one.
 | Water's specific heat alone explains coastal weather. | El Paso is also dry, clear and high; the page lists the factors and asks which the data can and cannot separate. |
 
 Surfaces. Reading §10.2, about 20 paragraphs: What specific heat measures; Comparing substances; q = mcΔT; The sign of q;
-Solving for m, c or ΔT; Identify the metal; Water's large specific heat; Coast and desert; Review. Twelve worked examples in
-four sets (heat absorbed; heat released, with sign; finding c and naming the metal; finding ΔT or a mass). Honors box:
+Solving for m, c or ΔT; Identify the metal; Water's large specific heat; Coast and desert; Review. Nine worked examples in
+three sets (heat absorbed or released, with sign; finding c and naming the metal; finding ΔT or a mass). Honors box:
 molar heat capacity, and why metals line up near 25 J/(mol·°C).
 
 Models: same heat, different substances; the q = mcΔT bench; Texas temperature ranges.
@@ -165,7 +165,7 @@ leak when the lid is off.
 
 Surfaces. Reading §10.3, about 20 paragraphs: The coffee-cup calorimeter; System and surroundings in the cup; Heat lost equals
 heat gained; Identify the metal; Cold packs and hot packs; Per gram and per mole; Neutralization; What can go wrong; Review.
-Twelve worked examples in four sets (final temperature of a mix; c of a metal; heat of dissolving per mole; error
+Nine worked examples in three sets (final temperature of a mix and c of a metal; heat of dissolving per mole; error
 direction). Honors box: the bomb calorimeter and why its heat is not quite ΔH.
 
 Safety. Students dissolve only ammonium nitrate, potassium chloride and sodium chloride, in small amounts, with goggles;
@@ -259,7 +259,7 @@ Phase 2. Alternative: "Propane or natural gas for the field house."
 
 | Objective | Reading checks | Slide items | Mission cases |
 |---|---|---|---|
-| 10.1.1 to 10.1.4 | 3 + 3 + 3 + 3 | 2 each | 14 |
+| 10.1.1 to 10.1.4 | 3 + 3 + 3 + 3 | 2 each | 15 |
 | 10.2.1 to 10.2.4 | 3 each | 2 each | 13 |
 | 10.3.1 to 10.3.4 | 3 each | 2 each | 13 |
 | 10.4.1 to 10.4.4 | 3 each | 2 each | 14 |
