@@ -92,6 +92,8 @@ const SLIP={
   perHalf:'Your answer divides the half-life by the number of half-lives. Multiply instead: time = number of half-lives × half-life.',
   halfOnly:'Your answer is the time to fall to half. A quarter left takes two half-lives.',
   readAxis:'Your answer is read from the amount axis. A half-life is a time: find where the curve reaches half the start, then read the time below it.',
+  chainAdd:'Your answer adds the same number each generation. Each fission leads to several more, so multiply by that number each generation.',
+  powSwap:'Your answer swaps the base and the power. Multiply by the number of new fissions once for each generation.',
   notAlpha:'Your answer treats this step as an alpha decay. In beta decay the mass number stays the same and Z goes up by 1.',
   betaA:'Your answer changes the mass number. In beta decay a neutron becomes a proton: the mass number stays the same.',
   betaZ:'Your answer moves the atomic number the wrong way. Beta-minus decay turns a neutron into a proton, so Z goes up by 1.',
@@ -113,7 +115,19 @@ const SLIP={
   AoverZ:'Your answer divides the mass number by Z. Find the neutrons first, N = A − Z, then divide by Z.',
   ratio:'Your answer is upside down. Put the larger quantity on top to say how many times larger it is.',
   neutrons:'Count the neutrons on both sides, the one that strikes the nucleus included.',
-  capFactor:'Your answer compares the wrong pair. Divide the share of energy by the share of capacity.'
+  capFactor:'Your answer divides the capacity share by the energy share. Divide the share of energy by the share of capacity.',
+  leftOnly:'Your answer is the total on the left side. Subtract what the right side already holds; the rest belongs to the missing nuclide.',
+  addRight:'Your answer adds the known product to the left side. The products share the left side’s total: subtract the known product.',
+  perEach:'Your answer is the total for both particles. They are identical, so each one carries half of it.',
+  sign:'Your answer has the right size but the wrong sign. Check which side is larger, then type the sign.',
+  offByOne:'Your answer is one generation off. The 1st generation is one multiplication, the 2nd is two, and so on.',
+  keepOne:'Your answer leaves no neutron to carry the chain on. Steady means exactly 1 neutron per fission causes the next fission: set that one aside too.',
+  escape:'Your answer leaves out the neutrons that escape. A neutron that leaves the fuel causes no fission: take those away too.',
+  addEscape:'Your answer adds the escaping neutrons. A neutron that escapes causes no fission, so subtract it.',
+  escapeOnly:'Your answer is the number that escape. The question asks how many are left to cause new fissions.',
+  diff:'Your answer subtracts. “How many times” asks you to divide one number by the other.',
+  multiplied:'Your answer multiplies the two energies. Divide the larger energy by the smaller one.',
+  coef:'Your answer counts one particle where the equation shows more. Multiply each particle by the number in front of it.'
 };
 /* data-slips="12.3:once|45.1:linear" -> [[12.3,'once'],[45.1,'linear']] */
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
