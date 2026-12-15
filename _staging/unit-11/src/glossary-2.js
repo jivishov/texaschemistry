@@ -14,5 +14,6 @@ window.GLOSS=Object.assign(window.GLOSS||{},{
  "daughter nuclide":{d:"The nuclide that a decay produces.",es:"nucleido hijo"},
  "decay series":{d:"A chain of decays that starts with one radioactive nuclide and passes through others until it reaches a stable one, such as uranium-238 to lead-206.",es:"serie de desintegración"},
  "ionizing radiation":{d:"Radiation with enough energy to knock electrons out of atoms, which leaves ions behind. Alpha, beta and gamma radiation and X-rays are ionizing.",es:"radiación ionizante"},
+ "electron capture":{d:"A decay in which a nucleus pulls in one of its atom’s inner electrons. The electron and a proton become a neutron, so the atomic number drops by 1 and the mass number stays the same.",es:"captura electrónica"},
  "positron":{d:"A particle with the mass of an electron and a charge of +1, sent out by a nucleus when one of its protons changes into a neutron. Its symbols are β⁺ and ⁰₊₁e.",es:"positrón"}
 });

@@ -29,7 +29,10 @@ const SRC={
   eia:'U.S. EIA, State Nuclear Profiles: Texas',
   bi209:'de Marcillac and others, Nature 422, 876-878 (2003)',
   be7:'Huh, Earth and Planetary Science Letters 171, 325 (1999); Liu and Huh, Earth and Planetary Science Letters 180, 163 (2000)',
-  codata:'CODATA 2018 values of the constants'
+  codata:'CODATA 2018 values of the constants',
+  epaAm:'U.S. EPA, Radionuclide Basics: Americium-241',
+  epaRadon:'U.S. EPA, Health Risk of Radon',
+  nciRadon:'National Cancer Institute, Radon and Cancer'
 };
 
 /* ---------- half-lives (IAEA, ENSDF), in the unit printed ----------
@@ -67,7 +70,7 @@ const HL={
    Bi-214 alpha, 0.021%) are left out, and the model says so. */
 const SERIES=[[238,92,'','a','4.47 billion years'],[234,90,'','b','24.1 days'],[234,91,'m','b','1.16 minutes'],[234,92,'','a','245,500 years'],
  [230,90,'','a','75,400 years'],[226,88,'','a','1,600 years'],[222,86,'','a','3.82 days'],[218,84,'','a','3.10 minutes'],[214,82,'','b','27.1 minutes'],
- [214,83,'','b','19.7 minutes'],[214,84,'','a','164 microseconds'],[210,82,'','b','22.2 years'],[210,83,'','b','5.01 days'],[210,84,'','a','138 days'],
+ [214,83,'','b','19.7 minutes'],[214,84,'','a','163 microseconds'],[210,82,'','b','22.2 years'],[210,83,'','b','5.01 days'],[210,84,'','a','138 days'],
  [206,82,'','','stable']];
 
 /* ---------- the three radiations (EPA and NRC, Radiation Basics; OpenStax 21.2) ---------- */
@@ -75,7 +78,7 @@ const RAYS={
  alpha:{name:'Alpha',sym:'α',what:'2 protons and 2 neutrons: a helium-4 nucleus',charge:'+2',mass:'about 4 u',
    stop:'a sheet of paper, the outer layer of skin, or a few inches of air',reach:'a few centimeters of air',
    inside:'dangerous if inhaled or swallowed; outside the body generally not'},
- beta:{name:'Beta',sym:'β',what:'a fast electron made in the nucleus',charge:'−1',mass:'about 1/1,836 u',
+ beta:{name:'Beta',sym:'β',what:'a fast electron made in the nucleus',charge:'−1',mass:'about 1/1,836 of a proton’s mass',
    stop:'a thin sheet of metal or plastic, a layer of clothing, or a block of wood',reach:'a few feet of air; it can penetrate skin',
    inside:'harmful inside the body, and to skin and eyes'},
  gamma:{name:'Gamma',sym:'γ',what:'a photon of very high-energy light',charge:'0',mass:'0',

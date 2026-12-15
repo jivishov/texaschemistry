@@ -107,6 +107,27 @@ Stability statistics (computed from the IAEA file):
   USE "about 4" and "about 1/1,836".
 - Gamma rays and X-rays are both high-energy light; X-rays come from electrons (Unit 2 glossary: "emitted when fast
   electrons strike a solid target"), gamma rays from nuclei. USE.
+- OpenStax 21.3, Figure 21.6 caption (paraphrased in pages): in an electric field alpha particles are "attracted to the
+  negative plate and deflected by a relatively small amount"; beta particles are "attracted to the positive plate and
+  deflected a relatively large amount"; gamma rays are "unaffected by the electric field". USE.
+- OpenStax 21.3 example equations: alpha Po-210 → Pb-206 + He-4; beta I-131 → Xe-131 + e; gamma from excited Co-60;
+  positron O-15 → N-15 + e+; electron capture K-40 + e → Ar-40. Figure 21.9: U-238 reaches stable Pb-206 in "14 separate
+  steps"; eight alpha and six beta decays (also from the IAEA steps in common.js SERIES). USE.
+- IAEA modes used in 11.2 (decay_1, %): K-40 β− 89.28, EC+β+ 10.72; O-15 EC+β+ 100, 122.24 s; I-125 EC 100, 59.407 d;
+  Sr-90 β− 28.91 y → Y-90 β− 64.05 h; Co-60 β− 1925.28 d (5.271 y); Am-241 α 432.6 y → Np-237 (α, 2.144 × 10⁶ y);
+  Th-232 α 1.40 × 10¹⁰ y; U-235 α 7.04 × 10⁸ y; Be-7 EC 53.22 d; Na-22 EC+β+ 2.6018 y; P-32 β− 14.268 d; Tc-99 β− 2.111 ×
+  10⁵ y. The IAEA file lumps positron emission and electron capture as "EC+B+". USE.
+- Decay series ends (standard): Th-232 → Pb-208 (6 α, 4 β−); U-235 → Pb-207 (7 α, 4 β−). COMPUTED from A and Z:
+  (232 − 208)/4 = 6 α, 90 − 12 + 4 = 82; (235 − 207)/4 = 7 α, 92 − 14 + 4 = 82. USE.
+- EPA, Radionuclide basics: americium-241: "Some smoke detectors contain very small amounts of Am-241"; "Am-241 is
+  primarily an alpha emitter, but also emits some gamma rays"; "There is no health risk from americium in smoke
+  detectors" as long as "the detector is not tampered with and is used as directed". EPA gives 432.2 years; IAEA 432.6.
+  Pages say "about 430 years". USE.
+- NCI, Radon and cancer fact sheet: "Radon is a radioactive gas released from the normal decay of the elements uranium,
+  thorium, and radium in rocks and soil"; "Radon decays quickly, giving off tiny radioactive particles"; "When inhaled,
+  these radioactive particles can damage the cells that line the lung." EPA, Health risk of radon: leading cause of lung
+  cancer among people who never smoked, second overall; about 21,000 deaths a year (an EPA estimate). USE with
+  "EPA estimates".
 
 ## 5. Half-life
 
