@@ -195,7 +195,8 @@ const SLIP={
   mlAsG:'Your answer treats milliliters as grams. Multiply each volume by its density to find its mass.',
   poly:'Your answer splits a polyatomic ion into its atoms. A polyatomic ion such as sulfate stays whole in water: count it as one ion.',
   allIons:'Your answer counts every ion. The question asks about one kind of ion only.',
-  units:'Your answer is off by a factor of 1,000. Put both readings in the same unit first: 1 mS/cm = 1,000 µS/cm.',
+  units:'Your answer is off by a factor of 1,000: a reading was not converted. 1 mS/cm = 1,000 µS/cm.',
+  formula:'Your answer is the moles of the compound. Each formula unit gives several ions: multiply by the number of ions it gives.',
   convDir:'Your answer converts the wrong way. 1 mS/cm = 1,000 µS/cm, so the same reading is a larger number in µS/cm than in mS/cm.'};
 /* data-slips="12.3:mL|45.1:hydrate" -> [[12.3,'mL'],[45.1,'hydrate']] */
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);

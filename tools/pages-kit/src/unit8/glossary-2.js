@@ -3,9 +3,9 @@
    OpenStax Chemistry 2e, section 11.2. "ionization" here is the forming of ions in water; Unit 3's "ionization energy" keeps its
    own meaning. */
 window.GLOSS=Object.assign(window.GLOSS||{},{
- "nonelectrolyte":{d:"A substance that dissolves in water as whole molecules, without forming ions. Its solution conducts about as well as the water it was made with, which is barely at all. Sugar and ethanol are nonelectrolytes.",es:"no electrolito"},
- "strong electrolyte":{d:"An electrolyte that is completely, or almost completely, in the form of ions in water, such as sodium chloride or hydrochloric acid. Its solution conducts well.",es:"electrolito fuerte"},
- "weak electrolyte":{d:"An electrolyte of which only a small fraction forms ions in water, such as acetic acid, the acid in vinegar. Its solution conducts weakly.",es:"electrolito débil"},
+ "nonelectrolyte":{d:"A substance that dissolves in water as whole molecules, without forming ions. Its solution conducts about as well as the water it was made with; with distilled water, barely at all. Sugar and ethanol are nonelectrolytes.",es:"no electrolito"},
+ "strong electrolyte":{d:"An electrolyte that is completely, or almost completely, in the form of ions in water, such as sodium chloride or hydrochloric acid. At the same concentration, its solution conducts much better than a solution of a weak electrolyte.",es:"electrolito fuerte"},
+ "weak electrolyte":{d:"An electrolyte of which only a small fraction forms ions in water, such as acetic acid, the acid in vinegar. At the same concentration, its solution conducts much less well than a solution of a strong electrolyte.",es:"electrolito débil"},
  "dissociation":{d:"The separation of an ionic compound into its ions as it dissolves, as in NaCl(s)&nbsp;→&nbsp;Na⁺(aq)&nbsp;+&nbsp;Cl⁻(aq). The ions were already there in the crystal.",es:"disociación"},
  "ionization":{d:"The forming of ions from a molecular substance that had none, as when hydrogen chloride reacts with water to give H₃O⁺ and Cl⁻ ions.",es:"ionización"},
  "electrical conductivity":{d:"How well a material carries an electric current. A water sample's conductivity is measured with a conductivity meter in microsiemens per centimeter (µS/cm); for the same kinds of ions, more of them give a higher reading.",es:"conductividad eléctrica"},

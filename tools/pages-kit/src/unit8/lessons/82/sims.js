@@ -55,7 +55,7 @@ U2.condBench=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
     x.fillStyle=css('--ink');x.font=F(12*sc,700);x.fillText('low-voltage meter',mx+mw/2,my-10*sc);
     return false});
   function paint(){const S=BENCH[k];rR.v.textContent=S.txt;rC.v.textContent=S.carry;rK.v.textContent=S.cls;
-    note.textContent='Sample: '+S.what+'. Source: '+S.src+'.'+(S.k==='hcl'?' Dilute acid still irritates eyes and skin: goggles and gloves.':'')+' Dots are a sketch: real solutions hold far more ions.';L.kick()}
+    note.textContent='Sample: '+S.what+'. Source: '+S.src+'.'+(S.k==='hcl'?' Even dilute acids irritate the eyes and skin: wear goggles and gloves, and the teacher prepares any acid solution.':'')+' Dots are a sketch: real solutions hold far more ions.';L.kick()}
   paint();return{root}};
 U2.condBench.BENCH=BENCH;
 
@@ -75,7 +75,7 @@ U2.condLog=function(root,opts={}){const o=Object.assign({},root.dataset,opts);ro
   const{c}=shell(root,+o.aspect||.72,'A chart with a logarithmic scale from 0.01 microsiemens per centimeter to 10 million. Each row is a water or solution: pure water at 0.055 (calculated), distilled water 0.5 to 3, tap water 50 to 800, U.S. rivers 50 to 1,500, the river at Goliad 701 to 1,420 with a median of 1,160, the potassium chloride standard 1,413, 0.100 molar sodium chloride 10,700, 0.100 molar hydrochloric acid 39,100, seawater 53,100 (calculated), and molten sodium chloride 3,600,000 at 807 degrees Celsius.');
   const rV=ro('Value',''),rS=ro('Source','');const rs=el('div','ros');rs.append(rV,rS);root.append(rs);
   [[rV,'txt'],[rS,'src']].forEach(([r,f])=>r.hold&&r.hold(LOG.map(b=>b[f])));
-  root.append(el('p','simnote','Each step to the right is ten times the last. Bars are ranges, dots single values; open dots are calculated, not measured. Solutions at 25 °C; molten salt at 807 °C, shown only for comparison.'));
+  root.append(el('p','simnote','Each step to the right is ten times the last. Bars are ranges, dots single values; open dots are calculated, not measured. Readings at 25 °C, except the tap-water range, whose source gives no temperature, and molten salt at 807 °C, shown only for comparison.'));
   let geo=null;
   const L=loop(c,()=>{const{x,w,h}=fit(c);x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);
     const fs=Math.max(10,Math.min(13,w/42));x.font=F(fs,600);const lw=Math.max(...LOG.map(r=>x.measureText(r.name).width))+12;
@@ -112,7 +112,7 @@ U2.ionDrift=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
   const{c}=shell(root,+o.aspect||.56,'Two electrodes dip into a sample, wired to a low-voltage source: the left electrode is negative, the right positive. With the meter switched on, in salt solution and molten salt the purple positive ions drift toward the negative electrode and the green negative ions toward the positive one. Sugar molecules only jiggle. In solid salt the ions vibrate in place.');
   const rC=ro('Charge carriers',''),rM=ro('Motion when on',''),rI=ro('Current','');const rs=el('div','ros');rs.append(rC,rM,rI);root.append(rs);
   [[rC,'carry'],[rM,'move'],[rI,'cur']].forEach(([r,f])=>r.hold&&r.hold(MODES.map(x=>x[f])));
-  root.append(el('p','simnote','A sketch, not to scale: water molecules are left out, and a real solution holds far more ions. Electrons flow in the wires only. Reactions at the electrodes are not shown. Molten salt is a model only: it is far too hot for a lab.'));
+  root.append(el('p','simnote','A sketch, not to scale: water molecules are left out, and a real solution holds far more ions. The source is a battery, so the voltage is steady; most meters reverse theirs many times a second. Electrons flow in the wires only. Reactions at the electrodes are not shown. Molten salt is a model only: it is far too hot for a lab.'));
   let P=[];const R=()=>Math.random();
   function make(){P=[];const M=MODES[m];
     if(M.solid){for(let j=0;j<4;j++)for(let i=0;i<6;i++)P.push({x:.32+i*.072,y:.58+j*.1,z:(i+j)%2?-1:1,fix:1,a:1})}
@@ -120,7 +120,7 @@ U2.ionDrift=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
     if(M.mols)for(let i=0;i<M.mols;i++)P.push({x:.26+.48*R(),y:.32+.56*R(),z:0,a:1,ph:R()*7})}
   function reset(){on=false;bOn.textContent='Switch on';make();paint()}
   bOn.onclick=()=>{on=!on;bOn.textContent=on?'Switch off':'Switch on';paint()};
-  function paint(){const M=MODES[m];rC.v.textContent=M.carry;rM.v.textContent=M.move;rI.v.textContent=on?M.cur:'meter off';L.kick()}
+  function paint(){const M=MODES[m];rC.v.textContent=M.carry;rM.v.textContent=M.move;rI.v.textContent=on?M.cur:'switched off';L.kick()}
   const L=loop(c,dt=>{const{x,w,h}=fit(c),M=MODES[m];t+=dt;x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);const sc=Math.max(.6,Math.min(1.4,w/560));
     const bx=w*.14,bw=w*.72,by=h*.2,bh=h*.74;
     if(M.water){x.fillStyle='rgba(120,180,230,.2)';x.fillRect(bx,by+bh*.08,bw,bh*.92)}
@@ -134,7 +134,7 @@ U2.ionDrift=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
     x.lineWidth=2.5;x.beginPath();x.moveTo(w/2-6,sy-5);x.lineTo(w/2-6,sy+5);x.moveTo(w/2+6,sy-9);x.lineTo(w/2+6,sy+9);x.stroke();
     x.font=F(13*sc,700);x.textAlign='center';x.textBaseline='middle';x.fillStyle=css('--ink');
     x.fillText('−',e1+16*sc,by+bh*.02);x.fillText('+',e2-16*sc,by+bh*.02);
-    x.font=F(10.5*sc,600);x.fillStyle=css('--muted');x.fillText('low-voltage source',w/2,sy+18*sc);
+    x.font=F(10.5*sc,600);x.fillStyle=css('--muted');x.fillText('battery',w/2,sy+18*sc);
     if(on&&M.ions){x.fillStyle=css('--muted');x.font=F(10.5*sc,600);x.textAlign='center';x.fillText('← e⁻',(e1+w/2)/2,sy-9*sc);x.fillText('← e⁻',(e2+w/2)/2,sy-9*sc)}
     /* particles */
     for(const p of P){const jig=p.fix?.004:.006;
@@ -176,8 +176,8 @@ U2.condConc=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
       const k=C.crc25.NaCl[3];   /* mS/cm per mol/L at 0.010 M */x.setLineDash([4,4]);x.strokeStyle=css('--muted');x.lineWidth=1;x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(.1),Y(k*.1));x.stroke();x.setLineDash([])}
     return false});
   function paint(){if(tab){rA.querySelector('small').textContent='Highest reading';rA.v.textContent='1.7 mS/cm, at 15% and 20%';rB.querySelector('small').textContent='At 50% by mass';rB.v.textContent='0.8 mS/cm';
-      note.textContent='CRC Handbook, 20 °C, by mass. For comparison, 0.5% NaCl already reads 8.2 mS/cm. As acetic acid gets more concentrated, a smaller fraction of it ionizes.'}
-    else{rA.querySelector('small').textContent='NaCl, 0.010 → 0.100 M';rA.v.textContent='1.18 → 10.67 mS/cm, 9.0 times';rB.querySelector('small').textContent='HCl against NaCl, 0.100 M';rB.v.textContent='39.1 against 10.7 mS/cm';
+      note.textContent='CRC Handbook, 20 °C, by mass. For comparison, 0.5% NaCl already reads 8.2 mS/cm. One reason it levels off: as acetic acid gets more concentrated, a smaller fraction of it ionizes.'}
+    else{rA.querySelector('small').textContent='NaCl, 0.010 → 0.100 M';rA.v.textContent='1.1845 → 10.669 mS/cm: 9.0×';rB.querySelector('small').textContent='HCl against NaCl, 0.100 M';rB.v.textContent='39.1 against 10.7 mS/cm';
       note.textContent='CRC Handbook, 25 °C. The dashed line shows NaCl rising exactly in step with concentration from its 0.010 M reading; the measured points fall a little below it. CaCl₂ and Na₂SO₄ data stop at 0.05 M.'}
     L.kick()}
   paint();return{root}};

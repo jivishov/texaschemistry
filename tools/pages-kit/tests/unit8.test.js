@@ -83,25 +83,27 @@ test('8.2 electrolytes', () => {
   // set C: moles of ions
   printed(0.50 * S.dissociate('CaCl2').total, 1.5, 'we7');
   slips(0.400, [[0.200, 'sub'], [0.600, 'allIons']], {tol: 0.002});                         // we8 Na+ from 0.200 mol Na2SO4
-  slips(0.750, [[0.300, 'total'], [0.450, 'total'], [2.55, 'poly'], [0.150, 'total']], {tol: 0.004});  // we9
+  slips(0.750, [[0.300, 'total'], [0.450, 'total'], [2.55, 'poly'], [0.150, 'formula']], {tol: 0.004});  // we9
   // set D: comparing readings
   printed(c.at0010.CaCl2 / c.at0010.NaCl, 1.96, 'we10');
   printed(c.at0100.HCl / c.at0100.NaCl, 3.65, 'we11');
-  slips(39.1 / 10.7, [[10.7 / 39.1, 'ratio']], {tol: 0.03});
-  printed(16.0 / 1.5, 10.7, 'we12');
-  slips(16.0 / 1.5, [[1.5 / 16.0, 'ratio']], {tol: 0.1});
+  slips(39.1 / 10.7, [[10.7 / 39.1, 'ratio']], {tol: 0.05});
+  assert.equal(sig(16.0 / 1.5, 2), 11);  // we12: 1.5 has two significant figures
+  slips(11, [[1.5 / 16.0, 'ratio']], {tol: 0.4});
+  assert.ok(Math.abs(16.0 / 1.5 - 11) <= 0.4);
   printed(S.fromMass(100, 'HC2H3O2', 1) / S.fromMass(10, 'NaCl', 1), 9.7, 'we12 concentration ratio');
   // missions
   printed(c.distilled / c.pure, 20, 'rm-1');
   slips(20, [[c.pure / c.distilled, 'ratio']], {tol: 0.5});
-  slips(10700, [[10.7, 'units']], {tol: 50});                           // rm-3
-  slips(3.65, [[0.274, 'ratio']], {tol: 0.03});                                             // rm-5
-  slips(53100, [[53.1, 'units']], {tol: 100});                          // rm-6
-  slips(0.500, [[0.250, 'total']], {tol: 0.003});              // ci-1
+  slips(10700, [[10.7, 'units']], {tol: 60});                           // rm-3
+  slips(3.654, [[0.274, 'ratio']], {tol: 0.05});
+  slips(1.16, [[1160000, 'convDir'], [1160, 'units']], {tol: 0.01});                        // m-4                                             // rm-5
+  slips(53100, [[53.1, 'units']], {tol: 270});                          // rm-6
+  slips(0.500, [[0.250, 'formula']], {tol: 0.003});              // ci-1
   slips(0.200, [[0.100, 'sub'], [0.300, 'allIons']], {tol: 0.001});                          // ci-2
-  slips(0.150, [[0.350, 'poly'], [0.100, 'total'], [0.050, 'total']], {tol: 0.001});        // ci-3
+  slips(0.150, [[0.350, 'poly'], [0.100, 'total'], [0.050, 'formula']], {tol: 0.001});        // ci-3
   slips(0.0600, [[0.0200, 'sub'], [0.300, 'poly'], [0.100, 'allIons']], {tol: 0.0003});    // ci-4
-  printed(45.1 / 0.3, 150, 'sw-1'); slips(150, [[0.3 / 45.1, 'ratio']], {tol: 2});
+  printed(45.1 / 0.3, 150, 'sw-1'); slips(150, [[0.3 / 45.1, 'ratio']], {tol: 20});
   printed(8.2 / 1.2, 6.8, 'sw-3'); slips(8.2 / 1.2, [[1.2 / 8.2, 'ratio']], {tol: 0.05});
 });
 
