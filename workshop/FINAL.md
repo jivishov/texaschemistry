@@ -1,21 +1,21 @@
 # FINAL: Unit 6, Lesson 6.2 deck (Types of reactions and the activity series)
 
-Workshop on branch `workshop/unit6-6-2` over `main` (`6990424`), in-session lean mode, run per `workshop/ORCHESTRATOR.md`. Steps 01 to 01b ran in a session of another account and are on the same branch (`status.md` handoff). Status: **merged into `main` on the teacher's word of 2026-12-14** ("push it to the main, and update the slides on lesson 6.2 next to the reading material, and make the link active"), after fix rounds 02a (the teacher's six remarks) and 02b (a second fidelity review). No pull request (the teacher asked for the push).
+Workshop on branch `workshop/unit6-6-2` over `main` (`6990424`), in-session lean mode, run per `workshop/ORCHESTRATOR.md`. Steps 01 to 01b ran in a session of another account and are on the same branch (`status.md` handoff). Status: **merged into `main` on the teacher's word of 2026-12-14** ("push it to the main, and update the slides on lesson 6.2 next to the reading material, and make the link active"), after fix rounds 02a (the teacher's six remarks) and 02b (a second fidelity review). No pull request (the teacher asked for the push). **Fix round 02c** (2026-12-15, the teacher's remark on slide 6) merged the same way.
 
 ## What is on the branch
 - **The deck, `unit6/slides-6-2.html`.**
-  - 26 slides and 195 frames, 83 animation stages.
+  - 26 slides and 200 frames, 88 animation stages.
   - 11 graded checks (slides 6 to 12 and 15 to 18; answers B, A, C, A, B, C, A, B, C, A, B) and 3 Predict-now questions on slide 4 (B, C, A), revisited on slide 24.
   - Period 1 is slides 1 to 13 (45.75 min); period 2 is slides 14 to 26 (45.75 min).
   - No mole, molar mass, mass, gram or "Unit 5" on any slide or in any note (your standing word from 6.1).
   - Built by `python3 tools/slides-kit/build.py 6 2`, never hand-edited.
-  - **md5 `33926c8e4a7a1e07b200fde93d93a3a4` (371,910 bytes, 3,254 lines)**, reproduced by the orchestrator's own rebuild. Step 02's deck (`59b0fc71…`) plus the teacher's six remarks (02a, `895b03af…`) and the fidelity fixes (02b).
+  - **md5 `d3ae7f9edff1f52db00c43714aad4fa1` (374,946 bytes, 3,278 lines)**, reproduced by the orchestrator's own rebuild. Step 02's deck (`59b0fc71…`) plus the teacher's six remarks (02a, `895b03af…`), the fidelity fixes (02b, `33926c8e…`) and slide 6's start-on-press frames (02c).
 - **The lesson parts, `tools/slides-kit/parts/lessons/6-2/`.**
-  - Six animations with 83 stages in `sims.html`: `partners`, `railWeld`, `rxnTypes`, `sortFlow`, `balBench` and `metalSwap`.
+  - Six animations with 88 stages in `sims.html`: `partners`, `railWeld`, `rxnTypes`, `sortFlow`, `balBench` and `metalSwap`.
   - The deck generator `gen_slides.py` and `budget.json`.
-  - `chem.js` (311 checks), with its independent recomputation `facts.js`.
+  - `chem.js` (323 checks), with its independent recomputation `facts.js`.
   - `zoomchecks.js` and `css.css` (`css-62`).
-  - The bench: `gen_scratch.py` (83 scratch slides) and `scratch-check.js` (774 assertions).
+  - The bench: `gen_scratch.py` (90 scratch slides) and `scratch-check.js` (814 assertions).
 - **`unit6/blueprint.html`:** the 6.2 numbers only, in seven lines.
   - Section `l62`:
     - the three Slides cells: 6 to 12; 15, 16; 17, 18;
@@ -48,18 +48,18 @@ Workshop on branch `workshop/unit6-6-2` over `main` (`6990424`), in-session lean
   - No shared part, audit, `build.py` or `suite.py` changed. The `unit6` cross-check form read section `l62` with no change.
 - **Workshop record.**
   - `ASSIGNMENT.md`, `lessons/6-2.md`, `plan/6-2.md` (revision 4).
-  - Briefs 01, 01a, 01b, 02, 02a and 02b, with their reports and reviews, and `log.md`.
-  - The step artifacts (`artifacts/01` to `/02b`) and the teacher's screenshots in `briefs/02a/`. They are removed at the merge and stay in the branch history.
+  - Briefs 01, 01a, 01b, 02, 02a, 02b and 02c, with their reports and reviews, and `log.md`.
+  - The step artifacts (`artifacts/01` to `/02c`) and the teacher's screenshots in `briefs/02a/`. They are removed at the merge and stay in the branch history.
 
 ## Suite summary
-**The final deck `33926c8e…`, both themes, with the zoom matrix:** `suite.py 6 2 --theme both --matrix` gives **23 of 23 PASS** (2913.6 s).
-- walk: 195 states per theme, max empty 15%;
-- back: 195 forward and 195 back per theme;
-- fonts, keys (48), readability, print (26 slides, 16 pages), render3d, extras;
-- chem: 311 checks;
+**The final deck `d3ae7f9e…`, both themes, with the zoom matrix:** `suite.py 6 2 --theme both --matrix` gives **23 of 23 PASS** (2970.4 s).
+- walk: 200 states per theme, max empty 15%;
+- back: 200 forward and 200 back per theme;
+- fonts, keys (48), readability, print (26 slides, 17 pages), render3d, extras;
+- chem: 323 checks;
 - timing: 45.75 and 45.75 min;
 - supgap: 186 pairs;
-- zoom: 791 zoomed states per theme;
+- zoom: 816 zoomed states per theme;
 - click: 11 checks, 3 Predict-now questions, 55 assertions;
 - layout: **0 intersections in both themes, no baseline**, 0 clipped or ellipsized text;
 - xcheck: **103 of 103**;
@@ -69,10 +69,11 @@ Workshop on branch `workshop/unit6-6-2` over `main` (`6990424`), in-session lean
 
 **Contrast** (step 02, `artifacts/02/contrast.txt`, in the branch history): every text, chip and badge reads 4.5 : 1 or more in both themes; every sphere symbol 3 : 1 or more; the dark-theme sphere limitations are call 11.
 
-**The orchestrator's own checks (review 02b):**
+**The orchestrator's own checks (reviews 02b and 02c):**
 - rebuilt all nine decks (the eight reference md5s unchanged, 6.2 equal to the repo deck);
 - read the suite and matrix records line by line;
-- read the frame-text, cue and notes diffs against 02a in full (only the seven items);
+- read the frame-text, cue and notes diffs in full (02b against 02a: only the seven items; 02c against 02b: only slide 6);
+- read the slide 6 press filmstrip and start frames (02c);
 - read the slide 7 press shots (badge on f7 and f8), slide 24 f7 and slide 5 f2;
 - re-ran the ellipsis and mole/mass searches (0 hits).
 
@@ -94,6 +95,7 @@ Calls 1 to 10 went to you with the deck on 2026-12-10 (reviews 01, 01a and 01b),
 14. **New in 02a.** Slides 9 and 10: each compound's charge badges sit on top of its ions, level, so each compound reads as one unit.
 15. **New in 02b.** Slide 24's sample: "For example, C, H and O fuels burn completely to CO₂ and H₂O." (the brief's wording counted 15 words by the audit).
 16. **New in 02b.** Slide 7's rule frame keeps the burning magnesium picture; the card compacts to its tag with the safety badge under it, and the magnesium nitride card compacts to its tag (its text was on the frame before).
+17. **New in 02c.** Slide 6's play frames carry one neutral label, "the move", so each start frame's cue reads "Next ▶ the move"; each pattern frame's 0.25 min is split 0.125 and 0.125.
 
 The plan's judgment calls 1 to 16 were confirmed with the plan in revision 3: "No repeat. Simulation only. Confirmed, go ahead with brief 01."
 
@@ -102,6 +104,7 @@ The plan's judgment calls 1 to 16 were confirmed with the plan in revision 3: "N
 - **Call 8:** confirmed (slide 18's thermite atoms spread apart).
 - **"go. I'll check later."**: no remarks on the deck at step 02.
 - **Six remarks on 2026-12-11 (fix round 02a):** a more realistic weld drawing on slides 3 and 18; the Mg and O atoms on slide 7's burning magnesium frames; each ionic compound as one unit on slides 9 and 10 (badges level on top); every equation on one line or broken only after its arrow; methane's H atoms on slide 11; a dot after each item number from slide 12.
+- **Slide 6 on 2026-12-15 (fix round 02c):** "The animated actions in "Five patterns" load too fast on the slide load and viewer misses the initial state of the squares. Make them start on click." Asked, the teacher chose the next clicker press: each of the five patterns opens with its tiles at rest, and the next press plays the move (195 to 200 frames; slide 6 stays 4.25 min).
 - **A second fidelity review on 2026-12-14 (fix round 02b):** the burning magnesium safety badge on every frame that shows it (slide 7 f5 to f8); a shorter `mgo` caption; five footer cues that named the answer of the next frame ("cut in", "no", "yes", "C", "Al") made neutral; slide 24's sample and answer-1 reason made exact; slide 5's displacement meaning in one sentence; notes (scales, "O=O", the dark-theme particle color, "Count the atoms aloud").
 
 The fix rounds 01a and 01b came from the orchestrator's reviews:
@@ -116,11 +119,12 @@ None of these blocks this deck.
   - The 6.1 kit items still stand: the walk audit's mid-regroup shots, slide-row zoom units, and the picked-option style in the shared head.
   - **The runtime measures a column during the entrance animation** (report 02b, open question 1). On a forward press, `fitLayout` counts `fadeUp`'s 18 px start offset as overflow and compacts an earlier card that a jump keeps whole: 10 frames per theme in 6.2 (s7f7, s8f6, s9f6, s11f6, s16f6, s17f7, s17f8, s18f5, s19f7, s24f8). No safety badge is hidden (6.2's slide 7 is handled in its lesson CSS). The jump-based audits do not see it; a press-based layout check would. The fix is in `02-runtime.html` and changes every deck's bytes. On s24f8 the note's "the whole sample is on screen" is true by a jump, not after a press.
   - 6.1's footer cues may name the next frame's answer, the pattern fixed in 6.2 by 02b item 3 (6.1 not changed here).
+- **Slide 18 frame 8, the weld's pour** (report 02c): the weld drawing first appears on that frame and pours as it opens (1.6 s), so its state before the pour is not shown at rest on slide 18 (on slide 3 it is). The same kind of remark as slide 6; not changed, for the teacher to decide.
 - **Content outside this workshop:**
   - the blueprint cards of 6.3 to 6.6 still carry the old deck line; each changes with its own deck;
   - `unit6/missions-6-2.html` "Balance them" says "One equation of each kind" with 4 single-replacement and 2 combustion items, while the blueprint says "one skeleton of each type". The deck does not touch the missions page.
 
-## Merge instruction (done 2026-12-14)
+## Merge instruction (done 2026-12-14; again for 02c on 2026-12-15)
 The teacher's word of 2026-12-14 replaced the "merge" and pull-request steps: push to `main`, with the 6.2 Slides link active beside Reading.
 1. The merge-preparation commit on `workshop/unit6-6-2`:
    - switches on the 6.2 Slides link in `unit6/index.html`, in the same form as 6.1's (`<a href="slides-6-2.html">Slides</a>`, CRLF kept);

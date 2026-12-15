@@ -1,6 +1,6 @@
-turn: implementer
-step: 02c
-waiting_for: workshop/reports/02c-deck-6-2-patterns.md (brief 02c: slide 6's five patterns open at rest and play on the press; in-session agent, high effort; scratch /tmp/claude-0/s/651903785307/scratchpad/impl02c)
+turn: orchestrator
+step: merge 02c
+waiting_for: nothing (02c accepted; artifacts removed, merge into `main` and push, on the teacher's answer of 2026-12-15)
 
 ## Handoff to a new orchestrator session (another account)
 
