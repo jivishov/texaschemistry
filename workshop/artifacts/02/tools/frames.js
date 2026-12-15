@@ -4,12 +4,13 @@
 // as the brief and chem.js write them (slide 1-based, frame 0-based). "last" is the slide's last frame; "stage:<name>" the first frame
 // whose shown animation is at that stage. Checks: the check frame, a click on a wrong option (or the right one), 1.2 s.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const [deck,out]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});
+const [deck,out,extra]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});
 const LIST=[['light',15,5],['light',15,6],['light',17,4],['light',17,5],
   ['dark',2,'last'],['dark',3,'last'],['dark',5,'last'],['dark',7,'stage:silver/form'],['dark',9,'stage:vinegar/form'],['dark',10,'last'],['dark',15,6],
   ['dark',16,'stage:halogen/form'],['dark',17,5],['dark',18,'last'],['dark',19,10],['dark',6,'pick:wrong'],['dark',6,'pick:right']];
+const RUN=extra?JSON.parse(extra):LIST;   // an optional third argument: a JSON list of [theme, slide, frame] to shoot instead
 (async()=>{const b=await chromium.launch();const log=[];
-  for(const [th,s,f] of LIST){const ctx=await b.newContext({viewport:{width:1600,height:900},deviceScaleFactor:1});const p=await ctx.newPage();
+  for(const [th,s,f] of RUN){const ctx=await b.newContext({viewport:{width:1600,height:900},deviceScaleFactor:1});const p=await ctx.newPage();
     await p.goto('file://'+deck+'?theme='+th);await p.waitForFunction(()=>window.Deck&&Deck.slides.length>0);await p.waitForTimeout(400);
     const fi=await p.evaluate(([s,f])=>{const S=Deck.slides[s-1],vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
       if(f==='last')return S.frames.length-1;if(typeof f==='number')return f;
@@ -20,4 +21,4 @@ const LIST=[['light',15,5],['light',15,6],['light',17,4],['light',17,5],
       await p.click(id);await p.waitForTimeout(1200);tag='-'+w+'-picked'}
     const st=await p.evaluate(()=>{const S=document.querySelector('.slide.current'),vis=e=>!!e&&e.getClientRects().length>0;return [...S.querySelectorAll('.sim[data-sim]')].filter(vis).map(h=>h.id+' '+Deck.sims[h.id].get()).join(', ')+' | cue: '+document.getElementById('cue').textContent});
     const name=`${th}-s${String(s).padStart(2,'0')}-f${fi}${tag}.jpg`;await p.screenshot({path:path.join(out,name),type:'jpeg',quality:82});log.push(`${name}: slide ${s} frame ${fi} (${f}), ${st}`);await ctx.close()}
-  fs.writeFileSync(path.join(out,'frames.txt'),log.join('\n')+'\n');console.log(log.join('\n'));await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+  fs.appendFileSync(path.join(out,'frames.txt'),log.join('\n')+'\n');console.log(log.join('\n'));await b.close()})().catch(e=>{console.error(e);process.exit(1)});

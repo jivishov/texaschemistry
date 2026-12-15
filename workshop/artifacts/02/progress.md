@@ -23,3 +23,11 @@ Running (scratch): bench suite (out w02/bench), dark suite (w02/dark), final sui
 - Still running in scratch at snapshot time: bench suite (layout, zoom left), dark suite, final suite --theme both --matrix.
 - Next: suite verdicts; contrast.txt (tool ready: artifacts/02/tools/contrast.js, run on the final deck); frames (tools/frames.js); sheets (tools/sheets.py); build.py --all md5s; fill handoff and report; status flip; final commit.
 - If a new session continues: re-run `suite.py 6 3 --theme both --matrix --out <scratch>` on the committed deck (md5 19097b019e37f1ff68accf1588e10714) and the bench suite on `build.py 6 3 --scratch --out <scratch>/scratch63.html`.
+
+## WIP snapshot 2
+- Bench suite 6 of 6 PASS (layout overlap 0, 2487 boxes; zoom 291, min fill 63%); logs in item1/bench/.
+- Dark suite so far 11 of 11 PASS (walk, back, fonts, keys, readability, print, render3d, extras, chem 299, timing, supgap); zoom, click, layout, contact, zoomsheet running.
+- Final suite: walk light PASS; running.
+- contrast.txt written (final deck, both themes). By-eye finding, no audit fails: dark-theme beaker marks inside light liquids outlined in --ink read 1.07 to 1.33:1 -> open question 1, sims-63 not changed.
+- frames/ written (light s15 f5 f6, s17 f4 f5; dark list + extras).
+- Handoff: only {{XCHECK}} left. Report: to write once the final suite ends.

@@ -42,6 +42,16 @@ const f2=v=>v.toFixed(2);
       'oxidation-number chip text --ink on its --card fill':cr(c.ink,c.card),'oxidation-number chip outline --line on the panel':cr(c.line,c.panel),'changed chip outline --ink (3 px) on the panel':cr(c.ink,c.panel),
       'coefficients and tally counts --e on the panel':cr(c.e,c.panel),'tally mark "=" --ok on the panel':cr(c.ok,c.panel),'charge badge text --on-ion on --cat':cr(c.badge.on,c.badge.cat),'charge badge text --on-ion on --an':cr(c.badge.on,c.badge.an),
       'charge badge --cat on the panel (shape)':cr(c.badge.cat,c.panel),'charge badge --an on the panel (shape)':cr(c.badge.an,c.panel)};
+    /* D. the beaker drawings (sims-63 beakers): the liquids keep their real colors in both themes (BKCOL, filled at alpha .9 or .95 over
+       the panel), and the marks inside them are outlined in --ink, which is light in the dark theme */
+    const BKC={copper:'#c88033',silver:'#9aa0a6',blue:'#4f8fe0',clear:'#dfe9f1',cloud:'#f2f2f0',vinegar:'#f1eacb',soda:'#ffffff'};
+    const ov=(t,a,b)=>{const T=hexRGB(t),B=hexRGB(b);return T.map((v,i)=>Math.round(v*a+B[i]*(1-a)))};
+    const vin=ov(BKC.vinegar,.95,c.panel),cld=ov(BKC.cloud,.95,c.panel),blu=ov(BKC.blue,.9,c.panel),clr=ov(BKC.clear,.9,c.panel),INK=hexRGB(c.ink);
+    const BKR={'beaker 3: bubbles inside the liquid, --ink outline (3 px, no fill) on the vinegar':cr(INK,vin),'beaker 3: settled powder #ffffff on the vinegar':cr('#ffffff',vin),'beaker 3: settled powder outline --ink on the vinegar':cr(INK,vin),
+      'beaker 3: the two bubbles above the surface, --ink outline on the panel':cr(INK,hexRGB(c.panel)),'beaker 2: settled solid and specks #ffffff on the cloudy liquid':cr('#ffffff',cld),'beaker 2: solid and speck outline --ink on the cloudy liquid':cr(INK,cld),
+      'beaker 1: silver crystals #9aa0a6 on the blue solution':cr(BKC.silver,blu),'beaker 1: crystal outline --ink (2 px) on the blue solution':cr(INK,blu),'beaker 1: copper wire #c88033 on the blue solution':cr(BKC.copper,blu),
+      'beaker 1: wire rim --ink (3 px) on the blue solution':cr(INK,blu),'beaker 1 at start: copper wire #c88033 on the clear solution':cr(BKC.copper,clr),'beaker 1 at start: wire rim --ink (3 px) on the clear solution':cr(INK,clr),
+      'beakers: glass outline --ink on the panel':cr(INK,hexRGB(c.panel))};
     /* C. the DOM */
     const DOMF=()=>{const parse=s=>{const m=String(s).match(/rgba?\(([^)]+)\)/);if(!m)return [0,0,0,0];const p=m[1].split(/[,\s/]+/).filter(Boolean).map(parseFloat);return [p[0],p[1],p[2],p.length>3?p[3]:1]};
       const bgOf=e=>{const L=[];for(let x=e;x;x=x.parentElement){const c=parse(getComputedStyle(x).backgroundColor);if(c[3]>0)L.push(c);if(c[3]>=1)break}
@@ -72,7 +82,7 @@ const f2=v=>v.toFixed(2);
     /* slide 19's you-do answers (last frame) and slide 5's legend */
     const dom2=await page.evaluate(()=>{const {fgOf,vis}=__C();const S19=Deck.slides[18];Deck.go(18,S19.frames.length-1);const ya=[...S19.el.querySelectorAll('.ya')].filter(vis).map(e=>Object.assign({t:e.textContent.trim().slice(0,50)},fgOf(e)));
       const S5=Deck.slides[4];Deck.go(4,S5.frames.length-1);const lg=[...S5.el.querySelectorAll('.legend>span')].filter(vis).map(e=>Object.assign({t:e.textContent.trim().slice(0,50)},fgOf(e)));return {ya,lg}});
-    R[th]={tokens:c,A:{pairs:T,symbols:S,outlines:E,fillOrOutline:V,lit:LIT,tokens:TOK},B:MK,C:{badges:BD,wrong,right,pn,ya:dom2.ya,legend:dom2.lg},errors:errs};
+    R[th]={tokens:c,A:{pairs:T,symbols:S,outlines:E,fillOrOutline:V,lit:LIT,tokens:TOK},B:MK,D:BKR,C:{badges:BD,wrong,right,pn,ya:dom2.ya,legend:dom2.lg},errors:errs};
     const sect=(name,o,gate)=>{const e=Object.entries(o).sort((a,b)=>a[1]-b[1]);say(`\n## ${th}: ${name}${gate?' (gate '+gate+':1)':''}: ${e.length} pairs, lowest ${e[0][0]} ${f2(e[0][1])}:1`);e.forEach(([k,v])=>say(`  ${f2(v).padStart(6)}  ${k}${gate&&v<gate?'  BELOW':''}`))};
     say(`\n# ${th} theme (data-theme="${c.theme}"): panel ${c.panel}, card ${c.card}, slide ${c.slide}, ink ${c.ink}, muted ${c.muted}, e ${c.e}, ok ${c.ok}, line ${c.line}, accent ${c.accent}`);
     sect('canvas texts, chips and marks (measurements.md row 1)',T,4.5);
@@ -82,6 +92,7 @@ const f2=v=>v.toFixed(2);
     sect('sphere lit sides on the panel (the renderer\'s gradient stop 0'+(th==='light'?'; informational: on the light panel the fill and the outline carry the sphere':'')+')',LIT);
     sect('tokens (row 5; the tints are backgrounds, the --ink outline carries them)',TOK);
     sect('6.3 canvas marks on the panel (item 4)',MK);
+    sect('beaker drawings, slides 3 and 6 (shapes: 3:1 by fill or by an outline that does; a mark inside a liquid is read against the liquid)',BKR);
     say(`\n## ${th}: safety status badges, every visible one on every frame (text --muted on its background; lowest per wording)`);
     Object.entries(BD).sort((a,b)=>a[1].r-b[1].r).forEach(([k,b])=>say(`  ${f2(b.r).padStart(6)}  "${k}" (${b.n} frame-badges; lowest at ${b.at}, text rgb(${b.fg}) on rgb(${b.bg}))${b.r<4.5?'  BELOW':''}`));
     const ln=(n,m)=>say(`  ${f2(cr(m.fg,m.bg)).padStart(6)}  ${n}: rgb(${m.fg}) on rgb(${m.bg})${m.op<1?' (opacity '+m.op+')':''}${cr(m.fg,m.bg)<4.5?'  BELOW':''}`);

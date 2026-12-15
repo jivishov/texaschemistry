@@ -214,12 +214,25 @@ light theme and deep tints in the dark, each with an `--ink` outline and an `--i
 at 0.4, no ✓ or ✗; graded checks keep the shared green and red style.
 
 Contrast, measured on the final deck in both themes (`workshop/artifacts/02/contrast.txt`, step 02; WCAG ratio; text 4.5:1, sphere
-symbols 3:1 as large bold text, shapes 3:1 or an outline that does): {{CONTRAST}}
+symbols 3:1 as large bold text, shapes 3:1 or an outline that does): every text reads 4.5:1 or more (the lowest: the "yes ✓" chip 5.21 light, the count chip
+`--e` on its fill 5.48 dark); the charge badge text 5.47 on `--cat` and 6.79 on `--an` light, 7.97 and 8.81 dark; the oxidation-number
+and e⁻ chip text on `--card` 13.92 light, 13.46 dark; the e⁻ chip's `--ink` outline and the H⁺ label on the panel 13.80 light, 14.38
+dark (the chip's `--card` fill is a background, carried by its outline); coefficients and tally counts `--e` on the panel 6.95 light,
+7.60 dark; the safety badges 6.94 light and 7.70 dark at their lowest (on a card); slide 6's graded options, a wrong pick's text on its
+fill 11.55 light and 13.12 dark with its feedback line 6.11 and 7.17, the right pick's 11.60 and 12.19 with 6.17 and 8.60; the
+Predict-now picked option 8.04 light, 8.91 dark (the unpicked ones, dimmed to 0.4 by the style, 2.28 and 3.42: a dimming, not text the
+class reads at that moment); slide 19's you-do answers (`--ok` on the row tint) 5.61 light, 9.11 dark; the legend's six entries 13.65
+light, 15.28 dark. Every sphere symbol reads 3:1 or more in both themes (the lowest Cu 3.19 at fog 0; Mg 5.78 or more); in the light
+theme every sphere reads 3:1 or more on the panel by fill or outline (the lowest H at fog 0.12, 4.20), and in the dark theme Cu (4.31 or
+more) and Mg (5.72 or more) do too (C, Br, K and N under Known limitations). The kids' tints, the ball and the coins are backgrounds
+(1.24 to 3.39 on the panel), each carried by its `--ink` outline (13.80 light, 14.38 dark); the kids' letters 9.54 or more light, 5.54
+or more dark. The beaker drawings: in the light theme every mark inside a liquid (the crystals, the wire, the settled solids, the
+bubbles) carries an `--ink` outline of 4.80:1 or more against the liquid; in the dark theme they do not (Known limitations).
 
 **No moles in 6.3.** The teacher's standing word: the class meets Unit 6 before Unit 5, so deck 6.3 shows no mole, molar mass, mass or
 gram on any slide or in any note, and no "Unit 5" reference. `chem.js` bans the words on the slides, the notes, the canvas texts and the
 zoom units (`facts.js` `NO_TERMS`). In step 02 the search `grep -o -i -E '\bmol\b|moles?\b|molar|g/mol|Avogadro|6\.022|\bmass(es)?\b|\bgrams?\b|Unit 5'`
-over the built deck finds {{MOLES}}. Decks 6.4 to 6.6 must not assume that 6.1, 6.2 or 6.3 taught moles; 6.4 is the first Unit 6 deck
+over the built deck finds nothing (as on the 01a deck); "molecule" and "molecules" are the only words in it that start with "mole". Decks 6.4 to 6.6 must not assume that 6.1, 6.2 or 6.3 taught moles; 6.4 is the first Unit 6 deck
 whose reading uses them.
 
 **Answer letters.** Varied on the teacher's word: the checks are answered A 4 times (slides 7, 9, 12, 17), B 4 times (8, 11, 16, 18) and
@@ -265,7 +278,12 @@ limitations also apply):
   with their charge badges faded out; the settled keys are checked by layout (reduced motion), chem (at rest 3 s after the press), zoom
   and the bench.
 - The model and ion captions are HTML labels (`.lbl`), so the readability audit leaves them out of the 35-word prose budget, as in 6.2.
-{{LIMITS_ITEM4}}
+- The beaker drawings in the dark theme (slides 3 and 6; step 02's by-eye check, no audit measures it): the liquids keep their real,
+  light colors in both themes, and the marks inside them are outlined in `--ink`, which is light in the dark theme. The bubbles inside
+  beaker 3 (outline only) read 1.15:1 against the vinegar, the settled powder 1.15 (outline) and 1.33 (fill), beaker 2's settled solid
+  and specks 1.07 (outline) and 1.24 (fill), the wire's rim over beaker 1's clear solution at the start 1.29 (the copper fill 2.14); the
+  crystals and the wire over the blue solution keep 3.31. In the light theme the same outlines read 4.80 to 12.53. Reported for a ruling
+  (report 02, open question 1); `sims-63` is unchanged.
 
 **For 6.4.** Slide 26's line: "Next: Lesson 6.4 uses balanced equations to find amounts." (the reading's Next, cut for FK 8; slide 26's
 notes keep the reading's "Lesson 6.4 uses balanced equations to calculate amounts."). The cover notes give the unit's order: "6.2 sorted
@@ -283,6 +301,6 @@ of the objectives table (6.3.1 "6 to 9"; 6.3.2 "10 to 12"; 6.3.3 "15 to 18"; the
 objective cells (the other cells stay); in section `package`, "Teacher deck of 21 slides (26 in Lesson 6.1, 26 in Lesson 6.2, 26 in
 Lesson 6.3)."; in section `assess`, "The three predictions from slide 3 (slide 4 in deck 6.1, slide 4 in deck 6.2, slide 4 in deck 6.3)
 are revisited on slide 19 (slide 24 in deck 6.1, slide 24 in deck 6.2, slide 24 in deck 6.3)". Slides 5 (Vocabulary), 13 (Review) and
-14 (the warm-up, §6.3.1 and §6.3.2) carry no single objective in the matrix sense and are not listed. The blueprint prints no check
+14 (the warm-up) are not in the objective cells, as the plan's blueprint alignment sets them (slide 25's review lines name the same ranges). The blueprint prints no check
 count or period split: xcheck asserts those against the registry and the deck ({{XCHECK}}). The dry run for `l63` is the README's 6.3
 example.
