@@ -1,10 +1,12 @@
-turn: orchestrator
+turn: teacher
 step: 02a
-waiting_for: review 02a
+waiting_for: the teacher's word on the merge (workshop/FINAL.md, "Merge instruction"), the 6.3 Slides link on the Unit 6 page, or remarks on the deck.
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-15, session 01QHCxik, fix round 02a:** the teacher said "Start fix round 02a in a new session." Brief 02a (`workshop/briefs/02a-deck-6-3-fix.md`: the beaker marks inside a liquid in a fixed dark ink, light theme pixel-identical; `chem.js` reads the theme; the handoff's lines) runs in its own cloud session at high effort and ends with one `[implementer] 02a` commit pushed to this branch and status flipped to `turn: orchestrator`. Then: review 02a, `workshop/FINAL.md`, turn to the teacher. No pull request, no merge, nothing to main.
+**Current, 2026-12-16, session 01QHCxik, review 02a and FINAL:** fix round 02a delivered by its own cloud session (0cb7c04, report `workshop/reports/02a-deck-6-3-fix.md`) and reviewed (`workshop/reviews/02a-deck-6-3.md`, verdict accepted). Deck 5a2509cc; `workshop/FINAL.md` written (it replaces 6.2's, which is on `main`). `main` moved to ddb112b (6.2's 02d) after this branch's base f006f54: a trial merge builds all ten decks to their files (6.2 d6bab391, 6.3 5a2509cc) and passes the 6.1 and 6.2 cross-checks; the conflicts are in the workshop record only, with the resolution in FINAL.md. To continue: wait for the teacher. On "merge" or "commit and push": the merge-preparation commit of FINAL.md (merge `origin/main` by its rules, remove `workshop/artifacts/`, the 6.3 Slides link only if the teacher asks), `build.py --all`, then merge into `main` with `--no-ff` and push. On remarks: a fix round 02b.
+
+**Before, 2026-12-15, session 01QHCxik, fix round 02a:** the teacher said "Start fix round 02a in a new session." Brief 02a (`workshop/briefs/02a-deck-6-3-fix.md`: the beaker marks inside a liquid in a fixed dark ink, light theme pixel-identical; `chem.js` reads the theme; the handoff's lines) runs in its own cloud session at high effort and ends with one `[implementer] 02a` commit pushed to this branch and status flipped to `turn: orchestrator`. Then: review 02a, `workshop/FINAL.md`, turn to the teacher. No pull request, no merge, nothing to main.
 
 **Before, 2026-12-15, session 01QHCxik, review 02:** step 02 delivered by its own cloud session (WIP 2170665, 8418716, be859c3 at stop-hook requests; the session stopped once on the account's 5-hour usage limit and was resumed; final 9db7f31; report `workshop/reports/02-final-6-3.md`) and reviewed (`workshop/reviews/02-final-6-3.md`, verdict fix round 02a: F1 the beaker marks inside light liquids nearly vanish in the dark theme, F2 `chem.js` ignores the theme). Everything else accepted: deck 19097b01, blueprint 5079a999, final suite 23 of 23 both themes with the matrix, re-run here 5 of 5 with xcheck 111 of 111, nine reference decks byte-identical. Brief 02a is written and held for the teacher's confirmation (user preference: confirm each step). After 02a: review 02a, `workshop/FINAL.md`, turn to the teacher.
 
