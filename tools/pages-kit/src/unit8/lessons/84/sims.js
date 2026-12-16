@@ -42,6 +42,7 @@ function niceStep(m){const raw=m/5,p=Math.pow(10,Math.floor(Math.log10(raw))),f=
 function vessel(x,cx,top,w,h,o){const{frac,grains,stir,label,sub,tint,start,lc}=o;
   x.fillStyle=tint||'rgba(120,180,230,.22)';x.fillRect(cx-w/2,top+h*.12,w,h*.88);
   x.strokeStyle=css('--ink');x.lineWidth=1.6;x.beginPath();x.moveTo(cx-w/2,top);x.lineTo(cx-w/2,top+h);x.lineTo(cx+w/2,top+h);x.lineTo(cx+w/2,top);x.stroke();
+  if(o.ice){x.fillStyle='rgba(235,245,252,.85)';x.strokeStyle='#9fbfd6';x.lineWidth=1;const q=Math.min(w*.2,16);[[-.3,.16],[.05,.2],[.22,.14]].forEach(([dx,dy])=>{x.fillRect(cx+dx*w,top+h*dy,q,q);x.strokeRect(cx+dx*w,top+h*dy,q,q)})}
   const base=top+h-2,full=Math.min(w*.42,h*.42)*(start||1),side=full*Math.cbrt(Math.max(0,frac));
   if(frac>1e-4){x.fillStyle='#f4ecd8';x.strokeStyle='#a8915a';x.lineWidth=1;
     if(!grains){x.fillRect(cx-side/2,base-side,side,side);x.strokeRect(cx-side/2,base-side,side,side)}
@@ -60,7 +61,7 @@ U2.teaGlasses=function(root,opts={}){const o=Object.assign({},root.dataset,opts)
   const bGo=btn('Replay','btn');ctl.append(grp('Stirring',sS),grp('Sugar',sG),bGo);root.append(ctl);
   const{c}=shell(root,+o.aspect||.9,'A simulation, not data. Three glasses of tea, iced at 0 degrees Celsius, at room temperature, 20 degrees, and hot, 80 degrees, each with 5 grams of sugar per 100 grams of water. Below them, a chart of the sugar dissolved against time. All three traces rise to the same 5 grams and stop, because all the sugar dissolves; the hot glass gets there first and the iced glass last. Stirring, or using grains in place of one lump, makes every trace finish sooner.');
   const R=GL.map(g=>ro(g.name+', '+g.T+NB+'°C, finished',''));const rs=el('div','ros');R.forEach(r=>rs.append(r));root.append(rs);
-  root.append(el('p','simnote','Trace colors match the labels under the glasses. Each glass: 5 g of sugar in 100 g of water, far below sugar’s solubility (179.2 g at 0 °C). “Finished” is when the trace comes within 1% of its final level. '+MODEL));
+  root.append(el('p','simnote','Trace colors match the labels under the glasses. “Grains” is the lump cut into 1,000 equal cubes, ten times its area. Each glass: 5 g of sugar in 100 g of water, far below sugar’s solubility (179.2 g at 0 °C). “Finished” is when the trace comes within 1% of its final level. '+MODEL));
   let M;function model(){M=GL.map(g=>S.dissolve(U8.TEA.sugar,cs(g.T),{T:g.T,stir,n:gr?GRAINS:1}))}
   const tmax=()=>Math.max(...M.map(m=>m.tEnd))*1.15;
   function readouts(done){R.forEach((r,i)=>{r.v.textContent=done?sg(M[i].tEnd,2)+' units':'…'})}
@@ -70,7 +71,7 @@ U2.teaGlasses=function(root,opts={}){const o=Object.assign({},root.dataset,opts)
   const L=loop(c,dt=>{const{x,w,h}=fit(c);x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);const fs=Math.max(10,Math.min(12.5,w/46)),tm=tmax();
     if(run&&dt){tnow+=dt*tm/5;if(tnow>=tm){tnow=null;run=false;L.run=false;readouts(true)}}
     const gw=Math.min(w*.17,90),gh=Math.min(h*.26,130);GL.forEach((g,i)=>{const cx=w*(.2+.3*i),m=M[i],tt=tnow==null?tm:tnow;
-      vessel(x,cx,10,gw,gh,{lc:g.c,frac:Math.max(0,1-m.at(tt)/m.g-.015),grains:gr,stir,label:g.name+', '+g.T+NB+'°C',tint:g.T===80?'rgba(214,120,90,.18)':g.T===0?'rgba(120,170,230,.3)':undefined,start:.5})});
+      vessel(x,cx,10,gw,gh,{ice:g.T===0,lc:g.c,frac:Math.max(0,1-m.at(tt)/m.g-.015),grains:gr,stir,label:g.name+', '+g.T+NB+'°C',tint:g.T===80?'rgba(214,120,90,.18)':g.T===0?'rgba(120,170,230,.3)':undefined,start:.5})});
     chart(x,46,w-10,gh+58,h-34,GL.map((g,i)=>({pts:M[i].pts,color:g.c})),tm,6,1,fs,[{v:U8.TEA.sugar,label:'5 g added',c:'#8a6a2a'}],tnow);
     return run});
   reset();return{root}};
@@ -85,7 +86,7 @@ U2.sugarJar=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
     :`A simulation, not data. A jar with ${fixed?g:'250'} grams of sugar in 100 grams of water and a chart of the sugar dissolved against time. The trace rises and levels off; a dashed line marks the sugar added.`+(fixed?'':' Below the line, solid is left in the jar: the solution is saturated. Warming the water to 40 degrees raises the level; stirring only makes it level off sooner.');
   const{c}=shell(root,+o.aspect||.56,desc);
   let rF,rL,rW,rT;if(!noread){rF=ro('Dissolved at the end','');rL=ro('Solid left','');rW=ro('The trace stops because','');rT=ro('Finished at','');const rs=el('div','ros');rs.append(rF,rL,rW,rT);root.append(rs)}
-  root.append(el('p','simnote',(noread?'Read the trace from the chart. ':'Solubility of sugar: 203.9 g at 20 °C and 238.1 g at 40 °C per 100 g of water (Herzfeld, NBS Circular 440). ')+MODEL));
+  root.append(el('p','simnote',(noread?'Read the trace from the chart. The sugar is granulated: 1,000 equal grains in the model. ':'Solubility of sugar: 203.9 g at 20 °C and 238.1 g at 40 °C per 100 g of water (Herzfeld, NBS Circular 440). The sugar is granulated: 1,000 equal grains in the model. ')+MODEL));
   let M;function paint(){M=pair?[S.dissolve(g,cs(T),{T,stir:1,n:GRAINS}),S.dissolve(g,cs(T),{T,stir:0,n:GRAINS})]:[S.dissolve(g,cs(T),{T,stir,n:GRAINS})];
     if(!noread){const m=M[0];rF.v.textContent=rd(m.final)+NB+'g';rL.v.textContent=rd(m.left)+NB+'g';rW.v.textContent=m.why==='saturated'?'the solution is saturated':'the sugar ran out';rT.v.textContent=sg(m.tEnd,2)+' units'}
     L.kick()}
@@ -139,7 +140,7 @@ U2.fairTest=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
   const sT=seg(['1 trial','3 trials'],i=>{trials=i?3:1;clear()},1);sT.setAttribute('aria-label','Trials for each beaker');
   const bRun=btn('Run the test','btn');ctl.append(grp('Measure',sM),grp('Trials',sT),bRun);root.append(ctl);
   const out=el('div','u8out');out.setAttribute('role','status');root.append(out);
-  root.append(el('p','simnote','Each beaker holds 100 g of water. Times are model times with a random scatter of up to ±10% from trial to trial, which stands in for the small differences between real trials. '+MODEL));
+  root.append(el('p','simnote','Each beaker holds 100 g of water. Hot water is a burn hazard; nothing is tasted. Times are model times with a random scatter of up to ±10% from trial to trial, which stands in for the small differences between real trials. '+MODEL));
   const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
   function clear(){out.innerHTML='<p class="simnote">Set up both beakers, then run the test.</p>'}
   function verdict(){const diff=VARS.filter(v=>B[0][v.k]!==B[1][v.k]).map(v=>v.name);const say=[];
