@@ -1,7 +1,7 @@
-# Unit 8 handoff: build Lesson 8.4, How fast a solid dissolves
+# Unit 8 handoff: build Lesson 8.5, Solubility rules and precipitates
 
 First written after Lesson 8.1 (commit `295050c`), then updated after Lesson 8.2 was built and reviewed (commits
-`d1587d4`, `f7dbdde`, `c09c886`, `73a342e`, `67693d2`) and after Lesson 8.3 (`98d7930`, `3643ce6`, `f634df8`). A new session starts with no memory of that work; everything it
+`d1587d4`, `f7dbdde`, `c09c886`, `73a342e`, `67693d2`) after Lesson 8.3 (`98d7930`, `3643ce6`, `f634df8`) and after Lesson 8.4 (`8a0fec5`, `a83f6b0`, `0d90150`). A new session starts with no memory of that work; everything it
 needs is in this file and the repository.
 
 ## 1. Working rules
@@ -38,137 +38,123 @@ needs is in this file and the repository.
 | 1. The kit (`tools/pages-kit/`) | Done. The original generator was lost; this one was rebuilt from the 74 published pages and reproduces them byte for byte. |
 | 2. Fact check and `unit8/blueprint.html` | Done. The blueprint is the plan for every lesson. |
 | 3. `soln.js`, the unit data (`src/unit8/common.js`), glossaries 1 to 6, tests, image prompts | Done. |
-| 4. Lessons, one step each | **8.1 to 8.4 done and reviewed.** Next: **8.5**, then 8.6. Sections 3, 4 and 5 below still describe 8.4: rewrite them for 8.5 from the blueprint (section 8) and `research/r85-86-rules-molarity.md` before building it, and use `lessons/84/` as the format to copy. |
+| 4. Lessons, one step each | **8.1 to 8.4 done and reviewed.** Next: **8.5**, then 8.6. Sections 3, 4 and 5 below describe 8.5. Before 8.6, rewrite them from the blueprint (section 9) and `research/r85-86-rules-molarity.md`, and use the newest lesson as the format to copy. |
 | 5. Unit hub page, course-home tile, final checks | Later. The user will make the 8 hub images with Codex from `src/unit8/image-prompts.md`. If they are not ready by then, draw simple tiles. |
 | 6. Case file, "Scale at the desalination plant" | Optional, last. Until it exists the missions pages keep `noCaseTab:true`. |
 
-**Not linked yet.** The pages `unit8/reading-8-1.html` to `reading-8-4.html` and `missions-8-1.html` to `missions-8-4.html`
+**Not linked yet.** The pages `unit8/reading-8-1.html` to `reading-8-5.html` and `missions-8-1.html` to `missions-8-5.html`
 exist, but nothing links to them.
 The Unit 8 tile on `index.html` stays "planned" until step 5.
 
 ## 3. Read these first, in this order
 
 1. `tools/pages-kit/README.md`: the commands, the anatomy of a page, the modules and the source layout.
-2. `unit8/blueprint.html`, **section 7 (Lesson 8.4)**: the objectives, the evidence, the misconceptions, the surfaces
-   and the missions. Also read section 2 (the 1(B), 1(C) and 3(A) practices and the boundaries) and sections 11 to 14:
-   the matrix, assessment, access and the data notes. Section 14 lists "a cup of sugar as about 200 g" as
-   **unconfirmed**: keep it off the pages.
-3. `tools/pages-kit/src/unit8/research/r83-curves.md`, **item 9**: the CK-12 §16.2 quotes behind every rate claim, and
-   the correction that temperature changes both the rate and the solubility. Items 1 and 4 hold the salt and sucrose
-   data that 8.4 reuses.
-4. Lesson 8.3's sources, `tools/pages-kit/src/unit8/lessons/83/`, as the format to copy. They are the most recently
-   reviewed lesson: `lesson.json`, `reading.html`, `items.js`, `sims.js`, `setup.js`, `missions.js`, `reading.css` and
-   `missions-extra.css`. Then read `git show --stat 98d7930 3643ce6 f634df8`: the 8.3 build and the fixes its two
-   reviews needed.
-5. The 8.4 parts that already exist:
-   - `src/unit8/common.js`: `CUBE` (a 1 cm cube cut into 1 mm cubes), `TEA` (the model drink, 5 g of sugar per 100 g
-     of water), `SUCROSE` and `CURVES` from 8.3, and the source keys `ck12` and `nbs440`.
-   - `modules/js/soln.js`: `cubeArea(E, e)` and the slip `area`.
-   - `src/unit8/glossary-4.js`: the 8.4 terms. "independent variable", "dependent variable" and "controlled
-     variable" are copied word for word from Unit 1 (1.1); leave them.
-   - `tests/unit8.test.js`: the test named '8.4 how fast a solid dissolves'.
-6. For comparison, a published lesson from an earlier unit:
-   `python3 tools/pages-kit/kit.py import 7 /tmp/u7` writes it as sources, for example `/tmp/u7/lessons/71/`. Unit 1
-   covers the fair test (reading 1.1) and repeated trials and precision (reading 1.6): reuse their terms.
+2. `unit8/blueprint.html`, **section 8 (Lesson 8.5)**: the objectives, the evidence, the misconceptions, the surfaces
+   and the missions. Also read section 2 (C.11(D), the C.9(C) note, the 1(B) and 1(C) practices and the boundaries:
+   net ionic equations are core here, K<sub>sp</sub> only in the Honors box) and sections 11 to 14.
+3. `tools/pages-kit/src/unit8/research/r85-86-rules-molarity.md`, items 1 to 6: Table 4.1 row for row, the K<sub>sp</sub>
+   values, the hardness classes, soap scum and scale. Read section 5 below for what was checked after that file was
+   written: several of its SNIPPET items have since been opened, and one blueprint figure was found to be weaker than it
+   reads.
+4. Lesson 8.4's sources, `tools/pages-kit/src/unit8/lessons/85/`, as the format to copy. They are the most recently
+   reviewed lesson. Then `git show --stat 8a0fec5 a83f6b0 0d90150`: the 8.4 corrections and the fixes its reviews needed.
+5. The 8.5 parts that already exist:
+   - `modules/js/soln.js`: `RULES` (Table 4.1, row for row), `solubility`, `ruleText`, `swap`, `precipitation` (products,
+     balanced equation, net ionic equation, spectators), `compose`, `split`, `nameOf`, and the slips `grams` and `mmion`.
+     A compound of stearate has no row, so `solubility` returns `soluble:null` for it.
+   - `src/unit8/common.js`: `KSP` (AgCl, BaSO4, PbI2, CaCO3; no CaSO4), `HARDCLASS`, `hardClass`, `EDWARDS`, `SCALE`, `RADII`
+     (Ag⁺ 115, Cl⁻ 181 pm and others), the source keys `openstax`, `hem`, `edwards`, `wrir`.
+   - `src/unit8/glossary-5.js`: the 8.5 terms. "precipitation reaction" and "double-replacement reaction" are Unit 6's,
+     word for word; "precipitate" is in part 3.
+   - `tests/unit8.test.js`: the test named '8.5 solubility rules and precipitates' (0.844, 0.902 and 1.121 g).
+6. Unit 6, Lessons 6.2 and 6.3 (`unit6/reading-6-3.html`): double replacement and precipitation as Unit 6 taught them.
+   Unit 6 says "solubility rules ... come in Unit 8" and kept net ionic equations in an Honors box. Reuse its terms.
 
-## 4. What 8.4 should contain (from the blueprint)
+## 4. What 8.5 should contain (from the blueprint)
 
-- **Driving question:** sugar stirred into hot tea is soon gone; in iced tea, grains still swirl at the bottom of the
-  pitcher a while later. Does cold tea hold less sugar, or does the sugar only dissolve more slowly?
-- **Four sections, each numbered by its objective** (§8.4.1 to §8.4.4). A section can run over several spreads.
-  - §8.4.1 With particles, how temperature, stirring and surface area change how fast a solid dissolves. C.11(C).
-  - §8.4.2 The surface area of a cube cut into smaller cubes. C.11(C), 2(C).
-  - §8.4.3 Rate against solubility: traces that reach the same final amount at different times, and a trace that
-    levels off at the solubility. C.11(C), 3(A).
-  - §8.4.4 A fair test of one factor: the variable changed, the variable measured, the variables kept the same, and
-    repeated trials. C.11(C), 1(B).
-- **About 20 paragraphs.** Each is `<p class="dual">` with a standard version and a simpler version. The blueprint's
-  headings: Dissolving happens at the surface; Temperature; Stirring; Surface area; Sooner, not more: rate and
-  solubility; A fair test; Review.
-- **About 9 worked examples** in three sets: the surface area of cut cubes; reading a dissolving trace; checking a
-  recipe against the solubility. Each set goes Watch, then Finish it, then On your own.
-- **Honors box:** why a powder dissolves faster but no further.
-- **Models:**
-  - three glasses of tea (iced, room temperature, hot), each with a trace of dissolved sugar against time;
-  - a jar with more sugar than can dissolve, whose trace levels off at the solubility;
-  - a cube cut into smaller cubes, with its area;
-  - the fair-test planner.
-  - Every trace is a simulation from a stated model and is labeled as one. The page gives no measured times.
-- **Missions:**
-  - How much it can hold: 6 sugar samples, each judged by whether its trace stops because the sugar ran out or because the
-    solution is saturated;
-  - Cut it finer: 4 cases (the surface areas of cut cubes and of a crushed tablet);
-  - Is it fair?: 4 cases, each a planned test with one flaw (two factors changed, different masses, no repeat, the
-    wrong measurement);
-  - `noCaseTab:true`.
+- **Driving question:** San Antonio's water comes largely from the Edwards Aquifer, limestone. Hard water leaves a ring
+  of scum on the tub and a white crust in a water heater. Both are solids that formed from dissolved ions. Which ions,
+  and could you have predicted the solids? (Hardness figure: see section 5.)
+- **Four sections, each numbered by its objective** (§8.5.1 to §8.5.4).
+  - §8.5.1 The solubility rules, with their exceptions: soluble or insoluble. C.11(D).
+  - §8.5.2 Double replacement: predict the products, whether a precipitate forms, and when no reaction happens. C.11(D).
+  - §8.5.3 Complete and net ionic equations; spectator ions. C.11(D).
+  - §8.5.4 The mass of a precipitate from the mass of a reactant; soap scum and scale in hard water. C.11(D), C.9(C), 3(A).
+- **About 24 paragraphs**, each `<p class="dual">`. Headings: Which solids stay out of solution; The solubility rules;
+  Predicting a precipitate; Net ionic equations and spectator ions; The mass of a precipitate; Hard water, soap scum
+  and scale; Review.
+- **About 12 worked examples** in four sets (applying a rule; predicting products; net ionic equations; precipitate
+  mass), each Watch, Finish it, On your own. A rule example can use a `select.wesel` (value "ok" is the key).
+- **Honors box:** the solubility product, K<sub>sp</sub>, with OpenStax's values for AgCl, BaSO4 and PbI2 only.
+- **Models:** the rules table (pick a cation and an anion; it shows the row and the exception that decide); the well
+  plate, 4 cation solutions by 4 anion solutions (predict, then mix); silver chloride forming from its ions in 3D, water
+  left out; soap scum forming in hard water. Barium and lead appear only in the well plate and in data.
+- **Missions:** Which rule decides (6 compounds); Will it precipitate (4 cases); Hard water (4 cases); `noCaseTab:true`.
 - **Items:** 20 in all, 12 in the reading and 8 kept for the slides.
-- The anticipation guide, the vocabulary, the review table and list, the summary and the sources, as in 8.3.
+- The anticipation guide, the vocabulary, the review table and list, the summary and the sources, as in 8.4.
 
-## 5. Science traps specific to 8.4
+## 5. Science traps specific to 8.5
 
 Check each of these as you write. Where the blueprint and this list differ, follow this list and update the
-blueprint's l84 section to match.
+blueprint's l85 section to match.
 
-**Rate and amount.**
-- **Two questions, kept apart.** "How fast" is the rate of dissolving; "how much" is the solubility. CK-12 (r83 item 9):
-  stirring and grinding change only the rate; "a temperature change not only affects the rate of dissolution, but
-  also affects the amount of solute that dissolves". Never write that all three factors leave the amount alone.
-- **Do not overstate temperature.** CK-12 says heating gives the solvent molecules more kinetic energy, so they
-  collide more often and with more force, and both raise the rate. It gives no exceptions and no "nearly every". Hedge
-  ("tends to", "for sugar and most salts") and do not claim a rate for a solid whose solubility falls (cerium(III)
-  sulfate): no source covers it. For "more", the counterexamples are from 8.3: NaCl barely changes, sodium sulfate falls
-  above 32.4 °C, cerium(III) sulfate falls, and gases dissolve less when warm.
-- **Stirring.** CK-12's mechanism: without stirring, "the water right at the surface of the solute becomes saturated";
-  stirring brings fresh solvent. An unstirred solid still dissolves, only more slowly. Do not say stirring adds energy
-  or heat.
-- **Sugar's solubility.** `SUCROSE` (Herzfeld, NBS Circular 440): 179.2 g per 100 g of water at 0 °C, 203.9 at 20,
-  487.2 at 100. Iced tea is near 0 °C only if it holds ice; state the temperature of every sample.
-- **The model drink.** 5 g of sugar per 100 g of water (`TEA`) is the model's amount. Do not call it a recipe, and do
-  not convert it to cups or gallons: "a cup of sugar is about 200 g" is unconfirmed (blueprint section 14). Do not
-  give real times ("in seconds", "minutes later"); CK-12 says only that tea "usually has to be stirred for a while".
+**The rules.**
+- **Table 4.1 decides, row for row.** Use `U2.soln.solubility` and `ruleText`; do not restate a rule from memory. The
+  table makes Ca(OH)2 and Sr(OH)2 insoluble, lists no perchlorate, and has no title: call it "OpenStax Chemistry 2e,
+  Table 4.1", never "Solubilities of Common Ionic Compounds".
+- **Group 1 and NH₄⁺ decide first.** Na2CO3 and (NH4)3PO4 dissolve: the carbonate row's own exception agrees.
+- **"Insoluble" is a cutoff, not zero.** AgCl: about 0.002 g/L at 25 °C, from K<sub>sp</sub> 1.6 × 10⁻¹⁰ (0.0018 g/L);
+  PubChem (Merck Index) gives 1.93 mg/L, which agrees. CaSO4 is an exception in the sulfate row yet dissolves to about
+  2.1 g/L (Hem: 1,480 mg/L of sulfate at 25 °C, × 136.13/96.06). Hedge every rule sentence ("the table lists ... as
+  insoluble"); never write "does not dissolve at all".
+- **Ag2SO4 and CaSO4 sit near the cutoff.** The table calls them insoluble; whether a real mixture clouds depends on
+  the concentrations. The well plate states its concentration and says it follows Table 4.1.
+- **Stearate has no row.** Soap scum is not decided by Table 4.1. OpenStax says soaps "form insoluble calcium and
+  magnesium compounds in hard water": cite that, and name calcium stearate only as "for example".
 
-**The model and its traces.**
-- **State the model on the page and in the chart.** The rate grows with the exposed area, with stirring and with
-  temperature, and falls to zero as the solution nears saturation (CK-12's saturated layer at the surface; the
-  balance of 8.3). Label every trace "simulation", give its time axis no real unit, and say the page gives no measured
-  times.
-- **A trace stops for one of two reasons.** The solid ran out (the final amount equals the amount added, below the
-  solubility) or the solution became saturated (the final amount equals the solubility and solid is left). Every
-  mission sample must make the reason decidable from numbers on the screen.
-- **Same end, different times.** Glasses that differ only in stirring or grain size end at the same amount. Glasses at
-  different temperatures with 5 g each also end at the same amount, because 5 g is far below the solubility at every
-  temperature shown; say that this is why, so students do not conclude that temperature never changes the amount.
-- **The jar above the solubility** levels off at the solubility at its temperature, read from `SUCROSE`, with solid
-  left. At 20 °C that is 203.9 g per 100 g of water. If warmed, more dissolves (the amount changes), unlike stirring.
-- **Dissolving sugar in a model this concentrated takes long in reality** and makes a syrup. Do not attach real times.
+**Double replacement and equations.**
+- **Both reactants must be soluble** (`precipitation` throws otherwise). A mixture whose possible products are all
+  soluble has no reaction: all four ions stay dissolved (NaCl and KNO3).
+- **States on every species.** Only strong electrolytes are split into ions; the solid stays whole. Polyatomic ions stay
+  whole (8.2's `poly` slip). Coefficients in a net ionic equation must be lowest whole numbers
+  (3Ca²⁺ + 2PO₄³⁻ → Ca3(PO4)2).
+- **Spectator ions** are present unchanged on both sides; they are not "removed" and do not "watch" anything.
 
-**Surface area.**
-- **Cutting a cube of edge E into cubes of edge e** gives (E/e)³ cubes and a total area 6E²·(E/e), that is 6E³/e. A
-  1 cm cube cut into 1 mm cubes: 1,000 cubes, 6 cm² to 60 cm², ten times. The volume and the mass stay the same.
-- **Slips:** the area of one small cube (0.06 cm²); the original area (6 cm²); multiplying by the number of cubes
-  without using the small cube's area (6 × 1,000 = 6,000 cm²); the factor n³ for the area instead of n; mixing mm and
-  cm (60 × 100). Work each out as arithmetic before choosing its `SLIP` kind (item 43); add kinds to `soln.js` with
-  tests if none fits.
-- **Units.** Areas in cm² or mm²; 1 cm² = 100 mm². Do not mix them in one answer.
-- **A crushed tablet** is not cubes. Model it as identical cubes and say so: real grains are irregular, so the real area
-  differs. A tablet that is not a cube needs `6V/e` (the volume in cubes of edge e), not `cubeArea`.
-- **Faster, not more.** A larger area raises the rate; the amount that can dissolve is the same (CK-12).
+**Precipitate mass.**
+- **Mole ratio from the balanced equation.** 1.00 g AgNO3 → 0.844 g AgCl, 1.00 g CaCl2 → 0.902 g CaCO3, 1.00 g BaCl2 →
+  1.121 g BaSO4 (all 1:1; tested). These three are the blueprint's: missions must use other numbers (items 33, 56).
+  Include at least one problem whose ratio is not 1:1, and add a `SLIP` kind for the ignored ratio.
+- **State the assumptions:** the other reactant is in excess, and the solid is collected dry. The mass is the most that
+  can form; "insoluble" losses are tiny (0.002 g/L for AgCl) but not zero.
+- **Significant figures:** 3 for masses from 1.00 g.
 
-**The fair test.**
-- **Use Unit 1's terms word for word:** independent, dependent and controlled variables, and a fair test. Repeated
-  trials show the precision (Unit 1, 1.6).
-- **One flaw per mission case,** and only one: two factors changed at once; different masses; one trial only; the
-  wrong measurement (for example, the mass left after a fixed time read as the solubility, or the final amount used to
-  compare rates). Read each case's plan for a second, unintended flaw.
-- **The dependent variable for a rate** is the time to dissolve completely, or the mass dissolved after a fixed time.
-  Either is fair if it is the same in every trial.
+**Hard water.**
+- **The 306 mg/L figure is weaker than the blueprint says.** In USGS SIR 2018-5060 (opened 2026-12-16), 306 mg/L is
+  the "median groundwater concentration" in Table 4, the quality-assurance table of replicate pairs, with 8 groundwater
+  replicate sets (Ca 103.5, Mg 13.05 mg/L in the same table). It is not a survey of the aquifer's wells. Hardness
+  computed from those two medians is 312 mg/L, not 306: medians do not add, so never show both. The SAWS 2012 Water
+  Quality Report (opened) gives "Total Hardness as Calcium Carbonate (mg/L) 198 – 316" for the main system. The user
+  decides which to use (see the 8.5 plan).
+- **Classes:** Hem (1985), quoting Durfor and Becker (1964): 0 to 60 soft, 61 to 120 moderately hard, 121 to 180
+  hard, more than 180 very hard (opened). Hem: hardness = (meq/L of Ca + meq/L of Mg) × 50, as mg/L of CaCO3.
+- **Scale:** WRIR 02-4045, Table 3 (opened): "Hard water forms scale in boilers, water heaters, and pipes"; "Bicarbonates
+  of calcium and magnesium decompose in steam boilers and hot-water facilities to form scale"; "Sulfate in water
+  containing calcium forms hard scale in steam boilers". No source found names kettles: leave kettles off the pages.
+  Scale from heating is not a double replacement (bicarbonate decomposes); say so, or the lesson's own model breaks.
+- **Soap scum:** OpenStax Organic Chemistry 27.2: "the familiar ring of scum around bathtubs and a gray tinge on white
+  clothes". The ring is not "gray"; the tinge on clothes is.
+- **Washing soda has no source** in the research. If a case adds sodium carbonate to hard water, predict the result from
+  the rules only and make no claim about laundry practice.
+
+**The 3D model.**
+- Ag⁺ 115 and Cl⁻ 181 pm (Shannon). No source here gives AgCl's lattice spacing; if the ions are drawn touching, the page
+  says they are drawn at the sum of their radii. Water is left out, and the caption says so.
 
 **Safety and scope.**
-- **Nothing is tasted.** The tea is a kitchen example; the classroom test uses sugar or salt in water, in labeled lab
-  glassware, never drunk. Hot water: a burn hazard; name it where hot water is used.
-- **Physical process only.** Rates of reaction are not taught (blueprint section 2, Boundaries). Heat of dissolving is
-  Unit 10.
-- **No pressure,** no Henry's law: gases appear only as the 8.3 reminder that warm water holds less of them.
+- Silver nitrate stains skin; barium and lead compounds appear only in the simulated well plate and in data; nothing is
+  tasted. Write each hazard once and copy it (item 7).
+- K<sub>sp</sub> only in the Honors box; no Q against K<sub>sp</sub> on the core path. No acids or bases (Unit 9), no
+  heat of reaction (Unit 10).
 
 ## 6. What went wrong in 8.1, and how to prevent it
 
@@ -376,24 +362,24 @@ Lesson 8.4 was reviewed by the same two reviewers (science and sources; items, m
 Not fixed, needs a decision: a mission's number task is always labelled "Calculate · SEP 2(C)", also for curve readings.
 The label is hard-coded in `modules/js/missions.tpl.js`, which Units 1 to 7 use.
 
-## 7. Checks before you report 8.4 as done
+## 7. Checks before you report a lesson as done
 
 Run all of these from the repository root. Fetch the branch first.
 
 ```
 python3 tools/pages-kit/kit.py build 8
-node tools/pages-kit/qa.js unit8/reading-8-4.html unit8/missions-8-4.html   # items, sims mount, blanks, overflow at 3 widths, both themes
-node tools/pages-kit/qa/slips.js unit8/reading-8-4.html unit8/missions-8-4.html
-node tools/pages-kit/qa/items.js tools/pages-kit/src/unit8/lessons/84      # key longest AND key shortest: keep both near chance
-node tools/pages-kit/qa/sims.js unit8/reading-8-4.html /tmp/qa-sims        # then LOOK at every shot
-node tools/pages-kit/qa/frame3d.js unit8/reading-8-4.html "<expression for each 3D model or scene>"
+node tools/pages-kit/qa.js unit8/reading-8-5.html unit8/missions-8-5.html   # items, sims mount, blanks, overflow at 3 widths, both themes
+node tools/pages-kit/qa/slips.js unit8/reading-8-5.html unit8/missions-8-5.html
+node tools/pages-kit/qa/items.js tools/pages-kit/src/unit8/lessons/85      # key longest AND key shortest: keep both near chance
+node tools/pages-kit/qa/sims.js unit8/reading-8-5.html /tmp/qa-sims        # then LOOK at every shot
+node tools/pages-kit/qa/frame3d.js unit8/reading-8-5.html "<expression for each 3D model or scene>"
 python3 tools/pages-kit/kit.py check                                        # must stay 74 of 74; then git checkout -- tools/pages-kit/registry.json
 node --test tools/pages-kit/tests/*.test.js
-grep -rn "—" tools/pages-kit/src/unit8/lessons/84 unit8/*-8-4.html          # must print nothing
+grep -rn "—" tools/pages-kit/src/unit8/lessons/85 unit8/*-8-5.html          # must print nothing
 ```
 
 If you change `soln.js`, `common.js` or a glossary, every Unit 8 page inlines them: rebuild, and rerun `qa.js` and
-`slips.js` on the 8.1 to 8.3 pages too.
+`slips.js` on the 8.1 to 8.4 pages too.
 
 Then do the following by hand:
 - Look at the screenshots at 1400 and 1000 px in both themes, and at 390 px in Scroll mode.
@@ -401,8 +387,8 @@ Then do the following by hand:
 - Recompute every number in the reading, items and missions from `common.js` or a test, not by hand.
 - Run the independent review (section 6, item 30) and fix what it finds.
 - Commit, push, and report to the user in plain language: what is new, what you checked, and what needs their decision.
-- Add any new kinds of problems to section 6 of this file, as items 54 onward.
-- Ask before starting 8.5.
+- Add any new kinds of problems to section 6 of this file, as items 63 onward.
+- Ask before starting 8.6.
 
 ## 8. How the existing pieces behave
 
