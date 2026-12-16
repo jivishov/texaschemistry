@@ -1,7 +1,7 @@
 /* Lesson 10.4 item bank. Every item: id, objective, reading section, surface, DOK. Sections carry their objective's number.
    opts: [text, correct?, feedback]. Exothermic: releases heat, ΔH < 0; endothermic: absorbs heat, ΔH > 0 (OpenStax 5.1,
    5.3). Water (OpenStax 10.3): ΔHfus 6.01 kJ/mol at 0 °C, ΔHvap 40.67 kJ/mol at 100 °C and 43.46 kJ/mol at 37 °C; c ice
-   2.09, water 4.184, steam 1.86 J/(g·°C); M 18.015 g/mol. Methane −890.8 kJ/mol (Table 5.2); 4Fe + 3O2 → 2Fe2O3,
+   2.09, water 4.184, steam 1.86 J/(g·°C); M 18.02 g/mol. Methane −890.8 kJ/mol (Table 5.2); 4Fe + 3O2 → 2Fe2O3,
    −1648.4 kJ (Appendix G); NH4NO3 dissolving +25.69 kJ/mol (CRC); photosynthesis about +2,800 kJ per mole of glucose.
    The correct option is listed first here; the page shuffles the options. Options are kept close in length, so the longest
    is not a clue. */
@@ -30,7 +30,7 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["Sweat reflects sunlight away from the skin",0,"The cooling comes from the heat evaporation absorbs, not from reflection."]]},
  {id:"u104-r4",obj:"10.4.1",sec:"10.4.1",surf:"reading",dok:2,q:"How much heat does 10.0 g of sweat absorb as it evaporates at 37 °C?",
   opts:[["About 24.1 kJ",1,"Correct. 10.0 g × 2.412 kJ/g = 24.1 kJ."],
-        ["About 435 kJ",0,"That treats 10.0 g as 10.0 mol. Divide by 18.015 g/mol first."],
+        ["About 435 kJ",0,"That treats 10.0 g as 10.0 mol. Divide by 18.02 g/mol first."],
         ["About 3.34 kJ",0,"That uses the heat of melting, 0.334 kJ/g. Evaporating takes far more."],
         ["About −24.1 kJ",0,"Evaporating absorbs heat, so q for the sweat is positive."]]},
  {id:"u104-r5",obj:"10.4.2",sec:"10.4.2",surf:"reading",dok:2,q:"On water's heating curve, the temperature stays at 100 °C for a long stretch. What is happening?",
@@ -90,8 +90,8 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["Heat being released",0,"A heating curve adds heat throughout."],
         ["The sample at its melting point",0,"At the melting point the curve is flat."]]},
  {id:"u104-s4",obj:"10.4.2",sec:"10.4.2",surf:"slides",dok:2,q:"How much heat melts 54.0 g of ice at 0 °C?",
-  opts:[["18.0 kJ",1,"Correct. 54.0 ÷ 18.015 = 3.00 mol; 3.00 × 6.01 = 18.0 kJ."],
-        ["325 kJ",0,"That treats 54.0 g as moles. Divide by 18.015 g/mol first."],
+  opts:[["18.0 kJ",1,"Correct. 54.0 ÷ 18.02 = 3.00 mol; 3.00 × 6.01 = 18.0 kJ."],
+        ["325 kJ",0,"That treats 54.0 g as moles. Divide by 18.02 g/mol first."],
         ["122 kJ",0,"That uses the heat of vaporization. Melting uses 6.01 kJ/mol."],
         ["−18.0 kJ",0,"Melting absorbs heat, so q is positive."]]},
  {id:"u104-s5",obj:"10.4.3",sec:"10.4.3",surf:"slides",dok:1,q:"On an energy diagram, what is ΔH?",

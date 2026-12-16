@@ -12,7 +12,7 @@
 const U2=window.U2;const{el,btn,seg,ro,grp,shell,fit,loop,css,F,REDUCED,arrow}=U2;
 const U10=U2.U10,TH=U2.thermo,fx=U10.fx,NB=' ';
 const RED='#d64541',BLUE='#3d74c4',GOLD='#c9971c';
-const mm=f=>U2.chem.molarMass(f).g;
+const mm=TH.mm;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 /* a foam cup with water, drawn at (x, y) with width w and height h; the water colored by its temperature */
 function cup(x,X,Y,W,H,T,lid,lo=15,hi=35){x.fillStyle=css('--paper');x.strokeStyle=css('--ink');x.lineWidth=1.5;x.beginPath();x.moveTo(X,Y);x.lineTo(X+W*.1,Y+H);x.lineTo(X+W*.9,Y+H);x.lineTo(X+W,Y);x.closePath();x.fill();x.stroke();
@@ -117,7 +117,7 @@ U2.u10Errors=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
   const L=loop(c,()=>{const{x,w,h}=fit(c);x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);const fs=Math.max(10,Math.min(13,w/42)),r=errResult(on);
     const l=fs*8.5,rr=w-fs*6,X=v=>l+v/32*(rr-l),bh=h*.22;
     x.font=F(fs-1,600);x.textAlign='center';x.textBaseline='top';for(let v=0;v<=32;v+=8){x.strokeStyle=css('--line');x.lineWidth=1;x.beginPath();x.moveTo(X(v),h*.12);x.lineTo(X(v),h-fs*1.8);x.stroke();x.fillStyle=css('--muted');x.fillText((v?'+':'')+v,X(v),h-fs*1.6)}
-    [[base,'careful run',css('--muted'),h*.18],[r.dH,'reported',r.dH<base-.01?BLUE:r.dH>base+.01?RED:'#2f7d8c',h*.18+bh*1.5]].forEach(([v,lab,col,y])=>{x.fillStyle=col;x.fillRect(l,y,X(v)-l,bh);
+    [[base,'careful run',css('--muted'),h*.18],[r.dH,'reported',r.dH<base-.01?'#6a63b5':r.dH>base+.01?GOLD:'#2f7d8c',h*.18+bh*1.5]].forEach(([v,lab,col,y])=>{x.fillStyle=col;x.fillRect(l,y,X(v)-l,bh);
       x.fillStyle=css('--ink');x.font=F(fs,700);x.textAlign='right';x.textBaseline='middle';x.fillText(lab,l-8,y+bh/2);x.textAlign='left';x.fillText('+'+fx(v,1),X(v)+6,y+bh/2)});
     x.fillStyle=css('--muted');x.font=F(fs-1,600);x.textAlign='right';x.textBaseline='top';x.fillText('kJ/mol',rr+fs*5.5,h-fs*1.6);return false});
   show();return{root}};

@@ -7,7 +7,7 @@ const load = require('./load');
 const ctx = load(['simkit', 'elements', 'chem'],
   ['thermo.js', 'common.js'].concat([1, 2, 3, 4, 5].map(k => `glossary-${k}.js`)));
 const {thermo: T, U10, chem} = ctx.U2;
-const mm = f => chem.molarMass(f).g;
+const mm = T.mm;
 const r = (v, dp) => Number(chem.round(v, dp));
 const sig = (v, n) => Number(chem.roundSig(v, n));
 /* printed: v rounds to the printed value at its decimal places */

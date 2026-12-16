@@ -89,7 +89,7 @@ const NEUT={mL:50.0,M:1.00,Ti:22.0,Tf:28.9,perMol:-58,src:'os52'};
 
 /* ---------- 10.4 exothermic and endothermic ---------- */
 /* water's heating curve (OpenStax 10.3): J/(g·°C), kJ/mol, g/mol (course molar mass) */
-const WATER={ice:2.09,water:4.184,steam:1.86,fus:6.01,vap:40.67,vap37:43.46,M:18.015,sweatL:1.5,src:'os103'};
+const WATER={ice:2.09,water:4.184,steam:1.86,fus:6.01,vap:40.67,vap37:43.46,M:18.02,sweatL:1.5,src:'os103'};
 WATER.fusG=WATER.fus*1000/WATER.M;WATER.vapG=WATER.vap*1000/WATER.M;
 /* reactions with sourced ΔH (kJ per equation as written); eq in plain text with Unicode subscripts */
 const RXN={

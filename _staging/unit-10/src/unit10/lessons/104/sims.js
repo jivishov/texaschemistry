@@ -50,7 +50,7 @@ U2.u10Curve=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
     x.strokeStyle=css('--muted');x.beginPath();x.moveTo(l,t);x.lineTo(l,b);x.lineTo(r,b);x.stroke();x.textAlign='center';x.textBaseline='top';x.fillText(`heat added, kJ (total ${fx(C.total/1000,1)} kJ) →`,(l+r)/2,b+fs+6);
     let s=0;C.seg.forEach(g=>{const x0=X(s),x1=X(s+g.q);x.textBaseline='top';x.fillStyle=css('--muted');x.font=F(fs-2,600);if(x1-x0>fs*2.4)x.fillText(fx((s+g.q)/1000,1),x1,b+3);
       const flat=g.kind==='melt'||g.kind==='boil';x.strokeStyle=css('--line');x.lineWidth=1;x.setLineDash([2,3]);x.beginPath();x.moveTo(x1,t);x.lineTo(x1,b);x.stroke();x.setLineDash([]);
-      x.strokeStyle=flat?GOLD:g.kind==='ice'||g.kind==='water'?BLUE:RED;x.lineWidth=3;x.beginPath();x.moveTo(x0,Y(g.T0));x.lineTo(x1,Y(g.T1));x.stroke();
+      x.strokeStyle=flat?GOLD:BLUE;x.lineWidth=3;x.beginPath();x.moveTo(x0,Y(g.T0));x.lineTo(x1,Y(g.T1));x.stroke();
       const lb=x1-x0>fs*5?SEGN[g.kind].replace(/ at .*/,''):x1-x0>fs*2.6?SHORT[g.kind]:null;
       if(lb){x.fillStyle=css('--ink');x.font=F(fs-1,700);x.textAlign='center';x.textBaseline='bottom';x.fillText(lb,(x0+x1)/2,Math.min(Y(g.T0),Y(g.T1))-4)}
       s+=g.q});
@@ -83,8 +83,8 @@ U2.u10Diagram=function(root,opts={}){const o=Object.assign({},root.dataset,opts)
       arrow(x,ex,yR-2,ex,top+6,7);arrow(x,ex,top+6,ex,yR-2,7);x.font=F(fs-1,700);x.textAlign='right';x.textBaseline='middle';x.fillText('activation',ex-6,(yR+top)/2-fs*.6);x.fillText('energy',ex-6,(yR+top)/2+fs*.6)}
     else{const ya=t+fs+4,xa=(xR1+xP0)/2;x.setLineDash([4,3]);x.strokeStyle=css('--muted');x.lineWidth=1.5;x.beginPath();x.moveTo(xa-(xP0-xR1)*.22,ya);x.lineTo(xa+(xP0-xR1)*.22,ya);x.stroke();x.setLineDash([]);
       x.fillStyle=css('--muted');x.font=F(fs-1,700);x.textAlign='center';x.textBaseline='bottom';x.fillText('separated atoms',xa,ya-3);
-      x.strokeStyle=RED;x.fillStyle=RED;x.lineWidth=3;arrow(x,xR1-8,yR-4,xR1-8,ya+2,9);x.font=F(fs-1,700);x.textAlign='left';x.textBaseline='middle';x.fillText('break bonds:',xR1-2,(yR+ya)/2-fs*.6);x.fillText('absorbs',xR1-2,(yR+ya)/2+fs*.6);
-      x.strokeStyle=BLUE;x.fillStyle=BLUE;arrow(x,xP0+8,ya+2,xP0+8,yP-4,9);x.textAlign='right';x.fillText('form bonds:',xP0+2,(yP+ya)/2-fs*.6);x.fillText('releases',xP0+2,(yP+ya)/2+fs*.6)}
+      x.strokeStyle=BLUE;x.fillStyle=BLUE;x.lineWidth=3;arrow(x,xR1-8,yR-4,xR1-8,ya+2,9);x.font=F(fs-1,700);x.textAlign='left';x.textBaseline='middle';x.fillText('break bonds:',xR1-2,(yR+ya)/2-fs*.6);x.fillText('absorbs',xR1-2,(yR+ya)/2+fs*.6);
+      x.strokeStyle=RED;x.fillStyle=RED;arrow(x,xP0+8,ya+2,xP0+8,yP-4,9);x.textAlign='right';x.fillText('form bonds:',xP0+2,(yP+ya)/2-fs*.6);x.fillText('releases',xP0+2,(yP+ya)/2+fs*.6)}
     /* ΔH */
     const xh=xP1+2;x.strokeStyle=exo?RED:BLUE;x.fillStyle=x.strokeStyle;x.lineWidth=2;x.setLineDash([4,3]);x.beginPath();x.moveTo(xR1,yR);x.lineTo(xP1,yR);x.stroke();x.setLineDash([]);
     arrow(x,xh-8,yR,xh-8,yP,8);x.font=F(fs,800);x.textAlign='right';x.textBaseline='middle';x.fillText('ΔH '+(R.about?'≈':'=')+' '+(R.dH>0?'+':'−')+fx(Math.abs(R.dH),R.about?0:1)+' kJ',xh-14,(yR+yP)/2);

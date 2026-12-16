@@ -5,8 +5,8 @@ const assert = require('node:assert/strict');
 const {T, U10, mm, printed, ctx} = require('./helpers');
 
 test('course molar masses', () => {
-  const want = {H2O: 18.015, CH4: 16.043, C3H8: 44.097, C8H18: 114.232, C2H5OH: 46.069, H2: 2.016, NH4NO3: 80.043,
-    KCl: 74.548, NaOH: 39.997, Fe: 55.845, C6H12O6: 180.156};
+  const want = {H2O: 18.02, CH4: 16.04, C3H8: 44.10, C8H18: 114.23, C2H5OH: 46.07, H2: 2.02, NH4NO3: 80.04,
+    KCl: 74.55, NaOH: 40.00, Fe: 55.85, C6H12O6: 180.16, Fe2O3: 159.69, C: 12.01};
   for (const [f, g] of Object.entries(want)) printed(mm(f), g, f);
 });
 
@@ -18,8 +18,8 @@ test('thermo arithmetic', () => {
   printed(T.FtoK(-23), 242.59, 'Texas low');
   assert.equal(T.scaleDH(-890.8, 2), -1781.6);
   assert.equal(T.scaleDH(-285.8, 2, true), 571.6);
-  printed(T.fuelPerGram(-890.8, 'CH4'), 55.53, 'methane per gram');
-  printed(T.fuelPerGram(-2219.2, 'C3H8'), 50.33, 'propane per gram');
+  printed(T.fuelPerGram(-890.8, 'CH4'), 55.54, 'methane per gram');
+  printed(T.fuelPerGram(-2219.2, 'C3H8'), 50.32, 'propane per gram');
   const c = T.curve(100, -10, 110, U10.WATER);
   assert.equal(c.seg.map(s => s.kind).join(','), 'ice,melt,water,boil,steam');
   assert.equal(T.fmt(-2100.4, 2), '−2,100');

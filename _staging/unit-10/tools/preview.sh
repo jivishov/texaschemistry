@@ -16,6 +16,10 @@ git -C "$REPO" fetch -q origin "${KITREF#origin/}" 2>/dev/null || echo "note: co
 rm -rf "$OUT"; mkdir -p "$OUT"
 git -C "$REPO" archive "$KITREF" tools/pages-kit assets favicon.ico favicon.svg apple-touch-icon.png | tar -x -C "$OUT"
 cp -r "$HERE/src/unit10" "$OUT/tools/pages-kit/src/unit10"
+# Lesson folders follow Unit 8 (81, 82, ...), so 10.1 is "101". The kit names pages from a two-digit code only; the
+# copy is patched so "101" gives reading-10-1.html. Phase 2 makes the same one-line change in the kit (README).
+sed -i "s/f'{code\[0\]}-{code\[1:\]}' if len(code) == 2 else/f'{code[:-1]}-{code[-1]}' if code.isdigit() else/" "$OUT/tools/pages-kit/unitbuild.py"
+grep -q "code.isdigit()" "$OUT/tools/pages-kit/unitbuild.py" || { echo 'kit page naming patch did not apply' >&2; exit 1; }
 python3 "$OUT/tools/pages-kit/kit.py" build 10 "$OUT"
 sed -i 's/(U2\.soln && U2\.soln\.SLIP)/((U2.thermo || U2.soln || {}).SLIP)/; s/U2\.soln\.SLIP\[kind\]/U2.thermo.SLIP[kind]/; s/is not in U2\.soln\.SLIP/is not in the SLIP table/' "$OUT/tools/pages-kit/qa/slips.js"
 sed -i 's/{U2: {soln: {missions() {}, reading() {}}}}/{U2: {soln: {missions() {}, reading() {}}, thermo: {missions() {}, reading() {}}}}/' "$OUT/tools/pages-kit/qa/items.js"
@@ -26,7 +30,7 @@ if [ "$QA" = "--qa" ]; then
   node tools/pages-kit/qa.js unit10
   for r in unit10/reading-*.html; do
     m="${r/reading-/missions-}"; node tools/pages-kit/qa/slips.js "$r" "$m"
-    d="tools/pages-kit/src/unit10/lessons/$(basename "$r" .html | sed 's/reading-//; s/-/./')"; node tools/pages-kit/qa/items.js "$d"
+    d="tools/pages-kit/src/unit10/lessons/$(basename "$r" .html | sed 's/reading-//; s/-//')"; node tools/pages-kit/qa/items.js "$d"
     node tools/pages-kit/qa/sims.js "$r" "${SHOTS:-/tmp/u10shots}/$(basename "$r" .html)"
   done
 fi

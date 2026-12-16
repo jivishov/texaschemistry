@@ -163,7 +163,7 @@ U2.u10Ladder=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
     items.forEach(it=>{const r=LAD[it.i],on=it.i===sel,y0=it.at;
       if(on){x.fillStyle='rgba(232,145,45,.18)';x.fillRect(lx-4,it.c-it.sz/2,w-lx-2,it.sz)}
       x.strokeStyle=on?css('--ink'):css('--muted');x.lineWidth=1;x.beginPath();x.moveTo(ax,y0);x.lineTo(lx-fs*1.4,y0);x.lineTo(lx-6,it.c);x.stroke();
-      x.beginPath();x.arc(ax,y0,on?5:3.5,0,7);x.fillStyle=r.k==='txhi'||r.k==='txlo'?RED:BLUE;x.fill();
+      x.beginPath();x.arc(ax,y0,on?5:3.5,0,7);x.fillStyle=r.k==='txhi'||r.k==='txlo'?GOLD:BLUE;x.fill();
       x.font=F(fs,on?800:600);x.fillStyle=css('--ink');x.textAlign='left';x.textBaseline='middle';x.fillText(r.name+'  '+(r.dp[0]==null?'38 pK':fx(r.K,Math.min(r.dp[0],r.K<100?2:0))+' K'),lx,it.c)});
     return false});
   function pick(i){sel=Math.max(0,Math.min(LAD.length-1,i));const r=LAD[sel];rK.v.textContent=ladK(r);rC.v.textContent=ladC(r);rF.v.textContent=ladF(r);rS.v.textContent=ladS(r);L.kick()}

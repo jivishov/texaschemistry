@@ -8,7 +8,7 @@ for the case file. Units: J, kJ, °C, K, g, mol; °F only where the source repor
 
 ## 1. The package
 
-Five readings, five mission sets, one case file (proposed, not built), this blueprint and the unit index. Each lesson's
+Five readings, five mission sets, one case file (approved, written in Phase 2 once its data is sourced), this blueprint and the unit index. Each lesson's
 item bank holds 20 items: 12 in the reading and 8 kept for the later slide deck. Writing happens in notebooks; pages offer
 choices, numbers, sliders and reveals, never text boxes. No worksheets.
 
@@ -57,7 +57,7 @@ catalysts are not taught; activation energy appears only as the hump on an energ
 | 10.3 Calorimetry | C.13(B) C.13(D) | 2 | Coffee-cup calorimeter with a hot metal (lid on or off); dissolving in a calorimeter (cold pack, salts); the error bench | Identify the metal, Hot pack or cold pack, What went wrong? |
 | 10.4 Exothermic and endothermic | C.13(C) | 2 | The process sorter; heating curve of water; energy diagrams | Which way does heat flow?, Read the heating curve, Read the diagram |
 | 10.5 Thermochemical equations | C.13(C) C.9(C) | 2 | Scale and reverse an equation; the fuel calculator; Hess's staircase (Honors) | Read the equation, Heat from a mass, Compare the fuels |
-| Case file (proposed) | All | 1 | see section 9 | case file |
+| Case file (Phase 2) | All | 1 | see section 9 | case file |
 
 Teach in order: 10.1 names heat and the laws; 10.2 puts a number on heat; 10.3 measures it; 10.4 classifies and draws it;
 10.5 writes it into equations and scales it with moles. Reading sections carry their objective's number (§10.1.1 to
@@ -189,7 +189,7 @@ it, and how can a graph show the difference?
 | 10.4.3 | Draw and read energy diagrams showing reactants, products, ΔH and activation energy for exothermic and endothermic reactions. | C.13(C) 2(A) | §10.4.3 |
 | 10.4.4 | Explain with bonds why a reaction is exothermic or endothermic: breaking bonds absorbs energy and forming bonds releases it. | C.13(C) | §10.4.4 |
 
-Evidence and model. Water: ΔHfus 6.01 kJ/mol (333.6 J/g), ΔHvap 40.67 kJ/mol at 100 °C (2,257.6 J/g); c ice 2.09, water
+Evidence and model. Water: ΔHfus 6.01 kJ/mol (333.5 J/g), ΔHvap 40.67 kJ/mol at 100 °C (2,256.9 J/g); c ice 2.09, water
 4.184, steam 1.86 (OpenStax 10.3); OpenStax's example of 1.5 L of sweat in a day in a very hot climate, ΔHvap 43.46 kJ/mol at 37 °C. Iron hand
 warmer 4Fe + 3O₂ → 2Fe₂O₃, ΔH = −1648.4 kJ; methane −890.8; decomposing water +571.6; ammonium nitrate dissolving +25.69;
 photosynthesis about +2,800 kJ per mole of glucose. Energy diagrams: in the simulation ΔH is drawn to one scale shared by all five reactions; mission diagrams are sketches; activation energy not
@@ -246,15 +246,15 @@ Safety. Gas appliances: a gas smell means leave and call from outside. Fuels app
 Models: scale and reverse; the fuel calculator; Hess's staircase (Honors).
 Missions: Read the equation (5 cases); Heat from a mass (4 cases); Compare the fuels (4 cases).
 
-## 9. Case file (proposed; not built in Phase 1)
+## 9. Case file (approved; written in Phase 2)
 
 Working title: **"Ice for August practice."** A high school athletic trainer prepares a cold-water immersion tub for
 two-a-day practices in August. Six files: (1) the laws, heat flowing from a hot athlete into the water (C.13(A));
 (2) the tub's water warming, q = mcΔT (C.13(D)); (3) how much ice to add, calorimetry with melting (C.13(B)); (4) ice melting
 and sweat evaporating, endothermic, and a heating curve (C.13(C)); (5) the body's heat from glucose, a thermochemical
-equation (C.13(C)); (6) a recommendation written in the notebook. **Open:** the medical facts (water temperature range for
-immersion, cooling rates, Texas rules) are not yet sourced, and the teacher should choose this case or another before
-Phase 2. Alternative: "Propane or natural gas for the field house."
+equation (C.13(C)); (6) a recommendation written in the notebook. **Decision (Emil, 2026-12-16):** approved if its source data is found in
+Phase 2. The medical facts (water temperature range for immersion, cooling rates, Texas rules) are not yet sourced; it stays
+an outline until they are. Alternative if they cannot be sourced: "Propane or natural gas for the field house."
 
 ## 10. Alignment matrix (items per objective per surface)
 

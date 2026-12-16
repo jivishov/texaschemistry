@@ -46,7 +46,7 @@ U2.u10Scale=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
   show();return{root}};
 
 /* ---------- U2.u10Fuels ---------- */
-const FU=U10.FUELS.map(f=>{const C=U10.COMB[f];return{f,name:C.name,mol:-C.dH,g:TH.fuelPerGram(C.dH,f),M:U2.chem.molarMass(f).g}});
+const FU=U10.FUELS.map(f=>{const C=U10.COMB[f];return{f,name:C.name,mol:-C.dH,g:TH.fuelPerGram(C.dH,f),M:TH.mm(f)}});
 U2.u10Fuels=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u10sim');let per=0,pick=0;
   const ctl=el('div','ctl u10wrap');const sV=seg(['Per mole','Per gram'],i=>{per=i;show()},0);sV.setAttribute('aria-label','Compare per mole or per gram');ctl.append(grp('Compare',sV));
   const sP=seg(FU.map(u=>u.name[0].toUpperCase()+u.name.slice(1)),i=>{pick=i;show()},0);sP.setAttribute('aria-label','Pick a fuel');ctl.append(grp('Fuel',sP));root.append(ctl);
@@ -78,8 +78,8 @@ U2.u10Hess=function(root,opts={}){const o=Object.assign({},root.dataset,opts);ro
     const lvl=(a,z,v,txt)=>{x.strokeStyle=css('--ink');x.lineWidth=3;x.beginPath();x.moveTo(a,Y(v));x.lineTo(z,Y(v));x.stroke();x.fillStyle=css('--ink');x.font=F(fs,700);x.textAlign='left';x.textBaseline='bottom';x.fillText(txt,a+2,Y(v)-5)};
     lvl(w*.06,w*.94,0,'C(s) + O₂(g)');lvl(w*.36,w*.94,H.CtoCO,'CO(g) + ½O₂(g)');lvl(w*.06,w*.94,H.CtoCO2,'CO₂(g)');
     const lab=(cx,v0,v1,txt,col)=>{x.strokeStyle=col;x.fillStyle=col;x.lineWidth=3;arrow(x,cx,Y(v0)+2,cx,Y(v1)-2,10);x.font=F(fs,800);x.textAlign='left';x.textBaseline='middle';x.fillText(txt,cx+8,(Y(v0)+Y(v1))/2)};
-    if(mode!==1){lab(w*.62,0,H.CtoCO,sgn(H.CtoCO)+' kJ',GOLD);lab(w*.8,H.CtoCO,H.CtoCO2,sgn(H.COtoCO2)+' kJ',RED)}
-    if(mode!==0)lab(w*.3,0,H.CtoCO2,sgn(H.CtoCO2)+' kJ',BLUE);
+    if(mode!==1){lab(w*.62,0,H.CtoCO,sgn(H.CtoCO)+' kJ',RED);lab(w*.8,H.CtoCO,H.CtoCO2,sgn(H.COtoCO2)+' kJ',RED)}
+    if(mode!==0)lab(w*.3,0,H.CtoCO2,sgn(H.CtoCO2)+' kJ',RED);
     return false});
   show();return{root}};
 })();

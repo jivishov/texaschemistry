@@ -7,7 +7,8 @@
 (function(){
 const U2=window.U2=window.U2||{};
 const C=()=>{if(!U2.chem)throw new Error('U2.thermo: the chemistry arithmetic (U2.chem) is not loaded');return U2.chem};
-const mm=f=>C().molarMass(f).g;
+/* course molar masses, to two decimals as Units 5 and 6 print them: H2O 18.02, CH4 16.04, NaOH 40.00 */
+const mm=f=>Math.round(C().molarMass(f).g*100)/100;
 
 /* ---------- q = mcΔT ---------- */
 const dT=(Tf,Ti)=>Tf-Ti;
@@ -121,5 +122,5 @@ function fmt(v,n=3){let s=C().roundSig(v,n);const neg=s[0]==='-';if(neg)s=s.slic
   const g=i.length>3?i.replace(/\B(?=(\d{3})+(?!\d))/g,','):i;return(neg?'−':'')+g+(d!=null?'.'+d:'')}
 
 U2.thermo={q,dT,cFrom,mFrom,dTFrom,mix,metalC,qSolution,qProcess,solnDT,perMol,perGram,scaleDH,heatFromMass,massForHeat,
-  fuelPerGram,curve,FtoC,CtoK,FtoK,tol,judge,SLIP,slips,reading,missions,fmt};
+  fuelPerGram,curve,FtoC,CtoK,FtoK,tol,judge,SLIP,slips,reading,missions,fmt,mm};
 })();

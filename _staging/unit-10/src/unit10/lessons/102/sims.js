@@ -44,7 +44,7 @@ U2.u10Bench=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
   const{c}=shell(root,+o.aspect||.5,'A sample on a bench with a thermometer. An arrow shows heat going into the sample when it warms, or out of it when it cools, and the equation q equals m times c times delta T is written out with the chosen numbers.');
   const rD=ro('ΔT = final − initial',''),rQ=ro('q',''),rW=ro('The sample','');const rs=el('div','ros');rs.append(rD,rQ,rW);root.append(rs);
   rW.hold&&rW.hold(['absorbed heat: it warmed','released heat: it cooled','no heat: no temperature change','above ethanol’s boiling point: it would boil, and q = mcΔT alone no longer applies']);
-  root.append(el('p','simnote','q = m × c × ΔT, with no heat lost to the air and no change of state. At 1 atm water boils at 100 °C and ethanol near 78 °C; at a boiling point, heat goes into boiling, not warming (Lesson 10.4).'));
+  root.append(el('p','simnote','q = m × c × ΔT, with no heat lost to the air and no change of state. At 1 atm water boils at 100 °C and ethanol near 78 °C; at a boiling point, heat goes into boiling, not warming (Lesson 10.4). Blue: heat absorbed, q > 0. Red: heat released, q < 0.'));
   function show(){const sp=BS[k],cc=U10.spec(sp),d=Tf-Ti,qJ=TH.q(m,cc,d);rM.out.textContent=m+NB+'g';rI.out.textContent=Ti+NB+'°C';rF.out.textContent=Tf+NB+'°C';
     rD.v.textContent=(d>0?'+':'')+fx(d)+NB+'°C';rQ.v.textContent=(qJ>0?'+':'')+fx(qJ)+NB+'J = '+(qJ>0?'+':'')+(qJ?TH.fmt(qJ/1000,3):'0')+NB+'kJ';
     rW.v.textContent=BS[k]==='ethanol'&&Math.max(Ti,Tf)>78?'above ethanol’s boiling point: it would boil, and q = mcΔT alone no longer applies':d>0?'absorbed heat: it warmed':d<0?'released heat: it cooled':'no heat: no temperature change';L.kick()}
@@ -56,12 +56,12 @@ U2.u10Bench=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
     x.fillStyle=css('--ink');x.textBaseline='top';x.fillText(cap(U10.SPEC[sp].name),sx+sw/2,sy+sh2+6);
     x.fillStyle=css('--muted');x.font=F(fs-2,600);x.fillText(`${fx(Ti)} → ${fx(Tf)} °C`,sx+sw/2,sy+sh2+8+fs);
     /* heat arrow */
-    if(d){const into=d>0,col=into?RED:BLUE,lw=Math.max(2,Math.min(10,Math.abs(qJ)/40000*10)),ax0=sx+sw+70,ax1=sx+sw+8,y=sy+sh2/2;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;
+    if(d){const into=d>0,col=into?BLUE:RED,lw=Math.max(2,Math.min(10,Math.abs(qJ)/40000*10)),ax0=sx+sw+70,ax1=sx+sw+8,y=sy+sh2/2;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;
       if(into)arrow(x,ax0,y,ax1,y,8+lw);else arrow(x,ax1,y,ax0,y,8+lw);x.font=F(fs-1,700);x.textAlign='center';x.textBaseline='bottom';x.fillText(into?'heat in':'heat out',(ax0+ax1)/2,y-lw/2-4)}
     /* the setup, written out */
     const ex=w*.5;x.textAlign='left';x.textBaseline='middle';x.fillStyle=css('--ink');x.font=F(fs+1,700,'--mono');
     const L1='q = m × c × ΔT',L2=`  = ${m} g × ${fx(cc,3)} J/(g·°C)`,L3=`    × (${d>0?'+':''}${fx(d)} °C)`,L4=`  = ${qJ>0?'+':''}${fx(qJ)} J`;
-    const sz=Math.min(fs+1,(w-ex-8)/(L2.length*.62));x.font=F(sz,700,'--mono');[L1,L2,L3,L4].forEach((t,i)=>{x.fillStyle=i===3?(d>0?RED:d<0?BLUE:css('--ink')):css('--ink');x.fillText(t,ex,h*.2+i*(sz*1.7))});
+    const sz=Math.min(fs+1,(w-ex-8)/(L2.length*.62));x.font=F(sz,700,'--mono');[L1,L2,L3,L4].forEach((t,i)=>{x.fillStyle=i===3?(d>0?BLUE:d<0?RED:css('--ink')):css('--ink');x.fillText(t,ex,h*.2+i*(sz*1.7))});
     return false});
   show();return{root}};
 
@@ -73,7 +73,7 @@ U2.u10Texas=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
   const rA=ro('Selected',''),rB=ro('Low to high',''),rC=ro('Daily range',''),rD=ro('Note','');const rs=el('div','ros');rs.append(rA,rB,rC,rD);root.append(rs);
   const src=el('p','simnote');root.append(src);
   rD.hold&&rD.hold(NOR.map(n=>`${n.note}; elevation ${fx(n.elev,n.elev<10?1:0)} m`).concat(['water: the channel at the pier; air: the sensor on the pier']));
-  const rows=()=>mode?PIER.days.map((d,i)=>({name:d,bars:[[...PIER.water[i],BLUE,'water'],[...PIER.air[i],RED,'air']]})):NOR.map(n=>{const lo=july?n.jul[1]:n.min,hi=july?n.jul[0]:n.max;return{name:n.name,bars:[[lo,hi,n.k==='galv'?BLUE:n.k==='hou'?'#6a63b5':SAND]]}});
+  const rows=()=>mode?PIER.days.map((d,i)=>({name:d,bars:[[...PIER.water[i],BLUE,'water'],[...PIER.air[i],SAND,'air']]})):NOR.map(n=>{const lo=july?n.jul[1]:n.min,hi=july?n.jul[0]:n.max;return{name:n.name,bars:[[lo,hi,n.k==='galv'?BLUE:n.k==='hou'?'#6a63b5':SAND]]}});
   function show(){const R=rows()[sel];
     if(mode){const w=PIER.water[sel],a=PIER.air[sel];rA.v.textContent=PIER.days[sel]+', 2024';rB.v.textContent=`water ${fx(w[0],1)}–${fx(w[1],1)}; air ${fx(a[0],1)}–${fx(a[1],1)} °C`;
       rC.v.textContent=`water ${fx(w[1]-w[0],1)} °C; air ${fx(a[1]-a[0],1)} °C`;rD.v.textContent='water: the channel at the pier; air: the sensor on the pier';
@@ -92,7 +92,7 @@ U2.u10Texas=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
       row.bars.forEach(([a,z,col,lab],j)=>{const bx=cx+(j-(n-1)/2)*bw*1.15-bw/2;x.fillStyle=col;x.globalAlpha=.85;x.fillRect(bx,Y(z),bw,Y(a)-Y(z));x.globalAlpha=1;
         if(!mode){x.fillStyle=css('--ink');x.font=F(fs-1,700);x.textAlign='center';x.textBaseline='middle';const rgH=Y(a)-Y(z);if(rgH>fs*1.4){x.fillStyle='#fff';x.fillText(fx(z-a,1),bx+bw/2,(Y(a)+Y(z))/2)}}});
       x.fillStyle=css('--ink');x.font=F(fs-1,i===sel?800:600);x.textAlign='center';x.textBaseline='top';x.fillText(row.name,cx,b+5)});
-    if(mode){x.font=F(fs-1,700);x.textAlign='left';x.textBaseline='top';x.fillStyle=BLUE;x.fillText('water',l+6,4);x.fillStyle=RED;x.fillText('air',l+6+x.measureText('water  ').width,4)}
+    if(mode){x.font=F(fs-1,700);x.textAlign='left';x.textBaseline='top';x.fillStyle=BLUE;x.fillText('water',l+6,4);x.fillStyle=SAND;x.fillText('air',l+6+x.measureText('water  ').width,4)}
     return false});
   c.addEventListener('click',e=>{if(!geo)return;const p=ptr(c,e);const i=Math.floor((p.x-geo.l)/geo.cw);if(i>=0&&i<rows().length){sel=i;show()}});
   c.tabIndex=0;c.addEventListener('keydown',e=>{const n=rows().length;if(e.key==='ArrowRight'){sel=Math.min(n-1,sel+1);show();e.preventDefault()}if(e.key==='ArrowLeft'){sel=Math.max(0,sel-1);show();e.preventDefault()}});

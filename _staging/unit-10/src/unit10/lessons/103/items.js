@@ -2,7 +2,7 @@
    opts: [text, correct?, feedback]. q(process) = −q(solution), if the calorimeter absorbs no heat and exchanges none with
    the room (OpenStax 5.2). The solution is treated as water: c = 4.184 J/(g·°C), 1.0 g/mL. Enthalpies of solution, very
    dilute, 25 °C (CRC from NSRDS-NBS 2): NH4NO3 +25.69, KCl +17.22, NaCl +3.88, NaOH −44.51 kJ/mol. Neutralization about
-   −58 kJ per mole of water (OpenStax 5.2). Course molar masses: NH4NO3 80.043, KCl 74.548, NaOH 39.997 g/mol.
+   −58 kJ per mole of water (OpenStax 5.2). Course molar masses: NH4NO3 80.04, KCl 74.55, NaOH 40.00 g/mol.
    The correct option is listed first here; the page shuffles the options. Options are kept close in length, so the longest
    is not a clue. */
 window.OBJ=Object.assign(window.OBJ||{},{

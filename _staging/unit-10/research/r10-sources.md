@@ -54,8 +54,8 @@ the value at standard temperature (44.01 kJ/mol)"); 43.46 kJ/mol at 37 °C (swea
 c(ice) 2.09, c(water) 4.18, c(steam) 1.86 J/(g·°C). "While a substance is undergoing a change in state, its temperature
 remains constant." Sweat: "In very hot climates, we can lose as much as 1.5 L of sweat per day."
 
-Staged choice: the heating-curve model uses 2.09, 4.184, 1.86, 6.01 kJ/mol, 40.67 kJ/mol and M(H₂O) = 18.015 g/mol
-(course molar masses). Per gram: 6010/18.015 = 333.6 J/g; 40,670/18.015 = 2,257.6 J/g (COMPUTED).
+Staged choice: the heating-curve model uses 2.09, 4.184, 1.86, 6.01 kJ/mol, 40.67 kJ/mol and M(H₂O) = 18.02 g/mol
+(course molar masses, two decimals). Per gram: 6010/18.02 = 333.5 J/g; 40,670/18.02 = 2,256.9 J/g (COMPUTED).
 
 ## Enthalpies of solution at infinite dilution, 25 °C, kJ/mol: CONFIRMED
 
@@ -95,8 +95,8 @@ Staged choices:
 - **Not used:** OpenStax Appendix G gives calcite CaCO₃ as −1220.0 kJ/mol, which disagrees with other tables
   (about −1207); the lime-kiln example was dropped.
 
-Per gram (COMPUTED with course molar masses): CH₄ 890.8/16.043 = 55.53 kJ/g; C₃H₈ 2219.2/44.097 = 50.33; isooctane
-5465.5/114.232 = 47.85; ethanol 1366.8/46.069 = 29.67; H₂ 285.8/2.016 = 141.77; C 393.5/12.011 = 32.76.
+Per gram (COMPUTED with course molar masses): CH₄ 890.8/16.04 = 55.54 kJ/g; C₃H₈ 2219.2/44.10 = 50.32; isooctane
+5465.5/114.23 = 47.85; ethanol 1366.8/46.07 = 29.67; H₂ 285.8/2.02 = 141.49; C 393.5/12.01 = 32.76.
 
 ## Everyday and Texas data
 
@@ -137,7 +137,10 @@ Per gram (COMPUTED with course molar masses): CH₄ 890.8/16.043 = 55.53 kJ/g; C
   little at these concentrations. MODEL.
 - Heating curve (10.4): constant heater power, no heat lost; values from OpenStax 10.3. MODEL.
 
-## Course molar masses (U2.chem, CIAAW abridged), COMPUTED
+## Course molar masses (U2.chem, CIAAW abridged, rounded to two decimals), COMPUTED
 
-H₂O 18.015 · CH₄ 16.043 · C₃H₈ 44.097 · C₈H₁₈ 114.232 · C₂H₅OH 46.069 · H₂ 2.016 · C 12.011 · NH₄NO₃ 80.043 ·
-KCl 74.548 · NaCl 58.44 (58.443) · NaOH 39.997 · Fe 55.845 · Fe₂O₃ 159.687 · C₆H₁₂O₆ 180.156 · O₂ 31.998 · CO₂ 44.009
+Emil's decision (2026-12-16): print and compute with two decimals, as Units 5 and 6 do (water 18.02). `U2.thermo.mm` rounds
+U2.chem's value to two decimals, and every page uses it.
+
+H₂O 18.02 · CH₄ 16.04 · C₃H₈ 44.10 · C₈H₁₈ 114.23 · C₂H₅OH 46.07 · H₂ 2.02 · C 12.01 · NH₄NO₃ 80.04 ·
+KCl 74.55 · NaCl 58.44 · NaOH 40.00 · Fe 55.85 · Fe₂O₃ 159.69 · C₆H₁₂O₆ 180.16 · O₂ 32.00 · CO₂ 44.01

@@ -8,8 +8,10 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const {T, U10, chem, mm, slips, ctx} = require('./helpers');
 const LES = path.resolve(__dirname, '..', 'src', 'unit10', 'lessons');
 const LESSONS = ['10.1', '10.2', '10.3', '10.4', '10.5'];
-const read = (l, f) => fs.readFileSync(path.join(LES, l, f), 'utf8');
-const run = (l, f) => vm.runInContext(read(l, f), ctx, {filename: path.join(LES, l, f)});
+// lesson folders follow Unit 8's naming: 10.1 lives in lessons/101
+const dir = l => path.join(LES, l.replace('.', ''));
+const read = (l, f) => fs.readFileSync(path.join(dir(l), f), 'utf8');
+const run = (l, f) => vm.runInContext(read(l, f), ctx, {filename: path.join(dir(l), f)});
 const pg = f => T.fuelPerGram(U10.COMB[f].dH, f);
 const W = U10.WATER;
 
