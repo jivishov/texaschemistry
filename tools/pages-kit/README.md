@@ -90,5 +90,20 @@ Run these on each new lesson as well as `qa.js`. Each script's header comment sa
 | `node tools/pages-kit/qa/items.js tools/pages-kit/src/unit8/lessons/82` | Answer-length clues: whether the key is the longest option, and by how much. Also the DOK spread by surface and where each pick answer sits among its buttons. |
 | `node tools/pages-kit/qa/slips.js unit8/reading-8-2.html [unit8/missions-8-2.html]` | Enters every slip value and checks that the right `U2.soln.SLIP` message appears, and that every answer is accepted. |
 | `node tools/pages-kit/qa/frame3d.js unit8/reading-8-2.html "<expression>"` | For a 3D model: the worst overlap, the smallest bond angle and how much of the frame it fills. For a step scene, the same at every key. |
+| `node tools/pages-kit/qa/holds.js unit8` (or single pages) | Readout markup: reports every readout held with `r.hold(texts)` whose texts carry a sub- or superscript, and every readout value that loses its `<sub>` or `<sup>` through the Scroll switch and two resizes. See the note below. |
+
+Two limits of kit modules that a unit has to work around in its own files (found on the staged Unit 9 pages, 2026-12-16):
+
+- **`r.hold(texts)` (`simkit`) drops formula markup.** It measures with plain text and writes plain text back. On a page
+  with the `markup` module, a value such as H₂O or Na⁺ is `<sub>` and `<sup>` markup by then, so the next measure (a
+  resize, the switch to Scroll) leaves "H2O" or "Na+" until the model sets the value again. For a readout whose values
+  can carry a sub- or superscript, call `U2.holdHtml(r, texts)` (`markup`) in place of `r.hold(texts)`. `qa/holds.js`
+  finds the calls. Published pages: one model is affected, `massPlot` in `unit1/reading-1-5.html` (its slope readouts
+  read "g/cm3" after a resize, once the line is drawn). Unit 8: six readouts (8.1 dissolveCompare and likeSort, 8.2
+  condBench, condLog and ionDrift, 8.3 curveChart). Neither is fixed yet.
+- **The `div` and `mul` messages of `sci` are about mole counts** ("You multiplied by Avogadro's number where you should
+  divide"). They fire for any answer below 1e-10 against an entry of 1 or more, and the reverse. A unit whose
+  scientific-notation boxes hold another kind of quantity replaces the two messages once, in its common file:
+  `Object.assign(U2.sci.SLIP, {mul: '...', div: '...'})`. The `x10` and `exp` messages fit any topic.
 
 `src/unit8/HANDOFF.md` lists what the review of Lesson 8.1 found and how to prevent each problem in the next lessons.
