@@ -190,7 +190,7 @@ test('8.3 worked examples, items and missions: every printed number and wrong pa
   printed(S.at(U8.CE2SO43, 50), 4.7, 'r-6'); slips(4.7, [[21.0, 'read']], {tol: 2});
   printed(at(C.KCl, 30) - 20, 17.1, 's-1'); slips(17.1, [[37.1, 'room']], {tol: 0.3});
   assert.equal(S.place(C.NaNO3, 50, 114), 'on');
-  printed(55 - at(C.KNO3, 30), 9.4, 's-3'); assert.ok(at(C.KNO3, 40) > 55); slips(9.4, [[45.6, 'stays'], [55, 'allAdded']], {tol: 0.3}); assert.ok((at(C.NaNO3, 50) * 0.1) > 1);
+  printed(at(C.NaC2H3O2, 50) - at(C.NaC2H3O2, 20), 35.5, 's-3'); slips(35.5, [[82.1, 'diff'], [46.6, 'diff']], {tol: 0.3}); assert.ok((at(C.NaNO3, 50) * 0.1) > 1);
   printed(S.crystallize(C.KNO3, 70, 30), 92.5, 's-4'); slips(92.5, [[138.1, 'oneTemp'], [45.6, 'oneTemp']], {tol: 2});
   printed(U8.o2(31), 7.43, 'O2 at 31 °C'); slips(4.03, [[7.43, 'diff'], [3.4, 'diff']], {tol: 0.05}); printed(U8.o2(26), 8.11, 'O2 at 26 °C');
   slips(3, [[54.8, 'diff'], [51.8, 'diff']], {tol: 0.1});
