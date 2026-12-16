@@ -259,3 +259,24 @@ So H2SO4(l) → 2H+(aq) + SO4^2–(aq) at infinite dilution has ΔH ≈ −95 kJ
 - Section 4.2: "the resulting Cu2+ ions dissolve in the solution to yield a characteristic blue color".
 
 **Naming:** OpenStax section 2.7: "the anhydrous compound copper(II) sulfate also exists as a hydrate containing five water molecules and named copper(II) sulfate pentahydrate."
+
+## Addendum, 2026-12-16: items 7 to 12 opened
+
+The network allowed these sources on 2026-12-16. Each was read in full; HANDOFF.md section 5 quotes them.
+- **Item 7.** NIOSH 8308 (Issue 3, 2016) OPENED: the recipe is "Reagents, 8", not "step 8", and the method is for urine.
+  EPA SW-846 Method 9214 (Revision 0, December 1996) OPENED: 5.8 "Dissolve 0.2210 g of sodium fluoride ... and dilute to 100
+  mL" (1,000 mg/L F⁻), 5.9 "Dilute 10.0 mL ... to 100 mL" (100 mg/L), 5.10 a series of standards in 50.0 mL. It covers
+  drinking water and groundwater. Standard Methods 4500-F⁻ C is still not opened.
+- **Item 8.** EPA "Fluoride in Drinking Water" OPENED (last updated August 3, 2026); eCFR 40 CFR 141.62 OPENED (version of
+  2026-12-14): fluoride MCL 4.0 mg/L.
+- **Item 9.** USGS OFR 03-345 OPENED: abstract "larger than" 4 mg/L; body "4.0 mg/L (USEPA MCL) or larger", 16 of 48;
+  range 0.4 to 8.3, median 2.4 mg/L; primarily domestic wells. BEG 2020 report for TCEQ OPENED (EPA rules apply to public
+  systems only; Ogallala 1,134 of 6,163 samples above the MCL, 18.4%, median of detections 2.11 mg/L). TWDB contract report
+  1004831125 (2011) OPENED ("naturally occurring ... meteoric sources (precipitation), soils, and/or geologic sources").
+- **Item 10.** Illinois DRS "Acids - Mineral Acids" OPENED (last updated 5/22/2026); the quote is verbatim.
+- **Item 11.** USGS Bulletin 1421-C OPENED (scan, read from the page image): Table 1, 1.0 molal, 25 °C, 1.03621 g/cm³. So
+  1.021 L and 0.979 M, as computed above.
+- **Item 12.** PubChem did not answer (HTTP 503). OpenStax 2.7 OPENED (naming). Colors: Unit 5, Lesson 5.4, already teaches
+  "Blue copper(II) sulfate pentahydrate" and "white, anhydrous CuSO4".
+- OpenStax 3.3 OPENED: "Molarity is defined as the number of moles of solute in exactly 1 liter (1 L) of the solution";
+  "C1V1 = C2V2". OpenStax 3.4 OPENED: saline "0.9% mass/volume (m/v) ... 0.9 g of solute per 100 mL of solution"; ppm by mass.

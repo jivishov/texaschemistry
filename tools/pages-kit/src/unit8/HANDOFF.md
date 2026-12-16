@@ -1,4 +1,4 @@
-# Unit 8 handoff: Lesson 8.5 done; next, Lesson 8.6, Molarity and dilution
+# Unit 8 handoff: Lessons 8.1 to 8.5 done; now Lesson 8.6, Molarity and dilution
 
 First written after Lesson 8.1 (commit `295050c`), then updated after Lesson 8.2 was built and reviewed (commits
 `d1587d4`, `f7dbdde`, `c09c886`, `73a342e`, `67693d2`) after Lesson 8.3 (`98d7930`, `3643ce6`, `f634df8`) after Lesson 8.4 (`8a0fec5`, `a83f6b0`, `0d90150`) and after Lesson 8.5 (`accaba9` and the review fixes after it). A new session starts with no memory of that work; everything it
@@ -38,7 +38,7 @@ needs is in this file and the repository.
 | 1. The kit (`tools/pages-kit/`) | Done. The original generator was lost; this one was rebuilt from the 74 published pages and reproduces them byte for byte. |
 | 2. Fact check and `unit8/blueprint.html` | Done. The blueprint is the plan for every lesson. |
 | 3. `soln.js`, the unit data (`src/unit8/common.js`), glossaries 1 to 6, tests, image prompts | Done. |
-| 4. Lessons, one step each | **8.1 to 8.5 done and reviewed.** Next: **8.6**. Sections 3, 4 and 5 below still describe 8.5: before building 8.6, rewrite them from the blueprint (section 9), sections 2 and 11 to 14, and `research/r85-86-rules-molarity.md` items 7 to 12, and use `lessons/85/` as the format to copy. |
+| 4. Lessons, one step each | **8.1 to 8.5 done and reviewed.** Now: **8.6**. Sections 3, 4 and 5 below describe 8.6 (rewritten 2026-12-16 from the blueprint, section 9, sections 2 and 11 to 14, and `research/r85-86-rules-molarity.md` items 7 to 12, with the sources opened again). `lessons/85/` is the format to copy. |
 | 5. Unit hub page, course-home tile, final checks | Later. The user will make the 8 hub images with Codex from `src/unit8/image-prompts.md`. If they are not ready by then, draw simple tiles. |
 | 6. Case file, "Scale at the desalination plant" | Optional, last. Until it exists the missions pages keep `noCaseTab:true`. |
 
@@ -49,130 +49,143 @@ The Unit 8 tile on `index.html` stays "planned" until step 5.
 ## 3. Read these first, in this order
 
 1. `tools/pages-kit/README.md`: the commands, the anatomy of a page, the modules and the source layout.
-2. `unit8/blueprint.html`, **section 8 (Lesson 8.5)**: the objectives, the evidence, the misconceptions, the surfaces
-   and the missions. Also read section 2 (C.11(D), the C.9(C) note, the 1(B) and 1(C) practices and the boundaries:
-   net ionic equations are core here, K<sub>sp</sub> only in the Honors box) and sections 11 to 14.
-3. `tools/pages-kit/src/unit8/research/r85-86-rules-molarity.md`, items 1 to 6: Table 4.1 row for row, the K<sub>sp</sub>
-   values, the hardness classes, soap scum and scale. Read section 5 below for what was checked after that file was
-   written: several of its SNIPPET items have since been opened, and one blueprint figure was found to be weaker than it
-   reads.
-4. Lesson 8.4's sources, `tools/pages-kit/src/unit8/lessons/85/`, as the format to copy. They are the most recently
-   reviewed lesson. Then `git show --stat 8a0fec5 a83f6b0 0d90150`: the 8.4 corrections and the fixes its reviews needed.
-5. The 8.5 parts that already exist:
-   - `modules/js/soln.js`: `RULES` (Table 4.1, row for row), `solubility`, `ruleText`, `swap`, `precipitation` (products,
-     balanced equation, net ionic equation, spectators), `compose`, `split`, `nameOf`, and the slips `grams` and `mmion`.
-     A compound of stearate has no row, so `solubility` returns `soluble:null` for it.
-   - `src/unit8/common.js`: `KSP` (AgCl, PbI2, CaCO3; no CaSO4 and no BaSO4, see section 5), `HARDCLASS`, `hardClass`, `EDWARDS`, `SCALE`, `RADII`
-     (Ag⁺ 115, Cl⁻ 181 pm and others), the source keys `openstax`, `hem`, `edwards`, `wrir`.
-   - `src/unit8/glossary-5.js`: the 8.5 terms. "precipitation reaction" and "double-replacement reaction" are Unit 6's,
-     word for word; "precipitate" is in part 3.
-   - `tests/unit8.test.js`: the test named '8.5 solubility rules and precipitates' (0.844, 0.902 and 1.121 g).
-6. Unit 6, Lessons 6.2 and 6.3 (`unit6/reading-6-3.html`): double replacement and precipitation as Unit 6 taught them.
-   Unit 6 says "solubility rules ... come in Unit 8" and kept net ionic equations in an Honors box. Reuse its terms.
+2. `unit8/blueprint.html`, **section 9 (Lesson 8.6)**: the objectives, the evidence, the misconceptions, the surfaces
+   and the missions. Also read section 2 (C.11(E) and C.11(F), the 1(C) safety practice, and the boundaries: no pH, no
+   naming of acids, no heat of dilution, no molality or ppm as a TEKS unit) and sections 11 to 14. Where section 5 below
+   and the blueprint differ, follow section 5.
+3. `tools/pages-kit/src/unit8/research/r85-86-rules-molarity.md`, items 7 to 12. Most were SNIPPET or NOT CONFIRMED when
+   written; section 5 below says what was opened on 2026-12-16 and what it changed.
+4. Lesson 8.5's sources, `tools/pages-kit/src/unit8/lessons/85/`, as the format to copy. They are the most recently
+   reviewed lesson. Then `git show --stat accaba9 78e38d3 32a7265`: the 8.5 build, its review fixes and the verification
+   run's fixes.
+5. The 8.6 parts that already exist:
+   - `modules/js/soln.js`: `liters`, `molarity`, `moles`, `massFor` (a hydrate's formula gives the hydrate's mass),
+     `fromMass`, `ionMolarities`, `particles`, `dilute` (M1V1 = M2V2, exactly one unknown), `serial`, `waterAdded`,
+     `mgLtoM`, `MtoMgL`, `fmtM`, and the slips `mL`, `grams`, `mg`, `hydrate`, `anhydrous`, `mmion`, `sub`, `total`,
+     `added`, `inverse`, `oneStep`, `water`, `poly`, `ratio`.
+   - `src/unit8/common.js`: `SALINE`, `CUSO4`, `FLUORIDE`, `ACIDRULE`, and the source keys `ofr03`, `niosh`, `illinois`.
+     Two of these need fixing first (section 5): `SRC.niosh` says "step 8", and `FLUORIDE.standards` is mislabelled.
+   - `src/unit8/glossary-6.js`: concentration, molarity, dilution, stock solution, standard solution, volumetric flask,
+     parts per million; mole and molar mass (Unit 7, word for word), hydrate (Unit 5), meniscus and calibration (Unit 1).
+   - `tests/unit8.test.js`: the test named '8.6 molarity and dilution' (0.154 M, 6.242 g, 3.990 g, 221.0 mg, 5.26 × 10⁻³ M).
+6. Unit 5, Lesson 5.4 (`unit5/reading-5-4.html`): "Blue copper(II) sulfate pentahydrate ... Its molar mass, 249.68 g/mol,
+   includes the water ... Heating drives the water off and leaves white, anhydrous CuSO4." Reuse it; do not restate the
+   colors from another source. Unit 7, Lesson 7.5: the mole and molar mass. Unit 1, Lesson 1.4: the meniscus.
 
-## 4. What 8.5 should contain (from the blueprint)
+## 4. What 8.6 should contain (from the blueprint)
 
-- **Driving question:** San Antonio's water comes largely from the Edwards Aquifer, limestone. Hard water leaves a ring
-  of scum on the tub and a white crust in a water heater. Both are solids that formed from dissolved ions. Which ions,
-  and could you have predicted the solids? (Hardness figure: see section 5.)
-- **Four sections, each numbered by its objective** (§8.5.1 to §8.5.4).
-  - §8.5.1 The solubility rules, with their exceptions: soluble or insoluble. C.11(D).
-  - §8.5.2 Double replacement: predict the products, whether a precipitate forms, and when no reaction happens. C.11(D).
-  - §8.5.3 Complete and net ionic equations; spectator ions. C.11(D).
-  - §8.5.4 The mass of a precipitate from the mass of a reactant; soap scum and scale in hard water. C.11(D), C.9(C), 3(A).
-- **About 24 paragraphs**, each `<p class="dual">`. Headings: Which solids stay out of solution; The solubility rules;
-  Predicting a precipitate; Net ionic equations and spectator ions; The mass of a precipitate; Hard water, soap scum
-  and scale; Review.
-- **About 12 worked examples** in four sets (applying a rule; predicting products; net ionic equations; precipitate
-  mass), each Watch, Finish it, On your own. A rule example can use a `select.wesel` (value "ok" is the key).
-- **Honors box:** the solubility product, K<sub>sp</sub>, with OpenStax's values for AgCl and PbI2 only (BaSO4 was dropped: see section 5).
-- **Models:** the rules table (pick a cation and an anion; it shows the row and the exception that decide); the well
-  plate, 4 cation solutions by 4 anion solutions (predict, then mix); silver chloride forming from its ions in 3D, water
-  left out; soap scum forming in hard water. Barium and lead appear only in the well plate and in data.
-- **Missions:** Which rule decides (6 compounds); Will it precipitate (4 cases); Hard water (4 cases); `noCaseTab:true`.
+- **Driving question:** on the Texas High Plains, some wells carry natural fluoride at or above 4 mg/L, the federal
+  drinking-water standard. A lab measures fluoride against standards of exactly known concentration. How do you make a
+  solution whose concentration you know exactly, and dilute it to the level you need? (Wording: see section 5.)
+- **Four sections, each numbered by its objective** (§8.6.1 to §8.6.4).
+  - §8.6.1 Molarity from moles or mass and liters of solution; the mass needed, a hydrate included. C.11(E), 2(C).
+  - §8.6.2 Preparing a solution in a volumetric flask; why 1 mol of solid in 1 kg of water is not 1 L of solution.
+    C.11(E), 1(D).
+  - §8.6.3 The molarity of each ion. C.11(E).
+  - §8.6.4 Dilution with M1V1 = M2V2 (V2 the final volume), a two-step serial dilution, and acid into water. C.11(F), 1(C).
+- **About 26 paragraphs**, each `<p class="dual">`. Headings: How much is dissolved: concentration; Molarity; Making a
+  solution in a volumetric flask; The molarity of each ion; Dilution: the moles stay the same; A serial dilution down to a
+  standard, and acid into water; Review.
+- **About 15 worked examples** in five sets (molarity from moles; from mass; mass needed, a hydrate included; ion
+  molarities; dilutions), each Watch, Finish it, On your own, with `data-slips` on every blank.
+- **Honors box:** parts per million and mg/L (for dilute water 1 mg/L is about 1 ppm by mass, since a liter has a mass of
+  about 1 kg; OpenStax 3.4 defines ppm by mass).
+- **Models:** the molarity solver; a volumetric flask prepared step by step; the same ions before and after a dilution;
+  the dilution bench with a pipette and a flask (acid only here, as a simulation); a serial dilution from a stock down to
+  a fluoride standard. All 2D; no 3D scene, so `frame3d.js` has nothing to check.
+- **Missions:** Make the standard (6 solutions prepared to a target), Molarity (4: the salt in 0.9% saline; copper(II)
+  sulfate from its hydrate; the ions in a calcium chloride solution; fluoride in a High Plains well sample), Dilutions (4:
+  a stock to a working solution; the final volume, not the water added; a two-step serial dilution; diluting an acid
+  safely). `noCaseTab:true`.
 - **Items:** 20 in all, 12 in the reading and 8 kept for the slides.
-- The anticipation guide, the vocabulary, the review table and list, the summary and the sources, as in 8.4.
+- The anticipation guide (at least one Agree, item 74), the vocabulary, the review table and list, the summary and the
+  sources, as in 8.5.
 
-## 5. Science traps specific to 8.5
+## 5. Science traps specific to 8.6
 
 Check each of these as you write. Where the blueprint and this list differ, follow this list and update the
-blueprint's l85 section to match.
+blueprint's l86 section and section 14 to match. Sources marked "opened" were read on 2026-12-16.
 
-**The rules.**
-- **Table 4.1 decides, row for row.** Use `U2.soln.solubility` and `ruleText`; do not restate a rule from memory. The
-  table makes Ca(OH)2 and Sr(OH)2 insoluble, lists no perchlorate, and has no title: call it "OpenStax Chemistry 2e,
-  Table 4.1", never "Solubilities of Common Ionic Compounds".
-- **Group 1 and NH₄⁺ decide first.** Na2CO3 and (NH4)3PO4 dissolve: the carbonate row's own exception agrees.
-- **"Insoluble" is a cutoff, not zero.** AgCl: about 0.002 g/L at 25 °C, from K<sub>sp</sub> 1.6 × 10⁻¹⁰ (0.0018 g/L);
-  PubChem (Merck Index) gives 1.93 mg/L, which agrees. CaSO4 is an exception in the sulfate row yet dissolves to about
-  2.1 g/L (Hem: 1,480 mg/L of sulfate at 25 °C, × 136.13/96.06). Hedge every rule sentence ("the table lists ... as
-  insoluble"); never write "does not dissolve at all".
-- **Ag2SO4 and CaSO4 sit near the cutoff.** The table calls them insoluble; whether a real mixture clouds depends on
-  the concentrations, and no K<sub>sp</sub> for Ag2SO4 or PbCl2 is in the research. The well plate gives no
-  concentration: it uses OpenStax's own condition, "reasonably concentrated solutions" (Example 4.3), and says it
-  follows Table 4.1. Colours: AgCl white (PubChem), PbI2 "a bright yellow solid" (OpenStax 4.2); every other solid is
-  drawn in one neutral colour, and the caption says colours are not shown.
-- **Stearate has no row.** Soap scum is not decided by Table 4.1. OpenStax says soaps "form insoluble calcium and
-  magnesium compounds in hard water": cite that, and name calcium stearate only as "for example".
+**Definitions and arithmetic.**
+- **Molarity is moles of solute per liter of solution** (OpenStax 3.3, opened: "Molarity is defined as the number of moles
+  of solute in exactly 1 liter (1 L) of the solution"). Every page number comes from `U2.soln` with the course molar
+  masses (NaCl 58.44, CuSO4·5H2O 249.68, CuSO4 159.60, NaF 41.988, F 18.998, CaCl2 110.98 g/mol). Do not copy OpenStax's
+  own example numbers (355 mL soft drink, 0.133 mol sucrose; 0.850 L of 5.00 M copper nitrate).
+- **The blueprint's evidence numbers are mission answers.** 0.154 M saline, 6.242 g and 3.990 g of copper(II) sulfate,
+  0.20 M Cl⁻ in 0.10 M CaCl2 and the fluoride chain all belong to Molarity and Dilutions cases. The reading's worked
+  examples, items, models and Check lines use other compounds and other numbers (items 33, 40, 44, 56, 66). Search the
+  reading for each mission number before the review.
+- **Saline is mass per volume.** OpenStax 3.4 (opened): physiological saline is "0.9% mass/volume (m/v), indicating that
+  the composition is 0.9 g of solute per 100 mL of solution". So 9.0 g per liter of solution, 0.154 M. Never call 0.9%
+  "by mass".
+- **Hydrates:** the crystals weighed carry their water: use the hydrate's molar mass (`massFor` with the hydrate formula;
+  slips `hydrate` and `anhydrous`). 249.68 (course, Unit 5) against PubChem's 249.69: use 249.68 and say nothing of the other.
+- **Ion molarities:** a subscript multiplies (`sub`), a polyatomic ion stays whole (`poly`), the total counts every ion
+  (`total`). Charge is not a subscript.
+- **Significant figures:** fix them once per quantity (item 9). Volumes from a volumetric flask or pipette carry 4
+  figures (250.0 mL, 10.00 mL); 0.10 M CaCl2 gives 0.20 M Cl⁻ (2 figures, `dp:2`).
 
-- **K<sub>sp</sub> values: check the page the link opens.** OpenStax prints BaSO4 three ways: 1.08 × 10⁻¹⁰ in the book's
-  source, 2.3 × 10⁻⁸ on the web Appendix J, 10.08 × 10⁻¹⁰ in section 15.1. 8.5 dropped BaSO4. AgCl (1.6 × 10⁻¹⁰), PbI2
-  (1.4 × 10⁻⁸) and CaCO3 (8.7 × 10⁻⁹) agree on the web page.
+**The volume of a solution.**
+- **Now confirmed:** USGS Bulletin 1421-C (Potter and Brown, 1977), Table 1, "Densities of vapor-saturated NaCl solutions",
+  1.0 molal at 25 °C: 1.03621 g/cm³ (opened; the table is a scan, read from the page image). So 58.44 g of NaCl in 1.000 kg
+  of water is 1058.44 g ÷ 1.03621 g/mL = 1021 mL, about 1.02 L, and 1.000 mol ÷ 1.021 L = 0.979 M, about 0.98 M. The
+  blueprint's "unconfirmed" flag in section 14 can be lifted; cite the bulletin.
+- **Say 1.000 kg of water, not 1.000 L.** The source is per kilogram of water. The blueprint's misconception row says
+  "1.000 L of water"; with 0.99705 kg of water the answer is still about 1.02 L, but keep the page on the source's basis.
+- **Fill to the mark after the solid dissolves.** Volumes do not simply add (Lesson 8.1). `waterAdded` is "about": the page
+  never depends on it.
 
-**Double replacement and equations.**
-- **Both reactants must be soluble** (`precipitation` throws otherwise). A mixture whose possible products are all
-  soluble has no reaction: all four ions stay dissolved (NaCl and KNO3).
-- **States on every species.** Only strong electrolytes are split into ions; the solid stays whole. Polyatomic ions stay
-  whole (8.2's `poly` slip). Coefficients in a net ionic equation must be lowest whole numbers
-  (3Ca²⁺ + 2PO₄³⁻ → Ca3(PO4)2).
-- **Spectator ions** are present unchanged on both sides; they are not "removed" and do not "watch" anything.
+**Fluoride.**
+- **The wells:** USGS Open-File Report 03-345 (Fahlquist, opened), "primarily domestic wells screened in the southern High
+  Plains aquifer, Texas and New Mexico, 2001", 48 samples: fluoride 0.4 to 8.3 mg/L, median 2.4 mg/L. The abstract says 16
+  samples "were larger than" 4 mg/L; the body says "Concentrations in 16 samples were 4.0 mg/L (USEPA MCL) or larger". Write
+  "4 mg/L or more", never "above". The report counts the Ogallala and Blackwater Draw Formations as the southern High Plains
+  aquifer: say "the southern High Plains aquifer, mostly the Ogallala", or "southern High Plains wells".
+- **The standard applies to public water systems, not to private wells** (Reedy and Scanlon, BEG report for TCEQ, 2020,
+  opened: "The EPA regulations only apply to public water supply systems and not to private domestic-supply wells"). So do
+  not say these wells "broke" or "violated" the standard: say their fluoride was at or above its level.
+- **"Natural" needs its own source.** OFR 03-345 does not say where the fluoride comes from. Reedy and others, "Naturally
+  Occurring Groundwater Contamination in Texas", TWDB contract report 1004831125 (2011, opened), covers fluoride in the
+  Ogallala as naturally occurring, "derived from meteoric sources (precipitation), soils, and/or geologic sources". Say
+  "occurs naturally"; do not say "from the rocks", which is narrower than the source.
+- **The federal standard, checked 2026-12-16:** eCFR, 40 CFR 141.62, version of 2026-12-14: "Fluoride 4.0" mg/L (last amended
+  2016). EPA's page "Fluoride in Drinking Water" (last updated August 3, 2026): EPA "previously set the maximum contaminant
+  level (MCL) for fluoride at 4.0 milligrams per liter ... set in 1986 and most recently reviewed in 2024", and is reviewing
+  new studies. Pages name the standard and no policy, and the date is checked again before publishing.
+- **The stock solution: NIOSH 8308 is a urine method, and its recipe is not "step 8".** NIOSH 8308, Fluoride in urine,
+  Issue 3, 2016 (opened): "Reagents, 8. Calibration stock solution, 100 µg F⁻/mL. Dissolve 0.2211 g dry sodium fluoride in
+  distilled water. Make 1000 mL solution." Its step 8 is a spiked urine control. Its working standards are "at least five
+  ... in the range 0.1 to 100 µg F⁻/mL", not 1.0, 2.0 and 4.0. A water method exists: EPA SW-846 Method 9214, Potentiometric
+  Determination of Fluoride in Aqueous Samples with Ion-Selective Electrode, Revision 0, December 1996 (opened), for
+  "drinking waters, natural surface waters, groundwaters": 5.8 "Dissolve 0.2210 g of sodium fluoride ... and dilute to 100
+  mL in a polyethylene volumetric flask" (1,000 mg/L F⁻); 5.9 "Dilute 10.0 mL of 1,000 mg/L fluoride calibration stock
+  solution to 100 mL" (100 mg/L); 5.10 standards from 0.100 to 30.0 mg/L, each made up to 50.0 mL. With the course molar
+  masses, 221.0 mg of NaF holds 99.99 mg of F⁻, so 0.2210 g matches exactly; NIOSH's 0.2211 g gives 100.04. The user decides
+  which method the page follows (see the 8.6 plan). Whichever is used, the 1.0, 2.0 and 4.0 mg/L standards are the course's
+  choice, chosen to bracket the 4 mg/L standard, and the page says so.
+- **`common.js` to fix before building:** `SRC.niosh` says "step 8"; `FLUORIDE.standards` lists [10.00, 100.0] and the like,
+  which are taken from the 10.0 mg/L intermediate, but the 8.6 test dilutes them from the 100.0 mg/L stock. Relabel the data
+  and the test so each step names its own starting solution.
+- **Stock molarity:** 100.0 mg/L of F⁻ is 5.26 × 10⁻³ M; 1,000 mg/L is 0.0526 M. mg/L to mol/L uses the molar mass of the
+  ion asked for (`mmion` if NaF's is used).
 
-**Precipitate mass.**
-- **Mole ratio from the balanced equation.** 1.00 g AgNO3 → 0.844 g AgCl, 1.00 g CaCl2 → 0.902 g CaCO3, 1.00 g BaCl2 →
-  1.12 g BaSO4 (all 1:1; tested). These three belong to the "Will it precipitate" missions, so the reading uses other
-  reactions and other numbers (items 33, 40, 56). No worked example or item may use a mission's reactant pair or a
-  "Which rule decides" compound. The reading includes problems whose ratio is not 1:1, with a `SLIP` kind for the
-  ignored ratio.
-- **A mass task above "does a solid form?" gives the pick away** (item 54), and the no-reaction case has no mass. In
-  "Will it precipitate" the num is the moles of the reactant given, the pick is the solid (or none), and the decide
-  offers the precipitate mass among the slips' values.
-- **State the assumptions:** the other reactant is in excess, and the solid is collected dry. The mass is the most that
-  can form; "insoluble" losses are tiny (0.002 g/L for AgCl) but not zero.
-- **Significant figures:** 3 for masses from 1.00 g.
-
-**Hard water.**
-- **The 306 mg/L figure is weaker than the blueprint says.** In USGS SIR 2018-5060 (opened 2026-12-16), 306 mg/L is
-  the "median groundwater concentration" in Table 4, the quality-assurance table of replicate pairs, with 8 groundwater
-  replicate sets (Ca 103.5, Mg 13.05 mg/L in the same table). It is not a survey of the aquifer's wells. Hardness
-  computed from those two medians is 312 mg/L, not 306: medians do not add, so never show both. The SAWS 2012 Water
-  Quality Report (opened) gives "Total Hardness as Calcium Carbonate (mg/L) 198 – 316" for the main system. The user
-  chose SAWS. Its tables are "Secondary Constituents (2011)": the report is dated 2012, the tests 2011, so pages say both.
-  The same table gives "Calcium (ppm) 60.8 – 103", which mission d-3 uses.
-- **Classes:** Hem (1985), quoting Durfor and Becker (1964): 0 to 60 soft, 61 to 120 moderately hard, 121 to 180
-  hard, more than 180 very hard (opened). Hem: hardness = (meq/L of Ca + meq/L of Mg) × 50, as mg/L of CaCO3.
-- **Scale:** WRIR 02-4045, Table 3 (opened): "Hard water forms scale in boilers, water heaters, and pipes"; "Bicarbonates
-  of calcium and magnesium decompose in steam boilers and hot-water facilities to form scale"; "Sulfate in water
-  containing calcium forms hard scale in steam boilers". It does not name calcium carbonate. The USGS Water Science
-  School page "Hardness of Water" (opened 2026-12-16) does: "When hard water is heated, such as in a home water heater,
-  solid deposits of calcium carbonate can form." It also says soap "reacts with the calcium ... to form 'soap scum'". No
-  source found names kettles or calls scale white: leave both off the pages.
-  Scale from heating is not a double replacement (bicarbonate decomposes); say so, or the lesson's own model breaks.
-- **Soap scum:** OpenStax Organic Chemistry 27.2: "the familiar ring of scum around bathtubs and a gray tinge on white
-  clothes". The ring is not "gray"; the tinge on clothes is.
-- **Washing soda** is sodium carbonate decahydrate, "used in cleaning agents" (OpenStax 2.7 and its Table 2.10, opened
-  2026-12-16). What it does to hard water is predicted from the rules only (Ca²⁺ leaves as CaCO3); no source here
-  describes laundry practice, so make no claim about it.
-
-**The 3D model.**
-- Ag⁺ 115 and Cl⁻ 181 pm (Shannon). No source here gives AgCl's lattice spacing; if the ions are drawn touching, the page
-  says they are drawn at the sum of their radii. Water is left out, and the caption says so.
+**Dilution.**
+- **V2 is the final volume of the solution,** not the water added (`added`). A dilution keeps the moles (OpenStax 3.3,
+  opened: "C1V1 = C2V2"). A serial dilution divides at every step (`oneStep`); a ratio upside down is `inverse`.
+- **The particle view keeps the same ions** in more water; it must not lose any ion between the two pictures (count them in
+  a test or a readout).
+- **Acid into water, as a simulation only.** University of Illinois Division of Research Safety, "Acids - Mineral Acids"
+  (opened; last updated 5/22/2026): "Always dilute by adding acid to water and not water to acid. Adding water to
+  concentrated acid may cause violent boiling of the solution and splashing." Quote it word for word and add nothing about
+  heat or energy (Unit 10's C.13). Name the acid as a substance only (no pH, no strength, no naming rules: Unit 9). The bench
+  shows the acid case only as a simulation and never as a procedure to do.
 
 **Safety and scope.**
-- Silver nitrate: PubChem (USCG, 1999) says concentrated solutions cause "irritation, ulceration, and discoloration of the
-  skin" and severe eye irritation; quote that rather than "stains". Barium and lead compounds appear only in the simulated well plate and in data; nothing is
-  tasted. Write each hazard once and copy it (item 7).
-- K<sub>sp</sub> only in the Honors box; no Q against K<sub>sp</sub> on the core path. No acids or bases (Unit 9), no
-  heat of reaction (Unit 10).
+- Nothing is tasted; saline is not drunk or injected, it is a solution to make on paper. Copper(II) sulfate: if a safety
+  sentence is needed, source it (PubChem was unreachable on 2026-12-16; retry) or leave it out. Write each hazard once and
+  copy it (item 7).
+- Molality, mass percent and ppm are not 2020 TEKS units: ppm only in the Honors box, mg/L only as the unit of a water
+  report or a standard. No colligative properties.
 
 ## 6. What went wrong in 8.1, and how to prevent it
 
