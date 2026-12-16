@@ -129,6 +129,13 @@ test('reading a table by straight lines; placing a point; crystallizing on cooli
   near(S.crystallize(t, 20, 10), 20);
   near(S.crystallize(t, 20, 10, 50), 10);
   near(S.crystallize(t, 10, 20), 0);
+  const pa = S.pieceArea(0.5, 0.1); assert.equal(pa.n, 500); near(pa.area, 30);
+  /* the dissolving model: the trace ends at min(added, solubility), and every factor shortens the time */
+  const d0 = S.dissolve(5, 200, {T: 20}), dS = S.dissolve(5, 200, {T: 20, stir: 1}), dH = S.dissolve(5, 200, {T: 50}), dG = S.dissolve(5, 200, {T: 20, n: 1000});
+  assert.equal(d0.why, 'ran out'); near(d0.final, 5); assert.ok(dS.tEnd < d0.tEnd && dH.tEnd < d0.tEnd && dG.tEnd < d0.tEnd);
+  near(d0.tEnd / dG.tEnd, 10); near(d0.tEnd / dS.tEnd, 4);
+  const dx = S.dissolve(250, 200, {T: 20, stir: 1}); assert.equal(dx.why, 'saturated'); near(dx.final, 200); near(dx.left, 50);
+  assert.ok(dx.pts.every((p, i, a) => !i || p[1] >= a[i - 1][1] - 1e-9) && dx.pts[dx.pts.length - 1][1] <= 200 + 1e-9);
   const c = S.cubeArea(1, 0.1);
   assert.equal(c.n, 1000);
   near(c.area, 60, 1e-9);
@@ -154,7 +161,7 @@ test('judging: tolerance, and each listed slip is named', () => {
   assert.deepEqual(J(S.slips('12.3:mL|45.1:hydrate|x:y')), [[12.3, 'mL'], [45.1, 'hydrate']]);
   for (const k of ['mL', 'grams', 'mg', 'hydrate', 'anhydrous', 'mmion', 'sub', 'total', 'added', 'inverse', 'oneStep', 'water',
     'recovery', 'excess', 'read', 'oneTemp', 'per100', 'area', 'ratio', 'solute', 'subtract', 'addVol', 'mlAsG',
-    'poly', 'allIons', 'units', 'convDir', 'formula', 'scale', 'room', 'axis', 'diff', 'pct', 'base', 'scaleInv', 'mix', 'allAdded', 'stays'])
+    'poly', 'allIons', 'units', 'convDir', 'formula', 'scale', 'room', 'axis', 'diff', 'pct', 'base', 'scaleInv', 'mix', 'allAdded', 'stays', 'before', 'count', 'mm2', 'lenArea', 'pieces', 'unitLen', 'times', 'capped', 'notAll'])
     assert.ok(S.SLIP[k] && !/—/.test(S.SLIP[k]), k);
   assert.equal(S.fmtM(0.004927), '0.00493 M');
 });

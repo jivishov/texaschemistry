@@ -6162,13 +6162,13 @@ U2.rxn={parse,species,withCoefs,coefs,counts,check,balance,compare,sideMass,mass
    spectator ions; molarity, moles, the mass needed (a hydrate included), the molarity of each ion; dilution, one step or a
    serial dilution; mg/L and mol/L; the concentration factor of a membrane plant and its overall recovery; the most salt two
    ions can form; reading a solubility table by straight lines between its points, the temperature at which a curve reaches a
-   value, a point's place against a curve, the mass that crystallizes on cooling; the area of a cube cut into smaller cubes;
+   value, a point's place against a curve, the mass that crystallizes on cooling; the area of a cube cut into smaller cubes, or of any solid cut into cubes; the dissolving model of 8.4;
    and answer judging that names the common slips.
    Volumes are liters unless given as {v, u} with u 'L' or 'mL'. Molarity is moles of solute per liter of solution.
    Rounding is half away from zero, through U2.chem.round and roundSig, never toFixed.
    Publishes: ION, ion, ionText, compose, split, dissociate, dissociationText, nameOf, RULES, solubility, ruleText, swap,
    precipitation, liters, molarity, moles, massFor, fromMass, ionMolarities, particles, dilute, serial, waterAdded, mgLtoM,
-   MtoMgL, cf, overall, maxSalt, at, tempAt, place, crystallize, cubeArea, tol, judge, SLIP, slips, reading, missions,
+   MtoMgL, cf, overall, maxSalt, at, tempAt, place, crystallize, cubeArea, pieceArea, dissolve, tol, judge, SLIP, slips, reading, missions,
    fmtM. ===== */
 (function(){
 const U2=window.U2=window.U2||{};
@@ -6315,6 +6315,30 @@ function place(t,T,g,band=2){const s=at(t,T);if(!isFinite(s))return null;return 
 const crystallize=(t,T1,T2,water=100)=>Math.max(0,(at(t,T1)-at(t,T2))*water/100);
 /* a cube of edge E cut into cubes of edge e (same unit): how many pieces, and the total area, 6E³/e */
 const cubeArea=(E,e)=>({n:Math.round(Math.pow(E/e,3)),area:6*E*E*E/e,before:6*E*E});
+/* any solid of volume V cut into cubes of edge e (same length unit): how many cubes, and their total area, 6V/e. A crushed
+   tablet is drawn as such cubes; real grains are irregular, so a real powder's area differs. */
+const pieceArea=(V,e)=>({n:Math.round(V/(e*e*e)),area:6*V/e});
+
+/* ---------- how fast a solid dissolves: a stated model, not data (Lesson 8.4) ----------
+   dissolve(g, cs, {T, stir, n}): g grams of solute added to 100 g of water whose solubility is cs (g per 100 g of water) at T.
+   The solid is n equal pieces. Each moment, the mass dissolving per unit time is
+       K × (area of the pieces) × (4 if stirred, else 1) × 2^((T − 20)/30) × (1 − c/cs)
+   with the area of n equal cubes of total mass m taken as n^(1/3) × m^(2/3) (a relative area, not in cm²), and c the mass
+   dissolved. So the rate grows with the exposed area, with stirring and with temperature (CK-12, 16.2), and falls to zero as
+   the solution nears saturation. The factors 4 and 2 per 30 °C and K are chosen to show the pattern; they are not measured.
+   Time is in model units. The trace ends at min(g, cs): all the solid dissolved ('ran out'), or the solution saturated with
+   solid left ('saturated'). tEnd is when the trace comes within 1% of that final amount. */
+const DIS={K:0.1,stir:4,dbl:30,near:0.01};
+function dissolve(g,cs,o={}){const T=o.T==null?20:o.T,n=o.n||1,fin=Math.min(g,cs),why=g<=cs?'ran out':'saturated';
+  const a=DIS.K*Math.cbrt(n)*(o.stir?DIS.stir:1)*Math.pow(2,(T-20)/DIS.dbl);
+  const rate=c=>{const m=g-c;return m<=0?0:a*Math.pow(m,2/3)*Math.max(0,1-c/cs)};
+  const guess=3*Math.cbrt(g)/a,dt=guess/4000;let c=0,t=0,tEnd=null;const raw=[[0,0]];
+  for(let i=0;i<400000;i++){const k1=rate(c),k2=rate(Math.min(g,c+dt*k1/2)),k3=rate(Math.min(g,c+dt*k2/2)),k4=rate(Math.min(g,c+dt*k3));
+    c=Math.min(g,c+dt*(k1+2*k2+2*k3+k4)/6);t+=dt;raw.push([t,c]);if(tEnd==null&&c>=fin*(1-DIS.near)){tEnd=t}
+    if(tEnd!=null&&t>=tEnd*1.6)break}
+  const step=Math.max(1,Math.floor(raw.length/300)),pts=raw.filter((p,i)=>i%step===0);
+  return{g,cs,final:fin,left:Math.max(0,g-fin),why,tEnd,pts,at:tt=>{for(let i=1;i<raw.length;i++)if(raw[i][0]>=tt)return raw[i][1];return raw[raw.length-1][1]}}}
+dissolve.P=DIS;
 
 /* ---------- answer judging ----------
    The same rule as U2.gas: about ±0.5% of the answer, never less than half a unit in the last decimal place shown. judge(v,
@@ -6350,13 +6374,22 @@ const SLIP={
   room:'Your answer is the most that can dissolve. Subtract the mass already dissolved to find how much more can dissolve.',
   scaleInv:'Your answer scales the wrong way. To go from 50 g of water to 100 g, multiply by 100 ÷ 50.',
   mix:'Your answer mixes an amount per 100 g of water with an amount in 50 g of water. Put both on the same mass of water first.',
-  allAdded:'Your answer is all the salt added. Subtract the mass that dissolves, the solubility, to find what stays solid.',
+  allAdded:'Your answer is all the solute added. Subtract the mass that dissolves, the solubility, to find what stays solid.',
   stays:'Your answer is what stays dissolved. The solid is the rest: subtract it from the mass added.',
   axis:'Your answer reads the wrong axis. Find the mass on the vertical axis, go across to the curve, then down to the temperature.',
   diff:'Your answer is one of the two values. The change is the difference between them.',
   pct:'Your answer is the change itself. A percent change divides the change by the starting value, then multiplies by 100.',
   base:'Your answer divides by the final value. A percent change divides the change by the starting value.',
   area:'Your answer is the area of one small cube. Multiply by the number of cubes.',
+  before:'Your answer is the area before cutting. Cutting adds new faces: find the area of all the small cubes together.',
+  count:'Your answer multiplies the area of the whole piece by the number of small cubes. Each cube is much smaller: multiply the area of one small cube by the number of cubes.',
+  mm2:'Your answer is in cm². The question asks for mm²: 1 cm² = 100 mm².',
+  lenArea:'Your answer converts with 10, the factor for lengths. For areas, 1 cm² = 10 mm × 10 mm = 100 mm².',
+  pieces:'Your answer makes 100 pieces in all. The area grows with the number of cuts along each edge: 100 times the area needs edges 100 times shorter.',
+  unitLen:'Your answer is in centimeters. The question asks for millimeters: 1 cm = 10 mm.',
+  times:'Your answer is the difference between the two times. How many times faster divides the longer time by the shorter one.',
+  capped:'Your answer is all the sugar added, but the water cannot hold that much at this temperature. The trace stops at the solubility, with solid left.',
+  notAll:'Your answer is the solubility, but less sugar than that was added. The trace stops when the sugar runs out.',
   ratio:'Your answer has a ratio upside down. Check which quantity goes on top.',
   solute:'Your answer is the mass of one part only. The mass of a solution is the mass of the solute plus the mass of the solvent.',
   subtract:'Your answer subtracts where it should add. Nothing is lost when a solute dissolves: the masses add.',
@@ -6389,7 +6422,7 @@ const fmtM=(M,sig=3)=>C().roundSig(M,sig)+NB+'M';
 
 U2.soln={ION,ion,ionText,compose,split,dissociate,dissociationText,nameOf,RULES,solubility,ruleText,swap,precipitation,liters,
   molarity,moles,massFor,fromMass,ionMolarities,particles,dilute,serial,waterAdded,mgLtoM,MtoMgL,cf,overall,maxSalt,at,tempAt,
-  place,crystallize,cubeArea,tol,judge,SLIP,slips,reading,missions,fmtM,_reset(){INDEX=null}};
+  place,crystallize,cubeArea,pieceArea,dissolve,tol,judge,SLIP,slips,reading,missions,fmtM,_reset(){INDEX=null}};
 })();
 
 /* ===== Unit 8 shared code: the unit's one copy of each data set, with its source.

@@ -204,6 +204,42 @@ test('8.4 how fast a solid dissolves', () => {
   printed(c.area, 60, 'cut cubes');
   slips(60, [[0.06, 'area'], [6, 'area']], {dp: 0});
   assert.equal(S.place(U8.SUCROSE, 20, U8.TEA.sugar), 'below');  // the model tea is far from saturated
+  const su = T => S.at(U8.SUCROSE, T), A = (E, e) => S.cubeArea(E, e).area;
+  // reading: worked examples
+  printed(A(2, 0.5), 96, 'we2'); slips(96, [[1.5, 'area'], [24, 'before'], [1536, 'count']], {tol: 0.5});
+  printed(A(3, 1), 162, 'we3'); slips(162, [[6, 'area'], [54, 'before'], [1458, 'count']], {tol: 0.8});
+  const jar20 = S.dissolve(250, su(20), {T: 20, stir: 1, n: 1000}), jar40 = S.dissolve(250, su(40), {T: 40, stir: 1, n: 1000});
+  assert.equal(jar20.why, 'saturated'); printed(jar20.final, 203.9, 'we4'); printed(jar20.left, 46.1, 'we4 left');
+  printed(jar40.final - jar20.final, 34.2, 'we5'); printed(jar40.left, 11.9, 'we5 left'); slips(34.2, [[238.1, 'diff'], [203.9, 'diff']], {tol: 0.2});
+  const lump = S.dissolve(5, su(20), {T: 20}), grains = S.dissolve(5, su(20), {T: 20, n: 1000});
+  printed(lump.tEnd, 41, 'we6 lump'); printed(grains.tEnd, 4.1, 'we6 grains'); printed(lump.tEnd / grains.tEnd, 10, 'we6');
+  slips(10, [[36.9, 'times'], [0.1, 'ratio']], {tol: 0.2});
+  printed(su(0) - 5, 174.2, 'we7'); printed(300 * 100 / 150, 200, 'we8'); slips(200, [[300, 'scale'], [450, 'scaleInv']], {tol: 0.5});
+  printed(90 - su(30) * 0.4, 2.2, 'we9'); slips(2.2, [[5.5, 'per100'], [87.8, 'stays']], {tol: 0.1});
+  // every model glass ends at the 5 g added; stirring and grains change only the time; temperature orders the times
+  const g = (T, o) => S.dissolve(5, su(T), Object.assign({T}, o));
+  for (const T of [0, 20, 80]) { const a = g(T, {}), b = g(T, {stir: 1, n: 1000}); assert.equal(a.why, 'ran out'); assert.equal(a.final, 5); assert.ok(b.tEnd < a.tEnd); }
+  assert.ok(g(80, {}).tEnd < g(20, {}).tEnd && g(20, {}).tEnd < g(0, {}).tEnd);
+  // items
+  printed(A(1, 0.5), 12, 'r5'); printed(A(2, 1), 48, 's3'); printed(A(1, 0.25) / 6, 4, 's4');
+  assert.equal(S.place(U8.SUCROSE, 40, 130 * 100 / 50), 'above');
+  const r11 = S.dissolve(200, su(0), {T: 0, stir: 1, n: 1000}); assert.equal(r11.why, 'saturated'); printed(r11.left, 20.8, 'r11');
+  // missions: How much it can hold
+  const J = (gg, T) => S.dissolve(gg, su(T), {T, stir: 1, n: 1000});
+  assert.equal(J(150, 0).why, 'ran out'); printed(su(0) - 150, 29.2, 'h-1'); slips(29.2, [[179.2, 'room']], {tol: 0.2});
+  assert.equal(J(200, 10).why, 'saturated'); printed(J(200, 10).left, 9.5, 'h-2'); slips(9.5, [[190.5, 'stays'], [200, 'allAdded']], {tol: 0.2});
+  assert.equal(J(260, 30).why, 'saturated'); printed(J(260, 30).final, 219.5, 'h-3'); slips(219.5, [[260, 'capped']], {tol: 0.5});
+  assert.equal(J(230, 40).why, 'ran out'); printed(J(230, 40).final, 230, 'h-4'); slips(230, [[238.1, 'notAll']], {tol: 0.5});
+  assert.ok(su(30) < 230 && su(50) > 230);
+  assert.equal(J(280, 50).why, 'saturated'); printed(J(280, 50).left, 19.6, 'h-5'); slips(19.6, [[260.4, 'stays'], [280, 'allAdded']], {tol: 0.2});
+  printed(su(50) - su(40), 22.3, 'h-5 cooling');
+  const un = S.dissolve(250, su(40), {T: 40, stir: 0, n: 1000}); printed(un.final, 238.1, 'h-6'); assert.ok(un.tEnd > jar40.tEnd); slips(238.1, [[250, 'capped']], {tol: 0.5});
+  // missions: Cut it finer
+  const c1 = S.cubeArea(2, 0.4); assert.equal(c1.n, 125); printed(c1.area, 120, 'c-1'); slips(120, [[0.96, 'area'], [24, 'before'], [3000, 'count']], {tol: 0.6});
+  const c2 = S.cubeArea(10, 2.5); assert.equal(c2.n, 64); printed(c2.area, 2400, 'c-2'); slips(2400, [[24, 'mm2'], [240, 'lenArea'], [37.5, 'area']], {tol: 12});
+  const c3 = S.pieceArea(1.0 * 1.0 * 0.5, 0.1); assert.equal(c3.n, 500); printed(c3.area, 30, 'c-3'); slips(30, [[0.06, 'area'], [4, 'before'], [2000, 'count']], {tol: 0.15});
+  printed(S.cubeArea(1, 0.01).area / 6, 100, 'c-4'); printed(10 / Math.cbrt(100), 2.15, 'c-4 slip'); slips(0.1, [[2.15, 'pieces'], [0.01, 'unitLen']], {tol: 0.005});
+  printed(240 - su(20), 36.1, 'f-4');
 });
 
 test('8.5 solubility rules and precipitates', () => {
