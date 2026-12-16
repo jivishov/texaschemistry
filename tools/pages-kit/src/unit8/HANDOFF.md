@@ -95,7 +95,7 @@ The Unit 8 tile on `index.html` stays "planned" until step 5.
   - the fair-test planner.
   - Every trace is a simulation from a stated model and is labeled as one. The page gives no measured times.
 - **Missions:**
-  - How much it can hold: 6 samples, each judged by whether its trace stops because the solid ran out or because the
+  - How much it can hold: 6 sugar samples, each judged by whether its trace stops because the sugar ran out or because the
     solution is saturated;
   - Cut it finer: 4 cases (the surface areas of cut cubes and of a crushed tablet);
   - Is it fair?: 4 cases, each a planned test with one flaw (two factors changed, different masses, no repeat, the
