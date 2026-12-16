@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Unit 9 staged simulations (preview, not published)</title>
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="kit/kit-reading.css">
+<style>
+body{padding:1em 1em 4em}
+header.pv{display:flex;flex-wrap:wrap;gap:.6em 1em;align-items:center;justify-content:space-between;max-width:1400px;margin:0 auto 1em}
+header.pv h1{font-family:var(--display);font-size:1.25em;margin:0}
+header.pv p{margin:0;color:var(--muted);font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:1.2em;max-width:1400px;margin:0 auto}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:.9em 1em;box-shadow:var(--shadow)}
+.card h2{font-family:var(--display);font-size:1em;margin:0 0 .2em}
+.card .meta{font-family:var(--mono);font-size:.72em;color:var(--label);margin:0 0 .6em;text-transform:uppercase;letter-spacing:.06em}
+.card .do{font-size:.9em;margin:0 0 .6em}
+</style>
+</head>
+<body>
+<header class="pv">
+ <div><h1>Unit 9 · Acids and Bases: staged simulations</h1>
+ <p>Preview only. Not linked from the site. Built from <code>_staging/unit-9/src</code> with the kit's simulation helpers.</p></div>
+ <div class="seg" id="theme" role="group" aria-label="Theme"><button type="button" aria-pressed="true" data-t="">System</button><button type="button" aria-pressed="false" data-t="light">Light</button><button type="button" aria-pressed="false" data-t="dark">Dark</button></div>
+</header>
+<main class="grid">
+ <section class="card"><p class="meta">9.1 · C.12(B)</p><h2>Pass the proton</h2><p class="do">Choose a reaction, then pass the proton and pass it back.</p><div data-sim="protonPass"></div></section>
+ <section class="card"><p class="meta">9.2 · C.12(A)</p><h2>Name the acid</h2><p class="do">Pick an anion to build its acid's name and formula, or pick a name to work back to the formula.</p><div data-sim="acidNamer"></div></section>
+ <section class="card"><p class="meta">9.3 · C.12(E)</p><h2>The pH scale</h2><p class="do">Drag the pH, tap a sample, or compare two solutions.</p><div data-sim="phScale"></div></section>
+ <section class="card"><p class="meta">9.3 · C.12(E)</p><h2>Indicators in a tray</h2><p class="do">Choose an indicator and read the colors of nine solutions of known pH.</p><div data-sim="indicatorTray"></div></section>
+ <section class="card"><p class="meta">9.3 · Honors</p><h2>Diluting an acid</h2><p class="do">Dilute 0.10 M hydrochloric acid tenfold at a time.</p><div data-sim="dilutionLadder"></div></section>
+ <section class="card"><p class="meta">9.4 · C.12(C)</p><h2>Strong or weak, side by side</h2><p class="do">Choose a substance and a concentration for each beaker.</p><div data-sim="ionizeBox"></div></section>
+ <section class="card"><p class="meta">9.5 · C.12(D)</p><h2>Predict the products</h2><p class="do">Choose an acid and a base.</p><div data-sim="saltMaker"></div></section>
+ <section class="card"><p class="meta">9.5 · C.12(D)</p><h2>Neutralization, particle by particle</h2><p class="do">Add sodium hydroxide to hydrochloric acid, two OH⁻ ions at a time.</p><div data-sim="neutralMix"></div></section>
+ <section class="card"><p class="meta">9.5 · C.12(D)</p><h2>Titrate</h2><p class="do">Add sodium hydroxide from the buret and watch the pH and the indicator.</p><div data-sim="titrate"></div></section>
+</main>
+<script src="kit/simkit.js"></script>
+<script src="../src/common.js"></script>
+<script src="../src/lessons/91/sims.js"></script>
+<script src="../src/lessons/92/sims.js"></script>
+<script src="../src/lessons/93/sims.js"></script>
+<script src="../src/lessons/94/sims.js"></script>
+<script src="../src/lessons/95/sims.js"></script>
+<script>
+/* mount every model as the reader does: U2[name](el) */
+document.querySelectorAll('[data-sim]').forEach(b=>{const f=U2[b.dataset.sim];if(f){try{f(b)}catch(e){b.textContent='Error: '+e.message;console.error(e)}}else b.textContent='Not built yet: '+b.dataset.sim});
+const th=document.getElementById('theme');th.querySelectorAll('button').forEach(b=>b.onclick=()=>{th.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  if(b.dataset.t)document.documentElement.setAttribute('data-theme',b.dataset.t);else document.documentElement.removeAttribute('data-theme');U2.kickAll()});
+</script>
+</body>
+</html>
