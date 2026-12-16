@@ -1,101 +1,31 @@
-turn: none
-step: done
-waiting_for: nothing. Deck 6.2 is final on `main` (5cdd9f2, deck d6bab391, 201 frames). The 6.3 deck is built in another session; this session does not continue with it.
+turn: teacher
+step: 02a
+waiting_for: the teacher's word on the merge (workshop/FINAL.md, "Merge instruction"), the 6.3 Slides link on the Unit 6 page, or remarks on the deck.
 
-## Handoff to a new orchestrator session (another account)
+## Handoff to a new orchestrator session
 
-**Current, 2026-12-15, session 01QHCxih, later:** 02c is on `main` (f006f54). The teacher asked for the same on slide 18's weld pour; brief 02d is out, and the merge into `main` and push follow the review as for 02c. To continue: if `reports/02d-deck-6-2-weld.md` exists, review it (brief 02d's Verify list), write `reviews/02d-deck-6-2.md`, update FINAL.md, remove `workshop/artifacts/`, merge into `main` and push. Otherwise spawn the implementer with brief 02d.
+**Current, 2026-12-16, session 01QHCxik, review 02a and FINAL:** fix round 02a delivered by its own cloud session (0cb7c04, report `workshop/reports/02a-deck-6-3-fix.md`) and reviewed (`workshop/reviews/02a-deck-6-3.md`, verdict accepted). Deck 5a2509cc; `workshop/FINAL.md` written (it replaces 6.2's, which is on `main`). `main` moved to ddb112b (6.2's 02d) after this branch's base f006f54: a trial merge builds all ten decks to their files (6.2 d6bab391, 6.3 5a2509cc) and passes the 6.1 and 6.2 cross-checks; the conflicts are in the workshop record only, with the resolution in FINAL.md. To continue: wait for the teacher. On "merge" or "commit and push": the merge-preparation commit of FINAL.md (merge `origin/main` by its rules, remove `workshop/artifacts/`, the 6.3 Slides link only if the teacher asks), `build.py --all`, then merge into `main` with `--no-ff` and push. On remarks: a fix round 02b.
 
-**Current, 2026-12-15, session 01QHCxih:** deck 6.2 is on `main` (6d9d485, a1e721f). The teacher asked for slide 6's pattern animations to start on the click; asked, they chose the next clicker press, and the merge into `main` and push after the review. Brief 02c is out. To continue: if `reports/02c-deck-6-2-patterns.md` exists, review it (brief 02c's Verify list), write `reviews/02c-deck-6-2.md`, update FINAL.md, remove `workshop/artifacts/`, merge into `main` and push. Otherwise spawn the implementer with brief 02c (it continues from `artifacts/02c/progress.md` if that exists).
+**Before, 2026-12-15, session 01QHCxik, fix round 02a:** the teacher said "Start fix round 02a in a new session." Brief 02a (`workshop/briefs/02a-deck-6-3-fix.md`: the beaker marks inside a liquid in a fixed dark ink, light theme pixel-identical; `chem.js` reads the theme; the handoff's lines) runs in its own cloud session at high effort and ends with one `[implementer] 02a` commit pushed to this branch and status flipped to `turn: orchestrator`. Then: review 02a, `workshop/FINAL.md`, turn to the teacher. No pull request, no merge, nothing to main.
 
-**Current, 2026-12-14, session 01QHCxih, last:** 02b accepted (review 02b). FINAL.md updated. The merge preparation (the 6.2 Slides link, artifacts and brief images removed) and the merge into `main` follow in this session. If it stops before `main` is pushed: check `git log origin/main`; if the merge is not there, do the merge preparation and the merge as FINAL.md's merge instruction says.
+**Before, 2026-12-15, session 01QHCxik, review 02:** step 02 delivered by its own cloud session (WIP 2170665, 8418716, be859c3 at stop-hook requests; the session stopped once on the account's 5-hour usage limit and was resumed; final 9db7f31; report `workshop/reports/02-final-6-3.md`) and reviewed (`workshop/reviews/02-final-6-3.md`, verdict fix round 02a: F1 the beaker marks inside light liquids nearly vanish in the dark theme, F2 `chem.js` ignores the theme). Everything else accepted: deck 19097b01, blueprint 5079a999, final suite 23 of 23 both themes with the matrix, re-run here 5 of 5 with xcheck 111 of 111, nine reference decks byte-identical. Brief 02a is written and held for the teacher's confirmation (user preference: confirm each step). After 02a: review 02a, `workshop/FINAL.md`, turn to the teacher.
 
-**Earlier, 2026-12-14, session 01QHCxih, later:** 02a accepted (review 02a, delivery 0be2a32). The teacher asked for one more fidelity review, its fixes, then the merge to `main` with the 6.2 Slides link switched on (log). Brief 02b is out. To continue: if `reports/02b-deck-6-2-fidelity.md` exists, review it (brief 02b's Verify list, review 02a's F1 and F2), write `reviews/02b-deck-6-2.md`, update FINAL.md, then run the merge preparation (the 6.2 Slides link on `unit6/index.html` in 6.1's form, `workshop/artifacts/` and `workshop/briefs/02a/` images removed) and merge into `main` and push, on the teacher's word of 2026-12-14. Otherwise spawn the implementer with brief 02b.
+**Before, 2026-12-15, session 01QHCxik, final step:** the teacher said "Release step 02 and implement your recommendations in a new thread/session." Brief 02 (`workshop/briefs/02-final-6-3.md`: the tally kept at its height on s15 f6 and s17 f5, blueprint numbers with the scratch copy's md5 5079a999 and xcheck 111 of 111 on it, dark theme (pre-run here: 16 of 17, xcheck needs the light walk), zoom matrix, final suites, README, `docs/handoff-6-3.md`) runs in its own cloud session at extra-high effort and ends with one `[implementer] 02` commit pushed to this branch and status flipped to `turn: orchestrator`. Then: review 02, `workshop/FINAL.md`, turn to the teacher. No pull request, no merge, nothing to main.
 
-**Earlier, 2026-12-14, session 01QHCxih:** the teacher re-sent the step 02 "go"; told that step 02 was accepted on 2026-12-10 and 02a was unfinished, the teacher chose to finish 02a on this branch. The 02a implementer is resumed in session at high effort for the final verification only (deck 895b03af rebuilt here to the same md5; full suite both themes with the matrix, build --all, frame-text diff against b1d276d, searches, sheets, report placeholders). Its scratch folder is `/tmp/claude-0/s/651903785307/scratchpad/impl02a`. If this session stops, continue with step 1 or 2 below.
+**Before, 2026-12-15, session 01QHCxik, review 01a:** fix round 01a delivered by its own cloud session (commit dc6ae62, report `workshop/reports/01a-deck-6-3-fix.md`) and reviewed (`workshop/reviews/01a-deck-6-3.md`, verdict accepted: F1, F2, F3 fixed; 10 of 10 audits re-run here PASS; negative test re-run FAIL (5) on the step 01 build as expected). The deck, contact sheets and zoom sheets go to the teacher. Next: brief 02 (final: blueprint numbers, dark theme, zoom matrix, README, handoff, FINAL.md, plus judgment call 5, the tally kept at frame 5's height on s15 f6 and s17 f5), written only on the teacher's confirmation.
 
-**Earlier, 2026-12-11, session 01Wzg9ag:** the teacher answered FINAL.md with six remarks (log, 2026-12-11; screenshots in `workshop/briefs/02a/`). Brief 02a (`workshop/briefs/02a-deck-6-2-teacher.md`) is out; the implementer runs it in session at high effort. To continue in a new session:
-1. `git pull`. If `workshop/reports/02a-deck-6-2-teacher.md` exists, review it (ORCHESTRATOR "Reviews"; brief 02a's Verify list): rebuild all nine decks, read the before and after frames of every item, re-run the searches, then write `reviews/02a-deck-6-2.md`, update `FINAL.md` (deck md5, frames, stages, suite lines, calls 6 and 10, the teacher's changes), commit with the implementer's files, push, send the teacher the deck and the frames, and set `turn: teacher`.
-2. Otherwise, spawn the implementer (Opus 5.5, high effort) with brief 02a; it continues from `workshop/artifacts/02a/progress.md` if that exists; its scratch folder is the new session's scratchpad plus `/impl02a`.
+**Before, 2026-12-15, session 01QHCxik, fix round:** the teacher said "Start fix round 01a in a new thread/session." Brief 01a (`workshop/briefs/01a-deck-6-3-fix.md`, constraints adjusted for a separate session: one implementer commit pushed to this branch at the end, status flipped to `turn: orchestrator`) runs in a new cloud session. To continue: `git pull`; when `status.md` says `turn: orchestrator` and `workshop/reports/01a-deck-6-3-fix.md` exists, review it (ORCHESTRATOR "Reviews"), write `reviews/01a-deck-6-3.md`, then send the deck and sheets to the teacher. Until then do not push to the branch.
 
-### After step 02 (2026-12-10)
-Step 02 was accepted in review 02 and FINAL.md written; the merge instructions in FINAL.md stand once 02a is accepted.
+**Before, 2026-12-15, session 01QHCxik, review 01:** step 01 delivered (report `workshop/reports/01-deck-6-3.md`) and reviewed (`workshop/reviews/01-deck-6-3.md`, verdict fix round 01a: F1 slide 19's you-do rows touch across lines, F2 slides 15 and 17 draw their equation twice, F3 slide 9's notes). The deck (md5 ace61a76c052a5e55d7ea2fddc95b3b0) and the implementer's files are committed with the review. Brief 01a was written and held for the teacher's go.
 
-### Earlier handoff (step 01; kept as the record)
+**Before, 2026-12-15, session 01QHCxik, later:** the teacher confirmed plan revision 2 ("Confirm"). Brief 01 (`workshop/briefs/01-deck-6-3.md`) is out; the implementer runs it in session at extra-high effort, scratch `/tmp/claude-0/s/374342395791/scratchpad/impl01` (its `progress.md` holds its state). To continue in a new session: if `workshop/reports/01-deck-6-3.md` exists, review it (ORCHESTRATOR "Reviews", brief 01's Verify list) and write `reviews/01-deck-6-3.md`; otherwise spawn the implementer (Opus 5.5, extra-high) with brief 01; it continues from the lesson parts already written and its progress note if they survive (a new session's scratch path replaces the brief's).
 
+**Earlier, 2026-12-15, session 01QHCxik:** workshop unit 6, lesson 6.3 (in-session, lean; base `main` f006f54; branch `claude/blissful-feynman-5frtxo`, ASSIGNMENT judgment call 1). Step 00 is done: ASSIGNMENT.md, `lessons/6-3.md`, `plan/6-3.md` revision 2 (revision 1 plus the fidelity review the teacher asked for, plan section 6 "Revision 2"). The 6.2 workshop's briefs, reports, reviews and plan were removed from `workshop/` (kept in the history at f006f54); `lessons/` and `FINAL.md` (6.2's) stay. The nine registered decks rebuild byte-identical (ASSIGNMENT "Kit state").
 
-
-Last updated 2026-12-10, 19:10 UTC, by the orchestrator of session 01Wzg9ae. This account may stop at its usage limit at any moment. Everything below is on the branch, so nothing has to be redone from scratch.
-
-Start line for the new account:
-
-> open `jivishov/texaschemistry` on the `workshop/unit6-6-2` branch, read `workshop/ORCHESTRATOR.md` and the handoff in `workshop/status.md`, and continue the unit 6, lesson 6.2 workshop.
-
-The mode is in-session and lean. The new orchestrator spawns the implementer itself.
-
-### Where the work stands
-
-Deck 6.2 is **accepted** (review 01b, deck md5 4e7ad758f5ae23984035aa8d2b925040, 350206 bytes, 26 slides, 194 frames). It went to the teacher on 2026-12-10 with:
-- the contact sheets and zoom sheets, light theme, made by the 01b suite;
-- judgment calls 1 to 10: calls 1 to 7 are in review 01, call 8 is in review 01a (the teacher confirmed it), and calls 9 and 10 are in review 01b.
-
-The light suite passes 16 of 17 audits. xcheck fails only on the 14 lines that read the blueprint's old 6.2 numbers; step 02 updates them.
-
-**Commits on `workshop/unit6-6-2`, oldest first:**
-
-| commit | what it holds |
-|---|---|
-| 7559e6b | step 01 |
-| 959eaa0 | review 01, plan revision 4, brief 01a |
-| 9dfb254 | 01a delivery, review 01a, brief 01b |
-| b10fea1 | the teacher confirmed call 8 |
-| 1dee067 to 7b75180 | WIP snapshots of 01b |
-| the commit after them | 01b delivery and review 01b |
-
-Nothing is running. If the teacher's remarks arrive in a new session, continue from step 5 below.
-
-### How to continue
-
-Steps 1 to 4 were done on 2026-12-10 and stay here as the record. Continue at step 5.
-
-1. `git pull`. If `workshop/reports/01b-deck-6-2-thermite.md` exists, go to step 3.
-2. Otherwise, spawn the implementer (Opus 5.5, high effort) with brief 01b and these notes:
-   - The WIP lesson parts in `tools/slides-kit/parts/lessons/6-2/` hold part of the work. It reads `workshop/artifacts/01b/progress.md` and continues from there.
-   - Its scratch folder is the new session's own scratchpad plus `/impl01`; the brief's path belonged to this session.
-   - For the negative run, it builds the 01a scratch deck from 9dfb254's parts into its scratch folder. It never commits.
-   - If the WIP parts are broken, restore 9dfb254's parts (`git checkout 9dfb254 -- tools/slides-kit/parts/lessons/6-2 unit6/slides-6-2.html`) and run brief 01b fresh, starting from the moves above.
-   - Commit WIP snapshots for the stop hook as `[orchestrator] 01b: WIP snapshot ...`.
-3. **Review 01b.** Follow ORCHESTRATOR "Reviews"; review 01a shows what was checked.
-   1. Check `git status --short`. Only `parts/lessons/6-2/**`, the deck, the report and `artifacts/01b/**` may change.
-   2. Check the eight reference md5s below.
-   3. Run `build.py 6 2 --out <scratch>/x.html`; its md5 must equal the deck's.
-   4. Run `suite.py 6 2 --theme light --out <scratch>/s --only readability,layout,chem,click,keys,walk`. All must PASS, with overlap 0.
-   5. Render slide 18 frames 0 to 5 at 1920 × 1080: `Deck.go(17,0)`, then PageDown f times, waiting about 2.6 s per press. Each "3+" and "2−" must sit beside its own ion and on no line between two other atoms. The scene must be whole inside its room, including on frames 3 to 5 beside the equation.
-   6. Check in the report that `BADGE_EXC` is empty, that the (b) assertion failed on 01a and passes now, and that the scale stays 0.47 with gaps of 12 px and 60 px, motion of 1.0 s or more at 400 px/s or less, and 85% of every disc.
-   7. Write `reviews/01b-deck-6-2.md` and a line in `log.md`. Commit the implementer's files with the review, and push.
-4. **If 01b is accepted, send the teacher deck 6.2.**
-   1. Send `unit6/slides-6-2.html`, the contact sheets and the zoom sheets. The full sheets come from the suite: `contact-light-*.png` and `zoomsheet-light-*.png` in its `--out` folder. Convert them to JPEG, put them in the session's working folder and send them as files.
-   2. With the deck, list judgment calls 1 to 8:
-      - calls 1 to 7 are in review 01;
-      - call 8 is in review 01a and was confirmed by the teacher on 2026-12-10;
-      - calls 1 to 7 were reported on 2026-12-10, and the teacher has not objected so far.
-   3. Also list plan judgment calls 1 to 16 (plan section 6), which the teacher confirmed in revision 3.
-   4. Set `turn: teacher`, `step: 01`, `waiting_for: the teacher's remarks on deck 6.2`.
-5. **After the teacher answers** (fix rounds run at high effort; to regenerate the sheets, run `suite.py 6 2 --theme light --out <scratch>/s --only contact,zoomsheet`): write one fix brief per remark ("Teacher review rounds"), or, on the teacher's go, brief 02 (ORCHESTRATOR "last brief"). Brief 02 covers:
-   - the blueprint numbers, including the 14 xcheck lines that read the old 6.2 numbers;
-   - the dark theme;
-   - the zoom matrix;
-   - the final suites;
-   - the kit README;
-   - `docs/handoff-6-2.md`.
-
-### Do not redo
-
-- the plan (revision 4 is current), the lesson sheet and briefs 01 and 01a;
-- the rulings in reviews 01 and 01a;
-- the teacher's confirmations (plan revision 3, call 8).
-
-The xcheck failures are expected until step 02: exactly 14 lines, the same as in step 01.
+To continue in a new session:
+1. `git pull` on `claude/blissful-feynman-5frtxo`. Read ASSIGNMENT.md, the plan and the log's last lines.
+2. If the teacher confirmed the plan (log), write brief 01 (`workshop/briefs/01-deck-6-3.md`) from the plan's sections 4, 5, 10 and 11 and the template, then spawn the implementer in session (Opus 5.5, extra-high effort) with the brief text and the file paths. If the teacher gave remarks, apply them as revision 3 first and send the plan again.
+3. The rejected deck `unit6/slides-6-3.html` (md5 4da46846a0613f5c146e77015ab7dbaf, 924,578 bytes) is never opened; step 01 moves it to `unit6/old-slides/`.
 
 ### Reference md5s (must stay)
 
@@ -109,5 +39,4 @@ The xcheck failures are expected until step 02: exactly 14 lines, the same as in
 | 5.4 | adb1eab7fade3e6f2f0b30fe42d89e43 |
 | 5.5 | 4c00c2f2362c353084281678d3145498 |
 | 6.1 | be282a45170bddce53d8933fc9af9d36 |
-
-Answer letters: B, A, C, A, B, C, A, B, C, A, B (slides 6 to 12 and 15 to 18). Predict now: B, C, A.
+| 6.2 | d3ae7f9edff1f52db00c43714aad4fa1 |
