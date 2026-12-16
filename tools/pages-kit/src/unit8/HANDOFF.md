@@ -1,7 +1,7 @@
-# Unit 8 handoff: build Lesson 8.5, Solubility rules and precipitates
+# Unit 8 handoff: Lesson 8.5 done; next, Lesson 8.6, Molarity and dilution
 
 First written after Lesson 8.1 (commit `295050c`), then updated after Lesson 8.2 was built and reviewed (commits
-`d1587d4`, `f7dbdde`, `c09c886`, `73a342e`, `67693d2`) after Lesson 8.3 (`98d7930`, `3643ce6`, `f634df8`) and after Lesson 8.4 (`8a0fec5`, `a83f6b0`, `0d90150`). A new session starts with no memory of that work; everything it
+`d1587d4`, `f7dbdde`, `c09c886`, `73a342e`, `67693d2`) after Lesson 8.3 (`98d7930`, `3643ce6`, `f634df8`) after Lesson 8.4 (`8a0fec5`, `a83f6b0`, `0d90150`) and after Lesson 8.5 (`accaba9` and the review fixes after it). A new session starts with no memory of that work; everything it
 needs is in this file and the repository.
 
 ## 1. Working rules
@@ -38,11 +38,11 @@ needs is in this file and the repository.
 | 1. The kit (`tools/pages-kit/`) | Done. The original generator was lost; this one was rebuilt from the 74 published pages and reproduces them byte for byte. |
 | 2. Fact check and `unit8/blueprint.html` | Done. The blueprint is the plan for every lesson. |
 | 3. `soln.js`, the unit data (`src/unit8/common.js`), glossaries 1 to 6, tests, image prompts | Done. |
-| 4. Lessons, one step each | **8.1 to 8.4 done and reviewed.** Next: **8.5**, then 8.6. Sections 3, 4 and 5 below describe 8.5. Before 8.6, rewrite them from the blueprint (section 9) and `research/r85-86-rules-molarity.md`, and use the newest lesson as the format to copy. |
+| 4. Lessons, one step each | **8.1 to 8.5 done and reviewed.** Next: **8.6**. Sections 3, 4 and 5 below still describe 8.5: before building 8.6, rewrite them from the blueprint (section 9), sections 2 and 11 to 14, and `research/r85-86-rules-molarity.md` items 7 to 12, and use `lessons/85/` as the format to copy. |
 | 5. Unit hub page, course-home tile, final checks | Later. The user will make the 8 hub images with Codex from `src/unit8/image-prompts.md`. If they are not ready by then, draw simple tiles. |
 | 6. Case file, "Scale at the desalination plant" | Optional, last. Until it exists the missions pages keep `noCaseTab:true`. |
 
-**Not linked yet.** The pages `unit8/reading-8-1.html` to `reading-8-4.html` and `missions-8-1.html` to `missions-8-4.html`
+**Not linked yet.** The pages `unit8/reading-8-1.html` to `reading-8-5.html` and `missions-8-1.html` to `missions-8-5.html`
 exist, but nothing links to them.
 The Unit 8 tile on `index.html` stays "planned" until step 5.
 
@@ -374,7 +374,7 @@ The label is hard-coded in `modules/js/missions.tpl.js`, which Units 1 to 7 use.
 
 ## 7. Checks before you report a lesson as done
 
-Run all of these from the repository root. Fetch the branch first.
+Run all of these from the repository root. Fetch the branch first. The commands name Lesson 8.5; use the lesson's own number.
 
 ```
 python3 tools/pages-kit/kit.py build 8
@@ -397,8 +397,8 @@ Then do the following by hand:
 - Recompute every number in the reading, items and missions from `common.js` or a test, not by hand.
 - Run the independent review (section 6, item 30) and fix what it finds.
 - Commit, push, and report to the user in plain language: what is new, what you checked, and what needs their decision.
-- Add any new kinds of problems to section 6 of this file, as items 63 onward.
-- Ask before starting 8.6.
+- Add any new kinds of problems to section 6 of this file, numbered after the last item.
+- Ask before starting the next lesson or step.
 
 ## 8. How the existing pieces behave
 
@@ -414,3 +414,11 @@ Then do the following by hand:
   - An anim3d step button stays disabled while a move runs.
 - **Viewer views.** `U2.view3d.check(model, W, H)` returns the worst overlap, the smallest bond angle and the fill.
   A view is `{yaw, pitch}`, with `dir = [cos p sin y, sin p, cos p cos y]`.
+- **A scene whose ions converge** (8.5's silver chloride) cannot fill the frame at every key: anim3d frames all keys at
+  once, so the last key fills about 1 ÷ (the starting spread). 8.5 starts the ions 1.5 times as far apart as in the solid,
+  which gives fills of 0.71, 0.67 and 0.49.
+- **`qa/sims.js` can time out once** waiting on a 3D step button that is disabled mid-move. Rerun it before changing code.
+- **Worked examples with a choice.** `select.wesel` (the value "ok" is the key) works in the kit's reader; 8.5 is the first
+  lesson to use it, and `lessons/85/reading.css` styles it.
+- **`soln.js` slip kinds added in 8.5:** `coef`, `coefInv`, `mmPpt` (mole ratio and molar mass of a precipitate), `ionMass`
+  (stops at the mass of an ion) and `perL` (one liter for the whole volume).

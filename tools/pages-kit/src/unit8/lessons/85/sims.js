@@ -2,6 +2,7 @@
    U2.rulesTable  OpenStax Chemistry 2e, Table 4.1, row for row: pick a cation and an anion, and the table marks the row and
                   the exception that decide the compound, with U2.soln.ruleText's verdict
    U2.wellPlate   a 4 × 4 well plate: four cation solutions (nitrates) down, four anion solutions (sodium salts) across.
+                  Its pairs avoid every solid and compound the missions ask about (AgCl, BaSO4, CaCO3, PbBr2, MgF2 and the rest)
                   Predict each well, then mix. The results follow Table 4.1 (U2.soln.precipitation), not measurements
    U2.agclForm    silver chloride forming from its ions, in 3D: four Ag+ and four Cl- come together into a small block
    U2.soapScum    soap in soft and in hard water, in 2D: Ca2+ and Mg2+ join the soap's stearate ions as a solid
@@ -37,10 +38,11 @@ U2.rulesTable=function(root,opts={}){const o=Object.assign({},root.dataset,opts)
   paint();return{root}};
 
 /* ---------- U2.wellPlate ----------
-   Rows: silver, barium, calcium and lead(II) nitrate. Columns: sodium chloride, iodide, sulfate and carbonate. Each well gets
+   Rows: silver, barium, zinc and lead(II) nitrate. Columns: sodium iodide, carbonate, phosphate and fluoride. By Table 4.1,
+   12 wells form a solid; AgF, BaI2, ZnI2 and ZnF2 stay clear. Each well gets
    a drop of each. Predictions are the student's; results are U2.soln.precipitation's. Every solid is drawn in one neutral gray
    except lead(II) iodide, "a bright yellow solid" (OpenStax 4.2). */
-const ROWS=['AgNO3','Ba(NO3)2','Ca(NO3)2','Pb(NO3)2'],COLS=['NaCl','NaI','Na2SO4','Na2CO3'];
+const ROWS=['AgNO3','Ba(NO3)2','Zn(NO3)2','Pb(NO3)2'],COLS=['NaI','Na2CO3','Na3PO4','NaF'];
 const YELLOW={PbI2:'#e8c21a'};
 U2.wellPlate=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u8sim');
   const R=ROWS.map(a=>COLS.map(b=>{const p=S.precipitation(a,b),sol=p.products.find(q=>q.state==='s');return{a,b,p,solid:sol?sol.f:null}}));
@@ -51,9 +53,9 @@ U2.wellPlate=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
   ctl.append(grp('Row',sR),grp('Column',sCl));root.append(ctl);
   const ctl2=el('div','ctl');const bS=btn('Predict: a solid','btn'),bN=btn('Predict: no solid','btn'),bM=btn('Mix all 16','btn'),bE=btn('Empty the plate','btn');
   ctl2.append(grp('This well',bS,bN),bM,bE);root.append(ctl2);
-  const{c}=shell(root,+o.aspect||.62,'A simulation, not data. A well plate with four rows, silver nitrate, barium nitrate, calcium nitrate and lead(II) nitrate, and four columns, sodium chloride, sodium iodide, sodium sulfate and sodium carbonate. Each well mixes one of each. Before mixing, the wells hold clear solutions and the predictions made. After mixing, a solid forms in twelve wells, by the solubility rules: all four silver wells, all four lead wells, and the sulfate and carbonate wells of barium and calcium. The chloride and iodide wells of barium and calcium stay clear. Lead(II) iodide is drawn yellow; every other solid is gray.');
+  const{c}=shell(root,+o.aspect||.62,'A simulation, not data. A well plate with four rows, silver nitrate, barium nitrate, zinc nitrate and lead(II) nitrate, and four columns, sodium iodide, sodium carbonate, sodium phosphate and sodium fluoride. Each well mixes one of each. Before mixing, the wells hold clear solutions and the predictions made. After mixing, a solid forms in twelve wells, by the solubility rules: all eight carbonate and phosphate wells, silver iodide, lead(II) iodide, barium fluoride and lead(II) fluoride. Four wells stay clear: silver fluoride, barium iodide, zinc iodide and zinc fluoride. Lead(II) iodide is drawn yellow; every other solid is gray.');
   const rM=ro('This well',''),rP=ro('Products',''),rE=ro('Result',''),rS=ro('Predictions right','');const rs=el('div','ros');rs.append(rM,rP,rE,rS);root.append(rs);
-  root.append(el('p','simnote','A simulation that follows OpenStax Chemistry 2e, Table 4.1, for “reasonably concentrated solutions” (OpenStax, Example 4.3), not measured results. Every solid is drawn in one neutral gray except lead(II) iodide, which OpenStax describes as a bright yellow solid; the real colors of the others are not shown. Calcium sulfate sits near the cutoff: it dissolves to about 2.1 g per liter (Hem, 1985), so a dilute mixture may stay clear. Barium and lead compounds appear in this course only in simulations and data.'));
+  root.append(el('p','simnote','A simulation that follows OpenStax Chemistry 2e, Table 4.1, for “reasonably concentrated solutions” (OpenStax, Example 4.3), not measured results. “Insoluble” is a cutoff, not zero, so a dilute mixture may stay clear where the table predicts a solid. Every solid is drawn in one neutral gray except lead(II) iodide, which OpenStax describes as a bright yellow solid; the real colors of the others are not shown. Barium and lead compounds appear in this course only in simulations and data.'));
   const geo=(w,h)=>{const left=Math.min(110,w*.2),top=34,cw=(w-left-10)/4,ch=(h-top-8)/4,r=Math.min(cw,ch)*.36;return{left,top,cw,ch,r}};
   c.addEventListener('click',e=>{const b=c.getBoundingClientRect(),g=geo(b.width,b.height),x=e.clientX-b.left,y=e.clientY-b.top;
     const j=Math.floor((x-g.left)/g.cw),i=Math.floor((y-g.top)/g.ch);if(i>=0&&i<4&&j>=0&&j<4){ri=i;cj=j;sR.set(i);sCl.set(j);paint()}});
@@ -105,7 +107,7 @@ function agclScene(){const d=U8.RADII['Ag+']+U8.RADII['Cl-'],h=d/2;const fin=[],
     aria:'A particle model in three steps. Four silver ions, gray, and four chloride ions, green, move about separately in the mixed solution; then each silver ion meets a chloride ion; then all eight pack together into a small cube of solid silver chloride, each ion beside ions of the other kind. The water and the potassium and nitrate ions are not drawn.',
     caption:'A model, not a film. Balls are drawn smaller than the real ions, with Ag⁺ and Cl⁻ in their true size ratio, 115 to 181 pm (Shannon). Neighbors in the solid are placed 296 pm apart, the sum of the two radii, as if the ions touched: no source in this course gives silver chloride’s real spacing. The water, and the K⁺ and NO₃⁻ ions that stay dissolved, are not drawn. A real precipitate holds countless ions.',
     keys:[{p:p0,b:[],lab,say:'Just after silver nitrate and potassium chloride solutions are mixed. Ag⁺ ions (gray) and Cl⁻ ions (green) move about separately, each surrounded by water (not drawn). K⁺ and NO₃⁻ are there too (not drawn).'},
-      {p:p1,b:[],lab,say:'Opposite charges attract. Ag⁺ and Cl⁻ ions meet. Silver chloride is insoluble, so the water does not pull them apart again.'},
+      {p:p1,b:[],lab,say:'Opposite charges attract. Ag⁺ and Cl⁻ ions meet. Silver chloride is insoluble, so the water seldom pulls them apart again.'},
       {p:fin,b:[],lab,say:'More ions join. Each Ag⁺ sits beside Cl⁻ ions and each Cl⁻ beside Ag⁺ ions: a tiny piece of solid silver chloride, the white precipitate. K⁺ and NO₃⁻ stay dissolved: they are the spectator ions.'}]}}
 U2.agclForm=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u8sim','u8dis');
   return U2.anim3d.mount(root,agclScene(),{aspect:+o.aspect||(root.closest('.slide')?.5:.56),at:o.at})};
@@ -113,22 +115,23 @@ U2.agclForm.scene=agclScene;
 
 /* ---------- U2.soapScum (2D) ----------
    Twelve stearate ions (C17H35CO2-, each drawn as a head and a tail; 18 carbon atoms in all) with their Na+ ions. Soft water:
-   one Ca2+. Hard water: four Ca2+ and one Mg2+. Each Ca2+ or Mg2+ takes two stearate ions, and the clumps rise to the surface
-   as scum (OpenStax: soaps "form insoluble calcium and magnesium compounds in hard water"). Opens at its end state. */
+   one Ca2+. Hard water: four Ca2+ and one Mg2+. Each Ca2+ or Mg2+ takes two stearate ions, and the clumps gather as a solid,
+   scum (OpenStax: soaps "form insoluble calcium and magnesium compounds in hard water"). No source here says where scum
+   collects in the water, so the clumps gather in the middle of the drawing and the caption says so. Opens at its end state. */
 const NST=12;
 U2.soapScum=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u8sim');let hard=o.start==='soft'?0:1,t=1,run=false;
   const ctl=el('div','ctl');const sW=seg(['Soft water','Hard water'],i=>{hard=i;t=1;run=false;L.run=false;paint()},hard);sW.setAttribute('aria-label','Water');
   const bGo=btn('Replay','btn');ctl.append(grp('Water',sW),bGo);root.append(ctl);
-  const{c}=shell(root,+o.aspect||.6,'A sketch of soap in water. Soap ions, each a charged head with a long tail, float among sodium ions. In soft water there is one calcium ion: it joins two soap ions, and most of the soap stays dissolved. In hard water there are four calcium ions and one magnesium ion: each joins two soap ions, and the clumps rise to the surface as a layer of scum.');
+  const{c}=shell(root,+o.aspect||.6,'A sketch of soap in water. Soap ions, each a charged head with a long tail, move among sodium ions. In soft water there is one calcium ion: it joins two soap ions, and most of the soap stays dissolved. In hard water there are four calcium ions and one magnesium ion: each joins two soap ions, and the clumps gather as a solid, soap scum.');
   const rC=ro('Calcium and magnesium ions',''),rB=ro('Soap ions in the solid',''),rF=ro('Soap ions still dissolved','');const rs=el('div','ros');rs.append(rC,rB,rF);root.append(rs);
-  root.append(el('p','simnote','A sketch, not to scale, and not a simulation of real amounts. The soap is sodium stearate, C₁₇H₃₅CO₂Na (OpenStax); its stearate ion has 18 carbon atoms in a chain. In hard water, calcium and magnesium ions join stearate ions as insoluble calcium and magnesium salts, for example calcium stearate: soap scum (OpenStax). Table 4.1 has no row for stearate, so this comes from OpenStax’s account of soaps, not from the table.'));
+  root.append(el('p','simnote','A sketch, not to scale, and not a simulation of real amounts. The soap is sodium stearate, C₁₇H₃₅CO₂Na (OpenStax); its stearate ion has 18 carbon atoms in a chain. In hard water, calcium and magnesium ions join stearate ions as insoluble calcium and magnesium salts, for example calcium stearate: soap scum (OpenStax). Where the scum collects in a real tub is not shown. Table 4.1 has no row for stearate, so this comes from OpenStax’s account of soaps, not from the table.'));
   const rnd=(s=>()=>(s=(s*9301+49297)%233280)/233280)(11);
   const start=Array.from({length:NST},(_,i)=>({x:.1+.8*rnd(),y:.3+.6*rnd(),a:rnd()*6.28}));
   const na=Array.from({length:NST},()=>({x:.08+.84*rnd(),y:.28+.64*rnd()}));
   const ionStart=Array.from({length:5},()=>({x:.12+.76*rnd(),y:.35+.55*rnd()}));
   function plan(){const nI=hard?5:1,ions=ionStart.slice(0,nI).map((p,k)=>({p,el:hard&&k===4?'Mg':'Ca'}));
-    /* each ion takes the two stearates nearest the order of the list; its clump ends at the surface, side by side */
-    return{nI,ions,end:ions.map((_,k)=>({x:.14+k*(.72/Math.max(1,nI-1||1))*(nI>1?1:0)+(nI===1?.36:0),y:.13}))}}
+    /* each ion takes two stearates, in the order of the list; the clumps end side by side in the middle of the water */
+    return{nI,ions,end:ions.map((_,k)=>({x:.5+(k-(nI-1)/2)*.075,y:.58+(k%2?.07:0)}))}}
   let P=plan();
   function paint(){P=plan();rC.v.textContent=String(P.nI);rB.v.textContent=String(2*P.nI)+' of '+NST;rF.v.textContent=String(NST-2*P.nI);L.kick()}
   bGo.onclick=()=>{if(REDUCED){t=1;L.kick();return}t=0;run=true;L.run=true};
@@ -139,16 +142,19 @@ U2.soapScum=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
     const L0=Math.min(w,h)*.11;
     const drawSt=(px,py,ang)=>{x.strokeStyle='#8a6a2a';x.lineWidth=2;x.beginPath();x.moveTo(px,py);for(let k=1;k<=6;k++){const s=k*L0/6;x.lineTo(px+Math.cos(ang)*s+Math.sin(ang)*(k%2?3:-3),py+Math.sin(ang)*s-Math.cos(ang)*(k%2?3:-3))}x.stroke();
       x.beginPath();x.arc(px,py,5,0,6.29);x.fillStyle='#d64541';x.fill();x.fillStyle='#fff';x.font=F(9,800);x.textAlign='center';x.textBaseline='middle';x.fillText('−',px,py)};
+    /* the solid: a faint outline around the joined clumps once they have gathered */
+    if(P.nI>1&&u>.6){const xs=P.end.map(e=>e.x*w),ys=P.end.map(e=>e.y*h),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+      x.globalAlpha=Math.min(1,(u-.6)/.4)*.5;x.fillStyle='#e9e4d6';x.beginPath();x.ellipse(cx,cy,(Math.max(...xs)-Math.min(...xs))/2+L0*1.1,(Math.max(...ys)-Math.min(...ys))/2+L0*.8,0,0,6.29);x.fill();x.globalAlpha=1}
     na.forEach(p=>{x.beginPath();x.arc(p.x*w,p.y*h*.95+h*.05,4.5,0,6.29);x.fillStyle='#9a5ae6';x.fill();x.fillStyle='#fff';x.font=F(8,800);x.textAlign='center';x.textBaseline='middle';x.fillText('+',p.x*w,p.y*h*.95+h*.05)});
     start.forEach((s,i)=>{const k=Math.floor(i/2),bound=k<P.nI;let px=s.x*w,py=s.y*h,ang=s.a;
-      if(bound){const e=P.end[k],side=i%2?1:-1;const tx=e.x*w+side*7,ty=wl+(e.y-.13)*h-2,ta=side>0?-.35:Math.PI+.35;
+      if(bound){const e=P.end[k],side=i%2?1:-1;const tx=e.x*w+side*7,ty=e.y*h,ta=side>0?-.35:Math.PI+.35;
         const ion=P.ions[k].p;const mx=ion.x*w,my=ion.y*h;const u1=Math.min(1,u*2),u2=Math.max(0,u*2-1);
         const ax=px+(mx+side*7-px)*u1,ay=py+(my-py)*u1;px=ax+(tx-ax)*u2;py=ay+(ty-ay)*u2;ang=ang+(ta-ang)*u}
       drawSt(px,py,ang)});
-    P.ions.forEach((ion,k)=>{const e=P.end[k],u1=Math.min(1,u*2),u2=Math.max(0,u*2-1);const px=ion.p.x*w+(e.x*w-ion.p.x*w)*u2,py=ion.p.y*h+(wl+(e.y-.13)*h-2-ion.p.y*h)*u2;
+    P.ions.forEach((ion,k)=>{const e=P.end[k],u1=Math.min(1,u*2),u2=Math.max(0,u*2-1);const px=ion.p.x*w+(e.x*w-ion.p.x*w)*u2,py=ion.p.y*h+(e.y*h-ion.p.y*h)*u2;
       x.beginPath();x.arc(px,py,7,0,6.29);x.fillStyle=ion.el==='Mg'?'#4a9a8a':'#c9a227';x.fill();x.strokeStyle=css('--ink');x.lineWidth=.8;x.stroke();
       x.fillStyle='#fff';x.font=F(8,800);x.textAlign='center';x.textBaseline='middle';x.fillText('2+',px,py)});
-    if(u>.98&&P.nI>1){x.fillStyle=css('--muted');x.font=F(fs,700);x.textAlign='left';x.textBaseline='top';x.fillText('scum: a solid at the surface',8,6)}
+    if(u>.98&&P.nI>1){x.fillStyle=css('--muted');x.font=F(fs,700);x.textAlign='left';x.textBaseline='top';x.fillText('scum: a solid',P.end[0].x*w-L0*1.2,Math.min(...P.end.map(e=>e.y))*h-L0*1.6)}
     x.font=F(fs-1,600);x.textBaseline='bottom';x.textAlign='right';x.fillStyle=css('--muted');
     const key=[['#d64541','stearate ion'],['#9a5ae6','Na⁺'],['#c9a227','Ca²⁺'],['#4a9a8a','Mg²⁺']];let kx=w-8;
     for(const[col,name]of key.slice().reverse()){x.fillStyle=css('--muted');x.fillText(name,kx,h-6);const tw=x.measureText(name).width;x.beginPath();x.arc(kx-tw-8,h-12,4.5,0,6.29);x.fillStyle=col;x.fill();kx-=tw+26}

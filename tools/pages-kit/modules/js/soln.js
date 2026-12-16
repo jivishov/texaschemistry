@@ -240,6 +240,8 @@ const SLIP={
   coef:'Your answer leaves out the mole ratio. Use the coefficients of the balanced equation to go from moles of the reactant to moles of the precipitate.',
   coefInv:'Your answer uses the mole ratio upside down. Put the precipitate’s coefficient on top and the reactant’s below.',
   mmPpt:'Your answer stops at moles, or uses the reactant’s molar mass at the end. Multiply the moles of the precipitate by the precipitate’s molar mass.',
+  ionMass:'Your answer is the mass of the ion itself. Change it to moles, then to grams of the solid it forms.',
+  perL:'Your answer is for one liter. Multiply by the liters of the whole volume.',
   solute:'Your answer is the mass of one part only. The mass of a solution is the mass of the solute plus the mass of the solvent.',
   subtract:'Your answer subtracts where it should add. Nothing is lost when a solute dissolves: the masses add.',
   addVol:'Your answer adds the volumes. Masses add when liquids mix, but volumes do not simply add.',

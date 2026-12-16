@@ -155,7 +155,10 @@ const CUBE={edge:1,piece:0.1,unit:'cm'};   /* 1 cm cube cut into 1 mm cubes */
 const TEA={sugar:5,water:100,src:'ck12'};   /* the model drink: 5 g of sugar in 100 g of water, far below saturation */
 
 /* ---------- 8.5 solubility rules and precipitates ---------- */
-const KSP={AgCl:1.6e-10,BaSO4:1.08e-10,PbI2:1.4e-8,CaCO3:8.7e-9,src:'osJ'};  /* Honors box only; no CaSO4 */
+/* Ksp at 25 °C, OpenStax Appendix J, for the Honors box only. No CaSO4 (its simple Ksp calculation gives about half the measured
+   solubility) and no BaSO4: the book's source gives 1.08e-10, but the web Appendix J prints 2.3e-8 and section 15.1 prints
+   10.08e-10, so a student following the link would find another number. CaCO3's row does not name its form. */
+const KSP={AgCl:1.6e-10,PbI2:1.4e-8,CaCO3:8.7e-9,src:'osJ'};
 const HARDCLASS=[[60,'soft'],[120,'moderately hard'],[180,'hard'],[Infinity,'very hard']];
 const hardClass=mg=>HARDCLASS.find(([lim])=>mg<=lim)[1];
 /* Edwards aquifer: the median groundwater concentrations of USGS SIR 2018-5060, Table 4, its quality-assurance table of 8
