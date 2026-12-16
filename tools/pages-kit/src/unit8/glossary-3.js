@@ -3,7 +3,7 @@
    Chemistry, section 16.3 (equal rates). "precipitate" is copied word for word from Unit 6 (6.3), and
    "evaporation" from Unit 1 (1.2). */
 window.GLOSS=Object.assign(window.GLOSS||{},{
- "solubility":{d:"The greatest amount of a solute that dissolves in a given amount of solvent at a given temperature, such as 35.9&nbsp;g of sodium chloride in 100&nbsp;g of water at 20&nbsp;°C.",es:"solubilidad"},
+ "solubility":{d:"The greatest amount of a solute that dissolves in a given amount of solvent at a given temperature, in balance with undissolved solid, such as 35.9&nbsp;g of sodium chloride in 100&nbsp;g of water at 20&nbsp;°C.",es:"solubilidad"},
  "saturated solution":{d:"A solution that holds as much solute as it can dissolve at its temperature. If more solid is added, no more dissolves overall: particles leave and join the solid at equal rates.",es:"solución saturada"},
  "unsaturated solution":{d:"A solution that holds less solute than it could dissolve at its temperature, so more can still dissolve.",es:"solución insaturada"},
  "supersaturated solution":{d:"A solution that holds more solute than its solubility at that temperature. It can form when a saturated solution cools without crystals forming; a seed crystal or a jolt makes the extra solute crystallize.",es:"solución sobresaturada"},

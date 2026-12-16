@@ -33,7 +33,7 @@ const SUGAR={k:'sucrose',t:'sugar (sucrose)',c:'#d9a520',tb:U8.SUCROSE};
 /* a reading of a table, or NaN where the page does not read it: sodium acetate between 50 and 60 °C (a change of solid) and
    sodium sulfate between 30 and 35 °C (its peak) */
 const sAt=(S,t)=>S.jump&&t>S.jump[0]&&t<S.jump[1]?NaN:S.peak&&t>30&&t<35?NaN:U2.soln.at(S.tb,t);
-const srcOf=s=>s.k==='Na2SO4'?'USGS Bulletin 717 (1923)':s.k==='Ce2(SO4)3'?'Koppel (1904), in Seidell (1919): 0 to 65 °C only':s.k==='sucrose'?'Herzfeld, in NBS Circular 440 (1942)':'CRC Handbook, 91st ed., converted from mass percent';
+const srcOf=s=>s.k==='Na2SO4'?'USGS Bulletin 717 (1923)':s.k==='Ce2(SO4)3'?'Koppel (1904), in Seidell (1919): the 9-hydrate, 0 to 65 °C only':s.k==='sucrose'?'Herzfeld, in NBS Circular 440 (1942)':'CRC Handbook, 91st ed., converted from mass percent';
 /* points to draw for a table: sodium sulfate passes through its peak, about 50 g at 32.4 °C */
 function pts(s){const T=s.tb.T.slice(),v=s.tb.s.slice();if(s.peak){const i=T.findIndex(t=>t>s.peak.T);T.splice(i,0,s.peak.T);v.splice(i,0,s.peak.s)}return T.map((t,i)=>[t,v[i]])}
 function drawCurve(x,s,X,Y,w,hi){const P=pts(s);x.strokeStyle=s.c;x.lineWidth=hi?3.2:1.8;x.globalAlpha=hi==null||hi?1:.35;
@@ -152,15 +152,15 @@ U2.curveTool=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
     rS.v.textContent=!isFinite(sv)?'not read here (see the note)':o.noread?'read it from the curve':rd(sv)+' g per 100 g of water';rY.v.textContent=g+' g in 100 g of water, '+T+' °C';
     const pl=isFinite(sv)?U2.soln.place(S.tb,T,g):null;
     rP.v.textContent=pl==='below'?'below the curve: unsaturated':pl==='on'?'on the curve (±2 g): saturated':pl==='above'?'above the curve: see the note':'not read here';
-    if(cooled&&S.cool){const s20=U2.soln.at(S.tb,20),x=Math.max(0,g-s20);rC.v.textContent=x>0?rd(x)+' g crystallize, if crystals start':'none: still unsaturated'}
-    else rC.v.textContent=S.cool?(T<=20?'already at or below 20 °C':'press Cool'):'not offered: it forms a hydrate';
+    if(cooled&&S.cool){const s20=U2.soln.at(S.tb,20),x=Math.max(0,g-s20);rC.v.textContent=x>0?(o.noread?'solid forms':rd(x)+' g solid in all, if crystals form'):'none: still unsaturated'}
+    else rC.v.textContent=S.cool?(T<=20?'already at or below 20 °C':'press Cool'):S.old?'not offered: none forms':'not offered: it forms a hydrate';
     let n='';if(pl==='above')n='Above the curve: more than 100 g of water holds at '+T+' °C'+(o.noread?'':', by '+rd(g-sv)+' g')+'. With crystals present, the extra stays solid; cooled with no crystals at all, the solution can hold it for a while, supersaturated (§8.3.3). ';
     else if(pl==='below')n='Below the curve: more could dissolve at '+T+' °C'+(o.noread?'':', about '+rd(sv-g)+' g')+'. ';
-    if(!S.cool)n+=S.hyd+HYDRATE+' ';
+    if(!S.cool)n+=S.old?'Cooling is not offered: cerium(III) sulfate dissolves more as it cools, so a saturated solution of it crystallizes nothing on cooling. ':S.hyd+HYDRATE+' ';
     if(S.jump)n+='Between 50 and 60 °C the solid changes from the trihydrate to the anhydrous salt, so the curve is not read there. ';
     if(S.peak)n+='Near its peak, about 50 g at 32.4 °C, the curve is not read between 30 and 35 °C. ';
     if(S.old)n+='Data of 1904, 0 to 65 °C only: it dissolves less as it warms. ';
-    if(S.data)n+=DATAONLY+' ';n+='Source: '+srcOf(S)+'. Readings are accepted within ±2 g, the grid of this tool.';note.textContent=n;L.kick()}
+    if(S.data)n+=DATAONLY+' ';n+='Source: '+srcOf(S)+'. Readings are accepted within ±2 g, the band this tool counts as on the curve.';note.textContent=n;L.kick()}
   const L=loop(c,dt=>{const{x,w,h}=fit(c),S=SALTS[k];x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);const fs=Math.max(10,Math.min(12.5,w/46));
     if(anim){const f=Math.min(1,(performance.now()-anim.s)/1600);T=Math.round(anim.T0+(20-anim.T0)*f);tL.textContent=T+NB+'°C';if(f>=1){anim=null;L.run=false;sync();setTimeout(paint,0)}}
     const l=44,r=w*.6,t=10,b=h-36,ym=Math.max(50,Math.ceil(Math.max(...S.tb.s,g)*1.06/50)*50),ys=ym>150?50:ym>60?20:10;

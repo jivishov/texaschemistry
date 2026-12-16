@@ -327,7 +327,7 @@ window.GLOSS=Object.assign(window.GLOSS||{},{
    Chemistry, section 16.3 (equal rates). "precipitate" is copied word for word from Unit 6 (6.3), and
    "evaporation" from Unit 1 (1.2). */
 window.GLOSS=Object.assign(window.GLOSS||{},{
- "solubility":{d:"The greatest amount of a solute that dissolves in a given amount of solvent at a given temperature, such as 35.9&nbsp;g of sodium chloride in 100&nbsp;g of water at 20&nbsp;°C.",es:"solubilidad"},
+ "solubility":{d:"The greatest amount of a solute that dissolves in a given amount of solvent at a given temperature, in balance with undissolved solid, such as 35.9&nbsp;g of sodium chloride in 100&nbsp;g of water at 20&nbsp;°C.",es:"solubilidad"},
  "saturated solution":{d:"A solution that holds as much solute as it can dissolve at its temperature. If more solid is added, no more dissolves overall: particles leave and join the solid at equal rates.",es:"solución saturada"},
  "unsaturated solution":{d:"A solution that holds less solute than it could dissolve at its temperature, so more can still dissolve.",es:"solución insaturada"},
  "supersaturated solution":{d:"A solution that holds more solute than its solubility at that temperature. It can form when a saturated solution cools without crystals forming; a seed crystal or a jolt makes the extra solute crystallize.",es:"solución sobresaturada"},
@@ -6347,9 +6347,13 @@ const SLIP={
   oneTemp:'Your answer is the solubility at one temperature. The mass that crystallizes is the difference between the two solubilities.',
   per100:'Your answer is for 100 g of water. Scale it to the mass of water in the problem.',
   scale:'Your answer uses the grams in the water given. A curve is per 100 g of water: scale the mass to 100 g of water first.',
-  room:'Your answer is the solubility itself. Subtract the mass already dissolved to find how much more can dissolve.',
+  room:'Your answer is the most that can dissolve. Subtract the mass already dissolved to find how much more can dissolve.',
+  scaleInv:'Your answer scales the wrong way. To go from 50 g of water to 100 g, multiply by 100 ÷ 50.',
+  mix:'Your answer mixes an amount per 100 g of water with an amount in 50 g of water. Put both on the same mass of water first.',
+  allAdded:'Your answer is all the salt added. Subtract the mass that dissolves, the solubility, to find what stays solid.',
+  stays:'Your answer is what stays dissolved. The solid is the rest: subtract it from the mass added.',
   axis:'Your answer reads the wrong axis. Find the mass on the vertical axis, go across to the curve, then down to the temperature.',
-  diff:'Your answer is the value at one temperature. The change is the difference between the two values.',
+  diff:'Your answer is one of the two values. The change is the difference between them.',
   pct:'Your answer is the change itself. A percent change divides the change by the starting value, then multiplies by 100.',
   base:'Your answer divides by the final value. A percent change divides the change by the starting value.',
   area:'Your answer is the area of one small cube. Multiply by the number of cubes.',

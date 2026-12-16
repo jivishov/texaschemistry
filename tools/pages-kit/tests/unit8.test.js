@@ -159,14 +159,14 @@ test('8.3 worked examples, items and missions: every printed number and wrong pa
   printed(at(C.NH4Cl, 70), 59.9, 'NH4Cl at 70');
   slips(59.9, [[55.0, 'read'], [65.0, 'read']], {tol: 2});
   printed(S.tempAt(C.NH4Cl, 40), 26.1, 'NH4Cl reaches 40 g');
-  slips(26.1, [[at(C.NH4Cl, 40), 'axis']], {tol: 3});
+  slips(26.1, [[at(C.NH4Cl, 40), 'axis']], {tol: 4});
   // set B: a point on the graph
   printed(at(C.KNO3, 40) - 50, 12.9, 'KNO3 room at 40');
-  slips(60, [[30, 'scale'], [15, 'scale']], {tol: 0.3});
+  slips(60, [[30, 'scale'], [15, 'scaleInv']], {tol: 0.3});
   assert.equal(S.place(C.KCl, 50, 60), 'above');
   printed((at(C.KCl, 50) - 60) * -0.5, 8.6, 'KCl excess in 50 g');
   printed((at(C.NH4Cl, 60) - 40) / 2, 7.5, 'NH4Cl room in 50 g');
-  slips(7.5, [[15, 'per100'], [55, 'room'], [27.5, 'room']], {tol: 1});
+  slips(7.5, [[15, 'per100'], [55, 'room'], [27.5, 'room'], [35, 'mix'], [17.5, 'mix']], {tol: 1});
   // set C: crystals on cooling
   printed(S.crystallize(C.NH4Cl, 80, 20), 27.5, 'NH4Cl 80 to 20');
   slips(27.5, [[65, 'oneTemp'], [37.5, 'oneTemp']], {tol: 2});
@@ -179,20 +179,20 @@ test('8.3 worked examples, items and missions: every printed number and wrong pa
   printed((U8.O2.mgL[4] - U8.O2.mgL[7]) / U8.O2.mgL[4] * 100, 23.5, 'percent drop');
   slips(23.5, [[30.8, 'base'], [2.14, 'pct']], {tol: 0.3});
   // items
-  printed(at(C.KCl, 60), 45.8, 'r4'); printed(at(C.NH4Cl, 50), 50.4, 'r5');
+  printed(at(C.KCl, 80), 51.2, 'r4'); printed(at(C.NaNO3, 60), 123.7, 'r5'); assert.equal(S.place(C.NaNO3, 60, 110), 'below');
   printed(S.crystallize(C.NaNO3, 70, 20), 48.0, 'r6'); printed(S.crystallize(C.KNO3, 50, 20, 50), 26.15, 's5');
   // missions
   printed(at(C.NaNO3, 30), 95.3, 'r-1'); slips(95.3, [[87.3, 'read'], [104.1, 'read']], {tol: 2});
   printed(at(C.KClO3, 80), 36.8, 'r-2'); slips(36.8, [[29.3, 'read'], [46.0, 'read']], {tol: 2});
-  printed(S.tempAt(C.KNO3, 60), 38.3, 'r-3'); slips(38.3, [[109.2, 'axis']], {tol: 1});
-  printed(at(C.KCl, 50), 42.9, 'r-4'); printed(at(C.NaCl, 50), 36.7, 'r-4 NaCl'); slips(42.9, [[36.7, 'read'], [34.0, 'read']], {tol: 2});
+  printed(S.tempAt(C.KNO3, 60), 38.3, 'r-3'); slips(38.3, [[109.2, 'axis']], {tol: 1.2}); printed(S.crystallize(C.KClO3, 80, 20), 29.6, 'r-2 decide'); printed(at(U8.CE2SO43, 15) - at(U8.CE2SO43, 50), 7.2, 'r-6 decide');
+  printed(at(C.KCl, 70), 48.5, 'r-4'); printed(at(C.NaCl, 70), 37.5, 'r-4 NaCl'); slips(48.5, [[45.8, 'read'], [51.2, 'read']], {tol: 2});
   printed(S.at(U8.NA2SO4, 60), 45.3, 'r-5'); slips(45.3, [[19.4, 'read'], [40.0, 'read']], {tol: 2});
   printed(S.at(U8.CE2SO43, 50), 4.7, 'r-6'); slips(4.7, [[21.0, 'read']], {tol: 2});
-  printed(at(C.KCl, 30) - 20, 17.1, 's-1'); slips(17.1, [[37.1, 'room']], {tol: 2});
+  printed(at(C.KCl, 30) - 20, 17.1, 's-1'); slips(17.1, [[37.1, 'room']], {tol: 0.3});
   assert.equal(S.place(C.NaNO3, 50, 114), 'on');
-  printed(90 - at(C.KNO3, 40), 27.1, 's-3'); slips(27.1, [[62.9, 'room'], [90, 'room']], {tol: 2});
+  printed(55 - at(C.KNO3, 30), 9.4, 's-3'); assert.ok(at(C.KNO3, 40) > 55); slips(9.4, [[45.6, 'stays'], [55, 'allAdded']], {tol: 0.3}); assert.ok((at(C.NaNO3, 50) * 0.1) > 1);
   printed(S.crystallize(C.KNO3, 70, 30), 92.5, 's-4'); slips(92.5, [[138.1, 'oneTemp'], [45.6, 'oneTemp']], {tol: 2});
-  printed(U8.o2(31), 7.43, 'O2 at 31 °C'); slips(4.03, [[7.43, 'diff'], [3.4, 'diff']], {tol: 0.02});
+  printed(U8.o2(31), 7.43, 'O2 at 31 °C'); slips(4.03, [[7.43, 'diff'], [3.4, 'diff']], {tol: 0.05}); printed(U8.o2(26), 8.11, 'O2 at 26 °C');
   slips(3, [[54.8, 'diff'], [51.8, 'diff']], {tol: 0.1});
   assert.equal(JSON.stringify(U8.HEATPACK.trace.map(p => p[1])), JSON.stringify([U8.HEATPACK.oneMinute, U8.HEATPACK.max, 53.3]));
 });

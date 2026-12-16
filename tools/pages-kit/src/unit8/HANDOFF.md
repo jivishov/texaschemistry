@@ -38,11 +38,11 @@ needs is in this file and the repository.
 | 1. The kit (`tools/pages-kit/`) | Done. The original generator was lost; this one was rebuilt from the 74 published pages and reproduces them byte for byte. |
 | 2. Fact check and `unit8/blueprint.html` | Done. The blueprint is the plan for every lesson. |
 | 3. `soln.js`, the unit data (`src/unit8/common.js`), glossaries 1 to 6, tests, image prompts | Done. |
-| 4. Lessons, one step each | **8.1 and 8.2 done and reviewed.** Next: **8.3**, then 8.4 to 8.6. Sections 3, 4, 5 and 7 below are written for 8.3. |
+| 4. Lessons, one step each | **8.1, 8.2 and 8.3 done and reviewed.** Next: **8.4**, then 8.5 and 8.6. Sections 3, 4 and 5 below still describe 8.3: rewrite them for 8.4 from the blueprint and `research/r83-curves.md` item 9 before building it. |
 | 5. Unit hub page, course-home tile, final checks | Later. The user will make the 8 hub images with Codex from `src/unit8/image-prompts.md`. If they are not ready by then, draw simple tiles. |
 | 6. Case file, "Scale at the desalination plant" | Optional, last. Until it exists the missions pages keep `noCaseTab:true`. |
 
-**Not linked yet.** The pages `unit8/reading-8-1.html`, `missions-8-1.html`, `reading-8-2.html` and `missions-8-2.html`
+**Not linked yet.** The pages `unit8/reading-8-1.html` to `reading-8-3.html` and `missions-8-1.html` to `missions-8-3.html`
 exist, but nothing links to them.
 The Unit 8 tile on `index.html` stays "planned" until step 5.
 
@@ -312,6 +312,47 @@ problems above recurred, and some new ones appeared. Lessons 8.3 to 8.6 should c
 42. **Tolerance and significant figures disagreed.** One explanation said "2 × 10² to one figure" but rejected 200.
     Another said "about seven" but rejected 7.
     - *Prevent:* accept every rounding that the explanation itself names.
+
+### Found in the 8.3 build and review (items 43 to 53)
+
+Lesson 8.3 was reviewed by two independent reviewers (science and sources; items, missions and wording). New kinds:
+
+43. **A slip that names the right family but the wrong direction.** 15 = 30 × 50/100 was labelled "scale" (which describes
+    30), and 90 g, the total added, was labelled "room" (which describes the solubility).
+    - *Prevent:* write each slip's wrong path as arithmetic before choosing its kind. `soln.js` now has `scaleInv`, `mix`,
+      `allAdded` and `stays`.
+44. **A worked example's Check line printed the answer to a nearby item.** "Between 34.0 g at 20 °C and 45.8 g at 60 °C"
+    sat just above an item asking for KCl at 60 °C.
+    - *Prevent:* search reading.html for each item key's number before review.
+45. **A model's exact readout gave away a mission's reading.** The curve tool printed the solubility the task asked for.
+    - *Prevent:* on the missions page, mount the tool with `data-noread`, so students read the curve. The missions
+      controller does not mount sims; `lessons/83/missions.js` mounts any `[data-sim]` in a case's evidence itself.
+46. **Figures for a pure substance applied to a product without the hedge.** "Fully dissolved at 79 °C" is for pure sodium
+    acetate trihydrate, but an item and a mission said it of the pouch.
+    - *Prevent:* wherever a pure-substance number is applied to a real product, say so and add that the mix varies.
+47. **A definition that the lesson's own edge case breaks.** "Solubility: the most that dissolves; 100 g of water
+    dissolves at most 35.9 g" in a lesson about supersaturated solutions.
+    - *Prevent:* keep the source's condition ("at equilibrium", "in balance with undissolved solid").
+48. **A tolerance so large next to its answer that the slip windows overlap.** ±2 g on a 9.4 g answer is a 21% window,
+    and `judge` then matched 45.6 and 55 to each other's slips.
+    - *Prevent:* give arithmetic on given numbers an arithmetic tolerance; keep reading tolerances for readings. The
+      test's `slips()` catches the overlap.
+49. **Pick answers were usually the longest button**, which `qa/items.js` does not measure.
+    - *Prevent:* compare pick button lengths by hand, as for decide options.
+50. **A model's readout or note wrong at an edge of its data.** The cooling readout counted solid that was never dissolved
+    as "crystallized", and the note for cerium(III) sulfate blamed a hydrate when its curve simply falls.
+    - *Prevent:* for each model, list its edge cases (a falling curve, a point already above the curve, a capped value)
+      and read the readout for each.
+51. **Evidence or a prompt that states the decide task's reason.** The data-only safety note answered "why data only";
+    a tolerance note answered "why ±1 °C"; "1904, 0 to 65 °C" answered "why stop at 65 °C". A recurrence of item 39.
+52. **An animation that rewrote layout-measured readouts every frame stalled the page**, and Playwright screenshots
+    timed out waiting for it to settle.
+    - *Prevent:* during an animation, redraw only the canvas and one plain label; update readouts once at the end.
+53. **A tolerance in °C tighter than the reading rule it claims to follow.** ±3 °C on a flat curve is ±1.2 g, not ±2 g.
+    - *Prevent:* convert a temperature tolerance through the curve's slope at the answer.
+
+Not fixed, needs a decision: a mission's number task is always labelled "Calculate · SEP 2(C)", also for curve readings.
+The label is hard-coded in `modules/js/missions.tpl.js`, which Units 1 to 7 use.
 
 ## 7. Checks before you report 8.3 as done
 

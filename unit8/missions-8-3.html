@@ -327,7 +327,7 @@ window.GLOSS=Object.assign(window.GLOSS||{},{
    Chemistry, section 16.3 (equal rates). "precipitate" is copied word for word from Unit 6 (6.3), and
    "evaporation" from Unit 1 (1.2). */
 window.GLOSS=Object.assign(window.GLOSS||{},{
- "solubility":{d:"The greatest amount of a solute that dissolves in a given amount of solvent at a given temperature, such as 35.9&nbsp;g of sodium chloride in 100&nbsp;g of water at 20&nbsp;°C.",es:"solubilidad"},
+ "solubility":{d:"The greatest amount of a solute that dissolves in a given amount of solvent at a given temperature, in balance with undissolved solid, such as 35.9&nbsp;g of sodium chloride in 100&nbsp;g of water at 20&nbsp;°C.",es:"solubilidad"},
  "saturated solution":{d:"A solution that holds as much solute as it can dissolve at its temperature. If more solid is added, no more dissolves overall: particles leave and join the solid at equal rates.",es:"solución saturada"},
  "unsaturated solution":{d:"A solution that holds less solute than it could dissolve at its temperature, so more can still dissolve.",es:"solución insaturada"},
  "supersaturated solution":{d:"A solution that holds more solute than its solubility at that temperature. It can form when a saturated solution cools without crystals forming; a seed crystal or a jolt makes the extra solute crystallize.",es:"solución sobresaturada"},
@@ -386,7 +386,7 @@ window.GLOSS=Object.assign(window.GLOSS||{},{
 
 /* Lesson 8.3 item bank. Every item: id, objective, reading section, surface, DOK. Sections carry their objective's number.
    opts: [text, correct?, feedback]. Solubilities in g per 100 g of water (CRC, converted from mass percent): KCl 34.0 at
-   20 °C, 45.8 at 60; NH4Cl 50.4 at 50; NaNO3 135.3 at 70, 87.3 at 20; KNO3 84.2 at 50, 31.9 at 20; NaCl 35.9 at 20. Sodium
+   20 °C, 45.8 at 60, 51.2 at 80; NaNO3 123.7 at 60; NaNO3 135.3 at 70, 87.3 at 20; KNO3 84.2 at 50, 31.9 at 20; NaCl 35.9 at 20. Sodium
    sulfate (USGS Bulletin 717) 49.4 at 35 °C, 42.9 at 90; cerium(III) sulfate (Koppel, 1904) 21.0 at 0 °C to 3.6 at 65.
    Oxygen in fresh water at sea-level pressure (USGS): 10.08 mg/L at 15 °C, 9.09 at 20, 8.26 at 25, 7.56 at 30, 11.29 at
    10. Hand warmer: the trihydrate begins to melt at 58 °C and is fully dissolved at 79 °C (UW). Pond oxygen lowest at
@@ -415,35 +415,35 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["Every solid in the chapter dissolves more as the water warms.",0,"Cerium(III) sulfate falls as it warms, and sodium sulfate falls above 32.4 °C."],
         ["Sodium sulfate dissolves more at 90 °C than it does at 35 °C.",0,"It peaks near 32.4 °C, then falls: 49.4 g at 35 °C, 42.9 g at 90 °C."],
         ["Cerium(III) sulfate dissolves more at 65 °C than at 0 °C.",0,"Cerium(III) sulfate falls from 21.0 g at 0 °C to 3.6 g at 65 °C."]]},
- {id:"u83-r4",obj:"8.3.2",sec:"8.3.2",surf:"reading",dok:1,q:"From the curves, about how much potassium chloride, KCl, dissolves in 100 g of water at 60 °C?",
-  opts:[["about 46 g",1,"Correct. The KCl curve reads 45.8 g at 60 °C."],
-        ["about 37 g",0,"That is sodium chloride at 60 °C. Follow the KCl curve."],
-        ["about 55 g",0,"That is ammonium chloride at 60 °C. Follow the KCl curve."],
-        ["about 34 g",0,"That is KCl at 20 °C. Go up from 60 °C on the temperature axis."]]},
- {id:"u83-r5",obj:"8.3.2",sec:"8.3.2",surf:"reading",dok:2,q:"A solution holds 40 g of ammonium chloride in 100 g of water at 50 °C. The curve reads 50.4 g at 50 °C. What is the solution?",
-  opts:[["Below the curve: unsaturated",1,"Correct. 40 g is less than 50.4 g, so about 10 g more could dissolve."],
-        ["On the curve: saturated",0,"40 g is about 10 g below the curve, well outside the ±2 g of a reading."],
-        ["Above the curve: supersaturated",0,"40 g is less than the 50.4 g the water can hold, so the point is below the curve."],
-        ["Above the curve, with solid left",0,"Solid is left only when the water holds more than its solubility. 40 g is less than 50.4 g."]]},
+ {id:"u83-r4",obj:"8.3.2",sec:"8.3.2",surf:"reading",dok:1,q:"From the curves, about how much potassium chloride, KCl, dissolves in 100 g of water at 80 °C?",
+  opts:[["about 51 g",1,"Correct. The KCl curve reads 51.2 g at 80 °C."],
+        ["about 38 g",0,"That is sodium chloride at 80 °C. Follow the KCl curve."],
+        ["about 65 g",0,"That is ammonium chloride at 80 °C. Follow the KCl curve."],
+        ["about 46 g",0,"That is KCl at 60 °C. Go up from 80 °C on the temperature axis."]]},
+ {id:"u83-r5",obj:"8.3.2",sec:"8.3.2",surf:"reading",dok:2,q:"A clear solution holds 110 g of sodium nitrate, NaNO₃, in 100 g of water at 60 °C. Read the curve. What is the solution?",
+  opts:[["Below the curve: unsaturated",1,"Correct. The curve reads 123.7 g at 60 °C, so about 14 g more could dissolve."],
+        ["On the curve: saturated",0,"110 g is about 14 g below the curve's 123.7 g, well outside the ±2 g of a reading."],
+        ["Above the curve: supersaturated",0,"The curve reads 123.7 g at 60 °C, more than 110 g, so the point is below it."],
+        ["Above the curve, with solid at the bottom",0,"The solution is clear, and 110 g is less than the 123.7 g the water can hold."]]},
  {id:"u83-r6",obj:"8.3.2",sec:"8.3.2",surf:"reading",dok:2,q:"100 g of water saturated with sodium nitrate at 70 °C (135.3 g) cools to 20 °C (87.3 g), and crystals form. About how much sodium nitrate crystallizes?",
   opts:[["about 48 g",1,"Correct. 135.3 − 87.3 = 48.0 g. Sodium nitrate crystallizes without water, so the difference works."],
         ["about 87 g",0,"That is what stays dissolved at 20 °C. The crystals are the difference between the two solubilities."],
         ["about 135 g",0,"That is all that was dissolved at 70 °C. 87.3 g of it stays dissolved at 20 °C."],
         ["about 24 g",0,"That halves the difference, as for 50 g of water. Here the water is 100 g."]]},
  {id:"u83-r7",obj:"8.3.3",sec:"8.3.3",surf:"reading",dok:1,q:"A clear, sealed hand warmer at room temperature holds a supersaturated sodium acetate solution. What does flexing its metal disc do?",
-  opts:[["It starts crystals that spread and release heat.",1,"Correct. Crystals start on the disc and spread through the pouch; crystallizing releases heat."],
+  opts:[["It starts crystals that spread; crystallizing releases heat.",1,"Correct. Crystals start on the disc and spread through the pouch; crystallizing releases heat."],
         ["It lets in air, which reacts with the solution.",0,"The pouch stays sealed. The disc only gives the crystals a place to start."],
-        ["It dissolves the last crystals, which takes in heat.",0,"A supersaturated solution has no crystals to dissolve. Flexing the disc makes crystals form."],
+        ["It dissolves the last few crystals, which takes in heat from the air.",0,"A supersaturated solution has no crystals to dissolve. Flexing the disc makes crystals form."],
         ["It passes a current that heats the solution up.",0,"The pouch has no battery. Its heat comes from the solute crystallizing."]]},
  {id:"u83-r8",obj:"8.3.3",sec:"8.3.3",surf:"reading",dok:2,q:"Why is a used hand warmer reset in boiling water, not in water at 60 °C?",
-  opts:[["Its crystals are fully dissolved only near 79 °C.",1,"Correct. The trihydrate begins to melt at 58 °C, but every crystal is dissolved only at 79 °C. A crystal left behind would seed the pouch as it cools."],
+  opts:[["Its crystals may not all dissolve below about 79 °C.",1,"Correct. Pure sodium acetate trihydrate begins to melt at 58 °C and is fully dissolved only at 79 °C, and a pouch’s mix varies, so boiling water makes sure every crystal dissolves. A crystal left behind would seed the pouch as it cools."],
         ["Water at 60 °C cannot pass enough heat through the plastic.",0,"Heat passes through the pouch at either temperature. The problem at 60 °C is that some crystals stay."],
         ["Boiling water seeps in and refills the pouch.",0,"The pouch stays sealed: no water gets in. Heating dissolves the crystals already inside."],
         ["The crystals begin to melt only at 100 °C.",0,"They begin to melt at 58 °C. They are completely dissolved only at 79 °C."]]},
  {id:"u83-r9",obj:"8.3.4",sec:"8.3.4",surf:"reading",dok:1,q:"At sea-level pressure, fresh water holds 9.09 mg/L of oxygen at 20 °C. How much does it hold at 30 °C?",
   opts:[["7.56 mg/L",1,"Correct. Oxygen, like most gases, dissolves less as the water warms."],
-        ["11.29 mg/L",0,"That is the value at 10 °C. Warmer water holds less oxygen, not more."],
-        ["9.09 mg/L",0,"Gas solubility changes with temperature: at 30 °C the water holds less."],
+        ["8.26 mg/L",0,"That is the value at 25 °C. Read the table at 30 °C."],
+        ["6.95 mg/L",0,"That is the value at 35 °C. Read the table at 30 °C."],
         ["10.08 mg/L",0,"That is the value at 15 °C. At 30 °C the water holds less than at 20 °C."]]},
  {id:"u83-r10",obj:"8.3.4",sec:"8.3.4",surf:"reading",dok:2,q:"Why is the oxygen in a pond usually lowest right at daylight?",
   opts:[["All night, life in the pond uses oxygen while none is made.",1,"Correct. Photosynthesis stops at night, but fish, algae and plants keep respiring."],
@@ -456,9 +456,9 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["Wrong: warm water holds more oxygen, so 4.2 mg/L is a high value for August.",0,"Warm water holds less oxygen. 4.2 mg/L is well below the 7.5 or so that water near 30 °C holds at saturation."],
         ["Right: a healthy August pond should hold about 14.6 mg/L, as cold water does.",0,"14.62 mg/L is the saturation value at 0 °C. Water near 30 °C holds only about half that."]]},
  {id:"u83-r12",obj:"8.3.4",sec:"8.3.4",surf:"reading",dok:3,q:"Warm water dissolves more sugar than cold water but holds less oxygen. Which explanation fits the evidence in this chapter?",
-  opts:[["Temperature trends differ by solute: most solids rise, while gases fall.",1,"Correct. Sugar rises from 179.2 to 487.2 g per 100 g of water from 0 to 100 °C, while oxygen falls from 14.62 to 6.95 mg/L from 0 to 35 °C."],
+  opts:[["Temperature trends differ by solute: most solids rise; gases usually fall.",1,"Correct. Sugar rises from 179.2 to 487.2 g per 100 g of water from 0 to 100 °C, while oxygen falls from 14.62 to 6.95 mg/L from 0 to 35 °C."],
         ["Sugar takes up the room oxygen needs, so the warm water loses it.",0,"The oxygen data are for water with no sugar in it. Oxygen falls as it warms anyway."],
-        ["Warm water holds less of everything; sugar only seems to dissolve more.",0,"Sugar really does dissolve more: 203.9 g at 20 °C against 287.3 g at 60 °C."],
+        ["Sugar dissolves by reacting with warm water, which oxygen cannot do.",0,"Sugar does not react with water: it dissolves as whole molecules. The difference is in how each solubility changes with temperature."],
         ["Oxygen reacts with the warm water and is used up, so less is left.",0,"Oxygen does not react with water. It escapes as a gas, because it is less soluble when warm."]]},
  /* ---------- slides ---------- */
  {id:"u83-s1",obj:"8.3.1",sec:"8.3.1",surf:"slides",dok:1,q:"Which describes a supersaturated solution?",
@@ -470,7 +470,7 @@ window.ITEMS=(window.ITEMS||[]).concat([
   opts:[["The solution is saturated: particles leave and join at equal rates.",1,"Correct. The steady mass shows a balance, not that dissolving stopped."],
         ["The solution is unsaturated: the crystal will dissolve given enough time.",0,"In an unsaturated solution the crystal shrinks. Its mass held steady for a week."],
         ["The solution is supersaturated: the crystal is about to grow.",0,"A crystal in a supersaturated solution grows quickly. This one did not change."],
-        ["The salt cannot dissolve in this solvent at all.",0,"The jar already holds a solution of the same salt, so the salt does dissolve in it."]]},
+        ["The crystal is too large to dissolve any further.",0,"Size changes how fast a solid dissolves, not how much. A steady mass shows a balance."]]},
  {id:"u83-s3",obj:"8.3.2",sec:"8.3.2",surf:"slides",dok:1,q:"Which salt in this chapter dissolves less as the water warms over its whole data range?",
   opts:[["Cerium(III) sulfate",1,"Correct. It falls from 21.0 g at 0 °C to 3.6 g at 65 °C (data of 1904)."],
         ["Sodium chloride",0,"Sodium chloride rises slightly, from 35.6 to 39.0 g."],
@@ -490,7 +490,7 @@ window.ITEMS=(window.ITEMS||[]).concat([
   opts:[["Crystals need a place to start, such as a seed crystal.",1,"Correct. Without a seed crystal or a jolt, the extra solute can stay dissolved for a long time."],
         ["Cooling raises its solubility, so nothing comes out.",0,"Sodium acetate's solubility falls as it cools, which is why the solution ends up supersaturated."],
         ["The solute has turned into a gas that stays dissolved.",0,"The sodium acetate is still dissolved as ions; no gas forms."],
-        ["The water has evaporated, so there is no room left.",0,"Nothing evaporates from the sealed solution. It holds more than its solubility."]]},
+        ["The water has evaporated, so there is no room left.",0,"Nothing needs to evaporate. The solution holds more than its solubility."]]},
  {id:"u83-s7",obj:"8.3.4",sec:"8.3.4",surf:"slides",dok:2,q:"Small bubbles form on the inside of a glass of chilled water as it warms to room temperature. What are they?",
   opts:[["Dissolved air coming out as its solubility falls",1,"Correct. Gases are less soluble in warm water, so some of the dissolved air leaves."],
         ["Water vapor, because the water has started to boil",0,"Room temperature is far below boiling. These bubbles are air, not steam."],
@@ -1614,9 +1614,13 @@ const SLIP={
   oneTemp:'Your answer is the solubility at one temperature. The mass that crystallizes is the difference between the two solubilities.',
   per100:'Your answer is for 100 g of water. Scale it to the mass of water in the problem.',
   scale:'Your answer uses the grams in the water given. A curve is per 100 g of water: scale the mass to 100 g of water first.',
-  room:'Your answer is the solubility itself. Subtract the mass already dissolved to find how much more can dissolve.',
+  room:'Your answer is the most that can dissolve. Subtract the mass already dissolved to find how much more can dissolve.',
+  scaleInv:'Your answer scales the wrong way. To go from 50 g of water to 100 g, multiply by 100 ÷ 50.',
+  mix:'Your answer mixes an amount per 100 g of water with an amount in 50 g of water. Put both on the same mass of water first.',
+  allAdded:'Your answer is all the salt added. Subtract the mass that dissolves, the solubility, to find what stays solid.',
+  stays:'Your answer is what stays dissolved. The solid is the rest: subtract it from the mass added.',
   axis:'Your answer reads the wrong axis. Find the mass on the vertical axis, go across to the curve, then down to the temperature.',
-  diff:'Your answer is the value at one temperature. The change is the difference between the two values.',
+  diff:'Your answer is one of the two values. The change is the difference between them.',
   pct:'Your answer is the change itself. A percent change divides the change by the starting value, then multiplies by 100.',
   base:'Your answer divides by the final value. A percent change divides the change by the starting value.',
   area:'Your answer is the area of one small cube. Multiply by the number of cubes.',
@@ -1932,7 +1936,7 @@ const SUGAR={k:'sucrose',t:'sugar (sucrose)',c:'#d9a520',tb:U8.SUCROSE};
 /* a reading of a table, or NaN where the page does not read it: sodium acetate between 50 and 60 °C (a change of solid) and
    sodium sulfate between 30 and 35 °C (its peak) */
 const sAt=(S,t)=>S.jump&&t>S.jump[0]&&t<S.jump[1]?NaN:S.peak&&t>30&&t<35?NaN:U2.soln.at(S.tb,t);
-const srcOf=s=>s.k==='Na2SO4'?'USGS Bulletin 717 (1923)':s.k==='Ce2(SO4)3'?'Koppel (1904), in Seidell (1919): 0 to 65 °C only':s.k==='sucrose'?'Herzfeld, in NBS Circular 440 (1942)':'CRC Handbook, 91st ed., converted from mass percent';
+const srcOf=s=>s.k==='Na2SO4'?'USGS Bulletin 717 (1923)':s.k==='Ce2(SO4)3'?'Koppel (1904), in Seidell (1919): the 9-hydrate, 0 to 65 °C only':s.k==='sucrose'?'Herzfeld, in NBS Circular 440 (1942)':'CRC Handbook, 91st ed., converted from mass percent';
 /* points to draw for a table: sodium sulfate passes through its peak, about 50 g at 32.4 °C */
 function pts(s){const T=s.tb.T.slice(),v=s.tb.s.slice();if(s.peak){const i=T.findIndex(t=>t>s.peak.T);T.splice(i,0,s.peak.T);v.splice(i,0,s.peak.s)}return T.map((t,i)=>[t,v[i]])}
 function drawCurve(x,s,X,Y,w,hi){const P=pts(s);x.strokeStyle=s.c;x.lineWidth=hi?3.2:1.8;x.globalAlpha=hi==null||hi?1:.35;
@@ -2051,15 +2055,15 @@ U2.curveTool=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
     rS.v.textContent=!isFinite(sv)?'not read here (see the note)':o.noread?'read it from the curve':rd(sv)+' g per 100 g of water';rY.v.textContent=g+' g in 100 g of water, '+T+' °C';
     const pl=isFinite(sv)?U2.soln.place(S.tb,T,g):null;
     rP.v.textContent=pl==='below'?'below the curve: unsaturated':pl==='on'?'on the curve (±2 g): saturated':pl==='above'?'above the curve: see the note':'not read here';
-    if(cooled&&S.cool){const s20=U2.soln.at(S.tb,20),x=Math.max(0,g-s20);rC.v.textContent=x>0?rd(x)+' g crystallize, if crystals start':'none: still unsaturated'}
-    else rC.v.textContent=S.cool?(T<=20?'already at or below 20 °C':'press Cool'):'not offered: it forms a hydrate';
+    if(cooled&&S.cool){const s20=U2.soln.at(S.tb,20),x=Math.max(0,g-s20);rC.v.textContent=x>0?(o.noread?'solid forms':rd(x)+' g solid in all, if crystals form'):'none: still unsaturated'}
+    else rC.v.textContent=S.cool?(T<=20?'already at or below 20 °C':'press Cool'):S.old?'not offered: none forms':'not offered: it forms a hydrate';
     let n='';if(pl==='above')n='Above the curve: more than 100 g of water holds at '+T+' °C'+(o.noread?'':', by '+rd(g-sv)+' g')+'. With crystals present, the extra stays solid; cooled with no crystals at all, the solution can hold it for a while, supersaturated (§8.3.3). ';
     else if(pl==='below')n='Below the curve: more could dissolve at '+T+' °C'+(o.noread?'':', about '+rd(sv-g)+' g')+'. ';
-    if(!S.cool)n+=S.hyd+HYDRATE+' ';
+    if(!S.cool)n+=S.old?'Cooling is not offered: cerium(III) sulfate dissolves more as it cools, so a saturated solution of it crystallizes nothing on cooling. ':S.hyd+HYDRATE+' ';
     if(S.jump)n+='Between 50 and 60 °C the solid changes from the trihydrate to the anhydrous salt, so the curve is not read there. ';
     if(S.peak)n+='Near its peak, about 50 g at 32.4 °C, the curve is not read between 30 and 35 °C. ';
     if(S.old)n+='Data of 1904, 0 to 65 °C only: it dissolves less as it warms. ';
-    if(S.data)n+=DATAONLY+' ';n+='Source: '+srcOf(S)+'. Readings are accepted within ±2 g, the grid of this tool.';note.textContent=n;L.kick()}
+    if(S.data)n+=DATAONLY+' ';n+='Source: '+srcOf(S)+'. Readings are accepted within ±2 g, the band this tool counts as on the curve.';note.textContent=n;L.kick()}
   const L=loop(c,dt=>{const{x,w,h}=fit(c),S=SALTS[k];x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);const fs=Math.max(10,Math.min(12.5,w/46));
     if(anim){const f=Math.min(1,(performance.now()-anim.s)/1600);T=Math.round(anim.T0+(20-anim.T0)*f);tL.textContent=T+NB+'°C';if(f>=1){anim=null;L.run=false;sync();setTimeout(paint,0)}}
     const l=44,r=w*.6,t=10,b=h-36,ym=Math.max(50,Math.ceil(Math.max(...S.tb.s,g)*1.06/50)*50),ys=ym>150?50:ym>60?20:10;
@@ -2197,15 +2201,17 @@ U2.pondSim=function(root,opts={}){const o=Object.assign({},root.dataset,opts);ro
 })();
 
 /* Lesson 8.3 missions. Every case carries an objective ID. Solubilities in g per 100 g of water (CRC, converted from mass
-   percent): NaNO3 95.3 at 30 °C, 113.7 at 50; KClO3 36.8 at 80; KNO3 60 g at 38.3 °C, 62.9 at 40, 138.1 at 70, 45.6 at 30;
-   KCl 42.9 and NaCl 36.7 at 50 °C, 37.1 at 30 °C for KCl. Sodium sulfate (USGS Bulletin 717) 45.3 at 60 °C; cerium(III)
-   sulfate (Koppel, 1904) 4.7 at 50 °C. Oxygen at sea-level pressure from the USGS equation (Benson and Krause): 7.43 mg/L
-   at 31 °C. The pond numbers come from U2.pondModel, the reading's simulation, and are labeled as such. Hand warmer: UW
-   (58 °C, 79 °C) and Alp and Balköse (51.8 °C at 1 min, 54.8 °C at most). None of these values is a worked example's.
+   percent): NaNO3 95.3 at 30 °C, 113.7 at 50; KClO3 3.1 at 0 °C, 7.2 at 20, 36.8 at 80; KNO3 60 g at 38.3 °C, 45.6 at 30,
+   62.9 at 40, 138.1 at 70; KCl 37.1 at 30 °C, 48.5 at 70; NaCl 37.5 at 70. Sodium sulfate (USGS Bulletin 717) 45.3 at
+   60 °C; cerium(III) sulfate 9-hydrate (Koppel, 1904) 21.0 at 0 °C, 11.9 at 15, 4.7 at 50. Oxygen at sea-level pressure
+   from the USGS equation (Benson and Krause): 8.11 mg/L at 26 °C, 7.43 at 31. The pond numbers come from U2.pondModel, the
+   reading's simulation, and are labeled as such. Hand warmer: UW (58 °C, 79 °C, for pure sodium acetate trihydrate) and
+   Alp and Balköse (51.8 °C at 1 min, 54.8 °C at most). No task asks for a worked example's or a reading item's answer; a
+   few bracketing values (KNO3 at 30 and 40 °C) also appear in the reading.
    A num's wrong:[…] lists the values the usual wrong paths give; each lies outside the tolerance. A hidden .sslip in a prompt
    gives U2.soln.missions() the slips it names. Pick buttons keep their order on the page, so the answer's place varies from
    case to case; decide options are shuffled, and kept close in length. A <div data-sim> in a case's evidence is mounted
-   when the case opens. */
+   when the case opens; in missions the curve tool hides its exact readings (data-noread), so students read the curve. */
 (function(){
 U2.soln.missions();
 /* mount any simulation placed in a case's evidence, each time a case is drawn */
@@ -2216,8 +2222,8 @@ const slip=(ans,tol,s)=>`<span class="sslip" hidden data-ans="${ans}" data-tol="
 const tool=(salt,t,g)=>`<div data-sim="curveTool" data-salt="${salt}" data-t="${t}" data-g="${g}" data-aspect=".62" data-noread="1"></div>`;
 const DATAONLY='Potassium dichromate is toxic and a carcinogen, lead(II) nitrate is toxic, and potassium chlorate is a strong oxidizer: they appear here as data only, never in a student lab.';
 const HAND='The pouch stays sealed: it is never opened, cut or tasted. Only the teacher resets it in boiling water, using tongs, with no students at the pot.';
-const P0=U2.pondModel(0),dawn=Number(r1(P0.dawn2.C)),aft=Number(r1(P0.aft2.C)),swing=Number(r1(aft-dawn));
-const o31=Number(U2.chem.round(U8.o2(31),2));
+const P0=U2.pondModel(0),P1=U2.pondModel(1),dawn=Number(r1(P0.dawn2.C)),aft=Number(r1(P0.aft2.C)),swing=Number(r1(aft-dawn));
+const o31=Number(U2.chem.round(U8.o2(31),2)),o26=Number(U2.chem.round(U8.o2(26),2));
 
 window.MISSIONS={order:['curves','sat','pond'],noCaseTab:true,
 curves:{title:'Reading the curves',sub:'Solubilities, temperatures and trends from the curve tool',intro:'Six readings from the curve tool, which draws each salt’s solubility in grams per 100 g of water. Set the salt and temperature in the tool, read the curve, then decide what the reading shows. A reading within ±2 g per 100 g of water is accepted; a temperature within the tolerance the task states.',
@@ -2227,81 +2233,81 @@ curves:{title:'Reading the curves',sub:'Solubilities, temperatures and trends fr
  {id:'r-1',obj:'8.3.2',ctx:'The curve tool',title:'Sodium nitrate at 30 °C',
   ev:`<p>Choose NaNO₃ and set 30${NB}°C.</p>`+tool('NaNO3',30,50),
   num:{p:'What is the solubility of sodium nitrate at 30 °C, in g per 100 g of water?'+slip(95.3,2,'87.3:read|104.1:read'),unit:'g',ans:95.3,tol:2,wrong:[87.3,104.1],why:`The curve reads 95.3${NB}g per 100${NB}g of water at 30${NB}°C.`,hint:'Not yet. Go up from 30 °C to the NaNO₃ curve, then across.'},
-  pick:{q:'Compared with potassium nitrate at 30 °C (45.6 g), sodium nitrate dissolves…',ans:'m',opts:[['l','less, by mass',''],['m','about twice as much, by mass',''],['s','about the same, by mass','']],why:'95.3 g against 45.6 g: about twice as much by mass.',no:'Not quite. Compare 95.3 g with 45.6 g.'},
-  q:'A student says sodium nitrate is “more soluble” than potassium nitrate. When is that true?',opts:[['Only below about 70 °C, where its curve lies above KNO₃’s.',1,'Correct. The curves cross near 70 °C; above it potassium nitrate dissolves more by mass.'],['At every temperature from 0 to 100 °C, by mass.',0,'At 80 °C potassium nitrate dissolves 170.3 g against sodium nitrate’s 147.5 g.'],['Never: potassium salts always dissolve more than sodium salts do.',0,'No such rule holds: at 30 °C sodium nitrate dissolves about twice as much.']]},
+  pick:{q:'Compared with potassium nitrate at 30 °C (45.6 g), sodium nitrate dissolves…',ans:'m',opts:[['l','about half as much, by mass',''],['s','about the same, by mass',''],['m','about twice as much, by mass','']],why:'95.3 g against 45.6 g: about twice as much by mass.',no:'Not quite. Compare 95.3 g with 45.6 g.'},
+  q:'A student says sodium nitrate is “more soluble” than potassium nitrate. When is that true?',opts:[['Only below about 70 °C, where its curve lies above KNO₃’s.',1,'Correct. The curves cross near 70 °C; above it potassium nitrate dissolves more by mass.'],['At every temperature from 0 to 100 °C, by mass.',0,'At 80 °C potassium nitrate dissolves 170.3 g against sodium nitrate’s 147.5 g.'],['Only above about 70 °C, where its curve lies above KNO₃’s.',0,'That reverses it: above about 70 °C the KNO₃ curve is the higher one.']]},
  {id:'r-2',obj:'8.3.2',ctx:'Data only',title:'Potassium chlorate at 80 °C',
   ev:`<p>Choose KClO₃ and set 80${NB}°C. ${DATAONLY}</p>`+tool('KClO3',80,20),
   num:{p:'What is the solubility of potassium chlorate at 80 °C?'+slip(36.8,2,'29.3:read|46:read'),unit:'g',ans:36.8,tol:2,wrong:[29.3,46.0],why:`The curve reads 36.8${NB}g per 100${NB}g of water at 80${NB}°C.`,hint:'Not yet. Go up from 80 °C to the KClO₃ curve, then across.'},
-  pick:{q:'From 0 to 80 °C, potassium chlorate’s solubility…',ans:'r',opts:[['r','rises more than tenfold',''],['f','falls',''],['n','barely changes','']],why:'From 3.1 g at 0 °C to 36.8 g at 80 °C: more than ten times.',no:'Not quite. Compare 3.1 g at 0 °C with 36.8 g at 80 °C.'},
-  q:'Why does this page give potassium chlorate as data only?',opts:[['It is a strong oxidizer, so it stays out of student labs.',1,'Correct. Its curve is useful data; the solid itself is not for a student lab.'],['Its curve is not reliable above about 50 °C.',0,'The curve is from the CRC Handbook and agrees with the IUPAC series; the reason is safety.'],['It barely dissolves in water at room temperature, so it cannot be read.',0,'It dissolves: 7.2 g per 100 g of water at 20 °C, and its curve reads normally. The reason is safety.']]},
+  pick:{q:'From 3.1 g at 0 °C to your reading at 80 °C, potassium chlorate’s solubility…',ans:'r',opts:[['f','falls to about a tenth',''],['n','barely changes, within 2 g',''],['r','rises more than tenfold','']],why:'From 3.1 g at 0 °C to 36.8 g at 80 °C: more than ten times.',no:'Not quite. Compare 3.1 g at 0 °C with 36.8 g at 80 °C.'},
+  q:'On paper only: 100 g of water saturated with KClO₃ at 80 °C cools to 20 °C (7.2 g), and crystals form. About how much crystallizes?',opts:[['About 30 g, the difference of the two readings.',1,'Correct. 36.8 − 7.2 = 29.6 g. Potassium chlorate crystallizes without water, so the difference works.'],['About 37 g, all of what was dissolved at 80 °C.',0,'7.2 g stays dissolved at 20 °C. The crystals are the difference.'],['About 7 g, the solubility at 20 °C.',0,'7.2 g is what stays dissolved. The crystals are 36.8 − 7.2 g.']]},
  {id:'r-3',obj:'8.3.2',ctx:'Reading a temperature',title:'When does KNO₃ reach 60 g?',
   ev:`<p>Choose KNO₃ and move the temperature until the curve reaches 60${NB}g per 100${NB}g of water.</p>`+tool('KNO3',30,60),
-  num:{p:'At what temperature does 100 g of water just dissolve 60 g of potassium nitrate? (Within ±1 °C: the curve is steep here, so 2 g is about 1 °C.)'+slip(38.3,1,'109.2:axis'),unit:'°C',ans:38.3,tol:1,wrong:[109.2],why:`Across from 60${NB}g to the KNO₃ curve, then down: about 38${NB}°C, between 45.6${NB}g at 30${NB}°C and 62.9${NB}g at 40${NB}°C.`,hint:'Not yet. Start at 60 g on the vertical axis, go across to the curve, then down.'},
-  pick:{q:'Below that temperature, a solution of 60 g in 100 g of water would be…',ans:'a',opts:[['b','below the curve: unsaturated',''],['o','on the curve: saturated',''],['a','above the curve: more than it can hold','']],why:'Below about 38 °C the water holds less than 60 g, so 60 g is above the curve.',no:'Not quite. At 30 °C the curve reads 45.6 g. Is 60 g above or below that?'},
-  q:'Why is the tolerance here in °C and not ±2 g?',opts:[['The answer is a temperature, and the steep curve makes 2 g about 1 °C.',1,'Correct. On a steep curve a small mass error is a small temperature error.'],['Temperatures on the axis are only marked every 10 °C, so ±2 g is too strict.',0,'The task does accept ±1 °C; the point is that the answer is a temperature, read on a steep curve.'],['Potassium nitrate forms a hydrate, so its masses cannot be read.',0,'Potassium nitrate crystallizes without water; its masses read normally.']]},
- {id:'r-4',obj:'8.3.2',ctx:'Two chlorides',title:'KCl against NaCl at 50 °C',
-  ev:`<p>Read KCl at 50${NB}°C in the tool, then switch to NaCl (36.7${NB}g at 50${NB}°C).</p>`+tool('KCl',50,30),
-  num:{p:'What is the solubility of potassium chloride at 50 °C?'+slip(42.9,2,'36.7:read|34:read'),unit:'g',ans:42.9,tol:2,wrong:[36.7,34.0],why:`The KCl curve reads 42.9${NB}g at 50${NB}°C.`,hint:'Not yet. Make sure the tool shows KCl, then go up from 50 °C.'},
-  pick:{q:'At 50 °C, which dissolves more by mass in 100 g of water?',ans:'k',opts:[['n','NaCl',''],['k','KCl',''],['e','About the same','']],why:'42.9 g of KCl against 36.7 g of NaCl.',no:'Not quite. Compare 42.9 g with 36.7 g.'},
-  q:'At 20 °C NaCl dissolves 35.9 g and KCl 34.0 g. What do the two readings show?',opts:[['The curves cross between 20 and 50 °C, near 27 °C.',1,'Correct. NaCl leads at 20 °C and KCl at 50 °C, so the curves cross in between.'],['KCl always dissolves more than NaCl at any temperature.',0,'At 20 °C NaCl’s 35.9 g is more than KCl’s 34.0 g.'],['One of the two readings must be wrong, as curves never cross.',0,'Curves can cross: a steep one can pass a flat one.']]},
+  num:{p:'At what temperature does 100 g of water just dissolve 60 g of potassium nitrate? (Within ±1.2 °C.)'+slip(38.3,1.2,'109.2:axis'),unit:'°C',ans:38.3,tol:1.2,wrong:[109.2],why:`Across from 60${NB}g to the KNO₃ curve, then down: about 38${NB}°C. On this steep curve, ±2${NB}g is about ±1.2${NB}°C.`,hint:'Not yet. Start at 60 g on the vertical axis, go across to the curve, then down.'},
+  pick:{q:'At 30 °C, a solution of 60 g of KNO₃ in 100 g of water would be…',ans:'a',opts:[['b','below the curve',''],['o','on the curve',''],['a','above the curve','']],why:'Below about 38 °C the water holds less than 60 g, so 60 g is above the curve.',no:'Not quite. At 30 °C the curve is lower than 60 g.'},
+  q:'60 g of KNO₃ dissolved in 100 g of water at 50 °C is cooled slowly. Where should crystals start, if they form?',opts:[['Near 38 °C, where the curve falls to 60 g.',1,'Correct. Above that temperature the solution is unsaturated; below it, it holds more than it can.'],['At 50 °C, as soon as the cooling begins.',0,'At 50 °C the water can hold 84.2 g, so 60 g is below the curve.'],['Near 20 °C, the temperature of the room.',0,'The curve falls to 60 g well above room temperature, near 38 °C.']]},
+ {id:'r-4',obj:'8.3.2',ctx:'Two chlorides',title:'KCl against NaCl at 70 °C',
+  ev:`<p>Read KCl at 70${NB}°C in the tool, then switch to NaCl at the same temperature.</p>`+tool('KCl',70,30),
+  num:{p:'What is the solubility of potassium chloride at 70 °C?'+slip(48.5,2,'45.8:read|51.2:read'),unit:'g',ans:48.5,tol:2,wrong:[45.8,51.2],why:`The KCl curve reads 48.5${NB}g at 70${NB}°C; NaCl reads 37.5${NB}g.`,hint:'Not yet. Make sure the tool shows KCl, then go up from 70 °C.'},
+  pick:{q:'At 70 °C, which dissolves more by mass in 100 g of water?',ans:'k',opts:[['k','KCl',''],['n','NaCl',''],['e','About the same','']],why:'About 48.5 g of KCl against 37.5 g of NaCl.',no:'Not quite. Read both curves at 70 °C.'},
+  q:'At 20 °C, NaCl dissolves 35.9 g and KCl 34.0 g. What do these and your 70 °C readings show?',opts:[['The curves cross between 20 and 70 °C, near 27 °C.',1,'Correct. NaCl leads at 20 °C and KCl at 70 °C, so the curves cross in between.'],['KCl dissolves more than NaCl at every temperature.',0,'At 20 °C NaCl’s 35.9 g is more than KCl’s 34.0 g.'],['One of the readings must be wrong, as curves never cross.',0,'Curves can cross: a steep one can pass a flat one.']]},
  {id:'r-5',obj:'8.3.2',ctx:'A curve with a peak',title:'Sodium sulfate at 60 °C',
   ev:`<p>Choose Na₂SO₄ and set 60${NB}°C. Its data are from USGS Bulletin 717 (1923).</p>`+tool('Na2SO4',60,30),
   num:{p:'What is the solubility of sodium sulfate at 60 °C?'+slip(45.3,2,'19.4:read|40:read'),unit:'g',ans:45.3,tol:2,wrong:[19.4,40.0],why:`The curve reads 45.3${NB}g per 100${NB}g of water at 60${NB}°C.`,hint:'Not yet. Go up from 60 °C to the Na₂SO₄ curve, then across.'},
-  pick:{q:'From its peak near 32.4 °C (about 50 g) to 60 °C, sodium sulfate’s solubility…',ans:'f',opts:[['r','rises',''],['f','falls',''],['n','stays the same','']],why:'From about 50 g at the peak to 45.3 g at 60 °C: it falls.',no:'Not quite. Compare about 50 g with 45.3 g.'},
+  pick:{q:'From its peak near 32.4 °C (about 50 g) to 60 °C, sodium sulfate’s solubility…',ans:'f',opts:[['r','rises',''],['f','falls',''],['n','stays the same','']],why:'From about 50 g at the peak to 45.3 g at 60 °C: it falls.',no:'Not quite. Compare about 50 g with your reading.'},
   q:'Why does sodium sulfate’s curve change direction near 32.4 °C?',opts:[['The solid changes there, from the decahydrate to the anhydrous salt.',1,'Correct. Each solid has its own curve; they meet at the transition point, 32.38 °C.'],['The water starts to boil off near 32.4 °C, so less of the salt can fit.',0,'Water does not boil near 32 °C. The solid in balance with the solution changes.'],['The salt begins to break down into new substances at 32.4 °C.',0,'Nothing breaks down. Glauber’s salt gives way to anhydrous sodium sulfate.']]},
  {id:'r-6',obj:'8.3.2',ctx:'Data of 1904',title:'Cerium(III) sulfate at 50 °C',
-  ev:`<p>Choose Ce₂(SO₄)₃ and set 50${NB}°C. The only table found for it is Koppel’s, of 1904, for 0 to 65${NB}°C.</p>`+tool('Ce2(SO4)3',50,5),
+  ev:`<p>Choose Ce₂(SO₄)₃ and set 50${NB}°C. Its curve is Koppel’s series for the 9-hydrate, measured in 1904.</p>`+tool('Ce2(SO4)3',50,5),
   num:{p:'What is the solubility of cerium(III) sulfate at 50 °C?'+slip(4.7,2,'21:read'),unit:'g',ans:4.7,tol:2,wrong:[21.0],why:`The curve reads 4.7${NB}g per 100${NB}g of water at 50${NB}°C.`,hint:'Not yet. Go up from 50 °C. The curve is low here: the axis runs only to 50 g.'},
-  pick:{q:'As the water warms from 0 to 50 °C, cerium(III) sulfate’s solubility…',ans:'f',opts:[['f','falls to under a quarter',''],['r','rises',''],['n','barely changes','']],why:'From 21.0 g at 0 °C to 4.7 g at 50 °C: under a quarter.',no:'Not quite. Compare 21.0 g at 0 °C with 4.7 g at 50 °C.'},
-  q:'Why does the tool stop cerium(III) sulfate’s curve at 65 °C?',opts:[['The 1904 table for its 9-hydrate covers only 0 to 65 °C.',1,'Correct. Past 65 °C other hydrates appear in the data, so the curve is not extended.'],['The salt boils away at temperatures above 65 °C.',0,'A salt does not boil away in water. The data simply end at 65 °C.'],['Its solubility is zero above 65 °C, so nothing is drawn.',0,'It is small, not zero. The source’s 9-hydrate data end at 65 °C.']]}
+  pick:{q:'From 21.0 g at 0 °C to your reading at 50 °C, its solubility…',ans:'f',opts:[['f','falls to under a quarter',''],['r','rises to about twice',''],['n','barely changes, within 2 g','']],why:'From 21.0 g at 0 °C to 4.7 g at 50 °C: under a quarter.',no:'Not quite. Compare 21.0 g with your reading.'},
+  q:'On paper only: a solution saturated with cerium(III) sulfate at 15 °C (11.9 g) is warmed to 50 °C. What should happen, if crystals can form?',opts:[['About 7 g per 100 g of water crystallizes as it warms.',1,'Correct. 11.9 − 4.7 = 7.2 g: this salt holds less as it warms, so warming, not cooling, brings crystals out.'],['More of it dissolves, as warm water dissolves more.',0,'Not for this salt: its curve falls as the water warms.'],['Nothing changes, as its curve is flat over 15 to 50 °C.',0,'Its curve falls steeply, from 11.9 g at 15 °C to 4.7 g at 50 °C.']]}
  ]},
-sat:{title:'Saturated or not',sub:'Points below, on and above a curve, and crystals on cooling',intro:'Four solutions. For each, compare its grams per 100 g of water with the curve at its temperature (±2 g), decide what type of solution it is, then explain what you would see. Curves are from the CRC Handbook.',
+sat:{title:'Saturated or not',sub:'Points below, on and above a curve, and crystals on cooling',intro:'Four solutions. For each, compare its grams per 100 g of water with the curve at its temperature (±2 g), decide what type of solution it is, then explain what you would see. Curves are from the CRC Handbook; sodium sulfate is from USGS Bulletin 717.',
  pickLabel:'Classify',pickTeks:'C.11(B)',pickQ:'What type of solution is it?',
  next:'Next: Ponds and hand warmers',
  cases:[
  {id:'s-1',obj:'8.3.2',ctx:'Below the curve',title:'20 g of KCl in 100 g of water at 30 °C',
   ev:`<p>All 20${NB}g of potassium chloride has dissolved in 100${NB}g of water at 30${NB}°C. The curve reads <b>37.1${NB}g</b> at 30${NB}°C.</p>`,
-  num:{p:'How many more grams of KCl could dissolve in this water at 30 °C?'+slip(17.1,2,'37.1:room'),unit:'g',ans:17.1,tol:2,wrong:[37.1],why:`37.1 − 20 = 17.1${NB}g more.`,hint:'Not yet. Subtract what is dissolved from the solubility.'},
+  num:{p:'How many more grams of KCl could dissolve in this water at 30 °C?'+slip(17.1,0.3,'37.1:room'),unit:'g',ans:17.1,tol:0.3,wrong:[37.1],why:`37.1 − 20 = 17.1${NB}g more.`,hint:'Not yet. Subtract what is dissolved from the solubility.'},
   pick:{ans:'u',opts:[['u','Unsaturated',''],['s','Saturated',''],['x','Supersaturated','']],why:'20 g is below the 37.1 g the water can hold: unsaturated.',no:'Not quite. Is 20 g below, on or above 37.1 g?'},
-  q:'A student adds one more small crystal of KCl and stirs. What happens?',opts:[['It dissolves, since the water can still hold 17 g more.',1,'Correct. In an unsaturated solution an added crystal dissolves.'],['It stays the same size: the solution is now at its limit.',0,'The solution is 17 g short of its limit, so the crystal dissolves.'],['It grows as crystals spread through the whole solution.',0,'That happens in a supersaturated solution, not one below the curve.']]},
- {id:'s-2',obj:'8.3.1',ctx:'On the curve',title:'114 g of NaNO₃ in 100 g of water at 50 °C',
-  ev:`<p>A solution holds 114${NB}g of sodium nitrate in 100${NB}g of water at 50${NB}°C, with a little solid at the bottom that has not changed in an hour. The curve reads <b>113.7${NB}g</b> at 50${NB}°C.</p>`,
-  pick:{ans:'s',opts:[['u','Unsaturated',''],['x','Supersaturated',''],['s','Saturated','']],why:'114 g is within ±2 g of 113.7 g: on the curve, saturated.',no:'Not quite. How far is 114 g from 113.7 g?'},
-  q:'Over that hour, what happened at the surface of the solid at the bottom?',opts:[['Particles left it and joined it at the same rate.',1,'Correct. Dissolving goes on, balanced by crystallization, so the solid holds steady.'],['Nothing: once saturated, dissolving stopped entirely.',0,'Dissolving does not stop at saturation; it is balanced by particles returning.'],['Particles only joined it, though too few to see.',0,'If particles only joined, the solid would grow and the solution would weaken.']]},
- {id:'s-3',obj:'8.3.1',ctx:'Above the curve',title:'90 g of KNO₃ in 100 g of water at 40 °C',
-  ev:`<p>Two flasks each hold 90${NB}g of potassium nitrate and 100${NB}g of water at 40${NB}°C. The curve reads <b>62.9${NB}g</b> at 40${NB}°C. Flask A has white solid at the bottom. Flask B was cooled slowly from 70${NB}°C and is perfectly clear.</p>`,
-  num:{p:'In flask A, how many grams of KNO₃ lie undissolved at the bottom?'+slip(27.1,2,'62.9:room|90:room'),unit:'g',ans:27.1,tol:2,wrong:[62.9,90],why:`90 − 62.9 = 27.1${NB}g stays solid; the solution above it holds 62.9${NB}g.`,hint:'Not yet. The water holds 62.9 g at 40 °C; the rest stays solid.'},
-  pick:{q:'What is the solution in flask B?',ans:'x',opts:[['s','Saturated, like flask A',''],['x','Supersaturated',''],['u','Unsaturated','']],why:'It holds 90 g with no solid, more than its solubility of 62.9 g: supersaturated.',no:'Not quite. Flask B has no solid, yet holds 90 g where 62.9 g is the limit.'},
-  q:'A student drops one small KNO₃ crystal into flask B. What should happen?',opts:[['Crystals grow and spread until about 27 g is solid.',1,'Correct. The seed starts crystallization, which goes on until the solution is saturated at 62.9 g.'],['The crystal dissolves, since the water is warm.',0,'At 40 °C the water already holds more than it can. The crystal grows.'],['Nothing: B is saturated, like A, with no change.',0,'B holds 27 g more than its solubility with no solid; it is supersaturated.']]},
+  q:'A student adds one more small crystal of KCl and stirs. What happens?',opts:[['It dissolves, since the water can still hold 17 g more.',1,'Correct. In an unsaturated solution an added crystal dissolves.'],['It grows, since any added crystal seeds more crystals to form.',0,'A seed crystal grows only in a supersaturated solution. This one is 17 g short of its limit.'],['It sinks and stays whole, since KCl dissolves slowly.',0,'Dissolving takes time, but with 17 g of room the crystal dissolves.']]},
+ {id:'s-2',obj:'8.3.1',ctx:'On the curve',title:'114 g of NaNO₃ added to 100 g of water at 50 °C',
+  ev:`<p>114${NB}g of sodium nitrate was added to 100${NB}g of water at 50${NB}°C and stirred. A few crystals stay at the bottom, and they have not changed in an hour. The curve reads <b>113.7${NB}g</b> at 50${NB}°C.</p>`,
+  pick:{ans:'s',opts:[['u','Unsaturated',''],['x','Supersaturated',''],['s','Saturated','']],why:'114 g is within ±2 g of 113.7 g, and solid sits in the solution unchanged: saturated.',no:'Not quite. How far is 114 g from 113.7 g, and what is at the bottom?'},
+  q:'10 g of water at 50 °C is stirred into the flask. What happens to the crystals at the bottom?',opts:[['They dissolve, as the added water can hold about 11 g more.',1,'Correct. 10 g of water at 50 °C holds about 11.4 g of NaNO₃, more than the few crystals left.'],['Nothing: a saturated solution never takes in any more solid at all.',0,'More water means more room: the limit is per mass of water.'],['They grow, because the added water dilutes the solution.',0,'Diluting makes room for more solute, so the crystals dissolve.']]},
+ {id:'s-3',obj:'8.3.1',ctx:'Above the curve',title:'55 g of KNO₃ in 100 g of water at 30 °C',
+  ev:`<p>Two flasks each hold 55${NB}g of potassium nitrate and 100${NB}g of water at 30${NB}°C. The curve reads <b>45.6${NB}g</b> at 30${NB}°C. Flask A has white solid at the bottom. Flask B was made at 40${NB}°C, where all 55${NB}g dissolved, then cooled slowly without being disturbed; it is perfectly clear.</p>`,
+  num:{p:'In flask A, how many grams of KNO₃ lie undissolved at the bottom?'+slip(9.4,0.3,'45.6:stays|55:allAdded'),unit:'g',ans:9.4,tol:0.3,wrong:[45.6,55],why:`55 − 45.6 = 9.4${NB}g stays solid; the solution above it holds 45.6${NB}g.`,hint:'Not yet. The water holds 45.6 g at 30 °C; the rest stays solid.'},
+  pick:{q:'What is the solution in flask B?',ans:'x',opts:[['s','Saturated, like flask A',''],['x','Supersaturated',''],['u','Unsaturated','']],why:'It holds 55 g with no solid, more than its solubility of 45.6 g: supersaturated.',no:'Not quite. Flask B has no solid, yet holds 55 g where 45.6 g is the limit.'},
+  q:'A student drops one small KNO₃ crystal into flask B. What should happen?',opts:[['Crystals grow and spread until about 9 g is solid.',1,'Correct. The seed starts crystallization, which goes on until the solution is saturated at 45.6 g.'],['The crystal dissolves, since the water is still warm.',0,'At 30 °C the water already holds more than it can. The crystal grows.'],['Nothing: B is saturated, like A, so nothing changes.',0,'B holds about 9 g more than its solubility with no solid; it is supersaturated.']]},
  {id:'s-4',obj:'8.3.2',ctx:'Crystals on cooling',title:'KNO₃ cooled from 70 to 30 °C',
-  ev:`<p>100${NB}g of water saturated with potassium nitrate at 70${NB}°C (<b>138.1${NB}g</b>) cools to 30${NB}°C (<b>45.6${NB}g</b>), and crystals form. Potassium nitrate crystallizes without water in its crystals.</p>`,
-  num:{p:'What mass of KNO₃ crystallizes?'+slip(92.5,2,'138.1:oneTemp|45.6:oneTemp'),unit:'g',ans:92.5,tol:2,wrong:[138.1,45.6],why:`138.1 − 45.6 = 92.5${NB}g crystallizes; 45.6${NB}g stays dissolved.`,hint:'Not yet. Subtract the solubility at 30 °C from the solubility at 70 °C.'},
-  pick:{q:'After cooling, with crystals at the bottom, the solution above them is…',ans:'s',opts:[['x','Supersaturated',''],['s','Saturated at 30 °C',''],['u','Unsaturated','']],why:'It holds 45.6 g, the solubility at 30 °C, in contact with crystals: saturated.',no:'Not quite. How much stays dissolved, and is solid present?'},
+  ev:`<p>100${NB}g of water saturated with potassium nitrate at 70${NB}°C (<b>138.1${NB}g</b>) cools to 30${NB}°C, and crystals form. Potassium nitrate crystallizes without water in its crystals.</p>`,
+  num:{p:'Read the solubility at 30 °C from the curves in the reading, then find the mass of KNO₃ that crystallizes.'+slip(92.5,2,'138.1:oneTemp|45.6:oneTemp'),unit:'g',ans:92.5,tol:2,wrong:[138.1,45.6],why:`138.1 − 45.6 = 92.5${NB}g crystallizes; 45.6${NB}g stays dissolved.`,hint:'Not yet. Subtract the solubility at 30 °C from the solubility at 70 °C.'},
+  pick:{q:'After cooling, with crystals at the bottom, the solution above them is…',ans:'s',opts:[['x','Supersaturated at 30 °C',''],['s','Saturated at 30 °C',''],['u','Unsaturated at 30 °C','']],why:'It holds the solubility at 30 °C, in contact with crystals: saturated.',no:'Not quite. How much stays dissolved, and is solid present?'},
   q:'Why would this difference be wrong for sodium sulfate cooled from 30 to 10 °C?',opts:[['It crystallizes as a hydrate, taking water out with it.',1,'Correct. Glauber’s salt carries ten waters per formula unit, so less water is left to hold the rest.'],['Sodium sulfate does not dissolve at all below 32.4 °C.',0,'It dissolves: 9.0 g at 10 °C and 40.0 g at 30 °C. The problem is the hydrate.'],['Its solubility rises as it cools, so nothing crystallizes.',0,'Below 32.4 °C its solubility falls as it cools. The problem is the water in its crystals.']]}
  ]},
 pond:{title:'Ponds and hand warmers',sub:'Oxygen against the criteria, dawn and afternoon, and a supersaturated pouch',intro:'Two pond cases and two hand-warmer cases. Oxygen values are for fresh water in contact with air at sea-level pressure (USGS); TCEQ’s criteria are set for Texas rivers and lakes and are used here only as a benchmark. In fresh water 1 ppm is about 1 mg/L. '+HAND,
  pickLabel:'Interpret',pickTeks:'C.11(C)',pickQ:'What does the evidence show?',
- next:'Next: Lesson 8.4, How fast a solid dissolves. The curve tool in the reading (§8.3.2) holds every curve of this lesson.',
+ next:'Next: Lesson 8.4, How fast a solid dissolves. The curve tool in the reading (§8.3.2) holds every salt curve of this lesson.',
  cases:[
  {id:'p-1',obj:'8.3.4',ctx:'An August morning',title:'A stock pond at 31 °C',
   ev:`<p>A rancher’s meter reads <b>3.4${NB}mg/L</b> of dissolved oxygen at dawn in a stock pond at <b>31${NB}°C</b>. At that temperature, fresh water in contact with air at sea-level pressure holds <b>${o31.toFixed(2)}${NB}mg/L</b> (USGS equation, Benson and Krause). AgriLife writes that below 3${NB}ppm most warmwater fish are stressed and below 2${NB}ppm some species die.</p>`,
-  num:{p:'How far below the saturation value is the reading?'+slip(4.03,0.02,'7.43:diff|3.4:diff'),unit:'mg/L',ans:4.03,tol:0.02,wrong:[7.43,3.4],why:`${o31.toFixed(2)} − 3.4 = 4.03${NB}mg/L below saturation.`,hint:'Not yet. Subtract the reading from the saturation value.'},
+  num:{p:'How far below the saturation value is the reading?'+slip(4.03,0.05,'7.43:diff|3.4:diff'),unit:'mg/L',ans:4.03,tol:0.05,wrong:[7.43,3.4],why:`${o31.toFixed(2)} − 3.4 = 4.0${NB}mg/L below saturation.`,hint:'Not yet. Subtract the reading from the saturation value.'},
   pick:{ans:'n',opts:[['s','Already below AgriLife’s stress level',''],['n','Just above the 3 mg/L stress level',''],['h','Healthy: at the saturation value','']],why:'3.4 mg/L is just above 3, the level AgriLife gives for stress, and far below saturation.',no:'Not quite. Compare 3.4 mg/L with AgriLife’s 3 and 2, and with 7.43.'},
-  q:'What can the rancher conclude from this one reading?',opts:[['The fish are close to stress; it says nothing about a 24-hour mean.',1,'Correct. A single dawn reading cannot be compared with a 24-hour mean, but it is close to AgriLife’s stress level.'],['The pond breaks the Texas rule, since 3.4 mg/L is under the 5.0 mean.',0,'5.0 mg/L is a 24-hour mean, set for rivers and lakes. One reading cannot break it.'],['The pond is fine, since warm water always holds plenty of oxygen.',0,'Warm water holds less oxygen: 7.43 mg/L at most at 31 °C, and this pond is at 3.4.']]},
+  q:`If the same pond were at 26 °C instead of 31 °C, what would change?`,opts:[[`It could hold more oxygen: saturation is ${o26.toFixed(2)} mg/L at 26 °C.`,1,'Correct. Cooler water holds more oxygen at saturation, though the pond’s actual oxygen also depends on its life.'],['It could hold less oxygen, since cooler water holds less gas.',0,'Gases are less soluble in warm water, so cooler water holds more.'],['Nothing: saturation depends on pressure, not on temperature.',0,'It depends on both: at sea-level pressure, 7.43 mg/L at 31 °C but more when cooler.']]},
  {id:'p-2',obj:'8.3.4',ctx:'The reading’s simulation',title:'Dawn and afternoon',
-  ev:`<p>The pond simulation in the reading (§8.3.4), with two sunny days, gives a low of <b>${dawn.toFixed(1)}${NB}mg/L</b> near dawn on day 2 and a high of <b>${aft.toFixed(1)}${NB}mg/L</b> in the afternoon. These are simulated from a stated model, not measured: photosynthesis by day, respiration day and night, and mixing with the air.</p>`,
-  num:{p:'How much does the simulated oxygen rise from dawn to afternoon?'+slip(swing,0.1,aft+':diff|'+dawn+':diff'),unit:'mg/L',ans:swing,tol:0.1,wrong:[aft,dawn],why:`${aft.toFixed(1)} − ${dawn.toFixed(1)} = ${swing.toFixed(1)}${NB}mg/L.`,hint:'Not yet. Subtract the dawn low from the afternoon high.'},
-  pick:{q:'When is the oxygen lowest, in the model and in real ponds?',ans:'d',opts:[['d','Around dawn',''],['a','In the afternoon',''],['m','Around midnight','']],why:'After a whole night of respiration with no photosynthesis. AgriLife: it “is usually lowest right at daylight”.',no:'Not quite. When has the pond gone longest without photosynthesis?'},
+  ev:`<p>The pond simulation in the reading (§8.3.4), with two sunny days, gives a low of <b>${dawn.toFixed(1)}${NB}mg/L</b> near dawn on day 2 and a high of <b>${aft.toFixed(1)}${NB}mg/L</b> in the afternoon. Switched to a cloudy day 2, it gives <b>${r1(P1.dawn2.C)}${NB}mg/L</b> on the morning of day 2 and <b>${r1(P1.dawn3.C)}${NB}mg/L</b> near dawn on day 3. These are simulated from a stated model, not measured: photosynthesis by day, respiration day and night, and mixing with the air; the model never lets the oxygen rise above saturation, so the sunny afternoon high is the saturation value.</p>`,
+  num:{p:'On two sunny days, how much does the simulated oxygen rise from dawn to afternoon?'+slip(swing,0.1,aft+':diff|'+dawn+':diff'),unit:'mg/L',ans:swing,tol:0.1,wrong:[aft,dawn],why:`${aft.toFixed(1)} − ${dawn.toFixed(1)} = ${swing.toFixed(1)}${NB}mg/L.`,hint:'Not yet. Subtract the dawn low from the afternoon high.'},
+  pick:{q:'With a cloudy day 2, when is the simulated oxygen lowest?',ans:'3',opts:[['2','The morning of day 2, near 3 mg/L',''],['3','Near dawn on day 3, below 2 mg/L',''],['a','The afternoon of day 2, as clouds pass','']],why:'After a dim day 2 and a second night of respiration, it falls to about 1.5 mg/L: below AgriLife’s 2 mg/L.',no:'Not quite. Compare the two morning values the case gives.'},
   q:'Why does a cloudy day make the next dawn worse?',opts:[['Less light means less photosynthesis, so less oxygen is made.',1,'Correct. TPWD: photosynthesis “may slow down on cloudy days”, while respiration goes on.'],['Clouds cool the water, and cool water holds less oxygen.',0,'Cool water holds more oxygen, not less. The cause is less photosynthesis.'],['Clouds stop the fish from breathing until the sun returns.',0,'The fish keep respiring. The problem is that little oxygen is made.']]},
  {id:'p-3',obj:'8.3.3',ctx:'Straight from the reset',title:'A hand warmer that will not start',
   ev:`<p>The teacher lifts a sealed hand warmer out of boiling water with tongs and, while it is still hot, flexes the disc. Nothing happens. An hour later, at room temperature, the same flex sets off crystals across the pouch. Solid sodium acetate trihydrate begins to melt at <b>58${NB}°C</b> (University of Washington).</p>`,
-  pick:{ans:'h',opts:[['h','Too hot for the trihydrate to crystallize',''],['b','The disc was broken by the boiling water',''],['e','The pouch had no sodium acetate left','']],why:'At and above about 58 °C the trihydrate melts, so its crystals cannot grow. Once the pouch cooled, the same disc worked.',no:'Not quite. The same disc worked an hour later. What changed?'},
-  q:'Why does the cooled pouch crystallize when the hot one did not?',opts:[['Cooled, it is supersaturated, so crystals can start.',1,'Correct. At room temperature it holds more than the trihydrate’s solubility; hot, it does not.'],['Cooling lets new sodium acetate seep into the pouch.',0,'The pouch is sealed. The same solution is simply cooler.'],['Cooling makes the solution boil, which starts crystals.',0,'Nothing boils at room temperature. Cooling made the solution supersaturated.']]},
+  pick:{q:'What best explains why nothing happened the first time?',ans:'h',opts:[['h','Above about 58 °C, the trihydrate cannot form',''],['s','The solution held no extra solute to crystallize',''],['d','The disc works only once after each reset','']],why:'At and above about 58 °C the trihydrate melts, so its crystals cannot grow. Once the pouch cooled, the solution was supersaturated and the disc worked.',no:'Not quite. The same pouch, with the same solute and disc, worked an hour later. What changed?'},
+  q:'What should the teacher do before handing a freshly reset pouch to a student?',opts:[['Let it cool, undisturbed, to room temperature first.',1,'Correct. Cooled, it is supersaturated and ready; disturbing it early can start crystals too soon.'],['Flex the disc harder, several times, while the pouch is still hot.',0,'While it is hot, no trihydrate crystals can form, however hard the disc is flexed.'],['Open the pouch and drop in a seed crystal to help.',0,'The pouch stays sealed: it is never opened, cut or tasted.']]},
  {id:'p-4',obj:'8.3.3',ctx:'One tested pouch',title:'How warm it gets',
-  ev:`<p>In a published test, one reusable pouch reached <b>51.8${NB}°C</b> a minute after its disc was flexed and <b>54.8${NB}°C</b> at most, after 8 minutes (Alp and Balköse, 2024). Sodium acetate trihydrate begins to melt at 58${NB}°C and is fully dissolved at 79${NB}°C (University of Washington). ${HAND}</p>`,
+  ev:`<p>In a published test, one reusable pouch reached <b>51.8${NB}°C</b> a minute after its disc was flexed and <b>54.8${NB}°C</b> at most, after 8 minutes (Alp and Balköse, 2024). Pure sodium acetate trihydrate begins to melt at 58${NB}°C and is fully dissolved at 79${NB}°C (University of Washington); a pouch’s mix varies. ${HAND}</p>`,
   num:{p:'How many degrees did the pouch warm between the first minute and its maximum?'+slip(3,0.1,'54.8:diff|51.8:diff'),unit:'°C',ans:3,tol:0.1,wrong:[54.8,51.8],why:`54.8 − 51.8 = 3.0${NB}°C.`,hint:'Not yet. Subtract 51.8 °C from 54.8 °C.'},
-  pick:{q:'Why does the pouch stay below 58 °C?',ans:'b',opts:[['p','The plastic stops any heat above 55 °C',''],['w','Its water boils away at 55 °C',''],['b','Near its melting point, crystals stop forming','']],why:'Crystallizing releases heat until the mix nears its melting point, while the pouch loses heat to the air.',no:'Not quite. What happens to the trihydrate at 58 °C?'},
-  q:'To reuse it, why heat the sealed pouch in boiling water rather than in hot tap water?',opts:[['Every crystal must dissolve, which needs about 79 °C.',1,'Correct. A crystal left behind would seed the pouch as it cools. The teacher uses tongs and keeps students away from the pot.'],['Boiling water makes the pouch’s plastic soft and clear.',0,'The plastic is not the point. The crystals must all dissolve, which needs about 79 °C.'],['Tap water would leak into the pouch through the disc.',0,'The pouch is sealed. The reason is to dissolve every crystal.']]}
+  pick:{q:'Why does the pouch stay below 58 °C?',ans:'b',opts:[['p','The plastic stops any heat above 55 °C',''],['b','Near its melting point, crystals stop forming',''],['w','Its water starts to boil away near 55 °C','']],why:'Crystallizing releases heat until the mix nears its melting point, while the pouch loses heat to the air.',no:'Not quite. What happens to the trihydrate at 58 °C?'},
+  q:'After a reset, one crystal is left undissolved in the pouch. What will most likely happen as it cools?',opts:[['It seeds the solution, so the pouch crystallizes early.',1,'Correct. A seed crystal starts crystallization; that is why the reset must dissolve every crystal.'],['It dissolves as the pouch cools, since cool water holds more.',0,'Sodium acetate’s solubility falls as it cools, so the crystal does not dissolve: it seeds more.'],['Nothing, since only the metal disc can start crystals.',0,'Any crystal of the solute can act as a seed, not only the disc.']]}
  ]}
 };
 })();
