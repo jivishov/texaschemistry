@@ -6,6 +6,7 @@ folder in the Phase 2 PR that builds Unit 11 (the repo has `.nojekyll`, so `_sta
 main).
 
 Status: all four lessons written, built and checked in a scratch copy of the Unit 8 kit, and reviewed twice. 2026-12-15.
+Emil's decisions of 2026-12-16 are applied (see "Decisions" below).
 
 ## What exists
 
@@ -56,20 +57,30 @@ listed under open issues. The main corrections:
 - Carbon-14 printed as 5,730 years everywhere; Th-234, Th-230 and N-13 half-lives updated to the live IAEA values.
 - Spanish: "energía de enlace nuclear", "vida media (semivida)". Nuclide symbols now have screen-reader labels.
 
+## Decisions (Emil, 2026-12-16)
+
+- Honors material goes in boxes, as in Unit 8. The two Honors spreads became boxes: "Positrons and electron capture" on
+  the 11.2 Gamma emission spread, and "Mass into energy" (with the Sun's mass loss) on the 11.4 "Why both release
+  energy" spread. Their worked examples became worked text inside the box; their items (u112-r9, u114-r8) moved to the
+  same section; the second, Honors-mode decayEq was dropped (its `data-honors` option is still in sims.js, unused).
+- Comanche Peak and the South Texas Project may be named: they are public facilities. Operators are still never named.
+- Lesson folders follow Unit 8's kit. Unit 8's builder turns a two-character code such as `81` into `reading-8-1.html`
+  and any other code into its dotted form, so `11.1` gives `reading-11-1.html`, the same page pattern as Unit 8. A
+  literal `111` would build `reading-111.html`. Unit 10 uses `10.1` the same way.
+- Acetate as NaC₂H₃O₂, water at 18.02 g/mol, "Gulf of America (formerly Gulf of Mexico)": none of the three appears in
+  Unit 11; apply them if Phase 2 adds any.
+- The case file stays an outline until Phase 2.
+
 ## Open issues for Phase 2 or the teacher
 
 1. Kit changes Unit 11 needs: register `'nuc': ('js', 'js/nuc.js', None, '/* ===== Nuclear arithmetic'),` in `kit.py`
    MODULES after `soln`; apply `tools/qa/*.patch` (slips read `U2.nuc.SLIP`, the item stub knows `U2.nuc`, the sim
    check skips seg buttons hidden by a mode switch). Units 1 to 7 are untouched by these.
-2. Lesson folders are named `11.1` to `11.4` (Unit 8 uses `81`, `82`). The kit built them as `reading-11-1.html` and so on;
-   check this still holds with Unit 8's final kit.
+2. Lesson folders: see Decisions. Check that the kit's rule for two-digit units still holds in Unit 8's final kit.
 3. The case file is not written. `unit.json` holds a provisional one, and each lesson's last tab says "Next: the Unit 11
    case file". Hub and slides are not staged either.
-4. Honors material in 11.2 (positrons and electron capture) and 11.4 (mass into energy) fills whole spreads; Unit 8 uses
-   only Honors boxes. Decide whether to keep the spreads (marked "Honors" in their items) or fold them into boxes.
-5. Plant names: the pages name Comanche Peak and the South Texas Project, which are facilities, not companies; the
-   operators are never named. If the house rule is meant to cover facility names too, use "near Glen Rose" and "near Bay
-   City" only.
+4. (Settled: Honors material is in boxes, as in Unit 8.)
+5. (Settled: plant names are allowed.)
 6. Time-sensitive: ERCOT shares (fact sheet of December 2026), "as of 2026" on fusion and on Texas plants. Recheck before
    publishing.
 7. Recalled, not fetched this session (ledger section 11): Re-187 bare-ion half-life, Texas plants being pressurized

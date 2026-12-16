@@ -18,16 +18,16 @@ fusion in the Sun, then sunlight, then the cell.
 | 11.3 | Half-life and medicine | 11.3.1 to 11.3.3 half-life, calculations, decay curves (support C); 11.3.4 imaging and therapy (C) | decayDice, halfCurve, medPick | Count the half-lives; Read the curve; Choose the isotope |
 | 11.4 | Fission, fusion and power | 11.4.1 fission and chain reactions, 11.4.2 fusion, 11.4.3 comparison (B); 11.4.4 nuclear power and solar cells in Texas (C) | chain, energyKg, bindCurve, ercotMix | Split or join; Inside the reactor; Power for Texas |
 
-Each lesson has: a reading of 10 to 12 spreads (opener, content spreads with standard and simpler-language text side by
-side, 12 or 13 worked examples, Honors boxes or one Honors spread, review, summary), 20 items (12 reading, 8 slides,
+Each lesson has: a reading of 10 or 11 spreads (opener, content spreads with standard and simpler-language text side by
+side, 11 or 12 worked examples, Honors boxes as in Unit 8, review, summary), 20 items (12 reading, 8 slides,
 DOK 1 to 3), 12 mission cases (number task, pick, decide question), an agree/disagree opener (setup.js) and lesson.json.
 
 ## 2. Honors material
 
 - 11.1: magic numbers (box).
-- 11.2: positron emission and electron capture (one spread, items flagged "Honors.").
+- 11.2: positron emission and electron capture (box on the Gamma emission spread; item u112-r9 flagged "Honors.").
 - 11.3: radiocarbon dating and how a PET scan sees (boxes; item u113-s8 is flagged "Honors.").
-- 11.4: mass into energy, E = mc² with 931.5 MeV per u (one spread; u114-r8 flagged), and the Sun's mass loss (box).
+- 11.4: mass into energy, E = mc² with 931.5 MeV per u, and the Sun's mass loss (one box on the "Why both release energy" spread; u114-r8 flagged).
 
 ## 3. Data
 
