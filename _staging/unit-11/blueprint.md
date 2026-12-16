@@ -49,8 +49,9 @@ case file". Phase 2 writes it following the Unit 8 case file, once that exists o
 ## 5. Phase 2 build steps
 
 1. Wait for Unit 8 to merge; diff its final kit against the copy used here (branch `claude/cool-dijkstra-7gok8j`, 2026-12-15).
-2. Copy `src/` to `tools/pages-kit/src/unit11/`, `modules/nuc.js` to `tools/pages-kit/modules/js/nuc.js`, and register
-   `'nuc'` in `kit.py` MODULES after `soln` (see README).
+2. Copy `src/` to `tools/pages-kit/src/unit11/`, `modules/nuc.js` to `tools/pages-kit/modules/js/nuc.js`, register
+   `'nuc'` in `kit.py` MODULES after `soln`, and apply `tools/unitbuild.py.patch` so lesson `111` builds as
+   `reading-11-1.html` (see README).
 3. Port the three QA script patches (README) into the kit's `qa/` scripts.
 4. Copy `tests/unit11.test.js` to `tools/pages-kit/tests/`; regenerate `nuclides.js` from the live IAEA data and re-run.
 5. Build, then QA, slips, items, tests, `kit.py check`, and light/dark screenshots at desktop and phone widths.

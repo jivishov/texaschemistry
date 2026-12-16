@@ -131,14 +131,14 @@ test('data: energy, the Sun and ERCOT', () => {
 });
 
 test('11.1 mission answers recomputed', () => {
-  const C = cases('11.1'), want = {'n-1': 131 - 53, 'n-2': 18 - 9, 'n-3': 235 - 92, 'n-4': 99 - 43, 's-1': 8 / 6, 's-2': 8 / 8,
+  const C = cases('111'), want = {'n-1': 131 - 53, 'n-2': 18 - 9, 'n-3': 235 - 92, 'n-4': 99 - 43, 's-1': 8 / 6, 's-2': 8 / 8,
     's-3': 5 / 6, 's-4': (210 - 84) / 84, 'k-2': 86 - 2, 'k-4': 2.72e8 / 890.8};
   for (const [id, v] of Object.entries(want)) assert.ok(Math.abs(C[id].num.ans - v) <= C[id].num.tol, `${id}: ${C[id].num.ans} against ${v}`);
   assert.ok(Math.abs(X.jPerMol(2.8228) / 1000 / 890.8 - C['k-4'].num.ans) <= C['k-4'].num.tol, 'k-4 from the unrounded energy');
 });
 
 test('11.2 mission answers recomputed', () => {
-  const C = cases('11.2'), d = (A, Z, m) => X.decay(A, Z, m);
+  const C = cases('112'), d = (A, Z, m) => X.decay(A, Z, m);
   const want = {'r-1': X.PART.alpha.Z, 'r-4': X.PART.beta.Z, 'b-1': d(234, 92, 'a').A, 'b-2': d(131, 53, 'b').Z, 'b-3': d(137, 55, 'b').Z,
     'b-4': d(99, 43, 'g').A, 'c-1': d(234, 90, 'b').Z, 'c-2': d(d(226, 88, 'a').A, 86, 'a').A, 'c-3': 82 - (90 - 2 * (232 - 208) / 4),
     'c-4': d(210, 82, 'b').A - 4};
@@ -146,7 +146,7 @@ test('11.2 mission answers recomputed', () => {
 });
 
 test('11.3 mission answers recomputed', () => {
-  const C = cases('11.3'), pct = (t, T) => 100 * X.frac(t, T);
+  const C = cases('113'), pct = (t, T) => 100 * X.frac(t, T);
   const want = {'h-1': pct(24.06, 8.02), 'h-2': pct(220, U11.HL['F-18'].T), 'h-3': X.tFor(1 / 8, 5.27), 'h-4': X.left(80, 15.28, 3.82),
     'v-2': pct(18, 6), 'v-3': X.tFor(.25, 15), 'v-4': pct(132, 66), 'm-1': pct(24.04, 6.01), 'm-2': pct(16.04, 8.02), 'm-3': pct(34.2, 11.4),
     'm-4': pct(330, 110)};
@@ -157,7 +157,7 @@ test('11.3 mission answers recomputed', () => {
 });
 
 test('11.4 mission answers recomputed', () => {
-  const C = cases('11.4'), E = U11.ENERGY, en = Object.fromEntries(U11.ERCOT.energy2025), cp = Object.fromEntries(U11.ERCOT.capacity2026);
+  const C = cases('114'), E = U11.ENERGY, en = Object.fromEntries(U11.ERCOT.energy2025), cp = Object.fromEntries(U11.ERCOT.capacity2026);
   const want = {'k-1': 1 + 235 - 140 - 94, 'k-2': 2 + 3 - 1, 'k-3': 42 - 43, 'k-4': (3 + 3 - 4) / 2,
     'c-1': Math.pow(2, 6), 'c-2': E.neutronsPerFission - 0.6 - 1, 'c-3': E.neutronsPerFission - 2.0, 'c-4': E.enrichment / E.u235Natural,
     't-1': en.Nuclear / cp.Nuclear, 't-2': en.Solar / cp.Solar, 't-3': E.fissionJkg / 5.55e7, 't-4': U11.TXNUC.reduce((s, p) => s + p.reactors, 0)};
