@@ -102,6 +102,54 @@ try{u8=[1,2,3,4,5,6].map(i=>cp.execSync(`git -C "${REPO}" show ${U8B}:tools/page
 if(u8)for(const k of ['ionization','dissociation','strong electrolyte','weak electrolyte','concentration','complete ionic equation','net ionic equation','spectator ion']){
   const re=new RegExp('"'+esc(k)+'":\\{d:"((?:[^"\\\\]|\\\\.)*)"');const m=re.exec(u8);ok(m&&GL[k]&&m[1]===GL[k].d,`"${k}" word for word from Unit 8`)}
 
+/* ---------- 6. item banks and missions ---------- */
+const TEKS={'91':'C.12(B)','92':'C.12(A)','93':'C.12(E)','94':'C.12(C)','95':'C.12(D)'};
+for(const L of ['91','92','93','94','95']){const dir=path.join(SRC,'lessons',L),h=fs.readFileSync(path.join(dir,'reading.html'),'utf8');
+  const fi=path.join(dir,'items.js'),fm=path.join(dir,'missions.js');ok(fs.existsSync(fi)&&fs.existsSync(fm),`${L}: items.js and missions.js exist`);if(!fs.existsSync(fi)||!fs.existsSync(fm))continue;
+  const g={console,Math};g.window=g;vm.createContext(g);vm.runInContext(fs.readFileSync(fi,'utf8'),g);
+  const OBJ=g.OBJ||{},IT=g.ITEMS||[];
+  ok(Object.keys(OBJ).length>=3&&Object.entries(OBJ).every(([k,v])=>k.startsWith('9.'+L[1]+'.')&&v.teks===TEKS[L]&&v.t),`${L}: objectives carry the lesson's TEKS ${TEKS[L]}`);
+  /* the section heading in force at each reading slot */
+  const slotSec={};let cur=null;for(const m of h.matchAll(/<span class="secno">([^<]+)<\/span>|data-item="([^"]+)"/g)){if(m[1])cur=m[1].replace('§','');else slotSec[m[2]]=cur}
+  const rd=IT.filter(i=>i.surf==='reading'),sl=IT.filter(i=>i.surf==='slides');
+  ok(IT.length===20&&rd.length===12&&sl.length===8,`${L}: 12 reading and 8 slides items (${rd.length}, ${sl.length})`);
+  const seen=new Set();
+  for(const it of IT){ok(!seen.has(it.id),`${L}: item ${it.id} unique`);seen.add(it.id);
+    ok(new RegExp('^u'+L+'-(r|s)\\d+$').test(it.id),`${L}: item id ${it.id}`);
+    ok(OBJ[it.obj]&&it.sec===it.obj,`${L}: ${it.id} objective ${it.obj} defined, section matches`);
+    ok([1,2,3].includes(it.dok),`${L}: ${it.id} DOK`);
+    ok(it.opts.length>=3&&it.opts.filter(o=>o[1]===1).length===1&&it.opts[0][1]===1,`${L}: ${it.id} one correct option, listed first`);
+    ok(new Set(it.opts.map(o=>o[0])).size===it.opts.length&&it.opts.every(o=>o[0]&&o[2]),`${L}: ${it.id} options distinct, each with feedback`);
+    if(it.surf==='reading'){ok(it.id in slotSec,`${L}: ${it.id} has a slot in the reading`);
+      if(slotSec[it.id]&&slotSec[it.id]!=='Review')ok(slotSec[it.id]===it.sec,`${L}: ${it.id} section ${it.sec} matches its slot's ${slotSec[it.id]}`)}}
+  for(const id of Object.keys(slotSec))ok(seen.has(id),`${L}: slot ${id} has an item`);
+  /* missions */
+  const M0=fs.readFileSync(fm,'utf8');const m={console,Math};m.window=m;m.U2={U9:Object.assign({},U9,{missions(){},mountSims(){}})};vm.createContext(m);vm.runInContext(M0,m);
+  const M=m.MISSIONS;ok(M&&M.order&&M.order.length===3,`${L}: three mission tabs`);if(!M)continue;
+  const sims=fs.readFileSync(path.join(dir,'sims.js'),'utf8'),cids=new Set();
+  for(const t of M.order){const T=M[t];ok(T&&T.title&&T.intro&&T.pickQ&&T.next&&T.cases.length>=4,`${L}/${t}: tab fields and at least four cases`);
+    for(const c of T.cases){const C=`${L}/${c.id}`;ok(!cids.has(c.id),`${C} unique`);cids.add(c.id);
+      ok(OBJ[c.obj],`${C} objective ${c.obj} defined`);ok(c.title&&c.ctx&&c.ev,`${C} title, context, evidence`);
+      const n=c.num;if(n){ok(isFinite(n.ans)&&n.tol>=0&&n.why&&n.hint,`${C} num complete`);
+        for(const w of n.wrong||[])ok(Math.abs(w-n.ans)>n.tol,`${C} wrong value ${w} outside the tolerance`);
+        const sp=/<span class="sslip" hidden data-ans="([^"]*)" data-tol="([^"]*)" data-slips="([^"]*)"><\/span>/.exec(n.p);
+        if(sp){ok(+sp[1]===n.ans&&+sp[2]===n.tol,`${C} slip span matches ans and tol`);
+          for(const[v,k]of U9.slips(sp[3])){ok(k in U9.SLIP,`${C} slip kind ${k} exists`);ok(Math.abs(v-n.ans)>n.tol,`${C} slip value ${v} outside the tolerance`);
+            ok(U9.slipOf(v,U9.slips(sp[3]),n.tol,n.ans)===k,`${C} slip value ${v} finds its own kind ${k}`)}
+          for(const w of n.wrong||[])ok(U9.slipOf(w,U9.slips(sp[3]),n.tol,n.ans)!==undefined,`${C} wrong ${w} checked`)}}
+      const p=c.pick;ok(p&&p.opts.some(o=>o[0]===p.ans)&&new Set(p.opts.map(o=>o[0])).size===p.opts.length&&p.why&&p.no,`${C} pick answer among its buttons`);
+      ok(c.q&&c.opts.length===4&&c.opts.filter(o=>o[1]===1).length===1&&c.opts[0][1]===1&&c.opts.every(o=>o[2]),`${C} decide: four options, one correct, listed first, all with feedback`);
+      for(const s of c.ev.matchAll(/data-sim="([^"]+)"/g)){ok(new RegExp('U2\\.'+s[1]+'=').test(sims),`${C} model ${s[1]} defined`);ok(/U2\.U9\.mountSims\(\)/.test(M0),`${C} missions mount the model`)}}}}
+/* 9.5 missions arithmetic */
+const AM={H:1.008,C:12.01,N:14.01,O:16.00,Na:22.99};
+ok(near(AM.Na+AM.H+AM.C+3*AM.O,84.01,0.005)&&near(2*AM.C+4*AM.H+2*AM.O,60.05,0.005)&&near(2*AM.H+AM.O,18.02,0.005),'molar masses NaHCO3 84.01, CH3COOH 60.05, H2O 18.02');
+ok(near(4.20/84.01,0.0500,0.00005)&&near(0.30*2*18.02,10.81,0.005),'9.5 p-2 0.0500 mol; p-4 10.8 g');
+ok(near(U9.TITRATION.unknownHCl*25.00/0.100,21.40,0.005)&&near(0.02150*0.100/0.02500,0.0860,0.00005),'9.5 t-1 21.40 mL; 21.50 mL gives 0.0860 M');
+ok(near(0.01500*0.0500*2/0.02500,0.0600,1e-6)&&near(0.01660*0.500/0.01000,0.830,1e-6)&&near(0.830*60.05/10,4.98,0.005)&&near(0.0083/0.100*1000,83.0,0.05),'9.5 t-2 0.0600 M; t-3 0.830 M, 4.98 g per 100 mL, 83.0 mL at 0.100 M');
+ok(near(0.02200*0.100/0.02500,0.0880,1e-6)&&near(0.0500*7.2e-3,3.6e-4,1e-9)&&near(0.15*2,0.30,1e-9),'9.5 t-4 0.0880 M; n-2 ionized-only slip 3.6e-4 mol; p-3 0.30 mol NH3');
+/* 9.4 missions at 0.050 M */
+ok(near(pHw(1.8e-5,0.050),3.03,0.005)&&near(14+Math.log10(U9.weakX(1.8e-5,0.050)),10.97,0.005)&&near(0.050/9.4e-4,53.2,0.05)&&near(14+Math.log10(0.050),12.70,0.005),'9.4 m-1, m-3: 0.050 M acetic acid pH 3.03, NH3 pH 10.97, ratio 53.2, NaOH pH 12.70');
+
 /* ---------- 5. no em dash anywhere in the staged folder ---------- */
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
 for(const f of walk(ROOT).filter(f=>/\.(js|html|md|json|css)$/.test(f)&&!f.includes(path.join('preview','kit')))){const t=fs.readFileSync(f,'utf8');ok(!t.includes(String.fromCharCode(0x2014)),`no em dash in ${path.relative(ROOT,f)}`)}

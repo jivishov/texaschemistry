@@ -255,7 +255,13 @@ const SLIP={
   flipV:'Your answer swaps the two volumes. Moles of base = its molarity × its own volume in liters; then divide by the acid sample’s volume.',
   massMol:'Your answer does not divide the grams by the molar mass. Moles = grams ÷ molar mass (g/mol).',
   gramsMol:'Your answer is in moles. The question asks for grams: multiply the moles by the molar mass.',
-  recorded:'Your answer uses the equivalence point volume. The question asks what the recorded volume gives.'};
+  recorded:'Your answer uses the equivalence point volume. The question asks what the recorded volume gives.',
+  iteAte:'Your answer uses the -ite ion. An -ic acid with no hydro- comes from the -ate ion, which has one O more.',
+  hypo:'Your answer drops the hypo- prefix. A hypo-…-ous acid comes from the hypo-…-ite ion, which has one O fewer than the -ite ion.',
+  anionSign:'Your answer has the wrong sign. An acid’s anion is negative: its charge balances the positive H⁺ ions.',
+  cationSign:'Your answer has the wrong sign. The metal ion is positive: it balances the negative OH⁻ ions.',
+  hAsOH:'Your answer is [H₃O⁺], not [OH⁻]. Find [OH⁻] = (1.0 × 10⁻¹⁴) ÷ [H₃O⁺].',
+  flip:'Your answer is upside down: it divides the smaller value by the larger. Put the solution the question asks about on top.'};
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
 /* the slip a wrong value v matches (as U2.soln.judge in Unit 8): the first listed wrong path within the answer's relative
    tolerance of it (at least 0.5%), or the wrong value rounded to 2 or 3 significant figures, unless the answer rounds the

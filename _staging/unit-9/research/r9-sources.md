@@ -143,9 +143,9 @@ https://diverdi.colostate.edu/all_courses/CRC%20reference%20data/dissociation%20
 |---|---|---|---|
 | Acetic acid | 4.756 | 1.75 × 10⁻⁵ | pages use OpenStax's 1.8 × 10⁻⁵ (same to 2 s.f.) |
 | Hydrofluoric acid | 3.20 | 6.3 × 10⁻⁴ | weak acid example |
-| Nitrous acid | 3.25 | 5.6 × 10⁻⁴ | naming example only |
+| Nitrous acid | 3.25 | 5.6 × 10⁻⁴ | 9.4 missions s-1, m-2 and 9.5 n-2: 0.10 M, [H₃O⁺] 7.2 × 10⁻³ M, pH 2.14 (calculated) |
 | Carbonic acid, step 1 | 6.35 | 4.5 × 10⁻⁷ | rain, soda water (qualitative) |
-| Phosphoric acid, step 1 | 2.16 | 6.9 × 10⁻³ | naming example only |
+| Phosphoric acid, step 1 | 2.16 | 6.9 × 10⁻³ | 9.4 mission s-3: 0.10 M, [H₃O⁺] 2.3 × 10⁻² M, pH 1.64 (calculated) |
 | Sulfuric acid, step 2 | 1.99 | 1.0 × 10⁻² | the note on H2SO4 above |
 | Formic acid | 3.75 | 1.8 × 10⁻⁴ | not used |
 | Ammonium ion (for NH3) | 9.25 | Kb = 1.8 × 10⁻⁵ | weak base example (OpenStax also gives 1.8 × 10⁻⁵) |
@@ -180,6 +180,8 @@ sits near pH 5.7 (§3), so a real dilution series levels off there first.
 
 Conductivity evidence reused from Unit 8 (8.2 research note r82, CRC): 0.100 M HCl 39.1 mS/cm at 25 °C; at 20 °C, 0.5% by
 mass HCl (about 0.14 M) 45.1 mS/cm and 0.5% acetic acid (about 0.083 M) 0.3 mS/cm. Units 8 and 9 must quote these the same way.
+Also from the same CRC row, as Unit 8's r82 records it: 5% acetic acid (about 0.83 M) 1.2 mS/cm at 20 °C (9.4 mission q-1:
+45.1 ÷ 1.2 = 37.6).
 
 ## 5. Indicators and titration
 
@@ -272,3 +274,22 @@ pH values for specific Texas rivers; measured pH of 0.10 M HCl; the AgriLife soi
   NaC2H3O2. Decision (Emil, 2026-12-16): the common US textbook form, NaC2H3O2, site-wide. Unit 9 writes the ion C2H3O2⁻
   and the salt NaC2H3O2, and keeps acetic acid as CH3COOH, as Units 6 and 8 do; 9.2 says HC2H3O2 and CH3COO⁻ are the same
   acid and ion, and that Unit 6 wrote NaCH3COO.
+
+## 10. Added for the item banks and missions (2026-12-16)
+
+- OpenStax Chemistry 2e §4.2, Stomach Antacids box: "Several antacids have aluminum hydroxide, Al(OH)3, as an active
+  ingredient." and "One of the most common antacids is calcium carbonate, CaCO3." The box calls milk of magnesia "a
+  suspension of the sparingly soluble base magnesium hydroxide"; the main text, "an aqueous suspension of solid Mg(OH)2".
+  Pages say "a magnesium hydroxide antacid", no brand. Culinary Aspects of Chemistry box (same section): "NaHCO3 is a base."
+  https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions (9.5 missions p-1, p-2, n-3).
+- U.S. FDA Compliance Policy Guide Sec. 525.825, Vinegar: "Each of the varieties of vinegar listed below should contain 4
+  grams of acetic acid per 100 mL.(20oC)"; for diluted vinegar, "in no case should it be less than 4 percent".
+  https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cpg-sec-525825-vinegar-definitions-adulteration-vinegar-eels
+  (9.5 mission t-3: the textbook sample, 0.830 M × 60.05 g/mol, holds about 5.0 g per 100 mL).
+- OpenStax Chemistry 2e Appendix H: phosphoric acid Ka1 7.5 × 10⁻³, Ka2 6.2 × 10⁻⁸, HPO₄²⁻ Ka3 4.2 × 10⁻¹³; carbonic acid
+  Ka1 4.3 × 10⁻⁷, HCO₃⁻ Ka2 4.7 × 10⁻¹¹. https://openstax.org/books/chemistry-2e/pages/h-ionization-constants-of-weak-acids
+  With NH₃ Kb 1.8 × 10⁻⁵ (NH₄⁺ Ka 5.6 × 10⁻¹⁰), HPO₄²⁻ + NH₃ ⇌ PO₄³⁻ + NH₄⁺ has K of about 8 × 10⁻⁴: ammonia, or a hydrogen
+  carbonate, takes phosphoric acid's third H⁺ only partly in water. The salt maker says so for those pairs, and no item or
+  mission uses H₃PO₄ with NH₃ or a carbonate.
+- Molar masses, two decimals (project decision): NaHCO₃ 84.01, CH₃COOH 60.05, H₂O 18.02 g/mol.
+- The titration missions are textbook examples (Emil, 2026-12-16): no student lab with hydrochloric acid is implied.

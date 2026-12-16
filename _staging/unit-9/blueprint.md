@@ -8,9 +8,9 @@ Every number traces to `research/r9-sources.md`.
 
 Five lessons, each a reading chapter and a missions page, built later with `tools/pages-kit` (Unit 8's kit). Staged now:
 the reading text of every lesson (`src/lessons/9N/reading.html`), the anticipation guides (`setup.js`), the glossary
-(`src/glossary-N.js`), the unit's data and arithmetic (`src/common.js`) and nine simulations (`src/lessons/9N/sims.js`).
-Not staged: the item banks (`items.js`), the missions data (`missions.js`), the hub page, the slides and the case file.
-Section 9 lists what those should contain.
+(`src/glossary-N.js`), the unit's data and arithmetic (`src/common.js`), nine simulations (`src/lessons/9N/sims.js`),
+and, since 2026-12-16, the item banks (`items.js`) and missions (`missions.js`) of every lesson, written to section 9's
+plan and reviewed. Not staged: the hub page, the slides and the case file. Section 9 lists what those should contain.
 
 ## 2. Standards
 
@@ -143,6 +143,9 @@ examples (products; net ionic; carbonates; titration arithmetic), Honors box (wh
 review, sources.
 
 ## 9. To build in Phase 2
+
+Items and missions below are now staged (2026-12-16); the plan is kept as the record of what they cover. Still to build:
+the hub, slides and the case file.
 
 **Items (per lesson, 20: 12 reading, 8 slides).** The reading texts already hold 12 `data-item` slots each
 (`u9N-r1` to `u9N-r12`). Write each item against the objective and section of its slot. Apply Unit 8's item rules:
