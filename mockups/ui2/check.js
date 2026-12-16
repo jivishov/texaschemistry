@@ -1,0 +1,129 @@
+/* End-to-end check of a generated lesson page, driven by the page's own data.
+   Every worked example, check and mission task is answered wrong first (a known wrong path where the lesson names one,
+   then a value no path explains) and the message on screen is compared with the lesson's text; then it is answered right.
+   Every control of every simulation is pressed. Width overflow and small tap targets are measured on every screen.
+     node check.js PAGE.html [WIDTH HEIGHT]      exit code 1 on any failure */
+const { chromium } = require('playwright');
+const path = require('path');
+const [file, W = '1366', H = '657'] = process.argv.slice(2);
+if (!file) { console.error('usage: node check.js PAGE.html [WIDTH HEIGHT]'); process.exit(2); }
+
+/* runs in the page */
+function driver() {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const plain = s => String(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).replace(/[₀-₉]/g, c => '₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).replace(/⁺/g, '+').replace(/⁻/g, '−').replace(/\s+/g, ' ').trim();
+  const text = h => { const d = document.createElement('div'); d.innerHTML = h; return plain(d.textContent); };
+  const shown = e => e ? plain(e.textContent) : '';
+  const noYet = t => String(t || '').replace(/^Not yet\. /, '');
+  const UM = U2[LIVE.module], fails = [], n = { slips: 0, misses: 0, right: 0, choices: 0 };
+  const fail = (where, what) => fails.push(where + ': ' + what);
+  const expect = (where, el, html) => { const a = shown(el), b = text(html); if (!b || !a.includes(b)) fail(where, `expected "${b.slice(0, 90)}" but the page shows "${a.slice(0, 90)}"`); };
+  const submit = (host, v, sci) => { const f = $('form.ans', host); if (!f) return false;
+    if (sci) { $('.sc-c', host).value = Number(v).toExponential(); $('.sc-e', host).value = ''; } else $('.field input', host).value = String(v);
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); return true; };
+  /* a wrong value that no named wrong path explains */
+  const stray = t => { const tol = t.sci ? Math.abs(t.ans) * (t.rel || .005) : t.tol;
+    for (const k of [1.37, 2.9, .31, 7.3]) { const v = +(t.ans * k + (t.sci ? 0 : .777)).toPrecision(6);
+      if (Math.abs(v - t.ans) <= tol * 2 || UM.slipOf(v, t.wrong || [], tol, t.ans)) continue;
+      if (t.sci && ['x10', 'exp'].includes(U2.sci.judge(v, t.ans, t.rel || .005).kind)) continue; return v; } return null; };
+  /* one number task: wrong by each named path, wrong by a stray value, then right */
+  function number(where, host, t, miss) {
+    for (const [v, kind] of t.wrong || []) { if (!UM.SLIP[kind]) { fail(where, 'no message for the wrong path ' + kind); continue; }
+      const tol = t.sci ? Math.abs(t.ans) * (t.rel || .005) : t.tol; if (UM.slipOf(v, t.wrong, tol, t.ans) !== kind) continue;   /* shadowed by an earlier path */
+      submit(host, v, t.sci); expect(where + ' wrong path ' + kind, $('.fb.no', host), UM.SLIP[kind]); n.slips++; }
+    const s = stray(t); if (s != null) { submit(host, s, t.sci); expect(where + ' stray value', $('.fb.no', host), noYet(miss)); n.misses++; }
+    submit(host, t.ans, t.sci); const ok = $('.fb.ok', host); if (!ok) return fail(where, 'the right answer ' + t.ans + ' was not accepted');
+    expect(where + ' worked answer', ok, t.why); n.right++;
+  }
+  /* one choice task. order[k] is the index, in the lesson's data, of the option shown k-th */
+  function choice(where, host, opts, order) {
+    const wrong = order.findIndex(i => !opts[i][1]), right = order.findIndex(i => opts[i][1]);
+    $(`.opt[data-k="${wrong}"]`, host).click(); expect(where + ' wrong option', $(`.opt[data-k="${wrong}"] small`, host), opts[order[wrong]][2]);
+    $(`.opt[data-k="${right}"]`, host).click(); const ok = $('.opt.ok', host); if (!ok) return fail(where, 'the right option was not accepted');
+    if (opts[order[right]][2]) expect(where + ' right option', $('small', ok), opts[order[right]][2]); n.choices++;
+  }
+  const turn = (len, k) => [...Array(len).keys()].map(i => (i + k) % len);
+  const api = {
+    section(i) { const secs = $$('#s-read article > section'); const b = $('#pager [data-sec-go="' + i + '"]'); if (i && b) b.click(); const s = secs[i]; if (s.hidden) fail('section ' + i, 'the pager did not show it');
+      const out = { id: s.id, title: s.dataset.title, watch: 0, practice: 0, checks: 0 };
+      $$('[data-we]', s).forEach(root => { const ws = root.dataset.we.split(',').map(k => LIVE.we[k]);
+        if (ws[0].kind === 'watch') { let g = 0; while ($('[data-n]', root) && g++ < 20) $('[data-n]', root).click(); if ($$('dd.hid', root).length) fail('worked example ' + ws[0].id, 'lines stay hidden'); out.watch++; return; }
+        ws.forEach((w, k) => { const tab = $$('[role=tab]', root)[k]; if (tab) tab.click(); const host = $$('.tasksin', root)[k], where = 'worked example ' + w.id;
+          if (host.hidden) return fail(where, 'its tab did not open');
+          if (w.type === 'sel') choice(where, host, w.opts.map(o => [o[1], o[0] === 'ok' ? 1 : 0, o[0] === 'ok' ? w.wex : noYet(w.msg)]), w.opts.map((o, j) => j));
+          else number(where, host, { ...w, why: w.wex }, w.msg); out.practice++; }); });
+      $$('[data-check]', s).forEach(el => { const id = el.dataset.check, it = LIVE.items[id]; choice('check ' + id, el, it.opts, turn(it.opts.length, +id.split('-r')[1])); out.checks++; });
+      out.overflow = document.documentElement.scrollWidth - innerWidth; return out; },
+    agree() { $$('#agRows .ag').forEach(r => $('button', r).click()); return $$('#agRows [aria-pressed=true]').length; },
+    reveal() { LIVE.ag.forEach((a, i) => $(`#agEnd .seg button[data-i="${i}"][data-v="${a[1]}"]`).click()); const b = $('#agShow'); if (!b || b.disabled) return fail('agree or disagree', 'cannot reveal'), 0; b.click();
+      LIVE.ag.forEach((a, i) => expect('agree or disagree ' + (i + 1), $$('#agEnd .verdict')[i], a[2].replace(/^(Agree|Disagree)\. /, ''))); return $$('#agEnd .verdict').length; },
+    sims(scope) { const out = [];
+      $$(scope + ' [data-sim]').forEach(d => { const det = d.closest('details'); if (det) det.open = true; let presses = 0;
+        const press = () => { $$('.seg button, .ctl .btn', d).forEach(b => { if (b.isConnected && !b.disabled) { b.click(); presses++; } }); };
+        press(); $$('select', d).forEach(s => [...s.options].forEach(o => { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); presses++; }));
+        $$('input[type=range]', d).forEach(r => [r.min, r.max, (+r.min + +r.max) / 2].forEach(v => { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); presses++; }));
+        press(); const c = $('canvas', d);
+        out.push({ sim: d.dataset.sim, presses, canvas: c ? c.width + 'x' + c.height : 'none', readouts: $$('.ro', d).length, flat: $$('.ro > span', d).filter(v => /[A-Za-z)]\d/.test(v.textContent) && !$('sub', v) && /^(H|N|C|O|Na|K|Ca|Ba|Mg|Li|S|P|Cl|Br|F|I|\(|\d)+$/.test(v.textContent.split(/[ ,:;/·]/)[0])).length }); });
+      return out; },
+    mission(k) { const m = LIVE.missions.tabs[k]; $(`#mPick [data-m="${k}"]`).click(); let solved = 0;
+      m.cases.forEach((c, ci) => { $(`.cpath [data-case="${ci}"]`).click(); const host = $('#cTasks'), where = `mission ${k} case ${c.id}`;
+        if (!shown($('.casecard h2')).includes(text(c.title))) fail(where, 'the case card shows another case');
+        const next = () => { const b = $('[data-next]', host); if (b) b.click(); else fail(where, 'no button to go on'); };
+        c.nums.forEach(nm => { number(where, host, nm, nm.hint); next(); });
+        if (c.pick) { choice(where + ' ' + m.pickLabel, host, c.pick.opts.map(o => [o[1], o[0] === c.pick.ans ? 1 : 0, o[0] === c.pick.ans ? 'Correct. ' + c.pick.why : c.pick.no]), c.pick.opts.map((o, j) => j)); next(); }
+        choice(where + ' Decide', host, c.opts, turn(c.opts.length, ci + 1)); next();
+        if (shown($('.fin h3', host)) !== 'Case solved') fail(where, 'the case did not finish'); else solved++; });
+      return { tab: k, cases: m.cases.length, solved, chip: $(`#mPick [data-m="${k}"]`).classList.contains('done'), score: shown($('#mScore')), cta: shown($('.fin .cta')) }; },
+    targets() { return $$('button, a, input, select, summary').filter(e => e.offsetParent && !e.closest('.term, p, li, dd, td, .fb, .hintbox, figcaption') && !e.matches('.term'))
+      .map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.height < 40).map(([e, r]) => (e.className || e.tagName).toString().slice(0, 24) + ' "' + plain(e.textContent || e.value || '').slice(0, 18) + '" ' + Math.round(r.height)); },
+    state() { return { tabM: shown($('#tabM')), overflow: document.documentElement.scrollWidth - innerWidth, fails: fails.splice(0), n }; },
+  };
+  window.__t = api;
+}
+
+(async () => {
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: +W, height: +H } });
+  const errs = [], fails = [];
+  p.on('pageerror', e => errs.push((e.stack || e.message).split('\n').slice(0, 4).join(' ').slice(0, 420)));
+  p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 300)); });
+  const url = 'file://' + path.resolve(file);
+  await p.goto(url); await p.evaluate(() => localStorage.clear()); await p.goto(url); await p.waitForTimeout(700);
+  await p.evaluate(driver);
+  const take = async () => { const s = await p.evaluate(() => __t.state()); fails.push(...s.fails); return s; };
+  const nsec = await p.evaluate(() => document.querySelectorAll('#s-read article > section').length);
+  const tot = { watch: 0, practice: 0, checks: 0 }; let small = new Set(), over = 0;
+  if (await p.evaluate(() => __t.agree()) !== await p.evaluate(() => LIVE.ag.length)) fails.push('agree or disagree: not every statement took an answer');
+  for (let i = 0; i < nsec; i++) {
+    const r = await p.evaluate(i => __t.section(i), i); await p.waitForTimeout(120);
+    tot.watch += r.watch; tot.practice += r.practice; tot.checks += r.checks; over = Math.max(over, r.overflow);
+    (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
+  }
+  const verdicts = await p.evaluate(() => __t.reveal());
+  await p.evaluate(() => document.querySelector('#segLayout [data-l=all]').click()); await p.waitForTimeout(300);
+  const rsims = await p.evaluate(() => __t.sims('#s-read')); await p.waitForTimeout(500);
+  const s1 = await take();
+  await p.click('.tabs [data-go=mission]'); await p.waitForTimeout(300);
+  const order = await p.evaluate(() => LIVE.missions.order), mis = [], msims = [];
+  for (const k of order) { mis.push(await p.evaluate(k => __t.mission(k), k)); await p.waitForTimeout(150); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t)); }
+  /* simulations that sit inside mission cases */
+  for (const k of order) { const cs = await p.evaluate(k => LIVE.missions.tabs[k].cases.map((c, i) => /data-sim=/.test(c.ev) ? i : -1).filter(i => i >= 0), k);
+    for (const ci of cs) { await p.evaluate(([k, ci]) => { document.querySelector(`#mPick [data-m="${k}"]`).click(); document.querySelector(`.cpath [data-case="${ci}"]`).click(); }, [k, ci]); await p.waitForTimeout(300);
+      msims.push(...await p.evaluate(() => __t.sims('#mCases'))); await p.waitForTimeout(300); over = Math.max(over, (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth))); } }
+  const s2 = await take(); over = Math.max(over, s2.overflow);
+  /* saved answers survive a reload */
+  await p.reload(); await p.waitForTimeout(600);
+  const after = await p.evaluate(() => ({ tabM: document.querySelector('#tabM').textContent, solved: document.querySelectorAll('#s-read .opt.ok').length, we: document.querySelectorAll('#s-read .fb.ok, #s-read .tasksin input:disabled').length }));
+  mis.forEach(m => { if (m.solved !== m.cases || !m.chip) fails.push(`mission ${m.tab}: ${m.solved} of ${m.cases} cases solved, chip done: ${m.chip}`); });
+  if (s2.tabM !== order.length + '/' + order.length || after.tabM !== s2.tabM) fails.push(`missions counter: ${s2.tabM} before reload, ${after.tabM} after`);
+  if (verdicts !== (await p.evaluate(() => LIVE.ag.length))) fails.push('agree or disagree: verdicts missing');
+  [...rsims, ...msims].forEach(s => { if (!s.presses) fails.push('simulation ' + s.sim + ': no control found'); if (s.flat) fails.push('simulation ' + s.sim + ': a readout shows a formula without subscripts'); });
+  if (over > 0) fails.push('the page is wider than the screen by ' + over + ' px');
+  if (errs.length) fails.push(...errs.map(e => 'script error: ' + e));
+  const n = s2.n;
+  console.log(`${path.basename(file)} at ${W}x${H}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses).join(', ')}`
+    + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`);
+  if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }
+  await b.close(); process.exit(fails.length ? 1 : 0);
+})().catch(e => { console.error('FAILED', e.message.slice(0, 800)); process.exit(1); });

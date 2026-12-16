@@ -1,0 +1,217 @@
+/* The lesson page: shell, reading sections, worked examples, checks, simulations and missions.
+   Data comes in window.LIVE (written by convert.py from the pages kit's own lesson data). The kit's simulation code
+   (window.U2 and the unit's module, here U2.U9) is loaded before this script and is used as it is. */
+(()=>{
+const LIVE=window.LIVE,U2=window.U2||{},UM=U2[LIVE.module]||{};
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const numOf=s=>parseFloat(String(s).replace(/,/g,'').replace(/[−–]/g,'-').trim());
+const turn=(a,k)=>a.slice(k%a.length).concat(a.slice(0,k%a.length));
+const IC={
+  check:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  arrow:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  back:'<svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  bulb:'<svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>'};
+const mkStore=p=>({
+  get(k,d){try{const v=localStorage.getItem(p+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(p+k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem(p+k)}catch(e){}},
+  clear(){try{Object.keys(localStorage).filter(k=>k.startsWith(p)).forEach(k=>localStorage.removeItem(k))}catch(e){}}});
+const Store=mkStore('ui2:'+LIVE.id+':'),Pref=mkStore('ui2:pref:');
+const SLIP=UM.SLIP||{},slipOf=UM.slipOf||(()=>null);
+const noYet=t=>String(t||'').replace(/^Not yet\. /,'');
+
+/* ---------- task engine: one task at a time. A task is a number (plain or in scientific notation) or a choice ---------- */
+function Tasks(root,tasks,opt={}){
+  const N=tasks.length,blank=()=>({done:false,tries:0,hint:false,val:'',val2:'',out:'',bad:[]});
+  let S=opt.key?Store.get(opt.key,null):null;
+  if(!S||!S.st||S.st.length!==N)S={st:tasks.map(blank),cur:0};
+  const st=S.st;let fb=null,box=null;
+  const save=()=>{if(opt.key)Store.set(opt.key,S)};
+  const hintOf=t=>noYet(t.hint)||'Check the setup and the units, then try again.';
+  const title=(t,i)=>`Task ${i+1}`+(t.kind?' · '+t.kind:'');
+  const whyOf=t=>t.type==='num'?(t.why||''):((t.opts.find(o=>o[1])||[])[2]||'');
+  function render(focus){
+    const fin=!opt.compact&&S.cur===-1;let h='';
+    if(!opt.compact)h+='<ol class="path">'+tasks.map((t,i)=>`<li class="${st[i].done?'done':''} ${i===S.cur?'cur':''}"><span class="nd">${st[i].done?IC.check:i+1}</span><span class="nl">${t.kind||''}</span></li>`).join('')+'</ol>';
+    if(fin){const first=st.filter(s=>s.tries===0).length;
+      h+=`<div class="card fin"><div class="tick">${IC.check}</div><h3>${opt.doneTitle||'Done'}</h3><p>${N} of ${N} tasks solved.</p><p>${first===N?'Every one on the first try.':first+' on the first try.'}</p><div class="cta">${opt.doneCta||''}</div></div>`;
+    }else h+=card(S.cur);
+    const done=tasks.map((t,i)=>[t,st[i],i]).filter(x=>x[1].done);
+    if(!opt.compact&&done.length)h+=`<p class="logt">Your results <button class="link" data-reset>Start over</button></p><div class="log">`+done.map(([t,s,i])=>`<details><summary>${IC.check}<span>${title(t,i)}</span><b>${s.out}</b></summary><p>${whyOf(t)}</p></details>`).join('')+'</div>';
+    root.innerHTML=h;bind();
+    if(focus){const f=$('[data-af]',root)||$('.field input:not(:disabled)',root);f&&f.focus({preventScroll:true})}
+  }
+  function card(i){
+    const t=tasks[i],s=st[i];
+    let h=`<article class="card task"><header><span class="kick keep">${opt.compact?(t.kick||'Stop and check'):title(t,i)+' of '+N}</span><span class="code">${t.code||''}</span></header><h3>${t.q}</h3>${t.extra||''}`;
+    if(t.type==='num')h+=`<form class="ans" novalidate><div class="field">${t.pre?`<span class="unit" style="margin:0 8px 0 0">${t.pre}</span>`:''}${t.sci?'<span data-sci></span>':`<input inputmode="decimal" autocomplete="off" aria-label="${esc(t.label||'Your answer')}" value="${esc(s.val)}" ${s.done?'disabled':''} placeholder="?">`}${t.unit?`<span class="unit">${t.unit}</span>`:''}</div>${s.done?'':'<button class="btn pri">Check</button>'}</form>`;
+    else h+=t.opts.map((o,k)=>{const bad=s.bad.includes(k),ok=s.done&&o[1];return `<button class="opt ${ok?'ok':''} ${bad?'bad':''}" data-k="${k}" ${s.done||bad?'disabled':''}><span class="l">${'ABCDEFGH'[k]}</span><span>${o[0]}${(bad||ok)&&o[2]?`<small>${o[2]}</small>`:''}</span></button>`}).join('');
+    if(fb&&t.type==='num')h+=`<div class="fb ${fb.ok?'ok':'no'}" role="status"><b>${fb.ok?'Correct.':fb.soft?'':'Not yet.'}</b> ${fb.msg}</div>`;
+    if(s.hint&&t.hint&&!(fb&&fb.h)&&!s.done)h+=`<div class="hintbox"><b>Hint</b>${hintOf(t)}</div>`;
+    h+='<footer>';
+    if(s.done)h+=opt.compact?'':`<span></span><button class="btn pri" data-next data-af>${st.every(x=>x.done)?'See your results':'Next task'} ${IC.arrow}</button>`;
+    else h+=(!s.hint&&t.hint?`<button class="link" data-hint>${IC.bulb} Need a hint?</button>`:'<span></span>')+(s.tries?`<span class="fine">${s.tries} ${s.tries>1?'tries':'try'} so far. Keep going.</span>`:'');
+    return h+'</footer></article>';
+  }
+  function solve(i,out){const s=st[i];s.done=true;s.out=out;save();opt.onSolve&&opt.onSolve(i);opt.onProgress&&opt.onProgress(st.filter(x=>x.done).length)}
+  function bind(){
+    const rs=$('[data-reset]',root);rs&&rs.addEventListener('click',()=>{if(opt.key)Store.del(opt.key);opt.onReset?opt.onReset():location.reload()});
+    const i=S.cur,t=tasks[i],s=st[i];if(!t)return;
+    const form=$('form',root),slot=$('[data-sci]',root);
+    if(slot&&U2.sci){box=U2.sci.make({label:t.label||'Answer'});slot.replaceWith(box.box);box.c.value=s.val;box.e.value=s.val2;box.c.placeholder='?';if(s.done)box.c.disabled=box.e.disabled=true}
+    if(form)form.addEventListener('submit',e=>{e.preventDefault();let x,shown;
+      if(t.sci&&box){s.val=box.c.value;s.val2=box.e.value;x=box.value();shown=isFinite(x)?box.norm(x):''}
+      else{const inp=$('input',form);s.val=inp.value;x=numOf(inp.value);shown=esc(inp.value.trim())}
+      if(!isFinite(x)){fb={ok:false,soft:true,msg:'Enter a number first.'};return render(true)}
+      const tol=t.sci?Math.abs(t.ans)*(t.rel||.005):(t.tol!=null?t.tol:Math.abs(t.ans)*.005);
+      if(Math.abs(x-t.ans)<=tol){fb={ok:true,msg:t.why||''};solve(i,(t.pre?t.pre+' ':'')+shown+(t.unit?' '+t.unit:''));return render(true)}
+      s.tries++;let m=null;
+      const k=slipOf(x,t.wrong||[],tol,t.ans);if(k)m=SLIP[k];
+      /* of the kit's scientific-notation slips only the two about the power of ten apply outside mole counts */
+      if(!m&&t.sci&&U2.sci){const j=U2.sci.judge(x,t.ans,t.rel||.005);if(j.kind==='x10'||j.kind==='exp')m=U2.sci.SLIP[j.kind]}
+      if(m)fb={ok:false,msg:m};else if(t.miss){fb={ok:false,msg:noYet(t.miss)};if(s.tries>1)s.hint=true}else{fb={ok:false,msg:hintOf(t),h:true};s.hint=true}
+      save();render(true);const f=$('.field',root);f&&f.classList.add('shake')});
+    $$('.opt',root).forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;if(t.opts[k][1])solve(i,'✓');else{s.tries++;s.bad.push(k);save()}render(true)}));
+    const hb=$('[data-hint]',root);hb&&hb.addEventListener('click',()=>{s.hint=true;fb=null;save();render()});
+    const nb=$('[data-next]',root);nb&&nb.addEventListener('click',()=>{fb=null;S.cur=st.findIndex(x=>!x.done);save();render(true);if(S.cur===-1&&opt.onAll)opt.onAll()});
+  }
+  if(S.cur!==-1&&st[S.cur]&&st[S.cur].done)S.cur=st.findIndex(x=>!x.done);
+  if(opt.compact||!tasks[S.cur]&&S.cur!==-1)S.cur=Math.max(0,Math.min(N-1,S.cur));   /* a single card has no results screen */
+  render();opt.onProgress&&opt.onProgress(st.filter(x=>x.done).length);
+  return {isDone:i=>st[i].done,allDone:()=>st.every(x=>x.done)};
+}
+
+/* ---------- simulations: the kit's own code, mounted where the page puts them ---------- */
+function mountSims(scope=document){$$('[data-sim]',scope).forEach(d=>{if(d._m)return;d._m=1;const f=U2[d.dataset.sim];if(!f)return;
+  try{f(d,{target:d.dataset.target})}catch(e){console.error('simulation '+d.dataset.sim,e)}
+  const ar=()=>$$('.cv',d).forEach((cv,i)=>{const a=parseFloat(cv.style.aspectRatio);if(!a)return;cv.style.setProperty('--ar',a);if(!i)d.classList.toggle('tallpic',a<1.25)});ar();
+  try{new MutationObserver(ar).observe(d,{subtree:true,attributes:true,attributeFilter:['style']})}catch(e){}
+  $$('.simnote',d).forEach(n=>n.setAttribute('aria-live','polite'))})}
+
+/* ---------- reading: glossary ---------- */
+const GLOSS=LIVE.gloss;let glossEl=null;
+document.addEventListener('click',e=>{const t=e.target.closest('.term');if(glossEl){glossEl.remove();glossEl=null}if(!t)return;
+  const g=GLOSS[t.dataset.term],r=t.getBoundingClientRect();if(!g)return;glossEl=document.createElement('div');glossEl.className='card gloss';glossEl.setAttribute('role','note');
+  glossEl.innerHTML=`<b>${t.dataset.term}</b>${g[0]}${g[1]?` <i>Spanish: ${g[1]}</i>`:''}`;document.body.append(glossEl);
+  glossEl.style.left=clamp(r.left+scrollX,8,innerWidth-glossEl.offsetWidth-8)+'px';glossEl.style.top=r.bottom+scrollY+6+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&glossEl){glossEl.remove();glossEl=null}});
+
+/* ---------- reading: agree or disagree, answered before reading, again at the end, then revealed ---------- */
+const AG=LIVE.ag;
+(function(){if(!$('#agRows'))return;const A=Store.get('agree',AG.map(()=>null)),B=Store.get('agree2',AG.map(()=>null));let shown=Store.get('agShown',false);
+  const seg=(i,arr)=>`<span class="seg" role="group" aria-label="Statement ${i+1}"><button data-i="${i}" data-v="1" aria-pressed="${arr[i]===1}">Agree</button><button data-i="${i}" data-v="0" aria-pressed="${arr[i]===0}">Disagree</button></span>`;
+  const say=v=>v===null?'no answer':v?'Agree':'Disagree';
+  function rows(){$('#agRows').innerHTML=AG.map((a,i)=>`<div class="ag"><span>${a[0]}</span>${seg(i,A)}</div>`).join('');
+    $$('#agRows button').forEach(b=>b.onclick=()=>{A[+b.dataset.i]=+b.dataset.v;Store.set('agree',A);rows()})}
+  function end(){const root=$('#agEnd');if(!root)return;const n=B.filter(x=>x!==null).length;
+    root.innerHTML=`<div class="kick">${root.dataset.kick}</div><p class="fine" style="margin:0 0 4px">${root.dataset.do}</p>`
+      +AG.map((a,i)=>`<div class="ag"><span>${a[0]}</span>${shown?`<span class="fine">Before: ${say(A[i])} · Now: ${say(B[i])}</span><p class="verdict"><b class="${B[i]===a[1]?'':'n'}">${a[1]?'Agree.':'Disagree.'}</b> ${a[2].replace(/^(Agree|Disagree)\. /,'')}</p>`:seg(i,B)}</div>`).join('')
+      +(shown?'':`<p style="margin:12px 0 0;display:flex;gap:12px;align-items:center"><button class="btn pri" id="agShow" ${n<AG.length?'disabled':''}>Reveal</button><span class="fine">${n<AG.length?n+' of '+AG.length+' answered':'All answered.'}</span></p>`);
+    $$('#agEnd .seg button').forEach(b=>b.onclick=()=>{B[+b.dataset.i]=+b.dataset.v;Store.set('agree2',B);end()});
+    const s=$('#agShow');s&&(s.onclick=()=>{shown=true;Store.set('agShown',true);end()})}
+  rows();end();
+})();
+
+/* ---------- reading: worked examples. Watch reveals line by line; Finish it and On your own are one task each ---------- */
+$$('[data-we]').forEach(root=>{
+  const ws=root.dataset.we.split(',').map(i=>LIVE.we[i]);
+  if(ws[0].kind==='watch'){const w=ws[0];let shown=Store.get('we:'+w.id,Math.min(2,w.steps.length));
+    const draw=()=>{const c=i=>(i<shown?'':'hid')+(i===shown-1&&shown>2?' rev':'');
+      root.innerHTML=`<div class="kick keep">Worked example ${w.lvl}</div><h3>${w.q}</h3><dl>${w.steps.map((r,i)=>`<dt class="${c(i)}">${r[0]}</dt><dd class="${c(i)}">${r[1]}</dd>`).join('')}</dl>
+      <footer>${shown<w.steps.length?`<button class="btn" data-n>Show the next line: ${w.steps[shown][0].toLowerCase()}</button><span class="fine">Say it to yourself first.</span>`:`<span class="fine">${IC.check} All ${w.steps.length} lines shown.</span>`}</footer>`;
+      const b=$('[data-n]',root);b&&(b.onclick=()=>{shown++;Store.set('we:'+w.id,shown);draw()})};
+    draw();return}
+  root.innerHTML=ws.length>1?'<span class="seg" role="tablist" aria-label="Practice">'+ws.map((w,i)=>`<button role="tab" data-i="${i}">${w.lvl}</button>`).join('')+'</span>':'';
+  const hosts=ws.map(w=>{const h=document.createElement('div');h.className='tasksin';root.append(h);
+    const x=w.steps.length?'<dl>'+w.steps.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')+'</dl>':'';
+    const base={kick:'Worked example '+w.lvl,q:w.q,extra:x?`<div class="xtra">${x}</div>`:'',hint:w.hint};
+    const task=w.type==='sel'?{...base,type:'choice',opts:w.opts.map(o=>[o[1],o[0]==='ok'?1:0,o[0]==='ok'?w.wex:noYet(w.msg)])}
+      :{...base,type:'num',pre:w.pre,unit:w.unit,ans:w.ans,tol:w.tol,sci:w.sci,rel:w.rel,label:w.aria,wrong:w.wrong,why:w.wex,miss:w.msg};
+    Tasks(h,[task],{compact:true,key:'we:'+w.id});return h});
+  const show=i=>{$$('[role=tab]',root).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));hosts.forEach((h,k)=>h.hidden=k!==i)};
+  $$('[role=tab]',root).forEach(b=>b.onclick=()=>show(+b.dataset.i));show(0)});
+
+/* ---------- reading: check questions. The kit shuffles the options; here each takes a fixed turn ---------- */
+$$('[data-check]').forEach(el=>{const id=el.dataset.check,it=LIVE.items[id];if(!it)return;const k=+id.split('-r')[1];
+  Tasks(el,[{type:'choice',code:`Objective ${it.obj} · ${(LIVE.obj[it.obj]||{}).teks||''}`,q:it.q,opts:turn(it.opts,k)}],{compact:true,key:'chk:'+id})});
+if($('#vocab'))$('#vocab').innerHTML=LIVE.vocab.map(t=>`<div><button class="term" data-term="${esc(t)}">${t}</button><i>${(GLOSS[t]||[])[1]||''}</i></div>`).join('');
+mountSims($('#s-read'));
+
+/* ---------- missions: one case and one task at a time ---------- */
+const MIS=LIVE.missions,MK=MIS.order;
+let mk=Store.get('mk',MK[0]),caseI=Store.get('caseI',{});if(!MK.includes(mk))mk=MK[0];
+const caseDone=c=>{const s=Store.get('mc:'+c.id,null);return !!(s&&s.st&&s.st.length&&s.st.every(x=>x.done))};
+const mDone=k=>MIS.tabs[k].cases.every(caseDone);
+const tabMission=()=>{$('#tabM').textContent=MK.filter(mDone).length+'/'+MK.length};
+function caseTasks(m,c,ci){
+  return c.nums.map(n=>({type:'num',kind:'Calculate',code:'SEP 2(C)',unit:n.unit,ans:n.ans,tol:n.tol,q:n.q,wrong:n.wrong,why:n.why,hint:n.hint}))
+    .concat(c.pick?[{type:'choice',kind:m.pickLabel,code:m.pickTeks,q:c.pick.q||m.pickQ,opts:c.pick.opts.map(o=>[o[1],o[0]===c.pick.ans?1:0,o[0]===c.pick.ans?'Correct. '+c.pick.why:c.pick.no])}]:[])
+    .concat([{type:'choice',kind:'Decide',code:'SEP 3(A)',q:c.q,opts:turn(c.opts,ci+1)}])}
+function missionChips(){$('#mPick').innerHTML=MK.map((k,i)=>{const d=mDone(k);return `<button class="chip ${d?'done':''}" data-m="${k}" aria-pressed="${k===mk}">${d?IC.check:`<i>${i+1}</i>`}<span>${MIS.tabs[k].title}</span></button>`}).join('')}
+function mset(k,ci){mk=k;Store.set('mk',mk);if(ci!=null){caseI[k]=ci;Store.set('caseI',caseI)}mcase()}
+function mcase(){const m=MIS.tabs[mk],cs=m.cases,i=clamp(caseI[mk]||0,0,cs.length-1),c=cs[i],o=LIVE.obj[c.obj]||{teks:''},mi=MK.indexOf(mk);
+  $('#mKick').textContent=`Mission ${mi+1} of ${MK.length} · ${m.sub}`;$('#mH1').innerHTML=m.title;
+  $('#mCases').innerHTML=`<div class="work"><div class="card casecard"><div class="kick keep">Case ${i+1} of ${cs.length} · ${c.ctx} <span class="code">· Objective ${c.obj} · ${o.teks}</span></div><h2>${c.title}</h2>${c.ev}
+      <details class="fine how"><summary>How to work these cases</summary><p>${m.intro}</p></details></div>
+    <div><div class="cpath" role="group" aria-label="Cases"><span class="lab">Case</span>${cs.map((x,k)=>`<button data-case="${k}" title="${esc(x.title.replace(/<[^>]+>/g,''))}" ${k===i?'aria-current="step"':''}><b></b></button>`).join('')}<span class="mscore" id="mScore"></span></div><div id="cTasks"></div></div></div>`;
+  mountSims($('#mCases'));
+  const upd=()=>{const n=cs.filter(caseDone).length;$('#mScore').textContent=n+' of '+cs.length+' cases solved';
+    $$('#mCases .cpath button').forEach((b,j)=>{const d=caseDone(cs[j]);b.classList.toggle('done',d);$('b',b).innerHTML=d?IC.check:j+1;b.setAttribute('aria-label',`Case ${j+1}${d?', solved':''}`)});missionChips();tabMission()};
+  const cta=()=>{const left=cs.findIndex(x=>!caseDone(x)),nm=MK.find(k=>!mDone(k));
+    return left>=0?`<button class="btn pri" data-case="${left}">Next case ${IC.arrow}</button>`
+      :nm?`<button class="btn pri" data-m="${nm}">Next mission: ${MIS.tabs[nm].title} ${IC.arrow}</button>`
+      :LIVE.next?`<a class="btn pri" href="${LIVE.next.href}">${LIVE.next.label} ${IC.arrow}</a>`:''};
+  Tasks($('#cTasks'),caseTasks(m,c,i),{key:'mc:'+c.id,doneTitle:'Case solved',get doneCta(){return cta()},onReset:()=>mcase(),onProgress:upd,onAll:upd});
+}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-m]'),c=e.target.closest('[data-case]');
+  if(m){mset(m.dataset.m);scrollTo({top:0,behavior:'instant'})}else if(c){caseI[mk]=+c.dataset.case;Store.set('caseI',caseI);mcase();scrollTo({top:0,behavior:'instant'})}});
+mcase();
+
+/* ---------- shell ---------- */
+const SCREENS=['read','mission'];
+function show(id){if(!SCREENS.includes(id))id='read';$$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===id));
+  document.body.classList.toggle('is-read',id==='read');closePop();if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);scrollTo({top:0,behavior:'instant'});onScroll();U2.kickAll&&U2.kickAll()}
+const closePop=()=>{$('#pop').classList.remove('on');$('#bAa').setAttribute('aria-expanded',false)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go);else if(!e.target.closest('#pop,#bAa'))closePop()});
+function onScroll(){const on=$('#s-read').classList.contains('on'),m=document.documentElement.scrollHeight-innerHeight;const f=m>0?scrollY/m:0;$('#prog').style.width=!on?'0':(paged?(secI+f)/SECS.length:f)*100+'%'}
+addEventListener('scroll',onScroll,{passive:true});
+$('#bAa').onclick=e=>{const on=$('#pop').classList.toggle('on');e.currentTarget.setAttribute('aria-expanded',on)};
+const theme=t=>{document.documentElement.dataset.theme=t;Pref.set('theme',t);$$('#segTheme button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));U2.kickAll&&requestAnimationFrame(()=>U2.kickAll())};
+$$('#segTheme button').forEach(b=>b.onclick=()=>theme(b.dataset.t));theme(Pref.get('theme','light'));
+const teach=on=>{document.body.classList.toggle('teacher',on);$('#swTeach').setAttribute('aria-pressed',on)};
+$('#swTeach').onclick=()=>teach(!document.body.classList.contains('teacher'));
+if(/[?&]teacher=1/.test(location.search))teach(true);
+$('#bReset').onclick=()=>{if(confirm('Clear your saved answers for this lesson?')){Store.clear();location.reload()}};
+$('#bPrint').onclick=()=>{closePop();print()};
+let fs=Pref.get('fs',0)||parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'))||18;
+const setFs=d=>{fs=clamp(fs+d,15,24);document.documentElement.style.setProperty('--fs',fs+'px');if(d)Pref.set('fs',fs)};
+$('#fMinus').onclick=()=>setFs(-1);$('#fPlus').onclick=()=>setFs(1);if(Pref.get('fs',0))setFs(0);
+$('#swSimple').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$$('[data-simple]').forEach(p=>{if(!p._full)p._full=p.innerHTML;p.innerHTML=on?p.dataset.simple:p._full})};
+$$('[data-listen]').forEach(b=>b.onclick=()=>{if(!('speechSynthesis' in window))return;if(speechSynthesis.speaking){speechSynthesis.cancel();b.textContent='Listen';return}
+  const u=new SpeechSynthesisUtterance($$('#'+b.dataset.listen+' > p').map(p=>p.textContent).join(' '));u.rate=.95;u.onend=()=>b.textContent='Listen';speechSynthesis.speak(u);b.textContent='Stop'});
+
+/* ---------- reading: one section at a time, or the whole chapter on one page ---------- */
+const SECS=$$('#s-read article > section'),RAIL=$$('.read-rail a'),POPA=$$('#pop a[data-sec]');
+let secI=clamp(Store.get('sec',0),0,SECS.length-1),paged=Pref.get('paged',true);
+function pagerBar(){const p=$('#pager'),n=SECS.length,t=i=>SECS[i].dataset.title;
+  if(!paged){p.innerHTML=`<span class="mid"></span><button class="btn pri" data-go="mission"><span>Start missions</span> ${IC.arrow}</button>`;return}
+  p.innerHTML=(secI?`<button class="btn" data-sec-go="${secI-1}">${IC.back} <span>${t(secI-1)}</span></button>`:'<span></span>')+`<span class="mid">Section ${secI+1} of ${n}</span>`
+    +(secI<n-1?`<button class="btn pri" data-sec-go="${secI+1}"><span>Next: ${t(secI+1)}</span> ${IC.arrow}</button>`:`<button class="btn pri" data-go="mission"><span>Start missions</span> ${IC.arrow}</button>`)}
+function goSec(i,scroll=true){secI=clamp(i,0,SECS.length-1);Store.set('sec',secI);const seen=Store.get('seen',[]);if(!seen.includes(secI)){seen.push(secI);Store.set('seen',seen)}
+  if('speechSynthesis' in window&&speechSynthesis.speaking){speechSynthesis.cancel();$$('[data-listen]').forEach(b=>b.textContent='Listen')}
+  SECS.forEach((s,k)=>s.hidden=paged&&k!==secI);
+  [RAIL,POPA].forEach(L=>L.forEach((a,k)=>{a.classList.toggle('on',k===secI);a.classList.toggle('seen',seen.includes(k)&&k!==secI)}));
+  pagerBar();if(scroll){if(paged)scrollTo({top:0,behavior:'instant'});else SECS[secI].scrollIntoView({block:'start'})}
+  onScroll();U2.kickAll&&U2.kickAll()}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-sec]'),b=e.target.closest('[data-sec-go]');
+  if(a){e.preventDefault();closePop();show('read');goSec(SECS.findIndex(s=>s.id===a.dataset.sec))}else if(b)goSec(+b.dataset.secGo)});
+$$('#segLayout button').forEach(b=>b.onclick=()=>{paged=b.dataset.l==='sec';Pref.set('paged',paged);$$('#segLayout button').forEach(x=>x.setAttribute('aria-pressed',x===b));goSec(secI)});
+$$('#segLayout button').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.l==='sec')===paged));
+addEventListener('scroll',()=>{if(paged||!$('#s-read').classList.contains('on'))return;let k=0;SECS.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)k=i});
+  if(k!==secI){secI=k;const seen=Store.get('seen',[]);if(!seen.includes(k)){seen.push(k);Store.set('seen',seen)}RAIL.forEach((a,i)=>{a.classList.toggle('on',i===k);a.classList.toggle('seen',seen.includes(i)&&i!==k)})}},{passive:true});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SCREENS.includes(h))show(h)});
+goSec(secI,false);
+show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):'read');
+})();
