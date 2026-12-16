@@ -342,7 +342,7 @@ window.GLOSS=Object.assign(window.GLOSS||{},{
 /* Unit 8 glossary, part 4: the terms of Lesson 8.4 (how fast a solid dissolves). "rate of dissolving" follows CK-12 Introductory Chemistry, section
    16.2. "independent variable", "dependent variable" and "controlled variable" are copied word for word from Unit 1 (1.1). */
 window.GLOSS=Object.assign(window.GLOSS||{},{
- "rate of dissolving":{d:"How fast a solute dissolves, such as grams per minute. Stirring, smaller pieces and a higher temperature make it faster. Of the three, only temperature also changes how much can dissolve.",es:"velocidad de disolución"},
+ "rate of dissolving":{d:"How fast a solute dissolves, such as grams per minute. Stirring, smaller pieces and a higher temperature usually make it faster. Of the three, only temperature also changes how much can dissolve.",es:"velocidad de disolución"},
  "surface area":{d:"The total area of a solid's outside that the solvent can touch. Cutting a 1&nbsp;cm cube into 1&nbsp;mm cubes raises it from 6&nbsp;cm² to 60&nbsp;cm².",es:"área superficial"},
  "fair test":{d:"An experiment that changes only the independent variable and keeps every other variable the same, so that a difference in the results can be traced to that one change.",es:"prueba justa"},
  "independent variable":{d:"In an experiment, the variable the investigator changes on purpose.",es:"variable independiente"},
@@ -424,15 +424,15 @@ window.ITEMS=(window.ITEMS||[]).concat([
         ["48 cm²",0,"That multiplies the whole cube's 6 cm² by 8. Each small cube has only 1.5 cm²."],
         ["1.5 cm²",0,"That is the area of one small cube. There are 8 of them."]]},
  {id:"u84-r6",obj:"8.4.2",sec:"8.4.2",surf:"reading",dok:2,q:"A cube is cut into smaller cubes, 5 along each edge. What happens to its mass and its total surface area?",
-  opts:[["The mass stays the same; the area becomes 5 times as large.",1,"Correct. 125 cubes, each with 1/25 of a face's area per face: 6E² × 5 in all, and no mass is lost."],
+  opts:[["The mass stays the same; the area becomes 5 times as large.",1,"Correct. 125 cubes, each face 1/25 the area of a big face: 6E² × 5 in all, and no mass is lost."],
         ["The mass stays the same; the area becomes 125 times as large.",0,"There are 125 cubes, but each is much smaller. The total area grows by the number along each edge, 5."],
         ["The mass and the area both become 5 times as large as before.",0,"Cutting adds no matter. Only the area grows."],
         ["The mass falls a little; the area becomes 25 times as large.",0,"No mass is lost in cutting. The area grows 5 times, not 25."]]},
- {id:"u84-r7",obj:"8.4.3",sec:"8.4.3",surf:"reading",dok:2,q:"130 g of sugar is stirred into 50 g of water at 40 °C (solubility 238.1 g per 100 g of water). After an hour, solid is still left. What would dissolve the rest?",
+ {id:"u84-r7",obj:"8.4.3",sec:"8.4.3",surf:"reading",dok:2,q:"130 g of sugar is stirred into 50 g of water at 40 °C (solubility 238.1 g per 100 g of water) until nothing more changes. Solid is still left. What would dissolve the rest?",
   opts:[["Warming the water, because that raises the solubility.",1,"Correct. 130 g in 50 g of water is 260 g per 100 g, above 238.1 g: the solution is saturated. Only more water or a higher solubility lets more dissolve."],
         ["Stirring faster, because the stirring was too slow.",0,"The solution is saturated. Stirring changes how fast it gets there, not how much dissolves."],
         ["Grinding the solid, because the grains are too large.",0,"Smaller grains dissolve sooner, but the water already holds all it can at 40 °C."],
-        ["Waiting longer, because sugar dissolves very slowly.",0,"An hour of stirring has brought the solution to saturation. More time adds nothing."]]},
+        ["Waiting longer, because sugar dissolves very slowly.",0,"The solution is saturated. More time adds nothing."]]},
  {id:"u84-r8",obj:"8.4.4",sec:"8.4.4",surf:"reading",dok:2,q:"A student wants to test whether stirring speeds up dissolving. Which plan is a fair test?",
   opts:[["Two beakers alike in water, sugar and temperature, and only one is stirred; time each until dissolved.",1,"Correct. Only stirring changes, and the time measures the rate."],
         ["Stir a beaker of hot water and leave a beaker of cold water unstirred; time each until dissolved.",0,"Two variables change, stirring and temperature, so a faster time cannot be traced to stirring."],
@@ -1637,7 +1637,7 @@ const SLIP={
   per100:'Your answer is for 100 g of water. Scale it to the mass of water in the problem.',
   scale:'Your answer uses the grams in the water given. A curve is per 100 g of water: scale the mass to 100 g of water first.',
   room:'Your answer is the most that can dissolve. Subtract the mass already dissolved to find how much more can dissolve.',
-  scaleInv:'Your answer scales the wrong way. To go from 50 g of water to 100 g, multiply by 100 ÷ 50.',
+  scaleInv:'Your answer scales the wrong way. To go from the water given to 100 g of water, multiply by 100 g ÷ the grams of water given.',
   mix:'Your answer mixes an amount per 100 g of water with an amount in 50 g of water. Put both on the same mass of water first.',
   allAdded:'Your answer is all the solute added. Subtract the mass that dissolves, the solubility, to find what stays solid.',
   stays:'Your answer is what stays dissolved. The solid is the rest: subtract it from the mass added.',
@@ -1650,7 +1650,7 @@ const SLIP={
   count:'Your answer multiplies the area of the whole piece by the number of small cubes. Each cube is much smaller: multiply the area of one small cube by the number of cubes.',
   mm2:'Your answer is in cm². The question asks for mm²: 1 cm² = 100 mm².',
   lenArea:'Your answer converts with 10, the factor for lengths. For areas, 1 cm² = 10 mm × 10 mm = 100 mm².',
-  pieces:'Your answer makes 100 pieces in all. The area grows with the number of cuts along each edge: 100 times the area needs edges 100 times shorter.',
+  pieces:'Your answer makes 100 pieces in all. The area grows with the number of pieces along each edge: 100 times the area needs edges 100 times shorter.',
   unitLen:'Your answer is in centimeters. The question asks for millimeters: 1 cm = 10 mm.',
   times:'Your answer is the difference between the two times. How many times faster divides the longer time by the shorter one.',
   capped:'Your answer is all the sugar added, but the water cannot hold that much at this temperature. The trace stops at the solubility, with solid left.',
@@ -2115,7 +2115,7 @@ const why=(ans,first)=>({q:'Why does the trace stop rising?',ans,opts:first==='s
   why:ans==='s'?'It levels off below the sugar added, at the solubility, with solid left: saturated.':'It levels off at the sugar added, below the solubility: all of it dissolved.',
   no:'Not quite. Compare the sugar added with the solubility at this temperature.'});
 const plan=rows=>'<table class="sum u8plan"><thead><tr><th></th><th>Beaker A</th><th>Beaker B</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table>';
-const LAB='In the lab nothing is tasted: the sugar water is in labeled lab glassware, and hot water is handled with heat-resistant gloves or tongs.';
+const LAB='In the lab nothing is tasted: the sugar water is in labeled lab glassware, and hot water is a burn hazard, handled with heat-resistant gloves or tongs.';
 
 window.MISSIONS={order:['hold','cut','fair'],noCaseTab:true,
 hold:{title:'How much it can hold',sub:'Did the trace stop because the sugar ran out, or because the solution is saturated?',intro:'Six jars of sugar and water, each with a trace of the sugar dissolved against time. The traces are simulations from the reading’s model (§8.4.3), not measured data, and time is in model units. Compare the sugar added with the solubility at the jar’s temperature, then decide why the trace stops.',
@@ -2190,9 +2190,9 @@ fair:{title:'Is it fair?',sub:'Planned tests with one flaw each',intro:'Four pla
   pick:{ans:'o',opts:[['o','Only one trial is run',''],['s','Stirring differs as well',''],['w','The time is the wrong measurement','']],why:'With one trial each, a small difference could be chance.',no:'Not quite. Read the last row.'},
   q:'What would make the result convincing?',opts:[['Repeat each beaker and compare the spread.',1,'Correct. A difference counts if it is larger than the spread between repeats.'],['Time beaker B again, since it was faster.',0,'Both beakers need repeats, or the spread of A is unknown.'],['Use larger beakers, so the times are longer.',0,'Longer times do not show how much repeated trials vary.']]},
  {id:'f-4',obj:'8.4.4',ctx:'Testing stirring again',title:'Weighing what is left',
-  ev:plan([['Sugar','240 g, granulated','240 g, granulated'],['Water','100 g at 20 °C','100 g at 20 °C'],['Stirring','stirred','not stirred'],['Measured','solid left after two hours','solid left after two hours'],['Trials','three','three']])+'<p>Both beakers have the same mass of solid left. The student concludes that stirring does nothing.</p>',
-  pick:{ans:'w',opts:[['t','The temperature differs as well',''],['w','It measures how much, not how fast',''],['o','Only one trial is run for each','']],why:'After two hours both are saturated: the solid left shows the solubility, which stirring does not change.',no:'Not quite. What does the solid left after two hours tell you?'},
-  q:'What should the student measure instead?',opts:[['The mass dissolved after the first few minutes.',1,'Correct. Early on, the stirred beaker is ahead: that measures the rate.'],['The solid left after a whole day, not two hours.',0,'That still measures how much can dissolve, which is the same for both.'],['The temperature of each beaker after two hours.',0,'Both are at 20 °C. The flaw is that the end amount cannot show a rate.']]}
+  ev:plan([['Sugar','240 g, granulated','240 g, granulated'],['Water','100 g at 20 °C','100 g at 20 °C'],['Stirring','stirred','not stirred'],['Measured','solid left once nothing changes','solid left once nothing changes'],['Trials','three','three']])+'<p>Both beakers have the same mass of solid left. The student concludes that stirring does nothing.</p>',
+  pick:{ans:'w',opts:[['t','The temperature differs as well',''],['w','It measures how much, not how fast',''],['o','Only one trial is run for each','']],why:'Once nothing changes, both are saturated: the solid left shows the solubility, which stirring does not change.',no:'Not quite. What does the solid left at the end tell you?'},
+  q:'What should the student measure instead?',opts:[['The mass dissolved after a short, fixed time.',1,'Correct. Before either is saturated, the stirred beaker is ahead: that measures the rate.'],['The solid left after waiting even longer.',0,'That still measures how much can dissolve, which is the same for both.'],['The temperature of each beaker at the end.',0,'Both are at 20 °C. The flaw is that the end amount cannot show a rate.']]}
  ]}
 };
 })();

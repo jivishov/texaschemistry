@@ -202,7 +202,7 @@ test('8.4 how fast a solid dissolves', () => {
   assert.equal(c.n, 1000);
   printed(c.before, 6, 'one cube');
   printed(c.area, 60, 'cut cubes');
-  slips(60, [[0.06, 'area'], [6, 'area']], {dp: 0});
+  slips(60, [[0.06, 'area'], [6, 'before']], {dp: 0});
   assert.equal(S.place(U8.SUCROSE, 20, U8.TEA.sugar), 'below');  // the model tea is far from saturated
   const su = T => S.at(U8.SUCROSE, T), A = (E, e) => S.cubeArea(E, e).area;
   // reading: worked examples
