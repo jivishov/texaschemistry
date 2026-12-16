@@ -1,7 +1,9 @@
-turn: teacher
-step: 01b
-waiting_for: the teacher's go-ahead for step 02 (final: blueprint seven lines, dark theme, zoom matrix, both-theme suite, README, docs/handoff-6-4.md, then FINAL.md). Deck 6304c51deec914c3d57f4e020f518264.
+turn: implementer
+step: 02
+waiting_for: report 02 (final: blueprint seven lines, dark theme, zoom matrix, both-theme suite, README, docs/handoff-6-4.md); then review 02 and FINAL.md. Deck 6304c51deec914c3d57f4e020f518264.
 ## Handoff to a new orchestrator session
+
+**Current, 2026-12-16, session 01QHCxij, step 02 running:** the teacher said "start step 02". Brief `briefs/02-final-6-4.md` written; the orchestrator checked the seven blueprint edits on a scratch copy (md5 1aaeaa3aacb9f3ca3a828aeb13f78a5c, xcheck 123 of 123 with the 01b deck; 6.1 to 6.3 dry runs unchanged; reference files in `artifacts/02/xcheck-ref/`). The implementer runs in-session (extra-high). To continue if this session ends: read `reports/02-final-6-4.md` if it exists and review it; else check `/tmp/claude-0/s/856134918292/scratchpad/impl02/progress.md` and `git status`, and re-run brief 02 from where it stopped. After review 02: write `workshop/FINAL.md`, set turn: teacher.
 
 **Current, 2026-12-16, session 01QHCxij, 01a accepted:** fix round 01a built (deck d75599b64fad652bf426d1c8c450b51b) and reviewed (`reviews/01a-deck-6-4-fix.md`): F1 to F6 fixed; F6 built as "Only wanted unit left?" (35-word gate), the teacher is offered "Check the unit left.". Next: send the deck, contact sheets and run-sheet; report calls 21 to 23, revision 2a and the step 5 wording; turn: teacher. Their remarks go into one round (01b) with the step 5 choice; then step 02 (final).
 
