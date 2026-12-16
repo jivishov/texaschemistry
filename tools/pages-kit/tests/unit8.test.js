@@ -267,24 +267,25 @@ test('8.5 solubility rules and precipitates', () => {
   for (const f of ['CaCO3', 'CaSO4', 'Mg(OH)2']) assert.equal(S.solubility(f).soluble, false, f);
   // Lesson 8.5 pages: hardness from SAWS (2012), each Ca2+ or Mg2+ counted as one CaCO3
   assert.deepEqual([U8.SAWS.low, U8.SAWS.high], [198, 316]);
-  assert.equal(U8.hardClass(U8.SAWS.low), 'very hard');
+  assert.equal(U8.hardClass(U8.SAWS.low), 'very hard'); assert.ok(80 >= U8.SAWS.Ca[0] && 80 <= U8.SAWS.Ca[1], 'd-3 calcium inside the SAWS range');
+  printed(0.30 / mm('NaC17H35CO2'), 0.000979, 'd-2 stearate'); printed(0.30 / mm('NaC17H35CO2') / 2, 0.000489, 'd-2 Ca2+ it takes'); assert.ok(0.0400 / mm('Ca') > 0.30 / mm('NaC17H35CO2') / 2, 'd-2: the soap runs out first');
   printed(U8.hardMmol(316), 3.157, 'd-1'); slips(3.157, [[316 / mm('Ca'), 'mmion'], [mm('CaCO3') / 316, 'ratio']], {tol: 0.016});
   printed(U8.hardMmol(100), 1.00, 'reading 100 mg/L'); printed(1.50 * mm('CaCO3'), 150, 'r11');
   assert.equal(U8.hardClass(150), 'hard'); assert.equal(U8.hardClass(100), 'moderately hard'); assert.equal(U8.hardClass(250), 'very hard');
   // reading: the solubility calls of the worked examples and items
   const sol = {PbSO4: false, 'Mg(OH)2': false, '(NH4)3PO4': true, FeS: false, K2CO3: true, NH4Cl: true, 'Ca(NO3)2': true, K3PO4: true,
-    MgSO4: true, SrSO4: false, Ag2SO4: false, ZnS: false, K2S: true, CuSO4: true, CaCl2: true, CaCO3: false, 'Ca3(PO4)2': false, CaF2: false, AgI: false,
+    MgSO4: true, SrSO4: false, Ag2SO4: false, ZnS: false, K2S: true, CaCl2: true, CaCO3: false, 'Ca3(PO4)2': false, CaSO4: false, AgI: false, PbCrO4: false,
     KI: true, NaI: true, NH4I: true, '(NH4)2CO3': true, ZnCO3: false, Ag2CO3: false, MgCO3: false, FePO4: false, 'Mg3(PO4)2': false,
-    // missions, "Which rule decides"
-    CaSO4: false, 'Ba(OH)2': true, PbBr2: false, Na2S: true, 'Fe(NO3)3': true, MgF2: false};
+    // missions: "Which rule decides", and d-4's acetate
+    CuSO4: true, 'Ba(OH)2': true, PbBr2: false, Na2S: true, 'Fe(NO3)3': true, MgF2: false, 'Ca(C2H3O2)2': true};
   for (const [f, s] of Object.entries(sol)) assert.equal(S.solubility(f).soluble, s, f);
-  const rowOf = {CaSO4: 4, 'Ba(OH)2': 6, PbBr2: 1, Na2S: 0, 'Fe(NO3)3': 3, MgF2: 2};
+  const rowOf = {CuSO4: 4, 'Ba(OH)2': 6, PbBr2: 1, Na2S: 0, 'Fe(NO3)3': 3, MgF2: 2};
   for (const [f, row] of Object.entries(rowOf)) assert.equal(S.solubility(f).row, row, f);
   // reactions of the reading and the missions: which product is solid, or none
   const solid = (a, b) => { const p = S.precipitation(a, b); const s = p.products.find(x => x.state === 's'); return s ? s.f : null; };
   const rx = [['Pb(NO3)2', 'KI', 'PbI2'], ['MgCl2', 'Na2CO3', 'MgCO3'], ['CaCl2', 'NaNO3', null], ['Sr(NO3)2', 'Na2SO4', 'SrSO4'],
     ['MgCl2', 'K3PO4', 'Mg3(PO4)2'], ['FeCl3', 'Na3PO4', 'FePO4'], ['KBr', 'AgNO3', 'AgBr'], ['AgNO3', 'KCl', 'AgCl'],
-    ['Zn(NO3)2', 'K2S', 'ZnS'], ['SrCl2', 'K2SO4', 'SrSO4'], ['NH4Cl', 'KBr', null], ['Ca(NO3)2', 'K3PO4', 'Ca3(PO4)2'], ['ZnCl2', 'Na2CO3', 'ZnCO3'],
+    ['Zn(NO3)2', 'K2S', 'ZnS'], ['SrCl2', 'K2SO4', 'SrSO4'], ['NH4Cl', 'KBr', null], ['Ca(NO3)2', 'K3PO4', 'Ca3(PO4)2'], ['ZnCl2', 'Na2CO3', 'ZnCO3'], ['Pb(NO3)2', 'K2CrO4', 'PbCrO4'],
     ['AgNO3', 'KI', 'AgI'], ['LiCl', 'Mg(NO3)2', null], ['Li2SO4', 'Sr(NO3)2', 'SrSO4'], ['K2CO3', 'MgCl2', 'MgCO3'],
     ['NaBr', 'AgNO3', 'AgBr'], ['AgNO3', 'NaCl', 'AgCl'], ['BaCl2', 'Na2SO4', 'BaSO4'], ['KNO3', 'NaCl', null], ['CaCl2', 'Na2CO3', 'CaCO3']];
   for (const [a, b, s] of rx) assert.equal(solid(a, b), s, a + ' + ' + b);

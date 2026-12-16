@@ -22,7 +22,7 @@ const ROWIONS=['NH₄⁺; group 1 cations: Li⁺, Na⁺, K⁺, Rb⁺, Cs⁺','Cl
 const ROWEX=['none','compounds with Ag⁺, Hg₂²⁺, and Pb²⁺','compounds with group 2 metal cations, Pb²⁺, and Fe³⁺','none',
   'compounds with Ag⁺, Ba²⁺, Ca²⁺, Hg₂²⁺, Pb²⁺ and Sr²⁺','compounds with group 1 cations and NH₄⁺','compounds with group 1 cations and Ba²⁺'];
 U2.rulesTable=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u8sim','u8rules');
-  let ci=Math.max(0,CATS.indexOf(o.cat||'Ag+')),ai=Math.max(0,ANS.indexOf(o.an||'Cl-'));
+  let ci=Math.max(0,CATS.indexOf(o.cat||'Pb2+')),ai=Math.max(0,ANS.indexOf(o.an||'I-'));
   const mk=(list,i,lab)=>{const s=el('select');s.setAttribute('aria-label',lab);list.forEach((k,j)=>{const op=el('option');op.value=String(j);op.textContent=S.ionText(k);if(j===i)op.selected=true;s.append(op)});return s};
   const sC=mk(CATS,ci,'Cation'),sA=mk(ANS,ai,'Anion');const ctl=el('div','ctl');ctl.append(grp('Cation',sC),grp('Anion',sA));root.append(ctl);
   const rF=ro('Compound',''),rN=ro('Name',''),rV=ro('Table 4.1 says','');const rs=el('div','ros');rs.append(rF,rN,rV);root.append(rs);

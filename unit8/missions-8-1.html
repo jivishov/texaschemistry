@@ -6482,7 +6482,8 @@ const SRC={
   epa1201:'U.S. EPA Method 120.1, conductance',
   openstax:'OpenStax Chemistry 2e (2019)',
   edwards:'USGS Scientific Investigations Report 2018-5060, Table 4 (quality-assurance replicate pairs, 2013-16): median groundwater concentrations',
-  saws12:'San Antonio Water System, 2012 Water Quality Report, main system: total hardness as calcium carbonate',
+  saws12:'San Antonio Water System, 2012 Water Quality Report (tests of 2011), main system: secondary constituents',
+  usgsHard:'U.S. Geological Survey, Water Science School, "Hardness of Water"',
   os42:'OpenStax Chemistry 2e (2019), section 4.2, Classifying Chemical Reactions, Table 4.1 and Example 4.3',
   os27:'OpenStax Chemistry 2e (2019), section 2.7, Chemical Nomenclature (washing soda, Table 2.10)',
   osJ:'OpenStax Chemistry 2e (2019), Appendix J, Solubility Products (Ksp at 25 °C)',
@@ -6596,12 +6597,14 @@ const HARDCLASS=[[60,'soft'],[120,'moderately hard'],[180,'hard'],[Infinity,'ver
 const hardClass=mg=>HARDCLASS.find(([lim])=>mg<=lim)[1];
 /* Edwards aquifer: the median groundwater concentrations of USGS SIR 2018-5060, Table 4, its quality-assurance table of 8
    groundwater replicate sets; not a survey of the aquifer's wells, and medians do not add (Ca and Mg give 312, not 306), so
-   pages never show these three together. Pages use SAWS: the main system's tap water in 2012, 198 to 316 mg/L as CaCO3. */
+   pages never show these three together. Pages use SAWS: its 2012 Water Quality Report gives the main system's tap water, tested in
+   2011, as 198 to 316 mg/L of total hardness as CaCO3 and 60.8 to 103 mg/L (ppm) of calcium. */
 const EDWARDS={hardness:306,Ca:103.5,Mg:13.05,src:'edwards'};
-const SAWS={low:198,high:316,year:2012,src:'saws12'};
+const SAWS={low:198,high:316,Ca:[60.8,103],report:2012,tested:2011,src:'saws12'};
 /* hardness counts each Ca2+ and Mg2+ as one CaCO3 (Hem: meq/L of Ca plus Mg, times 50): mg/L as CaCO3 -> mmol/L of the two ions */
 const hardMmol=mg=>mg/U2.chem.molarMass('CaCO3').g;
-const SCALE={quote:'Hard water forms scale in boilers, water heaters, and pipes',src:'wrir'};
+const SCALE={quote:'When hard water is heated, such as in a home water heater, solid deposits of calcium carbonate can form.',src:'usgsHard',
+  why:{quote:'Bicarbonates of calcium and magnesium decompose in steam boilers and hot-water facilities to form scale',src:'wrir'}};
 
 /* ---------- 8.6 molarity and dilution ---------- */
 const SALINE={pct:0.9,gL:9.0,f:'NaCl'};

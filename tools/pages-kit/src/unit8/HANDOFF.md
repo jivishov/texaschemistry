@@ -62,7 +62,7 @@ The Unit 8 tile on `index.html` stays "planned" until step 5.
    - `modules/js/soln.js`: `RULES` (Table 4.1, row for row), `solubility`, `ruleText`, `swap`, `precipitation` (products,
      balanced equation, net ionic equation, spectators), `compose`, `split`, `nameOf`, and the slips `grams` and `mmion`.
      A compound of stearate has no row, so `solubility` returns `soluble:null` for it.
-   - `src/unit8/common.js`: `KSP` (AgCl, BaSO4, PbI2, CaCO3; no CaSO4), `HARDCLASS`, `hardClass`, `EDWARDS`, `SCALE`, `RADII`
+   - `src/unit8/common.js`: `KSP` (AgCl, PbI2, CaCO3; no CaSO4 and no BaSO4, see section 5), `HARDCLASS`, `hardClass`, `EDWARDS`, `SCALE`, `RADII`
      (Ag⁺ 115, Cl⁻ 181 pm and others), the source keys `openstax`, `hem`, `edwards`, `wrir`.
    - `src/unit8/glossary-5.js`: the 8.5 terms. "precipitation reaction" and "double-replacement reaction" are Unit 6's,
      word for word; "precipitate" is in part 3.
@@ -85,7 +85,7 @@ The Unit 8 tile on `index.html` stays "planned" until step 5.
   and scale; Review.
 - **About 12 worked examples** in four sets (applying a rule; predicting products; net ionic equations; precipitate
   mass), each Watch, Finish it, On your own. A rule example can use a `select.wesel` (value "ok" is the key).
-- **Honors box:** the solubility product, K<sub>sp</sub>, with OpenStax's values for AgCl, BaSO4 and PbI2 only.
+- **Honors box:** the solubility product, K<sub>sp</sub>, with OpenStax's values for AgCl and PbI2 only (BaSO4 was dropped: see section 5).
 - **Models:** the rules table (pick a cation and an anion; it shows the row and the exception that decide); the well
   plate, 4 cation solutions by 4 anion solutions (predict, then mix); silver chloride forming from its ions in 3D, water
   left out; soap scum forming in hard water. Barium and lead appear only in the well plate and in data.
@@ -115,6 +115,10 @@ blueprint's l85 section to match.
 - **Stearate has no row.** Soap scum is not decided by Table 4.1. OpenStax says soaps "form insoluble calcium and
   magnesium compounds in hard water": cite that, and name calcium stearate only as "for example".
 
+- **K<sub>sp</sub> values: check the page the link opens.** OpenStax prints BaSO4 three ways: 1.08 × 10⁻¹⁰ in the book's
+  source, 2.3 × 10⁻⁸ on the web Appendix J, 10.08 × 10⁻¹⁰ in section 15.1. 8.5 dropped BaSO4. AgCl (1.6 × 10⁻¹⁰), PbI2
+  (1.4 × 10⁻⁸) and CaCO3 (8.7 × 10⁻⁹) agree on the web page.
+
 **Double replacement and equations.**
 - **Both reactants must be soluble** (`precipitation` throws otherwise). A mixture whose possible products are all
   soluble has no reaction: all four ions stay dissolved (NaCl and KNO3).
@@ -125,7 +129,7 @@ blueprint's l85 section to match.
 
 **Precipitate mass.**
 - **Mole ratio from the balanced equation.** 1.00 g AgNO3 → 0.844 g AgCl, 1.00 g CaCl2 → 0.902 g CaCO3, 1.00 g BaCl2 →
-  1.121 g BaSO4 (all 1:1; tested). These three belong to the "Will it precipitate" missions, so the reading uses other
+  1.12 g BaSO4 (all 1:1; tested). These three belong to the "Will it precipitate" missions, so the reading uses other
   reactions and other numbers (items 33, 40, 56). No worked example or item may use a mission's reactant pair or a
   "Which rule decides" compound. The reading includes problems whose ratio is not 1:1, with a `SLIP` kind for the
   ignored ratio.
@@ -142,12 +146,16 @@ blueprint's l85 section to match.
   replicate sets (Ca 103.5, Mg 13.05 mg/L in the same table). It is not a survey of the aquifer's wells. Hardness
   computed from those two medians is 312 mg/L, not 306: medians do not add, so never show both. The SAWS 2012 Water
   Quality Report (opened) gives "Total Hardness as Calcium Carbonate (mg/L) 198 – 316" for the main system. The user
-  decides which to use (see the 8.5 plan).
+  chose SAWS. Its tables are "Secondary Constituents (2011)": the report is dated 2012, the tests 2011, so pages say both.
+  The same table gives "Calcium (ppm) 60.8 – 103", which mission d-3 uses.
 - **Classes:** Hem (1985), quoting Durfor and Becker (1964): 0 to 60 soft, 61 to 120 moderately hard, 121 to 180
   hard, more than 180 very hard (opened). Hem: hardness = (meq/L of Ca + meq/L of Mg) × 50, as mg/L of CaCO3.
 - **Scale:** WRIR 02-4045, Table 3 (opened): "Hard water forms scale in boilers, water heaters, and pipes"; "Bicarbonates
   of calcium and magnesium decompose in steam boilers and hot-water facilities to form scale"; "Sulfate in water
-  containing calcium forms hard scale in steam boilers". No source found names kettles: leave kettles off the pages.
+  containing calcium forms hard scale in steam boilers". It does not name calcium carbonate. The USGS Water Science
+  School page "Hardness of Water" (opened 2026-12-16) does: "When hard water is heated, such as in a home water heater,
+  solid deposits of calcium carbonate can form." It also says soap "reacts with the calcium ... to form 'soap scum'". No
+  source found names kettles or calls scale white: leave both off the pages.
   Scale from heating is not a double replacement (bicarbonate decomposes); say so, or the lesson's own model breaks.
 - **Soap scum:** OpenStax Organic Chemistry 27.2: "the familiar ring of scum around bathtubs and a gray tinge on white
   clothes". The ring is not "gray"; the tinge on clothes is.
@@ -368,6 +376,54 @@ Lesson 8.4 was reviewed by the same two reviewers (science and sources; items, m
     - *Prevent:* name each line by its colour and style in the evidence text.
 62. **A model that opened empty.** The tea glasses waited for Start, so screenshots and first views showed a blank chart.
     - *Prevent:* open every animated model at its end state, and replay it on request.
+
+### Found in the 8.5 build and reviews (items 63 to 75)
+
+Lesson 8.5 was reviewed by the same two reviewers, then by a verification run (two agents rechecking every finding, two
+sweeping the fixes for new errors, one skeptic refuting what they reported). New kinds, and recurrences worth naming:
+
+63. **A number from the wrong table of its source.** The blueprint's "median hardness of 306 mg/L" for Edwards wells was
+    the median of 8 replicate sets in a quality-assurance table.
+    - *Prevent:* open the source and read the title of the table a number comes from before using it.
+64. **A report's year is not its data's year.** SAWS's 2012 Water Quality Report gives 2011 tests; the pages first said
+    "in 2012".
+    - *Prevent:* read the period a report's tables cover, and give both dates when they differ.
+65. **A linked web page that prints another number than the research copy.** BaSO4's K<sub>sp</sub> (section 5).
+    - *Prevent:* check each number on the page a student's link opens, not only in the copy the research used.
+66. **A reading model that shows the missions' answers.** The first well plate held p-1's exact pair (AgNO3 + NaCl, "solid
+    AgCl") and p-2's and p-4's solids. A recurrence of items 45 and 56, but through a model on the reading page.
+    - *Prevent:* list every mission pair, compound and solid, and run each reading model through all its settings against
+      that list. The 8.5 test now asserts the plate shows none of them.
+67. **A general claim that the lesson's own rules break.** "Any soluble silver compound with any soluble chloride gives
+    the same net ionic equation" fails for AgF + CaCl2, which gives two solids. The first fix named silver nitrate, which
+    then gave away a mission's pick.
+    - *Prevent:* run a general claim through `U2.soln.precipitation` with an edge partner, and state its condition ("as
+      long as the other new pair dissolves") instead of naming a mission's compound.
+68. **A quote that does not say what the sentence credits it with.** The WRIR quote says "scale", but the page said
+    "calcium carbonate" and "white". Two OpenStax books were also joined in one quoted sentence.
+    - *Prevent:* every noun a sentence attributes must be in the quoted words; one citation for each source.
+69. **A model's motion that makes an unsourced claim.** Soap scum "rose to the surface", but no source says where it
+    collects.
+    - *Prevent:* list what each model's motion implies (rises, sinks, gathers where) and source it, or draw it neutrally
+      and say so in the caption.
+70. **A pick and a decide on screen together.** `missions.tpl.js` draws the num, the pick and the decide at once, so a
+    decide stem ("What mass of barium sulfate…") or its options ("very hard…") answered the pick above it. A recurrence
+    of item 54, one task lower.
+    - *Prevent:* read each case's three tasks as one screen. No task's stem or options may name another task's answer.
+71. **A decide that restates its pick, or repeats a worked example.** p-3's decide mapped option for option onto its pick;
+    d-4's first decide was worked example 6 with another salt.
+    - *Prevent:* give each decide a step the pick does not settle. Search the worked examples for the decide's idea, not
+      only its compounds.
+72. **One task type across a whole tab.** Four "moles in 1.00 g" nums; calcium carbonate as the pick answer three times.
+    - *Prevent:* tabulate each tab's nums, picks and decides side by side before the review.
+73. **An objective with no mission case** (8.5.3), and a case tagged with an objective that only one of its tasks serves.
+    - *Prevent:* count the cases per objective, and tag a case by the objective most of its tasks serve.
+74. **An anticipation guide with every answer the same** (5 of 5 Disagree). 8.2 to 8.4 each had one Agree.
+    - *Prevent:* keep at least one Agree.
+75. **A chosen value that the lesson's own data makes implausible.** 0.040 g of Ca²⁺ in a whole bath is about 300 times
+    softer than San Antonio's water.
+    - *Prevent:* check a chosen value against the lesson's data, use a sourced range where one exists (d-3 now uses SAWS's
+      calcium range), and label the rest "a value chosen for this problem".
 
 Not fixed, needs a decision: a mission's number task is always labelled "Calculate · SEP 2(C)", also for curve readings.
 The label is hard-coded in `modules/js/missions.tpl.js`, which Units 1 to 7 use.
