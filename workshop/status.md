@@ -1,10 +1,12 @@
-turn: teacher
-step: 02a
-waiting_for: the teacher's word on the merge (workshop/FINAL.md, "Merge instruction"), the 6.3 Slides link on the Unit 6 page, or remarks on the deck.
+turn: none
+step: done
+waiting_for: nothing. Deck 6.3 is final on `main` (6ff12f8, deck 5a2509cc, 186 frames), its Slides link on the Unit 6 page is on. A new lesson starts a new workshop (ORCHESTRATOR "Setup").
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-16, session 01QHCxik, review 02a and FINAL:** fix round 02a delivered by its own cloud session (0cb7c04, report `workshop/reports/02a-deck-6-3-fix.md`) and reviewed (`workshop/reviews/02a-deck-6-3.md`, verdict accepted). Deck 5a2509cc; `workshop/FINAL.md` written (it replaces 6.2's, which is on `main`). `main` moved to ddb112b (6.2's 02d) after this branch's base f006f54: a trial merge builds all ten decks to their files (6.2 d6bab391, 6.3 5a2509cc) and passes the 6.1 and 6.2 cross-checks; the conflicts are in the workshop record only, with the resolution in FINAL.md. To continue: wait for the teacher. On "merge" or "commit and push": the merge-preparation commit of FINAL.md (merge `origin/main` by its rules, remove `workshop/artifacts/`, the 6.3 Slides link only if the teacher asks), `build.py --all`, then merge into `main` with `--no-ff` and push. On remarks: a fix round 02b.
+**Current, 2026-12-16, session 01QHCxik, merge:** the teacher said "Merge into main and switch on the slides link." `origin/main` (ddb112b) merged into the branch by FINAL.md's rules (97bfe82); merge prep 1907d52 (6.3 Slides link on, `workshop/artifacts/` removed); the branch merged into `main` with `--no-ff` (6ff12f8) and pushed; on the merge commit all ten decks rebuild to their md5s (6.2 d6bab391, 6.3 5a2509cc). Nothing is pending. Left for later (FINAL.md): the kit-round items, `suite.py` passing a theme to the lesson `chem` audits first.
+
+**Before, 2026-12-16, session 01QHCxik, review 02a and FINAL:** fix round 02a delivered by its own cloud session (0cb7c04, report `workshop/reports/02a-deck-6-3-fix.md`) and reviewed (`workshop/reviews/02a-deck-6-3.md`, verdict accepted). Deck 5a2509cc; `workshop/FINAL.md` written (it replaces 6.2's, which is on `main`). `main` moved to ddb112b (6.2's 02d) after this branch's base f006f54: a trial merge builds all ten decks to their files (6.2 d6bab391, 6.3 5a2509cc) and passes the 6.1 and 6.2 cross-checks; the conflicts are in the workshop record only, with the resolution in FINAL.md. To continue: wait for the teacher. On "merge" or "commit and push": the merge-preparation commit of FINAL.md (merge `origin/main` by its rules, remove `workshop/artifacts/`, the 6.3 Slides link only if the teacher asks), `build.py --all`, then merge into `main` with `--no-ff` and push. On remarks: a fix round 02b.
 
 **Before, 2026-12-15, session 01QHCxik, fix round 02a:** the teacher said "Start fix round 02a in a new session." Brief 02a (`workshop/briefs/02a-deck-6-3-fix.md`: the beaker marks inside a liquid in a fixed dark ink, light theme pixel-identical; `chem.js` reads the theme; the handoff's lines) runs in its own cloud session at high effort and ends with one `[implementer] 02a` commit pushed to this branch and status flipped to `turn: orchestrator`. Then: review 02a, `workshop/FINAL.md`, turn to the teacher. No pull request, no merge, nothing to main.
 

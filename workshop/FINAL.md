@@ -4,7 +4,7 @@ Workshop on branch `claude/blissful-feynman-5frtxo` over `main` (`f006f54`), in-
 - Step 01 ran in this session.
 - Fix rounds 01a and 02a and the final step 02 each ran in their own cloud session, at the teacher's request.
 
-Status: **ready for the teacher's word; not merged; no pull request.**
+Status: **merged into `main` on the teacher's word of 2026-12-16** ("Merge into main and switch on the slides link."), merge commit `6ff12f8`, with the 6.3 Slides link on the Unit 6 page. No pull request (the teacher asked for the merge).
 
 `main` has moved since the base. It is now at `ddb112b`, after 6.2's fix round 02d (slide 18's weld pour, deck `d6bab391`, 201 frames). See "Merge instruction".
 
@@ -48,14 +48,14 @@ Status: **ready for the teacher's word; not merged; no pull request.**
     - the answer letters;
     - known limitations;
     - the blueprint form.
-- **`unit6/index.html`:** unchanged. The 6.3 Slides link is switched on only at the merge, on your word.
+- **`unit6/index.html`:** the 6.3 row's Slides link is switched on (`slides-6-3.html`), in the same form as 6.1's and 6.2's, beside Reading and Missions (one line, CRLF kept).
 - **Unchanged throughout.**
   - The nine reference decks are byte-identical: 4.1 `ebd342f1ee0e11c47157141cf3b2a59b`, 4.2 `c3fa219a806963f9a66c3baf643153f4`, 5.1 `f5bdd830591d8d23583af5409ad4dc98`, 5.2 `6e65af0fa5ac3dd4cd087b23cb0120f8`, 5.3 `44876806ce72dfde1cc9639f00d621d2`, 5.4 `adb1eab7fade3e6f2f0b30fe42d89e43`, 5.5 `4c00c2f2362c353084281678d3145498`, 6.1 `be282a45170bddce53d8933fc9af9d36`, 6.2 `d3ae7f9edff1f52db00c43714aad4fa1` (6.2 as of the base; on `main` it is now `d6bab391`, see the merge).
   - No shared part, audit, `build.py` or `suite.py` changed.
 - **Workshop record.**
   - `ASSIGNMENT.md`, `lessons/6-3.md`, `plan/6-3.md` (revision 2).
   - Briefs 01, 01a, 02 and 02a, with their reports and reviews, and `log.md`.
-  - The step artifacts (`artifacts/01` to `/02a`, 38 MB). They are removed at the merge and stay in the branch history. No brief images.
+  - The step artifacts (`artifacts/01` to `/02a`, 38 MB). Removed at the merge; they stay in the branch history at `7bb9395`. No brief images.
 
 ## Suite summary
 **The final deck `5a2509cc…`, both themes** (02a, the implementer's run): `suite.py 6 3 --theme both` gives **23 of 23 PASS** (1480.0 s).
@@ -142,18 +142,23 @@ None of these blocks this deck.
   - 6.2's FINAL kit items still stand: the done-card dashed outline, `fitLayout` measuring a column during the entrance animation, slide-row zoom units, the picked-option style, and 6.1's footer cues.
 - **Content outside this workshop:** the blueprint cards of 6.4 to 6.6 still carry the old deck line; each changes with its own deck.
 
-## Merge instruction (not done; on your word)
-`main` moved from the base `f006f54` to `ddb112b` (6.2's 02d). A trial merge (`git merge-tree`, nothing written) gives:
-- **Code and decks merge cleanly.** On the merged tree all ten decks rebuild to their files there: 6.2 `d6bab391e43f70dd5f4ff86cb0fa5896`, 6.3 `5a2509cce625d89cd171bbe7ccbf23be`, the other eight as above. On that tree the 6.1 and 6.2 cross-checks pass against 6.3's blueprint edits: 6.1 xcheck 84 of 84, 6.2 xcheck 103 of 103 (walks of 188 and 201 states).
-- **Conflicts are in the workshop record only.** Resolve them this way:
-  - `status.md` and `FINAL.md`: this branch's (6.3);
-  - `log.md`: both sides' lines, in date order;
-  - `plan/6-2.md`: removed, as this workshop's setup removed 6.2's record. `briefs/02d-deck-6-2-weld.md` and `reviews/02d-deck-6-2.md` arrive from `main` and are removed for the same reason. All three stay in `main`'s history.
+## Merge instruction (done 2026-12-16)
+The teacher's word of 2026-12-16: "Merge into main and switch on the slides link."
 
-Steps:
-1. **The merge-preparation commit on this branch:**
-   - merges `origin/main` with the rules above;
-   - removes `workshop/artifacts/`, which stays in the branch history;
-   - switches on the 6.3 Slides link in `unit6/index.html`, in the same form as 6.1's and 6.2's, if you say so;
-   - re-runs `build.py --all`: 6.2 `d6bab391`, 6.3 `5a2509cc`, the eight others unchanged.
-2. **You merge, or say "commit and push".** The branch is then merged into `main` with `--no-ff` and pushed, as 6.2 was. No pull request unless you ask.
+`main` had moved from the base `f006f54` to `ddb112b` (6.2's 02d), so the merge went in three commits:
+1. **`97bfe82`:** `origin/main` merged into this branch.
+   - The code and the decks merged cleanly.
+   - The workshop record's conflicts were resolved this way:
+     - `status.md` and `FINAL.md`: this branch's;
+     - `log.md`: both sides' lines, `main`'s 6.2 02d lines first (all 2026-12-15), then 6.3's;
+     - `plan/6-2.md` and 6.2's 02d brief and review: removed, as this workshop's setup removed 6.2's record. They stay in `main`'s history.
+2. **`1907d52`, the merge preparation:**
+   - the 6.3 Slides link switched on in `unit6/index.html`;
+   - `workshop/artifacts/` removed (it stays in the history at `7bb9395`).
+3. **`6ff12f8`:** the branch merged into `main` with `--no-ff`, and `main` pushed.
+
+Checks on the merge commit:
+- All ten decks rebuild to their md5s: 6.2 `d6bab391e43f70dd5f4ff86cb0fa5896`, 6.3 `5a2509cce625d89cd171bbe7ccbf23be`, and the eight others as above.
+- The blueprint is `5079a999`.
+- The Unit 6 page's Slides links read 6.1, 6.2 and 6.3, with 6.4 to 6.6 still disabled. Clicking the 6.3 link opens the deck (26 slides).
+- Before the merge, on the same tree, the 6.1 and 6.2 cross-checks passed (84 of 84 and 103 of 103).
