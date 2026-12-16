@@ -1,0 +1,56 @@
+/* ===== Lesson 6.4 deck only (inserted into the shared head at build time); rules copied from parts/lessons/6-3/css.css (css-63) where they exist ===== */
+/* the hook's apple, grape and cup (plan section 3): lesson tokens with --ink outlines, named in words, never a quantity color; light
+   tints in the light theme, deep tints in the dark theme (its --ink is light) */
+:root{--apple:#ffb4a2;--grape:#cdeaa6;--cup:#d6e4f0}
+:root[data-theme="dark"]{--apple:#9c3b2b;--grape:#4f7a2a;--cup:#3b5468}
+/* dark theme: the particle color's own violet (css-61) */
+:root[data-theme="dark"]{--e:#cc99ff}
+/* wide concept slides (css-61, css-63): a band under the picture (.ptrow) with the frame's caption on its first row and, on rows under
+   it, the model caption and the status badge; the 691 px side column on the rule, card and check frames. A band without its caption row
+   (c2) sits under the side column, which then stands above it. The picture reads whichever the frame shows and draws its panel in the
+   room left. New in 6.4: d1, a caption band of two 44 px lines (the map's captions are long); e1, one caption line under slide 11's
+   full-width picture; cb, a card under the picture (slide 16) */
+.t-concept.wide .ptrow.b3{height:144px}.t-concept.wide .ptrow.c2{height:96px}
+.t-concept.wide .ptrow.d1{height:124px}.t-concept.wide .ptrow.e1{height:62px}.t-concept.wide .ptrow.cb{height:136px}
+.t-concept.wide>.body:has(>.ptrow.c2.on)>.sidecol{bottom:104px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack{height:auto;justify-items:center}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center}
+.ptrow sup{top:-.35em}
+.ptrow .srow{display:flex;justify-content:center;align-items:center;gap:28px;min-height:44px}
+.ptrow .srow>.blk:not(.on){display:none}
+.ptrow.cb{padding:8px 0 0}.ptrow.cb>.card{flex:1;display:flex;flex-direction:column;justify-content:center;padding:12px 32px}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+/* a check that stands alone on a wide slide (slides 12 and 15: the question writes its own subject): the side column spans the body on
+   its check frame (the picture hidden), and steps back to 691 px on the answer frame, where the picture shows the answer */
+.t-concept.wide>.body>.sidecol.chkfull{left:0;width:auto}
+.sidecol.chkfull .check .q{font-size:52px}.sidecol.chkfull .check .opts.col1 .opt{font-size:48px}.sidecol.chkfull>.card.check{justify-content:center}
+/* a status badge (plan sections 3 and 7): --muted with an icon, never a quantity color (css-61) */
+.sbadge{display:inline-flex;align-items:center;gap:12px;margin:0;font-size:34px;line-height:1.1;color:var(--muted);border:3px dashed var(--muted);border-radius:30px;padding:0 18px 0 12px;white-space:nowrap}
+.sbadge svg{width:34px;height:34px;flex:none}
+/* the model caption outside the canvas, 34 px */
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
+.sidecol .sbadge{white-space:normal;align-self:flex-start;border-radius:22px;padding:2px 18px 6px 12px}
+.sidecol .simcap{text-align:left}
+.sidecol .check .opts.col1 .opt{white-space:normal;font-size:36px;line-height:1.15}.sidecol .check .q{font-size:40px}
+/* a big card over a wide slide's picture area (css-61) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+/* a check that stands alone (slides 8 and 11) fills the picture area (css-63) */
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+/* slide 19 (t-example): the bench 58%, the column 42% (css-61) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+/* slide 3 (t-launch): the gallon's picture above its caption band */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+/* the picture in its column (slide 19), css-61 */
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* a second host over the whole picture area (slides 11 and 17: the map on the molecules' and the scale's frames); one shown at a time */
+.t-concept.wide>.body>.sim.over{position:absolute;inset:0}
+/* slide 13 (t-summary tfill): the map left, the review rows, the strip and the write step in a 691 px column right */
+.t-summary.tfill>.body.s13g{display:grid;grid-template-columns:minmax(0,1fr) 691px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+.s13g>.sim{min-height:0}
