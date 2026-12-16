@@ -108,7 +108,10 @@ blueprint's l85 section to match.
   2.1 g/L (Hem: 1,480 mg/L of sulfate at 25 °C, × 136.13/96.06). Hedge every rule sentence ("the table lists ... as
   insoluble"); never write "does not dissolve at all".
 - **Ag2SO4 and CaSO4 sit near the cutoff.** The table calls them insoluble; whether a real mixture clouds depends on
-  the concentrations. The well plate states its concentration and says it follows Table 4.1.
+  the concentrations, and no K<sub>sp</sub> for Ag2SO4 or PbCl2 is in the research. The well plate gives no
+  concentration: it uses OpenStax's own condition, "reasonably concentrated solutions" (Example 4.3), and says it
+  follows Table 4.1. Colours: AgCl white (PubChem), PbI2 "a bright yellow solid" (OpenStax 4.2); every other solid is
+  drawn in one neutral colour, and the caption says colours are not shown.
 - **Stearate has no row.** Soap scum is not decided by Table 4.1. OpenStax says soaps "form insoluble calcium and
   magnesium compounds in hard water": cite that, and name calcium stearate only as "for example".
 
@@ -122,8 +125,13 @@ blueprint's l85 section to match.
 
 **Precipitate mass.**
 - **Mole ratio from the balanced equation.** 1.00 g AgNO3 → 0.844 g AgCl, 1.00 g CaCl2 → 0.902 g CaCO3, 1.00 g BaCl2 →
-  1.121 g BaSO4 (all 1:1; tested). These three are the blueprint's: missions must use other numbers (items 33, 56).
-  Include at least one problem whose ratio is not 1:1, and add a `SLIP` kind for the ignored ratio.
+  1.121 g BaSO4 (all 1:1; tested). These three belong to the "Will it precipitate" missions, so the reading uses other
+  reactions and other numbers (items 33, 40, 56). No worked example or item may use a mission's reactant pair or a
+  "Which rule decides" compound. The reading includes problems whose ratio is not 1:1, with a `SLIP` kind for the
+  ignored ratio.
+- **A mass task above "does a solid form?" gives the pick away** (item 54), and the no-reaction case has no mass. In
+  "Will it precipitate" the num is the moles of the reactant given, the pick is the solid (or none), and the decide
+  offers the precipitate mass among the slips' values.
 - **State the assumptions:** the other reactant is in excess, and the solid is collected dry. The mass is the most that
   can form; "insoluble" losses are tiny (0.002 g/L for AgCl) but not zero.
 - **Significant figures:** 3 for masses from 1.00 g.
@@ -143,15 +151,17 @@ blueprint's l85 section to match.
   Scale from heating is not a double replacement (bicarbonate decomposes); say so, or the lesson's own model breaks.
 - **Soap scum:** OpenStax Organic Chemistry 27.2: "the familiar ring of scum around bathtubs and a gray tinge on white
   clothes". The ring is not "gray"; the tinge on clothes is.
-- **Washing soda has no source** in the research. If a case adds sodium carbonate to hard water, predict the result from
-  the rules only and make no claim about laundry practice.
+- **Washing soda** is sodium carbonate decahydrate, "used in cleaning agents" (OpenStax 2.7 and its Table 2.10, opened
+  2026-12-16). What it does to hard water is predicted from the rules only (Ca²⁺ leaves as CaCO3); no source here
+  describes laundry practice, so make no claim about it.
 
 **The 3D model.**
 - Ag⁺ 115 and Cl⁻ 181 pm (Shannon). No source here gives AgCl's lattice spacing; if the ions are drawn touching, the page
   says they are drawn at the sum of their radii. Water is left out, and the caption says so.
 
 **Safety and scope.**
-- Silver nitrate stains skin; barium and lead compounds appear only in the simulated well plate and in data; nothing is
+- Silver nitrate: PubChem (USCG, 1999) says concentrated solutions cause "irritation, ulceration, and discoloration of the
+  skin" and severe eye irritation; quote that rather than "stains". Barium and lead compounds appear only in the simulated well plate and in data; nothing is
   tasted. Write each hazard once and copy it (item 7).
 - K<sub>sp</sub> only in the Honors box; no Q against K<sub>sp</sub> on the core path. No acids or bases (Unit 9), no
   heat of reaction (Unit 10).
