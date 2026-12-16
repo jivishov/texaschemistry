@@ -1,7 +1,9 @@
-turn: implementer
-step: 02a
-waiting_for: report 02a (the handoff's EPA percentage, one sentence); then FINAL.md. Deck 6304c51deec914c3d57f4e020f518264, blueprint 1aaeaa3aacb9f3ca3a828aeb13f78a5c.
+turn: teacher
+step: final
+waiting_for: the teacher's word on the merge (FINAL.md: merge-prep commit removes artifacts, switches on the 6.4 Slides link if asked; then merge --no-ff into main). Deck 6304c51deec914c3d57f4e020f518264, blueprint 1aaeaa3aacb9f3ca3a828aeb13f78a5c.
 ## Handoff to a new orchestrator session
+
+**Current, 2026-12-16, session 01QHCxij, workshop done:** 02a accepted (`reviews/02a-final-6-4-fix.md`); `FINAL.md` written. Waiting for the teacher's word on the merge. To continue: on the word, follow FINAL.md "Merge instruction" (never push to main without it).
 
 **Current, 2026-12-16, session 01QHCxij, 02 accepted, 02a running:** step 02 reviewed (`reviews/02-final-6-4.md`): 23 of 23 in both themes with the matrix, xcheck 123 of 123, ten reference decks byte-identical, deck unchanged. One finding: the handoff calls 7.7% "EPA above the model" (it is the model below EPA). Brief `briefs/02a-final-6-4-fix.md`, in-session, effort high. To continue: review report 02a, then write `workshop/FINAL.md` and set turn: teacher.
 

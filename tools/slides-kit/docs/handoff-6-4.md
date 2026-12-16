@@ -118,7 +118,9 @@ break, move, form), no perspective, no sticks, Cordero 2008 covalent radii (H 31
 **The gallon scale** (`gallon`; the reading's "A gallon on a mass scale", plan call 14). Every number comes from 2661 g: 3.785 L ×
 1000 mL/L × 0.703 g/mL (octane at 20 °C) = 2660.855 g, shown as 2661 g = 2.66 kg; 23.30 mol of octane; × 16/2 → 186.4 mol CO₂ = 8202 g
 (8.20 kg); × 25/2 → 291.2 mol O₂ = 9318 g (9.32 kg); × 18/2 → 209.7 mol H₂O = 3778 g (3.78 kg); both sides 11.98 kg; 8202 g ÷ 2661 g =
-3.08; EPA's 8,887 g is 7.7% above the model, shown as "about 8% lower" (call 8; the 7.7% in slide 18's notes). Bars are 92 px high, a
+3.08; the model's 8.20 kg is 7.7% below EPA's 8,887 g for gasoline ((8.887 − 8.20) ÷ 8.887; EPA is about 8.4% above the model),
+shown as "The model is about 8% lower" (call 8; the 7.7% in slide 18's notes, and slide 24's "about 8% more" compares EPA with the
+model). Bars are 92 px high, a
 `--warm` tint (`mix(--warm, --card, .55)`, .6 in the dark) with a 3 px edge `mix(--warm, black, .15)`, each labeled inside in `--ink` 36
 px with formula and mass ("C₈H₁₈ 2.66 kg", on two lines where one does not fit); the row totals in `--warm` bold right of the rows (40 px
 wide, 36 px beside the side column, where each row has a name line above it and the total ends 14 px left of the dashed line); the
