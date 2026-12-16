@@ -2133,6 +2133,10 @@ const BK=['b1/start','b1/after','b2/start','b2/after','b3/start','b3/after','all
 const BKEQ=[RX.copper.eq,RX.silver.eq,RX.vinegar.eq];
 const KDESC={ab:'H⁺ moves: acid-base',ppt:'ions meet, a solid forms: precipitation',redox:'electrons move: redox',none:'none of the three'};
 const BKCOL={copper:'#c88033',silver:'#9aa0a6',blue:'#4f8fe0',clear:'#dfe9f1',cloud:'#f2f2f0',vinegar:'#f1eacb',soda:'#ffffff'};
+/* every mark inside a liquid is outlined in a fixed dark ink in both themes, the light theme's --ink (review 02 F1): the liquids keep their
+   real colors, so --ink (light in the dark theme) would fade on them; marks on the panel keep --ink. meta().inside lists each such mark
+   with points on its outline and a point of its liquid, for chem.js to read the drawn pixels */
+const INKD='#1b302e';
 const AGNO3='Silver nitrate stains skin: gloves and eye protection.',EYE='Class activity: wear eye protection.';
 /* the labels of each beaker, cut from the reading's see lines (BEAKERS) */
 const BKLAB={1:{start:['copper wire','clear silver nitrate solution'],after:['gray crystals','the solution turns blue']},
@@ -2143,16 +2147,22 @@ D.sim('beakers',function(host){
   /* one beaker (n 1 to 3) centred at cx, its rim at top, bw × bh; a: 0 (start) to 1 (after); small: beaker 2's pouring beaker shown;
      returns the anchors the labels point at */
   function beaker(g,n,cx,top,bw,bh,a,o){o=o||{};const x0=cx-bw/2,y1=top+bh,c=g.ctx,ink=g.c('ink'),lv=top+bh*.24,A={};
+    const liq=[x0+12,(lv+y1)/2],r1=v=>Math.round(v*10)/10,ring=(x,y,rx,ry)=>[0,1,2,3,4,5,6,7].map(i=>[r1(x+rx*Math.cos(i*Math.PI/4)),r1(y+ry*Math.sin(i*Math.PI/4))]);
+    const mark=(what,pts)=>(last.inside||(last.inside=[])).push({beaker:n,mark:what,pts,liquid:liq.map(r1)});
     const fill=(col,al)=>{c.save();c.beginPath();c.moveTo(x0+4,lv);c.lineTo(x0+bw-4,lv);c.lineTo(x0+bw-4,y1-14);c.quadraticCurveTo(x0+bw-4,y1-4,x0+bw-18,y1-4);c.lineTo(x0+18,y1-4);c.quadraticCurveTo(x0+4,y1-4,x0+4,y1-14);c.closePath();c.fillStyle=col;c.globalAlpha*=al;c.fill();c.restore()};
     if(n===1){fill(D.mix(BKCOL.clear,BKCOL.blue,a),.9);A.sol=[x0+bw*.8,lv+bh*.45];
       /* the wire: a copper coil from above the rim to near the bottom */
-      const wx=cx-bw*.12,wy0=top-70,wy1=y1-34;c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(wx,wy0);c.lineTo(wx,lv+10);
-      for(let y=lv+10,i=0;y<wy1;y+=26,i++)c.lineTo(wx+(i%2?-22:22),y+13);c.lineTo(wx,wy1);c.strokeStyle=ink;c.lineWidth=16;c.stroke();c.strokeStyle=BKCOL.copper;c.lineWidth=10;c.stroke();c.restore();
+      const wx=cx-bw*.12,wy0=top-70,wy1=y1-34;c.save();c.lineCap='round';c.lineJoin='round';
+      const wire=q=>{q.moveTo(wx,wy0);q.lineTo(wx,lv+10);for(let y=lv+10,i=0;y<wy1;y+=26,i++)q.lineTo(wx+(i%2?-22:22),y+13);q.lineTo(wx,wy1)};c.beginPath();wire(c);c.lineWidth=16;
+      if(ink===INKD){c.strokeStyle=ink;c.stroke()}
+      else{/* the rim in --ink above the surface (on the panel), in the fixed dark ink under it */const P=new Path2D();wire(P);
+        [[ink,wy0-20,lv],[INKD,lv,wy1+20]].forEach(([col,ya,yb])=>{c.save();c.beginPath();c.rect(wx-60,ya,120,yb-ya);c.clip();c.strokeStyle=col;c.stroke(P);c.restore()});c.beginPath();wire(c)}
+      c.strokeStyle=BKCOL.copper;c.lineWidth=10;c.stroke();c.restore();mark('wire',[[wx-6.5,lv+4],[wx+6.5,lv+4],[wx-6.5,lv+8],[wx+6.5,lv+8]].map(q=>q.map(r1)));
       A.wire=[wx+4,top-40];
-      if(a>0){c.save();c.globalAlpha*=a;for(let y=lv+22,i=0;y<wy1-6;y+=22,i++){const x=wx+(i%2?-16:16);g.circle(x,y,9,BKCOL.silver,ink,2);g.circle(x+(i%2?14:-14),y+8,7,BKCOL.silver,ink,2)}c.restore();A.crystals=[wx+26,lv+bh*.35]}}
+      if(a>0){c.save();c.globalAlpha*=a;for(let y=lv+22,i=0;y<wy1-6;y+=22,i++){const x=wx+(i%2?-16:16),x2=x+(i%2?14:-14);g.circle(x,y,9,BKCOL.silver,INKD,2);g.circle(x2,y+8,7,BKCOL.silver,INKD,2);mark('crystal',ring(x,y,9,9));mark('crystal',ring(x2,y+8,7,7))}c.restore();A.crystals=[wx+26,lv+bh*.35]}}
     if(n===2){fill(D.mix(BKCOL.clear,BKCOL.cloud,a),.85+.1*a);A.sol=[x0+bw*.78,lv+bh*.3];
-      if(a>0){c.save();c.globalAlpha*=a;c.beginPath();c.ellipse(cx,y1-26,bw*.36,20,0,0,2*Math.PI);c.fillStyle='#ffffff';c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
-        for(let i=0;i<14;i++){c.beginPath();c.arc(x0+30+((i*.7548777+.31)%1)*(bw-60),lv+30+((i*.5698403+.17)%1)*(y1-70-lv),6,0,2*Math.PI);c.fillStyle='#ffffff';c.fill();c.lineWidth=2;c.stroke()}c.restore();A.solid=[cx+bw*.2,y1-26]}
+      if(a>0){c.save();c.globalAlpha*=a;c.beginPath();c.ellipse(cx,y1-26,bw*.36,20,0,0,2*Math.PI);c.fillStyle='#ffffff';c.fill();c.lineWidth=3;c.strokeStyle=INKD;c.stroke();mark('solid',ring(cx,y1-26,bw*.36,20));
+        for(let i=0;i<14;i++){const sx=x0+30+((i*.7548777+.31)%1)*(bw-60),sy=lv+30+((i*.5698403+.17)%1)*(y1-70-lv);c.beginPath();c.arc(sx,sy,6,0,2*Math.PI);c.fillStyle='#ffffff';c.fill();c.lineWidth=2;c.stroke();mark('speck',ring(sx,sy,6,6))}c.restore();A.solid=[cx+bw*.2,y1-26]}
       if(o.small&&a<1){/* the small beaker of silver nitrate solution, tipped over the rim, its stream falling in; it fades as the solid forms */
         const sx=x0-bw*.12,sy=top-118,sw=bw*.42,sh=bh*.42;c.save();c.globalAlpha*=1-a;c.translate(sx,sy);c.rotate(.62);
         c.beginPath();c.moveTo(-sw/2+4,sh*.35);c.lineTo(sw/2-4,sh*.1);c.lineTo(sw/2-4,sh-10);c.lineTo(-sw/2+4,sh-10);c.closePath();c.save();c.fillStyle=BKCOL.clear;c.globalAlpha*=.9;c.fill();c.restore();
@@ -2164,10 +2174,10 @@ D.sim('beakers',function(host){
         c.beginPath();c.moveTo(cx+30,sy);c.lineTo(cx+bw*.62,sy-34);c.lineWidth=10;c.strokeStyle=ink;c.lineCap='round';c.stroke();
         c.beginPath();c.ellipse(cx-6,sy+4,44,16,0,0,Math.PI);c.lineTo(cx-50,sy+4);c.fillStyle=D.mix(BKCOL.silver,'#ffffff',.5);c.fill();c.lineWidth=3;c.stroke();
         c.beginPath();c.ellipse(cx-6,sy+2,40,22,0,Math.PI,2*Math.PI);c.fillStyle=BKCOL.soda;c.fill();c.lineWidth=3;c.stroke();c.restore();A.powder=[cx-6,sy-16]}
-      if(a>0){c.save();c.globalAlpha*=a;c.beginPath();c.ellipse(cx,y1-24,bw*.3,16,0,0,2*Math.PI);c.fillStyle=BKCOL.soda;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+      if(a>0){c.save();c.globalAlpha*=a;c.beginPath();c.ellipse(cx,y1-24,bw*.3,16,0,0,2*Math.PI);c.fillStyle=BKCOL.soda;c.fill();c.lineWidth=3;c.strokeStyle=INKD;c.stroke();mark('powder',ring(cx,y1-24,bw*.3,16));
         /* bubbles 60 px across, outlined, rising from the powder; two above the surface (the gas escaping) */
         const yt=lv+34,yb=y1-74;[[-.22,0],[.2,.35],[-.02,1],[.24,-1.1],[-.12,-2.1]].forEach(([fx,f])=>{const by0=f>=0?yt+f*(yb-yt):lv+f*44,by=by0+(1-a)*(yb-by0);
-          g.circle(cx+bw*fx,by,30,null,ink,3);st.add(60)});c.restore();
+          const inl=by>lv;g.circle(cx+bw*fx,by,30,null,inl?INKD:ink,3);if(inl)mark('bubble',ring(cx+bw*fx,by,30,30));st.add(60)});c.restore();
         A.bubbles=[cx+bw*.3,lv+bh*.3];A.gas=[cx+bw*.15,lv-bh*.12];A.fizz=[cx-bw*.1,y1-30]}}
     /* the glass over the contents */
     c.save();c.lineWidth=4;c.strokeStyle=ink;c.beginPath();c.moveTo(x0-10,top);c.lineTo(x0,top+6);c.lineTo(x0,y1-14);c.quadraticCurveTo(x0,y1,x0+14,y1);c.lineTo(x0+bw-14,y1);c.quadraticCurveTo(x0+bw,y1,x0+bw,y1-14);c.lineTo(x0+bw,top+6);c.lineTo(x0+bw+10,top);c.stroke();c.restore();
@@ -2204,7 +2214,7 @@ D.sim('beakers',function(host){
     if(BB.length){let x=R.x0;BL.forEach((L,i)=>{const span=P.badges[i]===AGNO3?2*W:W,b=BB[i],bx=x+(span-b.w)/2,t=P.badges[i];
       out.push({x:bx,y:y0+H-bH+16,it:{w:b.w,h:b.h,unit:'the status badge'+(BB.length>1?' '+(i+1):''),draw:(xx,yy)=>{tag2(g,L,xx,yy,{align:'left'});last.badges.push(t)}}});x+=span})}
     return {placed:out,fits:H<=R.H+.5}}
-  function draw(g,p,I){st.reset();said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage;last={stage:s,room:R.mode,beakers:[]};
+  function draw(g,p,I){st.reset();said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage;last={stage:s,room:R.mode,beakers:[],inside:[]};
     const P=picsOf(s),plays=P.single&&P.pics[0].from&&I.from===P.pics[0].from;const ctx=g.ctx;ctx.save();ctx.globalAlpha=!plays&&I.k<1&&I.from!==s?Math.max(.02,I.k):1;
     const L=plan(g,s,R,I);paint(L);last.fits=L.fits;ctx.restore();last.texts=said_.slice()}
   return D.canvasSim(host,{stages:BK,params,dur:800,draw,
@@ -2214,7 +2224,7 @@ D.sim('beakers',function(host){
       return {stage:s,pictures:P.pics.map(q=>({beaker:q.n,after:q.a>=1,label:q.top||null,kind:q.under||null,change:q.a>=1?claim[q.n]:null})),
         kinds:[1,2,3].map(n=>{const r=kindRows(BKEQ[n-1]);return {beaker:n,eq:BKEQ[n-1],kind:r.kind,reading:sortLabel(BKEQ[n-1]),label:KDESC[r.kind]}}),
         badges:P.badges,subject:s==='s1/subject',room:cur?last.room:null,fits:cur?last.fits:null,
-        drawn:cur?{beakers:last.beakers,labels:last.labels,badges:last.badges}:null,numbers:(cur?last.texts:[]).filter(t=>/\d/.test(t)&&!/^Beaker \d$/.test(t)&&!/Cu²⁺/.test(t)),texts:cur?last.texts:null,minShape:st.min}}});
+        drawn:cur?{beakers:last.beakers,labels:last.labels,badges:last.badges}:null,numbers:(cur?last.texts:[]).filter(t=>/\d/.test(t)&&!/^Beaker \d$/.test(t)&&!/Cu²⁺/.test(t)),texts:cur?last.texts:null,inside:cur?last.inside:null,minShape:st.min}}});
 });
 
 /* =====================================================================================================================================

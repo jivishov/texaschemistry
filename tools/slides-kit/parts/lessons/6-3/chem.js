@@ -14,7 +14,7 @@
 // meanings of slide 5 against the reading's glossary; the caption of B6 and the badges of B7 on exactly their frames; the notes of B11;
 // every animation that enters a frame opens at rest (motion on); no "mol", "molar", "mass", "gram" or "Unit 5" anywhere the deck shows or
 // says; the period split and the check count against the registry; the timers; no ellipsis; no console errors.
-// Run by suite.py (DECK and OUT from the environment).
+// Run by suite.py (DECK and OUT from the environment; the theme from the first argument, as the shared audits take it).
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path');
 const F=require('./facts');const {eq,parse,eqParse,tally,balanced,lowest,uni,oxNumbers,oxChanges,ftext,kindOf,KIND_WORD}=F;
 const ROOT=path.join(__dirname,'../../../../..');
@@ -23,7 +23,7 @@ const sidx=sid=>+sid.slice(1)-1,sn=sid=>+sid.slice(1);
 const SUBS='₀₁₂₃₄₅₆₇₈₉',asc=t=>t.replace(/[₀-₉]/g,d=>SUBS.indexOf(d)).replace(/\s*→\s*/,' -> ');
 const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+uni(d));
 (async()=>{
-  const {browser,page,errors}=await L.open({reduced:true,init:instrument});await page.evaluate(F.PANEL63);
+  const theme=process.argv[2]||'light';const {browser,page,errors}=await L.open({reduced:true,init:instrument,theme});await page.evaluate(F.PANEL63);
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
   /* 0. every frame: the hosts (shown or not, the stage, the meta of a shown host), the visible text of the slide's body (subscripts and
      superscripts as characters; notes and icons out), the visible text outside the check card, the badges and captions, the cue */
@@ -393,7 +393,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
   /* 15. every animation that enters a frame opens at rest: reached by PageDown at the walk's conditions (1920 × 1080, F5, motion on), its
      drawing the same at 150 ms, 1100 ms and 3 s after the press (an outcome plays only on a later press, on a host already shown) */
   const ENT=[];FR.forEach((x,i)=>{const prev=FR[i-1];x.hosts.filter(h=>h.shown).forEach(h=>{const was=prev&&prev.sid===x.sid?prev.hosts.find(p=>p.id===h.id):null;if(!was||!was.shown)ENT.push({s:x.s,f:x.f,sid:x.sid,id:h.id,stage:h.stage})})});
-  const RST=[];{const o=await L.open({browser,init:instrument});await o.page.keyboard.press('F5');await L.wait(o.page,500);
+  const RST=[];{const o=await L.open({browser,init:instrument,theme});await o.page.keyboard.press('F5');await L.wait(o.page,500);
     for(const e of ENT){const pf=e.f>0?[e.s,e.f-1]:[e.s-1,FR.filter(x=>x.s===e.s-1).length-1];await o.page.evaluate(([s,f])=>Deck.go(s,f),pf);await L.wait(o.page,1600);await o.page.keyboard.press('PageDown');let t=0;const snaps=[];
       for(const ms of [150,1100,3000]){await L.wait(o.page,ms-t);t=ms;snaps.push(await o.page.evaluate(id=>{const h=document.getElementById(id),B=h.__boxes||{labels:[],shapes:[]},r=v=>Math.round(v*2)/2;
         return JSON.stringify(B.labels.map(l=>[l.text,r(l.x0),r(l.y0)]).concat(B.shapes.map(q=>[q.kind,r(q.x0),r(q.y0),r(q.x1),r(q.y1)])))},e.id))}
@@ -441,6 +441,27 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     return [...M.values()].map(x=>Object.assign(x,{at:x.at.slice(0,3)+' '+x.frames.join('/')}))};
   ok(`every visible block that wraps and holds a sub or sup has a line-height of 1.1 × its font size or more, on every frame (${LHB.length} block-frames, ${brief(LHB).length} blocks; lowest ${LHB.length?Math.min(...LHB.map(x=>x.ratio)):'-'}): ${lhBad.length?'too tight: '+brief(lhBad).map(x=>x.at+' '+x.block+' '+x.lh+'/'+x.fs+' "'+x.text+'"').join('; '):'none too tight'}`,LHB.length>0&&!lhBad.length,brief(lhBad));
   ok(`every sup on the first line of a block is 2 px or more below the line box above it in the neighbouring block (${SPG.length} sup-frames; smallest ${SPG.length?Math.min(...SPG.map(x=>x.gap)):'-'} px): ${spBad.length?'too close: '+brief(spBad).map(x=>x.at+' '+x.block+' "'+x.sup+'" under '+x.above+' '+x.gap+' px').join('; '):'none too close'}`,!spBad.length,brief(spBad));
+  /* 15d. the marks inside a liquid (review 02 F1, brief 02a item 1): on every beaker frame of slides 3 and 6 at rest, in the run's theme,
+     every mark the drawing lists inside a liquid (meta().inside: beaker 1's wire under the surface and its silver crystals, beaker 2's
+     settled solid and its specks, beaker 3's settled powder and its bubbles under the surface) reads 3 : 1 or more against its liquid,
+     from the drawn pixels: the best of the mark's outline points against the pixel of its liquid (WCAG 2 ratio, the canvas's device
+     pixels); every beaker 1 lists its wire, every after picture its marks */
+  const MKC=[],MKW={1:['wire'],2:[],3:[]},MKA={1:['wire','crystal'],2:['solid','speck'],3:['powder','bubble']};
+  for(const x of FR.filter(x=>x.sid==='s03'||x.sid==='s06'))for(const h of x.hosts.filter(h=>h.shown&&h.sim==='beakers')){
+    const r=await page.evaluate(async([s,f,id])=>{Deck.go(s,f);await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));
+      const m=Deck.sims[id],me=m.meta(),cv=document.getElementById(id).querySelector('canvas'),k=cv.width/cv.clientWidth,X=cv.getContext('2d');
+      const px=([x,y])=>{const d=X.getImageData(Math.floor(x*k),Math.floor(y*k),1,1).data;return {c:'#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join(''),a:d[3]}};
+      return {stage:m.get(),theme:document.documentElement.dataset.theme||'light',beakers:((me.drawn||{}).beakers||[]).map(b=>({beaker:b.beaker,after:b.after})),
+        inside:Array.isArray(me.inside)?me.inside.map(q=>({beaker:q.beaker,mark:q.mark,liquid:px(q.liquid),pts:q.pts.map(px)})):null}},[x.s,x.f,h.id]);
+    const bad=[];if(!r.inside)bad.push('no list of the marks inside a liquid (meta().inside)');
+    const marks=(r.inside||[]).map(q=>{const best=Math.max(...q.pts.map(p=>F.contrast(p.c,q.liquid.c)));if(q.liquid.a!==255||q.pts.some(p=>p.a!==255))bad.push('beaker '+q.beaker+' '+q.mark+': a pixel not opaque');
+      return {beaker:q.beaker,mark:q.mark,liquid:q.liquid.c,best:Math.round(best*100)/100}});
+    r.beakers.forEach(b=>{const want=b.after?MKA[b.beaker]:MKW[b.beaker];want.forEach(w=>{if(r.inside&&!marks.some(q=>q.beaker===b.beaker&&q.mark===w))bad.push('beaker '+b.beaker+(b.after?' after':' start')+': no '+w+' listed')})});
+    marks.filter(q=>!(q.best>=3)).forEach(q=>bad.push('beaker '+q.beaker+' '+q.mark+' '+q.best+' : 1 on '+q.liquid));
+    MKC.push({at:x.sid+' f'+x.f,stage:r.stage,theme:r.theme,marks,bad})}
+  const mkAll=MKC.flatMap(x=>x.marks.map(q=>Object.assign({at:x.at},q))),mkLow=mkAll.reduce((a,q)=>!a||q.best<a.best?q:a,null),mkTh=[...new Set(MKC.map(x=>x.theme))].join(', ');
+  ok(`every mark inside a liquid reads 3 : 1 or more against it (review 02 F1), theme ${mkTh} (${mkAll.length} marks on ${MKC.length} beaker frames of slides 3 and 6, from the drawn pixels; lowest ${mkLow?mkLow.best+' : 1, '+mkLow.at+' beaker '+mkLow.beaker+' '+mkLow.mark:'-'})`,
+    MKC.length>=10&&mkAll.length>0&&MKC.every(x=>!x.bad.length),MKC.filter(x=>x.bad.length).map(x=>x.at+' '+x.stage+': '+x.bad.slice(0,6).join('; ')+(x.bad.length>6?' (+'+(x.bad.length-6)+')':'')));
   /* 16. ids, hosts, periods, checks, timers, ellipsis, console */
   ok('slides s01 to s26, hosts s<NN>-sim and the oxNum hosts over or beside the scenes (s07-ox, s15-ox, s16-ox, s17-ox, s17-eq)',eq(T.ids,Array.from({length:26},(_,i)=>'s'+String(i+1).padStart(2,'0')))&&T.hosts.every(h=>/^s\d\d-sim$/.test(h)||['s07-ox','s15-ox','s16-ox','s17-ox','s17-eq'].includes(h)),T.hosts);
   ok('eleven checks on slides 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18',T.checks.join()==='6,7,8,9,10,11,12,15,16,17,18',T.checks);
@@ -453,7 +474,7 @@ const uniEq=e=>e.replace(/ -> /,' → ').replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+
     Object.entries(TW).every(([sid,ss])=>eq(TMR.filter(x=>x.at.startsWith(sid+' ')).map(x=>x.s),ss))&&TMR.length===Object.values(TW).flat().length&&slots.every(Boolean)&&TMR.every(x=>x.t*60>=x.s-1e-9),TMR);
   ok('no ellipsis character in any student-facing text or feedback line, or on any canvas',!T.ell.length&&!canvasT.some(x=>/…/.test(x.t)),T.ell);
   ok('no console errors',!errors.length,errors);
-  L.save('chem63-deck.json',{lineHeights:LHB,supGaps:SPG,tallyKept:TK,res,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size})),scales:SC,floorExc:EXC,waters:WD,badgeGaps:BGD,units:UQ,marks:MK,numbers:NV,changes:CV,readingOx:OXD,readingRedox:EQD,arithmetic:ARV,kinds:TY,equations:EQP,badges:BV,captions:CAPF,rest:RST});
+  L.save('chem63-deck.json',{lineHeights:LHB,supGaps:SPG,tallyKept:TK,res,scenes:scenesAt.map(q=>({key:q.key,scene:q.scene,k:q.k,scale:q.scale,size:q.size})),scales:SC,floorExc:EXC,waters:WD,badgeGaps:BGD,units:UQ,marks:MK,numbers:NV,changes:CV,readingOx:OXD,readingRedox:EQD,arithmetic:ARV,kinds:TY,equations:EQP,badges:BV,captions:CAPF,rest:RST,inside:MKC});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem63 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();

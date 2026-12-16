@@ -15,7 +15,7 @@ In 6.3 the timers are on slides 3 (60 s, the launch's starter), 12 (60 s, the yo
 you-do), 21 to 23 (30, 60 and 90 s each: think, talk, write) and 24 (3 min, the exit ticket).
 
 **Animations** (`parts/lessons/6-3/sims.html`; the bench is `gen_scratch.py`, 85 scratch slides, one per stage, 91 frames with the rooms
-the deck adds, checked by `scratch-check.js` (769 assertions); `chem.js` (299 checks) checks every placed stage against the independent
+the deck adds, checked by `scratch-check.js` (769 assertions); `chem.js` (300 checks; it opens the theme given as its first argument, as the shared audits do, but `suite.py` runs it once with none, so a suite run checks it light and `DECK=<deck> OUT=<folder> node parts/lessons/6-3/chem.js dark` runs it dark) checks every placed stage against the independent
 recomputation in `facts.js`, which reads the reading's own entries from `unit6/reading-6-3.html` with its own parser and its own copy of
 the reading's oxidation-number rules). 85 stages:
 
@@ -226,8 +226,12 @@ light, 15.28 dark. Every sphere symbol reads 3:1 or more in both themes (the low
 theme every sphere reads 3:1 or more on the panel by fill or outline (the lowest H at fog 0.12, 4.20), and in the dark theme Cu (4.31 or
 more) and Mg (5.72 or more) do too (C, Br, K and N under Known limitations). The kids' tints, the ball and the coins are backgrounds
 (1.24 to 3.39 on the panel), each carried by its `--ink` outline (13.80 light, 14.38 dark); the kids' letters 9.54 or more light, 5.54
-or more dark. The beaker drawings: in the light theme every mark inside a liquid (the crystals, the wire, the settled solids, the
-bubbles) carries an `--ink` outline of 4.80:1 or more against the liquid; in the dark theme they do not (Known limitations).
+or more dark. The beaker drawings: the liquids keep their real colors in both themes, so every mark inside a liquid (the wire under the
+surface, the crystals, the settled solid and specks, the settled powder, the bubbles under the surface) is outlined in a fixed dark ink,
+the light theme's `--ink` `#1b302e`, in both themes: 4.80:1 or more against the liquid light (the blue solution; 11.53 to 12.53 on the
+others), 3.62 or more dark (the blue solution; 9.34 on the clear one, 10.48 on the vinegar, 11.25 on the cloudy liquid; step 02a,
+`workshop/artifacts/02a/contrast.txt`); `chem.js` asserts 3:1 from the drawn pixels on every beaker frame. The glass, the bubbles above
+the surface and the wire above the liquid keep `--ink` on the panel (13.80 light, 14.38 dark).
 
 **No moles in 6.3.** The teacher's standing word: the class meets Unit 6 before Unit 5, so deck 6.3 shows no mole, molar mass, mass or
 gram on any slide or in any note, and no "Unit 5" reference. `chem.js` bans the words on the slides, the notes, the canvas texts and the
@@ -278,16 +282,6 @@ limitations also apply):
   with their charge badges faded out; the settled keys are checked by layout (reduced motion), chem (at rest 3 s after the press), zoom
   and the bench.
 - The model and ion captions are HTML labels (`.lbl`), so the readability audit leaves them out of the 35-word prose budget, as in 6.2.
-- `chem.js` opens the deck in the light theme: `suite.py` passes the theme as an argument and `chem.js` does not read it, so a
-  `--theme both` run checks the chemistry, the sub/sup spacing and the tally's place in the light theme only. Step 02 ran it once in the
-  dark theme by a test-time wrapper (`workshop/artifacts/02/tools/chem-dark.js`, which opens the page with `?theme=dark`): PASS 299, the
-  same lines as in the light theme.
-- The beaker drawings in the dark theme (slides 3 and 6; step 02's by-eye check, no audit measures it): the liquids keep their real,
-  light colors in both themes, and the marks inside them are outlined in `--ink`, which is light in the dark theme. The bubbles inside
-  beaker 3 (outline only) read 1.15:1 against the vinegar, the settled powder 1.15 (outline) and 1.33 (fill), beaker 2's settled solid
-  and specks 1.07 (outline) and 1.24 (fill), the wire's rim over beaker 1's clear solution at the start 1.29 (the copper fill 2.14); the
-  crystals and the wire over the blue solution keep 3.31. In the light theme the same outlines read 4.80 to 12.53. Reported for a ruling
-  (report 02, open question 1); `sims-63` is unchanged.
 
 **For 6.4.** Slide 26's line: "Next: Lesson 6.4 uses balanced equations to find amounts." (the reading's Next, cut for FK 8; slide 26's
 notes keep the reading's "Lesson 6.4 uses balanced equations to calculate amounts."). The cover notes give the unit's order: "6.2 sorted

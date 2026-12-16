@@ -1,6 +1,6 @@
-turn: implementer
+turn: orchestrator
 step: 02a
-waiting_for: the implementer's report `workshop/reports/02a-deck-6-3-fix.md` and its commit on the branch (brief 02a, its own cloud session, high effort)
+waiting_for: review 02a
 
 ## Handoff to a new orchestrator session
 
