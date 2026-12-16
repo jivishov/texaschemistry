@@ -14,7 +14,7 @@ TIMES = {
  's10':[0.25,0.5,0.25,0.25,0.25,1,1,0.5,0.5], 's11':[0.25,0.5,0.25,0.25,0.25,1,0.25,1,0.75,0.25],
  's12':[1,0.25,0.25,0.25,0.25,0.25,0.25,0.5,1,0.5], 's13':[0.5,0.25,0.25,0.25,0.25,0.5,1.5],
  's14':[0.2,1.5,0.1,0.1,0.1], 's15':[1,0.25,0.5,0.25,0.25,0.25,0.25,0.5,1,0.75], 's16':[0.25,0.5,0.25,0.25,0.25,1,0.5,1,0.5],
- 's17':[0.5,0.25,0.25,0.5,0.25,0.5,1,0.25,1,0.5], 's18':[0.25,0.5,0.25,0.25,1,0.25,1,0.75,0.5,0.25],
+ 's17':[0.5,0.25,0.25,0.5,0.25,0.5,1,0.25,1,0.5], 's18':[0.25,0.5,0.25,0.25,1,0.25,1,0.75,0.25,0.25,0.25],
  's19':[0.3,0.15,0.15,0.15,0.15,0.15,0.25,0.25,0.15,4,0.1,0.1,0.1],
  's20':[0.5,0.1,0.1,0.1,0.1,0.1], 's21':[0.2,0.5,1,1.5,0.025,0.025], 's22':[0.2,0.5,1,1.5,0.025,0.025], 's23':[0.2,0.5,1,1.5,0.025,0.025],
  's24':[0.5,0.25,0.25,0.5,0.25,3,0.25,0.25,0.25], 's25':[0.3,0.4,0.4,0.4], 's26':[0.5]}
@@ -612,7 +612,8 @@ S.append(slide('s18','t-concept wide','Welding the rail','Activity series','Read
   dict(show='s18-c1',note='It is not combustion: no fuel reacts with O₂. Listen for "it is so hot, it must be combustion".'),
   dict(hide=['s18-rowc','s18-c1'],show='s18-check',stage='s18-sim:thermite/eqs',note='Hands up for A, B or C. The thermite equation alone; no series. The reverse: iron taking oxygen from aluminum oxide.'),
   dict(show='s18-ans',cls={'s18-b':'right','s18-check':'done'},note=ans_note('B','a metal replaces only metals below it. Al is above Fe, so aluminum takes oxygen from iron(III) oxide. The reverse, iron taking oxygen from aluminum oxide, does not happen: iron is below aluminum.',[('A','iron is heavier','being heavier does not decide it; the series does.'),('C','iron oxide melts more easily','the heat comes from the reaction; the series decides the direction.')])),
-  dict(hide=['s18-sim','s18-side','s18-rule','s18-c1','s18-check'],show=['s18-weld','s18-roww'],stage='s18-weld:pour',note='Back to the weld: the iron forms as a liquid near 2500 °C and pours into the mold. Steel melts below that, so the rail ends fuse. The slag (aluminum oxide) floats on top and is chipped away.'),
+  dict(hide=['s18-sim','s18-side','s18-rule','s18-c1','s18-check'],show=['s18-weld','s18-roww'],stage='s18-weld:clamp',note='Back to the weld: the mold is clamped around the gap, with the crucible above. The press plays the pour.'),
+  dict(show='s18-pw',stage='s18-weld:pour',note='Back to the weld: the iron forms as a liquid near 2500 °C and pours into the mold. Steel melts below that, so the rail ends fuse. The slag (aluminum oxide) floats on top and is chipped away.'),
   dict(show=['s18-side','s18-c2'],note='Hans Goldschmidt patented this process in 1895; by 1899 his company welded tram rails. Rail crews still use it: the kit is portable and needs no power supply. This answers the driving question.')]))
 # ---------- 19 type, balance, predict: I do, we do, you do (t-example: the bench left, an accumulating column right; 6.1's slide 19)
 STEPS = [('Type','Name the type.'),('Formulas','Never change formulas.'),('Order','Other elements, then H, then O.'),
