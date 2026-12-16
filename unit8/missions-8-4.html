@@ -356,13 +356,13 @@ window.GLOSS=Object.assign(window.GLOSS||{},{
    Unit 6 (6.3 and 6.2); "precipitate" is defined once, in part 3. */
 window.GLOSS=Object.assign(window.GLOSS||{},{
  "soluble":{d:"Able to dissolve in a solvent to a large extent. In this course a soluble ionic compound is one the solubility rules list as soluble in water.",es:"soluble"},
- "insoluble":{d:"Dissolving so little that it is treated as not dissolving, such as silver chloride, about 0.002&nbsp;g in a liter of water at 25&nbsp;°C. No ionic compound is completely insoluble.",es:"insoluble"},
+ "insoluble":{d:"Dissolving so little that it is treated as not dissolving, such as silver chloride, about 0.002&nbsp;g in a liter of water at 25&nbsp;°C. Insoluble does not mean that none at all dissolves.",es:"insoluble"},
  "solubility rules":{d:"A table that says whether common ionic compounds are soluble or insoluble in water, by their ions, with the exceptions. This course uses OpenStax Chemistry 2e, Table 4.1.",es:"reglas de solubilidad"},
  "complete ionic equation":{d:"An equation for a reaction in water that writes every dissolved strong electrolyte as its separate ions.",es:"ecuación iónica completa"},
  "net ionic equation":{d:"An equation that shows only the ions and compounds that change in a reaction in water, leaving out the spectator ions, such as Ag⁺(aq)&nbsp;+&nbsp;Cl⁻(aq)&nbsp;→&nbsp;AgCl(s).",es:"ecuación iónica neta"},
  "spectator ion":{d:"An ion that is in the solution but takes no part in the reaction. It appears unchanged on both sides of a complete ionic equation.",es:"ion espectador"},
  "hard water":{d:"Water that holds a lot of dissolved calcium and magnesium ions. It forms soap scum and scale. Hardness is given in mg/L as calcium carbonate; above 180&nbsp;mg/L the water is called very hard.",es:"agua dura"},
- "scale":{d:"A hard mineral crust, mostly calcium carbonate or calcium sulfate, that forms where water is heated or concentrated, as in kettles, water heaters, boilers and pipes.",es:"incrustación"},
+ "scale":{d:"A hard mineral crust, mostly calcium carbonate or calcium sulfate, that forms where water is heated or concentrated, as in water heaters, boilers and pipes.",es:"incrustación"},
  "precipitation reaction":{d:"A reaction in which two solutions are mixed and an insoluble solid, a precipitate, forms.",es:"reacción de precipitación"},
  "double-replacement reaction":{d:"A reaction in which the positive ions of two ionic compounds trade partners, with the pattern AB&nbsp;+&nbsp;CD&nbsp;→&nbsp;AD&nbsp;+&nbsp;CB.",es:"reacción de doble sustitución"}
 });
@@ -1657,6 +1657,9 @@ const SLIP={
   capped:'Your answer is all the sugar added, but the water cannot hold that much at this temperature. The trace stops at the solubility, with solid left.',
   notAll:'Your answer is the solubility, but less sugar than that was added. The trace stops when the sugar runs out.',
   ratio:'Your answer has a ratio upside down. Check which quantity goes on top.',
+  coef:'Your answer leaves out the mole ratio. Use the coefficients of the balanced equation to go from moles of the reactant to moles of the precipitate.',
+  coefInv:'Your answer uses the mole ratio upside down. Put the precipitate’s coefficient on top and the reactant’s below.',
+  mmPpt:'Your answer stops at moles, or uses the reactant’s molar mass at the end. Multiply the moles of the precipitate by the precipitate’s molar mass.',
   solute:'Your answer is the mass of one part only. The mass of a solution is the mass of the solute plus the mass of the solvent.',
   subtract:'Your answer subtracts where it should add. Nothing is lost when a solute dissolves: the masses add.',
   addVol:'Your answer adds the volumes. Masses add when liquids mix, but volumes do not simply add.',
@@ -1696,7 +1699,7 @@ U2.soln={ION,ion,ionText,compose,split,dissociate,dissociationText,nameOf,RULES,
    solubility rules, reading curves, the membrane plant's concentration factor); this file holds only Unit 8's data and the
    few helpers built on it. Lessons add their models in their own files.
    U2.U8   WATER, HYDRATION, RADII, DISSOLVE (8.1); COND, kappa (8.2); CURVES, NA2SO4, CE2SO43, SUCROSE, O2, o2(T), TCEQ, POND, CO2,
-           HEATPACK (8.3); CUBE, TEA (8.4); KSP, HARD, EDWARDS, HARDCLASS(mg/L) (8.5); SALINE, CUSO4, FLUORIDE, ACIDRULE (8.6);
+           HEATPACK (8.3); CUBE, TEA (8.4); KSP, HARDCLASS, hardClass, EDWARDS, SAWS, hardMmol, SCALE (8.5); SALINE, CUSO4, FLUORIDE, ACIDRULE (8.6);
            SALT_MINE; CASE (the case file's plant, brine, feed water, pilot runs and gypsum limits), gypsum(T); SRC;
            NACL_A and MODEL (water molecules, the water around an ion, a block of rock salt, for the 3D scenes)
    Units: solubilities in g of anhydrous solute per 100 g of water; concentrations in mg/L or mol/L; conductivity in µS/cm;
@@ -1741,7 +1744,15 @@ const SRC={
   teos:'TEOS-10, seawater of salinity 35 at 25 °C',
   epa1201:'U.S. EPA Method 120.1, conductance',
   openstax:'OpenStax Chemistry 2e (2019)',
-  edwards:'USGS Scientific Investigations Report 2018-5060, Edwards aquifer samples 2013-2016',
+  edwards:'USGS Scientific Investigations Report 2018-5060, Table 4 (quality-assurance replicate pairs, 2013-16): median groundwater concentrations',
+  saws12:'San Antonio Water System, 2012 Water Quality Report, main system: total hardness as calcium carbonate',
+  os42:'OpenStax Chemistry 2e (2019), section 4.2, Classifying Chemical Reactions, Table 4.1 and Example 4.3',
+  os27:'OpenStax Chemistry 2e (2019), section 2.7, Chemical Nomenclature (washing soda, Table 2.10)',
+  osJ:'OpenStax Chemistry 2e (2019), Appendix J, Solubility Products (Ksp at 25 °C)',
+  os115:'OpenStax Chemistry 2e (2019), section 11.5, Colloids: Soaps and Detergents',
+  osOrg272:'OpenStax Organic Chemistry (2023), section 27.2, Soap',
+  pubchemAgCl:'PubChem, Silver Chloride (CID 24561), Physical Description, from the Merck Index',
+  pubchemAgNO3:'PubChem, Silver Nitrate (CID 24470), Hazards (USCG, 1999)',
   wrir:'USGS Water-Resources Investigations Report 02-4045, Table 3',
   ofr03:'USGS Open-File Report 03-345, southern High Plains wells (2001)',
   niosh:'NIOSH Manual of Analytical Methods, Method 8308, step 8',
@@ -1840,10 +1851,16 @@ const CUBE={edge:1,piece:0.1,unit:'cm'};   /* 1 cm cube cut into 1 mm cubes */
 const TEA={sugar:5,water:100,src:'ck12'};   /* the model drink: 5 g of sugar in 100 g of water, far below saturation */
 
 /* ---------- 8.5 solubility rules and precipitates ---------- */
-const KSP={AgCl:1.6e-10,BaSO4:1.08e-10,PbI2:1.4e-8,CaCO3:8.7e-9,src:'openstax'};  /* Honors box only; no CaSO4 */
+const KSP={AgCl:1.6e-10,BaSO4:1.08e-10,PbI2:1.4e-8,CaCO3:8.7e-9,src:'osJ'};  /* Honors box only; no CaSO4 */
 const HARDCLASS=[[60,'soft'],[120,'moderately hard'],[180,'hard'],[Infinity,'very hard']];
 const hardClass=mg=>HARDCLASS.find(([lim])=>mg<=lim)[1];
+/* Edwards aquifer: the median groundwater concentrations of USGS SIR 2018-5060, Table 4, its quality-assurance table of 8
+   groundwater replicate sets; not a survey of the aquifer's wells, and medians do not add (Ca and Mg give 312, not 306), so
+   pages never show these three together. Pages use SAWS: the main system's tap water in 2012, 198 to 316 mg/L as CaCO3. */
 const EDWARDS={hardness:306,Ca:103.5,Mg:13.05,src:'edwards'};
+const SAWS={low:198,high:316,year:2012,src:'saws12'};
+/* hardness counts each Ca2+ and Mg2+ as one CaCO3 (Hem: meq/L of Ca plus Mg, times 50): mg/L as CaCO3 -> mmol/L of the two ions */
+const hardMmol=mg=>mg/U2.chem.molarMass('CaCO3').g;
 const SCALE={quote:'Hard water forms scale in boilers, water heaters, and pipes',src:'wrir'};
 
 /* ---------- 8.6 molarity and dilution ---------- */
@@ -1930,7 +1947,7 @@ main.book .pbody>[data-sim].u8tall .cv{min-height:330px}
 if(typeof document!=='undefined'&&document.head&&!document.getElementById('u8common')){const s=document.createElement('style');s.id='u8common';s.textContent=STY;document.head.prepend(s)}
 
 U2.U8={SRC,WATER,HYDRATION,RADII,DISSOLVE,COND,CURVES,NA2SO4,CE2SO43,SUCROSE,O2,o2,TCEQ,POND,CO2,HEATPACK,CUBE,TEA,KSP,HARDCLASS,
-  hardClass,kappa,EDWARDS,SCALE,SALINE,CUSO4,FLUORIDE,ACIDRULE,SALT_MINE,CASE,logKgyp,logKanh,gypsum,NACL_A,MODEL};
+  hardClass,kappa,EDWARDS,SAWS,hardMmol,SCALE,SALINE,CUSO4,FLUORIDE,ACIDRULE,SALT_MINE,CASE,logKgyp,logKanh,gypsum,NACL_A,MODEL};
 })();
 
 /* ===== Lesson 8.4 simulations: how fast a solid dissolves.

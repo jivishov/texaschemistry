@@ -3,7 +3,7 @@
    solubility rules, reading curves, the membrane plant's concentration factor); this file holds only Unit 8's data and the
    few helpers built on it. Lessons add their models in their own files.
    U2.U8   WATER, HYDRATION, RADII, DISSOLVE (8.1); COND, kappa (8.2); CURVES, NA2SO4, CE2SO43, SUCROSE, O2, o2(T), TCEQ, POND, CO2,
-           HEATPACK (8.3); CUBE, TEA (8.4); KSP, HARD, EDWARDS, HARDCLASS(mg/L) (8.5); SALINE, CUSO4, FLUORIDE, ACIDRULE (8.6);
+           HEATPACK (8.3); CUBE, TEA (8.4); KSP, HARDCLASS, hardClass, EDWARDS, SAWS, hardMmol, SCALE (8.5); SALINE, CUSO4, FLUORIDE, ACIDRULE (8.6);
            SALT_MINE; CASE (the case file's plant, brine, feed water, pilot runs and gypsum limits), gypsum(T); SRC;
            NACL_A and MODEL (water molecules, the water around an ion, a block of rock salt, for the 3D scenes)
    Units: solubilities in g of anhydrous solute per 100 g of water; concentrations in mg/L or mol/L; conductivity in µS/cm;
@@ -48,7 +48,15 @@ const SRC={
   teos:'TEOS-10, seawater of salinity 35 at 25 °C',
   epa1201:'U.S. EPA Method 120.1, conductance',
   openstax:'OpenStax Chemistry 2e (2019)',
-  edwards:'USGS Scientific Investigations Report 2018-5060, Edwards aquifer samples 2013-2016',
+  edwards:'USGS Scientific Investigations Report 2018-5060, Table 4 (quality-assurance replicate pairs, 2013-16): median groundwater concentrations',
+  saws12:'San Antonio Water System, 2012 Water Quality Report, main system: total hardness as calcium carbonate',
+  os42:'OpenStax Chemistry 2e (2019), section 4.2, Classifying Chemical Reactions, Table 4.1 and Example 4.3',
+  os27:'OpenStax Chemistry 2e (2019), section 2.7, Chemical Nomenclature (washing soda, Table 2.10)',
+  osJ:'OpenStax Chemistry 2e (2019), Appendix J, Solubility Products (Ksp at 25 °C)',
+  os115:'OpenStax Chemistry 2e (2019), section 11.5, Colloids: Soaps and Detergents',
+  osOrg272:'OpenStax Organic Chemistry (2023), section 27.2, Soap',
+  pubchemAgCl:'PubChem, Silver Chloride (CID 24561), Physical Description, from the Merck Index',
+  pubchemAgNO3:'PubChem, Silver Nitrate (CID 24470), Hazards (USCG, 1999)',
   wrir:'USGS Water-Resources Investigations Report 02-4045, Table 3',
   ofr03:'USGS Open-File Report 03-345, southern High Plains wells (2001)',
   niosh:'NIOSH Manual of Analytical Methods, Method 8308, step 8',
@@ -147,10 +155,16 @@ const CUBE={edge:1,piece:0.1,unit:'cm'};   /* 1 cm cube cut into 1 mm cubes */
 const TEA={sugar:5,water:100,src:'ck12'};   /* the model drink: 5 g of sugar in 100 g of water, far below saturation */
 
 /* ---------- 8.5 solubility rules and precipitates ---------- */
-const KSP={AgCl:1.6e-10,BaSO4:1.08e-10,PbI2:1.4e-8,CaCO3:8.7e-9,src:'openstax'};  /* Honors box only; no CaSO4 */
+const KSP={AgCl:1.6e-10,BaSO4:1.08e-10,PbI2:1.4e-8,CaCO3:8.7e-9,src:'osJ'};  /* Honors box only; no CaSO4 */
 const HARDCLASS=[[60,'soft'],[120,'moderately hard'],[180,'hard'],[Infinity,'very hard']];
 const hardClass=mg=>HARDCLASS.find(([lim])=>mg<=lim)[1];
+/* Edwards aquifer: the median groundwater concentrations of USGS SIR 2018-5060, Table 4, its quality-assurance table of 8
+   groundwater replicate sets; not a survey of the aquifer's wells, and medians do not add (Ca and Mg give 312, not 306), so
+   pages never show these three together. Pages use SAWS: the main system's tap water in 2012, 198 to 316 mg/L as CaCO3. */
 const EDWARDS={hardness:306,Ca:103.5,Mg:13.05,src:'edwards'};
+const SAWS={low:198,high:316,year:2012,src:'saws12'};
+/* hardness counts each Ca2+ and Mg2+ as one CaCO3 (Hem: meq/L of Ca plus Mg, times 50): mg/L as CaCO3 -> mmol/L of the two ions */
+const hardMmol=mg=>mg/U2.chem.molarMass('CaCO3').g;
 const SCALE={quote:'Hard water forms scale in boilers, water heaters, and pipes',src:'wrir'};
 
 /* ---------- 8.6 molarity and dilution ---------- */
@@ -237,5 +251,5 @@ main.book .pbody>[data-sim].u8tall .cv{min-height:330px}
 if(typeof document!=='undefined'&&document.head&&!document.getElementById('u8common')){const s=document.createElement('style');s.id='u8common';s.textContent=STY;document.head.prepend(s)}
 
 U2.U8={SRC,WATER,HYDRATION,RADII,DISSOLVE,COND,CURVES,NA2SO4,CE2SO43,SUCROSE,O2,o2,TCEQ,POND,CO2,HEATPACK,CUBE,TEA,KSP,HARDCLASS,
-  hardClass,kappa,EDWARDS,SCALE,SALINE,CUSO4,FLUORIDE,ACIDRULE,SALT_MINE,CASE,logKgyp,logKanh,gypsum,NACL_A,MODEL};
+  hardClass,kappa,EDWARDS,SAWS,hardMmol,SCALE,SALINE,CUSO4,FLUORIDE,ACIDRULE,SALT_MINE,CASE,logKgyp,logKanh,gypsum,NACL_A,MODEL};
 })();

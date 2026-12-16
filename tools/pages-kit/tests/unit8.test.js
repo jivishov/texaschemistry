@@ -265,6 +265,62 @@ test('8.5 solubility rules and precipitates', () => {
   // soap scum: calcium stearate is outside the table, so a page says so instead of using a rule
   assert.equal(S.solubility('Ca(C17H35CO2)2').soluble, null);
   for (const f of ['CaCO3', 'CaSO4', 'Mg(OH)2']) assert.equal(S.solubility(f).soluble, false, f);
+  // Lesson 8.5 pages: hardness from SAWS (2012), each Ca2+ or Mg2+ counted as one CaCO3
+  assert.deepEqual([U8.SAWS.low, U8.SAWS.high], [198, 316]);
+  assert.equal(U8.hardClass(U8.SAWS.low), 'very hard');
+  printed(U8.hardMmol(316), 3.157, 'd-1'); slips(3.157, [[316 / mm('Ca'), 'mmion'], [mm('CaCO3') / 316, 'ratio']], {tol: 0.016});
+  printed(U8.hardMmol(100), 1.00, 'reading 100 mg/L'); printed(1.50 * mm('CaCO3'), 150, 'r11');
+  assert.equal(U8.hardClass(150), 'hard'); assert.equal(U8.hardClass(100), 'moderately hard'); assert.equal(U8.hardClass(250), 'very hard');
+  // reading: the solubility calls of the worked examples and items
+  const sol = {PbSO4: false, 'Mg(OH)2': false, '(NH4)3PO4': true, FeS: false, K2CO3: true, NH4Cl: true, 'Ca(NO3)2': true, K3PO4: true,
+    MgSO4: true, SrSO4: false, Ag2SO4: false, ZnS: false, CaCl2: true, CaCO3: false, 'Ca3(PO4)2': false, CaF2: false, AgI: false,
+    KI: true, NaI: true, NH4I: true, '(NH4)2CO3': true, ZnCO3: false, Ag2CO3: false, MgCO3: false, FePO4: false, 'Mg3(PO4)2': false,
+    // missions, "Which rule decides"
+    CaSO4: false, 'Ba(OH)2': true, PbBr2: false, Na2S: true, 'Fe(NO3)3': true, MgF2: false};
+  for (const [f, s] of Object.entries(sol)) assert.equal(S.solubility(f).soluble, s, f);
+  const rowOf = {CaSO4: 4, 'Ba(OH)2': 6, PbBr2: 1, Na2S: 0, 'Fe(NO3)3': 3, MgF2: 2};
+  for (const [f, row] of Object.entries(rowOf)) assert.equal(S.solubility(f).row, row, f);
+  // reactions of the reading and the missions: which product is solid, or none
+  const solid = (a, b) => { const p = S.precipitation(a, b); const s = p.products.find(x => x.state === 's'); return s ? s.f : null; };
+  const rx = [['Pb(NO3)2', 'KI', 'PbI2'], ['MgCl2', 'Na2CO3', 'MgCO3'], ['CaCl2', 'NaNO3', null], ['Sr(NO3)2', 'Na2SO4', 'SrSO4'],
+    ['MgCl2', 'K3PO4', 'Mg3(PO4)2'], ['FeCl3', 'Na3PO4', 'FePO4'], ['KBr', 'AgNO3', 'AgBr'], ['AgNO3', 'KCl', 'AgCl'],
+    ['Zn(NO3)2', 'Na2S', 'ZnS'], ['NH4Cl', 'KBr', null], ['Ca(NO3)2', 'K3PO4', 'Ca3(PO4)2'], ['ZnCl2', 'Na2CO3', 'ZnCO3'],
+    ['AgNO3', 'KI', 'AgI'], ['LiCl', 'Mg(NO3)2', null], ['Li2SO4', 'Sr(NO3)2', 'SrSO4'], ['K2CO3', 'MgCl2', 'MgCO3'],
+    ['NaBr', 'AgNO3', 'AgBr'], ['AgNO3', 'NaCl', 'AgCl'], ['BaCl2', 'Na2SO4', 'BaSO4'], ['KNO3', 'NaCl', null], ['CaCl2', 'Na2CO3', 'CaCO3']];
+  for (const [a, b, s] of rx) assert.equal(solid(a, b), s, a + ' + ' + b);
+  assert.deepEqual(Array.from(S.precipitation('MgCl2', 'K3PO4').coefs), [3, 2, 1, 6]);
+  assert.equal(JSON.stringify(Array.from(S.precipitation('AgNO3', 'KCl').spectators).sort()), '["K+","NO3-"]');
+  assert.equal(JSON.stringify(Array.from(S.precipitation('FeCl3', 'Na3PO4').spectators).sort()), '["Cl-","Na+"]');
+  // the well plate: 12 solids of 16
+  let n = 0; for (const a of ['AgNO3', 'Ba(NO3)2', 'Ca(NO3)2', 'Pb(NO3)2']) for (const b of ['NaCl', 'NaI', 'Na2SO4', 'Na2CO3']) if (solid(a, b)) n++;
+  assert.equal(n, 12);
+  // reading masses
+  printed(2.00 / mm('KBr') * mm('AgBr'), 3.16, 'we10');
+  const caP = 1.64 / mm('Na3PO4') / 2 * mm('Ca3(PO4)2'); printed(caP, 1.551, 'we11');
+  slips(1.551, [[1.64 / mm('Na3PO4') * mm('Ca3(PO4)2'), 'coef'], [1.64 / mm('Na3PO4') * 2 * mm('Ca3(PO4)2'), 'coefInv'],
+    [1.64 / mm('Na3PO4') / 2, 'mmPpt'], [1.64 / mm('Na3PO4') / 2 * mm('Na3PO4'), 'mmPpt']], {tol: 0.008});
+  const ag2 = 1.70 / mm('AgNO3') / 2 * mm('Ag2CO3'); printed(ag2, 1.380, 'we12');
+  slips(1.380, [[1.70 / mm('AgNO3') * mm('Ag2CO3'), 'coef'], [1.70 / mm('AgNO3') * 2 * mm('Ag2CO3'), 'coefInv'],
+    [1.70 / mm('AgNO3') / 2, 'mmPpt'], [1.70 / mm('AgNO3') / 2 * mm('AgNO3'), 'mmPpt']], {tol: 0.007});
+  printed(0.0100 * mm('AgCl'), 1.43, 's7');
+  // Honors: Ksp to grams per liter
+  printed(Math.sqrt(U8.KSP.AgCl) * mm('AgCl'), 0.0018, 'AgCl'); printed(Math.sqrt(U8.KSP.BaSO4) * mm('BaSO4'), 0.0024, 'BaSO4');
+  printed(Math.cbrt(U8.KSP.PbI2 / 4) * mm('PbI2'), 0.70, 'PbI2');
+  printed(Math.sqrt(6.1e-5) * mm('CaSO4') / (1480 / mm('SO4') * mm('CaSO4') / 1000), 0.51, 'CaSO4 simple Ksp about half');
+  printed(1480 / mm('SO4') * mm('CaSO4') / 1000, 2.1, 'CaSO4 g/L from Hem');
+  // missions: moles from 1.00 g, and the precipitate masses
+  printed(1 / mm('AgNO3'), 0.005887, 'p-1'); slips(0.005887, [[1.00, 'grams'], [1 / mm('NaCl'), 'mmion'], [mm('AgNO3'), 'ratio']], {tol: 0.00003});
+  printed(1 / mm('BaCl2'), 0.004802, 'p-2'); slips(0.004802, [[1.00, 'grams'], [1 / mm('Na2SO4'), 'mmion'], [mm('BaCl2'), 'ratio']], {tol: 0.000025});
+  printed(1 / mm('KNO3'), 0.009891, 'p-3'); slips(0.009891, [[1.00, 'grams'], [1 / mm('NaCl'), 'mmion'], [mm('KNO3'), 'ratio']], {tol: 0.00005});
+  printed(1 / mm('CaCl2'), 0.009011, 'p-4'); slips(0.009011, [[1.00, 'grams'], [1 / mm('Na2CO3'), 'mmion'], [mm('CaCl2'), 'ratio']], {tol: 0.000045});
+  printed(1 / mm('NaCl') * mm('AgCl'), 2.45, 'p-1 distractor'); printed(mm('AgNO3') / mm('AgCl'), 1.19, 'p-1 distractor');
+  printed(1 / mm('Na2SO4') * mm('BaSO4'), 1.643, 'p-2 distractor'); printed(mm('BaCl2') / mm('BaSO4'), 0.892, 'p-2 distractor');
+  printed(1 / mm('Na2CO3') * mm('CaCO3'), 0.944, 'p-4 distractor'); printed(mm('CaCl2') / mm('CaCO3'), 1.109, 'p-4 distractor');
+  const st = 0.040 / mm('Ca') * mm('Ca(C17H35CO2)2'); printed(st, 0.6058, 'd-2');
+  slips(0.6058, [[0.040 / mm('Ca') * mm('NaC17H35CO2'), 'mmion'], [0.040 * mm('Ca(C17H35CO2)2'), 'grams'], [0.040 / mm('Ca'), 'mmPpt']], {tol: 0.003});
+  const sc = 150 * 0.080 / mm('Ca') * mm('CaCO3'); printed(sc, 29.97, 'd-3');
+  slips(29.97, [[12.0, 'mmion'], [sc * 1000, 'mg']], {tol: 0.15});
+  printed(1 / mm('Na2CO3·10H2O'), 0.003495, 'd-4'); slips(0.003495, [[1 / mm('Na2CO3'), 'hydrate'], [1.00, 'grams']], {tol: 0.00002});
 });
 
 test('8.6 molarity and dilution', () => {
