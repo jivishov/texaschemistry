@@ -71,7 +71,7 @@ U2.protonPass=function(root,opts={}){const o=Object.assign({},root.dataset,opts)
   const{c}=shell(root,+o.aspect||.48,'Two particles side by side. The one on the left holds a hydrogen atom that it can give away as H plus; the one on the right can take it. Pressing the button moves the H plus across and relabels the particles as the conjugate base and the conjugate acid.');
   const rA=ro('H⁺ donor (acid)',''),rB=ro('H⁺ acceptor (base)',''),rP=ro('Conjugate pairs',''),rR=ro('Arrhenius','');
   const rs=el('div','ros');rs.append(rA,rB,rP,rR);root.append(rs);
-  rA.hold(RX.flatMap(x=>[SP[x.d].f,SP[x.ca].f]));rB.hold(RX.flatMap(x=>[SP[x.a].f,SP[x.cb].f]));[[rP,'pairs'],[rR,'ar']].forEach(([r,f])=>r.hold(RX.map(x=>x[f])));
+  U2.U9.hold(rA,RX.flatMap(x=>[SP[x.d].f,SP[x.ca].f]));U2.U9.hold(rB,RX.flatMap(x=>[SP[x.a].f,SP[x.cb].f]));[[rP,'pairs'],[rR,'ar']].forEach(([r,f])=>U2.U9.hold(r,RX.map(x=>x[f])));
   const note=el('p','simnote','');root.append(note);
   go.onclick=()=>{if(dir)return;dir=p<.5?1:-1;last=dir;if(REDUCED){p=dir>0?1:0;dir=0;paint();return}L.run=true};
   const L=loop(c,dt=>{if(dir){p=Math.max(0,Math.min(1,p+dir*dt/1.4));if((dir>0&&p>=1)||(dir<0&&p<=0)){dir=0;L.run=false;paint()}}

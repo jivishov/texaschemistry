@@ -5,7 +5,9 @@
    U2.neutralMix  particles: twelve H₃O⁺ and twelve Cl⁻ stand for hydrochloric acid. Each press adds two Na⁺ and two OH⁻; each
                   OH⁻ meets an H₃O⁺ and the pair becomes two water molecules. Na⁺ and Cl⁻ stay: spectators.
    U2.titrate     25.00 mL of acid, 0.100 M NaOH from a buret, an indicator, and the pH curve as it is measured. The pH is
-                  solved exactly (U2.U9.titrationPH), which reproduces OpenStax Table 14.2 for the two known acids. ===== */
+                  solved exactly (U2.U9.titrationPH), which reproduces OpenStax Table 14.2 for the two known acids. For the
+                  unknown acid the pH, the plotted points and the calculated curve stay hidden until the indicator has
+                  changed color: any one pH with its volume gives the concentration without a titration. ===== */
 (function(){
 const U2=window.U2;const{el,btn,seg,ro,grp,shell,fit,loop,css,F,REDUCED}=U2;const U9=U2.U9;
 const NB=' ';
@@ -20,7 +22,7 @@ U2.saltMaker=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
   const lab2=el('p','label','Net ionic equation'),net=el('p','u9eq','');root.append(lab2,net);
   const note=el('p','simnote','');root.append(note);
   const all=[];AK.forEach(x=>BK.forEach(y=>all.push(U9.neutralize(x,y))));
-  rS.hold&&rS.hold(all.map(r=>r.salt+', '+r.saltName));rK.hold&&rK.hold(all.map(r=>r.kind));rX.hold&&rX.hold(all.map(r=>r.spect.join(', ')||'none'));
+  U9.hold(rS,all.map(r=>r.salt+', '+r.saltName));U9.hold(rK,all.map(r=>r.kind));U9.hold(rX,all.map(r=>r.spect.join(', ')||'none'));
   function paint(){const R=U9.neutralize(AK[a],BK[b]),B=R.base,A=R.acid;
     eq.textContent=R.eq;rS.v.textContent=R.salt+', '+R.saltName;rK.v.textContent=R.kind;
     rX.v.textContent=R.net?(R.spect.join(', ')||'none'):'not shown';
@@ -85,18 +87,23 @@ U2.neutralMix=function(root,opts={}){const o=Object.assign({},root.dataset,opts)
 const SAMP=[{k:'hcl',name:'0.100 M HCl',acid:'HCl',C:0.100},{k:'ac',name:'0.100 M acetic acid',acid:'CH3COOH',C:0.100},{k:'unk',name:'HCl, unknown',acid:'HCl',C:U9.TITRATION.unknownHCl,unk:true}];
 const IND3=['php','btb','mo'].map(k=>U9.INDICATORS.find(i=>i.k===k));
 U2.titrate=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u9sim','u9tall');
-  const T=U9.TITRATION;let ks=Math.max(0,SAMP.findIndex(s=>s.k===o.start)),ki=0,v=0,pts=[],curve=false;/* v in 0.01 mL */
+  const T=U9.TITRATION;let ks=Math.max(0,SAMP.findIndex(s=>s.k===o.start)),ki=0,v=0,pts=[],curve=false,seen=false;/* v in 0.01 mL */
+  /* The unknown's pH is not shown before its end point. At the start, 10 to the power −pH is the concentration itself (pH 1.07
+     is 0.085 M, inside the answer's tolerance, and lesson 9.3 teaches that step); later, a pH with the volume added gives it
+     by arithmetic; and the calculated curve shows where the jump is. So the readout, the points and that curve wait until the
+     indicator has left its acid color once (seen), and then stay shown until Start over or another flask. */
+  const hidden=()=>!!SAMP[ks].unk&&!seen;
   const r1=el('div','ctl');const s1=seg(SAMP.map(s=>s.name),i=>{ks=i;reset()},ks);s1.classList.add('u9wrap');s1.setAttribute('aria-label','Choose the acid in the flask');
   const s2=seg(IND3.map(i=>i.name),i=>{ki=i;paint()},ki);s2.classList.add('u9wrap');s2.setAttribute('aria-label','Choose an indicator');r1.append(grp('In the flask, 25.00 mL',s1),grp('Indicator',s2));root.append(r1);
   const r2=el('div','ctl');const b5=btn('+5.00 mL','btn primary'),b1=btn('+1.00 mL'),b01=btn('+0.10 mL'),bc=btn('Show the calculated curve'),br=btn('Start over');
   r2.append(grp('Add 0.100 M NaOH',b5,b1,b01),bc,br);root.append(r2);
   const addv=d=>{v=Math.min(5000,v+d);pts.push([v/100,ph()]);paint()};b5.onclick=()=>addv(500);b1.onclick=()=>addv(100);b01.onclick=()=>addv(10);
   bc.onclick=()=>{curve=!curve;bc.textContent=curve?'Hide the calculated curve':'Show the calculated curve';paint()};br.onclick=()=>reset();
-  const{c}=shell(root,+o.aspect||.62,'On the left, a buret marked from 0 to 50 milliliters drips sodium hydroxide into a flask of acid colored by the chosen indicator. On the right, a graph of pH against the volume of sodium hydroxide added, with a point for every addition.');
+  const{c}=shell(root,+o.aspect||.62,'On the left, a buret marked from 0 to 50 milliliters drips sodium hydroxide into a flask of acid colored by the chosen indicator. On the right, a graph of pH against the volume of sodium hydroxide added, with a point for every addition. For the acid of unknown concentration, the pH and the points are shown only after the indicator has changed color.');
   const rV=ro('NaOH added',''),rP=ro('pH',''),rK=ro('Flask','');const rs=el('div','ros');rs.append(rV,rP,rK);root.append(rs);
   const note=el('p','simnote','');root.append(note);
   const ph=(vol=v/100)=>{const S=SAMP[ks];return U9.titrationPH(S.acid,S.C,T.Va,T.Cb,vol)};
-  function reset(){v=0;pts=[[0,ph(0)]];paint()}
+  function reset(){v=0;seen=false;pts=[[0,ph(0)]];paint()}
   const L=loop(c,()=>{const{x,w,h}=fit(c);x.fillStyle=css('--paper2');x.fillRect(0,0,w,h);
     const sc=Math.max(.7,Math.min(1.25,w/600)),I=IND3[ki],p=ph();
     /* buret */
@@ -119,13 +126,20 @@ U2.titrate=function(root,opts={}){const o=Object.assign({},root.dataset,opts);ro
     /* the indicator's range as a band */
     x.fillStyle=css('--warm-soft');x.globalAlpha=.7;x.fillRect(gl,GY(I.hi),gr-gl,GY(I.lo)-GY(I.hi));x.globalAlpha=1;
     x.fillStyle=css('--warm');x.textAlign='right';x.textBaseline='bottom';x.font=F(9.5*sc,700,'--display');x.fillText(I.name+' changes here',gr-4,GY(I.hi)-1);
+    if(hidden()){/* no point and no curve yet: say why the graph is empty, between the grid lines at pH 0 and 2, under every indicator's band */
+      x.fillStyle=css('--muted');x.textAlign='center';x.textBaseline='middle';x.font=F(10.5*sc,700,'--display');
+      ['The pH of the unknown stays hidden','until the indicator changes color.'].forEach((t,i)=>x.fillText(t,(gl+gr)/2,GY(1.5-i),gr-gl-12));return false}
     if(curve){x.strokeStyle=css('--muted');x.lineWidth=1.2;x.beginPath();for(let m=0;m<=50;m+=.05){const q=ph(m);m===0?x.moveTo(GX(m),GY(q)):x.lineTo(GX(m),GY(q))}x.stroke()}
     x.fillStyle=css('--accent');pts.forEach(([m,q])=>{x.beginPath();x.arc(GX(m),GY(q),3.2*sc,0,7);x.fill()});
     return false});
   function paint(){const S=SAMP[ks],I=IND3[ki],p=ph(),col=U9.indColor(I,p),Veq=S.C*T.Va/T.Cb;
-    rV.v.textContent=(v/100).toFixed(2)+NB+'mL';rP.v.textContent=p.toFixed(2);rK.v.textContent=col.word;
-    [b5,b1,b01].forEach(b=>b.disabled=v>=5000);
-    let t=S.unk?'The flask holds 25.00 mL of hydrochloric acid of unknown concentration. Add base until the indicator changes for good, then use the volume: moles of NaOH = 0.100 M × V; at the end point, moles of HCl are the same; divide by 0.02500 L. ':
+    if(S.unk&&col.t>0)seen=true;const hide=hidden();
+    rV.v.textContent=(v/100).toFixed(2)+NB+'mL';rP.v.textContent=hide?'not shown yet':p.toFixed(2);rK.v.textContent=col.word;
+    [b5,b1,b01].forEach(b=>b.disabled=v>=5000);bc.disabled=hide;
+    let t=S.unk?'The flask holds 25.00 mL of hydrochloric acid of unknown concentration. '+
+        (hide?'Its pH and the curve stay hidden until the indicator changes color, so the color is your only signal. Add base until the indicator changes for good, then use the volume: '
+          :'The indicator has changed color, so the pH and the points you measured are now shown. Use the volume at the first lasting color change: ')+
+        'moles of NaOH = 0.100 M × V; at the end point, moles of HCl are the same; divide by 0.02500 L. ':
       `At the equivalence point, ${Veq.toFixed(2)} mL, the moles of NaOH added equal the moles of acid that were in the flask. `;
     if(!S.unk&&S.acid==='CH3COOH')t+='The pH there is 8.72, not 7: the acetate ion left in the flask is a weak base. ';
     if(!S.unk&&S.acid==='HCl')t+='The pH there is 7.00. ';

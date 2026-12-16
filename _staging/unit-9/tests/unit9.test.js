@@ -4,7 +4,10 @@
    3. Readings: every glossary term exists, every answer box is complete, every slip kind exists, every select has one
       right answer, item ids are unique, data-sim models exist, tags balance.
    4. Glossary entries copied from earlier units are word for word (units on main; Unit 8 from its branch, when present).
-   5. No em dash in any staged file. */
+   5. No em dash in any staged file.
+   7. Four defects fixed on 2026-12-16 stay fixed, as far as the data shows it: no hint holds its example's answer; the
+      scientific-notation box's two particle-count messages are reworded for Unit 9; every readout is held through
+      U2.U9.hold; nothing in the first titration case states the unknown's answer. tests/defects.js checks the pages. */
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
 const ROOT=path.resolve(__dirname,'..'),SRC=path.join(ROOT,'src'),REPO=path.resolve(ROOT,'..','..');
 let fails=0,checks=0;const ok=(c,m)=>{checks++;if(!c){fails++;console.log('FAIL',m)}};
@@ -149,6 +152,37 @@ ok(near(0.01500*0.0500*2/0.02500,0.0600,1e-6)&&near(0.01660*0.500/0.01000,0.830,
 ok(near(0.02200*0.100/0.02500,0.0880,1e-6)&&near(0.0500*7.2e-3,3.6e-4,1e-9)&&near(0.15*2,0.30,1e-9),'9.5 t-4 0.0880 M; n-2 ionized-only slip 3.6e-4 mol; p-3 0.30 mol NH3');
 /* 9.4 missions at 0.050 M */
 ok(near(pHw(1.8e-5,0.050),3.03,0.005)&&near(14+Math.log10(U9.weakX(1.8e-5,0.050)),10.97,0.005)&&near(0.050/9.4e-4,53.2,0.05)&&near(14+Math.log10(0.050),12.70,0.005),'9.4 m-1, m-3: 0.050 M acetic acid pH 3.03, NH3 pH 10.97, ratio 53.2, NaOH pH 12.70');
+
+/* ---------- 7. four defects fixed on 2026-12-16 ---------- */
+{const text=t=>String(t).replace(/<span class="sslip"[^>]*><\/span>/g,'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/−/g,'-');
+  const has=(t,n)=>new RegExp('(^|[^\\d.])'+esc(String(n))+'(?!\\d)').test(t);
+  /* 1. A hint is on the page before the student answers, so it must not hold the answer: neither the value as written
+     in data-ans nor, for 4.0e-12, its coefficient together with its power of ten. One-digit whole-number answers are
+     left out: a hint such as "Magnesium is in group 2" may share its digit with the answer. */
+  for(const L of LESSONS){const h=fs.readFileSync(path.join(SRC,'lessons',L,'reading.html'),'utf8');
+    for(const w of h.matchAll(/<div class="we" id="(we\d+)"[\s\S]*?(?=<div class="we"|<\/article>)/g)){
+      const hint=/<span class="wehint">([\s\S]*?)<\/span>/.exec(w[0]);if(!hint)continue;const t=text(hint[1]);
+      for(const i of w[0].matchAll(/<input[^>]*class="wein"[^>]*>/g)){const a=(/data-ans="([^"]+)"/.exec(i[0])||[])[1];if(!a||/^-?\d$/.test(a))continue;
+        const m=/^(-?[\d.]+)e(-?\d+)$/i.exec(a);
+        ok(!(m?has(t,m[1])&&has(t,Math.abs(+m[2])):has(t,a)),`${L} ${w[1]}: the hint does not hold the answer ${a}: "${t}"`)}}}
+  /* 2. common.js rewords the kit box's two particle-count messages in the table the box reads, and leaves the other two */
+  const S9=U9.SCI_SLIP||{};ok(['mul','div'].every(k=>S9[k]&&!/Avogadro|particle|sample/i.test(S9[k])),'the reworded mul and div messages name no particle count');
+  {const c2={console,Math};c2.window=c2;c2.U2={sci:{SLIP:{div:'d',mul:'m',x10:'x',exp:'e'}}};vm.createContext(c2);vm.runInContext(fs.readFileSync(path.join(SRC,'common.js'),'utf8'),c2);
+    const T=c2.U2.sci.SLIP;ok(S9.mul&&T.mul===S9.mul&&T.div===S9.div&&T.x10==='x'&&T.exp==='e','common.js puts the two messages into U2.sci.SLIP and keeps x10 and exp')}
+  /* 4. U2.U9.hold uses the kit's markup-keeping hold when the page has one, the plain hold otherwise; no model calls the
+     plain hold itself */
+  if(!U9.hold)ok(false,'U2.U9.hold exists');else{const calls=[],r={hold(t){calls.push(['plain',t])}};U9.hold(r,['H₂O']);ok(calls.length===1&&calls[0][0]==='plain','U9.hold falls back to r.hold without the markup module');
+    const c3={console,Math};c3.window=c3;c3.U2={holdHtml(r,t){calls.push(['html',t])}};vm.createContext(c3);vm.runInContext(fs.readFileSync(path.join(SRC,'common.js'),'utf8'),c3);
+    c3.U2.U9.hold(r,['a<b & H₂O']);ok(calls.length===2&&calls[1][0]==='html'&&calls[1][1][0]==='a&lt;b &amp; H₂O','U9.hold uses U2.holdHtml, with the text escaped, when the markup module is loaded')}
+  for(const L of LESSONS){const sims=fs.readFileSync(path.join(SRC,'lessons',L,'sims.js'),'utf8');
+    ok(!/(?<!U9)\.hold(\(|&&)/.test(sims),`${L}: no readout is held with the kit's plain r.hold`)}
+  /* 3. the first titration case: nothing a student can read before answering, and no other task's feedback, states the
+     unknown's concentration or its end point volume (the model hides its pH: tests/defects.js) */
+  {const m={console,Math};m.window=m;m.U2={U9:Object.assign({},U9,{missions(){},mountSims(){}})};vm.createContext(m);vm.runInContext(fs.readFileSync(path.join(SRC,'lessons','95','missions.js'),'utf8'),m);
+    const c=m.MISSIONS.tit.cases.find(x=>x.id==='t-1');ok(c&&/data-sim="titrate" data-start="unk"/.test(c.ev),'9.5 t-1 mounts the titration model on the unknown');
+    if(c){const seen=text([c.title,c.ctx,c.ev,c.num.p,c.pick.q,...c.pick.opts.map(o=>o[1]),c.pick.why,c.pick.no,c.q,...c.opts.map(o=>o[0]),...c.opts.map(o=>o[2])].join(' | '));
+      for(const n of ['0.0856','0.0860','0.086','21.40','21.4','21.50','21.5','42.8'])ok(!has(seen,n),`9.5 t-1 does not state ${n} outside its own answer's feedback`)}}
+  ok(/const hidden=\(\)=>!!SAMP\[ks\]\.unk&&!seen/.test(fs.readFileSync(path.join(SRC,'lessons','95','sims.js'),'utf8')),'the titration model keeps the unknown\'s pH hidden until its end point')}
 
 /* ---------- 5. no em dash anywhere in the staged folder ---------- */
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);

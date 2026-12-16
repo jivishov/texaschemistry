@@ -132,7 +132,8 @@ acid with a carbonate or hydrogen carbonate (a salt, water and CO₂), and contr
 **Evidence and model.** The antacid equation (OpenStax §4.2); East Texas soil at pH 5.2 one month after liming and 6.4 at six months (AgriLife, one
 unreplicated trial); OpenStax Table 14.2 titration curves. Models: `saltMaker` (any acid with any base: the balanced
 equation, the salt's name and the net ionic equation), `neutralMix` (particles: H₃O⁺ and OH⁻ pair up; Na⁺ and Cl⁻
-stay), `titrate` (a buret, an indicator and the live curve, exact pH).
+stay), `titrate` (a buret, an indicator and the live curve, exact pH; for the acid of unknown concentration the pH and the curve stay
+hidden until the indicator has changed color).
 
 **Misconceptions.** "Neutralization always gives pH 7" (acetic acid with NaOH ends at 8.72); "the salt is always NaCl";
 "spectator ions are used up"; "the end point and the equivalence point are the same thing"; "equal volumes always

@@ -5,6 +5,8 @@
            SAMPLES (sourced pH values); INDICATORS (CRC color-change ranges); TITRATION (OpenStax Table 14.2 set-up);
            SOIL (the AgriLife liming trial).
            sub, sup, chg, sci, pHof, weakX, solve, strongWithWater, titrationPH, acidName, acidFormula, neutralize.
+           hold (a readout's height, kept with its formula markup); SCI_SLIP (the scientific-notation box's two messages
+           about particle counts, reworded for concentrations).
    Every pH is at 25 °C and calculated from concentration (no activity correction) unless a SAMPLES entry says otherwise.
    Every number a page prints is computed here or quoted from research/r9-sources.md. ===== */
 (function(){
@@ -291,6 +293,27 @@ function mountSims(){const body=document.getElementById('mbody');if(!body||body.
   const mount=()=>body.querySelectorAll('[data-sim]').forEach(d=>{if(d._m)return;d._m=1;const f=U2[d.dataset.sim];if(f)f(d)});
   mount();new MutationObserver(mount).observe(body,{childList:true,subtree:true})}
 
+/* ---------- a readout's height, held for values that can carry a formula ----------
+   The kit's r.hold(texts) measures with plain text and writes plain text back. On a page with the kit's markup module, the
+   H₂O in a readout has by then become H<sub>2</sub>O, so every re-measure (the readout's row changes width: the window is
+   resized, or the reader switches to Scroll) left "H2O" and "H3O+" on screen until the next press of a control.
+   U2.holdHtml is the kit's hold for such values: it measures with the markup and puts the markup back. Where the markup
+   module is not loaded (the standalone preview) nothing rewrites the text, and the kit's own hold is the right one.
+   Every Unit 9 readout is held through U2.U9.hold, whether or not its values carry a formula today. */
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const hold=(r,texts)=>{if(U2.holdHtml)U2.holdHtml(r,texts.map(esc));else if(r.hold)r.hold(texts);return r};
+
+/* ---------- the kit's scientific-notation box: two of its four messages are about counting particles ----------
+   U2.sci.judge names an answer of 1 or more "mul" when the right value is below 1 × 10⁻¹⁰, and the reverse "div". The kit's
+   messages for those two kinds speak of Avogadro's number and of a single particle, which is right for Units 6 and 7 and
+   wrong for a concentration: in 9.3, typing 4.0 with no power of ten for 4.0 × 10⁻¹² M brought up the Avogadro message.
+   The kit's module stays as Units 1 to 7 publish it. It reads its messages, at every Check, from the table it exports, so
+   Unit 9 puts wording that fits any quantity into that table. The kinds x10 and exp are left alone: they fit any topic. */
+const SCI_SLIP={
+  mul:'Your answer is 1 or more, but the right answer is far less than 1. Check the power of ten: type it in the small box after × 10, with its minus sign.',
+  div:'Your answer is far less than 1, but the right answer is 1 or more. Check the sign of the power of ten.'};
+if(U2.sci&&U2.sci.SLIP)Object.assign(U2.sci.SLIP,SCI_SLIP);
+
 /* ---------- style shared by the unit's models ---------- */
 const STY=`
 .chem{text-transform:none}
@@ -314,5 +337,5 @@ if(typeof document!=='undefined'&&document.head&&document.getElementById&&!docum
   const s=document.createElement('style');s.id='u9common';s.textContent=STY;document.head.prepend(s)}
 
 U2.U9={SRC,KW,ACIDS,BASES,ANIONS,HYDROXIDES,SAMPLES,INDICATORS,TITRATION,SOIL,CATIONS,MIX_ACIDS,MIX_BASES,
-  SLIP,slips,slipOf,reading,missions,mountSims,sub,sup,chg,sci,pHof,pht,weakX,strongWithWater,solve,titrationPH,acidName,acidFormula,indColor,neutralize,saltFormula,saltState};
+  SLIP,SCI_SLIP,slips,slipOf,reading,missions,mountSims,hold,sub,sup,chg,sci,pHof,pht,weakX,strongWithWater,solve,titrationPH,acidName,acidFormula,indColor,neutralize,saltFormula,saltState};
 })();

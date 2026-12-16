@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Build the staged Unit 9 pages into a scratch copy of the site with the pages kit from the Unit 8 branch, then (with --qa)
-# run the data test, the kit's page checks, slip and clue checks, and screenshot every simulation in both themes.
+# run the data test, the kit's page checks, slip and clue checks, the browser checks for the four defects fixed on
+# 2026-12-16 (tests/defects.js), and, with SHOTS=DIR, screenshot every simulation in both themes.
 # Nothing here writes outside OUT and SHOTS. The kit's slip and clue checks know only U2.soln (Unit 8); the copies in OUT
 # are patched to read U2.U9 as well. In Phase 2 the kit's own scripts should take the module's name instead.
 #   bash _staging/unit-9/tools/preview.sh [OUT] [--qa]
+# With --qa the exit code is 0 only when the data test, the page checks, the slip checks and tests/defects.js all pass.
+# The clue check (qa/items.js) only reports.
 # KITREF picks the kit: by default the Unit 8 branch as last fetched. In Phase 2, after Unit 8 merges, use KITREF=origin/main.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -24,10 +27,12 @@ echo "kit: $(git -C "$REPO" rev-parse --short "$KITREF")  pages: $OUT/unit9/"
 if [ "$QA" = "--qa" ]; then
   node "$HERE/tests/unit9.test.js"
   cd "$OUT"
-  node tools/pages-kit/qa.js unit9 || true
+  bad=0; node tools/pages-kit/qa.js unit9 || bad=1
   for r in unit9/reading-*.html; do
-    m="${r/reading-/missions-}"; node tools/pages-kit/qa/slips.js "$r" "$m" || true
+    m="${r/reading-/missions-}"; node tools/pages-kit/qa/slips.js "$r" "$m" || bad=1
     d="tools/pages-kit/src/unit9/lessons/$(basename "$r" .html | sed 's/reading-//; s/-//')"; node tools/pages-kit/qa/items.js "$d"
-    [ -n "${SHOTS:-}" ] && node tools/pages-kit/qa/sims.js "$r" "$SHOTS/$(basename "$r" .html)"
+    if [ -n "${SHOTS:-}" ]; then node tools/pages-kit/qa/sims.js "$r" "$SHOTS/$(basename "$r" .html)"; fi
   done
+  node "$HERE/tests/defects.js" "$OUT" || bad=1
+  if [ "$bad" = 0 ]; then echo "qa: every check passed"; else echo "qa: at least one check FAILED (see the FAIL lines above)"; exit 1; fi
 fi
