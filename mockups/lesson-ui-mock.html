@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>UI proposal: reading, missions, case file (mock, lesson 7.5)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2ef;--paper:#fcfdfc;--surface:#fff;--sunk:#edf3ee;--line:#dbe3de;--line2:#c4d0c9;
+  --ink:#1b302e;--muted:#4f605b;--accent:#0b5951;--accent-ink:#fff;--accent-soft:#e3f0ea;--pick:#dbecc3;
+  --ok:#1f6e4f;--ok-soft:#e1f0e6;--bad:#a8402f;--bad-soft:#f9e6e1;--warm:#835811;--warm-soft:#f8eed9;--star:#dd9c26;
+  --he:#e08a1a;--ar:#8b5fd3;--air:#0b5951;--mix:#9c7400;
+  --display:'DM Sans',system-ui,sans-serif;--body:'Charis SIL',Charter,'Iowan Old Style',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --sh:0 1px 2px rgba(18,61,45,.05),0 8px 26px rgba(18,61,45,.07);--sh2:0 2px 6px rgba(18,61,45,.10),0 18px 48px rgba(18,61,45,.14);
+  --r:14px;--bar:56px;--fs:18px;
+}
+[data-theme=dark]{
+  --bg:#0d1716;--paper:#13201e;--surface:#182725;--sunk:#1e2f2c;--line:#2a3d39;--line2:#3a524c;
+  --ink:#e6efe9;--muted:#9db0a9;--accent:#5cc4b0;--accent-ink:#06211d;--accent-soft:#1c3a34;--pick:#2c4a2a;
+  --ok:#6fcf9c;--ok-soft:#17352a;--bad:#f09a88;--bad-soft:#3a201b;--warm:#e0b25a;--warm-soft:#352b17;
+  --air:#5cc4b0;--mix:#e0b25a;
+  --sh:0 1px 2px rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.3);--sh2:0 18px 48px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 20px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.6 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0 0 .9em}
+sub,sup{font-size:.72em;line-height:0}
+:focus-visible{outline:3px solid var(--star);outline-offset:2px;border-radius:8px}
+.mono{font-family:var(--mono)}
+.kick{font:600 12px/1.3 var(--display);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.code{display:none;font:500 11px var(--mono);color:var(--muted);letter-spacing:.04em}
+body.teacher .code{display:inline}
+svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em;flex:none}
+
+/* ---------- shell ---------- */
+.bar{position:sticky;top:0;z-index:40;height:var(--bar);display:flex;align-items:center;gap:14px;padding:0 18px;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:28px;height:28px;flex:none;fill:none;stroke:var(--accent);stroke-linecap:round;stroke-linejoin:round}
+.logo .star{fill:var(--star);stroke:var(--star)}
+.brand b{font:600 15px/1.15 var(--display);display:block;white-space:nowrap}
+.brand span{font:400 12.5px/1.2 var(--display);color:var(--muted);white-space:nowrap}
+.tabs{margin:0 auto;display:flex;gap:2px;padding:3px;background:var(--sunk);border-radius:999px}
+.tabs button{border:0;background:none;padding:7px 16px;border-radius:999px;font:600 14px var(--display);color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs small{font:500 11px var(--mono);color:var(--muted)}
+.tools{display:flex;gap:6px}
+.ib{height:36px;min-width:36px;padding:0 10px;border:1px solid var(--line);background:var(--surface);border-radius:10px;font:600 13px var(--display);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ib:hover{border-color:var(--line2)}
+.ib[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.prog{position:fixed;top:var(--bar);left:0;right:0;height:3px;z-index:39;pointer-events:none}
+.prog i{display:block;height:100%;width:0;background:var(--accent)}
+.screen{display:none}
+.screen.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.btn{border:1px solid var(--line2);background:var(--surface);border-radius:12px;padding:11px 18px;font:600 15px var(--display);display:inline-flex;align-items:center;gap:8px;min-height:46px;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;padding:6px 2px;font:600 14px var(--display);color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+
+/* ---------- slider ---------- */
+.sl{position:relative;height:44px;touch-action:none;cursor:pointer;user-select:none;--p:0}
+.sl.t{height:62px}
+.sl-in{position:absolute;left:14px;right:14px;top:0;height:44px}
+.sl-track{position:absolute;left:-6px;right:-6px;top:19px;height:6px;border-radius:6px;background:var(--line)}
+.sl-fill{position:absolute;left:-6px;top:19px;height:6px;border-radius:6px;background:var(--accent);width:calc(var(--p)*100% + 6px)}
+.sl-thumb{position:absolute;top:8px;left:calc(var(--p)*100%);width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .12s}
+.sl:hover .sl-thumb,.sl.drag .sl-thumb{transform:scale(1.12)}
+.sl.drag .sl-thumb{background:var(--accent)}
+.sl-tk{position:absolute;top:44px;transform:translateX(-50%);font:500 11px var(--mono);color:var(--muted)}
+.sl-tk::before{content:"";position:absolute;left:50%;top:-12px;width:1px;height:6px;background:var(--line2)}
+.sl.v{height:100%;width:44px}
+.sl.v .sl-in{left:0;right:auto;width:44px;top:16px;bottom:16px;height:auto}
+.sl.v .sl-track{left:19px;right:auto;width:6px;top:-6px;bottom:-6px;height:auto}
+.sl.v .sl-fill{left:19px;width:6px;top:auto;bottom:-6px;height:calc(var(--p)*100% + 6px)}
+.sl.v.inv .sl-fill{bottom:auto;top:-6px;height:calc((1 - var(--p))*100% + 6px)}
+.sl.v .sl-thumb{left:8px;margin:0 0 -14px;top:auto;bottom:calc(var(--p)*100%)}
+.sl.v .sl-tk{top:auto;left:-34px;width:28px;text-align:right;transform:translateY(50%)}
+.sl.v .sl-tk::before{left:auto;right:-9px;top:50%;width:6px;height:1px}
+
+/* ---------- sim (shared anatomy) ---------- */
+.sim{overflow:hidden}
+.sim-head{display:flex;align-items:center;gap:10px;padding:14px 18px 0}
+.sim-head h3{font-size:17px;flex:1}
+.badge{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--accent);color:var(--accent-ink)}
+.try{margin:12px 18px 0;padding:12px 14px;border-radius:12px;background:var(--warm-soft);font:500 15px/1.45 var(--display);color:var(--ink)}
+.try b{color:var(--warm)}
+.try .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:8px 14px;font:600 14px var(--display);min-height:40px}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stage{position:relative;margin:14px 18px 0;border-radius:12px;overflow:hidden;background:var(--sunk);border:1px solid var(--line)}
+.stage>svg,.stage>canvas{display:block;width:100%;height:auto}
+.fab{position:absolute;left:12px;bottom:12px;border:0;border-radius:999px;padding:10px 16px 10px 12px;background:var(--accent);color:var(--accent-ink);font:600 14px var(--display);display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.fab svg{fill:currentColor;stroke:none}
+.hud{position:absolute;left:12px;top:12px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.hud.bl{top:auto;bottom:12px;max-width:190px}
+.hud b{font:600 24px/1 var(--mono);display:block}
+.hud span{font:500 12px var(--display);color:var(--muted)}
+.rail{position:absolute;right:10px;top:10px;bottom:10px;width:92px;padding:0 6px 0 42px;border-radius:12px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.rail em{position:absolute;left:0;right:0;top:4px;text-align:center;font:600 10px var(--display);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rail .sl.v .sl-in{top:30px}
+.legend{position:absolute;left:150px;bottom:14px;font:500 12px var(--display);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);display:flex;gap:14px;flex-wrap:wrap}
+.ctrl{padding:10px 18px 0;display:grid;gap:4px}
+.ctl-row{display:grid;grid-template-columns:120px 1fr 96px;align-items:center;gap:12px}
+.ctl-row label{font:600 14px var(--display)}
+.ctl-row output{font:600 16px var(--mono);text-align:right}
+.seg{display:inline-flex;padding:3px;background:var(--sunk);border-radius:12px;gap:2px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 16px;font:600 14px var(--display);color:var(--muted);min-height:38px;display:flex;align-items:center;gap:7px}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.reads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 18px 16px}
+.rd{padding:10px 12px;border-radius:12px;background:var(--sunk);min-width:0;position:relative}
+.rd span{display:block;font:600 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rd b{display:block;font:600 20px/1.25 var(--mono);white-space:nowrap}
+.rd small{display:block;font:500 12px/1.3 var(--display);color:var(--muted)}
+.rd i{display:block;height:4px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.rd i u{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+.rd.lock b{color:var(--muted)}
+.rd.lock{outline:1.5px dashed var(--line2);outline-offset:-1.5px;background:none}
+.rd.flash{animation:flash .9s}
+.rd.over b{color:var(--bad)} .rd.over i u{background:var(--bad)}
+@keyframes flash{0%{background:var(--pick);transform:scale(1.04)}}
+.about{border-top:1px solid var(--line);padding:0 18px}
+.about summary{cursor:pointer;padding:11px 0;font:600 13px var(--display);color:var(--muted);list-style:none;display:flex;align-items:center;gap:6px}
+.about summary::-webkit-details-marker{display:none}
+.about p{font:400 14px/1.5 var(--display);color:var(--muted)}
+
+/* ---------- reading ---------- */
+.read{display:grid;grid-template-columns:minmax(0,1fr);max-width:820px;margin:0 auto;padding:36px 22px 120px}
+.read-rail{display:none}
+@media(min-width:1240px){
+  .read{grid-template-columns:200px minmax(0,820px);max-width:1080px;gap:40px}
+  .read-rail{display:block;position:sticky;top:calc(var(--bar) + 36px);align-self:start;font:500 13.5px/1.3 var(--display)}
+  .read-rail a{display:flex;gap:10px;align-items:center;padding:7px 0;color:var(--muted);text-decoration:none}
+  .read-rail a::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid var(--line2);flex:none}
+  .read-rail a.on{color:var(--ink);font-weight:600}
+  .read-rail a.on::before{background:var(--accent);border-color:var(--accent)}
+  .read-rail a.seen::before{background:var(--line2)}
+  .read-rail p{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+}
+.read h1{font-size:clamp(36px,6vw,54px);margin:6px 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font:500 14px var(--display);color:var(--muted);margin-bottom:22px}
+.dq{padding:18px 20px;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);margin:0 0 30px}
+.dq .kick{color:inherit;opacity:.8}
+.dq p{font:600 22px/1.3 var(--display);margin:6px 0 0}
+.read section{padding-top:26px}
+.read h2{font-size:28px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.read h2 small{font:500 13px var(--mono);color:var(--accent)}
+.read h2 .link{margin-left:auto;font-size:13px}
+.read .sim,.read .ex,.read .tasks{margin:22px 0}
+.eq{font:500 20px var(--mono);padding:10px 16px;background:var(--sunk);border-radius:10px;display:inline-block;margin:0 0 .9em}
+.term{border-bottom:2px dotted var(--accent);font-weight:600}
+.ex{padding:16px 18px}
+.ex h3{font:500 17px/1.45 var(--body);font-weight:400}
+.ex h3 .badge{margin-right:8px;vertical-align:2px}
+.ex dl{margin:12px 0 0;display:grid;grid-template-columns:96px 1fr;gap:6px 12px;font-size:16.5px}
+.ex dt{font:600 11px/2.2 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.ex dd{margin:0}
+.ex .hid{display:none}
+.ex .rev{animation:fade .3s}
+.ex footer{margin-top:12px;display:flex;gap:14px;align-items:center}
+.nextup{display:flex;align-items:center;gap:16px;padding:20px;margin-top:40px}
+.nextup div{flex:1}.nextup b{font:600 19px var(--display);display:block}.nextup span{font:400 14px var(--display);color:var(--muted)}
+.pop{position:fixed;top:calc(var(--bar) + 6px);right:18px;z-index:45;width:280px;padding:14px;display:none}
+.pop.on{display:block;animation:fade .15s}
+.pop .row{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 14px var(--display);padding:6px 0}
+.sw{width:46px;height:28px;border-radius:999px;border:0;background:var(--line2);position:relative;transition:background .15s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw[aria-pressed=true]{background:var(--accent)}
+.sw[aria-pressed=true]::after{transform:translateX(18px)}
+
+/* solver */
+.solver{padding:4px 18px 16px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.bigeq{display:flex;justify-content:center;align-items:center;gap:6px;margin:16px 0 4px;font:600 40px var(--mono)}
+.bigeq button{border:2px solid transparent;background:var(--sunk);border-radius:14px;width:64px;height:68px;font:inherit;position:relative;transition:all .15s}
+.bigeq button:hover{border-color:var(--accent)}
+.bigeq button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);transform:translateY(-4px);box-shadow:0 8px 18px rgba(11,89,81,.3)}
+.bigeq button[aria-pressed=true]::after{content:"solve for";position:absolute;left:50%;top:-22px;transform:translateX(-50%);font:600 10px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.bigeq span{color:var(--muted)}
+.bigeq .R{color:var(--muted);padding:0 4px}
+.eqhint{text-align:center;font:500 13px var(--display);color:var(--muted);margin-bottom:10px}
+.knob{display:grid;grid-template-columns:130px 1fr 170px;gap:12px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.knob label{font:600 14px var(--display)}
+.knob label small{display:block;font:500 12px var(--mono);color:var(--muted)}
+.numf{display:flex;align-items:center;border:1.5px solid var(--line2);border-radius:10px;background:var(--surface);overflow:hidden;height:42px}
+.numf input{border:0;background:none;color:inherit;font:600 16px var(--mono);width:100%;min-width:0;padding:0 8px 0 10px;text-align:right;outline:0}
+.numf:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.numf button{border:0;border-left:1px solid var(--line);background:var(--sunk);height:100%;padding:0 10px;font:600 13px var(--mono);white-space:nowrap;min-width:52px}
+.numf button:not(:disabled):hover{background:var(--pick)}
+.knob.ans{background:var(--accent-soft);margin:0 -18px;padding:10px 18px;border-top:0}
+.knob.ans .res{grid-column:2/4;font:600 26px var(--mono);color:var(--accent);text-align:right}
+.knob.ans.warn{background:var(--bad-soft)}.knob.ans.warn .res{color:var(--bad)}
+.subst{font:500 14px/1.6 var(--mono);padding:12px 14px;margin-top:12px;border-radius:10px;background:var(--sunk);overflow-x:auto;white-space:nowrap}
+.notes{margin:10px 0 0;padding:0;list-style:none;font:500 14px/1.45 var(--display);color:var(--muted)}
+.notes li{padding:3px 0 3px 22px;position:relative}
+.notes li::before{content:"";position:absolute;left:4px;top:11px;width:7px;height:7px;border-radius:50%;background:var(--star)}
+.notes li.w{color:var(--bad)} .notes li.w::before{background:var(--bad)}
+.breakit{display:flex;align-items:center;gap:10px;margin-top:12px;font:600 14px var(--display)}
+
+/* ---------- tasks ---------- */
+.path{list-style:none;margin:0 0 14px;padding:0;display:flex;gap:0}
+.path li{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;font:500 12px/1.2 var(--display);color:var(--muted);text-align:center;min-width:0}
+.path li::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.path li:first-child::before{display:none}
+.path li.done::before,.path li.cur::before{background:var(--accent)}
+.nd{position:relative;z-index:1;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line2);font:600 14px var(--mono)}
+.path li.done .nd{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.path li.cur .nd{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.path li.cur{color:var(--ink);font-weight:600}
+.nl{padding:0 4px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.task{padding:20px}
+.task header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.task h3{font:400 20px/1.45 var(--body);margin-bottom:14px}
+.act{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;border:1.5px dashed var(--warm);background:var(--warm-soft);font:600 14.5px var(--display);margin-bottom:14px}
+.act .o{width:20px;height:20px;border-radius:50%;border:2px solid var(--warm);display:grid;place-items:center;flex:none;font-size:13px;color:transparent}
+.act.ok{border:1.5px solid var(--ok);background:var(--ok-soft)}
+.act.ok .o{background:var(--ok);border-color:var(--ok);color:#fff}
+.ans{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1;min-width:170px;display:flex;align-items:center;height:54px;border:2px solid var(--line2);border-radius:12px;background:var(--surface);padding:0 14px}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.field input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:600 22px var(--mono)}
+.field span{font:500 16px var(--mono);color:var(--muted);white-space:nowrap}
+.field.shake{animation:shake .3s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ans .btn{min-height:54px;padding:0 26px;font-size:16px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 14px;margin-bottom:8px;font:400 17px/1.4 var(--body);transition:border-color .12s,transform .08s}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:active:not(:disabled){transform:scale(.99)}
+.opt .l{width:28px;height:28px;border-radius:8px;background:var(--sunk);display:grid;place-items:center;font:600 13px var(--mono);flex:none}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)} .opt.bad .l{background:var(--bad);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)} .opt.ok .l{background:var(--ok);color:#fff}
+.opt small{display:block;font:500 14px/1.4 var(--display);margin-top:4px}
+.opt.bad small{color:var(--bad)} .opt.ok small{color:var(--ok)}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font:500 15px/1.45 var(--display);display:flex;gap:10px;animation:fade .2s}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-soft);color:var(--ok)} .fb.no{background:var(--bad-soft);color:var(--bad)}
+.fb b{font-weight:700}
+.hintbox{margin-top:10px;padding:10px 14px;border-left:3px solid var(--star);background:var(--sunk);border-radius:0 10px 10px 0;font:500 15px/1.45 var(--display);animation:fade .2s}
+.hintbox b{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--warm);display:block}
+.task footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap}
+.log{margin-top:14px;display:grid;gap:6px}
+.log div{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font:500 14px var(--display)}
+.log .ic{color:var(--ok)} .log span{flex:1;min-width:0;color:var(--muted)} .log b{font:600 14px var(--mono);text-align:right}
+.logt{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 0}
+.fin{padding:28px;text-align:center}
+.fin .big{font:700 46px/1 var(--display);color:var(--accent)}
+.fin h3{font-size:24px;margin:10px 0 4px}
+.fin p{font:400 15px var(--display);color:var(--muted)}
+
+/* ---------- mission + case work layout ---------- */
+.wrap{max-width:1280px;margin:0 auto;padding:22px 22px 110px}
+.mhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.mhead h1{font-size:28px}
+.mhead .sp{flex:1}
+.mpick{display:flex;gap:6px;flex-wrap:wrap}
+.mpick .chip small{font:500 11px var(--mono);opacity:.75;margin-left:4px}
+.work{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:22px;align-items:start}
+.stagecol{position:sticky;top:calc(var(--bar) + 16px)}
+.stagecol .sim-head{padding-top:12px}
+@media(max-width:940px){
+  .work{grid-template-columns:1fr;gap:14px}
+  .stagecol{position:static}
+  .stagecol .stage{position:sticky;top:calc(var(--bar) + 4px);z-index:5}
+}
+
+/* ---------- case file ---------- */
+.steps3{display:flex;gap:8px;margin-bottom:20px}
+.steps3 button{flex:1;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font:600 14.5px var(--display);text-align:left;color:var(--muted);min-width:0}
+.steps3 button b{width:26px;height:26px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font:600 13px var(--mono);flex:none}
+.steps3 button[aria-current=step]{border-color:var(--accent);color:var(--ink);box-shadow:0 0 0 3px var(--accent-soft)}
+.steps3 button[aria-current=step] b{background:var(--accent);color:var(--accent-ink)}
+.steps3 small{font:500 12px var(--mono);margin-left:auto;color:var(--muted)}
+.brief{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;overflow:hidden}
+.brief-l{padding:34px}
+.brief-l h1{font-size:clamp(30px,4.2vw,44px);margin:10px 0 14px}
+.brief-l p{font-size:18.5px;max-width:34em}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.facts div{padding:14px;border-radius:12px;background:var(--sunk)}
+.facts b{font:600 26px/1.1 var(--mono);display:block;color:var(--accent)}
+.facts span{font:500 13px/1.3 var(--display);color:var(--muted)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:0 0 24px}
+.vs>div{padding:14px;border-radius:12px;border:2px solid var(--line)}
+.vs b{font:700 18px var(--display);display:block}.vs span{font:500 13.5px var(--display);color:var(--muted)}
+.vs i{font:700 13px var(--display);font-style:normal;color:var(--muted)}
+.o2{height:8px;border-radius:8px;background:var(--line);margin-top:8px;overflow:hidden}.o2 u{display:block;height:100%}
+.brief-r{background:linear-gradient(#bfe0ea,#2f7d93 55%,#0d3a4f);position:relative;min-height:340px}
+.brief-r svg{position:absolute;inset:0;width:100%;height:100%}
+.fine{font:400 13.5px/1.45 var(--display);color:var(--muted)}
+.fine summary{cursor:pointer;font-weight:600}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.file{text-align:left;padding:18px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px;min-height:170px;transition:transform .12s,box-shadow .12s;position:relative}
+.file:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.file .n{font:600 12px var(--mono);color:var(--muted)}
+.file b{font:600 19px/1.2 var(--display)}
+.file p{font:400 14.5px/1.4 var(--display);color:var(--muted);margin:0;flex:1}
+.file .st{font:600 13px var(--display);color:var(--accent);display:flex;align-items:center;gap:6px}
+.file.solved{background:var(--ok-soft);border-color:var(--ok)}
+.file.solved .st{color:var(--ok)}
+.file.solved p{color:var(--ink)}
+.file .tag{position:absolute;right:14px;top:14px;font:600 12px var(--mono);padding:3px 8px;border-radius:6px;background:var(--surface);color:var(--ok)}
+.bhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.bhead h2{font-size:24px}.bhead p{margin:0;font:400 15px var(--display);color:var(--muted);flex:1;min-width:200px}
+.meter{width:160px;height:8px;border-radius:8px;background:var(--line);overflow:hidden}.meter u{display:block;height:100%;background:var(--accent);transition:width .3s}
+.verdict{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.acc{margin-bottom:10px;overflow:hidden}
+.acc>button{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:16px 18px;text-align:left;font:600 17px var(--display)}
+.acc>button b{width:28px;height:28px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font:600 13px var(--mono);flex:none}
+.acc.has>button b{background:var(--accent);color:var(--accent-ink)}
+.acc>button span{flex:1}.acc>button small{font:500 13px var(--display);color:var(--muted)}
+.acc .in{display:none;padding:0 18px 18px}
+.acc.open .in{display:block}
+.pickc{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;margin-bottom:8px;font:400 16.5px/1.4 var(--body)}
+.pickc:hover:not(:disabled){border-color:var(--accent)}
+.pickc .bx{width:24px;height:24px;border-radius:7px;border:2px solid var(--line2);flex:none;display:grid;place-items:center;color:transparent;margin-top:1px}
+.pickc.r .bx{border-radius:50%}
+.pickc[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.pickc[aria-pressed=true] .bx{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pickc:disabled{opacity:.55;cursor:not-allowed;border-style:dashed}
+.pickc.good{border-color:var(--ok)} .pickc.miss{border-color:var(--bad)}
+.report{position:sticky;top:calc(var(--bar) + 16px);padding:20px}
+.report h3{font-size:18px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.report .doc{font-size:16.5px;line-height:1.55}
+.report .doc p{margin-bottom:.7em}
+.report .ph{color:var(--muted);font-style:italic;border-bottom:1.5px dashed var(--line2)}
+.report .doc b.k{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);display:block}
+.graph{margin:6px 0 14px;border-radius:12px;background:var(--sunk);padding:8px}
+.graph svg{width:100%;height:auto;display:block}
+.frames{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.frames span{font:500 13.5px var(--display);padding:5px 10px;border-radius:8px;background:var(--sunk)}
+.back{margin-bottom:10px;display:inline-flex;align-items:center;gap:4px}
+
+/* notes drawer */
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(420px,100vw);z-index:60;background:var(--paper);border-left:1px solid var(--line);box-shadow:var(--sh2);transform:translateX(105%);transition:transform .25s;padding:22px;overflow:auto;font:400 15px/1.5 var(--display)}
+.drawer.on{transform:none}
+.drawer h2{font-size:20px;margin-bottom:4px}
+.drawer h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:18px 0 8px}
+.drawer dl{margin:0}
+.drawer dt{font-weight:600;margin-top:10px}
+.drawer dd{margin:2px 0 0;color:var(--muted)}
+.drawer dd s{color:var(--bad);text-decoration:none}
+
+/* mobile */
+@media(max-width:940px){
+  :root{--fs:17px}
+  .bar{padding:0 12px;gap:8px;backdrop-filter:none;background:var(--paper)}
+  .brand span{display:none}
+  .tabs{position:fixed;left:10px;right:10px;bottom:10px;margin:0;z-index:50;box-shadow:var(--sh2);background:var(--surface);border:1px solid var(--line);padding:5px}
+  .tabs button{flex:1;justify-content:center;padding:11px 6px}
+  .tools{margin-left:auto}
+  .ib span{display:none}
+  .wrap{padding:14px 12px 110px}
+  .read{padding:22px 16px 120px}
+  .reads{grid-template-columns:repeat(2,1fr)}
+  .ctl-row{grid-template-columns:86px 1fr 74px;gap:8px}
+  .knob{grid-template-columns:1fr 150px;gap:4px 10px}
+  .knob .sl{grid-column:1/3;grid-row:2}
+  .knob.ans .res{grid-column:2}
+  .bigeq{font-size:30px}.bigeq button{width:52px;height:58px}
+  .brief,.verdict{grid-template-columns:1fr}
+  .brief-l{padding:22px}
+  .brief-r{min-height:220px;order:-1}
+  .board{grid-template-columns:1fr}
+  .file{min-height:0}
+  .steps3 button{padding:8px 10px;font-size:13px}.steps3 small{display:none}
+  .report{position:static}
+  .mhead h1{font-size:22px}
+  .legend{display:none}
+  .nl{display:none}
+  .path li.cur .nl{display:block;position:absolute;top:38px;white-space:nowrap;overflow:visible;max-width:none}
+  .path{margin-bottom:30px}
+  .rail{width:84px}
+  .hud{padding:6px 10px}.hud b{font-size:18px}.hud span{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32,5 L55.38,18.5 L55.38,45.5 L32,59 L8.62,45.5 L8.62,18.5Z" stroke-width="4.6"/><path class="star" d="M32,21.44 L34.73,29.29 L43.03,29.46 L36.41,34.48 L38.82,42.43 L32,37.68 L25.18,42.43 L27.59,34.48 L20.97,29.46 L29.27,29.29Z" stroke-width="1.4"/></svg>
+    <div><b>7.5 The ideal gas law</b><span>Unit 7 · Gas laws and kinetic theory</span></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Lesson parts">
+    <button role="tab" data-go="read">Read</button>
+    <button role="tab" data-go="mission">Missions <small id="tabM">0/5</small></button>
+    <button role="tab" data-go="case">Case file <small id="tabC">0/6</small></button>
+  </nav>
+  <div class="tools">
+    <button class="ib" id="bAa" aria-label="Reading settings" aria-expanded="false">Aa</button>
+    <button class="ib" id="bTeach" aria-pressed="false" title="Show TEKS and SEP codes"><span>Teacher view</span><svg class="ic" viewBox="0 0 24 24"><path d="M4 7l8-4 8 4-8 4-8-4zM8 10v5c2 2 6 2 8 0v-5"/></svg></button>
+    <button class="ib" id="bTheme" aria-label="Switch theme"><svg class="ic" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button>
+    <button class="ib" id="bNotes"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg><span>Design notes</span></button>
+  </div>
+</header>
+<div class="prog" aria-hidden="true"><i id="prog"></i></div>
+
+<div class="pop card" id="pop">
+  <div class="row"><span>Text size</span><span class="seg"><button id="fMinus" aria-label="Smaller text">A−</button><button id="fPlus" aria-label="Larger text">A+</button></span></div>
+  <div class="row"><span>Simpler language</span><button class="sw" id="swSimple" aria-pressed="false" aria-label="Simpler language"></button></div>
+  <div class="row"><span>Layout</span><span class="seg"><button aria-pressed="true">Scroll</button><button id="bBook">Book</button></span></div>
+  <p class="fine" id="bookNote" style="margin:6px 0 0" hidden>Book view stays as it is today. This mock shows the scroll layout only.</p>
+</div>
+
+<main>
+<!-- ================= READING ================= -->
+<div class="screen" id="s-read">
+ <div class="read">
+  <nav class="read-rail" aria-label="In this lesson">
+    <p>In this lesson</p>
+    <a href="#r0">The question</a><a href="#r1">Avogadro's law</a><a href="#r2">Using PV = nRT</a><a href="#r3">The balloon climbs</a>
+  </nav>
+  <article>
+    <div id="r0">
+      <div class="kick">Unit 7 · Lesson 7.5 <span class="code">· TEKS C.10(B), C.9(C)</span></div>
+      <h1>The ideal gas law</h1>
+      <div class="meta"><span>About 12 minutes</span><span>3 models to try</span><span>4 quick checks</span></div>
+      <div class="dq"><div class="kick">Driving question</div><p>A weather balloon leaves Corpus Christi 1.5 m across. How wide is it 30 km up, and why does it burst?</p></div>
+      <p data-simple="Twice a day, a weather team in Corpus Christi lets go of a balloon filled with helium. It carries a small radio box that measures the air. At launch the balloon is about 1.5 m wide. Two hours later, more than 30 km up, it bursts.">On the coast at Corpus Christi, a National Weather Service team releases a weather balloon filled with helium or hydrogen. Each balloon carries a <span class="term">radiosonde</span> that radios the air's pressure, temperature and humidity every second. At launch the balloon is about 1.5 m across. About two hours later, more than 30 km up, it bursts.</p>
+    </div>
+
+    <section id="r1">
+      <h2><small>7.5.1</small> Avogadro's law <button class="link" data-listen="r1">Listen</button></h2>
+      <p data-simple="Equal volumes of gases, at the same temperature and pressure, hold the same number of particles. So if you add more gas, the gas needs more space. Double the gas, double the volume.">In 1811 Amedeo Avogadro proposed that equal volumes of gases at the same temperature and pressure hold equal numbers of molecules. Turned around, it says that at a constant temperature and pressure the volume of a gas is directly proportional to its amount in moles. This is <span class="term">Avogadro's law</span>.</p>
+      <p class="eq">V<sub>1</sub>/n<sub>1</sub> = V<sub>2</sub>/n<sub>2</sub></p>
+
+      <div class="card sim" id="simBox">
+        <div class="sim-head"><span class="badge">Model</span><h3>Particles and space</h3></div>
+        <div class="try" id="boxTry"></div>
+        <div class="stage"><canvas id="boxCv" width="1120" height="520" aria-label="Particles moving in a box with a free piston"></canvas>
+          <button class="fab" id="boxPlay"></button></div>
+        <div class="ctrl">
+          <div class="ctl-row"><label id="lblN">Particles</label><div id="slN" class="t"></div><output id="outN"></output></div>
+          <div class="ctl-row"><label>Gas</label><div><span class="seg" id="segGas"><button data-g="he" aria-pressed="true"><i class="dot" style="background:var(--he)"></i>Helium</button><button data-g="ar" aria-pressed="false"><i class="dot" style="background:var(--ar)"></i>Argon</button></span></div><span></span></div>
+        </div>
+        <div class="reads" id="boxReads"></div>
+        <details class="about"><summary><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>About this model</summary><p>A model, slowed about 60 billion times. The piston is free, so the pressure stays the same. Colors are a code. A box this small gives noisy readings, which a real sample does not.</p></details>
+      </div>
+
+      <div class="card ex" id="ex1">
+        <h3><span class="badge">Worked example</span>A balloon holds 0.100 mol of helium in 2.40 L. At the same temperature and pressure, more helium is added until it holds 0.150 mol. What is its new volume?</h3>
+        <dl>
+          <dt>Given</dt><dd>V<sub>1</sub> = 2.40 L, n<sub>1</sub> = 0.100 mol, n<sub>2</sub> = 0.150 mol</dd>
+          <dt>Asked</dt><dd>V<sub>2</sub></dd>
+          <dt class="hid">Equation</dt><dd class="hid">V<sub>2</sub> = V<sub>1</sub> × n<sub>2</sub>/n<sub>1</sub></dd>
+          <dt class="hid">Setup</dt><dd class="hid">2.40 L × 0.150 mol ÷ 0.100 mol</dd>
+          <dt class="hid">Result</dt><dd class="hid"><b>3.60 L</b></dd>
+          <dt class="hid">Check</dt><dd class="hid">1.5 times the gas fills 1.5 times the space.</dd>
+        </dl>
+        <footer><button class="btn" id="exNext">Show the next step</button><span class="fine" id="exHint">Try to say the next step before you reveal it.</span></footer>
+      </div>
+      <div class="tasks" id="yt1"></div>
+    </section>
+
+    <section id="r2">
+      <h2><small>7.5.2</small> Using PV = nRT <button class="link" data-listen="r2">Listen</button></h2>
+      <p data-simple="One equation joins all four gas laws: PV = nRT. If you know any three of P, V, n and T, you can find the fourth. Two things go wrong most often: using Celsius instead of kelvins, and using an R that does not match the pressure unit.">The ideal gas law describes a single state: given any three of P, V, n and T, it gives the fourth. Two slips cause most wrong answers. A Celsius temperature put straight into the equation gives nonsense, and an R in the wrong units gives an answer off by a factor of 101, 760 or 7.5.</p>
+      <div class="card sim">
+        <div class="sim-head"><span class="badge">Tool</span><h3>PV = nRT solver</h3></div>
+        <div class="solver" id="solver"></div>
+      </div>
+    </section>
+
+    <section id="r3">
+      <h2><small>7.5.2</small> The balloon climbs <button class="link" data-listen="r3">Listen</button></h2>
+      <p data-simple="The balloon is sealed, so the amount of gas inside stays the same. As it rises, the air outside pushes less, so the gas inside spreads out. The air also gets colder, which shrinks the gas a little. The pressure drop wins, and the balloon grows.">The thin rubber keeps the gas inside at the pressure of the air around it. As the balloon climbs, the air's pressure falls and the gas spreads out. The balloon is sealed, so n stays the same. Comparing any height with the launch, n and R cancel:</p>
+      <p class="eq">V/V<sub>0</sub> = (P<sub>0</sub>/P) × (T/T<sub>0</sub>)</p>
+      <div class="card sim" id="simBalloonR">
+        <div class="sim-head"><span class="badge">Model</span><h3>Follow the balloon up</h3></div>
+        <div class="try"><b>Try it.</b> Drag the altitude up, or press Launch. Find the height where the balloon reaches its burst size.</div>
+        <div data-balloon></div>
+        <details class="about"><summary><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>About this model</summary><p>The U.S. Standard Atmosphere (1976), an average atmosphere rather than one day's weather, and a balloon launched 1.50 m across that keeps its gas at the air's pressure and temperature. A real balloon's rubber squeezes its gas a little, and the gas lags behind the air's temperature. Values in this mock are interpolated.</p></details>
+      </div>
+      <div class="tasks" id="chk1"></div>
+    </section>
+
+    <div class="card nextup"><div><b>Ready for the missions</b><span>Mission 1, Launch day: five short tasks with the balloon model.</span></div><button class="btn pri" data-go="mission">Start missions <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </article>
+ </div>
+</div>
+
+<!-- ================= MISSION ================= -->
+<div class="screen" id="s-mission">
+ <div class="wrap">
+  <div class="mhead">
+    <div><div class="kick">Mission 1 of 3 <span class="code">· Objective 7.5.2 · C.10(B) · C.2(C)</span></div><h1>Launch day: how big does the balloon get?</h1></div>
+    <span class="sp"></span>
+    <div class="mpick"><button class="chip" aria-pressed="true">1 Launch day</button><button class="chip" disabled>2 Find the unknown</button><button class="chip" disabled>3 Gas from a reaction</button></div>
+  </div>
+  <div class="work">
+    <div class="stagecol card sim" id="simBalloonM">
+      <div class="sim-head"><span class="badge">Model</span><h3>Weather balloon, sealed</h3><span class="fine">n stays the same</span></div>
+      <div data-balloon></div>
+    </div>
+    <div id="mTasks"></div>
+  </div>
+ </div>
+</div>
+
+<!-- ================= CASE FILE ================= -->
+<div class="screen" id="s-case"><div class="wrap" id="caseRoot"></div></div>
+</main>
+
+<aside class="drawer" id="drawer" aria-label="Design notes">
+  <button class="ib" id="bClose" style="float:right" aria-label="Close notes">✕</button>
+  <h2>Design notes</h2>
+  <p class="fine">What changed against the live unit 7 pages, and why. Content, palette and type are kept. The slide decks are untouched.</p>
+  <h3>Everywhere</h3>
+  <dl>
+    <dt>One lesson, three tabs</dt><dd>Read, Missions and Case file share one bar with progress counts. On phones the tabs sit at the thumb. <s>Today each page has its own header and the phone header takes about 190 px.</s></dd>
+    <dt>Codes out of the student's way</dt><dd>TEKS, SEP and objective codes appear only in Teacher view.</dd>
+    <dt>One control vocabulary</dt><dd>Sliders for amounts, segmented switches for either/or, one primary button per card. All targets are at least 40 px.</dd>
+  </dl>
+  <h3>Reading</h3>
+  <dl>
+    <dt>Every model has the same anatomy</dt><dd>Goal prompt, picture, controls, readouts, then "About this model" folded away. <s>Today the caveat paragraph is always open in small type and the controls are rows of small buttons above the picture.</s></dd>
+    <dt>Sliders with live values</dt><dd>Particles and altitude are continuous, with the value printed beside the slider. Zoom and Reset view buttons are gone; the picture frames itself.</dd>
+    <dt>Predict, then test</dt><dd>The model asks for a prediction first and confirms it once the student has run the test.</dd>
+    <dt>Solver you can read</dt><dd>Tap the letter to solve for. Presets load the examples from the text. Unit chips switch units. The substituted line updates live and warns about Celsius and a mismatched R.</dd>
+    <dt>Worked examples reveal step by step</dt><dd>Given and Asked show first. Each press reveals one line.</dd>
+    <dt>Top bar</dt><dd>Six equal buttons became one Aa menu (size, simpler language, layout) plus a Listen link on each section.</dd>
+  </dl>
+  <h3>Missions</h3>
+  <dl>
+    <dt>One task on screen</dt><dd>A path shows the five steps. <s>Today five empty answer boxes show at once.</s> Solved tasks drop into a results list the next task can use.</dd>
+    <dt>The model is tied to the task</dt><dd>A task can ask for an action in the model and ticks it off when done. Readouts that would give the answer away are locked and unlock as a reward.</dd>
+    <dt>Feedback that names the slip</dt><dd>Common wrong answers (m³ for L, Celsius, wrong R, no cube root) get their own message. Hints come in three levels, on request.</dd>
+    <dt>Phone</dt><dd>The picture stays pinned while the task scrolls beneath it.</dd>
+  </dl>
+  <h3>Case file</h3>
+  <dl>
+    <dt>Brief in ten seconds</dt><dd>One question, three numbers, two candidates. Background and the safety note fold away.</dd>
+    <dt>Evidence board</dt><dd>Six cards show open or solved, and a solved card prints its finding. A file uses the same task pattern as a mission, so there is nothing new to learn.</dd>
+    <dt>Verdict builder</dt><dd>Claim, evidence and limits open one at a time. The report on the right writes itself from the picks, and the graph sits beside the decision. Only solved files can be cited.</dd>
+  </dl>
+  <h3>Mock limits</h3>
+  <dl><dd>Built here: Mission 1, case files 2 and 6, three reading models. The other files have a "mark solved" shortcut so the verdict flow can be tried. Models are flat drawings; the production 3D renderers would drop into the same frames.</dd></dl>
+</aside>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const sig=(v,n=3)=>{if(!isFinite(v))return '?';const s=Number(v.toPrecision(n));return Math.abs(s)>=1000?s.toLocaleString('en-US'):String(s)};
+const fx=(v,d)=>v.toFixed(d);
+const IC={
+  check:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  lock:'<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  arrow:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  back:'<svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  play:'<svg class="ic" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
+  pause:'<svg class="ic" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  bulb:'<svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>'
+};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- slider ---------- */
+function Slider(host,o){
+  const {min,max,step=1,ticks=[],vertical=false,invert=false,label,text=v=>v}=o; let v=o.value;
+  host.classList.add('sl'); if(vertical)host.classList.add('v'); if(invert)host.classList.add('inv'); if(ticks.length&&!vertical)host.classList.add('t');
+  const pos=x=>{const p=(x-min)/(max-min);return invert?1-p:p};
+  host.innerHTML='<div class="sl-in"><div class="sl-track"></div><div class="sl-fill"></div>'+ticks.map(t=>`<span class="sl-tk" style="${vertical?'bottom':'left'}:${pos(t)*100}%">${t}</span>`).join('')+'<div class="sl-thumb"></div></div>';
+  const inner=host.firstChild;
+  host.tabIndex=0;host.setAttribute('role','slider');host.setAttribute('aria-label',label);host.setAttribute('aria-valuemin',min);host.setAttribute('aria-valuemax',max);
+  if(vertical)host.setAttribute('aria-orientation','vertical');
+  function set(nv,fire=true){nv=clamp(Math.round(nv/step)*step,min,max);nv=+nv.toFixed(6);const ch=nv!==v;v=nv;host.style.setProperty('--p',pos(v));host.setAttribute('aria-valuenow',v);host.setAttribute('aria-valuetext',text(v));if(fire&&ch)o.onInput(v)}
+  const at=e=>{const r=inner.getBoundingClientRect();let p=vertical?1-(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;if(invert)p=1-p;set(min+clamp(p,0,1)*(max-min))};
+  host.addEventListener('pointerdown',e=>{host.setPointerCapture(e.pointerId);host.classList.add('drag');at(e);host.focus()});
+  host.addEventListener('pointermove',e=>{if(host.classList.contains('drag'))at(e)});
+  ['pointerup','pointercancel'].forEach(t=>host.addEventListener(t,()=>host.classList.remove('drag')));
+  host.addEventListener('keydown',e=>{const big=(max-min)/10;let d={ArrowRight:step,ArrowUp:invert?-step:step,ArrowLeft:-step,ArrowDown:invert?step:-step,PageUp:big,PageDown:-big}[e.key];
+    if(e.key==='Home')d=min-v;if(e.key==='End')d=max-v;if(d===undefined)return;e.preventDefault();set(v+d)});
+  set(v,false);host.style.setProperty('--p',pos(v));
+  return {set,get:()=>v};
+}
+
+/* ---------- task engine (missions, checks, case files) ---------- */
+function Tasks(root,tasks,opt={}){
+  const st=tasks.map(()=>({done:false,tries:0,hints:0,val:'',bad:new Set(),out:''}));
+  let cur=0,fb=null;
+  const num=s=>parseFloat(String(s).replace(/,/g,'').trim());
+  function render(focus){
+    const all=st.every(s=>s.done)&&!opt.compact&&cur===-1; let h='';
+    if(!opt.compact)h+='<ol class="path">'+tasks.map((t,i)=>`<li class="${st[i].done?'done':''} ${i===cur?'cur':''}"><span class="nd">${st[i].done?IC.check:i+1}</span><span class="nl">${t.short}</span></li>`).join('')+'</ol>';
+    if(all){
+      const first=st.filter(s=>s.tries===0).length;
+      h+=`<div class="card fin"><div class="big">${first}/${tasks.length}</div><h3>${opt.doneTitle||'Mission complete'}</h3><p>solved on the first try${st.some(s=>s.hints)?', with '+st.reduce((a,s)=>a+s.hints,0)+' hints used':''}.</p>${opt.doneCta||''}</div>`;
+    }else h+=card(cur);
+    const done=tasks.map((t,i)=>[t,st[i]]).filter(x=>x[1].done);
+    if(!opt.compact&&done.length)h+='<p class="logt">Your results so far</p><div class="log">'+done.map(([t,s])=>`<div>${IC.check}<span>${t.short}</span><b>${s.out}</b></div>`).join('')+'</div>';
+    root.innerHTML=h;bind();poke();
+    if(focus){const f=$('[data-af]',root)||$('.field input',root);f&&f.focus({preventScroll:true})}
+  }
+  function card(i){
+    const t=tasks[i],s=st[i];
+    let h=`<article class="card task"><header><span class="kick">${opt.compact?(t.kick||'Quick check'):`Task ${i+1} of ${tasks.length}`}</span><span class="code">${t.code||''}</span></header><h3>${t.q}</h3>`;
+    if(t.action)h+=`<div class="act"><span class="o">✓</span><span>${t.action.label}</span></div>`;
+    if(t.type==='num')h+=`<form class="ans" novalidate><div class="field"><input inputmode="decimal" autocomplete="off" aria-label="Your answer in ${t.unit}" value="${s.val}" ${s.done?'disabled':''} placeholder="?"><span>${t.unit}</span></div>${s.done?'':'<button class="btn pri">Check</button>'}</form>`;
+    else h+=t.options.map((o,k)=>`<button class="opt ${s.done&&o.ok?'ok':''} ${s.bad.has(k)?'bad':''}" data-k="${k}" ${s.done||s.bad.has(k)?'disabled':''}><span class="l">${'ABCDE'[k]}</span><span>${o.t}${s.bad.has(k)?`<small>${o.fb}</small>`:''}${s.done&&o.ok?`<small>${t.why}</small>`:''}</span></button>`).join('');
+    if(fb&&t.type==='num')h+=`<div class="fb ${fb.ok?'ok':'no'}" role="status"><span><b>${fb.ok?'Correct.':'Not yet.'}</b> ${fb.msg}</span></div>`;
+    for(let k=0;k<s.hints;k++)h+=`<div class="hintbox"><b>Hint ${k+1}</b>${t.hints[k]}</div>`;
+    h+='<footer>';
+    if(s.done)h+=opt.compact?'<span></span>':`<span></span><button class="btn pri" data-next data-af>${st.every(x=>x.done)?'See your results':'Next task'} ${IC.arrow}</button>`;
+    else h+=(t.hints&&s.hints<t.hints.length?`<button class="link" data-hint>${IC.bulb} ${s.hints?'Another hint':'Need a hint?'} (${s.hints}/${t.hints.length})</button>`:'<span></span>')+(s.tries?`<span class="fine">${s.tries} ${s.tries>1?'tries':'try'} so far. No penalty for trying.</span>`:'');
+    return h+'</footer></article>';
+  }
+  function solve(i,out){const s=st[i];s.done=true;s.out=out;opt.onSolve&&opt.onSolve(tasks[i],i);opt.onProgress&&opt.onProgress(st.filter(x=>x.done).length)}
+  function bind(){
+    const t=tasks[cur],s=st[cur];if(!t)return;
+    const form=$('form',root);
+    if(form)form.addEventListener('submit',e=>{e.preventDefault();const inp=$('input',form);s.val=inp.value;const v=num(inp.value);
+      if(isNaN(v)){fb={ok:false,msg:'Type a number first.'};return render(true)}
+      if(Math.abs(v-t.answer)<=t.tol){fb={ok:true,msg:t.why};solve(cur,sig(t.answer,t.sf||3)+' '+t.unit);return render(true)}
+      s.tries++;const d=(t.diag||[]).find(d=>d.test(v));
+      fb={ok:false,msg:d?d.msg:(t.action&&!t.action.test()?'Do the step in the model first, then use its readings.':s.tries>1?'Check your setup against the hint.':'Check the setup and the units, then try again.')};
+      if(!d&&s.tries>1&&s.hints<t.hints.length&&s.hints===0)s.hints=1;
+      render(true);const f=$('.field',root);f&&f.classList.add('shake')});
+    $$('.opt',root).forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;if(t.options[k].ok){solve(cur,t.options[k].s||t.options[k].t)}else{s.tries++;s.bad.add(k)}render(true)}));
+    const hb=$('[data-hint]',root);hb&&hb.addEventListener('click',()=>{s.hints++;render()});
+    const nb=$('[data-next]',root);nb&&nb.addEventListener('click',()=>{fb=null;cur=st.findIndex(x=>!x.done);render(true);if(cur===-1&&opt.onAll)opt.onAll()});
+  }
+  function poke(){const t=tasks[cur],a=$('.act',root);if(t&&a&&t.action)a.classList.toggle('ok',st[cur].done||t.action.test())}
+  render();
+  return {poke};
+}
+
+/* ---------- atmosphere + balloon ---------- */
+const ATM=[[0,101.325,288.15],[5,54.05,255.65],[10,26.50,223.15],[15,12.04,216.65],[20,5.475,216.65],[25,2.511,221.65],[30,1.197,226.5],[35,0.575,236.5]];
+function atm(h){h=clamp(h,0,35);const i=Math.min(6,Math.floor(h/5)),a=ATM[i],b=ATM[i+1],f=(h-a[0])/5;
+  const P=Math.exp(Math.log(a[1])+f*(Math.log(b[1])-Math.log(a[1]))),T=a[2]+f*(b[2]-a[2]),ratio=(101.325/P)*(T/288.15);
+  return {P,T,ratio,D:1.5*Math.cbrt(ratio)}}
+const mix=(a,b,f)=>a.map((x,i)=>Math.round(x+(b[i]-x)*f));
+function sky(h){const S=[[0,[207,228,245]],[12,[127,176,223]],[22,[45,79,134]],[35,[14,27,58]]];let i=0;while(i<S.length-2&&h>S[i+1][0])i++;const f=clamp((h-S[i][0])/(S[i+1][0]-S[i][0]),0,1);return 'rgb('+mix(S[i][1],S[i+1][1],f)+')'}
+
+function Balloon(root,opt={}){
+  const locks=Object.assign({},opt.locks);let h=0,timer=null;
+  const uid='g'+Math.random().toString(36).slice(2,7);
+  root.innerHTML=`<div class="stage"><svg viewBox="0 0 600 420" role="img" aria-label="Weather balloon drawn to scale against its burst size">
+    <defs><radialGradient id="${uid}" cx=".35" cy=".3"><stop offset="0" stop-color="#fffdf4"/><stop offset="1" stop-color="#d9cfae"/></radialGradient></defs>
+    <rect class="skyr" width="600" height="420"/>
+    <g class="stars" fill="#fff">${Array.from({length:36},(_,i)=>`<circle cx="${(i*97)%600}" cy="${(i*53)%300}" r="${1+(i%3)*.4}"/>`).join('')}</g>
+    <g class="clouds" fill="#fff" opacity=".8"><ellipse cx="90" cy="0" rx="70" ry="16"/><ellipse cx="430" cy="-90" rx="90" ry="18"/><ellipse cx="250" cy="-190" rx="60" ry="12"/><ellipse cx="60" cy="-260" rx="80" ry="14"/></g>
+    <ellipse class="earth" cx="300" cy="880" rx="900" ry="480" fill="#3d7fa6"/>
+    <g class="ground" style="transition:transform .5s"><rect y="300" width="600" height="120" fill="#cfc7a6"/><rect x="60" y="268" width="56" height="32" fill="#8d9a94"/><path d="M52 268h72l-36-18z" fill="#6c7a74"/><text x="88" y="318" text-anchor="middle" font-size="12" font-family="DM Sans,sans-serif" fill="#3b4a45">Corpus Christi</text><g fill="#3b4a45"><circle cx="350" cy="238" r="6"/><rect x="345" y="245" width="10" height="55" rx="4"/></g><text x="364" y="276" font-size="11" font-family="DM Sans,sans-serif" fill="#3b4a45">1.7 m</text></g>
+    <circle class="ring" cx="270" cy="195" r="140" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="7 7" opacity=".85"/>
+    <line class="teth" x1="270" x2="270" stroke="#59635f" stroke-width="1.5"/><rect class="sonde" x="264" width="12" height="10" fill="#f4f4f0" stroke="#59635f"/>
+    <circle class="bal" cx="270" cy="195" fill="url(#${uid})" stroke="#b9ad86" stroke-width="1.5" style="transition:r .35s"/>
+    <circle cx="270" cy="195" r="30" fill="none" stroke="#59635f" stroke-width="1.2" stroke-dasharray="2 4"/>
+    <g class="pop" opacity="0" stroke="#fff3c4" stroke-width="5" stroke-linecap="round">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${270+60*Math.cos(a)}" y1="${195+60*Math.sin(a)}" x2="${270+150*Math.cos(a)}" y2="${195+150*Math.sin(a)}"/>`}).join('')}</g>
+    <g class="dim" stroke="#1b302e" stroke-width="1.5"><line class="d0"/><line class="d1"/><line class="d2"/></g>
+    <text class="dl" x="270" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="600" font-size="17" fill="#1b302e" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round"></text>
+    </svg>
+    <div class="hud"><b></b><span></span></div>
+    <div class="legend"><span>- - burst size, about 7 m</span><span>··· launch size, 1.5 m</span></div>
+    <button class="fab"></button>
+    <div class="rail"><em>km up</em><div class="alt"></div></div></div>
+    <div class="reads"></div>`;
+  const q=s=>$(s,root),reads=q('.reads');
+  const sl=Slider(q('.alt'),{min:0,max:35,step:1,value:0,vertical:true,ticks:[0,10,20,30],label:'Altitude in kilometers',text:v=>v+' kilometers',onInput:v=>{h=v;draw();opt.onChange&&opt.onChange(h)}});
+  const fab=q('.fab');
+  const stop=()=>{clearInterval(timer);timer=null;fabT()};
+  const fabT=()=>fab.innerHTML=timer?IC.pause+'Pause':IC.play+(h>=35||atm(h).D>=7?'Launch again':'Launch');
+  fab.onclick=()=>{if(timer)return stop();if(h>=35||atm(h).D>=7)sl.set(0);timer=setInterval(()=>{sl.set(h+1);if(h>=35||atm(h).D>=7)stop()},reduce?700:380);fabT()};
+  function tile(k,name,val,sub,bar,cls=''){const L=locks[k];return `<div class="rd ${L?'lock':cls}" data-k="${k}"><span>${name}</span><b>${L?IC.lock+' ?':val}</b><small>${L?L:sub}</small>${bar!=null&&!L?`<i><u style="width:${clamp(bar,0,1)*100}%"></u></i>`:''}</div>`}
+  function draw(){
+    const a=atm(h),burst=a.D>=7,r=burst?0:a.D*20;
+    q('.skyr').setAttribute('fill',sky(h));q('.stars').setAttribute('opacity',clamp((h-18)/12,0,1));
+    q('.clouds').setAttribute('transform',`translate(0 ${h*48})`);q('.clouds').setAttribute('opacity',h>13?0:.8);
+    q('.earth').setAttribute('opacity',clamp((h-10)/10,0,1));q('.earth').setAttribute('cy',880+ (35-h)*4);
+    q('.ground').style.transform=`translateY(${Math.min(h,1)*220}px)`;
+    q('.bal').setAttribute('r',r);q('.pop').setAttribute('opacity',burst?1:0);
+    q('.ring').setAttribute('stroke',a.D>5.5?'#ffcf6b':'#fff');
+    const by=195+r;q('.teth').setAttribute('y1',by);q('.teth').setAttribute('y2',by+44);q('.sonde').setAttribute('y',by+44);
+    q('.teth').style.opacity=q('.sonde').style.opacity=burst?0:1;
+    const y=195-r-14,[d0,d1,d2]=['.d0','.d1','.d2'].map(q);
+    const L=(e,x1,y1,x2,y2)=>{e.setAttribute('x1',x1);e.setAttribute('y1',y1);e.setAttribute('x2',x2);e.setAttribute('y2',y2)};
+    L(d0,270-r,y,270+r,y);L(d1,270-r,y-6,270-r,y+6);L(d2,270+r,y-6,270+r,y+6);q('.dim').style.opacity=burst?0:1;
+    const dl=q('.dl');dl.setAttribute('y',burst?200:y-10);dl.textContent=burst?'Burst!':locks.width?'? m':fx(a.D,2)+' m';
+    q('.hud b').textContent=h+' km';
+    q('.hud span').textContent=burst?'The rubber can stretch no further':h<1?'Launch site, sea level':h<8?'Lower atmosphere':h<10?'About the height of Everest':h<13?'Airliners cruise here':`Above ${fx((1-a.P/101.325)*100,a.P<1.5?1:0)}% of the air`;
+    reads.innerHTML=tile('p','Air pressure',sig(a.P,a.P<10?3:4)+' kPa',h?`1/${sig(101.325/a.P,2)} of launch`:'sea level',a.P/101.325)
+      +tile('t','Air temperature',fx(a.T,1)+' K',fx(a.T-273.15,1)+' °C')
+      +tile('ratio','Volume',fx(a.ratio,a.ratio<10?2:1)+'×','of launch volume')
+      +tile('width','Width',burst?'burst':fx(a.D,2)+' m','bursts near 7 m',a.D/7,burst?'over':'');
+    fabT();
+  }
+  draw();
+  return {h:()=>h,unlock(k){if(!locks[k])return;delete locks[k];draw();const e=$(`[data-k=${k}]`,reads);e&&e.classList.add('flash')}};
+}
+
+/* ---------- reading: particle box ---------- */
+(function(){
+  const cv=$('#boxCv'),c=cv.getContext('2d');let n=30,gas='he',run=!reduce,W=30*16,ps=[],pred=null,tested=false,startV=null;
+  const G={he:{c:'#e08a1a',r:5,v:4.6,M:4.003,name:'helium'},ar:{c:'#8b5fd3',r:11,v:1.45,M:39.95,name:'argon'}};
+  const X0=40,Y0=60,H=400;
+  const add=()=>{const a=Math.random()*6.283,g=G[gas];ps.push({x:X0+10+Math.random()*(Math.max(W,60)-20),y:Y0+10+Math.random()*(H-20),vx:Math.cos(a)*g.v,vy:Math.sin(a)*g.v})};
+  function sync(){while(ps.length<n)add();ps.length=n}
+  function frame(){
+    const target=n*16;W+=(target-W)*.12;const g=G[gas],dark=document.documentElement.dataset.theme==='dark';
+    c.clearRect(0,0,1120,520);
+    c.fillStyle=dark?'#22342f':'#fff';c.strokeStyle=dark?'#4a625b':'#9fb0a8';c.lineWidth=3;c.beginPath();c.roundRect(X0,Y0,W,H,6);c.fill();c.stroke();
+    c.fillStyle=dark?'#8fa39b':'#59635f';c.beginPath();c.roundRect(X0+W,Y0-10,18,H+20,4);c.fill();c.fillRect(X0+W+18,Y0+H/2-8,60,16);
+    c.fillStyle=g.c;
+    for(const p of ps){if(run){p.x+=p.vx;p.y+=p.vy}
+      if(p.x<X0+g.r){p.x=X0+g.r;p.vx=Math.abs(p.vx)}if(p.x>X0+W-g.r){p.x=X0+W-g.r;p.vx=-Math.abs(p.vx)}
+      if(p.y<Y0+g.r){p.y=Y0+g.r;p.vy=Math.abs(p.vy)}if(p.y>Y0+H-g.r){p.y=Y0+H-g.r;p.vy=-Math.abs(p.vy)}
+      c.beginPath();c.arc(p.x,p.y,g.r,0,6.3);c.fill()}
+    c.fillStyle=dark?'#9db0a9':'#4f605b';c.font='600 22px DM Sans,sans-serif';c.fillText('free piston: pressure stays the same',X0,Y0-22);
+    requestAnimationFrame(frame);
+  }
+  function reads(){const g=G[gas];$('#outN').textContent=n;
+    $('#boxReads').innerHTML=`<div class="rd"><span>Particles</span><b>${n}</b><small>${g.name}</small></div><div class="rd"><span>Volume</span><b>${Math.round(n/30*100)}%</b><small>of the starting box</small><i><u style="width:${n/60*100}%"></u></i></div><div class="rd"><span>Pressure</span><b>steady</b><small>same hits per area</small></div><div class="rd"><span>Mass of the gas</span><b>${sig(n*g.M,4)} u</b><small>${g.M} u each</small></div>`}
+  const sl=Slider($('#slN'),{min:10,max:60,step:5,value:30,ticks:[10,20,30,40,50,60],label:'Number of particles',onInput:v=>{n=v;sync();reads();if(pred!==null&&!tested&&v>=startV*2){tested=true;tryBox()}}});
+  $$('#segGas button').forEach(b=>b.onclick=()=>{gas=b.dataset.g;$$('#segGas button').forEach(x=>x.setAttribute('aria-pressed',x===b));const g=G[gas];ps.forEach(p=>{const a=Math.random()*6.283;p.vx=Math.cos(a)*g.v;p.vy=Math.sin(a)*g.v});reads()});
+  const pb=$('#boxPlay'),pt=()=>pb.innerHTML=run?IC.pause+'Pause':IC.play+'Play';pb.onclick=()=>{run=!run;pt()};pt();
+  function tryBox(){const t=$('#boxTry'),o=['halve','stay the same','double'];
+    if(pred===null){t.innerHTML='<b>Predict first.</b> You double the particles at the same temperature and pressure. The volume will…<div class="opts">'+o.map((x,i)=>`<button class="chip" data-i="${i}">${x}</button>`).join('')+'</div>';
+      $$('.chip',t).forEach(b=>b.onclick=()=>{pred=+b.dataset.i;sl.set(20);startV=20;tryBox()})}
+    else if(!tested)t.innerHTML=`<b>Your prediction: ${o[pred]}.</b> Now test it. Drag Particles from 20 to 40 and watch the volume.`;
+    else t.innerHTML=`<b>${pred===2?'You called it.':'Not what you predicted.'}</b> 20 particles filled 67% and 40 fill 133%: twice the particles, twice the space. Now switch to argon. Does the volume change?`}
+  sync();reads();tryBox();frame();
+})();
+
+/* ---------- reading: worked example + checks ---------- */
+(function(){const ex=$('#ex1'),btn=$('#exNext');btn.onclick=()=>{const h=$$('.hid',ex);h.slice(0,2).forEach(e=>{e.classList.remove('hid');e.classList.add('rev')});if(h.length<=2){btn.remove();$('#exHint').textContent='Now you try one.'}}})();
+Tasks($('#yt1'),[{kick:'Your turn',type:'num',unit:'mol',answer:.15,tol:.002,q:'A balloon holds 0.200 mol of helium in 4.80 L. Overnight some helium leaks out, and at the same temperature and pressure it shrinks to 3.60 L. How many moles are left?',why:'Less volume at the same temperature and pressure means less gas.',
+  hints:['The volume and the amount change by the same factor.','n<sub>2</sub> = n<sub>1</sub> × V<sub>2</sub>/V<sub>1</sub>','0.200 mol × 3.60 L ÷ 4.80 L'],diag:[{test:v=>Math.abs(v-.2667)<.003,msg:'The balloon shrank, so the answer must be less than 0.200 mol. Flip the ratio: 3.60 ÷ 4.80.'}],code:'C.10(B)'}],{compact:true});
+Tasks($('#chk1'),[{kick:'Stop and check',type:'choice',q:'At 30 km the air pressure is about 1/85 of its sea-level value. Why has the balloon grown only about 66 times, not 85?',why:'T/T₀ is 226.5/288.15, about 0.79, and 85 × 0.79 is about 66.',code:'Objective 7.5.2',
+  options:[{t:'Some helium has leaked out on the way up.',fb:'The model balloon is sealed, so n stays the same.'},{t:'The air is colder up there, and a colder gas takes less space.',ok:true},{t:'The rubber pushes back and stops it.',fb:'The rubber matters at the very end, but the model ignores it. Look at the temperature readout.'}]}],{compact:true});
+Balloon($('#simBalloonR [data-balloon]'));
+
+/* ---------- reading: solver ---------- */
+(function(){
+  const root=$('#solver');const R={atm:.08206,kPa:8.314,torr:62.36},toK={atm:101.325,kPa:1,torr:101.325/760};
+  const S={find:'n',P:101.325,V:1767,n:74.7,T:288.15,pu:'kPa',tu:'°C',brk:false};
+  const V={P:{name:'Pressure',min:1,max:1000},V:{name:'Volume',min:.1,max:5000},n:{name:'Amount',min:.01,max:300},T:{name:'Temperature',min:100,max:1000}};
+  const presets=[['Weather balloon at launch',{find:'n',P:101.325,V:1767,T:288.15,pu:'kPa',tu:'°C'}],['Steel cylinder',{find:'P',V:10,n:4,T:298.15,pu:'atm',tu:'°C'}],['One mole at STP',{find:'V',P:101.325,n:1,T:273.15,pu:'atm',tu:'K'}]];
+  const disp=k=>k==='P'?S.P/toK[S.pu]:k==='T'&&S.tu==='°C'?S.T-273.15:S[k];
+  const unit=k=>({P:S.pu,V:'L',n:'mol',T:S.tu})[k];
+  const store=(k,x)=>{S[k]=k==='P'?x*toK[S.pu]:k==='T'&&S.tu==='°C'?x+273.15:x};
+  function solve(r){const P=S.P/toK[S.pu],f=S.find;return f==='P'?S.n*r*S.T/S.V:f==='V'?S.n*r*S.T/P:f==='n'?P*S.V/(r*S.T):P*S.V/(S.n*r)}
+  let sls={};
+  function build(){
+    root.innerHTML=`<div class="presets">${presets.map((p,i)=>`<button class="chip" data-p="${i}">${p[0]}</button>`).join('')}</div>
+      <div class="bigeq">${['P','V'].map(tok).join('')}<span>=</span>${tok('n')}<span class="R">R</span>${tok('T')}</div><p class="eqhint">Tap the letter you want to find.</p>
+      ${['P','V','n','T'].map(k=>k===S.find?`<div class="knob ans" data-a><label>${V[k].name}, ${k}<small>the unknown</small></label><div class="res"></div></div>`:
+        `<div class="knob"><label>${V[k].name}, ${k}</label><div data-s="${k}"></div><div class="numf"><input inputmode="decimal" data-i="${k}" aria-label="${V[k].name}"><button data-u="${k}" ${k==='P'||k==='T'?'title="Change unit"':'disabled'}>${unit(k)}</button></div></div>`).join('')}
+      <div class="subst" aria-live="polite"></div><ul class="notes"></ul>
+      <div class="breakit"><button class="sw" aria-pressed="${S.brk}" aria-label="Use 0.08206 for R whatever the pressure unit"></button><span>What if I always use R = 0.08206?</span></div>`;
+    sls={};
+    $$('[data-s]',root).forEach(e=>{const k=e.dataset.s,v=V[k],log=k!=='T';
+      sls[k]=Slider(e,{min:0,max:1000,step:1,value:pos(k),label:v.name,text:()=>sig(disp(k),4)+' '+unit(k),onInput:p=>{let x=log?v.min*Math.pow(v.max/v.min,p/1000):v.min+p/1000*(v.max-v.min);S[k]=Number(x.toPrecision(3));out()}})});
+    $$('[data-i]',root).forEach(i=>i.addEventListener('change',()=>{const x=parseFloat(i.value);if(!isNaN(x)){store(i.dataset.i,x);S[i.dataset.i]=clamp(S[i.dataset.i],V[i.dataset.i].min/10,V[i.dataset.i].max*10)}out(true)}));
+    $$('[data-u]:not(:disabled)',root).forEach(b=>b.onclick=()=>{if(b.dataset.u==='P')S.pu={kPa:'atm',atm:'torr',torr:'kPa'}[S.pu];else S.tu=S.tu==='K'?'°C':'K';build()});
+    $$('.bigeq button',root).forEach(b=>b.onclick=()=>{S.find=b.dataset.f;build()});
+    $$('[data-p]',root).forEach(b=>b.onclick=()=>{Object.assign(S,presets[b.dataset.p][1]);build()});
+    $('.sw',root).onclick=()=>{S.brk=!S.brk;build()};
+    out(true);
+  }
+  const tok=k=>`<button data-f="${k}" aria-pressed="${S.find===k}" aria-label="Solve for ${V[k].name}">${k}</button>`;
+  const pos=k=>{const v=V[k];return k==='T'?(S.T-v.min)/(v.max-v.min)*1000:Math.log(S[k]/v.min)/Math.log(v.max/v.min)*1000};
+  function out(sync){
+    const r=S.brk?R.atm:R[S.pu],f=S.find,good=solve(R[S.pu]),val=solve(r),bad=S.brk&&S.pu!=='atm';
+    S[f]=f==='P'?good*toK[S.pu]:good;
+    $$('[data-i]',root).forEach(i=>{if(document.activeElement!==i||sync)i.value=sig(disp(i.dataset.i),4).replace(/,/g,'')});
+    if(sync)for(const k in sls)sls[k].set(pos(k),false);
+    const shown=f==='T'&&S.tu==='°C'?val-273.15:val,a=$('[data-a]',root);
+    $('.res',a).textContent=sig(shown,4)+' '+unit(f);a.classList.toggle('warn',bad);
+    const p=sig(disp('P'),4)+' '+S.pu,v=sig(S.V,4)+' L',n=sig(S.n,4)+' mol',t=sig(S.T,5)+' K',rr=r+' L·'+S.pu+'/(mol·K)';
+    const eq={P:`P = nRT / V = (${n} × ${rr} × ${t}) / ${v}`,V:`V = nRT / P = (${n} × ${rr} × ${t}) / ${p}`,n:`n = PV / RT = (${p} × ${v}) / (${rr} × ${t})`,T:`T = PV / nR = (${p} × ${v}) / (${n} × ${rr})`}[f];
+    $('.subst',root).textContent=eq+' = '+sig(val,4)+' '+(f==='T'?'K':unit(f));
+    let L=[];
+    if(bad)L.push(`<li class="w">Off by a factor of ${sig(R[S.pu]/R.atm,3)}. R = 0.08206 only works when the pressure is in atm. The right answer is ${sig(f==='T'&&S.tu==='°C'?good-273.15:good,4)} ${unit(f)}.</li>`);
+    else L.push(`<li>R = ${R[S.pu]} here because the pressure is in ${S.pu}.</li>`);
+    if(S.tu==='°C')L.push(f==='T'?`<li>The equation gives ${sig(val,4)} K. Subtract 273.15 for °C.</li>`:`<li>${sig(S.T-273.15,4)} °C was changed to ${sig(S.T,5)} K first. The gas laws need kelvins.</li>`);
+    $('.notes',root).innerHTML=L.join('');
+  }
+  build();
+})();
+
+/* ---------- mission ---------- */
+let MB,MT;
+MB=Balloon($('#simBalloonM [data-balloon]'),{locks:{ratio:'Solve Task 3 to unlock',width:'Solve Task 4 to unlock'},onChange:()=>MT&&MT.poke()});
+MT=Tasks($('#mTasks'),[
+ {short:'Launch volume',type:'num',unit:'L',answer:1767,tol:8,sf:4,code:'SEP 2(C)',q:'At launch the balloon is a sphere 1.50 m across. What volume of helium does it hold, in liters?',
+  why:'4/3 × π × (0.75 m)³ = 1.767 m³, and 1 m³ = 1,000 L.',hints:['V = 4/3 × π × r³. The radius is half the width.','r = 0.75 m gives a volume in m³.','1 m³ = 1,000 L, so multiply by 1,000.'],
+  diag:[{test:v=>Math.abs(v-1.767)<.01,msg:'That is the volume in m³. The task asks for liters: 1 m³ = 1,000 L.'},{test:v=>Math.abs(v-14137)<80||Math.abs(v-14.137)<.08,msg:'You used 1.50 m as the radius. The balloon is 1.50 m across, so r = 0.75 m.'}]},
+ {short:'Moles of helium',type:'num',unit:'mol',answer:74.74,tol:.5,code:'SEP 2(C)',q:'The launch is at sea level, at 101.325 kPa and 15 °C. How many moles of helium does the balloon hold?',
+  why:'n = PV/RT = (101.325 × 1,767) ÷ (8.314 × 288.15).',hints:['Rearrange PV = nRT to n = PV/RT. Use your volume from Task 1.','The pressure is in kPa, so R = 8.314 L·kPa/(mol·K).','15 °C is 288.15 K.'],
+  diag:[{test:v=>Math.abs(v-1435.6)<12,msg:'You put 15 °C straight in. Change it to kelvins first: 15 + 273.15.'},{test:v=>Math.abs(v-7572)<80,msg:'R = 0.08206 goes with atm. With kPa use R = 8.314.'}]},
+ {short:'Growth at 15 km',type:'num',unit:'× launch',answer:6.33,tol:.08,code:'SEP 2(C)',q:'Read the air\'s pressure and temperature at 15 km. By what factor has the balloon\'s volume grown since launch?',
+  action:{label:'In the model, set the altitude to 15 km',test:()=>MB.h()===15},unlock:'ratio',
+  why:'(101.325 ÷ 12.04) × (216.65 ÷ 288.15) = 8.42 × 0.752.',hints:['n and R cancel: V/V<sub>0</sub> = (P<sub>0</sub>/P) × (T/T<sub>0</sub>).','Launch: 101.325 kPa and 288.15 K. Read P and T at 15 km from the model.','Lower pressure grows the balloon. Colder air shrinks it a little.'],
+  diag:[{test:v=>Math.abs(v-8.42)<.06,msg:'That is the pressure part alone. Multiply by T/T₀: the air is colder at 15 km.'},{test:v=>Math.abs(v-.158)<.01,msg:'You flipped the ratio. The balloon grows, so the factor is larger than 1.'}]},
+ {short:'Width at 15 km',type:'num',unit:'m',answer:2.77,tol:.03,code:'SEP 2(C)',q:'How wide is the balloon at 15 km, in meters?',unlock:'width',
+  why:'1.50 m × ∛6.33 = 1.50 × 1.85. Width grows much more slowly than volume.',hints:['Volume grows as the cube of the width.','So the width grows by the cube root of your Task 3 factor.','1.50 m × ∛6.33'],
+  diag:[{test:v=>Math.abs(v-9.5)<.15,msg:'You multiplied the width by the volume factor. Take the cube root of 6.33 first.'},{test:v=>Math.abs(v-1.85)<.02,msg:'That is the growth factor of the width. Multiply it by the launch width, 1.50 m.'}]},
+ {short:'Burst',type:'num',unit:'× launch',answer:101.6,tol:1.2,sf:4,code:'SEP 2(C)',q:'Suppose this balloon bursts when it is 7.0 m across. How many times its launch volume does it hold then?',
+  why:'(7.0 ÷ 1.50)³ = 4.67³. Drag the model up to see where that happens.',hints:['Compare widths first: 7.0 ÷ 1.50.','Volume grows as the cube of the width.','(7.0 ÷ 1.50)³'],
+  diag:[{test:v=>Math.abs(v-4.67)<.05,msg:'That is how many times wider it is. Volume grows as the cube of that.'}]}
+],{onSolve:t=>t.unlock&&MB.unlock(t.unlock),onProgress:n=>$('#tabM').textContent=n+'/5',
+   doneCta:'<p style="margin-top:14px"><button class="btn pri" data-go="case">Open the case file '+IC.arrow+'</button></p>'});
+
+/* ---------- case file ---------- */
+(function(){
+  const root=$('#caseRoot');const pabs=d=>1+.09922*d;
+  const IDEAS=[['KMT','The kinetic molecular theory'],['kPa','Gauge and absolute pressure'],['P₁V₁','A simple gas law'],['PV=nRT','The ideal gas law'],['ΣP',"Dalton's law of partial pressures"]];
+  const idea=(ok,fbs)=>({short:'Unit 7 idea',type:'choice',q:'Which Unit 7 idea does this evidence file use?',why:'That is the idea behind this file.',options:IDEAS.map((x,i)=>({t:`<b class="mono">${x[0]}</b>&nbsp; ${x[1]}`,s:x[0],ok:i===ok,fb:fbs[i]||'This file does not need that idea. What did you just calculate?'}))});
+  const F=[
+   {t:'Particles in the cylinder',d:'A cylinder warms while it is filled.',find:'A cylinder warms while it is filled and reads lower once it cools, because its molecules slow.'},
+   {t:'Pressure at the reef',d:'How hard does the water press at 18 m?',find:"The absolute pressure on the reef cap is 2.79 atm: the water's 1.79 plus the air's 1.00.",built:1},
+   {t:'A lift bag on the way up',d:'A bag of gas rises from the reef.',find:'A lift bag that keeps its gas grows from 40 to 111 L on the way up.'},
+   {t:'A cylinder on a hot deck',d:'The sun warms a full cylinder.',find:'A cylinder on a hot deck reads 2,932 psi, 232 psi more than in the fill room.'},
+   {t:'How much gas is aboard',d:'Moles of gas in one cylinder.',find:'The cylinder holds about 86.8 mol by the ideal gas law, about 2% more than the real gas.'},
+   {t:'Oxygen at depth',d:'How much oxygen is in each breath at 36 m?',find:"At 36 m the oxygen is 0.96 atm in air and 1.46 atm in the 32% mix. NOAA's limit is 1.40.",built:1}];
+  const S={stage:'brief',solved:new Set(),claim:null,ev:new Set(),lim:new Set(),open:1,res:null};
+  const CLAIMS=["Fill the cylinders with air. Its oxygen stays within NOAA's 1.40 atm at both stations: 0.58 atm on the reef cap and 0.96 atm at the deep station.","Use the 32% mix for both stations. More oxygen is always better for a diver.","Either gas suits the plan, because on the reef cap both stay within the limit: 0.58 and 0.89 atm.","Use the 32% mix only if the deep station moves well above 34 m, the depth where the mix reaches 1.40 atm."];
+  const LIMS=[['What the extra nitrogen in air does to a diver at depth',1],['How long a diver may stay at each station',1],['Whether a filled cylinder really holds the mix on its label',1],['The partial pressure of oxygen at each station',0],['The absolute pressure on the reef cap',0]];
+  const go=s=>{S.stage=s;render();scrollTo({top:0})};
+
+  function head(){const n=S.solved.size,st=S.stage.startsWith('file')?'board':S.stage;
+    return `<div class="steps3">${[['brief','Brief',''],['board','Evidence',n+'/6'],['verdict','Verdict','']].map((x,i)=>`<button data-st="${x[0]}" ${st===x[0]?'aria-current="step"':''}><b>${i+1}</b>${x[1]}<small>${x[2]}</small></button>`).join('')}</div>`}
+
+  function brief(){return `<div class="card brief"><div class="brief-l"><div class="kick">Unit 7 case file · Dive-support team <span class="code">· TEKS C.10(A), C.10(B), C.10(C)</span></div>
+    <h1>Which breathing gas suits the reef survey?</h1>
+    <p>Your team supports a coral survey at the Flower Garden Banks, 113 miles off the Texas coast. Divers work at two stations. Pick the gas that keeps the oxygen within NOAA's limit at both.</p>
+    <div class="facts"><div><b>18 m</b><span>Station 1, the reef cap</span></div><div><b>36 m</b><span>Station 2, the bank's slope</span></div><div><b>1.40 atm</b><span>NOAA's limit for oxygen</span></div></div>
+    <div class="vs"><div><b>Air</b><span>21% oxygen</span><div class="o2"><u style="width:21%;background:var(--air)"></u></div></div><i>or</i><div><b>The 32% mix</b><span>32% oxygen</span><div class="o2"><u style="width:32%;background:var(--mix)"></u></div></div></div>
+    <p><button class="btn pri" data-st="board">Open the evidence ${IC.arrow}</button></p>
+    <details class="fine"><summary>Background and safety note</summary><p style="margin-top:8px">Water pressure grows with depth. The deeper a diver goes, the more oxygen each breath holds, and oxygen at a high partial pressure can harm the nervous system and the lungs. This is a classroom model, not dive planning. The team, the survey and every measurement here are fictional.</p></details></div>
+    <div class="brief-r"><svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 40h400" stroke="#fff" stroke-width="2" opacity=".7"/><rect x="60" y="24" width="70" height="16" rx="4" fill="#fff"/><path d="M150 420 Q170 200 240 190 Q330 195 350 420Z" fill="#e7b98a"/><circle cx="235" cy="186" r="7" fill="#ffd45e"/><circle cx="318" cy="330" r="7" fill="#ffd45e"/><g font-family="DM Sans,sans-serif" font-weight="600" font-size="14" fill="#fff"><text x="140" y="36">Survey boat</text><text x="120" y="180">Reef cap, 18 m</text><text x="306" y="334" text-anchor="end" fill="#1b302e">Deep station, 36 m</text></g></svg></div></div>`}
+
+  function board(){const n=S.solved.size;
+    return `<div class="bhead"><h2>Evidence board</h2><p>Six files, one Unit 7 idea each. Solve a file to add its finding to your evidence.</p><div class="meter"><u style="width:${n/6*100}%"></u></div><button class="btn ${n>=3?'pri':''}" data-st="verdict">Write the verdict ${IC.arrow}</button></div>
+    <div class="board">${F.map((f,i)=>{const s=S.solved.has(i);return `<button class="file ${s?'solved':''}" data-f="${i}"><span class="n">FILE ${i+1}</span><b>${f.t}</b><p>${s?f.find:f.d}</p><span class="st">${s?IC.check+' Solved. Finding added':'Open file '+IC.arrow}</span></button>`}).join('')}</div>`}
+
+  function file(i){const f=F[i];
+    return `<button class="link back" data-st="board">${IC.back} Evidence board</button>
+    <div class="mhead"><div><div class="kick">File ${i+1} of 6</div><h1>${f.t}</h1></div></div>
+    <div class="work"><div class="stagecol card sim"><div class="sim-head"><span class="badge">Model</span><h3>The dive, drawn to scale</h3></div><div id="depth"></div></div><div id="fTasks"></div></div>`}
+
+  function Depth(host,locks){let d=0;
+    host.innerHTML=`<div class="stage"><svg viewBox="0 0 600 420" role="img" aria-label="Water column with the reef and a diver"><defs><linearGradient id="sea" x2="0" y2="1"><stop offset="0" stop-color="#bfe0ea"/><stop offset=".5" stop-color="#2f7d93"/><stop offset="1" stop-color="#0d3a4f"/></linearGradient></defs>
+      <rect width="600" height="420" fill="url(#sea)"/><rect width="600" height="50" fill="#e4f1f8"/><rect x="182" y="34" width="80" height="16" rx="4" fill="#fff" stroke="#59635f"/>
+      <path d="M250 420 Q270 215 330 203 Q420 208 450 420Z" fill="#e7b98a"/><circle cx="330" cy="199" r="6" fill="#ffd45e"/><circle cx="436" cy="356" r="6" fill="#ffd45e"/>
+      <g font-family="DM Sans,sans-serif" font-weight="600" font-size="13" fill="#fff"><text x="342" y="196">Reef cap, 18 m</text><text x="424" y="360" text-anchor="end" fill="#1b302e">Deep station, 36 m</text></g>
+      <g class="dv"><line x1="222" x2="222" y1="50" stroke="#fff" stroke-dasharray="3 4"/><circle cx="222" r="9" fill="#ffb347" stroke="#fff" stroke-width="2"/><circle cx="236" r="3" fill="#fff" opacity=".7"/><circle cx="243" r="2" fill="#fff" opacity=".6"/></g></svg>
+      <div class="hud bl"><b></b><span></span></div><div class="rail"><em>depth, m</em><div class="dep"></div></div></div><div class="reads"></div>`;
+    const tile=(k,n,v,s,bar,over)=>{const L=locks[k];return `<div class="rd ${L?'lock':over?'over':''}" data-k="${k}"><span>${n}</span><b>${L?IC.lock+' ?':v}</b><small>${L||s}</small>${bar!=null&&!L?`<i><u style="width:${clamp(bar,0,1)*100}%"></u></i>`:''}</div>`};
+    function draw(){const y=50+d*8.5,P=pabs(d),a=.21*P,m=.32*P,g=$('.dv',host);
+      $('line',g).setAttribute('y2',y);$$('circle',g).forEach((c,i)=>c.setAttribute('cy',y-i*9));
+      $('.hud b',host).textContent=d+' m';$('.hud span',host).textContent=d===0?'At the surface':d===18?'Station 1, the reef cap':d===36?'Station 2, the deep station':'Seawater adds 0.99 atm per 10 m';
+      $('.reads',host).innerHTML=tile('w','Water alone',fx(P-1,2)+' atm','gauge pressure')+tile('pabs','Absolute pressure',fx(P,2)+' atm','water plus 1.00 atm of air')
+        +tile('po2','Oxygen in air',fx(a,2)+' atm',a>1.4?'over the 1.40 limit':'limit 1.40 atm',a/2,a>1.4)+tile('po2','Oxygen in 32% mix',fx(m,2)+' atm',m>1.4?'over the 1.40 limit':'limit 1.40 atm',m/2,m>1.4)}
+    Slider($('.dep',host),{min:0,max:40,step:1,value:0,vertical:true,invert:true,ticks:[0,10,20,30,40],label:'Depth in meters',text:v=>v+' meters',onInput:v=>{d=v;draw();api.on&&api.on()}});
+    const api={d:()=>d,unlock(k){if(locks[k]){delete locks[k];draw();$$(`[data-k=${k}]`,host).forEach(e=>e.classList.add('flash'))}}};draw();return api}
+
+  function mountFile(i){
+    const done=()=>{S.solved.add(i);$('#tabC').textContent=S.solved.size+'/6'};
+    const cta=`<p style="margin-top:14px"><button class="btn pri" data-st="board">Back to the evidence board ${IC.arrow}</button></p>`;
+    if(i===1){const D=Depth($('#depth'),{pabs:'Solve Task 1 to unlock',po2:'File 6 covers this'});
+      const T=Tasks($('#fTasks'),[{short:'Calculate',type:'num',unit:'atm',answer:2.79,tol:.03,q:'Seawater adds 0.99 atm for every 10 m. What is the absolute pressure on the reef cap, at 18 m?',action:{label:'In the model, take the diver to 18 m',test:()=>D.d()===18},unlock:'pabs',
+        why:"The water's 1.79 atm plus the air's 1.00 atm.",hints:['Find the water\'s share first: 18 m × 0.99 atm per 10 m.','Absolute pressure also counts the air pressing on the sea.','1.79 atm + 1.00 atm'],diag:[{test:v=>Math.abs(v-1.79)<.03,msg:'That is the water alone, the gauge pressure. Add the 1.00 atm of air above the sea.'}]},
+        idea(1,{0:'KMT explains why a gas has pressure. This file adds up two pressures.',4:"Dalton's law splits a pressure among gases. Here you added water and air pressure."})],
+        {onSolve:t=>t.unlock&&D.unlock(t.unlock),onAll:done,doneTitle:'File 2 solved',doneCta:`<p class="fine" style="margin-top:8px">Finding added: ${F[1].find}</p>`+cta});D.on=T.poke}
+    else if(i===5){const D=Depth($('#depth'),{po2:'Solve Task 1 to unlock'});
+      const T=Tasks($('#fTasks'),[{short:'Calculate',type:'num',unit:'atm',answer:1.46,tol:.02,q:'The mix is 32% oxygen. What is the partial pressure of oxygen in the mix at the deep station, 36 m?',action:{label:'In the model, take the diver to 36 m',test:()=>D.d()===36},unlock:'po2',
+        why:'0.32 × 4.57 atm. In air it is 0.21 × 4.57 = 0.96 atm.',hints:['Partial pressure = mole fraction × total pressure.','Read the absolute pressure at 36 m from the model.','0.32 × 4.57 atm'],
+        diag:[{test:v=>Math.abs(v-.96)<.02,msg:'That is air, at 21% oxygen. The mix is 32%.'},{test:v=>Math.abs(v-1.14)<.02,msg:'You used the water\'s pressure alone. The gas is breathed at the absolute pressure.'},{test:v=>Math.abs(v-146)<3,msg:'Use the fraction 0.32, not 32.'}]},
+        idea(4,{1:'You needed the absolute pressure, but the new step here splits it among gases.',3:'PV = nRT is not needed here. You multiplied a fraction by a total pressure.'}),
+        {short:'Decide',type:'choice',q:"Where does the 32% mix go over NOAA's limit of 1.40 atm?",why:'0.89 atm on the reef cap is fine. 1.46 atm at 36 m is over.',options:[{t:'At neither station',fb:'Check the mix at 36 m in the model.'},{t:'Only at the deep station, 36 m',ok:true},{t:'At both stations',fb:'On the reef cap the mix gives 0.89 atm. Check 18 m in the model.'}]}],
+        {onSolve:t=>t.unlock&&D.unlock(t.unlock),onAll:done,doneTitle:'File 6 solved',doneCta:`<p class="fine" style="margin-top:8px">Finding added: ${F[5].find}</p>`+cta});D.on=T.poke}
+    else{Depth($('#depth'),{});$('#fTasks').innerHTML=`<div class="card task"><div class="kick">Not built in this mock</div><h3 style="margin-top:8px">File ${i+1} would use the same pattern: one model, then Calculate, Unit 7 idea, Decide, one task at a time.</h3><p class="fine">Mark it solved to try the verdict with more evidence.</p><button class="btn pri" id="fake">Mark solved ${IC.check}</button></div>`;
+      $('#fake').onclick=()=>{done();go('board')}}
+  }
+
+  function graph(){const X=d=>46+d/60*330,Y=p=>190-p/2*170;const ln=(f,c)=>`<path d="M${X(0)} ${Y(f)} L${X(60)} ${Y(f*pabs(60))}" stroke="${c}" stroke-width="3" fill="none"/>`+[18,36].map(d=>`<circle cx="${X(d)}" cy="${Y(f*pabs(d))}" r="5" fill="${c}" stroke="var(--surface)" stroke-width="2"/>`).join('');
+    return `<div class="graph"><svg viewBox="0 0 400 226" role="img" aria-label="Oxygen partial pressure against depth for air and the 32% mix" font-family="DM Sans,sans-serif" font-size="11" fill="var(--muted)"><clipPath id="gc"><rect x="46" y="20" width="330" height="170"/></clipPath>
+      <rect x="46" y="20" width="330" height="${Y(1.4)-20}" fill="var(--bad-soft)"/>${[0,.5,1,1.5,2].map(p=>`<line x1="46" x2="376" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"/><text x="40" y="${Y(p)+4}" text-anchor="end">${p.toFixed(1)}</text>`).join('')}
+      ${[0,20,40,60].map(d=>`<text x="${X(d)}" y="206" text-anchor="middle">${d}</text>`).join('')}<text x="211" y="222" text-anchor="middle">Depth (m)</text><text x="46" y="9">Oxygen (atm)</text>
+      ${[18,36].map(d=>`<line x1="${X(d)}" x2="${X(d)}" y1="20" y2="190" stroke="var(--line2)" stroke-dasharray="3 3"/><text x="${X(d)+4}" y="32">${d} m</text>`).join('')}
+      <line x1="46" x2="376" y1="${Y(1.4)}" y2="${Y(1.4)}" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="52" y="${Y(1.4)-5}" fill="var(--bad)" font-weight="600">NOAA limit 1.40</text>
+      <g clip-path="url(#gc)">${ln(.21,'var(--air)')}${ln(.32,'var(--mix)')}</g><g font-weight="600"><path d="M296 160h18" stroke="var(--mix)" stroke-width="3"/><text x="320" y="164" fill="var(--mix)">32% mix</text><path d="M296 176h18" stroke="var(--air)" stroke-width="3"/><text x="320" y="180" fill="var(--air)">Air</text></g></svg></div>`}
+
+  function verdict(){const r=S.res;
+    const acc=(n,title,sum,has,body)=>`<div class="card acc ${S.open===n?'open':''} ${has?'has':''}"><button data-acc="${n}"><b>${has?IC.check:n}</b><span>${title}</span><small>${sum}</small></button><div class="in">${body}</div></div>`;
+    const ev=[...S.ev].sort();
+    return `<div class="bhead"><h2>Verdict</h2><p>Build the team's report in three steps. It writes itself on the right as you choose.</p></div>
+    <div class="verdict"><div>
+      ${acc(1,'Claim',S.claim===null?'Choose one':'Chosen',S.claim!==null,CLAIMS.map((c,i)=>`<button class="pickc r ${r&&S.claim===i?(i===0?'good':'miss'):''}" data-claim="${i}" aria-pressed="${S.claim===i}"><span class="bx">${IC.check}</span><span>${c}</span></button>`).join(''))}
+      ${acc(2,'Evidence',ev.length+' chosen, at least 3',ev.length>=3,F.map((f,i)=>`<button class="pickc" data-ev="${i}" aria-pressed="${S.ev.has(i)}" ${S.solved.has(i)?'':'disabled'}><span class="bx">${S.solved.has(i)?IC.check:IC.lock}</span><span><b>File ${i+1}.</b> ${S.solved.has(i)?f.find:'Solve this file to use it as evidence.'}</span></button>`).join('')+(S.solved.size<3?`<p class="fine">You have solved ${S.solved.size} of 6 files. <button class="link" data-st="board">Go to the evidence board</button></p>`:''))}
+      ${acc(3,'What can these files not show?',S.lim.size+' chosen',S.lim.size>0,LIMS.map((l,i)=>`<button class="pickc ${r&&S.lim.has(i)?(l[1]?'good':'miss'):''}" data-lim="${i}" aria-pressed="${S.lim.has(i)}"><span class="bx">${IC.check}</span><span>${l[0]}</span></button>`).join(''))}
+    </div>
+    <div class="card report"><h3>${IC.bulb} Your report</h3>${graph()}
+      <div class="doc"><p><b class="k">Claim</b>${S.claim===null?'<span class="ph">Choose a claim</span>':CLAIMS[S.claim]}</p>
+      <p><b class="k">Evidence</b>${ev.length?ev.map(i=>F[i].find).join(' '):'<span class="ph">Choose at least three findings</span>'}</p>
+      <p><b class="k">Limits</b>${S.lim.size?'These files cannot show '+[...S.lim].sort().map(i=>LIMS[i][0].charAt(0).toLowerCase()+LIMS[i][0].slice(1)).join('; ')+'.':'<span class="ph">Choose what the files leave open</span>'}</p>
+      <p><b class="k">Reasoning, in your notebook</b></p></div>
+      <div class="frames"><span>By Dalton's law, the oxygen's partial pressure is…</span><span>At the deep station the absolute pressure is…</span><span>These files cannot show…, so…</span></div>
+      <button class="btn pri" id="chk" ${S.claim===null||ev.length<3||!S.lim.size?'disabled':''}>Check my report</button>
+      ${r?`<div class="fb ${r.ok?'ok':'no'}" role="status"><span><b>${r.ok?'Strong report.':'Almost.'}</b> ${r.msg}</span></div>`:(S.claim===null||ev.length<3||!S.lim.size?'<p class="fine" style="margin:8px 0 0">Finish all three steps to check it.</p>':'')}
+    </div></div>`}
+
+  function check(){const m=[];
+    if(S.claim!==0)m.push(S.claim===3?'Your claim is true but does not answer the question for this plan, which has a station at 36 m.':'Look at the graph at 36 m. Which gas is under the limit at both stations?');
+    if(!S.ev.has(5))m.push('Cite File 6. It is the only file that gives the oxygen at each station.');
+    const lim=LIMS.every((l,i)=>!!l[1]===S.lim.has(i));if(!lim)m.push('Check the limits. The files do give the oxygen at each station and the pressure on the reef cap. They say nothing about nitrogen, dive time or what is really in the cylinder.');
+    S.res=m.length?{ok:false,msg:m.join(' ')}:{ok:true,msg:'Your claim answers the question, your evidence supports it, and you named what the files leave open. Now write your reasoning in your notebook.'}}
+
+  function render(){const s=S.stage,f=s.startsWith('file')?+s.slice(4):null;
+    root.innerHTML=head()+(s==='brief'?brief():s==='board'?board():s==='verdict'?verdict():file(f));
+    if(f!==null)mountFile(f);
+    const ch=$('#chk');ch&&(ch.onclick=()=>{check();render()});
+  }
+  root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.st)go(d.st);else if(d.f)go('file'+d.f);
+    else if(d.acc){S.open=S.open===+d.acc?0:+d.acc;render()}
+    else if(d.claim){S.claim=+d.claim;S.res=null;S.open=2;render()}
+    else if(d.ev){const i=+d.ev;S.ev.has(i)?S.ev.delete(i):S.ev.add(i);S.res=null;render()}
+    else if(d.lim){const i=+d.lim;S.lim.has(i)?S.lim.delete(i):S.lim.add(i);S.res=null;render()}});
+  render();
+})();
+
+/* ---------- shell ---------- */
+function show(id){if(!$('#s-'+id))id='read';$$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===id));
+  $('#bAa').style.display=id==='read'?'':'none';$('#pop').classList.remove('on');if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);scrollTo({top:0,behavior:'instant'});onScroll()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
+function onScroll(){const on=$('#s-read').classList.contains('on'),m=document.documentElement.scrollHeight-innerHeight;$('#prog').style.width=on&&m>0?scrollY/m*100+'%':'0'}
+addEventListener('scroll',onScroll,{passive:true});
+$('#bTheme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'};
+$('#bTeach').onclick=e=>{const on=document.body.classList.toggle('teacher');e.currentTarget.setAttribute('aria-pressed',on)};
+$('#bNotes').onclick=()=>$('#drawer').classList.toggle('on');$('#bClose').onclick=()=>$('#drawer').classList.remove('on');
+$('#bAa').onclick=e=>{const on=$('#pop').classList.toggle('on');e.currentTarget.setAttribute('aria-expanded',on)};
+let fs=18;const setFs=d=>{fs=clamp(fs+d,15,24);document.documentElement.style.setProperty('--fs',fs+'px')};
+$('#fMinus').onclick=()=>setFs(-1);$('#fPlus').onclick=()=>setFs(1);
+$('#bBook').onclick=()=>$('#bookNote').hidden=false;
+$('#swSimple').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$$('[data-simple]').forEach(p=>{if(!p._full)p._full=p.innerHTML;p.innerHTML=on?p.dataset.simple:p._full})};
+$$('[data-listen]').forEach(b=>b.onclick=()=>{if(!('speechSynthesis' in window))return;if(speechSynthesis.speaking){speechSynthesis.cancel();b.textContent='Listen';return}
+  const u=new SpeechSynthesisUtterance($$('#'+b.dataset.listen+' > p').map(p=>p.textContent).join(' '));u.rate=.95;u.onend=()=>b.textContent='Listen';speechSynthesis.speak(u);b.textContent='Stop'});
+const rail=$$('.read-rail a');
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)rail.forEach(a=>{const on=a.hash==='#'+e.target.id;if(on)a.classList.add('seen');a.classList.toggle('on',on)})}),{rootMargin:'-20% 0px -65% 0px'});['r0','r1','r2','r3'].forEach(i=>io.observe($('#'+i)))}
+show(location.hash.slice(1)||'read');
+})();
+</script>
+</body>
+</html>
