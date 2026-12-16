@@ -38,11 +38,11 @@ needs is in this file and the repository.
 | 1. The kit (`tools/pages-kit/`) | Done. The original generator was lost; this one was rebuilt from the 74 published pages and reproduces them byte for byte. |
 | 2. Fact check and `unit8/blueprint.html` | Done. The blueprint is the plan for every lesson. |
 | 3. `soln.js`, the unit data (`src/unit8/common.js`), glossaries 1 to 6, tests, image prompts | Done. |
-| 4. Lessons, one step each | **8.1, 8.2 and 8.3 done and reviewed.** Next: **8.4**, then 8.5 and 8.6. Sections 3, 4 and 5 below describe 8.4. After 8.4, rewrite them for 8.5 from the blueprint and `research/r85-86-rules-molarity.md`. |
+| 4. Lessons, one step each | **8.1 to 8.4 done and reviewed.** Next: **8.5**, then 8.6. Sections 3, 4 and 5 below still describe 8.4: rewrite them for 8.5 from the blueprint (section 8) and `research/r85-86-rules-molarity.md` before building it, and use `lessons/84/` as the format to copy. |
 | 5. Unit hub page, course-home tile, final checks | Later. The user will make the 8 hub images with Codex from `src/unit8/image-prompts.md`. If they are not ready by then, draw simple tiles. |
 | 6. Case file, "Scale at the desalination plant" | Optional, last. Until it exists the missions pages keep `noCaseTab:true`. |
 
-**Not linked yet.** The pages `unit8/reading-8-1.html` to `reading-8-3.html` and `missions-8-1.html` to `missions-8-3.html`
+**Not linked yet.** The pages `unit8/reading-8-1.html` to `reading-8-4.html` and `missions-8-1.html` to `missions-8-4.html`
 exist, but nothing links to them.
 The Unit 8 tile on `index.html` stays "planned" until step 5.
 
@@ -342,6 +342,36 @@ Lesson 8.3 was reviewed by two independent reviewers (science and sources; items
     - *Prevent:* during an animation, redraw only the canvas and one plain label; update readouts once at the end.
 53. **A tolerance in °C tighter than the reading rule it claims to follow.** ±3 °C on a flat curve is ±1.2 g, not ±2 g.
     - *Prevent:* convert a temperature tolerance through the curve's slope at the answer.
+
+### Found in the 8.4 build and review (items 54 to 62)
+
+Lesson 8.4 was reviewed by the same two reviewers (science and sources; items, missions and wording). New kinds:
+
+54. **A number task above a pick gave the pick's answer away.** "How many grams stay solid?" told students the jar was
+    saturated before the pick asked why the trace stopped.
+    - *Prevent:* word each num so that it does not presuppose the pick's or the decide's answer.
+55. **A slip message carried one problem's numbers.** `scaleInv` said "from 50 g of water", and 8.4 reused it for 150 g.
+    - *Prevent:* keep `SLIP` texts general. Before reusing a kind, read its text against the new problem.
+56. **Missions reused numbers from slide items and worked examples.** c-2's answer was printed in slide item s4's feedback,
+    and h-6 copied worked example 5 word for word (a recurrence of items 33 and 40).
+    - *Prevent:* search items.js, including the slide items and every feedback string, and the worked examples for each
+      mission's numbers and key ideas.
+57. **Real times crept into a model lesson.** "After an hour", "two hours" and "the first few minutes" appeared, though the
+    page gives no real times.
+    - *Prevent:* grep the lesson for hour, minute and second, and keep only those that a source gives.
+58. **A rule in the reading that a mission key broke.** The reading said that the mass dissolved after a fixed time
+    measures the rate. A mission then called the mass left after two hours "how much, not how fast".
+    - *Prevent:* state the rule's condition in the reading ("a fixed time short enough that neither has finished").
+59. **A distractor that the lesson's own model makes true.** "Add more sugar" does make the model jar reach its level
+    sooner, because more solid means more area.
+    - *Prevent:* run each decide distractor about a model through that model.
+60. **Rewriting options swung the length clue.** After the review fixes, the decide key was the longest in 7 of 14 cases
+    (a recurrence of item 32).
+    - *Prevent:* rerun `qa/items.js` after every round of edits, not only once.
+61. **Two dashed lines on one chart meant two things** (the sugar added; the unstirred jar).
+    - *Prevent:* name each line by its colour and style in the evidence text.
+62. **A model that opened empty.** The tea glasses waited for Start, so screenshots and first views showed a blank chart.
+    - *Prevent:* open every animated model at its end state, and replay it on request.
 
 Not fixed, needs a decision: a mission's number task is always labelled "Calculate · SEP 2(C)", also for curve readings.
 The label is hard-coded in `modules/js/missions.tpl.js`, which Units 1 to 7 use.

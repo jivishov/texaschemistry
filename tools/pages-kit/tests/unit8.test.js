@@ -226,19 +226,19 @@ test('8.4 how fast a solid dissolves', () => {
   const r11 = S.dissolve(200, su(0), {T: 0, stir: 1, n: 1000}); assert.equal(r11.why, 'saturated'); printed(r11.left, 20.8, 'r11');
   // missions: How much it can hold
   const J = (gg, T) => S.dissolve(gg, su(T), {T, stir: 1, n: 1000});
-  assert.equal(J(150, 0).why, 'ran out'); printed(su(0) - 150, 29.2, 'h-1'); slips(29.2, [[179.2, 'room']], {tol: 0.2});
-  assert.equal(J(200, 10).why, 'saturated'); printed(J(200, 10).left, 9.5, 'h-2'); slips(9.5, [[190.5, 'stays'], [200, 'allAdded']], {tol: 0.2});
+  assert.equal(J(150, 0).why, 'ran out'); printed(J(150, 0).final, 150, 'h-1'); printed(su(0) - 150, 29.2, 'h-1 room'); slips(150, [[179.2, 'notAll']], {tol: 0.5});
+  assert.equal(J(200, 10).why, 'saturated'); printed(J(200, 10).final, 190.5, 'h-2'); printed(J(200, 10).left, 9.5, 'h-2 left'); slips(190.5, [[200, 'capped']], {tol: 0.5});
   assert.equal(J(260, 30).why, 'saturated'); printed(J(260, 30).final, 219.5, 'h-3'); slips(219.5, [[260, 'capped']], {tol: 0.5});
   assert.equal(J(230, 40).why, 'ran out'); printed(J(230, 40).final, 230, 'h-4'); slips(230, [[238.1, 'notAll']], {tol: 0.5});
   assert.ok(su(30) < 230 && su(50) > 230);
-  assert.equal(J(280, 50).why, 'saturated'); printed(J(280, 50).left, 19.6, 'h-5'); slips(19.6, [[260.4, 'stays'], [280, 'allAdded']], {tol: 0.2});
+  assert.equal(J(280, 50).why, 'saturated'); printed(J(280, 50).final, 260.4, 'h-5'); printed(J(280, 50).left, 19.6, 'h-5 left'); slips(260.4, [[280, 'capped']], {tol: 0.5});
   printed(su(50) - su(40), 22.3, 'h-5 cooling');
-  const un = S.dissolve(250, su(40), {T: 40, stir: 0, n: 1000}); printed(un.final, 238.1, 'h-6'); assert.ok(un.tEnd > jar40.tEnd); slips(238.1, [[250, 'capped']], {tol: 0.5});
+  const un = S.dissolve(300, su(60), {T: 60, stir: 0, n: 1000}), st = J(300, 60); printed(un.final, 287.3, 'h-6'); printed(un.left, 12.7, 'h-6 left'); assert.ok(un.tEnd > st.tEnd); slips(287.3, [[300, 'capped']], {tol: 0.5});
   // missions: Cut it finer
-  const c1 = S.cubeArea(2, 0.4); assert.equal(c1.n, 125); printed(c1.area, 120, 'c-1'); slips(120, [[0.96, 'area'], [24, 'before'], [3000, 'count']], {tol: 0.6});
-  const c2 = S.cubeArea(10, 2.5); assert.equal(c2.n, 64); printed(c2.area, 2400, 'c-2'); slips(2400, [[24, 'mm2'], [240, 'lenArea'], [37.5, 'area']], {tol: 12});
+  const c1 = S.cubeArea(3, 0.5); assert.equal(c1.n, 216); printed(c1.area, 324, 'c-1'); printed(S.cubeArea(3, 0.3).area, 540, 'c-1 3 mm'); slips(324, [[1.5, 'area'], [54, 'before'], [11664, 'count']], {tol: 1.6});
+  const c2 = S.cubeArea(15, 2.5); assert.equal(c2.n, 216); printed(c2.area, 8100, 'c-2'); slips(8100, [[81, 'mm2'], [810, 'lenArea'], [37.5, 'area']], {tol: 40});
   const c3 = S.pieceArea(1.0 * 1.0 * 0.5, 0.1); assert.equal(c3.n, 500); printed(c3.area, 30, 'c-3'); slips(30, [[0.06, 'area'], [4, 'before'], [2000, 'count']], {tol: 0.15});
-  printed(S.cubeArea(1, 0.01).area / 6, 100, 'c-4'); printed(10 / Math.cbrt(100), 2.15, 'c-4 slip'); slips(0.1, [[2.15, 'pieces'], [0.01, 'unitLen']], {tol: 0.005});
+  printed(S.cubeArea(1, 0.01).area / 6, 100, 'c-4'); printed(10 / Math.cbrt(100), 2.15, 'c-4 slip'); printed(S.cubeArea(1, 0.1).area / 6, 10, 'c-4 n2 slip'); slips(0.1, [[2.15, 'pieces'], [0.01, 'unitLen'], [1, 'nSquared']], {tol: 0.005});
   printed(240 - su(20), 36.1, 'f-4');
 });
 
