@@ -1,0 +1,28 @@
+</style>
+<link rel="stylesheet" href="../assets/book-turn.css">
+<script src="../assets/book-turn.js"></script>
+</head>
+<body>
+<a class="skip" href="#book">Skip to the reading</a>
+<header class="bar">
+  <a class="brand" href="index.html" title="Unit {{UNIT}} home"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="ring" d="M32.00,5.00 L55.38,18.50 L55.38,45.50 L32.00,59.00 L8.62,45.50 L8.62,18.50Z" stroke-width="4.6"/><path class="kb kb1" d="M34.22 13.56L46.86 20.86M46.86 43.14L34.22 50.44M14.92 39.30L14.92 24.70" stroke-width="3.4"/><path class="kb kb2" d="M49.08 24.70L49.08 39.30M29.78 50.44L17.14 43.14M17.14 20.86L29.78 13.56" stroke-width="3.4"/><path class="star" d="M32.00,21.44 L34.73,29.29 L43.03,29.46 L36.41,34.48 L38.82,42.43 L32.00,37.68 L25.18,42.43 L27.59,34.48 L20.97,29.46 L29.27,29.29Z" stroke-width="1.4"/></svg><span><b>Chemistry Case Files</b><small>{{SMALL}}</small></span></a>
+  <div class="tools">
+    <div class="seg" id="mode" role="group" aria-label="Reading mode"><button type="button" data-m="book" aria-pressed="true">Book</button><button type="button" data-m="scroll" aria-pressed="false">Scroll</button></div>
+    <button class="btn" id="simple" type="button" aria-pressed="false" title="Show every paragraph in simpler language">Simpler language</button>
+    <div class="dd"><button class="btn" id="toc-b" type="button" aria-expanded="false" aria-controls="toc">Contents</button><div class="toc" id="toc" hidden></div></div>
+    <button class="btn ghost" id="theme" type="button">Theme</button>
+    <button class="btn ghost" id="print" type="button">Print</button>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
+</header>
+
+<main id="book" class="book">
+{{BODY}}</main>
+
+<nav class="pager" aria-label="Page navigation">
+  <button class="btn" id="prev" type="button">← Previous</button>
+  <span id="pinfo" aria-live="polite"></span>
+  <button class="btn primary" id="next" type="button">Next →</button>
+</nav>
+
+<script>
