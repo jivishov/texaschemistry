@@ -1,7 +1,7 @@
-# Unit 8 handoff: build Lesson 8.3, Saturation and solubility curves
+# Unit 8 handoff: build Lesson 8.4, How fast a solid dissolves
 
 First written after Lesson 8.1 (commit `295050c`), then updated after Lesson 8.2 was built and reviewed (commits
-`d1587d4`, `f7dbdde`, `c09c886`, `73a342e`, `67693d2`). A new session starts with no memory of that work; everything it
+`d1587d4`, `f7dbdde`, `c09c886`, `73a342e`, `67693d2`) and after Lesson 8.3 (`98d7930`, `3643ce6`, `f634df8`). A new session starts with no memory of that work; everything it
 needs is in this file and the repository.
 
 ## 1. Working rules
@@ -38,7 +38,7 @@ needs is in this file and the repository.
 | 1. The kit (`tools/pages-kit/`) | Done. The original generator was lost; this one was rebuilt from the 74 published pages and reproduces them byte for byte. |
 | 2. Fact check and `unit8/blueprint.html` | Done. The blueprint is the plan for every lesson. |
 | 3. `soln.js`, the unit data (`src/unit8/common.js`), glossaries 1 to 6, tests, image prompts | Done. |
-| 4. Lessons, one step each | **8.1, 8.2 and 8.3 done and reviewed.** Next: **8.4**, then 8.5 and 8.6. Sections 3, 4 and 5 below still describe 8.3: rewrite them for 8.4 from the blueprint and `research/r83-curves.md` item 9 before building it. |
+| 4. Lessons, one step each | **8.1, 8.2 and 8.3 done and reviewed.** Next: **8.4**, then 8.5 and 8.6. Sections 3, 4 and 5 below describe 8.4. After 8.4, rewrite them for 8.5 from the blueprint and `research/r85-86-rules-molarity.md`. |
 | 5. Unit hub page, course-home tile, final checks | Later. The user will make the 8 hub images with Codex from `src/unit8/image-prompts.md`. If they are not ready by then, draw simple tiles. |
 | 6. Case file, "Scale at the desalination plant" | Optional, last. Until it exists the missions pages keep `noCaseTab:true`. |
 
@@ -49,134 +49,126 @@ The Unit 8 tile on `index.html` stays "planned" until step 5.
 ## 3. Read these first, in this order
 
 1. `tools/pages-kit/README.md`: the commands, the anatomy of a page, the modules and the source layout.
-2. `unit8/blueprint.html`, **section 6 (Lesson 8.3)**: the objectives, the evidence, the misconceptions, the surfaces
-   and the missions. Also read sections 11 to 14: the matrix, assessment, sources and the data notes.
-3. `tools/pages-kit/src/unit8/research/r83-curves.md`, items 0 to 8: the fact check behind every 8.3 number, with a
-   verdict for each. Item 9 belongs to 8.4. Anything marked **not confirmed**, **not opened** or "do NOT cite" must not
-   be used, or must be checked first.
-4. Lesson 8.2's sources, `tools/pages-kit/src/unit8/lessons/82/`, as the format to copy. They are the most recently
+2. `unit8/blueprint.html`, **section 7 (Lesson 8.4)**: the objectives, the evidence, the misconceptions, the surfaces
+   and the missions. Also read section 2 (the 1(B), 1(C) and 3(A) practices and the boundaries) and sections 11 to 14:
+   the matrix, assessment, access and the data notes. Section 14 lists "a cup of sugar as about 200 g" as
+   **unconfirmed**: keep it off the pages.
+3. `tools/pages-kit/src/unit8/research/r83-curves.md`, **item 9**: the CK-12 §16.2 quotes behind every rate claim, and
+   the correction that temperature changes both the rate and the solubility. Items 1 and 4 hold the salt and sucrose
+   data that 8.4 reuses.
+4. Lesson 8.3's sources, `tools/pages-kit/src/unit8/lessons/83/`, as the format to copy. They are the most recently
    reviewed lesson: `lesson.json`, `reading.html`, `items.js`, `sims.js`, `setup.js`, `missions.js`, `reading.css` and
-   `missions-extra.css`. Then read the commit messages of `git show --stat 295050c c09c886 73a342e`: they list every
-   fix the two reviews needed.
-5. The 8.3 parts that already exist:
-   - `src/unit8/common.js`, block "8.3 solubility curves": `CURVES` (nine salts, g per 100 g of water), `NA2SO4`,
-     `CE2SO43`, `SUCROSE`, `O2` and `o2(t)`, `TCEQ`, `POND`, `CO2`, `HEATPACK`; and `SRC`, the source keys. TPWD and
-     the UF/IFAS FA27 sheet from r83 item 7 have no key yet; add them if you cite them.
-   - `modules/js/soln.js`: `at`, `tempAt`, `place` (±2 g band) and `crystallize`, with the slips `read`, `oneTemp`
-     and `per100`.
-   - `src/unit8/glossary-3.js`: the 8.3 terms.
-   - `tests/unit8.test.js`: the test named '8.3 solubility curves and gases'.
+   `missions-extra.css`. Then read `git show --stat 98d7930 3643ce6 f634df8`: the 8.3 build and the fixes its two
+   reviews needed.
+5. The 8.4 parts that already exist:
+   - `src/unit8/common.js`: `CUBE` (a 1 cm cube cut into 1 mm cubes), `TEA` (the model drink, 5 g of sugar per 100 g
+     of water), `SUCROSE` and `CURVES` from 8.3, and the source keys `ck12` and `nbs440`.
+   - `modules/js/soln.js`: `cubeArea(E, e)` and the slip `area`.
+   - `src/unit8/glossary-4.js`: the 8.4 terms. "independent variable", "dependent variable" and "controlled
+     variable" are copied word for word from Unit 1 (1.1); leave them.
+   - `tests/unit8.test.js`: the test named '8.4 how fast a solid dissolves'.
 6. For comparison, a published lesson from an earlier unit:
-   `python3 tools/pages-kit/kit.py import 7 /tmp/u7` writes it as sources, for example `/tmp/u7/lessons/71/`.
+   `python3 tools/pages-kit/kit.py import 7 /tmp/u7` writes it as sources, for example `/tmp/u7/lessons/71/`. Unit 1
+   covers the fair test (reading 1.1) and repeated trials and precision (reading 1.6): reuse their terms.
 
-## 4. What 8.3 should contain (from the blueprint)
+## 4. What 8.4 should contain (from the blueprint)
 
-- **Driving question:** fish gulping at the surface of a Central Texas stock pond on a still August morning. Warm
-  water holds more sugar and slightly more salt than cold water, so why does it hold less oxygen?
-- **Four sections, each numbered by its objective** (§8.3.1 to §8.3.4). A section can run over several spreads.
-  - §8.3.1 Saturation as a balance between dissolving and crystallizing; unsaturated, saturated or supersaturated,
-    judged by what an added crystal does. C.11(B).
-  - §8.3.2 Reading solubility curves: a solubility, comparing substances, classifying a point, the mass that
-    crystallizes on cooling. C.11(B), C.11(C), 2(C).
-  - §8.3.3 Supersaturation and the sealed hand warmer. C.11(B).
-  - §8.3.4 Gas solubility against temperature with oxygen data; why fish are stressed in warm, still water.
-    C.11(C), 3(A).
-- **About 24 paragraphs.** Each is `<p class="dual">` with a standard version and a simpler version. The blueprint's
-  headings: A solution with a limit; Unsaturated, saturated, supersaturated; Solubility curves; Crystals on cooling;
-  The hand warmer: a supersaturated solution; Gases dissolve less when warm; Review.
-- **About 12 worked examples** in four sets: reading a solubility; classifying a point; the mass that crystallizes;
-  oxygen against a criterion. Each set goes Watch, then Finish it, then On your own.
-- **Honors box:** the sodium sulfate peak.
+- **Driving question:** sugar stirred into hot tea is soon gone; in iced tea, grains still swirl at the bottom of the
+  pitcher a while later. Does cold tea hold less sugar, or does the sugar only dissolve more slowly?
+- **Four sections, each numbered by its objective** (§8.4.1 to §8.4.4). A section can run over several spreads.
+  - §8.4.1 With particles, how temperature, stirring and surface area change how fast a solid dissolves. C.11(C).
+  - §8.4.2 The surface area of a cube cut into smaller cubes. C.11(C), 2(C).
+  - §8.4.3 Rate against solubility: traces that reach the same final amount at different times, and a trace that
+    levels off at the solubility. C.11(C), 3(A).
+  - §8.4.4 A fair test of one factor: the variable changed, the variable measured, the variables kept the same, and
+    repeated trials. C.11(C), 1(B).
+- **About 20 paragraphs.** Each is `<p class="dual">` with a standard version and a simpler version. The blueprint's
+  headings: Dissolving happens at the surface; Temperature; Stirring; Surface area; Sooner, not more: rate and
+  solubility; A fair test; Review.
+- **About 9 worked examples** in three sets: the surface area of cut cubes; reading a dissolving trace; checking a
+  recipe against the solubility. Each set goes Watch, then Finish it, then On your own.
+- **Honors box:** why a powder dissolves faster but no further.
 - **Models:**
-  - a saturated solution as particles leaving and joining a crystal at equal rates;
-  - the solubility curves for the nine salts and sugar (sugar needs its own scale);
-  - the curve tool with its beaker;
-  - a sealed hand warmer that crystallizes when its disc is clicked;
-  - oxygen at five temperatures against the Texas criteria;
-  - a pond's oxygen over two days, a simulation from a stated model and labeled as one.
+  - three glasses of tea (iced, room temperature, hot), each with a trace of dissolved sugar against time;
+  - a jar with more sugar than can dissolve, whose trace levels off at the solubility;
+  - a cube cut into smaller cubes, with its area;
+  - the fair-test planner.
+  - Every trace is a simulation from a stated model and is labeled as one. The page gives no measured times.
 - **Missions:**
-  - Reading the curves: 6 readings from the curve tool;
-  - Saturated or not: 4 cases (a point below, on and above a curve; the crystals that form on cooling);
-  - Ponds and hand warmers: 4 cases (oxygen at a pond's temperature against the criteria; dawn and afternoon; a hand
-    warmer that does not start; reheating a hand warmer);
+  - How much it can hold: 6 samples, each judged by whether its trace stops because the solid ran out or because the
+    solution is saturated;
+  - Cut it finer: 4 cases (the surface areas of cut cubes and of a crushed tablet);
+  - Is it fair?: 4 cases, each a planned test with one flaw (two factors changed, different masses, no repeat, the
+    wrong measurement);
   - `noCaseTab:true`.
 - **Items:** 20 in all, 12 in the reading and 8 kept for the slides.
-- The anticipation guide, the vocabulary, the review table and list, the summary and the sources, as in 8.2.
+- The anticipation guide, the vocabulary, the review table and list, the summary and the sources, as in 8.3.
 
-## 5. Science traps specific to 8.3
+## 5. Science traps specific to 8.4
 
-Check each of these as you write. Several are gaps in the blueprint itself: where the blueprint and this list differ,
-follow this list and update the blueprint's l83 section to match.
+Check each of these as you write. Where the blueprint and this list differ, follow this list and update the
+blueprint's l84 section to match.
 
-**Units and data.**
-- **Curves are in grams of solute per 100 g of water.** Not per 100 mL, and not mass percent, which is what the CRC
-  prints. The conversion is 100·w/(100 − w). Label every axis "g per 100 g of water".
-- **Do not cite Wikipedia's solubility table** (r83 item 0), and do not mix its sugar or cerium rows with the
-  course's data sets.
-- **Sodium sulfate.** Use `NA2SO4` only, which is the USGS Bulletin 717 series. Its 30 °C value (40.0) differs from
-  the CRC's (41.3), so do not mix the two. Say "about 50 g per 100 g of water at 32.4 °C". "49.7 g at 32.384 °C" is
-  not confirmed. No value is printed at the transition itself.
-- **Cerium(III) sulfate.** These are 1904 data for the 9-hydrate, from 0 to 65 °C only. Date them on the page, and
-  never extend the curve past 65 °C.
-- **Sucrose.** Use the Herzfeld series (`SUCROSE`). Sources disagree by several percent at 100 °C, so do not
-  print an equation.
-- **Sodium acetate.** The jump between 50 and 60 °C is a change of solid, from the trihydrate to the anhydrous
-  salt, not smooth dissolving. Say so wherever the curve is shown.
-- **Reading tolerance.** A curve reading is accepted within ±2 g per 100 g of water, the curve tool's grid. On a
-  steep curve such as KNO₃ above 60 °C, 2 g is less than 1 °C of reading. Ask for readings where the curve is
-  readable, and when the answer is a temperature, set the tolerance in °C and show it.
+**Rate and amount.**
+- **Two questions, kept apart.** "How fast" is the rate of dissolving; "how much" is the solubility. CK-12 (r83 item 9):
+  stirring and grinding change only the rate; "a temperature change not only affects the rate of dissolution, but
+  also affects the amount of solute that dissolves". Never write that all three factors leave the amount alone.
+- **Do not overstate temperature.** CK-12 says heating gives the solvent molecules more kinetic energy, so they
+  collide more often and with more force, and both raise the rate. It gives no exceptions and no "nearly every". Hedge
+  ("tends to", "for sugar and most salts") and do not claim a rate for a solid whose solubility falls (cerium(III)
+  sulfate): no source covers it. For "more", the counterexamples are from 8.3: NaCl barely changes, sodium sulfate falls
+  above 32.4 °C, cerium(III) sulfate falls, and gases dissolve less when warm.
+- **Stirring.** CK-12's mechanism: without stirring, "the water right at the surface of the solute becomes saturated";
+  stirring brings fresh solvent. An unstirred solid still dissolves, only more slowly. Do not say stirring adds energy
+  or heat.
+- **Sugar's solubility.** `SUCROSE` (Herzfeld, NBS Circular 440): 179.2 g per 100 g of water at 0 °C, 203.9 at 20,
+  487.2 at 100. Iced tea is near 0 °C only if it holds ice; state the temperature of every sample.
+- **The model drink.** 5 g of sugar per 100 g of water (`TEA`) is the model's amount. Do not call it a recipe, and do
+  not convert it to cups or gallons: "a cup of sugar is about 200 g" is unconfirmed (blueprint section 14). Do not
+  give real times ("in seconds", "minutes later"); CK-12 says only that tea "usually has to be stirred for a while".
 
-**Saturation.**
-- **Saturation is a dynamic balance.** Dissolving does not stop: particles leave and join the crystal at equal
-  rates. The glossary-3 entry "saturated solution" says added solid "stays undissolved"; reword it to "no more
-  dissolves overall" (it follows OpenStax and is not copied from an earlier unit, so it may be edited). "precipitate"
-  and "evaporation" are copied word for word from Units 6 and 1, so leave them.
-- **"A crystal left in a saturated solution changes shape while its mass holds steady."** The blueprint says this,
-  but r83 gives no source for it. Find a source and add it to r83, or drop the claim.
-- **Crystallize, not precipitate.** Crystals that form on cooling crystallize. Keep "precipitate" for the solid that
-  forms when two solutions are mixed (8.5), as the copied Unit 6 definition says.
-- **A point above the curve** is either a supersaturated solution with no solid, or a saturated solution with the
-  extra solid lying undissolved. Do not call every point above the curve supersaturated.
-- **The mass that crystallizes.** Use `crystallize()` only for salts that crystallize without water: KNO₃, NaNO₃,
-  KCl, NaCl, NH₄Cl, KClO₃, K₂Cr₂O₇ and Pb(NO₃)₂. Sodium sulfate (below 32.4 °C), sodium acetate (below about 58 °C)
-  and copper sulfate crystallize as hydrates, which take water out of the solution with them, so the simple
-  difference is wrong for them. Scale to the water in the problem: 50 g of water gives half.
-- **Not all solids dissolve more when warm.** NaCl barely changes (35.6 to 39.0 g). Sodium sulfate peaks and then
-  falls. Cerium(III) sulfate falls.
-- **Safety.** K₂Cr₂O₇ (toxic, a carcinogen), Pb(NO₃)₂ (toxic) and KClO₃ (a strong oxidizer) appear as data only,
-  never in a student activity. KNO₃ is an oxidizer too: if a lab with it is suggested, name goggles and keep it away
-  from heat sources and fuels.
+**The model and its traces.**
+- **State the model on the page and in the chart.** The rate grows with the exposed area, with stirring and with
+  temperature, and falls to zero as the solution nears saturation (CK-12's saturated layer at the surface; the
+  balance of 8.3). Label every trace "simulation", give its time axis no real unit, and say the page gives no measured
+  times.
+- **A trace stops for one of two reasons.** The solid ran out (the final amount equals the amount added, below the
+  solubility) or the solution became saturated (the final amount equals the solubility and solid is left). Every
+  mission sample must make the reason decidable from numbers on the screen.
+- **Same end, different times.** Glasses that differ only in stirring or grain size end at the same amount. Glasses at
+  different temperatures with 5 g each also end at the same amount, because 5 g is far below the solubility at every
+  temperature shown; say that this is why, so students do not conclude that temperature never changes the amount.
+- **The jar above the solubility** levels off at the solubility at its temperature, read from `SUCROSE`, with solid
+  left. At 20 °C that is 203.9 g per 100 g of water. If warmed, more dissolves (the amount changes), unlike stirring.
+- **Dissolving sugar in a model this concentrated takes long in reality** and makes a syrup. Do not attach real times.
 
-**The hand warmer.**
-- **The pouch stays sealed.** The teacher resets it in boiling water (a burn hazard: tongs, no students at the
-  pot). It is never opened, cut or tasted.
-- **Melting.** The UW figures (melting begins at 58 °C, all dissolved at 79 °C) are for pure sodium acetate
-  trihydrate, and a pouch's mix may differ. That is why it is reset in boiling water. Do not give the pouch's exact
-  contents.
-- **Temperature.** The pouch's 51.8 °C after one minute and 54.8 °C at most come from one tested pouch (Alp and
-  Balköse, 2024). Do not claim a pouch reaches 58 °C. If you explain why it stays below, keep to this: crystallizing
-  releases heat until the mix nears its melting point, while the pouch loses heat to the air.
-- **The UW wording.** The cooled solution is "supersaturated with respect to sodium acetate trihydrate". Keep to that.
+**Surface area.**
+- **Cutting a cube of edge E into cubes of edge e** gives (E/e)³ cubes and a total area 6E²·(E/e), that is 6E³/e. A
+  1 cm cube cut into 1 mm cubes: 1,000 cubes, 6 cm² to 60 cm², ten times. The volume and the mass stay the same.
+- **Slips:** the area of one small cube (0.06 cm²); the original area (6 cm²); multiplying by the number of cubes
+  without using the small cube's area (6 × 1,000 = 6,000 cm²); the factor n³ for the area instead of n; mixing mm and
+  cm (60 × 100). Work each out as arithmetic before choosing its `SLIP` kind (item 43); add kinds to `soln.js` with
+  tests if none fits.
+- **Units.** Areas in cm² or mm²; 1 cm² = 100 mm². Do not mix them in one answer.
+- **A crushed tablet** is not cubes. Model it as identical cubes and say so: real grains are irregular, so the real area
+  differs. A tablet that is not a cube needs `6V/e` (the volume in cubes of edge e), not `cubeArea`.
+- **Faster, not more.** A larger area raises the rate; the amount that can dissolve is the same (CK-12).
 
-**Gases.**
-- **Oxygen values** are for fresh water in contact with air at 760 mm Hg (sea-level pressure). A pond a few hundred
-  meters up holds a few percent less. Say "at sea-level pressure", or "at 1 atm".
-- **TCEQ criteria** are set for Texas surface waters such as rivers, lakes and bays. r83 does not establish whether
-  they apply to a private stock pond, so use them as a benchmark ("the levels Texas sets to protect fish in its
-  rivers and lakes"), never as a rule the pond breaks. They are a 24-hour mean and a minimum. Quote the footnotes exactly if you use them, and do not paraphrase
-  the eight-hour rule.
-- **ppm and mg/L.** AgriLife writes ppm. In fresh water 1 ppm is about 1 mg/L. Say so once, and then use mg/L.
-- **Why fish die at dawn.** Several causes act together: warm water holds less oxygen, fish need more oxygen when
-  warm, and at night algae and plants respire without photosynthesis. Cloudy, still days make it worse (AgriLife,
-  TPWD). Do not blame solubility alone.
-- **The pond simulation.** State its model (photosynthesis by day, respiration day and night) and label it a
-  simulation on the chart, not data. Real ponds can exceed the 1 atm saturation value in the afternoon. If the model
-  does, explain it with a source; if it caps at saturation, say the model is simplified.
-- **Carbon dioxide values** (3.31, 1.74 and 1.07 g/kg) are under 1 atm of pure CO₂ gas. Air is about 0.04% CO₂, so
-  water open to air holds roughly 1/2,400 as much. Do not use these values for an open glass of water.
-- **Bubbles.** The small bubbles that form well below boiling are dissolved air coming out of solution. The large
-  bubbles at a full boil are water vapor. Do not tell students that boiling bubbles are not steam.
-- **Gas units.** Gases are in mg/L or g/kg and solids in g per 100 g of water. Never put both on one axis.
+**The fair test.**
+- **Use Unit 1's terms word for word:** independent, dependent and controlled variables, and a fair test. Repeated
+  trials show the precision (Unit 1, 1.6).
+- **One flaw per mission case,** and only one: two factors changed at once; different masses; one trial only; the
+  wrong measurement (for example, the mass left after a fixed time read as the solubility, or the final amount used to
+  compare rates). Read each case's plan for a second, unintended flaw.
+- **The dependent variable for a rate** is the time to dissolve completely, or the mass dissolved after a fixed time.
+  Either is fair if it is the same in every trial.
+
+**Safety and scope.**
+- **Nothing is tasted.** The tea is a kitchen example; the classroom test uses sugar or salt in water, in labeled lab
+  glassware, never drunk. Hot water: a burn hazard; name it where hot water is used.
+- **Physical process only.** Rates of reaction are not taught (blueprint section 2, Boundaries). Heat of dissolving is
+  Unit 10.
+- **No pressure,** no Henry's law: gases appear only as the 8.3 reminder that warm water holds less of them.
 
 ## 6. What went wrong in 8.1, and how to prevent it
 
@@ -354,24 +346,24 @@ Lesson 8.3 was reviewed by two independent reviewers (science and sources; items
 Not fixed, needs a decision: a mission's number task is always labelled "Calculate · SEP 2(C)", also for curve readings.
 The label is hard-coded in `modules/js/missions.tpl.js`, which Units 1 to 7 use.
 
-## 7. Checks before you report 8.3 as done
+## 7. Checks before you report 8.4 as done
 
 Run all of these from the repository root. Fetch the branch first.
 
 ```
 python3 tools/pages-kit/kit.py build 8
-node tools/pages-kit/qa.js unit8/reading-8-3.html unit8/missions-8-3.html   # items, sims mount, blanks, overflow at 3 widths, both themes
-node tools/pages-kit/qa/slips.js unit8/reading-8-3.html unit8/missions-8-3.html
-node tools/pages-kit/qa/items.js tools/pages-kit/src/unit8/lessons/83      # key longest AND key shortest: keep both near chance
-node tools/pages-kit/qa/sims.js unit8/reading-8-3.html /tmp/qa-sims        # then LOOK at every shot
-node tools/pages-kit/qa/frame3d.js unit8/reading-8-3.html "<expression for each 3D model or scene>"
+node tools/pages-kit/qa.js unit8/reading-8-4.html unit8/missions-8-4.html   # items, sims mount, blanks, overflow at 3 widths, both themes
+node tools/pages-kit/qa/slips.js unit8/reading-8-4.html unit8/missions-8-4.html
+node tools/pages-kit/qa/items.js tools/pages-kit/src/unit8/lessons/84      # key longest AND key shortest: keep both near chance
+node tools/pages-kit/qa/sims.js unit8/reading-8-4.html /tmp/qa-sims        # then LOOK at every shot
+node tools/pages-kit/qa/frame3d.js unit8/reading-8-4.html "<expression for each 3D model or scene>"
 python3 tools/pages-kit/kit.py check                                        # must stay 74 of 74; then git checkout -- tools/pages-kit/registry.json
 node --test tools/pages-kit/tests/*.test.js
-grep -rn "—" tools/pages-kit/src/unit8/lessons/83 unit8/*-8-3.html          # must print nothing
+grep -rn "—" tools/pages-kit/src/unit8/lessons/84 unit8/*-8-4.html          # must print nothing
 ```
 
 If you change `soln.js`, `common.js` or a glossary, every Unit 8 page inlines them: rebuild, and rerun `qa.js` and
-`slips.js` on the 8.1 and 8.2 pages too.
+`slips.js` on the 8.1 to 8.3 pages too.
 
 Then do the following by hand:
 - Look at the screenshots at 1400 and 1000 px in both themes, and at 390 px in Scroll mode.
@@ -379,8 +371,8 @@ Then do the following by hand:
 - Recompute every number in the reading, items and missions from `common.js` or a test, not by hand.
 - Run the independent review (section 6, item 30) and fix what it finds.
 - Commit, push, and report to the user in plain language: what is new, what you checked, and what needs their decision.
-- Add any new kinds of problems to section 6 of this file, as items 43 onward.
-- Ask before starting 8.4.
+- Add any new kinds of problems to section 6 of this file, as items 54 onward.
+- Ask before starting 8.5.
 
 ## 8. How the existing pieces behave
 
