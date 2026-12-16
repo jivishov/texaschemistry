@@ -42,7 +42,7 @@ needs is in this file and the repository.
 | 5. Unit hub page, course-home tile, final checks | Later. The user will make the 8 hub images with Codex from `src/unit8/image-prompts.md`. If they are not ready by then, draw simple tiles. |
 | 6. Case file, "Scale at the desalination plant" | Optional, last. Until it exists the missions pages keep `noCaseTab:true`. |
 
-**Not linked yet.** The pages `unit8/reading-8-1.html` to `reading-8-5.html` and `missions-8-1.html` to `missions-8-5.html`
+**Not linked yet.** The pages `unit8/reading-8-1.html` to `reading-8-4.html` and `missions-8-1.html` to `missions-8-4.html`
 exist, but nothing links to them.
 The Unit 8 tile on `index.html` stays "planned" until step 5.
 
