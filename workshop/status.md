@@ -1,10 +1,12 @@
-turn: orchestrator
+turn: teacher
 step: 00
-waiting_for: the lesson sheet `lessons/6-4.md` and the plan `plan/6-4.md` (orchestrator), then the teacher's confirmation of the plan.
+waiting_for: the teacher's confirmation of `plan/6-4.md` revision 1 and its judgment calls 1 to 17 (section 6), or remarks.
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-16, session 01QHCxij, setup:** workshop unit 6, lesson 6.4 (in-session, lean; base `main` ddb112b; branch `claude/pensive-rubin-gllpcq`, ASSIGNMENT judgment call 1). Step 00a is done: ASSIGNMENT.md written, the 6.2 workshop's briefs, reports, reviews and plan removed (kept in the history at ddb112b), the nine registered decks rebuild byte-identical. To continue: write `lessons/6-4.md` and `plan/6-4.md` (ORCHESTRATOR step 00b), send the plan to the teacher, wait for confirmation. The rejected deck `unit6/slides-6-4.html` (md5 ee60ae002384949241335d42ad06362d, 933,798 bytes) is never opened; the build step moves it to `unit6/old-slides/`.
+**Current, 2026-12-16, session 01QHCxij, plan sent:** the teacher answered the mole question with "Unit 5 comes first" (log). `lessons/6-4.md` and `plan/6-4.md` revision 1 are written and sent. To continue: on "confirm", write brief 01 (`workshop/briefs/01-deck-6-4.md`) from the plan's sections 4, 5, 9, 10 and 11 and the template, then spawn the implementer in session (Opus 5.5, extra-high effort) with the brief text and the file paths. On remarks: fold them in as revision 2 and send the plan again.
+
+**Before, 2026-12-16, session 01QHCxij, setup:** workshop unit 6, lesson 6.4 (in-session, lean; base `main` ddb112b; branch `claude/pensive-rubin-gllpcq`, ASSIGNMENT judgment call 1). Step 00a is done: ASSIGNMENT.md written, the 6.2 workshop's briefs, reports, reviews and plan removed (kept in the history at ddb112b), the nine registered decks rebuild byte-identical. To continue: write `lessons/6-4.md` and `plan/6-4.md` (ORCHESTRATOR step 00b), send the plan to the teacher, wait for confirmation. The rejected deck `unit6/slides-6-4.html` (md5 ee60ae002384949241335d42ad06362d, 933,798 bytes) is never opened; the build step moves it to `unit6/old-slides/`.
 
 ### Reference md5s (must stay)
 
