@@ -349,8 +349,12 @@ const gallon=st=>['gallon',st,m=>{const W=GSW[st],bad=[],K=GALL.kg;
   if(!['0','2','4','6','8','10','12 kg'].every(t=>has(m,t)))bad.push('axis');
   const f=m.facts||{};(f.bars||[]).forEach(b=>{if(Math.abs(b.px-b.value*f.kx)>1)bad.push(b.f+' bar '+b.px+' px, '+b.value+' kg × '+f.kx)});
   if(f.epa&&Math.abs(f.epa.px-GAL.epaG/1000*f.kx)>1)bad.push('EPA bar '+f.epa.px);
+  /* EPA's bar only on epa, x3, vsepa and s18/ask (none on o2 and prod, review 01 F3); laid out, its dashed bottom edge 12 px or more above
+     the axis ticks (review 01 F4) */
+  if(!!m.epa!==!!W.epa)bad.push('EPA bar in meta '+m.epa);const B=f.box||{};if(!!B.epa!==!!(W.epa&&m.facts))bad.push('EPA bar laid out '+!!B.epa);
+  if(B.epa&&!(B.ticks&&B.ticks.y0-B.epa.y1>=12))bad.push('EPA bar '+(B.ticks?B.ticks.y0-B.epa.y1:'?')+' px above the ticks');
   if(!!W.subject!==!!m.subject)bad.push('subject '+m.subject);if(!(m.minShape>=60))bad.push('bar height '+m.minShape);
-  return [`gallon ${st}: ${W.R.concat(W.P).map(f=>U(f)+' '+K[f]+' kg').join(', ')||'no bar'} from ${GALL.g} g (3.785 L × 1000 mL/L × 0.703 g/mL = ${GALL.raw.toFixed(3)} g)${W.tot?'; totals '+W.tot.map(k=>K[k]).join(' = '):''}${W.epa?'; '+EPA_LAB:''}${W.x3?'; '+GALL.timesShown+' ('+GALL.times.toFixed(2)+')':''}${W.gap?'; '+GALL.gapShown+' ('+GALL.gap.toFixed(2)+'%)':''}; bars to scale; the caption${m.nb?'; no badge (check frame)':'; the badge'}${W.subject?'; no answer shown':''}`,!bad.length,bad]}];
+  return [`gallon ${st}: ${W.R.concat(W.P).map(f=>U(f)+' '+K[f]+' kg').join(', ')||'no bar'} from ${GALL.g} g (3.785 L × 1000 mL/L × 0.703 g/mL = ${GALL.raw.toFixed(3)} g)${W.tot?'; totals '+W.tot.map(k=>K[k]).join(' = '):''}${W.epa?'; '+EPA_LAB+(m.facts&&m.facts.box&&m.facts.box.epa?' ('+(m.facts.box.ticks.y0-m.facts.box.epa.y1)+' px above the ticks)':''):'; no EPA bar'}${W.x3?'; '+GALL.timesShown+' ('+GALL.times.toFixed(2)+')':''}${W.gap?'; '+GALL.gapShown+' ('+GALL.gap.toFixed(2)+'%)':''}; bars to scale; the caption${m.nb?'; no badge (check frame)':'; the badge'}${W.subject?'; no answer shown':''}`,!bad.length,bad]}];
 
 /* rxnScenes: 6.2's methane scene and the molecule row */
 const MCOUNT=(()=>{const E=eqParse(RX.methane.eq),s=T=>T.reduce((a,t)=>a+t.c,0);return {l:s(E.L),r:s(E.R)}})();

@@ -16,12 +16,12 @@ module.exports=(rec,{has,cnt})=>{
   const COVER=[[3,5,'prompt','s03-dq'],[3,6,'prompt','s03-dq'],[7,0,'rule','s07-rc'],[8,9,'check','s08-check'],[8,10,'check','s08-check'],[10,0,'rule','s10-rc'],
     [11,7,'check','s11-check'],[11,8,'check','s11-check'],[12,0,'rule','s12-rc'],[12,7,'check','s12-check'],[15,6,'check','s15-check'],[16,0,'card','s16-c0'],[16,1,'prompt','s16-pr']];
   /* the captions under a picture: one per frame that shows its band (slide 6 frame 0's short caption excepted); explicit frame lists */
-  const CAP={6:[1,2,3,4,6,7,8],7:[1,2,3,4],8:[0,1,2,3,4,5],9:[0,1],10:[1,2,3,4,5,6],11:[0,1,2,3,4],12:[1,2,3,4,5,6],15:[0,1,2,3],16:[2,4],17:[0,1,2,3,4],18:[0,1,2]};
+  const CAP={6:[1,2,3,4,6,7,8],7:[1,2,3,4],8:[0,1,2,3,4,5],9:[0,1],10:[1,2,3,4,5,6,7],11:[0,1,2,3,4],12:[1,2,3,4,5,6],15:[0,1,2,3],16:[2,4],17:[0,1,2,3,4],18:[0,1,2]};
   const RULES={6:[[5],'s06-rule'],7:[[0],'s07-rc'],8:[[7,8],'s08-rule'],10:[[0],'s10-rc'],11:[[5,6],'s11-rule'],12:[[0],'s12-rc'],17:[[5],'s17-rule'],18:[[3,4],'s18-rule']};
-  /* the gallon: [slide, frames, rows shown, EPA bar shown] (slide 3: fuel, epa, x3; slide 17: fuel, o2, prod, rule, s17/ask, prod;
-     slide 18: vsepa and s18/ask with the products row and EPA's bar) */
-  const GAL=[[3,[0,1],['the reactants row'],0],[3,[2,3,4],['the reactants row'],1],[17,[0,1],['the reactants row'],0],[17,[3],['the reactants row'],1],
-    [17,[4],['the reactants row','the products row'],1],[17,[5,6,7],['the reactants row','the products row'],0],[18,rg(0,6),['the products row'],1]];
+  /* the gallon: [slide, frames, rows shown, EPA bar shown] (slide 3: fuel, epa, x3; slide 17: fuel, o2, prod, rule, s17/ask, prod, with no
+     EPA bar (review 01 F3); slide 18: vsepa and s18/ask with the products row and EPA's bar) */
+  const GAL=[[3,[0,1],['the reactants row'],0],[3,[2,3,4],['the reactants row'],1],[17,[0,1],['the reactants row'],0],[17,[3],['the reactants row'],0],
+    [17,[4],['the reactants row','the products row'],0],[17,[5,6,7],['the reactants row','the products row'],0],[18,rg(0,6),['the products row'],1]];
   const STN=(s,f,L,id)=>all(s,[f],['the map','the setup line',...L],id);
   return [
   [`every animation host is a unit with fill 0.6 or more on every frame that shows it (${Object.keys(H).length} slides, ${nHF} host-frames, the second hosts of slides 11 and 17 included)`,

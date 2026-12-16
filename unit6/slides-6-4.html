@@ -1902,15 +1902,20 @@ D.sim('snacks',function(host){
       different fuel. Under the axis the --muted caption; the gallon badge on every stage (not on a check frame and its answer frame:
       host class nb). In a wide room the row names stand left of the rows; in the side column's room each row has a line above it with
       its name and its total, the "=" mark stands right of the dashed line, and only the rows of the stage's slide are laid out (slide
-      17: reactants and products, EPA's dim bar left out; slide 18: products and EPA). Every number from 2661 g and the molar masses (V.gal,
+      17: reactants and products; slide 18: products and EPA). EPA's bar is not drawn on o2 and prod in any room (review 01 F3). Its
+      bottom edge, dashes included, ends EGAP - 7.5 px (14.5 px, 12 or more) above the tops of the axis ticks (review 01 F4); facts.box
+      reports the laid-out boxes. Every number from 2661 g and the molar masses (V.gal,
       V.kg); kg to two decimals, EPA's 8.887 as printed. Each stage fades in its new bars over 700 ms.
    stages: fuel, epa, x3, o2, prod, s17/ask, vsepa, s18/ask */
+/* the space under EPA's row before the axis (review 01 F4: was 10, the dashed edge 2.5 px above the tick tops) */
+const EGAP=22; /* the launch room (slide 3, 474 px high) pays for it from the gaps between the rows: R to P and P to EPA 15 (were 20), the
+   x3 bracket 21.5 px clear of the fuel bar and of EPA's bar (was 26.5); the other rooms have the height */
 const GS={
   'fuel':{R:['C8H18'],note:'one gallon of octane'},
   'epa':{R:['C8H18'],epa:1},
   'x3':{R:['C8H18'],epa:1,x3:1},
-  'o2':{R:['C8H18','O2'],tot:1,epa:.35},
-  'prod':{R:['C8H18','O2'],P:['CO2','H2O'],tot:1,eq:1,epa:.35},
+  'o2':{R:['C8H18','O2'],tot:1},
+  'prod':{R:['C8H18','O2'],P:['CO2','H2O'],tot:1,eq:1},
   's17/ask':{R:['C8H18'],P:['CO2'],subject:1},
   'vsepa':{P:['CO2'],epa:1,gap:1},
   's18/ask':{P:['CO2'],epa:1,subject:1}};
@@ -1926,14 +1931,14 @@ D.sim('gallon',function(host){
     const BH=92,lab1=36,showB=!nb(),bL=tagLines(g,GALB,R.W),bB=tagBox(g,bL),capL=wrapLab(g,GALCAP,R.W);
     const leftW=wide?Math.max(lineW(g,'Reactants',40),lineW(g,'Products',40))+28:Math.ceil(lineW(g,'0',36)/2)+2,totW=wide?lineW(g,'11.98 kg',40)+40:0;
     const ax0=R.x0+leftW,ax1=wide?R.x1-totW:R.x1-64,kx=(ax1-ax0)/12,X=v=>ax0+v*kx;
-    const launch=R.H<500,laneH=wide?0:44,rowGap=wide?(launch?20:44):28,zoneH=launch?64:BH;
+    const launch=R.H<500,laneH=wide?0:44,rowGap=wide?(launch?15:44):28,zoneH=launch?64:BH;
     const capH=36+(capL.length-1)*42,axisH=58;
-    const use=wide?{R:1,P:1,E:1}:(C.R?{R:1,P:1}:{P:1,E:1});
+    const use=wide&&launch?{R:1,P:1,E:1}:(C.R?{R:1,P:1}:{P:1,E:1}); /* slide 17's stages (with reactants) lay out no EPA row outside the launch room (review 01 F3) */
     let y=R.y0;const rows={};
     if(showB){rows.badge=y;y+=bB.h+(launch?12:18)}
     if(use.R){rows.R=y+laneH;y+=laneH+BH+rowGap}
-    rows.P=y+laneH;y+=laneH+(launch?zoneH:BH)+(wide?20:28);
-    if(use.E){rows.E=y+laneH;y+=laneH+BH+10}else y+=-18;
+    rows.P=y+laneH;y+=laneH+(launch?zoneH:BH)+(wide?(launch?15:20):28);
+    if(use.E){rows.E=y+laneH;y+=laneH+BH+EGAP}else y+=wide?2:-18;
     rows.axis=y;y+=axisH+8;rows.cap=y;y+=capH;
     const Htot=y-R.y0,dy=Math.max(0,(R.H-Htot)/2);Object.keys(rows).forEach(k=>rows[k]+=dy);
     facts.fits=Htot<=R.H+.5;facts.H=Math.round(Htot);facts.wide=wide;facts.kx=Math.round(kx*100)/100;
@@ -1944,6 +1949,7 @@ D.sim('gallon',function(host){
     const xr12=Math.min(R.x1,X(12)+lineW(g,'12 kg',36)-lineW(g,'12',36)/2);
     P('axis',{x0:ax0,y0:rows.axis,x1:Math.max(ax1,xr12),y1:rows.axis+axisH},()=>{g.line(ax0,rows.axis+4,X(12),rows.axis+4,ink,3);
       for(let v=0;v<=12;v+=2){g.line(X(v),rows.axis-6,X(v),rows.axis+14,ink,3);if(v===12)line(g,'12 kg',xr12,rows.axis+38,36,ink,{align:'right'});else line(g,String(v),X(v),rows.axis+38,36,ink,{align:'center'})}},'the kg axis');
+    facts.box={ticks:{y0:rows.axis-6,y1:rows.axis+14}};
     P('cap',{x0:R.x0,y0:rows.cap,x1:R.x1,y1:rows.cap+capH},()=>capL.forEach((t,i)=>lab(g,t,R.x0+R.W/2,rows.cap+18+i*42,{align:'center'})),'the caption');facts.caption=GALCAP;
     /* the row names */
     const rowName=(k,t)=>{if(wide)P('rn'+k,{x0:R.x0,y0:rows[k]+BH/2-20,x1:R.x0+lineW(g,t,40),y1:rows[k]+BH/2+20},()=>line(g,t,R.x0,rows[k]+BH/2,40,ink,{align:'left'}),null);
@@ -1957,7 +1963,7 @@ D.sim('gallon',function(host){
         const c=ink;if(fit1)line(g,one,x0+w/2,yy+BH/2,36,c,{align:'center'});else{line(g,t1,x0+w/2,yy+BH/2-25,36,c,{align:'center'});line(g,t2,x0+w/2,yy+BH/2+25,36,c,{align:'center'})}}),
         f+' '+t2);
       facts.bars.push({row:k,f,kg:V.kg[f],value:v,px:Math.round(w*10)/10,fitsInside:fit1||fit2});return x0+w};
-    if(C.R){let x=ax0;C.R.forEach(f=>x=bar('R',f,x,rows.R))}
+    if(C.R){let x=ax0;C.R.forEach(f=>x=bar('R',f,x,rows.R));facts.box.fuel={y0:rows.R-1.5,y1:rows.R+BH+1.5}}
     if(C.P){let x=ax0;C.P.forEach(f=>x=bar('P',f,x,rows.P))}
     /* "one gallon of octane" beside the fuel bar */
     if(C.note){const x=X(GKG.C8H18)+20;P('note',{x0:x,y0:rows.R+BH/2-18,x1:x+lineW(g,C.note,36),y1:rows.R+BH/2+18},()=>lab(g,C.note,x,rows.R+BH/2),'one gallon of octane');facts.note=C.note}
@@ -1973,11 +1979,11 @@ D.sim('gallon',function(host){
     if(C.epa&&use.E){const w=GKG.EPA*kx,yy=rows.E,t='EPA, gasoline: '+V.kg.EPA+' kg CO2',one=lineW(g,t,36)+24<=w,L=one?[t]:['EPA, gasoline:',V.kg.EPA+' kg CO2'];
       P('epa',{x0:ax0,y0:yy,x1:ax0+w,y1:yy+BH},()=>fade(g,C.epa,()=>{const c=g.ctx;c.save();c.setLineDash([12,8]);c.beginPath();c.roundRect(ax0,yy,w,BH,10);c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.restore();
         g.rrect(ax0,yy,w,BH,10,null,null);st.add(BH);L.forEach((q,i)=>line(g,q,ax0+w/2,yy+BH/2+(L.length===2?(i?20:-24):0),36,ink,{align:'center'}))}),'EPA, gasoline: '+V.kg.EPA+' kg CO₂');
-      facts.epa={kg:V.kg.EPA,px:Math.round(w*10)/10,dim:C.epa<1}}
+      facts.epa={kg:V.kg.EPA,px:Math.round(w*10)/10};facts.box.epa={x0:ax0-1.5,y0:yy-1.5,x1:ax0+w+1.5,y1:yy+BH+1.5}}
     /* three lengths of the fuel bar over EPA's bar: a bracket with a tick at each length, "about 3 times" */
     if(C.x3){const yy=rows.P+(launch?zoneH:BH)-14,L1=GKG.C8H18*kx,t='about '+Math.round(+V.times)+' times',x=ax0+3*L1+20;
       P('x3',{x0:ax0,y0:yy-36,x1:x+lineW(g,t,36),y1:yy+4},()=>{for(let i=0;i<=3;i++)g.line(ax0+i*L1,yy-22,ax0+i*L1,yy+2,ink,3);g.line(ax0,yy,ax0+3*L1,yy,ink,3);
-        for(let i=0;i<3;i++)line(g,'×'+(i+1),ax0+(i+.5)*L1,yy-24,36,mu,{align:'center'});line(g,t,x,yy-12,36,ink,{align:'left'})},'about 3 times');facts.x3={lengths:3,times:V.times,shown:t}}
+        for(let i=0;i<3;i++)line(g,'×'+(i+1),ax0+(i+.5)*L1,yy-24,36,mu,{align:'center'});line(g,t,x,yy-12,36,ink,{align:'left'})},'about 3 times');facts.x3={lengths:3,times:V.times,shown:t};facts.box.x3={x0:ax0,y0:yy-42,x1:x+lineW(g,t,36),y1:yy+6}}
     /* the gap between the model's CO2 bar and EPA's bar (vsepa): a bracket under the CO2 bar's end, "about 8% lower" */
     if(C.gap){const xa=X(GKG.CO2),xb=X(GKG.EPA),t=V.gapShown,w=lineW(g,t,36),yy=rows.E-6;let lx=xb+18,ly=rows.E+BH/2;
       if(lx+w>R.x1){lx=Math.max(R.x0,xa-16-w);ly=rows.E-laneH+16}
@@ -2624,7 +2630,7 @@ D.sim('stoichMap',function(host){
     <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
     <div class="srow"><p class="sbadge" id="s08-bdc" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Fuels burn only in a lab burner or a teacher demonstration.</p></div></div>
     <div class="sidecol col acc" id="s08-side">
-      <div class="card" id="s08-c1" data-label="octane"><p class="tag">Octane</p><p>Octane: 2 + 25 = 27&nbsp;mol in. 16 + 18 = 34&nbsp;mol out.</p></div>
+      <div class="card" id="s08-c1" data-label="octane"><p class="tag">Methane and octane</p><p>Methane: 3 molecules in, 3 out.</p><p>Octane:&nbsp;2&nbsp;+&nbsp;25&nbsp;=&nbsp;27&nbsp;mol&nbsp;in, 16&nbsp;+&nbsp;18&nbsp;=&nbsp;34&nbsp;mol&nbsp;out.</p></div>
       <div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">What a balanced equation conserves</p><p>Always the same: the atoms of each element, so the total mass.</p><p>Can change: the number of molecules, so the number of moles.</p></div>
       <div class="card" id="s08-c2" data-label="name both"><p class="tag">Name both</p><p>So name both substances in every mole ratio. "Moles in" and "moles out" do not make a ratio.</p></div>
     </div>
@@ -2643,7 +2649,7 @@ D.sim('stoichMap',function(host){
     {show:"s08-p3",hide:"s08-p2",stage:"s08-sim:methane/move",t:0.25,note:"The C and H atoms move to O atoms."},
     {show:"s08-p4",hide:"s08-p3",stage:"s08-sim:methane/form",t:0.25,note:"Complete combustion: one CO₂ and two H₂O molecules. The tally: C 1 | 1, H 4 | 4, O 4 | 4. The prediction's answer: the atom count does not change."},
     {show:"s08-p5",hide:"s08-p4",stage:"s08-sim:methane/count",t:0.25,note:"Now count the molecules: 3 before (one CH₄, two O₂), 3 after (one CO₂, two H₂O). For methane the counts happen to match."},
-    {show:["s08-c1", "s08-rowc", "s08-side"],hide:"s08-row",t:0.25,note:"Octane: 2 + 25 = 27 mol in; 16 + 18 = 34 mol out. The number of moles changed. Slide 4's Q2: no, the number of moles can change."},
+    {show:["s08-c1", "s08-rowc", "s08-side"],hide:"s08-row",t:0.25,note:"Both counts side by side. Methane: 3 molecules in, 3 out; its counts happen to match. Octane: 2 + 25 = 27 mol in, 16 + 18 = 34 mol out; the number of moles changed. Slide 4's Q2: no, the number of moles can change."},
     {show:"s08-rule",t:0.75,note:"The reading's box: always the same, the atoms of each element, so the total mass; can change, the number of molecules, so the number of moles. Students copy it. Listen for \"balanced means equal moles\"."},
     {show:"s08-c2",t:0.25,note:"So name both substances in every mole ratio: \"moles in\" and \"moles out\" do not make a ratio. A ratio of moles in to moles out has no chemical meaning (the reading)."},
     {show:["s08-check", "s08-cq"],hide:["s08-sim", "s08-rowc", "s08-side"],t:1,note:"Hands up for A, B or C. The check stands alone: its subject is its options."},
@@ -2690,9 +2696,9 @@ D.sim('stoichMap',function(host){
       <p class="caprow" id="s10-p3" data-label="step 2">Step 2. Multiply by 16/2. Moles of octane cancel: 0.07003&nbsp;mol CO<sub>2</sub>.</p>
       <p class="caprow" id="s10-p4" data-label="step 3">Step 3. Multiply by 44.01&nbsp;g/mol: 3.08&nbsp;g CO<sub>2</sub>.</p>
       <p class="caprow" id="s10-p5" data-label="the check">Only g CO<sub>2</sub> is left. Oxygen from the air adds mass.</p>
+      <p class="caprow" id="s10-p6" data-label="dimensional analysis">Factors in one line let units cancel.<br>This is dimensional analysis, as in Unit 5.</p>
     </div></div>
     <div class="sidecol col acc" id="s10-side">
-      <div class="card" id="s10-c1" data-label="dimensional analysis"><p class="tag">Dimensional analysis</p><p>Factors in one line let units cancel. This is dimensional analysis, as in Unit 5.</p></div>
       <div class="card check" id="s10-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q">From grams of a reactant, what is the first step?</p>
@@ -2710,8 +2716,8 @@ D.sim('stoichMap',function(host){
     {show:"s10-p3",hide:"s10-p2",stage:"s10-sim:g1/s2",t:0.25,note:"Step 2. Multiply by the mole ratio 16/2: moles of octane cancel. 0.07003 mol CO₂, four significant figures in the middle."},
     {show:"s10-p4",hide:"s10-p3",stage:"s10-sim:g1/s3",t:0.25,note:"Step 3. Multiply by 44.01 g/mol: moles of CO₂ cancel. 3.08 g CO₂, rounded only at the end (3.082 g unrounded)."},
     {show:"s10-p5",hide:"s10-p4",stage:"s10-sim:g1/check",t:0.5,note:"The reading's check: only g CO₂ is left after cancelling (ringed). Each gram of octane makes about three grams of CO₂: oxygen from the air adds mass."},
-    {show:["s10-c1", "s10-side"],hide:"s10-row",t:0.5,note:"Factors in one line let units cancel: this is dimensional analysis, as in Unit 5."},
-    {show:"s10-check",hide:"s10-c1",stage:"s10-sim:g1/given",t:1,note:"Hands up for A, B or C. The map with the given only: 1.00 g of octane; no step on the picture."},
+    {show:"s10-p6",hide:"s10-p5",t:0.5,note:"Factors in one line let units cancel: this is dimensional analysis, as in Unit 5."},
+    {show:["s10-check", "s10-side"],hide:"s10-row",stage:"s10-sim:g1/given",t:1,note:"Hands up for A, B or C. The map with the given only: 1.00 g of octane; no step on the picture."},
     {show:"s10-ans",stage:"s10-sim:g1/s1",cls:{"s10-b": "right", "s10-check": "done"},cue:"slide 11: Why coefficients",t:0.5,note:"B is right: the mole ratio works only on moles, so divide by the reactant's molar mass first. A (multiply by the mole ratio): the ratio compares moles; change grams to moles first. C (multiply by the product's molar mass): that is the last step, after the mole ratio."}
   ]);</script>
 </section>
@@ -2927,13 +2933,13 @@ D.sim('stoichMap',function(host){
       </div>
     </div>
   </div>
-  <aside class="notes">The reading's §6.4.3 "Where the mass comes from": the gallon needs 23.30 mol × 25/2 = 291.2 mol O₂, 9318 g (9.32 kg); reactants 2.66 + 9.32 = 11.98 kg; products 8.20 kg CO₂ + 3.78 kg water = 11.98 kg (the water from slide 16's check). Mass is conserved; the CO₂ is mostly oxygen by mass, and that oxygen comes from the air. EPA says the same (the reading). The full cup of slide 2: the added grapes are the oxygen. The page's wrong numbers for 9318 g: 59.63 (the ratio upside down), 745.4 (no mole ratio), 33263 (grams by coefficients, 2661 × 12.5). Safety (the 6.4 reading's box): "This lesson has no lab work. Gasoline and octane are flammable, and their vapors catch fire easily. Here they appear in calculations only." The check is u64-r10; its stem is cut to its question (the word budget), as the picture shows the fuel, 2.66 kg, and the CO₂, 8.20 kg; the answer frame shows the full totals.</aside>
+  <aside class="notes">The reading's §6.4.3 "Where the mass comes from": the gallon needs 23.30 mol × 25/2 = 291.2 mol O₂, 9318 g (9.32 kg); reactants 2.66 + 9.32 = 11.98 kg; products 8.20 kg CO₂ + 3.78 kg water = 11.98 kg (the water from slide 16's check). Mass is conserved; the CO₂ is mostly oxygen by mass, and that oxygen comes from the air. EPA says the same (the reading). The last scale of slide 2: the added grapes are the oxygen. The page's wrong numbers for 9318 g: 59.63 (the ratio upside down), 745.4 (no mole ratio), 33263 (grams by coefficients, 2661 × 12.5). Safety (the 6.4 reading's box): "This lesson has no lab work. Gasoline and octane are flammable, and their vapors catch fire easily. Here they appear in calculations only." The check is u64-r10; its stem is cut to its question (the word budget), as the picture shows the fuel, 2.66 kg, and the CO₂, 8.20 kg; the answer frame shows the full totals.</aside>
   <script>Deck.frames('s17',[
     {show:["s17-p0", "s17-sim", "s17-row"],stage:"s17-sim:fuel",focus:"s17-sim",t:0.25,note:"Back to the gallon: 2.66 kg of octane, a model for gasoline. The badge: calculations only. Safety (the 6.4 reading's box): \"This lesson has no lab work. Gasoline and octane are flammable, and their vapors catch fire easily. Here they appear in calculations only.\""},
     {show:"s17-p1",hide:"s17-p0",t:0.5,note:"Prediction: the fuel is 2.66 kg. What else goes into the reaction? Students write one word. Listen for \"burning makes mass\"."},
     {show:["s17-p2", "s17-map"],hide:["s17-sim", "s17-p1"],stage:"s17-map:gal/o2",t:0.5,note:"Oxygen: 23.30 mol of octane × 25/2 = 291.2 mol O₂; × 32.00 g/mol = 9318 g, or 9.32 kg. The page catches 59.63 (upside down), 745.4 (no ratio) and 33263 (grams by coefficients)."},
     {show:["s17-p3", "s17-sim"],hide:["s17-map", "s17-p2"],stage:"s17-sim:o2",t:0.25,note:"Reactants: 2.66 kg of octane + 9.32 kg of oxygen = 11.98 kg. The prediction's answer: oxygen from the air."},
-    {show:"s17-p4",hide:"s17-p3",stage:"s17-sim:prod",t:0.25,note:"Products: 8.20 kg of CO₂ + 3.78 kg of water = 11.98 kg. Both sides total 11.98 kg: mass is conserved. Recall the full cup of slide 2: the grapes added mass."},
+    {show:"s17-p4",hide:"s17-p3",stage:"s17-sim:prod",t:0.25,note:"Products: 8.20 kg of CO₂ + 3.78 kg of water = 11.98 kg. Both sides total 11.98 kg: mass is conserved. Recall the last scale of slide 2: the grapes added mass."},
     {show:["s17-rule", "s17-side"],hide:"s17-row",t:1,note:"Students copy the rule card: the CO₂ is mostly oxygen by mass; that oxygen comes from the air. EPA says the same."},
     {show:"s17-check",hide:"s17-rule",stage:"s17-sim:s17/ask",cls:{"s17-sim": "nb"},t:1,note:"Hands up for A, B or C. Read the question aloud in full (the item bank's u64-r10): a gallon of octane, 2.66 kg, makes 8.20 kg of CO₂; where does the extra mass come from? The picture shows the fuel and the CO₂ only. The badge was shown earlier on the slide."},
     {show:"s17-ans",stage:"s17-sim:prod",cls:{"s17-c": "right", "s17-check": "done"},t:0.75,note:"C is right: oxygen from the air joins the carbon and hydrogen of the fuel. The gallon uses 9.32 kg of oxygen; both sides total 11.98 kg. A (burning creates new mass): mass is conserved in every reaction. B (gases have more mass): the state adds no mass; count the 9.32 kg of oxygen."}
@@ -2984,7 +2990,7 @@ D.sim('stoichMap',function(host){
         <li><span class="k">2.</span><span>Divide by the molar mass of what you know.</span></li>
         <li><span class="k">3.</span><span>Multiply by the mole ratio, known on the bottom.</span></li>
         <li><span class="k">4.</span><span>Multiply by the molar mass of what you want.</span></li>
-        <li><span class="k">5.</span><span>Check the units.</span></li></ol></div>
+        <li><span class="k">5.</span><span>Only wanted unit left?</span></li></ol></div>
       <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do: making ammonia</p><ol class="isteps">
         <li id="s19-i1" data-label="I do: question"><span class="nw eql">N<sub>2</sub> + 3H<sub>2</sub> →</span> <span class="nw eqr">2NH<sub>3</sub>.</span> What mass of NH<sub>3</sub> from 14.0&nbsp;g of N<sub>2</sub>?</li>
         <li id="s19-i2" data-label="I do: answer">14.0&nbsp;g&nbsp;÷&nbsp;28.01&nbsp;g/mol = 0.4998&nbsp;mol N<sub>2</sub>.</li>

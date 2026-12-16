@@ -68,6 +68,23 @@ const norm=s=>String(s||'').replace(/[\s ]+/g,' ').trim();
       ok(`${key}: labels 36 px or more (${v.minFont}), shapes 60 px or more (${m.minShape==null?'text only':m.minShape}), nothing cut, 12 px inside the panel (${v.panel.min}), ${v.units.length} zoom sub-unit(s), inside its room (${m.room})${m.scene&&m.scene.placed?', the methane scene at its '+m.scene.key+' key as the reading places it':''}`,!bad.length,bad)}}
   const COVERS=['s03 f5','s03 f6','s07 f0','s08 f9','s08 f10','s10 f0','s11 f7','s11 f8','s12 f0','s12 f7','s15 f6','s16 f0','s16 f1'];
   ok(`frames with an animation: ${frames} host-frames (each shown host on each frame); the frames of animation slides with every host hidden are the rule, prompt, starter and check covers (${covers.join(', ')})`,frames>=100&&eq(covers,COVERS),{frames,covers});
+  /* 1b. EPA's bar against the kg axis (review 01 F4, brief 01a item 4): on every frame that shows a gallon host, the laid-out boxes its
+     meta() reports (facts.box: EPA's bar with its dashes, the tops of the axis ticks, the x3 bracket, the fuel bar). EPA's bar is drawn
+     on exactly the stages epa, x3, vsepa and s18/ask (never o2 or prod: review 01 F3), in every room; its bottom edge, dashes included,
+     ends 12 px or more above the tick tops; the x3 bracket 12 px or more clear of the fuel bar and of EPA's bar */
+  const EPAST=['epa','x3','vsepa','s18/ask'],GAPS=[];
+  for(const x of FR)for(const v of x.hosts.filter(h=>h.shown&&h.sim==='gallon')){const f=(v.meta||{}).facts||{},B=f.box||{},want=EPAST.includes(v.stage);
+    const r={at:x.sid+' f'+x.f,stage:v.stage,room:v.meta.room,epa:!!B.epa,meta:!!v.meta.epa,clear:B.epa&&B.ticks?Math.round((B.ticks.y0-B.epa.y1)*10)/10:null,bad:[]};
+    if(B.x3){r.x3fuel=B.fuel?Math.round((B.x3.y0-B.fuel.y1)*10)/10:null;r.x3epa=B.epa?Math.round((B.epa.y0-B.x3.y1)*10)/10:null}
+    if(!B.ticks)r.bad.push('no laid-out boxes in meta()');
+    if(r.epa!==want||r.meta!==want)r.bad.push(want?'EPA\'s bar not laid out':'EPA\'s bar on '+v.stage);
+    if(r.epa&&!(r.clear>=12))r.bad.push('EPA\'s bar '+r.clear+' px above the ticks');
+    if(B.x3&&!(r.x3fuel>=12&&r.x3epa>=12))r.bad.push('x3 bracket '+r.x3fuel+' / '+r.x3epa+' px');
+    GAPS.push(r)}
+  const GW=GAPS.filter(r=>EPAST.includes(r.stage));
+  ok(`EPA's bar, dashes included, ends 12 px or more above the tops of the axis ticks on every frame that shows it (${GW.map(r=>r.at+' '+r.stage+' '+r.room+' '+r.clear+' px').join(', ')}); `+
+    `the x3 bracket clear of the fuel bar and of EPA's bar (${GAPS.filter(r=>r.x3fuel!=null).map(r=>r.at+' '+r.x3fuel+' / '+r.x3epa+' px').join(', ')}); no EPA bar on o2 or prod (${GAPS.filter(r=>/^(o2|prod)$/.test(r.stage)).map(r=>r.at+' '+r.stage+' '+r.room).join(', ')})`,
+    GAPS.length>=15&&GW.length>=10&&GAPS.every(r=>!r.bad.length),GAPS.filter(r=>r.bad.length).map(r=>r.at+' '+r.stage+' '+r.room+': '+r.bad.join('; ')));
   /* 2. the facts of section 4 at every placed instance (the first frame of each slide, host, stage and room) */
   const placed=Object.values(AT);
   for(const {x,v} of placed){const rows=F.STAGES.filter(([sim,st])=>sim===v.sim&&st===v.stage);rows.forEach(([,,fn])=>{const [n,pass,i]=fn(v.meta);ok(`slide ${x.s+1} frame ${x.f} (${v.id}, room ${v.meta.room||'-'}): ${n}`,pass,i)});
@@ -114,7 +131,7 @@ const norm=s=>String(s||'').replace(/[\s ]+/g,' ').trim();
     ['s06','16.0 mol',s3(1.00*16)==='16.0'],['s06','1.00 mol × 16 mol CO₂ / 2 mol C₈H₁₈',coefOf(OCT,'CO2')===16&&coefOf(OCT,'C8H18')===2],
     ['s07','0.500 mol × 25 mol O₂ / 2 mol C₈H₁₈ = 6.25 mol O₂.',mp(OCT,'C8H18','O2','0.500')==='6.25'],
     ['s07','More oxygen than octane: the coefficient of O₂ is larger.',coefOf(OCT,'O2')>coefOf(OCT,'C8H18')],
-    ['s08','Octane: 2 + 25 = 27 mol in. 16 + 18 = 34 mol out.',eq(F.coefs(OCT),[2,25,16,18])&&2+25===27&&16+18===34],
+    ['s08','Methane: 3 molecules in, 3 out.',F.MCOUNT.l===3&&F.MCOUNT.r===3],['s08','Octane: 2 + 25 = 27 mol in, 16 + 18 = 34 mol out.',eq(F.coefs(OCT),[2,25,16,18])&&2+25===27&&16+18===34],
     ['s08','Count the molecules: 3 before, 3 after.',F.MCOUNT.l===3&&F.MCOUNT.r===3],
     ['s09','How many mol of H₂O from 3.00 mol CH₄?',true],['s09','6.00 mol H₂O. The ratio is 2 mol H₂O / 1 mol CH₄.',mp(CH4E,'CH4','H2O','3.00')==='6.00'],
     ['s09','4.00 mol × 25 mol O₂ / 2 mol C₈H₁₈ = 50.0 mol.',mp(OCT,'C8H18','O2','4.00')==='50.0'],['s09','100. mol',s3(4.00*25)==='100'],['s09','0.320 mol',s3(4.00*2/25)==='0.320'],
@@ -272,8 +289,8 @@ const norm=s=>String(s||'').replace(/[\s ]+/g,' ').trim();
   ok('slide 14 warm-up: "Answer in your notebook."; the three questions and answers as plan section 5 prints them (question 1 split at the equation: the report\'s cut); the ratio\'s numbers the coefficients 18 and 2, octane on the bottom',
     T.s14p==='Answer in your notebook.'&&eq(T.s14q,['2C₈H₁₈ + 25O₂ → 16CO₂ + 18H₂O. Write the ratio from mol C₈H₁₈ to mol H₂O.','What is always the same in a balanced equation? What can change?','Name the three steps from grams of A to grams of B.'])
     &&eq(T.s14a,['18 mol H₂O / 2 mol C₈H₁₈','Atoms and mass stay. Molecules and moles can change.','Divide by the molar mass of A. Multiply by the mole ratio. Multiply by the molar mass of B.'])&&coefOf(OCT,'H2O')===18&&coefOf(OCT,'C8H18')===2,[T.s14p,T.s14q,T.s14a]);
-  ok('slide 19: the five steps (step 5 cut: "Check the units."), the I do (making ammonia, 17.0 g NH₃), the we do (water from octane, 1.42 g H₂O) as plan section 5 prints them',
-    eq(T.s19steps,['Write the balanced equation.','Divide by the molar mass of what you know.','Multiply by the mole ratio, known on the bottom.','Multiply by the molar mass of what you want.','Check the units.'])
+  ok('slide 19: the five steps (step 5: "Only wanted unit left?", the four-word form of the plan\'s "Check that only the wanted unit is left." within the 35-word budget), the I do (making ammonia, 17.0 g NH₃), the we do (water from octane, 1.42 g H₂O) as plan section 5 prints them',
+    eq(T.s19steps,['Write the balanced equation.','Divide by the molar mass of what you know.','Multiply by the mole ratio, known on the bottom.','Multiply by the molar mass of what you want.','Only wanted unit left?'])
     &&eq(T.s19i,['I do: making ammonia','N₂ + 3H₂ → 2NH₃. What mass of NH₃ from 14.0 g of N₂?','14.0 g ÷ 28.01 g/mol = 0.4998 mol N₂.','× 2/1, then × 17.03 g/mol = 17.0 g NH₃.'])
     &&eq(T.s19w,['We do: water from octane','2C₈H₁₈ + 25O₂ → 16CO₂ + 18H₂O. What mass of water forms from 1.00 g of octane?','0.008754 mol × 18/2 = 0.07879 mol; × 18.02 g/mol = 1.42 g H₂O.']),[T.s19steps,T.s19i,T.s19w]);
   ok('slide 19 you do: "One-line setups. Cross out the units that cancel."; the three rows and answers as plan section 5 prints them; row 2 and row 3 recomputed above',
@@ -412,7 +429,7 @@ const norm=s=>String(s||'').replace(/[\s ]+/g,' ').trim();
     Object.entries(TW).every(([sid,ss])=>eq(TMR.filter(x=>x.at.startsWith(sid+' ')).map(x=>x.s),ss))&&TMR.length===Object.values(TW).flat().length&&slots.every(Boolean)&&TMR.every(x=>x.t*60>=x.s-1e-9),TMR);
   ok('no ellipsis character in any student-facing text or feedback line, or on any canvas',!T.ell.length&&!canvasT.some(x=>/…/.test(x.t)),T.ell);
   ok('no console errors',!errors.length,errors);
-  L.save('chem64-deck.json',{lineHeights:LHB,supGaps:SPG,res,scenes:scenesAt.map(q=>({key:q.key,k:q.k,scale:q.scale})),floorExc:EXC,waters:WD,molarMasses:MMV,readingMM:MMD,readingPaths:PD,amounts:ARV,ratios:RV,equations:EQP,badges:BV,captions:CAPF,rest:RST,covers});
+  L.save('chem64-deck.json',{epaGaps:GAPS,lineHeights:LHB,supGaps:SPG,res,scenes:scenesAt.map(q=>({key:q.key,k:q.k,scale:q.scale})),floorExc:EXC,waters:WD,molarMasses:MMV,readingMM:MMD,readingPaths:PD,amounts:ARV,ratios:RV,equations:EQP,badges:BV,captions:CAPF,rest:RST,covers});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem64 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();

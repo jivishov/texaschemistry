@@ -334,12 +334,14 @@ S.append(slide('s07','t-concept wide','Which way up?','Mole ratios','Reading §6
   dict(hide='s07-c1',show='s07-check',stage='s07-sim:nh3/eq',note='Hands up for A, B or C. The ammonia equation alone, N₂ + 3H₂ → 2NH₃; no ratio on the picture.'),
   dict(show='s07-ans',stage='s07-sim:nh3/ratio',cls={'s07-c':'right','s07-check':'done'},note=ans_note('C','mol H₂ goes on the bottom, so it cancels: × 2 mol NH₃ / 3 mol H₂.',[('A','3 mol H₂ / 2 mol NH₃','that ratio is upside down; nothing would cancel.'),('B','1 mol NH₃ / 1 mol H₂','the coefficients are 3 and 2, not 1 and 1.')]))]))
 # ---------- 8 atoms stay, moles can change (wide)
+# the card names both counts (review 01 F1), each on its own line; octane's line breaks only after "in," (no-break spaces in each sum)
+OCTLINE = '<p>' + 'Octane: 2 + 25 = 27 mol in,'.replace(' ', '&nbsp;') + ' ' + '16 + 18 = 34 mol out.'.replace(' ', '&nbsp;') + '</p>'
 S.append(slide('s08','t-concept wide','Atoms stay, moles can change','Mole ratios','Reading §6.4.1',f'''    {sim('s08-sim','rxnScenes','A methane molecule and two oxygen molecules in 3D; every bond breaks, the atoms regroup into one carbon dioxide and two water molecules; then the atoms and the molecules counted on each side.')}
 {band('s08-row','b3',caps('s08',[(f'Methane, {CH4}, and two {O2} molecules.','start'),('Count the atoms now. Will the count change?','predict'),('Every bond in the reactants breaks.','break'),
   ('C and H atoms move to O atoms.','move'),(f'Complete combustion: one {CO2} and two {H2O} molecules.','form'),('Count the molecules: 3 before, 3 after.','molecules')]),[[mcap(MODEL)],[badge('s08-bd','fuel')]])}
 {band('s08-rowc','c2',[],[[mcap(MODEL)],[badge('s08-bdc','fuel')]])}
     <div class="sidecol col acc" id="s08-side">
-{card('s08-c1','Octane','Octane: 2 + 25 = 27 mol in. 16 + 18 = 34 mol out.','octane')}
+{card('s08-c1','Methane and octane','Methane: 3 molecules in, 3 out.','octane',extra=OCTLINE)}
       <div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">What a balanced equation conserves</p><p>Always the same: the atoms of each element, so the total mass.</p><p>Can change: the number of molecules, so the number of moles.</p></div>
 {card('s08-c2','Name both','So name both substances in every mole ratio. "Moles in" and "moles out" do not make a ratio.','name both')}
     </div>
@@ -354,7 +356,7 @@ S.append(slide('s08','t-concept wide','Atoms stay, moles can change','Mole ratio
   dict(hide='s08-p2',show='s08-p3',stage='s08-sim:methane/move',note='The C and H atoms move to O atoms.'),
   dict(hide='s08-p3',show='s08-p4',stage='s08-sim:methane/form',note='Complete combustion: one CO₂ and two H₂O molecules. The tally: C 1 | 1, H 4 | 4, O 4 | 4. The prediction\'s answer: the atom count does not change.'),
   dict(hide='s08-p4',show='s08-p5',stage='s08-sim:methane/count',note='Now count the molecules: 3 before (one CH₄, two O₂), 3 after (one CO₂, two H₂O). For methane the counts happen to match.'),
-  dict(hide='s08-row',show=['s08-rowc','s08-side','s08-c1'],note='Octane: 2 + 25 = 27 mol in; 16 + 18 = 34 mol out. The number of moles changed. Slide 4\'s Q2: no, the number of moles can change.'),
+  dict(hide='s08-row',show=['s08-rowc','s08-side','s08-c1'],note='Both counts side by side. Methane: 3 molecules in, 3 out; its counts happen to match. Octane: 2 + 25 = 27 mol in, 16 + 18 = 34 mol out; the number of moles changed. Slide 4\'s Q2: no, the number of moles can change.'),
   dict(show='s08-rule',note='The reading\'s box: always the same, the atoms of each element, so the total mass; can change, the number of molecules, so the number of moles. Students copy it. Listen for "balanced means equal moles".'),
   dict(show='s08-c2',note='So name both substances in every mole ratio: "moles in" and "moles out" do not make a ratio. A ratio of moles in to moles out has no chemical meaning (the reading).'),
   dict(hide=['s08-sim','s08-rowc','s08-side'],show=['s08-cq','s08-check'],note='Hands up for A, B or C. The check stands alone: its subject is its options.'),
@@ -380,9 +382,9 @@ S.append(slide('s10','t-concept wide','Grams to grams: three steps','Grams to gr
     {sim('s10-sim','stoichMap','The map from grams of octane to grams of carbon dioxide: four stations and three arrows, with the one-line setup under it; one step per press, each cancelled unit struck.')}
 {band('s10-row','d1',caps('s10',[(f'Watch: what mass of {CO2} forms when 1.00 g of octane burns?','watch'),('Which unit will cancel first?','predict'),
   ('Step 1. Divide by 114.23 g/mol. Grams cancel: 0.008754 mol.','step 1'),(f'Step 2. Multiply by 16/2. Moles of octane cancel: 0.07003 mol {CO2}.','step 2'),
-  (f'Step 3. Multiply by 44.01 g/mol: 3.08 g {CO2}.','step 3'),(f'Only g {CO2} is left. Oxygen from the air adds mass.','the check')]))}
+  (f'Step 3. Multiply by 44.01 g/mol: 3.08 g {CO2}.','step 3'),(f'Only g {CO2} is left. Oxygen from the air adds mass.','the check'),
+  ('Factors in one line let units cancel.<br>This is dimensional analysis, as in Unit 5.','dimensional analysis')]))}
     <div class="sidecol col acc" id="s10-side">
-{card('s10-c1','Dimensional analysis','Factors in one line let units cancel. This is dimensional analysis, as in Unit 5.','dimensional analysis')}
 {check('s10','From grams of a reactant, what is the first step?',['Multiply by the mole ratio.','Divide by the reactant\'s molar mass.','Multiply by the product\'s molar mass.'],True,'B. The mole ratio works only on moles.','B',
   ['The ratio compares moles. Change grams to moles first.','Right. The mole ratio works only on moles.','That is the last step, after the mole ratio.'])}
     </div>''',
@@ -397,8 +399,8 @@ S.append(slide('s10','t-concept wide','Grams to grams: three steps','Grams to gr
   dict(hide='s10-p2',show='s10-p3',stage='s10-sim:g1/s2',note='Step 2. Multiply by the mole ratio 16/2: moles of octane cancel. 0.07003 mol CO₂, four significant figures in the middle.'),
   dict(hide='s10-p3',show='s10-p4',stage='s10-sim:g1/s3',note='Step 3. Multiply by 44.01 g/mol: moles of CO₂ cancel. 3.08 g CO₂, rounded only at the end (3.082 g unrounded).'),
   dict(hide='s10-p4',show='s10-p5',stage='s10-sim:g1/check',note='The reading\'s check: only g CO₂ is left after cancelling (ringed). Each gram of octane makes about three grams of CO₂: oxygen from the air adds mass.'),
-  dict(hide='s10-row',show=['s10-side','s10-c1'],note='Factors in one line let units cancel: this is dimensional analysis, as in Unit 5.'),
-  dict(hide='s10-c1',show='s10-check',stage='s10-sim:g1/given',note='Hands up for A, B or C. The map with the given only: 1.00 g of octane; no step on the picture.'),
+  dict(hide='s10-p5',show='s10-p6',note='Factors in one line let units cancel: this is dimensional analysis, as in Unit 5.'),
+  dict(hide='s10-row',show=['s10-check','s10-side'],stage='s10-sim:g1/given',note='Hands up for A, B or C. The map with the given only: 1.00 g of octane; no step on the picture.'),
   dict(show='s10-ans',stage='s10-sim:g1/s1',cls={'s10-b':'right','s10-check':'done'},note=ans_note('B','the mole ratio works only on moles, so divide by the reactant\'s molar mass first.',[('A','multiply by the mole ratio','the ratio compares moles; change grams to moles first.'),('C','multiply by the product\'s molar mass','that is the last step, after the mole ratio.')]))]))
 # ---------- 11 why coefficients never compare grams (a full-width picture band, then the side column)
 MMROW = '<div class="card mmrow" id="s11-mm" data-label="molar masses"><p class="lbl">Molar mass</p>' + chips([f'{CH4} 16.04 g/mol', f'{O2} 32.00 g/mol']) + '</div>'
@@ -537,13 +539,13 @@ S.append(slide('s17','t-concept wide','Where the mass comes from','The gallon','
   ['Mass is conserved in every reaction.','The state adds no mass. Count the 9.32 kg of oxygen.','Right. The gallon uses 9.32 kg of oxygen. Both sides total 11.98 kg.'])}
     </div>''',
  'The reading\'s §6.4.3 "Where the mass comes from": the gallon needs 23.30 mol × 25/2 = 291.2 mol O₂, 9318 g (9.32 kg); reactants 2.66 + 9.32 = 11.98 kg; products 8.20 kg CO₂ + 3.78 kg water = 11.98 kg (the water from slide 16\'s check). Mass is conserved; the CO₂ is mostly oxygen by mass, and that oxygen comes from the air. EPA says the same (the reading). '
- 'The full cup of slide 2: the added grapes are the oxygen. The page\'s wrong numbers for 9318 g: 59.63 (the ratio upside down), 745.4 (no mole ratio), 33263 (grams by coefficients, 2661 × 12.5). ' + SAFEN['gal'] + ' '
+ 'The last scale of slide 2: the added grapes are the oxygen. The page\'s wrong numbers for 9318 g: 59.63 (the ratio upside down), 745.4 (no mole ratio), 33263 (grams by coefficients, 2661 × 12.5). ' + SAFEN['gal'] + ' '
  'The check is u64-r10; its stem is cut to its question (the word budget), as the picture shows the fuel, 2.66 kg, and the CO₂, 8.20 kg; the answer frame shows the full totals.',
  [dict(show=['s17-sim','s17-row','s17-p0'],stage='s17-sim:fuel',focus='s17-sim',note='Back to the gallon: 2.66 kg of octane, a model for gasoline. The badge: calculations only. ' + SAFEN['gal']),
   dict(hide='s17-p0',show='s17-p1',note='Prediction: the fuel is 2.66 kg. What else goes into the reaction? Students write one word. Listen for "burning makes mass".'),
   dict(hide=['s17-sim','s17-p1'],show=['s17-map','s17-p2'],stage='s17-map:gal/o2',note='Oxygen: 23.30 mol of octane × 25/2 = 291.2 mol O₂; × 32.00 g/mol = 9318 g, or 9.32 kg. The page catches 59.63 (upside down), 745.4 (no ratio) and 33263 (grams by coefficients).'),
   dict(hide=['s17-map','s17-p2'],show=['s17-sim','s17-p3'],stage='s17-sim:o2',note='Reactants: 2.66 kg of octane + 9.32 kg of oxygen = 11.98 kg. The prediction\'s answer: oxygen from the air.'),
-  dict(hide='s17-p3',show='s17-p4',stage='s17-sim:prod',note='Products: 8.20 kg of CO₂ + 3.78 kg of water = 11.98 kg. Both sides total 11.98 kg: mass is conserved. Recall the full cup of slide 2: the grapes added mass.'),
+  dict(hide='s17-p3',show='s17-p4',stage='s17-sim:prod',note='Products: 8.20 kg of CO₂ + 3.78 kg of water = 11.98 kg. Both sides total 11.98 kg: mass is conserved. Recall the last scale of slide 2: the grapes added mass.'),
   dict(hide='s17-row',show=['s17-side','s17-rule'],note='Students copy the rule card: the CO₂ is mostly oxygen by mass; that oxygen comes from the air. EPA says the same.'),
   dict(hide='s17-rule',show='s17-check',stage='s17-sim:s17/ask',cls={'s17-sim':'nb'},note='Hands up for A, B or C. Read the question aloud in full (the item bank\'s u64-r10): a gallon of octane, 2.66 kg, makes 8.20 kg of CO₂; where does the extra mass come from? The picture shows the fuel and the CO₂ only. The badge was shown earlier on the slide.'),
   dict(show='s17-ans',stage='s17-sim:prod',cls={'s17-c':'right','s17-check':'done'},note=ans_note('C','oxygen from the air joins the carbon and hydrogen of the fuel. The gallon uses 9.32 kg of oxygen; both sides total 11.98 kg.',[('A','burning creates new mass','mass is conserved in every reaction.'),('B','gases have more mass','the state adds no mass; count the 9.32 kg of oxygen.')]))]))
@@ -566,7 +568,9 @@ S.append(slide('s18','t-concept wide','The model and EPA','The gallon','Reading 
   dict(hide=['s18-rule','s18-c1'],show='s18-check',stage='s18-sim:s18/ask',cls={'s18-sim':'nb'},note='Hands up for A, B or C. Read the question aloud in full (the item bank\'s u64-s7): pure octane gives 8.20 kg of CO₂ per gallon; EPA gives 8.887 kg for gasoline; which is the best explanation? The picture shows the two figures, no gap marked. The badge was shown earlier on the slide.'),
   dict(show='s18-ans',stage='s18-sim:vsepa',cls={'s18-a':'right','s18-check':'done'},note=ans_note('A','gasoline is a mixture, so its density and carbon content differ. Octane is a model fuel; EPA\'s figure is for real gasoline. The gap, 7.7%, is the model\'s limit.',[('B','some carbon dioxide is lost','the calculation conserves mass; the difference is in the fuel.'),('C','EPA counts the water','EPA\'s figure is carbon dioxide only.')]))]))
 # ---------- 19 grams to grams: I do, we do, you do (t-example: the picture left, an accumulating column right; 6.3's slide 19)
-STEPS5 = ['Write the balanced equation.','Divide by the molar mass of what you know.','Multiply by the mole ratio, known on the bottom.','Multiply by the molar mass of what you want.','Check the units.']
+# step 5 (review 01 F6): the plan's "Check that only the wanted unit is left." makes 39 prose words on frame 0, over the budget of 35
+# (readability); its nearest form in four words keeps "only", "wanted unit" and "left" (the reading's "Only g CO2 is left")
+STEPS5 = ['Write the balanced equation.','Divide by the molar mass of what you know.','Multiply by the mole ratio, known on the bottom.','Multiply by the molar mass of what you want.','Only wanted unit left?']
 S.append(slide('s19','t-example w58','Grams to grams: I do, we do, you do','Practice','Reading §6.4.2 and §6.4.3',f'''    <div class="leftcol"><div class="stack">
       {sim('s19-sim','stoichMap','The map from 14.0 g of nitrogen to grams of ammonia, then its answer; then the map from 1.00 g of octane to grams of water, then its answer.')}
     </div></div>
