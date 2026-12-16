@@ -1,10 +1,12 @@
 turn: teacher
 step: 00
-waiting_for: the teacher's confirmation of `plan/6-4.md` revision 1 and its judgment calls 1 to 17 (section 6), or remarks.
+waiting_for: the teacher's confirmation of `plan/6-4.md` revision 2 and its judgment calls 1 to 20 (section 6, with the "Revision 2" list), or remarks.
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-16, session 01QHCxij, plan sent:** the teacher answered the mole question with "Unit 5 comes first" (log). `lessons/6-4.md` and `plan/6-4.md` revision 1 are written and sent. To continue: on "confirm", write brief 01 (`workshop/briefs/01-deck-6-4.md`) from the plan's sections 4, 5, 9, 10 and 11 and the template, then spawn the implementer in session (Opus 5.5, extra-high effort) with the brief text and the file paths. On remarks: fold them in as revision 2 and send the plan again.
+**Current, 2026-12-16, session 01QHCxij, plan revision 2 sent:** the teacher said deck 6.3 is merged and live, and asked for a critical fidelity review of the plan. `origin/main` (559865f) was merged into this branch at 0d82084 (6.3's workshop record removed; ten decks rebuild byte-identical, md5s below). Revision 2 applies the review (plan section 6, "Revision 2", items 1 to 14; new calls 18 to 20); `lessons/6-4.md` and ASSIGNMENT.md follow it. To continue: on "confirm", write brief 01 (`workshop/briefs/01-deck-6-4.md`) from the plan's sections 3, 4, 5, 9, 10 and 11 and spawn the implementer (extra-high).
+
+**Before, plan sent:** the teacher answered the mole question with "Unit 5 comes first" (log). `lessons/6-4.md` and `plan/6-4.md` revision 1 are written and sent. To continue: on "confirm", write brief 01 (`workshop/briefs/01-deck-6-4.md`) from the plan's sections 4, 5, 9, 10 and 11 and the template, then spawn the implementer in session (Opus 5.5, extra-high effort) with the brief text and the file paths. On remarks: fold them in as revision 2 and send the plan again.
 
 **Before, 2026-12-16, session 01QHCxij, setup:** workshop unit 6, lesson 6.4 (in-session, lean; base `main` ddb112b; branch `claude/pensive-rubin-gllpcq`, ASSIGNMENT judgment call 1). Step 00a is done: ASSIGNMENT.md written, the 6.2 workshop's briefs, reports, reviews and plan removed (kept in the history at ddb112b), the nine registered decks rebuild byte-identical. To continue: write `lessons/6-4.md` and `plan/6-4.md` (ORCHESTRATOR step 00b), send the plan to the teacher, wait for confirmation. The rejected deck `unit6/slides-6-4.html` (md5 ee60ae002384949241335d42ad06362d, 933,798 bytes) is never opened; the build step moves it to `unit6/old-slides/`.
 
@@ -21,3 +23,4 @@ waiting_for: the teacher's confirmation of `plan/6-4.md` revision 1 and its judg
 | 5.5 | 4c00c2f2362c353084281678d3145498 |
 | 6.1 | be282a45170bddce53d8933fc9af9d36 |
 | 6.2 | d6bab391e43f70dd5f4ff86cb0fa5896 |
+| 6.3 | 5a2509cce625d89cd171bbe7ccbf23be |
