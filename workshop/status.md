@@ -1,6 +1,6 @@
-turn: orchestrator
+turn: teacher
 step: 01a
-waiting_for: the orchestrator's own audit run on the 01a deck (scratch `rev01a/suite`), then send the deck to the teacher and set turn: teacher.
+waiting_for: the teacher's remarks on deck 6.4 (d75599b64fad652bf426d1c8c450b51b), calls 21 to 23 and the step 5 wording; then one round (01b) if needed, then step 02 (final).
 ## Handoff to a new orchestrator session
 
 **Current, 2026-12-16, session 01QHCxij, 01a accepted:** fix round 01a built (deck d75599b64fad652bf426d1c8c450b51b) and reviewed (`reviews/01a-deck-6-4-fix.md`): F1 to F6 fixed; F6 built as "Only wanted unit left?" (35-word gate), the teacher is offered "Check the unit left.". Next: send the deck, contact sheets and run-sheet; report calls 21 to 23, revision 2a and the step 5 wording; turn: teacher. Their remarks go into one round (01b) with the step 5 choice; then step 02 (final).

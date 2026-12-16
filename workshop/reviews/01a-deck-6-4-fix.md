@@ -40,4 +40,4 @@ Step: 01a · Lesson: 6.4 · Reviewer: orchestrator · Date: 2026-12-16 · Verdic
 
 ## Orchestrator audit run (light, the eight audits above)
 
-See `workshop/log.md`, 2026-12-16, orchestrator 01a.
+walk PASS (175 states, max empty 29%), fonts PASS, keys PASS (48), readability PASS, chem64 PASS (286), timing PASS (45.75 / 44.25 min), click PASS (11 checks, 3 Predict now, 56 assertions), layout PASS (0 intersections over 6,393 boxes, 0 clipped, no 2 + 1, 17 of 17 animations instrumented): 8 of 8. print PASS (26 slides, 18 pages); the run-sheet is `artifacts/01a/deck/runsheet.pdf`.
