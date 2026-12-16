@@ -199,3 +199,5 @@
 2026-12-16 orchestrator 01a: own audit run on d75599b6…: walk, fonts, keys, readability, chem64 (286), timing, click, layout (0 intersections): 8 of 8 PASS; print PASS, run-sheet added as artifacts/01a/deck/runsheet.pdf. Deck, contact sheets and run-sheet sent to the teacher; turn: teacher.
 2026-12-16 teacher 01a: "use \"Check the unit left.\" and confirm calls 21 to 23". Plan section 6 adds calls 21 to 23 and the step 5 wording.
 2026-12-16 orchestrator 01b: brief 01b written (one item: slide 19 step 5 "Check the unit left."); implementer started in-session (high).
+2026-12-16 implementer 01b: report 01b: step 5 "Check the unit left."; deck 6304c51deec914c3d57f4e020f518264 (357618 bytes); suite 16 of 17 PASS, xcheck the same 15 lines; ten other decks unchanged.
+2026-12-16 orchestrator 01b: review 01b: accepted (one-line deck diff, eleven md5s rebuilt, s19f0 checked, xcheck log equal to 01a's). Turn: teacher, for the step 02 go-ahead.

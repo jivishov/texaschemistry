@@ -568,9 +568,9 @@ S.append(slide('s18','t-concept wide','The model and EPA','The gallon','Reading 
   dict(hide=['s18-rule','s18-c1'],show='s18-check',stage='s18-sim:s18/ask',cls={'s18-sim':'nb'},note='Hands up for A, B or C. Read the question aloud in full (the item bank\'s u64-s7): pure octane gives 8.20 kg of CO₂ per gallon; EPA gives 8.887 kg for gasoline; which is the best explanation? The picture shows the two figures, no gap marked. The badge was shown earlier on the slide.'),
   dict(show='s18-ans',stage='s18-sim:vsepa',cls={'s18-a':'right','s18-check':'done'},note=ans_note('A','gasoline is a mixture, so its density and carbon content differ. Octane is a model fuel; EPA\'s figure is for real gasoline. The gap, 7.7%, is the model\'s limit.',[('B','some carbon dioxide is lost','the calculation conserves mass; the difference is in the fuel.'),('C','EPA counts the water','EPA\'s figure is carbon dioxide only.')]))]))
 # ---------- 19 grams to grams: I do, we do, you do (t-example: the picture left, an accumulating column right; 6.3's slide 19)
-# step 5 (review 01 F6): the plan's "Check that only the wanted unit is left." makes 39 prose words on frame 0, over the budget of 35
-# (readability); its nearest form in four words keeps "only", "wanted unit" and "left" (the reading's "Only g CO2 is left")
-STEPS5 = ['Write the balanced equation.','Divide by the molar mass of what you know.','Multiply by the mole ratio, known on the bottom.','Multiply by the molar mass of what you want.','Only wanted unit left?']
+# step 5: "Check the unit left." is the teacher's wording (2026-12-16, brief 01b);
+# the plan's "Check that only the wanted unit is left." makes 39 prose words on frame 0, over the budget of 35 (readability)
+STEPS5 = ['Write the balanced equation.','Divide by the molar mass of what you know.','Multiply by the mole ratio, known on the bottom.','Multiply by the molar mass of what you want.','Check the unit left.']
 S.append(slide('s19','t-example w58','Grams to grams: I do, we do, you do','Practice','Reading §6.4.2 and §6.4.3',f'''    <div class="leftcol"><div class="stack">
       {sim('s19-sim','stoichMap','The map from 14.0 g of nitrogen to grams of ammonia, then its answer; then the map from 1.00 g of octane to grams of water, then its answer.')}
     </div></div>
