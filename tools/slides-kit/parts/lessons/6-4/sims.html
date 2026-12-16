@@ -143,6 +143,8 @@ function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i+
    Everything is drawn 12 px or more inside the panel's border (x0 = 16) */
 function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full';
   if(host.closest('.sidecol'))mode='col';
+  /* an animation the frame hides keeps the whole host: it paints nothing anyone sees, and never past its edge */
+  else if(host.classList.contains('blk')&&!shown(host)){}
   else if(par){const side=par.querySelector(':scope>.sidecol'),bands=[...par.querySelectorAll(':scope>.ptrow')].filter(shown);
     if(shown(side)){w=I.w-side.offsetWidth-32;mode='side'}
     if(bands.length){h=I.h-Math.max(...bands.map(b=>b.offsetHeight));mode=mode==='side'?'side+band':'band'}}
@@ -765,7 +767,7 @@ D.sim('gallon',function(host){
     const P=(key,box,draw,u)=>{parts.push({key,box,draw});if(u)units.push(unit(box.x0-6,box.y0-6,box.x1-box.x0+12,box.y1-box.y0+12,u))};
     /* geometry: the columns and the rows, the same for every stage in this room (a press never moves a bar) */
     const BH=92,lab1=36,showB=!nb(),bL=tagLines(g,GALB,R.W),bB=tagBox(g,bL),capL=wrapLab(g,GALCAP,R.W);
-    const leftW=wide?Math.max(lineW(g,'Reactants',40),lineW(g,'Products',40))+28:0,totW=wide?lineW(g,'11.98 kg',40)+40:0;
+    const leftW=wide?Math.max(lineW(g,'Reactants',40),lineW(g,'Products',40))+28:Math.ceil(lineW(g,'0',36)/2)+2,totW=wide?lineW(g,'11.98 kg',40)+40:0;
     const ax0=R.x0+leftW,ax1=wide?R.x1-totW:R.x1-64,kx=(ax1-ax0)/12,X=v=>ax0+v*kx;
     const launch=R.H<500,laneH=wide?0:44,rowGap=wide?(launch?20:44):28,zoneH=launch?64:BH;
     const capH=36+(capL.length-1)*42,axisH=58;
@@ -781,8 +783,10 @@ D.sim('gallon',function(host){
     /* the badge */
     if(showB){const cx=R.x0+R.W/2;P('badge',{x0:cx-bB.w/2,y0:rows.badge,x1:cx+bB.w/2,y1:rows.badge+bB.h},()=>tag2(g,bL,cx,rows.badge,{align:'center'}),'the badge');facts.badge=GALB}
     /* the axis: 0 to 12 kg, ticks every 2 kg */
-    P('axis',{x0:ax0,y0:rows.axis,x1:ax1,y1:rows.axis+axisH},()=>{g.line(ax0,rows.axis+4,X(12),rows.axis+4,ink,3);
-      for(let v=0;v<=12;v+=2){g.line(X(v),rows.axis-6,X(v),rows.axis+14,ink,3);const t=v===12?'12 kg':String(v);line(g,t,X(v),rows.axis+38,36,ink,{align:v===12?'right':'center'})}},'the kg axis');
+    /* "12 kg": its number centred under its tick where the room allows, else its end at the room's edge (never crowding "10") */
+    const xr12=Math.min(R.x1,X(12)+lineW(g,'12 kg',36)-lineW(g,'12',36)/2);
+    P('axis',{x0:ax0,y0:rows.axis,x1:Math.max(ax1,xr12),y1:rows.axis+axisH},()=>{g.line(ax0,rows.axis+4,X(12),rows.axis+4,ink,3);
+      for(let v=0;v<=12;v+=2){g.line(X(v),rows.axis-6,X(v),rows.axis+14,ink,3);if(v===12)line(g,'12 kg',xr12,rows.axis+38,36,ink,{align:'right'});else line(g,String(v),X(v),rows.axis+38,36,ink,{align:'center'})}},'the kg axis');
     P('cap',{x0:R.x0,y0:rows.cap,x1:R.x1,y1:rows.cap+capH},()=>capL.forEach((t,i)=>lab(g,t,R.x0+R.W/2,rows.cap+18+i*42,{align:'center'})),'the caption');facts.caption=GALCAP;
     /* the row names */
     const rowName=(k,t)=>{if(wide)P('rn'+k,{x0:R.x0,y0:rows[k]+BH/2-20,x1:R.x0+lineW(g,t,40),y1:rows[k]+BH/2+20},()=>line(g,t,R.x0,rows[k]+BH/2,40,ink,{align:'left'}),null);
@@ -802,7 +806,7 @@ D.sim('gallon',function(host){
     if(C.note){const x=X(GKG.C8H18)+20;P('note',{x0:x,y0:rows.R+BH/2-18,x1:x+lineW(g,C.note,36),y1:rows.R+BH/2+18},()=>lab(g,C.note,x,rows.R+BH/2),'one gallon of octane');facts.note=C.note}
     /* the row totals (--warm bold) and the equal sums: a dashed --ok line at the total through both rows, the "=" mark */
     if(C.tot){const tot=(k,v)=>{const t=v+' kg';if(wide){const x=ax1+24;P('tot'+k,{x0:x,y0:rows[k]+BH/2-20,x1:x+lineW(g,t,40),y1:rows[k]+BH/2+20},()=>line(g,t,x,rows[k]+BH/2,40,g.c('warm'),{align:'left'}),'the total: '+t)}
-        else{const x1=ax1,w=lineW(g,t,36);P('tot'+k,{x0:x1-w,y0:rows[k]-laneH,x1,y1:rows[k]-laneH+36},()=>line(g,t,x1,rows[k]-laneH+18,36,g.c('warm'),{align:'right'}),'the total: '+t)}};
+        else{const x1=X(+v)-14,w=lineW(g,t,36); /* its end 14 px left of the dashed equal line at the total, never through it */P('tot'+k,{x0:x1-w,y0:rows[k]-laneH,x1,y1:rows[k]-laneH+36},()=>line(g,t,x1,rows[k]-laneH+18,36,g.c('warm'),{align:'right'}),'the total: '+t)}};
       tot('R',V.kg.react);facts.totals={react:V.kg.react};
       if(C.P){tot('P',V.kg.prod);facts.totals.prod=V.kg.prod;const xl=X(+V.kg.react);
         P('eqline',{x0:xl-2,y0:rows.R-10,x1:xl+2,y1:rows.P+BH+10},()=>g.line(xl,rows.R-10,xl,rows.P+BH+10,g.c('ok'),4,[12,9]),null);
@@ -811,7 +815,7 @@ D.sim('gallon',function(host){
     /* EPA's figure: an outline only, dashed --ink, its label inside */
     if(C.epa&&use.E){const w=GKG.EPA*kx,yy=rows.E,t='EPA, gasoline: '+V.kg.EPA+' kg CO2',one=lineW(g,t,36)+24<=w,L=one?[t]:['EPA, gasoline:',V.kg.EPA+' kg CO2'];
       P('epa',{x0:ax0,y0:yy,x1:ax0+w,y1:yy+BH},()=>fade(g,C.epa,()=>{const c=g.ctx;c.save();c.setLineDash([12,8]);c.beginPath();c.roundRect(ax0,yy,w,BH,10);c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.restore();
-        g.rrect(ax0,yy,w,BH,10,null,null);st.add(BH);L.forEach((q,i)=>line(g,q,ax0+w/2,yy+BH/2+(L.length===2?(i?25:-25):0),36,ink,{align:'center'}))}),'EPA, gasoline: '+V.kg.EPA+' kg CO₂');
+        g.rrect(ax0,yy,w,BH,10,null,null);st.add(BH);L.forEach((q,i)=>line(g,q,ax0+w/2,yy+BH/2+(L.length===2?(i?20:-24):0),36,ink,{align:'center'}))}),'EPA, gasoline: '+V.kg.EPA+' kg CO₂');
       facts.epa={kg:V.kg.EPA,px:Math.round(w*10)/10,dim:C.epa<1}}
     /* three lengths of the fuel bar over EPA's bar: a bracket with a tick at each length, "about 3 times" */
     if(C.x3){const yy=rows.P+(launch?zoneH:BH)-14,L1=GKG.C8H18*kx,t='about '+Math.round(+V.times)+' times',x=ax0+3*L1+20;
@@ -819,9 +823,14 @@ D.sim('gallon',function(host){
         for(let i=0;i<3;i++)line(g,'×'+(i+1),ax0+(i+.5)*L1,yy-24,36,mu,{align:'center'});line(g,t,x,yy-12,36,ink,{align:'left'})},'about 3 times');facts.x3={lengths:3,times:V.times,shown:t}}
     /* the gap between the model's CO2 bar and EPA's bar (vsepa): a bracket under the CO2 bar's end, "about 8% lower" */
     if(C.gap){const xa=X(GKG.CO2),xb=X(GKG.EPA),t=V.gapShown,w=lineW(g,t,36),yy=rows.E-6;let lx=xb+18,ly=rows.E+BH/2;
-      if(lx+w>R.x1){lx=Math.max(R.x0,xb-w);ly=rows.E-laneH+18}
+      if(lx+w>R.x1){lx=Math.max(R.x0,xa-16-w);ly=rows.E-laneH+16}
       P('gap',{x0:Math.min(xa,lx),y0:ly-18,x1:Math.max(xb,lx+w),y1:yy+4},()=>{g.line(xa,yy,xb,yy,ink,4);g.line(xa,yy-10,xa,yy+6,ink,3);g.line(xb,yy-10,xb,yy+6,ink,3);
         line(g,t,lx,ly,36,ink,{align:'left'})},'the gap');facts.gap={percent:Math.round(V.gap*100)/100,shown:t}}
+    /* each row a unit too (plan: "Units: each row, the EPA bar, each label"): its name, its bars, the note and its total */
+    [['R','the reactants row'],['P','the products row']].forEach(([k,u])=>{if(!C[k])return;
+      const B=parts.filter(q=>q.key==='rn'+k||q.key.startsWith('bar'+k)||q.key==='tot'+k||(k==='R'&&q.key==='note')).map(q=>q.box);if(!B.length)return;
+      const x0=Math.min(...B.map(b=>b.x0)),y0=Math.min(...B.map(b=>b.y0)),x1=Math.max(...B.map(b=>b.x1)),y1=Math.max(...B.map(b=>b.y1));
+      units.push(unit(x0-10,y0-10,x1-x0+20,y1-y0+20,u))});
     return {parts,units,facts}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,s,R);let prev=null;
     if(I.from&&I.from!==s&&I.k<1&&GS[I.from])prev=new Set(plan(g0(),I.from,R).parts.map(q=>q.key));
@@ -963,6 +972,8 @@ D.sim('molView',function(host){
            nh3/ratio; g1/given, g1/s1, g1/s2, g1/s3, g1/check; cmp; wp/right, wp/upside, wp/noratio, wp/coef, wp/twice, wp/asmoles; map;
            p1/given, p1/s1, p1/s2, p1/s3, eth/result; gal/vol, gal/co2, gal/o2, gal/h2o; w1/given, w1/result, w2/given, w2/result */
 const QC={g:'warm',m:'accent',v:'ink'};
+/* the room inset 2 px a side: a station's 4 px outline keeps the 12 px panel margin */
+const inR=R=>Object.assign({},R,{x0:R.x0+2,x1:R.x1-2,W:R.W-4});
 /* a quantity: its number (n), unit (u), formula (f), kind (q: g grams, m moles, v volume); coef marks a coefficient (--e) */
 const qp=(n,u,f,q,coef)=>({n:n==null?'':String(n),u:u||'',f:f||'',q,coef:!!coef});
 const qText=p=>[p.n,p.u,p.f].filter(Boolean).join(' ');
@@ -1201,13 +1212,13 @@ D.sim('stoichMap',function(host){
     SMST.forEach(t=>{if(t!==s&&SM[t].grp===grp){const L2=smPlan(g,t,R,I);if(L2.H>Hm&&L2.H<=R.H+.5&&!!L2.facts.mapDropped===!!L.facts.mapDropped)Hm=L2.H}});
     let y=R.y0+Math.max(0,(R.H-Hm)/2);L.blocks.forEach((b,i)=>{b.place(R.x0,y);y+=b.h+(i<L.blocks.length-1?(L.gaps[b.k]==null?24:L.gaps[b.k]):0)});
     L.top=R.y0+Math.max(0,(R.H-Hm)/2);L.Hm=Hm;L.fitsH=L.H<=R.H+.5;return L}
-  function draw(g,p,I){st_.reset();const said_=[];SAID=said_;const R=Object.assign(room(host,I),{nb:nbOf()});panel(g,R);const s=I.stage;
+  function draw(g,p,I){st_.reset();const said_=[];SAID=said_;const R=Object.assign(inR(room(host,I)),{nb:nbOf()});panel(g,R);const s=I.stage;
     const L=layoutOf(g,s,R,I);let prev=null;
     if(I.from&&I.from!==s&&I.k<1&&SM[I.from]){const Lp=layoutOf(g0(),I.from,R,I);prev=new Set(Lp.parts.map(q=>q.key))}
     const ctx=g.ctx;L.parts.forEach(q=>{const a=prev&&!prev.has(q.key)?Math.max(.02,I.k):1;ctx.save();ctx.globalAlpha*=a;q.draw();ctx.restore()});
     last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],facts:L.facts,fits:L.fits&&L.fitsH,H:Math.round(L.Hm),texts:said_.slice(),nb:nbOf(),minShape:st_.min};SAID=null}
   return D.canvasSim(host,{stages:SMST,params,dur:700,draw,
-    units:(p,I)=>{const R=Object.assign(room(host,I),{nb:nbOf()}),L=layoutOf(g0(),I.stage,R,I);return apart(enclose(L.units,drawn(draw,p,I)))},
+    units:(p,I)=>{const R=Object.assign(inR(room(host,I)),{nb:nbOf()}),L=layoutOf(g0(),I.stage,R,I);return apart(enclose(L.units,drawn(draw,p,I)))},
     meta:(p,s)=>{const C=SM[s],cur=last.stage===s;
       return {stage:s,kind:C.kind,subject:!!C.subject,path:C.P?{eq:C.P.eq,a:C.P.a,b:C.P.b,g:C.P.g,Ma:C.P.Ma,Mb:C.P.Mb,num:C.P.num,den:C.P.den,na:C.P.na,nb:C.P.nb,gb:C.P.gb,n1:C.P.n1,n2:C.P.n2,gB:C.P.gB}:null,
         eqAll:C.eq||C.eqAll||(C.kind==='read'||C.kind==='wp'?OCT:null),eqDrawn:C.kind==='read'?OCT:(C.eq||null),

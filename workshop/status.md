@@ -1,8 +1,9 @@
 turn: implementer
-step: 01
-waiting_for: the implementer's report `reports/01-deck-6-4.md` (brief `briefs/01-deck-6-4.md`, in-session agent, extra-high effort; scratch `/tmp/claude-0/s/856134918292/scratchpad/impl01`, progress note `progress.md` there).
-
+step: 01a
+waiting_for: the implementer's report `reports/01a-deck-6-4-fix.md` (brief `briefs/01a-deck-6-4-fix.md`, in-session agent, high effort; scratch `/tmp/claude-0/s/856134918292/scratchpad/impl01a`, progress note `progress.md` there).
 ## Handoff to a new orchestrator session
+
+**Current, 2026-12-16, session 01QHCxij, step 01a running:** step 01 is accepted with a fix round (`reviews/01-deck-6-4.md`: F1 slide 8 card, F2 slide 10 frame 7, F3 and F4 EPA's bar, F5 slide 17 notes, F6 slide 19 step 5; judgment calls 21 to 23). The step 01 deck is 76e5abd3a66c91961c71eb6c8c7a4f5c, committed with its artifacts. The teacher asked to receive the deck when the review is done: after 01a is reviewed, send the deck, the contact sheets and the run-sheet, report calls 21 to 23 and revision 2a, and set turn: teacher. To continue if this session ends: read `reports/01a-deck-6-4-fix.md` if it exists, else re-run brief 01a.
 
 **Current, 2026-12-16, session 01QHCxij, step 01 running:** the teacher confirmed plan revision 2 ("confirm"); revision 2a corrected section 3 (setup-line fractions in quantity colors, as 5.3). Brief 01 written and committed; the implementer runs in-session. To continue if this session ends: check `<scratch>/progress.md` and `git status`; if the report exists, review it per ORCHESTRATOR "Reviews"; if not, resume the implementer with the brief and its progress note.
 
