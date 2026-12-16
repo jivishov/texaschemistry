@@ -84,8 +84,8 @@ const ANIONS={
   SO4:{ion:'SO₄²⁻',z:-2,name:'sulfate',kind:'ate',root:'sulfur',acid:'sulfuric acid',poly:true,note:'The root is sulfur, not sulf: sulfuric, not "sulfic".'},
   SO3:{ion:'SO₃²⁻',z:-2,name:'sulfite',kind:'ite',root:'sulfur',acid:'sulfurous acid',poly:true,fresh:true,note:'The root is sulfur, not sulf: sulfurous, not "sulfous".'},
   PO4:{ion:'PO₄³⁻',z:-3,name:'phosphate',kind:'ate',root:'phosphor',acid:'phosphoric acid',poly:true,note:'The root is phosphor: phosphoric.'},
-  CH3COO:{ion:'CH₃COO⁻',z:-1,name:'acetate',kind:'ate',root:'acet',acid:'acetic acid',poly:true,
-    note:'Its acid is written CH₃COOH, with the acidic H at the end; HC₂H₃O₂ and CH₃CO₂H are the same acid.'},
+  CH3COO:{ion:'C₂H₃O₂⁻',z:-1,name:'acetate',kind:'ate',root:'acet',acid:'acetic acid',poly:true,
+    note:'Its acid is usually written CH₃COOH, with the H it gives up at the end, as in Units 6 and 8; HC₂H₃O₂, built by the rule, is the same acid.'},
   ClO4:{ion:'ClO₄⁻',z:-1,name:'perchlorate',kind:'ate',root:'perchlor',acid:'perchloric acid',poly:true,fresh:true,honors:true},
   ClO3:{ion:'ClO₃⁻',z:-1,name:'chlorate',kind:'ate',root:'chlor',acid:'chloric acid',poly:true,fresh:true,honors:true},
   ClO2:{ion:'ClO₂⁻',z:-1,name:'chlorite',kind:'ite',root:'chlor',acid:'chlorous acid',poly:true,fresh:true,honors:true},
@@ -239,14 +239,51 @@ const SLIP={
   powSign:'Your answer uses 10 to the plus pH. [H₃O⁺] = 10^(−pH): the power is negative, so [H₃O⁺] is less than 1 M.',
   ateIte:'Your answer uses the -ate ion. An -ous acid comes from the -ite ion, which has one O fewer.',
   chargeBal:'Your answer does not balance the charges. Count the charge of the ion and add one H⁺ (or OH⁻) for each unit of it.',
-  conjDir:'Your answer adds an H⁺ instead of removing one. Adding H⁺ gives the conjugate acid; the conjugate base has one H fewer and a charge one lower.'};
+  conjDir:'Your answer adds an H⁺ instead of removing one. Adding H⁺ gives the conjugate acid; the conjugate base has one H fewer and a charge one lower.',
+  /* kinds added for the missions */
+  molVol:'Your answer is the molarity, not the moles. Moles = molarity × volume in liters.',
+  divide:'Your answer divides by the volume. Moles = molarity × volume in liters: multiply the two.',
+  twoH:'Your answer moves more than one H⁺. The two members of a conjugate pair differ by exactly one H⁺.',
+  chargeStep:'Your answer moves the charge the wrong way, or not at all. Adding one H⁺ raises the charge by one; removing one lowers it by one.',
+  moles:'Your answer is the moles of acid, not its concentration. Divide the moles by the acid sample’s volume in liters.',
+  coefPH:'Your answer uses the pH itself as the number. Find 10^(−pH) with the 10^x key, then write the result in scientific notation.',
+  times10:'Your answer multiplies the pH difference by 10. Each pH unit is a factor of 10, so raise 10 to the difference: 10^n.',
+  subRatio:'Your answer subtracts the two values. “How many times” asks for a ratio: divide one by the other.',
+  added:'Your answer adds the two amounts. Each OH⁻ (or HCO₃⁻) uses up one H⁺: subtract the smaller amount from the larger.',
+  leftover:'Your answer is not the amount left over. Each OH⁻ (or HCO₃⁻) uses up one H⁺, so what is left is the larger amount minus the smaller.',
+  onlyIons:'Your answer counts only the acid that was already ionized. A strong base keeps taking H⁺ from a weak acid until all of it has reacted: use all the acid’s moles.',
+  flipV:'Your answer swaps the two volumes. Moles of base = its molarity × its own volume in liters; then divide by the acid sample’s volume.',
+  massMol:'Your answer does not divide the grams by the molar mass. Moles = grams ÷ molar mass (g/mol).',
+  gramsMol:'Your answer is in moles. The question asks for grams: multiply the moles by the molar mass.',
+  recorded:'Your answer uses the equivalence point volume. The question asks what the recorded volume gives.'};
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
+/* the slip a wrong value v matches (as U2.soln.judge in Unit 8): the first listed wrong path within the answer's relative
+   tolerance of it (at least 0.5%), or the wrong value rounded to 2 or 3 significant figures, unless the answer rounds the
+   same way. The window scales with each wrong value, so wrong values near zero do not catch each other. */
+const sig=(x,k)=>{if(!x)return 0;const p=Math.pow(10,k-1-Math.floor(Math.log10(Math.abs(x))));return Math.round(x*p)/p};
+const same=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1e-6,Math.abs(b));
+const slipOf=(v,W,tol,ans)=>{const rt=ans?Math.max(tol/Math.abs(ans),.005):.005;
+  for(const[w,k]of W){if(!SLIP[k])continue;if(Math.abs(v-w)<=Math.abs(w)*rt)return k;for(const n of[2,3])if(same(v,sig(w,n))&&!same(v,sig(ans,n)))return k}return null};
+const num=x=>parseFloat(String(x).replace(/,/g,'').replace(/−/g,'-'));
 function reading(scope=document){scope.querySelectorAll('.we').forEach(we=>{const ins=[...we.querySelectorAll('input.wein[data-slips]')],chk=we.querySelector('.wechk');
   if(!ins.length||!chk||chk._u9)return;chk._u9=1;
   chk.addEventListener('click',()=>setTimeout(()=>{const m=we.querySelector('.wemsg');if(!m)return;let txt=null;
-    for(const i of ins){const v=parseFloat(String(i.value).replace(/,/g,'')),a=+i.dataset.ans,tol=+i.dataset.tol;if(!isFinite(v)||Math.abs(v-a)<=tol)continue;
-      for(const[w,k]of slips(i.dataset.slips)){if(Math.abs(v-w)<=Math.max(tol,Math.abs(w)*0.005)&&SLIP[k]){txt=SLIP[k];break}}if(txt)break}
+    for(const i of ins){const v=num(i.value),a=+i.dataset.ans,tol=+i.dataset.tol;if(!isFinite(v)||Math.abs(v-a)<=tol)continue;
+      const k=slipOf(v,slips(i.dataset.slips),tol,a);if(k){txt=SLIP[k];break}}
     if(txt)m.textContent=txt},0))})}
+/* missions: a num task whose prompt holds <span class="sslip" hidden data-ans="…" data-tol="…" data-slips="…"></span> gets
+   the slip's message after a wrong answer that matches a wrong path, in place of the case's general hint. The same rule as
+   reading(); Unit 8's U2.soln.missions does this for Unit 8. */
+function missions(){const body=document.getElementById('mbody');if(!body||body._u9)return;body._u9=1;
+  const scan=()=>body.querySelectorAll('.task').forEach(t=>{if(t._u9)return;const sp=t.querySelector('.sslip'),b=t.querySelector('.numrow button'),inp=t.querySelector('.numrow input');if(!sp||!b||!inp)return;t._u9=1;
+    const W=slips(sp.dataset.slips),ans=+sp.dataset.ans,tol=+sp.dataset.tol;
+    b.addEventListener('click',()=>setTimeout(()=>{const fb=t.querySelector('.fbx'),v=num(inp.value);if(!fb||!isFinite(v)||Math.abs(v-ans)<=tol)return;
+      const k=slipOf(v,W,tol,ans);if(k)fb.textContent='Not yet. '+SLIP[k]},0))});
+  scan();new MutationObserver(scan).observe(body,{childList:true,subtree:true})}
+/* mount any simulation placed in a case's evidence, each time a case is drawn (the missions controller does not) */
+function mountSims(){const body=document.getElementById('mbody');if(!body||body._u9m)return;body._u9m=1;
+  const mount=()=>body.querySelectorAll('[data-sim]').forEach(d=>{if(d._m)return;d._m=1;const f=U2[d.dataset.sim];if(f)f(d)});
+  mount();new MutationObserver(mount).observe(body,{childList:true,subtree:true})}
 
 /* ---------- style shared by the unit's models ---------- */
 const STY=`
@@ -271,5 +308,5 @@ if(typeof document!=='undefined'&&document.head&&document.getElementById&&!docum
   const s=document.createElement('style');s.id='u9common';s.textContent=STY;document.head.prepend(s)}
 
 U2.U9={SRC,KW,ACIDS,BASES,ANIONS,HYDROXIDES,SAMPLES,INDICATORS,TITRATION,SOIL,CATIONS,MIX_ACIDS,MIX_BASES,
-  SLIP,reading,sub,sup,chg,sci,pHof,pht,weakX,strongWithWater,solve,titrationPH,acidName,acidFormula,indColor,neutralize,saltFormula,saltState};
+  SLIP,slips,slipOf,reading,missions,mountSims,sub,sup,chg,sci,pHof,pht,weakX,strongWithWater,solve,titrationPH,acidName,acidFormula,indColor,neutralize,saltFormula,saltState};
 })();

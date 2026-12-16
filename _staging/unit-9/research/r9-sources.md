@@ -233,7 +233,7 @@ Course consistency: Unit 4 (4.2) teaches six polyatomic ions: ammonium, hydroxid
 phosphate ("Learn the six"). Unit 9 introduces nitrite, sulfite and acetate as new ions, and the chlorine series
 (perchlorate, chlorate, chlorite, hypochlorite) only in an Honors table. Acetic acid is written CH3COOH, as Unit 8 writes it;
 OpenStax writes HC2H3O2 and CH3CO2H, and pages mention that these are the same acid.
-Ion formulas for the new ions (standard): nitrite NO2⁻, sulfite SO3²⁻, acetate CH3COO⁻, perchlorate ClO4⁻, chlorate ClO3⁻,
+Ion formulas for the new ions (standard): nitrite NO2⁻, sulfite SO3²⁻, acetate C2H3O2⁻ (also written CH3COO⁻), perchlorate ClO4⁻, chlorate ClO3⁻,
 chlorite ClO2⁻, hypochlorite ClO⁻.
 
 ## 7. Real-world pH values used on pages
@@ -269,4 +269,6 @@ pH values for specific Texas rivers; measured pH of 0.10 M HCl; the AgriLife soi
 - titrationPH reproduces OpenStax Table 14.2 to within 0.01 at every row (2.88 against 2.87 at 0 mL of acetic acid;
   4.75 against OpenStax's 4.74 at half-way). Pages quote OpenStax's printed values.
 - Acetic acid notation across units: Unit 6 writes sodium acetate NaCH3COO (reading 6.1 and 6.3); Unit 8 writes
-  NaC2H3O2. Unit 9 writes CH3COOH, CH3COO⁻ and NaCH3COO, and 9.2 names both notations.
+  NaC2H3O2. Decision (Emil, 2026-12-16): the common US textbook form, NaC2H3O2, site-wide. Unit 9 writes the ion C2H3O2⁻
+  and the salt NaC2H3O2, and keeps acetic acid as CH3COOH, as Units 6 and 8 do; 9.2 says HC2H3O2 and CH3COO⁻ are the same
+  acid and ion, and that Unit 6 wrote NaCH3COO.

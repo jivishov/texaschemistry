@@ -43,7 +43,7 @@ because a name ("hydrochloric acid") only makes sense once "acid" is defined; pH
 SE order, swap the folder numbers: the texts refer back by lesson number in about ten places (search `§9.`).
 
 Boundaries with other units:
-- Unit 4 (C.7(B)): ionic names and the six polyatomic ions. 9.2 adds nitrite and sulfite, and names acetate (met in Unit 6 as NaCH₃COO; Unit 8 writes NaC₂H₃O₂).
+- Unit 4 (C.7(B)): ionic names and the six polyatomic ions. 9.2 adds nitrite and sulfite, and names acetate, C₂H₃O₂⁻ (met in Unit 6 as NaCH₃COO; this course now writes NaC₂H₃O₂, as Unit 8 does).
 - Unit 6 (C.9(B)): an acid-base reaction "passes H⁺ from an acid to a base"; "salt" is defined there. 9.1 and 9.5 build on it.
 - Unit 8 (C.11(B)): HCl ionizes; acetic acid is a weak electrolyte, 1.3% ionized at 0.10 M; net ionic equations and
   spectator ions (8.5); molarity and M₁V₁ = M₂V₂ (8.6). 9.4 and 9.5 reuse these.

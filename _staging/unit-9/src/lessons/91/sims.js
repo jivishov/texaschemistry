@@ -20,7 +20,7 @@ const SP={
   NH3:{f:'NH₃',atoms:[{e:'N',x:0,y:0},{e:'H',x:10,y:-15},{e:'H',x:10,y:15},{e:'H',x:19,y:1}],site:[-22,0]},
   'NH4+':{f:'NH₄⁺',z:'+',atoms:[{e:'N',x:0,y:0},{e:'H',x:10,y:-15},{e:'H',x:10,y:15},{e:'H',x:19,y:1},{e:'H',x:-22,y:0,mv:1}]},
   AcOH:{f:'CH₃COOH',atoms:[{e:'C',x:-40,y:-4,lab:'CH₃',r:15},{e:'C',x:-14,y:0},{e:'O',x:-6,y:-22},{e:'O',x:8,y:10},{e:'H',x:28,y:10,mv:1}]},
-  'AcO-':{f:'CH₃COO⁻',z:'−',atoms:[{e:'C',x:-40,y:-4,lab:'CH₃',r:15},{e:'C',x:-14,y:0},{e:'O',x:-6,y:-22},{e:'O',x:8,y:10}],site:[28,10]}};
+  'AcO-':{f:'C₂H₃O₂⁻',z:'−',atoms:[{e:'C',x:-40,y:-4,lab:'CH₃',r:15},{e:'C',x:-14,y:0},{e:'O',x:-6,y:-22},{e:'O',x:8,y:10}],site:[28,10]}};
 /* the reactions: donor and acceptor before; their conjugates after */
 const RX=[
   {k:'hcl',name:'HCl + water',eq:'HCl(g) + H₂O(l) → H₃O⁺(aq) + Cl⁻(aq)',d:'HCl',a:'H2Oa',cb:'Cl-',ca:'H3O+',
@@ -37,8 +37,8 @@ const RX=[
    arr:'The Arrhenius definitions do not apply: there is no water.',
    ext:'The ions NH₄⁺ and Cl⁻ pack into a solid, the white cloud of ammonium chloride. A teacher demonstration in a fume hood only.',
    rev:'At room temperature this reverse step hardly happens; it is shown only to name the conjugates.'},
-  {k:'acetic',name:'Acetic acid + water',eq:'CH₃COOH(aq) + H₂O(l) ⇌ H₃O⁺(aq) + CH₃COO⁻(aq)',d:'AcOH',a:'H2Oa',cb:'AcO-',ca:'H3O+',
-   pairs:'CH₃COOH/CH₃COO⁻ · H₂O/H₃O⁺',ar:'CH₃COOH: an acid',
+  {k:'acetic',name:'Acetic acid + water',eq:'CH₃COOH(aq) + H₂O(l) ⇌ H₃O⁺(aq) + C₂H₃O₂⁻(aq)',d:'AcOH',a:'H2Oa',cb:'AcO-',ca:'H3O+',
+   pairs:'CH₃COOH/C₂H₃O₂⁻ · H₂O/H₃O⁺',ar:'CH₃COOH: an acid',
    arr:'By Arrhenius, acetic acid is an acid: in water it forms some H₃O⁺.',
    ext:'Only the H on the O atom is given. In 0.10 M acetic acid only about 1.3% of the molecules have given it at any moment (OpenStax).'},
   {k:'water',name:'Water + water',eq:'H₂O(l) + H₂O(l) ⇌ H₃O⁺(aq) + OH⁻(aq)',d:'H2Od',a:'H2Oa',cb:'OH-',ca:'H3O+',
