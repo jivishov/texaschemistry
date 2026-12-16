@@ -331,32 +331,80 @@ test('8.5 solubility rules and precipitates', () => {
 });
 
 test('8.6 molarity and dilution', () => {
-  // saline 0.9%: 9.0 g per liter
+  const mL = v => ({v, u: 'mL'});
+  // the volume of a solution: 1.000 mol NaCl in 1.000 kg of water (USGS Bulletin 1421-C, Table 1, 1.0 molal, 25 °C)
+  const n = U8.NACL1M, Vsol = (n.g + 1000 * n.kgWater) / n.rho;
+  printed(Vsol, 1021, 'mL of solution'); printed(Vsol / 1000, 1.02, 'L of solution'); printed(1 / (Vsol / 1000), 0.979, 'molarity');
+  // reading, worked examples: molarity from moles
+  printed(S.molarity(0.250, mL(500.0)), 0.500, 'we1');
+  printed(S.molarity(0.0420, mL(300.0)), 0.140, 'we2'); slips(0.140, [[0.000140, 'mL'], [300.0 / 0.0420 / 1000, 'ratio']], {tol: 0.0007});
+  printed(S.molarity(0.0150, mL(75.0)), 0.200, 'we3'); slips(0.200, [[0.000200, 'mL'], [75.0 / 0.0150 / 1000, 'ratio']], {tol: 0.001});
+  // from mass
+  printed(S.fromMass(7.46, 'KCl', mL(250.0)), 0.400, 'we4');
+  printed(S.fromMass(9.01, 'C6H12O6', mL(250.0)), 0.200, 'we5'); slips(0.200, [[9.01 / 0.25, 'grams'], [0.000200, 'mL'], [9.01 / mm('C6H12O6'), 'noVol']], {tol: 0.001});
+  printed(S.fromMass(3.55, 'Na2SO4', mL(100.0)), 0.250, 'we6'); slips(0.250, [[35.5, 'grams'], [0.000250, 'mL'], [3.55 / mm('Na2SO4'), 'noVol']], {tol: 0.00125});
+  // mass needed, a hydrate included
+  printed(S.massFor(0.150, mL(250.0), 'KNO3'), 3.79, 'we7');
+  printed(S.massFor(0.0500, mL(250.0), 'MgSO4·7H2O'), 3.081, 'we8');
+  slips(3.081, [[S.massFor(0.0500, mL(250.0), 'MgSO4'), 'hydrate'], [3081, 'mL'], [0.01250, 'molOnly']], {tol: 0.015});
+  printed(S.massFor(0.100, mL(50.0), 'FeSO4·7H2O'), 1.390, 'we9');
+  slips(1.390, [[S.massFor(0.100, mL(50.0), 'FeSO4'), 'hydrate'], [1390, 'mL'], [0.00500, 'molOnly']], {tol: 0.007});
+  // ion molarities
+  assert.deepEqual(Array.from(S.ionMolarities('Na2SO4', 0.25), x => x.M), [0.5, 0.25]);
+  printed(S.particles('Na2SO4', 0.25), 0.75, 'we10 total');
+  printed(S.ionMolarities('AlCl3', 0.150)[1].M, 0.450, 'we11'); slips(0.450, [[0.150, 'sub'], [0.600, 'total']], {tol: 0.002});
+  printed(S.particles('(NH4)3PO4', 0.120), 0.480, 'we12'); slips(0.480, [[0.360, 'total'], [0.240, 'sub'], [0.960, 'poly']], {tol: 0.0024});
+  // dilutions
+  printed(S.dilute({M1: 2.00, V1: 25.00, V2: 500.0}), 0.100, 'we13');
+  printed(S.dilute({M1: 1.50, M2: 0.300, V2: 250.0}), 50.0, 'we14'); slips(50.0, [[1250, 'inverse'], [0.0500, 'toML']], {tol: 0.25});
+  const sr = S.serial(1.00, [[10.00, 100.0], [10.00, 250.0]]);
+  printed(sr[1], 0.00400, 'we15'); slips(0.00400, [[0.100, 'oneStep'], [0.0400, 'oneStep']], {tol: 0.00002});
+  // the fluoride chain (EPA 9214, 5.8 and 5.9; the course's standards)
+  const F = U8.FLUORIDE;
+  printed(F.stock.gNaF * 1000 * mm('F') / mm('NaF') / (F.stock.mL / 1000), 1000, 'EPA stock, mg/L of F-');
+  const mid = S.dilute({M1: F.stock.mgL, V1: F.steps[0].take, V2: F.steps[0].to});
+  assert.equal(mid, F.standards.from);
+  assert.deepEqual(Array.from(F.standards.take, v => String(r(S.dilute({M1: mid, V1: v, V2: F.standards.to}), 2))), ['1.00', '2.00', '4.00']);
+  assert.equal(chem.roundSig(S.mgLtoM(1000, 'F'), 3), '0.0526');
+  assert.equal(chem.roundSig(S.mgLtoM(4.00, 'F'), 3), '0.000211');
+  assert.equal(F.atOrAbove, 16); assert.equal(F.wells, 48);
+  // reading items
+  printed(S.fromMass(2.98, 'KCl', mL(200.0)), 0.200, 'r2');
+  printed(S.ionMolarities('Al(NO3)3', 0.20)[1].M, 0.60, 'r6');
+  printed(S.particles('K3PO4', 0.050), 0.20, 'r7');
+  printed(S.dilute({M1: 0.600, V1: 50.0, V2: 200.0}), 0.150, 'r9'); printed(0.600 * 50 / 150, 0.200, 'r9 water added');
+  printed(S.dilute({M1: 100, V1: 2.00, V2: 100.0}), 2.00, 'r10');
+  // missions: Make the standard
+  printed(S.massFor(0.250, mL(250.0), 'NaNO3'), 5.312, 'm-1'); slips(5.312, [[0.0625, 'molOnly'], [5312, 'mL']], {tol: 0.027});
+  printed(S.fromMass(8.30, 'KI', mL(500.0)), 0.1000, 'm-2'); slips(0.1000, [[16.6, 'grams'], [0.0001, 'mL'], [0.2000, 'flask']], {tol: 0.0005});
+  printed(S.massFor(0.100, mL(100.0), 'ZnSO4·7H2O'), 2.875, 'm-3');
+  slips(2.875, [[S.massFor(0.100, mL(100.0), 'ZnSO4'), 'hydrate'], [2875, 'mL'], [0.0100, 'molOnly']], {tol: 0.015});
+  const naf = 1000 / 1000 * (100.0 / 1000) * mm('NaF') / mm('F');   // g of NaF for 100.0 mL of 1,000 mg/L F-
+  printed(naf, 0.2210, 'm-4'); slips(0.2210, [[0.1000, 'mmion'], [221.0, 'mg'], [2.210, 'perL']], {tol: 0.0011});
+  printed(S.massFor(0.0500, mL(500.0), 'MgCl2'), 2.380, 'm-5'); slips(2.380, [[4.760, 'sub'], [0.02500, 'molOnly'], [2380, 'mL']], {tol: 0.012});
+  printed(5.95 / mm('KBr'), 0.05000, 'm-6'); slips(0.05000, [[5.95, 'grams']], {tol: 0.00025});
+  // missions: Molarity
   const sal = S.fromMass(U8.SALINE.gL, 'NaCl', 1);
-  printed(sal, 0.154, 'saline');
-  slips(0.154, [[9.0, 'grams'], [0.0154, 'mL']]);
-  // copper(II) sulfate from the hydrate
-  const hy = S.massFor(U8.CUSO4.M, {v: U8.CUSO4.mL, u: 'mL'}, U8.CUSO4.hydrate);
-  const an = S.massFor(U8.CUSO4.M, {v: U8.CUSO4.mL, u: 'mL'}, U8.CUSO4.anhydrous);
-  printed(hy, 6.242, 'CuSO4·5H2O');
-  printed(an, 3.990, 'CuSO4');
-  slips(6.242, [[3.990, 'hydrate'], [6242, 'mL']]);
-  slips(3.990, [[6.242, 'anhydrous']]);
-  // calcium chloride's ions
+  printed(sal, 0.154, 'saline'); slips(0.154, [[9.0, 'grams'], [0.000154, 'mL'], [0.9 / 58.44, 'per100mL']], {tol: 0.0008});
+  const hy = S.massFor(U8.CUSO4.M, mL(U8.CUSO4.mL), U8.CUSO4.hydrate);
+  const an = S.massFor(U8.CUSO4.M, mL(U8.CUSO4.mL), U8.CUSO4.anhydrous);
+  printed(hy, 6.242, 'CuSO4·5H2O'); printed(an, 3.990, 'CuSO4');
+  slips(6.242, [[3.990, 'hydrate'], [6242, 'mL'], [0.02500, 'molOnly']], {tol: 0.031});
   slips(0.20, [[0.10, 'sub'], [0.30, 'total']], {dp: 2});
-  // the fluoride stock and its standards
-  const naf = 100.0 * mm('NaF') / mm('F');
-  printed(naf, 221.0, 'mg NaF for 100.0 mg of F-');
-  printed(U8.FLUORIDE.niosh.gNaF * 1e6 * mm('F') / mm('NaF') / U8.FLUORIDE.niosh.mL, 100, 'NIOSH stock, µg/mL');
-  slips(221.0, [[100.0, 'mmion']]);
-  const stockM = S.mgLtoM(100.0, 'F');
-  assert.equal(chem.roundSig(stockM, 3), '0.00526');
-  const std = U8.FLUORIDE.standards.map(([a, b]) => S.dilute({M1: 100.0, V1: a, V2: b}));
-  assert.deepEqual(Array.from(std, v => String(r(v, 1))), ['10.0', '20.0', '40.0']);
-  slips(10.0, [[1000, 'inverse'], [S.dilute({M1: 100.0, V1: 10.00, V2: 90.0}), 'added']], {dp: 1});
-  printed(S.dilute({M1: 10.0, V1: 10.00, V2: 100.0}), 1.0, 'second step');
-  slips(1.0, [[10.0, 'oneStep']], {dp: 1});
-  assert.ok(U8.FLUORIDE.above / U8.FLUORIDE.wells === 1 / 3);
+  printed(S.mgLtoM(8.3, 'F') * 1e4, 4.37, 'well sample, 1e-4 M');
+  slips(S.mgLtoM(8.3, 'F'), [[S.mgLtoM(8.3, 'NaF'), 'mmion'], [8.3 / mm('F'), 'mg']], {tol: 0.000003});
+  // missions: Dilutions
+  printed(S.dilute({M1: 2.50, M2: 0.150, V2: 500.0}), 30.0, 'd-1'); slips(30.0, [[2.50 * 500.0 / 0.150, 'inverse'], [0.0300, 'toML']], {tol: 0.15});
+  printed(S.dilute({M1: 0.600, V1: 15.00, V2: 75.0}), 0.120, 'd-2'); slips(0.120, [[0.150, 'added'], [3.00, 'inverse']], {tol: 0.0006});
+  const d3 = S.serial(3.00, [[5.00, 250.0], [10.00, 100.0]]);
+  printed(d3[0], 0.0600, 'd-3 step 1'); printed(d3[1], 0.00600, 'd-3'); slips(0.00600, [[0.0600, 'oneStep']], {tol: 0.00003});
+  printed(S.dilute({M1: U8.ACIDRULE.hclM, M2: 1.0, V2: 250.0}), 20.8, 'd-4');
+  slips(20.83, [[3000, 'inverse'], [0.02083, 'toML']], {tol: 0.2});
+  // the reading models offer no mission compound
+  const MISSION = ['NaNO3', 'KI', 'ZnSO4', 'MgCl2', 'KBr', 'NaCl', 'CuSO4', 'CaCl2', 'NaF', 'NH4Cl', 'HCl'];
+  const sims = fs.readFileSync(path.join(__dirname, '..', U, 'lessons/86/sims.js'), 'utf8');
+  const solver = /const SOLUTES=\[([^\]]*)\]/.exec(sims)[1], bench = /const STOCKS=\[([^\]]*)\]/.exec(sims)[1];
+  for (const f of MISSION) for (const list of [solver, bench]) assert.ok(!new RegExp(`f:'${f.replace(/[()]/g, '\\$&')}['·]`).test(list), f);
 });
 
 test('the case file: scale at the desalination plant', () => {

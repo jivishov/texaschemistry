@@ -250,7 +250,12 @@ const SLIP={
   allIons:'Your answer counts every ion. The question asks about one kind of ion only.',
   units:'Your answer is off by a factor of 1,000: a reading was not converted. 1 mS/cm = 1,000 µS/cm.',
   formula:'Your answer is the moles of the compound. Each formula unit gives several ions: multiply by the number of ions it gives.',
-  convDir:'Your answer converts the wrong way. 1 mS/cm = 1,000 µS/cm, so the same reading is a larger number in µS/cm than in mS/cm.'};
+  convDir:'Your answer converts the wrong way. 1 mS/cm = 1,000 µS/cm, so the same reading is a larger number in µS/cm than in mS/cm.',
+  molOnly:'Your answer stops at moles. Multiply the moles by the molar mass to get grams.',
+  per100mL:'Your answer is for 100 mL. A percent (m/v) gives grams in each 100 mL of solution; a liter holds ten times as much.',
+  toML:'Your answer is in liters. The question asks for milliliters: 1 L = 1,000 mL.',
+  noVol:'Your answer is the moles of solute. Divide by the liters of solution to get the molarity.',
+  flask:'Your answer uses a different volume. Use the volume of solution the flask was filled to.'};
 /* data-slips="12.3:mL|45.1:hydrate" -> [[12.3,'mL'],[45.1,'hydrate']] */
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
 /* reading: after a worked example's Check, an input.wein[data-slips] that matches a wrong path gets the slip's feedback in the

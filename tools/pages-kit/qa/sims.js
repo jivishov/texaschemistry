@@ -42,6 +42,7 @@ fs.mkdirSync(out, {recursive: true});
       const play = (await s.$$(':scope > .ctl button')).length ? await s.$(':scope > .ctl button.primary') : null;
       if (!btns.length) btns.push(null);
       for (const [i, h] of btns.entries()) {
+        if (h && !(await h.isVisible())) continue;   // a control hidden by an earlier choice (8.6's bench hides its pipettes in the acid view)
         if (h) { await h.click(); await p.waitForTimeout(500); }
         if (play && /play|replay/i.test(await play.textContent())) {
           await play.click(); await p.waitForTimeout(4500); await shot(`m${i}_mid`); await p.waitForTimeout(6000); await shot(`m${i}_end`);

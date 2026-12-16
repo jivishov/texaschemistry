@@ -1672,7 +1672,12 @@ const SLIP={
   allIons:'Your answer counts every ion. The question asks about one kind of ion only.',
   units:'Your answer is off by a factor of 1,000: a reading was not converted. 1 mS/cm = 1,000 µS/cm.',
   formula:'Your answer is the moles of the compound. Each formula unit gives several ions: multiply by the number of ions it gives.',
-  convDir:'Your answer converts the wrong way. 1 mS/cm = 1,000 µS/cm, so the same reading is a larger number in µS/cm than in mS/cm.'};
+  convDir:'Your answer converts the wrong way. 1 mS/cm = 1,000 µS/cm, so the same reading is a larger number in µS/cm than in mS/cm.',
+  molOnly:'Your answer stops at moles. Multiply the moles by the molar mass to get grams.',
+  per100mL:'Your answer is for 100 mL. A percent (m/v) gives grams in each 100 mL of solution; a liter holds ten times as much.',
+  toML:'Your answer is in liters. The question asks for milliliters: 1 L = 1,000 mL.',
+  noVol:'Your answer is the moles of solute. Divide by the liters of solution to get the molarity.',
+  flask:'Your answer uses a different volume. Use the volume of solution the flask was filled to.'};
 /* data-slips="12.3:mL|45.1:hydrate" -> [[12.3,'mL'],[45.1,'hydrate']] */
 const slips=s=>String(s||'').split('|').map(x=>x.split(':')).filter(a=>a.length===2&&isFinite(+a[0])).map(([v,k])=>[+v,k]);
 /* reading: after a worked example's Check, an input.wein[data-slips] that matches a wrong path gets the slip's feedback in the
@@ -1703,7 +1708,7 @@ U2.soln={ION,ion,ionText,compose,split,dissociate,dissociationText,nameOf,RULES,
    solubility rules, reading curves, the membrane plant's concentration factor); this file holds only Unit 8's data and the
    few helpers built on it. Lessons add their models in their own files.
    U2.U8   WATER, HYDRATION, RADII, DISSOLVE (8.1); COND, kappa (8.2); CURVES, NA2SO4, CE2SO43, SUCROSE, O2, o2(T), TCEQ, POND, CO2,
-           HEATPACK (8.3); CUBE, TEA (8.4); KSP, HARDCLASS, hardClass, EDWARDS, SAWS, hardMmol, SCALE (8.5); SALINE, CUSO4, FLUORIDE, ACIDRULE (8.6);
+           HEATPACK (8.3); CUBE, TEA (8.4); KSP, HARDCLASS, hardClass, EDWARDS, SAWS, hardMmol, SCALE (8.5); SALINE, CUSO4, NACL1M, FLUORIDE, ACIDRULE (8.6);
            SALT_MINE; CASE (the case file's plant, brine, feed water, pilot runs and gypsum limits), gypsum(T); SRC;
            NACL_A and MODEL (water molecules, the water around an ion, a block of rock salt, for the 3D scenes)
    Units: solubilities in g of anhydrous solute per 100 g of water; concentrations in mg/L or mol/L; conductivity in µS/cm;
@@ -1759,9 +1764,17 @@ const SRC={
   pubchemAgCl:'PubChem, Silver Chloride (CID 24561), Physical Description, from the Merck Index',
   pubchemAgNO3:'PubChem, Silver Nitrate (CID 24470), Hazards (USCG, 1999)',
   wrir:'USGS Water-Resources Investigations Report 02-4045, Table 3',
-  ofr03:'USGS Open-File Report 03-345, southern High Plains wells (2001)',
-  niosh:'NIOSH Manual of Analytical Methods, Method 8308, step 8',
-  illinois:'Illinois Division of Research Safety, acid dilution guidance',
+  ofr03:'L. Fahlquist, Ground-Water Quality of the Southern High Plains Aquifer, Texas and New Mexico, 2001, USGS Open-File Report 03-345 (2003)',
+  niosh:'NIOSH Manual of Analytical Methods, Method 8308, Fluoride in urine, Issue 3 (2016), Reagents, item 8 (not used on the pages: a urine method)',
+  epa9214:'U.S. EPA, SW-846 Method 9214, Potentiometric Determination of Fluoride in Aqueous Samples with Ion-Selective Electrode, Revision 0 (December 1996), sections 5.8 to 5.10',
+  ecfr:'40 CFR 141.62, maximum contaminant levels for inorganic contaminants (eCFR, checked 2026-12-16)',
+  epaF:'U.S. EPA, "Fluoride in Drinking Water" (page last updated August 3, 2026)',
+  beg2020:'Reedy and Scanlon, Assessment of Fluoride in Groundwater and Public Water Supply Systems in Texas, Bureau of Economic Geology for TCEQ (2020)',
+  twdb2011:'Reedy, Scanlon, Walden and Strassberg, Naturally Occurring Groundwater Contamination in Texas, TWDB contract report 1004831125 (2011)',
+  usgs1421:'Potter and Brown, The Volumetric Properties of Aqueous Sodium Chloride Solutions, USGS Bulletin 1421-C (1977), Table 1',
+  os33:'OpenStax Chemistry 2e (2019), section 3.3, Molarity',
+  os34:'OpenStax Chemistry 2e (2019), section 3.4, Other Units for Solution Concentrations',
+  illinois:'University of Illinois Division of Research Safety, "Acids - Mineral Acids" (last updated May 22, 2026)',
   mrds:'USGS Mineral Resources Data System, Grand Saline salt mine',
   tarquin:'A. Tarquin, pilot study at the Kay Bailey Hutchison Desalination Plant, Texas Water Development Board (2011), Table 2.1',
   macharg:'J. MacHarg, Texas Water Development Board (2011), feed water of July 2010',
@@ -1874,12 +1887,24 @@ const SCALE={quote:'When hard water is heated, such as in a home water heater, s
   why:{quote:'Bicarbonates of calcium and magnesium decompose in steam boilers and hot-water facilities to form scale',src:'wrir'}};
 
 /* ---------- 8.6 molarity and dilution ---------- */
-const SALINE={pct:0.9,gL:9.0,f:'NaCl'};
+/* physiological saline: "0.9% mass/volume (m/v) ... 0.9 g of solute per 100 mL of solution" (OpenStax 3.4), so 9.0 g per liter */
+const SALINE={pct:0.9,gL:9.0,f:'NaCl',src:'os34'};
 const CUSO4={M:0.100,mL:250.0,hydrate:'CuSO4·5H2O',anhydrous:'CuSO4'};
-/* fluoride: the High Plains wells, and the stock solution of the course's lab (221.0 mg NaF in 1.000 L gives 100.0 mg/L F-) */
-const FLUORIDE={wells:48,above:16,limit:4,stock:{mgNaF:221.0,L:1.000},niosh:{gNaF:0.2211,mL:1000,ugPerML:100},
-  standards:[[10.00,100.0],[20.00,100.0],[40.00,100.0]],src:['ofr03','niosh']};
-const ACIDRULE={quote:'Always dilute by adding acid to water and not water to acid.',src:'illinois'};
+/* 1.000 mol of NaCl in 1.000 kg of water: the density of a 1.0 molal solution at 25 °C is 1.03621 g/cm³ (USGS Bulletin 1421-C,
+   Table 1), so the solution's volume is (58.44 + 1000) g ÷ 1.03621 g/mL = 1021 mL, and its molarity 0.979 M */
+const NACL1M={g:58.44,kgWater:1.000,rho:1.03621,T:25,src:'usgs1421'};
+/* fluoride. Wells: 48 samples from primarily domestic wells of the southern High Plains aquifer, 2001; 16 were "4.0 mg/L (USEPA
+   MCL) or larger"; range 0.4 to 8.3, median 2.4 mg/L (OFR 03-345). The standard: 4.0 mg/L (40 CFR 141.62), for public water
+   systems only (BEG 2020). The stock follows EPA Method 9214: 5.8, 0.2210 g of NaF made up to 100 mL is 1,000 mg/L of F-;
+   5.9, 10.0 mL of it made up to 100 mL is 100 mg/L. The course's standards, chosen to bracket 4 mg/L: 1.00, 2.00 and 4.00 mL of
+   the 100 mg/L solution, each made up to 100.0 mL. Each step names the solution it starts from. */
+const FLUORIDE={wells:48,atOrAbove:16,limit:4.0,range:[0.4,8.3],median:2.4,
+  stock:{gNaF:0.2210,mL:100.0,mgL:1000},
+  steps:[{from:1000,take:10.00,to:100.0}],
+  standards:{from:100,take:[1.00,2.00,4.00],to:100.0},src:['ofr03','ecfr','beg2020','twdb2011','epa9214']};
+/* the acid rule, word for word; concentrated hydrochloric acid is "about 38% or 12 M" (same page) */
+const ACIDRULE={quote:'Always dilute by adding acid to water and not water to acid. Adding water to concentrated acid may cause violent boiling of the solution and splashing.',
+  hclM:12,src:'illinois'};
 const SALT_MINE={topFt:213,bottomMiles:4,since:1931,src:'mrds'};
 
 /* ---------- the case file: scale at the desalination plant ---------- */
@@ -1957,7 +1982,7 @@ main.book .pbody>[data-sim].u8tall .cv{min-height:330px}
 if(typeof document!=='undefined'&&document.head&&!document.getElementById('u8common')){const s=document.createElement('style');s.id='u8common';s.textContent=STY;document.head.prepend(s)}
 
 U2.U8={SRC,WATER,HYDRATION,RADII,DISSOLVE,COND,CURVES,NA2SO4,CE2SO43,SUCROSE,O2,o2,TCEQ,POND,CO2,HEATPACK,CUBE,TEA,KSP,HARDCLASS,
-  hardClass,kappa,EDWARDS,SAWS,hardMmol,SCALE,SALINE,CUSO4,FLUORIDE,ACIDRULE,SALT_MINE,CASE,logKgyp,logKanh,gypsum,NACL_A,MODEL};
+  hardClass,kappa,EDWARDS,SAWS,hardMmol,SCALE,SALINE,CUSO4,NACL1M,FLUORIDE,ACIDRULE,SALT_MINE,CASE,logKgyp,logKanh,gypsum,NACL_A,MODEL};
 })();
 
 /* ===== Lesson 8.3 simulations: saturation and solubility curves.
