@@ -254,6 +254,7 @@ const SLIP={
   molOnly:'Your answer stops at moles. Multiply the moles by the molar mass to get grams.',
   per100mL:'Your answer is for 100 mL. A percent (m/v) gives grams in each 100 mL of solution; a liter holds ten times as much.',
   toML:'Your answer is in liters. The question asks for milliliters: 1 L = 1,000 mL.',
+  subInv:'Your answer uses the subscript the wrong way. Each formula unit gives several of this ion, so the compound’s molarity is the ion’s molarity divided by that number.',
   noVol:'Your answer is the moles of solute. Divide by the liters of solution to get the molarity.',
   flask:'Your answer uses a different volume. Use the volume of solution the flask was filled to.'};
 /* data-slips="12.3:mL|45.1:hydrate" -> [[12.3,'mL'],[45.1,'hydrate']] */

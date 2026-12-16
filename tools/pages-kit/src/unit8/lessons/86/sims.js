@@ -12,7 +12,9 @@
 (function(){
 const U2=window.U2;const{el,btn,seg,ro,grp,shell,fit,loop,css,F,REDUCED}=U2;
 const U8=U2.U8,S=U2.soln,C=U2.chem,NB=' ';
-const sub=f=>f.replace(/(\d+)/g,d=>d.split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join('')).replace('·','·');
+/* subscripts for a formula; a hydrate's leading count after the dot stays full size: AlCl3·6H2O -> AlCl₃·6H₂O */
+const SUB=s=>s.replace(/\d/g,c=>'₀₁₂₃₄₅₆₇₈₉'[c]);
+const sub=f=>f.split('·').map((p,i)=>i?p.replace(/^(\d*)(.*)$/,(m,n,r)=>n+SUB(r)):SUB(p)).join('·');
 const sig=(v,n=3)=>String(C.roundSig(v,n));
 const mm=f=>C.molarMass(f).g;
 /* a volumetric flask: a round bulb and a long neck with one mark. (cx, base) is the bottom centre; R the bulb radius; returns
@@ -32,7 +34,7 @@ function levelY(g,f){const top=g.bulbC-g.R*.92;return f<=1?g.base-(g.base-top)*f
 /* ---------- U2.molaritySolver ----------
    Solutes: none of them is a mission compound. Mass 0.50 to 20.00 g by 0.50 g; flasks of 100.0, 250.0, 500.0 and 1000.0 mL. */
 const SOLUTES=[{f:'KCl',name:'potassium chloride'},{f:'KNO3',name:'potassium nitrate'},{f:'Na2SO4',name:'sodium sulfate'},
-  {f:'AlCl3',name:'aluminum chloride'},{f:'K3PO4',name:'potassium phosphate'},{f:'C6H12O6',name:'glucose',mol:1},{f:'C12H22O11',name:'sucrose',mol:1}];
+  {f:'AlCl3·6H2O',name:'aluminum chloride hexahydrate'},{f:'K3PO4',name:'potassium phosphate'},{f:'C6H12O6',name:'glucose',mol:1},{f:'C12H22O11',name:'sucrose',mol:1}];
 const FLASKS=[100.0,250.0,500.0,1000.0];
 U2.molaritySolver=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u8sim');
   let si=0,g=7.50,vi=1;
@@ -84,7 +86,7 @@ U2.flaskPrep=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
   root.append(el('p','simnote','A drawing, not to scale. The 1.02 L comes from the density of 1.000 mol of NaCl in 1.000 kg of water at 25 °C, 1.03621 g/cm³ (USGS Bulletin 1421-C, 1977): 1058.44 g ÷ 1.03621 g/mL = 1021 mL.'));
   function paint(){bB.disabled=mode===1||k===0;bN.disabled=mode===1||k===STEPS.length-1;bR.disabled=mode===1;
     if(mode===0){rS.v.textContent=(k+1)+' of '+STEPS.length+': '+STEPS[k][0];say.textContent=STEPS[k][1];
-      rV.v.textContent=k>=2?'250.0 mL':'less than 250.0 mL';rC.v.textContent=k>=2?'0.150 M':'not yet known'}
+      rV.v.textContent=k>=2?'250.0 mL':k===1?'less than 250.0 mL':'none yet';rC.v.textContent=k>=2?'0.150 M':'not yet known'}
     else{rS.v.textContent='58.44 g NaCl + 1.000 kg of water';say.textContent='The solid takes up room, and the volumes do not simply add (Lesson 8.1). The solution is about 1.02 L, so 1.000 mol in it is about 0.98 M, not 1.00 M. To make 1.00 M, dissolve the solid and fill a 1 L flask to the mark.';
       rV.v.textContent=Math.round(Vs)+' mL';rC.v.textContent=sig(1/(Vs/1000))+' M'}L.kick()}
   const go=d=>{shown=k;k=Math.max(0,Math.min(STEPS.length-1,k+d));if(REDUCED){t=1}else{t=0;run=true;L.run=true}paint()};
@@ -162,7 +164,7 @@ U2.dilutionBench=function(root,opts={}){const o=Object.assign({},root.dataset,op
   const{c}=shell(root,+o.aspect||.5,'A dilution bench: a pipette takes a measured volume of a stock solution into a volumetric flask, which is then filled with water to the mark. The readouts give the moles taken and the new molarity. A separate view, a simulation only, shows the order of mixing for a concentrated acid: acid poured into water, or water poured into acid, which can boil violently and splash.');
   const rN=ro('Moles taken',''),rM=ro('New molarity, M₂',''),rW=ro('Water added, about','');const rs=el('div','ros');rs.append(rN,rM,rW);root.append(rs);
   const say=el('p','u8why');say.setAttribute('role','status');root.append(say);
-  root.append(el('p','simnote','A simulation. M₁V₁ = M₂V₂, with V₂ the volume of the whole diluted solution: the flask is filled to the mark, so the water added is only about V₂ − V₁. The acid view is not a procedure to carry out; in this course a concentrated acid is diluted only in this simulation.'));
+  root.append(el('p','simnote','A simulation. M₁V₁ = M₂V₂, with V₂ the volume of the whole diluted solution: the flask is filled to the mark, so the water added is only about V₂ − V₁. The acid view is not a procedure to carry out. In this course, a concentrated acid is diluted only on paper and in the dilution-bench simulation.'));
   function paint(){const s=STOCKS[si];gP.hidden=gV.hidden=!!s.acid;gW.hidden=!s.acid;
     if(s.acid){rN.v.textContent='not shown';rM.v.textContent='not shown';rW.v.textContent='not shown';
       say.textContent=way?'Simulation: water poured into a concentrated acid. “Adding water to concentrated acid may cause violent boiling of the solution and splashing” (University of Illinois Division of Research Safety).':'Simulation: the acid is poured slowly into the water. “Always dilute by adding acid to water and not water to acid” (University of Illinois Division of Research Safety).'}
@@ -201,7 +203,7 @@ U2.serialDilution=function(root,opts={}){const o=Object.assign({},root.dataset,o
   const ctl=el('div','ctl');ctl.append(grp('Step 2 takes',sT));root.append(ctl);
   const{c}=shell(root,+o.aspect||.46,'Three volumetric flasks in a row. The first holds the fluoride stock, 1000 milligrams per liter. 10.0 milliliters of it, made up to 100 milliliters, give 100 milligrams per liter. Then 1, 2 or 4 milliliters of that, made up to 100 milliliters, give a standard of 1, 2 or 4 milligrams per liter.');
   const r1=ro('Stock (EPA 9214, 5.8)',''),r2=ro('Step 1 (EPA 9214, 5.9)',''),r3=ro('Step 2: the standard','');const rs=el('div','ros');rs.append(r1,r2,r3);root.append(rs);
-  root.append(el('p','simnote','The stock and step 1 follow U.S. EPA Method 9214, a method for fluoride in drinking water and groundwater. The 1, 2 and 4 mg/L standards are chosen for this lesson to bracket 4 mg/L, the federal standard; the method lists its own series. mol/L uses fluoride’s molar mass, 18.998 g/mol.'));
+  root.append(el('p','simnote','The stock and step 1 follow U.S. EPA Method 9214, a method for fluoride in water samples, drinking water and groundwater among them. The 1, 2 and 4 mg/L standards are chosen for this lesson to reach up to 4 mg/L, the federal standard; the method lists its own series. mol/L uses fluoride’s molar mass, 18.998 g/mol.'));
   const lab=v=>sig(v)+' mg/L, '+sig(S.mgLtoM(v,'F'))+' M';
   function paint(){const v=st.take[ti],fin=S.dilute({M1:mid,V1:v,V2:st.to});r1.v.textContent=lab(Fd.stock.mgL);r2.v.textContent=lab(mid);r3.v.textContent=lab(fin);L.kick()}
   const L=loop(c,()=>{const{x,w,h}=fit(c);x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);const fs=Math.max(9.5,Math.min(12,w/52));const v=st.take[ti],fin=S.dilute({M1:mid,V1:v,V2:st.to});

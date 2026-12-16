@@ -191,7 +191,7 @@ const NACL1M={g:58.44,kgWater:1.000,rho:1.03621,T:25,src:'usgs1421'};
 /* fluoride. Wells: 48 samples from primarily domestic wells of the southern High Plains aquifer, 2001; 16 were "4.0 mg/L (USEPA
    MCL) or larger"; range 0.4 to 8.3, median 2.4 mg/L (OFR 03-345). The standard: 4.0 mg/L (40 CFR 141.62), for public water
    systems only (BEG 2020). The stock follows EPA Method 9214: 5.8, 0.2210 g of NaF made up to 100 mL is 1,000 mg/L of F-;
-   5.9, 10.0 mL of it made up to 100 mL is 100 mg/L. The course's standards, chosen to bracket 4 mg/L: 1.00, 2.00 and 4.00 mL of
+   5.9, 10.0 mL of it made up to 100 mL is 100 mg/L. The course's standards, chosen to reach up to 4 mg/L: 1.00, 2.00 and 4.00 mL of
    the 100 mg/L solution, each made up to 100.0 mL. Each step names the solution it starts from. */
 const FLUORIDE={wells:48,atOrAbove:16,limit:4.0,range:[0.4,8.3],median:2.4,
   stock:{gNaF:0.2210,mL:100.0,mgL:1000},

@@ -38,11 +38,11 @@ needs is in this file and the repository.
 | 1. The kit (`tools/pages-kit/`) | Done. The original generator was lost; this one was rebuilt from the 74 published pages and reproduces them byte for byte. |
 | 2. Fact check and `unit8/blueprint.html` | Done. The blueprint is the plan for every lesson. |
 | 3. `soln.js`, the unit data (`src/unit8/common.js`), glossaries 1 to 6, tests, image prompts | Done. |
-| 4. Lessons, one step each | **8.1 to 8.5 done and reviewed.** Now: **8.6**. Sections 3, 4 and 5 below describe 8.6 (rewritten 2026-12-16 from the blueprint, section 9, sections 2 and 11 to 14, and `research/r85-86-rules-molarity.md` items 7 to 12, with the sources opened again). `lessons/85/` is the format to copy. |
+| 4. Lessons, one step each | **8.1 to 8.6 done and reviewed.** Next: step 5, the unit hub. (8.6 built 2026-12-16.) Sections 3, 4 and 5 below describe 8.6 (rewritten 2026-12-16 from the blueprint, section 9, sections 2 and 11 to 14, and `research/r85-86-rules-molarity.md` items 7 to 12, with the sources opened again). `lessons/85/` is the format to copy. |
 | 5. Unit hub page, course-home tile, final checks | Later. The user will make the 8 hub images with Codex from `src/unit8/image-prompts.md`. If they are not ready by then, draw simple tiles. |
 | 6. Case file, "Scale at the desalination plant" | Optional, last. Until it exists the missions pages keep `noCaseTab:true`. |
 
-**Not linked yet.** The pages `unit8/reading-8-1.html` to `reading-8-5.html` and `missions-8-1.html` to `missions-8-5.html`
+**Not linked yet.** The pages `unit8/reading-8-1.html` to `reading-8-6.html` and `missions-8-1.html` to `missions-8-6.html`
 exist, but nothing links to them.
 The Unit 8 tile on `index.html` stays "planned" until step 5.
 
@@ -438,6 +438,48 @@ sweeping the fixes for new errors, one skeptic refuting what they reported). New
     - *Prevent:* check a chosen value against the lesson's data, use a sourced range where one exists (d-3 now uses SAWS's
       calcium range), and label the rest "a value chosen for this problem".
 
+### Found in the 8.6 build and reviews (items 76 to 87)
+
+Lesson 8.6 was reviewed by the same two reviewers (science and sources; items, missions and wording). New kinds:
+
+76. **A slip whose advice points the wrong way for the task.** `total` ("add every ion") was attached to an answer that
+    already counted every ion, when the question asked for Cl⁻ only; `sub` ("multiply by the subscript") was attached where the
+    student had to divide. A recurrence of item 43 in the direction of the fix, not of the path.
+    - *Prevent:* read each slip's advice against what the student must do next. 8.6 added `allIons` uses and `subInv`.
+77. **A tab intro that answers a pick.** "Six solutions to prepare in volumetric flasks" answered "Which glassware?"; "the moles
+    stay the same ... V₂ the final volume" answered two Dilutions picks. A case title ("Water added is not V₂") did the same.
+    - *Prevent:* read each tab's intro and each case's title against every pick and decide in the tab (items 51 and 70).
+78. **A decide copied from a reading item or sentence.** m-1's decide was item r4 almost word for word; mo-4's key copied a
+    sentence of §8.6.4; mo-3's decide was slide item s6 with other numbers.
+    - *Prevent:* search reading.html and items.js for the words of each decide key, not only for its numbers and compounds.
+79. **A blueprint source of the wrong kind.** The blueprint's fluoride stock came from NIOSH 8308, a urine method, and cited
+    "step 8", which is a reagent number. EPA Method 9214 is the water method.
+    - *Prevent:* read a method's scope (its section 1) before citing it, and cite the item number as the source prints it.
+80. **A place narrowed.** "48 wells there", after "the Texas High Plains", but the USGS sample covered Texas and eastern New
+    Mexico.
+    - *Prevent:* copy a sample's place exactly from the source's title or abstract.
+81. **A technical word used loosely.** Standards of 1.00 to 4.00 mg/L were said to "bracket" 4 mg/L, which sits at their top.
+    - *Prevent:* check words such as bracket, between, above and at least against the numbers they describe.
+82. **A tolerance that rejects its own named rounding by floating point.** 0.15 lies exactly 0.004 from 0.154, and judge
+    rejected it at tol 0.004.
+    - *Prevent:* assert in the test that each rounding the explanation names is accepted (`S.judge(0.15, 0.154, {tol}).ok`).
+83. **Scientific notation in a mission answer.** The missions controller reads the number with parseFloat, so "4.37×10⁻⁴" is
+    scored as 4.37, though `U2.soln.missions()` (parseNum) would read it.
+    - *Prevent:* ask for a decimal in the prompt, or choose a unit that avoids powers of ten. `missions.tpl.js` is shared with
+      Units 1 to 7 and cannot change.
+84. **A model offering a solid that cannot be used as drawn.** The solver offered anhydrous AlCl₃ to weigh and dissolve; it
+    reacts violently with water. It now offers the hexahydrate.
+    - *Prevent:* for each solid a model weighs, ask whether a lab would weigh that form.
+85. **A mission skill taught only in the Honors box.** Changing mg/L to mol/L was in the Honors box only, but two missions
+    need it. The core reading now has one sentence on it.
+    - *Prevent:* list the skills each mission num needs and find each on the core path.
+86. **Evidence that contradicts its own decide.** 15.00 mL + 60.0 mL "measured as 75.0 mL", with a key saying volumes do not
+    always add.
+    - *Prevent:* recompute every number in a case's evidence against the claim its decide makes.
+87. **A QA script that timed out on a model's own controls.** `qa/sims.js` collected a model's buttons once and then clicked
+    ones hidden by an earlier choice (8.6's bench hides its pipettes in the acid view). It now skips hidden buttons; shoot
+    such views with a short script of your own.
+
 Not fixed, needs a decision: a mission's number task is always labelled "Calculate · SEP 2(C)", also for curve readings.
 The label is hard-coded in `modules/js/missions.tpl.js`, which Units 1 to 7 use.
 
@@ -489,5 +531,7 @@ Then do the following by hand:
 - **`qa/sims.js` can time out once** waiting on a 3D step button that is disabled mid-move. Rerun it before changing code.
 - **Worked examples with a choice.** `select.wesel` (the value "ok" is the key) works in the kit's reader; 8.5 is the first
   lesson to use it, and `lessons/85/reading.css` styles it.
+- **`soln.js` slip kinds added in 8.6:** `molOnly`, `per100mL`, `toML`, `flask`, `noVol`, `subInv`. The fluoride data in
+  `common.js` (`FLUORIDE.stock`, `.steps`, `.standards`) name the solution each step starts from.
 - **`soln.js` slip kinds added in 8.5:** `coef`, `coefInv`, `mmPpt` (mole ratio and molar mass of a precipitate), `ionMass`
   (stops at the mass of an ion) and `perL` (one liter for the whole volume).
