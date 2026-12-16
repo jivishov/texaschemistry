@@ -1,10 +1,12 @@
-turn: teacher
-step: 00
-waiting_for: the teacher's confirmation of `plan/6-4.md` revision 2 and its judgment calls 1 to 20 (section 6, with the "Revision 2" list), or remarks.
+turn: implementer
+step: 01
+waiting_for: the implementer's report `reports/01-deck-6-4.md` (brief `briefs/01-deck-6-4.md`, in-session agent, extra-high effort; scratch `/tmp/claude-0/s/856134918292/scratchpad/impl01`, progress note `progress.md` there).
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-16, session 01QHCxij, plan revision 2 sent:** the teacher said deck 6.3 is merged and live, and asked for a critical fidelity review of the plan. `origin/main` (559865f) was merged into this branch at 0d82084 (6.3's workshop record removed; ten decks rebuild byte-identical, md5s below). Revision 2 applies the review (plan section 6, "Revision 2", items 1 to 14; new calls 18 to 20); `lessons/6-4.md` and ASSIGNMENT.md follow it. To continue: on "confirm", write brief 01 (`workshop/briefs/01-deck-6-4.md`) from the plan's sections 3, 4, 5, 9, 10 and 11 and spawn the implementer (extra-high).
+**Current, 2026-12-16, session 01QHCxij, step 01 running:** the teacher confirmed plan revision 2 ("confirm"); revision 2a corrected section 3 (setup-line fractions in quantity colors, as 5.3). Brief 01 written and committed; the implementer runs in-session. To continue if this session ends: check `<scratch>/progress.md` and `git status`; if the report exists, review it per ORCHESTRATOR "Reviews"; if not, resume the implementer with the brief and its progress note.
+
+**Before, plan revision 2 sent:** the teacher said deck 6.3 is merged and live, and asked for a critical fidelity review of the plan. `origin/main` (559865f) was merged into this branch at 0d82084 (6.3's workshop record removed; ten decks rebuild byte-identical, md5s below). Revision 2 applies the review (plan section 6, "Revision 2", items 1 to 14; new calls 18 to 20); `lessons/6-4.md` and ASSIGNMENT.md follow it. To continue: on "confirm", write brief 01 (`workshop/briefs/01-deck-6-4.md`) from the plan's sections 3, 4, 5, 9, 10 and 11 and spawn the implementer (extra-high).
 
 **Before, plan sent:** the teacher answered the mole question with "Unit 5 comes first" (log). `lessons/6-4.md` and `plan/6-4.md` revision 1 are written and sent. To continue: on "confirm", write brief 01 (`workshop/briefs/01-deck-6-4.md`) from the plan's sections 4, 5, 9, 10 and 11 and the template, then spawn the implementer in session (Opus 5.5, extra-high effort) with the brief text and the file paths. On remarks: fold them in as revision 2 and send the plan again.
 
