@@ -196,6 +196,8 @@ class Lesson:
                     p['type'] = 'num'
                     p['ans'] = float(f['data-ans'])
                     p['wrong'] = [[float(a), b] for a, b in (x.split(':') for x in f.get('data-slips', '').split('|') if ':' in x)]
+                    if f.get('data-wrong'):     # wrong values the lesson's own tests use (Units 1, 5, 6); no message of their own
+                        p['vals'] = [float(x) for x in f['data-wrong'].split(',') if x.strip()]
                     if f.has_attr('data-sci'):
                         p['sci'], p['rel'] = True, float(f.get('data-rel', '0.005'))
                     else:
@@ -283,6 +285,12 @@ class Lesson:
 
     EQ = {'eqn', 'u6eq', 'u7eq', 'eqline'}
 
+    @staticmethod
+    def eq_in_p(b):
+        kids = [c for c in b.children if isinstance(c, Tag) or str(c).strip()]
+        return (b.name == 'p' and not b.get('class') and len(kids) == 1 and isinstance(kids[0], Tag) and kids[0].name == 'span'
+                and 'eqn' in (kids[0].get('class') or []))
+
     def more(self, nodes, i, sid, depth):
         """Block types of Units 1 to 8 (returns (html, nodes used) or None):
              figure.fig, figure.fig.wide, figure.stm   a drawing in a section, copied as written
@@ -297,6 +305,8 @@ class Lesson:
             return self.figure(b, sid), 1
         if b.name == 'p' and (self.EQ & set(cls)):
             return f'      <p class="{" ".join(["eqline"] + [c for c in cls if c != "eqline"])}">{inner(b)}</p>\n', 1
+        if self.eq_in_p(b):      # 5.2: an equation as the only thing in a plain paragraph
+            return f'      <p class="eqline eqn">{inner(b.find("span"))}</p>\n', 1
         if b.name == 'p' and 'label' in cls and nxt is not None and nxt.get('data-sim'):
             return self.sim_card(nxt, inner(b)), 2
         if b.get('data-sim'):
@@ -401,7 +411,7 @@ class Lesson:
         want = {'paragraphs': len(self.soup.select('p.dual')), 'tables': len([t for t in self.soup.select('table') if not t.find_parent(class_='we') and not t.find_parent('figure')]), 'checks': n_it, 'models': n_sim,
                 'worked examples': n_we, 'honors': len(self.soup.select('details.honors')), 'key boxes': len(self.soup.select('aside.key')),
                 'notes': len(self.soup.select('p.aside-note')), 'figures': len(self.soup.select('figure')) - 1,
-                'equations': len([p for p in self.soup.select('p') if self.EQ & set(p.get('class') or [])])}
+                'equations': len([p for p in self.soup.select('p') if self.EQ & set(p.get('class') or []) or self.eq_in_p(p)])}
         got = {'paragraphs': len(o.select('p[data-simple]')), 'tables': len(o.select('table.dt')), 'checks': len(o.select('[data-check]')), 'models': len(o.select('[data-sim]')),
                'worked examples': sum(len(d['data-we'].split(',')) for d in o.select('[data-we]')), 'honors': len(o.select('details.honors')),
                'key boxes': len(o.select('.keybox')), 'notes': len(o.select('p.aside')) + len(o.select('p.wb')), 'figures': len(o.select('figure')) - 1,
@@ -418,8 +428,17 @@ class Lesson:
             m = re.search(r'<span class="[sg]slip"[^>]*data-slips="([^"]*)"[^>]*></span>', n['p'])
             sl = [[float(a), b] for a, b in (x.split(':') for x in m.group(1).split('|') if ':' in x)] if m else []
             q = re.sub(r'<span class="[sg]slip".*?</span>', '', n['p'])
-            assert '<span class="sciq"' not in q, 'a scientific-notation mission answer is not handled yet'
-            nums.append({'q': q, 'unit': n['unit'], 'ans': n['ans'], 'tol': n['tol'], 'wrong': sl, 'why': n['why'], 'hint': n.get('hint', '')})
+            o = {'q': q, 'unit': n['unit'], 'ans': n['ans'], 'tol': n['tol'], 'wrong': sl, 'why': n['why'], 'hint': n.get('hint', '')}
+            # an answer in scientific notation (Unit 5): span.sciq in the prompt asks for the kit's notation box; the task's
+            # own tolerance still decides right or wrong, and data-rel the kit's notation slips (app.js)
+            sq = re.search(r'<span class="sciq"[^>]*></span>', q)
+            if sq:
+                at = dict(re.findall(r'(data-[a-z]+)="([^"]*)"', sq.group(0)))
+                o['q'] = q.replace(sq.group(0), '')
+                o['sci'], o['rel'] = True, float(at.get('data-rel', '0.005'))
+            if isinstance(n.get('wrong'), list) and n['wrong'] and not isinstance(n['wrong'][0], list):
+                o['vals'] = n['wrong']      # the wrong values the lesson's own tests use (no message of their own): kept with the task
+            nums.append(o)
         ev = re.sub(r'\n\s*', '', c['ev'])
         self.msims += re.findall(r'data-sim="([^"]+)"', ev)
         return {'id': c['id'], 'obj': c.get('obj', ''), 'ctx': c.get('ctx', ''), 'title': c['title'], 'ev': ev, 'nums': nums, 'pick': c.get('pick'), 'q': c['q'], 'opts': c['opts']}
@@ -461,9 +480,14 @@ class Lesson:
             nx = {'href': f'lesson-{self.unit}-{nxt}.html', 'label': 'Next lesson: ' + self.all[self.lessons[i + 1]].LS['ch']}
         else:
             nx = {'href': 'index.html', 'label': f'All lessons of Unit {self.unit}'}
-        return {'id': f'u{self.unit}-{self.no}', 'module': self.cfg['slip'], 'items': {k: items[k] for k in sorted(used)}, 'obj': D['OBJ'],
-                'gloss': {t: [D['GLOSS'][t]['d'], D['GLOSS'][t].get('es', '')] for t in terms}, 'vocab': [t for t in D['vocab'] if t in D['GLOSS']], 'ag': self.LS['ag'],
-                'we': self.we, 'missions': {'order': M['order'], 'tabs': tabs}, 'next': nx}
+        out = {'id': f'u{self.unit}-{self.no}', 'module': self.cfg['slip'], 'items': {k: items[k] for k in sorted(used)}, 'obj': D['OBJ'],
+               'gloss': {t: [D['GLOSS'][t]['d'], D['GLOSS'][t].get('es', '')] for t in terms}, 'vocab': [t for t in D['vocab'] if t in D['GLOSS']], 'ag': self.LS['ag'],
+               'we': self.we, 'missions': {'order': M['order'], 'tabs': tabs}, 'next': nx}
+        if self.cfg.get('legacy'):
+            # Units 1 to 8 give feedback as their published pages do: every one of the kit's notation slips, the value in
+            # scientific notation after a right answer (app.js); the kit's lesson code keys the saved-work import (A8)
+            out['legacy'] = self.code
+        return out
 
 
 def code_parts(kit, src, L):

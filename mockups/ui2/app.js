@@ -77,12 +77,17 @@ function Tasks(root,tasks,opt={}){
       if(t.sci&&box){s.val=box.c.value;s.val2=box.e.value;x=box.value();shown=isFinite(x)?box.norm(x):''}
       else{const inp=$('input',form);s.val=inp.value;x=numOf(inp.value);shown=esc(inp.value.trim())}
       if(!isFinite(x)){fb={ok:false,soft:true,msg:'Enter a number first.'};return render(true)}
-      const tol=t.sci?Math.abs(t.ans)*(t.rel||.005):(t.tol!=null?t.tol:Math.abs(t.ans)*.005);
-      if(Math.abs(x-t.ans)<=tol){fb={ok:true,msg:t.why||''};solve(i,(t.pre?t.pre+' ':'')+shown+(t.unit?' '+t.unit:''));return render(true)}
+      /* the task's own tolerance where it has one (a mission task in scientific notation keeps it, as the kit's engine does) */
+      const tol=t.tol!=null?t.tol:t.sci?Math.abs(t.ans)*(t.rel||.005):Math.abs(t.ans)*.005;
+      if(Math.abs(x-t.ans)<=tol){
+        /* the value in scientific notation follows a right answer, as the kit's notation box writes it */
+        const note=t.sci&&box?(t.kind==='Calculate'?` <span class="scin">(${box.norm(x)})</span>`:` <span class="scinorm">In scientific notation: ${box.norm(x)}${t.unit?'\u00a0'+t.unit:''}</span>`):'';
+        fb={ok:true,msg:(t.why||'')+note};solve(i,(t.pre?t.pre+' ':'')+shown+(t.unit?' '+t.unit:''));return render(true)}
       s.tries++;let m=null;
       const k=slipOf(x,t.wrong||[],tol,t.ans);if(k)m=SLIP[k];
-      /* of the kit's scientific-notation slips only the two about the power of ten apply outside mole counts */
-      if(!m&&t.sci&&U2.sci){const j=U2.sci.judge(x,t.ans,t.rel||.005);if(j.kind==='x10'||j.kind==='exp')m=U2.sci.SLIP[j.kind]}
+      /* of the kit's scientific-notation slips only the two about the power of ten apply outside mole counts (Units 9 to
+         11); the published pages of Units 1 to 8 give all four, and the new pages keep them */
+      if(!m&&t.sci&&U2.sci){const j=U2.sci.judge(x,t.ans,t.rel||.005);if(LIVE.legacy?U2.sci.SLIP[j.kind]:(j.kind==='x10'||j.kind==='exp'))m=U2.sci.SLIP[j.kind]}
       if(m)fb={ok:false,msg:m};else if(t.miss){fb={ok:false,msg:noYet(t.miss)};if(s.tries>1)s.hint=true}else{fb={ok:false,msg:hintOf(t),h:true};s.hint=true}
       save();render(true);const f=$('.field',root);f&&f.classList.add('shake')});
     $$('.opt',root).forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;if(t.opts[k][1])solve(i,opt.parts?t.opts[k][0]:'✓');else{s.tries++;s.bad.push(k);save()}render(true)}));
@@ -167,7 +172,7 @@ const tabMission=()=>{$('#tabM').textContent=MK.filter(mDone).length+'/'+MK.leng
 const KIT={num:'Not yet. Check which quantities to compare, then try again.',pickQ:'Which model first explained this evidence?',pickLabel:'Model',
   pickNo:name=>`Not ${name}. Ask which model first had the idea this evidence needs. Earlier models lacked it; later ones inherited it.`};
 function caseTasks(m,c,ci){const P=c.pick,teks=(LIVE.obj[c.obj]||{}).teks||'';
-  return c.nums.map(n=>({type:'num',kind:'Calculate',code:'SEP 2(C)',unit:n.unit,ans:n.ans,tol:n.tol,q:n.q,wrong:n.wrong,why:n.why,hint:n.hint,miss:n.hint?null:KIT.num}))
+  return c.nums.map(n=>({type:'num',kind:'Calculate',code:'SEP 2(C)',unit:n.unit,ans:n.ans,tol:n.tol,sci:n.sci,rel:n.rel,q:n.q,wrong:n.wrong,why:n.why,hint:n.hint,miss:n.hint?null:KIT.num}))
     .concat(P?[{type:'choice',kind:m.pickLabel||KIT.pickLabel,code:m.pickTeks||teks,q:P.q||m.pickQ||KIT.pickQ,
       opts:(P.opts||m.picks).map(o=>[(o[2]||'')+o[1],o[0]===P.ans?1:0,o[0]===P.ans?'Correct. '+P.why:(P.no||m.pickNo||KIT.pickNo(o[1]))])}]:[])
     .concat([{type:'choice',kind:'Decide',code:'SEP 3(A)',q:c.q,opts:turn(c.opts,ci+1)}])}

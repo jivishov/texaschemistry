@@ -74,7 +74,7 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 - Audit learned: every answer field of a worked example (parts), the field's label, the worked answer's presence, lists
   of number tasks with their why and hint, the tab fields, terms without an entry (reported as a source defect).
 - Results: Unit 8 6 of 6 lessons, 3,796 text blocks, 0 missing. Unit 3 4 of 4, 2,653 text blocks, 0 missing. Unit 7 6 of
-  6, 2,901 text blocks, 0 missing.
+  6, 2,832 text blocks, 0 missing.
 
 ## A4. Activity host
 
@@ -99,3 +99,27 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 - `kit.css`: number boxes inside models get the 44 px row (7.5's calculator had four 21 px boxes).
 - Regression: Units 9 to 11 rebuilt; articles and kit code unchanged; LIVE gains the answer-step labels; audit, frames
   and `check.js` 14 of 14 pass.
+
+## A5. Wrong paths, notation and the feedback comparison test
+
+- Scientific-notation mission answers (Unit 5, 14 tasks): the prompt's `span.sciq` asks for the kit's notation box; the
+  task's own tolerance decides right or wrong, as the kit's engine does, and `data-rel` the kit's notation slips. Units 1
+  to 8 get all four of the kit's notation messages (divided, multiplied, ×10, wrong power), as their published pages give
+  them; Units 9 to 11 keep the two about the power of ten (their earlier decision). After a right answer the value in
+  scientific notation follows, as the kit writes it (now on every unit; Units 9 to 11 had left it out).
+- Every wrong list is carried and audited: named wrong paths of worked examples (`data-slips`) and missions (`sslip`,
+  `gslip`), and the wrong values the lessons' own tests use (`data-wrong`, the missions' `wrong` lists), kept as `vals`.
+- `compare.js`, the feedback comparison test: the published page and the new page side by side, the same input in both,
+  verdict and message compared (the verdict word in front, "Not yet." or a check mark, is each design's own). Entered:
+  every worked-example field (each named wrong path, each listed wrong value, a stray value, the answer; one field at a
+  time, the others right), every option of every check, every number task of every case (the same values), every option
+  of every pick and Decide task; for an activity, the text it draws first, a stray value and its own answers in each answer
+  box, or its buttons in turn, and the text at the end. `Math.random` is seeded alike on both pages. Each input starts
+  from the message the page wrote at load.
+- Not counted, by design: a hint waits for a request or a second wrong try; a right first part of a two-field worked
+  example opens the second part (only the verdict is compared there); the new boxes accept thousands separators.
+- Results, differences between published and new page: Unit 3 0 (4 lessons), Unit 5 0 (5), Unit 7 0 (6, 7 activities),
+  Unit 8 0 (6, against the pages built from its source), Unit 9 0, Unit 10 0, Unit 11 0. Unit 7 alone: 282
+  worked-example inputs, 210 check options, 235 number-task inputs, 133 pick and 129 Decide options.
+- Found on the way, in the published Unit 9 pages (kit source, not in the new pages): the Unit 9 reading hook leaves an
+  earlier wrong path's message on screen when a later wrong answer matches none. The new pages show the right message.

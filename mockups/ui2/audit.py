@@ -185,6 +185,8 @@ def audit(unit, no, src, D, page_path, show):
                     bad(f'{who}: the choices differ\n      source {want}\n      page   {got}')
             else:
                 want = {'type': 'num', 'ans': float(f['data-ans']), 'wrong': slips_of(f.get('data-slips'))}
+                if f.get('data-wrong'):     # the wrong values the lesson's own tests use (Units 1, 5, 6)
+                    want['vals'] = [float(x) for x in f['data-wrong'].split(',') if x.strip()]
                 if f.has_attr('data-sci'):
                     want.update(sci=True, rel=float(f.get('data-rel', '0.005')))
                 else:
@@ -282,6 +284,11 @@ def audit(unit, no, src, D, page_path, show):
                 m = re.search(r'<span class="[sg]slip"[^>]*>', n['p'])      # the named wrong paths: span.sslip (Units 8 to 11), span.gslip (Unit 7)
                 at = dict(re.findall(r'(data-[a-z]+)="([^"]*)"', m.group(0))) if m else {}
                 want = {'ans': n['ans'], 'tol': n['tol'], 'unit': n['unit'], 'wrong': slips_of(at.get('data-slips')), 'why': n['why'], 'hint': n.get('hint', '')}
+                if isinstance(n.get('wrong'), list) and n['wrong'] and not isinstance(n['wrong'][0], list):
+                    want['vals'] = n['wrong']       # the wrong values the lesson's own tests use
+                sq = re.search(r'<span class="sciq"[^>]*>', n['p'])        # an answer in scientific notation (Unit 5)
+                if sq:
+                    want.update(sci=True, rel=float(dict(re.findall(r'(data-[a-z]+)="([^"]*)"', sq.group(0))).get('data-rel', '0.005')))
                 got = {x: pn.get(x) for x in want}
                 if want != got:
                     bad(f'{w2}: the answer data differs\n      source {want}\n      page   {got}')
