@@ -19,7 +19,9 @@ const mkStore=p=>({
   del(k){try{localStorage.removeItem(p+k)}catch(e){}},
   clear(){try{Object.keys(localStorage).filter(k=>k.startsWith(p)).forEach(k=>localStorage.removeItem(k))}catch(e){}}});
 const Store=mkStore('ui2:'+LIVE.id+':'),Pref=mkStore('ui2:pref:');
-const SLIP=UM.SLIP||{},slipOf=UM.slipOf||(()=>null);
+/* a named wrong path: Unit 9's module has slipOf(v,wrong,tol,ans); the later units have judge(v,ans,{tol,wrong}) -> {ok,kind} */
+const SLIP=UM.SLIP||{},slipOf=UM.slipOf||(UM.judge?(v,W,tol,ans)=>{const j=UM.judge(v,ans,{tol,wrong:W});return j&&!j.ok&&SLIP[j.kind]?j.kind:null}:()=>null);
+window.UI2={SLIP,slipOf};
 const noYet=t=>String(t||'').replace(/^Not yet\. /,'');
 
 /* ---------- task engine: one task at a time. A task is a number (plain or in scientific notation) or a choice ---------- */
@@ -36,7 +38,7 @@ function Tasks(root,tasks,opt={}){
     const fin=!opt.compact&&S.cur===-1;let h='';
     if(!opt.compact)h+='<ol class="path">'+tasks.map((t,i)=>`<li class="${st[i].done?'done':''} ${i===S.cur?'cur':''}"><span class="nd">${st[i].done?IC.check:i+1}</span><span class="nl">${t.kind||''}</span></li>`).join('')+'</ol>';
     if(fin){const first=st.filter(s=>s.tries===0).length;
-      h+=`<div class="card fin"><div class="tick">${IC.check}</div><h3>${opt.doneTitle||'Done'}</h3><p>${N} of ${N} tasks solved.</p><p>${first===N?'Every one on the first try.':first+' on the first try.'}</p><div class="cta">${opt.doneCta||''}</div></div>`;
+      h+=`<div class="card fin"><div class="tick">${IC.check}</div><h3>${opt.doneTitle||'Done'}</h3><p>${N} of ${N} tasks solved.</p><p>${first===N?'Every one on the first try.':first+' on the first try.'}</p>${opt.doneNote?`<p class="finnote">${opt.doneNote}</p>`:''}<div class="cta">${opt.doneCta||''}</div></div>`;
     }else h+=card(S.cur);
     const done=tasks.map((t,i)=>[t,st[i],i]).filter(x=>x[1].done);
     if(!opt.compact&&done.length)h+=`<p class="logt">Your results <button class="link" data-reset>Start over</button></p><div class="log">`+done.map(([t,s,i])=>`<details><summary>${IC.check}<span>${title(t,i)}</span><b>${s.out}</b></summary><p>${whyOf(t)}</p></details>`).join('')+'</div>';
@@ -161,9 +163,9 @@ function mcase(){const m=MIS.tabs[mk],cs=m.cases,i=clamp(caseI[mk]||0,0,cs.lengt
     $$('#mCases .cpath button').forEach((b,j)=>{const d=caseDone(cs[j]);b.classList.toggle('done',d);$('b',b).innerHTML=d?IC.check:j+1;b.setAttribute('aria-label',`Case ${j+1}${d?', solved':''}`)});missionChips();tabMission()};
   const cta=()=>{const left=cs.findIndex(x=>!caseDone(x)),nm=MK.find(k=>!mDone(k));
     return left>=0?`<button class="btn pri" data-case="${left}">Next case ${IC.arrow}</button>`
-      :nm?`<button class="btn pri" data-m="${nm}">Next mission: ${MIS.tabs[nm].title} ${IC.arrow}</button>`
+      :nm?`<button class="btn pri" data-m="${nm}">${cs.every(caseDone)&&m.next&&MK[mi+1]===nm?'Next mission':'Next mission: '+MIS.tabs[nm].title} ${IC.arrow}</button>`
       :LIVE.next?`<a class="btn pri" href="${LIVE.next.href}">${LIVE.next.label} ${IC.arrow}</a>`:''};
-  Tasks($('#cTasks'),caseTasks(m,c,i),{key:'mc:'+c.id,doneTitle:'Case solved',get doneCta(){return cta()},onReset:()=>mcase(),onProgress:upd,onAll:upd});
+  Tasks($('#cTasks'),caseTasks(m,c,i),{key:'mc:'+c.id,doneTitle:'Case solved',get doneCta(){return cta()},get doneNote(){return cs.every(caseDone)?m.next||'':''},onReset:()=>mcase(),onProgress:upd,onAll:upd});
 }
 document.addEventListener('click',e=>{const m=e.target.closest('[data-m]'),c=e.target.closest('[data-case]');
   if(m){mset(m.dataset.m);scrollTo({top:0,behavior:'instant'})}else if(c){caseI[mk]=+c.dataset.case;Store.set('caseI',caseI);mcase();scrollTo({top:0,behavior:'instant'})}});

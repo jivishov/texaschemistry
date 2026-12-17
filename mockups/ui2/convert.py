@@ -6,8 +6,10 @@ tolerances and feedback from the data the kit-built pages hold (dump.js writes i
 kit's own code, loaded unchanged and restyled by kit.css. An unknown block in a reading stops the build.
 
   python3 convert.py --unit 9 --src SRC --kit KIT --data DATA.json --out OUT
-    SRC   the unit's source folder (unit.json, common.js, lessons/<NN>/reading.html, sims.js)
-    KIT   tools/pages-kit of the branch that holds the kit (modules/js/*.js)
+    SRC   the unit's source folder (unit.json, common.js, lessons/<NN>/reading.html, lesson.json, sims.js)
+    KIT   tools/pages-kit of the branch that holds the kit (kit.py, modules/js/*.js)
+  The unit's own settings are in units/<unit>/: unit.json (where its source is staged, the name of its slip module),
+  and, if present, unit.css (added after kit.css) and unit.js (added after the lesson's simulations).
     DATA  the JSON written by dump.js from the kit-built pages
     OUT   folder for lesson-<U>-<L>.html, index.html and image-manifest.json
 """
@@ -16,7 +18,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup, Tag
 
 HERE = Path(__file__).resolve().parent
-KIT_MODULES = ['simkit', 'keepcase', 'elements', 'chem', 'markup', 'sci']
+DATA_PARTS = re.compile(r'^(unit:glossary-\d+\.js|items\.js|setup\.js|missions\.js|reader|missions)$')   # data and controllers the new UI replaces
 norm = lambda t: re.sub(r'\s+', ' ', t.replace('\xa0', ' ')).strip()
 esc = lambda t: html.escape(t, quote=True)
 read = lambda p: Path(p).read_text(encoding='utf8')
@@ -48,8 +50,37 @@ def between(parent, a, b):
     return ''.join(out).strip()
 
 
+_EXT = {}
+
+
+def load_ext(unit):
+    """units/<unit>/blocks.py, if the unit has block types of its own. It defines
+         block(lesson, nodes, i, sid, depth) -> (html, how many nodes it used) or None
+    and is asked only about a block the shared converter does not know. It may use this module's helpers
+    (inner, clone, norm, esc) through `lesson.tools`."""
+    if unit not in _EXT:
+        p = HERE / 'units' / unit / 'blocks.py'
+        if p.exists():
+            import importlib.util
+            spec = importlib.util.spec_from_file_location(f'ui2_blocks_{unit}', p)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            _EXT[unit] = mod
+        else:
+            _EXT[unit] = None
+    return _EXT[unit]
+
+
+class Tools:
+    pass
+
+
 class Lesson:
-    def __init__(self, unit, code, src, data, lessons):
+    def __init__(self, unit, code, src, data, lessons, cfg):
+        self.cfg = cfg
+        self.ext = load_ext(unit)
+        self.tools = Tools()
+        self.tools.inner, self.tools.clone, self.tools.norm, self.tools.esc, self.tools.between = inner, clone, norm, esc, between
         self.unit, self.code, self.no = unit, code, code[len(unit):]
         self.dir = src / 'lessons' / code
         self.D = data[self.no]
@@ -176,7 +207,12 @@ class Lesson:
             elif b.name == 'p' and not cls and depth:
                 h += f'      <p>{inner(b)}</p>\n'
             else:
-                raise SystemExit(f'lesson {self.code}: unhandled block in {sid}: {str(b)[:160]}')
+                r = self.ext.block(self, nodes, i, sid, depth) if self.ext else None      # the unit's own block types
+                if r is None:
+                    raise SystemExit(f'lesson {self.code}: unhandled block in {sid}: {str(b)[:160]}')
+                h += r[0]
+                i += r[1]
+                continue
             i += 1
         flush()
         return h
@@ -229,7 +265,7 @@ class Lesson:
                     m = re.fullmatch(r'(missions|reading)-(\d+)-(\d+)\.html', a['href'])
                     assert m, 'unexpected link: ' + a['href']
                     a.attrs = {'href': '#mission'} if m.group(1) == 'missions' and m.group(3) == self.no else {'href': f'lesson-{m.group(2)}-{m.group(3)}.html'}
-                tail = f'      <p class="fine nextline">{inner(nx)}</p>\n'
+                tail = f'      <p class="fine nextline"><span class="kick keep">{inner(b.find_all("p")[0])}</span> {inner(nx)}</p>\n'
             elif 'label' in cls and nxt is not None and 'src' in (nxt.get('class') or []):
                 srcs = ''.join(f'<li>{inner(li)}</li>' for li in nxt.select(':scope > li'))
                 rev += f'      <details class="fine srcs"><summary>{inner(b)}</summary><ul>{srcs}</ul></details>\n'
@@ -309,6 +345,7 @@ class Lesson:
         for k in M['order']:
             t = M[k]
             tabs[k] = {x: t[x] for x in ('title', 'sub', 'intro', 'pickLabel', 'pickTeks', 'pickQ')}
+            tabs[k]['next'] = t.get('next', '')
             tabs[k]['cases'] = [self.case(c) for c in t['cases']]
         self.ncases = sum(len(tabs[k]['cases']) for k in tabs)
         i = self.lessons.index(self.code)
@@ -317,15 +354,44 @@ class Lesson:
             nx = {'href': f'lesson-{self.unit}-{nxt}.html', 'label': 'Next lesson: ' + self.all[self.lessons[i + 1]].LS['ch']}
         else:
             nx = {'href': 'index.html', 'label': f'All lessons of Unit {self.unit}'}
-        return {'id': f'u{self.unit}-{self.no}', 'module': 'U' + self.unit, 'items': {k: items[k] for k in sorted(used)}, 'obj': D['OBJ'],
+        return {'id': f'u{self.unit}-{self.no}', 'module': self.cfg['slip'], 'items': {k: items[k] for k in sorted(used)}, 'obj': D['OBJ'],
                 'gloss': {t: [D['GLOSS'][t]['d'], D['GLOSS'][t].get('es', '')] for t in terms}, 'vocab': D['vocab'], 'ag': self.LS['ag'],
                 'we': self.we, 'missions': {'order': M['order'], 'tabs': tabs}, 'next': nx}
+
+
+def code_parts(kit, src, L):
+    """The page's code, in the order of the lesson's own recipe (lesson.json): kit modules, the unit's files, the lesson's
+    simulations. The glossary, item bank, setup and the kit's two controllers are left out: their data is in LIVE and their
+    work is done by app.js. adapter.js goes after the last kit module, and the unit's own unit.js, if any, goes last."""
+    mods = dict(re.findall(r"'([\w-]+)':\s*\('js',\s*'([^']+)'", read(kit / 'kit.py')))
+    R = json.loads(read(L.dir / 'lesson.json'))
+    want = lambda k: [p for p in R[k]['js'] if not DATA_PARTS.match(p)]
+    parts = want('reading')
+    if want('missions') != parts:
+        raise SystemExit(f'lesson {L.code}: the missions page loads other code than the reading page: {want("missions")} against {parts}')
+    last = max((i for i, p in enumerate(parts) if p in mods), default=-1)
+    out = []
+    for i, p in enumerate(parts):
+        if p in mods:
+            out.append(read(kit / 'modules' / mods[p]))
+        elif p.startswith('unit:'):
+            out.append(read(src / p[5:]))
+        elif (L.dir / p).exists():
+            out.append(read(L.dir / p))
+        else:
+            raise SystemExit(f'lesson {L.code}: unknown part {p!r} in lesson.json')
+        if i == last:
+            out.append(read(HERE / 'adapter.js'))
+    own = HERE / 'units' / L.unit / 'unit.js'
+    if own.exists():
+        out.append(read(own))
+    return '\n'.join(out)
 
 
 def page(shell, css, app, kit, src, L, unit_line):
     body = L.reading()
     live = L.live()
-    js = '\n'.join([read(kit / 'modules' / 'js' / (m + '.js')) for m in KIT_MODULES] + [read(HERE / 'adapter.js'), read(src / 'common.js'), read(L.dir / 'sims.js')])
+    js = code_parts(kit, src, L)
     rail = ''.join(f'<a href="#{i}" data-sec="{i}">{esc(t)}</a>' for i, t in L.rail)
     parts = {'TITLE': esc(f'Lesson {L.LS["ch"]}'), 'CSS': css, 'CH': esc(L.LS['ch']), 'UNITLINE': esc(unit_line), 'NM': str(len(live['missions']['order'])),
              'RAIL': rail, 'READ': body, 'KITJS': js.replace('</script', '<\\/script'),
@@ -385,11 +451,15 @@ def main():
     src, kit, out = Path(A.src), Path(A.kit), Path(A.out)
     U = json.loads(read(src / 'unit.json'))
     data = json.loads(read(A.data))
+    cfg = json.loads(read(HERE / 'units' / A.unit / 'unit.json'))
     css = read(HERE / 'ui.css') + '\n' + read(HERE / 'kit.css')
+    own = HERE / 'units' / A.unit / 'unit.css'
+    if own.exists():
+        css += '\n' + read(own)
     shell, app = read(HERE / 'shell.html'), read(HERE / 'app.js')
     out.mkdir(parents=True, exist_ok=True)
     lessons = [c for c in U['lessons'] if (src / 'lessons' / c / 'reading.html').exists()]
-    Ls = {c: Lesson(A.unit, c, src, data, lessons) for c in lessons}
+    Ls = {c: Lesson(A.unit, c, src, data, lessons, cfg) for c in lessons}
     cards, manifest = '', []
     for c in lessons:
         L = Ls[c]

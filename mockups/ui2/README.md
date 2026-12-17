@@ -8,10 +8,25 @@ It is a preview on this branch. It does not change the pages kit, the staging br
 ## Build
 
     bash mockups/ui2/build.sh            # Unit 9, from origin/staging/unit-9, kit from the Unit 8 branch
-    bash mockups/ui2/build.sh 10         # another unit, once its source has the same layout
+    bash mockups/ui2/build.sh 10         # a unit that has a folder in mockups/ui2/units/
 
-The script needs both branches fetched. It writes the pages to `mockups/unit<N>/` and leaves its work folder under the
-system temp folder.
+The script needs both branches fetched. It writes the pages to `mockups/unit<N>/`, runs the fidelity audit on them, and
+leaves its work folder under the system temp folder (its path is printed; the audit and the tests below can reuse it).
+
+## Fidelity audit
+
+    python3 mockups/ui2/audit.py --unit 9 --src WORK/site/tools/pages-kit/src/unit9 --data WORK/data.json --pages mockups/unit9
+
+Runs at the end of every build and fails it on any loss. It compares each built page with the unit's source:
+
+- every block of text of the reading, and every text of the missions, checks, glossary and lesson data, must be on the page
+  as often as the source has it;
+- every worked-example and mission answer, tolerance, unit and named wrong path must be equal;
+- every choice must have the same options, key and feedback.
+
+`--show-moved` lists blocks whose words are all present but not as one run, for a reading by eye. Text of the kit's own
+page frame that has no place in the new UI is named in the `IGNORE` table of `audit.py`, each entry with its reason.
+The audit reads the built file. What is on screen after an answer is checked by `check.js`.
 
 ## Check
 
@@ -26,7 +41,11 @@ measures width overflow and tap targets on every screen. Exit code 1 on any fail
 
 | File | Role |
 |---|---|
-| `build.sh` | Kit build, data dump, conversion, in one command |
+| `build.sh` | Kit build, data dump, conversion and audit, in one command |
+| `prep.py` | Scratch copy of the kit with the staged unit in it, and the kit changes the unit's README calls for |
+| `units/<N>/unit.json` | Where the unit's source is staged, the name of its slip module (`U2.U9`, `U2.thermo`, `U2.nuc`), kit modules it adds |
+| `units/<N>/unit.css`, `unit.js`, `blocks.py` | Optional. The unit's own classes, a script loaded after its simulations, and its own reading block types |
+| `audit.py` | Fidelity audit: source against page |
 | `dump.js` | Reads missions, items, glossary, objectives and slip messages from the kit-built pages |
 | `convert.py` | Reading source plus that data, into one page per lesson, a unit page and an image manifest |
 | `shell.html` | Page frame: bar, Read and Missions tabs, settings |
@@ -49,6 +68,13 @@ measures width overflow and tap targets on every screen. Exit code 1 on any fail
 
 ## What it does not do yet
 
-- No case file tab. Unit 9's case file is not staged.
+- No case file tab. No unit has a staged case file yet.
 - Mission answers in scientific notation (`sciq`) stop the build. Unit 9 has none.
-- Only the `U2.U<unit>` module shape of Unit 9 is known to `app.js`.
+- Units 10 and 11 build as far as the first reading block the converter does not know (10.3 and 11.1).
+
+## A unit's own parts
+
+Anything that belongs to one unit goes in `units/<N>/`, so two units can be worked on at once without touching the same
+lines. `blocks.py` defines `block(lesson, nodes, i, sid, depth)`, asked only about a reading block the shared converter
+does not know; it returns `(html, nodes_used)` or `None`. The code a page loads follows the lesson's own recipe
+(`lesson.json`): kit modules, the unit's files and the lesson's simulations, in that order.
