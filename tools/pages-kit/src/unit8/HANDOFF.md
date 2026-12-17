@@ -1,4 +1,4 @@
-# Unit 8 handoff: Lessons 8.1 to 8.5 done; now Lesson 8.6, Molarity and dilution
+# Unit 8 handoff: Lessons 8.1 to 8.6 and the hub done; the case file, photos and slides remain
 
 First written after Lesson 8.1 (commit `295050c`), then updated after Lesson 8.2 was built and reviewed (commits
 `d1587d4`, `f7dbdde`, `c09c886`, `73a342e`, `67693d2`) after Lesson 8.3 (`98d7930`, `3643ce6`, `f634df8`) after Lesson 8.4 (`8a0fec5`, `a83f6b0`, `0d90150`) and after Lesson 8.5 (`accaba9` and the review fixes after it). A new session starts with no memory of that work; everything it
@@ -38,13 +38,21 @@ needs is in this file and the repository.
 | 1. The kit (`tools/pages-kit/`) | Done. The original generator was lost; this one was rebuilt from the 74 published pages and reproduces them byte for byte. |
 | 2. Fact check and `unit8/blueprint.html` | Done. The blueprint is the plan for every lesson. |
 | 3. `soln.js`, the unit data (`src/unit8/common.js`), glossaries 1 to 6, tests, image prompts | Done. |
-| 4. Lessons, one step each | **8.1 to 8.6 done and reviewed.** Next: step 5, the unit hub. (8.6 built 2026-12-16.) Sections 3, 4 and 5 below describe 8.6 (rewritten 2026-12-16 from the blueprint, section 9, sections 2 and 11 to 14, and `research/r85-86-rules-molarity.md` items 7 to 12, with the sources opened again). `lessons/85/` is the format to copy. |
-| 5. Unit hub page, course-home tile, final checks | Later. The user will make the 8 hub images with Codex from `src/unit8/image-prompts.md`. If they are not ready by then, draw simple tiles. |
+| 4. Lessons, one step each | **8.1 to 8.6 done and reviewed.** (8.6 built 2026-12-16.) Sections 3, 4 and 5 below describe 8.6 (rewritten 2026-12-16 from the blueprint, section 9, sections 2 and 11 to 14, and `research/r85-86-rules-molarity.md` items 7 to 12, with the sources opened again). `lessons/85/` is the format to copy. |
+| 5. Unit hub page, course-home tile, final checks | **Done.** Hub `unit8/index.html` (`f2bb9a3`), modelled on `unit7/index.html`; course-home tile live and linked (`46f29e2`); final checks 2026-12-17 (the commit that adds this line), which also set the home tile's TEKS to "C.11 · C.9" to match the hub. All section 7 checks pass on the whole unit; links, titles and TEKS agree across hub, pages, blueprint and lesson files; screenshots show no console errors and no horizontal scroll at 390 px. The fluoride standard was checked again on 2026-12-17: eCFR 40 CFR 141.62, current version (up to date as of 2026-12-15), "Fluoride 4.0" mg/L, section last amended 2016-12-28; EPA's "Fluoride in Drinking Water" still says 4.0 mg/L, last updated August 3, 2026. |
 | 6. Case file, "Scale at the desalination plant" | Optional, last. Until it exists the missions pages keep `noCaseTab:true`. |
 
-**Not linked yet.** The pages `unit8/reading-8-1.html` to `reading-8-6.html` and `missions-8-1.html` to `missions-8-6.html`
-exist, but nothing links to them.
-The Unit 8 tile on `index.html` stays "planned" until step 5.
+**Linked.** The course home `index.html` links to `unit8/index.html`, and the hub links to the blueprint and to
+`reading-8-1.html` to `reading-8-6.html` and `missions-8-1.html` to `missions-8-6.html`. Each reading links to its missions page;
+each page links back to the hub.
+
+**What remains.**
+- The case file (step 6). The hub card shows it "In preparation"; the missions pages keep `noCaseTab:true` until it exists.
+- The photos. The hub uses drawn SVG bands; each card's band can be swapped for a photo by changing one `src`. The prompts are
+  in `src/unit8/image-prompts.md`.
+- The slide decks. The hub shows each lesson's "Slides" link disabled ("Slides unavailable") until a deck exists.
+- Open for the user: the course-home tile says "6 lessons · case file" and names the case file, like Units 1 to 7, though the
+  case file is not built yet. Keep it, or show "6 lessons" until step 6.
 
 ## 3. Read these first, in this order
 
