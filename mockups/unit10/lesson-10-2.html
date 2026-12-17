@@ -2186,8 +2186,10 @@ let fs=Pref.get('fs',0)||parseFloat(getComputedStyle(document.documentElement).g
 const setFs=d=>{fs=clamp(fs+d,15,24);document.documentElement.style.setProperty('--fs',fs+'px');if(d)Pref.set('fs',fs)};
 $('#fMinus').onclick=()=>setFs(-1);$('#fPlus').onclick=()=>setFs(1);if(Pref.get('fs',0))setFs(0);
 $('#swSimple').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$$('[data-simple]').forEach(p=>{if(!p._full)p._full=p.innerHTML;p.innerHTML=on?p.dataset.simple:p._full})};
+/* read aloud: a symbol drawn as an image with a label (a nuclide symbol) is read by its label, not as its run-together digits */
+const spoken=p=>{const c=p.cloneNode(true);c.querySelectorAll('[role=img][aria-label]').forEach(e=>e.replaceWith(' '+e.getAttribute('aria-label')+' '));return c.textContent};
 $$('[data-listen]').forEach(b=>b.onclick=()=>{if(!('speechSynthesis' in window))return;if(speechSynthesis.speaking){speechSynthesis.cancel();b.textContent='Listen';return}
-  const u=new SpeechSynthesisUtterance($$('#'+b.dataset.listen+' > p').map(p=>p.textContent).join(' '));u.rate=.95;u.onend=()=>b.textContent='Listen';speechSynthesis.speak(u);b.textContent='Stop'});
+  const u=new SpeechSynthesisUtterance($$('#'+b.dataset.listen+' > p').map(spoken).join(' '));u.rate=.95;u.onend=()=>b.textContent='Listen';speechSynthesis.speak(u);b.textContent='Stop'});
 
 /* ---------- reading: one section at a time, or the whole chapter on one page ---------- */
 const SECS=$$('#s-read article > section'),RAIL=$$('.read-rail a'),POPA=$$('#pop a[data-sec]');

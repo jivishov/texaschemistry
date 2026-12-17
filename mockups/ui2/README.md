@@ -1,7 +1,8 @@
 # Lesson UI 2, applied to a kit unit
 
 This folder turns a unit written for the pages kit into pages in the new lesson UI (the one first shown in
-`mockups/lesson-ui-mock.html`). Unit 9 is the first unit built with it: `mockups/unit9/`.
+`mockups/lesson-ui-mock.html`). Units 9, 10 and 11 are built with it: `mockups/unit9/`, `mockups/unit10/` and
+`mockups/unit11/`, linked from `mockups/index.html`.
 
 It is a preview on this branch. It does not change the pages kit, the staging branches or the published site.
 
@@ -46,6 +47,7 @@ measures width overflow and tap targets on every screen. Exit code 1 on any fail
 | `units/<N>/unit.json` | Where the unit's source is staged, the name of its slip module (`U2.U9`, `U2.thermo`, `U2.nuc`), kit modules it adds |
 | `units/<N>/unit.css`, `unit.js`, `blocks.py` | Optional. The unit's own classes, a script loaded after its simulations, and its own reading block types |
 | `audit.py` | Fidelity audit: source against page |
+| `hub.py` | Writes `mockups/index.html`, one card per built unit |
 | `dump.js` | Reads missions, items, glossary, objectives and slip messages from the kit-built pages |
 | `convert.py` | Reading source plus that data, into one page per lesson, a unit page and an image manifest |
 | `shell.html` | Page frame: bar, Read and Missions tabs, settings |
@@ -69,9 +71,9 @@ measures width overflow and tap targets on every screen. Exit code 1 on any fail
 ## What it does not do yet
 
 - No case file tab. No unit has a staged case file yet.
-- Mission answers in scientific notation (`sciq`) stop the build. Units 9 and 10 have none.
-- Unit 10 builds in full (`mockups/unit10/`); its own reading blocks are in `units/10/blocks.py`. Unit 11 builds as far as
-  the first reading block the converter does not know (11.1).
+- Mission answers in scientific notation (`sciq`) stop the build. Units 9, 10 and 11 have none.
+- Units 9, 10 and 11 build in full (`mockups/unit9/`, `unit10/`, `unit11/`). The block types that only Unit 10 or Unit 11
+  has are in `units/10/blocks.py` and `units/11/blocks.py`.
 
 ## A unit's own parts
 

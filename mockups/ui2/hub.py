@@ -36,7 +36,7 @@ def main():
       <span class="cnt"><span>1 lesson</span><span>3 missions</span><span>6 case files</span></span></a>
 '''
     css = convert.read(HERE / 'ui.css') + '\n' + convert.read(HERE / 'kit.css')
-    parts = {'TITLE': 'Texas Chemistry in the new lesson UI', 'CSS': css, 'UNITLINE': 'Texas Chemistry', 'KICK': 'Preview',
+    parts = {'TITLE': 'Texas Chemistry in the new lesson UI', 'CSS': css, 'UNITLINE': 'New lesson UI', 'KICK': 'Preview',
              'H1': 'Units in the new lesson UI', 'CARDS': cards,
              'LEAD': f'{plural(len(units), "unit")} built from the staged lesson sources. The text, answers and models are the lessons\' own; the frame, the controls and the task flow are new.'}
     out = re.sub(r'@@([A-Z0-9]+)@@', lambda m: parts[m.group(1)], convert.INDEX)

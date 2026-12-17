@@ -639,6 +639,8 @@ body:not(.is-read) .pop .ro{display:none}
 .sim .seg button{border:0;background:none;border-radius:9px;padding:0 13px;min-height:40px;min-width:44px;font:600 14.5px var(--display);color:var(--muted);white-space:nowrap;cursor:pointer}
 .sim .seg button:hover{color:var(--ink)}
 .sim .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+/* a label with a formula (its digits in sub tags) is set as text, so its subscripts sit low and close */
+.sim .seg button:has(>sub,>sup){display:block;line-height:40px}
 .sim .ctl .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font:600 15px var(--display);white-space:nowrap}
 .sim .ctl .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .sim .ctl .btn.primary:hover{filter:brightness(1.08)}
@@ -2309,8 +2311,10 @@ let fs=Pref.get('fs',0)||parseFloat(getComputedStyle(document.documentElement).g
 const setFs=d=>{fs=clamp(fs+d,15,24);document.documentElement.style.setProperty('--fs',fs+'px');if(d)Pref.set('fs',fs)};
 $('#fMinus').onclick=()=>setFs(-1);$('#fPlus').onclick=()=>setFs(1);if(Pref.get('fs',0))setFs(0);
 $('#swSimple').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$$('[data-simple]').forEach(p=>{if(!p._full)p._full=p.innerHTML;p.innerHTML=on?p.dataset.simple:p._full})};
+/* read aloud: a symbol drawn as an image with a label (a nuclide symbol) is read by its label, not as its run-together digits */
+const spoken=p=>{const c=p.cloneNode(true);c.querySelectorAll('[role=img][aria-label]').forEach(e=>e.replaceWith(' '+e.getAttribute('aria-label')+' '));return c.textContent};
 $$('[data-listen]').forEach(b=>b.onclick=()=>{if(!('speechSynthesis' in window))return;if(speechSynthesis.speaking){speechSynthesis.cancel();b.textContent='Listen';return}
-  const u=new SpeechSynthesisUtterance($$('#'+b.dataset.listen+' > p').map(p=>p.textContent).join(' '));u.rate=.95;u.onend=()=>b.textContent='Listen';speechSynthesis.speak(u);b.textContent='Stop'});
+  const u=new SpeechSynthesisUtterance($$('#'+b.dataset.listen+' > p').map(spoken).join(' '));u.rate=.95;u.onend=()=>b.textContent='Listen';speechSynthesis.speak(u);b.textContent='Stop'});
 
 /* ---------- reading: one section at a time, or the whole chapter on one page ---------- */
 const SECS=$$('#s-read article > section'),RAIL=$$('.read-rail a'),POPA=$$('#pop a[data-sec]');
