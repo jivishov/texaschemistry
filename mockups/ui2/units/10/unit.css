@@ -8,9 +8,12 @@
 /* many of this unit's readouts hold a sentence or an equation, and each box is kept as tall as its longest text:
    values are set in the text face, with even figures, which wraps far less than the mono face */
 .u10sim .ro>span{font:600 16.5px/1.4 var(--display);font-variant-numeric:tabular-nums}
-/* this unit's models carry more readouts and control rows than the shared frame allows for: a wide picture leaves
-   room for them, so the controls, the picture and the readouts are on a laptop screen together */
-.u10sim .cv{max-width:min(calc(100% - 32px),max(400px,calc((100vh - var(--bar) - 330px)*var(--ar,2))))}
+/* a picture is at least 560 px wide where the card has the room: the models size their canvas text from the picture's
+   width, and from 560 px their smallest labels are 11 px or more. Above that, a wide picture leaves room for this unit's
+   extra control rows and readouts, so on a taller screen the readouts stay in view too */
+.u10sim .cv{max-width:min(calc(100% - 32px),max(560px,calc((100vh - var(--bar) - 330px)*var(--ar,2))))}
+/* the temperature ladder stays beside its readouts, in a wider column: its labels need about 440 px */
+@container (min-width:680px){.model [data-sim=u10Ladder].tallpic{grid-template-columns:minmax(460px,60%) minmax(0,1fr)}}
 .u10sim .rng{display:flex;align-items:center;gap:8px 12px;flex:1 1 300px;min-width:0;margin:0}
 .u10sim .rng>span{font:600 13px var(--display);letter-spacing:.02em;color:var(--muted);white-space:nowrap}
 .u10sim .rng input[type=range]{flex:1 1 140px;min-width:120px;width:auto}
@@ -44,14 +47,15 @@ ol.u10steps li>span:last-child{line-height:1.55}
 .u10sim .sortcard.no .seg button[aria-pressed=true]{background:var(--bad);color:var(--surface)}
 .u10sim .sortcard .seg{flex-wrap:nowrap}
 .u10sim .sortcard .seg button{padding:0 10px;font-size:14px}
-/* the energy diagrams of the 10.4 missions: a sketch at a readable size, and two to compare side by side */
+/* the energy diagrams of the 10.4 missions: a sketch at a readable size, and two to compare side by side where each
+   can be 330 px wide (its 11-unit labels then show at 11 px or more), one above the other where they cannot */
 .casecard .u10d{display:block;width:100%;max-width:380px;height:auto;margin:.6em 0}
 .casecard .u10pair{display:flex;flex-wrap:wrap;gap:14px;margin:.6em 0}
-.casecard .u10pair figure{margin:0;flex:1 1 200px;min-width:0}
-.casecard .u10pair .u10d{margin:0;max-width:none}
+.casecard .u10pair figure{margin:0;flex:1 1 330px;min-width:0;max-width:380px}
+.casecard .u10pair .u10d{margin:0}
 .casecard .u10pair figcaption{font:600 14px var(--display);color:var(--muted);text-align:center;padding-top:6px}
-/* the energy diagram's ΔH label clears the curve only from about 540 px wide */
-.u10sim[data-sim=u10Diagram] .cv{max-width:min(calc(100% - 32px),max(560px,calc((100vh - var(--bar) - 330px)*var(--ar,2))))}
+/* the missions' data tables keep their figures in columns, as the kit's mission pages do */
+.casecard table.dt td,.casecard table.dt th{font-variant-numeric:tabular-nums}
 /* a thermochemical equation on its own line (10.5 reading), and one set apart in a mission case */
 .u10eqn{font:500 16px/1.5 var(--mono);background:var(--sunk);border-radius:10px;padding:9px 14px;margin:0 0 .9em;overflow-x:auto}
 .casecard .eqn{display:inline-block;font:500 15px/1.5 var(--mono);background:var(--sunk);border-radius:8px;padding:3px 9px;max-width:100%;overflow-wrap:anywhere}

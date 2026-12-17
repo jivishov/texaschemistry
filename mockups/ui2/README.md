@@ -69,8 +69,9 @@ measures width overflow and tap targets on every screen. Exit code 1 on any fail
 ## What it does not do yet
 
 - No case file tab. No unit has a staged case file yet.
-- Mission answers in scientific notation (`sciq`) stop the build. Unit 9 has none.
-- Units 10 and 11 build as far as the first reading block the converter does not know (10.3 and 11.1).
+- Mission answers in scientific notation (`sciq`) stop the build. Units 9 and 10 have none.
+- Unit 10 builds in full (`mockups/unit10/`); its own reading blocks are in `units/10/blocks.py`. Unit 11 builds as far as
+  the first reading block the converter does not know (11.1).
 
 ## A unit's own parts
 
