@@ -761,9 +761,21 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
    and the picture gives up height first, down to 380 px wide */
 .read .model [data-sim].u11sim:not(.tallpic)>.cv{max-width:min(calc(100% - 32px),max(380px,calc((100vh - var(--bar) - 24px - var(--chrome,250px))*var(--ar,2))))}
 
-/* a choice whose answer is a nuclide symbol: the symbol is the whole option, so it reads larger */
-.opt .isn{font-size:1.45em}
-.opt .isn+.isn,.opt .isn~*{font-size:inherit}
+/* worked-example lines: this unit's labels ("Atomic number", "Half-lives") are longer than 96 px */
+.faded dl,.tasksin .xtra dl{grid-template-columns:minmax(96px,max-content) minmax(0,1fr)}
+.faded dt,.tasksin .xtra dt{white-space:nowrap}
+
+/* a choice whose answer is a nuclide symbol or an equation: the symbols are the option, so they read larger */
+.opt .isn{font-size:1.3em}
+
+/* decayEq: on a wide card the equation and its sums sit beside the picture, so the model fits a laptop screen */
+@container (min-width:680px){
+  .model [data-sim=decayEq].u11sim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start;align-content:start}
+  .model [data-sim=decayEq].u11sim>*{grid-column:1/-1}
+  .read .model [data-sim=decayEq].u11sim:not(.tallpic)>.cv{grid-column:1;grid-row:2/span 2;width:auto;max-width:none;margin:12px 0 0 16px}
+  .model [data-sim=decayEq].u11sim>.u11eq{grid-column:2;grid-row:2;margin-left:12px}
+  .model [data-sim=decayEq].u11sim>.u11tbl{grid-column:2;grid-row:3;width:calc(100% - 28px);margin-left:12px}
+}
 
 /* the reading's nuclear equations: one line each, set apart */
 article .u11eq{margin:0 0 1em;padding:10px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);font-size:1.15em;line-height:2;text-align:center;overflow-x:auto}
