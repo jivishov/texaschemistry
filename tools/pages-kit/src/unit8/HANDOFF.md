@@ -28,10 +28,10 @@ needs is in this file and the repository.
   `src/unit8/common.js` (its `STY` string holds the unit's CSS). `modules/js/soln.js` belongs to Unit 8 only, so you may
   change it, but update `tests/soln.test.js` with it.
 - No worksheets.
-- **Screens: 15-inch laptops and larger monitors only** (the user's rule, 2026-12-17, for all work in this repo).
-  Check pages at 1280 × 720 (a 15-inch 1920 × 1080 laptop at 150% scaling) and 1920 × 1080, in both themes. Phones
-  and tablets are not a target: do not check, screenshot or fix pages at their widths. `qa.js` checks book pages
-  for overflow at these two sizes.
+- **Target screens: tablets, 15-inch laptops and larger monitors** (the user's rule, 2026-12-17, for all work in this
+  repo). Check pages at 768 × 1024 and 1024 × 768 (tablets), 1280 × 720 (a 15-inch laptop at 150% scaling; about
+  1440 × 900 on others) and 1920 × 1080 (monitors), in both themes. Phones are not a target: do not check,
+  screenshot or fix pages below 768 px. `qa.js` checks book pages for overflow at these four sizes.
 - Load nothing from a CDN and download no images or media. Google Fonts is the site's existing convention and is fine.
 - Name no makers, suppliers, employees or prices. Nothing is ever tasted.
 
@@ -276,7 +276,7 @@ write. Items that name an 8.1 or 8.2 fact are examples of a kind of error, not f
     - *Prevent:* set `modes:false` for models whose point is arrows or partial charges.
 24. **The 2D animation ended badly.** Particles finished on top of each other and over the caption, and the crystal
     dissolved from the bottom.
-    - *Prevent:* give each particle its own end slot, dissolve from the exposed surface first, and check at 1280 px wide.
+    - *Prevent:* give each particle its own end slot, dissolve from the exposed surface first, and check at 768 px wide (the narrowest target).
 25. **A readout label was cut off** (about 34 characters). Keep readout labels to about 26 characters.
 
 ### Layout, glossary and process
@@ -502,7 +502,7 @@ Run all of these from the repository root. Fetch the branch first. The commands 
 
 ```
 python3 tools/pages-kit/kit.py build 8
-node tools/pages-kit/qa.js unit8/reading-8-5.html unit8/missions-8-5.html   # items, sims mount, blanks, overflow at 1280 × 720 and 1920 × 1080, both themes
+node tools/pages-kit/qa.js unit8/reading-8-5.html unit8/missions-8-5.html   # items, sims mount, blanks, overflow at the 4 target sizes, both themes
 node tools/pages-kit/qa/slips.js unit8/reading-8-5.html unit8/missions-8-5.html
 node tools/pages-kit/qa/items.js tools/pages-kit/src/unit8/lessons/85      # key longest AND key shortest: keep both near chance
 node tools/pages-kit/qa/sims.js unit8/reading-8-5.html /tmp/qa-sims        # then LOOK at every shot
@@ -516,7 +516,8 @@ If you change `soln.js`, `common.js` or a glossary, every Unit 8 page inlines th
 `slips.js` on the 8.1 to 8.4 pages too.
 
 Then do the following by hand:
-- Look at the pages at 1280 × 720 and 1920 × 1080 in both themes, in Book and Scroll mode. No phone widths (section 1).
+- Look at the pages at 768 × 1024, 1024 × 768, 1280 × 720 and 1920 × 1080 in both themes, in Book and Scroll mode.
+  No phone widths (section 1).
 - Check that every glossary term opens and that the simpler-language switch works.
 - Recompute every number in the reading, items and missions from `common.js` or a test, not by hand.
 - Run the independent review (section 6, item 30) and fix what it finds.

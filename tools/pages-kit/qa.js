@@ -7,7 +7,8 @@
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
-const SIZES = [[1280, 720], [1920, 1080]];  // a 15-inch laptop at 150% scaling, and a desktop monitor; phones are not a target
+// Tablets (portrait and landscape), a 15-inch laptop at 150% scaling, and a desktop monitor. Phones are not a target.
+const SIZES = [[768, 1024], [1024, 768], [1280, 720], [1920, 1080]];
 
 function targets(args) {
   const out = [];

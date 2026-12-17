@@ -6,10 +6,10 @@ The generator that produced Units 1 to 7 (`kit/build.py` and its sources) was ne
 from the 74 published reading and missions pages. `check` and `roundtrip` prove that it reproduces every one of them
 byte for byte, so a new unit built with it gets the same shared code, chrome and behavior as the published units.
 
-**Target screens: 15-inch laptops and larger monitors only** (the teacher's rule, 2026-12-17, for all work in this
-repo). Check pages at 1280 × 720 (a 15-inch 1920 × 1080 laptop at 150% scaling) and 1920 × 1080, in both themes.
-Phones and tablets are not a target: do not check, screenshot or fix pages at their widths. `qa.js` checks book
-pages for overflow at these two sizes.
+**Target screens: tablets, 15-inch laptops and larger monitors** (the teacher's rule, 2026-12-17, for all work in
+this repo). Check pages at 768 × 1024 and 1024 × 768 (tablets), 1280 × 720 (a 15-inch laptop at 150% scaling; about
+1440 × 900 on others) and 1920 × 1080 (monitors), in both themes. Phones are not a target: do not check, screenshot
+or fix pages below 768 px. `qa.js` checks book pages for overflow at these four sizes.
 
 ## Commands
 

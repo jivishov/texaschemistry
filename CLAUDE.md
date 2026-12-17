@@ -9,10 +9,11 @@ The detailed instructions are in:
 
 ## Target screens
 
-15-inch laptops and larger monitors only (the teacher's rule, 2026-12-17).
+Tablets, 15-inch laptops and larger monitors (the teacher's rule, 2026-12-17).
 
-- Check pages at 1280 × 720 (a 15-inch 1920 × 1080 laptop at 150% scaling) and 1920 × 1080, in both themes.
-  Slide decks also play on the classroom projector (see `workshop/RULES.md`).
-- Phones and tablets are not a target: do not check, screenshot or fix pages at their widths. The small-screen CSS
-  already in the published pages stays as it is.
-- `node tools/pages-kit/qa.js` checks book pages for overflow at these two sizes.
+- Check pages at 768 × 1024 and 1024 × 768 (tablets), 1280 × 720 (a 15-inch laptop at 150% scaling; about
+  1440 × 900 on others) and 1920 × 1080 (monitors), in both themes. Slide decks also play on the classroom
+  projector (see `workshop/RULES.md`).
+- Phones are not a target: do not check, screenshot or fix pages below 768 px. The small-screen CSS already in the
+  published pages stays as it is.
+- `node tools/pages-kit/qa.js` checks book pages for overflow at these four sizes.
