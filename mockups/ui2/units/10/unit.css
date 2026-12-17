@@ -1,0 +1,14 @@
+/* Unit 10's own classes: full-width readouts, slider rows, the fixed notes of its models, the sorter's cards,
+   the steps of the 10.3 investigation, equations, and the ledgers and energy diagrams of the missions */
+/* readouts in rows that wrap: a wide one (an energy account, a source) shares the row with short ones when it fits */
+.u10sim .ros{display:flex;flex-wrap:wrap;align-items:stretch}
+.u10sim .ros .ro{flex:1 1 130px;min-width:0}
+.u10sim .ros .ro.wide{flex:2.5 1 320px}
+.u10sim .ros .ro.wide>span{font:600 15.5px/1.45 var(--display);font-variant-numeric:tabular-nums}
+.u10sim .rng{display:flex;align-items:center;gap:8px 12px;flex:1 1 300px;min-width:0;margin:0}
+.u10sim .rng>span{font:600 13px var(--display);letter-spacing:.02em;color:var(--muted);white-space:nowrap}
+.u10sim .rng input[type=range]{flex:1 1 140px;min-width:120px;width:auto}
+.u10sim .rng>b{font:600 16px var(--mono);font-variant-numeric:tabular-nums;min-width:5.6em;white-space:nowrap}
+/* a model's live account of what is on screen keeps its box; its fixed note under it is fine print */
+.u10sim .simnote:not([role=status]){background:none;border-left:0;padding:0;color:var(--muted);font-size:13.5px}
+.casecard .ledger{font-variant-numeric:tabular-nums}
