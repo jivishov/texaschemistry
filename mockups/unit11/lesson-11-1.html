@@ -761,9 +761,21 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .u11sim .u11eq{margin:12px 16px 0;padding:8px 12px;border-radius:10px;background:var(--sunk);font:500 17px/2 var(--body);text-align:center;overflow-x:auto}
 .u11sim .u11tbl{margin:12px 16px 0;width:calc(100% - 32px);font:500 14.5px/1.4 var(--display)}
 .u11sim .u11tbl th{font:600 12.5px var(--display);color:var(--muted)}
-/* a model in the reading fits on one screen where it can: unit.js measures everything but the picture (--chrome),
-   and the picture gives up height first, down to 380 px wide */
-.read .model [data-sim].u11sim:not(.tallpic)>.cv{max-width:min(calc(100% - 32px),max(380px,calc((100vh - var(--bar) - 24px - var(--chrome,250px))*var(--ar,2))))}
+/* a model's picture carries its own labels, and the kit draws them in proportion to the picture's width, so the picture
+   takes the card's width. It is capped only so that it stays on screen together with the controls above it (unit.js
+   keeps their height in --above); the readouts and the note may fall below the fold. decaySeries, energyKg and ercotMix
+   switch to a tall drawing below 480 px inside the frame, so the picture is never made narrower than 490 px */
+.read .model [data-sim].u11sim>.cv{max-width:min(calc(100% - 32px),max(490px,calc((100vh - var(--bar) - 24px - var(--above,200px))*var(--ar,2))))}
+/* energyKg draws its tick labels a fixed 22 px above its bottom edge and scales its text with width / 620: wider than
+   620 px its axis title runs into them, so it stops there (title 10.5 px) */
+.read .model [data-sim=energyKg].u11sim>.cv{max-width:min(calc(100% - 32px),620px,max(490px,calc((100vh - var(--bar) - 24px - var(--above,200px))*var(--ar,2))))}
+/* a picture that starts out tall also stands under its controls, so it gets the width to switch to its wide drawing;
+   beside the controls it would stay narrow and tall */
+@container (min-width:680px){
+  .model [data-sim].u11sim.tallpic{display:flex}
+  .read .model [data-sim].u11sim.tallpic>.cv{position:relative;top:auto;width:calc(100% - 32px);margin:12px auto 0}
+}
+.sim.u11sim.tallpic>.cv{max-height:none}
 
 /* worked-example lines: this unit's labels ("Atomic number", "Half-lives") are longer than 96 px */
 .faded dl,.tasksin .xtra dl{grid-template-columns:minmax(96px,max-content) minmax(0,1fr)}
@@ -772,26 +784,8 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 /* a choice whose answer is a nuclide symbol or an equation: the symbols are the option, so they read larger */
 .opt .isn{font-size:1.3em}
 
-/* chain and energyKg draw squarish pictures: stacked under their controls they cannot fit a laptop screen, so on a wide
-   card they stand beside them, as the generator does for tall pictures */
-@container (min-width:680px){
-  .model [data-sim].u11sim:is([data-sim=chain],[data-sim=energyKg]){display:grid;grid-template-columns:minmax(300px,44%) minmax(0,1fr);align-items:start;align-content:start}
-  .model [data-sim].u11sim:is([data-sim=chain],[data-sim=energyKg])>*{grid-column:2}
-  .read .model [data-sim].u11sim:is([data-sim=chain],[data-sim=energyKg]):not(.tallpic)>.cv{grid-column:1;grid-row:1/span 40;width:auto;max-width:none;margin:12px 0 0 16px;position:sticky;top:calc(var(--bar) + 14px);max-height:calc(100vh - var(--bar) - 30px)}
-  .model [data-sim].u11sim:is([data-sim=chain],[data-sim=energyKg]) .ros{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-}
-
 /* medPick: the radiation and its use are sentences, the half-life a short value */
 @container (min-width:680px){.model [data-sim=medPick] .ros{grid-template-columns:minmax(0,1.25fr) minmax(0,.6fr) minmax(0,1.4fr)}}
-
-/* decayEq: on a wide card the equation and its sums sit beside the picture, so the model fits a laptop screen */
-@container (min-width:680px){
-  .model [data-sim=decayEq].u11sim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start;align-content:start}
-  .model [data-sim=decayEq].u11sim>*{grid-column:1/-1}
-  .read .model [data-sim=decayEq].u11sim:not(.tallpic)>.cv{grid-column:1;grid-row:2/span 2;width:auto;max-width:none;margin:12px 0 0 16px}
-  .model [data-sim=decayEq].u11sim>.u11eq{grid-column:2;grid-row:2;margin-left:12px}
-  .model [data-sim=decayEq].u11sim>.u11tbl{grid-column:2;grid-row:3;width:calc(100% - 28px);margin-left:12px}
-}
 
 /* the reading's nuclear equations: one line each, set apart */
 article .u11eq{margin:0 0 1em;padding:10px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);font-size:1.15em;line-height:2;text-align:center;overflow-x:auto}
@@ -2125,16 +2119,18 @@ U2.nucChart=function(root,opts={}){const o=Object.assign({},root.dataset,opts);r
       (common.js), which it runs once when the page is built and again inside the kit's own mission box. The new page draws
       its worked examples, checks and mission cases from its data, and draws them again after every answer, so the same
       function runs whenever new content with a symbol arrives. The symbols keep the unit's markup and screen-reader labels.
-   2. A model in the reading fits on one screen where it can. Each card's height without its picture is kept in --chrome,
-      and unit.css lets the picture give up height first. */
+   2. A model's picture in the reading is as wide as the card allows, but no taller than the screen leaves under the
+      controls above it. Each card keeps that height in --above, and its picture's aspect ratio in --ar for the layout
+      of the card itself (unit.css). */
 (function(){const U=window.U2&&U2.U11;if(!U||!U.renderIso||typeof MutationObserver==='undefined'||!document.body)return;
   const has=n=>n.nodeType===1&&(n.matches('[data-iso]')||n.querySelector('[data-iso]'));
   new MutationObserver(rs=>{if(rs.some(r=>[...r.addedNodes].some(has)))U.renderIso(document)}).observe(document.body,{childList:true,subtree:true});
 })();
 (function(){if(typeof ResizeObserver==='undefined')return;
   const fit=card=>{const cv=card.querySelector('[data-sim]>.cv');if(!cv||!card.offsetParent)return;
-    const ch=Math.round(card.getBoundingClientRect().height-cv.getBoundingClientRect().height);
-    if(ch>0&&card.style.getPropertyValue('--chrome')!==ch+'px')card.style.setProperty('--chrome',ch+'px')};
+    const ab=Math.round(cv.getBoundingClientRect().top-card.getBoundingClientRect().top),ar=cv.style.getPropertyValue('--ar');
+    if(ab>0&&card.style.getPropertyValue('--above')!==ab+'px')card.style.setProperty('--above',ab+'px');
+    if(ar&&card.style.getPropertyValue('--ar')!==ar)card.style.setProperty('--ar',ar)};
   const ro=new ResizeObserver(es=>es.forEach(e=>fit(e.target.closest('.model')||e.target)));
   const start=()=>document.querySelectorAll('.read .model').forEach(c=>{ro.observe(c);const s=c.querySelector('[data-sim]');s&&ro.observe(s)});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
