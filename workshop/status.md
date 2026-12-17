@@ -1,9 +1,10 @@
-turn: implementer
-step: 01
-waiting_for: the implementer's report `reports/01-deck-6-5.md` (brief `briefs/01-deck-6-5.md`; in-session agent, extra-high effort), then the orchestrator's review 01.
+turn: teacher
+step: 01 (reviewed, accepted)
+waiting_for: the teacher's review of deck 6.5 (deck, contact sheets, zoom sheets); remarks become fix brief 01a, a go-ahead releases step 02.
+
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-17, session 01QHCxij, step 01 running:** the teacher confirmed plan revision 2 and calls 1 to 25 ("Confirm revision 2"). Brief 01 written (`briefs/01-deck-6-5.md`: kit check, xcheck dry run, the bench of 57 stages, then the deck, suites in the light theme) and the implementer spawned in session. To continue: read its report, review from the sheets and numbers (ORCHESTRATOR "Reviews"), write `reviews/01-deck-6-5.md`, commit the implementer's files with the record, send the teacher the deck and sheets. If the session was lost mid-step, read `<scratch>/progress.md` (`/tmp/claude-0/s/848291009193/scratchpad/impl01/progress.md`, if the container survived) and `git status`, then resume the implementer on the same brief.
+**Current, 2026-12-17, session 01QHCxij, step 01 accepted:** the implementer built deck 6.5 (26 slides, 168 frames, 11 checks, md5 `06595600b39a5f47b3774bdc4bd675a1`; report `reports/01-deck-6-5.md`); review `reviews/01-deck-6-5.md` accepts it with one refinement queued (R1: slide 8's footer "Reading §6.5.1 and §6.5.2"). Suite 16 of 17 PASS; xcheck's 18 failures are the blueprint's old 6.5 numbers and the two C.9(C) rows, both for step 02. Deck and sheets sent to the teacher. To continue: teacher remarks → fix brief `briefs/01a-deck-6-5-fix.md` (R1 plus one item per remark, high effort); a go-ahead → brief 02 (final: blueprint numbers and the C.9(C) edge per call 17, R1 if no 01a, dark theme, zoom matrix, kit README, `docs/handoff-6-5.md`, then FINAL.md). For the 6.6 workshop: the blueprint's l66 section repeats 6.5's old deck line ("Deck: 21 slides…", blueprint line 336).
 
 **Before, revision 2 sent:** the teacher asked for a critical fidelity review ("Critically review the plan for fidelity and refine where needed."). The orchestrator and an independent read-only reviewer each checked revision 1 against the reading, bank, blueprint and RULES; 27 verified changes and calls 20 to 25 are in revision 2 (plan section 6, "Revision 2"); `lessons/6-5.md` is synced (slide references, the blueprint's model-caption note, the safety line, the fuel cell's badge). Same continuation as below: on "confirm", brief 01.
 
