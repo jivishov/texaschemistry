@@ -3,7 +3,7 @@
 #   bash mockups/ui2/build.sh [UNIT] [SRCREF] [KITREF] [OUT]
 # UNIT    9, 10 or 11: a unit with a folder in mockups/ui2/units/
 # SRCREF  the branch that holds the unit's staged source (default origin/staging/unit-<UNIT>)
-# KITREF  the branch that holds the pages kit (default the Unit 8 branch)
+# KITREF  the commit of the pages kit (default 2c2b37c, the pin of the migration plan, section 7)
 # OUT     where the pages go (default mockups/unit<UNIT>)
 # Both refs must be fetched. Nothing is changed in either; the kit runs in a scratch copy, which is left in place.
 # The audit and the frame check (frames.js) run on the pages written; either one failing fails the build.
@@ -12,7 +12,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(git -C "$HERE" rev-parse --show-toplevel)"
 UNIT="${1:-9}"
 SRCREF="${2:-origin/staging/unit-$UNIT}"
-KITREF="${3:-origin/claude/cool-dijkstra-7gok8j}"
+KITREF="${3:-2c2b37c}"
 OUT="${4:-$REPO/mockups/unit$UNIT}"
 [ -f "$HERE/units/$UNIT/unit.json" ] || { echo "no mockups/ui2/units/$UNIT/unit.json" >&2; exit 2; }
 WORK="$(mktemp -d)"
