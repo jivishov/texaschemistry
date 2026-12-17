@@ -2,12 +2,12 @@
 // or: node tools/pages-kit/qa.js unit8   (every reading and missions page of the unit)
 // Per page: no script errors; every check item exists and has one correct option with feedback on every option; every
 // objective is defined; every simulation mounts; every worked-example blank accepts its answer and rejects each listed wrong
-// value; every mission number rejects each listed wrong value; in book mode no page overflows at the widths below.
+// value; every mission number rejects each listed wrong value; in book mode no page overflows at the sizes below.
 // Both themes are loaded. Exit code 1 on any failure.
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
-const SIZES = [[1400, 900], [1000, 800], [390, 844]];
+const SIZES = [[1280, 720], [1920, 1080]];  // a 15-inch laptop at 150% scaling, and a desktop monitor; phones are not a target
 
 function targets(args) {
   const out = [];

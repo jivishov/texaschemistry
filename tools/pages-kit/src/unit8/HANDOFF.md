@@ -30,8 +30,8 @@ needs is in this file and the repository.
 - No worksheets.
 - **Screens: 15-inch laptops and larger monitors only** (the user's rule, 2026-12-17, for all work in this repo).
   Check pages at 1280 × 720 (a 15-inch 1920 × 1080 laptop at 150% scaling) and 1920 × 1080, in both themes. Phones
-  and tablets are not a target: do not check, screenshot or fix pages at their widths. `qa.js` still tests 390 px;
-  a failure at that width only is not a defect.
+  and tablets are not a target: do not check, screenshot or fix pages at their widths. `qa.js` checks book pages
+  for overflow at these two sizes.
 - Load nothing from a CDN and download no images or media. Google Fonts is the site's existing convention and is fine.
 - Name no makers, suppliers, employees or prices. Nothing is ever tasted.
 
@@ -502,7 +502,7 @@ Run all of these from the repository root. Fetch the branch first. The commands 
 
 ```
 python3 tools/pages-kit/kit.py build 8
-node tools/pages-kit/qa.js unit8/reading-8-5.html unit8/missions-8-5.html   # items, sims mount, blanks, overflow at 1400, 1000, 390 px (ignore 390), both themes
+node tools/pages-kit/qa.js unit8/reading-8-5.html unit8/missions-8-5.html   # items, sims mount, blanks, overflow at 1280 × 720 and 1920 × 1080, both themes
 node tools/pages-kit/qa/slips.js unit8/reading-8-5.html unit8/missions-8-5.html
 node tools/pages-kit/qa/items.js tools/pages-kit/src/unit8/lessons/85      # key longest AND key shortest: keep both near chance
 node tools/pages-kit/qa/sims.js unit8/reading-8-5.html /tmp/qa-sims        # then LOOK at every shot
