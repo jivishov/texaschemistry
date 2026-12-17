@@ -51,8 +51,9 @@ each page links back to the hub.
 - The photos. The hub uses drawn SVG bands; each card's band can be swapped for a photo by changing one `src`. The prompts are
   in `src/unit8/image-prompts.md`.
 - The slide decks. The hub shows each lesson's "Slides" link disabled ("Slides unavailable") until a deck exists.
-- Open for the user: the course-home tile says "6 lessons · case file" and names the case file, like Units 1 to 7, though the
-  case file is not built yet. Keep it, or show "6 lessons" until step 6.
+- The course-home tile in `index.html` says only "6 lessons" until the case file exists (the user's decision). When step 6
+  is built, restore the tile's case-file block ("Scale at the desalination plant") and its "6 lessons · case file" count,
+  following Unit 7's tile.
 
 ## 3. Read these first, in this order
 
