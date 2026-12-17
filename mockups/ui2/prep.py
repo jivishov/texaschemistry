@@ -135,6 +135,8 @@ def main():
     if not (src / 'unit.json').exists():
         raise SystemExit(f'{cfg["src"]} has no unit.json in {A.srcref}')
     shutil.copytree(src, kit / 'src' / f'unit{A.unit}')
+    for c in cfg.get('copy') or []:     # files the unit's preview takes from its source ref as they are (Unit 8's blueprint)
+        archive(A.repo, A.srcref, c, site)
 
     ub = kit / 'unitbuild.py'
     s = ub.read_text(encoding='utf8')

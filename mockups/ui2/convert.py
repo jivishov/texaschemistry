@@ -539,7 +539,9 @@ def deck(cfg, unit, no):
 _ic = lambda d: f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{d}"/></svg>'
 ICON = {'read': _ic('M12 6.6C10 5.1 7.1 4.6 3.5 5v13.2c3.6-.4 6.5.1 8.5 1.6 2-1.5 4.9-2 8.5-1.6V5c-3.6-.4-6.5.1-8.5 1.6zM12 6.6v13.2'),
         'slides': _ic('M3 4.5h18M4.5 4.5v10h15v-10M12 14.5v4.5M8.5 21l3.5-2 3.5 2'),
-        'missions': _ic('M5.5 21V3.8M5.5 4.5h12l-2.8 4.6 2.8 4.6h-12')}
+        'missions': _ic('M5.5 21V3.8M5.5 4.5h12l-2.8 4.6 2.8 4.6h-12'),
+        'case': _ic('M3 6.2h6.2l2 2.4H21v10.9H3zM3 10.5h18'),
+        'plan': _ic('M8.5 4h7v3h-7zM8.5 5.5H5.5v15h13v-15h-3M8.5 11h7M8.5 14.5h7M8.5 18h4')}
 
 
 def slides_bar(href):
@@ -586,15 +588,27 @@ def tile_slot(unit, key, t, pic):
     put a render in its place (by naming it as the tile's "photo") without touching the generator."""
     url, p, kind = pic
     rel = lambda q: str(q.relative_to(HERE.parent.parent))
-    return {'id': f'u{unit}{key.split(".")[1]}-tile' if key != 'case' else f'u{unit}-case-tile', 'page': 'index.html', 'slot': 'unit page tile',
+    ph = HERE / 'units' / unit / 'tiles' / (key.replace('.', '-') + '.svg')
+    return {'id': f'u{unit}{key.split(".")[1]}-tile' if '.' in key else f'u{unit}-{key}-tile', 'page': 'index.html', 'slot': 'unit page tile',
             'kind': 'object', 'subject': t['subject'], 'shot': 'to be written with the scene script', 'must_show': [t['subject']],
             'must_not_show': ['any text or label', 'answer values'], 'givens': [], 'size': [640, 240], 'budget_kb': 32, 'alt': '',
             'crop': 'shown 92 px tall across the whole tile, 300 to 360 px wide: about the middle two thirds of the height is seen, '
                     'and the badge covers the lower left fifth, so the subject sits right of centre',
             'method': 'path-traced', 'script': None, 'script_sha': None,
             'file': rel(p) if kind == 'photo' else None, 'file_sha': hashlib.sha256(p.read_bytes()).hexdigest() if kind == 'photo' else None,
-            'placeholder': rel(HERE / 'units' / unit / 'tiles' / (key.replace('.', '-') + '.svg')), 'source': 'generated', 'review': 'pending',
+            'placeholder': rel(ph) if ph.exists() else None, 'source': t.get('source', 'generated'), 'review': 'pending',
             'status': 'photo in place' if kind == 'photo' else 'drawn placeholder in place until the render exists'}
+
+
+def part_tile(pic, no, sym, over, title, q, focus, href, go, icon, kind):
+    """The tile of the unit's blueprint or case file, as on the live unit page: picture band, badge, its line, title,
+    question (the case file also its first sentence) and one way in."""
+    tid = f't-{kind}'
+    return (f'''    <div class="card ltile part {kind}">
+      {tile_head(pic, no, sym, over)}      <h2 id="{tid}">{title}</h2><p class="q">{q}</p>''' + (f'<p class="focus">{focus}</p>' if focus else '')
+            + f'''
+      <span class="links" role="group" aria-labelledby="{tid}"><a class="go-part" href="{esc(href)}">{icon}<span>{go}</span></a></span></div>
+''')
 
 
 def tile_head(pic, no, sym, over):
@@ -648,7 +662,98 @@ def page(shell, C, app, kit, src, L, unit_line):
              'SLIDES': slides_bar(deck(L.cfg, L.unit, L.no)), 'ICREAD': ICON['read'], 'ICMISSION': ICON['missions'], 'RAIL': rail, 'READ': body, 'KITJS': js.replace('</script', '<\\/script'),
              'LIVE': json.dumps(live, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'), 'APP': app}
     out = re.sub(r'@@([A-Z]+)@@', lambda m: parts[m.group(1)], shell)
-    return out, live
+    return mbody(out, L.cfg), live
+
+
+def mbody(text, cfg):
+    """Units 1 to 8: the missions area is also the element the kit's own code watches, <section id="mbody">, as on the
+    published missions page. The lessons' and case files' code mounts the models it puts in a case's evidence (and the kit's
+    hooks look for their markers) by watching it; without it those models stay empty."""
+    if not cfg.get('legacy'):
+        return text
+    assert text.count('<div id="mCases"></div>') == 1
+    return text.replace('<div id="mCases"></div>', '<section id="mbody"><div id="mCases"></div></section>')
+
+
+# ---------- the case file: one page per unit (decision D7) ----------
+
+ICON_BACK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'
+
+
+class Case(Lesson):
+    """The unit's case file, as one page: its briefing and its recommendation are activities (their own code, through the
+    activity host), its six evidence files are cases (the case engine). Its source is the case file the kit imported
+    (src/casefile/casefile.json and its parts) and the data dump.js read from the published case file."""
+    def __init__(self, unit, src, data, cfg, U):
+        self.cfg, self.unit, self.U = cfg, unit, U
+        self.dir = src / 'casefile'
+        self.R = json.loads(read(self.dir / 'casefile.json'))
+        self.code = self.R.get('lesson', f'case{unit}')
+        self.no = 'case'
+        self.D = data['case']
+        M = self.D['MISSIONS']
+        self.acts = [k for k in M['order'] if M[k].get('mount')]
+        self.ext, self.we, self.msims, self.sims = None, {}, [], []
+        self.page = 'casefile.html'
+
+    def live(self, code_text):
+        M, G = self.D['MISSIONS'], self.D.get('GLOSS') or {}
+        tabs = {k: self.tab(k, M[k], self.D.get('PICKS')) for k in M['order']}
+        self.ncases = sum(len(t['cases']) for t in tabs.values())
+        # glossary terms the case file's text and its own code use (data-t)
+        terms = sorted(set(re.findall(r'data-t="([^"]+)"', json.dumps(tabs, ensure_ascii=False).replace('\\"', '"') + code_text)) & set(G))
+        case = self.U.get('case') or {}
+        out = {'id': f'u{self.unit}-case', 'page': 'case', 'module': self.cfg['slip'], 'items': {}, 'obj': self.D.get('OBJ') or {},
+               'gloss': {t: [G[t]['d'], G[t].get('es', '')] for t in terms}, 'vocab': [], 'ag': [], 'we': {},
+               'missions': {'order': M['order'], 'tabs': tabs}, 'next': {'href': 'index.html', 'label': f'All lessons of Unit {self.unit}'},
+               'kick': f'Unit {self.unit} case file · {case.get("case_title", "")}'}
+        if self.cfg.get('legacy'):
+            out['legacy'] = self.code
+        return out
+
+
+def case_code(kit, src, C):
+    """The case file's code in its own recipe's order: kit modules, the unit's files, the lessons' models it reuses and its
+    own code (which holds its data and the briefing's and recommendation's mount), all unchanged. Its glossary parts and
+    the kit's missions controller are left out."""
+    mods = dict(re.findall(r"'([\w-]+)':\s*\('js',\s*'([^']+)'", read(kit / 'kit.py')))
+    parts = [p for p in C.R['js'] if not re.match(r'^(unit:glossary-\d+\.js|missions)$', p)]
+    last = max((i for i, p in enumerate(parts) if p in mods), default=-1)
+    out = [f'window.U2LESSON="{C.code}";'] if C.cfg.get('legacy') else []
+    C.code_files = []
+    for i, p in enumerate(parts):
+        if p in mods:
+            out.append(read(kit / 'modules' / mods[p]))
+        elif p.startswith('unit:'):
+            out.append(read(src / p[5:]))
+        elif p.startswith('lessons/'):
+            out.append(read(src / p))
+        else:
+            out.append(read(C.dir / p))
+        C.code_files.append(p)
+        if i == last:
+            out.append(read(HERE / 'adapter.js'))
+    own = HERE / 'units' / C.unit / 'unit.js'
+    if own.exists():
+        out.append(read(own))
+    return '\n'.join(out)
+
+
+def case_page(tpl, C_css, app, kit, src, CF, U):
+    js = case_code(kit, src, CF)
+    live = CF.live(js)
+    kr = read(kit / 'modules' / 'css' / 'kit-reading.css')
+    mods = dict(re.findall(r"'([\w-]+)':\s*\('css',\s*'([^']+)'", read(kit / 'kit.py')))
+    css = [cssscope.fence(C_css['ui']), C_css['kit']] + ([C_css['unit']] if C_css['unit'] else [])
+    for p in CF.R['css']:
+        t = read(kit / 'modules' / mods[p]) if p in mods else read(src / p[5:]) if p.startswith('unit:') else read(src / p) if p.startswith('lessons/') else read(CF.dir / p)
+        css.append(cssscope.scope(cssscope.drop(t, kr) if p == 'kit-missions' else t))
+    css.append(C_css['act'])
+    case = U.get('case') or {}
+    parts = {'TITLE': esc(f'Case file: {case.get("case_title", "")}'), 'CSS': '\n'.join(css), 'CH': esc(f'Case file · {case.get("case_title", "")}'),
+             'UNITLINE': esc(U['small']), 'ICBACK': ICON_BACK, 'KITJS': js.replace('</script', '<\\/script'),
+             'LIVE': json.dumps(live, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'), 'APP': app}
+    return mbody(re.sub(r'@@([A-Z]+)@@', lambda m: parts[m.group(1)], tpl), CF.cfg), live
 
 
 INDEX = '''<!doctype html>
@@ -681,7 +786,7 @@ INDEX = '''<!doctype html>
   </div>
 </main>
 <script>
-(()=>{try{const t=JSON.parse(localStorage.getItem('ui2:pref:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}})();
+(()=>{try{const t=JSON.parse(localStorage.getItem('ui2:pref:theme'))||JSON.parse(localStorage.getItem('u2:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}})();
 </script>
 </body>
 </html>
@@ -749,13 +854,48 @@ def main():
         print(f'lesson {A.unit}.{L.no}: {n["sections"]} sections, {words} words, {n["worked examples"]} worked examples, {n["checks"]} checks, models {", ".join(sims)}, '
               f'{L.ncases} mission cases, {len(text) // 1024} KB')
     case = U.get('case') or {}
-    if case.get('case_title'):     # planned, as Unit 8 shows a part not ready yet; the source names no TEKS code for it
+    cpage = None
+    if case.get('case_title') and (src / 'casefile' / 'casefile.json').exists() and 'case' in data:
+        # the case file, one page (D7): written next to the lessons, and its tile, as on the live unit page
+        CF = Case(A.unit, src, data, cfg, U)
+        text, clive = case_page(read(HERE / 'case.html'), C, app, kit, src, CF, U)
+        assert '@@' not in re.sub(r'<script>.*?</script>', '', text, flags=re.S), 'a placeholder was left in the case file'
+        (out / CF.page).write_text(text, encoding='utf8')
+        cpage = CF
+        print(f'case file: {", ".join(MIS["title"] for MIS in clive["missions"]["tabs"].values())}; {CF.ncases} evidence cases, '
+              f'{len(CF.acts)} activities, {len(text) // 1024} KB')
+        t = tiles['case']
+        pic = picture(A.unit, 'case', t)
+        lv = t.get('live') or {}
+        cards += part_tile(pic, 'Case', t['sym'], lv.get('over') or ['Case file'], lv.get('title') or esc(case['case_title']), lv.get('q') or esc(case.get('case_q', '')),
+                           lv.get('focus'), CF.page, lv.get('go') or 'Open the case file', ICON['case'], 'case')
+        slots.append(tile_slot(A.unit, 'case', t, pic))
+    elif case.get('case_title'):     # planned, as Unit 8 shows a part not ready yet; the source names no TEKS code for it
         pic = picture(A.unit, 'case', tiles['case'])
         cards += f'''    <div class="card ltile planned">
       {tile_head(pic, 'Case', tiles['case']['sym'], ['Case file'])}      <h2>{esc(case['case_title'])}</h2><p class="q">{esc(case.get('case_q', ''))}</p>
       <p class="soon">Not staged yet. Planned for the unit's second phase.</p></div>
 '''
         slots.append(tile_slot(A.unit, 'case', tiles['case'], pic))
+    for c in cfg.get('copy') or []:     # files a unit not on the site yet brings along, as they are (Unit 8's blueprint)
+        f = kit.parent.parent / c
+        if not f.exists():
+            raise SystemExit(f'units/{A.unit}/unit.json: "copy" names {c}, which is not in the source')
+        (out / f.name).write_bytes(f.read_bytes())
+        print(f'copied {c} as it is ({f.stat().st_size // 1024} KB)')
+    if 'blueprint' in tiles:
+        # the teacher blueprint, first, as on the live unit page. From the preview it is the live page's own blueprint
+        # (Units 1 to 7, ../../unit<N>/blueprint.html); a unit not on the site yet copies its blueprint next to the pages
+        # ("copy" in its settings, Unit 8)
+        t = tiles['blueprint']
+        lv = t.get('live') or {}
+        href = cfg.get('blueprint') or f'../../unit{A.unit}/blueprint.html'
+        if not re.match(r'^[a-z]+:|^/', href) and not (out / href).exists():
+            print(f'note: the blueprint {href} is not there from {out}')
+        pic = picture(A.unit, 'blueprint', t)
+        cards = part_tile(pic, 'Plan', t['sym'], lv.get('over') or ['For teachers', 'Unit plan'], lv.get('title') or 'Blueprint', lv.get('q') or '', None, href,
+                          lv.get('go') or 'Open the blueprint', ICON['plan'], 'blueprint') + cards
+        slots.insert(0, tile_slot(A.unit, 'blueprint', t, pic))
     for h in decks:     # a deck given as a path should be there once the pages are published; a missing one is reported
         if not re.match(r'^[a-z]+:|^/', h) and not (out / h.split('#')[0]).exists():
             print(f'note: the slide deck {h} is not next to the pages in {out}; the Slides link will not open until it is')

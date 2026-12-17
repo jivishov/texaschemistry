@@ -10,8 +10,10 @@
    A unit page must show its tiles as the unit pages of Units 1 to 8 do: each with a picture band that has loaded and is
    marked decorative (alt=""), the badge (number and symbol), the lesson line, a title; a lesson tile with its footer of
    Reading, Slides and Missions, in that order, each with its icon, no link inside another, none under 40 px; a planned
-   tile with its note in place of the footer. The footers of the tiles in one row line up. From disk this is checked at
-   768x1024, 1024x768, 1366x657 and 1920x950, and a tile's Reading and Missions must open the lesson at those parts.
+   tile with its note in place of the footer; the blueprint's and the case file's tile (.part) one link with its icon. The
+   footers of the tiles in one row line up. From disk this is checked at 768x1024, 1024x768, 1366x657 and 1920x950, and a
+   lesson tile's Reading and Missions must open the lesson at those parts.
+   A case file page (casefile.html) opens on its parts, each part reachable from its step, and leads back to the lessons.
    Exit code 1 on any failure. Requests to other hosts (the web fonts) are answered empty. */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -22,6 +24,7 @@ const all = () => { const out = [];
     const dir = path.join(MOCK, d), fl = fs.readdirSync(dir);
     if (fl.includes('index.html')) out.push(path.join(dir, 'index.html'));
     fl.filter(f => /^lesson-[\d-]+\.html$/.test(f)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).forEach(f => out.push(path.join(dir, f)));
+    if (fl.includes('casefile.html')) out.push(path.join(dir, 'casefile.html'));
   }
   ['index.html', 'lesson-ui-mock.html'].forEach(f => fs.existsSync(path.join(MOCK, f)) && out.push(path.join(MOCK, f)));
   return out; };
@@ -44,8 +47,15 @@ async function probe(kind) {
       if (down) r.steps.push(['open the reading at its top', scrollY === 0]); }
     /* a link in the text to a part of the page: in a srcdoc frame the browser would take it to the parent's address */
     const a = $('a[href="#mission"]'); if (a) { a.click(); await tick(); r.steps.push(['follow a #mission link in the text', !!$('#s-read') && on('mission')]); }
+  } else if (kind === 'case') {
+    r.steps.push(['load on the case file', on('mission')]);
+    const chips = [...document.querySelectorAll('#mPick [data-m]')];
+    r.steps.push(['show its parts as steps', chips.length > 0]);
+    for (const k of chips.map(c => c.dataset.m)) { document.querySelector(`#mPick [data-m="${k}"]`).click(); await tick(); r.steps.push(['open the part ' + k, !!document.querySelector(`#mPick [data-m="${k}"][aria-pressed=true]`)]); }
+    const back = document.querySelector('.bar a.back');
+    r.steps.push(['lead back to the lessons', !!back && back.getAttribute('href') === 'index.html']);
   } else if (kind === 'unit') {
-    const tiles = [...document.querySelectorAll('.lgrid > .ltile')], lessons = tiles.filter(t => !t.classList.contains('planned')), say = [];
+    const tiles = [...document.querySelectorAll('.lgrid > .ltile')], lessons = tiles.filter(t => !t.classList.contains('planned') && !t.classList.contains('part')), say = [];
     r.steps.push(['show lesson tiles', lessons.length > 0]);
     tiles.forEach((t, i) => { const w = 'tile ' + (i + 1), img = t.firstElementChild, l = [...t.querySelectorAll('.links a')], h = l.map(x => x.getAttribute('href') || '');
       if (t.matches('a') || t.querySelector('a a')) say.push(w + ': a link inside a link');
@@ -54,6 +64,9 @@ async function probe(kind) {
       if (!no || !no.textContent.trim() || !sym || !/^[A-Z][a-z]{0,2}$/.test(sym.textContent)) say.push(w + ': no badge');
       if (!t.querySelector('.over') || !t.querySelector('h2')) say.push(w + ': no lesson line or title');
       if (t.classList.contains('planned')) { if (!t.querySelector('p.soon') || l.length) say.push(w + ': a planned tile needs its note and no links'); return; }
+      /* the blueprint's and the case file's tile: one way in, with its icon, somewhere to go, 40 px or more */
+      if (t.classList.contains('part')) { if (l.length !== 1 || l[0].querySelectorAll('svg.ic').length !== 1 || !h[0]) say.push(w + ': a part tile needs one link with its icon');
+        l.forEach(x => { const q = x.getBoundingClientRect(); if (q.height < 40 || q.width < 40) say.push(w + ': ' + x.textContent.trim() + ' is ' + Math.round(q.width) + ' x ' + Math.round(q.height) + ' px'); }); return; }
       if (l.map(x => x.textContent.trim()).join() !== 'Reading,Slides,Missions' || l.some(x => x.querySelectorAll('svg.ic').length !== 1)) say.push(w + ': the footer is not Reading, Slides, Missions, each with its icon');
       if (!/\.html#read$/.test(h[0] || '') || !/\.html#mission$/.test(h[2] || '') || !(h[1] || (l[1] && l[1].getAttribute('aria-disabled') === 'true' && l[1].title === 'Slides unavailable'))) say.push(w + ': a footer link goes to the wrong place');
       l.forEach(x => { const q = x.getBoundingClientRect(); if (q.height < 40 || q.width < 40) say.push(w + ': ' + x.textContent.trim() + ' is ' + Math.round(q.width) + ' x ' + Math.round(q.height) + ' px'); }); });
@@ -75,7 +88,7 @@ async function probe(kind) {
   let bad = 0;
   for (const f of list) {
     const text = fs.readFileSync(f, 'utf8'), name = path.relative(MOCK, f), line = [];
-    const kind = /unit\d+[\\/]index\.html$/.test(f) ? 'unit' : /index\.html$/.test(f) ? 'hub' : 'lesson';
+    const kind = /unit\d+[\\/]index\.html$/.test(f) ? 'unit' : /index\.html$/.test(f) ? 'hub' : /casefile\.html$/.test(f) ? 'case' : 'lesson';
     for (const how of ['file', 'srcdoc', 'sandbox']) {
       const p = await ctx.newPage(), errs = [];
       p.on('pageerror', e => errs.push(String(e.message).split('\n')[0].slice(0, 150)));

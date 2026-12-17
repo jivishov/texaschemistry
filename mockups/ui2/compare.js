@@ -23,8 +23,10 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const [unit, lesson, oldDir, newDir, outFile] = process.argv.slice(2);
 if (!newDir) { console.error('usage: node compare.js UNIT LESSON OLD_DIR NEW_DIR [OUT.json]'); process.exit(2); }
-const OLD_R = 'file://' + path.resolve(oldDir, `reading-${unit}-${lesson}.html`), OLD_M = 'file://' + path.resolve(oldDir, `missions-${unit}-${lesson}.html`);
-const NEW = 'file://' + path.resolve(newDir, `lesson-${unit}-${lesson}.html`);
+/* LESSON "case": the case file, published casefile.html against the new casefile.html (no reading) */
+const CASE = lesson === 'case';
+const OLD_R = 'file://' + path.resolve(oldDir, `reading-${unit}-${lesson}.html`), OLD_M = 'file://' + path.resolve(oldDir, CASE ? 'casefile.html' : `missions-${unit}-${lesson}.html`);
+const NEW = 'file://' + path.resolve(newDir, CASE ? 'casefile.html' : `lesson-${unit}-${lesson}.html`);
 const SEED = `(()=>{let s=20261217;Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}})();`;
 
 /* in both pages: plain text of an element, without the verdict word and without labels the new design adds */
@@ -58,8 +60,8 @@ const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPr
   const LIVE = await nw.evaluate(() => window.LIVE);
 
   /* ---------------- worked examples ---------------- */
-  const orR = await open(ctxOld, OLD_R, 'old reading');
-  for (const [id, w] of Object.entries(LIVE.we)) {
+  const orR = CASE ? null : await open(ctxOld, OLD_R, 'old reading');
+  for (const [id, w] of CASE ? [] : Object.entries(LIVE.we)) {
     if (w.kind !== 'practice') continue;
     const parts = w.type === 'multi' ? w.parts : [w];
     /* the steps: for part j, its values with the other fields right; on the new page parts are entered in turn */
@@ -108,7 +110,7 @@ const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPr
   }
 
   /* ---------------- checks of the reading ---------------- */
-  for (const [id, it] of Object.entries(LIVE.items)) {
+  for (const [id, it] of CASE ? [] : Object.entries(LIVE.items)) {
     const order = (len, k) => [...Array(len).keys()].map(i => (i + k) % len), sh = order(it.opts.length, +id.split('-r')[1]);
     const wrongFirst = [...it.opts.keys()].sort((a, b) => it.opts[a][1] - it.opts[b][1]);
     for (const i of wrongFirst) {
@@ -120,7 +122,7 @@ const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPr
       out.compared.checks++; same(`check ${id} option ${i}`, o, n);
     }
   }
-  await orR.close();
+  if (orR) await orR.close();
 
   /* ---------------- missions ---------------- */
   const om = await open(ctxOld, OLD_M, 'old missions');
@@ -128,12 +130,18 @@ const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPr
   for (let ti = 0; ti < order.length; ti++) {
     const k = order[ti], m = LIVE.missions.tabs[k];
     await om.evaluate(ti => document.querySelectorAll('#mtabs button')[ti].click(), ti); await om.waitForTimeout(200);
-    await nw.evaluate(k => { document.querySelector('.tabs [data-go=mission]').click(); document.querySelector(`#mPick [data-m="${k}"]`).click(); }, k); await nw.waitForTimeout(200);
+    await nw.evaluate(k => { const t = document.querySelector('.tabs [data-go=mission]'); if (t) t.click(); document.querySelector(`#mPick [data-m="${k}"]`).click(); }, k); await nw.waitForTimeout(200);
     if (m.act) { await activity(k, m); continue; }
     for (let ci = 0; ci < m.cases.length; ci++) {
       const c = m.cases[ci];
       await om.evaluate(ci => document.querySelectorAll('#dots button')[ci].click(), ci); await om.waitForTimeout(100);
       await nw.evaluate(ci => document.querySelector(`.cpath [data-case="${ci}"]`).click(), ci); await nw.waitForTimeout(100);
+      /* the case's evidence draws the same pictures: models mounted by the lesson's own code (a canvas or an svg each) */
+      await om.waitForTimeout(250); await nw.waitForTimeout(250);
+      const drawn = await Promise.all([om.evaluate(() => { const e = document.querySelector('#mbody .ev'); return e ? e.querySelectorAll('canvas, svg').length : -1; }),
+        nw.evaluate(() => { const e = document.querySelector('#mCases .casecard'); return e ? [...e.querySelectorAll('canvas, svg')].filter(x => !x.closest('.kick, details.how, .ic')).length : -1; })]);
+      out.compared.drawn = (out.compared.drawn || 0) + Math.max(drawn[0], 0);
+      if (drawn[0] !== drawn[1]) diff(`mission ${k} case ${c.id}: drawings in the evidence (canvas and svg)`, drawn[0], drawn[1]);
       const next = () => nw.evaluate(() => { const b = document.querySelector('#cTasks [data-next]'); b && b.click(); });
       for (let ni = 0; ni < c.nums.length; ni++) {
         for (const [kind, v] of values(c.nums[ni])) {
@@ -175,9 +183,9 @@ const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPr
     out.compared.acts++;
     const ROOT_OLD = '#mbody', ROOT_NEW = '#mCases .acthost';
     /* the published page docks the mission's header into #mbody (dock()); it is the page's frame, not the activity */
-    /* ... and moves the activity's own Next button (#cnext and its kin, in .cnav) into that header: its text is compared on
-       its own, wherever it sits */
-    const text = async (p, r) => p.evaluate(r => { const e = document.querySelector(r); return e ? __txt(e, ['.mhead', '.cnav']) + ' | ' + [...document.querySelectorAll('.cnav button, .mhead .cnav, .mhead button[id$=next]')].map(x => __norm(x.textContent)).filter(Boolean).join(' | ') : null; }, r);
+    /* ... and moves the activity's own buttons in .cnav into that header's pager (dock(), as button.pg): their text is
+       compared on its own, wherever they sit */
+    const text = async (p, r) => p.evaluate(r => { const e = document.querySelector(r); return e ? __txt(e, ['.mhead', '.cnav']) + ' | ' + [...document.querySelectorAll('.cnav button, .mhead button.pg')].map(x => __norm(x.textContent)).filter(Boolean).join(' | ') : null; }, r);
     const t0 = [await text(om, ROOT_OLD), await text(nw, ROOT_NEW)];
     if (t0[0] !== t0[1]) diff(`activity ${k}: the text it draws at first`, t0[0], t0[1]);
     /* answer boxes: a stray value, then the answers its own data names */
@@ -213,7 +221,7 @@ const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPr
   await b.close();
   if (errs.length) out.errors = errs;
   const c = out.compared;
-  console.log(`compare ${out.lesson}: ${c.we} worked-example inputs, ${c.checks} check options, ${c.nums} number-task inputs, ${c.picks} pick options, ${c.decide} decide options, ${c.acts} activities (${c.actSteps} steps); `
+  console.log(`compare ${out.lesson}: ${c.we} worked-example inputs, ${c.checks} check options, ${c.nums} number-task inputs, ${c.picks} pick options, ${c.decide} decide options, ${c.drawn || 0} drawings in evidence, ${c.acts} activities (${c.actSteps} steps); `
     + `${out.diffs.length} differences${errs.length ? `; script errors: ${errs.length}` : ''}`);
   out.diffs.slice(0, 30).forEach(d => console.log(`  - ${d.where}\n      old: ${JSON.stringify(d.old).slice(0, 260)}\n      new: ${JSON.stringify(d.new).slice(0, 260)}`));
   errs.slice(0, 10).forEach(e => console.log('  ! ' + e));

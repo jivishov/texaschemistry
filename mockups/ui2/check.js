@@ -5,10 +5,13 @@
    of the model's own word, with that word as name and tooltip, at 40 px or more, and every button must have a name. The
    top bar must have the Read and Missions tabs and Slides, each with its icon. Width overflow and small tap targets are measured on every screen.
    Loading in a srcdoc or sandboxed frame is checked by frames.js.
-     node check.js PAGE.html [WIDTH HEIGHT]      exit code 1 on any failure */
+     node check.js PAGE.html [WIDTH HEIGHT] [dark]      exit code 1 on any failure
+   "dark" runs the page in the dark theme. A case file page (casefile.html) has no reading: its three parts are checked as
+   missions, and its top bar must lead back to the unit's lessons. Models in a case's evidence count whether the page
+   mounts them (data-sim) or the lesson's own code does (a .sim it makes in the case card). */
 const { chromium } = require('playwright');
 const path = require('path');
-const [file, W = '1366', H = '657'] = process.argv.slice(2);
+const [file, W = '1366', H = '657', THEME = 'light'] = process.argv.slice(2);
 if (!file) { console.error('usage: node check.js PAGE.html [WIDTH HEIGHT]'); process.exit(2); }
 
 /* runs in the page */
@@ -70,8 +73,8 @@ function driver() {
     agree() { $$('#agRows .ag').forEach(r => $('button', r).click()); return $$('#agRows [aria-pressed=true]').length; },
     reveal() { LIVE.ag.forEach((a, i) => $(`#agEnd .seg button[data-i="${i}"][data-v="${a[1]}"]`).click()); const b = $('#agShow'); if (!b || b.disabled) return fail('agree or disagree', 'cannot reveal'), 0; b.click();
       LIVE.ag.forEach((a, i) => expect('agree or disagree ' + (i + 1), $$('#agEnd .verdict')[i], a[2].replace(/^(Agree|Disagree)\. /, ''))); return $$('#agEnd .verdict').length; },
-    sims(scope) { const out = [];
-      $$(scope + ' [data-sim]').forEach(d => { const det = d.closest('details'); if (det) det.open = true; let presses = 0, pauses = 0; const where = 'simulation ' + d.dataset.sim;
+    sims(scope, sel) { const out = [];
+      $$(sel || scope + ' [data-sim]').forEach(d => { const det = d.closest('details'); if (det) det.open = true; let presses = 0, pauses = 0; const where = 'simulation ' + (d.dataset.sim || d.className.split(' ').slice(-1)[0]);
         /* Play, Pause and Reset are icons (adapter.js): each shows the icon of the model's own word for it, has that word as
            its name and tooltip, and is at least 40 px square. Every other button has a name too */
         const named = () => $$('button', d).forEach(b => { if (!b.offsetParent) return; const k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();
@@ -90,7 +93,7 @@ function driver() {
         press(); const c = $('canvas', d);
         /* a model with no control at all (7.6's table of vapor pressures) is static: reported, not failed */
         const still = !$$('button, select, input, canvas[tabindex], [tabindex="0"]', d).length;
-        out.push({ sim: d.dataset.sim, presses, pauses, still, icons:$$('.btn.icb', d).length, canvas: c ? c.width + 'x' + c.height : 'none', readouts: $$('.ro', d).length, flat: $$('.ro > span', d).filter(v => /[A-Za-z)]\d/.test(v.textContent) && !$('sub', v) && /^(H|N|C|O|Na|K|Ca|Ba|Mg|Li|S|P|Cl|Br|F|I|\(|\d)+$/.test(v.textContent.split(/[ ,:;/·]/)[0])).length }); });
+        out.push({ sim: d.dataset.sim || d.className.split(' ').slice(-1)[0], presses, pauses, still, icons:$$('.btn.icb', d).length, canvas: c ? c.width + 'x' + c.height : 'none', readouts: $$('.ro', d).length, flat: $$('.ro > span', d).filter(v => /[A-Za-z)]\d/.test(v.textContent) && !$('sub', v) && /^(H|N|C|O|Na|K|Ca|Ba|Mg|Li|S|P|Cl|Br|F|I|\(|\d)+$/.test(v.textContent.split(/[ ,:;/·]/)[0])).length }); });
       return out; },
     /* an activity (the lesson's own code in the host): it draws, its controls respond, a stray answer in each of its
        answer boxes gets a message, and where its data names the answers (its tasks) they are accepted, until the
@@ -123,7 +126,7 @@ function driver() {
         c.nums.forEach(nm => { number(where, host, nm, nm.hint); next(); });
         /* the "name the idea" task: the case's options or the tab's set; the wrong message as the kit's controller gives it */
         if (c.pick) { const P = c.pick, os = P.opts || m.picks, no = o => P.no || m.pickNo || `Not ${o[1]}. Ask which model first had the idea this evidence needs. Earlier models lacked it; later ones inherited it.`;
-          choice(where + ' ' + (m.pickLabel || 'Model'), host, os.map(o => [(o[2] || '') + o[1], o[0] === P.ans ? 1 : 0, o[0] === P.ans ? 'Correct. ' + P.why : no(o)]), os.map((o, j) => j)); next(); }
+          choice(where + ' ' + (m.pickLabel || 'Model'), host, os.map(o => [(o[2] || '') + o[1], o[0] === P.ans ? 1 : 0, o[0] === P.ans ? (/^Correct\b/.test(P.why) ? '' : 'Correct. ') + P.why : no(o)]), os.map((o, j) => j)); next(); }
         choice(where + ' Decide', host, c.opts, turn(c.opts.length, ci + 1)); api.iso(where, '#mCases', true); next();
         if (shown($('.fin h3', host)) !== 'Case solved') fail(where, 'the case did not finish'); else solved++; });
       if (m.next) expect(`mission ${k} closing line`, $('.fin .finnote', $('#cTasks')), m.next);
@@ -134,17 +137,19 @@ function driver() {
       if (!labelsOnly) $$('[data-iso]', r).forEach(e => { if (e.offsetParent && !$('.isn[role=img][aria-label]', e)) fail(where, 'nuclide symbol ' + e.dataset.iso + ' is not drawn'); });
       $$('.isn', r).forEach(e => { if (!e.offsetParent) return; k++; if (e.getAttribute('role') !== 'img' || !e.getAttribute('aria-label')) fail(where, 'a nuclide symbol has no screen-reader label'); });
       n.iso += k; return k; },
+    /* a checkbox or radio button inside its label is tapped by its label: the label is measured */
     targets() { return $$('button, a, input, select, summary').filter(e => e.offsetParent && !e.closest('.term, p, li, dd, td, .fb, .hintbox, figcaption') && !e.matches('.term'))
-      .map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.height < 40).map(([e, r]) => (e.className || e.tagName).toString().slice(0, 24) + ' "' + plain(e.textContent || e.value || '').slice(0, 18) + '" ' + Math.round(r.height)); },
+      .map(e => [e, (e.matches('input[type=checkbox], input[type=radio]') && e.closest('label') ? e.closest('label') : e).getBoundingClientRect()]).filter(([e, r]) => r.width && r.height < 40).map(([e, r]) => (e.className || e.tagName).toString().slice(0, 24) + ' "' + plain(e.textContent || e.value || '').slice(0, 18) + '" ' + Math.round(r.height)); },
     /* the top bar leads to the lesson's three parts: the Read and Missions tabs, and Slides, a link out to the deck or,
        with no deck, a link marked unavailable */
-    bar() { const t = $$('.bar .tabs [role=tab]').map(b => b.dataset.go).join(' '), s = $('.bar .slides');
+    bar() { if (LIVE.page === 'case') { const a = $('.bar a.back'); if (!a || a.getAttribute('href') !== 'index.html' || $$('svg.ic', a).length !== 1) fail('top bar', 'the case file has no way back to the lessons, with its icon'); return 'case file'; }
+      const t = $$('.bar .tabs [role=tab]').map(b => b.dataset.go).join(' '), s = $('.bar .slides');
       if (t !== 'read mission') fail('top bar', 'the tabs are ' + t);
       if (!s) fail('top bar', 'no Slides link'); else if (!s.getAttribute('href') && !(s.getAttribute('aria-disabled') === 'true' && s.title === 'Slides unavailable')) fail('top bar', 'Slides has no deck and is not marked unavailable');
       /* each with its icon, the same three as on the unit page's tiles */
       [...$$('.bar .tabs [role=tab]'), s].filter(Boolean).forEach(e => { if ($$('svg.ic', e).length !== 1) fail('top bar', '"' + plain(e.textContent) + '" has no icon'); });
       return s ? (s.getAttribute('href') || 'unavailable') : 'none'; },
-    state() { return { tabM: shown($('#tabM')), overflow: document.documentElement.scrollWidth - innerWidth, fails: fails.splice(0), n }; },
+    state() { return { tabM: $('#tabM') ? shown($('#tabM')) : $$('#mPick .chip.done').length + '/' + LIVE.missions.order.length, overflow: document.documentElement.scrollWidth - innerWidth, fails: fails.splice(0), n }; },
   };
   window.__t = api;
 }
@@ -156,48 +161,51 @@ function driver() {
   p.on('pageerror', e => errs.push((e.stack || e.message).split('\n').slice(0, 4).join(' ').slice(0, 420)));
   p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 300)); });
   const url = 'file://' + path.resolve(file);
-  await p.goto(url); await p.evaluate(() => localStorage.clear()); await p.goto(url); await p.waitForTimeout(700);
+  await p.goto(url); await p.evaluate(t => { localStorage.clear(); if (t === 'dark') localStorage.setItem('ui2:pref:theme', JSON.stringify('dark')); }, THEME); await p.goto(url); await p.waitForTimeout(700);
+  if (THEME === 'dark' && await p.evaluate(() => document.documentElement.dataset.theme) !== 'dark') fails.push('the dark theme did not take');
+  const CASE = await p.evaluate(() => LIVE.page === 'case');
   await p.evaluate(driver);
   const slides = await p.evaluate(() => __t.bar());
   const take = async () => { const s = await p.evaluate(() => __t.state()); fails.push(...s.fails); return s; };
   const nsec = await p.evaluate(() => document.querySelectorAll('#s-read article > section').length);
   const tot = { watch: 0, practice: 0, checks: 0 }; let small = new Set(), over = 0;
-  if (await p.evaluate(() => __t.agree()) !== await p.evaluate(() => LIVE.ag.length)) fails.push('agree or disagree: not every statement took an answer');
+  if (!CASE && await p.evaluate(() => __t.agree()) !== await p.evaluate(() => LIVE.ag.length)) fails.push('agree or disagree: not every statement took an answer');
   for (let i = 0; i < nsec; i++) {
     const r = await p.evaluate(i => __t.section(i), i); await p.waitForTimeout(120);
     tot.watch += r.watch; tot.practice += r.practice; tot.checks += r.checks; over = Math.max(over, r.overflow);
     await p.evaluate(i => __t.iso('section ' + i, '#s-read'), i);
     (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
   }
-  const verdicts = await p.evaluate(() => __t.reveal());
-  await p.evaluate(() => document.querySelector('#segLayout [data-l=all]').click()); await p.waitForTimeout(300);
-  const rsims = await p.evaluate(() => __t.sims('#s-read')); await p.waitForTimeout(500);
+  const verdicts = CASE ? 0 : await p.evaluate(() => __t.reveal());
+  if (!CASE) { await p.evaluate(() => document.querySelector('#segLayout [data-l=all]').click()); await p.waitForTimeout(300); }
+  const rsims = CASE ? [] : await p.evaluate(() => __t.sims('#s-read')); await p.waitForTimeout(500);
   const s1 = await take();
-  await p.click('.tabs [data-go=mission]'); await p.waitForTimeout(300);
+  if (!CASE) { await p.click('.tabs [data-go=mission]'); await p.waitForTimeout(300); }
   const order = await p.evaluate(() => LIVE.missions.order), mis = [], msims = [];
   const acts = [];
   for (const k of order) { if (await p.evaluate(k => !!LIVE.missions.tabs[k].act, k)) { acts.push(await p.evaluate(k => __t.activity(k), k)); await p.waitForTimeout(300); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
       if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${path.basename(file, '.html')}-${W}x${H}-mission-${k}-done.png`), fullPage: true }); continue; }
     mis.push(await p.evaluate(k => __t.mission(k), k)); await p.waitForTimeout(150); await p.evaluate(k => __t.iso('mission ' + k, '#s-mission'), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
     if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${path.basename(file, '.html')}-${W}x${H}-mission-${k}-done.png`) }); }
-  /* simulations that sit inside mission cases */
-  for (const k of order) { const cs = await p.evaluate(k => LIVE.missions.tabs[k].cases.map((c, i) => /data-sim=/.test(c.ev) ? i : -1).filter(i => i >= 0), k);
-    for (const ci of cs) { await p.evaluate(([k, ci]) => { document.querySelector(`#mPick [data-m="${k}"]`).click(); document.querySelector(`.cpath [data-case="${ci}"]`).click(); }, [k, ci]); await p.waitForTimeout(300);
-      msims.push(...await p.evaluate(() => __t.sims('#mCases'))); await p.waitForTimeout(300); over = Math.max(over, (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth))); } }
+  /* models that sit in a case's evidence: placed there as data-sim, or made there by the lesson's own code (a .sim) */
+  for (const k of order) { const n = await p.evaluate(k => LIVE.missions.tabs[k].cases.length, k);
+    for (let ci = 0; ci < n; ci++) { await p.evaluate(([k, ci]) => { document.querySelector(`#mPick [data-m="${k}"]`).click(); document.querySelector(`.cpath [data-case="${ci}"]`).click(); }, [k, ci]); await p.waitForTimeout(250);
+      if (!await p.evaluate(() => !!document.querySelector('#mCases .casecard [data-sim], #mCases .casecard .sim'))) continue;
+      msims.push(...await p.evaluate(() => __t.sims('#mCases', '#mCases .casecard [data-sim], #mCases .casecard .sim:not([data-sim] .sim):not([data-sim])'))); await p.waitForTimeout(300); over = Math.max(over, (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth))); } }
   const s2 = await take(); over = Math.max(over, s2.overflow);
   /* saved answers survive a reload */
   await p.reload(); await p.waitForTimeout(600);
-  const after = await p.evaluate(() => ({ tabM: document.querySelector('#tabM').textContent, solved: document.querySelectorAll('#s-read .opt.ok').length, we: document.querySelectorAll('#s-read .fb.ok, #s-read .tasksin input:disabled').length }));
+  const after = await p.evaluate(() => ({ tabM: document.querySelector('#tabM') ? document.querySelector('#tabM').textContent : document.querySelectorAll('#mPick .chip.done').length + '/' + LIVE.missions.order.length, solved: document.querySelectorAll('#s-read .opt.ok').length, we: document.querySelectorAll('#s-read .fb.ok, #s-read .tasksin input:disabled').length }));
   mis.forEach(m => { if (m.solved !== m.cases || !m.chip) fails.push(`mission ${m.tab}: ${m.solved} of ${m.cases} cases solved, chip done: ${m.chip}`); });
   const unsolved = acts.filter(a => a.done < a.total).length;   /* an activity with no answer data in its own code is not solved by this check */
   if (s2.tabM !== (order.length - unsolved) + '/' + order.length || after.tabM !== s2.tabM) fails.push(`missions counter: ${s2.tabM} before reload, ${after.tabM} after`);
   acts.forEach(a => { over = Math.max(over, a.overflow); });
-  if (verdicts !== (await p.evaluate(() => LIVE.ag.length))) fails.push('agree or disagree: verdicts missing');
+  if (!CASE && verdicts !== (await p.evaluate(() => LIVE.ag.length))) fails.push('agree or disagree: verdicts missing');
   [...rsims, ...msims].forEach(s => { if (!s.presses && !s.still) fails.push('simulation ' + s.sim + ': no control found'); if (s.flat) fails.push('simulation ' + s.sim + ': a readout shows a formula without subscripts'); });
   if (over > 0) fails.push('the page is wider than the screen by ' + over + ' px');
   if (errs.length) fails.push(...errs.map(e => 'script error: ' + e));
   const n = s2.n;
-  console.log(`${path.basename(file)} at ${W}x${H}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
+  console.log(`${path.basename(file)} at ${W}x${H}${THEME === 'dark' ? ' dark' : ''}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
     + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.inputs} answer boxes, ${a.strays} stray messages, ${a.answered} known answers, ${a.presses} model controls)`).join(', ')}` : '')
     + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`);

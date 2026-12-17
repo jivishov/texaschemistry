@@ -2210,6 +2210,30 @@ const mkStore=p=>({
   del(k){try{localStorage.removeItem(p+k)}catch(e){}},
   clear(){try{Object.keys(localStorage).filter(k=>k.startsWith(p)).forEach(k=>localStorage.removeItem(k))}catch(e){}}});
 const Store=mkStore('ui2:'+LIVE.id+':'),Pref=mkStore('ui2:pref:');
+/* ---------- saved work from the published pages (Units 1 to 8): merged in on every load, never deleted ----------
+   The published pages keep a lesson's work under u2:<lesson code>: (u2:75: for 7.5, u2:case7: for the case file) and the
+   theme under u2:theme. A check answered right stays right; a mission task solved stays solved, with one try counted if
+   its first try was wrong; the agree-or-disagree answers, the mission last open and the theme carry over. Nothing the new
+   page already holds is overwritten, and the old keys stay as they are. Activities read their own old keys themselves. */
+(function(){if(!LIVE.legacy)return;const Old=mkStore('u2:'+LIVE.legacy+':');
+  const done=out=>({done:true,tries:0,hint:false,val:'',val2:'',out,bad:[]}),blank=()=>({done:false,tries:0,hint:false,val:'',val2:'',out:'',bad:[]});
+  const chk=Old.get('chk',{})||{};
+  Object.keys(LIVE.items||{}).forEach(id=>{if(chk[id]!==1)return;const S=Store.get('chk:'+id,null);if(S&&S.st&&S.st[0]&&S.st[0].done)return;Store.set('chk:'+id,{st:[done('✓')],cur:0})});
+  const ag=Old.get('ag',{})||{},n=(LIVE.ag||[]).length;
+  if(n&&Object.keys(ag).length){const A=Store.get('agree',Array(n).fill(null)),B=Store.get('agree2',Array(n).fill(null));let a2=0;
+    for(let i=0;i<n;i++){if(A[i]==null&&ag['b'+i]!=null)A[i]=ag['b'+i];if(B[i]==null&&ag['a'+i]!=null)B[i]=ag['a'+i];if(B[i]!=null)a2++}
+    Store.set('agree',A);Store.set('agree2',B);if(a2===n)Store.set('agShown',true)}
+  /* mission progress: per case the published page notes each task (num, num1, ..., model, mc) as 1 solved or 0 tried, and
+     f_<task> 1 or 0 for the first try; the new page keeps one state per case, its tasks in the order numbers, pick, decide */
+  const mp=Old.get('mprog',{})||{},M=LIVE.missions;
+  M.order.forEach(k=>(M.tabs[k].cases||[]).forEach(c=>{const p=mp[c.id];if(!p)return;
+    const keys=c.nums.map((x,j)=>'num'+(j||'')).concat(c.pick?['model']:[]).concat(['mc']);
+    const S=Store.get('mc:'+c.id,null),st=S&&S.st&&S.st.length===keys.length?S.st:keys.map(blank);
+    keys.forEach((key,j)=>{if(st[j].done)return;if(p[key]===1){st[j]=done('✓');st[j].tries=p['f_'+key]===0?1:0}else if(p[key]===0&&!st[j].tries)st[j].tries=1});
+    const cur=st.findIndex(x=>!x.done);Store.set('mc:'+c.id,{st,cur:cur}) }));
+  const tab=Old.get('mtab',null);if(tab&&M.order.includes(tab)&&Store.get('mk',null)==null)Store.set('mk',tab);
+  if(Pref.get('theme',null)==null){try{const t=JSON.parse(localStorage.getItem('u2:theme'));if(t==='dark'||t==='light')Pref.set('theme',t)}catch(e){}}
+})();
 /* a named wrong path: Unit 9's module has slipOf(v,wrong,tol,ans); the later units have judge(v,ans,{tol,wrong}) -> {ok,kind} */
 const SLIP=UM.SLIP||{},slipOf=UM.slipOf||(UM.judge?(v,W,tol,ans)=>{const j=UM.judge(v,ans,{tol,wrong:W});return j&&!j.ok&&SLIP[j.kind]?j.kind:null}:()=>null);
 window.UI2={SLIP,slipOf};
@@ -2287,7 +2311,7 @@ function Tasks(root,tasks,opt={}){
 }
 
 /* ---------- simulations: the kit's own code, mounted where the page puts them ---------- */
-function mountSims(scope=document){$$('[data-sim]',scope).forEach(d=>{if(d._m)return;d._m=1;const f=U2[d.dataset.sim];if(!f)return;
+function mountSims(scope=document){$$('[data-sim]',scope).forEach(d=>{if(d._m||d.dataset.on)return;d._m=1;d.dataset.on='1';   /* data-on: the kit's own mounting hooks skip it */const f=U2[d.dataset.sim];if(!f)return;
   try{f(d,{target:d.dataset.target})}catch(e){console.error('simulation '+d.dataset.sim,e)}
   U2.iconBtn&&$$('button.btn',d).forEach(U2.iconBtn);   /* Play, Pause and Reset as icons, also on a button not made with U2.btn */
   const ar=()=>$$('.cv',d).forEach((cv,i)=>{const a=parseFloat(cv.style.aspectRatio);if(!a)return;cv.style.setProperty('--ar',a);if(!i)d.classList.toggle('tallpic',a<1.25)});ar();
@@ -2344,38 +2368,46 @@ $$('[data-we]').forEach(root=>{
 $$('[data-check]').forEach(el=>{const id=el.dataset.check,it=LIVE.items[id];if(!it)return;const k=+id.split('-r')[1];
   Tasks(el,[{type:'choice',code:`Objective ${it.obj} · ${(LIVE.obj[it.obj]||{}).teks||''}`,q:it.q,opts:turn(it.opts,k)}],{compact:true,key:'chk:'+id})});
 if($('#vocab'))$('#vocab').innerHTML=LIVE.vocab.map(t=>`<div><button class="term" data-term="${esc(t)}">${t}</button><i>${(GLOSS[t]||[])[1]||''}</i></div>`).join('');
-mountSims($('#s-read'));
+if($('#s-read'))mountSims($('#s-read'));
+/* Units 1 to 8: models that the lessons' own code mounts in the missions area (it watches #mbody) get the icon buttons too */
+if($('#mbody')&&U2.iconBtn)try{new MutationObserver(()=>$$('#mbody .sim button.btn').forEach(U2.iconBtn)).observe($('#mbody'),{childList:true,subtree:true})}catch(e){}
 
 /* ---------- missions: one case and one task at a time ---------- */
+/* the case file page (LIVE.page 'case', case.html) has no reading: its parts (briefing, evidence files, recommendation)
+   are its missions, shown as steps, each with its count */
+const CASE=LIVE.page==='case';
 const MIS=LIVE.missions,MK=MIS.order;
 let mk=Store.get('mk',MK[0]),caseI=Store.get('caseI',{});if(!MK.includes(mk))mk=MK[0];
 const caseDone=c=>{const s=Store.get('mc:'+c.id,null);return !!(s&&s.st&&s.st.length&&s.st.every(x=>x.done))};
 /* an activity reports how many of its total it has done (api.done), under the kit's own key, as on the published page */
 const KS=U2.store||{get:(k,d)=>d,set(){}},actN=k=>(KS.get('cdone',{})||{})[k]||0;
 const mDone=k=>MIS.tabs[k].act?actN(k)>=MIS.tabs[k].total:MIS.tabs[k].cases.every(caseDone);
-const tabMission=()=>{$('#tabM').textContent=MK.filter(mDone).length+'/'+MK.length};
+const tabMission=()=>{const t=$('#tabM');if(t)t.textContent=MK.filter(mDone).length+'/'+MK.length};
 /* the kit's missions controller words a task the lesson leaves unworded this way; the new page keeps them */
 const KIT={num:'Not yet. Check which quantities to compare, then try again.',pickQ:'Which model first explained this evidence?',pickLabel:'Model',
   pickNo:name=>`Not ${name}. Ask which model first had the idea this evidence needs. Earlier models lacked it; later ones inherited it.`};
 function caseTasks(m,c,ci){const P=c.pick,teks=(LIVE.obj[c.obj]||{}).teks||'';
   return c.nums.map(n=>({type:'num',kind:'Calculate',code:'SEP 2(C)',unit:n.unit,ans:n.ans,tol:n.tol,sci:n.sci,rel:n.rel,q:n.q,wrong:n.wrong,why:n.why,hint:n.hint,miss:n.hint?null:KIT.num}))
     .concat(P?[{type:'choice',kind:m.pickLabel||KIT.pickLabel,code:m.pickTeks||teks,q:P.q||m.pickQ||KIT.pickQ,
-      opts:(P.opts||m.picks).map(o=>[(o[2]||'')+o[1],o[0]===P.ans?1:0,o[0]===P.ans?'Correct. '+P.why:(P.no||m.pickNo||KIT.pickNo(o[1]))])}]:[])
+      opts:(P.opts||m.picks).map(o=>[(o[2]||'')+o[1],o[0]===P.ans?1:0,o[0]===P.ans?(/^Correct\b/.test(P.why)?'':'Correct. ')+P.why:(P.no||m.pickNo||KIT.pickNo(o[1]))])}]:[])
     .concat([{type:'choice',kind:'Decide',code:'SEP 3(A)',q:c.q,opts:turn(c.opts,ci+1)}])}
-function missionChips(){$('#mPick').innerHTML=MK.map((k,i)=>{const d=mDone(k);return `<button class="chip ${d?'done':''}" data-m="${k}" aria-pressed="${k===mk}">${d?IC.check:`<i>${i+1}</i>`}<span>${MIS.tabs[k].title}</span></button>`}).join('')}
+const partCount=k=>{const t=MIS.tabs[k];return t.act?`${Math.min(actN(k),t.total)}/${t.total}`:`${t.cases.filter(caseDone).length}/${t.cases.length}`};
+function missionChips(){$('#mPick').innerHTML=MK.map((k,i)=>{const d=mDone(k);return `<button class="chip ${d?'done':''}" data-m="${k}" aria-pressed="${k===mk}">${d?IC.check:`<i>${i+1}</i>`}<span>${MIS.tabs[k].title}</span>${CASE?`<small>${partCount(k)}</small>`:''}</button>`}).join('')}
+/* the line above the title: the mission's place and subtitle, or on the case file page the case file's own line */
+const kick=(m,mi)=>CASE?LIVE.kick:`Mission ${mi+1} of ${MK.length} · ${m.sub}`;
 function mset(k,ci){mk=k;Store.set('mk',mk);if(ci!=null){caseI[k]=ci;Store.set('caseI',caseI)}mcase()}
 /* ---------- missions: an activity. The lesson's own code (window.MISSIONS[k].mount, from its missions data, loaded
    unchanged) draws into the host and reports through the kit's api: store (the kit's, under the published page's keys),
    reveal, done(n) and next() ---------- */
 const reveal=el=>{const d=el.getBoundingClientRect().bottom+16-innerHeight;if(d>0)scrollBy({top:d,behavior:'smooth'})};
 function mact(){const m=MIS.tabs[mk],mi=MK.indexOf(mk),own=(window.MISSIONS||{})[mk];
-  $('#mKick').textContent=`Mission ${mi+1} of ${MK.length} · ${m.sub}`;$('#mH1').innerHTML=m.title;
-  $('#mCases').innerHTML=`<div class="actwrap"><details class="card actbrief" open><summary>Mission brief</summary><p>${m.intro}</p></details>
+  $('#mKick').textContent=kick(m,mi);$('#mH1').innerHTML=m.title;
+  $('#mCases').innerHTML=`<div class="actwrap">${CASE?`<p class="caselead">${m.intro}</p>`:`<details class="card actbrief" open><summary>Mission brief</summary><p>${m.intro}</p></details>`}
     <div class="actprog" role="status"><span id="mScore"></span><span class="bar2"><i id="actBar"></i></span></div>
     <div class="acthost" data-act="${mk}"></div><div class="card actend" id="actEnd" hidden></div></div>`;
   const upd=()=>{const n=Math.min(actN(mk),m.total);$('#mScore').textContent=`${n} of ${m.total} done`;$('#actBar').style.width=(100*n/m.total)+'%';missionChips();tabMission();
     const e=$('#actEnd'),nm=MK.find(k=>!mDone(k));e.hidden=!mDone(mk);
-    if(mDone(mk))e.innerHTML=`<span class="fine">${IC.check} Mission complete.</span>`+(nm?`<button class="btn pri" data-m="${nm}">Next mission: ${MIS.tabs[nm].title} ${IC.arrow}</button>`:LIVE.next?`<a class="btn pri" href="${LIVE.next.href}">${LIVE.next.label} ${IC.arrow}</a>`:'')};
+    if(mDone(mk))e.innerHTML=`<span class="fine">${IC.check} ${CASE?'Part complete.':'Mission complete.'}</span>`+(nm?`<button class="btn pri" data-m="${nm}">${CASE?'Next':'Next mission'}: ${MIS.tabs[nm].title} ${IC.arrow}</button>`:LIVE.next?`<a class="btn pri" href="${LIVE.next.href}">${LIVE.next.label} ${IC.arrow}</a>`:'')};
   const host=$('#mCases .acthost');
   if(!own||typeof own.mount!=='function'){host.textContent='This activity could not be loaded.';return}
   try{own.mount(host,{store:U2.store,reveal,done(n){const d=KS.get('cdone',{})||{};d[mk]=Math.max(d[mk]||0,n);KS.set('cdone',d);upd()},
@@ -2383,7 +2415,7 @@ function mact(){const m=MIS.tabs[mk],mi=MK.indexOf(mk),own=(window.MISSIONS||{})
   catch(e){console.error('activity '+mk,e)}
   U2.iconBtn&&$$('button.btn',host).forEach(U2.iconBtn);upd()}
 function mcase(){if(MIS.tabs[mk].act)return mact();const m=MIS.tabs[mk],cs=m.cases,i=clamp(caseI[mk]||0,0,cs.length-1),c=cs[i],o=LIVE.obj[c.obj]||{teks:''},mi=MK.indexOf(mk);
-  $('#mKick').textContent=`Mission ${mi+1} of ${MK.length} · ${m.sub}`;$('#mH1').innerHTML=m.title;
+  $('#mKick').textContent=kick(m,mi);$('#mH1').innerHTML=m.title;
   $('#mCases').innerHTML=`<div class="work"><div class="card casecard"><div class="kick keep">Case ${i+1} of ${cs.length} · ${c.ctx} <span class="code">· Objective ${c.obj} · ${o.teks}</span></div><h2>${c.title}</h2>${c.ev}
       <details class="fine how"><summary>How to work these cases</summary><p>${m.intro}</p></details></div>
     <div><div class="cpath" role="group" aria-label="Cases"><span class="lab">Case</span>${cs.map((x,k)=>`<button data-case="${k}" title="${esc(x.title.replace(/<[^>]+>/g,''))}" ${k===i?'aria-current="step"':''}><b></b></button>`).join('')}<span class="mscore" id="mScore"></span></div><div id="cTasks"></div></div></div>`;
@@ -2401,15 +2433,15 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-m]'),c=e.t
 mcase();
 
 /* ---------- shell ---------- */
-const SCREENS=['read','mission'];
-function show(id){if(!SCREENS.includes(id))id='read';$$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===id));
+const SCREENS=CASE?['mission']:['read','mission'];
+function show(id){if(!SCREENS.includes(id))id=SCREENS[0];$$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===id));
   document.body.classList.toggle('is-read',id==='read');closePop();mark(id);top0();onScroll();U2.kickAll&&U2.kickAll()}
 const closePop=()=>{$('#pop').classList.remove('on');$('#bAa').setAttribute('aria-expanded',false)};
 /* a link to a part of this page (#read, #mission) switches here: in a srcdoc frame the browser would resolve it against
    the parent page's address and leave the lesson */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'),a=e.target.closest('a[href^="#"]'),h=a&&a.getAttribute('href').slice(1);
   if(b)show(b.dataset.go);else if(a&&SCREENS.includes(h)){e.preventDefault();show(h)}else if(!e.target.closest('#pop,#bAa'))closePop()});
-function onScroll(){const on=$('#s-read').classList.contains('on'),m=document.documentElement.scrollHeight-innerHeight;const f=m>0?scrollY/m:0;$('#prog').style.width=!on?'0':(paged?(secI+f)/SECS.length:f)*100+'%'}
+function onScroll(){const on=!!$('#s-read')&&$('#s-read').classList.contains('on'),m=document.documentElement.scrollHeight-innerHeight;const f=m>0?scrollY/m:0;$('#prog').style.width=!on?'0':(paged?(secI+f)/SECS.length:f)*100+'%'}
 addEventListener('scroll',onScroll,{passive:true});
 $('#bAa').onclick=e=>{const on=$('#pop').classList.toggle('on');e.currentTarget.setAttribute('aria-expanded',on)};
 const theme=t=>{document.documentElement.dataset.theme=t;Pref.set('theme',t);$$('#segTheme button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));U2.kickAll&&requestAnimationFrame(()=>U2.kickAll())};
@@ -2418,11 +2450,11 @@ const teach=on=>{document.body.classList.toggle('teacher',on);$('#swTeach').setA
 $('#swTeach').onclick=()=>teach(!document.body.classList.contains('teacher'));
 if(/[?&]teacher=1/.test(location.search))teach(true);
 $('#bReset').onclick=()=>{if(confirm('Clear your saved answers for this lesson?')){Store.clear();location.reload()}};
-$('#bPrint').onclick=()=>{closePop();print()};
+if($('#bPrint'))$('#bPrint').onclick=()=>{closePop();print()};
 let fs=Pref.get('fs',0)||parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'))||18;
 const setFs=d=>{fs=clamp(fs+d,15,24);document.documentElement.style.setProperty('--fs',fs+'px');if(d)Pref.set('fs',fs)};
 $('#fMinus').onclick=()=>setFs(-1);$('#fPlus').onclick=()=>setFs(1);if(Pref.get('fs',0))setFs(0);
-$('#swSimple').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$$('[data-simple]').forEach(p=>{if(!p._full)p._full=p.innerHTML;p.innerHTML=on?p.dataset.simple:p._full})};
+if($('#swSimple'))$('#swSimple').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$$('[data-simple]').forEach(p=>{if(!p._full)p._full=p.innerHTML;p.innerHTML=on?p.dataset.simple:p._full})};
 /* read aloud: a symbol drawn as an image with a label (a nuclide symbol) is read by its label, not as its run-together digits */
 const spoken=p=>{const c=p.cloneNode(true);c.querySelectorAll('[role=img][aria-label]').forEach(e=>e.replaceWith(' '+e.getAttribute('aria-label')+' '));return c.textContent};
 $$('[data-listen]').forEach(b=>b.onclick=()=>{if(!('speechSynthesis' in window))return;if(speechSynthesis.speaking){speechSynthesis.cancel();b.textContent='Listen';return}
@@ -2431,7 +2463,7 @@ $$('[data-listen]').forEach(b=>b.onclick=()=>{if(!('speechSynthesis' in window))
 /* ---------- reading: one section at a time, or the whole chapter on one page ---------- */
 const SECS=$$('#s-read article > section'),RAIL=$$('.read-rail a'),POPA=$$('#pop a[data-sec]');
 let secI=clamp(Store.get('sec',0),0,SECS.length-1),paged=Pref.get('paged',true);
-function pagerBar(){const p=$('#pager'),n=SECS.length,t=i=>SECS[i].dataset.title;
+function pagerBar(){const p=$('#pager'),n=SECS.length,t=i=>SECS[i].dataset.title;if(!p||!n)return;
   if(!paged){p.innerHTML=`<span class="mid"></span><button class="btn pri" data-go="mission"><span>Start missions</span> ${IC.arrow}</button>`;return}
   p.innerHTML=(secI?`<button class="btn" data-sec-go="${secI-1}">${IC.back} <span>${t(secI-1)}</span></button>`:'<span></span>')+`<span class="mid">Section ${secI+1} of ${n}</span>`
     +(secI<n-1?`<button class="btn pri" data-sec-go="${secI+1}"><span>Next: ${t(secI+1)}</span> ${IC.arrow}</button>`:`<button class="btn pri" data-go="mission"><span>Start missions</span> ${IC.arrow}</button>`)}
@@ -2439,17 +2471,17 @@ function goSec(i,scroll=true){secI=clamp(i,0,SECS.length-1);Store.set('sec',secI
   if('speechSynthesis' in window&&speechSynthesis.speaking){speechSynthesis.cancel();$$('[data-listen]').forEach(b=>b.textContent='Listen')}
   SECS.forEach((s,k)=>s.hidden=paged&&k!==secI);
   [RAIL,POPA].forEach(L=>L.forEach((a,k)=>{a.classList.toggle('on',k===secI);a.classList.toggle('seen',seen.includes(k)&&k!==secI)}));
-  pagerBar();if(scroll){if(paged)top0();else SECS[secI].scrollIntoView({block:'start'})}
+  pagerBar();if(scroll&&SECS.length){if(paged)top0();else SECS[secI].scrollIntoView({block:'start'})}
   onScroll();U2.kickAll&&U2.kickAll()}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-sec]'),b=e.target.closest('[data-sec-go]');
   if(a){e.preventDefault();closePop();show('read');goSec(SECS.findIndex(s=>s.id===a.dataset.sec))}else if(b)goSec(+b.dataset.secGo)});
 $$('#segLayout button').forEach(b=>b.onclick=()=>{paged=b.dataset.l==='sec';Pref.set('paged',paged);$$('#segLayout button').forEach(x=>x.setAttribute('aria-pressed',x===b));goSec(secI)});
 $$('#segLayout button').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.l==='sec')===paged));
-addEventListener('scroll',()=>{if(paged||!$('#s-read').classList.contains('on'))return;let k=0;SECS.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)k=i});
+addEventListener('scroll',()=>{if(paged||!$('#s-read')||!$('#s-read').classList.contains('on'))return;let k=0;SECS.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)k=i});
   if(k!==secI){secI=k;const seen=Store.get('seen',[]);if(!seen.includes(k)){seen.push(k);Store.set('seen',seen)}RAIL.forEach((a,i)=>{a.classList.toggle('on',i===k);a.classList.toggle('seen',seen.includes(i)&&i!==k)})}},{passive:true});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SCREENS.includes(h))show(h)});
-goSec(secI,false);
-show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):'read');
+if(SECS.length)goSec(secI,false);
+show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0]);
 })();
 
 </script>

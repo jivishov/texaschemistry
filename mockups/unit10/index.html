@@ -891,6 +891,16 @@ a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
   font:600 13.5px/1.35 var(--display);color:var(--muted);text-align:center}
 @media (pointer:coarse){.ltile p.soon{min-height:52px}}
 
+/* the unit's other parts, as on the live unit pages: the teacher blueprint (first) and the case file (last). One way in
+   each, so the footer is one cell, filled like Reading */
+.ltile.part .links{grid-template-columns:minmax(0,1fr)}
+.ltile.part .links a{background:var(--accent);color:var(--accent-ink)}
+.ltile.part .links a:hover{filter:brightness(1.14)}
+.ltile.part .links a:active{filter:brightness(.88)}
+.ltile.blueprint .links a{background:var(--surface);color:var(--accent)}
+.ltile.blueprint .links a:hover{background:var(--accent-soft);filter:none}
+.ltile p.focus{margin:-12px 0 20px;font:500 14px/1.45 var(--display);color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -945,7 +955,7 @@ a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
   </div>
 </main>
 <script>
-(()=>{try{const t=JSON.parse(localStorage.getItem('ui2:pref:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}})();
+(()=>{try{const t=JSON.parse(localStorage.getItem('ui2:pref:theme'))||JSON.parse(localStorage.getItem('u2:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}})();
 </script>
 </body>
 </html>

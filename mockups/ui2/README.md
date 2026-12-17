@@ -2,22 +2,34 @@
 
 This folder turns a unit written for the pages kit into pages in the new lesson UI (the one first shown in
 `mockups/lesson-ui-mock.html`). Units 9, 10 and 11 are built with it: `mockups/unit9/`, `mockups/unit10/` and
-`mockups/unit11/`, linked from `mockups/index.html`.
+`mockups/unit11/`, linked from `mockups/index.html`. Units 1 to 8 move to it under `MIGRATION-UNITS-1-8.md`; the running
+record is `MIGRATION-LOG.md`.
 
 It is a preview on this branch. It does not change the pages kit, the staging branches or the published site.
 
 ## Build
 
-    bash mockups/ui2/build.sh            # Unit 9, from origin/staging/unit-9, kit from the Unit 8 branch
+    bash mockups/ui2/build.sh            # Unit 9, from origin/staging/unit-9, kit pinned to 2c2b37c
     bash mockups/ui2/build.sh 10         # a unit that has a folder in mockups/ui2/units/
+    bash mockups/ui2/build.sh 7          # a published unit (1 to 7): its pages at HEAD are imported (see below)
+    bash mockups/ui2/build.sh 8 origin/claude/cool-dijkstra-7gok8j   # Unit 8 from its kit branch; the kit stays pinned
 
-    bash mockups/ui2/build.sh 10 origin/staging/unit-10 2c2b37c      # the kit pinned to one commit, so a diff of the pages
-                                                                     # shows only changes made here
+    bash mockups/ui2/build.sh 10 origin/staging/unit-10 2c2b37c      # source ref and kit commit given separately
     python3 mockups/ui2/hub.py                                       # then the hub, mockups/index.html
 
-The script needs both branches fetched. It writes the pages to `mockups/unit<N>/`, runs the fidelity audit and the frame
-check on them, and leaves its work folder under the system temp folder (its path is printed; the audit and the tests
-below can reuse it).
+The kit is pinned to commit `2c2b37c` (decision D1 of the migration plan); the unit's source ref is given on its own. The
+refs must be fetched. The script writes the pages to `mockups/unit<N>/`, runs the fidelity audit and the frame check on
+them, and leaves its work folder under the system temp folder (its path is printed; the audit and the tests below can
+reuse it).
+
+### Units 1 to 7: the published pages are the source
+
+A unit with `"published": true` in its `unit.json` has no committed kit source: `prep.py` puts all 74 published reading
+and missions pages and the pinned kit in a scratch site, requires `kit.py check` to rebuild 74 of 74 byte for byte, runs
+`kit.py import N`, imports the unit's case file next to it (`casefile/casefile.json`), and stops unless the imported source
+rebuilds every page of the unit, case file included, byte for byte. Those published pages are then the kit-built pages the
+data is read from and the audit compares with. The kit is changed only in the scratch copy (a lesson code of letters,
+`case7`, in its page reader; a case file's own code, Unit 2's `case`).
 
 ## Fidelity audit
 
@@ -27,8 +39,16 @@ Runs at the end of every build and fails it on any loss. It compares each built 
 
 - every block of text of the reading, and every text of the missions, checks, glossary and lesson data, must be on the page
   as often as the source has it;
-- every worked-example and mission answer, tolerance, unit and named wrong path must be equal;
-- every choice must have the same options, key and feedback.
+- every worked-example and mission answer, tolerance, unit and named wrong path must be equal, every answer field of a
+  worked example with two or more, every number task of a case with a list of them, the wrong values a lesson's own tests
+  list, and the notation settings of an answer in scientific notation;
+- every choice must have the same options, key and feedback, and every missions tab its fields and its set of picks;
+- every drawing (`<svg>`) of the source must be on the page as written, byte for byte;
+- with `--kit`, every code file the lesson's recipe names (kit modules, the unit's files, the models; with an activity
+  also its item bank and missions data) must be in the page word for word; its sha256 is printed. An activity's data is
+  made by that code, so its text is covered by it;
+- the case file page (`casefile.html`) the same way: its missions against the published case file, its code against its
+  own recipe.
 
 `--show-moved` lists blocks whose words are all present but not as one run, for a reading by eye. Text of the kit's own
 page frame that has no place in the new UI is named in the `IGNORE` table of `audit.py`, each entry with its reason.
@@ -36,14 +56,42 @@ The audit reads the built file. What is on screen after an answer is checked by 
 
 ## Check
 
-    node mockups/ui2/check.js mockups/unit9/lesson-9-1.html            # 1366 x 657
-    node mockups/ui2/check.js mockups/unit9/lesson-9-1.html 768 1024   # any other size
+    node mockups/ui2/check.js mockups/unit9/lesson-9-1.html                 # 1366 x 657
+    node mockups/ui2/check.js mockups/unit9/lesson-9-1.html 768 1024        # any other size
+    node mockups/ui2/check.js mockups/unit7/lesson-7-5.html 1024 768 dark   # in the dark theme
+    node mockups/ui2/check.js mockups/unit7/casefile.html                   # a case file page
 
 The check is driven by the page's own data. It answers every worked example, check and mission task wrong first and
 compares the message on screen with the lesson's text, then answers right. It presses every control of every model, and
 measures width overflow and tap targets on every screen. It checks that Play, Pause and Reset show the icon of the model's
 own word, with that word as their name and tooltip, at 40 px or more, and that every other button of a model has a name.
-It checks the top bar: the Read and Missions tabs, and Slides, each with its icon. Exit code 1 on any failure.
+It checks the top bar: the Read and Missions tabs, and Slides, each with its icon. An activity must draw, its model
+controls respond, a stray answer in each answer box must get a message, and where its own code names its answers they are
+entered (a solved activity must mark its mission done). Models in a case's evidence are pressed too, whether the page
+mounts them or the lesson's own code does. A model with no control at all is reported as static. A checkbox inside its
+label is measured by its label. Exit code 1 on any failure.
+
+## Feedback comparison
+
+    node mockups/ui2/compare.js 7 5 WORK/site/unit7 mockups/unit7            # lesson 7.5
+    node mockups/ui2/compare.js 7 case WORK/site/unit7 mockups/unit7         # the case file
+
+The published (or kit-built) page and the new page side by side, the same input in both, verdict and message compared.
+Every worked-example field (each named wrong path, each listed wrong value, a stray value, the answer), every option of
+every check, every number task, pick and Decide option of every case, the drawings in each case's evidence (a model the
+lesson's own code mounts counts), and each activity: the text it draws first, a stray value and its own answers in each of
+its answer boxes, or its buttons pressed in turn. `Math.random` is seeded alike on both pages. Exit code 1 on any
+difference. Not counted, by design: hints wait for a request or a second wrong try; a right first part of a two-field
+worked example opens the second part; the new boxes accept thousands separators.
+
+## Saved work
+
+    node mockups/ui2/carry.js 7 5 WORK/site/unit7 mockups/unit7
+
+Answers given on the published pages (agree or disagree, checks, a solved case, a Decide tried, the tab last open, the
+theme) must show on the new page, and every old key must still be there. The new page of Units 1 to 8 merges the old keys
+(`u2:<lesson code>:`) into its own (`ui2:u<unit>-<lesson>:`) on every load and never deletes them; activities keep reading
+their own old keys through the kit's store.
 
 ## Frame check
 
@@ -64,8 +112,14 @@ and the first tile's Reading and Missions must open the lesson at those parts.
 | File | Role |
 |---|---|
 | `build.sh` | Kit build, data dump, conversion and audit, in one command |
-| `prep.py` | Scratch copy of the kit with the staged unit in it, and the kit changes the unit's README calls for |
-| `units/<N>/unit.json` | Where the unit's source is staged, the name of its slip module (`U2.U9`, `U2.thermo`, `U2.nuc`), kit modules it adds, each lesson's slide deck, each tile's symbol, picture subject and photo |
+| `prep.py` | Scratch copy of the kit with the unit in it: a staged unit's source, or a published unit imported from its pages (byte-identical roundtrip as gate) |
+| `units/<N>/unit.json` | Where the unit's source is (`src`, `archive`, or `published`), the name of its slip module (`U2.U9`, `U2.thermo`, `U2.nuc`, `U2.gas`, `U2.soln`, or none), `legacy` (Units 1 to 8), kit modules it adds, each lesson's slide deck, each tile's symbol, picture subject and photo, the blueprint and files to `copy` |
+| `live_tiles.py` | Takes a unit's tiles from its live unit page: each picture unchanged, symbol, lines, title, question, and the slide decks the live page links |
+| `cssscope.py` | Scopes an activity's stylesheets to its host, and fences the lesson UI's own rules out of it |
+| `act.css` | The activity host's look, and the case file page's steps |
+| `case.html` | The case file page's frame: no reading, the case file's three parts as steps |
+| `compare.js` | Feedback comparison, published page against new page |
+| `carry.js` | Saved work from the published pages shows on the new page |
 | `units/<N>/tiles/*.svg` | The drawn placeholder of each tile's picture |
 | `units/<N>/unit.css`, `unit.js`, `blocks.py` | Optional. The unit's own classes, a script loaded after its simulations, and its own reading block types |
 | `audit.py` | Fidelity audit: source against page |
@@ -153,12 +207,40 @@ the Pause icon. Other buttons (Next step, +1.00 mL, One half-life) keep their te
 - **Hints wait.** A worked example's hint line shows on request or after a second wrong try.
 - **Opener pictures** stay as the staged drawings, marked as pending. `image-manifest.json` lists the renders to make.
 
+## Units 1 to 8
+
+A unit with `"legacy": true`:
+
+- its pages name the kit's lesson code first (`window.U2LESSON`), so the kit's store keeps the keys of the published pages;
+- they load the lesson's own reading stylesheet after `kit.css`;
+- their missions area is also `<section id="mbody">`, the element the lessons' and case files' own code watches to mount the
+  models it puts in a case's evidence (as on the published missions page);
+- feedback is given as on the published pages (all four of the kit's notation messages), and saved work is imported.
+
+### Activity host
+
+A missions tab with its own activity (`mount(el, api)` in the lesson's missions data) runs that code unchanged: the page
+loads the lesson's item bank and missions data word for word and mounts the activity into `<div class="acthost">` with the
+kit's api (`store`, `reveal`, `done(n)`, `next()`). The activity's stylesheets are scoped to the host and the lesson UI's
+class rules are fenced out of it (`cssscope.py`); `act.css` gives its controls the lesson UI's look and 44 px rows.
+
+### Case file page
+
+One page per unit, `casefile.html` (decision D7): the case file's three parts (Briefing, Evidence files,
+Recommendation) as a row of steps, each with its count; the briefing and the recommendation are activities through the
+host, the six evidence files cases through the case engine. Its code is its own recipe's (`casefile.json`), unchanged.
+
+### Unit page
+
+The blueprint tile first and the case file tile last, as on the live unit pages, each with one way in; from a preview page
+the blueprint link reaches the live blueprint (`../../unit<N>/blueprint.html`), and a unit not on the site yet copies its
+blueprint next to its pages (`"copy"`). Slides are linked exactly where the live unit page links a deck.
+
 ## What it does not do yet
 
-- No case file tab. No unit has a staged case file yet.
-- Mission answers in scientific notation (`sciq`) stop the build. Units 9, 10 and 11 have none.
+- Unit 2 (its one review spread, its sub-headings and one-off blocks, 2.1's older missions format and model builder).
 - Units 9, 10 and 11 build in full (`mockups/unit9/`, `unit10/`, `unit11/`). The block types that only Unit 10 or Unit 11
-  has are in `units/10/blocks.py` and `units/11/blocks.py`.
+  has are in `units/10/blocks.py` and `units/11/blocks.py`; Unit 7's postulate list is in `units/7/blocks.py`.
 
 ## A unit's own parts
 

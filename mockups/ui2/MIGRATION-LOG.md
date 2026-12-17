@@ -123,3 +123,50 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
   worked-example inputs, 210 check options, 235 number-task inputs, 133 pick and 129 Decide options.
 - Found on the way, in the published Unit 9 pages (kit source, not in the new pages): the Unit 9 reading hook leaves an
   earlier wrong path's message on screen when a later wrong answer matches none. The new pages show the right message.
+
+## A6. Case file page
+
+- One page per unit (`casefile.html`, decision D7), built from the case file the kit imported and the data read from the
+  published case file. Its three parts (Briefing, Evidence files, Recommendation) are a row of steps across the page, each
+  with its count, as in the 7.5 mock; the briefing and the recommendation run their own code through the activity host,
+  the six evidence files are cases. Its code is its own recipe's, word for word.
+- Found and fixed on the way: the lessons' and case files' own code mounts the models it puts in a case's evidence by
+  watching the published missions body (`#mbody`); the new pages of Units 1 to 8 now give their missions area that id, so
+  that code runs as published (Unit 7's case file models, 4.4's 3D molecules, Unit 8's evidence models). The comparison
+  test now also counts the drawings in each case's evidence, old against new.
+- Fixed: the case file's own pick explanations begin with "Correct."; the new page showed "Correct. Correct.".
+- Audit: `audit_case`, the case file's missions against the published one, its text, its code against its recipe.
+  `check.js`, `frames.js` and `compare.js` learned the case file page.
+
+## A7. Unit page
+
+- `live_tiles.py` takes each unit's tiles from its live unit page: each picture unchanged (51 photos of Units 1 to 7 from
+  `origin/main` at `804b004`; Unit 8's 8 drawn bands from its kit branch at `4a72ae8`), symbols, lines, titles, questions,
+  and the slide decks the live page links (14: 4.1 to 4.5, 5.1 to 5.5, 6.1 to 6.4; "Slides unavailable" elsewhere). From
+  a preview page a deck link reaches the live deck (`../../unit4/slides-4-1.html`).
+- The blueprint tile first and the case file tile last, each with one way in, as on the live unit pages. The blueprint link
+  reaches the live blueprint; Unit 8, not on the site, copies its blueprint next to its pages unchanged (`"copy"`).
+- The unit page also takes the theme chosen on the published pages (`u2:theme`).
+
+## A8. Saved work
+
+- On every load a page of Units 1 to 8 merges the published pages' keys into its own and never deletes them: checks
+  answered right, agree-or-disagree answers before and after (revealed when all after-answers are there), each case's tasks
+  solved (a first try that was wrong counts one try), the mission last open, the theme. Activities read their own old keys
+  through the kit's store. `carry.js` answers on the published pages, opens the new page in the same browser storage, and
+  checks each item and that every old key is still there unchanged: 7.5 8 of 8, the Unit 7 case file 5 of 5.
+
+## Phase A review
+
+- Clean rebuild of Units 9 to 11: build, audit and frames pass; `check.js` passes on all 14 lessons at 1366 x 657 light and
+  at 1024 x 768 dark.
+- Trial builds of Units 3, 5, 7 and 8 (not committed; they become the B and C steps): audit 0 missing on every lesson and
+  case file; comparison with the published pages 0 differences on 24 pages (Unit 3 4 lessons and case file, Unit 5 5 and
+  case file, Unit 7 6 and case file, Unit 8 6 and case file).
+- Inventory against section 5: equal for all eight units (see A2).
+- Screenshots read: lesson 7.5 at 1024 x 768, every reading section and every mission, light and dark; the Unit 7 case file
+  and unit page; lesson 9.3. Found and fixed: a lesson UI rule (`.facts b`) reached into an activity (the fence now covers
+  any rule that names a class); doubled "Correct."; models in case evidence not drawn (above).
+- New review tools: `leaks.js` (answers shown by models, first sort for decision D5), `labels.js` (canvas label sizes,
+  published against new), `shots.js` (screenshots of every part of a page).
+- Not verified: real devices, Safari, Firefox, printing; touch and drag in the activities (only mouse events are driven).

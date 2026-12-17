@@ -20,3 +20,19 @@
 .actwrap .acthost{min-width:0}
 .actwrap .actend{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .actwrap .actend[hidden]{display:none}
+/* the case file page (case.html): its three parts as a row of steps across the page, each with its count, as in the
+   lesson 7.5 mock; the part's own line under the title; a part's count is on its step, so no progress bar */
+.casepage .casehead{margin-bottom:0}
+.casepage .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 14px}
+.casepage .steps .chip{width:100%;min-height:52px;border-radius:14px;justify-content:flex-start}
+.casepage .steps .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.casepage .steps .chip small{margin-left:auto;font:500 12.5px var(--mono);color:var(--muted)}
+.casepage .steps .chip[aria-pressed=true] small{color:inherit;opacity:.85}
+.casepage .caselead{margin:0 0 2px;font-size:17px;color:var(--muted);max-width:62ch}
+.casepage .actprog{display:none}
+.casepage .bar .back{text-decoration:none}
+@media (pointer:coarse){.casepage .steps .chip{min-height:56px}}
+/* an activity's own choices and disclosures: boxes large enough to see, their labels the tap target, 44 px rows */
+.acthost input[type=checkbox],.acthost input[type=radio]{width:22px;height:22px;margin:0 8px 0 0;accent-color:var(--accent);flex:none;vertical-align:middle}
+.acthost label:has(>input[type=checkbox]),.acthost label:has(>input[type=radio]){display:flex;align-items:center;min-height:44px;cursor:pointer}
+.acthost summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}

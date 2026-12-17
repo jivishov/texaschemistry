@@ -42,6 +42,7 @@ const count = M => M.order.map(t => M[t].mount ? 'activity' : M[t].build ? 'buil
     const p = await open('casefile.html');
     const c = await p.evaluate(missions, cfg.slip || null);
     c.GLOSS = await p.evaluate(() => JSON.parse(JSON.stringify(window.GLOSS || {})));
+    c.OBJ = await p.evaluate(() => JSON.parse(JSON.stringify(window.OBJ || {})));
     if (p.errs.length) console.log(`  casefile.html: script errors on the published page: ${p.errs.join(' | ')}`);
     await p.close();
     all.case = c;

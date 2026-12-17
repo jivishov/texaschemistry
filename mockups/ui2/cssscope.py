@@ -8,8 +8,8 @@ page that markup sits inside <div class="acthost">. Two things keep the two desi
                        on :root, html or body is moved onto the host, and one under a theme switch
                        ([data-theme=dark] .x) keeps the switch above the host. @media and @supports blocks are scoped
                        inside; @keyframes and @font-face are left as they are.
-  fence(css, host)     the reverse, for the new page's own stylesheet: every rule whose subject carries a class or an id
-                       gets :where(:not(.acthost *)) on its subject, so it does not reach into an activity. :where adds no
+  fence(css, host)     the reverse, for the new page's own stylesheet: every rule that names a class or an id anywhere
+                       gets :where(:not(.acthost *)) on its subject (the last compound selector), so it does not reach into an activity. :where adds no
                        specificity, so the order of the new page's own rules is unchanged. Rules on bare elements (h2, p,
                        button) still apply everywhere.
 
@@ -123,10 +123,11 @@ _PSEUDO_EL = re.compile(r'(::?(?:before|after|placeholder|marker|selection|first
 
 
 def _fence_sel(s, host):
-    # the subject: the last compound selector
+    # a rule that names a class or an id anywhere (".facts b" as much as ".task") is the lesson UI's own; only rules on
+    # bare elements (h2, p, button) are shared. The guard goes on the subject, the last compound selector
     parts = re.split(r'(\s*[>+~]\s*|\s+)(?![^(]*\))', s)
     last = parts[-1]
-    if not re.search(r'[.#]', re.sub(r'\([^)]*\)', '', last)):
+    if not re.search(r'[.#]', re.sub(r'\([^)]*\)', '', s)):
         return s
     m = _PSEUDO_EL.search(last)
     guard = f':where(:not({host} *))'

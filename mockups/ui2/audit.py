@@ -151,6 +151,51 @@ def code_check(unit, no, src, D, raw_page, R):
             R['hashes'][x] = hashlib.sha256(t.encode('utf8')).hexdigest()
 
 
+def missions_check(M, L, R, bad):
+    """Numbers and keys of the missions: every tab's fields, every case's Decide options, pick, number tasks with their
+    answers, tolerances, units, why, hint, named wrong paths, listed wrong values and notation; activities are on the page."""
+    for k in M['order']:
+        pt = L['missions']['tabs'].get(k)
+        if pt is None:
+            bad(f'missions {k}: the tab is not on the page'); continue
+        for x in ('title', 'sub', 'intro', 'pickLabel', 'pickTeks', 'pickQ', 'pickNo', 'picks'):
+            if x in M[k] and json.dumps(M[k][x], sort_keys=True) != json.dumps(pt.get(x), sort_keys=True):
+                bad(f'missions {k}: the tab\'s {x} differs')
+        if M[k].get('mount'):       # an activity: its data and its code are compared by activity()
+            if not pt.get('act'):
+                bad(f'missions {k}: the activity is not on the page')
+            continue
+        cases = pt['cases']
+        if [c['id'] for c in M[k]['cases']] != [c['id'] for c in cases]:
+            bad(f'missions {k}: the cases differ'); continue
+        for c, pc in zip(M[k]['cases'], cases):
+            who = f'mission case {c["id"]}'
+            R['keys'] += 1
+            if [[text_of(o[0]) if isinstance(o, list) else o] for o in c['opts']] != [[text_of(o[0]) if isinstance(o, list) else o] for o in pc['opts']] or json.dumps(c['opts'], sort_keys=True) != json.dumps(pc['opts'], sort_keys=True):
+                bad(f'{who}: the Decide options differ')
+            if json.dumps(c.get('pick'), sort_keys=True) != json.dumps(pc.get('pick'), sort_keys=True):
+                bad(f'{who}: the pick differs')
+            ns = [] if not c.get('num') else c['num'] if isinstance(c['num'], list) else [c['num']]     # one number task or a list
+            if len(ns) != len(pc['nums']):
+                bad(f'{who}: {len(ns)} number tasks in the source, {len(pc["nums"])} on the page'); continue
+            for j, (n, pn) in enumerate(zip(ns, pc['nums'])):
+                w2 = who + (f' number task {j + 1}' if len(ns) > 1 else '')
+                R['numbers'] += 1
+                m = re.search(r'<span class="[sg]slip"[^>]*>', n['p'])      # the named wrong paths: span.sslip (Units 8 to 11), span.gslip (Unit 7)
+                at = dict(re.findall(r'(data-[a-z]+)="([^"]*)"', m.group(0))) if m else {}
+                want = {'ans': n['ans'], 'tol': n['tol'], 'unit': n['unit'], 'wrong': slips_of(at.get('data-slips')), 'why': n['why'], 'hint': n.get('hint', '')}
+                if isinstance(n.get('wrong'), list) and n['wrong'] and not isinstance(n['wrong'][0], list):
+                    want['vals'] = n['wrong']       # the wrong values the lesson's own tests use
+                sq = re.search(r'<span class="sciq"[^>]*>', n['p'])        # an answer in scientific notation (Unit 5)
+                if sq:
+                    want.update(sci=True, rel=float(dict(re.findall(r'(data-[a-z]+)="([^"]*)"', sq.group(0))).get('data-rel', '0.005')))
+                got = {x: pn.get(x) for x in want}
+                if want != got:
+                    bad(f'{w2}: the answer data differs\n      source {want}\n      page   {got}')
+                if m and (float(at.get('data-ans', 'nan')) != n['ans'] or float(at.get('data-tol', 'nan')) != n['tol']):
+                    R['source'].append(f'{w2}: the slip marker says answer {at.get("data-ans")} ± {at.get("data-tol")}, the task says {n["ans"]} ± {n["tol"]}')
+
+
 def audit(unit, no, src, D, page_path, show):
     R = {'blocks': 0, 'missing': [], 'moved': [], 'numbers': 0, 'keys': 0, 'source': []}
     hay = Hay(page_path.read_text(encoding='utf8'))
@@ -253,52 +298,53 @@ def audit(unit, no, src, D, page_path, show):
     data += [('lesson text', [text_of(s)]) for s in strings(lesson)]
     check_text('data', data, hay, R)
 
-    # ---- numbers and keys of the missions ----
-    for k in M['order']:
-        pt = L['missions']['tabs'].get(k)
-        if pt is None:
-            bad(f'missions {k}: the tab is not on the page'); continue
-        for x in ('title', 'sub', 'intro', 'pickLabel', 'pickTeks', 'pickQ', 'pickNo', 'picks'):
-            if x in M[k] and json.dumps(M[k][x], sort_keys=True) != json.dumps(pt.get(x), sort_keys=True):
-                bad(f'missions {k}: the tab\'s {x} differs')
-        if M[k].get('mount'):       # an activity: its data and its code are compared by activity()
-            if not pt.get('act'):
-                bad(f'missions {k}: the activity is not on the page')
-            continue
-        cases = pt['cases']
-        if [c['id'] for c in M[k]['cases']] != [c['id'] for c in cases]:
-            bad(f'missions {k}: the cases differ'); continue
-        for c, pc in zip(M[k]['cases'], cases):
-            who = f'mission case {c["id"]}'
-            R['keys'] += 1
-            if [[text_of(o[0]) if isinstance(o, list) else o] for o in c['opts']] != [[text_of(o[0]) if isinstance(o, list) else o] for o in pc['opts']] or json.dumps(c['opts'], sort_keys=True) != json.dumps(pc['opts'], sort_keys=True):
-                bad(f'{who}: the Decide options differ')
-            if json.dumps(c.get('pick'), sort_keys=True) != json.dumps(pc.get('pick'), sort_keys=True):
-                bad(f'{who}: the pick differs')
-            ns = [] if not c.get('num') else c['num'] if isinstance(c['num'], list) else [c['num']]     # one number task or a list
-            if len(ns) != len(pc['nums']):
-                bad(f'{who}: {len(ns)} number tasks in the source, {len(pc["nums"])} on the page'); continue
-            for j, (n, pn) in enumerate(zip(ns, pc['nums'])):
-                w2 = who + (f' number task {j + 1}' if len(ns) > 1 else '')
-                R['numbers'] += 1
-                m = re.search(r'<span class="[sg]slip"[^>]*>', n['p'])      # the named wrong paths: span.sslip (Units 8 to 11), span.gslip (Unit 7)
-                at = dict(re.findall(r'(data-[a-z]+)="([^"]*)"', m.group(0))) if m else {}
-                want = {'ans': n['ans'], 'tol': n['tol'], 'unit': n['unit'], 'wrong': slips_of(at.get('data-slips')), 'why': n['why'], 'hint': n.get('hint', '')}
-                if isinstance(n.get('wrong'), list) and n['wrong'] and not isinstance(n['wrong'][0], list):
-                    want['vals'] = n['wrong']       # the wrong values the lesson's own tests use
-                sq = re.search(r'<span class="sciq"[^>]*>', n['p'])        # an answer in scientific notation (Unit 5)
-                if sq:
-                    want.update(sci=True, rel=float(dict(re.findall(r'(data-[a-z]+)="([^"]*)"', sq.group(0))).get('data-rel', '0.005')))
-                got = {x: pn.get(x) for x in want}
-                if want != got:
-                    bad(f'{w2}: the answer data differs\n      source {want}\n      page   {got}')
-                if m and (float(at.get('data-ans', 'nan')) != n['ans'] or float(at.get('data-tol', 'nan')) != n['tol']):
-                    R['source'].append(f'{w2}: the slip marker says answer {at.get("data-ans")} ± {at.get("data-tol")}, the task says {n["ans"]} ± {n["tol"]}')
+    missions_check(M, L, R, bad)
 
     print(f'lesson {unit}.{no}: {R["blocks"]} text blocks, {len(R["moved"])} moved, {len(R["missing"])} MISSING; '
           f'{R["numbers"]} answer sets and {R["keys"]} mission keys compared' + (f'; {R["drawings"]} drawings as written' if R.get('drawings') else '')
           + (f'; {R["code"]} code files word for word' if R.get('code') is not None else '') + (f' ({R["acts"]} activities, their data covered by their code: missions.js {R["hashes"].get("missions.js", "?")[:12]})' if R.get('acts') else '') + (f'; {R["symbols"]} symbols compared' if R.get('symbols') else '')
           + (f'; {len(R["source"])} source inconsistencies' if R['source'] else ''))
+    for x in R['missing']:
+        print('   MISSING ' + x)
+    for x in R['source']:
+        print('   SOURCE  ' + x)
+    if show:
+        for x in R['moved']:
+            print('   moved   ' + x)
+    return len(R['missing'])
+
+
+def audit_case(unit, src, D, page_path, show):
+    """The case file page against the published case file: its missions (briefing and recommendation as activities, the six
+    evidence files as cases), the text of everything it shows, and its code word for word (its recipe, casefile.json)."""
+    R = {'blocks': 0, 'missing': [], 'moved': [], 'numbers': 0, 'keys': 0, 'source': []}
+    raw = page_path.read_text(encoding='utf8')
+    hay = Hay(raw)
+    L = hay.live
+    bad = R['missing'].append
+    M = D['MISSIONS']
+    if KIT is not None:
+        mods = dict(re.findall(r"'([\w-]+)':\s*\('js',\s*'([^']+)'", (KIT / 'kit.py').read_text(encoding='utf8')))
+        rec = json.loads((src / 'casefile' / 'casefile.json').read_text(encoding='utf8'))
+        R['code'], R['hashes'] = 0, {}
+        for x in rec['js']:
+            if re.match(r'^(unit:glossary-\d+\.js|missions)$', x):
+                continue
+            f = KIT / 'modules' / mods[x] if x in mods else src / x[5:] if x.startswith('unit:') else src / x if x.startswith('lessons/') else src / 'casefile' / x
+            t = f.read_text(encoding='utf8')
+            if t.replace('</script', '<\\/script') not in raw:
+                bad(f'code {x}: not in the page word for word')
+            else:
+                R['code'] += 1
+                R['hashes'][x] = hashlib.sha256(t.encode('utf8')).hexdigest()
+    acts = [k for k in M['order'] if M[k].get('mount')]
+    data = [('case file ' + k, [text_of(s)]) for k in M['order'] for s in strings({x: M[k][x] for x in ('title', 'sub', 'intro')} if k in acts else M[k])]
+    check_text('data', data, hay, R)
+    missions_check(M, L, R, bad)
+    own = [x for x in R.get('hashes', {}) if not x.startswith('unit:') and not x.startswith('lessons/') and '/' not in x and not re.match(r'^[a-z0-9]+$', x)]
+    print(f'case file {unit}: {R["blocks"]} text blocks, {len(R["moved"])} moved, {len(R["missing"])} MISSING; {R["numbers"]} answer sets and {R["keys"]} '
+          f'evidence keys compared; {len(acts)} activities, their data covered by their code' + (f'; {R["code"]} code files word for word ('
+          + ', '.join(f'{x} {R["hashes"][x][:12]}' for x in own) + ')' if R.get('code') is not None else '') + (f'; {len(R["source"])} source inconsistencies' if R['source'] else ''))
     for x in R['missing']:
         print('   MISSING ' + x)
     for x in R['source']:
@@ -330,6 +376,13 @@ def main():
             bad += 1
             continue
         bad += audit(A.unit, no, Path(A.src), data[no], p, A.show_moved)
+    cp = Path(A.pages) / 'casefile.html'
+    if 'case' in data and (Path(A.src) / 'casefile' / 'casefile.json').exists() and not A.lesson:
+        if not cp.exists():
+            print(f'case file {A.unit}: no page yet')
+            bad += 1
+        else:
+            bad += audit_case(A.unit, Path(A.src), data['case'], cp, A.show_moved)
     print('audit ' + ('FAILED' if bad else 'passed'))
     sys.exit(1 if bad else 0)
 

@@ -57,8 +57,10 @@ def main():
             for _, h, _, t in links:
                 if t == 'Slides' and h:
                     slides[key] = f'../../unit{unit}/{h}'
-        tiles[key] = {'sym': sym, 'subject': f'{re.sub("<[^>]+>", "", title)}: the picture of the live unit page, kept unchanged (its origin is not recorded)',
-                      'photo': name, 'live': live}
+        drawn = EXT[typ] == 'svg'
+        where = f'the unit page at {ref} ({commit})'
+        tiles[key] = {'sym': sym, 'subject': f'{re.sub("<[^>]+>", "", title)}: ' + (f'the drawn placeholder of {where}, kept unchanged' if drawn else f'the photo of {where}, kept unchanged (its origin is not recorded)'),
+                      'photo': name, 'source': (f'drawn placeholder, {where}' if drawn else f'photo, {where}; origin not recorded'), 'live': live}
     if not tiles:
         raise SystemExit(f'unit {unit}: no tiles found on {ref}:unit{unit}/index.html')
     cfg['tiles'] = tiles
