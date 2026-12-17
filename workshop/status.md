@@ -1,9 +1,11 @@
-turn: teacher
-step: 00
-waiting_for: the teacher's confirmation of `plan/6-5.md` revision 2 and its judgment calls 1 to 25 (remarks fold into revision 3).
+turn: implementer
+step: 01
+waiting_for: the implementer's report `reports/01-deck-6-5.md` (brief `briefs/01-deck-6-5.md`; in-session agent, extra-high effort), then the orchestrator's review 01.
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-17, session 01QHCxij, revision 2 sent:** the teacher asked for a critical fidelity review ("Critically review the plan for fidelity and refine where needed."). The orchestrator and an independent read-only reviewer each checked revision 1 against the reading, bank, blueprint and RULES; 27 verified changes and calls 20 to 25 are in revision 2 (plan section 6, "Revision 2"); `lessons/6-5.md` is synced (slide references, the blueprint's model-caption note, the safety line, the fuel cell's badge). Same continuation as below: on "confirm", brief 01.
+**Current, 2026-12-17, session 01QHCxij, step 01 running:** the teacher confirmed plan revision 2 and calls 1 to 25 ("Confirm revision 2"). Brief 01 written (`briefs/01-deck-6-5.md`: kit check, xcheck dry run, the bench of 57 stages, then the deck, suites in the light theme) and the implementer spawned in session. To continue: read its report, review from the sheets and numbers (ORCHESTRATOR "Reviews"), write `reviews/01-deck-6-5.md`, commit the implementer's files with the record, send the teacher the deck and sheets. If the session was lost mid-step, read `<scratch>/progress.md` (`/tmp/claude-0/s/848291009193/scratchpad/impl01/progress.md`, if the container survived) and `git status`, then resume the implementer on the same brief.
+
+**Before, revision 2 sent:** the teacher asked for a critical fidelity review ("Critically review the plan for fidelity and refine where needed."). The orchestrator and an independent read-only reviewer each checked revision 1 against the reading, bank, blueprint and RULES; 27 verified changes and calls 20 to 25 are in revision 2 (plan section 6, "Revision 2"); `lessons/6-5.md` is synced (slide references, the blueprint's model-caption note, the safety line, the fuel cell's badge). Same continuation as below: on "confirm", brief 01.
 
 **Before, plan sent:** `lessons/6-5.md` and `plan/6-5.md` revision 1 are written and sent (26 slides, 11 checks: u65-s1 to s8, r4, r6, r10; five animations: sandwich, flasks, batches, limitBars, stoichMap; 19 judgment calls). To continue: on "confirm", write brief 01 (`workshop/briefs/01-deck-6-5.md`) from the plan's sections 3, 4, 5, 9, 10 and 11 and the template, then spawn the implementer in session (Opus 5.5, extra-high effort) with the brief text and the file paths. On remarks: fold them in as revision 2 and send the plan again.
 
