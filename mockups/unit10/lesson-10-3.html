@@ -778,6 +778,31 @@ ol.u10steps b{font:700 15.5px var(--display);color:var(--accent)}
 ol.u10steps li>span:last-child{line-height:1.55}
 /* a label that heads the paragraphs after it */
 .u10lab{margin:1.6em 0 .45em}
+/* the 10.4 sorter: a card per process, its choice under its name, the reason under the choice once chosen */
+.u10sim .sortgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:12px 16px 0}
+.u10sim .sortcard{display:flex;flex-direction:column;align-items:flex-start;gap:9px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);font-size:16px}
+.u10sim .sortcard>p{margin:0;font:600 15.5px/1.35 var(--display)}
+.u10sim .sortcard>p b{font-weight:600}
+.u10sim .sortcard .seg{font-size:inherit}
+.u10sim .sortcard small{display:block;margin:0;font:500 14px/1.45 var(--display);color:var(--ink)}
+.u10sim .sortcard.ok{border-color:var(--ok);background:var(--ok-soft)}
+.u10sim .sortcard.no{border-color:var(--bad);background:var(--bad-soft)}
+.u10sim .sortcard.ok .seg,.u10sim .sortcard.no .seg{background:var(--surface)}
+.u10sim .sortcard.ok .seg button[aria-pressed=true]{background:var(--ok);color:var(--surface)}
+.u10sim .sortcard.no .seg button[aria-pressed=true]{background:var(--bad);color:var(--surface)}
+.u10sim .sortcard .seg{flex-wrap:nowrap}
+.u10sim .sortcard .seg button{padding:0 10px;font-size:14px}
+/* the energy diagrams of the 10.4 missions: a sketch at a readable size, and two to compare side by side */
+.casecard .u10d{display:block;width:100%;max-width:380px;height:auto;margin:.6em 0}
+.casecard .u10pair{display:flex;flex-wrap:wrap;gap:14px;margin:.6em 0}
+.casecard .u10pair figure{margin:0;flex:1 1 200px;min-width:0}
+.casecard .u10pair .u10d{margin:0;max-width:none}
+.casecard .u10pair figcaption{font:600 14px var(--display);color:var(--muted);text-align:center;padding-top:6px}
+/* the energy diagram's ΔH label clears the curve only from about 540 px wide */
+.u10sim[data-sim=u10Diagram] .cv{max-width:min(calc(100% - 32px),max(560px,calc((100vh - var(--bar) - 330px)*var(--ar,2))))}
+/* a thermochemical equation on its own line (10.5 reading), and one set apart in a mission case */
+.u10eqn{font:500 16px/1.5 var(--mono);background:var(--sunk);border-radius:10px;padding:9px 14px;margin:0 0 .9em;overflow-x:auto}
+.casecard .eqn{display:inline-block;font:500 15px/1.5 var(--mono);background:var(--sunk);border-radius:8px;padding:3px 9px;max-width:100%;overflow-wrap:anywhere}
 
 </style>
 </head>
