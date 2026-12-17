@@ -1,9 +1,11 @@
-turn: orchestrator
+turn: teacher
 step: 00
-waiting_for: the orchestrator's lesson sheet `lessons/6-5.md` and plan `plan/6-5.md` (ORCHESTRATOR step 00b).
+waiting_for: the teacher's confirmation of `plan/6-5.md` revision 1 and its judgment calls 1 to 19 (remarks fold into revision 2).
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-17, session 01QHCxij, setup:** workshop unit 6, lesson 6.5 (in-session, lean; base `main` 804b004; branch `claude/gifted-clarke-5610fz`, ASSIGNMENT judgment call 1). Step 00a is done: ASSIGNMENT.md written, the 6.4 workshop's briefs, reports, reviews and plan removed (kept in the history at 804b004), the eleven registered decks rebuild byte-identical. To continue: write `lessons/6-5.md` and `plan/6-5.md` (ORCHESTRATOR step 00b), send the plan to the teacher, wait for confirmation. The rejected deck `unit6/slides-6-5.html` (md5 eb61aa8670d2cdc00c5125a96c9afb43, 938,207 bytes) is never opened; the build step moves it to `unit6/old-slides/`.
+**Current, 2026-12-17, session 01QHCxij, plan sent:** `lessons/6-5.md` and `plan/6-5.md` revision 1 are written and sent (26 slides, 11 checks: u65-s1 to s8, r4, r6, r10; five animations: sandwich, flasks, batches, limitBars, stoichMap; 19 judgment calls). To continue: on "confirm", write brief 01 (`workshop/briefs/01-deck-6-5.md`) from the plan's sections 3, 4, 5, 9, 10 and 11 and the template, then spawn the implementer in session (Opus 5.5, extra-high effort) with the brief text and the file paths. On remarks: fold them in as revision 2 and send the plan again.
+
+**Before, setup:** workshop unit 6, lesson 6.5 (in-session, lean; base `main` 804b004; branch `claude/gifted-clarke-5610fz`, ASSIGNMENT judgment call 1). ASSIGNMENT.md written, the 6.4 workshop's briefs, reports, reviews and plan removed (history at 804b004), the eleven registered decks rebuild byte-identical. The rejected deck `unit6/slides-6-5.html` (md5 eb61aa8670d2cdc00c5125a96c9afb43, 938,207 bytes) is never opened; the build step moves it to `unit6/old-slides/`.
 
 ### Reference md5s (must stay)
 
