@@ -2292,7 +2292,15 @@ const CASE={
   plant:{opened:2007,mgd:27.5,membrane:15.0,blend:12.5,wells:16,blendWells:16,recovery:0.80,brineMgd:3.5,src:['twdb','usbr159']},
   brine:{Na:3412,Cl:6099,Ca:722,SO4:1410,Mg:191,K:78,SiO2:145,TDS:12763,EC:20565,T:26.0,src:'tarquin'},
   feed:{Ca:147,Mg:38,Na:963.6,K:34,SO4:320,Cl:1600,SiO2:31.2,TDS:3231,src:'macharg'},
+  /* Hem (1985, p. 165): dissolved solids "should generally be from 0.55 to 0.75 times the specific conductance ... for waters of
+     ordinary composition, up to dissolved-solids concentrations as high as a few thousand milligrams per liter". The brine is
+     saltier than that, so the pages say the range is stated for less salty water. */
   hemRatio:[0.55,0.75],setPoint:55000,setPointReport:35000,setPointLab:34200,
+  /* the pilot's 48% run (Tarquin 2011, Table 5.1): the water fed to its membrane and its brine, conductivity (µS/cm) and
+     dissolved solids (mg/L); the feed tank's set point was 30,000 µS/cm, "approximately 20,000mg/L" */
+  run48:{feed:{EC:19875,TDS:12970},brine:{EC:36600,TDS:24100},setPoint:30000},
+  /* the sodium plus chloride of Hem's second gypsum limit, mg/L */
+  hemNaCl:2500,
   /* the pilot's second stage, as a fraction of the brine recovered */
   runs:[{r:0.35,result:'7 days with no rise in pressure'},{r:0.48,result:'fouled before the end of the second day'},
         {r:0.74,result:'pressure held 3 hours, then climbed until shutdown',fedTDS:9600,brineTDS:34200,permeateTDS:850}],
@@ -2300,6 +2308,8 @@ const CASE={
   /* gypsum at 25 °C: sulfate in water saturated with it (Hem 1985), pure and with 2,500 mg/L of sodium plus chloride */
   hemSO4:{pure:1480,salty:1800},
   tank:{hot:39,cooled:26},
+  /* the temperatures of File 5's table of gypsum's limit (WATEQ4F), °C */
+  tankT:[10,25,26,39],
   sample:{V1:10.00,V2:250.0,M2:0.001109,fictional:true},
   src:['tarquin','macharg','hem','wateq']};
 /* gypsum's limit in pure water, g/L of CaSO4, from Hem's 25 °C value and the WATEQ4F fit for log K (Ca and SO4 equal, so the

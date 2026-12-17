@@ -96,13 +96,16 @@ def missions_js(case):
 
 
 def assemble(kind, title, desc, small, unit, lesson, css, js, body=''):
-    """kind: reading | missions; lesson: '71' for 7.1; css, js: lists of part texts. Returns the page with LF endings."""
+    """kind: reading | missions | casefile; lesson: '71' for 7.1; css, js: lists of part texts. Returns the page with LF endings.
+    A case file is a missions page whose top bar names its sections (templates/casefile-chrome.html, as Unit 7's case file)."""
     for p in css + js:
         if not p.endswith('\n') or p.endswith('\n\n'):
             raise SystemExit(f'a part must end with exactly one newline: {p[:60]!r}')
     head = tpl('head.html', TITLE=title, DESC=desc)
     if kind == 'reading':
         chrome = tpl('reading-chrome.html', SMALL=small, UNIT=str(unit), BODY=body)
+    elif kind == 'casefile':
+        chrome = tpl('casefile-chrome.html', SMALL=small, UNIT=str(unit))
     else:
         chrome = tpl('missions-chrome.html', SMALL=small, UNIT=str(unit))
     return (head + ''.join(p + '\n' for p in css) + BRAND + chrome + f'window.U2LESSON="{lesson}";\n'

@@ -28,7 +28,7 @@ const ROW={g1:['g1','NH₄⁺ and group 1 cations',''],hal:['hal','Chlorides, br
   so4:['so4','Sulfates',''],co3:['co3','Carbonates, phosphates and others',''],oh:['oh','Hydroxides','']};
 const rule=(ans,order,why)=>({q:'Which row of Table 4.1 decides?',ans,opts:order.map(k=>ROW[k]),why,no:'Not quite. Look at the cation first: NH₄⁺ or group 1? If not, find the anion’s row.'});
 
-window.MISSIONS={order:['rule','ppt','hard'],noCaseTab:true,
+window.MISSIONS={order:['rule','ppt','hard'],
 rule:{title:'Which rule decides',sub:'Six compounds, each matched with the row and exception that decide it',intro:'Six ionic compounds. For each, find the row of OpenStax Table 4.1 that decides it, then decide whether it is soluble or insoluble in water, and why. Look at the cation first: Table 4.1 lists compounds of NH₄⁺ and the group 1 cations as soluble. Otherwise the anion’s row decides, unless the cation is one of its exceptions. '+BAPB,
  pickLabel:'Match the rule',pickTeks:'C.11(D)',
  next:'Next: Will it precipitate',

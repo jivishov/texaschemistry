@@ -23,7 +23,7 @@ const why=(ans,first)=>({q:'Why does the trace stop rising?',ans,opts:first==='s
 const plan=rows=>'<table class="sum u8plan"><thead><tr><th></th><th>Beaker A</th><th>Beaker B</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table>';
 const LAB='In the lab nothing is tasted: the sugar water is in labeled lab glassware, and hot water is a burn hazard, handled with heat-resistant gloves or tongs.';
 
-window.MISSIONS={order:['hold','cut','fair'],noCaseTab:true,
+window.MISSIONS={order:['hold','cut','fair'],
 hold:{title:'How much it can hold',sub:'Did the trace stop because the sugar ran out, or because the solution is saturated?',intro:'Six cases of sugar stirred into water, each with a trace of the sugar dissolved against time. The traces are simulations from the reading’s model (§8.4.3), not measured data, and time is in model units. Compare the sugar added with the solubility at the jar’s temperature, then decide why the trace stops. '+LAB,
  pickLabel:'Interpret',pickTeks:'C.11(C)',pickQ:'Why does the trace stop rising?',
  next:'Next: Cut it finer',
