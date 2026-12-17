@@ -2,7 +2,7 @@
 
 Workshop on branch `claude/pensive-rubin-gllpcq`. Base `main` `ddb112b`; `main` `559865f` (deck 6.3) was merged in at `0d82084`. Run per `workshop/ORCHESTRATOR.md`, in-session lean mode. Every step ran in this session.
 
-Status: **ready for the teacher's word; not merged; no pull request.** `main` has not moved since `559865f`, so the merge has no conflicts (`git merge-tree`, nothing written).
+Status: **merged into `main` on the teacher's word of 2026-12-17** ("Merge into main and switch on the slides link."), merge commit `f4308d6`, with the 6.4 Slides link on the Unit 6 page. No pull request (the teacher asked for the merge). `main` had not moved since `559865f`, so the merge had no conflicts; the merged tree equals the branch tree.
 
 ## What is on the branch
 
@@ -50,7 +50,7 @@ Status: **ready for the teacher's word; not merged; no pull request.** `main` ha
     - letters and readability;
     - limitations and calls 1 to 23;
     - the blueprint form.
-- **`unit6/index.html`:** unchanged. The 6.4 Slides link is switched on only at the merge, on your word.
+- **`unit6/index.html`:** the 6.4 row's Slides link is switched on (`slides-6-4.html`), in the same form as 6.1 to 6.3, beside Reading and Missions (one line, CRLF kept).
 - **Unchanged throughout.**
   - The ten reference decks are byte-identical:
     - 4.1 `ebd342f1ee0e11c47157141cf3b2a59b`
@@ -67,7 +67,7 @@ Status: **ready for the teacher's word; not merged; no pull request.** `main` ha
 - **Workshop record.**
   - `ASSIGNMENT.md`, `lessons/6-4.md`, `plan/6-4.md` (revisions 2 and 2a).
   - Briefs 01, 01a, 01b, 02 and 02a, with their reports and reviews, and `log.md`.
-  - The step artifacts (`artifacts/01` to `/02`, 34 MB). They are removed at the merge and stay in the branch history. No brief images.
+  - The step artifacts (`artifacts/01` to `/02`, 34 MB). Removed at the merge; they stay in the branch history at `52041a2`. No brief images.
 
 ## Suite summary
 
@@ -132,10 +132,7 @@ None of these blocks this deck.
   - 6.2's and 6.3's FINAL kit items still stand.
 - **Content outside this workshop:** the blueprint cards of 6.5 and 6.6 still carry the old deck line; each changes with its own deck.
 
-## Merge instruction (not done; on your word)
+## Merge (done)
 
-1. **The merge-preparation commit on this branch:**
-   - removes `workshop/artifacts/`, which stays in the branch history;
-   - switches on the 6.4 Slides link in `unit6/index.html`, in the same form as 6.1 to 6.3, if you say so;
-   - re-runs `build.py --all`; all eleven md5s must be as above.
-2. **You merge, or say "commit and push".** The branch is then merged into `main` with `--no-ff` and pushed, as 6.3 was. No pull request unless you ask.
+1. **Merge prep** `1125984` on the branch: the 6.4 Slides link switched on; `workshop/artifacts/` removed; `build.py --all` re-run, all eleven md5s as above.
+2. **Merge** `f4308d6`: the branch merged into `main` with `--no-ff` and pushed, on the teacher's word.
