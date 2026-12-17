@@ -58,7 +58,7 @@ const SB=[{name:'Unsaturated',n:4,cry:6,say:'fewer dissolved particles than the 
 U2.satBalance=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u8sim');let m=+o.mode||1;
   const ctl=el('div','ctl');const s=seg(SB.map(x=>x.name),i=>{m=i;reset()},m);s.setAttribute('aria-label','Choose a starting solution');ctl.append(grp('Start',s));
   const bAdd=btn('Add a crystal','btn');ctl.append(bAdd);const bRun=btn('Run 10 s','btn');if(REDUCED)ctl.append(bRun);root.append(ctl);
-  const{c}=shell(root,+o.aspect||.56,'A beaker of solution with a crystal, drawn as a stack of squares, at the bottom. Dots are dissolved particles. Orange flashes mark particles leaving the crystal, blue flashes particles joining it. In the saturated solution the two happen equally often, so the crystal and the number of dots stay about the same. In the unsaturated solution the crystal dissolves away. In the supersaturated solution nothing joins until a crystal is added; then the crystal grows until the dots fall to the saturated number.');
+  const{c}=shell(root,+o.aspect||.56,'A beaker of solution with a crystal, drawn as a stack of squares, at the bottom. Dots are dissolved particles. Orange flashes mark particles leaving the crystal, blue flashes particles joining it. In the saturated solution the two happen equally often, so the crystal and the number of dots stay about the same. In the unsaturated solution the crystal dissolves away. In the supersaturated solution nothing joins until a crystal is added (in a real solution, a jolt can also start crystals); then the crystal grows until the dots fall to the saturated number.');
   const rL=ro('Left the crystal, last 20 s',''),rJ=ro('Joined it, last 20 s',''),rN=ro('Dissolved, in crystal','');const rs=el('div','ros');rs.append(rL,rJ,rN);root.append(rs);
   const say=el('p','simnote','');root.append(say);
   root.append(el('p','simnote','A model, not to scale: water is not drawn, each dot or square stands for a great many particles, and the rates are chosen for the picture. The idea it shows is from CK-12: at saturation, particles leave the crystal and return to it at the same rate.'));
@@ -142,7 +142,7 @@ U2.curveTool=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
   ctl2.append(grp('Temperature',tIn,tL),grp('Salt in 100 g of water',gIn,gL),bCool);root.append(ctl2);
   const{c}=shell(root,+o.aspect||.56,'Left: the chosen salt’s solubility curve, with a point for the solution at the chosen temperature and mass. Right: a beaker of 100 grams of water, with any solid that stays undissolved drawn at the bottom. A point below the curve is unsaturated, on the curve saturated, and above it holds more than the water can.');
   const rS=ro('Solubility here',''),rY=ro('This solution',''),rP=ro('The point',''),rC=ro('On cooling to 20 °C','');const rs=el('div','ros');rs.append(rS,rY,rP,rC);root.append(rs);
-  [[rP,['below the curve: unsaturated','on the curve (±2 g): saturated','above the curve: see the note']],[rC,['not offered: it forms a hydrate','127.9 g crystallize']]].forEach(([r,t])=>r.hold&&r.hold(t));
+  [[rP,['below the curve: unsaturated','at the curve (±2 g): saturated, or nearly','above the curve: see the note']],[rC,['not offered: it forms a hydrate','127.9 g crystallize']]].forEach(([r,t])=>r.hold&&r.hold(t));
   const note=el('p','simnote','');root.append(note);
   function sync(){const S=SALTS[k];tIn.max=S.Tmax;tIn.value=T;gIn.value=g;tL.textContent=T+NB+'°C';gL.textContent=g+NB+'g';bCool.disabled=!S.cool||T<=20}
   tIn.oninput=()=>{T=+tIn.value;cooled=null;sync();paint()};gIn.oninput=()=>{g=+gIn.value;cooled=null;sync();paint()};
@@ -151,7 +151,7 @@ U2.curveTool=function(root,opts={}){const o=Object.assign({},root.dataset,opts);
   function paint(){const S=SALTS[k],sv=sAt(S,T);
     rS.v.textContent=!isFinite(sv)?'not read here (see the note)':o.noread?'read it from the curve':rd(sv)+' g per 100 g of water';rY.v.textContent=g+' g in 100 g of water, '+T+' °C';
     const pl=isFinite(sv)?U2.soln.place(S.tb,T,g):null;
-    rP.v.textContent=pl==='below'?'below the curve: unsaturated':pl==='on'?'on the curve (±2 g): saturated':pl==='above'?'above the curve: see the note':'not read here';
+    rP.v.textContent=pl==='below'?'below the curve: unsaturated':pl==='on'?'at the curve (±2 g): saturated, or nearly':pl==='above'?'above the curve: see the note':'not read here';
     if(cooled&&S.cool){const s20=U2.soln.at(S.tb,20),x=Math.max(0,g-s20);rC.v.textContent=x>0?(o.noread?'solid forms':rd(x)+' g solid in all, if crystals form'):'none: still unsaturated'}
     else rC.v.textContent=S.cool?(T<=20?'already at or below 20 °C':'press Cool'):S.old?'not offered: none forms':'not offered: it forms a hydrate';
     let n='';if(pl==='above')n='Above the curve: more than 100 g of water holds at '+T+' °C'+(o.noread?'':', by '+rd(g-sv)+' g')+'. With crystals present, the extra stays solid; cooled with no crystals at all, the solution can hold it for a while, supersaturated (§8.3.3). ';
@@ -188,10 +188,10 @@ const HP=U8.HEATPACK;
 const HAND='The pouch stays sealed: it is never opened, cut or tasted. Only the teacher resets it in boiling water, using tongs, with no students at the pot.';
 U2.handWarmer=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u8sim');let st='clear',f=0;
   const ctl=el('div','ctl');const bFlex=btn('Flex the disc','btn primary'),bReset=btn('Reset (teacher)','btn');ctl.append(bFlex,bReset);root.append(ctl);
-  const{c}=shell(root,+o.aspect||.5,'Left: a clear, sealed plastic pouch of liquid with a small metal disc inside. When the disc is flexed, white crystals spread out from it until the whole pouch is solid. Right: a chart of the pouch temperature against time from one tested pouch: 51.8 degrees Celsius after 1 minute, a maximum of 54.8 at 8 minutes, and 53.3 at 60 minutes, all below the dashed line at 58 degrees where sodium acetate trihydrate begins to melt.');
+  const{c}=shell(root,+o.aspect||.5,'Left: a clear, sealed plastic pouch of liquid with a small metal disc inside. When the disc is flexed, white crystals spread out from it until the whole pouch is solid. Right: a chart of the pouch temperature against time from one tested pouch: 51.8 degrees Celsius after 1 minute, a maximum of 54.8 at 8 minutes, and 53.3 at 60 minutes, all below the dashed line at 58 degrees where sodium acetate trihydrate begins to break down.');
   const rS=ro('State',''),rT=ro('Pouch temperature',''),rW=ro('In the pouch','');const rs=el('div','ros');rs.append(rS,rT,rW);root.append(rs);
   [[rS,['supersaturated solution, clear','crystallizing from the disc','solid crystals and a little solution']],[rT,['room temperature','51.8 °C at 1 min; 54.8 °C at most']]].forEach(([r,t])=>r.hold&&r.hold(t));
-  root.append(el('p','simnote','Temperatures from one tested pouch (Alp and Balköse, 2024); a pouch’s exact contents vary, so others differ. Melting and dissolving temperatures are for pure sodium acetate trihydrate (University of Washington). '+HAND));
+  root.append(el('p','simnote','Temperatures from one tested pouch (Alp and Balköse, 2024); a pouch’s exact contents vary, so others differ. The 58 °C and 79 °C figures are for pure sodium acetate trihydrate, which above 58 °C loses its water of hydration and begins to dissolve in it (University of Washington). '+HAND));
   let seed=5;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;const N=[];for(let i=0;i<70;i++)N.push({a:rnd()*7,d:rnd(),l:.04+.06*rnd()});
   bFlex.onclick=()=>{if(st!=='clear')return;st='grow';f=REDUCED?1:0;if(REDUCED)st='solid';paint();L.run=!REDUCED};
   bReset.onclick=()=>{st='clear';f=0;L.run=false;paint()};
@@ -215,7 +215,7 @@ U2.handWarmer=function(root,opts={}){const o=Object.assign({},root.dataset,opts)
     [0,15,30,45,60].forEach(m=>{x.textAlign='center';x.textBaseline='top';x.fillText(String(m),X(m),b+4)});
     x.strokeStyle=css('--ink');x.beginPath();x.moveTo(l,t);x.lineTo(l,b);x.lineTo(r,b);x.stroke();x.textAlign='center';x.fillText('minutes after the disc is flexed; °C',(l+r)/2,b+17);
     x.strokeStyle='#c8692a';x.setLineDash([5,4]);x.beginPath();x.moveTo(l,Y(HP.meltsFrom));x.lineTo(r,Y(HP.meltsFrom));x.stroke();x.setLineDash([]);
-    x.fillStyle='#c8692a';x.textAlign='right';x.textBaseline='bottom';x.fillText('58 °C: trihydrate begins to melt',r-2,Y(HP.meltsFrom)-2);
+    x.fillStyle='#c8692a';x.textAlign='right';x.textBaseline='bottom';x.fillText('58 °C: trihydrate breaks down',r-2,Y(HP.meltsFrom)-2);
     if(st==='solid'){x.strokeStyle='#d64541';x.fillStyle='#d64541';x.lineWidth=2;x.beginPath();HP.trace.forEach(([m,v],i)=>i?x.lineTo(X(m),Y(v)):x.moveTo(X(m),Y(v)));x.stroke();
       HP.trace.forEach(([m,v])=>{x.beginPath();x.arc(X(m),Y(v),4,0,7);x.fill();x.textAlign='center';x.textBaseline='top';x.fillText(rd(v),X(m)+(m===60?-10:m===1?8:0),Y(v)+6)})}
     else{x.fillStyle=css('--muted');x.textAlign='center';x.textBaseline='middle';x.fillText(st==='clear'?'flex the disc to start':'crystallizing…',(l+r)/2,(t+b)/2)}
@@ -230,17 +230,22 @@ U2.handWarmer.HAND=HAND;
 const CATS=[['Exceptional','exceptional'],['High','high'],['Intermediate','intermediate'],['Limited','limited']];
 U2.o2Chart=function(root,opts={}){const o=Object.assign({},root.dataset,opts);root.classList.add('sim','u8sim');let cat=+o.cat||1,sel=6;
   const ctl=el('div','ctl');const s=seg(CATS.map(q=>q[0]),i=>{cat=i;paint()},cat);s.setAttribute('aria-label','Choose a TCEQ aquatic life use');s.classList.add('u8wrap');ctl.append(grp('TCEQ use',s));root.append(ctl);
-  const{c}=shell(root,+o.aspect||.6,'A bar chart of oxygen dissolved in fresh water at sea-level pressure: 14.62 milligrams per liter at 0 degrees Celsius, 12.77 at 5, 11.29 at 10, 10.08 at 15, 9.09 at 20, 8.26 at 25, 7.56 at 30 and 6.95 at 35. Horizontal lines mark the chosen TCEQ 24-hour mean and minimum, and the AgriLife levels of 3, which stresses most warmwater fish, and 2, which kills some.');
-  const rB=ro('Tap a bar',''),rC=ro('TCEQ mean, minimum','');const rs=el('div','ros');rs.append(rB,rC);root.append(rs);
+  const{c}=shell(root,+o.aspect||.6,'A solubility curve of oxygen in fresh water at sea-level pressure, falling as the water warms: 14.62 milligrams per liter at 0 degrees Celsius, 12.77 at 5, 11.29 at 10, 10.08 at 15, 9.09 at 20, 8.26 at 25, 7.56 at 30 and 6.95 at 35. Horizontal lines mark the chosen TCEQ 24-hour mean and minimum, and the AgriLife levels of 3, which stresses most warmwater fish, and 2, which kills some.');
+  const rB=ro('Tap a point',''),rC=ro('TCEQ mean, minimum','');const rs=el('div','ros');rs.append(rB,rC);root.append(rs);
   rB.hold&&rB.hold(['At 35 °C: 6.95 mg/L, 0.95 above the 24-hour mean']);
-  root.append(el('p','simnote','Oxygen: USGS table from Benson and Krause, fresh water in contact with air at 760 mm Hg (sea-level pressure); a pond a few hundred meters up holds a few percent less. TCEQ: 30 TAC §307.7, Table 3, set for Texas rivers, lakes and other surface waters and shown here as a benchmark: “Dissolved oxygen means are applied as a minimum average over a 24-hour period.” AgriLife writes ppm; in fresh water 1 ppm is about 1 mg/L.'));
+  root.append(el('p','simnote','Oxygen: the USGS table (dots) and the Benson and Krause equation it comes from (line), fresh water in contact with air at 760 mm Hg (sea-level pressure); a pond a few hundred meters up holds a few percent less. TCEQ: 30 TAC §307.7, Table 3, set for Texas surface waters, which include lakes, rivers and ponds, and shown here as a benchmark: “Dissolved oxygen means are applied as a minimum average over a 24-hour period.” AgriLife writes ppm; in fresh water 1 ppm is about 1 mg/L.'));
   let geo=null;
   const L=loop(c,()=>{const{x,w,h}=fit(c);x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);const fs=Math.max(10,Math.min(12.5,w/46));
-    const l=40,r=w-12,t=10,b=h-34,n=U8.O2.T.length,bw=(r-l)/n,Y=v=>b-v/16*(b-t);geo={l,bw,n};
+    const l=40,r=w-16,t=10,b=h-36,X=T=>l+T/35*(r-l),Y=v=>b-v/16*(b-t);geo={X,l,r};
     x.strokeStyle=css('--line');x.lineWidth=1;x.font=F(fs-1,600);x.fillStyle=css('--muted');
     [0,4,8,12,16].forEach(v=>{x.beginPath();x.moveTo(l,Y(v));x.lineTo(r,Y(v));x.stroke();x.textAlign='right';x.textBaseline='middle';x.fillText(String(v),l-4,Y(v))});
-    U8.O2.T.forEach((T,i)=>{const v=U8.O2.mgL[i],x0=l+bw*i+bw*.18;x.fillStyle=i===sel?'#2f6fd6':'#7fa7d9';x.fillRect(x0,Y(v),bw*.64,b-Y(v));
-      x.fillStyle=css('--muted');x.textAlign='center';x.textBaseline='top';x.fillText(T+' °C',x0+bw*.32,b+4);x.textBaseline='bottom';x.fillStyle=css('--ink');x.fillText(v.toFixed(2),x0+bw*.32,Y(v)-2)});
+    [0,5,10,15,20,25,30,35].forEach(T=>{x.beginPath();x.moveTo(X(T),t);x.lineTo(X(T),b);x.stroke();x.textAlign='center';x.textBaseline='top';x.fillText(String(T),X(T),b+4)});
+    x.strokeStyle=css('--ink');x.beginPath();x.moveTo(l,t);x.lineTo(l,b);x.lineTo(r,b);x.stroke();
+    x.fillStyle=css('--muted');x.textAlign='center';x.textBaseline='top';x.fillText('temperature, °C',(l+r)/2,b+18);
+    /* the curve: the Benson-Krause equation the USGS table comes from; dots: the table's values */
+    x.strokeStyle='#2f6fd6';x.lineWidth=2.6;x.beginPath();for(let T=0;T<=35.001;T+=.5){const px=X(T),py=Y(U8.o2(T));T?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+    U8.O2.T.forEach((T,i)=>{const v=U8.O2.mgL[i];x.fillStyle=i===sel?'#d64541':'#2f6fd6';x.beginPath();x.arc(X(T),Y(v),i===sel?6:4,0,7);x.fill();
+      x.font=F(fs-1,700);x.textAlign='center';x.textBaseline='bottom';x.lineJoin='round';x.lineWidth=4;x.strokeStyle=css('--sunk');x.strokeText(v.toFixed(2),X(T)+(i===7?-10:6),Y(v)-6);x.fillStyle=css('--ink');x.fillText(v.toFixed(2),X(T)+(i===7?-10:6),Y(v)-6)});
     x.save();x.translate(10,(t+b)/2);x.rotate(-Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.fillStyle=css('--muted');x.fillText('O₂, mg/L',0,0);x.restore();
     const[mean,min]=U8.TCEQ[CATS[cat][1]];
     const line=(v,col,dash,lab,side)=>{x.strokeStyle=col;x.lineWidth=2;x.setLineDash(dash);x.beginPath();x.moveTo(l,Y(v));x.lineTo(r,Y(v));x.stroke();x.setLineDash([]);
@@ -252,7 +257,7 @@ U2.o2Chart=function(root,opts={}){const o=Object.assign({},root.dataset,opts);ro
   function paint(){const[mean,min]=U8.TCEQ[CATS[cat][1]],T=U8.O2.T[sel],v=U8.O2.mgL[sel],d=v-mean;
     rB.v.textContent='At '+T+' °C: '+v.toFixed(2)+' mg/L, '+Math.abs(d).toFixed(2)+(d>=0?' above':' below')+' the 24-hour mean';
     rC.v.textContent=CATS[cat][0]+': '+mean.toFixed(1)+' and '+min.toFixed(1)+' mg/L'+(min===3?' (the minimum is also AgriLife’s 3)':'');L.kick()}
-  c.addEventListener('click',e=>{if(!geo)return;const p=ptr(c,e),i=Math.floor((p.x-geo.l)/geo.bw);if(i>=0&&i<geo.n){sel=i;paint()}});
+  c.addEventListener('click',e=>{if(!geo)return;const p=ptr(c,e);let bi=0,bd=1e9;U8.O2.T.forEach((T,i)=>{const d=Math.abs(geo.X(T)-p.x);if(d<bd){bd=d;bi=i}});sel=bi;paint()});
   c.tabIndex=0;c.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){sel=Math.min(U8.O2.T.length-1,sel+1);paint();e.preventDefault()}if(e.key==='ArrowLeft'){sel=Math.max(0,sel-1);paint();e.preventDefault()}});
   paint();return{root}};
 
@@ -275,7 +280,7 @@ U2.pondSim=function(root,opts={}){const o=Object.assign({},root.dataset,opts);ro
   const ctl=el('div','ctl');const s=seg(['Two sunny days','Sunny, then cloudy'],i=>{cl=i;paint()},cl);s.setAttribute('aria-label','Choose the weather');ctl.append(grp('Weather',s));root.append(ctl);
   const{c}=shell(root,+o.aspect||.58,'A simulation, not data: dissolved oxygen in a warm pond from noon of day 1 to noon of day 3. Night hours are shaded. The oxygen rises through each sunny day toward the saturation line and falls all night, lowest around dawn. When day 2 is cloudy, it barely rises that day and falls lower before the next dawn, below 2 milligrams per liter.');
   const rD=ro('Low, day 2 morning',''),rA=ro('High, day 2 afternoon',''),rN=ro('Low, day 3 morning','');const rs=el('div','ros');rs.append(rD,rA,rN);root.append(rs);
-  root.append(el('p','simnote','A simulation from a stated model, not measured data. Each hour: photosynthesis adds oxygen in daylight (30% of it on a cloudy day), respiration by fish, algae and other life removes the same amount day and night, and mixing with the air pulls the water toward its saturation value at sea-level pressure. The water warms from 27 °C before dawn to 31 °C in the afternoon. The model is simplified: it never lets the oxygen rise above saturation. Lines at 3 and 2 mg/L are AgriLife’s levels for pond fish.'));
+  root.append(el('p','simnote','A simulation from a stated model, not measured data. Each hour: photosynthesis adds oxygen in daylight (30% of it on a cloudy day), respiration by fish, algae and other life removes the same amount day and night, and mixing with the air pulls the water toward its saturation value at sea-level pressure. The water warms from 27 °C before dawn to 31 °C in the afternoon. The model is simplified: it never lets the oxygen rise above saturation, though a real pond can on a sunny afternoon (USGS). Lines at 3 and 2 mg/L are AgriLife’s levels for pond fish.'));
   const L=loop(c,()=>{const{x,w,h}=fit(c);x.fillStyle=css('--sunk');x.fillRect(0,0,w,h);const fs=Math.max(10,Math.min(12.5,w/46));const M=pondModel(cl);
     const l=40,r=w-12,t=22,b=h-34,X=v=>l+(v-PM.from)/(PM.to-PM.from)*(r-l),Y=v=>b-v/9*(b-t);
     /* night: 8 p.m. to 6 a.m. */

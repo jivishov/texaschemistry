@@ -301,3 +301,41 @@ Key to the reference codes:
 - Solids: "a general trend of increasing solubility with temperature, although there are exceptions, as illustrated by the ionic compound cerium sulfate."
 
 **Not found:** a source for "a crystal left in a saturated solution changes shape while its mass holds steady". The claim is dropped from the lesson and the blueprint. Also not used: a source for bubbles on the sides of a pot below boiling; the lesson uses OpenStax's glass of chilled water instead.
+
+---
+
+## 11. Why gases dissolve less when warm, and still weather (added in the 8.3 content review)
+
+**Verdict: confirmed.** Read 2026-12-17.
+
+**CK-12, §16.4 "How Temperature Influences Solubility".** https://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Introductory_Chemistry_(CK-12)/16%3A_Solutions/16.04%3A_How_Temperature_Influences_Solubility
+- "The solubility of the majority of solid substances increases as the temperature increases. However, the effect is difficult to predict and varies widely from one solute to another."
+- "When a solvent with a gas dissolved in it is heated, the kinetic energy of both the solvent and solute increase. As the kinetic energy of the gaseous solute increases, its molecules have a greater tendency to escape the attraction of the solvent molecules and return to the gas phase."
+- CK-12 states the gas rule without a hedge; the lesson keeps OpenStax's "typically".
+
+**OpenStax Chemistry 2e, §11.3** (same page as item 10): for a gas, "solute-solvent interactions are the sole energetic factor affecting solubility."
+
+**R. Francis-Floyd, UF/IFAS FA27** (item 7's supporting source, on the Texas A&M fisheries site), section "Cloudy, Still Weather":
+- "During cloudy weather, the intensity of light reaching surface waters is greatly diminished, resulting in a marked decrease in oxygen production from photosynthesis."
+- "Oxygen transfer (from the atmosphere into the water) is minimal because there is little or no wind/wave action."
+- Sources of oxygen: "1) direct diffusion from the atmosphere; 2) wind and wave action; and 3) photosynthesis. Of these, photosynthesis by aquatic plants and phytoplankton is the most important."
+
+**UW wording at 58 °C, reread.** UW says the trihydrate "loses its water of hydration and begins to dissolve in that water" above 58 °C; it does not say "melts". Alp and Balköse's DSC calls the event at 58.55 °C "the fusion endotherm of sodium acetate trihydrate". The pages now give UW's wording when they cite UW, and say "breaks down" elsewhere.
+
+---
+
+## 12. Rules, saturation above 100%, and the heat of the hand warmer (added in the 8.3 content review)
+
+**30 TAC §307.3(71), Definitions** (Cornell LII copy, read 2026-12-17): "Surface water in the state--Lakes, bays, ponds,
+impounding reservoirs, springs, rivers, streams, creeks, estuaries, wetlands, marshes, inlets, canals ... natural or
+artificial". So the criteria's scope includes ponds. Which aquatic life use, and so which criteria, a particular private
+stock pond carries was not checked; the lesson uses the criteria as a benchmark and says so.
+
+**USGS TM 9-A6.2 (2020)**: "the percentage of DO saturation in water can be greater than 100 as a result of
+nonequilibrium conditions induced by photosynthesis and oxygen exchange with the atmosphere." The pond model is capped at
+saturation and its note now says a real pond can go higher.
+
+**UW lecture demonstration** (same page as item 3): "The heat of solution of sodium acetate trihydrate is 19.7 kJ/mole (an
+endothermic process). The crystallization is exothermic."
+
+**UF/IFAS FA27**: oxygen consumption rises with "death and decay of organic matter (i.e., plant or algae die-offs)".

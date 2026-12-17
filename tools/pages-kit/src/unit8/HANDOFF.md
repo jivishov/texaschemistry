@@ -526,6 +526,34 @@ wording). New kinds, and recurrences worth naming:
 97. **Every decide key the longest, again** (items 11, 32 and 60). The first draft had the key longest in all six files.
     *Prevent:* measure option lengths in the browser after each round; `qa/items.js` does not read a case file.
 
+### Found in the 8.3 content review (items 98 to 106)
+
+A later review of Lesson 8.3's science and teaching content alone (no mechanics) found these kinds:
+
+98. **A rule's scope stated without reading its definitions.** The pages said TCEQ's criteria are "set for rivers and
+    lakes", but 30 TAC §307.3 defines surface water to include ponds.
+    - *Prevent:* read a regulation's definitions section before saying what it covers.
+99. **A driving question that asks "why" answered with data only.** The lesson showed that oxygen dissolves less when warm
+    but never said why; CK-12 16.4 gives the particle reason.
+    - *Prevent:* for each "why" in the driving question and objectives, find the sentence that answers it with particles.
+100. **A model's simplification taught as nature.** The capped pond model and "even when fully saturated" implied that
+     saturation is a ceiling; USGS says ponds go above 100%.
+     - *Prevent:* every cap or clamp in a model gets a sentence saying what real systems do beyond it.
+101. **A point "for a solution" above the curve, with solid at the bottom.** The lesson also said undissolved solid is
+     not part of the solution. Plot the solute added; the liquid over solid sits at the curve.
+102. **A reading tolerance taught as a classification.** "Within ±2 g it is saturated" is how well a graph reads, not what
+     the solution is.
+     - *Prevent:* phrase a band as "the graph cannot tell", and name the test that decides (an added crystal).
+103. **A key that uses the shortcut the lesson forbids.** A cerium(III) sulfate key gave a mass from the simple difference,
+     though the salt crystallizes as a hydrate.
+     - *Prevent:* run every key through the lesson's own rules and exceptions.
+104. **A skill first asked for in "On your own".** Percent change appeared only in the last worked example.
+     - *Prevent:* each set's Watch or Finish it models every step its On your own needs.
+105. **A source credited with a word it did not use.** UW says the trihydrate "loses its water of hydration and begins to
+     dissolve"; the pages said UW gives it "begins to melt". A recurrence of item 68.
+106. **A quote used for a claim it does not make.** OpenStax's "sole energetic factor" explains why gases differ from one
+     another, not why they dissolve less when warm. Read the paragraph around every quote.
+
 Not fixed, needs a decision: a mission's number task is always labelled "Calculate · SEP 2(C)", also for curve readings.
 The label is hard-coded in `modules/js/missions.tpl.js`, which Units 1 to 7 use.
 

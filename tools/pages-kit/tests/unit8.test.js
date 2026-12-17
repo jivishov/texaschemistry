@@ -174,8 +174,8 @@ test('8.3 worked examples, items and missions: every printed number and wrong pa
   slips(11.45, [[22.9, 'per100'], [26.9, 'oneTemp'], [15.45, 'oneTemp']], {tol: 1});
   // set D: oxygen
   printed(U8.O2.mgL[7] - U8.TCEQ.exceptional[0], 0.95, '35 °C against 6.0');
-  printed(U8.O2.mgL[3] - U8.O2.mgL[6], 2.52, '15 to 30 °C');
-  slips(2.52, [[7.56, 'diff'], [10.08, 'diff']], {tol: 0.02});
+  printed((U8.O2.mgL[3] - U8.O2.mgL[6]) / U8.O2.mgL[3] * 100, 25.0, '15 to 30 °C, percent');
+  slips(25.0, [[2.52, 'pct'], [33.3, 'base']], {tol: 0.3}); assert.ok(S.judge(25, 25.0, {tol: 0.3}).ok);
   printed((U8.O2.mgL[4] - U8.O2.mgL[7]) / U8.O2.mgL[4] * 100, 23.5, 'percent drop');
   slips(23.5, [[30.8, 'base'], [2.14, 'pct']], {tol: 0.3});
   // items
@@ -192,7 +192,7 @@ test('8.3 worked examples, items and missions: every printed number and wrong pa
   assert.equal(S.place(C.NaNO3, 50, 114), 'on');
   printed(at(C.NaC2H3O2, 50) - at(C.NaC2H3O2, 20), 35.5, 's-3'); slips(35.5, [[82.1, 'diff'], [46.6, 'diff']], {tol: 0.3}); assert.ok((at(C.NaNO3, 50) * 0.1) > 1);
   printed(S.crystallize(C.KNO3, 70, 30), 92.5, 's-4'); slips(92.5, [[138.1, 'oneTemp'], [45.6, 'oneTemp']], {tol: 2});
-  printed(U8.o2(31), 7.43, 'O2 at 31 °C'); slips(4.03, [[7.43, 'diff'], [3.4, 'diff']], {tol: 0.05}); printed(U8.o2(26), 8.11, 'O2 at 26 °C');
+  printed(U8.o2(28), 7.83, 'O2 at 28 °C'); slips(4.43, [[7.83, 'diff'], [3.4, 'diff']], {tol: 0.05}); assert.ok(S.judge(4.4, 4.43, {tol: 0.05}).ok); printed(U8.o2(26), 8.11, 'O2 at 26 °C');
   slips(3, [[54.8, 'diff'], [51.8, 'diff']], {tol: 0.1});
   assert.equal(JSON.stringify(U8.HEATPACK.trace.map(p => p[1])), JSON.stringify([U8.HEATPACK.oneMinute, U8.HEATPACK.max, 53.3]));
 });
