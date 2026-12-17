@@ -25,8 +25,8 @@
 .sim .seg button{border:0;background:none;border-radius:9px;padding:0 13px;min-height:40px;min-width:44px;font:600 14.5px var(--display);color:var(--muted);white-space:nowrap;cursor:pointer}
 .sim .seg button:hover{color:var(--ink)}
 .sim .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.16)}
-/* a label with a formula (NH<sub>4</sub>NO<sub>3</sub>) is set as text, so its subscripts sit low and close */
-.sim .seg button:has(sub,sup){display:block;line-height:40px}
+/* a label with a formula (its digits in sub tags) is set as text, so its subscripts sit low and close */
+.sim .seg button:has(>sub,>sup){display:block;line-height:40px}
 .sim .ctl .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font:600 15px var(--display);white-space:nowrap}
 .sim .ctl .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .sim .ctl .btn.primary:hover{filter:brightness(1.08)}
