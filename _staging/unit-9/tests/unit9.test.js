@@ -149,7 +149,7 @@ ok(near(AM.Na+AM.H+AM.C+3*AM.O,84.01,0.005)&&near(2*AM.C+4*AM.H+2*AM.O,60.05,0.0
 ok(near(4.20/84.01,0.0500,0.00005)&&near(0.30*2*18.02,10.81,0.005),'9.5 p-2 0.0500 mol; p-4 10.8 g');
 ok(near(U9.TITRATION.unknownHCl*25.00/0.100,21.40,0.005)&&near(0.02150*0.100/0.02500,0.0860,0.00005),'9.5 t-1 21.40 mL; 21.50 mL gives 0.0860 M');
 ok(near(0.01500*0.0500*2/0.02500,0.0600,1e-6)&&near(0.01660*0.500/0.01000,0.830,1e-6)&&near(0.830*60.05/10,4.98,0.005)&&near(0.0083/0.100*1000,83.0,0.05),'9.5 t-2 0.0600 M; t-3 0.830 M, 4.98 g per 100 mL, 83.0 mL at 0.100 M');
-ok(near(0.02200*0.100/0.02500,0.0880,1e-6)&&near(0.0500*7.2e-3,3.6e-4,1e-9)&&near(0.15*2,0.30,1e-9),'9.5 t-4 0.0880 M; n-2 ionized-only slip 3.6e-4 mol; p-3 0.30 mol NH3');
+ok(near(0.01900*0.100/0.02500,0.0760,1e-6)&&near(0.01840*0.100/0.02500,0.0736,1e-6)&&near(0.02500*0.100/0.01900,0.1316,5e-5)&&near(0.0500*7.2e-3,3.6e-4,1e-9)&&near(0.15*2,0.30,1e-9),'9.5 t-4 0.0760 M, 0.0736 M at the equivalence point; n-2 ionized-only slip 3.6e-4 mol; p-3 0.30 mol NH3');
 /* 9.4 missions at 0.050 M */
 ok(near(pHw(1.8e-5,0.050),3.03,0.005)&&near(14+Math.log10(U9.weakX(1.8e-5,0.050)),10.97,0.005)&&near(0.050/9.4e-4,53.2,0.05)&&near(14+Math.log10(0.050),12.70,0.005),'9.4 m-1, m-3: 0.050 M acetic acid pH 3.03, NH3 pH 10.97, ratio 53.2, NaOH pH 12.70');
 
@@ -181,7 +181,15 @@ ok(near(pHw(1.8e-5,0.050),3.03,0.005)&&near(14+Math.log10(U9.weakX(1.8e-5,0.050)
   {const m={console,Math};m.window=m;m.U2={U9:Object.assign({},U9,{missions(){},mountSims(){}})};vm.createContext(m);vm.runInContext(fs.readFileSync(path.join(SRC,'lessons','95','missions.js'),'utf8'),m);
     const c=m.MISSIONS.tit.cases.find(x=>x.id==='t-1');ok(c&&/data-sim="titrate" data-start="unk"/.test(c.ev),'9.5 t-1 mounts the titration model on the unknown');
     if(c){const seen=text([c.title,c.ctx,c.ev,c.num.p,c.pick.q,...c.pick.opts.map(o=>o[1]),c.pick.why,c.pick.no,c.q,...c.opts.map(o=>o[0]),...c.opts.map(o=>o[2])].join(' | '));
-      for(const n of ['0.0856','0.0860','0.086','21.40','21.4','21.50','21.5','42.8'])ok(!has(seen,n),`9.5 t-1 does not state ${n} outside its own answer's feedback`)}}
+      for(const n of ['0.0856','0.0860','0.086','21.40','21.4','21.50','21.5','42.8'])ok(!has(seen,n),`9.5 t-1 does not state ${n} outside its own answer's feedback`)}
+    /* no other case of the tab states the unknown of t-1 (cases open in any order), and t-3 and 9.3 h-2 do not show their
+       number answer's digits in what is on screen before the answer */
+    const pre=c=>text([c.title,c.ctx,c.ev,c.num.p,c.pick.q||'',...c.pick.opts.map(o=>o[1]),c.q,...c.opts.map(o=>o[0])].join(' | '));
+    const all=c=>text(JSON.stringify(c));
+    for(const k of m.MISSIONS.tit.cases.filter(x=>x.id!=='t-1'))for(const n of ['0.0856','0.0860','21.40','21.50'])ok(!has(all(k),n),`9.5 ${k.id} does not state ${n}, the unknown of t-1`);
+    const t3=m.MISSIONS.tit.cases.find(x=>x.id==='t-3');for(const n of ['0.83','83'])ok(t3&&!has(pre(t3),n),`9.5 t-3 does not show ${n} before its answer`);
+    const m3={console,Math};m3.window=m3;m3.U2={U9:Object.assign({},U9,{missions(){},mountSims(){}})};vm.createContext(m3);vm.runInContext(fs.readFileSync(path.join(SRC,'lessons','93','missions.js'),'utf8'),m3);
+    const h2=Object.values(m3.MISSIONS).flatMap(t=>t.cases||[]).find(x=>x&&x.id==='h-2');for(const n of ['2.10','2.1'])ok(h2&&!has(pre(h2),n),`9.3 h-2 does not show ${n} before its answer`)}
   ok(/const hidden=\(\)=>!!SAMP\[ks\]\.unk&&!seen/.test(fs.readFileSync(path.join(SRC,'lessons','95','sims.js'),'utf8')),'the titration model keeps the unknown\'s pH hidden until its end point')}
 
 /* ---------- 5. no em dash anywhere in the staged folder ---------- */

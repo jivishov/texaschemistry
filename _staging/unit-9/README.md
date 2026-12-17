@@ -22,7 +22,7 @@ Status: staged and reviewed, 2026-12-15. Item banks and missions added and revie
 | `src/lessons/9N/lesson.json` | Kit recipes for the reading and missions pages. |
 | `src/lessons/9N/sims.js` | Nine simulations (below). |
 | `preview/index.html` | All nine simulations on one page, light and dark. Open it directly in a browser. `preview/kit/` is a copy of three Unit 8 kit files so the preview runs alone. |
-| `tests/unit9.test.js` | 2,604 data checks, including every item and mission case. Run from the repo root: `node _staging/unit-9/tests/unit9.test.js` |
+| `tests/unit9.test.js` | 2,620 data checks, including every item and mission case. Run from the repo root: `node _staging/unit-9/tests/unit9.test.js` |
 | `tests/defects.js` | Browser check of the built pages for the four defects fixed on 2026-12-16 (below): `node _staging/unit-9/tests/defects.js OUTDIR` on a folder that `tools/preview.sh` wrote (needs Playwright). `preview.sh --qa` runs it. |
 | `tests/shots.js` | Screenshots of every simulation at 1300 px and 400 px, light and dark: `node _staging/unit-9/tests/shots.js OUTDIR --act` (needs Playwright). |
 
@@ -40,7 +40,7 @@ The lesson order is a choice, not fixed by the TEKS (see open issues).
 
 ## Checks run
 
-- Data test: 2,604 of 2,604 pass (arithmetic against sources, acid names, all 35 neutralization equations balanced, glossary coverage, answer boxes, slip kinds, item ids, copied glossary entries, no em dash; for items and missions: one key listed first, objectives and TEKS, each reading item's section matches its slot, every slip value outside the tolerance and finding its own message, models defined and mounted; no worked example's hint holds its answer, no model calls the kit's plain `r.hold`, and titration case t-1 does not show its answer or its end point volume).
+- Data test: 2,620 of 2,620 pass (arithmetic against sources, acid names, all 35 neutralization equations balanced, glossary coverage, answer boxes, slip kinds, item ids, copied glossary entries, no em dash; for items and missions: one key listed first, objectives and TEKS, each reading item's section matches its slot, every slip value outside the tolerance and finding its own message, models defined and mounted; no worked example's hint holds its answer, no model calls the kit's plain `r.hold`, and titration case t-1 does not show its answer or its end point volume, and no other case of its tab states them).
 - `tools/preview.sh --qa` (2026-12-16): all ten pages build and pass the kit's page check; slips fire on every reading and missions page; clue check: in no lesson is the key the longest option by more than 1.3x, and pick answers are spread over the buttons. In a headless browser, the two models in the 9.5 missions mount in light and dark with no script errors. `tests/defects.js`: 43 of 43.
 - Trial build with the Unit 8 kit (in a scratch worktree, with stub items and missions files): 10 pages written. In a headless browser, all 34 checkable worked examples accept the right answer and show a message for a wrong one, every glossary term resolves, and all nine simulations mount.
 - Screenshots of all nine simulations at both widths and in both themes looked correct after the last fixes.
@@ -63,11 +63,14 @@ Four defects were found while the pages were rebuilt in a new UI. All four are f
 3. **The titration model gave away the unknown** (9.5, reading and missions). With "HCl, unknown" in the flask, the pH readout, the plotted points and the calculated curve stay hidden until base has gone in and the indicator has changed color. The reveal lasts until Start over or another flask. Mission case t-1 no longer prints its end point volume in a distractor, or the answer in the feedback of its last question.
 4. **Readouts lost subscripts after a resize** (9.1 protonPass, 9.2 acidNamer, 9.5 saltMaker). The kit's `r.hold` measures and restores plain text. Every model now calls `U9.hold(r, texts)`, which uses the kit's `U2.holdHtml` (it keeps the markup) and falls back to `r.hold` in the standalone preview, where no markup module runs.
 
-Found on the way and left for the teacher to decide:
+Three give-aways in mission cases, found on the way and fixed on 2026-12-17 (Emil's decision):
 
-- 9.5 case t-4 ("Past the end point") names the equivalence point, 21.40 mL, and "the true 0.0856 M" of case t-1. The cases of a tab can be opened in any order, so a student who opens t-4 first reads the answer to t-1. A fix would give t-4 its own acid sample.
-- 9.3 case h-2: the last question, "Why is the pH reported as 2.10 and not 2.1?", is on screen with the number box and states its answer.
-- 9.5 case t-3: a distractor of the pick question, "No: about 0.83 g per 100 mL", shows the digits of the number answer.
+- 9.5 case t-4 ("Past the end point") named the equivalence point and the concentration of the unknown of case t-1, and the cases of a tab open in any order. It now has its own acid sample: 19.00 mL recorded, 18.40 mL at the equivalence point, 0.0760 M against 0.0736 M.
+- 9.3 case h-2: the last question stated the pH that the number box asks for. It now asks how many decimal places the pH should have, and why.
+- 9.5 case t-3: a distractor and the key of the last question showed the digits of the number answer (0.83, 83 mL). Both are reworded.
+
+Found on the way and not fixed:
+
 - Unit 8 has the readout defect of item 4 in six readouts (8.1 dissolveCompare and likeSort, 8.2 condBench, condLog and ionDrift, 8.3 curveChart). `node tools/pages-kit/qa/holds.js unit8` lists them. The published `unit1/reading-1-5.html` has it in the slope readouts of `massPlot` ("g/cm3" after a resize, once the line is drawn).
 
 ## Open issues for Phase 2 or the teacher
