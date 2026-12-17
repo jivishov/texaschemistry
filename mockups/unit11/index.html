@@ -47,7 +47,8 @@ svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;strok
 .logo .star{fill:var(--star);stroke:var(--star)}
 .brand b{font:600 15px/1.15 var(--display);display:block;white-space:nowrap}
 .brand span{font:500 12.5px/1.2 var(--display);color:var(--muted);white-space:nowrap}
-.tabs{margin:0 auto;display:flex;gap:2px;padding:3px;background:var(--sunk);border-radius:999px}
+.parts{margin:0 auto;display:flex;align-items:center;gap:8px;min-width:0}
+.tabs{display:flex;gap:2px;padding:3px;background:var(--sunk);border-radius:999px}
 .tabs button{border:0;background:none;min-height:40px;padding:0 16px;border-radius:999px;font:600 14px var(--display);color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}
 .tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .tabs small{font:500 11px var(--mono);color:var(--muted)}
@@ -117,7 +118,7 @@ body:not(.is-read) .pop .ro{display:none}
 .sim{container-type:inline-size;display:flex;flex-direction:column;overflow:hidden}
 .sim-top{display:flex;gap:10px;align-items:flex-start;padding:14px 16px 0}
 .sim-top>div{flex:1;min-width:0}
-.sim-top .do{margin:3px 0 0;font:600 15.5px/1.4 var(--display);color:var(--warm)}
+.sim-top .do{margin:2px 0 0;font:500 15px/1.45 var(--display);color:var(--ink);text-wrap:pretty}
 .sim-top h3{font-size:17px}
 .sim-top .eqs{font:500 15px var(--mono);margin:4px 0 0}
 .simnote{margin:8px 16px 0;padding:10px 12px;border-radius:10px;background:var(--sunk);font:500 13.5px/1.5 var(--display);color:var(--muted)}
@@ -398,6 +399,7 @@ body:not(.is-read) .pop .ro{display:none}
   .bar{padding:0 12px;gap:8px}
   .brand span{display:none}
   .tabs{overflow-x:auto}
+  .parts{margin:0}
   .tools{margin-left:auto}
   .ib span{display:none}
   .wrap{padding:12px 16px 60px}
@@ -595,7 +597,7 @@ body:not(.is-read) .pop .ro{display:none}
   .tabs button{font-size:15.5px;min-height:44px;padding:0 20px}
   .read-rail{font-size:15px}
   .rd span{font-size:12px}.rd b{font-size:21px}
-  .sim-top .do{font-size:17.5px}.say{font-size:16px}.keyrow{font-size:13.5px}
+  .sim-top .do{font-size:16.5px}.say{font-size:16px}.keyrow{font-size:13.5px}
   .hud{font-size:23px}.dlab{font-size:17px}
   .file b{font-size:21px}.file p{font-size:16px}
   .mhead h1{font-size:28px}
@@ -627,7 +629,8 @@ body:not(.is-read) .pop .ro{display:none}
 
 /* ---------- model card: the prompt on top, then the kit's simulation, restyled ---------- */
 .model{display:flex;flex-direction:column;overflow:hidden;margin:20px 0}
-.model .sim-top{padding:14px 16px 2px}
+.model .sim-top{padding:12px 16px 0}
+.read .model [data-sim].sim{margin:0}
 .model{container-type:inline-size}
 [data-sim].sim{container-type:normal;display:flex;flex-direction:column;gap:0;overflow:visible;padding:0 0 16px}
 [data-sim] [hidden]{display:none!important}
@@ -635,16 +638,25 @@ body:not(.is-read) .pop .ro{display:none}
 .sim .ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 16px 0;margin:0}
 .sim .grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-width:0}
 .sim .ctl .lab,.sim .grp>.lab{font:600 13px var(--display);letter-spacing:.02em;text-transform:none;color:var(--muted)}
-.sim .seg{display:inline-flex;flex-wrap:wrap;padding:3px;gap:2px;background:var(--sunk);border:0;border-radius:12px;overflow:visible;max-width:100%}
+.sim .seg{display:inline-flex;flex-wrap:wrap;padding:2px;gap:2px;background:var(--sunk);border:0;border-radius:12px;overflow:visible;max-width:100%}
 .sim .seg button{border:0;background:none;border-radius:9px;padding:0 13px;min-height:40px;min-width:44px;font:600 14.5px var(--display);color:var(--muted);white-space:nowrap;cursor:pointer}
 .sim .seg button:hover{color:var(--ink)}
 .sim .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.16)}
 /* a label with a formula (its digits in sub tags) is set as text, so its subscripts sit low and close */
 .sim .seg button:has(>sub,>sup){display:block;line-height:40px}
-.sim .ctl .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font:600 15px var(--display);white-space:nowrap}
+.sim .ctl .btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font:600 15px var(--display);white-space:nowrap}
 .sim .ctl .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .sim .ctl .btn.primary:hover{filter:brightness(1.08)}
 .sim .ctl .btn[aria-pressed=true]{background:var(--pick);border-color:var(--accent)}
+/* one row height for every control: a button, a select and a set of choices (2 px frame around 40 px choices) are 44 px
+   tall (48 px on touch screens), so their centres and their text sit on one line */
+.sim .ctl .btn,.sim .grp .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+/* Play, Pause and Reset are square icon buttons (adapter.js); two of them side by side make one pair */
+.sim .btn.icb{width:44px;min-width:44px;padding:0;flex:none}
+.sim .btn.icb svg.ic{width:20px;height:20px;stroke-width:2.3}
+.sim .btn.icb svg.icf{fill:currentColor;stroke:none}
+.sim .ctl>.btn.icb+.btn.icb{margin-left:-10px}
+.sim .grp>.btn.icb+.btn.icb{margin-left:-2px}
 .sim select{appearance:none;-webkit-appearance:none;min-height:44px;max-width:100%;padding:0 38px 0 14px;border:1px solid var(--line2);border-radius:12px;color:var(--ink);font:600 15px var(--display);
   background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f605b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px}
 [data-theme=dark] .sim select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239db0a9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
@@ -680,7 +692,7 @@ body:not(.is-read) .pop .ro{display:none}
 .casecard [data-sim]{margin:14px -22px 0;border-top:1px solid var(--line);padding-top:4px}
 .casecard:has([data-sim]){position:static}
 @media(min-width:941px){.work:has(.casecard [data-sim])>div:last-child{position:sticky;top:calc(var(--bar) + 12px)}}
-@media (pointer:coarse){.sim .seg button{min-height:44px}.sim .ctl .btn,.sim select{min-height:48px}}
+@media (pointer:coarse){.sim .seg button{min-height:44px}.sim .ctl .btn,.sim select{min-height:48px}.sim .btn.icb{width:48px;min-width:48px}}
 
 /* ---------- content classes of the kit's pages ---------- */
 .keybox{padding:14px 18px;margin:0 0 1em;border-left:4px solid var(--warm);border-radius:6px var(--r) var(--r) 6px}
@@ -733,18 +745,39 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .fin p.finnote{margin:12px auto 0;max-width:52ch;color:var(--ink);font-weight:600}
 .nextline .kick{margin-right:6px}
 
+/* ---------- the lesson's top bar: Slides beside the Read and Missions tabs ---------- */
+/* a link out to the lesson's deck, as tall as the tabs; with no deck it shows the unavailable state of the unit pages */
+.slides{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);
+  font:600 14px var(--display);color:var(--ink);text-decoration:none;white-space:nowrap;flex:none}
+.slides svg.ic{width:17px;height:17px;stroke-width:2}
+.slides[href]:hover{border-color:var(--accent);color:var(--accent)}
+.slides:not([href]){color:var(--muted);border-style:dashed;cursor:not-allowed;opacity:.7}
+@media (pointer:coarse){.slides{min-height:50px}}
+@media (min-width:1900px){.slides{font-size:15.5px;min-height:50px;padding:0 20px}}
+
 /* ---------- unit page ---------- */
 .unitpage{max-width:1040px;margin:0 auto;padding:36px 22px 80px}
 .unitpage h1{font-size:clamp(34px,5vw,50px);margin:6px 0 10px}
 .unitpage .lead{font-size:19px;max-width:44em;color:var(--muted)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:26px}
-.lcard{display:flex;flex-direction:column;gap:8px;padding:18px 20px;text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s}
-.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.lcard{display:flex;flex-direction:column;gap:8px;padding:18px 20px;color:inherit}
+a.lcard{text-decoration:none;transition:transform .12s,box-shadow .12s}
+a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
 .lcard .no{font:600 13px var(--mono);color:var(--accent)}
 .lcard h2{font-size:21px}
 .lcard p{margin:0;font:500 14.5px/1.45 var(--display);color:var(--muted)}
 .lcard .cnt{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 13.5px var(--display);color:var(--muted);margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
 .lcard.off{opacity:.7;border-style:dashed;box-shadow:none}
+/* a lesson's three ways in, as on the unit pages of Units 1 to 8: Reading (the main one), Slides, Missions */
+.lcard .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px}
+.lcard .links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);
+  color:var(--accent);font:700 14.5px var(--display);text-decoration:none}
+.lcard .links a:first-child{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lcard .links a[href]:hover{border-color:var(--accent)}
+.lcard .links a[href]:first-child:hover{filter:brightness(1.08)}
+.lcard .links a:not([href]){color:var(--muted);border-style:dashed;cursor:not-allowed;opacity:.7}
+.lcard p.soon{margin-top:auto;padding-top:10px;font-size:13.5px}
+@media (pointer:coarse){.lcard .links a{min-height:44px}}
 
 /* Unit 11's own classes in the new lesson UI. common.js puts the unit's base styles (.isn, .u11eq, .u11key, .u11tbl,
    .u11wrap) at the top of the page; these rules come after them and fit them to the model cards and the reading. */
@@ -810,35 +843,25 @@ article .u11eq{margin:0 0 1em;padding:10px 16px;border-radius:var(--r);backgroun
   <h1>Nuclear Chemistry</h1>
   <p class="lead">4 lessons. Each one has a reading with models and worked examples, then missions with one case and one task on screen at a time.</p>
   <div class="lgrid">
-    <a class="card lcard" href="lesson-11-1.html" data-lesson="u11-1" data-secs="10" data-cases="12">
-      <span class="no">Lesson 11.1</span><h2>The nucleus and its stability</h2><p>Iodine-127 and iodine-131 differ by four neutrons. Why does one nucleus last indefinitely while the other falls apart within days?</p>
-      <span class="cnt"><span>10 sections</span><span>4 models</span><span>12 worked examples</span><span>12 checks</span><span>3 missions, 12 cases</span></span>
-      <span class="fine prog2"></span></a>
-    <a class="card lcard" href="lesson-11-2.html" data-lesson="u11-2" data-secs="10" data-cases="12">
-      <span class="no">Lesson 11.2</span><h2>Alpha, beta and gamma decay</h2><p>A radioactive nucleus can send out three kinds of radiation. What is each one, and how does each change the nucleus that sends it out?</p>
-      <span class="cnt"><span>10 sections</span><span>4 models</span><span>12 worked examples</span><span>12 checks</span><span>3 missions, 12 cases</span></span>
-      <span class="fine prog2"></span></a>
-    <a class="card lcard" href="lesson-11-3.html" data-lesson="u11-3" data-secs="9" data-cases="12">
-      <span class="no">Lesson 11.3</span><h2>Half-life, imaging and therapy</h2><p>A dose for a bone scan loses half of itself in about 6 hours. How do we predict how much is left at any time, and how do doctors choose isotopes for pictures and for treatment?</p>
-      <span class="cnt"><span>9 sections</span><span>3 models</span><span>12 worked examples</span><span>12 checks</span><span>3 missions, 12 cases</span></span>
-      <span class="fine prog2"></span></a>
-    <a class="card lcard" href="lesson-11-4.html" data-lesson="u11-4" data-secs="9" data-cases="12">
-      <span class="no">Lesson 11.4</span><h2>Fission, fusion and power</h2><p>How can both splitting heavy nuclei and joining light ones release energy, and how does Texas use each?</p>
-      <span class="cnt"><span>9 sections</span><span>4 models</span><span>11 worked examples</span><span>12 checks</span><span>3 missions, 12 cases</span></span>
-      <span class="fine prog2"></span></a>
+    <div class="card lcard" data-secs="10" data-cases="12">
+      <span class="no">Lesson 11.1</span><h2 id="t-11-1">The nucleus and its stability</h2><p>Iodine-127 and iodine-131 differ by four neutrons. Why does one nucleus last indefinitely while the other falls apart within days?</p>
+      <span class="links" role="group" aria-labelledby="t-11-1"><a href="lesson-11-1.html#read">Reading</a><a aria-disabled="true" title="Slides unavailable">Slides</a><a href="lesson-11-1.html#mission">Missions</a></span></div>
+    <div class="card lcard" data-secs="10" data-cases="12">
+      <span class="no">Lesson 11.2</span><h2 id="t-11-2">Alpha, beta and gamma decay</h2><p>A radioactive nucleus can send out three kinds of radiation. What is each one, and how does each change the nucleus that sends it out?</p>
+      <span class="links" role="group" aria-labelledby="t-11-2"><a href="lesson-11-2.html#read">Reading</a><a aria-disabled="true" title="Slides unavailable">Slides</a><a href="lesson-11-2.html#mission">Missions</a></span></div>
+    <div class="card lcard" data-secs="9" data-cases="12">
+      <span class="no">Lesson 11.3</span><h2 id="t-11-3">Half-life, imaging and therapy</h2><p>A dose for a bone scan loses half of itself in about 6 hours. How do we predict how much is left at any time, and how do doctors choose isotopes for pictures and for treatment?</p>
+      <span class="links" role="group" aria-labelledby="t-11-3"><a href="lesson-11-3.html#read">Reading</a><a aria-disabled="true" title="Slides unavailable">Slides</a><a href="lesson-11-3.html#mission">Missions</a></span></div>
+    <div class="card lcard" data-secs="9" data-cases="12">
+      <span class="no">Lesson 11.4</span><h2 id="t-11-4">Fission, fusion and power</h2><p>How can both splitting heavy nuclei and joining light ones release energy, and how does Texas use each?</p>
+      <span class="links" role="group" aria-labelledby="t-11-4"><a href="lesson-11-4.html#read">Reading</a><a aria-disabled="true" title="Slides unavailable">Slides</a><a href="lesson-11-4.html#mission">Missions</a></span></div>
     <div class="card lcard off"><span class="no">Case file</span><h2>Isotopes for a Texas hospital</h2><p>Can one shipment a week keep the scans and treatments on schedule?</p>
-      <span class="cnt"><span>Not staged yet. Planned for the unit's second phase.</span></span></div>
+      <p class="soon">Not staged yet. Planned for the unit's second phase.</p></div>
 
   </div>
 </main>
 <script>
-(()=>{const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const t=get('ui2:pref:theme');if(t)document.documentElement.dataset.theme=t;
-document.querySelectorAll('[data-lesson]').forEach(c=>{const id=c.dataset.lesson,p='ui2:'+id+':';let cases=0;
-  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(p+'mc:')){const s=get(k);if(s&&s.st&&s.st.every(x=>x.done))cases++}}}catch(e){}
-  const seen=(get(p+'seen')||[]).length,el=c.querySelector('.prog2');
-  if(seen||cases)el.textContent='Your progress: '+seen+' of '+c.dataset.secs+' sections read, '+cases+' of '+c.dataset.cases+' cases solved';});
-})();
+(()=>{try{const t=JSON.parse(localStorage.getItem('ui2:pref:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}})();
 </script>
 </body>
 </html>
