@@ -170,3 +170,23 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 - New review tools: `leaks.js` (answers shown by models, first sort for decision D5), `labels.js` (canvas label sizes,
   published against new), `shots.js` (screenshots of every part of a page).
 - Not verified: real devices, Safari, Firefox, printing; touch and drag in the activities (only mouse events are driven).
+
+## B1. Pilot: lesson 7.5 in preview
+
+- `mockups/unit7/lesson-7-5.html` (1,075,120 bytes), built by `build.sh 7` from the published pages at HEAD.
+- Audit: 527 text blocks, 0 missing; 18 answer sets, 8 mission keys; 1 drawing as written; 15 code files word for word
+  (missions.js `adfb57394999`, the launch activity's code).
+- Comparison with the published pages: 0 differences (59 worked-example inputs, 36 check options, 54 number-task inputs,
+  24 pick and 24 Decide options, the launch activity over 10 steps).
+- `check.js` at 768 x 1024, 1024 x 768, 1180 x 820, 1366 x 657, 1920 x 950 and 2560 x 1300, light and dark: 12 of 12 pass;
+  no overflow, no tap target under 40 px. Frames: all three ways. Saved work: 8 of 8.
+- Canvas labels: at every size two models draw subscript digits under 11 px (`stoichSim` 9.8 px, `vdwSim` 9.1 px), the same
+  size as on the published page. Every other label is 13 px or more.
+- Side by side with the mock: same reading frame, rail, opener and models. Differences: the mock's case file tab (D7: one
+  page per unit instead); the mock's rendered photos (D10: drawings kept, marked pending); the mock's redesigned launch
+  mission (the new page runs the activity's own code). To come closer without touching that code, Unit 7's task-list
+  activities now show the tasks solved and the next one only (`units/7/unit.css`), as the mock does.
+- Answers shown by models (D5): `units/7/answers-shown.md`. 7.5: 5 matches, read as 4 give-aways and 1 coincidence: the
+  reading's ideal-gas calculator opens on the launch values (1767 L, 74.74 mol: launch tasks 1 and 2), and the reading's
+  balloon model, not locked as the mission's is, shows the volume factor and the width at 15 km (tasks 3 and 4).
+- Decided in the teacher's place: activities with a list of tasks show one task at a time by a style rule only.
