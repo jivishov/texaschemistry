@@ -65,13 +65,28 @@ The check is driven by the page's own data. It answers every worked example, che
 compares the message on screen with the lesson's text, then answers right. It presses every control of every model, and
 measures width overflow and tap targets on every screen. It checks that Play, Pause and Reset show the icon of the model's
 own word, with that word as their name and tooltip, at 40 px or more, and that every other button of a model has a name.
-It checks the top bar: the Read and Missions tabs, and Slides, each with its icon. An activity must draw, its model
-controls respond, a stray answer in each answer box must get a message, and where its own code names its answers they are
-entered in order (a solved activity must mark its mission done). A task its known answer does not solve, because the
-model must be set or read first, ends that run; the tasks after it are not entered. A box missing after every earlier
-task was solved is a failure. Models in a case's evidence are pressed too, whether the page
-mounts them or the lesson's own code does. A model with no control at all is reported as static. A checkbox inside its
-label is measured by its label. Exit code 1 on any failure.
+It checks the top bar: the Read and Missions tabs, and Slides, each with its icon. Wherever a model or an activity has
+a Play, Pause, Reset or Start over button (reading, case evidence, activities), it must be the icon with its word as
+name and tooltip, never the word as text. Models in a case's evidence are pressed too, whether the page mounts them or the
+lesson's own code does. A model with no control at all is reported as static. A checkbox inside its label is measured by
+its label. Exit code 1 on any failure.
+
+An activity must draw, its model controls respond and a stray answer in each answer box get a message; then it is worked
+to its end as a student would, and must report all of its total done and mark its mission done:
+
+- A unit's driver for it, `units/<N>/drive.js` (`window.UI2DRIVE[tab]`), loaded into the page by check.js only: either
+  a function that works the whole activity with the activity's own controls (7.1's postulate sorter, 6.1 and 6.2's
+  balancing bench, 6.3's sorter), asserting each step, or `{ prep }`, which readies the model for each task of a task list
+  (7.3 records the syringe readings a task needs, 7.4 the baths, 7.6 sets the temperature and the water levels).
+- A task list named by the unit's settings (`UI2ACT.tasks`, its `unit.js`) is answered from the activity's own data (its
+  tasks' answers). Each task must appear once the one before is solved and be accepted; the first is sent with Enter,
+  which must reach the task's own Check; a solved task must fold once the next is solved and open again from its title.
+- The case files' briefing and recommendation (Units 6 to 8, one shape) use `UI2CASE` in check.js: the briefing's button to
+  the first evidence file; Check my plan empty (it must say what is missing), then the claim, evidence and limits that
+  the case's own check accepts, named in the unit's `drive.js`. After the reload the recommendation must show the same
+  choices again (`kept`).
+- A unit with no driver and no settings: where the activity's code names its tasks' answers, the j-th box is answered
+  with the j-th answer until one is not accepted.
 
 ## Feedback comparison
 
@@ -104,7 +119,9 @@ text (Unicode subscripts such as CaCl₂ read as the page's sub elements).
     node mockups/ui2/frames.js                                   # every lesson page, unit page, the hub and the 7.5 mock
     node mockups/ui2/frames.js mockups/unit10/lesson-10-1.html   # some pages
 
-Runs at the end of every build, on that unit's pages. Each page is loaded three ways: from disk; as an iframe's `srcdoc`
+Runs at the end of every build, on that unit's pages. The kind of page comes from the page itself (a case file page, a
+unit page with lesson tiles, the hub with unit cards, else a lesson), so a page built into any folder is checked as what it
+is. Each page is loaded three ways: from disk; as an iframe's `srcdoc`
 in a page from `https://www.claudeusercontent.com`, which is how the Claude app's file preview shows it; and the same with
 `sandbox="allow-scripts"`. Any script error fails it. A lesson page is switched to Missions and back with its tabs, and
 to Missions with a `#mission` link in its text, and must show that part at its top each time. A unit page's tiles must
@@ -200,7 +217,10 @@ for buttons, choices and selects, so they line up. The model's header is its lab
 text. Play, Pause and Reset (and "Start over", the same action in Units 9 and 11) are icon buttons, 44 px square, with
 the model's own word as name and tooltip; `adapter.js` does this once for every button a model makes with `U2.btn`, and
 `app.js` runs it over each model after mounting. A model that switches Play to Pause by setting the button's text gets
-the Pause icon. Other buttons (Next step, +1.00 mL, One half-life) keep their text.
+the Pause icon. Other buttons (Next step, +1.00 mL, One half-life) keep their text. A button that holds both of its words
+and shows one (Unit 7's gas boxes, Play and Pause in `.gbrp`) shows the icon of the word it shows. The same runs over
+models in a case's evidence and in an activity as they are drawn. A slider's group is one row, its label, the slider and
+its value, wherever the model sits (the reading, a case's evidence, an activity); two groups share a row where both fit.
 
 ## How content moves
 
@@ -233,6 +253,19 @@ loads the lesson's item bank and missions data word for word and mounts the acti
 kit's api (`store`, `reveal`, `done(n)`, `next()`). The activity's stylesheets are scoped to the host and the lesson UI's
 class rules are fenced out of it (`cssscope.py`); `act.css` gives its controls the lesson UI's look and 44 px rows.
 
+The host adds, without touching the activity's code or text (only classes, attributes and generated text):
+
+- Enter in an answer box presses that task's own Check button, as Enter submits a standard case.
+- Play, Pause, Reset and Start over as icons on models the activity draws, whenever it draws them.
+- With a unit's settings (`window.UI2ACT` in `units/<N>/unit.js`; Unit 7 names its task lists and its cards' two
+  columns): a solved task folds to its title line, with the student's answer and a check mark, and opens again when its
+  title is pressed; the task solved last stays open with its explanation; a task that appears is brought into view.
+  Side by side, the model column stays in view under the top bar beside the task list, and scrolls in its own frame where
+  it is taller than the window (7.3's syringe with its readings tables at 1366 x 657 and 1024 x 768). In one column
+  (900 px and narrower) the activity's own order holds: text, model, tasks.
+- Unit 7's task rows read like the standard cases (`units/7/unit.css`): a 54 px box without spin arrows, the filled Check,
+  the same feedback block.
+
 ### Case file page
 
 One page per unit, `casefile.html` (decision D7): the case file's three parts (Briefing, Evidence files,
@@ -256,4 +289,5 @@ blueprint next to its pages (`"copy"`). Slides are linked exactly where the live
 Anything that belongs to one unit goes in `units/<N>/`, so two units can be worked on at once without touching the same
 lines. `blocks.py` defines `block(lesson, nodes, i, sid, depth)`, asked only about a reading block the shared converter
 does not know; it returns `(html, nodes_used)` or `None`. The code a page loads follows the lesson's own recipe
-(`lesson.json`): kit modules, the unit's files and the lesson's simulations, in that order.
+(`lesson.json`): kit modules, the unit's files and the lesson's simulations, in that order. `unit.js`, if there is one,
+comes after them and before the page's own code; `drive.js` is check.js's alone (it never goes into a page).

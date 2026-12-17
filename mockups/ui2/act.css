@@ -5,7 +5,7 @@
 .acthost .btn:hover{border-color:var(--accent)}
 .acthost .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .acthost .btn[aria-pressed=true]{background:var(--pick);border-color:var(--accent)}
-.acthost input[type=number],.acthost input[type=text],.acthost select{min-height:44px;border-radius:10px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);padding:0 12px;font:500 16px var(--mono)}
+.acthost input[type=number],.acthost input[type=text],.acthost select{min-height:44px;border-radius:10px;border:1.5px solid var(--line2);background-color:var(--surface);color:var(--ink);padding:0 12px;font:500 16px var(--mono)}
 .acthost select{font-family:var(--display);font-weight:600;font-size:15px}
 .acthost input:focus-visible,.acthost select:focus-visible,.acthost .btn:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 @media (pointer:coarse){.acthost .btn,.acthost input[type=number],.acthost input[type=text],.acthost select{min-height:48px}}
@@ -36,3 +36,14 @@
 .acthost input[type=checkbox],.acthost input[type=radio]{width:22px;height:22px;margin:0 8px 0 0;accent-color:var(--accent);flex:none;vertical-align:middle}
 .acthost label:has(>input[type=checkbox]),.acthost label:has(>input[type=radio]){display:flex;align-items:center;min-height:44px;cursor:pointer}
 .acthost summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}
+/* the host's refinements (app.js actHost): a solved task folded to its title line, with the student's answer and a check
+   mark (generated text, so the activity's own text is unchanged), opened again by pressing the title; a task brought into
+   view clears the top bar; the model column stays in view beside the task list, scrolling in its own frame where it is taller than the window */
+.acthost .ui2task{scroll-margin:calc(var(--ui2top,68px) + 8px) 0 24px}
+.acthost .ui2fold>:not(.ui2head){display:none!important}
+.acthost .ui2head[role=button]{cursor:pointer;min-height:44px;align-items:center;border-radius:10px}
+.acthost .ui2fold>.ui2head::after{content:attr(data-ui2ans) "\00a0\00a0\2713";margin-left:auto;font:600 15px var(--mono);color:var(--ok);white-space:nowrap;text-transform:none;letter-spacing:0}
+.acthost .ui2head[role=button]:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+.acthost article:has(>.ui2stick){overflow:clip}
+.acthost .ui2stick{position:sticky;top:var(--ui2top,68px);align-self:start}
+.acthost .ui2scroll{max-height:var(--ui2room,560px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}

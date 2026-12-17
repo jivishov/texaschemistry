@@ -21,8 +21,19 @@ function driver() {
   const text = h => { const d = document.createElement('div'); d.innerHTML = h; return plain(d.textContent); };
   const shown = e => e ? plain(e.textContent) : '';
   const noYet = t => String(t || '').replace(/^Not yet\. /, '');
-  const UM = window.UI2, fails = [], n = { slips: 0, misses: 0, right: 0, choices: 0, iso: 0 };
+  const UM = window.UI2, fails = [], n = { slips: 0, misses: 0, right: 0, choices: 0, iso: 0, icons: 0 };
   const fail = (where, what) => fails.push(where + ': ' + what);
+  /* Play, Pause, Reset and Start over are icons (adapter.js) wherever a model or an activity has them: the icon of the
+     model's own word, that word as name and tooltip. A button that holds both of its words (Play and Pause, .icpair) shows
+     the icon of the word it shows; its text keeps both words, as the model wrote them */
+  const WORDS = ['Play', 'Pause', 'Reset', 'Start over'];
+  const icon = b => { const k = b.getAttribute('aria-label'); if (!k || b.title !== k || b.dataset.icon !== k.toLowerCase().replace(/\s+/g, '-')) return false;
+    if (b.classList.contains('icpair')) return $$('svg', b).filter(v => getComputedStyle(v.parentElement).visibility === 'visible').length === 1;
+    return b.textContent === k && $$('svg', b).length === 1; };
+  const words = (root, where) => $$('button', root).forEach(b => { if (!b.offsetParent) return; const t = b.innerText.trim(), k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();
+    if (WORDS.includes(t) && !b.classList.contains('icb')) fail(where, `"${t}" is a text button, not an icon`);
+    if (b.classList.contains('icb')) { if (!icon(b)) fail(where, `the icon button "${k}" does not show its own icon, name and tooltip`); else n.icons++;
+      if (r.width < 40 || r.height < 40) fail(where, `the icon button "${k}" is ${Math.round(r.width)} x ${Math.round(r.height)} px`); } });
   const expect = (where, el, html) => { const a = shown(el), b = text(html); if (!b || !a.includes(b)) fail(where, `expected "${b.slice(0, 90)}" but the page shows "${a.slice(0, 90)}"`); };
   const submit = (host, v, sci) => { const f = $('form.ans', host); if (!f) return false;
     if (sci) { $('.sc-c', host).value = Number(v).toExponential(); $('.sc-e', host).value = ''; } else $('.field input', host).value = String(v);
@@ -96,8 +107,9 @@ function driver() {
            its name and tooltip, and is at least 40 px square. Every other button has a name too */
         const named = () => $$('button', d).forEach(b => { if (!b.offsetParent) return; const k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();
           if (!(k || b.textContent).trim()) fail(where, 'a button has no name');
+          if (WORDS.includes(b.innerText.trim()) && !b.classList.contains('icb')) fail(where, `"${b.innerText.trim()}" is a text button, not an icon`);
           if (!b.classList.contains('icb')) return;
-          if (!k || b.title !== k || b.textContent !== k || b.dataset.icon !== k.toLowerCase().replace(/\s+/g, '-') || $$('svg', b).length !== 1) fail(where, `the icon button "${k}" does not show its own icon, name and tooltip`);
+          if (!icon(b)) fail(where, `the icon button "${k}" does not show its own icon, name and tooltip`); else n.icons++;
           if (r.width < 40 || r.height < 40) fail(where, `the icon button "${k}" is ${Math.round(r.width)} x ${Math.round(r.height)} px`); });
         const press = () => { $$('.seg button, .ctl .btn', d).forEach(b => { if (b.isConnected && !b.disabled) { b.click(); presses++; if (b.dataset.icon === 'pause') pauses++; named(); } }); };
         named();
@@ -113,32 +125,57 @@ function driver() {
         out.push({ sim: d.dataset.sim || d.className.split(' ').slice(-1)[0], presses, pauses, still, icons:$$('.btn.icb', d).length, canvas: c ? c.width + 'x' + c.height : 'none', readouts: $$('.ro', d).length, flat: $$('.ro > span', d).filter(v => /[A-Za-z)]\d/.test(v.textContent) && !$('sub', v) && /^(H|N|C|O|Na|K|Ca|Ba|Mg|Li|S|P|Cl|Br|F|I|\(|\d)+$/.test(v.textContent.split(/[ ,:;/·]/)[0])).length }); });
       return out; },
     /* an activity (the lesson's own code in the host): it draws, its controls respond, a stray answer in each of its
-       answer boxes gets a message, and where its data names the answers (its tasks) they are accepted, until the
-       activity reports all of its total done and the mission is marked done */
+       answer boxes gets a message, and it is worked to the end as a student would, until it reports all of its total done
+       and its mission is marked done. How: the unit's driver for it (units/<N>/drive.js, window.UI2DRIVE[k]) when there is
+       one, a function that works the whole activity or { prep } that readies the model for each task of a task list; a
+       task list is named by the unit's settings (UI2ACT.tasks) and answered from the activity's own data (its tasks' ans).
+       In a task list each task must appear once the one before is solved and be accepted, the first one sent with Enter
+       (it must reach the task's own Check), and a solved task must fold once the next is solved and open again from its
+       title. Play, Pause, Reset and Start over must be icons */
     async activity(k) { const m = LIVE.missions.tabs[k], own = (window.MISSIONS || {})[k], where = 'activity ' + k; $(`#mPick [data-m="${k}"]`).click();
-      const host = $('#mCases .acthost'); const out = { tab: k, act: true, total: m.total, inputs: 0, strays: 0, answered: 0, presses: 0 };
+      const host = $('#mCases .acthost'); const out = { tab: k, act: true, total: m.total, inputs: 0, strays: 0, answered: 0, presses: 0, steps: 0, how: 'none' };
       if (!host || !host.children.length) { fail(where, 'nothing drawn'); return out; }
-      const tick = () => new Promise(r => setTimeout(r, 60));
-      $$('.sim .seg button, .sim select, .sim input[type=range]', host).forEach(e => { if (e.tagName === 'BUTTON') { if (!e.disabled) e.click(); } else if (e.tagName === 'SELECT') { e.value = e.options[e.options.length - 1].value; e.dispatchEvent(new Event('change', { bubbles: true })); } else { e.value = e.max; e.dispatchEvent(new Event('input', { bubbles: true })); } out.presses++; });
-      await tick();
+      const tick = (ms = 60) => new Promise(r => setTimeout(r, ms));
+      const ndone = () => ((U2.store.get('cdone', {}) || {})[k]) || 0;
+      const D = (window.UI2DRIVE || {})[k], A = (window.UI2ACT || {}).tasks, list = A && own && Array.isArray(own.tasks) && $(A.tasks, host);
+      words(host, where);
+      /* the model's own controls, pressed once each, before the run: not for a task list whose driver sets its model */
+      if (!(D && D.prep)) { $$('.sim .seg button, .sim select, .sim input[type=range]', host).forEach(e => { if (e.tagName === 'BUTTON') { if (!e.disabled) e.click(); } else if (e.tagName === 'SELECT') { e.value = e.options[e.options.length - 1].value; e.dispatchEvent(new Event('change', { bubbles: true })); } else { e.value = e.max; e.dispatchEvent(new Event('input', { bubbles: true })); } out.presses++; });
+        await tick(); }
       const boxes = () => $$('input[type=number], input[type=text], input:not([type])', host).filter(i => i.offsetParent && !i.disabled);
       const checkOf = i => { let n = i.parentElement; for (let d = 0; n && n !== host && d < 4; d++, n = n.parentElement) { const b = [...n.querySelectorAll('button')].find(b => /^Check/.test(b.textContent.trim())); if (b) return b; } return null; };
       for (const i of boxes()) { const b = checkOf(i); out.inputs++; if (!b) continue; const t = i.closest('.task') || i.parentElement.parentElement, before = t.innerText;
         i.value = '123456.7'; i.dispatchEvent(new Event('input', { bubbles: true })); b.click(); await tick();
         if (t.innerText === before) fail(where, 'a stray answer got no message: ' + plain(t.innerText).slice(0, 60)); else out.strays++; }
-      const tasks = own && Array.isArray(own.tasks) ? own.tasks : null;
-      /* the activity's j-th answer box is its j-th task (one box per task, in the order of its tasks) */
-      /* Unit 7 shows the next task once the one before is solved (units/7/unit.css): a task its known answer does not solve
-         (the model must be set first) ends the run; a box missing after every earlier task was solved is a failure */
-      const ndone = () => ((U2.store.get('cdone', {}) || {})[k]) || 0;
-      if (tasks) { for (let j = 0; j < tasks.length; j++) { const i = $$('input[type=number], input[type=text], input:not([type])', host).filter(x => x.offsetParent)[j]; if (!i) { if (ndone() >= j) fail(where, 'no answer box for task ' + (j + 1)); break; } const b = checkOf(i); if (!b) break;
-          const n0 = ndone(); i.value = String(+tasks[j].ans.toPrecision(6)); i.dispatchEvent(new Event('input', { bubbles: true })); b.click(); await tick(); out.answered++; if (ndone() <= n0) break; }
-        await tick(); const n = ((U2.store.get('cdone', {}) || {})[k]) || 0;
-        /* some activities accept an answer only after the model was set or read (7.3's syringe, 7.4's bath, 7.6's tube):
-           their known answers alone do not solve them here. Solving is reported; that the same input gets the same
-           answer as on the published page is the comparison test's (compare.js). A solved activity must mark its mission */
-        if (n >= m.total && !$(`#mPick [data-m="${k}"]`).classList.contains('done')) fail(where, 'the activity is solved but its mission is not marked done'); }
-      out.done = ((U2.store.get('cdone', {}) || {})[k]) || 0; out.overflow = document.documentElement.scrollWidth - innerWidth; return out; },
+      const T = { tick, host, k, fail: what => fail(where, what), step: (what, ok) => { out.steps++; if (!ok) fail(where, what); },
+        button: (root, label) => $$('button', root).find(b => b.textContent.trim() === label || b.getAttribute('aria-label') === label),
+        click: async (root, label) => { const b = T.button(root, label); if (!b) { fail(where, `no button "${label}"`); return false; } if (!b.disabled) b.click(); await tick(); return true; } };
+      if (typeof D === 'function') { out.how = 'driver'; try { await D(host, T); } catch (e) { fail(where, 'its driver stopped: ' + e.message); } }
+      else if (list) { out.how = D && D.prep ? 'task list, driver' : 'task list';
+        const ts = own.tasks, all = () => $$(A.tasks, host);
+        for (let j = 0; j < ts.length; j++) { const el = all()[j];
+          if (!el || !el.offsetParent) { fail(where, `task ${j + 1} does not appear after task ${j} is solved`); break; }
+          if (D && D.prep) try { await D.prep(host, ts[j], j, T); } catch (e) { fail(where, `task ${j + 1}: its driver stopped: ${e.message}`); break; }
+          const i = $(A.input, el); if (!i) { fail(where, `task ${j + 1} has no answer box`); break; }
+          i.value = String(+(+ts[j].ans).toPrecision(6)); i.dispatchEvent(new Event('input', { bubbles: true }));
+          if (j === 0) i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); else { const b = checkOf(i); if (b) b.click(); }
+          await tick(120);
+          if (!el.classList.contains(A.ok)) { fail(where, `task ${j + 1}: its answer ${i.value} was not accepted${j ? '' : ' (sent with Enter)'}`); break; }
+          out.answered++;
+          if (j > 0 && !all()[j - 1].classList.contains('ui2fold')) fail(where, `task ${j} did not fold when task ${j + 1} was solved`); }
+        const f = all().find(t => t.classList.contains('ui2fold'));
+        if (f) { $(A.head, f).click(); await tick(); if (f.classList.contains('ui2fold') || !$(A.input, f).offsetParent) fail(where, 'a folded task did not open from its title'); $(A.head, f).click(); await tick(); } }
+      else if (own && Array.isArray(own.tasks)) { out.how = 'known answers';     /* a unit with no settings for its task lists: the j-th box is the j-th task */
+        for (let j = 0; j < own.tasks.length; j++) { const i = boxes()[j]; if (!i) break; const b = checkOf(i); if (!b) break; const n0 = ndone();
+          i.value = String(+own.tasks[j].ans.toPrecision(6)); i.dispatchEvent(new Event('input', { bubbles: true })); b.click(); await tick(); out.answered++; if (ndone() <= n0) break; } }
+      await tick(); words(host, where);
+      if (out.how !== 'none' && ndone() < m.total) fail(where, `worked to its end, it reports ${ndone()} of ${m.total} done`);
+      if (ndone() >= m.total && !$(`#mPick [data-m="${k}"]`).classList.contains('done')) fail(where, 'the activity is solved but its mission is not marked done');
+      out.done = ndone(); out.overflow = document.documentElement.scrollWidth - innerWidth; return out; },
+    /* after a reload: what a driver says the activity keeps (its own saved state), on screen again */
+    async kept(k) { const D = (window.UI2DRIVE || {})[k]; if (!D || !D.kept) return null; const g = $('.tabs [data-go=mission]'); if (g) g.click(); $(`#mPick [data-m="${k}"]`).click(); await new Promise(r => setTimeout(r, 200));
+      const host = $('#mCases .acthost'), bad = []; try { D.kept(host, (what, ok) => { if (!ok) bad.push(what); }); } catch (e) { bad.push('its check stopped: ' + e.message); }
+      bad.forEach(b => fail('activity ' + k + ' after a reload', b)); return bad.length; },
     mission(k) { const m = LIVE.missions.tabs[k]; $(`#mPick [data-m="${k}"]`).click(); let solved = 0;
       m.cases.forEach((c, ci) => { $(`.cpath [data-case="${ci}"]`).click(); const host = $('#cTasks'), where = `mission ${k} case ${c.id}`;
         if (!shown($('.casecard h2')).includes(text(c.title))) fail(where, 'the case card shows another case');
@@ -172,6 +209,22 @@ function driver() {
     state() { return { tabM: $('#tabM') ? shown($('#tabM')) : $$('#mPick .chip.done').length + '/' + LIVE.missions.order.length, overflow: document.documentElement.scrollWidth - innerWidth, fails: fails.splice(0), n }; },
   };
   window.__t = api;
+  /* the case files' two activities of Units 6 to 8 (their own code, one shape): the briefing ends with a button to the first
+     evidence file; the recommendation takes a claim, at least three evidence files and what the files cannot show, and its
+     Check my plan says what is missing until the plan is one the case's own check accepts. A unit's drive.js names its
+     accepted claim and choices: UI2CASE.plan(claim, evidence, limits) */
+  const q = (s, r) => r.querySelector(s);
+  const tick = (box, host, vals) => vals.forEach(v => { const c = q(`${box} input[value="${v}"]`, host); if (!c) throw new Error(`no choice ${v} in ${box}`); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); });
+  window.UI2CASE = {
+    brief: async (host, T) => { const go = q('#go', host); T.step('the briefing has its button to the first evidence file', !!go); if (go) { go.click(); await T.tick(200); } },
+    plan: (claim, ev, lim) => Object.assign(async (host, T) => {
+      await T.click(host, 'Check my plan'); const fb = () => q('#cfb', host);
+      T.step('an empty plan gets a message', !fb().hidden && fb().classList.contains('no'));
+      q(`[data-c="${claim}"]`, host).click(); await T.tick(); tick('#evs', host, ev); tick('#lims', host, lim);
+      await T.click(host, 'Check my plan'); T.step('the plan is accepted', fb().classList.contains('ok')); },
+      { kept: (host, ok) => { ok('the claim is still chosen', q(`[data-c="${claim}"]`, host).getAttribute('aria-pressed') === 'true');
+          ok('the evidence is still chosen', ev.every(v => q(`#evs input[value="${v}"]`, host).checked));
+          ok('what the files cannot show is still chosen', lim.every(v => q(`#lims input[value="${v}"]`, host).checked)); } }) };
 }
 
 (async () => {
@@ -185,6 +238,11 @@ function driver() {
   if (THEME === 'dark' && await p.evaluate(() => document.documentElement.dataset.theme) !== 'dark') fails.push('the dark theme did not take');
   const CASE = await p.evaluate(() => LIVE.page === 'case');
   await p.evaluate(driver);
+  /* the unit's activity drivers (units/<N>/drive.js), if it has any */
+  const unitNo = await p.evaluate(() => (String(LIVE.id || '').match(/^u(\d+)/) || [])[1]);
+  const DRIVE = unitNo && path.join(__dirname, 'units', unitNo, 'drive.js');
+  const drive = async () => { if (DRIVE && require('fs').existsSync(DRIVE)) await p.addScriptTag({ content: require('fs').readFileSync(DRIVE, 'utf8') }); };
+  await drive();
   const slides = await p.evaluate(() => __t.bar());
   const take = async () => { const s = await p.evaluate(() => __t.state()); fails.push(...s.fails); return s; };
   const nsec = await p.evaluate(() => document.querySelectorAll('#s-read article > section').length);
@@ -215,6 +273,9 @@ function driver() {
   const s2 = await take(); over = Math.max(over, s2.overflow);
   /* saved answers survive a reload */
   await p.reload(); await p.waitForTimeout(600);
+  await p.evaluate(driver); await drive(); let keptRuns = 0;
+  for (const a of acts) { const r = await p.evaluate(k => __t.kept(k), a.tab); if (r !== null) keptRuns++; }
+  fails.push(...(await p.evaluate(() => __t.state())).fails);
   const after = await p.evaluate(() => ({ tabM: document.querySelector('#tabM') ? document.querySelector('#tabM').textContent : document.querySelectorAll('#mPick .chip.done').length + '/' + LIVE.missions.order.length, solved: document.querySelectorAll('#s-read .opt.ok').length, we: document.querySelectorAll('#s-read .fb.ok, #s-read .tasksin input:disabled').length }));
   mis.forEach(m => { if (m.solved !== m.cases || !m.chip) fails.push(`mission ${m.tab}: ${m.solved} of ${m.cases} cases solved, chip done: ${m.chip}`); });
   const unsolved = acts.filter(a => a.done < a.total).length;   /* an activity with no answer data in its own code is not solved by this check */
@@ -226,8 +287,8 @@ function driver() {
   if (errs.length) fails.push(...errs.map(e => 'script error: ' + e));
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}${THEME === 'dark' ? ' dark' : ''}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
-    + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.inputs} answer boxes, ${a.strays} stray messages, ${a.answered} known answers, ${a.presses} model controls)`).join(', ')}` : '')
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
+    + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.how}: ${a.answered} tasks answered, ${a.steps} steps, ${a.inputs} answer boxes, ${a.strays} stray messages, ${a.presses} model controls)`).join(', ')}${keptRuns ? `, ${keptRuns} kept after a reload` : ''}` : '')
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`);
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }
   await b.close(); process.exit(fails.length ? 1 : 0);

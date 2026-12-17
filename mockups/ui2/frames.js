@@ -88,7 +88,9 @@ async function probe(kind) {
   let bad = 0;
   for (const f of list) {
     const text = fs.readFileSync(f, 'utf8'), name = path.relative(MOCK, f), line = [];
-    const kind = /unit\d+[\\/]index\.html$/.test(f) ? 'unit' : /index\.html$/.test(f) ? 'hub' : /casefile\.html$/.test(f) ? 'case' : 'lesson';
+    /* the kind of page, from the page itself (any folder): a case file page, a unit page with its lesson tiles, the hub with
+       its unit cards, else a lesson page */
+    const kind = /<body class="casepage"/.test(text) ? 'case' : /class="card ltile/.test(text) ? 'unit' : /class="card lcard"/.test(text) ? 'hub' : 'lesson';
     for (const how of ['file', 'srcdoc', 'sandbox']) {
       const p = await ctx.newPage(), errs = [];
       p.on('pageerror', e => errs.push(String(e.message).split('\n')[0].slice(0, 150)));

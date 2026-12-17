@@ -659,8 +659,14 @@ body:not(.is-read) .pop .ro{display:none}
 .sim .grp>.btn.icb+.btn.icb{margin-left:-2px}
 .sim select{appearance:none;-webkit-appearance:none;min-height:44px;max-width:100%;padding:0 38px 0 14px;border:1px solid var(--line2);border-radius:12px;color:var(--ink);font:600 15px var(--display);
   background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f605b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px}
-[data-theme=dark] .sim select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239db0a9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+[data-theme=dark] .sim select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239db0a9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
 .sim .ctl>input[type=range],.sim .grp input[type=range]{flex:1 1 200px;width:auto;min-width:180px}
+/* a slider's group is one row: its label, the slider, its value; it fills the row, or shares it with another group where
+   both fit (a reading model, a model in a case's evidence, a model in an activity alike) */
+.sim .grp:has(>input[type=range]){flex:1 1 300px;flex-wrap:nowrap;min-height:44px}
+.sim .grp>input[type=range],.sim .ctl>input[type=range]{flex:1 1 120px;min-width:96px}
+.sim .grp:has(>input[type=range])>.lab{flex:0 1 auto;max-width:11em}
+.sim .grp:has(>input[type=range])>:last-child:not(input){flex:none;white-space:nowrap;min-width:3.5em}
 .sim input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;accent-color:var(--accent)}
 .sim input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--line)}
 .sim input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--line)}
@@ -1788,7 +1794,8 @@ U2.nuc={el,nuclide,label,isoHTML,PART,partHTML,MODES,decay,sums,balanced,missing
    textContent='Pause' gets the Pause icon, and one that sets any other label gets that label as text again. "Start over"
    is the models' other word for Reset and takes the same icon. Every other button keeps its text: there is no icon for
    "Next step" or "+1.00 mL" that every student reads the same way. U2.iconBtn(button) does the same for a button made
-   another way; app.js runs it over each model after mounting. */
+   another way; app.js runs it over each model after mounting, over models in a case's evidence and over an activity as
+   they are drawn. */
 (function(){const U2=window.U2;if(!U2||!U2.btn)return;
   const svg=(cls,body)=>`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`;
   const back=svg('icr','<path d="M4.6 14.6a7.9 7.9 0 1 0 1.9-8.3L3.2 9.4"/><path d="M3.2 3.9v5.5h5.5"/>');
@@ -1799,7 +1806,19 @@ U2.nuc={el,nuclide,label,isoHTML,PART,partHTML,MODES,decay,sums,balanced,missing
   const label=b=>b.getAttribute('aria-label');
   function paint(b,k){T.set.call(b,'');b.insertAdjacentHTML('beforeend',ICONS[k]);b.setAttribute('aria-label',k);b.title=k;b.classList.add('icb');b.dataset.icon=k.toLowerCase().replace(/\s+/g,'-')}
   function plain(b,v){b.classList.remove('icb');b.removeAttribute('aria-label');b.removeAttribute('title');delete b.dataset.icon;T.set.call(b,v)}
-  U2.iconBtn=b=>{if(!b||b._icb||b.tagName!=='BUTTON')return b;const k=T.get.call(b).trim();if(!ICONS[k])return b;b._icb=1;
+  /* A button that holds both of its words, one span each, and shows one by hiding the other (Unit 7's gas boxes: Play and
+     Pause in .gbrp, the hidden one .off): each span shows its own icon instead of its word, and the button takes the shown
+     word as its name and tooltip whenever the model switches. Its text still reads both words, as the model wrote them. */
+  const pair=b=>{const sp=[...b.querySelectorAll('.gbrp>span')];if(sp.length!==2||!sp.every(x=>ICONS[T.get.call(x).trim()]))return false;b._icb=1;
+    const words=sp.map(x=>T.get.call(x).trim()),text=T.get.call(b);
+    sp.forEach((x,i)=>{T.set.call(x,'');x.insertAdjacentHTML('beforeend',ICONS[words[i]])});
+    Object.defineProperty(b,'textContent',{configurable:true,get(){return text},set(v){T.set.call(b,v)}});
+    const name=()=>{const i=sp.findIndex(x=>!x.classList.contains('off'));const k=words[i<0?0:i];
+      if(label(b)!==k){b.setAttribute('aria-label',k);b.title=k;b.dataset.icon=k.toLowerCase().replace(/\s+/g,'-')}};
+    b.classList.add('icb','icpair');name();
+    if(typeof MutationObserver!=='undefined')new MutationObserver(name).observe(b,{subtree:true,attributes:true,attributeFilter:['class']});
+    return true};
+  U2.iconBtn=b=>{if(!b||b._icb||b.tagName!=='BUTTON')return b;if(b.querySelector('.gbrp')&&pair(b))return b;const k=T.get.call(b).trim();if(!ICONS[k])return b;b._icb=1;
     Object.defineProperty(b,'textContent',{configurable:true,get(){return b.classList.contains('icb')?label(b):T.get.call(b)},
       set(v){const k=String(v).trim();if(ICONS[k])paint(b,k);else plain(b,v)}});
     paint(b,k);return b};
@@ -2236,7 +2255,7 @@ function Tasks(root,tasks,opt={}){
       const tol=t.tol!=null?t.tol:t.sci?Math.abs(t.ans)*(t.rel||.005):Math.abs(t.ans)*.005;
       if(Math.abs(x-t.ans)<=tol){
         /* the value in scientific notation follows a right answer, as the kit's notation box writes it */
-        const note=t.sci&&box?(t.kind==='Calculate'?` <span class="scin">(${box.norm(x)})</span>`:` <span class="scinorm">In scientific notation: ${box.norm(x)}${t.unit?'\u00a0'+t.unit:''}</span>`):'';
+        const note=t.sci&&box?(t.kind==='Calculate'?` <span class="scin">(${box.norm(x)})</span>`:` <span class="scinorm">In scientific notation: ${box.norm(x)}${t.sunit?'\u00a0'+t.sunit:''}</span>`):'';
         fb={ok:true,msg:(t.why||'')+note};solve(i,(t.pre?t.pre+' ':'')+shown+(t.unit?' '+t.unit:''));return render(true)}
       s.tries++;let m=null;
       const k=slipOf(x,t.wrong||[],tol,t.ans);if(k)m=SLIP[k];
@@ -2307,7 +2326,7 @@ $$('[data-we]').forEach(root=>{
     /* one task per answer field: a single field is the whole example; with two or more each is a part, checked in turn, and
        only the last one's right answer shows the worked answer, as the kit's reader shows it once every field is right */
     const one=(p,why)=>p.type==='sel'?{...base,type:'choice',label:p.aria,key:p.key,opts:p.opts.map(o=>[o[1],o[0]==='ok'?1:0,o[0]==='ok'?(why&&w.xkey?`<span class="akey">${w.xkey}</span> `:'')+why:noYet(w.msg)])}
-      :{...base,type:'num',key:p.key,xkey:why?w.xkey:'',pre:p.pre,unit:p.unit,ans:p.ans,tol:p.tol,sci:p.sci,rel:p.rel,label:p.aria,wrong:p.wrong,why,miss:w.msg};
+      :{...base,type:'num',key:p.key,xkey:why?w.xkey:'',pre:p.pre,unit:p.unit,ans:p.ans,tol:p.tol,sci:p.sci,rel:p.rel,sunit:p.sunit,label:p.aria,wrong:p.wrong,why,miss:w.msg};
     const ts=w.type==='multi'?w.parts.map((p,k)=>one(p,k===w.parts.length-1?w.wex:'')):[one(w,w.wex)];
     Tasks(h,ts,{compact:true,key:'we:'+w.id,parts:ts.length>1});return h});
   const show=i=>{$$('[role=tab]',root).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));hosts.forEach((h,k)=>h.hidden=k!==i)};
@@ -2319,7 +2338,10 @@ $$('[data-check]').forEach(el=>{const id=el.dataset.check,it=LIVE.items[id];if(!
 if($('#vocab'))$('#vocab').innerHTML=LIVE.vocab.map(t=>`<div><button class="term" data-term="${esc(t)}">${t}</button><i>${(GLOSS[t]||[])[1]||''}</i></div>`).join('');
 if($('#s-read'))mountSims($('#s-read'));
 /* Units 1 to 8: models that the lessons' own code mounts in the missions area (it watches #mbody) get the icon buttons too */
-if($('#mbody')&&U2.iconBtn)try{new MutationObserver(()=>$$('#mbody .sim button.btn').forEach(U2.iconBtn)).observe($('#mbody'),{childList:true,subtree:true})}catch(e){}
+const iconSweep=(root,sel)=>{if(!U2.iconBtn||typeof MutationObserver==='undefined')return;let q=0;
+  const run=()=>{q=0;$$(sel,root).forEach(U2.iconBtn)};run();
+  new MutationObserver(rs=>{if(!q&&rs.some(r=>[...r.addedNodes].some(n=>n.nodeType===1)))q=requestAnimationFrame(run)}).observe(root,{childList:true,subtree:true})};
+if($('#mbody'))try{iconSweep($('#mbody'),'.sim button.btn')}catch(e){}
 
 /* ---------- missions: one case and one task at a time ---------- */
 /* the case file page (LIVE.page 'case', case.html) has no reading: its parts (briefing, evidence files, recommendation)
@@ -2362,7 +2384,49 @@ function mact(){const m=MIS.tabs[mk],mi=MK.indexOf(mk),own=(window.MISSIONS||{})
   try{own.mount(host,{store:U2.store,reveal,done(n){const d=KS.get('cdone',{})||{};d[mk]=Math.max(d[mk]||0,n);KS.set('cdone',d);upd()},
     next(){const i=MK.indexOf(mk);if(MK[i+1]){mset(MK[i+1]);top0()}else{upd();const e=$('#actEnd');e.hidden=false;if(!mDone(mk))e.innerHTML=LIVE.next?`<span></span><a class="btn pri" href="${LIVE.next.href}">${LIVE.next.label} ${IC.arrow}</a>`:'';reveal(e)}}})}
   catch(e){console.error('activity '+mk,e)}
-  U2.iconBtn&&$$('button.btn',host).forEach(U2.iconBtn);upd()}
+  try{iconSweep(host,'button.btn')}catch(e){}try{actHost(host)}catch(e){console.error('activity host',e)}upd()}
+
+/* ---------- the activity host's refinements; the activity's own code and markup are unchanged ----------
+   1. Enter in an answer box presses that task's own Check button (the nearest one around the box), as Enter submits a
+      standard case. A box inside a form is left to its form.
+   2. A unit's settings (window.UI2ACT, from its unit.js) name its task lists: tasks (one task), ok (the class of a solved
+      one), head (its title line), input and unit. A solved task folds to its title line, with the student's answer and a
+      check mark, and opens again when its title is pressed; the task solved last stays open with its explanation. A task
+      that appears is brought into view.
+   3. The same settings may name the activity's two columns (cols: model, list). Side by side, the model stays in view under
+      the top bar while the task list scrolls; a model taller than the window scrolls inside its own frame. Only classes,
+      attributes and generated text (CSS) are added, so the activity's text and code are as published. */
+function actHost(host){const A=window.UI2ACT||{},T=A.tasks,C=A.cols;
+  host.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const i=e.target;
+    if(!i.matches||!i.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit])')||i.form)return;
+    for(let p=i.parentElement;p&&p!==host.parentElement;p=p.parentElement){const b=[...p.querySelectorAll('button')].find(x=>/^Check\b/.test(x.textContent.trim())&&!x.disabled&&x.offsetParent);
+      if(b){e.preventDefault();b.click();return}}});
+  if(!T&&!C)return;
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=null,first=true,q=0;
+  const fold=()=>{const ts=$$(T.tasks,host);
+    ts.forEach(t=>{const ok=t.classList.contains(T.ok),h=$(T.head,t);if(!h)return;t.classList.add('ui2task');
+      if(!h._ui2){h._ui2=1;h.classList.add('ui2head');
+        const tog=()=>{if(!t.classList.contains(T.ok))return;t.classList.toggle('ui2fold');h.setAttribute('aria-expanded',String(!t.classList.contains('ui2fold')))};
+        h.addEventListener('click',tog);h.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&h.getAttribute('role')==='button'){e.preventDefault();tog()}})}
+      if(ok&&!t._ui2ok){t._ui2ok=1;if(!first)last=t;const i=$(T.input,t),u=T.unit&&$(T.unit,t);
+        h.dataset.ui2ans=i?(i.value.trim()+(u?' '+u.textContent.trim():'')):'';h.setAttribute('role','button');h.tabIndex=0}
+      if(ok&&t!==last&&!t._ui2seen){t._ui2seen=1;t.classList.add('ui2fold');h.setAttribute('aria-expanded','false')}});
+    if(last&&!last._ui2shown){last._ui2shown=1;ts.filter(t=>t!==last&&t.classList.contains(T.ok)).forEach(t=>{t.classList.add('ui2fold');$(T.head,t)&&$(T.head,t).setAttribute('aria-expanded','false')});
+      const nx=ts.find(t=>!t.classList.contains(T.ok)&&t.offsetParent);
+      if(nx)requestAnimationFrame(()=>nx.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'}))}
+    first=false};
+  const stick=()=>{const m=$(C.model,host),l=$(C.list,host);if(!m||!l)return;
+    const bar=$('.bar'),top=(bar?bar.getBoundingClientRect().height:56)+12,room=innerHeight-top-12;host.style.setProperty('--ui2top',top+'px');
+    const a=m.getBoundingClientRect(),c=l.getBoundingClientRect(),side=a.width>0&&c.width>0&&(a.left>=c.right-2||c.left>=a.right-2);
+    /* a column's own height, from its content: side by side in a grid both columns stretch to the taller one */
+    const tall=c=>{const k=[...c.children].filter(x=>x.offsetParent);if(!k.length)return c.offsetHeight;
+      return Math.max(...k.map(x=>x.getBoundingClientRect().bottom))-c.getBoundingClientRect().top+(parseFloat(getComputedStyle(c).paddingBottom)||0)};
+    /* side by side, the model stays in view beside the task list; a model taller than the window scrolls in its own frame */
+    const over=side&&tall(m)>room;host.style.setProperty('--ui2room',room+'px');
+    m.classList.toggle('ui2stick',side);m.classList.toggle('ui2scroll',over);host.dataset.ui2stick=side?(over?'model, scrolling':'model'):''};
+  const run=()=>{q=0;if(T)fold();if(C)stick()};run();
+  if(typeof MutationObserver!=='undefined')new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+  if(window._ui2rs)removeEventListener('resize',window._ui2rs);window._ui2rs=()=>{if(!q)q=requestAnimationFrame(run)};addEventListener('resize',window._ui2rs)}
 function mcase(){if(MIS.tabs[mk].act)return mact();const m=MIS.tabs[mk],cs=m.cases,i=clamp(caseI[mk]||0,0,cs.length-1),c=cs[i],o=LIVE.obj[c.obj]||{teks:''},mi=MK.indexOf(mk);
   $('#mKick').textContent=kick(m,mi);$('#mH1').innerHTML=m.title;
   $('#mCases').innerHTML=`<div class="work"><div class="card casecard"><div class="kick keep">Case ${i+1} of ${cs.length} · ${c.ctx} <span class="code">· Objective ${c.obj} · ${o.teks}</span></div><h2>${c.title}</h2>${c.ev}

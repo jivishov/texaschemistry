@@ -659,8 +659,14 @@ body:not(.is-read) .pop .ro{display:none}
 .sim .grp>.btn.icb+.btn.icb{margin-left:-2px}
 .sim select{appearance:none;-webkit-appearance:none;min-height:44px;max-width:100%;padding:0 38px 0 14px;border:1px solid var(--line2);border-radius:12px;color:var(--ink);font:600 15px var(--display);
   background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f605b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px}
-[data-theme=dark] .sim select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239db0a9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+[data-theme=dark] .sim select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239db0a9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
 .sim .ctl>input[type=range],.sim .grp input[type=range]{flex:1 1 200px;width:auto;min-width:180px}
+/* a slider's group is one row: its label, the slider, its value; it fills the row, or shares it with another group where
+   both fit (a reading model, a model in a case's evidence, a model in an activity alike) */
+.sim .grp:has(>input[type=range]){flex:1 1 300px;flex-wrap:nowrap;min-height:44px}
+.sim .grp>input[type=range],.sim .ctl>input[type=range]{flex:1 1 120px;min-width:96px}
+.sim .grp:has(>input[type=range])>.lab{flex:0 1 auto;max-width:11em}
+.sim .grp:has(>input[type=range])>:last-child:not(input){flex:none;white-space:nowrap;min-width:3.5em}
 .sim input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;accent-color:var(--accent)}
 .sim input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--line)}
 .sim input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--line)}
@@ -851,8 +857,11 @@ a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
 <main class="unitpage">
   <div class="kick">Preview</div>
   <h1>Units in the new lesson UI</h1>
-  <p class="lead">5 units built from the lessons' own sources: Units 1 to 7 from their published pages, Unit 8 from its kit source, Units 9 to 11 from their staged sources. The text, answers and models are the lessons' own; the frame, the controls and the task flow are new.</p>
+  <p class="lead">6 units built from the lessons' own sources: Units 1 to 7 from their published pages, Unit 8 from its kit source, Units 9 to 11 from their staged sources. The text, answers and models are the lessons' own; the frame, the controls and the task flow are new.</p>
   <div class="lgrid">
+    <a class="card lcard" href="unit6/index.html">
+      <span class="no">Unit 6</span><h2>Reactions and Stoichiometry</h2><p>Baking soda on a balance; Types of reactions and the activity series; Acid-base, precipitation and redox reactions; Mole ratios and mass relationships; Four balloons: limiting reactants; Splitting water: gas volumes and percent yield.</p>
+      <span class="cnt"><span>6 lessons</span><span>59 sections</span><span>75 mission cases</span><span>case file</span></span></a>
     <a class="card lcard" href="unit7/index.html">
       <span class="no">Unit 7</span><h2>Gas Laws and Kinetic Theory</h2><p>The kinetic molecular theory; Gas pressure; Pressure and volume: Boyle's law; Temperature: Charles's and Gay-Lussac's laws; The ideal gas law; Dalton's law of partial pressures.</p>
       <span class="cnt"><span>6 lessons</span><span>61 sections</span><span>43 mission cases</span><span>case file</span></span></a>

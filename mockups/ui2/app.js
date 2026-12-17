@@ -105,7 +105,7 @@ function Tasks(root,tasks,opt={}){
       const tol=t.tol!=null?t.tol:t.sci?Math.abs(t.ans)*(t.rel||.005):Math.abs(t.ans)*.005;
       if(Math.abs(x-t.ans)<=tol){
         /* the value in scientific notation follows a right answer, as the kit's notation box writes it */
-        const note=t.sci&&box?(t.kind==='Calculate'?` <span class="scin">(${box.norm(x)})</span>`:` <span class="scinorm">In scientific notation: ${box.norm(x)}${t.unit?'\u00a0'+t.unit:''}</span>`):'';
+        const note=t.sci&&box?(t.kind==='Calculate'?` <span class="scin">(${box.norm(x)})</span>`:` <span class="scinorm">In scientific notation: ${box.norm(x)}${t.sunit?'\u00a0'+t.sunit:''}</span>`):'';
         fb={ok:true,msg:(t.why||'')+note};solve(i,(t.pre?t.pre+' ':'')+shown+(t.unit?' '+t.unit:''));return render(true)}
       s.tries++;let m=null;
       const k=slipOf(x,t.wrong||[],tol,t.ans);if(k)m=SLIP[k];
@@ -176,7 +176,7 @@ $$('[data-we]').forEach(root=>{
     /* one task per answer field: a single field is the whole example; with two or more each is a part, checked in turn, and
        only the last one's right answer shows the worked answer, as the kit's reader shows it once every field is right */
     const one=(p,why)=>p.type==='sel'?{...base,type:'choice',label:p.aria,key:p.key,opts:p.opts.map(o=>[o[1],o[0]==='ok'?1:0,o[0]==='ok'?(why&&w.xkey?`<span class="akey">${w.xkey}</span> `:'')+why:noYet(w.msg)])}
-      :{...base,type:'num',key:p.key,xkey:why?w.xkey:'',pre:p.pre,unit:p.unit,ans:p.ans,tol:p.tol,sci:p.sci,rel:p.rel,label:p.aria,wrong:p.wrong,why,miss:w.msg};
+      :{...base,type:'num',key:p.key,xkey:why?w.xkey:'',pre:p.pre,unit:p.unit,ans:p.ans,tol:p.tol,sci:p.sci,rel:p.rel,sunit:p.sunit,label:p.aria,wrong:p.wrong,why,miss:w.msg};
     const ts=w.type==='multi'?w.parts.map((p,k)=>one(p,k===w.parts.length-1?w.wex:'')):[one(w,w.wex)];
     Tasks(h,ts,{compact:true,key:'we:'+w.id,parts:ts.length>1});return h});
   const show=i=>{$$('[role=tab]',root).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));hosts.forEach((h,k)=>h.hidden=k!==i)};
@@ -188,7 +188,10 @@ $$('[data-check]').forEach(el=>{const id=el.dataset.check,it=LIVE.items[id];if(!
 if($('#vocab'))$('#vocab').innerHTML=LIVE.vocab.map(t=>`<div><button class="term" data-term="${esc(t)}">${t}</button><i>${(GLOSS[t]||[])[1]||''}</i></div>`).join('');
 if($('#s-read'))mountSims($('#s-read'));
 /* Units 1 to 8: models that the lessons' own code mounts in the missions area (it watches #mbody) get the icon buttons too */
-if($('#mbody')&&U2.iconBtn)try{new MutationObserver(()=>$$('#mbody .sim button.btn').forEach(U2.iconBtn)).observe($('#mbody'),{childList:true,subtree:true})}catch(e){}
+const iconSweep=(root,sel)=>{if(!U2.iconBtn||typeof MutationObserver==='undefined')return;let q=0;
+  const run=()=>{q=0;$$(sel,root).forEach(U2.iconBtn)};run();
+  new MutationObserver(rs=>{if(!q&&rs.some(r=>[...r.addedNodes].some(n=>n.nodeType===1)))q=requestAnimationFrame(run)}).observe(root,{childList:true,subtree:true})};
+if($('#mbody'))try{iconSweep($('#mbody'),'.sim button.btn')}catch(e){}
 
 /* ---------- missions: one case and one task at a time ---------- */
 /* the case file page (LIVE.page 'case', case.html) has no reading: its parts (briefing, evidence files, recommendation)
@@ -231,7 +234,49 @@ function mact(){const m=MIS.tabs[mk],mi=MK.indexOf(mk),own=(window.MISSIONS||{})
   try{own.mount(host,{store:U2.store,reveal,done(n){const d=KS.get('cdone',{})||{};d[mk]=Math.max(d[mk]||0,n);KS.set('cdone',d);upd()},
     next(){const i=MK.indexOf(mk);if(MK[i+1]){mset(MK[i+1]);top0()}else{upd();const e=$('#actEnd');e.hidden=false;if(!mDone(mk))e.innerHTML=LIVE.next?`<span></span><a class="btn pri" href="${LIVE.next.href}">${LIVE.next.label} ${IC.arrow}</a>`:'';reveal(e)}}})}
   catch(e){console.error('activity '+mk,e)}
-  U2.iconBtn&&$$('button.btn',host).forEach(U2.iconBtn);upd()}
+  try{iconSweep(host,'button.btn')}catch(e){}try{actHost(host)}catch(e){console.error('activity host',e)}upd()}
+
+/* ---------- the activity host's refinements; the activity's own code and markup are unchanged ----------
+   1. Enter in an answer box presses that task's own Check button (the nearest one around the box), as Enter submits a
+      standard case. A box inside a form is left to its form.
+   2. A unit's settings (window.UI2ACT, from its unit.js) name its task lists: tasks (one task), ok (the class of a solved
+      one), head (its title line), input and unit. A solved task folds to its title line, with the student's answer and a
+      check mark, and opens again when its title is pressed; the task solved last stays open with its explanation. A task
+      that appears is brought into view.
+   3. The same settings may name the activity's two columns (cols: model, list). Side by side, the model stays in view under
+      the top bar while the task list scrolls; a model taller than the window scrolls inside its own frame. Only classes,
+      attributes and generated text (CSS) are added, so the activity's text and code are as published. */
+function actHost(host){const A=window.UI2ACT||{},T=A.tasks,C=A.cols;
+  host.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const i=e.target;
+    if(!i.matches||!i.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit])')||i.form)return;
+    for(let p=i.parentElement;p&&p!==host.parentElement;p=p.parentElement){const b=[...p.querySelectorAll('button')].find(x=>/^Check\b/.test(x.textContent.trim())&&!x.disabled&&x.offsetParent);
+      if(b){e.preventDefault();b.click();return}}});
+  if(!T&&!C)return;
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=null,first=true,q=0;
+  const fold=()=>{const ts=$$(T.tasks,host);
+    ts.forEach(t=>{const ok=t.classList.contains(T.ok),h=$(T.head,t);if(!h)return;t.classList.add('ui2task');
+      if(!h._ui2){h._ui2=1;h.classList.add('ui2head');
+        const tog=()=>{if(!t.classList.contains(T.ok))return;t.classList.toggle('ui2fold');h.setAttribute('aria-expanded',String(!t.classList.contains('ui2fold')))};
+        h.addEventListener('click',tog);h.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&h.getAttribute('role')==='button'){e.preventDefault();tog()}})}
+      if(ok&&!t._ui2ok){t._ui2ok=1;if(!first)last=t;const i=$(T.input,t),u=T.unit&&$(T.unit,t);
+        h.dataset.ui2ans=i?(i.value.trim()+(u?' '+u.textContent.trim():'')):'';h.setAttribute('role','button');h.tabIndex=0}
+      if(ok&&t!==last&&!t._ui2seen){t._ui2seen=1;t.classList.add('ui2fold');h.setAttribute('aria-expanded','false')}});
+    if(last&&!last._ui2shown){last._ui2shown=1;ts.filter(t=>t!==last&&t.classList.contains(T.ok)).forEach(t=>{t.classList.add('ui2fold');$(T.head,t)&&$(T.head,t).setAttribute('aria-expanded','false')});
+      const nx=ts.find(t=>!t.classList.contains(T.ok)&&t.offsetParent);
+      if(nx)requestAnimationFrame(()=>nx.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'}))}
+    first=false};
+  const stick=()=>{const m=$(C.model,host),l=$(C.list,host);if(!m||!l)return;
+    const bar=$('.bar'),top=(bar?bar.getBoundingClientRect().height:56)+12,room=innerHeight-top-12;host.style.setProperty('--ui2top',top+'px');
+    const a=m.getBoundingClientRect(),c=l.getBoundingClientRect(),side=a.width>0&&c.width>0&&(a.left>=c.right-2||c.left>=a.right-2);
+    /* a column's own height, from its content: side by side in a grid both columns stretch to the taller one */
+    const tall=c=>{const k=[...c.children].filter(x=>x.offsetParent);if(!k.length)return c.offsetHeight;
+      return Math.max(...k.map(x=>x.getBoundingClientRect().bottom))-c.getBoundingClientRect().top+(parseFloat(getComputedStyle(c).paddingBottom)||0)};
+    /* side by side, the model stays in view beside the task list; a model taller than the window scrolls in its own frame */
+    const over=side&&tall(m)>room;host.style.setProperty('--ui2room',room+'px');
+    m.classList.toggle('ui2stick',side);m.classList.toggle('ui2scroll',over);host.dataset.ui2stick=side?(over?'model, scrolling':'model'):''};
+  const run=()=>{q=0;if(T)fold();if(C)stick()};run();
+  if(typeof MutationObserver!=='undefined')new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+  if(window._ui2rs)removeEventListener('resize',window._ui2rs);window._ui2rs=()=>{if(!q)q=requestAnimationFrame(run)};addEventListener('resize',window._ui2rs)}
 function mcase(){if(MIS.tabs[mk].act)return mact();const m=MIS.tabs[mk],cs=m.cases,i=clamp(caseI[mk]||0,0,cs.length-1),c=cs[i],o=LIVE.obj[c.obj]||{teks:''},mi=MK.indexOf(mk);
   $('#mKick').textContent=kick(m,mi);$('#mH1').innerHTML=m.title;
   $('#mCases').innerHTML=`<div class="work"><div class="card casecard"><div class="kick keep">Case ${i+1} of ${cs.length} · ${c.ctx} <span class="code">· Objective ${c.obj} · ${o.teks}</span></div><h2>${c.title}</h2>${c.ev}

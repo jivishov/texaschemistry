@@ -13,7 +13,8 @@
    textContent='Pause' gets the Pause icon, and one that sets any other label gets that label as text again. "Start over"
    is the models' other word for Reset and takes the same icon. Every other button keeps its text: there is no icon for
    "Next step" or "+1.00 mL" that every student reads the same way. U2.iconBtn(button) does the same for a button made
-   another way; app.js runs it over each model after mounting. */
+   another way; app.js runs it over each model after mounting, over models in a case's evidence and over an activity as
+   they are drawn. */
 (function(){const U2=window.U2;if(!U2||!U2.btn)return;
   const svg=(cls,body)=>`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`;
   const back=svg('icr','<path d="M4.6 14.6a7.9 7.9 0 1 0 1.9-8.3L3.2 9.4"/><path d="M3.2 3.9v5.5h5.5"/>');
@@ -24,7 +25,19 @@
   const label=b=>b.getAttribute('aria-label');
   function paint(b,k){T.set.call(b,'');b.insertAdjacentHTML('beforeend',ICONS[k]);b.setAttribute('aria-label',k);b.title=k;b.classList.add('icb');b.dataset.icon=k.toLowerCase().replace(/\s+/g,'-')}
   function plain(b,v){b.classList.remove('icb');b.removeAttribute('aria-label');b.removeAttribute('title');delete b.dataset.icon;T.set.call(b,v)}
-  U2.iconBtn=b=>{if(!b||b._icb||b.tagName!=='BUTTON')return b;const k=T.get.call(b).trim();if(!ICONS[k])return b;b._icb=1;
+  /* A button that holds both of its words, one span each, and shows one by hiding the other (Unit 7's gas boxes: Play and
+     Pause in .gbrp, the hidden one .off): each span shows its own icon instead of its word, and the button takes the shown
+     word as its name and tooltip whenever the model switches. Its text still reads both words, as the model wrote them. */
+  const pair=b=>{const sp=[...b.querySelectorAll('.gbrp>span')];if(sp.length!==2||!sp.every(x=>ICONS[T.get.call(x).trim()]))return false;b._icb=1;
+    const words=sp.map(x=>T.get.call(x).trim()),text=T.get.call(b);
+    sp.forEach((x,i)=>{T.set.call(x,'');x.insertAdjacentHTML('beforeend',ICONS[words[i]])});
+    Object.defineProperty(b,'textContent',{configurable:true,get(){return text},set(v){T.set.call(b,v)}});
+    const name=()=>{const i=sp.findIndex(x=>!x.classList.contains('off'));const k=words[i<0?0:i];
+      if(label(b)!==k){b.setAttribute('aria-label',k);b.title=k;b.dataset.icon=k.toLowerCase().replace(/\s+/g,'-')}};
+    b.classList.add('icb','icpair');name();
+    if(typeof MutationObserver!=='undefined')new MutationObserver(name).observe(b,{subtree:true,attributes:true,attributeFilter:['class']});
+    return true};
+  U2.iconBtn=b=>{if(!b||b._icb||b.tagName!=='BUTTON')return b;if(b.querySelector('.gbrp')&&pair(b))return b;const k=T.get.call(b).trim();if(!ICONS[k])return b;b._icb=1;
     Object.defineProperty(b,'textContent',{configurable:true,get(){return b.classList.contains('icb')?label(b):T.get.call(b)},
       set(v){const k=String(v).trim();if(ICONS[k])paint(b,k);else plain(b,v)}});
     paint(b,k);return b};

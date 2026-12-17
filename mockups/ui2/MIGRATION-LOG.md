@@ -277,3 +277,98 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 - Regression: Units 9 to 11, 7 and 8 rebuilt; audit and frames pass on all; `check.js` 14 of 14 on Units 9 to 11 at 1366 x
   657. Every rebuilt page differs from the version tested before only by the four new `app.js` lines, which run only for
   these examples, so the Unit 7 and Unit 8 results above stand.
+
+## Review items from the parent session (done before Unit 6's commit)
+
+The parent's reviews of phase A, B1, B2 and C1 asked for these in the shared host, check.js and frames.js. Each, with what
+was done:
+
+1. One task at a time in activities: done in B1 for Unit 7's task lists (style only); now with the refinements below.
+2. Play, Pause, Reset and Start over as icons on models in case evidence and in activities. The Unit 7 case file's gas box
+   (file 1) has one button holding both words, Play and Pause, one hidden (`.gbrp`), so the adapter, which looks at a
+   button's whole text ("PlayPause"), passed it by. `adapter.js` now gives such a button the icon of the word it shows,
+   and that word as its name and tooltip whenever the model switches; its text still reads both words, as the model wrote
+   them. `app.js` runs the icon pass over a case's evidence and over an activity whenever they draw (it ran once, at
+   mount, for activities). `check.js` fails any Play, Pause, Reset or Start over that is text, anywhere a model or an
+   activity has buttons (reading, evidence, activities), and checks each icon's name, tooltip and 40 px size. "Step" keeps
+   its text (no icon every student reads the same way).
+   Control rows: a slider's group is one row, label, slider and value, wherever the model sits; two groups share a row
+   where both fit (`kit.css`). In the 8.3 mission the curve tool's rows were label, slider and value on three lines; now
+   one line each. Reading models with sliders (Units 7 to 11) are unchanged where there was room (compared before and
+   after on 9.3, 10.1, 10.2, 11.3 and 8.6).
+3. The case file's briefing and recommendation in check.js: both are now driven to the end. The briefing's button to the
+   first evidence file; Check my plan empty, which must say what is missing; then the claim, evidence and limits the case's
+   own check accepts, which must be accepted. After the reload the recommendation must show the same choices again, and
+   both parts must still count done. Units 6, 7 and 8 share this (`UI2CASE` in check.js); each unit's `drive.js` names its
+   accepted plan.
+4. `frames.js` tells a unit page from the hub by the page itself (lesson tiles, unit cards, the case file's body class),
+   not by its folder. A unit page built into a scratch folder now passes as a unit page.
+   a. Enter in an activity's answer box presses that task's own Check (the nearest Check around the box; a box in a form is
+   left to its form). The published activities do not submit on Enter. `check.js` sends each task list's first answer
+   with Enter.
+   b. A solved task folds to its title line with the student's answer and a check mark (generated text, so the activity's
+   text is unchanged) and opens again from its title (a button, Enter or Space); the task solved last stays open with its
+   explanation; a task that appears is brought into view. Side by side, the model column stays in view under the top bar;
+   where it is taller than the window it scrolls in its own frame. Chosen over "sticky only where it fits": 7.3's model
+   column with its two readings tables is 832 px at 1366 x 657 and 1014 px at 1024 x 768, so it would never have stuck
+   there. At 1366 x 657 the syringe, its Record button and its drawing now stay beside the open task by task 4; the tables
+   are a short scroll inside the model. In one column (900 px and narrower: 768 x 1024) the activity's own order holds.
+   Settings per unit in `units/<N>/unit.js` (`window.UI2ACT`); Unit 7 names its task lists and the two columns of its
+   cards.
+   c. Unit 7's task rows read like the standard cases: a 54 px box without spin arrows, the filled Check, the same feedback
+   block (`units/7/unit.css`).
+   Per-activity drivers: `units/<N>/drive.js`, loaded by check.js only. Every task appears in turn and is accepted, for all
+   nine Unit 7 activities (7.1's sorter by its own key; 7.3 records each syringe reading a task needs; 7.4 the baths; 7.6
+   sets temperature and levels; 7.2, 7.4's night and 7.5 from their own answers; the case file's two parts), Unit 6's five
+   and Unit 8's two. check.js no longer ends a run at the first task its known answer does not solve.
+   Not done from the host: other units' activities have their own markup; the fold and the model column need a unit's
+   settings, given so far for Unit 7 only. Units 1, 3, 4 and 5 will get theirs as they are built.
+- Also fixed here: in the dark theme a dropdown inside an activity showed its arrow tiled across the box (6.1's balancing
+  bench); the activity host's field rule reset the background's repeat. `compare.js` reads an icon button by its word (the
+  published page shows the word) and leaves a 3D view's scale bar out of an activity's text: the bar picks its length from
+  the size the model is drawn at (100 pm against 200 pm after zooming in the Unit 6 briefing), so it no longer asserts that
+  bar's text; the bar itself is still there.
+
+- Changes to pages already reviewed (all rebuilt): Units 7 to 11 carry the new `app.js` (activity host, icon passes),
+  `adapter.js` (the Play and Pause pair), `kit.css` (slider rows, the dark dropdown) and `act.css` (fold, model column).
+  Unit 7 also gets `units/7/unit.js` (its settings) and new task-row styles. What a student sees changes in Unit 7's
+  activities (fold, model column, task rows, Enter), Unit 7's and 8's case evidence (Play as an icon, slider rows) and
+  nowhere in Units 9 to 11 (their sliders already sat on one row).
+- Re-tested after the changes: Units 9 to 11 rebuilt, audit and frames pass, `check.js` 14 of 14. Units 7 and 8 rebuilt
+  (Unit 8 again from `4a72ae8`) and their whole batteries run again: 78 of 78 each (`check.js` 63 of 63 with every
+  activity driven to its end, comparison 0 differences on all 7 pages each, saved work, frames).
+
+## C2. Unit 6 in preview (phase 1 only: no cut-over)
+
+- `mockups/unit6/`, built by `build.sh 6` from the published pages at HEAD: lesson pages 952,655 to 1,021,594 bytes (6.1
+  1,017,146; 6.2 992,174; 6.3 1,021,594; 6.4 952,655; 6.5 953,471; 6.6 961,758), case file 966,886, unit page 301,455, image
+  manifest 16,456. In the repository: 7,183,595 bytes.
+- Found by the gates and fixed in the generator:
+  - 6.2's worked examples 2, 3, 4 and 7 are the lesson's own coefficient boxes (C1 entry above).
+  - 6.4 we10: the published "In scientific notation" line ends with the field's own unit ("CO₂ molecules", its
+    `data-unit`), the new page used the visible unit ("molecules"). The kit uses only `data-unit`; the new page now does
+    the same, and the audit compares it. Units 5 and 9 have such fields too; their two units are equal, so nothing changes
+    there.
+  - 6.3 section r8: a table inside a figure (the sorting table) was 7 px wider than the column at 768 px. A table in a
+    figure now scrolls inside its card, as every other table does (3.1, 5.4, 5.5, 6.2 and 6.3 have one).
+- Audit: 0 missing. 6.1 565 text blocks, 6.2 544, 6.3 679, 6.4 567, 6.5 498, 6.6 554, case file 161 (11 code files,
+  `common.js` `00fb65df7953`). Activities' code word for word.
+- Comparison with the published pages: 0 differences on all 7 pages. 130 worked-example inputs (6.2's balancing boxes
+  among them), 211 check options, 320 number-task inputs, 239 pick and 243 Decide options, 3 drawings in case evidence, 5
+  activities over 200 steps.
+- `check.js`, 9 runs per page: 63 of 63. No overflow, no tap target under 40 px. The five activities worked to their end:
+  6.1 and 6.2's benches six equations each (Check before balancing says what is off, then the coefficients the page's own
+  judge accepts, raised with +), 6.3's sorter 15 equations, the case file's two parts, the recommendation kept after a
+  reload. Frames 8 of 8. Saved work 8 of 8 per lesson, 5 of 5 on the case file.
+- Canvas labels under 11 px, each larger than on the published page (in brackets): 6.5 `balloons` 8 px (7), `batches` 9 px
+  (7), `lrBars` 10.5 px (7.7), 6.6 `hofmann` 8.9 px (5.2). Element symbols and subscripts.
+- Screenshots read (166): every reading section and mission at 1024 x 768 light, missions light and dark, the case file's
+  three parts in both, the unit page at 768 and 1366 in both. Found: the tiled dropdown arrow in the dark theme (fixed,
+  above). Slides open for 6.1 to 6.4 and are marked unavailable for 6.5 and 6.6, as on the live unit page.
+- Content notes (no change): 6.1 and 6.2 list a vocabulary term "undefined", which the published pages show as a button
+  reading "undefined"; it has no glossary entry and is left out of the new vocabulary lists (reported in phase A).
+- Answers shown by models (D5): `units/6/answers-shown.md`. 4 matches: 1 read off by design (6.4's coefficient 18, which
+  the case's own equation shows), 3 coincidences.
+- Hub: Unit 6 added.
+- Decided in the teacher's place: the model column stays in view and scrolls in its own frame (b above); 6.2's balancing
+  examples are cards of their own.

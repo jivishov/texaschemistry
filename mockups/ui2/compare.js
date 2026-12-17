@@ -31,7 +31,10 @@ const SEED = `(()=>{let s=20261217;Math.random=()=>{s=(s*1664525+1013904223)>>>0
 
 /* in both pages: plain text of an element, without the verdict word and without labels the new design adds */
 const HELP = `window.__norm=t=>String(t||'').replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim().replace(/^[✓✗]\\s*/,'').replace(/^(Correct\\.|Not yet\\.)\\s*/,'').replace(/^[✓✗]\\s*/,'').trim();
-window.__txt=(e,drop)=>{if(!e)return '';const c=e.cloneNode(true);(drop||[]).forEach(s=>c.querySelectorAll(s).forEach(x=>x.remove()));return __norm(c.textContent)};
+window.__txt=(e,drop)=>{if(!e)return '';const c=e.cloneNode(true);
+  /* an icon button (adapter.js, .icb) reads as its word, as its own textContent does; a copy would read only its icon */
+  const ob=[...e.querySelectorAll('button.icb')],cb=[...c.querySelectorAll('button.icb')];cb.forEach((x,i)=>{x.textContent=ob[i].textContent});
+  (drop||[]).forEach(s=>c.querySelectorAll(s).forEach(x=>x.remove()));return __norm(c.textContent)};
 window.__set=(inp,v)=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))};
 window.__wait=ms=>new Promise(r=>setTimeout(r,ms));`;
 
@@ -59,6 +62,8 @@ const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPr
   const nw = await open(ctxNew, NEW, 'new');
   const LIVE = await nw.evaluate(() => window.LIVE);
 
+  /* activity text leaves out a 3D view's scale bar (.v3scale, hidden from screen readers): it picks its length from the size
+     the model is drawn at, which differs between the two layouts */
   /* ---------------- worked examples ---------------- */
   const orR = CASE ? null : await open(ctxOld, OLD_R, 'old reading');
   for (const [id, w] of CASE ? [] : Object.entries(LIVE.we)) {
@@ -219,7 +224,7 @@ const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPr
     /* the published page docks the mission's header into #mbody (dock()); it is the page's frame, not the activity */
     /* ... and moves the activity's own buttons in .cnav into that header's pager (dock(), as button.pg): their text is
        compared on its own, wherever they sit */
-    const text = async (p, r) => p.evaluate(r => { const e = document.querySelector(r); return e ? __txt(e, ['.mhead', '.cnav']) + ' | ' + [...document.querySelectorAll('.cnav button, .mhead button.pg')].map(x => __norm(x.textContent)).filter(Boolean).join(' | ') : null; }, r);
+    const text = async (p, r) => p.evaluate(r => { const e = document.querySelector(r); return e ? __txt(e, ['.mhead', '.cnav', '.v3scale']) + ' | ' + [...document.querySelectorAll('.cnav button, .mhead button.pg')].map(x => __norm(x.textContent)).filter(Boolean).join(' | ') : null; }, r);
     const t0 = [await text(om, ROOT_OLD), await text(nw, ROOT_NEW)];
     if (t0[0] !== t0[1]) diff(`activity ${k}: the text it draws at first`, t0[0], t0[1]);
     /* answer boxes: a stray value, then the answers its own data names */
@@ -241,7 +246,7 @@ const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPr
        the activity: its own Next to the next mission, Start over) */
     if (!nb[0]) {
       const press = (r) => `(async()=>{const h=document.querySelector('${r}');const bs=[...h.querySelectorAll('button')].filter(b=>!b.disabled&&!b.hidden&&!b.closest('[hidden]')&&!b.closest('.cnav')&&!/next$/.test(b.id)&&!/^(Finish|Start over|Reset)/.test(b.textContent.trim())&&!b.classList.contains('correct')&&!b.classList.contains('wrong')&&b.getAttribute('aria-pressed')!=='true');
-        const b=bs[(window.__pk=(window.__pk||0)+1)%bs.length];if(!b)return null;b.click();await __wait(60);return __txt(h,['.mhead','.cnav'])})()`;
+        const b=bs[(window.__pk=(window.__pk||0)+1)%bs.length];if(!b)return null;b.click();await __wait(60);return __txt(h,['.mhead','.cnav','.v3scale'])})()`;
       for (let j = 0; j < 40; j++) {
         const o = await om.evaluate(press(ROOT_OLD)), n = await nw.evaluate(press(ROOT_NEW));
         if (o === null && n === null) break;

@@ -140,6 +140,11 @@ class Lesson:
         body = clone(f)
         if body.select_one('figcaption'):
             body.select_one('figcaption').decompose()
+        # a table in a figure (6.3's sorting table, 3.1's) scrolls inside its card when it is wider than the column, as
+        # every other table does (div.tw), instead of widening the page
+        for t in body.find_all('table'):
+            if not t.find_parent(class_='tw'):
+                t.wrap(BeautifulSoup('', 'html.parser').new_tag('div', attrs={'class': 'tw'}))
         svg = f.select_one('svg')
         self.figs.append({'sid': sid, 'cls': cls, 'alt': svg.get('aria-label', '') if svg is not None else '', 'caption': norm(cap.get_text()) if cap else ''})
         kind = ' '.join(['dfig'] + [c for c in cls if c in ('wide', 'stm')])
@@ -213,6 +218,8 @@ class Lesson:
                         p['vals'] = [float(x) for x in f['data-wrong'].split(',') if x.strip()]
                     if f.has_attr('data-sci'):
                         p['sci'], p['rel'] = True, float(f.get('data-rel', '0.005'))
+                        if f.has_attr('data-unit'):     # the unit of the kit's "In scientific notation" line (6.4: "CO₂ molecules")
+                            p['sunit'] = f['data-unit']
                     else:
                         p['tol'] = float(f['data-tol'])
                 parts.append(p)
@@ -278,7 +285,10 @@ class Lesson:
             elif b.name == 'aside' and 'key' in cls:
                 ps = b.find_all('p', recursive=False)
                 assert 'label' in (ps[0].get('class') or [])
-                h += f'      <div class="card keybox"><div class="kick">{inner(ps[0])}</div>' + ''.join(f'<p>{inner(p)}</p>' for p in ps[1:]) + '</div>\n'
+                # a key box's paragraphs; one with a standard and a simpler version (1.5's Archimedes box) keeps both, as
+                # every dual paragraph does
+                h += f'      <div class="card keybox"><div class="kick">{inner(ps[0])}</div>' + ''.join(
+                    self.para(p).strip() if 'dual' in (p.get('class') or []) else f'<p>{inner(p)}</p>' for p in ps[1:]) + '</div>\n'
             elif 'aside-note' in cls:
                 h += f'      <p class="aside">{inner(b)}</p>\n'
             elif b.name == 'p' and not cls and depth:

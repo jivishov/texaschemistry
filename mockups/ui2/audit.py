@@ -239,6 +239,8 @@ def audit(unit, no, src, D, page_path, show):
                     want['vals'] = [float(x) for x in f['data-wrong'].split(',') if x.strip()]
                 if f.has_attr('data-sci'):
                     want.update(sci=True, rel=float(f.get('data-rel', '0.005')))
+                    if f.has_attr('data-unit'):
+                        want['sunit'] = f['data-unit']
                 else:
                     want['tol'] = float(f['data-tol'])
                 got = {x: pw.get(x) for x in want}
