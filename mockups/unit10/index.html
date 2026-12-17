@@ -666,6 +666,9 @@ body:not(.is-read) .pop .ro{display:none}
 .sim input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--line)}
 .sim input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 1px 5px rgba(0,0,0,.3)}
 .sim input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 1px 5px rgba(0,0,0,.3)}
+/* number and text boxes a model makes (7.5's ideal-gas calculator): the row height of the other controls */
+.sim input[type=number],.sim input[type=text]{min-height:44px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--ink);font:500 16px var(--mono);padding:0 10px}
+@media (pointer:coarse){.sim input[type=number],.sim input[type=text]{min-height:48px}}
 .sim .cv{position:relative;margin:12px auto 0;width:calc(100% - 32px);max-width:min(calc(100% - 32px),max(430px,calc((100vh - var(--bar) - 250px)*var(--ar,2))));
   border-radius:12px;overflow:hidden;background:var(--paper2);border:1px solid var(--line)}
 .sim .cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -758,6 +761,10 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 @media (pointer:coarse){.slides{min-height:50px}}
 @media (min-width:1900px){.slides{font-size:15.5px;min-height:50px;padding:0 20px}}
 @media (max-width:940px){.tabs button,.slides{padding:0 12px;gap:6px}}
+/* the label of the step that holds a worked example's answer field or its worked answer ("Result", "Check", "Meaning") */
+.akey{font:600 12px/1.3 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:8px;align-self:center}
+.partq{font:500 15px/1.45 var(--display);color:var(--muted);margin:4px 0 10px}.partq b{color:var(--ink)}
+.partdone{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 14.5px var(--display);color:var(--muted);margin:0 0 8px}.partdone svg.ic{color:var(--ok)}.partdone b{color:var(--ink);font-family:var(--mono);font-weight:500}
 
 /* Unit 10's own classes: full-width readouts, slider rows, the fixed notes of its models, the sorter's cards,
    the steps of the 10.3 investigation, equations, and the ledgers and energy diagrams of the missions */

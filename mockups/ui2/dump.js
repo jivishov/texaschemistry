@@ -14,7 +14,8 @@ function missions(slip) {
   const M = window.MISSIONS, j = v => JSON.parse(JSON.stringify(v)), out = j(M);
   if (!M.order) { out.order = ['court', 'build', 'work'].filter(k => M[k]); out.orderDefault = true; }   /* 2.1: the controller's own default order */
   for (const k of out.order) { if (typeof M[k].mount === 'function') out[k].mount = true; if (M[k].targets) out[k].build = true; }
-  return { MISSIONS: out, SLIP: slip && U2[slip] && U2[slip].SLIP ? j(U2[slip].SLIP) : {} };
+  /* the lesson's own set for the "name the idea" task (window.PICKS), and 2.1's five atomic models (window.MODELS) */
+  return { MISSIONS: out, SLIP: slip && U2[slip] && U2[slip].SLIP ? j(U2[slip].SLIP) : {}, PICKS: window.PICKS ? j(window.PICKS) : null, MODELS: window.MODELS ? j(window.MODELS) : null };
 }
 const count = M => M.order.map(t => M[t].mount ? 'activity' : M[t].build ? 'builder' : (M[t].cases || []).length).join('+');
 (async () => {

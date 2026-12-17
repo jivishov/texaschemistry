@@ -41,6 +41,8 @@ function Tasks(root,tasks,opt={}){
   const whyOf=t=>t.type==='num'?(t.why||''):((t.opts.find(o=>o[1])||[])[2]||'');
   function render(focus){
     const fin=!opt.compact&&S.cur===-1;let h='';
+    /* the parts of a worked example with two or more answer fields: those solved stay on screen above the one being worked */
+    if(opt.parts)h+=tasks.map((t,i)=>[t,st[i],i]).filter(x=>x[1].done&&x[2]!==S.cur).map(([t,s,i])=>`<p class="partdone">${IC.check}<span>Part ${i+1} of ${N}${t.label?' · '+t.label:''}</span><b>${s.out}</b></p>`).join('');
     if(!opt.compact)h+='<ol class="path">'+tasks.map((t,i)=>`<li class="${st[i].done?'done':''} ${i===S.cur?'cur':''}"><span class="nd">${st[i].done?IC.check:i+1}</span><span class="nl">${t.kind||''}</span></li>`).join('')+'</ol>';
     if(fin){const first=st.filter(s=>s.tries===0).length;
       h+=`<div class="card fin"><div class="tick">${IC.check}</div><h3>${opt.doneTitle||'Done'}</h3><p>${N} of ${N} tasks solved.</p><p>${first===N?'Every one on the first try.':first+' on the first try.'}</p>${opt.doneNote?`<p class="finnote">${opt.doneNote}</p>`:''}<div class="cta">${opt.doneCta||''}</div></div>`;
@@ -53,16 +55,19 @@ function Tasks(root,tasks,opt={}){
   function card(i){
     const t=tasks[i],s=st[i];
     let h=`<article class="card task"><header><span class="kick keep">${opt.compact?(t.kick||'Stop and check'):title(t,i)+' of '+N}</span><span class="code">${t.code||''}</span></header><h3>${t.q}</h3>${t.extra||''}`;
-    if(t.type==='num')h+=`<form class="ans" novalidate><div class="field">${t.pre?`<span class="unit" style="margin:0 8px 0 0">${t.pre}</span>`:''}${t.sci?'<span data-sci></span>':`<input inputmode="decimal" autocomplete="off" aria-label="${esc(t.label||'Your answer')}" value="${esc(s.val)}" ${s.done?'disabled':''} placeholder="?">`}${t.unit?`<span class="unit">${t.unit}</span>`:''}</div>${s.done?'':'<button class="btn pri">Check</button>'}</form>`;
+    if(opt.parts)h+=`<p class="partq"><b>Part ${i+1} of ${N}</b>${t.label?' · '+t.label:''}</p>`;
+    if(t.type==='num')h+=`<form class="ans" novalidate><div class="field">${t.key?`<span class="akey">${t.key}</span>`:''}${t.pre?`<span class="unit" style="margin:0 8px 0 0">${t.pre}</span>`:''}${t.sci?'<span data-sci></span>':`<input inputmode="decimal" autocomplete="off" aria-label="${esc(t.label||'Your answer')}" value="${esc(s.val)}" ${s.done?'disabled':''} placeholder="?">`}${t.unit?`<span class="unit">${t.unit}</span>`:''}</div>${s.done?'':'<button class="btn pri">Check</button>'}</form>`;
     else h+=t.opts.map((o,k)=>{const bad=s.bad.includes(k),ok=s.done&&o[1];return `<button class="opt ${ok?'ok':''} ${bad?'bad':''}" data-k="${k}" ${s.done||bad?'disabled':''}><span class="l">${'ABCDEFGH'[k]}</span><span>${o[0]}${(bad||ok)&&o[2]?`<small>${o[2]}</small>`:''}</span></button>`}).join('');
-    if(fb&&t.type==='num')h+=`<div class="fb ${fb.ok?'ok':'no'}" role="status"><b>${fb.ok?'Correct.':fb.soft?'':'Not yet.'}</b> ${fb.msg}</div>`;
+    if(fb&&t.type==='num')h+=`<div class="fb ${fb.ok?'ok':'no'}" role="status"><b>${fb.ok?'Correct.':fb.soft?'':'Not yet.'}</b> ${fb.ok&&t.xkey&&fb.msg?`<span class="akey">${t.xkey}</span> `:''}${fb.msg}</div>`;
     if(s.hint&&t.hint&&!(fb&&fb.h)&&!s.done)h+=`<div class="hintbox"><b>Hint</b>${hintOf(t)}</div>`;
     h+='<footer>';
     if(s.done)h+=opt.compact?'':`<span></span><button class="btn pri" data-next data-af>${st.every(x=>x.done)?'See your results':'Next task'} ${IC.arrow}</button>`;
     else h+=(!s.hint&&t.hint?`<button class="link" data-hint>${IC.bulb} Need a hint?</button>`:'<span></span>')+(s.tries?`<span class="fine">${s.tries} ${s.tries>1?'tries':'try'} so far. Keep going.</span>`:'');
     return h+'</footer></article>';
   }
-  function solve(i,out){const s=st[i];s.done=true;s.out=out;save();opt.onSolve&&opt.onSolve(i);opt.onProgress&&opt.onProgress(st.filter(x=>x.done).length)}
+  function solve(i,out){const s=st[i];s.done=true;s.out=out;
+    if(opt.parts&&i<N-1){S.cur=i+1;fb=null}   /* the next part follows; its message waits for its own answer */
+    save();opt.onSolve&&opt.onSolve(i);opt.onProgress&&opt.onProgress(st.filter(x=>x.done).length)}
   function bind(){
     const rs=$('[data-reset]',root);rs&&rs.addEventListener('click',()=>{if(opt.key)Store.del(opt.key);opt.onReset?opt.onReset():location.reload()});
     const i=S.cur,t=tasks[i],s=st[i];if(!t)return;
@@ -80,7 +85,7 @@ function Tasks(root,tasks,opt={}){
       if(!m&&t.sci&&U2.sci){const j=U2.sci.judge(x,t.ans,t.rel||.005);if(j.kind==='x10'||j.kind==='exp')m=U2.sci.SLIP[j.kind]}
       if(m)fb={ok:false,msg:m};else if(t.miss){fb={ok:false,msg:noYet(t.miss)};if(s.tries>1)s.hint=true}else{fb={ok:false,msg:hintOf(t),h:true};s.hint=true}
       save();render(true);const f=$('.field',root);f&&f.classList.add('shake')});
-    $$('.opt',root).forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;if(t.opts[k][1])solve(i,'✓');else{s.tries++;s.bad.push(k);save()}render(true)}));
+    $$('.opt',root).forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;if(t.opts[k][1])solve(i,opt.parts?t.opts[k][0]:'✓');else{s.tries++;s.bad.push(k);save()}render(true)}));
     const hb=$('[data-hint]',root);hb&&hb.addEventListener('click',()=>{s.hint=true;fb=null;save();render()});
     const nb=$('[data-next]',root);nb&&nb.addEventListener('click',()=>{fb=null;S.cur=st.findIndex(x=>!x.done);save();render(true);if(S.cur===-1&&opt.onAll)opt.onAll()});
   }
@@ -101,8 +106,8 @@ function mountSims(scope=document){$$('[data-sim]',scope).forEach(d=>{if(d._m)re
 /* ---------- reading: glossary ---------- */
 const GLOSS=LIVE.gloss;let glossEl=null;
 document.addEventListener('click',e=>{const t=e.target.closest('.term');if(glossEl){glossEl.remove();glossEl=null}if(!t)return;
-  const g=GLOSS[t.dataset.term],r=t.getBoundingClientRect();if(!g)return;glossEl=document.createElement('div');glossEl.className='card gloss';glossEl.setAttribute('role','note');
-  glossEl.innerHTML=`<b>${t.dataset.term}</b>${g[0]}${g[1]?` <i>Spanish: ${g[1]}</i>`:''}`;document.body.append(glossEl);
+  const term=t.dataset.term||t.dataset.t,g=GLOSS[term],r=t.getBoundingClientRect();if(!g)return;glossEl=document.createElement('div');glossEl.className='card gloss';glossEl.setAttribute('role','note');
+  glossEl.innerHTML=`<b>${term}</b>${g[0]}${g[1]?` <i>Spanish: ${g[1]}</i>`:''}`;document.body.append(glossEl);
   glossEl.style.left=clamp(r.left+scrollX,8,innerWidth-glossEl.offsetWidth-8)+'px';glossEl.style.top=r.bottom+scrollY+6+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&glossEl){glossEl.remove();glossEl=null}});
 
@@ -135,9 +140,12 @@ $$('[data-we]').forEach(root=>{
   const hosts=ws.map(w=>{const h=document.createElement('div');h.className='tasksin';root.append(h);
     const x=w.steps.length?'<dl>'+w.steps.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')+'</dl>':'';
     const base={kick:'Worked example '+w.lvl,q:w.q,extra:x?`<div class="xtra">${x}</div>`:'',hint:w.hint};
-    const task=w.type==='sel'?{...base,type:'choice',opts:w.opts.map(o=>[o[1],o[0]==='ok'?1:0,o[0]==='ok'?w.wex:noYet(w.msg)])}
-      :{...base,type:'num',pre:w.pre,unit:w.unit,ans:w.ans,tol:w.tol,sci:w.sci,rel:w.rel,label:w.aria,wrong:w.wrong,why:w.wex,miss:w.msg};
-    Tasks(h,[task],{compact:true,key:'we:'+w.id});return h});
+    /* one task per answer field: a single field is the whole example; with two or more each is a part, checked in turn, and
+       only the last one's right answer shows the worked answer, as the kit's reader shows it once every field is right */
+    const one=(p,why)=>p.type==='sel'?{...base,type:'choice',label:p.aria,key:p.key,opts:p.opts.map(o=>[o[1],o[0]==='ok'?1:0,o[0]==='ok'?(why&&w.xkey?`<span class="akey">${w.xkey}</span> `:'')+why:noYet(w.msg)])}
+      :{...base,type:'num',key:p.key,xkey:why?w.xkey:'',pre:p.pre,unit:p.unit,ans:p.ans,tol:p.tol,sci:p.sci,rel:p.rel,label:p.aria,wrong:p.wrong,why,miss:w.msg};
+    const ts=w.type==='multi'?w.parts.map((p,k)=>one(p,k===w.parts.length-1?w.wex:'')):[one(w,w.wex)];
+    Tasks(h,ts,{compact:true,key:'we:'+w.id,parts:ts.length>1});return h});
   const show=i=>{$$('[role=tab]',root).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));hosts.forEach((h,k)=>h.hidden=k!==i)};
   $$('[role=tab]',root).forEach(b=>b.onclick=()=>show(+b.dataset.i));show(0)});
 
@@ -151,15 +159,39 @@ mountSims($('#s-read'));
 const MIS=LIVE.missions,MK=MIS.order;
 let mk=Store.get('mk',MK[0]),caseI=Store.get('caseI',{});if(!MK.includes(mk))mk=MK[0];
 const caseDone=c=>{const s=Store.get('mc:'+c.id,null);return !!(s&&s.st&&s.st.length&&s.st.every(x=>x.done))};
-const mDone=k=>MIS.tabs[k].cases.every(caseDone);
+/* an activity reports how many of its total it has done (api.done), under the kit's own key, as on the published page */
+const KS=U2.store||{get:(k,d)=>d,set(){}},actN=k=>(KS.get('cdone',{})||{})[k]||0;
+const mDone=k=>MIS.tabs[k].act?actN(k)>=MIS.tabs[k].total:MIS.tabs[k].cases.every(caseDone);
 const tabMission=()=>{$('#tabM').textContent=MK.filter(mDone).length+'/'+MK.length};
-function caseTasks(m,c,ci){
-  return c.nums.map(n=>({type:'num',kind:'Calculate',code:'SEP 2(C)',unit:n.unit,ans:n.ans,tol:n.tol,q:n.q,wrong:n.wrong,why:n.why,hint:n.hint}))
-    .concat(c.pick?[{type:'choice',kind:m.pickLabel,code:m.pickTeks,q:c.pick.q||m.pickQ,opts:c.pick.opts.map(o=>[o[1],o[0]===c.pick.ans?1:0,o[0]===c.pick.ans?'Correct. '+c.pick.why:c.pick.no])}]:[])
+/* the kit's missions controller words a task the lesson leaves unworded this way; the new page keeps them */
+const KIT={num:'Not yet. Check which quantities to compare, then try again.',pickQ:'Which model first explained this evidence?',pickLabel:'Model',
+  pickNo:name=>`Not ${name}. Ask which model first had the idea this evidence needs. Earlier models lacked it; later ones inherited it.`};
+function caseTasks(m,c,ci){const P=c.pick,teks=(LIVE.obj[c.obj]||{}).teks||'';
+  return c.nums.map(n=>({type:'num',kind:'Calculate',code:'SEP 2(C)',unit:n.unit,ans:n.ans,tol:n.tol,q:n.q,wrong:n.wrong,why:n.why,hint:n.hint,miss:n.hint?null:KIT.num}))
+    .concat(P?[{type:'choice',kind:m.pickLabel||KIT.pickLabel,code:m.pickTeks||teks,q:P.q||m.pickQ||KIT.pickQ,
+      opts:(P.opts||m.picks).map(o=>[(o[2]||'')+o[1],o[0]===P.ans?1:0,o[0]===P.ans?'Correct. '+P.why:(P.no||m.pickNo||KIT.pickNo(o[1]))])}]:[])
     .concat([{type:'choice',kind:'Decide',code:'SEP 3(A)',q:c.q,opts:turn(c.opts,ci+1)}])}
 function missionChips(){$('#mPick').innerHTML=MK.map((k,i)=>{const d=mDone(k);return `<button class="chip ${d?'done':''}" data-m="${k}" aria-pressed="${k===mk}">${d?IC.check:`<i>${i+1}</i>`}<span>${MIS.tabs[k].title}</span></button>`}).join('')}
 function mset(k,ci){mk=k;Store.set('mk',mk);if(ci!=null){caseI[k]=ci;Store.set('caseI',caseI)}mcase()}
-function mcase(){const m=MIS.tabs[mk],cs=m.cases,i=clamp(caseI[mk]||0,0,cs.length-1),c=cs[i],o=LIVE.obj[c.obj]||{teks:''},mi=MK.indexOf(mk);
+/* ---------- missions: an activity. The lesson's own code (window.MISSIONS[k].mount, from its missions data, loaded
+   unchanged) draws into the host and reports through the kit's api: store (the kit's, under the published page's keys),
+   reveal, done(n) and next() ---------- */
+const reveal=el=>{const d=el.getBoundingClientRect().bottom+16-innerHeight;if(d>0)scrollBy({top:d,behavior:'smooth'})};
+function mact(){const m=MIS.tabs[mk],mi=MK.indexOf(mk),own=(window.MISSIONS||{})[mk];
+  $('#mKick').textContent=`Mission ${mi+1} of ${MK.length} · ${m.sub}`;$('#mH1').innerHTML=m.title;
+  $('#mCases').innerHTML=`<div class="actwrap"><details class="card actbrief" open><summary>Mission brief</summary><p>${m.intro}</p></details>
+    <div class="actprog" role="status"><span id="mScore"></span><span class="bar2"><i id="actBar"></i></span></div>
+    <div class="acthost" data-act="${mk}"></div><div class="card actend" id="actEnd" hidden></div></div>`;
+  const upd=()=>{const n=Math.min(actN(mk),m.total);$('#mScore').textContent=`${n} of ${m.total} done`;$('#actBar').style.width=(100*n/m.total)+'%';missionChips();tabMission();
+    const e=$('#actEnd'),nm=MK.find(k=>!mDone(k));e.hidden=!mDone(mk);
+    if(mDone(mk))e.innerHTML=`<span class="fine">${IC.check} Mission complete.</span>`+(nm?`<button class="btn pri" data-m="${nm}">Next mission: ${MIS.tabs[nm].title} ${IC.arrow}</button>`:LIVE.next?`<a class="btn pri" href="${LIVE.next.href}">${LIVE.next.label} ${IC.arrow}</a>`:'')};
+  const host=$('#mCases .acthost');
+  if(!own||typeof own.mount!=='function'){host.textContent='This activity could not be loaded.';return}
+  try{own.mount(host,{store:U2.store,reveal,done(n){const d=KS.get('cdone',{})||{};d[mk]=Math.max(d[mk]||0,n);KS.set('cdone',d);upd()},
+    next(){const i=MK.indexOf(mk);if(MK[i+1]){mset(MK[i+1]);top0()}else{upd();const e=$('#actEnd');e.hidden=false;if(!mDone(mk))e.innerHTML=LIVE.next?`<span></span><a class="btn pri" href="${LIVE.next.href}">${LIVE.next.label} ${IC.arrow}</a>`:'';reveal(e)}}})}
+  catch(e){console.error('activity '+mk,e)}
+  U2.iconBtn&&$$('button.btn',host).forEach(U2.iconBtn);upd()}
+function mcase(){if(MIS.tabs[mk].act)return mact();const m=MIS.tabs[mk],cs=m.cases,i=clamp(caseI[mk]||0,0,cs.length-1),c=cs[i],o=LIVE.obj[c.obj]||{teks:''},mi=MK.indexOf(mk);
   $('#mKick').textContent=`Mission ${mi+1} of ${MK.length} · ${m.sub}`;$('#mH1').innerHTML=m.title;
   $('#mCases').innerHTML=`<div class="work"><div class="card casecard"><div class="kick keep">Case ${i+1} of ${cs.length} · ${c.ctx} <span class="code">· Objective ${c.obj} · ${o.teks}</span></div><h2>${c.title}</h2>${c.ev}
       <details class="fine how"><summary>How to work these cases</summary><p>${m.intro}</p></details></div>

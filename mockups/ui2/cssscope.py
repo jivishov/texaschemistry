@@ -1,0 +1,179 @@
+"""CSS scoping for the activity host (convert.py).
+
+A missions activity of Units 1 to 7 runs its own code unchanged and draws its own markup, styled by the kit's missions
+stylesheets (tokens.css components, kit-missions.css, the unit's missions.css, the lesson's missions-extra.css). On the new
+page that markup sits inside <div class="acthost">. Two things keep the two designs apart:
+
+  scope(css, host)     every selector of the activity's stylesheets is put under the host (".acthost .task"); a selector
+                       on :root, html or body is moved onto the host, and one under a theme switch
+                       ([data-theme=dark] .x) keeps the switch above the host. @media and @supports blocks are scoped
+                       inside; @keyframes and @font-face are left as they are.
+  fence(css, host)     the reverse, for the new page's own stylesheet: every rule whose subject carries a class or an id
+                       gets :where(:not(.acthost *)) on its subject, so it does not reach into an activity. :where adds no
+                       specificity, so the order of the new page's own rules is unchanged. Rules on bare elements (h2, p,
+                       button) still apply everywhere.
+
+  drop(css, other)     the rules of css that other holds too, word for word (the component kit the readings share, which
+                       kit.css replaces with the new look)
+
+A small parser: comments are removed, blocks are matched by braces, selector lists are split on top-level commas.
+"""
+import re
+
+_COMMENT = re.compile(r'/\*.*?\*/', re.S)
+
+
+def _blocks(css):
+    """[(prelude, body or None)]: rules and at-rules at the top level of css. body is the text inside the braces."""
+    out, i, n = [], 0, len(css)
+    while i < n:
+        j = i
+        depth = 0
+        while j < n and css[j] != '{' and css[j] != ';':
+            j += 1
+        if j >= n:
+            if css[i:].strip():
+                out.append((css[i:].strip(), None))
+            break
+        if css[j] == ';':     # @import, @charset
+            out.append((css[i:j + 1].strip(), None))
+            i = j + 1
+            continue
+        k = j
+        while k < n:
+            if css[k] == '{':
+                depth += 1
+            elif css[k] == '}':
+                depth -= 1
+                if depth == 0:
+                    break
+            elif css[k] in '"\'':
+                q = css[k]
+                k += 1
+                while k < n and css[k] != q:
+                    k += 2 if css[k] == '\\' else 1
+            k += 1
+        out.append((css[i:j].strip(), css[j + 1:k]))
+        i = k + 1
+    return [(p, b) for p, b in out if p or b]
+
+
+def _split(sel):
+    """Split a selector list on top-level commas."""
+    parts, depth, cur = [], 0, ''
+    for ch in sel:
+        if ch in '([':
+            depth += 1
+        elif ch in ')]':
+            depth -= 1
+        if ch == ',' and depth == 0:
+            parts.append(cur.strip())
+            cur = ''
+        else:
+            cur += ch
+    if cur.strip():
+        parts.append(cur.strip())
+    return parts
+
+
+_ROOT = re.compile(r'^(?::root|html|body)(?![\w-])')
+_THEME = re.compile(r'^((?::root|html)?\[data-theme[^\]]*\](?::not\([^)]*\))*|:root:not\(\[data-theme[^\]]*\]\))')
+
+
+_ROOTONLY = re.compile(r'^(?::root|html)?(?:\[data-theme[^\]]*\]|:not\(\[data-theme[^\]]*\]\))*$')
+
+
+def _scope_sel(s, host):
+    m = _THEME.match(s)
+    if m:       # a theme switch on the root: keep it above the host
+        rest = s[m.end():].strip()
+        rest = _ROOT.sub('', rest).strip() if _ROOT.match(rest) else rest
+        return f'{m.group(1)} {host}' + (f' {rest}' if rest else '')
+    if _ROOT.match(s):      # :root, html, body: the host itself
+        rest = _ROOT.sub('', s, count=1)
+        if rest.startswith((' ', '>', '+', '~')) or not rest:
+            return host + rest
+        return host + rest
+    return f'{host} {s}'
+
+
+def scope(css, host='.acthost'):
+    out = []
+    for pre, body in _blocks(_COMMENT.sub('', css)):
+        if body is None:
+            continue
+        if pre.startswith('@'):
+            if re.match(r'@(media|supports|layer|container)\b', pre):
+                out.append(f'{pre}{{{scope(body, host)}}}')
+            elif re.match(r'@(keyframes|-webkit-keyframes|font-face|property)\b', pre):
+                out.append(f'{pre}{{{body}}}')
+            continue
+        decl = body.strip()
+        if not decl:
+            continue
+        sels = _split(pre)
+        # the kit's colour tokens on the root are left out: the activity takes the new page's tokens of the same names
+        if all(_ROOTONLY.match(x) for x in sels) and all(re.match(r'\s*(--[\w-]+|color-scheme)\s*:', d) for d in decl.split(';') if d.strip()):
+            continue
+        out.append(','.join(_scope_sel(s, host) for s in sels) + '{' + decl + '}')
+    return '\n'.join(out)
+
+
+_PSEUDO_EL = re.compile(r'(::?(?:before|after|placeholder|marker|selection|first-line|first-letter|-webkit-[\w-]+)(?:\([^)]*\))?)$')
+
+
+def _fence_sel(s, host):
+    # the subject: the last compound selector
+    parts = re.split(r'(\s*[>+~]\s*|\s+)(?![^(]*\))', s)
+    last = parts[-1]
+    if not re.search(r'[.#]', re.sub(r'\([^)]*\)', '', last)):
+        return s
+    m = _PSEUDO_EL.search(last)
+    guard = f':where(:not({host} *))'
+    last = last[:m.start()] + guard + m.group(1) if m else last + guard
+    return ''.join(parts[:-1]) + last
+
+
+def fence(css, host='.acthost'):
+    out = []
+    for pre, body in _blocks(_COMMENT.sub('', css)):
+        if body is None:
+            out.append(pre)
+            continue
+        if pre.startswith('@'):
+            if re.match(r'@(media|supports|layer|container)\b', pre):
+                out.append(f'{pre}{{{fence(body, host)}}}')
+            else:
+                out.append(f'{pre}{{{body}}}')
+            continue
+        out.append(','.join(_fence_sel(s, host) for s in _split(pre)) + '{' + body.strip() + '}')
+    return '\n'.join(out)
+
+
+def drop(css, other):
+    """The rules of css that other also holds, word for word, are left out (at the top level and inside @media)."""
+    have = set()
+
+    def collect(c, at=''):
+        for pre, body in _blocks(_COMMENT.sub('', c)):
+            if body is None:
+                continue
+            if pre.startswith('@') and re.match(r'@(media|supports)\b', pre):
+                collect(body, at + pre)
+            else:
+                have.add((at, pre.strip(), re.sub(r'\s+', ' ', body.strip())))
+    collect(other)
+
+    def walk(c, at=''):
+        out = []
+        for pre, body in _blocks(_COMMENT.sub('', c)):
+            if body is None:
+                continue
+            if pre.startswith('@') and re.match(r'@(media|supports)\b', pre):
+                inner = walk(body, at + pre)
+                if inner.strip():
+                    out.append(f'{pre}{{{inner}}}')
+            elif (at, pre.strip(), re.sub(r'\s+', ' ', body.strip())) not in have:
+                out.append(f'{pre}{{{body}}}')
+        return '\n'.join(out)
+    return walk(css)

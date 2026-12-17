@@ -25,7 +25,7 @@ python3 "$HERE/prep.py" --unit "$UNIT" --repo "$REPO" --srcref "$SRCREF" --kitre
 [ "$PUB" = 1 ] || python3 "$WORK/site/tools/pages-kit/kit.py" build "$UNIT" "$WORK/site"
 node "$HERE/dump.js" "$WORK/site" "$UNIT" "$WORK/data.json"
 python3 "$HERE/convert.py" --unit "$UNIT" --src "$WORK/site/tools/pages-kit/src/unit$UNIT" --kit "$WORK/site/tools/pages-kit" --data "$WORK/data.json" --out "$OUT"
-python3 "$HERE/audit.py" --unit "$UNIT" --src "$WORK/site/tools/pages-kit/src/unit$UNIT" --data "$WORK/data.json" --pages "$OUT"
+python3 "$HERE/audit.py" --unit "$UNIT" --src "$WORK/site/tools/pages-kit/src/unit$UNIT" --data "$WORK/data.json" --pages "$OUT" --kit "$WORK/site/tools/pages-kit"
 # the pages must also run in an iframe's srcdoc (the Claude app's file preview), in a sandboxed frame and from disk
 node "$HERE/frames.js" "$OUT/index.html" "$OUT"/lesson-*.html
 echo "work folder left at $WORK (kit-built pages in $WORK/site/unit$UNIT)"

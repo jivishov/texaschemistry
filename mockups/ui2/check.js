@@ -35,14 +35,18 @@ function driver() {
       const tol = t.sci ? Math.abs(t.ans) * (t.rel || .005) : t.tol; if (UM.slipOf(v, t.wrong, tol, t.ans) !== kind) continue;   /* shadowed by an earlier path */
       submit(host, v, t.sci); expect(where + ' wrong path ' + kind, $('.fb.no', host), UM.SLIP[kind]); n.slips++; }
     const s = stray(t); if (s != null) { submit(host, s, t.sci); expect(where + ' stray value', $('.fb.no', host), noYet(miss)); n.misses++; }
-    submit(host, t.ans, t.sci); const ok = $('.fb.ok', host); if (!ok) return fail(where, 'the right answer ' + t.ans + ' was not accepted');
+    submit(host, t.ans, t.sci); const ok = $('.fb.ok', host);
+    if (!t.why) { if (!ok && !$('.partdone', host) && !$('.field input:disabled', host)) return fail(where, 'the right answer ' + t.ans + ' was not accepted'); n.right++; return; }
+    if (!ok) return fail(where, 'the right answer ' + t.ans + ' was not accepted');
     expect(where + ' worked answer', ok, t.why); n.right++;
   }
   /* one choice task. order[k] is the index, in the lesson's data, of the option shown k-th */
   function choice(where, host, opts, order) {
     const wrong = order.findIndex(i => !opts[i][1]), right = order.findIndex(i => opts[i][1]);
     $(`.opt[data-k="${wrong}"]`, host).click(); expect(where + ' wrong option', $(`.opt[data-k="${wrong}"] small`, host), opts[order[wrong]][2]);
-    $(`.opt[data-k="${right}"]`, host).click(); const ok = $('.opt.ok', host); if (!ok) return fail(where, 'the right option was not accepted');
+    $(`.opt[data-k="${right}"]`, host).click(); const ok = $('.opt.ok', host);
+    if (!ok && !opts[order[right]][2] && $('.partdone', host)) { n.choices++; return; }    /* a part of a worked example: the next part follows */
+    if (!ok) return fail(where, 'the right option was not accepted');
     if (opts[order[right]][2]) expect(where + ' right option', $('small', ok), opts[order[right]][2]); n.choices++;
   }
   const turn = (len, k) => [...Array(len).keys()].map(i => (i + k) % len);
@@ -55,8 +59,12 @@ function driver() {
         if (ws[0].kind === 'watch') { let g = 0; while ($('[data-n]', root) && g++ < 20) $('[data-n]', root).click(); if ($$('dd.hid', root).length) fail('worked example ' + ws[0].id, 'lines stay hidden'); out.watch++; return; }
         ws.forEach((w, k) => { const tab = $$('[role=tab]', root)[k]; if (tab) tab.click(); const host = $$('.tasksin', root)[k], where = 'worked example ' + w.id;
           if (host.hidden) return fail(where, 'its tab did not open');
-          if (w.type === 'sel') choice(where, host, w.opts.map(o => [o[1], o[0] === 'ok' ? 1 : 0, o[0] === 'ok' ? w.wex : noYet(w.msg)]), w.opts.map((o, j) => j));
-          else number(where, host, { ...w, why: w.wex }, w.msg); out.practice++; }); });
+          /* one task per answer field; with two or more, each part in turn, and only the last one's answer shows the worked answer */
+          const parts = w.type === 'multi' ? w.parts : [w];
+          parts.forEach((pw, j) => { const why = j === parts.length - 1 ? w.wex : '', at = where + (parts.length > 1 ? ' part ' + (j + 1) : '');
+            if (pw.type === 'sel') choice(at, host, pw.opts.map(o => [o[1], o[0] === 'ok' ? 1 : 0, o[0] === 'ok' ? why : noYet(w.msg)]), pw.opts.map((o, j2) => j2));
+            else number(at, host, { ...pw, why }, w.msg); });
+          out.practice++; }); });
       $$('[data-check]', s).forEach(el => { const id = el.dataset.check, it = LIVE.items[id]; choice('check ' + id, el, it.opts, turn(it.opts.length, +id.split('-r')[1])); out.checks++; });
       out.overflow = document.documentElement.scrollWidth - innerWidth; return out; },
     agree() { $$('#agRows .ag').forEach(r => $('button', r).click()); return $$('#agRows [aria-pressed=true]').length; },
@@ -77,15 +85,45 @@ function driver() {
         $$('input[type=range]', d).forEach(r => [r.min, r.max, (+r.min + +r.max) / 2].forEach(v => { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); presses++; }));
         /* a picture that takes the keyboard is a control too (a model chosen by tapping its rows) */
         $$('canvas[tabindex]', d).forEach(cv => ['ArrowDown', 'ArrowDown', 'ArrowUp'].forEach(key => { cv.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); presses++; }));
+        /* a model with its own buttons outside a control row (7.1's postulate sorter): those are pressed too */
+        if (!presses) $$('button', d).forEach(b => { if (b.isConnected && !b.disabled && b.offsetParent) { b.click(); presses++; named(); } });
         press(); const c = $('canvas', d);
-        out.push({ sim: d.dataset.sim, presses, pauses, icons: $$('.btn.icb', d).length, canvas: c ? c.width + 'x' + c.height : 'none', readouts: $$('.ro', d).length, flat: $$('.ro > span', d).filter(v => /[A-Za-z)]\d/.test(v.textContent) && !$('sub', v) && /^(H|N|C|O|Na|K|Ca|Ba|Mg|Li|S|P|Cl|Br|F|I|\(|\d)+$/.test(v.textContent.split(/[ ,:;/·]/)[0])).length }); });
+        /* a model with no control at all (7.6's table of vapor pressures) is static: reported, not failed */
+        const still = !$$('button, select, input, canvas[tabindex], [tabindex="0"]', d).length;
+        out.push({ sim: d.dataset.sim, presses, pauses, still, icons:$$('.btn.icb', d).length, canvas: c ? c.width + 'x' + c.height : 'none', readouts: $$('.ro', d).length, flat: $$('.ro > span', d).filter(v => /[A-Za-z)]\d/.test(v.textContent) && !$('sub', v) && /^(H|N|C|O|Na|K|Ca|Ba|Mg|Li|S|P|Cl|Br|F|I|\(|\d)+$/.test(v.textContent.split(/[ ,:;/·]/)[0])).length }); });
       return out; },
+    /* an activity (the lesson's own code in the host): it draws, its controls respond, a stray answer in each of its
+       answer boxes gets a message, and where its data names the answers (its tasks) they are accepted, until the
+       activity reports all of its total done and the mission is marked done */
+    async activity(k) { const m = LIVE.missions.tabs[k], own = (window.MISSIONS || {})[k], where = 'activity ' + k; $(`#mPick [data-m="${k}"]`).click();
+      const host = $('#mCases .acthost'); const out = { tab: k, act: true, total: m.total, inputs: 0, strays: 0, answered: 0, presses: 0 };
+      if (!host || !host.children.length) { fail(where, 'nothing drawn'); return out; }
+      const tick = () => new Promise(r => setTimeout(r, 60));
+      $$('.sim .seg button, .sim select, .sim input[type=range]', host).forEach(e => { if (e.tagName === 'BUTTON') { if (!e.disabled) e.click(); } else if (e.tagName === 'SELECT') { e.value = e.options[e.options.length - 1].value; e.dispatchEvent(new Event('change', { bubbles: true })); } else { e.value = e.max; e.dispatchEvent(new Event('input', { bubbles: true })); } out.presses++; });
+      await tick();
+      const boxes = () => $$('input[type=number], input[type=text], input:not([type])', host).filter(i => i.offsetParent && !i.disabled);
+      const checkOf = i => { let n = i.parentElement; for (let d = 0; n && n !== host && d < 4; d++, n = n.parentElement) { const b = [...n.querySelectorAll('button')].find(b => /^Check/.test(b.textContent.trim())); if (b) return b; } return null; };
+      for (const i of boxes()) { const b = checkOf(i); out.inputs++; if (!b) continue; const t = i.closest('.task') || i.parentElement.parentElement, before = t.innerText;
+        i.value = '123456.7'; i.dispatchEvent(new Event('input', { bubbles: true })); b.click(); await tick();
+        if (t.innerText === before) fail(where, 'a stray answer got no message: ' + plain(t.innerText).slice(0, 60)); else out.strays++; }
+      const tasks = own && Array.isArray(own.tasks) ? own.tasks : null;
+      /* the activity's j-th answer box is its j-th task (one box per task, in the order of its tasks) */
+      if (tasks) { for (let j = 0; j < tasks.length; j++) { const i = $$('input[type=number], input[type=text], input:not([type])', host).filter(x => x.offsetParent)[j]; if (!i) { fail(where, 'no answer box for task ' + (j + 1)); break; } const b = checkOf(i); if (!b) break;
+          i.value = String(+tasks[j].ans.toPrecision(6)); i.dispatchEvent(new Event('input', { bubbles: true })); b.click(); await tick(); out.answered++; }
+        await tick(); const n = ((U2.store.get('cdone', {}) || {})[k]) || 0;
+        /* some activities accept an answer only after the model was set or read (7.3's syringe, 7.4's bath, 7.6's tube):
+           their known answers alone do not solve them here. Solving is reported; that the same input gets the same
+           answer as on the published page is the comparison test's (compare.js). A solved activity must mark its mission */
+        if (n >= m.total && !$(`#mPick [data-m="${k}"]`).classList.contains('done')) fail(where, 'the activity is solved but its mission is not marked done'); }
+      out.done = ((U2.store.get('cdone', {}) || {})[k]) || 0; out.overflow = document.documentElement.scrollWidth - innerWidth; return out; },
     mission(k) { const m = LIVE.missions.tabs[k]; $(`#mPick [data-m="${k}"]`).click(); let solved = 0;
       m.cases.forEach((c, ci) => { $(`.cpath [data-case="${ci}"]`).click(); const host = $('#cTasks'), where = `mission ${k} case ${c.id}`;
         if (!shown($('.casecard h2')).includes(text(c.title))) fail(where, 'the case card shows another case');
         const next = () => { const b = $('[data-next]', host); if (b) b.click(); else fail(where, 'no button to go on'); };
         c.nums.forEach(nm => { number(where, host, nm, nm.hint); next(); });
-        if (c.pick) { choice(where + ' ' + m.pickLabel, host, c.pick.opts.map(o => [o[1], o[0] === c.pick.ans ? 1 : 0, o[0] === c.pick.ans ? 'Correct. ' + c.pick.why : c.pick.no]), c.pick.opts.map((o, j) => j)); next(); }
+        /* the "name the idea" task: the case's options or the tab's set; the wrong message as the kit's controller gives it */
+        if (c.pick) { const P = c.pick, os = P.opts || m.picks, no = o => P.no || m.pickNo || `Not ${o[1]}. Ask which model first had the idea this evidence needs. Earlier models lacked it; later ones inherited it.`;
+          choice(where + ' ' + (m.pickLabel || 'Model'), host, os.map(o => [(o[2] || '') + o[1], o[0] === P.ans ? 1 : 0, o[0] === P.ans ? 'Correct. ' + P.why : no(o)]), os.map((o, j) => j)); next(); }
         choice(where + ' Decide', host, c.opts, turn(c.opts.length, ci + 1)); api.iso(where, '#mCases', true); next();
         if (shown($('.fin h3', host)) !== 'Case solved') fail(where, 'the case did not finish'); else solved++; });
       if (m.next) expect(`mission ${k} closing line`, $('.fin .finnote', $('#cTasks')), m.next);
@@ -137,7 +175,10 @@ function driver() {
   const s1 = await take();
   await p.click('.tabs [data-go=mission]'); await p.waitForTimeout(300);
   const order = await p.evaluate(() => LIVE.missions.order), mis = [], msims = [];
-  for (const k of order) { mis.push(await p.evaluate(k => __t.mission(k), k)); await p.waitForTimeout(150); await p.evaluate(k => __t.iso('mission ' + k, '#s-mission'), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
+  const acts = [];
+  for (const k of order) { if (await p.evaluate(k => !!LIVE.missions.tabs[k].act, k)) { acts.push(await p.evaluate(k => __t.activity(k), k)); await p.waitForTimeout(300); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
+      if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${path.basename(file, '.html')}-${W}x${H}-mission-${k}-done.png`), fullPage: true }); continue; }
+    mis.push(await p.evaluate(k => __t.mission(k), k)); await p.waitForTimeout(150); await p.evaluate(k => __t.iso('mission ' + k, '#s-mission'), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
     if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${path.basename(file, '.html')}-${W}x${H}-mission-${k}-done.png`) }); }
   /* simulations that sit inside mission cases */
   for (const k of order) { const cs = await p.evaluate(k => LIVE.missions.tabs[k].cases.map((c, i) => /data-sim=/.test(c.ev) ? i : -1).filter(i => i >= 0), k);
@@ -148,13 +189,16 @@ function driver() {
   await p.reload(); await p.waitForTimeout(600);
   const after = await p.evaluate(() => ({ tabM: document.querySelector('#tabM').textContent, solved: document.querySelectorAll('#s-read .opt.ok').length, we: document.querySelectorAll('#s-read .fb.ok, #s-read .tasksin input:disabled').length }));
   mis.forEach(m => { if (m.solved !== m.cases || !m.chip) fails.push(`mission ${m.tab}: ${m.solved} of ${m.cases} cases solved, chip done: ${m.chip}`); });
-  if (s2.tabM !== order.length + '/' + order.length || after.tabM !== s2.tabM) fails.push(`missions counter: ${s2.tabM} before reload, ${after.tabM} after`);
+  const unsolved = acts.filter(a => a.done < a.total).length;   /* an activity with no answer data in its own code is not solved by this check */
+  if (s2.tabM !== (order.length - unsolved) + '/' + order.length || after.tabM !== s2.tabM) fails.push(`missions counter: ${s2.tabM} before reload, ${after.tabM} after`);
+  acts.forEach(a => { over = Math.max(over, a.overflow); });
   if (verdicts !== (await p.evaluate(() => LIVE.ag.length))) fails.push('agree or disagree: verdicts missing');
-  [...rsims, ...msims].forEach(s => { if (!s.presses) fails.push('simulation ' + s.sim + ': no control found'); if (s.flat) fails.push('simulation ' + s.sim + ': a readout shows a formula without subscripts'); });
+  [...rsims, ...msims].forEach(s => { if (!s.presses && !s.still) fails.push('simulation ' + s.sim + ': no control found'); if (s.flat) fails.push('simulation ' + s.sim + ': a readout shows a formula without subscripts'); });
   if (over > 0) fails.push('the page is wider than the screen by ' + over + ' px');
   if (errs.length) fails.push(...errs.map(e => 'script error: ' + e));
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
+    + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.inputs} answer boxes, ${a.strays} stray messages, ${a.answered} known answers, ${a.presses} model controls)`).join(', ')}` : '')
     + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`);
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }

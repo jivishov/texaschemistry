@@ -51,3 +51,51 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
   scientific notation); Unit 6 6, 3, 75, 61; Unit 7 6, 7, 43, 41; Unit 8 6, 0, 85, 58. Every unit has a case file of an
   activity, six evidence files and an activity.
 - Regression: Units 9 to 11 rebuild unchanged; audit, frames and `check.js` (14 of 14) pass.
+
+## A3. Shared reading blocks and data shapes
+
+- Drawings are copied as written: before a reading is parsed every `<svg>` is kept aside and put back unchanged
+  (`convert.py`, `keep_svgs`/`restore`), everywhere, also inside the simpler-language text. The audit now checks every
+  drawing of the source is on the page byte for byte.
+- New shared block types, asked after a unit's own `blocks.py`: figures in sections (`figure.fig`, `.fig.wide`,
+  `.stm`), equation lines (`p.eqn`, `p.u6eq`, `p.u7eq`, `p.eqline`, the lesson's class kept), a model with a label and no
+  prompt, a model with neither. A table keeps its own class. Openers whose drawing is a `figure.fig.wide` (4.3 to 4.5).
+- Worked examples with two or more answer fields: one task with a part per field, checked in turn; only the last
+  part's right answer shows the worked answer, as the kit's reader shows it once every field is right. A worked example
+  without a worked answer (6.3) is allowed. The label of the step that holds the answer field or the worked answer
+  ("Result", "Check", "Meaning") is kept and shown; Units 9 to 11 had lost it too (6 labels per lesson, now shown).
+- Missions: a case may have a list of number tasks; the wrong-path marker of Unit 7 (`span.gslip`) is read like Unit 9's
+  (`span.sslip`); the "name the idea" task takes the tab's own set (`picks`, 18 tabs) when the case has none; optional tab
+  fields; the kit controller's own wording where a lesson gives none (a number task without a hint, a pick without its
+  own wrong message). The review's link to the case file. Units 1 to 8 (`"legacy": true`) also load the lesson's reading
+  stylesheet.
+- Glossary guard: a vocabulary term with no glossary entry is left out and reported (6.1 and 6.2 list a term
+  "undefined"; the published page shows a button reading "undefined").
+- Audit learned: every answer field of a worked example (parts), the field's label, the worked answer's presence, lists
+  of number tasks with their why and hint, the tab fields, terms without an entry (reported as a source defect).
+- Results: Unit 8 6 of 6 lessons, 3,796 text blocks, 0 missing. Unit 3 4 of 4, 2,653 text blocks, 0 missing. Unit 7 6 of
+  6, 2,901 text blocks, 0 missing.
+
+## A4. Activity host
+
+- A missions tab with its own activity runs the lesson's own code unchanged: the page loads the lesson's item bank and
+  missions data word for word (they hold the activity's `mount`), names the kit's lesson code first
+  (`window.U2LESSON`), so the kit's store reads and writes the keys the published pages use, and mounts the activity
+  into a host with the kit's api (`store`, `reveal`, `done(n)`, `next()`). Progress is kept under the kit's own key
+  (`cdone`).
+- Styles: the activity's stylesheets (the kit's components, its missions styles minus the component kit the readings
+  share, the unit's and the lesson's) are scoped to the host (`cssscope.py`); the lesson UI's class rules are fenced out
+  of it with `:where(:not(.acthost *))`, which adds no specificity, so they keep their order; `act.css` gives the
+  activity's buttons and boxes the lesson UI's look and 44 px rows. Models inside an activity take the new model look
+  from `kit.css`, as in the reading.
+- The audit's code check: every code file the lesson's recipe names (kit modules, the unit's files, the models; with an
+  activity also its item bank and missions data) must be in the page word for word; the sha256 of each is recorded. An
+  activity's data is made by that code, so its text is covered by it; its title, subtitle and brief are compared as text.
+- `check.js` learned activities: it draws, its model controls respond, a stray answer in every answer box gets a message,
+  and where its own code names the answers (Unit 7's tasks) they are entered; solving is reported, and a solved activity
+  must mark its mission done. Three Unit 7 activities (7.3 syringe, 7.4 bath, 7.6 tube) accept answers only after the
+  model is set; that is left to the comparison test. A model with no control at all (7.6's vapor-pressure table) is
+  reported as static instead of failing; a model with its own buttons outside a control row (7.1's sorter) is pressed.
+- `kit.css`: number boxes inside models get the 44 px row (7.5's calculator had four 21 px boxes).
+- Regression: Units 9 to 11 rebuilt; articles and kit code unchanged; LIVE gains the answer-step labels; audit, frames
+  and `check.js` 14 of 14 pass.

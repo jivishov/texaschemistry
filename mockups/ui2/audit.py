@@ -19,7 +19,7 @@ kit-built pages (missions, items, glossary, objectives, lesson texts):
 That is allowed and counted; --show-moved lists them for a reading by eye. "MISSING" fails the audit (exit code 1).
 Text that belongs to the kit's own page frame and has no place in the new UI is listed in IGNORE, each with its reason.
 """
-import argparse, json, re, sys
+import argparse, hashlib, json, re, sys
 from collections import Counter
 from pathlib import Path
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
@@ -126,6 +126,31 @@ def slips_of(s):
     return [[float(a), b] for a, b in (x.split(':') for x in (s or '').split('|') if ':' in x)]
 
 
+KIT = None      # tools/pages-kit of the scratch site (--kit), for the code check
+
+
+def code_check(unit, no, src, D, raw_page, R):
+    """Models and activities keep their code: every code file the lesson's own recipe names (kit modules, the unit's
+    files, the lesson's models; with an activity also its item bank and its missions data, which holds the activity's code)
+    must be in the page's script word for word. Each file's sha256 is recorded."""
+    if KIT is None:
+        return
+    mods = dict(re.findall(r"'([\w-]+)':\s*\('js',\s*'([^']+)'", (KIT / 'kit.py').read_text(encoding='utf8')))
+    R0 = json.loads((src / 'lessons' / f'{unit}{no}' / 'lesson.json').read_text(encoding='utf8'))
+    acts = [k for k in D['MISSIONS']['order'] if D['MISSIONS'][k].get('mount')]
+    skip = re.compile(r'^(unit:glossary-\d+\.js|setup\.js|reader|missions)$' if acts else r'^(unit:glossary-\d+\.js|items\.js|setup\.js|missions\.js|reader|missions)$')
+    parts = [x for x in (R0['missions'] if acts else R0['reading'])['js'] if not skip.match(x)]
+    R['code'], R['hashes'] = 0, {}
+    for x in parts:
+        f = KIT / 'modules' / mods[x] if x in mods else src / x[5:] if x.startswith('unit:') else src / 'lessons' / f'{unit}{no}' / x
+        t = f.read_text(encoding='utf8')
+        if t.replace('</script', '<\\/script') not in raw_page:
+            R['missing'].append(f'code {x}: not in the page word for word')
+        else:
+            R['code'] += 1
+            R['hashes'][x] = hashlib.sha256(t.encode('utf8')).hexdigest()
+
+
 def audit(unit, no, src, D, page_path, show):
     R = {'blocks': 0, 'missing': [], 'moved': [], 'numbers': 0, 'keys': 0, 'source': []}
     hay = Hay(page_path.read_text(encoding='utf8'))
@@ -136,27 +161,37 @@ def audit(unit, no, src, D, page_path, show):
     # ---- numbers and keys of the worked examples, read from the source before anything is ignored ----
     for we in soup.select('.we'):
         wid, w = we.get('id'), L['we'].get(we.get('id'))
-        f = we.select_one('input.wein, select.wesel')
+        fields = we.select('input.wein, select.wesel')
         if w is None:
             bad(f'worked example {wid}: not on the page'); continue
-        if f is None:
+        if not fields:
             continue
-        R['numbers'] += 1
-        if f.name == 'select':
-            val = lambda o: o.get('value', re.sub(r'\s+', ' ', o.get_text('').replace('\xa0', ' ')).strip())     # no value attribute: the value is the text, as in HTML
-            want = [[val(o), squash(o.get_text(''))] for o in f.select('option') if val(o)]
-            got = [[v, squash(text_of(t))] for v, t in w.get('opts', [])]
-            if want != got:
-                bad(f'worked example {wid}: the choices differ\n      source {want}\n      page   {got}')
-        else:
-            want = {'ans': float(f['data-ans']), 'wrong': slips_of(f.get('data-slips'))}
-            if f.has_attr('data-sci'):
-                want.update(sci=True, rel=float(f.get('data-rel', '0.005')))
+        # every answer field: one on the example itself, or two and more as its parts, in the source's order
+        parts = w.get('parts') if w.get('type') == 'multi' else [w]
+        if len(parts or []) != len(fields):
+            bad(f'worked example {wid}: {len(fields)} answer fields in the source, {len(parts or [])} on the page'); continue
+        if (w.get('wex') or '') and we.select_one('.wex') is None or (we.select_one('.wex') is not None and not w.get('wex')):
+            bad(f'worked example {wid}: the worked answer differs')
+        for k, (f, pw) in enumerate(zip(fields, parts)):
+            who = f'worked example {wid}' + (f' part {k + 1}' if len(fields) > 1 else '')
+            R['numbers'] += 1
+            if (f.get('aria-label') or '') != (pw.get('aria') or ''):
+                bad(f'{who}: the field\'s label differs')
+            if f.name == 'select':
+                val = lambda o: o.get('value', re.sub(r'\s+', ' ', o.get_text('').replace('\xa0', ' ')).strip())     # no value attribute: the value is the text, as in HTML
+                want = [[val(o), squash(o.get_text(''))] for o in f.select('option') if val(o)]
+                got = [[v, squash(text_of(t))] for v, t in pw.get('opts', [])]
+                if want != got or pw.get('type') != 'sel':
+                    bad(f'{who}: the choices differ\n      source {want}\n      page   {got}')
             else:
-                want['tol'] = float(f['data-tol'])
-            got = {k: w.get(k) for k in want}
-            if want != got:
-                bad(f'worked example {wid}: the answer data differs\n      source {want}\n      page   {got}')
+                want = {'type': 'num', 'ans': float(f['data-ans']), 'wrong': slips_of(f.get('data-slips'))}
+                if f.has_attr('data-sci'):
+                    want.update(sci=True, rel=float(f.get('data-rel', '0.005')))
+                else:
+                    want['tol'] = float(f['data-tol'])
+                got = {x: pw.get(x) for x in want}
+                if want != got:
+                    bad(f'{who}: the answer data differs\n      source {want}\n      page   {got}')
     own_msgs = all(w.has_attr('data-msg') for w in soup.select('.we') if w.select_one('.wechk'))
     src_items = [d['data-item'] for d in soup.select('[data-item]')]
     page_items = [d['data-check'] for d in hay.soup.select('[data-check]')]
@@ -178,6 +213,14 @@ def audit(unit, no, src, D, page_path, show):
             if got[k] < want[k]:
                 bad(f'nuclide symbol {k}: in the source {want[k]} times, on the page {got[k]}')
 
+    # ---- drawings: every <svg> of the source is on the page as written, byte for byte ----
+    raw_page = page_path.read_text(encoding='utf8')
+    svgs = Counter(re.findall(r'<svg\b.*?</svg>', (src / 'lessons' / f'{unit}{no}' / 'reading.html').read_text(encoding='utf8'), re.S))
+    R['drawings'] = sum(svgs.values())
+    for sv, n in svgs.items():
+        if raw_page.count(sv) < n:
+            bad(f'drawing {re.search(r"aria-label=.(.{0,60})", sv).group(1) if "aria-label" in sv else sv[:60]!r}: not on the page as written')
+
     # ---- text of the reading ----
     for sel in IGNORE:
         for t in soup.select(sel):
@@ -189,10 +232,18 @@ def audit(unit, no, src, D, page_path, show):
 
     # ---- text of the data: missions, the reading's checks, glossary, objectives, lesson texts ----
     M = D['MISSIONS']
-    data = [('missions ' + k, [text_of(s)]) for k in M['order'] for s in strings(M[k])]
+    code_check(unit, no, src, D, raw_page, R)
+    # an activity's data is made by its own code (the lesson's missions data, checked word for word above), so its text is
+    # covered by that code; its title, subtitle and brief are shown by the page and compared here
+    acts = [k for k in M['order'] if M[k].get('mount')]
+    R['acts'] = len(acts)
+    data = [('missions ' + k, [text_of(s)]) for k in M['order'] for s in strings({x: M[k][x] for x in ('title', 'sub', 'intro')} if k in acts else M[k])]
     items = {i['id']: i for i in D['ITEMS']}
     data += [('check ' + i, [text_of(s)]) for i in src_items for s in strings({k: items[i][k] for k in ('q', 'opts')})]
     terms = sorted({b['data-t'] for b in soup.select('button.term')} | set(D['vocab']))
+    for t in [t for t in terms if t not in D['GLOSS']]:      # a defect of the published page (6.1, 6.2: "undefined"), not text
+        R['source'].append(f'glossary: the term {t!r} has no entry; the published page shows it as a button reading {t!r}')
+    terms = [t for t in terms if t in D['GLOSS']]
     data += [('glossary ' + t, [text_of(s)]) for t in terms for s in strings({k: D['GLOSS'][t].get(k, '') for k in ('d', 'es')})]
     lesson = dict(D['LESSON'])
     if own_msgs:
@@ -202,7 +253,17 @@ def audit(unit, no, src, D, page_path, show):
 
     # ---- numbers and keys of the missions ----
     for k in M['order']:
-        cases = L['missions']['tabs'][k]['cases']
+        pt = L['missions']['tabs'].get(k)
+        if pt is None:
+            bad(f'missions {k}: the tab is not on the page'); continue
+        for x in ('title', 'sub', 'intro', 'pickLabel', 'pickTeks', 'pickQ', 'pickNo', 'picks'):
+            if x in M[k] and json.dumps(M[k][x], sort_keys=True) != json.dumps(pt.get(x), sort_keys=True):
+                bad(f'missions {k}: the tab\'s {x} differs')
+        if M[k].get('mount'):       # an activity: its data and its code are compared by activity()
+            if not pt.get('act'):
+                bad(f'missions {k}: the activity is not on the page')
+            continue
+        cases = pt['cases']
         if [c['id'] for c in M[k]['cases']] != [c['id'] for c in cases]:
             bad(f'missions {k}: the cases differ'); continue
         for c, pc in zip(M[k]['cases'], cases):
@@ -212,26 +273,24 @@ def audit(unit, no, src, D, page_path, show):
                 bad(f'{who}: the Decide options differ')
             if json.dumps(c.get('pick'), sort_keys=True) != json.dumps(pc.get('pick'), sort_keys=True):
                 bad(f'{who}: the pick differs')
-            n = c.get('num')
-            if not n:
-                if pc['nums']:
-                    bad(f'{who}: the page has a number task the source does not')
-                continue
-            R['numbers'] += 1
-            if not pc['nums']:
-                bad(f'{who}: the number task is not on the page'); continue
-            pn = pc['nums'][0]
-            m = re.search(r'<span class="sslip"[^>]*>', n['p'])
-            at = dict(re.findall(r'(data-[a-z]+)="([^"]*)"', m.group(0))) if m else {}
-            want = {'ans': n['ans'], 'tol': n['tol'], 'unit': n['unit'], 'wrong': slips_of(at.get('data-slips'))}
-            got = {x: pn.get(x) for x in want}
-            if want != got:
-                bad(f'{who}: the answer data differs\n      source {want}\n      page   {got}')
-            if m and (float(at.get('data-ans', 'nan')) != n['ans'] or float(at.get('data-tol', 'nan')) != n['tol']):
-                R['source'].append(f'{who}: the slip marker says answer {at.get("data-ans")} ± {at.get("data-tol")}, the task says {n["ans"]} ± {n["tol"]}')
+            ns = [] if not c.get('num') else c['num'] if isinstance(c['num'], list) else [c['num']]     # one number task or a list
+            if len(ns) != len(pc['nums']):
+                bad(f'{who}: {len(ns)} number tasks in the source, {len(pc["nums"])} on the page'); continue
+            for j, (n, pn) in enumerate(zip(ns, pc['nums'])):
+                w2 = who + (f' number task {j + 1}' if len(ns) > 1 else '')
+                R['numbers'] += 1
+                m = re.search(r'<span class="[sg]slip"[^>]*>', n['p'])      # the named wrong paths: span.sslip (Units 8 to 11), span.gslip (Unit 7)
+                at = dict(re.findall(r'(data-[a-z]+)="([^"]*)"', m.group(0))) if m else {}
+                want = {'ans': n['ans'], 'tol': n['tol'], 'unit': n['unit'], 'wrong': slips_of(at.get('data-slips')), 'why': n['why'], 'hint': n.get('hint', '')}
+                got = {x: pn.get(x) for x in want}
+                if want != got:
+                    bad(f'{w2}: the answer data differs\n      source {want}\n      page   {got}')
+                if m and (float(at.get('data-ans', 'nan')) != n['ans'] or float(at.get('data-tol', 'nan')) != n['tol']):
+                    R['source'].append(f'{w2}: the slip marker says answer {at.get("data-ans")} ± {at.get("data-tol")}, the task says {n["ans"]} ± {n["tol"]}')
 
     print(f'lesson {unit}.{no}: {R["blocks"]} text blocks, {len(R["moved"])} moved, {len(R["missing"])} MISSING; '
-          f'{R["numbers"]} answer sets and {R["keys"]} mission keys compared' + (f'; {R["symbols"]} symbols compared' if R.get('symbols') else '')
+          f'{R["numbers"]} answer sets and {R["keys"]} mission keys compared' + (f'; {R["drawings"]} drawings as written' if R.get('drawings') else '')
+          + (f'; {R["code"]} code files word for word' if R.get('code') is not None else '') + (f' ({R["acts"]} activities, their data covered by their code: missions.js {R["hashes"].get("missions.js", "?")[:12]})' if R.get('acts') else '') + (f'; {R["symbols"]} symbols compared' if R.get('symbols') else '')
           + (f'; {len(R["source"])} source inconsistencies' if R['source'] else ''))
     for x in R['missing']:
         print('   MISSING ' + x)
@@ -248,11 +307,14 @@ def main():
     for a in ('unit', 'src', 'data', 'pages'):
         ap.add_argument('--' + a, required=True)
     ap.add_argument('--lesson')
+    ap.add_argument('--kit', help='tools/pages-kit of the scratch site: the code check compares the kit modules with the page')
     ap.add_argument('--show-moved', action='store_true')
     A = ap.parse_args()
+    global KIT
+    KIT = Path(A.kit) if A.kit else None
     data = json.loads(Path(A.data).read_text(encoding='utf8'))
     bad = 0
-    for no in sorted(data):
+    for no in sorted(k for k in data if k != 'case'):      # the case file has its own page and its own audit (casefile)
         if A.lesson and no != A.lesson:
             continue
         p = Path(A.pages) / f'lesson-{A.unit}-{no}.html'

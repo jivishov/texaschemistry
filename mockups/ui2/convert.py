@@ -20,6 +20,8 @@ from pathlib import Path
 from bs4 import BeautifulSoup, Tag
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import cssscope  # noqa: E402
 DATA_PARTS = re.compile(r'^(unit:glossary-\d+\.js|items\.js|setup\.js|missions\.js|reader|missions)$')   # data and controllers the new UI replaces
 norm = lambda t: re.sub(r'\s+', ' ', t.replace('\xa0', ' ')).strip()
 esc = lambda t: html.escape(t, quote=True)
@@ -31,12 +33,36 @@ def clone(tag):
     return BeautifulSoup(str(tag), 'html.parser').contents[0]
 
 
+# Drawings are copied as written. The HTML parser lowercases SVG names (viewBox, linearGradient, refX), which breaks them,
+# so before a reading is parsed each <svg>...</svg> is kept aside and left in the text as an empty <svg data-raw="N">
+# with the same attributes (its label stays readable to the converter). restore() puts the drawing back, in markup and in
+# markup kept escaped in an attribute (the simpler-language text).
+RAW = []
+_SVG = re.compile(r'<svg\b([^>]*)>.*?</svg>', re.S)
+# the parser writes attributes in alphabetical order, so data-raw may come after the drawing's label
+_PH = re.compile(r'<svg\b(?:[^>"]|"[^"]*")*?\bdata-raw="(\d+)"(?:[^>"]|"[^"]*")*>\s*</svg>')
+_PH_ESC = re.compile(r'&lt;svg\b(?:(?!&gt;).)*?\bdata-raw=&quot;(\d+)&quot;(?:(?!&gt;).)*&gt;\s*&lt;/svg&gt;', re.S)
+
+
+def keep_svgs(text):
+    def one(m):
+        if '<svg' in m.group(0)[4:]:
+            raise SystemExit('a drawing holds another drawing; the converter cannot keep it as written')
+        RAW.append(m.group(0))
+        return f'<svg data-raw="{len(RAW) - 1}"{m.group(1)}></svg>'
+    return _SVG.sub(one, text)
+
+
+def restore(s):
+    return _PH_ESC.sub(lambda m: esc(RAW[int(m.group(1))]), _PH.sub(lambda m: RAW[int(m.group(1))], s))
+
+
 def inner(tag):
-    """Inner HTML, with glossary terms in the new markup."""
+    """Inner HTML, with glossary terms in the new markup and drawings as written."""
     t = clone(tag)
     for b in t.select('button.term'):
         b.attrs = {'class': 'term', 'data-term': b['data-t']}
-    return t.decode_contents(formatter='minimal').strip()
+    return restore(t.decode_contents(formatter='minimal').strip())
 
 
 def between(parent, a, b):
@@ -49,7 +75,7 @@ def between(parent, a, b):
             out.append(str(c))
         if c is a:
             on = True
-    return ''.join(out).strip()
+    return restore(''.join(out).strip())
 
 
 _EXT = {}
@@ -87,8 +113,10 @@ class Lesson:
         self.dir = src / 'lessons' / code
         self.D = data[self.no]
         self.LS = self.D['LESSON']
-        self.soup = BeautifulSoup(read(self.dir / 'reading.html'), 'html.parser')
-        self.we, self.terms, self.rail, self.sims = {}, set(), [], []
+        M = self.D['MISSIONS']
+        self.acts = [k for k in M['order'] if M[k].get('mount')]      # missions tabs that run the lesson's own activity
+        self.soup = BeautifulSoup(keep_svgs(read(self.dir / 'reading.html')), 'html.parser')
+        self.we, self.terms, self.rail, self.sims, self.figs = {}, set(), [], [], []
         self.lessons = lessons
         self.page = f'lesson-{unit}-{self.no}.html'
         for b in self.soup.select('button.term'):
@@ -101,7 +129,22 @@ class Lesson:
         return f'      <p data-simple="{esc(inner(sim))}">{inner(std)}</p>\n'
 
     def table(self, t):
-        return '      <div class="tw"><table class="dt">' + inner(t) + '</table></div>\n'
+        own = [c for c in (t.get('class') or []) if c != 'sum']      # a table's own class keeps the lesson's styles for it
+        return f'      <div class="tw"><table class="{" ".join(["dt"] + own)}">' + inner(t) + '</table></div>\n'
+
+    def figure(self, f, sid):
+        """A drawing in a section (figure.fig, figure.fig.wide, figure.stm), copied as written, with its caption. Each is a
+        declared picture slot in the image manifest."""
+        cls = f.get('class') or []
+        cap = f.select_one('figcaption')
+        body = clone(f)
+        if body.select_one('figcaption'):
+            body.select_one('figcaption').decompose()
+        svg = f.select_one('svg')
+        self.figs.append({'sid': sid, 'cls': cls, 'alt': svg.get('aria-label', '') if svg is not None else '', 'caption': norm(cap.get_text()) if cap else ''})
+        kind = ' '.join(['dfig'] + [c for c in cls if c in ('wide', 'stm')])
+        return (f'      <figure class="card {kind}" id="fig-{sid}-{len(self.figs)}"><div class="im">{inner(body)}</div>'
+                + (f'<figcaption>{inner(cap)}</figcaption>' if cap else '') + '</figure>\n')
 
     def sim_card(self, d, label=None, do=None):
         name = d['data-sim']
@@ -123,35 +166,51 @@ class Lesson:
         chk = d.select_one('.wechk')
         o['kind'] = 'watch' if chk is None else 'practice'
         fields = d.select('input.wein, select.wesel')
-        assert len(fields) == (0 if chk is None else 1), f'{self.code} {wid}: expected one answer field, found {len(fields)}'
+        assert bool(fields) == (chk is not None), f'{self.code} {wid}: a Check button needs answer fields, and answer fields a Check button'
+        keys = {}       # the label of the step that holds an answer field or the worked answer: shown with it (app.js)
         for li in d.select('ol.steps > li'):
             v = li.find_all('span', recursive=False)[1]
+            k = norm(li.select_one('.k').get_text())
             if v.select_one('.wex, input.wein, select.wesel') is None:
-                o['steps'].append([norm(li.select_one('.k').get_text()), inner(v)])
+                o['steps'].append([k, inner(v)])
+            for f in v.select('input.wein, select.wesel'):
+                keys[id(f)] = k
+            if v.select_one('.wex') is not None:
+                o['xkey'] = k
         if fields:
-            f = fields[0]
-            row = f.parent          # a step's value, or the row of an On your own example
-            assert row.name in ('span', 'div'), f'{self.code} {wid}: the answer field is nested'
-            o['pre'] = between(row, None, f)
-            o['unit'] = between(row, f, row.select_one('.wechk'))
-            o['aria'] = f.get('aria-label', '')
             wex, hint = d.select_one('.wex'), d.select_one('.wehint')
-            assert wex is not None, f'{self.code} {wid}: no worked answer'
-            o['wex'], o['hint'] = inner(wex), inner(hint) if hint is not None else ''
-            if f.name == 'select':
-                o['type'] = 'sel'
-                o['opts'] = [[op.get('value', norm(op.get_text())), op.decode_contents().strip()] for op in f.select('option') if op.get('value', norm(op.get_text()))]   # no value attribute: the value is the text, as in HTML
-                assert sum(1 for v_, _ in o['opts'] if v_ == 'ok') == 1, f'{self.code} {wid}: one option must be the answer'
-            else:
-                o['type'] = 'num'
-                o['ans'] = float(f['data-ans'])
-                o['wrong'] = [[float(a), b] for a, b in (x.split(':') for x in f.get('data-slips', '').split('|') if ':' in x)]
-                if f.has_attr('data-sci'):
-                    o['sci'], o['rel'] = True, float(f.get('data-rel', '0.005'))
+            parts = []
+            for k, f in enumerate(fields):
+                row = f.parent          # a step's value, or the row of an On your own example
+                assert row.name in ('span', 'div'), f'{self.code} {wid}: the answer field is nested'
+                prev = next((x for x in reversed(fields[:k]) if x.parent is row), None)
+                nxt = next((x for x in fields[k + 1:] if x.parent is row), None) or row.select_one('.wechk')
+                p = {'pre': between(row, prev, f), 'unit': between(row, f, nxt), 'aria': f.get('aria-label', '')}
+                if id(f) in keys:
+                    p['key'] = keys[id(f)]
+                if f.name == 'select':
+                    p['type'] = 'sel'
+                    p['opts'] = [[op.get('value', norm(op.get_text())), restore(op.decode_contents().strip())] for op in f.select('option') if op.get('value', norm(op.get_text()))]   # no value attribute: the value is the text, as in HTML
+                    assert sum(1 for v_, _ in p['opts'] if v_ == 'ok') == 1, f'{self.code} {wid}: one option must be the answer'
                 else:
-                    o['tol'] = float(f['data-tol'])
-        if chk is not None:
-            o['msg'] = norm(d.get('data-msg', self.LS['weMsg']))
+                    p['type'] = 'num'
+                    p['ans'] = float(f['data-ans'])
+                    p['wrong'] = [[float(a), b] for a, b in (x.split(':') for x in f.get('data-slips', '').split('|') if ':' in x)]
+                    if f.has_attr('data-sci'):
+                        p['sci'], p['rel'] = True, float(f.get('data-rel', '0.005'))
+                    else:
+                        p['tol'] = float(f['data-tol'])
+                parts.append(p)
+            one = parts[0] if len(parts) == 1 else {}
+            o.update({k: one[k] for k in ('pre', 'unit', 'aria', 'key') if k in one})
+            o['wex'] = inner(wex) if wex is not None else ''       # 6.3 we3 has none: a right answer then only clears the message
+            o['hint'] = inner(hint) if hint is not None else ''
+            if one:
+                o.update({k: v for k, v in one.items() if k not in ('pre', 'unit', 'aria', 'key')})
+            else:       # two or more answer fields: one task with a part per field, checked in turn (app.js)
+                o['type'], o['parts'] = 'multi', parts
+        if chk is not None:     # the kit's reader: the example's own message, else the lesson's, else its default
+            o['msg'] = norm(d.get('data-msg') or self.LS.get('weMsg') or 'Not yet. Check each step against the worked example, then try again.')
         self.we[wid] = o
         return o
 
@@ -189,8 +248,7 @@ class Lesson:
                 h += self.sim_card(nodes[i + 2], inner(b), inner(nodes[i + 1]))
                 i += 3
                 continue
-            elif b.get('data-sim'):
-                assert depth, 'a simulation outside an Honors box needs its label and prompt'
+            elif b.get('data-sim') and depth:
                 h += self.sim_card(b, 'Model')
             elif b.get('data-item'):
                 h += f'      <div class="tasks" data-check="{b["data-item"]}"></div>\n'
@@ -209,7 +267,11 @@ class Lesson:
             elif b.name == 'p' and not cls and depth:
                 h += f'      <p>{inner(b)}</p>\n'
             else:
-                r = self.ext.block(self, nodes, i, sid, depth) if self.ext else None      # the unit's own block types
+                # the unit's own block types first (units/<N>/blocks.py), then the shared types added for Units 1 to 8, so a
+                # unit that already handles one of them in its own way (Unit 10's equation lines) keeps its pages
+                r = self.ext.block(self, nodes, i, sid, depth) if self.ext else None
+                if r is None:
+                    r = self.more(nodes, i, sid, depth)
                 if r is None:
                     raise SystemExit(f'lesson {self.code}: unhandled block in {sid}: {str(b)[:160]}')
                 h += r[0]
@@ -218,6 +280,28 @@ class Lesson:
             i += 1
         flush()
         return h
+
+    EQ = {'eqn', 'u6eq', 'u7eq', 'eqline'}
+
+    def more(self, nodes, i, sid, depth):
+        """Block types of Units 1 to 8 (returns (html, nodes used) or None):
+             figure.fig, figure.fig.wide, figure.stm   a drawing in a section, copied as written
+             p.eqn, p.u6eq, p.u7eq, p.eqline           an equation on its own line (the lesson's own class is kept)
+             p.label, then a model                     a model with a label and no prompt line
+             a model alone                             a model with neither, outside an Honors box too
+             p.label, p.do, then a model inside a div  (none so far)"""
+        b = nodes[i]
+        cls = b.get('class') or []
+        nxt = nodes[i + 1] if i + 1 < len(nodes) else None
+        if b.name == 'figure' and ({'fig', 'stm'} & set(cls)):
+            return self.figure(b, sid), 1
+        if b.name == 'p' and (self.EQ & set(cls)):
+            return f'      <p class="{" ".join(["eqline"] + [c for c in cls if c != "eqline"])}">{inner(b)}</p>\n', 1
+        if b.name == 'p' and 'label' in cls and nxt is not None and nxt.get('data-sim'):
+            return self.sim_card(nxt, inner(b)), 2
+        if b.get('data-sim'):
+            return self.sim_card(b, 'Model'), 1
+        return None
 
     def spread_blocks(self, art):
         out = []
@@ -264,6 +348,9 @@ class Lesson:
             elif 'next' in cls:       # the line that leads on is kept for the end of the section
                 nx = clone(b.find_all('p')[1])
                 for a in nx.select('a'):
+                    if a['href'] == 'casefile.html':        # the unit's case file, a page of its own next to the lessons
+                        a.attrs = {'href': 'casefile.html'}
+                        continue
                     m = re.fullmatch(r'(missions|reading)-(\d+)-(\d+)\.html', a['href'])
                     assert m, 'unexpected link: ' + a['href']
                     a.attrs = {'href': '#mission'} if m.group(1) == 'missions' and m.group(3) == self.no else {'href': f'lesson-{m.group(2)}-{m.group(3)}.html'}
@@ -281,9 +368,10 @@ class Lesson:
 
         # the opener is written last, because it reports the counts
         n_we, n_it, n_sim = len(self.soup.select('div.we')), len(self.soup.select('[data-item]')), len(self.soup.select('[data-sim]'))
-        fig = opener.select_one('figure.stm')
-        # the drawing is taken from the source text as written: the parser would change the case of SVG names
-        svg = re.search(r'<figure class="stm">\s*(<svg.*?</svg>)', read(self.dir / 'reading.html'), re.S).group(1)
+        fig = opener.select_one('figure')      # figure.stm; in 4.3 to 4.5 figure.fig.wide
+        assert fig is not None and fig.select_one('svg') is not None, f'lesson {self.code}: the opener has no drawing'
+        # the drawing as written (keep_svgs): the parser would change the case of SVG names
+        svg = RAW[int(fig.select_one('svg')['data-raw'])]
         self.illo = {'alt': fig.select_one('svg').get('aria-label', ''), 'caption': norm(fig.select_one('figcaption').get_text())}
         objs = ''
         for li in opener.select('ol.objs > li'):
@@ -310,12 +398,14 @@ class Lesson:
         out = top + body + rev
         # nothing of the source may be dropped
         o = BeautifulSoup(out, 'html.parser')
-        want = {'paragraphs': len(self.soup.select('p.dual')), 'tables': len(self.soup.select('table.sum')), 'checks': n_it, 'models': n_sim,
+        want = {'paragraphs': len(self.soup.select('p.dual')), 'tables': len([t for t in self.soup.select('table') if not t.find_parent(class_='we') and not t.find_parent('figure')]), 'checks': n_it, 'models': n_sim,
                 'worked examples': n_we, 'honors': len(self.soup.select('details.honors')), 'key boxes': len(self.soup.select('aside.key')),
-                'notes': len(self.soup.select('p.aside-note'))}
+                'notes': len(self.soup.select('p.aside-note')), 'figures': len(self.soup.select('figure')) - 1,
+                'equations': len([p for p in self.soup.select('p') if self.EQ & set(p.get('class') or [])])}
         got = {'paragraphs': len(o.select('p[data-simple]')), 'tables': len(o.select('table.dt')), 'checks': len(o.select('[data-check]')), 'models': len(o.select('[data-sim]')),
                'worked examples': sum(len(d['data-we'].split(',')) for d in o.select('[data-we]')), 'honors': len(o.select('details.honors')),
-               'key boxes': len(o.select('.keybox')), 'notes': len(o.select('p.aside')) + len(o.select('p.wb'))}
+               'key boxes': len(o.select('.keybox')), 'notes': len(o.select('p.aside')) + len(o.select('p.wb')), 'figures': len(o.select('figure')) - 1,
+               'equations': len(o.select('p.eqline')) + len(o.select('p.u10eqn'))}
         assert want == got, f'lesson {self.code}: the page differs from its source\n  source {want}\n  page   {got}'
         self.counts = dict(want, sections=len(self.rail))
         return out
@@ -323,16 +413,32 @@ class Lesson:
     # ---------- data ----------
     def case(self, c):
         nums = []
-        if c.get('num'):
-            n = c['num']
-            m = re.search(r'<span class="sslip"[^>]*data-slips="([^"]*)"[^>]*></span>', n['p'])
+        for n in ([] if not c.get('num') else c['num'] if isinstance(c['num'], list) else [c['num']]):   # one task or a list
+            # a named wrong path rides in the prompt as a hidden marker: span.sslip (Units 8 to 11) or span.gslip (Unit 7)
+            m = re.search(r'<span class="[sg]slip"[^>]*data-slips="([^"]*)"[^>]*></span>', n['p'])
             sl = [[float(a), b] for a, b in (x.split(':') for x in m.group(1).split('|') if ':' in x)] if m else []
-            q = re.sub(r'<span class="sslip".*?</span>', '', n['p'])
+            q = re.sub(r'<span class="[sg]slip".*?</span>', '', n['p'])
             assert '<span class="sciq"' not in q, 'a scientific-notation mission answer is not handled yet'
             nums.append({'q': q, 'unit': n['unit'], 'ans': n['ans'], 'tol': n['tol'], 'wrong': sl, 'why': n['why'], 'hint': n.get('hint', '')})
         ev = re.sub(r'\n\s*', '', c['ev'])
         self.msims += re.findall(r'data-sim="([^"]+)"', ev)
         return {'id': c['id'], 'obj': c.get('obj', ''), 'ctx': c.get('ctx', ''), 'title': c['title'], 'ev': ev, 'nums': nums, 'pick': c.get('pick'), 'q': c['q'], 'opts': c['opts']}
+
+    def tab(self, k, t, picks):
+        """A missions tab: its cases, or (an activity) the data its own code shows. Fields a tab leaves out are left out."""
+        out = {x: t[x] for x in ('title', 'sub', 'intro', 'pickLabel', 'pickTeks', 'pickQ', 'pickNo') if x in t}
+        out['next'] = t.get('next', '')
+        if t.get('mount'):      # an activity: the lesson's own code draws it (app.js), and reports how many of its total are done
+            out['act'] = True
+            out['total'] = t.get('total') or 0
+            out['cases'] = []
+            return out
+        out['cases'] = [self.case(c) for c in t['cases']]
+        # the "name the idea" task of a case without its own options uses the tab's set, else the lesson's (window.PICKS)
+        if any(c.get('pick') and not c['pick'].get('opts') for c in t['cases']):
+            out['picks'] = t.get('picks') or picks
+            assert out['picks'], f'lesson {self.code} tab {k}: a pick without options and no set to choose from'
+        return out
 
     def live(self):
         D, M = self.D, self.D['MISSIONS']
@@ -340,15 +446,14 @@ class Lesson:
         used = {d['data-item'] for d in self.soup.select('[data-item]')}
         assert used <= set(items), f'lesson {self.code}: items missing from the bank: {sorted(used - set(items))}'
         terms = sorted(self.terms | set(D['vocab']))
-        missing = [t for t in terms if t not in D['GLOSS']]
-        assert not missing, missing
+        # the glossary guard: a term with no glossary entry is not offered (6.1 and 6.2 list a vocabulary term "undefined",
+        # a defect of the published page, which shows it as a button that reads "undefined")
+        self.noterm = [t for t in terms if t not in D['GLOSS']]
+        if self.noterm:
+            print(f'note: lesson {self.unit}.{self.no}: no glossary entry for {self.noterm}; left out of the vocabulary list')
+        terms = [t for t in terms if t in D['GLOSS']]
         self.msims = []
-        tabs = {}
-        for k in M['order']:
-            t = M[k]
-            tabs[k] = {x: t[x] for x in ('title', 'sub', 'intro', 'pickLabel', 'pickTeks', 'pickQ')}
-            tabs[k]['next'] = t.get('next', '')
-            tabs[k]['cases'] = [self.case(c) for c in t['cases']]
+        tabs = {k: self.tab(k, M[k], D.get('PICKS')) for k in M['order']}
         self.ncases = sum(len(tabs[k]['cases']) for k in tabs)
         i = self.lessons.index(self.code)
         if i + 1 < len(self.lessons):
@@ -357,22 +462,29 @@ class Lesson:
         else:
             nx = {'href': 'index.html', 'label': f'All lessons of Unit {self.unit}'}
         return {'id': f'u{self.unit}-{self.no}', 'module': self.cfg['slip'], 'items': {k: items[k] for k in sorted(used)}, 'obj': D['OBJ'],
-                'gloss': {t: [D['GLOSS'][t]['d'], D['GLOSS'][t].get('es', '')] for t in terms}, 'vocab': D['vocab'], 'ag': self.LS['ag'],
+                'gloss': {t: [D['GLOSS'][t]['d'], D['GLOSS'][t].get('es', '')] for t in terms}, 'vocab': [t for t in D['vocab'] if t in D['GLOSS']], 'ag': self.LS['ag'],
                 'we': self.we, 'missions': {'order': M['order'], 'tabs': tabs}, 'next': nx}
 
 
 def code_parts(kit, src, L):
     """The page's code, in the order of the lesson's own recipe (lesson.json): kit modules, the unit's files, the lesson's
     simulations. The glossary, item bank, setup and the kit's two controllers are left out: their data is in LIVE and their
-    work is done by app.js. adapter.js goes after the last kit module, and the unit's own unit.js, if any, goes last."""
+    work is done by app.js. adapter.js goes after the last kit module, and the unit's own unit.js, if any, goes last.
+    A lesson with a missions activity also loads its item bank and its missions data, unchanged and in the missions page's
+    order: the activity's own code (mount) is in the missions data and may read the item bank. A unit of Units 1 to 8
+    ("legacy" in its settings) names the kit's lesson code first (window.U2LESSON), so the kit's store keeps the keys the
+    published pages use and saved work carries over."""
     mods = dict(re.findall(r"'([\w-]+)':\s*\('js',\s*'([^']+)'", read(kit / 'kit.py')))
     R = json.loads(read(L.dir / 'lesson.json'))
     want = lambda k: [p for p in R[k]['js'] if not DATA_PARTS.match(p)]
     parts = want('reading')
     if want('missions') != parts:
         raise SystemExit(f'lesson {L.code}: the missions page loads other code than the reading page: {want("missions")} against {parts}')
+    if L.acts:
+        parts = [p for p in R['missions']['js'] if p in ('items.js', 'missions.js') or not DATA_PARTS.match(p)]
     last = max((i for i, p in enumerate(parts) if p in mods), default=-1)
-    out = []
+    out = [f'window.U2LESSON="{L.code}";'] if L.cfg.get('legacy') else []
+    L.code_files = []
     for i, p in enumerate(parts):
         if p in mods:
             out.append(read(kit / 'modules' / mods[p]))
@@ -382,6 +494,7 @@ def code_parts(kit, src, L):
             out.append(read(L.dir / p))
         else:
             raise SystemExit(f'lesson {L.code}: unknown part {p!r} in lesson.json')
+        L.code_files.append(p)
         if i == last:
             out.append(read(HERE / 'adapter.js'))
     own = HERE / 'units' / L.unit / 'unit.js'
@@ -468,9 +581,43 @@ def tile_head(pic, no, sym, over):
             f'      <span class="over">{"".join(f"<span>{x}</span>" for x in over)}</span>\n')
 
 
-def page(shell, css, app, kit, src, L, unit_line):
+def lesson_css(kit, src, L, recipe):
+    """CSS of a lesson's own recipe that is not a kit module: the lesson's reading additions (and a unit's)."""
+    mods = dict(re.findall(r"'([\w-]+)':\s*\('css',\s*'([^']+)'", read(kit / 'kit.py')))
+    out = []
+    for p in json.loads(read(L.dir / 'lesson.json'))[recipe]['css']:
+        if p in mods:
+            out.append((p, read(kit / 'modules' / mods[p])))
+        elif p.startswith('unit:'):
+            out.append((p, read(src / p[5:])))
+        else:
+            out.append((p, read(L.dir / p)))
+    return out
+
+
+def page_css(C, kit, src, L):
+    """The page's styles. Units 9 to 11: the lesson UI, kit.css and the unit's unit.css. Units 1 to 8 ("legacy") add the
+    lesson's own reading stylesheet after kit.css (its tables, figures and model details). A lesson with a missions
+    activity gets the activity's stylesheets (the kit's components and missions styles, the unit's and the lesson's)
+    scoped to the activity host, and the lesson UI's own class rules fenced out of it (cssscope.py), then act.css."""
+    ui = cssscope.fence(C['ui']) if L.acts else C['ui']
+    out = [ui, C['kit']]
+    if L.cfg.get('legacy'):
+        out += [t for p, t in lesson_css(kit, src, L, 'reading') if p not in ('tokens', 'kit-reading', 'book')]
+    if C['unit']:
+        out.append(C['unit'])
+    if L.acts:
+        kr = read(kit / 'modules' / 'css' / 'kit-reading.css')
+        for p, t in lesson_css(kit, src, L, 'missions'):
+            out.append(cssscope.scope(cssscope.drop(t, kr) if p == 'kit-missions' else t))
+        out.append(C['act'])
+    return '\n'.join(out)
+
+
+def page(shell, C, app, kit, src, L, unit_line):
     body = L.reading()
     live = L.live()
+    css = page_css(C, kit, src, L)
     js = code_parts(kit, src, L)
     rail = ''.join(f'<a href="#{i}" data-sec="{i}">{esc(t)}</a>' for i, t in L.rail)
     parts = {'TITLE': esc(f'Lesson {L.LS["ch"]}'), 'CSS': css, 'CH': esc(L.LS['ch']), 'UNITLINE': esc(unit_line), 'NM': str(len(live['missions']['order'])),
@@ -526,10 +673,9 @@ def main():
     U = json.loads(read(src / 'unit.json'))
     data = json.loads(read(A.data))
     cfg = json.loads(read(HERE / 'units' / A.unit / 'unit.json'))
-    css = read(HERE / 'ui.css') + '\n' + read(HERE / 'kit.css')
     own = HERE / 'units' / A.unit / 'unit.css'
-    if own.exists():
-        css += '\n' + read(own)
+    C = {'ui': read(HERE / 'ui.css'), 'kit': read(HERE / 'kit.css'), 'unit': read(own) if own.exists() else '', 'act': read(HERE / 'act.css')}
+    css = '\n'.join(x for x in (C['ui'], C['kit'], C['unit']) if x)
     shell, app = read(HERE / 'shell.html'), read(HERE / 'app.js')
     out.mkdir(parents=True, exist_ok=True)
     lessons = [c for c in U['lessons'] if (src / 'lessons' / c / 'reading.html').exists()]
@@ -542,7 +688,7 @@ def main():
     # each tile's badge symbol and the subject of its picture, from the unit's settings ("tiles"), so they can be changed there
     tiles = cfg.get('tiles') or {}
     want = keys | ({'case'} if (U.get('case') or {}).get('case_title') else set())
-    bad = sorted(set(tiles) - want) + [f'{k} (no entry)' for k in sorted(want - set(tiles))]
+    bad = sorted(set(tiles) - want - {'blueprint'}) + [f'{k} (no entry)' for k in sorted(want - set(tiles))]
     bad += [f'{k} (symbol {tiles[k].get("sym")!r})' for k in sorted(want & set(tiles)) if not re.fullmatch(r'[A-Z][a-z]{0,2}', tiles[k].get('sym') or '')]
     bad += [f'{k} (no subject)' for k in sorted(want & set(tiles)) if not (tiles[k].get('subject') or '').strip()]
     if bad:
@@ -551,7 +697,7 @@ def main():
     for c in lessons:
         L = Ls[c]
         L.all = Ls
-        text, live = page(shell, css, app, kit, src, L, U['small'])
+        text, live = page(shell, C, app, kit, src, L, U['small'])
         assert '@@' not in re.sub(r'<script>.*?</script>', '', text, flags=re.S), 'a placeholder was left in the page'
         (out / L.page).write_text(text, encoding='utf8')
         n = L.counts
