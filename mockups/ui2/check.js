@@ -15,7 +15,7 @@ function driver() {
   const text = h => { const d = document.createElement('div'); d.innerHTML = h; return plain(d.textContent); };
   const shown = e => e ? plain(e.textContent) : '';
   const noYet = t => String(t || '').replace(/^Not yet\. /, '');
-  const UM = window.UI2, fails = [], n = { slips: 0, misses: 0, right: 0, choices: 0 };
+  const UM = window.UI2, fails = [], n = { slips: 0, misses: 0, right: 0, choices: 0, iso: 0 };
   const fail = (where, what) => fails.push(where + ': ' + what);
   const expect = (where, el, html) => { const a = shown(el), b = text(html); if (!b || !a.includes(b)) fail(where, `expected "${b.slice(0, 90)}" but the page shows "${a.slice(0, 90)}"`); };
   const submit = (host, v, sci) => { const f = $('form.ans', host); if (!f) return false;
@@ -75,10 +75,16 @@ function driver() {
         const next = () => { const b = $('[data-next]', host); if (b) b.click(); else fail(where, 'no button to go on'); };
         c.nums.forEach(nm => { number(where, host, nm, nm.hint); next(); });
         if (c.pick) { choice(where + ' ' + m.pickLabel, host, c.pick.opts.map(o => [o[1], o[0] === c.pick.ans ? 1 : 0, o[0] === c.pick.ans ? 'Correct. ' + c.pick.why : c.pick.no]), c.pick.opts.map((o, j) => j)); next(); }
-        choice(where + ' Decide', host, c.opts, turn(c.opts.length, ci + 1)); next();
+        choice(where + ' Decide', host, c.opts, turn(c.opts.length, ci + 1)); api.iso(where, '#mCases', true); next();
         if (shown($('.fin h3', host)) !== 'Case solved') fail(where, 'the case did not finish'); else solved++; });
       if (m.next) expect(`mission ${k} closing line`, $('.fin .finnote', $('#cTasks')), m.next);
       return { tab: k, cases: m.cases.length, solved, chip: $(`#mPick [data-m="${k}"]`).classList.contains('done'), score: shown($('#mScore')), cta: shown($('.fin .cta')) }; },
+    /* nuclide symbols (Unit 11): every one on screen is drawn and has its screen-reader label. labelsOnly skips symbols still
+       waiting to be drawn, for a check made in the same task as the click that put them there */
+    iso(where, scope, labelsOnly) { const r = $(scope); let k = 0; if (!labelsOnly) $$('details', r).forEach(d => d.open = true);
+      if (!labelsOnly) $$('[data-iso]', r).forEach(e => { if (e.offsetParent && !$('.isn[role=img][aria-label]', e)) fail(where, 'nuclide symbol ' + e.dataset.iso + ' is not drawn'); });
+      $$('.isn', r).forEach(e => { if (!e.offsetParent) return; k++; if (e.getAttribute('role') !== 'img' || !e.getAttribute('aria-label')) fail(where, 'a nuclide symbol has no screen-reader label'); });
+      n.iso += k; return k; },
     targets() { return $$('button, a, input, select, summary').filter(e => e.offsetParent && !e.closest('.term, p, li, dd, td, .fb, .hintbox, figcaption') && !e.matches('.term'))
       .map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.height < 40).map(([e, r]) => (e.className || e.tagName).toString().slice(0, 24) + ' "' + plain(e.textContent || e.value || '').slice(0, 18) + '" ' + Math.round(r.height)); },
     state() { return { tabM: shown($('#tabM')), overflow: document.documentElement.scrollWidth - innerWidth, fails: fails.splice(0), n }; },
@@ -102,6 +108,7 @@ function driver() {
   for (let i = 0; i < nsec; i++) {
     const r = await p.evaluate(i => __t.section(i), i); await p.waitForTimeout(120);
     tot.watch += r.watch; tot.practice += r.practice; tot.checks += r.checks; over = Math.max(over, r.overflow);
+    await p.evaluate(i => __t.iso('section ' + i, '#s-read'), i);
     (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
   }
   const verdicts = await p.evaluate(() => __t.reveal());
@@ -110,7 +117,7 @@ function driver() {
   const s1 = await take();
   await p.click('.tabs [data-go=mission]'); await p.waitForTimeout(300);
   const order = await p.evaluate(() => LIVE.missions.order), mis = [], msims = [];
-  for (const k of order) { mis.push(await p.evaluate(k => __t.mission(k), k)); await p.waitForTimeout(150); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
+  for (const k of order) { mis.push(await p.evaluate(k => __t.mission(k), k)); await p.waitForTimeout(150); await p.evaluate(k => __t.iso('mission ' + k, '#s-mission'), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
     if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${path.basename(file, '.html')}-${W}x${H}-mission-${k}-done.png`) }); }
   /* simulations that sit inside mission cases */
   for (const k of order) { const cs = await p.evaluate(k => LIVE.missions.tabs[k].cases.map((c, i) => /data-sim=/.test(c.ev) ? i : -1).filter(i => i >= 0), k);
@@ -128,7 +135,7 @@ function driver() {
   if (errs.length) fails.push(...errs.map(e => 'script error: ' + e));
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses).join(', ')}`
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses).join(', ')}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`);
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }
   await b.close(); process.exit(fails.length ? 1 : 0);

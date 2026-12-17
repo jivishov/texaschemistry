@@ -138,7 +138,7 @@ class Lesson:
             o['wex'], o['hint'] = inner(wex), inner(hint) if hint is not None else ''
             if f.name == 'select':
                 o['type'] = 'sel'
-                o['opts'] = [[op['value'], op.decode_contents().strip()] for op in f.select('option') if op.get('value')]
+                o['opts'] = [[op.get('value', norm(op.get_text())), op.decode_contents().strip()] for op in f.select('option') if op.get('value', norm(op.get_text()))]   # no value attribute: the value is the text, as in HTML
                 assert sum(1 for v_, _ in o['opts'] if v_ == 'ok') == 1, f'{self.code} {wid}: one option must be the answer'
             else:
                 o['type'] = 'num'
