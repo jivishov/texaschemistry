@@ -23,8 +23,9 @@ def main():
     for n, p in units:
         s = (p / 'index.html').read_text(encoding='utf8')
         name = re.search(r'<main class="unitpage">.*?<h1>(.*?)</h1>', s, re.S).group(1)
-        lessons = re.findall(r'<a class="card lcard" href="[^"]+" data-lesson="[^"]+" data-secs="(\d+)" data-cases="(\d+)">', s)
-        titles = re.findall(r'<span class="no">Lesson [\d.]+</span><h2>(.*?)</h2>', s)
+        lessons = re.findall(r'<div class="card lcard" data-secs="(\d+)" data-cases="(\d+)">', s)
+        assert lessons, f'{p.name}/index.html: no lesson tiles found'
+        titles = re.findall(r'<span class="no">Lesson [\d.]+</span><h2[^>]*>(.*?)</h2>', s)
         secs, cases = sum(int(a) for a, _ in lessons), sum(int(b) for _, b in lessons)
         cards += f'''    <a class="card lcard" href="{p.name}/index.html">
       <span class="no">Unit {n}</span><h2>{name}</h2><p>{"; ".join(titles)}.</p>

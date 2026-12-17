@@ -1,7 +1,10 @@
 /* End-to-end check of a generated lesson page, driven by the page's own data.
    Every worked example, check and mission task is answered wrong first (a known wrong path where the lesson names one,
    then a value no path explains) and the message on screen is compared with the lesson's text; then it is answered right.
-   Every control of every simulation is pressed. Width overflow and small tap targets are measured on every screen.
+   Every control of every simulation is pressed; after each press its icon buttons (Play, Pause, Reset) must show the icon
+   of the model's own word, with that word as name and tooltip, at 40 px or more, and every button must have a name. The
+   top bar must have the Read and Missions tabs and Slides. Width overflow and small tap targets are measured on every screen.
+   Loading in a srcdoc or sandboxed frame is checked by frames.js.
      node check.js PAGE.html [WIDTH HEIGHT]      exit code 1 on any failure */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -60,14 +63,22 @@ function driver() {
     reveal() { LIVE.ag.forEach((a, i) => $(`#agEnd .seg button[data-i="${i}"][data-v="${a[1]}"]`).click()); const b = $('#agShow'); if (!b || b.disabled) return fail('agree or disagree', 'cannot reveal'), 0; b.click();
       LIVE.ag.forEach((a, i) => expect('agree or disagree ' + (i + 1), $$('#agEnd .verdict')[i], a[2].replace(/^(Agree|Disagree)\. /, ''))); return $$('#agEnd .verdict').length; },
     sims(scope) { const out = [];
-      $$(scope + ' [data-sim]').forEach(d => { const det = d.closest('details'); if (det) det.open = true; let presses = 0;
-        const press = () => { $$('.seg button, .ctl .btn', d).forEach(b => { if (b.isConnected && !b.disabled) { b.click(); presses++; } }); };
+      $$(scope + ' [data-sim]').forEach(d => { const det = d.closest('details'); if (det) det.open = true; let presses = 0, pauses = 0; const where = 'simulation ' + d.dataset.sim;
+        /* Play, Pause and Reset are icons (adapter.js): each shows the icon of the model's own word for it, has that word as
+           its name and tooltip, and is at least 40 px square. Every other button has a name too */
+        const named = () => $$('button', d).forEach(b => { if (!b.offsetParent) return; const k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();
+          if (!(k || b.textContent).trim()) fail(where, 'a button has no name');
+          if (!b.classList.contains('icb')) return;
+          if (!k || b.title !== k || b.textContent !== k || b.dataset.icon !== k.toLowerCase().replace(/\s+/g, '-') || $$('svg', b).length !== 1) fail(where, `the icon button "${k}" does not show its own icon, name and tooltip`);
+          if (r.width < 40 || r.height < 40) fail(where, `the icon button "${k}" is ${Math.round(r.width)} x ${Math.round(r.height)} px`); });
+        const press = () => { $$('.seg button, .ctl .btn', d).forEach(b => { if (b.isConnected && !b.disabled) { b.click(); presses++; if (b.dataset.icon === 'pause') pauses++; named(); } }); };
+        named();
         press(); $$('select', d).forEach(s => [...s.options].forEach(o => { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); presses++; }));
         $$('input[type=range]', d).forEach(r => [r.min, r.max, (+r.min + +r.max) / 2].forEach(v => { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); presses++; }));
         /* a picture that takes the keyboard is a control too (a model chosen by tapping its rows) */
         $$('canvas[tabindex]', d).forEach(cv => ['ArrowDown', 'ArrowDown', 'ArrowUp'].forEach(key => { cv.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); presses++; }));
         press(); const c = $('canvas', d);
-        out.push({ sim: d.dataset.sim, presses, canvas: c ? c.width + 'x' + c.height : 'none', readouts: $$('.ro', d).length, flat: $$('.ro > span', d).filter(v => /[A-Za-z)]\d/.test(v.textContent) && !$('sub', v) && /^(H|N|C|O|Na|K|Ca|Ba|Mg|Li|S|P|Cl|Br|F|I|\(|\d)+$/.test(v.textContent.split(/[ ,:;/·]/)[0])).length }); });
+        out.push({ sim: d.dataset.sim, presses, pauses, icons: $$('.btn.icb', d).length, canvas: c ? c.width + 'x' + c.height : 'none', readouts: $$('.ro', d).length, flat: $$('.ro > span', d).filter(v => /[A-Za-z)]\d/.test(v.textContent) && !$('sub', v) && /^(H|N|C|O|Na|K|Ca|Ba|Mg|Li|S|P|Cl|Br|F|I|\(|\d)+$/.test(v.textContent.split(/[ ,:;/·]/)[0])).length }); });
       return out; },
     mission(k) { const m = LIVE.missions.tabs[k]; $(`#mPick [data-m="${k}"]`).click(); let solved = 0;
       m.cases.forEach((c, ci) => { $(`.cpath [data-case="${ci}"]`).click(); const host = $('#cTasks'), where = `mission ${k} case ${c.id}`;
@@ -87,6 +98,12 @@ function driver() {
       n.iso += k; return k; },
     targets() { return $$('button, a, input, select, summary').filter(e => e.offsetParent && !e.closest('.term, p, li, dd, td, .fb, .hintbox, figcaption') && !e.matches('.term'))
       .map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && r.height < 40).map(([e, r]) => (e.className || e.tagName).toString().slice(0, 24) + ' "' + plain(e.textContent || e.value || '').slice(0, 18) + '" ' + Math.round(r.height)); },
+    /* the top bar leads to the lesson's three parts: the Read and Missions tabs, and Slides, a link out to the deck or,
+       with no deck, a link marked unavailable */
+    bar() { const t = $$('.bar .tabs [role=tab]').map(b => b.dataset.go).join(' '), s = $('.bar .slides');
+      if (t !== 'read mission') fail('top bar', 'the tabs are ' + t);
+      if (!s) fail('top bar', 'no Slides link'); else if (!s.getAttribute('href') && !(s.getAttribute('aria-disabled') === 'true' && s.title === 'Slides unavailable')) fail('top bar', 'Slides has no deck and is not marked unavailable');
+      return s ? (s.getAttribute('href') || 'unavailable') : 'none'; },
     state() { return { tabM: shown($('#tabM')), overflow: document.documentElement.scrollWidth - innerWidth, fails: fails.splice(0), n }; },
   };
   window.__t = api;
@@ -101,6 +118,7 @@ function driver() {
   const url = 'file://' + path.resolve(file);
   await p.goto(url); await p.evaluate(() => localStorage.clear()); await p.goto(url); await p.waitForTimeout(700);
   await p.evaluate(driver);
+  const slides = await p.evaluate(() => __t.bar());
   const take = async () => { const s = await p.evaluate(() => __t.state()); fails.push(...s.fails); return s; };
   const nsec = await p.evaluate(() => document.querySelectorAll('#s-read article > section').length);
   const tot = { watch: 0, practice: 0, checks: 0 }; let small = new Set(), over = 0;
@@ -135,7 +153,7 @@ function driver() {
   if (errs.length) fails.push(...errs.map(e => 'script error: ' + e));
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses).join(', ')}`
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`);
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }
   await b.close(); process.exit(fails.length ? 1 : 0);

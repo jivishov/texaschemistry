@@ -8,6 +8,11 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const numOf=s=>parseFloat(String(s).replace(/,/g,'').replace(/[−–]/g,'-').trim());
 const turn=(a,k)=>a.slice(k%a.length).concat(a.slice(0,k%a.length));
+/* The page can be shown where it may not write its own address: in an iframe's srcdoc (the Claude app's file preview) and
+   in a sandboxed frame, history.replaceState with a URL throws. Which part is shown never depends on the address, so the
+   address is updated only where that is allowed. top0 goes to the top at once, also where scrollTo takes no options. */
+const mark=id=>{if(location.protocol==='about:'||location.hash.slice(1)===id)return;try{history.replaceState(null,'','#'+id)}catch(e){}};
+const top0=()=>{try{scrollTo({top:0,behavior:'instant'})}catch(e){scrollTo(0,0)}};
 const IC={
   check:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   arrow:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -88,6 +93,7 @@ function Tasks(root,tasks,opt={}){
 /* ---------- simulations: the kit's own code, mounted where the page puts them ---------- */
 function mountSims(scope=document){$$('[data-sim]',scope).forEach(d=>{if(d._m)return;d._m=1;const f=U2[d.dataset.sim];if(!f)return;
   try{f(d,{target:d.dataset.target})}catch(e){console.error('simulation '+d.dataset.sim,e)}
+  U2.iconBtn&&$$('button.btn',d).forEach(U2.iconBtn);   /* Play, Pause and Reset as icons, also on a button not made with U2.btn */
   const ar=()=>$$('.cv',d).forEach((cv,i)=>{const a=parseFloat(cv.style.aspectRatio);if(!a)return;cv.style.setProperty('--ar',a);if(!i)d.classList.toggle('tallpic',a<1.25)});ar();
   try{new MutationObserver(ar).observe(d,{subtree:true,attributes:true,attributeFilter:['style']})}catch(e){}
   $$('.simnote',d).forEach(n=>n.setAttribute('aria-live','polite'))})}
@@ -168,15 +174,18 @@ function mcase(){const m=MIS.tabs[mk],cs=m.cases,i=clamp(caseI[mk]||0,0,cs.lengt
   Tasks($('#cTasks'),caseTasks(m,c,i),{key:'mc:'+c.id,doneTitle:'Case solved',get doneCta(){return cta()},get doneNote(){return cs.every(caseDone)?m.next||'':''},onReset:()=>mcase(),onProgress:upd,onAll:upd});
 }
 document.addEventListener('click',e=>{const m=e.target.closest('[data-m]'),c=e.target.closest('[data-case]');
-  if(m){mset(m.dataset.m);scrollTo({top:0,behavior:'instant'})}else if(c){caseI[mk]=+c.dataset.case;Store.set('caseI',caseI);mcase();scrollTo({top:0,behavior:'instant'})}});
+  if(m){mset(m.dataset.m);top0()}else if(c){caseI[mk]=+c.dataset.case;Store.set('caseI',caseI);mcase();top0()}});
 mcase();
 
 /* ---------- shell ---------- */
 const SCREENS=['read','mission'];
 function show(id){if(!SCREENS.includes(id))id='read';$$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===id));
-  document.body.classList.toggle('is-read',id==='read');closePop();if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);scrollTo({top:0,behavior:'instant'});onScroll();U2.kickAll&&U2.kickAll()}
+  document.body.classList.toggle('is-read',id==='read');closePop();mark(id);top0();onScroll();U2.kickAll&&U2.kickAll()}
 const closePop=()=>{$('#pop').classList.remove('on');$('#bAa').setAttribute('aria-expanded',false)};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go);else if(!e.target.closest('#pop,#bAa'))closePop()});
+/* a link to a part of this page (#read, #mission) switches here: in a srcdoc frame the browser would resolve it against
+   the parent page's address and leave the lesson */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'),a=e.target.closest('a[href^="#"]'),h=a&&a.getAttribute('href').slice(1);
+  if(b)show(b.dataset.go);else if(a&&SCREENS.includes(h)){e.preventDefault();show(h)}else if(!e.target.closest('#pop,#bAa'))closePop()});
 function onScroll(){const on=$('#s-read').classList.contains('on'),m=document.documentElement.scrollHeight-innerHeight;const f=m>0?scrollY/m:0;$('#prog').style.width=!on?'0':(paged?(secI+f)/SECS.length:f)*100+'%'}
 addEventListener('scroll',onScroll,{passive:true});
 $('#bAa').onclick=e=>{const on=$('#pop').classList.toggle('on');e.currentTarget.setAttribute('aria-expanded',on)};
@@ -207,7 +216,7 @@ function goSec(i,scroll=true){secI=clamp(i,0,SECS.length-1);Store.set('sec',secI
   if('speechSynthesis' in window&&speechSynthesis.speaking){speechSynthesis.cancel();$$('[data-listen]').forEach(b=>b.textContent='Listen')}
   SECS.forEach((s,k)=>s.hidden=paged&&k!==secI);
   [RAIL,POPA].forEach(L=>L.forEach((a,k)=>{a.classList.toggle('on',k===secI);a.classList.toggle('seen',seen.includes(k)&&k!==secI)}));
-  pagerBar();if(scroll){if(paged)scrollTo({top:0,behavior:'instant'});else SECS[secI].scrollIntoView({block:'start'})}
+  pagerBar();if(scroll){if(paged)top0();else SECS[secI].scrollIntoView({block:'start'})}
   onScroll();U2.kickAll&&U2.kickAll()}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-sec]'),b=e.target.closest('[data-sec-go]');
   if(a){e.preventDefault();closePop();show('read');goSec(SECS.findIndex(s=>s.id===a.dataset.sec))}else if(b)goSec(+b.dataset.secGo)});

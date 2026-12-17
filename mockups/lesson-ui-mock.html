@@ -5652,7 +5652,7 @@ mset(mk);
 
 /* ---------- shell ---------- */
 function show(id){if(!$('#s-'+id))id='read';$$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===id));
-  document.body.classList.toggle('is-read',id==='read');closePop();if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);scrollTo({top:0,behavior:'instant'});onScroll()}
+  document.body.classList.toggle('is-read',id==='read');closePop();if(location.protocol!=='about:'&&location.hash.slice(1)!==id)try{history.replaceState(null,'','#'+id)}catch(e){}try{scrollTo({top:0,behavior:'instant'})}catch(e){scrollTo(0,0)}onScroll()}
 const closePop=()=>{$('#pop').classList.remove('on');$('#bAa').setAttribute('aria-expanded',false)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go);else if(!e.target.closest('#pop,#bAa'))closePop()});
 function onScroll(){const on=$('#s-read').classList.contains('on'),m=document.documentElement.scrollHeight-innerHeight;const f=m>0?scrollY/m:0;$('#prog').style.width=!on?'0':(paged?(secI+f)/SECS.length:f)*100+'%'}
