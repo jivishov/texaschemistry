@@ -84,7 +84,10 @@ every check, every number task, pick and Decide option of every case, the drawin
 lesson's own code mounts counts), and each activity: the text it draws first, a stray value and its own answers in each of
 its answer boxes, or its buttons pressed in turn. `Math.random` is seeded alike on both pages. Exit code 1 on any
 difference. Not counted, by design: hints wait for a request or a second wrong try; a right first part of a two-field
-worked example opens the second part; the new boxes accept thousands separators.
+worked example opens the second part; the new boxes accept thousands separators. A worked example whose task is a model
+(6.2's coefficient boxes) gets the same entries on both pages (blank, all 1, all 2, a 0, a letter, the answer found by the
+published page's own judge, the answer doubled, the answer with one box off), its own Check pressed, and its message and
+whole text compared.
 
 ## Saved work
 
@@ -93,7 +96,8 @@ worked example opens the second part; the new boxes accept thousands separators.
 Answers given on the published pages (agree or disagree, checks, a solved case, a Decide tried, the tab last open, the
 theme) must show on the new page, and every old key must still be there. The new page of Units 1 to 8 merges the old keys
 (`u2:<lesson code>:`) into its own (`ui2:u<unit>-<lesson>:`) on every load and never deletes them; activities keep reading
-their own old keys through the kit's store.
+their own old keys through the kit's store. On the published page an agree-or-disagree row is found by its statement's whole
+text (Unicode subscripts such as CaCl₂ read as the page's sub elements).
 
 ## Frame check
 
@@ -206,6 +210,9 @@ the Pause icon. Other buttons (Next step, +1.00 mL, One half-life) keep their te
   `kit.css` restyles their controls. A picture that is square or taller sits beside its controls.
 - **Each two-page spread becomes one section.** The two review spreads become one Review section.
 - **A worked example with a list to choose from becomes a choice task.** Scientific-notation answers use the kit's own box.
+- **A worked example whose task is a model keeps the model.** 6.2's balancing examples hold the lesson's own coefficient
+  boxes (`U2.balIn`) with their own Check and message; each becomes a card of its own with the model as written and the
+  lines after it. The audit compares the model's settings with the source; `check.js` answers it blank and right.
 - **Hints wait.** A worked example's hint line shows on request or after a second wrong try.
 - **Opener pictures** stay as the staged drawings, marked as pending. `image-manifest.json` lists the renders to make.
 

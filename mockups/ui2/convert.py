@@ -165,6 +165,19 @@ class Lesson:
         o = {'id': wid, 'lvl': lvl, 'q': inner(weh), 'steps': []}
         chk = d.select_one('.wechk')
         o['kind'] = 'watch' if chk is None else 'practice'
+        sim = d.select_one(':scope > [data-sim]')
+        if sim is not None:
+            # 6.2: an example whose task is a model of the lesson's own (U2.balIn: coefficient boxes with their own Check and
+            # message); it has no steps and no answer fields. The model goes into the example as written, then the
+            # paragraphs after it (6.2's hint lines), each with its own class
+            assert chk is None and not d.select('ol.steps, input.wein, select.wesel'), f'{self.code} {wid}: a model with steps or fields'
+            kids = [c for c in d.find_all(recursive=False) if c is not weh and 'weh' not in (c.get('class') or [])]
+            assert kids[0] is sim and all(c.name == 'p' for c in kids[1:]), f'{self.code} {wid}: unexpected blocks after the model'
+            o['kind'], o['sim'] = 'model', {k: v for k, v in sim.attrs.items() if k.startswith('data-')}
+            o['after'] = [[' '.join(c.get('class') or []), inner(c)] for c in kids[1:]]
+            self.sims.append(sim['data-sim'])
+            self.we[wid] = o
+            return o
         fields = d.select('input.wein, select.wesel')
         assert bool(fields) == (chk is not None), f'{self.code} {wid}: a Check button needs answer fields, and answer fields a Check button'
         keys = {}       # the label of the step that holds an answer field or the worked answer: shown with it (app.js)
@@ -231,7 +244,9 @@ class Lesson:
             cls = b.get('class') or []
             if 'we' in cls:
                 w = self.parse_we(b)
-                if w['kind'] == 'watch':      # a Watch example is its own card; practice examples that follow share one
+                # a Watch example is its own card; practice examples that follow share one. 6.2's examples with a model are
+                # each a card of their own, as on the published page (two of them share the label "3 · On your own")
+                if w['kind'] in ('watch', 'model'):
                     flush(); group = [w['id']]; flush()
                 else:
                     group.append(w['id'])
@@ -412,7 +427,8 @@ class Lesson:
                 'worked examples': n_we, 'honors': len(self.soup.select('details.honors')), 'key boxes': len(self.soup.select('aside.key')),
                 'notes': len(self.soup.select('p.aside-note')), 'figures': len(self.soup.select('figure')) - 1,
                 'equations': len([p for p in self.soup.select('p') if self.EQ & set(p.get('class') or []) or self.eq_in_p(p)])}
-        got = {'paragraphs': len(o.select('p[data-simple]')), 'tables': len(o.select('table.dt')), 'checks': len(o.select('[data-check]')), 'models': len(o.select('[data-sim]')),
+        got = {'paragraphs': len(o.select('p[data-simple]')), 'tables': len(o.select('table.dt')), 'checks': len(o.select('[data-check]')),
+               'models': len(o.select('[data-sim]')) + sum(1 for w in self.we.values() if w.get('sim')),     # 6.2: models inside examples
                'worked examples': sum(len(d['data-we'].split(',')) for d in o.select('[data-we]')), 'honors': len(o.select('details.honors')),
                'key boxes': len(o.select('.keybox')), 'notes': len(o.select('p.aside')) + len(o.select('p.wb')), 'figures': len(o.select('figure')) - 1,
                'equations': len(o.select('p.eqline')) + len(o.select('p.u10eqn'))}

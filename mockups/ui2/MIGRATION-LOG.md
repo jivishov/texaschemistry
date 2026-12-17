@@ -228,3 +228,52 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 - Decided in the teacher's place: one task at a time in Unit 7's task-list activities (style only, from B1); 7.3 and 7.4
   tables stack.
 - Not verified: real devices, Safari, Firefox, printing, touch and drag.
+
+## C1. Unit 8 in preview (phase 1 only: no cut-over)
+
+- Source: `origin/claude/cool-dijkstra-7gok8j` at `4a72ae8` (fetched again before the build; still the tip), kit code at
+  `2c2b37c`. Built by `build.sh 8 origin/claude/cool-dijkstra-7gok8j`. The kit builds the branch's pages in a scratch copy;
+  they are the "published" side of every comparison. To be rebuilt from the newest tip before the final report (D3).
+- `mockups/unit8/`: lesson pages 363,406 to 969,593 bytes (8.1 969,593; 8.2 372,935; 8.3 395,754; 8.4 363,406; 8.5
+  955,682; 8.6 370,292; 8.1 and 8.5 carry the kit's 3D library for their molecule models), case file 997,659, unit page
+  107,331, the blueprint copied as it is 94,269, image manifest 16,698. In the repository: 4,643,619 bytes.
+- Audit: 0 missing on every page. 8.1 621 text blocks, 8.2 646, 8.3 644, 8.4 584, 8.5 647, 8.6 654, case file 208 (13 code
+  files word for word, `case.js` `3eb6302579b9`). Drawings as written: 7.
+- Comparison with the kit-built pages: 0 differences on all 7 pages. 282 worked-example inputs, 288 check options, 430
+  number-task inputs, 285 pick and 273 Decide options, 20 drawings in case evidence, the case file's 2 activities over 40
+  steps.
+- `check.js`, 9 runs per page: 63 of 63 pass. No overflow, no tap target under 40 px. Frames: 8 of 8 pages in all three
+  ways. Saved work: 8 of 8 on each lesson, 5 of 5 on the case file.
+- Found and fixed in `carry.js` (the test, not the page): it found a published agree-or-disagree row by the text before
+  the statement's first tag, and missed rows whose statement has a formula (8.2 "CaCl₂", 8.6 two rows): the source writes
+  Unicode subscripts, the page draws sub elements. It now compares the statement's whole text with sub- and superscript
+  characters read as plain. 8.2 and 8.6 went from 6 of 8 to 8 of 8; the importer itself was right.
+- Canvas labels under 11 px, each the same size or larger on the new page than on the kit-built page (in brackets): 8.2 `condLog` 7.7 px
+  (6.3), 8.3 `curveChart` and `curveTool` 8.8 px (7), `o2Chart` and `pondSim` 8.1 px (6.3), 8.4 `teaGlasses` 9 px (9,
+  "SIMULATION, not data"), 8.5 `soapScum` 8 px (6.3) and `wellPlate` 8.8 px (7), 8.6 `dilutionBench` 9.5 px (7.7) and
+  `dilutionIons` 7.5 px (6.3). Mostly subscript digits and charges. Reported, not changed (the models' own code).
+- Screenshots read (184): every reading section and mission of 8.1 to 8.6 at 1024 x 768 light, missions light and dark, the
+  case file's three parts light and dark, the unit page at 768 and 1366 light and dark. No display defect found. 8.5's soap
+  model draws its "scum: a solid" label under moving particles in some frames, as the model does on the kit-built page.
+- Answers shown by models (D5): `units/8/answers-shown.md`. 8 matches, all coincidences.
+- Hub: Unit 8 added.
+- Decided in the teacher's place: none new for Unit 8.
+
+## Generator: worked examples whose task is a model (found in the Unit 6 trial)
+
+- The trial build of Unit 6 stopped at its own gate: 6.2's source has 10 models, the page had 6. Worked examples 2, 3, 4
+  and 7 of 6.2 have no steps and no answer fields; their task is the lesson's own coefficient boxes (`U2.balIn`, with its
+  own Check and message), and 6.2's we2 has a hint line after it. The new page had dropped the boxes. No other lesson of
+  Units 1 to 8 has such an example.
+- `convert.py`: such an example becomes kind `model`, keeping the model's settings as written and the lines after it
+  (with their own class); each is a card of its own, as on the published page (two of them share the label "3 · On your
+  own", which as tabs would read twice). `app.js` mounts the model there. The source count now includes these models.
+- `audit.py`: compares each such model's settings with the source, and counts them with the page's models.
+- `compare.js`: the same entries on both pages (blank, all 1, all 2, a 0, a letter, the answer found by the published
+  page's own judge, the answer doubled, the answer with one box off), the model's Check, its verdict, message and whole
+  text compared. 6.2 trial: 34 worked-example inputs, 0 differences.
+- `check.js`: answers such an example blank (a message must show) and right (it must be accepted); opens a worked example's
+  tab before pressing a model inside it.
+- Regression: Units 9 to 11, 7 and 8 rebuilt; audit and frames pass on all; `check.js` 14 of 14 on Units 9 to 11 at 1366 x
+  657. Every rebuilt page differs from the version tested before only by the four new `app.js` lines, which run only for
+  these examples, so the Unit 7 and Unit 8 results above stand.

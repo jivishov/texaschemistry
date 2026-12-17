@@ -109,6 +109,40 @@ const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPr
     }
   }
 
+  /* ---------------- worked examples whose task is a model of the lesson's own (6.2's coefficient boxes) ----------------
+     the same entries in its boxes on both pages, then its own Check: the verdict class and the model's whole text compared.
+     The entries: all blank, all 1, all 2, a 0, a letter; where the published page has a judge (U2.rxn.compare) its answer,
+     found by trying 1 to 9 in each box, then the answer doubled and the answer with its first box one more */
+  for (const [id, w] of CASE ? [] : Object.entries(LIVE.we)) {
+    if (w.kind !== 'model') continue;
+    const nb = await orR.evaluate(id => document.getElementById(id).querySelectorAll('[data-sim] input').length, id);
+    const ans = await orR.evaluate(([eq, n]) => { if (!eq || !window.U2 || !U2.rxn || n > 5) return null; const v = Array(n).fill(1);
+      for (let t = 0; t < 9 ** n; t++) { let x = t; for (let k = 0; k < n; k++) { v[k] = x % 9 + 1; x = Math.floor(x / 9); }
+        if (U2.rxn.compare(eq, v.map(String)).kind === 'ok') return v.map(String); } return null; }, [w.sim['data-eq'], nb]);
+    const sets = [Array(nb).fill(''), Array(nb).fill('1'), Array(nb).fill('2'), ['0', ...Array(nb - 1).fill('1')], Array(nb).fill('x')];
+    if (ans) sets.push(ans.map(a => String(2 * a)), ans.map((a, k) => k ? a : String(+a + 1)), ans);
+    else diff(`worked example ${id}: no answer found by the published page's judge`, null, null);
+    for (const vs of sets) {
+      const run = (page, isNew) => page.evaluate(async ([id, vs, isNew]) => {
+        let root;
+        if (isNew) { const r = [...document.querySelectorAll('[data-we]')].find(r => r.dataset.we.split(',').includes(id));
+          const sec = r.closest('section'); if (sec.hidden) { const a = document.querySelector(`a[data-sec="${sec.id}"]`); a && a.click(); await __wait(30); }
+          const k = r.dataset.we.split(',').indexOf(id), tab = r.querySelectorAll('[role=tab]')[k]; if (tab) tab.click();
+          root = r.querySelectorAll('.tasksin')[k].querySelector('[data-sim]'); }
+        else root = document.getElementById(id).querySelector('[data-sim]');
+        if (!root) return null;
+        const ins = [...root.querySelectorAll('input')]; if (ins.length !== vs.length) return { ok: false, msg: ins.length + ' boxes' };
+        ins.forEach((f, k) => __set(f, vs[k]));
+        const b = [...root.querySelectorAll('button')].find(x => /check/i.test(x.textContent)); if (!b) return null; b.click(); await __wait(30);
+        const say = root.querySelector('.say');
+        return { ok: !!(say && say.classList.contains('ok')), msg: say ? say.className + ' | ' + __norm(say.textContent) : '', all: __norm(root.textContent) };
+      }, [id, vs, isNew]);
+      const o = await run(orR, false), n = await run(nw, true);
+      out.compared.we++;
+      if (!o || !n || o.ok !== n.ok || o.msg !== n.msg || o.all !== n.all) diff(`worked example ${id} model, boxes ${JSON.stringify(vs)}`, o, n);
+    }
+  }
+
   /* ---------------- checks of the reading ---------------- */
   for (const [id, it] of CASE ? [] : Object.entries(LIVE.items)) {
     const order = (len, k) => [...Array(len).keys()].map(i => (i + k) % len), sh = order(it.opts.length, +id.split('-r')[1]);

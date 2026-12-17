@@ -62,6 +62,20 @@ function driver() {
         if (ws[0].kind === 'watch') { let g = 0; while ($('[data-n]', root) && g++ < 20) $('[data-n]', root).click(); if ($$('dd.hid', root).length) fail('worked example ' + ws[0].id, 'lines stay hidden'); out.watch++; return; }
         ws.forEach((w, k) => { const tab = $$('[role=tab]', root)[k]; if (tab) tab.click(); const host = $$('.tasksin', root)[k], where = 'worked example ' + w.id;
           if (host.hidden) return fail(where, 'its tab did not open');
+          /* 6.2: the example's task is a model of the lesson's own (coefficient boxes, its own Check and message): empty boxes
+             must get a message that is not a right answer; the answer, found by the page's own judge (U2.rxn.compare, 1 to 9
+             in each box), must be accepted */
+          if (w.kind === 'model') { const d = $('[data-sim]', host); if (!d) return fail(where, 'its model is not on the page');
+            const ins = $$('input', d), b = $$('button', d).find(x => /check/i.test(x.textContent)), say = () => $('.say', d);
+            if (!ins.length || !b) return fail(where, 'its model has no boxes or no Check button');
+            const put = vs => { ins.forEach((x, j) => { x.value = vs[j]; x.dispatchEvent(new Event('input', { bubbles: true })); }); b.click(); };
+            put(ins.map(() => ''));
+            if (!say() || say().hidden || !say().textContent.trim() || say().classList.contains('ok')) fail(where, 'empty boxes got no message'); else n.misses++;
+            let ans = null; const eq = d.dataset.eq, v = ins.map(() => 1);
+            if (eq && U2.rxn && ins.length <= 5) for (let t = 0; t < 9 ** ins.length && !ans; t++) { let x = t; for (let j = 0; j < ins.length; j++) { v[j] = x % 9 + 1; x = Math.floor(x / 9); } if (U2.rxn.compare(eq, v.map(String)).kind === 'ok') ans = v.map(String); }
+            if (!ans) return fail(where, 'no answer found by the page\'s own judge');
+            put(ans); if (!say() || !say().classList.contains('ok')) fail(where, 'the right coefficients were not accepted'); else n.right++;
+            out.practice++; return; }
           /* one task per answer field; with two or more, each part in turn, and only the last one's answer shows the worked answer */
           const parts = w.type === 'multi' ? w.parts : [w];
           parts.forEach((pw, j) => { const why = j === parts.length - 1 ? w.wex : '', at = where + (parts.length > 1 ? ' part ' + (j + 1) : '');
@@ -74,7 +88,10 @@ function driver() {
     reveal() { LIVE.ag.forEach((a, i) => $(`#agEnd .seg button[data-i="${i}"][data-v="${a[1]}"]`).click()); const b = $('#agShow'); if (!b || b.disabled) return fail('agree or disagree', 'cannot reveal'), 0; b.click();
       LIVE.ag.forEach((a, i) => expect('agree or disagree ' + (i + 1), $$('#agEnd .verdict')[i], a[2].replace(/^(Agree|Disagree)\. /, ''))); return $$('#agEnd .verdict').length; },
     sims(scope, sel) { const out = [];
-      $$(sel || scope + ' [data-sim]').forEach(d => { const det = d.closest('details'); if (det) det.open = true; let presses = 0, pauses = 0; const where = 'simulation ' + (d.dataset.sim || d.className.split(' ').slice(-1)[0]);
+      $$(sel || scope + ' [data-sim]').forEach(d => { const det = d.closest('details'); if (det) det.open = true;
+        /* a model in a worked example's tab (6.2): its tab first */
+        const th = d.closest('.tasksin'); if (th && th.hidden) { const k = [...th.parentElement.querySelectorAll(':scope > .tasksin')].indexOf(th), tab = th.parentElement.querySelectorAll('[role=tab]')[k]; if (tab) tab.click(); }
+        let presses = 0, pauses = 0; const where = 'simulation ' + (d.dataset.sim || d.className.split(' ').slice(-1)[0]);
         /* Play, Pause and Reset are icons (adapter.js): each shows the icon of the model's own word for it, has that word as
            its name and tooltip, and is at least 40 px square. Every other button has a name too */
         const named = () => $$('button', d).forEach(b => { if (!b.offsetParent) return; const k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();

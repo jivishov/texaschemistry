@@ -209,6 +209,11 @@ def audit(unit, no, src, D, page_path, show):
         fields = we.select('input.wein, select.wesel')
         if w is None:
             bad(f'worked example {wid}: not on the page'); continue
+        sim = we.select_one(':scope > [data-sim]')      # 6.2: the example's task is a model of the lesson's own
+        if sim is not None:
+            want = {k: v for k, v in sim.attrs.items() if k.startswith('data-')}
+            if w.get('kind') != 'model' or w.get('sim') != want:
+                bad(f'worked example {wid}: its model differs\n      source {want}\n      page   {w.get("sim")}')
         if not fields:
             continue
         # every answer field: one on the example itself, or two and more as its parts, in the source's order
@@ -245,7 +250,8 @@ def audit(unit, no, src, D, page_path, show):
     if sorted(src_items) != sorted(page_items):
         bad(f'checks differ: source {sorted(src_items)} page {sorted(page_items)}')
     src_sims = sorted(d['data-sim'] for d in soup.select('[data-sim]'))
-    page_sims = sorted(d['data-sim'] for d in hay.soup.select('article [data-sim], main [data-sim]'))
+    page_sims = sorted([d['data-sim'] for d in hay.soup.select('article [data-sim], main [data-sim]')]
+                       + [w['sim']['data-sim'] for w in L['we'].values() if w.get('sim')])     # models inside examples (6.2)
     if src_sims != page_sims:
         bad(f'models differ: source {src_sims} page {page_sims}')
 

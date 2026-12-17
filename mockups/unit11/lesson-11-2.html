@@ -2398,6 +2398,10 @@ $$('[data-we]').forEach(root=>{
     draw();return}
   root.innerHTML=ws.length>1?'<span class="seg" role="tablist" aria-label="Practice">'+ws.map((w,i)=>`<button role="tab" data-i="${i}">${w.lvl}</button>`).join('')+'</span>':'';
   const hosts=ws.map(w=>{const h=document.createElement('div');h.className='tasksin';root.append(h);
+    /* 6.2: the example's task is a model of the lesson's own (coefficient boxes with their own Check and message) */
+    if(w.kind==='model'){const d=document.createElement('div');Object.entries(w.sim).forEach(([k,v])=>d.setAttribute(k,v));
+      h.innerHTML=`<article class="card task wesim"><header><span class="kick keep">Worked example ${w.lvl}</span></header><h3>${w.q}</h3></article>`;
+      h.firstChild.append(d);w.after.forEach(([c,t])=>{const p=document.createElement('p');if(c)p.className=c;p.innerHTML=t;h.firstChild.append(p)});return h}
     const x=w.steps.length?'<dl>'+w.steps.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')+'</dl>':'';
     const base={kick:'Worked example '+w.lvl,q:w.q,extra:x?`<div class="xtra">${x}</div>`:'',hint:w.hint};
     /* one task per answer field: a single field is the whole example; with two or more each is a part, checked in turn, and
