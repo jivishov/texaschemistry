@@ -46,6 +46,8 @@ function driver() {
   const api = {
     section(i) { const secs = $$('#s-read article > section'); const b = $('#pager [data-sec-go="' + i + '"]'); if (i && b) b.click(); const s = secs[i]; if (s.hidden) fail('section ' + i, 'the pager did not show it');
       const out = { id: s.id, title: s.dataset.title, watch: 0, practice: 0, checks: 0 };
+      /* every block of the section is drawn, including block types a unit adds */
+      [...s.children].filter(e => !e.hidden && !e.getBoundingClientRect().height).forEach(e => fail('section ' + s.id, 'a block is not drawn: <' + e.tagName.toLowerCase() + ' class="' + e.className + '">'));
       $$('[data-we]', s).forEach(root => { const ws = root.dataset.we.split(',').map(k => LIVE.we[k]);
         if (ws[0].kind === 'watch') { let g = 0; while ($('[data-n]', root) && g++ < 20) $('[data-n]', root).click(); if ($$('dd.hid', root).length) fail('worked example ' + ws[0].id, 'lines stay hidden'); out.watch++; return; }
         ws.forEach((w, k) => { const tab = $$('[role=tab]', root)[k]; if (tab) tab.click(); const host = $$('.tasksin', root)[k], where = 'worked example ' + w.id;
@@ -62,6 +64,8 @@ function driver() {
         const press = () => { $$('.seg button, .ctl .btn', d).forEach(b => { if (b.isConnected && !b.disabled) { b.click(); presses++; } }); };
         press(); $$('select', d).forEach(s => [...s.options].forEach(o => { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); presses++; }));
         $$('input[type=range]', d).forEach(r => [r.min, r.max, (+r.min + +r.max) / 2].forEach(v => { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); presses++; }));
+        /* a picture that takes the keyboard is a control too (a model chosen by tapping its rows) */
+        $$('canvas[tabindex]', d).forEach(cv => ['ArrowDown', 'ArrowDown', 'ArrowUp'].forEach(key => { cv.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); presses++; }));
         press(); const c = $('canvas', d);
         out.push({ sim: d.dataset.sim, presses, canvas: c ? c.width + 'x' + c.height : 'none', readouts: $$('.ro', d).length, flat: $$('.ro > span', d).filter(v => /[A-Za-z)]\d/.test(v.textContent) && !$('sub', v) && /^(H|N|C|O|Na|K|Ca|Ba|Mg|Li|S|P|Cl|Br|F|I|\(|\d)+$/.test(v.textContent.split(/[ ,:;/·]/)[0])).length }); });
       return out; },

@@ -1,0 +1,61 @@
+/* Unit 10's own classes: full-width readouts, slider rows, the fixed notes of its models, the sorter's cards,
+   the steps of the 10.3 investigation, equations, and the ledgers and energy diagrams of the missions */
+/* readouts in rows that wrap, one height per row; a wide one (an account, a source, what happened) has a row of its own,
+   since the kit keeps it as tall as its longest text and that text is long */
+.u10sim .ros{display:flex;flex-wrap:wrap;align-items:stretch}
+.u10sim .ros .ro{flex:1 1 130px;min-width:0}
+.u10sim .ros .ro.wide{flex:1 1 100%}
+/* many of this unit's readouts hold a sentence or an equation, and each box is kept as tall as its longest text:
+   values are set in the text face, with even figures, which wraps far less than the mono face */
+.u10sim .ro>span{font:600 16.5px/1.4 var(--display);font-variant-numeric:tabular-nums}
+/* a picture is at least 560 px wide where the card has the room: the models size their canvas text from the picture's
+   width, and from 560 px their smallest labels are 11 px or more. Above that, a wide picture leaves room for this unit's
+   extra control rows and readouts, so on a taller screen the readouts stay in view too */
+.u10sim .cv{max-width:min(calc(100% - 32px),max(560px,calc((100vh - var(--bar) - 330px)*var(--ar,2))))}
+/* the temperature ladder stays beside its readouts, in a wider column: its labels need about 440 px */
+@container (min-width:680px){.model [data-sim=u10Ladder].tallpic{grid-template-columns:minmax(460px,60%) minmax(0,1fr)}}
+.u10sim .rng{display:flex;align-items:center;gap:8px 12px;flex:1 1 300px;min-width:0;margin:0}
+.u10sim .rng>span{font:600 13px var(--display);letter-spacing:.02em;color:var(--muted);white-space:nowrap}
+.u10sim .rng input[type=range]{flex:1 1 140px;min-width:120px;width:auto}
+.u10sim .rng>b{font:600 16px var(--mono);font-variant-numeric:tabular-nums;min-width:5.6em;white-space:nowrap}
+/* a model's live account of what is on screen keeps its box; its fixed note under it is fine print */
+.u10sim .simnote:not([role=status]){background:none;border-left:0;padding:0;color:var(--muted);font-size:13.5px}
+.casecard .ledger{font-variant-numeric:tabular-nums}
+/* several sliders in one model: two to a row, their tracks lined up */
+.u10sim .ctl:has(.rng ~ .rng) .rng{max-width:calc(50% - 9px)}
+.u10sim .ctl:has(.rng ~ .rng) .rng>span{min-width:4.4em}
+/* the procedure of the 10.3 investigation: one row per step, its number, its key word, then what to do */
+ol.u10steps{list-style:none;margin:0 0 1.2em;padding:4px 20px}
+ol.u10steps li{display:grid;grid-template-columns:28px 5.6em minmax(0,1fr);gap:2px 12px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
+ol.u10steps li:first-child{border-top:0}
+ol.u10steps .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 13px var(--display);align-self:start;margin-top:1px}
+ol.u10steps b{font:700 15.5px var(--display);color:var(--accent)}
+ol.u10steps li>span:last-child{line-height:1.55}
+/* a label that heads the paragraphs after it */
+.u10lab{margin:1.6em 0 .45em}
+/* the 10.4 sorter: a card per process, its choice under its name, the reason under the choice once chosen */
+.u10sim .sortgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:12px 16px 0}
+.u10sim .sortcard{display:flex;flex-direction:column;align-items:flex-start;gap:9px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);font-size:16px}
+.u10sim .sortcard>p{margin:0;font:600 15.5px/1.35 var(--display)}
+.u10sim .sortcard>p b{font-weight:600}
+.u10sim .sortcard .seg{font-size:inherit}
+.u10sim .sortcard small{display:block;margin:0;font:500 14px/1.45 var(--display);color:var(--ink)}
+.u10sim .sortcard.ok{border-color:var(--ok);background:var(--ok-soft)}
+.u10sim .sortcard.no{border-color:var(--bad);background:var(--bad-soft)}
+.u10sim .sortcard.ok .seg,.u10sim .sortcard.no .seg{background:var(--surface)}
+.u10sim .sortcard.ok .seg button[aria-pressed=true]{background:var(--ok);color:var(--surface)}
+.u10sim .sortcard.no .seg button[aria-pressed=true]{background:var(--bad);color:var(--surface)}
+.u10sim .sortcard .seg{flex-wrap:nowrap}
+.u10sim .sortcard .seg button{padding:0 10px;font-size:14px}
+/* the energy diagrams of the 10.4 missions: a sketch at a readable size, and two to compare side by side where each
+   can be 330 px wide (its 11-unit labels then show at 11 px or more), one above the other where they cannot */
+.casecard .u10d{display:block;width:100%;max-width:380px;height:auto;margin:.6em 0}
+.casecard .u10pair{display:flex;flex-wrap:wrap;gap:14px;margin:.6em 0}
+.casecard .u10pair figure{margin:0;flex:1 1 330px;min-width:0;max-width:380px}
+.casecard .u10pair .u10d{margin:0}
+.casecard .u10pair figcaption{font:600 14px var(--display);color:var(--muted);text-align:center;padding-top:6px}
+/* the missions' data tables keep their figures in columns, as the kit's mission pages do */
+.casecard table.dt td,.casecard table.dt th{font-variant-numeric:tabular-nums}
+/* a thermochemical equation on its own line (10.5 reading), and one set apart in a mission case */
+.u10eqn{font:500 16px/1.5 var(--mono);background:var(--sunk);border-radius:10px;padding:9px 14px;margin:0 0 .9em;overflow-x:auto}
+.casecard .eqn{display:inline-block;font:500 15px/1.5 var(--mono);background:var(--sunk);border-radius:8px;padding:3px 9px;max-width:100%;overflow-wrap:anywhere}
