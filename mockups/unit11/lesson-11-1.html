@@ -749,6 +749,10 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 
 /* the mock's ".read .sim" margin is for its own model cards; a kit model already sits inside one */
 .read .model [data-sim].u11sim{margin:0}
+/* a long row of choices wraps; its buttons keep their own width, so a short last row does not stretch */
+.sim .seg.u11wrap button{flex:0 0 auto}
+/* a slider keeps its label beside it */
+.u11sim .grp:has(>input[type=range]){flex:1 1 280px;flex-wrap:nowrap}
 /* in this unit a readout is more often words than a number */
 .u11sim .ro>span{font:600 16px/1.35 var(--display)}
 .u11sim .ro .isn{font-size:1.15em}
@@ -767,6 +771,9 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 
 /* a choice whose answer is a nuclide symbol or an equation: the symbols are the option, so they read larger */
 .opt .isn{font-size:1.3em}
+
+/* medPick: the radiation and its use are sentences, the half-life a short value */
+@container (min-width:680px){.model [data-sim=medPick] .ros{grid-template-columns:minmax(0,1.25fr) minmax(0,.6fr) minmax(0,1.4fr)}}
 
 /* decayEq: on a wide card the equation and its sums sit beside the picture, so the model fits a laptop screen */
 @container (min-width:680px){
