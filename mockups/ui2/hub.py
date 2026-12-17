@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Write mockups/index.html: one card per unit that has been built in the new lesson UI.
 
-  python3 mockups/ui2/hub.py
+  python3 mockups/ui2/hub.py                  # every built unit
+  python3 mockups/ui2/hub.py --units 5-11     # only these (a hub for the units of one commit)
 
 It reads each mockups/unit<N>/index.html (the unit's name and its lesson cards) and uses the unit page's own frame and
 styles, so the hub needs no styles of its own.
@@ -17,9 +18,27 @@ MOCK = HERE.parent
 plural = convert.plural
 
 
+def which(ns, many, one, sep=''):
+    """'Units 1 and 3 to 7 from their published pages' for the unit numbers ns; '' for none"""
+    if not ns:
+        return ''
+    runs, start = [], ns[0]
+    for a, b in zip(ns, ns[1:] + [None]):
+        if b != a + 1:
+            runs.append(str(start) if start == a else f'{start} to {a}'); start = b
+    names = runs[0] if len(runs) == 1 else ', '.join(runs[:-1]) + ' and ' + runs[-1]
+    return f'{sep}{"Units" if len(ns) > 1 else "Unit"} {names} {many if len(ns) > 1 else one}'
+
+
 def main():
     cards = ''
     units = sorted((int(p.name[4:]), p) for p in MOCK.glob('unit*') if p.name[4:].isdigit() and (p / 'index.html').exists())
+    if '--units' in sys.argv:
+        want = set()
+        for part in sys.argv[sys.argv.index('--units') + 1].split(','):
+            a, _, b = part.partition('-')
+            want.update(range(int(a), int(b or a) + 1))
+        units = [u for u in units if u[0] in want]
     for n, p in units:
         s = (p / 'index.html').read_text(encoding='utf8')
         name = re.search(r'<main class="unitpage">.*?<h1>(.*?)</h1>', s, re.S).group(1)
@@ -40,7 +59,7 @@ def main():
     css = '\n'.join(convert.read(HERE / f) for f in ('ui.css', 'kit.css', 'index.css'))
     parts = {'TITLE': 'Texas Chemistry in the new lesson UI', 'CSS': css, 'UNITLINE': 'New lesson UI', 'KICK': 'Preview',
              'H1': 'Units in the new lesson UI', 'CARDS': cards,
-             'LEAD': f'{plural(len(units), "unit")} built from the lessons\' own sources: Units 1 to 7 from their published pages, Unit 8 from its kit source, Units 9 to 11 from their staged sources. The text, answers and models are the lessons\' own; the frame, the controls and the task flow are new.'}
+             'LEAD': f'{plural(len(units), "unit")} built from the lessons\' own sources: {which([n for n, _ in units if n <= 7], "from their published pages", "from its published pages")}{which([n for n, _ in units if n == 8], "", "from its kit source", ", ")}{which([n for n, _ in units if n >= 9], "from their staged sources", "from its staged source", ", ")}. The text, answers and models are the lessons\' own; the frame, the controls and the task flow are new.'}
     out = re.sub(r'@@([A-Z0-9]+)@@', lambda m: parts[m.group(1)], convert.INDEX)
     (MOCK / 'index.html').write_text(out, encoding='utf8')
     print(f'wrote {MOCK / "index.html"} with {len(units)} units')

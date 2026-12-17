@@ -372,3 +372,91 @@ was done:
 - Hub: Unit 6 added.
 - Decided in the teacher's place: the model column stays in view and scrolls in its own frame (b above); 6.2's balancing
   examples are cards of their own.
+
+## Generator changes found while building Units 5, 3, 1 and 4
+
+Each was found by a gate or the review, fixed in the shared generator or the unit's own folder, and every unit was
+rebuilt with it. None changes any text, answer, tolerance, unit or feedback line.
+
+- Text after a worked example's answer field (4.1 we5, "Both are nonmetals.", found by the audit): `convert.py` keeps it
+  as the step's closing line, `app.js` draws it after the field (`.task .npost`, `kit.css`), the audit counts it.
+- Unit 1's worked examples with a required number of significant figures (16 answer fields in 1.4, 1.5 and 1.6, found
+  by the comparison on 1.4): on the published page the unit's own code (`U2.U1`, its `sigWatch`) refuses a right value
+  with the wrong figures, after the kit's value check, with the matching message of the kit's `U2.meas` ("Your value is
+  right, but it has more digits than the measurements support. ..."). The new page took 24.63 where the published page
+  wants 24.6. `convert.py` now keeps the field's `data-sig` and `data-text` (and `data-alt`, `data-altkind`, `data-early`,
+  which no field uses yet); `app.js` judges a right value's figures with the same `U2.meas.judge` call and shows the same
+  message; the audit compares those attributes and now fails on any answer-field attribute the page does not read, which
+  would have caught this at the first build; `compare.js` enters the value with all its digits, one figure too many and
+  the rounded answer as written, and reads the published page's message wherever the unit's code puts it (it read the
+  kit's hidden message and took the refusal for a right answer); `check.js` enters the value with all its digits first
+  (it must be refused with that message), then the rounded answer. 1.4 to 1.6: 0 differences over 68 worked-example
+  inputs.
+- 1.5's key box has two paragraphs in one (found by the audit's count): `convert.py` reads each one. 1.6's sentence
+  starters (a label and a numbered list, found as an unknown block) are a card of their own, `units/1/blocks.py`; 4.2's
+  name-parts box likewise, `units/4/blocks.py`.
+- The page's own mission chips and case path answer only clicks outside an activity and a case's evidence (found by
+  `check.js` on Unit 1's case file: its instrument buttons carry `data-m="bal"` and `"cyl"`, and the page took them for
+  mission chips; the script error "reading 'act'").
+- A model button that starts as a word without an icon and is set to Play or Pause later gets the icon then (found by
+  `check.js` on Unit 4's case file: "Freeze" reads "Pause" while the ice grows), and its own word, name and tooltip back
+  when the model sets them (`adapter.js`).
+- The lesson UI's top-bar rule matched any `.bar`, and Unit 1's own models draw a `div.bar` (the sorter in 1.1 to 1.4,
+  1.1's safety scene, 1.3's factor chain): each of those rows was sticky, 56 px tall and above the model, so its readouts
+  ran over the message under it (found reading the 1.1 screenshots). `ui.css` now styles `header.bar` only. A scan of every
+  page of Units 1 and 3 to 11 found no other model with a `.bar`.
+- Tap targets in two Unit 1 models (`units/1/unit.css`): 1.1's safety scene spots were 26 px circles; each is now a 40 px
+  button with the same circle drawn inside, so the drawing is covered no more than before. The Safety Data Sheet's 16
+  section buttons were 27 px tall; now 40 px. Unit 4's "Reset view" over a 3D model was 24 px tall; now 40 px
+  (`units/4/unit.css`).
+- The numbered set and puzzle pickers of Units 3 and 5 (`.rdots`, 41 x 39 px) are at least 40 px square (`act.css`; found
+  in the review of the tap-target list).
+- 3.1's table navigator: up to 1500 px its brief sits above the periodic table, which takes the card's width; each element
+  is at least 40 px tall and no taller (`units/3/unit.css`). Before: 21 x 23 px at 1024 x 768 (25 x 23 px on the published
+  page).
+- `check.js`: a unit may list script errors the published page raises the same way (`units/<N>/known-errors.json`); they
+  are counted in the report line, not failed. It no longer asserts that 5.1 raises no "reading 'matrixWorldAutoUpdate'"
+  error; every other error still fails. Drivers for Units 5, 3, 1 and 4 (`units/<N>/drive.js`).
+- `carry.js` (the test): an agree-or-disagree statement with a minus sign (5.3: "−") is matched with the published row
+  written with "-". 5.3 went from 6 of 8 to 8 of 8; the importer was right.
+- `leaks.js` (the scan for D5): a shown number matches when the answer would be accepted and the two are one number to the
+  coarser of their precisions, so 39.098 matches an answer written 39.1 (the first rule missed it, 3.1 o-m2); the first
+  sort counts the digits the two share. Units 5 to 8 scanned again: one new match (8.6 mo-3, a coincidence), every other
+  match as before.
+
+Changes to pages already reviewed (Units 6 to 11, all rebuilt): the `app.js` click rule and significant-figure lines, the
+`adapter.js` button rule, the `ui.css` top-bar selector, the `kit.css` line for text after an answer field, and the
+`act.css` picker size (pages with an activity only). Every rebuilt page differs from the tested one only by those lines.
+What a student sees changes nowhere in Units 6 to 11: no page there has text after an answer field, a picker, a field with
+required figures, a model with its own `.bar`, or a button that turns into Play or Pause. After the last rebuild,
+`check.js` at 1366 x 657 on all 41 pages of Units 5 to 11: 41 of 41. Repository bytes after the rebuild: Unit 6
+7,198,762; Unit 7 7,727,882; Unit 8 4,707,848; Unit 9 1,680,472; Unit 10 1,618,023; Unit 11 1,462,118.
+
+## C3. Unit 5 in preview (phase 1 only: no cut-over)
+
+- `mockups/unit5/`, built by `build.sh 5` from the published pages at HEAD: lesson pages 868,413 to 964,282 bytes (5.1
+  964,282; 5.2 881,278; 5.3 944,087; 5.4 878,567; 5.5 868,413), case file 892,648, unit page 265,417, image manifest
+  13,436. In the repository: 5,708,128 bytes.
+- Audit: 0 missing. 5.1 577 text blocks, 5.2 575, 5.3 558, 5.4 675, 5.5 640, case file 168 (7 code files, `common.js`
+  `11051b84d6cf`). The two activities' code word for word (`missions.js` 5.1 `e5dc255becc2`, 5.3 `51c4b0429418`).
+- Comparison with the published pages: 0 differences on all 6 pages. 131 worked-example inputs, 198 check options, 368
+  number-task inputs (the 14 scientific-notation answers among them), 190 pick and 213 Decide options, 2 drawings in case
+  evidence, the case file's 2 activities over 80 steps and 5.3's trainer over 40. 5.1's jar puzzles are compared in their
+  first state only (the comparison's generic driver does not place dots); `check.js` works them to the end.
+- `check.js`, 9 runs per page: 54 of 54. 5.1's jar puzzles 6 of 6 (dots, the readouts, the estimate, Check, then the
+  explanation, a wrong choice first), 5.3's calculation trainer 4 of 4 (a wrong step first), the case file's briefing and
+  recommendation, kept after a reload. No overflow. Tap targets under 40 px: the pickers above (fixed). 5.1's jar puzzles
+  raise "Cannot read properties of null (reading 'matrixWorldAutoUpdate')" from three.js as a puzzle's 3D view is
+  replaced; the published missions page raises it the same way, 12 times through the six puzzles. Listed in
+  `units/5/known-errors.json`, not fixed (the activity's own code). Frames 7 of 7.
+- Saved work: 8 of 8 per lesson, 5 of 5 on the case file (5.3 after the `carry.js` fix above).
+- Canvas labels under 11 px, each as large as or larger than on the published page (in brackets): 5.1 `moleScale` 8.1 px
+  (8), `particleCounter` 7.7 px (7.7), 5.2 `amuToGram` 8.1 px (8). Exponents.
+- Screenshots read (144): every reading section and mission at 1024 x 768 light, missions light and dark, the case file's
+  three parts in both, the unit page at 768 and 1366 in both. No display defect found beyond the pickers. The jar puzzle's
+  model column is narrow beside its tasks at 1024 x 768, as on the published page; usable. Slides open for 5.1 to 5.5.
+- Answers shown by models (D5): `units/5/answers-shown.md`. 10 matches: 8 give-aways (five on 5.4's percent bar), 2
+  coincidences.
+- Hub: Unit 5 added.
+- Decided in the teacher's place: 5.1's console error stays (it is the published activity's own, and fixing it would
+  change its code).

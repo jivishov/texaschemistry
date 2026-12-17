@@ -35,6 +35,10 @@ IGNORE = {
 ATTRS = ('data-simple', 'alt', 'data-msg')
 
 
+# the data attributes of a worked example's answer field that the page reads
+FIELD_ATTRS = {'data-ans', 'data-tol', 'data-slips', 'data-wrong', 'data-sci', 'data-rel', 'data-unit',
+               'data-sig', 'data-text', 'data-alt', 'data-altkind', 'data-early'}
+
 def squash(t):
     return re.sub(r'\s+', '', t.replace('\xa0', ' ').replace('\u2009', ' ').replace('\u202f', ' '))
 
@@ -243,6 +247,13 @@ def audit(unit, no, src, D, page_path, show):
                         want['sunit'] = f['data-unit']
                 else:
                     want['tol'] = float(f['data-tol'])
+                if f.has_attr('data-sig'):      # Unit 1's significant-figure check
+                    want['sig'] = int(f['data-sig'])
+                    want.update({k: f[a] for a, k in (('data-text', 'stext'), ('data-alt', 'alt'), ('data-altkind', 'altkind'), ('data-early', 'early')) if f.has_attr(a)})
+                # an answer field's data the page does not read is a loss (data-sig went unread until Unit 1's comparison)
+                extra = sorted(a for a in f.attrs if a.startswith('data-') and a not in FIELD_ATTRS)
+                if extra:
+                    bad(f'{who}: the field carries {", ".join(extra)}, which the page does not read')
                 got = {x: pw.get(x) for x in want}
                 if want != got:
                     bad(f'{who}: the answer data differs\n      source {want}\n      page   {got}')

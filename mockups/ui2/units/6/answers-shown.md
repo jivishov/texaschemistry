@@ -5,7 +5,8 @@ case (keep it, hide the value in the model until the task is solved, which needs
 
 How it was made: as for Unit 7 (`units/7/answers-shown.md`). `leaks.js` drives every model of the lesson's reading through
 each of its controls and compares every number it shows with every number answer of the lesson's missions. Whole numbers
-under 10 are left out. Numbers drawn into a canvas are not seen. The case file is not scanned.
+under 10 are left out. Numbers drawn into a canvas are not seen. The case file is not scanned. Scanned again with the
+widened match rule of Unit 3 (one number to the coarser of the two precisions): the same matches.
 
 Classes: **read off** the task sends the student to the model on purpose; **give-away** the model shows the value the task
 asks the student to work out; **coincidence** the same digits, a different quantity.

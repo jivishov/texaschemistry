@@ -8,10 +8,11 @@
    Each match is classified for the teacher's review:
      read off the model   the task's prompt sends the student to the model (use, read, choose ... in the model)
      give-away            a task whose prompt does not send the student to the model, its answer shown by a model to 3 or
-                          more significant digits
+                          more significant digits (the digits the shown number and the answer share)
      coincidence          the rest (a match of 2 significant digits)
-   A number matches when it equals the answer to the digits the model shows (2.40 does not match 2.392) and the answer
-   would be accepted.
+   A number matches when the answer would be accepted and the two are the same number to the coarser of their two
+   precisions: 2.40 does not match 2.392, but 39.098 matches an answer written 39.1 (the explorer's potassium mass and the
+   average a 3.1 case asks for).
    The classification is a first sort; the teacher decides each case. Numbers drawn into a canvas are not seen. */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -56,12 +57,15 @@ if (!file) { console.error('usage: node leaks.js PAGE.html [OUT.json]'); process
     if (!isFinite(t.ans) || (Math.abs(t.ans) < 10 && Number.isInteger(t.ans))) continue;
     const tol = Math.max(t.tol || 0, Math.abs(t.ans) * .005);
     const hits = [];
-    /* shown: the model's number is the answer to the digits it shows (2.40 is not 2.392), and the answer would be accepted */
+    /* shown: the answer would be accepted, and the two are one number to the coarser of their precisions (2.40 is not
+       2.392; 39.098 is 39.1) */
     const half = s => { const m = /\.(\d+)/.exec(s.replace(/×.*$/, '')); return 0.5 * Math.pow(10, -(m ? m[1].length : 0)); };
-    for (const m of res.shown) for (const [v, s, how] of m.values) if (Math.abs(v - t.ans) <= tol && Math.abs(v - t.ans) <= half(s) * (s.includes('×') ? Math.abs(v) : 1)) hits.push({ sim: m.sim, shown: s, how });
+    const own = /e/i.test(String(t.ans)) ? 0 : half(String(t.ans));
+    for (const m of res.shown) for (const [v, s, how] of m.values) if (Math.abs(v - t.ans) <= tol && Math.abs(v - t.ans) <= Math.max(half(s) * (s.includes('×') ? Math.abs(v) : 1), own)) hits.push({ sim: m.sim, shown: s, how });
     if (!hits.length) continue;
     const toModel = /\bmodel\b|\bread\b|\bchoose\b.*\bin the\b|\buse the\b.*\b(model|table|chart|graph|curve)\b/i.test(t.q);
-    const digits = Math.max(...hits.map(h => sig(+h.shown.replace(/[^\d.]/g, '') || 0)));
+    /* the digits the two share: 39.098 against 39.1 is a 3-digit match, 32.06 against 32 a 2-digit one */
+    const digits = Math.max(...hits.map(h => Math.min(sig(+h.shown.replace(/[^\d.]/g, '') || 0), sig(t.ans))));
     const cls = toModel ? 'read off the model' : digits >= 3 ? 'give-away' : 'coincidence';
     out.push({ task: t.where, answer: t.ans, unit: t.unit, prompt: t.q.slice(0, 220), class: cls, shownBy: [...new Map(hits.map(h => [h.sim + h.shown, h])).values()].slice(0, 4) });
   }

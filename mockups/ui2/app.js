@@ -80,7 +80,7 @@ function Tasks(root,tasks,opt={}){
     const t=tasks[i],s=st[i];
     let h=`<article class="card task"><header><span class="kick keep">${opt.compact?(t.kick||'Stop and check'):title(t,i)+' of '+N}</span><span class="code">${t.code||''}</span></header><h3>${t.q}</h3>${t.extra||''}`;
     if(opt.parts)h+=`<p class="partq"><b>Part ${i+1} of ${N}</b>${t.label?' · '+t.label:''}</p>`;
-    if(t.type==='num')h+=`<form class="ans" novalidate><div class="field">${t.key?`<span class="akey">${t.key}</span>`:''}${t.pre?`<span class="unit" style="margin:0 8px 0 0">${t.pre}</span>`:''}${t.sci?'<span data-sci></span>':`<input inputmode="decimal" autocomplete="off" aria-label="${esc(t.label||'Your answer')}" value="${esc(s.val)}" ${s.done?'disabled':''} placeholder="?">`}${t.unit?`<span class="unit">${t.unit}</span>`:''}</div>${s.done?'':'<button class="btn pri">Check</button>'}</form>`;
+    if(t.type==='num')h+=`<form class="ans" novalidate><div class="field">${t.key?`<span class="akey">${t.key}</span>`:''}${t.pre?`<span class="unit" style="margin:0 8px 0 0">${t.pre}</span>`:''}${t.sci?'<span data-sci></span>':`<input inputmode="decimal" autocomplete="off" aria-label="${esc(t.label||'Your answer')}" value="${esc(s.val)}" ${s.done?'disabled':''} placeholder="?">`}${t.unit?`<span class="unit">${t.unit}</span>`:''}</div>${s.done?'':'<button class="btn pri">Check</button>'}</form>${t.post?`<p class="npost">${t.post}</p>`:''}`;
     else h+=t.opts.map((o,k)=>{const bad=s.bad.includes(k),ok=s.done&&o[1];return `<button class="opt ${ok?'ok':''} ${bad?'bad':''}" data-k="${k}" ${s.done||bad?'disabled':''}><span class="l">${'ABCDEFGH'[k]}</span><span>${o[0]}${(bad||ok)&&o[2]?`<small>${o[2]}</small>`:''}</span></button>`}).join('');
     if(fb&&t.type==='num')h+=`<div class="fb ${fb.ok?'ok':'no'}" role="status"><b>${fb.ok?'Correct.':fb.soft?'':'Not yet.'}</b> ${fb.ok&&t.xkey&&fb.msg?`<span class="akey">${t.xkey}</span> `:''}${fb.msg}</div>`;
     if(s.hint&&t.hint&&!(fb&&fb.h)&&!s.done)h+=`<div class="hintbox"><b>Hint</b>${hintOf(t)}</div>`;
@@ -103,6 +103,10 @@ function Tasks(root,tasks,opt={}){
       if(!isFinite(x)){fb={ok:false,soft:true,msg:'Enter a number first.'};return render(true)}
       /* the task's own tolerance where it has one (a mission task in scientific notation keeps it, as the kit's engine does) */
       const tol=t.tol!=null?t.tol:t.sci?Math.abs(t.ans)*(t.rel||.005):Math.abs(t.ans)*.005;
+      /* Unit 1: a right value must also have the figures the example asks for (data-sig). The published page's own code
+         (U2.U1's sigWatch) judges it with U2.meas.judge after the value check and gives that slip's message after "Not yet."; the same here (the feedback block writes "Not yet." itself) */
+      if(Math.abs(x-t.ans)<=tol&&t.sig&&U2.meas){const j=U2.meas.judge($('input',form).value,{ans:+t.ans,sig:+t.sig,text:t.stext,alt:t.alt,altKind:t.altkind,early:t.early,rel:.5});
+        if(!j.ok){s.tries++;const m=U2.meas.SLIP[j.kind]||U2.meas.SLIP.none;fb={ok:false,msg:noYet(m)};save();render(true);const f=$('.field',root);f&&f.classList.add('shake');return}}
       if(Math.abs(x-t.ans)<=tol){
         /* the value in scientific notation follows a right answer, as the kit's notation box writes it */
         const note=t.sci&&box?(t.kind==='Calculate'?` <span class="scin">(${box.norm(x)})</span>`:` <span class="scinorm">In scientific notation: ${box.norm(x)}${t.sunit?'\u00a0'+t.sunit:''}</span>`):'';
@@ -176,7 +180,7 @@ $$('[data-we]').forEach(root=>{
     /* one task per answer field: a single field is the whole example; with two or more each is a part, checked in turn, and
        only the last one's right answer shows the worked answer, as the kit's reader shows it once every field is right */
     const one=(p,why)=>p.type==='sel'?{...base,type:'choice',label:p.aria,key:p.key,opts:p.opts.map(o=>[o[1],o[0]==='ok'?1:0,o[0]==='ok'?(why&&w.xkey?`<span class="akey">${w.xkey}</span> `:'')+why:noYet(w.msg)])}
-      :{...base,type:'num',key:p.key,xkey:why?w.xkey:'',pre:p.pre,unit:p.unit,ans:p.ans,tol:p.tol,sci:p.sci,rel:p.rel,sunit:p.sunit,label:p.aria,wrong:p.wrong,why,miss:w.msg};
+      :{...base,type:'num',key:p.key,xkey:why?w.xkey:'',pre:p.pre,unit:p.unit,post:p.post,ans:p.ans,tol:p.tol,sig:p.sig,stext:p.stext,alt:p.alt,altkind:p.altkind,early:p.early,sci:p.sci,rel:p.rel,sunit:p.sunit,label:p.aria,wrong:p.wrong,why,miss:w.msg};
     const ts=w.type==='multi'?w.parts.map((p,k)=>one(p,k===w.parts.length-1?w.wex:'')):[one(w,w.wex)];
     Tasks(h,ts,{compact:true,key:'we:'+w.id,parts:ts.length>1});return h});
   const show=i=>{$$('[role=tab]',root).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));hosts.forEach((h,k)=>h.hidden=k!==i)};
@@ -291,7 +295,10 @@ function mcase(){if(MIS.tabs[mk].act)return mact();const m=MIS.tabs[mk],cs=m.cas
       :LIVE.next?`<a class="btn pri" href="${LIVE.next.href}">${LIVE.next.label} ${IC.arrow}</a>`:''};
   Tasks($('#cTasks'),caseTasks(m,c,i),{key:'mc:'+c.id,doneTitle:'Case solved',get doneCta(){return cta()},get doneNote(){return cs.every(caseDone)?m.next||'':''},onReset:()=>mcase(),onProgress:upd,onAll:upd});
 }
-document.addEventListener('click',e=>{const m=e.target.closest('[data-m]'),c=e.target.closest('[data-case]');
+/* the page's own mission chips, Next mission buttons and case path; a lesson's own markup may use the same attributes for
+   something else (Unit 1's case file: data-m on its instrument buttons), so only known keys outside its content count */
+document.addEventListener('click',e=>{const own=x=>x&&!x.closest('.acthost, .casecard')?x:null;
+  const m0=own(e.target.closest('[data-m]')),m=m0&&MK.includes(m0.dataset.m)?m0:null,c=own(e.target.closest('.cpath [data-case]'));
   if(m){mset(m.dataset.m);top0()}else if(c){caseI[mk]=+c.dataset.case;Store.set('caseI',caseI);mcase();top0()}});
 mcase();
 

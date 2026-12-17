@@ -19,6 +19,9 @@ import argparse, base64, hashlib, html, json, re, sys
 from pathlib import Path
 from bs4 import BeautifulSoup, Tag
 
+# Unit 1's worked examples: with data-sig the answer must also have that many significant figures (the unit's own check,
+# U2.U1 sigWatch, with U2.meas.judge); these say what the right rounding is and which slips have their own message
+SIGATTRS = (('data-text', 'stext'), ('data-alt', 'alt'), ('data-altkind', 'altkind'), ('data-early', 'early'))
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import cssscope  # noqa: E402
@@ -204,6 +207,8 @@ class Lesson:
                 prev = next((x for x in reversed(fields[:k]) if x.parent is row), None)
                 nxt = next((x for x in fields[k + 1:] if x.parent is row), None) or row.select_one('.wechk')
                 p = {'pre': between(row, prev, f), 'unit': between(row, f, nxt), 'aria': f.get('aria-label', '')}
+                if nxt is not None and 'wechk' in (nxt.get('class') or []) and between(row, nxt, None):
+                    p['post'] = between(row, nxt, None)     # text after the Check button in the same step (4.1 we5)
                 if id(f) in keys:
                     p['key'] = keys[id(f)]
                 if f.name == 'select':
@@ -222,6 +227,11 @@ class Lesson:
                             p['sunit'] = f['data-unit']
                     else:
                         p['tol'] = float(f['data-tol'])
+                    if f.has_attr('data-sig'):      # Unit 1: the figures the answer must have, judged by the unit's own rule
+                        p['sig'] = int(f['data-sig'])
+                        for a, k in SIGATTRS:
+                            if f.has_attr(a):
+                                p[k] = f[a]
                 parts.append(p)
             one = parts[0] if len(parts) == 1 else {}
             o.update({k: one[k] for k in ('pre', 'unit', 'aria', 'key') if k in one})

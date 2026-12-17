@@ -5,8 +5,9 @@ case (keep it, hide the value in the model until the task is solved, which needs
 
 How it was made: `leaks.js` drives every model of the lesson's reading through each of its controls and compares every
 number it shows with every number answer of the lesson's missions (cases, and activities whose own code names the
-answers). A model "shows" an answer when its number equals the answer to the digits it shows and the answer would be
-accepted. Whole numbers under 10 are left out. The first sort comes from the task's wording; the last column is my reading
+answers). A model "shows" an answer when the answer would be accepted and the two are one number to the coarser of their
+precisions (widened after Unit 3, where the first rule, "the answer to the digits the model shows", missed 39.098 against
+an answer written 39.1; Unit 7 scanned again with it: the same 21 matches). Whole numbers under 10 are left out. The first sort comes from the task's wording; the last column is my reading
 of each case. Numbers drawn into a canvas are not seen. The case file's tasks are on their own page and are not scanned
 here.
 

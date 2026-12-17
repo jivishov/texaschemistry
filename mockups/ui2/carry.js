@@ -32,7 +32,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       /* the statement's whole text, its markup read as HTML (entities), must begin the row's text; the kit's markup draws the
          statement's Unicode subscripts and superscripts (CaCl₂) as sub and sup elements, so those characters are read as plain */
       const SS = '₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻', PL = '01234567890123456789+-';
-      const T = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.textContent].map(c => { const k = SS.indexOf(c); return k < 0 ? c : PL[k]; }).join('').replace(/\s+/g, ' ').trim(); };
+      const T = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.textContent].map(c => { const k = SS.indexOf(c); return k < 0 ? c : PL[k]; }).join('').replace(/\u2212/g, '-').replace(/\s+/g, ' ').trim(); };
       const rows = i => [...document.querySelectorAll('.row')].filter(r => r.querySelector('.seg') && r.querySelector('p') && T(r.querySelector('p').innerHTML).startsWith(T(window.LESSON.ag[i][0])));
       const seg = (r, v) => { if (!r) return; const bs = r.querySelectorAll('.seg button'); (v ? bs[0] : bs[1]).click(); };
       for (let i = 0; i < nAg; i++) { const rs = rows(i); seg(rs[0], i % 2 === 0); seg(rs[rs.length - 1], i % 2 === 1); }

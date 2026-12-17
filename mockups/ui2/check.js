@@ -21,7 +21,7 @@ function driver() {
   const text = h => { const d = document.createElement('div'); d.innerHTML = h; return plain(d.textContent); };
   const shown = e => e ? plain(e.textContent) : '';
   const noYet = t => String(t || '').replace(/^Not yet\. /, '');
-  const UM = window.UI2, fails = [], n = { slips: 0, misses: 0, right: 0, choices: 0, iso: 0, icons: 0 };
+  const UM = window.UI2, fails = [], n = { slips: 0, misses: 0, right: 0, choices: 0, iso: 0, icons: 0, figs: 0 };
   const fail = (where, what) => fails.push(where + ': ' + what);
   /* Play, Pause, Reset and Start over are icons (adapter.js) wherever a model or an activity has them: the icon of the
      model's own word, that word as name and tooltip. A button that holds both of its words (Play and Pause, .icpair) shows
@@ -49,9 +49,14 @@ function driver() {
       const tol = t.sci ? Math.abs(t.ans) * (t.rel || .005) : t.tol; if (UM.slipOf(v, t.wrong, tol, t.ans) !== kind) continue;   /* shadowed by an earlier path */
       submit(host, v, t.sci); expect(where + ' wrong path ' + kind, $('.fb.no', host), UM.SLIP[kind]); n.slips++; }
     const s = stray(t); if (s != null) { submit(host, s, t.sci); expect(where + ' stray value', $('.fb.no', host), noYet(miss)); n.misses++; }
-    submit(host, t.ans, t.sci); const ok = $('.fb.ok', host);
-    if (!t.why) { if (!ok && !$('.partdone', host) && !$('.field input:disabled', host)) return fail(where, 'the right answer ' + t.ans + ' was not accepted'); n.right++; return; }
-    if (!ok) return fail(where, 'the right answer ' + t.ans + ' was not accepted');
+    /* Unit 1: the value with all its digits must be refused with the unit's significant-figure message; the right answer is
+       the rounded one the example gives */
+    if (t.sig && U2.meas) { const j = U2.meas.judge(String(t.ans), { ans: t.ans, sig: t.sig, text: t.stext, alt: t.alt, altKind: t.altkind, early: t.early, rel: .5 });
+      if (!j.ok) { const m = U2.meas.SLIP[j.kind] || U2.meas.SLIP.none; submit(host, t.ans, t.sci); expect(where + ' figures', $('.fb.no', host), /^Not yet\./.test(m) ? m : 'Not yet. ' + m); n.figs++; } }
+    const right = t.sig && t.stext ? t.stext : t.ans;
+    submit(host, right, t.sci); const ok = $('.fb.ok', host);
+    if (!t.why) { if (!ok && !$('.partdone', host) && !$('.field input:disabled', host)) return fail(where, 'the right answer ' + right + ' was not accepted'); n.right++; return; }
+    if (!ok) return fail(where, 'the right answer ' + right + ' was not accepted');
     expect(where + ' worked answer', ok, t.why); n.right++;
   }
   /* one choice task. order[k] is the index, in the lesson's data, of the option shown k-th */
@@ -147,7 +152,7 @@ function driver() {
       for (const i of boxes()) { const b = checkOf(i); out.inputs++; if (!b) continue; const t = i.closest('.task') || i.parentElement.parentElement, before = t.innerText;
         i.value = '123456.7'; i.dispatchEvent(new Event('input', { bubbles: true })); b.click(); await tick();
         if (t.innerText === before) fail(where, 'a stray answer got no message: ' + plain(t.innerText).slice(0, 60)); else out.strays++; }
-      const T = { tick, host, k, fail: what => fail(where, what), step: (what, ok) => { out.steps++; if (!ok) fail(where, what); },
+      const T = { tick, host, k, done: ndone, fail: what => fail(where, what), step: (what, ok) => { out.steps++; if (!ok) fail(where, what); },
         button: (root, label) => $$('button', root).find(b => b.textContent.trim() === label || b.getAttribute('aria-label') === label),
         click: async (root, label) => { const b = T.button(root, label); if (!b) { fail(where, `no button "${label}"`); return false; } if (!b.disabled) b.click(); await tick(); return true; } };
       if (typeof D === 'function') { out.how = 'driver'; try { await D(host, T); } catch (e) { fail(where, 'its driver stopped: ' + e.message); } }
@@ -284,12 +289,18 @@ function driver() {
   if (!CASE && verdicts !== (await p.evaluate(() => LIVE.ag.length))) fails.push('agree or disagree: verdicts missing');
   [...rsims, ...msims].forEach(s => { if (!s.presses && !s.still) fails.push('simulation ' + s.sim + ': no control found'); if (s.flat) fails.push('simulation ' + s.sim + ': a readout shows a formula without subscripts'); });
   if (over > 0) fails.push('the page is wider than the screen by ' + over + ' px');
-  if (errs.length) fails.push(...errs.map(e => 'script error: ' + e));
+  /* a script error the unit lists as one the published page raises the same way (units/<N>/known-errors.json, with its
+     evidence) is reported, not failed; every other script error fails */
+  const KNOWN = unitNo && path.join(__dirname, 'units', unitNo, 'known-errors.json');
+  const known = KNOWN && require('fs').existsSync(KNOWN) ? JSON.parse(require('fs').readFileSync(KNOWN, 'utf8')).filter(k => k.page === path.basename(file)) : [];
+  const knownSeen = errs.filter(e => known.some(k => e.includes(k.match)));
+  fails.push(...errs.filter(e => !knownSeen.includes(e)).map(e => 'script error: ' + e));
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}${THEME === 'dark' ? ' dark' : ''}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
     + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.how}: ${a.answered} tasks answered, ${a.steps} steps, ${a.inputs} answer boxes, ${a.strays} stray messages, ${a.presses} model controls)`).join(', ')}${keptRuns ? `, ${keptRuns} kept after a reload` : ''}` : '')
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
-    + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`);
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
+    + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`
+    + (knownSeen.length ? ` | ${knownSeen.length} script errors the published page raises too (known-errors.json)` : ''));
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }
   await b.close(); process.exit(fails.length ? 1 : 0);
 })().catch(e => { console.error('FAILED', e.message.slice(0, 800)); process.exit(1); });

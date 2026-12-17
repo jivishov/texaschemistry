@@ -41,7 +41,8 @@ body.teacher .code{display:inline}
 svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em;flex:none}
 
 /* ---------- shell ---------- */
-.bar{position:sticky;top:0;z-index:40;height:var(--bar);display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--paper);border-bottom:1px solid var(--line)}
+/* the lesson's top bar: header.bar, not any .bar (Unit 1's models have their own div.bar, which this made sticky) */
+header.bar{position:sticky;top:0;z-index:40;height:var(--bar);display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--paper);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{width:28px;height:28px;flex:none;fill:none;stroke:var(--accent);stroke-linecap:round;stroke-linejoin:round}
 .logo .star{fill:var(--star);stroke:var(--star)}
@@ -396,7 +397,7 @@ body:not(.is-read) .pop .ro{display:none}
 /* Target screens: tablets, 15-inch laptops, large desktop monitors. Phones are out of scope. */
 /* tablet in portrait, and split view: one column, the model pinned above the task */
 @media(max-width:940px){
-  .bar{padding:0 12px;gap:8px}
+  header.bar{padding:0 12px;gap:8px}
   .brand span{display:none}
   .tabs{overflow-x:auto}
   .parts{margin:0}
@@ -422,7 +423,7 @@ body:not(.is-read) .pop .ro{display:none}
   .mhead .sp{display:none}.mpick{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}.mpick .chip{flex:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-@media print{.bar,.prog,.tabs,.pop,.drawer,.fab,.fabs,.view{display:none!important}.screen:not(#s-read){display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+@media print{header.bar,.prog,.tabs,.pop,.drawer,.fab,.fabs,.view{display:none!important}.screen:not(#s-read){display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
 /* rendered plates under crisp annotations */
 .stage.photo{aspect-ratio:2/1;max-height:min(54vh,440px);background:#0b1220;border-color:transparent}
 .stage.photo .fill{position:absolute;left:-8%;top:-8%;width:116%;height:116%;object-fit:fill;filter:blur(24px) brightness(.92)}
@@ -773,6 +774,8 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .partdone{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 14.5px var(--display);color:var(--muted);margin:0 0 8px}.partdone svg.ic{color:var(--ok)}.partdone b{color:var(--ink);font-family:var(--mono);font-weight:500}
 /* Units 1 to 8: the value in scientific notation after a right answer, as the published pages show it */
 .fb .scinorm{display:block;margin-top:6px}.fb .scin{white-space:nowrap}
+/* the rest of a worked example's step after its answer field (4.1 we5: "Both are nonmetals.") */
+.task .npost{margin:10px 0 0;font-size:16.5px}
 
 /* Unit 11's own classes in the new lesson UI. common.js puts the unit's base styles (.isn, .u11eq, .u11key, .u11tbl,
    .u11wrap) at the top of the page; these rules come after them and fit them to the model cards and the reading. */

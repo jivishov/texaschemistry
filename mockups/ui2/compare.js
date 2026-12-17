@@ -49,9 +49,12 @@ function values(f, slipOf) {
   for (const v of f.vals || []) vs.push(['listed wrong value', v]);
   for (const k of [1.37, 2.9, .31, 7.3]) { const v = +(f.ans * k + (f.sci ? 0 : .777)).toPrecision(6); if (Math.abs(v - f.ans) > tol * 2 && !vs.some(x => x[1] === v)) { vs.push(['stray value', v]); break; } }
   vs.push(['answer', f.ans]);
+  /* Unit 1: an answer that must have f.sig significant figures. The value with all its digits (above) is right in value and
+     wrong in figures; then one figure too many, and the rounded answer the example gives, entered as written */
+  if (f.sig && f.stext) { const t = f.stext; vs.push(['one figure too many', { raw: t.includes('.') ? t + '0' : t + '.0' }], ['rounded answer', { raw: t }]); }
   return vs;
 }
-const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPrecision(12));
+const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponential() : String(+Number(v).toPrecision(12));
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -77,7 +80,7 @@ const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPr
         const where = `worked example ${id}${parts.length > 1 ? ' part ' + (j + 1) : ''} ${kind} ${v}`;
         const o = await orR.evaluate(async ([id, parts, j, v, fmtSrc]) => {
           const fmt = eval(fmtSrc), we = document.getElementById(id), fs = [...we.querySelectorAll('input.wein, select.wesel')];
-          fs.forEach((f, k) => { const p = parts[k], val = k === j ? v : (p.type === 'sel' ? 'ok' : p.ans);
+          fs.forEach((f, k) => { const p = parts[k], val = k === j ? v : (p.type === 'sel' ? 'ok' : p.sig && p.stext ? { raw: p.stext } : p.ans);
             if (f.tagName === 'SELECT') { f.value = p.type === 'sel' && val !== 'ok' ? [...f.options].find(op => (op.getAttribute('value') ?? op.textContent.trim()) === val).value : 'ok'; return; }
             const box = f.previousElementSibling && f.previousElementSibling.classList.contains('sci') ? f.previousElementSibling : null;
             if (box) { __set(box.querySelector('.sc-c'), fmt(val, true)); __set(box.querySelector('.sc-e'), ''); } else __set(f, fmt(val, false)); });
@@ -85,8 +88,10 @@ const fmt = (v, sci) => sci ? Number(v).toExponential() : String(+Number(v).toPr
              wrong path's message in place when a later wrong answer matches none) */
           const m0 = we.querySelector('.wemsg'); if (m0) { if (m0.__base == null) m0.__base = m0.textContent; m0.textContent = m0.__base; }
           we.querySelector('.wechk').click(); await __wait(40);
-          const m = we.querySelector('.wemsg');
-          if (m && !m.hidden) return { ok: false, msg: __norm(m.textContent) };
+          /* the message shown: the kit's own, or one a unit's code adds after it (Unit 1's significant-figure check hides the
+             kit's and shows its own) */
+          const m = [...we.querySelectorAll('.wemsg')].find(x => !x.hidden);
+          if (m) return { ok: false, msg: __norm(m.textContent) };
           return { ok: true, msg: __norm([...we.querySelectorAll('.wex:not(.wemsg)')].filter(x => !x.hidden).map(x => x.textContent).join(' ')) };
         }, [id, parts, j, v, fmt.toString()]);
         const n = await nw.evaluate(async ([id, j, v, isSel, sci, fmtSrc]) => {

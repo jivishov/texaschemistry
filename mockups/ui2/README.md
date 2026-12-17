@@ -2,8 +2,8 @@
 
 This folder turns a unit written for the pages kit into pages in the new lesson UI (the one first shown in
 `mockups/lesson-ui-mock.html`). Units 9, 10 and 11 are built with it: `mockups/unit9/`, `mockups/unit10/` and
-`mockups/unit11/`, linked from `mockups/index.html`. Units 1 to 8 move to it under `MIGRATION-UNITS-1-8.md`; the running
-record is `MIGRATION-LOG.md`.
+`mockups/unit11/`, linked from `mockups/index.html`. Units 1 to 8 move to it under `MIGRATION-UNITS-1-8.md` (in preview so
+far: Units 1 and 3 to 8; Unit 2 waits); the running record is `MIGRATION-LOG.md`.
 
 It is a preview on this branch. It does not change the pages kit, the staging branches or the published site.
 
@@ -41,7 +41,8 @@ Runs at the end of every build and fails it on any loss. It compares each built 
   as often as the source has it;
 - every worked-example and mission answer, tolerance, unit and named wrong path must be equal, every answer field of a
   worked example with two or more, every number task of a case with a list of them, the wrong values a lesson's own tests
-  list, and the notation settings of an answer in scientific notation;
+  list, the notation settings of an answer in scientific notation, and the significant figures a Unit 1 answer must have
+  (`data-sig`, with its rounded answer). An answer field carrying a data attribute the page does not read fails the audit;
 - every choice must have the same options, key and feedback, and every missions tab its fields and its set of picks;
 - every drawing (`<svg>`) of the source must be on the page as written, byte for byte;
 - with `--kit`, every code file the lesson's recipe names (kit modules, the unit's files, the models; with an activity
@@ -88,6 +89,11 @@ to its end as a student would, and must report all of its total done and mark it
 - A unit with no driver and no settings: where the activity's code names its tasks' answers, the j-th box is answered
   with the j-th answer until one is not accepted.
 
+Any script error fails the check, except one the unit lists in `units/<N>/known-errors.json` (page, the error's text, and
+why: the evidence that the published page raises it the same way). Those are counted in the report line instead. So far:
+5.1's jar puzzles, whose own code draws a frame of a 3D view it has just replaced (the published page: 12 times through the
+six puzzles).
+
 ## Feedback comparison
 
     node mockups/ui2/compare.js 7 5 WORK/site/unit7 mockups/unit7            # lesson 7.5
@@ -102,7 +108,8 @@ difference. Not counted, by design: hints wait for a request or a second wrong t
 worked example opens the second part; the new boxes accept thousands separators. A worked example whose task is a model
 (6.2's coefficient boxes) gets the same entries on both pages (blank, all 1, all 2, a 0, a letter, the answer found by the
 published page's own judge, the answer doubled, the answer with one box off), its own Check pressed, and its message and
-whole text compared.
+whole text compared. A field with required significant figures (Unit 1) also gets one figure too many and the rounded
+answer as written; the published page's message is read wherever the unit's own code puts it.
 
 ## Saved work
 
@@ -153,9 +160,13 @@ and the first tile's Reading and Missions must open the lesson at those parts.
 | `app.js` | Sections, worked examples, checks, missions, saved answers, model mounting, the part shown (`#read`, `#mission`) |
 | `ui.css` | The lesson UI's styles, taken from the lesson 7.5 mock |
 | `kit.css` | New look for the kit's own model controls, and the kit's content classes |
-| `adapter.js` | Model readouts keep their subscripts when a row changes width; Play, Pause and Reset buttons become icons |
+| `adapter.js` | Model readouts keep their subscripts when a row changes width; Play, Pause, Reset and Start over buttons become icons, also a button a model sets to one of those words later (Unit 4's "Freeze", which reads "Pause" while its ice grows) |
 | `check.js` | End-to-end check |
 | `frames.js` | The pages in a srcdoc frame (the Claude app's preview), a sandboxed frame and from disk; the unit pages' tile rules |
+| `labels.js` | The smallest text each model draws on its canvas, on the published page and the new page at the same screen size |
+| `leaks.js` | Mission answers that a model of the lesson's reading shows (decision D5): every model driven through its controls, every number it shows matched with the number answers; the list goes to `units/<N>/answers-shown.md` |
+| `shots.js` | Screenshots for the review: every reading section, mission and case file part |
+| `units/<N>/drive.js`, `known-errors.json`, `answers-shown.md` | check.js's drivers for the unit's activities; script errors the published page raises too; the classified list of answers shown by models |
 | `index.css` | The unit pages' and the hub's tiles |
 
 ## Unit pages and the lesson's top bar
@@ -244,7 +255,11 @@ A unit with `"legacy": true`:
 - they load the lesson's own reading stylesheet after `kit.css`;
 - their missions area is also `<section id="mbody">`, the element the lessons' and case files' own code watches to mount the
   models it puts in a case's evidence (as on the published missions page);
-- feedback is given as on the published pages (all four of the kit's notation messages), and saved work is imported.
+- feedback is given as on the published pages (all four of the kit's notation messages), and saved work is imported;
+- a worked-example answer with a required number of significant figures (Unit 1, `data-sig`) is judged as the unit's own
+  code judges it on the published page: after the value check, `U2.meas.judge`, with that slip's message.
+- display fixes a unit needs go in its `unit.css`, the model's code unchanged: Unit 1's safety scene spots and Safety Data
+  Sheet sections and Unit 4's "Reset view" over a 3D model are 40 px targets (the look of the scene is unchanged).
 
 ### Activity host
 
@@ -265,6 +280,10 @@ The host adds, without touching the activity's code or text (only classes, attri
   (900 px and narrower) the activity's own order holds: text, model, tasks.
 - Unit 7's task rows read like the standard cases (`units/7/unit.css`): a 54 px box without spin arrows, the filled Check,
   the same feedback block.
+- The numbered set and puzzle pickers of Units 3 and 5 (`.rdots`, drawn 41 x 39 px) are at least 40 px square.
+- 3.1's table navigator (`units/3/unit.css`): up to 1500 px wide its brief sits above the periodic table, so the table takes
+  the card's width and each element is at least 40 px tall (21 x 23 px beside the brief at 1024 px; 25 x 23 px on the
+  published page).
 
 ### Case file page
 
@@ -281,8 +300,9 @@ blueprint next to its pages (`"copy"`). Slides are linked exactly where the live
 ## What it does not do yet
 
 - Unit 2 (its one review spread, its sub-headings and one-off blocks, 2.1's older missions format and model builder).
-- Units 9, 10 and 11 build in full (`mockups/unit9/`, `unit10/`, `unit11/`). The block types that only Unit 10 or Unit 11
-  has are in `units/10/blocks.py` and `units/11/blocks.py`; Unit 7's postulate list is in `units/7/blocks.py`.
+- Units 1 and 3 to 11 build in full (`mockups/unit1/`, `unit3/` to `unit11/`). The block types that only one unit has are
+  in that unit's `blocks.py`: Unit 1's starter list (1.6), Unit 4's name-parts box (4.2), Unit 7's postulate list, and
+  Unit 10's and Unit 11's own blocks.
 
 ## A unit's own parts
 

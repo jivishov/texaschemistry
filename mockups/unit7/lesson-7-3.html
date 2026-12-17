@@ -34,7 +34,7 @@ sub,sup{font-size:.72em;line-height:0}
 .code:where(:not(.acthost *)){display:none;font:500 11px var(--mono);color:var(--muted);letter-spacing:.04em;text-transform:none}
 body.teacher .code:where(:not(.acthost *)){display:inline}
 svg.ic:where(:not(.acthost *)){width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em;flex:none}
-.bar:where(:not(.acthost *)){position:sticky;top:0;z-index:40;height:var(--bar);display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--paper);border-bottom:1px solid var(--line)}
+header.bar:where(:not(.acthost *)){position:sticky;top:0;z-index:40;height:var(--bar);display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--paper);border-bottom:1px solid var(--line)}
 .brand:where(:not(.acthost *)){display:flex;align-items:center;gap:10px;min-width:0}
 .logo:where(:not(.acthost *)){width:28px;height:28px;flex:none;fill:none;stroke:var(--accent);stroke-linecap:round;stroke-linejoin:round}
 .logo .star:where(:not(.acthost *)){fill:var(--star);stroke:var(--star)}
@@ -387,7 +387,7 @@ body:not(.is-read) .pop .ro:where(:not(.acthost *)){display:none}
 .drawer table:where(:not(.acthost *)){width:100%;border-collapse:collapse;font-size:13.5px}
 .drawer td:where(:not(.acthost *)),.drawer th:where(:not(.acthost *)){text-align:left;padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .drawer th:where(:not(.acthost *)){font:600 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-@media(max-width:940px){.bar:where(:not(.acthost *)){padding:0 12px;gap:8px}
+@media(max-width:940px){header.bar:where(:not(.acthost *)){padding:0 12px;gap:8px}
 .brand span:where(:not(.acthost *)){display:none}
 .tabs:where(:not(.acthost *)){overflow-x:auto}
 .parts:where(:not(.acthost *)){margin:0}
@@ -416,7 +416,7 @@ body:not(.is-read) .pop .ro:where(:not(.acthost *)){display:none}
 .mpick .chip:where(:not(.acthost *)){flex:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
 html{scroll-behavior:auto}}
-@media print{.bar:where(:not(.acthost *)),.prog:where(:not(.acthost *)),.tabs:where(:not(.acthost *)),.pop:where(:not(.acthost *)),.drawer:where(:not(.acthost *)),.fab:where(:not(.acthost *)),.fabs:where(:not(.acthost *)),.view:where(:not(.acthost *)){display:none!important}
+@media print{header.bar:where(:not(.acthost *)),.prog:where(:not(.acthost *)),.tabs:where(:not(.acthost *)),.pop:where(:not(.acthost *)),.drawer:where(:not(.acthost *)),.fab:where(:not(.acthost *)),.fabs:where(:not(.acthost *)),.view:where(:not(.acthost *)){display:none!important}
 .screen:not(#s-read):where(:not(.acthost *)){display:none!important}
 body{background:#fff}
 .card:where(:not(.acthost *)){box-shadow:none;break-inside:avoid}}
@@ -779,6 +779,8 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .partdone{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 14.5px var(--display);color:var(--muted);margin:0 0 8px}.partdone svg.ic{color:var(--ok)}.partdone b{color:var(--ink);font-family:var(--mono);font-weight:500}
 /* Units 1 to 8: the value in scientific notation after a right answer, as the published pages show it */
 .fb .scinorm{display:block;margin-top:6px}.fb .scin{white-space:nowrap}
+/* the rest of a worked example's step after its answer field (4.1 we5: "Both are nonmetals.") */
+.task .npost{margin:10px 0 0;font-size:16.5px}
 
 /* Lesson 7.3 reading additions */
 .u73tab{margin-top:.5em}
@@ -975,6 +977,8 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .acthost input[type=number],.acthost input[type=text],.acthost select{min-height:44px;border-radius:10px;border:1.5px solid var(--line2);background-color:var(--surface);color:var(--ink);padding:0 12px;font:500 16px var(--mono)}
 .acthost select{font-family:var(--display);font-weight:600;font-size:15px}
 .acthost input:focus-visible,.acthost select:focus-visible,.acthost .btn:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+/* the numbered set and puzzle pickers of Units 3 and 5 (.rdots, 41 x 39 px as drawn) reach the 40 px minimum */
+.acthost .rdots button{min-height:40px;min-width:40px}
 @media (pointer:coarse){.acthost .btn,.acthost input[type=number],.acthost input[type=text],.acthost select{min-height:48px}}
 /* the frame around it: the mission brief and the activity's own progress */
 .actwrap{display:flex;flex-direction:column;gap:14px}
@@ -7170,8 +7174,12 @@ U2.gasbox={create,view,mb,rng,UNITS,slowdown};
     Reset:back,'Start over':back};
   const T=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
   const label=b=>b.getAttribute('aria-label');
-  function paint(b,k){T.set.call(b,'');b.insertAdjacentHTML('beforeend',ICONS[k]);b.setAttribute('aria-label',k);b.title=k;b.classList.add('icb');b.dataset.icon=k.toLowerCase().replace(/\s+/g,'-')}
-  function plain(b,v){b.classList.remove('icb');b.removeAttribute('aria-label');b.removeAttribute('title');delete b.dataset.icon;T.set.call(b,v)}
+  /* paint keeps the name and tooltip the model gave the button, if any, and plain gives them back; a button that shows its
+     word already only takes the new word */
+  const put=(b,n,v)=>v==null?b.removeAttribute(n):b.setAttribute(n,v);
+  function paint(b,k){if(!b.classList.contains('icb'))b._own=[b.getAttribute('aria-label'),b.getAttribute('title')];
+    T.set.call(b,'');b.insertAdjacentHTML('beforeend',ICONS[k]);b.setAttribute('aria-label',k);b.title=k;b.classList.add('icb');b.dataset.icon=k.toLowerCase().replace(/\s+/g,'-')}
+  function plain(b,v){if(b.classList.contains('icb')){const o=b._own||[null,null];b.classList.remove('icb');put(b,'aria-label',o[0]);put(b,'title',o[1]);delete b.dataset.icon}T.set.call(b,v)}
   /* A button that holds both of its words, one span each, and shows one by hiding the other (Unit 7's gas boxes: Play and
      Pause in .gbrp, the hidden one .off): each span shows its own icon instead of its word, and the button takes the shown
      word as its name and tooltip whenever the model switches. Its text still reads both words, as the model wrote them. */
@@ -7184,10 +7192,13 @@ U2.gasbox={create,view,mb,rng,UNITS,slowdown};
     b.classList.add('icb','icpair');name();
     if(typeof MutationObserver!=='undefined')new MutationObserver(name).observe(b,{subtree:true,attributes:true,attributeFilter:['class']});
     return true};
-  U2.iconBtn=b=>{if(!b||b._icb||b.tagName!=='BUTTON')return b;if(b.querySelector('.gbrp')&&pair(b))return b;const k=T.get.call(b).trim();if(!ICONS[k])return b;b._icb=1;
-    Object.defineProperty(b,'textContent',{configurable:true,get(){return b.classList.contains('icb')?label(b):T.get.call(b)},
-      set(v){const k=String(v).trim();if(ICONS[k])paint(b,k);else plain(b,v)}});
-    paint(b,k);return b};
+  /* a plain-text button keeps its word until the model sets it to one of these (Unit 4's "Freeze" becomes "Pause" while
+     the ice grows): then the icon, and its own word again when the model sets that */
+  const watch=b=>{b._icb=1;Object.defineProperty(b,'textContent',{configurable:true,get(){return b.classList.contains('icb')?label(b):T.get.call(b)},
+      set(v){const k=String(v).trim();if(ICONS[k])paint(b,k);else plain(b,v)}})};
+  U2.iconBtn=b=>{if(!b||b._icb||b.tagName!=='BUTTON')return b;if(b.querySelector('.gbrp')&&pair(b))return b;const k=T.get.call(b).trim();
+    if(!ICONS[k]){if(!b.children.length)watch(b);return b}
+    watch(b);paint(b,k);return b};
   const btn=U2.btn;U2.btn=function(){return U2.iconBtn(btn.apply(this,arguments))};
 })();
 
@@ -8131,7 +8142,7 @@ function Tasks(root,tasks,opt={}){
     const t=tasks[i],s=st[i];
     let h=`<article class="card task"><header><span class="kick keep">${opt.compact?(t.kick||'Stop and check'):title(t,i)+' of '+N}</span><span class="code">${t.code||''}</span></header><h3>${t.q}</h3>${t.extra||''}`;
     if(opt.parts)h+=`<p class="partq"><b>Part ${i+1} of ${N}</b>${t.label?' · '+t.label:''}</p>`;
-    if(t.type==='num')h+=`<form class="ans" novalidate><div class="field">${t.key?`<span class="akey">${t.key}</span>`:''}${t.pre?`<span class="unit" style="margin:0 8px 0 0">${t.pre}</span>`:''}${t.sci?'<span data-sci></span>':`<input inputmode="decimal" autocomplete="off" aria-label="${esc(t.label||'Your answer')}" value="${esc(s.val)}" ${s.done?'disabled':''} placeholder="?">`}${t.unit?`<span class="unit">${t.unit}</span>`:''}</div>${s.done?'':'<button class="btn pri">Check</button>'}</form>`;
+    if(t.type==='num')h+=`<form class="ans" novalidate><div class="field">${t.key?`<span class="akey">${t.key}</span>`:''}${t.pre?`<span class="unit" style="margin:0 8px 0 0">${t.pre}</span>`:''}${t.sci?'<span data-sci></span>':`<input inputmode="decimal" autocomplete="off" aria-label="${esc(t.label||'Your answer')}" value="${esc(s.val)}" ${s.done?'disabled':''} placeholder="?">`}${t.unit?`<span class="unit">${t.unit}</span>`:''}</div>${s.done?'':'<button class="btn pri">Check</button>'}</form>${t.post?`<p class="npost">${t.post}</p>`:''}`;
     else h+=t.opts.map((o,k)=>{const bad=s.bad.includes(k),ok=s.done&&o[1];return `<button class="opt ${ok?'ok':''} ${bad?'bad':''}" data-k="${k}" ${s.done||bad?'disabled':''}><span class="l">${'ABCDEFGH'[k]}</span><span>${o[0]}${(bad||ok)&&o[2]?`<small>${o[2]}</small>`:''}</span></button>`}).join('');
     if(fb&&t.type==='num')h+=`<div class="fb ${fb.ok?'ok':'no'}" role="status"><b>${fb.ok?'Correct.':fb.soft?'':'Not yet.'}</b> ${fb.ok&&t.xkey&&fb.msg?`<span class="akey">${t.xkey}</span> `:''}${fb.msg}</div>`;
     if(s.hint&&t.hint&&!(fb&&fb.h)&&!s.done)h+=`<div class="hintbox"><b>Hint</b>${hintOf(t)}</div>`;
@@ -8154,6 +8165,10 @@ function Tasks(root,tasks,opt={}){
       if(!isFinite(x)){fb={ok:false,soft:true,msg:'Enter a number first.'};return render(true)}
       /* the task's own tolerance where it has one (a mission task in scientific notation keeps it, as the kit's engine does) */
       const tol=t.tol!=null?t.tol:t.sci?Math.abs(t.ans)*(t.rel||.005):Math.abs(t.ans)*.005;
+      /* Unit 1: a right value must also have the figures the example asks for (data-sig). The published page's own code
+         (U2.U1's sigWatch) judges it with U2.meas.judge after the value check and gives that slip's message after "Not yet."; the same here (the feedback block writes "Not yet." itself) */
+      if(Math.abs(x-t.ans)<=tol&&t.sig&&U2.meas){const j=U2.meas.judge($('input',form).value,{ans:+t.ans,sig:+t.sig,text:t.stext,alt:t.alt,altKind:t.altkind,early:t.early,rel:.5});
+        if(!j.ok){s.tries++;const m=U2.meas.SLIP[j.kind]||U2.meas.SLIP.none;fb={ok:false,msg:noYet(m)};save();render(true);const f=$('.field',root);f&&f.classList.add('shake');return}}
       if(Math.abs(x-t.ans)<=tol){
         /* the value in scientific notation follows a right answer, as the kit's notation box writes it */
         const note=t.sci&&box?(t.kind==='Calculate'?` <span class="scin">(${box.norm(x)})</span>`:` <span class="scinorm">In scientific notation: ${box.norm(x)}${t.sunit?'\u00a0'+t.sunit:''}</span>`):'';
@@ -8227,7 +8242,7 @@ $$('[data-we]').forEach(root=>{
     /* one task per answer field: a single field is the whole example; with two or more each is a part, checked in turn, and
        only the last one's right answer shows the worked answer, as the kit's reader shows it once every field is right */
     const one=(p,why)=>p.type==='sel'?{...base,type:'choice',label:p.aria,key:p.key,opts:p.opts.map(o=>[o[1],o[0]==='ok'?1:0,o[0]==='ok'?(why&&w.xkey?`<span class="akey">${w.xkey}</span> `:'')+why:noYet(w.msg)])}
-      :{...base,type:'num',key:p.key,xkey:why?w.xkey:'',pre:p.pre,unit:p.unit,ans:p.ans,tol:p.tol,sci:p.sci,rel:p.rel,sunit:p.sunit,label:p.aria,wrong:p.wrong,why,miss:w.msg};
+      :{...base,type:'num',key:p.key,xkey:why?w.xkey:'',pre:p.pre,unit:p.unit,post:p.post,ans:p.ans,tol:p.tol,sig:p.sig,stext:p.stext,alt:p.alt,altkind:p.altkind,early:p.early,sci:p.sci,rel:p.rel,sunit:p.sunit,label:p.aria,wrong:p.wrong,why,miss:w.msg};
     const ts=w.type==='multi'?w.parts.map((p,k)=>one(p,k===w.parts.length-1?w.wex:'')):[one(w,w.wex)];
     Tasks(h,ts,{compact:true,key:'we:'+w.id,parts:ts.length>1});return h});
   const show=i=>{$$('[role=tab]',root).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));hosts.forEach((h,k)=>h.hidden=k!==i)};
@@ -8342,7 +8357,10 @@ function mcase(){if(MIS.tabs[mk].act)return mact();const m=MIS.tabs[mk],cs=m.cas
       :LIVE.next?`<a class="btn pri" href="${LIVE.next.href}">${LIVE.next.label} ${IC.arrow}</a>`:''};
   Tasks($('#cTasks'),caseTasks(m,c,i),{key:'mc:'+c.id,doneTitle:'Case solved',get doneCta(){return cta()},get doneNote(){return cs.every(caseDone)?m.next||'':''},onReset:()=>mcase(),onProgress:upd,onAll:upd});
 }
-document.addEventListener('click',e=>{const m=e.target.closest('[data-m]'),c=e.target.closest('[data-case]');
+/* the page's own mission chips, Next mission buttons and case path; a lesson's own markup may use the same attributes for
+   something else (Unit 1's case file: data-m on its instrument buttons), so only known keys outside its content count */
+document.addEventListener('click',e=>{const own=x=>x&&!x.closest('.acthost, .casecard')?x:null;
+  const m0=own(e.target.closest('[data-m]')),m=m0&&MK.includes(m0.dataset.m)?m0:null,c=own(e.target.closest('.cpath [data-case]'));
   if(m){mset(m.dataset.m);top0()}else if(c){caseI[mk]=+c.dataset.case;Store.set('caseI',caseI);mcase();top0()}});
 mcase();
 

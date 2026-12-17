@@ -23,8 +23,12 @@
     Reset:back,'Start over':back};
   const T=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
   const label=b=>b.getAttribute('aria-label');
-  function paint(b,k){T.set.call(b,'');b.insertAdjacentHTML('beforeend',ICONS[k]);b.setAttribute('aria-label',k);b.title=k;b.classList.add('icb');b.dataset.icon=k.toLowerCase().replace(/\s+/g,'-')}
-  function plain(b,v){b.classList.remove('icb');b.removeAttribute('aria-label');b.removeAttribute('title');delete b.dataset.icon;T.set.call(b,v)}
+  /* paint keeps the name and tooltip the model gave the button, if any, and plain gives them back; a button that shows its
+     word already only takes the new word */
+  const put=(b,n,v)=>v==null?b.removeAttribute(n):b.setAttribute(n,v);
+  function paint(b,k){if(!b.classList.contains('icb'))b._own=[b.getAttribute('aria-label'),b.getAttribute('title')];
+    T.set.call(b,'');b.insertAdjacentHTML('beforeend',ICONS[k]);b.setAttribute('aria-label',k);b.title=k;b.classList.add('icb');b.dataset.icon=k.toLowerCase().replace(/\s+/g,'-')}
+  function plain(b,v){if(b.classList.contains('icb')){const o=b._own||[null,null];b.classList.remove('icb');put(b,'aria-label',o[0]);put(b,'title',o[1]);delete b.dataset.icon}T.set.call(b,v)}
   /* A button that holds both of its words, one span each, and shows one by hiding the other (Unit 7's gas boxes: Play and
      Pause in .gbrp, the hidden one .off): each span shows its own icon instead of its word, and the button takes the shown
      word as its name and tooltip whenever the model switches. Its text still reads both words, as the model wrote them. */
@@ -37,9 +41,12 @@
     b.classList.add('icb','icpair');name();
     if(typeof MutationObserver!=='undefined')new MutationObserver(name).observe(b,{subtree:true,attributes:true,attributeFilter:['class']});
     return true};
-  U2.iconBtn=b=>{if(!b||b._icb||b.tagName!=='BUTTON')return b;if(b.querySelector('.gbrp')&&pair(b))return b;const k=T.get.call(b).trim();if(!ICONS[k])return b;b._icb=1;
-    Object.defineProperty(b,'textContent',{configurable:true,get(){return b.classList.contains('icb')?label(b):T.get.call(b)},
-      set(v){const k=String(v).trim();if(ICONS[k])paint(b,k);else plain(b,v)}});
-    paint(b,k);return b};
+  /* a plain-text button keeps its word until the model sets it to one of these (Unit 4's "Freeze" becomes "Pause" while
+     the ice grows): then the icon, and its own word again when the model sets that */
+  const watch=b=>{b._icb=1;Object.defineProperty(b,'textContent',{configurable:true,get(){return b.classList.contains('icb')?label(b):T.get.call(b)},
+      set(v){const k=String(v).trim();if(ICONS[k])paint(b,k);else plain(b,v)}})};
+  U2.iconBtn=b=>{if(!b||b._icb||b.tagName!=='BUTTON')return b;if(b.querySelector('.gbrp')&&pair(b))return b;const k=T.get.call(b).trim();
+    if(!ICONS[k]){if(!b.children.length)watch(b);return b}
+    watch(b);paint(b,k);return b};
   const btn=U2.btn;U2.btn=function(){return U2.iconBtn(btn.apply(this,arguments))};
 })();
