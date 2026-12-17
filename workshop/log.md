@@ -204,3 +204,4 @@
 2026-12-16 orchestrator 02: brief 02 (final) written; blueprint edits verified on a scratch copy (xcheck 123 of 123, md5 1aaeaa3aacb9f3ca3a828aeb13f78a5c); implementer started in-session.
 2026-12-16 orchestrator 02: step 02 accepted (review 02: 23 of 23 both themes, matrix 0 fails, xcheck 123 of 123); finding F1 (handoff EPA percentage base) goes to fix round 02a.
 2026-12-16 orchestrator 02a: accepted (handoff EPA sentence fixed; deck and blueprint unchanged). FINAL.md written; turn: teacher.
+2026-12-17 teacher final: "Merge into main and switch on the slides link."
