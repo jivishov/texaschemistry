@@ -8,8 +8,9 @@ kit's own code, loaded unchanged and restyled by kit.css. An unknown block in a 
   python3 convert.py --unit 9 --src SRC --kit KIT --data DATA.json --out OUT
     SRC   the unit's source folder (unit.json, common.js, lessons/<NN>/reading.html, lesson.json, sims.js)
     KIT   tools/pages-kit of the branch that holds the kit (kit.py, modules/js/*.js)
-  The unit's own settings are in units/<unit>/: unit.json (where its source is staged, the name of its slip module),
-  and, if present, unit.css (added after kit.css) and unit.js (added after the lesson's simulations).
+  The unit's own settings are in units/<unit>/: unit.json (where its source is staged, the name of its slip module, and
+  "slides", the slide deck of each lesson that has one), and, if present, unit.css (added after kit.css) and unit.js
+  (added after the lesson's simulations).
     DATA  the JSON written by dump.js from the kit-built pages
     OUT   folder for lesson-<U>-<L>.html, index.html and image-manifest.json
 """
@@ -388,13 +389,31 @@ def code_parts(kit, src, L):
     return '\n'.join(out)
 
 
+def deck(cfg, unit, no):
+    """The lesson's slide deck: units/<unit>/unit.json names it as "slides": {"10.1": "slides-10-1.html"}, a path relative
+    to the built pages or a full URL. None when the unit names no deck for the lesson."""
+    return (cfg.get('slides') or {}).get(f'{unit}.{no}') or None
+
+
+SLIDES_IC = ('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5h18M4.5 4.5v10h15v-10M12 14.5v4.5M8.5 21l3.5-2 3.5 2"/>'
+             '</svg>')
+
+
+def slides_bar(href):
+    """Slides in the lesson's top bar, next to the Read and Missions tabs: a link out to the deck, or, with no deck, the
+    unavailable state the unit pages of Units 1 to 8 use."""
+    if href:
+        return f'<a class="slides" href="{esc(href)}" title="This lesson\'s slide deck">{SLIDES_IC}<span>Slides</span></a>'
+    return f'<a class="slides" aria-disabled="true" title="Slides unavailable">{SLIDES_IC}<span>Slides</span></a>'
+
+
 def page(shell, css, app, kit, src, L, unit_line):
     body = L.reading()
     live = L.live()
     js = code_parts(kit, src, L)
     rail = ''.join(f'<a href="#{i}" data-sec="{i}">{esc(t)}</a>' for i, t in L.rail)
     parts = {'TITLE': esc(f'Lesson {L.LS["ch"]}'), 'CSS': css, 'CH': esc(L.LS['ch']), 'UNITLINE': esc(unit_line), 'NM': str(len(live['missions']['order'])),
-             'RAIL': rail, 'READ': body, 'KITJS': js.replace('</script', '<\\/script'),
+             'SLIDES': slides_bar(deck(L.cfg, L.unit, L.no)), 'RAIL': rail, 'READ': body, 'KITJS': js.replace('</script', '<\\/script'),
              'LIVE': json.dumps(live, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'), 'APP': app}
     out = re.sub(r'@@([A-Z]+)@@', lambda m: parts[m.group(1)], shell)
     return out, live
@@ -430,13 +449,7 @@ INDEX = '''<!doctype html>
   </div>
 </main>
 <script>
-(()=>{const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const t=get('ui2:pref:theme');if(t)document.documentElement.dataset.theme=t;
-document.querySelectorAll('[data-lesson]').forEach(c=>{const id=c.dataset.lesson,p='ui2:'+id+':';let cases=0;
-  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(p+'mc:')){const s=get(k);if(s&&s.st&&s.st.every(x=>x.done))cases++}}}catch(e){}
-  const seen=(get(p+'seen')||[]).length,el=c.querySelector('.prog2');
-  if(seen||cases)el.textContent='Your progress: '+seen+' of '+c.dataset.secs+' sections read, '+cases+' of '+c.dataset.cases+' cases solved';});
-})();
+(()=>{try{const t=JSON.parse(localStorage.getItem('ui2:pref:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}})();
 </script>
 </body>
 </html>
@@ -460,7 +473,10 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     lessons = [c for c in U['lessons'] if (src / 'lessons' / c / 'reading.html').exists()]
     Ls = {c: Lesson(A.unit, c, src, data, lessons, cfg) for c in lessons}
-    cards, manifest = '', []
+    cards, manifest, decks = '', [], []
+    unknown = sorted(set(cfg.get('slides') or {}) - {f'{A.unit}.{c[len(A.unit):]}' for c in lessons})
+    if unknown:
+        raise SystemExit(f'units/{A.unit}/unit.json: slides named for lessons the unit does not have: {", ".join(unknown)}')
     for c in lessons:
         L = Ls[c]
         L.all = Ls
@@ -469,10 +485,16 @@ def main():
         (out / L.page).write_text(text, encoding='utf8')
         n = L.counts
         sims = sorted(set(L.sims + L.msims))
-        cards += f'''    <a class="card lcard" href="{L.page}" data-lesson="{live['id']}" data-secs="{n['sections']}" data-cases="{L.ncases}">
-      <span class="no">Lesson {A.unit}.{L.no}</span><h2>{L.h1}</h2><p>{esc(L.dq)}</p>
-      <span class="cnt"><span>{plural(n['sections'], 'section')}</span><span>{plural(len(sims), 'model')}</span><span>{plural(n['worked examples'], 'worked example')}</span><span>{plural(n['checks'], 'check')}</span><span>{plural(len(live['missions']['order']), 'mission')}, {plural(L.ncases, 'case')}</span></span>
-      <span class="fine prog2"></span></a>
+        # a lesson's tile, as on the unit pages of Units 1 to 8: its title and question, then three links, Reading, Slides
+        # and Missions. The tile is not a link itself, so no link sits inside another. data-secs and data-cases are for
+        # the hub (hub.py), which counts a unit's sections and mission cases from them.
+        href, tid = deck(cfg, A.unit, L.no), f't-{A.unit}-{L.no}'
+        slides = f'<a href="{esc(href)}">Slides</a>' if href else '<a aria-disabled="true" title="Slides unavailable">Slides</a>'
+        if href:
+            decks.append(href)
+        cards += f'''    <div class="card lcard" data-secs="{n['sections']}" data-cases="{L.ncases}">
+      <span class="no">Lesson {A.unit}.{L.no}</span><h2 id="{tid}">{L.h1}</h2><p>{esc(L.dq)}</p>
+      <span class="links" role="group" aria-labelledby="{tid}"><a href="{L.page}#read">Reading</a>{slides}<a href="{L.page}#mission">Missions</a></span></div>
 '''
         manifest.append({'id': f'u{A.unit}{L.no}-opener', 'page': L.page, 'slot': 'reading opener', 'kind': 'object', 'subject': L.illo['alt'].replace('Illustration: ', ''),
                          'shot': 'to be written with the scene script', 'must_show': [L.illo['caption']], 'must_not_show': ['answer values', 'any text not given in the lesson'],
@@ -484,8 +506,11 @@ def main():
     case = U.get('case') or {}
     if case.get('case_title'):
         cards += f'''    <div class="card lcard off"><span class="no">Case file</span><h2>{esc(case['case_title'])}</h2><p>{esc(case.get('case_q', ''))}</p>
-      <span class="cnt"><span>Not staged yet. Planned for the unit's second phase.</span></span></div>
+      <p class="soon">Not staged yet. Planned for the unit's second phase.</p></div>
 '''
+    for h in decks:     # a deck given as a path should be there once the pages are published; a missing one is reported
+        if not re.match(r'^[a-z]+:|^/', h) and not (out / h.split('#')[0]).exists():
+            print(f'note: the slide deck {h} is not next to the pages in {out}; the Slides link will not open until it is')
     name = U['small'].split(' · ', 1)[-1]
     parts = {'TITLE': esc(U['small']), 'CSS': css, 'UNITLINE': esc(U['small']), 'KICK': f'Unit {A.unit}', 'H1': esc(name),
              'LEAD': f'{plural(len(lessons), "lesson")}. Each one has a reading with models and worked examples, then missions with one case and one task on screen at a time.', 'CARDS': cards}
