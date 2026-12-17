@@ -27,3 +27,27 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
   then only differed in Unit 8 sources).
 - Audit: Unit 9 3,353 text blocks, Unit 10 2,949, Unit 11 2,323; 0 missing. Frames: 17 pages, all three ways, no error.
 - `check.js` at 1366 x 657: 14 of 14 lessons pass.
+
+## A2. Extraction harness
+
+- `build.sh` takes a published unit (`"published": true` in `units/<N>/unit.json`, Units 1 to 7; source ref default
+  `HEAD`). `prep.py` then puts all 74 published reading and missions pages and the kit at `2c2b37c` in a scratch site,
+  checks that the kit rebuilds 74 of 74 byte for byte, runs `kit.py import N`, imports the unit's case file into
+  `casefile/casefile.json` (parts equal to a unit or lesson file are named after it), and stops unless every page the
+  imported source builds, case file included, equals the published page byte for byte. The kit is patched only in the
+  scratch copy: the page reader accepts `case7` as a lesson code, and a case file may name its own code (Unit 2 uses
+  `case`). No kit build runs for a published unit: its published pages are the kit-built pages.
+- Unit 8: `units/8/unit.json` takes `tools/pages-kit/src/unit8` from the kit branch (source ref given separately from
+  the kit pin). The pinned kit's own, older Unit 8 source is left out of the scratch copy.
+- `dump.js` tolerates activity tabs (`"mount": true`), the 2.1 model builder (`"build": true`), the 2.1 missions page
+  without a tab order (the controller's default order is recorded, `orderDefault`), units without a wrong-path module
+  (`"slip": null`), and dumps the case file under `"case"`. Script errors on a published page are reported.
+- Results: roundtrip byte-identical for every unit, Unit 1 13 of 13 pages, Unit 2 11 of 11, Unit 3 9 of 9, Unit 4 11 of
+  11, Unit 5 11 of 11, Unit 6 13 of 13, Unit 7 13 of 13 (each with its case file). Unit 8 at `4a72ae8` of
+  `origin/claude/cool-dijkstra-7gok8j`, built with the kit at `2c2b37c`: its 13 pages equal the pages committed on that
+  branch byte for byte.
+- Dumped counts against section 5 of the plan (lessons, activities, standard cases, number tasks): equal for all eight
+  units. Unit 1 6, 5, 57, 38; Unit 2 5, 5, 65, 56; Unit 3 4, 4, 42, 45; Unit 4 5, 5, 60, 60; Unit 5 5, 2, 65, 80 (14 in
+  scientific notation); Unit 6 6, 3, 75, 61; Unit 7 6, 7, 43, 41; Unit 8 6, 0, 85, 58. Every unit has a case file of an
+  activity, six evidence files and an activity.
+- Regression: Units 9 to 11 rebuild unchanged; audit, frames and `check.js` (14 of 14) pass.

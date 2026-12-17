@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Build a unit's pages in the new lesson UI from its staged source.
+# Build a unit's pages in the new lesson UI from its kit source.
 #   bash mockups/ui2/build.sh [UNIT] [SRCREF] [KITREF] [OUT]
-# UNIT    9, 10 or 11: a unit with a folder in mockups/ui2/units/
-# SRCREF  the branch that holds the unit's staged source (default origin/staging/unit-<UNIT>)
+# UNIT    a unit with a folder in mockups/ui2/units/
+# SRCREF  the ref that holds the unit's source: for a staged unit (8 to 11) the branch with its kit source (default
+#         origin/staging/unit-<UNIT>); for a published unit (1 to 7, "published": true in its unit.json) the ref whose
+#         published pages are imported (default HEAD)
 # KITREF  the commit of the pages kit (default 2c2b37c, the pin of the migration plan, section 7)
 # OUT     where the pages go (default mockups/unit<UNIT>)
 # Both refs must be fetched. Nothing is changed in either; the kit runs in a scratch copy, which is left in place.
@@ -11,13 +13,16 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(git -C "$HERE" rev-parse --show-toplevel)"
 UNIT="${1:-9}"
-SRCREF="${2:-origin/staging/unit-$UNIT}"
+PUB=$(python3 -c "import json,sys;print(1 if json.load(open(sys.argv[1])).get('published') else 0)" "$HERE/units/$UNIT/unit.json" 2>/dev/null || echo 0)
+if [ "$PUB" = 1 ]; then DEFSRC=HEAD; else DEFSRC="origin/staging/unit-$UNIT"; fi
+SRCREF="${2:-$DEFSRC}"
 KITREF="${3:-2c2b37c}"
 OUT="${4:-$REPO/mockups/unit$UNIT}"
 [ -f "$HERE/units/$UNIT/unit.json" ] || { echo "no mockups/ui2/units/$UNIT/unit.json" >&2; exit 2; }
 WORK="$(mktemp -d)"
 python3 "$HERE/prep.py" --unit "$UNIT" --repo "$REPO" --srcref "$SRCREF" --kitref "$KITREF" --work "$WORK"
-python3 "$WORK/site/tools/pages-kit/kit.py" build "$UNIT" "$WORK/site"
+# a published unit's pages are already there, and prep.py has proved that its imported source rebuilds them byte for byte
+[ "$PUB" = 1 ] || python3 "$WORK/site/tools/pages-kit/kit.py" build "$UNIT" "$WORK/site"
 node "$HERE/dump.js" "$WORK/site" "$UNIT" "$WORK/data.json"
 python3 "$HERE/convert.py" --unit "$UNIT" --src "$WORK/site/tools/pages-kit/src/unit$UNIT" --kit "$WORK/site/tools/pages-kit" --data "$WORK/data.json" --out "$OUT"
 python3 "$HERE/audit.py" --unit "$UNIT" --src "$WORK/site/tools/pages-kit/src/unit$UNIT" --data "$WORK/data.json" --pages "$OUT"
