@@ -70,7 +70,8 @@ measures width overflow and tap targets on every screen. Exit code 1 on any fail
 
 - No case file tab. No unit has a staged case file yet.
 - Mission answers in scientific notation (`sciq`) stop the build. Unit 9 has none.
-- Units 10 and 11 build as far as the first reading block the converter does not know (10.3 and 11.1).
+- Unit 10 builds as far as the first reading block the converter does not know (10.3). Unit 11 builds in full
+  (`bash mockups/ui2/build.sh 11`, pages in `mockups/unit11/`); its own block types, styles and script are in `units/11/`.
 
 ## A unit's own parts
 

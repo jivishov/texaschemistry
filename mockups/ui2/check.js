@@ -50,7 +50,7 @@ function driver() {
         if (ws[0].kind === 'watch') { let g = 0; while ($('[data-n]', root) && g++ < 20) $('[data-n]', root).click(); if ($$('dd.hid', root).length) fail('worked example ' + ws[0].id, 'lines stay hidden'); out.watch++; return; }
         ws.forEach((w, k) => { const tab = $$('[role=tab]', root)[k]; if (tab) tab.click(); const host = $$('.tasksin', root)[k], where = 'worked example ' + w.id;
           if (host.hidden) return fail(where, 'its tab did not open');
-          if (w.type === 'sel') choice(where, host, w.opts.map(o => [o[1], o[0] === 'ok' ? 1 : 0, o[0] === 'ok' ? w.wex : noYet(w.msg)]), w.opts.map((o, j) => j));
+          if (w.type === 'sel') choice(where, host, w.opts.map(o => [o[1], o[0] === 'ok' ? 1 : 0, o[0] === 'ok' ? w.wex : w.msg]), w.opts.map((o, j) => j));
           else number(where, host, { ...w, why: w.wex }, w.msg); out.practice++; }); });
       $$('[data-check]', s).forEach(el => { const id = el.dataset.check, it = LIVE.items[id]; choice('check ' + id, el, it.opts, turn(it.opts.length, +id.split('-r')[1])); out.checks++; });
       out.overflow = document.documentElement.scrollWidth - innerWidth; return out; },

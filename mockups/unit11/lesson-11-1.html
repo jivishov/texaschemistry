@@ -2272,7 +2272,7 @@ $$('[data-we]').forEach(root=>{
   const hosts=ws.map(w=>{const h=document.createElement('div');h.className='tasksin';root.append(h);
     const x=w.steps.length?'<dl>'+w.steps.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')+'</dl>':'';
     const base={kick:'Worked example '+w.lvl,q:w.q,extra:x?`<div class="xtra">${x}</div>`:'',hint:w.hint};
-    const task=w.type==='sel'?{...base,type:'choice',opts:w.opts.map(o=>[o[1],o[0]==='ok'?1:0,o[0]==='ok'?w.wex:noYet(w.msg)])}
+    const task=w.type==='sel'?{...base,type:'choice',opts:w.opts.map(o=>[o[1],o[0]==='ok'?1:0,o[0]==='ok'?w.wex:w.msg])}
       :{...base,type:'num',pre:w.pre,unit:w.unit,ans:w.ans,tol:w.tol,sci:w.sci,rel:w.rel,label:w.aria,wrong:w.wrong,why:w.wex,miss:w.msg};
     Tasks(h,[task],{compact:true,key:'we:'+w.id});return h});
   const show=i=>{$$('[role=tab]',root).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));hosts.forEach((h,k)=>h.hidden=k!==i)};
