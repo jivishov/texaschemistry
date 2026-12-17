@@ -6,10 +6,13 @@
               (the frame keeps the parent's origin and has the URL about:srcdoc: history.replaceState with a URL throws)
      sandbox  the same with sandbox="allow-scripts" (an opaque origin: localStorage and sessionStorage throw too)
    In each, a lesson page is switched to Missions and back to Read with its tabs, then to Missions with a link in its text
-   (#mission), and must show the screen asked for each time, at its top, without leaving the page. A unit page must show
-   its lesson tiles, each with the links Reading, Slides and Missions and no link inside another; from disk, a tile's
-   Reading and Missions links must open the lesson at its reading and at its missions. Exit code 1 on any failure.
-   Requests to other hosts (the web fonts) are answered empty. */
+   (#mission), and must show the screen asked for each time, at its top, without leaving the page.
+   A unit page must show its tiles as the unit pages of Units 1 to 8 do: each with a picture band that has loaded and is
+   marked decorative (alt=""), the badge (number and symbol), the lesson line, a title; a lesson tile with its footer of
+   Reading, Slides and Missions, in that order, each with its icon, no link inside another, none under 40 px; a planned
+   tile with its note in place of the footer. The footers of the tiles in one row line up. From disk this is checked at
+   768x1024, 1024x768, 1366x657 and 1920x950, and a tile's Reading and Missions must open the lesson at those parts.
+   Exit code 1 on any failure. Requests to other hosts (the web fonts) are answered empty. */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const MOCK = path.resolve(__dirname, '..');
@@ -42,13 +45,24 @@ async function probe(kind) {
     /* a link in the text to a part of the page: in a srcdoc frame the browser would take it to the parent's address */
     const a = $('a[href="#mission"]'); if (a) { a.click(); await tick(); r.steps.push(['follow a #mission link in the text', !!$('#s-read') && on('mission')]); }
   } else if (kind === 'unit') {
-    const tiles = [...document.querySelectorAll('.lgrid > .lcard:not(.off)')];
-    r.steps.push(['show lesson tiles', tiles.length > 0]);
-    const bad = tiles.filter(t => { const l = [...t.querySelectorAll('.links a')], h = l.map(x => x.getAttribute('href') || '');
-      return t.matches('a') || t.querySelector('a a') || l.map(x => x.textContent).join() !== 'Reading,Slides,Missions' || !/\.html#read$/.test(h[0]) || !/\.html#mission$/.test(h[2])
-        || !(h[1] || (l[1].getAttribute('aria-disabled') === 'true' && l[1].title === 'Slides unavailable')); });
-    r.steps.push(['give each lesson tile Reading, Slides and Missions', !bad.length]);
-    r.tiles = tiles.map(t => [...t.querySelectorAll('.links a')].map(x => x.getAttribute('href')));
+    const tiles = [...document.querySelectorAll('.lgrid > .ltile')], lessons = tiles.filter(t => !t.classList.contains('planned')), say = [];
+    r.steps.push(['show lesson tiles', lessons.length > 0]);
+    tiles.forEach((t, i) => { const w = 'tile ' + (i + 1), img = t.firstElementChild, l = [...t.querySelectorAll('.links a')], h = l.map(x => x.getAttribute('href') || '');
+      if (t.matches('a') || t.querySelector('a a')) say.push(w + ': a link inside a link');
+      if (!img || !img.matches('img.photo') || img.getAttribute('alt') !== '' || !img.complete || !img.naturalWidth) say.push(w + ': no picture band, or one not loaded or not marked decorative');
+      const no = t.querySelector('.tile .no'), sym = t.querySelector('.tile .sym');
+      if (!no || !no.textContent.trim() || !sym || !/^[A-Z][a-z]{0,2}$/.test(sym.textContent)) say.push(w + ': no badge');
+      if (!t.querySelector('.over') || !t.querySelector('h2')) say.push(w + ': no lesson line or title');
+      if (t.classList.contains('planned')) { if (!t.querySelector('p.soon') || l.length) say.push(w + ': a planned tile needs its note and no links'); return; }
+      if (l.map(x => x.textContent.trim()).join() !== 'Reading,Slides,Missions' || l.some(x => x.querySelectorAll('svg.ic').length !== 1)) say.push(w + ': the footer is not Reading, Slides, Missions, each with its icon');
+      if (!/\.html#read$/.test(h[0] || '') || !/\.html#mission$/.test(h[2] || '') || !(h[1] || (l[1] && l[1].getAttribute('aria-disabled') === 'true' && l[1].title === 'Slides unavailable'))) say.push(w + ': a footer link goes to the wrong place');
+      l.forEach(x => { const q = x.getBoundingClientRect(); if (q.height < 40 || q.width < 40) say.push(w + ': ' + x.textContent.trim() + ' is ' + Math.round(q.width) + ' x ' + Math.round(q.height) + ' px'); }); });
+    /* tiles side by side: the same top, the same bottom, and their footers at the same height */
+    const rows = {}; tiles.forEach(t => { const k = Math.round(t.getBoundingClientRect().top); (rows[k] = rows[k] || []).push(t); });
+    Object.values(rows).forEach(row => { const f = row.map(t => (t.querySelector('.links,p.soon') || t).getBoundingClientRect()), b = row.map(t => t.getBoundingClientRect().bottom);
+      if (Math.max(...f.map(x => x.top)) - Math.min(...f.map(x => x.top)) > 1 || Math.max(...b) - Math.min(...b) > 1 || Math.max(...f.map(x => x.height)) - Math.min(...f.map(x => x.height)) > 1) say.push('the footers of a row of tiles do not line up'); });
+    r.steps.push(['keep the tile rules' + (say.length ? ' (' + [...new Set(say)].slice(0, 6).join('; ') + ')' : ''), !say.length]);
+    r.tiles = lessons.map(t => [...t.querySelectorAll('.links a')].map(x => x.getAttribute('href')));
   } else r.steps.push(['show unit cards', document.querySelectorAll('.lgrid > .lcard').length > 0]);
   return r;
 }
@@ -78,7 +92,10 @@ async function probe(kind) {
       let r;
       try { r = await fr.evaluate(probe, kind); } catch (e) { r = { kind: '?', steps: [['probe', false]] }; errs.push('probe: ' + e.message.slice(0, 160)); }
       await p.waitForTimeout(200);
-      /* from disk, a tile's Reading and Missions open the lesson at that part */
+      /* from disk, the tile rules at the other screen sizes, then a tile's Reading and Missions open the lesson at that part */
+      if (how === 'file' && kind === 'unit') for (const [w, h] of [[768, 1024], [1024, 768], [1920, 950]]) {
+        await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150);
+        const q = await fr.evaluate(probe, kind); q.steps.filter(x => !x[1]).forEach(x => r.steps.push([x[0] + ` at ${w}x${h}`, false])); }
       if (how === 'file' && kind === 'unit' && r.tiles && r.tiles.length && r.tiles[0].length === 3) for (const [i, part] of [[0, 'read'], [2, 'mission']]) {
         await p.goto('file://' + path.join(path.dirname(f), r.tiles[0][i])); await p.waitForTimeout(500);
         r.steps.push([`open ${r.tiles[0][i]} at ${part}`, await p.evaluate(id => { const s = document.querySelector('#s-' + id); return !!(s && s.classList.contains('on')); }, part)]); }

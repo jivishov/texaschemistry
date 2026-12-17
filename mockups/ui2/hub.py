@@ -23,9 +23,9 @@ def main():
     for n, p in units:
         s = (p / 'index.html').read_text(encoding='utf8')
         name = re.search(r'<main class="unitpage">.*?<h1>(.*?)</h1>', s, re.S).group(1)
-        lessons = re.findall(r'<div class="card lcard" data-secs="(\d+)" data-cases="(\d+)">', s)
+        lessons = re.findall(r'<div class="card ltile" data-secs="(\d+)" data-cases="(\d+)">', s)
         assert lessons, f'{p.name}/index.html: no lesson tiles found'
-        titles = re.findall(r'<span class="no">Lesson [\d.]+</span><h2[^>]*>(.*?)</h2>', s)
+        titles = re.findall(r'<h2 id="t-[\d-]+">(.*?)</h2>', s)
         secs, cases = sum(int(a) for a, _ in lessons), sum(int(b) for _, b in lessons)
         cards += f'''    <a class="card lcard" href="{p.name}/index.html">
       <span class="no">Unit {n}</span><h2>{name}</h2><p>{"; ".join(titles)}.</p>
@@ -36,7 +36,7 @@ def main():
       <span class="no">First mock</span><h2>Lesson 7.5 with its case file</h2><p>The hand-built proposal the unit pages grew from. It is the only page here with a case file.</p>
       <span class="cnt"><span>1 lesson</span><span>3 missions</span><span>6 case files</span></span></a>
 '''
-    css = convert.read(HERE / 'ui.css') + '\n' + convert.read(HERE / 'kit.css')
+    css = '\n'.join(convert.read(HERE / f) for f in ('ui.css', 'kit.css', 'index.css'))
     parts = {'TITLE': 'Texas Chemistry in the new lesson UI', 'CSS': css, 'UNITLINE': 'New lesson UI', 'KICK': 'Preview',
              'H1': 'Units in the new lesson UI', 'CARDS': cards,
              'LEAD': f'{plural(len(units), "unit")} built from the staged lesson sources. The text, answers and models are the lessons\' own; the frame, the controls and the task flow are new.'}

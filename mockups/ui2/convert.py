@@ -8,13 +8,14 @@ kit's own code, loaded unchanged and restyled by kit.css. An unknown block in a 
   python3 convert.py --unit 9 --src SRC --kit KIT --data DATA.json --out OUT
     SRC   the unit's source folder (unit.json, common.js, lessons/<NN>/reading.html, lesson.json, sims.js)
     KIT   tools/pages-kit of the branch that holds the kit (kit.py, modules/js/*.js)
-  The unit's own settings are in units/<unit>/: unit.json (where its source is staged, the name of its slip module, and
-  "slides", the slide deck of each lesson that has one), and, if present, unit.css (added after kit.css) and unit.js
-  (added after the lesson's simulations).
+  The unit's own settings are in units/<unit>/: unit.json (where its source is staged, the name of its slip module,
+  "slides", the slide deck of each lesson that has one, and "tiles", each unit-page tile's badge symbol, picture subject
+  and optional photo), tiles/*.svg (the drawn placeholder pictures), and, if present, unit.css (added after kit.css) and
+  unit.js (added after the lesson's simulations).
     DATA  the JSON written by dump.js from the kit-built pages
     OUT   folder for lesson-<U>-<L>.html, index.html and image-manifest.json
 """
-import argparse, html, json, re, sys
+import argparse, base64, hashlib, html, json, re, sys
 from pathlib import Path
 from bs4 import BeautifulSoup, Tag
 
@@ -395,16 +396,76 @@ def deck(cfg, unit, no):
     return (cfg.get('slides') or {}).get(f'{unit}.{no}') or None
 
 
-SLIDES_IC = ('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5h18M4.5 4.5v10h15v-10M12 14.5v4.5M8.5 21l3.5-2 3.5 2"/>'
-             '</svg>')
+# The three parts of a lesson, one icon each, the same on the unit page's tiles and in the lesson's top bar: an open book
+# for the reading, a projector screen for the slides, a flag for the missions. Line icons on a 24 px grid, in the family of
+# the models' Reset icon (adapter.js).
+_ic = lambda d: f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{d}"/></svg>'
+ICON = {'read': _ic('M12 6.6C10 5.1 7.1 4.6 3.5 5v13.2c3.6-.4 6.5.1 8.5 1.6 2-1.5 4.9-2 8.5-1.6V5c-3.6-.4-6.5.1-8.5 1.6zM12 6.6v13.2'),
+        'slides': _ic('M3 4.5h18M4.5 4.5v10h15v-10M12 14.5v4.5M8.5 21l3.5-2 3.5 2'),
+        'missions': _ic('M5.5 21V3.8M5.5 4.5h12l-2.8 4.6 2.8 4.6h-12')}
 
 
 def slides_bar(href):
-    """Slides in the lesson's top bar, next to the Read and Missions tabs: a link out to the deck, or, with no deck, the
-    unavailable state the unit pages of Units 1 to 8 use."""
+    """Slides in the lesson's top bar, next to the Read and Missions tabs: a link out to the deck, or, with no deck, a quiet
+    label marked unavailable, as on the unit page."""
     if href:
-        return f'<a class="slides" href="{esc(href)}" title="This lesson\'s slide deck">{SLIDES_IC}<span>Slides</span></a>'
-    return f'<a class="slides" aria-disabled="true" title="Slides unavailable">{SLIDES_IC}<span>Slides</span></a>'
+        return f'<a class="slides" href="{esc(href)}" title="This lesson\'s slide deck">{ICON["slides"]}<span>Slides</span></a>'
+    return f'<a class="slides" aria-disabled="true" title="Slides unavailable">{ICON["slides"]}<span>Slides</span></a>'
+
+
+TEKS = re.compile(r'C\.\d+\([A-Z]\)')
+
+
+def lesson_codes(L):
+    """The lesson's TEKS codes as its own lesson.json gives them (the missions page's subtitle names them, "TEKS C.13(B)
+    C.13(D)"; failing that, a page description). An empty list when the source names none."""
+    R = json.loads(read(L.dir / 'lesson.json'))
+    for part, key in (('missions', 'small'), ('reading', 'small'), ('reading', 'desc'), ('missions', 'desc')):
+        codes = TEKS.findall((R.get(part) or {}).get(key) or '')
+        if codes:
+            return list(dict.fromkeys(codes))
+    return []
+
+
+MIME = {'.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.avif': 'image/avif'}
+
+
+def picture(unit, key, t):
+    """The picture band of a tile on the unit page, as a data URL (the page stays one file, as the unit pages of Units 1 to
+    8 are). A real image named in the unit's settings, "tiles": {"10.1": {"photo": "tiles/10-1.webp"}} (a path in
+    units/<unit>/), is used when there is one; otherwise the drawn placeholder units/<unit>/tiles/<10-1|case>.svg.
+    Returns (data URL, file, 'photo' or 'placeholder')."""
+    base = HERE / 'units' / unit
+    p, kind = (base / t['photo'], 'photo') if t.get('photo') else (base / 'tiles' / (key.replace('.', '-') + '.svg'), 'placeholder')
+    if not p.exists():
+        raise SystemExit(f'units/{unit}: the {kind} of tile {key} is missing: {p.relative_to(HERE)}')
+    if p.suffix.lower() not in MIME:
+        raise SystemExit(f'units/{unit}: tile {key}: {p.name} is not an image type the page can hold ({", ".join(MIME)})')
+    return f'data:{MIME[p.suffix.lower()]};base64,{base64.b64encode(p.read_bytes()).decode()}', p, kind
+
+
+def tile_slot(unit, key, t, pic):
+    """The manifest entry of a tile's picture band: a declared slot, like the reading opener's, so the imagery track can
+    put a render in its place (by naming it as the tile's "photo") without touching the generator."""
+    url, p, kind = pic
+    rel = lambda q: str(q.relative_to(HERE.parent.parent))
+    return {'id': f'u{unit}{key.split(".")[1]}-tile' if key != 'case' else f'u{unit}-case-tile', 'page': 'index.html', 'slot': 'unit page tile',
+            'kind': 'object', 'subject': t['subject'], 'shot': 'to be written with the scene script', 'must_show': [t['subject']],
+            'must_not_show': ['any text or label', 'answer values'], 'givens': [], 'size': [640, 240], 'budget_kb': 32, 'alt': '',
+            'crop': 'shown 92 px tall across the whole tile, 300 to 360 px wide: about the middle two thirds of the height is seen, '
+                    'and the badge covers the lower left fifth, so the subject sits right of centre',
+            'method': 'path-traced', 'script': None, 'script_sha': None,
+            'file': rel(p) if kind == 'photo' else None, 'file_sha': hashlib.sha256(p.read_bytes()).hexdigest() if kind == 'photo' else None,
+            'placeholder': rel(HERE / 'units' / unit / 'tiles' / (key.replace('.', '-') + '.svg')), 'source': 'generated', 'review': 'pending',
+            'status': 'photo in place' if kind == 'photo' else 'drawn placeholder in place until the render exists'}
+
+
+def tile_head(pic, no, sym, over):
+    """The top of a tile, as on the unit pages of Units 1 to 8: the picture band (decorative, so alt=""), the element-style
+    badge over its lower edge (the lesson's number over its two-letter symbol), then the line with the lesson and its code."""
+    return (f'<img class="photo" src="{pic[0]}" alt="" width="640" height="240" decoding="async">\n'
+            f'      <span class="tile" aria-hidden="true"><span class="no">{no}</span><span class="sym">{esc(sym)}</span></span>\n'
+            f'      <span class="over">{"".join(f"<span>{x}</span>" for x in over)}</span>\n')
 
 
 def page(shell, css, app, kit, src, L, unit_line):
@@ -413,7 +474,7 @@ def page(shell, css, app, kit, src, L, unit_line):
     js = code_parts(kit, src, L)
     rail = ''.join(f'<a href="#{i}" data-sec="{i}">{esc(t)}</a>' for i, t in L.rail)
     parts = {'TITLE': esc(f'Lesson {L.LS["ch"]}'), 'CSS': css, 'CH': esc(L.LS['ch']), 'UNITLINE': esc(unit_line), 'NM': str(len(live['missions']['order'])),
-             'SLIDES': slides_bar(deck(L.cfg, L.unit, L.no)), 'RAIL': rail, 'READ': body, 'KITJS': js.replace('</script', '<\\/script'),
+             'SLIDES': slides_bar(deck(L.cfg, L.unit, L.no)), 'ICREAD': ICON['read'], 'ICMISSION': ICON['missions'], 'RAIL': rail, 'READ': body, 'KITJS': js.replace('</script', '<\\/script'),
              'LIVE': json.dumps(live, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'), 'APP': app}
     out = re.sub(r'@@([A-Z]+)@@', lambda m: parts[m.group(1)], shell)
     return out, live
@@ -473,10 +534,20 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     lessons = [c for c in U['lessons'] if (src / 'lessons' / c / 'reading.html').exists()]
     Ls = {c: Lesson(A.unit, c, src, data, lessons, cfg) for c in lessons}
-    cards, manifest, decks = '', [], []
-    unknown = sorted(set(cfg.get('slides') or {}) - {f'{A.unit}.{c[len(A.unit):]}' for c in lessons})
+    cards, manifest, decks, slots = '', [], [], []
+    keys = {f'{A.unit}.{c[len(A.unit):]}' for c in lessons}
+    unknown = sorted(set(cfg.get('slides') or {}) - keys)
     if unknown:
         raise SystemExit(f'units/{A.unit}/unit.json: slides named for lessons the unit does not have: {", ".join(unknown)}')
+    # each tile's badge symbol and the subject of its picture, from the unit's settings ("tiles"), so they can be changed there
+    tiles = cfg.get('tiles') or {}
+    want = keys | ({'case'} if (U.get('case') or {}).get('case_title') else set())
+    bad = sorted(set(tiles) - want) + [f'{k} (no entry)' for k in sorted(want - set(tiles))]
+    bad += [f'{k} (symbol {tiles[k].get("sym")!r})' for k in sorted(want & set(tiles)) if not re.fullmatch(r'[A-Z][a-z]{0,2}', tiles[k].get('sym') or '')]
+    bad += [f'{k} (no subject)' for k in sorted(want & set(tiles)) if not (tiles[k].get('subject') or '').strip()]
+    if bad:
+        raise SystemExit(f'units/{A.unit}/unit.json: "tiles" needs one entry per lesson and the case file, each with "sym" and "subject": {", ".join(bad)}')
+    index_css = css + '\n' + read(HERE / 'index.css')
     for c in lessons:
         L = Ls[c]
         L.all = Ls
@@ -485,17 +556,21 @@ def main():
         (out / L.page).write_text(text, encoding='utf8')
         n = L.counts
         sims = sorted(set(L.sims + L.msims))
-        # a lesson's tile, as on the unit pages of Units 1 to 8: its title and question, then three links, Reading, Slides
-        # and Missions. The tile is not a link itself, so no link sits inside another. data-secs and data-cases are for
-        # the hub (hub.py), which counts a unit's sections and mission cases from them.
-        href, tid = deck(cfg, A.unit, L.no), f't-{A.unit}-{L.no}'
-        slides = f'<a href="{esc(href)}">Slides</a>' if href else '<a aria-disabled="true" title="Slides unavailable">Slides</a>'
+        # a lesson's tile, as on the unit pages of Units 1 to 8: picture band, badge, the lesson and its TEKS code, title and
+        # question, then the footer: Reading, Slides and Missions, one row across the bottom of the tile. The tile is not a
+        # link itself, so no link sits inside another. data-secs and data-cases are for the hub (hub.py), which counts a
+        # unit's sections and mission cases from them.
+        key = f'{A.unit}.{L.no}'
+        href, tid, t, pic, codes = deck(cfg, A.unit, L.no), f't-{A.unit}-{L.no}', tiles[key], picture(A.unit, key, tiles[key]), lesson_codes(L)
+        slides = (f'<a class="go-slides" href="{esc(href)}">{ICON["slides"]}<span>Slides</span></a>' if href
+                  else f'<a class="go-slides" aria-disabled="true" title="Slides unavailable">{ICON["slides"]}<span>Slides</span></a>')
         if href:
             decks.append(href)
-        cards += f'''    <div class="card lcard" data-secs="{n['sections']}" data-cases="{L.ncases}">
-      <span class="no">Lesson {A.unit}.{L.no}</span><h2 id="{tid}">{L.h1}</h2><p>{esc(L.dq)}</p>
-      <span class="links" role="group" aria-labelledby="{tid}"><a href="{L.page}#read">Reading</a>{slides}<a href="{L.page}#mission">Missions</a></span></div>
+        cards += f'''    <div class="card ltile" data-secs="{n['sections']}" data-cases="{L.ncases}">
+      {tile_head(pic, key, t['sym'], [f'Lesson {key}'] + ([' · '.join(codes)] if codes else []))}      <h2 id="{tid}">{L.h1}</h2><p class="q">{esc(L.dq)}</p>
+      <span class="links" role="group" aria-labelledby="{tid}"><a class="go-read" href="{L.page}#read">{ICON["read"]}<span>Reading</span></a>{slides}<a class="go-miss" href="{L.page}#mission">{ICON["missions"]}<span>Missions</span></a></span></div>
 '''
+        slots.append(tile_slot(A.unit, key, t, pic))
         manifest.append({'id': f'u{A.unit}{L.no}-opener', 'page': L.page, 'slot': 'reading opener', 'kind': 'object', 'subject': L.illo['alt'].replace('Illustration: ', ''),
                          'shot': 'to be written with the scene script', 'must_show': [L.illo['caption']], 'must_not_show': ['answer values', 'any text not given in the lesson'],
                          'givens': [], 'size': [1520, 760], 'budget_kb': 90, 'alt': L.illo['alt'].replace('Illustration: ', ''), 'method': 'path-traced', 'script': None, 'script_sha': None,
@@ -504,19 +579,23 @@ def main():
         print(f'lesson {A.unit}.{L.no}: {n["sections"]} sections, {words} words, {n["worked examples"]} worked examples, {n["checks"]} checks, models {", ".join(sims)}, '
               f'{L.ncases} mission cases, {len(text) // 1024} KB')
     case = U.get('case') or {}
-    if case.get('case_title'):
-        cards += f'''    <div class="card lcard off"><span class="no">Case file</span><h2>{esc(case['case_title'])}</h2><p>{esc(case.get('case_q', ''))}</p>
+    if case.get('case_title'):     # planned, as Unit 8 shows a part not ready yet; the source names no TEKS code for it
+        pic = picture(A.unit, 'case', tiles['case'])
+        cards += f'''    <div class="card ltile planned">
+      {tile_head(pic, 'Case', tiles['case']['sym'], ['Case file'])}      <h2>{esc(case['case_title'])}</h2><p class="q">{esc(case.get('case_q', ''))}</p>
       <p class="soon">Not staged yet. Planned for the unit's second phase.</p></div>
 '''
+        slots.append(tile_slot(A.unit, 'case', tiles['case'], pic))
     for h in decks:     # a deck given as a path should be there once the pages are published; a missing one is reported
         if not re.match(r'^[a-z]+:|^/', h) and not (out / h.split('#')[0]).exists():
             print(f'note: the slide deck {h} is not next to the pages in {out}; the Slides link will not open until it is')
     name = U['small'].split(' · ', 1)[-1]
-    parts = {'TITLE': esc(U['small']), 'CSS': css, 'UNITLINE': esc(U['small']), 'KICK': f'Unit {A.unit}', 'H1': esc(name),
+    parts = {'TITLE': esc(U['small']), 'CSS': index_css, 'UNITLINE': esc(U['small']), 'KICK': f'Unit {A.unit}', 'H1': esc(name),
              'LEAD': f'{plural(len(lessons), "lesson")}. Each one has a reading with models and worked examples, then missions with one case and one task on screen at a time.', 'CARDS': cards}
     (out / 'index.html').write_text(re.sub(r'@@([A-Z0-9]+)@@', lambda m: parts[m.group(1)], INDEX), encoding='utf8')
-    (out / 'image-manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + '\n', encoding='utf8')
-    print(f'wrote {len(lessons)} lesson pages, index.html and image-manifest.json to {out}')
+    (out / 'image-manifest.json').write_text(json.dumps(manifest + slots, ensure_ascii=False, indent=1) + '\n', encoding='utf8')
+    print(f'wrote {len(lessons)} lesson pages, index.html and image-manifest.json to {out}; tile pictures: '
+          + ', '.join(f"{x['id']} {'photo' if x['file'] else 'placeholder'}" for x in slots))
 
 
 if __name__ == '__main__':

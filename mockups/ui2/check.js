@@ -3,7 +3,7 @@
    then a value no path explains) and the message on screen is compared with the lesson's text; then it is answered right.
    Every control of every simulation is pressed; after each press its icon buttons (Play, Pause, Reset) must show the icon
    of the model's own word, with that word as name and tooltip, at 40 px or more, and every button must have a name. The
-   top bar must have the Read and Missions tabs and Slides. Width overflow and small tap targets are measured on every screen.
+   top bar must have the Read and Missions tabs and Slides, each with its icon. Width overflow and small tap targets are measured on every screen.
    Loading in a srcdoc or sandboxed frame is checked by frames.js.
      node check.js PAGE.html [WIDTH HEIGHT]      exit code 1 on any failure */
 const { chromium } = require('playwright');
@@ -103,6 +103,8 @@ function driver() {
     bar() { const t = $$('.bar .tabs [role=tab]').map(b => b.dataset.go).join(' '), s = $('.bar .slides');
       if (t !== 'read mission') fail('top bar', 'the tabs are ' + t);
       if (!s) fail('top bar', 'no Slides link'); else if (!s.getAttribute('href') && !(s.getAttribute('aria-disabled') === 'true' && s.title === 'Slides unavailable')) fail('top bar', 'Slides has no deck and is not marked unavailable');
+      /* each with its icon, the same three as on the unit page's tiles */
+      [...$$('.bar .tabs [role=tab]'), s].filter(Boolean).forEach(e => { if ($$('svg.ic', e).length !== 1) fail('top bar', '"' + plain(e.textContent) + '" has no icon'); });
       return s ? (s.getAttribute('href') || 'unavailable') : 'none'; },
     state() { return { tabM: shown($('#tabM')), overflow: document.documentElement.scrollWidth - innerWidth, fails: fails.splice(0), n }; },
   };
