@@ -20,7 +20,7 @@ const NB=' ';
 const slip=(ans,tol,s)=>`<span class="sslip" hidden data-ans="${ans}" data-tol="${tol}" data-slips="${s}"></span>`;
 const SAFE='Nothing in the laboratory is tasted. In this course, a concentrated acid is diluted only on paper and in the dilution-bench simulation.';
 
-window.MISSIONS={order:['make','molar','dil'],noCaseTab:true,
+window.MISSIONS={order:['make','molar','dil'],
 make:{title:'Make the standard',sub:'Six solutions prepared on the bench to a target',intro:'Six solutions to prepare. For each, work out the number, then decide how the solution is made or what went wrong. Molar masses are the course’s. '+SAFE,
  pickLabel:'Choose',pickTeks:'C.11(E) 1(D)',
  next:'Next: Molarity',

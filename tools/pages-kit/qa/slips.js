@@ -35,12 +35,12 @@ const ROOT = path.resolve(__dirname, '..', '..', '..');
       res = await p.evaluate(() => {
         const out = [], S = (U2.soln && U2.soln.SLIP) || {};
         const W = window.MISSIONS;
-        for (const t of W.order) for (const c of W[t].cases) {
-          if (!c.num) continue;
-          const d = document.createElement('div'); d.innerHTML = c.num.p; const sl = d.querySelector('.sslip');
+        /* a case file has custom tabs (no cases) and cases with several number tasks (num as an array) */
+        for (const t of W.order) for (const c of (W[t].cases || [])) for (const n of [].concat(c.num || [])) {
+          const d = document.createElement('div'); d.innerHTML = n.p; const sl = d.querySelector('.sslip');
           if (!sl) continue;
           for (const s of sl.dataset.slips.split('|')) { const [v, k] = s.split(':'); if (!S[k]) out.push(`${c.id}: slip kind "${k}" is not in U2.soln.SLIP`);
-            if (Math.abs(+v - c.num.ans) <= c.num.tol) out.push(`${c.id}: slip value ${v} is inside the answer's tolerance`); }
+            if (Math.abs(+v - n.ans) <= n.tol) out.push(`${c.id}: slip value ${v} is inside the answer's tolerance`); }
         }
         return out;
       });

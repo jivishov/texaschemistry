@@ -18,7 +18,7 @@ const ionPic=(sym,r,col,aria)=>`<svg class="u81pic" viewBox="0 0 320 120" role="
 const WHERE=[['w','Well in water',''],['h','Well in a nonpolar solvent such as hexane',''],['n','Well in neither: it barely dissolves','']];
 const END=[['o','The O end (δ−)',''],['h','An H end (δ+)','']];
 
-window.MISSIONS={order:['parts','sort','ions'],noCaseTab:true,
+window.MISSIONS={order:['parts','sort','ions'],
 parts:{title:'Parts of a solution',sub:'Solute, solvent and the mass of the whole',intro:'Six everyday solutions. In each, find the solvent, the substance the others dissolve in, and the solutes dissolved in it. When a solute dissolves, its mass still counts: the masses of the parts add.',
  pickLabel:'Name the solvent',pickTeks:'C.11(A)',pickQ:'Which is the solvent?',
  next:'Next: Sort the substances',

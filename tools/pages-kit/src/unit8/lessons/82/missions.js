@@ -12,7 +12,7 @@ const NB=' ';
 const slip=(ans,tol,s)=>`<span class="sslip" hidden data-ans="${ans}" data-tol="${tol}" data-slips="${s}"></span>`;
 const ACID='Even dilute acids irritate the eyes and skin: wear goggles and gloves. The teacher prepares every acid solution, and only the teacher tests hydrochloric acid.';
 
-window.MISSIONS={order:['meter','count','strong'],noCaseTab:true,
+window.MISSIONS={order:['meter','count','strong'],
 meter:{title:'Read the meter',sub:'Readings, units and what carries the current',intro:'Six samples. Three are tested on the bench with a low-voltage conductivity meter, and the hydrochloric acid in a teacher demonstration; the river value comes from a USGS station, and the seawater value is computed. All readings are at 25 °C. Put each reading in the unit asked, decide what the reading shows, then explain it with particles. 1 mS/cm = 1,000 µS/cm.',
  pickLabel:'Classify',pickTeks:'C.11(B)',pickQ:'What does the reading show about the sample?',
  next:'Next: Count the ions',

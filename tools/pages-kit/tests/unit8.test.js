@@ -450,14 +450,32 @@ test('the case file: scale at the desalination plant', () => {
   printed(most(0.48).g, 3.84, 'at 48%');
   printed(most(0.74).g, 7.69, 'at 74%');
   slips(2.00, [[M('Ca') * mm('CaSO4'), 'excess']]);
-  // File 5: cooling the feed tank
-  printed(U8.gypsum(10), 2.07, 'gypsum limit at 10 °C');
-  printed(U8.gypsum(25), 2.10, 'at 25 °C');
-  printed(U8.gypsum(39), 2.06, 'at 39 °C');
-  const gain = U8.gypsum(26) - U8.gypsum(39);
-  printed(gain, 0.03, 'gain from cooling');
-  assert.ok(gain / U8.gypsum(39) < 0.02);
-  printed(most(0.48).g - U8.gypsum(26), 1.75, '48% brine over the 26 °C limit');
+  // Hem's limits are for water far less salty than the brine, so the page compares, and never says the 35% brine is supersaturated
+  assert.equal(Math.round((b.Na + b.Cl) / 100) * 100, 9500);
+  assert.ok(b.Na + b.Cl > 3 * U8.CASE.hemNaCl);
+  // File 2's chart: the 48% run's feed and brine
+  const r48 = U8.CASE.run48;
+  printed(r48.brine.TDS / r48.brine.EC, 0.658, 'pilot brine, TDS per µS/cm');
+  printed(r48.feed.TDS / r48.feed.EC, 0.653, 'pilot feed, TDS per µS/cm');
+  // File 3's table: the model from the July sample against the 2010 averages, % high
+  const hi = k => (f[k] * S.cf(0.80) - b[k]) / (f[k] * S.cf(0.80)) * 100;
+  printed(hi('SO4'), 12, 'sulfate, model high by');
+  printed(hi('Cl'), 24, 'chloride, model high by');
+  // File 5: cooling the feed tank. The table prints gypsum to 3 decimals and KNO3 to 1; the answers use the printed values
+  printed(U8.gypsum(10), 2.072, 'gypsum limit at 10 °C');
+  printed(U8.gypsum(25), 2.098, 'at 25 °C');
+  printed(U8.gypsum(26), 2.097, 'at 26 °C');
+  printed(U8.gypsum(39), 2.062, 'at 39 °C');
+  const gRise = (2.097 - 2.062) / 2.062 * 100;
+  printed(gRise, 1.7, 'gypsum limit rises on cooling, %');
+  assert.ok(gRise < 2);
+  slips(gRise, [[2.097 - 2.062, 'pct']], {tol: 0.05});
+  for (const v of [1.7, 1.69, 1.70]) assert.ok(S.judge(v, gRise, {tol: 0.05}).ok, `accepts ${v}`);
+  printed(S.at(U8.CURVES.KNO3, 26), 40.1, 'KNO3 at 26 °C');
+  printed(S.at(U8.CURVES.KNO3, 39), 61.2, 'KNO3 at 39 °C');
+  const kFall = (61.2 - 40.1) / 61.2 * 100;
+  printed(kFall, 34.5, 'KNO3 falls on cooling, %');
+  slips(kFall, [[61.2 - 40.1, 'pct'], [(61.2 - 40.1) / 40.1 * 100, 'base']], {dp: 1});
   assert.ok(U8.logKanh(80) < U8.logKanh(25));  // anhydrite is less soluble when hot
   // File 6: checking a brine sample
   const s = U8.CASE.sample;
@@ -465,6 +483,10 @@ test('the case file: scale at the desalination plant', () => {
   printed(M1, 0.02773, 'brine Ca, M');
   printed(S.MtoMgL(M1, 'Ca'), 1111, 'brine Ca, mg/L');
   slips(0.02773, [[s.M2 * s.V1 / s.V2, 'inverse'], [s.M2 * (s.V2 - s.V1) / s.V1, 'added']]);
+  // each answer as the page prints it is accepted (item 82)
+  for (const [v, ans] of [[0.172, M('Cl')], [0.148, M('Na')], [0.0180, M('Ca')], [0.621, A], [34100, U8.CASE.setPoint * A], [1.14, b.SiO2 / b.TDS * 100],
+    [5.00, S.cf(0.80)], [735, f.Ca * S.cf(0.80)], [1111, ca2], [2.00, most(0).g], [3.07, most(0.35).g], [3.84, most(0.48).g], [0.02773, M1], [1111, S.MtoMgL(M1, 'Ca')]])
+    assert.ok(S.judge(v, ans, {tol: S.tol(ans)}).ok, `${v} is accepted for ${ans}`);
   // the recommendation
   printed(S.overall(0.80, 0.35) * 100, 87, 'overall recovery, %');
   printed(U8.CASE.plant.brineMgd * 0.35, 1.2, 'brine turned into fresh water, Mgal/d');

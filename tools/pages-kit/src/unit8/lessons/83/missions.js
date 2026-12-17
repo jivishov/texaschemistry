@@ -23,7 +23,7 @@ const HAND='The pouch stays sealed: it is never opened, cut or tasted. Only the 
 const P0=U2.pondModel(0),P1=U2.pondModel(1),dawn=Number(r1(P0.dawn2.C)),aft=Number(r1(P0.aft2.C)),swing=Number(r1(aft-dawn));
 const o31=Number(U2.chem.round(U8.o2(31),2)),o26=Number(U2.chem.round(U8.o2(26),2));
 
-window.MISSIONS={order:['curves','sat','pond'],noCaseTab:true,
+window.MISSIONS={order:['curves','sat','pond'],
 curves:{title:'Reading the curves',sub:'Solubilities, temperatures and trends from the curve tool',intro:'Six readings from the curve tool, which draws each salt’s solubility in grams per 100 g of water. Set the salt and temperature in the tool, read the curve, then decide what the reading shows. A reading within ±2 g per 100 g of water is accepted; a temperature within the tolerance the task states.',
  pickLabel:'Compare',pickTeks:'C.11(C)',pickQ:'What does the curve show?',
  next:'Next: Saturated or not',

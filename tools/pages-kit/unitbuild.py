@@ -7,6 +7,8 @@ Layout of a unit source folder (tools/pages-kit/src/unitN/):
   lessons/<NN>/lesson.json  {"reading": {title, desc, css, js}, "missions": {title, desc, small, css, js}}
   lessons/<NN>/reading.html the reading body: everything inside <main id="book" class="book">
   lessons/<NN>/<files>      the lesson's own parts: item bank, simulations, reading setup, missions data, CSS additions
+  casefile/casefile.json    optional: {"title", "desc", "small", "css", "js"}, built as unit<N>/casefile.html. In its recipe
+                            "lessons/<NN>/<file>" names a lesson's file (to reuse its models); other names are as below.
 
 In a recipe (css, js lists) a bare name is a kit module (modules/), "unit:<file>" is a unit file and any other "<file>"
 is a lesson file. "missions" is the missions controller, filled with unit.json's case strings.
@@ -30,6 +32,8 @@ def _part(ref, unit_dir, lesson_dir, case):
         return kit.mod_text(ref)
     if ref.startswith('unit:'):
         return kit.read(unit_dir / ref[5:])
+    if ref.startswith('lessons/'):
+        return kit.read(unit_dir / ref)
     return kit.read(lesson_dir / ref)
 
 
@@ -55,6 +59,13 @@ def pages_of(src):
             small = r.get('small', u['small'])
             yield (f'unit{n}/{kind}-{lesson}.html',
                    kit.assemble(kind, r['title'], r['desc'], small, n, code, css, js, body))
+    cd = src / 'casefile'
+    if (cd / 'casefile.json').exists():
+        r = _load(cd / 'casefile.json')
+        css = [_part(x, src, cd, u.get('case')) for x in r['css']]
+        js = [_part(x, src, cd, u.get('case')) for x in r['js']]
+        yield (f'unit{n}/casefile.html',
+               kit.assemble('casefile', r['title'], r['desc'], r['small'], n, f'case{n}', css, js))
 
 
 def build(unit, out=None):
