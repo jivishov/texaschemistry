@@ -1,9 +1,11 @@
 turn: teacher
 step: 00
-waiting_for: the teacher's confirmation of `plan/6-5.md` revision 1 and its judgment calls 1 to 19 (remarks fold into revision 2).
+waiting_for: the teacher's confirmation of `plan/6-5.md` revision 2 and its judgment calls 1 to 25 (remarks fold into revision 3).
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-17, session 01QHCxij, plan sent:** `lessons/6-5.md` and `plan/6-5.md` revision 1 are written and sent (26 slides, 11 checks: u65-s1 to s8, r4, r6, r10; five animations: sandwich, flasks, batches, limitBars, stoichMap; 19 judgment calls). To continue: on "confirm", write brief 01 (`workshop/briefs/01-deck-6-5.md`) from the plan's sections 3, 4, 5, 9, 10 and 11 and the template, then spawn the implementer in session (Opus 5.5, extra-high effort) with the brief text and the file paths. On remarks: fold them in as revision 2 and send the plan again.
+**Current, 2026-12-17, session 01QHCxij, revision 2 sent:** the teacher asked for a critical fidelity review ("Critically review the plan for fidelity and refine where needed."). The orchestrator and an independent read-only reviewer each checked revision 1 against the reading, bank, blueprint and RULES; 27 verified changes and calls 20 to 25 are in revision 2 (plan section 6, "Revision 2"); `lessons/6-5.md` is synced (slide references, the blueprint's model-caption note, the safety line, the fuel cell's badge). Same continuation as below: on "confirm", brief 01.
+
+**Before, plan sent:** `lessons/6-5.md` and `plan/6-5.md` revision 1 are written and sent (26 slides, 11 checks: u65-s1 to s8, r4, r6, r10; five animations: sandwich, flasks, batches, limitBars, stoichMap; 19 judgment calls). To continue: on "confirm", write brief 01 (`workshop/briefs/01-deck-6-5.md`) from the plan's sections 3, 4, 5, 9, 10 and 11 and the template, then spawn the implementer in session (Opus 5.5, extra-high effort) with the brief text and the file paths. On remarks: fold them in as revision 2 and send the plan again.
 
 **Before, setup:** workshop unit 6, lesson 6.5 (in-session, lean; base `main` 804b004; branch `claude/gifted-clarke-5610fz`, ASSIGNMENT judgment call 1). ASSIGNMENT.md written, the 6.4 workshop's briefs, reports, reviews and plan removed (history at 804b004), the eleven registered decks rebuild byte-identical. The rejected deck `unit6/slides-6-5.html` (md5 eb61aa8670d2cdc00c5125a96c9afb43, 938,207 bytes) is never opened; the build step moves it to `unit6/old-slides/`.
 
