@@ -143,7 +143,8 @@ def audit(unit, no, src, D, page_path, show):
             continue
         R['numbers'] += 1
         if f.name == 'select':
-            want = [[o['value'], squash(o.get_text(''))] for o in f.select('option') if o.get('value')]
+            val = lambda o: o.get('value', re.sub(r'\s+', ' ', o.get_text('').replace('\xa0', ' ')).strip())     # no value attribute: the value is the text, as in HTML
+            want = [[val(o), squash(o.get_text(''))] for o in f.select('option') if val(o)]
             got = [[v, squash(text_of(t))] for v, t in w.get('opts', [])]
             if want != got:
                 bad(f'worked example {wid}: the choices differ\n      source {want}\n      page   {got}')
@@ -165,6 +166,17 @@ def audit(unit, no, src, D, page_path, show):
     page_sims = sorted(d['data-sim'] for d in hay.soup.select('article [data-sim], main [data-sim]'))
     if src_sims != page_sims:
         bad(f'models differ: source {src_sims} page {page_sims}')
+
+    # ---- symbols drawn on the page from an empty element (Unit 11's nuclide notation, data-iso): no text to compare ----
+    want = Counter(t['data-iso'] for t in soup.select('[data-iso]'))
+    if want:
+        got = Counter(t['data-iso'] for t in hay.soup.select('[data-iso]'))
+        for s in [t['data-simple'] for t in hay.soup.select('[data-simple]')] + [s for s in strings(L) if 'data-iso' in s]:
+            got.update(t['data-iso'] for t in BeautifulSoup(s, 'html.parser').select('[data-iso]'))
+        R['symbols'] = sum(want.values())
+        for k in sorted(want):
+            if got[k] < want[k]:
+                bad(f'nuclide symbol {k}: in the source {want[k]} times, on the page {got[k]}')
 
     # ---- text of the reading ----
     for sel in IGNORE:
@@ -219,7 +231,8 @@ def audit(unit, no, src, D, page_path, show):
                 R['source'].append(f'{who}: the slip marker says answer {at.get("data-ans")} ± {at.get("data-tol")}, the task says {n["ans"]} ± {n["tol"]}')
 
     print(f'lesson {unit}.{no}: {R["blocks"]} text blocks, {len(R["moved"])} moved, {len(R["missing"])} MISSING; '
-          f'{R["numbers"]} answer sets and {R["keys"]} mission keys compared' + (f'; {len(R["source"])} source inconsistencies' if R['source'] else ''))
+          f'{R["numbers"]} answer sets and {R["keys"]} mission keys compared' + (f'; {R["symbols"]} symbols compared' if R.get('symbols') else '')
+          + (f'; {len(R["source"])} source inconsistencies' if R['source'] else ''))
     for x in R['missing']:
         print('   MISSING ' + x)
     for x in R['source']:
