@@ -111,8 +111,11 @@ function driver() {
         if (t.innerText === before) fail(where, 'a stray answer got no message: ' + plain(t.innerText).slice(0, 60)); else out.strays++; }
       const tasks = own && Array.isArray(own.tasks) ? own.tasks : null;
       /* the activity's j-th answer box is its j-th task (one box per task, in the order of its tasks) */
-      if (tasks) { for (let j = 0; j < tasks.length; j++) { const i = $$('input[type=number], input[type=text], input:not([type])', host).filter(x => x.offsetParent)[j]; if (!i) { fail(where, 'no answer box for task ' + (j + 1)); break; } const b = checkOf(i); if (!b) break;
-          i.value = String(+tasks[j].ans.toPrecision(6)); i.dispatchEvent(new Event('input', { bubbles: true })); b.click(); await tick(); out.answered++; }
+      /* Unit 7 shows the next task once the one before is solved (units/7/unit.css): a task its known answer does not solve
+         (the model must be set first) ends the run; a box missing after every earlier task was solved is a failure */
+      const ndone = () => ((U2.store.get('cdone', {}) || {})[k]) || 0;
+      if (tasks) { for (let j = 0; j < tasks.length; j++) { const i = $$('input[type=number], input[type=text], input:not([type])', host).filter(x => x.offsetParent)[j]; if (!i) { if (ndone() >= j) fail(where, 'no answer box for task ' + (j + 1)); break; } const b = checkOf(i); if (!b) break;
+          const n0 = ndone(); i.value = String(+tasks[j].ans.toPrecision(6)); i.dispatchEvent(new Event('input', { bubbles: true })); b.click(); await tick(); out.answered++; if (ndone() <= n0) break; }
         await tick(); const n = ((U2.store.get('cdone', {}) || {})[k]) || 0;
         /* some activities accept an answer only after the model was set or read (7.3's syringe, 7.4's bath, 7.6's tube):
            their known answers alone do not solve them here. Solving is reported; that the same input gets the same

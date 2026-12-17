@@ -190,3 +190,41 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
   reading's ideal-gas calculator opens on the launch values (1767 L, 74.74 mol: launch tasks 1 and 2), and the reading's
   balloon model, not locked as the mission's is, shows the volume factor and the width at 15 km (tasks 3 and 4).
 - Decided in the teacher's place: activities with a list of tasks show one task at a time by a style rule only.
+
+## B2. Unit 7 in preview: six lessons, case file, unit page
+
+- `mockups/unit7/`, built by `build.sh 7` from the published pages at HEAD: lesson pages 1,025,234 to 1,075,717 bytes
+  (7.1 1,025,234; 7.2 1,038,681; 7.3 1,033,700; 7.4 1,034,352; 7.5 1,075,717; 7.6 1,054,242), case file 1,028,327, unit
+  page 328,788, image manifest 16,993. In the repository: 7,636,034 bytes.
+- Audit, every page against its published page: 0 missing. 7.1 481 text blocks, 7.2 531, 7.3 454, 7.4 413, 7.5 527,
+  7.6 426, case file 190. 14 or 15 code files per lesson word for word, each activity's code by hash (7.1 `0d9a37ef8c82`,
+  7.2 `1d0cc9e53ab2`, 7.3 `64004bebeb56`, 7.4 `ac02bfb1110f`, 7.5 `adfb57394999`, 7.6 `8e2669c53148`); the case file 12
+  code files (`common.js` `5f4eccb8e258`). Drawings as written: 14.
+- Source notes (no change): in 7.6 five slip markers (cases m-1, m-2, a-1, a-2, a-3) carry their answer rounded to six
+  digits, the task the full value. Same on the published page; the difference is far inside the tolerance.
+- Comparison with the published pages: 0 differences on all 7 pages. 282 worked-example inputs, 210 check options, 337
+  number-task inputs, 163 pick and 147 Decide options, 6 drawings in case evidence, 9 activities over 170 steps.
+- `check.js`, 9 runs per page (6 sizes light, 768, 1366 and 2560 dark): 63 of 63 pass. No overflow, no tap target under
+  40 px. Frames: 8 of 8 pages load without a script error in all three ways. Saved work: 8 of 8 on each lesson, 5 of 5 on
+  the case file.
+- Changed in `check.js` (it asserts less, said here): Unit 7's task lists now show the next task only once the one before
+  is solved, so a task that waits for a model reading (7.3's syringe, 7.4's bath, 7.6's tube) hides the tasks after it. A
+  known answer that does not solve its task now ends that activity's run; the tasks after it are no longer entered by
+  `check.js`. A missing box after every earlier task was solved still fails. `compare.js` still drives every activity
+  with its model's buttons, old against new.
+- Not covered by `check.js`: the case file's two activities show no answer box to it (0 entered); `compare.js` drives them
+  over 80 steps with 0 differences.
+- Canvas labels under 11 px: 7.5 `stoichSim` 9.8 px and `vdwSim` 9.1 px, 7.6 `airSim` 9.8 px and `mixBox` 9.8 px, all
+  subscript digits, each the same size as on the published page. Every other label 11 px or more.
+- Screenshots read (168, `shots.js`): every reading section and mission of 7.1 to 7.6 at 1024 x 768 light and dark, the case
+  file's three parts light and dark, the unit page at 768 and 1366 light and dark. Activities draw and fit; the one-task
+  rule reads well. Found: in 7.3 and 7.4 the reading's two tables side by side on the published page stack in the new
+  reading column (both whole, nothing cut; not a defect, left as is). No display defect found.
+- Hub: Unit 7 added (`hub.py`); its card counts the case file. Lead names the sources by unit.
+- Answers shown by models (D5): `units/7/answers-shown.md`, all six lessons. 21 matches: 15 give-aways, 1 read off by
+  design, 5 coincidences. Two give-aways are in the activities themselves: 7.3's and 7.4's own tables work out P × V and V/T
+  as each reading is recorded. The other 13: a reading model shows what a mission hides or asks for (7.2 barometer, gauge
+  and can; 7.3 chip bag; 7.5 calculator and balloon; 7.6 tube). Nothing changed.
+- Decided in the teacher's place: one task at a time in Unit 7's task-list activities (style only, from B1); 7.3 and 7.4
+  tables stack.
+- Not verified: real devices, Safari, Firefox, printing, touch and drag.

@@ -67,7 +67,9 @@ measures width overflow and tap targets on every screen. It checks that Play, Pa
 own word, with that word as their name and tooltip, at 40 px or more, and that every other button of a model has a name.
 It checks the top bar: the Read and Missions tabs, and Slides, each with its icon. An activity must draw, its model
 controls respond, a stray answer in each answer box must get a message, and where its own code names its answers they are
-entered (a solved activity must mark its mission done). Models in a case's evidence are pressed too, whether the page
+entered in order (a solved activity must mark its mission done). A task its known answer does not solve, because the
+model must be set or read first, ends that run; the tasks after it are not entered. A box missing after every earlier
+task was solved is a failure. Models in a case's evidence are pressed too, whether the page
 mounts them or the lesson's own code does. A model with no control at all is reported as static. A checkbox inside its
 label is measured by its label. Exit code 1 on any failure.
 
