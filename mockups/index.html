@@ -745,21 +745,27 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .fin p.finnote{margin:12px auto 0;max-width:52ch;color:var(--ink);font-weight:600}
 .nextline .kick{margin-right:6px}
 
-/* ---------- the lesson's top bar: Slides beside the Read and Missions tabs ---------- */
-/* a link out to the lesson's deck, as tall as the tabs; with no deck it shows the unavailable state of the unit pages */
+/* ---------- the lesson's top bar: the Read and Missions tabs, and Slides beside them ---------- */
+/* each with its icon, the same three as on the unit page's tiles. Slides links out to the lesson's deck, as tall as the
+   tabs; with no deck it is a quiet label (no frame, muted) with the tooltip "Slides unavailable" */
+.tabs svg.ic,.slides svg.ic{width:16px;height:16px;stroke-width:2}
 .slides{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);
   font:600 14px var(--display);color:var(--ink);text-decoration:none;white-space:nowrap;flex:none}
-.slides svg.ic{width:17px;height:17px;stroke-width:2}
 .slides[href]:hover{border-color:var(--accent);color:var(--accent)}
-.slides:not([href]){color:var(--muted);border-style:dashed;cursor:not-allowed;opacity:.7}
+.slides[href]:active{background:var(--accent-soft)}
+.slides:not([href]){color:var(--muted);background:none;border-color:transparent;cursor:default}
+.slides:not([href]) svg.ic{opacity:.75}
 @media (pointer:coarse){.slides{min-height:50px}}
 @media (min-width:1900px){.slides{font-size:15.5px;min-height:50px;padding:0 20px}}
+@media (max-width:940px){.tabs button,.slides{padding:0 12px;gap:6px}}
 
-/* ---------- unit page ---------- */
+/* The unit pages and the hub, a page of tiles: added after ui.css and kit.css on those pages only, never on a lesson page. */
 .unitpage{max-width:1040px;margin:0 auto;padding:36px 22px 80px}
 .unitpage h1{font-size:clamp(34px,5vw,50px);margin:6px 0 10px}
 .unitpage .lead{font-size:19px;max-width:44em;color:var(--muted)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:26px}
+
+/* ---------- the hub's unit cards: one destination each, so the whole card is the link ---------- */
 .lcard{display:flex;flex-direction:column;gap:8px;padding:18px 20px;color:inherit}
 a.lcard{text-decoration:none;transition:transform .12s,box-shadow .12s}
 a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
@@ -767,17 +773,52 @@ a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
 .lcard h2{font-size:21px}
 .lcard p{margin:0;font:500 14.5px/1.45 var(--display);color:var(--muted)}
 .lcard .cnt{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 13.5px var(--display);color:var(--muted);margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
-.lcard.off{opacity:.7;border-style:dashed;box-shadow:none}
-/* a lesson's three ways in, as on the unit pages of Units 1 to 8: Reading (the main one), Slides, Missions */
-.lcard .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px}
-.lcard .links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);
-  color:var(--accent);font:700 14.5px var(--display);text-decoration:none}
-.lcard .links a:first-child{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.lcard .links a[href]:hover{border-color:var(--accent)}
-.lcard .links a[href]:first-child:hover{filter:brightness(1.08)}
-.lcard .links a:not([href]){color:var(--muted);border-style:dashed;cursor:not-allowed;opacity:.7}
-.lcard p.soon{margin-top:auto;padding-top:10px;font-size:13.5px}
-@media (pointer:coarse){.lcard .links a{min-height:44px}}
+
+/* ---------- a lesson's tile, composed as on the unit pages of Units 1 to 8 ---------- */
+/* the picture band across the top (a photo, or a drawn placeholder until the photo exists), the element-style badge over
+   its lower edge, the lesson and its TEKS code, the title, the lesson's question, then the footer */
+.ltile{display:flex;flex-direction:column;padding:0 20px;overflow:hidden;color:var(--ink)}
+.ltile .photo{display:block;width:calc(100% + 40px);max-width:none;height:92px;margin:0 -20px;object-fit:cover;background:var(--sunk)}
+.ltile .tile{position:relative;width:62px;height:70px;margin-top:-38px;display:grid;align-content:center;justify-items:center;gap:2px;flex:none;
+  border:1.5px solid var(--accent);border-radius:9px;background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 3px var(--surface)}
+.ltile .tile .no{font:600 12px var(--mono);letter-spacing:.06em}
+.ltile .tile .sym{font:700 27px/1 var(--display)}
+.ltile .over{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:14px 0 6px;font:500 12.5px var(--mono);color:var(--label)}
+.ltile h2{font-size:20px;line-height:1.18;text-wrap:pretty}
+.ltile p.q{margin:8px 0 20px;font:400 15.5px/1.45 var(--body);color:var(--ink)}
+
+/* the footer: the lesson's three ways in, one row across the bottom of the tile, pinned there so the rows of a row of tiles
+   line up whatever their text. Reading (the main one) is filled, Missions is in the accent, Slides is quiet; without a deck
+   Slides is a muted label marked unavailable */
+.ltile .links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:auto -20px 0;border-top:1px solid var(--line)}
+.ltile .links a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:0 6px;background:var(--surface);
+  font:700 14px var(--display);color:var(--accent);text-decoration:none;white-space:nowrap;transition:background-color .12s,color .12s,filter .12s}
+.ltile .links a+a{border-left:1px solid var(--line)}
+.ltile .links svg.ic{width:17px;height:17px;stroke-width:2.1}
+.ltile .links .go-read{background:var(--accent);color:var(--accent-ink)}
+.ltile .links .go-read:hover{filter:brightness(1.14)}
+.ltile .links .go-read:active{filter:brightness(.88)}
+.ltile .links .go-miss:hover{background:var(--accent-soft)}
+.ltile .links .go-miss:active{background:color-mix(in srgb,var(--accent-soft) 70%,var(--accent))}
+.ltile .links .go-slides{font-weight:600;color:var(--ink)}
+.ltile .links .go-slides[href]:hover{background:var(--sunk)}
+.ltile .links .go-slides[href]:active{background:var(--line)}
+.ltile .links .go-slides:not([href]){color:var(--muted);cursor:default}
+.ltile .links .go-slides:not([href]) svg.ic{opacity:.7}
+/* the focus ring sits inside the cell, so the tile's rounded edge does not cut it */
+.ltile .links a:focus-visible{outline:3px solid var(--star);outline-offset:-4px;border-radius:0}
+@media (pointer:coarse){.ltile .links a{min-height:52px}}
+
+/* a part not staged yet (the case file), as Unit 8 shows one: dashed, its picture faded, its badge muted, and in place of
+   the footer a line saying when it comes */
+.ltile.planned{border-style:dashed;background:var(--paper2);box-shadow:none}
+.ltile.planned .photo{filter:grayscale(.6);opacity:.8}
+.ltile.planned .tile{border-color:var(--line2);background:var(--paper2);color:var(--muted);box-shadow:0 0 0 3px var(--paper2)}
+.ltile.planned .over{color:var(--muted)}
+.ltile.planned p.q{color:var(--muted)}
+.ltile p.soon{display:flex;align-items:center;justify-content:center;min-height:48px;margin:auto -20px 0;padding:6px 16px;border-top:1px dashed var(--line2);
+  font:600 13.5px/1.35 var(--display);color:var(--muted);text-align:center}
+@media (pointer:coarse){.ltile p.soon{min-height:52px}}
 
 </style>
 </head>

@@ -745,39 +745,19 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .fin p.finnote{margin:12px auto 0;max-width:52ch;color:var(--ink);font-weight:600}
 .nextline .kick{margin-right:6px}
 
-/* ---------- the lesson's top bar: Slides beside the Read and Missions tabs ---------- */
-/* a link out to the lesson's deck, as tall as the tabs; with no deck it shows the unavailable state of the unit pages */
+/* ---------- the lesson's top bar: the Read and Missions tabs, and Slides beside them ---------- */
+/* each with its icon, the same three as on the unit page's tiles. Slides links out to the lesson's deck, as tall as the
+   tabs; with no deck it is a quiet label (no frame, muted) with the tooltip "Slides unavailable" */
+.tabs svg.ic,.slides svg.ic{width:16px;height:16px;stroke-width:2}
 .slides{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);
   font:600 14px var(--display);color:var(--ink);text-decoration:none;white-space:nowrap;flex:none}
-.slides svg.ic{width:17px;height:17px;stroke-width:2}
 .slides[href]:hover{border-color:var(--accent);color:var(--accent)}
-.slides:not([href]){color:var(--muted);border-style:dashed;cursor:not-allowed;opacity:.7}
+.slides[href]:active{background:var(--accent-soft)}
+.slides:not([href]){color:var(--muted);background:none;border-color:transparent;cursor:default}
+.slides:not([href]) svg.ic{opacity:.75}
 @media (pointer:coarse){.slides{min-height:50px}}
 @media (min-width:1900px){.slides{font-size:15.5px;min-height:50px;padding:0 20px}}
-
-/* ---------- unit page ---------- */
-.unitpage{max-width:1040px;margin:0 auto;padding:36px 22px 80px}
-.unitpage h1{font-size:clamp(34px,5vw,50px);margin:6px 0 10px}
-.unitpage .lead{font-size:19px;max-width:44em;color:var(--muted)}
-.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:26px}
-.lcard{display:flex;flex-direction:column;gap:8px;padding:18px 20px;color:inherit}
-a.lcard{text-decoration:none;transition:transform .12s,box-shadow .12s}
-a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
-.lcard .no{font:600 13px var(--mono);color:var(--accent)}
-.lcard h2{font-size:21px}
-.lcard p{margin:0;font:500 14.5px/1.45 var(--display);color:var(--muted)}
-.lcard .cnt{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 13.5px var(--display);color:var(--muted);margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
-.lcard.off{opacity:.7;border-style:dashed;box-shadow:none}
-/* a lesson's three ways in, as on the unit pages of Units 1 to 8: Reading (the main one), Slides, Missions */
-.lcard .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px}
-.lcard .links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);
-  color:var(--accent);font:700 14.5px var(--display);text-decoration:none}
-.lcard .links a:first-child{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.lcard .links a[href]:hover{border-color:var(--accent)}
-.lcard .links a[href]:first-child:hover{filter:brightness(1.08)}
-.lcard .links a:not([href]){color:var(--muted);border-style:dashed;cursor:not-allowed;opacity:.7}
-.lcard p.soon{margin-top:auto;padding-top:10px;font-size:13.5px}
-@media (pointer:coarse){.lcard .links a{min-height:44px}}
+@media (max-width:940px){.tabs button,.slides{padding:0 12px;gap:6px}}
 
 /* Unit 9's own classes: equation lines, notes, step lists and wrapping button rows of its models */
 .sim .seg.u9wrap button{flex:0 0 auto}
@@ -801,10 +781,10 @@ a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
   </a>
   <div class="parts">
     <nav class="tabs" role="tablist" aria-label="Lesson parts">
-      <button role="tab" data-go="read">Read</button>
-      <button role="tab" data-go="mission">Missions <small id="tabM">0/3</small></button>
+      <button role="tab" data-go="read"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.6C10 5.1 7.1 4.6 3.5 5v13.2c3.6-.4 6.5.1 8.5 1.6 2-1.5 4.9-2 8.5-1.6V5c-3.6-.4-6.5.1-8.5 1.6zM12 6.6v13.2"/></svg>Read</button>
+      <button role="tab" data-go="mission"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 21V3.8M5.5 4.5h12l-2.8 4.6 2.8 4.6h-12"/></svg>Missions <small id="tabM">0/3</small></button>
     </nav>
-    <a class="slides" aria-disabled="true" title="Slides unavailable"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5h18M4.5 4.5v10h15v-10M12 14.5v4.5M8.5 21l3.5-2 3.5 2"/></svg><span>Slides</span></a>
+    <a class="slides" aria-disabled="true" title="Slides unavailable"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4.5h18M4.5 4.5v10h15v-10M12 14.5v4.5M8.5 21l3.5-2 3.5 2"/></svg><span>Slides</span></a>
   </div>
   <div class="tools">
     <button class="ib" id="bAa" aria-label="Display settings" aria-expanded="false">Aa</button>
