@@ -8,8 +8,8 @@ byte for byte, so a new unit built with it gets the same shared code, chrome and
 
 **Target screens: 15-inch laptops and larger monitors only** (the teacher's rule, 2026-12-17, for all work in this
 repo). Check pages at 1280 × 720 (a 15-inch 1920 × 1080 laptop at 150% scaling) and 1920 × 1080, in both themes.
-Phones and tablets are not a target: do not check, screenshot or fix pages at their widths. `qa.js` still tests
-390 px; a failure at that width only is not a defect.
+Phones and tablets are not a target: do not check, screenshot or fix pages at their widths. `qa.js` checks book
+pages for overflow at these two sizes.
 
 ## Commands
 
