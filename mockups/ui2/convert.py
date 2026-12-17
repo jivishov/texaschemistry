@@ -295,7 +295,7 @@ class Lesson:
         top = f'''    <section id="r0" data-title="The question">
       <div class="kick keep">{inner(opener.select_one("p.label"))} · Lesson {inner(opener.select_one("p.chapno"))}</div>
       <h1>{self.h1}</h1>
-      <div class="meta"><span>{plural(n_sim, "model")} to try</span><span>{plural(n_we, "worked example")}</span><span>{plural(n_it, "quick check")}</span></div>
+      <div class="meta"><span>{plural(len(set(self.sims)), "model")} to try</span><span>{plural(n_we, "worked example")}</span><span>{plural(n_it, "quick check")}</span></div>
       <figure class="illo"><span class="im">{svg}<span class="pend">Drawing for now · photo render pending</span></span><figcaption>{inner(fig.select_one("figcaption"))}</figcaption></figure>
 {self.para(opener.select_one("p.dual"))}      <div class="card dqcard"><div class="kick">{inner(dq[0])}</div><p>{inner(dq[1])}</p></div>
       <div class="card box"><div class="kick">{inner(opener.select_one(":scope > .page.right > p.label"))}</div>
