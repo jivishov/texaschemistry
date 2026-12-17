@@ -1,0 +1,825 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-stoich" viewBox="0 0 160 120"><text x="80" y="46" text-anchor="middle" font-size="40" font-weight="700"><tspan class="f-e">2</tspan><tspan class="f-ink"> → </tspan><tspan class="f-e">16</tspan></text><path d="M26 82h108l-14 24H40Z" class="f-metal k-ink" stroke-width="3" stroke-linejoin="round"/><text x="80" y="76" text-anchor="middle" font-size="34" class="f-warm">? g</text></symbol>
+<symbol id="ic-ratio" viewBox="0 0 160 120"><text x="80" y="44" text-anchor="middle" font-size="36"><tspan class="f-e" font-weight="700">16</tspan><tspan class="f-acc"> mol</tspan></text><path d="M14 60h132" class="k-muted" stroke-width="4"/><text x="80" y="100" text-anchor="middle" font-size="36"><tspan class="f-e" font-weight="700">2</tspan><tspan class="f-acc"> mol</tspan></text></symbol>
+<symbol id="ic-mole" viewBox="0 0 100 100"><rect x="39" y="2" width="22" height="26" rx="4" class="f-sea k-ink" stroke-width="3"/><circle cx="50" cy="62" r="36" class="f-sea k-ink" stroke-width="3"/><g class="f-e"><circle cx="34" cy="44" r="4"/><circle cx="50" cy="38" r="4"/><circle cx="66" cy="44" r="4"/></g><text x="50" y="80" text-anchor="middle" font-size="34" class="f-e">mol</text></symbol>
+<symbol id="ic-molar" viewBox="0 0 104 100"><text x="52" y="44" text-anchor="middle" font-size="34" class="f-muted">g/mol</text><path d="M6 64h92l-12 16H18Z" class="f-metal k-ink" stroke-width="3" stroke-linejoin="round"/><path d="M52 80v10M32 94h40" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-cf" viewBox="0 0 160 120"><text x="80" y="44" text-anchor="middle" font-size="36" class="f-acc">1 mol</text><path d="M8 60h144" class="k-muted" stroke-width="4"/><text x="80" y="100" text-anchor="middle" font-size="34" class="f-warm">12.011 g</text></symbol>
+<symbol id="ic-da" viewBox="0 0 160 120"><text x="80" y="44" text-anchor="middle" font-size="36" class="f-acc">1 mol</text><path d="M14 60h132" class="k-muted" stroke-width="4"/><text x="58" y="100" text-anchor="middle" font-size="36" class="f-warm">12 g</text><path d="M78 108 104 72" class="k-bad" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-conserve" viewBox="0 0 100 100"><rect x="4" y="30" width="38" height="40" rx="8" class="f-card2 k-ink" stroke-width="3"/><rect x="58" y="30" width="38" height="40" rx="8" class="f-card2 k-ink" stroke-width="3"/><text x="23" y="57" text-anchor="middle" font-size="30" font-weight="700" class="f-warm">g</text><text x="77" y="57" text-anchor="middle" font-size="30" font-weight="700" class="f-warm">g</text><path d="M44 44h12M44 56h12" class="k-ink" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-m2m" viewBox="0 0 160 120"><rect x="6" y="34" width="58" height="52" rx="12" class="f-card2 k-acc" stroke-width="5"/><rect x="96" y="34" width="58" height="52" rx="12" class="f-card2 k-acc" stroke-width="5"/><path d="M70 60h18M80 50l10 10-10 10" fill="none" class="k-ink" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-g2g" viewBox="0 0 160 120"><rect x="2" y="40" width="30" height="40" rx="8" class="f-card2 k-warm" stroke-width="5"/><rect x="44" y="40" width="30" height="40" rx="8" class="f-card2 k-acc" stroke-width="5"/><rect x="86" y="40" width="30" height="40" rx="8" class="f-card2 k-acc" stroke-width="5"/><rect x="128" y="40" width="30" height="40" rx="8" class="f-card2 k-warm" stroke-width="5"/><path d="M34 60h8M76 60h8M118 60h8" class="k-ink" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-gal" viewBox="0 0 160 120"><path d="M46 22h50l14 14v74a6 6 0 0 1-6 6H46a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6Z" class="f-card2 k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M58 22v-8h22v8" fill="none" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M118 30c10 10 14 20 14 30" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round"/><text x="75" y="84" text-anchor="middle" font-size="34" class="f-warm">kg</text></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Mole ratios and mass relationships" data-sec="Lesson 6.4" data-ref="Reading §6.4">
+  <h2>Mole ratios and mass relationships</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>How can burning a gallon of fuel make three times its mass of CO<sub>2</sub>?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The slides carry the reading's question cut to 14 words. The reading's form: "How can burning a gallon of fuel make three times its own mass of carbon dioxide?" The blueprint's long form, with the phenomenon: "EPA reports that burning one gallon of gasoline makes 8,887 g of carbon dioxide. A gallon of octane, a model for gasoline, has a mass of only 2.66 kg. How can burning a gallon of fuel make three times its own mass of carbon dioxide?" Slide 3 shows the numbers; the exit ticket (slide 24) answers the question. <b>Order.</b> Unit 6's fourth deck. 6.1 balanced equations, 6.2 sorted reactions by pattern, 6.3 by what moves; 6.4 adds the mole ratio and the grams-to-grams path. 6.5 (limiting reactants) and 6.6 (gas volumes, percent yield) build on that path. <b>Unit 5 comes first</b> (the teacher's word, 2026-12-16): the class finished Unit 5, so this deck uses moles, molar masses and dimensional analysis as the reading does, and names Unit 5 where it helps. Every molar mass is printed as a given factor, as the reading's worked examples do. <b>Periods.</b> Two periods. Period 1 (slides 1 to 13): the octane equation read in moles, mole ratios, atoms and moles, the three steps, why coefficients never compare grams, the wrong paths (objective 6.4.1 and the core of 6.4.2). Period 2 (slides 14 to 26): practice, the gallon, where the mass comes from, the model and EPA, I do, we do, you do, the checkpoints and the exit ticket (the rest of 6.4.2 and 6.4.3). <b>Safety for the whole deck.</b> Safety (the 6.4 reading's box): "This lesson has no lab work. Gasoline and octane are flammable, and their vapors catch fire easily. Here they appear in calculations only." The methane scene (slide 8): Safety (the 6.2 reading): "Fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow." The gallon frames carry the badge "Calculations only: gasoline and octane are flammable."; the methane scene carries "Fuels burn only in a lab burner or a teacher demonstration." Bare equations (ammonia, ethanol, the methane problems) carry no badge. <b>Models.</b> The methane scene and the four molecules are models: real reactions involve vastly more particles, and the motion is schematic, not the mechanism. The molecules use the reading's shapes (NIST CCCBDB; PubChem CID 356 for octane) at one scale, 0.968 px per pm. The mass scale is a drawn diagram with calculated readings for pure octane. <b>Honors.</b> The reading's Honors box (counting the CO₂ molecules with the Avogadro constant) is in slide 10's notes only: never on screen, never assessed. <b>Sources.</b> EPA, "Greenhouse Gas Emissions from a Typical Passenger Vehicle", fact sheet EPA-420-F-14-040a, and 75 FR 25324 (8,887 g CO₂ per gallon of gasoline); PubChem CID 356 (octane, its density 0.703 g/mL at 20 °C); NIST Handbook 44 (the US gallon); OpenStax Chemistry 2e 4.3 (reaction stoichiometry); IUPAC CIAAW (the atomic masses). <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="A snack recipe" data-sec="Hook" data-ref="Reading §6.4 opener">
+  <h2>A snack recipe</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="snacks" aria-label="An apple and two grapes beside an empty cup move into it; ten filled cups; a pan balance with one apple against two grapes tips to the apple; the apple and two grapes against one apple tip to the left."></div>
+    <div class="stack card band">
+      <p class="line" id="s02-l0">One apple and two grapes make one snack cup.</p>
+      <p class="line" id="s02-l1" data-label="make one cup">The recipe counts pieces.</p>
+      <p class="line" id="s02-l2" data-label="predict">How many grapes for 10 snack cups?</p>
+      <p class="line" id="s02-l3" data-label="answer">10 apples and 20 grapes make 10 cups.</p>
+      <p class="line" id="s02-l4" data-label="predict">One apple against two grapes. Which side goes down?</p>
+      <p class="line" id="s02-l5" data-label="answer">The apple side goes down. More pieces can mean less mass.</p>
+      <p class="line" id="s02-l6" data-label="predict">The apple and two grapes against the apple alone. Which side goes down?</p>
+      <p class="line" id="s02-l7" data-label="answer">The apple and two grapes outweigh the apple alone. The grapes add mass.</p>
+      <p class="line" id="s02-l8" data-label="the thread">A recipe counts pieces. Each piece has its own mass.</p>
+    </div>
+  </div>
+  <aside class="notes">No chemistry yet, and no masses in numbers: only counts. The recipe is the equation's coefficients: slide 6 maps the cup recipe to the coefficients (2 octane + 25 oxygen make 16 CO₂ + 18 water). The pan balance is the molar masses: slide 11 shows that one mole of each substance has its own mass, as one apple outweighs two grapes. The added grapes are the oxygen from the air: slide 17 shows the gallon's products outweigh its fuel. Collect hands on each prediction; do not judge. Listen for "more pieces always weigh more".</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:kit/start",t:0.2,note:"One apple and two grapes beside an empty cup: the recipe line says 1 apple + 2 grapes make 1 snack cup. Read the recipe line aloud."},
+    {show:"s02-l1",hide:"s02-l0",stage:"s02-sim:kit/make",t:0.2,note:"The apple and the grapes go into the cup. The recipe counts pieces, not how heavy they are."},
+    {show:"s02-l2",hide:"s02-l1",t:0.4,note:"Prediction: how many grapes for 10 snack cups? Hands up with a number. Count; do not judge."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:ten",t:0.2,note:"Ten cups: 10 apples and 20 grapes. The recipe scales: two grapes for every apple, whatever the number of cups. The prediction's answer: 20."},
+    {show:"s02-l4",hide:"s02-l3",stage:"s02-sim:scale/start",t:0.4,note:"Prediction: one apple on the left pan, two grapes on the right. Which side goes down? Hands up: the apple or the grapes. The beam is held level for now. Listen for \"two pieces weigh more than one\"."},
+    {show:"s02-l5",hide:"s02-l4",stage:"s02-sim:scale/tip",t:0.25,note:"The beam tips to the apple. More pieces can mean less mass: a count says nothing about mass."},
+    {show:"s02-l6",hide:"s02-l5",stage:"s02-sim:add/start",t:0.25,note:"Prediction: the apple and two grapes on the left pan, one apple alone on the right. No cup on the scale, so only the grapes differ. Which side goes down?"},
+    {show:"s02-l7",hide:"s02-l6",stage:"s02-sim:add/tip",t:0.2,note:"The left pan goes down: the grapes add mass. Slide 17 comes back to this: oxygen from the air adds mass to the products."},
+    {show:"s02-l8",hide:"s02-l7",stage:"s02-sim:all",t:0.4,note:"The thread line. A recipe counts pieces; each piece has its own mass. The three chips: count the pieces, pieces differ in mass, the grapes add mass."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="A gallon of gasoline" data-sec="Launch" data-ref="Reading §6.4 opener">
+  <h2>A gallon of gasoline</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="gallon" aria-label="A mass scale in kilograms: the octane bar of one gallon, 2.66 kg; then an outline bar for EPA's 8.887 kg of carbon dioxide from a gallon of gasoline, marked about three times the fuel bar."></div>
+    <div class="stack card band" id="s03-band">
+      <p class="line" id="s03-l0">A gallon of octane, a model for gasoline, has a mass of 2.66&nbsp;kg.</p>
+      <p class="line" id="s03-l1" data-label="predict">It burns to carbon dioxide. More or less than 2.66&nbsp;kg?</p>
+      <p class="line" id="s03-l2" data-label="EPA's figure">EPA: one gallon of gasoline makes 8,887&nbsp;g of carbon dioxide.</p>
+      <p class="line" id="s03-l3" data-label="about three times">That is about three times the mass of the fuel.</p>
+      <p class="line" id="s03-l4" data-label="Lesson 6.1">In Lesson 6.1, mass was conserved. So where does the extra mass come from?</p>
+    </div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>How can burning a gallon of fuel make three times its mass of CO<sub>2</sub>?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think the extra mass comes from <span class="gapk"><span class="gap"></span>,</span> because <span class="gapk"><span class="gap"></span>.</span></li></ol><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener: "One gallon of gasoline makes 8,887 g of carbon dioxide. That number comes from EPA." "A gallon of octane has a mass of 2.66 kg. Octane is a model for gasoline." "The gas has three times the mass of the fuel." EPA's figure: 8,887 g of CO₂ per gallon of gasoline (EPA fact sheet EPA-420-F-14-040a; 75 FR 25324). 8,887 g is 8.887 kg. Octane, C₈H₁₈, is a model compound for gasoline, a mixture. Safety (the 6.4 reading's box): "This lesson has no lab work. Gasoline and octane are flammable, and their vapors catch fire easily. Here they appear in calculations only." Do not resolve the question here: slides 6 to 18 answer it, and the exit ticket (slide 24) argues it. Collect two answers to the starter; do not correct. Listen for "gases are heavier", "burning makes mass" and "the number is wrong".</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:fuel",focus:"s03-sim",t:0.25,note:"One gallon of octane on a mass scale: 2.66 kg. Octane is a model for gasoline. The badge: calculations only; gasoline and octane are flammable. Safety (the 6.4 reading's box): \"This lesson has no lab work. Gasoline and octane are flammable, and their vapors catch fire easily. Here they appear in calculations only.\""},
+    {show:"s03-l1",hide:"s03-l0",t:0.5,note:"Prediction: the gallon burns to carbon dioxide. More or less than 2.66 kg of carbon dioxide? Hands up for more, then less."},
+    {show:"s03-l2",hide:"s03-l1",stage:"s03-sim:epa",t:0.25,note:"EPA: one gallon of gasoline makes 8,887 g of carbon dioxide, that is 8.887 kg. The outline bar is EPA's figure for gasoline, a different fuel from pure octane."},
+    {show:"s03-l3",hide:"s03-l2",stage:"s03-sim:x3",t:0.25,note:"About three times the mass of the fuel: the bracket lays the fuel bar three times along EPA's bar."},
+    {show:"s03-l4",hide:"s03-l3",t:0.5,note:"Lesson 6.1 showed that mass is conserved in a reaction. So where does the extra mass come from? Do not answer yet."},
+    {show:"s03-dq",hide:["s03-sim", "s03-band"],t:0.5,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1.25,note:"Sixty seconds with the starter. Collect two answers; do not correct. Listen for \"gases are heavier\", \"burning makes mass\" and \"the number is wrong\"."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §6.4 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="card prompt"><p>A = 1 finger, B = 2, C = 3.</p></div>
+    <div class="pnq">
+      <div class="card eqc" id="s04-eq" data-label="the octane equation"><p class="big"><span class="nw eql">2C<sub>8</sub>H<sub>18</sub> + 25O<sub>2</sub> →</span> <span class="nw eqr">16CO<sub>2</sub> + 18H<sub>2</sub>O</span></p></div>
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Do the coefficients also count moles?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes, moles as well as molecules</span></li><li class="opt"><b>B</b><span>No, molecules only</span></li><li class="opt"><b>C</b><span>No, they count grams</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Is the number of moles the same on both sides?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes: mass is conserved</span></li><li class="opt"><b>B</b><span>Yes: atoms are conserved</span></li><li class="opt"><b>C</b><span>No, the number of moles can change</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Pure octane in place of gasoline: does it match EPA's 8.887&nbsp;kg?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes, exactly</span></li><li class="opt"><b>B</b><span>Close, but not the same</span></li><li class="opt"><b>C</b><span>No, it gives far more</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers. The questions are the reading's "Before you read" statements ag1, ag4 and ag5 as A, B or C; Q1 and Q2 read the octane equation, drawn once above them. ag2 (do the masses follow the coefficients?) and ag3 (more than 1.00 g of CO₂ from 1.00 g of octane?) are left out: the launch's "about three times" answers both (plan call 18).</aside>
+  <script>Deck.frames('s04',[
+    {show:["s04-eq", "s04-q1"],t:0.75,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. The octane equation stays above Q1 and Q2."},
+    {show:"s04-q2",hide:"s04-q1",t:0.5,note:"Count hands. Listen for \"a balanced equation has the same number of moles on both sides\", the blueprint's misconception."},
+    {show:"s04-q3",hide:["s04-eq", "s04-q2"],t:0.75,note:"Count hands. Listen for \"a calculation with pure octane should match EPA exactly\". Keep the counts for slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §6.4 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>6.4.1</b><span>write mole ratios and change moles of one substance to another.</span></li>
+        <li><b>6.4.2</b><span>change grams to grams through moles, never by coefficients.</span></li>
+        <li><b>6.4.3</b><span>find the CO<sub>2</sub> from a gallon and judge the answer.</span></li></ul></div>
+      <div class="words" id="s05-wa" data-label="words 1 to 4">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: the coefficients 2 and 16 above a pan holding an unknown number of grams"><use href="#ic-stoich"/></svg><p class="t">stoichiometry <span class="es">(estequiometría)</span></p><p class="m">finding amounts from a balanced equation</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: the fraction 16 mol over 2 mol"><use href="#ic-ratio"/></svg><p class="t">mole ratio <span class="es">(relación molar)</span></p><p class="m">a factor from two coefficients, such as 16&nbsp;mol CO<sub>2</sub> / 2&nbsp;mol C<sub>8</sub>H<sub>18</sub></p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a flask of particles marked mol"><use href="#ic-mole"/></svg><p class="t">mole <span class="es">(mol)</span></p><p class="m">a fixed number of particles, 6.022&nbsp;×&nbsp;10<sup>23</sup></p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 104 100" role="img" aria-label="Icon: g/mol above a balance"><use href="#ic-molar"/></svg><p class="t">molar mass <span class="es">(masa molar)</span></p><p class="m">the mass of one mole, in g/mol</p></div>
+      </div>
+      <div class="words" id="s05-wb" data-label="words 5 to 7">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: the fraction 1 mol over 12.011 g"><use href="#ic-cf"/></svg><p class="t">conversion factor <span class="es">(factor de conversión)</span></p><p class="m">a ratio of two equal amounts in different units</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: the fraction 1 mol over 12 g with the gram unit struck out"><use href="#ic-da"/></svg><p class="t">dimensional analysis <span class="es">(análisis dimensional)</span></p><p class="m">factors in one line, so units cancel</p></div>
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: two boxes of grams with an equals sign"><use href="#ic-conserve"/></svg><p class="t">law of conservation of mass <span class="es">(ley de conservación de la masa)</span></p><p class="m">products have the same total mass as reactants</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-g">g</i>grams (mass)</span><span><i class="i-mol">mol</i>moles (amount)</span><span><i class="i-n">#</i>particles (number)</span><span><i class="i-atom">O</i>atom (CPK color = element)</span></div>
+  </div>
+  <aside class="notes">Unit 6 color code, four of Unit 5's entries word for word (plan call 11): grams amber, moles blue (Unit 5's accent), particles and coefficients violet (yellow in the dark theme), atoms in CPK colors with the symbol on every sphere. Conversion factors are gray bridges, as in Unit 5: a molar mass on a map arrow, the molar-mass chips, a density. A cancelled unit is struck with a red line; the one unit left at the end is ringed. A wrong factor gets a red outline and a word. No ion entries: 6.4 draws no ions. The gray dashed badges are status and safety notes, not quantities. Spanish cognates from the unit glossary. Stoichiometry and mole ratio are new in 6.4; the other five words come from Unit 5 and Lesson 6.1 (plan call 12).</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.5,note:"Read the three targets. Students copy 6.4.1 to 6.4.3. They rate themselves on slide 25."},
+    {show:"s05-wa",hide:"s05-ican",t:0.75,note:"Choral reading: English term, then the Spanish cognate. Stoichiometry: finding amounts from a balanced equation. A mole ratio is a factor made from two coefficients. A mole is 6.022 × 10²³ particles (Unit 5). Molar mass is read \"grams per mole\"."},
+    {show:"s05-wb",hide:"s05-wa",t:0.75,note:"The last three words, from Unit 5 and Lesson 6.1. A conversion factor is a ratio of two equal amounts. Dimensional analysis: factors in one line, so units cancel. The law of conservation of mass: products have the same total mass as reactants."},
+    {show:"s05-leg",t:0.5,note:"Color code: grams amber, moles blue, particles violet (yellow in the dark theme), atoms in CPK colors. Moles join the Unit 6 legend for the first time."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Mole ratios" data-sec="Mole ratios" data-ref="Reading §6.4.1">
+  <h2>Mole ratios</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="stoichMap" aria-label="The octane equation; count chips under each formula, then mole chips; then the mole ratio built from the coefficients 16 and 2; then 4.00 mol of octane changed to moles of carbon dioxide."></div>
+    <div class="ptrow rows d1" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="octane" data-zoom="none">Octane burns.</p>
+      <p class="caprow" id="s06-p1" data-label="predict">2 molecules of octane make 16 of CO<sub>2</sub>. What do 2&nbsp;mol make?</p>
+      <p class="caprow" id="s06-p2" data-label="molecules">2 octane molecules react with 25 oxygen molecules.</p>
+      <p class="caprow" id="s06-p3" data-label="moles">A mole is a fixed number of particles. So the coefficients count moles too.</p>
+      <p class="caprow" id="s06-p4" data-label="the mole ratio">A mole ratio uses two coefficients: 16&nbsp;mol CO<sub>2</sub> / 2&nbsp;mol C<sub>8</sub>H<sub>18</sub>.</p>
+      <p class="caprow" id="s06-p5" data-label="watch">Watch: 4.00&nbsp;mol of octane burns. How many mol of CO<sub>2</sub>?</p>
+      <p class="caprow" id="s06-p6" data-label="the ratio">Multiply by 16&nbsp;mol CO<sub>2</sub> / 2&nbsp;mol C<sub>8</sub>H<sub>18</sub>.</p>
+      <p class="caprow" id="s06-p7" data-label="result">4.00&nbsp;mol&nbsp;×&nbsp;16&nbsp;mol CO<sub>2</sub> / 2&nbsp;mol C<sub>8</sub>H<sub>18</sub> = 32.0&nbsp;mol CO<sub>2</sub>.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s06-side">
+      <div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A mole ratio compares two coefficients. It is a conversion factor.</p><p class="big">Using a balanced equation to find amounts is called stoichiometry.</p></div>
+      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">How many moles of CO<sub>2</sub> form from 1.00&nbsp;mol of octane?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s06-a" data-ok="0" data-fb="16&nbsp;mol CO₂ forms from 2&nbsp;mol of octane. One mole makes half."><b>A</b><span>16.0&nbsp;mol</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. 1.00&nbsp;mol&nbsp;×&nbsp;16&nbsp;mol CO₂ / 2&nbsp;mol C₈H₁₈ = 8.00&nbsp;mol. Each mole of octane makes 8&nbsp;mol of CO₂."><b>B</b><span>8.00&nbsp;mol</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="That treats the ratio as 1 to 1. Use 16 and 2."><b>C</b><span>1.00&nbsp;mol</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. 1.00&nbsp;mol&nbsp;×&nbsp;16&nbsp;mol CO<sub>2</sub> / 2&nbsp;mol C<sub>8</sub>H<sub>18</sub> = 8.00&nbsp;mol. Each mole of octane makes 8&nbsp;mol of CO<sub>2</sub>.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.4.1: "Read the coefficients as numbers of molecules." "A mole is a fixed number of particles. So the coefficients also count moles." "A mole ratio compares two coefficients as a conversion factor. One example is 16 mol CO₂ / 2 mol C₈H₁₈." "Using a balanced equation to find amounts is called stoichiometry." The rule card is the reading's simpler box. The cup recipe of slide 2 counted pieces the same way: the coefficients are a recipe in molecules, and so in moles. The first frame's caption is cut to "Octane burns." because the picture writes the equation (one equation per frame). The Watch is the reading's worked example 1: 4.00 mol × 16/2 = 32.0 mol CO₂. Its check line, "Each mole of octane makes 8 mol of CO₂", is the reason of the check's answer, so it is not shown before the check. The misconception: "a mole ratio compares grams". The check is u64-s1.</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-p0", "s06-sim", "s06-row"],stage:"s06-sim:eq",focus:"s06-sim",t:0.25,note:"Octane burns: 2C₈H₁₈ + 25O₂ → 16CO₂ + 18H₂O. Read it aloud: \"→\" is read \"yields\". No safety line for a bare equation."},
+    {show:"s06-p1",hide:"s06-p0",t:0.5,note:"Prediction: 2 molecules of octane make 16 of CO₂. What do 2 mol make? Students write a guess. Slide 4's Q1 is answered on frame 3."},
+    {show:"s06-p2",hide:"s06-p1",stage:"s06-sim:molec",t:0.25,note:"Read the coefficients as numbers of molecules: 2 octane molecules react with 25 oxygen molecules to make 16 CO₂ and 18 water molecules."},
+    {show:"s06-p3",hide:"s06-p2",stage:"s06-sim:moles",t:0.5,note:"A mole is a fixed number of particles, 6.022 × 10²³ (Unit 5). Multiply every coefficient by it: the coefficients count moles too. 2 mol make 16 mol. Slide 4's Q1: yes, moles as well as molecules."},
+    {show:"s06-p4",hide:"s06-p3",stage:"s06-sim:ratio",t:0.25,note:"A mole ratio uses two coefficients of one balanced equation: 16 mol CO₂ / 2 mol C₈H₁₈. The lines come from the 16 and the 2. Listen for \"a mole ratio compares grams\"."},
+    {show:["s06-rule", "s06-side"],hide:"s06-row",t:1,note:"Students copy the rule card, the reading's simpler box: a mole ratio compares two coefficients as a conversion factor; using a balanced equation to find amounts is called stoichiometry."},
+    {show:["s06-p5", "s06-row"],hide:["s06-side", "s06-rule", "s06-p4"],stage:"s06-sim:m1/given",t:0.25,note:"Watch, the reading's worked example: 4.00 mol of octane burns. How many mol of CO₂? Only the two mole stations of the map."},
+    {show:"s06-p6",hide:"s06-p5",stage:"s06-sim:m1/ratio",t:0.25,note:"Multiply by 16 mol CO₂ / 2 mol C₈H₁₈: the known substance, octane, on the bottom, so its unit cancels."},
+    {show:"s06-p7",hide:"s06-p6",stage:"s06-sim:m1/result",t:0.25,note:"4.00 mol × 16 mol CO₂ / 2 mol C₈H₁₈ = 32.0 mol CO₂. The mol C₈H₁₈ is struck; mol CO₂ is ringed: the one unit left."},
+    {show:["s06-check", "s06-side"],hide:"s06-row",stage:"s06-sim:eq",t:0.75,note:"Hands up for A, B or C. The equation alone; no answer on the picture."},
+    {show:"s06-ans",cls:{"s06-b": "right", "s06-check": "done"},t:0.25,note:"B is right: 1.00 mol × 16 mol CO₂ / 2 mol C₈H₁₈ = 8.00 mol. Each mole of octane makes 8 mol of CO₂. A (16.0 mol): 16 mol CO₂ forms from 2 mol of octane; one mole makes half. C (1.00 mol): that treats the ratio as 1 to 1; use 16 and 2."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="Which way up?" data-sec="Mole ratios" data-ref="Reading §6.4.1">
+  <h2>Which way up?</h2>
+  <div class="body">
+    <div class="pcover" id="s07-cv" data-label="rule"><div class="card rule reg" id="s07-rc" data-label="rule"><p class="tag">Rule</p><p class="big">Put the substance you know on the bottom. Then its unit cancels.</p></div></div>
+    <div class="sim" id="s07-sim" data-sim="stoichMap" aria-label="0.500 mol of octane changed to moles of oxygen: first with the ratio upside down, its result struck; then the right way up; then the ammonia equation and its mole ratio."></div>
+    <div class="ptrow rows d1" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s07-p0" data-label="finish it">Finish it: how many mol of O<sub>2</sub> does 0.500&nbsp;mol of octane need?</p>
+      <p class="caprow" id="s07-p1" data-label="predict">Which number goes on the bottom: 2 or 25?</p>
+      <p class="caprow" id="s07-p2" data-label="upside down">Upside down, nothing cancels. The answer is far too small.</p>
+      <p class="caprow" id="s07-p3" data-label="result">0.500&nbsp;mol&nbsp;×&nbsp;25&nbsp;mol O<sub>2</sub> / 2&nbsp;mol C<sub>8</sub>H<sub>18</sub> = 6.25&nbsp;mol O<sub>2</sub>.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s07-side">
+      <div class="card" id="s07-c1" data-label="more oxygen"><p class="tag">More oxygen</p><p>More oxygen than octane: the coefficient of O<sub>2</sub> is larger.</p></div>
+      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Which ratio turns mol H<sub>2</sub> into mol NH<sub>3</sub>?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s07-a" data-ok="0" data-fb="That ratio is upside down. Nothing would cancel."><b>A</b><span>3&nbsp;mol H<sub>2</sub> / 2&nbsp;mol NH<sub>3</sub></span></li><li class="opt" id="s07-b" data-ok="0" data-fb="The coefficients are 3 and 2, not 1 and 1."><b>B</b><span>1&nbsp;mol NH<sub>3</sub> / 1&nbsp;mol H<sub>2</sub></span></li><li class="opt" id="s07-c" data-ok="1" data-fb="Right. mol H₂ goes on the bottom, so it cancels."><b>C</b><span>2&nbsp;mol NH<sub>3</sub> / 3&nbsp;mol H<sub>2</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">C. mol H<sub>2</sub> goes on the bottom, so it cancels.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.4.1: "Put the substance you know on the bottom. Then its unit cancels." The Finish it is the reading's worked example 2: 0.500 mol C₈H₁₈ × 25 mol O₂ / 2 mol C₈H₁₈ = 6.25 mol O₂. Its hint: "More oxygen than octane: the coefficient of O₂ is larger." The page's wrong numbers and what each means: 0.04 is the ratio upside down (0.500 × 2/25; the picture shows 0.0400, struck); 0.5 treats the ratio as 1 to 1; 12.5 multiplies by 25 and forgets to divide by 2. The check is u64-r2. Its stem is cut to "Which ratio turns mol H₂ into mol NH₃?": the picture writes N₂ + 3H₂ → 2NH₃ above it (one equation per frame). No safety line for a bare equation.</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-rc", "s07-cv"],t:1,note:"The rule first: put the substance you know on the bottom; then its unit cancels. Students copy it."},
+    {show:["s07-p0", "s07-sim", "s07-row"],hide:"s07-cv",stage:"s07-sim:m2/given",focus:"s07-sim",t:0.25,note:"Finish it: how many mol of O₂ does 0.500 mol of octane need? Students say the ratio before the press."},
+    {show:"s07-p1",hide:"s07-p0",t:0.5,note:"Prediction: which number goes on the bottom, 2 or 25? Hands up for 2, then 25. Listen for \"the bigger number goes on the bottom\"."},
+    {show:"s07-p2",hide:"s07-p1",stage:"s07-sim:m2/wrong",t:0.25,note:"Upside down: × 2 mol C₈H₁₈ / 25 mol O₂. Nothing cancels, and the answer, 0.0400, is far too small; it is struck. The page catches 0.04."},
+    {show:"s07-p3",hide:"s07-p2",stage:"s07-sim:m2/result",t:0.25,note:"The right way up: 0.500 mol × 25 mol O₂ / 2 mol C₈H₁₈ = 6.25 mol O₂. The prediction's answer: 2, the known substance, goes on the bottom. The page also catches 0.5 (one to one) and 12.5 (the 2 forgotten)."},
+    {show:["s07-c1", "s07-side"],hide:"s07-row",t:0.5,note:"More oxygen than octane: the coefficient of O₂, 25, is larger than octane's, 2. A quick check of any answer."},
+    {show:"s07-check",hide:"s07-c1",stage:"s07-sim:nh3/eq",t:1,note:"Hands up for A, B or C. The ammonia equation alone, N₂ + 3H₂ → 2NH₃; no ratio on the picture."},
+    {show:"s07-ans",stage:"s07-sim:nh3/ratio",cls:{"s07-c": "right", "s07-check": "done"},t:0.5,note:"C is right: mol H₂ goes on the bottom, so it cancels: × 2 mol NH₃ / 3 mol H₂. A (3 mol H₂ / 2 mol NH₃): that ratio is upside down; nothing would cancel. B (1 mol NH₃ / 1 mol H₂): the coefficients are 3 and 2, not 1 and 1."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="Atoms stay, moles can change" data-sec="Mole ratios" data-ref="Reading §6.4.1">
+  <h2>Atoms stay, moles can change</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="rxnScenes" aria-label="A methane molecule and two oxygen molecules in 3D; every bond breaks, the atoms regroup into one carbon dioxide and two water molecules; then the atoms and the molecules counted on each side."></div>
+    <div class="ptrow rows b3" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="start">Methane, CH<sub>4</sub>, and two O<sub>2</sub> molecules.</p>
+      <p class="caprow" id="s08-p1" data-label="predict">Count the atoms now. Will the count change?</p>
+      <p class="caprow" id="s08-p2" data-label="break">Every bond in the reactants breaks.</p>
+      <p class="caprow" id="s08-p3" data-label="move">C and H atoms move to O atoms.</p>
+      <p class="caprow" id="s08-p4" data-label="form">Complete combustion: one CO<sub>2</sub> and two H<sub>2</sub>O molecules.</p>
+      <p class="caprow" id="s08-p5" data-label="molecules">Count the molecules: 3 before, 3 after.</p>
+    </div>
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="sbadge" id="s08-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Fuels burn only in a lab burner or a teacher demonstration.</p></div></div>
+    <div class="ptrow rows c2" id="s08-rowc" data-label="caption">
+    <div class="srow"><p class="simcap lbl">A model: real reactions involve vastly more particles. The motion is schematic.</p></div>
+    <div class="srow"><p class="sbadge" id="s08-bdc" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 3 4 4 5 1-4 0-7 1-11Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Fuels burn only in a lab burner or a teacher demonstration.</p></div></div>
+    <div class="sidecol col acc" id="s08-side">
+      <div class="card" id="s08-c1" data-label="octane"><p class="tag">Methane and octane</p><p>Methane: 3 molecules in, 3 out.</p><p>Octane:&nbsp;2&nbsp;+&nbsp;25&nbsp;=&nbsp;27&nbsp;mol&nbsp;in, 16&nbsp;+&nbsp;18&nbsp;=&nbsp;34&nbsp;mol&nbsp;out.</p></div>
+      <div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">What a balanced equation conserves</p><p>Always the same: the atoms of each element, so the total mass.</p><p>Can change: the number of molecules, so the number of moles.</p></div>
+      <div class="card" id="s08-c2" data-label="name both"><p class="tag">Name both</p><p>So name both substances in every mole ratio. "Moles in" and "moles out" do not make a ratio.</p></div>
+    </div>
+    <div class="pcover pchk" id="s08-cq" data-label="check">      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">In a balanced equation, what is always the same on both sides?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s08-a" data-ok="1" data-fb="Right. Atoms are rearranged. So mass is conserved too."><b>A</b><span>The number of atoms of each element</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="Moles can change: 27&nbsp;mol in, 34&nbsp;mol out for octane."><b>B</b><span>The number of moles</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="Molecules can change, as in the octane equation."><b>C</b><span>The number of molecules</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">A. Atoms are rearranged. So mass is conserved.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's scene methane (6.2's, copied as accepted): CH₄ + 2O₂ → CO₂ + 2H₂O at the deck's scale, 0.968 px per pm (its hydrogen spheres 60 px across). The captions are 6.2's cuts of the reading's RX.methane lines; the molecule row is new: the reading's "Then count the molecules." Safety (the 6.2 reading): "Fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow." The reading's box "What a balanced equation conserves" is the rule card. The methane counts happen to match (3 | 3); octane's do not (27 mol in, 34 mol out). The misconception: "a balanced equation has the same number of moles on both sides" (slide 4's Q2 is answered here). The check is u64-s2; it stands alone, as its subject is its options.</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-p0", "s08-sim", "s08-row"],stage:"s08-sim:methane/start",focus:"s08-sim",t:0.25,note:"Methane, CH₄, and two O₂ molecules: the fuel of a gas stove. The badge: fuels burn only in a lab burner or a teacher demonstration. Safety (the 6.2 reading): \"Fuels are burned only in a lab burner or a teacher demonstration, with eye protection and good air flow.\" The model caption: real reactions involve vastly more particles; the motion is schematic."},
+    {show:"s08-p1",hide:"s08-p0",t:0.25,note:"Prediction: count the atoms now (C 1, H 4, O 4). Will the count change when it burns? Hands up for yes, then no."},
+    {show:"s08-p2",hide:"s08-p1",stage:"s08-sim:methane/break",t:0.25,note:"Every bond in the reactants breaks: the C–H bonds and the O=O bonds."},
+    {show:"s08-p3",hide:"s08-p2",stage:"s08-sim:methane/move",t:0.25,note:"The C and H atoms move to O atoms."},
+    {show:"s08-p4",hide:"s08-p3",stage:"s08-sim:methane/form",t:0.25,note:"Complete combustion: one CO₂ and two H₂O molecules. The tally: C 1 | 1, H 4 | 4, O 4 | 4. The prediction's answer: the atom count does not change."},
+    {show:"s08-p5",hide:"s08-p4",stage:"s08-sim:methane/count",t:0.25,note:"Now count the molecules: 3 before (one CH₄, two O₂), 3 after (one CO₂, two H₂O). For methane the counts happen to match."},
+    {show:["s08-c1", "s08-rowc", "s08-side"],hide:"s08-row",t:0.25,note:"Both counts side by side. Methane: 3 molecules in, 3 out; its counts happen to match. Octane: 2 + 25 = 27 mol in, 16 + 18 = 34 mol out; the number of moles changed. Slide 4's Q2: no, the number of moles can change."},
+    {show:"s08-rule",t:0.75,note:"The reading's box: always the same, the atoms of each element, so the total mass; can change, the number of molecules, so the number of moles. Students copy it. Listen for \"balanced means equal moles\"."},
+    {show:"s08-c2",t:0.25,note:"So name both substances in every mole ratio: \"moles in\" and \"moles out\" do not make a ratio. A ratio of moles in to moles out has no chemical meaning (the reading)."},
+    {show:["s08-check", "s08-cq"],hide:["s08-sim", "s08-rowc", "s08-side"],t:1,note:"Hands up for A, B or C. The check stands alone: its subject is its options."},
+    {show:"s08-ans",cls:{"s08-a": "right", "s08-check": "done"},t:0.25,note:"A is right: atoms are rearranged, not made or destroyed, so mass is conserved too. B (the number of moles): moles can change: 27 mol in, 34 mol out for octane. C (the number of molecules): molecules can change, as in the octane equation."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Your turn: mole to mole" data-sec="Mole ratios" data-ref="Reading §6.4.1">
+  <h2>Your turn: mole to mole</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="stoichMap" aria-label="3.00 mol of methane changed to moles of water with the mole ratio 2 mol H₂O over 1 mol CH₄; then the octane equation alone."></div>
+    <div class="ptrow rows d1" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="we do">A gas stove burns methane: <span class="nw eql">CH<sub>4</sub> + 2O<sub>2</sub> →</span> <span class="nw eqr">CO<sub>2</sub> + 2H<sub>2</sub>O.</span> How many mol of H<sub>2</sub>O from 3.00&nbsp;mol CH<sub>4</sub>?</p>
+      <p class="caprow" id="s09-p1" data-label="result">6.00&nbsp;mol H<sub>2</sub>O. The ratio is 2&nbsp;mol H<sub>2</sub>O / 1&nbsp;mol CH<sub>4</sub>.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s09-side">
+      <div class="qrow" id="s09-wq" data-label="work alone 60 s"><div class="card" data-zoom="none"><p>Work alone.</p></div><div class="timer"></div></div>
+      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">How many moles of O<sub>2</sub> are needed to burn 4.00&nbsp;mol of octane?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s09-a" data-ok="0" data-fb="That uses 25 per mole. The equation has 25 for every 2."><b>A</b><span>100.&nbsp;mol</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="That ratio is upside down. Put mol C₈H₁₈ on the bottom."><b>B</b><span>0.320&nbsp;mol</span></li><li class="opt" id="s09-c" data-ok="1" data-fb="Right. 4.00&nbsp;mol&nbsp;×&nbsp;25&nbsp;mol O₂ / 2&nbsp;mol C₈H₁₈ = 50.0&nbsp;mol."><b>C</b><span>50.0&nbsp;mol</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">C. 4.00&nbsp;mol&nbsp;×&nbsp;25&nbsp;mol O<sub>2</sub> / 2&nbsp;mol C<sub>8</sub>H<sub>18</sub> = 50.0&nbsp;mol.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">We do: the reading's worked example 3 (On your own), CH₄ + 2O₂ → CO₂ + 2H₂O: 3.00 mol CH₄ × 2 mol H₂O / 1 mol CH₄ = 6.00 mol H₂O. Students say the ratio before the press. The page's wrong numbers for this we-do: 1.5 is the ratio upside down (3.00 × 1/2); 3 treats the ratio as 1 to 1. Methane is the main part of natural gas; no safety line for a bare equation. The check is u64-s3. "100." is the reading's way to show three significant figures: the dot marks the zeros as significant. Students work alone on the check for 60 seconds before hands go up.</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-p0", "s09-sim", "s09-row"],stage:"s09-sim:m3/given",focus:"s09-sim",t:1.25,note:"We do: a gas stove burns methane, CH₄ + 2O₂ → CO₂ + 2H₂O. How many mol of H₂O from 3.00 mol CH₄? Students say the ratio before the press: 2 mol H₂O / 1 mol CH₄, the known substance on the bottom."},
+    {show:"s09-p1",hide:"s09-p0",stage:"s09-sim:m3/result",t:0.75,note:"6.00 mol H₂O. The ratio is 2 mol H₂O / 1 mol CH₄. The page catches 1.5 (upside down) and 3 (one to one)."},
+    {show:["s09-check", "s09-wq", "s09-side"],hide:"s09-row",stage:"s09-sim:eq",timer:60,t:1.75,note:"Work alone for 60 seconds on the check, then hands up for A, B or C. The octane equation alone."},
+    {show:"s09-ans",hide:"s09-wq",cls:{"s09-c": "right", "s09-check": "done"},t:0.75,note:"C is right: 4.00 mol × 25 mol O₂ / 2 mol C₈H₁₈ = 50.0 mol. A (100. mol): that uses 25 per mole; the equation has 25 for every 2. The dot in \"100.\" marks three significant figures. B (0.320 mol): that ratio is upside down; put mol C₈H₁₈ on the bottom."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Grams to grams: three steps" data-sec="Grams to grams" data-ref="Reading §6.4.2">
+  <h2>Grams to grams: three steps</h2>
+  <div class="body">
+    <div class="pcover" id="s10-cv" data-label="rule"><div class="card rule reg ordc" id="s10-rc" data-label="rule"><p class="tag">Rule</p><p class="big">A balance measures grams. A mole ratio compares moles.</p><ol class="steps ord"><li><span class="k">1.</span><span>Divide by the molar mass of what you know.</span></li><li><span class="k">2.</span><span>Multiply by the mole ratio.</span></li><li><span class="k">3.</span><span>Multiply by the molar mass of what you want.</span></li></ol></div></div>
+    <div class="sim" id="s10-sim" data-sim="stoichMap" aria-label="The map from grams of octane to grams of carbon dioxide: four stations and three arrows, with the one-line setup under it; one step per press, each cancelled unit struck."></div>
+    <div class="ptrow rows d1" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p0" data-label="watch">Watch: what mass of CO<sub>2</sub> forms when 1.00&nbsp;g of octane burns?</p>
+      <p class="caprow" id="s10-p1" data-label="predict">Which unit will cancel first?</p>
+      <p class="caprow" id="s10-p2" data-label="step 1">Step 1. Divide by 114.23&nbsp;g/mol. Grams cancel: 0.008754&nbsp;mol.</p>
+      <p class="caprow" id="s10-p3" data-label="step 2">Step 2. Multiply by 16/2. Moles of octane cancel: 0.07003&nbsp;mol CO<sub>2</sub>.</p>
+      <p class="caprow" id="s10-p4" data-label="step 3">Step 3. Multiply by 44.01&nbsp;g/mol: 3.08&nbsp;g CO<sub>2</sub>.</p>
+      <p class="caprow" id="s10-p5" data-label="the check">Only g CO<sub>2</sub> is left. Oxygen from the air adds mass.</p>
+      <p class="caprow" id="s10-p6" data-label="dimensional analysis">Factors in one line let units cancel.<br>This is dimensional analysis, as in Unit 5.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s10-side">
+      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">From grams of a reactant, what is the first step?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s10-a" data-ok="0" data-fb="The ratio compares moles. Change grams to moles first."><b>A</b><span>Multiply by the mole ratio.</span></li><li class="opt" id="s10-b" data-ok="1" data-fb="Right. The mole ratio works only on moles."><b>B</b><span>Divide by the reactant's molar mass.</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="That is the last step, after the mole ratio."><b>C</b><span>Multiply by the product's molar mass.</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">B. The mole ratio works only on moles.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.4.2 on the rule card: "A balance measures grams. A mole ratio compares moles. So a mass problem has three steps. First, divide by the molar mass of what you know. Next, multiply by the mole ratio. Last, multiply by the molar mass of what you want." The Watch is the reading's worked example 4: 1.00 g C₈H₁₈ × 1 mol / 114.23 g × 16 mol CO₂ / 2 mol C₈H₁₈ × 44.01 g / 1 mol = 3.08 g CO₂. The middle amounts keep four significant figures (0.008754 mol, 0.07003 mol); round only at the end. The unrounded value, 3.082 g, comes back in §6.4.3 (slide 16). Honors (notes only, never on screen, never assessed; the reading's "Count the product molecules"): 0.07003 mol × 6.022 × 10²³ per mol = 4.22 × 10²² CO₂ molecules, eight for every octane molecule (the Avogadro constant of Unit 5). The check is u64-s4 (kept, plan call 19: deck 5.2 asked how to change grams into moles; this asks the first step of a reaction problem).</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-rc", "s10-cv"],t:1,note:"The rule first, the reading's three steps: a balance measures grams; a mole ratio compares moles. Step 1, divide by the molar mass of what you know; step 2, multiply by the mole ratio; step 3, multiply by the molar mass of what you want. Students copy them."},
+    {show:["s10-p0", "s10-sim", "s10-row"],hide:"s10-cv",stage:"s10-sim:g1/given",focus:"s10-sim",t:0.25,note:"Watch: what mass of CO₂ forms when 1.00 g of octane burns? The map: grams of octane, moles of octane, moles of CO₂, grams of CO₂."},
+    {show:"s10-p1",hide:"s10-p0",t:0.5,note:"Prediction: which unit will cancel first? Students write a guess. Listen for \"the mole ratio first\"."},
+    {show:"s10-p2",hide:"s10-p1",stage:"s10-sim:g1/s1",t:0.25,note:"Step 1. Divide by 114.23 g/mol, read \"grams per mole\": × 1 mol / 114.23 g. Grams of octane cancel: 0.008754 mol. The prediction's answer: grams."},
+    {show:"s10-p3",hide:"s10-p2",stage:"s10-sim:g1/s2",t:0.25,note:"Step 2. Multiply by the mole ratio 16/2: moles of octane cancel. 0.07003 mol CO₂, four significant figures in the middle."},
+    {show:"s10-p4",hide:"s10-p3",stage:"s10-sim:g1/s3",t:0.25,note:"Step 3. Multiply by 44.01 g/mol: moles of CO₂ cancel. 3.08 g CO₂, rounded only at the end (3.082 g unrounded)."},
+    {show:"s10-p5",hide:"s10-p4",stage:"s10-sim:g1/check",t:0.5,note:"The reading's check: only g CO₂ is left after cancelling (ringed). Each gram of octane makes about three grams of CO₂: oxygen from the air adds mass."},
+    {show:"s10-p6",hide:"s10-p5",t:0.5,note:"Factors in one line let units cancel: this is dimensional analysis, as in Unit 5."},
+    {show:["s10-check", "s10-side"],hide:"s10-row",stage:"s10-sim:g1/given",t:1,note:"Hands up for A, B or C. The map with the given only: 1.00 g of octane; no step on the picture."},
+    {show:"s10-ans",stage:"s10-sim:g1/s1",cls:{"s10-b": "right", "s10-check": "done"},cue:"slide 11: Why coefficients",t:0.5,note:"B is right: the mole ratio works only on moles, so divide by the reactant's molar mass first. A (multiply by the mole ratio): the ratio compares moles; change grams to moles first. C (multiply by the product's molar mass): that is the last step, after the mole ratio."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Why coefficients never compare grams" data-sec="Grams to grams" data-ref="Reading §6.4.2">
+  <h2>Why coefficients never compare grams</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="molView" aria-label="The four molecules of the octane equation in 3D: octane, oxygen, carbon dioxide and water; then octane alone, turning slowly; then a molar-mass chip under each molecule."></div>
+    <div class="sim over" id="s11-map" data-sim="stoichMap" aria-label="Two chip rows: 2 mol of octane is 228.46 g and 16 mol of carbon dioxide is 704.16 g; moles 8 to 1, mass about 3 to 1."></div>
+    <div class="ptrow rows e1" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="the molecules">The four molecules in the octane equation.</p>
+      <p class="caprow" id="s11-p1" data-label="octane">Octane, C<sub>8</sub>H<sub>18</sub>: 8 C and 18 H, 26 atoms.</p>
+      <p class="caprow" id="s11-p2" data-label="predict">Does one mole of each have the same mass?</p>
+      <p class="caprow" id="s11-p3" data-label="answer">No. Each substance has its own molar mass.</p>
+      <p class="caprow" id="s11-p4" data-label="compare">16&nbsp;mol CO<sub>2</sub> is 704.16&nbsp;g. 2&nbsp;mol octane is 228.46&nbsp;g.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s11-side">
+      <div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p>Coefficients count particles. Mass goes about 3 to 1, not 8 to 1.</p></div>
+      <div class="card" id="s11-c1" data-label="molar masses"><p class="tag">Molar masses in this unit</p><p>An element as the table prints it. A compound or a diatomic element: two decimals.</p></div>
+    </div>
+    <div class="pcover pchk" id="s11-cq" data-label="check"><div class="card mmrow" id="s11-mm" data-label="molar masses"><p class="lbl">Molar mass</p><p class="chips"><span class="chip"><span>CH<sub>4</sub> 16.04&nbsp;g/mol</span></span><span class="chip"><span>O<sub>2</sub> 32.00&nbsp;g/mol</span></span></p></div>      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q"><span class="nw eql">CH<sub>4</sub> + 2O<sub>2</sub> →</span> <span class="nw eqr">CO<sub>2</sub> + 2H<sub>2</sub>O.</span> What mass of O<sub>2</sub> does 5.00&nbsp;g of CH<sub>4</sub> need?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s11-a" data-ok="1" data-fb="Right. 5.00&nbsp;g&nbsp;÷&nbsp;16.04&nbsp;g/mol = 0.3117&nbsp;mol CH₄;&nbsp;×&nbsp;2 = 0.6234&nbsp;mol O₂;&nbsp;×&nbsp;32.00&nbsp;g/mol = 19.95&nbsp;g."><b>A</b><span>19.95&nbsp;g</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="That compares grams by coefficients: 5.00&nbsp;g&nbsp;×&nbsp;2. Go through moles."><b>B</b><span>10.0&nbsp;g</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="That skips the mole ratio. Each mole of CH₄ needs 2&nbsp;mol of O₂."><b>C</b><span>9.98&nbsp;g</span></li><li class="opt" id="s11-d" data-ok="0" data-fb="That uses 5.00 as moles. Divide by 16.04&nbsp;g/mol first."><b>D</b><span>320&nbsp;g</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">A. 5.00&nbsp;g&nbsp;÷&nbsp;16.04&nbsp;g/mol = 0.3117&nbsp;mol CH<sub>4</sub>;&nbsp;×&nbsp;2 = 0.6234&nbsp;mol O<sub>2</sub>;&nbsp;×&nbsp;32.00&nbsp;g/mol = 19.95&nbsp;g.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §6.4.2 "Why coefficients never compare grams": "Coefficients count particles. Each substance has its own molar mass." "16 mol of CO₂ has a mass of 704.16 g. 2 mol of octane has a mass of 228.46 g. Mass goes about 3 to 1, not 8 to 1." The molecules are the reading's MOLS shapes (octane from PubChem CID 356; O₂, CO₂ and H₂O from NIST CCCBDB) at the deck's scale, 0.968 px per pm: octane is about 1090 px long, so the picture takes the full width (plan call 10). Octane turns slowly about its long axis on its own frame; under reduced motion it holds a fixed view. The scale of slide 2: one apple outweighs two grapes. The box "Molar masses in this unit": an element alone as the table prints it (Al, 26.982 g/mol); a compound or a diatomic element to two decimals (H₂O, 18.02 g/mol; O₂, 32.00 g/mol); answers are accepted within about ±0.5%. Said aloud, not a check (u64-r7; deck 5.2 asked it): why is the molar mass of oxygen gas 32.00 g/mol and not 16.00 g/mol? Oxygen gas is O₂ molecules, two O atoms each. The check is u64-r6, four options in one row; its subject is the chip row of the two molar masses.</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-p0", "s11-sim", "s11-row"],stage:"s11-sim:four",focus:"s11-sim",t:0.25,note:"The four molecules in the octane equation: octane, C₈H₁₈; oxygen, O₂; carbon dioxide, CO₂; water, H₂O. The symbol is on every sphere; colors show the element."},
+    {show:"s11-p1",hide:"s11-p0",stage:"s11-sim:oct",t:0.25,note:"Octane alone, turning slowly: 8 C and 18 H, 26 atoms. Count the carbons along the chain."},
+    {show:"s11-p2",hide:"s11-p1",t:0.5,note:"Prediction: does one mole of each have the same mass? Hands up for yes, then no. Recall the scale of slide 2: one apple outweighs two grapes."},
+    {show:"s11-p3",hide:"s11-p2",stage:"s11-sim:mm",t:0.25,note:"No. Each substance has its own molar mass: 114.23, 32.00, 44.01 and 18.02 g/mol, the sums of the atomic masses. The prediction's answer: no."},
+    {show:["s11-p4", "s11-map"],hide:["s11-sim", "s11-p3"],stage:"s11-map:cmp",t:0.5,note:"16 mol of CO₂ has a mass of 704.16 g; 2 mol of octane, 228.46 g. In moles the ratio is 8 to 1; in mass about 3 to 1. Listen for \"grams follow the coefficients\"."},
+    {show:["s11-rule", "s11-side"],hide:"s11-row",t:1,note:"Students copy the rule card: coefficients count particles; mass goes about 3 to 1, not 8 to 1."},
+    {show:"s11-c1",t:0.5,note:"The reading's box \"Molar masses in this unit\": an element alone as the table prints it, such as Al, 26.982 g/mol; a compound or a diatomic element rounded to two decimal places. Answers within about ±0.5% are accepted. Ask aloud: why is O₂ 32.00 g/mol and not 16.00? (Two O atoms per molecule.)"},
+    {show:["s11-check", "s11-mm", "s11-cq"],hide:["s11-map", "s11-side"],t:1,note:"Hands up for A, B, C or D. The two molar masses are given as chips; the equation is in the question."},
+    {show:"s11-ans",cls:{"s11-a": "right", "s11-check": "done"},t:0.25,note:"A is right: 5.00 g ÷ 16.04 g/mol = 0.3117 mol CH₄; × 2 = 0.6234 mol O₂; × 32.00 g/mol = 19.95 g. B (10.0 g): that compares grams by coefficients: 5.00 g × 2; go through moles. C (9.98 g): that skips the mole ratio; each mole of CH₄ needs 2 mol of O₂. D (320 g): that uses 5.00 as moles; divide by 16.04 g/mol first."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Common wrong paths" data-sec="Grams to grams" data-ref="Reading §6.4.2">
+  <h2>Common wrong paths</h2>
+  <div class="body">
+    <div class="pcover" id="s12-cv" data-label="rule"><div class="card rule reg" id="s12-rc" data-label="rule"><p class="tag">Rule</p><p class="big">Go through moles: <span class="nw eql">grams →</span> <span class="nw eqr">moles</span> → <span class="nw eql">moles →</span> <span class="nw eqr">grams.</span></p></div></div>
+    <div class="sim" id="s12-sim" data-sim="stoichMap" aria-label="The one-line setup from 1.00 g of octane to grams of carbon dioxide; then each shortcut with its faulty factor outlined, its word and the number it gives struck."></div>
+    <div class="ptrow rows d1" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="the right path">The right path: 1.00&nbsp;g octane makes 3.08&nbsp;g CO<sub>2</sub>.</p>
+      <p class="caprow" id="s12-p1" data-label="predict">A shortcut skips a step. Will its answer be close?</p>
+      <p class="caprow" id="s12-p2" data-label="upside down">The ratio upside down: 0.0482&nbsp;g. The known substance goes on the bottom.</p>
+      <p class="caprow" id="s12-p3" data-label="no mole ratio">No mole ratio: 0.385&nbsp;g. That treats the reaction as 1 to 1.</p>
+      <p class="caprow" id="s12-p4" data-label="grams by coefficients">Grams compared by coefficients: 8.00&nbsp;g. Go through moles.</p>
+      <p class="caprow" id="s12-p5" data-label="coefficient used twice">A coefficient used twice: 49.3&nbsp;g. It belongs in the ratio only.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s12-side">
+      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">For 1.00&nbsp;g of octane, what went wrong?</p>
+        <p class="setupl" id="s12-setup" data-label="the setup">1.00&nbsp;×&nbsp;16/2&nbsp;×&nbsp;44.01 = 352&nbsp;g CO<sub>2</sub></p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s12-a" data-ok="0" data-fb="16/2 is the right way up. Grams never became moles."><b>A</b><span>The mole ratio is upside down.</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="44.01&nbsp;g/mol is right. The first step is missing."><b>B</b><span>The molar mass of CO<sub>2</sub> is wrong.</span></li><li class="opt" id="s12-c" data-ok="1" data-fb="Right. Divide by 114.23&nbsp;g/mol first. The answer is 3.08&nbsp;g."><b>C</b><span>Grams of octane were used as moles.</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">C. Divide by 114.23&nbsp;g/mol first: 3.08&nbsp;g.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's box "Common wrong paths", each with the number it gives for 1.00 g of octane (computed from each faulty setup): the ratio upside down, 0.0482 g ("The known substance goes on the bottom of the mole ratio, so its unit cancels."); no mole ratio, 0.385 g ("Skipping it treats every reaction as 1 to 1."); grams compared by coefficients, 8.00 g ("1.00 g of octane does not make 8.00 g of CO₂. Go through moles."); a coefficient used twice, × 16 × 44.01 g/mol, 49.3 g ("The coefficient belongs in the mole ratio only, never on the molar mass as well."; plan call 7: the reading names this path without a number); grams used as moles, 352 g ("1.00 × 16/2 × 44.01 = 352 g skips the first step"), shown only on the check's answer frame. The reading prints 8.00 g and 352 g; 0.0482 g and 0.385 g are computed from the reading's named setups (plan call 20). The thread: "Go through moles." The check is u64-s5; it stands alone, its setup in the question.</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-rc", "s12-cv"],t:1,note:"The rule first, the thread of the lesson: go through moles, grams → moles → moles → grams. Students copy it."},
+    {show:["s12-p0", "s12-sim", "s12-row"],hide:"s12-cv",stage:"s12-sim:wp/right",focus:"s12-sim",t:0.25,note:"The right path from slide 10: 1.00 g of octane makes 3.08 g of CO₂. Only g CO₂ is left."},
+    {show:"s12-p1",hide:"s12-p0",t:0.5,note:"Prediction: a shortcut skips a step. Will its answer be close to 3.08 g? Hands up for close, then far off."},
+    {show:"s12-p2",hide:"s12-p1",stage:"s12-sim:wp/upside",t:0.25,note:"The ratio upside down: × 2 mol C₈H₁₈ / 16 mol CO₂ gives 0.0482 g, struck. The known substance goes on the bottom of the mole ratio, so its unit cancels. The prediction's answer: far off."},
+    {show:"s12-p3",hide:"s12-p2",stage:"s12-sim:wp/noratio",t:0.25,note:"No mole ratio: 0.385 g, struck. Skipping the ratio treats every reaction as 1 to 1."},
+    {show:"s12-p4",hide:"s12-p3",stage:"s12-sim:wp/coef",t:0.25,note:"Grams compared by coefficients: 1.00 g × 16/2 = 8.00 g, struck. 1.00 g of octane does not make 8.00 g of CO₂. Go through moles. Listen for \"grams follow the coefficients\"."},
+    {show:"s12-p5",hide:"s12-p4",stage:"s12-sim:wp/twice",t:0.25,note:"A coefficient used twice: × 16 × 44.01 g/mol gives 49.3 g, struck. The coefficient belongs in the mole ratio only, never on the molar mass as well."},
+    {show:["s12-check", "s12-side"],hide:["s12-sim", "s12-row"],cls:{"s12-side": "chkfull"},t:1,note:"Hands up for A, B or C. The check stands alone: its setup, 1.00 × 16/2 × 44.01 = 352 g CO₂, is in the question."},
+    {show:["s12-ans", "s12-sim"],stage:"s12-sim:wp/asmoles",cls:{"s12-c": "right", "s12-check": "done", "s12-side": ""},t:0.75,note:"C is right: grams of octane were used as if they were moles: divide by 114.23 g/mol first; the answer is 3.08 g. The picture outlines the given, \"grams as moles\", and strikes 352 g. A (the mole ratio is upside down): 16/2 is the right way up; grams never became moles. B (the molar mass of CO₂ is wrong): 44.01 g/mol is right; the first step is missing."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s13" data-period="1" data-title="One picture: go through moles" data-sec="Summary" data-ref="Reading Review">
+  <h2>One picture: go through moles</h2>
+  <div class="body">
+    <div class="sim" id="s13-sim" data-sim="stoichMap" aria-label="The bare map: grams of A, moles of A, moles of B, grams of B, with words on the arrows: divide by the molar mass of A, multiply by the mole ratio, multiply by the molar mass of B."></div>
+    <div class="acc s13c">
+      <div class="card" id="s13-r1" data-label="moles to moles"><p class="tag">Moles of B from moles of A</p><p>Multiply by the mole ratio.</p></div>
+      <div class="card" id="s13-r2" data-label="grams to grams"><p class="tag">Grams of B from grams of A</p><p>Divide by A's molar mass. Multiply by the mole ratio. Multiply by B's molar mass.</p></div>
+      <div class="rstrip" id="s13-rs" data-label="what is conserved" data-zoom="strip"><p class="lbl">A balanced equation</p><p class="chips"><span class="chip"><span>atoms: always the same</span></span><span class="chip"><span>mass: always the same</span></span><span class="chip"><span>moles: can change</span></span></p></div>
+      <p class="line" id="s13-thread" data-label="the thread">Go through moles.</p>
+      <div class="qrow" id="s13-w" data-label="write 90 s"><div><ol class="frames"><li>To go from grams of A to grams of B, I <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>molar mass</span> <span>mole ratio</span> <span>coefficient</span> <span>cancel</span></p></div><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1: the reading's map and its review table's first two rows (moles of B from moles of A; grams of B from grams of A). Its last two rows are period 2's (the gallon's density, slide 16) and Honors (molecules from moles, slide 10's notes). The strip is the reading's box "What a balanced equation conserves" as a label line and three chips. The thread: "Go through moles." Period 1 ends here: collect three notebooks.</aside>
+  <script>Deck.frames('s13',[
+    {show:"s13-r1",stage:"s13-sim:map",t:0.5,note:"Ask: how do you get moles of B from moles of A? Multiply by the mole ratio, mol B / mol A, from the coefficients (slides 6 to 9). The map's middle arrow."},
+    {show:"s13-r2",t:0.5,note:"Grams of B from grams of A: divide by A's molar mass, multiply by the mole ratio, multiply by B's molar mass. The whole map, left to right (slides 10 to 12)."},
+    {show:"s13-rs",t:0.5,note:"A balanced equation: atoms always the same, mass always the same, moles can change (slide 8)."},
+    {show:"s13-thread",t:0.25,note:"The thread line, said together: go through moles."},
+    {show:"s13-w",hide:"s13-thread",timer:90,t:1.75,note:"Ninety seconds of writing with the frame and the word bank. End of period 1; collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §6.4.1 and §6.4.2">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow">
+      <div class="card"><p>Answer in your notebook.</p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td><span class="nw eql">2C<sub>8</sub>H<sub>18</sub> + 25O<sub>2</sub> →</span> <span class="nw eqr">16CO<sub>2</sub> + 18H<sub>2</sub>O.</span> Write the ratio from mol C<sub>8</sub>H<sub>18</sub> to mol H<sub>2</sub>O.</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">18&nbsp;mol H<sub>2</sub>O / 2&nbsp;mol C<sub>8</sub>H<sub>18</sub></span></td></tr>
+        <tr><td>What is always the same in a balanced equation? What can change?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">Atoms and mass stay. Molecules and moles can change.</span></td></tr>
+        <tr><td>Name the three steps from grams of A to grams of B.</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">Divide by the molar mass of A. Multiply by the mole ratio. Multiply by the molar mass of B.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: a mole ratio from the octane equation, known substance on the bottom (slides 6 and 7); what a balanced equation conserves (slide 8); the three steps (slide 10).</aside>
+  <script>Deck.frames('s14',[
+    {t:0.2,note:"Students read the three questions while you take attendance."},
+    {timer:90,label:"timer 90 s",t:1.5,note:"Ninety seconds. Students answer in the notebook."},
+    {show:"s14-a1",t:0.1,note:"18 mol H₂O / 2 mol C₈H₁₈: the known substance, octane, on the bottom. Listen for the ratio upside down."},
+    {show:"s14-a2",t:0.1,note:"Atoms of each element and the total mass stay the same. Molecules and moles can change: octane, 27 mol in and 34 mol out. Listen for \"balanced means equal moles\"."},
+    {show:"s14-a3",cue:"slide 15: Practice",t:0.1,note:"Divide by the molar mass of A; multiply by the mole ratio; multiply by the molar mass of B. Go through moles."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="Practice: methane and ethanol" data-sec="Grams to grams" data-ref="Reading §6.4.2">
+  <h2>Practice: methane and ethanol</h2>
+  <div class="body">
+    <div class="sim" id="s15-sim" data-sim="stoichMap" aria-label="The map from 10.0 g of methane to grams of oxygen, one step per press with each cancelled unit struck; then the answer of the ethanol question on the same map."></div>
+    <div class="ptrow rows d1" id="s15-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s15-p0" data-label="finish it">Finish it: what mass of O<sub>2</sub> does 10.0&nbsp;g of methane need?</p>
+      <p class="caprow" id="s15-p1" data-label="step 1">10.0&nbsp;g&nbsp;÷&nbsp;16.04&nbsp;g/mol = 0.6234&nbsp;mol CH<sub>4</sub>.</p>
+      <p class="caprow" id="s15-p2" data-label="step 2">× 2&nbsp;mol O<sub>2</sub> / 1&nbsp;mol CH<sub>4</sub> = 1.247&nbsp;mol O<sub>2</sub>.</p>
+      <p class="caprow" id="s15-p3" data-label="step 3">× 32.00&nbsp;g/mol = 39.9&nbsp;g O<sub>2</sub>.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s15-side">
+      <div class="card" id="s15-c1" data-label="twice and twice"><p class="tag">Twice and twice</p><p>Twice the moles, and each mole of O<sub>2</sub> has twice the mass.</p></div>
+      <div class="card" id="s15-c2" data-label="ethanol"><p class="tag">Ethanol</p><p>Ethanol, C<sub>2</sub>H<sub>5</sub>OH, is an alcohol mixed into US gasoline.</p></div>
+      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q"><span class="nw eql">C<sub>2</sub>H<sub>5</sub>OH + 3O<sub>2</sub> →</span> <span class="nw eqr">2CO<sub>2</sub> + 3H<sub>2</sub>O.</span> What mass of CO<sub>2</sub> forms from 46.0&nbsp;g of ethanol?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s15-a" data-ok="1" data-fb="Right. 0.9985&nbsp;mol&nbsp;×&nbsp;2 = 1.997&nbsp;mol CO₂;&nbsp;×&nbsp;44.01&nbsp;g/mol = 87.9&nbsp;g."><b>A</b><span>87.9&nbsp;g</span></li><li class="opt" id="s15-b" data-ok="0" data-fb="That skips the mole ratio. Each mole makes 2&nbsp;mol of CO₂."><b>B</b><span>43.9&nbsp;g</span></li><li class="opt" id="s15-c" data-ok="0" data-fb="That compares grams by coefficients: 46.0&nbsp;×&nbsp;2. Go through moles."><b>C</b><span>92.0&nbsp;g</span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">A. 0.9985&nbsp;mol&nbsp;×&nbsp;2 = 1.997&nbsp;mol CO<sub>2</sub>;&nbsp;×&nbsp;44.01&nbsp;g/mol = 87.9&nbsp;g.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">We do: the reading's worked example 5 (Finish it), CH₄ + 2O₂ → CO₂ + 2H₂O: 10.0 g CH₄ × 1 mol / 16.04 g × 2 mol O₂ / 1 mol CH₄ × 32.00 g / 1 mol = 39.9 g O₂. Students name the next factor before each press. The page's wrong numbers for this we-do and what each means: 9.975 skips the mole ratio and uses 16.00 g/mol, one O atom (0.6234 × 16.00); 19.95 skips the mole ratio (0.6234 × 32.00); 20 compares grams by coefficients (10.0 × 2); 640 uses 10.0 as moles (10.0 × 2 × 32.00). Slide 11's check did 5.00 g of methane (19.95 g of O₂): twice the methane needs twice the oxygen. Ethanol: the reading's worked example 6. No safety line for a bare equation. The check is u64-s6; it stands alone, the ethanol equation in its question.</aside>
+  <script>Deck.frames('s15',[
+    {show:["s15-p0", "s15-sim", "s15-row"],stage:"s15-sim:p1/given",focus:"s15-sim",t:0.5,note:"Finish it: what mass of O₂ does 10.0 g of methane need? Before each press, students name the next factor. First: divide by the molar mass of methane, 16.04 g/mol."},
+    {show:"s15-p1",hide:"s15-p0",stage:"s15-sim:p1/s1",t:0.5,note:"10.0 g ÷ 16.04 g/mol = 0.6234 mol CH₄. Grams of methane cancel. Next factor? The mole ratio, methane on the bottom."},
+    {show:"s15-p2",hide:"s15-p1",stage:"s15-sim:p1/s2",t:0.5,note:"× 2 mol O₂ / 1 mol CH₄ = 1.247 mol O₂. Next factor? The molar mass of O₂, 32.00 g/mol."},
+    {show:"s15-p3",hide:"s15-p2",stage:"s15-sim:p1/s3",t:0.5,note:"× 32.00 g/mol = 39.9 g O₂; only g O₂ is left. The page catches 9.975 (one O atom, no ratio), 19.95 (no ratio), 20 (grams by coefficients) and 640 (10.0 as moles)."},
+    {show:["s15-c1", "s15-side"],hide:"s15-row",t:0.5,note:"Twice the moles, and each mole of O₂ has twice the mass of a mole of methane: about four times the grams. Slide 11 did 5.00 g; twice the methane, twice the oxygen."},
+    {show:"s15-c2",t:0.5,note:"Ethanol, C₂H₅OH, is an alcohol mixed into US gasoline. Slide 18 comes back to it."},
+    {show:"s15-check",hide:["s15-sim", "s15-c1", "s15-c2"],cls:{"s15-side": "chkfull"},t:1,note:"Hands up for A, B or C. The check stands alone: its question writes the ethanol equation."},
+    {show:["s15-ans", "s15-sim"],stage:"s15-sim:eth/result",cls:{"s15-a": "right", "s15-check": "done", "s15-side": ""},t:0.5,note:"A is right: 46.0 g ÷ 46.07 g/mol = 0.9985 mol; × 2 = 1.997 mol CO₂; × 44.01 g/mol = 87.9 g. B (43.9 g): that skips the mole ratio; each mole makes 2 mol of CO₂. C (92.0 g): that compares grams by coefficients: 46.0 × 2; go through moles."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="A gallon of octane" data-sec="The gallon" data-ref="Reading §6.4.3">
+  <h2>A gallon of octane</h2>
+  <div class="body">
+    <div class="pcover" id="s16-cv" data-label="the gallon">      <div class="card reg" id="s16-c0" data-label="the gallon"><p class="tag">The gallon</p><p>One US gallon is 3.785&nbsp;L. Octane: 0.703&nbsp;g/mL at 20&nbsp;°C.</p><p class="sbadge" id="s16-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 24a12 12 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M17 24l6-9" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>Calculations only: gasoline and octane are flammable.</p></div><div class="card prompt" id="s16-pr" data-label="predict"><p class="big">Will a gallon of octane be more or less than 3.785&nbsp;kg?</p></div></div>
+    <div class="sim" id="s16-sim" data-sim="stoichMap" aria-label="The density path: 3.785 L times 1000 mL per L times 0.703 g per mL gives 2661 g of octane; then the map from 2661 g of octane to 8202 g of carbon dioxide; then the octane equation alone; then the map to 3.78 kg of water."></div>
+    <div class="ptrow rows d1" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p0" data-label="watch">Watch: 3.785&nbsp;L&nbsp;×&nbsp;1000 mL/L&nbsp;×&nbsp;0.703&nbsp;g/mL = 2661&nbsp;g. That is 2.66&nbsp;kg, below 3.785&nbsp;kg: octane is less dense than water.</p>
+      <p class="caprow" id="s16-p1" data-label="finish it">Finish it: 2661&nbsp;g of octane makes 8202&nbsp;g of CO<sub>2</sub>, or 8.20&nbsp;kg.</p>
+    </div></div>
+    <div class="ptrow rows cb" id="s16-cb" data-label="each gram"><div class="card"><p>8202&nbsp;g&nbsp;÷&nbsp;2661&nbsp;g = 3.08. Each gram of octane makes 3.08&nbsp;g of CO<sub>2</sub>.</p></div></div>
+    <div class="sidecol col acc" id="s16-side">
+      <div class="card" id="s16-c1" data-label="temperature"><p class="tag">Temperature</p><p>Density changes with temperature. So we state the temperature.</p></div>
+      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">What mass of water forms when the gallon of octane, 2661&nbsp;g, burns?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s16-a" data-ok="0" data-fb="That skips the mole ratio. Each mole of octane makes 9&nbsp;mol of water."><b>A</b><span>0.420&nbsp;kg</span></li><li class="opt" id="s16-b" data-ok="1" data-fb="Right. 23.30&nbsp;mol&nbsp;×&nbsp;18/2 = 209.7&nbsp;mol H₂O;&nbsp;×&nbsp;18.02&nbsp;g/mol = 3.78&nbsp;kg."><b>B</b><span>3.78&nbsp;kg</span></li><li class="opt" id="s16-c" data-ok="0" data-fb="That compares grams by coefficients: 2661&nbsp;g&nbsp;×&nbsp;9."><b>C</b><span>23.9&nbsp;kg</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">B. 23.30&nbsp;mol&nbsp;×&nbsp;18/2 = 209.7&nbsp;mol H<sub>2</sub>O;&nbsp;×&nbsp;18.02&nbsp;g/mol = 3.78&nbsp;kg.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.4.3: one US gallon is 3.785 L (NIST Handbook 44: exactly 3.785 411 784 L; notes only); octane's density is 0.703 g/mL at 20 °C (PubChem CID 356). 3.785 L × 1000 mL/L × 0.703 g/mL = 2661 g, 2.66 kg (the reading's 2660.9 g, kept to four figures). The reading's check line: "That is 2.66 kg, below 3.785 kg: octane is less dense than water." Then the map: 2661 g ÷ 114.23 g/mol = 23.30 mol octane; × 16/2 = 186.4 mol CO₂; × 44.01 g/mol = 8202 g, 8.20 kg. 8202 g ÷ 2661 g = 3.08: the same 3.08 g per gram as slide 10 (the blueprint's evidence line). The page's wrong numbers for 8202 g: 128.1 (the ratio upside down), 1025 (no mole ratio), 21288 (grams by coefficients, 2661 × 8), 936880 (2661 used as moles). Safety (the 6.4 reading's box): "This lesson has no lab work. Gasoline and octane are flammable, and their vapors catch fire easily. Here they appear in calculations only." The badge on every gallon frame; the check's octane equation is bare. The check is u64-s8.</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-c0", "s16-cv"],t:0.5,note:"One US gallon is 3.785 L; octane's density is 0.703 g/mL at 20 °C. The badge: calculations only; gasoline and octane are flammable. Safety (the 6.4 reading's box): \"This lesson has no lab work. Gasoline and octane are flammable, and their vapors catch fire easily. Here they appear in calculations only.\" NIST's exact gallon, 3.785 411 784 L, is for the notes only."},
+    {show:"s16-pr",t:0.5,note:"Prediction: will a gallon of octane be more or less than 3.785 kg? Hands up for more, then less. A liter of water is about 1 kg."},
+    {show:["s16-p0", "s16-sim", "s16-row"],hide:"s16-cv",stage:"s16-sim:gal/vol",focus:"s16-sim",t:1,note:"Watch: 3.785 L × 1000 mL/L × 0.703 g/mL = 2661 g. Liters and milliliters cancel; only grams are left. That is 2.66 kg, below 3.785 kg: octane is less dense than water. The prediction's answer: less."},
+    {show:["s16-c1", "s16-side"],hide:"s16-row",t:0.5,note:"Density changes with temperature, so we state the temperature: 0.703 g/mL at 20 °C."},
+    {show:["s16-p1", "s16-row"],hide:["s16-side", "s16-c1", "s16-p0"],stage:"s16-sim:gal/co2",t:0.5,note:"Finish it: 2661 g ÷ 114.23 g/mol = 23.30 mol octane; × 16/2 = 186.4 mol CO₂; × 44.01 g/mol = 8202 g, or 8.20 kg. The page catches 128.1 (upside down), 1025 (no ratio), 21288 (grams by coefficients) and 936880 (grams as moles)."},
+    {show:"s16-cb",hide:"s16-row",t:0.5,note:"8202 g ÷ 2661 g = 3.08: each gram of octane makes 3.08 g of CO₂, the same as 1.00 g on slide 10. EPA's 8,887 g is about three times the fuel too."},
+    {show:["s16-check", "s16-side"],hide:"s16-cb",stage:"s16-sim:eq",t:1,note:"Hands up for A, B or C. The octane equation alone; no badge on a bare equation."},
+    {show:"s16-ans",stage:"s16-sim:gal/h2o",cls:{"s16-b": "right", "s16-check": "done", "s16-sim": "nb"},t:0.5,note:"B is right: 23.30 mol × 18/2 = 209.7 mol H₂O; × 18.02 g/mol = 3778 g = 3.78 kg. The badge was shown with the gallon earlier on the slide. A (0.420 kg): that skips the mole ratio; each mole of octane makes 9 mol of water. C (23.9 kg): that compares grams by coefficients: 2661 g × 9."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="Where the mass comes from" data-sec="The gallon" data-ref="Reading §6.4.3">
+  <h2>Where the mass comes from</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="gallon" aria-label="A mass scale in kilograms: the octane bar of one gallon, 2.66 kg; then the oxygen bar, 9.32 kg, beside it, the reactants totalling 11.98 kg; then the products, 8.20 kg of carbon dioxide and 3.78 kg of water, also 11.98 kg."></div>
+    <div class="sim over" id="s17-map" data-sim="stoichMap" aria-label="The map from 2661 g of octane to 9318 g of oxygen."></div>
+    <div class="ptrow rows d1" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0" data-label="the fuel">A gallon of octane, a model for gasoline, has a mass of 2.66&nbsp;kg.</p>
+      <p class="caprow" id="s17-p1" data-label="predict">The fuel is 2.66&nbsp;kg. What else goes into the reaction?</p>
+      <p class="caprow" id="s17-p2" data-label="the map">23.30&nbsp;mol&nbsp;×&nbsp;25/2 = 291.2&nbsp;mol O<sub>2</sub>: 9318&nbsp;g, or 9.32&nbsp;kg.</p>
+      <p class="caprow" id="s17-p3" data-label="reactants">Reactants: 2.66&nbsp;kg + 9.32&nbsp;kg = 11.98&nbsp;kg.</p>
+      <p class="caprow" id="s17-p4" data-label="products">Products: 8.20&nbsp;kg of CO<sub>2</sub> + 3.78&nbsp;kg of water = 11.98&nbsp;kg.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s17-side">
+<div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p class="big">The CO<sub>2</sub> is mostly oxygen by mass. That oxygen comes from the air.</p></div>
+      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Where does the extra mass come from?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s17-a" data-ok="0" data-fb="Mass is conserved in every reaction."><b>A</b><span>Burning creates new mass.</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="The state adds no mass. Count the 9.32&nbsp;kg of oxygen."><b>B</b><span>Gases have more mass.</span></li><li class="opt" id="s17-c" data-ok="1" data-fb="Right. The gallon uses 9.32&nbsp;kg of oxygen. Both sides total 11.98&nbsp;kg."><b>C</b><span>Oxygen from the air joins the carbon and hydrogen of the fuel.</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">C. The gallon uses 9.32&nbsp;kg of oxygen.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.4.3 "Where the mass comes from": the gallon needs 23.30 mol × 25/2 = 291.2 mol O₂, 9318 g (9.32 kg); reactants 2.66 + 9.32 = 11.98 kg; products 8.20 kg CO₂ + 3.78 kg water = 11.98 kg (the water from slide 16's check). Mass is conserved; the CO₂ is mostly oxygen by mass, and that oxygen comes from the air. EPA says the same (the reading). The last scale of slide 2: the added grapes are the oxygen. The page's wrong numbers for 9318 g: 59.63 (the ratio upside down), 745.4 (no mole ratio), 33263 (grams by coefficients, 2661 × 12.5). Safety (the 6.4 reading's box): "This lesson has no lab work. Gasoline and octane are flammable, and their vapors catch fire easily. Here they appear in calculations only." The check is u64-r10; its stem is cut to its question (the word budget), as the picture shows the fuel, 2.66 kg, and the CO₂, 8.20 kg; the answer frame shows the full totals.</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-p0", "s17-sim", "s17-row"],stage:"s17-sim:fuel",focus:"s17-sim",t:0.25,note:"Back to the gallon: 2.66 kg of octane, a model for gasoline. The badge: calculations only. Safety (the 6.4 reading's box): \"This lesson has no lab work. Gasoline and octane are flammable, and their vapors catch fire easily. Here they appear in calculations only.\""},
+    {show:"s17-p1",hide:"s17-p0",t:0.5,note:"Prediction: the fuel is 2.66 kg. What else goes into the reaction? Students write one word. Listen for \"burning makes mass\"."},
+    {show:["s17-p2", "s17-map"],hide:["s17-sim", "s17-p1"],stage:"s17-map:gal/o2",t:0.5,note:"Oxygen: 23.30 mol of octane × 25/2 = 291.2 mol O₂; × 32.00 g/mol = 9318 g, or 9.32 kg. The page catches 59.63 (upside down), 745.4 (no ratio) and 33263 (grams by coefficients)."},
+    {show:["s17-p3", "s17-sim"],hide:["s17-map", "s17-p2"],stage:"s17-sim:o2",t:0.25,note:"Reactants: 2.66 kg of octane + 9.32 kg of oxygen = 11.98 kg. The prediction's answer: oxygen from the air."},
+    {show:"s17-p4",hide:"s17-p3",stage:"s17-sim:prod",t:0.25,note:"Products: 8.20 kg of CO₂ + 3.78 kg of water = 11.98 kg. Both sides total 11.98 kg: mass is conserved. Recall the last scale of slide 2: the grapes added mass."},
+    {show:["s17-rule", "s17-side"],hide:"s17-row",t:1,note:"Students copy the rule card: the CO₂ is mostly oxygen by mass; that oxygen comes from the air. EPA says the same."},
+    {show:"s17-check",hide:"s17-rule",stage:"s17-sim:s17/ask",cls:{"s17-sim": "nb"},t:1,note:"Hands up for A, B or C. Read the question aloud in full (the item bank's u64-r10): a gallon of octane, 2.66 kg, makes 8.20 kg of CO₂; where does the extra mass come from? The picture shows the fuel and the CO₂ only. The badge was shown earlier on the slide."},
+    {show:"s17-ans",stage:"s17-sim:prod",cls:{"s17-c": "right", "s17-check": "done"},t:0.75,note:"C is right: oxygen from the air joins the carbon and hydrogen of the fuel. The gallon uses 9.32 kg of oxygen; both sides total 11.98 kg. A (burning creates new mass): mass is conserved in every reaction. B (gases have more mass): the state adds no mass; count the 9.32 kg of oxygen."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="The model and EPA" data-sec="The gallon" data-ref="Reading §6.4.3">
+  <h2>The model and EPA</h2>
+  <div class="body">
+    <div class="sim" id="s18-sim" data-sim="gallon" aria-label="A mass scale in kilograms: the octane model's 8.20 kg of carbon dioxide beside EPA's 8.887 kg for gasoline; then the gap between them marked about 8%."></div>
+    <div class="ptrow rows d1" id="s18-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p0" data-label="the model and EPA">Octane model: 8.20&nbsp;kg of CO<sub>2</sub>. EPA, for gasoline: 8.887&nbsp;kg.</p>
+      <p class="caprow" id="s18-p1" data-label="predict">Is the octane calculation wrong?</p>
+      <p class="caprow" id="s18-p2" data-label="compare">The model is about 8% lower.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s18-side">
+<div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Real gasoline is a mixture, not pure octane. Its density and carbon content differ.</p></div>
+      <div class="card" id="s18-c1" data-label="a model fuel"><p class="tag">A model fuel</p><p>US gasoline may also hold up to 10% ethanol. Octane is only a model fuel.</p></div>
+      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">What best explains the difference?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s18-a" data-ok="1" data-fb="Right. Octane is a model fuel. EPA&#x27;s figure is for real gasoline."><b>A</b><span>Gasoline is a mixture, so its density and carbon content differ.</span></li><li class="opt" id="s18-b" data-ok="0" data-fb="The calculation conserves mass. The difference is in the fuel."><b>B</b><span>The calculation loses some carbon dioxide.</span></li><li class="opt" id="s18-c" data-ok="0" data-fb="EPA&#x27;s figure is carbon dioxide only."><b>C</b><span>EPA counts the water as carbon dioxide.</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">A. Octane is a model fuel.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §6.4.3 "The model and EPA": the octane model gives 8.20 kg of CO₂ per gallon; EPA gives 8,887 g for gasoline. The gap: (8.887 − 8.20) ÷ 8.887 = 7.7%, the blueprint's figure (call 8); the slide says "about 8%". Real gasoline is a mixture, not pure octane: its density and carbon content differ, and US gasoline may hold up to 10% ethanol. The gap is a model's limit, not an error. Safety (the 6.4 reading's box): "This lesson has no lab work. Gasoline and octane are flammable, and their vapors catch fire easily. Here they appear in calculations only." The check is u64-s7.</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-p0", "s18-sim", "s18-row"],stage:"s18-sim:s18/ask",focus:"s18-sim",t:0.25,note:"The octane model: 8.20 kg of CO₂ per gallon. EPA, for gasoline: 8.887 kg. The badge: calculations only. Safety (the 6.4 reading's box): \"This lesson has no lab work. Gasoline and octane are flammable, and their vapors catch fire easily. Here they appear in calculations only.\""},
+    {show:"s18-p1",hide:"s18-p0",t:0.5,note:"Prediction: is the octane calculation wrong? Hands up for yes, then no. Listen for \"EPA rounded\" and \"we made a mistake\"."},
+    {show:"s18-p2",hide:"s18-p1",stage:"s18-sim:vsepa",t:0.25,note:"The model is about 8% lower: (8.887 − 8.20) ÷ 8.887 = 7.7%, the blueprint's figure. Slide 4's Q3: close, but not the same."},
+    {show:["s18-rule", "s18-side"],hide:"s18-row",t:1,note:"Students copy the rule card: real gasoline is a mixture, not pure octane; its density and carbon content differ."},
+    {show:"s18-c1",t:0.5,note:"US gasoline may also hold up to 10% ethanol (slide 15). Octane is only a model fuel. The gap is the model's limit, not an error. The prediction's answer: no."},
+    {show:"s18-check",hide:["s18-rule", "s18-c1"],stage:"s18-sim:s18/ask",cls:{"s18-sim": "nb"},t:1,note:"Hands up for A, B or C. Read the question aloud in full (the item bank's u64-s7): pure octane gives 8.20 kg of CO₂ per gallon; EPA gives 8.887 kg for gasoline; which is the best explanation? The picture shows the two figures, no gap marked. The badge was shown earlier on the slide."},
+    {show:"s18-ans",stage:"s18-sim:vsepa",cls:{"s18-a": "right", "s18-check": "done"},t:0.5,note:"A is right: gasoline is a mixture, so its density and carbon content differ. Octane is a model fuel; EPA's figure is for real gasoline. The gap, 7.7%, is the model's limit. B (some carbon dioxide is lost): the calculation conserves mass; the difference is in the fuel. C (EPA counts the water): EPA's figure is carbon dioxide only."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s19" data-period="2" data-title="Grams to grams: I do, we do, you do" data-sec="Practice" data-ref="Reading §6.4.2 and §6.4.3">
+  <h2>Grams to grams: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s19-sim" data-sim="stoichMap" aria-label="The map from 14.0 g of nitrogen to grams of ammonia, then its answer; then the map from 1.00 g of octane to grams of water, then its answer."></div>
+    </div></div>
+    <div class="col acc">
+      <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Write the balanced equation.</span></li>
+        <li><span class="k">2.</span><span>Divide by the molar mass of what you know.</span></li>
+        <li><span class="k">3.</span><span>Multiply by the mole ratio, known on the bottom.</span></li>
+        <li><span class="k">4.</span><span>Multiply by the molar mass of what you want.</span></li>
+        <li><span class="k">5.</span><span>Check the unit left.</span></li></ol></div>
+      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do: making ammonia</p><ol class="isteps">
+        <li id="s19-i1" data-label="I do: question"><span class="nw eql">N<sub>2</sub> + 3H<sub>2</sub> →</span> <span class="nw eqr">2NH<sub>3</sub>.</span> What mass of NH<sub>3</sub> from 14.0&nbsp;g of N<sub>2</sub>?</li>
+        <li id="s19-i2" data-label="I do: answer">14.0&nbsp;g&nbsp;÷&nbsp;28.01&nbsp;g/mol = 0.4998&nbsp;mol N<sub>2</sub>.</li>
+        <li id="s19-i3">× 2/1, then&nbsp;×&nbsp;17.03&nbsp;g/mol = 17.0&nbsp;g NH<sub>3</sub>.</li></ol></div>
+      <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do: water from octane</p><ol class="isteps">
+        <li id="s19-w1" data-label="we do: question"><span class="nw eql">2C<sub>8</sub>H<sub>18</sub> + 25O<sub>2</sub> →</span> <span class="nw eqr">16CO<sub>2</sub> + 18H<sub>2</sub>O.</span> What mass of water forms from 1.00&nbsp;g of octane?</li>
+        <li id="s19-w2" data-label="we do: answer">0.008754&nbsp;mol&nbsp;×&nbsp;18/2 = 0.07879&nbsp;mol;&nbsp;×&nbsp;18.02&nbsp;g/mol = 1.42&nbsp;g H<sub>2</sub>O.</li></ol></div>
+      <div class="qrow" id="s19-yq" data-label="you do"><div class="card" data-zoom="none"><p>One-line setups. Cross out the units that cancel.</p></div><div class="timer"></div></div>
+      <table class="tbl compact yd ydstack" id="s19-yd" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. Where does a mole ratio come from?</span><span class="slot ya" data-b="s19-a1" data-label="answer 1">The coefficients of the balanced equation. Subscripts count atoms in one formula.</span></td></tr>
+        <tr><td><span class="yq">2. <span class="nw eql">CH<sub>4</sub> + 2O<sub>2</sub> →</span> <span class="nw eqr">CO<sub>2</sub> + 2H<sub>2</sub>O.</span> How many mol of H<sub>2</sub>O from 5.00&nbsp;mol CH<sub>4</sub>?</span><span class="slot ya" data-b="s19-a2" data-label="answer 2">5.00&nbsp;mol&nbsp;×&nbsp;2&nbsp;mol H<sub>2</sub>O / 1&nbsp;mol CH<sub>4</sub> = 10.0&nbsp;mol H<sub>2</sub>O.</span></td></tr>
+        <tr><td><span class="yq">3. <span class="nw eql">C<sub>2</sub>H<sub>5</sub>OH + 3O<sub>2</sub> →</span> <span class="nw eqr">2CO<sub>2</sub> + 3H<sub>2</sub>O.</span> A student gets 21.97&nbsp;g CO<sub>2</sub> from 46.0&nbsp;g ethanol. Find the error.</span><span class="slot ya" data-b="s19-a3" data-label="answer 3">The ratio is upside down. 2&nbsp;mol CO<sub>2</sub> / 1&nbsp;mol C<sub>2</sub>H<sub>5</sub>OH gives 87.89&nbsp;g.</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <aside class="notes">The steps card is the reading's §6.4.2 steps with the equation first and the check last (the blueprint's section 12). I do: the reading's worked example 7, N₂ + 3H₂ → 2NH₃: 14.0 g N₂ × 1 mol / 28.01 g × 2 mol NH₃ / 1 mol N₂ × 17.03 g / 1 mol = 17.0 g NH₃ (0.4998 mol N₂, 0.9996 mol NH₃). We do (u64-r12): 1.00 g of octane × 1 mol / 114.23 g × 18 mol H₂O / 2 mol C₈H₁₈ × 18.02 g / 1 mol = 1.42 g H₂O; the item bank's wrong options 0.158 g (no mole ratio) and 9.00 g (grams by coefficients). You do (call 6), the item bank's rows: row 1 (u64-r1; wrong options "subscripts" and "molar masses"), row 2 (u64-r3; wrong options 5.00 and 2.50), row 3 (u64-r8; wrong options "forgot the molar mass of CO₂" and "nothing: ethanol is a light fuel"). The page's wrong numbers for the ethanol question: 21.97 (the ratio upside down: row 3), 43.94 (no mole ratio), 92 (grams by coefficients), 4049 (46.0 used as moles). While circulating, read the setups, not the numbers: "A correct number does not prove a correct setup." (the blueprint's section 12). No safety line: no gallon on this slide.</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-steps",stage:"s19-sim:w1/given",focus:"s19-steps",t:0.3,note:"The steps of every task today: write the balanced equation; divide by the molar mass of what you know; multiply by the mole ratio, known on the bottom; multiply by the molar mass of what you want; check that only the wanted unit is left."},
+    {show:["s19-i", "s19-i1"],stage:"s19-sim:w1/given",focus:"s19-sim",t:0.2,note:"I do: making ammonia, N₂ + 3H₂ → 2NH₃. What mass of NH₃ from 14.0 g of N₂? Think aloud: step 2, divide by 28.01 g/mol."},
+    {show:["s19-i2", "s19-i3"],stage:"s19-sim:w1/result",t:0.3,note:"14.0 g ÷ 28.01 g/mol = 0.4998 mol N₂; × 2/1 = 0.9996 mol NH₃; × 17.03 g/mol = 17.0 g NH₃. Step 5: only g NH₃ is left."},
+    {show:["s19-w", "s19-w1"],hide:["s19-steps", "s19-i"],stage:"s19-sim:w2/given",t:0.2,note:"We do: what mass of water forms from 1.00 g of octane? Students say each factor before the press: ÷ 114.23 g/mol, then × 18/2, then × 18.02 g/mol."},
+    {show:"s19-w2",stage:"s19-sim:w2/result",t:0.3,note:"0.008754 mol × 18/2 = 0.07879 mol H₂O; × 18.02 g/mol = 1.42 g H₂O. The item bank catches 0.158 g (no ratio) and 9.00 g (grams by coefficients)."},
+    {show:["s19-yq", "s19-yd"],hide:"s19-w",t:0.25,note:"You do: three tasks in the notebook, one-line setups with the cancelled units crossed out. Read the three rows aloud."},
+    {timer:240,label:"timer 4 min",t:4,note:"Four minutes of silent work. Circulate and read the setups, not the numbers: a correct number does not prove a correct setup."},
+    {show:"s19-a1",hide:"s19-yq",t:0.15,note:"The timer is done; the you-do line leaves so the three answers fit. The coefficients of the balanced equation; subscripts count atoms in one formula. Listen for \"the subscripts\" and \"the molar masses\"."},
+    {show:"s19-a2",t:0.15,note:"5.00 mol × 2 mol H₂O / 1 mol CH₄ = 10.0 mol H₂O. Listen for 5.00 (one to one) and 2.50 (upside down)."},
+    {show:"s19-a3",t:0.15,note:"21.97 g is the ratio upside down: × 1/2 in place of × 2/1. 0.9985 mol × 2 mol CO₂ / 1 mol C₂H₅OH × 44.01 g/mol = 87.89 g. Slide 15's check gave 87.9 g."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 6.4.1 to 6.4.3">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses the same five steps.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s20-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s20-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s20-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>tick each criterion; one-line setup, units crossed out?</span></li>
+        <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as 6.3. The self-check adds the blueprint's section 12 line: "Is your setup in one line, with the units crossed out?"</aside>
+  <script>Deck.frames('s20',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Is your setup in one line, with the units crossed out?"},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 6.4.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student writes 4.00&nbsp;mol octane&nbsp;×&nbsp;2/16 = 0.500&nbsp;mol CO<sub>2</sub>. Explain the error.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. Which substance is known?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The known substance, <span class="gapk"><span class="gap"></span>,</span> goes on the <span class="gapk"><span class="gap"></span>.</span></li><li>The right ratio is <span class="gapk"><span class="gap"></span>.</span></li><li>So 4.00&nbsp;mol of octane makes <span class="gap"></span> mol of CO<sub>2</sub>.</li></ol><p class="bank"><b>Word bank:</b> <span>octane</span> <span>bottom</span> <span>top</span> <span>16&nbsp;mol CO<sub>2</sub> / 2&nbsp;mol C<sub>8</sub>H<sub>18</sub></span> <span>32.0</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>known on the bottom?</li><li>the right ratio?</li><li>32.0&nbsp;mol?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The known substance, octane, goes on the bottom. The right ratio is 16&nbsp;mol CO<sub>2</sub> / 2&nbsp;mol C<sub>8</sub>H<sub>18</sub>. So 4.00&nbsp;mol of octane makes 32.0&nbsp;mol of CO<sub>2</sub>.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Ask: which substance does the student know, and where does it go in the ratio?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the bigger number goes on the bottom\"."},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Is the setup in one line, with the units crossed out?"},
+    {show:"s21-sample",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"Compare with the sample. Reading §6.4.1: put the substance you know on the bottom, so its unit cancels; 4.00 mol × 16 mol CO₂ / 2 mol C₈H₁₈ = 32.0 mol CO₂ (slide 6's Watch). 2/16 gives 0.500, far too small."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 6.4.2">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student says 1.00&nbsp;g of octane makes 8.00&nbsp;g of CO<sub>2</sub>. The reason given: 16&nbsp;÷&nbsp;2 = 8. Explain the error.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What do coefficients compare?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Coefficients compare <span class="gapk"><span class="gap"></span>,</span> not grams.</li><li>Each substance has its own <span class="gapk"><span class="gap"></span>.</span></li><li>Going through moles gives <span class="gap"></span> g of CO<sub>2</sub>.</li></ol><p class="bank"><b>Word bank:</b> <span>moles</span> <span>particles</span> <span>molar mass</span> <span>3.08</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>coefficients compare moles?</li><li>molar masses differ?</li><li>3.08&nbsp;g?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Coefficients compare moles, not grams. Each substance has its own molar mass. Going through moles gives 3.08&nbsp;g of CO<sub>2</sub>.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: what do the coefficients 16 and 2 count?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"grams follow the coefficients\"."},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Is the setup in one line, with the units crossed out?"},
+    {show:"s22-sample",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"Compare with the sample. Reading §6.4.2: coefficients count particles, and each substance has its own molar mass; 1.00 g ÷ 114.23 g/mol × 16/2 × 44.01 g/mol = 3.08 g CO₂ (slides 10 to 12)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 6.4.3">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>Does EPA's 8.887&nbsp;kg prove the octane answer wrong?</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. What does the octane model give?</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The octane model gives <span class="gap"></span> kg of CO<sub>2</sub>.</li><li>Real gasoline is a <span class="gapk"><span class="gap"></span>,</span> not pure octane.</li><li>So the gap of about <span class="gap"></span> is the model's limit, not an error.</li></ol><p class="bank"><b>Word bank:</b> <span>8.20</span> <span>mixture</span> <span>8%</span> <span>density</span> <span>carbon content</span> <span>ethanol</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the model's value?</li><li>gasoline a mixture?</li><li>a limit, not an error?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The octane model gives 8.20&nbsp;kg of CO<sub>2</sub>. Real gasoline is a mixture, not pure octane. So the gap of about 8% is the model's limit, not an error.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.2,note:"Read the prompt aloud. Ask: what does the octane model give, and what is EPA's figure for?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"EPA rounded\"."},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Is the setup in one line, with the units crossed out?"},
+    {show:"s23-sample",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.025,note:"Compare with the sample. Reading §6.4.3: the model gives 8.20 kg; EPA's 8.887 kg is for gasoline, a mixture with a different density and carbon content, up to 10% ethanol; the gap is 7.7% (slide 18)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s24" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 6.4.1 to 6.4.3">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Do the coefficients also count moles?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>Yes, moles as well as molecules</span></li></ol><p class="reason">A mole is a fixed number of particles.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">Is the number of moles the same on both sides?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>No, the number of moles can change</span></li></ol><p class="reason">Octane: 27&nbsp;mol in, 34&nbsp;mol out. Atoms and mass stay the same.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Pure octane in place of gasoline: does it match EPA's 8.887&nbsp;kg?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>Close, but not the same</span></li></ol><p class="reason">Octane gives 8.20&nbsp;kg. Gasoline is a mixture.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>How can burning a gallon of fuel make three times its mass of CO<sub>2</sub>?</p></div>
+        <ol class="rail"><li id="s24-r1">Claim</li><li id="s24-r2">Evidence</li><li id="s24-r3">Reasoning</li><li id="s24-r4">Self-check</li><li id="s24-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s24-f1">A gallon of octane, <span class="gap"></span> kg, makes <span class="gap"></span> kg of CO<sub>2</sub>.</li>
+              <li id="s24-f2" data-label="evidence">The balanced equation gives the mole ratio <span class="gapk"><span class="gap"></span>.</span> The extra mass comes from <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f3" data-label="reasoning">EPA's figure is larger because <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s24-bank"><b>Word bank:</b> <span>mole ratio</span> <span>coefficient</span> <span>molar mass</span> <span>stoichiometry</span></p><p class="bank" id="s24-bank2"><span>conservation of mass</span> <span>oxygen</span> <span>mixture</span> <span>model</span></p></div>
+            <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">2.66&nbsp;kg makes 8.20&nbsp;kg</span></span><span class="chip"><span class="line">16&nbsp;mol CO<sub>2</sub> / 2&nbsp;mol C<sub>8</sub>H<sub>18</sub></span></span><span class="chip"><span class="line">9.32&nbsp;kg of oxygen from the air</span></span><span class="chip"><span class="line">gasoline is a mixture</span></span></p></div>
+            <div class="card reg" id="s24-sample" data-label="sample: claim and ratio"><p class="tag">Sample: claim and ratio</p><p>A gallon of octane, 2.66&nbsp;kg, makes 8.20&nbsp;kg of CO<sub>2</sub>. The balanced equation gives the mole ratio 16&nbsp;mol CO<sub>2</sub> / 2&nbsp;mol C<sub>8</sub>H<sub>18</sub>.</p></div>
+            <div class="card reg" id="s24-sample2" data-label="sample: the extra mass and EPA"><p class="tag">Sample: the extra mass and EPA</p><p>The extra mass comes from 9.32&nbsp;kg of oxygen in the air. EPA's figure is larger because gasoline is a mixture, not pure octane.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. The octane equation is not repeated here (the word budget): say it aloud with Q1 and Q2. Then the CER exit ticket on the driving question, which stays on screen while the sample shows. The reading's starters and word bank. Collect the exit tickets.</aside>
+  <script>Deck.frames('s24',[
+    {show:["s24-A", "s24-p1"],t:0.5,note:"Answer 1: A, yes, moles as well as molecules. A mole is a fixed number of particles, so the coefficients count moles too (slide 6). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Answer 2: C, the number of moles can change. Octane: 27 mol in, 34 mol out; atoms and mass stay the same (slide 8)."},
+    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Answer 3: B, close, but not the same. Octane gives 8.20 kg; gasoline is a mixture, so EPA's 8.887 kg is about 8% more (slide 18)."},
+    {show:["s24-B", "s24-fr", "s24-f1"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.5,note:"Exit ticket. Claim first: the gallon's mass and the CO₂ it makes."},
+    {show:"s24-f2",cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: the mole ratio from the balanced equation, and where the extra mass comes from."},
+    {show:"s24-f3",cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: why EPA's figure is larger. Three minutes of writing."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.25,note:"Self-check with the four chips: 2.66 kg makes 8.20 kg; 16 mol CO₂ / 2 mol C₈H₁₈; 9.32 kg of oxygen from the air; gasoline is a mixture."},
+    {show:"s24-sample",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.25,note:"Compare the claim and the ratio with the sample."},
+    {show:"s24-sample2",hide:["s24-fr", "s24-check"],t:0.25,note:"Compare the extra mass and EPA with the sample; the whole sample is on screen. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s25" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s25-t1"><span><b class="mono lbl">6.4.1</b> write mole ratios and change moles of one substance to another.</span><span class="rev small">Review: slides 6 to 9</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">6.4.2</b> change grams to grams through moles, never by coefficients.</span><span class="rev small">Review: slides 10 to 12 and 15</span></li>
+        <li id="s25-t3"><span><b class="mono lbl">6.4.3</b> find the CO<sub>2</sub> from a gallon and judge the answer.</span><span class="rev small">Review: slides 16 to 18</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.3,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s25-t1": "now"},label:"target 1",t:0.4,note:"Fingers for target 6.4.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "now"},label:"target 2",t:0.4,note:"Fingers for target 6.4.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "now"},label:"target 3",t:0.4,note:"Fingers for target 6.4.3. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s26" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 6.4">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two mole boxes joined by an arrow"><use href="#ic-m2m"/></svg><b>Mole to mole</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: four boxes in a row, grams, moles, moles, grams"><use href="#ic-g2g"/></svg><b>Grams to grams</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a fuel can marked kg"><use href="#ic-gal"/></svg><b>The gallon</b><span>4 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 6.5 asks what happens when one reactant runs out first.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 6.4 (the reading's): Mole to mole (4 cases), Grams to grams (4 cases), The gallon (4 cases). The reading's Next: Lesson 6.5 asks what happens when one reactant runs out first (limiting reactants).</aside>
+  <script>Deck.frames('s26',[
+    {t:0.5,note:"Point to the three missions. Next lesson: what happens when one reactant runs out first."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
