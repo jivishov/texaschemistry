@@ -206,3 +206,5 @@
 2026-12-16 orchestrator 02a: accepted (handoff EPA sentence fixed; deck and blueprint unchanged). FINAL.md written; turn: teacher.
 2026-12-17 teacher final: "Merge into main and switch on the slides link."
 2026-12-17 orchestrator final: merge prep 1125984 (6.4 Slides link on, artifacts removed); branch merged into main at f4308d6 and pushed. Workshop done.
+2026-12-17 teacher (verbatim): "Open jivishov/texaschemistry, read workshop/ORCHESTRATOR.md, and run a workshop. Assignment: unit 6, lesson 6.5.  Mode: in-session, lean. Base: main."
+2026-12-17 orchestrator 00 (session 01QHCxij): workshop unit 6, lesson 6.5 (in-session, lean, base main 804b004) on branch claude/gifted-clarke-5610fz (ASSIGNMENT judgment call 1). ASSIGNMENT.md written; the 6.4 workshop's briefs, reports, reviews and plan removed (history at 804b004); build.py --out reproduces all eleven registered decks byte-identical. Rejected deck 6.5 md5 eb61aa86, 938,207 bytes, never opened.
