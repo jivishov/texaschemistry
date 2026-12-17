@@ -480,12 +480,15 @@ test('the case file: scale at the desalination plant', () => {
   // File 6: checking a brine sample
   const s = U8.CASE.sample;
   const M1 = S.dilute({M2: s.M2, V2: s.V2, V1: s.V1});
-  printed(M1, 0.02773, 'brine Ca, M');
-  printed(S.MtoMgL(M1, 'Ca'), 1111, 'brine Ca, mg/L');
-  slips(0.02773, [[s.M2 * s.V1 / s.V2, 'inverse'], [s.M2 * (s.V2 - s.V1) / s.V1, 'added']]);
+  printed(M1, 0.02670, 'brine Ca, M');
+  printed(S.MtoMgL(M1, 'Ca'), 1070, 'brine Ca, mg/L');
+  // the fictional reading sits a few percent below File 3's model, so the evidence's 1,111 does not answer the task
+  const below = (ca2 - S.MtoMgL(M1, 'Ca')) / ca2 * 100;
+  assert.ok(below > 2 && below < 7, `sample is ${below}% below the model`);
+  slips(M1, [[s.M2 * s.V1 / s.V2, 'inverse'], [s.M2 * (s.V2 - s.V1) / s.V1, 'added']]);
   // each answer as the page prints it is accepted (item 82)
   for (const [v, ans] of [[0.172, M('Cl')], [0.148, M('Na')], [0.0180, M('Ca')], [0.621, A], [34100, U8.CASE.setPoint * A], [1.14, b.SiO2 / b.TDS * 100],
-    [5.00, S.cf(0.80)], [735, f.Ca * S.cf(0.80)], [1111, ca2], [2.00, most(0).g], [3.07, most(0.35).g], [3.84, most(0.48).g], [0.02773, M1], [1111, S.MtoMgL(M1, 'Ca')]])
+    [5.00, S.cf(0.80)], [735, f.Ca * S.cf(0.80)], [1111, ca2], [2.00, most(0).g], [3.07, most(0.35).g], [3.84, most(0.48).g], [0.0267, M1], [1070, S.MtoMgL(M1, 'Ca')]])
     assert.ok(S.judge(v, ans, {tol: S.tol(ans)}).ok, `${v} is accepted for ${ans}`);
   // the recommendation
   printed(S.overall(0.80, 0.35) * 100, 87, 'overall recovery, %');

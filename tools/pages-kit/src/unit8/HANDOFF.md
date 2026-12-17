@@ -1,4 +1,4 @@
-# Unit 8 handoff: Lessons 8.1 to 8.6 and the hub done; the case file, photos and slides remain
+# Unit 8 handoff: Lessons 8.1 to 8.6, the hub and the case file done; photos and slides remain
 
 First written after Lesson 8.1 (commit `295050c`), then updated after Lesson 8.2 was built and reviewed (commits
 `d1587d4`, `f7dbdde`, `c09c886`, `73a342e`, `67693d2`) after Lesson 8.3 (`98d7930`, `3643ce6`, `f634df8`) after Lesson 8.4 (`8a0fec5`, `a83f6b0`, `0d90150`) and after Lesson 8.5 (`accaba9` and the review fixes after it). A new session starts with no memory of that work; everything it
@@ -44,20 +44,16 @@ needs is in this file and the repository.
 | 3. `soln.js`, the unit data (`src/unit8/common.js`), glossaries 1 to 6, tests, image prompts | Done. |
 | 4. Lessons, one step each | **8.1 to 8.6 done and reviewed.** (8.6 built 2026-12-16.) Sections 3, 4 and 5 below describe 8.6 (rewritten 2026-12-16 from the blueprint, section 9, sections 2 and 11 to 14, and `research/r85-86-rules-molarity.md` items 7 to 12, with the sources opened again). `lessons/85/` is the format to copy. |
 | 5. Unit hub page, course-home tile, final checks | **Done.** Hub `unit8/index.html` (`f2bb9a3`), modelled on `unit7/index.html`; course-home tile live and linked (`46f29e2`); final checks 2026-12-17 (the commit that adds this line), which also set the home tile's TEKS to "C.11 · C.9" to match the hub. All section 7 checks pass on the whole unit; links, titles and TEKS agree across hub, pages, blueprint and lesson files; screenshots show no console errors and no horizontal scroll at 390 px. The fluoride standard was checked again on 2026-12-17: eCFR 40 CFR 141.62, current version (up to date as of 2026-12-15), "Fluoride 4.0" mg/L, section last amended 2016-12-28; EPA's "Fluoride in Drinking Water" still says 4.0 mg/L, last updated August 3, 2026. |
-| 6. Case file, "Scale at the desalination plant" | Optional, last. Until it exists the missions pages keep `noCaseTab:true`. |
+| 6. Case file, "Scale at the desalination plant" | **Done** (2026-12-17, commit `33477e2` and the review fixes after it). `unit8/casefile.html`, built by `kit.py build 8` from `src/unit8/casefile/` (`casefile.json`, `case.js`, `case.css`). The missions pages have their case tab again; the hub card and the course-home tile link to it. See section 9. |
 
 **Linked.** The course home `index.html` links to `unit8/index.html`, and the hub links to the blueprint and to
-`reading-8-1.html` to `reading-8-6.html` and `missions-8-1.html` to `missions-8-6.html`. Each reading links to its missions page;
-each page links back to the hub.
+`reading-8-1.html` to `reading-8-6.html`, `missions-8-1.html` to `missions-8-6.html` and `casefile.html`. Each reading links to its
+missions page, each missions page's Case file tab links to the case file, and each page links back to the hub.
 
 **What remains.**
-- The case file (step 6). The hub card shows it "In preparation"; the missions pages keep `noCaseTab:true` until it exists.
 - The photos. The hub uses drawn SVG bands; each card's band can be swapped for a photo by changing one `src`. The prompts are
   in `src/unit8/image-prompts.md`.
 - The slide decks. The hub shows each lesson's "Slides" link disabled ("Slides unavailable") until a deck exists.
-- The course-home tile in `index.html` says only "6 lessons" until the case file exists (the user's decision). When step 6
-  is built, restore the tile's case-file block ("Scale at the desalination plant") and its "6 lessons · case file" count,
-  following Unit 7's tile.
 
 ## 3. Read these first, in this order
 
@@ -493,6 +489,43 @@ Lesson 8.6 was reviewed by the same two reviewers (science and sources; items, m
     ones hidden by an earlier choice (8.6's bench hides its pipettes in the acid view). It now skips hidden buttons; shoot
     such views with a short script of your own.
 
+### Found in the case-file build and reviews (items 88 to 97)
+
+The case file was reviewed by the same two reviewers (science, sources and arithmetic; tasks, the recommendation check and
+wording). New kinds, and recurrences worth naming:
+
+88. **A limit applied outside the conditions it was calculated for.** The blueprint compared the brine with Hem's gypsum
+    limits for water with no sodium chloride and with 2,500 mg/L, and called the 35% brine supersaturated. The brine holds
+    about 9,500 mg/L, and Hem says more dissolved salt raises gypsum's solubility; a PHREEQC check put the 35% stage just
+    under saturation. A recurrence of item 6 at the scale of a whole case.
+    - *Prevent:* before comparing a sample with a tabulated limit, check that the sample's conditions match the table's
+      (salt content, temperature, equal ions). If they do not, say which way the difference pushes and let measured
+      results locate the real limit.
+89. **A rule of thumb used beyond its stated range.** Hem's 0.55 to 0.75 conductance ratio is stated for waters up to a
+    few thousand mg/L; the brine is 12,763. *Prevent:* read the sentence around a rule for its range, and state it.
+90. **A fit's direction presented as fact.** The WATEQ4F fit makes gypsum's limit fall slightly from 25 to 39 °C; another
+    data set makes it rise. A task asked by how much it "rises", and two feedback lines asserted the direction.
+    - *Prevent:* when a change is smaller than the spread between data sets, ask for its size, not its sign, and say the
+      table is a fit.
+91. **One comparison chosen because it fits.** The blueprint checked the concentration model on calcium only (1.8% off);
+    sulfate, chloride and dissolved solids from the same samples were 12 to 24% off. *Prevent:* show every row the same
+    two samples allow, and say why they are or are not a fair test (here: one day against a year's average).
+92. **Evidence that prints a task's answer through a "prediction".** File 6's evidence gave the model's 1,111 mg/L, and
+    the fictional reading was chosen to match it, so copying the prediction answered the task. *Prevent:* make a fictional
+    reading differ from the prediction by a plausible amount, and keep the number out of the decide options.
+93. **A later tab that relies on a fact only a wrong option's feedback gave.** The recommendation cited File 4 for the
+    antiscalant and the single-pass design, which appeared only in feedback. *Prevent:* list each fact the recommendation,
+    the sample report and its checks cite, and find each in a file's evidence.
+94. **A "not a limit" that the files do not settle.** "Whether calcium sulfate forms above 35%" was called settled, though
+    no run between 35% and 48% exists. *Prevent:* word each non-limit as exactly what a file shows ("in the pilot's 48% and
+    74% runs").
+95. **Calculated values called measured.** Hem's gypsum limits are calculated (his Figure 21). *Prevent:* copy the
+    source's verb: measured, calculated, estimated.
+96. **Fiction labels lost downstream.** File 6's reading was labelled fictional in its file but not in the recommendation's
+    evidence list or the sample report. *Prevent:* search every tab for each fictional value and label it each time.
+97. **Every decide key the longest, again** (items 11, 32 and 60). The first draft had the key longest in all six files.
+    *Prevent:* measure option lengths in the browser after each round; `qa/items.js` does not read a case file.
+
 Not fixed, needs a decision: a mission's number task is always labelled "Calculate · SEP 2(C)", also for curve readings.
 The label is hard-coded in `modules/js/missions.tpl.js`, which Units 1 to 7 use.
 
@@ -549,3 +582,23 @@ Then do the following by hand:
   `common.js` (`FLUORIDE.stock`, `.steps`, `.standards`) name the solution each step starts from.
 - **`soln.js` slip kinds added in 8.5:** `coef`, `coefInv`, `mmPpt` (mole ratio and molar mass of a precipitate), `ionMass`
   (stops at the mass of an ion) and `perL` (one liter for the whole volume).
+
+## 9. The case file
+
+- **How it is built.** Unit 7's case file is not one of the 74 pages `kit.py check` rebuilds: the lost generator made it. Its
+  anatomy is a missions page with the case-file header (`templates/casefile-chrome.html`, copied from Unit 7's page), the
+  unit's glossaries, kit modules and `common.js`, then the case's own script (`window.MISSIONS` with `noCaseTab:true`:
+  Briefing and Recommendation are custom tabs, the six files are cases) and the missions controller. `kit.assemble` has a
+  `casefile` kind for it, and `unitbuild.py` builds `src/unitN/casefile/casefile.json` into `unitN/casefile.html`. In its
+  recipe `lessons/85/sims.js` reuses a lesson's models (8.5's rules table).
+- **What it reads.** Every number comes from `U2.U8.CASE` through `U2.soln`; `U2.case8` exposes the values and
+  `ionsModel()` for `qa/frame3d.js`. The test 'the case file: scale at the desalination plant' recomputes them and checks
+  that each printed answer is accepted.
+- **Science limits kept on the page** (blueprint section 14 has the teacher note): Hem's two gypsum limits are for water
+  much less salty than the brine, so the page never calls the 35% brine supersaturated and lets the pilot's runs locate the
+  limit; a PHREEQC check (teacher note only) puts the 35% stage just under gypsum saturation and the 48% stage at it. Hem's
+  0.55 to 0.75 conductance ratio is stated for waters up to a few thousand mg/L. File 5 claims only that gypsum's limit
+  barely moves between 26 and 39 °C. The pilot's sulfuric acid stays off the page.
+- **Checks.** `qa.js` and `qa/slips.js` take `unit8/casefile.html` (slips.js now reads custom tabs and number-task
+  arrays). `qa/items.js` and `qa/sims.js` are written for lessons: measure the decide options' lengths and shoot the
+  case's models with a short script of your own.

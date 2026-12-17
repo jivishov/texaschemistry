@@ -224,8 +224,8 @@ const CASE={
   hemSO4:{pure:1480,salty:1800},
   tank:{hot:39,cooled:26},
   /* the temperatures of File 5's table of gypsum's limit (WATEQ4F), °C */
-  tankT:[10,25,26,39],
-  sample:{V1:10.00,V2:250.0,M2:0.001109,fictional:true},
+  tankT:[25,26,39],
+  sample:{V1:10.00,V2:250.0,M2:0.001068,fictional:true},
   src:['tarquin','macharg','hem','wateq']};
 /* gypsum's limit in pure water, g/L of CaSO4, from Hem's 25 °C value and the WATEQ4F fit for log K (Ca and SO4 equal, so the
    limit goes as the square root of K) */

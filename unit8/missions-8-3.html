@@ -1930,8 +1930,8 @@ const CASE={
   hemSO4:{pure:1480,salty:1800},
   tank:{hot:39,cooled:26},
   /* the temperatures of File 5's table of gypsum's limit (WATEQ4F), °C */
-  tankT:[10,25,26,39],
-  sample:{V1:10.00,V2:250.0,M2:0.001109,fictional:true},
+  tankT:[25,26,39],
+  sample:{V1:10.00,V2:250.0,M2:0.001068,fictional:true},
   src:['tarquin','macharg','hem','wateq']};
 /* gypsum's limit in pure water, g/L of CaSO4, from Hem's 25 °C value and the WATEQ4F fit for log K (Ca and SO4 equal, so the
    limit goes as the square root of K) */
@@ -2548,7 +2548,7 @@ function buildView(){const m=M.build;head(m);let built=store.get('built',[]);con
     const nxt=T.find(t=>!built.includes(t));const w=$('#bwork');const b=U2.btn(nxt?'Next model →':'All five built. Go to Models at work →','btn primary');b.style.marginTop='12px';b.onclick=()=>{if(nxt){cur=nxt;draw()}else{tab='work';store.set('mtab','work');render()}};w.append(b)}
   draw()}
 function caseFile(){$('#msub').textContent='Unit 8 capstone';$('#mtitle').textContent='Case file: Scale at the desalination plant';$('#mintro').textContent='';$('#dots').innerHTML='';$('#mscore').textContent='';
-  $('#mbody').innerHTML=`<div class="locked"><p class="label">Unit 8 case file</p><h2>How far can the plant push its brine before scale forms?</h2><p>You join the water-quality team at El Paso\'s inland desalination plant, which turns salty well water into drinking water and leaves a brine behind. Six evidence files use water as a solvent, conductivity, solubility and temperature, the solubility rules, molarity and dilution, covering C.11(A) to C.11(F), and end in a recommendation you write in your notebook.${M.caseNote?' '+M.caseNote:''}</p><p><a class="btn primary" href="${M.caseUrl||'casefile.html'}">Open the case file →</a></p></div>`}
+  $('#mbody').innerHTML=`<div class="locked"><p class="label">Unit 8 case file</p><h2>How far can the plant push its brine before scale forms?</h2><p>You join a fictional water-quality team at El Paso\'s inland desalination plant, which turns salty well water into drinking water and leaves a brine behind. Six evidence files use water as a solvent, conductivity, solubility and temperature, the solubility rules, molarity and dilution, covering C.11(A) to C.11(F), and end in a recommendation you write in your notebook.${M.caseNote?' '+M.caseNote:''}</p><p><a class="btn primary" href="${M.caseUrl||'casefile.html'}">Open the case file →</a></p></div>`}
 /* custom tab: the lesson mounts its own activity and reports progress through api.done(n) */
 function customView(k){const m=M[k];head(m);$('#dots').innerHTML='';const sc=()=>{const d=store.get('cdone',{});$('#mscore').textContent=m.total?`${d[k]||0} of ${m.total} done`:''};
   const body=$('#mbody');body.innerHTML='';
