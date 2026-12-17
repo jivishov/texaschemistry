@@ -46,6 +46,8 @@ function driver() {
   const api = {
     section(i) { const secs = $$('#s-read article > section'); const b = $('#pager [data-sec-go="' + i + '"]'); if (i && b) b.click(); const s = secs[i]; if (s.hidden) fail('section ' + i, 'the pager did not show it');
       const out = { id: s.id, title: s.dataset.title, watch: 0, practice: 0, checks: 0 };
+      /* every block of the section is drawn, including block types a unit adds */
+      [...s.children].filter(e => !e.hidden && !e.getBoundingClientRect().height).forEach(e => fail('section ' + s.id, 'a block is not drawn: <' + e.tagName.toLowerCase() + ' class="' + e.className + '">'));
       $$('[data-we]', s).forEach(root => { const ws = root.dataset.we.split(',').map(k => LIVE.we[k]);
         if (ws[0].kind === 'watch') { let g = 0; while ($('[data-n]', root) && g++ < 20) $('[data-n]', root).click(); if ($$('dd.hid', root).length) fail('worked example ' + ws[0].id, 'lines stay hidden'); out.watch++; return; }
         ws.forEach((w, k) => { const tab = $$('[role=tab]', root)[k]; if (tab) tab.click(); const host = $$('.tasksin', root)[k], where = 'worked example ' + w.id;

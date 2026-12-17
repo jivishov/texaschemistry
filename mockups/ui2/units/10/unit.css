@@ -1,9 +1,10 @@
 /* Unit 10's own classes: full-width readouts, slider rows, the fixed notes of its models, the sorter's cards,
    the steps of the 10.3 investigation, equations, and the ledgers and energy diagrams of the missions */
-/* readouts in rows that wrap: a wide one (an energy account, a source) shares the row with short ones when it fits */
+/* readouts in rows that wrap, one height per row; a wide one (an account, a source, what happened) has a row of its own,
+   since the kit keeps it as tall as its longest text and that text is long */
 .u10sim .ros{display:flex;flex-wrap:wrap;align-items:stretch}
 .u10sim .ros .ro{flex:1 1 130px;min-width:0}
-.u10sim .ros .ro.wide{flex:2.5 1 320px}
+.u10sim .ros .ro.wide{flex:1 1 100%}
 /* many of this unit's readouts hold a sentence or an equation, and each box is kept as tall as its longest text:
    values are set in the text face, with even figures, which wraps far less than the mono face */
 .u10sim .ro>span{font:600 16.5px/1.4 var(--display);font-variant-numeric:tabular-nums}
@@ -20,3 +21,12 @@
 /* several sliders in one model: two to a row, their tracks lined up */
 .u10sim .ctl:has(.rng ~ .rng) .rng{max-width:calc(50% - 9px)}
 .u10sim .ctl:has(.rng ~ .rng) .rng>span{min-width:4.4em}
+/* the procedure of the 10.3 investigation: one row per step, its number, its key word, then what to do */
+ol.u10steps{list-style:none;margin:0 0 1.2em;padding:4px 20px}
+ol.u10steps li{display:grid;grid-template-columns:28px 5.6em minmax(0,1fr);gap:2px 12px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
+ol.u10steps li:first-child{border-top:0}
+ol.u10steps .n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 13px var(--display);align-self:start;margin-top:1px}
+ol.u10steps b{font:700 15.5px var(--display);color:var(--accent)}
+ol.u10steps li>span:last-child{line-height:1.55}
+/* a label that heads the paragraphs after it */
+.u10lab{margin:1.6em 0 .45em}
