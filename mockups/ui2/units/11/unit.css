@@ -26,6 +26,15 @@
 /* a choice whose answer is a nuclide symbol or an equation: the symbols are the option, so they read larger */
 .opt .isn{font-size:1.3em}
 
+/* chain and energyKg draw squarish pictures: stacked under their controls they cannot fit a laptop screen, so on a wide
+   card they stand beside them, as the generator does for tall pictures */
+@container (min-width:680px){
+  .model [data-sim].u11sim:is([data-sim=chain],[data-sim=energyKg]){display:grid;grid-template-columns:minmax(300px,44%) minmax(0,1fr);align-items:start;align-content:start}
+  .model [data-sim].u11sim:is([data-sim=chain],[data-sim=energyKg])>*{grid-column:2}
+  .read .model [data-sim].u11sim:is([data-sim=chain],[data-sim=energyKg]):not(.tallpic)>.cv{grid-column:1;grid-row:1/span 40;width:auto;max-width:none;margin:12px 0 0 16px;position:sticky;top:calc(var(--bar) + 14px);max-height:calc(100vh - var(--bar) - 30px)}
+  .model [data-sim].u11sim:is([data-sim=chain],[data-sim=energyKg]) .ros{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+}
+
 /* medPick: the radiation and its use are sentences, the half-life a short value */
 @container (min-width:680px){.model [data-sim=medPick] .ros{grid-template-columns:minmax(0,1.25fr) minmax(0,.6fr) minmax(0,1.4fr)}}
 
