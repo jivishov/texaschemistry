@@ -2,7 +2,7 @@
 
 Workshop on branch `claude/gifted-clarke-5610fz`. Base `main` `804b004`; `main` has not moved since (checked 2026-12-18). Run per `workshop/ORCHESTRATOR.md`, in-session lean mode. Every step ran in this session.
 
-Status: **ready for the teacher.** Not merged. No pull request.
+Status: **ready to merge on the teacher's word of 2026-12-18** ("then merge to main and activate its link."). No pull request.
 
 ## What is on the branch
 
@@ -12,8 +12,8 @@ Status: **ready for the teacher.** Not merged. No pull request.
   - 3 Predict-now questions on slide 4 (B, C, A), revisited on slide 24.
   - Period 1 is slides 1 to 13 (44.5 min); period 2 is slides 14 to 26 (45.75 min).
   - Built by `python3 tools/slides-kit/build.py 6 5`, never hand-edited.
-  - **md5 `85edcf75683f673a0e3e4bdaa4a54035` (345,604 bytes, 2,988 lines)**, reproduced by the orchestrator's own rebuild.
-  - Deck history: step 01 `06595600…`; step 02 `85edcf75…` (slide 8's footer only).
+  - **md5 `2b86fe65751b120c8b1b521bdfc587e0` (345,601 bytes, 2,988 lines)**, reproduced by the orchestrator's own rebuild.
+  - Deck history: step 01 `06595600…`; step 02 `85edcf75…` (slide 8's footer names §6.5.2); fix round 02a `2b86fe65…` (that footer in the comma form "Reading §6.5.1, §6.5.2", on one line). Each later step changed that one line only.
 - **The lesson parts, `tools/slides-kit/parts/lessons/6-5/`.**
   - `sims.html`, with five animations:
     - `sandwich`: the hook, an analogy with its limit stated, no chemistry;
@@ -61,8 +61,8 @@ Status: **ready for the teacher.** Not merged. No pull request.
   - No shared part, `build.py` or `suite.py` changed. The only shared change is `xcheck.js`, above.
 - **Workshop record.**
   - `ASSIGNMENT.md`, `lessons/6-5.md`, `plan/6-5.md` (revision 2).
-  - Briefs 01 and 02, with their reports and reviews, and `log.md`.
-  - The step artifacts (`artifacts/01` and `/02`, about 21 MB). Removed at the merge; they stay in the branch history. No brief images.
+  - Briefs 01, 02 and 02a, with their reports and reviews, and `log.md`.
+  - The step artifacts (`artifacts/01`, `/02` and `/02a`, about 27 MB). Removed at the merge; they stay in the branch history. No brief images.
 
 ## Suite summary
 
@@ -82,7 +82,9 @@ Status: **ready for the teacher.** Not merged. No pull request.
 | xcheck | **131 of 131** |
 | contact and zoom sheets | made in both themes |
 
-- **The zoom matrix:** 12 of 12 viewport and scale combinations per theme, 3,636 zoomed states each, **0 fails**.
+**Fix round 02a** (deck `2b86fe65…`, one footer string shorter): `suite.py 6 5 --theme both --only walk,back,layout,xcheck,contact` gives **9 of 9 PASS**; layout overlap 0 in both themes; xcheck 131 of 131 (re-run by the orchestrator); 0 of 168 frames wrap a footer line in either theme. The zoom and chem audits were not re-run: the footer is not a zoom unit, and chem asserts no footer of slide 8.
+
+- **The zoom matrix** (step 02): 12 of 12 viewport and scale combinations per theme, 3,636 zoomed states each, **0 fails**.
 - **Contrast** (`artifacts/02/contrast.txt`, in the branch history):
   - Every text reads 4.5 : 1 or more in both themes, and every mark and outline 3 : 1 or more.
   - The lowest canvas text reads 5.12 light and 5.48 dark; the lowest DOM text 5.61 light and 6.96 dark.
@@ -102,12 +104,12 @@ Status: **ready for the teacher.** Not merged. No pull request.
 
 - Plan calls 1 to 25: confirmed ("Confirm revision 2").
 - Review 01's decisions (the bank's rounded wrong answers "0.0600 mol" and "612 L", particle sizes Mg 66, Cl 62, H 60 px, checkpoint timing, R1): sent with the deck; step 02 was released with no remarks.
-- **Step 02's four calls, not yet confirmed:**
+- **Step 02's four calls** (the teacher's answer was the fix round and then the merge word, with no objection to them):
   1. xcheck reads a code's several matrix rows together, instead of a new registry format.
   2. R1 went into step 02; there was no fix round 01a.
   3. The two unit-wide blueprint sentences name 6.5 as they name 6.1 to 6.4.
   4. The 6.6 card keeps 6.5's old deck line until the 6.6 deck is rebuilt.
-- **One choice:** on slide 8's last frame the footer "Limiting reactants · Reading §6.5.1 and §6.5.2" wraps to two lines beside the cue to slide 9. Nothing is clipped; 6.2 and 5.1 have one frame each like it. Kept as is unless you ask for one line (a small fix round).
+- **Slide 8's footer:** the teacher asked for it on one line ("Fix slide 8 footer first"). Fix round 02a uses the comma form of 5.3 and 5.5, "Reading §6.5.1, §6.5.2" (488 px in the 512 px it has on the last frame).
 
 ## The teacher's words during the workshop
 
@@ -115,6 +117,8 @@ Status: **ready for the teacher.** Not merged. No pull request.
 - "Confirm revision 2".
 - "Report current status".
 - "Start step 2".
+- "Fix slide 8 footer first".
+- "then merge to main and activate its link."
 
 ## Left for later (not in this branch)
 
@@ -128,9 +132,9 @@ None of these blocks this deck.
 
 ## Merge
 
-The teacher merges, or gives the word here ("commit and push", or "merge into main"). On that word only:
+On the teacher's word "then merge to main and activate its link.":
 1. **Merge prep** on the branch, one commit:
    - switch on the 6.5 row's Slides link in `unit6/index.html` (`<a aria-disabled="true" title="Slides unavailable">Slides</a>` → `<a href="slides-6-5.html">Slides</a>`, as 6.1 to 6.4; CRLF kept);
    - remove `workshop/artifacts/` (there are no brief images);
-   - re-run `build.py --all`: all twelve md5s as above.
+   - re-run `build.py --all`: all twelve md5s as above (6.5 `2b86fe65…`).
 2. **Merge** the branch into `main` with `--no-ff` and push. `main` is still `804b004`, so no conflicts are expected.

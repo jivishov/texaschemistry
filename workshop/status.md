@@ -1,10 +1,12 @@
-turn: implementer
-step: 02a
-waiting_for: the implementer's report `reports/02a-footer-6-5.md` (brief `briefs/02a-footer-6-5.md`; in-session agent, high effort), then review 02a and FINAL.md updated.
+turn: orchestrator
+step: merge
+waiting_for: nothing; the teacher gave the merge word ("then merge to main and activate its link."). Merge prep, then the merge into main.
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-18, session 01QHCxij, fix round 02a running:** the teacher answered FINAL with "Fix slide 8 footer first". Brief 02a: slide 8's reference "Reading §6.5.1 and §6.5.2" → "Reading §6.5.1, §6.5.2" (the comma form of 5.3 and 5.5; measured 488 px against the 512 px `#sec` gets beside s8f7's cue, against 535 px now), the handoff's two lines on it, a footer-wrap scan of all frames, walk/back/layout/xcheck/contact both themes. To continue: read the report, review 02a, update FINAL.md (new deck md5, the choice resolved), set turn: teacher and ask again about the merge.
+**Current, 2026-12-18, session 01QHCxij, 02a accepted, merging:** review `reviews/02a-footer-6-5.md` accepts fix round 02a (deck `2b86fe65751b120c8b1b521bdfc587e0`, slide 8 footer "Reading §6.5.1, §6.5.2" on one line in both themes, xcheck 131 of 131, eleven reference md5s unchanged). FINAL.md updated. The teacher's word "then merge to main and activate its link." covers the merge: merge prep (6.5 Slides link on in `unit6/index.html`, CRLF kept; `workshop/artifacts/` removed; `build.py --all`), then `git merge --no-ff` into `main` and push.
+
+**Before, fix round 02a running:** the teacher answered FINAL with "Fix slide 8 footer first". Brief 02a: slide 8's reference "Reading §6.5.1 and §6.5.2" → "Reading §6.5.1, §6.5.2" (the comma form of 5.3 and 5.5; measured 488 px against the 512 px `#sec` gets beside s8f7's cue, against 535 px now), the handoff's two lines on it, a footer-wrap scan of all frames, walk/back/layout/xcheck/contact both themes. To continue: read the report, review 02a, update FINAL.md (new deck md5, the choice resolved), set turn: teacher and ask again about the merge.
 
 **Before, step 02 accepted, FINAL written:** the implementer finished brief 02 (report `reports/02-final-6-5.md`): R1 (slide 8 footer "Reading §6.5.1 and §6.5.2", deck `85edcf75683f673a0e3e4bdaa4a54035`), the ten blueprint edits (md5 `69458feed2d42f067dd7bf3da0c94138`, equal to the reference diff), xcheck's several-rows rule (diff = the proposal plus one comment line, md5 `aec96278…`), dark theme (no fix needed), final suite 23 of 23 both themes with the matrix, README, `docs/handoff-6-5.md`. Review `reviews/02-final-6-5.md` accepts it with no fix round; the orchestrator re-ran the rebuilds (twelve md5s), xcheck on 6.4 (123 of 123) and 6.5 (131 of 131), opened all 18 sheets and read the handoff in full. `FINAL.md` holds the md5s, the suite summary and the merge instruction. To continue: on the teacher's word, do the merge prep (6.5 Slides link on in `unit6/index.html`, CRLF kept; `workshop/artifacts/` removed; `build.py --all` md5s unchanged), then merge into `main` with `--no-ff` and push, only if the teacher says so. If the teacher wants slide 8's footer on one line, write a small fix brief 02a first.
 
