@@ -222,3 +222,4 @@
 2026-12-18 orchestrator 02a (session 01QHCxij): brief 02a written (briefs/02a-footer-6-5.md): slide 8 reference to the comma form "Reading §6.5.1, §6.5.2" (488 px vs 512 px available on s8f7; precedent 5.3, 5.5), handoff lines, footer-wrap scan, light/dark walk, back, layout, xcheck, contact. Implementer spawned in session at high effort; turn: implementer
 2026-12-18 teacher (verbatim): "then merge to main and activate its link."
 2026-12-18 orchestrator 02a (session 01QHCxij): report 02a received; review 02a written (reviews/02a-footer-6-5.md): accepted. Verified here: build.py --all (eleven reference md5s; 6.5 2b86fe65), slide 8 #sec one line on f0 to f7 in both themes, xcheck 131/131 re-run, light s8f7 frame viewed. FINAL.md updated; merge prep next on the teacher's word
+2026-12-18 orchestrator final: merge prep a908f62 (6.5 Slides link on, artifacts removed); branch merged into main at 54f5da5 and pushed. Workshop done.

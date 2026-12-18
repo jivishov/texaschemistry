@@ -1,10 +1,12 @@
-turn: orchestrator
-step: merge
-waiting_for: nothing; the teacher gave the merge word ("then merge to main and activate its link."). Merge prep, then the merge into main.
+turn: teacher
+step: done
+waiting_for: nothing. Deck 6.5 is merged into main (54f5da5) with its Slides link on; the workshop is finished.
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-18, session 01QHCxij, 02a accepted, merging:** review `reviews/02a-footer-6-5.md` accepts fix round 02a (deck `2b86fe65751b120c8b1b521bdfc587e0`, slide 8 footer "Reading §6.5.1, §6.5.2" on one line in both themes, xcheck 131 of 131, eleven reference md5s unchanged). FINAL.md updated. The teacher's word "then merge to main and activate its link." covers the merge: merge prep (6.5 Slides link on in `unit6/index.html`, CRLF kept; `workshop/artifacts/` removed; `build.py --all`), then `git merge --no-ff` into `main` and push.
+**Current, 2026-12-18, session 01QHCxij, done:** merge prep `a908f62` (6.5 Slides link on, `workshop/artifacts/` removed, twelve md5s unchanged) and the merge `54f5da5` into `main`, pushed, on the teacher's word "then merge to main and activate its link.". FINAL.md records it. A new workshop starts from `main` (for 6.6: the `l66` card's old deck line, the gas-volume row's 6.6 part, the 6.6 deck moving to `old-slides/`).
+
+**Before, 02a accepted, merging:** review `reviews/02a-footer-6-5.md` accepts fix round 02a (deck `2b86fe65751b120c8b1b521bdfc587e0`, slide 8 footer "Reading §6.5.1, §6.5.2" on one line in both themes, xcheck 131 of 131, eleven reference md5s unchanged). FINAL.md updated. The teacher's word "then merge to main and activate its link." covers the merge: merge prep (6.5 Slides link on in `unit6/index.html`, CRLF kept; `workshop/artifacts/` removed; `build.py --all`), then `git merge --no-ff` into `main` and push.
 
 **Before, fix round 02a running:** the teacher answered FINAL with "Fix slide 8 footer first". Brief 02a: slide 8's reference "Reading §6.5.1 and §6.5.2" → "Reading §6.5.1, §6.5.2" (the comma form of 5.3 and 5.5; measured 488 px against the 512 px `#sec` gets beside s8f7's cue, against 535 px now), the handoff's two lines on it, a footer-wrap scan of all frames, walk/back/layout/xcheck/contact both themes. To continue: read the report, review 02a, update FINAL.md (new deck md5, the choice resolved), set turn: teacher and ask again about the merge.
 

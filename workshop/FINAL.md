@@ -2,7 +2,7 @@
 
 Workshop on branch `claude/gifted-clarke-5610fz`. Base `main` `804b004`; `main` has not moved since (checked 2026-12-18). Run per `workshop/ORCHESTRATOR.md`, in-session lean mode. Every step ran in this session.
 
-Status: **ready to merge on the teacher's word of 2026-12-18** ("then merge to main and activate its link."). No pull request.
+Status: **merged into `main` on the teacher's word of 2026-12-18** ("then merge to main and activate its link."), merge commit `54f5da5`, with the 6.5 Slides link on the Unit 6 page. No pull request (the teacher asked for the merge). `main` had not moved since `804b004`, so the merge had no conflicts; the merged tree equals the branch tree.
 
 ## What is on the branch
 
@@ -44,7 +44,7 @@ Status: **ready to merge on the teacher's word of 2026-12-18** ("then merge to m
     - safety badges and the color code, with contrast in both themes;
     - answer letters, readability and known limitations;
     - notes for 6.6 and the blueprint form.
-- **`unit6/index.html`:** unchanged. The 6.5 row's Slides link is still "Slides unavailable"; it is switched on at the merge.
+- **`unit6/index.html`:** the 6.5 row's Slides link is switched on (`slides-6-5.html`), in the same form as 6.1 to 6.4, beside Reading and Missions (one line, CRLF kept).
 - **Unchanged throughout.**
   - The eleven reference decks are byte-identical:
     - 4.1 `ebd342f1ee0e11c47157141cf3b2a59b`
@@ -62,7 +62,7 @@ Status: **ready to merge on the teacher's word of 2026-12-18** ("then merge to m
 - **Workshop record.**
   - `ASSIGNMENT.md`, `lessons/6-5.md`, `plan/6-5.md` (revision 2).
   - Briefs 01, 02 and 02a, with their reports and reviews, and `log.md`.
-  - The step artifacts (`artifacts/01`, `/02` and `/02a`, about 27 MB). Removed at the merge; they stay in the branch history. No brief images.
+  - The step artifacts (`artifacts/01`, `/02` and `/02a`, about 27 MB). Removed at the merge; they stay in the branch history at `44e70f6`. No brief images.
 
 ## Suite summary
 
@@ -130,11 +130,7 @@ None of these blocks this deck.
   - The layout audit's motion-on pass samples live stages only. 6.5 has none; its glides are covered on the bench.
 - **Content outside this workshop:** the blueprint's 6.6 card still prints 6.5's old deck line (file line 336), and the gas-volume row's 6.6 part is unchanged; both change with the 6.6 deck. The 6.6 deck moves to `unit6/old-slides/` when it is rebuilt.
 
-## Merge
+## Merge (done)
 
-On the teacher's word "then merge to main and activate its link.":
-1. **Merge prep** on the branch, one commit:
-   - switch on the 6.5 row's Slides link in `unit6/index.html` (`<a aria-disabled="true" title="Slides unavailable">Slides</a>` → `<a href="slides-6-5.html">Slides</a>`, as 6.1 to 6.4; CRLF kept);
-   - remove `workshop/artifacts/` (there are no brief images);
-   - re-run `build.py --all`: all twelve md5s as above (6.5 `2b86fe65…`).
-2. **Merge** the branch into `main` with `--no-ff` and push. `main` is still `804b004`, so no conflicts are expected.
+1. **Merge prep** `a908f62` on the branch: the 6.5 Slides link switched on; `workshop/artifacts/` removed; `build.py --all` re-run, all twelve md5s as above (6.5 `2b86fe65…`).
+2. **Merge** `54f5da5`: the branch merged into `main` with `--no-ff` and pushed, on the teacher's word.
