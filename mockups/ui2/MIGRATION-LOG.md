@@ -20,6 +20,14 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 | D10 | Pictures: drawings stay, marked pending, every slot in `image-manifest.json`. Tiles of Units 1 to 7 reuse the photos of the live unit pages unchanged; Unit 8 uses its drawn placeholders. Nothing from the web. |
 | D12 | Display defects without text change are fixed; content issues are listed; no content is changed. |
 
+## Open for the teacher
+
+| # | Open choice | Where it stands |
+|---|---|---|
+| D8 | Unit 2 | On hold. Both conditions (Unit 1 fixed, comparison tool fixed) are met; it starts only on the teacher's word, relayed by the parent session. |
+| O1 | 3.1's table navigator at 1366 x 657 | Its brief sits above the table up to 1500 px wide (C4), so the element tiles are 40 px tall. With the table's last row on screen, the clue is visible and the navigator's message is not (it is at 1024 x 768, 1180 x 820 and 1366 x 900). The other way is the published side-by-side layout, which keeps the message in view with tiles about 21 x 23 px. A sticky brief was tried and hides the clue. (Items A and C below.) |
+| O2 | Model parts on the model's left edge | 81 models on 33 pages of Units 1 and 3 to 8 (66 different) have a part the new model frame does not inset; fixed only for 1.4's legend. A general fix is one rule per part kind and a review of each model (item D below). |
+
 ## A1. Baseline
 
 - `build.sh` now defaults to the kit at commit `2c2b37c` instead of the branch name.
@@ -895,3 +903,13 @@ now). Nothing outside `mockups/` changed.
 Repo bytes per unit: Unit 1 7,097,186; Unit 3 2,646,608; Unit 4 3,803,693; Unit 5 5,758,690; Unit 6 7,258,416; Unit 7
 7,802,003; Unit 8 4,747,882; Unit 9 1,705,385; Unit 10 1,642,936; Unit 11 1,482,314. Unit 8 is built from 4a72ae8, still
 the newest tip of its branch.
+
+## Follow-up to F (the parent's review of 9298d24)
+
+`check.js` also fails a control row (the nearest `.grp`, `.ctl`, `.a3ctl` or `.seg` around a button) that shows the same
+sign on two buttons with different names. A button's sign is its icon (Reset and Start over share one), or its one symbol
+when its text has no letter or digit; a plain right-pointing triangle counts as Play's sign. On 4.4 as committed at
+044c5c5 it fails five times ("Next step" and "Play" show the same sign); on the final pages no row fails it: 59 of 59
+at 1366 x 657, 1024 x 768 and 768 x 1024. G and H were done in 4511f1a. The open choice of item A (3.1's navigator at
+1366 x 657) is on the teacher's list at the top of this log, with D8 and item D. Only `check.js`, the README and this log
+change here; the pages are those of 4511f1a.

@@ -39,12 +39,22 @@ function driver() {
      on the page as a plain triangle then */
   const lateSteps = new Map();
   const stepsLate = () => { lateSteps.forEach((where, b) => { if (b.isConnected && b.offsetParent && STEPS.includes(b.innerText.trim()) && !b.classList.contains('icstep')) fail(where, `the step button "${b.getAttribute('aria-label')}" shows a plain triangle, not the step sign`); }); lateSteps.clear(); };
+  /* one control row (the nearest .grp, .ctl, .a3ctl or .seg around a button) never shows the same sign on two buttons
+     with different names: an icon button's sign is its icon (Reset and Start over share one), a text button's is its one
+     symbol when it has no letter or digit, and a plain right-pointing triangle is Play's sign */
+  const signOf = b => { const d = b.dataset.icon; if (d && (b.classList.contains('icb') || b.classList.contains('icstep'))) return d === 'start-over' ? 'reset' : d;
+    const t = b.innerText.trim(); return [...t].length === 1 && !/[\p{L}\p{N}]/u.test(t) ? (t === '\u25b6' ? 'play' : t) : null; };
+  const sameSign = (root, where) => { const rows = new Map();
+    $$('button', root).forEach(b => { if (!b.offsetParent) return; const k = signOf(b), row = b.closest('.grp, .ctl, .a3ctl, .seg'); if (!k || !row) return;
+      const m = rows.get(row) || new Map(); rows.set(row, m); if (!m.has(k)) m.set(k, new Set()); m.get(k).add(b.getAttribute('aria-label') || b.innerText.trim()); });
+    rows.forEach(m => m.forEach((names, k) => { if (names.size > 1) fail(where, `one control row shows the same sign (${k}) for ${[...names].map(x => '"' + x + '"').join(' and ')}`); })); };
   const stepBtn = (b, where) => { const t = b.innerText.trim(), k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();
     if (STEPS.includes(t) && k) lateSteps.set(b, where);
     if (!b.classList.contains('icstep')) return;
     if (!k || !STEPS.includes(b.textContent) || $$('svg', b).length !== 1 || !$$('svg rect', b).length || b.dataset.icon !== (b.textContent === STEPS[0] ? 'step-back' : 'step-forward')) fail(where, `the step button "${k}" does not show its step sign and name`); else n.steps = (n.steps || 0) + 1;
     if (r.width < 40 || r.height < 40) fail(where, `the step button "${k}" is ${Math.round(r.width)} x ${Math.round(r.height)} px`); };
-  const words = (root, where) => $$('button', root).forEach(b => { if (!b.offsetParent) return; const t = b.innerText.trim(), k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();
+  const words = (root, where) => { sameSign(root, where); words1(root, where); };
+  const words1 = (root, where) => $$('button', root).forEach(b => { if (!b.offsetParent) return; const t = b.innerText.trim(), k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();
     stepBtn(b, where);
     if (WORDS.includes(t) && !b.classList.contains('icb')) fail(where, `"${t}" is a text button, not an icon`);
     if (b.classList.contains('icb')) { if (!icon(b)) fail(where, `the icon button "${k}" does not show its own icon, name and tooltip`); else n.icons++;
@@ -133,7 +143,7 @@ function driver() {
           if (!icon(b)) fail(where, `the icon button "${k}" does not show its own icon, name and tooltip`); else n.icons++;
           if (r.width < 40 || r.height < 40) fail(where, `the icon button "${k}" is ${Math.round(r.width)} x ${Math.round(r.height)} px`); });
         const press = () => { $$('.seg button, .ctl .btn', d).forEach(b => { if (b.isConnected && !b.disabled) { b.click(); presses++; if (b.dataset.icon === 'pause') pauses++; named(); } }); };
-        named();
+        named(); sameSign(d, where);
         press(); $$('select', d).forEach(s => [...s.options].forEach(o => { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); presses++; }));
         $$('input[type=range]', d).forEach(r => [r.min, r.max, (+r.min + +r.max) / 2].forEach(v => { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); presses++; }));
         /* a picture that takes the keyboard is a control too (a model chosen by tapping its rows) */

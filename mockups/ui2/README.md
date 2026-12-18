@@ -69,7 +69,8 @@ compares the message on screen with the lesson's text, then answers right. It pr
 measures width overflow and tap targets on every screen (a target under 40 px in width or height, unrounded, reported
 as width x height). It checks that Play, Pause and Reset show the icon of the model's
 own word, with that word as their name and tooltip, at 40 px or more, that a step button (a model's named triangle) shows
-the step sign, a triangle against a bar, not Play's triangle, and that every other button of a model has a name.
+the step sign, a triangle against a bar, not Play's triangle, that no control row shows one sign on two buttons with
+different names, and that every other button of a model has a name.
 It checks the top bar: the Read and Missions tabs, and Slides, each with its icon. Wherever a model or an activity has
 a Play, Pause, Reset or Start over button (reading, case evidence, activities), it must be the icon with its word as
 name and tooltip, never the word as text. Models in a case's evidence are pressed too, whether the page mounts them or the
