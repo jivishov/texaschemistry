@@ -651,6 +651,10 @@ body{background:#fff}
 /* a label with a formula (its digits in sub tags) is set as text, so its subscripts sit low and close */
 .sim .seg button:has(>sub,>sup){display:block;line-height:40px}
 .sim .ctl .btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font:600 15px var(--display);white-space:nowrap}
+/* no control button is narrower than it is tall: a one-sign button (the 3D view's Zoom out and Zoom in, a step arrow) was
+   39 px wide. The 3D view's own rule for its Zoom buttons (.v3 .ctl .v3z, 2.4em) comes later in the page, so they are
+   named once more */
+.sim .ctl .btn,.sim .ctl .btn.v3z{min-width:44px}
 .sim .ctl .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .sim .ctl .btn.primary:hover{filter:brightness(1.08)}
 .sim .ctl .btn[aria-pressed=true]{background:var(--pick);border-color:var(--accent)}
@@ -791,6 +795,8 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 /* 4.4's wedge model: its View switch sat over the drawing's top corner (the unit's own rule); at the lesson UI's 44 px it
    covered the drawing's "the page" label. It now takes its own row above the drawing. */
 .sim.u4.wdm>.cv+.ctl{position:static;justify-content:flex-end;margin:0 0 6px}
+/* 4.2's ion tiles: the buttons that add and remove a cation or an anion tile were 33 px wide (the lesson's 2.2em); now 44 px */
+.sim.u4.it .grp .btn.pm{min-width:44px}
 
 @media (prefers-color-scheme:dark){}
 .acthost *{box-sizing:border-box}

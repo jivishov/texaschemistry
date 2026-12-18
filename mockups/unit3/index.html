@@ -646,6 +646,10 @@ body:not(.is-read) .pop .ro{display:none}
 /* a label with a formula (its digits in sub tags) is set as text, so its subscripts sit low and close */
 .sim .seg button:has(>sub,>sup){display:block;line-height:40px}
 .sim .ctl .btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font:600 15px var(--display);white-space:nowrap}
+/* no control button is narrower than it is tall: a one-sign button (the 3D view's Zoom out and Zoom in, a step arrow) was
+   39 px wide. The 3D view's own rule for its Zoom buttons (.v3 .ctl .v3z, 2.4em) comes later in the page, so they are
+   named once more */
+.sim .ctl .btn,.sim .ctl .btn.v3z{min-width:44px}
 .sim .ctl .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .sim .ctl .btn.primary:hover{filter:brightness(1.08)}
 .sim .ctl .btn[aria-pressed=true]{background:var(--pick);border-color:var(--accent)}
@@ -786,6 +790,9 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
    card's full width; each tile is at least 40 px tall and no taller, so the table still fits the screen. The activity's code and text are unchanged. */
 @media (max-width:1500px){.acthost article.case:has(>.tasks .ptx.hunt){grid-template-columns:minmax(0,1fr)}}
 .acthost .ptx.hunt .pc{aspect-ratio:auto;min-height:40px}
+/* Choices narrower than 40 px, set so by the lesson's own rules in em: 3.2's element picker (Si, P, S were 37.7 px wide) and
+   3.4's prediction card (its group numbers 1, 2, 7 and 8 were 34.8 px). Now at least 44 px, as the lesson UI's other choices */
+.atm .ctl .pick .seg button,.sim.pcard .prow .seg button{min-width:44px}
 
 /* The unit pages and the hub, a page of tiles: added after ui.css and kit.css on those pages only, never on a lesson page. */
 .unitpage{max-width:1040px;margin:0 auto;padding:36px 22px 80px}

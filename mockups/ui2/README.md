@@ -64,7 +64,8 @@ The audit reads the built file. What is on screen after an answer is checked by 
 
 The check is driven by the page's own data. It answers every worked example, check and mission task wrong first and
 compares the message on screen with the lesson's text, then answers right. It presses every control of every model, and
-measures width overflow and tap targets on every screen. It checks that Play, Pause and Reset show the icon of the model's
+measures width overflow and tap targets on every screen (a target under 40 px in width or height, unrounded, reported
+as width x height). It checks that Play, Pause and Reset show the icon of the model's
 own word, with that word as their name and tooltip, at 40 px or more, and that every other button of a model has a name.
 It checks the top bar: the Read and Missions tabs, and Slides, each with its icon. Wherever a model or an activity has
 a Play, Pause, Reset or Start over button (reading, case evidence, activities), it must be the icon with its word as
@@ -110,6 +111,23 @@ worked example opens the second part; the new boxes accept thousands separators.
 published page's own judge, the answer doubled, the answer with one box off), its own Check pressed, and its message and
 whole text compared. A field with required significant figures (Unit 1) also gets one figure too many and the rounded
 answer as written; the published page's message is read wherever the unit's own code puts it.
+
+Activities are compared to their end. Every read of an activity waits until it has settled: its text and its buttons (each
+one's name and whether it is enabled) unchanged over three reads 80 ms apart, and nothing playing (no control showing
+Pause, no 3D scene between two steps). A step of a 3D scene is a 1.5 s move and the scene repaints its Play label and
+step buttons only when the move ends, so text alone is not enough. A read that has not settled after 30 s is taken as it
+is and counted in the summary line. Each button press records which button it pressed and the buttons it chose from.
+After this first pass, an activity with a driver in `units/<N>/drive.js` (the one `check.js` uses) is worked again from a
+fresh start on both pages (reloaded, nothing saved): the driver runs on each page, and each step's verdict and the
+activity's text at that step are compared, then its end (its text, or that both pages left it, as the briefing does with
+its button to the first evidence file; on the published page that button sits in the header's pager). An activity with
+no driver is compared by its first text, its answer boxes or its buttons pressed in turn; the JSON names each activity's
+mode (`driver`, `task list`, `generic`) with its steps, answer boxes and presses.
+
+The browser starts with the flags of `check.js`, so 3D views draw in 3D (SwiftShader). `UI2_FLAT=1` starts it with WebGL
+off on both pages, so every 3D view shows its flat drawing. The summary line gives the 3D views in activities and how many
+show the flat drawing on each page. The sentence "The interactive 3D view is not available on this device" is in every 3D
+view's markup, hidden while WebGL works; the compared text includes it on both pages either way.
 
 ## Saved work
 

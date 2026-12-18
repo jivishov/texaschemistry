@@ -640,3 +640,77 @@ changes `dump.js` and `app.js`, the shared code of every unit, and the review la
 choice. Units 1 and 4 showed that the expensive defects are those no gate names until the comparison or a person reads
 the screenshots, and each costs a full rebuild and regression of every unit. Unit 2 is not started: it waits for the
 teacher's decision (D8).
+
+## Review of `compare.js` from the parent session: five actions
+
+Answered by number. Every comparison below runs the final `compare.js` (sha256 a747817933197b41...) on the final build of
+every unit; nothing outside `mockups/` changed since e9ad43f, and the kit check says 74 of 74 at every published-unit
+build.
+
+1. **Deterministic for scenes that play.** The cause of "Step 0 of 3" against "Step 1 of 3" on the Unit 6 case file's
+   briefing: its 3D scene (U2.anim3d) moves 1.5 s per step and repaints its Play label and its step buttons only when the
+   move ends, so the text alone stood still for most of a move and the old wait (text unchanged over three reads 80 ms
+   apart) ended inside it; the next press then landed on a different button on each page. Every read of an activity now
+   waits until its text and its buttons (each one's name and whether it is enabled) are unchanged over three reads 80 ms
+   apart and nothing in it plays: no control showing Pause, no 3D scene between two steps (the scene's own `busy`). At
+   most 30 s, then the read is taken as it is and counted. No text is dropped from the comparison; each press now also
+   records which button it pressed and the buttons it chose from, so a press that lands differently is named. Two driver
+   fixes found on the way: the published case file docks the briefing's button to the first evidence file into its
+   header's pager, so the briefing's driver looks for it there when it is not in the activity; and in 6.3 the published
+   page's docked mission header sits inside `#mbody` before the activity with a Finish of its own (the mission's, which
+   moves on to the next tab), so a driver's button lookup skips the docked header, as every text read already did. The
+   end of a driver now counts the activity's calls to the host's `next()` on each page (its `mount` api is wrapped) and
+   compares them; an activity that is not mounted again after the reload is a difference.
+2. **The proof.** Unit 6 case file: 10 runs, 10 clean (0 differences, 83 activity steps each, 234 to 238 s each). Pages
+   whose published missions page or case file has a control that plays (a Pause label in its code; 23 of 45): 3 runs
+   each, all 69 clean: 4.1 to 4.5 and the Unit 4 case file, 6.1 to 6.6, 7.1 to 7.6 and the Unit 7 case file, 8.1, 8.5 and
+   the Unit 8 case file (6.4 to 6.6, 8.1 and 8.5 have the scene code but no activity). Reads that did not settle: 0 in
+   all 105 runs. The runs went three at a time, so the wait also held under load. Machine time 8,333 s.
+3. **WebGL.** `compare.js` now starts the browser with the flags of `check.js`. In this container WebGL also worked
+   without them; the sentence seen ("The interactive 3D view is not available on this device") is in every 3D view's
+   markup, hidden while WebGL works, and the compared text read it on both pages alike. It stays in the text. With
+   WebGL, the 7 3D views in activities draw in 3D on both pages (flat drawing shown: 0 and 0). `UI2_FLAT=1` starts the
+   browser with WebGL off; one such run per case file, all 7 clean. The counts change only for the case files with a 3D
+   view in an activity (Units 1, 5, 6 and 7): the flat drawing is shown on 1 of 1 on both pages instead of 0. Every
+   other count (options, numbers, activity steps) is the same as with WebGL.
+4. **Zoom buttons.** They were 39 x 44 px: the 3D view's own rule (`.v3 .ctl .v3z`, 2.4em) comes later in the page than
+   the lesson UI's, at the same weight. `kit.css` now gives every control button a width of at least 44 px and names the
+   Zoom buttons once more; they measure 44 x 44 at 768 px (light), 1366 px (dark) and 2560 px (light) wide. The rounding: the target
+   check measured height only and printed it rounded (39.6 printed as 40 while failing). `check.js` now measures width
+   and height, each unrounded against 40 px, and prints width x height cut to a tenth of a pixel. Nothing it asserted
+   before is dropped. The width check found five more buttons, now 44 px wide (display only, the models' code
+   unchanged): 1.1's sorter cards (34.5 px; their numbers centred), 3.2's element picker (37.7), 3.4's prediction card
+   (34.8), 4.2's add and remove tile buttons (33), 6.5's fewer and more buttons (27). Left as they are, as listed
+   before: the periodic table explorer in the readings of 3.1 to 3.4 (37 px elements at 768 px wide, C4) and 4.3's
+   Lewis builder spots (C6). `check.js` on every page of Units 1 and 3 to 11: 59 of 59 at 1366 x 657 and 59 of 59 at
+   768 x 1024, no overflow.
+5. **Drivers in `compare.js`.** After the first pass, an activity with a driver in `units/<N>/drive.js` is worked again
+   from a fresh start on both pages (reloaded, nothing saved): each step's verdict and the activity's text at that step
+   are compared, then its end. Task lists are worked as `check.js` works them. 40 activities on 45 pages, 242 driven
+   steps compared:
+   - Unit 1: 1.1 sds 8 steps, 1.2 lab 6, 1.3 lab 6, 1.4 lab 4, 1.5 graph 5, case file brief 1 (moves on) and rec 2.
+   - Unit 3: 3.1 nav 11, 3.2 rank 9, 3.3 halogens 11, 3.4 family 18, case file brief 1 and rec 2.
+   - Unit 4: 4.1 partner 16, 4.2 build 7, 4.3 draw 7, 4.4 draw 6, 4.5 rank 6, case file brief 1 and rec 2.
+   - Unit 5: 5.1 jars 7, 5.3 calc 5, case file brief 1 and rec 2.
+   - Unit 6: 6.1 bench 12, 6.2 balance 12, 6.3 sort 35, case file brief 1 and rec 2.
+   - Unit 7: 7.1 sort 18; task lists 7.3 syr, 7.4 bath, 7.6 tube 4 steps each; case file brief 1 and rec 2.
+   - Unit 8: case file brief 1 and rec 2 (Unit 8's lessons have no activity).
+   Without a driver, three Unit 7 activities: 7.2 baro, 7.4 night, 7.5 launch. Each is compared by its answer boxes (4,
+   4 and 5): a stray value, then each task's own answer from its data (the answers `check.js` enters for them). None is
+   compared in its first state only.
+
+Not asserted any more: `compare.js` fails no longer on a script error the unit lists in `known-errors.json` (the list
+`check.js` reads; one entry, 5.1's jar puzzles, whose 3D view the unit's own code replaces while a frame is due). It
+reports how many each page raised: in 5.1's run the published page 7 and the new page 6. Every other script error still
+fails the run.
+
+Totals, every page of Units 1 and 3 to 8 (run 1, WebGL): 45 pages, 0 differences. 1,069 worked-example inputs, 1,508
+check options, 1,868 number-task inputs, 1,471 pick and 1,407 Decide options, 72 drawings in case evidence, 40 activities
+over 1,493 steps (242 of them driven). By unit: Unit 1 0 differences (312 activity steps), Unit 3 0 (252), Unit 4 0 (285),
+Unit 5 0 (136), Unit 6 0 (262), Unit 7 0 (203), Unit 8 0 (43).
+
+Repo bytes per unit after this change: Unit 1 7,071,392; Unit 3 2,623,482; Unit 4 3,782,492; Unit 5 5,735,660; Unit 6
+7,235,855; Unit 7 7,777,427; Unit 8 4,727,369; Unit 9 1,690,995; Unit 10 1,628,546; Unit 11 1,470,644. Unit 8 is built
+from 4a72ae8, still the newest tip of its branch.
+
+Unit 2 is still not started: it waits for the teacher's decision (D8).

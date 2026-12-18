@@ -646,6 +646,10 @@ body:not(.is-read) .pop .ro{display:none}
 /* a label with a formula (its digits in sub tags) is set as text, so its subscripts sit low and close */
 .sim .seg button:has(>sub,>sup){display:block;line-height:40px}
 .sim .ctl .btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font:600 15px var(--display);white-space:nowrap}
+/* no control button is narrower than it is tall: a one-sign button (the 3D view's Zoom out and Zoom in, a step arrow) was
+   39 px wide. The 3D view's own rule for its Zoom buttons (.v3 .ctl .v3z, 2.4em) comes later in the page, so they are
+   named once more */
+.sim .ctl .btn,.sim .ctl .btn.v3z{min-width:44px}
 .sim .ctl .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .sim .ctl .btn.primary:hover{filter:brightness(1.08)}
 .sim .ctl .btn[aria-pressed=true]{background:var(--pick);border-color:var(--accent)}
@@ -793,6 +797,8 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .sim.u11ss .labfig .mk.no::before{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 35%,transparent)}
 /* 1.1's Safety Data Sheet: its sixteen section buttons were 27 px tall; now 40 px */
 .sim.u11sds .sdsg button{min-height:40px}
+/* 1.1's sorter: its card buttons (Card 1 to Card 8) were 34.5 px wide; now at least 44 px, as wide as they are tall */
+.sim.u1sort .strip button{min-width:44px;justify-content:center;text-align:center}
 
 </style>
 </head>

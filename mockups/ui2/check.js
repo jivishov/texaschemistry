@@ -199,9 +199,11 @@ function driver() {
       if (!labelsOnly) $$('[data-iso]', r).forEach(e => { if (e.offsetParent && !$('.isn[role=img][aria-label]', e)) fail(where, 'nuclide symbol ' + e.dataset.iso + ' is not drawn'); });
       $$('.isn', r).forEach(e => { if (!e.offsetParent) return; k++; if (e.getAttribute('role') !== 'img' || !e.getAttribute('aria-label')) fail(where, 'a nuclide symbol has no screen-reader label'); });
       n.iso += k; return k; },
-    /* a checkbox or radio button inside its label is tapped by its label: the label is measured */
+    /* a checkbox or radio button inside its label is tapped by its label: the label is measured. Both sides count, each
+       unrounded (39.6 px is under 40), and the report gives width x height cut to a tenth of a pixel */
     targets() { return $$('button, a, input, select, summary').filter(e => e.offsetParent && !e.closest('.term, p, li, dd, td, .fb, .hintbox, figcaption') && !e.matches('.term'))
-      .map(e => [e, (e.matches('input[type=checkbox], input[type=radio]') && e.closest('label') ? e.closest('label') : e).getBoundingClientRect()]).filter(([e, r]) => r.width && r.height < 40).map(([e, r]) => (e.className || e.tagName).toString().slice(0, 24) + ' "' + plain(e.textContent || e.value || '').slice(0, 18) + '" ' + Math.round(r.height)); },
+      .map(e => [e, (e.matches('input[type=checkbox], input[type=radio]') && e.closest('label') ? e.closest('label') : e).getBoundingClientRect()]).filter(([e, r]) => r.width && (r.height < 40 || r.width < 40))
+      .map(([e, r]) => (e.className || e.tagName).toString().slice(0, 24) + ' "' + plain(e.getAttribute('aria-label') || e.textContent || e.value || '').slice(0, 18) + '" ' + (Math.floor(r.width * 10) / 10) + 'x' + (Math.floor(r.height * 10) / 10)); },
     /* the top bar leads to the lesson's three parts: the Read and Missions tabs, and Slides, a link out to the deck or,
        with no deck, a link marked unavailable */
     bar() { if (LIVE.page === 'case') { const a = $('.bar a.back'); if (!a || a.getAttribute('href') !== 'index.html' || $$('svg.ic', a).length !== 1) fail('top bar', 'the case file has no way back to the lessons, with its icon'); return 'case file'; }

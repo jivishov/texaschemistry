@@ -646,6 +646,10 @@ body:not(.is-read) .pop .ro{display:none}
 /* a label with a formula (its digits in sub tags) is set as text, so its subscripts sit low and close */
 .sim .seg button:has(>sub,>sup){display:block;line-height:40px}
 .sim .ctl .btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font:600 15px var(--display);white-space:nowrap}
+/* no control button is narrower than it is tall: a one-sign button (the 3D view's Zoom out and Zoom in, a step arrow) was
+   39 px wide. The 3D view's own rule for its Zoom buttons (.v3 .ctl .v3z, 2.4em) comes later in the page, so they are
+   named once more */
+.sim .ctl .btn,.sim .ctl .btn.v3z{min-width:44px}
 .sim .ctl .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .sim .ctl .btn.primary:hover{filter:brightness(1.08)}
 .sim .ctl .btn[aria-pressed=true]{background:var(--pick);border-color:var(--accent)}
@@ -787,6 +791,11 @@ table.vm{border-collapse:collapse;width:100%;margin:.4em 0;font-size:.95em}
 table.vm th,table.vm td{padding:.25em .5em;border-bottom:1px solid var(--line);text-align:left}
 table.vm td.n{font-family:var(--mono);white-space:nowrap}
 .eq{white-space:nowrap}
+
+/* Unit 6's own styles on the new pages. Display only: the models' code and text are unchanged. */
+/* 6.5's mass balance: the buttons for fewer and more atoms or units of each substance were 27 px wide (the lesson's
+   1.8em); now 44 px, as tall as they are */
+.sim.u65b .mass .btn,.sim.u65l .mass .btn{min-width:44px}
 
 </style>
 </head>
