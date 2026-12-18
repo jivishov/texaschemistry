@@ -529,3 +529,43 @@ Repository bytes: Unit 5 5,733,462; Unit 6 7,230,783; Unit 7 7,774,915; Unit 8 4
   tables). The match rule was widened here (generator entries above).
 - Hub: Unit 3 added.
 - Decided in the teacher's place: the table navigator's brief goes above the table up to 1500 px wide.
+
+## C5. Unit 1 in preview (phase 1 only: no cut-over)
+
+- `mockups/unit1/`, built by `build.sh 1` from the published pages at HEAD: lesson pages 902,299 to 1,008,067 bytes (1.1
+  981,749; 1.2 1,008,067; 1.3 972,145; 1.4 975,121; 1.5 974,606; 1.6 902,299), case file 934,472, unit page 303,184,
+  image manifest 15,613. In the repository: 7,067,256 bytes.
+- Irregular lessons (the plan's section 8): 1.5's key box with two paragraphs in one, 1.6's sentence starters
+  (`units/1/blocks.py`); and, found by the comparison, the significant figures 1.4 to 1.6 require on 16 worked-example
+  answers (generator entry after C3 above). The models' own `.bar` rows and the activity checks' lost styles were also
+  Unit 1's (same entries).
+- Audit: 0 missing. 1.1 515 text blocks, 1.2 498, 1.3 509, 1.4 467, 1.5 522, 1.6 591, case file 164 (10 code files,
+  `common.js` `fd6064065cb4`). The five activities' code word for word (`missions.js` 1.1 `83e7d3552fc1`, 1.2
+  `572c0b88671c`, 1.3 `a783eff77571`, 1.4 `2307089ce905`, 1.5 `8c93a7bc4cde`).
+- Comparison with the published pages: 0 differences on all 7 pages. 78 worked-example inputs (the value with all its
+  digits, one figure too many and the rounded answer on each field with required figures), 210 check options, 185
+  number-task inputs, 197 pick and 189 Decide options, 7 drawings in case evidence, the five activities over 40 steps
+  each and the case file's two over 80.
+- `check.js`, 9 runs per page: 63 of 63. Activities worked to their end: 1.1's Safety Data Sheet hunt 6 of 6, 1.2's
+  separation lab 4 of 4 (Magnet, Filter, Distill with its own buttons, then the questions), 1.3's orbiter file 4 of 4 (the
+  conversion built factor by factor, a factor that does not cancel undone), 1.4's bench notebook 4 of 4, 1.5's graph lab
+  4 of 4; each question's choices in turn until it is solved, a wrong choice giving a message; the case file's briefing
+  and recommendation, kept after a reload. 9 worked answers with too many figures refused
+  with the unit's message (1.4 4, 1.5 5). No overflow; no tap target under 40 px after the fixes above.
+- The battery ran on the build before the last generator change (the tall-picture rule, which changes no Unit 1
+  model). On the final build: `check.js` at 1366 x 657 7 of 7 pages, frames all pass.
+- Saved work: 8 of 8 per lesson, 5 of 5 on the case file. Frames 8 of 8.
+- Canvas labels: only 1.3's factor chain draws text on a canvas; none under 11 px. The separation lab's drawing (SVG) in
+  1.2's activity has 9 px labels at 1024 x 768 (7.7 px on the published page).
+- Screenshots read (166, and the activities again after the style fix): every reading section and mission at 1024 x 768
+  light, missions light and dark, the case file's three parts in both, the unit page at 768 and 1366 in both. Found and
+  fixed: the models' sticky rows (1.1 to 1.4), the activity choices cut off (1.1 to 1.5), the small scene spots and
+  sheet sections (1.1). Slides are marked unavailable for every Unit 1 lesson, as on the live unit page (no deck).
+- Display issue of the published page, not changed (the model's own drawing): in 1.3's orbiter activity the factor
+  chain, drawn narrow, cuts the first letter of "Have: 25.0 lbf·s" with its outline; the published page also cuts its
+  instruction line.
+- Answers shown by models (D5): `units/1/answers-shown.md`. 8 matches: 3 give-aways (1.5's "Name the metal", whose
+  answers are the reference densities the models show), 5 coincidences.
+- Hub: Unit 1 added.
+- Decided in the teacher's place: the safety scene's spots keep their 26 px circles inside 40 px buttons (enlarging the
+  circles would cover more of the drawing).

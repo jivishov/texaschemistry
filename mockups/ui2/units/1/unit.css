@@ -1,0 +1,13 @@
+/* Unit 1's own styles on the new pages. Display only: the models' code and text are unchanged.
+   1.1's safety scene: each numbered spot was a 26 px circle, the whole button. The button is now 40 px square with the same
+   circle drawn inside it, so the spots are easier to tap and the drawing is covered no more than before. The pressed, right
+   and wrong states draw on the circle as they did on the button. */
+.sim.u11ss .labfig .mk{width:40px;height:40px;border:0;background:none;box-shadow:none;color:var(--ink);isolation:isolate}
+.sim.u11ss .labfig .mk::before{content:"";position:absolute;left:50%;top:50%;width:1.75em;height:1.75em;transform:translate(-50%,-50%);box-sizing:border-box;border-radius:50%;border:2px solid var(--accent);background:var(--paper);z-index:-1}
+.sim.u11ss .labfig .mk[aria-pressed=true]{background:none;color:#fff}
+.sim.u11ss .labfig .mk[aria-pressed=true]::before{background:var(--accent)}
+.sim.u11ss .labfig .mk.ok,.sim.u11ss .labfig .mk.no{border:0;box-shadow:none}
+.sim.u11ss .labfig .mk.ok::before{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 35%,transparent)}
+.sim.u11ss .labfig .mk.no::before{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 35%,transparent)}
+/* 1.1's Safety Data Sheet: its sixteen section buttons were 27 px tall; now 40 px */
+.sim.u11sds .sdsg button{min-height:40px}
