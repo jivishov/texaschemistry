@@ -132,8 +132,20 @@ function Tasks(root,tasks,opt={}){
 function mountSims(scope=document){$$('[data-sim]',scope).forEach(d=>{if(d._m||d.dataset.on)return;d._m=1;d.dataset.on='1';   /* data-on: the kit's own mounting hooks skip it */const f=U2[d.dataset.sim];if(!f)return;
   try{f(d,{target:d.dataset.target})}catch(e){console.error('simulation '+d.dataset.sim,e)}
   U2.iconBtn&&$$('button.btn',d).forEach(U2.iconBtn);   /* Play, Pause and Reset as icons, also on a button not made with U2.btn */
-  const ar=()=>$$('.cv',d).forEach((cv,i)=>{const a=parseFloat(cv.style.aspectRatio);if(!a)return;cv.style.setProperty('--ar',a);if(!i)d.classList.toggle('tallpic',a<1.25)});ar();
+  /* a picture inside the model's own wrapper (4.4's domain model) keeps the model's layout. The layout follows the shape
+     the model gives its picture when it is made, then only shapes it draws on screen: a model drawn while its section is
+     hidden measures no width and may pick its narrow shape (4.2's ion tiles, 4.5's deformation and conductivity), which
+     would then hold it in the narrow picture column, or (kit.css sizes a picture from its shape, --ar) below the width at
+     which it would draw its wide shape again. So after it is made, only a change of the picture's own shape, made while
+     it is on screen, counts (a section that opens changes other styles first, before the model has drawn again). A shape
+     drawn while hidden is marked stale (.ui2stale: kit.css keeps the box at the last shape that counted), and the model's
+     first time on screen, two frames on, once it has drawn there, decides */
+  let made=true;const ar=ms=>$$('.cv',d).forEach((cv,i)=>{const a=parseFloat(cv.style.aspectRatio);if(!a)return;
+    if(!made&&!cv.clientWidth){if(ms&&ms.some(m=>m.target===cv))cv.classList.add('ui2stale');return}
+    if(!made&&ms&&!ms.some(m=>m.target===cv))return;
+    cv.classList.remove('ui2stale');cv.style.setProperty('--ar',a);if(!i)d.classList.toggle('tallpic',a<1.25&&cv.parentElement===d)});ar();made=false;
   try{new MutationObserver(ar).observe(d,{subtree:true,attributes:true,attributeFilter:['style']})}catch(e){}
+  try{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&$('.cv.ui2stale',d))requestAnimationFrame(()=>requestAnimationFrame(()=>ar()))});$$('.cv',d).forEach(cv=>io.observe(cv))}catch(e){}   /* the picture itself on screen: the model draws again when its canvas is */
   $$('.simnote',d).forEach(n=>n.setAttribute('aria-live','polite'))})}
 
 /* ---------- reading: glossary ---------- */

@@ -22,6 +22,9 @@ from bs4 import BeautifulSoup, Tag
 # Unit 1's worked examples: with data-sig the answer must also have that many significant figures (the unit's own check,
 # U2.U1 sigWatch, with U2.meas.judge); these say what the right rounding is and which slips have their own message
 SIGATTRS = (('data-text', 'stext'), ('data-alt', 'alt'), ('data-altkind', 'altkind'), ('data-early', 'early'))
+# the shared kit components the new page restyles (kit.css, ui.css): inside an activity their published rules give way. Every
+# other shared component (checks, check sets, timeline cards, mass tables, the model builder) keeps its published rules there.
+RESTYLED = re.compile(r'(\*|\.(seg|term|sim|ros|ro|simnote|say|chem)\b)')
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import cssscope  # noqa: E402
@@ -683,7 +686,7 @@ def page_css(C, kit, src, L):
     if L.acts:
         kr = read(kit / 'modules' / 'css' / 'kit-reading.css')
         for p, t in lesson_css(kit, src, L, 'missions'):
-            out.append(cssscope.scope(cssscope.drop(t, kr) if p == 'kit-missions' else t))
+            out.append(cssscope.scope(cssscope.drop(t, kr, RESTYLED) if p == 'kit-missions' else t))
         out.append(C['act'])
     return '\n'.join(out)
 
@@ -783,7 +786,7 @@ def case_page(tpl, C_css, app, kit, src, CF, U):
     css = [cssscope.fence(C_css['ui']), C_css['kit']] + ([C_css['unit']] if C_css['unit'] else [])
     for p in CF.R['css']:
         t = read(kit / 'modules' / mods[p]) if p in mods else read(src / p[5:]) if p.startswith('unit:') else read(src / p) if p.startswith('lessons/') else read(CF.dir / p)
-        css.append(cssscope.scope(cssscope.drop(t, kr) if p == 'kit-missions' else t))
+        css.append(cssscope.scope(cssscope.drop(t, kr, RESTYLED) if p == 'kit-missions' else t))
     css.append(C_css['act'])
     case = U.get('case') or {}
     parts = {'TITLE': esc(f'Case file: {case.get("case_title", "")}'), 'CSS': '\n'.join(css), 'CH': esc(f'Case file · {case.get("case_title", "")}'),

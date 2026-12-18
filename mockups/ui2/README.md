@@ -233,6 +233,13 @@ and shows one (Unit 7's gas boxes, Play and Pause in `.gbrp`) shows the icon of 
 models in a case's evidence and in an activity as they are drawn. A slider's group is one row, its label, the slider and
 its value, wherever the model sits (the reading, a case's evidence, an activity); two groups share a row where both fit.
 
+A model whose picture is square or taller stands beside its controls (`tallpic`), so a control and what it changes are on
+screen together. The shape that decides is the one the model gives its picture when it is made, then any shape it draws
+while it is on screen. Models are made when the page loads, with their sections hidden; a model that picks its shape
+from its width (4.2's ion tiles, 4.5's deformation and conductivity) measures nothing there and draws its narrow shape,
+which does not count: the picture's box keeps the shape that last counted (`.ui2stale`) until the picture comes into view
+and the model draws there. A picture inside the model's own wrapper (4.4's domain model) keeps the model's layout.
+
 ## How content moves
 
 - **Text is copied, never rewritten.** `convert.py` stops on a block it does not know, and compares counts of paragraphs,
@@ -266,7 +273,10 @@ A unit with `"legacy": true`:
 A missions tab with its own activity (`mount(el, api)` in the lesson's missions data) runs that code unchanged: the page
 loads the lesson's item bank and missions data word for word and mounts the activity into `<div class="acthost">` with the
 kit's api (`store`, `reveal`, `done(n)`, `next()`). The activity's stylesheets are scoped to the host and the lesson UI's
-class rules are fenced out of it (`cssscope.py`); `act.css` gives its controls the lesson UI's look and 44 px rows.
+class rules are fenced out of it (`cssscope.py`); `act.css` gives its controls the lesson UI's look and 44 px rows. Of the
+kit components the readings share, those the new page restyles (models, switches, readouts, messages, terms) take the new
+look inside an activity too; the others (checks, check sets, timeline cards, mass tables, the model builder) keep their
+published rules there.
 
 The host adds, without touching the activity's code or text (only classes, attributes and generated text):
 

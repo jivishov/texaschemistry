@@ -460,3 +460,72 @@ required figures, a model with its own `.bar`, or a button that turns into Play 
 - Hub: Unit 5 added.
 - Decided in the teacher's place: 5.1's console error stays (it is the published activity's own, and fixing it would
   change its code).
+
+## Generator changes found after C3 (in the review of Units 1 and 4)
+
+- Activities lost the published look of the kit's checks (found reading the Unit 1 screenshots): to let models inside an
+  activity take the new look, `convert.py` left out every kit-missions rule the reading kit shares, and that also took the
+  rules of checks, check sets, timeline cards, mass tables and the model builder, which nothing else styles. Unit 1's
+  activity questions (1.1 to 1.5) lost `.check .opts .btn{white-space:normal}`: long answer choices ran past their cards
+  and were cut off. Now only the components kit.css and ui.css restyle give way (models, switches, readouts, messages,
+  terms; `cssscope.drop(..., only)`); the rest keep their published rules inside the host. A scan of every activity of
+  Units 1 and 3 to 8 finds these components in Unit 1's five activities only.
+- 4.4's domain model drew its picture 179 px wide in a 774 px column, labels 8.9 px against 11.5 px on the published page
+  (found by `labels.js`): `app.js` gave it the "picture beside its controls" layout from its first picture, which sits
+  inside the model's own side-by-side wrapper, so the layout's picture column stayed empty. Only a picture that is the
+  model's direct child now sets that layout; the domain model keeps its own (picture 500 px, labels 11.5 px). A scan of
+  every page found no other model affected.
+
+- 4.5's deformation and conductivity models drew their labels at 6.8 px against 10.1 and 7.3 px on the published page
+  (found by `labels.js`), and 4.2's ion tiles sat in a 325 px column: each picks its picture's shape from its width, and
+  each was drawn once at page load, its section hidden, where it measures no width, draws its narrow shape, and so got the
+  picture column, which then kept it narrow (kit.css also sizes a picture from that shape). `app.js` now takes the shape a
+  model gives its picture when it is made, then only a change of that picture's shape drawn on screen; a shape drawn
+  while hidden is marked stale and the box keeps the last shape that counted (`kit.css`, `.ui2stale`) until the picture
+  first comes into view and the model draws there (without this, a model below the fold showed a 963 px tall box with its
+  hidden-state drawing stretched, until scrolled to). These models now
+  draw at the column's width, as on the published page (labels 10.5, 7.3 and 8 px; published 10.1, 7.3 and 8). Every
+  reading model of Units 1 and 3 to 11 (494 on screen) was scrolled into view before and after: 42 change, all in Unit 4
+  and all of this kind (4.1's ion transfer, 4.2's ion tiles, 4.3's Lewis builder, 4.5's phase model, boiling-point plot,
+  ice lattice, conductivity and deformation), each now 700 to 742 px wide instead of 308 to 325; no model of another unit
+  changes.
+
+Changes to pages already reviewed (Units 5 to 11, all rebuilt): the restored kit component rules in the styles of pages
+with an activity (no activity outside Unit 1 draws those components, so nothing there looks different), and the `app.js`
+lines for a picture beside its controls (they change no page outside Unit 4). After the last rebuild (Unit 8 again from
+`4a72ae8`, still the tip of its branch): `check.js` at 1366 x 657 on all 59 pages of Units 1 and 3 to 11, 59 of 59.
+Repository bytes: Unit 5 5,733,462; Unit 6 7,230,783; Unit 7 7,774,915; Unit 8 4,724,857; Unit 9 1,689,111; Unit 10
+1,626,662; Unit 11 1,469,074.
+
+## C4. Unit 3 in preview (phase 1 only: no cut-over)
+
+- `mockups/unit3/`, built by `build.sh 3` from the published pages at HEAD: lesson pages 482,672 to 573,514 bytes (3.1
+  573,514; 3.2 482,672; 3.3 502,253; 3.4 517,425), case file 272,004, unit page 259,580, image manifest 12,182. In the
+  repository: 2,619,630 bytes.
+- No irregular lesson: all four convert with the shared converter.
+- Audit: 0 missing. 3.1 756 text blocks, 3.2 634, 3.3 584, 3.4 679, case file 160 (4 code files, `part.js`
+  `eb4cbe52bebc`). The four activities' code word for word (`missions.js` 3.1 `f1f78404b9c8`, 3.2 `ee3a76dc57ca`, 3.3
+  `858773e71609`, 3.4 `94e0043d54f1`).
+- Comparison with the published pages: 0 differences on all 5 pages. 84 worked-example inputs, 166 check options, 100
+  number-task inputs, 131 pick and 144 Decide options, the four activities over 40 steps each and the case file's two over
+  40.
+- `check.js`, 9 runs per page: 45 of 45. Activities worked to their end: 3.1's table navigator 10 of 10 (a wrong element
+  first), 3.2's ranking 8 of 8 (tiles clicked by name), 3.3's mystery halogen 6 of 6, 3.4's family profiles 6 of 6, the
+  case file's briefing and recommendation, kept after a reload. No overflow.
+- Tap targets: the set pickers and 3.1's table navigator fixed (generator entries above). Left as they are: the periodic
+  table explorer in the readings of 3.1 to 3.4 has 37 px elements at 768 px wide (40 px from 1024 px); its 18 columns
+  fill the screen's width, and larger elements would need sideways scrolling.
+- The battery ran on the build before the last generator change (the tall-picture rule, which changes no Unit 3
+  model). On the final build: `check.js` at 1366 x 657 5 of 5 pages, frames all pass.
+- Saved work: 8 of 8 per lesson, 5 of 5 on the case file. Frames 6 of 6.
+- Canvas labels under 11 px, each the same size as on the published page: 3.2 `atomModel` and `trendPlot` 10.5 px, 3.3
+  `ionCost` 10 px and `waterReact` 10.5 px, 3.4 `stateFinder` 10.5 px.
+- Screenshots read (130, and the table navigator again after its fix): every reading section and mission at 1024 x 768
+  light, missions light and dark, the case file's three parts in both, the unit page at 768 and 1366 in both. Found and
+  fixed: the navigator's small table, the pickers. Slides are marked unavailable for every Unit 3 lesson, as on the live
+  unit page (no deck).
+- Answers shown by models (D5): `units/3/answers-shown.md`. 14 matches: 1 give-away (3.1's potassium mass, 39.098 u, on
+  the periodic table the case asks the student to calculate from the isotopes), 13 coincidences (atomic numbers on the
+  tables). The match rule was widened here (generator entries above).
+- Hub: Unit 3 added.
+- Decided in the teacher's place: the table navigator's brief goes above the table up to 1500 px wide.

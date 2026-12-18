@@ -777,6 +777,9 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .akey{font:600 12px/1.3 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:8px;align-self:center}
 .partq{font:500 15px/1.45 var(--display);color:var(--muted);margin:4px 0 10px}.partq b{color:var(--ink)}
 .partdone{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 14.5px var(--display);color:var(--muted);margin:0 0 8px}.partdone svg.ic{color:var(--ok)}.partdone b{color:var(--ink);font-family:var(--mono);font-weight:500}
+/* a model's picture that took a shape while its section was hidden (app.js marks it .ui2stale) keeps the shape that last
+   counted until the model has drawn on screen */
+.sim .cv.ui2stale{aspect-ratio:var(--ar)!important}
 /* Units 1 to 8: the value in scientific notation after a right answer, as the published pages show it */
 .fb .scinorm{display:block;margin-top:6px}.fb .scin{white-space:nowrap}
 /* the rest of a worked example's step after its answer field (4.1 we5: "Both are nonmetals.") */
@@ -844,6 +847,60 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .acthost input[type=number],.acthost input[type=text]{font:inherit;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:.25em .5em;min-height:2.1em}
 .acthost input[type=range]{accent-color:var(--accent);width:100%}
 .acthost .bar .tools .btn,.acthost .bar .seg button,.acthost .btn.primary{font-family:var(--display)}
+.acthost .gpop{position:fixed;z-index:60;max-width:min(340px,calc(100vw - 24px));background:var(--paper);border:1.5px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:.7em .9em;font-size:15px;line-height:1.4}
+.acthost .gpop b{font-family:var(--display);font-size:1.08em}
+.acthost .gpop .es{display:block;margin-top:.35em;font-size:.88em;color:var(--muted)}
+.acthost .gpop .es i{color:var(--ink);font-style:normal;font-weight:700}
+.acthost .check{border:1.5px solid var(--line);border-radius:14px;background:var(--paper);padding:.8em 1em;display:flex;flex-direction:column;gap:.55em}
+.acthost .check .q{font-weight:700;margin:0}
+.acthost .check .opts{display:flex;flex-direction:column;gap:.4em}
+.acthost .check .opts .btn{display:block;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.3;padding:.45em .8em;font-weight:600}
+.acthost .check .fb{margin:0;font-size:.94em;border-radius:10px;padding:.5em .7em;display:none}
+.acthost .check .fb.ok{display:block;background:var(--ok-soft);border-left:4px solid var(--ok)}
+.acthost .check .fb.no{display:block;background:var(--bad-soft);border-left:4px solid var(--bad)}
+.acthost .check .meta{display:flex;justify-content:space-between;gap:.5em;font-family:var(--display);font-size:.68em;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.acthost .tscroll{overflow-x:auto}
+.acthost table.masst{width:100%;border-collapse:collapse;font-size:.86em}
+.acthost table.masst th{font-family:var(--display);font-size:.72em;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);text-align:left;padding:.4em .45em;border-bottom:2px solid var(--line);vertical-align:bottom;font-weight:700}
+.acthost table.masst td{padding:.45em .45em;border-bottom:1px solid var(--line);vertical-align:middle}
+.acthost table.masst td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.acthost table.masst tr.pe td{background:color-mix(in srgb,var(--warm-soft) 70%,transparent)}
+.acthost table.masst .calc{display:block;font-family:var(--mono);font-size:.78em;color:var(--muted)}
+.acthost .mbhead{margin:0;font-size:1em}
+.acthost .mbgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.8em;align-items:center}
+.acthost .mbopts{display:flex;flex-direction:column;gap:.55em}
+.acthost .mbrow{display:flex;flex-direction:column;gap:.25em}
+.acthost .mbrow .lab{font-family:var(--display);font-size:.68em;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.acthost .mbchoices{display:flex;flex-wrap:wrap;gap:.35em}
+.acthost .mbchoices .btn{font-size:.82em;min-height:2.1em;padding:.25em .65em;white-space:normal;text-align:left;font-weight:600}
+.acthost .mbprev svg{width:100%;max-width:220px;display:block;margin:0 auto}
+.acthost .mbuild>.btn.primary{align-self:flex-start}
+@media (max-width:600px){.acthost .mbgrid{grid-template-columns:minmax(0,1fr)}}
+.acthost ol.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.45em;counter-reset:tl}
+.acthost .tlc{display:grid;grid-template-columns:auto 52px minmax(0,1fr) minmax(0,1.6fr) auto;gap:.5em;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:.35em .5em;counter-increment:tl}
+.acthost .tlc .grip{cursor:grab;color:var(--muted);font-weight:800;letter-spacing:-.15em;padding:0 .2em;touch-action:none;user-select:none}
+.acthost .tlc .thumb svg{width:52px;height:52px;display:block}
+.acthost .tlc .tn{font-size:.92em;line-height:1.2}
+.acthost .tlc .tn::before{content:counter(tl)". ";font-family:var(--mono);color:var(--muted);font-size:.85em}
+.acthost .tlc select{font-size:.82em;width:100%}
+.acthost .tlc .ud{display:flex;flex-direction:column;gap:2px}
+.acthost .tlc .ud .btn{min-height:1.5em;padding:0 .45em;font-size:.7em}
+.acthost .tlc.dragging{box-shadow:var(--shadow);border-color:var(--accent);opacity:.92}
+.acthost .tlc{position:relative}
+.acthost .tlc.ok{border-color:var(--ok);background:var(--ok-soft)}
+.acthost .tlc.ok::after,.acthost .tlc.no::after{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--paper);box-shadow:0 0 0 2px var(--paper)}
+.acthost .tlc.ok::after{content:"✓";background:var(--ok)}
+.acthost .tlc.no::after{content:"✗";background:var(--bad)}
+.acthost .tlc.no{border-color:var(--bad);background:var(--bad-soft)}
+@media (max-width:600px){.acthost .tlc{grid-template-columns:auto 40px minmax(0,1fr) auto}
+.acthost .tlc .thumb svg{width:40px;height:40px}
+.acthost .tlc select{grid-column:2/4}}
+.acthost .checkset{display:flex;flex-direction:column;gap:.5em;margin:0 0 1em}
+.acthost .checkset .tabs{display:flex;gap:.35em;flex-wrap:wrap}
+.acthost .checkset .tabs .btn{font-size:.78em;min-height:1.9em;padding:.15em .7em}
+.acthost .checkset .tabs .btn.done::before{content:"✓ ";color:var(--ok)}
+.acthost .checkset>.check{margin:0!important}
+.acthost table.masst .btn.sm{font-size:.85em}
 .acthost{font-size:17px}
 .acthost header.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 18px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:15px}
 .acthost .brand{display:flex;align-items:center;gap:10px;min-width:0}
@@ -8556,8 +8613,20 @@ function Tasks(root,tasks,opt={}){
 function mountSims(scope=document){$$('[data-sim]',scope).forEach(d=>{if(d._m||d.dataset.on)return;d._m=1;d.dataset.on='1';   /* data-on: the kit's own mounting hooks skip it */const f=U2[d.dataset.sim];if(!f)return;
   try{f(d,{target:d.dataset.target})}catch(e){console.error('simulation '+d.dataset.sim,e)}
   U2.iconBtn&&$$('button.btn',d).forEach(U2.iconBtn);   /* Play, Pause and Reset as icons, also on a button not made with U2.btn */
-  const ar=()=>$$('.cv',d).forEach((cv,i)=>{const a=parseFloat(cv.style.aspectRatio);if(!a)return;cv.style.setProperty('--ar',a);if(!i)d.classList.toggle('tallpic',a<1.25)});ar();
+  /* a picture inside the model's own wrapper (4.4's domain model) keeps the model's layout. The layout follows the shape
+     the model gives its picture when it is made, then only shapes it draws on screen: a model drawn while its section is
+     hidden measures no width and may pick its narrow shape (4.2's ion tiles, 4.5's deformation and conductivity), which
+     would then hold it in the narrow picture column, or (kit.css sizes a picture from its shape, --ar) below the width at
+     which it would draw its wide shape again. So after it is made, only a change of the picture's own shape, made while
+     it is on screen, counts (a section that opens changes other styles first, before the model has drawn again). A shape
+     drawn while hidden is marked stale (.ui2stale: kit.css keeps the box at the last shape that counted), and the model's
+     first time on screen, two frames on, once it has drawn there, decides */
+  let made=true;const ar=ms=>$$('.cv',d).forEach((cv,i)=>{const a=parseFloat(cv.style.aspectRatio);if(!a)return;
+    if(!made&&!cv.clientWidth){if(ms&&ms.some(m=>m.target===cv))cv.classList.add('ui2stale');return}
+    if(!made&&ms&&!ms.some(m=>m.target===cv))return;
+    cv.classList.remove('ui2stale');cv.style.setProperty('--ar',a);if(!i)d.classList.toggle('tallpic',a<1.25&&cv.parentElement===d)});ar();made=false;
   try{new MutationObserver(ar).observe(d,{subtree:true,attributes:true,attributeFilter:['style']})}catch(e){}
+  try{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&$('.cv.ui2stale',d))requestAnimationFrame(()=>requestAnimationFrame(()=>ar()))});$$('.cv',d).forEach(cv=>io.observe(cv))}catch(e){}   /* the picture itself on screen: the model draws again when its canvas is */
   $$('.simnote',d).forEach(n=>n.setAttribute('aria-live','polite'))})}
 
 /* ---------- reading: glossary ---------- */

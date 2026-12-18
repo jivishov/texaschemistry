@@ -13,8 +13,8 @@ page that markup sits inside <div class="acthost">. Two things keep the two desi
                        specificity, so the order of the new page's own rules is unchanged. Rules on bare elements (h2, p,
                        button) still apply everywhere.
 
-  drop(css, other)     the rules of css that other holds too, word for word (the component kit the readings share, which
-                       kit.css replaces with the new look)
+  drop(css, other, only)  the rules of css that other holds too, word for word (the component kit the readings share), of
+                       the components kit.css and ui.css restyle (only): models, switches, readouts, messages, terms
 
 A small parser: comments are removed, blocks are matched by braces, selector lists are split on top-level commas.
 """
@@ -151,8 +151,10 @@ def fence(css, host='.acthost'):
     return '\n'.join(out)
 
 
-def drop(css, other):
-    """The rules of css that other also holds, word for word, are left out (at the top level and inside @media)."""
+def drop(css, other, only=None):
+    """The rules of css that other also holds, word for word, are left out (at the top level and inside @media). With only
+    (a regular expression), a shared rule is left out only when each of its selectors matches it: the components the new
+    page restyles itself; every other shared component keeps its published look inside the host."""
     have = set()
 
     def collect(c, at=''):
@@ -174,7 +176,7 @@ def drop(css, other):
                 inner = walk(body, at + pre)
                 if inner.strip():
                     out.append(f'{pre}{{{inner}}}')
-            elif (at, pre.strip(), re.sub(r'\s+', ' ', body.strip())) not in have:
+            elif (at, pre.strip(), re.sub(r'\s+', ' ', body.strip())) not in have or (only and not all(only.match(x.strip()) for x in _split(pre))):
                 out.append(f'{pre}{{{body}}}')
         return '\n'.join(out)
     return walk(css)
