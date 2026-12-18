@@ -13,6 +13,7 @@
 //     are asserted against the registry (checks, periods) and the deck: the Unit 5 blueprint does not print them.
 //   form "unit6": read exactly as "unit5", except that the deck line reads "Checkpoint" (the Unit 6 blueprint's singular):
 //     "Deck: N slides. Checkpoint A to B, predictions revisited C, CER exit ticket D, self-rating E."
+//     When several rows carry the code and name the deck (6.5's two C.9(C) rows), their slide lists, first cells and objectives cells are read together.
 //   All forms: the rate slide's review lines, every "slide N" mention (registry mentions) and the footer cues from the walk.
 // Dry run (forms "unit5" and "unit6" only): node audits/xcheck.js --dry (or XCHECK_DRY=1) prints what the parser reads from the blueprint, with
 //   no deck, no browser and no OUT; exit 1 if a deck line, objective row or matrix row is not found.
@@ -44,7 +45,8 @@ function parse5(d){
   const rows={};
   for(const code of Object.keys(d.teks_rows||{})){
     const hit=[...MX.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(r=>cells(r[1])).filter(c=>c.length&&c[0].includes(code)).map(c=>({c,m:c.join(' | ').match(dk)})).filter(x=>x.m);
-    rows[code]={n:hit.length,list:hit.length?hit[0].m[1]+(hit[0].m[2]?', '+hit[0].m[2]:''):null,first:hit.length?hit[0].c[0]:'',objCell:hit.length?hit[0].c[1]||'':''};
+    const one=x=>x.m[1]+(x.m[2]?', '+x.m[2]:'');
+    rows[code]={n:hit.length,list:hit.length?hit.map(one).join(', '):null,first:hit.map(x=>x.c[0]).join(' + '),objCell:hit.map(x=>x.c[1]||'').join('; ')};
   }
   return {line,obj,rows};
 }
@@ -60,7 +62,7 @@ if(DRY){let bad=0;
     for(const [c,obs] of Object.entries(d.teks_rows||{})){const R=P.rows[c];if(!R.list)continue;
       const list=[...new Set(ranged(R.list)||[])].sort((x,y)=>x-y),un=[...new Set(obs.flatMap(o=>ranged(P.obj[o]||'')||[]))].sort((x,y)=>x-y);
       console.log(`    ${c}: row "${R.first}", objectives cell "${R.objCell}"; slides ${list.join(', ')}; union of ${obs.join(', ')}: ${un.join(', ')} (${list.join()===un.join()?'equal':'NOT equal'})`)}
-    bad+=(L?0:1)+d.objectives.filter(o=>!(o in P.obj)).length+Object.values(P.rows).filter(R=>R.n!==1).length;
+    bad+=(L?0:1)+d.objectives.filter(o=>!(o in P.obj)).length+Object.values(P.rows).filter(R=>R.n<1).length;
   }
   console.log(`xcheck --dry: ${bad?bad+' item(s) not found':'every item found'}; no assertion run against a deck`);process.exitCode=bad?1:0;
 }else(async()=>{
@@ -99,7 +101,7 @@ if(DRY){let bad=0;
           ok(`${ob} → slide ${k}${s?' ('+s.title+')':''}: exists and carries ${ob}`,!!why&&why!=='missing',why||(s?`footer "${s.ref}", ${s.checks?'a check on the slide but its footer does not name '+ob:'no check'}`:'slide missing'))})}
       // the matrix rows: each listed slide carries one of the row's objectives; the row lists exactly the union of their slides
       for(const [code,obs] of Object.entries(TR||{})){const R=P.rows[code],list=R&&R.list?ranged(R.list):null;
-        ok(`${L} matrix row ${code}: one row carries "Deck ${L}, slides …" and its objectives cell names ${obs.join(', ')}`,!!list&&R.n===1&&obs.every(o=>covers(R.objCell,o)),
+        ok(R&&R.n>1?`${L} matrix row ${code}: ${R.n} rows carry "Deck ${L}, slides …" and their objectives cells name ${obs.join(', ')}`:`${L} matrix row ${code}: one row carries "Deck ${L}, slides …" and its objectives cell names ${obs.join(', ')}`,!!list&&R.n>=1&&obs.every(o=>covers(R.objCell,o)),
           R&&R.n?`${R.n} row${R.n>1?'s':''}; "${R.first}": "${R.objCell}", slides "${R.list}"`:`no row whose first cell carries ${code} and names Deck ${L}`);
         if(!list)continue;
         list.forEach(k=>{const s=S[k-1],hit=s?obs.find(o=>covers(s.ref,o)):null;
