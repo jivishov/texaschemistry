@@ -250,7 +250,7 @@ also apply):
 - The particle sizes (above): Mg 66, Cl 62, H 60 px, the order kept, the differences small.
 - xcheck reads footers only: a slide carries an objective by its footer reference (`covers()`), not by the bank tag of its check. Slide 8's
   counting is the reading's §6.5.1 and its check `u65-s7` a §6.5.2 item, and the plan puts it under 6.5.2 (8 to 12); so its footer names
-  both, "Reading §6.5.1 and §6.5.2" (R1 of review 01, step 02), in the form slide 14 uses.
+  both, "Reading §6.5.1, §6.5.2" (R1 of review 01, step 02), in the comma form of 5.3 and 5.5 (fix round 02a), which keeps it on one line.
 - Frame minutes under 0.25 per reveal where the plan's slide totals leave less (deviation 12): slide 8's reveals around its plays 0.15,
   slide 14's answers 0.15 to 0.2, slide 20's phase reveals 0.1, the checkpoints' self-check and sample frames 0.025; each slide total
   equals the plan's.
@@ -259,9 +259,6 @@ also apply):
 - The dark theme (step 02): the first dark run passed every audit (xcheck needs the light walk, so it runs in a `--theme both` run), and
   nothing changed for it; the colors above were checked by eye on the dark sheets and frames. The light panel's discs (Mg 2.34, Cl 2.24,
   H 1.09) read by their 3 px `--ink` outline (13.80), as step 01 allowed; on the dark panel the fills read by themselves.
-- Slide 8's last frame wraps its footer section line to two lines ("Limiting reactants · Reading §6.5.1 and §6.5.2" beside the cue
-  "Next ▶ slide 9: Flask 2, calculated"; its bottom at 898 px, nothing clipped, no audit flags it), as 6.2's slide 18 and 5.1's slide 15
-  do; the other seven frames of slide 8 keep it on one line.
 
 **For 6.6.**
 - Slide 26's line: "Next: Lesson 6.6 compares the calculated product with what a real lab collects." (the reading's Next, "experiment"
