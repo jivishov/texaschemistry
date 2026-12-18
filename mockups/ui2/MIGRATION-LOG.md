@@ -714,3 +714,132 @@ Repo bytes per unit after this change: Unit 1 7,071,392; Unit 3 2,623,482; Unit 
 from 4a72ae8, still the newest tip of its branch.
 
 Unit 2 is still not started: it waits for the teacher's decision (D8).
+
+## Review of a18a0f5 from the parent session: items A to E
+
+Answered by letter. The teacher's decision on D8: Unit 2 waits until Unit 1 and the comparison tool are fixed; it is not
+started.
+
+**A. The source column stays in view beside its tasks.** The cause: the published page draws every mission view inside
+its docked frame (`main#m.docked`; missions.js `render()` always ends with `dock()`), and 33 of the activities' own rules
+hang on that class: the sticky source column (`.docked .case>.ev`), the rows of choices, the paddings, the 1 : 1.45 column
+split. The new host had no such frame, so none of them applied. Now, a general rule of the activity host for every unit:
+
+- `cssscope.py` scopes a selector that starts with the published frame (`.docked .case`) to the host itself
+  (`.acthost.docked .case`), and the host carries the class. The frame in its other states (`.docked.flat`,
+  `.docked.stuck`, `.mwrap.docked`: the published header and margins) still matches nothing.
+- `app.js` (actHost): the host keeps in view the column it marks: by default the case card's source column (`.case>.ev`)
+  beside its tasks (`.case>.tasks`); a unit's own settings may name others (Unit 7 keeps its model, in `.tasks`). A source
+  taller than the window scrolls in its own frame, under the top bar. The published sticky offsets (its bar's height plus
+  its docked header's, `--barh` and `--mhh`) take the new top bar.
+- `act.css`: the card keeps its top edge and corners (there is no header strip in it here), and only the marked column
+  sticks.
+
+The new gate, `inview.js`, on every page of Units 1 and 3 to 11 at 1366 x 657 and 1024 x 768: with the last task fully on
+screen, at least half of the source column's content, or the whole space under the top bar when the content is taller,
+must be visible. The page is tried at seven scroll positions from the end of the tasks at the window's bottom edge to
+the last task just under the bar, and at the two that bring the whole source into view where they fall between; the
+best counts. Before: the pages at 044c5c5. Published: the same gate on the published missions page (its sticky header
+counted as a bar; for Unit 7 it measures the published `.ev`, the text and tasks, which is the column that sticks there).
+Pixels of the source visible, of its content:
+
+| Activity | Screen | Before (new page) | After (new page) | Published |
+|---|---|---|---|---|
+| 1.1 sds | 1366x657 | 0 of 754 (need 377) FAIL | 577 of 741 (need 371) | 528 of 720 (need 360) |
+| 1.2 lab | 1366x657 | 203 of 553 (need 277) FAIL | 549 of 549 (need 274) | 528 of 565 (need 282) |
+| 1.3 lab | 1366x657 | 437 of 857 (need 428) | 577 of 910 (need 455) | 528 of 842 (need 421) |
+| 1.4 lab | 1366x657 | 0 of 422 (need 211) FAIL | 421 of 421 (need 211) | 404 of 404 (need 202) |
+| 1.5 graph | 1366x657 | 75 of 622 (need 311) FAIL | 551 of 551 (need 276) | 528 of 580 (need 290) |
+| 3.2 rank | 1366x657 | 518 of 518 (need 259) | 518 of 518 (need 259) | 499 of 499 (need 250) |
+| 3.3 halogens | 1366x657 | 346 of 346 (need 173) | 360 of 360 (need 180) | 328 of 328 (need 164) |
+| 3.4 family | 1366x657 | 494 of 494 (need 247) | 469 of 469 (need 235) | 476 of 476 (need 238) |
+| 4.1 partner | 1366x657 | 589 of 628 (need 314) | 577 of 602 (need 301) | 528 of 593 (need 296) |
+| 4.2 build | 1366x657 | 601 of 627 (need 313) | 577 of 603 (need 302) | 528 of 584 (need 292) |
+| 4.3 draw | 1366x657 | 586 of 586 (need 293) | 561 of 561 (need 280) | 516 of 516 (need 258) |
+| 4.4 draw | 1366x657 | 601 of 652 (need 326) | 577 of 626 (need 313) | 528 of 578 (need 289) |
+| 4.5 rank | 1366x657 | 390 of 431 (need 216) | 432 of 432 (need 216) | 440 of 440 (need 220) |
+| 5.1 jars | 1366x657 | 190 of 320 (need 160) | 294 of 294 (need 147) | 301 of 301 (need 150) |
+| 5.3 calc | 1366x657 | 320 of 320 (need 160) | 294 of 294 (need 147) | 302 of 302 (need 151) |
+| 6.1 bench | 1366x657 | 308 of 308 (need 154) | 283 of 283 (need 141) | 290 of 290 (need 145) |
+| 6.2 balance | 1366x657 | 255 of 255 (need 128) | 230 of 230 (need 115) | 237 of 237 (need 119) |
+| 6.3 sort | 1366x657 | 305 of 305 (need 153) | 306 of 306 (need 153) | 314 of 314 (need 157) |
+| 7.1 sort | 1366x657 | 566 of 566 (need 283) | 536 of 536 (need 268) | 237 of 237 (need 119) |
+| 7.2 baro | 1366x657 | 577 of 649 (need 325) | 577 of 676 (need 338) | 524 of 818 (need 409) |
+| 7.3 syr | 1366x657 | 577 of 832 (need 416) | 577 of 845 (need 423) | 528 of 870 (need 435) |
+| 7.4 bath | 1366x657 | 577 of 787 (need 394) | 577 of 827 (need 414) | 528 of 844 (need 422) |
+| 7.4 night | 1366x657 | 577 of 701 (need 351) | 577 of 741 (need 371) | 524 of 897 (need 448) |
+| 7.5 launch | 1366x657 | 577 of 767 (need 384) | 577 of 732 (need 366) | 524 of 965 (need 483) |
+| 7.6 tube | 1366x657 | 577 of 1165 (need 577) | 577 of 1210 (need 577) | 490 of 949 (need 475) |
+| 1.1 sds | 1024x768 | 0 of 829 (need 415) FAIL | 688 of 919 (need 460) | 564 of 921 (need 460) |
+| 1.2 lab | 1024x768 | 325 of 585 (need 292) | 553 of 553 (need 276) | 539 of 540 (need 270) |
+| 1.3 lab | 1024x768 | 659 of 968 (need 484) | 688 of 962 (need 481) | 544 of 889 (need 444) |
+| 1.4 lab | 1024x768 | 28 of 459 (need 230) FAIL | 459 of 459 (need 229) | 472 of 472 (need 236) |
+| 1.5 graph | 1024x768 | 104 of 552 (need 276) FAIL | 576 of 576 (need 288) | 546 of 590 (need 295) |
+| 3.2 rank | 1024x768 | 556 of 556 (need 278) | 554 of 554 (need 277) | 568 of 568 (need 284) |
+| 3.3 halogens | 1024x768 | 385 of 385 (need 193) | 439 of 439 (need 219) | 452 of 452 (need 226) |
+| 3.4 family | 1024x768 | 556 of 556 (need 278) | 580 of 580 (need 290) | 566 of 593 (need 297) |
+| 4.1 partner | 1024x768 | 712 of 776 (need 388) | 688 of 730 (need 365) | 593 of 661 (need 331) |
+| 4.2 build | 1024x768 | 615 of 615 (need 308) | 591 of 591 (need 296) | 546 of 602 (need 301) |
+| 4.3 draw | 1024x768 | 700 of 700 (need 350) | 674 of 674 (need 337) | 546 of 667 (need 333) |
+| 4.4 draw | 1024x768 | 673 of 673 (need 337) | 648 of 648 (need 324) | 546 of 599 (need 300) |
+| 4.5 rank | 1024x768 | 470 of 470 (need 235) | 466 of 466 (need 233) | 479 of 480 (need 240) |
+| 5.1 jars | 1024x768 | 207 of 346 (need 173) | 386 of 386 (need 193) | 399 of 399 (need 200) |
+| 5.3 calc | 1024x768 | 320 of 320 (need 160) | 333 of 333 (need 167) | 347 of 347 (need 173) |
+| 6.1 bench | 1024x768 | 308 of 308 (need 154) | 335 of 335 (need 168) | 342 of 342 (need 171) |
+| 6.2 balance | 1024x768 | 255 of 255 (need 128) | 283 of 283 (need 141) | 290 of 290 (need 145) |
+| 6.3 sort | 1024x768 | 332 of 332 (need 166) | 306 of 306 (need 153) | 314 of 314 (need 157) |
+| 7.1 sort | 1024x768 | 688 of 707 (need 354) | 626 of 626 (need 313) | 308 of 308 (need 154) |
+| 7.2 baro | 1024x768 | 671 of 671 (need 335) | 659 of 659 (need 329) | 544 of 968 (need 484) |
+| 7.3 syr | 1024x768 | 688 of 1014 (need 507) | 688 of 782 (need 391) | 593 of 968 (need 484) |
+| 7.4 bath | 1024x768 | 688 of 898 (need 449) | 688 of 763 (need 382) | 546 of 968 (need 484) |
+| 7.4 night | 1024x768 | 688 of 713 (need 357) | 678 of 678 (need 339) | 546 of 1047 (need 522) |
+| 7.5 launch | 1024x768 | 688 of 831 (need 416) | 688 of 814 (need 407) | 546 of 1142 (need 522) |
+| 7.6 tube | 1024x768 | 688 of 1269 (need 635) | 688 of 1216 (need 608) | 544 of 1126 (need 520) |
+
+50 activity screens measured: 7 failed before, 0 fail now. Not measured: the case files' briefings and recommendations
+(flat views without a source column, as published) and 3.1's table navigator, whose brief sits above the table up to
+1500 px wide (decided at C4, so the table's tiles are 40 px tall; side by side they were 21 x 23 px, 25 x 23 px published).
+With the table's last row on screen, its clue and its message are both visible at 1024 x 768, 1180 x 820 and 1366 x 900;
+at 1366 x 657 the clue is and the message is not (as before). A sticky brief was tried there: it keeps the message in
+view but hides the clue under it, so it was not kept. Going back to the published side-by-side layout with smaller tiles
+is the other way; that is the teacher's call.
+
+**B. Unit 1's choices as published.** The same frame rules: on a screen 901 px wide or more each question's choices sit in
+one row (each at least 9em, long ones wrap inside their button), below that in a grid of 11em columns. 1.1's task column
+at 1366 x 657 is 845 px tall (1,617 before, 823 published).
+
+**C. 3.1's empty band.** It was the navigator's own message box: 3.5 lines kept free under the brief while empty, so the
+table does not move when a message appears. With the brief above the table it read as a band about 100 px tall. The box
+now sits beside the brief (`units/3/unit.css`, 641 to 1500 px wide), the same size: the brief strip is 190 px tall
+instead of 251, and the table still does not move when a message appears (its top at 486 px before and after a wrong
+click, 1024 x 768).
+
+**D. 1.4's "Mark the digits" legend.** Fixed (`units/1/unit.css`): it starts 16 px in, where the model's other parts start.
+Not cheap beyond it: a scan of every reading model finds the same thing in 81 models on 33 pages of Units 1 and 3 to 8
+(66 different models; none in Units 9 to 11): a part the kit's new model frame does not inset sits on the model's left
+edge while the model's other parts are 16 px in. The kit's action row `.acts` 25 times, Unit 7's legend `.u7leg` 10,
+1.x's card strip 5, 3.x's table legend 4, then single parts. The frame has no side padding and only the parts kit.css
+restyles carry their own inset; some parts are inset by their unit's own rules, so one rule for all would double those.
+A general fix is one rule per part kind in kit.css, checked by the scan and a screenshot of each model: about one
+rebuild and a review of 66 models. Left for the teacher's decision.
+
+**E. Unit 1's tiles.** The tiles of a row now share its rows (`index.css`, CSS subgrid): picture, badge, lesson line, title,
+question, focus line, footer. Titles start at one height in each row: 197 px from the tile's top in the first row of the
+Unit 1 page and 181 px in the others at 1366 px wide (before: 161, 197, 161 in the first row, 161, 181, 181 in the
+second). A planned lesson's note (Unit 9) sits on the footer row, so `frames.js`'s rule that the footers of a row line
+up passes on every unit page.
+
+Found on the way: 5.3's calculator mission had keypad keys 31.3 px wide at 1024 x 768 (37.9 px once the published column
+split came back); its keypad column is now at least 250 px, keys 40.1 px (`units/5/unit.css`). The sweeps had not run
+at 1024 x 768 before; they do now. 1.1's Safety Data Sheet buttons break words at 1024 px ("Identificati / on"), as on
+the published page; left as published.
+
+Checks on the final build: kit check 74 of 74 at every published-unit build; audit passed and frames pass on all ten
+units; `check.js` 59 of 59 at 1366 x 657, 1024 x 768 and 768 x 1024, no overflow, narrow targets only those listed before
+(4.3's Lewis spots; 3.x's periodic table at 768 px); `compare.js` on every page of Units 1 and 3 to 8 once: 45 pages,
+0 differences, the same counts as at 044c5c5 (Unit 5's after its keypad rule). Screenshots read, light and dark: 1.1, 1.5,
+3.1, 3.2, 4.1, 5.1, 5.3, 6.1 and 7.3's activities, 1.4's model, Unit 1's unit page. Nothing outside `mockups/` changed.
+
+Repo bytes per unit: Unit 1 7,082,159; Unit 3 2,635,771; Unit 4 3,790,761; Unit 5 5,745,758; Unit 6 7,243,389; Unit 7
+7,786,976; Unit 8 4,732,855; Unit 9 1,694,548; Unit 10 1,632,099; Unit 11 1,473,572. Unit 8 is built from 4a72ae8, still
+the newest tip of its branch.

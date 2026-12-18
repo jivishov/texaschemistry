@@ -793,6 +793,15 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 /* Choices narrower than 40 px, set so by the lesson's own rules in em: 3.2's element picker (Si, P, S were 37.7 px wide) and
    3.4's prediction card (its group numbers 1, 2, 7 and 8 were 34.8 px). Now at least 44 px, as the lesson UI's other choices */
 .atm .ctl .pick .seg button,.sim.pcard .prow .seg button{min-width:44px}
+/* 3.1's table navigator, brief above the table (up to 1500 px): the navigator keeps a box for its message under the brief,
+   3.5 lines tall while empty, so the table does not move when a message appears (its own rule). Under the brief it was an
+   empty band about 100 px tall above the table; the box now sits beside the brief, the same size, so nothing moves and
+   no band is left. One column again on a narrow screen. */
+@media (min-width:641px) and (max-width:1500px){
+  .acthost article.case:has(>.tasks .ptx.hunt)>.ev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start}
+  .acthost article.case:has(>.tasks .ptx.hunt)>.ev>:not(#nside){grid-column:1}
+  .acthost article.case:has(>.tasks .ptx.hunt)>.ev>#nside{grid-column:2;grid-row:1/span 3;align-self:center}
+  .acthost article.case:has(>.tasks .ptx.hunt)>.ev>#nside>.say{margin:0}}
 
 /* The unit pages and the hub, a page of tiles: added after ui.css and kit.css on those pages only, never on a lesson page. */
 .unitpage{max-width:1040px;margin:0 auto;padding:36px 22px 80px}
@@ -813,6 +822,11 @@ a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
 /* the picture band across the top (a photo, or a drawn placeholder until the photo exists), the element-style badge over
    its lower edge, the lesson and its TEKS code, the title, the lesson's question, then the footer */
 .ltile{display:flex;flex-direction:column;padding:0 20px;overflow:hidden;color:var(--ink)}
+/* the tiles of a row share its rows (subgrid): picture, badge, lesson line, title, question, focus line, footer (the links,
+   or a planned lesson's note). A lesson line
+   whose TEKS codes wrap to a second line no longer starts that tile's title lower than its neighbours' */
+.lgrid>.ltile{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:0;align-content:start}
+.lgrid>.ltile>:is(.links,p.soon){grid-row:-2/-1}
 .ltile .photo{display:block;width:calc(100% + 40px);max-width:none;height:92px;margin:0 -20px;object-fit:cover;background:var(--sunk)}
 .ltile .tile{position:relative;width:62px;height:70px;margin-top:-38px;display:grid;align-content:center;justify-items:center;gap:2px;flex:none;
   border:1.5px solid var(--accent);border-radius:9px;background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 3px var(--surface)}

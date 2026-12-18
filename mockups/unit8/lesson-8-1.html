@@ -7691,7 +7691,7 @@ function mact(){const m=MIS.tabs[mk],mi=MK.indexOf(mk),own=(window.MISSIONS||{})
   $('#mKick').textContent=kick(m,mi);$('#mH1').innerHTML=m.title;
   $('#mCases').innerHTML=`<div class="actwrap">${CASE?`<p class="caselead">${m.intro}</p>`:`<details class="card actbrief" open><summary>Mission brief</summary><p>${m.intro}</p></details>`}
     <div class="actprog" role="status"><span id="mScore"></span><span class="bar2"><i id="actBar"></i></span></div>
-    <div class="acthost" data-act="${mk}"></div><div class="card actend" id="actEnd" hidden></div></div>`;
+    <div class="acthost docked" data-act="${mk}"></div><div class="card actend" id="actEnd" hidden></div></div>`;
   const upd=()=>{const n=Math.min(actN(mk),m.total);$('#mScore').textContent=`${n} of ${m.total} done`;$('#actBar').style.width=(100*n/m.total)+'%';missionChips();tabMission();
     const e=$('#actEnd'),nm=MK.find(k=>!mDone(k));e.hidden=!mDone(mk);
     if(mDone(mk))e.innerHTML=`<span class="fine">${IC.check} ${CASE?'Part complete.':'Mission complete.'}</span>`+(nm?`<button class="btn pri" data-m="${nm}">${CASE?'Next':'Next mission'}: ${MIS.tabs[nm].title} ${IC.arrow}</button>`:LIVE.next?`<a class="btn pri" href="${LIVE.next.href}">${LIVE.next.label} ${IC.arrow}</a>`:'')};
@@ -7709,10 +7709,12 @@ function mact(){const m=MIS.tabs[mk],mi=MK.indexOf(mk),own=(window.MISSIONS||{})
       one), head (its title line), input and unit. A solved task folds to its title line, with the student's answer and a
       check mark, and opens again when its title is pressed; the task solved last stays open with its explanation. A task
       that appears is brought into view.
-   3. The same settings may name the activity's two columns (cols: model, list). Side by side, the model stays in view under
-      the top bar while the task list scrolls; a model taller than the window scrolls inside its own frame. Only classes,
+   3. The activity's two columns: the source (model) and the task list. By default the published layout, the case card's
+      source column (.case > .ev) beside its tasks (.case > .tasks); a unit's settings may name others (cols: model, list;
+      Unit 7 keeps its model in .tasks). Side by side, the source stays in view under the top bar while the task list
+      scrolls, as on the published page; a source taller than the window scrolls inside its own frame. Only classes,
       attributes and generated text (CSS) are added, so the activity's text and code are as published. */
-function actHost(host){const A=window.UI2ACT||{},T=A.tasks,C=A.cols;
+function actHost(host){const A=window.UI2ACT||{},T=A.tasks,C=A.cols||{model:':scope>.case>.ev',list:':scope>.case>.tasks'};
   host.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const i=e.target;
     if(!i.matches||!i.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit])')||i.form)return;
     for(let p=i.parentElement;p&&p!==host.parentElement;p=p.parentElement){const b=[...p.querySelectorAll('button')].find(x=>/^Check\b/.test(x.textContent.trim())&&!x.disabled&&x.offsetParent);
@@ -7733,6 +7735,9 @@ function actHost(host){const A=window.UI2ACT||{},T=A.tasks,C=A.cols;
     first=false};
   const stick=()=>{const m=$(C.model,host),l=$(C.list,host);if(!m||!l)return;
     const bar=$('.bar'),top=(bar?bar.getBoundingClientRect().height:56)+12,room=innerHeight-top-12;host.style.setProperty('--ui2top',top+'px');
+    /* the activity's own sticky rules for the published frame (top: its bar's height plus its docked header's, --barh and
+       --mhh, which that page's code sets) take the new top bar instead: there is no header between it and the activity */
+    host.style.setProperty('--barh',top+'px');host.style.setProperty('--mhh','0px');
     const a=m.getBoundingClientRect(),c=l.getBoundingClientRect(),side=a.width>0&&c.width>0&&(a.left>=c.right-2||c.left>=a.right-2);
     /* a column's own height, from its content: side by side in a grid both columns stretch to the taller one */
     const tall=c=>{const k=[...c.children].filter(x=>x.offsetParent);if(!k.length)return c.offsetHeight;

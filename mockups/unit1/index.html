@@ -799,6 +799,9 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .sim.u11sds .sdsg button{min-height:40px}
 /* 1.1's sorter: its card buttons (Card 1 to Card 8) were 34.5 px wide; now at least 44 px, as wide as they are tall */
 .sim.u1sort .strip button{min-width:44px;justify-content:center;text-align:center}
+/* 1.4's "Mark the digits": its legend (three swatches, each with its rule) sat on the model's left edge, 16 px left of the
+   model's other parts; it now starts where they do. */
+.sim.u14sd>ul.key{margin-left:16px;margin-right:16px}
 
 /* The unit pages and the hub, a page of tiles: added after ui.css and kit.css on those pages only, never on a lesson page. */
 .unitpage{max-width:1040px;margin:0 auto;padding:36px 22px 80px}
@@ -819,6 +822,11 @@ a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
 /* the picture band across the top (a photo, or a drawn placeholder until the photo exists), the element-style badge over
    its lower edge, the lesson and its TEKS code, the title, the lesson's question, then the footer */
 .ltile{display:flex;flex-direction:column;padding:0 20px;overflow:hidden;color:var(--ink)}
+/* the tiles of a row share its rows (subgrid): picture, badge, lesson line, title, question, focus line, footer (the links,
+   or a planned lesson's note). A lesson line
+   whose TEKS codes wrap to a second line no longer starts that tile's title lower than its neighbours' */
+.lgrid>.ltile{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:0;align-content:start}
+.lgrid>.ltile>:is(.links,p.soon){grid-row:-2/-1}
 .ltile .photo{display:block;width:calc(100% + 40px);max-width:none;height:92px;margin:0 -20px;object-fit:cover;background:var(--sunk)}
 .ltile .tile{position:relative;width:62px;height:70px;margin-top:-38px;display:grid;align-content:center;justify-items:center;gap:2px;flex:none;
   border:1.5px solid var(--accent);border-radius:9px;background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 3px var(--surface)}

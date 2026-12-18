@@ -129,6 +129,18 @@ off on both pages, so every 3D view shows its flat drawing. The summary line giv
 show the flat drawing on each page. The sentence "The interactive 3D view is not available on this device" is in every 3D
 view's markup, hidden while WebGL works; the compared text includes it on both pages either way.
 
+## Source column in view
+
+    node mockups/ui2/inview.js mockups/unit1/lesson-1-1.html                  # 1366 x 657
+    node mockups/ui2/inview.js mockups/unit1/lesson-1-1.html 1024 768
+    node mockups/ui2/inview.js WORK/site/unit1/missions-1-1.html 1366 657 old mockups/unit1/lesson-1-1.html   # published
+
+For every activity laid out as a source column beside a task column (the case card's `.case > .ev` beside `.case >
+.tasks`, or the unit's own `UI2ACT.cols`): with the last task fully on screen, at least half of the source column's
+content, or the whole space under the top bar when the content is taller, must be visible. The page is tried at seven
+scroll positions from the end of the task column at the window's bottom edge to the last task just under the top bar;
+the best counts, and the first is reported too. Run at 1366 x 657 and 1024 x 768 on every page. Exit 1 on a failure.
+
 ## Saved work
 
     node mockups/ui2/carry.js 7 5 WORK/site/unit7 mockups/unit7
@@ -163,7 +175,7 @@ and the first tile's Reading and Missions must open the lesson at those parts.
 | `prep.py` | Scratch copy of the kit with the unit in it: a staged unit's source, or a published unit imported from its pages (byte-identical roundtrip as gate) |
 | `units/<N>/unit.json` | Where the unit's source is (`src`, `archive`, or `published`), the name of its slip module (`U2.U9`, `U2.thermo`, `U2.nuc`, `U2.gas`, `U2.soln`, or none), `legacy` (Units 1 to 8), kit modules it adds, each lesson's slide deck, each tile's symbol, picture subject and photo, the blueprint and files to `copy` |
 | `live_tiles.py` | Takes a unit's tiles from its live unit page: each picture unchanged, symbol, lines, title, question, and the slide decks the live page links |
-| `cssscope.py` | Scopes an activity's stylesheets to its host, and fences the lesson UI's own rules out of it |
+| `cssscope.py` | Scopes an activity's stylesheets to its host (the published page's docked frame, `.docked`, is the host), and fences the lesson UI's own rules out of it |
 | `act.css` | The activity host's look, and the case file page's steps |
 | `case.html` | The case file page's frame: no reading, the case file's three parts as steps |
 | `compare.js` | Feedback comparison, published page against new page |
@@ -180,6 +192,7 @@ and the first tile's Reading and Missions must open the lesson at those parts.
 | `kit.css` | New look for the kit's own model controls, and the kit's content classes |
 | `adapter.js` | Model readouts keep their subscripts when a row changes width; Play, Pause, Reset and Start over buttons become icons, also a button a model sets to one of those words later (Unit 4's "Freeze", which reads "Pause" while its ice grows) |
 | `check.js` | End-to-end check |
+| `inview.js` | Source column in view: with the last task of an activity on screen, its source column is too |
 | `frames.js` | The pages in a srcdoc frame (the Claude app's preview), a sandboxed frame and from disk; the unit pages' tile rules |
 | `labels.js` | The smallest text each model draws on its canvas, on the published page and the new page at the same screen size |
 | `leaks.js` | Mission answers that a model of the lesson's reading shows (decision D5): every model driven through its controls, every number it shows matched with the number answers; the list goes to `units/<N>/answers-shown.md` |

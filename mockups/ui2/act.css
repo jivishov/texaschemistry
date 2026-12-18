@@ -49,3 +49,10 @@
 .acthost article:has(>.ui2stick){overflow:clip}
 .acthost .ui2stick{position:sticky;top:var(--ui2top,68px);align-self:start}
 .acthost .ui2scroll{max-height:var(--ui2room,560px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+/* The published page draws every mission view in its docked frame (missions.js dock()). The host carries that frame's class,
+   so the activity's own rules for it apply (cssscope.py): its two columns, paddings and rows of choices as published. Two
+   of them assume the published header strip at the top of the card and that page's own sticky offsets: here the card
+   keeps its top edge and corners, and only the column actHost marks (.ui2stick) stays in view, just under the top bar */
+.acthost.docked article.case{border-top:1px solid var(--line);border-radius:18px}
+@media (min-width:901px){.acthost.docked .case>.ev:not(.ui2stick){position:static}}
+.acthost.docked article.case>.ui2stick{top:var(--ui2top,68px)}

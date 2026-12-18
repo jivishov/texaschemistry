@@ -6,7 +6,11 @@ page that markup sits inside <div class="acthost">. Two things keep the two desi
 
   scope(css, host)     every selector of the activity's stylesheets is put under the host (".acthost .task"); a selector
                        on :root, html or body is moved onto the host, and one under a theme switch
-                       ([data-theme=dark] .x) keeps the switch above the host. @media and @supports blocks are scoped
+                       ([data-theme=dark] .x) keeps the switch above the host. A selector that starts with the published
+                       page's docked frame (".docked .case", missions.js dock(), which every mission view of the published
+                       page is drawn in) starts with the host instead (".acthost.docked .case"); the host carries the class.
+                       The frame in another state (.docked.flat, .docked.stuck, .mwrap.docked: the page's header and
+                       margins) stays under the host and matches nothing. @media and @supports blocks are scoped
                        inside; @keyframes and @font-face are left as they are.
   fence(css, host)     the reverse, for the new page's own stylesheet: every rule that names a class or an id anywhere
                        gets :where(:not(.acthost *)) on its subject (the last compound selector), so it does not reach into an activity. :where adds no
@@ -83,18 +87,29 @@ _THEME = re.compile(r'^((?::root|html)?\[data-theme[^\]]*\](?::not\([^)]*\))*|:r
 _ROOTONLY = re.compile(r'^(?::root|html)?(?:\[data-theme[^\]]*\]|:not\(\[data-theme[^\]]*\]\))*$')
 
 
+_DOCK = re.compile(r'^\.docked(?=$|[\s>+~:])')
+
+
+def _under(host, rest):
+    """rest under the host; the published page's docked frame (a first compound of just .docked) is the host itself"""
+    d = _DOCK.match(rest)
+    if d:
+        return host + '.docked' + rest[d.end():]
+    return f'{host} {rest}' if rest else host
+
+
 def _scope_sel(s, host):
     m = _THEME.match(s)
     if m:       # a theme switch on the root: keep it above the host
         rest = s[m.end():].strip()
         rest = _ROOT.sub('', rest).strip() if _ROOT.match(rest) else rest
-        return f'{m.group(1)} {host}' + (f' {rest}' if rest else '')
+        return f'{m.group(1)} ' + _under(host, rest)
     if _ROOT.match(s):      # :root, html, body: the host itself
         rest = _ROOT.sub('', s, count=1)
         if rest.startswith((' ', '>', '+', '~')) or not rest:
             return host + rest
         return host + rest
-    return f'{host} {s}'
+    return _under(host, s)
 
 
 def scope(css, host='.acthost'):

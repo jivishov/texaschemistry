@@ -7,3 +7,12 @@
 /* Choices narrower than 40 px, set so by the lesson's own rules in em: 3.2's element picker (Si, P, S were 37.7 px wide) and
    3.4's prediction card (its group numbers 1, 2, 7 and 8 were 34.8 px). Now at least 44 px, as the lesson UI's other choices */
 .atm .ctl .pick .seg button,.sim.pcard .prow .seg button{min-width:44px}
+/* 3.1's table navigator, brief above the table (up to 1500 px): the navigator keeps a box for its message under the brief,
+   3.5 lines tall while empty, so the table does not move when a message appears (its own rule). Under the brief it was an
+   empty band about 100 px tall above the table; the box now sits beside the brief, the same size, so nothing moves and
+   no band is left. One column again on a narrow screen. */
+@media (min-width:641px) and (max-width:1500px){
+  .acthost article.case:has(>.tasks .ptx.hunt)>.ev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start}
+  .acthost article.case:has(>.tasks .ptx.hunt)>.ev>:not(#nside){grid-column:1}
+  .acthost article.case:has(>.tasks .ptx.hunt)>.ev>#nside{grid-column:2;grid-row:1/span 3;align-self:center}
+  .acthost article.case:has(>.tasks .ptx.hunt)>.ev>#nside>.say{margin:0}}

@@ -789,6 +789,12 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 /* the rest of a worked example's step after its answer field (4.1 we5: "Both are nonmetals.") */
 .task .npost{margin:10px 0 0;font-size:16.5px}
 
+/* Unit 5's own styles on the new pages. Display only: the models' code and text are unchanged.
+   5.3's calculator mission: its keypad's keys were 37.9 px wide at 1024 px (31.3 px before the published column split
+   came back, the lesson's own 1fr : 1.15fr split of the calculator leaving the keypad 213 px). The keypad's column is
+   now at least 250 px, so each of its five keys is at least 40 px wide; the other column takes the rest. */
+@media (min-width:901px){.acthost .sim.u5ct .calc{grid-template-columns:minmax(250px,1fr) minmax(0,1.15fr)}}
+
 @media (prefers-color-scheme:dark){}
 .acthost *{box-sizing:border-box}
 .acthost [hidden]{display:none!important}
@@ -948,47 +954,47 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .acthost .pager .pg{min-height:34px;padding:.3em .8em;font-size:.86em;white-space:nowrap}
 .acthost .numrow,.acthost .qrow{min-width:0}
 .acthost .mwrap.docked{max-width:1440px;padding:0 20px calc(12px - var(--gapcut,0px))}
-.acthost .docked .case{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);border-top:0;border-radius:0 0 18px 18px}
+.acthost.docked .case{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);border-top:0;border-radius:0 0 18px 18px}
 .acthost .docked.flat>.mhead{border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;margin-bottom:16px}
-.acthost .docked .mhead{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"lab intro prog" "ttl intro prog";gap:0 24px;align-items:center;margin:0;padding:10px 24px;border-bottom:1px solid var(--line);background:var(--paper)}
-.acthost .docked .mhead>div:first-child{display:contents}
-.acthost .docked .mhead .label{grid-area:lab;align-self:end;margin:0;font-size:11.5px}
-.acthost .docked .mhead h1{grid-area:ttl;align-self:start;font-size:25px;margin:0}
-.acthost .docked .mhead .mintro{grid-area:intro;font-size:14.5px;line-height:1.4;padding-left:24px;border-left:1px solid var(--line);max-width:46em}
-.acthost .docked .mhead .mprog{grid-area:prog}
-@media (min-width:901px){.acthost .docked .case{overflow:clip}
-.acthost .docked .case>.ev{position:sticky;top:var(--evtop,calc(var(--barh,50px) + var(--mhh,80px)));align-self:start;border-right:0;background:none;border-image:linear-gradient(90deg,var(--paper2) calc(100% - 1px),var(--line) 0) fill 0/0/100vmax 0}
-.acthost .docked .mhead{position:sticky;top:var(--barh,50px);z-index:20;transition:box-shadow .2s}
+.acthost.docked .mhead{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"lab intro prog" "ttl intro prog";gap:0 24px;align-items:center;margin:0;padding:10px 24px;border-bottom:1px solid var(--line);background:var(--paper)}
+.acthost.docked .mhead>div:first-child{display:contents}
+.acthost.docked .mhead .label{grid-area:lab;align-self:end;margin:0;font-size:11.5px}
+.acthost.docked .mhead h1{grid-area:ttl;align-self:start;font-size:25px;margin:0}
+.acthost.docked .mhead .mintro{grid-area:intro;font-size:14.5px;line-height:1.4;padding-left:24px;border-left:1px solid var(--line);max-width:46em}
+.acthost.docked .mhead .mprog{grid-area:prog}
+@media (min-width:901px){.acthost.docked .case{overflow:clip}
+.acthost.docked .case>.ev{position:sticky;top:var(--evtop,calc(var(--barh,50px) + var(--mhh,80px)));align-self:start;border-right:0;background:none;border-image:linear-gradient(90deg,var(--paper2) calc(100% - 1px),var(--line) 0) fill 0/0/100vmax 0}
+.acthost.docked .mhead{position:sticky;top:var(--barh,50px);z-index:20;transition:box-shadow .2s}
 .acthost .docked.stuck .mhead{box-shadow:0 10px 14px -12px rgba(0,0,0,.35)}}
-.acthost .docked .mhead #mscore{margin:.35em 0 0;font-size:12px}
-.acthost .docked .case .ev,.acthost .docked .case .tasks{padding:16px 24px calc(18px - var(--padcut,0px))}
-.acthost .docked .case .tasks{gap:10px}
-.acthost .docked .case .tasks>.summary{margin:0}
-.acthost .docked .case h2{font-size:24px;margin:.2em 0 .5em}
-.acthost .docked .task{padding:.5em .85em .6em;gap:.3em}
-.acthost .docked .task .tl{margin:0;line-height:1.3}
-.acthost .docked .qrow{display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1em}
-.acthost .docked .qrow .q{flex:1 1 15em}
-.acthost .docked .task .check{gap:.35em}
-.acthost .docked .task .check .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:.45em}
-.acthost .docked .task .check .opts .btn{padding:.4em .7em;line-height:1.25;font-size:.94em}
-@media (min-width:901px){.acthost .docked .task .check .opts:not(:has(svg)){display:flex;flex-flow:row nowrap}
-.acthost .docked .task .check .opts:not(:has(svg))>.btn{flex:1 1 auto;min-width:9em}}
-@media (min-width:901px){.acthost .docked .mbtns{grid-template-columns:repeat(auto-fit,minmax(8em,1fr))}
-.acthost .docked .mbtns .btn{flex-direction:row;justify-content:flex-start;gap:.5em;padding:.3em .6em;text-align:left;min-height:2.6em}
-.acthost .docked .mbtns .btn svg{width:40px;height:24px;flex:none}}
-@media (min-width:901px){.acthost .docked .mbtns.stk .btn{flex-direction:column;justify-content:center;text-align:center;gap:.2em;padding:.35em .3em}}
-.acthost .docked .ptx .pc{aspect-ratio:1.36/1}
-@media (max-width:1180px){.acthost .docked .mhead{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"lab prog" "ttl prog" "intro intro"}
-.acthost .docked .mhead .mintro{padding:6px 0 0;border-left:0;max-width:none}}
-@media (max-width:900px){.acthost .case,.acthost .docked .case,.acthost .build{grid-template-columns:minmax(0,1fr)}
+.acthost.docked .mhead #mscore{margin:.35em 0 0;font-size:12px}
+.acthost.docked .case .ev,.acthost.docked .case .tasks{padding:16px 24px calc(18px - var(--padcut,0px))}
+.acthost.docked .case .tasks{gap:10px}
+.acthost.docked .case .tasks>.summary{margin:0}
+.acthost.docked .case h2{font-size:24px;margin:.2em 0 .5em}
+.acthost.docked .task{padding:.5em .85em .6em;gap:.3em}
+.acthost.docked .task .tl{margin:0;line-height:1.3}
+.acthost.docked .qrow{display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1em}
+.acthost.docked .qrow .q{flex:1 1 15em}
+.acthost.docked .task .check{gap:.35em}
+.acthost.docked .task .check .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:.45em}
+.acthost.docked .task .check .opts .btn{padding:.4em .7em;line-height:1.25;font-size:.94em}
+@media (min-width:901px){.acthost.docked .task .check .opts:not(:has(svg)){display:flex;flex-flow:row nowrap}
+.acthost.docked .task .check .opts:not(:has(svg))>.btn{flex:1 1 auto;min-width:9em}}
+@media (min-width:901px){.acthost.docked .mbtns{grid-template-columns:repeat(auto-fit,minmax(8em,1fr))}
+.acthost.docked .mbtns .btn{flex-direction:row;justify-content:flex-start;gap:.5em;padding:.3em .6em;text-align:left;min-height:2.6em}
+.acthost.docked .mbtns .btn svg{width:40px;height:24px;flex:none}}
+@media (min-width:901px){.acthost.docked .mbtns.stk .btn{flex-direction:column;justify-content:center;text-align:center;gap:.2em;padding:.35em .3em}}
+.acthost.docked .ptx .pc{aspect-ratio:1.36/1}
+@media (max-width:1180px){.acthost.docked .mhead{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"lab prog" "ttl prog" "intro intro"}
+.acthost.docked .mhead .mintro{padding:6px 0 0;border-left:0;max-width:none}}
+@media (max-width:900px){.acthost .case,.acthost.docked .case,.acthost .build{grid-template-columns:minmax(0,1fr)}
 .acthost .case .ev{border-right:0;border-bottom:1px solid var(--line)}
 .acthost .mbtns{grid-template-columns:repeat(3,minmax(0,1fr));--mbmin:0px;--mbmax:3}
 .acthost .mhead h1{font-size:28px}
 .acthost .mprog{text-align:left}
 .acthost .dots,.acthost .pager{justify-content:flex-start}
-.acthost .docked .mhead{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ttl" "intro" "prog";row-gap:4px}
-.acthost .docked .mhead .mprog{margin-top:6px}
+.acthost.docked .mhead{grid-template-columns:minmax(0,1fr);grid-template-areas:"lab" "ttl" "intro" "prog";row-gap:4px}
+.acthost.docked .mhead .mprog{margin-top:6px}
 .acthost .pager{flex-wrap:wrap}}
 .acthost .mtabs button,.acthost .pager .pg{font-family:var(--display)}
 .acthost .mhead h1{font-size:32px}
@@ -1093,6 +1099,13 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .acthost article:has(>.ui2stick){overflow:clip}
 .acthost .ui2stick{position:sticky;top:var(--ui2top,68px);align-self:start}
 .acthost .ui2scroll{max-height:var(--ui2room,560px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+/* The published page draws every mission view in its docked frame (missions.js dock()). The host carries that frame's class,
+   so the activity's own rules for it apply (cssscope.py): its two columns, paddings and rows of choices as published. Two
+   of them assume the published header strip at the top of the card and that page's own sticky offsets: here the card
+   keeps its top edge and corners, and only the column actHost marks (.ui2stick) stays in view, just under the top bar */
+.acthost.docked article.case{border-top:1px solid var(--line);border-radius:18px}
+@media (min-width:901px){.acthost.docked .case>.ev:not(.ui2stick){position:static}}
+.acthost.docked article.case>.ui2stick{top:var(--ui2top,68px)}
 
 </style>
 </head>
@@ -7037,7 +7050,7 @@ function mact(){const m=MIS.tabs[mk],mi=MK.indexOf(mk),own=(window.MISSIONS||{})
   $('#mKick').textContent=kick(m,mi);$('#mH1').innerHTML=m.title;
   $('#mCases').innerHTML=`<div class="actwrap">${CASE?`<p class="caselead">${m.intro}</p>`:`<details class="card actbrief" open><summary>Mission brief</summary><p>${m.intro}</p></details>`}
     <div class="actprog" role="status"><span id="mScore"></span><span class="bar2"><i id="actBar"></i></span></div>
-    <div class="acthost" data-act="${mk}"></div><div class="card actend" id="actEnd" hidden></div></div>`;
+    <div class="acthost docked" data-act="${mk}"></div><div class="card actend" id="actEnd" hidden></div></div>`;
   const upd=()=>{const n=Math.min(actN(mk),m.total);$('#mScore').textContent=`${n} of ${m.total} done`;$('#actBar').style.width=(100*n/m.total)+'%';missionChips();tabMission();
     const e=$('#actEnd'),nm=MK.find(k=>!mDone(k));e.hidden=!mDone(mk);
     if(mDone(mk))e.innerHTML=`<span class="fine">${IC.check} ${CASE?'Part complete.':'Mission complete.'}</span>`+(nm?`<button class="btn pri" data-m="${nm}">${CASE?'Next':'Next mission'}: ${MIS.tabs[nm].title} ${IC.arrow}</button>`:LIVE.next?`<a class="btn pri" href="${LIVE.next.href}">${LIVE.next.label} ${IC.arrow}</a>`:'')};
@@ -7055,10 +7068,12 @@ function mact(){const m=MIS.tabs[mk],mi=MK.indexOf(mk),own=(window.MISSIONS||{})
       one), head (its title line), input and unit. A solved task folds to its title line, with the student's answer and a
       check mark, and opens again when its title is pressed; the task solved last stays open with its explanation. A task
       that appears is brought into view.
-   3. The same settings may name the activity's two columns (cols: model, list). Side by side, the model stays in view under
-      the top bar while the task list scrolls; a model taller than the window scrolls inside its own frame. Only classes,
+   3. The activity's two columns: the source (model) and the task list. By default the published layout, the case card's
+      source column (.case > .ev) beside its tasks (.case > .tasks); a unit's settings may name others (cols: model, list;
+      Unit 7 keeps its model in .tasks). Side by side, the source stays in view under the top bar while the task list
+      scrolls, as on the published page; a source taller than the window scrolls inside its own frame. Only classes,
       attributes and generated text (CSS) are added, so the activity's text and code are as published. */
-function actHost(host){const A=window.UI2ACT||{},T=A.tasks,C=A.cols;
+function actHost(host){const A=window.UI2ACT||{},T=A.tasks,C=A.cols||{model:':scope>.case>.ev',list:':scope>.case>.tasks'};
   host.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const i=e.target;
     if(!i.matches||!i.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit])')||i.form)return;
     for(let p=i.parentElement;p&&p!==host.parentElement;p=p.parentElement){const b=[...p.querySelectorAll('button')].find(x=>/^Check\b/.test(x.textContent.trim())&&!x.disabled&&x.offsetParent);
@@ -7079,6 +7094,9 @@ function actHost(host){const A=window.UI2ACT||{},T=A.tasks,C=A.cols;
     first=false};
   const stick=()=>{const m=$(C.model,host),l=$(C.list,host);if(!m||!l)return;
     const bar=$('.bar'),top=(bar?bar.getBoundingClientRect().height:56)+12,room=innerHeight-top-12;host.style.setProperty('--ui2top',top+'px');
+    /* the activity's own sticky rules for the published frame (top: its bar's height plus its docked header's, --barh and
+       --mhh, which that page's code sets) take the new top bar instead: there is no header between it and the activity */
+    host.style.setProperty('--barh',top+'px');host.style.setProperty('--mhh','0px');
     const a=m.getBoundingClientRect(),c=l.getBoundingClientRect(),side=a.width>0&&c.width>0&&(a.left>=c.right-2||c.left>=a.right-2);
     /* a column's own height, from its content: side by side in a grid both columns stretch to the taller one */
     const tall=c=>{const k=[...c.children].filter(x=>x.offsetParent);if(!k.length)return c.offsetHeight;
