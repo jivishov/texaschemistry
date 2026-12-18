@@ -32,8 +32,9 @@ const SEED = `(()=>{let s=20261217;Math.random=()=>{s=(s*1664525+1013904223)>>>0
 /* in both pages: plain text of an element, without the verdict word and without labels the new design adds */
 const HELP = `window.__norm=t=>String(t||'').replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim().replace(/^[✓✗]\\s*/,'').replace(/^(Correct\\.|Not yet\\.)\\s*/,'').replace(/^[✓✗]\\s*/,'').trim();
 window.__txt=(e,drop)=>{if(!e)return '';const c=e.cloneNode(true);
-  /* an icon button (adapter.js, .icb) reads as its word, as its own textContent does; a copy would read only its icon */
-  const ob=[...e.querySelectorAll('button.icb')],cb=[...c.querySelectorAll('button.icb')];cb.forEach((x,i)=>{x.textContent=ob[i].textContent});
+  /* an icon button (adapter.js, .icb) reads as its word, and a step button (.icstep) as its triangle, as their own
+     textContent does; a copy would read only the icon */
+  const ob=[...e.querySelectorAll('button.icb,button.icstep')],cb=[...c.querySelectorAll('button.icb,button.icstep')];cb.forEach((x,i)=>{x.textContent=ob[i].textContent});
   (drop||[]).forEach(s=>c.querySelectorAll(s).forEach(x=>x.remove()));return __norm(c.textContent)};
 window.__set=(inp,v)=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))};
 window.__wait=ms=>new Promise(r=>setTimeout(r,ms));

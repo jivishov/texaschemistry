@@ -843,3 +843,55 @@ units; `check.js` 59 of 59 at 1366 x 657, 1024 x 768 and 768 x 1024, no overflow
 Repo bytes per unit: Unit 1 7,082,159; Unit 3 2,635,771; Unit 4 3,790,761; Unit 5 5,745,758; Unit 6 7,243,389; Unit 7
 7,786,976; Unit 8 4,732,855; Unit 9 1,694,548; Unit 10 1,632,099; Unit 11 1,473,572. Unit 8 is built from 4a72ae8, still
 the newest tip of its branch.
+
+## Review of 044c5c5 from the parent session: items F to H
+
+Answered by letter.
+
+**F. Step buttons.** A stepper's row showed three triangles: step back, step forward and Play, the last two the same
+sign. `adapter.js` now gives a step button the step sign of media players, a triangle against a bar (previous step, next
+step), and keeps the plain triangle for Play alone. A step button is a model's plain triangle (U+25C0 or U+25B6) with a
+name of its own ("Previous step", "Next step", "Step back", "Step forward"); its name and tooltip stay the model's, and
+its textContent still reads and writes the model's triangle, so the models' code, `compare.js` and the published text
+are unchanged. The models make these buttons with `U2.btn` before they name them, so the sign is drawn once the model's
+code has run (a microtask, before the next paint) and again by the pass after mounting; a model that makes its scene
+again when another reaction is chosen (6.2, 6.3, 6.6) names its new buttons in that same run, so they get the sign too. Every stepper in every unit: the kit's 2D steppers (Unit 4's models and missions) and the
+3D scenes (Units 6 and 8, the case files' briefings). `kit.css` sizes them as the other icon buttons, 44 px square
+(inside an activity too). `check.js` now fails a named step button that shows a plain triangle (looked at again after
+its own script has returned, as a student's click lets the page finish), or a step sign without its name and the model's
+triangle as its text, or smaller than 40 px; it counts them in its summary. Its first run found the rebuilt scenes of 6.2,
+6.3 and 6.6 still plain; fixed as above. Screenshots read:
+4.4's domain counter (light and dark), the Unit 6 case file's briefing (dark), 8.1's dissolving salt. Not changed: in
+4.5's conductivity model at 1024 px the controls wrap between Previous step and Next step, as they did before.
+
+**G. The hub.** `hub.py` takes the hub's styles from `kit.css` and the unit pages, so after a change to either the
+committed hub was stale. `build.sh` now writes the hub again from every built unit as its last step (when it writes to
+the default folder); the README says so. After the full rebuild, running `hub.py` again changes nothing.
+
+**H. `shots.js` and models below the fold.** A model drawn while its section was hidden redraws at its real size only
+once it is on screen (the rule of C4, `.ui2stale`); a full-page picture does not scroll, so it showed such a model below
+the fold as its narrow drawing stretched. `shots.js` now brings every shown model of a part on screen in turn and gives it
+time to draw before the picture (a model inside a closed Honors box is not shown and is left alone), and writes the
+models it had to redraw to `OUTDIR/stale.txt`, with any that stay stale (none do).
+
+Pictures affected: the rule came in with C4 (f642b03), so the review pictures of Units 3, 1 and 4 (C4 to C6, every section
+and mission at 1024 x 768) were taken with it; those of Units 5 to 8 and 9 to 11 before it. Run again with the fixed tool
+on the pages as committed then (reading unchanged since), at 1024 x 768: 24 section pictures showed a model's stale
+drawing, all in Unit 4, ten models: 4.1 `ionTransfer` (r2, r3), `metalSea` (r6), `bondExplorer` (r8); 4.2 `ionTiles` (r2,
+r3, r5, r6, r8, r10); 4.3 `lewisBuilder` (r3, r5, r7, r9); 4.4 `domainModel` (r1, r3, r5, r8); 4.5 `phaseModel` (r1, r5),
+`boilingPlot` (r2, r3), `iceLattice` (r6), `conductivity` (r7). None in Units 1 and 3, none in a mission or a case file.
+At 1366 x 657 the set differs (4.5's hammer model, `deformation`, in r9 is one). Those ten models were pictured again,
+each brought on screen first, and read: each draws sharp, at its own shape, labels clear. The review's statements about
+them rested on stale pictures before; they rest on these now. The parent's 4.5 picture at 1366 x 657, taken again with
+the fixed tool: the hammer model is sharp, "Copper, Cu" and its subtitle clear of the sodium chloride half.
+
+Checks on the final build: kit check 74 of 74 at every published-unit build; audit passed and frames pass on all ten
+units; the hub reproduces; `check.js` 59 of 59 at 1366 x 657, 1024 x 768 and 768 x 1024, no overflow, step buttons
+checked on Units 4, 6 and 8 (none elsewhere), narrow targets only those listed before; `compare.js`: every page of Units 1
+and 3 to 8 once on the build with the step signs (45 pages, 0 differences, the same counts as at 044c5c5), and the 20 pages
+of Units 4, 6 and 8 again on the final build (0 differences); `inview.js` unchanged from items A to E (7 failing before, 0
+now). Nothing outside `mockups/` changed.
+
+Repo bytes per unit: Unit 1 7,097,186; Unit 3 2,646,608; Unit 4 3,803,693; Unit 5 5,758,690; Unit 6 7,258,416; Unit 7
+7,802,003; Unit 8 4,747,882; Unit 9 1,705,385; Unit 10 1,642,936; Unit 11 1,482,314. Unit 8 is built from 4a72ae8, still
+the newest tip of its branch.

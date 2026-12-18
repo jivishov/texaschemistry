@@ -30,7 +30,22 @@ function driver() {
   const icon = b => { const k = b.getAttribute('aria-label'); if (!k || b.title !== k || b.dataset.icon !== k.toLowerCase().replace(/\s+/g, '-')) return false;
     if (b.classList.contains('icpair')) return $$('svg', b).filter(v => getComputedStyle(v.parentElement).visibility === 'visible').length === 1;
     return b.textContent === k && $$('svg', b).length === 1; };
+  /* a step button (a model's plain triangle with a name of its own) shows the step sign, a triangle against a bar, not
+     Play's triangle: one drawn sign, the model's name kept, the triangle still its text */
+  const STEPS = ['\u25c0', '\u25b6'];
+  /* a named triangle still plain is looked at again once this script has returned: a model that makes its scene again
+     on a press names its new buttons in that press, and the adapter draws their sign right after it (a microtask, which
+     runs before the next paint for a student's click, but only after this script returns here). It fails if it is still
+     on the page as a plain triangle then */
+  const lateSteps = new Map();
+  const stepsLate = () => { lateSteps.forEach((where, b) => { if (b.isConnected && b.offsetParent && STEPS.includes(b.innerText.trim()) && !b.classList.contains('icstep')) fail(where, `the step button "${b.getAttribute('aria-label')}" shows a plain triangle, not the step sign`); }); lateSteps.clear(); };
+  const stepBtn = (b, where) => { const t = b.innerText.trim(), k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();
+    if (STEPS.includes(t) && k) lateSteps.set(b, where);
+    if (!b.classList.contains('icstep')) return;
+    if (!k || !STEPS.includes(b.textContent) || $$('svg', b).length !== 1 || !$$('svg rect', b).length || b.dataset.icon !== (b.textContent === STEPS[0] ? 'step-back' : 'step-forward')) fail(where, `the step button "${k}" does not show its step sign and name`); else n.steps = (n.steps || 0) + 1;
+    if (r.width < 40 || r.height < 40) fail(where, `the step button "${k}" is ${Math.round(r.width)} x ${Math.round(r.height)} px`); };
   const words = (root, where) => $$('button', root).forEach(b => { if (!b.offsetParent) return; const t = b.innerText.trim(), k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();
+    stepBtn(b, where);
     if (WORDS.includes(t) && !b.classList.contains('icb')) fail(where, `"${t}" is a text button, not an icon`);
     if (b.classList.contains('icb')) { if (!icon(b)) fail(where, `the icon button "${k}" does not show its own icon, name and tooltip`); else n.icons++;
       if (r.width < 40 || r.height < 40) fail(where, `the icon button "${k}" is ${Math.round(r.width)} x ${Math.round(r.height)} px`); } });
@@ -112,6 +127,7 @@ function driver() {
            its name and tooltip, and is at least 40 px square. Every other button has a name too */
         const named = () => $$('button', d).forEach(b => { if (!b.offsetParent) return; const k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();
           if (!(k || b.textContent).trim()) fail(where, 'a button has no name');
+          stepBtn(b, where);
           if (WORDS.includes(b.innerText.trim()) && !b.classList.contains('icb')) fail(where, `"${b.innerText.trim()}" is a text button, not an icon`);
           if (!b.classList.contains('icb')) return;
           if (!icon(b)) fail(where, `the icon button "${k}" does not show its own icon, name and tooltip`); else n.icons++;
@@ -213,7 +229,7 @@ function driver() {
       /* each with its icon, the same three as on the unit page's tiles */
       [...$$('.bar .tabs [role=tab]'), s].filter(Boolean).forEach(e => { if ($$('svg.ic', e).length !== 1) fail('top bar', '"' + plain(e.textContent) + '" has no icon'); });
       return s ? (s.getAttribute('href') || 'unavailable') : 'none'; },
-    state() { return { tabM: $('#tabM') ? shown($('#tabM')) : $$('#mPick .chip.done').length + '/' + LIVE.missions.order.length, overflow: document.documentElement.scrollWidth - innerWidth, fails: fails.splice(0), n }; },
+    state() { stepsLate(); return { tabM: $('#tabM') ? shown($('#tabM')) : $$('#mPick .chip.done').length + '/' + LIVE.missions.order.length, overflow: document.documentElement.scrollWidth - innerWidth, fails: fails.splice(0), n }; },
   };
   window.__t = api;
   /* the case files' two activities of Units 6 to 8 (their own code, one shape): the briefing ends with a button to the first
@@ -300,7 +316,7 @@ function driver() {
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}${THEME === 'dark' ? ' dark' : ''}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
     + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.how}: ${a.answered} tasks answered, ${a.steps} steps, ${a.inputs} answer boxes, ${a.strays} stray messages, ${a.presses} model controls)`).join(', ')}${keptRuns ? `, ${keptRuns} kept after a reload` : ''}` : '')
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`
     + (knownSeen.length ? ` | ${knownSeen.length} script errors the published page raises too (known-errors.json)` : ''));
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }

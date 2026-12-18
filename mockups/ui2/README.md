@@ -15,11 +15,13 @@ It is a preview on this branch. It does not change the pages kit, the staging br
     bash mockups/ui2/build.sh 8 origin/claude/cool-dijkstra-7gok8j   # Unit 8 from its kit branch; the kit stays pinned
 
     bash mockups/ui2/build.sh 10 origin/staging/unit-10 2c2b37c      # source ref and kit commit given separately
-    python3 mockups/ui2/hub.py                                       # then the hub, mockups/index.html
+    python3 mockups/ui2/hub.py                                       # the hub alone, mockups/index.html
 
 The kit is pinned to commit `2c2b37c` (decision D1 of the migration plan); the unit's source ref is given on its own. The
 refs must be fetched. The script writes the pages to `mockups/unit<N>/`, runs the fidelity audit and the frame check on
-them, and leaves its work folder under the system temp folder (its path is printed; the audit and the tests below can
+them, writes the hub (`mockups/index.html`) again from every built unit as its last step (the hub takes its styles from
+`kit.css` and the unit pages, so a commit's hub matches its pages only when it is written after them), and leaves its
+work folder under the system temp folder (its path is printed; the audit and the tests below can
 reuse it).
 
 ### Units 1 to 7: the published pages are the source
@@ -66,7 +68,8 @@ The check is driven by the page's own data. It answers every worked example, che
 compares the message on screen with the lesson's text, then answers right. It presses every control of every model, and
 measures width overflow and tap targets on every screen (a target under 40 px in width or height, unrounded, reported
 as width x height). It checks that Play, Pause and Reset show the icon of the model's
-own word, with that word as their name and tooltip, at 40 px or more, and that every other button of a model has a name.
+own word, with that word as their name and tooltip, at 40 px or more, that a step button (a model's named triangle) shows
+the step sign, a triangle against a bar, not Play's triangle, and that every other button of a model has a name.
 It checks the top bar: the Read and Missions tabs, and Slides, each with its icon. Wherever a model or an activity has
 a Play, Pause, Reset or Start over button (reading, case evidence, activities), it must be the icon with its word as
 name and tooltip, never the word as text. Models in a case's evidence are pressed too, whether the page mounts them or the
@@ -196,7 +199,7 @@ and the first tile's Reading and Missions must open the lesson at those parts.
 | `frames.js` | The pages in a srcdoc frame (the Claude app's preview), a sandboxed frame and from disk; the unit pages' tile rules |
 | `labels.js` | The smallest text each model draws on its canvas, on the published page and the new page at the same screen size |
 | `leaks.js` | Mission answers that a model of the lesson's reading shows (decision D5): every model driven through its controls, every number it shows matched with the number answers; the list goes to `units/<N>/answers-shown.md` |
-| `shots.js` | Screenshots for the review: every reading section, mission and case file part |
+| `shots.js` | Screenshots for the review: every reading section, mission and case file part; every model is brought on screen and drawn first (a model drawn while its section was hidden redraws only on screen), and the models it had to redraw go to `OUTDIR/stale.txt` |
 | `units/<N>/drive.js`, `known-errors.json`, `answers-shown.md` | check.js's drivers for the unit's activities; script errors the published page raises too; the classified list of answers shown by models |
 | `index.css` | The unit pages' and the hub's tiles |
 

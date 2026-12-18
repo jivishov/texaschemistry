@@ -646,6 +646,10 @@ body:not(.is-read) .pop .ro{display:none}
 /* a label with a formula (its digits in sub tags) is set as text, so its subscripts sit low and close */
 .sim .seg button:has(>sub,>sup){display:block;line-height:40px}
 .sim .ctl .btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font:600 15px var(--display);white-space:nowrap}
+/* no control button is narrower than it is tall: a one-sign button (the 3D view's Zoom out and Zoom in, a step arrow) was
+   39 px wide. The 3D view's own rule for its Zoom buttons (.v3 .ctl .v3z, 2.4em) comes later in the page, so they are
+   named once more */
+.sim .ctl .btn,.sim .ctl .btn.v3z{min-width:44px}
 .sim .ctl .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .sim .ctl .btn.primary:hover{filter:brightness(1.08)}
 .sim .ctl .btn[aria-pressed=true]{background:var(--pick);border-color:var(--accent)}
@@ -656,6 +660,10 @@ body:not(.is-read) .pop .ro{display:none}
 .sim .btn.icb{width:44px;min-width:44px;padding:0;flex:none}
 .sim .btn.icb svg.ic{width:20px;height:20px;stroke-width:2.3}
 .sim .btn.icb svg.icf{fill:currentColor;stroke:none}
+/* a step button (adapter.js): the step sign, a triangle against a bar, square as the other icon buttons */
+button.btn.icstep,.sim button.btn.icstep{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;padding:0;flex:none}
+.btn.icstep svg.ic{width:20px;height:20px;flex:none}
+.btn.icstep svg.icf{fill:currentColor;stroke:none}
 .sim .ctl>.btn.icb+.btn.icb{margin-left:-10px}
 .sim .grp>.btn.icb+.btn.icb{margin-left:-2px}
 .sim select{appearance:none;-webkit-appearance:none;min-height:44px;max-width:100%;padding:0 38px 0 14px;border:1px solid var(--line2);border-radius:12px;color:var(--ink);font:600 15px var(--display);
@@ -799,6 +807,11 @@ a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
 /* the picture band across the top (a photo, or a drawn placeholder until the photo exists), the element-style badge over
    its lower edge, the lesson and its TEKS code, the title, the lesson's question, then the footer */
 .ltile{display:flex;flex-direction:column;padding:0 20px;overflow:hidden;color:var(--ink)}
+/* the tiles of a row share its rows (subgrid): picture, badge, lesson line, title, question, focus line, footer (the links,
+   or a planned lesson's note). A lesson line
+   whose TEKS codes wrap to a second line no longer starts that tile's title lower than its neighbours' */
+.lgrid>.ltile{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:0;align-content:start}
+.lgrid>.ltile>:is(.links,p.soon){grid-row:-2/-1}
 .ltile .photo{display:block;width:calc(100% + 40px);max-width:none;height:92px;margin:0 -20px;object-fit:cover;background:var(--sunk)}
 .ltile .tile{position:relative;width:62px;height:70px;margin-top:-38px;display:grid;align-content:center;justify-items:center;gap:2px;flex:none;
   border:1.5px solid var(--accent);border-radius:9px;background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 3px var(--surface)}

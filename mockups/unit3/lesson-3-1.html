@@ -665,6 +665,10 @@ body{background:#fff}
 .sim .btn.icb{width:44px;min-width:44px;padding:0;flex:none}
 .sim .btn.icb svg.ic{width:20px;height:20px;stroke-width:2.3}
 .sim .btn.icb svg.icf{fill:currentColor;stroke:none}
+/* a step button (adapter.js): the step sign, a triangle against a bar, square as the other icon buttons */
+button.btn.icstep,.sim button.btn.icstep{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;padding:0;flex:none}
+.btn.icstep svg.ic{width:20px;height:20px;flex:none}
+.btn.icstep svg.icf{fill:currentColor;stroke:none}
 .sim .ctl>.btn.icb+.btn.icb{margin-left:-10px}
 .sim .grp>.btn.icb+.btn.icb{margin-left:-2px}
 .sim select{appearance:none;-webkit-appearance:none;min-height:44px;max-width:100%;padding:0 38px 0 14px;border:1px solid var(--line2);border-radius:12px;color:var(--ink);font:600 15px var(--display);
@@ -1956,8 +1960,10 @@ U2.groupPlot=function(root,opts={}){const o=opt(root,opts);root.classList.add('s
    the button's textContent. A button whose label is one of these words gets the icon instead, and keeps the word as its
    name (aria-label) and tooltip (title). Its textContent still reads and writes the word, so a model that sets
    textContent='Pause' gets the Pause icon, and one that sets any other label gets that label as text again. "Start over"
-   is the models' other word for Reset and takes the same icon. Every other button keeps its text: there is no icon for
-   "Next step" or "+1.00 mL" that every student reads the same way. U2.iconBtn(button) does the same for a button made
+   is the models' other word for Reset and takes the same icon. A step button, a model's plain triangle with a name of its
+   own ("Previous step", "Step forward"), takes the step sign of media players, a triangle against a bar, so it no longer
+   looks like Play; its name and tooltip stay the model's, and its textContent still reads and writes the model's triangle.
+   Every other button keeps its text: there is no icon for "+1.00 mL" that every student reads the same way. U2.iconBtn(button) does the same for a button made
    another way; app.js runs it over each model after mounting, over models in a case's evidence and over an activity as
    they are drawn. */
 (function(){const U2=window.U2;if(!U2||!U2.btn)return;
@@ -1966,6 +1972,8 @@ U2.groupPlot=function(root,opts={}){const o=opt(root,opts);root.classList.add('s
   const ICONS={Play:svg('icf','<path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.4 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2z"/>'),
     Pause:svg('icf','<rect x="6" y="4.5" width="4.4" height="15" rx="1.3"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.3"/>'),
     Reset:back,'Start over':back};
+  const STEP={'\u25c0':svg('icf','<rect x="4.6" y="5" width="2.9" height="14" rx="1"/><path d="M19.2 6.3v11.4c0 .8-.9 1.3-1.6.8l-8.3-5.7c-.6-.4-.6-1.3 0-1.7l8.3-5.7c.7-.5 1.6 0 1.6.9z"/>'),
+    '\u25b6':svg('icf','<rect x="16.5" y="5" width="2.9" height="14" rx="1"/><path d="M4.8 6.3v11.4c0 .8.9 1.3 1.6.8l8.3-5.7c.6-.4.6-1.3 0-1.7L6.4 5.4c-.7-.5-1.6 0-1.6.9z"/>')};
   const T=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
   const label=b=>b.getAttribute('aria-label');
   /* paint keeps the name and tooltip the model gave the button, if any, and plain gives them back; a button that shows its
@@ -1990,7 +1998,16 @@ U2.groupPlot=function(root,opts={}){const o=opt(root,opts);root.classList.add('s
      the ice grows): then the icon, and its own word again when the model sets that */
   const watch=b=>{b._icb=1;Object.defineProperty(b,'textContent',{configurable:true,get(){return b.classList.contains('icb')?label(b):T.get.call(b)},
       set(v){const k=String(v).trim();if(ICONS[k])paint(b,k);else plain(b,v)}})};
+  /* a step button: the model's triangle stays its text (read and written through textContent), the sign is drawn */
+  const step=(b,k)=>{b._icb=1;let g=k;const draw=()=>{T.set.call(b,'');b.insertAdjacentHTML('beforeend',STEP[g]);b.classList.add('icstep');b.dataset.icon=g==='\u25c0'?'step-back':'step-forward'};
+    Object.defineProperty(b,'textContent',{configurable:true,get(){return g==null?T.get.call(b):g},
+      set(v){const s=String(v).trim();if(STEP[s]){g=s;draw()}else{g=null;b.classList.remove('icstep');delete b.dataset.icon;T.set.call(b,v)}}});draw()};
   U2.iconBtn=b=>{if(!b||b._icb||b.tagName!=='BUTTON')return b;if(b.querySelector('.gbrp')&&pair(b))return b;const k=T.get.call(b).trim();
+    /* a triangle is made by U2.btn before the model names it: it is looked at again once the model's code has run (a
+       microtask), and by the pass after mounting; a model that makes its scene again (another reaction chosen) names its
+       new buttons in the same run */
+    if(STEP[k]&&!b.children.length){if(b.getAttribute('aria-label'))step(b,k);
+      else queueMicrotask(()=>{const g=T.get.call(b).trim();if(!b._icb&&STEP[g]&&!b.children.length&&b.getAttribute('aria-label'))step(b,g)});return b}
     if(!ICONS[k]){if(!b.children.length)watch(b);return b}
     watch(b);paint(b,k);return b};
   const btn=U2.btn;U2.btn=function(){return U2.iconBtn(btn.apply(this,arguments))};
