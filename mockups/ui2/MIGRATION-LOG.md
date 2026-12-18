@@ -569,3 +569,74 @@ Repository bytes: Unit 5 5,733,462; Unit 6 7,230,783; Unit 7 7,774,915; Unit 8 4
 - Hub: Unit 1 added.
 - Decided in the teacher's place: the safety scene's spots keep their 26 px circles inside 40 px buttons (enlarging the
   circles would cover more of the drawing).
+
+## C6. Unit 4 in preview (phase 1 only: no cut-over)
+
+- `mockups/unit4/`, built by `build.sh 4` from the published pages at HEAD: lesson pages 503,204 to 772,475 bytes (4.1
+  503,204; 4.2 503,350; 4.3 557,732; 4.4 609,056; 4.5 772,475), case file 551,148, unit page 266,911, image manifest
+  15,235. In the repository: 3,779,111 bytes.
+- Irregular lessons (the plan's section 8): 4.1's worked example 5 with text after its answer field, 4.2's name-parts
+  box (`units/4/blocks.py`); and the case file's "Freeze" button that reads "Pause" while the ice grows (generator entries
+  above). The plan's other Unit 4 items (openers with another figure type, wide figures, two-field worked examples, tabs
+  with their own choice sets) were covered by the shared converter of phase A.
+- Audit: 0 missing. 4.1 613 text blocks, 4.2 653, 4.3 679, 4.4 641, 4.5 634, case file 168 (22 code files, `part.js`
+  `92c11c9b064c`). The five activities' code word for word (`missions.js` 4.1 `c6d60a472572`, 4.2 `0ff3c1146575`, 4.3
+  `3a4deb6b4fe5`, 4.4 `2d7d9e8fafef`, 4.5 `c0d681a6ae92`).
+- Comparison with the published pages: 0 differences on all 6 pages. 82 worked-example inputs, 225 check options, 128
+  number-task inputs, 266 pick and 198 Decide options, 34 drawings in case evidence, the five activities over 40 steps
+  each and the case file's two over 40.
+- `check.js`, 9 runs per page: 54 of 54 on the final build. Activities worked to their end:
+  4.1's partner puzzles 6 of 6, 4.2's formula builder 6 of 6, 4.3's Lewis structures 6 of 6 (bonds and lone pairs placed
+  with the builder's own buttons), 4.4's wedge drawings 5 of 5, 4.5's boiling-point ranking 5 of 5, the case file's
+  briefing and recommendation, kept after a reload. No overflow.
+- Tap targets: "Reset view" over a 3D model fixed. Left as they are: the Lewis builder in 4.3's reading places bonds and
+  lone pairs by tapping spots around each atom, 12 to 35 px, sized by its drawing; larger spots would overlap their
+  neighbours.
+- Display fixes in `units/4/unit.css`: the 3D "Reset view" at 40 px; 4.4's wedge model's View switch in its own row (at
+  44 px it covered the drawing's "the page" label). Generator fixes found here: 4.4's domain model and the tall-picture
+  rule (entries above).
+- Saved work: 8 of 8 per lesson, 5 of 5 on the case file. Frames 7 of 7.
+- Canvas labels under 11 px (published page in brackets): 4.1 `bondExplorer` 10.5 px (10.5), `ionTransfer` 7.6 px (7.6), `metalSea` 10.4 px
+  (6.6); 4.2 `ionTiles` 8 px (8); 4.5 `boilingPlot` 8.3 px (8.3), `conductivity` 7.3 px (7.3), `deformation` 10.5 px
+  (10.1), `phaseModel` 9.6 px (9.6). None smaller than on the published page, after the fixes of 4.4 and 4.5 above (4.4's
+  domain model was 8.9 px against 11.5, 4.5's deformation 6.8 against 10.1). Mostly charges and subscripts.
+- Screenshots read (158, and the fixed models again): every reading section and mission at 1024 x 768 light, missions
+  light and dark, the case file's three parts in both, the unit page at 768 and 1366 in both. Slides open for 4.1 to 4.5.
+- Answers shown by models (D5): `units/4/answers-shown.md`. 11 matches: 5 give-aways (four electronegativity differences
+  on 4.1's bond explorer, N₂'s valence count on 4.3's Lewis builder), 6 coincidences.
+- Hub: Unit 4 added.
+- Decided in the teacher's place: the wedge model's View switch moves under its drawing.
+
+## D8. The real cost per irregular lesson, measured on Units 1 and 4 (stop before Unit 2)
+
+The plan's irregular items in Units 1 and 4, each named by the audit at the first build:
+
+| Lesson | Item | Fix | Time |
+|---|---|---|---|
+| 1.5 | key box with two paragraphs in one | `convert.py`, 4 lines | about 2 min |
+| 1.6 | sentence starters (one-off block) | `units/1/blocks.py`, 16 lines | about 2 min |
+| 4.1 | text after an answer field | `convert.py`, `app.js`, `kit.css`, about 6 lines | about 1 min |
+| 4.2 | name-parts box (one-off block) | `units/4/blocks.py`, 16 lines | about 1.5 min |
+
+What the plan did not foresee, found later, each followed by a rebuild of all ten units (about 30 min) and a regression
+run (10 to 20 min):
+
+- 1.4 to 1.6, required significant figures on 16 worked-example answers (the unit's own check): found by the comparison
+  in the full battery, not by the audit; about 30 lines over five files.
+- Unit 1 models with their own `.bar`, and activity checks without their styles: found only by reading screenshots.
+- Unit 1's case file `data-m` buttons and Unit 4's Freeze and Pause button: found by `check.js`.
+- Unit 4 models drawn narrow (4.4's wrapper, then the shape drawn while hidden): found by the label comparison; three
+  rounds to get right, each checked by a scan of all 494 reading models.
+- Display fixes in `units/1/unit.css` and `units/4/unit.css`: screenshots and the tap-target list.
+- Activity drivers for check.js: Unit 1 37 lines (five activities and the case file), Unit 4 64 lines.
+
+Machine time per unit: a build about 3 min (the kit check, 74 of 74, included), a full battery 35 to 40 min. Units 1 and 4
+took seven full rebuilds between them; Units 5 to 8 took one or two each.
+
+Reading for Unit 2: its blocks (one review spread in four lessons, 12 sub-headings, observation, postulate and law lists,
+a quotation, a check pair, a pigment swatch: about 30 blocks of about 8 kinds) should cost minutes each, as on Units 1
+and 4. The cost lies elsewhere. 2.1's older missions format (no tab order, a model-builder tab, a naming shorthand)
+changes `dump.js` and `app.js`, the shared code of every unit, and the review layout of four lessons needs a design
+choice. Units 1 and 4 showed that the expensive defects are those no gate names until the comparison or a person reads
+the screenshots, and each costs a full rebuild and regression of every unit. Unit 2 is not started: it waits for the
+teacher's decision (D8).
