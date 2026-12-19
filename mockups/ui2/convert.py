@@ -691,11 +691,55 @@ def page_css(C, kit, src, L):
     return '\n'.join(out)
 
 
+def presets_for(G, L, body):
+    """A model of the reading whose opening state is a mission's answer, and whose numbers the reading's text does not cite,
+    opens on another of its own presets (units/<unit>/guards.json "presets": the model's data- attributes, which its code
+    reads). Only the reading's model is changed; one that is not there, or already has the attribute, stops the build."""
+    for p in (G or {}).get('presets', []):
+        if p['lesson'] != f'{L.unit}.{L.no}':
+            continue
+        tag = f'<div data-sim="{p["model"]}">'
+        if body.count(tag) != 1:
+            raise SystemExit(f'units/{L.unit}/guards.json: the preset for {p["model"]} needs one {tag} in the reading of {p["lesson"]}, found {body.count(tag)}')
+        body = body.replace(tag, f'<div data-sim="{p["model"]}"' + ''.join(f' {k}="{esc(v)}"' for k, v in p['attrs'].items()) + '>')
+    return body
+
+
+def guards_for(G, L, live, js=''):
+    """The lesson's guards (units/<unit>/guards.json, read by guard.js): its model guards and its held sentences, with
+    guard.js after them, put after app.js. A lesson with none gets nothing, so its page is as before. A guard on a model
+    the reading does not have, or a hold on a case or step the missions do not have, stops the build."""
+    if not G:
+        return ''
+    key = f'{L.unit}.{L.no}'
+    ms = [g for g in G.get('models', []) if g['lesson'] == key]
+    hs = [h for h in G.get('holds', []) if h['lesson'] == key]
+    if not ms and not hs:
+        return ''
+    cases = {c['id']: c for t in live['missions']['tabs'].values() for c in t.get('cases') or []}
+    for g in ms:
+        if g['model'] not in L.sims:
+            raise SystemExit(f'units/{L.unit}/guards.json: guard {g["id"]} names the model {g["model"]}, which the reading of {key} does not have')
+    steps = lambda c: [f'n{j + 1}' for j in range(len(c['nums']))] + (['pick'] if c.get('pick') else []) + ['decide']
+    for h in hs:
+        c = cases.get(h['case'])
+        if not c or h['step'] not in steps(c) or h['reveals'] not in steps(c) or steps(c).index(h['reveals']) <= steps(c).index(h['step']):
+            raise SystemExit(f'units/{L.unit}/guards.json: the hold on {key} {h["case"]} {h["step"]} names a case or step the missions do not have')
+        if h['sentence'] not in json.dumps(c, ensure_ascii=False) and h['sentence'] not in js:
+            raise SystemExit(f'units/{L.unit}/guards.json: the held sentence of {key} {h["case"]} {h["step"]} is in neither the case nor the unit\'s messages')
+    data = {'models': [{k: g[k] for k in ('id', 'model', 'readouts', 'task', 'answer', 'tol', 'unit', 'note') if k in g} for g in ms],
+            'holds': [{k: h[k] for k in ('case', 'step', 'sentence', 'reveals')} for h in hs]}
+    return 'window.UI2GUARDS=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';\n' + read(HERE / 'guard.js')
+
+
 def page(shell, C, app, kit, src, L, unit_line):
-    body = L.reading()
+    body = presets_for(C.get('guards'), L, L.reading())
     live = L.live()
-    css = page_css(C, kit, src, L)
     js = code_parts(kit, src, L)
+    guard = guards_for(C.get('guards'), L, live, js)
+    if guard:
+        app = app + '\n' + guard
+    css = page_css(C, kit, src, L)
     rail = ''.join(f'<a href="#{i}" data-sec="{i}">{esc(t)}</a>' for i, t in L.rail)
     parts = {'TITLE': esc(f'Lesson {L.LS["ch"]}'), 'CSS': css, 'CH': esc(L.LS['ch']), 'UNITLINE': esc(unit_line), 'NM': str(len(live['missions']['order'])),
              'SLIDES': slides_bar(deck(L.cfg, L.unit, L.no)), 'ICREAD': ICON['read'], 'ICMISSION': ICON['missions'], 'RAIL': rail, 'READ': body, 'KITJS': js.replace('</script', '<\\/script'),
@@ -843,6 +887,8 @@ def main():
     cfg = json.loads(read(HERE / 'units' / A.unit / 'unit.json'))
     own = HERE / 'units' / A.unit / 'unit.css'
     C = {'ui': read(HERE / 'ui.css'), 'kit': read(HERE / 'kit.css'), 'unit': read(own) if own.exists() else '', 'act': read(HERE / 'act.css')}
+    gfile = HERE / 'units' / A.unit / 'guards.json'      # mission answers a model would show, and sentences held back (guard.js)
+    C['guards'] = json.loads(read(gfile)) if gfile.exists() else None
     css = '\n'.join(x for x in (C['ui'], C['kit'], C['unit']) if x)
     shell, app = read(HERE / 'shell.html'), read(HERE / 'app.js')
     out.mkdir(parents=True, exist_ok=True)

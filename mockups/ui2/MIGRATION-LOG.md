@@ -12,7 +12,12 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 | # | Default followed |
 |---|---|
 | D4 | Old addresses: phase 1 only. Old files are not touched. No redirects. |
-| D5 | Answers shown by models: carried over unchanged; a classified list per unit. No number changed, nothing locked. |
+| D5 | Answers shown by models (replaced on the teacher's word, see "Answer leaks closed" below): every mission question stays as it is, and a model of the reading does not show a mission's answer while the student has not solved that task. Display only: no question, given, answer, tolerance, reading text or model code changes. Each unit's list is data (`units/<N>/answers-shown.json`) that the build's gate reads. |
+| D13 | A give-away whose value the reading's own text states (a worked example, a table, a quick check) is left as it is and listed as residual: a guard would hide the model's number and close nothing. Checked for every guard by the match rule against the text with the models left out. This undid two closures made first: 7.3 activity task 2 (worked example 1 gives 1,953 kPa·mL) and 7.5 activity tasks 1 and 2 (worked example 4 gives 1,767 L and 74.7 mol, so the calculator's launch preset stays as published). |
+| D14 | An activity's own model on the Missions tab stays as published (7.4's bath record table works out V/T as readings are recorded). Only the reading's copy is guarded. |
+| D15 | A number a guarded model draws into its canvas is masked as "?" while the task is unsolved, by the page wrapping the canvas text calls; the model's code is unchanged. A guard also masks another state of the same model that shows the same number (4.3's HCN, 10 electrons; 5.4's urea, 6.71% H; 9.4's 1.0 M acetic acid, 0.42%). |
+| D16 | Unit 11's wrong-answer messages and hints that state a later step's key: that one sentence is held while the earlier step is on screen and the later one is unsolved. Since the earlier step always comes first, the sentence is held on the case's first run. |
+| D17 | The answer-leak gate runs in `build.sh` for every unit with `answers-shown.json`. Unit 2 has none yet, so it is not gated until its list exists. A match from a model in motion (moving particles) is listed as found "sometimes" and may name the whole model. |
 | D6 | Book view with page turn: dropped, as in Units 9 to 11. |
 | D7 | Case file: one page per unit. |
 | D8 | Unit 2: last; stop before it and report the cost per irregular lesson measured on Units 1 and 4. |
@@ -913,3 +918,84 @@ when its text has no letter or digit; a plain right-pointing triangle counts as 
 at 1366 x 657, 1024 x 768 and 768 x 1024. G and H were done in 4511f1a. The open choice of item A (3.1's navigator at
 1366 x 657) is on the teacher's list at the top of this log, with D8 and item D. Only `check.js`, the README and this log
 change here; the pages are those of 4511f1a.
+
+## Answer leaks closed (branch `claude/ui2-polish-leaks`, item 1)
+
+Branch `claude/ui2-polish-leaks`, started from `claude/tender-archimedes-rzerch` at `05a1df0`. The teacher's decision: every
+mission question stays as it is (no mission replaced or renumbered), the reading's models must stop revealing answers,
+and it must not happen again unnoticed. It replaces D5 (decisions D5 and D13 to D17 above). Unit 2 is out of scope.
+
+**How.** Display only, in the lesson page; no question, given, answer, tolerance, reading text or model code changes.
+`guard.js` holds the match rule (moved out of `leaks.js`, which now loads it) and, in a page of a unit with
+`units/<N>/guards.json`, the guards. A guard names a model of the reading, its readouts (by label, or a selector), the
+task it gives away and that task's answer and tolerance. While the task is not solved in the student's saved progress
+(a case's step, or an activity's solved list in the kit's store), a readout of that model showing a number that matches
+the answer by the rule of `leaks.js` (the same quantity's answer would be accepted, and the two are one number to the
+coarser precision) shows "Solve the mission first" in its place; a number the model draws into its canvas becomes "?".
+A student who dials the mission's givens into a free model meets the same mask. Once the task is solved the readout and
+the drawing show normally; the model works the same in every state. `convert.py` writes `guard.js` and the lesson's own
+entries only into a lesson that has any, and stops the build when a guard's model or a held sentence is not on the page.
+A page change is additive only: 17 lesson pages gain 2,244 lines, none is removed; every other page, the case files and
+the hub rebuild byte for byte.
+
+**The lists.** `leaks.js` now also reads the text a model draws into a canvas (it was blind to it) and brings each model
+on screen before driving it. Units 9, 10 and 11 got their first lists; Units 1 and 3 to 8 were scanned again the same way.
+Every match was classified by reading it, and each give-away was checked against the reading's own text with the models
+left out, by the same match rule (`answers-shown.json`, written as `answers-shown.md` by `leaklist.py`, with a Closed
+section and a Residual section in plain words).
+
+| Unit | Matches | Give-away | Read off | Coincidence | Tasks given away | of them guarded | of them residual | Guards | Held sentences |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 27 | 15 | 0 | 12 | 3 | 0 | 3 | 0 | 0 |
+| 3 | 46 | 3 | 0 | 43 | 1 | 0 | 1 | 0 | 0 |
+| 4 | 41 | 13 | 0 | 28 | 5 | 2 | 3 | 2 | 0 |
+| 5 | 26 | 17 | 0 | 9 | 8 | 6 | 2 | 6 | 0 |
+| 6 | 21 | 0 | 5 | 16 | 0 | 0 | 0 | 0 | 0 |
+| 7 | 45 | 32 | 0 | 13 | 16 | 7 | 9 | 7 | 0 |
+| 8 | 32 | 0 | 1 | 31 | 0 | 0 | 0 | 0 | 0 |
+| 9 | 30 | 17 | 0 | 13 | 8 | 5 | 3 | 5 | 0 |
+| 10 | 27 | 16 | 0 | 11 | 9 | 4 | 5 | 4 | 0 |
+| 11 | 33 | 15 | 0 | 18 | 7 | 3 | 4 | 3 | 13 |
+| All | 328 | 128 | 6 | 194 | 57 | 27 | 30 | 27 | 13 |
+
+Classes re-read and changed, each with its reason in the list: 7.4 activity task 2 (the tire at midnight), 7.5 activity
+task 3 and 7.6 activity tasks 1 and 2 were "read off" by the scanner's first sort and are give-aways: the activity's own
+model hides the value until the task is worked out, and the reading's copy shows it. 11.1 s-3 and 11.2 c-1 were first
+sorted as coincidences (two-figure matches) and are give-aways. Two closures made first were undone by D13: 7.3 activity
+task 2 (worked example 1 gives 1,953 kPa·mL) and 7.5 activity tasks 1 and 2 (worked example 4 gives 1,767 L and 74.7 mol;
+the calculator's launch preset stays as published, so no preset is used anywhere now). Residual also lists, in plain
+words, where a guarded value is one step from a number that stays on screen (for example 5.4's other element's percent,
+9.4's [H₃O⁺] beside the masked pH, 10.5's heat per gram), 7.4's activity record table (D14), and 11.2's decay series,
+whose spoken label (aria-label) still names Z = 91 for a screen reader.
+
+**Unit 11's messages.** Re-counted on the built pages: 13 of the 48 cases have a wrong-answer message or hint that states
+the key of a later step (the same count as before). Each is closed by holding that one sentence back (D16); none needed
+a text change. The held sentence must appear word for word in the case or the kit's code, or the build stops.
+`check.js` and `compare.js` read the message without the held sentence; `check.js` counts them (11.1 4, 11.2 5, 11.3 2,
+11.4 3 sentence places at 1366 x 657, covering all 13).
+
+**The gate.** `build.sh` runs `leaks.js --gate` after the frame check for every unit with `answers-shown.json`. It scans
+each lesson twice with fresh storage, guards off and as a student first sees it, and fails when a match is not classified,
+when a match closed by a guard is still on screen (canvas text included), when a closed entry has no guard in
+`guards.json`, when a guard's answer or tolerance is not its task's, or when a listed match is no longer found (unless
+found by hand, a state the sweep does not reach, or found "sometimes", a model in motion: 7.1's real-gas box and 7.5's
+Avogadro box). Negative test on Unit 11, built into a scratch folder: guard `11.3-h3` removed from `guards.json`, the
+build exits 1 with two failures ("the guard on halfCurve does not hold, 15.81 is shown by canvas text" and "listed as
+closed by a guard on halfCurve, and guards.json has none"); restored, it exits 0 and its pages are identical to the
+committed ones.
+
+**Checks.** Every unit rebuilt (Units 1 and 3 to 11; Unit 7 three more times while its list was corrected): audit 0 MISSING on
+every page; frames pass on every page of every unit; the answer-leak gate passes on all ten units (328 matches
+classified, 45 closed matches checked on screen, 27 guards checked); after the rebuild only the 17 guarded or held lesson
+pages differ from `05a1df0`, by additions only. `check.js` on all 59 pages (52 lessons, 7 case files) at 1366 x 657 and
+1024 x 768: 118 of 118 pass. `inview.js` on the same pages and sizes: 118 of 118 pass. `compare.js` on the 17 touched
+lessons and the case files of Units 4, 5 and 7 (Units 9 to 11 have no case-file page): 20 pages, 0 differences.
+`guards-test.js` (new), fresh storage, light and dark at 1366 x 657 and 1024 x 768: 27 guards in 4 settings, 108 runs,
+0 failures, each guarded model driven to its leaking state (canvas text read too), masked, then its task solved in the
+missions as a student does and the readout and drawing shown again; 216 pictures. The masked state of each of the 27
+guards was looked at by eye in one picture, and four more in the dark at 1024 x 768. Pictures: `review/polish/leaks-unit4.png`
+to `leaks-unit11.png` (each guard masked, then solved, 1366 x 657) and `review/polish/leaks-dark-1024.png`.
+
+Not verified: real tablets, Safari, Firefox. The hold's release after the revealed step: in the flow the later step
+cannot be solved before the earlier one is passed, so a held sentence is never seen released; it is tested only as held.
+A screen reader on 11.2's decay series (it still says Z).

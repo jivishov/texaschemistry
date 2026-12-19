@@ -59,7 +59,14 @@ function driver() {
     if (WORDS.includes(t) && !b.classList.contains('icb')) fail(where, `"${t}" is a text button, not an icon`);
     if (b.classList.contains('icb')) { if (!icon(b)) fail(where, `the icon button "${k}" does not show its own icon, name and tooltip`); else n.icons++;
       if (r.width < 40 || r.height < 40) fail(where, `the icon button "${k}" is ${Math.round(r.width)} x ${Math.round(r.height)} px`); } });
-  const expect = (where, el, html) => { const a = shown(el), b = text(html); if (!b || !a.includes(b)) fail(where, `expected "${b.slice(0, 90)}" but the page shows "${a.slice(0, 90)}"`); };
+  /* a sentence held back by the unit's guards (guard.js, span.ui2held) is not on screen: it must be a sentence of the
+     lesson's message, and the rest of the message must be shown */
+  const expect = (where, el, html) => { if (window.UI2GUARD && UI2GUARD.refresh) UI2GUARD.refresh();   /* what its observer does before the next paint */
+    let a = shown(el), b = text(html);
+    const held = el ? $$('.ui2held', el).map(x => plain(x.textContent)).filter(Boolean) : [];
+    if (held.length) { const c = el.cloneNode(true); $$('.ui2held', c).forEach(x => x.remove()); a = plain(c.textContent);
+      for (const h of held) { if (!b.includes(h)) fail(where, `the held sentence "${h.slice(0, 60)}" is not in the lesson's message`); b = plain(b.replace(h, '')); } n.held = (n.held || 0) + held.length; }
+    if ((!b && !held.length) || !a.includes(b)) fail(where, `expected "${b.slice(0, 90)}" but the page shows "${a.slice(0, 90)}"`); };
   const submit = (host, v, sci) => { const f = $('form.ans', host); if (!f) return false;
     if (sci) { $('.sc-c', host).value = Number(v).toExponential(); $('.sc-e', host).value = ''; } else $('.field input', host).value = String(v);
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); return true; };
@@ -326,7 +333,7 @@ function driver() {
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}${THEME === 'dark' ? ' dark' : ''}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
     + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.how}: ${a.answered} tasks answered, ${a.steps} steps, ${a.inputs} answer boxes, ${a.strays} stray messages, ${a.presses} model controls)`).join(', ')}${keptRuns ? `, ${keptRuns} kept after a reload` : ''}` : '')
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`
     + (knownSeen.length ? ` | ${knownSeen.length} script errors the published page raises too (known-errors.json)` : ''));
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }

@@ -1,94 +1,90 @@
 # Unit 7: mission answers that a model of the reading shows
 
-Decision D5 (decided in the teacher's place): everything moves unchanged; this list is for the teacher, who decides per
-case (keep it, hide the value in the model until the task is solved, which needs no text change, or change the numbers).
+Decision (taken in the teacher's place; it replaces D5, "carried over unchanged, list only"): every mission question
+stays as it is. A model of the reading does not show a mission's answer while the student has not solved that task.
+The fix is display only and lives in the lesson page (guard.js, with this unit's `guards.json`): no question, given
+value, answer, tolerance, reading text or model code is changed.
 
-How it was made: `leaks.js` drives every model of the lesson's reading through each of its controls and compares every
-number it shows with every number answer of the lesson's missions (cases, and activities whose own code names the
-answers). A model "shows" an answer when the answer would be accepted and the two are one number to the coarser of their
-precisions (widened after Unit 3, where the first rule, "the answer to the digits the model shows", missed 39.098 against
-an answer written 39.1; Unit 7 scanned again with it: the same 21 matches). Whole numbers under 10 are left out. The first sort comes from the task's wording; the last column is my reading
-of each case. Numbers drawn into a canvas are not seen. The case file's tasks are on their own page and are not scanned
-here.
+How the list is made: `leaks.js` drives every model of the lesson's reading the way a student can (each button, each
+list option, each slider to its ends and between, then each number the lesson's missions give dialed in) with the
+guards off, and compares every number the model shows (readouts, text, number boxes, and the text it draws into a
+canvas or svg) with every number answer of the missions. A match: the answer would be accepted, and the two are one
+number to the coarser of their precisions. Whole numbers under 10 are left out. The data is `answers-shown.json`; this
+page is written from it (`leaklist.py`). The build fails when a match is not classified there, or when a closed one
+is still on screen (`leaks.js --gate`, run by `build.sh`).
 
-Classes: **read off** the task sends the student to the model on purpose; **give-away** the model shows the value the task
-asks the student to work out; **coincidence** the same digits, a different quantity.
+Classes: **read off** the task sends the student to the model on purpose; **give-away** the model shows the value the
+task asks the student to work out; **coincidence** the same digits, a different quantity. Closed: **guard** the
+readout (and any canvas label) shows "Solve the mission first" in place of the number until that task is solved;
+**preset** the model opens on another of its own presets; **residual** left as it is, reason given.
 
-## Lesson 7.1 The kinetic molecular theory
-
-5 models driven, 68 distinct numbers shown, 6 number answers checked, 1 matched.
-
-| Task | Answer | Shown by | First sort | Reading |
+| Lesson | Models driven | Numbers shown | Number answers | Matched |
 |---|---|---|---|---|
-| Energy and speed, e-3: how many times faster hydrogen moves than oxygen | 3.984 times | four models show the whole number 4 | coincidence | **coincidence** |
+| 7.1 The kinetic molecular theory | 5 | 94 | 6 | 4 |
+| 7.2 Gas pressure | 5 | 115 | 12 | 10 |
+| 7.3 Pressure and volume: Boyle’s law | 4 | 92 | 12 | 10 |
+| 7.4 Temperature: Charles’s and Gay-Lussac’s laws | 4 | 141 | 12 | 4 |
+| 7.5 The ideal gas law | 6 | 326 | 12 | 10 |
+| 7.6 Dalton’s law of partial pressures | 4 | 152 | 11 | 6 |
 
-## Lesson 7.2 Gas pressure
+| Lesson | Task | Answer | Shown by | First sort | Class | Closed |
+|---|---|---|---|---|---|---|
+| 7.1 | Energy and speed · e-3 | 3.984 times | `postSort` `button.btn`, "4" as it opens; `pathBox` its source note, "4" as it opens; `diffuseBox` its source note, "4" as it opens | coincidence | **coincidence**: the whole number 4 | not needed |
+| 7.1 | Energy and speed · e-3 | 3.984 times | `realBox` any readout (its particles move), "4" after 80 K (Touching a neighbor) | coincidence | **coincidence**: the real-gas box's count of particles touching a neighbor, which changes as they move; the case asks for a ratio of speeds | not needed |
+| 7.2 | Barometer readings · activity task 1 | 101.3 kPa | `canSim` readout "Inside the can", "101.3" as it opens; `canSim` readout "Outside: the air", "101.3" as it opens; `canSim` its message line, "101.3" as it opens; `baroSim` readout "Pressure", "101.3" as it opens | read off the model | **give-away**: the reading's table of places gives Galveston 101.3 kPa (760 mm Hg, 1.000 atm), the standard pressure the models start at | residual |
+| 7.2 | Barometer readings · activity task 3 | 0.7789 atm | `baroSim` readout "Atmospheres", "0.779" after McDonald Obs. | read off the model | **give-away**: the reading's table of places gives McDonald Observatory 78.9 kPa, 592 mm Hg, 0.779 atm | residual |
+| 7.2 | Gauge and absolute · g-1 | 49.7 psi | `gaugeSim` readout "Absolute, inside", "49.7" as it opens | give-away | **give-away**: worked example: 35 psi + 14.70 psi = 49.7 psi absolute, the case's own tire | residual |
+| 7.2 | Gauge and absolute · g-3 | 38.22 psi | `gaugeSim` readout "Gauge reading", "38.2" after McDonald Obs.; `gaugeSim` its message line, "38.2" after McDonald Obs. | read off the model | **give-away**: the case is a calculation (absolute pressure kept, the new air pressure subtracted); the gauge model at McDonald Obs. shows the result | guard `7.2-g3` |
+| 7.2 | Gauge and absolute · g-4 | 79.6 kPa | `canSim` readout "Inside the can", "79.6" after Gas only cools; `canSim` its message line, "79.6" after Gas only cools | give-away | **give-away**: worked example 1: 101.325 kPa × 293.15 K ÷ 373.15 K = 79.6 kPa, and a quick check offers about 79.6 kPa | residual |
+| 7.3 | Boyle’s law · b-2 | 20 mL | `pistonBox` its source note, "20" as it opens; `syringeSim` a button, "20" as it opens; `syringeSim` its drawing (canvas), "20" as it opens | coincidence | **coincidence**: the syringe's 20 mL setting | not needed |
+| 7.3 | Free or taut · t-1 | 1.921 L | `chipSim` its message line, "1.92" after McDonald Observatory; `chipSim` its drawing (canvas), "1.92" after McDonald Observatory; `chipSim` readout "Volume of the gas", "1.92" after If it could stretch | give-away | **give-away**: the text: 1.92 L for gas that filled 1.50 L in Houston, and a quick check | residual |
+| 7.3 | Free or taut · t-2 | 91.91 kPa | `chipSim` readout "Gas inside", "91.9" after McDonald Observatory; `chipSim` its message line, "91.9" after McDonald Observatory; `chipSim` its drawing (canvas), "91.9" after McDonald Observatory | give-away | **give-away**: the text's figure: taut at 1.65 L, 91.9 kPa inside | residual |
+| 7.3 | Syringe data · activity task 2 | 1953 kPa·mL | `syringeSim` its table, "1953" after Record reading | give-away | **give-away**: the text's worked example 1 works it out (195.3 kPa × 10.0 mL = 1,953 kPa·mL), and the text and a quick check repeat it; the reading's syringe and the activity's own work out P × V as each reading is recorded | residual |
+| 7.4 | A night in a norther · activity task 2 | 25.73 psi | `tireSim` readout "Gauge reading", "25.7" after Midnight | read off the model | **give-away**: was read off, by design after Task 1: the activity's own tire model shows the night only once Task 1 is solved, but the reading's copy shows it from the start | guard `7.4-night2` |
+| 7.4 | A night in a norther · activity task 3 | 30.01 psi | `tireSim` its drawing (canvas), "30" as it opens; `tireSim` readout "Air and tire", "30" after 6 AM | coincidence | **coincidence**: the 6 AM temperature, 30 °F | not needed |
+| 7.4 | Four baths · activity task 1 | 1.018 mL/K | `bathSim` its table, "1.018" after Record reading | give-away | **give-away**: the reading's bath model works out V/T as each reading is recorded (the activity's own bath model does too: see Residual) | guard `7.4-bath1` |
+| 7.5 | Launch day · activity task 1 | 1767 L | `idealSim` `p.u7eq`, "1767" as it opens; `idealSim` a number box, "1767" as it opens; `idealSim` readout "Answer", "1767" after V | give-away | **give-away**: the text's worked example 4 works out the launch balloon: 1,767 L of helium at 101.325 kPa and 15 °C is 74.7 mol, and the text gives the 1,767 L. The calculator opens on that example (its launch preset), so the preset stays as published | residual |
+| 7.5 | Launch day · activity task 2 | 74.74 mol | `idealSim` readout "Answer", "74.74" as it opens; `idealSim` `p.u7eq`, "74.74" as it opens; `idealSim` a number box, "74.74" after P | give-away | **give-away**: the text's worked example 4 works out the launch balloon: 1,767 L of helium at 101.325 kPa and 15 °C is 74.7 mol, and the text gives the 1,767 L. The calculator opens on that example (its launch preset), so the preset stays as published | residual |
+| 7.5 | Launch day · activity task 3 | 6.29 × launch | `balloonSim` readout "V / V0", "6.29" after 15; `balloonSim` its message line, "6.29" after 15 | read off the model | **give-away**: was read off: the task asks the student to read P and T in the model and work out the factor; the reading's balloon shows the factor itself | guard `7.5-launch3` |
+| 7.5 | Launch day · activity task 4 | 2.769 m | `balloonSim` readout "Diameter", "2.77" after 15; `balloonSim` its text, "2.77" after 15 | give-away | **give-away**: the reading's balloon shows the width at 15 km; the activity's own balloon stays at launch size until this task | guard `7.5-launch4` |
+| 7.5 | Launch day · activity task 5 | 101.6 × launch | `avoBox` any readout (its particles move), "102" after 30 (Pressure) | give-away | **coincidence**: a pressure or volume in Avogadro's box while its particles move; the task asks for a volume factor | not needed |
+| 7.6 | Gas in the tube · activity task 1 | 94.95 kPa | `vpTable` its source note, "95" as it opens; `overWaterSim` its source note, "95" as it opens | read off the model | **coincidence**: the 95 of IAPWS-95, the name of a source | not needed |
+| 7.6 | Gas in the tube · activity task 1 | 94.95 kPa | `overWaterSim` readout "Hydrogen, P", "94.95" after 30 °C; `overWaterSim` its message line, "94.95" after 30 °C | read off the model | **give-away**: was read off: the activity's own tube model hides the hydrogen's partial pressure until it is worked out; the reading's copy shows it | guard `7.6-tube1` |
+| 7.6 | Gas in the tube · activity task 2 | 0.002057 mol | `overWaterSim` readout "Hydrogen", "0.00206" as it opens | read off the model | **give-away**: was read off: the activity's own tube model hides the moles until they are worked out; the reading's copy shows them at every temperature | guard `7.6-tube2` |
+| 7.6 | Gas in the tube · activity task 3 | 0.05 g | `overWaterSim` its source note, "0.0500" as it opens | coincidence | **coincidence**: the 0.0500 g of magnesium the activity's text gives; the task works back to it | not needed |
 
-5 models driven, 54 distinct numbers shown, 12 number answers checked, 5 matched.
+## Closed
 
-| Task | Answer | Shown by | First sort | Reading |
+| Guard | Lesson | Model | Masks | Until solved |
 |---|---|---|---|---|
-| Barometer readings, activity task 1: the pressure at Galveston, in kPa | 101.325 kPa | the reading's barometer (`baroSim`) at Galveston, 101.3 kPa; the can model's starting pressure | read off | **give-away**, of little weight. The activity's own barometer "hides its own conversions"; the reading's copy shows the converted pressure. Galveston's column reads 760 mm, and the activity's text already states 760 mm Hg = 101.325 kPa. |
-| Barometer readings, activity task 3: the pressure at McDonald Observatory, in atm | 0.779 atm | the reading's barometer at McDonald Obs., 0.779 atm | read off | **give-away**. The task reads the column in mm and converts it; the reading's barometer shows the result in atm. |
-| Gauge and absolute, g-1: the tire's absolute pressure | 49.7 psi | the gauge model (`gaugeSim`) as it opens | give-away | **give-away** |
-| Gauge and absolute, g-3: what the gauge reads at the observatory | 38.22 psi | the gauge model at McDonald Obs., 38.2 psi | read off (the prompt says "read") | **give-away**. The case is a calculation (absolute pressure kept, new air pressure subtracted); "read" is the gauge's word. |
-| Gauge and absolute, g-4: the pressure inside if the gas only cooled | 79.6 kPa | the collapsing-can model (`canSim`) after "Gas only cools" | give-away | **give-away** |
+| `7.2-g3` | 7.2 | `gaugeSim` | readout "Gauge reading", `p.say`, and any number it draws into its canvas, when it shows 38.22 psi | case g-3 task 1 (Gauge and absolute · g-3) |
+| `7.4-bath1` | 7.4 | `bathSim` | `td`, and any number it draws into its canvas, when it shows 1.018 mL/K | activity task 1 (`u74bath`) (Four baths · activity task 1) |
+| `7.4-night2` | 7.4 | `tireSim` | readout "Gauge reading", `p.say`, and any number it draws into its canvas, when it shows 25.73 psi | activity task 2 (`u74night`) (A night in a norther · activity task 2) |
+| `7.5-launch3` | 7.5 | `balloonSim` | readout "V / V", `p.say`, and any number it draws into its canvas, when it shows 6.29 × launch | activity task 3 (`u75launch`) (Launch day · activity task 3) |
+| `7.5-launch4` | 7.5 | `balloonSim` | readout "Diameter", `p.say`, `.v3lab b`, and any number it draws into its canvas, when it shows 2.769 m | activity task 4 (`u75launch`) (Launch day · activity task 4) |
+| `7.6-tube1` | 7.6 | `overWaterSim` | readout "Hydrogen, P", `p.say`, and any number it draws into its canvas, when it shows 94.95 kPa | activity task 1 (`u76tube`) (Gas in the tube · activity task 1) |
+| `7.6-tube2` | 7.6 | `overWaterSim` | readout "Hydrogen", `p.say`, and any number it draws into its canvas, when it shows 0.002057 mol | activity task 2 (`u76tube`) (Gas in the tube · activity task 2) |
 
-## Lesson 7.3 Pressure and volume: Boyle's law
+## Residual
 
-4 models driven, 47 distinct numbers shown, 12 number answers checked, 4 matched.
+Give-aways left as they are, each with its reason. Most often the reading's own text states the value, so a guard would close nothing.
 
-| Task | Answer | Shown by | First sort | Reading |
-|---|---|---|---|---|
-| Syringe data, activity task 2: P × V at 10.0 mL | 1953 kPa·mL | the syringe model (`syringeSim`), after Record reading | give-away | **give-away in the activity itself**. The activity's own syringe has the same table, whose P × V column fills in for each reading recorded; the reading's copy adds nothing. |
-| Boyle's law, b-2: the volume to push the plunger to | 20 mL | the piston and syringe models' 20 mL setting | coincidence | **coincidence** |
-| Free or taut, t-1: the volume at the observatory if the film stretched freely | 1.921 L | the chip-bag model (`chipSim`) at McDonald Observatory, 1.92 L | give-away | **give-away** |
-| Free or taut, t-2: the pressure of the gas inside at the observatory | 91.91 kPa | the same model, 91.9 kPa | give-away | **give-away** |
+- 7.2 Barometer readings · activity task 1 (101.3 kPa): the reading's table of places gives Galveston 101.3 kPa (760 mm Hg, 1.000 atm), the standard pressure the models start at.
+- 7.2 Barometer readings · activity task 3 (0.7789 atm): the reading's table of places gives McDonald Observatory 78.9 kPa, 592 mm Hg, 0.779 atm.
+- 7.2 Gauge and absolute · g-1 (49.7 psi): worked example: 35 psi + 14.70 psi = 49.7 psi absolute, the case's own tire.
+- 7.2 Gauge and absolute · g-4 (79.6 kPa): worked example 1: 101.325 kPa × 293.15 K ÷ 373.15 K = 79.6 kPa, and a quick check offers about 79.6 kPa.
+- 7.3 Free or taut · t-1 (1.921 L): the text: 1.92 L for gas that filled 1.50 L in Houston, and a quick check.
+- 7.3 Free or taut · t-2 (91.91 kPa): the text's figure: taut at 1.65 L, 91.9 kPa inside.
+- 7.3 Syringe data · activity task 2 (1953 kPa·mL): the text's worked example 1 works it out (195.3 kPa × 10.0 mL = 1,953 kPa·mL), and the text and a quick check repeat it; the reading's syringe and the activity's own work out P × V as each reading is recorded.
+- 7.5 Launch day · activity task 1 (1767 L): the text's worked example 4 works out the launch balloon: 1,767 L of helium at 101.325 kPa and 15 °C is 74.7 mol, and the text gives the 1,767 L. The calculator opens on that example (its launch preset), so the preset stays as published.
+- 7.5 Launch day · activity task 2 (74.74 mol): the text's worked example 4 works out the launch balloon: 1,767 L of helium at 101.325 kPa and 15 °C is 74.7 mol, and the text gives the 1,767 L. The calculator opens on that example (its launch preset), so the preset stays as published.
 
-## Lesson 7.4 Temperature: Charles's and Gay-Lussac's laws
+Also left as they are:
 
-4 models driven, 70 distinct numbers shown, 12 number answers checked, 3 matched.
-
-| Task | Answer | Shown by | First sort | Reading |
-|---|---|---|---|---|
-| Four baths, activity task 1: V/T for the hot bath | 1.018 mL/K | the bath model (`bathSim`), after Record reading | give-away | **give-away in the activity itself**. The activity's own bath model has the same table, whose V/T column fills in for each reading recorded; the reading's copy adds nothing. |
-| A night in a norther, activity task 2: a 29 psi tire at midnight | 25.7 psi | the tire model (`tireSim`), 29 psi fill, at Midnight | read off | **read off, by design after Task 1**. The activity's tire model hides the night until Task 1 is solved ("The model now shows the night: compare it") and then shows this reading. The reading's tire model shows it before Task 1. |
-| A night in a norther, activity task 3: the highest 4 PM reading that reaches the warning point by 6 AM | 30.0 psi | the tire model at 6 AM shows 30 | coincidence | **coincidence**: the 30 is the 6 AM temperature, 30 °F. The model's fills are 35, 32 and 29 psi. |
-
-## Lesson 7.5 The ideal gas law
-
-6 models driven, 182 distinct numbers shown, 12 number answers checked, 5 matched.
-
-| Task | Answer | Shown by | First sort | Reading |
-|---|---|---|---|---|
-| Launch day, activity task 1: the balloon's volume at launch, in liters | 1767 L | the ideal-gas calculator (`idealSim`) as it opens: its "launch" preset fills in V = 1767 L | give-away | **give-away**. The reading's calculator opens on the mission's launch values. |
-| Launch day, activity task 2: the moles of helium at launch | 74.74 mol | the same calculator, which solves n = 74.74 mol for that preset | give-away | **give-away**, as above. |
-| Launch day, activity task 3: the volume factor at 15 km | 6.29 × launch | the reading's balloon model (`balloonSim`) at 15 km shows V/V₀ = 6.29 | read off | **give-away**. The task asks the student to read P and T in the model and work out the factor; the activity's own balloon hides V/V₀ until Task 4, but the reading's copy shows it. |
-| Launch day, activity task 4: the balloon's width at 15 km | 2.77 m | the reading's balloon model at 15 km shows the diameter, 2.77 m | give-away | **give-away**, for the same reason. |
-| Launch day, activity task 5: the volume factor at bursting | 101.6 × launch | the particle box (`avoBox`) reads 102 kPa | give-away | **coincidence**: a pressure in another model. |
-
-The lock the plan mentions (the activity's balloon stays at launch size until Task 4) works on the mission page; the
-reading's balloon is not locked. Locking it, or opening the calculator on another preset, would need a change in that
-model's code and no text change; nothing was changed.
-
-## Lesson 7.6 Dalton's law of partial pressures
-
-4 models driven, 97 distinct numbers shown, 11 number answers checked, 3 matched.
-
-| Task | Answer | Shown by | First sort | Reading |
-|---|---|---|---|---|
-| Gas in the tube, activity task 1: the hydrogen's partial pressure at 30 °C | 94.95 kPa | the reading's tube model (`overWaterSim`) at 30 °C | read off | **give-away**. The activity's own tube model hides the hydrogen's partial pressure and moles until every task is worked out; the reading's copy shows them. |
-| Gas in the tube, activity task 2: the moles of hydrogen | 0.00206 mol | the reading's tube model as it opens | read off | **give-away**, for the same reason. |
-| Gas in the tube, activity task 3: the mass of magnesium that reacted | 0.0500 g | the reading's tube model shows 0.0500 as it opens | coincidence | **coincidence**: the 0.0500 g of magnesium is given in the activity's own text, and the task works back to it from the moles. |
+- A guard hides the asked number only; the numbers the task's own work starts from stay on screen. 7.2 g-3: the gauge model at McDonald Obs. still shows the absolute pressure (49.7 psi) and the air outside (11.4 psi); the gauge reading is their difference. 7.4 activity task 1: the bath model's table still shows T and V (353.15 K, 359.5 mL); V/T is their quotient. 7.4 activity task 2: at midnight the tire model still shows the absolute pressure (40.4 psi); the gauge reading is that less 14.7 psi. 7.5 activity task 3: the balloon at 15 km still shows the air's pressure and temperature, which the task tells the student to read there.
+- 7.6 activity task 1: at 30 °C the reading's tube model still shows the barometer (99.2 kPa) and the water vapor (4.247 kPa); the hydrogen's pressure the task asks for is their difference, as in the activity's own tube model.
+- 7.4 activity task 1: the activity's own bath model, on the Missions tab, works out V/T in its record table as each reading is recorded. That is the activity as published (activity code stays as it is), so it stays. Only the reading's copy is guarded.
 
 ## Unit 7 in short
 
-21 matches in 6 lessons: 15 give-aways, 1 read off by design, 5 coincidences.
-
-- 2 give-aways are in the activities themselves (7.3 syringe and 7.4 bath tables work out P × V and V/T as each reading
-  is recorded). They are on the published mission pages today.
-- 13 come from a model of the reading showing a value that a mission asks for: an activity that hides a value until it
-  is worked out while the reading's copy shows it (7.2 barometer, 7.5 balloon and calculator, 7.6 tube), or a case whose
-  numbers match a model's preset (7.2 gauge and can, 7.3 chip bag).
-
-Each would need a change in the model's code (a lock, or another preset) and no text change. Nothing was changed.
+45 matches (one per task, model and place it shows the number): 32 give-away, 0 read off, 13 coincidence. Of the give-aways, 11 closed by 7 guards, 0 by a preset, 21 residual.

@@ -1,40 +1,51 @@
 # Unit 1: mission answers that a model of the reading shows
 
-Decision D5 (decided in the teacher's place): everything moves unchanged; this list is for the teacher, who decides per
-case (keep it, hide the value in the model until the task is solved, which needs no text change, or change the numbers).
+Decision (taken in the teacher's place; it replaces D5, "carried over unchanged, list only"): every mission question
+stays as it is. A model of the reading does not show a mission's answer while the student has not solved that task.
+The fix is display only and lives in the lesson page (guard.js, with this unit's `guards.json`): no question, given
+value, answer, tolerance, reading text or model code is changed.
 
-How it was made: as for Unit 3 (`units/3/answers-shown.md`), with the widened match rule. `leaks.js` drives every model
-of the lesson's reading through each of its controls and compares every number it shows with every number answer of the
-lesson's missions. Whole numbers under 10 are left out. Numbers drawn into a canvas are not seen. The case file is not
-scanned.
+How the list is made: `leaks.js` drives every model of the lesson's reading the way a student can (each button, each
+list option, each slider to its ends and between, then each number the lesson's missions give dialed in) with the
+guards off, and compares every number the model shows (readouts, text, number boxes, and the text it draws into a
+canvas or svg) with every number answer of the missions. A match: the answer would be accepted, and the two are one
+number to the coarser of their precisions. Whole numbers under 10 are left out. The data is `answers-shown.json`; this
+page is written from it (`leaklist.py`). The build fails when a match is not classified there, or when a closed one
+is still on screen (`leaks.js --gate`, run by `build.sh`).
 
-Classes: **read off** the task sends the student to the model on purpose; **give-away** the model shows the value the task
-asks the student to work out; **coincidence** the same digits, a different quantity. The first sort is the scanner's; the
-last column is my reading of each case.
+Classes: **read off** the task sends the student to the model on purpose; **give-away** the model shows the value the
+task asks the student to work out; **coincidence** the same digits, a different quantity. Closed: **guard** the
+readout (and any canvas label) shows "Solve the mission first" in place of the number until that task is solved;
+**preset** the model opens on another of its own presets; **residual** left as it is, reason given.
 
 | Lesson | Models driven | Numbers shown | Number answers | Matched |
 |---|---|---|---|---|
-| 1.1 A cloudy aquarium | 7 | 76 | 3 | 1 |
-| 1.2 Salt from seawater | 4 | 25 | 2 | 0 |
-| 1.3 A lost Mars orbiter | 7 | 62 | 10 | 0 |
-| 1.4 Three ways to measure water | 6 | 66 | 7 | 0 |
-| 1.5 Two cans in water | 5 | 85 | 8 | 6 |
-| 1.6 Checking a balance | 2 | 27 | 6 | 1 |
+| 1.1 A cloudy aquarium | 7 | 153 | 3 | 4 |
+| 1.2 Salt from seawater | 4 | 44 | 2 | 0 |
+| 1.3 A lost Mars orbiter | 7 | 169 | 10 | 0 |
+| 1.4 Three ways to measure water | 6 | 146 | 7 | 0 |
+| 1.5 Two cans in water | 5 | 178 | 8 | 22 |
+| 1.6 Checking a balance | 2 | 41 | 6 | 1 |
 
-| Lesson | Task | Answer | Shown by | First sort | Reading |
-|---|---|---|---|---|---|
-| 1.1 | Observe and question, o-2: the fall in light passing through, Day 1 to Day 5 | 27 percentage points | the aquarium bench (`aquaBench`) and the sorter show 26.5 | coincidence | **coincidence**: the thermometer's 26.5 °C on Day 5. |
-| 1.5 | Find the density, c-1: the density of a 5.00 x 2.00 x 2.00 cm block of 54.0 g | 2.7 g/cm³ | the mass plot (`massPlot`) after one sample shows a slope of 2.7; the displacement model's aluminum piece reads 2.70 | coincidence | **coincidence**: the models' aluminum. The case does not name the block's metal; its numbers give aluminum's density. |
-| 1.5 | Find the density, c-3: the volume to measure out | 50.1 mL | the displacement model and mass plot show 50 as they open | coincidence | **coincidence**: a scale mark. |
-| 1.5 | Find the density, c-4: the density of a liquid (52.00 g in 50.0 mL) | 1.04 g/mL | the two cans (`twoCans`) show regular soda at 1.04 g/mL as they open | give-away | **coincidence**: another liquid, the same density. The reading's text gives 1.04 g/mL for regular soda too. |
-| 1.5 | Name the metal, i-1: the density of a gray bolt, 157.4 g and 20.0 cm³ | 7.87 g/cm³ | the density line (`densLine`) lists iron at 7.87; the displacement model's iron bolt reads 7.87 g/cm³ | give-away | **give-away, by the task's design**: naming the metal means matching a reference density, and the models show the references. The student who guesses "iron" can type 7.87 without the division. |
-| 1.5 | Name the metal, i-2: mass over rise for a reddish cylinder, 71.7 g and 8.0 mL | 8.96 g/cm³ | the displacement model's copper slug reads 8.96 in the water; the density line's sample A measures 8.96 | give-away | **give-away, by the task's design**, as i-1 (copper). |
-| 1.5 | Name the metal, i-4: the density of a small yellow bar, 96.5 g and 5.00 cm³ | 19.3 g/cm³ | the density line's sample C measures 19.3 (gold and tungsten, 19.3, in its band) | give-away | **give-away, by the task's design**, as i-1 (gold). |
-| 1.6 | Judge the data, j-3: the range of five readings | 0.7 mL | the calibration model (`calib`) shows a range of 0.72 after "Take five readings" | coincidence | **coincidence**: the model's own readings. |
+| Lesson | Task | Answer | Shown by | First sort | Class | Closed |
+|---|---|---|---|---|---|---|
+| 1.1 | Observe and question · o-2 | 27 percentage points | `aquaBench` readout "Water temperature", "26.5" after Day 5; `aquaBench` its message line, "26.5" after Day 5; `aquaBench` its text, "26.5" after Day 5; `sorter` `p.ot`, "26.5" after 7 | coincidence | **coincidence**: the thermometer's 26.5 °C on Day 5 | not needed |
+| 1.5 | Find the density · c-1 | 2.7 g/cm³ | `massPlot` its message line, "2.7" after Add a sample | coincidence | **coincidence**: the models' aluminum, 2.70 g/cm³; the case does not name the block's metal | not needed |
+| 1.5 | Find the density · c-3 | 50.1 mL | `displace` its text, "50" as it opens; `displace` its drawing (svg), "50" as it opens; `massPlot` its text, "50" as it opens; `massPlot` its drawing (svg), "50" as it opens; `twoCans` its text, "50" as it opens | coincidence | **coincidence**: a scale mark | not needed |
+| 1.5 | Find the density · c-4 | 1.04 g/mL | `twoCans` readout "Regular can", "1.04" as it opens | give-away | **coincidence**: another liquid with the same density: regular soda, 1.04 g/mL, which the reading's text also gives | not needed |
+| 1.5 | Name the metal · i-1 | 7.87 g/cm³ | `massPlot` its message line, "7.9" after Add a sample; `densLine` its text, "7.87" after Sample B; `densLine` readout "Measured", "7.9" after Sample B; `densLine` its message line, "7.9" after Sample B; `densLine` its drawing (svg), "7.87" after Sample B | give-away | **give-away**: by the task's design: naming the metal means matching a reference density. The reading's own density table lists iron at 7.87 g/cm³ | residual |
+| 1.5 | Name the metal · i-2 | 8.96 g/cm³ | `displace` readout "Density", "8.96" after In the water; `displace` its message line, "8.96" after In the water; `densLine` readout "Measured", "9.0" as it opens; `densLine` its text, "8.96" as it opens; `densLine` its message line, "9.0" as it opens; `densLine` its drawing (svg), "9.0" as it opens | give-away | **give-away**: by the task's design, as i-1. The reading's density table lists copper at 8.96 g/cm³, and a worked example ends on 8.96 | residual |
+| 1.5 | Name the metal · i-4 | 19.3 g/cm³ | `densLine` its message line, "19.3" after Sample C; `densLine` its text, "19.3" after Sample C; `densLine` its drawing (svg), "19.3" after Sample C; `densLine` readout "Measured", "19.3" after Three figures | give-away | **give-away**: by the task's design, as i-1. The reading's density table and a worked example give gold at 19.3 g/cm³ | residual |
+| 1.6 | Judge the data · j-3 | 0.7 mL | `calib` readout "Std. dev. (Honors)", "0.72" after Take five readings | coincidence | **coincidence**: the model's own readings | not needed |
+
+## Residual
+
+Give-aways left as they are, each with its reason. Most often the reading's own text states the value, so a guard would close nothing.
+
+- 1.5 Name the metal · i-1 (7.87 g/cm³): by the task's design: naming the metal means matching a reference density. The reading's own density table lists iron at 7.87 g/cm³.
+- 1.5 Name the metal · i-2 (8.96 g/cm³): by the task's design, as i-1. The reading's density table lists copper at 8.96 g/cm³, and a worked example ends on 8.96.
+- 1.5 Name the metal · i-4 (19.3 g/cm³): by the task's design, as i-1. The reading's density table and a worked example give gold at 19.3 g/cm³.
 
 ## Unit 1 in short
 
-8 matches: 3 give-aways, 5 coincidences. The three give-aways are 1.5's "Name the metal" cases, whose answers are the
-reference densities of iron, copper and gold: the reading's models show those references, as the task needs them to name
-the metal. Hiding them would change what the reading teaches; changing the case numbers would not help, since a pure
-metal's density is fixed. Nothing was changed.
+27 matches (one per task, model and place it shows the number): 15 give-away, 0 read off, 12 coincidence. Of the give-aways, 0 closed by 0 guards, 0 by a preset, 15 residual.

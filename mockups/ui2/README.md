@@ -171,6 +171,45 @@ footer of Reading, Slides and Missions with their icons, no link inside another 
 note. The footers of a row of tiles must line up. From disk this is checked at 768x1024, 1024x768, 1366x657 and 1920x950,
 and the first tile's Reading and Missions must open the lesson at those parts.
 
+## Answers shown by models
+
+    node mockups/ui2/leaks.js --gate mockups/ui2/units/9 mockups/unit9/lesson-*.html       # the gate, as build.sh runs it
+    node mockups/ui2/leaks.js mockups/unit9/lesson-9-3.html OUT.json                       # the scan alone, one page
+    node mockups/ui2/guards-test.js mockups/ui2/units/9 mockups/unit9/lesson-*.html [--size 1024x768] [--dark] [--shots DIR]
+    python3 mockups/ui2/leaklist.py 9                                                      # units/9/answers-shown.md
+
+A mission's answer is not shown by a model of the reading while the student has not solved that task. `leaks.js` drives
+every model of the reading as a student can (each button, list option and slider, then each number the lesson's missions
+give dialed in) and matches every number it shows (readouts, text, number boxes, svg text and the text it draws into a
+canvas) with the missions' number answers: the answer would be accepted, and the two are one number to the coarser of
+their precisions; whole numbers under 10 are left out. Each match is classified in `units/<N>/answers-shown.json`: read
+off (the task sends the student to the model), give-away (the model shows the value the task asks the student to work
+out) or coincidence (the same digits, another quantity); a give-away is closed by a guard or a preset, or left as
+residual with its reason (most often: the reading's own text states the value).
+
+`guard.js` is written into each lesson page that has entries in its unit's `units/<N>/guards.json` (every other page is
+unchanged). A guard names the model, its readouts
+(by label, or a selector), the task it gives away (a case's number task, or an activity task by its saved key and index)
+and the answer with its tolerance. While that task is not solved in the student's saved progress, a readout of that model
+that shows a number matching the answer (the same rule) shows "Solve the mission first" in its place, and the same number
+in any text the model draws into its canvas becomes "?". This covers a student dialing the mission's givens in. Once the
+task is solved the readout shows normally; the model works the same in every state. A preset opens a model on another of
+its own presets, written into the page (supported, none in use: decision D13). A held sentence is one sentence of a
+wrong-answer message or hint that states a later step's key: it is not shown while that later step is unsolved. `convert.py` stops the build when a guard's model or
+a held sentence is not on the page.
+
+The gate runs in `build.sh` after the frame check, for every unit that has `answers-shown.json` (Unit 2 has none yet, so
+it is not gated). It fails when a match found with the guards off is not classified, when a match closed by a guard or
+preset is still found as a student first sees the page or with the givens dialed in, when a guard or preset the list
+names is missing from `guards.json`, or when a guard's answer is not its task's. The classification is data, so a new
+model or mission that shows an answer fails the build until it is listed: add its entry to `answers-shown.json` (the
+gate's message names the lesson, task, model and readout), with a guard in `guards.json` if it is a give-away the text
+does not state, then run `leaklist.py` for the teacher's page. A match from a model in motion (moving
+particles) is listed as found "sometimes" and may name the whole model (readout "*"). `guards-test.js` drives each guarded
+model to its leaking state with fresh storage, checks the mask (and the canvas text), solves the task in the missions as
+a student does (with the unit's `drive.js`, as `check.js` loads it) and checks that the readout shows again; with
+`--shots`, a picture of each state.
+
 ## Files
 
 | File | Role |
@@ -199,9 +238,13 @@ and the first tile's Reading and Missions must open the lesson at those parts.
 | `inview.js` | Source column in view: with the last task of an activity on screen, its source column is too |
 | `frames.js` | The pages in a srcdoc frame (the Claude app's preview), a sandboxed frame and from disk; the unit pages' tile rules |
 | `labels.js` | The smallest text each model draws on its canvas, on the published page and the new page at the same screen size |
-| `leaks.js` | Mission answers that a model of the lesson's reading shows (decision D5): every model driven through its controls, every number it shows matched with the number answers; the list goes to `units/<N>/answers-shown.md` |
+| `leaks.js` | Mission answers that a model of the lesson's reading shows: every model driven through its controls, every number it shows (canvas text included) matched with the number answers; with `--gate`, the build's answer-leak gate |
+| `guard.js` | Written into the pages of a unit with `guards.json`: masks a guarded readout (and canvas text) while its task is unsolved, holds a sentence that states a later step's key; the match rule `leaks.js` uses |
+| `guards-test.js` | Each guard tried with fresh storage: masked in the leaking state, shown again once the task is solved |
+| `leaklist.py` | Writes `units/<N>/answers-shown.md` from `answers-shown.json` and `guards.json` |
+| `units/<N>/answers-shown.json`, `guards.json` | The classified matches the gate reads; the unit's guards, presets and held sentences |
 | `shots.js` | Screenshots for the review: every reading section, mission and case file part; every model is brought on screen and drawn first (a model drawn while its section was hidden redraws only on screen), and the models it had to redraw go to `OUTDIR/stale.txt` |
-| `units/<N>/drive.js`, `known-errors.json`, `answers-shown.md` | check.js's drivers for the unit's activities; script errors the published page raises too; the classified list of answers shown by models |
+| `units/<N>/drive.js`, `known-errors.json`, `answers-shown.md` | check.js's drivers for the unit's activities; script errors the published page raises too; the classified list of answers shown by models, for the teacher |
 | `index.css` | The unit pages' and the hub's tiles |
 
 ## Unit pages and the lesson's top bar

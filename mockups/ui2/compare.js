@@ -31,11 +31,11 @@ const SEED = `(()=>{let s=20261217;Math.random=()=>{s=(s*1664525+1013904223)>>>0
 
 /* in both pages: plain text of an element, without the verdict word and without labels the new design adds */
 const HELP = `window.__norm=t=>String(t||'').replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim().replace(/^[✓✗]\\s*/,'').replace(/^(Correct\\.|Not yet\\.)\\s*/,'').replace(/^[✓✗]\\s*/,'').trim();
-window.__txt=(e,drop)=>{if(!e)return '';const c=e.cloneNode(true);
+window.__txt=(e,drop)=>{if(!e)return '';if(window.UI2GUARD&&UI2GUARD.refresh)UI2GUARD.refresh();const c=e.cloneNode(true);
   /* an icon button (adapter.js, .icb) reads as its word, and a step button (.icstep) as its triangle, as their own
      textContent does; a copy would read only the icon */
   const ob=[...e.querySelectorAll('button.icb,button.icstep')],cb=[...c.querySelectorAll('button.icb,button.icstep')];cb.forEach((x,i)=>{x.textContent=ob[i].textContent});
-  (drop||[]).forEach(s=>c.querySelectorAll(s).forEach(x=>x.remove()));return __norm(c.textContent)};
+  (drop||[]).concat(['.ui2held']).forEach(s=>c.querySelectorAll(s).forEach(x=>x.remove()));return __norm(c.textContent)};
 window.__set=(inp,v)=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))};
 window.__wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* an activity has settled when, over three reads 80 ms apart, its text and its buttons (each one's name and whether it is
@@ -64,6 +64,14 @@ const FLAT = process.env.UI2_FLAT === '1';
 const out = { lesson: `${unit}.${lesson}`, flat: FLAT, compared: { we: 0, checks: 0, nums: 0, picks: 0, decide: 0, acts: 0, actSteps: 0, driven: 0, v3: 0, v3flatOld: 0, v3flatNew: 0 }, activities: [], diffs: [] };
 const diff = (where, a, b) => out.diffs.push({ where, old: a, new: b });
 const same = (where, o, n) => { if (!o || !n) { diff(where, o, n); return; } if (o.ok !== n.ok || o.msg !== n.msg) diff(where, o, n); };
+/* a sentence the unit holds back (units/<N>/guards.json, guard.js) while the later step it gives away is unsolved: the new
+   page does not show it (span.ui2held, left out of the text read), so it is taken out of the published page's message too,
+   and counted */
+const HOLDS = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'units', unit, 'guards.json'), 'utf8')).holds || []; } catch (e) { return []; } })()
+  .filter(h => h.lesson === `${unit}.${lesson}`);
+const held = (o, cid, step) => { if (!o) return o; let m = o.msg;
+  for (const h of HOLDS) if (h.case === cid && h.step === step && m.includes(h.sentence)) { m = m.replace(h.sentence, '').replace(/\s+/g, ' ').trim(); out.compared.held = (out.compared.held || 0) + 1; }
+  return Object.assign({}, o, { msg: m }); };
 
 /* the values to enter in a number field: named wrong paths, listed wrong values, a stray value, the answer last */
 function values(f, slipOf) {
@@ -238,7 +246,7 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
           const n = await nw.evaluate(async ([v, sci, fmtSrc]) => { const fmt = eval(fmtSrc), host = document.querySelector('#cTasks'), form = host.querySelector('form.ans'); if (!form) return null;
             if (sci) { __set(host.querySelector('.sc-c'), fmt(v, true)); __set(host.querySelector('.sc-e'), ''); } else __set(host.querySelector('.field input'), fmt(v, false));
             form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); await __wait(30); const fb = host.querySelector('.fb'); return fb ? { ok: fb.classList.contains('ok'), msg: __txt(fb) } : null; }, [v, !!c.nums[ni].sci, fmt.toString()]);
-          out.compared.nums++; same(where, o, n);
+          out.compared.nums++; same(where, held(o, c.id, 'n' + (ni + 1)), n);
         }
         await next();
       }
@@ -249,7 +257,7 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
             const fb = t.querySelector('.fbx'); return { ok: fb.classList.contains('ok'), msg: __norm(fb.textContent) }; }, i);
           const n = await nw.evaluate(async i => { const b = document.querySelector(`#cTasks .opt[data-k="${i}"]`); if (!b) return null; b.click(); await __wait(20); const s = document.querySelector(`#cTasks .opt[data-k="${i}"]`);
             return { ok: s.classList.contains('ok'), msg: __txt(s.querySelector('small')) }; }, i);
-          out.compared.picks++; same(`mission ${k} case ${c.id} pick option ${os[i][0]}`, o, n);
+          out.compared.picks++; same(`mission ${k} case ${c.id} pick option ${os[i][0]}`, held(o, c.id, 'pick'), n);
         }
         await next();
       }
@@ -367,7 +375,7 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
   if (errs.length) out.errors = errs;
   const c = out.compared;
   console.log(`compare ${out.lesson}: ${c.we} worked-example inputs, ${c.checks} check options, ${c.nums} number-task inputs, ${c.picks} pick options, ${c.decide} decide options, ${c.drawn || 0} drawings in evidence, ${c.acts} activities (${c.actSteps} steps); `
-    + `${out.diffs.length} differences${errs.length ? `; script errors: ${errs.length}` : ''}`
+    + `${out.diffs.length} differences${errs.length ? `; script errors: ${errs.length}` : ''}${c.held ? `; ${c.held} messages with a held sentence (guards.json), compared without it` : ''}`
     + ` | ${FLAT ? 'flat (no WebGL)' : 'WebGL'}: ${c.v3} 3D views in activities, flat drawing shown on the published page ${c.v3flatOld}, on the new page ${c.v3flatNew}`
     + ` | activities: ${out.activities.map(a => `${a.tab} ${a.how}${a.how === 'generic' ? '' : ` ${a.steps} steps${a.notOk ? `, ${a.notOk} not ok on both` : ''}${a.left ? `, ends by moving on (next() ${a.nexts.join('/')})` : ''}`}`).join(', ') || 'none'}`
     + ` | reads that did not settle: published ${out.unsettled[0]}, new ${out.unsettled[1]}`
