@@ -25,6 +25,7 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 | D22 | The two zones on every model (the pilot's list `U2.BARS` is gone). Play or Pause, step signs and restart take the house look in a model whether a bar holds them or not; a step or restart button with a word shows the house sign everywhere except in the model's own answer parts (an answer row, a pick, a task), which keep their words. Control rows after the stage move above it from every level between the stage and the model. Kept as they were, each allowed by the gate: 2.1's "Your model" picture keeps its caption look (it is the student's drawing, not a source note); 2.5's family predictor stacks each label over its control, at the control's left edge; Reset stays with the experiment's buttons when a model has no playback and no view control (no bar for one button). 4.3's Lewis builder in the Draw activity: its view controls no longer lie over the drawing's corner; the bar is under it and the drawing gives back the bar's height on short screens. Unit 10's own note rule (muted 13.5 px, no rule) gives way to the house note. Found in the roll-out's gate runs and settled: a button joins the bar only while the row it came from is shown (4.3's Lewis builder keeps its Draw step row hidden until the Share step); Play keeps its place in the bar while the model shows "Replay" on it (6's case); the bar takes the drawing's own left edge and width, not the padded box around it, and a drawing from edge to edge of the model gives the bar the frame's 16 px inset; a group of three or more parts may wrap, a label and one control never do (10.3's error buttons, 9.3's list); a row the layout empties goes back to its place; a tall picture beside its controls (`.tallpic`) keeps its bar in its own column, 8 px under it, and the two stick and leave the screen together. |
 | D23 | The answer-leak scan (`leaks.js`) presses a model's buttons, lists and sliders in the model's own order and rows, read from the marks the layout leaves and read again before each list (a model can draw its controls again). Pressed in the page's new order, the scan reached other states and the gate found two new coincidences and lost one listed match; the lists stay as they were and the scan no longer depends on the layout. |
 | D24 | Item C. A mask's note names the task where that fits on one line of the readout ("Solve Four baths, task 1 first", "Solve Read the diagram, case 1 first"); otherwise it stays "Solve the mission first" and the name is its tooltip. `convert.py` writes the name from the guard's `closes` and the lesson's missions and stops the build when the missions have no such task. A number task's message that a hold leaves as a bare "Not yet." takes the page's own line for a wrong number with no hint of its own ("Check which quantities to compare, then try again."), which says nothing about the answer. |
+| D25 | A model's own markup that shares a class name with a part of the lesson UI keeps its published look: the lesson UI's class rules are fenced out of every model, except the kit model components the lesson UI restyles on purpose (`convert.py` `MODEL_KEEP`). 6.1 and 6.2's balance bench draws its equation cards as `div.term`, the kit's glossary-term class; the kit's own `.term` rule matches them the same way on the published page, so `.term` stays kept. |
 | D6 | Book view with page turn: dropped, as in Units 9 to 11. |
 | D7 | Case file: one page per unit. |
 | D8 | Unit 2: last; stop before it and report the cost per irregular lesson measured on Units 1 and 4. |
@@ -1211,6 +1212,161 @@ a bare "Not yet." on 11.2 r-1), and items 4 and 5.
 Not verified: real tablets, Safari, Firefox; widths under 768 px; the press scan covers reading models (at most 10 presses
 each), not models inside activities after their own presses; the dark theme by eye (`check.js` passes in the dark on the
 four pages whose look changed).
+
+## Polish round: class names the lesson UI shares with the lessons (the parent's review of 309fb38)
+
+The parent found the `.pc` collision wider than 4.1 (3.1 to 3.4's periodic tables, 4.1's metal sea and bond explorer)
+and asked for the whole class: list the lesson UI's class names (`ui.css`, `act.css`), check each against the class
+names the lessons' own code and stylesheets use in every unit, report every overlap, scope or rename on our side, and
+add a gate that no lesson-made element inside a model or an activity host matches a `ui.css` component selector.
+
+**How the list was made.** (1) A text scan of the published (kit-built) pages of all eleven units (readings, missions,
+case files): class attributes, class names set from script, and selectors in their stylesheets and scripts. 75 of our
+229 class names appear there, 41 of them two or three letters long. (2) A scan in the page, on our 57 lesson pages as
+built at 309fb38: every `ui.css` selector matched against the elements inside each model and activity host, as first
+shown, after up to 10 presses of each reading model's buttons, and in each mission opened with up to 15 presses. The same
+for `act.css` inside the activity hosts of all 65 pages, and for `ui.css` on the 8 case files. The page scan found four
+class names the text scan missed, set from script (`.act`, `.ask`, `.fin`, `.path`), so the list below has 79 names.
+
+**What matched.** Inside models, 32 `ui.css` selectors matched lesson elements. 20 of them are the kit's model
+components the lesson UI restyles on purpose (the model itself, its controls row and groups, switches, buttons,
+messages, notes, terms, icons, monospace text). 12 were collisions: `.box`, `.read .box`, `.path`, `.eq`, `.task`, `.ask`,
+`.ans`, `.ans .btn`, `.fin`, `.act`, `.back`, and three rules of our own containers that reached the paragraphs of the
+models inside them (`.honors p`, `.casecard p`, `.read article>div>p`). Inside activity hosts, 20 `act.css` rules matched,
+all on purpose (the activity's buttons, inputs, choices, docked case frame, and our own `ui2` classes). On the case files
+no `ui.css` rule matched inside a model or an activity.
+
+**Fix (`cssscope.mfence`, `convert.py` `MODEL_KEEP`).** Rather than renaming a dozen rules one by one, the lesson UI's
+class rules are fenced out of every model, the way they already were out of activities: a rule gets
+`:where(:not([data-sim], [data-sim] *))` on its subject unless the subject is a kept kit component; a subject with no
+class or id (`.honors p`) counts as the nearest compound on its left that names one; a kept subject's other compounds
+get the guard (`.ans .btn`). `:where` adds no specificity, so nothing outside a model can change. Rules on bare elements
+(`p`, `button`) are the page's base styles and still apply. Each page's stylesheet grows by about 14 KB. One part lost
+the inset the collided rule had given it: 1.3's task line sat on the card edge, so Unit 1's `unit.css` keeps it 16 px in.
+
+**Gate (`check.js`, `match`).** No element inside a model or an activity host may match a `ui.css` rule as the page
+applies it, but those whose subject is a kept kit component (read from `convert.py`), and then none of the rule's other
+classes may be matched inside the model. The page's rules are found by their selector with the fences taken off and by
+their declarations (617 `ui.css` selectors that name a class or an id). `:hover`, `:focus` and `:active` are dropped. It
+runs wherever `collide` runs: each reading model as first shown and after each press, each mission and each activity.
+Negative tests on the pages as built at 309fb38: 6.4 exit 1, 5 failures (`.eq` twice, `.box`, `.read .box`, `.path`);
+5.1 exit 1 (`div.ans` takes `.ans`, its button `.ans .btn`); 1.3 exit 1 (`p.eq`, `p.task`).
+
+**What changed on the pages.** Computed styles of every element (36 properties, `::before` and `::after` content), in
+the reading and in each mission, compared between 309fb38 and this build on all 65 pages: 53 pages identical; 12 differ,
+all inside the models named above, plus the heights of the sections and cards holding them (1.3, 1.4, 5.1, 5.2, 5.3,
+6.1 to 6.6, 8.1, and 4.3's choice after a press, which this comparison does not press). Compared by eye with the
+published page: 1.3's factor chain, 1.4's ruler, 5.1's coin count, 5.2's molar mass builder and crystal, 5.3's calculator
+trainer, and in Unit 6 the reaction, both sorters, the beakers, the stoichiometry map, the limiting reactant bars and the
+yield lab: each now looks as published, in the lesson UI's fonts and controls. Not looked at: 8.1's water molecule (its
+"back" axis label lost a 4 px bottom margin) and 4.3's chosen name after a press. 3.3's periodic table
+after the `.pc` fix matches the published table: the same tiles, colours and legend, no arrows.
+
+The overlap list. "Kept" is `MODEL_KEEP`; "fenced" is this round's fix; "no rule matched" means no `ui.css` or `act.css`
+rule matched a lesson element of that class inside a model or an activity on our pages, in the states scanned (most of
+these names are on the published page's own header, tabs and pager, which our pages do not carry over).
+
+| Class | Ours in | Lesson pages using it (units) | Pages | On our pages |
+|---|---|---|---|---|
+| `.act` | ui.css | 4 | 1 | collided, found only in the page (the model sets the class from script): 4.3 nameLab's active choice took `.act` (a dashed callout); fenced |
+| `.ag` | ui.css | all | 57 | no rule matched a lesson element with this class on our pages |
+| `.ans` | ui.css | 5 | 1 | collided: 5.1 coinCount's answer row took `.ans`, its Check button `.ans .btn` (54 px); fenced |
+| `.ask` | ui.css | 1 | 1 | collided, found only in the page (the model sets the class from script): 1.4 ruler's answer row took `.ask` (a callout on a warm ground); fenced |
+| `.bad` | ui.css | all | 91 | no rule matched a lesson element with this class on our pages |
+| `.bar` | ui.css, act.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.bd` | ui.css | 4 | 1 | no rule matched a lesson element with this class on our pages |
+| `.box` | ui.css | 6 | 2 | collided: 6.4 stoichMap's map boxes took `.box` and `.read .box` (padding, 20 px margins); fenced |
+| `.btn` | ui.css, act.css | all | 122 | matched on purpose: the kit's model buttons (kept); act.css's `.acthost .btn` restyles the activities' buttons on purpose |
+| `.bx` | ui.css | 4 | 3 | no rule matched a lesson element with this class on our pages |
+| `.cap` | ui.css | 8 | 1 | no rule matched a lesson element with this class on our pages |
+| `.ctl` | ui.css | all | 122 | matched in models on purpose: a kit model component the lesson UI restyles (kept) |
+| `.cur` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.do` | ui.css | all | 58 | no rule matched a lesson element with this class on our pages |
+| `.dot` | ui.css | 2 | 1 | no rule matched a lesson element with this class on our pages |
+| `.dq` | ui.css | all | 57 | no rule matched a lesson element with this class on our pages |
+| `.dt` | ui.css | all | 117 | no rule matched a lesson element with this class on our pages |
+| `.eq` | ui.css | 4, 6, 7, 8 | 32 | collided: the equations of 1.3 factorChain, 6.1 to 6.6 rxnAnim, typeSorter, classSorter, beakerAnim, stoichMap, lrBars, yieldLab took `.eq` (a 20 px monospace box on a grey ground); fenced |
+| `.ev` | act.css | all | 65 | act.css matches it inside activities on purpose (the activity's own frame and buttons) |
+| `.f` | ui.css | 1, 4, 6, 7 | 39 | no rule matched a lesson element with this class on our pages |
+| `.fb` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.fin` | ui.css | 5 | 1 | collided, found only in the page (the model sets the class from script): 5.2 mmBuilder's formula row took `.fin` (26 px padding, centered); fenced |
+| `.fr` | ui.css | 1, 4, 6 | 5 | no rule matched a lesson element with this class on our pages |
+| `.grp` | ui.css | all | 122 | matched in models on purpose: a kit model component the lesson UI restyles (kept) |
+| `.k` | ui.css | all | 64 | no rule matched a lesson element with this class on our pages |
+| `.lab` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.n` | ui.css | all | 73 | no rule matched a lesson element with this class on our pages |
+| `.nm` | ui.css | 2 | 2 | no rule matched a lesson element with this class on our pages |
+| `.no` | ui.css | all | 122 | matched only as the state of the kit's message, `.say.no` (kept) |
+| `.ok` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.on` | ui.css | all | 70 | no rule matched a lesson element with this class on our pages |
+| `.pc` | ui.css | all | 66 | collided: the element tiles of 3.1 to 3.4 and 4.1 took the path card's rules and arrow; those rules were scoped to `.pathrow` (309fb38) |
+| `.ref` | ui.css | 3 | 2 | no rule matched a lesson element with this class on our pages |
+| `.res` | ui.css | 3 | 2 | no rule matched a lesson element with this class on our pages |
+| `.ro` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.row` | ui.css | all | 65 | no rule matched a lesson element with this class on our pages |
+| `.say` | ui.css | all | 122 | matched in models on purpose: a kit model component the lesson UI restyles (kept) |
+| `.seg` | ui.css | all | 122 | matched in models on purpose: a kit model component the lesson UI restyles (kept) |
+| `.sim` | ui.css | all | 122 | matched in models on purpose: a kit model component the lesson UI restyles (kept) |
+| `.st` | ui.css | 1 | 2 | no rule matched a lesson element with this class on our pages |
+| `.u` | ui.css | all | 73 | no rule matched a lesson element with this class on our pages |
+| `.v` | ui.css | 1 | 2 | no rule matched a lesson element with this class on our pages |
+| `.wb` | ui.css | 1, 2, 3, 4, 5, 6, 7, 8 | 8 | no rule matched a lesson element with this class on our pages |
+| `.xs` | ui.css | 1, 2, 3, 4, 5, 6, 7, 8 | 8 | no rule matched a lesson element with this class on our pages |
+| `.back` | ui.css, act.css | 1, 5, 6, 7, 8 | 55 | collided: the 3D models' "back" axis label (5.2 crystalView, 6.1 to 6.3 rxnAnim and beakerAnim, 8.1 waterMol) took `.back` (4 px margin); fenced. act.css's `.casepage .bar .back` matched nothing in an activity |
+| `.brand` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.brief` | ui.css | 1, 2, 3, 4, 5, 6, 7, 8 | 8 | no rule matched a lesson element with this class on our pages |
+| `.card` | ui.css | all | 65 | no rule matched a lesson element with this class on our pages |
+| `.case` | act.css | all | 65 | act.css matches it inside activities on purpose (the activity's own frame and buttons) |
+| `.diag` | ui.css | 2 | 1 | no rule matched a lesson element with this class on our pages |
+| `.docked` | act.css | all | 65 | act.css matches it inside activities on purpose (the activity's own frame and buttons) |
+| `.done` | ui.css | all | 59 | no rule matched a lesson element with this class on our pages |
+| `.facts` | ui.css | 1, 2, 3, 4, 5, 6, 7, 8 | 8 | no rule matched a lesson element with this class on our pages |
+| `.honors` | ui.css | all | 57 | our section; its rule `.honors p` reached the paragraphs of the models inside it (4.4 domainModel, 4.5 boilingPlot, 9.3 dilutionLadder); fenced. Their computed styles did not change: the models' own rules won |
+| `.label` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.logo` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.meta` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.mhead` | ui.css | all | 65 | no rule matched a lesson element with this class on our pages |
+| `.mono` | ui.css | all | 122 | matched in models on purpose: a kit model component the lesson UI restyles (kept) |
+| `.objs` | ui.css | all | 57 | no rule matched a lesson element with this class on our pages |
+| `.pager` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.path` | ui.css | 6 | 1 | collided, found only in the page (the model sets the class from script): 6.4 stoichMap's path took `.path` (flex row); fenced |
+| `.primary` | act.css | all | 122 | act.css matches it inside activities on purpose (the activity's own frame and buttons) |
+| `.prog` | ui.css | all | 57 | no rule matched a lesson element with this class on our pages |
+| `.rdots` | act.css | 3, 4, 5 | 9 | act.css matches it inside activities on purpose (the activity's own frame and buttons) |
+| `.review` | ui.css | all | 57 | no rule matched a lesson element with this class on our pages |
+| `.rule` | ui.css | 1, 5, 6, 7, 8 | 5 | no rule matched a lesson element with this class on our pages |
+| `.simnote` | ui.css | all | 122 | matched in models on purpose: a kit model component the lesson UI restyles (kept) |
+| `.star` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.starters` | ui.css | all | 65 | no rule matched a lesson element with this class on our pages |
+| `.steps` | act.css | all | 57 | no rule matched a lesson element with this class on our pages |
+| `.sumup` | ui.css | all | 57 | no rule matched a lesson element with this class on our pages |
+| `.tabs` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.task` | ui.css | all | 108 | collided: 1.3 factorChain's and 5.3 calcTrainer's task lines took `.task` (18 and 20 px padding); fenced, and 1.3's line kept inside the card by Unit 1's `unit.css` |
+| `.tasks` | ui.css | all | 65 | no rule matched a lesson element with this class on our pages |
+| `.term` | ui.css | all | 122 | matched on purpose (kept). 6.1 and 6.2's balance bench draws its equation cards as `div.term`, which the kit's own `.term` rule matches the same way on the published page; same look (D25) |
+| `.tools` | ui.css | all | 122 | no rule matched a lesson element with this class on our pages |
+| `.verdict` | ui.css | all | 57 | no rule matched a lesson element with this class on our pages |
+| `.vocab` | ui.css | all | 57 | no rule matched a lesson element with this class on our pages |
+
+**Pictures** in `review/polish/`: `table-3-3-1366x1000.png` (3.3's table coloured by electronegativity: published, before
+the `.pc` fix, after), `picker-4-1-1366x1000.png` (4.1's picker, before and after, from the last round),
+`fence-1-3-1-4-5-2-1366.png` and `fence-6-1-6-4-6-5-1366.png` (published, before and after for 1.3's factor chain, 1.4's
+ruler, 5.2's molar mass builder, 6.1's reaction, 6.4's stoichiometry map and 6.5's limiting reactant bars).
+
+**Checks.** Every unit rebuilt once for these changes (Units 1 to 11 and the hub), and Unit 1 once more for its
+`unit.css`: audit 0 MISSING, frames 70 of 70 (file, srcdoc and sandbox), leak gate 0 failures on all eleven. `check.js`
+and `inview.js` on all 65 pages at 1366 x 657 and 1024 x 768: 130 of 130 pass; at each size 266 reading models measured
+as first shown and again after 1,785 presses, and 2,250 checks of models, missions and activities against the lesson
+UI's own rules, 0 failures. That run found 616 `ui.css` selectors on each page, one short: the fence writes `.plate svg *`
+as `*:where(...)`, which the browser prints without the `*`, so `match` did not recognize it. `check.js` now restores the
+`*` before it compares, finds all 617, and was run again on all 130: 130 of 130 pass. `check.js` in the dark theme on 1.3,
+5.2, 6.4 and 6.5 at 1366 x 657: 4 of 4 pass. `compare.js` on all 65 pages: 65 with 0 differences, every read settled.
+
+**Open.** Items 4 and 5 (for a fresh thread), and the parent's two small follow-ups to item 1.
+
+Not verified: real tablets, Safari, Firefox; widths under 768 px. The page scans and the gate cover the states they
+reach (first view, up to 10 presses of each reading model, each mission opened, each activity as `check.js` works it), not
+every state of every model. 8.1's water molecule and 4.3's chosen name were not looked at by eye, nor the dark theme.
 
 ## Generator changes found in Unit 2 (shared code)
 

@@ -25,6 +25,10 @@ SIGATTRS = (('data-text', 'stext'), ('data-alt', 'alt'), ('data-altkind', 'altki
 # the shared kit components the new page restyles (kit.css, ui.css): inside an activity their published rules give way. Every
 # other shared component (checks, check sets, timeline cards, mass tables, the model builder) keeps its published rules there.
 RESTYLED = re.compile(r'(\*|\.(seg|term|sim|ros|ro|simnote|say|chem)\b)')
+# the kit model components ui.css restyles on purpose (those above and the controls row, its groups, buttons, icons and
+# monospace text). Every other ui.css class rule is fenced out of the models (cssscope.mfence): a model's own .box, .task or
+# .eq is not the lesson UI's
+MODEL_KEEP = ('seg', 'term', 'sim', 'ros', 'ro', 'simnote', 'say', 'chem', 'ctl', 'grp', 'btn', 'ic', 'mono')
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import cssscope  # noqa: E402
@@ -702,7 +706,8 @@ def page_css(C, kit, src, L):
     lesson's own reading stylesheet after kit.css (its tables, figures and model details). A lesson with a missions
     activity gets the activity's stylesheets (the kit's components and missions styles, the unit's and the lesson's)
     scoped to the activity host, and the lesson UI's own class rules fenced out of it (cssscope.py), then act.css."""
-    ui = cssscope.fence(C['ui']) if L.acts else C['ui']
+    ui = cssscope.mfence(C['ui'], MODEL_KEEP)
+    ui = cssscope.fence(ui) if L.acts else ui
     out = [ui, C['kit']]
     if L.cfg.get('legacy'):
         out += [t for p, t in lesson_css(kit, src, L, 'reading') if p not in ('tokens', 'kit-reading', 'book')]
@@ -867,7 +872,7 @@ def case_page(tpl, C_css, app, kit, src, CF, U):
     live = CF.live(js)
     kr = read(kit / 'modules' / 'css' / 'kit-reading.css')
     mods = dict(re.findall(r"'([\w-]+)':\s*\('css',\s*'([^']+)'", read(kit / 'kit.py')))
-    css = [cssscope.fence(C_css['ui']), C_css['kit']] + ([C_css['unit']] if C_css['unit'] else [])
+    css = [cssscope.fence(cssscope.mfence(C_css['ui'], MODEL_KEEP)), C_css['kit']] + ([C_css['unit']] if C_css['unit'] else [])
     for p in CF.R['css']:
         t = read(kit / 'modules' / mods[p]) if p in mods else read(src / p[5:]) if p.startswith('unit:') else read(src / p) if p.startswith('lessons/') else read(CF.dir / p)
         css.append(cssscope.scope(cssscope.drop(t, kr, RESTYLED) if p == 'kit-missions' else t))

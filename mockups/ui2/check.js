@@ -6,7 +6,8 @@
    top bar must have the Read and Missions tabs and Slides, each with its icon. Width overflow and small tap targets are measured on every screen.
    Every reading model, as its section first shows it and again after each press of its buttons (up to 10; env PRESS sets
    the number), must keep its parts inside its card's content box (measure below). No element inside a model or an
-   activity may show a ::before or ::after that a rule of the lesson UI's own components (ui.css) gives it (collide below).
+   activity may show a ::before or ::after that a rule of the lesson UI's own components (ui.css) gives it (collide below),
+   or match any other of its rules but those of the kit model components it restyles on purpose (match below).
    Inside a reading model, an activity, a mission case and its tasks, two stacked blocks show at most 24 px between them
    (gaps below; GAPS lists the room a model keeps on purpose, GAPS=0 drops the list). A model's choices sit above its
    stage, its playback and view controls in one bar under it, in house sizes and styles (controls below).
@@ -178,7 +179,8 @@ function driver() {
       for (const u of api.ui) { let els; try { els = $$(u.base, root); } catch (e) { continue; }
         const e = els.find(x => x.closest('[data-sim], .acthost') && getComputedStyle(x, '::' + u.pe).content === u.content); if (!e) continue;
         const k = where.replace(/ after ".*$/, '') + '|' + u.sel; if (api.hit.has(k)) continue; api.hit.add(k); n.collisions = (n.collisions || 0) + 1;
-        fail(where, `${ename(e)} takes the ::${u.pe} of the lesson UI's rule "${u.sel}" (ui.css), meant for its own component`); } },
+        fail(where, `${ename(e)} takes the ::${u.pe} of the lesson UI's rule "${u.sel}" (ui.css), meant for its own component`); }
+      api.match(root, where); },
     /* vertical rhythm (8, 12, 16, 24 px): inside a reading model's card, an activity host and the models in it, a mission
        case card and its tasks, a block stacked under another shows at most 24 px between what is seen of the two (their
        ink: a box with a fill, a border or a shadow, a control or a drawing, else its text and its children's ink), so the
@@ -322,6 +324,31 @@ function driver() {
     async gapTab(k) { $(`#mPick [data-m="${k}"]`).click(); await new Promise(r => setTimeout(r, 500)); window.U2 && U2.kickAll && U2.kickAll(); await new Promise(r => setTimeout(r, 60));
       const where = (LIVE.missions.tabs[k].act ? 'activity ' : 'mission ') + k + ' first view';
       $$('#mCases .acthost, #mCases .acthost .card.model, #mCases .acthost .sim, #mCases .casecard, #mCases #cTasks').forEach(e => { if (!e.parentElement.closest('.acthost .sim')) api.gaps(e, where); }); },
+    /* no element inside a model or an activity host may match a rule of the lesson UI's own components (ui.css) as the page
+       applies it (fenced out of models and activities, cssscope.py). The page's rules that are ui.css's are found by their
+       selector with the fences taken off (a fence on "*" is printed without the "*") and by their declarations; :hover, :focus and :active are dropped, so a rule that
+       would match on a touch counts. A rule may match there only when its subject (or, for a subject with no class or id, the
+       nearest compound on its left that names one) is a kit model component the lesson UI restyles on purpose (convert.py
+       MODEL_KEEP, window.__keep), and none of its other classes is matched by an element inside the model (".ans .btn").
+       Rules on bare elements (p, button, h3) are the page's base styles and are not checked. */
+    match(root, where) { if (!root || !window.__uicss) return;
+      const nm = c => c.replace(/\([^()]*\)|\[[^\]]*\]/g, '').match(/[.#][\w-]+/g) || [];
+      if (!api.mr) { const G = /:where\(:not\((\[data-sim\]|\.acthost)(, ?(\[data-sim\]|\.acthost) \*)?( \*)?\)\)/g, R = [], key = r => r.selectorText.replace(/(^|[\s>+~(,])(?=:where\(:not\((\[data-sim\]|\.acthost))/g, '$1*').replace(G, '') + '{' + r.style.cssText + '}';
+        const walk = (l, f) => [...l].forEach(r => r.selectorText != null ? f(r) : r.cssRules && walk(r.cssRules, f)); const own = new Set(), sh = new CSSStyleSheet(); sh.replaceSync(window.__uicss); walk(sh.cssRules, r => own.add(key(r)));
+        const split = s => { const o = []; let d = 0, c = ''; for (const ch of s) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(c.trim()); c = ''; } else c += ch; } o.push(c.trim()); return o; };
+        const comps = s => { const o = []; let d = 0, c = ''; for (const ch of s) { if ('(['.includes(ch)) d++; if (')]'.includes(ch)) d--; if (!d && ' >+~'.includes(ch)) { if (c) o.push(c); c = ''; } else c += ch; } if (c) o.push(c); return o; };
+        const bare = s => s.replace(/::?(before|after|placeholder|marker|selection|-webkit-[\w-]+)\b/g, '').replace(/:(hover|focus-visible|focus|active)\b/g, '');
+        [...document.styleSheets].forEach(ss => { try { walk(ss.cssRules, r => { if (!own.has(key(r))) return;
+          split(r.selectorText).forEach(s => { const cs = comps(bare(s)), ni = cs.map((c, i) => nm(c).length ? i : -1).filter(i => i >= 0); if (!ni.length) return;
+            const kept = i => nm(cs[i]).some(x => window.__keep.includes(x.slice(1))); const subj = kept(ni[ni.length - 1]);
+            R.push({ sel: s.replace(G, ''), base: bare(s) || '*', subj, left: subj ? ni.filter(i => !kept(i)).map(i => cs[i]) : [] }); }); }); } catch (e) {} });
+        api.mr = R; api.mhit = new Set(); n.uiRules = R.length; }
+      n.matchChecks = (n.matchChecks || 0) + 1;
+      for (const u of api.mr) { let els; try { els = [root, ...$$(u.base, root)].filter(x => x.matches(u.base)); } catch (e) { continue; }
+        const e = els.find(x => { const h = x.closest('[data-sim], .acthost'); if (!h || x.matches('.acthost')) return false; if (!u.subj) return true;
+          return u.left.some(c => { for (let a = x.parentElement; a && a.closest('[data-sim]'); a = a.parentElement) { try { if (a.matches(c)) return true; } catch (err) { return false; } } return false; }); });
+        if (!e) continue; const k = where.replace(/ after ".*$/, '') + '|' + u.sel; if (api.mhit.has(k)) continue; api.mhit.add(k); n.matched = (n.matched || 0) + 1;
+        fail(where, `${ename(e)} matches the lesson UI's rule "${u.sel}" (ui.css), meant for its own parts`); } },
     section(i) { const secs = $$('#s-read article > section'); const b = $('#pager [data-sec-go="' + i + '"]'); if (i && b) b.click(); const s = secs[i]; if (s.hidden) fail('section ' + i, 'the pager did not show it');
       const out = { id: s.id, title: s.dataset.title, watch: 0, practice: 0, checks: 0 };
       /* every block of the section is drawn, including block types a unit adds */
@@ -510,7 +537,8 @@ function driver() {
   const drive = async () => { if (DRIVE && require('fs').existsSync(DRIVE)) await p.addScriptTag({ content: require('fs').readFileSync(DRIVE, 'utf8') }); };
   await drive();
   /* the lesson UI's stylesheet the page was built with (collide); UICSS names another, to check a page built before a change */
-  await p.evaluate(t => { window.__uicss = t; }, require('fs').readFileSync(process.env.UICSS || path.join(__dirname, 'ui.css'), 'utf8'));
+  await p.evaluate(([t, k]) => { window.__uicss = t; window.__keep = k; }, [require('fs').readFileSync(process.env.UICSS || path.join(__dirname, 'ui.css'), 'utf8'),
+    require('fs').readFileSync(path.join(__dirname, 'convert.py'), 'utf8').match(/^MODEL_KEEP = \(([^)]*)\)/m)[1].match(/[\w-]+/g)]);
   const slides = await p.evaluate(() => __t.bar());
   const take = async () => { const s = await p.evaluate(() => __t.state()); fails.push(...s.fails); return s; };
   const nsec = await p.evaluate(() => document.querySelectorAll('#s-read article > section').length);
@@ -567,7 +595,7 @@ function driver() {
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}${THEME === 'dark' ? ' dark' : ''}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
     + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.how}: ${a.answered} tasks answered, ${a.steps} steps, ${a.inputs} answer boxes, ${a.strays} stray messages, ${a.presses} model controls)`).join(', ')}${keptRuns ? `, ${keptRuns} kept after a reload` : ''}` : '')
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.stand ? `, ${n.stand} bare "Not yet." given the page's line` : ''}${n.bare ? `, bare "Not yet." left at: ${[...new Set(n.bare)].join('; ')}` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''}${n.pressed ? `, again after ${n.pressed} presses in ${n.pressModels} models` : ''}${n.collideChecks ? `, ${n.collideChecks} models and missions checked for the lesson UI's ::before and ::after` : ''}${n.gapRoots ? ` | ${n.gapRoots} models, activities and cases measured for gaps over 24 px${n.gapKept ? ` (${n.gapKept} kept on purpose, GAPS)` : ''}` : ''}${n.ctlViews || s3.n.ctlViews ? ` | controls (two zones) checked on ${(n.ctlViews || 0) + (s3.n.ctlViews || 0)} model views${s3.n.actPressed ? `, ${s3.n.actPressed} of them after a press in an activity's model` : ''}` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.stand ? `, ${n.stand} bare "Not yet." given the page's line` : ''}${n.bare ? `, bare "Not yet." left at: ${[...new Set(n.bare)].join('; ')}` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''}${n.pressed ? `, again after ${n.pressed} presses in ${n.pressModels} models` : ''}${n.collideChecks ? `, ${n.collideChecks} models and missions checked against the lesson UI's own rules (${n.uiRules || 0} ui.css selectors on the page, their ::before and ::after included)` : ''}${n.gapRoots ? ` | ${n.gapRoots} models, activities and cases measured for gaps over 24 px${n.gapKept ? ` (${n.gapKept} kept on purpose, GAPS)` : ''}` : ''}${n.ctlViews || s3.n.ctlViews ? ` | controls (two zones) checked on ${(n.ctlViews || 0) + (s3.n.ctlViews || 0)} model views${s3.n.actPressed ? `, ${s3.n.actPressed} of them after a press in an activity's model` : ''}` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`
     + (knownSeen.length ? ` | ${knownSeen.length} script errors the published page raises too (known-errors.json)` : ''));
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }
