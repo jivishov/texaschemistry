@@ -22,3 +22,8 @@
    edge by design, check.js lets it be); its heading, table and note sat 3 px outside the 16 px inset every other part
    keeps. They now keep the same 16 px. */
 .model .sim.bx>.pt{padding-left:16px;padding-right:16px}
+/* 4.3's Lewis builder in the Draw activity: its view controls were laid over the drawing's top right corner (the
+   activity's own rule for the row after the drawing). They are the bar under the drawing now (adapter.js, part 3), and
+   the drawing gives back the bar's height where the screen is short, so the activity stays in view */
+.acthost .lb .lbx.ui2b>.cv+.ctl.ui2bar{position:static}
+.acthost .lb .lbx.ui2b .cv{height:clamp(262px,calc(100vh - 428px),350px)}

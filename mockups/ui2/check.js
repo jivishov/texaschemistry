@@ -71,7 +71,13 @@ function driver() {
   const expect = (where, el, html) => { if (window.UI2GUARD && UI2GUARD.refresh) UI2GUARD.refresh();   /* what its observer does before the next paint */
     let a = shown(el), b = text(html);
     const held = el ? $$('.ui2held', el).map(x => plain(x.textContent)).filter(Boolean) : [];
-    if (held.length) { const c = el.cloneNode(true); $$('.ui2held', c).forEach(x => x.remove()); a = plain(c.textContent);
+    if (held.length) { const c = el.cloneNode(true); $$('.ui2held, .ui2stand', c).forEach(x => x.remove()); a = plain(c.textContent);
+      /* a message the hold leaves as a bare "Not yet." takes the page's line for a wrong number, and only then (guard.js) */
+      const st = $('.ui2stand', el), line = window.UI2KIT ? plain(String(UI2KIT.num).replace(/^Not yet\. /, '')) : '';
+      if (st) { if (plain(st.textContent) !== line) fail(where, `the stand-in line "${plain(st.textContent).slice(0, 60)}" is not the page's line for a wrong number`);
+        if (!/^Not yet\.?$/.test(a)) fail(where, `a stand-in line beside "${a.slice(0, 60)}", which is more than a bare "Not yet."`); n.stand = (n.stand || 0) + 1; }
+      /* a hold that leaves a bare "Not yet." with no stand-in (not a number task): listed, not failed */
+      else if (/^Not yet\.?$/.test(a)) (n.bare = n.bare || []).push(where);
       for (const h of held) { if (!b.includes(h)) fail(where, `the held sentence "${h.slice(0, 60)}" is not in the lesson's message`); b = plain(b.replace(h, '')); } n.held = (n.held || 0) + held.length; }
     if ((!b && !held.length) || !a.includes(b)) fail(where, `expected "${b.slice(0, 90)}" but the page shows "${a.slice(0, 90)}"`); };
   const submit = (host, v, sci) => { const f = $('form.ans', host); if (!f) return false;
@@ -210,16 +216,19 @@ function driver() {
     /* a model's controls in two zones (adapter.js, part 3): Play or Pause is 44 px square (48 on a touch screen), filled,
        its icon centred; a step, restart or zoom button is the same size, quiet, and shows the house sign (an icon, or the
        minus or plus sign); the model's source note and its message take the house style (font, size, fill, left rule,
-       inset: those of a note and a message in a reading model with no style of its own); playback and view controls sit
+       inset: those of a note and a message in a reading model with no style of its own; 2.1's model builder's caption under
+       its picture, "Your model", stays a caption, units/2/unit.css); playback and view controls sit
        in one bar 6 to 10 px under the stage, from its left edge, in the order of media players (previous, Play, next, the
        step count; restart, zoom out, zoom in, Reset view), on one line on a screen 768 px wide or more, and no other row
        of controls sits under the stage (a row with an answer box is an answer, not a control row); in the setup zone a
-       label is on the line of its control. The stage is found as the adapter finds it (the largest drawing, 100 px tall
+       label is on the line of its control (or set over it, at its left edge: 2.5's predictor heads each choice so), never
+       left at the end of a line with its control on the next. The stage is found as the adapter finds it (the largest drawing, 100 px tall
        or more, not in a control row). Measured on each reading model as it first shows and after each press, on each
        activity's models as it opens, once it is worked and after each press of their own buttons, and on each case's
        models before and after they are pressed. U2.BARS, when the page sets it, limits the models the bar is for, and
        the measure to them. A failure is reported once per model and kind. */
     controls(root, where) { if (!root || !root.getBoundingClientRect().width) return;
+      if (window.U2 && U2.bars && !api.noLay) U2.bars();   /* the layout pass the next paint would run, so a press measured soon after it is not read half done (not in the negative test: the pass would mend its faults) */
       if (window.U2 && U2.BARS && !U2.BARS.some(k => root.dataset.sim === k || root.classList.contains(k))) return; n.ctlViews = (n.ctlViews || 0) + 1;
       const R = e => e.getBoundingClientRect(), shown = e => { const r = R(e); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]'); };
       api.ctlSeen = api.ctlSeen || new Set();
@@ -245,7 +254,7 @@ function driver() {
         if (r === 'play') { if (!filled) say(nm + 'fill', `${nm} is not the filled button`);
           const i = [...b.querySelectorAll('svg')].find(shown); if (!i) say(nm + 'icon', `${nm} shows no icon`); else { const a = mid(R(i)), m = mid(q); if (Math.abs(a[0] - m[0]) > 1.5 || Math.abs(a[1] - m[1]) > 1.5) say(nm + 'mid', `${nm}: its icon is ${Math.round(a[0] - m[0])}, ${Math.round(a[1] - m[1])} px off the centre`); } }
         else { if (filled) say(nm + 'fill', `${nm} is filled, not quiet`); if (!b.querySelector('svg') && !/^[\u2212+]$/.test(b.textContent.trim())) say(nm + 'sign', `${nm} shows a word, not the house sign`); } });
-      $$('.simnote,.a3cap', root).filter(shown).forEach(e => { const c = getComputedStyle(e), d = Object.keys(api.house.note).filter(k => c[k] !== api.house.note[k]);
+      $$('.simnote,.a3cap', root).filter(e => shown(e) && !e.closest('.mbprev')).forEach(e => { const c = getComputedStyle(e), d = Object.keys(api.house.note).filter(k => c[k] !== api.house.note[k]);
         if (d.length) say('note' + e.className, `the note ${ename(e)} differs from the house note in ${d.map(k => `${k} (${c[k]}, not ${api.house.note[k]})`).join(', ')}`); });
       $$('.say', root).filter(shown).forEach(e => { const c = getComputedStyle(e), d = Object.keys(api.house.say).filter(k => c[k] !== api.house.say[k]);
         if (d.length) say('say' + e.className, `the message ${ename(e)} differs from the house message in ${d.map(k => `${k} (${c[k]}, not ${api.house.say[k]})`).join(', ')}`); });
@@ -258,14 +267,50 @@ function driver() {
             const kids = [...bar.children].filter(shown); if (innerWidth >= 768 && kids.some(k => Math.abs(R(k).top + R(k).height / 2 - (q.top + q.height / 2)) > 3)) say('bar1', 'the bar takes more than one line');
             const ord = ['back', 'play', 'fwd', 'count', 'reset', 'zout', 'zin', 'view'], seq = kids.map(k => ord.indexOf(k.dataset.ui2));
             if (seq.some((x, i) => x < 0 || (i && x < seq[i - 1]))) say('order', `the bar's order is ${kids.map(k => k.dataset.ui2 || ename(k)).join(', ')}`);
-            if (Math.abs(q.left - st.left) > 2) say('edge', `the bar starts ${Math.round(q.left - st.left)} px off the stage's left edge`); } }
+            /* the stage's left edge: the drawing's, as it shows (the drawing and the boxes around it as wide as it); a drawing
+               from edge to edge of the model: the frame's 16 px inset */
+            let x = best; while (x !== s && x.parentElement && x.parentElement !== s && Math.abs(R(x.parentElement).width - R(x).width) <= 2) x = x.parentElement;
+            const rr = R(root); let sl = R(x).left; if (sl <= rr.left + 2 && R(x).right >= rr.right - 2) sl += 16;
+            if (Math.abs(q.left - sl) > 2) say('edge', `the bar starts ${Math.round(q.left - sl)} px off the stage's left edge`); } }
         $$('.ctl,.acts,.a3ctl', root).filter(c => !c.classList.contains('ui2bar') && !c.closest('.ui2bar') && !inAns(c) && shown(c) && c.querySelector('button,select,input') && !c.querySelector('input[type=text],input[type=number],input:not([type])') && R(c).top >= st.bottom - 1)
           .forEach(c => say('under' + c.className, `a control row (${ename(c)}) sits under the stage`)); }
       $$('.grp>.lab,.ctl>.lab', root).filter(shown).forEach(l => { const c = l.nextElementSibling; if (!c || !shown(c)) return; const a = R(l), b = R(c);
-        if (b.top >= a.bottom - 2 || b.left < a.right - 1) say('lab' + l.textContent, `the label "${l.textContent.trim()}" is not on the line of its control`); }); },
+        const line = b.top < a.bottom - 2 && b.left >= a.right - 1, over = Math.abs(b.left - a.left) <= 2 && b.top >= a.bottom - 2 && b.top - a.bottom <= 12;
+        if (!line && !over) say('lab' + l.textContent, `the label "${l.textContent.trim()}" is not on the line of its control`); }); },
     /* the controls of the models in the activity of mission tab k, and again after each press of their own buttons (at
        most cap each, the answer's buttons left alone): run once the page's other checks are done, a press may change what
        an activity keeps */
+    /* the negative test of the controls gate (env CTLNEG): on the first model with a bar, each rule is broken in turn and the
+       gate must fail it: the bar's order, its distance from the stage, its one line, its left edge, a control row under
+       the stage, Play's size and fill, a step button's sign, the note's and the message's style, a label left at a line's
+       end. Each fault is made and measured before the page draws again (the adapter would set the bar right again) and
+       undone after. */
+    async ctlNeg() { const wait = ms => new Promise(r => setTimeout(r, ms)); const lay = $('#segLayout [data-l=all]'); if (lay) lay.click(); await wait(600);
+      window.U2 && U2.kickAll && U2.kickAll(); await wait(300);
+      const r = $$('[data-sim],.sim').find(e => !e.parentElement.closest('[data-sim],.sim') && $('.ui2bar [data-ui2=play]', e) && $('.ui2bar', e).children.length >= 3);
+      if (!r) return [{ name: 'a model with Play and two more parts in its bar', caught: false }];
+      r.scrollIntoView({ block: 'center' }); await wait(300);
+      const bar = () => $('.ui2bar', r), st = (e, k, v) => e.style.setProperty(k, v, 'important');
+      const F = [
+        ['bar order', /bar's order/, () => { const b = bar(); b.insertBefore(b.children[1], b.children[0]); }],
+        ['bar 30 px under the stage', /px under the stage, not 8/, () => st(bar(), 'margin-top', '30px')],
+        ['bar on two lines', /more than one line/, () => { st(bar(), 'flex-wrap', 'wrap'); st(bar(), 'width', '60px'); st(bar(), 'min-width', '0'); }],
+        ['bar off the left edge', /off the stage's left edge/, () => st(bar(), 'margin-left', '40px')],
+        ['a control row under the stage', /sits under the stage/, () => { const d = document.createElement('div'); d.className = 'ctl ui2negrow'; d.innerHTML = '<button class="btn">x</button>'; bar().after(d); }],
+        ['Play 60 px wide', /Play .* px, not/, () => { const b = $('[data-ui2=play]', r); st(b, 'width', '60px'); st(b, 'min-width', '60px'); st(b, 'max-width', 'none'); }],
+        ['Play not filled', /not the filled button/, () => st($('[data-ui2=play]', r), 'background-color', 'rgb(255, 255, 255)')],
+        ['a step button with a word', /shows a word/, () => { const b = $('.ui2bar .icstep', r) || $('.ui2bar [data-ui2=reset]', r); const v = b && b.querySelector('svg'); if (!v) return false; { const t = document.createTextNode('Step'); v.replaceWith(t); undo.push(() => t.replaceWith(v)); } }],
+        ['the note in another size', /differs from the house note/, () => { const e = $('.simnote,.a3cap', r); if (!e) return false; st(e, 'font-size', '12px'); }],
+        ['the message in another font', /differs from the house message/, () => { let e = $('.say', r); if (!e) { e = document.createElement('p'); e.className = 'say ui2negsay'; e.textContent = 'x'; r.appendChild(e); } st(e, 'font-family', 'serif'); }],
+        ['a label left at a line end', /is not on the line of its control/, () => { const l = $('.grp>.lab,.ctl>.lab', r); if (!l) return false; const g = l.parentElement, sp = document.createElement('span'); sp.className = 'ui2negsp'; sp.style.cssText = 'display:inline-block;width:40px;height:4px;flex:none';
+          l.before(sp); st(g, 'display', 'flex'); st(g, 'flex-wrap', 'wrap'); st(g, 'width', (l.getBoundingClientRect().width + 70) + 'px'); }],
+      ];
+      const out = [], undo = [];
+      for (const [name, rx, f] of F) { const html = r.innerHTML.length, k0 = fails.length; api.ctlSeen = new Set(); const styles = $$('*', r).concat([r]).map(e => [e, e.getAttribute('style')]);
+        if (f() === false) { out.push({ name, caught: null }); continue; } api.noLay = 1; api.controls(r, 'negative test: ' + name); api.noLay = 0; const got = fails.splice(k0); out.push({ name, caught: got.some(m => rx.test(m.split(': ').slice(1).join(': ').replace(/^negative test: [^:]*: /, ''))) || got.some(m => rx.test(m)), got: got.slice(0, 2) });
+        $$('.ui2negrow,.ui2negsay,.ui2negsp', r).forEach(e => e.remove()); undo.splice(0).forEach(u => u()); styles.forEach(([e, v]) => { if (!e.isConnected) return; if (v == null) e.removeAttribute('style'); else e.setAttribute('style', v); });
+        window.U2 && U2.bars && U2.bars(); await wait(120); }
+      api.ctlSeen = new Set(); return out; },
     async actControls(k, cap) { const wait = ms => new Promise(r => setTimeout(r, ms)); const g = $('.tabs [data-go=mission]'); if (g) g.click(); $(`#mPick [data-m="${k}"]`).click(); await wait(500); window.U2 && U2.kickAll && U2.kickAll(); await wait(80);
       const nm = b => (b.getAttribute('aria-label') || b.textContent).replace(/\s+/g, ' ').trim().slice(0, 40);
       const roots = () => $$('#mCases .acthost [data-sim], #mCases .acthost .sim').filter(s => !s.parentElement.closest('[data-sim],.sim'));
@@ -456,6 +501,9 @@ function driver() {
   if (THEME === 'dark' && await p.evaluate(() => document.documentElement.dataset.theme) !== 'dark') fails.push('the dark theme did not take');
   const CASE = await p.evaluate(() => LIVE.page === 'case');
   await p.evaluate(driver); await p.evaluate(g => { window.__nogaps = g; }, process.env.GAPS === '0');
+  /* CTLNEG: the controls gate's negative test only (ctlNeg), then exit: 0 when every broken rule was caught */
+  if (process.env.CTLNEG) { const r = await p.evaluate(() => __t.ctlNeg()); r.forEach(x => console.log(`${x.caught ? 'caught' : x.caught === null ? 'not applicable (no such part)' : 'MISSED'}: ${x.name}${x.caught === false ? ' ' + JSON.stringify(x.got) : ''}`));
+    console.log(`controls gate negative test on ${path.basename(file)}: ${r.filter(x => x.caught).length} of ${r.filter(x => x.caught !== null).length} broken rules caught`); await b.close(); process.exit(r.every(x => x.caught !== false) ? 0 : 1); }
   /* the unit's activity drivers (units/<N>/drive.js), if it has any */
   const unitNo = await p.evaluate(() => (String(LIVE.id || '').match(/^u(\d+)/) || [])[1]);
   const DRIVE = unitNo && path.join(__dirname, 'units', unitNo, 'drive.js');
@@ -519,7 +567,7 @@ function driver() {
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}${THEME === 'dark' ? ' dark' : ''}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
     + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.how}: ${a.answered} tasks answered, ${a.steps} steps, ${a.inputs} answer boxes, ${a.strays} stray messages, ${a.presses} model controls)`).join(', ')}${keptRuns ? `, ${keptRuns} kept after a reload` : ''}` : '')
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''}${n.pressed ? `, again after ${n.pressed} presses in ${n.pressModels} models` : ''}${n.collideChecks ? `, ${n.collideChecks} models and missions checked for the lesson UI's ::before and ::after` : ''}${n.gapRoots ? ` | ${n.gapRoots} models, activities and cases measured for gaps over 24 px${n.gapKept ? ` (${n.gapKept} kept on purpose, GAPS)` : ''}` : ''}${n.ctlViews || s3.n.ctlViews ? ` | controls (two zones) checked on ${(n.ctlViews || 0) + (s3.n.ctlViews || 0)} model views${s3.n.actPressed ? `, ${s3.n.actPressed} of them after a press in an activity's model` : ''}` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.stand ? `, ${n.stand} bare "Not yet." given the page's line` : ''}${n.bare ? `, bare "Not yet." left at: ${[...new Set(n.bare)].join('; ')}` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''}${n.pressed ? `, again after ${n.pressed} presses in ${n.pressModels} models` : ''}${n.collideChecks ? `, ${n.collideChecks} models and missions checked for the lesson UI's ::before and ::after` : ''}${n.gapRoots ? ` | ${n.gapRoots} models, activities and cases measured for gaps over 24 px${n.gapKept ? ` (${n.gapKept} kept on purpose, GAPS)` : ''}` : ''}${n.ctlViews || s3.n.ctlViews ? ` | controls (two zones) checked on ${(n.ctlViews || 0) + (s3.n.ctlViews || 0)} model views${s3.n.actPressed ? `, ${s3.n.actPressed} of them after a press in an activity's model` : ''}` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`
     + (knownSeen.length ? ` | ${knownSeen.length} script errors the published page raises too (known-errors.json)` : ''));
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }

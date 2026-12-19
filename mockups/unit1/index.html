@@ -817,6 +817,8 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .casecard>.sim:not([data-sim])>:first-child{margin-top:0;padding-top:0}
 .casecard>.sim:not([data-sim])>:first-child:empty+*{margin-top:0;padding-top:0}
 .casecard>.sim:not([data-sim])>.ctl:first-child>.ctl:first-child{padding-top:0}
+/* a first row the playback bar has emptied (.ui2empty, hidden): the part after it is the first shown */
+.casecard>.sim:not([data-sim])>.ui2empty:first-child+*{margin-top:0;padding-top:0}
 /* A model's playback and view controls: one bar under the stage, with the stage's edges (adapter.js, part 3). Play or Pause
    is the one filled button, 44 px square; the step signs, restart and zoom are 44 px and quiet; the step count is quiet
    text; restart and the view's controls sit at the right end. One row, never wrapped */
@@ -825,26 +827,48 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 /* a model may hold its Play at the width of its longer word (4.5: min-width 5.4em on the button): the square wins */
 .ctl.ui2bar>.btn:is(.icb,.icstep,[data-ui2=zout],[data-ui2=zin]){width:44px!important;min-width:44px!important;max-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .ctl.ui2bar>.btn[data-ui2=play]{background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink)}
+/* the Play slot showing a word the model set ("Replay" once a run is over): as wide as the word, still filled */
+.ctl.ui2bar>.btn[data-ui2=play]:not([data-icon]):not(.icpair){width:auto!important;max-width:none!important;padding:0 14px}
 .ctl.ui2bar>.btn:not([data-ui2=play]){background:var(--surface);border:1px solid var(--line2);color:var(--ink)}
 .ctl.ui2bar>.btn[data-ui2=view]{padding:0 14px;width:auto}
 .ctl.ui2bar>[data-ui2=count]{margin:0 0 0 4px;font:500 13px var(--mono);color:var(--muted);white-space:nowrap}
 .ctl.ui2bar>.ui2end,.ctl.ui2bar>.ui2end.btn{margin-left:auto}
 .ui2empty{display:none!important}
 @media (pointer:coarse){.ctl.ui2bar>.btn{min-height:48px;height:48px}.ctl.ui2bar>.btn:is(.icb,.icstep,[data-ui2=zout],[data-ui2=zin]){width:48px!important;min-width:48px!important;max-width:48px}}
+/* Play or Pause, a step sign and restart in a model, in the bar or not: 44 px square (48 on a touch screen), Play filled,
+   its icon centred (Unit 7's gas boxes hold Play and Pause in one button, one over the other) */
+.ui2b .btn:is([data-icon=play],[data-icon=pause],.icpair){width:44px!important;min-width:44px!important;max-width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink)}
+.ui2b .btn:is(.icstep,[data-icon=reset],[data-icon=start-over],[data-icon=start-again],[data-icon=start],[data-icon=restart]){width:44px!important;min-width:44px!important;max-width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.ui2b .btn.icpair .gbrp{display:grid;place-items:center}
+.ui2b .btn.icpair .gbrp>span{grid-area:1/1;display:flex}
+@media (pointer:coarse){.ui2b .btn:is([data-icon=play],[data-icon=pause],.icpair,.icstep,[data-icon=reset],[data-icon=start-over],[data-icon=start-again],[data-icon=start],[data-icon=restart]){width:48px!important;min-width:48px!important;max-width:48px;height:48px;min-height:48px}}
 /* the setup zone above the stage: groups 12 px apart, a label 8 px from its control, and a label never left at the end of
    a line without its control (a long segmented choice wraps inside itself). The model's rhythm: its setup rows 12 px
    under the prompt and 8 px apart, the stage 12 px under them, the bar 8 px under the stage, the readouts 12 px under
    the bar, the message 12 px under them, then the source note */
 .ui2b .ctl,.ui2b.ctl{gap:8px 12px}
-.ui2b .grp{gap:8px;flex-wrap:nowrap}
+/* a label and its one control stay on one line; a group of a label and several buttons may wrap after its first button
+   (10.3's six errors), and a list in a group gives up width before it runs past the card (9.3's solutions) */
+.ui2b .grp{gap:8px}
+.ui2b .grp:not(:has(>:nth-child(3))){flex-wrap:nowrap}
 .ui2b .grp>.seg{min-width:0}
-.sim.ui2b>.ctl:first-child{padding-top:12px}
+.ui2b .grp>select{min-width:0;flex:0 1 auto}
+/* the first setup row 12 px under the card's prompt, in a reading card; in a case or an activity the text above the
+   model makes the space (as for the case models above) */
+.model .sim.ui2b>.ctl:first-child{padding-top:12px}
 .sim.ui2b .ctl+.ctl:not(.ui2bar){padding-top:8px}
 .sim.ui2b .ros{padding-top:12px}
 .sim.ui2b .say{margin-top:12px}
 /* a model's source note and caption take the house note, in a reading card, an activity or a case alike: the note's
-   font and size, its left rule, the sunk fill the lesson's notes have */
-.ui2b.ui2b :is(.simnote,.a3cap){margin-top:12px;padding:2px 0 2px 12px;border-left:3px solid var(--line2);border-radius:10px;background:var(--sunk);font:500 14.5px/1.5 var(--display);color:var(--ink)}
+   font and size, its left rule, the sunk fill the lesson's notes have. The look repeats the class to outrank a unit's own
+   note rule (Unit 10's, .u10sim .simnote:not([role=status]), muted 13.5 px with no rule); the space above it does not,
+   so a unit's own placement (5.1's jar grid, a 3D scene's caption) keeps its space */
+.ui2b.ui2b :is(.simnote,.a3cap){margin-top:12px}
+/* the message and the note under it: 12 px, the note's margin alone (an activity's own space under its message goes) */
+.ui2b.ui2b .say:has(+:is(.simnote,.a3cap)){margin-bottom:0}
+.ui2b.ui2b.ui2b.ui2b :is(.simnote,.a3cap){padding:2px 0 2px 12px;border-left:3px solid var(--line2);border-radius:10px;background:var(--sunk);font:500 14.5px/1.5 var(--display);color:var(--ink)}
+/* a tall picture with its transport bar under it: the picture leaves room for the bar on screen */
+@container (min-width:680px){.model [data-sim].tallpic:has(>.ctl.ui2bar)>.cv{max-height:calc(100vh - var(--bar) - 90px)}}
 
 /* Unit 1's own styles on the new pages. Display only: the models' code and text are unchanged.
    1.1's safety scene: each numbered spot was a 26 px circle, the whole button. The button is now 40 px square with the same

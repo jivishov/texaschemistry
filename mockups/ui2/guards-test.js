@@ -76,12 +76,21 @@ const lessonOf = f => { const m = /lesson-(\d+)-(\d+)\.html$/.exec(f); return m 
           let inner = d.innerText; for (const e of g.skip.flatMap(sel => $$(sel, d))) inner = inner.split(e.innerText).join(' ');
           const seen = [inner, ...drawn, ...$$('svg text', d).filter(x => !x.closest('.ui2mask')).map(x => x.textContent), ...$$('input[type=number], input[type=text]', d).filter(x => x.offsetParent && !typed.has(x.value)).map(x => x.value)].join(' ');
           d.dataset.gtest = '1';
-          return { di, holds: holds.length, masked: masked.length, note: holds.length ? holds[0].dataset.ui2note || '' : '', qs: qs.slice(0, 3), visible: hit(seen), drawn: drawn.length, drawnHit: drawn.filter(t => hit(t)), texts: holds.map(e => e.textContent.trim().slice(0, 40)), log };
+          /* the note names the task where that fits on one line of the readout, else it is short and the name is its tooltip */
+          const fit = e => { const box = e.closest('.ro') || e.parentElement, c = getComputedStyle(box), pr = document.createElement('span');
+            pr.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:nowrap;font:600 13px/1.35 var(--display,system-ui,sans-serif)'; pr.textContent = e.title; document.body.appendChild(pr);
+            const w = pr.getBoundingClientRect().width; pr.remove(); return w <= box.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); };
+          const tip = holds.length ? holds[0].title || '' : '', fits = holds.length ? fit(holds[0]) : false;
+          return { di, holds: holds.length, masked: masked.length, note: holds.length ? holds[0].dataset.ui2note || '' : '', tip, fits, qs: qs.slice(0, 3), visible: hit(seen), drawn: drawn.length, drawnHit: drawn.filter(t => hit(t)), texts: holds.map(e => e.textContent.trim().slice(0, 40)), log };
         }
         return { log };
       }, { ...g, skip: skipFor(g) });
       if (r1.di == null) { fails.push(`${L} ${g.id}: the leaking state was not reached (${r1.log.join('; ')})`); await ctx.close(); continue; }
       if (r1.masked !== r1.holds) fails.push(`${L} ${g.id}: ${r1.holds - r1.masked} of ${r1.holds} readouts holding the answer are not masked`);
+      /* the note names the task (guard.js): its tooltip names it, and the note is that name where it fits, else the short note */
+      if (r1.holds && !/^Solve .+, (task|case) \d+ first$/.test(r1.tip)) fails.push(`${L} ${g.id}: the note's tooltip "${r1.tip}" does not name the task`);
+      else if (r1.holds && g.note) { if (r1.note !== g.note) fails.push(`${L} ${g.id}: the note "${r1.note}" is not the guard's own note "${g.note}"`); }
+      else if (r1.holds && (r1.fits ? r1.note !== r1.tip : r1.note !== 'Solve the mission first')) fails.push(`${L} ${g.id}: the note "${r1.note}" ${r1.fits ? 'is not the name, which fits' : 'is not the short note, the name does not fit'}`);
       if (r1.visible) fails.push(`${L} ${g.id}: the model still shows the answer elsewhere${r1.drawnHit.length ? ' (drawn: ' + r1.drawnHit.join(', ') + ')' : ''}`);
       if (shots) { const el = await pg.$('[data-gtest="1"]'); await el.scrollIntoViewIfNeeded(); await pg.waitForTimeout(300);
         fs.mkdirSync(shots, { recursive: true }); await el.screenshot({ path: path.join(shots, `${g.id}${dark ? '-dark' : ''}-${size.join('x')}.png`) }); nShots++; }
@@ -136,7 +145,7 @@ const lessonOf = f => { const m = /lesson-(\d+)-(\d+)\.html$/.exec(f); return m 
       if (typeof r2 === 'string') fails.push(`${L} ${g.id}: ${r2}`);
       else { if (r2.masked) fails.push(`${L} ${g.id}: ${r2.masked} readouts are still masked after the task is solved`); if (!r2.shown) fails.push(`${L} ${g.id}: the answer is not shown again after the task is solved`); }
       if (errs.length) fails.push(`${L} ${g.id}: script errors: ${errs.slice(0, 2).join(' | ')}`);
-      console.log(`${L} ${g.id} (${g.model}, instance ${r1.di}): ${r1.masked} of ${r1.holds} masked ("${r1.note}")${r1.qs.length ? ', canvas labels masked: ' + r1.qs.join(' | ') : ''}, elsewhere ${r1.visible ? 'SHOWN' : 'not shown'} (text, svg, boxes, ${r1.drawn} canvas labels); after solving: ${typeof r2 === 'string' ? r2 : (r2.masked ? r2.masked + ' still masked' : 'its masks gone') + (r2.kept ? ` (${r2.kept} also shows the answer of another unsolved task, still masked)` : '') + (r2.others ? ` (${r2.others} other readouts masked by another unsolved guard)` : '') + ', answer ' + (r2.shown ? 'shown' : 'NOT shown')}`);
+      console.log(`${L} ${g.id} (${g.model}, instance ${r1.di}): ${r1.masked} of ${r1.holds} masked ("${r1.note}"${r1.tip && r1.tip !== r1.note ? `, tooltip "${r1.tip}"` : ''})${r1.qs.length ? ', canvas labels masked: ' + r1.qs.join(' | ') : ''}, elsewhere ${r1.visible ? 'SHOWN' : 'not shown'} (text, svg, boxes, ${r1.drawn} canvas labels); after solving: ${typeof r2 === 'string' ? r2 : (r2.masked ? r2.masked + ' still masked' : 'its masks gone') + (r2.kept ? ` (${r2.kept} also shows the answer of another unsolved task, still masked)` : '') + (r2.others ? ` (${r2.others} other readouts masked by another unsolved guard)` : '') + ', answer ' + (r2.shown ? 'shown' : 'NOT shown')}`);
       await ctx.close();
     }
   }

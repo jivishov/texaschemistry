@@ -7,7 +7,11 @@
    task it guards, as leaks.js names it, "task": {"case": id, "num": j} or {"act": the activity's store key, "i": task index},
    "answer", "tol" and "unit" as the task has them, "note"}. While the task
    is unsolved in the student's saved work, a readout of that model in the reading (a kit readout whose label starts with
-   "label", or the elements "css" selects) that shows the answer, by the match rule below, is masked with a short note. The
+   "label", or the elements "css" selects) that shows the answer, by the match rule below, is masked with a short note.
+   The note names the task when it fits on one line of the readout: "Solve Launch day, task 3 first" (an activity's task),
+   "Solve Compare the fuels, case 4 first" (the case's number on the mission's path; convert.py writes it as "name" from
+   the guard's "closes" and the lesson's missions, and stops the build when the missions have no such task);
+   otherwise it reads "Solve the mission first" and the full name is its tooltip. The
    model's code, its text and its other readouts are untouched; once the task is solved the readout shows again. The mask is
    applied when the model writes the readout (a MutationObserver, before the next paint), after any click, input or
    change on the page, and on a storage change from another tab. Text the model draws into a canvas is masked as it is
@@ -17,7 +21,9 @@
    A hold: {"lesson", "case", "step": "n1" (number task 1), "pick", "sentence", "reveals": "pick" | "decide" | "n2"}.
    While the case's step "step" is shown and the step it reveals is unsolved, that exact sentence of its wrong-answer
    message, hint or option feedback is hidden (span.ui2held). A hint box left empty by it is hidden too, and so is the
-   "Need a hint?" link when the whole hint is held.
+   "Need a hint?" link when the whole hint is held. A number task's wrong-answer message that a hold leaves as a bare
+   "Not yet." takes the page's own line for a wrong number with no hint of its own (app.js, "Check which quantities to
+   compare, then try again."), which says nothing about the answer (span.ui2stand).
 
    The match rule is the one leaks.js uses (leaks.js loads this file): a shown number matches an answer when the answer
    would be accepted (within the task's tolerance, at least 0.5 %) and the two are one number to the coarser of their
@@ -55,6 +61,13 @@
   const G = window.UI2GUARD, D = window.UI2GUARDS, LIVE = window.LIVE || {}, U2 = window.U2 || {};
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const NOTE = 'Solve the mission first';
+  /* the task a guard closes, by the names a student sees ("Solve Launch day, task 3 first"), written by convert.py */
+  const named = g => g.name || '';
+  /* a note fits when it takes one line of the readout's box: measured in a probe outside the reading, in the note's font */
+  const fits = (e, s) => { const box = e.closest('.ro') || e.parentElement; if (!box || !box.clientWidth) return false;
+    const p = document.createElement('span'); p.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font:600 13px/1.35 var(--display,system-ui,sans-serif)';
+    p.textContent = s; document.body.appendChild(p); const w = p.getBoundingClientRect().width; p.remove();
+    const c = getComputedStyle(box); return w <= box.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); };
   const own = k => { try { const v = localStorage.getItem('ui2:' + LIVE.id + ':' + k); return v == null ? null : JSON.parse(v); } catch (e) { return null; } };
   const solved = t => { if (t.act) { const s = U2.store ? U2.store.get(t.act, []) : []; return Array.isArray(s) && s.includes(t.i || 0); }
     const s = own('mc:' + t.case); return !!(s && s.st && s.st[t.num || 0] && s.st[t.num || 0].done); };
@@ -72,9 +85,11 @@
       for (const g of MODELS) { if (solved(g.task)) continue;
         open.set(g.model, (open.get(g.model) || []).concat([g.A]));
         for (const d of $$('#s-read [data-sim="' + g.model + '"]')) for (const e of readouts(g, d)) {
-          if (G.numbers(e.textContent).some(([v, s]) => G.match(v, s, g.A))) want.set(e, g.note || NOTE); } }
-      for (const e of $$('#s-read .ui2mask')) if (!want.has(e)) { e.classList.remove('ui2mask'); e.removeAttribute('data-ui2note'); if (e.title === NOTE) e.removeAttribute('title'); }
-      for (const [e, note] of want) { if (!e.classList.contains('ui2mask')) e.classList.add('ui2mask'); if (e.dataset.ui2note !== note) e.dataset.ui2note = note; if (!e.title) e.title = NOTE; }
+          if (G.numbers(e.textContent).some(([v, s]) => G.match(v, s, g.A))) { const full = named(g);
+            want.set(e, [g.note || (full && fits(e, full) ? full : NOTE), full || NOTE]); } } }
+      for (const e of $$('#s-read .ui2mask')) if (!want.has(e)) { e.classList.remove('ui2mask'); e.removeAttribute('data-ui2note'); if (e.dataset.ui2tip) { e.removeAttribute('title'); delete e.dataset.ui2tip; } }
+      for (const [e, [note, tip]] of want) { if (!e.classList.contains('ui2mask')) e.classList.add('ui2mask'); if (e.dataset.ui2note !== note) e.dataset.ui2note = note;
+        if (e.dataset.ui2tip || !e.title) { if (e.title !== tip) e.title = tip; e.dataset.ui2tip = '1'; } }
       OPEN = open; const now = [...open.keys()].map(k => k + open.get(k).length).join();
       if (now !== sig) { sig = now; if (U2.kickAll) requestAnimationFrame(() => U2.kickAll()); }
     } finally { busy = false; }
@@ -108,6 +123,11 @@
       /* a hint that is all held: the box and the link that asks for it go too */
       const n = h.step[0] === 'n' ? c.nums[+h.step.slice(1) - 1] : null, hint = n && String(n.hint || '').replace(/^Not yet\. /, '').trim();
       if (hint && hint === h.sentence) { $$('.hintbox', host).forEach(b => b.classList.add('ui2held')); $$('[data-hint]', host).forEach(b => b.classList.add('ui2held')); } }
+    /* a number task's message left as a bare "Not yet." takes the page's line for a wrong number (ui2stand) */
+    const line = String((window.UI2KIT || {}).num || '').replace(/^Not yet\. /, '');
+    for (const fb of $$('.fb', host)) { const k = fb.cloneNode(true); $$('.ui2held, .ui2stand', k).forEach(x => x.remove()); const st = fb.querySelector('.ui2stand');
+      const bare = cur < c.nums.length && line && /^Not yet\.?$/.test(k.textContent.replace(/\s+/g, ' ').trim()) && fb.querySelector('.ui2held');
+      if (bare && !st) { const sp = document.createElement('span'); sp.className = 'ui2stand'; sp.textContent = ' ' + line; fb.appendChild(sp); } else if (!bare && st) st.remove(); }
   }
 
   /* ---------- the look: the masked value takes no room and the note stands in its place; a held sentence is not shown ---------- */

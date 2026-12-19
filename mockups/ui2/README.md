@@ -112,9 +112,21 @@ quiet, with the house sign; the source note and the message take the house style
 a label on the line of its control. Measured on each reading model as it first shows and after each press, on each
 activity's models as the tab opens, once it is worked and after each press of their own buttons (after the reload
 checks, as a press can change what the activity keeps), and on each case's models before and after they are pressed.
-`U2.BARS`, when a page sets it, limits the bar and the measure to the models it names (the pilot). The moved controls
-leave a comment where each was (`ui2:N`, the part `data-ui2from=N`): `compare.js` reads a model's text and presses its
-buttons in the model's own order with it.
+Every model takes the two zones: Play or Pause, a step sign and restart take the house look in a model whether a bar
+holds them or not (Unit 7's gas boxes hold Play and Pause in one button, one icon over the other); a step or restart
+button that shows a word shows the house sign and keeps the word as its name (a sorter's "Start again", a worked
+calculation's "Back" and "Next step"); the buttons of the model's own answer parts (an answer row, a pick, a task) keep
+their words. Control rows after the stage move above it from each level between the stage and the model, also the
+outermost rows inside a block that follows (1.3's and 1.4's action rows in the readouts' bar); a row with a text or
+number box stays where it is. A tall picture beside its controls (`.tallpic`) keeps its bar in the picture's grid column, 8 px under it; the bar sticks under the picture and the picture keeps room for it, so the two leave the screen together. Exceptions the gate allows, each a decision in the log: 2.1's "Your model" picture keeps
+its caption look (`.mbprev`); 2.5's family predictor stacks a label over its control at the control's left edge
+(within 12 px). `U2.BARS`, when a page sets it, limits the bar and the measure to the models it names (the pilot used
+it; no page sets it now). The moved controls leave a comment where each was (`ui2:N`, the part `data-ui2from=N`):
+`compare.js` reads a model's text and presses its buttons in the model's own order with it. `CTLNEG=1 node check.js
+PAGE W H` is the gate's negative test: on the first model with a bar it puts in eleven faults one at a time (the bar's
+order, 30 px under the stage, two lines, off the stage's left edge, a control row under the stage, Play 60 px wide,
+Play not filled, a step button with a word, the note's size, the message's font, a label at a line's end) and fails
+when the gate misses one (a fault whose part the model does not have is reported as not applicable).
 
 An activity must draw, its model controls respond and a stray answer in each answer box get a message; then it is worked
 to its end as a student would, and must report all of its total done and mark its mission done:
@@ -239,11 +251,17 @@ residual with its reason (most often: the reading's own text states the value).
 unchanged). A guard names the model, its readouts
 (by label, or a selector), the task it gives away (a case's number task, or an activity task by its saved key and index)
 and the answer with its tolerance. While that task is not solved in the student's saved progress, a readout of that model
-that shows a number matching the answer (the same rule) shows "Solve the mission first" in its place, and the same number
+that shows a number matching the answer (the same rule) shows a note in its place that names the task: "Solve Launch
+day, task 3 first" (an activity's task), "Solve Compare the fuels, case 4 first" (the case's number on the mission's
+path), the mission's name taken from the guard's `closes`. Where that does not fit on one line of the readout, the note
+reads "Solve the mission first" and the full name is its tooltip. The same number
 in any text the model draws into its canvas becomes "?". This covers a student dialing the mission's givens in. Once the
 task is solved the readout shows normally; the model works the same in every state. A preset opens a model on another of
 its own presets, written into the page (supported, none in use: decision D13). A held sentence is one sentence of a
-wrong-answer message or hint that states a later step's key: it is not shown while that later step is unsolved. `convert.py` stops the build when a guard's model or
+wrong-answer message or hint that states a later step's key: it is not shown while that later step is unsolved. A number
+task's message that a hold leaves as a bare "Not yet." takes the page's own line for a wrong number with no hint of its
+own ("Check which quantities to compare, then try again.", `app.js` hands it over as `UI2KIT.num`), which says nothing
+about the answer (`span.ui2stand`; `check.js` counts it and fails a stand-in beside more than "Not yet."). `convert.py` stops the build when a guard's model or
 a held sentence is not on the page.
 
 The gate runs in `build.sh` after the frame check, for every unit that has `answers-shown.json` (all eleven). It fails when a match found with the guards off is not classified, when a match closed by a guard or
@@ -280,13 +298,13 @@ a student does (with the unit's `drive.js`, as `check.js` loads it) and checks t
 | `app.js` | Sections, worked examples, checks, missions, saved answers, model mounting, the part shown (`#read`, `#mission`) |
 | `ui.css` | The lesson UI's styles, taken from the lesson 7.5 mock |
 | `kit.css` | New look for the kit's own model controls, and the kit's content classes |
-| `adapter.js` | Model readouts keep their subscripts when a row changes width; Play, Pause, Reset and Start over buttons become icons, also a button a model sets to one of those words later (Unit 4's "Freeze", which reads "Pause" while its ice grows); a model's playback and view controls move into one bar under its stage, its other control rows above it (part 3) |
+| `adapter.js` | Model readouts keep their subscripts when a row changes width; Play, Pause, Reset and Start over buttons become icons, also a button a model sets to one of those words later (Unit 4's "Freeze", which reads "Pause" while its ice grows); a model's playback and view controls move into one bar under its stage, its other control rows above it, and a step or restart button with a word shows the house sign (part 3) |
 | `check.js` | End-to-end check |
 | `inview.js` | Source column in view: with the last task of an activity on screen, its source column is too |
 | `frames.js` | The pages in a srcdoc frame (the Claude app's preview), a sandboxed frame and from disk; the unit pages' tile rules |
 | `labels.js` | The smallest text each model draws on its canvas, on the published page and the new page at the same screen size |
 | `leaks.js` | Mission answers that a model of the lesson's reading shows: every model driven through its controls, every number it shows (canvas text included) matched with the number answers; with `--gate`, the build's answer-leak gate |
-| `guard.js` | Written into the pages of a unit with `guards.json`: masks a guarded readout (and canvas text) while its task is unsolved, holds a sentence that states a later step's key; the match rule `leaks.js` uses |
+| `guard.js` | Written into the pages of a unit with `guards.json`: masks a guarded readout (and canvas text) while its task is unsolved, with a note that names the task, holds a sentence that states a later step's key; the match rule `leaks.js` uses |
 | `guards-test.js` | Each guard tried with fresh storage: masked in the leaking state, shown again once the task is solved |
 | `leaklist.py` | Writes `units/<N>/answers-shown.md` from `answers-shown.json` and `guards.json` |
 | `units/<N>/answers-shown.json`, `guards.json` | The classified matches the gate reads; the unit's guards, presets and held sentences |

@@ -223,6 +223,7 @@ const tabMission=()=>{const t=$('#tabM');if(t)t.textContent=MK.filter(mDone).len
 /* the kit's missions controller words a task the lesson leaves unworded this way; the new page keeps them */
 const KIT={num:'Not yet. Check which quantities to compare, then try again.',pickQ:'Which model first explained this evidence?',pickLabel:'Model',
   pickNo:name=>`Not ${name}. Ask which model first had the idea this evidence needs. Earlier models lacked it; later ones inherited it.`};
+window.UI2KIT={num:KIT.num};   /* guard.js: the line a number task's bare "Not yet." takes when a hold leaves it */
 function caseTasks(m,c,ci){const P=c.pick,teks=(LIVE.obj[c.obj]||{}).teks||'';
   return c.nums.map(n=>({type:'num',kind:'Calculate',code:'SEP 2(C)',unit:n.unit,ans:n.ans,tol:n.tol,sci:n.sci,rel:n.rel,q:n.q,wrong:n.wrong,why:n.why,hint:n.hint,miss:n.hint?null:KIT.num}))
     .concat(P?[{type:'choice',kind:m.pickLabel||KIT.pickLabel,code:m.pickTeks||teks,q:P.q||m.pickQ||KIT.pickQ,

@@ -752,7 +752,22 @@ def guards_for(G, L, live, js=''):
             raise SystemExit(f'units/{L.unit}/guards.json: the hold on {key} {h["case"]} {h["step"]} names a case or step the missions do not have')
         if h['sentence'] not in json.dumps(c, ensure_ascii=False) and h['sentence'] not in js:
             raise SystemExit(f'units/{L.unit}/guards.json: the held sentence of {key} {h["case"]} {h["step"]} is in neither the case nor the unit\'s messages')
-    data = {'models': [{k: g[k] for k in ('id', 'model', 'readouts', 'task', 'answer', 'tol', 'unit', 'note') if k in g} for g in ms],
+    # the task a guard closes, by the names a student sees (guard.js puts it in the mask's note): the mission's name from
+    # "closes", and the activity's task number or the case's number on that mission's path
+    tabs, plain = live['missions']['tabs'], lambda t: re.sub(r'<[^>]+>', '', t or '').strip()
+    def named(g):
+        mis, t = str(g.get('closes', '')).split(' · ')[0].strip(), g.get('task') or {}
+        if t.get('act'):
+            return f'Solve {mis}, task {t.get("i", 0) + 1} first' if mis and any(v.get('act') for v in tabs.values()) else ''
+        hit = [(plain(v.get('title')), [c['id'] for c in v.get('cases') or []].index(t.get('case')) + 1)
+               for v in tabs.values() if t.get('case') in [c['id'] for c in v.get('cases') or []]]
+        hit = [h for h in hit if h[0] == mis] or (hit if len(hit) == 1 else [])
+        return f'Solve {mis or hit[0][0]}, case {hit[0][1]} first' if hit else ''
+    for g in ms:
+        g['name'] = named(g)
+        if not g['name']:
+            raise SystemExit(f'units/{L.unit}/guards.json: guard {g["id"]} closes "{g.get("closes")}", a task the missions of {key} do not have')
+    data = {'models': [{k: g[k] for k in ('id', 'model', 'readouts', 'task', 'name', 'answer', 'tol', 'unit', 'note') if k in g} for g in ms],
             'holds': [{k: h[k] for k in ('case', 'step', 'sentence', 'reveals')} for h in hs]}
     return 'window.UI2GUARDS=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';\n' + read(HERE / 'guard.js')
 

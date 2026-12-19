@@ -77,7 +77,7 @@
    around it that holds nothing else in the flow. A model laid out while hidden (a section not shown yet) is laid out
    when it gets its size. U2.BARS, when set, limits this to the models it names (data-sim or a class). */
 (function(){const U2=window.U2;if(!U2||typeof document==='undefined'||typeof MutationObserver==='undefined')return;
-  U2.BARS=U2.BARS||['conductivity','saltDissolve','massSpec','u5cnt'];
+
   const T=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
   const svg=(cls,body)=>`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`;
   const SIGN={back:svg('icf','<rect x="4.6" y="5" width="2.9" height="14" rx="1"/><path d="M19.2 6.3v11.4c0 .8-.9 1.3-1.6.8l-8.3-5.7c-.6-.4-.6-1.3 0-1.7l8.3-5.7c.7-.5 1.6 0 1.6.9z"/>'),
@@ -100,7 +100,7 @@
       const r=R(d),a=r.width*r.height;if(r.height>=100&&a>ba){best=d;ba=a}});
     if(!best)return null;let s=best;
     while(s.parentElement&&s.parentElement!==root&&![...s.parentElement.children].some(c=>c!==s&&flow(c)))s=s.parentElement;
-    return s};
+    s._ui2d=best;return s};
   U2.stageOf=stage;
   /* the bar goes after the stage, or after the box around it when that box is a row (the stage beside a table: 6.1's
      reactions) or too narrow for the bar */
@@ -108,35 +108,74 @@
     while(h.parentElement&&h.parentElement!==root){const p=h.parentElement,c=getComputedStyle(p),row=(c.display.includes('flex')&&c.flexDirection.startsWith('row'))||(c.display.includes('grid')&&c.gridTemplateColumns.trim().split(/\s+/).length>1);
       if(!row&&p.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)>=need-1)break;h=p}
     if(bar.previousElementSibling!==h)h.after(bar);return h};
-  const fit=(bar,s)=>{const p=bar.parentElement;if(!p||!s.isConnected)return;const pr=R(p),ps=getComputedStyle(p),sr=R(s);if(!sr.width)return;
-    bar.style.width=Math.round(sr.width)+'px';bar.style.marginLeft=Math.round(sr.left-pr.left-parseFloat(ps.borderLeftWidth)-parseFloat(ps.paddingLeft))+'px';
+  /* the stage's left and right edges: those of the drawing as it shows, the drawing and the boxes around it as wide as it
+     (a 3D view's framed canvas inside a wider box); a drawing from edge to edge of the model (no side inset) gives the bar
+     the frame's 16 px inset, as the model's other rows have */
+  const edges=(s,root)=>{let x=s._ui2d&&s.contains(s._ui2d)?s._ui2d:s;while(x!==s&&x.parentElement&&x.parentElement!==s&&Math.abs(R(x.parentElement).width-R(x).width)<=2)x=x.parentElement;
+    const xr=R(x),q=R(root);let l=xr.left,r=xr.right;if(l<=q.left+2&&r>=q.right-2){l+=16;r-=16}return {l,r,w:r-l}};
+  U2.stageEdges=edges;
+  /* a stage that is a sticky grid item (a tall picture beside its controls, .tallpic): the bar shares the stage's grid
+     cell, starts 8 px under it (measured from the stage's own margin and height: while the stage sticks, where the two
+     show says nothing of where they sit) and sticks under it; the stage keeps room for the bar under it, so the two leave
+     the screen together */
+  const stick=(bar,s,p)=>{const c=getComputedStyle(s),b=bar.style;
+    if(c.position==='sticky'&&s.parentElement===p&&getComputedStyle(p).display.includes('grid')){const h=R(s).height;
+      b.gridColumn=c.gridColumnStart+' / '+c.gridColumnEnd;b.gridRow=c.gridRowStart+' / '+c.gridRowEnd;b.alignSelf='start';b.position='sticky';
+      b.top=Math.round((parseFloat(c.top)||0)+h+8)+'px';b.marginTop=Math.round((parseFloat(c.marginTop)||0)+h+8)+'px';s.style.marginBottom=Math.round(R(bar).height+8)+'px';s._ui2st=1;return true}
+    if(b.position==='sticky'){b.gridColumn=b.gridRow=b.alignSelf=b.position=b.top=b.marginTop='';if(s._ui2st){s.style.marginBottom='';s._ui2st=0}}return false};
+  const fit=(bar,s,root)=>{const p=bar.parentElement;if(!p||!s.isConnected||!R(s).width)return;const st=stick(bar,s,p),pr=R(p),ps=getComputedStyle(p),sr=R(s),e=edges(s,root);
+    bar.style.width=Math.round(e.w)+'px';bar.style.marginLeft=Math.round(e.l-pr.left-parseFloat(ps.borderLeftWidth)-parseFloat(ps.paddingLeft))+'px';if(st)return;
     /* 8 px under the stage, whatever gap the box around it puts between its parts */
     const mt=parseFloat(getComputedStyle(bar).marginTop)||0,d=Math.round(R(bar).top-sr.bottom);if(Math.abs(d-8)>.5)bar.style.marginTop=Math.max(0,Math.round(mt+8-d))+'px'};
   const ROWS='.ctl,.acts,.a3ctl,.steps';
+  /* a part of the model's own answer (an answer row, a pick, a task): looked for inside the model only, as an activity's
+     models sit in the activity's own task list */
+  const ANS='.ans,.ask,.pick,.tasks,.task',inAns=(e,root)=>{const c=e.closest(ANS);return !!c&&c!==root&&root.contains(c)};
   /* where a moved part was, a comment marks it (ui2:N, the part data-ui2from=N): compare.js reads a model's text in the
      model's own order with it */
   let mid=0;const mark=e=>{if(e._ui2m&&e._ui2m.isConnected)return;const id=String(++mid);const m=document.createComment('ui2:'+id);e.before(m);e._ui2m=m;e.dataset.ui2from=id};
   const mine=r=>!U2.BARS||U2.BARS.some(k=>r.dataset.sim===k||r.classList.contains(k));
   function lay(root,force){if(!root.isConnected||!R(root).width||!mine(root))return;root.classList.add('ui2b');
+    /* every step and restart button of the model that shows a word shows the house sign, in the bar or not (a sorter's
+       "Start again", a worked calculation's "Back" and "Next step"); an answer's own buttons keep their words */
+    root.querySelectorAll('button').forEach(b=>{if(inAns(b,root))return;const r=role(b);if(r==='back'||r==='fwd'||r==='reset')sign(b,r)});
     const s=stage(root);if(!s)return;
-    const got={};[...root.querySelectorAll('button')].forEach(b=>{const r=role(b);if(!r||got[r])return;
+    let bar=root.querySelector('.ui2bar'),h=s;
+    /* a part the bar lets go goes back to the mark it left, never out of the page */
+    const back=c=>{if(c._ui2m&&c._ui2m.isConnected)c._ui2m.after(c);else c.remove()};
+    /* a button joins the bar only while the row it came from is shown: a model that hides a row of its controls (4.3's
+       Lewis builder shows its step row at the Share step only) keeps them hidden; the row's own empty mark (.ui2empty) is
+       not the model hiding it */
+    const home=b=>b.parentElement===bar?(b._ui2m&&b._ui2m.isConnected?b._ui2m.parentElement:null):b.parentElement;
+    const shownHome=b=>{for(let x=home(b);x&&x!==root;x=x.parentElement){if(x.hidden)return false;if(x.classList.contains('ui2empty')){if(x.style.display==='none')return false;continue}if(getComputedStyle(x).display==='none')return false}return true};
+    /* a part the bar holds keeps its place while the model shows another word on it (a Play button that reads "Replay"
+       once the run is over, a step count that reads something else) */
+    const got={};if(bar)[...bar.children].forEach(c=>{const r=c.dataset.ui2==='count'?'k':c.dataset.ui2;if(r&&(r==='k'||!role(c)||role(c)===r)&&(r==='k'||shownHome(c)))got[r]=c});
+    /* a playback or view button in a hidden row: its row and the boxes around it are watched, so the bar takes it when the
+       model shows it */
+    [...root.querySelectorAll('button')].forEach(b=>{const r=role(b);if(!r||got[r])return;if(!shownHome(b)){for(let x=home(b);x&&x!==root;x=x.parentElement)x._ui2h=1;return}
       if(s.contains(b)&&!['zout','zin','view'].includes(r))return;got[r]=b});
     const bars=!!(got.play||got.fwd||got.zout||got.zin||got.view);
-    let bar=root.querySelector('.ui2bar'),h=s;
-    if(bars){const k=[...root.querySelectorAll('p,span,div')].find(e=>!s.contains(e)&&!e.children.length&&/^Step \d+ of \d+$/.test(T.get.call(e).trim()));if(k)got.k=k;
+    if(bars){const k=got.k||[...root.querySelectorAll('p,span,div')].find(e=>!s.contains(e)&&!e.children.length&&/^Step \d+ of \d+$/.test(T.get.call(e).trim()));if(k)got.k=k;
       if(!bar){bar=document.createElement('div');bar.className='ctl ui2bar'}
       const want=ORDER.filter(r=>got[r]).map(r=>got[r]);
       ORDER.forEach(r=>{const b=got[r];if(!b)return;if(r==='back'||r==='fwd'||r==='reset')sign(b,r);b.dataset.ui2=r==='k'?'count':r});
       const end=want.find(b=>['reset','zout','zin','view'].includes(b.dataset.ui2));want.forEach(b=>b.classList.toggle('ui2end',b===end));
-      if(bar.children.length!==want.length||want.some((b,i)=>bar.children[i]!==b)){want.forEach(b=>{if(b.parentElement!==bar)mark(b);bar.appendChild(b)});[...bar.children].forEach(c=>{if(!want.includes(c))c.remove()})}
+      if(bar.children.length!==want.length||want.some((b,i)=>bar.children[i]!==b)){want.forEach(b=>{if(b.parentElement!==bar){mark(b);for(let x=b.parentElement;x&&x!==root;x=x.parentElement)x._ui2h=1}bar.appendChild(b)});[...bar.children].forEach(c=>{if(!want.includes(c))back(c)})}
       const pv=bar.isConnected&&bar.previousElementSibling;
       h=!force&&pv&&(pv===s||pv.contains(s))?pv:place(root,s,bar)}
-    else if(bar)bar.remove();
-    /* the experiment's control rows that come after the stage go above it, in their order */
-    let n=h.nextElementSibling;const mv=[];while(n){if(n!==bar&&n.matches('.ctl,.acts')&&n.querySelector('button,select,input')&&!n.querySelector('input[type=text],input[type=number],input:not([type])'))mv.push(n);n=n.nextElementSibling}
-    mv.forEach(r=>{mark(r);h.before(r)});
+    else if(bar){[...bar.children].forEach(back);bar.remove()}
+    /* the experiment's control rows that come after the stage go above it, in their order, at each level from the stage
+       up to the model (a row beside the stage's box, or after the box that holds it); a row with an answer box stays */
+    const RW='.ctl,.acts,.a3ctl',ok=r=>r!==bar&&!r.closest('.ui2bar')&&!inAns(r,root)&&r.querySelector('button,select,input')&&!r.querySelector('input[type=text],input[type=number],input:not([type])');
+    const mv=[];for(let x=h;x&&x!==root;x=x.parentElement){let n=x.nextElementSibling;while(n){
+      /* a row, or the outermost rows inside a block that follows (1.3's and 1.4's action rows in the readouts' bar) */
+      if(n.matches(RW)){if(ok(n))mv.push([n,x])}else n.querySelectorAll(RW).forEach(r=>{const o=r.parentElement.closest(RW);if((!o||!n.contains(o))&&ok(r))mv.push([r,x])});n=n.nextElementSibling}}
+    mv.forEach(([r,x])=>{mark(r);x.before(r)});
     root.querySelectorAll(ROWS).forEach(c=>{if(c===bar)return;c.classList.toggle('ui2empty',![...c.children].some(x=>getComputedStyle(x).display!=='none'&&!x.hidden))});
-    if(bar&&bars){fit(bar,s);if(s._ui2ro!==bar&&typeof ResizeObserver!=='undefined'){s._ui2ro=bar;new ResizeObserver(()=>fit(bar,s)).observe(s)}}}
+    /* a row moved above the stage that the bar has emptied goes back to its mark, so it does not stand first in the model */
+    root.querySelectorAll(ROWS).forEach(c=>{if(c!==bar&&c.classList.contains('ui2empty')&&c._ui2m&&c._ui2m.isConnected&&c._ui2m.nextSibling!==c)back(c)});
+    if(bar&&bars){fit(bar,s,root);if(s._ui2ro!==bar&&typeof ResizeObserver!=='undefined'){s._ui2ro=bar;new ResizeObserver(()=>fit(bar,s,root)).observe(s)}}}
   /* which models to lay out again: the one a part was added to or taken from (a readout's new text is not one), every one
      when a change was made outside them (a case or an activity drawn), one that got its size or changed its width (shown,
      or the window resized: placed again) */
@@ -147,8 +186,9 @@
   const run=()=>{q=0;busy=1;try{const list=all?roots():[...dirty.keys()];const f=new Map(dirty);all=0;dirty.clear();
       list.forEach(r=>{if(ro&&!r._ui2o){r._ui2o=1;ro.observe(r)}try{lay(r,!!f.get(r))}catch(e){}})}finally{busy=0;mo.takeRecords()}};
   const kick=()=>{if(!q)q=requestAnimationFrame(run)};
-  const mo=new MutationObserver(rs=>{if(busy)return;let k=0;rs.forEach(r=>{if(r.type!=='childList'||![...r.addedNodes,...r.removedNodes].some(x=>x.nodeType===1))return;const t=top(r.target);if(t){if(!dirty.has(t))dirty.set(t,false)}else if([...r.addedNodes].some(x=>x.nodeType===1))all=1;k=1});if(k)kick()});
-  const start=()=>{mo.observe(document.body,{childList:true,subtree:true});all=1;run()};
+  const mo=new MutationObserver(rs=>{if(busy)return;let k=0;rs.forEach(r=>{if(r.type==='attributes'){if(r.target._ui2h){const t=top(r.target);if(t&&!dirty.has(t))dirty.set(t,false);k=1}return}
+    if(r.type!=='childList'||![...r.addedNodes,...r.removedNodes].some(x=>x.nodeType===1))return;const t=top(r.target);if(t){if(!dirty.has(t))dirty.set(t,false)}else if([...r.addedNodes].some(x=>x.nodeType===1))all=1;k=1});if(k)kick()});
+  const start=()=>{mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});all=1;run()};
   U2.bars=()=>{all=1;run()};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

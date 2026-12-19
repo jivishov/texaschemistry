@@ -22,6 +22,9 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 | D19 | A panel a model lays over itself (4.1's element picker, "Choose from the table") covers the whole model by design: `check.js` lets the panel span the card and measures its parts, which keep the same 16 px inset as every other part. |
 | D20 | Vertical rhythm in models, activities and mission cases: 8, 12, 16 or 24 px between stacked blocks, at most 24, never a block's padding and the next one's margin both. Room a model keeps on purpose for a line still to come (a card held at its longest statement, an empty result line, a reason line kept two lines high) is left as it is and listed in `check.js` (`GAPS`), each with its reason. The reading's own spacing outside a model (between its sections, headings and paragraphs) is not part of this measure and is unchanged. |
 | D21 | A model's controls in two zones: choices and the experiment's buttons above the stage, playback and view controls in one bar 8 px under it (`adapter.js` part 3). The buttons are the model's own, moved, not copied; a comment marks where each was, so `compare.js` reads text and presses buttons in the model's order. A word step or restart button ("Step", "Start", "Start again") shows the house sign and keeps its word as name, tooltip and text for the model. Reset joins the bar only when there is playback or a view control. 5.1's jar puzzles: the bar shares the stage's grid cell (a flexible fourth row takes what the stage needs), instead of a row under the readouts. The gap measure reads the block above on screen, not in the page's order (5.1's answer row comes before its message in the page, after it on screen: it was the false 142 px). Pilot on four models (`U2.BARS`) before the roll-out. |
+| D22 | The two zones on every model (the pilot's list `U2.BARS` is gone). Play or Pause, step signs and restart take the house look in a model whether a bar holds them or not; a step or restart button with a word shows the house sign everywhere except in the model's own answer parts (an answer row, a pick, a task), which keep their words. Control rows after the stage move above it from every level between the stage and the model. Kept as they were, each allowed by the gate: 2.1's "Your model" picture keeps its caption look (it is the student's drawing, not a source note); 2.5's family predictor stacks each label over its control, at the control's left edge; Reset stays with the experiment's buttons when a model has no playback and no view control (no bar for one button). 4.3's Lewis builder in the Draw activity: its view controls no longer lie over the drawing's corner; the bar is under it and the drawing gives back the bar's height on short screens. Unit 10's own note rule (muted 13.5 px, no rule) gives way to the house note. Found in the roll-out's gate runs and settled: a button joins the bar only while the row it came from is shown (4.3's Lewis builder keeps its Draw step row hidden until the Share step); Play keeps its place in the bar while the model shows "Replay" on it (6's case); the bar takes the drawing's own left edge and width, not the padded box around it, and a drawing from edge to edge of the model gives the bar the frame's 16 px inset; a group of three or more parts may wrap, a label and one control never do (10.3's error buttons, 9.3's list); a row the layout empties goes back to its place; a tall picture beside its controls (`.tallpic`) keeps its bar in its own column, 8 px under it, and the two stick and leave the screen together. |
+| D23 | The answer-leak scan (`leaks.js`) presses a model's buttons, lists and sliders in the model's own order and rows, read from the marks the layout leaves and read again before each list (a model can draw its controls again). Pressed in the page's new order, the scan reached other states and the gate found two new coincidences and lost one listed match; the lists stay as they were and the scan no longer depends on the layout. |
+| D24 | Item C. A mask's note names the task where that fits on one line of the readout ("Solve Four baths, task 1 first", "Solve Read the diagram, case 1 first"); otherwise it stays "Solve the mission first" and the name is its tooltip. `convert.py` writes the name from the guard's `closes` and the lesson's missions and stops the build when the missions have no such task. A number task's message that a hold leaves as a bare "Not yet." takes the page's own line for a wrong number with no hint of its own ("Check which quantities to compare, then try again."), which says nothing about the answer. |
 | D6 | Book view with page turn: dropped, as in Units 9 to 11. |
 | D7 | Case file: one page per unit. |
 | D8 | Unit 2: last; stop before it and report the cost per irregular lesson measured on Units 1 and 4. |
@@ -1460,3 +1463,73 @@ activity's model, 9 on 8.1). inview.js 130 runs, 0 failed. compare.js 65 runs, 0
 **Pictures** (`review/polish/`, before | after, 1366 x 657 and 1024 x 768): `controls-pilot-4-5-conductivity-*.png`,
 `controls-pilot-8-1-salt-*.png`, `controls-pilot-2-3-massspec-*.png`, `controls-pilot-5-1-jars-activity-*.png`.
 
+
+## Controls round, item B roll-out and item C (round B4)
+
+**What changed after the pilot.** `adapter.js` part 3 lays out every model (the pilot's list is gone): control rows
+after the stage move above it from every level between the stage and the model; Play or Pause, step signs and restart
+take the house look in a bar or not; a word step or restart button shows the house sign outside the model's answer
+parts; a button joins the bar only while its row is shown; Play keeps its place while it reads "Replay"; the bar takes
+the drawing's edges, with the frame's 16 px inset for a drawing from edge to edge; a tall picture beside its controls
+keeps its bar in its own column and the two stick together; a row the bar empties goes back to its place (D22).
+`kit.css`: the house buttons, notes and messages for every model; a group of three or more parts may wrap, a label and
+one control never do; the note follows the message with 12 px. `check.js`: the controls gate runs on every model (the
+rules: Play or Pause 44 px square, filled, icon centred; step, restart and zoom 44 px, quiet, the house sign; note and
+message in the house style; one bar 8 px under the stage at its left edge, in media order, one line, no control row
+under the stage; a label on the line of its control or set over it). `leaks.js` presses in the model's own order (D23).
+Item C (D24): `convert.py` names each guard's task, `guard.js` shows it, `guards-test.js` checks it.
+
+**Families, controls gate before and after** (the gate's own copy on every model as first shown and after presses in
+the reading, in activities and in cases; before = the item A pages, after = round B4; the same gate copy for both):
+
+| Family (control pattern) | Models (reading, activity, case) | Failing before | Failing after 1366 x 657 | After 1024 x 768 | After 768 x 1024 | After, dark, 1366 |
+|---|---|---|---|---|---|---|
+| Playback | 21 (17, 1, 3) | 21 | 0 | 0 | 0 | 0 |
+| 3D view | 54 (39, 7, 8) | 54 | 0 | 0 | 0 | 0 |
+| View controls | 26 (13, 7, 6) | 24 | 0 | 0 | 0 | 0 |
+| Step-through | 23 (20, 3, 0) | 20 | 0 | 0 | 0 | 0 |
+| Choices and actions | 119 (109, 6, 4) | 32 | 0 | 0 | 0 | 0 |
+| Actions only | 25 (16, 6, 3) | 9 | 0 | 0 | 0 | 0 |
+| All | 268 | 160 | 0 | 0 | 0 | 0 |
+
+What failed before, in models (a model can fail several ways): a control row under the stage 100, a playback or view
+control not in a bar under the stage 88, a step, restart or zoom button with a word 60 and not 44 px 60, the note's
+style 52, Play's size 26, icon 21 and fill 11, a step button filled 1. Page errors: 0 before, 0 after.
+
+**Keyboard order.** The parts move in the page, so Tab follows the screen: setup rows, stage, bar, readouts. Scan of
+343 model views (reading, activities, cases) for a control later in Tab order that sits above an earlier one or to its
+left on the same line: the layout adds none and removes four (4.3's Draw activity: "Clear" now comes after the bond
+buttons it sits under). Left as they were, inside the model's own drawing and the same before and after: the periodic
+table's cells in 3.1 (three views), the Lewis builders' dot and bond spots (2.5, 4.3), the safety scene's spots (1.1),
+the halogen grid (3.3).
+
+**Negative test** (`CTLNEG=1`). 8.1 and 5.2: 10 of 10 faults that apply caught (their first bar model has no label
+row). 4.5: 10 of 11; the missed one, a control row put after the bar, lands in the controls' column of 4.5's tall
+picture, beside the picture, where it is a setup row and not a fault. The next round puts that fault row under the
+stage in that layout too.
+
+**Gates, round B4.** Every unit and the hub rebuilt; `git status` shows only the change. audit 0 MISSING, frames ok,
+leak gates 0 failures on all 11 units. check.js 130 runs, 0 failed (the controls gate on 1489 model views at each size,
+203 of them after a press in an activity's model). inview.js 130 runs, 0 failed. compare.js 65 runs, 0 differences.
+guards-test.js 7 units, 0 failed. Before the rebuild the same gates ran on a scratch conversion (round four was the
+cost guard's last); there they found the tall-picture bar (4.2, 4.5), fixed before B4.
+
+**Item C.** 28 guards: 8 name their task in the note ("Solve Four baths, task 1 first", "Solve Read the diagram, case 1
+first"), 18 keep "Solve the mission first" with the name as the tooltip, 1 keeps its own "?" with the tooltip (11.2,
+case 1), 1 masks a canvas label only and has no note (11.3, case 3). A bare "Not yet.": one, 11.2's number task, now
+shows the page's line "Check which quantities to compare, then try again."; none is left bare.
+
+**Found in the review of the pictures after B4, open in this commit, fixed in the next round's sources:** 7.1's gas box
+and speed graph: the bar went under the larger graph, while its zoom and Reset view act on the 3D box; the restart's
+line icon inside an activity (6.1's balancing bench) showed as a black shape, as the page's copy of ui.css leaves out
+an activity's parts; 11.2's step-through left its "Step" label alone above the stage (the only such label on the 65
+pages). The gate missed the last two; the next round adds a rule and a negative test for each.
+
+**Pictures** (`review/polish/`): one per family, before | after at 1366 x 657: `controls-family-playback-5-2-amutogram.png`,
+`controls-family-step-through-6-5-lrbars.png`, `controls-family-choices-actions-10-4-diagram.png`,
+`controls-family-actions-only-1-5-massplot.png` (3D view and view controls follow with the fixes above); light | dark,
+one model per unit: `controls-theme-*.png` (9 units; 7.1 and 11.2 follow with their fixes).
+
+**Not verified.** Real tablets, Safari and Firefox. The 48 px size on a touch screen (the CSS has it; no touch device
+was emulated). The gates ran at 1366 x 657 and 1024 x 768; the controls scan also at 768 x 1024; 1180 x 820,
+1920 x 950 and 2560 x 1300 were not measured in this round.

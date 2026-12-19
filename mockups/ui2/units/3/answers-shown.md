@@ -15,7 +15,8 @@ is still on screen (`leaks.js --gate`, run by `build.sh`).
 
 Classes: **read off** the task sends the student to the model on purpose; **give-away** the model shows the value the
 task asks the student to work out; **coincidence** the same digits, a different quantity. Closed: **guard** the
-readout (and any canvas label) shows "Solve the mission first" in place of the number until that task is solved;
+readout (and any canvas label) shows a note in place of the number until that task is solved, naming the task
+("Solve Launch day, task 3 first") where that fits on one line, else "Solve the mission first" with the name as its tooltip;
 **preset** the model opens on another of its own presets; **residual** left as it is, reason given.
 
 | Lesson | Models driven | Numbers shown | Number answers | Matched |

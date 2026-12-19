@@ -39,7 +39,7 @@ window.__txt=(e,drop)=>{if(!e)return '';if(window.UI2GUARD&&UI2GUARD.refresh)UI2
      them: each at the comment that marks its place (ui2:N, the part data-ui2from=N) */
   const tw=document.createTreeWalker(c,NodeFilter.SHOW_COMMENT),ms=[];while(tw.nextNode())if(/^ui2:\\d+$/.test(tw.currentNode.data))ms.push(tw.currentNode);
   ms.forEach(m=>{const x=c.querySelector('[data-ui2from="'+m.data.slice(4)+'"]');if(x)m.replaceWith(x)});
-  (drop||[]).concat(['.ui2held']).forEach(s=>c.querySelectorAll(s).forEach(x=>x.remove()));return __norm(c.textContent)};
+  (drop||[]).concat(['.ui2held','.ui2stand']).forEach(s=>c.querySelectorAll(s).forEach(x=>x.remove()));return __norm(c.textContent)};
 window.__set=(inp,v)=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))};
 window.__wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* an activity's text: without the parts the new page moves on purpose (window.UI2MOVED of the unit's driver data, keyed by
@@ -394,7 +394,10 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
     + ` | reads that did not settle: published ${out.unsettled[0]}, new ${out.unsettled[1]}`
     + (out.moved && out.moved.length ? ` | read on their own, moved on purpose (driver data): ${out.moved.join(', ')}` : '')
     + (knownSeen.length ? ` | script errors listed in known-errors.json: published ${out.knownErrors.old}, new ${out.knownErrors.new}` : ''));
-  out.diffs.slice(0, 30).forEach(d => console.log(`  - ${d.where}\n      old: ${JSON.stringify(d.old).slice(0, 260)}\n      new: ${JSON.stringify(d.new).slice(0, 260)}`));
+  /* each difference shown from a little before the first character where the two differ */
+  const near = (a, b) => { a = JSON.stringify(a); b = JSON.stringify(b); let k = 0; while (k < a.length && a[k] === b[k]) k++; const s = Math.max(0, k - 80);
+    return [a, b].map(x => (s ? '…' : '') + x.slice(s, s + 260)); };
+  out.diffs.slice(0, 30).forEach(d => { const [o, n] = near(d.old, d.new); console.log(`  - ${d.where}\n      old: ${o}\n      new: ${n}`); });
   errs.slice(0, 10).forEach(e => console.log('  ! ' + e));
   if (outFile) fs.writeFileSync(outFile, JSON.stringify(out, null, 1));
   process.exit(out.diffs.length || errs.length ? 1 : 0);

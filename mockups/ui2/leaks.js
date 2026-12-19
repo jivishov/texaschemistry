@@ -73,15 +73,29 @@ async function scan(b, file, off) {
       d.scrollIntoView({ block: 'center', behavior: 'instant' }); await wait(250);
       const name = d.dataset.sim, seen = new Map(), note = (how) => grab(d).forEach(([v, s, at]) => { const k = v + '|' + s + '|' + at; if (!seen.has(k)) seen.set(k, [v, s, how, at]); });
       note('as it opens');
-      for (const bt of $$('.seg button, .ctl .btn, .ctl button', d)) { if (!bt.isConnected || bt.disabled) continue; bt.click(); await wait(30); note('after ' + bt.textContent.trim().slice(0, 30)); }
-      for (const s of $$('select', d)) for (const o of [...s.options]) { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); await wait(30); note('with ' + o.textContent.trim().slice(0, 30)); }
+      /* the model's own order and rows, as its code laid them out: a part the layout moved (adapter.js part 3, a bar under
+         the stage, a row above it) is taken at the mark it left (<!--ui2:N-->), so what the scan reaches does not depend
+         on the layout */
+      /* read again before each list, as a model can draw its controls again after a press */
+      const model = () => { const marks = new Map(); { const tw = document.createTreeWalker(d, NodeFilter.SHOW_COMMENT); while (tw.nextNode()) { const c = tw.currentNode; if (/^ui2:\d+$/.test(c.data)) marks.set(c.data.slice(4), c); } }
+        const up = e => e.dataset && e.dataset.ui2from && marks.has(e.dataset.ui2from) ? marks.get(e.dataset.ui2from).parentElement : e.parentElement;
+        const within = (e, sel) => { for (let x = up(e); x; x = up(x)) if (x.matches(sel)) return true; return false; };
+        const mo = []; { const go = n => { for (const c of n.childNodes) { if (c.nodeType === 8 && marks.get(c.data.slice(4)) === c) { const x = d.querySelector('[data-ui2from="' + c.data.slice(4) + '"]'); if (x) { mo.push(x); go(x); } }
+          else if (c.nodeType === 1 && !(c.dataset && c.dataset.ui2from && marks.has(c.dataset.ui2from))) { mo.push(c); go(c); } } }; go(d); }
+        const at = new Map(mo.map((e, i) => [e, i]));
+        return { within, list: (sel, keep) => $$(sel, d).filter(keep || (() => true)).sort((x, y) => at.get(x) - at.get(y)) }; };
+      const rowBtn = (M, e) => e.tagName === 'BUTTON' ? M.within(e, '.seg, .ctl') : M.within(e, '.ctl');
+      { const M = model(); var rowList = M.list('button, .btn', e => rowBtn(M, e)); }
+      for (const bt of rowList) { if (!bt.isConnected || bt.disabled) continue; bt.click(); await wait(30); note('after ' + bt.textContent.trim().slice(0, 30)); }
+      for (const s of model().list('select')) for (const o of [...s.options]) { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); await wait(30); note('with ' + o.textContent.trim().slice(0, 30)); }
       const set = (r, v) => { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); };
-      for (const r of $$('input[type=range]', d)) { const lo = +r.min, hi = +r.max, st = +r.step || (hi - lo) / 100;
+      for (const r of model().list('input[type=range]')) { const lo = +r.min, hi = +r.max, st = +r.step || (hi - lo) / 100;
         const vals = [lo, hi, (lo + hi) / 2, lo + (hi - lo) / 4, lo + 3 * (hi - lo) / 4, lo + st, hi - st];
         for (const v of vals) { set(r, v); await wait(30); note('slider at ' + r.value); } }
-      for (const bt of $$('button', d)) { if (!bt.isConnected || bt.disabled || bt.closest('.ctl, .seg')) continue; bt.click(); await wait(30); note('after ' + bt.textContent.trim().slice(0, 30)); }
+      { const M = model(); var other = M.list('button', e => !M.within(e, '.ctl, .seg')); }
+      for (const bt of other) { if (!bt.isConnected || bt.disabled) continue; bt.click(); await wait(30); note('after ' + bt.textContent.trim().slice(0, 30)); }
       /* the missions' givens dialed in, one slider at a time */
-      for (const r of $$('input[type=range]', d)) { if (!r.isConnected || r.disabled) continue; const lo = +r.min, hi = +r.max, done = new Set();
+      for (const r of model().list('input[type=range]')) { if (!r.isConnected || r.disabled) continue; const lo = +r.min, hi = +r.max, done = new Set();
         for (const g of [...givens].sort((a, b) => a - b)) { if (g < lo || g > hi) continue; set(r, g); if (done.has(r.value)) continue; done.add(r.value); await wait(30); note('slider set to ' + r.value); } }
       shown.push({ sim: name, values: [...seen.values()] }); }
     return { shown, tasks, lesson: LIVE.id };
