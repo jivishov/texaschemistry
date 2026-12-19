@@ -17,6 +17,10 @@ page that markup sits inside <div class="acthost">. Two things keep the two desi
                        specificity, so the order of the new page's own rules is unchanged. Rules on bare elements (h2, p,
                        button) still apply everywhere.
 
+  mfence(css, keep)    the same for models: every rule of the lesson UI whose subject is not a kit model component it
+                       restyles on purpose (keep) gets :where(:not([data-sim], [data-sim] *)), so a model's own .box or
+                       .task keeps its published look (convert.py MODEL_KEEP).
+
   drop(css, other, only)  the rules of css that other holds too, word for word (the component kit the readings share), of
                        the components kit.css and ui.css restyle (only): models, switches, readouts, messages, terms
 
@@ -163,6 +167,47 @@ def fence(css, host='.acthost'):
                 out.append(f'{pre}{{{body}}}')
             continue
         out.append(','.join(_fence_sel(s, host) for s in _split(pre)) + '{' + body.strip() + '}')
+    return '\n'.join(out)
+
+
+_NAMES = re.compile(r'[.#]([\w-]+)')
+
+
+def _mfence_sel(s, keep, host):
+    # a model's own markup may carry a class name the lesson UI uses for its own parts (.box, .task, .eq, .back). A rule whose
+    # subject is not a kit model component the lesson UI restyles on purpose (keep) gets :where(:not([data-sim], [data-sim] *)) on
+    # its subject; a subject with no class or id (".honors p") counts as the nearest compound on its left that names one. A
+    # kept subject keeps every rule, and then a compound on its left that is not kept gets the guard (".ans .btn")
+    parts = re.split(r'(\s*[>+~]\s*|\s+)(?![^(]*\))', s)
+    named = [i for i in range(0, len(parts), 2) if _NAMES.search(re.sub(r'\([^)]*\)', '', parts[i]))]
+    if not named:
+        return s
+    kept = lambda i: any(n in keep for n in _NAMES.findall(re.sub(r'\([^)]*\)', '', parts[i])))
+    guard = f':where(:not({host}, {host} *))'
+
+    def put(i):
+        m = _PSEUDO_EL.search(parts[i])
+        parts[i] = parts[i][:m.start()] + guard + m.group(1) if m else parts[i] + guard
+    if not kept(named[-1]):
+        put(len(parts) - 1)
+    else:
+        for i in named:
+            if not kept(i):
+                put(i)
+    return ''.join(parts)
+
+
+def mfence(css, keep, host='[data-sim]'):
+    """fence(css) for models: the lesson UI's own class rules do not reach an element inside a model, except the kit model
+    components it restyles on purpose (keep: class names)."""
+    out = []
+    for pre, body in _blocks(_COMMENT.sub('', css)):
+        if body is None or (pre.startswith('@') and not re.match(r'@(media|supports|layer|container)\b', pre)):
+            out.append(pre if body is None else f'{pre}{{{body}}}')
+        elif pre.startswith('@'):
+            out.append(f'{pre}{{{mfence(body, keep, host)}}}')
+        else:
+            out.append(','.join(_mfence_sel(x, keep, host) for x in _split(pre)) + '{' + body.strip() + '}')
     return '\n'.join(out)
 
 

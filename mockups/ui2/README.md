@@ -93,6 +93,11 @@ against the elements of each model (first view and after each press) and of each
 fails when it shows that rule's content. A model whose class name is also a component's (`.pc`, `.path`, `.sw`) would
 otherwise take its drawing: the worked example's path-card arrow showed in every element tile of 3.1 to 3.4 and 4.1 until
 the path card's rules were scoped to `.pathrow`. `UICSS=FILE` checks a page against the `ui.css` it was built with.
+No element inside a model or an activity may match any other `ui.css` rule either (`match`), but those whose subject is
+a kit model component restyled on purpose (`MODEL_KEEP`, read from `convert.py`), and then none of the rule's other
+classes may be matched inside the model. The page's own rules are used (fenced as built): a page rule is `ui.css`'s when
+its selector with the fences taken off and its declarations are the same. `:hover`, `:focus` and `:active` are dropped, so
+a rule that would match on a touch counts. Same states as `collide`.
 
 An activity must draw, its model controls respond and a stray answer in each answer box get a message; then it is worked
 to its end as a student would, and must report all of its total done and mark its mission done:
@@ -243,7 +248,7 @@ a student does (with the unit's `drive.js`, as `check.js` loads it) and checks t
 | `prep.py` | Scratch copy of the kit with the unit in it: a staged unit's source, or a published unit imported from its pages (byte-identical roundtrip as gate) |
 | `units/<N>/unit.json` | Where the unit's source is (`src`, `archive`, or `published`), the name of its slip module (`U2.U9`, `U2.thermo`, `U2.nuc`, `U2.gas`, `U2.soln`, or none), `legacy` (Units 1 to 8), kit modules it adds, each lesson's slide deck, each tile's symbol, picture subject and photo, the blueprint and files to `copy` |
 | `live_tiles.py` | Takes a unit's tiles from its live unit page: each picture unchanged, symbol, lines, title, question, and the slide decks the live page links |
-| `cssscope.py` | Scopes an activity's stylesheets to its host (the published page's docked frame, `.docked`, is the host), and fences the lesson UI's own rules out of it |
+| `cssscope.py` | Scopes an activity's stylesheets to its host (the published page's docked frame, `.docked`, is the host), and fences the lesson UI's own rules out of it, and out of every model but for the kit model components it restyles on purpose (`mfence`, `convert.py` `MODEL_KEEP`) |
 | `act.css` | The activity host's look, and the case file page's steps |
 | `case.html` | The case file page's frame: no reading, the case file's three parts as steps |
 | `compare.js` | Feedback comparison, published page against new page |
@@ -390,6 +395,14 @@ class rules are fenced out of it (`cssscope.py`); `act.css` gives its controls t
 kit components the readings share, those the new page restyles (models, switches, readouts, messages, terms) take the new
 look inside an activity too; the others (checks, check sets, timeline cards, mass tables, the model builder) keep their
 published rules there.
+
+A model's own markup can carry a class name the lesson UI uses for its own parts (`.box`, `.task`, `.eq`, `.back`). The
+lesson UI's class rules are fenced out of every model as well (`cssscope.mfence`): a rule gets `:where(:not([data-sim],
+[data-sim] *))` on its subject unless the subject is one of the kit model components the lesson UI restyles on purpose
+(`convert.py` `MODEL_KEEP`: the model, its controls row and groups, switches, buttons, readouts, messages, notes, terms,
+icons, monospace text); a subject with no class or id (`.honors p`) counts as the nearest compound on its left that names
+one, and a kept subject's other non-kept compounds get the guard (`.ans .btn`). Rules on bare elements (`p`, `button`)
+are the page's base styles and still apply everywhere.
 
 The host adds, without touching the activity's code or text (only classes, attributes and generated text):
 
