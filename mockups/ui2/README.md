@@ -145,6 +145,10 @@ content, or the whole space under the top bar when the content is taller, must b
 scroll positions from the end of the task column at the window's bottom edge to the last task just under the top bar;
 the best counts, and the first is reported too. Run at 1366 x 657 and 1024 x 768 on every page. Exit 1 on a failure.
 
+A table hunt (3.1's navigator, `.ptx.hunt`) is tried too on a new page: an element is clicked so the message shows, and
+the table's last row is put at the window's bottom edge; the clue and the message must then be fully on screen under the
+top bar and cover no table cell ("nav hunt" in its line).
+
 ## Saved work
 
     node mockups/ui2/carry.js 7 5 WORK/site/unit7 mockups/unit7

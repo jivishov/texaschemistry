@@ -17,7 +17,9 @@
    side in a grid both columns stretch to the taller one); a column that scrolls in its own frame counts its frame. The
    space under the top bar is the window's height less the sticky bars above the activity (the new page's top bar; on the
    published page its bar and the mission header docked under it) and 24 px. An activity whose two columns are not side
-   by side (a briefing, a recommendation, a list) is reported and not measured. Exit 1 if any activity fails. */
+   by side (a briefing, a recommendation, a list) is reported and not measured. Exit 1 if any activity fails.
+   A table hunt (3.1's navigator) is also tried on the new page: with its feedback showing and the table's last row at the
+   window's bottom edge, its clue and its feedback must be on screen and cover no cell of the table (HUNT below). */
 const { chromium } = require('playwright');
 const path = require('path');
 const [file, W = '1366', H = '657', mode, newFile] = process.argv.slice(2);
@@ -61,6 +63,28 @@ const MEASURE = `(async ([host, model, list, bars]) => {
   return { vis: R(best.vis), content: R(best.content), need: R(best.need), ok: best.vis + 0.5 >= best.need, frame: best.own, atEnd: R(first.vis), endOnScreen: first.lastOn };
 })`;
 
+/* A table hunt (3.1's navigator: a clickable table, .ptgrid, with its clue, .ptask, and its feedback, .say): an element is
+   clicked so the feedback shows, and the page is scrolled so that the table's last row is just above the window's bottom
+   edge. The clue and the feedback must then be fully on screen under the top bars, and neither may cover a cell of the table. */
+const HUNT = `(async ([host, bars]) => {
+  const h = document.querySelector(host), g = h && h.querySelector('.ptx.hunt .ptgrid'); if (!g) return null;
+  const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60))));
+  const cells = [...g.querySelectorAll('.pc')].filter(x => x.offsetParent); if (!cells.length) return null;
+  cells[0].click(); await frame();
+  const clue = h.querySelector('.ptask'), say = [...h.querySelectorAll('.say')].find(x => x.offsetParent);
+  const bar = () => Math.max(0, ...bars.split(',').map(s => [...document.querySelectorAll(s)].filter(x => x.offsetParent && /sticky|fixed/.test(getComputedStyle(x).position))
+    .map(x => x.getBoundingClientRect().bottom)).flat());
+  const bottom = () => Math.max(...cells.map(x => x.getBoundingClientRect().bottom));
+  for (let i = 0; i < 3; i++) { window.scrollTo({ top: Math.max(0, scrollY + bottom() - innerHeight + 4), behavior: 'instant' }); await frame(); }
+  const top = bar(), on = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.top >= top - 1 && r.bottom <= innerHeight + 1; };
+  const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const covers = e => e ? cells.filter(c => hit(e.getBoundingClientRect(), c.getBoundingClientRect())).length : 0;
+  const rows = [...new Set(cells.map(c => Math.round(c.getBoundingClientRect().top)))], seen = rows.filter(y => y >= top - 1).length;
+  const t = (say && say.textContent.trim()) || '';
+  return { clue: on(clue), say: on(say), text: t.slice(0, 50), covered: covers(clue) + covers(say), rows: rows.length, seen,
+    ok: on(clue) && on(say) && !!t && !covers(clue) && !covers(say) };
+})`;
+
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await b.newContext({ viewport: { width: +W, height: +H } });
@@ -82,10 +106,14 @@ const MEASURE = `(async ([host, model, list, bars]) => {
       : ['#mCases .acthost', cols ? cols.model : ':scope>.case>.ev', cols ? cols.list : ':scope>.case>.tasks', 'header.bar']);
     res.push([k, r]);
     await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    if (!OLD) { const t = await p.evaluate(eval(HUNT), ['#mCases .acthost', 'header.bar']);
+      if (t) res.push([k + ' hunt', { ...t, hunt: 1 }]);
+      await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); }
   }
   await b.close();
   const fails = res.filter(([, r]) => !r.na && !r.ok);
   console.log(`${path.basename(file)}${OLD ? ' (published)' : ''} at ${W}x${H}: ` + (res.map(([k, r]) => r.na ? `${k} n/a (${r.na})`
+    : r.hunt ? `${k}: with the table's last row at the bottom edge, clue ${r.clue ? 'on screen' : 'OFF screen'}, feedback ${r.say ? 'on screen' : 'OFF screen'}${r.text ? '' : ' (none shown)'}, ${r.covered} table cells covered, ${r.seen} of ${r.rows} rows on screen${r.ok ? '' : ' FAIL'}`
     : `${k} ${r.vis} of ${r.content} px visible, need ${r.need} (at the end ${r.atEnd})${r.frame ? ', own frame' : ''}${r.endOnScreen ? '' : ', last task not on screen'}${r.ok ? '' : ' FAIL'}`).join('; ') || 'no activity'));
   process.exit(fails.length ? 1 : 0);
 })().catch(e => { console.error('FAILED', e.message.slice(0, 600)); process.exit(1); });

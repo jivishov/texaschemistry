@@ -814,15 +814,23 @@ table.mend td.gap{background:var(--warm-soft);color:var(--warm);font-weight:700;
 /* Choices narrower than 40 px, set so by the lesson's own rules in em: 3.2's element picker (Si, P, S were 37.7 px wide) and
    3.4's prediction card (its group numbers 1, 2, 7 and 8 were 34.8 px). Now at least 44 px, as the lesson UI's other choices */
 .atm .ctl .pick .seg button,.sim.pcard .prow .seg button{min-width:44px}
-/* 3.1's table navigator, brief above the table (up to 1500 px): the navigator keeps a box for its message under the brief,
-   3.5 lines tall while empty, so the table does not move when a message appears (its own rule). Under the brief it was an
-   empty band about 100 px tall above the table; the box now sits beside the brief, the same size, so nothing moves and
-   no band is left. One column again on a narrow screen. */
-@media (min-width:641px) and (max-width:1500px){
-  .acthost article.case:has(>.tasks .ptx.hunt)>.ev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start}
-  .acthost article.case:has(>.tasks .ptx.hunt)>.ev>:not(#nside){grid-column:1}
-  .acthost article.case:has(>.tasks .ptx.hunt)>.ev>#nside{grid-column:2;grid-row:1/span 3;align-self:center}
-  .acthost article.case:has(>.tasks .ptx.hunt)>.ev>#nside>.say{margin:0}}
+/* 3.1's table navigator: its clue (.ptask) and its feedback make one strip right above the table, clue on the left,
+   feedback on the right, so both stay on screen with the table's last row at every screen size. units/3/unit.js moves the
+   feedback box (#nside) from the brief to just after the clue; on a screen under 901 px the activity writes its feedback
+   under the table instead (its own rule), and the grid places it in the same spot. The feedback box keeps its own height,
+   so the table does not move when a message appears. A long clue wraps beside its count ("2 of 10"), not under it. One
+   column on a narrow screen. */
+.acthost #nth.ptx.hunt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ctl ctl" "clue say" "grid grid" "leg leg";column-gap:24px;align-items:start}
+.acthost #nth.ptx.hunt>*{grid-column:1/-1}
+.acthost #nth.ptx.hunt>.ctl{grid-area:ctl}
+.acthost #nth.ptx.hunt>.ptask{grid-area:clue;flex-wrap:nowrap;align-items:baseline}
+.acthost #nth.ptx.hunt>.ptask>.mono{flex:none;white-space:nowrap}
+.acthost #nth.ptx.hunt>#nside,.acthost #nth.ptx.hunt>.say{grid-area:say}
+.acthost #nth.ptx.hunt>.ptgrid{grid-area:grid}
+.acthost #nth.ptx.hunt>.ptleg{grid-area:leg}
+.acthost #nth.ptx.hunt>#nside:empty{display:none}
+.acthost #nth.ptx.hunt>#nside>.say,.acthost #nth.ptx.hunt>.say{margin:0}
+@media (max-width:640px){.acthost #nth.ptx.hunt{grid-template-columns:minmax(0,1fr);grid-template-areas:"ctl" "clue" "say" "grid" "leg"}}
 
 @media (prefers-color-scheme:dark){}
 .acthost *{box-sizing:border-box}
@@ -2307,6 +2315,23 @@ nav:{title:'Table navigator',sub:'Find it on the modern table',intro:'Ten clues 
   el.querySelector('#nnext').onclick=()=>api.next();
   api.done(solved.size)}}
 };
+})();
+
+/* Unit 3 in the new lesson UI. Loaded after the lesson's simulations, before the page's own code (app.js).
+   3.1's table navigator (Missions, "Ten elements to find"): the activity keeps a box for its feedback (#nside) in its
+   brief and, on a screen 901 px wide or more, writes the feedback there; on a narrower screen it writes it under the table.
+   With the brief above the table (up to 1500 px), the feedback was off screen while the table's last row was on screen
+   (1366 x 657, 768 x 1024). Here the box is moved, once the activity is drawn, to just after the clue (.ptask) inside the
+   navigator (#nth), and units/3/unit.css lays clue and feedback out as one strip right above the table at every screen
+   size. The activity's own code and text are unchanged: it still writes its feedback into the same box, or under the
+   table where it puts it on a narrow screen, and the strip takes it there too. A page without the navigator is not touched. */
+(function () {
+  const move = () => { const side = document.getElementById('nside'), nth = document.getElementById('nth');
+    if (!side || !nth || side.parentElement === nth || !side.closest('.acthost')) return;
+    const clue = nth.querySelector(':scope > .ptask'); if (clue) clue.after(side); else nth.prepend(side); };
+  const start = () => { const host = document.getElementById('mCases'); if (!host || typeof MutationObserver === 'undefined') return;
+    move(); new MutationObserver(move).observe(host, { childList: true, subtree: true }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
 </script>

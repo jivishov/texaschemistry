@@ -30,7 +30,7 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 | # | Open choice | Where it stands |
 |---|---|---|
 | D8 | Unit 2 | On hold. Both conditions (Unit 1 fixed, comparison tool fixed) are met; it starts only on the teacher's word, relayed by the parent session. |
-| O1 | 3.1's table navigator at 1366 x 657 | Its brief sits above the table up to 1500 px wide (C4), so the element tiles are 40 px tall. With the table's last row on screen, the clue is visible and the navigator's message is not (it is at 1024 x 768, 1180 x 820 and 1366 x 900). The other way is the published side-by-side layout, which keeps the message in view with tiles about 21 x 23 px. A sticky brief was tried and hides the clue. (Items A and C below.) |
+| O1 | 3.1's table navigator at 1366 x 657 | Resolved in the polish round (item 2 below): the clue and the message are one strip right above the table, at every screen size. |
 | O2 | Model parts on the model's left edge | 81 models on 33 pages of Units 1 and 3 to 8 (66 different) have a part the new model frame does not inset; fixed only for 1.4's legend. A general fix is one rule per part kind and a review of each model (item D below). |
 
 ## A1. Baseline
@@ -999,3 +999,32 @@ to `leaks-unit11.png` (each guard masked, then solved, 1366 x 657) and `review/p
 Not verified: real tablets, Safari, Firefox. The hold's release after the revealed step: in the flow the later step
 cannot be solved before the earlier one is passed, so a held sentence is never seen released; it is tested only as held.
 A screen reader on 11.2's decay series (it still says Z).
+
+## Polish round, item 2: 3.1's navigator, clue and message in one strip (O1)
+
+With the table's last row on screen, the navigator's message was off screen at 1366 x 657 (under the top bar, in the
+brief above the table) and at 768 x 1024 (below the window, under the table); the clue was on screen. Now the clue and
+the message are one strip right above the table, clue on the left, message on the right, at every screen size
+(`units/3/unit.css`). The activity writes its message into a box in its brief (901 px wide or more) or under the table
+(narrower): `units/3/unit.js` (new) moves that box, once the activity is drawn, to just after the clue inside the
+navigator, and the strip's grid puts the message in the same place either way. The activity's code and text are
+unchanged; the message box keeps its own height, so the table does not move when a message appears. A long clue wraps
+beside its count ("2 of 10"), not under it. The stacked layout and the 40 px tiles stay; the band beside the brief (item C)
+is gone with the box. `inview.js` now also tries a table hunt on every new page: a wrong element clicked, the table's
+last row at the window's bottom edge; the clue and the message must be fully on screen under the top bar and cover no
+table cell. On the pages before this change it fails at 1366 x 657 and 768 x 1024 and passes at 1024 x 768.
+
+Measured with the table's last row at the bottom edge, after a wrong click: clue and message on screen, 0 cells covered,
+9 of 9 table rows on screen, at 768 x 1024, 1024 x 768, 1180 x 820, 1366 x 657, 1920 x 950 and 2560 x 1300 (before:
+message off screen at 1366 x 657 and 768 x 1024).
+
+**Checks.** Every unit rebuilt: audit 0 MISSING, frames pass, leak gate 0 failures on all ten; after the rebuild only
+Unit 3's pages differ (3.1 to 3.4, the case file and the unit page carry `unit.css`, and every Unit 3 lesson and the case
+file carry `unit.js`; on pages without the navigator it does nothing). `check.js` and `inview.js` on all 59 pages at
+1366 x 657 and 1024 x 768: 118 of 118 pass. `compare.js` on Unit 3: 3.2, 3.3, 3.4 and the case file 0 differences; 3.1
+14 differences, each the navigator's message read at its new place in the text, the same words (checked: the new text is
+the old text with that one sentence moved, in all 14). Pictures: `review/polish/nav-before-1366x657.png`,
+`nav-after-1366x657.png`, `nav-before-1024x768.png`, `nav-after-1024x768.png`, `nav-after-768x1024-solved.png` and
+`nav-after-1366x657-dark-solved.png`.
+
+Not verified: real tablets, Safari, Firefox; a phone width (under 641 px the strip is one column, not measured).
