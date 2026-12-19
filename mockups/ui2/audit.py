@@ -141,9 +141,13 @@ def code_check(unit, no, src, D, raw_page, R):
         return
     mods = dict(re.findall(r"'([\w-]+)':\s*\('js',\s*'([^']+)'", (KIT / 'kit.py').read_text(encoding='utf8')))
     R0 = json.loads((src / 'lessons' / f'{unit}{no}' / 'lesson.json').read_text(encoding='utf8'))
-    acts = [k for k in D['MISSIONS']['order'] if D['MISSIONS'][k].get('mount')]
+    acts = [k for k in D['MISSIONS']['order'] if D['MISSIONS'][k].get('mount') or D['MISSIONS'][k].get('build')]
     skip = re.compile(r'^(unit:glossary-\d+\.js|setup\.js|reader|missions)$' if acts else r'^(unit:glossary-\d+\.js|items\.js|setup\.js|missions\.js|reader|missions)$')
     parts = [x for x in (R0['missions'] if acts else R0['reading'])['js'] if not skip.match(x)]
+    # a unit whose readings draw their figures with the lesson's setup code ("setup" in its unit.json: Unit 2) has it too
+    cfg = json.loads((Path(__file__).parent / 'units' / unit / 'unit.json').read_text(encoding='utf8'))
+    if cfg.get('setup') and 'setup.js' in R0['reading']['js']:
+        parts.append('setup.js')
     R['code'], R['hashes'] = 0, {}
     for x in parts:
         f = KIT / 'modules' / mods[x] if x in mods else src / x[5:] if x.startswith('unit:') else src / 'lessons' / f'{unit}{no}' / x
@@ -165,9 +169,11 @@ def missions_check(M, L, R, bad):
         for x in ('title', 'sub', 'intro', 'pickLabel', 'pickTeks', 'pickQ', 'pickNo', 'picks'):
             if x in M[k] and json.dumps(M[k][x], sort_keys=True) != json.dumps(pt.get(x), sort_keys=True):
                 bad(f'missions {k}: the tab\'s {x} differs')
-        if M[k].get('mount'):       # an activity: its data and its code are compared by activity()
+        if M[k].get('mount') or M[k].get('build'):       # an activity (2.1's model builder too): its data is in its code
             if not pt.get('act'):
                 bad(f'missions {k}: the activity is not on the page')
+            elif M[k].get('build') and pt.get('total') != len(M[k]['targets']):
+                bad(f'missions {k}: {len(M[k]["targets"])} models to build in the source, {pt.get("total")} on the page')
             continue
         cases = pt['cases']
         if [c['id'] for c in M[k]['cases']] != [c['id'] for c in cases]:
@@ -177,7 +183,9 @@ def missions_check(M, L, R, bad):
             R['keys'] += 1
             if [[text_of(o[0]) if isinstance(o, list) else o] for o in c['opts']] != [[text_of(o[0]) if isinstance(o, list) else o] for o in pc['opts']] or json.dumps(c['opts'], sort_keys=True) != json.dumps(pc['opts'], sort_keys=True):
                 bad(f'{who}: the Decide options differ')
-            if json.dumps(c.get('pick'), sort_keys=True) != json.dumps(pc.get('pick'), sort_keys=True):
+            # 2.1 names the model in short (model, modelWhy), read by the kit's controller as {ans, why}
+            pk = c.get('pick') or ({'ans': c['model'], 'why': c.get('modelWhy')} if c.get('model') else None)
+            if json.dumps(pk, sort_keys=True) != json.dumps(pc.get('pick'), sort_keys=True):
                 bad(f'{who}: the pick differs')
             ns = [] if not c.get('num') else c['num'] if isinstance(c['num'], list) else [c['num']]     # one number task or a list
             if len(ns) != len(pc['nums']):
@@ -301,7 +309,7 @@ def audit(unit, no, src, D, page_path, show):
     code_check(unit, no, src, D, raw_page, R)
     # an activity's data is made by its own code (the lesson's missions data, checked word for word above), so its text is
     # covered by that code; its title, subtitle and brief are shown by the page and compared here
-    acts = [k for k in M['order'] if M[k].get('mount')]
+    acts = [k for k in M['order'] if M[k].get('mount') or M[k].get('build')]
     R['acts'] = len(acts)
     data = [('missions ' + k, [text_of(s)]) for k in M['order'] for s in strings({x: M[k][x] for x in ('title', 'sub', 'intro')} if k in acts else M[k])]
     items = {i['id']: i for i in D['ITEMS']}
@@ -318,6 +326,22 @@ def audit(unit, no, src, D, page_path, show):
     check_text('data', data, hay, R)
 
     missions_check(M, L, R, bad)
+    # the set a "name the idea" task offers when its case has no options of its own: the tab's, else the lesson's
+    # (window.PICKS, or 2.1's models with the icons the kit's controller draws for them, MPICKS)
+    for k in M['order']:
+        pt = L['missions']['tabs'].get(k) or {}
+        if any(c['pick'] and not c['pick'].get('opts') for c in pt.get('cases', [])):
+            want = M[k].get('picks') or D.get('PICKS') or D.get('MPICKS')
+            if json.dumps(want, sort_keys=True) != json.dumps(pt.get('picks'), sort_keys=True):
+                bad(f'missions {k}: the set of choices for naming the idea differs')
+    # the review's vocabulary: the published reading lists every term it uses (its own code: each term button's word, sorted,
+    # without repeats). The new page lists the same words, less a term with no glossary entry (above). A list read from the
+    # first of the book's pages only (the dump before Unit 2) fails here
+    if soup.select_one('#vocab') is not None:
+        used = sorted({b['data-t'] for b in soup.select('button.term') if b.get('data-t')})
+        if [t for t in used if t in D['GLOSS']] != L.get('vocab'):
+            gone = [t for t in used if t in D['GLOSS'] and t not in (L.get('vocab') or [])]
+            bad(f'vocabulary: {len(L.get("vocab") or [])} words listed, the published reading uses {len(used)}' + (f'; not listed: {", ".join(gone[:8])}' if gone else ''))
 
     print(f'lesson {unit}.{no}: {R["blocks"]} text blocks, {len(R["moved"])} moved, {len(R["missing"])} MISSING; '
           f'{R["numbers"]} answer sets and {R["keys"]} mission keys compared' + (f'; {R["drawings"]} drawings as written' if R.get('drawings') else '')

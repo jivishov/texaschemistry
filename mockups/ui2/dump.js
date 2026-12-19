@@ -14,8 +14,11 @@ function missions(slip) {
   const M = window.MISSIONS, j = v => JSON.parse(JSON.stringify(v)), out = j(M);
   if (!M.order) { out.order = ['court', 'build', 'work'].filter(k => M[k]); out.orderDefault = true; }   /* 2.1: the controller's own default order */
   for (const k of out.order) { if (typeof M[k].mount === 'function') out[k].mount = true; if (M[k].targets) out[k].build = true; }
-  /* the lesson's own set for the "name the idea" task (window.PICKS), and 2.1's five atomic models (window.MODELS) */
-  return { MISSIONS: out, SLIP: slip && U2[slip] && U2[slip].SLIP ? j(U2[slip].SLIP) : {}, PICKS: window.PICKS ? j(window.PICKS) : null, MODELS: window.MODELS ? j(window.MODELS) : null };
+  /* the lesson's own set for the "name the idea" task (window.PICKS), and 2.1's five atomic models (window.MODELS); a
+     lesson with models and no set (2.1) also gets the set the kit's controller makes of them, icons drawn (picksFor) */
+  const r = { MISSIONS: out, SLIP: slip && U2[slip] && U2[slip].SLIP ? j(U2[slip].SLIP) : {}, PICKS: window.PICKS ? j(window.PICKS) : null, MODELS: window.MODELS ? j(window.MODELS) : null };
+  if (!window.PICKS && window.MODELS) r.MPICKS = window.MODELS.map(([k, n]) => { const t = U2.TARGETS && U2.TARGETS[k]; return [k, n, t ? U2.modelSVG({ pos: t.pos, e: t.e, m: t.m }, 'pk' + k) : '']; });
+  return r;
 }
 const count = M => M.order.map(t => M[t].mount ? 'activity' : M[t].build ? 'builder' : (M[t].cases || []).length).join('+');
 (async () => {
@@ -31,8 +34,12 @@ const count = M => M.order.map(t => M[t].mount ? 'activity' : M[t].build ? 'buil
     if (p.errs.length) console.log(`  missions-${unit}-${L}.html: script errors on the published page: ${p.errs.join(' | ')}`);
     await p.close();
     p = await open(`reading-${unit}-${L}.html`);
+    /* the vocabulary list: the published book splits a long list over its pages, and the part on the next page is a copy
+       of the list without its id (the book keeps the list as its _root). Every part is read, in order; before, only the
+       first was (at 1366 x 900: 2 of 22 words in 1.2, 2 of 21 in 2.5) */
     const r = await p.evaluate(() => { const j = v => JSON.parse(JSON.stringify(v === undefined ? null : v));
-      return { LESSON: j(window.LESSON), OBJ: j(window.OBJ), ITEMS: j(window.ITEMS), GLOSS: j(window.GLOSS), vocab: [...document.querySelectorAll('#vocab .term')].map(t => t.dataset.t) }; });
+      const V = document.getElementById('vocab'), parts = V ? [...document.querySelectorAll('.vocab, #vocab')].filter(l => l === V || l._root === V) : [];
+      return { LESSON: j(window.LESSON), OBJ: j(window.OBJ), ITEMS: j(window.ITEMS), GLOSS: j(window.GLOSS), vocab: parts.flatMap(l => [...l.querySelectorAll('.term')].map(t => t.dataset.t)) }; });
     if (p.errs.length) console.log(`  reading-${unit}-${L}.html: script errors on the published page: ${p.errs.join(' | ')}`);
     await p.close();
     all[L] = { ...m, ...r };

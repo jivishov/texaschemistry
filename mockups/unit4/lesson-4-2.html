@@ -3449,7 +3449,7 @@ $$('[data-we]').forEach(root=>{
   $$('[role=tab]',root).forEach(b=>b.onclick=()=>show(+b.dataset.i));show(0)});
 
 /* ---------- reading: check questions. The kit shuffles the options; here each takes a fixed turn ---------- */
-$$('[data-check]').forEach(el=>{const id=el.dataset.check,it=LIVE.items[id];if(!it)return;const k=+id.split('-r')[1];
+$$('[data-check]').forEach(el=>{const id=el.dataset.check,it=LIVE.items[id];if(!it)return;const k=parseInt(id.slice(id.lastIndexOf('-r')+2));   /* the check's number turns its choices: u31-r2, or r2 and r5b in 2.1 */
   Tasks(el,[{type:'choice',code:`Objective ${it.obj} · ${(LIVE.obj[it.obj]||{}).teks||''}`,q:it.q,opts:turn(it.opts,k)}],{compact:true,key:'chk:'+id})});
 if($('#vocab'))$('#vocab').innerHTML=LIVE.vocab.map(t=>`<div><button class="term" data-term="${esc(t)}">${t}</button><i>${(GLOSS[t]||[])[1]||''}</i></div>`).join('');
 if($('#s-read'))mountSims($('#s-read'));
