@@ -23,17 +23,18 @@
 .actwrap .actend{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .actwrap .actend[hidden]{display:none}
 /* the case file page (case.html): its three parts as a row of steps across the page, each with its count, as in the
-   lesson 7.5 mock; the part's own line under the title; a part's count is on its step, so no progress bar */
+   lesson 7.5 mock; the part's own line under the title; a part's count is on its step, so no progress bar. Only the
+   part picker: a model in a case has its own .steps (Unit 4's box model took this grid's 14 px margins) */
 .casepage .casehead{margin-bottom:0}
-.casepage .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 14px}
-.casepage .steps .chip{width:100%;min-height:52px;border-radius:14px;justify-content:flex-start}
-.casepage .steps .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.casepage .steps .chip small{margin-left:auto;font:500 12.5px var(--mono);color:var(--muted)}
-.casepage .steps .chip[aria-pressed=true] small{color:inherit;opacity:.85}
+.casepage .steps:where(.mpick){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 14px}
+.casepage .steps:where(.mpick) .chip{width:100%;min-height:52px;border-radius:14px;justify-content:flex-start}
+.casepage .steps:where(.mpick) .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.casepage .steps:where(.mpick) .chip small{margin-left:auto;font:500 12.5px var(--mono);color:var(--muted)}
+.casepage .steps:where(.mpick) .chip[aria-pressed=true] small{color:inherit;opacity:.85}
 .casepage .caselead{margin:0 0 2px;font-size:17px;color:var(--muted);max-width:62ch}
 .casepage .actprog{display:none}
 .casepage .bar .back{text-decoration:none}
-@media (pointer:coarse){.casepage .steps .chip{min-height:56px}}
+@media (pointer:coarse){.casepage .steps:where(.mpick) .chip{min-height:56px}}
 /* an activity's own choices and disclosures: boxes large enough to see, their labels the tap target, 44 px rows */
 .acthost input[type=checkbox],.acthost input[type=radio]{width:22px;height:22px;margin:0 8px 0 0;accent-color:var(--accent);flex:none;vertical-align:middle}
 .acthost label:has(>input[type=checkbox]),.acthost label:has(>input[type=radio]){display:flex;align-items:center;min-height:44px;cursor:pointer}
@@ -56,3 +57,11 @@
 .acthost.docked article.case{border-top:1px solid var(--line);border-radius:18px}
 @media (min-width:901px){.acthost.docked .case>.ev:not(.ui2stick){position:static}}
 .acthost.docked article.case>.ui2stick{top:var(--ui2top,68px)}
+/* Vertical rhythm in the docked frame (8, 12, 16, 24 px). The brief column ends on its own padding: its last block keeps
+   no bottom margin (padding and margin were doubled). The task column's first part starts at the column's padding, level
+   with the brief beside it, and a kit model there starts with its controls (their 10 px top inset was added to the
+   column's 16 px). The case file's sources line sits 16 px under the activity (its summary is a 44 px row). */
+.acthost.docked .case>.ev>:last-child,.acthost.docked .case>.ev>:last-child>:last-child,.acthost.docked .case>.ev>:last-child>:last-child>:last-child{margin-bottom:0}
+.acthost.docked .case>.tasks>:first-child{margin-top:0}
+.acthost .case>.tasks>.sim:first-child>.ctl:first-child{padding-top:0}
+.acthost.docked>details.src{margin-top:6px}

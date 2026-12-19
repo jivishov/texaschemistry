@@ -44,3 +44,7 @@
 .model .sim>.stkey{margin-left:16px;margin-right:16px}
 .model .sim>.tally{margin-left:16px;margin-right:16px}
 .model .sim.hg>table{margin-left:16px;margin-right:16px;width:calc(100% - 32px)}
+/* 3.1's navigator stacks its brief over the table up to 1500 px (above): from 901 px, where no rule draws a line between
+   them, the brief ends at its last line and the table's card starts 16 px under it (46 px before). Under 901 px the frame
+   draws a line under the brief, and the brief keeps its padding above that line. */
+@media (min-width:901px) and (max-width:1500px){.acthost article.case:has(>.tasks .ptx.hunt)>.ev{padding-bottom:0}}

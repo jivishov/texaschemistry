@@ -177,13 +177,13 @@ body:not(.is-read) .pop .ro{display:none}
 .read h2{font-size:28px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .read h2 small{font:500 13px var(--mono);color:var(--accent)}
 .read h2 .link{margin-left:auto;font-size:13px}
-.read .sim,.read .box,.read .tasks{margin:20px 0}
+.read .sim:where(:not(.sim *)),.read .box:where(:not(.sim *)),.read .tasks:where(:not(.sim *)){margin:20px 0}
 .eq{font:500 20px var(--mono);padding:10px 16px;background:var(--sunk);border-radius:10px;display:inline-block;margin:0 0 .9em}
-.term{border:0;background:none;padding:0;font:inherit;font-weight:700;border-bottom:2px dotted var(--accent);cursor:help}
+.term:where(:not(.sim *)){border:0;background:none;padding:0;font:inherit;font-weight:700;border-bottom:2px dotted var(--accent);cursor:help}
 .gloss{position:absolute;z-index:30;max-width:320px;padding:12px 14px;font:500 14.5px/1.45 var(--display)}
 .gloss b{display:block;font-size:15px}.gloss i{color:var(--muted)}
-.box{padding:16px 18px}
-.box>.kick{margin-bottom:8px}
+.box:where(:not(.sim *)){padding:16px 18px}
+.box:where(:not(.sim *))>.kick{margin-bottom:8px}
 .objs{margin:0;padding-left:1.2em;font-size:16.5px}
 .objs li{margin-bottom:4px}
 .ag{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font-size:16.5px}
@@ -230,7 +230,7 @@ body:not(.is-read) .pop .ro{display:none}
 .rrow{display:flex;align-items:center;gap:10px;margin-top:8px;font:600 12px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 
 /* ---------- tasks ---------- */
-.path{list-style:none;margin:0 0 12px;padding:0;display:flex}
+.path:where(:not(.sim *)){list-style:none;margin:0 0 12px;padding:0;display:flex}
 .path li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;font:500 12px/1.2 var(--display);color:var(--muted);text-align:center;min-width:0}
 .path li::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
 .path li:first-child::before{display:none}
@@ -239,21 +239,21 @@ body:not(.is-read) .pop .ro{display:none}
 .path li.done .nd{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .path li.cur .nd{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
 .path li.cur{color:var(--ink);font-weight:600}
-.task{padding:18px 20px}
+.task:where(:not(.sim *)){padding:18px 20px}
 .task header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
 .task h3{margin-bottom:14px}
 .act{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;border:1.5px dashed var(--warm);background:var(--warm-soft);font:600 14.5px var(--display);margin-bottom:14px}
 .act .o{width:20px;height:20px;border-radius:50%;border:2px solid var(--warm);display:grid;place-items:center;flex:none;font-size:13px;color:transparent}
 .act.ok{border:1.5px solid var(--ok);background:var(--ok-soft)}
 .act.ok .o{background:var(--ok);border-color:var(--ok);color:#fff}
-.ans{display:flex;gap:10px;flex-wrap:wrap}
+.ans:where(:not(.sim *)){display:flex;gap:10px;flex-wrap:wrap}
 .field{flex:1;min-width:170px;display:flex;align-items:center;height:54px;border:2px solid var(--line2);border-radius:12px;background:var(--surface);padding:0 14px}
 .field:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .field input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:600 22px var(--mono)}
 .field span{font:500 16px var(--mono);color:var(--muted);white-space:nowrap}
 .field.shake{animation:shake .3s;border-color:var(--bad)}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.ans .btn{min-height:54px;padding:0 26px;font-size:16px}
+.ans:where(:not(.sim *)) .btn{min-height:54px;padding:0 26px;font-size:16px}
 .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;margin-bottom:8px;font:400 17px/1.4 var(--body);min-height:52px;transition:border-color .12s}
 .opt:hover:not(:disabled){border-color:var(--accent)}
 .opt .l{width:28px;height:28px;border-radius:8px;background:var(--sunk);display:grid;place-items:center;font:600 13px var(--mono);flex:none}
@@ -276,11 +276,11 @@ body:not(.is-read) .pop .ro{display:none}
 .log summary::-webkit-details-marker{display:none}
 .log .ic{color:var(--ok)} .log summary span{flex:1;min-width:0;color:var(--muted)} .log summary b{font:600 14px var(--mono)}
 .log details p{margin:0;padding:0 14px 12px 38px;color:var(--muted);line-height:1.5}
-.fin{padding:26px;text-align:center}
-.fin .tick{width:56px;height:56px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin:0 auto 10px;font-size:28px}
-.fin h3{font-size:24px;margin:0 0 6px}
-.fin p{font:500 15px var(--display);color:var(--muted);margin:0 0 4px}
-.fin .cta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.fin .cta .added{flex-basis:100%;margin:6px 0 0}
+.fin:where(:not(.sim *)){padding:26px;text-align:center}
+.fin:where(:not(.sim *)) .tick{width:56px;height:56px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin:0 auto 10px;font-size:28px}
+.fin:where(:not(.sim *)) h3{font-size:24px;margin:0 0 6px}
+.fin:where(:not(.sim *)) p{font:500 15px var(--display);color:var(--muted);margin:0 0 4px}
+.fin:where(:not(.sim *)) .cta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.fin:where(:not(.sim *)) .cta .added{flex-basis:100%;margin:6px 0 0}
 
 /* ---------- mission + case work layout ---------- */
 .wrap{max-width:1280px;margin:0 auto;padding:14px 22px 110px}
@@ -352,8 +352,8 @@ body:not(.is-read) .pop .ro{display:none}
 .graph svg{width:100%;height:auto;display:block}
 .taskcol{position:sticky;top:calc(var(--bar) + 12px)}
 .verdict{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
-.ask{padding:12px 16px;border-left:3px solid var(--warm);background:var(--warm-soft);border-radius:0 12px 12px 0;margin:0 0 12px;font-size:16.5px}
-.ask p{margin:4px 0 0}
+.ask:where(:not(.sim *)){padding:12px 16px;border-left:3px solid var(--warm);background:var(--warm-soft);border-radius:0 12px 12px 0;margin:0 0 12px;font-size:16.5px}
+.ask:where(:not(.sim *)) p{margin:4px 0 0}
 .acc{margin-bottom:10px;overflow:hidden}
 .acc>button{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;min-height:56px;padding:0 18px;text-align:left;font:600 17px var(--display)}
 .acc>button b{width:28px;height:28px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font:600 13px var(--mono);flex:none}
@@ -380,7 +380,7 @@ body:not(.is-read) .pop .ro{display:none}
 .frames{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .frames span{font:500 13.5px var(--display);padding:5px 10px;border-radius:8px;background:var(--sunk)}
 .frames.wb span{background:none;border:1px solid var(--line2)}
-.back{margin-bottom:4px}
+.back:where(:not(.sim *)){margin-bottom:4px}
 
 /* notes drawer */
 .drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,100vw);z-index:60;background:var(--paper);border-left:1px solid var(--line);box-shadow:var(--sh2);transform:translateX(105%);transition:transform .25s;padding:22px;overflow:auto;font:500 15px/1.5 var(--display)}
@@ -474,7 +474,7 @@ body:not(.is-read) .pop .ro{display:none}
 .honors summary::-webkit-details-marker{display:none}
 .honors summary::after{content:"Show";margin-left:auto;font:500 13.5px var(--display);color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .honors[open] summary::after{content:"Hide"}
-.honors p{font-size:16.5px;margin:0 0 14px}
+.honors p:where(:not(.sim *)){font-size:16.5px;margin:0 0 14px}
 .hchip{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--warm);border:1.5px solid currentColor;border-radius:999px;padding:2px 9px}
 .faded .kick+h3{margin-top:6px}
 .faded footer .fine svg{width:15px;height:15px;vertical-align:-2px;stroke:var(--ok)}
@@ -496,7 +496,7 @@ body:not(.is-read) .pop .ro{display:none}
 .srcs ul{margin:4px 0 0;padding-left:1.2em;font-size:13.5px;line-height:1.5}
 .srcs a{color:var(--accent);word-break:break-word}
 .nextline{margin:14px 0 0}
-.box+.box,.box+.tasks,.tasks+.box,.tw+.review{margin-top:14px}
+.box+.box:where(:not(.sim *)),.box+.tasks,.tasks+.box:where(:not(.sim *)),.tw+.review{margin-top:14px}
 #s-read section>.card,#s-read section>.tasks{margin-bottom:16px}
 .btn:disabled{opacity:.5;cursor:default}
 
@@ -557,9 +557,12 @@ body:not(.is-read) .pop .ro{display:none}
 .cpath .mscore{margin:0 0 0 auto}
 .casecard{padding:20px 22px;position:sticky;top:calc(var(--bar) + 12px)}
 .casecard h2{font-size:22px;margin:6px 0 10px}
-.casecard p{font-size:17px}
-.casecard p b{font-family:var(--mono);font-weight:600;background:var(--pick);border-radius:6px;padding:1px 5px;white-space:nowrap}
-.casecard .how{margin-top:6px}
+.casecard p:where(:not(.sim *)){font-size:17px}
+.casecard p:where(:not(.sim *)) b{font-family:var(--mono);font-weight:600;background:var(--pick);border-radius:6px;padding:1px 5px;white-space:nowrap}
+/* "How to work these cases" after the case's last block: its summary is a 44 px row with its line centred, so the block
+   before it keeps no bottom margin of its own and the line sits about 16 px under it (was 26 to 39 px) */
+.casecard>:has(+details.how){margin-bottom:0}
+.casecard .how{margin-top:0}
 .opt .mono{font-family:var(--mono);font-size:15px}
 .mscore{font:500 13.5px var(--display);color:var(--muted);margin:0 0 10px}
 .evp>p:not(.xs):not(.fine) b{font-family:var(--mono);font-weight:600;background:var(--pick);border-radius:6px;padding:1px 5px;white-space:nowrap}
@@ -592,7 +595,7 @@ body:not(.is-read) .pop .ro{display:none}
   :root{--fs:20px;--bar:60px}
   .wrap{max-width:1680px;padding-top:20px}
   .read{grid-template-columns:230px minmax(0,980px);max-width:1290px;gap:56px}
-  .read article>div>p,.read section>p,.read section>h2{max-width:37em}
+  .read article>div>p:where(:not(.sim *)),.read section>p,.read section>h2{max-width:37em}
   .stage.photo,#simBox .stage{max-height:min(54vh,560px)}
   .brand b{font-size:16px}.brand span{font-size:13.5px}
   .tabs button{font-size:15.5px;min-height:44px;padding:0 20px}
@@ -804,6 +807,16 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .model :is(.sim,.a3)>.a3ctl{margin-left:16px;margin-right:16px}
 .model :is(.sim,.a3)>.a3cap{margin-left:16px;margin-right:16px}
 .model .sim.v3>div:not([class]){margin-left:16px;margin-right:16px}
+/* An equation set in its own box (.eq, inline-block, with a bottom margin) at the end of a paragraph, in a model or a mission
+   case: the paragraph's own margin makes the space, not both (6.2 to 6.6's equation lines, 6.5's case equations) */
+:is(.sim,.casecard) p>.eq:last-child{margin-bottom:0}
+/* A model the lesson's own code draws in a mission case (a .sim with no data-sim; one placed as data-sim has its own frame
+   above): the case's text above it makes the space, so its first part (its second when the first is an empty row, as in
+   Unit 5's case file viewer; the first row inside it in Unit 7's) keeps no top inset of its own (12 to 24 px were added
+   to the paragraph's margin) */
+.casecard>.sim:not([data-sim])>:first-child{margin-top:0;padding-top:0}
+.casecard>.sim:not([data-sim])>:first-child:empty+*{margin-top:0;padding-top:0}
+.casecard>.sim:not([data-sim])>.ctl:first-child>.ctl:first-child{padding-top:0}
 
 /* Unit 10's own classes: full-width readouts, slider rows, the fixed notes of its models, the sorter's cards,
    the steps of the 10.3 investigation, equations, and the ledgers and energy diagrams of the missions */

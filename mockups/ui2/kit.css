@@ -187,3 +187,13 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .model :is(.sim,.a3)>.a3ctl{margin-left:16px;margin-right:16px}
 .model :is(.sim,.a3)>.a3cap{margin-left:16px;margin-right:16px}
 .model .sim.v3>div:not([class]){margin-left:16px;margin-right:16px}
+/* An equation set in its own box (.eq, inline-block, with a bottom margin) at the end of a paragraph, in a model or a mission
+   case: the paragraph's own margin makes the space, not both (6.2 to 6.6's equation lines, 6.5's case equations) */
+:is(.sim,.casecard) p>.eq:last-child{margin-bottom:0}
+/* A model the lesson's own code draws in a mission case (a .sim with no data-sim; one placed as data-sim has its own frame
+   above): the case's text above it makes the space, so its first part (its second when the first is an empty row, as in
+   Unit 5's case file viewer; the first row inside it in Unit 7's) keeps no top inset of its own (12 to 24 px were added
+   to the paragraph's margin) */
+.casecard>.sim:not([data-sim])>:first-child{margin-top:0;padding-top:0}
+.casecard>.sim:not([data-sim])>:first-child:empty+*{margin-top:0;padding-top:0}
+.casecard>.sim:not([data-sim])>.ctl:first-child>.ctl:first-child{padding-top:0}

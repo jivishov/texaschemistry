@@ -7,6 +7,8 @@
    Every reading model, as its section first shows it and again after each press of its buttons (up to 10; env PRESS sets
    the number), must keep its parts inside its card's content box (measure below). No element inside a model or an
    activity may show a ::before or ::after that a rule of the lesson UI's own components (ui.css) gives it (collide below).
+   Inside a reading model, an activity, a mission case and its tasks, two stacked blocks show at most 24 px between them
+   (gaps below; GAPS lists the room a model keeps on purpose, GAPS=0 drops the list).
    Loading in a srcdoc or sandboxed frame is checked by frames.js.
      node check.js PAGE.html [WIDTH HEIGHT] [dark]      exit code 1 on any failure
    "dark" runs the page in the dark theme. A case file page (casefile.html) has no reading: its three parts are checked as
@@ -105,6 +107,17 @@ function driver() {
   }
   const turn = (len, k) => [...Array(len).keys()].map(i => (i + k) % len);
   const ename = e => e.tagName.toLowerCase() + [...e.classList].map(c => '.' + c).join('');
+  /* room a model keeps on purpose (gaps): [the block above, the block under it, why] */
+  const GAPS = [
+    ['.u1sort .one>.ot', '.u1sort .one>.seg', '1.1 card sorter: every card keeps the height of the longest statement'],
+    ['.u5ct :is(p.task,.calc)', '.u5ct :is(.ros,.say)', '5.3 calculation trainer: the task line keeps the height of the longest task, the key strip two lines'],
+    ['.u5ef .tbl', '.u5ef .say', '5.5 measuring: the result line under the table stays empty until a run'],
+    ['.u6ts .types', '.u6ts .acts', '6.2 and 6.3 type sorter: the pattern line stays empty until a pick'],
+    ['.u6ox .oxs', '.u6ox .acts', '6.3 oxidation numbers: its panels share one place, the tallest sets its height'],
+    ['.u8sim .u8why', '.u8sim .simnote', '8.6: the reason line keeps two lines'],
+    ['#wtask .wtools', '#wtask .bfgo', '4.4 drawing task: Check sits at the foot of the drawing'],
+    ['.u5cnt>:is(.cv,.ros)', '.u5cnt>:is(.ctl,.ans)', '5.1 jar puzzles: view controls in the stage column under the readouts; until the transport bar (item B)'],
+  ];
   const api = {
     /* a reading model's parts sit inside its card's content box: the card less the inset of its prompt (.sim-top, 16 px),
        within 2 px on either side. A part is what a student sees: text, a control, a drawing, a box with a fill or a border.
@@ -130,7 +143,7 @@ function driver() {
     async edges(scope) { const wait = ms => new Promise(r => setTimeout(r, ms));
       for (const card of $$(scope + ' .card.model')) { const sim = $('[data-sim]', card); if (!sim || !card.getBoundingClientRect().width) continue;
         card.scrollIntoView({ block: 'center' }); await wait(80); window.U2 && U2.kickAll && U2.kickAll(); await wait(40); n.edges = (n.edges || 0) + 1;
-        api.measure(card, sim, '', new Set()); api.collide(sim, 'model ' + card.id); } },
+        api.measure(card, sim, '', new Set()); api.collide(sim, 'model ' + card.id); api.gaps(card, 'model ' + card.id); } },
     /* each reading model again, its buttons pressed one at a time (at most `cap`, in the order they come, the buttons read
        again after each press: a press can open a panel or redraw the controls; a button is pressed once, told apart by its
        name and its place among buttons of the same name), and after each press its parts measured (measure) and the
@@ -159,6 +172,43 @@ function driver() {
         const e = els.find(x => x.closest('[data-sim], .acthost') && getComputedStyle(x, '::' + u.pe).content === u.content); if (!e) continue;
         const k = where.replace(/ after ".*$/, '') + '|' + u.sel; if (api.hit.has(k)) continue; api.hit.add(k); n.collisions = (n.collisions || 0) + 1;
         fail(where, `${ename(e)} takes the ::${u.pe} of the lesson UI's rule "${u.sel}" (ui.css), meant for its own component`); } },
+    /* vertical rhythm (8, 12, 16, 24 px): inside a reading model's card, an activity host and the models in it, a mission
+       case card and its tasks, a block stacked under another shows at most 24 px between what is seen of the two (their
+       ink: a box with a fill, a border or a shadow, a control or a drawing, else its text and its children's ink), so the
+       padding of one block and the margin of the next are never both spent. The block above is the nearest earlier sibling
+       that ends above it and overlaps it across. Not a stack: a row (flex row), a table (a grid of three or more columns),
+       inline items that share a line. A model that keeps room on purpose for a line still to come is listed in GAPS, each
+       pair with its reason; `GAPS=0` (env) drops the list. */
+    gaps(root, where) { if (!root || !root.getBoundingClientRect().height) return; n.gapRoots = (n.gapRoots || 0) + 1;
+      const CTRL = /^(CANVAS|svg|IMG|VIDEO|INPUT|SELECT|BUTTON|TEXTAREA|IFRAME)$/, REP = /^(svg|CANVAS|IMG|VIDEO|IFRAME)$/, memo = new Map();
+      const clear = c => /^rgba\(.*, 0\)$|^transparent$/.test(c), R = e => e.getBoundingClientRect();
+      const vis = e => { const c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity !== 0 && !['absolute', 'fixed'].includes(c.position); };
+      const own = e => { const c = getComputedStyle(e); return CTRL.test(e.tagName) || !clear(c.backgroundColor) || c.backgroundImage !== 'none' || c.boxShadow !== 'none' || ['Top', 'Bottom'].some(s => parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none' && !clear(c['border' + s + 'Color'])); };
+      const ink = e => { if (memo.has(e)) return memo.get(e); let v = null; const r = R(e);
+        if (r.width && r.height && vis(e) && own(e)) v = [r.top, r.bottom];
+        else if (vis(e) || getComputedStyle(e).display === 'contents') { let a = Infinity, b = -Infinity;
+          e.childNodes.forEach(t => { if (t.nodeType === 3 && t.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(t); [...g.getClientRects()].forEach(q => { if (q.height) { a = Math.min(a, q.top); b = Math.max(b, q.bottom); } }); }
+            else if (t.nodeType === 1 && !(t.closest('svg') && t.tagName !== 'svg')) { const k = ink(t); if (k) { a = Math.min(a, k[0]); b = Math.max(b, k[1]); } } });
+          if (a < b) v = [a, b]; }
+        memo.set(e, v); return v; };
+      const walk = e => { if (CTRL.test(e.tagName)) return; const ce = getComputedStyle(e);
+        const row = ce.display.includes('flex') && ce.flexDirection.startsWith('row'), table = ce.display.includes('grid') && ce.gridTemplateColumns.split(' ').length >= 3;
+        const prose = [...e.childNodes].some(t => t.nodeType === 3 && t.textContent.trim());
+        const kids = [...e.children].filter(c => { const d = getComputedStyle(c).display; return R(c).height > 0 && vis(c) && (d !== 'inline' || !prose || REP.test(c.tagName)) && d !== 'table-cell'; });
+        const inl = kids.filter(c => getComputedStyle(c).display === 'inline' && !REP.test(c.tagName));
+        if (inl.some((a, i) => inl.some((b, j) => j > i && R(a).top < R(b).bottom - 1 && R(b).top < R(a).bottom - 1))) inl.forEach(c => kids.splice(kids.indexOf(c), 1));
+        if (!row && !table) kids.forEach((B, i) => { const rb = R(B), kb = ink(B); if (!kb) return; let A = null, ka = null;
+          for (let j = 0; j < i; j++) { const r = R(kids[j]), k = ink(kids[j]); if (!k || r.bottom > rb.top + 1 || r.right <= rb.left || r.left >= rb.right) continue; if (!ka || k[1] > ka[1]) { A = kids[j]; ka = k; } }
+          const d = A && Math.round(kb[0] - ka[1]); if (!A || d <= 24) return;
+          const ok = !window.__nogaps && GAPS.find(([a, b]) => A.matches(a) && B.matches(b)); if (ok) { n.gapKept = (n.gapKept || 0) + 1; return; }
+          const k = where + '|' + ename(e) + '|' + ename(A) + '|' + ename(B); if ((api.gapSeen = api.gapSeen || new Set()).has(k)) return; api.gapSeen.add(k); n.gapFails = (n.gapFails || 0) + 1;
+          fail(where, `${d} px between ${ename(A)} and ${ename(B)} in ${ename(e)} (24 at most)`); });
+        kids.forEach(walk); if (row || table) [...e.children].forEach(c => { if (!kids.includes(c) && vis(c)) walk(c); }); };
+      walk(root); },
+    /* a mission tab as it first shows: an activity's host and the models in it; a mission's first case card and its tasks */
+    async gapTab(k) { $(`#mPick [data-m="${k}"]`).click(); await new Promise(r => setTimeout(r, 500)); window.U2 && U2.kickAll && U2.kickAll(); await new Promise(r => setTimeout(r, 60));
+      const where = (LIVE.missions.tabs[k].act ? 'activity ' : 'mission ') + k + ' first view';
+      $$('#mCases .acthost, #mCases .acthost .card.model, #mCases .acthost .sim, #mCases .casecard, #mCases #cTasks').forEach(e => { if (!e.parentElement.closest('.acthost .sim')) api.gaps(e, where); }); },
     section(i) { const secs = $$('#s-read article > section'); const b = $('#pager [data-sec-go="' + i + '"]'); if (i && b) b.click(); const s = secs[i]; if (s.hidden) fail('section ' + i, 'the pager did not show it');
       const out = { id: s.id, title: s.dataset.title, watch: 0, practice: 0, checks: 0 };
       /* every block of the section is drawn, including block types a unit adds */
@@ -337,7 +387,7 @@ function driver() {
   await p.goto(url); await p.evaluate(t => { localStorage.clear(); if (t === 'dark') localStorage.setItem('ui2:pref:theme', JSON.stringify('dark')); }, THEME); await p.goto(url); await p.waitForTimeout(700);
   if (THEME === 'dark' && await p.evaluate(() => document.documentElement.dataset.theme) !== 'dark') fails.push('the dark theme did not take');
   const CASE = await p.evaluate(() => LIVE.page === 'case');
-  await p.evaluate(driver);
+  await p.evaluate(driver); await p.evaluate(g => { window.__nogaps = g; }, process.env.GAPS === '0');
   /* the unit's activity drivers (units/<N>/drive.js), if it has any */
   const unitNo = await p.evaluate(() => (String(LIVE.id || '').match(/^u(\d+)/) || [])[1]);
   const DRIVE = unitNo && path.join(__dirname, 'units', unitNo, 'drive.js');
@@ -365,13 +415,15 @@ function driver() {
   if (!CASE) { await p.click('.tabs [data-go=mission]'); await p.waitForTimeout(300); }
   const order = await p.evaluate(() => LIVE.missions.order), mis = [], msims = [];
   const acts = [];
-  for (const k of order) { if (await p.evaluate(k => !!LIVE.missions.tabs[k].act, k)) { acts.push(await p.evaluate(k => __t.activity(k), k)); await p.waitForTimeout(300); await p.evaluate(k => __t.collide(document.querySelector('#mCases'), 'activity ' + k), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
+  for (const k of order) { await p.evaluate(k => __t.gapTab(k), k);
+    if (await p.evaluate(k => !!LIVE.missions.tabs[k].act, k)) { acts.push(await p.evaluate(k => __t.activity(k), k)); await p.waitForTimeout(300); await p.evaluate(k => __t.collide(document.querySelector('#mCases'), 'activity ' + k), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
       if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${path.basename(file, '.html')}-${W}x${H}-mission-${k}-done.png`), fullPage: true }); continue; }
     mis.push(await p.evaluate(k => __t.mission(k), k)); await p.waitForTimeout(150); await p.evaluate(k => __t.collide(document.querySelector('#mCases'), 'mission ' + k), k); await p.evaluate(k => __t.iso('mission ' + k, '#s-mission'), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
     if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${path.basename(file, '.html')}-${W}x${H}-mission-${k}-done.png`) }); }
   /* models that sit in a case's evidence: placed there as data-sim, or made there by the lesson's own code (a .sim) */
   for (const k of order) { const n = await p.evaluate(k => LIVE.missions.tabs[k].cases.length, k);
     for (let ci = 0; ci < n; ci++) { await p.evaluate(([k, ci]) => { document.querySelector(`#mPick [data-m="${k}"]`).click(); document.querySelector(`.cpath [data-case="${ci}"]`).click(); }, [k, ci]); await p.waitForTimeout(250);
+      await p.evaluate(w => __t.gaps(document.querySelector('#mCases .casecard'), w), `mission ${k} case ${ci}`);
       if (!await p.evaluate(() => !!document.querySelector('#mCases .casecard [data-sim], #mCases .casecard .sim'))) continue;
       msims.push(...await p.evaluate(() => __t.sims('#mCases', '#mCases .casecard [data-sim], #mCases .casecard .sim:not([data-sim] .sim):not([data-sim])'))); await p.waitForTimeout(300); over = Math.max(over, (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth))); } }
   const s2 = await take(); over = Math.max(over, s2.overflow);
@@ -397,7 +449,7 @@ function driver() {
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}${THEME === 'dark' ? ' dark' : ''}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
     + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.how}: ${a.answered} tasks answered, ${a.steps} steps, ${a.inputs} answer boxes, ${a.strays} stray messages, ${a.presses} model controls)`).join(', ')}${keptRuns ? `, ${keptRuns} kept after a reload` : ''}` : '')
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''}${n.pressed ? `, again after ${n.pressed} presses in ${n.pressModels} models` : ''}${n.collideChecks ? `, ${n.collideChecks} models and missions checked for the lesson UI's ::before and ::after` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''}${n.pressed ? `, again after ${n.pressed} presses in ${n.pressModels} models` : ''}${n.collideChecks ? `, ${n.collideChecks} models and missions checked for the lesson UI's ::before and ::after` : ''}${n.gapRoots ? ` | ${n.gapRoots} models, activities and cases measured for gaps over 24 px${n.gapKept ? ` (${n.gapKept} kept on purpose, GAPS)` : ''}` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`
     + (knownSeen.length ? ` | ${knownSeen.length} script errors the published page raises too (known-errors.json)` : ''));
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }

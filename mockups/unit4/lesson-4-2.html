@@ -161,14 +161,14 @@ body:not(.is-read) .pop .ro:where(:not(.acthost *)){display:none}
 .read h2:where(:not(.acthost *)){font-size:28px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .read h2 small:where(:not(.acthost *)){font:500 13px var(--mono);color:var(--accent)}
 .read h2 .link:where(:not(.acthost *)){margin-left:auto;font-size:13px}
-.read .sim:where(:not(.acthost *)),.read .box:where(:not(.acthost *)),.read .tasks:where(:not(.acthost *)){margin:20px 0}
+.read .sim:where(:not(.sim *)):where(:not(.acthost *)),.read .box:where(:not(.sim *)):where(:not(.acthost *)),.read .tasks:where(:not(.sim *)):where(:not(.acthost *)){margin:20px 0}
 .eq:where(:not(.acthost *)){font:500 20px var(--mono);padding:10px 16px;background:var(--sunk);border-radius:10px;display:inline-block;margin:0 0 .9em}
-.term:where(:not(.acthost *)){border:0;background:none;padding:0;font:inherit;font-weight:700;border-bottom:2px dotted var(--accent);cursor:help}
+.term:where(:not(.sim *)):where(:not(.acthost *)){border:0;background:none;padding:0;font:inherit;font-weight:700;border-bottom:2px dotted var(--accent);cursor:help}
 .gloss:where(:not(.acthost *)){position:absolute;z-index:30;max-width:320px;padding:12px 14px;font:500 14.5px/1.45 var(--display)}
 .gloss b:where(:not(.acthost *)){display:block;font-size:15px}
 .gloss i:where(:not(.acthost *)){color:var(--muted)}
-.box:where(:not(.acthost *)){padding:16px 18px}
-.box>.kick:where(:not(.acthost *)){margin-bottom:8px}
+.box:where(:not(.sim *)):where(:not(.acthost *)){padding:16px 18px}
+.box:where(:not(.sim *))>.kick:where(:not(.acthost *)){margin-bottom:8px}
 .objs:where(:not(.acthost *)){margin:0;padding-left:1.2em;font-size:16.5px}
 .objs li:where(:not(.acthost *)){margin-bottom:4px}
 .ag:where(:not(.acthost *)){display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font-size:16.5px}
@@ -216,7 +216,7 @@ body:not(.is-read) .pop .ro:where(:not(.acthost *)){display:none}
 .notes li.w:where(:not(.acthost *)){color:var(--bad)}
 .notes li.w:where(:not(.acthost *))::before{background:var(--bad)}
 .rrow:where(:not(.acthost *)){display:flex;align-items:center;gap:10px;margin-top:8px;font:600 12px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.path:where(:not(.acthost *)){list-style:none;margin:0 0 12px;padding:0;display:flex}
+.path:where(:not(.sim *)):where(:not(.acthost *)){list-style:none;margin:0 0 12px;padding:0;display:flex}
 .path li:where(:not(.acthost *)){flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;font:500 12px/1.2 var(--display);color:var(--muted);text-align:center;min-width:0}
 .path li:where(:not(.acthost *))::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
 .path li:first-child:where(:not(.acthost *))::before{display:none}
@@ -225,21 +225,21 @@ body:not(.is-read) .pop .ro:where(:not(.acthost *)){display:none}
 .path li.done .nd:where(:not(.acthost *)){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .path li.cur .nd:where(:not(.acthost *)){border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
 .path li.cur:where(:not(.acthost *)){color:var(--ink);font-weight:600}
-.task:where(:not(.acthost *)){padding:18px 20px}
+.task:where(:not(.sim *)):where(:not(.acthost *)){padding:18px 20px}
 .task header:where(:not(.acthost *)){display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
 .task h3:where(:not(.acthost *)){margin-bottom:14px}
 .act:where(:not(.acthost *)){display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;border:1.5px dashed var(--warm);background:var(--warm-soft);font:600 14.5px var(--display);margin-bottom:14px}
 .act .o:where(:not(.acthost *)){width:20px;height:20px;border-radius:50%;border:2px solid var(--warm);display:grid;place-items:center;flex:none;font-size:13px;color:transparent}
 .act.ok:where(:not(.acthost *)){border:1.5px solid var(--ok);background:var(--ok-soft)}
 .act.ok .o:where(:not(.acthost *)){background:var(--ok);border-color:var(--ok);color:#fff}
-.ans:where(:not(.acthost *)){display:flex;gap:10px;flex-wrap:wrap}
+.ans:where(:not(.sim *)):where(:not(.acthost *)){display:flex;gap:10px;flex-wrap:wrap}
 .field:where(:not(.acthost *)){flex:1;min-width:170px;display:flex;align-items:center;height:54px;border:2px solid var(--line2);border-radius:12px;background:var(--surface);padding:0 14px}
 .field:focus-within:where(:not(.acthost *)){border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .field input:where(:not(.acthost *)){flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:600 22px var(--mono)}
 .field span:where(:not(.acthost *)){font:500 16px var(--mono);color:var(--muted);white-space:nowrap}
 .field.shake:where(:not(.acthost *)){animation:shake .3s;border-color:var(--bad)}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.ans .btn:where(:not(.acthost *)){min-height:54px;padding:0 26px;font-size:16px}
+.ans:where(:not(.sim *)) .btn:where(:not(.acthost *)){min-height:54px;padding:0 26px;font-size:16px}
 .opt:where(:not(.acthost *)){display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;margin-bottom:8px;font:400 17px/1.4 var(--body);min-height:52px;transition:border-color .12s}
 .opt:hover:not(:disabled):where(:not(.acthost *)){border-color:var(--accent)}
 .opt .l:where(:not(.acthost *)){width:28px;height:28px;border-radius:8px;background:var(--sunk);display:grid;place-items:center;font:600 13px var(--mono);flex:none}
@@ -269,12 +269,12 @@ body:not(.is-read) .pop .ro:where(:not(.acthost *)){display:none}
 .log summary span:where(:not(.acthost *)){flex:1;min-width:0;color:var(--muted)}
 .log summary b:where(:not(.acthost *)){font:600 14px var(--mono)}
 .log details p:where(:not(.acthost *)){margin:0;padding:0 14px 12px 38px;color:var(--muted);line-height:1.5}
-.fin:where(:not(.acthost *)){padding:26px;text-align:center}
-.fin .tick:where(:not(.acthost *)){width:56px;height:56px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin:0 auto 10px;font-size:28px}
-.fin h3:where(:not(.acthost *)){font-size:24px;margin:0 0 6px}
-.fin p:where(:not(.acthost *)){font:500 15px var(--display);color:var(--muted);margin:0 0 4px}
-.fin .cta:where(:not(.acthost *)){margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.fin .cta .added:where(:not(.acthost *)){flex-basis:100%;margin:6px 0 0}
+.fin:where(:not(.sim *)):where(:not(.acthost *)){padding:26px;text-align:center}
+.fin:where(:not(.sim *)) .tick:where(:not(.acthost *)){width:56px;height:56px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin:0 auto 10px;font-size:28px}
+.fin:where(:not(.sim *)) h3:where(:not(.acthost *)){font-size:24px;margin:0 0 6px}
+.fin:where(:not(.sim *)) p:where(:not(.acthost *)){font:500 15px var(--display);color:var(--muted);margin:0 0 4px}
+.fin:where(:not(.sim *)) .cta:where(:not(.acthost *)){margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fin:where(:not(.sim *)) .cta .added:where(:not(.acthost *)){flex-basis:100%;margin:6px 0 0}
 .wrap:where(:not(.acthost *)){max-width:1280px;margin:0 auto;padding:14px 22px 110px}
 .mhead:where(:not(.acthost *)){display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin-bottom:12px;min-height:48px}
 .mhead h1:where(:not(.acthost *)){font-size:24px}
@@ -347,8 +347,8 @@ body:not(.is-read) .pop .ro:where(:not(.acthost *)){display:none}
 .graph svg:where(:not(.acthost *)){width:100%;height:auto;display:block}
 .taskcol:where(:not(.acthost *)){position:sticky;top:calc(var(--bar) + 12px)}
 .verdict:where(:not(.acthost *)){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
-.ask:where(:not(.acthost *)){padding:12px 16px;border-left:3px solid var(--warm);background:var(--warm-soft);border-radius:0 12px 12px 0;margin:0 0 12px;font-size:16.5px}
-.ask p:where(:not(.acthost *)){margin:4px 0 0}
+.ask:where(:not(.sim *)):where(:not(.acthost *)){padding:12px 16px;border-left:3px solid var(--warm);background:var(--warm-soft);border-radius:0 12px 12px 0;margin:0 0 12px;font-size:16.5px}
+.ask:where(:not(.sim *)) p:where(:not(.acthost *)){margin:4px 0 0}
 .acc:where(:not(.acthost *)){margin-bottom:10px;overflow:hidden}
 .acc>button:where(:not(.acthost *)){width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;min-height:56px;padding:0 18px;text-align:left;font:600 17px var(--display)}
 .acc>button b:where(:not(.acthost *)){width:28px;height:28px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font:600 13px var(--mono);flex:none}
@@ -376,7 +376,7 @@ body:not(.is-read) .pop .ro:where(:not(.acthost *)){display:none}
 .frames:where(:not(.acthost *)){display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .frames span:where(:not(.acthost *)){font:500 13.5px var(--display);padding:5px 10px;border-radius:8px;background:var(--sunk)}
 .frames.wb span:where(:not(.acthost *)){background:none;border:1px solid var(--line2)}
-.back:where(:not(.acthost *)){margin-bottom:4px}
+.back:where(:not(.sim *)):where(:not(.acthost *)){margin-bottom:4px}
 .drawer:where(:not(.acthost *)){position:fixed;right:0;top:0;bottom:0;width:min(440px,100vw);z-index:60;background:var(--paper);border-left:1px solid var(--line);box-shadow:var(--sh2);transform:translateX(105%);transition:transform .25s;padding:22px;overflow:auto;font:500 15px/1.5 var(--display)}
 .drawer.on:where(:not(.acthost *)){transform:none}
 .drawer h2:where(:not(.acthost *)){font-size:20px;margin-bottom:4px}
@@ -481,7 +481,7 @@ body{background:#fff}
 .honors summary:where(:not(.acthost *))::-webkit-details-marker{display:none}
 .honors summary:where(:not(.acthost *))::after{content:"Show";margin-left:auto;font:500 13.5px var(--display);color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .honors[open] summary:where(:not(.acthost *))::after{content:"Hide"}
-.honors p:where(:not(.acthost *)){font-size:16.5px;margin:0 0 14px}
+.honors p:where(:not(.sim *)):where(:not(.acthost *)){font-size:16.5px;margin:0 0 14px}
 .hchip:where(:not(.acthost *)){font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--warm);border:1.5px solid currentColor;border-radius:999px;padding:2px 9px}
 .faded .kick+h3:where(:not(.acthost *)){margin-top:6px}
 .faded footer .fine svg:where(:not(.acthost *)){width:15px;height:15px;vertical-align:-2px;stroke:var(--ok)}
@@ -503,7 +503,7 @@ body{background:#fff}
 .srcs ul:where(:not(.acthost *)){margin:4px 0 0;padding-left:1.2em;font-size:13.5px;line-height:1.5}
 .srcs a:where(:not(.acthost *)){color:var(--accent);word-break:break-word}
 .nextline:where(:not(.acthost *)){margin:14px 0 0}
-.box+.box:where(:not(.acthost *)),.box+.tasks:where(:not(.acthost *)),.tasks+.box:where(:not(.acthost *)),.tw+.review:where(:not(.acthost *)){margin-top:14px}
+.box+.box:where(:not(.sim *)):where(:not(.acthost *)),.box+.tasks:where(:not(.acthost *)),.tasks+.box:where(:not(.sim *)):where(:not(.acthost *)),.tw+.review:where(:not(.acthost *)){margin-top:14px}
 #s-read section>.card:where(:not(.acthost *)),#s-read section>.tasks:where(:not(.acthost *)){margin-bottom:16px}
 .btn:disabled:where(:not(.acthost *)){opacity:.5;cursor:default}
 .pager:where(:not(.acthost *)){display:flex;align-items:center;gap:12px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
@@ -561,9 +561,10 @@ body{background:#fff}
 .cpath .mscore:where(:not(.acthost *)){margin:0 0 0 auto}
 .casecard:where(:not(.acthost *)){padding:20px 22px;position:sticky;top:calc(var(--bar) + 12px)}
 .casecard h2:where(:not(.acthost *)){font-size:22px;margin:6px 0 10px}
-.casecard p:where(:not(.acthost *)){font-size:17px}
-.casecard p b:where(:not(.acthost *)){font-family:var(--mono);font-weight:600;background:var(--pick);border-radius:6px;padding:1px 5px;white-space:nowrap}
-.casecard .how:where(:not(.acthost *)){margin-top:6px}
+.casecard p:where(:not(.sim *)):where(:not(.acthost *)){font-size:17px}
+.casecard p:where(:not(.sim *)) b:where(:not(.acthost *)){font-family:var(--mono);font-weight:600;background:var(--pick);border-radius:6px;padding:1px 5px;white-space:nowrap}
+.casecard>:has(+details.how):where(:not(.acthost *)){margin-bottom:0}
+.casecard .how:where(:not(.acthost *)){margin-top:0}
 .opt .mono:where(:not(.acthost *)){font-family:var(--mono);font-size:15px}
 .mscore:where(:not(.acthost *)){font:500 13.5px var(--display);color:var(--muted);margin:0 0 10px}
 .evp>p:not(.xs):not(.fine) b:where(:not(.acthost *)){font-family:var(--mono);font-weight:600;background:var(--pick);border-radius:6px;padding:1px 5px;white-space:nowrap}
@@ -591,7 +592,7 @@ body{background:#fff}
 @media(min-width:1900px){:root{--fs:20px;--bar:60px}
 .wrap:where(:not(.acthost *)){max-width:1680px;padding-top:20px}
 .read:where(:not(.acthost *)){grid-template-columns:230px minmax(0,980px);max-width:1290px;gap:56px}
-.read article>div>p:where(:not(.acthost *)),.read section>p:where(:not(.acthost *)),.read section>h2:where(:not(.acthost *)){max-width:37em}
+.read article>div>p:where(:not(.sim *)):where(:not(.acthost *)),.read section>p:where(:not(.acthost *)),.read section>h2:where(:not(.acthost *)){max-width:37em}
 .stage.photo:where(:not(.acthost *)),#simBox .stage:where(:not(.acthost *)){max-height:min(54vh,560px)}
 .brand b:where(:not(.acthost *)){font-size:16px}
 .brand span:where(:not(.acthost *)){font-size:13.5px}
@@ -809,6 +810,16 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .model :is(.sim,.a3)>.a3ctl{margin-left:16px;margin-right:16px}
 .model :is(.sim,.a3)>.a3cap{margin-left:16px;margin-right:16px}
 .model .sim.v3>div:not([class]){margin-left:16px;margin-right:16px}
+/* An equation set in its own box (.eq, inline-block, with a bottom margin) at the end of a paragraph, in a model or a mission
+   case: the paragraph's own margin makes the space, not both (6.2 to 6.6's equation lines, 6.5's case equations) */
+:is(.sim,.casecard) p>.eq:last-child{margin-bottom:0}
+/* A model the lesson's own code draws in a mission case (a .sim with no data-sim; one placed as data-sim has its own frame
+   above): the case's text above it makes the space, so its first part (its second when the first is an empty row, as in
+   Unit 5's case file viewer; the first row inside it in Unit 7's) keeps no top inset of its own (12 to 24 px were added
+   to the paragraph's margin) */
+.casecard>.sim:not([data-sim])>:first-child{margin-top:0;padding-top:0}
+.casecard>.sim:not([data-sim])>:first-child:empty+*{margin-top:0;padding-top:0}
+.casecard>.sim:not([data-sim])>.ctl:first-child>.ctl:first-child{padding-top:0}
 
 /* Lesson 4.2 reading additions */
 .we .row{display:flex;flex-wrap:wrap;gap:.4em;align-items:center}
@@ -1082,17 +1093,18 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .actwrap .actend{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .actwrap .actend[hidden]{display:none}
 /* the case file page (case.html): its three parts as a row of steps across the page, each with its count, as in the
-   lesson 7.5 mock; the part's own line under the title; a part's count is on its step, so no progress bar */
+   lesson 7.5 mock; the part's own line under the title; a part's count is on its step, so no progress bar. Only the
+   part picker: a model in a case has its own .steps (Unit 4's box model took this grid's 14 px margins) */
 .casepage .casehead{margin-bottom:0}
-.casepage .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 14px}
-.casepage .steps .chip{width:100%;min-height:52px;border-radius:14px;justify-content:flex-start}
-.casepage .steps .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.casepage .steps .chip small{margin-left:auto;font:500 12.5px var(--mono);color:var(--muted)}
-.casepage .steps .chip[aria-pressed=true] small{color:inherit;opacity:.85}
+.casepage .steps:where(.mpick){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 14px}
+.casepage .steps:where(.mpick) .chip{width:100%;min-height:52px;border-radius:14px;justify-content:flex-start}
+.casepage .steps:where(.mpick) .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.casepage .steps:where(.mpick) .chip small{margin-left:auto;font:500 12.5px var(--mono);color:var(--muted)}
+.casepage .steps:where(.mpick) .chip[aria-pressed=true] small{color:inherit;opacity:.85}
 .casepage .caselead{margin:0 0 2px;font-size:17px;color:var(--muted);max-width:62ch}
 .casepage .actprog{display:none}
 .casepage .bar .back{text-decoration:none}
-@media (pointer:coarse){.casepage .steps .chip{min-height:56px}}
+@media (pointer:coarse){.casepage .steps:where(.mpick) .chip{min-height:56px}}
 /* an activity's own choices and disclosures: boxes large enough to see, their labels the tap target, 44 px rows */
 .acthost input[type=checkbox],.acthost input[type=radio]{width:22px;height:22px;margin:0 8px 0 0;accent-color:var(--accent);flex:none;vertical-align:middle}
 .acthost label:has(>input[type=checkbox]),.acthost label:has(>input[type=radio]){display:flex;align-items:center;min-height:44px;cursor:pointer}
@@ -1115,6 +1127,14 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .acthost.docked article.case{border-top:1px solid var(--line);border-radius:18px}
 @media (min-width:901px){.acthost.docked .case>.ev:not(.ui2stick){position:static}}
 .acthost.docked article.case>.ui2stick{top:var(--ui2top,68px)}
+/* Vertical rhythm in the docked frame (8, 12, 16, 24 px). The brief column ends on its own padding: its last block keeps
+   no bottom margin (padding and margin were doubled). The task column's first part starts at the column's padding, level
+   with the brief beside it, and a kit model there starts with its controls (their 10 px top inset was added to the
+   column's 16 px). The case file's sources line sits 16 px under the activity (its summary is a 44 px row). */
+.acthost.docked .case>.ev>:last-child,.acthost.docked .case>.ev>:last-child>:last-child,.acthost.docked .case>.ev>:last-child>:last-child>:last-child{margin-bottom:0}
+.acthost.docked .case>.tasks>:first-child{margin-top:0}
+.acthost .case>.tasks>.sim:first-child>.ctl:first-child{padding-top:0}
+.acthost.docked>details.src{margin-top:6px}
 
 </style>
 </head>

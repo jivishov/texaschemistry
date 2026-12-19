@@ -94,6 +94,16 @@ fails when it shows that rule's content. A model whose class name is also a comp
 otherwise take its drawing: the worked example's path-card arrow showed in every element tile of 3.1 to 3.4 and 4.1 until
 the path card's rules were scoped to `.pathrow`. `UICSS=FILE` checks a page against the `ui.css` it was built with.
 
+Vertical rhythm (`gaps`): inside a reading model's card, an activity host and the models in it, a mission case card and
+its tasks, two blocks stacked one under the other show at most 24 px between what is seen of them (a box with a fill, a
+border or a shadow, a control or a drawing; else its text and its children's), so one block's padding and the next one's
+margin are never both spent (the scale is 8, 12, 16, 24 px; 16 px between a brief's last paragraph and the card under
+it). Measured on each reading model as its section first shows it, on each mission tab as it first opens and on every case
+card. Rows (flex rows), tables (grids of three or more columns) and inline items that share a line are not stacks. Room a
+model keeps on purpose for a line still to come (1.1's card sorter, 5.3's calculation trainer, 5.5's result line, 6.2 and
+6.3's type sorter, 6.3's oxidation panels, 8.6's reason line, 4.4's Check at the foot of the drawing) is listed in `GAPS`
+in check.js, each pair with its reason; `GAPS=0` drops the list.
+
 An activity must draw, its model controls respond and a stray answer in each answer box get a message; then it is worked
 to its end as a student would, and must report all of its total done and mark its mission done:
 

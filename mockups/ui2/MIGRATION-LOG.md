@@ -20,6 +20,7 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 | D17 | The answer-leak gate runs in `build.sh` for every unit with `answers-shown.json`. Unit 2 got its list in the polish round's review (below), so all eleven units are gated. A match from a model in motion (moving particles) is listed as found "sometimes" and may name the whole model. |
 | D18 | A give-away whose value the mission's own case states is left as it is and listed as residual, as D13 does for the reading's text: 2.1 m1-3, whose evidence gives the ratio 1,836 that the task turns into a count of electrons. |
 | D19 | A panel a model lays over itself (4.1's element picker, "Choose from the table") covers the whole model by design: `check.js` lets the panel span the card and measures its parts, which keep the same 16 px inset as every other part. |
+| D20 | Vertical rhythm in models, activities and mission cases: 8, 12, 16 or 24 px between stacked blocks, at most 24, never a block's padding and the next one's margin both. Room a model keeps on purpose for a line still to come (a card held at its longest statement, an empty result line, a reason line kept two lines high) is left as it is and listed in `check.js` (`GAPS`), each with its reason. The reading's own spacing outside a model (between its sections, headings and paragraphs) is not part of this measure and is unchanged. |
 | D6 | Book view with page turn: dropped, as in Units 9 to 11. |
 | D7 | Case file: one page per unit. |
 | D8 | Unit 2: last; stop before it and report the cost per irregular lesson measured on Units 1 and 4. |
@@ -1360,3 +1361,59 @@ Started on the teacher's word, relayed by the parent session (D8).
 - Rounds: four full rebuilds of every other unit (of five allowed), each followed by a regression run. After the last
   shared change (the vocabulary list): check.js at 1366 x 657 on all 59 pages of Units 1 and 3 to 11, 59 of 59;
   compare.js (0 differences) and inview.js on the 35 pages of the six units whose pages changed.
+
+## Controls round, item A: vertical gaps (branch `claude/ui2-controls`)
+
+Branch `claude/ui2-controls`, started from `claude/ui2-polish-leaks` at `309fb38`. The teacher's note: too much vertical
+gap, seen in 3.1's "Ten elements to find" (46 px between the brief and the task card).
+
+**The measure.** Every pair of consecutive visible blocks inside an activity host (and the models in it), a reading
+model's card, a mission case card and its tasks, and each case file part: the space between what is seen of the two (a
+box with a fill, a border or a shadow, a control or a drawing; else its text and its children's), the block above being
+the nearest earlier sibling that ends above and overlaps across. Rows (flex rows), tables (grids of three or more
+columns) and inline items sharing a line are not stacks. Each reading model as its section first shows it, each mission
+tab as it first opens, each case; 65 pages at 1366 x 657, 1024 x 768 and 768 x 1024.
+
+**Before: 1,148 gaps over 24 px, 68 kinds** (383, 386 and 379 at the three sizes; three more were the scan's own false
+readings, fixed in the scan). By cause, with what was done:
+
+| Cause | Gaps | Kinds | Fix |
+|---|---|---|---|
+| A case card's last block, then "How to work these cases" (a 44 px row with its line centred, plus the block's margin) | 858 | 19 | the block before it keeps no bottom margin; the line sits about 16 px under it (`ui.css`) |
+| A rule of the lesson UI's own components matching a model's class of the same name (`.read .sim`, `.box`, `.tasks` margins of 20 px on a model's own nested parts; `.task`, `.fin`, `.ans`, `.path`, `.term`, `.back`, `.ask`, `.honors p`, `.casecard p`) | 150 | 17 | those rules scoped out of models with `:where(:not(.sim *))`, which adds no weight (`ui.css`, 21 rules) |
+| A case file part's last block, then its Sources line | 48 | 2 | the docked frame's last block keeps no bottom margin; the Sources line 6 px under it (`act.css`) |
+| A case's text, then a model the lesson's own code draws there (the model's first part kept its own top inset) | 36 | 10 | the model's first part (its second when the first is an empty row, Unit 5's case file viewer; the first row inside it, Unit 7's) keeps no top inset (`kit.css`); Unit 4's box model took the case file part picker's 14 px grid margins (`.casepage .steps`), now kept to the picker (`act.css`) |
+| An equation set in its own box at the end of a paragraph (its bottom margin plus the paragraph's) | 12 | 4 | the paragraph's margin only (`kit.css`) |
+| A docked activity's brief stacked over its task card (3.1 at 1366 and 1024: 46 px; 5.3, 6.1, 6.2, 6.3, 7.1 at 768) | 7 | 6 | the brief's last block and the task card's first keep no margin of their own; 3.1's brief keeps no bottom padding from 901 px (`act.css`, `units/3/unit.css`) |
+| Unit 8's case file briefing: the plant diagram's own top margin added to the grid's row gap | 3 | 2 | margin dropped (`units/8/unit.css`) |
+| Room kept on purpose (left, see D20) | 26 | 8 | listed in `check.js` (`GAPS`) |
+| 5.1's jar puzzle: the view controls in the stage's grid column, under the readouts | 8 | 2 | left for item B (the transport bar puts them under the stage); listed in `GAPS` until then |
+
+Room kept on purpose, left (D20): 1.1's card sorter (each card keeps the height of the longest statement); 5.3's
+calculation trainer (its task line keeps the height of the longest task, its key strip two lines); 5.5's measuring
+model (the result line under the table stays empty until a run); 6.2 and 6.3's type sorter (the pattern line stays empty
+until a pick); 6.3's oxidation numbers (its panels share one place, the tallest sets its height); 8.6's reason line
+(kept two lines high); 4.4's drawing task (Check sits at the foot of the drawing). Section breaks in the reading: the
+reading's own spacing between its sections, headings and paragraphs is outside the measure (no model, activity or case
+holds it) and is unchanged; inside the measured places no deliberate section break was found over 24 px.
+
+**After: 0 gaps over 24 px outside the list**, at the three sizes; the gaps the list keeps are counted in `check.js`'s
+summary line.
+
+**Gate.** `check.js` measures it (`gaps`): each reading model as its section first shows it, each mission tab as it first
+opens, each case card; it fails a gap over 24 px that is not in `GAPS`, naming the place and the two blocks. `GAPS=0`
+drops the list. Negative tests: 3.1 as built before this round fails with 14 (the activity's 46 px, its case cards'
+"How to work these cases"); the new 5.5 with `GAPS=0` fails with 1 (`div.tbl` to `p.say`, 52 px).
+
+**Pictures** (`review/polish/`, before | after): `gaps-3-1-activity-1366x657.png`, `gaps-3-1-activity-1024x768.png`
+(3.1's activity head), `gaps-6-1-activity-768x1024.png` (6.1's balancing bench, stacked), `gaps-8-casefile-brief-1366x657.png`
+(Unit 8's case file briefing), `gaps-2-1-case-1366x657.png` (a mission case card with "How to work these cases").
+
+**One side effect, fixed.** Scoping the lesson UI's `.task` rule out of models took 1.3's conversion chain's task line off
+the 20 px side padding it had borrowed; `check.js` (edges) caught its value 15 px outside the card. It now has the house
+inset, 16 px each side and 12 px above (`units/1/unit.css`).
+
+**Gates, item A** (every unit and the hub rebuilt, then unit 1 again for the fix; `git status` clean after the rebuild):
+audit 0 MISSING on every unit; frames load in all three ways; leak gate 0 failures; `check.js` 130 runs (65 pages at
+1366 x 657 and 1024 x 768), 128 passed and 2 failed (1.3 above), both passing after the fix; `inview.js` 130 runs, 0
+failed; `compare.js` 65 lessons and case files, 0 differences; `guards-test.js` 7 units, 0 failed.
