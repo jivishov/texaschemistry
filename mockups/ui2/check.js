@@ -255,12 +255,20 @@ function driver() {
         if (Math.abs(q.width - S) > 1 || Math.abs(q.height - S) > 1) say(nm + 'size', `${nm} is ${Math.round(q.width)} x ${Math.round(q.height)} px, not ${S} x ${S}`);
         if (r === 'play') { if (!filled) say(nm + 'fill', `${nm} is not the filled button`);
           const i = [...b.querySelectorAll('svg')].find(shown); if (!i) say(nm + 'icon', `${nm} shows no icon`); else { const a = mid(R(i)), m = mid(q); if (Math.abs(a[0] - m[0]) > 1.5 || Math.abs(a[1] - m[1]) > 1.5) say(nm + 'mid', `${nm}: its icon is ${Math.round(a[0] - m[0])}, ${Math.round(a[1] - m[1])} px off the centre`); } }
-        else { if (filled) say(nm + 'fill', `${nm} is filled, not quiet`); if (!b.querySelector('svg') && !/^[\u2212+]$/.test(b.textContent.trim())) say(nm + 'sign', `${nm} shows a word, not the house sign`); } });
+        else { if (filled) say(nm + 'fill', `${nm} is filled, not quiet`); if (!b.querySelector('svg') && !/^[\u2212+]$/.test(b.textContent.trim())) say(nm + 'sign', `${nm} shows a word, not the house sign`); }
+        /* the house's line icon (restart) is drawn in line, not filled: a page's scoped rules can leave it a black shape */
+        const li = b.querySelector('svg.ic.icr'); if (li && shown(li)) { const lc = getComputedStyle(li); if (lc.fill !== 'none' || lc.stroke === 'none') say(nm + 'line', `${nm}: its line icon is drawn filled (fill ${lc.fill}, stroke ${lc.stroke})`); } });
       $$('.simnote,.a3cap', root).filter(e => shown(e) && !e.closest('.mbprev')).forEach(e => { const c = getComputedStyle(e), d = Object.keys(api.house.note).filter(k => c[k] !== api.house.note[k]);
         if (d.length) say('note' + e.className, `the note ${ename(e)} differs from the house note in ${d.map(k => `${k} (${c[k]}, not ${api.house.note[k]})`).join(', ')}`); });
       $$('.say', root).filter(shown).forEach(e => { const c = getComputedStyle(e), d = Object.keys(api.house.say).filter(k => c[k] !== api.house.say[k]);
         if (d.length) say('say' + e.className, `the message ${ename(e)} differs from the house message in ${d.map(k => `${k} (${c[k]}, not ${api.house.say[k]})`).join(', ')}`); });
-      let best = null, ba = 0; $$('canvas,svg,img', root).forEach(d => { if (d.closest('button,.ctl,.ui2bar') || (d.parentElement && d.parentElement.closest('svg'))) return; const r = R(d), a = r.width * r.height; if (r.height >= 100 && a > ba) { best = d; ba = a; } });
+      const big = q => { let best = null, ba = 0; $$('canvas,svg,img', q).forEach(d => { if (d.closest('button,.ctl,.ui2bar') || (d.parentElement && d.parentElement.closest('svg'))) return; const r = R(d), a = r.width * r.height; if (r.height >= 100 && a > ba) { best = d; ba = a; } }); return best; };
+      let best = big(root);
+      /* the drawing the view controls act on (the nearest box around the row they came from, read at their mark, that holds a
+         drawing) is the stage when it is not the largest (7.1's gas box beside its speed graph) */
+      const vb = tr.find(([b, r]) => ['zout', 'zin', 'view'].includes(r));
+      if (best && vb) { const b = vb[0]; let h = b.parentElement; if (b.dataset.ui2from) { const w = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT); let c; while ((c = w.nextNode())) if (c.data === 'ui2:' + b.dataset.ui2from) { h = c.parentNode; break; } }
+        for (; h && h !== root; h = h.parentElement) { const d = big(h); if (d) { best = d; break; } } }
       if (best) { let s = best; const flow = e => { const c = getComputedStyle(e); return c.display !== 'none' && !['absolute', 'fixed'].includes(c.position) && R(e).height > 0; };
         while (s.parentElement && s.parentElement !== root && ![...s.parentElement.children].some(c => c !== s && flow(c))) s = s.parentElement;
         const st = R(s), play = tr.filter(([b, r]) => r !== 'reset'), bar = $('.ui2bar', root);
@@ -278,7 +286,11 @@ function driver() {
           .forEach(c => say('under' + c.className, `a control row (${ename(c)}) sits under the stage`)); }
       $$('.grp>.lab,.ctl>.lab', root).filter(shown).forEach(l => { const c = l.nextElementSibling; if (!c || !shown(c)) return; const a = R(l), b = R(c);
         const line = b.top < a.bottom - 2 && b.left >= a.right - 1, over = Math.abs(b.left - a.left) <= 2 && b.top >= a.bottom - 2 && b.top - a.bottom <= 12;
-        if (!line && !over) say('lab' + l.textContent, `the label "${l.textContent.trim()}" is not on the line of its control`); }); },
+        if (!line && !over) say('lab' + l.textContent, `the label "${l.textContent.trim()}" is not on the line of its control`); });
+      /* a label whose controls all went into the bar is not left on its own (a mark of a moved part where they were) */
+      $$('.grp>.lab,.ctl>.lab,.grp>label,.ctl>label', root).filter(l => shown(l) && !l.closest('.ui2bar') && !inAns(l)).forEach(l => { const g = l.parentElement;
+        if ([...g.childNodes].some(x => x.nodeType === 8 && /^ui2:\d+$/.test(x.data)) && ![...g.children].some(x => x !== l && shown(x) && !x.matches('.lab,label')))
+          say('alone' + l.textContent, `the label "${l.textContent.trim()}" is left without its control`); }); },
     /* the controls of the models in the activity of mission tab k, and again after each press of their own buttons (at
        most cap each, the answer's buttons left alone): run once the page's other checks are done, a press may change what
        an activity keeps */
@@ -298,12 +310,17 @@ function driver() {
         ['bar 30 px under the stage', /px under the stage, not 8/, () => st(bar(), 'margin-top', '30px')],
         ['bar on two lines', /more than one line/, () => { st(bar(), 'flex-wrap', 'wrap'); st(bar(), 'width', '60px'); st(bar(), 'min-width', '0'); }],
         ['bar off the left edge', /off the stage's left edge/, () => st(bar(), 'margin-left', '40px')],
-        ['a control row under the stage', /sits under the stage/, () => { const d = document.createElement('div'); d.className = 'ctl ui2negrow'; d.innerHTML = '<button class="btn">x</button>'; bar().after(d); }],
+        ['a control row under the stage', /sits under the stage/, () => { const d = document.createElement('div'); d.className = 'ctl ui2negrow'; d.innerHTML = '<button class="btn">x</button>'; bar().after(d);
+          /* a bar in a tall picture's grid cell: the row goes in that cell too, under the bar (beside the picture it is a setup row) */
+          const bs = bar().style; if (bs.gridColumn) { d.style.cssText = `grid-column:${bs.gridColumn};grid-row:${bs.gridRow};align-self:start;margin-top:${parseFloat(bs.marginTop) + bar().offsetHeight + 8}px`; } }],
         ['Play 60 px wide', /Play .* px, not/, () => { const b = $('[data-ui2=play]', r); st(b, 'width', '60px'); st(b, 'min-width', '60px'); st(b, 'max-width', 'none'); }],
         ['Play not filled', /not the filled button/, () => st($('[data-ui2=play]', r), 'background-color', 'rgb(255, 255, 255)')],
         ['a step button with a word', /shows a word/, () => { const b = $('.ui2bar .icstep', r) || $('.ui2bar [data-ui2=reset]', r); const v = b && b.querySelector('svg'); if (!v) return false; { const t = document.createTextNode('Step'); v.replaceWith(t); undo.push(() => t.replaceWith(v)); } }],
+        ['a line icon filled', /line icon is drawn filled/, () => { const v = $('svg.ic.icr', r); if (!v) return false; st(v, 'fill', 'rgb(0, 0, 0)'); st(v, 'stroke', 'none'); }],
         ['the note in another size', /differs from the house note/, () => { const e = $('.simnote,.a3cap', r); if (!e) return false; st(e, 'font-size', '12px'); }],
         ['the message in another font', /differs from the house message/, () => { let e = $('.say', r); if (!e) { e = document.createElement('p'); e.className = 'say ui2negsay'; e.textContent = 'x'; r.appendChild(e); } st(e, 'font-family', 'serif'); }],
+        ['a label left without its control', /left without its control/, () => { const g = document.createElement('div'); g.className = 'grp ui2negrow';
+          g.innerHTML = '<span class="lab">Step</span><!--ui2:0-->'; const c = $('.ctl:not(.ui2bar)', r) || r; c.appendChild(g); }],
         ['a label left at a line end', /is not on the line of its control/, () => { const l = $('.grp>.lab,.ctl>.lab', r); if (!l) return false; const g = l.parentElement, sp = document.createElement('span'); sp.className = 'ui2negsp'; sp.style.cssText = 'display:inline-block;width:40px;height:4px;flex:none';
           l.before(sp); st(g, 'display', 'flex'); st(g, 'flex-wrap', 'wrap'); st(g, 'width', (l.getBoundingClientRect().width + 70) + 'px'); }],
       ];

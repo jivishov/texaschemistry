@@ -96,16 +96,22 @@
     Object.defineProperty(b,'textContent',{configurable:true,get(){return w},set(v){w=String(v).replace(/\s+/g,' ').trim();draw()}});draw()};
   const ORDER=['back','play','fwd','k','reset','zout','zin','view'];
   const R=e=>e.getBoundingClientRect(),flow=e=>{const c=getComputedStyle(e);return c.display!=='none'&&!['absolute','fixed'].includes(c.position)&&R(e).height>0};
-  const stage=root=>{let best=null,ba=0;root.querySelectorAll('canvas,svg,img').forEach(d=>{if(d.closest('button,.ctl,.ui2bar')||(d.parentElement&&d.parentElement.closest('svg')))return;
-      const r=R(d),a=r.width*r.height;if(r.height>=100&&a>ba){best=d;ba=a}});
-    if(!best)return null;let s=best;
-    while(s.parentElement&&s.parentElement!==root&&![...s.parentElement.children].some(c=>c!==s&&flow(c)))s=s.parentElement;
+  const big=a=>{let best=null,ba=0;a.querySelectorAll('canvas,svg,img').forEach(d=>{if(d.closest('button,.ctl,.ui2bar')||(d.parentElement&&d.parentElement.closest('svg')))return;
+      const r=R(d),x=r.width*r.height;if(r.height>=100&&x>ba){best=d;ba=x}});return best};
+  const isRow=p=>{const c=getComputedStyle(p);return (c.display.includes('flex')&&c.flexDirection.startsWith('row'))||(c.display.includes('grid')&&c.gridTemplateColumns.trim().split(/\s+/).length>1)};
+  /* the drawing a model's view controls (zoom, Reset view) act on: the nearest box around the row they came from that holds
+     a drawing. It is the stage when it is not the largest drawing (7.1's gas box beside its larger speed graph), and the
+     stage then stays inside its column, so the bar goes under that drawing and not under the row of both */
+  const viewOf=root=>{const b=[...root.querySelectorAll('button')].find(b=>['zout','zin','view'].includes(role(b))&&!inAns(b,root));if(!b)return null;
+    for(let h=b._ui2m&&b._ui2m.isConnected?b._ui2m.parentNode:b.parentElement;h&&h!==root;h=h.parentElement){const d=big(h);if(d)return d}return null};
+  const stage=root=>{let best=big(root);if(!best)return null;const v=viewOf(root),vw=!!v&&v!==best;if(vw)best=v;let s=best;
+    while(s.parentElement&&s.parentElement!==root&&![...s.parentElement.children].some(c=>c!==s&&flow(c))&&!(vw&&s.parentElement.parentElement!==root&&isRow(s.parentElement.parentElement)))s=s.parentElement;
     s._ui2d=best;return s};
   U2.stageOf=stage;
   /* the bar goes after the stage, or after the box around it when that box is a row (the stage beside a table: 6.1's
      reactions) or too narrow for the bar */
   const place=(root,s,bar)=>{let h=s;s.after(bar);const need=bar.scrollWidth;
-    while(h.parentElement&&h.parentElement!==root){const p=h.parentElement,c=getComputedStyle(p),row=(c.display.includes('flex')&&c.flexDirection.startsWith('row'))||(c.display.includes('grid')&&c.gridTemplateColumns.trim().split(/\s+/).length>1);
+    while(h.parentElement&&h.parentElement!==root){const p=h.parentElement,c=getComputedStyle(p),row=isRow(p);
       if(!row&&p.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)>=need-1)break;h=p}
     if(bar.previousElementSibling!==h)h.after(bar);return h};
   /* the stage's left and right edges: those of the drawing as it shows, the drawing and the boxes around it as wide as it
@@ -172,7 +178,11 @@
       /* a row, or the outermost rows inside a block that follows (1.3's and 1.4's action rows in the readouts' bar) */
       if(n.matches(RW)){if(ok(n))mv.push([n,x])}else n.querySelectorAll(RW).forEach(r=>{const o=r.parentElement.closest(RW);if((!o||!n.contains(o))&&ok(r))mv.push([r,x])});n=n.nextElementSibling}}
     mv.forEach(([r,x])=>{mark(r);x.before(r)});
-    root.querySelectorAll(ROWS).forEach(c=>{if(c===bar)return;c.classList.toggle('ui2empty',![...c.children].some(x=>getComputedStyle(x).display!=='none'&&!x.hidden))});
+    /* a group or row the bar has taken every control from (a mark of a moved part in it) and that shows only its label is
+       hidden with the label (11.2's "Step" over its step buttons): the buttons in the bar carry their own names */
+    const lone=c=>{const k=[...c.children].filter(x=>getComputedStyle(x).display!=='none'&&!x.hidden);return k.length>0&&k.every(x=>x.matches('.lab,label')&&!x.querySelector('input,select,button,textarea'))&&[...c.childNodes].some(n=>n.nodeType===8&&/^ui2:\d+$/.test(n.data))};
+    root.querySelectorAll('.grp').forEach(g=>{if(!g.closest('.ui2bar'))g.classList.toggle('ui2empty',lone(g))});
+    root.querySelectorAll(ROWS).forEach(c=>{if(c===bar)return;c.classList.toggle('ui2empty',![...c.children].some(x=>getComputedStyle(x).display!=='none'&&!x.hidden)||lone(c))});
     /* a row moved above the stage that the bar has emptied goes back to its mark, so it does not stand first in the model */
     root.querySelectorAll(ROWS).forEach(c=>{if(c!==bar&&c.classList.contains('ui2empty')&&c._ui2m&&c._ui2m.isConnected&&c._ui2m.nextSibling!==c)back(c)});
     if(bar&&bars){fit(bar,s,root);if(s._ui2ro!==bar&&typeof ResizeObserver!=='undefined'){s._ui2ro=bar;new ResizeObserver(()=>fit(bar,s,root)).observe(s)}}}

@@ -123,14 +123,14 @@ button that shows a word shows the house sign and keeps the word as its name (a 
 calculation's "Back" and "Next step"); the buttons of the model's own answer parts (an answer row, a pick, a task) keep
 their words. Control rows after the stage move above it from each level between the stage and the model, also the
 outermost rows inside a block that follows (1.3's and 1.4's action rows in the readouts' bar); a row with a text or
-number box stays where it is. A tall picture beside its controls (`.tallpic`) keeps its bar in the picture's grid column, 8 px under it; the bar sticks under the picture and the picture keeps room for it, so the two leave the screen together. Exceptions the gate allows, each a decision in the log: 2.1's "Your model" picture keeps
+number box stays where it is. A tall picture beside its controls (`.tallpic`) keeps its bar in the picture's grid column, 8 px under it; the bar sticks under the picture and the picture keeps room for it, so the two leave the screen together. The stage is the model's largest drawing, or, when its view controls (zoom, Reset view) came from beside another drawing, that drawing, kept inside its own column (7.1's gas box beside its larger speed graph). A group or row the bar has taken every control from and that shows only its label is hidden with the label (11.2's "Step"). The restart's line icon keeps its line inside an activity too (`kit.css`; the page's copy of ui.css leaves out an activity's parts). Exceptions the gate allows, each a decision in the log: 2.1's "Your model" picture keeps
 its caption look (`.mbprev`); 2.5's family predictor stacks a label over its control at the control's left edge
 (within 12 px). `U2.BARS`, when a page sets it, limits the bar and the measure to the models it names (the pilot used
 it; no page sets it now). The moved controls leave a comment where each was (`ui2:N`, the part `data-ui2from=N`):
 `compare.js` reads a model's text and presses its buttons in the model's own order with it. `CTLNEG=1 node check.js
-PAGE W H` is the gate's negative test: on the first model with a bar it puts in eleven faults one at a time (the bar's
+PAGE W H` is the gate's negative test: on the first model with a bar it puts in thirteen faults one at a time (the bar's
 order, 30 px under the stage, two lines, off the stage's left edge, a control row under the stage, Play 60 px wide,
-Play not filled, a step button with a word, the note's size, the message's font, a label at a line's end) and fails
+Play not filled, a step button with a word, the restart's line icon drawn filled, the note's size, the message's font, a label at a line's end, a label left without its control) and fails
 when the gate misses one (a fault whose part the model does not have is reported as not applicable).
 
 An activity must draw, its model controls respond and a stray answer in each answer box get a message; then it is worked
