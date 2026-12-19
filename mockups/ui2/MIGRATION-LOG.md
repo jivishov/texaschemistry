@@ -961,3 +961,16 @@ Check tools, and what each no longer asserts:
 - `compare.js`, activities: 2.1's builder is counted as mounted when it is drawn (`#mbody > .build`), since the
   published controller draws it without a `mount`. It no longer asserts that `mount()` was called for that tab; it
   asserts that the builder is on the page. No other unit has a builder.
+
+The vocabulary list (found reading 2.5's review; a fidelity defect in six units):
+
+- The published reading is a book: a long vocabulary list is split over its pages, and each part after the first is a
+  copy of the list without its id. `dump.js` read the first part only (at 1366 x 900), so eleven pages showed a short
+  list: 1.1 12 of 21 words, 1.2 2 of 22, 1.3 2 of 9, 1.4 6 of 8, 2.5 2 of 21, 3.1 4 of 23, 3.2 2 of 12, 4.1 9 of 24, 5.1
+  14 of 17, 8.3 5 of 7, 11.1 14 of 15. It now reads every part, in order. `audit.py` asserts that the list holds every
+  glossary term the published reading uses (each term button's word, sorted, without repeats, as the published code
+  makes it); it passes on all 57 lesson pages of Units 1 to 11. Pages changed: those ten of Units 1, 3, 4, 5, 8 and 11,
+  each in one line (the page's `window.LIVE` data, its `vocab` list); each list gains words and loses none. Every other
+  page of Units 1 and 3 to 11 (49) is byte-identical. On Units 1, 3, 4, 5, 8 and 11, after the change: check.js at 1366
+  x 657 on all 35 pages, 35 of 35; compare.js 0 differences on all 35; inview.js at 1366 x 657 and 1024 x 768, 35 of 35;
+  frames and audit pass in every build (kit 74 of 74).

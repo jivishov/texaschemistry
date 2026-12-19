@@ -34,8 +34,12 @@ const count = M => M.order.map(t => M[t].mount ? 'activity' : M[t].build ? 'buil
     if (p.errs.length) console.log(`  missions-${unit}-${L}.html: script errors on the published page: ${p.errs.join(' | ')}`);
     await p.close();
     p = await open(`reading-${unit}-${L}.html`);
+    /* the vocabulary list: the published book splits a long list over its pages, and the part on the next page is a copy
+       of the list without its id (the book keeps the list as its _root). Every part is read, in order; before, only the
+       first was (at 1366 x 900: 2 of 22 words in 1.2, 2 of 21 in 2.5) */
     const r = await p.evaluate(() => { const j = v => JSON.parse(JSON.stringify(v === undefined ? null : v));
-      return { LESSON: j(window.LESSON), OBJ: j(window.OBJ), ITEMS: j(window.ITEMS), GLOSS: j(window.GLOSS), vocab: [...document.querySelectorAll('#vocab .term')].map(t => t.dataset.t) }; });
+      const V = document.getElementById('vocab'), parts = V ? [...document.querySelectorAll('.vocab, #vocab')].filter(l => l === V || l._root === V) : [];
+      return { LESSON: j(window.LESSON), OBJ: j(window.OBJ), ITEMS: j(window.ITEMS), GLOSS: j(window.GLOSS), vocab: parts.flatMap(l => [...l.querySelectorAll('.term')].map(t => t.dataset.t)) }; });
     if (p.errs.length) console.log(`  reading-${unit}-${L}.html: script errors on the published page: ${p.errs.join(' | ')}`);
     await p.close();
     all[L] = { ...m, ...r };

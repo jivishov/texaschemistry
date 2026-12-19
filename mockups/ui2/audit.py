@@ -334,6 +334,14 @@ def audit(unit, no, src, D, page_path, show):
             want = M[k].get('picks') or D.get('PICKS') or D.get('MPICKS')
             if json.dumps(want, sort_keys=True) != json.dumps(pt.get('picks'), sort_keys=True):
                 bad(f'missions {k}: the set of choices for naming the idea differs')
+    # the review's vocabulary: the published reading lists every term it uses (its own code: each term button's word, sorted,
+    # without repeats). The new page lists the same words, less a term with no glossary entry (above). A list read from the
+    # first of the book's pages only (the dump before Unit 2) fails here
+    if soup.select_one('#vocab') is not None:
+        used = sorted({b['data-t'] for b in soup.select('button.term') if b.get('data-t')})
+        if [t for t in used if t in D['GLOSS']] != L.get('vocab'):
+            gone = [t for t in used if t in D['GLOSS'] and t not in (L.get('vocab') or [])]
+            bad(f'vocabulary: {len(L.get("vocab") or [])} words listed, the published reading uses {len(used)}' + (f'; not listed: {", ".join(gone[:8])}' if gone else ''))
 
     print(f'lesson {unit}.{no}: {R["blocks"]} text blocks, {len(R["moved"])} moved, {len(R["missing"])} MISSING; '
           f'{R["numbers"]} answer sets and {R["keys"]} mission keys compared' + (f'; {R["drawings"]} drawings as written' if R.get('drawings') else '')
