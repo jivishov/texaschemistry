@@ -35,11 +35,19 @@ window.__txt=(e,drop)=>{if(!e)return '';if(window.UI2GUARD&&UI2GUARD.refresh)UI2
   /* an icon button (adapter.js, .icb) reads as its word, and a step button (.icstep) as its triangle, as their own
      textContent does; a copy would read only the icon */
   const ob=[...e.querySelectorAll('button.icb,button.icstep')],cb=[...c.querySelectorAll('button.icb,button.icstep')];cb.forEach((x,i)=>{x.textContent=ob[i].textContent});
+  /* a model's controls that adapter.js moved (into the bar under the stage, or a row above it) read where the model put
+     them: each at the comment that marks its place (ui2:N, the part data-ui2from=N) */
+  const tw=document.createTreeWalker(c,NodeFilter.SHOW_COMMENT),ms=[];while(tw.nextNode())if(/^ui2:\\d+$/.test(tw.currentNode.data))ms.push(tw.currentNode);
+  ms.forEach(m=>{const x=c.querySelector('[data-ui2from="'+m.data.slice(4)+'"]');if(x)m.replaceWith(x)});
   (drop||[]).concat(['.ui2held']).forEach(s=>c.querySelectorAll(s).forEach(x=>x.remove()));return __norm(c.textContent)};
 window.__set=(inp,v)=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))};
 window.__wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* an activity's text: without the parts the new page moves on purpose (window.UI2MOVED of the unit's driver data, keyed by
    the activity's tab, each part with its reason: units/3/drive.js), then each moved part's own text, read where it is */
+/* the elements of h in the model's own order: a part adapter.js moved (data-ui2from=N) is read at the comment that
+   marks its place (ui2:N) */
+window.__morder=h=>{const out=[],ids=new Set(),tw=document.createTreeWalker(h,NodeFilter.SHOW_COMMENT);while(tw.nextNode())if(/^ui2:\\d+$/.test(tw.currentNode.data))ids.add(tw.currentNode.data.slice(4));
+  const go=n=>{for(const c of n.childNodes){if(c.nodeType===8&&/^ui2:\\d+$/.test(c.data)){const x=h.querySelector('[data-ui2from="'+c.data.slice(4)+'"]');if(x){out.push(x);go(x)}}else if(c.nodeType===1&&!(c.dataset.ui2from&&ids.has(c.dataset.ui2from))){out.push(c);go(c)}}};go(h);return out};
 window.__act=(h,k)=>{const mv=((window.UI2MOVED||{})[k]||[]).map(m=>m.box);return __txt(h,['.mhead','.cnav','.v3scale'].concat(mv))+mv.map(s=>' | '+s+': '+__txt(h.querySelector(s))).join('')};
 /* an activity has settled when, over three reads 80 ms apart, its text and its buttons (each one's name and whether it is
    enabled) stay the same and nothing in it plays: no control shows Pause, and no 3D scene (U2.anim3d, root._a3) is between
@@ -179,7 +187,7 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
         ins.forEach((f, k) => __set(f, vs[k]));
         const b = [...root.querySelectorAll('button')].find(x => /check/i.test(x.textContent)); if (!b) return null; b.click(); await __wait(30);
         const say = root.querySelector('.say');
-        return { ok: !!(say && say.classList.contains('ok')), msg: say ? say.className + ' | ' + __norm(say.textContent) : '', all: __norm(root.textContent) };
+        return { ok: !!(say && say.classList.contains('ok')), msg: say ? say.className + ' | ' + __norm(say.textContent) : '', all: __txt(root) };
       }, [id, vs, isNew]);
       const o = await run(orR, false), n = await run(nw, true);
       out.compared.we++;
@@ -301,7 +309,7 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
     if (nb[0] !== nb[1]) diff(`activity ${k}: answer boxes`, nb[0], nb[1]);
     run.boxes = Math.min(nb[0], nb[1]);
     const enter = (r, j, v) => `(async()=>{const i=${boxes(r)}[${j}];if(!i)return null;let n=i.parentElement,b=null;for(let d=0;n&&d<5&&!b;d++,n=n.parentElement)b=[...n.querySelectorAll('button')].find(x=>/^Check/.test(x.textContent.trim()));
-      if(!b)return null;__set(i,'${v}');b.click();await __wait(60);await __settle(document.querySelector('${r}'));const t=i.closest('.task')||n;return __norm(t.textContent)})()`;
+      if(!b)return null;__set(i,'${v}');b.click();await __wait(60);await __settle(document.querySelector('${r}'));const t=i.closest('.task')||n;return __txt(t)})()`;
     const tasks = await nw.evaluate(k => { const t = (window.MISSIONS || {})[k]; return t && Array.isArray(t.tasks) ? t.tasks.map(x => x.ans) : null; }, k);
     for (let j = 0; j < Math.min(nb[0], nb[1]); j++) {
       const vs = [['stray value', '123456.7']].concat(tasks && tasks[j] != null ? [['answer', String(+(+tasks[j]).toPrecision(6))]] : []);
@@ -314,7 +322,7 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
        the activity: its own Next to the next mission, Start over) */
     if (!nb[0]) {
       const press = (r) => `(async()=>{const h=document.querySelector('${r}');const bs=[...h.querySelectorAll('button')].filter(b=>!b.disabled&&!b.hidden&&!b.closest('[hidden]')&&!b.closest('.cnav')&&!/next$/.test(b.id)&&!/^(Finish|Start over|Reset)/.test(b.textContent.trim())&&!b.classList.contains('correct')&&!b.classList.contains('wrong')&&b.getAttribute('aria-pressed')!=='true');
-        const b=bs[(window.__pk=(window.__pk||0)+1)%bs.length];if(!b)return null;const nm=x=>(x.getAttribute('aria-label')||x.textContent).trim(),was=bs.map(nm).join(', '),it=nm(b);
+        const mo=__morder(h);bs.sort((x,y)=>mo.indexOf(x)-mo.indexOf(y));const b=bs[(window.__pk=(window.__pk||0)+1)%bs.length];if(!b)return null;const nm=x=>(x.getAttribute('aria-label')||x.textContent).trim(),was=bs.map(nm).join(', '),it=nm(b);
         b.click();await __wait(60);await __settle(h);return 'pressed '+it+' of ['+was+'] | '+__act(h,'${k}')})()`;
       for (let j = 0; j < 40; j++) {
         const o = await om.evaluate(press(ROOT_OLD)), n = await nw.evaluate(press(ROOT_NEW));

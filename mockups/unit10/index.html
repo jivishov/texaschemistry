@@ -817,6 +817,34 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .casecard>.sim:not([data-sim])>:first-child{margin-top:0;padding-top:0}
 .casecard>.sim:not([data-sim])>:first-child:empty+*{margin-top:0;padding-top:0}
 .casecard>.sim:not([data-sim])>.ctl:first-child>.ctl:first-child{padding-top:0}
+/* A model's playback and view controls: one bar under the stage, with the stage's edges (adapter.js, part 3). Play or Pause
+   is the one filled button, 44 px square; the step signs, restart and zoom are 44 px and quiet; the step count is quiet
+   text; restart and the view's controls sit at the right end. One row, never wrapped */
+.sim .ctl.ui2bar,[data-sim] .ctl.ui2bar{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:0;margin:8px 0 0;box-sizing:border-box;min-width:max-content;max-width:none;grid-column:auto;justify-content:flex-start}
+.ctl.ui2bar>.btn{flex:none;margin:0;min-height:44px;height:44px;border-radius:12px}
+/* a model may hold its Play at the width of its longer word (4.5: min-width 5.4em on the button): the square wins */
+.ctl.ui2bar>.btn:is(.icb,.icstep,[data-ui2=zout],[data-ui2=zin]){width:44px!important;min-width:44px!important;max-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.ctl.ui2bar>.btn[data-ui2=play]{background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink)}
+.ctl.ui2bar>.btn:not([data-ui2=play]){background:var(--surface);border:1px solid var(--line2);color:var(--ink)}
+.ctl.ui2bar>.btn[data-ui2=view]{padding:0 14px;width:auto}
+.ctl.ui2bar>[data-ui2=count]{margin:0 0 0 4px;font:500 13px var(--mono);color:var(--muted);white-space:nowrap}
+.ctl.ui2bar>.ui2end,.ctl.ui2bar>.ui2end.btn{margin-left:auto}
+.ui2empty{display:none!important}
+@media (pointer:coarse){.ctl.ui2bar>.btn{min-height:48px;height:48px}.ctl.ui2bar>.btn:is(.icb,.icstep,[data-ui2=zout],[data-ui2=zin]){width:48px!important;min-width:48px!important;max-width:48px}}
+/* the setup zone above the stage: groups 12 px apart, a label 8 px from its control, and a label never left at the end of
+   a line without its control (a long segmented choice wraps inside itself). The model's rhythm: its setup rows 12 px
+   under the prompt and 8 px apart, the stage 12 px under them, the bar 8 px under the stage, the readouts 12 px under
+   the bar, the message 12 px under them, then the source note */
+.ui2b .ctl,.ui2b.ctl{gap:8px 12px}
+.ui2b .grp{gap:8px;flex-wrap:nowrap}
+.ui2b .grp>.seg{min-width:0}
+.sim.ui2b>.ctl:first-child{padding-top:12px}
+.sim.ui2b .ctl+.ctl:not(.ui2bar){padding-top:8px}
+.sim.ui2b .ros{padding-top:12px}
+.sim.ui2b .say{margin-top:12px}
+/* a model's source note and caption take the house note, in a reading card, an activity or a case alike: the note's
+   font and size, its left rule, the sunk fill the lesson's notes have */
+.ui2b.ui2b :is(.simnote,.a3cap){margin-top:12px;padding:2px 0 2px 12px;border-left:3px solid var(--line2);border-radius:10px;background:var(--sunk);font:500 14.5px/1.5 var(--display);color:var(--ink)}
 
 /* Unit 10's own classes: full-width readouts, slider rows, the fixed notes of its models, the sorter's cards,
    the steps of the 10.3 investigation, equations, and the ledgers and energy diagrams of the missions */

@@ -21,6 +21,7 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 | D18 | A give-away whose value the mission's own case states is left as it is and listed as residual, as D13 does for the reading's text: 2.1 m1-3, whose evidence gives the ratio 1,836 that the task turns into a count of electrons. |
 | D19 | A panel a model lays over itself (4.1's element picker, "Choose from the table") covers the whole model by design: `check.js` lets the panel span the card and measures its parts, which keep the same 16 px inset as every other part. |
 | D20 | Vertical rhythm in models, activities and mission cases: 8, 12, 16 or 24 px between stacked blocks, at most 24, never a block's padding and the next one's margin both. Room a model keeps on purpose for a line still to come (a card held at its longest statement, an empty result line, a reason line kept two lines high) is left as it is and listed in `check.js` (`GAPS`), each with its reason. The reading's own spacing outside a model (between its sections, headings and paragraphs) is not part of this measure and is unchanged. |
+| D21 | A model's controls in two zones: choices and the experiment's buttons above the stage, playback and view controls in one bar 8 px under it (`adapter.js` part 3). The buttons are the model's own, moved, not copied; a comment marks where each was, so `compare.js` reads text and presses buttons in the model's order. A word step or restart button ("Step", "Start", "Start again") shows the house sign and keeps its word as name, tooltip and text for the model. Reset joins the bar only when there is playback or a view control. 5.1's jar puzzles: the bar shares the stage's grid cell (a flexible fourth row takes what the stage needs), instead of a row under the readouts. The gap measure reads the block above on screen, not in the page's order (5.1's answer row comes before its message in the page, after it on screen: it was the false 142 px). Pilot on four models (`U2.BARS`) before the roll-out. |
 | D6 | Book view with page turn: dropped, as in Units 9 to 11. |
 | D7 | Case file: one page per unit. |
 | D8 | Unit 2: last; stop before it and report the cost per irregular lesson measured on Units 1 and 4. |
@@ -1370,7 +1371,8 @@ gap, seen in 3.1's "Ten elements to find" (46 px between the brief and the task 
 **The measure.** Every pair of consecutive visible blocks inside an activity host (and the models in it), a reading
 model's card, a mission case card and its tasks, and each case file part: the space between what is seen of the two (a
 box with a fill, a border or a shadow, a control or a drawing; else its text and its children's), the block above being
-the nearest earlier sibling that ends above and overlaps across. Rows (flex rows), tables (grids of three or more
+the sibling that ends nearest above and overlaps across (in the page's order or not: a grid can place a later part
+above). Rows (flex rows), tables (grids of three or more
 columns) and inline items sharing a line are not stacks. Each reading model as its section first shows it, each mission
 tab as it first opens, each case; 65 pages at 1366 x 657, 1024 x 768 and 768 x 1024.
 
@@ -1417,3 +1419,44 @@ inset, 16 px each side and 12 px above (`units/1/unit.css`).
 audit 0 MISSING on every unit; frames load in all three ways; leak gate 0 failures; `check.js` 130 runs (65 pages at
 1366 x 657 and 1024 x 768), 128 passed and 2 failed (1.3 above), both passing after the fix; `inview.js` 130 runs, 0
 failed; `compare.js` 65 lessons and case files, 0 differences; `guards-test.js` 7 units, 0 failed.
+
+## Controls round, item B pilot: two zones on four models
+
+The teacher's note: a model's controls are too stacked up and not elegantly placed. Pilot on four models before the
+roll-out (`U2.BARS` in `adapter.js` names them): 4.5's conductivity tester (playback: previous step, Play, next step),
+8.1's salt dissolving (a 3D view with playback, the step count, restart "Start", zoom and Reset view), 2.3's mass
+spectrometer (only segmented choices and one action, no playback; its controls sat under the stage) and 5.1's jar
+puzzles in the mission activity (a kit model in an activity; its view controls sat in the stage's column under the
+readouts and the message, about 170 px below the stage).
+
+**What changed.** `adapter.js` part 3: the stage is the model's largest drawing (100 px tall or more, not in a control
+row) and the box around it that holds nothing else; playback and view controls move into a bar after it, which takes the
+stage's left edge and width, 8 px under it (a ResizeObserver keeps it fitted; a model laid out while hidden is laid out
+when it gets its size); control rows after the stage move above it, in their order; a row left empty is hidden. A body
+observer lays a model out again when a part is added to it or taken from it (a model that draws its controls again).
+`kit.css`: the bar (Play filled, 44 px square; the others quiet, 44 px; the step count quiet text; restart and the view's
+controls at the right end), the setup zone (groups 12 px apart, a label 8 px from its control, a label never alone at a
+line's end), the rhythm (setup rows 12 px under the prompt and 8 apart, readouts and message 12 px apart) and the house
+note (a source note or caption: font, size, left rule and the sunk fill of the reading's notes, in activities too; 8.1's
+caption was a serif 14.4 px). `units/5/unit.css`: 5.1's grid. `check.js`: the `controls` gate; the step-sign check
+accepts a word step button (its word stays its text); the same-sign rule counts Start, Start again and Restart as
+Reset's sign. `compare.js`: reads moved parts at their marks, presses buttons in the model's order.
+
+**Keyboard order.** The parts are moved in the page, so the order of Tab is the order on screen: setup rows, stage, bar.
+5.1's grid places the bar in the stage's cell, right after the stage in the page too.
+
+**Gate.** `check.js` (`controls`), on each model the bar is for: as first shown and after each press in the reading, in
+an activity as it opens, once it is worked and after each press of its own buttons, in a case before and after its
+models are pressed. Negative test: 4.5 as built before this change fails with 35 (Play 81 x 44 px in four models,
+playback not in a bar under the stage, 4.5's case model's control row under its stage). A model inside an activity sits
+in the activity's task list, so the gate and the adapter leave out only the answer parts inside the model, not the model
+itself: an activity's model buttons are measured too.
+
+**Gates, pilot build.** Every unit and the hub rebuilt, `git status` clean apart from the change. audit 0 MISSING,
+frames ok, leak gates ok on every unit with guards. check.js 130 runs, 0 failed (the controls gate ran on 55 model views
+at each size: 8 on 2.3 with 5 after a press in an activity's model, 11 on 4.5, 27 on 5.1 with 3 after a press in the
+activity's model, 9 on 8.1). inview.js 130 runs, 0 failed. compare.js 65 runs, 0 differences. guards-test.js 7 units, 0 failed.
+
+**Pictures** (`review/polish/`, before | after, 1366 x 657 and 1024 x 768): `controls-pilot-4-5-conductivity-*.png`,
+`controls-pilot-8-1-salt-*.png`, `controls-pilot-2-3-massspec-*.png`, `controls-pilot-5-1-jars-activity-*.png`.
+

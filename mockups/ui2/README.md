@@ -104,6 +104,18 @@ model keeps on purpose for a line still to come (1.1's card sorter, 5.3's calcul
 6.3's type sorter, 6.3's oxidation panels, 8.6's reason line, 4.4's Check at the foot of the drawing) is listed in `GAPS`
 in check.js, each pair with its reason; `GAPS=0` drops the list.
 
+A model's controls in two zones (`controls`; `adapter.js` part 3 lays them out): its choices and its experiment's buttons
+above the stage; its playback and view controls in one bar 8 px under the stage, from the stage's left edge (previous
+step, Play or Pause, next step, the step count; restart, zoom out, zoom in, Reset view at the right end), on one line at
+768 px and wider. Play or Pause is 44 px square and filled, its icon centred; step, restart and zoom buttons are 44 px,
+quiet, with the house sign; the source note and the message take the house style; no other control row under the stage;
+a label on the line of its control. Measured on each reading model as it first shows and after each press, on each
+activity's models as the tab opens, once it is worked and after each press of their own buttons (after the reload
+checks, as a press can change what the activity keeps), and on each case's models before and after they are pressed.
+`U2.BARS`, when a page sets it, limits the bar and the measure to the models it names (the pilot). The moved controls
+leave a comment where each was (`ui2:N`, the part `data-ui2from=N`): `compare.js` reads a model's text and presses its
+buttons in the model's own order with it.
+
 An activity must draw, its model controls respond and a stray answer in each answer box get a message; then it is worked
 to its end as a student would, and must report all of its total done and mark its mission done:
 
@@ -268,7 +280,7 @@ a student does (with the unit's `drive.js`, as `check.js` loads it) and checks t
 | `app.js` | Sections, worked examples, checks, missions, saved answers, model mounting, the part shown (`#read`, `#mission`) |
 | `ui.css` | The lesson UI's styles, taken from the lesson 7.5 mock |
 | `kit.css` | New look for the kit's own model controls, and the kit's content classes |
-| `adapter.js` | Model readouts keep their subscripts when a row changes width; Play, Pause, Reset and Start over buttons become icons, also a button a model sets to one of those words later (Unit 4's "Freeze", which reads "Pause" while its ice grows) |
+| `adapter.js` | Model readouts keep their subscripts when a row changes width; Play, Pause, Reset and Start over buttons become icons, also a button a model sets to one of those words later (Unit 4's "Freeze", which reads "Pause" while its ice grows); a model's playback and view controls move into one bar under its stage, its other control rows above it (part 3) |
 | `check.js` | End-to-end check |
 | `inview.js` | Source column in view: with the last task of an activity on screen, its source column is too |
 | `frames.js` | The pages in a srcdoc frame (the Claude app's preview), a sandboxed frame and from disk; the unit pages' tile rules |

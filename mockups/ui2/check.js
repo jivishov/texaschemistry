@@ -8,7 +8,8 @@
    the number), must keep its parts inside its card's content box (measure below). No element inside a model or an
    activity may show a ::before or ::after that a rule of the lesson UI's own components (ui.css) gives it (collide below).
    Inside a reading model, an activity, a mission case and its tasks, two stacked blocks show at most 24 px between them
-   (gaps below; GAPS lists the room a model keeps on purpose, GAPS=0 drops the list).
+   (gaps below; GAPS lists the room a model keeps on purpose, GAPS=0 drops the list). A model's choices sit above its
+   stage, its playback and view controls in one bar under it, in house sizes and styles (controls below).
    Loading in a srcdoc or sandboxed frame is checked by frames.js.
      node check.js PAGE.html [WIDTH HEIGHT] [dark]      exit code 1 on any failure
    "dark" runs the page in the dark theme. A case file page (casefile.html) has no reading: its three parts are checked as
@@ -35,8 +36,9 @@ function driver() {
   const icon = b => { const k = b.getAttribute('aria-label'); if (!k || b.title !== k || b.dataset.icon !== k.toLowerCase().replace(/\s+/g, '-')) return false;
     if (b.classList.contains('icpair')) return $$('svg', b).filter(v => getComputedStyle(v.parentElement).visibility === 'visible').length === 1;
     return b.textContent === k && $$('svg', b).length === 1; };
-  /* a step button (a model's plain triangle with a name of its own) shows the step sign, a triangle against a bar, not
-     Play's triangle: one drawn sign, the model's name kept, the triangle still its text */
+  /* a step button (a model's plain triangle with a name of its own, or a word: "Step", "Next step") shows the step sign,
+     a triangle against a bar, not Play's triangle: one drawn sign, the model's name kept, the triangle or the word still
+     its text */
   const STEPS = ['\u25c0', '\u25b6'];
   /* a named triangle still plain is looked at again once this script has returned: a model that makes its scene again
      on a press names its new buttons in that press, and the adapter draws their sign right after it (a microtask, which
@@ -45,9 +47,9 @@ function driver() {
   const lateSteps = new Map();
   const stepsLate = () => { lateSteps.forEach((where, b) => { if (b.isConnected && b.offsetParent && STEPS.includes(b.innerText.trim()) && !b.classList.contains('icstep')) fail(where, `the step button "${b.getAttribute('aria-label')}" shows a plain triangle, not the step sign`); }); lateSteps.clear(); };
   /* one control row (the nearest .grp, .ctl, .a3ctl or .seg around a button) never shows the same sign on two buttons
-     with different names: an icon button's sign is its icon (Reset and Start over share one), a text button's is its one
+     with different names: an icon button's sign is its icon (Reset, Start over, Start again, Start and Restart share one), a text button's is its one
      symbol when it has no letter or digit, and a plain right-pointing triangle is Play's sign */
-  const signOf = b => { const d = b.dataset.icon; if (d && (b.classList.contains('icb') || b.classList.contains('icstep'))) return d === 'start-over' ? 'reset' : d;
+  const signOf = b => { const d = b.dataset.icon; if (d && (b.classList.contains('icb') || b.classList.contains('icstep'))) return /^(start-over|start-again|start|restart)$/.test(d) ? 'reset' : d;
     const t = b.innerText.trim(); return [...t].length === 1 && !/[\p{L}\p{N}]/u.test(t) ? (t === '\u25b6' ? 'play' : t) : null; };
   const sameSign = (root, where) => { const rows = new Map();
     $$('button', root).forEach(b => { if (!b.offsetParent) return; const k = signOf(b), row = b.closest('.grp, .ctl, .a3ctl, .seg'); if (!k || !row) return;
@@ -56,7 +58,7 @@ function driver() {
   const stepBtn = (b, where) => { const t = b.innerText.trim(), k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();
     if (STEPS.includes(t) && k) lateSteps.set(b, where);
     if (!b.classList.contains('icstep')) return;
-    if (!k || !STEPS.includes(b.textContent) || $$('svg', b).length !== 1 || !$$('svg rect', b).length || b.dataset.icon !== (b.textContent === STEPS[0] ? 'step-back' : 'step-forward')) fail(where, `the step button "${k}" does not show its step sign and name`); else n.steps = (n.steps || 0) + 1;
+    if (!k || $$('svg', b).length !== 1 || !$$('svg rect', b).length || (STEPS.includes(b.textContent) ? b.dataset.icon !== (b.textContent === STEPS[0] ? 'step-back' : 'step-forward') : b.textContent !== k || !/^step-(back|forward)$/.test(b.dataset.icon || ''))) fail(where, `the step button "${k}" does not show its step sign and name`); else n.steps = (n.steps || 0) + 1;
     if (r.width < 40 || r.height < 40) fail(where, `the step button "${k}" is ${Math.round(r.width)} x ${Math.round(r.height)} px`); };
   const words = (root, where) => { sameSign(root, where); words1(root, where); };
   const words1 = (root, where) => $$('button', root).forEach(b => { if (!b.offsetParent) return; const t = b.innerText.trim(), k = b.getAttribute('aria-label'), r = b.getBoundingClientRect();
@@ -116,7 +118,6 @@ function driver() {
     ['.u6ox .oxs', '.u6ox .acts', '6.3 oxidation numbers: its panels share one place, the tallest sets its height'],
     ['.u8sim .u8why', '.u8sim .simnote', '8.6: the reason line keeps two lines'],
     ['#wtask .wtools', '#wtask .bfgo', '4.4 drawing task: Check sits at the foot of the drawing'],
-    ['.u5cnt>:is(.cv,.ros)', '.u5cnt>:is(.ctl,.ans)', '5.1 jar puzzles: view controls in the stage column under the readouts; until the transport bar (item B)'],
   ];
   const api = {
     /* a reading model's parts sit inside its card's content box: the card less the inset of its prompt (.sim-top, 16 px),
@@ -143,7 +144,7 @@ function driver() {
     async edges(scope) { const wait = ms => new Promise(r => setTimeout(r, ms));
       for (const card of $$(scope + ' .card.model')) { const sim = $('[data-sim]', card); if (!sim || !card.getBoundingClientRect().width) continue;
         card.scrollIntoView({ block: 'center' }); await wait(80); window.U2 && U2.kickAll && U2.kickAll(); await wait(40); n.edges = (n.edges || 0) + 1;
-        api.measure(card, sim, '', new Set()); api.collide(sim, 'model ' + card.id); api.gaps(card, 'model ' + card.id); } },
+        api.measure(card, sim, '', new Set()); api.collide(sim, 'model ' + card.id); api.gaps(card, 'model ' + card.id); api.controls(sim, 'model ' + card.id); } },
     /* each reading model again, its buttons pressed one at a time (at most `cap`, in the order they come, the buttons read
        again after each press: a press can open a panel or redraw the controls; a button is pressed once, told apart by its
        name and its place among buttons of the same name), and after each press its parts measured (measure) and the
@@ -155,7 +156,7 @@ function driver() {
         for (let k = 0; k < cap; k++) { const bs = $$('button', sim).filter(b => b.offsetParent && !b.disabled), key = b => nm(b) + '#' + bs.filter(x => nm(x) === nm(b)).indexOf(b);
           const b = bs.find(x => !done.has(key(x))); if (!b) break; done.add(key(b)); const what = ` after "${nm(b) || ename(b)}"`;
           b.click(); await wait(120); window.U2 && U2.kickAll && U2.kickAll(); await wait(40); n.pressed = (n.pressed || 0) + 1;
-          if (!card.getBoundingClientRect().width) break; api.measure(card, sim, what, seen); api.collide(sim, 'model ' + card.id + what); } } },
+          if (!card.getBoundingClientRect().width) break; api.measure(card, sim, what, seen); api.collide(sim, 'model ' + card.id + what); api.controls(sim, 'model ' + card.id + what); } } },
     /* the lesson UI's components (ui.css) draw some of their parts with ::before and ::after: the worked example's path card
        its arrow, the switch its knob, a summary its Show. A model or an activity that uses one of the same class names must
        not get that drawing (4.1's element picker showed the path card's arrow in every tile). ui.css is read from its file
@@ -175,8 +176,8 @@ function driver() {
     /* vertical rhythm (8, 12, 16, 24 px): inside a reading model's card, an activity host and the models in it, a mission
        case card and its tasks, a block stacked under another shows at most 24 px between what is seen of the two (their
        ink: a box with a fill, a border or a shadow, a control or a drawing, else its text and its children's ink), so the
-       padding of one block and the margin of the next are never both spent. The block above is the nearest earlier sibling
-       that ends above it and overlaps it across. Not a stack: a row (flex row), a table (a grid of three or more columns),
+       padding of one block and the margin of the next are never both spent. The block above is the sibling that ends nearest
+       above it and overlaps it across, wherever it comes in the page's order (a grid can place a later part above). Not a stack: a row (flex row), a table (a grid of three or more columns),
        inline items that share a line. A model that keeps room on purpose for a line still to come is listed in GAPS, each
        pair with its reason; `GAPS=0` (env) drops the list. */
     gaps(root, where) { if (!root || !root.getBoundingClientRect().height) return; n.gapRoots = (n.gapRoots || 0) + 1;
@@ -198,7 +199,7 @@ function driver() {
         const inl = kids.filter(c => getComputedStyle(c).display === 'inline' && !REP.test(c.tagName));
         if (inl.some((a, i) => inl.some((b, j) => j > i && R(a).top < R(b).bottom - 1 && R(b).top < R(a).bottom - 1))) inl.forEach(c => kids.splice(kids.indexOf(c), 1));
         if (!row && !table) kids.forEach((B, i) => { const rb = R(B), kb = ink(B); if (!kb) return; let A = null, ka = null;
-          for (let j = 0; j < i; j++) { const r = R(kids[j]), k = ink(kids[j]); if (!k || r.bottom > rb.top + 1 || r.right <= rb.left || r.left >= rb.right) continue; if (!ka || k[1] > ka[1]) { A = kids[j]; ka = k; } }
+          for (let j = 0; j < kids.length; j++) { if (j === i) continue; const r = R(kids[j]), k = ink(kids[j]); if (!k || r.bottom > rb.top + 1 || r.right <= rb.left || r.left >= rb.right) continue; if (!ka || k[1] > ka[1]) { A = kids[j]; ka = k; } }
           const d = A && Math.round(kb[0] - ka[1]); if (!A || d <= 24) return;
           const ok = !window.__nogaps && GAPS.find(([a, b]) => A.matches(a) && B.matches(b)); if (ok) { n.gapKept = (n.gapKept || 0) + 1; return; }
           const k = where + '|' + ename(e) + '|' + ename(A) + '|' + ename(B); if ((api.gapSeen = api.gapSeen || new Set()).has(k)) return; api.gapSeen.add(k); n.gapFails = (n.gapFails || 0) + 1;
@@ -206,6 +207,73 @@ function driver() {
         kids.forEach(walk); if (row || table) [...e.children].forEach(c => { if (!kids.includes(c) && vis(c)) walk(c); }); };
       walk(root); },
     /* a mission tab as it first shows: an activity's host and the models in it; a mission's first case card and its tasks */
+    /* a model's controls in two zones (adapter.js, part 3): Play or Pause is 44 px square (48 on a touch screen), filled,
+       its icon centred; a step, restart or zoom button is the same size, quiet, and shows the house sign (an icon, or the
+       minus or plus sign); the model's source note and its message take the house style (font, size, fill, left rule,
+       inset: those of a note and a message in a reading model with no style of its own); playback and view controls sit
+       in one bar 6 to 10 px under the stage, from its left edge, in the order of media players (previous, Play, next, the
+       step count; restart, zoom out, zoom in, Reset view), on one line on a screen 768 px wide or more, and no other row
+       of controls sits under the stage (a row with an answer box is an answer, not a control row); in the setup zone a
+       label is on the line of its control. The stage is found as the adapter finds it (the largest drawing, 100 px tall
+       or more, not in a control row). Measured on each reading model as it first shows and after each press, on each
+       activity's models as it opens, once it is worked and after each press of their own buttons, and on each case's
+       models before and after they are pressed. U2.BARS, when the page sets it, limits the models the bar is for, and
+       the measure to them. A failure is reported once per model and kind. */
+    controls(root, where) { if (!root || !root.getBoundingClientRect().width) return;
+      if (window.U2 && U2.BARS && !U2.BARS.some(k => root.dataset.sim === k || root.classList.contains(k))) return; n.ctlViews = (n.ctlViews || 0) + 1;
+      const R = e => e.getBoundingClientRect(), shown = e => { const r = R(e); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]'); };
+      api.ctlSeen = api.ctlSeen || new Set();
+      const say = (k, m) => { const key = where.replace(/ after ".*$/, '') + '|' + k; if (api.ctlSeen.has(key)) return; api.ctlSeen.add(key); n.ctlFails = (n.ctlFails || 0) + 1; fail(where, m); };
+      if (!api.house) { const card = $('.card.model') || document.body, d = document.createElement('div'); d.className = 'sim'; d.style.cssText = 'position:absolute;left:-9999px;top:0;width:600px';
+        d.innerHTML = '<p class="simnote">x</p><p class="say">x</p><span style="background:var(--accent)">x</span>'; card.appendChild(d);
+        const pick = (e, ks) => { const c = getComputedStyle(e); return Object.fromEntries(ks.map(k => [k, c[k]])); };
+        api.house = { note: pick(d.children[0], ['fontFamily', 'fontSize', 'backgroundColor', 'borderLeftWidth', 'borderLeftStyle', 'borderLeftColor', 'paddingLeft']), say: pick(d.children[1], ['fontFamily', 'fontSize', 'paddingLeft', 'borderRadius']), accent: getComputedStyle(d.children[2]).backgroundColor };
+        d.remove(); }
+      const word = b => (b.getAttribute('aria-label') || b.textContent).replace(/\s+/g, ' ').trim();
+      const role = b => { const k = b.dataset.icon || '', w = word(b);
+        if (/^(play|pause)$/.test(k) || b.classList.contains('icpair')) return 'play';
+        if (k === 'step-back' || /^(Previous step|Step back|Back|\u2190 Back)$/.test(w)) return 'back';
+        if (k === 'step-forward' || /^(Next step|Step forward|Step|Next|Next \u2192|Next step \u2192|Next step \u25b6)$/.test(w)) return 'fwd';
+        if (/^(reset|start-over|start-again|start|restart)$/.test(k) || /^(Reset|Start over|Start again|Start|Restart)$/.test(w)) return 'reset';
+        if (/^(Zoom out|\u2212)$/.test(w)) return 'zout'; if (/^(Zoom in|\+)$/.test(w)) return 'zin'; if (w === 'Reset view') return 'view'; return null; };
+      const S = matchMedia('(pointer:coarse)').matches ? 48 : 44, mid = r => [(r.left + r.right) / 2, (r.top + r.bottom) / 2];
+      const inAns = e => { const c = e.closest('.ans,.ask,.pick,.tasks,.task'); return !!c && c !== root && root.contains(c); };   /* the model's own answer parts (an activity's models sit in its task list) */
+      const tr = []; $$('button', root).filter(b => shown(b) && !inAns(b)).forEach(b => { const r = role(b); if (!r) return; tr.push([b, r]);
+        const q = R(b), c = getComputedStyle(b), nm = `${r === 'play' ? 'Play' : r} "${word(b)}"`, filled = c.backgroundColor === api.house.accent;
+        if (r === 'view') return;
+        if (Math.abs(q.width - S) > 1 || Math.abs(q.height - S) > 1) say(nm + 'size', `${nm} is ${Math.round(q.width)} x ${Math.round(q.height)} px, not ${S} x ${S}`);
+        if (r === 'play') { if (!filled) say(nm + 'fill', `${nm} is not the filled button`);
+          const i = [...b.querySelectorAll('svg')].find(shown); if (!i) say(nm + 'icon', `${nm} shows no icon`); else { const a = mid(R(i)), m = mid(q); if (Math.abs(a[0] - m[0]) > 1.5 || Math.abs(a[1] - m[1]) > 1.5) say(nm + 'mid', `${nm}: its icon is ${Math.round(a[0] - m[0])}, ${Math.round(a[1] - m[1])} px off the centre`); } }
+        else { if (filled) say(nm + 'fill', `${nm} is filled, not quiet`); if (!b.querySelector('svg') && !/^[\u2212+]$/.test(b.textContent.trim())) say(nm + 'sign', `${nm} shows a word, not the house sign`); } });
+      $$('.simnote,.a3cap', root).filter(shown).forEach(e => { const c = getComputedStyle(e), d = Object.keys(api.house.note).filter(k => c[k] !== api.house.note[k]);
+        if (d.length) say('note' + e.className, `the note ${ename(e)} differs from the house note in ${d.map(k => `${k} (${c[k]}, not ${api.house.note[k]})`).join(', ')}`); });
+      $$('.say', root).filter(shown).forEach(e => { const c = getComputedStyle(e), d = Object.keys(api.house.say).filter(k => c[k] !== api.house.say[k]);
+        if (d.length) say('say' + e.className, `the message ${ename(e)} differs from the house message in ${d.map(k => `${k} (${c[k]}, not ${api.house.say[k]})`).join(', ')}`); });
+      let best = null, ba = 0; $$('canvas,svg,img', root).forEach(d => { if (d.closest('button,.ctl,.ui2bar') || (d.parentElement && d.parentElement.closest('svg'))) return; const r = R(d), a = r.width * r.height; if (r.height >= 100 && a > ba) { best = d; ba = a; } });
+      if (best) { let s = best; const flow = e => { const c = getComputedStyle(e); return c.display !== 'none' && !['absolute', 'fixed'].includes(c.position) && R(e).height > 0; };
+        while (s.parentElement && s.parentElement !== root && ![...s.parentElement.children].some(c => c !== s && flow(c))) s = s.parentElement;
+        const st = R(s), play = tr.filter(([b, r]) => r !== 'reset'), bar = $('.ui2bar', root);
+        if (play.length) { const out = play.filter(([b]) => !b.closest('.ui2bar')); if (out.length || !bar) say('bar', `${out.map(([b, r]) => r + ' "' + word(b) + '"').join(', ') || 'its playback controls'} not in the bar under the stage`);
+          else { const q = R(bar), d = Math.round(q.top - st.bottom); if (d < 6 || d > 10) say('bar8', `the bar is ${d} px under the stage, not 8`);
+            const kids = [...bar.children].filter(shown); if (innerWidth >= 768 && kids.some(k => Math.abs(R(k).top + R(k).height / 2 - (q.top + q.height / 2)) > 3)) say('bar1', 'the bar takes more than one line');
+            const ord = ['back', 'play', 'fwd', 'count', 'reset', 'zout', 'zin', 'view'], seq = kids.map(k => ord.indexOf(k.dataset.ui2));
+            if (seq.some((x, i) => x < 0 || (i && x < seq[i - 1]))) say('order', `the bar's order is ${kids.map(k => k.dataset.ui2 || ename(k)).join(', ')}`);
+            if (Math.abs(q.left - st.left) > 2) say('edge', `the bar starts ${Math.round(q.left - st.left)} px off the stage's left edge`); } }
+        $$('.ctl,.acts,.a3ctl', root).filter(c => !c.classList.contains('ui2bar') && !c.closest('.ui2bar') && !inAns(c) && shown(c) && c.querySelector('button,select,input') && !c.querySelector('input[type=text],input[type=number],input:not([type])') && R(c).top >= st.bottom - 1)
+          .forEach(c => say('under' + c.className, `a control row (${ename(c)}) sits under the stage`)); }
+      $$('.grp>.lab,.ctl>.lab', root).filter(shown).forEach(l => { const c = l.nextElementSibling; if (!c || !shown(c)) return; const a = R(l), b = R(c);
+        if (b.top >= a.bottom - 2 || b.left < a.right - 1) say('lab' + l.textContent, `the label "${l.textContent.trim()}" is not on the line of its control`); }); },
+    /* the controls of the models in the activity of mission tab k, and again after each press of their own buttons (at
+       most cap each, the answer's buttons left alone): run once the page's other checks are done, a press may change what
+       an activity keeps */
+    async actControls(k, cap) { const wait = ms => new Promise(r => setTimeout(r, ms)); const g = $('.tabs [data-go=mission]'); if (g) g.click(); $(`#mPick [data-m="${k}"]`).click(); await wait(500); window.U2 && U2.kickAll && U2.kickAll(); await wait(80);
+      const nm = b => (b.getAttribute('aria-label') || b.textContent).replace(/\s+/g, ' ').trim().slice(0, 40);
+      const roots = () => $$('#mCases .acthost [data-sim], #mCases .acthost .sim').filter(s => !s.parentElement.closest('[data-sim],.sim'));
+      for (let i = 0; i < roots().length; i++) { let s = roots()[i]; s.scrollIntoView({ block: 'center' }); await wait(80); api.controls(s, `activity ${k} model ${ename(s)}`);
+        const done = new Set(); for (let j = 0; j < cap; j++) { s = roots()[i]; if (!s) break; const b = $$('button', s).find(x => x.offsetParent && !x.disabled && !(x.closest('.ans,.ask,.pick,.tasks,.task') && s.contains(x.closest('.ans,.ask,.pick,.tasks,.task')) && x.closest('.ans,.ask,.pick,.tasks,.task') !== s) && !done.has(nm(x))); if (!b) break; done.add(nm(b));
+          b.click(); await wait(150); window.U2 && U2.kickAll && U2.kickAll(); await wait(60); s = roots()[i]; if (!s) break; n.actPressed = (n.actPressed || 0) + 1;
+          api.controls(s, `activity ${k} model ${ename(s)} after "${nm(b)}"`); api.collide(s, `activity ${k} model ${ename(s)} after "${nm(b)}"`); } } },
+    ctlIn(scope, where) { $$(`${scope} [data-sim], ${scope} .sim`).filter(s => !s.parentElement.closest('[data-sim],.sim')).forEach(s => api.controls(s, where + ' model ' + ename(s))); },
     async gapTab(k) { $(`#mPick [data-m="${k}"]`).click(); await new Promise(r => setTimeout(r, 500)); window.U2 && U2.kickAll && U2.kickAll(); await new Promise(r => setTimeout(r, 60));
       const where = (LIVE.missions.tabs[k].act ? 'activity ' : 'mission ') + k + ' first view';
       $$('#mCases .acthost, #mCases .acthost .card.model, #mCases .acthost .sim, #mCases .casecard, #mCases #cTasks').forEach(e => { if (!e.parentElement.closest('.acthost .sim')) api.gaps(e, where); }); },
@@ -415,8 +483,8 @@ function driver() {
   if (!CASE) { await p.click('.tabs [data-go=mission]'); await p.waitForTimeout(300); }
   const order = await p.evaluate(() => LIVE.missions.order), mis = [], msims = [];
   const acts = [];
-  for (const k of order) { await p.evaluate(k => __t.gapTab(k), k);
-    if (await p.evaluate(k => !!LIVE.missions.tabs[k].act, k)) { acts.push(await p.evaluate(k => __t.activity(k), k)); await p.waitForTimeout(300); await p.evaluate(k => __t.collide(document.querySelector('#mCases'), 'activity ' + k), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
+  for (const k of order) { await p.evaluate(k => __t.gapTab(k), k); await p.evaluate(k => __t.ctlIn('#mCases .acthost', 'activity ' + k), k);
+    if (await p.evaluate(k => !!LIVE.missions.tabs[k].act, k)) { acts.push(await p.evaluate(k => __t.activity(k), k)); await p.waitForTimeout(300); await p.evaluate(k => __t.ctlIn('#mCases .acthost', 'activity ' + k + ' worked'), k); await p.evaluate(k => __t.collide(document.querySelector('#mCases'), 'activity ' + k), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
       if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${path.basename(file, '.html')}-${W}x${H}-mission-${k}-done.png`), fullPage: true }); continue; }
     mis.push(await p.evaluate(k => __t.mission(k), k)); await p.waitForTimeout(150); await p.evaluate(k => __t.collide(document.querySelector('#mCases'), 'mission ' + k), k); await p.evaluate(k => __t.iso('mission ' + k, '#s-mission'), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
     if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${path.basename(file, '.html')}-${W}x${H}-mission-${k}-done.png`) }); }
@@ -425,13 +493,15 @@ function driver() {
     for (let ci = 0; ci < n; ci++) { await p.evaluate(([k, ci]) => { document.querySelector(`#mPick [data-m="${k}"]`).click(); document.querySelector(`.cpath [data-case="${ci}"]`).click(); }, [k, ci]); await p.waitForTimeout(250);
       await p.evaluate(w => __t.gaps(document.querySelector('#mCases .casecard'), w), `mission ${k} case ${ci}`);
       if (!await p.evaluate(() => !!document.querySelector('#mCases .casecard [data-sim], #mCases .casecard .sim'))) continue;
-      msims.push(...await p.evaluate(() => __t.sims('#mCases', '#mCases .casecard [data-sim], #mCases .casecard .sim:not([data-sim] .sim):not([data-sim])'))); await p.waitForTimeout(300); over = Math.max(over, (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth))); } }
+      await p.evaluate(w => __t.ctlIn('#mCases .casecard', w), `mission ${k} case ${ci}`);
+      msims.push(...await p.evaluate(() => __t.sims('#mCases', '#mCases .casecard [data-sim], #mCases .casecard .sim:not([data-sim] .sim):not([data-sim])'))); await p.waitForTimeout(300); await p.evaluate(w => __t.ctlIn('#mCases .casecard', w), `mission ${k} case ${ci} pressed`); over = Math.max(over, (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth))); } }
   const s2 = await take(); over = Math.max(over, s2.overflow);
   /* saved answers survive a reload */
   await p.reload(); await p.waitForTimeout(600);
   await p.evaluate(driver); await drive(); let keptRuns = 0;
   for (const a of acts) { const r = await p.evaluate(k => __t.kept(k), a.tab); if (r !== null) keptRuns++; }
-  fails.push(...(await p.evaluate(() => __t.state())).fails);
+  for (const a of acts) await p.evaluate(([k, c]) => __t.actControls(k, c), [a.tab, +(process.env.PRESS || 10)]);
+  const s3 = await p.evaluate(() => __t.state()); fails.push(...s3.fails);
   const after = await p.evaluate(() => ({ tabM: document.querySelector('#tabM') ? document.querySelector('#tabM').textContent : document.querySelectorAll('#mPick .chip.done').length + '/' + LIVE.missions.order.length, solved: document.querySelectorAll('#s-read .opt.ok').length, we: document.querySelectorAll('#s-read .fb.ok, #s-read .tasksin input:disabled').length }));
   mis.forEach(m => { if (m.solved !== m.cases || !m.chip) fails.push(`mission ${m.tab}: ${m.solved} of ${m.cases} cases solved, chip done: ${m.chip}`); });
   const unsolved = acts.filter(a => a.done < a.total).length;   /* an activity with no answer data in its own code is not solved by this check */
@@ -449,7 +519,7 @@ function driver() {
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}${THEME === 'dark' ? ' dark' : ''}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
     + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.how}: ${a.answered} tasks answered, ${a.steps} steps, ${a.inputs} answer boxes, ${a.strays} stray messages, ${a.presses} model controls)`).join(', ')}${keptRuns ? `, ${keptRuns} kept after a reload` : ''}` : '')
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''}${n.pressed ? `, again after ${n.pressed} presses in ${n.pressModels} models` : ''}${n.collideChecks ? `, ${n.collideChecks} models and missions checked for the lesson UI's ::before and ::after` : ''}${n.gapRoots ? ` | ${n.gapRoots} models, activities and cases measured for gaps over 24 px${n.gapKept ? ` (${n.gapKept} kept on purpose, GAPS)` : ''}` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''}${n.pressed ? `, again after ${n.pressed} presses in ${n.pressModels} models` : ''}${n.collideChecks ? `, ${n.collideChecks} models and missions checked for the lesson UI's ::before and ::after` : ''}${n.gapRoots ? ` | ${n.gapRoots} models, activities and cases measured for gaps over 24 px${n.gapKept ? ` (${n.gapKept} kept on purpose, GAPS)` : ''}` : ''}${n.ctlViews || s3.n.ctlViews ? ` | controls (two zones) checked on ${(n.ctlViews || 0) + (s3.n.ctlViews || 0)} model views${s3.n.actPressed ? `, ${s3.n.actPressed} of them after a press in an activity's model` : ''}` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`
     + (knownSeen.length ? ` | ${knownSeen.length} script errors the published page raises too (known-errors.json)` : ''));
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }
