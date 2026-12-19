@@ -120,7 +120,8 @@ class Lesson:
         self.D = data[self.no]
         self.LS = self.D['LESSON']
         M = self.D['MISSIONS']
-        self.acts = [k for k in M['order'] if M[k].get('mount')]      # missions tabs that run the lesson's own activity
+        # missions tabs that run the lesson's own activity; 2.1's model builder (targets) is one too, its glue in units/2/unit.js
+        self.acts = [k for k in M['order'] if M[k].get('mount') or M[k].get('build')]
         self.soup = BeautifulSoup(keep_svgs(read(self.dir / 'reading.html')), 'html.parser')
         self.we, self.terms, self.rail, self.sims, self.figs = {}, set(), [], [], []
         self.lessons = lessons
@@ -154,7 +155,10 @@ class Lesson:
         svg = f.select_one('svg')
         self.figs.append({'sid': sid, 'cls': cls, 'alt': svg.get('aria-label', '') if svg is not None else '', 'caption': norm(cap.get_text()) if cap else ''})
         kind = ' '.join(['dfig'] + [c for c in cls if c in ('wide', 'stm')])
-        return (f'      <figure class="card {kind}" id="fig-{sid}-{len(self.figs)}"><div class="im">{inner(body)}</div>'
+        # a figure the lesson's own setup code draws (Unit 2: data-model, data-atom, data-fig) keeps its data attributes on
+        # the drawing area, so the drawing goes where the published page puts it: first, above the caption
+        own = ''.join(f' {k}="{esc(v)}"' for k, v in f.attrs.items() if k.startswith('data-'))
+        return (f'      <figure class="card {kind}" id="fig-{sid}-{len(self.figs)}"><div class="im"{own}>{inner(body)}</div>'
                 + (f'<figcaption>{inner(cap)}</figcaption>' if cap else '') + '</figure>\n')
 
     def sim_card(self, d, label=None, do=None):
@@ -204,12 +208,14 @@ class Lesson:
         if fields:
             wex, hint = d.select_one('.wex'), d.select_one('.wehint')
             parts = []
+            # a field written as a power of ten (2.4: × 10<sup><input></sup>) stands where its <sup> stands in the row
+            at = lambda x: x.parent if x.parent.name == 'sup' else x
             for k, f in enumerate(fields):
-                row = f.parent          # a step's value, or the row of an On your own example
+                row = at(f).parent          # a step's value, or the row of an On your own example
                 assert row.name in ('span', 'div'), f'{self.code} {wid}: the answer field is nested'
-                prev = next((x for x in reversed(fields[:k]) if x.parent is row), None)
-                nxt = next((x for x in fields[k + 1:] if x.parent is row), None) or row.select_one('.wechk')
-                p = {'pre': between(row, prev, f), 'unit': between(row, f, nxt), 'aria': f.get('aria-label', '')}
+                prev = next((at(x) for x in reversed(fields[:k]) if at(x).parent is row), None)
+                nxt = next((at(x) for x in fields[k + 1:] if at(x).parent is row), None) or row.select_one('.wechk')
+                p = {'pre': between(row, prev, at(f)), 'unit': between(row, at(f), nxt), 'aria': f.get('aria-label', '')}
                 if nxt is not None and 'wechk' in (nxt.get('class') or []) and between(row, nxt, None):
                     p['post'] = between(row, nxt, None)     # text after the Check button in the same step (4.1 we5)
                 if id(f) in keys:
@@ -363,16 +369,17 @@ class Lesson:
         opener = arts[0]
         secs = [a for a in arts[1:] if a.get('data-sec') != 'review']
         reviews = [a for a in arts if a.get('data-sec') == 'review']
-        assert len(reviews) == 2 and not opener.get('data-sec'), 'expected an opener and two review spreads'
+        # the review is one spread or two (Units 1 and 3 to 11: two; Unit 2: one, except 2.5); one Review section either way
+        assert len(reviews) in (1, 2) and not opener.get('data-sec'), 'expected an opener and one or two review spreads'
         body = ''
         for k, a in enumerate(secs):
             sid = f'r{k + 1}'
             body += f'    <section id="{sid}" data-title="{esc(a["data-title"])}">\n' + self.blocks(self.spread_blocks(a), sid) + '    </section>\n'
             self.rail.append((sid, a['data-title']))
-        ra, rb = reviews
+        ra = reviews[0]
         sid = f'r{len(secs) + 1}'
         rev = f'    <section id="{sid}" data-title="Review">\n      <h2><small>{norm(ra.select_one(".secno").get_text())}</small> {inner(ra.select_one("h2"))}</h2>\n'
-        nodes, tail, i = self.spread_blocks(ra) + self.spread_blocks(rb), '', 0
+        nodes, tail, i = [n for r in reviews for n in self.spread_blocks(r)], '', 0
         while i < len(nodes):
             b = nodes[i]
             cls = b.get('class') or []
@@ -392,7 +399,8 @@ class Lesson:
                 rev += f'      <div class="card box" id="agEnd" data-kick="{esc(inner(b.select_one("p.label")))}" data-do="{esc(inner(b.select_one("p.do")))}"></div>\n'
             elif 'sumup' in cls:
                 rev += (f'      <div class="card box sumup"><div class="kick">{inner(b.select_one("p.label"))}</div><p class="do">{inner(b.select_one("p.do"))}</p><ol class="starters">'
-                        + ''.join(f'<li>{inner(li)}</li>' for li in b.select('ol.starters > li')) + f'</ol><p class="fine wb">{inner(b.select_one("p.aside-note"))}</p></div>\n')
+                        + ''.join(f'<li>{inner(li)}</li>' for li in b.select('ol.starters > li')) + '</ol>'
+                        + (f'<p class="fine wb">{inner(b.select_one("p.aside-note"))}</p>' if b.select_one('p.aside-note') else '') + '</div>\n')   # Unit 2: no note line
             elif 'next' in cls:       # the line that leads on is kept for the end of the section
                 nx = clone(b.find_all('p')[1])
                 for a in nx.select('a'):
@@ -416,11 +424,20 @@ class Lesson:
 
         # the opener is written last, because it reports the counts
         n_we, n_it, n_sim = len(self.soup.select('div.we')), len(self.soup.select('[data-item]')), len(self.soup.select('[data-sim]'))
-        fig = opener.select_one('figure')      # figure.stm; in 4.3 to 4.5 figure.fig.wide
-        assert fig is not None and fig.select_one('svg') is not None, f'lesson {self.code}: the opener has no drawing'
-        # the drawing as written (keep_svgs): the parser would change the case of SVG names
-        svg = RAW[int(fig.select_one('svg')['data-raw'])]
-        self.illo = {'alt': fig.select_one('svg').get('aria-label', ''), 'caption': norm(fig.select_one('figcaption').get_text())}
+        fig = opener.select_one('figure')      # figure.stm; in 4.3 to 4.5 figure.fig.wide; in 2.2 and 2.3 figure.fig.hook
+        assert fig is not None, f'lesson {self.code}: the opener has no figure'
+        self.illo = {'caption': norm(fig.select_one('figcaption').get_text())}
+        if fig.select_one('svg') is not None:
+            # the drawing as written (keep_svgs): the parser would change the case of SVG names
+            art = '<span class="im">' + RAW[int(fig.select_one('svg')['data-raw'])]
+            self.illo['alt'] = fig.select_one('svg').get('aria-label', '')
+        else:
+            # 2.3: the opener is a periodic-table tile the lesson's setup code draws (span[data-tile]) beside three lines of
+            # text; the figure's content goes in as written, with the figure's own class (part-2.css styles .hook)
+            hook = clone(fig)
+            hook.select_one('figcaption').decompose()
+            art = f'<span class="im {" ".join(c for c in fig.get("class") or [] if c != "fig")}">' + inner(hook)
+            self.illo.update(alt='', subject=self.illo['caption'])     # no drawing to name the slot: its caption does
         objs = ''
         for li in opener.select('ol.objs > li'):
             c = clone(li)
@@ -434,7 +451,7 @@ class Lesson:
       <div class="kick keep">{inner(opener.select_one("p.label"))} · Lesson {inner(opener.select_one("p.chapno"))}</div>
       <h1>{self.h1}</h1>
       <div class="meta"><span>{plural(len(set(self.sims)), "model")} to try</span><span>{plural(n_we, "worked example")}</span><span>{plural(n_it, "quick check")}</span></div>
-      <figure class="illo"><span class="im">{svg}<span class="pend">Drawing for now · photo render pending</span></span><figcaption>{inner(fig.select_one("figcaption"))}</figcaption></figure>
+      <figure class="illo">{art}<span class="pend">Drawing for now · photo render pending</span></span><figcaption>{inner(fig.select_one("figcaption"))}</figcaption></figure>
 {self.para(opener.select_one("p.dual"))}      <div class="card dqcard"><div class="kick">{inner(dq[0])}</div><p>{inner(dq[1])}</p></div>
       <div class="card box"><div class="kick">{inner(opener.select_one(":scope > .page.right > p.label"))}</div>
         <ol class="objs">{objs}</ol><p class="code" style="margin:8px 0 0">{inner(opener.select_one("p.teksline"))}</p></div>
@@ -480,20 +497,23 @@ class Lesson:
             nums.append(o)
         ev = re.sub(r'\n\s*', '', c['ev'])
         self.msims += re.findall(r'data-sim="([^"]+)"', ev)
-        return {'id': c['id'], 'obj': c.get('obj', ''), 'ctx': c.get('ctx', ''), 'title': c['title'], 'ev': ev, 'nums': nums, 'pick': c.get('pick'), 'q': c['q'], 'opts': c['opts']}
+        # 2.1 names the model of a case in short (model, modelWhy); the kit's controller reads it as the pick {ans, why}
+        pick = c.get('pick') or ({'ans': c['model'], 'why': c['modelWhy']} if c.get('model') else None)
+        return {'id': c['id'], 'obj': c.get('obj', ''), 'ctx': c.get('ctx', ''), 'title': c['title'], 'ev': ev, 'nums': nums, 'pick': pick, 'q': c['q'], 'opts': c['opts']}
 
     def tab(self, k, t, picks):
         """A missions tab: its cases, or (an activity) the data its own code shows. Fields a tab leaves out are left out."""
         out = {x: t[x] for x in ('title', 'sub', 'intro', 'pickLabel', 'pickTeks', 'pickQ', 'pickNo') if x in t}
         out['next'] = t.get('next', '')
-        if t.get('mount'):      # an activity: the lesson's own code draws it (app.js), and reports how many of its total are done
+        if t.get('mount') or t.get('build'):      # an activity: the lesson's own code draws it (app.js), and reports how many of its total are done
             out['act'] = True
-            out['total'] = t.get('total') or 0
+            out['total'] = len(t['targets']) if t.get('build') else t.get('total') or 0     # 2.1's builder: one per model
             out['cases'] = []
             return out
         out['cases'] = [self.case(c) for c in t['cases']]
-        # the "name the idea" task of a case without its own options uses the tab's set, else the lesson's (window.PICKS)
-        if any(c.get('pick') and not c['pick'].get('opts') for c in t['cases']):
+        # the "name the idea" task of a case without its own options uses the tab's set, else the lesson's (window.PICKS, or
+        # 2.1's models with their icons, as the kit's controller makes them from window.MODELS: dump.js)
+        if any(x['pick'] and not x['pick'].get('opts') for x in out['cases']):
             out['picks'] = t.get('picks') or picks
             assert out['picks'], f'lesson {self.code} tab {k}: a pick without options and no set to choose from'
         return out
@@ -511,7 +531,7 @@ class Lesson:
             print(f'note: lesson {self.unit}.{self.no}: no glossary entry for {self.noterm}; left out of the vocabulary list')
         terms = [t for t in terms if t in D['GLOSS']]
         self.msims = []
-        tabs = {k: self.tab(k, M[k], D.get('PICKS')) for k in M['order']}
+        tabs = {k: self.tab(k, M[k], D.get('PICKS') or D.get('MPICKS')) for k in M['order']}
         self.ncases = sum(len(tabs[k]['cases']) for k in tabs)
         i = self.lessons.index(self.code)
         if i + 1 < len(self.lessons):
@@ -560,6 +580,11 @@ def code_parts(kit, src, L):
         L.code_files.append(p)
         if i == last:
             out.append(read(HERE / 'adapter.js'))
+    if L.cfg.get('setup'):
+        # a unit whose readings draw their figures with the lesson's setup code (Unit 2: LESSON.init, run by units/2/unit.js
+        # as the kit's reader runs it) loads that code word for word; the rest of the file is the lesson's data, also in LIVE
+        out.append(read(L.dir / 'setup.js'))
+        L.code_files.append('setup.js')
     own = HERE / 'units' / L.unit / 'unit.js'
     if own.exists():
         out.append(read(own))
@@ -775,7 +800,7 @@ class Case(Lesson):
         self.no = 'case'
         self.D = data['case']
         M = self.D['MISSIONS']
-        self.acts = [k for k in M['order'] if M[k].get('mount')]
+        self.acts = [k for k in M['order'] if M[k].get('mount') or M[k].get('build')]
         self.ext, self.we, self.msims, self.sims = None, {}, [], []
         self.page = 'casefile.html'
 
@@ -883,6 +908,12 @@ def main():
     A = ap.parse_args()
     src, kit, out = Path(A.src), Path(A.kit), Path(A.out)
     U = json.loads(read(src / 'unit.json'))
+    # the kit writes the unit's line into its pages as HTML (Unit 2: "Atomic Structure &amp; Theory"); the new pages escape it
+    U['small'] = html.unescape(U['small'])
+    # and the case file's title into a quoted script string (Unit 2: "The Sun\'s element"), which the published page shows
+    # unescaped ("The Sun's element")
+    if (U.get('case') or {}).get('case_title'):
+        U['case']['case_title'] = re.sub(r'\\(.)', r'\1', U['case']['case_title'])
     data = json.loads(read(A.data))
     cfg = json.loads(read(HERE / 'units' / A.unit / 'unit.json'))
     own = HERE / 'units' / A.unit / 'unit.css'
@@ -931,7 +962,7 @@ def main():
       <span class="links" role="group" aria-labelledby="{tid}"><a class="go-read" href="{L.page}#read">{ICON["read"]}<span>Reading</span></a>{slides}<a class="go-miss" href="{L.page}#mission">{ICON["missions"]}<span>Missions</span></a></span></div>
 '''
         slots.append(tile_slot(A.unit, key, t, pic))
-        manifest.append({'id': f'u{A.unit}{L.no}-opener', 'page': L.page, 'slot': 'reading opener', 'kind': 'object', 'subject': L.illo['alt'].replace('Illustration: ', ''),
+        manifest.append({'id': f'u{A.unit}{L.no}-opener', 'page': L.page, 'slot': 'reading opener', 'kind': 'object', 'subject': L.illo.get('subject', L.illo['alt'].replace('Illustration: ', '')),
                          'shot': 'to be written with the scene script', 'must_show': [L.illo['caption']], 'must_not_show': ['answer values', 'any text not given in the lesson'],
                          'givens': [], 'size': [1520, 760], 'budget_kb': 90, 'alt': L.illo['alt'].replace('Illustration: ', ''), 'method': 'path-traced', 'script': None, 'script_sha': None,
                          'file': None, 'file_sha': None, 'source': 'generated', 'review': 'pending', 'status': 'drawing in place until the render exists'})

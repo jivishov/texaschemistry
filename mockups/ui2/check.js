@@ -130,7 +130,7 @@ function driver() {
             if (pw.type === 'sel') choice(at, host, pw.opts.map(o => [o[1], o[0] === 'ok' ? 1 : 0, o[0] === 'ok' ? why : noYet(w.msg)]), pw.opts.map((o, j2) => j2));
             else number(at, host, { ...pw, why }, w.msg); });
           out.practice++; }); });
-      $$('[data-check]', s).forEach(el => { const id = el.dataset.check, it = LIVE.items[id]; choice('check ' + id, el, it.opts, turn(it.opts.length, +id.split('-r')[1])); out.checks++; });
+      $$('[data-check]', s).forEach(el => { const id = el.dataset.check, it = LIVE.items[id]; choice('check ' + id, el, it.opts, turn(it.opts.length, parseInt(id.slice(id.lastIndexOf('-r')+2)))); out.checks++; });
       out.overflow = document.documentElement.scrollWidth - innerWidth; return out; },
     agree() { $$('#agRows .ag').forEach(r => $('button', r).click()); return $$('#agRows [aria-pressed=true]').length; },
     reveal() { LIVE.ag.forEach((a, i) => $(`#agEnd .seg button[data-i="${i}"][data-v="${a[1]}"]`).click()); const b = $('#agShow'); if (!b || b.disabled) return fail('agree or disagree', 'cannot reveal'), 0; b.click();
@@ -214,16 +214,19 @@ function driver() {
     async kept(k) { const D = (window.UI2DRIVE || {})[k]; if (!D || !D.kept) return null; const g = $('.tabs [data-go=mission]'); if (g) g.click(); $(`#mPick [data-m="${k}"]`).click(); await new Promise(r => setTimeout(r, 200));
       const host = $('#mCases .acthost'), bad = []; try { D.kept(host, (what, ok) => { if (!ok) bad.push(what); }); } catch (e) { bad.push('its check stopped: ' + e.message); }
       bad.forEach(b => fail('activity ' + k + ' after a reload', b)); return bad.length; },
-    mission(k) { const m = LIVE.missions.tabs[k]; $(`#mPick [data-m="${k}"]`).click(); let solved = 0;
-      m.cases.forEach((c, ci) => { $(`.cpath [data-case="${ci}"]`).click(); const host = $('#cTasks'), where = `mission ${k} case ${c.id}`;
+    async mission(k) { const m = LIVE.missions.tabs[k]; $(`#mPick [data-m="${k}"]`).click(); let solved = 0;
+      for (const [ci, c] of m.cases.entries()) { $(`.cpath [data-case="${ci}"]`).click(); const host = $('#cTasks'), where = `mission ${k} case ${c.id}`;
         if (!shown($('.casecard h2')).includes(text(c.title))) fail(where, 'the case card shows another case');
         const next = () => { const b = $('[data-next]', host); if (b) b.click(); else fail(where, 'no button to go on'); };
-        c.nums.forEach(nm => { number(where, host, nm, nm.hint); next(); });
+        /* a task without a hint of its own: the line the page gives (app.js, KIT.num, the kit's missions controller's default; 2.1) */
+        c.nums.forEach(nm => { number(where, host, nm, nm.hint || 'Not yet. Check which quantities to compare, then try again.'); next(); });
         /* the "name the idea" task: the case's options or the tab's set; the wrong message as the kit's controller gives it */
         if (c.pick) { const P = c.pick, os = P.opts || m.picks, no = o => P.no || m.pickNo || `Not ${o[1]}. Ask which model first had the idea this evidence needs. Earlier models lacked it; later ones inherited it.`;
           choice(where + ' ' + (m.pickLabel || 'Model'), host, os.map(o => [(o[2] || '') + o[1], o[0] === P.ans ? 1 : 0, o[0] === P.ans ? (/^Correct\b/.test(P.why) ? '' : 'Correct. ') + P.why : no(o)]), os.map((o, j) => j)); next(); }
-        choice(where + ' Decide', host, c.opts, turn(c.opts.length, ci + 1)); api.iso(where, '#mCases', true); next();
-        if (shown($('.fin h3', host)) !== 'Case solved') fail(where, 'the case did not finish'); else solved++; });
+        choice(where + ' Decide', host, c.opts, turn(c.opts.length, ci + 1));
+        /* the page's pending microtasks run first (no timer does): a unit's observer labels the symbols a case draws (Unit 2), before the browser paints */
+        await Promise.resolve(); api.iso(where, '#mCases', true); next();
+        if (shown($('.fin h3', host)) !== 'Case solved') fail(where, 'the case did not finish'); else solved++; }
       if (m.next) expect(`mission ${k} closing line`, $('.fin .finnote', $('#cTasks')), m.next);
       return { tab: k, cases: m.cases.length, solved, chip: $(`#mPick [data-m="${k}"]`).classList.contains('done'), score: shown($('#mScore')), cta: shown($('.fin .cta')) }; },
     /* nuclide symbols (Unit 11): every one on screen is drawn and has its screen-reader label. labelsOnly skips symbols still

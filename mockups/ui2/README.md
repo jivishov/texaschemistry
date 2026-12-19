@@ -3,7 +3,7 @@
 This folder turns a unit written for the pages kit into pages in the new lesson UI (the one first shown in
 `mockups/lesson-ui-mock.html`). Units 9, 10 and 11 are built with it: `mockups/unit9/`, `mockups/unit10/` and
 `mockups/unit11/`, linked from `mockups/index.html`. Units 1 to 8 move to it under `MIGRATION-UNITS-1-8.md` (in preview so
-far: Units 1 and 3 to 8; Unit 2 waits); the running record is `MIGRATION-LOG.md`.
+far: Units 1 to 8); the running record is `MIGRATION-LOG.md`.
 
 It is a preview on this branch. It does not change the pages kit, the staging branches or the published site.
 
@@ -387,10 +387,10 @@ blueprint next to its pages (`"copy"`). Slides are linked exactly where the live
 
 ## What it does not do yet
 
-- Unit 2 (its one review spread, its sub-headings and one-off blocks, 2.1's older missions format and model builder).
-- Units 1 and 3 to 11 build in full (`mockups/unit1/`, `unit3/` to `unit11/`). The block types that only one unit has are
-  in that unit's `blocks.py`: Unit 1's starter list (1.6), Unit 4's name-parts box (4.2), Unit 7's postulate list, and
-  Unit 10's and Unit 11's own blocks.
+- Units 1 to 11 build in full (`mockups/unit1/` to `unit11/`). The block types that only one unit has are in that
+  unit's `blocks.py`: Unit 1's starter list (1.6), Unit 2's sub-headings, lists, quotation, label lines, notebook task
+  and pigment samples (2.1 to 2.5), Unit 4's name-parts box (4.2), Unit 7's postulate list, and Unit 10's and Unit 11's
+  own blocks.
 
 ## A unit's own parts
 
@@ -398,4 +398,6 @@ Anything that belongs to one unit goes in `units/<N>/`, so two units can be work
 lines. `blocks.py` defines `block(lesson, nodes, i, sid, depth)`, asked only about a reading block the shared converter
 does not know; it returns `(html, nodes_used)` or `None`. The code a page loads follows the lesson's own recipe
 (`lesson.json`): kit modules, the unit's files and the lesson's simulations, in that order. `unit.js`, if there is one,
-comes after them and before the page's own code; `drive.js` is check.js's alone (it never goes into a page).
+comes after them and before the page's own code; `drive.js` is check.js's alone (it never goes into a page). A unit whose
+lessons keep part of their code in the lesson's `setup.js` (Unit 2: opener art, model figures) sets `"setup": true` in its
+`unit.json`, and that file is loaded word for word after the lesson's code and before `unit.js`.
