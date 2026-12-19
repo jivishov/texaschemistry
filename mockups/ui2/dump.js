@@ -14,8 +14,11 @@ function missions(slip) {
   const M = window.MISSIONS, j = v => JSON.parse(JSON.stringify(v)), out = j(M);
   if (!M.order) { out.order = ['court', 'build', 'work'].filter(k => M[k]); out.orderDefault = true; }   /* 2.1: the controller's own default order */
   for (const k of out.order) { if (typeof M[k].mount === 'function') out[k].mount = true; if (M[k].targets) out[k].build = true; }
-  /* the lesson's own set for the "name the idea" task (window.PICKS), and 2.1's five atomic models (window.MODELS) */
-  return { MISSIONS: out, SLIP: slip && U2[slip] && U2[slip].SLIP ? j(U2[slip].SLIP) : {}, PICKS: window.PICKS ? j(window.PICKS) : null, MODELS: window.MODELS ? j(window.MODELS) : null };
+  /* the lesson's own set for the "name the idea" task (window.PICKS), and 2.1's five atomic models (window.MODELS); a
+     lesson with models and no set (2.1) also gets the set the kit's controller makes of them, icons drawn (picksFor) */
+  const r = { MISSIONS: out, SLIP: slip && U2[slip] && U2[slip].SLIP ? j(U2[slip].SLIP) : {}, PICKS: window.PICKS ? j(window.PICKS) : null, MODELS: window.MODELS ? j(window.MODELS) : null };
+  if (!window.PICKS && window.MODELS) r.MPICKS = window.MODELS.map(([k, n]) => { const t = U2.TARGETS && U2.TARGETS[k]; return [k, n, t ? U2.modelSVG({ pos: t.pos, e: t.e, m: t.m }, 'pk' + k) : '']; });
+  return r;
 }
 const count = M => M.order.map(t => M[t].mount ? 'activity' : M[t].build ? 'builder' : (M[t].cases || []).length).join('+');
 (async () => {

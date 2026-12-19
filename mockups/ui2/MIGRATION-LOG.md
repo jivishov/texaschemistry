@@ -913,3 +913,51 @@ when its text has no letter or digit; a plain right-pointing triangle counts as 
 at 1366 x 657, 1024 x 768 and 768 x 1024. G and H were done in 4511f1a. The open choice of item A (3.1's navigator at
 1366 x 657) is on the teacher's list at the top of this log, with D8 and item D. Only `check.js`, the README and this log
 change here; the pages are those of 4511f1a.
+
+## Generator changes found in Unit 2 (shared code)
+
+Unit 2 started on the teacher's word, relayed by the parent session (D8). Branch `claude/ui2-migrate-unit-2`, from
+`claude/tender-archimedes-rzerch` at `05a1df0`; kit still pinned to `2c2b37c`. Each change below is in the shared
+generator or its check tools; each was shown to leave the other ten units' pages as they were, except where a page is
+named.
+
+2.1's older missions format (2.2 to 2.5 use the format of every other unit):
+
+- Check ids without a unit prefix (`r2`, `r5b` in 2.1; `u31-r2` elsewhere). The page turns a check's choices by the
+  check's number, read as `+id.split('-r')[1]`: NaN for 2.1, so every 2.1 check showed its right answer as A. `app.js`,
+  `check.js` and `compare.js` now read the number after the last `-r` (`parseInt`). The 646 check ids of the other units
+  read the same number as before. Pages changed: all 59 pages of Units 1 and 3 to 11, in the one `app.js` line inlined
+  in each (nothing else on them changes).
+- A model-builder tab (`build`, its five `targets`, no `mount`): `convert.py` and `audit.py` treat it as an activity
+  (its data is in its code, compared word for word); its total is its number of models, and the audit asserts that
+  total. Unit 2's own `unit.js` mounts it (units/2).
+- A case names its model in short (`model`, `modelWhy`), read by the kit's controller as the pick `{ans, why}`:
+  `convert.py` and `audit.py` read it the same way.
+- The set of models to choose from: 2.1 has `window.MODELS` and no `window.PICKS`; the kit's controller makes the set
+  from the models, with their icons. `dump.js` records that set (`MPICKS`) the same way, from the published page.
+  `audit.py` now asserts, on every unit, that a "name the idea" task without its own options offers the tab's set, else
+  the lesson's (an assertion added; it passes on every page).
+
+Readings (`convert.py`):
+
+- Figures drawn by the lesson's `setup.js` (`data-model`, `data-atom`, `data-fig`) keep their data attributes on the
+  drawing area. A unit whose `unit.json` sets `"setup": true` (Unit 2 only) loads its lessons' `setup.js` word for word
+  after the lesson's code; `audit.py` compares it as code.
+- 2.4's answer fields written as a power of ten (`× 10<sup><input></sup>`) take the place of their `<sup>`.
+- A review of one spread (2.1 to 2.4) or two (2.5 and every other unit): one Review section either way. A sum-up box
+  without its note line (Unit 2) has no empty line.
+- 2.3's opener is a periodic-table tile its setup code draws, not a drawing: the figure goes in as written, and the
+  image manifest names the slot by its caption.
+- The unit line, written by the kit as HTML (`Atomic Structure &amp; Theory`), is unescaped before the new page escapes
+  it. No other unit has an entity in it.
+
+Check tools, and what each no longer asserts:
+
+- `check.js`, missions: a task with no hint of its own is expected to give the page's default line ("Not yet. Check which
+  quantities to compare, then try again."). Before, such a task always failed on an empty expected line (an assertion
+  added). The case loop now lets the page's pending microtasks run (`await Promise.resolve()`, no timer) before it checks
+  the nuclide symbols' labels, since Unit 2 labels the symbols a case draws with an observer. It no longer asserts that
+  the labels exist in the same script turn as the drawing; it still asserts them before the browser paints.
+- `compare.js`, activities: 2.1's builder is counted as mounted when it is drawn (`#mbody > .build`), since the
+  published controller draws it without a `mount`. It no longer asserts that `mount()` was called for that tab; it
+  asserts that the builder is on the page. No other unit has a builder.

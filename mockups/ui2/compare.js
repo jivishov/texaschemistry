@@ -178,7 +178,7 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
 
   /* ---------------- checks of the reading ---------------- */
   for (const [id, it] of CASE ? [] : Object.entries(LIVE.items)) {
-    const order = (len, k) => [...Array(len).keys()].map(i => (i + k) % len), sh = order(it.opts.length, +id.split('-r')[1]);
+    const order = (len, k) => [...Array(len).keys()].map(i => (i + k) % len), sh = order(it.opts.length, parseInt(id.slice(id.lastIndexOf('-r')+2)));
     const wrongFirst = [...it.opts.keys()].sort((a, b) => it.opts[a][1] - it.opts[b][1]);
     for (const i of wrongFirst) {
       const o = await orR.evaluate(async ([id, i]) => { const box = document.querySelector(`[data-item="${id}"]`); const b = box && box.querySelector(`.opts [data-i="${i}"]`); if (!b) return null; b.click(); await __wait(20);
@@ -340,7 +340,8 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
       /* a driver may end by leaving the activity: the activity calls the host's next() (the briefing's button to the first
          evidence file, a sorter's Finish), or its drawing is gone */
       const nexts = window.__nexts || 0, left = nexts > 0 || !at || !document.contains(at) || !host.offsetParent;
-      return { steps, left, nexts, mounts: window.__mounts || 0, end: left ? null : read() };
+      /* 2.1's model builder has no mount on the published page: its controller draws it (buildView, #mbody > .build) */
+      return { steps, left, nexts, mounts: window.__mounts || (document.querySelector('#mbody > .build') ? 1 : 0), end: left ? null : read() };
     }, [r, k, how]);
     const so = await drive(om, ROOT_OLD), sn = await drive(nw, ROOT_NEW);
     run.steps = sn.steps.length; run.notOk = sn.steps.filter(s => !s[1]).length; run.left = so.left || sn.left; run.nexts = [so.nexts, sn.nexts];
