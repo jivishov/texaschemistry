@@ -866,6 +866,10 @@ def main():
     U = json.loads(read(src / 'unit.json'))
     # the kit writes the unit's line into its pages as HTML (Unit 2: "Atomic Structure &amp; Theory"); the new pages escape it
     U['small'] = html.unescape(U['small'])
+    # and the case file's title into a quoted script string (Unit 2: "The Sun\'s element"), which the published page shows
+    # unescaped ("The Sun's element")
+    if (U.get('case') or {}).get('case_title'):
+        U['case']['case_title'] = re.sub(r'\\(.)', r'\1', U['case']['case_title'])
     data = json.loads(read(A.data))
     cfg = json.loads(read(HERE / 'units' / A.unit / 'unit.json'))
     own = HERE / 'units' / A.unit / 'unit.css'

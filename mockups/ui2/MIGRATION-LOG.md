@@ -24,7 +24,7 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 
 | # | Open choice | Where it stands |
 |---|---|---|
-| D8 | Unit 2 | On hold. Both conditions (Unit 1 fixed, comparison tool fixed) are met; it starts only on the teacher's word, relayed by the parent session. |
+| D8 | Unit 2 | Started on the teacher's word, relayed by the parent session: in preview (C7), phase 1 only. Nothing live changes. |
 | O1 | 3.1's table navigator at 1366 x 657 | Its brief sits above the table up to 1500 px wide (C4), so the element tiles are 40 px tall. With the table's last row on screen, the clue is visible and the navigator's message is not (it is at 1024 x 768, 1180 x 820 and 1366 x 900). The other way is the published side-by-side layout, which keeps the message in view with tiles about 21 x 23 px. A sticky brief was tried and hides the clue. (Items A and C below.) |
 | O2 | Model parts on the model's left edge | 81 models on 33 pages of Units 1 and 3 to 8 (66 different) have a part the new model frame does not inset; fixed only for 1.4's legend. A general fix is one rule per part kind and a review of each model (item D below). |
 
@@ -949,7 +949,8 @@ Readings (`convert.py`):
 - 2.3's opener is a periodic-table tile its setup code draws, not a drawing: the figure goes in as written, and the
   image manifest names the slot by its caption.
 - The unit line, written by the kit as HTML (`Atomic Structure &amp; Theory`), is unescaped before the new page escapes
-  it. No other unit has an entity in it.
+  it. The case file's title, written by the kit into a quoted script string (`The Sun\'s element`), is unescaped as the
+  published page shows it. No other unit has an entity or an escape in either.
 
 Check tools, and what each no longer asserts:
 
@@ -974,3 +975,95 @@ The vocabulary list (found reading 2.5's review; a fidelity defect in six units)
   page of Units 1 and 3 to 11 (49) is byte-identical. On Units 1, 3, 4, 5, 8 and 11, after the change: check.js at 1366
   x 657 on all 35 pages, 35 of 35; compare.js 0 differences on all 35; inview.js at 1366 x 657 and 1024 x 768, 35 of 35;
   frames and audit pass in every build (kit 74 of 74).
+
+## C7. Unit 2 in preview (phase 1 only: no cut-over)
+
+Started on the teacher's word, relayed by the parent session (D8).
+
+- `mockups/unit2/`, built by `build.sh 2` from the published pages at HEAD: lesson pages 307,670 to 426,737 bytes (2.1
+  356,274; 2.2 319,622; 2.3 307,670; 2.4 411,437; 2.5 426,737), case file 303,193, unit page 254,884, image manifest
+  12,676. In the repository: 2,392,493 bytes.
+- Irregular lessons (the plan's section 8): 2.1's older missions format and model builder, the readings' figures drawn
+  by `setup.js`, 2.4's power-of-ten fields, the one-spread reviews and 2.3's opener tile (generator entries above). Unit
+  2's own blocks in `units/2/blocks.py`: sub-headings inside a section (each spread that continues a section starts with
+  one), 2.1's laws and postulates, the postulates of 2.3, the observation lists of 2.1 to 2.4 (each statement with its
+  simpler version), Rutherford's words, 2.3's notebook task, 2.5's pigment samples, 2.4's calculator prompt, and the
+  label lines that head the blocks after them. `units/2/unit.js`: the lesson's setup runs once, as the kit's reader runs
+  it; 2.1's builder is mounted as an activity (its numbered models above it, as other missions' cases stand); the
+  builder's progress is kept with the mission's; the nuclide symbols a case draws get the screen-reader labels of Unit
+  11.
+- Audit: 0 missing. 2.1 570 text blocks, 2.2 581, 2.3 503, 2.4 646, 2.5 646, case file 165 (8 code files, `sims.js`
+  `99f772b03996`). Each lesson's `setup.js` and its activity's code word for word (`missions.js` 2.1 `b8908464d088`, 2.2
+  `2580a9d4d8fb`, 2.3 `a2d0e6675086`, 2.4 `926526507e24`, 2.5 `9b29f9ec5acf`). Vocabulary: 27, 19, 12, 26 and 21 terms,
+  each the published reading's full list.
+- Comparison with the published pages: 0 differences on all 6 pages, and on the case file 5 more times. 62
+  worked-example inputs, 206 check options, 126 number-task inputs, 339 pick and 213 Decide options, 12 drawings in case
+  evidence, the five activities over 44 to 55 steps each and the case file's two over 43. Every activity is driven by
+  `units/2/drive.js` to its end (none is compared by its answer boxes only): 2.1's model builder (five models, a wrong
+  model and a wrong piece of evidence first), 2.2's atom builder (six atoms and ions built with its own buttons), 2.3's
+  mix lab, 2.4's mystery lamps, 2.5's Lewis lab, the case file's briefing and recommendation. Two notes on the drivers:
+  2.4's "Next lamp" button sits in the published page's docked header, so the driver finds it on the page as well as in
+  the activity; 2.1's last model leaves its "Go to Models at work" button unpressed, since on the published page it
+  opens the next tab itself and the comparison would leave the activity.
+- `check.js`, 9 runs per page (6 sizes light; 768, 1366 and 2560 dark): 54 of 54. Activities worked to their end: 2.1's
+  model builder 5 of 5, 2.2's atom builder 6 of 6, 2.3's mix lab 4 of 4, 2.4's mystery lamps 5 of 5, 2.5's Lewis lab 8
+  of 8, the case file's briefing and recommendation; every mission case solved (2.1 7 and 7, 2.2 6 and 6, 2.3 6 and 6,
+  2.4 6 and 7, 2.5 7 and 7, case file 6), kept after a reload. No overflow. Tap targets under 40 px: none, except 2.5's
+  Lewis dots (below).
+- Tap targets: fixed in `units/2/unit.css` (below). Left as they are: the Lewis builder's dots in 2.5 (23 x 23 px in the
+  reading, 21 x 21 in the Lewis lab), sized by its drawing, as 4.3's Lewis builder spots.
+- Display fixes in `units/2/unit.css` (no text or code changed):
+  - the rules of three 2.1 models (mass table, model builder, timeline) that the published page takes from the kit's
+    reading stylesheet, which no new page loads, copied unchanged inside the reading;
+  - 2.1's model pictures 170 px tall (published 140 px in a narrower column; without the rule each filled the column,
+    714 px square); the models as choices, icon beside name, at one size;
+  - Unit 2's own model parts inset 16 px from the card's edge, as kit.css insets the kit's parts (they touched the
+    edge); 2.5's Lewis builder grid inset as its element row, its side rows not inset twice, in the reading and the
+    Lewis lab;
+  - 2.2's atom builder and 2.3's mix lab, beside their parts from 901 px: the parts flush with the message and note, as
+    published (the standard inset left them 16 px to the right);
+  - 2.4's three spectra: each label above its strip, as published (the figure card does not carry `.fig.strips`);
+  - tap targets of 40 px: the builder's choices (44 px, as the lesson UI's buttons), the mass table's Analyze buttons,
+    the timeline's arrows and evidence choice, 2.2's isotope chips (37.7 px), 2.4's "Try" sources (26.6 px), 2.5's
+    family predictor elements (29 px tall; only their height changes, their shape rule set aside);
+  - pressed chips and main buttons styled as in the kit's control rows; the isotope jar's counts at the lesson's size;
+    the builder's "Your model" caption as a caption.
+- Saved work: 8 of 8 per lesson, 5 of 5 on the case file. Frames 6 of 6 (in the build).
+- Canvas labels: 15 models draw text on a canvas; none under 11 px on the new page, each the same size as on the
+  published page except 2.2's atom builder (14.4 px, published 7.7 px).
+- `inview.js` at 1366 x 657 and 1024 x 768: 2.4's mystery lamps and 2.5's Lewis lab keep their source in view (2.4 178
+  of 178 px at both sizes, 2.5 323 of 323 and 412 of 412); the other activities have no source column beside a task
+  column.
+- Screenshots read: 146 in all. On the final build every picture of the review set (every reading section and mission at
+  1024 x 768 light, missions dark, the case file's three parts in both, the unit page at 768 and 1366 in both: 90
+  pictures) was read there (45), or is pixel for pixel the same as one read on the build before (45). Found and fixed:
+  2.2's atom builder and 2.3's mix lab parts, 2.4's flame test inset twice, 2.5's Lewis builder, 2.4's spectra, the case
+  file's title ("The Sun\'s element"), the short vocabulary lists, and 2.5's family predictor elements, which the first
+  40 px rule here had also widened over their neighbours (the lesson draws each at 1 : 0.72). The review layout as
+  built: `units/2/review-2-1.jpg` (2.1, 1024 x 768).
+- Display issues of the published page, not changed (the models' own drawing): the mass spectrometer's, the light
+  calculator's, the stadium figure's and the mix lab's mass line labels overlap where their drawings put them; 2.5's
+  small figure (`.fig.sm`, 112 px on the published page) is drawn at the column's width, keeping its shape.
+- Shared designs seen here and in other units, not changed: figure captions flush with the card's edge (as in Units 1, 3
+  and 4); the pager's "Section N of M" on two lines next to a long title (2.3, and 3.3, 4.3, 5.5, 8.6, 9.4, 9.5, 10.1,
+  10.2); a worked example with two steps shows both at once.
+- Answers shown by models (D5): `units/2/answers-shown.md`. 16 matches: 8 give-aways (2.1 one, 2.2 one, 2.3 four, 2.4
+  two), 8 coincidences, none read off.
+- Hub: Unit 2 added. Slides are marked unavailable for every Unit 2 lesson, as on the live unit page (no deck).
+- Decided in the teacher's place:
+  - the review: one Review section, its blocks in published order (one spread in 2.1 to 2.4, two in 2.5), in the review
+    section design of the other units;
+  - a spread that continues a section becomes its own section in the rail, headed by its sub-heading;
+  - 2.1's builder: its numbered models above the activity, as the case buttons of other missions; its progress reads "N
+    of 5 done";
+  - 2.3's opener: the lesson's periodic-table tile in the opener's place, its caption naming the image slot;
+  - the glossary part files load as code (word for word);
+  - 2.4's power-of-ten answers as two parts of one field row;
+  - nuclide symbols labelled with Unit 11's wording;
+  - Unit 2's own model parts inset 16 px (item D's kind, for Unit 2 only); 2.1's model pictures 170 px tall;
+  - the unit line keeps "&" ("Atomic Structure & Theory");
+  - 2.5's family predictor elements 40 px tall; the atom builder's and mix lab's parts flush, as published; the Lewis
+    builder's dots left as they are.
+- Rounds: four full rebuilds of every other unit (of five allowed), each followed by a regression run. After the last
+  shared change (the vocabulary list): check.js at 1366 x 657 on all 59 pages of Units 1 and 3 to 11, 59 of 59;
+  compare.js (0 differences) and inview.js on the 35 pages of the six units whose pages changed.
