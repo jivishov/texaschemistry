@@ -38,6 +38,9 @@ window.__txt=(e,drop)=>{if(!e)return '';if(window.UI2GUARD&&UI2GUARD.refresh)UI2
   (drop||[]).concat(['.ui2held']).forEach(s=>c.querySelectorAll(s).forEach(x=>x.remove()));return __norm(c.textContent)};
 window.__set=(inp,v)=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))};
 window.__wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* an activity's text: without the parts the new page moves on purpose (window.UI2MOVED of the unit's driver data, keyed by
+   the activity's tab, each part with its reason: units/3/drive.js), then each moved part's own text, read where it is */
+window.__act=(h,k)=>{const mv=((window.UI2MOVED||{})[k]||[]).map(m=>m.box);return __txt(h,['.mhead','.cnav','.v3scale'].concat(mv))+mv.map(s=>' | '+s+': '+__txt(h.querySelector(s))).join('')};
 /* an activity has settled when, over three reads 80 ms apart, its text and its buttons (each one's name and whether it is
    enabled) stay the same and nothing in it plays: no control shows Pause, and no 3D scene (U2.anim3d, root._a3) is between
    two steps. A step of a 3D scene is a 1.5 s move, and the scene repaints its Play label and its step buttons only when the
@@ -220,6 +223,7 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
   /* 3D views in an activity: how many, and how many show their flat drawing instead (.v3note shown) */
   const v3 = (p, r) => p.evaluate(r => { const h = document.querySelector(r); if (!h) return [0, 0]; const ns = [...h.querySelectorAll('.v3note')]; return [ns.length, ns.filter(n => !n.hidden && n.offsetParent).length]; }, r);
   await inject();
+  out.moved = await nw.evaluate(() => Object.entries(window.UI2MOVED || {}).flatMap(([k, v]) => v.map(m => k + ' ' + m.box)));
   const order = LIVE.missions.order;
   for (let ti = 0; ti < order.length; ti++) {
     const k = order[ti], m = LIVE.missions.tabs[k];
@@ -281,7 +285,7 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
     /* the published page docks the mission's header into #mbody (dock()); it is the page's frame, not the activity */
     /* ... and moves the activity's own buttons in .cnav into that header's pager (dock(), as button.pg): their text is
        compared on its own, wherever they sit */
-    const text = async (p, r) => p.evaluate(async r => { const e = document.querySelector(r); if (!e) return null; await __settle(e); return __txt(e, ['.mhead', '.cnav', '.v3scale']) + ' | ' + [...document.querySelectorAll('.cnav button, .mhead button.pg')].map(x => __norm(x.textContent)).filter(Boolean).join(' | '); }, r);
+    const text = async (p, r) => p.evaluate(async ([r, k]) => { const e = document.querySelector(r); if (!e) return null; await __settle(e); return __act(e, k) + ' | ' + [...document.querySelectorAll('.cnav button, .mhead button.pg')].map(x => __norm(x.textContent)).filter(Boolean).join(' | '); }, [r, k]);
     const t0 = [await text(om, ROOT_OLD), await text(nw, ROOT_NEW)];
     if (t0[0] !== t0[1]) diff(`activity ${k}: the text it draws at first`, t0[0], t0[1]);
     const g = [await v3(om, ROOT_OLD), await v3(nw, ROOT_NEW)];
@@ -311,7 +315,7 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
     if (!nb[0]) {
       const press = (r) => `(async()=>{const h=document.querySelector('${r}');const bs=[...h.querySelectorAll('button')].filter(b=>!b.disabled&&!b.hidden&&!b.closest('[hidden]')&&!b.closest('.cnav')&&!/next$/.test(b.id)&&!/^(Finish|Start over|Reset)/.test(b.textContent.trim())&&!b.classList.contains('correct')&&!b.classList.contains('wrong')&&b.getAttribute('aria-pressed')!=='true');
         const b=bs[(window.__pk=(window.__pk||0)+1)%bs.length];if(!b)return null;const nm=x=>(x.getAttribute('aria-label')||x.textContent).trim(),was=bs.map(nm).join(', '),it=nm(b);
-        b.click();await __wait(60);await __settle(h);return 'pressed '+it+' of ['+was+'] | '+__txt(h,['.mhead','.cnav','.v3scale'])})()`;
+        b.click();await __wait(60);await __settle(h);return 'pressed '+it+' of ['+was+'] | '+__act(h,'${k}')})()`;
       for (let j = 0; j < 40; j++) {
         const o = await om.evaluate(press(ROOT_OLD)), n = await nw.evaluate(press(ROOT_NEW));
         if (o === null && n === null) break;
@@ -325,7 +329,7 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
     await reopen(k, ti);
     const drive = (p, r) => p.evaluate(async ([r, k, how]) => {
       const host = document.querySelector(r), steps = [], at = host && host.firstElementChild;
-      const read = () => __txt(host, ['.mhead', '.cnav', '.v3scale']);
+      const read = () => __act(host, k);
       const T = { host, k, tick: async (ms = 60) => { await __wait(ms); await __settle(host, 4000); },
         done: () => ((window.U2 && U2.store && U2.store.get('cdone', {})) || {})[k] || 0,
         fail: what => steps.push([what, false, '']), step: (what, ok) => steps.push([what, !!ok, read()]),
@@ -380,6 +384,7 @@ const fmt = (v, sci) => v && v.raw != null ? v.raw : sci ? Number(v).toExponenti
     + ` | ${FLAT ? 'flat (no WebGL)' : 'WebGL'}: ${c.v3} 3D views in activities, flat drawing shown on the published page ${c.v3flatOld}, on the new page ${c.v3flatNew}`
     + ` | activities: ${out.activities.map(a => `${a.tab} ${a.how}${a.how === 'generic' ? '' : ` ${a.steps} steps${a.notOk ? `, ${a.notOk} not ok on both` : ''}${a.left ? `, ends by moving on (next() ${a.nexts.join('/')})` : ''}`}`).join(', ') || 'none'}`
     + ` | reads that did not settle: published ${out.unsettled[0]}, new ${out.unsettled[1]}`
+    + (out.moved && out.moved.length ? ` | read on their own, moved on purpose (driver data): ${out.moved.join(', ')}` : '')
     + (knownSeen.length ? ` | script errors listed in known-errors.json: published ${out.knownErrors.old}, new ${out.knownErrors.new}` : ''));
   out.diffs.slice(0, 30).forEach(d => console.log(`  - ${d.where}\n      old: ${JSON.stringify(d.old).slice(0, 260)}\n      new: ${JSON.stringify(d.new).slice(0, 260)}`));
   errs.slice(0, 10).forEach(e => console.log('  ! ' + e));

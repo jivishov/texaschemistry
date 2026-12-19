@@ -39,6 +39,7 @@ readout (and any canvas label) shows "Solve the mission first" in place of the n
 | 7.3 | Boyle’s law · b-2 | 20 mL | `pistonBox` its source note, "20" as it opens; `syringeSim` a button, "20" as it opens; `syringeSim` its drawing (canvas), "20" as it opens | coincidence | **coincidence**: the syringe's 20 mL setting | not needed |
 | 7.3 | Free or taut · t-1 | 1.921 L | `chipSim` its message line, "1.92" after McDonald Observatory; `chipSim` its drawing (canvas), "1.92" after McDonald Observatory; `chipSim` readout "Volume of the gas", "1.92" after If it could stretch | give-away | **give-away**: the text: 1.92 L for gas that filled 1.50 L in Houston, and a quick check | residual |
 | 7.3 | Free or taut · t-2 | 91.91 kPa | `chipSim` readout "Gas inside", "91.9" after McDonald Observatory; `chipSim` its message line, "91.9" after McDonald Observatory; `chipSim` its drawing (canvas), "91.9" after McDonald Observatory | give-away | **give-away**: the text's figure: taut at 1.65 L, 91.9 kPa inside | residual |
+| 7.3 | Free or taut · t-2 | 91.91 kPa | `pistonBox` readout "Volume", "92" after + (Volume) | give-away | **coincidence**: the piston box's volume, in percent of full, read while its piston still moves after Play; the case asks for a pressure in kPa | not needed |
 | 7.3 | Syringe data · activity task 2 | 1953 kPa·mL | `syringeSim` its table, "1953" after Record reading | give-away | **give-away**: the text's worked example 1 works it out (195.3 kPa × 10.0 mL = 1,953 kPa·mL), and the text and a quick check repeat it; the reading's syringe and the activity's own work out P × V as each reading is recorded | residual |
 | 7.4 | A night in a norther · activity task 2 | 25.73 psi | `tireSim` readout "Gauge reading", "25.7" after Midnight | read off the model | **give-away**: was read off, by design after Task 1: the activity's own tire model shows the night only once Task 1 is solved, but the reading's copy shows it from the start | guard `7.4-night2` |
 | 7.4 | A night in a norther · activity task 3 | 30.01 psi | `tireSim` its drawing (canvas), "30" as it opens; `tireSim` readout "Air and tire", "30" after 6 AM | coincidence | **coincidence**: the 6 AM temperature, 30 °F | not needed |
@@ -87,4 +88,4 @@ Also left as they are:
 
 ## Unit 7 in short
 
-45 matches (one per task, model and place it shows the number): 32 give-away, 0 read off, 13 coincidence. Of the give-aways, 11 closed by 7 guards, 0 by a preset, 21 residual.
+46 matches (one per task, model and place it shows the number): 32 give-away, 0 read off, 14 coincidence. Of the give-aways, 11 closed by 7 guards, 0 by a preset, 21 residual.

@@ -32,4 +32,8 @@
     brief: UI2CASE.brief,
     rec: UI2CASE.plan('pilot', ['cf1', 'cf2', 'cf4'], ['energy', 'life', 'heat'])
   };
+  /* parts of an activity the new page moves on purpose, keyed by its tab: compare.js reads each one's text on its own on
+     both pages and the rest of the activity without it. 3.1's navigator: units/3/unit.js moves the feedback box (#nside)
+     from the brief to beside the clue (polish item 2), so the same sentences come at another place in the activity's text */
+  window.UI2MOVED = { nav: [{ box: '#nside', why: "units/3/unit.js moves the navigator's feedback box beside the clue" }] };
 })();

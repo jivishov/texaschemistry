@@ -115,7 +115,7 @@ def main(unit):
     out += ['', f'## Unit {unit} in short', '',
             f'{len(ms)} matches (one per task, model and place it shows the number): {c(lambda m: m["class"] == "give-away")} give-away, '
             f'{c(lambda m: m["class"] == "read off")} read off, {c(lambda m: m["class"] == "coincidence")} coincidence. Of the give-aways, '
-            f'{c(lambda m: m["closed"] == "guard")} closed by {len(G.get("models", []))} guards, {c(lambda m: m["closed"] == "preset")} by a preset, '
+            f'{c(lambda m: m["closed"] == "guard")} closed by {len(G.get("models", []))} guard{"" if len(G.get("models", [])) == 1 else "s"}, {c(lambda m: m["closed"] == "preset")} by a preset, '
             f'{c(lambda m: m["closed"] == "residual")} residual.'
             + (f' {len(G["holds"])} sentences held.' if G.get('holds') else '')]
     (U / 'answers-shown.md').write_text('\n'.join(out) + '\n')

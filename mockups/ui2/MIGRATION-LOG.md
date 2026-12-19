@@ -17,7 +17,9 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 | D14 | An activity's own model on the Missions tab stays as published (7.4's bath record table works out V/T as readings are recorded). Only the reading's copy is guarded. |
 | D15 | A number a guarded model draws into its canvas is masked as "?" while the task is unsolved, by the page wrapping the canvas text calls; the model's code is unchanged. A guard also masks another state of the same model that shows the same number (4.3's HCN, 10 electrons; 5.4's urea, 6.71% H; 9.4's 1.0 M acetic acid, 0.42%). |
 | D16 | Unit 11's wrong-answer messages and hints that state a later step's key: that one sentence is held while the earlier step is on screen and the later one is unsolved. Since the earlier step always comes first, the sentence is held on the case's first run. |
-| D17 | The answer-leak gate runs in `build.sh` for every unit with `answers-shown.json`. Unit 2 has none yet, so it is not gated until its list exists. A match from a model in motion (moving particles) is listed as found "sometimes" and may name the whole model. |
+| D17 | The answer-leak gate runs in `build.sh` for every unit with `answers-shown.json`. Unit 2 got its list in the polish round's review (below), so all eleven units are gated. A match from a model in motion (moving particles) is listed as found "sometimes" and may name the whole model. |
+| D18 | A give-away whose value the mission's own case states is left as it is and listed as residual, as D13 does for the reading's text: 2.1 m1-3, whose evidence gives the ratio 1,836 that the task turns into a count of electrons. |
+| D19 | A panel a model lays over itself (4.1's element picker, "Choose from the table") covers the whole model by design: `check.js` lets the panel span the card and measures its parts, which keep the same 16 px inset as every other part. |
 | D6 | Book view with page turn: dropped, as in Units 9 to 11. |
 | D7 | Case file: one page per unit. |
 | D8 | Unit 2: last; stop before it and report the cost per irregular lesson measured on Units 1 and 4. |
@@ -923,7 +925,7 @@ change here; the pages are those of 4511f1a.
 
 Branch `claude/ui2-polish-leaks`, started from `claude/tender-archimedes-rzerch` at `05a1df0`. The teacher's decision: every
 mission question stays as it is (no mission replaced or renumbered), the reading's models must stop revealing answers,
-and it must not happen again unnoticed. It replaces D5 (decisions D5 and D13 to D17 above). Unit 2 is out of scope.
+and it must not happen again unnoticed. It replaces D5 (decisions D5 and D13 to D17 above). Unit 2 was out of scope; its list was added in the review round (below).
 
 **How.** Display only, in the lesson page; no question, given, answer, tolerance, reading text or model code changes.
 `guard.js` holds the match rule (moved out of `leaks.js`, which now loads it) and, in a page of a unit with
@@ -947,16 +949,17 @@ section and a Residual section in plain words).
 | Unit | Matches | Give-away | Read off | Coincidence | Tasks given away | of them guarded | of them residual | Guards | Held sentences |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | 27 | 15 | 0 | 12 | 3 | 0 | 3 | 0 | 0 |
+| 2 | 61 | 21 | 0 | 40 | 12 | 1 | 11 | 1 | 0 |
 | 3 | 46 | 3 | 0 | 43 | 1 | 0 | 1 | 0 | 0 |
 | 4 | 41 | 13 | 0 | 28 | 5 | 2 | 3 | 2 | 0 |
 | 5 | 26 | 17 | 0 | 9 | 8 | 6 | 2 | 6 | 0 |
 | 6 | 21 | 0 | 5 | 16 | 0 | 0 | 0 | 0 | 0 |
-| 7 | 45 | 32 | 0 | 13 | 16 | 7 | 9 | 7 | 0 |
+| 7 | 46 | 32 | 0 | 14 | 16 | 7 | 9 | 7 | 0 |
 | 8 | 32 | 0 | 1 | 31 | 0 | 0 | 0 | 0 | 0 |
 | 9 | 30 | 17 | 0 | 13 | 8 | 5 | 3 | 5 | 0 |
 | 10 | 27 | 16 | 0 | 11 | 9 | 4 | 5 | 4 | 0 |
 | 11 | 33 | 15 | 0 | 18 | 7 | 3 | 4 | 3 | 13 |
-| All | 328 | 128 | 6 | 194 | 57 | 27 | 30 | 27 | 13 |
+| All | 390 | 149 | 6 | 235 | 69 | 28 | 41 | 28 | 13 |
 
 Classes re-read and changed, each with its reason in the list: 7.4 activity task 2 (the tire at midnight), 7.5 activity
 task 3 and 7.6 activity tasks 1 and 2 were "read off" by the scanner's first sort and are give-aways: the activity's own
@@ -1119,6 +1122,90 @@ in one picture), `cond-4-5-steps-1366x657.png` and `path-7-5-1366x657.png`.
 Not verified: a model after a control is pressed (only the first view of each section is measured, by the edge scan and
 the second scan alike), widths under 768 px (the 3D side panel's and the balance bench table's rules below 600 and 640 px
 are not measured), the dark theme (margins only; not looked at), real tablets, Safari, Firefox.
+
+## Polish round: the merge with the session branch, and the parent's review of items 1 to 3
+
+**The merge.** `claude/tender-archimedes-rzerch` at `1c28b8b` (item 1 and the Unit 2 thread's four commits) is merged
+into this branch (`eb56bc9`). Only this log conflicted (both sides added rows and sections); both are kept. Every unit was
+rebuilt from the merged sources, Units 1 to 11 and the hub: against the merged index the only built change was item 3's
+`kit.css` block in Unit 2's seven pages. On Unit 2 the only item 3 rule that matches is the source note's, which sets the
+margins `kit.css` already gives it: 0 parts moved on its five lessons and 0 parts inset twice, measured at 1366 x 657.
+Gates on the merge: audit 0 MISSING, frames pass, leak gate 0 failures (Unit 2 not yet gated), `check.js` and `inview.js`
+on all 65 pages at 1366 x 657 and 1024 x 768: 130 of 130 pass; `compare.js` on Unit 2's five lessons and its case file:
+0 differences.
+
+**Unit 2's answer leaks.** Item 1's method on Unit 2: `units/2/answers-shown.json` and `guards.json`, and the list
+rewritten from them as `answers-shown.md`, with its Closed and Residual sections. The scan now reads canvas text and
+powers of ten, which the old prose list did not: 61 matches (16 before), 21 give-aways on 12 tasks, 40 coincidences, none
+read off. Each give-away was checked against the reading's text with the models left out, by the match rule. The text
+states 10 of the 12 values: 2.2's technetium-99m with its 56 neutrons; 2.3's 35.45, 0.801, 10.81 and 63.55 u, in its text
+and quick checks; all five of 2.4's, in its table "Light across the spectrum". 2.1 m1-3's 1,836 is in the case's own
+evidence (D18). One guard: 2.2's atom builder opens on helium-4 and showed "Mass in nucleus 99.97%", the answer of case
+b-m1-3, which the reading's text gives only as "more than 99.9%"; it now shows "Solve the mission first" until the case
+is solved. Two first sorts are corrected: 2.2 b-m3-2 and 2.3 m23-4 task 1, sorted as coincidences, are give-aways (both
+residual). The gate is active for Unit 2: 61 matches with the guards off, 60 as a student first sees the page, 0
+failures. Negative test: with the guard removed the build exits 1 with two failures ("the guard on atomBuilder does not
+hold, 99.97 is shown by "Mass in nucleus"" and "listed as closed by a guard on atomBuilder, and guards.json has none");
+restored, it passes and its pages are identical. `guards-test.js` on 2.2: the guard in 4 settings (light and dark,
+1366 x 657 and 1024 x 768), 0 failures, masked and solved looked at by eye. The 2.2 page gains 132 lines, none removed.
+`leaklist.py` now writes "1 guard", not "1 guards" (no other unit's list changes).
+
+**Unit 7's list: one entry added.** In this round's rebuild Unit 7's gate found 7.3's piston box showing a volume of "92"
+(percent of full) while its piston still moved after Play, against case t-2's 91.91 kPa. It is a coincidence of a model
+in motion, listed as found "sometimes" (D17), as 7.1's and 7.5's are. The rebuilt list differs from the last one by that
+entry only; the next build passed (0 failures).
+
+**`compare.js` on 3.1 back to 0.** Item 2 moved 3.1's navigator feedback box (`#nside`) from the brief to beside the
+clue, so the same sentences came at another place in the activity's text: 14 differences by design, which would hide
+the next real one. Unit 3's driver data now declares the moved part (`window.UI2MOVED` in `units/3/drive.js`, with its
+reason); `compare.js` reads the activity without it on both pages and the part's own text on its own, and its summary
+line names it. Nothing changes for an activity without a declaration. 3.1: 0 differences, exit 0, its activity compared
+over 51 steps (13 before: the button pass stopped at the first difference). Negative test: in a scratch copy of the new
+page one word of copper's feedback sentence changed ("excellent" to "fine"): exit 1, 3 differences, each at that
+sentence.
+
+**The path card's rules, and 4.1's picker.** `ui.css`'s worked-example path card (`.pc`, its arrow `.pc+.pc::before`, its
+text rules) applied to anything with the class `pc`, and the kit's element tiles are `button.pc`. Every tile of the tables
+of 3.1 to 3.4 and 4.1 (reading and activities) had the arrow at its left, over the tile before it, and took the card's
+line height (16.9 px) and no-wrap for its symbol; 7.5's path cards (`div.pc`) took the card's weight and line height for
+their number (item 3 patched the "2" of H2). The nine rules are now scoped to `.pathrow>.pc`. No built page makes a
+`.pathrow` (the lesson UI's path card is in the first mockup only), so nothing of the lesson UI's own changes; the 7.5
+patch is gone. Measured on all 65 pages, every `.pc` element in the reading (with each "Choose from the table" opened) and
+in each mission tab, computed styles before and after: 6 pages change and nothing else. On 3.1 to 3.4 and 4.1 every tile
+loses the arrow and its symbol takes the kit's own 13 px line height; on 7.5 the path cards' numbers take the kit's own
+bold and line height (cards 5.4 px taller). Tiles and cards now look as in the published lessons. 4.1's picker is a panel
+laid over the whole model (D19): `check.js` lets it span the card, and its heading, table and note, 3 px outside the
+inset before, keep 16 px (`units/4/unit.css`); its tiles are 0.6 px narrower.
+
+**Two more checks in `check.js`.** (a) Each reading model is measured again after each press of its buttons, one at a
+time, at most 10 (`pressEdges`; a press can open a panel or redraw the controls, so the buttons are read again after each
+press, and a failure names the press). (b) No element inside a model or an activity may show a `::before` or `::after`
+that a `ui.css` component rule gives it (`collide`): `ui.css` is read from its file, and each of its rules that gives a
+pseudo-element a content is matched against the elements of each model (first view and after each press) and of each
+mission and activity. Negative tests on 4.1 as built before this round, against that page's own `ui.css` (`UICSS=`): exit
+1, with the picker's five parts 3 px outside "after "Choose from the table"" and `button.pc.nov` taking the
+`.pc + .pc::before` of `ui.css`. The new page passes both.
+
+**Checks.** Every unit rebuilt once for these changes (Units 1 to 11 and the hub; Unit 7 once more after its list entry):
+audit 0 MISSING, frames pass, leak gate 0 failures on all eleven (Unit 2: 61 matches with the guards off, 60 as a student
+first sees them). After the rebuild every page differs from `eb56bc9` by the nine scoped rules (`ui.css` is in every
+page); Unit 4's and Unit 7's pages also by their `unit.css`, and 2.2 by its guard; nothing else. `check.js` (with the
+press scan and the component check) and `inview.js` on all 65 pages at 1366 x 657 and 1024 x 768: 130 of 130 pass; at
+each size 266 reading models measured as first shown and again after 1,785 presses, and 2,250 component checks of
+models, missions and activities, 0 failures. `check.js` in the dark theme on 2.2, 3.2, 4.1 and 7.5 at 1366 x 657: 4 of 4
+pass. `compare.js` on every lesson and case file of all eleven units (65 pages): 65 with 0 differences, every read
+settled.
+
+**Pictures** in `review/polish/` (before | after): `picker-4-1-1366x1000.png` (4.1's picker open), `tiles-3-2-1366x1000.png`
+(3.2's table) and `path-7-5-pc-1366x1000.png` (7.5's path cards), 1366 px wide in a taller window so the whole card is in
+one picture.
+
+**Open.** The parent's two small follow-ups to item 1 (name the mission in "Solve the mission first"; a hint in place of
+a bare "Not yet." on 11.2 r-1), and items 4 and 5.
+
+Not verified: real tablets, Safari, Firefox; widths under 768 px; the press scan covers reading models (at most 10 presses
+each), not models inside activities after their own presses; the dark theme by eye (`check.js` passes in the dark on the
+four pages whose look changed).
 
 ## Generator changes found in Unit 2 (shared code)
 

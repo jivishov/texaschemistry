@@ -519,15 +519,15 @@ body:not(.is-read) .pop .ro{display:none}
 .cb.ref .f{fill:none}
 .reads.r3{grid-template-columns:repeat(3,1fr)}
 .pathrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 26px;margin:12px 16px 0}
-.pc{position:relative;padding:8px 12px 9px;border-radius:12px;background:var(--sunk);min-width:0;display:flex;flex-direction:column}
-.pc em{font:500 12px/1.35 var(--mono);font-style:normal;color:var(--muted);min-height:2.7em;display:block}
-.pc:first-child em{visibility:hidden}
-.pc span{font:600 11px var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:auto}
-.pc b{font:600 18px/1.3 var(--mono);white-space:nowrap}
-.pc+.pc::before{content:"\2192";position:absolute;left:-22px;top:50%;transform:translateY(-50%);font:400 19px/1 var(--display);color:var(--muted)}
-.pc.flash{animation:flash 1s}
-.pc.fl em{color:var(--warm);font-weight:700}
-@container (max-width:600px){.pathrow{grid-template-columns:1fr;gap:22px}.pc em{min-height:0}.pc:first-child em{display:none}.pc+.pc::before{content:"\2193";left:18px;top:-21px;transform:none}}
+.pathrow>.pc{position:relative;padding:8px 12px 9px;border-radius:12px;background:var(--sunk);min-width:0;display:flex;flex-direction:column}
+.pathrow>.pc em{font:500 12px/1.35 var(--mono);font-style:normal;color:var(--muted);min-height:2.7em;display:block}
+.pathrow>.pc:first-child em{visibility:hidden}
+.pathrow>.pc span{font:600 11px var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:auto}
+.pathrow>.pc b{font:600 18px/1.3 var(--mono);white-space:nowrap}
+.pathrow>.pc+.pc::before{content:"\2192";position:absolute;left:-22px;top:50%;transform:translateY(-50%);font:400 19px/1 var(--display);color:var(--muted)}
+.pathrow>.pc.flash{animation:flash 1s}
+.pathrow>.pc.fl em{color:var(--warm);font-weight:700}
+@container (max-width:600px){.pathrow{grid-template-columns:1fr;gap:22px}.pathrow>.pc em{min-height:0}.pathrow>.pc:first-child em{display:none}.pathrow>.pc+.pc::before{content:"\2193";left:18px;top:-21px;transform:none}}
 .vmrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:center;margin:12px 16px 0}
 .vmrow .stage{margin:0;aspect-ratio:400/210;max-height:none}
 .vmrow .tw{margin:0}.vmrow .dt{min-width:0;font-size:14.5px}
@@ -825,6 +825,10 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
    The sample choices now take their own row, so the three step buttons always sit together on the next one, as they
    already did at 1024 x 768. */
 .model .sim.cdt .steps>.grp{flex-basis:100%}
+/* 4.1's bond explorer: "Choose from the table" lays an element picker over the whole model (the lesson's .bx>.pt, edge to
+   edge by design, check.js lets it be); its heading, table and note sat 3 px outside the 16 px inset every other part
+   keeps. They now keep the same 16 px. */
+.model .sim.bx>.pt{padding-left:16px;padding-right:16px}
 
 /* The unit pages and the hub, a page of tiles: added after ui.css and kit.css on those pages only, never on a lesson page. */
 .unitpage{max-width:1040px;margin:0 auto;padding:36px 22px 80px}

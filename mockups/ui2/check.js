@@ -4,7 +4,9 @@
    Every control of every simulation is pressed; after each press its icon buttons (Play, Pause, Reset) must show the icon
    of the model's own word, with that word as name and tooltip, at 40 px or more, and every button must have a name. The
    top bar must have the Read and Missions tabs and Slides, each with its icon. Width overflow and small tap targets are measured on every screen.
-   Every reading model, as its section first shows it, must keep its parts inside its card's content box (edges below).
+   Every reading model, as its section first shows it and again after each press of its buttons (up to 10; env PRESS sets
+   the number), must keep its parts inside its card's content box (measure below). No element inside a model or an
+   activity may show a ::before or ::after that a rule of the lesson UI's own components (ui.css) gives it (collide below).
    Loading in a srcdoc or sandboxed frame is checked by frames.js.
      node check.js PAGE.html [WIDTH HEIGHT] [dark]      exit code 1 on any failure
    "dark" runs the page in the dark theme. A case file page (casefile.html) has no reading: its three parts are checked as
@@ -102,27 +104,61 @@ function driver() {
     if (opts[order[right]][2]) expect(where + ' right option', $('small', ok), opts[order[right]][2]); n.choices++;
   }
   const turn = (len, k) => [...Array(len).keys()].map(i => (i + k) % len);
+  const ename = e => e.tagName.toLowerCase() + [...e.classList].map(c => '.' + c).join('');
   const api = {
     /* a reading model's parts sit inside its card's content box: the card less the inset of its prompt (.sim-top, 16 px),
        within 2 px on either side. A part is what a student sees: text, a control, a drawing, a box with a fill or a border.
        A stage that spans the card from edge to edge (a drawing, or a box whose drawing is at least half its width) is the
-       frame's own; what is in it is measured. A part in a box that scrolls or clips is measured where that box shows it. */
-    async edges(scope) { const wait = ms => new Promise(r => setTimeout(r, ms)), DRAW = /^(CANVAS|svg|IMG|VIDEO)$/, CTRL = /^(CANVAS|svg|IMG|VIDEO|INPUT|SELECT|BUTTON|TEXTAREA)$/;
+       frame's own; what is in it is measured. So is the element picker a model lays over itself (.sim > .pt, absolute: 4.1's
+       bond explorer after "Choose from the table"), a panel that covers the whole model by design. A part in a box that
+       scrolls or clips is measured where that box shows it. Measured as each section first shows its models (edges), and
+       again after each press of a model's buttons (pressEdges). */
+    measure(card, sim, after, seen) { const DRAW = /^(CANVAS|svg|IMG|VIDEO)$/, CTRL = /^(CANVAS|svg|IMG|VIDEO|INPUT|SELECT|BUTTON|TEXTAREA)$/;
       const shows = e => { for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; } return true; };
-      const name = e => e.tagName.toLowerCase() + [...e.classList].map(c => '.' + c).join(''), clear = c => /^rgba\(.*, 0\)$|^transparent$/.test(c);
+      const clear = c => /^rgba\(.*, 0\)$|^transparent$/.test(c);
+      const cr = card.getBoundingClientRect(), cs = getComputedStyle(card), top = $('.sim-top', card), inset = top ? parseFloat(getComputedStyle(top).paddingLeft) : 16;
+      const L = cr.left + inset, R = cr.right - inset, IL = cr.left + parseFloat(cs.borderLeftWidth), IR = cr.right - parseFloat(cs.borderRightWidth);
+      const stage = (e, r) => r.left <= IL + 2 && r.right >= IR - 2 && (DRAW.test(e.tagName) || (e.matches('.sim > .pt') && getComputedStyle(e).position === 'absolute') || $$('canvas,svg,img,video', e).some(d => !d.parentElement.closest('svg') && d.getBoundingClientRect().width >= r.width / 2));
+      const clip = (e, r) => { let a = r.left, b = r.right; for (let x = e.parentElement; x && x !== sim; x = x.parentElement) if (getComputedStyle(x).overflowX !== 'visible') { const q = x.getBoundingClientRect(); a = Math.max(a, q.left); b = Math.min(b, q.right); } return { left: a, right: b, width: Math.max(0, b - a), height: r.height }; };
+      const out = (e, r0) => { const r = clip(e, r0), d = Math.round(Math.max(L - r.left, r.right - R)); if (!r.width || !r.height || d <= 2) return;
+        let k = e; while (k.parentElement !== sim) k = k.parentElement; const t = ename(e) + (k === e ? '' : ' in ' + ename(k));
+        if (!seen.has(t)) { seen.add(t); n.edgeParts = (n.edgeParts || 0) + 1; fail('model ' + card.id + after, `${t} sits ${d} px outside the card's content box, on the ${L - r.left > 2 && r.right - R > 2 ? 'left and the right' : L - r.left > r.right - R ? 'left' : 'right'}`); } };
+      $$('*', sim).forEach(e => { if ((e.closest('svg') && e.tagName !== 'svg') || !shows(e)) return; const c = getComputedStyle(e);
+        const ink = CTRL.test(e.tagName) || !clear(c.backgroundColor) || c.backgroundImage !== 'none' || ['Top', 'Right', 'Bottom', 'Left'].some(s => parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none' && !clear(c['border' + s + 'Color']));
+        if (ink) { const r = e.getBoundingClientRect(); if (!stage(e, r)) out(e, r); }
+        e.childNodes.forEach(t => { if (t.nodeType === 3 && t.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(t); [...g.getClientRects()].forEach(r => out(e, r)); } }); }); },
+    async edges(scope) { const wait = ms => new Promise(r => setTimeout(r, ms));
       for (const card of $$(scope + ' .card.model')) { const sim = $('[data-sim]', card); if (!sim || !card.getBoundingClientRect().width) continue;
         card.scrollIntoView({ block: 'center' }); await wait(80); window.U2 && U2.kickAll && U2.kickAll(); await wait(40); n.edges = (n.edges || 0) + 1;
-        const cr = card.getBoundingClientRect(), cs = getComputedStyle(card), top = $('.sim-top', card), inset = top ? parseFloat(getComputedStyle(top).paddingLeft) : 16;
-        const L = cr.left + inset, R = cr.right - inset, IL = cr.left + parseFloat(cs.borderLeftWidth), IR = cr.right - parseFloat(cs.borderRightWidth), seen = new Set();
-        const stage = (e, r) => r.left <= IL + 2 && r.right >= IR - 2 && (DRAW.test(e.tagName) || $$('canvas,svg,img,video', e).some(d => !d.parentElement.closest('svg') && d.getBoundingClientRect().width >= r.width / 2));
-        const clip = (e, r) => { let a = r.left, b = r.right; for (let x = e.parentElement; x && x !== sim; x = x.parentElement) if (getComputedStyle(x).overflowX !== 'visible') { const q = x.getBoundingClientRect(); a = Math.max(a, q.left); b = Math.min(b, q.right); } return { left: a, right: b, width: Math.max(0, b - a), height: r.height }; };
-        const out = (e, r0) => { const r = clip(e, r0), d = Math.round(Math.max(L - r.left, r.right - R)); if (!r.width || !r.height || d <= 2) return;
-          let k = e; while (k.parentElement !== sim) k = k.parentElement; const t = name(e) + (k === e ? '' : ' in ' + name(k));
-          if (!seen.has(t)) { seen.add(t); n.edgeParts = (n.edgeParts || 0) + 1; fail('model ' + card.id, `${t} sits ${d} px outside the card's content box, on the ${L - r.left > 2 && r.right - R > 2 ? 'left and the right' : L - r.left > r.right - R ? 'left' : 'right'}`); } };
-        $$('*', sim).forEach(e => { if ((e.closest('svg') && e.tagName !== 'svg') || !shows(e)) return; const c = getComputedStyle(e);
-          const ink = CTRL.test(e.tagName) || !clear(c.backgroundColor) || c.backgroundImage !== 'none' || ['Top', 'Right', 'Bottom', 'Left'].some(s => parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none' && !clear(c['border' + s + 'Color']));
-          if (ink) { const r = e.getBoundingClientRect(); if (!stage(e, r)) out(e, r); }
-          e.childNodes.forEach(t => { if (t.nodeType === 3 && t.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(t); [...g.getClientRects()].forEach(r => out(e, r)); } }); }); } },
+        api.measure(card, sim, '', new Set()); api.collide(sim, 'model ' + card.id); } },
+    /* each reading model again, its buttons pressed one at a time (at most `cap`, in the order they come, the buttons read
+       again after each press: a press can open a panel or redraw the controls; a button is pressed once, told apart by its
+       name and its place among buttons of the same name), and after each press its parts measured (measure) and the
+       lesson UI's drawings looked for (collide). Failures name the press. */
+    async pressEdges(scope, cap) { const wait = ms => new Promise(r => setTimeout(r, ms));
+      const nm = b => (b.getAttribute('aria-label') || b.textContent).replace(/\s+/g, ' ').trim().slice(0, 40);
+      for (const card of $$(scope + ' .card.model')) { const sim = $('[data-sim]', card); if (!sim || !card.getBoundingClientRect().width) continue;
+        const seen = new Set(), done = new Set(); card.scrollIntoView({ block: 'center' }); await wait(60); n.pressModels = (n.pressModels || 0) + 1;
+        for (let k = 0; k < cap; k++) { const bs = $$('button', sim).filter(b => b.offsetParent && !b.disabled), key = b => nm(b) + '#' + bs.filter(x => nm(x) === nm(b)).indexOf(b);
+          const b = bs.find(x => !done.has(key(x))); if (!b) break; done.add(key(b)); const what = ` after "${nm(b) || ename(b)}"`;
+          b.click(); await wait(120); window.U2 && U2.kickAll && U2.kickAll(); await wait(40); n.pressed = (n.pressed || 0) + 1;
+          if (!card.getBoundingClientRect().width) break; api.measure(card, sim, what, seen); api.collide(sim, 'model ' + card.id + what); } } },
+    /* the lesson UI's components (ui.css) draw some of their parts with ::before and ::after: the worked example's path card
+       its arrow, the switch its knob, a summary its Show. A model or an activity that uses one of the same class names must
+       not get that drawing (4.1's element picker showed the path card's arrow in every tile). ui.css is read from its file
+       (window.__uicss); each of its rules that gives a ::before or ::after a content is matched against the elements of a
+       model or an activity host, and an element fails when its pseudo-element shows that rule's content. Rules that set no
+       content are covered by their pair that does. */
+    collide(root, where) { if (!root || !window.__uicss) return; n.collideChecks = (n.collideChecks || 0) + 1;
+      if (!api.ui) { const sh = new CSSStyleSheet(); sh.replaceSync(window.__uicss); const R = [], walk = l => [...l].forEach(r => r.selectorText != null ? R.push(r) : r.cssRules && walk(r.cssRules));
+        const split = s => { const o = []; let d = 0, c = ''; for (const ch of s) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { o.push(c.trim()); c = ''; } else c += ch; } o.push(c.trim()); return o; };
+        walk(sh.cssRules); api.ui = R.flatMap(r => { const c = r.style.getPropertyValue('content'); if (!c) return [];
+          return split(r.selectorText).filter(s => /::?(before|after)\b/.test(s)).map(s => ({ sel: s, base: s.replace(/::?(before|after)\b/, '') || '*', pe: s.match(/::?(before|after)\b/)[1], content: c })); });
+        api.hit = new Set(); }
+      for (const u of api.ui) { let els; try { els = $$(u.base, root); } catch (e) { continue; }
+        const e = els.find(x => x.closest('[data-sim], .acthost') && getComputedStyle(x, '::' + u.pe).content === u.content); if (!e) continue;
+        const k = where.replace(/ after ".*$/, '') + '|' + u.sel; if (api.hit.has(k)) continue; api.hit.add(k); n.collisions = (n.collisions || 0) + 1;
+        fail(where, `${ename(e)} takes the ::${u.pe} of the lesson UI's rule "${u.sel}" (ui.css), meant for its own component`); } },
     section(i) { const secs = $$('#s-read article > section'); const b = $('#pager [data-sec-go="' + i + '"]'); if (i && b) b.click(); const s = secs[i]; if (s.hidden) fail('section ' + i, 'the pager did not show it');
       const out = { id: s.id, title: s.dataset.title, watch: 0, practice: 0, checks: 0 };
       /* every block of the section is drawn, including block types a unit adds */
@@ -307,6 +343,8 @@ function driver() {
   const DRIVE = unitNo && path.join(__dirname, 'units', unitNo, 'drive.js');
   const drive = async () => { if (DRIVE && require('fs').existsSync(DRIVE)) await p.addScriptTag({ content: require('fs').readFileSync(DRIVE, 'utf8') }); };
   await drive();
+  /* the lesson UI's stylesheet the page was built with (collide); UICSS names another, to check a page built before a change */
+  await p.evaluate(t => { window.__uicss = t; }, require('fs').readFileSync(process.env.UICSS || path.join(__dirname, 'ui.css'), 'utf8'));
   const slides = await p.evaluate(() => __t.bar());
   const take = async () => { const s = await p.evaluate(() => __t.state()); fails.push(...s.fails); return s; };
   const nsec = await p.evaluate(() => document.querySelectorAll('#s-read article > section').length);
@@ -321,14 +359,15 @@ function driver() {
   }
   const verdicts = CASE ? 0 : await p.evaluate(() => __t.reveal());
   if (!CASE) { await p.evaluate(() => document.querySelector('#segLayout [data-l=all]').click()); await p.waitForTimeout(300); }
+  if (!CASE) await p.evaluate(c => __t.pressEdges('#s-read', c), +(process.env.PRESS || 10));
   const rsims = CASE ? [] : await p.evaluate(() => __t.sims('#s-read')); await p.waitForTimeout(500);
   const s1 = await take();
   if (!CASE) { await p.click('.tabs [data-go=mission]'); await p.waitForTimeout(300); }
   const order = await p.evaluate(() => LIVE.missions.order), mis = [], msims = [];
   const acts = [];
-  for (const k of order) { if (await p.evaluate(k => !!LIVE.missions.tabs[k].act, k)) { acts.push(await p.evaluate(k => __t.activity(k), k)); await p.waitForTimeout(300); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
+  for (const k of order) { if (await p.evaluate(k => !!LIVE.missions.tabs[k].act, k)) { acts.push(await p.evaluate(k => __t.activity(k), k)); await p.waitForTimeout(300); await p.evaluate(k => __t.collide(document.querySelector('#mCases'), 'activity ' + k), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
       if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${path.basename(file, '.html')}-${W}x${H}-mission-${k}-done.png`), fullPage: true }); continue; }
-    mis.push(await p.evaluate(k => __t.mission(k), k)); await p.waitForTimeout(150); await p.evaluate(k => __t.iso('mission ' + k, '#s-mission'), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
+    mis.push(await p.evaluate(k => __t.mission(k), k)); await p.waitForTimeout(150); await p.evaluate(k => __t.collide(document.querySelector('#mCases'), 'mission ' + k), k); await p.evaluate(k => __t.iso('mission ' + k, '#s-mission'), k); (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
     if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, `${path.basename(file, '.html')}-${W}x${H}-mission-${k}-done.png`) }); }
   /* models that sit in a case's evidence: placed there as data-sim, or made there by the lesson's own code (a .sim) */
   for (const k of order) { const n = await p.evaluate(k => LIVE.missions.tabs[k].cases.length, k);
@@ -358,7 +397,7 @@ function driver() {
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}${THEME === 'dark' ? ' dark' : ''}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
     + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.how}: ${a.answered} tasks answered, ${a.steps} steps, ${a.inputs} answer boxes, ${a.strays} stray messages, ${a.presses} model controls)`).join(', ')}${keptRuns ? `, ${keptRuns} kept after a reload` : ''}` : '')
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''}${n.pressed ? `, again after ${n.pressed} presses in ${n.pressModels} models` : ''}${n.collideChecks ? `, ${n.collideChecks} models and missions checked for the lesson UI's ::before and ::after` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`
     + (knownSeen.length ? ` | ${knownSeen.length} script errors the published page raises too (known-errors.json)` : ''));
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }

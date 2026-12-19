@@ -80,8 +80,19 @@ its label. Exit code 1 on any failure.
 Every reading model is also measured as its section first shows it (`edges`): each part a student sees (text, a control,
 a drawing, a box with a fill or a border) must sit inside the card's content box, the card less the inset of its prompt
 (16 px), within 2 px on either side. A drawing stage that spans the card from edge to edge (a canvas, an svg, or a box
-whose drawing is at least half its width) is the frame's own; what is in it is measured. A part in a box that scrolls
-or clips is measured where that box shows it. The summary line counts the models measured.
+whose drawing is at least half its width) is the frame's own; what is in it is measured. So is the element picker a model
+lays over itself (`.sim > .pt`, absolute: 4.1's bond explorer after "Choose from the table"), a panel that covers the whole
+model by design. A part in a box that scrolls or clips is measured where that box shows it. Each model is measured again
+after each press of its buttons (`pressEdges`: one at a time, at most 10, or `PRESS=N`; a press can open a panel or redraw
+the controls, so the buttons are read again after each press; a failure names the press). The summary line counts the
+models measured and the presses.
+
+No element inside a model or an activity may show a `::before` or `::after` that a rule of the lesson UI's own components
+gives it (`collide`): `ui.css` is read from its file, each of its rules that gives a pseudo-element a content is matched
+against the elements of each model (first view and after each press) and of each mission and activity, and an element
+fails when it shows that rule's content. A model whose class name is also a component's (`.pc`, `.path`, `.sw`) would
+otherwise take its drawing: the worked example's path-card arrow showed in every element tile of 3.1 to 3.4 and 4.1 until
+the path card's rules were scoped to `.pathrow`. `UICSS=FILE` checks a page against the `ui.css` it was built with.
 
 An activity must draw, its model controls respond and a stray answer in each answer box get a message; then it is worked
 to its end as a student would, and must report all of its total done and mark its mission done:
@@ -127,6 +138,11 @@ one's name and whether it is enabled) unchanged over three reads 80 ms apart, an
 Pause, no 3D scene between two steps). A step of a 3D scene is a 1.5 s move and the scene repaints its Play label and
 step buttons only when the move ends, so text alone is not enough. A read that has not settled after 30 s is taken as it
 is and counted in the summary line. Each button press records which button it pressed and the buttons it chose from.
+A part of an activity the new page moves on purpose is declared in the unit's driver data (`window.UI2MOVED`, keyed by
+the activity's tab, each part with its reason): on both pages the activity's text is read without it, and the part's own
+text is read on its own, so its words are still compared but not its place. The summary line names each one. So far:
+3.1's navigator feedback box (`#nside`, moved beside the clue by `units/3/unit.js`).
+
 After this first pass, an activity with a driver in `units/<N>/drive.js` (the one `check.js` uses) is worked again from a
 fresh start on both pages (reloaded, nothing saved): the driver runs on each page, and each step's verdict and the
 activity's text at that step are compared, then its end (its text, or that both pages left it, as the briefing does with
@@ -208,8 +224,7 @@ its own presets, written into the page (supported, none in use: decision D13). A
 wrong-answer message or hint that states a later step's key: it is not shown while that later step is unsolved. `convert.py` stops the build when a guard's model or
 a held sentence is not on the page.
 
-The gate runs in `build.sh` after the frame check, for every unit that has `answers-shown.json` (Unit 2 has none yet, so
-it is not gated). It fails when a match found with the guards off is not classified, when a match closed by a guard or
+The gate runs in `build.sh` after the frame check, for every unit that has `answers-shown.json` (all eleven). It fails when a match found with the guards off is not classified, when a match closed by a guard or
 preset is still found as a student first sees the page or with the givens dialed in, when a guard or preset the list
 names is missing from `guards.json`, or when a guard's answer is not its task's. The classification is data, so a new
 model or mission that shows an answer fails the build until it is listed: add its entry to `answers-shown.json` (the
