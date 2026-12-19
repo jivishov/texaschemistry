@@ -1,0 +1,108 @@
+/* Unit 2's own styles on the new pages. Display only: the text and the models' code are unchanged. Sizes are at least the
+   published ones (book.css: h3 19 px, a law's author 11.5 px, a postulate's example 11 px). */
+/* a heading inside a section: each spread that continues a section starts with one */
+.read h3.u2h3{font-size:22px;margin:26px 0 10px}
+/* the laws (2.1), the postulates (2.1, 2.3) and the observation lists (2.1 to 2.4), as the published page sets them */
+.read .u2list{padding-left:1.4em;margin:.2em 0 1em}
+.read .u2list li{margin:.35em 0}
+.read .laws .who{display:inline-block;font:500 13px var(--mono);color:var(--muted);margin-left:.4em}
+.read .laws .dual{display:block}
+.read .post .ex{display:inline-block;font:500 12.5px var(--mono);letter-spacing:.03em;background:var(--ok-soft);border-radius:5px;padding:0 .4em;margin-left:.3em;white-space:nowrap}
+.read .box>.u2list{margin:0}
+/* Rutherford's words (2.1) */
+.read .u2quote{margin:.4em 0 1em;padding:.5em .9em;border-left:4px solid var(--warm);background:var(--warm-soft);border-radius:0 10px 10px 0;font-style:italic}
+/* a label that heads the blocks after it ("Worked examples · ...") */
+.u2lab{margin:1.6em 0 .45em}
+/* the model builder's numbered models (2.1), above the activity, as the case buttons stand on other missions */
+.bdots{flex-wrap:wrap}
+@media(min-width:1900px){
+  .read .u2list,.read .u2quote{max-width:37em}
+}
+/* 2.1's models as choices: each icon (U2.modelSVG, no size of its own) beside its name, at one size; the published page
+   draws them 22 px wide */
+.opt svg.msvg{width:36px;height:36px;display:inline-block;vertical-align:middle;margin:-6px 10px -4px 0}
+/* the rules of three of Unit 2's models that the published pages take from the kit's reading stylesheet (kit-reading.css),
+   which no new page loads: 2.1's mass table (U2.massTable), model builder (U2.modelBuilder) and timeline (U2.timeline).
+   Copied unchanged, inside the reading only (the activity host has the kit's missions rules). Without them the table has
+   no header style or row lines and the timeline draws each model at the column's full width. */
+.read .tscroll{overflow-x:auto}
+.read table.masst{width:100%;border-collapse:collapse;font-size:.86em}
+.read table.masst th{font-family:var(--display);font-size:.72em;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);text-align:left;padding:.4em .45em;border-bottom:2px solid var(--line);vertical-align:bottom;font-weight:700}
+.read table.masst td{padding:.45em .45em;border-bottom:1px solid var(--line);vertical-align:middle}
+.read table.masst td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.read table.masst tr.pe td{background:color-mix(in srgb,var(--warm-soft) 70%,transparent)}
+.read table.masst .calc{display:block;font-family:var(--mono);font-size:.78em;color:var(--muted)}
+.read table.masst .btn.sm{font-size:.85em}
+.read .mbhead{margin:0;font-size:1em}
+.read .mbgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.8em;align-items:center}
+.read .mbopts{display:flex;flex-direction:column;gap:.55em}
+.read .mbrow{display:flex;flex-direction:column;gap:.25em}
+.read .mbrow .lab{font-family:var(--display);font-size:.68em;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.read .mbchoices{display:flex;flex-wrap:wrap;gap:.35em}
+.read .mbchoices .btn{font-size:.82em;min-height:2.1em;padding:.25em .65em;white-space:normal;text-align:left;font-weight:600}
+.read .mbprev svg{width:100%;max-width:220px;display:block;margin:0 auto}
+.read .mbuild>.btn.primary{align-self:flex-start}
+.read ol.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.45em;counter-reset:tl}
+.read .tlc{display:grid;grid-template-columns:auto 52px minmax(0,1fr) minmax(0,1.6fr) auto;gap:.5em;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:.35em .5em;counter-increment:tl}
+.read .tlc .grip{cursor:grab;color:var(--muted);font-weight:800;letter-spacing:-.15em;padding:0 .2em;touch-action:none;user-select:none}
+.read .tlc .thumb svg{width:52px;height:52px;display:block}
+.read .tlc .tn{font-size:.92em;line-height:1.2}
+.read .tlc .tn::before{content:counter(tl)". ";font-family:var(--mono);color:var(--muted);font-size:.85em}
+.read .tlc select{font-size:.82em;width:100%}
+.read .tlc .ud{display:flex;flex-direction:column;gap:2px}
+.read .tlc .ud .btn{min-height:1.5em;padding:0 .45em;font-size:.7em}
+.read .tlc.dragging{box-shadow:var(--shadow);border-color:var(--accent);opacity:.92}
+.read .tlc{position:relative}
+.read .tlc.ok{border-color:var(--ok);background:var(--ok-soft)}
+.read .tlc.ok::after,.read .tlc.no::after{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--paper);box-shadow:0 0 0 2px var(--paper)}
+.read .tlc.ok::after{content:"✓";background:var(--ok)}
+.read .tlc.no::after{content:"✗";background:var(--bad)}
+.read .tlc.no{border-color:var(--bad);background:var(--bad-soft)}
+@media (max-width:600px){.read .mbgrid{grid-template-columns:minmax(0,1fr)}.read .tlc{grid-template-columns:auto 40px minmax(0,1fr) auto}.read .tlc .thumb svg{width:40px;height:40px}.read .tlc select{grid-column:2/4}}
+/* display fixes on those rules: tap targets of at least 40 px (the Analyze buttons, the timeline's arrows and evidence
+   choice). The builder's choices, in the reading and in the activity: 29 px tall at the kit's 2.1em, now 44 px, as the lesson
+   UI's buttons are. */
+.read table.masst .btn.sm,.read .tlc select{min-height:40px}
+.read .tlc .ud .btn{min-height:40px;min-width:40px;font-size:.85em}
+.sim.mbuild .mbchoices .btn{min-height:44px}
+/* Unit 2's models, as the published pages show them (display fixes; kit.css sets these only inside a model's control row):
+   a pressed chip (2.2's nuclide chips) and a model's main button (2.1's "Check my model" and "Check order and evidence",
+   2.2's "Check") */
+.read .sim .btn[aria-pressed=true]{background:var(--pick);border-color:var(--accent)}
+.read .sim .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.read .sim .btn.primary:hover{filter:brightness(1.08)}
+/* the isotope jar's counts (2.3): the lesson UI's small label rule for a group's text (.grp>span) caught them; they keep the
+   lesson's own style (part-2.css, .jn), at the reading's size (published 16.5 px) */
+.read .sim .grp>.jn{font:600 18px/1 var(--mono);letter-spacing:0;text-transform:none;color:var(--ink)}
+/* the model builder's caption under its picture (2.1, "Your model", in the reading and in the Model builder activity): a
+   caption, as published, not a message line */
+.read .mbprev .simnote,.acthost .mbprev .simnote{margin:6px 0 0;padding:0;border:0;background:none;font:500 14px/1.4 var(--display);color:var(--muted)}
+/* Unit 2's own model parts (not the kit's canvas, control row, readouts and messages, which kit.css insets): inset from the
+   card's edge as those are, 16 px, with the same space above. Without it they touch the card's edge. 2.4's flame-test slot
+   is not listed: it holds the kit's readouts and guess row, inset already. */
+.read .sim>:is(.tscroll,.mbhead,.mbgrid,.btn,ol.tl,.isopick,.isomain,.lcsteps,.lcband,.obcfg,.lwgrid,.ptab,.leg,.fpq){margin:12px 16px 0}
+/* 2.5's Lewis builder, in the reading and in the Lewis lab: its grid is inset as the element row above it is, and the
+   control row and readouts beside the drawing (the kit's, inset 16 px) are not inset a second time, so the drawing meets
+   the element row's left edge and the buttons its right edge, as on the published page */
+.acthost .sim>.lwgrid{margin:12px 16px 0}
+:is(.read,.acthost) .lwside>:is(.ctl,.ros){padding-left:0;padding-right:0}
+/* 2.1's model pictures in the reading (Thomson's and Rutherford's atoms, U2.modelSVG): the published page draws them 140 px
+   tall (book.css, .fig svg.msvg), which the new page does not load; without it each fills the column, 714 px square. Here
+   170 px, the published size scaled to the wider column, centred. */
+.read .dfig svg.msvg{display:block;width:auto;height:170px;margin:14px auto 4px}
+/* 2.2's atom builder and 2.3's mix lab missions draw the model beside its parts. The published missions rules set the
+   right-hand parts flush (margin 0); the new pages' standard inset of the control and readout rows (kit.css, padding
+   16 px) left them 16 px right of the message and the note. All four now start at the same edge, as on the published
+   pages (two columns, from 901 px). */
+@media(min-width:901px){.acthost :is(.abld .sim,.mixsim)>:is(.ctl,.ros){padding-left:0;padding-right:0}}
+/* tap targets (40 px, the lesson UI's least): 2.2's isotope chips (isoDecoder, 37.7 px tall), 2.4's "Try" sources
+   (emExplorer, 26.6 px tall) and the elements of 2.5's family predictor (29 px tall: 40 px wide from 1024 px, their 18
+   columns fill the card, as 3.1's table navigator; only their height changes: the lesson draws each element in a fixed
+   shape, 1 : 0.72, which at 40 px tall made it 56 px wide, wider than its column, over its neighbour) */
+.sim.isod .isopick .btn,.sim .ctl.pres .btn.sm{min-height:40px}
+.fpred .ptab .pt{min-height:40px;aspect-ratio:auto}
+/* 2.4's three spectra (figure.fig.strips on the published page; the new figure card does not carry that class, so the
+   lesson's own rules for it no longer match): each label above its strip, spaced and sized as published, inset from the
+   card's edge as the card's other content is */
+.read .dfig .im:has(>.stl){display:flex;flex-direction:column;gap:.15em;padding:10px 16px 6px}
+.read .dfig .im>.stl{margin:.25em 0 0;font-size:.84em}
