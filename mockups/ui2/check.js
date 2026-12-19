@@ -245,13 +245,41 @@ function driver() {
         if (/^(play|pause)$/.test(k) || b.classList.contains('icpair')) return 'play';
         if (k === 'step-back' || /^(Previous step|Step back|Back|\u2190 Back)$/.test(w)) return 'back';
         if (k === 'step-forward' || /^(Next step|Step forward|Step|Next|Next \u2192|Next step \u2192|Next step \u25b6)$/.test(w)) return 'fwd';
+        if (/^Undo\b/.test(w)) return 'undo';
         if (/^(reset|start-over|start-again|start|restart)$/.test(k) || /^(Reset|Start over|Start again|Start|Restart)$/.test(w)) return 'reset';
         if (/^(Zoom out|\u2212)$/.test(w)) return 'zout'; if (/^(Zoom in|\+)$/.test(w)) return 'zin'; if (w === 'Reset view') return 'view'; return null; };
       const S = matchMedia('(pointer:coarse)').matches ? 48 : 44, mid = r => [(r.left + r.right) / 2, (r.top + r.bottom) / 2];
       const inAns = e => { const c = e.closest('.ans,.ask,.pick,.tasks,.task'); return !!c && c !== root && root.contains(c); };   /* the model's own answer parts (an activity's models sit in its task list) */
+      /* a word the text names (the gate's own reading, not the adapter's): the model's text and that of the section, task or
+         case around it, buttons left out; the model's script strings, where the word has another word beside it in the same
+         string; a one-word label after press, click, tap, use or choose, or in quotes */
+      /* the model's own code: from its U2.<name>=function to the next one (the page's scripts for a model made otherwise);
+         string literals only, comments out; a button's label in a markup string is that button */
+      if (api.js == null) { api.js = $$('script').map(x => x.text).join('\n').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[\s;{}(),])\/\/[^\n]*/g, '$1'); api.srcText = {};
+        const d = /\bU2\.(\w+)\s*=\s*function\b/g; let x; api.jsAt = []; while ((x = d.exec(api.js))) api.jsAt.push([x[1], x.index]); }
+      const simName = root.dataset.sim || ($('[data-sim]', root) || { dataset: {} }).dataset.sim || '';
+      if (api.srcText[simName] == null) { const i = simName ? api.jsAt.findIndex(a => a[0] === simName) : -1, t = i < 0 ? api.js : api.js.slice(api.jsAt[i][1], i + 1 < api.jsAt.length ? api.jsAt[i + 1][1] : api.js.length), o = []; let m;
+        const re = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g;
+        while ((m = re.exec(t))) o.push(m[0].slice(1, -1).replace(/<button\b[^>]*>[\s\S]*?<\/button>/g, ' | ').replace(/<\/?(?:b|i|em|strong|span|code|kbd|q|mark|sub|sup)\b[^>]*>/g, '').replace(/<[^>]*>/g, ' | ').replace(/\n/g, ' '));
+        api.srcText[simName] = o.join('\n|\n'); }
+      const textOf = e => { const t = []; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let x; while ((x = w.nextNode())) if (!x.parentElement.closest('button,script,style')) t.push(x.data); return t.join(' ').replace(/\s+/g, ' '); };
+      const named = w => { const c = w.replace(/[\u2190\u2192\u25b6\u25c0\u25ba]/g, '').replace(/\s+/g, ' ').trim(); if (!c) return false; const one = !c.includes(' '), e = c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const cue = '(?:press|click|tap|hit|use|choose|select|pick)\\s+[\'"\u2018\u201c]?', ctx = root.closest('section,.task,.casecard,.acthost,article') || root;
+        if (new RegExp(one ? `(?:\\b${cue}${e}\\b|['"\u2018\u201c]${e}['"\u2019\u201d])` : `(?<![\\w-])${e}(?![\\w-])`, one ? 'i' : '').test(textOf(ctx))) return true;
+        return new RegExp(one ? `\\b${cue}${e}\\b` : `(?:[A-Za-z][,.;:!?]?[ \\t]+${e}(?![\\w-])|(?<![\\w-])${e}[ \\t]+[a-z])`, one ? 'i' : '').test(api.srcText[simName]); };
+      const showsWord = b => /\p{L}{2}/u.test(b.innerText || '') || (!/^(none|normal)$/.test(getComputedStyle(b, '::after').content) && R(b).width >= S + 24);
+      const noPlay = !$$('button', root).some(b => !inAns(b) && role(b) === 'play');
       const tr = []; $$('button', root).filter(b => shown(b) && !inAns(b)).forEach(b => { const r = role(b); if (!r) return; tr.push([b, r]);
         const q = R(b), c = getComputedStyle(b), nm = `${r === 'play' ? 'Play' : r} "${word(b)}"`, filled = c.backgroundColor === api.house.accent;
         if (r === 'view') return;
+        /* words: an undo; the forward step of a model with no Play (filled, the main action); a step or restart button whose
+           word the text names (one that showed a word; a triangle's name is not shown unless it is that forward step) */
+        const pri = r === 'fwd' && noPlay, wb = b.dataset.ui2wd != null ? b.dataset.ui2wd : (b.dataset.ui2wd = (!b.querySelector('svg') || b.getAttribute('aria-label') === b.title) && !b.classList.contains('icpair') && named(word(b)) ? '1' : '');
+        if (r === 'undo' || pri || (wb && r !== 'play')) { if (wb && r !== 'undo' && !pri) { const key = where.replace(/ after ".*$/, '') + ' ' + word(b); n.ctlWords = n.ctlWords || []; if (!n.ctlWords.includes(key)) n.ctlWords.push(key); }
+          if (!showsWord(b)) say(nm + 'word', `${nm} shows ${pri ? 'the sign, not its word (the forward step of a model with no Play)' : 'the sign, not its word, which the text names'}`);
+          if (Math.abs(q.height - S) > 1 || q.width < S - 1) say(nm + 'size', `${nm} is ${Math.round(q.width)} x ${Math.round(q.height)} px, not ${S} px tall`);
+          if (pri && !filled) say(nm + 'fill', `${nm} is not the filled primary (the forward step of a model with no Play)`); else if (!pri && filled) say(nm + 'fill', `${nm} is filled, not quiet`);
+          return; }
         if (Math.abs(q.width - S) > 1 || Math.abs(q.height - S) > 1) say(nm + 'size', `${nm} is ${Math.round(q.width)} x ${Math.round(q.height)} px, not ${S} x ${S}`);
         if (r === 'play') { if (!filled) say(nm + 'fill', `${nm} is not the filled button`);
           const i = [...b.querySelectorAll('svg')].find(shown); if (!i) say(nm + 'icon', `${nm} shows no icon`); else { const a = mid(R(i)), m = mid(q); if (Math.abs(a[0] - m[0]) > 1.5 || Math.abs(a[1] - m[1]) > 1.5) say(nm + 'mid', `${nm}: its icon is ${Math.round(a[0] - m[0])}, ${Math.round(a[1] - m[1])} px off the centre`); } }
@@ -275,14 +303,24 @@ function driver() {
         if (play.length) { const out = play.filter(([b]) => !b.closest('.ui2bar')); if (out.length || !bar) say('bar', `${out.map(([b, r]) => r + ' "' + word(b) + '"').join(', ') || 'its playback controls'} not in the bar under the stage`);
           else { const q = R(bar), d = Math.round(q.top - st.bottom); if (d < 6 || d > 10) say('bar8', `the bar is ${d} px under the stage, not 8`);
             const kids = [...bar.children].filter(shown); if (innerWidth >= 768 && kids.some(k => Math.abs(R(k).top + R(k).height / 2 - (q.top + q.height / 2)) > 3)) say('bar1', 'the bar takes more than one line');
-            const ord = ['back', 'play', 'fwd', 'count', 'reset', 'zout', 'zin', 'view'], seq = kids.map(k => ord.indexOf(k.dataset.ui2));
+            const ord = ['back', 'play', 'fwd', 'count', 'undo', 'reset', 'zout', 'zin', 'view'], seq = kids.map(k => ord.indexOf(k.dataset.ui2));
             if (seq.some((x, i) => x < 0 || (i && x < seq[i - 1]))) say('order', `the bar's order is ${kids.map(k => k.dataset.ui2 || ename(k)).join(', ')}`);
+            /* the bar's parts keep its gap (6 px or more apart); from undo or restart on (zoom and Reset view when there is
+               neither) they sit at its right end */
+            kids.forEach((k, i) => { if (i && R(k).left < R(kids[i - 1]).right + 5.5) say('touch', `the bar's ${kids[i - 1].dataset.ui2 || ename(kids[i - 1])} and ${k.dataset.ui2 || ename(k)} are ${Math.round(R(k).left - R(kids[i - 1]).right)} px apart, not 8`); });
+            const e0 = kids.findIndex(k => ['undo', 'reset', 'zout', 'zin', 'view'].includes(k.dataset.ui2));
+            if (e0 > 0) { const bc = getComputedStyle(bar), br = q.right - parseFloat(bc.paddingRight) - parseFloat(bc.borderRightWidth), gap = br - R(kids[kids.length - 1]).right;
+              if (gap > 2) say('bend', `the bar's ${kids[e0].dataset.ui2} and the parts after it are not at its right end (${Math.round(gap)} px short)`); }
             /* the stage's left edge: the drawing's, as it shows (the drawing and the boxes around it as wide as it); a drawing
                from edge to edge of the model: the frame's 16 px inset */
             let x = best; while (x !== s && x.parentElement && x.parentElement !== s && Math.abs(R(x.parentElement).width - R(x).width) <= 2) x = x.parentElement;
             const rr = R(root); let sl = R(x).left; if (sl <= rr.left + 2 && R(x).right >= rr.right - 2) sl += 16;
             if (Math.abs(q.left - sl) > 2) say('edge', `the bar starts ${Math.round(q.left - sl)} px off the stage's left edge`); } }
-        $$('.ctl,.acts,.a3ctl', root).filter(c => !c.classList.contains('ui2bar') && !c.closest('.ui2bar') && !inAns(c) && shown(c) && c.querySelector('button,select,input') && !c.querySelector('input[type=text],input[type=number],input:not([type])') && R(c).top >= st.bottom - 1)
+        /* a row in a slot it shares with another part (one grid cell, the model shows one of them at a time: 2.4's mystery
+           pick over its readouts) stays in the slot */
+        const slot = c => { const p = c.parentElement; if (!p || !/grid/.test(getComputedStyle(p).display)) return false; const a = R(c);
+          return [...p.children].some(x => x !== c && getComputedStyle(x).display !== 'none' && (b => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4)(R(x))); };
+        $$('.ctl,.acts,.a3ctl', root).filter(c => !c.classList.contains('ui2bar') && !c.closest('.ui2bar') && !inAns(c) && shown(c) && c.querySelector('button,select,input') && !c.querySelector('input[type=text],input[type=number],input:not([type])') && R(c).top >= st.bottom - 1 && !slot(c))
           .forEach(c => say('under' + c.className, `a control row (${ename(c)}) sits under the stage`)); }
       $$('.grp>.lab,.ctl>.lab', root).filter(shown).forEach(l => { const c = l.nextElementSibling; if (!c || !shown(c)) return; const a = R(l), b = R(c);
         const line = b.top < a.bottom - 2 && b.left >= a.right - 1, over = Math.abs(b.left - a.left) <= 2 && b.top >= a.bottom - 2 && b.top - a.bottom <= 12;
@@ -290,7 +328,31 @@ function driver() {
       /* a label whose controls all went into the bar is not left on its own (a mark of a moved part where they were) */
       $$('.grp>.lab,.ctl>.lab,.grp>label,.ctl>label', root).filter(l => shown(l) && !l.closest('.ui2bar') && !inAns(l)).forEach(l => { const g = l.parentElement;
         if ([...g.childNodes].some(x => x.nodeType === 8 && /^ui2:\d+$/.test(x.data)) && ![...g.children].some(x => x !== l && shown(x) && !x.matches('.lab,label')))
-          say('alone' + l.textContent, `the label "${l.textContent.trim()}" is left without its control`); }); },
+          say('alone' + l.textContent, `the label "${l.textContent.trim()}" is left without its control`); });
+      /* restart at the right end of its row: outside the bar, the restart (or the group that holds it) is the last part of the
+         row that holds the model's other controls beside it, at that row's right edge (a restart alone in its row: at the
+         right edge of that row) */
+      const isRow = p => { const c = getComputedStyle(p); return (c.display.includes('flex') && c.flexDirection.startsWith('row')) || (c.display.includes('grid') && c.gridTemplateColumns.trim().split(/\s+/).length > 1); };
+      tr.filter(([b, r]) => r === 'reset' && !b.closest('.ui2bar')).forEach(([b]) => { let it = b, row = null;
+        for (let p = b.parentElement; p && p !== root; it = p, p = p.parentElement) if (isRow(p) && $$('button,select,input', p).some(c => !it.contains(c) && shown(c))) { row = p; break; }
+        if (!row) { it = b; for (let p = b.parentElement; p && p !== root; it = p, p = p.parentElement) if (isRow(p)) { row = p; break; } }
+        if (!row) return; const rc = getComputedStyle(row), right = R(row).right - parseFloat(rc.paddingRight) - parseFloat(rc.borderRightWidth), q = R(it);
+        const after = [...row.children].filter(k => k !== it && shown(k) && Math.abs(R(k).top - q.top) < q.height && R(k).left >= q.right - 1);
+        if (after.length || right - q.right > 2) say('rend' + word(b), `the restart "${word(b)}" is not at the right end of its row (${Math.round(right - q.right)} px short${after.length ? ', ' + after.length + ' part(s) after it' : ''})`); });
+      /* the setup zone is one wrapping row: no control row holds one button only right after another control row, and a
+         wrapping row (flex) does not end with a lone button while the line above it holds two parts or more (a grid of
+         buttons is the model's own) */
+      const RWs = '.ctl,.acts,.a3ctl', fl = e => { const c = getComputedStyle(e); return c.display !== 'none' && !['absolute', 'fixed'].includes(c.position) && R(e).height > 0; };
+      $$(RWs, root).filter(c => !c.closest('.ui2bar') && !inAns(c) && fl(c)).forEach(c => { const k = [...c.children].filter(fl);
+        if (k.length === 1 && k[0].matches('button')) { let p = c.previousElementSibling; while (p && !fl(p)) p = p.previousElementSibling;
+          if (p && p.matches(RWs) && !p.closest('.ui2bar') && !inAns(p) && isRow(p)) say('one' + word(k[0]), `the button "${word(k[0])}" stands alone in its own row under another control row`); }
+        const cs = getComputedStyle(c); if (k.length >= 3 && cs.display.includes('flex') && cs.flexWrap !== 'nowrap') { const L = []; k.forEach(x => { const q = R(x), l = L.find(l => Math.abs(l.t - q.top) < q.height / 2); if (l) l.k.push(x); else L.push({ t: q.top, k: [x] }); });
+          const a = L.length > 1 && L[L.length - 1].k, z = L.length > 1 && L[L.length - 2].k;
+          /* a fault only where the line before could give it company: the button and the last part of that line fit on one
+             line of the row (a narrow column, 6's case 3 at 1024 x 768 with its two 3D views side by side, leaves no choice) */
+          const room = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), g = parseFloat(cs.columnGap) || 0;
+          const pair = a && z && R(z[z.length - 1]).width + g + R(a[0]).width + parseFloat(getComputedStyle(a[0]).marginLeft || 0) <= room + 1;
+          if (a && a.length === 1 && a[0].matches('button') && z.length >= 2 && pair) say('last' + word(a[0]), `the button "${word(a[0])}" stands alone on the last line of its row`); } }); },
     /* the controls of the models in the activity of mission tab k, and again after each press of their own buttons (at
        most cap each, the answer's buttons left alone): run once the page's other checks are done, a press may change what
        an activity keeps */
@@ -319,14 +381,29 @@ function driver() {
         ['a line icon filled', /line icon is drawn filled/, () => { const v = $('svg.ic.icr', r); if (!v) return false; st(v, 'fill', 'rgb(0, 0, 0)'); st(v, 'stroke', 'none'); }],
         ['the note in another size', /differs from the house note/, () => { const e = $('.simnote,.a3cap', r); if (!e) return false; st(e, 'font-size', '12px'); }],
         ['the message in another font', /differs from the house message/, () => { let e = $('.say', r); if (!e) { e = document.createElement('p'); e.className = 'say ui2negsay'; e.textContent = 'x'; r.appendChild(e); } st(e, 'font-family', 'serif'); }],
+        ['two parts of the bar touching', /px apart, not 8/, () => { const k = bar().children[1]; if (!k) return false; st(k, 'margin-left', '-10px'); }],
+        ["the bar's right end group pulled in", /not at its right end/, () => { const e = $('.ui2bar>.ui2end', r); if (!e || e === bar().children[0]) return false;
+          /* only where the bar has room to give: a bar its parts fill has its end group at its right end already */
+          const pv = e.previousElementSibling; if (e.getBoundingClientRect().left - pv.getBoundingClientRect().right <= 12) return false; st(e, 'margin-left', '8px'); }],
+        ['a button the text names showing the sign', /not its word, which the text names/, () => { const g = document.createElement('div'); g.className = 'ctl ui2negrow';
+          g.innerHTML = '<p class="ui2negsay">Press Start again to clear the model.</p><button class="btn icb" data-icon="start-again" aria-label="Start again" title="Start again"><svg class="ic icr" viewBox="0 0 24 24"><path d="M4.6 14.6a7.9 7.9 0 1 0 1.9-8.3L3.2 9.4"/></svg></button>'; r.prepend(g); }],
+        ['the forward step of a model with no Play quiet', /not the filled primary/, () => { const m = $$('[data-sim],.sim').find(e => !e.parentElement.closest('[data-sim],.sim') && e.getBoundingClientRect().width && $('.ui2bar [data-ui2=fwd]', e) && !$$('button', e).some(b => /^(play|pause)$/.test(b.dataset.icon || '') || b.classList.contains('icpair')));
+          if (!m) return false; m.scrollIntoView({ block: 'center' }); st($('.ui2bar [data-ui2=fwd]', m), 'background-color', 'rgb(255, 255, 255)'); return m; }],
+        ['a restart not at the right end of its row', /not at the right end of its row/, () => { const g = document.createElement('div'); g.className = 'ctl ui2negrow'; g.style.cssText = 'display:flex;gap:8px';
+          g.innerHTML = '<button class="btn">Go</button><button class="btn icb" data-icon="start-again" aria-label="Start again" title="Start again"><svg class="ic icr" viewBox="0 0 24 24"><path d="M4.6 14.6a7.9 7.9 0 1 0 1.9-8.3L3.2 9.4"/></svg></button><button class="btn">Mix</button>'; r.prepend(g); }],
+        ['an undo out of the bar', /undo .* not in the bar under the stage/, () => { const g = document.createElement('div'); g.className = 'ctl ui2negrow'; g.innerHTML = '<button class="btn">Undo last step</button>'; r.prepend(g); }],
+        ['a one-button row under a control row', /stands alone in its own row/, () => { const g = document.createElement('div'); g.className = 'ctl ui2negrow'; g.style.cssText = 'display:flex;gap:8px';
+          g.innerHTML = '<button class="btn">One</button><button class="btn">Two</button>'; const h = document.createElement('div'); h.className = 'ctl ui2negrow'; h.style.cssText = 'display:flex'; h.innerHTML = '<button class="btn">Three</button>'; r.prepend(g, h); }],
+        ["a lone button on a wrapped row's last line", /alone on the last line of its row/, () => { const g = document.createElement('div'); g.className = 'ctl ui2negrow'; g.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;width:300px';
+          g.innerHTML = '<span style="display:inline-block;width:130px;height:30px"></span><span style="display:inline-block;width:130px;height:30px"></span><button class="btn">Show</button>'; r.prepend(g); }],
         ['a label left without its control', /left without its control/, () => { const g = document.createElement('div'); g.className = 'grp ui2negrow';
-          g.innerHTML = '<span class="lab">Step</span><!--ui2:0-->'; const c = $('.ctl:not(.ui2bar)', r) || r; c.appendChild(g); }],
+          g.innerHTML = '<span class="lab">Step</span><!--ui2:0-->'; const c = $$('.ctl:not(.ui2bar)', r).find(x => x.offsetParent && x.getBoundingClientRect().height && !x.closest('.ans,.ask,.pick,.tasks,.task')) || r; c.appendChild(g); }],
         ['a label left at a line end', /is not on the line of its control/, () => { const l = $('.grp>.lab,.ctl>.lab', r); if (!l) return false; const g = l.parentElement, sp = document.createElement('span'); sp.className = 'ui2negsp'; sp.style.cssText = 'display:inline-block;width:40px;height:4px;flex:none';
           l.before(sp); st(g, 'display', 'flex'); st(g, 'flex-wrap', 'wrap'); st(g, 'width', (l.getBoundingClientRect().width + 70) + 'px'); }],
       ];
       const out = [], undo = [];
-      for (const [name, rx, f] of F) { const html = r.innerHTML.length, k0 = fails.length; api.ctlSeen = new Set(); const styles = $$('*', r).concat([r]).map(e => [e, e.getAttribute('style')]);
-        if (f() === false) { out.push({ name, caught: null }); continue; } api.noLay = 1; api.controls(r, 'negative test: ' + name); api.noLay = 0; const got = fails.splice(k0); out.push({ name, caught: got.some(m => rx.test(m.split(': ').slice(1).join(': ').replace(/^negative test: [^:]*: /, ''))) || got.some(m => rx.test(m)), got: got.slice(0, 2) });
+      for (const [name, rx, f] of F) { const html = r.innerHTML.length, k0 = fails.length; api.ctlSeen = new Set(); const styles = $$('*', r).concat([r], $$('.ui2bar, .ui2bar *')).map(e => [e, e.getAttribute('style')]);
+        const got0 = f(); if (got0 === false) { out.push({ name, caught: null }); continue; } api.noLay = 1; api.controls(got0 && got0.nodeType ? got0 : r, 'negative test: ' + name); api.noLay = 0; const got = fails.splice(k0); out.push({ name, caught: got.some(m => rx.test(m.split(': ').slice(1).join(': ').replace(/^negative test: [^:]*: /, ''))) || got.some(m => rx.test(m)), got: got.slice(0, 2) });
         $$('.ui2negrow,.ui2negsay,.ui2negsp', r).forEach(e => e.remove()); undo.splice(0).forEach(u => u()); styles.forEach(([e, v]) => { if (!e.isConnected) return; if (v == null) e.removeAttribute('style'); else e.setAttribute('style', v); });
         window.U2 && U2.bars && U2.bars(); await wait(120); }
       api.ctlSeen = new Set(); return out; },
@@ -612,7 +689,7 @@ function driver() {
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}${THEME === 'dark' ? ' dark' : ''}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
     + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.how}: ${a.answered} tasks answered, ${a.steps} steps, ${a.inputs} answer boxes, ${a.strays} stray messages, ${a.presses} model controls)`).join(', ')}${keptRuns ? `, ${keptRuns} kept after a reload` : ''}` : '')
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.stand ? `, ${n.stand} bare "Not yet." given the page's line` : ''}${n.bare ? `, bare "Not yet." left at: ${[...new Set(n.bare)].join('; ')}` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''}${n.pressed ? `, again after ${n.pressed} presses in ${n.pressModels} models` : ''}${n.collideChecks ? `, ${n.collideChecks} models and missions checked against the lesson UI's own rules (${n.uiRules || 0} ui.css selectors on the page, their ::before and ::after included)` : ''}${n.gapRoots ? ` | ${n.gapRoots} models, activities and cases measured for gaps over 24 px${n.gapKept ? ` (${n.gapKept} kept on purpose, GAPS)` : ''}` : ''}${n.ctlViews || s3.n.ctlViews ? ` | controls (two zones) checked on ${(n.ctlViews || 0) + (s3.n.ctlViews || 0)} model views${s3.n.actPressed ? `, ${s3.n.actPressed} of them after a press in an activity's model` : ''}` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.stand ? `, ${n.stand} bare "Not yet." given the page's line` : ''}${n.bare ? `, bare "Not yet." left at: ${[...new Set(n.bare)].join('; ')}` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''}${n.pressed ? `, again after ${n.pressed} presses in ${n.pressModels} models` : ''}${n.collideChecks ? `, ${n.collideChecks} models and missions checked against the lesson UI's own rules (${n.uiRules || 0} ui.css selectors on the page, their ::before and ::after included)` : ''}${n.gapRoots ? ` | ${n.gapRoots} models, activities and cases measured for gaps over 24 px${n.gapKept ? ` (${n.gapKept} kept on purpose, GAPS)` : ''}` : ''}${n.ctlViews || s3.n.ctlViews ? ` | controls (two zones) checked on ${(n.ctlViews || 0) + (s3.n.ctlViews || 0)} model views${s3.n.actPressed ? `, ${s3.n.actPressed} of them after a press in an activity's model` : ''}${((w) => w.size ? `, ${w.size} step or restart buttons keep the word the text names (${[...w].join('; ')})` : '')(new Set([...(n.ctlWords || []), ...(s3.n.ctlWords || [])]))}` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`
     + (knownSeen.length ? ` | ${knownSeen.length} script errors the published page raises too (known-errors.json)` : ''));
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }

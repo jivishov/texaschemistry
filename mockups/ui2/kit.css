@@ -213,6 +213,10 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .ctl.ui2bar>.btn[data-ui2=view]{padding:0 14px;width:auto}
 .ctl.ui2bar>[data-ui2=count]{margin:0 0 0 4px;font:500 13px var(--mono);color:var(--muted);white-space:nowrap}
 .ctl.ui2bar>.ui2end,.ctl.ui2bar>.ui2end.btn{margin-left:auto}
+/* the kit pulls two icon buttons in a row together (.sim .ctl>.btn.icb+.btn.icb, -10 px); in the bar each keeps the bar's
+   8 px gap, and the right end group keeps its place (u10Blocks: restart lay against Play) */
+.sim .ctl.ui2bar>.btn.icb+.btn.icb:not(.ui2end){margin-left:0}
+.sim .ctl.ui2bar>.ui2end.ui2end.ui2end.ui2end{margin-left:auto}
 .ui2empty{display:none!important}
 @media (pointer:coarse){.ctl.ui2bar>.btn{min-height:48px;height:48px}.ctl.ui2bar>.btn:is(.icb,.icstep,[data-ui2=zout],[data-ui2=zin]){width:48px!important;min-width:48px!important;max-width:48px}}
 /* Play or Pause, a step sign and restart in a model, in the bar or not: 44 px square (48 on a touch screen), Play filled,
@@ -222,6 +226,16 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .ui2b .btn.icpair .gbrp{display:grid;place-items:center}
 .ui2b .btn.icpair .gbrp>span{grid-area:1/1;display:flex}
 @media (pointer:coarse){.ui2b .btn:is([data-icon=play],[data-icon=pause],.icpair,.icstep,[data-icon=reset],[data-icon=start-over],[data-icon=start-again],[data-icon=start],[data-icon=restart]){width:48px!important;min-width:48px!important;max-width:48px;height:48px;min-height:48px}}
+/* a step or restart button the text names and an undo (.ui2word): the word, quiet, 44 px tall (48 on a touch screen); the
+   forward step of a model with no Play (.ui2pri): filled, the word (a triangle shows its name after its sign); a restart
+   at the right end of its row (.ui2rend) */
+.ui2b.ui2b .btn.ui2word.ui2word,.ui2b.ui2b .btn.ui2pri.ui2pri{width:auto!important;max-width:none!important;min-width:44px!important;height:44px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;white-space:nowrap}
+.ui2b.ui2b .btn.ui2word.ui2word:not(.ui2pri){background:var(--surface);border:1px solid var(--line2);color:var(--ink)}
+.ui2b.ui2b .btn.ui2pri.ui2pri{background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink);padding:0 16px}
+.ui2b.ui2b .btn.ui2pri.icstep{flex-direction:row-reverse}
+.ui2b.ui2b .btn.ui2pri.icstep::after{content:attr(aria-label)}
+.ui2b.ui2b .ui2rend.ui2rend{margin-left:auto!important}
+@media (pointer:coarse){.ui2b.ui2b .btn.ui2word.ui2word,.ui2b.ui2b .btn.ui2pri.ui2pri{height:48px;min-height:48px}}
 /* the setup zone above the stage: groups 12 px apart, a label 8 px from its control, and a label never left at the end of
    a line without its control (a long segmented choice wraps inside itself). The model's rhythm: its setup rows 12 px
    under the prompt and 8 px apart, the stage 12 px under them, the bar 8 px under the stage, the readouts 12 px under
@@ -239,6 +253,11 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .sim.ui2b .ctl+.ctl:not(.ui2bar){padding-top:8px}
 .sim.ui2b .ros{padding-top:12px}
 .sim.ui2b .say{margin-top:12px}
+/* the height rule where no stage can give the height back: a model that fitted the screen with the kit's 10 px and does
+   not with the 12 px steps keeps 10 px (the adapter sets .ui2tight) */
+.model .sim.ui2b.ui2tight>.ctl:first-child{padding-top:10px}
+.sim.ui2b.ui2tight .ros{padding-top:10px}
+.sim.ui2b.ui2tight .say{margin-top:10px}
 /* a model's source note and caption take the house note, in a reading card, an activity or a case alike: the note's
    font and size, its left rule, the sunk fill the lesson's notes have. The look repeats the class to outrank a unit's own
    note rule (Unit 10's, .u10sim .simnote:not([role=status]), muted 13.5 px with no rule); the space above it does not,

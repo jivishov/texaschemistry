@@ -120,18 +120,47 @@ checks, as a press can change what the activity keeps), and on each case's model
 Every model takes the two zones: Play or Pause, a step sign and restart take the house look in a model whether a bar
 holds them or not (Unit 7's gas boxes hold Play and Pause in one button, one icon over the other); a step or restart
 button that shows a word shows the house sign and keeps the word as its name (a sorter's "Start again", a worked
-calculation's "Back" and "Next step"); the buttons of the model's own answer parts (an answer row, a pick, a task) keep
-their words. Control rows after the stage move above it from each level between the stage and the model, also the
-outermost rows inside a block that follows (1.3's and 1.4's action rows in the readouts' bar); a row with a text or
-number box stays where it is. A tall picture beside its controls (`.tallpic`) keeps its bar in the picture's grid column, 8 px under it; the bar sticks under the picture and the picture keeps room for it, so the two leave the screen together. The stage is the model's largest drawing, or, when its view controls (zoom, Reset view) came from beside another drawing, that drawing, kept inside its own column (7.1's gas box beside its larger speed graph). A group or row the bar has taken every control from and that shows only its label is hidden with the label (11.2's "Step"). The restart's line icon keeps its line inside an activity too (`kit.css`; the page's copy of ui.css leaves out an activity's parts). Exceptions the gate allows, each a decision in the log: 2.1's "Your model" picture keeps
+calculation's "Back"); the buttons of the model's own answer parts (an answer row, a pick, a task) keep their words. A
+button whose word the text names keeps the word (`.ui2word`, quiet, 44 px tall): the model's text, the text of the
+section, task or case it stands in, and the strings of the model's own code (from its `U2.<name>=function` to the next
+model's), where the word has another word beside it in the same string ("Then press Next step"; a button's label inside a
+string of markup is that button, not a mention); a one-word label counts after press, click, tap, use or choose, or in
+quotes. In a model with no Play the forward step is the main action (`.ui2pri`): filled, its word (a triangle shows its
+name after its sign), in Play's place between previous and the step count. An undo ("Undo last factor") is a history
+control: it opens the bar and sits with restart at its right end, in words. Restart sits at the right end of its row,
+in the bar or not (outside the bar, `.ui2rend`; moved last in its row with a mark when parts followed it). The setup
+zone is one wrapping row: a control row holding one button only, right after another control row, joins that row at its
+end (`.ui2join`; back while the model hides its own row), and a wrapping row does not end with a lone button (the part
+before it goes down with it, `.ui2wrapfix`, when the two fit on one line). In the bar each part keeps the bar's 8 px gap
+(the kit pulls two icon buttons in a row together; not in the bar), and the group from undo or restart on sits at its
+right end. The height rule: a model that the round's layout puts past the screen under the top bar gives that height back
+from its stage, by at most the bar's row and 24 px (24 px with no bar), measured again at each layout pass (`.ui2cap`).
+The stage keeps its width and gives the height alone: a drawing that fills its box draws itself again in it, and no
+model meets its own narrow layout (4.4 draws another shape under 480 px). A drawing that would not fit the shorter box
+makes the stage keep its shape instead, narrower and centred. A model that answers the cap by giving its stage another
+shape, or by changing its classes, loses the cap at that window size. A model with no stage that fitted with the kit's
+10 px between its parts and does not with the 12 px steps keeps 10 px (`.ui2tight`: 3.1's table hunt, 7.5's ideal gas).
+`app.js` counts a write to a picture's style as the model's own change of shape only when the shape changed, so the cap
+does not wake a shape the model drew while hidden (4.4). Control rows after the stage move above it from each level
+between the stage and the model, also the outermost rows inside a block that follows (1.3's and 1.4's action rows in the
+readouts' bar); a row with a text or number box stays where it is, and so does a row that shares its grid cell with
+another part (2.4's mystery pick over its readouts: the model shows one of the two at a time). A tall picture beside its controls (`.tallpic`) keeps its bar in the picture's grid column, 8 px under it; the bar sticks under the picture and the picture keeps room for it, so the two leave the screen together. A stage beside one column in a flex row (4.4's drawing and its readouts) keeps the two columns: the bar goes under the stage in the stage's column, the side column spans both, and Tab goes from the stage to the side column to the bar (`.ui2side`, a grid of the widths the row gave). The stage is the model's largest drawing, or, when its view controls (zoom, Reset view) came from beside another drawing, that drawing, kept inside its own column (7.1's gas box beside its larger speed graph). A group or row the bar has taken every control from and that shows only its label is hidden with the label (11.2's "Step"). The restart's line icon keeps its line inside an activity too (`kit.css`; the page's copy of ui.css leaves out an activity's parts). Exceptions the gate allows, each a decision in the log: 2.1's "Your model" picture keeps
 its caption look (`.mbprev`); 2.5's family predictor stacks a label over its control at the control's left edge
 (within 12 px). `U2.BARS`, when a page sets it, limits the bar and the measure to the models it names (the pilot used
 it; no page sets it now). The moved controls leave a comment where each was (`ui2:N`, the part `data-ui2from=N`):
 `compare.js` reads a model's text and presses its buttons in the model's own order with it. `CTLNEG=1 node check.js
-PAGE W H` is the gate's negative test: on the first model with a bar it puts in thirteen faults one at a time (the bar's
-order, 30 px under the stage, two lines, off the stage's left edge, a control row under the stage, Play 60 px wide,
-Play not filled, a step button with a word, the restart's line icon drawn filled, the note's size, the message's font, a label at a line's end, a label left without its control) and fails
-when the gate misses one (a fault whose part the model does not have is reported as not applicable).
+PAGE W H` is the gate's negative test: on the first model with a bar it puts in twenty-one faults one at a time (the
+bar's order, 30 px under the stage, two lines, off the stage's left edge, a control row under the stage, Play 60 px wide,
+Play not filled, a step button with a word, the restart's line icon drawn filled, the note's size, the message's font,
+two parts of the bar touching, the bar's right end group pulled in, a button the text names showing the sign, the forward step of a model with no Play left quiet (on the first such model of
+the page), a restart not at the right end of its row, an undo out of the bar, a one-button row under a control row, a
+lone button on a wrapped row's last line, a label left without its control, a label at a line's end) and fails when the
+gate misses one (a fault whose part the page does not have is reported as not applicable).
+
+The height rule of the controls round (`heights.js BEFORE AFTER W H PAGE...`): every reading section shown, each reading
+model is measured as it first shows and after one press of its Play, on the pages before the round and now; a model that
+fitted the screen under the top bar before must still fit, and a model that grows by more than 24 px is listed. `HNEG=1`
+adds its negative test (a model made taller than the screen must be failed).
 
 An activity must draw, its model controls respond and a stray answer in each answer box get a message; then it is worked
 to its end as a student would, and must report all of its total done and mark its mission done:
@@ -305,6 +334,7 @@ a student does (with the unit's `drive.js`, as `check.js` loads it) and checks t
 | `kit.css` | New look for the kit's own model controls, and the kit's content classes |
 | `adapter.js` | Model readouts keep their subscripts when a row changes width; Play, Pause, Reset and Start over buttons become icons, also a button a model sets to one of those words later (Unit 4's "Freeze", which reads "Pause" while its ice grows); a model's playback and view controls move into one bar under its stage, its other control rows above it, and a step or restart button with a word shows the house sign (part 3) |
 | `check.js` | End-to-end check |
+| `heights.js` | The height rule of the controls round: each reading model before and after, fits under the top bar as it did, growth over 24 px listed |
 | `inview.js` | Source column in view: with the last task of an activity on screen, its source column is too |
 | `frames.js` | The pages in a srcdoc frame (the Claude app's preview), a sandboxed frame and from disk; the unit pages' tile rules |
 | `labels.js` | The smallest text each model draws on its canvas, on the published page and the new page at the same screen size |
@@ -442,7 +472,10 @@ lesson UI's class rules are fenced out of every model as well (`cssscope.mfence`
 (`convert.py` `MODEL_KEEP`: the model, its controls row and groups, switches, buttons, readouts, messages, notes, terms,
 icons, monospace text); a subject with no class or id (`.honors p`) counts as the nearest compound on its left that names
 one, and a kept subject's other non-kept compounds get the guard (`.ans .btn`). Rules on bare elements (`p`, `button`)
-are the page's base styles and still apply everywhere.
+are the page's base styles and still apply everywhere. This fence is the one mechanism: `ui.css` keeps its own
+`:where(:not(.sim *))` on three rules only, where the fence does not reach (`.read .sim`, as a model's own 3D view carries
+the kept class `.sim`; `.back` and `.casecard p`, for parts in a card with no `[data-sim]`: Unit 6's case file's 3D labels
+and 4.5's note and message).
 
 The host adds, without touching the activity's code or text (only classes, attributes and generated text):
 

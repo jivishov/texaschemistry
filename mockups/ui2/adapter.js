@@ -85,7 +85,7 @@
     reset:svg('icr','<path d="M4.6 14.6a7.9 7.9 0 1 0 1.9-8.3L3.2 9.4"/><path d="M3.2 3.9v5.5h5.5"/>')};
   const word=b=>(b.getAttribute('aria-label')||T.get.call(b)||'').replace(/\s+/g,' ').trim();
   const WORDS=[['back',/^(Previous step|Step back|Back|\u2190 Back|\u25c0)$/],['fwd',/^(Next step|Step forward|Step|Next|Next \u2192|Next step \u2192|Next step \u25b6|\u25b6)$/],
-    ['reset',/^(Reset|Start over|Start again|Start|Restart)$/],['zout',/^(Zoom out|\u2212)$/],['zin',/^(Zoom in|\+)$/],['view',/^Reset view$/]];
+    ['undo',/^Undo\b/],['reset',/^(Reset|Start over|Start again|Start|Restart)$/],['zout',/^(Zoom out|\u2212)$/],['zin',/^(Zoom in|\+)$/],['view',/^Reset view$/]];
   const role=b=>{const k=b.dataset.icon||'';if(k==='play'||k==='pause'||b.classList.contains('icpair'))return 'play';
     if(k==='step-back')return 'back';if(k==='step-forward')return 'fwd';if(/^(reset|start-over|start-again|start|restart)$/.test(k))return 'reset';
     const w=word(b);for(const [r,re] of WORDS)if(re.test(w))return r;return null};
@@ -94,7 +94,36 @@
   const sign=(b,k)=>{if(b._ui2s||b.classList.contains('icb')||b.classList.contains('icstep'))return;b._ui2s=1;let w=T.get.call(b).replace(/\s+/g,' ').trim();
     const draw=()=>{T.set.call(b,'');b.insertAdjacentHTML('beforeend',SIGN[k]);b.setAttribute('aria-label',w);b.title=w;b.classList.add(k==='reset'?'icb':'icstep');b.dataset.icon=k==='back'?'step-back':k==='fwd'?'step-forward':w.toLowerCase().replace(/\s+/g,'-')};
     Object.defineProperty(b,'textContent',{configurable:true,get(){return w},set(v){w=String(v).replace(/\s+/g,' ').trim();draw()}});draw()};
-  const ORDER=['back','play','fwd','k','reset','zout','zin','view'];
+  const ORDER=['back','play','fwd','k','undo','reset','zout','zin','view'],END=['undo','reset','zout','zin','view'];
+  /* a step or restart button whose word the model or the text around it names keeps its word (6.5's message "Then press
+     Next step"): the model's text and the text of the section, task or case it stands in (buttons left out), and the
+     model's script strings, which hold the messages of its other states (the word counts there with another word beside
+     it in the same string, so the button's own label is not one). A one-word label ("Step",
+     "Start") counts only after press, click, tap, use or choose, or in quotes. */
+  const core=w=>w.replace(/[\u2190\u2192\u25b6\u25c0\u25ba]/g,'').replace(/\s+/g,' ').trim();
+  /* the model's own strings, one per line: the code from its U2.<name>=function to the next model's (the whole page's
+     scripts for a model made otherwise), comments left out, a button's label inside a string of markup left out (it is that
+     button, not a mention of it), inline tags dropped, other tags a break */
+  let JS=null;const SRC={};const src=root=>{const k=root.dataset.sim||(root.querySelector('[data-sim]')||{dataset:{}}).dataset.sim||'';if(SRC[k]!=null)return SRC[k];
+    if(JS==null)JS=[...document.scripts].map(x=>x.text).join('\n').replace(/\/\*[\s\S]*?\*\//g,' ').replace(/(^|[\s;{}(),])\/\/[^\n]*/g,'$1');
+    let t=JS;if(k){const d=/\bU2\.(\w+)\s*=\s*function\b/g,at=[];let x;while((x=d.exec(JS)))at.push([x[1],x.index]);const i=at.findIndex(a=>a[0]===k);if(i>=0)t=JS.slice(at[i][1],i+1<at.length?at[i+1][1]:JS.length)}
+    const o=[],re=/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g;let m;
+    while((m=re.exec(t)))o.push(m[0].slice(1,-1).replace(/<button\b[^>]*>[\s\S]*?<\/button>/g,' | ').replace(/<\/?(?:b|i|em|strong|span|code|kbd|q|mark|sub|sup)\b[^>]*>/g,'').replace(/<[^>]*>/g,' | ').replace(/\n/g,' '));return SRC[k]=o.join('\n|\n')};
+  const txt=e=>{let t='';const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('button,script,style')?2:1});while(w.nextNode())t+=w.currentNode.data+' ';return t.replace(/\s+/g,' ')};
+  const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const named=(w,root)=>{const c=core(w);if(!c)return false;const one=!/\s/.test(c),e=esc(c),cue='(?:press|click|tap|hit|use|choose|select|pick)\\s+[\'"\u2018\u201c]?';
+    const inText=new RegExp(one?`(?:\\b${cue}${e}\\b|[\'"\u2018\u201c]${e}[\'"\u2019\u201d])`:`(?<![\\w-])${e}(?![\\w-])`,one?'i':'');
+    const ctx=root.closest('section,.task,.casecard,.acthost,article')||root;if(inText.test(txt(ctx)))return true;
+    const inSrc=new RegExp(one?`\\b${cue}${e}\\b`:`(?:[A-Za-z][,.;:!?]?[ \\t]+${e}(?![\\w-])|(?<![\\w-])${e}[ \\t]+[a-z])`,one?'i':'');return inSrc.test(src(root))};
+  U2.named=named;
+  /* how a step, restart or undo button shows: its word when the text names it (.ui2word) or when it is the forward step of
+     a model with no Play (the step-through's main action: filled, its word, .ui2pri; a triangle shows its name beside its
+     sign); the house sign otherwise. An undo keeps its word. */
+  const dress=(b,r,root,pri)=>{if(r==='undo'){b.classList.add('ui2word');return}if(r!=='back'&&r!=='fwd'&&r!=='reset')return;
+    const w0=b._ui2s?b.getAttribute('aria-label')||'':word(b);
+    if(r==='fwd'&&pri){b.classList.add('ui2pri');if(!b.classList.contains('icstep')&&!b._ui2s&&named(w0,root))b.classList.add('ui2word');return}
+    if(!b._ui2s&&!b.classList.contains('icb')&&!b.classList.contains('icstep')&&named(w0,root)){b.classList.add('ui2word');return}
+    if(!b.classList.contains('ui2word'))sign(b,r)};
   const R=e=>e.getBoundingClientRect(),flow=e=>{const c=getComputedStyle(e);return c.display!=='none'&&!['absolute','fixed'].includes(c.position)&&R(e).height>0};
   const big=a=>{let best=null,ba=0;a.querySelectorAll('canvas,svg,img').forEach(d=>{if(d.closest('button,.ctl,.ui2bar')||(d.parentElement&&d.parentElement.closest('svg')))return;
       const r=R(d),x=r.width*r.height;if(r.height>=100&&x>ba){best=d;ba=x}});return best};
@@ -110,8 +139,27 @@
   U2.stageOf=stage;
   /* the bar goes after the stage, or after the box around it when that box is a row (the stage beside a table: 6.1's
      reactions) or too narrow for the bar */
-  const place=(root,s,bar)=>{let h=s;s.after(bar);const need=bar.scrollWidth;
+  /* a stage beside one column in a flex row (4.4's drawing and its readouts): the row keeps its two columns and the bar
+     goes under the stage in the stage's column, the side column spanning both (.ui2side: a grid of the two widths the
+     row gave, the stage held at the width it had: the kit's width cap by its box would narrow it in the grid's column;
+     a taller side column lengthens the bar's row, not the stage). The bar follows the side column in the
+     page, so Tab goes from the stage to the side column to the bar, as they show. Undone before each new placing, so
+     the row is measured as the model made it */
+  const SIDE=['display','gridTemplateColumns','gridTemplateRows','columnGap','rowGap','alignItems','gridColumn','gridRow','width','maxWidth','alignSelf'];
+  const unside=bar=>{const k=bar._ui2side;if(!k)return;bar._ui2side=null;k.p.classList.remove('ui2side');
+    [[k.p,k.ps],[k.h,k.hs],[k.o,k.os]].forEach(([e,v])=>SIDE.forEach((n,i)=>{e.style[n]=v[i]}))};
+  const side=(p,h,bar,need)=>{const c=getComputedStyle(p);if(!c.display.includes('flex')||!c.flexDirection.startsWith('row')||c.flexWrap!=='nowrap')return false;
+    bar.remove();const k=[...p.children].filter(flow),o=k[1],a=R(h),b=o&&R(o);
+    if(k.length!==2||k[0]!==h||b.left<a.right-1||a.width<need-1||Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)<20){h.after(bar);return false}
+    const save=e=>SIDE.map(n=>e.style[n]);bar._ui2side={p,h,o,ps:save(p),hs:save(h),os:save(o)};
+    const pl=R(p).left+parseFloat(c.borderLeftWidth)+parseFloat(c.paddingLeft),hr=a.right+parseFloat(getComputedStyle(h).marginRight);
+    const gap=Math.max(0,Math.round(b.left-parseFloat(getComputedStyle(o).marginLeft)-hr));
+    p.classList.add('ui2side');Object.assign(p.style,{display:'grid',gridTemplateColumns:Math.round(hr-pl)+'px minmax(0,1fr)',gridTemplateRows:'auto 1fr',columnGap:gap+'px',rowGap:'0px',alignItems:'start'});
+    Object.assign(h.style,{gridColumn:'1',gridRow:'1',width:Math.round(a.width)+'px',maxWidth:'none',alignSelf:'start'});Object.assign(o.style,{gridColumn:'2',gridRow:'1 / span 2',alignSelf:'stretch'});
+    o.after(bar);bar.style.gridColumn='1';bar.style.gridRow='2';return true};
+  const place=(root,s,bar)=>{uncap(s);unside(bar);bar.style.gridColumn=bar.style.gridRow='';let h=s;s.after(bar);const need=bar.scrollWidth;
     while(h.parentElement&&h.parentElement!==root){const p=h.parentElement,c=getComputedStyle(p),row=isRow(p);
+      if(row&&side(p,h,bar,need))return p;
       if(!row&&p.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)>=need-1)break;h=p}
     if(bar.previousElementSibling!==h)h.after(bar);return h};
   /* the stage's left and right edges: those of the drawing as it shows, the drawing and the boxes around it as wide as it
@@ -133,6 +181,37 @@
     bar.style.width=Math.round(e.w)+'px';bar.style.marginLeft=Math.round(e.l-pr.left-parseFloat(ps.borderLeftWidth)-parseFloat(ps.paddingLeft))+'px';if(st)return;
     /* 8 px under the stage, whatever gap the box around it puts between its parts */
     const mt=parseFloat(getComputedStyle(bar).marginTop)||0,d=Math.round(R(bar).top-sr.bottom);if(Math.abs(d-8)>.5)bar.style.marginTop=Math.max(0,Math.round(mt+8-d))+'px'};
+  /* the height rule: a model that the round's layout puts past the screen under the top bar (the bar's own row, the house
+     sizes) gives that height back from its stage, by at most the bar's row and 24 px (24 px with no bar), so a model that
+     fitted the screen still does. The stage keeps its width and gives the height alone (.ui2cap): a drawing that fills its
+     box draws itself again in the box it is given, and no model meets its own narrow layout (4.4 draws another shape under
+     480 px, and the kit's width cap by the screen's height then keeps it there). A drawing that does not fit the shorter
+     box (a picture with its own shape) makes the stage keep its shape instead, narrower and centred. A model that answers
+     the cap by changing its own layout (it gives the stage another shape, or other classes) loses that cap at this window size,
+     its stage held at the width it had. Measured again at each pass from the stage's own size. A tall picture beside its
+     controls has its own cap (kit.css). */
+  const roomH=()=>innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar'))||0);
+  /* and where a stage cannot give it: a model that the 12 px rhythm alone puts past the screen (by at most its three 2 px
+     steps over the kit's 10 px) and that fits with 10 px keeps 10 px (.ui2tight, kit.css) */
+  const tight=root=>{root.classList.remove('ui2tight');const room=roomH(),over=R(root).height-room;if(over<=0||over>6)return;
+    root.classList.add('ui2tight');if(R(root).height>room)root.classList.remove('ui2tight')};
+  const sig=s=>s.style.aspectRatio+'|'+[...s.classList].filter(c=>!/^ui2/.test(c)).join(' ');
+  const uncap=s=>{const c=s._ui2cap,st=s.style;if(!c)return null;[st.width,st.height,st.marginLeft,st.marginRight]=c.saved;s._ui2cap=null;s.classList.remove('ui2cap');return c};
+  const cap=(root,s,bar)=>{const st=s.style,key=innerWidth+'x'+innerHeight,moved=s._ui2cap&&s._ui2cap.key===key&&s._ui2cap.sig!==sig(s),c=uncap(s);
+    if(c&&moved){if(!s._ui2no||s._ui2no.key!==key)s._ui2no={key,m:{}};s._ui2no.m[c.mode]=1;
+      if(R(s).width<c.w0-2&&!s._ui2pin){s._ui2pin={key,old:st.width};st.width=Math.round(c.w0)+'px'}}
+    if(s._ui2pin&&s._ui2pin.key!==key){st.width=s._ui2pin.old;s._ui2pin=null}
+    if(s._ui2st)return;const room=roomH(),over=Math.ceil(R(root).height-room),q=R(s);
+    const most=(bar&&bar.isConnected&&R(bar).height?R(bar).height+8:0)+24;if(over<=0||over>most||q.height<100||q.height-over<.6*q.height)return;
+    /* a drawing from edge to edge of the model that keeps its shape comes inside the frame's 16 px inset, as the model's
+       other parts are, never part way */
+    const rr=R(root),full=q.left<=rr.left+2&&q.right>=rr.right-2;
+    const no=s._ui2no&&s._ui2no.key===key?s._ui2no.m:{},saved=[st.width,st.height,st.marginLeft,st.marginRight],h=Math.floor(q.height-over);
+    for(const mode of['h','p']){if(no[mode])continue;
+      if(mode==='p'){let w=Math.floor(q.width*h/q.height),hh=h;if(full&&w>rr.width-32){w=Math.floor(rr.width-32);hh=Math.floor(w*q.height/q.width)}
+        st.width=w+'px';st.height=hh+'px';st.marginLeft=st.marginRight='auto'}else{st.width=Math.round(q.width)+'px';st.height=h+'px'}
+      const r=R(s);if([...s.querySelectorAll('canvas,svg,img')].some(x=>{const b=R(x);return b.height>0&&(b.bottom>r.bottom+2||b.right>r.right+2)})){[st.width,st.height,st.marginLeft,st.marginRight]=saved;continue}
+      s.classList.add('ui2cap');s._ui2h=1;s._ui2cap={saved,key,mode,w0:q.width,sig:sig(s)};return}};
   const ROWS='.ctl,.acts,.a3ctl,.steps';
   /* a part of the model's own answer (an answer row, a pick, a task): looked for inside the model only, as an activity's
      models sit in the activity's own task list */
@@ -141,14 +220,40 @@
      model's own order with it */
   let mid=0;const mark=e=>{if(e._ui2m&&e._ui2m.isConnected)return;const id=String(++mid);const m=document.createComment('ui2:'+id);e.before(m);e._ui2m=m;e.dataset.ui2from=id};
   const mine=r=>!U2.BARS||U2.BARS.some(k=>r.dataset.sim===k||r.classList.contains(k));
+  /* the setup zone is one wrapping row. A control row that holds one button only, right after another control row, joins
+     that row at its end (1.4's "Measure again"; .ui2join, with a mark), and goes back while the model hides its own row or
+     puts more in it. A wrapped row does not end with a lone button: the part before it goes down with it, when the two fit
+     on one line (2.3's "Show the average"; the part ending the line above takes the line's free room as its margin,
+     .ui2wrapfix, measured again at each pass). A grid of buttons is the model's own (2.5's wide action buttons) */
+  const tidy=(root,back)=>{const RW='.ctl,.acts,.a3ctl',row=c=>!c.classList.contains('ui2bar')&&!c.closest('.ui2bar')&&!inAns(c,root);
+    const own=c=>{const o=c.classList.contains('ui2empty');if(o)c.classList.remove('ui2empty');const v=!c.hidden&&getComputedStyle(c).display!=='none'&&![...c.children].some(flow);if(o)c.classList.add('ui2empty');return v};
+    root.querySelectorAll('.ui2join').forEach(b=>{const c=b._ui2home;if(c&&c.isConnected&&own(c))return;b.classList.remove('ui2join');if(b._ui2m&&b._ui2m.isConnected)back(b);if(c)c.classList.remove('ui2empty')});
+    root.querySelectorAll(RW).forEach(c=>{if(!row(c)||!flow(c))return;const k=[...c.children].filter(flow);if(k.length!==1||!k[0].matches('button'))return;
+      let p=c.previousElementSibling;while(p&&!flow(p))p=p.previousElementSibling;if(!p||!p.matches(RW)||!row(p)||!isRow(p))return;
+      const b=k[0];mark(b);b._ui2home=c;b.classList.add('ui2join');p.appendChild(b);c.classList.add('ui2empty')});
+    root.querySelectorAll('.ui2wrapfix').forEach(e=>{e.style.marginRight=e._ui2mr||'';e.classList.remove('ui2wrapfix')});
+    root.querySelectorAll(RW).forEach(c=>{if(!row(c)||!flow(c))return;const k=[...c.children].filter(flow),cs0=getComputedStyle(c);if(k.length<3||!cs0.display.includes('flex')||cs0.flexWrap==='nowrap')return;const L=[];
+      k.forEach(x=>{const q=R(x),l=L.find(l=>Math.abs(l.t-q.top)<q.height/2);if(l)l.k.push(x);else L.push({t:q.top,k:[x]})});if(L.length<2)return;
+      const a=L[L.length-1].k,z=L[L.length-2].k;if(a.length!==1||!a[0].matches('button')||z.length<2)return;
+      const m=z[z.length-1],e=z[z.length-2],cs=getComputedStyle(c),gap=parseFloat(cs.columnGap)||0,cw=c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+      if(R(m).width+gap+R(a[0]).width>cw)return;e._ui2mr=e.style.marginRight;e.classList.add('ui2wrapfix');
+      e.style.marginRight=Math.max(0,Math.floor(R(c).right-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth)-R(e).right))+'px'})};
+  /* restart at the right end of its row, in the bar or not, in a model with a stage or without one (a sorter): outside the
+     bar the restart, or the group that holds it, goes last in the row that holds the model's other controls next to it
+     (moved, with a mark) and takes the row's free room (.ui2rend); a restart alone in its row goes to that row's right end */
+  const rend=root=>root.querySelectorAll('button').forEach(b=>{if(role(b)!=='reset'||inAns(b,root)||b.closest('.ui2bar'))return;let it=b,row=null;
+    for(let p=b.parentElement;p&&p!==root;it=p,p=p.parentElement)if(isRow(p)&&[...p.querySelectorAll('button,select,input')].some(c=>!it.contains(c)&&flow(c))){row=p;break}
+    if(!row){it=b;for(let p=b.parentElement;p&&p!==root;it=p,p=p.parentElement)if(isRow(p)){row=p;break}}
+    if(!row)return;const k=[...row.children];if(k.slice(k.indexOf(it)+1).some(flow)){mark(it);row.appendChild(it)}it.classList.add('ui2rend')});
   function lay(root,force){if(!root.isConnected||!R(root).width||!mine(root))return;root.classList.add('ui2b');
     /* every step and restart button of the model that shows a word shows the house sign, in the bar or not (a sorter's
        "Start again", a worked calculation's "Back" and "Next step"); an answer's own buttons keep their words */
-    root.querySelectorAll('button').forEach(b=>{if(inAns(b,root))return;const r=role(b);if(r==='back'||r==='fwd'||r==='reset')sign(b,r)});
-    const s=stage(root);if(!s)return;
-    let bar=root.querySelector('.ui2bar'),h=s;
-    /* a part the bar lets go goes back to the mark it left, never out of the page */
+    const pri=![...root.querySelectorAll('button')].some(b=>!inAns(b,root)&&role(b)==='play');
+    root.querySelectorAll('button').forEach(b=>{if(inAns(b,root))return;dress(b,role(b),root,pri)});
+    /* a part the layout lets go goes back to the mark it left, never out of the page */
     const back=c=>{if(c._ui2m&&c._ui2m.isConnected)c._ui2m.after(c);else c.remove()};
+    const s=stage(root);if(!s){tidy(root,back);rend(root);tight(root);return}
+    let bar=root.querySelector('.ui2bar'),h=s;
     /* a button joins the bar only while the row it came from is shown: a model that hides a row of its controls (4.3's
        Lewis builder shows its step row at the Share step only) keeps them hidden; the row's own empty mark (.ui2empty) is
        not the model hiding it */
@@ -161,23 +266,28 @@
        model shows it */
     [...root.querySelectorAll('button')].forEach(b=>{const r=role(b);if(!r||got[r])return;if(!shownHome(b)){for(let x=home(b);x&&x!==root;x=x.parentElement)x._ui2h=1;return}
       if(s.contains(b)&&!['zout','zin','view'].includes(r))return;got[r]=b});
-    const bars=!!(got.play||got.fwd||got.zout||got.zin||got.view);
+    const bars=!!(got.play||got.fwd||got.undo||got.zout||got.zin||got.view);
     if(bars){const k=got.k||[...root.querySelectorAll('p,span,div')].find(e=>!s.contains(e)&&!e.children.length&&/^Step \d+ of \d+$/.test(T.get.call(e).trim()));if(k)got.k=k;
       if(!bar){bar=document.createElement('div');bar.className='ctl ui2bar'}
       const want=ORDER.filter(r=>got[r]).map(r=>got[r]);
-      ORDER.forEach(r=>{const b=got[r];if(!b)return;if(r==='back'||r==='fwd'||r==='reset')sign(b,r);b.dataset.ui2=r==='k'?'count':r});
-      const end=want.find(b=>['reset','zout','zin','view'].includes(b.dataset.ui2));want.forEach(b=>b.classList.toggle('ui2end',b===end));
+      ORDER.forEach(r=>{const b=got[r];if(!b)return;dress(b,r,root,pri);b.dataset.ui2=r==='k'?'count':r});
+      const end=want.find(b=>END.includes(b.dataset.ui2));want.forEach(b=>b.classList.toggle('ui2end',b===end));
       if(bar.children.length!==want.length||want.some((b,i)=>bar.children[i]!==b)){want.forEach(b=>{if(b.parentElement!==bar){mark(b);for(let x=b.parentElement;x&&x!==root;x=x.parentElement)x._ui2h=1}bar.appendChild(b)});[...bar.children].forEach(c=>{if(!want.includes(c))back(c)})}
       const pv=bar.isConnected&&bar.previousElementSibling;
-      h=!force&&pv&&(pv===s||pv.contains(s))?pv:place(root,s,bar)}
-    else if(bar){[...bar.children].forEach(back);bar.remove()}
+      const sd=bar._ui2side;h=!force&&sd&&bar.parentElement===sd.p&&sd.p.lastElementChild===bar&&sd.h.contains(s)?sd.p:!force&&!sd&&pv&&(pv===s||pv.contains(s))?pv:place(root,s,bar)}
+    else if(bar){unside(bar);[...bar.children].forEach(back);bar.remove()}
     /* the experiment's control rows that come after the stage go above it, in their order, at each level from the stage
-       up to the model (a row beside the stage's box, or after the box that holds it); a row with an answer box stays */
-    const RW='.ctl,.acts,.a3ctl',ok=r=>r!==bar&&!r.closest('.ui2bar')&&!inAns(r,root)&&r.querySelector('button,select,input')&&!r.querySelector('input[type=text],input[type=number],input:not([type])');
+       up to the model (a row beside the stage's box, or after the box that holds it); a row with an answer box stays, and so
+       does a row that shares its grid cell with another part (a slot the model shows one of at a time: 2.4's mystery pick
+       over its readouts, hidden until the mystery salt is chosen) */
+    const lap=r=>{const p=r.parentElement;if(!p||!/grid/.test(getComputedStyle(p).display))return false;const a=R(r);
+      return a.height>0&&[...p.children].some(x=>{if(x===r||getComputedStyle(x).display==='none')return false;const b=R(x);return Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>4&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>4})};
+    const RW='.ctl,.acts,.a3ctl',ok=r=>r!==bar&&!r.closest('.ui2bar')&&!inAns(r,root)&&r.querySelector('button,select,input')&&!r.querySelector('input[type=text],input[type=number],input:not([type])')&&!lap(r);
     const mv=[];for(let x=h;x&&x!==root;x=x.parentElement){let n=x.nextElementSibling;while(n){
       /* a row, or the outermost rows inside a block that follows (1.3's and 1.4's action rows in the readouts' bar) */
       if(n.matches(RW)){if(ok(n))mv.push([n,x])}else n.querySelectorAll(RW).forEach(r=>{const o=r.parentElement.closest(RW);if((!o||!n.contains(o))&&ok(r))mv.push([r,x])});n=n.nextElementSibling}}
     mv.forEach(([r,x])=>{mark(r);x.before(r)});
+    tidy(root,back);
     /* a group or row the bar has taken every control from (a mark of a moved part in it) and that shows only its label is
        hidden with the label (11.2's "Step" over its step buttons): the buttons in the bar carry their own names */
     const lone=c=>{const k=[...c.children].filter(x=>getComputedStyle(x).display!=='none'&&!x.hidden);return k.length>0&&k.every(x=>x.matches('.lab,label')&&!x.querySelector('input,select,button,textarea'))&&[...c.childNodes].some(n=>n.nodeType===8&&/^ui2:\d+$/.test(n.data))};
@@ -185,7 +295,9 @@
     root.querySelectorAll(ROWS).forEach(c=>{if(c===bar)return;c.classList.toggle('ui2empty',![...c.children].some(x=>getComputedStyle(x).display!=='none'&&!x.hidden)||lone(c))});
     /* a row moved above the stage that the bar has emptied goes back to its mark, so it does not stand first in the model */
     root.querySelectorAll(ROWS).forEach(c=>{if(c!==bar&&c.classList.contains('ui2empty')&&c._ui2m&&c._ui2m.isConnected&&c._ui2m.nextSibling!==c)back(c)});
-    if(bar&&bars){fit(bar,s,root);if(s._ui2ro!==bar&&typeof ResizeObserver!=='undefined'){s._ui2ro=bar;new ResizeObserver(()=>fit(bar,s,root)).observe(s)}}}
+    rend(root);
+    if(bar&&bars){fit(bar,s,root);if(s._ui2ro!==bar&&typeof ResizeObserver!=='undefined'){s._ui2ro=bar;new ResizeObserver(()=>fit(bar,s,root)).observe(s)}}
+    tight(root);cap(root,s,bars?bar:null);if(bar&&bars&&s._ui2cap)fit(bar,s,root)}
   /* which models to lay out again: the one a part was added to or taken from (a readout's new text is not one), every one
      when a change was made outside them (a case or an activity drawn), one that got its size or changed its width (shown,
      or the window resized: placed again) */

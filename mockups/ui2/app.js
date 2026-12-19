@@ -141,8 +141,10 @@ function mountSims(scope=document){$$('[data-sim]',scope).forEach(d=>{if(d._m||d
      drawn while hidden is marked stale (.ui2stale: kit.css keeps the box at the last shape that counted), and the model's
      first time on screen, two frames on, once it has drawn there, decides */
   let made=true;const ar=ms=>$$('.cv',d).forEach((cv,i)=>{const a=parseFloat(cv.style.aspectRatio);if(!a)return;
-    if(!made&&!cv.clientWidth){if(ms&&ms.some(m=>m.target===cv))cv.classList.add('ui2stale');return}
-    if(!made&&ms&&!ms.some(m=>m.target===cv))return;
+    /* a write to the picture's style that leaves its shape as it was (the house's height cap, adapter.js) is not a change */
+    const same=a===cv._ui2a;cv._ui2a=a;const mine=ms&&!same&&ms.some(m=>m.target===cv);
+    if(!made&&!cv.clientWidth){if(mine)cv.classList.add('ui2stale');return}
+    if(!made&&ms&&!mine)return;
     cv.classList.remove('ui2stale');cv.style.setProperty('--ar',a);if(!i)d.classList.toggle('tallpic',a<1.25&&cv.parentElement===d)});ar();made=false;
   try{new MutationObserver(ar).observe(d,{subtree:true,attributes:true,attributeFilter:['style']})}catch(e){}
   try{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&$('.cv.ui2stale',d))requestAnimationFrame(()=>requestAnimationFrame(()=>ar()))});$$('.cv',d).forEach(cv=>io.observe(cv))}catch(e){}   /* the picture itself on screen: the model draws again when its canvas is */
