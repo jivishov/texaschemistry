@@ -4,6 +4,7 @@
    Every control of every simulation is pressed; after each press its icon buttons (Play, Pause, Reset) must show the icon
    of the model's own word, with that word as name and tooltip, at 40 px or more, and every button must have a name. The
    top bar must have the Read and Missions tabs and Slides, each with its icon. Width overflow and small tap targets are measured on every screen.
+   Every reading model, as its section first shows it, must keep its parts inside its card's content box (edges below).
    Loading in a srcdoc or sandboxed frame is checked by frames.js.
      node check.js PAGE.html [WIDTH HEIGHT] [dark]      exit code 1 on any failure
    "dark" runs the page in the dark theme. A case file page (casefile.html) has no reading: its three parts are checked as
@@ -102,6 +103,26 @@ function driver() {
   }
   const turn = (len, k) => [...Array(len).keys()].map(i => (i + k) % len);
   const api = {
+    /* a reading model's parts sit inside its card's content box: the card less the inset of its prompt (.sim-top, 16 px),
+       within 2 px on either side. A part is what a student sees: text, a control, a drawing, a box with a fill or a border.
+       A stage that spans the card from edge to edge (a drawing, or a box whose drawing is at least half its width) is the
+       frame's own; what is in it is measured. A part in a box that scrolls or clips is measured where that box shows it. */
+    async edges(scope) { const wait = ms => new Promise(r => setTimeout(r, ms)), DRAW = /^(CANVAS|svg|IMG|VIDEO)$/, CTRL = /^(CANVAS|svg|IMG|VIDEO|INPUT|SELECT|BUTTON|TEXTAREA)$/;
+      const shows = e => { for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; } return true; };
+      const name = e => e.tagName.toLowerCase() + [...e.classList].map(c => '.' + c).join(''), clear = c => /^rgba\(.*, 0\)$|^transparent$/.test(c);
+      for (const card of $$(scope + ' .card.model')) { const sim = $('[data-sim]', card); if (!sim || !card.getBoundingClientRect().width) continue;
+        card.scrollIntoView({ block: 'center' }); await wait(80); window.U2 && U2.kickAll && U2.kickAll(); await wait(40); n.edges = (n.edges || 0) + 1;
+        const cr = card.getBoundingClientRect(), cs = getComputedStyle(card), top = $('.sim-top', card), inset = top ? parseFloat(getComputedStyle(top).paddingLeft) : 16;
+        const L = cr.left + inset, R = cr.right - inset, IL = cr.left + parseFloat(cs.borderLeftWidth), IR = cr.right - parseFloat(cs.borderRightWidth), seen = new Set();
+        const stage = (e, r) => r.left <= IL + 2 && r.right >= IR - 2 && (DRAW.test(e.tagName) || $$('canvas,svg,img,video', e).some(d => !d.parentElement.closest('svg') && d.getBoundingClientRect().width >= r.width / 2));
+        const clip = (e, r) => { let a = r.left, b = r.right; for (let x = e.parentElement; x && x !== sim; x = x.parentElement) if (getComputedStyle(x).overflowX !== 'visible') { const q = x.getBoundingClientRect(); a = Math.max(a, q.left); b = Math.min(b, q.right); } return { left: a, right: b, width: Math.max(0, b - a), height: r.height }; };
+        const out = (e, r0) => { const r = clip(e, r0), d = Math.round(Math.max(L - r.left, r.right - R)); if (!r.width || !r.height || d <= 2) return;
+          let k = e; while (k.parentElement !== sim) k = k.parentElement; const t = name(e) + (k === e ? '' : ' in ' + name(k));
+          if (!seen.has(t)) { seen.add(t); n.edgeParts = (n.edgeParts || 0) + 1; fail('model ' + card.id, `${t} sits ${d} px outside the card's content box, on the ${L - r.left > 2 && r.right - R > 2 ? 'left and the right' : L - r.left > r.right - R ? 'left' : 'right'}`); } };
+        $$('*', sim).forEach(e => { if ((e.closest('svg') && e.tagName !== 'svg') || !shows(e)) return; const c = getComputedStyle(e);
+          const ink = CTRL.test(e.tagName) || !clear(c.backgroundColor) || c.backgroundImage !== 'none' || ['Top', 'Right', 'Bottom', 'Left'].some(s => parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none' && !clear(c['border' + s + 'Color']));
+          if (ink) { const r = e.getBoundingClientRect(); if (!stage(e, r)) out(e, r); }
+          e.childNodes.forEach(t => { if (t.nodeType === 3 && t.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(t); [...g.getClientRects()].forEach(r => out(e, r)); } }); }); } },
     section(i) { const secs = $$('#s-read article > section'); const b = $('#pager [data-sec-go="' + i + '"]'); if (i && b) b.click(); const s = secs[i]; if (s.hidden) fail('section ' + i, 'the pager did not show it');
       const out = { id: s.id, title: s.dataset.title, watch: 0, practice: 0, checks: 0 };
       /* every block of the section is drawn, including block types a unit adds */
@@ -290,6 +311,7 @@ function driver() {
   if (!CASE && await p.evaluate(() => __t.agree()) !== await p.evaluate(() => LIVE.ag.length)) fails.push('agree or disagree: not every statement took an answer');
   for (let i = 0; i < nsec; i++) {
     const r = await p.evaluate(i => __t.section(i), i); await p.waitForTimeout(120);
+    await p.evaluate(i => __t.edges('#' + document.querySelectorAll('#s-read article > section')[i].id), i);
     tot.watch += r.watch; tot.practice += r.practice; tot.checks += r.checks; over = Math.max(over, r.overflow);
     await p.evaluate(i => __t.iso('section ' + i, '#s-read'), i);
     (await p.evaluate(() => __t.targets())).forEach(t => small.add(t));
@@ -333,7 +355,7 @@ function driver() {
   const n = s2.n;
   console.log(`${path.basename(file)} at ${W}x${H}${THEME === 'dark' ? ' dark' : ''}: ${nsec} sections | worked examples ${tot.watch} watched, ${tot.practice} solved | ${tot.checks} checks | missions ${mis.map(m => m.solved + '/' + m.cases).join(' ')} (${s2.tabM})`
     + (acts.length ? ` | activities ${acts.map(a => `${a.tab} ${a.done}/${a.total} (${a.how}: ${a.answered} tasks answered, ${a.steps} steps, ${a.inputs} answer boxes, ${a.strays} stray messages, ${a.presses} model controls)`).join(', ')}${keptRuns ? `, ${keptRuns} kept after a reload` : ''}` : '')
-    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
+    + ` | messages matched: ${n.slips} wrong paths, ${n.misses} stray values, ${n.right} worked answers, ${n.choices} choices${n.figs ? `, ${n.figs} answers with too many figures` : ''}${n.held ? `, ${n.held} held sentences (guards.json)` : ''}${n.iso ? ` | ${n.iso} nuclide symbols drawn` : ''} | ${n.icons} icon buttons checked${n.steps ? `, ${n.steps} step buttons` : ''}${n.edges ? `, ${n.edges} reading models measured for their card edge` : ''} | models ${[...rsims, ...msims].map(s => s.sim + ' ' + s.presses + (s.icons ? ` (${s.icons} icons${s.pauses ? ', Pause shown' : ''})` : '')).join(', ')} | slides ${slides}`
     + ` | after reload: ${after.tabM}, ${after.solved} choices kept | overflow ${over} | targets under 40 px: ${small.size ? [...small].join('; ') : 'none'}`
     + (knownSeen.length ? ` | ${knownSeen.length} script errors the published page raises too (known-errors.json)` : ''));
   if (fails.length) { console.log('FAILED ' + fails.length); fails.slice(0, 40).forEach(f => console.log('  - ' + f)); }

@@ -787,6 +787,23 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .fb .scinorm{display:block;margin-top:6px}.fb .scin{white-space:nowrap}
 /* the rest of a worked example's step after its answer field (4.1 we5: "Both are nonmetals.") */
 .task .npost{margin:10px 0 0;font-size:16.5px}
+/* A model's part on the model's card edge (reading models, Units 1 to 8). The new model frame has no side padding and
+   insets the parts it restyles (.ctl, .ros, .say, .simnote, a label) by 16 px; a part it does not restyle, or one a
+   model's own rule sets back to 0, sat on the card's edge. One rule per part kind; the kinds found in more than one unit
+   are here, the others in their unit's unit.css. Only the side margins change, and only in a reading model's card
+   (.model); check.js fails a part that sits outside the card's content box by more than 2 px. A part the frame already
+   insets keeps one inset, not two: where a box this inset holds one (.ros, .ctl), that part's own side inset is dropped,
+   and where a row holds a model of its own (a 3D view with its own inset), the row's other side is inset instead. The
+   kit's action row, a model's source note, the 3D scenes' side panel beside the view (its table; it goes under the view
+   below 600 px, the scene's own breakpoint, and is then inset on both sides), play row and caption, and the 3D molecule
+   viewers' color key (a div with no class). */
+.model .sim>.acts{margin-left:16px;margin-right:16px}
+.model .sim>.simnote{margin-left:16px;margin-right:16px}
+.model .sim>.a3>.a3row>.a3side{margin-right:16px}
+@media (max-width:600px){.model .sim>.a3>.a3row>.a3side{margin-left:16px}}
+.model :is(.sim,.a3)>.a3ctl{margin-left:16px;margin-right:16px}
+.model :is(.sim,.a3)>.a3cap{margin-left:16px;margin-right:16px}
+.model .sim.v3>div:not([class]){margin-left:16px;margin-right:16px}
 
 /* Lesson 8.6 reading additions */
 .we .row{display:flex;flex-wrap:wrap;gap:.4em;align-items:center}
@@ -796,6 +813,12 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .u8sim select{font:inherit;padding:.15em .3em;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}
 .u8sim input[type=range]{max-width:12em}
 .eqn{font-variant-numeric:tabular-nums;margin:.3em 0 .5em;padding:.35em .6em;background:var(--sunk);border-radius:6px;overflow-wrap:anywhere}
+
+/* Unit 8's own styles on the new pages. Model parts on the card's edge (see kit.css, "A model's part on the model's
+   card edge"): the "why" lines, the fair-test plan table and the rules table (100% wide, narrowed by the inset). */
+.model .sim>.u8why{margin-left:16px;margin-right:16px}
+.model .sim>table.u8plan{margin-left:16px;margin-right:16px;width:calc(100% - 32px)}
+.model .sim>table.u8rt{margin-left:16px;margin-right:16px;width:calc(100% - 32px)}
 
 </style>
 </head>

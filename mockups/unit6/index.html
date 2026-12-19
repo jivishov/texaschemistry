@@ -787,11 +787,43 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 .fb .scinorm{display:block;margin-top:6px}.fb .scin{white-space:nowrap}
 /* the rest of a worked example's step after its answer field (4.1 we5: "Both are nonmetals.") */
 .task .npost{margin:10px 0 0;font-size:16.5px}
+/* A model's part on the model's card edge (reading models, Units 1 to 8). The new model frame has no side padding and
+   insets the parts it restyles (.ctl, .ros, .say, .simnote, a label) by 16 px; a part it does not restyle, or one a
+   model's own rule sets back to 0, sat on the card's edge. One rule per part kind; the kinds found in more than one unit
+   are here, the others in their unit's unit.css. Only the side margins change, and only in a reading model's card
+   (.model); check.js fails a part that sits outside the card's content box by more than 2 px. A part the frame already
+   insets keeps one inset, not two: where a box this inset holds one (.ros, .ctl), that part's own side inset is dropped,
+   and where a row holds a model of its own (a 3D view with its own inset), the row's other side is inset instead. The
+   kit's action row, a model's source note, the 3D scenes' side panel beside the view (its table; it goes under the view
+   below 600 px, the scene's own breakpoint, and is then inset on both sides), play row and caption, and the 3D molecule
+   viewers' color key (a div with no class). */
+.model .sim>.acts{margin-left:16px;margin-right:16px}
+.model .sim>.simnote{margin-left:16px;margin-right:16px}
+.model .sim>.a3>.a3row>.a3side{margin-right:16px}
+@media (max-width:600px){.model .sim>.a3>.a3row>.a3side{margin-left:16px}}
+.model :is(.sim,.a3)>.a3ctl{margin-left:16px;margin-right:16px}
+.model :is(.sim,.a3)>.a3cap{margin-left:16px;margin-right:16px}
+.model .sim.v3>div:not([class]){margin-left:16px;margin-right:16px}
 
 /* Unit 6's own styles on the new pages. Display only: the models' code and text are unchanged. */
 /* 6.5's mass balance: the buttons for fewer and more atoms or units of each substance were 27 px wide (the lesson's
    1.8em); now 44 px, as tall as they are */
 .sim.u65b .mass .btn,.sim.u65l .mass .btn{min-width:44px}
+/* Unit 6's model parts on the card's edge (see kit.css, "A model's part on the model's card edge"): 6.3's beaker panel,
+   the oxidation tool's rows, the stoichiometry map (path, setup, equation line), the balance bench's table beside its
+   view (the view keeps its own inset; below 640 px, the model's own breakpoint, the table goes under it and is inset on
+   both sides), the type sorters' buttons, the reaction equation chips, and the limiting reagent tables (100% wide,
+   narrowed by the inset). */
+.model .sim>.obs{margin-left:16px;margin-right:16px}
+.model .sim>.oxs{margin-left:16px;margin-right:16px}
+.model .sim>.path{margin-left:16px;margin-right:16px}
+.model .sim>.row2>:not(.sim){margin-right:16px}
+@media (max-width:640px){.model .sim>.row2>:not(.sim){margin-left:16px}}
+.model .sim>.setup{margin-left:16px;margin-right:16px}
+.model .sim>.types{margin-left:16px;margin-right:16px}
+.model .sim>.eqline{margin-left:16px;margin-right:16px}
+.model .sim>.u6eq{margin-left:16px;margin-right:16px}
+.model .sim>table.tl{margin-left:16px;margin-right:16px;width:calc(100% - 32px)}
 
 /* The unit pages and the hub, a page of tiles: added after ui.css and kit.css on those pages only, never on a lesson page. */
 .unitpage{max-width:1040px;margin:0 auto;padding:36px 22px 80px}

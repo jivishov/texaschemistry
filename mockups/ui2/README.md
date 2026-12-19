@@ -77,6 +77,12 @@ name and tooltip, never the word as text. Models in a case's evidence are presse
 lesson's own code does. A model with no control at all is reported as static. A checkbox inside its label is measured by
 its label. Exit code 1 on any failure.
 
+Every reading model is also measured as its section first shows it (`edges`): each part a student sees (text, a control,
+a drawing, a box with a fill or a border) must sit inside the card's content box, the card less the inset of its prompt
+(16 px), within 2 px on either side. A drawing stage that spans the card from edge to edge (a canvas, an svg, or a box
+whose drawing is at least half its width) is the frame's own; what is in it is measured. A part in a box that scrolls
+or clips is measured where that box shows it. The summary line counts the models measured.
+
 An activity must draw, its model controls respond and a stray answer in each answer box get a message; then it is worked
 to its end as a student would, and must report all of its total done and mark its mission done:
 
@@ -321,6 +327,16 @@ while it is on screen. Models are made when the page loads, with their sections 
 from its width (4.2's ion tiles, 4.5's deformation and conductivity) measures nothing there and draws its narrow shape,
 which does not count: the picture's box keeps the shape that last counted (`.ui2stale`) until the picture comes into view
 and the model draws there. A picture inside the model's own wrapper (4.4's domain model) keeps the model's layout.
+
+The model frame has no side padding: `kit.css` insets the parts it restyles (controls, readouts, messages, notes, a label)
+by 16 px. A part it does not restyle, or one a model's own rule sets back to 0, gets one rule per part kind: a side margin
+of 16 px, only in a reading model's card (`.model`), in `kit.css` for kinds found in more than one unit (the kit's action
+row, the source note, the 3D scenes' side panel, play row and caption, the 3D molecule viewers' color key) and in the
+unit's `unit.css` for the rest. A table 100% wide is narrowed by the same 32 px. A part keeps one inset, not two: a box
+inset this way that holds readouts or controls the kit insets drops their own side inset, and a row that holds a view
+with its own inset (a 3D scene) has its other side inset instead. The check above fails a part outside the card's content
+box, so a new model's part on the edge shows up at the next check; a part inset twice is not caught by it (it needs the
+page before the change to compare with), so look at each changed model.
 
 ## How content moves
 

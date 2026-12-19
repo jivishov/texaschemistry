@@ -31,7 +31,7 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 |---|---|---|
 | D8 | Unit 2 | On hold. Both conditions (Unit 1 fixed, comparison tool fixed) are met; it starts only on the teacher's word, relayed by the parent session. |
 | O1 | 3.1's table navigator at 1366 x 657 | Resolved in the polish round (item 2 below): the clue and the message are one strip right above the table, at every screen size. |
-| O2 | Model parts on the model's left edge | 81 models on 33 pages of Units 1 and 3 to 8 (66 different) have a part the new model frame does not inset; fixed only for 1.4's legend. A general fix is one rule per part kind and a review of each model (item D below). |
+| O2 | Model parts on the model's left edge | Resolved in the polish round (item 3 below): one rule per part kind, 89 models to 0, and `check.js` now fails a model part outside its card's content box. |
 
 ## A1. Baseline
 
@@ -1028,3 +1028,94 @@ the old text with that one sentence moved, in all 14). Pictures: `review/polish/
 `nav-after-1366x657-dark-solved.png`.
 
 Not verified: real tablets, Safari, Firefox; a phone width (under 641 px the strip is one column, not measured).
+
+## Polish round, item 3: model parts on the model's card edge (O2), and 4.5's conductivity buttons
+
+The new model frame (`kit.css`, `[data-sim].sim{padding:0 0 16px}`) has no side padding and insets the parts it restyles
+(.ctl, .ros, .say, .simnote, a label) by 16 px. A part it does not restyle, or one a model's own rule sets back to 0, sat
+on the card's edge; a table 100% wide sat on both edges. Now every such part is inset by 16 px on both sides, one rule per
+part kind, and only inside a reading model's card (`.model`).
+
+**The scan.** `check.js` now measures every reading model as its section first shows it (`edges`): a part is any text,
+control, canvas, drawing or picture, or a box with a fill or a border; a part that sits outside the card's content box by
+more than 2 px fails, with the model, the part and the side. A stage that spans the card from edge to edge and holds a
+drawing at least half its width is not a part out of place (a picture panel set full width on purpose); a part clipped by
+a scrolling or clipping box is measured as clipped. The summary line gives the number of models measured. On the 1.4
+page built before this change the new `check.js` exits 1 with 6 edge failures (negative test).
+
+**Counts.** Before, at 1366 x 657: 89 of 202 reading models in Units 1 and 3 to 8 had a part outside (235 parts), 73
+different models on 33 pages; the same 89 at 1024 x 768. Units 9 to 11: 0 of 41. By unit (outside of measured): Unit 1
+18 of 31, Unit 3 15 of 29, Unit 4 2 of 36, Unit 5 9 of 20, Unit 6 22 of 30, Unit 7 17 of 28, Unit 8 6 of 28. The first
+count in the table above (81, 66 different) counted fewer kinds of part. After: 0 of 243 (all ten units) on all 52
+lessons, at both sizes.
+
+**The rules.** In `kit.css`, the kinds found in more than one unit (7 rules): the kit's action row, a model's source note,
+the 3D scenes' side panel beside the view (its table; below 600 px, the scene's own breakpoint, it goes under the view
+and is inset on both sides), play row and caption, and the 3D molecule viewers' color key (a div with no class). In each
+unit's `unit.css`, the kinds of that unit only: Unit 1 14 rules, Unit 3 16, Unit 4 4, Unit 5 5, Unit 6 10, Unit 7 15,
+Unit 8 3 (`units/8/unit.css` is new). Most set the side margins to 16 px; the tables 100% wide (3.3's halogen grid, 6.5's
+limiting reagent tables, 7.5's molar volume table, 8.4's fair-test plan, 8.5's rules table) also get
+`width:calc(100% - 32px)`, and 1.1's GHS chart, a grid with no frame of its own, gets 16 px of side padding instead. Two
+rules carry more weight: 7.1's post sorter footer names the model's class too, because the model's own rule on it is
+stronger than a plain one, and 7.6's air model's color key uses `!important`, because the model writes its margin on the
+element itself.
+
+**One inset, not two (found in the review).** The first set of rules inset whole boxes. Where such a box held a part the
+frame already insets, that part moved in twice: 33 parts in 20 models on 13 pages sat 32 px from the card's edge, next
+to parts at 16 px (the readouts in 1.1's safety scene, 1.1 to 1.4's card sorters, 1.3's factor chain, 1.4's glassware
+bench bar, 4.4's domain panel, 5.3's calculator and 7.1's post sorter footer; the 3D view in the reaction scenes of 6.1
+to 6.4 and 6.6 and in 6.3's beaker scene, and 6.1 and 6.2's balance bench view; the zoom row in 7.1 and 7.6's particle
+boxes). The pictures did not show it at a glance; a second scan did: every part with no frame between it and the card,
+on the page before and after, flagged when it sat at about 16 px before and moved 12 px or more further in. Now a box
+inset this way drops the own side inset of the readouts or the zoom row it holds (one rule each in Units 1, 4 and 5, two
+in Unit 7), and a row that holds a view with its own
+inset has only its other side inset (the 3D scenes' side panel in `kit.css`, the balance bench's table in Unit 6). The
+second scan now finds no part inset twice, at 1366 x 657 and 1024 x 768, except 3.1 to 3.4's table grid: the grid moved
+as a whole, which is what brought its period numbers (9 px outside before) inside the card, and its tiles keep their
+place in it. The same review found 7.1 and 7.6's particle box views and charts ending 48 px from the card's right edge,
+above readouts that end at 16 px (32 px before this change): the unit sets their margin to 0 and the kit sizes them
+32 px narrower than their column, for a margin on each side. One rule in `units/7/unit.css` lets them fill their column,
+as in the published lesson; both sides now meet the readouts' edges (the panels are 27 to 29 px taller).
+
+**What else moves.** Before each build, the rules were added to the built pages and every model measured again, with every
+part's place compared. First set: 89 to 0 at both sizes, and no part moved other than the ones aimed at, except the
+oxidation tool's empty action row (0 px tall, nothing on screen). Second set (one inset, not two): 0 outside before and
+after at both sizes; the parts that moved are the readouts, zoom rows and views named above, and the 3D views and the
+balance bench view are back at their width before this change (9 to 11 px taller than with the first set). No other rule
+of the same or more weight sets these margins or paddings (checked rule by rule). In Units 9 to 11 the only rule that
+matches is the source note's, already at 16 px from `kit.css`: 0 parts moved. In the case files no rule matches. With
+the content 32 px narrower, a few rows wrap one item earlier: 7.1's post sorter buttons (4 and 1 become 3 and 2) and
+7.5's path (the RT/P factor moves to the second row).
+
+**4.5's conductivity buttons.** The wrap was not at 1024 px. Measured: at 1366 x 657 and 1180 x 820 the three step buttons split, Previous step at
+the end of the sample row and the other two below it; at 1024 x 768, 768 x 1024 and 1920 x 950 they sat together. One rule
+in `units/4/unit.css` gives the sample choices their own row, so the three step buttons sit together on the next one.
+After: together at 1366 x 657, 1180 x 820 and 1024 x 768.
+
+**Found in the review: 7.5's path cards.** The worked example's path card in `ui.css` (`.pc`, a flex column) has the same
+class name as 7.5's path cards, so the "2" of "H2" in "moles of H2" and "liters of H2" stood on a line of its own over
+the number, before and after the inset. One rule in `units/7/unit.css` makes the model's cards plain blocks again, as in
+the published lesson. No other reading model uses that class (checked in all 52 lesson pages).
+
+**Checks.** Every unit rebuilt for each set of rules (Unit 7 twice more, for its path cards and its panels): audit 0
+MISSING, frames pass, leak gate 0 failures on all ten (Unit 7's count of matches as a student first sees the page varied
+between runs, 32 to 35, from its moving particle models, D17). After the rebuild 70 built files differ from the commit
+before: every lesson (52), case file (7) and unit page (10) and the hub, because `kit.css` is in every page and
+`unit.css` in every page of its unit. Where no change is meant the page looks the same: in Units 9 to 11 the only rule
+that matches is the source note's, which sets the margins `kit.css` already gives it (0 parts moved, measured), and no
+rule matches in a case file, a unit page or the hub (no reading model there). `check.js` (with the edge scan) and
+`inview.js` on all 59 pages at 1366 x 657 and 1024 x 768: 118 of 118 pass (Unit 7 again on its final pages: 14 of 14);
+the edge scan measured 243 reading models at each size, 0 with a part outside. `compare.js` on every lesson and case
+file of Units 1 and 3 to 8: 44 of 45 pages 0 differences; 3.1 14, each the navigator's message of item 2 read at its
+new place (checked again: 14 of 14 are that one sentence moved).
+
+**Review.** One picture per model and page changed by the first set (89, of 73 different models) at 1366 x 657, before
+and after, all looked at; the 20 models the second set changed again, looked at again from the rebuilt pages. Pictures
+in `review/polish/` (before | after): `edges-1-4-sorter-1366x1000.png`, `edges-3-3-halogrid-1366x1000.png`,
+`edges-6-1-reaction-1366x1000.png`, `edges-6-4-stoichmap-1366x1000.png`, `edges-7-1-kmtbox-1366x1000.png`,
+`edges-7-6-air-1366x1000.png`, `edges-8-5-rulestable-1366x1000.png` (1366 px wide, a taller window so the whole card is
+in one picture), `cond-4-5-steps-1366x657.png` and `path-7-5-1366x657.png`.
+
+Not verified: a model after a control is pressed (only the first view of each section is measured, by the edge scan and
+the second scan alike), widths under 768 px (the 3D side panel's and the balance bench table's rules below 600 and 640 px
+are not measured), the dark theme (margins only; not looked at), real tablets, Safari, Firefox.
