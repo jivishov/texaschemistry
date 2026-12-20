@@ -1,0 +1,26 @@
+/* Unit 5's own styles on the new pages. Display only: the models' code and text are unchanged.
+   5.3's calculator mission: its keypad's keys were 37.9 px wide at 1024 px (31.3 px before the published column split
+   came back, the lesson's own 1fr : 1.15fr split of the calculator leaving the keypad 213 px). The keypad's column is
+   now at least 250 px, so each of its five keys is at least 40 px wide; the other column takes the rest. */
+@media (min-width:901px){.acthost .sim.u5ct .calc{grid-template-columns:minmax(250px,1fr) minmax(0,1.15fr)}}
+/* Unit 5's model parts on the card's edge (see kit.css, "A model's part on the model's card edge"): the coin count's
+   answer row, the calculator trainer (its readouts keep its inset, not their own as well), the formula tables and the
+   empirical formula finder's context line. */
+.model .sim>.ans{margin-left:16px;margin-right:16px}
+.model .sim>.calc{margin-left:16px;margin-right:16px}
+.model .sim>.calc .ros{padding-left:0;padding-right:0}
+.model .sim>.tbl{margin-left:16px;margin-right:16px}
+.model .sim>.ctxl{margin-left:16px;margin-right:16px}
+/* 5.1's jar puzzles in the activity, from 901 px: the stage's bar of view controls (adapter.js, part 3) sits right under
+   the stage, in the stage's own cell, which keeps the bar's room (44 px and 8). Before, the controls had their own row,
+   under the readouts and the message of the other column, up to 170 px below the stage. The stage's cell takes the
+   readouts', the message's and the answer's rows and a fourth that takes up what the stage needs beyond them, so the
+   other column keeps its own spacing whatever the stage's height. Only with a bar: since the review of 517b899 a row of
+   view controls alone gets no bar, so the jars keep the published grid, their view row where the model put it */
+@media (min-width:901px){
+.acthost .jarc .u5cnt.ui2b:has(>.ctl.ui2bar){grid-template-rows:auto auto auto 1fr}
+.acthost .jarc .u5cnt.ui2b:has(>.ctl.ui2bar)>.cv{grid-area:1/1/5/2;margin-bottom:52px}
+.acthost .jarc .u5cnt.ui2b>.ctl.ui2bar{grid-area:1/1/5/2;align-self:start}
+.acthost .jarc .u5cnt.ui2b:has(>.ctl.ui2bar)>.simnote{grid-area:5/1/6/3}
+.acthost .jarc .u5cnt.ui2b:has(>.ctl.ui2bar)>.v3note{grid-area:6/1/7/3}
+}

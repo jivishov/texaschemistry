@@ -1,0 +1,45 @@
+/* Unit 7's own styles on the new pages.
+   The task-list activities (7.2 barometer, 7.3 syringe, 7.4 bath and night, 7.5 launch, 7.6 tube) draw every task at once
+   (U2.U7.taskList) and mark a solved one .ok (wireTasks). On the new page they show the tasks solved and the next one,
+   as the lesson 7.5 mock does: each further task appears once the one before is solved. Their code is unchanged. */
+.acthost .u7tasks>.task:not(.ok)~.task:not(.ok){display:none}
+/* the postulate list of 7.1, quoted from OpenStax */
+.u71post{margin:16px 0;padding:14px 18px 14px 40px}
+.u71post li{margin:.3em 0}
+/* the task lists' answer rows read like the standard cases (ui.css .field, .btn.pri, .fb): a 54 px box without spin arrows,
+   its unit beside it, the filled Check, the same feedback block. A folded task shows its title, answer and check mark. */
+.acthost .u7tasks .numrow{gap:10px}
+.acthost .u7tasks .numrow input{flex:1 1 9em;width:auto;min-width:8em;max-width:16em;height:54px;border:2px solid var(--line2);border-radius:12px;background:var(--surface);padding:0 14px;font:600 22px var(--mono);-moz-appearance:textfield;appearance:textfield}
+.acthost .u7tasks .numrow input::-webkit-outer-spin-button,.acthost .u7tasks .numrow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.acthost .u7tasks .numrow input:focus-visible{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.acthost .u7tasks .numrow .u{font:500 16px var(--mono);color:var(--muted)}
+.acthost .u7tasks .numrow .btn{min-height:54px;padding:0 22px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.acthost .u7tasks .fbx{margin:4px 0 0;padding:12px 14px;border:0;border-radius:12px;font:500 15px/1.45 var(--display)}
+.acthost .u7tasks .fbx.ok{background:var(--ok-soft);color:var(--ok);border-left:0}
+.acthost .u7tasks .fbx.no{background:var(--bad-soft);color:var(--bad);border-left:0}
+.acthost .u7tasks .ui2fold{padding-top:.2em;padding-bottom:.2em}
+.acthost .u7tasks .ui2fold>.ui2head>span{display:none}
+/* Unit 7's model parts on the card's edge (see kit.css, "A model's part on the model's card edge"): 7.1's post sorter
+   (observation, buttons, footer: its own rule is scoped to the model, so this one is too), the particle boxes' side
+   panels (the zoom row of the view inside keeps the panel's inset, not its own as well) and color keys, the tabs of the
+   syringe and bath models, the ideal gas calculator rows and equations, the stoichiometry path, the vapor pressure
+   halves, and the molar volume table (narrowed by the inset). 7.6's air model sets its color key's margins in its own
+   code (an inline style), so only !important moves it there. */
+.model .sim>.u71btns{margin-left:16px;margin-right:16px}
+.model [data-sim].sim.u71sort>.u71foot{margin-left:16px;margin-right:16px}
+.model .sim>.u71foot>.ros{padding-left:0;padding-right:0}
+.model .sim>.u71obs{margin-left:16px;margin-right:16px}
+.model .sim>.u75calc{margin-left:16px;margin-right:16px}
+.model .sim>.u75path{margin-left:16px;margin-right:16px}
+.model .sim>.u76halves{margin-left:16px;margin-right:16px}
+.model .sim>.u7side{margin-left:16px;margin-right:16px}
+.model .sim>.u7side .sim>.ctl{padding-left:0;padding-right:0}
+/* The particle boxes' views and charts in those side panels (7.1, 7.6): the unit sets their margin to 0 and the kit sizes
+   them 32 px narrower than their column, for a margin of 16 px on each side; they fill their column, as in the published
+   lesson, so their right edge meets the readouts' below. */
+.model .sim>.u7side .cv{width:100%;max-width:100%}
+.model .sim>.u7tabs{margin-left:16px;margin-right:16px}
+.model .sim>.u7eq{margin-left:16px;margin-right:16px}
+.model .sim>.u7leg{margin-left:16px;margin-right:16px}
+.model .sim.u76air>.u7leg{margin-left:16px!important;margin-right:16px!important}
+.model .sim>table.u75vm{margin-left:16px;margin-right:16px;width:calc(100% - 32px)}

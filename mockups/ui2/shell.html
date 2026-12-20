@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>@@TITLE@@</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600;9..40,700&family=Charis+SIL:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@@CSS@@
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="index.html" title="All lessons of this unit">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32,5 L55.38,18.5 L55.38,45.5 L32,59 L8.62,45.5 L8.62,18.5Z" stroke-width="4.6"/><path class="star" d="M32,21.44 L34.73,29.29 L43.03,29.46 L36.41,34.48 L38.82,42.43 L32,37.68 L25.18,42.43 L27.59,34.48 L20.97,29.46 L29.27,29.29Z" stroke-width="1.4"/></svg>
+    <div><b>@@CH@@</b><span>@@UNITLINE@@</span></div>
+  </a>
+  <div class="parts">
+    <nav class="tabs" role="tablist" aria-label="Lesson parts">
+      <button role="tab" data-go="read">@@ICREAD@@Read</button>
+      <button role="tab" data-go="mission">@@ICMISSION@@Missions <small id="tabM">0/@@NM@@</small></button>
+    </nav>
+    @@SLIDES@@
+  </div>
+  <div class="tools">
+    <button class="ib" id="bAa" aria-label="Display settings" aria-expanded="false">Aa</button>
+  </div>
+</header>
+<div class="prog" aria-hidden="true"><i id="prog"></i></div>
+
+<div class="pop card" id="pop">
+  <div class="row"><span>Text size</span><span class="seg"><button id="fMinus" aria-label="Smaller text">A−</button><button id="fPlus" aria-label="Larger text">A+</button></span></div>
+  <div class="row"><span>Theme</span><span class="seg" id="segTheme"><button data-t="light" aria-pressed="true">Light</button><button data-t="dark" aria-pressed="false">Dark</button></span></div>
+  <div class="row ro"><span>Simpler language</span><button class="sw" id="swSimple" aria-pressed="false" aria-label="Simpler language"></button></div>
+  <div class="row"><span>Teacher view<small>Shows TEKS, SEP and objective codes</small></span><button class="sw" id="swTeach" aria-pressed="false" aria-label="Teacher view"></button></div>
+  <div class="ro"><hr><div class="kick" style="margin:8px 0 2px">Contents</div>
+    @@RAIL@@
+    <hr><div class="row"><span>Reading layout<small>One section at a time keeps the page short</small></span><span class="seg" id="segLayout"><button data-l="sec" aria-pressed="true">Sections</button><button data-l="all" aria-pressed="false">One page</button></span></div>
+    <div class="row"><span>Print this lesson</span><button class="ib" id="bPrint">Print</button></div></div>
+  <hr><div class="row"><span>Saved answers<small>Kept in this browser only</small></span><button class="ib" id="bReset">Clear</button></div>
+</div>
+
+<main>
+<div class="screen" id="s-read">
+ <div class="read">
+  <nav class="read-rail" aria-label="In this lesson"><p>In this lesson</p>@@RAIL@@</nav>
+  <article>
+@@READ@@
+    <nav class="pager" id="pager" aria-label="Sections"></nav>
+  </article>
+ </div>
+</div>
+
+<div class="screen" id="s-mission">
+ <div class="wrap">
+  <div class="mhead">
+    <div><div class="kick keep" id="mKick"></div><h1 id="mH1"></h1></div>
+    <span class="sp"></span>
+    <div class="mpick" role="group" aria-label="Missions" id="mPick"></div>
+  </div>
+  <div id="mCases"></div>
+ </div>
+</div>
+</main>
+
+<script>
+@@KITJS@@
+</script>
+<script>
+window.LIVE=@@LIVE@@;
+</script>
+<script>
+@@APP@@
+</script>
+</body>
+</html>

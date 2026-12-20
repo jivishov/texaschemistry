@@ -1,0 +1,54 @@
+/* Unit 11's own classes in the new lesson UI. common.js puts the unit's base styles (.isn, .u11eq, .u11key, .u11tbl,
+   .u11wrap) at the top of the page; these rules come after them and fit them to the model cards and the reading. */
+
+/* the mock's ".read .sim" margin is for its own model cards; a kit model already sits inside one */
+.read .model [data-sim].u11sim{margin:0}
+/* a long row of choices wraps; its buttons keep their own width, so a short last row does not stretch */
+.sim .seg.u11wrap button{flex:0 0 auto}
+/* a slider keeps its label beside it */
+.u11sim .grp:has(>input[type=range]){flex:1 1 280px;flex-wrap:nowrap}
+/* in this unit a readout is more often words than a number */
+.u11sim .ro>span{font:600 16px/1.35 var(--display)}
+.u11sim .ro .isn{font-size:1.15em}
+/* a model's legend, equation line and table line up with its controls */
+.u11sim .u11key{padding:0 16px;margin:10px 0 0;gap:4px 14px;font:500 13.5px/1.4 var(--display);color:var(--muted)}
+.u11sim .u11eq{margin:12px 16px 0;padding:8px 12px;border-radius:10px;background:var(--sunk);font:500 17px/2 var(--body);text-align:center;overflow-x:auto}
+.u11sim .u11tbl{margin:12px 16px 0;width:calc(100% - 32px);font:500 14.5px/1.4 var(--display)}
+.u11sim .u11tbl th{font:600 12.5px var(--display);color:var(--muted)}
+/* a model's picture carries its own labels, and the kit draws them in proportion to the picture's width, so the picture
+   takes the card's width. It is capped only so that it stays on screen together with the controls above it (unit.js
+   keeps their height in --above); the readouts and the note may fall below the fold. decaySeries, energyKg and ercotMix
+   switch to a tall drawing below 480 px inside the frame, so the picture is never made narrower than 490 px */
+.read .model [data-sim].u11sim>.cv{max-width:min(calc(100% - 32px),max(490px,calc((100vh - var(--bar) - 24px - var(--above,200px))*var(--ar,2))))}
+/* energyKg draws its tick labels a fixed 22 px above its bottom edge and scales its text with width / 620: wider than
+   620 px its axis title runs into them, so it stops there (title 10.5 px) */
+.read .model [data-sim=energyKg].u11sim>.cv{max-width:min(calc(100% - 32px),620px,max(490px,calc((100vh - var(--bar) - 24px - var(--above,200px))*var(--ar,2))))}
+/* a picture with the bar under it (its step buttons, adapter.js) stays on screen with the bar too: the bar's row (44 px
+   and 8) counts with the controls above it, as when the step row stood above the picture (decaySeries at 1366 x 657 was
+   21 px taller without it; the review of 517b899) */
+.read .model [data-sim].u11sim:has(>.ctl.ui2bar)>.cv{max-width:min(calc(100% - 32px),max(490px,calc((100vh - var(--bar) - 76px - var(--above,200px))*var(--ar,2))))}
+.read .model [data-sim=energyKg].u11sim:has(>.ctl.ui2bar)>.cv{max-width:min(calc(100% - 32px),620px,max(490px,calc((100vh - var(--bar) - 76px - var(--above,200px))*var(--ar,2))))}
+/* a picture that starts out tall also stands under its controls, so it gets the width to switch to its wide drawing;
+   beside the controls it would stay narrow and tall */
+@container (min-width:680px){
+  .model [data-sim].u11sim.tallpic{display:flex}
+  .read .model [data-sim].u11sim.tallpic>.cv{position:relative;top:auto;width:calc(100% - 32px);margin:12px auto 0}
+}
+.sim.u11sim.tallpic>.cv{max-height:none}
+
+/* worked-example lines: this unit's labels ("Atomic number", "Half-lives") are longer than 96 px */
+.faded dl,.tasksin .xtra dl{grid-template-columns:minmax(96px,max-content) minmax(0,1fr)}
+.faded dt,.tasksin .xtra dt{white-space:nowrap}
+
+/* a choice whose answer is a nuclide symbol or an equation: the symbols are the option, so they read larger */
+.opt .isn{font-size:1.3em}
+
+/* medPick: the radiation and its use are sentences, the half-life a short value */
+@container (min-width:680px){.model [data-sim=medPick] .ros{grid-template-columns:minmax(0,1.25fr) minmax(0,.6fr) minmax(0,1.4fr)}}
+
+/* the reading's nuclear equations: one line each, set apart */
+article .u11eq{margin:0 0 1em;padding:10px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);font-size:1.15em;line-height:2;text-align:center;overflow-x:auto}
+/* a table with its own label */
+.dt caption{caption-side:top;text-align:left;padding:0 0 8px;font:600 13px var(--display);letter-spacing:.02em;color:var(--accent)}
+/* a drawing inside a section (not an opener picture) */
+.u11fig{margin:0 0 1.2em}

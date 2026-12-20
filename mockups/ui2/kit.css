@@ -1,0 +1,276 @@
+/* The bridge between the lesson UI and the pages kit: the token names the kit's simulations read, the new look for the
+   kit's own controls (so a simulation keeps its code and gets the new frame), and the content classes of the kit's pages. */
+
+/* ---------- token names the kit's canvas code and styles read ---------- */
+:root{--paper2:#f4f7f5;--label:#0b5951;--pos:#c0391b;--neg:#2b55b8;--neu:#6b7176;--gold:#9c7400;--shadow:var(--sh)}
+[data-theme=dark]{--paper2:#182523;--label:#9fd7a8;--pos:#ff9a6c;--neg:#8eb1ff;--neu:#9ba49f;--gold:#e6c65c;--star:#f0bd55}
+
+/* ---------- labels carry formulas and "pH": no forced capitals where the text is the lesson's ---------- */
+.kick.keep,.sim-top .kick,.faded dt,.tasksin .xtra dt,.dt th,.path .nl,.mslot b{text-transform:none;letter-spacing:.02em}
+.kick.keep,.sim-top .kick{font-size:13px}
+.faded dt,.tasksin .xtra dt{font-size:12.5px;line-height:2}
+.dt th{font-size:12.5px}
+
+/* ---------- model card: the prompt on top, then the kit's simulation, restyled ---------- */
+.model{display:flex;flex-direction:column;overflow:hidden;margin:20px 0}
+.model .sim-top{padding:12px 16px 0}
+.read .model [data-sim].sim{margin:0}
+.model{container-type:inline-size}
+[data-sim].sim{container-type:normal;display:flex;flex-direction:column;gap:0;overflow:visible;padding:0 0 16px}
+[data-sim] [hidden]{display:none!important}
+[data-sim].sim>:last-child{margin-bottom:0}
+.sim .ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 16px 0;margin:0}
+.sim .grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-width:0}
+.sim .ctl .lab,.sim .grp>.lab{font:600 13px var(--display);letter-spacing:.02em;text-transform:none;color:var(--muted)}
+.sim .seg{display:inline-flex;flex-wrap:wrap;padding:2px;gap:2px;background:var(--sunk);border:0;border-radius:12px;overflow:visible;max-width:100%}
+.sim .seg button{border:0;background:none;border-radius:9px;padding:0 13px;min-height:40px;min-width:44px;font:600 14.5px var(--display);color:var(--muted);white-space:nowrap;cursor:pointer}
+.sim .seg button:hover{color:var(--ink)}
+.sim .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+/* a label with a formula (its digits in sub tags) is set as text, so its subscripts sit low and close */
+.sim .seg button:has(>sub,>sup){display:block;line-height:40px}
+.sim .ctl .btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font:600 15px var(--display);white-space:nowrap}
+/* no control button is narrower than it is tall: a one-sign button (the 3D view's Zoom out and Zoom in, a step arrow) was
+   39 px wide. The 3D view's own rule for its Zoom buttons (.v3 .ctl .v3z, 2.4em) comes later in the page, so they are
+   named once more */
+.sim .ctl .btn,.sim .ctl .btn.v3z{min-width:44px}
+.sim .ctl .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sim .ctl .btn.primary:hover{filter:brightness(1.08)}
+.sim .ctl .btn[aria-pressed=true]{background:var(--pick);border-color:var(--accent)}
+/* one row height for every control: a button, a select and a set of choices (2 px frame around 40 px choices) are 44 px
+   tall (48 px on touch screens), so their centres and their text sit on one line */
+.sim .ctl .btn,.sim .grp .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+/* Play, Pause and Reset are square icon buttons (adapter.js); two of them side by side make one pair */
+.sim .btn.icb{width:44px;min-width:44px;padding:0;flex:none}
+.sim .btn.icb svg.ic{width:20px;height:20px;stroke-width:2.3}
+.sim .btn.icb svg.icf{fill:currentColor;stroke:none}
+/* a step button (adapter.js): the step sign, a triangle against a bar, square as the other icon buttons */
+button.btn.icstep,.sim button.btn.icstep{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;padding:0;flex:none}
+.btn.icstep svg.ic{width:20px;height:20px;flex:none}
+.btn.icstep svg.icf{fill:currentColor;stroke:none}
+.sim .ctl>.btn.icb+.btn.icb{margin-left:-10px}
+/* back, Play and forward after a model's step segments, held together so a row too wide for one line wraps them as one piece (adapter.js) */
+.sim .ui2tri{display:flex;flex-wrap:nowrap;align-items:center;gap:inherit}
+.sim .grp>.btn.icb+.btn.icb{margin-left:-2px}
+.sim select{appearance:none;-webkit-appearance:none;min-height:44px;max-width:100%;padding:0 38px 0 14px;border:1px solid var(--line2);border-radius:12px;color:var(--ink);font:600 15px var(--display);
+  background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f605b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px}
+[data-theme=dark] .sim select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239db0a9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+.sim .ctl>input[type=range],.sim .grp input[type=range]{flex:1 1 200px;width:auto;min-width:180px}
+/* a slider's group is one row: its label, the slider, its value; it fills the row, or shares it with another group where
+   both fit (a reading model, a model in a case's evidence, a model in an activity alike) */
+.sim .grp:has(>input[type=range]){flex:1 1 300px;flex-wrap:nowrap;min-height:44px}
+.sim .grp>input[type=range],.sim .ctl>input[type=range]{flex:1 1 120px;min-width:96px}
+.sim .grp:has(>input[type=range])>.lab{flex:0 1 auto;max-width:11em}
+.sim .grp:has(>input[type=range])>:last-child:not(input){flex:none;white-space:nowrap;min-width:3.5em}
+.sim input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;accent-color:var(--accent)}
+.sim input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:var(--line)}
+.sim input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--line)}
+.sim input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.sim input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 1px 5px rgba(0,0,0,.3)}
+/* number and text boxes a model makes (7.5's ideal-gas calculator): the row height of the other controls */
+.sim input[type=number],.sim input[type=text]{min-height:44px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--ink);font:500 16px var(--mono);padding:0 10px}
+@media (pointer:coarse){.sim input[type=number],.sim input[type=text]{min-height:48px}}
+.sim .cv{position:relative;margin:12px auto 0;width:calc(100% - 32px);max-width:min(calc(100% - 32px),max(430px,calc((100vh - var(--bar) - 250px)*var(--ar,2))));
+  border-radius:12px;overflow:hidden;background:var(--paper2);border:1px solid var(--line)}
+.sim .cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.sim .ros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:10px 16px 0;margin:0}
+.sim .ros .ro{min-width:0;flex:none;padding:7px 11px;border-radius:10px;background:var(--sunk)}
+.sim .ro>small{display:block;font:600 12px var(--display);letter-spacing:.02em;text-transform:none;color:var(--muted)}
+.sim .ro>span{display:block;font:600 17px/1.35 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sim .say{margin:10px 16px 0;padding:9px 12px;border-radius:10px;background:var(--accent-soft);font:500 14.5px/1.45 var(--display)}
+.sim .say.ok{background:var(--ok-soft)}
+/* the note is the model's own account of what is on screen, so it stays in view */
+.sim .simnote{margin:12px 16px 0;padding:2px 0 2px 12px;border-left:3px solid var(--line2);font:500 14.5px/1.5 var(--display);color:var(--ink)}
+.sim .simnote:empty{display:none}
+.sim>p.label{margin:12px 16px 0;font:600 13px var(--display);letter-spacing:.02em;text-transform:none;color:var(--accent)}
+.muted{color:var(--muted)}.chem{text-transform:none}.nw{white-space:nowrap}
+/* a picture that is square or taller stands beside its controls, so a control and what it changes are on screen together */
+.sim.tallpic>.cv{max-height:calc(100vh - var(--bar) - 200px)}
+@container (min-width:680px){
+  .model [data-sim].tallpic{display:grid;grid-template-columns:minmax(300px,44%) minmax(0,1fr);align-items:start;align-content:start}
+  .model [data-sim].tallpic>*{grid-column:2}
+  .model [data-sim].tallpic>.cv{grid-column:1;grid-row:1/span 40;width:auto;max-width:none;margin:12px 0 0 16px;position:sticky;top:calc(var(--bar) + 14px);max-height:calc(100vh - var(--bar) - 30px)}
+  .model [data-sim].tallpic .ros{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+}
+/* a simulation inside a mission case sits in the case card */
+.casecard [data-sim]{margin:14px -22px 0;border-top:1px solid var(--line);padding-top:4px}
+.casecard:has([data-sim]){position:static}
+@media(min-width:941px){.work:has(.casecard [data-sim])>div:last-child{position:sticky;top:calc(var(--bar) + 12px)}}
+@media (pointer:coarse){.sim .seg button{min-height:44px}.sim .ctl .btn,.sim select{min-height:48px}.sim .btn.icb{width:48px;min-width:48px}}
+
+/* ---------- content classes of the kit's pages ---------- */
+.keybox{padding:14px 18px;margin:0 0 1em;border-left:4px solid var(--warm);border-radius:6px var(--r) var(--r) 6px}
+.keybox .kick{color:var(--warm);margin-bottom:4px}
+.keybox p:last-child{margin:0}
+.keybox p{font-size:16.5px}
+.aside{font:500 15px/1.5 var(--display);color:var(--muted);border-left:3px solid var(--line2);padding:2px 0 2px 14px;margin:0 0 1em}
+.honors .model{margin:0 0 14px;box-shadow:none}
+.honors .aside{margin-bottom:14px}
+/* the opener's illustration: kept as drawn until its photoreal render exists */
+.illo{margin:0 0 22px}
+.illo .im{display:block;position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--sunk)}
+.illo svg{display:block;width:100%;height:auto}
+.illo .pend{position:absolute;right:10px;top:10px;padding:3px 9px;border-radius:99px;background:var(--surface);border:1px dashed var(--line2);font:600 11.5px var(--display);color:var(--muted)}
+.illo figcaption{font:500 13.5px/1.45 var(--display);color:var(--muted);padding:8px 2px 0}
+.dqcard{padding:16px 18px;margin:0 0 22px;border-left:4px solid var(--accent);border-radius:6px var(--r) var(--r) 6px}
+.dqcard p{margin:4px 0 0;font:600 20px/1.35 var(--display);text-wrap:balance}
+.srcs a{color:var(--accent);text-underline-offset:3px}
+.srcs summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none;font-weight:600}
+.srcs summary::-webkit-details-marker{display:none}
+.srcs summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin-right:4px}
+.srcs[open] summary::before{transform:rotate(45deg)}
+.pop .seg button{white-space:nowrap}
+.nextline a{color:var(--accent);font-weight:600}
+.lessonnav{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+.lessonnav a{text-decoration:none;color:inherit}
+a.brand{text-decoration:none;color:inherit;min-height:44px}
+
+/* ---------- tasks: a choice inside a worked example, the scientific-notation box, wide units ---------- */
+.field .sci{flex:1;display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap}
+.field .sci input{border:0;border-bottom:2px solid var(--line2);border-radius:0;outline:0;background:none;color:inherit;font:600 22px var(--mono);padding:0 2px;min-width:0}
+.field .sci input:focus{border-bottom-color:var(--accent)}
+.field .sci .sc-c{width:5.2em;flex:1 1 4em}
+.field .sci .sc-e{width:2.6em;font-size:18px;text-align:center}
+.field .sci .sc-x{font:600 20px var(--mono)}
+.field .sci sup{font-size:1em;line-height:1;vertical-align:.7em}
+.field>input{align-self:stretch}
+.field .sci input{min-height:40px}
+.field>span.unit{font:500 16px var(--mono);color:var(--muted);white-space:nowrap;margin-left:8px}
+.opt .mono{font-size:15.5px}
+.tasksin .xtra{margin-top:2px}
+.scin{font-family:var(--mono)}
+
+/* ---------- missions: any number of missions, any number of cases ---------- */
+.mpick .chip{max-width:100%}
+.mpick .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpath{flex-wrap:wrap}
+.casecard>p{font-size:17px}
+.fin .cta a.btn{text-decoration:none}
+.fin p.finnote{margin:12px auto 0;max-width:52ch;color:var(--ink);font-weight:600}
+.nextline .kick{margin-right:6px}
+
+/* ---------- the lesson's top bar: the Read and Missions tabs, and Slides beside them ---------- */
+/* each with its icon, the same three as on the unit page's tiles. Slides links out to the lesson's deck, as tall as the
+   tabs; with no deck it is a quiet label (no frame, muted) with the tooltip "Slides unavailable" */
+.tabs svg.ic,.slides svg.ic{width:16px;height:16px;stroke-width:2}
+.slides{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);
+  font:600 14px var(--display);color:var(--ink);text-decoration:none;white-space:nowrap;flex:none}
+.slides[href]:hover{border-color:var(--accent);color:var(--accent)}
+.slides[href]:active{background:var(--accent-soft)}
+.slides:not([href]){color:var(--muted);background:none;border-color:transparent;cursor:default}
+.slides:not([href]) svg.ic{opacity:.75}
+@media (pointer:coarse){.slides{min-height:50px}}
+@media (min-width:1900px){.slides{font-size:15.5px;min-height:50px;padding:0 20px}}
+@media (max-width:940px){.tabs button,.slides{padding:0 12px;gap:6px}}
+/* the label of the step that holds a worked example's answer field or its worked answer ("Result", "Check", "Meaning") */
+.akey{font:600 12px/1.3 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:8px;align-self:center}
+.partq{font:500 15px/1.45 var(--display);color:var(--muted);margin:4px 0 10px}.partq b{color:var(--ink)}
+.partdone{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 14.5px var(--display);color:var(--muted);margin:0 0 8px}.partdone svg.ic{color:var(--ok)}.partdone b{color:var(--ink);font-family:var(--mono);font-weight:500}
+/* a model's picture that took a shape while its section was hidden (app.js marks it .ui2stale) keeps the shape that last
+   counted until the model has drawn on screen */
+.sim .cv.ui2stale{aspect-ratio:var(--ar)!important}
+/* Units 1 to 8: the value in scientific notation after a right answer, as the published pages show it */
+.fb .scinorm{display:block;margin-top:6px}.fb .scin{white-space:nowrap}
+/* the rest of a worked example's step after its answer field (4.1 we5: "Both are nonmetals.") */
+.task .npost{margin:10px 0 0;font-size:16.5px}
+/* A model's part on the model's card edge (reading models, Units 1 to 8). The new model frame has no side padding and
+   insets the parts it restyles (.ctl, .ros, .say, .simnote, a label) by 16 px; a part it does not restyle, or one a
+   model's own rule sets back to 0, sat on the card's edge. One rule per part kind; the kinds found in more than one unit
+   are here, the others in their unit's unit.css. Only the side margins change, and only in a reading model's card
+   (.model); check.js fails a part that sits outside the card's content box by more than 2 px. A part the frame already
+   insets keeps one inset, not two: where a box this inset holds one (.ros, .ctl), that part's own side inset is dropped,
+   and where a row holds a model of its own (a 3D view with its own inset), the row's other side is inset instead. The
+   kit's action row, a model's source note, the 3D scenes' side panel beside the view (its table; it goes under the view
+   below 600 px, the scene's own breakpoint, and is then inset on both sides), play row and caption, and the 3D molecule
+   viewers' color key (a div with no class). */
+.model .sim>.acts{margin-left:16px;margin-right:16px}
+.model .sim>.simnote{margin-left:16px;margin-right:16px}
+.model .sim>.a3>.a3row>.a3side{margin-right:16px}
+@media (max-width:600px){.model .sim>.a3>.a3row>.a3side{margin-left:16px}}
+.model :is(.sim,.a3)>.a3ctl{margin-left:16px;margin-right:16px}
+.model :is(.sim,.a3)>.a3cap{margin-left:16px;margin-right:16px}
+.model .sim.v3>div:not([class]){margin-left:16px;margin-right:16px}
+/* An equation set in its own box (.eq, inline-block, with a bottom margin) at the end of a paragraph, in a model or a mission
+   case: the paragraph's own margin makes the space, not both (6.2 to 6.6's equation lines, 6.5's case equations) */
+:is(.sim,.casecard) p>.eq:last-child{margin-bottom:0}
+/* A model the lesson's own code draws in a mission case (a .sim with no data-sim; one placed as data-sim has its own frame
+   above): the case's text above it makes the space, so its first part (its second when the first is an empty row, as in
+   Unit 5's case file viewer; the first row inside it in Unit 7's) keeps no top inset of its own (12 to 24 px were added
+   to the paragraph's margin) */
+.casecard>.sim:not([data-sim])>:first-child{margin-top:0;padding-top:0}
+.casecard>.sim:not([data-sim])>:first-child:empty+*{margin-top:0;padding-top:0}
+.casecard>.sim:not([data-sim])>.ctl:first-child>.ctl:first-child{padding-top:0}
+/* a first row the playback bar has emptied (.ui2empty, hidden): the part after it is the first shown */
+.casecard>.sim:not([data-sim])>.ui2empty:first-child+*{margin-top:0;padding-top:0}
+/* A model's playback and view controls: one bar under the stage, with the stage's edges (adapter.js, part 3). Play or Pause
+   is the one filled button, 44 px square; the step signs, restart and zoom are 44 px and quiet; the step count is quiet
+   text; restart and the view's controls sit at the right end. One row, never wrapped */
+.sim .ctl.ui2bar,[data-sim] .ctl.ui2bar{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:0;margin:8px 0 0;box-sizing:border-box;min-width:max-content;max-width:none;grid-column:auto;justify-content:flex-start}
+.ctl.ui2bar>.btn{flex:none;margin:0;min-height:44px;height:44px;border-radius:12px}
+/* a model may hold its Play at the width of its longer word (4.5: min-width 5.4em on the button): the square wins */
+.ctl.ui2bar>.btn:is(.icb,.icstep,[data-ui2=zout],[data-ui2=zin]){width:44px!important;min-width:44px!important;max-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.ctl.ui2bar>.btn[data-ui2=play]{background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink)}
+/* the Play slot showing a word the model set ("Replay" once a run is over): as wide as the word, still filled */
+.ctl.ui2bar>.btn[data-ui2=play]:not([data-icon]):not(.icpair){width:auto!important;max-width:none!important;padding:0 14px}
+.ctl.ui2bar>.btn:not([data-ui2=play]){background:var(--surface);border:1px solid var(--line2);color:var(--ink)}
+.ctl.ui2bar>.btn[data-ui2=view]{padding:0 14px;width:auto}
+.ctl.ui2bar>[data-ui2=count]{margin:0 0 0 4px;font:500 13px var(--mono);color:var(--muted);white-space:nowrap}
+.ctl.ui2bar>.ui2end,.ctl.ui2bar>.ui2end.btn{margin-left:auto}
+/* the kit pulls two icon buttons in a row together (.sim .ctl>.btn.icb+.btn.icb, -10 px); in the bar each keeps the bar's
+   8 px gap, and the right end group keeps its place (u10Blocks: restart lay against Play) */
+.sim .ctl.ui2bar>.btn.icb+.btn.icb:not(.ui2end){margin-left:0}
+.sim .ctl.ui2bar>.ui2end.ui2end.ui2end.ui2end{margin-left:auto}
+.ui2empty{display:none!important}
+@media (pointer:coarse){.ctl.ui2bar>.btn{min-height:48px;height:48px}.ctl.ui2bar>.btn:is(.icb,.icstep,[data-ui2=zout],[data-ui2=zin]){width:48px!important;min-width:48px!important;max-width:48px}}
+/* Play or Pause, a step sign and restart in a model, in the bar or not: 44 px square (48 on a touch screen), Play filled,
+   its icon centred (Unit 7's gas boxes hold Play and Pause in one button, one over the other) */
+.ui2b .btn:is([data-icon=play],[data-icon=pause],.icpair){width:44px!important;min-width:44px!important;max-width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink)}
+.ui2b .btn:is(.icstep,[data-icon=reset],[data-icon=start-over],[data-icon=start-again],[data-icon=start],[data-icon=restart]){width:44px!important;min-width:44px!important;max-width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.ui2b .btn.icpair .gbrp{display:grid;place-items:center}
+.ui2b .btn.icpair .gbrp>span{grid-area:1/1;display:flex}
+@media (pointer:coarse){.ui2b .btn:is([data-icon=play],[data-icon=pause],.icpair,.icstep,[data-icon=reset],[data-icon=start-over],[data-icon=start-again],[data-icon=start],[data-icon=restart]){width:48px!important;min-width:48px!important;max-width:48px;height:48px;min-height:48px}}
+/* a step or restart button the text names and an undo (.ui2word): the word, quiet, 44 px tall (48 on a touch screen); the
+   forward step of a model with no Play (.ui2pri): filled, the word (a triangle shows its name after its sign); a restart
+   at the right end of its row (.ui2rend) */
+.ui2b.ui2b .btn.ui2word.ui2word,.ui2b.ui2b .btn.ui2pri.ui2pri{width:auto!important;max-width:none!important;min-width:44px!important;height:44px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;white-space:nowrap}
+.ui2b.ui2b .btn.ui2word.ui2word:not(.ui2pri){background:var(--surface);border:1px solid var(--line2);color:var(--ink)}
+.ui2b.ui2b .btn.ui2pri.ui2pri{background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink);padding:0 16px}
+.ui2b.ui2b .btn.ui2pri.icstep{flex-direction:row-reverse}
+.ui2b.ui2b .btn.ui2pri.icstep::after{content:attr(aria-label)}
+.ui2b.ui2b .ui2rend.ui2rend{margin-left:auto!important}
+@media (pointer:coarse){.ui2b.ui2b .btn.ui2word.ui2word,.ui2b.ui2b .btn.ui2pri.ui2pri{height:48px;min-height:48px}}
+/* the setup zone above the stage: groups 12 px apart, a label 8 px from its control, and a label never left at the end of
+   a line without its control (a long segmented choice wraps inside itself). The model's rhythm: its setup rows 12 px
+   under the prompt and 8 px apart, the stage 12 px under them, the bar 8 px under the stage, the readouts 12 px under
+   the bar, the message 12 px under them, then the source note */
+.ui2b .ctl,.ui2b.ctl{gap:8px 12px}
+/* a label and its one control stay on one line; a group of a label and several buttons may wrap after its first button
+   (10.3's six errors), and a list in a group gives up width before it runs past the card (9.3's solutions). A label and
+   its segments may wrap: the segments go under the label on one line rather than wrap their own buttons beside it, which
+   made 6.5's equation row 17 px taller at 1024 x 768 (the review of 517b899) */
+.ui2b .grp{gap:8px}
+.ui2b .grp:not(:has(>:nth-child(3))):not(:has(>.seg)){flex-wrap:nowrap}
+.ui2b .grp>.seg{min-width:0}
+.ui2b .grp>select{min-width:0;flex:0 1 auto}
+/* the model's parts 10 px apart, the kit's own step (the review of 517b899: 12 px made a model with many parts up to 10 px
+   taller than the teacher saw it): the first setup row 10 px under the card's prompt, in a reading card; in a case or an
+   activity the text above the model makes the space (as for the case models above) */
+.model .sim.ui2b>.ctl:first-child{padding-top:10px}
+.sim.ui2b .ctl+.ctl:not(.ui2bar){padding-top:8px}
+.sim.ui2b .ros{padding-top:10px}
+.sim.ui2b .say{margin-top:10px}
+/* a model's source note and caption take the house note, in a reading card, an activity or a case alike: the note's
+   font and size, its left rule, the sunk fill the lesson's notes have. The look repeats the class to outrank a unit's own
+   note rule (Unit 10's, .u10sim .simnote:not([role=status]), muted 13.5 px with no rule); the space above it does not,
+   so a unit's own placement (5.1's jar grid, a 3D scene's caption) keeps its space */
+.ui2b.ui2b :is(.simnote,.a3cap){margin-top:10px}
+/* a note right under a control row (past a 3D scene's hidden note): 8 px, as a row under a row (Unit 5's bag scene sat its
+   note on its view row) */
+.ui2b.ui2b :is(.ctl+.simnote,.ctl+.a3cap,.ctl+.v3note[hidden]+.simnote){margin-top:8px}
+/* the message and the note under it: 10 px, the note's margin alone (an activity's own space under its message goes) */
+.ui2b.ui2b .say:has(+:is(.simnote,.a3cap)){margin-bottom:0}
+.ui2b.ui2b.ui2b.ui2b :is(.simnote,.a3cap){padding:2px 0 2px 12px;border-left:3px solid var(--line2);border-radius:10px;background:var(--sunk);font:500 14.5px/1.5 var(--display);color:var(--ink)}
+/* a tall picture with its transport bar under it: the picture leaves room for the bar on screen */
+@container (min-width:680px){.model [data-sim].tallpic:has(>.ctl.ui2bar)>.cv{max-height:calc(100vh - var(--bar) - 90px)}}
+/* the house's line icon (restart) in a model inside an activity: the page's copy of ui.css leaves out an activity's
+   parts, so the icon keeps its line here */
+.btn svg.ic.icr{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}

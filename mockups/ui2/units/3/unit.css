@@ -1,0 +1,50 @@
+/* Unit 3's own styles on the new pages.
+   3.1 Table navigator: with its brief beside it, the periodic table the student clicks was 426 px wide at 1024 px, its
+   tiles 21 x 23 px (25 x 23 px on the published page). Up to 1500 px the brief now sits above the table, which takes the
+   card's full width; each tile is at least 40 px tall and no taller, so the table still fits the screen. The activity's code and text are unchanged. */
+@media (max-width:1500px){.acthost article.case:has(>.tasks .ptx.hunt){grid-template-columns:minmax(0,1fr)}}
+.acthost .ptx.hunt .pc{aspect-ratio:auto;min-height:40px}
+/* Choices narrower than 40 px, set so by the lesson's own rules in em: 3.2's element picker (Si, P, S were 37.7 px wide) and
+   3.4's prediction card (its group numbers 1, 2, 7 and 8 were 34.8 px). Now at least 44 px, as the lesson UI's other choices */
+.atm .ctl .pick .seg button,.sim.pcard .prow .seg button{min-width:44px}
+/* 3.1's table navigator: its clue (.ptask) and its feedback make one strip right above the table, clue on the left,
+   feedback on the right, so both stay on screen with the table's last row at every screen size. units/3/unit.js moves the
+   feedback box (#nside) from the brief to just after the clue; on a screen under 901 px the activity writes its feedback
+   under the table instead (its own rule), and the grid places it in the same spot. The feedback box keeps its own height,
+   so the table does not move when a message appears. A long clue wraps beside its count ("2 of 10"), not under it. One
+   column on a narrow screen. */
+.acthost #nth.ptx.hunt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ctl ctl" "clue say" "grid grid" "leg leg";column-gap:24px;align-items:start}
+.acthost #nth.ptx.hunt>*{grid-column:1/-1}
+.acthost #nth.ptx.hunt>.ctl{grid-area:ctl}
+.acthost #nth.ptx.hunt>.ptask{grid-area:clue;flex-wrap:nowrap;align-items:baseline}
+.acthost #nth.ptx.hunt>.ptask>.mono{flex:none;white-space:nowrap}
+.acthost #nth.ptx.hunt>#nside,.acthost #nth.ptx.hunt>.say{grid-area:say}
+.acthost #nth.ptx.hunt>.ptgrid{grid-area:grid}
+.acthost #nth.ptx.hunt>.ptleg{grid-area:leg}
+.acthost #nth.ptx.hunt>#nside:empty{display:none}
+.acthost #nth.ptx.hunt>#nside>.say,.acthost #nth.ptx.hunt>.say{margin:0}
+@media (max-width:640px){.acthost #nth.ptx.hunt{grid-template-columns:minmax(0,1fr);grid-template-areas:"ctl" "clue" "say" "grid" "leg"}}
+/* Unit 3's model parts on the card's edge (see kit.css, "A model's part on the model's card edge"): the table explorer
+   and table hunt (table, clue, legend, element panel), the period builder (grid, legend), the group plot's estimate rows,
+   the gap fill, the state finder (presets, key), the prediction card (rows, labels, lead lines), the atom model's
+   button row, and 3.3's halogen grid (its table, 100% wide, is narrowed by the inset, and its tally). */
+.model .sim>.est{margin-left:16px;margin-right:16px}
+.model .sim>.gfw{margin-left:16px;margin-right:16px}
+.model .sim>.pbgrid{margin-left:16px;margin-right:16px}
+.model .sim>.pbleg{margin-left:16px;margin-right:16px}
+.model .sim>.pre{margin-left:16px;margin-right:16px}
+.model .sim>.prow{margin-left:16px;margin-right:16px}
+.model .sim>.lab{margin-left:16px;margin-right:16px}
+.model .sim>.lead{margin-left:16px;margin-right:16px}
+.model .sim>.ptgrid{margin-left:16px;margin-right:16px}
+.model .sim>.ptask{margin-left:16px;margin-right:16px}
+.model .sim>.ptinfo{margin-left:16px;margin-right:16px}
+.model .sim>.ptleg{margin-left:16px;margin-right:16px}
+.model .sim>.rmv{margin-left:16px;margin-right:16px}
+.model .sim>.stkey{margin-left:16px;margin-right:16px}
+.model .sim>.tally{margin-left:16px;margin-right:16px}
+.model .sim.hg>table{margin-left:16px;margin-right:16px;width:calc(100% - 32px)}
+/* 3.1's navigator stacks its brief over the table up to 1500 px (above): from 901 px, where no rule draws a line between
+   them, the brief ends at its last line and the table's card starts 16 px under it (46 px before). Under 901 px the frame
+   draws a line under the brief, and the brief keeps its padding above that line. */
+@media (min-width:901px) and (max-width:1500px){.acthost article.case:has(>.tasks .ptx.hunt)>.ev{padding-bottom:0}}
