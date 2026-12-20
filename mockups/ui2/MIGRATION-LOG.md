@@ -27,6 +27,20 @@ Branch `claude/ui2-migrate-1-8`, started from `claude/tender-archimedes-rzerch` 
 | D24 | Item C. A mask's note names the task where that fits on one line of the readout ("Solve Four baths, task 1 first", "Solve Read the diagram, case 1 first"); otherwise it stays "Solve the mission first" and the name is its tooltip. `convert.py` writes the name from the guard's `closes` and the lesson's missions and stops the build when the missions have no such task. A number task's message that a hold leaves as a bare "Not yet." takes the page's own line for a wrong number with no hint of its own ("Check which quantities to compare, then try again."), which says nothing about the answer. |
 | D25 | A model's own markup that shares a class name with a part of the lesson UI keeps its published look: the lesson UI's class rules are fenced out of every model, except the kit model components the lesson UI restyles on purpose (`convert.py` `MODEL_KEEP`). 6.1 and 6.2's balance bench draws its equation cards as `div.term`, the kit's glossary-term class; the kit's own `.term` rule matches them the same way on the published page, so `.term` stays kept. |
 | D26 | Merging the session branch: a built page in conflict takes either side and is then rebuilt from the merged sources, never merged by hand; a gate file both sides changed keeps both sides' checks; a decision number both sides used keeps this branch's row and gives the session branch's the next free number, with every reference to it following. |
+| D27 | One mechanism keeps the lesson UI's class rules out of models: the build fence (D25). A hand-written `:where(:not(.sim *))` stays on three rules only, where the fence does not reach: `.read .sim` (30 of the models' own 3D views carry the kept class `.sim`), `.back` (Unit 6's case file, the 3D labels) and `.casecard p` with `.casecard p b` (4.5's note and message, in a case card with no `[data-sim]`). The other 18 went; with them 6.1's ten bench terms take the published page's help cursor (D25). |
+| D28 | A step or restart button whose label the text names keeps its words: the label occurs in the model's own strings (every state's instruction and message, read from the model's code, not the first screen alone), its note, or the reading or mission text around it. A one-word label counts after press, click, tap, hit, use, choose, select or pick, or in quotes; a longer label counts wherever it stands as words of a sentence. The gate fails a named button that shows the sign, with a negative test. |
+| D29 | A step-through model with no Play: its forward step is the bar's filled primary with its words ("Next step"), in Play's place: previous (quiet sign), the forward step (filled, words), the counter, restart at the right end. |
+| D30 | Undo and restart are history controls: both at the right end of the bar under the stage, undo first and in words (1.3's factor chain: the bar directly under the stage, above the factor tiles). Superseded in part by D35: a model with no playback gets no bar, so 1.3's undo stays where the model put it, in words, and its restart sits at the right end of that row (D31). |
+| D31 | Restart sits at the right end of its row, in a bar or not, in a model with a stage or without one (a sorter): it goes last in the row that holds the model's other controls, with a mark, and takes the row's free room. |
+| D32 | Setup rows: a one-button row directly under another control row joins it; a wrapping row leaves no action button alone on its last line when the part before it can go down with it (2.3's "Show the average" goes down with "Read a peak"; a column too narrow for the two, 6's case 3 at 1024 x 768, leaves no choice and is not a fault). A row in a slot it shares with another part (one grid cell, the model shows one at a time) stays where it is (2.4's mystery pick over its readouts). |
+| D33 | The height rule: a reading model that fitted the screen under the top bar at 1024 x 768 or 1366 x 657 still fits. A stage beside one column keeps the side-by-side layout, the bar under the stage in the stage's column (`.ui2side`, 4.4); a model past the screen by at most the bar's row and 24 px gives the height back from its stage, its width kept, or its shape kept inside the frame's inset when its drawing cannot take a shorter box (`.ui2cap`); a model with no stage keeps the kit's 10 px steps where 12 px would push it past (`.ui2tight`, 3.1, 7.5). Gate: `heights.js`, with a negative test. Superseded by D37 (the rule), D35 (no side layout and no rows moved without a bar) and D38 (10 px steps, `.ui2tight` gone). |
+| D34 | 4.3's name lab: "New compound" shares one grid cell with the step controls by the model's design (one shows at a time), so the row starts at the setup zone's left edge instead of the button moving. The N2 box over the dashed "nitrogen" slot after "Your turn" is the published page's own and stays. |
+| D35 | A bar under the stage only for playback or step buttons (Play, previous, next) in a model with no step segments: view controls or a restart alone never take a row. With a bar, undo, restart and the view controls join it at its right end; without one they stay where the model put them, a restart at the right end of its row. The bar is a trial at each window size: when it makes the model more than 8 px taller, it comes down there and the controls stay where the model put them. Rows after the stage move above it only in a model with a bar. The side layout (`.ui2side`) is used only with a bar. |
+| D36 | Stepping is one control: the step segments, then previous, Play, next, in that order, held together (`.ui2tri`), so a row too wide for one line wraps the three as one piece (4.5's ice lattice at 1024 x 768). The row goes directly under the stage, 8 px down and as wide as the drawing (`.ui2steps`), when it fits the stage's width on one line and the model grows by 8 px or less; otherwise it stays where the model put it, above the stage. Never a second row for stepping; a bar only for playback without step segments (8.1, 5.2). Step segments with no back, Play or forward (5.1's silicon sphere) are a choice and stay where the model put them. 5.1's jar puzzles keep the published grid, the view row under the other column, listed in the gap gate's `GAPS` with that reason (no bar holds view controls alone). |
+| D37 | The height rule (replaces D33): no reading, activity or case model more than 8 px taller than at bd5da6e (the pages the teacher saw) at 1024 x 768 and 1366 x 657, folds opened, the larger of first show and after one press of Play. Exceptions by name in `heights-exceptions.json`, each with its window size and reason: 4.2's third tile model at 1024 x 768 (at bd5da6e it had two states, and the gate measured the one the cap had latched narrow) and 10.2's heat bench at 1366 x 657 (the house note takes a third line). Gate: `cardh.js`, with a negative test (a passing model made 12 px taller must fail). |
+| D38 | Inside a model the parts keep the kit's 10 px step (the first row's top, the readouts, the message, the note); a note right under a control row sits 8 px under it, as a row under a row (Unit 5's bag scene). The 12 px steps and `.ui2tight` went. A label and its segments may wrap, the segments under the label on one line, rather than the segments wrapping their own buttons beside it (6.5's equation row). |
+| D39 | A model in a fold (an honors box) gets no height cap and no side layout: it is drawn while the fold is shut, at a size it never shows at, and draws again only on screen. Unit 5's jar grid keeps the bar's cell only when it has a bar; Unit 11's picture counts the bar's row with the controls above it when it has one. A bar taken down gives back the room a sticky stage kept for it. |
+| D40 | 4.4's domain model at 1024 x 768, first paint: the faint pill outline around the lower N-H bond and the grey dot labelled 2 are the model's own Count step animation (its second electron domain ring, drawn as it fades in). The same frame shows at bd5da6e, at 517b899 and now; the pictures differ only by the moment of capture. No change. |
 | D6 | Book view with page turn: dropped, as in Units 9 to 11. |
 | D7 | Case file: one page per unit. |
 | D8 | Unit 2: last; stop before it and report the cost per irregular lesson measured on Units 1 and 4. |
@@ -1690,3 +1704,287 @@ one model per unit: `controls-theme-*.png` (9 units; 7.1 and 11.2 follow with th
 **Not verified.** Real tablets, Safari and Firefox. The 48 px size on a touch screen (the CSS has it; no touch device
 was emulated). The gates ran at 1366 x 657 and 1024 x 768; the controls scan also at 768 x 1024; 1180 x 820,
 1920 x 950 and 2560 x 1300 were not measured in this round.
+
+## Controls round at 517b899: the merge, the review of B4 and of b4553f3, the height rule
+
+This section records the pages at `517b899`. The next section, after the parent's review of those pages, changes the
+height rule (D37), the bar (D35), stepping (D36) and the spacing (D38); where the two differ, the next section holds.
+
+**Merge.** `claude/tender-archimedes-rzerch` at `bd5da6e` is merged (`05722c6`; fetched again before this report, still
+`bd5da6e`). Conflicts and how they were settled (D26): the built pages took this branch's copy and were rebuilt from the
+merged sources; `check.js` keeps both sides' checks; the session branch's decision D20 (the class fence) became D25.
+
+**One fence mechanism** (D27). The build fence (`cssscope.mfence`) keeps every lesson-UI class rule out of `[data-sim]`.
+Of the 21 hand-written `:where(:not(.sim *))` in `ui.css`, 18 went; three stay, each where the fence does not reach,
+measured on the 65 pages by what each rule would hit without its guard: `.read .sim` (30 of the models' own 3D views
+carry the kept class `.sim`), `.back` (2: Unit 6's case file, the 3D labels) and `.casecard p`, `.casecard p b` (2 and 2:
+4.5's note and message in a case card with no `[data-sim]`). Every other removed guard hits nothing, except `.term`:
+10 of 6.1's bench cards, where the published page shows the help cursor that the preview's guard had taken away (D25).
+`ui.css` now differs from `309fb38` only in those three rules and item A's `.casecard>:has(+details.how)`.
+
+**Fixes from the pictures after B4.** 7.1's gas box: the stage is the drawing the view controls came from when it is not
+the largest. 11.2's "Step" label: a group left with only its label is hidden with it. 6.1's bench: the restart's line icon
+keeps its line inside an activity (`kit.css`). 10.1's blocks: the kit pulls two icon buttons together by 10 px, which in
+the bar put the restart 2 px over Play and off the bar's right end; in the bar each part keeps the 8 px gap and the end
+group its place (`kit.css`). The gate has a rule and a fault for each.
+
+**Review of b4553f3.**
+
+1. *Buttons the text names keep their words* (D28). The adapter and the gate each read the model's own strings from
+   its code (every state's instruction and message, comments left out, a button's own markup left out, one model's
+   code only), its note, and the reading or mission text around it. Buttons kept as words because of it: 2, in 4
+   views: 1.2's separator "Start again" ("Choose Start again to try another order", one of its messages; in the
+   reading, the activity and its worked view) and 8.6's flask "Start again" (the reading: "Start again and step
+   through"). Gate: "shows the sign, not its word, which the text names", with a fault.
+2. *Step-through models without Play* (D29): "Next step" is the filled primary in words, in Play's place, in 10 models
+   (11 reading views; 5.5's empirical finder shows twice): 11.2 decay series, 5.3 conversion map, 5.4 crucible, 5.5 empirical finder (two), 6.4 gallon scale and stoichiometry
+   map, 6.5 limiting-reagent bars, 6.6 yield lab, 8.6 flask. The 4.x step models and 5.2 have Play and keep the sign.
+3. *1.3's factor chain* (D30): undo and restart in a bar directly under the stage, above the factor tiles, at its right
+   end; undo in words. 6.5's balloons has its own undo ("Undo the last batch"); the gate's history rule passes on it.
+4. *Restart at the right end of its row* (D31), in a bar or not, now also in models with no drawing (the sorters of 3.1,
+   3.4, 5.5, 6.2, 6.3, 6.4).
+
+**Review of 10:58.**
+
+1. *The height rule* (D33). Measured by `heights.js` on every reading model (270 at each size; the item A pages before,
+   these pages after), at first show and after one press of Play, against the screen under the top bar (712 px at
+   1024 x 768, 601 px at 1366 x 657). The rule: a model that fitted that screen before must still fit; a model that grows by more than 24 px is listed. When a model
+   is taller than the screen by no more than its bar plus 24 px, its drawing is capped to fit (by height first, else in
+   proportion, never below 100 px, never more than 40 % smaller; a cap that pushes the drawing out of its frame is undone).
+   A model with no drawing first takes a 10 px rhythm instead of 12 px when that is all it lacks (`.ui2tight`).
+   Result: **0 models stop fitting** at either size. Models that fit: 181 before, 207 after at 1024 x 768; 121 before,
+   144 after at 1366 x 657.
+
+   | Family (1024 x 768) | Models | Fit before | Fit after | No longer fit | Grow > 24 px | Shrink > 24 px | Largest growth |
+   |---|---|---|---|---|---|---|---|
+   | choices and actions | 129 | 97 | 102 | 0 | 0 | 3 | +21 (9.1 protonPass) |
+   | 3D view | 44 | 20 | 33 | 0 | 2 | 24 | +54 (5.5 formulaFamily) |
+   | playback | 35 | 20 | 21 | 0 | 23 | 0 | +63 (10.1 u10Blocks, second) |
+   | step-through | 22 | 15 | 19 | 0 | 1 | 3 | +58 (6.5 balloons) |
+   | view controls | 19 | 8 | 11 | 0 | 6 | 0 | +56 (4.1 molView) |
+   | actions only | 17 | 17 | 17 | 0 | 0 | 0 | +4 (1.4 tareBalance) |
+   | no family (6.2 balIn) | 4 | 4 | 4 | 0 | 0 | 0 | 0 |
+
+   | Family (1366 x 657) | Models | Fit before | Fit after | No longer fit | Grow > 24 px | Shrink > 24 px | Largest growth |
+   |---|---|---|---|---|---|---|---|
+   | choices and actions | 129 | 58 | 68 | 0 | 1 | 0 | +33 (10.2 u10Bench) |
+   | 3D view | 44 | 13 | 24 | 0 | 2 | 23 | +54 (5.5 formulaFamily) |
+   | playback | 35 | 12 | 13 | 0 | 24 | 0 | +63 (10.1 u10Blocks) |
+   | step-through | 22 | 15 | 16 | 0 | 1 | 1 | +58 (6.5 balloons) |
+   | view controls | 19 | 3 | 3 | 0 | 10 | 0 | +56 (4.1 molView) |
+   | actions only | 17 | 16 | 16 | 0 | 0 | 0 | +4 (1.4 tareBalance) |
+   | no family (6.2 balIn) | 4 | 4 | 4 | 0 | 0 | 0 | 0 |
+
+   Growing by more than 24 px: 32 models at 1024 x 768 (15 fit before and still fit; 17 did not fit before either),
+   38 at 1366 x 657 (7 fit and still fit; 31 did not fit before). The growth is the bar (about 56 px) on a model that
+   had its controls beside or inside the drawing. At 1024 x 768: 6.5 balloons +58, 4.1 bondExplorer +58,
+   4.5 deformation +58, 8.1 dissolveCompare +56, 4.4 domainModel +53, 5.5 formulaFamily +54, 4.2 ionTiles +54,
+   4.1 ionTransfer +56, 4.3 lewisBuilder +56, molView in 4.1 to 4.4 +56, 4.5 phaseModel +56, 1.5 twoCans +42,
+   10.1 u10Blocks +32 and +63, 10.3 u10Cup +32, 10.4 u10Curve +63. At 1366 x 657 the same, and also 4.1 metalSea +58,
+   molView in 5.2, 6.1, 6.4 and 6.6 +54, 10.2 u10Bench +33, 4.2 ionTiles +40.
+
+   The cited 4.5 figure ("about 690 to 930 px" at 1024 x 768) is not reproduced by this per-model measure: at
+   1024 x 768, 4.5's phaseModel goes from 842 to 898 px (it did not fit before), deformation 618 to 676 (fits),
+   conductivity 840 to 845, the boiling plots 737 to 743. The 690 to 930 reading is probably a section or a different
+   state of the model; the gate measures each reading model at first show and after one press of Play. 4.4's
+   domainModel, the case that needed a new layout (bar beside the drawing, in the drawing's column, `.ui2side`):
+   600 to 600 px at 1366 x 657, 640 to 642 at 1024 x 768.
+2. *2.3's mass spectrum at 1366 x 657*: "Show the average" no longer wraps alone; it goes down with "Read a peak" (line
+   one: the element; line two: Read a peak, Show the average). Rule (D32): a wrapping row leaves no action button alone
+   on its last line when the part before it can go down with it; a one-button row under another control row joins it.
+   Gate: two rules, two faults.
+3. *The bar's left edge equals the stage's left edge*: the gate's `edge` rule, on every model with a bar. `check.js` checks it at 1366 x 657 and 1024 x 768 (130 runs, 0 failed) and at 768 x 1024 (65 runs, 0 failed), 2434 model views at each size; within 2 px. The fault "bar off the left edge" is caught.
+4. *4.3's name lab after "Your turn"* (D34): the published page shows the same N2 box over the dashed "nitrogen" slot
+   (pictured with the book turned to the page), so it stays. "New compound" shares one grid cell with the step
+   controls by the model's design; the row now starts at the setup zone's left edge (`units/4/unit.css`).
+5. *Merge*: above.
+
+**Found on the way, fixed.** 2.4's flame test: the layout lifted the mystery pick out of the slot it shares with the
+readouts (one grid cell), which showed it before the mystery salt was chosen and made the model 65 px taller; a row in a
+shared cell now stays (D32), and the gate allows it. 4.4: the cap's write to the picture's style woke a shape the model
+had drawn while hidden (narrow, under 480 px), which the kit's width cap by the screen height then held; `app.js` now
+counts a style write as the model's change of shape only when the shape changed. 1.1 and 1.3: a figure from edge to
+edge that keeps its shape under the cap comes inside the frame's 16 px inset, never part way.
+
+**Gates, final round** (every unit and the hub rebuilt; rebuild round 2 of this fix set). All 11 units build; audit 0 MISSING in each; every page loads in the three frame modes; the leak gate 0
+failures in each unit; the rebuild's output is the committed pages (`git status` shows nothing else). `check.js`: 130
+runs (65 pages at 1366 x 657 and 1024 x 768), 0 failed, 2434 model views at each size; at 768 x 1024, 65 runs, 0 failed.
+`inview.js`: 130 runs, 0 failed. `compare.js`: 65 lesson and case files, 0 differences. `guards-test.js`: 7 units with
+guards, 0 failed. Leaks: 11 units, 0 failures. Rebuild rounds in this fix set: 2 (`adc6bd2`, then this commit's
+pages), both green. The session branch was fetched again before this report: still `bd5da6e`, already merged.
+
+**Negative tests.** Controls gate (`CTLNEG=1`), 21 faults: all 21 caught, run on 4.5, 5.2, 6.6 and 8.1 at 1366 x 657 (18 of 18, 19 of 19, 20 of 20 and 19 of 19 that apply on each page), 0 missed. Height gate (`HNEG=1`): 94 negative tests (52 at 1024 x 768, 42 at 1366 x 657; one per page where a model fits), each a block that makes the model taller than the screen, all 94 caught.
+
+**Keyboard order.** `kbscan` over 343 views counts pairs of controls that Tab reaches out of reading order. Item A pages: 11 views
+with any, B4: 10, these pages: 10. This round changes one count only: 1.1's safety scene, 6 pairs to 5. 4.3's draw
+activity went from 4 to 0 in B4. The 10 left are inside the models' own drawings, where the order follows the drawing:
+1.1 safety scene, 2.5 Lewis builder (reading and activity), 3.1 periodic table and table hunt (two readings, the
+activity), 3.3 halogen grid, 4.3 Lewis builder (three readings).
+
+**Pictures** (`review/polish/`, before | after; the held B4 ones and this round's): 
+- `controls-fix-6-5-lrbars-next-step.png`: 6.5's limiting-reagent bars, "Next step" as the primary in Play's place.
+- `controls-fix-1-3-factorchain-history.png`: 1.3's factor chain, undo and restart at the right end of the bar under
+  the stage, above the tiles.
+- `controls-fix-2-3-massspec-setup-row.png`: 2.3's mass spectrum at 1366 x 657, "Read a peak" and "Show the average"
+  on one line.
+- `controls-fix-4-3-namelab-your-turn.png`: 4.3's name lab after "Your turn"; "New compound" at the setup zone's left
+  edge; the N2 box over "nitrogen" as on the published page.
+- `controls-fix-6-2-typesorter-restart.png`: a sorter with no drawing, restart at the right end of its row.
+- `controls-height-4-4-domainmodel-side.png`: 4.4's domain model, bar beside the drawing (`.ui2side`).
+- `controls-height-10-1-u10blocks-cap.png`: 10.1's blocks at 1024 x 768, drawing capped so the model fits.
+- `controls-height-2-4-flametest-slot.png`: 2.4's flame test at 1024 x 768 after "Mystery salt"; the mystery row stays
+  in its slot under the stage.
+- Held from B4: `controls-family-3d-view-7-1-kmtbox.png`, `controls-family-view-controls-6-1-bench-activity.png`,
+  `controls-theme-7-1-kmtbox.png`, `controls-theme-11-2-decayseries.png`, `controls-fix-11-2-decayseries-label.png`.
+
+**Not verified.** Real tablets, Safari and Firefox. The 48 px size on a touch screen (the CSS has it; no touch device
+was emulated). 1180 x 820, 1920 x 950 and 2560 x 1300 were not measured. The height rule covers reading models; models
+in activities and cases sit under their task text and were not measured against the screen. The family scan of the
+controls gate (B4's table) was not run again; `check.js` runs the same gate on every model at both sizes. A model with
+no drawing (4.3's name lab is HTML) gets no bar, and the gate's bar rules skip it.
+
+## Controls round: the review of 517b899 (heights against bd5da6e, bars, stepping)
+
+**What the review asked.** (a) No reading, activity or case model more than 8 px taller than at `bd5da6e` (the pages the
+teacher saw) at 1024 x 768 and 1366 x 657, folds opened; exceptions only by name, with the reason; a gate with a negative
+test; totals before and after. (b) No row spent on a bar that holds only view controls or only a restart; a bar under the
+stage only with playback or step buttons. (c) Stepping is one control: the step segments, then previous, Play, next, in
+one row, directly under the stage when that row fits the stage's width on one line, else above as at `bd5da6e`; never two
+rows; a separate bar only for playback without step segments (8.1, 5.2). (d) Named buttons: none left. (e) 4.4's domain
+model at first paint. (f) 4.5's deformation, +58: the bar.
+
+**The height gate** (`cardh.js`, D37). The parent's measure, extended: the Read tab, each reading part opened from the
+rail (a fold that holds a model opened too), each activity and each case of each mission; the height of each model's
+`.card.model` (else its own box) once it has drawn on screen and again after one press of its Play, the larger counting;
+against the same measure of the `bd5da6e` pages. It reproduces the parent's figures on `517b899` (4.4's domain model 688
+to 742 px, 4.5's deformation 694 to 752 px at 1024 x 768). More than 8 px taller fails unless `heights-exceptions.json`
+names the model, its page, window size and reason. Its negative test (`HControls gate (`CTLNEG=1`), 26 faults: all caught, 0 missed: 4.5 at 1366 x 657 (22 of 22) and at
+1024 x 768 (22 of 22, both step row faults among them), 5.2 (20 of 20), 6.6 (21 of 21), 7.1 (19 of 19), 8.1 (21 of 21),
+the faults whose part a page lacks reported as not applicable. A run on 4.2 at 1024 x 768 could not start: the test
+starts from a model with a bar and 4.2 has none, which the harness reports as a miss; 4.5 at 1024 x 768 took its place.
+Height gate (`HNEG=1`): 115 negative tests (57 at 1024 x 768, 58 at 1366 x 657, one per page where a model passes),
+each a model made 12 px taller, all caught.=1`): on every page, the first model that
+passes is made 12 px taller and must fail.
+
+**Where the height came from, and the fix for each.**
+
+1. *The bar* (44 px and 8) on models whose controls sat above, beside or inside the drawing: the parent's list (molView in
+   ten views, the 4.x step models, formulaFamily, balloons, the Unit 10 models, twoCans, dissolveCompare), +54 to +63.
+   Now (D35) a bar holds playback or step buttons only, in a model with no step segments, and it is a trial at each window
+   size: when it makes the model more than 8 px taller, it comes down and the controls stay where the model put them.
+   View controls and a restart alone never get a row; rows move above the stage only with a bar.
+2. *Stepping* (D36): the 4.x models keep stepping in their own row, back, Play and forward right after the segments,
+   held together. The row goes under the stage, 8 px down and as wide as the drawing, where it fits on one line:
+   at 1024 x 768, 14 reading models (4.1's ion transfer x2 and metal sea, 4.2's ion tiles x5, 4.3's Lewis builder x3, 4.5's phase model x2 and deformation); at 1366 x 657, 10 (4.1's metal sea, 4.2's ion tiles x5, 4.3's Lewis builder x3, 4.5's deformation). It stays above where it does not: 4.4's domain model x5 and 4.5's ice lattice at both sizes, 4.3's name lab (no drawing), and at 1366 x 657 also 4.1's ion transfer x2 and 4.5's phase model x2, whose stage is narrower there.
+3. *The 12 px steps* (up to +10 on a model with many parts: 1.1's aquarium bench +9, 1.2's sea bench +10): the kit's
+   10 px again (D38); a note right under a control row sits 8 px under it (Unit 5's bag scene, +10 before).
+4. *Models in folds* (4.4's last domain model, 4.5's last boiling plot, 9.3's dilution ladder) were capped while unseen
+   at a size they never show at: no cap and no side layout in a fold (D39).
+5. *Found by the gate*: 6.5's equation row (its label beside the segments made them wrap, +17; D38), 5.1's jar grid (a
+   cell kept for a bar that no longer exists, +9; D39), 11.2's decay series (its picture took the room the step row left,
+   +21; D39), a bar taken down that left its room under a sticky stage (D39).
+
+**Totals** (every model of the 65 pages; `cardh.js` against `bd5da6e`):
+
+| Window | Models | Sum at bd5da6e | Sum now | Net | More than 8 px taller | Named exceptions | Taller by 1 to 8 px | Same | Shorter |
+|---|---|---|---|---|---|---|---|---|---|
+| 1024 x 768 | 347 | 235,851 px | 231,205 px | -4,646 px | 0 | 1 | 18 | 60 | 268 |
+| 1366 x 657 | 347 | 225,600 px | 220,795 px | -4,805 px | 0 | 1 | 20 | 57 | 269 |
+
+By kind at 1024 x 768: 270 reading models, net -3,239 px; 30 activity models, -212 px; 47 case models, -1,195 px. At
+1366 x 657: -2,682, -256 and -1,867 px. The largest growths left, besides the two exceptions: Unit 5's bag scene +8 (both
+sizes), 10.3's dissolving cup +7, several Unit 10 models +5 (their house note). The largest shrinks are Unit 4's case
+models (up to -196 px: at bd5da6e the step segments stood in a narrow column beside the drawing; the picture of case 3
+is checked complete).
+
+The parent counted 48 models more than 8 px taller at 1024 x 768 and 55 at 1366 x 657 on `517b899`. Now: 0 at either size, besides the two named exceptions.
+Named exceptions (D37), two, each at one window size:
+- 4.2's third tile model (`read r3 ionTiles`) at 1024 x 768, 497 to 605 px: at `bd5da6e` the height cap squeezed its
+  picture under 480 px, the model switched to its narrow layout (picture beside the controls) and stayed there. Now it
+  shows its wide layout, like the same model in parts 2, 5, 6, 8 and 10 of the page (576 to 652 px then and now), and
+  fits the screen under the top bar.
+- 10.2's heat bench (`read r3 u10Bench`) at 1366 x 657, 706 to 732 px: the source note takes the house note (14.5 px,
+  the left rule and the fill), as the review of B4 asked; its long text goes from two lines to three (+28). At 1024 x 768
+  it passes (+6).
+
+**(b) Bars** (reading models, 270 at each size, all reading parts shown at once): 35 bars at each size, every one with playback or step buttons (0 with view controls or a restart alone): Unit 6 and
+8's reaction and beaker animations, Unit 7's gas boxes, the step-through models with "Next step" (5.3, 5.4, 6.4, 6.5,
+6.6, 8.6), 4.5's conductivity, 5.1's mole scale, 5.2's amu to gram. 7 models with playback keep it in place because the
+bar would make them more than 8 px taller (4.1's bond explorer x2, 8.1's dissolve compare, 10.1's blocks x2, 10.3's cup,
+10.4's curve). 5.5's empirical finder has no drawing, so no bar. 202 models have no playback.
+
+**(c) Stepping.** One row, one order (step segments, then previous, Play, next), held together (`.ui2tri`). Under the stage
+(`.ui2steps`, 8 px down, the drawing's width) at 1024 x 768, 14 reading models (4.1's ion transfer x2 and metal sea, 4.2's ion tiles x5, 4.3's Lewis builder x3, 4.5's phase model x2 and deformation); at 1366 x 657, 10 (4.1's metal sea, 4.2's ion tiles x5, 4.3's Lewis builder x3, 4.5's deformation). Above the stage, where the row does not fit the stage's width
+on one line: 4.4's domain model x5 and 4.5's ice lattice at both sizes, 4.3's name lab (no drawing), and at 1366 x 657 also 4.1's ion transfer x2 and 4.5's phase model x2, whose stage is narrower there. 4.5's ice lattice at 1024 x 768: its row is 3 px too wide for one line; previous, Play and
+next now wrap as one piece under the segments (at bd5da6e Play stood alone on the second line). Gate: `stepone` (the
+three right after the segments, in order, on one line), `stepsfit` (a row that fits is under the stage unless the trial
+kept it above), `steps8` and `stepsedge` (8 px under the stage, at its left edge), with two new faults. Step segments
+with no previous, Play or next (5.1's silicon sphere; 8.6's "Step 2 takes" volume choice) are a choice and stay where
+the model put them
+
+**(d) Named buttons**: 0 left (the gate's rule and its fault are unchanged).
+
+**(e) 4.4's domain model at first paint** (D40): the faint pill outline around the lower N-H bond and the grey dot
+labelled 2 are the model's own Count step animation, its second electron-domain ring fading in. `bd5da6e`, `517b899` and
+these pages all show it at 1024 x 768; the pictures differ only by the moment of capture
+(`review/polish/controls-4-4-domainmodel-count-ring.png`: bd5da6e | 517b899 | now).
+
+**(f) 4.5's deformation**: no bar now (step segments); 694 to 690 px at 1024 x 768 (its step row under the stage), 703 to 677 px at 1366 x 657.
+
+**Gates** (round 4: every unit and the hub rebuilt). All 11 units build; audit 0 MISSING in each; every page loads in the
+three frame modes; the leak gate 0 failures in each unit; after the rebuild, `git status` shows this round's source
+changes and the rebuilt pages, all in this commit. `check.js`: 130 runs (65 pages at 1366 x 657 and 1024 x 768), 0
+failed, 2434 model views at each size; at 768 x 1024, 65 runs, 0 failed. `inview.js`: 130 runs, 0 failed. `compare.js`:
+65 lesson and case files, 0 differences. `guards-test.js`: 7 units with guards, 0 failed. Height gate (`cardh.js`): 130
+runs, 0 failed, 347 models at each size. The session branch was fetched again before the round: still `bd5da6e`,
+already merged.
+
+**Negative tests.** Controls gate (`CTLNEG=1`), 26 faults: all caught, 0 missed: 4.5 at 1366 x 657 (22 of 22) and at
+1024 x 768 (22 of 22, both step row faults among them), 5.2 (20 of 20), 6.6 (21 of 21), 7.1 (19 of 19), 8.1 (21 of 21),
+the faults whose part a page lacks reported as not applicable. A run on 4.2 at 1024 x 768 could not start: the test
+starts from a model with a bar and 4.2 has none, which the harness reports as a miss; 4.5 at 1024 x 768 took its place.
+Height gate (`HNEG=1`): 115 negative tests (57 at 1024 x 768, 58 at 1366 x 657, one per page where a model passes),
+each a model made 12 px taller, all caught.
+
+**Keyboard order.** `kbscan` over 343 views: 11 views with a pair of controls that Tab reaches out of reading order (`517b899`: 10).
+The new one is 4.3's draw activity, 4 pairs: its "Clear" row comes after the drawing in the page, and the model's own CSS
+shows it above. At `517b899` the row was moved above the stage, which fixed the order; rows now move only in a model with
+a bar (D35), so it is back to its count at `bd5da6e` (4). Open: moving a row above the stage when that costs no height
+would fix it again; not done here, as it would take a fifth rebuild round. The other 10 are inside the models' own
+drawings, as before.
+
+**Rounds** (the cost guard: four full rebuild rounds per item): round 1 `adc6bd2`, green; round 2 `517b899`, green; round 3
+stopped during Unit 1's build at the reviewer's request, before any gate ran; round 4, these pages: green, every gate below. Before round 4
+the changed sources were tried on scratch pages (check.js on all 65 pages at both sizes; `cardh.js` on Units 4, 10 and
+11 and on the models that failed), which found and fixed 5.1's silicon sphere and 8.6's volume choice (step segments
+with no stepping buttons, a choice, D36) and 5.1's jar grid (D36).
+
+**Pictures** (`review/polish/`, before | after: `bd5da6e` | now): 
+- `controls-steps-4-2-iontiles-under-stage.png` (1024 x 768): the step row under the stage, segments then previous,
+  Play, next.
+- `controls-steps-4-5-deformation-under-stage.png` (1366 x 657).
+- `controls-steps-4-5-icelattice-one-piece.png` (1024 x 768): too wide for one line; previous, Play and next wrap
+  together.
+- `controls-steps-4-4-domainmodel-above.png` (1366 x 657): wider than the stage, the row stays above it.
+- `controls-height-4-2-iontiles-exception.png` (1024 x 768): `bd5da6e` as the part opens (609 px, its wide state) and
+  now (605 px); the gate's 497 px is `bd5da6e`'s other, latched narrow state.
+- `controls-height-10-2-u10bench-note.png` (1366 x 657): the house note on three lines.
+- `controls-height-10-1-u10blocks-in-place.png` (1024 x 768): the bar's trial failed; playback where the model put it.
+- `controls-bars-4-1-molview-view-row.png` (1366 x 657): view controls in the model's own row, no bar.
+- `controls-bars-8-1-saltdissolve-playback.png` (1366 x 657): playback without step segments, in a bar.
+- `controls-family-3d-view-7-1-kmtbox.png` (1366 x 657): the gas box's bar, playback and view controls.
+- `controls-fix-6-5-lrbars-next-step.png` (1024 x 768): the equation's label over its segments; "Next step" in the bar.
+- `controls-fix-11-2-decayseries-picture.png` (1366 x 657): the picture keeps room for the bar on screen.
+- `controls-fix-1-3-factorchain-history.png` (1366 x 657): no playback, no bar; undo where the model put it, restart at
+  the right end of its row.
+- `controls-fix-5-1-jars-published-grid.png` (1366 x 657): the jar puzzle in the published grid.
+- `controls-height-2-4-flametest-slot.png` (1024 x 768, after "Mystery salt").
+- `controls-4-4-domainmodel-count-ring.png`: `bd5da6e` | `517b899` | now.
+Removed, their layouts gone: `controls-height-4-4-domainmodel-side.png`, `controls-height-10-1-u10blocks-cap.png`,
+`controls-family-view-controls-6-1-bench-activity.png`. Held from `517b899` (taken before this round): 2.3's setup row,
+4.3's name lab, 6.2's sorter, 11.2's label and theme, 7.1's theme.
+
+**Not verified.** Real tablets, Safari and Firefox. The 48 px size on a touch screen (the CSS has it; no touch device was
+emulated). 1180 x 820, 1920 x 950 and 2560 x 1300 were not measured; the height gate runs at 1024 x 768 and 1366 x 657,
+`check.js` also at 768 x 1024. The bar's trial and the step row's trial decide by window size, so a window resized
+between sizes is laid out again on resize, measured only at the gate's sizes.

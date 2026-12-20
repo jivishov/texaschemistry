@@ -23,6 +23,11 @@
 /* energyKg draws its tick labels a fixed 22 px above its bottom edge and scales its text with width / 620: wider than
    620 px its axis title runs into them, so it stops there (title 10.5 px) */
 .read .model [data-sim=energyKg].u11sim>.cv{max-width:min(calc(100% - 32px),620px,max(490px,calc((100vh - var(--bar) - 24px - var(--above,200px))*var(--ar,2))))}
+/* a picture with the bar under it (its step buttons, adapter.js) stays on screen with the bar too: the bar's row (44 px
+   and 8) counts with the controls above it, as when the step row stood above the picture (decaySeries at 1366 x 657 was
+   21 px taller without it; the review of 517b899) */
+.read .model [data-sim].u11sim:has(>.ctl.ui2bar)>.cv{max-width:min(calc(100% - 32px),max(490px,calc((100vh - var(--bar) - 76px - var(--above,200px))*var(--ar,2))))}
+.read .model [data-sim=energyKg].u11sim:has(>.ctl.ui2bar)>.cv{max-width:min(calc(100% - 32px),620px,max(490px,calc((100vh - var(--bar) - 76px - var(--above,200px))*var(--ar,2))))}
 /* a picture that starts out tall also stands under its controls, so it gets the width to switch to its wide drawing;
    beside the controls it would stay narrow and tall */
 @container (min-width:680px){

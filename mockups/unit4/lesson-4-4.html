@@ -671,6 +671,8 @@ button.btn.icstep,.sim button.btn.icstep{display:inline-flex;align-items:center;
 .btn.icstep svg.ic{width:20px;height:20px;flex:none}
 .btn.icstep svg.icf{fill:currentColor;stroke:none}
 .sim .ctl>.btn.icb+.btn.icb{margin-left:-10px}
+/* back, Play and forward after a model's step segments, held together so a row too wide for one line wraps them as one piece (adapter.js) */
+.sim .ui2tri{display:flex;flex-wrap:nowrap;align-items:center;gap:inherit}
 .sim .grp>.btn.icb+.btn.icb{margin-left:-2px}
 .sim select{appearance:none;-webkit-appearance:none;min-height:44px;max-width:100%;padding:0 38px 0 14px;border:1px solid var(--line2);border-radius:12px;color:var(--ink);font:600 15px var(--display);
   background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f605b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px}
@@ -865,28 +867,29 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
    the bar, the message 12 px under them, then the source note */
 .ui2b .ctl,.ui2b.ctl{gap:8px 12px}
 /* a label and its one control stay on one line; a group of a label and several buttons may wrap after its first button
-   (10.3's six errors), and a list in a group gives up width before it runs past the card (9.3's solutions) */
+   (10.3's six errors), and a list in a group gives up width before it runs past the card (9.3's solutions). A label and
+   its segments may wrap: the segments go under the label on one line rather than wrap their own buttons beside it, which
+   made 6.5's equation row 17 px taller at 1024 x 768 (the review of 517b899) */
 .ui2b .grp{gap:8px}
-.ui2b .grp:not(:has(>:nth-child(3))){flex-wrap:nowrap}
+.ui2b .grp:not(:has(>:nth-child(3))):not(:has(>.seg)){flex-wrap:nowrap}
 .ui2b .grp>.seg{min-width:0}
 .ui2b .grp>select{min-width:0;flex:0 1 auto}
-/* the first setup row 12 px under the card's prompt, in a reading card; in a case or an activity the text above the
-   model makes the space (as for the case models above) */
-.model .sim.ui2b>.ctl:first-child{padding-top:12px}
+/* the model's parts 10 px apart, the kit's own step (the review of 517b899: 12 px made a model with many parts up to 10 px
+   taller than the teacher saw it): the first setup row 10 px under the card's prompt, in a reading card; in a case or an
+   activity the text above the model makes the space (as for the case models above) */
+.model .sim.ui2b>.ctl:first-child{padding-top:10px}
 .sim.ui2b .ctl+.ctl:not(.ui2bar){padding-top:8px}
-.sim.ui2b .ros{padding-top:12px}
-.sim.ui2b .say{margin-top:12px}
-/* the height rule where no stage can give the height back: a model that fitted the screen with the kit's 10 px and does
-   not with the 12 px steps keeps 10 px (the adapter sets .ui2tight) */
-.model .sim.ui2b.ui2tight>.ctl:first-child{padding-top:10px}
-.sim.ui2b.ui2tight .ros{padding-top:10px}
-.sim.ui2b.ui2tight .say{margin-top:10px}
+.sim.ui2b .ros{padding-top:10px}
+.sim.ui2b .say{margin-top:10px}
 /* a model's source note and caption take the house note, in a reading card, an activity or a case alike: the note's
    font and size, its left rule, the sunk fill the lesson's notes have. The look repeats the class to outrank a unit's own
    note rule (Unit 10's, .u10sim .simnote:not([role=status]), muted 13.5 px with no rule); the space above it does not,
    so a unit's own placement (5.1's jar grid, a 3D scene's caption) keeps its space */
-.ui2b.ui2b :is(.simnote,.a3cap){margin-top:12px}
-/* the message and the note under it: 12 px, the note's margin alone (an activity's own space under its message goes) */
+.ui2b.ui2b :is(.simnote,.a3cap){margin-top:10px}
+/* a note right under a control row (past a 3D scene's hidden note): 8 px, as a row under a row (Unit 5's bag scene sat its
+   note on its view row) */
+.ui2b.ui2b :is(.ctl+.simnote,.ctl+.a3cap,.ctl+.v3note[hidden]+.simnote){margin-top:8px}
+/* the message and the note under it: 10 px, the note's margin alone (an activity's own space under its message goes) */
 .ui2b.ui2b .say:has(+:is(.simnote,.a3cap)){margin-bottom:0}
 .ui2b.ui2b.ui2b.ui2b :is(.simnote,.a3cap){padding:2px 0 2px 12px;border-left:3px solid var(--line2);border-radius:10px;background:var(--sunk);font:500 14.5px/1.5 var(--display);color:var(--ink)}
 /* a tall picture with its transport bar under it: the picture leaves room for the bar on screen */
@@ -2383,11 +2386,13 @@ U2.groupPlot=function(root,opts={}){const o=opt(root,opts);root.classList.add('s
      row gave, the stage held at the width it had: the kit's width cap by its box would narrow it in the grid's column;
      a taller side column lengthens the bar's row, not the stage). The bar follows the side column in the
      page, so Tab goes from the stage to the side column to the bar, as they show. Undone before each new placing, so
-     the row is measured as the model made it */
+     the row is measured as the model made it. Not in a fold (an honors box), for the reason the cap gives (below) */
   const SIDE=['display','gridTemplateColumns','gridTemplateRows','columnGap','rowGap','alignItems','gridColumn','gridRow','width','maxWidth','alignSelf'];
+  /* a bar taken down gives back the room a sticky stage kept for it */
+  const unst=s=>{if(s&&s._ui2st){s.style.marginBottom='';s._ui2st=0}};
   const unside=bar=>{const k=bar._ui2side;if(!k)return;bar._ui2side=null;k.p.classList.remove('ui2side');
     [[k.p,k.ps],[k.h,k.hs],[k.o,k.os]].forEach(([e,v])=>SIDE.forEach((n,i)=>{e.style[n]=v[i]}))};
-  const side=(p,h,bar,need)=>{const c=getComputedStyle(p);if(!c.display.includes('flex')||!c.flexDirection.startsWith('row')||c.flexWrap!=='nowrap')return false;
+  const side=(p,h,bar,need)=>{const c=getComputedStyle(p);if(p.closest('details')||!c.display.includes('flex')||!c.flexDirection.startsWith('row')||c.flexWrap!=='nowrap')return false;
     bar.remove();const k=[...p.children].filter(flow),o=k[1],a=R(h),b=o&&R(o);
     if(k.length!==2||k[0]!==h||b.left<a.right-1||a.width<need-1||Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)<20){h.after(bar);return false}
     const save=e=>SIDE.map(n=>e.style[n]);bar._ui2side={p,h,o,ps:save(p),hs:save(h),os:save(o)};
@@ -2428,19 +2433,17 @@ U2.groupPlot=function(root,opts={}){const o=opt(root,opts);root.classList.add('s
      box (a picture with its own shape) makes the stage keep its shape instead, narrower and centred. A model that answers
      the cap by changing its own layout (it gives the stage another shape, or other classes) loses that cap at this window size,
      its stage held at the width it had. Measured again at each pass from the stage's own size. A tall picture beside its
-     controls has its own cap (kit.css). */
+     controls has its own cap (kit.css). A model in a fold (an honors box) gets no cap: it is drawn while the fold is shut, at
+     a size it never shows at, and draws again only once it is on screen, so a size measured before that does not hold
+     (4.4's last domain model, capped and then held at its unseen width, grew by 92 px when opened). */
   const roomH=()=>innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar'))||0);
-  /* and where a stage cannot give it: a model that the 12 px rhythm alone puts past the screen (by at most its three 2 px
-     steps over the kit's 10 px) and that fits with 10 px keeps 10 px (.ui2tight, kit.css) */
-  const tight=root=>{root.classList.remove('ui2tight');const room=roomH(),over=R(root).height-room;if(over<=0||over>6)return;
-    root.classList.add('ui2tight');if(R(root).height>room)root.classList.remove('ui2tight')};
   const sig=s=>s.style.aspectRatio+'|'+[...s.classList].filter(c=>!/^ui2/.test(c)).join(' ');
   const uncap=s=>{const c=s._ui2cap,st=s.style;if(!c)return null;[st.width,st.height,st.marginLeft,st.marginRight]=c.saved;s._ui2cap=null;s.classList.remove('ui2cap');return c};
   const cap=(root,s,bar)=>{const st=s.style,key=innerWidth+'x'+innerHeight,moved=s._ui2cap&&s._ui2cap.key===key&&s._ui2cap.sig!==sig(s),c=uncap(s);
     if(c&&moved){if(!s._ui2no||s._ui2no.key!==key)s._ui2no={key,m:{}};s._ui2no.m[c.mode]=1;
       if(R(s).width<c.w0-2&&!s._ui2pin){s._ui2pin={key,old:st.width};st.width=Math.round(c.w0)+'px'}}
     if(s._ui2pin&&s._ui2pin.key!==key){st.width=s._ui2pin.old;s._ui2pin=null}
-    if(s._ui2st)return;const room=roomH(),over=Math.ceil(R(root).height-room),q=R(s);
+    if(s._ui2st||s.closest('details'))return;const room=roomH(),over=Math.ceil(R(root).height-room),q=R(s);
     const most=(bar&&bar.isConnected&&R(bar).height?R(bar).height+8:0)+24;if(over<=0||over>most||q.height<100||q.height-over<.6*q.height)return;
     /* a drawing from edge to edge of the model that keeps its shape comes inside the frame's 16 px inset, as the model's
        other parts are, never part way */
@@ -2484,6 +2487,27 @@ U2.groupPlot=function(root,opts={}){const o=opt(root,opts);root.classList.add('s
     for(let p=b.parentElement;p&&p!==root;it=p,p=p.parentElement)if(isRow(p)&&[...p.querySelectorAll('button,select,input')].some(c=>!it.contains(c)&&flow(c))){row=p;break}
     if(!row){it=b;for(let p=b.parentElement;p&&p!==root;it=p,p=p.parentElement)if(isRow(p)){row=p;break}}
     if(!row)return;const k=[...row.children];if(k.slice(k.indexOf(it)+1).some(flow)){mark(it);row.appendChild(it)}it.classList.add('ui2rend')});
+  /* the row a model's step buttons stand in with its step segments: a segmented group labelled Step, or one whose segments
+     are numbered (4.4's "Step" 1 · Count, 2 · Spread ...); a button in the bar counts where its mark is */
+  const segRow=(root,got)=>{for(const b of [got.back,got.play,got.fwd]){if(!b)continue;
+      const h=b.parentElement&&b.parentElement.classList.contains('ui2bar')?(b._ui2m&&b._ui2m.isConnected?b._ui2m.parentElement:null):b.parentElement;
+      const row=h&&h.closest('.ctl,.acts,.a3ctl,.steps');if(!row||!root.contains(row)||row.classList.contains('ui2bar'))continue;
+      const sg=[...row.querySelectorAll('.seg')].some(g=>{const bs=[...g.querySelectorAll('button')];if(bs.length<2||bs.some(x=>role(x)))return false;
+        const l=g.closest('.grp'),lab=l&&l.querySelector('.lab');return (!!lab&&/^steps?\b/i.test(T.get.call(lab).trim()))||bs.every(x=>/^\d+\s*(?:\u00b7|[.:)]\s+\D)/.test(word(x)))});
+      if(sg)return row}return null};
+  /* the stepping row's order: the segments first, then back, Play and forward, side by side (one order everywhere) */
+  /* back, Play and forward right after the step segments, in that order, held together (.ui2tri): a row too wide for one line
+     wraps them as one piece, never one of them away from the other two */
+  const segOrder=(root,got)=>{const sr=segRow(root,got);if(!sr)return null;const at=[...sr.children].filter(c=>c.matches('.seg')||c.querySelector('.seg')).pop();
+    let w=sr.querySelector(':scope>.ui2tri');const bs=[got.back,got.play,got.fwd].filter(b=>b&&(b.parentElement===sr||(w&&b.parentElement===w)));
+    if(at&&bs.length){if(!w){w=document.createElement('span');w.className='ui2tri'}if(at.nextElementSibling!==w)at.after(w);
+      bs.forEach((b,i)=>{if(b.parentElement!==w)mark(b);if(w.children[i]!==b)w.insertBefore(b,w.children[i]||null)})}return sr};
+  /* the width a row needs with its parts side by side on one line */
+  const one=r=>{const c=getComputedStyle(r),g=parseFloat(c.columnGap)||0,k=[...r.children].filter(flow);
+    return k.reduce((a,x)=>{const xc=getComputedStyle(x);return a+R(x).width+(parseFloat(xc.marginLeft)||0)+(parseFloat(xc.marginRight)||0)},0)+g*Math.max(0,k.length-1)+parseFloat(c.paddingLeft)+parseFloat(c.paddingRight)};
+  /* a stepping row put back where the model put it */
+  const unsteps=(r,s)=>{r.classList.remove('ui2steps');unside(r);['width','marginLeft','marginTop','gridColumn','gridRow','alignSelf','position','top'].forEach(k=>{r.style[k]=''});
+    if(s&&s._ui2st){s.style.marginBottom='';s._ui2st=0}if(r._ui2m&&r._ui2m.isConnected)r._ui2m.after(r)};
   function lay(root,force){if(!root.isConnected||!R(root).width||!mine(root))return;root.classList.add('ui2b');
     /* every step and restart button of the model that shows a word shows the house sign, in the bar or not (a sorter's
        "Start again", a worked calculation's "Back" and "Next step"); an answer's own buttons keep their words */
@@ -2491,7 +2515,8 @@ U2.groupPlot=function(root,opts={}){const o=opt(root,opts);root.classList.add('s
     root.querySelectorAll('button').forEach(b=>{if(inAns(b,root))return;dress(b,role(b),root,pri)});
     /* a part the layout lets go goes back to the mark it left, never out of the page */
     const back=c=>{if(c._ui2m&&c._ui2m.isConnected)c._ui2m.after(c);else c.remove()};
-    const s=stage(root);if(!s){tidy(root,back);rend(root);tight(root);return}
+    const s=stage(root);if(!s){const g={};root.querySelectorAll('button').forEach(b=>{if(inAns(b,root))return;const r=role(b);if(r&&!g[r])g[r]=b});segOrder(root,g);
+      tidy(root,back);rend(root);return}
     let bar=root.querySelector('.ui2bar'),h=s;
     /* a button joins the bar only while the row it came from is shown: a model that hides a row of its controls (4.3's
        Lewis builder shows its step row at the Share step only) keeps them hidden; the row's own empty mark (.ui2empty) is
@@ -2505,7 +2530,14 @@ U2.groupPlot=function(root,opts={}){const o=opt(root,opts);root.classList.add('s
        model shows it */
     [...root.querySelectorAll('button')].forEach(b=>{const r=role(b);if(!r||got[r])return;if(!shownHome(b)){for(let x=home(b);x&&x!==root;x=x.parentElement)x._ui2h=1;return}
       if(s.contains(b)&&!['zout','zin','view'].includes(r))return;got[r]=b});
-    const bars=!!(got.play||got.fwd||got.undo||got.zout||got.zin||got.view);
+    /* stepping is one control: step buttons that stand in a row with the model's step segments stay in that row, and no bar
+       is made (their order there below). A bar under the stage is only for playback or stepping: view controls, undo and
+       restart alone keep their places, as the model put them. A bar that makes the model taller than with its controls in
+       place by more than 8 px (measured before the height cap) is not made at that window size, and its controls stay in
+       place (the review of 517b899: no model taller than the teacher saw it, by more than 8 px) */
+    const key=innerWidth+'x'+innerHeight,sr=segRow(root,got);
+    let bars=!sr&&!!(got.play||got.fwd)&&root._ui2nb!==key,trial=0,h0=0;
+    if(bars&&root._ui2ok!==key){if(bar){unside(bar);[...bar.children].forEach(back);bar.remove();unst(s);bar=null}uncap(s);trial=1;h0=R(root).height}
     if(bars){const k=got.k||[...root.querySelectorAll('p,span,div')].find(e=>!s.contains(e)&&!e.children.length&&/^Step \d+ of \d+$/.test(T.get.call(e).trim()));if(k)got.k=k;
       if(!bar){bar=document.createElement('div');bar.className='ctl ui2bar'}
       const want=ORDER.filter(r=>got[r]).map(r=>got[r]);
@@ -2514,18 +2546,31 @@ U2.groupPlot=function(root,opts={}){const o=opt(root,opts);root.classList.add('s
       if(bar.children.length!==want.length||want.some((b,i)=>bar.children[i]!==b)){want.forEach(b=>{if(b.parentElement!==bar){mark(b);for(let x=b.parentElement;x&&x!==root;x=x.parentElement)x._ui2h=1}bar.appendChild(b)});[...bar.children].forEach(c=>{if(!want.includes(c))back(c)})}
       const pv=bar.isConnected&&bar.previousElementSibling;
       const sd=bar._ui2side;h=!force&&sd&&bar.parentElement===sd.p&&sd.p.lastElementChild===bar&&sd.h.contains(s)?sd.p:!force&&!sd&&pv&&(pv===s||pv.contains(s))?pv:place(root,s,bar)}
-    else if(bar){unside(bar);[...bar.children].forEach(back);bar.remove()}
-    /* the experiment's control rows that come after the stage go above it, in their order, at each level from the stage
-       up to the model (a row beside the stage's box, or after the box that holds it); a row with an answer box stays, and so
+    else if(bar){unside(bar);[...bar.children].forEach(back);bar.remove();unst(s)}
+    if(sr)segOrder(root,got);
+    /* the stepping row goes directly under the stage, placed as a bar is (8 px under it, from its left edge: .ui2steps), when
+       its parts fit the stage's width on one line and the model is not more than 8 px taller for it; otherwise it stays
+       where the model put it (4.4's domain model: its row needs 608 px, its stage is 487 px wide at 1024 x 768) */
+    if(sr){const fits=one(sr)<=edges(s,root).w+.5&&root._ui2snb!==key,under=sr.classList.contains('ui2steps');
+      if(fits&&!under){uncap(s);const h1=R(root).height;mark(sr);place(root,s,sr);sr.classList.add('ui2steps');fit(sr,s,root);
+        if(R(root).height-h1>8){root._ui2snb=key;unsteps(sr,s)}
+        else if(s._ui2ro2!==sr&&typeof ResizeObserver!=='undefined'){s._ui2ro2=sr;new ResizeObserver(()=>{if(sr.classList.contains('ui2steps'))fit(sr,s,root)}).observe(s)}}
+      else if(fits)fit(sr,s,root);
+      else if(under)unsteps(sr,s)}
+    else{const u=root.querySelector('.ui2steps');if(u)unsteps(u,s)}
+    /* when the model has a bar, the experiment's control rows that come after the stage go above it (the bar takes the place
+       under the stage), in their order, at each level from the stage up to the model (a row beside the stage's box, or after the box that holds it); a row with an answer box stays, and so
        does a row that shares its grid cell with another part (a slot the model shows one of at a time: 2.4's mystery pick
-       over its readouts, hidden until the mystery salt is chosen) */
+       over its readouts, hidden until the mystery salt is chosen). Without a bar they keep their places, as the model put
+       them (moved, a row there would cost a step over the stage: 4.4's drawing view, 14 px with the 12 px steps) */
     const lap=r=>{const p=r.parentElement;if(!p||!/grid/.test(getComputedStyle(p).display))return false;const a=R(r);
       return a.height>0&&[...p.children].some(x=>{if(x===r||getComputedStyle(x).display==='none')return false;const b=R(x);return Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>4&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>4})};
     const RW='.ctl,.acts,.a3ctl',ok=r=>r!==bar&&!r.closest('.ui2bar')&&!inAns(r,root)&&r.querySelector('button,select,input')&&!r.querySelector('input[type=text],input[type=number],input:not([type])')&&!lap(r);
-    const mv=[];for(let x=h;x&&x!==root;x=x.parentElement){let n=x.nextElementSibling;while(n){
+    const mv=[];if(bar&&bars)for(let x=h;x&&x!==root;x=x.parentElement){let n=x.nextElementSibling;while(n){
       /* a row, or the outermost rows inside a block that follows (1.3's and 1.4's action rows in the readouts' bar) */
       if(n.matches(RW)){if(ok(n))mv.push([n,x])}else n.querySelectorAll(RW).forEach(r=>{const o=r.parentElement.closest(RW);if((!o||!n.contains(o))&&ok(r))mv.push([r,x])});n=n.nextElementSibling}}
-    mv.forEach(([r,x])=>{mark(r);x.before(r)});
+    if(!(bar&&bars))root.querySelectorAll(RW).forEach(r=>{if(r._ui2up&&r._ui2m&&r._ui2m.isConnected){r._ui2up=0;r._ui2m.after(r)}});
+    mv.forEach(([r,x])=>{mark(r);r._ui2up=1;x.before(r)});
     tidy(root,back);
     /* a group or row the bar has taken every control from (a mark of a moved part in it) and that shows only its label is
        hidden with the label (11.2's "Step" over its step buttons): the buttons in the bar carry their own names */
@@ -2536,7 +2581,8 @@ U2.groupPlot=function(root,opts={}){const o=opt(root,opts);root.classList.add('s
     root.querySelectorAll(ROWS).forEach(c=>{if(c!==bar&&c.classList.contains('ui2empty')&&c._ui2m&&c._ui2m.isConnected&&c._ui2m.nextSibling!==c)back(c)});
     rend(root);
     if(bar&&bars){fit(bar,s,root);if(s._ui2ro!==bar&&typeof ResizeObserver!=='undefined'){s._ui2ro=bar;new ResizeObserver(()=>fit(bar,s,root)).observe(s)}}
-    tight(root);cap(root,s,bars?bar:null);if(bar&&bars&&s._ui2cap)fit(bar,s,root)}
+    if(trial){if(R(root).height-h0>8){root._ui2nb=key;unside(bar);[...bar.children].forEach(back);bar.remove();unst(s);return lay(root,false)}root._ui2ok=key}
+    cap(root,s,bars?bar:null);if(bar&&bars&&s._ui2cap)fit(bar,s,root)}
   /* which models to lay out again: the one a part was added to or taken from (a readout's new text is not one), every one
      when a change was made outside them (a case or an activity drawn), one that got its size or changed its width (shown,
      or the window resized: placed again) */

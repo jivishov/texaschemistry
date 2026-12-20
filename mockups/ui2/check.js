@@ -125,6 +125,7 @@ function driver() {
     ['.u6ox .oxs', '.u6ox .acts', '6.3 oxidation numbers: its panels share one place, the tallest sets its height'],
     ['.u8sim .u8why', '.u8sim .simnote', '8.6: the reason line keeps two lines'],
     ['#wtask .wtools', '#wtask .bfgo', '4.4 drawing task: Check sits at the foot of the drawing'],
+    ['.jarc .u5cnt>.cv', '.jarc .u5cnt>.ctl', '5.1 jar puzzles: the published grid puts the view row under the other column (readouts, message); no bar holds view controls alone (D35)'],
   ];
   const api = {
     /* a reading model's parts sit inside its card's content box: the card less the inset of its prompt (.sim-top, 16 px),
@@ -219,10 +220,16 @@ function driver() {
        its icon centred; a step, restart or zoom button is the same size, quiet, and shows the house sign (an icon, or the
        minus or plus sign); the model's source note and its message take the house style (font, size, fill, left rule,
        inset: those of a note and a message in a reading model with no style of its own; 2.1's model builder's caption under
-       its picture, "Your model", stays a caption, units/2/unit.css); playback and view controls sit
-       in one bar 6 to 10 px under the stage, from its left edge, in the order of media players (previous, Play, next, the
-       step count; restart, zoom out, zoom in, Reset view), on one line on a screen 768 px wide or more, and no other row
-       of controls sits under the stage (a row with an answer box is an answer, not a control row); in the setup zone a
+       its picture, "Your model", stays a caption, units/2/unit.css). Stepping is one control: step buttons beside the
+       model's step segments (a segmented group labelled Step, or numbered segments: 4.4's "1 · Count") sit in that row,
+       right after the segments, back, Play and forward side by side on one line, and no bar. A bar under the stage holds
+       playback or a step button (never view controls, undo or restart alone: no row spent on them); where there is one,
+       the model's playback, undo and view controls sit in it, 6 to 10 px under the stage, from its left edge, in the order
+       of media players (previous, Play, next, the step count; restart, zoom out, zoom in, Reset view), on one line on a
+       screen 768 px wide or more, and no other row of controls sits under the stage (a row with an answer box is an answer,
+       not a control row). Playback with no bar and no step segments is playback the adapter's height trial kept in place
+       at this window size (a bar there would make the model more than 8 px taller); view controls, undo and restart with
+       no bar keep their places. In the setup zone a
        label is on the line of its control (or set over it, at its left edge: 2.5's predictor heads each choice so), never
        left at the end of a line with its control on the next. The stage is found as the adapter finds it (the largest drawing, 100 px tall
        or more, not in a control row). Measured on each reading model as it first shows and after each press, on each
@@ -297,11 +304,30 @@ function driver() {
       const vb = tr.find(([b, r]) => ['zout', 'zin', 'view'].includes(r));
       if (best && vb) { const b = vb[0]; let h = b.parentElement; if (b.dataset.ui2from) { const w = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT); let c; while ((c = w.nextNode())) if (c.data === 'ui2:' + b.dataset.ui2from) { h = c.parentNode; break; } }
         for (; h && h !== root; h = h.parentElement) { const d = big(h); if (d) { best = d; break; } } }
+      const stepSeg = g => { const bs = $$('button', g); if (bs.length < 2 || bs.some(x => role(x))) return false; const l = g.closest('.grp'), lab = l && $('.lab', l);
+        return (!!lab && /^steps?\b/i.test(lab.textContent.trim())) || bs.every(x => /^\d+\s*(?:\u00b7|[.:)]\s+\D)/.test(word(x))); };
+      const sseg = $$('.seg', root).find(g => shown(g) && !inAns(g) && stepSeg(g)), stepping = ['back', 'play', 'fwd'].map(x => (tr.find(([b, r]) => r === x) || [])[0]).filter(Boolean);
+      if (sseg && stepping.length) { const row = sseg.closest('.ctl,.acts,.a3ctl,.steps'), kids = row ? [...row.children].flatMap(k => k.classList.contains('ui2tri') ? [...k.children] : [k]).filter(shown) : [], i0 = kids.findIndex(k => k === sseg || k.contains(sseg));
+        if (!row || i0 < 0 || stepping.some((b, i) => kids[i0 + 1 + i] !== b) || stepping.some(b => Math.abs(R(b).top - R(stepping[0]).top) > 3))
+          say('stepone', `stepping is split: ${stepping.map(b => role(b) + ' "' + word(b) + '"').join(', ')} not side by side right after its step segments, in the order back, Play, forward, on one line`); }
       if (best) { let s = best; const flow = e => { const c = getComputedStyle(e); return c.display !== 'none' && !['absolute', 'fixed'].includes(c.position) && R(e).height > 0; };
         while (s.parentElement && s.parentElement !== root && ![...s.parentElement.children].some(c => c !== s && flow(c))) s = s.parentElement;
-        const st = R(s), play = tr.filter(([b, r]) => r !== 'reset'), bar = $('.ui2bar', root);
-        if (play.length) { const out = play.filter(([b]) => !b.closest('.ui2bar')); if (out.length || !bar) say('bar', `${out.map(([b, r]) => r + ' "' + word(b) + '"').join(', ') || 'its playback controls'} not in the bar under the stage`);
-          else { const q = R(bar), d = Math.round(q.top - st.bottom); if (d < 6 || d > 10) say('bar8', `the bar is ${d} px under the stage, not 8`);
+        const st = R(s), play = tr.filter(([b, r]) => r !== 'reset'), bar = $('.ui2bar', root), hasBar = !!bar && shown(bar);
+        /* the stepping row (step segments, then back, Play, forward) goes right under the stage, 8 px down and as wide as the
+           stage's drawing, when it fits that width on one line and the height trial kept it there; else it stays where the
+           model put it (above the stage). Never in a bar. Step segments with no back, Play or forward (5.1's silicon sphere) are
+           a choice like any other and stay where the model put them. */
+        if (sseg && stepping.length) { const row = sseg.closest('.ctl,.acts,.a3ctl,.steps'), key = innerWidth + 'x' + innerHeight;
+          if (row && !row.closest('.ui2bar')) { const e = U2.stageEdges(s, root), rc = getComputedStyle(row), k = [...row.children].filter(x => { const c = getComputedStyle(x); return c.display !== 'none' && !['absolute', 'fixed'].includes(c.position); }),
+              need = k.reduce((a, x) => { const xc = getComputedStyle(x); return a + R(x).width + (parseFloat(xc.marginLeft) || 0) + (parseFloat(xc.marginRight) || 0); }, 0) + (parseFloat(rc.columnGap) || 0) * Math.max(0, k.length - 1) + parseFloat(rc.paddingLeft) + parseFloat(rc.paddingRight);
+            if (row.classList.contains('ui2steps')) { const q = R(row), d = Math.round(q.top - st.bottom);
+              if (d < 6 || d > 10) say('steps8', `the stepping row is ${d} px under the stage, not 8`);
+              if (Math.abs(q.left - e.l) > 2) say('stepsedge', `the stepping row starts ${Math.round(q.left - e.l)} px off the stage's left edge`); }
+            else if (need <= e.w + .5 && root._ui2snb !== key) say('stepsfit', `the stepping row fits the stage's width on one line (${Math.round(need)} of ${Math.round(e.w)} px) but is not right under the stage`); } }
+        if (hasBar && ![...bar.children].some(k => ['back', 'play', 'fwd'].includes(k.dataset.ui2))) say('baronly', `the bar holds no playback or step button (${[...bar.children].map(k => k.dataset.ui2 || ename(k)).join(', ')}): a row spent on it`);
+        if (!hasBar && !sseg && play.some(([b, r]) => r === 'play' || r === 'fwd') && root._ui2nb !== innerWidth + 'x' + innerHeight) say('nobar', 'its playback is neither in a bar under the stage nor kept in place by the height trial');
+        if (hasBar) { const out = play.filter(([b]) => !b.closest('.ui2bar')); if (out.length) say('bar', `${out.map(([b, r]) => r + ' "' + word(b) + '"').join(', ')} not in the bar under the stage`);
+          { const q = R(bar), d = Math.round(q.top - st.bottom); if (d < 6 || d > 10) say('bar8', `the bar is ${d} px under the stage, not 8`);
             const kids = [...bar.children].filter(shown); if (innerWidth >= 768 && kids.some(k => Math.abs(R(k).top + R(k).height / 2 - (q.top + q.height / 2)) > 3)) say('bar1', 'the bar takes more than one line');
             const ord = ['back', 'play', 'fwd', 'count', 'undo', 'reset', 'zout', 'zin', 'view'], seq = kids.map(k => ord.indexOf(k.dataset.ui2));
             if (seq.some((x, i) => x < 0 || (i && x < seq[i - 1]))) say('order', `the bar's order is ${kids.map(k => k.dataset.ui2 || ename(k)).join(', ')}`);
@@ -320,7 +346,7 @@ function driver() {
            pick over its readouts) stays in the slot */
         const slot = c => { const p = c.parentElement; if (!p || !/grid/.test(getComputedStyle(p).display)) return false; const a = R(c);
           return [...p.children].some(x => x !== c && getComputedStyle(x).display !== 'none' && (b => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4)(R(x))); };
-        $$('.ctl,.acts,.a3ctl', root).filter(c => !c.classList.contains('ui2bar') && !c.closest('.ui2bar') && !inAns(c) && shown(c) && c.querySelector('button,select,input') && !c.querySelector('input[type=text],input[type=number],input:not([type])') && R(c).top >= st.bottom - 1 && !slot(c))
+        if (hasBar) $$('.ctl,.acts,.a3ctl', root).filter(c => !c.classList.contains('ui2bar') && !c.closest('.ui2bar') && !inAns(c) && shown(c) && c.querySelector('button,select,input') && !c.querySelector('input[type=text],input[type=number],input:not([type])') && R(c).top >= st.bottom - 1 && !slot(c))
           .forEach(c => say('under' + c.className, `a control row (${ename(c)}) sits under the stage`)); }
       $$('.grp>.lab,.ctl>.lab', root).filter(shown).forEach(l => { const c = l.nextElementSibling; if (!c || !shown(c)) return; const a = R(l), b = R(c);
         const line = b.top < a.bottom - 2 && b.left >= a.right - 1, over = Math.abs(b.left - a.left) <= 2 && b.top >= a.bottom - 2 && b.top - a.bottom <= 12;
@@ -391,6 +417,17 @@ function driver() {
           if (!m) return false; m.scrollIntoView({ block: 'center' }); st($('.ui2bar [data-ui2=fwd]', m), 'background-color', 'rgb(255, 255, 255)'); return m; }],
         ['a restart not at the right end of its row', /not at the right end of its row/, () => { const g = document.createElement('div'); g.className = 'ctl ui2negrow'; g.style.cssText = 'display:flex;gap:8px';
           g.innerHTML = '<button class="btn">Go</button><button class="btn icb" data-icon="start-again" aria-label="Start again" title="Start again"><svg class="ic icr" viewBox="0 0 24 24"><path d="M4.6 14.6a7.9 7.9 0 1 0 1.9-8.3L3.2 9.4"/></svg></button><button class="btn">Mix</button>'; r.prepend(g); }],
+        ['stepping split from its step segments', /stepping is split/, () => { const m = $$('[data-sim],.sim').find(e => !e.parentElement.closest('[data-sim],.sim') && e.getBoundingClientRect().width && $$('.seg', e).some(g => { const bs = $$('button', g), l = g.closest('.grp'), lab = l && $('.lab', l); return bs.length >= 2 && ((!!lab && /^steps?\b/i.test(lab.textContent.trim())) || bs.every(x => /^\d+\s*(?:\u00b7|[.:)]\s+\D)/.test((x.getAttribute('aria-label') || x.textContent).trim()))); }) && $$('button', e).some(b => /^(play|pause)$/.test(b.dataset.icon || '')) && !$('.ui2bar', e));
+          if (!m) return false; const p = $$('button', m).find(b => /^(play|pause)$/.test(b.dataset.icon || '')), row = p.closest('.ctl,.acts,.a3ctl,.steps'); if (!row || !row.querySelector('.seg')) return false;
+          const g = document.createElement('div'); g.className = 'ctl ui2negrow'; const mk = document.createComment('neg'); p.before(mk); g.appendChild(p); row.after(g); undo.push(() => mk.replaceWith(p)); m.scrollIntoView({ block: 'center' }); return m; }],
+        ['a bar with view controls only', /holds no playback or step button/, () => { const m = $$('[data-sim],.sim').find(e => !e.parentElement.closest('[data-sim],.sim') && e.getBoundingClientRect().width && !$('.ui2bar', e) && $$('canvas,svg', e).some(d => d.getBoundingClientRect().height >= 100));
+          if (!m) return false; const g = document.createElement('div'); g.className = 'ctl ui2bar ui2negrow'; g.innerHTML = '<button class="btn" data-ui2="view">Reset view</button>'; m.appendChild(g); m.scrollIntoView({ block: 'center' }); return m; }],
+        ['playback kept out of a bar with no height trial', /neither in a bar under the stage nor kept in place/, () => { const k = innerWidth + 'x' + innerHeight, m = $$('[data-sim],.sim').find(e => !e.parentElement.closest('[data-sim],.sim') && e.getBoundingClientRect().width && e._ui2nb === k);
+          if (!m) return false; m._ui2nb = 'none'; undo.push(() => { m._ui2nb = k; }); m.scrollIntoView({ block: 'center' }); return m; }],
+        ['a stepping row that fits kept above the stage', /fits the stage's width on one line/, () => { const s0 = $('.ui2steps'); if (!s0) return false; const m = s0.closest('[data-sim],.sim'); let top = m; while (top.parentElement && top.parentElement.closest('[data-sim],.sim')) top = top.parentElement.closest('[data-sim],.sim');
+          const mk = document.createComment('neg'); s0.before(mk); s0.classList.remove('ui2steps'); top.prepend(s0); undo.push(() => { mk.replaceWith(s0); s0.classList.add('ui2steps'); }); top.scrollIntoView({ block: 'center' }); return top; }],
+        ['a stepping row 20 px off the stage', /stepping row is \d+ px under the stage/, () => { const s0 = $('.ui2steps'); if (!s0) return false; const m = s0.closest('[data-sim],.sim'), was = s0.style.marginTop;
+          s0.style.marginTop = ((parseFloat(getComputedStyle(s0).marginTop) || 0) + 20) + 'px'; undo.push(() => { s0.style.marginTop = was; }); m.scrollIntoView({ block: 'center' }); return m; }],
         ['an undo out of the bar', /undo .* not in the bar under the stage/, () => { const g = document.createElement('div'); g.className = 'ctl ui2negrow'; g.innerHTML = '<button class="btn">Undo last step</button>'; r.prepend(g); }],
         ['a one-button row under a control row', /stands alone in its own row/, () => { const g = document.createElement('div'); g.className = 'ctl ui2negrow'; g.style.cssText = 'display:flex;gap:8px';
           g.innerHTML = '<button class="btn">One</button><button class="btn">Two</button>'; const h = document.createElement('div'); h.className = 'ctl ui2negrow'; h.style.cssText = 'display:flex'; h.innerHTML = '<button class="btn">Three</button>'; r.prepend(g, h); }],

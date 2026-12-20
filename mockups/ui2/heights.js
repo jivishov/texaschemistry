@@ -5,7 +5,8 @@
    run fills), and the larger height counts. A model that fitted the screen under the top bar before must still fit after;
    a model that grows by more than 24 px is listed (it may still fit). One line per model:
      page | model | before | after | room | fits before, after | change
-   and a last line per page. HNEG=1 adds the negative test: on the first model that fits both before and after, the model is
+   and a last line per page. A fold (an honors box) that holds a reading model is opened first and the window asked to
+   draw again, so the model is measured as a student who opens it sees it, on both pages. HNEG=1 adds the negative test: on the first model that fits both before and after, the model is
    made taller than the room on the AFTER page and measured again; the rule must fail it. Exit 1 when a model that fitted
    no longer fits (or the negative test is missed). */
 const { chromium } = require('playwright');
@@ -18,6 +19,9 @@ async function measure(b, file, neg = null) {
   await p.goto('file://' + path.resolve(file)); await p.waitForTimeout(800);
   await p.evaluate(() => { const l = document.querySelector('#segLayout [data-l=all]'); if (l) l.click(); }); await p.waitForTimeout(900);
   await p.evaluate(() => { window.U2 && U2.kickAll && U2.kickAll(); window.U2 && U2.bars && U2.bars(); }); await p.waitForTimeout(500);
+  if (await p.evaluate(() => { let n = 0; document.querySelectorAll('.read details').forEach(d => { if (!d.open && d.querySelector('[data-sim],.sim')) { d.open = true; n++; } });
+    if (n) dispatchEvent(new Event('resize')); return n; })) {
+    await p.waitForTimeout(900); await p.evaluate(() => { window.U2 && U2.kickAll && U2.kickAll(); window.U2 && U2.bars && U2.bars(); }); await p.waitForTimeout(500); }
   const out = await p.evaluate(async (neg) => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const room = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar')) || 0);
@@ -26,7 +30,7 @@ async function measure(b, file, neg = null) {
     for (const r of roots) { const k = r.dataset.sim || r.className.split(' ').filter(c => !/^ui2/.test(c)).join('.'); seen[k] = (seen[k] || 0) + 1;
       const key = k + (seen[k] > 1 ? '#' + seen[k] : '');
       if (neg === key) { const sp = document.createElement('div'); sp.style.cssText = `height:${room + 40}px`; r.appendChild(sp); }   /* the negative test's fault */
-      r.scrollIntoView({ block: 'start' }); await wait(120); window.U2 && U2.bars && U2.bars(); await wait(60);
+      r.scrollIntoView({ block: 'start' }); await wait(r.closest('details') ? 900 : 120); window.U2 && U2.bars && U2.bars(); await wait(60);
       let h = r.getBoundingClientRect().height;
       const play = [...r.querySelectorAll('button')].find(b => /^(play)$/.test(b.dataset.icon || '') || (b.classList.contains('icpair') && /play/i.test(b.getAttribute('aria-label') || '')) || (b.getAttribute('aria-label') || b.textContent).trim() === 'Play');
       if (play && play.getBoundingClientRect().width) { play.click(); await wait(1500); window.U2 && U2.bars && U2.bars(); await wait(80); h = Math.max(h, r.getBoundingClientRect().height); }

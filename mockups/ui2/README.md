@@ -109,16 +109,26 @@ model keeps on purpose for a line still to come (1.1's card sorter, 5.3's calcul
 6.3's type sorter, 6.3's oxidation panels, 8.6's reason line, 4.4's Check at the foot of the drawing) is listed in `GAPS`
 in check.js, each pair with its reason; `GAPS=0` drops the list.
 
-A model's controls in two zones (`controls`; `adapter.js` part 3 lays them out): its choices and its experiment's buttons
-above the stage; its playback and view controls in one bar 8 px under the stage, from the stage's left edge (previous
-step, Play or Pause, next step, the step count; restart, zoom out, zoom in, Reset view at the right end), on one line at
-768 px and wider. Play or Pause is 44 px square and filled, its icon centred; step, restart and zoom buttons are 44 px,
-quiet, with the house sign; the source note and the message take the house style; no other control row under the stage;
-a label on the line of its control. Measured on each reading model as it first shows and after each press, on each
+A model's controls (`controls`; `adapter.js` part 3 lays them out). Its choices and its experiment's buttons stay where
+the model put them. Playback (Play or Pause, previous and next step) in a model with no step segments goes in one bar 8 px
+under the stage, from the stage's left edge: previous step, Play or Pause, next step, the step count, then undo, restart,
+zoom out, zoom in and Reset view at its right end, on one line at 768 px and wider. A bar exists only for playback or step
+buttons: view controls or a restart alone never get a row of their own, and with no bar they stay where the model put
+them (a restart at the right end of its row). The bar is a trial: the model is laid out with it and measured, and when
+the bar makes it more than 8 px taller, the bar is taken down at that window size and the controls stay where the model
+put them (`_ui2nb` on the model, by window size). A model with step segments (a "Step" group, or numbered segments such
+as "1 · Ions") keeps stepping as one control: back, Play and forward right after the segments, in that order, held
+together (`.ui2tri`: a row too wide for one line wraps them as one piece). That row goes right under the stage, 8 px down
+and as wide as the stage's drawing (`.ui2steps`), when it fits that width on one line and the model grows by 8 px or less
+(`_ui2snb` else); otherwise it stays where the model put it, above the stage. Stepping never takes two rows. Step
+segments with no back, Play or forward (5.1's silicon sphere) are a choice like any other and stay where the model put
+them. Control rows
+after the stage move above it only in a model with a bar. Play or Pause is 44 px square and filled, its icon centred;
+step, restart and zoom buttons are 44 px, quiet, with the house sign; the source note and the message take the house
+style; with a bar, no other control row under the stage; a label on the line of its control. Measured on each reading model as it first shows and after each press, on each
 activity's models as the tab opens, once it is worked and after each press of their own buttons (after the reload
 checks, as a press can change what the activity keeps), and on each case's models before and after they are pressed.
-Every model takes the two zones: Play or Pause, a step sign and restart take the house look in a model whether a bar
-holds them or not (Unit 7's gas boxes hold Play and Pause in one button, one icon over the other); a step or restart
+Play or Pause, a step sign and restart take the house look in every model, whether a bar holds them or not (Unit 7's gas boxes hold Play and Pause in one button, one icon over the other); a step or restart
 button that shows a word shows the house sign and keeps the word as its name (a sorter's "Start again", a worked
 calculation's "Back"); the buttons of the model's own answer parts (an answer row, a pick, a task) keep their words. A
 button whose word the text names keeps the word (`.ui2word`, quiet, 44 px tall): the model's text, the text of the
@@ -138,29 +148,39 @@ from its stage, by at most the bar's row and 24 px (24 px with no bar), measured
 The stage keeps its width and gives the height alone: a drawing that fills its box draws itself again in it, and no
 model meets its own narrow layout (4.4 draws another shape under 480 px). A drawing that would not fit the shorter box
 makes the stage keep its shape instead, narrower and centred. A model that answers the cap by giving its stage another
-shape, or by changing its classes, loses the cap at that window size. A model with no stage that fitted with the kit's
-10 px between its parts and does not with the 12 px steps keeps 10 px (`.ui2tight`: 3.1's table hunt, 7.5's ideal gas).
+shape, or by changing its classes, loses the cap at that window size. Inside a model the parts keep the kit's 10 px between
+them (the first row's top, the readouts, the message, the note), so the round's layout adds no height of its own.
+A model in a fold (an honors box) gets neither the cap nor the side layout below: it is drawn while the fold is shut, at a
+size it never shows at, and draws again only once it is on screen (4.4's last domain model, 4.5's last boiling plot, 9.3's
+dilution ladder); its bar goes under the stage's row as on any model.
 `app.js` counts a write to a picture's style as the model's own change of shape only when the shape changed, so the cap
 does not wake a shape the model drew while hidden (4.4). Control rows after the stage move above it from each level
 between the stage and the model, also the outermost rows inside a block that follows (1.3's and 1.4's action rows in the
 readouts' bar); a row with a text or number box stays where it is, and so does a row that shares its grid cell with
-another part (2.4's mystery pick over its readouts: the model shows one of the two at a time). A tall picture beside its controls (`.tallpic`) keeps its bar in the picture's grid column, 8 px under it; the bar sticks under the picture and the picture keeps room for it, so the two leave the screen together. A stage beside one column in a flex row (4.4's drawing and its readouts) keeps the two columns: the bar goes under the stage in the stage's column, the side column spans both, and Tab goes from the stage to the side column to the bar (`.ui2side`, a grid of the widths the row gave). The stage is the model's largest drawing, or, when its view controls (zoom, Reset view) came from beside another drawing, that drawing, kept inside its own column (7.1's gas box beside its larger speed graph). A group or row the bar has taken every control from and that shows only its label is hidden with the label (11.2's "Step"). The restart's line icon keeps its line inside an activity too (`kit.css`; the page's copy of ui.css leaves out an activity's parts). Exceptions the gate allows, each a decision in the log: 2.1's "Your model" picture keeps
+another part (2.4's mystery pick over its readouts: the model shows one of the two at a time). A tall picture beside its controls (`.tallpic`) keeps its bar in the picture's grid column, 8 px under it; the bar sticks under the picture and the picture keeps room for it, so the two leave the screen together. A stage with a bar beside one column in a flex row keeps the two columns: the bar goes under the stage in the stage's column, the side column spans both, and Tab goes from the stage to the side column to the bar (`.ui2side`, a grid of the widths the row gave). The stage is the model's largest drawing, or, when its view controls (zoom, Reset view) came from beside another drawing, that drawing, kept inside its own column (7.1's gas box beside its larger speed graph). A group or row the bar has taken every control from and that shows only its label is hidden with the label (11.2's "Step"). The restart's line icon keeps its line inside an activity too (`kit.css`; the page's copy of ui.css leaves out an activity's parts). Exceptions the gate allows, each a decision in the log: 2.1's "Your model" picture keeps
 its caption look (`.mbprev`); 2.5's family predictor stacks a label over its control at the control's left edge
 (within 12 px). `U2.BARS`, when a page sets it, limits the bar and the measure to the models it names (the pilot used
 it; no page sets it now). The moved controls leave a comment where each was (`ui2:N`, the part `data-ui2from=N`):
 `compare.js` reads a model's text and presses its buttons in the model's own order with it. `CTLNEG=1 node check.js
-PAGE W H` is the gate's negative test: on the first model with a bar it puts in twenty-one faults one at a time (the
+PAGE W H` is the gate's negative test: on the first model with a bar it puts in twenty-six faults one at a time (the
 bar's order, 30 px under the stage, two lines, off the stage's left edge, a control row under the stage, Play 60 px wide,
 Play not filled, a step button with a word, the restart's line icon drawn filled, the note's size, the message's font,
 two parts of the bar touching, the bar's right end group pulled in, a button the text names showing the sign, the forward step of a model with no Play left quiet (on the first such model of
-the page), a restart not at the right end of its row, an undo out of the bar, a one-button row under a control row, a
-lone button on a wrapped row's last line, a label left without its control, a label at a line's end) and fails when the
-gate misses one (a fault whose part the page does not have is reported as not applicable).
+the page), a restart not at the right end of its row, Play moved off its step segments' row, a bar that holds only a
+Reset view, playback out of a bar on a model with no height trial, a stepping row that fits put back above the stage, a
+stepping row 20 px under the stage, an undo out of the bar, a one-button row under a control row, a lone button on a
+wrapped row's last line, a label left without its control, a label at a line's end) and fails when the gate misses one
+(a fault whose part the page does not have is reported as not applicable).
 
-The height rule of the controls round (`heights.js BEFORE AFTER W H PAGE...`): every reading section shown, each reading
-model is measured as it first shows and after one press of its Play, on the pages before the round and now; a model that
-fitted the screen under the top bar before must still fit, and a model that grows by more than 24 px is listed. `HNEG=1`
-adds its negative test (a model made taller than the screen must be failed).
+The height gate of the controls round (`cardh.js BASE AFTER W H PAGE...`; BASE holds the pages the teacher saw, for this
+round bd5da6e, AFTER the pages now): each reading part is opened from the rail in turn (a fold that holds a model opened
+too), each activity and each case of each mission; every model's card (`.card.model`, else the model's own box) is
+measured once it has drawn on screen and again after one press of its Play, and the larger counts. A model more than
+8 px taller than at BASE fails, unless `heights-exceptions.json` names it (page and key) with the reason. One line per
+model (page, key, base, after, change) and a line per page (models, net change, how many more than 8 px taller, named
+exceptions). `HNEG=1` adds its negative test: the first model that passes, made 12 px taller, must fail; `HCACHE=DIR`
+keeps BASE's measures. Run at 1024x768 and 1366x657. `heights.js`, the gate of the round before (fits the screen as
+before, growth over 24 px listed), stays for comparison.
 
 An activity must draw, its model controls respond and a stray answer in each answer box get a message; then it is worked
 to its end as a student would, and must report all of its total done and mark its mission done:
@@ -334,7 +354,8 @@ a student does (with the unit's `drive.js`, as `check.js` loads it) and checks t
 | `kit.css` | New look for the kit's own model controls, and the kit's content classes |
 | `adapter.js` | Model readouts keep their subscripts when a row changes width; Play, Pause, Reset and Start over buttons become icons, also a button a model sets to one of those words later (Unit 4's "Freeze", which reads "Pause" while its ice grows); a model's playback and view controls move into one bar under its stage, its other control rows above it, and a step or restart button with a word shows the house sign (part 3) |
 | `check.js` | End-to-end check |
-| `heights.js` | The height rule of the controls round: each reading model before and after, fits under the top bar as it did, growth over 24 px listed |
+| `cardh.js` | The height gate of the controls round: every reading, activity and case model's card against the pages the teacher saw, more than 8 px taller fails unless `heights-exceptions.json` names it; `HNEG=1` negative test |
+| `heights.js` | The height rule of the round before: each reading model before and after, fits under the top bar as it did, growth over 24 px listed |
 | `inview.js` | Source column in view: with the last task of an activity on screen, its source column is too |
 | `frames.js` | The pages in a srcdoc frame (the Claude app's preview), a sandboxed frame and from disk; the unit pages' tile rules |
 | `labels.js` | The smallest text each model draws on its canvas, on the published page and the new page at the same screen size |
