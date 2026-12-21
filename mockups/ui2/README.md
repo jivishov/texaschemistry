@@ -345,7 +345,7 @@ a student does (with the unit's `drive.js`, as `check.js` loads it) and checks t
 | `units/<N>/tiles/*.svg` | The drawn placeholder of each tile's picture |
 | `units/<N>/unit.css`, `unit.js`, `blocks.py` | Optional. The unit's own classes, a script loaded after its simulations, and its own reading block types |
 | `audit.py` | Fidelity audit: source against page |
-| `hub.py` | Writes `mockups/index.html`, one card per built unit (it counts sections and cases from the unit pages' tiles) |
+| `hub.py` | Writes `mockups/index.html`, one tile per built unit: the lesson count from the unit page's tiles; the picture, badge, TEKS line and question from that unit's tile on the published front page (`index.html` at the root) |
 | `dump.js` | Reads missions, items, glossary, objectives and slip messages from the kit-built pages |
 | `convert.py` | Reading source plus that data, into one page per lesson, a unit page and an image manifest |
 | `shell.html` | Page frame: bar, Read and Missions tabs, Slides, settings |

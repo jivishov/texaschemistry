@@ -734,6 +734,14 @@ button.btn.icstep,.sim button.btn.icstep{display:inline-flex;align-items:center;
 .illo svg{display:block;width:100%;height:auto}
 .illo .pend{position:absolute;right:10px;top:10px;padding:3px 9px;border-radius:99px;background:var(--surface);border:1px dashed var(--line2);font:600 11.5px var(--display);color:var(--muted)}
 .illo figcaption{font:500 13.5px/1.45 var(--display);color:var(--muted);padding:8px 2px 0}
+/* a drawing in a section: one card as wide as the key boxes and the models around it (without a rule of its own a figure
+   keeps the browser's 40px side margins and sits set in from them), the drawing inside on its own ground, the caption
+   under it in the card, in the caption style of the other pictures */
+.read figure.dfig{margin:18px 0 20px;padding:12px 12px 0}
+.read .dfig>.im{display:block}
+.read .dfig>.im>svg{display:block;max-width:100%}
+.read .dfig>figcaption{padding:10px 4px 12px;font:500 14px/1.5 var(--display);color:var(--muted)}
+.read .dfig:not(:has(>figcaption)){padding-bottom:12px}
 .dqcard{padding:16px 18px;margin:0 0 22px;border-left:4px solid var(--accent);border-radius:6px var(--r) var(--r) 6px}
 .dqcard p{margin:4px 0 0;font:600 20px/1.35 var(--display);text-wrap:balance}
 .srcs a{color:var(--accent);text-underline-offset:3px}
@@ -921,17 +929,9 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 /* The unit pages and the hub, a page of tiles: added after ui.css and kit.css on those pages only, never on a lesson page. */
 .unitpage{max-width:1040px;margin:0 auto;padding:36px 22px 80px}
 .unitpage h1{font-size:clamp(34px,5vw,50px);margin:6px 0 10px}
-.unitpage .lead{font-size:19px;max-width:44em;color:var(--muted)}
+/* the line under the title runs to the edge of the tiles under it before it wraps */
+.unitpage .lead{font-size:19px;color:var(--muted)}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:26px}
-
-/* ---------- the hub's unit cards: one destination each, so the whole card is the link ---------- */
-.lcard{display:flex;flex-direction:column;gap:8px;padding:18px 20px;color:inherit}
-a.lcard{text-decoration:none;transition:transform .12s,box-shadow .12s}
-a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
-.lcard .no{font:600 13px var(--mono);color:var(--accent)}
-.lcard h2{font-size:21px}
-.lcard p{margin:0;font:500 14.5px/1.45 var(--display);color:var(--muted)}
-.lcard .cnt{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 13.5px var(--display);color:var(--muted);margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
 
 /* ---------- a lesson's tile, composed as on the unit pages of Units 1 to 8 ---------- */
 /* the picture band across the top (a photo, or a drawn placeholder until the photo exists), the element-style badge over
@@ -941,7 +941,7 @@ a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
    or a planned lesson's note). A lesson line
    whose TEKS codes wrap to a second line no longer starts that tile's title lower than its neighbours' */
 .lgrid>.ltile{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:0;align-content:start}
-.lgrid>.ltile>:is(.links,p.soon){grid-row:-2/-1}
+.lgrid>.ltile>:is(.links,p.soon,.foot){grid-row:-2/-1}
 .ltile .photo{display:block;width:calc(100% + 40px);max-width:none;height:92px;margin:0 -20px;object-fit:cover;background:var(--sunk)}
 .ltile .tile{position:relative;width:62px;height:70px;margin-top:-38px;display:grid;align-content:center;justify-items:center;gap:2px;flex:none;
   border:1.5px solid var(--accent);border-radius:9px;background:var(--accent-soft);color:var(--accent);box-shadow:0 0 0 3px var(--surface)}
@@ -993,6 +993,19 @@ a.lcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
 .ltile.blueprint .links a{background:var(--surface);color:var(--accent)}
 .ltile.blueprint .links a:hover{background:var(--accent-soft);filter:none}
 .ltile p.focus{margin:-12px 0 20px;font:500 14px/1.45 var(--display);color:var(--muted)}
+
+/* ---------- the hub's unit tiles: a lesson tile's picture, badge, line, title and question; one destination each, so the
+   whole tile is the link and its footer is one quiet row: what the unit holds on the left, the way in on the right ---------- */
+a.ltile{text-decoration:none;transition:transform .12s,box-shadow .12s}
+a.ltile:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+a.ltile:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+.ltile .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:auto -20px 0;padding:0 20px;
+  border-top:1px solid var(--line);font:500 13.5px var(--display);color:var(--muted);white-space:nowrap}
+.ltile .foot .open{display:inline-flex;align-items:center;gap:6px;font:700 14px var(--display);color:var(--accent)}
+.ltile .foot svg.ic{width:17px;height:17px;stroke-width:2.2;transition:transform .12s}
+a.ltile:hover .foot{background:var(--accent-soft)}
+a.ltile:hover .foot svg.ic{transform:translateX(3px)}
+@media (pointer:coarse){.ltile .foot{min-height:52px}}
 
 </style>
 </head>
