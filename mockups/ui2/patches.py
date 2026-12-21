@@ -47,10 +47,12 @@ def check(unit):
 
 # The drawing finish in the reading (app.js): every drawing gets it with the flags in FIN_DEFAULT. c: a dot or ball gets a
 # highlight and a darker edge (cLO-HI limits it to circles of that radius, in the drawing's own units); v: any other
-# filled shape gets a soft light; s: a soft shadow under the shape. FIN changes that for one drawing. Key: lesson; then
+# filled shape gets a soft light; s: a soft shadow under the shape; p: a card or box in a paper color with an outline
+# gets a faint light, and a shadow when it stands alone; t: a tinted tile with an outline in its own color gets a light;
+# l: a thick colored line gets a soft shadow. FIN changes that for one drawing. Key: lesson; then
 # the figure (0 is the opener drawing, n the nth figure of the sections) and its flags, or 'off' for a drawing that is
 # better flat. The drawing itself stays on the page as written: the light is laid over it when it comes into view.
-FIN_DEFAULT = 'c v s'
+FIN_DEFAULT = 'c v s p t l'
 FIN = {
 }
 

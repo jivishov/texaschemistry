@@ -355,7 +355,7 @@ a student does (with the unit's `drive.js`, as `check.js` loads it) and checks t
 | `shell.html` | Page frame: bar, Read and Missions tabs, Slides, settings |
 | `app.js` | Sections, worked examples, checks, missions, saved answers, model mounting, the part shown (`#read`, `#mission`) |
 | `ui.css` | The lesson UI's styles, taken from the lesson 7.5 mock |
-| `kit.css` | New look for the kit's own model controls, and the kit's content classes |
+| `kit.css` | New look for the kit's own model controls, the kit's content classes, and the finish for models built from HTML |
 | `adapter.js` | Model readouts keep their subscripts when a row changes width; Play, Pause, Reset and Start over buttons become icons, also a button a model sets to one of those words later (Unit 4's "Freeze", which reads "Pause" while its ice grows); a model's playback and view controls move into one bar under its stage, its other control rows above it, and a step or restart button with a word shows the house sign (part 3) |
 | `finish2d.js` | The drawing finish for the models' 2D canvases (see Picture quality) |
 | `check.js` | End-to-end check |
@@ -474,11 +474,15 @@ Three declared changes to how a picture is made. None changes a model's data, it
   build stops if a declared piece is in none of the unit's files.
 - **The drawing finish** (`app.js`; flags in `patches.py`, `FIN_DEFAULT` and `FIN`; canvases in `finish2d.js`). A soft
   light on the filled shapes of a 2D drawing, so a flat sketch reads as objects. One look in three places:
-  - *Reading drawings.* Every drawing of the reading is marked `data-fin="c v s"` on its figure (a rendered picture gets
+  - *Reading drawings.* Every drawing of the reading is marked `data-fin="c v s p t l"` on its figure (a rendered picture gets
     none; `FIN` changes the flags for one drawing, or turns it `off`). `c`: a dot or ball gets a highlight and a darker
     edge. `v`: any other filled shape gets light from the upper left, or an even light from above when it is a bar.
-    `s`: a soft shadow under the shape. The light is a second shape laid over the first; the drawing's own markup stays
-    byte for byte, so the drawings check of the audit is unchanged.
+    `s`: a soft shadow under the shape. `p`: a card or box drawn in a paper color with an outline (a flow box, a label
+    plate, a house) gets a faint light, and a shadow when it stands alone; tiles packed in a grid get the light and no
+    shadow, and a colored card over 30% of the drawing counts as a card. `t`: a tinted tile with an outline in its own
+    color (a sublevel, a shaded cell of a periodic table) gets a light from above. `l`: a thick colored line (a wave, a
+    pipe) gets a soft shadow. The light is a second shape laid over the first; the drawing's own markup stays byte for
+    byte, so the drawings check of the audit is unchanged.
   - *Models drawn in SVG.* The same pass with `c v` and no shadow, so a model's own shapes are never changed. The added
     shapes carry no id, class or data attribute. When a model redraws or moves a shape the drawing is finished again; if
     that costs more than 5 ms while the drawing keeps changing, the finish waits until it has been still for half a second.
@@ -487,10 +491,20 @@ Three declared changes to how a picture is made. None changes a model's data, it
     it hands out lays the same light over each plain fill, after the model's own call. At most 500 shapes a
     frame. The 3D views and Unit 4's ray-cast atoms are not touched.
 
-  Left flat on purpose: a shape in a panel color (paper, sunk, line), a see-through wash, a shape over 30% of the drawing,
-  one already drawn with a gradient, a stroked line, rings around one center (a wheel, a target), button icons, and the
-  models built from HTML (tables, tiles, sorters). A bar keeps one color along its length, so a chart reads as before.
+  Left flat on purpose: a shape in a panel color with no outline, a dashed outline (an empty place), a see-through
+  wash, a shape over 30% of the drawing that is not a card, one already drawn with a gradient, a thin or gray line,
+  rings around one center (a wheel, a target), button icons, and drawings that are only words and lines (an equation,
+  a Lewis structure). A bar keeps one color along its length, so a chart reads as before.
   `window.U2NOFIN = true` before the page's code turns all of it off. Not yet timed on a Chromebook.
+- **The finish for models built from HTML** (`kit.css`, last section). The models that are HTML, not a canvas or a
+  drawing (periodic tables, element cards, the calculator, sorters, step boxes, tables), in the reading and in a
+  mission's activity, get the same light in CSS: one sheen from above on a colored tile over the tile's own color, a
+  small lift under a tile or a key, a soft shadow under a card, a shallow well for a board, a screen or a readout, and
+  a small lift under a model's buttons. Paint only: no size, space or text changes, so the height gate is unaffected.
+  The shadows are written with `:where()`, so a model's own ring around a tile (picked, right, wrong) wins. A dashed
+  outline stays flat. Three fixes ride along: the calculator's key signs sat on the left edge of each key and are now in
+  the middle; the words of 6.2's and 6.3's choice buttons are centered; a table a model fills in has its head on a band.
+  Both themes have their own strengths of light (`--fin-sheen`, `--fin-lift`, `--fin-key`, `--fin-card`, `--fin-well`).
 
 ## How content moves
 

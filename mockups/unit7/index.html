@@ -920,6 +920,43 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 /* the house's line icon (restart) in a model inside an activity: the page's copy of ui.css leaves out an activity's
    parts, so the icon keeps its line here */
 .btn svg.ic.icr{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- the finish for models built from HTML (tiles, keys, cards, boards, tables) ---------- */
+/* The models that are HTML, not a canvas or a drawing, get the light of the drawings: one sheen from above on a colored
+   tile, laid over the tile's own color; a small lift under a tile or a key; a soft shadow under a card; a shallow well
+   for a board, a screen or a readout. Only paint: no size, space or text changes, so no model grows. The shadows carry
+   no weight in the cascade (:where), so a model's own ring around a tile (picked, right, wrong) always wins. A dashed
+   outline marks an empty place and stays flat. */
+:root{--fin-sheen:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,0) 48%,rgba(0,0,0,0) 62%,rgba(0,0,0,.075));
+  --fin-lift:inset 0 1px 0 rgba(255,255,255,.65),0 1px 2px rgba(11,31,26,.13),0 2px 5px -2px rgba(11,31,26,.17);
+  --fin-key:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(11,31,26,.07),0 1px 2px rgba(11,31,26,.14),0 3px 6px -3px rgba(11,31,26,.22);
+  --fin-card:0 1px 2px rgba(11,31,26,.05),0 8px 18px -10px rgba(11,31,26,.24);
+  --fin-well:inset 0 1px 3px rgba(11,31,26,.1),inset 0 0 0 1px rgba(11,31,26,.015)}
+[data-theme=dark]{--fin-sheen:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 48%,rgba(0,0,0,0) 62%,rgba(0,0,0,.2));
+  --fin-lift:inset 0 1px 0 rgba(255,255,255,.1),0 1px 2px rgba(0,0,0,.4),0 2px 5px -2px rgba(0,0,0,.45);
+  --fin-key:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.4),0 3px 6px -3px rgba(0,0,0,.5);
+  --fin-card:0 1px 2px rgba(0,0,0,.3),0 8px 18px -10px rgba(0,0,0,.65);
+  --fin-well:inset 0 1px 3px rgba(0,0,0,.4)}
+/* a colored tile: an element cell of a periodic table, an element card, a digit that counts, a formula part */
+:is(.sim,.acthost) :is(button.pc:not(.nov),button.pt,.fptile,div.ec:not(.ghost),.nb:not(.gap,.unk),.d.sig,.d.trail),.sim :is(.box.on,ol.u9steps li.on){background-image:var(--fin-sheen)!important}
+:where(.sim,.acthost) :where(button.pc:not(.nov),button.pt,.fptile,div.ec:not(.ghost),.nb:not(.gap,.unk),.d.sig,.d.trail){box-shadow:var(--fin-lift)}
+/* a card that holds a task, a step or one element */
+:where(.sim,.acthost) :where(.one,.sortcard,li.tlc,.elx,.box,.sdsp,ol.u9steps li,table.halo td:not(.same)){box-shadow:var(--fin-card)}
+/* a board a model is built on, a screen and a readout sit a little below the card */
+:where(.sim,.acthost) :where(.ro,.isomain,.lwboard,.nl-board,.setup,.u71obs,.calc .disp,.u9eq){box-shadow:var(--fin-well)}
+/* a control inside a model: a plain button has a small lift, the filled one a light from above */
+:where(.sim,.acthost) :where(.btn:not(.primary,.off,:disabled)){box-shadow:inset 0 -1px 0 rgba(11,31,26,.05),0 1px 2px rgba(11,31,26,.07)}
+:where(.sim,.acthost) :where(.btn.primary:not(:disabled)){box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(11,31,26,.2),0 3px 8px -4px rgba(11,31,26,.35)}
+/* the calculator: a body with its own light, keys as keycaps with the sign in the middle, a screen set in */
+:is(.sim,.acthost) .calc .body{background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 30%,rgba(0,0,0,.035));box-shadow:var(--fin-card),inset 0 1px 0 rgba(255,255,255,.7)}
+[data-theme=dark] :is(.sim,.acthost) .calc .body{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 30%,rgba(0,0,0,.16));box-shadow:var(--fin-card),inset 0 1px 0 rgba(255,255,255,.08)}
+:is(.sim,.acthost) .calc .keys .btn{justify-content:center;text-align:center;padding-left:0;padding-right:0;box-shadow:var(--fin-key)}
+:is(.sim,.acthost) .calc .keys .btn:active{box-shadow:inset 0 1px 2px rgba(11,31,26,.2);transform:translateY(1px)}
+/* a color swatch in a legend */
+:where(.sim,.acthost) :where(ul.key i:not(.lead),.ptleg i,i[style*=background]){box-shadow:inset 0 0 0 1px rgba(11,31,26,.16),inset 0 6px 4px -4px rgba(255,255,255,.6)}
+/* a choice in a grid of choices (6.2 and 6.3: the kinds of reaction): the word in the middle of its button, not on its left edge */
+.sim:is(.u6ts,.u63cs) .types .btn{justify-content:center}
+/* a table of numbers a model fills in: its head on a band */
+.sim :is(table.masst,.u5ef table,.gapf table) thead th{background:var(--sunk)}
 
 /* Unit 7's own styles on the new pages.
    The task-list activities (7.2 barometer, 7.3 syringe, 7.4 bath and night, 7.5 launch, 7.6 tube) draw every task at once

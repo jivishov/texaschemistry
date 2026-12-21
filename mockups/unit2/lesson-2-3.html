@@ -919,6 +919,43 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 /* the house's line icon (restart) in a model inside an activity: the page's copy of ui.css leaves out an activity's
    parts, so the icon keeps its line here */
 .btn svg.ic.icr{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- the finish for models built from HTML (tiles, keys, cards, boards, tables) ---------- */
+/* The models that are HTML, not a canvas or a drawing, get the light of the drawings: one sheen from above on a colored
+   tile, laid over the tile's own color; a small lift under a tile or a key; a soft shadow under a card; a shallow well
+   for a board, a screen or a readout. Only paint: no size, space or text changes, so no model grows. The shadows carry
+   no weight in the cascade (:where), so a model's own ring around a tile (picked, right, wrong) always wins. A dashed
+   outline marks an empty place and stays flat. */
+:root{--fin-sheen:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,0) 48%,rgba(0,0,0,0) 62%,rgba(0,0,0,.075));
+  --fin-lift:inset 0 1px 0 rgba(255,255,255,.65),0 1px 2px rgba(11,31,26,.13),0 2px 5px -2px rgba(11,31,26,.17);
+  --fin-key:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(11,31,26,.07),0 1px 2px rgba(11,31,26,.14),0 3px 6px -3px rgba(11,31,26,.22);
+  --fin-card:0 1px 2px rgba(11,31,26,.05),0 8px 18px -10px rgba(11,31,26,.24);
+  --fin-well:inset 0 1px 3px rgba(11,31,26,.1),inset 0 0 0 1px rgba(11,31,26,.015)}
+[data-theme=dark]{--fin-sheen:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 48%,rgba(0,0,0,0) 62%,rgba(0,0,0,.2));
+  --fin-lift:inset 0 1px 0 rgba(255,255,255,.1),0 1px 2px rgba(0,0,0,.4),0 2px 5px -2px rgba(0,0,0,.45);
+  --fin-key:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.4),0 3px 6px -3px rgba(0,0,0,.5);
+  --fin-card:0 1px 2px rgba(0,0,0,.3),0 8px 18px -10px rgba(0,0,0,.65);
+  --fin-well:inset 0 1px 3px rgba(0,0,0,.4)}
+/* a colored tile: an element cell of a periodic table, an element card, a digit that counts, a formula part */
+:is(.sim,.acthost) :is(button.pc:not(.nov),button.pt,.fptile,div.ec:not(.ghost),.nb:not(.gap,.unk),.d.sig,.d.trail),.sim :is(.box.on,ol.u9steps li.on){background-image:var(--fin-sheen)!important}
+:where(.sim,.acthost) :where(button.pc:not(.nov),button.pt,.fptile,div.ec:not(.ghost),.nb:not(.gap,.unk),.d.sig,.d.trail){box-shadow:var(--fin-lift)}
+/* a card that holds a task, a step or one element */
+:where(.sim,.acthost) :where(.one,.sortcard,li.tlc,.elx,.box,.sdsp,ol.u9steps li,table.halo td:not(.same)){box-shadow:var(--fin-card)}
+/* a board a model is built on, a screen and a readout sit a little below the card */
+:where(.sim,.acthost) :where(.ro,.isomain,.lwboard,.nl-board,.setup,.u71obs,.calc .disp,.u9eq){box-shadow:var(--fin-well)}
+/* a control inside a model: a plain button has a small lift, the filled one a light from above */
+:where(.sim,.acthost) :where(.btn:not(.primary,.off,:disabled)){box-shadow:inset 0 -1px 0 rgba(11,31,26,.05),0 1px 2px rgba(11,31,26,.07)}
+:where(.sim,.acthost) :where(.btn.primary:not(:disabled)){box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(11,31,26,.2),0 3px 8px -4px rgba(11,31,26,.35)}
+/* the calculator: a body with its own light, keys as keycaps with the sign in the middle, a screen set in */
+:is(.sim,.acthost) .calc .body{background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 30%,rgba(0,0,0,.035));box-shadow:var(--fin-card),inset 0 1px 0 rgba(255,255,255,.7)}
+[data-theme=dark] :is(.sim,.acthost) .calc .body{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 30%,rgba(0,0,0,.16));box-shadow:var(--fin-card),inset 0 1px 0 rgba(255,255,255,.08)}
+:is(.sim,.acthost) .calc .keys .btn{justify-content:center;text-align:center;padding-left:0;padding-right:0;box-shadow:var(--fin-key)}
+:is(.sim,.acthost) .calc .keys .btn:active{box-shadow:inset 0 1px 2px rgba(11,31,26,.2);transform:translateY(1px)}
+/* a color swatch in a legend */
+:where(.sim,.acthost) :where(ul.key i:not(.lead),.ptleg i,i[style*=background]){box-shadow:inset 0 0 0 1px rgba(11,31,26,.16),inset 0 6px 4px -4px rgba(255,255,255,.6)}
+/* a choice in a grid of choices (6.2 and 6.3: the kinds of reaction): the word in the middle of its button, not on its left edge */
+.sim:is(.u6ts,.u63cs) .types .btn{justify-content:center}
+/* a table of numbers a model fills in: its head on a band */
+.sim :is(table.masst,.u5ef table,.gapf table) thead th{background:var(--sunk)}
 
 /* ===== Lesson 2.3 reading additions ===== */
 .hook .hookrow{display:flex;align-items:center;gap:18px}
@@ -1376,7 +1413,7 @@ table.mn23 td:not(:first-child){font-family:var(--mono);font-size:.95em}
       <div class="kick keep">Unit 2 · Atomic Structure &amp; Theory · Lesson 2.3</div>
       <h1>Average atomic mass</h1>
       <div class="meta"><span>2 models to try</span><span>4 worked examples</span><span>10 quick checks</span></div>
-      <figure class="illo" data-fin="c v s"><span class="im hook"><div class="hookrow"><span data-tile="17|Cl|Chlorine|35.45"></span><div class="hookt"><p class="hk1">17 protons.</p><p class="hk2">18 or 20 neutrons.</p><p class="hk3">Why <b>35.45</b>?</p></div></div><span class="pend">Drawing for now · photo render pending</span></span><figcaption>Chlorine's tile on the periodic table. Every chlorine atom is built from whole numbers of particles, yet the listed atomic mass is a decimal.</figcaption></figure>
+      <figure class="illo" data-fin="c v s p t l"><span class="im hook"><div class="hookrow"><span data-tile="17|Cl|Chlorine|35.45"></span><div class="hookt"><p class="hk1">17 protons.</p><p class="hk2">18 or 20 neutrons.</p><p class="hk3">Why <b>35.45</b>?</p></div></div><span class="pend">Drawing for now · photo render pending</span></span><figcaption>Chlorine's tile on the periodic table. Every chlorine atom is built from whole numbers of particles, yet the listed atomic mass is a decimal.</figcaption></figure>
       <p data-simple="The periodic table says chlorine has an atomic mass of 35.45. But a chlorine atom has 17 protons and 18 or 20 neutrons. An atom cannot have part of a neutron. So the decimal must come from somewhere else. It comes from how chlorine atoms are mixed in nature.">Look at chlorine on the periodic table and you will find the number 35.45. A chlorine atom has 17 protons and either 18 or 20 neutrons. No atom can have 18.45 neutrons, so the decimal cannot come from counting the particles in one atom. Instead, it comes from the way atoms of an element are mixed together in nature.</p>
       <div class="card dqcard"><div class="kick">Driving question</div><p>If every atom is built from whole particles, why is the atomic mass on the periodic table a decimal?</p></div>
       <div class="card box"><div class="kick">In this chapter you will</div>
@@ -1390,7 +1427,7 @@ table.mn23 td:not(:first-child){font-family:var(--mono);font-size:.95em}
       <p data-simple="In grams, the mass of one atom is a tiny number. So chemists use a special unit, the atomic mass unit (u). A carbon-12 atom has a mass of exactly 12 u. That is the standard. The masses of all other atoms are compared with carbon-12.">In grams, the mass of one atom is extremely small; a chlorine atom is about 6 × 10<sup>−23</sup> g. Chemists therefore use a unit suited to atoms, the <button class="term" data-term="atomic mass unit">atomic mass unit</button> (u). It is defined from one isotope: a carbon-12 atom has a mass of exactly 12 u, so 1 u is one twelfth of the mass of a carbon-12 atom, about 1.66 × 10<sup>−24</sup> g. Every other atomic mass is measured relative to carbon-12.</p>
       <p data-simple="A proton and a neutron are each about 1 u. A proton has about 1,836 times the mass of an electron. So electrons add almost nothing.">On this scale, a proton is 1.007276 u and a neutron is 1.008665 u, both close to 1 u. An electron is only 0.000549 u, so electrons add very little to an atom's mass.</p>
       <p data-simple="A mass spectrometer measures isotopic masses. It gives atoms a charge, makes them move fast and bends them with a magnet. Light ions bend more than heavy ones. So each isotope hits a different spot, and a detector counts them. Francis Aston built one of the first in 1919. He showed that many elements are mixtures of isotopes.">Isotopic masses are measured with a <button class="term" data-term="mass spectrometer">mass spectrometer</button>. It turns atoms into ions, speeds them up and sends them through a magnetic field. Strictly, the bend depends on an ion's mass divided by its charge. Here every ion carries the same +1 charge, so the field bends lighter ions more than heavier ones, and each isotope lands in its own place, and a detector counts the ions that arrive there. Francis Aston built one of the first such instruments in 1919 and used it to show that many elements, including neon and chlorine, are mixtures of isotopes. He won the 1922 Nobel Prize in Chemistry for this work.</p>
-      <figure class="card dfig" id="fig-r1-1" data-fin="c v s"><div class="im" data-fig="ms"></div><figcaption>A mass spectrometer, simplified. Real designs vary, and the ion beam is invisible. The magnet sorts ions by mass-to-charge ratio; with every ion given the same +1 charge, that sorts them by mass. The detector counts the ions of each isotope.</figcaption></figure>
+      <figure class="card dfig" id="fig-r1-1" data-fin="c v s p t l"><div class="im" data-fig="ms"></div><figcaption>A mass spectrometer, simplified. Real designs vary, and the ion beam is invisible. The magnet sorts ions by mass-to-charge ratio; with every ion given the same +1 charge, that sorts them by mass. The detector counts the ions of each isotope.</figcaption></figure>
       <p data-simple="The graph is called a mass spectrum. Each bar is one isotope. The position of the bar shows its isotopic mass. The height shows its percent abundance: the percent of atoms that are that isotope. For chlorine, 75.76% of atoms are chlorine-35 and 24.24% are chlorine-37. Together they make 100%.">The result is a <button class="term" data-term="mass spectrum">mass spectrum</button>: a bar for each isotope, placed at its <button class="term" data-term="isotopic mass">isotopic mass</button> on the horizontal axis. Its height is the isotope's <button class="term" data-term="percent abundance">percent abundance</button>, the percentage of the element's atoms that are that isotope. For chlorine, the bar at 34.968853 u reaches 75.76% and the bar at 36.965903 u reaches 24.24%. The percent abundances of all the isotopes add up to 100%.</p>
       <div class="card keybox"><div class="kick">Key idea</div><p>A mass spectrometer sorts an element's atoms, as ions of equal charge, by mass. It measures each isotope's mass and the share of atoms that have it.</p></div>
       <div class="card model" id="sim-massSpec">
@@ -1441,7 +1478,7 @@ table.mn23 td:not(:first-child){font-family:var(--mono);font-size:.95em}
     <section id="r5" data-title="Why the periodic table shows a decimal">
       <h2><small>§2.3.3</small> Why the periodic table shows a decimal <button class="link" data-listen="r5">Listen</button></h2>
       <p data-simple="The most common isotope pulls the average toward it. Three quarters of chlorine atoms are chlorine-35. So the average, 35.45 u, is close to chlorine-35. The plain mean, 35.97 u, would only be right if both isotopes were equally common.">A weighted average is pulled toward the values that occur most often. Chlorine-35 makes up about three quarters of chlorine atoms, so chlorine's average, 35.45 u, sits much closer to 34.97 u than to 36.97 u. The plain mean of the two masses, 35.97 u, would be correct only if both isotopes were equally common.</p>
-      <figure class="card dfig" id="fig-r5-2" data-fin="c v s"><div class="im" data-fig="line" data-el="Cl"></div><figcaption>Chlorine on a mass line. Dot size shows abundance. The weighted average sits near chlorine-35; the plain mean sits halfway.</figcaption></figure>
+      <figure class="card dfig" id="fig-r5-2" data-fin="c v s p t l"><div class="im" data-fig="line" data-el="Cl"></div><figcaption>Chlorine on a mass line. Dot size shows abundance. The weighted average sits near chlorine-35; the plain mean sits halfway.</figcaption></figure>
       <p data-simple="So now we can answer the question. No chlorine atom has a mass of 35.45 u. Each atom is chlorine-35 or chlorine-37. The number 35.45 describes the whole mixture. A class can have an average score of 83.5 even if every score is a whole number.">This answers the opening question. The periodic table value 35.45 u is not the mass of any chlorine atom. Every chlorine atom is either chlorine-35 (34.968853 u) or chlorine-37 (36.965903 u). The decimal describes the mixture, in the same way that a class average of 83.5 can come from scores that are all whole numbers.</p>
       <p data-simple="Two more reasons for the decimal: isotopic masses are not whole numbers, and the percents are not round numbers. Even helium, which is almost all helium-4, has an average of 4.0026 u.">Two other factors also make the value a decimal: isotopic masses are not whole numbers, and the percent abundances are not simple fractions. Even an element with one main isotope does not have a whole-number average. Natural helium is about 99.9999% helium-4 (4.002603 u), so its average is 4.0026 u.</p>
       <div class="card keybox"><div class="kick">Key idea</div><p>Average atomic mass is a decimal pulled toward the most abundant isotope. It describes a mixture of isotopes, so no single atom in the mixture has that mass. An element with only one natural isotope, such as fluorine, is different: all its atoms have the listed mass.</p></div>
@@ -2976,13 +3013,16 @@ show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0])
    makes in SVG (an svg inside .sim; the models' canvases get the same look from adapter.js).
    What: a dot or ball gets a highlight and a darker edge (flag c, or cLO-HI for a range of radii); any other filled shape
    light from the upper left, or an even light from above when it is a rectangle or a long bar, so a bar keeps one color
-   along its length (v); and, in a reading drawing only, a soft shadow under the shape (s).
+   along its length (v); and, in a reading drawing only, a soft shadow under the shape (s). A reading drawing also gets:
+   a faint light on a card or box drawn in a paper color with an outline, and a shadow under it when it stands alone
+   (p; tiles packed in a grid get the light and no shadow); a light on a tinted tile with an outline in its own color
+   (t); and a soft shadow under a thick colored line such as a wave or a pipe (l).
    How: the light is a second shape laid over the first, with a see-through gradient. The drawing's own markup, colors
    and words stay as written; a model's shapes are not touched at all, and the added shapes carry no id, class or data
    of the shape they copy, so a model's own lookups never meet them. When a model redraws or moves a shape, its drawing
    is finished again. If that costs a slow machine more than 5 ms while the drawing keeps changing, the finish waits
    until the drawing has been still for half a second.
-   Left alone: a shape in a panel color (paper, sunk, line), a see-through wash, a shape that fills most of the drawing,
+   Left alone: a shape in a panel color with no outline, a dashed outline (an empty place), a see-through wash, a shape that fills most of the drawing,
    one already drawn with a gradient, a line that only has the default fill, rings around one center (a wheel or a
    target is flat, not a ball), icons in buttons, and everything when window.U2NOFIN is set. A drawing is finished the
    first time it comes into view, because a hidden drawing has no sizes to measure. */
@@ -3004,30 +3044,48 @@ function light(svg,flagText,shadow){
     +`<radialGradient id="${id}B" cx=".36" cy=".3" r=".82">${stop(0,'#fff',.4)+stop(.4,'#fff',.08)+stop(.7,'#000',0)+stop(1,'#000',.2)}</radialGradient>`
     +`<linearGradient id="${id}v" x1=".3" y1="0" x2=".7" y2="1">${stop(0,'#fff',.26)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.13)}</linearGradient>`
     +`<linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1">${stop(0,'#fff',.2)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.11)}</linearGradient>`
-    +`<filter id="${id}s" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.7" flood-color="#0b1f1a" flood-opacity=".2"/></filter>`;
-  const list=[];
+    +`<linearGradient id="${id}p" x1=".2" y1="0" x2=".8" y2="1">${stop(0,'#fff',.5)+stop(.5,'#fff',0)+stop(.6,'#000',0)+stop(1,'#000',.06)}</linearGradient>`
+    +`<linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1">${stop(0,'#fff',.5)+stop(.5,'#fff',0)+stop(.62,'#000',0)+stop(1,'#000',.1)}</linearGradient>`
+    +`<filter id="${id}s" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.7" flood-color="#0b1f1a" flood-opacity=".2"/></filter>`
+    +`<filter id="${id}S" x="-20%" y="-25%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0b1f1a" flood-opacity=".17"/></filter>`
+    +`<filter id="${id}l" x="-10%" y="-80%" width="120%" height="280%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="#0b1f1a" flood-opacity=".26"/></filter>`;
+  const list=[];let lines=0;
   svg.querySelectorAll('circle,ellipse,rect,path,polygon').forEach(el=>{
     if(el.closest('defs,marker,pattern,clipPath,mask,symbol'))return;
-    const cs=getComputedStyle(el),f=cs.fill;if(!f||f==='none'||f.startsWith('url')||cs.visibility==='hidden'||cs.display==='none')return;
-    const c=rgb(f);if(!c||isPanel(c))return;
+    const cs=getComputedStyle(el),f=cs.fill;if(!f||f.startsWith('url')||cs.visibility==='hidden'||cs.display==='none')return;
+    const sw=cs.stroke&&cs.stroke!=='none'?parseFloat(cs.strokeWidth)||0:0,sc=sw?rgb(cs.stroke):null,dash=cs.strokeDasharray&&cs.strokeDasharray!=='none';
+    if(f==='none'){ /* a thick colored line (a wave, a pipe): a soft shadow under it */
+      if(!shadow||!has('l')||!has('s')||el.tagName!=='path'||sw<2.6||dash||!sc||isPanel(sc)||Math.max(sc[0],sc[1],sc[2])-Math.min(sc[0],sc[1],sc[2])<60||el.style.filter||el.getAttribute('filter'))return;
+      let lb;try{lb=el.getBBox()}catch(e){return}if(!lb||lb.width<8||lb.height<8)return;el.style.filter='url(#'+id+'l)';lines++;return}
+    const c=rgb(f);if(!c)return;
     if(c[0]+c[1]+c[2]===0&&cs.stroke!=='none'&&!el.closest('[fill]')&&!el.style.fill)return;
     const own=c[3]*(+cs.fillOpacity||1)*(+cs.opacity||1);let eff=own;for(let g=el.parentElement;g&&g!==svg;g=g.parentElement)eff*=+getComputedStyle(g).opacity||1;
-    if(eff<.45)return;
+    let kind='';
+    if(isPanel(c)){if(!has('p')||!sw||dash||eff<.9)return;kind='p'} /* a card or a box in a paper color, with an outline */
+    else if(eff<.45){if(!has('t')||el.tagName!=='rect'||!sw||dash||eff<.1||!sc||isPanel(sc))return;kind='t'} /* a tinted tile with an outline in its own color */
     let b;try{b=el.getBBox()}catch(e){return}if(!b||b.width<=0||b.height<=0)return;
-    const round=(el.tagName==='circle'||el.tagName==='ellipse')&&Math.abs(b.width-b.height)<.2*b.width,q=el.getBoundingClientRect();
-    list.push({el,cs,b,own,eff,round,r:b.width/2,x:q.left+q.width/2,y:q.top+q.height/2,w:q.width})});
+    if(!kind&&sw&&!dash&&has('p')&&el.tagName==='rect'&&eff>=.9&&b.width*b.height>.3*area)kind='p'; /* a large colored card */
+    const round=!kind&&(el.tagName==='circle'||el.tagName==='ellipse')&&Math.abs(b.width-b.height)<.2*b.width,q=el.getBoundingClientRect();
+    list.push({el,cs,b,own,eff,round,kind,q,r:b.width/2,x:q.left+q.width/2,y:q.top+q.height/2,w:q.width})});
+  const cards=list.filter(o=>o.kind),near=(a,z)=>a.left<z.right+3&&z.left<a.right+3&&a.top<z.bottom+3&&z.top<a.bottom+3;
+  /* a card stands alone when no card of about its size touches it: tiles packed in a grid get the light but no shadow */
+  const alone=o=>!cards.some(p=>{if(p===o||!near(o.q,p.q))return false;const A=o.q.width*o.q.height,Z=p.q.width*p.q.height;return A<4*Z&&Z<4*A});
   const rings=list.filter(o=>o.round);let n=0;
-  list.forEach(o=>{const{el,cs,b,own,eff,round,r}=o;let g=null;
+  list.forEach(o=>{const{el,cs,b,own,eff,round,r,kind}=o;let g=null;const m=Math.min(b.width,b.height),a=b.width*b.height;
     const ring=round&&rings.some(p=>p!==o&&Math.abs(p.x-o.x)<.7&&Math.abs(p.y-o.y)<.7&&Math.abs(p.w-o.w)>.12*Math.max(p.w,o.w));
-    if(round&&!ring){if(!has('c')||r<lo)return;g=r<=hi?'b':'B'}
+    if(kind==='p'){if(m<14||a>.95*area)return;g='p'}
+    else if(kind==='t'){if(m<8||a>.3*area)return;g='t'}
+    else if(round&&!ring){if(!has('c')||r<lo)return;g=r<=hi?'b':'B'}
     else{if(!has('v')||Math.min(b.width,b.height)<5||b.width*b.height>.3*area)return;g=el.tagName!=='rect'&&b.width<1.6*b.height&&b.height<1.6*b.width?'v':'h'}
     const t=document.createElementNS(NS,el.tagName);for(const a of GEO)if(el.hasAttribute(a))t.setAttribute(a,el.getAttribute(a));
     t.setAttribute('data-fin','1');t.setAttribute('aria-hidden','true');
     const st=el.style,keep=['transform','transformOrigin','transformBox','clipPath','d'].map(k=>st[k]?k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+':'+st[k]+';':'').join('');
-    t.setAttribute('style',keep+(cs.fillRule==='evenodd'?'fill-rule:evenodd;':'')+'fill:url(#'+id+g+');fill-opacity:1;stroke:none;opacity:'+(own<.98?own.toFixed(2):1)+';filter:none;pointer-events:none');
+    t.setAttribute('style',keep+(cs.fillRule==='evenodd'?'fill-rule:evenodd;':'')+'fill:url(#'+id+g+');fill-opacity:1;stroke:none;opacity:'+(kind||own>=.98?1:own.toFixed(2))+';filter:none;pointer-events:none');
     el.after(t);n++;
-    if(shadow&&has('s')&&eff>=.9&&Math.min(b.width,b.height)>=(round?10:7)&&!st.filter&&!el.getAttribute('filter'))st.filter='url(#'+id+'s)'});
-  if(n)svg.prepend(defs);return n}
+    if(!shadow||!has('s')||st.filter||el.getAttribute('filter'))return;
+    if(kind){if(a<=.6*area&&alone(o))st.filter='url(#'+id+(m>=24?'S':'s')+')'}
+    else if(eff>=.9&&m>=(round?10:7))st.filter='url(#'+id+'s)'});
+  if(n||lines)svg.prepend(defs);return n}
 const done=new WeakSet(),state=new WeakMap();
 const figOf=svg=>{const f=svg.closest('figure[data-fin]');return f&&!svg.closest('.sim,[data-sim]')?f:null};
 const isModel=svg=>!!(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width>0&&svg.closest('.sim')&&!svg.closest('button,a,label,select,summary,.v3'));

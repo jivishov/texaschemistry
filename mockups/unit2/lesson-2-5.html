@@ -919,6 +919,43 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 /* the house's line icon (restart) in a model inside an activity: the page's copy of ui.css leaves out an activity's
    parts, so the icon keeps its line here */
 .btn svg.ic.icr{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- the finish for models built from HTML (tiles, keys, cards, boards, tables) ---------- */
+/* The models that are HTML, not a canvas or a drawing, get the light of the drawings: one sheen from above on a colored
+   tile, laid over the tile's own color; a small lift under a tile or a key; a soft shadow under a card; a shallow well
+   for a board, a screen or a readout. Only paint: no size, space or text changes, so no model grows. The shadows carry
+   no weight in the cascade (:where), so a model's own ring around a tile (picked, right, wrong) always wins. A dashed
+   outline marks an empty place and stays flat. */
+:root{--fin-sheen:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,0) 48%,rgba(0,0,0,0) 62%,rgba(0,0,0,.075));
+  --fin-lift:inset 0 1px 0 rgba(255,255,255,.65),0 1px 2px rgba(11,31,26,.13),0 2px 5px -2px rgba(11,31,26,.17);
+  --fin-key:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(11,31,26,.07),0 1px 2px rgba(11,31,26,.14),0 3px 6px -3px rgba(11,31,26,.22);
+  --fin-card:0 1px 2px rgba(11,31,26,.05),0 8px 18px -10px rgba(11,31,26,.24);
+  --fin-well:inset 0 1px 3px rgba(11,31,26,.1),inset 0 0 0 1px rgba(11,31,26,.015)}
+[data-theme=dark]{--fin-sheen:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 48%,rgba(0,0,0,0) 62%,rgba(0,0,0,.2));
+  --fin-lift:inset 0 1px 0 rgba(255,255,255,.1),0 1px 2px rgba(0,0,0,.4),0 2px 5px -2px rgba(0,0,0,.45);
+  --fin-key:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.4),0 3px 6px -3px rgba(0,0,0,.5);
+  --fin-card:0 1px 2px rgba(0,0,0,.3),0 8px 18px -10px rgba(0,0,0,.65);
+  --fin-well:inset 0 1px 3px rgba(0,0,0,.4)}
+/* a colored tile: an element cell of a periodic table, an element card, a digit that counts, a formula part */
+:is(.sim,.acthost) :is(button.pc:not(.nov),button.pt,.fptile,div.ec:not(.ghost),.nb:not(.gap,.unk),.d.sig,.d.trail),.sim :is(.box.on,ol.u9steps li.on){background-image:var(--fin-sheen)!important}
+:where(.sim,.acthost) :where(button.pc:not(.nov),button.pt,.fptile,div.ec:not(.ghost),.nb:not(.gap,.unk),.d.sig,.d.trail){box-shadow:var(--fin-lift)}
+/* a card that holds a task, a step or one element */
+:where(.sim,.acthost) :where(.one,.sortcard,li.tlc,.elx,.box,.sdsp,ol.u9steps li,table.halo td:not(.same)){box-shadow:var(--fin-card)}
+/* a board a model is built on, a screen and a readout sit a little below the card */
+:where(.sim,.acthost) :where(.ro,.isomain,.lwboard,.nl-board,.setup,.u71obs,.calc .disp,.u9eq){box-shadow:var(--fin-well)}
+/* a control inside a model: a plain button has a small lift, the filled one a light from above */
+:where(.sim,.acthost) :where(.btn:not(.primary,.off,:disabled)){box-shadow:inset 0 -1px 0 rgba(11,31,26,.05),0 1px 2px rgba(11,31,26,.07)}
+:where(.sim,.acthost) :where(.btn.primary:not(:disabled)){box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(11,31,26,.2),0 3px 8px -4px rgba(11,31,26,.35)}
+/* the calculator: a body with its own light, keys as keycaps with the sign in the middle, a screen set in */
+:is(.sim,.acthost) .calc .body{background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 30%,rgba(0,0,0,.035));box-shadow:var(--fin-card),inset 0 1px 0 rgba(255,255,255,.7)}
+[data-theme=dark] :is(.sim,.acthost) .calc .body{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 30%,rgba(0,0,0,.16));box-shadow:var(--fin-card),inset 0 1px 0 rgba(255,255,255,.08)}
+:is(.sim,.acthost) .calc .keys .btn{justify-content:center;text-align:center;padding-left:0;padding-right:0;box-shadow:var(--fin-key)}
+:is(.sim,.acthost) .calc .keys .btn:active{box-shadow:inset 0 1px 2px rgba(11,31,26,.2);transform:translateY(1px)}
+/* a color swatch in a legend */
+:where(.sim,.acthost) :where(ul.key i:not(.lead),.ptleg i,i[style*=background]){box-shadow:inset 0 0 0 1px rgba(11,31,26,.16),inset 0 6px 4px -4px rgba(255,255,255,.6)}
+/* a choice in a grid of choices (6.2 and 6.3: the kinds of reaction): the word in the middle of its button, not on its left edge */
+.sim:is(.u6ts,.u63cs) .types .btn{justify-content:center}
+/* a table of numbers a model fills in: its head on a band */
+.sim :is(table.masst,.u5ef table,.gapf table) thead th{background:var(--sunk)}
 
 /* Lesson 2.5 reading additions */
 #we5 .lvl{background:color-mix(in srgb,var(--accent) 60%,var(--paper));color:var(--ink)}
@@ -1386,7 +1423,7 @@ table.lewtab .lwi{font-size:1.15em}
 </tbody></table></div>
       <p data-simple="Every orbital holds 2 electrons at most. A p sublevel has 3 orbitals, so it holds 6 electrons. Level 2 holds 2 + 6 = 8 electrons. Level 3 holds 2 + 6 + 10 = 18.">The table follows from one rule: every orbital holds at most two electrons. A p sublevel has three orbitals, so it holds 3 × 2 = 6 electrons. Adding up the sublevels gives the capacity of a whole level: level 2 holds 2 + 6 = 8, and level 3 holds 2 + 6 + 10 = 18.</p>
       <div class="card keybox"><div class="kick">Key idea</div><p>Energy levels contain sublevels (s, p, d, f), and sublevels contain orbitals. Each orbital holds 2 electrons, so s holds 2, p holds 6, d holds 10 and f holds 14.</p></div>
-      <figure class="card dfig" id="fig-r1-1" data-fin="c v s"><div class="im"><svg viewBox="0 0 520 130" role="img" aria-label="Simplified shapes of orbitals: an s orbital is a sphere; the three p orbitals are dumbbells pointing along three directions at right angles">
+      <figure class="card dfig" id="fig-r1-1" data-fin="c v s p t l"><div class="im"><svg viewBox="0 0 520 130" role="img" aria-label="Simplified shapes of orbitals: an s orbital is a sphere; the three p orbitals are dumbbells pointing along three directions at right angles">
     <g font-family="'Charis SIL', Georgia, serif" fill="var(--ink)" font-size="14" font-weight="700" text-anchor="middle"><text x="70" y="124">s: 1 orbital</text><text x="330" y="124">p: 3 orbitals</text></g>
     <circle cx="70" cy="58" r="40" fill="var(--accent)" fill-opacity=".28" stroke="var(--accent)" stroke-width="1.5"/><circle cx="70" cy="58" r="3" fill="var(--ink)"/>
     <g fill="#e8743b" fill-opacity=".35" stroke="#e8743b" stroke-width="1.5"><ellipse cx="202" cy="58" rx="22" ry="14"/><ellipse cx="248" cy="58" rx="22" ry="14"/></g><text x="225" y="22" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--mono)">p (x)</text>
@@ -1402,7 +1439,7 @@ table.lewtab .lwi{font-size:1.15em}
       <h2><small>§2.5.2</small> The filling order <button class="link" data-listen="r2">Listen</button></h2>
       <p data-simple="An electron configuration shows which sublevels hold an atom&#x27;s electrons. Electrons fill the lowest-energy sublevels first. The small raised number is the number of electrons in that sublevel. Hydrogen is 1s&lt;sup&gt;1&lt;/sup&gt;. Helium is 1s&lt;sup&gt;2&lt;/sup&gt;. Lithium is 1s&lt;sup&gt;2&lt;/sup&gt; 2s&lt;sup&gt;1&lt;/sup&gt;.">An <button class="term" data-term="electron configuration">electron configuration</button> lists which sublevels an atom's electrons occupy. Electrons fill the lowest-energy sublevels first, the way water fills a container from the bottom. Each sublevel is written with a superscript for the number of electrons in it. Hydrogen is 1s<sup>1</sup> and helium is 1s<sup>2</sup>; lithium's third electron must go into level 2, so lithium is 1s<sup>2</sup> 2s<sup>1</sup>.</p>
       <p data-simple="Levels overlap in energy. 4s is lower in energy than 3d. So after 3p, electrons go into 4s first. Then 3d fills. Follow the arrows in the diagram to get the order: 1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p.">The energy levels overlap. The 4s sublevel is lower in energy than 3d, so after 3p fills, the next two electrons go into 4s, and only then does 3d begin. The diagonal rule below gives the complete order: 1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p.</p>
-      <figure class="card dfig" id="fig-r2-2" data-fin="c v s"><div class="im"><svg class="diag" viewBox="0 0 572 376" role="img" aria-label="Diagonal rule: sublevels listed in rows by energy level, with diagonal arrows giving the filling order 1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p, 5s, 4d, 5p, 6s, 4f"></svg></div><figcaption>The diagonal rule. Write the sublevels in rows, then follow each arrow from its top to its bottom, starting with the top arrow.</figcaption></figure>
+      <figure class="card dfig" id="fig-r2-2" data-fin="c v s p t l"><div class="im"><svg class="diag" viewBox="0 0 572 376" role="img" aria-label="Diagonal rule: sublevels listed in rows by energy level, with diagonal arrows giving the filling order 1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p, 5s, 4d, 5p, 6s, 4f"></svg></div><figcaption>The diagonal rule. Write the sublevels in rows, then follow each arrow from its top to its bottom, starting with the top arrow.</figcaption></figure>
       <div class="card keybox"><div class="kick">Key idea</div><p>Electrons fill sublevels from lowest to highest energy. The order is 1s 2s 2p 3s 3p 4s 3d 4p: 4s fills before 3d.</p></div>
       <div class="card model" id="sim-orbitalBoard">
         <div class="sim-top"><div><div class="kick">Try it · Fill an atom electron by electron</div><p class="do">Add electrons one at a time and watch the configuration grow. Where does electron 19 go? (SEP 1(G))</p></div></div>
@@ -1415,7 +1452,7 @@ table.lewtab .lwi{font-size:1.15em}
     <section id="r3" data-title="Reading the order from the table">
       <h2><small>§2.5.2</small> Reading the order from the table <button class="link" data-listen="r3">Listen</button></h2>
       <p data-simple="The periodic table follows the same order. Groups 1 and 2 are the s block. Groups 13 to 18 are the p block. Groups 3 to 12 are the d block. Read a period (row) from left to right to get the order. In period 4: 4s, then 3d, then 4p. The d block number is one less than the period number.">You do not need to memorize the diagonal rule. The periodic table is arranged in the same order. Groups 1 and 2 form the s <button class="term" data-term="block">block</button>, groups 13 to 18 the p block, and groups 3 to 12 the d block. Reading across a period, left to right, gives the order in which sublevels fill. In period 4 that is 4s, then 3d, then 4p. The d block is always one level behind: in period 4 it is 3d.</p>
-      <figure class="card dfig" id="fig-r3-3" data-fin="c v s"><div class="im"><svg class="blocks" viewBox="0 0 592 292" role="img" aria-label="Periods 1 to 5 of the periodic table colored by block: s block in groups 1 and 2, d block in groups 3 to 12, labeled 3d in period 4 and 4d in period 5, and p block in groups 13 to 18. Helium sits in group 18 but is an s-block element, 1s."></svg></div><figcaption>The blocks. Helium sits in group 18 with the noble gases, but its two electrons are 1s electrons. The f block (lanthanides and actinides) is placed below the main table.</figcaption></figure>
+      <figure class="card dfig" id="fig-r3-3" data-fin="c v s p t l"><div class="im"><svg class="blocks" viewBox="0 0 592 292" role="img" aria-label="Periods 1 to 5 of the periodic table colored by block: s block in groups 1 and 2, d block in groups 3 to 12, labeled 3d in period 4 and 4d in period 5, and p block in groups 13 to 18. Helium sits in group 18 but is an s-block element, 1s."></svg></div><figcaption>The blocks. Helium sits in group 18 with the noble gases, but its two electrons are 1s electrons. The f block (lanthanides and actinides) is placed below the main table.</figcaption></figure>
       <div class="card box faded" data-we="we1"></div>
       <div class="card box faded" data-we="we2,we3"></div>
       <p class="aside">This book writes sublevels in filling order. Many books list them by level number instead (iron as …3p<sup>6</sup> 3d<sup>6</sup> 4s<sup>2</sup>). Both forms describe the same electrons.</p>
@@ -1484,7 +1521,7 @@ table.lewtab .lwi{font-size:1.15em}
       <p data-simple="Halogens are in group 17. They have 7 valence electrons. They gain 1 electron and form 1− ions, like Cl&lt;sup&gt;−&lt;/sup&gt; in table salt. They are very reactive. Their atoms come in pairs, as diatomic molecules like Cl&lt;sub&gt;2&lt;/sub&gt;. Chlorine compounds kill germs in pools."><b><button class="term" data-term="halogen">Halogens</button> (group 17)</b> have 7 valence electrons, one short of an octet. They gain one electron to form 1− ions such as Cl<sup>−</sup>, which is the chloride ion in table salt, NaCl. Halogens are very reactive nonmetals, and fluorine is the most reactive nonmetal of all. As elements they exist as <button class="term" data-term="diatomic molecule">diatomic molecules</button>: at room temperature F<sub>2</sub> and Cl<sub>2</sub> are gases, Br<sub>2</sub> is a red-brown liquid and I<sub>2</sub> is a gray-black solid. Chlorine compounds disinfect swimming pools and drinking water.</p>
       <p data-simple="Noble gases are in group 18. Their outer level is full: 8 valence electrons, or 2 for helium. They almost never react. Neon glows in signs. Argon fills light bulbs. Helium fills balloons and, as a very cold liquid, cools MRI machines."><b><button class="term" data-term="noble gas">Noble gases</button> (group 18)</b> already have a full outer level: 8 valence electrons, or 2 for helium. They form no ions in ordinary chemistry and are almost unreactive. This lack of reactivity makes them useful. Neon glows red-orange in signs without reacting with the tube, argon fills incandescent light bulbs so the hot filament does not burn, and helium fills balloons because it is less dense than air and cannot burn. Liquid helium, at about −269 °C, cools the magnets in MRI scanners. Xenon and krypton form some compounds, made only under special conditions.</p>
       <div class="card keybox"><div class="kick">Key idea</div><p>Group 17: 7 valence electrons, gain 1 to form 1− ions, very reactive diatomic nonmetals. Group 18: full outer level, almost unreactive.</p></div>
-      <figure class="card dfig" id="fig-r8-4" data-fin="c v s"><div class="im"><svg viewBox="0 0 520 120" role="img" aria-label="Lewis dot structures across period 3 with arrows: sodium loses 1 electron to form Na plus, magnesium loses 2 to form Mg 2 plus, chlorine gains 1 to form Cl minus, argon is already full and forms no ion">
+      <figure class="card dfig" id="fig-r8-4" data-fin="c v s p t l"><div class="im"><svg viewBox="0 0 520 120" role="img" aria-label="Lewis dot structures across period 3 with arrows: sodium loses 1 electron to form Na plus, magnesium loses 2 to form Mg 2 plus, chlorine gains 1 to form Cl minus, argon is already full and forms no ion">
     <g font-family="'Charis SIL', Georgia, serif" text-anchor="middle" fill="var(--ink)">
      <g font-size="26" font-weight="700"><text x="65" y="52">Na</text><text x="195" y="52">Mg</text><text x="325" y="52">Cl</text><text x="455" y="52">Ar</text></g>
      <g fill="var(--neg)"><circle cx="65" cy="18" r="3.5"/><circle cx="195" cy="18" r="3.5"/><circle cx="227" cy="43" r="3.5"/>
@@ -3216,13 +3253,16 @@ show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0])
    makes in SVG (an svg inside .sim; the models' canvases get the same look from adapter.js).
    What: a dot or ball gets a highlight and a darker edge (flag c, or cLO-HI for a range of radii); any other filled shape
    light from the upper left, or an even light from above when it is a rectangle or a long bar, so a bar keeps one color
-   along its length (v); and, in a reading drawing only, a soft shadow under the shape (s).
+   along its length (v); and, in a reading drawing only, a soft shadow under the shape (s). A reading drawing also gets:
+   a faint light on a card or box drawn in a paper color with an outline, and a shadow under it when it stands alone
+   (p; tiles packed in a grid get the light and no shadow); a light on a tinted tile with an outline in its own color
+   (t); and a soft shadow under a thick colored line such as a wave or a pipe (l).
    How: the light is a second shape laid over the first, with a see-through gradient. The drawing's own markup, colors
    and words stay as written; a model's shapes are not touched at all, and the added shapes carry no id, class or data
    of the shape they copy, so a model's own lookups never meet them. When a model redraws or moves a shape, its drawing
    is finished again. If that costs a slow machine more than 5 ms while the drawing keeps changing, the finish waits
    until the drawing has been still for half a second.
-   Left alone: a shape in a panel color (paper, sunk, line), a see-through wash, a shape that fills most of the drawing,
+   Left alone: a shape in a panel color with no outline, a dashed outline (an empty place), a see-through wash, a shape that fills most of the drawing,
    one already drawn with a gradient, a line that only has the default fill, rings around one center (a wheel or a
    target is flat, not a ball), icons in buttons, and everything when window.U2NOFIN is set. A drawing is finished the
    first time it comes into view, because a hidden drawing has no sizes to measure. */
@@ -3244,30 +3284,48 @@ function light(svg,flagText,shadow){
     +`<radialGradient id="${id}B" cx=".36" cy=".3" r=".82">${stop(0,'#fff',.4)+stop(.4,'#fff',.08)+stop(.7,'#000',0)+stop(1,'#000',.2)}</radialGradient>`
     +`<linearGradient id="${id}v" x1=".3" y1="0" x2=".7" y2="1">${stop(0,'#fff',.26)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.13)}</linearGradient>`
     +`<linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1">${stop(0,'#fff',.2)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.11)}</linearGradient>`
-    +`<filter id="${id}s" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.7" flood-color="#0b1f1a" flood-opacity=".2"/></filter>`;
-  const list=[];
+    +`<linearGradient id="${id}p" x1=".2" y1="0" x2=".8" y2="1">${stop(0,'#fff',.5)+stop(.5,'#fff',0)+stop(.6,'#000',0)+stop(1,'#000',.06)}</linearGradient>`
+    +`<linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1">${stop(0,'#fff',.5)+stop(.5,'#fff',0)+stop(.62,'#000',0)+stop(1,'#000',.1)}</linearGradient>`
+    +`<filter id="${id}s" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.7" flood-color="#0b1f1a" flood-opacity=".2"/></filter>`
+    +`<filter id="${id}S" x="-20%" y="-25%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0b1f1a" flood-opacity=".17"/></filter>`
+    +`<filter id="${id}l" x="-10%" y="-80%" width="120%" height="280%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="#0b1f1a" flood-opacity=".26"/></filter>`;
+  const list=[];let lines=0;
   svg.querySelectorAll('circle,ellipse,rect,path,polygon').forEach(el=>{
     if(el.closest('defs,marker,pattern,clipPath,mask,symbol'))return;
-    const cs=getComputedStyle(el),f=cs.fill;if(!f||f==='none'||f.startsWith('url')||cs.visibility==='hidden'||cs.display==='none')return;
-    const c=rgb(f);if(!c||isPanel(c))return;
+    const cs=getComputedStyle(el),f=cs.fill;if(!f||f.startsWith('url')||cs.visibility==='hidden'||cs.display==='none')return;
+    const sw=cs.stroke&&cs.stroke!=='none'?parseFloat(cs.strokeWidth)||0:0,sc=sw?rgb(cs.stroke):null,dash=cs.strokeDasharray&&cs.strokeDasharray!=='none';
+    if(f==='none'){ /* a thick colored line (a wave, a pipe): a soft shadow under it */
+      if(!shadow||!has('l')||!has('s')||el.tagName!=='path'||sw<2.6||dash||!sc||isPanel(sc)||Math.max(sc[0],sc[1],sc[2])-Math.min(sc[0],sc[1],sc[2])<60||el.style.filter||el.getAttribute('filter'))return;
+      let lb;try{lb=el.getBBox()}catch(e){return}if(!lb||lb.width<8||lb.height<8)return;el.style.filter='url(#'+id+'l)';lines++;return}
+    const c=rgb(f);if(!c)return;
     if(c[0]+c[1]+c[2]===0&&cs.stroke!=='none'&&!el.closest('[fill]')&&!el.style.fill)return;
     const own=c[3]*(+cs.fillOpacity||1)*(+cs.opacity||1);let eff=own;for(let g=el.parentElement;g&&g!==svg;g=g.parentElement)eff*=+getComputedStyle(g).opacity||1;
-    if(eff<.45)return;
+    let kind='';
+    if(isPanel(c)){if(!has('p')||!sw||dash||eff<.9)return;kind='p'} /* a card or a box in a paper color, with an outline */
+    else if(eff<.45){if(!has('t')||el.tagName!=='rect'||!sw||dash||eff<.1||!sc||isPanel(sc))return;kind='t'} /* a tinted tile with an outline in its own color */
     let b;try{b=el.getBBox()}catch(e){return}if(!b||b.width<=0||b.height<=0)return;
-    const round=(el.tagName==='circle'||el.tagName==='ellipse')&&Math.abs(b.width-b.height)<.2*b.width,q=el.getBoundingClientRect();
-    list.push({el,cs,b,own,eff,round,r:b.width/2,x:q.left+q.width/2,y:q.top+q.height/2,w:q.width})});
+    if(!kind&&sw&&!dash&&has('p')&&el.tagName==='rect'&&eff>=.9&&b.width*b.height>.3*area)kind='p'; /* a large colored card */
+    const round=!kind&&(el.tagName==='circle'||el.tagName==='ellipse')&&Math.abs(b.width-b.height)<.2*b.width,q=el.getBoundingClientRect();
+    list.push({el,cs,b,own,eff,round,kind,q,r:b.width/2,x:q.left+q.width/2,y:q.top+q.height/2,w:q.width})});
+  const cards=list.filter(o=>o.kind),near=(a,z)=>a.left<z.right+3&&z.left<a.right+3&&a.top<z.bottom+3&&z.top<a.bottom+3;
+  /* a card stands alone when no card of about its size touches it: tiles packed in a grid get the light but no shadow */
+  const alone=o=>!cards.some(p=>{if(p===o||!near(o.q,p.q))return false;const A=o.q.width*o.q.height,Z=p.q.width*p.q.height;return A<4*Z&&Z<4*A});
   const rings=list.filter(o=>o.round);let n=0;
-  list.forEach(o=>{const{el,cs,b,own,eff,round,r}=o;let g=null;
+  list.forEach(o=>{const{el,cs,b,own,eff,round,r,kind}=o;let g=null;const m=Math.min(b.width,b.height),a=b.width*b.height;
     const ring=round&&rings.some(p=>p!==o&&Math.abs(p.x-o.x)<.7&&Math.abs(p.y-o.y)<.7&&Math.abs(p.w-o.w)>.12*Math.max(p.w,o.w));
-    if(round&&!ring){if(!has('c')||r<lo)return;g=r<=hi?'b':'B'}
+    if(kind==='p'){if(m<14||a>.95*area)return;g='p'}
+    else if(kind==='t'){if(m<8||a>.3*area)return;g='t'}
+    else if(round&&!ring){if(!has('c')||r<lo)return;g=r<=hi?'b':'B'}
     else{if(!has('v')||Math.min(b.width,b.height)<5||b.width*b.height>.3*area)return;g=el.tagName!=='rect'&&b.width<1.6*b.height&&b.height<1.6*b.width?'v':'h'}
     const t=document.createElementNS(NS,el.tagName);for(const a of GEO)if(el.hasAttribute(a))t.setAttribute(a,el.getAttribute(a));
     t.setAttribute('data-fin','1');t.setAttribute('aria-hidden','true');
     const st=el.style,keep=['transform','transformOrigin','transformBox','clipPath','d'].map(k=>st[k]?k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+':'+st[k]+';':'').join('');
-    t.setAttribute('style',keep+(cs.fillRule==='evenodd'?'fill-rule:evenodd;':'')+'fill:url(#'+id+g+');fill-opacity:1;stroke:none;opacity:'+(own<.98?own.toFixed(2):1)+';filter:none;pointer-events:none');
+    t.setAttribute('style',keep+(cs.fillRule==='evenodd'?'fill-rule:evenodd;':'')+'fill:url(#'+id+g+');fill-opacity:1;stroke:none;opacity:'+(kind||own>=.98?1:own.toFixed(2))+';filter:none;pointer-events:none');
     el.after(t);n++;
-    if(shadow&&has('s')&&eff>=.9&&Math.min(b.width,b.height)>=(round?10:7)&&!st.filter&&!el.getAttribute('filter'))st.filter='url(#'+id+'s)'});
-  if(n)svg.prepend(defs);return n}
+    if(!shadow||!has('s')||st.filter||el.getAttribute('filter'))return;
+    if(kind){if(a<=.6*area&&alone(o))st.filter='url(#'+id+(m>=24?'S':'s')+')'}
+    else if(eff>=.9&&m>=(round?10:7))st.filter='url(#'+id+'s)'});
+  if(n||lines)svg.prepend(defs);return n}
 const done=new WeakSet(),state=new WeakMap();
 const figOf=svg=>{const f=svg.closest('figure[data-fin]');return f&&!svg.closest('.sim,[data-sim]')?f:null};
 const isModel=svg=>!!(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width>0&&svg.closest('.sim')&&!svg.closest('button,a,label,select,summary,.v3'));
