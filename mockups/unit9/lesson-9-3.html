@@ -3125,6 +3125,30 @@ if(SECS.length)goSec(secI,false);
 show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0]);
 })();
 
+(function(){
+/* Shaded spheres: in a drawing the build marks (figure[data-sph="lo hi"], the list is in patches.py), each particle dot with a
+   radius in that range gets a soft highlight and a darker edge, laid over the dot. The drawing's own markup is not changed. */
+function spheres(root){
+  (root||document).querySelectorAll('figure[data-sph] svg').forEach((svg,i)=>{
+    if(svg.dataset.sphDone)return; svg.dataset.sphDone='1';
+    const [lo,hi]=svg.closest('figure').dataset.sph.split(' ').map(Number), NS='http://www.w3.org/2000/svg', id='sph'+i+'-'+Math.random().toString(36).slice(2,7);
+    const defs=document.createElementNS(NS,'defs');
+    defs.innerHTML='<radialGradient id="'+id+'" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient>';
+    let n=0;
+    svg.querySelectorAll('circle').forEach(c=>{
+      const r=+c.getAttribute('r'), f=getComputedStyle(c).fill;
+      if(!(r>=lo&&r<=hi)||f==='none'||f.startsWith('url'))return;
+      const o=document.createElementNS(NS,'circle');
+      for(const a of ['cx','cy','r','transform'])if(c.hasAttribute(a))o.setAttribute(a,c.getAttribute(a));
+      o.setAttribute('style','fill:url(#'+id+');stroke:none;opacity:1;pointer-events:none'); o.setAttribute('aria-hidden','true');
+      c.after(o); n++;
+    });
+    if(n)svg.prepend(defs);
+  });
+}
+spheres();
+})();
+
 window.UI2GUARDS={"models":[{"id":"9.3-k1","model":"phScale","readouts":[{"ro":"[H"}],"task":{"case":"k-1","num":0},"name":"Solve Back to [H₃O⁺], case 1 first","answer":3.98,"tol":0.1,"unit":"× 10⁻⁷ M"},{"id":"9.3-k3","model":"phScale","readouts":[{"ro":"[H"}],"task":{"case":"k-3","num":0},"name":"Solve Back to [H₃O⁺], case 3 first","answer":3.16,"tol":0.2,"unit":"× 10⁻² M"},{"id":"9.3-k4","model":"phScale","readouts":[{"ro":"[OH"}],"task":{"case":"k-4","num":0},"name":"Solve Back to [H₃O⁺], case 4 first","answer":3.98,"tol":0.05,"unit":"× 10⁻³ M"}],"holds":[]};
 /* Guards: a mission answer that a model of the reading would show is masked until the student has solved that task, and a
    wrong-answer message that would give away a later step of a case holds that sentence back until that step is solved.

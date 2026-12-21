@@ -33,6 +33,14 @@ MODEL_KEEP = ('seg', 'term', 'sim', 'ros', 'ro', 'simnote', 'say', 'chem', 'ctl'
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import cssscope  # noqa: E402
+import view3d_plus  # noqa: E402
+import patches  # noqa: E402
+
+PUNIT = None   # the unit being built: a unit's own model code is read with its declared replacements (patches.py)
+
+
+def rp(path):
+    return patches.apply(PUNIT, read(path))
 DATA_PARTS = re.compile(r'^(unit:glossary-\d+\.js|items\.js|setup\.js|missions\.js|reader|missions)$')   # data and controllers the new UI replaces
 norm = lambda t: re.sub(r'\s+', ' ', t.replace('\xa0', ' ')).strip()
 esc = lambda t: html.escape(t, quote=True)
@@ -163,7 +171,7 @@ class Lesson:
         # a figure the lesson's own setup code draws (Unit 2: data-model, data-atom, data-fig) keeps its data attributes on
         # the drawing area, so the drawing goes where the published page puts it: first, above the caption
         own = ''.join(f' {k}="{esc(v)}"' for k, v in f.attrs.items() if k.startswith('data-'))
-        return (f'      <figure class="card {kind}" id="fig-{sid}-{len(self.figs)}"><div class="im"{own}>{inner(body)}</div>'
+        return (f'      <figure class="card {kind}" id="fig-{sid}-{len(self.figs)}"{patches.sph(f"{self.unit}.{self.no}", len(self.figs))}><div class="im"{own}>{inner(body)}</div>'
                 + (f'<figcaption>{inner(cap)}</figcaption>' if cap else '') + '</figure>\n')
 
     def sim_card(self, d, label=None, do=None):
@@ -473,7 +481,7 @@ class Lesson:
       <div class="kick keep">{inner(opener.select_one("p.label"))} · Lesson {inner(opener.select_one("p.chapno"))}</div>
       <h1>{self.h1}</h1>
       <div class="meta"><span>{plural(len(set(self.sims)), "model")} to try</span><span>{plural(n_we, "worked example")}</span><span>{plural(n_it, "quick check")}</span></div>
-      <figure class="{fig_cls}">{art}{pend}</span><figcaption>{inner(fig.select_one("figcaption"))}</figcaption></figure>
+      <figure class="{fig_cls}"{patches.sph(f"{self.unit}.{self.no}", 0)}>{art}{pend}</span><figcaption>{inner(fig.select_one("figcaption"))}</figcaption></figure>
 {self.para(opener.select_one("p.dual"))}      <div class="card dqcard"><div class="kick">{inner(dq[0])}</div><p>{inner(dq[1])}</p></div>
       <div class="card box"><div class="kick">{inner(opener.select_one(":scope > .page.right > p.label"))}</div>
         <ol class="objs">{objs}</ol><p class="code" style="margin:8px 0 0">{inner(opener.select_one("p.teksline"))}</p></div>
@@ -593,10 +601,12 @@ def code_parts(kit, src, L):
     for i, p in enumerate(parts):
         if p in mods:
             out.append(read(kit / 'modules' / mods[p]))
+            if p == 'view3d':   # the kit's viewer stays word for word; the page runs the one made from it (view3d_plus.py)
+                out.append(view3d_plus.plus(read(kit / 'modules' / mods[p])))
         elif p.startswith('unit:'):
-            out.append(read(src / p[5:]))
+            out.append(rp(src / p[5:]))
         elif (L.dir / p).exists():
-            out.append(read(L.dir / p))
+            out.append(rp(L.dir / p))
         else:
             raise SystemExit(f'lesson {L.code}: unknown part {p!r} in lesson.json')
         L.code_files.append(p)
@@ -713,9 +723,9 @@ def lesson_css(kit, src, L, recipe):
         if p in mods:
             out.append((p, read(kit / 'modules' / mods[p])))
         elif p.startswith('unit:'):
-            out.append((p, read(src / p[5:])))
+            out.append((p, rp(src / p[5:])))
         else:
-            out.append((p, read(L.dir / p)))
+            out.append((p, rp(L.dir / p)))
     return out
 
 
@@ -870,12 +880,14 @@ def case_code(kit, src, C):
     for i, p in enumerate(parts):
         if p in mods:
             out.append(read(kit / 'modules' / mods[p]))
+            if p == 'view3d':   # the kit's viewer stays word for word; the page runs the one made from it (view3d_plus.py)
+                out.append(view3d_plus.plus(read(kit / 'modules' / mods[p])))
         elif p.startswith('unit:'):
-            out.append(read(src / p[5:]))
+            out.append(rp(src / p[5:]))
         elif p.startswith('lessons/'):
-            out.append(read(src / p))
+            out.append(rp(src / p))
         else:
-            out.append(read(C.dir / p))
+            out.append(rp(C.dir / p))
         C.code_files.append(p)
         if i == last:
             out.append(read(HERE / 'adapter.js'))
@@ -892,7 +904,7 @@ def case_page(tpl, C_css, app, kit, src, CF, U):
     mods = dict(re.findall(r"'([\w-]+)':\s*\('css',\s*'([^']+)'", read(kit / 'kit.py')))
     css = [cssscope.fence(cssscope.mfence(C_css['ui'], MODEL_KEEP)), C_css['kit']] + ([C_css['unit']] if C_css['unit'] else [])
     for p in CF.R['css']:
-        t = read(kit / 'modules' / mods[p]) if p in mods else read(src / p[5:]) if p.startswith('unit:') else read(src / p) if p.startswith('lessons/') else read(CF.dir / p)
+        t = read(kit / 'modules' / mods[p]) if p in mods else rp(src / p[5:]) if p.startswith('unit:') else rp(src / p) if p.startswith('lessons/') else read(CF.dir / p)
         css.append(cssscope.scope(cssscope.drop(t, kr, RESTYLED) if p == 'kit-missions' else t))
     css.append(C_css['act'])
     case = U.get('case') or {}
@@ -944,6 +956,8 @@ def main():
     for a in ('unit', 'src', 'kit', 'data', 'out'):
         ap.add_argument('--' + a, required=True)
     A = ap.parse_args()
+    global PUNIT
+    PUNIT = A.unit
     src, kit, out = Path(A.src), Path(A.kit), Path(A.out)
     U = json.loads(read(src / 'unit.json'))
     # the kit writes the unit's line into its pages as HTML (Unit 2: "Atomic Structure &amp; Theory"); the new pages escape it
@@ -1065,3 +1079,6 @@ def main():
 
 if __name__ == '__main__':
     main()
+    _n = patches.check(PUNIT)
+    if _n:
+        print(f'{_n} declared replacements in the unit\'s model code (patches.py)')

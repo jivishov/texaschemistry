@@ -1025,7 +1025,7 @@ ol.u10steps li>span:last-child{line-height:1.55}
       <div class="kick keep">Unit 10 · Thermochemistry · Lesson 10.4</div>
       <h1>Exothermic and endothermic processes</h1>
       <div class="meta"><span>3 models to try</span><span>9 worked examples</span><span>12 quick checks</span></div>
-      <figure class="illo"><span class="im"><svg viewBox="0 0 600 200" role="img" aria-label="Illustration in two panels. Left, August in Houston: a runner's arm with beads of sweat; blue arrows show heat leaving the skin into the evaporating sweat. Right, December at a Panhandle football game: a hand holding an iron hand warmer; red arrows show heat flowing from the warmer into the hand."><rect width="600" height="200" style="fill:var(--sunk)"/>
+      <figure class="illo" data-sph="4 7"><span class="im"><svg viewBox="0 0 600 200" role="img" aria-label="Illustration in two panels. Left, August in Houston: a runner's arm with beads of sweat; blue arrows show heat leaving the skin into the evaporating sweat. Right, December at a Panhandle football game: a hand holding an iron hand warmer; red arrows show heat flowing from the warmer into the hand."><rect width="600" height="200" style="fill:var(--sunk)"/>
     <rect x="10" y="10" width="285" height="180" rx="10" style="fill:rgba(214,69,65,.08);stroke:var(--line)"/><rect x="305" y="10" width="285" height="180" rx="10" style="fill:rgba(61,116,196,.08);stroke:var(--line)"/>
     <path d="M40 150 C90 120 180 115 260 125 L260 160 C180 150 90 160 40 185 Z" style="fill:#d9a47e;stroke:var(--ink);stroke-width:1.2"/>
     <g style="fill:rgba(61,116,196,.55)"><circle cx="110" cy="128" r="6"/><circle cx="160" cy="122" r="5"/><circle cx="205" cy="121" r="6"/></g>
@@ -2904,6 +2904,30 @@ document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlK
     art.addEventListener('touchcancel',()=>{t0=null},{passive:true})}}
 if(SECS.length)goSec(secI,false);
 show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0]);
+})();
+
+(function(){
+/* Shaded spheres: in a drawing the build marks (figure[data-sph="lo hi"], the list is in patches.py), each particle dot with a
+   radius in that range gets a soft highlight and a darker edge, laid over the dot. The drawing's own markup is not changed. */
+function spheres(root){
+  (root||document).querySelectorAll('figure[data-sph] svg').forEach((svg,i)=>{
+    if(svg.dataset.sphDone)return; svg.dataset.sphDone='1';
+    const [lo,hi]=svg.closest('figure').dataset.sph.split(' ').map(Number), NS='http://www.w3.org/2000/svg', id='sph'+i+'-'+Math.random().toString(36).slice(2,7);
+    const defs=document.createElementNS(NS,'defs');
+    defs.innerHTML='<radialGradient id="'+id+'" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient>';
+    let n=0;
+    svg.querySelectorAll('circle').forEach(c=>{
+      const r=+c.getAttribute('r'), f=getComputedStyle(c).fill;
+      if(!(r>=lo&&r<=hi)||f==='none'||f.startsWith('url'))return;
+      const o=document.createElementNS(NS,'circle');
+      for(const a of ['cx','cy','r','transform'])if(c.hasAttribute(a))o.setAttribute(a,c.getAttribute(a));
+      o.setAttribute('style','fill:url(#'+id+');stroke:none;opacity:1;pointer-events:none'); o.setAttribute('aria-hidden','true');
+      c.after(o); n++;
+    });
+    if(n)svg.prepend(defs);
+  });
+}
+spheres();
 })();
 
 window.UI2GUARDS={"models":[{"id":"10.4-d1","model":"u10Diagram","readouts":[{"ro":"ΔH"}],"task":{"case":"d-1","num":0},"name":"Solve Read the diagram, case 1 first","answer":-571.6,"tol":1},{"id":"10.4-d2","model":"u10Diagram","readouts":[{"ro":"ΔH"}],"task":{"case":"d-2","num":0},"name":"Solve Read the diagram, case 2 first","answer":571.6,"tol":1}],"holds":[]};

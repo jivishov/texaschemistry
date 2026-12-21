@@ -23,6 +23,7 @@ import argparse, hashlib, json, re, sys
 from collections import Counter
 from pathlib import Path
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
+import patches
 
 INLINE = {'b', 'i', 'em', 'strong', 'sub', 'sup', 'span', 'a', 'small', 'code', 'abbr', 'u', 'mark', 'button', 'var', 'q', 'cite', 's', 'wbr', 'br', 'label'}
 SKIP = {'script', 'style', 'svg', 'template'}
@@ -151,7 +152,7 @@ def code_check(unit, no, src, D, raw_page, R):
     R['code'], R['hashes'] = 0, {}
     for x in parts:
         f = KIT / 'modules' / mods[x] if x in mods else src / x[5:] if x.startswith('unit:') else src / 'lessons' / f'{unit}{no}' / x
-        t = f.read_text(encoding='utf8')
+        t = patches.apply(unit, f.read_text(encoding='utf8'))   # with the unit's declared replacements (patches.py)
         if t.replace('</script', '<\\/script') not in raw_page:
             R['missing'].append(f'code {x}: not in the page word for word')
         else:
@@ -394,7 +395,7 @@ def audit_case(unit, src, D, page_path, show):
             if re.match(r'^(unit:glossary-\d+\.js|missions)$', x):
                 continue
             f = KIT / 'modules' / mods[x] if x in mods else src / x[5:] if x.startswith('unit:') else src / x if x.startswith('lessons/') else src / 'casefile' / x
-            t = f.read_text(encoding='utf8')
+            t = patches.apply(unit, f.read_text(encoding='utf8'))   # with the unit's declared replacements (patches.py)
             if t.replace('</script', '<\\/script') not in raw:
                 bad(f'code {x}: not in the page word for word')
             else:
