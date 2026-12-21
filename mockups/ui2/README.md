@@ -57,6 +57,8 @@ Runs at the end of every build and fails it on any loss. It compares each built 
 page frame that has no place in the new UI is named in the `IGNORE` table of `audit.py`, each entry with its reason.
 The audit reads the built file. What is on screen after an answer is checked by `check.js`.
 
+An opener is a rendered picture when `units/<N>/img/u<N><M>-opener.webp` and its `.json` exist (made by `mockups/render/make.py`), otherwise the lesson's drawing. The audit accepts the swap only when the picture's description equals the drawing's and every word of the drawing is on a label. `photo.js` then checks, at the six target screens, that every label is inside the picture and clear of the others; the build runs it and fails on any miss.
+
 ## Check
 
     node mockups/ui2/check.js mockups/unit9/lesson-9-1.html                 # 1366 x 657

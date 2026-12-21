@@ -39,6 +39,42 @@ All balloon frames share one camera scale so sizes compare honestly.
 
 The page draws the diameter line, the launch-size ring and the 6 m and 8 m burst rings on top as vectors, using the same scale.
 
+## Lesson opener pictures (the studio set)
+
+The opener of a lesson shows one thing: glassware on a bench, a mineral, a balance, or a place (a rail weld at dusk, a pond at sunrise, a fireworks show). Where that thing can be photographed, the drawing gives way to a render made here. Where the opener is a diagram (a particle model, a table, a graph, a cutaway), it stays a drawing.
+
+| File | Makes |
+|---|---|
+| `studio.py` | The library every scene uses: the bench and the laboratory behind it, the lights, the camera, materials (glass, liquids, metals, powders, crystals, stone, cloth, rubber) and parts (beakers, flasks, bottles with printed labels, meters and balances with displays, stands, bubbles, vapor). |
+| `scenes/u<unit><lesson>.py` | One scene per picture. Sizes, levels and amounts are computed from the lesson's own numbers, and the script says how in its first lines. |
+| `shots.json` | The register: which scene makes each picture, how it is developed, and the labels the page draws over it. |
+| `make.py` | Renders, develops and places the pictures in `mockups/ui2/units/<unit>/img/` as `<id>.webp` with `<id>.json` (size, script, label positions). |
+
+```
+python make.py                      # all pictures, 1520 x 760, about 6 minutes each on 4 cores
+python make.py u52-opener           # one picture
+python make.py --size 760 380 --spp 40 --out /tmp/look u52-opener    # a quick look, not placed
+```
+
+Then `bash mockups/ui2/build.sh <unit>` builds the lesson pages with the pictures in place.
+
+### Rules the studio set follows
+
+- **Words stay words.** A picture carries no caption text of its own that matters. Every word the drawing showed is drawn by the page as a label over the picture, at a point the scene script names (`anchor(...)`), so labels stay sharp, selectable and readable in both themes. Text that belongs to an object (a bottle's label, a display's reading) is printed in the scene from the same strings.
+- **The audit enforces it.** `mockups/ui2/audit.py` accepts a picture in place of a drawing only when the picture's alt text is the drawing's own description and every word of the drawing is on a label. Otherwise the build fails.
+- **Labels stay inside the picture.** A label hangs below its anchor, centered on it. In `shots.json` a label may carry `"up": true` (it sits above the anchor) and `"nudge": [dx, dy]` (percent of the picture's width and height). `mockups/ui2/photo.js` runs in every unit build and fails it when a label leaves the picture, covers another label or the "Rendered image" pill, at any of the six target screens. Prefer moving the anchor in the scene to nudging; a nudge is for a picture already rendered.
+- **Amounts are real.** One mole of copper is a 1.92 cm cube, 24.6 mL stands 86.8 mm up a 25 mL cylinder, a balloon holding 0.060 mol of hydrogen is 14 cm across. A picture that could not be made true to the lesson's numbers is not made.
+- **One body of liquid is one material.** A colored liquid's color is a volume. If its wetted wall and its free top are two materials, light leaving through the other one is never counted as having left, and everything beyond takes the liquid's color (gray crystals turned blue). `vessel()` and `tank()` use one material and pick the surface's refractive index per face.
+- **Glass and liquid share one surface.** Where a liquid touches glass there is one surface, the liquid's, with the index ratio of glass to water. Two surfaces there show as a mirror band no real flask has.
+
+### Limits of the studio set
+
+- No people, no hands, no animals beyond a fish's mouth at a pond's surface, no cars, houses or fields of grass. Scenes that need them stay drawings for now.
+- Out of doors the library has a physical sky with the sun (`outdoors`), a night sky over water (`night`), a pond (`pond`), gravel, rails, fire, sparks and firework shells. Trees are far-off masses, good only in the distance or in mist.
+- A picture of two moments or two places (1.1, 8.5) is two sets in one frame, not two photographs. 7.5 sets two moments in one view to one scale, as its drawing did.
+- Text on small objects (a meter's unit, a bottle's small print) is not always legible at page size. That is why the page labels repeat it.
+- Captions written for the drawings still say "drawn" in a few lessons (1.4, 5.2). The lesson text was not changed.
+
 ## Limits
 
 - No people and no living reef. Scenes built in code do not render them convincingly. Those need an image model or a photographer.
