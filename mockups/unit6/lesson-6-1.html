@@ -919,6 +919,43 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 /* the house's line icon (restart) in a model inside an activity: the page's copy of ui.css leaves out an activity's
    parts, so the icon keeps its line here */
 .btn svg.ic.icr{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- the finish for models built from HTML (tiles, keys, cards, boards, tables) ---------- */
+/* The models that are HTML, not a canvas or a drawing, get the light of the drawings: one sheen from above on a colored
+   tile, laid over the tile's own color; a small lift under a tile or a key; a soft shadow under a card; a shallow well
+   for a board, a screen or a readout. Only paint: no size, space or text changes, so no model grows. The shadows carry
+   no weight in the cascade (:where), so a model's own ring around a tile (picked, right, wrong) always wins. A dashed
+   outline marks an empty place and stays flat. */
+:root{--fin-sheen:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,0) 48%,rgba(0,0,0,0) 62%,rgba(0,0,0,.075));
+  --fin-lift:inset 0 1px 0 rgba(255,255,255,.65),0 1px 2px rgba(11,31,26,.13),0 2px 5px -2px rgba(11,31,26,.17);
+  --fin-key:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(11,31,26,.07),0 1px 2px rgba(11,31,26,.14),0 3px 6px -3px rgba(11,31,26,.22);
+  --fin-card:0 1px 2px rgba(11,31,26,.05),0 8px 18px -10px rgba(11,31,26,.24);
+  --fin-well:inset 0 1px 3px rgba(11,31,26,.1),inset 0 0 0 1px rgba(11,31,26,.015)}
+[data-theme=dark]{--fin-sheen:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 48%,rgba(0,0,0,0) 62%,rgba(0,0,0,.2));
+  --fin-lift:inset 0 1px 0 rgba(255,255,255,.1),0 1px 2px rgba(0,0,0,.4),0 2px 5px -2px rgba(0,0,0,.45);
+  --fin-key:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.4),0 3px 6px -3px rgba(0,0,0,.5);
+  --fin-card:0 1px 2px rgba(0,0,0,.3),0 8px 18px -10px rgba(0,0,0,.65);
+  --fin-well:inset 0 1px 3px rgba(0,0,0,.4)}
+/* a colored tile: an element cell of a periodic table, an element card, a digit that counts, a formula part */
+:is(.sim,.acthost) :is(button.pc:not(.nov),button.pt,.fptile,div.ec:not(.ghost),.nb:not(.gap,.unk),.d.sig,.d.trail),.sim :is(.box.on,ol.u9steps li.on){background-image:var(--fin-sheen)!important}
+:where(.sim,.acthost) :where(button.pc:not(.nov),button.pt,.fptile,div.ec:not(.ghost),.nb:not(.gap,.unk),.d.sig,.d.trail){box-shadow:var(--fin-lift)}
+/* a card that holds a task, a step or one element */
+:where(.sim,.acthost) :where(.one,.sortcard,li.tlc,.elx,.box,.sdsp,ol.u9steps li,table.halo td:not(.same)){box-shadow:var(--fin-card)}
+/* a board a model is built on, a screen and a readout sit a little below the card */
+:where(.sim,.acthost) :where(.ro,.isomain,.lwboard,.nl-board,.setup,.u71obs,.calc .disp,.u9eq){box-shadow:var(--fin-well)}
+/* a control inside a model: a plain button has a small lift, the filled one a light from above */
+:where(.sim,.acthost) :where(.btn:not(.primary,.off,:disabled)){box-shadow:inset 0 -1px 0 rgba(11,31,26,.05),0 1px 2px rgba(11,31,26,.07)}
+:where(.sim,.acthost) :where(.btn.primary:not(:disabled)){box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(11,31,26,.2),0 3px 8px -4px rgba(11,31,26,.35)}
+/* the calculator: a body with its own light, keys as keycaps with the sign in the middle, a screen set in */
+:is(.sim,.acthost) .calc .body{background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 30%,rgba(0,0,0,.035));box-shadow:var(--fin-card),inset 0 1px 0 rgba(255,255,255,.7)}
+[data-theme=dark] :is(.sim,.acthost) .calc .body{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 30%,rgba(0,0,0,.16));box-shadow:var(--fin-card),inset 0 1px 0 rgba(255,255,255,.08)}
+:is(.sim,.acthost) .calc .keys .btn{justify-content:center;text-align:center;padding-left:0;padding-right:0;box-shadow:var(--fin-key)}
+:is(.sim,.acthost) .calc .keys .btn:active{box-shadow:inset 0 1px 2px rgba(11,31,26,.2);transform:translateY(1px)}
+/* a color swatch in a legend */
+:where(.sim,.acthost) :where(ul.key i:not(.lead),.ptleg i,i[style*=background]){box-shadow:inset 0 0 0 1px rgba(11,31,26,.16),inset 0 6px 4px -4px rgba(255,255,255,.6)}
+/* a choice in a grid of choices (6.2 and 6.3: the kinds of reaction): the word in the middle of its button, not on its left edge */
+.sim:is(.u6ts,.u63cs) .types .btn{justify-content:center}
+/* a table of numbers a model fills in: its head on a band */
+.sim :is(table.masst,.u5ef table,.gapf table) thead th{background:var(--sunk)}
 
 /* Lesson 6.1 reading additions */
 .we .row{display:flex;flex-wrap:wrap;gap:.4em;align-items:center}
@@ -1275,7 +1312,7 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
       <h2><small>§6.1.1</small> Reactions and equations <button class="link" data-listen="r1">Listen</button></h2>
       <p data-simple="In a chemical reaction, substances change into new substances. Baking soda and vinegar make a new gas, carbon dioxide. No new atoms appear. The same atoms join together in new ways.">In a <button class="term" data-term="chemical reaction">chemical reaction</button>, substances change into new substances with different properties. Baking soda and vinegar produce carbon dioxide, a gas that neither starting material contained. The atoms themselves are not new, because they were already present and have only been rearranged.</p>
       <p data-simple="A chemical equation shows a reaction with formulas. Reactants are on the left, and they are used up. Products are on the right, and they are formed. The arrow means “yields”. A plus sign separates substances on one side.">A <button class="term" data-term="chemical equation">chemical equation</button> describes a reaction with chemical formulas and symbols instead of words. The <button class="term" data-term="reactant">reactants</button>, which are used up during the reaction, are written on the left. The <button class="term" data-term="product">products</button>, which form during the reaction, are written on the right. An arrow, read “yields” or “produces”, joins the reactant side to the product side. A plus sign separates two substances written on the same side of the arrow.</p>
-      <figure class="card dfig" id="fig-r1-1" data-fin="c v s"><div class="im"><svg viewBox="0 0 560 150" role="img" aria-label="The equation 2 H 2 gas plus O 2 gas yields 2 H 2 O liquid, with its parts labeled. The 2 in front of H 2 is a coefficient. The small 2 after H is a subscript. The (g) is a state symbol. The substances to the left of the arrow are the reactants; the substance to the right is the product. The arrow is read yields."><rect width="560" height="150" rx="10" style="fill:var(--sunk)"/>
+      <figure class="card dfig" id="fig-r1-1" data-fin="c v s p t l"><div class="im"><svg viewBox="0 0 560 150" role="img" aria-label="The equation 2 H 2 gas plus O 2 gas yields 2 H 2 O liquid, with its parts labeled. The 2 in front of H 2 is a coefficient. The small 2 after H is a subscript. The (g) is a state symbol. The substances to the left of the arrow are the reactants; the substance to the right is the product. The arrow is read yields."><rect width="560" height="150" rx="10" style="fill:var(--sunk)"/>
    <g style="font:700 26px var(--mono);fill:var(--ink)"><text x="100" y="82" style="fill:var(--accent)">2</text><text x="116" y="82">H</text><text x="132" y="88" style="font-size:17px;fill:var(--warm)">2</text><text x="143" y="82" style="fill:var(--muted)">(g)</text><text x="200" y="82" text-anchor="middle">+</text><text x="222" y="82">O</text><text x="238" y="88" style="font-size:17px">2</text><text x="249" y="82" style="fill:var(--muted)">(g)</text><text x="330" y="82" text-anchor="middle">→</text><text x="362" y="82">2</text><text x="378" y="82">H</text><text x="394" y="88" style="font-size:17px">2</text><text x="405" y="82">O</text><text x="421" y="82" style="fill:var(--muted)">(l)</text></g>
    <g style="stroke:var(--accent);stroke-width:1.4;fill:none"><path d="M95 32 L106 58 M146 34 L138 66 M272 34 L270 58"/><path d="M100 98 V104 H296 V98 M362 98 V104 H468 V98"/></g>
    <g style="font:700 13px var(--body);fill:var(--muted)"><text x="92" y="30" text-anchor="end">coefficient</text><text x="140" y="30">subscript</text><text x="272" y="30" text-anchor="middle">state symbol</text><text x="198" y="122" text-anchor="middle">Reactants</text><text x="415" y="122" text-anchor="middle">Product</text><text x="330" y="122" text-anchor="middle">yields</text></g></svg></div><figcaption>The parts of a chemical equation for making water.</figcaption></figure>
@@ -1382,7 +1419,7 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
       <h2><small>§6.1.4</small> Writing equations from words <button class="link" data-listen="r8">Listen</button></h2>
       <p data-simple="A word equation names each substance. First, write each formula. Use the rules from Unit 4 for compounds. Elements need one more rule.">A word equation names the substances: sodium + water → sodium hydroxide + hydrogen. To convert it to formulas, first write the correct formula of each substance. Compounds follow the formula rules of Unit 4, but elements need one more rule.</p>
       <p data-simple="Seven elements come in pairs of atoms: H&lt;sub&gt;2&lt;/sub&gt;, N&lt;sub&gt;2&lt;/sub&gt;, O&lt;sub&gt;2&lt;/sub&gt;, F&lt;sub&gt;2&lt;/sub&gt;, Cl&lt;sub&gt;2&lt;/sub&gt;, Br&lt;sub&gt;2&lt;/sub&gt;, I&lt;sub&gt;2&lt;/sub&gt;. So write hydrogen gas as H&lt;sub&gt;2&lt;/sub&gt;. Metals are written as single atoms: Na, Mg, Al.">Seven elements exist as <button class="term" data-term="diatomic molecule">diatomic molecules</button> when uncombined: H<sub>2</sub>, N<sub>2</sub>, O<sub>2</sub>, F<sub>2</sub>, Cl<sub>2</sub>, Br<sub>2</sub> and I<sub>2</sub>. When a word equation says “hydrogen”, the formula is therefore H<sub>2</sub>, never H. Most other elements, including the metals, are written as single atoms: Na, Mg, Al.</p>
-      <figure class="card dfig" id="fig-r8-2" data-fin="c v s"><div class="im"><svg viewBox="0 0 560 120" role="img" aria-label="A periodic table outline with seven elements highlighted: hydrogen at the top left, and nitrogen, oxygen, fluorine, chlorine, bromine and iodine on the right side. They are the seven elements that exist as diatomic molecules. Nitrogen through fluorine and down the halogen column form a shape like the number 7."><rect width="560" height="120" rx="10" style="fill:var(--sunk)"/>
+      <figure class="card dfig" id="fig-r8-2" data-fin="c v s p t l"><div class="im"><svg viewBox="0 0 560 120" role="img" aria-label="A periodic table outline with seven elements highlighted: hydrogen at the top left, and nitrogen, oxygen, fluorine, chlorine, bromine and iodine on the right side. They are the seven elements that exist as diatomic molecules. Nitrogen through fluorine and down the halogen column form a shape like the number 7."><rect width="560" height="120" rx="10" style="fill:var(--sunk)"/>
    <g style="fill:var(--paper);stroke:var(--line)"><rect x="20" y="10" width="26" height="20"/><rect x="20" y="32" width="26" height="20"/><rect x="48" y="32" width="26" height="20"/><rect x="20" y="54" width="26" height="20"/><rect x="48" y="54" width="26" height="20"/><rect x="20" y="76" width="26" height="20"/><rect x="48" y="76" width="26" height="20"/><rect x="20" y="98" width="26" height="20"/><rect x="48" y="98" width="26" height="20"/>
     <rect x="384" y="10" width="26" height="20"/><rect x="254" y="32" width="26" height="20"/><rect x="280" y="32" width="26" height="20"/><rect x="306" y="32" width="26" height="20"/><rect x="332" y="32" width="26" height="20"/><rect x="384" y="32" width="26" height="20"/><rect x="254" y="54" width="26" height="20"/><rect x="280" y="54" width="26" height="20"/><rect x="306" y="54" width="26" height="20"/><rect x="332" y="54" width="26" height="20"/><rect x="384" y="54" width="26" height="20"/><rect x="254" y="76" width="26" height="20"/><rect x="280" y="76" width="26" height="20"/><rect x="306" y="76" width="26" height="20"/><rect x="332" y="76" width="26" height="20"/><rect x="384" y="76" width="26" height="20"/><rect x="254" y="98" width="26" height="20"/><rect x="280" y="98" width="26" height="20"/><rect x="306" y="98" width="26" height="20"/><rect x="332" y="98" width="26" height="20"/><rect x="384" y="98" width="26" height="20"/>
     <rect x="80" y="76" width="168" height="42" style="opacity:.35"/></g>
@@ -9117,13 +9154,16 @@ show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0])
    makes in SVG (an svg inside .sim; the models' canvases get the same look from adapter.js).
    What: a dot or ball gets a highlight and a darker edge (flag c, or cLO-HI for a range of radii); any other filled shape
    light from the upper left, or an even light from above when it is a rectangle or a long bar, so a bar keeps one color
-   along its length (v); and, in a reading drawing only, a soft shadow under the shape (s).
+   along its length (v); and, in a reading drawing only, a soft shadow under the shape (s). A reading drawing also gets:
+   a faint light on a card or box drawn in a paper color with an outline, and a shadow under it when it stands alone
+   (p; tiles packed in a grid get the light and no shadow); a light on a tinted tile with an outline in its own color
+   (t); and a soft shadow under a thick colored line such as a wave or a pipe (l).
    How: the light is a second shape laid over the first, with a see-through gradient. The drawing's own markup, colors
    and words stay as written; a model's shapes are not touched at all, and the added shapes carry no id, class or data
    of the shape they copy, so a model's own lookups never meet them. When a model redraws or moves a shape, its drawing
    is finished again. If that costs a slow machine more than 5 ms while the drawing keeps changing, the finish waits
    until the drawing has been still for half a second.
-   Left alone: a shape in a panel color (paper, sunk, line), a see-through wash, a shape that fills most of the drawing,
+   Left alone: a shape in a panel color with no outline, a dashed outline (an empty place), a see-through wash, a shape that fills most of the drawing,
    one already drawn with a gradient, a line that only has the default fill, rings around one center (a wheel or a
    target is flat, not a ball), icons in buttons, and everything when window.U2NOFIN is set. A drawing is finished the
    first time it comes into view, because a hidden drawing has no sizes to measure. */
@@ -9145,30 +9185,48 @@ function light(svg,flagText,shadow){
     +`<radialGradient id="${id}B" cx=".36" cy=".3" r=".82">${stop(0,'#fff',.4)+stop(.4,'#fff',.08)+stop(.7,'#000',0)+stop(1,'#000',.2)}</radialGradient>`
     +`<linearGradient id="${id}v" x1=".3" y1="0" x2=".7" y2="1">${stop(0,'#fff',.26)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.13)}</linearGradient>`
     +`<linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1">${stop(0,'#fff',.2)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.11)}</linearGradient>`
-    +`<filter id="${id}s" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.7" flood-color="#0b1f1a" flood-opacity=".2"/></filter>`;
-  const list=[];
+    +`<linearGradient id="${id}p" x1=".2" y1="0" x2=".8" y2="1">${stop(0,'#fff',.5)+stop(.5,'#fff',0)+stop(.6,'#000',0)+stop(1,'#000',.06)}</linearGradient>`
+    +`<linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1">${stop(0,'#fff',.5)+stop(.5,'#fff',0)+stop(.62,'#000',0)+stop(1,'#000',.1)}</linearGradient>`
+    +`<filter id="${id}s" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.7" flood-color="#0b1f1a" flood-opacity=".2"/></filter>`
+    +`<filter id="${id}S" x="-20%" y="-25%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0b1f1a" flood-opacity=".17"/></filter>`
+    +`<filter id="${id}l" x="-10%" y="-80%" width="120%" height="280%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="#0b1f1a" flood-opacity=".26"/></filter>`;
+  const list=[];let lines=0;
   svg.querySelectorAll('circle,ellipse,rect,path,polygon').forEach(el=>{
     if(el.closest('defs,marker,pattern,clipPath,mask,symbol'))return;
-    const cs=getComputedStyle(el),f=cs.fill;if(!f||f==='none'||f.startsWith('url')||cs.visibility==='hidden'||cs.display==='none')return;
-    const c=rgb(f);if(!c||isPanel(c))return;
+    const cs=getComputedStyle(el),f=cs.fill;if(!f||f.startsWith('url')||cs.visibility==='hidden'||cs.display==='none')return;
+    const sw=cs.stroke&&cs.stroke!=='none'?parseFloat(cs.strokeWidth)||0:0,sc=sw?rgb(cs.stroke):null,dash=cs.strokeDasharray&&cs.strokeDasharray!=='none';
+    if(f==='none'){ /* a thick colored line (a wave, a pipe): a soft shadow under it */
+      if(!shadow||!has('l')||!has('s')||el.tagName!=='path'||sw<2.6||dash||!sc||isPanel(sc)||Math.max(sc[0],sc[1],sc[2])-Math.min(sc[0],sc[1],sc[2])<60||el.style.filter||el.getAttribute('filter'))return;
+      let lb;try{lb=el.getBBox()}catch(e){return}if(!lb||lb.width<8||lb.height<8)return;el.style.filter='url(#'+id+'l)';lines++;return}
+    const c=rgb(f);if(!c)return;
     if(c[0]+c[1]+c[2]===0&&cs.stroke!=='none'&&!el.closest('[fill]')&&!el.style.fill)return;
     const own=c[3]*(+cs.fillOpacity||1)*(+cs.opacity||1);let eff=own;for(let g=el.parentElement;g&&g!==svg;g=g.parentElement)eff*=+getComputedStyle(g).opacity||1;
-    if(eff<.45)return;
+    let kind='';
+    if(isPanel(c)){if(!has('p')||!sw||dash||eff<.9)return;kind='p'} /* a card or a box in a paper color, with an outline */
+    else if(eff<.45){if(!has('t')||el.tagName!=='rect'||!sw||dash||eff<.1||!sc||isPanel(sc))return;kind='t'} /* a tinted tile with an outline in its own color */
     let b;try{b=el.getBBox()}catch(e){return}if(!b||b.width<=0||b.height<=0)return;
-    const round=(el.tagName==='circle'||el.tagName==='ellipse')&&Math.abs(b.width-b.height)<.2*b.width,q=el.getBoundingClientRect();
-    list.push({el,cs,b,own,eff,round,r:b.width/2,x:q.left+q.width/2,y:q.top+q.height/2,w:q.width})});
+    if(!kind&&sw&&!dash&&has('p')&&el.tagName==='rect'&&eff>=.9&&b.width*b.height>.3*area)kind='p'; /* a large colored card */
+    const round=!kind&&(el.tagName==='circle'||el.tagName==='ellipse')&&Math.abs(b.width-b.height)<.2*b.width,q=el.getBoundingClientRect();
+    list.push({el,cs,b,own,eff,round,kind,q,r:b.width/2,x:q.left+q.width/2,y:q.top+q.height/2,w:q.width})});
+  const cards=list.filter(o=>o.kind),near=(a,z)=>a.left<z.right+3&&z.left<a.right+3&&a.top<z.bottom+3&&z.top<a.bottom+3;
+  /* a card stands alone when no card of about its size touches it: tiles packed in a grid get the light but no shadow */
+  const alone=o=>!cards.some(p=>{if(p===o||!near(o.q,p.q))return false;const A=o.q.width*o.q.height,Z=p.q.width*p.q.height;return A<4*Z&&Z<4*A});
   const rings=list.filter(o=>o.round);let n=0;
-  list.forEach(o=>{const{el,cs,b,own,eff,round,r}=o;let g=null;
+  list.forEach(o=>{const{el,cs,b,own,eff,round,r,kind}=o;let g=null;const m=Math.min(b.width,b.height),a=b.width*b.height;
     const ring=round&&rings.some(p=>p!==o&&Math.abs(p.x-o.x)<.7&&Math.abs(p.y-o.y)<.7&&Math.abs(p.w-o.w)>.12*Math.max(p.w,o.w));
-    if(round&&!ring){if(!has('c')||r<lo)return;g=r<=hi?'b':'B'}
+    if(kind==='p'){if(m<14||a>.95*area)return;g='p'}
+    else if(kind==='t'){if(m<8||a>.3*area)return;g='t'}
+    else if(round&&!ring){if(!has('c')||r<lo)return;g=r<=hi?'b':'B'}
     else{if(!has('v')||Math.min(b.width,b.height)<5||b.width*b.height>.3*area)return;g=el.tagName!=='rect'&&b.width<1.6*b.height&&b.height<1.6*b.width?'v':'h'}
     const t=document.createElementNS(NS,el.tagName);for(const a of GEO)if(el.hasAttribute(a))t.setAttribute(a,el.getAttribute(a));
     t.setAttribute('data-fin','1');t.setAttribute('aria-hidden','true');
     const st=el.style,keep=['transform','transformOrigin','transformBox','clipPath','d'].map(k=>st[k]?k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+':'+st[k]+';':'').join('');
-    t.setAttribute('style',keep+(cs.fillRule==='evenodd'?'fill-rule:evenodd;':'')+'fill:url(#'+id+g+');fill-opacity:1;stroke:none;opacity:'+(own<.98?own.toFixed(2):1)+';filter:none;pointer-events:none');
+    t.setAttribute('style',keep+(cs.fillRule==='evenodd'?'fill-rule:evenodd;':'')+'fill:url(#'+id+g+');fill-opacity:1;stroke:none;opacity:'+(kind||own>=.98?1:own.toFixed(2))+';filter:none;pointer-events:none');
     el.after(t);n++;
-    if(shadow&&has('s')&&eff>=.9&&Math.min(b.width,b.height)>=(round?10:7)&&!st.filter&&!el.getAttribute('filter'))st.filter='url(#'+id+'s)'});
-  if(n)svg.prepend(defs);return n}
+    if(!shadow||!has('s')||st.filter||el.getAttribute('filter'))return;
+    if(kind){if(a<=.6*area&&alone(o))st.filter='url(#'+id+(m>=24?'S':'s')+')'}
+    else if(eff>=.9&&m>=(round?10:7))st.filter='url(#'+id+'s)'});
+  if(n||lines)svg.prepend(defs);return n}
 const done=new WeakSet(),state=new WeakMap();
 const figOf=svg=>{const f=svg.closest('figure[data-fin]');return f&&!svg.closest('.sim,[data-sim]')?f:null};
 const isModel=svg=>!!(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width>0&&svg.closest('.sim')&&!svg.closest('button,a,label,select,summary,.v3'));

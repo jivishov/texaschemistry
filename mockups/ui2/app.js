@@ -400,13 +400,16 @@ show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0])
    makes in SVG (an svg inside .sim; the models' canvases get the same look from adapter.js).
    What: a dot or ball gets a highlight and a darker edge (flag c, or cLO-HI for a range of radii); any other filled shape
    light from the upper left, or an even light from above when it is a rectangle or a long bar, so a bar keeps one color
-   along its length (v); and, in a reading drawing only, a soft shadow under the shape (s).
+   along its length (v); and, in a reading drawing only, a soft shadow under the shape (s). A reading drawing also gets:
+   a faint light on a card or box drawn in a paper color with an outline, and a shadow under it when it stands alone
+   (p; tiles packed in a grid get the light and no shadow); a light on a tinted tile with an outline in its own color
+   (t); and a soft shadow under a thick colored line such as a wave or a pipe (l).
    How: the light is a second shape laid over the first, with a see-through gradient. The drawing's own markup, colors
    and words stay as written; a model's shapes are not touched at all, and the added shapes carry no id, class or data
    of the shape they copy, so a model's own lookups never meet them. When a model redraws or moves a shape, its drawing
    is finished again. If that costs a slow machine more than 5 ms while the drawing keeps changing, the finish waits
    until the drawing has been still for half a second.
-   Left alone: a shape in a panel color (paper, sunk, line), a see-through wash, a shape that fills most of the drawing,
+   Left alone: a shape in a panel color with no outline, a dashed outline (an empty place), a see-through wash, a shape that fills most of the drawing,
    one already drawn with a gradient, a line that only has the default fill, rings around one center (a wheel or a
    target is flat, not a ball), icons in buttons, and everything when window.U2NOFIN is set. A drawing is finished the
    first time it comes into view, because a hidden drawing has no sizes to measure. */
@@ -428,30 +431,48 @@ function light(svg,flagText,shadow){
     +`<radialGradient id="${id}B" cx=".36" cy=".3" r=".82">${stop(0,'#fff',.4)+stop(.4,'#fff',.08)+stop(.7,'#000',0)+stop(1,'#000',.2)}</radialGradient>`
     +`<linearGradient id="${id}v" x1=".3" y1="0" x2=".7" y2="1">${stop(0,'#fff',.26)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.13)}</linearGradient>`
     +`<linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1">${stop(0,'#fff',.2)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.11)}</linearGradient>`
-    +`<filter id="${id}s" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.7" flood-color="#0b1f1a" flood-opacity=".2"/></filter>`;
-  const list=[];
+    +`<linearGradient id="${id}p" x1=".2" y1="0" x2=".8" y2="1">${stop(0,'#fff',.5)+stop(.5,'#fff',0)+stop(.6,'#000',0)+stop(1,'#000',.06)}</linearGradient>`
+    +`<linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1">${stop(0,'#fff',.5)+stop(.5,'#fff',0)+stop(.62,'#000',0)+stop(1,'#000',.1)}</linearGradient>`
+    +`<filter id="${id}s" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.7" flood-color="#0b1f1a" flood-opacity=".2"/></filter>`
+    +`<filter id="${id}S" x="-20%" y="-25%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0b1f1a" flood-opacity=".17"/></filter>`
+    +`<filter id="${id}l" x="-10%" y="-80%" width="120%" height="280%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="#0b1f1a" flood-opacity=".26"/></filter>`;
+  const list=[];let lines=0;
   svg.querySelectorAll('circle,ellipse,rect,path,polygon').forEach(el=>{
     if(el.closest('defs,marker,pattern,clipPath,mask,symbol'))return;
-    const cs=getComputedStyle(el),f=cs.fill;if(!f||f==='none'||f.startsWith('url')||cs.visibility==='hidden'||cs.display==='none')return;
-    const c=rgb(f);if(!c||isPanel(c))return;
+    const cs=getComputedStyle(el),f=cs.fill;if(!f||f.startsWith('url')||cs.visibility==='hidden'||cs.display==='none')return;
+    const sw=cs.stroke&&cs.stroke!=='none'?parseFloat(cs.strokeWidth)||0:0,sc=sw?rgb(cs.stroke):null,dash=cs.strokeDasharray&&cs.strokeDasharray!=='none';
+    if(f==='none'){ /* a thick colored line (a wave, a pipe): a soft shadow under it */
+      if(!shadow||!has('l')||!has('s')||el.tagName!=='path'||sw<2.6||dash||!sc||isPanel(sc)||Math.max(sc[0],sc[1],sc[2])-Math.min(sc[0],sc[1],sc[2])<60||el.style.filter||el.getAttribute('filter'))return;
+      let lb;try{lb=el.getBBox()}catch(e){return}if(!lb||lb.width<8||lb.height<8)return;el.style.filter='url(#'+id+'l)';lines++;return}
+    const c=rgb(f);if(!c)return;
     if(c[0]+c[1]+c[2]===0&&cs.stroke!=='none'&&!el.closest('[fill]')&&!el.style.fill)return;
     const own=c[3]*(+cs.fillOpacity||1)*(+cs.opacity||1);let eff=own;for(let g=el.parentElement;g&&g!==svg;g=g.parentElement)eff*=+getComputedStyle(g).opacity||1;
-    if(eff<.45)return;
+    let kind='';
+    if(isPanel(c)){if(!has('p')||!sw||dash||eff<.9)return;kind='p'} /* a card or a box in a paper color, with an outline */
+    else if(eff<.45){if(!has('t')||el.tagName!=='rect'||!sw||dash||eff<.1||!sc||isPanel(sc))return;kind='t'} /* a tinted tile with an outline in its own color */
     let b;try{b=el.getBBox()}catch(e){return}if(!b||b.width<=0||b.height<=0)return;
-    const round=(el.tagName==='circle'||el.tagName==='ellipse')&&Math.abs(b.width-b.height)<.2*b.width,q=el.getBoundingClientRect();
-    list.push({el,cs,b,own,eff,round,r:b.width/2,x:q.left+q.width/2,y:q.top+q.height/2,w:q.width})});
+    if(!kind&&sw&&!dash&&has('p')&&el.tagName==='rect'&&eff>=.9&&b.width*b.height>.3*area)kind='p'; /* a large colored card */
+    const round=!kind&&(el.tagName==='circle'||el.tagName==='ellipse')&&Math.abs(b.width-b.height)<.2*b.width,q=el.getBoundingClientRect();
+    list.push({el,cs,b,own,eff,round,kind,q,r:b.width/2,x:q.left+q.width/2,y:q.top+q.height/2,w:q.width})});
+  const cards=list.filter(o=>o.kind),near=(a,z)=>a.left<z.right+3&&z.left<a.right+3&&a.top<z.bottom+3&&z.top<a.bottom+3;
+  /* a card stands alone when no card of about its size touches it: tiles packed in a grid get the light but no shadow */
+  const alone=o=>!cards.some(p=>{if(p===o||!near(o.q,p.q))return false;const A=o.q.width*o.q.height,Z=p.q.width*p.q.height;return A<4*Z&&Z<4*A});
   const rings=list.filter(o=>o.round);let n=0;
-  list.forEach(o=>{const{el,cs,b,own,eff,round,r}=o;let g=null;
+  list.forEach(o=>{const{el,cs,b,own,eff,round,r,kind}=o;let g=null;const m=Math.min(b.width,b.height),a=b.width*b.height;
     const ring=round&&rings.some(p=>p!==o&&Math.abs(p.x-o.x)<.7&&Math.abs(p.y-o.y)<.7&&Math.abs(p.w-o.w)>.12*Math.max(p.w,o.w));
-    if(round&&!ring){if(!has('c')||r<lo)return;g=r<=hi?'b':'B'}
+    if(kind==='p'){if(m<14||a>.95*area)return;g='p'}
+    else if(kind==='t'){if(m<8||a>.3*area)return;g='t'}
+    else if(round&&!ring){if(!has('c')||r<lo)return;g=r<=hi?'b':'B'}
     else{if(!has('v')||Math.min(b.width,b.height)<5||b.width*b.height>.3*area)return;g=el.tagName!=='rect'&&b.width<1.6*b.height&&b.height<1.6*b.width?'v':'h'}
     const t=document.createElementNS(NS,el.tagName);for(const a of GEO)if(el.hasAttribute(a))t.setAttribute(a,el.getAttribute(a));
     t.setAttribute('data-fin','1');t.setAttribute('aria-hidden','true');
     const st=el.style,keep=['transform','transformOrigin','transformBox','clipPath','d'].map(k=>st[k]?k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+':'+st[k]+';':'').join('');
-    t.setAttribute('style',keep+(cs.fillRule==='evenodd'?'fill-rule:evenodd;':'')+'fill:url(#'+id+g+');fill-opacity:1;stroke:none;opacity:'+(own<.98?own.toFixed(2):1)+';filter:none;pointer-events:none');
+    t.setAttribute('style',keep+(cs.fillRule==='evenodd'?'fill-rule:evenodd;':'')+'fill:url(#'+id+g+');fill-opacity:1;stroke:none;opacity:'+(kind||own>=.98?1:own.toFixed(2))+';filter:none;pointer-events:none');
     el.after(t);n++;
-    if(shadow&&has('s')&&eff>=.9&&Math.min(b.width,b.height)>=(round?10:7)&&!st.filter&&!el.getAttribute('filter'))st.filter='url(#'+id+'s)'});
-  if(n)svg.prepend(defs);return n}
+    if(!shadow||!has('s')||st.filter||el.getAttribute('filter'))return;
+    if(kind){if(a<=.6*area&&alone(o))st.filter='url(#'+id+(m>=24?'S':'s')+')'}
+    else if(eff>=.9&&m>=(round?10:7))st.filter='url(#'+id+'s)'});
+  if(n||lines)svg.prepend(defs);return n}
 const done=new WeakSet(),state=new WeakMap();
 const figOf=svg=>{const f=svg.closest('figure[data-fin]');return f&&!svg.closest('.sim,[data-sim]')?f:null};
 const isModel=svg=>!!(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width>0&&svg.closest('.sim')&&!svg.closest('button,a,label,select,summary,.v3'));

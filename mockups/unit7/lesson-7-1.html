@@ -919,6 +919,43 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
 /* the house's line icon (restart) in a model inside an activity: the page's copy of ui.css leaves out an activity's
    parts, so the icon keeps its line here */
 .btn svg.ic.icr{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- the finish for models built from HTML (tiles, keys, cards, boards, tables) ---------- */
+/* The models that are HTML, not a canvas or a drawing, get the light of the drawings: one sheen from above on a colored
+   tile, laid over the tile's own color; a small lift under a tile or a key; a soft shadow under a card; a shallow well
+   for a board, a screen or a readout. Only paint: no size, space or text changes, so no model grows. The shadows carry
+   no weight in the cascade (:where), so a model's own ring around a tile (picked, right, wrong) always wins. A dashed
+   outline marks an empty place and stays flat. */
+:root{--fin-sheen:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,0) 48%,rgba(0,0,0,0) 62%,rgba(0,0,0,.075));
+  --fin-lift:inset 0 1px 0 rgba(255,255,255,.65),0 1px 2px rgba(11,31,26,.13),0 2px 5px -2px rgba(11,31,26,.17);
+  --fin-key:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(11,31,26,.07),0 1px 2px rgba(11,31,26,.14),0 3px 6px -3px rgba(11,31,26,.22);
+  --fin-card:0 1px 2px rgba(11,31,26,.05),0 8px 18px -10px rgba(11,31,26,.24);
+  --fin-well:inset 0 1px 3px rgba(11,31,26,.1),inset 0 0 0 1px rgba(11,31,26,.015)}
+[data-theme=dark]{--fin-sheen:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 48%,rgba(0,0,0,0) 62%,rgba(0,0,0,.2));
+  --fin-lift:inset 0 1px 0 rgba(255,255,255,.1),0 1px 2px rgba(0,0,0,.4),0 2px 5px -2px rgba(0,0,0,.45);
+  --fin-key:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.4),0 3px 6px -3px rgba(0,0,0,.5);
+  --fin-card:0 1px 2px rgba(0,0,0,.3),0 8px 18px -10px rgba(0,0,0,.65);
+  --fin-well:inset 0 1px 3px rgba(0,0,0,.4)}
+/* a colored tile: an element cell of a periodic table, an element card, a digit that counts, a formula part */
+:is(.sim,.acthost) :is(button.pc:not(.nov),button.pt,.fptile,div.ec:not(.ghost),.nb:not(.gap,.unk),.d.sig,.d.trail),.sim :is(.box.on,ol.u9steps li.on){background-image:var(--fin-sheen)!important}
+:where(.sim,.acthost) :where(button.pc:not(.nov),button.pt,.fptile,div.ec:not(.ghost),.nb:not(.gap,.unk),.d.sig,.d.trail){box-shadow:var(--fin-lift)}
+/* a card that holds a task, a step or one element */
+:where(.sim,.acthost) :where(.one,.sortcard,li.tlc,.elx,.box,.sdsp,ol.u9steps li,table.halo td:not(.same)){box-shadow:var(--fin-card)}
+/* a board a model is built on, a screen and a readout sit a little below the card */
+:where(.sim,.acthost) :where(.ro,.isomain,.lwboard,.nl-board,.setup,.u71obs,.calc .disp,.u9eq){box-shadow:var(--fin-well)}
+/* a control inside a model: a plain button has a small lift, the filled one a light from above */
+:where(.sim,.acthost) :where(.btn:not(.primary,.off,:disabled)){box-shadow:inset 0 -1px 0 rgba(11,31,26,.05),0 1px 2px rgba(11,31,26,.07)}
+:where(.sim,.acthost) :where(.btn.primary:not(:disabled)){box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(11,31,26,.2),0 3px 8px -4px rgba(11,31,26,.35)}
+/* the calculator: a body with its own light, keys as keycaps with the sign in the middle, a screen set in */
+:is(.sim,.acthost) .calc .body{background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 30%,rgba(0,0,0,.035));box-shadow:var(--fin-card),inset 0 1px 0 rgba(255,255,255,.7)}
+[data-theme=dark] :is(.sim,.acthost) .calc .body{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 30%,rgba(0,0,0,.16));box-shadow:var(--fin-card),inset 0 1px 0 rgba(255,255,255,.08)}
+:is(.sim,.acthost) .calc .keys .btn{justify-content:center;text-align:center;padding-left:0;padding-right:0;box-shadow:var(--fin-key)}
+:is(.sim,.acthost) .calc .keys .btn:active{box-shadow:inset 0 1px 2px rgba(11,31,26,.2);transform:translateY(1px)}
+/* a color swatch in a legend */
+:where(.sim,.acthost) :where(ul.key i:not(.lead),.ptleg i,i[style*=background]){box-shadow:inset 0 0 0 1px rgba(11,31,26,.16),inset 0 6px 4px -4px rgba(255,255,255,.6)}
+/* a choice in a grid of choices (6.2 and 6.3: the kinds of reaction): the word in the middle of its button, not on its left edge */
+.sim:is(.u6ts,.u63cs) .types .btn{justify-content:center}
+/* a table of numbers a model fills in: its head on a band */
+.sim :is(table.masst,.u5ef table,.gapf table) thead th{background:var(--sunk)}
 
 /* Lesson 7.1 reading additions */
 .we .row{display:flex;flex-wrap:wrap;gap:.4em;align-items:center}
@@ -1299,7 +1336,7 @@ ol.u71post li{margin:.25em 0}
       <div class="kick keep">Unit 7 · Gas Laws and Kinetic Theory · Lesson 7.1</div>
       <h1>The kinetic molecular theory</h1>
       <div class="meta"><span>5 models to try</span><span>9 worked examples</span><span>12 quick checks</span></div>
-      <figure class="illo" data-fin="c v s"><span class="im"><svg viewBox="0 0 600 200" role="img" aria-label="Illustration: a classroom seen from the side. An open bottle of vanilla extract stands on the teacher's desk at the front. Wavy arrows of moving air run along the room to a student at the back, 8 meters away. A circular close-up shows one scent molecule's path as a zig-zag of short straight lines between collisions with air molecules."><rect width="600" height="200" style="fill:var(--sunk)"/><rect x="12" y="10" width="87.2" height="17" rx="8.5" style="fill:var(--paper);stroke:var(--line)"/><text x="55.6" y="22.2" text-anchor="middle" style="font:700 10.5px var(--mono);fill:var(--muted)">ILLUSTRATION</text>
+      <figure class="illo" data-fin="c v s p t l"><span class="im"><svg viewBox="0 0 600 200" role="img" aria-label="Illustration: a classroom seen from the side. An open bottle of vanilla extract stands on the teacher's desk at the front. Wavy arrows of moving air run along the room to a student at the back, 8 meters away. A circular close-up shows one scent molecule's path as a zig-zag of short straight lines between collisions with air molecules."><rect width="600" height="200" style="fill:var(--sunk)"/><rect x="12" y="10" width="87.2" height="17" rx="8.5" style="fill:var(--paper);stroke:var(--line)"/><text x="55.6" y="22.2" text-anchor="middle" style="font:700 10.5px var(--mono);fill:var(--muted)">ILLUSTRATION</text>
     <path d="M20 176 H580" style="stroke:var(--ink);stroke-width:1.4"/>
     <g style="fill:var(--paper);stroke:#7f93a8;stroke-width:1.2"><rect x="40" y="128" width="90" height="10" rx="2"/><path d="M50 138 V176 M120 138 V176"/></g>
     <g><rect x="76" y="100" width="18" height="28" rx="3" style="fill:#c9a36b;stroke:#7a5a2a;stroke-width:1"/><rect x="80" y="93" width="10" height="8" style="fill:#7a5a2a"/><rect x="79" y="108" width="12" height="10" style="fill:#fff6e6"/></g>
@@ -1325,7 +1362,7 @@ ol.u71post li{margin:.25em 0}
       <h2><small>§7.1.1</small> Gases and the kinetic theory <button class="link" data-listen="r1">Listen</button></h2>
       <p data-simple="Gases do things that solids and liquids do not. A gas fills any container. It can be squeezed into a smaller space. It pushes out on every wall. The kinetic molecular theory explains all three. It pictures a gas as tiny particles that never stop moving. OpenStax&#x27;s title writes &quot;kinetic-molecular theory&quot;. &quot;Kinetic theory&quot; is a shorter name.">Gases behave in ways that solids and liquids do not. A gas spreads out to fill any container, however large, and it can be squeezed into a much smaller space. It also pushes outward on every wall of its container. The <button class="term" data-term="kinetic molecular theory">kinetic molecular theory</button> explains all three behaviors with one picture: a gas is made of tiny particles in constant, rapid motion. OpenStax's section title writes it "kinetic-molecular theory", and "kinetic theory" is a shorter name for the same model.</p>
       <p data-simple="The kinetic molecular theory is a scientific theory. It explains why gases behave as they do. The gas laws in this unit are scientific laws. A law describes a pattern. It does not say why. The theory is also a model. It makes real gases simpler. Its starting statements are called postulates. They have been tested for more than 150 years.">The kinetic molecular theory is a <button class="term" data-term="scientific theory">scientific theory</button>: it explains why gases behave as they do. The gas laws later in this unit are each a <button class="term" data-term="scientific law">scientific law</button>, which describes a pattern in measurements without saying why it happens. The theory is also a <button class="term" data-term="model">model</button>, because it simplifies real gases in order to explain and predict. Its starting statements are called <button class="term" data-term="postulate">postulates</button>, and the predictions that follow from them have been tested for more than 150 years.</p>
-      <figure class="card dfig" id="fig-r1-1" data-fin="c v s"><div class="im"><svg viewBox="0 0 560 150" role="img" aria-label="Two boxes of particles. In the liquid, the particles touch their neighbors without forming rows. In the gas, a few particles are far apart, each with an arrow showing its straight-line motion."><rect width="560" height="150" rx="10" style="fill:var(--sunk)"/><defs><marker id="ah71r" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker></defs>
+      <figure class="card dfig" id="fig-r1-1" data-fin="c v s p t l"><div class="im"><svg viewBox="0 0 560 150" role="img" aria-label="Two boxes of particles. In the liquid, the particles touch their neighbors without forming rows. In the gas, a few particles are far apart, each with an arrow showing its straight-line motion."><rect width="560" height="150" rx="10" style="fill:var(--sunk)"/><defs><marker id="ah71r" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker></defs>
    <g style="fill:var(--paper);stroke:var(--line);stroke-width:1.4"><rect x="40" y="18" width="200" height="100" rx="6"/><rect x="320" y="18" width="200" height="100" rx="6"/></g>
    <g style="fill:#3050f8;stroke:#1d2f9a;stroke-width:1"><circle cx="162" cy="107" r="9"/><circle cx="193" cy="107" r="9"/><circle cx="53" cy="107" r="9"/><circle cx="221" cy="107" r="9"/><circle cx="104" cy="107" r="9"/><circle cx="137" cy="107" r="9"/><circle cx="80" cy="107" r="9"/><circle cx="121" cy="98" r="9"/><circle cx="178" cy="97" r="9"/><circle cx="207" cy="96" r="9"/><circle cx="66" cy="95" r="9"/><circle cx="148" cy="93" r="9"/><circle cx="90" cy="92" r="9"/><circle cx="227" cy="90" r="9"/><circle cx="193" cy="85" r="9"/><circle cx="52" cy="84" r="9"/><circle cx="108" cy="85" r="9"/><circle cx="132" cy="84" r="9"/><circle cx="168" cy="82" r="9"/><circle cx="78" cy="80" r="9"/><circle cx="211" cy="78" r="9"/><circle cx="150" cy="75" r="9"/><circle cx="183" cy="70" r="9"/><circle cx="96" cy="72" r="9"/>
     <circle cx="350" cy="40" r="9"/><circle cx="470" cy="34" r="9"/><circle cx="410" cy="78" r="9"/><circle cx="350" cy="100" r="9"/><circle cx="492" cy="96" r="9"/></g>
@@ -1349,7 +1386,7 @@ ol.u71post li{margin:.25em 0}
     <section id="r3" data-title="Small particles, wide spaces">
       <h2><small>§7.1.1</small> Small particles, wide spaces <button class="link" data-listen="r3">Listen</button></h2>
       <p data-simple="The second postulate can be checked with numbers. A liter of air at 25 °C and 1 atm holds about 2.46 × 10&lt;sup&gt;22&lt;/sup&gt; molecules. Shared out evenly, each one has a cube of space about 3.44 nm wide. That is the typical spacing between molecules. A nitrogen molecule is only 0.364 nm across. The typical spacing is about nine diameters. The molecules fill only about 0.06% of the space.">The second postulate can be checked with numbers. A liter of air at 25 °C and 1 atm holds about 2.46 × 10<sup>22</sup> molecules. Shared out evenly, each molecule has a cube of space about 3.44 nm on a side, which is the typical spacing between molecules. A nitrogen molecule is only about 0.364 nm across, so the typical spacing is about nine diameters. The molecules themselves fill only about 0.06% of the volume.</p>
-      <figure class="card dfig" id="fig-r3-2" data-fin="c v s"><div class="im"><svg viewBox="0 0 560 120" role="img" aria-label="Drawn to scale: a row of eight squares, each 3.44 nanometers wide, with one dot 0.364 nanometers across in each, the space one nitrogen molecule has on average in air."><rect width="560" height="120" rx="10" style="fill:var(--sunk)"/>
+      <figure class="card dfig" id="fig-r3-2" data-fin="c v s p t l"><div class="im"><svg viewBox="0 0 560 120" role="img" aria-label="Drawn to scale: a row of eight squares, each 3.44 nanometers wide, with one dot 0.364 nanometers across in each, the space one nitrogen molecule has on average in air."><rect width="560" height="120" rx="10" style="fill:var(--sunk)"/>
    <g style="fill:none;stroke:var(--line);stroke-width:1.2"><rect x="40" y="20" width="480" height="60"/><path d="M100 20 V80 M160 20 V80 M220 20 V80 M280 20 V80 M340 20 V80 M400 20 V80 M460 20 V80"/></g>
    <g style="fill:#3050f8"><circle cx="66" cy="44" r="3.2"/><circle cx="133" cy="60" r="3.2"/><circle cx="182" cy="36" r="3.2"/><circle cx="252" cy="58" r="3.2"/><circle cx="306" cy="40" r="3.2"/><circle cx="374" cy="66" r="3.2"/><circle cx="428" cy="34" r="3.2"/><circle cx="492" cy="52" r="3.2"/></g>
    <path d="M40 92 H100 M40 88 V96 M100 88 V96" style="stroke:var(--ink);stroke-width:1.2"/>
@@ -1427,7 +1464,7 @@ ol.u71post li{margin:.25em 0}
       <p data-simple="In 1738 Daniel Bernoulli wrote a book called &lt;i&gt;Hydrodynamica&lt;/i&gt;. He pictured a gas as many tiny particles. They move fast in all directions. Their hits on the walls are the pressure. Few people paid attention for over a century.">In 1738 the Swiss scientist Daniel Bernoulli, in his book <i>Hydrodynamica</i>, pictured a gas as a vast number of tiny particles moving rapidly in all directions. The impacts of these particles on the walls, he argued, are the pressure of the gas. His idea attracted little attention for more than a century.</p>
       <p data-simple="In 1857 Rudolf Clausius made the theory widely known. He built on a paper by August Krönig from 1856. In 1858 he added the mean free path. It explained why gases mix slowly though their molecules are fast. That is this chapter&#x27;s puzzle. James Clerk Maxwell described the spread of speeds. He read his paper in 1859. It was printed in 1860. Ludwig Boltzmann built on it in 1868 and 1872.">In 1857 the German physicist Rudolf Clausius, building on a paper by August Krönig the year before, put the theory on a firm footing. In 1858 he introduced the mean free path to explain why gases mix slowly although their molecules move fast, the puzzle of this chapter. James Clerk Maxwell described the spread of molecular speeds in a paper read at Aberdeen in 1859 and printed in 1860. Ludwig Boltzmann extended that work in 1868 and 1872.</p>
       <p data-simple="Many scientists built the theory over more than a century. Each step was tested against measurements. The theory explained gas laws found much earlier. Lessons 7.3 to 7.6 show those laws. The five postulates explain each one.">The theory grew from the work of many scientists over more than a century. Each step was tested against measurements of gases, and the theory explained gas laws that had been found by measurement long before. Lessons 7.3 to 7.6 show those laws, and each one can be explained with the five postulates.</p>
-      <figure class="card dfig" id="fig-r10-3" data-fin="c v s"><div class="im"><svg viewBox="0 0 560 190" role="img" aria-label="A timeline from 1730 to 1880. 1738: Bernoulli, Hydrodynamica, pressure from moving particles. 1857: Clausius, building on Krönig (1856), puts the theory on a firm footing. 1858: Clausius, the mean free path. 1859 to 1860: Maxwell, the spread of speeds. 1868 and 1872: Boltzmann extends the theory."><rect width="560" height="190" rx="10" style="fill:var(--sunk)"/>
+      <figure class="card dfig" id="fig-r10-3" data-fin="c v s p t l"><div class="im"><svg viewBox="0 0 560 190" role="img" aria-label="A timeline from 1730 to 1880. 1738: Bernoulli, Hydrodynamica, pressure from moving particles. 1857: Clausius, building on Krönig (1856), puts the theory on a firm footing. 1858: Clausius, the mean free path. 1859 to 1860: Maxwell, the spread of speeds. 1868 and 1872: Boltzmann extends the theory."><rect width="560" height="190" rx="10" style="fill:var(--sunk)"/>
    <path d="M30 96 H530" style="stroke:var(--ink);stroke-width:1.6"/>
    <g style="stroke:var(--muted);stroke-width:1"><path d="M30 90 V102 M197 90 V102 M363 90 V102 M530 90 V102"/></g>
    <g text-anchor="middle" style="font:600 11.5px var(--mono);fill:var(--muted)"><text x="30" y="118">1730</text><text x="197" y="118">1780</text><text x="363" y="118">1830</text><text x="530" y="118">1880</text></g>
@@ -9374,13 +9411,16 @@ show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0])
    makes in SVG (an svg inside .sim; the models' canvases get the same look from adapter.js).
    What: a dot or ball gets a highlight and a darker edge (flag c, or cLO-HI for a range of radii); any other filled shape
    light from the upper left, or an even light from above when it is a rectangle or a long bar, so a bar keeps one color
-   along its length (v); and, in a reading drawing only, a soft shadow under the shape (s).
+   along its length (v); and, in a reading drawing only, a soft shadow under the shape (s). A reading drawing also gets:
+   a faint light on a card or box drawn in a paper color with an outline, and a shadow under it when it stands alone
+   (p; tiles packed in a grid get the light and no shadow); a light on a tinted tile with an outline in its own color
+   (t); and a soft shadow under a thick colored line such as a wave or a pipe (l).
    How: the light is a second shape laid over the first, with a see-through gradient. The drawing's own markup, colors
    and words stay as written; a model's shapes are not touched at all, and the added shapes carry no id, class or data
    of the shape they copy, so a model's own lookups never meet them. When a model redraws or moves a shape, its drawing
    is finished again. If that costs a slow machine more than 5 ms while the drawing keeps changing, the finish waits
    until the drawing has been still for half a second.
-   Left alone: a shape in a panel color (paper, sunk, line), a see-through wash, a shape that fills most of the drawing,
+   Left alone: a shape in a panel color with no outline, a dashed outline (an empty place), a see-through wash, a shape that fills most of the drawing,
    one already drawn with a gradient, a line that only has the default fill, rings around one center (a wheel or a
    target is flat, not a ball), icons in buttons, and everything when window.U2NOFIN is set. A drawing is finished the
    first time it comes into view, because a hidden drawing has no sizes to measure. */
@@ -9402,30 +9442,48 @@ function light(svg,flagText,shadow){
     +`<radialGradient id="${id}B" cx=".36" cy=".3" r=".82">${stop(0,'#fff',.4)+stop(.4,'#fff',.08)+stop(.7,'#000',0)+stop(1,'#000',.2)}</radialGradient>`
     +`<linearGradient id="${id}v" x1=".3" y1="0" x2=".7" y2="1">${stop(0,'#fff',.26)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.13)}</linearGradient>`
     +`<linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1">${stop(0,'#fff',.2)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.11)}</linearGradient>`
-    +`<filter id="${id}s" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.7" flood-color="#0b1f1a" flood-opacity=".2"/></filter>`;
-  const list=[];
+    +`<linearGradient id="${id}p" x1=".2" y1="0" x2=".8" y2="1">${stop(0,'#fff',.5)+stop(.5,'#fff',0)+stop(.6,'#000',0)+stop(1,'#000',.06)}</linearGradient>`
+    +`<linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1">${stop(0,'#fff',.5)+stop(.5,'#fff',0)+stop(.62,'#000',0)+stop(1,'#000',.1)}</linearGradient>`
+    +`<filter id="${id}s" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.7" flood-color="#0b1f1a" flood-opacity=".2"/></filter>`
+    +`<filter id="${id}S" x="-20%" y="-25%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0b1f1a" flood-opacity=".17"/></filter>`
+    +`<filter id="${id}l" x="-10%" y="-80%" width="120%" height="280%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="#0b1f1a" flood-opacity=".26"/></filter>`;
+  const list=[];let lines=0;
   svg.querySelectorAll('circle,ellipse,rect,path,polygon').forEach(el=>{
     if(el.closest('defs,marker,pattern,clipPath,mask,symbol'))return;
-    const cs=getComputedStyle(el),f=cs.fill;if(!f||f==='none'||f.startsWith('url')||cs.visibility==='hidden'||cs.display==='none')return;
-    const c=rgb(f);if(!c||isPanel(c))return;
+    const cs=getComputedStyle(el),f=cs.fill;if(!f||f.startsWith('url')||cs.visibility==='hidden'||cs.display==='none')return;
+    const sw=cs.stroke&&cs.stroke!=='none'?parseFloat(cs.strokeWidth)||0:0,sc=sw?rgb(cs.stroke):null,dash=cs.strokeDasharray&&cs.strokeDasharray!=='none';
+    if(f==='none'){ /* a thick colored line (a wave, a pipe): a soft shadow under it */
+      if(!shadow||!has('l')||!has('s')||el.tagName!=='path'||sw<2.6||dash||!sc||isPanel(sc)||Math.max(sc[0],sc[1],sc[2])-Math.min(sc[0],sc[1],sc[2])<60||el.style.filter||el.getAttribute('filter'))return;
+      let lb;try{lb=el.getBBox()}catch(e){return}if(!lb||lb.width<8||lb.height<8)return;el.style.filter='url(#'+id+'l)';lines++;return}
+    const c=rgb(f);if(!c)return;
     if(c[0]+c[1]+c[2]===0&&cs.stroke!=='none'&&!el.closest('[fill]')&&!el.style.fill)return;
     const own=c[3]*(+cs.fillOpacity||1)*(+cs.opacity||1);let eff=own;for(let g=el.parentElement;g&&g!==svg;g=g.parentElement)eff*=+getComputedStyle(g).opacity||1;
-    if(eff<.45)return;
+    let kind='';
+    if(isPanel(c)){if(!has('p')||!sw||dash||eff<.9)return;kind='p'} /* a card or a box in a paper color, with an outline */
+    else if(eff<.45){if(!has('t')||el.tagName!=='rect'||!sw||dash||eff<.1||!sc||isPanel(sc))return;kind='t'} /* a tinted tile with an outline in its own color */
     let b;try{b=el.getBBox()}catch(e){return}if(!b||b.width<=0||b.height<=0)return;
-    const round=(el.tagName==='circle'||el.tagName==='ellipse')&&Math.abs(b.width-b.height)<.2*b.width,q=el.getBoundingClientRect();
-    list.push({el,cs,b,own,eff,round,r:b.width/2,x:q.left+q.width/2,y:q.top+q.height/2,w:q.width})});
+    if(!kind&&sw&&!dash&&has('p')&&el.tagName==='rect'&&eff>=.9&&b.width*b.height>.3*area)kind='p'; /* a large colored card */
+    const round=!kind&&(el.tagName==='circle'||el.tagName==='ellipse')&&Math.abs(b.width-b.height)<.2*b.width,q=el.getBoundingClientRect();
+    list.push({el,cs,b,own,eff,round,kind,q,r:b.width/2,x:q.left+q.width/2,y:q.top+q.height/2,w:q.width})});
+  const cards=list.filter(o=>o.kind),near=(a,z)=>a.left<z.right+3&&z.left<a.right+3&&a.top<z.bottom+3&&z.top<a.bottom+3;
+  /* a card stands alone when no card of about its size touches it: tiles packed in a grid get the light but no shadow */
+  const alone=o=>!cards.some(p=>{if(p===o||!near(o.q,p.q))return false;const A=o.q.width*o.q.height,Z=p.q.width*p.q.height;return A<4*Z&&Z<4*A});
   const rings=list.filter(o=>o.round);let n=0;
-  list.forEach(o=>{const{el,cs,b,own,eff,round,r}=o;let g=null;
+  list.forEach(o=>{const{el,cs,b,own,eff,round,r,kind}=o;let g=null;const m=Math.min(b.width,b.height),a=b.width*b.height;
     const ring=round&&rings.some(p=>p!==o&&Math.abs(p.x-o.x)<.7&&Math.abs(p.y-o.y)<.7&&Math.abs(p.w-o.w)>.12*Math.max(p.w,o.w));
-    if(round&&!ring){if(!has('c')||r<lo)return;g=r<=hi?'b':'B'}
+    if(kind==='p'){if(m<14||a>.95*area)return;g='p'}
+    else if(kind==='t'){if(m<8||a>.3*area)return;g='t'}
+    else if(round&&!ring){if(!has('c')||r<lo)return;g=r<=hi?'b':'B'}
     else{if(!has('v')||Math.min(b.width,b.height)<5||b.width*b.height>.3*area)return;g=el.tagName!=='rect'&&b.width<1.6*b.height&&b.height<1.6*b.width?'v':'h'}
     const t=document.createElementNS(NS,el.tagName);for(const a of GEO)if(el.hasAttribute(a))t.setAttribute(a,el.getAttribute(a));
     t.setAttribute('data-fin','1');t.setAttribute('aria-hidden','true');
     const st=el.style,keep=['transform','transformOrigin','transformBox','clipPath','d'].map(k=>st[k]?k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+':'+st[k]+';':'').join('');
-    t.setAttribute('style',keep+(cs.fillRule==='evenodd'?'fill-rule:evenodd;':'')+'fill:url(#'+id+g+');fill-opacity:1;stroke:none;opacity:'+(own<.98?own.toFixed(2):1)+';filter:none;pointer-events:none');
+    t.setAttribute('style',keep+(cs.fillRule==='evenodd'?'fill-rule:evenodd;':'')+'fill:url(#'+id+g+');fill-opacity:1;stroke:none;opacity:'+(kind||own>=.98?1:own.toFixed(2))+';filter:none;pointer-events:none');
     el.after(t);n++;
-    if(shadow&&has('s')&&eff>=.9&&Math.min(b.width,b.height)>=(round?10:7)&&!st.filter&&!el.getAttribute('filter'))st.filter='url(#'+id+'s)'});
-  if(n)svg.prepend(defs);return n}
+    if(!shadow||!has('s')||st.filter||el.getAttribute('filter'))return;
+    if(kind){if(a<=.6*area&&alone(o))st.filter='url(#'+id+(m>=24?'S':'s')+')'}
+    else if(eff>=.9&&m>=(round?10:7))st.filter='url(#'+id+'s)'});
+  if(n||lines)svg.prepend(defs);return n}
 const done=new WeakSet(),state=new WeakMap();
 const figOf=svg=>{const f=svg.closest('figure[data-fin]');return f&&!svg.closest('.sim,[data-sim]')?f:null};
 const isModel=svg=>!!(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width>0&&svg.closest('.sim')&&!svg.closest('button,a,label,select,summary,.v3'));
