@@ -395,25 +395,83 @@ show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0])
 })();
 
 (function(){
-/* Shaded spheres: in a drawing the build marks (figure[data-sph="lo hi"], the list is in patches.py), each particle dot with a
-   radius in that range gets a soft highlight and a darker edge, laid over the dot. The drawing's own markup is not changed. */
-function spheres(root){
-  (root||document).querySelectorAll('figure[data-sph] svg').forEach((svg,i)=>{
-    if(svg.dataset.sphDone)return; svg.dataset.sphDone='1';
-    const [lo,hi]=svg.closest('figure').dataset.sph.split(' ').map(Number), NS='http://www.w3.org/2000/svg', id='sph'+i+'-'+Math.random().toString(36).slice(2,7);
-    const defs=document.createElementNS(NS,'defs');
-    defs.innerHTML='<radialGradient id="'+id+'" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient>';
-    let n=0;
-    svg.querySelectorAll('circle').forEach(c=>{
-      const r=+c.getAttribute('r'), f=getComputedStyle(c).fill;
-      if(!(r>=lo&&r<=hi)||f==='none'||f.startsWith('url'))return;
-      const o=document.createElementNS(NS,'circle');
-      for(const a of ['cx','cy','r','transform'])if(c.hasAttribute(a))o.setAttribute(a,c.getAttribute(a));
-      o.setAttribute('style','fill:url(#'+id+');stroke:none;opacity:1;pointer-events:none'); o.setAttribute('aria-hidden','true');
-      c.after(o); n++;
-    });
-    if(n)svg.prepend(defs);
-  });
-}
-spheres();
+/* The drawing finish: a soft light on the filled shapes of a drawing, so that a flat sketch reads as objects.
+   Where: every drawing of the reading the build marks (figure[data-fin], flags in patches.py), and every drawing a model
+   makes in SVG (an svg inside .sim; the models' canvases get the same look from adapter.js).
+   What: a dot or ball gets a highlight and a darker edge (flag c, or cLO-HI for a range of radii); any other filled shape
+   light from the upper left, or an even light from above when it is a rectangle or a long bar, so a bar keeps one color
+   along its length (v); and, in a reading drawing only, a soft shadow under the shape (s).
+   How: the light is a second shape laid over the first, with a see-through gradient. The drawing's own markup, colors
+   and words stay as written; a model's shapes are not touched at all, and the added shapes carry no id, class or data
+   of the shape they copy, so a model's own lookups never meet them. When a model redraws or moves a shape, its drawing
+   is finished again. If that costs a slow machine more than 5 ms while the drawing keeps changing, the finish waits
+   until the drawing has been still for half a second.
+   Left alone: a shape in a panel color (paper, sunk, line), a see-through wash, a shape that fills most of the drawing,
+   one already drawn with a gradient, a line that only has the default fill, rings around one center (a wheel or a
+   target is flat, not a ball), icons in buttons, and everything when window.U2NOFIN is set. A drawing is finished the
+   first time it comes into view, because a hidden drawing has no sizes to measure. */
+const NS='http://www.w3.org/2000/svg',GEO=['cx','cy','r','rx','ry','x','y','width','height','d','points','transform','clip-path'];
+const rgb=s=>{const m=/rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+%?))?/.exec(s||'');if(m)return[+m[1],+m[2],+m[3],m[4]==null?1:m[4].endsWith('%')?parseFloat(m[4])/100:+m[4]];
+  const c=/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?/.exec(s||'');return c?[c[1]*255,c[2]*255,c[3]*255,c[4]==null?1:+c[4]]:null};
+const stop=(o,c,a)=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`;
+let seq=0,panel=[],panelAt=-1e9;
+function tokens(){const t=Date.now();if(t-panelAt<800)return;panelAt=t;const p=document.createElement('i');p.style.display='none';document.body.append(p);
+  panel=['--paper','--paper2','--sunk','--surface','--bg','--line','--line2'].map(n=>{p.style.color='';p.style.color=`var(${n})`;return p.style.color?rgb(getComputedStyle(p).color):null}).filter(Boolean);p.remove()}
+const isPanel=c=>panel.some(p=>Math.abs(p[0]-c[0])+Math.abs(p[1]-c[1])+Math.abs(p[2]-c[2])<7);
+const strip=svg=>svg.querySelectorAll('[data-fin]').forEach(x=>x.remove());
+function light(svg,flagText,shadow){
+  tokens();
+  const flags=flagText.split(' '),has=k=>flags.some(f=>f[0]===k),cf=flags.find(f=>f[0]==='c')||'',cr=/^c([\d.]+)-([\d.]+)$/.exec(cf),lo=cr?+cr[1]:2.2,hi=cr?+cr[2]:34;
+  const id='fin'+(seq++)+Math.random().toString(36).slice(2,7),vb=svg.viewBox.baseVal,area=(vb&&vb.width*vb.height)||1e9;
+  const defs=document.createElementNS(NS,'defs');defs.setAttribute('data-fin','d');
+  defs.innerHTML=`<radialGradient id="${id}b" cx=".36" cy=".3" r=".78">${stop(0,'#fff',.72)+stop(.3,'#fff',.16)+stop(.62,'#000',0)+stop(1,'#000',.36)}</radialGradient>`
+    +`<radialGradient id="${id}B" cx=".36" cy=".3" r=".82">${stop(0,'#fff',.4)+stop(.4,'#fff',.08)+stop(.7,'#000',0)+stop(1,'#000',.2)}</radialGradient>`
+    +`<linearGradient id="${id}v" x1=".3" y1="0" x2=".7" y2="1">${stop(0,'#fff',.26)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.13)}</linearGradient>`
+    +`<linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1">${stop(0,'#fff',.2)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.11)}</linearGradient>`
+    +`<filter id="${id}s" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.7" flood-color="#0b1f1a" flood-opacity=".2"/></filter>`;
+  const list=[];
+  svg.querySelectorAll('circle,ellipse,rect,path,polygon').forEach(el=>{
+    if(el.closest('defs,marker,pattern,clipPath,mask,symbol'))return;
+    const cs=getComputedStyle(el),f=cs.fill;if(!f||f==='none'||f.startsWith('url')||cs.visibility==='hidden'||cs.display==='none')return;
+    const c=rgb(f);if(!c||isPanel(c))return;
+    if(c[0]+c[1]+c[2]===0&&cs.stroke!=='none'&&!el.closest('[fill]')&&!el.style.fill)return;
+    const own=c[3]*(+cs.fillOpacity||1)*(+cs.opacity||1);let eff=own;for(let g=el.parentElement;g&&g!==svg;g=g.parentElement)eff*=+getComputedStyle(g).opacity||1;
+    if(eff<.45)return;
+    let b;try{b=el.getBBox()}catch(e){return}if(!b||b.width<=0||b.height<=0)return;
+    const round=(el.tagName==='circle'||el.tagName==='ellipse')&&Math.abs(b.width-b.height)<.2*b.width,q=el.getBoundingClientRect();
+    list.push({el,cs,b,own,eff,round,r:b.width/2,x:q.left+q.width/2,y:q.top+q.height/2,w:q.width})});
+  const rings=list.filter(o=>o.round);let n=0;
+  list.forEach(o=>{const{el,cs,b,own,eff,round,r}=o;let g=null;
+    const ring=round&&rings.some(p=>p!==o&&Math.abs(p.x-o.x)<.7&&Math.abs(p.y-o.y)<.7&&Math.abs(p.w-o.w)>.12*Math.max(p.w,o.w));
+    if(round&&!ring){if(!has('c')||r<lo)return;g=r<=hi?'b':'B'}
+    else{if(!has('v')||Math.min(b.width,b.height)<5||b.width*b.height>.3*area)return;g=el.tagName!=='rect'&&b.width<1.6*b.height&&b.height<1.6*b.width?'v':'h'}
+    const t=document.createElementNS(NS,el.tagName);for(const a of GEO)if(el.hasAttribute(a))t.setAttribute(a,el.getAttribute(a));
+    t.setAttribute('data-fin','1');t.setAttribute('aria-hidden','true');
+    const st=el.style,keep=['transform','transformOrigin','transformBox','clipPath','d'].map(k=>st[k]?k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+':'+st[k]+';':'').join('');
+    t.setAttribute('style',keep+(cs.fillRule==='evenodd'?'fill-rule:evenodd;':'')+'fill:url(#'+id+g+');fill-opacity:1;stroke:none;opacity:'+(own<.98?own.toFixed(2):1)+';filter:none;pointer-events:none');
+    el.after(t);n++;
+    if(shadow&&has('s')&&eff>=.9&&Math.min(b.width,b.height)>=(round?10:7)&&!st.filter&&!el.getAttribute('filter'))st.filter='url(#'+id+'s)'});
+  if(n)svg.prepend(defs);return n}
+const done=new WeakSet(),state=new WeakMap();
+const figOf=svg=>{const f=svg.closest('figure[data-fin]');return f&&!svg.closest('.sim,[data-sim]')?f:null};
+const isModel=svg=>!!(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width>0&&svg.closest('.sim')&&!svg.closest('button,a,label,select,summary,.v3'));
+function model(svg){
+  if(!svg.isConnected||window.U2NOFIN)return;const box=svg.getBoundingClientRect();if(!box.width||!box.height){io&&io.observe(svg);return}if(box.width<140)return;
+  const root=svg.closest('.sim'),s=state.get(root)||(state.set(root,{at:-1e9,cost:0,timer:0}),state.get(root)),now=performance.now();clearTimeout(s.timer);
+  if(s.cost>5&&now-s.at<250){s.at=now;strip(svg);s.timer=setTimeout(()=>{s.cost=0;root.querySelectorAll('svg').forEach(v=>{if(isModel(v))model(v)});mo&&mo.takeRecords()},500);return}
+  strip(svg);light(svg,'c v',false);s.cost=performance.now()-now;s.at=now}
+function figure(svg){const f=figOf(svg);if(!f||done.has(svg)||window.U2NOFIN||/\boff\b/.test(f.dataset.fin))return;
+  const box=svg.getBoundingClientRect();if(!box.width||!box.height)return;done.add(svg);io&&io.unobserve(svg);light(svg,f.dataset.fin,true)}
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const v=e.target;if(figOf(v))figure(v);else{io.unobserve(v);if(isModel(v))model(v)}});mo&&mo.takeRecords()},{rootMargin:'300px'}):null;
+const mo='MutationObserver' in window?new MutationObserver(rs=>{const set=new Set();
+  for(const r of rs){const t=r.target;
+    if(r.type==='childList'){if(t instanceof SVGElement)set.add(t.ownerSVGElement||t);
+      else for(const n of r.addedNodes)if(n.nodeType===1){if(n instanceof SVGSVGElement)set.add(n);else if(n.firstElementChild)n.querySelectorAll('svg').forEach(v=>set.add(v))}}
+    else if(t instanceof SVGElement&&!t.hasAttribute('data-fin'))set.add(t.ownerSVGElement||t)}
+  set.forEach(v=>{if(isModel(v))model(v);else if(figOf(v)&&!done.has(v)&&io)io.observe(v)});mo.takeRecords()}):null;
+function start(){
+  document.querySelectorAll('figure[data-fin] svg').forEach(v=>{if(!figOf(v))return;if(io)io.observe(v);else figure(v)});
+  document.querySelectorAll('.sim svg').forEach(v=>{if(isModel(v))model(v)});
+  if(mo){mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:[...GEO,'style','class','fill','fill-opacity','opacity','display','visibility','hidden']});mo.takeRecords()}}
+start();
 })();
