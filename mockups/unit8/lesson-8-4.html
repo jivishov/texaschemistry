@@ -997,7 +997,7 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
       <p data-simple="A solid dissolves only where water touches it. Dissolving depends on collisions between water molecules and the particles of the solid. Water molecules strike the surface of the crystal. Particles at the surface break away into the water. Particles inside the crystal cannot dissolve until the layers over them are gone.">A solid dissolves only where water touches it. CK-12 explains that dissolving "depends upon the collisions that occur between the solvent molecules and the particles in the solid crystal": water molecules strike the surface of the crystal, and particles at the surface break away into the water. Particles inside the crystal cannot dissolve until the layers over them are gone.</p>
       <p data-simple="The rate of dissolving is the mass that dissolves each second or minute. It depends on those collisions. CK-12 says that anything that makes the collisions happen more often, or gives them more energy, will make dissolving faster. The Texas standard names three such changes. They are a higher temperature, stirring, and a larger surface area.">So the <button class="term" data-term="rate of dissolving">rate of dissolving</button>, the mass that dissolves each second or minute, depends on those collisions. In CK-12's words, "anything that can be done to increase the frequency of those collisions and/or to give those collisions more energy will increase the rate of dissolution." Three such changes are named in the Texas standard: a higher temperature, stirring, and a larger surface area.</p>
       <div class="card keybox"><div class="kick">Two questions</div><p><b>How fast?</b> The rate of dissolving. <b>How much?</b> The solubility, from Lesson 8.3. A change can affect one without the other.</p></div>
-      <figure class="card dfig stm" id="fig-r1-1"><div class="im"><svg viewBox="0 0 600 230" role="img" aria-label="A sketch in three panels, not to scale. Each shows the edge of a sugar crystal on the left as a stack of squares, with water to its right. Not stirred: dissolved sugar particles crowd the water next to the surface. Stirred: curved arrows carry the crowded water away, so fresh water reaches the surface. Warmer: water molecules carry longer motion arrows and strike the surface more often.">
+      <figure class="card dfig stm" id="fig-r1-1" data-sph="3 6"><div class="im"><svg viewBox="0 0 600 230" role="img" aria-label="A sketch in three panels, not to scale. Each shows the edge of a sugar crystal on the left as a stack of squares, with water to its right. Not stirred: dissolved sugar particles crowd the water next to the surface. Stirred: curved arrows carry the crowded water away, so fresh water reaches the surface. Warmer: water molecules carry longer motion arrows and strike the surface more often.">
     <rect width="600" height="230" style="fill:var(--sunk)"/>
     <g id="cry"><g style="fill:#f4ecd8;stroke:#a8915a;stroke-width:1"><rect x="14" y="40" width="16" height="16"/><rect x="14" y="58" width="16" height="16"/><rect x="14" y="76" width="16" height="16"/><rect x="14" y="94" width="16" height="16"/><rect x="14" y="112" width="16" height="16"/><rect x="14" y="130" width="16" height="16"/><rect x="14" y="148" width="16" height="16"/><rect x="32" y="40" width="16" height="16"/><rect x="32" y="58" width="16" height="16"/><rect x="32" y="76" width="16" height="16"/><rect x="32" y="94" width="16" height="16"/><rect x="32" y="112" width="16" height="16"/><rect x="32" y="130" width="16" height="16"/><rect x="32" y="148" width="16" height="16"/></g></g>
     <use href="#cry" x="200"/><use href="#cry" x="400"/>
@@ -3538,6 +3538,30 @@ document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlK
     art.addEventListener('touchcancel',()=>{t0=null},{passive:true})}}
 if(SECS.length)goSec(secI,false);
 show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0]);
+})();
+
+(function(){
+/* Shaded spheres: in a drawing the build marks (figure[data-sph="lo hi"], the list is in patches.py), each particle dot with a
+   radius in that range gets a soft highlight and a darker edge, laid over the dot. The drawing's own markup is not changed. */
+function spheres(root){
+  (root||document).querySelectorAll('figure[data-sph] svg').forEach((svg,i)=>{
+    if(svg.dataset.sphDone)return; svg.dataset.sphDone='1';
+    const [lo,hi]=svg.closest('figure').dataset.sph.split(' ').map(Number), NS='http://www.w3.org/2000/svg', id='sph'+i+'-'+Math.random().toString(36).slice(2,7);
+    const defs=document.createElementNS(NS,'defs');
+    defs.innerHTML='<radialGradient id="'+id+'" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient>';
+    let n=0;
+    svg.querySelectorAll('circle').forEach(c=>{
+      const r=+c.getAttribute('r'), f=getComputedStyle(c).fill;
+      if(!(r>=lo&&r<=hi)||f==='none'||f.startsWith('url'))return;
+      const o=document.createElementNS(NS,'circle');
+      for(const a of ['cx','cy','r','transform'])if(c.hasAttribute(a))o.setAttribute(a,c.getAttribute(a));
+      o.setAttribute('style','fill:url(#'+id+');stroke:none;opacity:1;pointer-events:none'); o.setAttribute('aria-hidden','true');
+      c.after(o); n++;
+    });
+    if(n)svg.prepend(defs);
+  });
+}
+spheres();
 })();
 
 </script>

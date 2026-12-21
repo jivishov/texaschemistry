@@ -347,6 +347,8 @@ a student does (with the unit's `drive.js`, as `check.js` loads it) and checks t
 | `units/<N>/tiles/*.svg` | The drawn placeholder of each tile's picture |
 | `units/<N>/unit.css`, `unit.js`, `blocks.py` | Optional. The unit's own classes, a script loaded after its simulations, and its own reading block types |
 | `audit.py` | Fidelity audit: source against page |
+| `view3d_plus.py` | The 3D viewer with better light, shadows and surfaces, made from the kit's `view3d` at build time (see Picture quality) |
+| `patches.py` | Declared replacements in a unit's model code (`PATCHES`) and the drawings whose particle dots get the sphere finish (`SPHERES`) |
 | `hub.py` | Writes `mockups/index.html`, one tile per built unit: the lesson count from the unit page's tiles; the picture, badge, TEKS line and question from that unit's tile on the published front page (`index.html` at the root) |
 | `dump.js` | Reads missions, items, glossary, objectives and slip messages from the kit-built pages |
 | `convert.py` | Reading source plus that data, into one page per lesson, a unit page and an image manifest |
@@ -450,6 +452,29 @@ inset this way that holds readouts or controls the kit insets drops their own si
 with its own inset (a 3D scene) has its other side inset instead. The check above fails a part outside the card's content
 box, so a new model's part on the edge shows up at the next check; a part inset twice is not caught by it (it needs the
 page before the change to compare with), so look at each changed model.
+
+### Picture quality: the 3D viewer, Unit 4's atoms and particle dots
+
+Three declared changes to how a picture is made. None changes a model's data, its numbers or its text.
+
+- **The 3D viewer** (`view3d_plus.py`). The kit's `view3d` module stays in the page word for word; a second copy, made from
+  it at build time by exact replacements (the build stops if a piece is not found exactly once), follows it and takes its
+  place as `U2.view3d`. It serves every 3D view in Units 1, 5, 6, 7 and 8 (48 views in 25 lessons). What it changes: a
+  studio room with strip lights as the source of reflections, a second shadow light for soft contact shadows, drawn
+  surfaces (wood grain, paper fiber, fine noise on plastic), solid boxes with rounded edges (see-through ones keep square
+  edges), atom colors a tenth less saturated, rounder spheres and cylinders, a
+  graded backdrop, a grid that fades with distance, and a sharper picture (pixel ratio 1.5 to 2). The surfaces are
+  painted in code on a canvas with a fixed seed: no image files. Cost: one more shadow map and a higher pixel ratio; not
+  yet timed on a Chromebook.
+- **Unit 4's atoms** (`patches.py`, `PATCHES`). Unit 4 draws its atoms with its own ray-caster in the unit's code, not
+  with `view3d`. Three pieces of that code are replaced at build time: the light (softer highlight, wrapped diffuse light,
+  a sky tint, a soft clip of the brightest tones) and two outline weights. `convert.py` applies them when it reads a
+  model's code, `audit.py` applies the same ones before it checks that the code is in the page word for word, and the
+  build stops if a declared piece is in none of the unit's files.
+- **Particle dots** (`patches.py`, `SPHERES`; `app.js`, `spheres`). A short list of drawings (2.1, 5.1, 6.6, 7.1, 8.4, 10.4,
+  11.1, 11.2, 11.4) is marked `data-sph="lo hi"` on the figure. When the page opens, each dot with a radius in that range
+  gets a highlight and a darker edge laid over it. The drawing's own markup stays byte for byte, so the drawings check of
+  the audit is unchanged. Only listed drawings are touched: a data point on a graph or a point on a timeline stays flat.
 
 ## How content moves
 

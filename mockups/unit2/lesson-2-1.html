@@ -1447,7 +1447,7 @@ a.brand{text-decoration:none;color:inherit;min-height:44px}
       <h3 class="u2h3">The nuclear model (1911)</h3>
       <p data-simple="In 1911, Rutherford made a new model to explain the results.">In 1911 Rutherford explained the results with a new model of the atom.</p>
       <ul class="u2list obs"><li><span class="dual" data-simple="The atom is mostly empty space. That is why most particles went straight through.">Most of the atom is empty space, so most alpha particles pass straight through.</span></li><li><span class="dual" data-simple="Almost all the mass and all the positive charge are in a tiny center, the nucleus. Only a near hit on the nucleus can push a particle back.">Nearly all the mass and all the positive charge are packed into a tiny center, the <button class="term" data-term="nucleus">nucleus</button>. Only a near head-on approach to this concentrated charge can turn an alpha particle back.</span></li><li><span class="dual" data-simple="Electrons move around the nucleus.">Electrons move through the space around the nucleus.</span></li></ul>
-      <figure class="card dfig" id="fig-r7-3"><div class="im"><svg viewBox="0 0 460 150" role="img" aria-label="Scale comparison: a football stadium with a marble at its center"><g font-family="var(--body)" text-anchor="middle">
+      <figure class="card dfig" id="fig-r7-3" data-sph="2 4"><div class="im"><svg viewBox="0 0 460 150" role="img" aria-label="Scale comparison: a football stadium with a marble at its center"><g font-family="var(--body)" text-anchor="middle">
    <ellipse cx="230" cy="78" rx="200" ry="62" fill="color-mix(in srgb,var(--ok) 18%,transparent)" stroke="var(--ok)" stroke-width="2"/><ellipse cx="230" cy="78" rx="150" ry="40" fill="none" stroke="var(--ok)" stroke-dasharray="4 5" opacity=".6"/>
    <circle cx="230" cy="78" r="3" fill="var(--pos)"/><line x1="234" y1="76" x2="300" y2="40" stroke="var(--muted)" stroke-width="1"/><text x="335" y="36" font-size="12.5" font-weight="700" fill="var(--ink)">marble = nucleus</text>
    <text x="230" y="146" font-size="12.5" font-weight="700" fill="var(--ink)">stadium = whole atom</text></g></svg></div><figcaption><b>An analogy:</b> if an atom were a football stadium, its nucleus would be a marble at the center, yet it would hold more than 99.9% of the atom's mass. Unlike a stadium, an atom has no hard outer wall: its edge is the fuzzy electron cloud.</figcaption></figure>
@@ -3152,6 +3152,30 @@ document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlK
     art.addEventListener('touchcancel',()=>{t0=null},{passive:true})}}
 if(SECS.length)goSec(secI,false);
 show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0]);
+})();
+
+(function(){
+/* Shaded spheres: in a drawing the build marks (figure[data-sph="lo hi"], the list is in patches.py), each particle dot with a
+   radius in that range gets a soft highlight and a darker edge, laid over the dot. The drawing's own markup is not changed. */
+function spheres(root){
+  (root||document).querySelectorAll('figure[data-sph] svg').forEach((svg,i)=>{
+    if(svg.dataset.sphDone)return; svg.dataset.sphDone='1';
+    const [lo,hi]=svg.closest('figure').dataset.sph.split(' ').map(Number), NS='http://www.w3.org/2000/svg', id='sph'+i+'-'+Math.random().toString(36).slice(2,7);
+    const defs=document.createElementNS(NS,'defs');
+    defs.innerHTML='<radialGradient id="'+id+'" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient>';
+    let n=0;
+    svg.querySelectorAll('circle').forEach(c=>{
+      const r=+c.getAttribute('r'), f=getComputedStyle(c).fill;
+      if(!(r>=lo&&r<=hi)||f==='none'||f.startsWith('url'))return;
+      const o=document.createElementNS(NS,'circle');
+      for(const a of ['cx','cy','r','transform'])if(c.hasAttribute(a))o.setAttribute(a,c.getAttribute(a));
+      o.setAttribute('style','fill:url(#'+id+');stroke:none;opacity:1;pointer-events:none'); o.setAttribute('aria-hidden','true');
+      c.after(o); n++;
+    });
+    if(n)svg.prepend(defs);
+  });
+}
+spheres();
 })();
 
 </script>

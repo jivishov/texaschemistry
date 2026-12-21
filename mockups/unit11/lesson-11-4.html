@@ -1018,7 +1018,7 @@ article .u11eq{margin:0 0 1em;padding:10px 16px;border-radius:var(--r);backgroun
       <div class="kick keep">Unit 11 · Nuclear Chemistry · Lesson 11.4</div>
       <h1>Fission, fusion and power</h1>
       <div class="meta"><span>4 models to try</span><span>11 worked examples</span><span>12 quick checks</span></div>
-      <figure class="illo"><span class="im"><svg viewBox="0 0 600 200" role="img" aria-label="Illustration: on the left, a large nucleus struck by a neutron splits into two smaller nuclei and three neutrons. On the right, two small nuclei join into one helium nucleus and a neutron."><rect width="600" height="200" style="fill:var(--sunk)"/><rect x="12" y="10" width="87.2" height="17" rx="8.5" style="fill:var(--paper);stroke:var(--line)"/><text x="55.6" y="22.2" text-anchor="middle" style="font:700 10.5px var(--mono);fill:var(--muted)">ILLUSTRATION</text>
+      <figure class="illo" data-sph="5 31"><span class="im"><svg viewBox="0 0 600 200" role="img" aria-label="Illustration: on the left, a large nucleus struck by a neutron splits into two smaller nuclei and three neutrons. On the right, two small nuclei join into one helium nucleus and a neutron."><rect width="600" height="200" style="fill:var(--sunk)"/><rect x="12" y="10" width="87.2" height="17" rx="8.5" style="fill:var(--paper);stroke:var(--line)"/><text x="55.6" y="22.2" text-anchor="middle" style="font:700 10.5px var(--mono);fill:var(--muted)">ILLUSTRATION</text>
     <circle cx="34" cy="110" r="6" style="fill:var(--neu)"/><line x1="42" y1="110" x2="66" y2="110" style="stroke:var(--muted);stroke-width:2"/>
     <circle cx="100" cy="110" r="30" style="fill:var(--pos);opacity:.85"/><text x="100" y="114" text-anchor="middle" style="font:700 12px var(--body);fill:#fff">U-235</text>
     <line x1="134" y1="110" x2="160" y2="110" style="stroke:var(--muted);stroke-width:2"/>
@@ -3062,6 +3062,30 @@ document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlK
     art.addEventListener('touchcancel',()=>{t0=null},{passive:true})}}
 if(SECS.length)goSec(secI,false);
 show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0]);
+})();
+
+(function(){
+/* Shaded spheres: in a drawing the build marks (figure[data-sph="lo hi"], the list is in patches.py), each particle dot with a
+   radius in that range gets a soft highlight and a darker edge, laid over the dot. The drawing's own markup is not changed. */
+function spheres(root){
+  (root||document).querySelectorAll('figure[data-sph] svg').forEach((svg,i)=>{
+    if(svg.dataset.sphDone)return; svg.dataset.sphDone='1';
+    const [lo,hi]=svg.closest('figure').dataset.sph.split(' ').map(Number), NS='http://www.w3.org/2000/svg', id='sph'+i+'-'+Math.random().toString(36).slice(2,7);
+    const defs=document.createElementNS(NS,'defs');
+    defs.innerHTML='<radialGradient id="'+id+'" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient>';
+    let n=0;
+    svg.querySelectorAll('circle').forEach(c=>{
+      const r=+c.getAttribute('r'), f=getComputedStyle(c).fill;
+      if(!(r>=lo&&r<=hi)||f==='none'||f.startsWith('url'))return;
+      const o=document.createElementNS(NS,'circle');
+      for(const a of ['cx','cy','r','transform'])if(c.hasAttribute(a))o.setAttribute(a,c.getAttribute(a));
+      o.setAttribute('style','fill:url(#'+id+');stroke:none;opacity:1;pointer-events:none'); o.setAttribute('aria-hidden','true');
+      c.after(o); n++;
+    });
+    if(n)svg.prepend(defs);
+  });
+}
+spheres();
 })();
 
 window.UI2GUARDS={"models":[],"holds":[{"case":"k-3","step":"pick","sentence":"Fission splits a heavy nucleus, usually after a neutron strikes it; fusion joins light nuclei; decay is one nucleus changing on its own.","reveals":"decide"},{"case":"c-1","step":"pick","sentence":"Count new fissions per fission: more than 1, the chain grows; exactly 1, it holds steady; less than 1, it dies out.","reveals":"decide"},{"case":"t-3","step":"pick","sentence":"Ask where the energy comes from: splitting uranium is fission, joining nuclei in the Sun is fusion, and burning fuel is a chemical change.","reveals":"decide"}]};

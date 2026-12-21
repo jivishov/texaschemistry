@@ -2951,7 +2951,7 @@ function zscene(x,w,h,list,o={}){const c=x.canvas,t0=performance.now();let Z=zca
     OCC=occ;LIT=lit}
   function shade(k,i){const s=S[i],o4=k*4;let R=s.col[0],G=s.col[1],B=s.col[2];
     if(kd[i]!==2){const nx=NX[k],ny=NY[k],nz=NZ[k],df=Math.max(0,nx*lx+ny*ly+nz*lz),hd=Math.max(0,nx*hx+ny*hy+nz*hz),h2=hd*hd,h4=h2*h2,h8=h4*h4,h32=h8*h8*h8*h8;
-      const ao=1-.62*Math.min(1,OCC),sp=LIT*h32*h8*h4*.55*255,rim=nz<.3?.72+.93*nz:1,sh=(amb+dif*df*(.15+.85*LIT))*ao*rim;R=R*sh+sp;G=G*sh+sp;B=B*sh+sp}
+      const ao=1-.56*Math.min(1,OCC),dw=Math.max(0,(nx*lx+ny*ly+nz*lz)*.8+.2),sky=.5-.5*ny,fr=(1-nz)*(1-nz)*(1-nz),sp=(LIT*(h32*h32*.5+h8*.09)+fr*.15*ao)*255,sh=(amb*(.74+.5*sky)+dif*dw*(.2+.8*LIT))*ao,kn=v=>v>196?196+(v-196)*.42:v;R=kn(R*sh+sp);G=kn(G*sh+sp);B=kn(B*sh+sp)}
     const f=fogOf(zb[k],s);d[o4]=R+(bg[0]-R)*f;d[o4+1]=G+(bg[1]-G)*f;d[o4+2]=B+(bg[2]-B)*f;d[o4+3]=255}
   for(let py=Y0;py<=Y1;py+=2)for(let px=X0;px<=X1;px+=2){const k=py*W+px,i=id[k],r2=px<X1,d2=py<Y1;
     if(i>=0&&kd[i]!==2&&r2&&d2&&id[k+1]===i&&id[k+W]===i&&id[k+W+1]===i){terms(k,px+1,py+1,S[i]);shade(k,i);shade(k+1,i);shade(k+W,i);shade(k+W+1,i);continue}
@@ -2963,11 +2963,11 @@ function zscene(x,w,h,list,o={}){const c=x.canvas,t0=performance.now();let Z=zca
     if(px+e<W){kk=k+e;j=id[kk];if(j!==i){if(j<0)out=true;else if(kd[j]!==2&&zb[kk]-z>gap)gap=zb[kk]-z}}
     if(py>=e){kk=k-e*W;j=id[kk];if(j!==i){if(j<0)out=true;else if(kd[j]!==2&&zb[kk]-z>gap)gap=zb[kk]-z}}
     if(py+e<H){kk=k+e*W;j=id[kk];if(j!==i){if(j<0)out=true;else if(kd[j]!==2&&zb[kk]-z>gap)gap=zb[kk]-z}}
-    let a=out?.42:0;if(gap>thr)a=Math.max(a,Math.min(.62,.3+(gap-thr)/(thr*6)));
+    let a=out?.24:0;if(gap>thr)a=Math.max(a,Math.min(.5,.2+(gap-thr)/(thr*6)));
     if(a>0){const o4=k*4;d[o4]*=1-a;d[o4+1]*=1-a;d[o4+2]*=1-a}}
   /* the outer edge, blended into the background */
   for(let py=Y0;py<=Y1;py++)for(let px=X0;px<=X1;px++){const k=py*W+px;if(id[k]>=0||ec[k]<=0)continue;const j=eo[k];if(kd[j]===2)continue;const s=S[j],o4=k*4,f=fogOf(kd[j]?(s.a[2]+s.b[2])/2:SZ[j],s);
-    for(let n=0;n<3;n++){const v=s.col[n]*.42;d[o4+n]=v+(bg[n]-v)*f}d[o4+3]=Math.min(1,ec[k])*255}
+    for(let n=0;n<3;n++){const v=s.col[n]*.58;d[o4+n]=v+(bg[n]-v)*f}d[o4+3]=Math.min(1,ec[k])*255}
   Z.ox.putImageData(Z.img,0,0,U[0],U[1],U[2]-U[0]+1,U[3]-U[1]+1);x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(Z.oc,0,0,w,h);x.restore();
   const sx=new Float64Array(n0),sy=new Float64Array(n0),sn=new Float64Array(n0);
   for(let py=Y0;py<=Y1;py+=2)for(let px=X0;px<=X1;px++){const i=id[py*W+px];if(i>=0){sx[i]+=px;sy[i]+=py;sn[i]++}}
@@ -4186,6 +4186,30 @@ document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlK
     art.addEventListener('touchcancel',()=>{t0=null},{passive:true})}}
 if(SECS.length)goSec(secI,false);
 show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0]);
+})();
+
+(function(){
+/* Shaded spheres: in a drawing the build marks (figure[data-sph="lo hi"], the list is in patches.py), each particle dot with a
+   radius in that range gets a soft highlight and a darker edge, laid over the dot. The drawing's own markup is not changed. */
+function spheres(root){
+  (root||document).querySelectorAll('figure[data-sph] svg').forEach((svg,i)=>{
+    if(svg.dataset.sphDone)return; svg.dataset.sphDone='1';
+    const [lo,hi]=svg.closest('figure').dataset.sph.split(' ').map(Number), NS='http://www.w3.org/2000/svg', id='sph'+i+'-'+Math.random().toString(36).slice(2,7);
+    const defs=document.createElementNS(NS,'defs');
+    defs.innerHTML='<radialGradient id="'+id+'" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient>';
+    let n=0;
+    svg.querySelectorAll('circle').forEach(c=>{
+      const r=+c.getAttribute('r'), f=getComputedStyle(c).fill;
+      if(!(r>=lo&&r<=hi)||f==='none'||f.startsWith('url'))return;
+      const o=document.createElementNS(NS,'circle');
+      for(const a of ['cx','cy','r','transform'])if(c.hasAttribute(a))o.setAttribute(a,c.getAttribute(a));
+      o.setAttribute('style','fill:url(#'+id+');stroke:none;opacity:1;pointer-events:none'); o.setAttribute('aria-hidden','true');
+      c.after(o); n++;
+    });
+    if(n)svg.prepend(defs);
+  });
+}
+spheres();
 })();
 
 window.UI2GUARDS={"models":[{"id":"4.1-a3","model":"bondExplorer","readouts":[{"ro":"Difference"}],"task":{"case":"a-3","num":0},"name":"Solve Build the argument, case 3 first","answer":0.86,"tol":0.005}],"holds":[]};
