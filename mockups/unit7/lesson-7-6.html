@@ -1563,6 +1563,60 @@ function ptr(c,e){const r=c.getBoundingClientRect(),k=c.clientWidth/(r.width||1)
 Object.assign(U2,{TAU,REDUCED,FK,F,shell,ro,grp,sayBox,arrow,spread,ptr});
 })();
 
+/* ===== Lesson UI 2: the drawing finish for the models' 2D canvases (finish2d.js) =====
+   The same look as the drawings get (app.js, the drawing finish). Every model takes its drawing context from U2.fit, once
+   a frame; the context it gets back lays a soft light over what the model fills: a full circle gets a highlight, a darker
+   edge and a small shadow under it; any other filled shape light from the upper left; and a bar (a rectangle, or a
+   shape much longer than wide) an even light from above, so that its color reads the same along its length. The model's own drawing calls run
+   first and unchanged. A fill in a panel color, a see-through wash, a gradient, a shape under 5 px or one that covers
+   most of the canvas is left alone, and so are the 3D views. The light is skipped for the rest of a frame after 500
+   shapes, so a crowded model keeps its frame rate. convert.py places this file right after the kit module that defines
+   U2.fit, before any module takes U2.fit for itself. window.U2NOFIN turns it off. */
+(function(){
+  if(!U2.fit||U2.fit._fin)return;
+  const P=CanvasRenderingContext2D.prototype,TAU=Math.PI*2;
+  const mk=(n,draw)=>{const c=document.createElement('canvas');c.width=c.height=n;draw(c.getContext('2d'),n);return c};
+  const ball=mk(96,(x,n)=>{const g=x.createRadialGradient(n*.36,n*.3,0,n*.36,n*.3,n*.78);g.addColorStop(0,'rgba(255,255,255,.72)');g.addColorStop(.3,'rgba(255,255,255,.16)');g.addColorStop(.62,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.36)');
+    x.fillStyle=g;x.beginPath();x.arc(n/2,n/2,n/2,0,TAU);x.fill()});
+  const shade=mk(96,(x,n)=>{const g=x.createRadialGradient(n/2,n/2,n*.2,n/2,n/2,n/2);g.addColorStop(0,'rgba(11,31,26,.3)');g.addColorStop(1,'rgba(11,31,26,0)');x.fillStyle=g;x.fillRect(0,0,n,n)});
+  let panel=[],at=0;
+  const rgb=s=>{if(typeof s!=='string')return null;if(s[0]==='#'){const h=s.length<6?s.slice(1).replace(/./g,'$&$&'):s.slice(1);return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16),h.length>6?parseInt(h.slice(6,8),16)/255:1]}
+    const m=/rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?/.exec(s);return m?[+m[1],+m[2],+m[3],m[4]==null?1:+m[4]]:null};
+  const tokens=()=>{const t=Date.now();if(t-at<800)return;at=t;const cs=getComputedStyle(document.documentElement),pr=document.createElement('canvas').getContext('2d');
+    panel=['--paper','--paper2','--sunk','--surface','--bg','--line','--line2'].map(n=>{const v=cs.getPropertyValue(n).trim();if(!v)return null;pr.fillStyle='#010203';pr.fillStyle=v;return pr.fillStyle==='#010203'?null:rgb(pr.fillStyle)}).filter(Boolean)};
+  const plain=x=>{if(x.globalCompositeOperation!=='source-over'||x.globalAlpha<.45)return false;const c=rgb(x.fillStyle);if(!c||c[3]<.45)return false;
+    return!panel.some(p=>Math.abs(p[0]-c[0])+Math.abs(p[1]-c[1])+Math.abs(p[2]-c[2])<7)};
+  function light(x,S,bx,by,bw,bh,clip,rule,bar){if(bw<0){bx+=bw;bw=-bw}if(bh<0){by+=bh;bh=-bh}
+    if(Math.min(bw,bh)<5||bw*bh>.3*S.w*S.h||S.n++>500)return;
+    const sq=!bar&&bw<1.6*bh&&bh<1.6*bw,g=sq?P.createLinearGradient.call(x,bx+bw*.3,by,bx+bw*.7,by+bh):P.createLinearGradient.call(x,bx,by,bx,by+bh);
+    g.addColorStop(0,sq?'rgba(255,255,255,.26)':'rgba(255,255,255,.2)');g.addColorStop(.42,'rgba(255,255,255,0)');g.addColorStop(.58,'rgba(0,0,0,0)');g.addColorStop(1,sq?'rgba(0,0,0,.13)':'rgba(0,0,0,.11)');
+    P.save.call(x);if(clip){if(rule)P.clip.call(x,rule);else P.clip.call(x)}x.shadowColor='transparent';x.globalAlpha=1;x.fillStyle=g;P.fillRect.call(x,bx,by,bw,bh);P.restore.call(x)}
+  function dress(x,c){const S={w:1,h:1,n:0,k:0,arcs:[],b:[1e9,1e9,-1e9,-1e9]};x._fin=S;
+    const pt=(a,b)=>{const B=S.b;if(a<B[0])B[0]=a;if(a>B[2])B[2]=a;if(b<B[1])B[1]=b;if(b>B[3])B[3]=b};
+    x.beginPath=function(){S.k=0;S.arcs.length=0;S.b=[1e9,1e9,-1e9,-1e9];return P.beginPath.call(this)};
+    x.moveTo=function(a,b){pt(a,b);return P.moveTo.call(this,a,b)};
+    x.lineTo=function(a,b){S.k=1;pt(a,b);return P.lineTo.call(this,a,b)};
+    x.rect=function(a,b,w,h){S.k=S.k===1?1:2;pt(a,b);pt(a+w,b+h);return P.rect.call(this,a,b,w,h)};
+    if(P.roundRect)x.roundRect=function(a,b,w,h,r){S.k=S.k===1?1:2;pt(a,b);pt(a+w,b+h);return P.roundRect.call(this,a,b,w,h,r)};
+    x.arc=function(a,b,r,s,e,ccw){if(Math.abs(Math.abs(e-s)-TAU)<1e-6&&r>0&&S.k!==2)S.arcs.push(a,b,r);else S.k=1;pt(a-r,b-r);pt(a+r,b+r);return P.arc.call(this,a,b,r,s,e,ccw)};
+    x.ellipse=function(a,b,rx,ry,...q){S.k=1;const m=Math.max(rx,ry);pt(a-m,b-m);pt(a+m,b+m);return P.ellipse.call(this,a,b,rx,ry,...q)};
+    x.arcTo=function(a,b,c2,d,r){S.k=1;pt(a,b);pt(c2,d);return P.arcTo.call(this,a,b,c2,d,r)};
+    x.quadraticCurveTo=function(a,b,c2,d){S.k=1;pt(a,b);pt(c2,d);return P.quadraticCurveTo.call(this,a,b,c2,d)};
+    x.bezierCurveTo=function(a,b,c2,d,e,f){S.k=1;pt(a,b);pt(c2,d);pt(e,f);return P.bezierCurveTo.call(this,a,b,c2,d,e,f)};
+    x.fill=function(a,b){if(a&&typeof a==='object')return P.fill.call(this,a,b);const ok=plain(this),A=S.arcs,balls=ok&&!S.k&&A.length;
+      if(balls&&S.n<500)for(let i=0;i<A.length;i+=3){const r=A[i+2];if(r>=5&&r<=40)P.drawImage.call(this,shade,A[i]-r*1.3,A[i+1]-r*1.3+r*.22,r*2.6,r*2.6)}
+      const out=a?P.fill.call(this,a):P.fill.call(this);if(!ok)return out;
+      if(balls){for(let i=0;i<A.length;i+=3){const r=A[i+2];if(r<2.2||S.n++>500)continue;const al=this.globalAlpha,sc=this.shadowColor;this.shadowColor='transparent';if(r>40)this.globalAlpha=al*.55;
+          P.drawImage.call(this,ball,A[i]-r,A[i+1]-r,r*2,r*2);this.globalAlpha=al;this.shadowColor=sc}}
+      else if(S.b[2]>S.b[0])light(this,S,S.b[0],S.b[1],S.b[2]-S.b[0],S.b[3]-S.b[1],true,a,S.k===2);
+      return out};
+    x.fillRect=function(a,b,w,h){const out=P.fillRect.call(this,a,b,w,h);if(plain(this))light(this,S,a,b,w,h,false,null,true);return out};
+    return S}
+  const fit0=U2.fit;
+  U2.fit=function(c){const o=fit0(c);try{if(!c.closest('.v3')&&!window.U2NOFIN){tokens();const S=o.x._fin||dress(o.x,c);S.w=o.w;S.h=o.h;S.n=0}}catch(e){}return o};
+  U2.fit._fin=1;
+})();
+
 /* ===== Keep symbols in their case inside uppercase labels =====
    Labels styled text-transform:uppercase would turn λ into Λ, f into F, h into H and nm into NM:
    different quantities and units. Any standalone symbol or lowercase unit inside such a label is
@@ -9654,27 +9708,85 @@ show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0])
 })();
 
 (function(){
-/* Shaded spheres: in a drawing the build marks (figure[data-sph="lo hi"], the list is in patches.py), each particle dot with a
-   radius in that range gets a soft highlight and a darker edge, laid over the dot. The drawing's own markup is not changed. */
-function spheres(root){
-  (root||document).querySelectorAll('figure[data-sph] svg').forEach((svg,i)=>{
-    if(svg.dataset.sphDone)return; svg.dataset.sphDone='1';
-    const [lo,hi]=svg.closest('figure').dataset.sph.split(' ').map(Number), NS='http://www.w3.org/2000/svg', id='sph'+i+'-'+Math.random().toString(36).slice(2,7);
-    const defs=document.createElementNS(NS,'defs');
-    defs.innerHTML='<radialGradient id="'+id+'" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient>';
-    let n=0;
-    svg.querySelectorAll('circle').forEach(c=>{
-      const r=+c.getAttribute('r'), f=getComputedStyle(c).fill;
-      if(!(r>=lo&&r<=hi)||f==='none'||f.startsWith('url'))return;
-      const o=document.createElementNS(NS,'circle');
-      for(const a of ['cx','cy','r','transform'])if(c.hasAttribute(a))o.setAttribute(a,c.getAttribute(a));
-      o.setAttribute('style','fill:url(#'+id+');stroke:none;opacity:1;pointer-events:none'); o.setAttribute('aria-hidden','true');
-      c.after(o); n++;
-    });
-    if(n)svg.prepend(defs);
-  });
-}
-spheres();
+/* The drawing finish: a soft light on the filled shapes of a drawing, so that a flat sketch reads as objects.
+   Where: every drawing of the reading the build marks (figure[data-fin], flags in patches.py), and every drawing a model
+   makes in SVG (an svg inside .sim; the models' canvases get the same look from adapter.js).
+   What: a dot or ball gets a highlight and a darker edge (flag c, or cLO-HI for a range of radii); any other filled shape
+   light from the upper left, or an even light from above when it is a rectangle or a long bar, so a bar keeps one color
+   along its length (v); and, in a reading drawing only, a soft shadow under the shape (s).
+   How: the light is a second shape laid over the first, with a see-through gradient. The drawing's own markup, colors
+   and words stay as written; a model's shapes are not touched at all, and the added shapes carry no id, class or data
+   of the shape they copy, so a model's own lookups never meet them. When a model redraws or moves a shape, its drawing
+   is finished again. If that costs a slow machine more than 5 ms while the drawing keeps changing, the finish waits
+   until the drawing has been still for half a second.
+   Left alone: a shape in a panel color (paper, sunk, line), a see-through wash, a shape that fills most of the drawing,
+   one already drawn with a gradient, a line that only has the default fill, rings around one center (a wheel or a
+   target is flat, not a ball), icons in buttons, and everything when window.U2NOFIN is set. A drawing is finished the
+   first time it comes into view, because a hidden drawing has no sizes to measure. */
+const NS='http://www.w3.org/2000/svg',GEO=['cx','cy','r','rx','ry','x','y','width','height','d','points','transform','clip-path'];
+const rgb=s=>{const m=/rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+%?))?/.exec(s||'');if(m)return[+m[1],+m[2],+m[3],m[4]==null?1:m[4].endsWith('%')?parseFloat(m[4])/100:+m[4]];
+  const c=/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?/.exec(s||'');return c?[c[1]*255,c[2]*255,c[3]*255,c[4]==null?1:+c[4]]:null};
+const stop=(o,c,a)=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`;
+let seq=0,panel=[],panelAt=-1e9;
+function tokens(){const t=Date.now();if(t-panelAt<800)return;panelAt=t;const p=document.createElement('i');p.style.display='none';document.body.append(p);
+  panel=['--paper','--paper2','--sunk','--surface','--bg','--line','--line2'].map(n=>{p.style.color='';p.style.color=`var(${n})`;return p.style.color?rgb(getComputedStyle(p).color):null}).filter(Boolean);p.remove()}
+const isPanel=c=>panel.some(p=>Math.abs(p[0]-c[0])+Math.abs(p[1]-c[1])+Math.abs(p[2]-c[2])<7);
+const strip=svg=>svg.querySelectorAll('[data-fin]').forEach(x=>x.remove());
+function light(svg,flagText,shadow){
+  tokens();
+  const flags=flagText.split(' '),has=k=>flags.some(f=>f[0]===k),cf=flags.find(f=>f[0]==='c')||'',cr=/^c([\d.]+)-([\d.]+)$/.exec(cf),lo=cr?+cr[1]:2.2,hi=cr?+cr[2]:34;
+  const id='fin'+(seq++)+Math.random().toString(36).slice(2,7),vb=svg.viewBox.baseVal,area=(vb&&vb.width*vb.height)||1e9;
+  const defs=document.createElementNS(NS,'defs');defs.setAttribute('data-fin','d');
+  defs.innerHTML=`<radialGradient id="${id}b" cx=".36" cy=".3" r=".78">${stop(0,'#fff',.72)+stop(.3,'#fff',.16)+stop(.62,'#000',0)+stop(1,'#000',.36)}</radialGradient>`
+    +`<radialGradient id="${id}B" cx=".36" cy=".3" r=".82">${stop(0,'#fff',.4)+stop(.4,'#fff',.08)+stop(.7,'#000',0)+stop(1,'#000',.2)}</radialGradient>`
+    +`<linearGradient id="${id}v" x1=".3" y1="0" x2=".7" y2="1">${stop(0,'#fff',.26)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.13)}</linearGradient>`
+    +`<linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1">${stop(0,'#fff',.2)+stop(.42,'#fff',0)+stop(.58,'#000',0)+stop(1,'#000',.11)}</linearGradient>`
+    +`<filter id="${id}s" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.7" flood-color="#0b1f1a" flood-opacity=".2"/></filter>`;
+  const list=[];
+  svg.querySelectorAll('circle,ellipse,rect,path,polygon').forEach(el=>{
+    if(el.closest('defs,marker,pattern,clipPath,mask,symbol'))return;
+    const cs=getComputedStyle(el),f=cs.fill;if(!f||f==='none'||f.startsWith('url')||cs.visibility==='hidden'||cs.display==='none')return;
+    const c=rgb(f);if(!c||isPanel(c))return;
+    if(c[0]+c[1]+c[2]===0&&cs.stroke!=='none'&&!el.closest('[fill]')&&!el.style.fill)return;
+    const own=c[3]*(+cs.fillOpacity||1)*(+cs.opacity||1);let eff=own;for(let g=el.parentElement;g&&g!==svg;g=g.parentElement)eff*=+getComputedStyle(g).opacity||1;
+    if(eff<.45)return;
+    let b;try{b=el.getBBox()}catch(e){return}if(!b||b.width<=0||b.height<=0)return;
+    const round=(el.tagName==='circle'||el.tagName==='ellipse')&&Math.abs(b.width-b.height)<.2*b.width,q=el.getBoundingClientRect();
+    list.push({el,cs,b,own,eff,round,r:b.width/2,x:q.left+q.width/2,y:q.top+q.height/2,w:q.width})});
+  const rings=list.filter(o=>o.round);let n=0;
+  list.forEach(o=>{const{el,cs,b,own,eff,round,r}=o;let g=null;
+    const ring=round&&rings.some(p=>p!==o&&Math.abs(p.x-o.x)<.7&&Math.abs(p.y-o.y)<.7&&Math.abs(p.w-o.w)>.12*Math.max(p.w,o.w));
+    if(round&&!ring){if(!has('c')||r<lo)return;g=r<=hi?'b':'B'}
+    else{if(!has('v')||Math.min(b.width,b.height)<5||b.width*b.height>.3*area)return;g=el.tagName!=='rect'&&b.width<1.6*b.height&&b.height<1.6*b.width?'v':'h'}
+    const t=document.createElementNS(NS,el.tagName);for(const a of GEO)if(el.hasAttribute(a))t.setAttribute(a,el.getAttribute(a));
+    t.setAttribute('data-fin','1');t.setAttribute('aria-hidden','true');
+    const st=el.style,keep=['transform','transformOrigin','transformBox','clipPath','d'].map(k=>st[k]?k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+':'+st[k]+';':'').join('');
+    t.setAttribute('style',keep+(cs.fillRule==='evenodd'?'fill-rule:evenodd;':'')+'fill:url(#'+id+g+');fill-opacity:1;stroke:none;opacity:'+(own<.98?own.toFixed(2):1)+';filter:none;pointer-events:none');
+    el.after(t);n++;
+    if(shadow&&has('s')&&eff>=.9&&Math.min(b.width,b.height)>=(round?10:7)&&!st.filter&&!el.getAttribute('filter'))st.filter='url(#'+id+'s)'});
+  if(n)svg.prepend(defs);return n}
+const done=new WeakSet(),state=new WeakMap();
+const figOf=svg=>{const f=svg.closest('figure[data-fin]');return f&&!svg.closest('.sim,[data-sim]')?f:null};
+const isModel=svg=>!!(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width>0&&svg.closest('.sim')&&!svg.closest('button,a,label,select,summary,.v3'));
+function model(svg){
+  if(!svg.isConnected||window.U2NOFIN)return;const box=svg.getBoundingClientRect();if(!box.width||!box.height){io&&io.observe(svg);return}if(box.width<140)return;
+  const root=svg.closest('.sim'),s=state.get(root)||(state.set(root,{at:-1e9,cost:0,timer:0}),state.get(root)),now=performance.now();clearTimeout(s.timer);
+  if(s.cost>5&&now-s.at<250){s.at=now;strip(svg);s.timer=setTimeout(()=>{s.cost=0;root.querySelectorAll('svg').forEach(v=>{if(isModel(v))model(v)});mo&&mo.takeRecords()},500);return}
+  strip(svg);light(svg,'c v',false);s.cost=performance.now()-now;s.at=now}
+function figure(svg){const f=figOf(svg);if(!f||done.has(svg)||window.U2NOFIN||/\boff\b/.test(f.dataset.fin))return;
+  const box=svg.getBoundingClientRect();if(!box.width||!box.height)return;done.add(svg);io&&io.unobserve(svg);light(svg,f.dataset.fin,true)}
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const v=e.target;if(figOf(v))figure(v);else{io.unobserve(v);if(isModel(v))model(v)}});mo&&mo.takeRecords()},{rootMargin:'300px'}):null;
+const mo='MutationObserver' in window?new MutationObserver(rs=>{const set=new Set();
+  for(const r of rs){const t=r.target;
+    if(r.type==='childList'){if(t instanceof SVGElement)set.add(t.ownerSVGElement||t);
+      else for(const n of r.addedNodes)if(n.nodeType===1){if(n instanceof SVGSVGElement)set.add(n);else if(n.firstElementChild)n.querySelectorAll('svg').forEach(v=>set.add(v))}}
+    else if(t instanceof SVGElement&&!t.hasAttribute('data-fin'))set.add(t.ownerSVGElement||t)}
+  set.forEach(v=>{if(isModel(v))model(v);else if(figOf(v)&&!done.has(v)&&io)io.observe(v)});mo.takeRecords()}):null;
+function start(){
+  document.querySelectorAll('figure[data-fin] svg').forEach(v=>{if(!figOf(v))return;if(io)io.observe(v);else figure(v)});
+  document.querySelectorAll('.sim svg').forEach(v=>{if(isModel(v))model(v)});
+  if(mo){mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:[...GEO,'style','class','fill','fill-opacity','opacity','display','visibility','hidden']});mo.takeRecords()}}
+start();
 })();
 
 window.UI2GUARDS={"models":[{"id":"7.6-tube1","model":"overWaterSim","readouts":[{"ro":"Hydrogen, P"},{"sel":"p.say"}],"task":{"act":"u76tube","i":0},"name":"Solve Gas in the tube, task 1 first","answer":94.95303,"tol":0.47476515},{"id":"7.6-tube2","model":"overWaterSim","readouts":[{"ro":"Hydrogen"},{"sel":"p.say"}],"task":{"act":"u76tube","i":1},"name":"Solve Gas in the tube, task 2 first","answer":0.002056998039707441,"tol":1.0284990198537204e-05}],"holds":[]};

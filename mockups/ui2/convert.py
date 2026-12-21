@@ -171,7 +171,7 @@ class Lesson:
         # a figure the lesson's own setup code draws (Unit 2: data-model, data-atom, data-fig) keeps its data attributes on
         # the drawing area, so the drawing goes where the published page puts it: first, above the caption
         own = ''.join(f' {k}="{esc(v)}"' for k, v in f.attrs.items() if k.startswith('data-'))
-        return (f'      <figure class="card {kind}" id="fig-{sid}-{len(self.figs)}"{patches.sph(f"{self.unit}.{self.no}", len(self.figs))}><div class="im"{own}>{inner(body)}</div>'
+        return (f'      <figure class="card {kind}" id="fig-{sid}-{len(self.figs)}"{patches.fin(f"{self.unit}.{self.no}", len(self.figs))}><div class="im"{own}>{inner(body)}</div>'
                 + (f'<figcaption>{inner(cap)}</figcaption>' if cap else '') + '</figure>\n')
 
     def sim_card(self, d, label=None, do=None):
@@ -481,7 +481,7 @@ class Lesson:
       <div class="kick keep">{inner(opener.select_one("p.label"))} · Lesson {inner(opener.select_one("p.chapno"))}</div>
       <h1>{self.h1}</h1>
       <div class="meta"><span>{plural(len(set(self.sims)), "model")} to try</span><span>{plural(n_we, "worked example")}</span><span>{plural(n_it, "quick check")}</span></div>
-      <figure class="{fig_cls}"{patches.sph(f"{self.unit}.{self.no}", 0)}>{art}{pend}</span><figcaption>{inner(fig.select_one("figcaption"))}</figcaption></figure>
+      <figure class="{fig_cls}"{patches.fin(f"{self.unit}.{self.no}", 0, fig_cls != "illo")}>{art}{pend}</span><figcaption>{inner(fig.select_one("figcaption"))}</figcaption></figure>
 {self.para(opener.select_one("p.dual"))}      <div class="card dqcard"><div class="kick">{inner(dq[0])}</div><p>{inner(dq[1])}</p></div>
       <div class="card box"><div class="kick">{inner(opener.select_one(":scope > .page.right > p.label"))}</div>
         <ol class="objs">{objs}</ol><p class="code" style="margin:8px 0 0">{inner(opener.select_one("p.teksline"))}</p></div>
@@ -582,7 +582,8 @@ class Lesson:
 def code_parts(kit, src, L):
     """The page's code, in the order of the lesson's own recipe (lesson.json): kit modules, the unit's files, the lesson's
     simulations. The glossary, item bank, setup and the kit's two controllers are left out: their data is in LIVE and their
-    work is done by app.js. adapter.js goes after the last kit module, and the unit's own unit.js, if any, goes last.
+    work is done by app.js. finish2d.js goes right after the kit module that defines U2.fit, adapter.js after the last kit
+    module, and the unit's own unit.js, if any, goes last.
     A lesson with a missions activity also loads its item bank and its missions data, unchanged and in the missions page's
     order: the activity's own code (mount) is in the missions data and may read the item bank. A unit of Units 1 to 8
     ("legacy" in its settings) names the kit's lesson code first (window.U2LESSON), so the kit's store keeps the keys the
@@ -601,6 +602,8 @@ def code_parts(kit, src, L):
     for i, p in enumerate(parts):
         if p in mods:
             out.append(read(kit / 'modules' / mods[p]))
+            if 'U2.fit=fit' in out[-1]:   # the drawing finish for canvases wraps U2.fit before any other module takes it
+                out.append(read(HERE / 'finish2d.js'))
             if p == 'view3d':   # the kit's viewer stays word for word; the page runs the one made from it (view3d_plus.py)
                 out.append(view3d_plus.plus(read(kit / 'modules' / mods[p])))
         elif p.startswith('unit:'):
@@ -612,6 +615,8 @@ def code_parts(kit, src, L):
         L.code_files.append(p)
         if i == last:
             out.append(read(HERE / 'adapter.js'))
+    if read(HERE / 'finish2d.js') not in out:
+        raise SystemExit(f'lesson {L.code}: no kit module defines U2.fit, so finish2d.js has no place (convert.py)')
     if L.cfg.get('setup'):
         # a unit whose readings draw their figures with the lesson's setup code (Unit 2: LESSON.init, run by units/2/unit.js
         # as the kit's reader runs it) loads that code word for word; the rest of the file is the lesson's data, also in LIVE
@@ -880,6 +885,8 @@ def case_code(kit, src, C):
     for i, p in enumerate(parts):
         if p in mods:
             out.append(read(kit / 'modules' / mods[p]))
+            if 'U2.fit=fit' in out[-1]:   # the drawing finish for canvases wraps U2.fit before any other module takes it
+                out.append(read(HERE / 'finish2d.js'))
             if p == 'view3d':   # the kit's viewer stays word for word; the page runs the one made from it (view3d_plus.py)
                 out.append(view3d_plus.plus(read(kit / 'modules' / mods[p])))
         elif p.startswith('unit:'):
@@ -891,6 +898,8 @@ def case_code(kit, src, C):
         C.code_files.append(p)
         if i == last:
             out.append(read(HERE / 'adapter.js'))
+    if read(HERE / 'finish2d.js') not in out:
+        raise SystemExit(f'case file of Unit {C.unit}: no kit module defines U2.fit, so finish2d.js has no place (convert.py)')
     own = HERE / 'units' / C.unit / 'unit.js'
     if own.exists():
         out.append(read(own))

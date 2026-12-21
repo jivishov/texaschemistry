@@ -348,7 +348,7 @@ a student does (with the unit's `drive.js`, as `check.js` loads it) and checks t
 | `units/<N>/unit.css`, `unit.js`, `blocks.py` | Optional. The unit's own classes, a script loaded after its simulations, and its own reading block types |
 | `audit.py` | Fidelity audit: source against page |
 | `view3d_plus.py` | The 3D viewer with better light, shadows and surfaces, made from the kit's `view3d` at build time (see Picture quality) |
-| `patches.py` | Declared replacements in a unit's model code (`PATCHES`) and the drawings whose particle dots get the sphere finish (`SPHERES`) |
+| `patches.py` | Declared replacements in a unit's model code (`PATCHES`) and the flags of the drawing finish for the reading's drawings (`FIN_DEFAULT`, `FIN`) |
 | `hub.py` | Writes `mockups/index.html`, one tile per built unit: the lesson count from the unit page's tiles; the picture, badge, TEKS line and question from that unit's tile on the published front page (`index.html` at the root) |
 | `dump.js` | Reads missions, items, glossary, objectives and slip messages from the kit-built pages |
 | `convert.py` | Reading source plus that data, into one page per lesson, a unit page and an image manifest |
@@ -357,6 +357,7 @@ a student does (with the unit's `drive.js`, as `check.js` loads it) and checks t
 | `ui.css` | The lesson UI's styles, taken from the lesson 7.5 mock |
 | `kit.css` | New look for the kit's own model controls, and the kit's content classes |
 | `adapter.js` | Model readouts keep their subscripts when a row changes width; Play, Pause, Reset and Start over buttons become icons, also a button a model sets to one of those words later (Unit 4's "Freeze", which reads "Pause" while its ice grows); a model's playback and view controls move into one bar under its stage, its other control rows above it, and a step or restart button with a word shows the house sign (part 3) |
+| `finish2d.js` | The drawing finish for the models' 2D canvases (see Picture quality) |
 | `check.js` | End-to-end check |
 | `cardh.js` | The height gate of the controls round: every reading, activity and case model's card against the pages the teacher saw, more than 8 px taller fails unless `heights-exceptions.json` names it; `HNEG=1` negative test |
 | `heights.js` | The height rule of the round before: each reading model before and after, fits under the top bar as it did, growth over 24 px listed |
@@ -453,7 +454,7 @@ with its own inset (a 3D scene) has its other side inset instead. The check abov
 box, so a new model's part on the edge shows up at the next check; a part inset twice is not caught by it (it needs the
 page before the change to compare with), so look at each changed model.
 
-### Picture quality: the 3D viewer, Unit 4's atoms and particle dots
+### Picture quality: the 3D viewer, Unit 4's atoms and the drawing finish
 
 Three declared changes to how a picture is made. None changes a model's data, its numbers or its text.
 
@@ -471,10 +472,25 @@ Three declared changes to how a picture is made. None changes a model's data, it
   a sky tint, a soft clip of the brightest tones) and two outline weights. `convert.py` applies them when it reads a
   model's code, `audit.py` applies the same ones before it checks that the code is in the page word for word, and the
   build stops if a declared piece is in none of the unit's files.
-- **Particle dots** (`patches.py`, `SPHERES`; `app.js`, `spheres`). A short list of drawings (2.1, 5.1, 6.6, 7.1, 8.4, 10.4,
-  11.1, 11.2, 11.4) is marked `data-sph="lo hi"` on the figure. When the page opens, each dot with a radius in that range
-  gets a highlight and a darker edge laid over it. The drawing's own markup stays byte for byte, so the drawings check of
-  the audit is unchanged. Only listed drawings are touched: a data point on a graph or a point on a timeline stays flat.
+- **The drawing finish** (`app.js`; flags in `patches.py`, `FIN_DEFAULT` and `FIN`; canvases in `finish2d.js`). A soft
+  light on the filled shapes of a 2D drawing, so a flat sketch reads as objects. One look in three places:
+  - *Reading drawings.* Every drawing of the reading is marked `data-fin="c v s"` on its figure (a rendered picture gets
+    none; `FIN` changes the flags for one drawing, or turns it `off`). `c`: a dot or ball gets a highlight and a darker
+    edge. `v`: any other filled shape gets light from the upper left, or an even light from above when it is a bar.
+    `s`: a soft shadow under the shape. The light is a second shape laid over the first; the drawing's own markup stays
+    byte for byte, so the drawings check of the audit is unchanged.
+  - *Models drawn in SVG.* The same pass with `c v` and no shadow, so a model's own shapes are never changed. The added
+    shapes carry no id, class or data attribute. When a model redraws or moves a shape the drawing is finished again; if
+    that costs more than 5 ms while the drawing keeps changing, the finish waits until it has been still for half a second.
+  - *Models drawn on a canvas.* Every model takes its context from `U2.fit` once a frame. `finish2d.js` wraps `U2.fit`
+    (`convert.py` places it right after the kit module that defines it, before any module takes it), and the context
+    it hands out lays the same light over each plain fill, after the model's own call. At most 500 shapes a
+    frame. The 3D views and Unit 4's ray-cast atoms are not touched.
+
+  Left flat on purpose: a shape in a panel color (paper, sunk, line), a see-through wash, a shape over 30% of the drawing,
+  one already drawn with a gradient, a stroked line, rings around one center (a wheel, a target), button icons, and the
+  models built from HTML (tables, tiles, sorters). A bar keeps one color along its length, so a chart reads as before.
+  `window.U2NOFIN = true` before the page's code turns all of it off. Not yet timed on a Chromebook.
 
 ## How content moves
 

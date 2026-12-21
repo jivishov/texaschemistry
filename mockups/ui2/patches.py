@@ -45,23 +45,16 @@ def check(unit):
     return len(PATCHES.get(str(unit), []))
 
 
-# Particle dots that get a shaded-sphere finish in the reading. Key: lesson; then the figure (0 is the opener drawing, n the
-# nth figure of the sections) and the range of circle radii it applies to, in the drawing's own units. The drawing itself
-# stays on the page as written: the page code (app.js, spheres) lays a highlight over each dot when the page opens.
-SPHERES = {
-    '2.1': {3: '2 4'},
-    '5.1': {1: '3 6'},
-    '6.6': {1: '5 10'},
-    '7.1': {0: '2.5 4', 1: '5 12', 2: '3 4'},
-    '8.4': {1: '3 6'},
-    '10.4': {0: '4 7'},
-    '11.1': {0: '5 12'},
-    '11.2': {0: '4 6'},
-    '11.4': {0: '5 31'},
+# The drawing finish in the reading (app.js): every drawing gets it with the flags in FIN_DEFAULT. c: a dot or ball gets a
+# highlight and a darker edge (cLO-HI limits it to circles of that radius, in the drawing's own units); v: any other
+# filled shape gets a soft light; s: a soft shadow under the shape. FIN changes that for one drawing. Key: lesson; then
+# the figure (0 is the opener drawing, n the nth figure of the sections) and its flags, or 'off' for a drawing that is
+# better flat. The drawing itself stays on the page as written: the light is laid over it when it comes into view.
+FIN_DEFAULT = 'c v s'
+FIN = {
 }
 
 
-def sph(lesson, n):
-    """The attribute that marks figure n of a lesson for the sphere finish, or nothing."""
-    r = SPHERES.get(lesson, {}).get(n)
-    return f' data-sph="{r}"' if r else ''
+def fin(lesson, n, photo=False):
+    """The attribute that marks figure n of a lesson for the drawing finish. A rendered picture gets none."""
+    return '' if photo else f' data-fin="{FIN.get(lesson, {}).get(n, FIN_DEFAULT)}"'
