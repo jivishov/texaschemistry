@@ -15,6 +15,7 @@ kit's own code, loaded unchanged and restyled by kit.css. An unknown block in a 
     DATA  the JSON written by dump.js from the kit-built pages
     OUT   folder for lesson-<U>-<L>.html, index.html and image-manifest.json
 """
+import base64
 import argparse, base64, hashlib, html, json, re, sys
 from pathlib import Path
 from bs4 import BeautifulSoup, Tag
@@ -442,6 +443,23 @@ class Lesson:
             hook.select_one('figcaption').decompose()
             art = f'<span class="im {" ".join(c for c in fig.get("class") or [] if c != "fig")}">' + inner(hook)
             self.illo.update(alt='', subject=self.illo['caption'])     # no drawing to name the slot: its caption does
+        # a rendered picture for this slot (units/<N>/img/u<N><M>-opener.webp with its .json: alt text and the labels the
+        # page draws over it) takes the drawing's place. The labels carry the drawing's own words, so nothing is lost
+        pend = '<span class="pend">Drawing for now · photo render pending</span>'
+        shot = HERE / 'units' / str(self.unit) / 'img' / f'u{self.unit}{self.no}-opener.webp'
+        self.illo['file'] = None
+        if shot.exists():
+            meta = json.loads(read(shot.with_suffix('.json')))
+            def _tag(t):   # a label hangs below its anchor; "up" sets it above, "nudge" moves it by percent of the picture
+                x, y = meta['anchors'][t['at']]; dx, dy = t.get('nudge', (0, 0)); up = t.get('up')
+                return f'<span class="ptag{" up" if up else ""}" style="left:{100 * x + dx:.2f}%;top:{100 * y + dy:.2f}%">{t["html"]}</span>'
+            tags = ''.join(_tag(t) for t in meta.get('labels', []))
+            art = (f'<span class="im"><img src="data:image/webp;base64,{base64.b64encode(shot.read_bytes()).decode()}" alt="{esc(meta.get("alt") or self.illo["alt"])}" width="{meta["size"][0]}" height="{meta["size"][1]}" decoding="async">' + tags)
+            pend = '<span class="pend rendered">Rendered image</span>'
+            self.illo.update(alt=self.illo['alt'] or meta.get('alt', ''), file=shot.name, script=meta.get('script'), photo=True)
+            fig_cls = 'illo photo'
+        else:
+            fig_cls = 'illo'
         objs = ''
         for li in opener.select('ol.objs > li'):
             c = clone(li)
@@ -455,7 +473,7 @@ class Lesson:
       <div class="kick keep">{inner(opener.select_one("p.label"))} · Lesson {inner(opener.select_one("p.chapno"))}</div>
       <h1>{self.h1}</h1>
       <div class="meta"><span>{plural(len(set(self.sims)), "model")} to try</span><span>{plural(n_we, "worked example")}</span><span>{plural(n_it, "quick check")}</span></div>
-      <figure class="illo">{art}<span class="pend">Drawing for now · photo render pending</span></span><figcaption>{inner(fig.select_one("figcaption"))}</figcaption></figure>
+      <figure class="{fig_cls}">{art}{pend}</span><figcaption>{inner(fig.select_one("figcaption"))}</figcaption></figure>
 {self.para(opener.select_one("p.dual"))}      <div class="card dqcard"><div class="kick">{inner(dq[0])}</div><p>{inner(dq[1])}</p></div>
       <div class="card box"><div class="kick">{inner(opener.select_one(":scope > .page.right > p.label"))}</div>
         <ol class="objs">{objs}</ol><p class="code" style="margin:8px 0 0">{inner(opener.select_one("p.teksline"))}</p></div>
@@ -984,8 +1002,9 @@ def main():
         slots.append(tile_slot(A.unit, key, t, pic))
         manifest.append({'id': f'u{A.unit}{L.no}-opener', 'page': L.page, 'slot': 'reading opener', 'kind': 'object', 'subject': L.illo.get('subject', L.illo['alt'].replace('Illustration: ', '')),
                          'shot': 'to be written with the scene script', 'must_show': [L.illo['caption']], 'must_not_show': ['answer values', 'any text not given in the lesson'],
-                         'givens': [], 'size': [1520, 760], 'budget_kb': 90, 'alt': L.illo['alt'].replace('Illustration: ', ''), 'method': 'path-traced', 'script': None, 'script_sha': None,
-                         'file': None, 'file_sha': None, 'source': 'generated', 'review': 'pending', 'status': 'drawing in place until the render exists'})
+                         'givens': [], 'size': [1520, 760], 'budget_kb': 90, 'alt': L.illo['alt'].replace('Illustration: ', ''), 'method': 'path-traced', 'script': L.illo.get('script'), 'script_sha': None,
+                         'file': L.illo.get('file'), 'file_sha': None, 'source': 'generated', 'review': 'pending',
+                         'status': 'render in place, awaiting review' if L.illo.get('file') else 'drawing in place until the render exists'})
         words = len(norm(BeautifulSoup(re.search(r'<article>(.*?)<nav class="pager"', text, re.S).group(1), 'html.parser').get_text()).split())
         print(f'lesson {A.unit}.{L.no}: {n["sections"]} sections, {words} words, {n["worked examples"]} worked examples, {n["checks"]} checks, models {", ".join(sims)}, '
               f'{L.ncases} mission cases, {len(text) // 1024} KB')

@@ -291,9 +291,29 @@ def audit(unit, no, src, D, page_path, show):
     raw_page = page_path.read_text(encoding='utf8')
     svgs = Counter(re.findall(r'<svg\b.*?</svg>', (src / 'lessons' / f'{unit}{no}' / 'reading.html').read_text(encoding='utf8'), re.S))
     R['drawings'] = sum(svgs.values())
+    # A drawing may give way to a rendered picture (figure.illo.photo) on two conditions, both checked here: the picture's
+    # alt text is the drawing's own description, and every word the drawing showed is on a label over the picture
+    def lines(t):  # a label's lines: each <small> is one line, what is left is the first (a formula's subscripts stay in it)
+        out = [squash(x.extract().get_text()) for x in t.find_all('small')]
+        return [x for x in [squash(t.get_text())] + out if x]
+    photos = [(f.img.get('alt', ''), Counter(x for t in f.select('.ptag') for x in lines(t)))
+              for f in BeautifulSoup(raw_page, 'html.parser').select('figure.illo.photo') if f.img]
+    R['photos'] = 0
     for sv, n in svgs.items():
         if raw_page.count(sv) < n:
-            bad(f'drawing {re.search(r"aria-label=.(.{0,60})", sv).group(1) if "aria-label" in sv else sv[:60]!r}: not on the page as written')
+            name = re.search(r'aria-label=.(.{0,60})', sv).group(1) if 'aria-label' in sv else sv[:60]
+            d = BeautifulSoup(sv, 'html.parser').svg
+            words = Counter(squash(t.get_text()) for t in d.find_all('text'))
+            words.pop('ILLUSTRATION', None); words.pop('', None)
+            hit = [lab for alt, lab in photos if squash(alt) == squash(d.get('aria-label', ''))]
+            if not hit:
+                bad(f'drawing {name!r}: not on the page as written, and no rendered picture carries its description')
+                continue
+            lost = sorted((words - hit[0]).elements())
+            if lost:
+                bad(f'drawing {name!r}: replaced by a rendered picture that does not show its words {lost}')
+                continue
+            R['photos'] += 1; R['drawings'] -= n
 
     # ---- text of the reading ----
     for sel in IGNORE:
@@ -344,7 +364,7 @@ def audit(unit, no, src, D, page_path, show):
             bad(f'vocabulary: {len(L.get("vocab") or [])} words listed, the published reading uses {len(used)}' + (f'; not listed: {", ".join(gone[:8])}' if gone else ''))
 
     print(f'lesson {unit}.{no}: {R["blocks"]} text blocks, {len(R["moved"])} moved, {len(R["missing"])} MISSING; '
-          f'{R["numbers"]} answer sets and {R["keys"]} mission keys compared' + (f'; {R["drawings"]} drawings as written' if R.get('drawings') else '')
+          f'{R["numbers"]} answer sets and {R["keys"]} mission keys compared' + (f'; {R["drawings"]} drawings as written' if R.get('drawings') else '') + (f'; {R["photos"]} drawing replaced by a rendered picture with its description and words' if R.get('photos') else '')
           + (f'; {R["code"]} code files word for word' if R.get('code') is not None else '') + (f' ({R["acts"]} activities, their data covered by their code: missions.js {R["hashes"].get("missions.js", "?")[:12]})' if R.get('acts') else '') + (f'; {R["symbols"]} symbols compared' if R.get('symbols') else '')
           + (f'; {len(R["source"])} source inconsistencies' if R['source'] else ''))
     for x in R['missing']:

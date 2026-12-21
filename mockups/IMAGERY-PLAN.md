@@ -126,3 +126,45 @@ Backwards from the end state, each step usable on its own.
 - Approve the rule text for RULES.md, or change it.
 - Allow the second path (an image model) for people and living things, or forbid it.
 - Publish gate: block on `review: approved`, or allow `pending` with a visible "draft image" mark.
+
+## 10. Status of the lesson openers
+
+57 lessons have an opener illustration. Each falls in one of three groups. Scene scripts are in `mockups/render/scenes/`, the register is `mockups/render/shots.json`, and the placed pictures are in `mockups/ui2/units/<unit>/img/`.
+
+**Rendered and in the lesson pages (27).** Each replaces its drawing, carries the drawing's description as alt text and the drawing's words as page labels, and is marked "Rendered image". Review status in each unit's `image-manifest.json` is `pending` until the teacher approves.
+
+| Lesson | Picture | Set |
+|---|---|---|
+| 1.1 | The class aquarium on Day 1 and Day 5, as two tanks side by side | bench |
+| 1.2 | Two dishes after eight days: salt crust, rusted nail in seawater | bench |
+| 1.3 | Mars Climate Orbiter and the limb of Mars, with its path as dashes | space |
+| 1.4 | Burette, graduated cylinder and beaker holding the same water | bench |
+| 1.5 | Two drinks cans in a tank, one sunk, one floating | bench |
+| 2.4 | Four firework shells over a lake at night | outdoors, night |
+| 2.5 | Sodium fizzing on water in a dish, a neon tube glowing | bench, dim |
+| 4.1 | Sodium, a flask of chlorine, a pile of salt crystals | bench |
+| 5.1 | A bag of nickels on a bank scale, one nickel beside it | bench |
+| 5.2 | One mole each of five substances at true relative size | bench |
+| 5.4 | One kilogram each of hematite and magnetite | bench |
+| 6.1 | The same reaction on two balances, open cup and sealed jar | bench |
+| 6.2 | A thermite weld on a rail at dusk: crucible, mold, the pour | outdoors, dusk |
+| 6.3 | Three beakers: crystals on a wire, a settling solid, bubbles | bench |
+| 6.5 | Four flasks with balloons sized from the hydrogen made | bench |
+| 6.6 | Hofmann apparatus with 40 mL and 20 mL gas columns | bench |
+| 7.2 | The can crush: a can steaming on a hot plate, the same can crushed in cold water | bench |
+| 7.5 | One weather balloon at launch and near 30 km, to one scale, with its path and a height mark drawn in | outdoors, day |
+| 7.6 | Hydrogen collected over water, levels matched | bench |
+| 8.2 | Three liquids and their conductivity meters | bench |
+| 8.3 | A stock pond at sunrise, fish at the surface in spreading rings | outdoors, sunrise |
+| 8.4 | Iced tea with sugar on the bottom, hot tea steaming | bench |
+| 8.5 | A bathtub's scum ring, and a cut-open water heater with a scaled element | two rooms, side by side |
+| 8.6 | A stock solution and two dilutions in volumetric flasks | bench |
+| 9.1 | Hydrogen chloride and ammonia vapors meeting in a hood | bench |
+| 9.2 | Three labeled reagent bottles on a shelf | bench |
+| 9.4 | Two acids of equal concentration and their pH meters | bench |
+
+**Photographable, scene not written yet (6).** 7.3 (a bag of chips in Houston and at McDonald Observatory), 7.4 (a tire on a warm afternoon and a frosty dawn), 9.5 (a limed hay meadow), 10.1 (a house and its air conditioner), 10.4 (a runner's arm, a hand with a hand warmer) and 10.5 (a gas meter on a house, a propane tank). 7.3 and 10.5 are within reach of the parts the library has now (sky, ground, sheet-metal and film objects). 7.4, 9.5 and 10.1 need a car, a field of grass and a house; 10.4 needs skin and a hand. Scene code does not make those convincingly, so they need an image model or a camera, or they stay drawings.
+
+**Stays a drawing (24).** Openers that are diagrams by nature: particle and atom models, the periodic table, orbital and Lewis drawings, graphs and conversion maps (1.6, 2.1 to 2.3, 3.2 to 3.4, 4.3 to 4.5, 5.5, 8.1, 9.3, 10.2, 11.1 to 11.4), and mixed figures where a photograph would lose the diagram half: 3.1 (gallium with Mendeleev's prediction), 4.2 (oxides with ion tiles), 5.3 (a diamond in two views with a scale bar), 6.4 (a fuel can beside three mass bars), 7.1 (a classroom with one molecule's zig-zag path) and 10.3 (a calorimeter cutaway). All 62 section figures inside the lessons of Units 1 to 8 are diagrams too and stay drawings.
+
+What a rendered picture is and is not: it is a path-traced image of a scene built in code from the lesson's own numbers. It is not a photograph of the real event, and four of them say so in what they show: 1.1 puts two days side by side, 8.5 puts two rooms side by side, and 1.3 and 7.5 have a path line drawn in (7.5 also sets two moments 30 km apart in one view, as its drawing did).

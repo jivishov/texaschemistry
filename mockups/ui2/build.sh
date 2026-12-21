@@ -29,6 +29,8 @@ python3 "$HERE/convert.py" --unit "$UNIT" --src "$WORK/site/tools/pages-kit/src/
 python3 "$HERE/audit.py" --unit "$UNIT" --src "$WORK/site/tools/pages-kit/src/unit$UNIT" --data "$WORK/data.json" --pages "$OUT" --kit "$WORK/site/tools/pages-kit"
 # the pages must also run in an iframe's srcdoc (the Claude app's file preview), in a sandboxed frame and from disk
 node "$HERE/frames.js" "$OUT/index.html" "$OUT"/lesson-*.html
+# rendered opener pictures: every label drawn over one stays inside it and clear of the others, at the six target screens
+node "$HERE/photo.js" "$OUT"/lesson-*.html
 # the answer-leak gate (leaks.js --gate): every mission answer a model of the reading shows is classified in the unit's
 # answers-shown.json, and each one it closes (units/<N>/guards.json) is closed on the page. A unit with no list yet is
 # not gated; the line says so.
