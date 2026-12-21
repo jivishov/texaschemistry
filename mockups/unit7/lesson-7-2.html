@@ -473,6 +473,11 @@ body{background:#fff}
 .evshot img:where(:not([data-sim], [data-sim] *)):where(:not(.acthost *)){aspect-ratio:3/1.25;object-fit:cover}
 .evshot figcaption:where(:not([data-sim], [data-sim] *)):where(:not(.acthost *)){padding:8px 22px 0}
 #s-read article>section[hidden]:where(:not([data-sim], [data-sim] *)):where(:not(.acthost *)){display:none}
+#s-read:where(:not([data-sim], [data-sim] *)):where(:not(.acthost *)){overflow-x:clip}
+#s-read article>section.turn-n:where(:not([data-sim], [data-sim] *)):where(:not(.acthost *)){animation:turnN .28s cubic-bezier(.2,.7,.3,1)}
+#s-read article>section.turn-p:where(:not([data-sim], [data-sim] *)):where(:not(.acthost *)){animation:turnP .28s cubic-bezier(.2,.7,.3,1)}
+@keyframes turnN{from{opacity:0;transform:translateX(44px)}}
+@keyframes turnP{from{opacity:0;transform:translateX(-44px)}}
 .tw:where(:not([data-sim], [data-sim] *)):where(:not(.acthost *)){overflow-x:auto;margin:0 0 1em}
 .tw .dt:where(:not([data-sim], [data-sim] *)):where(:not(.acthost *)){margin:0;min-width:440px}
 .dt tr.on td:where(:not([data-sim], [data-sim] *)):where(:not(.acthost *)){background:var(--accent-soft);font-weight:600}
@@ -8985,7 +8990,9 @@ mcase();
 /* ---------- shell ---------- */
 const SCREENS=CASE?['mission']:['read','mission'];
 function show(id){if(!SCREENS.includes(id))id=SCREENS[0];$$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===id));
-  document.body.classList.toggle('is-read',id==='read');closePop();mark(id);top0();onScroll();U2.kickAll&&U2.kickAll()}
+  document.body.classList.toggle('is-read',id==='read');closePop();mark(id);top0();onScroll();U2.kickAll&&U2.kickAll();
+  /* the front page's Continue band reads this: the page last opened and the part of it on screen */
+  Pref.set('last',{id:LIVE.id,screen:id,at:Date.now()})}
 const closePop=()=>{$('#pop').classList.remove('on');$('#bAa').setAttribute('aria-expanded',false)};
 /* a link to a part of this page (#read, #mission) switches here: in a srcdoc frame the browser would resolve it against
    the parent page's address and leave the lesson */
@@ -9017,9 +9024,12 @@ function pagerBar(){const p=$('#pager'),n=SECS.length,t=i=>SECS[i].dataset.title
   if(!paged){p.innerHTML=`<span class="mid"></span><button class="btn pri" data-go="mission"><span>Start missions</span> ${IC.arrow}</button>`;return}
   p.innerHTML=(secI?`<button class="btn" data-sec-go="${secI-1}">${IC.back} <span>${t(secI-1)}</span></button>`:'<span></span>')+`<span class="mid">Section ${secI+1} of ${n}</span>`
     +(secI<n-1?`<button class="btn pri" data-sec-go="${secI+1}"><span>Next: ${t(secI+1)}</span> ${IC.arrow}</button>`:`<button class="btn pri" data-go="mission"><span>Start missions</span> ${IC.arrow}</button>`)}
-function goSec(i,scroll=true){secI=clamp(i,0,SECS.length-1);Store.set('sec',secI);const seen=Store.get('seen',[]);if(!seen.includes(secI)){seen.push(secI);Store.set('seen',seen)}
+function goSec(i,scroll=true){const from=secI;secI=clamp(i,0,SECS.length-1);Store.set('sec',secI);const seen=Store.get('seen',[]);if(!seen.includes(secI)){seen.push(secI);Store.set('seen',seen)}
   if('speechSynthesis' in window&&speechSynthesis.speaking){speechSynthesis.cancel();$$('[data-listen]').forEach(b=>b.textContent='Listen')}
   SECS.forEach((s,k)=>s.hidden=paged&&k!==secI);
+  /* the turn: a section comes in from the side it lies on (the next from the right, the one before from the left). Only
+     the section coming in moves, and only sideways, so a model in it measures its usual width while it does */
+  if(paged&&scroll&&secI!==from&&SECS[secI]){const t=SECS[secI];t.classList.remove('turn-n','turn-p');void t.offsetWidth;t.classList.add(secI>from?'turn-n':'turn-p')}
   [RAIL,POPA].forEach(L=>L.forEach((a,k)=>{a.classList.toggle('on',k===secI);a.classList.toggle('seen',seen.includes(k)&&k!==secI)}));
   pagerBar();if(scroll&&SECS.length){if(paged)top0();else SECS[secI].scrollIntoView({block:'start'})}
   onScroll();U2.kickAll&&U2.kickAll()}
@@ -9030,6 +9040,21 @@ $$('#segLayout button').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.l===
 addEventListener('scroll',()=>{if(paged||!$('#s-read')||!$('#s-read').classList.contains('on'))return;let k=0;SECS.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)k=i});
   if(k!==secI){secI=k;const seen=Store.get('seen',[]);if(!seen.includes(k)){seen.push(k);Store.set('seen',seen)}RAIL.forEach((a,i)=>{a.classList.toggle('on',i===k);a.classList.toggle('seen',seen.includes(i)&&i!==k)})}},{passive:true});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SCREENS.includes(h))show(h)});
+/* Left and Right turn the section, in the paged reading only and never from inside a control or a model (their sliders and
+   lists use the arrows themselves). A sideways swipe does the same on a touch screen, unless it starts in a model, a field
+   or something that scrolls sideways (a wide table) */
+const turnable=()=>paged&&SECS.length>1&&!!$('#s-read')&&$('#s-read').classList.contains('on');
+const OWN='input,select,textarea,button,a,summary,[contenteditable],[data-sim],[role=slider],[role=tab],[role=radio],[role=listbox],.pop,.drawer';
+document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!turnable())return;
+  const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d||(e.target.closest&&e.target.closest(OWN)))return;
+  const to=clamp(secI+d,0,SECS.length-1);if(to!==secI){e.preventDefault();goSec(to)}});
+{let t0=null;const sideways=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return true}return false};
+  const art=$('#s-read article');
+  if(art){art.addEventListener('touchstart',e=>{const t=e.touches[0];t0=e.touches.length===1&&turnable()&&!e.target.closest('[data-sim],input,select,textarea,canvas,.pop')&&!sideways(e.target)?{x:t.clientX,y:t.clientY,at:Date.now()}:null},{passive:true});
+    art.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y,quick=Date.now()-t0.at<700;t0=null;
+      if(!quick||Math.abs(dx)<70||Math.abs(dx)<2.2*Math.abs(dy)||String(getSelection&&getSelection())!=='')return;
+      const to=clamp(secI+(dx<0?1:-1),0,SECS.length-1);if(to!==secI)goSec(to)},{passive:true});
+    art.addEventListener('touchcancel',()=>{t0=null},{passive:true})}}
 if(SECS.length)goSec(secI,false);
 show(SCREENS.includes(location.hash.slice(1))?location.hash.slice(1):SCREENS[0]);
 })();

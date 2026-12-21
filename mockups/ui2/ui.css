@@ -458,6 +458,12 @@ body:not(.is-read) .pop .ro{display:none}
 .evshot{margin:-20px -22px 16px}.evshot .im{border-radius:0}.evshot img{aspect-ratio:3/1.25;object-fit:cover}.evshot figcaption{padding:8px 22px 0}
 /* ---------- reading: the full chapter text ---------- */
 #s-read article>section[hidden]{display:none}
+/* the turn between sections: the one shown comes in from the side it lies on */
+#s-read{overflow-x:clip}
+#s-read article>section.turn-n{animation:turnN .28s cubic-bezier(.2,.7,.3,1)}
+#s-read article>section.turn-p{animation:turnP .28s cubic-bezier(.2,.7,.3,1)}
+@keyframes turnN{from{opacity:0;transform:translateX(44px)}}
+@keyframes turnP{from{opacity:0;transform:translateX(-44px)}}
 .tw{overflow-x:auto;margin:0 0 1em}
 .tw .dt{margin:0;min-width:440px}
 .dt tr.on td{background:var(--accent-soft);font-weight:600}
