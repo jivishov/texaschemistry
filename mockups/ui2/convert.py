@@ -444,6 +444,12 @@ class Lesson:
             # the drawing as written (keep_svgs): the parser would change the case of SVG names
             art = '<span class="im">' + RAW[int(fig.select_one('svg')['data-raw'])]
             self.illo['alt'] = fig.select_one('svg').get('aria-label', '')
+            # a redraw of this drawing (units/<N>/img/u<N><M>-opener.svg: the same scene drawn again in SVG, with the
+            # same description, the same frame and every word of the drawing, which audit.py checks) takes its place
+            redraw = HERE / 'units' / str(self.unit) / 'img' / f'u{self.unit}{self.no}-opener.svg'
+            if redraw.exists():
+                art = '<span class="im">' + read(redraw).strip()
+                self.illo['redraw'] = redraw.name
         else:
             # 2.3: the opener is a periodic-table tile the lesson's setup code draws (span[data-tile]) beside three lines of
             # text; the figure's content goes in as written, with the figure's own class (part-2.css styles .hook)
@@ -453,7 +459,7 @@ class Lesson:
             self.illo.update(alt='', subject=self.illo['caption'])     # no drawing to name the slot: its caption does
         # a rendered picture for this slot (units/<N>/img/u<N><M>-opener.webp with its .json: alt text and the labels the
         # page draws over it) takes the drawing's place. The labels carry the drawing's own words, so nothing is lost
-        pend = '<span class="pend">Drawing for now · photo render pending</span>'
+        pend = ''   # a drawing carries no mark; a rendered picture says that it is one
         shot = HERE / 'units' / str(self.unit) / 'img' / f'u{self.unit}{self.no}-opener.webp'
         self.illo['file'] = None
         if shot.exists():
@@ -467,7 +473,7 @@ class Lesson:
             self.illo.update(alt=self.illo['alt'] or meta.get('alt', ''), file=shot.name, script=meta.get('script'), photo=True)
             fig_cls = 'illo photo'
         else:
-            fig_cls = 'illo'
+            fig_cls = 'illo redraw' if self.illo.get('redraw') else 'illo'   # a redraw carries its own light: no finish
         objs = ''
         for li in opener.select('ol.objs > li'):
             c = clone(li)
@@ -1027,7 +1033,7 @@ def main():
                          'shot': 'to be written with the scene script', 'must_show': [L.illo['caption']], 'must_not_show': ['answer values', 'any text not given in the lesson'],
                          'givens': [], 'size': [1520, 760], 'budget_kb': 90, 'alt': L.illo['alt'].replace('Illustration: ', ''), 'method': 'path-traced', 'script': L.illo.get('script'), 'script_sha': None,
                          'file': L.illo.get('file'), 'file_sha': None, 'source': 'generated', 'review': 'pending',
-                         'status': 'render in place, awaiting review' if L.illo.get('file') else 'drawing in place until the render exists'})
+                         'status': 'render in place, awaiting review' if L.illo.get('file') else 'redrawn in SVG (' + L.illo['redraw'] + '), in place' if L.illo.get('redraw') else 'drawing in place'})
         words = len(norm(BeautifulSoup(re.search(r'<article>(.*?)<nav class="pager"', text, re.S).group(1), 'html.parser').get_text()).split())
         print(f'lesson {A.unit}.{L.no}: {n["sections"]} sections, {words} words, {n["worked examples"]} worked examples, {n["checks"]} checks, models {", ".join(sims)}, '
               f'{L.ncases} mission cases, {len(text) // 1024} KB')

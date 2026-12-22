@@ -299,13 +299,29 @@ def audit(unit, no, src, D, page_path, show):
         return [x for x in [squash(t.get_text())] + out if x]
     photos = [(f.img.get('alt', ''), Counter(x for t in f.select('.ptag') for x in lines(t)))
               for f in BeautifulSoup(raw_page, 'html.parser').select('figure.illo.photo') if f.img]
-    R['photos'] = 0
+    # An opener drawing may also give way to a redraw (figure.illo.redraw: the scene drawn again in SVG) on three
+    # conditions, checked here: the same description, the same frame (viewBox), and every word of the drawing in it
+    redraws = [(squash(d.get('aria-label', '')), d.get('viewbox', ''), Counter(squash(t.get_text()) for t in d.find_all('text')))
+               for d in BeautifulSoup(raw_page, 'html.parser').select('figure.illo.redraw svg[data-redraw]')]
+    R['photos'] = 0; R['redraws'] = 0
     for sv, n in svgs.items():
         if raw_page.count(sv) < n:
             name = re.search(r'aria-label=.(.{0,60})', sv).group(1) if 'aria-label' in sv else sv[:60]
             d = BeautifulSoup(sv, 'html.parser').svg
             words = Counter(squash(t.get_text()) for t in d.find_all('text'))
-            words.pop('ILLUSTRATION', None); words.pop('', None)
+            words.pop('', None)
+            same = [w for alt, vb, w in redraws if alt == squash(d.get('aria-label', '')) and alt]
+            if same:
+                frame = [w for alt, vb, w in redraws if alt == squash(d.get('aria-label', '')) and vb == d.get('viewbox', '')]
+                lost = sorted((words - (frame or same)[0]).elements())
+                if not frame:
+                    bad(f'drawing {name!r}: its redraw has another frame (viewBox)')
+                elif lost:
+                    bad(f'drawing {name!r}: its redraw does not show its words {lost}')
+                else:
+                    R['redraws'] += 1; R['drawings'] -= n
+                continue
+            words.pop('ILLUSTRATION', None)
             hit = [lab for alt, lab in photos if squash(alt) == squash(d.get('aria-label', ''))]
             if not hit:
                 bad(f'drawing {name!r}: not on the page as written, and no rendered picture carries its description')
@@ -365,7 +381,7 @@ def audit(unit, no, src, D, page_path, show):
             bad(f'vocabulary: {len(L.get("vocab") or [])} words listed, the published reading uses {len(used)}' + (f'; not listed: {", ".join(gone[:8])}' if gone else ''))
 
     print(f'lesson {unit}.{no}: {R["blocks"]} text blocks, {len(R["moved"])} moved, {len(R["missing"])} MISSING; '
-          f'{R["numbers"]} answer sets and {R["keys"]} mission keys compared' + (f'; {R["drawings"]} drawings as written' if R.get('drawings') else '') + (f'; {R["photos"]} drawing replaced by a rendered picture with its description and words' if R.get('photos') else '')
+          f'{R["numbers"]} answer sets and {R["keys"]} mission keys compared' + (f'; {R["drawings"]} drawings as written' if R.get('drawings') else '') + (f'; {R["photos"]} drawing replaced by a rendered picture with its description and words' if R.get('photos') else '')+ (f'; {R["redraws"]} drawing redrawn with its description, frame and words' if R.get('redraws') else '')
           + (f'; {R["code"]} code files word for word' if R.get('code') is not None else '') + (f' ({R["acts"]} activities, their data covered by their code: missions.js {R["hashes"].get("missions.js", "?")[:12]})' if R.get('acts') else '') + (f'; {R["symbols"]} symbols compared' if R.get('symbols') else '')
           + (f'; {len(R["source"])} source inconsistencies' if R['source'] else ''))
     for x in R['missing']:

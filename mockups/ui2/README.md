@@ -46,7 +46,7 @@ Runs at the end of every build and fails it on any loss. It compares each built 
   list, the notation settings of an answer in scientific notation, and the significant figures a Unit 1 answer must have
   (`data-sig`, with its rounded answer). An answer field carrying a data attribute the page does not read fails the audit;
 - every choice must have the same options, key and feedback, and every missions tab its fields and its set of picks;
-- every drawing (`<svg>`) of the source must be on the page as written, byte for byte;
+- every drawing (`<svg>`) of the source must be on the page as written, byte for byte (an opener's drawing may give way to a rendered picture or to a redraw, each on the conditions below);
 - with `--kit`, every code file the lesson's recipe names (kit modules, the unit's files, the models; with an activity
   also its item bank and missions data) must be in the page word for word; its sha256 is printed. An activity's data is
   made by that code, so its text is covered by it;
@@ -58,6 +58,8 @@ page frame that has no place in the new UI is named in the `IGNORE` table of `au
 The audit reads the built file. What is on screen after an answer is checked by `check.js`.
 
 An opener is a rendered picture when `units/<N>/img/u<N><M>-opener.webp` and its `.json` exist (made by `mockups/render/make.py`), otherwise the lesson's drawing. The audit accepts the swap only when the picture's description equals the drawing's and every word of the drawing is on a label. `photo.js` then checks, at the six target screens, that every label is inside the picture and clear of the others; the build runs it and fails on any miss.
+
+An opener is a redraw when `units/<N>/img/u<N><M>-opener.svg` exists and no rendered picture does: the same scene drawn again by hand in SVG (gradients, shadows, more detail), written to the page in place of the source's drawing, with no finish laid over it (`figure.illo.redraw`). The audit accepts it only when its `aria-label` equals the drawing's, its `viewBox` equals the drawing's, and every `<text>` of the drawing is in it as often; it reports `1 drawing redrawn with its description, frame and words`. Rules for writing one: the root is `<svg viewBox role="img" data-redraw="1" aria-label>` copied from the source; ids start with `rd<N><M>`; a gradient on a straight horizontal or vertical line needs `gradientUnits="userSpaceOnUse"`; scene colors are fixed and words on the scene sit on a light pill, so the picture reads the same in the dark theme; lengths that carry data (bars, liquid levels, scale marks) keep the source's numbers. Twelve are in place: 5.3, 6.4, 7.1, 7.3, 7.4, 8.1, 9.5, 10.1, 10.3, 10.4, 10.5, 11.3.
 
 ## Check
 
@@ -483,8 +485,9 @@ Three declared changes to how a picture is made. None changes a model's data, it
     color (a sublevel, a shaded cell of a periodic table) gets a light from above. `l`: a thick colored line (a wave, a
     pipe) gets a soft shadow. The light is a second shape laid over the first; the drawing's own markup stays byte for
     byte, so the drawings check of the audit is unchanged.
-  - *Models drawn in SVG.* The same pass with `c v` and no shadow, so a model's own shapes are never changed. The added
-    shapes carry no id, class or data attribute. When a model redraws or moves a shape the drawing is finished again; if
+  - *Models drawn in SVG.* The same pass with `c v p t l s`. A model's own shapes are never changed, so here the shadow of
+    a card or of a thick line is a shape of its own laid under it (at most 24 cards and 12 lines a drawing), and balls and
+    other shapes get no shadow. The added shapes carry no id or class, only `data-fin="1"`. When a model redraws or moves a shape the drawing is finished again; if
     that costs more than 5 ms while the drawing keeps changing, the finish waits until it has been still for half a second.
   - *Models drawn on a canvas.* Every model takes its context from `U2.fit` once a frame. `finish2d.js` wraps `U2.fit`
     (`convert.py` places it right after the kit module that defines it, before any module takes it), and the context
@@ -518,7 +521,7 @@ Three declared changes to how a picture is made. None changes a model's data, it
   boxes (`U2.balIn`) with their own Check and message; each becomes a card of its own with the model as written and the
   lines after it. The audit compares the model's settings with the source; `check.js` answers it blank and right.
 - **Hints wait.** A worked example's hint line shows on request or after a second wrong try.
-- **Opener pictures** stay as the staged drawings, marked as pending. `image-manifest.json` lists the renders to make.
+- **Opener pictures.** A rendered picture where one exists (marked "Rendered image"). Otherwise a redraw where one exists (`units/<N>/img/u<N><M>-opener.svg`, see Fidelity audit), otherwise the staged drawing. A drawing or a redraw carries no mark. `image-manifest.json` lists each opener's state.
 
 ## Units 1 to 8
 
