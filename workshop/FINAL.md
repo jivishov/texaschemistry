@@ -2,7 +2,7 @@
 
 Workshop on branch `claude/optimistic-hopper-yd68be`. Base `main` `85b952c`; `main` has not moved since (checked 2026-12-22). Run per `workshop/ORCHESTRATOR.md`, in-session lean mode. Every step ran in this session.
 
-Status: **step 02 accepted (review 02); merge into `main` on the teacher's word of 2026-12-22** ("merge when done"). No pull request (the teacher asked for the merge). `main` has not moved since `85b952c`, so the merge has no conflicts.
+Status: **merged into `main` on the teacher's word of 2026-12-22** ("merge when done"), merge commit `736811c`, with the 6.6 Slides link on the Unit 6 page. No pull request (the teacher asked for the merge). `main` had not moved since `85b952c`, so the merge had no conflicts; the merged tree equals the branch tree.
 
 ## What is on the branch
 
@@ -44,7 +44,7 @@ Status: **step 02 accepted (review 02); merge into `main` on the teacher's word 
     - safety badges and the color code, with contrast in both themes;
     - answer letters, readability and known limitations;
     - notes for the case file and Unit 7, and the blueprint form.
-- **`unit6/index.html`:** the 6.6 row's Slides link is switched on at the merge prep (`slides-6-6.html`), in the same form as 6.1 to 6.5, beside Reading and Missions (one line, CRLF kept).
+- **`unit6/index.html`:** the 6.6 row's Slides link is switched on (`slides-6-6.html`), in the same form as 6.1 to 6.5, beside Reading and Missions (one line, CRLF kept).
 - **Unchanged throughout.**
   - The twelve reference decks are byte-identical:
     - 4.1 `ebd342f1ee0e11c47157141cf3b2a59b`
@@ -63,7 +63,7 @@ Status: **step 02 accepted (review 02); merge into `main` on the teacher's word 
 - **Workshop record.**
   - `ASSIGNMENT.md`, `lessons/6-6.md`, `plan/6-6.md` (revision 2).
   - Briefs 01 and 02, with their reports and reviews, and `log.md`.
-  - The step artifacts (`artifacts/01` and `/02`, about 20 MB). Removed at the merge prep; they stay in the branch history at the review 02 commit. No brief images.
+  - The step artifacts (`artifacts/01` and `/02`, about 20 MB). Removed at the merge prep; they stay in the branch history at `4a89108`. No brief images.
 
 ## Suite summary
 
@@ -124,7 +124,7 @@ None of these blocks this deck.
   - `unit6/reading-6-6.html` prints 0.1000 mol H₂O₂ and 0.05000 mol O₂ for 3.40 g; exactly 0.09997 and 0.04999. The volumes (1.22 L, 1.14 L) do not change. The deck follows the reading.
   - The blueprint's "Teacher deck of 21 slides (26 in Lesson 6.1, … 26 in Lesson 6.6)" keeps its list form (plan call 19). All six Unit 6 decks now have 26 slides; "Teacher deck of 26 slides" would be a wording change, for you to ask for.
 
-## Merge
+## Merge (done)
 
-1. **Merge prep** on the branch: the 6.6 Slides link switched on; `workshop/artifacts/` removed; `build.py --all` re-run, all thirteen md5s as above.
-2. **Merge**: the branch merged into `main` with `--no-ff` and pushed, on the teacher's word.
+1. **Merge prep** `99a897d` on the branch: the 6.6 Slides link switched on; `workshop/artifacts/` removed; `build.py --all` re-run, all thirteen md5s as above (6.6 `7c1a9eec…`).
+2. **Merge** `736811c`: the branch merged into `main` with `--no-ff` and pushed, on the teacher's word.
