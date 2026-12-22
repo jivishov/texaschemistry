@@ -478,18 +478,24 @@ Three declared changes to how a picture is made. None changes a model's data, it
   models drew their apparatus as plain lines and boxes. `U2.sc` is a small library that draws the real objects: beaker
   with lip and graduations, liquid with depth and a surface, round-bottom flask, thermometer, balloon, steel bulb, digital
   sensor, syringe, tubing, buret with stopcock, ring stand and clamp, volumetric pipet, foam cup, graphite electrode,
-  alligator clip, insulated wire, battery cell, platinum foil, supply box and the Hofmann electrolysis apparatus. Glass
+  alligator clip, insulated wire, battery cell, platinum foil, supply box, the Hofmann electrolysis apparatus, a
+  conductivity probe with its cable and bench meter, a bench top, a wooden test tube rack and a metal block. Glassware is
+  drawn as seen a little from above: a round rim with a near and a far edge, a liquid surface that is an ellipse, walls
+  with thickness, a thick floor, a pouring spout and a printed scale on a beaker, light along the wall of a flask or a
+  test tube. The foam cup is cut through, so its thick beaded wall and the lid that plugs it show. Glass
   is lighter in the dark theme. A model reaches it in one of two ways:
   - *Automatically.* A vessel a model draws as three plain lines (down one wall, along the floor, up the other, at
     least 30 px wide and tall) is drawn as glass, and the see-through liquid the model has just filled inside it gets
-    depth and a surface. Ten models: 6.6 yieldLab, 8.1 dissolveCompare, 8.2 condBench and ionDrift, 8.3 satBalance and
+    depth and a surface. Its rim stays under the model's own top line, and a wide one (a trough, 200 px or more) gets a
+    flat rim and no spout, so that what the model writes at its top stays clear. Ten models: 6.6 yieldLab, 8.1 dissolveCompare, 8.2 condBench and ionDrift, 8.3 satBalance and
     curveTool, 8.4 teaGlasses and sugarJar, 9.4 ionizeBox, 9.5 neutralMix.
   - *By a declared piece.* The model's own lines for a piece of apparatus are replaced by a call to `U2.sc` with the
     model's own positions, sizes and values, followed by the drawing state the replaced lines left behind. Unit 6: the
     electrolysis apparatus, electrodes, leads and supply (6.6). Unit 7: the water bath of 7.4 (both modes), the syringe
     and sensor of 7.3, the flask, tube and syringe of 7.5. Unit 8: the volumetric flask shared by four models of 8.6,
-    the stock beaker and pipet of the dilution bench, the test tubes of 8.1, the electrodes, leads and battery of 8.2.
-    Unit 9: the buret, stand, clamp and flask of the titration (9.5). Unit 10: the foam cup and thermometer of 10.3.
+    the stock beaker and pipet of the dilution bench, the test tubes of 8.1 and the rack they hang in, the electrodes,
+    leads and battery of 8.2, and the probe, cable, meter and bench top of 8.2's conductivity bench. Unit 9: the buret,
+    stand, clamp and flask of the titration (9.5). Unit 10: the foam cup, thermometer and metal block of 10.3.
   Nothing a model computes, shows as a number or accepts changes: levels, volumes, readings and positions are the
   model's. While `U2.sc` draws, the finish's own light is off. Not done: 6.5 balloons, 7.2 barometer and gauge, 8.3
   hand warmer, 8.5 well plate, 9.3 indicator tubes, 10.1 and 10.2 block diagrams, 11.2 and 11.3 radiation set-ups.

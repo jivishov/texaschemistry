@@ -86,6 +86,21 @@ PATCHES = {
          "U2.sc.beaker(x,bx,by,bw,bh,by+bh*.3,'rgba(47,125,140,.5)');x.fillStyle='rgba(47,125,140,.45)';x.strokeStyle=css('--ink');x.lineWidth=1.5;"),
         ('dilution bench: pipet', "x.strokeStyle=css('--ink');x.lineWidth=1.3;x.beginPath();x.moveTo(px,pt);x.lineTo(px,pt+(pb-pt)*.35);x.moveTo(px,pb);x.lineTo(px,pb-(pb-pt)*.3);x.stroke();\n      x.beginPath();x.ellipse(px,pt+(pb-pt)*.5,7,(pb-pt)*.15,0,0,6.29);x.fillStyle='rgba(47,125,140,.45)';x.fill();x.stroke();",
          "U2.sc.pipet(x,px,pt,pb,'rgba(47,125,140,.55)');x.strokeStyle=css('--ink');x.lineWidth=1.3;x.fillStyle='rgba(47,125,140,.45)';"),
+        ('conductivity bench: the bench top',
+         "/* bench */\n    x.fillStyle=css('--line');x.fillRect(0,h*.9,w,h*.1);",
+         '/* bench */\n    U2.sc.bench(x,0,h*.9,w,h*.1);'),
+        ('conductivity bench: the probe',
+         "x.strokeStyle=css('--ink');x.lineWidth=7*sc;x.lineCap='round';x.beginPath();x.moveTo(px,h*.12);x.lineTo(px,by+bh*.78);x.stroke();x.lineCap='butt';\n    x.fillStyle='#b8bec6';x.fillRect(px-5*sc,by+bh*.7,3*sc,bh*.1);x.fillRect(px+2*sc,by+bh*.7,3*sc,bh*.1);",
+         'U2.sc.probe(x,px,h*.12,by+bh*.8,sc);'),
+        ('conductivity bench: the cable',
+         "x.strokeStyle=css('--muted');x.lineWidth=2;x.beginPath();x.moveTo(px,h*.12);x.bezierCurveTo(px,h*.04,mx-20,h*.04,mx,my+mh*.3);x.stroke();",
+         'U2.sc.cable(x,[px,h*.125,px,h*.03,mx-26,h*.03,mx+1,my+mh*.3]);'),
+        ('conductivity bench: the meter',
+         "x.fillStyle=css('--paper');x.strokeStyle=css('--ink');x.lineWidth=1.5;x.beginPath();if(x.roundRect)x.roundRect(mx,my,mw,mh,8);else x.rect(mx,my,mw,mh);x.fill();x.stroke();\n    x.fillStyle='#1f2a1f';x.fillRect(mx+mw*.07,my+mh*.14,mw*.86,mh*.5);",
+         'U2.sc.meter(x,mx,my,mw,mh,h*.9);'),
+        ('test tubes: the rack',
+         "x.fillText(i?'hexane':'water',cx,bot+6)});",
+         "x.fillText(i?'hexane':'water',cx,bot+6)});U2.sc.rack(x,w*.15,w*.85,ty+th*.045,Math.min(h-14,ty+th+27),xs,tw);"),
     ],
     # Unit 9's titration (9.5): the buret, its tip and the flask drawn as glass. The level in the buret and the flask's
     # indicator color are the model's.
@@ -105,6 +120,9 @@ PATCHES = {
          "function cup(x,X,Y,W,H,T,lid,lo=15,hi=35){U2.sc.foamCup(x,X,Y,W,H,U10.tcol(T,lo,hi),lid);x.strokeStyle=css('--ink');x.lineWidth=1.5;x.fillStyle=lid?css('--line'):U10.tcol(T,lo,hi);x.globalAlpha=1}"),
         ('thermometer', "function thermo(x,X,Y,H,T,lo,hi,fs){x.strokeStyle=css('--ink');x.lineWidth=1.3;x.fillStyle=css('--paper');x.beginPath();x.rect(X-4,Y,8,H);x.fill();x.stroke();x.beginPath();x.arc(X,Y+H+5,7,0,7);x.fillStyle=RED;x.fill();x.stroke();\n  const k=Math.max(0,Math.min(1,(T-lo)/(hi-lo)));x.fillStyle=RED;x.fillRect(X-2,Y+H-k*H,4,k*H+2);",
          "function thermo(x,X,Y,H,T,lo,hi,fs){const k=Math.max(0,Math.min(1,(T-lo)/(hi-lo)));U2.sc.thermo(x,X,Y,Y+H+12,Y+H-k*H,RED,1.3);x.strokeStyle=css('--ink');x.lineWidth=1.3;x.fillStyle=RED;"),
+        ('calorimeter: the metal block',
+         "x.fillStyle=U10.tcol(S.Tm,20,100);x.fillRect(bx,by,bs,bs*.7);x.strokeStyle=css('--ink');x.strokeRect(bx,by,bs,bs*.7);",
+         "U2.sc.block(x,bx,by,bs,bs*.7,U10.tcol(S.Tm,20,100));x.strokeStyle=css('--ink');"),
     ],
 }
 
