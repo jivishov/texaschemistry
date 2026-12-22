@@ -79,3 +79,19 @@ Then `bash mockups/ui2/build.sh <unit>` builds the lesson pages with the picture
 
 - No people and no living reef. Scenes built in code do not render them convincingly. Those need an image model or a photographer.
 - The Earth below the balloon is a procedural coast, not a map of Texas.
+
+## A room, not a bench: lesson 1.1's safety scene
+
+`scenes/u11lab.py` builds a whole school laboratory at real sizes (painted block wall, tile floor, a 2.6 m bench with
+cabinets, a ceiling-hung safety shower, a wall extinguisher, a deck eyewash, a hot plate, bottles and beakers, a fume
+hood, a backpack, a student) and looks down the aisle with a long lens, level, with the frame shifted down, so the
+verticals stay parallel. It is registered in `shots.json` as `u11-lab` with its own size (2280 x 1140). `make.py`
+places it in `mockups/ui2/units/1/img/`; the page builder puts it into the model in place of the model's sketch
+(`mockups/ui2/patches.py`, `_lab`) and sets the eight numbered spots at the anchors `s1` to `s8`.
+
+    python make.py u11-lab                                   # about 20 minutes on 4 cores
+    CROP=0.50,0.70,0.26,0.64 python make.py --size 3040 1520 --spp 48 --out /tmp/look u11-lab   # a close look at one part
+
+The student is built from shaped surfaces (head, hair, goggles with strap, coat, sleeves, hands). It reads as a person at
+the picture's size; it is not a likeness of anyone and not a photograph.
+
