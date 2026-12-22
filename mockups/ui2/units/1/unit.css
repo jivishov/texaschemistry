@@ -48,3 +48,15 @@
 .sim.u11sds .ghsrow figure{max-width:none;white-space:nowrap}
 .sim.u11sds .ghsrow svg.ghs{width:4.4em;height:4.4em}
 .sim.u11sds .ghsrow p{display:flex;align-items:center;min-height:3.74em;margin:0}
+
+/* 1.1's safety scene with the rendered picture: the picture is a fifth taller than the sketch was, so the answer, the two
+   readouts and Start again share one row under it, and on a short screen the picture gives up width until the picture,
+   the answer and the message fit under the top bar together (720 px wide on a 1366 x 657 laptop, full width elsewhere). */
+.model .sim.u11ss{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.15em .4em}
+.model .sim.u11ss>.labfig,.model .sim.u11ss>.say{grid-column:1/-1}
+.model .sim.u11ss>.ctl,.model .sim.u11ss>.bar{margin-block:0}
+.model .sim.u11ss>.ctl,.model .sim.u11ss>.bar{align-self:start}
+.model .sim.u11ss>.bar{justify-content:flex-end;flex-wrap:nowrap}
+.model .sim.u11ss .ros{grid-template-columns:auto auto}
+@media (max-width:860px){.model .sim.u11ss{grid-template-columns:minmax(0,1fr)}.model .sim.u11ss>.bar{justify-content:space-between}}
+.model .sim.u11ss>.labfig{width:100%;max-width:max(520px,calc((100vh - 225px)*1.6667));margin-inline:auto}

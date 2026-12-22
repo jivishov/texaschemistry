@@ -497,9 +497,14 @@ Three declared changes to how a picture is made. None changes a model's data, it
   `mockups/render/scenes/u11lab.py`). The model "Spot the safety equipment and the hazards" drew its laboratory as a
   flat sketch. The sketch gives way to a path-traced picture of the same room: safety shower, fire extinguisher,
   eyewash, hot plate with the open ethanol bottle, the student pouring with goggles pushed up, the drink, the backpack
-  and the fume hood, in the drawing's order and at real sizes. The model's frame (`viewBox`), its description and its
-  code are the unit's; the picture goes inside the frame as one `<image>`, marked "RENDERED IMAGE", and each of the
-  eight spots moves to the point the scene script names for it (`s1` to `s8`), with `LAB_NUDGE` for fine placing.
+  and the fume hood, in the drawing's order. The room is kept narrow (4.3 m across) and the equipment is at the large
+  end of what a school buys (a 20 lb extinguisher, a 2.5 L bottle, a 2 L beaker), so that each object is large enough
+  to recognize. The model's description and code are the unit's; the picture goes in as one `<image>`, marked
+  "RENDERED IMAGE", the frame takes the picture's shape (640 x 384 in place of 640 x 320, so the picture is a fifth
+  taller on the page), and each of the eight spots moves to the point the scene script names for it (`s1` to `s8`),
+  with `LAB_NUDGE` for fine placing. So that the taller picture, the answer and the message still fit on a laptop screen together, the
+  answer, the two readouts and Start again share one row (`units/1/unit.css`), and on a screen 657 px high the picture
+  is 720 px wide in place of 794.
   Which spot is equipment and which a hazard, and every message, are untouched. Without the picture file the sketch
   stays. The student is a simple modeled figure, not a photographed person.
 - **Unit 1's hazard pictograms** (`patches.py`, `PATCHES['1']`; sizes in `units/1/unit.css`). The nine GHS symbols are

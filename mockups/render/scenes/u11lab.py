@@ -2,12 +2,14 @@
 the aisle. Left to right, as the lesson's drawing has them: a safety shower with its pull handle, a fire extinguisher on
 the wall, an eyewash station at the end of the bench, a hot plate that is on with an uncapped bottle of ethanol beside
 it, a student behind the bench pouring into a beaker of blue liquid with the splash goggles pushed up on the forehead, a
-drink on the bench, a backpack on the floor of the aisle, and a fume hood. Sizes are real: bench 0.95 m high, shower head
-at 2.1 m, hood 2.36 m tall, student 1.70 m. The anchors s1 to s8 are where the page puts its eight numbered spots."""
+drink on the bench, a backpack on the floor of the aisle, and a fume hood. Sizes are real, with the equipment at the
+large end of what a school buys so that it shows: bench 0.95 m high, shower head at 2.0 to 2.1 m, a 1 m hood 2.27 m tall, a 20 lb extinguisher, a 2.5 L bottle, a 2 L beaker,
+student 1.69 m. The room is kept narrow (4.3 m across the frame) for the same reason. The anchors s1 to s8 are where the page puts its eight numbered spots."""
 import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from studio import *
 from PIL import Image, ImageDraw, ImageFont
+from mathutils import Matrix
 
 WALL_Y, CEIL, BT = 2.40, 2.85, 0.95          # back wall, ceiling, bench top
 g = np.random.default_rng(7)
@@ -95,6 +97,17 @@ def flame_diamond(d, cx, cy, s):
     d.rectangle([cx - 16 * k, cy + 16 * k, cx + 16 * k, cy + 21 * k], fill=(0, 0, 0))
 
 
+def made(): return set(col.objects)
+
+
+def grow(start, pivot, k):
+    """everything made since start grows by the factor k about the point pivot (the place where it stands or hangs)"""
+    e = bpy.data.objects.new('grow', None); col.objects.link(e); e.location = pivot
+    for o in [o for o in col.objects if o not in start and o is not e and o.parent is None and o.type != 'LIGHT']:
+        o.parent = e; o.matrix_parent_inverse = Matrix.Translation(-Vector(pivot))
+    e.scale = (k, k, k)
+
+
 # ------------------------------------------------------------------ the room
 steel = metal('steel', (0.62, 0.63, 0.64), 0.30); chrome = metal('chrome', (0.80, 0.81, 0.82), 0.10, scratch=0.05)
 black = pbr('black', (0.012, 0.012, 0.014), 0.45); epoxy = bench_material('slate'); wood = maple()
@@ -109,8 +122,8 @@ fw = prim('plane', plain, (0, -6.0, CEIL / 2), (math.pi / 2, 0, 0), size=1, scal
 prim('plane', pbr('ceil', (0.72, 0.72, 0.70), 0.9), (0, -3.0, CEIL), (math.pi, 0, 0), size=1, scale=(9, 12, 1), smooth=False)
 box(black, (8.0, 0.012, 0.10), (0, WALL_Y - 0.006, 0), bevel=0.003)                       # rubber base along the wall
 # a surface raceway with outlets along the back wall
-race = pbr('raceway', (0.50, 0.50, 0.47), 0.45); box(race, (3.3, 0.03, 0.07), (-0.15, WALL_Y - 0.015, 1.20), bevel=0.004)
-for x in (-1.2, -0.6, 0.0, 0.6, 1.1): box(pbr('outlet%d' % int(x * 10), (0.72, 0.72, 0.68), 0.4), (0.07, 0.006, 0.045), (x, WALL_Y - 0.033, 1.2125), bevel=0.002)
+race = pbr('raceway', (0.50, 0.50, 0.47), 0.45); box(race, (2.15, 0.03, 0.07), (0.075, WALL_Y - 0.015, 1.20), bevel=0.004)
+for x in (-0.75, -0.2, 0.33, 1.0): box(pbr('outlet%d' % int(x * 10), (0.72, 0.72, 0.68), 0.4), (0.07, 0.006, 0.045), (x, WALL_Y - 0.033, 1.2125), bevel=0.002)
 
 # light: ceiling panels (out of frame) and daylight from windows in the left wall
 for x in (-2.6, -0.9, 0.9, 2.6):
@@ -122,22 +135,22 @@ w = bpy.data.worlds.new('W'); w.use_nodes = True; S.world = w; wn, wl = w.node_t
 bg = wn.new('ShaderNodeBackground'); bg.inputs['Color'].default_value = (0.5, 0.55, 0.6, 1); bg.inputs['Strength'].default_value = 0.02; wl.new(bg.outputs[0], wn.new('ShaderNodeOutputWorld').inputs['Surface'])
 
 # ------------------------------------------------------------------ 1. the safety shower
-XS, YS = -2.15, 1.50
+XS, YS = -1.70, 1.50
 galv = metal('galv', (0.55, 0.57, 0.58), 0.38, scratch=0.4)
 cyl(galv, (XS, YS, 2.13), (XS, YS, CEIL), 0.024)
 box(galv, (0.07, 0.07, 0.09), (XS, YS, 2.50), bevel=0.006)                                   # the valve
 cyl(steel, (XS, YS, 2.545), (XS + 0.24, YS, 2.545), 0.007); ball(steel, (XS + 0.24, YS, 2.545), (0.011, 0.011, 0.011))   # its lever
-turned('shower_head', [(0.0, 0.095), (0.030, 0.095), (0.042, 0.075), (0.140, 0.010), (0.152, 0.0), (0.143, 0.0), (0.035, 0.040), (0.0, 0.040)], green, (XS, YS, 2.04), flip=True)
+g0 = made(); turned('shower_head', [(0.0, 0.095), (0.030, 0.095), (0.042, 0.075), (0.140, 0.010), (0.152, 0.0), (0.143, 0.0), (0.035, 0.040), (0.0, 0.040)], green, (XS, YS, 2.04), flip=True); grow(g0, (XS, YS, 2.135), 1.3)
 cyl(steel, (XS + 0.24, YS, 2.545), (XS + 0.24, YS, 1.66), 0.006)                            # the pull rod
 tri = [(XS + 0.24, YS, 1.66), (XS + 0.145, YS, 1.47), (XS + 0.335, YS, 1.47), (XS + 0.24, YS, 1.66)]
 for a, b in zip(tri, tri[1:]): cyl(steel, a, b, 0.008)
 for p in tri[:3]: ball(steel, p, (0.008, 0.008, 0.008))
 box(pbr('zone', (0.03, 0.30, 0.09), 0.5), (1.0, 1.0, 0.002), (XS, YS, 0.0), bevel=0.0)          # the marked floor under it
 cyl(steel, (XS, YS, 0.0), (XS, YS, 0.006), 0.075)                                            # the drain
-anchor('s1', (XS, YS, 2.24))
+anchor('s1', (XS, YS, 2.225))
 
 # ------------------------------------------------------------------ 2. the fire extinguisher on the wall
-XE, YE, ZE = -1.62, WALL_Y - 0.095, 0.92
+XE, YE, ZE = -1.18, WALL_Y - 0.095, 0.92; g0 = made()
 turned('ext', [(0.0, 0.0), (0.056, 0.0), (0.070, 0.012), (0.070, 0.355), (0.066, 0.385), (0.046, 0.42), (0.024, 0.438), (0.024, 0.452), (0.0, 0.452)], red, (XE, YE, ZE))
 cyl(black, (XE, YE, ZE + 0.452), (XE, YE, ZE + 0.492), 0.024)                                 # the valve head
 box(steel, (0.022, 0.13, 0.008), (XE, YE - 0.055, ZE + 0.492), bevel=0.002)                   # carrying handle
@@ -153,14 +166,15 @@ for i in range(5): d.rectangle([40, 360 + i * 46, 480 - (i % 2) * 90, 376 + i * 
 wrapped('ext_label', im, 0.0706, ZE + 0.10, ZE + 0.30, (XE, YE, 0), span=0.26)
 box(steel, (0.05, 0.02, 0.50), (XE, WALL_Y - 0.012, ZE + 0.0), bevel=0.002)                   # the wall bracket
 cyl(steel, (XE, YE, ZE + 0.33), (XE, YE, ZE + 0.35), 0.0725)                                  # its strap
-anchor('s2', (XE, WALL_Y, ZE + 0.72))
+grow(g0, (XE, WALL_Y, ZE), 1.3)
+anchor('s2', (XE, WALL_Y, ZE + 0.55 * 1.3 + 0.13))
 
 # ------------------------------------------------------------------ the bench
-BX0, BX1, BY0, BY1 = -1.35, 1.25, 0.45, 1.20; BXC = (BX0 + BX1) / 2; BYC = (BY0 + BY1) / 2
+BX0, BX1, BY0, BY1 = -0.95, 1.08, 0.45, 1.20; BXC = (BX0 + BX1) / 2; BYC = (BY0 + BY1) / 2
 box(epoxy, (BX1 - BX0 + 0.06, BY1 - BY0 + 0.05, 0.03), (BXC, BYC, BT - 0.03), bevel=0.004)
 box(wood, (BX1 - BX0, BY1 - BY0 - 0.03, BT - 0.13), (BXC, BYC, 0.10), bevel=0.002)
 box(black, (BX1 - BX0 - 0.02, BY1 - BY0 - 0.12, 0.10), (BXC, BYC, 0.0), bevel=0.0)             # the toe space
-nu = 4; uw = (BX1 - BX0) / nu
+nu = 3; uw = (BX1 - BX0) / nu
 for i in range(nu):
     xc = BX0 + uw * (i + 0.5); yf = BY0 + 0.015 - 0.011
     box(wood, (uw - 0.008, 0.02, 0.145), (xc, yf, 0.765), bevel=0.003)                         # a drawer
@@ -172,7 +186,7 @@ for i in range(nu):
         for z in (0.60, 0.70): cyl(steel, (xc + sx * 0.03, yf - 0.01, z), (xc + sx * 0.03, yf - 0.035, z), 0.0045)
 
 # ------------------------------------------------------------------ 3. the eyewash station at the end of the bench
-EX, EY = -1.13, 0.86
+EX, EY = -0.83, 0.86; g0 = made()
 cyl(chrome, (EX, EY, BT), (EX, EY, BT + 0.012), 0.036); tube('eye_post', [(EX, EY, BT), (EX, EY, BT + 0.15), (EX + 0.025, EY, BT + 0.205), (EX + 0.10, EY, BT + 0.215)], 0.0125, chrome)
 cyl(chrome, (EX, EY - 0.02, BT + 0.10), (EX, EY - 0.06, BT + 0.10), 0.008); box(steel, (0.06, 0.004, 0.075), (EX, EY - 0.062, BT + 0.065), bevel=0.001)   # the push flag
 turned('eye_bowl', [(0.0, 0.0), (0.03, 0.0), (0.13, 0.045), (0.136, 0.052), (0.128, 0.052), (0.03, 0.012), (0.0, 0.012)], green, (EX + 0.19, EY, BT + 0.165), flip=True)
@@ -180,10 +194,11 @@ cyl(chrome, (EX + 0.10, EY, BT + 0.215), (EX + 0.28, EY, BT + 0.215), 0.011)    
 for hx in (EX + 0.125, EX + 0.255):
     cyl(chrome, (hx, EY, BT + 0.215), (hx, EY, BT + 0.245), 0.011); cyl(green, (hx, EY, BT + 0.245), (hx, EY, BT + 0.262), 0.027, bevel=0.004)
     ball(pbr('eyecap%d' % int(hx * 1000), (0.80, 0.62, 0.02), 0.35, coat=0.3), (hx, EY, BT + 0.262), (0.026, 0.026, 0.012))   # dust caps
-anchor('s3', (EX + 0.19, EY, BT + 0.42))
+grow(g0, (EX, EY, BT), 1.25)
+anchor('s3', (EX + 0.19 * 1.25, EY, BT + 0.275 * 1.25 + 0.13))
 
 # ------------------------------------------------------------------ 4. the hot plate, on, and the open ethanol bottle
-HX, HY = -0.70, 0.84
+HX, HY = -0.27, 0.84; g0 = made()
 box(pbr('hp_body', (0.63, 0.63, 0.60), 0.4, coat=0.2), (0.21, 0.24, 0.085), (HX, HY, BT), bevel=0.01)
 box(pbr('hp_top', (0.80, 0.80, 0.78), 0.18, coat=0.5), (0.18, 0.18, 0.012), (HX, HY + 0.02, BT + 0.085), bevel=0.003)
 box(black, (0.19, 0.004, 0.055), (HX, HY - 0.121, BT + 0.012), bevel=0.001)                    # the control panel
@@ -192,17 +207,19 @@ cyl(pbr('knob2', (0.03, 0.03, 0.035), 0.35), (HX - 0.01, HY - 0.123, BT + 0.04),
 ball(glow('hp_lamp', (1.0, 0.10, 0.03), 8.0), (HX - 0.065, HY - 0.124, BT + 0.04), (0.007, 0.004, 0.007))                # the red "hot" lamp
 box(glow('hp_hot', (1.0, 0.25, 0.08), 0.12), (0.10, 0.10, 0.0006), (HX, HY + 0.02, BT + 0.0972), bevel=0.0)                 # the surface, glowing a little
 tube('hp_cord', [(HX + 0.06, HY + 0.12, BT + 0.03), (HX + 0.15, HY + 0.30, BT + 0.006), (HX + 0.4, HY + 0.33, BT + 0.006)], 0.004, black)
-ETX, ETY = -0.40, 0.80
+grow(g0, (HX, HY, BT), 1.25)
+ETX, ETY = 0.01, 0.80; g0 = made()
 vessel('ethanol', bottle_profile(0.036, 0.165, 0.0135, 0.022), wall=0.0016, loc=(ETX, ETY, BT), wet=0.092, color=(0.97, 0.98, 1.0), density=0.4, ior=1.361)
 im = Image.new('RGB', (640, 520), (250, 249, 244)); d = ImageDraw.Draw(im); f1 = ImageFont.truetype(FONT, 104); f2 = ImageFont.truetype(FONT, 56)
 d.rectangle([8, 8, 631, 511], outline=(30, 32, 34), width=5); d.text((320 - f1.getlength('ETHANOL') / 2, 26), 'ETHANOL', font=f1, fill=(22, 24, 26))
 flame_diamond(d, 170, 320, 118); d.text((320, 240), '95%', font=f1, fill=(22, 24, 26)); d.text((320, 370), 'DANGER', font=f2, fill=(200, 30, 26))
 wrapped('eth_label', im, 0.0378, BT + 0.028, BT + 0.118, (ETX, ETY, 0), span=0.30)
 cap('eth_cap', 0.0165, 0.02, (ETX + 0.085, ETY - 0.07, BT), color=(0.75, 0.75, 0.72))        # its cap, lying off
-anchor('s4', (ETX, ETY, BT + 0.315))
+grow(g0, (ETX, ETY, BT), 1.7)
+anchor('s4', (ETX, ETY, BT + 0.165 * 1.7 + 0.13))
 
 # ------------------------------------------------------------------ 5. the student, pouring, goggles pushed up
-PX, PY = 0.62, 1.50
+PX, PY = 0.66, 1.50
 skin = pbr('skin', (0.40, 0.225, 0.14), 0.50, **{'Subsurface Weight': 1.0, 'Subsurface Radius': (1.0, 0.36, 0.20), 'Subsurface Scale': 0.006})
 coat = cloth('coat', (0.80, 0.80, 0.78), weave=1500.0, depth=0.00025); shirt = cloth('shirt', (0.10, 0.20, 0.42), weave=1500.0, depth=0.0002)
 hairm = pbr('hair', (0.018, 0.012, 0.009), 0.38, **{'Sheen Weight': 0.6}); dark = pbr('lash', (0.02, 0.012, 0.01), 0.3)
@@ -223,14 +240,14 @@ patch('pocket', [chest(PX + 0.075, 1.250, 0.003), chest(PX + 0.075, 1.165, 0.003
 cyl(skin, (PX - 0.008, PY - 0.012, 1.40), (PX - 0.026, PY - 0.040, 1.530), 0.046)                 # the neck
 
 # the pouring arm (the student's right, on the left of the picture) and the small beaker in its hand
-BKX, BKY = 0.0, 1.03                                                                           # the beaker on the bench
+BKX, BKY = 0.25, 1.03                                                                           # the beaker on the bench
 tilt = math.radians(62); ax = Vector((-math.sin(tilt), 0.0, math.cos(tilt)))                   # the small beaker's axis, mouth to the left
 Bc = Vector((BKX + 0.075, BKY, BT + 0.265)); e_back = Vector((0, 1, 0)); e_up = ax.cross(Vector((0, -1, 0))).normalized(); RB = 0.026
 sm = vessel('pour_beaker', beaker_profile(RB - 0.0014, 0.062), lip=0.0015, wet=None)
 sm.rotation_euler = ax.to_track_quat('Z', 'Y').to_euler(); sm.location = tuple(Bc - ax * 0.031)
 lip = Bc + ax * 0.031 - e_up * (RB * 0.95)                                                     # where it pours from
 blue = liquid('pour', (0.10, 0.36, 0.95), 55.0)
-tube('stream', [tuple(lip + ax * 0.002), tuple(lip + Vector((-0.012, 0, -0.03))), (BKX + 0.012, BKY, BT + 0.14), (BKX + 0.010, BKY, BT + 0.075)], 0.0028, blue)
+tube('stream', [tuple(lip + ax * 0.002), tuple(lip + Vector((-0.012, 0, -0.03))), (BKX + 0.030, BKY, BT + 0.19), (BKX + 0.028, BKY, BT + 0.10)], 0.0030, blue)
 wrist = Bc + e_back * (RB + 0.034) + Vector((0.055, 0.02, -0.012)); elbow = Vector((PX - 0.235, PY - 0.18, 1.105)); shoulder = Vector((PX - 0.150, PY - 0.01, 1.335))
 def limb(a, b, c, r=0.046):   # upper arm, elbow, forearm: a sleeve with a joint, not a hose
     cyl(coat, tuple(a), tuple(b), r); ball(coat, tuple(b), (r, r, r)); cyl(coat, tuple(b), tuple(c), r * 0.92); ball(coat, tuple(a), (r * 1.06, r * 1.06, r * 1.0))
@@ -327,18 +344,19 @@ me = mesh('goggle_strap', sv, sf, True); me.materials.append(cloth('strap', (0.0
 anchor('s5', (PX + 0.215, PY - 0.05, 1.650))
 
 # the beaker of blue liquid the student pours into
-vessel('beaker', beaker_profile(0.0385, 0.112), lip=0.002, loc=(BKX, BKY, BT), wet=0.066, color=(0.10, 0.36, 0.95), density=55.0)
+g0 = made(); vessel('beaker', beaker_profile(0.0385, 0.112), lip=0.002, loc=(BKX, BKY, BT), wet=0.066, color=(0.10, 0.36, 0.95), density=55.0); grow(g0, (BKX, BKY, BT), 1.6)
 
 # ------------------------------------------------------------------ 6. the drink on the bench
-DX, DY = 0.99, 0.84
+DX, DY = 0.98, 0.84; g0 = made()
 turned('cup', [(0.0, 0.0), (0.030, 0.0), (0.031, 0.002), (0.0425, 0.128), (0.0, 0.128)], pbr('cup', (0.80, 0.77, 0.70), 0.55), (DX, DY, BT))
 turned('cup_sleeve', [(0.0338, 0.035), (0.0395, 0.092), (0.0388, 0.092), (0.0331, 0.035)], pbr('sleeve', (0.36, 0.23, 0.12), 0.8), (DX, DY, BT))
 turned('cup_lid', [(0.0, 0.128), (0.0445, 0.128), (0.0450, 0.134), (0.040, 0.137), (0.036, 0.146), (0.0, 0.147)], pbr('lid', (0.50, 0.03, 0.025), 0.3, coat=0.4), (DX, DY, BT))
 cyl(pbr('straw', (0.62, 0.04, 0.03), 0.3, coat=0.3), (DX + 0.004, DY, BT + 0.10), (DX + 0.040, DY - 0.012, BT + 0.255), 0.0042)
-anchor('s6', (DX + 0.02, DY, BT + 0.36))
+grow(g0, (DX, DY, BT), 1.45)
+anchor('s6', (DX + 0.03, DY, BT + 0.255 * 1.45 + 0.12))
 
 # ------------------------------------------------------------------ 7. the backpack in the aisle
-KX, KY = -0.12, 0.08
+KX, KY = -0.05, 0.08; g0 = made()
 pack = cloth('pack', (0.035, 0.10, 0.30), weave=700.0, depth=0.0006); pack2 = cloth('pack2', (0.025, 0.065, 0.20), weave=700.0, depth=0.0006)
 o = box(pack, (0.31, 0.19, 0.43), (KX, KY, 0.0), (math.radians(4), 0, math.radians(8)), bevel=0.075, segs=8); o.scale = (1.0, 1.0, 1.0)
 box(pack2, (0.235, 0.075, 0.215), (KX - 0.01, KY - 0.092, 0.035), (math.radians(4), 0, math.radians(8)), bevel=0.034, segs=6)
@@ -346,22 +364,23 @@ tube('zip', [(KX - 0.125, KY - 0.085, 0.30), (KX - 0.06, KY - 0.108, 0.385), (KX
 tube('zip2', [(KX - 0.10, KY - 0.133, 0.205), (KX - 0.01, KY - 0.142, 0.218), (KX + 0.085, KY - 0.118, 0.205)], 0.0025, black)
 tube('pack_handle', [(KX - 0.045, KY + 0.02, 0.425), (KX - 0.03, KY + 0.01, 0.475), (KX + 0.03, KY + 0.01, 0.475), (KX + 0.045, KY + 0.02, 0.425)], 0.007, black)
 tube('strap1', [(KX + 0.10, KY + 0.085, 0.38), (KX + 0.19, KY + 0.05, 0.20), (KX + 0.22, KY - 0.03, 0.012), (KX + 0.30, KY - 0.10, 0.010)], 0.011, pack2)
-anchor('s7', (KX, KY - 0.1, 0.60))
+grow(g0, (KX, KY, 0.0), 1.12)
+anchor('s7', (KX, KY - 0.1, 0.475 * 1.12 + 0.13))
 
 # ------------------------------------------------------------------ 8. the fume hood
-FX0, FX1, FY0 = 1.47, 2.72, 1.56; FXC = (FX0 + FX1) / 2; FD = WALL_Y - FY0; FYC = (FY0 + WALL_Y) / 2; FW = FX1 - FX0; PW = 0.115
+FX0, FX1, FY0 = 1.22, 2.22, 1.56; FXC = (FX0 + FX1) / 2; FD = WALL_Y - FY0; FYC = (FY0 + WALL_Y) / 2; FW = FX1 - FX0; PW = 0.115
 box(white_metal, (FW, FD - 0.04, 0.80), (FXC, FYC + 0.02, 0.10), bevel=0.003); box(black, (FW - 0.02, FD - 0.12, 0.10), (FXC, FYC + 0.04, 0.0), bevel=0.0)
 for sx in (-1, 1):
     box(white_metal, (FW / 2 - 0.012, 0.02, 0.74), (FXC + sx * FW / 4, FY0 + 0.03, 0.13), bevel=0.003)
     cyl(steel, (FXC + sx * 0.035, FY0 - 0.005, 0.62), (FXC + sx * 0.035, FY0 - 0.005, 0.74), 0.0045)
 box(epoxy, (FW + 0.02, FD + 0.03, 0.035), (FXC, FYC - 0.005, 0.90), bevel=0.004)                # the work surface
 for sx in (-1, 1): box(white_metal, (PW, FD, 1.095), (FXC + sx * (FW / 2 - PW / 2), FYC, 0.935), bevel=0.004)   # the two posts
-box(white_metal, (FW, FD, 0.27), (FXC, FYC, 2.03), bevel=0.004)                                 # the head, with its louvers
-for i in range(5): box(black, (FW - 0.34, 0.006, 0.012), (FXC, FY0 - 0.001, 2.085 + i * 0.036), bevel=0.0)
+box(white_metal, (FW, FD, 0.24), (FXC, FYC, 2.03), bevel=0.004)                                 # the head, with its louvers
+for i in range(5): box(black, (FW - 0.34, 0.006, 0.012), (FXC, FY0 - 0.001, 2.075 + i * 0.034), bevel=0.0)
 box(liner, (FW - 2 * PW, 0.02, 1.10), (FXC, WALL_Y - 0.05, 0.935), bevel=0.0)                   # inside: the back baffle and its slots
 for z in (1.02, 1.50, 1.93): box(pbr('slot%d' % int(z * 100), (0.10, 0.10, 0.10), 0.6), (FW - 2 * PW - 0.20, 0.004, 0.018), (FXC, WALL_Y - 0.062, z), bevel=0.0)
 box(liner, (FW - 2 * PW, FD - 0.02, 0.012), (FXC, FYC, 2.02), bevel=0.0)
-area('hood_lamp', (FXC, FYC - 0.05, 2.00), (FXC, FYC, 0.9), (0.8, 0.12), 5, (1.0, 0.98, 0.94), spread=2.4)
+area('hood_lamp', (FXC, FYC - 0.05, 2.00), (FXC, FYC, 0.9), (0.6, 0.12), 5, (1.0, 0.98, 0.94), spread=2.4)
 box(steel, (FW - 2 * PW + 0.02, 0.07, 0.022), (FXC, FY0 + 0.01, 0.936), (math.radians(-18), 0, 0), bevel=0.003)   # the airfoil sill
 SZ = 1.30                                                                                       # the sash, half raised
 box(glass('sash', (0.93, 0.97, 0.95)), (FW - 2 * PW, 0.006, 2.03 - SZ), (FXC, FY0 + 0.035, SZ), bevel=0.0)
@@ -369,13 +388,13 @@ box(steel, (FW - 2 * PW, 0.03, 0.05), (FXC, FY0 + 0.035, SZ - 0.05), bevel=0.004
 box(black, (0.07, 0.006, 0.13), (FX1 - PW / 2, FY0 - 0.002, 1.45), bevel=0.002)                 # the airflow monitor on the post
 ball(glow('hood_led', (0.1, 1.0, 0.25), 4.0), (FX1 - PW / 2, FY0 - 0.006, 1.545), (0.005, 0.003, 0.005))
 box(pbr('plate', (0.80, 0.80, 0.77), 0.4), (0.07, 0.005, 0.11), (FX0 + PW / 2, FY0 - 0.002, 1.25), bevel=0.002)   # switches on the other post
-cyl(galv, (FXC, FYC + 0.1, 2.30), (FXC, FYC + 0.1, CEIL), 0.15)                                 # the exhaust duct
+cyl(galv, (FXC, FYC + 0.1, 2.27), (FXC, FYC + 0.1, CEIL), 0.15)                                 # the exhaust duct
 anchor('s8', (FXC, FY0, 1.66))
 
 # ------------------------------------------------------------------ the camera: far down the aisle, level, the frame shifted down
-CY, CZ = -14.0, 1.40; T0, T1 = -0.1085, 0.0625                                                  # the frame's bottom and top, as slopes from the camera
-cam = camera((0.21, CY, CZ), (0.21, 0.0, CZ), math.degrees(2 * math.atan((T1 - T0) / 2)))
-cam.data.shift_y = ((T1 + T0) / 2) / ((T1 - T0) * 1.5); cam.data.clip_end = 100   # with a vertical sensor fit the shift is counted in sensor heights times 36/24
+CY, CZ = -14.0, 1.40; T0, T1 = -0.106, 0.062                                                  # the frame's bottom and top, as slopes from the camera
+cam = camera((0.17, CY, CZ), (0.17, 0.0, CZ), math.degrees(2 * math.atan((T1 - T0) / 2)))
+cam.data.shift_y = ((T1 + T0) / 2) / (T1 - T0); cam.data.clip_end = 100   # with a vertical sensor fit the shift is counted in frame heights
 crop = os.environ.get('CROP')   # x0,x1,y0,y1 as fractions of the frame, from the top left: a close look at one part
 if crop:
     x0, x1, y0, y1 = map(float, crop.split(',')); S.render.use_border = True; S.render.use_crop_to_border = True
