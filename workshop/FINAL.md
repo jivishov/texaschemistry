@@ -1,52 +1,52 @@
-# FINAL: Unit 6, Lesson 6.5 deck (Four balloons: limiting reactants)
+# FINAL: Unit 6, Lesson 6.6 deck (Splitting water: gas volumes and percent yield)
 
-Workshop on branch `claude/gifted-clarke-5610fz`. Base `main` `804b004`; `main` has not moved since (checked 2026-12-18). Run per `workshop/ORCHESTRATOR.md`, in-session lean mode. Every step ran in this session.
+Workshop on branch `claude/optimistic-hopper-yd68be`. Base `main` `85b952c`; `main` has not moved since (checked 2026-12-22). Run per `workshop/ORCHESTRATOR.md`, in-session lean mode. Every step ran in this session.
 
-Status: **merged into `main` on the teacher's word of 2026-12-18** ("then merge to main and activate its link."), merge commit `54f5da5`, with the 6.5 Slides link on the Unit 6 page. No pull request (the teacher asked for the merge). `main` had not moved since `804b004`, so the merge had no conflicts; the merged tree equals the branch tree.
+Status: **step 02 accepted (review 02); merge into `main` on the teacher's word of 2026-12-22** ("merge when done"). No pull request (the teacher asked for the merge). `main` has not moved since `85b952c`, so the merge has no conflicts.
 
 ## What is on the branch
 
-- **The deck, `unit6/slides-6-5.html`.**
-  - 26 slides, 168 frames, 57 animation stages in five animations.
-  - 11 graded checks on slides 6 to 12 and 15 to 18, answers C, A, B, A, C, B, A, C, B, A, C.
-  - 3 Predict-now questions on slide 4 (B, C, A), revisited on slide 24.
-  - Period 1 is slides 1 to 13 (44.5 min); period 2 is slides 14 to 26 (45.75 min).
-  - Built by `python3 tools/slides-kit/build.py 6 5`, never hand-edited.
-  - **md5 `2b86fe65751b120c8b1b521bdfc587e0` (345,601 bytes, 2,988 lines)**, reproduced by the orchestrator's own rebuild.
-  - Deck history: step 01 `06595600…`; step 02 `85edcf75…` (slide 8's footer names §6.5.2); fix round 02a `2b86fe65…` (that footer in the comma form "Reading §6.5.1, §6.5.2", on one line). Each later step changed that one line only.
-- **The lesson parts, `tools/slides-kit/parts/lessons/6-5/`.**
-  - `sims.html`, with five animations:
-    - `sandwich`: the hook, an analogy with its limit stated, no chemistry;
-    - `flasks`: the reading's four flasks with balloons, ribbons, status chips and volumes, labeled as a simulation;
-    - `batches`: the particle model of flask 4 and slide 8's flasks, with the course's model caption;
-    - `limitBars`: amount ÷ coefficient, with mass bars for the fuel cell and the trap;
-    - `stoichMap`: 6.4's conversion map, grown for the limiting reactant, the wrong start, the excess and the liters station ("× 24.5 L/mol", "25 °C and 1 atm").
+- **The deck, `unit6/slides-6-6.html`.**
+  - 26 slides, 176 frames, 53 animation stages in six animations.
+  - 11 graded checks on slides 6 to 12 and 15 to 18, answers B, C, A, B, A, C, B, A, C, B, A.
+  - 3 Predict-now questions on slide 4 (A, C, B), revisited on slide 24.
+  - Period 1 is slides 1 to 13 (46.25 min); period 2 is slides 14 to 26 (46.5 min).
+  - Checkpoints on slides 20 to 23, the CER exit ticket on 24, the self-rating on 25.
+  - Built by `python3 tools/slides-kit/build.py 6 6`, never hand-edited.
+  - **md5 `7c1a9eeca3c888e57d3ca073a5368748` (416,223 bytes, 3,446 lines)**, reproduced by the orchestrator's own rebuild.
+  - Deck history: step 01 `85216687…`; step 02 `7c1a9eec…` (slide 2's footer "Reading §6.6 opener" on one line; slide 10's answer line with "L/mol" on both values). Step 02 changed those two lines only.
+- **The lesson parts, `tools/slides-kit/parts/lessons/6-6/`.**
+  - `sims.html`, with six animations:
+    - `pump`: the hook, party balloons from a hand pump, an everyday model with its limit stated, no chemistry;
+    - `hofmann`: the reading's Hofmann apparatus, the two tubes filling 2 : 1, labeled as a simulation with the teacher-demonstration badge;
+    - `rxnScenes`: the reading's electrolysis in 3D (bonds break, atoms regroup) and the four molecules of the reading's molecule viewer, with the model caption "not the mechanism";
+    - `gasBoxes`: equal-volume boxes for H₂ + Cl₂, the propane stove, Avogadro's molecule count, the three molar volumes with their conditions, and the summary;
+    - `stoichMap`: 6.4's and 6.5's conversion map, with the liters paths ("× 24.5 L/mol", "25 °C and 1 atm"; "× 22.71 L/mol", "0 °C and 100 kPa") and the theoretical and percent yield rows;
+    - `yieldLab`: the reading's precipitation lab (mix, pour, filter, weigh, bars), the wet solid (115.4%) and the torn filter (80.9%).
   - The deck generator `gen_slides.py` (its output is `slides.html`) and `budget.json`.
-  - `chem.js` (235 checks, light and dark), with `facts.js`, an independent recomputation from `unit6/reading-6-5.html`.
-  - `zoomchecks.js` and `css.css` (`css-65`).
-  - The bench: `gen_scratch.py` (58 scratch slides) and `scratch-check.js` (521 assertions, including the reading's own `U2.chem.mmText` and `U2.rxn.limitingMass`).
-- **`unit6/blueprint.html`:** the 6.5 numbers only, ten edits on nine lines.
-  - Section `l65`: the Slides cells 6 to 7; 8 to 12; 15 to 18; the deck line "Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25.".
-  - Matrix: "C.9(C) mass relationships" "…; Deck 6.5, slides 15 to 17"; "C.9(C) gas volume relationships" "Deck 6.5, slide 18; …"; "C.9(D)" "Deck 6.5, slides 6 to 12".
-  - The two unit-wide sentences, now naming "26 in Lesson 6.5", "slide 4 in deck 6.5" and "slide 24 in deck 6.5".
-  - md5 `69458feed2d42f067dd7bf3da0c94138`, 63,217 bytes, LF.
-  - The objectives' wording is unchanged. The 6.6 card keeps 6.5's old deck line until the 6.6 deck is rebuilt.
-- **`tools/slides-kit/audits/xcheck.js`:** when several matrix rows carry one TEKS code and name the deck (6.5's two C.9(C) rows), their slide lists, first cells and objectives cells are read together. md5 `aec96278efb424d8fa119018060bc84a`.
-  - The 5.1 to 6.4 dry runs print the same as before; 6.4's full xcheck log is byte-identical with the old and the new script (123 of 123). No other deck's result changes.
-- **`unit6/old-slides/slides-6-5.html`:** the rejected deck, byte for byte (`eb61aa86…`, 938,207 bytes), never read. The README's active-deck line names 6.1 to 6.5.
+  - `chem.js` (218 checks, light and dark), with `facts.js`, an independent recomputation from `unit6/reading-6-6.html`. It also runs the reading's own `U2.chem.mmText`, `U2.rxn.massToMass`, `U2.rxn.percentYield` and `U2.rxn.gasVolume`. It asserts every molar volume carries its conditions, and no "STP" or "22.4" alone.
+  - `zoomchecks.js` and `css.css` (`css-66`).
+  - The bench: `gen_scratch.py` (54 scratch slides) and `scratch-check.js` (519 assertions).
+- **`unit6/blueprint.html`:** the 6.6 numbers only, nine edits on eight lines.
+  - Section `l66`: the Slides cells 6 to 9; 10 to 12; 15 to 18; the deck line "Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25.".
+  - Matrix: "C.9(C) gas volume relationships" "Deck 6.5, slide 18; Deck 6.6, slides 6 to 12"; "C.9(C) percent yield" "Deck 6.6, slides 15 to 18".
+  - The two unit-wide sentences, now naming "26 in Lesson 6.6", "slide 4 in deck 6.6" and "slide 24 in deck 6.6".
+  - md5 `10f67a996e6a55a5a14fed9a360421a8`, 63,271 bytes, LF.
+  - The objectives' wording is unchanged. `xcheck.js` is unchanged: 6.5's several-rows rule already reads the two C.9(C) rows together.
+- **`unit6/old-slides/slides-6-6.html`:** the rejected deck, byte for byte (`bddeeaab…`, 938,863 bytes), never read. The README's active-deck line names 6.1 to 6.6.
 - **Kit records.**
-  - `tools/slides-kit/registry.json`: the 6.5 entry, built (step 01; unchanged in step 02).
-  - The README: 6.5 wherever 6.4 is listed, the 6.5 cross-check dry run, and the several-rows sentence.
-  - `docs/handoff-6-5.md`, for deck 6.6. It covers:
-    - deck facts and timers;
-    - the five animations and their stages, motion and reduced motion;
-    - the particle model and its sizes, the flasks and the balloon scale, the bars, the map and its four growths;
+  - `tools/slides-kit/registry.json`: the 6.6 entry, built (step 01; `blueprint.next` is `"case"`, the case-file section).
+  - The README: 6.6 wherever 6.5 is listed, and the 6.6 cross-check dry run.
+  - `docs/handoff-6-6.md`, for the Unit 6 case file and Unit 7. It covers:
+    - deck facts, timers and the clicker map;
+    - the six animations and their stages, motion and reduced motion;
+    - the 3D electrolysis and its sizes, the boxes, the map's liters paths and yield row, the yield lab and its runs;
     - safety badges and the color code, with contrast in both themes;
     - answer letters, readability and known limitations;
-    - notes for 6.6 and the blueprint form.
-- **`unit6/index.html`:** the 6.5 row's Slides link is switched on (`slides-6-5.html`), in the same form as 6.1 to 6.4, beside Reading and Missions (one line, CRLF kept).
+    - notes for the case file and Unit 7, and the blueprint form.
+- **`unit6/index.html`:** the 6.6 row's Slides link is switched on at the merge prep (`slides-6-6.html`), in the same form as 6.1 to 6.5, beside Reading and Missions (one line, CRLF kept).
 - **Unchanged throughout.**
-  - The eleven reference decks are byte-identical:
+  - The twelve reference decks are byte-identical:
     - 4.1 `ebd342f1ee0e11c47157141cf3b2a59b`
     - 4.2 `c3fa219a806963f9a66c3baf643153f4`
     - 5.1 `f5bdd830591d8d23583af5409ad4dc98`
@@ -58,79 +58,73 @@ Status: **merged into `main` on the teacher's word of 2026-12-18** ("then merge 
     - 6.2 `d6bab391e43f70dd5f4ff86cb0fa5896`
     - 6.3 `5a2509cce625d89cd171bbe7ccbf23be`
     - 6.4 `6304c51deec914c3d57f4e020f518264`
-  - No shared part, `build.py` or `suite.py` changed. The only shared change is `xcheck.js`, above.
+    - 6.5 `2b86fe65751b120c8b1b521bdfc587e0`
+  - No shared part, audit, `build.py` or `suite.py` changed. No reading changed.
 - **Workshop record.**
-  - `ASSIGNMENT.md`, `lessons/6-5.md`, `plan/6-5.md` (revision 2).
-  - Briefs 01, 02 and 02a, with their reports and reviews, and `log.md`.
-  - The step artifacts (`artifacts/01`, `/02` and `/02a`, about 27 MB). Removed at the merge; they stay in the branch history at `44e70f6`. No brief images.
+  - `ASSIGNMENT.md`, `lessons/6-6.md`, `plan/6-6.md` (revision 2).
+  - Briefs 01 and 02, with their reports and reviews, and `log.md`.
+  - The step artifacts (`artifacts/01` and `/02`, about 20 MB). Removed at the merge prep; they stay in the branch history at the review 02 commit. No brief images.
 
 ## Suite summary
 
-**The final deck, both themes, with the zoom matrix** (step 02): `suite.py 6 5 --theme both --matrix` gives **23 of 23 PASS** (2,891.2 s).
+**The final deck, both themes, with the zoom matrix** (step 02): `suite.py 6 6 --theme both --matrix` gives **23 of 23 PASS** (3,008.3 s).
 
 | Audit | Result |
 |---|---|
-| walk | 168 states per theme |
-| back | 168 forward and 168 back per theme |
-| fonts, keys, readability, print, render3d, extras | pass; keys 48 checks; print 26 slides, 20 pages |
-| chem | 235 checks, light in the suite, dark by the direct run (`chem.js dark`) |
-| timing | 44.5 and 45.75 min |
-| supgap | 73 pairs |
-| zoom | 952 states per theme, min fill 63% |
+| walk | 176 states per theme, max empty 26% |
+| back | 176 forward and 176 back per theme |
+| fonts, keys, readability, print, render3d, extras | pass; keys 48 checks; print 26 slides, 21 pages |
+| chem | 218 checks, light in the suite, dark by the direct run (`chem.js dark`) |
+| timing | 46.25 and 46.5 min |
+| supgap | 112 pairs |
+| zoom | 866 states per theme, min fill 63% |
 | click | 11 checks, 3 Predict-now questions, 55 assertions |
 | layout | **0 intersections in both themes, no baseline**; 0 clipped or ellipsized text |
-| xcheck | **131 of 131** |
+| xcheck | **117 of 117** (6.5 re-run: 131 of 131) |
 | contact and zoom sheets | made in both themes |
 
-**Fix round 02a** (deck `2b86fe65…`, one footer string shorter): `suite.py 6 5 --theme both --only walk,back,layout,xcheck,contact` gives **9 of 9 PASS**; layout overlap 0 in both themes; xcheck 131 of 131 (re-run by the orchestrator); 0 of 168 frames wrap a footer line in either theme. The zoom and chem audits were not re-run: the footer is not a zoom unit, and chem asserts no footer of slide 8.
-
-- **The zoom matrix** (step 02): 12 of 12 viewport and scale combinations per theme, 3,636 zoomed states each, **0 fails**.
+- **The zoom matrix** (step 02): 12 of 12 viewport and scale combinations per theme, 3,444 zoomed states each, **0 fails**.
+- **The bench** (step 01): 54 scratch slides, `scratch-check.js` 519 assertions in both themes, reduced motion and motion on.
 - **Contrast** (`artifacts/02/contrast.txt`, in the branch history):
   - Every text reads 4.5 : 1 or more in both themes, and every mark and outline 3 : 1 or more.
-  - The lowest canvas text reads 5.12 light and 5.48 dark; the lowest DOM text 5.61 light and 6.96 dark.
-  - The ribbon on the acid reads 4.03 and 4.52; disc symbols 7.14 or more.
-  - Named exceptions:
-    - tinted fills (acid, balloon, bread, cheese, bars) and the light-panel disc fills, carried by their outlines;
-    - the `--line` separators (1.54 and 1.78), the kit's card-border token;
-    - options dimmed to 0.4 by the shared style.
+  - The lowest DOM text reads 5.61 light and 6.96 dark; the lowest canvas text 5.12 light and 5.48 dark.
+  - Named exceptions: tinted fills and the light-panel H and Cl disc fills, carried by their `--ink` outlines (13.80); options dimmed to 0.4 by the shared style (2.41 light, 3.30 dark).
 - **The orchestrator's own checks** (reviews 01 and 02):
   - every deck rebuilt at each review;
-  - xcheck re-run on the real blueprint (6.4 123 of 123, 6.5 131 of 131);
-  - every chemistry number recomputed by hand against the reading;
-  - all contact and zoom sheets read in both themes, and full frames where a sheet raised a question;
-  - the handoff read in full against the plan and the deck.
+  - the blueprint byte-compared with the orchestrator's scratch reference, on which xcheck was run before step 02;
+  - every chemistry number in the plan recomputed by hand against the reading, in two independent passes;
+  - all contact sheets read in both themes, and full frames where a sheet raised a question;
+  - the handoff's facts checked against the deck and the reviews.
 
 ## Judgment calls for the teacher
 
-- Plan calls 1 to 25: confirmed ("Confirm revision 2").
-- Review 01's decisions (the bank's rounded wrong answers "0.0600 mol" and "612 L", particle sizes Mg 66, Cl 62, H 60 px, checkpoint timing, R1): sent with the deck; step 02 was released with no remarks.
-- **Step 02's four calls** (the teacher's answer was the fix round and then the merge word, with no objection to them):
-  1. xcheck reads a code's several matrix rows together, instead of a new registry format.
-  2. R1 went into step 02; there was no fix round 01a.
-  3. The two unit-wide blueprint sentences name 6.5 as they name 6.1 to 6.4.
-  4. The 6.6 card keeps 6.5's old deck line until the 6.6 deck is rebuilt.
-- **Slide 8's footer:** the teacher asked for it on one line ("Fix slide 8 footer first"). Fix round 02a uses the comma form of 5.3 and 5.5, "Reading §6.5.1, §6.5.2" (488 px in the 512 px it has on the last frame).
+- Plan calls 1 to 26, set in plan revision 2 under the teacher's start message ("critically review it for fidelity, refine where needed and then start implementing the refined plan"). Sent with review 01; the teacher released step 02 ("Run it") and gave the merge word with no remark on them. The three that most shape the deck:
+  - **22:** the cover keeps the driving question.
+  - **23:** checkpoint 3 tests misconception 5, the theoretical yield taken from the reactant in excess (the 115% yield is already taught four times).
+  - **24:** the 3D caption says "not the mechanism", the blueprint's words.
+- **Review 01's rulings:** the five answer lines cut for the 35-word frame budget (slides 7, 9, 10, 17, 18; the full reason stays in the click feedback and the notes); `mols` as a fixed view; slide 24 without the repeated questions; 53 stages, not the plan's miscounted 51.
+- **Step 02's `chem.js` rule** accepts the molar-volume conditions in the comma form ("25 °C, 1 atm") that slide 10's corrected answer line uses; it still requires conditions on every molar volume.
 
 ## The teacher's words during the workshop
 
-- "Critically review the plan for fidelity and refine where needed." This produced plan revision 2.
-- "Confirm revision 2".
-- "Report current status".
-- "Start step 2".
-- "Fix slide 8 footer first".
-- "then merge to main and activate its link."
+- "Open jivishov/texaschemistry, read workshop/ORCHESTRATOR.md, and run a workshop. Assignment: unit 6, lesson 6.6. Mode: in-session, lean. Base: main. After the plan is ready critically review it for fidelity, refine where needed and then start implementing the refined plan."
+- "Run it".
+- "merge when done".
 
 ## Left for later (not in this branch)
 
 None of these blocks this deck.
-- **Kit-round items, for you to order:**
-  - `suite.py` passes no theme to the lesson `chem` audits, so a `--theme both` run checks chemistry light only. 6.3's to 6.5's `chem.js` read the theme; the fix is a shared `suite.py` change.
-  - `xcheck.js`'s header says a slide carries an objective by its footer "or" by holding a check for it, but the code reads footers only. Either the comment or the code should change.
-  - The dark-theme CPK carbon edge (6.1 to 6.4; 6.5 draws no carbon). A fix changes the shared sphere renderer.
-  - The layout audit's motion-on pass samples live stages only. 6.5 has none; its glides are covered on the bench.
-- **Content outside this workshop:** the blueprint's 6.6 card still prints 6.5's old deck line (file line 336), and the gas-volume row's 6.6 part is unchanged; both change with the 6.6 deck. The 6.6 deck moves to `unit6/old-slides/` when it is rebuilt.
+- **Kit-round items, for you to order** (carried from 6.5, still open):
+  - `suite.py` passes no theme to the lesson `chem` audits, so a `--theme both` run checks chemistry light only. 6.6's dark chem ran by hand (218 of 218). The fix is a shared `suite.py` change.
+  - `xcheck.js`'s header says a slide carries an objective by its footer "or" by holding a check for it, but the code reads footers only.
+  - The dark-theme CPK carbon edge (6.1 to 6.4; 6.5 and 6.6 draw no carbon in 3D). A fix changes the shared sphere renderer.
+  - The bench `extras` run reads the registry's deck ids, which do not exist on the bench, so 6.6's bench extras ran by hand (7 of 7, twice).
+  - Options dimmed to 0.4 on answer frames read under 4.5 : 1. Intended de-emphasis, the same in every deck; a change is a shared-style decision.
+- **Content outside this workshop:**
+  - `unit6/reading-6-6.html` prints 0.1000 mol H₂O₂ and 0.05000 mol O₂ for 3.40 g; exactly 0.09997 and 0.04999. The volumes (1.22 L, 1.14 L) do not change. The deck follows the reading.
+  - The blueprint's "Teacher deck of 21 slides (26 in Lesson 6.1, … 26 in Lesson 6.6)" keeps its list form (plan call 19). All six Unit 6 decks now have 26 slides; "Teacher deck of 26 slides" would be a wording change, for you to ask for.
 
-## Merge (done)
+## Merge
 
-1. **Merge prep** `a908f62` on the branch: the 6.5 Slides link switched on; `workshop/artifacts/` removed; `build.py --all` re-run, all twelve md5s as above (6.5 `2b86fe65…`).
-2. **Merge** `54f5da5`: the branch merged into `main` with `--no-ff` and pushed, on the teacher's word.
+1. **Merge prep** on the branch: the 6.6 Slides link switched on; `workshop/artifacts/` removed; `build.py --all` re-run, all thirteen md5s as above.
+2. **Merge**: the branch merged into `main` with `--no-ff` and pushed, on the teacher's word.
