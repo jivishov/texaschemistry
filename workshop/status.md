@@ -1,10 +1,10 @@
-turn: orchestrator
-step: 00
-waiting_for: brief 01 (orchestrator), then the implementer's build of deck 6.6 per plan revision 2
+turn: implementer
+step: 01
+waiting_for: report 01 (implementer, in session): bench of 51 stages, then deck 6.6 per plan revision 2, suite light theme, matrix off
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-22, session 01QHCxim, step 00 setup:** workshop unit 6, lesson 6.6 (in-session, lean; base `main` 85b952c; branch `claude/optimistic-hopper-yd68be`, ASSIGNMENT judgment call 1). ASSIGNMENT.md written; the 6.5 workshop's briefs, reports, reviews and plan removed (history at 85b952c); the twelve registered decks rebuild byte-identical with `build.py --out`. The rejected deck `unit6/slides-6-6.html` (md5 bddeeaabe772f1886c36a31e4eaceca6, 938,863 bytes) is never opened; the build step moves it to `unit6/old-slides/`. `lessons/6-6.md` and `plan/6-6.md` revision 1 written (26 slides, 11 checks, six animations, 21 judgment calls); fidelity review in two passes (orchestrator; independent read-only reviewer) gave revision 2 (32 changes, calls 22 to 26; 51 stages; periods 46.25 and 46.5). To continue: brief 01 and the implementer (the teacher's start message asks to build the refined plan; ASSIGNMENT call 7).
+**Current, 2026-12-22, session 01QHCxim, step 00 setup:** workshop unit 6, lesson 6.6 (in-session, lean; base `main` 85b952c; branch `claude/optimistic-hopper-yd68be`, ASSIGNMENT judgment call 1). ASSIGNMENT.md written; the 6.5 workshop's briefs, reports, reviews and plan removed (history at 85b952c); the twelve registered decks rebuild byte-identical with `build.py --out`. The rejected deck `unit6/slides-6-6.html` (md5 bddeeaabe772f1886c36a31e4eaceca6, 938,863 bytes) is never opened; the build step moves it to `unit6/old-slides/`. `lessons/6-6.md` and `plan/6-6.md` revision 1 written (26 slides, 11 checks, six animations, 21 judgment calls); fidelity review in two passes (orchestrator; independent read-only reviewer) gave revision 2 (32 changes, calls 22 to 26; 51 stages; periods 46.25 and 46.5). Brief 01 written (briefs/01-deck-6-6.md); implementer spawned in session at extra-high effort; its scratch is /tmp/claude-0/s/083988617994/scratchpad/impl01 (progress.md there). To continue: wait for report 01, then review 01 (git status, md5s, rebuild, sheets, text checks, chemistry), commit, send the deck to the teacher.
 
 ### Reference md5s (must stay)
 
