@@ -17,7 +17,7 @@ def opt(name, n, default):
     return default
 relabel = '--relabel' in A
 if relabel: A.remove('--relabel')
-W, H = map(int, opt('--size', 2, (1520, 760))); spp = opt('--spp', 1, [None])[0]; out = opt('--out', 1, [None])[0]
+sized = '--size' in A; W0, H0 = map(int, opt('--size', 2, (1520, 760))); W, H = W0, H0; spp = opt('--spp', 1, [None])[0]; out = opt('--out', 1, [None])[0]
 shots = {k: v for k, v in json.loads((HERE / 'shots.json').read_text(encoding='utf8')).items() if not k.startswith('_')}
 work = Path(out) if out else HERE / '_work'; work.mkdir(parents=True, exist_ok=True)
 for sid in (A or shots):
@@ -29,6 +29,7 @@ for sid in (A or shots):
             for l in meta['labels']: assert l['at'] in meta['anchors'], f'{sid}: no anchor {l["at"]}'
             pj.write_text(json.dumps(meta, ensure_ascii=False, indent=1) + '\n', encoding='utf8'); print(sid, 'labels written')
         continue
+    W, H = (W0, H0) if sized else s.get('size', (W0, H0))   # a picture may name its own size in shots.json; --size overrides it
     subprocess.run([sys.executable, str(HERE / s['scene']), str(exr), str(W), str(H), str(spp or s['spp'])], check=True, stdout=subprocess.DEVNULL)
     e, q, c = s['tone']; webp = work / f'{sid}.webp'
     subprocess.run([sys.executable, str(HERE / 'tone.py'), str(exr), str(webp), str(e), str(q), str(c)], check=True, stdout=subprocess.DEVNULL)

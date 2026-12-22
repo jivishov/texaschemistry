@@ -59,7 +59,7 @@ The audit reads the built file. What is on screen after an answer is checked by 
 
 An opener is a rendered picture when `units/<N>/img/u<N><M>-opener.webp` and its `.json` exist (made by `mockups/render/make.py`), otherwise the lesson's drawing. The audit accepts the swap only when the picture's description equals the drawing's and every word of the drawing is on a label. `photo.js` then checks, at the six target screens, that every label is inside the picture and clear of the others; the build runs it and fails on any miss.
 
-An opener is a redraw when `units/<N>/img/u<N><M>-opener.svg` exists and no rendered picture does: the same scene drawn again by hand in SVG (gradients, shadows, more detail), written to the page in place of the source's drawing, with no finish laid over it (`figure.illo.redraw`). The audit accepts it only when its `aria-label` equals the drawing's, its `viewBox` equals the drawing's, and every `<text>` of the drawing is in it as often; it reports `1 drawing redrawn with its description, frame and words`. Rules for writing one: the root is `<svg viewBox role="img" data-redraw="1" aria-label>` copied from the source; ids start with `rd<N><M>`; a gradient on a straight horizontal or vertical line needs `gradientUnits="userSpaceOnUse"`; scene colors are fixed and words on the scene sit on a light pill, so the picture reads the same in the dark theme; lengths that carry data (bars, liquid levels, scale marks) keep the source's numbers. Twelve are in place: 5.3, 6.4, 7.1, 7.3, 7.4, 8.1, 9.5, 10.1, 10.3, 10.4, 10.5, 11.3.
+An opener is a redraw when `units/<N>/img/u<N><M>-opener.svg` exists and no rendered picture does: the same scene drawn again by hand in SVG (gradients, shadows, more detail), written to the page in place of the source's drawing, with no finish laid over it (`figure.illo.redraw`). The audit accepts it only when its `aria-label` equals the drawing's, its `viewBox` equals the drawing's, and every `<text>` of the drawing is in it as often; it reports `1 drawing redrawn with its description, frame and words`. Rules for writing one: the root is `<svg viewBox role="img" data-redraw="1" aria-label>` copied from the source; ids start with `rd<N><M>`; a gradient on a straight horizontal or vertical line needs `gradientUnits="userSpaceOnUse"`; scene colors are fixed and words on the scene sit on a light pill, so the picture reads the same in the dark theme; lengths that carry data (bars, liquid levels, scale marks) keep the source's numbers. Charts and tables among them keep theme colors for their words and axes; their marks have fixed colors. Twenty-three are in place: 1.6, 2.2, 3.2, 3.3, 3.4, 5.3, 5.5, 6.4, 7.1, 7.3, 7.4, 8.1, 9.3, 9.5, 10.1, 10.2, 10.3, 10.4, 10.5, 11.1, 11.2, 11.3, 11.4. The periodic-table outlines of 3.3 and 3.4 are made from the source cell by cell. Seven openers stay as staged: 2.1, 3.1, 4.2, 4.3, 4.4 and 4.5 are already drawn with gradients (the molecule models from measured bond lengths and angles), and 2.3 is not a drawing but a periodic-table tile in HTML.
 
 ## Check
 
@@ -474,6 +474,49 @@ Three declared changes to how a picture is made. None changes a model's data, it
   a sky tint, a soft clip of the brightest tones) and two outline weights. `convert.py` applies them when it reads a
   model's code, `audit.py` applies the same ones before it checks that the code is in the page word for word, and the
   build stops if a declared piece is in none of the unit's files.
+- **Lab apparatus in the canvas models** (`finish2d.js`, `U2.sc`; calls declared in `patches.py`, `PATCHES`). The
+  models drew their apparatus as plain lines and boxes. `U2.sc` is a small library that draws the real objects: beaker
+  with lip and graduations, liquid with depth and a surface, round-bottom flask, thermometer, balloon, steel bulb, digital
+  sensor, syringe, tubing, buret with stopcock, ring stand and clamp, volumetric pipet, foam cup, graphite electrode,
+  alligator clip, insulated wire, battery cell, platinum foil, supply box, the Hofmann electrolysis apparatus, a
+  conductivity probe with its cable and bench meter, a bench top, a wooden test tube rack and a metal block. Glassware is
+  drawn as seen a little from above: a round rim with a near and a far edge, a liquid surface that is an ellipse, walls
+  with thickness, a thick floor, a pouring spout and a printed scale on a beaker, light along the wall of a flask or a
+  test tube. The foam cup is cut through, so its thick beaded wall and the lid that plugs it show. Glass
+  is lighter in the dark theme. A model reaches it in one of two ways:
+  - *Automatically.* A vessel a model draws as three plain lines (down one wall, along the floor, up the other, at
+    least 30 px wide and tall) is drawn as glass, and the see-through liquid the model has just filled inside it gets
+    depth and a surface. Its rim stays under the model's own top line, and a wide one (a trough, 200 px or more) gets a
+    flat rim and no spout, so that what the model writes at its top stays clear. Ten models: 6.6 yieldLab, 8.1 dissolveCompare, 8.2 condBench and ionDrift, 8.3 satBalance and
+    curveTool, 8.4 teaGlasses and sugarJar, 9.4 ionizeBox, 9.5 neutralMix.
+  - *By a declared piece.* The model's own lines for a piece of apparatus are replaced by a call to `U2.sc` with the
+    model's own positions, sizes and values, followed by the drawing state the replaced lines left behind. Unit 6: the
+    electrolysis apparatus, electrodes, leads and supply (6.6). Unit 7: the water bath of 7.4 (both modes), the syringe
+    and sensor of 7.3, the flask, tube and syringe of 7.5. Unit 8: the volumetric flask shared by four models of 8.6,
+    the stock beaker and pipet of the dilution bench, the test tubes of 8.1 and the rack they hang in, the electrodes,
+    leads and battery of 8.2, and the probe, cable, meter and bench top of 8.2's conductivity bench. Unit 9: the buret,
+    stand, clamp and flask of the titration (9.5). Unit 10: the foam cup, thermometer and metal block of 10.3.
+  Nothing a model computes, shows as a number or accepts changes: levels, volumes, readings and positions are the
+  model's. While `U2.sc` draws, the finish's own light is off. Not done: 6.5 balloons, 7.2 barometer and gauge, 8.3
+  hand warmer, 8.5 well plate, 9.3 indicator tubes, 10.1 and 10.2 block diagrams, 11.2 and 11.3 radiation set-ups.
+- **1.1's safety scene as a rendered picture** (`patches.py`, `_lab`; `units/1/img/u11-lab.webp` and `.json`; scene
+  `mockups/render/scenes/u11lab.py`). The model "Spot the safety equipment and the hazards" drew its laboratory as a
+  flat sketch. The sketch gives way to a path-traced picture of the same room: safety shower, fire extinguisher,
+  eyewash, hot plate with the open ethanol bottle, the student pouring with goggles pushed up, the drink, the backpack
+  and the fume hood, in the drawing's order. The room is kept narrow (4.3 m across) and the equipment is at the large
+  end of what a school buys (a 20 lb extinguisher, a 2.5 L bottle, a 2 L beaker), so that each object is large enough
+  to recognize. The model's description and code are the unit's; the picture goes in as one `<image>`, marked
+  "RENDERED IMAGE", the frame takes the picture's shape (640 x 384 in place of 640 x 320, so the picture is a fifth
+  taller on the page), and each of the eight spots moves to the point the scene script names for it (`s1` to `s8`),
+  with `LAB_NUDGE` for fine placing. So that the taller picture, the answer and the message still fit on a laptop screen together, the
+  answer, the two readouts and Start again share one row (`units/1/unit.css`), and on a screen 657 px high the picture
+  is 720 px wide in place of 794.
+  Which spot is equipment and which a hazard, and every message, are untouched. Without the picture file the sketch
+  stays. The student is a simple modeled figure, not a photographed person.
+- **Unit 1's hazard pictograms** (`patches.py`, `PATCHES['1']`; sizes in `units/1/unit.css`). The nine GHS symbols are
+  drawn again inside the white field of a square-cornered diamond, and shown larger: 86 px in 1.1's chart (was 51) and
+  67 px in the sample data sheet (was 46), where the two pictograms now stand on one line with the signal word level
+  with their middle. They are this project's own drawings of the standard symbols, simplified for the screen.
 - **The drawing finish** (`app.js`; flags in `patches.py`, `FIN_DEFAULT` and `FIN`; canvases in `finish2d.js`). A soft
   light on the filled shapes of a 2D drawing, so a flat sketch reads as objects. One look in three places:
   - *Reading drawings.* Every drawing of the reading is marked `data-fin="c v s p t l"` on its figure (a rendered picture gets
