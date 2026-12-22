@@ -24,7 +24,7 @@ Status: **merged into `main` on the teacher's word of 2026-12-22** ("merge when 
     - `stoichMap`: 6.4's and 6.5's conversion map, with the liters paths ("× 24.5 L/mol", "25 °C and 1 atm"; "× 22.71 L/mol", "0 °C and 100 kPa") and the theoretical and percent yield rows;
     - `yieldLab`: the reading's precipitation lab (mix, pour, filter, weigh, bars), the wet solid (115.4%) and the torn filter (80.9%).
   - The deck generator `gen_slides.py` (its output is `slides.html`) and `budget.json`.
-  - `chem.js` (218 checks, light and dark), with `facts.js`, an independent recomputation from `unit6/reading-6-6.html`. It also runs the reading's own `U2.chem.mmText`, `U2.rxn.massToMass`, `U2.rxn.percentYield` and `U2.rxn.gasVolume`. It asserts every molar volume carries its conditions, and no "STP" or "22.4" alone.
+  - `chem.js` (218 checks, light and dark), with `facts.js`, an independent recomputation from `unit6/reading-6-6.html`. It also runs the reading's own `U2.chem.mmText`, `U2.rxn.massToMass`, `U2.rxn.percentYield` and `U2.rxn.gasVolume`. It asserts that every molar volume on screen carries its conditions, and that no "STP" or "22.4" alone appears on any slide, feedback line or canvas. The notes are not checked.
   - `zoomchecks.js` and `css.css` (`css-66`).
   - The bench: `gen_scratch.py` (54 scratch slides) and `scratch-check.js` (519 assertions).
 - **`unit6/blueprint.html`:** the 6.6 numbers only, nine edits on eight lines.
@@ -79,15 +79,16 @@ Status: **merged into `main` on the teacher's word of 2026-12-22** ("merge when 
 | supgap | 112 pairs |
 | zoom | 866 states per theme, min fill 63% |
 | click | 11 checks, 3 Predict-now questions, 55 assertions |
-| layout | **0 intersections in both themes, no baseline**; 0 clipped or ellipsized text |
+| layout | **0 intersections in both themes, no baseline**; 0 clipped or ellipsized text (frames at rest; zoomed views are not part of this audit) |
 | xcheck | **117 of 117** (6.5 re-run: 131 of 131) |
 | contact and zoom sheets | made in both themes |
 
-- **The zoom matrix** (step 02): 12 of 12 viewport and scale combinations per theme, 3,444 zoomed states each, **0 fails**.
+- **The zoom matrix** (step 02): 12 of 12 viewport and scale combinations per theme, 3,444 zoomed states each, **0 fails**. `zoom.js` checks fill, centring and clipped re-flowed text; it does not check text sliced by a canvas crop, or one re-flowed box covering another. The post-merge review found both (round 03).
 - **The bench** (step 01): 54 scratch slides, `scratch-check.js` 519 assertions in both themes, reduced motion and motion on.
 - **Contrast** (`artifacts/02/contrast.txt`, in the branch history):
-  - Every text reads 4.5 : 1 or more in both themes, and every mark and outline 3 : 1 or more.
-  - The lowest DOM text reads 5.61 light and 6.96 dark; the lowest canvas text 5.12 light and 5.48 dark.
+  - Every DOM and canvas text reads 4.5 : 1 or more in both themes, except the atom symbols on the 3D and disc atoms, which follow the 3 : 1 rule for large bold text: the white O on red reads 4.40 : 1 in both themes (H 15.33, Cl 7.45). Every mark and outline reads 3 : 1 or more.
+  - The lowest DOM text reads 5.61 light and 6.96 dark; the lowest canvas text other than the atom symbols 5.12 light and 5.48 dark.
+  - Correction (post-merge review): this section, review 02 and the message to the teacher first said that every text reads 4.5 : 1 or more. The O symbol at 4.40 : 1 was left out; `handoff-6-6.md` had it right.
   - Named exceptions: tinted fills and the light-panel H and Cl disc fills, carried by their `--ink` outlines (13.80); options dimmed to 0.4 by the shared style (2.41 light, 3.30 dark).
 - **The orchestrator's own checks** (reviews 01 and 02):
   - every deck rebuilt at each review;
@@ -120,6 +121,7 @@ None of these blocks this deck.
   - The dark-theme CPK carbon edge (6.1 to 6.4; 6.5 and 6.6 draw no carbon in 3D). A fix changes the shared sphere renderer.
   - The bench `extras` run reads the registry's deck ids, which do not exist on the bench, so 6.6's bench extras ran by hand (7 of 7, twice).
   - Options dimmed to 0.4 on answer frames read under 4.5 : 1. Intended de-emphasis, the same in every deck; a change is a shared-style decision.
+  - `audits/zoom.js` does not check canvas crops (text sliced at a zoomed part's edge) or re-flow overlaps (one zoomed box covering another). Round 03 checks 6.6 with scratch scans; a shared check would cover every deck. 6.5's zooms show the same neighbour fragments at the crop edge (`artifacts/03/zoom-ref/sheet-6-5-slides11-12.jpg`).
 - **Content outside this workshop:**
   - `unit6/reading-6-6.html` prints 0.1000 mol H₂O₂ and 0.05000 mol O₂ for 3.40 g; exactly 0.09997 and 0.04999. The volumes (1.22 L, 1.14 L) do not change. The deck follows the reading.
   - The blueprint's "Teacher deck of 21 slides (26 in Lesson 6.1, … 26 in Lesson 6.6)" keeps its list form (plan call 19). All six Unit 6 decks now have 26 slides; "Teacher deck of 26 slides" would be a wording change, for you to ask for.
