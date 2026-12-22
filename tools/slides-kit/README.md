@@ -1,9 +1,9 @@
 # Slides kit: parts, builds and audits for the projector decks
 
-Every projector deck of the site (today `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html`, `unit5/slides-5-2.html`, `unit5/slides-5-3.html`, `unit5/slides-5-4.html`, `unit5/slides-5-5.html`, `unit6/slides-6-1.html`, `unit6/slides-6-2.html`, `unit6/slides-6-3.html`, `unit6/slides-6-4.html` and `unit6/slides-6-5.html`) is one standalone HTML page assembled
+Every projector deck of the site (today `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html`, `unit5/slides-5-2.html`, `unit5/slides-5-3.html`, `unit5/slides-5-4.html`, `unit5/slides-5-5.html`, `unit6/slides-6-1.html`, `unit6/slides-6-2.html`, `unit6/slides-6-3.html`, `unit6/slides-6-4.html`, `unit6/slides-6-5.html` and `unit6/slides-6-6.html`) is one standalone HTML page assembled
 from the parts in `parts/` by `build.py`, and audited by `suite.py`. Never hand-edit a built deck: edit a part or a generator, then build.
 `registry.json` lists every built deck and holds all of its deck-specific settings. `docs/handoff-4-1-4-2.md` has the clicker map,
-how the decks run, the animation list and the known limitations; `docs/handoff-5-1.md` has the same for 5.1, `docs/handoff-5-2.md` for 5.2, `docs/handoff-5-3.md` for 5.3, `docs/handoff-5-4.md` for 5.4, `docs/handoff-5-5.md` for 5.5, `docs/handoff-6-1.md` for 6.1, `docs/handoff-6-2.md` for 6.2, `docs/handoff-6-3.md` for 6.3, `docs/handoff-6-4.md` for 6.4 and `docs/handoff-6-5.md` for 6.5.
+how the decks run, the animation list and the known limitations; `docs/handoff-5-1.md` has the same for 5.1, `docs/handoff-5-2.md` for 5.2, `docs/handoff-5-3.md` for 5.3, `docs/handoff-5-4.md` for 5.4, `docs/handoff-5-5.md` for 5.5, `docs/handoff-6-1.md` for 6.1, `docs/handoff-6-2.md` for 6.2, `docs/handoff-6-3.md` for 6.3, `docs/handoff-6-4.md` for 6.4, `docs/handoff-6-5.md` for 6.5 and `docs/handoff-6-6.md` for 6.6.
 
 No path in the kit is absolute. `build.py` and `suite.py` find the repo root two folders above themselves (`../..`); the audits get
 every path from the environment that `suite.py` sets. If the repo moves, nothing in the kit changes. No absolute path remains:
@@ -24,7 +24,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `parts/lessons/<U>-<L>/chem.js` | the lesson's chemistry audit (`meta()` of each placed animation, checked against the reading's data) |
 | `parts/lessons/<U>-<L>/zoomchecks.js` | optional: the teacher's explicit zoom checks for this deck (`module.exports=(rec,{has,cnt})=>[[name, ok], …]`), run by the zoom audit after its two generic checks |
 | `parts/lessons/<U>-<L>/scratch.html` | animation test bench: scratch slides of every stage (never in a repo deck) |
-| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4 and 6.5 have one; 4.1's `scratch.html` is hand-written) |
+| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 6.5 and 6.6 have one; 4.1's `scratch.html` is hand-written) |
 | `registry.json` | every built deck: file, head strings, periods, checks, markers, audit settings (fields below) |
 | `build.py` | assembles decks (repo, `--out`, `--scratch`) |
 | `suite.py` | runs a deck's audits and writes logs, JSON, screenshots and sheets outside the repo |
@@ -41,6 +41,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `docs/handoff-6-3.md` | the 6.3 handoff (deck facts, timers, animations and stages, the scenes and their scales, the oxidation-number tool and its chips, the e⁻ chips and the H⁺ label, the ladder, the badges, the sub and sup spacing rule, the Unit 6 color code uses, limitations, blueprint form) |
 | `docs/handoff-6-4.md` | the 6.4 handoff (deck facts, timers, animations and stages, the methane scene and its scale, the conversion map and its colors, the gallon scale and EPA's bar, the octane view, the wrong paths, safety badges, limitations, blueprint form) |
 | `docs/handoff-6-5.md` | the 6.5 handoff (deck facts, timers, animations and stages, the sandwich hook, the flasks and their balloon scale, the particle model and its sizes, the amount ÷ coefficient bars, the conversion map grown for limits, excess and liters, safety badges, limitations, blueprint form) |
+| `docs/handoff-6-6.md` | the 6.6 handoff (deck facts, timers, animations and stages, the pump hook, the Hofmann tubes, the volume boxes, the 3D electrolysis and its sizes, the map's liters paths and yield row, the yield lab and its runs, safety badges, limitations, blueprint form) |
 
 ## Build
 ```sh
@@ -56,6 +57,7 @@ python3 build.py 6 2                                   # 6.2 -> unit6/slides-6-2
 python3 build.py 6 3                                   # 6.3 -> unit6/slides-6-3.html
 python3 build.py 6 4                                   # 6.4 -> unit6/slides-6-4.html
 python3 build.py 6 5                                   # 6.5 -> unit6/slides-6-5.html
+python3 build.py 6 6                                   # 6.6 -> unit6/slides-6-6.html
 python3 build.py --all                                 # every registered deck
 python3 build.py 4 2 --out /path/outside/deck42.html   # the same deck, written elsewhere
 python3 build.py 4 2 --scratch --out /path/outside/scratch42.html   # the 4.2 animation bench (runs gen_scratch.py first)
@@ -90,6 +92,7 @@ Lesson 6.2 (built, `unit6/slides-6-2.html`): `01-head-62`, `02-runtime`, `02b-sh
 Lesson 6.3 (built, `unit6/slides-6-3.html`): `01-head-63`, `02-runtime`, `02b-shared`, `sims-63`, `slides-63`, and the CSS marker `css-63` (it has a `css.css`).
 Lesson 6.4 (built, `unit6/slides-6-4.html`): `01-head-64`, `02-runtime`, `02b-shared`, `sims-64`, `slides-64`, and the CSS marker `css-64` (it has a `css.css`).
 Lesson 6.5 (built, `unit6/slides-6-5.html`): `01-head-65`, `02-runtime`, `02b-shared`, `sims-65`, `slides-65`, and the CSS marker `css-65` (it has a `css.css`).
+Lesson 6.6 (built, `unit6/slides-6-6.html`): `01-head-66`, `02-runtime`, `02b-shared`, `sims-66`, `slides-66`, and the CSS marker `css-66` (it has a `css.css`).
 
 ## Test
 Needs Node with Playwright and Chromium (`require('playwright')`, `chromium.launch()`; in a Claude cloud session both are installed:
@@ -251,6 +254,9 @@ XCHECK='[{"lesson": "6.4", "blueprint": "../../unit6/blueprint.html", "section":
 XCHECK='[{"lesson": "6.5", "blueprint": "../../unit6/blueprint.html", "section": "l65", "next": "l66", "form": "unit6",
   "teks_rows": {"C.9(D)": ["6.5.1", "6.5.2"], "C.9(C)": ["6.5.3"]}, "objectives": ["6.5.1", "6.5.2", "6.5.3"]}]' \
   node audits/xcheck.js --dry          # the same for 6.5 (its two C.9(C) rows read together)
+XCHECK='[{"lesson": "6.6", "blueprint": "../../unit6/blueprint.html", "section": "l66", "next": "case", "form": "unit6",
+  "teks_rows": {"C.9(C)": ["6.6.1", "6.6.2", "6.6.3"]}, "objectives": ["6.6.1", "6.6.2", "6.6.3"]}]' \
+  node audits/xcheck.js --dry          # the same for 6.6 (next is the case-file section; its two C.9(C) rows read together)
 ```
 
 ## registry.json

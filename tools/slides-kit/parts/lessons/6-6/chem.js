@@ -173,8 +173,9 @@ const READ=fs.readFileSync(path.join(ROOT,'unit6/reading-6-6.html'),'utf8'),R62=
   const BADW=/…|\bSTP\b|22\.4(?!1)/;
   ok(`no "STP", no "22.4" alone and no ellipsis in the slides' text and feedback (${DT.length} slides) or the canvas texts and zoom units of every frame (${canvasT.length}); no charge mark on a canvas`,!DT.some(t=>BADW.test(t))&&!canvasT.some(x=>BADW.test(x.t)||/[⁺⁻]/.test(x.t)),
     {slides:DT.map((t,i)=>BADW.test(t)?'slide '+(i+1)+': '+t.match(BADW)[0]:null).filter(Boolean),canvas:canvasT.filter(x=>BADW.test(x.t))});
+  /* a line may write the pair as the reading's table columns do, "25 °C, 1 atm" (slide 10's answer line, review 01 F1, step 02) */
   const VMV=[];FR.forEach(x=>{const pic=x.hosts.filter(h=>h.shown).map(h=>h.joined+' '+h.texts.join(' ')).join(' ');
-    x.vm.forEach(v=>(v.line.match(/\b(24\.5|22\.71|22\.41)\b/g)||[]).forEach(n=>{const c=VMOF[n];VMV.push({at:x.sid+' f'+x.f,v:n,line:v.line,where:v.line.includes(c)?'line':v.card.includes(c)?'card':pic.includes(c)?'picture':null})}));
+    x.vm.forEach(v=>(v.line.match(/\b(24\.5|22\.71|22\.41)\b/g)||[]).forEach(n=>{const c=VMOF[n];VMV.push({at:x.sid+' f'+x.f,v:n,line:v.line,where:v.line.includes(c)||v.line.includes(c.replace(' and ',', '))?'line':v.card.includes(c)?'card':pic.includes(c)?'picture':null})}));
     x.hosts.filter(h=>h.shown).forEach(h=>{const T=h.joined+' '+h.texts.join(' ');(T.match(/\b(24\.5|22\.71|22\.41)\b/g)||[]).forEach(n=>VMV.push({at:x.sid+' f'+x.f+' '+h.id+' '+h.stage,v:n,line:'canvas',where:T.includes(VMOF[n])?'picture':null}))})});
   const FBV=await page.evaluate(()=>[...document.querySelectorAll('[data-fb]')].map(e=>({id:e.id,fb:e.dataset.fb.replace(/[\s ]+/g,' '),card:(e.closest('.card')||e).textContent.replace(/[\s ]+/g,' ')})));
   const FBM=[];FBV.forEach(f=>(f.fb.match(/\b(24\.5|22\.71|22\.41)\b/g)||[]).forEach(n=>FBM.push({id:f.id,v:n,ok:f.fb.includes(VMOF[n])||f.card.includes(VMOF[n])})));
@@ -227,7 +228,7 @@ const READ=fs.readFileSync(path.join(ROOT,'unit6/reading-6-6.html'),'utf8'),R62=
   PLAN.s08[0]=PLAN.s08[0].replace(/\((g|l)\)/g,'');PLAN.s15[1][0]=PLAN.s15[1][0].replace('that can form','possible');
   /* the answer lines cut for the 35-word budget of the answer frame (the question steps back there and all three options stay); the "Right."
      feedback line keeps the plan's full reason (the report's cuts) */
-  const ANSCUT={s07:'Compare volumes only under the same conditions.',s09:'Volume ratios are molecule ratios.',s10:'24.5 L/mol at 25 °C and 1 atm; 22.71 at 0 °C and 100 kPa.',
+  const ANSCUT={s07:'Compare volumes only under the same conditions.',s09:'Volume ratios are molecule ratios.',s10:'24.5 L/mol at 25 °C, 1 atm; 22.71 L/mol at 0 °C, 100 kPa.',
     s17:'A real yield cannot be above 100%.',s18:'Lost product makes the yield too small.'};
   const PN={'s04-q1':['Take 1 L of hydrogen and 1 L of oxygen at one temperature and pressure. What do they share?',['The same number of molecules','The same mass','Nothing: hydrogen has more molecules']],
     's04-q2':['Does one mole of a gas take up the same volume at any temperature?',['Yes, always the same volume','Yes, but only for oxygen','No, it depends on temperature and pressure']],
