@@ -233,6 +233,26 @@ the limiting reactant. The extra ____ is left over."); checkpoint 3's prompt in 
 Mg and gets 0.243 g of H₂. Explain the error."); slide 26's "experiment" → "lab". Slides 10 and 11's stems step back on their answer
 frames (deviation 6), and slide 12's method box shrinks to the chip "1. Moles · 2. Batches · 3. Compare" on the check frame.
 
+**Zoom crops and re-flow.** Brief 04, items 1 and 2, by 6.6's method (`docs/handoff-6-6.md`, "Zoom crops and re-flow", has it in
+full). Every animation's `units` is `fitCrops(apart(enclose(regrow(plan units, B, I), B)), B, host)` with `B = drawn(draw, p, I)`:
+- *The recording.* `drawn()` records every label at the context's `fillText` (its ink box: a formula's runs, a disc's symbol, a badge's
+  lines) and every other fill and stroke as a path box; `enclose()` grows a unit to hold each box whose centre lies inside it as planned.
+- *Attached labels.* The sandwiches hold "Sandwiches" (slide 2). Slide 10 draws a reactant's formula once, between its mass bar and its
+  batch bar: the mass bar's unit reaches past it, and once the batch bars show, the two bars are one unit, "the bars of H2"
+  (`zoomchecks.js` follows). "Batches" in a column left of the batch bars (slides 9 and 11) names both, so each bar's unit starts
+  right of it. Slide 18: the map's "× 24.5 L/mol" holds "25 °C and 1 atm"; the flasks' "at 25 °C and 1 atm" (frame 7) is a unit, "the
+  conditions". `regrow()` (6.5's own): a part `unit()` grew to 250 x 130 px grows, on the canvas, where nothing else is drawn (about its
+  centre, else slid, else into the room between its neighbours if that still fills 60% at 4x), so a bridge's factor grows between the
+  other factors, not into the badge.
+- *The crop.* `fitCrops()` and `pad` as 6.6; no crop slices a label or takes in a neighbour's. Rule C leftovers (a bridge's factor over
+  its arc, a station under its arc's head, slide 17's ring under "Mg at start", slide 7's batch chip between two discs) are listed in
+  `workshop/artifacts/04/crops/after-shapes.txt`.
+- *Re-flow* (`css.css`, `.zflow` only): a safety badge and a several-column check's option wrap inside their card; a check card is never
+  narrower than its options' row (`min-width: min-content`; a value with its unit is one word), so the zoom size keeps the row inside.
+- *The check.* `audits/zoom.js` checks neither, so two scratch scans are the check (`workshop/artifacts/04/crops/scan.js`): every zoom
+  state of every frame, light at 1600 x 900, 1024 x 768 and 1920 x 1080 (x 1.5), dark at 1600 x 900; brief 04's counts (0 sliced
+  labels, 0 overlaps, 0 past a border) are in `workshop/artifacts/04/crops/` and `reflow/`.
+
 **Known limitations** (review 01 and the judgment calls 1 to 25, all accepted; the 6.4, 6.3, 6.2, 6.1, 5.5, 5.1 and 4.1/4.2 limitations
 also apply):
 - Calls 1 and 2: the deck assumes Unit 5 and 6.4 and has 26 slides, the 6.1 to 6.4 shape, not the blueprint's old 21 (its numbers

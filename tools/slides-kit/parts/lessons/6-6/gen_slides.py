@@ -620,7 +620,7 @@ S.append(slide('s19','t-example w58','Gas volumes and yield: I do, we do, you do
         <li id="s19-i4" data-label="I do: answer">0.04082 mol {H2} → 0.04082 mol {H2O} × 18.02 g/mol = 0.736 g {H2O}.</li>
         <li id="s19-i5">{H2O} to {H2} is 2 : 2, so the moles stay the same.</li></ol></div>
       <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do: hydrogen peroxide, colder</p><ol class="isteps">
-        <li id="s19-w1" data-label="we do: question">3.40 g of {H2O2} again, now at 0 °C and 100 kPa (22.71 L/mol). What volume of {O2} forms?</li>
+        <li id="s19-w1" data-label="we do: question">3.40 g of {H2O2} at 0 °C and 100 kPa (22.71 L/mol). What volume of {O2} forms?</li>
         <li id="s19-w2">{PEREQ}</li>
         <li id="s19-w3" data-label="we do: answer">0.05000 mol {O2} × 22.71 L/mol = 1.14 L {O2}.</li>
         <li id="s19-w4">Slide 12, at 25 °C and 1 atm, gave 1.22 L. Colder gas, smaller volume.</li></ol></div>

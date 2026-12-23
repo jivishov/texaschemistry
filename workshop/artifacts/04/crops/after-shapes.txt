@@ -1,0 +1,73 @@
+Rule C, after the fix (light, 1600 x 900): neighbour shapes (outlines, bars, arcs, rings, discs) that a crop edge still cuts, per
+unit. Each unit has moved an edge off every shape it could without cutting its own labels or losing the size it needs to fill 60% at
+4x; these are the units that sit closer to a neighbour than any workable pad. The scan reads a shape as its path's box (an arc's box
+holds its control point, so a factor's crop over its arc counts the arc's box though only the top of the curve shows), and it cannot
+tell a unit's own shape from a neighbour's (a ring cut by under 1 px at its own crop's edge counts). Each count is shapes x states;
+"largest part inside" is the smaller side of the largest overlap (0 px: the shape only touches the crop's edge).
+s2 [part: the recipe line] frames 3,4,5: 4 shape(s) cut by the crop edge, largest part inside 0 px
+s7 [part: the batch chip] frames 2,3,4: 9 shape(s) cut by the crop edge, largest part inside 15 px
+s7 [part: the Mg rows] frames 0,1,2: 11 shape(s) cut by the crop edge, largest part inside 0 px
+s8 [part: the batch chip] frames 2,7: 2 shape(s) cut by the crop edge, largest part inside 0 px
+s8 [part: the Mg rows] frames 1,3,6: 12 shape(s) cut by the crop edge, largest part inside 0 px
+s8 [part: the MgCl₂ row] frames 7: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s9 [part: the batch bar of HCl] frames 4,5: 2 shape(s) cut by the crop edge, largest part inside 0 px
+s9 [part: the batch bar of Mg] frames 4,5: 2 shape(s) cut by the crop edge, largest part inside 0 px
+s9 [part: the check line] frames 5: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s9 [part: the table] frames 5: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s10 [part: the badge] frames 0,1,2,3: 4 shape(s) cut by the crop edge, largest part inside 0 px
+s10 [part: the bars of H2] frames 6: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s10 [part: the bars of O2] frames 3: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s10 [part: the equation] frames 0,1,2,3,5,6: 6 shape(s) cut by the crop edge, largest part inside 0 px
+s10 [part: the mass bar of H2] frames 5: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s10 [part: the table] frames 0,1,2,3,5,6: 6 shape(s) cut by the crop edge, largest part inside 0 px
+s11 [part: the batch bar of Mg] frames 3,7: 2 shape(s) cut by the crop edge, largest part inside 0 px
+s11 [part: the equation] frames 6,7: 2 shape(s) cut by the crop edge, largest part inside 0 px
+s11 [part: the table] frames 3: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s12 [part: the batch bar of CH4] frames 2,3: 2 shape(s) cut by the crop edge, largest part inside 0 px
+s13 [part: the batch bar of Mg] frames 0,1,2,3,4: 5 shape(s) cut by the crop edge, largest part inside 0 px
+s13 [part: the equation] frames 0,1,2,3,4: 5 shape(s) cut by the crop edge, largest part inside 0 px
+s15 [part: Grams of H2: ?] frames 3,4,5: 3 shape(s) cut by the crop edge, largest part inside 0 px
+s15 [part: Grams of H2: 0.121 g] frames 6,7: 2 shape(s) cut by the crop edge, largest part inside 0 px
+s15 [part: Moles of H2: ?] frames 3,4: 2 shape(s) cut by the crop edge, largest part inside 0 px
+s15 [part: Moles of H2: 0.06007 mol] frames 5,6,7: 3 shape(s) cut by the crop edge, largest part inside 0 px
+s15 [part: Moles of HCl: ?] frames 3: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s15 [part: Moles of HCl: 0.1201 mol] frames 4,5,6,7: 4 shape(s) cut by the crop edge, largest part inside 0 px
+s15 [part: the density] frames 3,4: 4 shape(s) cut by the crop edge, largest part inside 0 px
+s15 [part: the factor ÷ 36.46 g/mol] frames 4,5,6,7: 8 shape(s) cut by the crop edge, largest part inside 23 px
+s15 [part: the factor × 1/2] frames 5,6,7: 3 shape(s) cut by the crop edge, largest part inside 29 px
+s15 [part: the factor × 2.02 g/mol] frames 6,7: 4 shape(s) cut by the crop edge, largest part inside 23 px
+s15 [part: the factor 2.02 g H2 / 1 mol H2] frames 6: 1 shape(s) cut by the crop edge, largest part inside 69 px
+s15 [part: the setup line] frames 6: 1 shape(s) cut by the crop edge, largest part inside 69 px
+s16 [part: Grams of H2O: ?] frames 0,1,2: 3 shape(s) cut by the crop edge, largest part inside 0 px
+s16 [part: Grams of H2O: 11.3 g] frames 3: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s16 [part: Moles of H2O: ?] frames 0,1: 2 shape(s) cut by the crop edge, largest part inside 0 px
+s16 [part: Moles of H2O: 0.625 mol] frames 2,3: 2 shape(s) cut by the crop edge, largest part inside 0 px
+s16 [part: Moles of O2: ?] frames 0: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s16 [part: Moles of O2: 0.3125 mol] frames 1,2,3: 3 shape(s) cut by the crop edge, largest part inside 0 px
+s16 [part: the equation] frames 6: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s16 [part: the factor ÷ 32.00 g/mol] frames 1,2,3: 6 shape(s) cut by the crop edge, largest part inside 23 px
+s16 [part: the factor × 18.02 g/mol] frames 3: 2 shape(s) cut by the crop edge, largest part inside 23 px
+s16 [part: the factor × 2/1] frames 2,3: 2 shape(s) cut by the crop edge, largest part inside 29 px
+s16 [part: the setup line] frames 0,1,2: 12 shape(s) cut by the crop edge, largest part inside 0 px
+s17 [part: Moles of HCl (limiting): 0.1201 mol] frames 1,2,3,4,5: 5 shape(s) cut by the crop edge, largest part inside 0 px
+s17 [part: Moles of Mg that react: ?] frames 1,2: 4 shape(s) cut by the crop edge, largest part inside 4 px
+s17 [part: Moles of Mg that react: 0.0601 mol] frames 3,4,5: 6 shape(s) cut by the crop edge, largest part inside 4 px
+s17 [part: the density] frames 3,4,5: 3 shape(s) cut by the crop edge, largest part inside 11 px
+s17 [part: the equation] frames 8: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s17 [part: the factor × 1/2] frames 3,4,5: 3 shape(s) cut by the crop edge, largest part inside 33 px
+s17 [part: the factor 1 mol Mg / 2 mol HCl] frames 3,4,5: 3 shape(s) cut by the crop edge, largest part inside 58 px
+s17 [part: the setup line] frames 3,4,5: 3 shape(s) cut by the crop edge, largest part inside 58 px
+s18 [part: Liters of H2: 0.490 L] frames 4: 1 shape(s) cut by the crop edge, largest part inside 3 px
+s18 [part: Liters of H2: 0.980 L] frames 6: 1 shape(s) cut by the crop edge, largest part inside 2 px
+s18 [part: Liters of H2: 1.47 L] frames 3: 1 shape(s) cut by the crop edge, largest part inside 3 px
+s18 [part: the conditions] frames 3,4,6: 4 shape(s) cut by the crop edge, largest part inside 22 px
+s18 [part: the factor × 24.5 L/mol] frames 3,4,6: 4 shape(s) cut by the crop edge, largest part inside 33 px
+s18 [part: the given] frames 6: 1 shape(s) cut by the crop edge, largest part inside 9 px
+s18 [part: the map] frames 3,4: 2 shape(s) cut by the crop edge, largest part inside 0 px
+s18 [part: the setup line] frames 3,4,6: 6 shape(s) cut by the crop edge, largest part inside 0 px
+s19 [part: Moles of MgO: ?] frames 0,1: 4 shape(s) cut by the crop edge, largest part inside 2 px
+s19 [part: Moles of MgO: 0.0200 mol] frames 2: 2 shape(s) cut by the crop edge, largest part inside 2 px
+s19 [part: the factor × 2/2] frames 2: 1 shape(s) cut by the crop edge, largest part inside 26 px
+s19 [part: the factor × 40.30 g/mol] frames 2: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s19 [part: the factor 1 mol O2 / 32.00 g O2] frames 4: 1 shape(s) cut by the crop edge, largest part inside 0 px
+s19 [part: the given] frames 4: 1 shape(s) cut by the crop edge, largest part inside 0 px

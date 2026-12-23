@@ -166,3 +166,10 @@
    and the feedback at 36 px, as css-64's side-column rule intends, so the card and its reserved answer line fit the column */
 .sidecol.acc:not(.chkfull) .check .opts.col1 .opt{font-size:36px}
 .sidecol.acc:not(.chkfull) .check .af>p{font-size:36px}
+/* 6.5 (brief 04, as 6.6's brief 03): re-flow zoom. A safety badge and an option of a several-column check wrap inside their card
+   instead of running into its border */
+.zflow .sbadge{white-space:normal;max-width:100%;box-sizing:border-box;border-radius:22px;padding:2px 18px 6px 12px}
+.zflow .check .opts:not(.col1) .opt{white-space:normal}
+/* a check whose options in a row cannot wrap narrower than its card (a value with its unit is one word) holds them: the card is never
+   narrower than its options' row, so the re-flow zoom picks the size at which the row fits inside the card's border */
+.zflow .check{min-width:min-content}

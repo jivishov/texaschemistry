@@ -28,11 +28,12 @@ module.exports=(rec,{has,cnt})=>{
   const RULES=[[6,4,'s06-rule'],[7,5,'s07-rule'],[8,0,'s08-rule'],[9,0,'s09-rc'],[9,6,'s09-rule'],[10,4,'s10-rule'],[11,5,'s11-rule'],[12,0,'s12-rc'],[15,2,'s15-rule'],[17,0,'s17-rc'],[18,0,'s18-rc']];
   /* the particle model: each row on every frame that shows it, the tally (flask 4, slide 7), the batch chip once a batch has played */
   const ROWS=['the Mg rows','the HCl rows','the MgCl₂ row','the H₂ row'];
-  /* the flasks: the header and each flask with its labels (its Mg mass, its balloon); the status chips (slide 6 frame 2) and the volumes (slide 18 frame 7) */
+  /* the flasks: the header and each flask with its labels (its Mg mass, its balloon); the status chips (slide 6 frame 2) and the volumes with their conditions (slide 18 frame 7) */
   const FL=['the header','flask 1','flask 2','flask 3','flask 4'];
-  /* the bars: the table on every frame; each bar where it shows */
+  /* the bars: the table on every frame; each bar where it shows. Slide 10 draws each reactant's formula once, between its mass bar and
+     its batch bar: once the batch bars show, a reactant's two bars are one unit, "the bars of H2" (brief 04) */
   const BARS=[[9,rg(1,3),[]],[9,[4,5],['the batch bar of Mg','the batch bar of HCl']],[10,[0,1,2,5],['the mass bar of H2','the mass bar of O2']],
-    [10,[3,6],['the mass bar of H2','the mass bar of O2','the batch bar of H2','the batch bar of O2']],[11,[0,1,2,6],[]],[11,[3,7],['the batch bar of Mg','the batch bar of HCl']],
+    [10,[3,6],['the bars of H2','the bars of O2']],[11,[0,1,2,6],[]],[11,[3,7],['the batch bar of Mg','the batch bar of HCl']],
     [12,[1],[]],[12,[2,3],['the batch bar of CH4','the batch bar of O2']],[13,rg(0,4),['the batch bar of Mg','the batch bar of HCl']]];
   const NOBAR=[[9,rg(1,3),'the batch bar of Mg'],[11,[0,1,2,6],'the batch bar of Mg'],[12,[1],'the batch bar of CH4']];
   /* the map: the map, each station, each arrow with its factor, the setup line (each factor), the subtract row and the result */
@@ -73,11 +74,11 @@ module.exports=(rec,{has,cnt})=>{
     rg(5,9).every(f=>cnt(19,f,r=>r.kind==='row'&&r.id==='s19-yd'&&r.fill>=.6)===3&&kind(19,f,'bank'))&&rg(0,2).every(f=>kind(19,f,'card','s19-steps'))&&rg(1,2).every(f=>kind(19,f,'card','s19-i'))
     &&rg(3,4).every(f=>kind(19,f,'card','s19-w'))],
   [`the map: the map, each station, each arrow with its factor, the setup line with each factor, the subtract row and the result (${MAPS.map(m=>m[0]).join('; ')})`,MAPS.every(m=>m[1])],
-  ['the bars: the table on every frame that shows the bars, each bar where it shows (the mass bars of slide 10 throughout; the batch bars from their step), no batch bar before its step',
+  ['the bars: the table on every frame that shows the bars, each bar where it shows (the mass bars of slide 10 throughout, each with its batch bar as one pair from the step of the batch bars; the batch bars from their step), no batch bar before its step',
     BARS.every(([s,fs,L])=>all(s,fs,['the table',...L]))&&NOBAR.every(([s,fs,l])=>fs.every(f=>!part(s,f,l)))&&all(9,[5],['the check line'])
     &&[[9,rg(1,5)],[10,rg(0,3)],[11,rg(0,3)],[12,rg(1,3)]].every(([s,fs])=>all(s,fs,['the badge','the equation']))&&all(13,rg(0,4),['the equation'])],
-  ['the flasks: the header and each flask with its labels on every frame that shows them (slide 3 frames 0 to 6; slide 6 frames 0 to 2; slide 18 frames 1, 2 and 7); the status chips (slide 6 frame 2); the volumes (slide 18 frame 7)',
-    all(3,rg(0,6),FL)&&all(6,rg(0,2),FL)&&all(18,[1,2,7],FL,'s18-sim')&&part(6,2,'the status chips')&&!part(6,1,'the status chips')&&part(18,7,'the volumes')&&![1,2].some(f=>part(18,f,'the volumes'))&&rg(0,6).every(f=>kind(3,f,'card','s03-band'))],
+  ['the flasks: the header and each flask with its labels on every frame that shows them (slide 3 frames 0 to 6; slide 6 frames 0 to 2; slide 18 frames 1, 2 and 7); the status chips (slide 6 frame 2); the volumes and their conditions ("at 25 °C and 1 atm", brief 04) (slide 18 frame 7)',
+    all(3,rg(0,6),FL)&&all(6,rg(0,2),FL)&&all(18,[1,2,7],FL,'s18-sim')&&part(6,2,'the status chips')&&!part(6,1,'the status chips')&&part(18,7,'the volumes')&&part(18,7,'the conditions','s18-sim')&&![1,2].some(f=>part(18,f,'the volumes'))&&rg(0,6).every(f=>kind(3,f,'card','s03-band'))],
   ['the particle model: each particle row on every frame that shows it (slide 7 frames 0 to 4; slide 8 frames 1, 2, 3, 6 and 7), the tally (slide 7), the batch chip once a batch has played (slide 7 frames 2 to 4; slide 8 frames 2 and 7) and not before',
     all(7,rg(0,4),[...ROWS,'the tally'])&&all(8,[1,2,3,6,7],ROWS)&&all(7,rg(2,4),['the batch chip'])&&all(8,[2,7],['the batch chip'])&&!part(7,0,'the batch chip')&&!part(7,1,'the batch chip')
     &&[1,3,6].every(f=>!part(8,f,'the batch chip'))],

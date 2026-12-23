@@ -138,7 +138,7 @@ const READ=fs.readFileSync(path.join(ROOT,'unit6/reading-6-6.html'),'utf8'),R62=
     ['s17','Where could the extra 0.31 g come from?',(2.31-+P.ty.g3).toFixed(2)==='0.31'],
     ['s18','The dried solid weighs 1.62 g.',W.runs[2].act==='1.62'],['s18','1.62 g ÷ 2.002 g × 100% = 80.9%. About a fifth was lost.',agrees(W.runs[2].pct,'80.9')&&Math.abs(1-W.runs[2].pct/100-0.2)<0.02],
     ['s19','What mass of water must be split to make 1.00 L of hydrogen?',G.l2g==='1.00'],['s19','0.04082 mol H₂ → 0.04082 mol H₂O × 18.02 g/mol = 0.736 g H₂O.',agrees(W.l2g.n1,'0.04082')&&agrees(W.l2g.n2,'0.04082')&&agrees(W.l2g.g,'0.736')],
-    ['s19','H₂O to H₂ is 2 : 2, so the moles stay the same.',coefOf(WEQ,'H2O')===2&&coefOf(WEQ,'H2')===2],['s19','3.40 g of H₂O₂ again, now at 0 °C and 100 kPa (22.71 L/mol).',G.pero==='3.40'&&VMOF['22.71']===C0],
+    ['s19','H₂O to H₂ is 2 : 2, so the moles stay the same.',coefOf(WEQ,'H2O')===2&&coefOf(WEQ,'H2')===2],['s19','3.40 g of H₂O₂ at 0 °C and 100 kPa (22.71 L/mol).',G.pero==='3.40'&&VMOF['22.71']===C0],
     ['s19','0.05000 mol O₂ × 22.71 L/mol = 1.14 L O₂.',agrees(W.pero.n2,'0.0500')&&agrees(W.pero.L0,'1.14')],['s19','Slide 12, at 25 °C and 1 atm, gave 1.22 L. Colder gas, smaller volume.',agrees(W.pero.L25,'1.22')&&W.pero.L0<W.pero.L25],
     ['s19','13.5 mL O₂ × 2 mL H₂ / 1 mL O₂ = 27.0 mL H₂.',(13.5*cH(WEQ,'H2','O2')).toFixed(1)==='27.0'],['s19','0.500 mol × 24.5 L/mol = 12.3 L O₂.',s3(0.500*24.5)==='12.3'],
     ['s19','1.70 g ÷ 2.00 g × 100% = 85.0%. Below 100%: some product was lost.',(1.70/2.00*100).toFixed(1)==='85.0'],
@@ -295,7 +295,7 @@ const READ=fs.readFileSync(path.join(ROOT,'unit6/reading-6-6.html'),'utf8'),R62=
   ok('slide 19: the four steps, the I do (water for 1.00 L of hydrogen, 0.736 g) and the we do (3.40 g of H₂O₂ at 0 °C and 100 kPa, 1.14 L) as plan section 5 prints them',
     eq(T.s19steps.map(s=>s.replace(/^(\d)\.?\s*/,'$1. ')),['1. Change what you have into moles.','2. Use the coefficients for the mole ratio.','3. Change to the unit asked for.','4. For a gas, state the conditions.'])
     &&eq(T.s19i,['What mass of water must be split to make 1.00 L of hydrogen?','The gas is measured at 25 °C and 1 atm.','2H₂O → 2H₂ + O₂','0.04082 mol H₂ → 0.04082 mol H₂O × 18.02 g/mol = 0.736 g H₂O.','H₂O to H₂ is 2 : 2, so the moles stay the same.'])
-    &&eq(T.s19w,['3.40 g of H₂O₂ again, now at 0 °C and 100 kPa (22.71 L/mol). What volume of O₂ forms?','2H₂O₂ → 2H₂O + O₂','0.05000 mol O₂ × 22.71 L/mol = 1.14 L O₂.','Slide 12, at 25 °C and 1 atm, gave 1.22 L. Colder gas, smaller volume.']),[T.s19steps,T.s19i,T.s19w]);
+    &&eq(T.s19w,['3.40 g of H₂O₂ at 0 °C and 100 kPa (22.71 L/mol). What volume of O₂ forms?','2H₂O₂ → 2H₂O + O₂','0.05000 mol O₂ × 22.71 L/mol = 1.14 L O₂.','Slide 12, at 25 °C and 1 atm, gave 1.22 L. Colder gas, smaller volume.']),[T.s19steps,T.s19i,T.s19w]);
   ok('slide 19 you do: "Show each step. Cross out the units that cancel." with the bank (below, above, lost, wet); the three rows, their frames and the three answers as plan section 5 prints them; row 3\'s frame completed by its answer\'s own words from the bank',
     T.s19yq==='Show each step. Cross out the units that cancel.'&&eq(T.s19bank,['below','above','lost','wet'])
     &&eq(T.s19q,['1. The oxygen tube holds 13.5 mL. How much hydrogen is in the other tube, at the same temperature and pressure?','2. What volume does 0.500 mol O₂ take up at 25 °C and 1 atm (24.5 L/mol)?','3. Theoretical yield 2.00 g; a student collects 1.70 g. Find the percent yield. Too high or too low?'])
