@@ -4,7 +4,7 @@ Workshop on branch `claude/optimistic-hopper-yd68be`. Base `main` `85b952c`; `ma
 
 Status: **merged into `main` twice, each on the teacher's word.**
 - First merge, 2026-12-22 ("merge when done"): merge commit `736811c`, with the 6.6 Slides link on the Unit 6 page.
-- After the post-merge fidelity review ("Critically review your work for fidelity and refine where need."), fix rounds 03 (deck 6.6) and 04 (deck 6.5's zoom crops, which the teacher added: "Fix this and then merge it") ran on the branch. Second merge, 2026-12-23: merge commit MERGE2.
+- After the post-merge fidelity review ("Critically review your work for fidelity and refine where need."), fix rounds 03 (deck 6.6) and 04 (deck 6.5's zoom crops, which the teacher added: "Fix this and then merge it") ran on the branch. Second merge, 2026-12-23: merge commit `148464c`.
 
 No pull request (the teacher asked for the merges). Neither merge had a conflict.
 
@@ -145,5 +145,5 @@ None of these blocks this deck.
 
 1. **Merge prep** `99a897d` on the branch: the 6.6 Slides link switched on; `workshop/artifacts/` removed; `build.py --all` re-run, all thirteen md5s as above (6.6 `7c1a9eec…`).
 2. **Merge** `736811c`: the branch merged into `main` with `--no-ff` and pushed, on the teacher's word.
-3. **Second merge prep** PREP2 on the branch: `workshop/artifacts/` (03 and 04) removed; all thirteen decks rebuilt byte-identical (6.5 `c447f0ac…`, 6.6 `0b10674d…`).
-4. **Second merge** MERGE2: the branch merged into `main` (`ac18fb2`) with `--no-ff` and pushed, on the teacher's word ("Fix this and then merge it"). The decks rebuilt on the merged tree equal the branch's.
+3. **Second merge prep** `08ed371` on the branch: `workshop/artifacts/` (03 and 04) removed; all thirteen decks rebuilt byte-identical (6.5 `c447f0ac…`, 6.6 `0b10674d…`).
+4. **Second merge** `148464c`: the branch merged into `main` (`ac18fb2`) with `--no-ff` and pushed, on the teacher's word ("Fix this and then merge it"). The decks rebuilt on the merged tree equal the branch's.

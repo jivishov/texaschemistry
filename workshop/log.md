@@ -241,3 +241,4 @@
 2026-12-22 teacher: "Fix this and then merge it" (fix the neighbour fragments at deck 6.5's zoom edges too, overruling judgment call 1 of brief 03; then merge into main). Plan: round 04 for 6.5 after round 03 is accepted (03 checks that 6.5 stays byte-identical, so the two cannot run at once); merge after review 04.
 2026-12-23 orchestrator: review 03 accepted (one carried item: slide 19 frame 4 at 37 words; s19-w1 drops "again, now" in round 04). Brief 04: deck 6.5 zoom crops plus that item.
 2026-12-23 orchestrator: review 04 accepted (6.5 c447f0ac, 6.6 0b10674d; 6.5 frames at rest pixel-identical in both themes). main at ac18fb2 (mockups/ only). FINAL.md updated; second merge prep and merge.
+2026-12-23 orchestrator: merge prep 2 08ed371; merged into main at 148464c (--no-ff, pushed); thirteen decks rebuilt on the merged tree, byte-identical. Workshop done.
