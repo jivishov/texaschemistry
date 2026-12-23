@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 00 (setup done; lesson sheet and plan next)
+step: 01 (plan revision 2 committed f5d5abc; brief 01 committed f7a3e20; implementer running)
 waiting_for: nothing
 
 ## Handoff to a new orchestrator session
