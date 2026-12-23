@@ -497,8 +497,20 @@ Three declared changes to how a picture is made. None changes a model's data, it
     leads and battery of 8.2, and the probe, cable, meter and bench top of 8.2's conductivity bench. Unit 9: the buret,
     stand, clamp and flask of the titration (9.5). Unit 10: the foam cup, thermometer and metal block of 10.3.
   Nothing a model computes, shows as a number or accepts changes: levels, volumes, readings and positions are the
-  model's. While `U2.sc` draws, the finish's own light is off. Not done: 6.5 balloons, 7.2 barometer and gauge, 8.3
-  hand warmer, 8.5 well plate, 9.3 indicator tubes, 10.1 and 10.2 block diagrams, 11.2 and 11.3 radiation set-ups.
+  model's. While `U2.sc` draws, the finish's own light is off.
+  - *Third pass* (`patches.py`, `PASS3`, merged into `PATCHES`): the models the first two passes left schematic.
+    Unit 6: 6.5's four flasks, each with a balloon stretched over its neck (limp and hanging beside the neck until gas
+    fills it). Unit 7, 7.2: the can as an aluminum can cut through, its hot plate and its tub of water; the barometer's
+    dish of mercury and the light on its tube; the manometer's glass; the tire gauge's case, face and brass stem.
+    Unit 8: the hand warmer's sealed pouch and steel disc (8.3), the well plate and its sixteen wells (8.5), the two
+    vessels of the dilution particle view (8.6). Unit 9: the indicator tubes of 9.3 in a wooden rack. Unit 10: the two
+    metal blocks in a foam box and the house, sofa and outdoor unit of the air conditioner (10.1); the sample of the
+    heat bench, a beaker for water and ethanol and a block for the metals (10.2). Unit 11: the lead block with its
+    bored channel and source, the charged plates with their leads and the screen (11.2 fieldBend); the paper,
+    aluminum and lead shields and the counter (11.2 rayShield); the patient, the camera heads and the beam head (11.3).
+    One label moves: "insulated" in 10.1 sits 7 px higher, above the foam wall.
+  Not done: a hot plate or stand under 7.4's bath (it is a cold bath in most settings), the particle view of 8.5's
+  soap scum, and the tire of 7.4.
 - **1.1's safety scene as a rendered picture** (`patches.py`, `_lab`; `units/1/img/u11-lab.webp` and `.json`; scene
   `mockups/render/scenes/u11lab.py`). The model "Spot the safety equipment and the hazards" drew its laboratory as a
   flat sketch. The sketch gives way to a path-traced picture of the same room: safety shower, fire extinguisher,
