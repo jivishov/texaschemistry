@@ -271,7 +271,7 @@ const READ=fs.readFileSync(path.join(ROOT,'unit7/reading-7-1.html'),'utf8');
       c.querySelectorAll('sup').forEach(s=>s.replaceWith(s.textContent.replace(/\d/g,d=>sup[d])));return c.textContent.replace(/[\s\u00a0]+/g,' ').trim()};
     const all=(q,d)=>[...document.querySelectorAll(q)].map(e=>X(e,d)),one=(q,d)=>X(document.querySelector(q),d);
     const col=(q,prop)=>{const e=document.querySelector(q);return e?getComputedStyle(e)[prop]:null};
-    return {dq1:one('#s01 .dq p:not(.tag)'),dq3:one('#s03-dq p'),dq3px:parseFloat(getComputedStyle(document.querySelector('#s03-dq p')).fontSize),s03f:all('#s03-st .frames li'),dq24:one('#s24-B .dq p'),
+    return {dq1:one('#s01 .dq p:not(.tag)'),dq3:one('#s03-dq p'),dq3px:parseFloat(getComputedStyle(document.querySelector('#s03-dq p')).fontSize),s03f:all('#s03-st .frames li'),s03bank:all('#s03-st .bank>span'),dq24:one('#s24-B .dq p'),
       s02card:[one('#s02-an .tag'),one('#s02-an .anlt')],
       s13r:[1,2,3,4,5].map(i=>[one('#s13-r'+i+' .ro'),one('#s13-r'+i+' .rx')]),thread:one('#s13-th p'),s13f:all('#s13-w .frames li'),s13b:all('#s13-w .bank>span'),
       s14p:one('#s14-q .card>p:not(.bank)'),s14f:all('#s14-q .frames li'),s14bank:all('#s14-q .bank>span'),s14q:all('#s14-tbl tbody td:first-child'),s14a:all('#s14-tbl tbody td:last-child'),
@@ -294,8 +294,8 @@ const READ=fs.readFileSync(path.join(ROOT,'unit7/reading-7-1.html'),'utf8');
       ell:[...document.querySelectorAll('.slide')].filter(s=>{const c=s.cloneNode(true);c.querySelectorAll('.notes,script').forEach(x=>x.remove());return /…/.test(c.textContent)||[...s.querySelectorAll('[data-fb]')].some(e=>/…/.test(e.dataset.fb))}).map(s=>s.id)}});
   const fill=(fr,xs)=>xs.reduce((t,x)=>t.replace('____',x),fr);
   const DQ='Air molecules move at hundreds of meters per second. So why does a scent take minutes to cross a room?';
-  ok(`slides 1, 3 and 24: the driving question in two sentences, "${DQ}" (slide 3's at 56 px or more), and slide 3's 60 s starter "I think the scent takes minutes because ____."`,
-    T.dq1===DQ&&T.dq3===DQ&&T.dq24===DQ&&T.dq3px>=56&&eq(T.s03f,['I think the scent takes minutes because ____.'])&&sents(DQ).every(s=>words(s)<=14),{dq:[T.dq1,T.dq3,T.dq24],px:T.dq3px,f:T.s03f});
+  ok(`slides 1, 3 and 24: the driving question in two sentences, "${DQ}" (slide 3's at 56 px or more), and slide 3's 60 s starter "I think the scent takes minutes because ____." with its bank (bump into, path, still air, slow down; brief 01a F3)`,
+    T.dq1===DQ&&T.dq3===DQ&&T.dq24===DQ&&T.dq3px>=56&&eq(T.s03f,['I think the scent takes minutes because ____.'])&&eq(T.s03bank,['bump into','path','still air','slow down'])&&sents(DQ).every(s=>words(s)<=14),{dq:[T.dq1,T.dq3,T.dq24],px:T.dq3px,f:T.s03f,bank:T.s03bank});
   ok('slide 2: the card labeled "An everyday model", "Real pucks slow down and stop on their own.", on slide 2 only; no chemistry on the slide',eq(T.s02card,['An everyday model','Real pucks slow down and stop on their own.'])&&eq(T.model,['s02'])
     &&!/molecule|particle|gas|nitrogen|atom/i.test(DT[1]),{card:T.s02card,model:T.model});
   const RV=[['A gas fills its container','Postulate 1: continuous straight-line motion'],['A gas can be compressed','Postulate 2: tiny particles, far apart'],['A gas pushes on its walls','Postulate 3: collisions with the walls'],

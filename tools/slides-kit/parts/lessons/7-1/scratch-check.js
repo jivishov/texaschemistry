@@ -9,9 +9,11 @@
 // (the diffusion box's play 180 s): least gap 0 or more, no disc outside its box, the species' rms on screen 320 px/s or less in every
 // 1 s window, no label box meeting the box or a disc, the layout audit's overlap check every 5 s; the opening (3 px or less at 150 ms,
 // moving at 1100 ms and at 3 s); each change between live stages (the largest step of a frame 2 times the steady one or less); the
-// gas box's He : N2 rms ratio (2.65 within 5%, a 30 s average), its marks clear of every disc; the path counter (the ringed molecule's
+// gas box's He : N2 rms ratio (2.65 within 5%, a 30 s average), its marks 3 px clear of every disc and of the wall and 12 px inside the
+// panel on every paint (brief 01a F1); the path counter (the ringed molecule's
 // disc-disc collisions only); the scent in the right half (2 or fewer over the play's first 120 s; the counts at 5, 10, 20 and 40 s
-// with and without air); the real gas's touching counts after 20 s and the squeeze; Back to a rest twin restores its picture exactly.
+// with and without air); the real gas's touching counts after 20 s and the squeeze, and its chip's mean over each second (brief 01a
+// F2); Back to a rest twin restores its picture exactly.
 // With motion on in real time: every other stage change (tweens and the two plays, 2 to 3 s with eased ends) by the layout audit's
 // overlap check at five moments. Copied in part from parts/lessons/6-6/scratch-check.js and adapted.
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/7-1/scratch-check.js
@@ -137,7 +139,21 @@ const CAP=320;
       /* the animation's own facts */
       if(sim==='gasBox'&&st==='mix/play'){const W=rms.slice(2,32),he=W.reduce((s,w)=>s+(w.He||0),0)/W.length,n2=W.reduce((s,w)=>s+(w.N2||0),0)/W.length;extra.mixRatio=he/n2;
         ok(`gasBox mix/play: the He : N₂ rms ratio, averaged over 30 s (2 s to 32 s), ${(he/n2).toFixed(3)} (2.65 within 5%); He ${he.toFixed(1)} px/s, N₂ ${n2.toFixed(1)} px/s`,Math.abs(he/n2-2.65)<=.05*2.65)}
-      if(sim==='gasBox'&&(st==='hits'||st==='sum')){const mg=await cp.evaluate(id=>{const m=Deck.sims[id].meta();return m.cur&&m.cur.markGap},x.host);(extra.markGap=extra.markGap||{})[st]=mg}
+      /* the wall-hit marks over the whole run (brief 01a F1): the least clearance from a disc, from the wall and from the panel's border
+         over every paint; the marks seen (opacity over 0.5) every 0.5 s over the first 20 s */
+      if(sim==='gasBox'&&(st==='hits'||st==='sum')){const mn=f=>{const v=lv.map(e=>e[f]).filter(v=>v!=null);return v.length?Math.round(Math.min(...v)*10)/10:null};
+        const seen=[];for(let t=.5;t<=20+1e-9;t+=.5){const e=lv.find(e=>e.c-t0>=t-1e-9);if(e)seen.push(e.marksVisible)}
+        (extra.markGap=extra.markGap||{})[st]={disc:mn('markGap'),wall:mn('markWall'),panel:mn('markPanel'),paints:lv.filter(e=>e.marks>0).length,
+          seen:{mean:Math.round(seen.reduce((a,v)=>a+v,0)/seen.length*10)/10,min:Math.min(...seen),max:Math.max(...seen),n:seen.length,values:seen}}}
+      /* the real gas's chip (brief 01a F2): the mean over each whole second of the chain's time, so it changes only at a whole second;
+         in the chain's first second it is the count of the moment; each value near the mean of the paints' counts in the second before */
+      if(sim==='realGas'){const sec=e=>Math.floor(e.tf+1e-6);let changes=0,offSec=0,first=0,firstBad=0,far=0;
+        /* in the chain's first second the chip follows the count of the moment, so a change there is not counted */
+        for(let j=1;j<lv.length;j++){const a=lv[j-1],e=lv[j];if(a.tf<1-1e-6)continue;if(e.touchingShown!==a.touchingShown){changes++;if(sec(e)===sec(a))offSec++}}
+        if(n===0)lv.filter(e=>e.tf<1-1e-6).forEach(e=>{first++;if(e.touchingShown!==e.touching)firstBad++});
+        lv.filter(e=>e.tf>=1).forEach(e=>{const w=lv.filter(q=>sec(q)===sec(e)-1);if(w.length){const m=w.reduce((a,q)=>a+q.touching,0)/w.length;if(Math.abs(e.touchingShown-m)>1)far++}});
+        const shown=[];for(let t=.5;t<=20+1e-9;t+=.5){const e=lv.find(e=>e.c-t0>=t-1e-9);if(e)shown.push(e.touchingShown)}
+        (extra.counter=extra.counter||{})[st]={changes,offSec,first,firstBad,far,secs:Math.round(lv[lv.length-1].tf-lv[0].tf),shown}}
       if(sim==='path'&&st==='count'){const a=lv[0],b=lv[lv.length-1],pl=runs.find(r=>r.sim==='path'&&r.stage==='play');
         const dc=b.count-a.count,dk=b.colls-a.colls,dw=b.walls0-a.walls0;extra.path={count:b.count,colls:dk,walls:dw};
         ok(`path count: the counter rose ${dc} in ${secs} s with the ringed molecule's disc-disc collisions (${dk}); its ${dw} wall bounces in that time not counted; on play no counter is drawn`,
@@ -157,7 +173,12 @@ const CAP=320;
     RG.stick.avg>=8&&RG.stick.avg>=2*Math.max(RG.room.avg,RG.cold.avg),RG);
   const sq=runs.find(r=>r.sim==='realGas'&&r.stage==='squeeze');
   ok(`realGas squeeze never jams: the wall reaches a third of the box (${RG.squeeze.wallEnd} px, a third of 696 is 232), least gap ${sq.gap} px, no molecule past the wall (${sq.outside} px)`,Math.abs(RG.squeeze.wallEnd-232)<=.5&&sq.gap>=0&&sq.outside<=1e-6);
-  ok(`gasBox: no wall mark touches a disc (closest ${JSON.stringify(extra.markGap)} px at the end of hits and sum)`,Object.values(extra.markGap||{}).every(v=>v==null||v>0),extra.markGap);
+  const MG=extra.markGap||{};
+  ok(`gasBox: every wall mark 3 px or more from every disc's edge and from the wall, and 12 px or more inside the panel, over every paint of the 60 s runs (least: ${['hits','sum'].map(k=>k+' disc '+(MG[k]||{}).disc+', wall '+(MG[k]||{}).wall+', panel '+(MG[k]||{}).panel+' px').join('; ')}); marks seen (opacity over 0.5) every 0.5 s over 20 s: ${['hits','sum'].map(k=>k+' mean '+((MG[k]||{}).seen||{}).mean+', '+((MG[k]||{}).seen||{}).min+' to '+((MG[k]||{}).seen||{}).max).join('; ')}`,
+    ['hits','sum'].every(k=>MG[k]&&MG[k].paints>0&&MG[k].disc>=3&&MG[k].wall>=3&&MG[k].panel>=12),MG);
+  const CQ=extra.counter||{};
+  ok(`realGas: the chip's count is the mean over each second: it changes only at a whole second of the chain's time (${['room','squeeze','cold','stick'].map(k=>k+' '+(CQ[k]||{}).changes+' changes in '+(CQ[k]||{}).secs+' s').join(', ')}), shows the count of the moment in the chain's first second (${(CQ.room||{}).first} paints), and each value within 1 of the paints' mean in the second before`,
+    ['room','squeeze','cold','stick'].every(k=>CQ[k]&&CQ[k].offSec===0&&CQ[k].far===0&&CQ[k].changes<=CQ[k].secs+1)&&CQ.room.first>0&&CQ.room.firstBad===0,CQ);
   /* Back to a rest twin restores its picture exactly: the rest picture, the live stage 3 s, the rest twin again */
   for(const [sim,rest,live] of CHAINS){const x=first(sim,live[0]);
     const pic=()=>cp.evaluate(id=>document.getElementById(id).querySelector('canvas').toDataURL(),x.host);
@@ -209,7 +230,8 @@ const CAP=320;
   opens.forEach(o=>console.log(`  open ${o.sim} ${o.from} → ${o.to}: ${o.d150&&o.d150.toFixed(2)} px at 150 ms; ${o.m1100.toFixed(2)} / ${o.m3000.toFixed(2)} px a frame at 1.1 / 3 s`));
   changes.forEach(c=>console.log(`  change ${c.sim} ${c.from} → ${c.to}: peak ${c.peak.toFixed(2)} px, steady ${c.steady.toFixed(2)} px`));
   glides.forEach(g=>console.log(`  glide ${g.sim} ${g.from} → ${g.to}: ${g.ms} ms${g.ease?' eased '+JSON.stringify(g.ease):''}`));
-  console.log('  diffuse '+JSON.stringify(extra.diffuse));console.log('  realGas '+JSON.stringify(extra.real));console.log('  path '+JSON.stringify(extra.path)+' mix ratio '+(extra.mixRatio||0).toFixed(3)+' mark gaps '+JSON.stringify(extra.markGap));
+  console.log('  diffuse '+JSON.stringify(extra.diffuse));console.log('  realGas '+JSON.stringify(extra.real));console.log('  path '+JSON.stringify(extra.path)+' mix ratio '+(extra.mixRatio||0).toFixed(3)+' marks '+JSON.stringify(Object.fromEntries(Object.entries(extra.markGap||{}).map(([k,v])=>[k,Object.assign({},v,{seen:Object.assign({},v.seen,{values:v.seen.values.join(',')})})]))));
+  console.log('  counter '+JSON.stringify(Object.fromEntries(Object.entries(extra.counter||{}).map(([k,v])=>[k,Object.assign({},v,{shown:v.shown.join(',')})]))));
   Object.entries(slows).forEach(([k,v])=>console.log(`  slowdown ${k}: ${v}`));
   Object.entries(CT).forEach(([k,v])=>console.log(`  contrast ${k}: `+Object.entries(v).map(([a,b])=>a+' '+b.toFixed(2)).join('; ')));
   const n=res.filter(r=>!r.pass).length;console.log(`scratch-check 7.1: ${n?'FAIL ('+n+')':'PASS'} ${res.length} assertions`);await browser.close();process.exitCode=n?1:0;

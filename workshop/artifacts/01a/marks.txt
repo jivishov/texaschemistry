@@ -1,0 +1,14 @@
+# F1: the wall-hit marks (brief 01a F1). Each mark: a 6 px --an arc, round caps, chord 64 px (a disc is 60.06 px), opaque 0.6 s, then fading to 0 over 0.6 s.
+# Seen = opacity over 0.5 (the first 0.9 s of a mark's life); drawn = any opacity.
+# 1) The deck (md5 591199d5dbaa67ec418ba51f43b4cef6), motion on, the test clock paused between runs; each frame entered by PageDown after 3 s on the frame before; sampled every 0.5 s for 20 s:
+   s06f6 hits: marks seen (opacity over 0.5) every 0.5 s over 20 s: mean 10.0, range 3 to 14; values 3,7,8,10,10,11,13,10,10,13,8,8,13,13,8,11,8,11,12,8,8,10,12,10,10,12,10,9,8,8,11,13,14,11,9,8,10,9,9,14
+   s06f6: marks drawn (any opacity) mean 13.4, range 3 to 19; least at the samples: disc 8 px, wall 3.5 px, panel 12.4 px
+   s13f1 sum: marks seen (opacity over 0.5) every 0.5 s over 20 s: mean 9.6, range 1 to 16; values 1,6,8,12,10,10,8,11,16,15,9,11,5,8,13,9,10,11,7,7,11,9,6,13,10,7,12,8,6,10,7,7,13,8,10,12,12,12,9,13
+   s13f1: marks drawn (any opacity) mean 12.8, range 1 to 20; least at the samples: disc 9 px, wall 3.5 px, panel 17.4 px
+
+# 2) The bench (scratch-check.js, hits after 60 s of fill/play, sum from rest): the least clearance over every paint of 60 s (3750 paints), the stroke's half-width taken off;
+#    the marks seen every 0.5 s over the first 20 s.
+   PASS  gasBox: every wall mark 3 px or more from every disc's edge and from the wall, and 12 px or more inside the panel, over every paint of the 60 s runs (least: hits disc 7.5, wall 3.5, panel 12.4 px; sum disc 7.7, wall 3.5, panel 17.4 px); marks seen (opacity over 0.5) every 0.5 s over 20 s: hits mean 10.1, 7 to 14; sum mean 9.5, 1 to 16
+   marks {"hits":{"disc":7.5,"wall":3.5,"panel":12.4,"paints":3750,"seen":{"mean":10.1,"min":7,"max":14,"n":40,"values":"9,7,7,10,12,12,10,12,10,9,12,11,7,7,9,12,13,11,11,13,8,10,10,8,8,8,13,9,9,10,8,7,13,14,11,11,10,11,12,11"}},"sum":{"disc":7.7,"wall":3.5,"panel":17.4,"paints":3721,"seen":{"mean":9.5,"min":1,"max":16,"n":40,"values":"1,6,8,10,10,10,8,11,16,15,9,11,5,8,13,9,10,11,8,6,11,9,6,13,10,7,12,8,6,10,7,8,13,8,10,12,12,12,8,13"}}}
+
+# Before the fix (review 01): 3 px arcs, a 26 px chord, each fading out over 0.6 s; about 8 drawn at a time on hits.

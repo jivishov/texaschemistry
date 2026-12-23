@@ -1176,7 +1176,8 @@ D.util={clamp,lerp,f2,hash,rgba};
 /* ===== Animations for Lesson 7.1, The kinetic molecular theory (workshop/plan/7-1.md revision 2, section 4; brief 01 A1 and A2).
    Ten animations on one flat particle engine (pbox) and one kinetic theory module (kt). Each is a Deck.sim over Deck.canvasSim with
    named stages (45 in all): hockey 4, room 4, gasBox 12, syringes 3, spacing 2, speedChart 4, path 3, diffuse 4, realGas 5, rootChart 4.
-   Unit 7 color code (plan section 3): pressure --an (the wall-hit marks, a 3 px arc just outside the wall line, fading over 0.6 s);
+   Unit 7 color code (plan section 3): pressure --an (the wall-hit marks, a 6 px arc just outside the wall line with a 64 px chord,
+   opaque for 0.6 s and then fading over 0.6 s: review 01 finding 1, brief 01a F1);
    temperature the lesson token --temp (a thermometer's column and reading, a temperature chip); particle quantities --e (counts, speeds,
    the energy bars, the ringed molecule, its trail and its count); a box, syringe or cell outlined 4 px --ink; distances and times --ink;
    gas particles in the reading's species colors (SP), each disc with a 3 px --ink outline, the scent (ethanol) with a second, inner ring;
@@ -1418,12 +1419,18 @@ const RBM={
   fresh(c,s){const T=RBM.T0(s),B=pbox.make({W:RB.W,H:RB.H,seed:RB.seed,gap:.6,groups:mkGroups([{k:'N2',n:RB.n,r:RB.f*SP.N2.d/2}]),rms:RBM.rms(T)});B.T=T;return B},
   enter(B,s){B.prog={t:0,s,x0:B.xR,T0:B.T}},
   wallAt(p){const s=p.s;if(s==='squeeze')return p.x0+(RB.W/3-p.x0)*ease(Math.min(1,p.t/3));if(s==='cold')return p.x0+(RB.W-p.x0)*ease(Math.min(1,p.t/2));return p.x0},
-  tick(B,h){const p=B.prog,s=p.s,hm=h*B.rho;if(!(hm>0))return;
+  tick(B,h){const p=B.prog,s=p.s,hm=h*B.rho;if(hm>0){
     const x1=RBM.wallAt(Object.assign({},p,{t:p.t+hm}));B.wv=(x1-B.xR)/hm;
     const T=s==='cold'?p.T0+(T_COLD-p.T0)*ease(Math.min(1,p.t/2)):RBM.T0(s);B.T=T;
     pbox.step(B,hm,{attr:s==='stick'?RB.attr:null});B.xR=x1;B.wv=0;
-    pbox.thermo(B,hm,RBM.rms(T),s==='stick'?.3:s==='squeeze'?.1:.5)},
+    pbox.thermo(B,hm,RBM.rms(T),s==='stick'?.3:s==='squeeze'?.1:.5)}
+    RBM.tally(B,h)},
   touching:B=>B.P.filter((p,i)=>B.P.some((q,j)=>j!==i&&Math.sqrt((q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y))<1.15*(p.r+q.r))).length,
+  /* the chip's number (brief 01a F2): the mean of the touching count over each whole second of the chain's own time (the count after
+     every step of 1/120 s), rounded and shown from the end of that second until the end of the next; in the chain's first second, and on
+     a rest frame, the count of the moment */
+  tally(B,h){B.tsum=(B.tsum||0)+RBM.touching(B);B.tn=(B.tn||0)+1;if(B.tn>=Math.round(1/h)){B.shown=Math.round(B.tsum/B.tn);B.tsum=0;B.tn=0}},
+  shown:B=>B.shown==null?RBM.touching(B):B.shown,
   snap:s=>({room:[['room',6]],squeeze:[['room',6],['squeeze',5]],cold:[['room',6],['squeeze',5],['cold',6]],stick:[['room',6],['squeeze',5],['cold',6],['stick',20]]})[s]};
 /* hockey: px on the table; the puck glides at a constant speed (no friction), the twelve spread */
 const HBM={
@@ -1458,15 +1465,19 @@ function disc(g,x,y,r,k,st){const s=SP[k];g.circle(x,y,r,s.color,g.c('ink'),3);
 function stats(){let m=Infinity,n=0;return {reset(){m=Infinity;n=0},add(d){n++;if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null},get n(){return n}}}
 /* a box's walls: 4 px --ink just outside the inner rectangle the discs move in, the inside --card */
 function walls(g,b,xr){const w=xr==null?b.w:xr;g.rrect(b.x-2,b.y-2,w+4,b.h+4,6,g.c('card'),g.c('ink'),4)}
-/* a wall-hit mark: a 3 px --an arc 4 px or more outside the wall's outer edge, centred where the disc hit, fading over 0.6 s */
-const MARK={off:20,r:32,a:.42,span:14};   // the arc's top is 12 px out, its ends 9 px: 5 px clear of the 4 px wall
-function mark(g,b,side,at,alpha){const c=g.ctx,{off,r,a}=MARK;c.save();c.globalAlpha*=clamp(alpha,0,1);c.beginPath();
-  if(side==='T')c.arc(at,b.y+off,r,-Math.PI/2-a,-Math.PI/2+a);else if(side==='B')c.arc(at,b.y+b.h-off,r,Math.PI/2-a,Math.PI/2+a);
-  else if(side==='L')c.arc(b.x+off,at,r,Math.PI-a,Math.PI+a);else c.arc(b.x+b.w-off,at,r,-a,a);
-  c.lineWidth=3;c.lineCap='round';c.strokeStyle=g.c('an');c.stroke();c.restore()}
-/* the points of a mark's arc (9 samples), for the clearance check */
-function markPts(b,side,at){const {off,r,a}=MARK,c=side==='T'?[at,b.y+off,-Math.PI/2]:side==='B'?[at,b.y+b.h-off,Math.PI/2]:side==='L'?[b.x+off,at,Math.PI]:[b.x+b.w-off,at,0];
-  return [0,1,2,3,4,5,6,7,8].map(i=>{const t=c[2]-a+2*a*i/8;return [c[0]+r*Math.cos(t),c[1]+r*Math.sin(t)]})}
+/* a wall-hit mark (brief 01a F1): a 6 px --an arc with round caps outside the wall line, its chord 64 px (a disc is 60 px) centred where
+   the disc hit; opaque for 0.6 s, then fading to 0 over the next 0.6 s. Measured from the inner edge the discs move in: its ends 10.5 px
+   out (their caps 7.5 px out, 3.5 px clear of the 4 px wall), its middle 14.5 px out, its outer edge 17.5 px out. The box keeps that
+   17.5 px (span) clear on every side, so the marks stay 12 px or more inside the panel; slide 6's band leaves 17.9 px above and below
+   the box. The arc is drawn through 17 points, so the layout's records hold it tightly. */
+const MARK=(()=>{const half=32,end=10.5,top=14.5,sag=top-end,r=(half*half+sag*sag)/(2*sag);
+  return {half,end,top,r,a:Math.asin(half/r),off:r-top,lw:6,span:top+3,hold:.6,fade:.6}})();
+const markAlpha=age=>age<0||age>MARK.hold+MARK.fade?0:age<=MARK.hold?1:1-(age-MARK.hold)/MARK.fade;
+/* the points of a mark's arc (17 samples): its centre MARK.off inside the inner edge, the arc's middle MARK.top px out; half its chord h */
+function markPts(b,side,at,h){const {off,r}=MARK,a=Math.asin((h||MARK.half)/r),c=side==='T'?[at,b.y+off,-Math.PI/2]:side==='B'?[at,b.y+b.h-off,Math.PI/2]:side==='L'?[b.x+off,at,Math.PI]:[b.x+b.w-off,at,0];
+  const out=[];for(let i=0;i<=16;i++){const t=c[2]-a+2*a*i/16;out.push([c[0]+r*Math.cos(t),c[1]+r*Math.sin(t)])}return out}
+function mark(g,b,side,at,alpha,h){const c=g.ctx,P=markPts(b,side,at,h);c.save();c.globalAlpha*=clamp(alpha,0,1);c.beginPath();
+  P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.lineWidth=MARK.lw;c.lineCap='round';c.lineJoin='round';c.strokeStyle=g.c('an');c.stroke();c.restore();return P}
 /* a straight arrow */
 function arrow(g,x0,y0,x1,y1,col,lw){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=20;g.line(x0,y0,x1-Math.cos(a)*8,y1-Math.sin(a)*8,col,lw);
   const c=g.ctx;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));c.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill()}
@@ -1650,25 +1661,30 @@ D.sim('gasBox',function(host){
     walls(g,b);
     /* the fill's divider (fill/still), fading over 1 s as the gas spreads */
     if(L.grp==='fill'){const a=s==='fill/still'?1:B.divT!=null?1-clamp(B.divT/1,0,1):0;if(a>0)fade(g,a,()=>g.line(b.x+b.w/2,b.y+2,b.x+b.w/2,b.y+b.h-2,ink,4))}
-    /* the wall-hit marks (hits and sum): the last 0.6 s of hits, outside the wall line */
-    let nm=0,mg=null;if((s==='hits'||s==='sum')&&B.hits){const now=B.tf;B.hits.forEach(h=>{const age=now-h.t;if(age<0||age>.6)return;nm++;
-      const at=h.side==='T'||h.side==='B'?b.x+h.at*k:b.y+h.at*k;mark(g,b,h.side,at,1-age/.6);
-      /* the mark's clearance from every disc: its arc sampled at 9 points against each disc's edge (brief A3: no mark touches a disc) */
-      markPts(b,h.side,at).forEach(([x,y])=>B.P.forEach(q=>{const d=Math.hypot(x-(b.x+q.x*k),y-(b.y+q.y*k))-q.r*k-1.5;if(mg==null||d<mg)mg=d}))})}
+    /* the wall-hit marks (hits and sum): the hits of the last 1.2 s, outside the wall line (opaque 0.6 s, then fading) */
+    let nm=0,nv=0,mg=null,mw=null,mp=null;if((s==='hits'||s==='sum')&&B.hits){const now=B.tf,hw=MARK.lw/2,wo=[b.x-4,b.y-4,b.x+b.w+4,b.y+b.h+4];
+      B.hits.forEach(h=>{const al=markAlpha(now-h.t);if(!(al>0))return;nm++;if(al>.5)nv++;
+      const at=h.side==='T'||h.side==='B'?b.x+h.at*k:b.y+h.at*k,P=mark(g,b,h.side,at,al);
+      /* the mark's clearances (brief A3 and 01a F1), its stroke half-width taken off: from every disc's edge, from the wall's outer
+         edge (the 4 px wall as a square-cornered rectangle), and from the panel's border (the layout probe's border, 4 px in) */
+      P.forEach(([x,y])=>{B.P.forEach(q=>{const d=Math.hypot(x-(b.x+q.x*k),y-(b.y+q.y*k))-q.r*k-hw;if(mg==null||d<mg)mg=d});
+        const dx=Math.max(wo[0]-x,0,x-wo[2]),dy=Math.max(wo[1]-y,0,y-wo[3]),dw=Math.hypot(dx,dy)-hw;if(mw==null||dw<mw)mw=dw;
+        const dp=Math.min(x-4,y-4,R.w-4-x,R.h-4-y)-hw;if(mp==null||dp<mp)mp=dp})})}
     B.P.forEach(q=>disc(g,b.x+q.x*k,b.y+q.y*k,q.r*k,q.k,st));
-    E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,b.w,b.h]});
+    E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,b.w,b.h],marks:nm,marksVisible:nv,markGap:mg,markWall:mw,markPanel:mp,tf:B.tf});
     /* the legend, the hits label, the thermometer and the bars */
     const lb=[];L.leg.forEach(x=>{disc(g,x.x+x.d/2,x.y,x.d/2,x.k,st);lb.push(lab(g,x.t,x.x+x.d+14,x.y,{align:'left',color:ink}))});
-    if(L.hit&&s==='hits'){const x=L.hit.x,y=L.hit.y;g.line(x+30,y-30,x+30,y+30,ink,4);const c=g.ctx;c.beginPath();c.arc(x+30-MARK.off+2,y,MARK.r,-MARK.a,MARK.a);c.lineWidth=3;c.strokeStyle=g.c('an');c.stroke();
+    /* the legend's swatch: a short wall line (4 px --ink, its inner edge at x + 28) and the same arc as a right-wall mark, its chord 48 px */
+    if(L.hit&&s==='hits'){const x=L.hit.x,y=L.hit.y;g.line(x+30,y-30,x+30,y+30,ink,4);mark(g,{x:x+28-200,y:y-30,w:200,h:60},'R',y,1,24);
       lb.push(lab(g,L.hit.t,x+74,y,{align:'left',color:g.c('an')}))}
     let tb=null,bb=null;const T=B.T||GBM.T0(L.grp,s);
     if(L.thermo&&!L.thermo.hor)tb=thermo(g,L.thermo,T);if(L.thermo&&L.thermo.hor)tb=thermo(g,L.thermo,L.thermo.T);
     if(L.bars&&(s==='t300/bar'||s==='mix/bars'))bb=bars(g,L);
     const g2=GB_SPECIES(L.grp),rms={};g2.forEach(kk=>{rms[kk]=Math.round(pbox.rmsOf(B,kk)*k*(B.rho==null?1:B.rho)*10)/10});
     last={stage:s,grp:L.grp,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],box:[Math.round(b.x),Math.round(b.y),Math.round(b.w*10)/10,Math.round(b.h*10)/10],
-      T:Math.round(T*100)/100,rmsPx:rms,marks:nm,divider:L.grp==='fill'&&s==='fill/still',thermo:!!L.thermo,bars:bb?L.bars.rows.map(r=>({t:r.t,T:r.T,w:Math.round(r.T*L.bars.kx*100)/100})):null,
+      T:Math.round(T*100)/100,rmsPx:rms,marks:nm,marksVisible:nv,divider:L.grp==='fill'&&s==='fill/still',thermo:!!L.thermo,bars:bb?L.bars.rows.map(r=>({t:r.t,T:r.T,w:Math.round(r.T*L.bars.kx*100)/100})):null,
       chip:bb&&L.bars.chip||null,hitLabel:L.hit&&s==='hits'?L.hit.t:null,texts:said_.slice(),minShape:st.min,radii:[...new Set(B.P.map(q=>Math.round(q.r*k*100)/100))],
-      gap:Math.round(pbox.gaps(B).disc*k*100)/100,markGap:mg==null?null:Math.round(mg*10)/10,trail:false};
+      gap:Math.round(pbox.gaps(B).disc*k*100)/100,markGap:mg==null?null:Math.round(mg*10)/10,markWall:mw==null?null:Math.round(mw*10)/10,markPanel:mp==null?null:Math.round(mp*10)/10,trail:false};
     SAID=null}
   /* what a stage draws: the box (with its marks' margin), the legend, the thermometer, the bars (fixed, so no offscreen render) */
   function parts(s,R){const g=g0(),L=plan(g,s,R),b=L.box,mm=L.marks?MARK.span:0,P={box:rb(b.x-4-mm,b.y-4-mm,b.w+8+2*mm,b.h+8+2*mm)};
@@ -1767,14 +1783,15 @@ D.sim('diffuse',function(host){
 
 /* realGas: the reading's realBox with the deck's moving wall; nitrogen in a box 12 x 7.2 nm (696 x 417.6 px), 12 molecules at 3 times
    (63.3 px; 13.0% of the area, 39% squeezed to a third); chips beside the box: the temperature (--temp), the attraction switch (--ink on
-   --card2), "touching a neighbor: n of 12" (--e); a dashed --muted line between touching neighbours on stick */
+   --card2), "touching a neighbor: n of 12" (--e; n the mean over each second, brief 01a F2); a dashed --muted line between touching
+   neighbours on stick (the count of the moment) */
 const RBS=['room/still','room','squeeze','cold','stick'];
 const rbSent=()=>['A model, slowed about '+RB_SL.text+' times.','Molecules drawn '+RB.f+' times their real size.','The attraction is a simplified pull.','Colors are a code.'];
 const rbCap=()=>[rbSent().join(' ')];
 D.sim('realGas',function(host){
   const st=stats(),params={};RBS.forEach(s=>params[s]={k:1});let last={};const E=engine(host,RBM);captions(host,rbCap());
   const bw=RB.W*RB.k,bh=RB.H*RB.k,d=RB.f*SP.N2.d*RB.k;
-  const chipsOf=(s,B)=>{const T=Math.round(B.T||RBM.T0(s));return [{t:T+NB+'K',col:'temp'},{t:'attractions: '+(s==='stick'?'on':'off'),col:'ink',plain:true},{t:'touching a neighbor: '+RBM.touching(B)+' of '+RB.n,col:'e'}]};
+  const chipsOf=(s,B)=>{const T=Math.round(B.T||RBM.T0(s));return [{t:T+NB+'K',col:'temp'},{t:'attractions: '+(s==='stick'?'on':'off'),col:'ink',plain:true},{t:'touching a neighbor: '+RBM.shown(B)+' of '+RB.n,col:'e'}]};
   function plan(g,R){const cw=Math.max(chipW(g,'touching a neighbor: 12 of 12'),legW(g,'N2',d,'nitrogen')),W=bw+48+cw,x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-bh)/2);
     const ch=chipH(40),colH=3*ch+3*24+d,cy0=y0+(bh-colH)/2+ch/2,cx=x0+bw+48;
     return {box:{x:x0,y:y0,w:bw,h:bh},chips:[0,1,2].map(i=>({x:cx,y:cy0+i*(ch+24)})),leg:[{k:'N2',d,t:'nitrogen',x:cx,y:cy0+2*(ch+24)+ch/2+24+d/2}],cw,fits:W<=R.W+.5&&bh<=R.H+.5&&colH<=bh}}
@@ -1785,11 +1802,11 @@ D.sim('realGas',function(host){
     /* the attraction lines between touching neighbours */
     let pairs=0;if(s==='stick'){const P=B.P;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],c=P[j];if(Math.hypot(c.x-a.x,c.y-a.y)<1.15*(a.r+c.r)){pairs++;g.line(b.x+a.x*k,b.y+a.y*k,b.x+c.x*k,b.y+c.y*k,g.c('muted'),3,[8,7])}}}
     B.P.forEach(x=>disc(g,b.x+x.x*k,b.y+x.y*k,x.r*k,x.k,st));
-    E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,B.xR*k,b.h],touching:RBM.touching(B)});
+    E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,B.xR*k,b.h],touching:RBM.touching(B),touchingShown:RBM.shown(B),tf:B.tf});
     legendDraw(g,L.leg,st);
     const C=chipsOf(s,B);C.forEach((c,i)=>{const at=L.chips[i];if(c.plain)chip(g,c.t,at.x,at.y,ink,{align:'left',bg:g.c('card2'),edge:g.c('line'),ink});else if(c.col==='temp')chip(g,c.t,at.x,at.y,g.c('temp'),{align:'left',bg:g.c('card2')});else chip(g,c.t,at.x,at.y,g.c(c.col),{align:'left'})});
     last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],box:[Math.round(b.x),Math.round(b.y),bw,bh],wall:Math.round(B.xR*1000)/1000,T:Math.round((B.T||0)*10)/10,
-      touching:RBM.touching(B),pairs,chips:C.map(c=>c.t),texts:said_.slice(),minShape:st.min,gap:Math.round(pbox.gaps(B).disc*k*100)/100,rmsPx:{N2:Math.round(pbox.rmsOf(B,'N2')*k*(B.rho==null?1:B.rho)*10)/10}};SAID=null}
+      touching:RBM.touching(B),touchingShown:RBM.shown(B),pairs,chips:C.map(c=>c.t),texts:said_.slice(),minShape:st.min,gap:Math.round(pbox.gaps(B).disc*k*100)/100,rmsPx:{N2:Math.round(pbox.rmsOf(B,'N2')*k*(B.rho==null?1:B.rho)*10)/10}};SAID=null}
   function parts(R){const g=g0(),L=plan(g,R),b=L.box,ch=chipH(40);
     return {L,P:{box:rb(b.x-4,b.y-4,b.w+8,b.h+8),legend:rb(L.leg[0].x,L.leg[0].y-d/2,legW(g,'N2',d,'nitrogen'),d),chips:L.chips.map(c=>rb(c.x,c.y-ch/2,L.cw,ch))}}}
   return liveSim(host,{stages:RBS,params,live:s=>s!=='room/still',draw,dur:700,
@@ -2146,7 +2163,7 @@ D.sim('rootChart',function(host){
     </div>
     <p class="simcap lbl" id="s03-band-m0" data-cap="s03-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
     <div class="card dq reg" id="s03-dq" data-label="driving question"><p>Air molecules move at hundreds of meters per second. So why does a scent take minutes to cross a room?</p></div>
-    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think the scent takes minutes because <span class="gapk"><span class="gap"></span>.</span></li></ol><div class="timer"></div></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><div><ol class="frames"><li>I think the scent takes minutes because <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>bump into</span> <span>path</span> <span>still air</span> <span>slow down</span></p></div><div class="timer"></div></div>
   </div>
   <aside class="notes">The reading's opener: "A bottle of vanilla extract is opened at the front of a room. A few minutes later a student at the back smells it. Air molecules typically move at about 500 m/s. At that speed they could cross the 8 m room in about a sixtieth of a second. But the scent takes minutes." The blueprint's long driving question: "A bottle of vanilla extract is opened at the front of a classroom, and a student at the back smells it a few minutes later. If air molecules move at hundreds of meters per second, why does a scent take minutes to cross a room?" The flying disc is an air molecule (nitrogen's disc, the reading's 500 m/s is air's; plan call 22). Scent molecules are gas molecules too and move at hundreds of meters per second. Vanilla extract is a food flavoring; the deck runs no demonstration (the reading gives none). The starter is the deck's own; the reading's four starters belong to the exit ticket. Do not resolve the question here. Listen for "the scent molecules are slow" and "it diffuses at hundreds of meters per second" (Misconception 4 (the blueprint): "A scent crosses a room by diffusion, because its molecules move at hundreds of meters per second." Its correction: "Billions of collisions a second turn the path into a zig-zag. Diffusion alone would take about ten days to cross an 8 m room; air currents do the work.") The answer comes on slides 15 and 16.</aside>
   <script>Deck.frames('s03',[
@@ -2596,7 +2613,7 @@ D.sim('rootChart',function(host){
     <div class="pcover" id="s17-cv2" data-label="card">      <div class="card" id="s17-c2" data-label="77 K"><p class="tag">Condensation</p><p>Nitrogen condenses at 77&nbsp;K (−196&nbsp;°C) at 1&nbsp;atm.</p></div></div>
     <div class="pcover" id="s17-cv3" data-label="rule"><div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p class="big">The model works best at low pressure and high temperature.</p></div></div>
   </div>
-  <aside class="notes">The reading's §7.1.3: "No gas is exactly ideal. A real gas differs from the model in two ways. Its particles take up some space. They also attract each other. These are the intermolecular forces of Unit 4. In nitrogen they are dispersion forces." "In room air these differences barely matter. The molecules fill only about 0.06% of the space. They move too fast for weak attractions to hold them. Squeeze a gas hard, and the molecules fill a real share of the space. Then the second postulate fails. Cool it, and slow molecules pull on each other. Then the fourth postulate fails." "Cooled enough, a gas turns into a liquid. This is condensation. Nitrogen condenses at 77 K (−196 °C) at 1 atm. So the model works best at low pressure and high temperature. It works less well near condensation or at high pressure. For everyday air it works well. Lesson 7.5 measures how well." The blueprint's core interactive "a real gas squeezed and cooled": the reading's model has the temperature and the attraction switch; the moving wall of the squeeze is the deck's own drawing. The model's attraction is a simplified pull, a stand-in for Unit 4's dispersion forces (named only). The chip counts the molecules touching a neighbor. Safety (the blueprint's 1(C)): pressurized cylinders appear only as simulations; this box is a model. The check is u71-s7. u71-r11 is checkpoint 3. Predict now Q3 is answered on the rule frame.</aside>
+  <aside class="notes">The reading's §7.1.3: "No gas is exactly ideal. A real gas differs from the model in two ways. Its particles take up some space. They also attract each other. These are the intermolecular forces of Unit 4. In nitrogen they are dispersion forces." "In room air these differences barely matter. The molecules fill only about 0.06% of the space. They move too fast for weak attractions to hold them. Squeeze a gas hard, and the molecules fill a real share of the space. Then the second postulate fails. Cool it, and slow molecules pull on each other. Then the fourth postulate fails." "Cooled enough, a gas turns into a liquid. This is condensation. Nitrogen condenses at 77 K (−196 °C) at 1 atm. So the model works best at low pressure and high temperature. It works less well near condensation or at high pressure. For everyday air it works well. Lesson 7.5 measures how well." The blueprint's core interactive "a real gas squeezed and cooled": the reading's model has the temperature and the attraction switch; the moving wall of the squeeze is the deck's own drawing. The model's attraction is a simplified pull, a stand-in for Unit 4's dispersion forces (named only). The chip counts the molecules touching a neighbor. The chip shows the count averaged over each second. Safety (the blueprint's 1(C)): pressurized cylinders appear only as simulations; this box is a model. The check is u71-s7. u71-r11 is checkpoint 3. Predict now Q3 is answered on the rule frame.</aside>
   <script>Deck.frames('s17',[
     {show:["s17-p0", "s17-sim", "s17-row"],stage:"s17-sim:room/still",focus:"s17-sim",t:0.25,note:"A model: twelve nitrogen molecules at 300 K, at rest for now."},
     {show:"s17-p1",hide:"s17-p0",stage:"s17-sim:room",t:0.5,note:"Room conditions: the molecules are fast and spread out. The model works well."},
@@ -2760,7 +2777,7 @@ D.sim('rootChart',function(host){
     <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
     <div class="rt-main">
       <div class="acc">
-        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What does heating change, the size or the speed?</p></div>
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What does heating change in the particles?</p></div>
         <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
         <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
         <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Heated particles keep their <span class="gapk"><span class="gap"></span>.</span></li><li>On average they move <span class="gapk"><span class="gap"></span>.</span></li><li>Their average <span class="gap"></span> rises with the kelvin temperature.</li></ol><p class="bank"><b>Word bank:</b> <span>size</span> <span>faster</span> <span>kinetic energy</span> <span>slower</span> <span>bigger</span></p></div>

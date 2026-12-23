@@ -233,7 +233,7 @@ S.append(slide('s03','t-launch','A scent at the front of the room','Launch','Rea
     </div>
     {mcaps('s03-sim', [0], 's03-band')}</div>
     <div class="card dq reg" id="s03-dq" data-label="driving question"><p>{DQ}</p></div>
-    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think the scent takes minutes because {GAP}.</li></ol><div class="timer"></div></div>''',
+    <div class="qrow" id="s03-st" data-label="write 60 s"><div><ol class="frames"><li>I think the scent takes minutes because {GAP}.</li></ol>{bank(["bump into","path","still air","slow down"])}</div><div class="timer"></div></div>''',
  'The reading\'s opener: "A bottle of vanilla extract is opened at the front of a room. A few minutes later a student at the back smells it. Air molecules typically move at about 500 m/s. At that speed they could cross the 8 m room in about a sixtieth of a second. But the scent takes minutes." The blueprint\'s long driving question: ' + DQLONG + ' '
  'The flying disc is an air molecule (nitrogen\'s disc, the reading\'s 500 m/s is air\'s; plan call 22). Scent molecules are gas molecules too and move at hundreds of meters per second. Vanilla extract is a food flavoring; the deck runs no demonstration (the reading gives none). '
  'The starter is the deck\'s own; the reading\'s four starters belong to the exit ticket. Do not resolve the question here. Listen for "the scent molecules are slow" and "it diffuses at hundreds of meters per second" (' + mis(4) + ') The answer comes on slides 15 and 16.',
@@ -582,7 +582,7 @@ S.append(slide('s17','t-concept wide','Real gases','Real gases','Reading §7.1.3
  'The reading\'s §7.1.3: "No gas is exactly ideal. A real gas differs from the model in two ways. Its particles take up some space. They also attract each other. These are the intermolecular forces of Unit 4. In nitrogen they are dispersion forces." '
  '"In room air these differences barely matter. The molecules fill only about 0.06% of the space. They move too fast for weak attractions to hold them. Squeeze a gas hard, and the molecules fill a real share of the space. Then the second postulate fails. Cool it, and slow molecules pull on each other. Then the fourth postulate fails." '
  '"Cooled enough, a gas turns into a liquid. This is condensation. Nitrogen condenses at 77 K (−196 °C) at 1 atm. So the model works best at low pressure and high temperature. It works less well near condensation or at high pressure. For everyday air it works well. Lesson 7.5 measures how well." '
- 'The blueprint\'s core interactive "a real gas squeezed and cooled": the reading\'s model has the temperature and the attraction switch; the moving wall of the squeeze is the deck\'s own drawing. The model\'s attraction is a simplified pull, a stand-in for Unit 4\'s dispersion forces (named only). The chip counts the molecules touching a neighbor. '
+ 'The blueprint\'s core interactive "a real gas squeezed and cooled": the reading\'s model has the temperature and the attraction switch; the moving wall of the squeeze is the deck\'s own drawing. The model\'s attraction is a simplified pull, a stand-in for Unit 4\'s dispersion forces (named only). The chip counts the molecules touching a neighbor. The chip shows the count averaged over each second. '
  'Safety (the blueprint\'s 1(C)): pressurized cylinders appear only as simulations; this box is a model. The check is u71-s7. u71-r11 is checkpoint 3. Predict now Q3 is answered on the rule frame.',
  [dict(show=['s17-sim','s17-row','s17-p0'],stage='s17-sim:room/still',focus='s17-sim',note='A model: twelve nitrogen molecules at 300 K, at rest for now.'),
   dict(hide='s17-p0',show='s17-p1',stage='s17-sim:room',note='Room conditions: the molecules are fast and spread out. The model works well.'),
@@ -723,7 +723,7 @@ S.append(checkpoint('s21','Checkpoint 1','Objective 7.1.1',
   '"gas particles touch, just spread out more" (' + mis(1) + ')'))
 S.append(checkpoint('s22','Checkpoint 2','Objective 7.1.2',
   'A student says heating a gas makes its particles bigger. Explain the error.',
-  'Read the question. What does heating change, the size or the speed?',
+  'Read the question. What does heating change in the particles?',
   [f'Heated particles keep their {GAP}.',f'On average they move {GAP}.',f'Their average {GAP} rises with the kelvin temperature.'],
   ['size','faster','kinetic energy','slower','bigger'],
   ['the size stays the same?','faster on average?','average kinetic energy ∝ kelvin temperature?'],
