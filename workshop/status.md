@@ -1,10 +1,10 @@
 turn: orchestrator
-step: 00 (setup done; lesson sheet and plan next)
+step: 00 (lesson sheet and plan revision 1 done; fidelity review next)
 waiting_for: nothing
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-23, session 01QHCxikQvMBjipwgHvkiecV, step 00 setup:** workshop unit 1, lesson 1.1 (in-session, lean; base `main` 1b1b50e; branch `claude/workshop-unit1-1-1`, ASSIGNMENT judgment call 1). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ` (its replies are the teacher's word; a short message to it at every gate). ASSIGNMENT.md written; the 6.6 workshop's briefs, reports, reviews and plan removed (history at 1b1b50e); the thirteen registered decks rebuild byte-identical with `build.py --out`. The rejected deck `unit1/slides-1-1.html` (md5 a23bf02bf6ebb2e3951f01b75a00d7d9, 958,277 bytes) is never opened; the build step moves it to `unit1/old-slides/`. The unit6 cross-check reader finds every item of the Unit 1 blueprint's section `l11` (dry run). Next: `lessons/1-1.md`, `plan/1-1.md` revision 1, its fidelity review (revision 2), brief 01, the build.
+**Current, 2026-12-23, session 01QHCxikQvMBjipwgHvkiecV, step 00 setup:** workshop unit 1, lesson 1.1 (in-session, lean; base `main` 1b1b50e; branch `claude/workshop-unit1-1-1`, ASSIGNMENT judgment call 1). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ` (its replies are the teacher's word; a short message to it at every gate). ASSIGNMENT.md written; the 6.6 workshop's briefs, reports, reviews and plan removed (history at 1b1b50e); the thirteen registered decks rebuild byte-identical with `build.py --out`. The rejected deck `unit1/slides-1-1.html` (md5 a23bf02bf6ebb2e3951f01b75a00d7d9, 958,277 bytes) is never opened; the build step moves it to `unit1/old-slides/`. The unit6 cross-check reader finds every item of the Unit 1 blueprint's section `l11` (dry run). `lessons/1-1.md` and `plan/1-1.md` revision 1 written (26 slides, eight animations, eleven checks, the Unit 1 color code in plan section 3). Next: the fidelity review (revision 2), brief 01, the build.
 
 ### Reference md5s (must stay)
 
