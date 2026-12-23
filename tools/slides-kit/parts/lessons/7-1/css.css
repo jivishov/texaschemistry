@@ -1,0 +1,42 @@
+/* ===== Lesson 7.1 deck only (inserted into the shared head at build time); rules copied from parts/lessons/6-6/css.css (css-66) where
+   marked, the rest new for 7.1 ===== */
+/* lesson tokens (plan section 3): the temperature --temp (a kelvin or Celsius value when it is the subject, the thermometer's column);
+   the pale neutral water tint --water (the syringe's water and its particles, named in words, never a quantity color) */
+:root{--temp:#b05500;--water:#dbe7ec}
+:root[data-theme="dark"]{--temp:#ff9a52;--water:#27414a}
+/* css-66: the dark theme's particles violet */
+:root[data-theme="dark"]{--e:#cc99ff}
+/* wide concept slides (css-66, css-64): a band under the picture (.ptrow) with the frame's caption rows (44 px) and the model caption
+   (34 px) under them. b<C><M>: C caption-row lines and M model-caption lines (b10 is css-66's e1, b20 its d1) */
+.t-concept.wide .ptrow.b10{height:62px}.t-concept.wide .ptrow.b20{height:124px}.t-concept.wide .ptrow.b11{height:106px}
+.t-concept.wide .ptrow.b12{height:150px}.t-concept.wide .ptrow.b21{height:168px}.t-concept.wide .ptrow.b22{height:210px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack{height:auto;justify-items:center}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.ptrow .caprow.c40{font-size:40px}
+.ptrow sup{top:-.35em}
+.ptrow>.simcap.blk:not(.on){display:none}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+/* the model caption outside the canvas, 34 px (css-66) */
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
+.sidecol .simcap{text-align:left}
+.sidecol .check .opts.col1 .opt{white-space:normal;font-size:36px;line-height:1.15}.sidecol .check .q{font-size:40px}
+/* a big card over a wide slide's picture area (css-66) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+/* slide 3 (t-launch): the room above its caption band (css-66) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+/* slide 19 (t-example): the chart 58%, the column 42%; on the you do the chart 36% and the table's column 64% (css-66, new) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.t-example.w58.yd>.body{grid-template-columns:minmax(0,36fr) minmax(0,64fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 13 (t-summary tfill): the box with its legend and caption in the left column (900 px: the 792 px box with its marks and a
+   three-line caption), the review table, the thread and the write step in a 540 px column right */
+#s13>.body,.t-summary.tfill>.body.s13g{display:grid;grid-template-columns:minmax(0,1fr) 540px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}.pcol>.simcap{flex:none}

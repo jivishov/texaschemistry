@@ -1,6 +1,7 @@
 turn: orchestrator
-step: 01 animations and deck (brief 01 issued; the implementer runs in-session)
+step: 01 animations and deck (brief 01 issued; the implementer runs in-session; bench in progress)
 waiting_for: the implementer's report 01, then review 01, commit and push with the sheets, and the gate message to the managing session
+resume: the implementer's scratch is /tmp/claude-0/s/939345026845/scratchpad/impl01 (progress.md); a copy of its sources and bench tools is in workshop/artifacts/01/wip/impl01-src-bench.tgz (removed at acceptance)
 
 ## Handoff to a new orchestrator session
 
