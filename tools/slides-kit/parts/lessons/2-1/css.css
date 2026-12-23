@@ -1,0 +1,53 @@
+/* ===== Lesson 2.1 deck only (inserted into the shared head at build time); rules copied from parts/lessons/6-6/css.css (css-66), itself
+   from 6.5, 6.4 and 6.3, and from parts/lessons/4-2 (the check row in a wide slide's band); only what the slides need ===== */
+/* lesson tokens (plan section 3): Thomson's sphere a pale tint of --cat (--pos-tint), the gold foil (--gold, the reading's #9c7400), the
+   tube's glowing screen and the detector's flashes (--glow, a yellow-green distinct from --accent and --ok), the hydrogen lamp's glow
+   (--h-glow, pink-purple). The sphere keeps a light tint in both themes, so the fixed inks inside it (6.3's rule) keep 3 : 1 */
+:root{--pos-tint:#fbe1d9;--gold:#9c7400;--glow:#6f8f00;--h-glow:#f3c6ec}
+:root[data-theme="dark"]{--pos-tint:#f2c2b3;--gold:#e6c65c;--glow:#d4f542;--h-glow:#8a4a86}
+:root[data-theme="dark"]{--e:#cc99ff}
+/* wide concept slides (css-66): a band under the picture (.ptrow) with the frame's caption lines; d1 two 44 px lines. A one-row check
+   stands in its own band under the picture (4.2's check row, the stem in one paragraph), and slide 16's rule card B in its band with the
+   orbit caption; both take their content's height, and the picture takes the rest */
+.t-concept.wide .ptrow.d1{height:124px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack{height:auto;justify-items:center}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.t-concept.wide .ptrow.ck,.t-concept.wide .ptrow.rb{height:auto;display:block;padding:10px 0 0}
+.ptrow.ck>.checkrow{padding:10px 24px 8px;border:2px solid var(--line);border-radius:22px;background:var(--card)}
+.ptrow.ck .checkrow .q{font-size:40px;text-align:center;margin:0}
+.ptrow.ck .checkrow .q .tag{font-size:34px;margin-right:10px}
+.ptrow.ck .checkrow .opts{margin-top:30px}
+.ptrow.ck .checkrow .ans,.ptrow.ck .checkrow .fb{font-size:36px;text-align:center}
+.ptrow.rb>.card.rule{padding:10px 30px 8px}
+.ptrow.rb .card.rule>p:not(.tag):not(.simcap){font-size:44px;line-height:1.15;margin:0}
+.ptrow.rb .card.rule>.tag{margin:0}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+/* the model caption outside the canvas, 34 px (css-66) */
+.simcap{font-size:34px;color:var(--muted);text-align:left;line-height:1.2;margin:4px 0 0;font-weight:500}
+/* a card, a prediction with no picture or a check covers the picture area, one at a time (css-61; 6.6's known limitation) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.sbadge):not(.big){font-size:52px;line-height:1.2}
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option (css-61) */
+.check .opts:not(.col1){margin-top:28px}
+/* slide 2 (t-hook): the band's lines at 44 px, the band tighter, so the sealed box keeps 480 px */
+.t-hook .band{padding:6px 30px;min-height:0}
+.t-hook .band .line{font-size:44px;line-height:1.15}
+/* slide 3 (t-launch): the field above its caption band */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:10px 30px;align-items:center;min-height:0}
+.t-launch .band .line{font-size:48px}
+/* slide 20 (t-example): the picture 58%, the column 42% (css-61) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 14 (t-summary): the three models across the top, one line under each, the thread line under all three */
+.t-summary.s14g>.body{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:14px;align-content:stretch}
+.s14g .s14l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.s14g .s14l>p{font-size:40px;line-height:1.15;text-align:center;margin:0}
+.s14g>.body>.line{font-size:52px}
