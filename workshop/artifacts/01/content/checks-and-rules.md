@@ -1,0 +1,85 @@
+- slide 4 `s04-q1` (pick): "“The water is cloudy because bacteria are growing.” Is this an observation?" · layout: one row of 2 (opts), frame 0
+  - A: "Yes, it is an observation."
+  - B: "No, the bacteria part is an inference."
+- slide 4 `s04-q2` (pick): "A test turns out as the hypothesis predicted. What does that show?" · layout: stacked, one per line (opts col1), frame 1
+  - A: "The hypothesis is supported, not proven."
+  - B: "The hypothesis is proven true."
+  - C: "The hypothesis is now a law."
+- slide 4 `s04-q3` (pick): "Ethanol is in hand sanitizer. Do you need goggles to pour it?" · layout: stacked, one per line (opts col1), frame 2
+  - A: "No, it is used on skin every day."
+  - B: "No, a dust mask is enough."
+  - C: "Yes, it can seriously irritate the eyes."
+- slide 6 `s06-rule` (Rule): "What you see or measure is an observation. It says what is there, not why." "A possible reason is an inference. It can be wrong, so it needs a test."
+- slide 6 `s06-check`: "“A white film covers the gravel.” Is this an observation or an inference?" · layout: one row of 2 (opts), frame 7
+  - A: "An inference" · feedback: "It says what is seen and explains nothing. An inference would be a cause, such as “bacteria made the film”."
+  - B (right): "An observation" · feedback: "Correct. It reports what is seen, with no explanation."
+  - answer: "B. It reports what is seen, with no explanation."
+- slide 7 `s07-rule` (Rule): "Data in words, like a color or a smell, are qualitative." "Numbers, like a count of 3 yellow leaves, are quantitative." "A measured number with no unit is not a measurement."
+- slide 7 `s07-check`: "Which entry in the class log is quantitative data?" · layout: stacked, one per line (opts col1), frame 6
+  - A: "The water smells slightly sour." · feedback: "A smell described in words is qualitative data. Quantitative data have a number and a unit."
+  - B: "The water is cloudier than on Day 1." · feedback: "This compares in words, with no number or unit, so it is qualitative. A light probe reading would make it quantitative."
+  - C (right): "Water temperature: 26.5 °C" · feedback: "Correct. Quantitative data are numbers with units, here from a thermometer."
+  - answer: "C. Quantitative data are numbers with units, here from a thermometer."
+- slide 8 `s08-rule` (Rule): "A testable question names something to change or measure." "“Bad” has no measurement, so no test can answer it."
+- slide 8 `s08-check`: "Which question can an investigation answer?" · layout: stacked, one per line (opts col1), frame 3
+  - A (right): "Does more fish food reduce the light passing through the water?" · feedback: "Correct. It names a change and a measurement."
+  - B: "Is the tank pretty?" · feedback: "“Pretty” is an opinion. No measurement can settle it."
+  - C: "What is the best kind of fish?" · feedback: "This asks for an opinion, and it is too broad to test. A testable question names one change and one measurement."
+  - answer: "A. It names a change and a measurement."
+- slide 9 `s09-rule` (Rule): "Ask two questions. Is anything compared? Is anything changed on purpose?" "Only an experiment can show a cause."
+- slide 9 `s09-check`: "A team samples a pond, a creek and a lake on one day. It compares how clear each is. Which kind of investigation is it?" · layout: one row of 3 (opts), frame 5
+  - A: "Descriptive" · feedback: "It compares three places, so it is comparative."
+  - B (right): "Comparative" · feedback: "Correct. It compares places that already differ, and nothing is changed."
+  - C: "Experimental" · feedback: "No variable is changed on purpose, so it is not experimental."
+  - answer: "B. It compares places that already differ, and nothing is changed."
+- slide 10 `s10-iv` (Independent variable): "The independent variable is the one you change on purpose."
+- slide 10 `s10-dv` (Dependent variable): "The dependent variable is the one you measure."
+- slide 10 `s10-check`: "In the jar test, which is a controlled variable?" · layout: stacked, one per line (opts col1), frame 6
+  - A (right): "The temperature of the jars" · feedback: "Correct. It is kept the same so that only the food differs."
+  - B: "The pinches of food" · feedback: "That is the independent variable, the one changed on purpose."
+  - C: "The light probe reading" · feedback: "That is the dependent variable, the one measured."
+  - answer: "A. It is kept the same so that only the food differs."
+- slide 11 `s11-rule` (Rule): "Jar 4 now gets more food and more sun." "Change one thing at a time." "If two things change, you cannot tell which caused the result."
+- slide 11 `s11-check`: "Why does the sunny windowsill weaken the jar test?" · layout: stacked, one per line (opts col1), frame 4
+  - A: "The windowsill jar becomes the control." · feedback: "The control gets no food. The problem is that light and warmth now differ too."
+  - B: "It does not; the probe still works." · feedback: "The probe measures well, but the jars now differ in two ways. The test can no longer show which one caused a change."
+  - C (right): "Light and warmth now differ too, so the food may not explain it." · feedback: "Correct. Every variable except the food must stay the same in all jars."
+  - answer: "C. Every variable except the food must stay the same in all jars."
+- slide 12 `s12-rule1` (Rule): "A hypothesis is a possible reason that can be tested." "It is often an if-then sentence."
+- slide 12 `s12-rule2` (Rule): "The results support the hypothesis. They do not prove it." "Another reason might also fit." "If the light had not changed, the hypothesis would be wrong."
+- slide 12 `s12-check`: "Which statement about a hypothesis is right?" · layout: stacked, one per line (opts col1), frame 8
+  - A: "Once supported, it becomes a law." · feedback: "A supported hypothesis is still a hypothesis. A law describes a pattern; it is not a promoted hypothesis."
+  - B (right): "A test can support it or show it wrong, but never prove it." · feedback: "Correct. A later test could always find a case it does not explain."
+  - C: "It does not need to be testable." · feedback: "It must be testable, or no evidence could support it or rule it out."
+  - answer: "B. A later test could always find a case it does not explain."
+- slide 15 `s15-rule1` (Rule): "A scientific law describes a pattern. It says what happens, not why." "The law of conservation of mass is one." "In a reaction, the products have the same total mass as the reactants."
+- slide 15 `s15-rule2` (Rule): "A scientific theory explains why patterns happen. It is well tested." "A reaction moves atoms around. It does not make or destroy them."
+- slide 15 `s15-rule3` (Rule): "A theory never becomes a law. They do different jobs." "In science, a theory is not a guess."
+- slide 15 `s15-check`: "What does a scientific theory do that a law does not?" · layout: stacked, one per line (opts col1), frame 5
+  - A: "It is a guess." · feedback: "A scientific theory is well tested and backed by many lines of evidence."
+  - B: "It always gives an equation." · feedback: "Laws are often equations. A theory is an explanation."
+  - C (right): "It explains why a pattern happens." · feedback: "Correct. A law states what happens; a theory explains why."
+  - answer: "C. A law states what happens; a theory explains why."
+- slide 16 `s16-check`: "Ethanol splashes into a student’s eye. What is the first step?" · layout: stacked, one per line (opts col1), frame 10
+  - A (right): "Rinse the eye at the eyewash station for 15 minutes and tell the teacher." · feedback: "Correct. The Texas Safety Standards call for 15 minutes of rinsing. The teacher needs to know at once."
+  - B: "Rub the eye and wait." · feedback: "Rubbing can make it worse. Rinse at the eyewash station right away."
+  - C: "Wipe it with a paper towel." · feedback: "A towel does not remove the chemical. Rinse with water at the eyewash station."
+  - answer: "A. The Texas Safety Standards call for 15 minutes of rinsing. The teacher needs to know at once."
+- slide 17 `s17-rule` (Rule): "Section 2 gives the hazards." "It lists the signal word, the hazard statements and the pictograms."
+- slide 17 `s17-check`: "You need to know if a chemical is flammable and what its pictograms are. Which SDS section do you check first?" · layout: stacked, one per line (opts col1), frame 5
+  - A: "Section 9, Physical and chemical properties" · feedback: "Section 9 gives data such as the flash point. The hazard summary and pictograms are in section 2."
+  - B (right): "Section 2, Hazard(s) identification" · feedback: "Correct. Section 2 gives the signal word, the hazard statements and the pictograms."
+  - C: "Section 16, Other information" · feedback: "Section 16 gives the date the sheet was prepared or revised. The hazards are in section 2."
+  - answer: "B. Section 2 gives the signal word, the hazard statements and the pictograms."
+- slide 18 `s18-rule` (Rule): "A hazard pictogram is a black symbol in a white, red-bordered diamond." "US labels use eight of them. A ninth shows harm to water life."
+- slide 18 `s18-check`: "Ethanol’s SDS shows the flame pictogram. Which practice follows?" · layout: stacked, one per line (opts col1), frame 5
+  - A: "Store it in an open beaker." · feedback: "Keep the container tightly closed, because the vapor can catch fire."
+  - B: "Heat it on a hot plate to use it faster." · feedback: "A hot surface is an ignition source. The SDS says to keep ethanol away from heat."
+  - C (right): "Keep it away from flames, hot plates and sparks." · feedback: "Correct. The flame means flammable. Its precaution: keep it away from heat, sparks and flames."
+  - answer: "C. The flame means flammable. Its precaution: keep it away from heat, sparks and flames."
+- slide 24 `s24-p1` (none): "" · layout: one row of 1 (opts), frame 0
+  - B: "No, the bacteria part is an inference"
+- slide 24 `s24-p2` (none): "" · layout: one row of 1 (opts), frame 1
+  - A: "Supported, not proven"
+- slide 24 `s24-p3` (none): "" · layout: one row of 1 (opts), frame 2
+  - C: "Yes, it can seriously irritate the eyes"

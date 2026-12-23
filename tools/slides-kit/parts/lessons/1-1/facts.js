@@ -1,7 +1,7 @@
 // Lesson 1.1: the facts both checks assert (scratch-check.js on the bench, chem.js on the deck), read here independently of sims-11
 // from the reading itself (unit1/reading-1-1.html): DAYS (the class tank's two days), the class log table (Day 1, 3, 5), the jar test's
-// table and its text (500 mL, 0, 1, 2 or 4 pinches, two days), SORTS (aqua, qq, kind, jar), SPOTS, SDS, GHSN, MEANS, ITEMS, LESSON.ag
-// and GLOSS, each evaluated from the page's own source in a sandbox; the plan's own numbers (the hook's phone) and lines (the SDS cuts
+// table and its text (500 mL, 0, 1, 2 or 4 pinches, two days), SORTS (aqua, qq, kind, jar), SPOTS, SDS, GHSN, MEANS, ITEMS, LESSON.ag,
+// the safety rules (its box "Rules from the Texas Safety Standards") and GLOSS, each evaluated from the page's own source in a sandbox; the plan's own numbers (the hook's phone) and lines (the SDS cuts
 // of plan section 4 and calls 4 and 18) written here once, each with its source. Copied in pattern from parts/lessons/6-6/facts.js
 // (the panel-margin probe, the contrast rule), adapted; lessons never import each other.
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -143,7 +143,14 @@ add('plan','warm',m=>{const f=F_(m);return [`plan warm: thermometers ${f.temps.j
   f.gear===(st==='gear')&&m.goggles===(st==='gear')&&eq(f.pict,['Flame','Exclamation mark'])&&m.pictSize===200&&f.signal==='Signal word: Danger'&&cap(m,CAPS.lab),f]}));
 add('plan','tank',m=>{const f=F_(m),d=AQ.day5;return [`plan tank: the aquarium's day5 ("${d.day}", ${d.temp}, ${d.light}%, the film, the caption)`,
   f.day===d.day&&f.temp===d.temp&&f.readout===d.light+'%'&&f.film===true&&cap(m,CAPS.aq),f]});
+/* the safety rules: the reading's box "Rules from the Texas Safety Standards" (its six numbered lines), and slide 16's two cuts (plan section 5) */
+const RULES=(()=>{const m=/<aside class="key"><p class="label">Rules from the Texas Safety Standards<\/p>([\s\S]*?)<\/aside>/.exec(READ);if(!m)throw new Error('reading: the safety rules');
+  return [...m[1].matchAll(/<p><b>(\d)\.<\/b>([\s\S]*?)<\/p>/g)].map(x=>({n:+x[1],t:strip(x[2])}))})();
+want('the safety rules',RULES.length===6&&RULES.map(r=>r.n).join()==='1,2,3,4,5,6');
+const RULECUT={'Wear splash goggles until all chemicals are put away and the glassware is clean.':{n:1,why:'"splash-proof safety goggles" shortened to "splash goggles" (plan section 5; the full rule in the notes)'},
+  'Report a spill at once. Rinse a splash off skin or eyes with water for 15 minutes.':{n:5,why:'drops "the" and "plenty of" (plan section 5; the full rule in the notes)'}};
+const ruleOk=(n,t)=>{const r=RULES[n-1];if(!r)return false;if(r.t===t)return true;const c=RULECUT[t];return !!c&&c.n===n};
 const STAGES=S;
 if(STAGES.length!==36)throw new Error('facts: '+STAGES.length+' stages');
 module.exports={READ,DAYS,LOG,JART,SORTS,SPOTS,SDS,SDSNAMES,GHSN,MEANS,GHSORDER,GLOSS,ITEMS,ITEM,LESSON,AQ,PHONE,JCHIPS,jarChipsOk,KINDT,WARMT,SDSLINES,SDSCUT,sdsLineOk,CAPS,
-  contrast,lum,PANEL11,peak,eq,strip,STAGES};
+  contrast,lum,PANEL11,peak,eq,strip,STAGES,RULES,RULECUT,ruleOk};

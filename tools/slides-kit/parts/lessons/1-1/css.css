@@ -31,3 +31,184 @@
 .leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
 .leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
 .leftcol>.stack>.sim{min-height:0}
+/* ===== the deck's slides (brief 01, B2 to B13): rules copied from parts/lessons/6-6/css.css (css-66) and adapted, ids of 1.1 ===== */
+/* the Unit 1 roles in text and on sprites (plan section 3): observation --accent, inference --e, the independent variable --iv, the
+   dependent variable --dv; the lesson tints on the icons */
+.r-obs{color:var(--accent)}.r-inf{color:var(--e)}.r-iv{color:var(--iv)}.r-dv{color:var(--dv)}
+.f-iv{fill:var(--iv)}.k-iv{stroke:var(--iv)}.f-dv{fill:var(--dv)}.k-dv{stroke:var(--dv)}.f-water{fill:var(--water)}
+.f-atomA{fill:var(--atomA)}.f-atomB{fill:var(--atomB)}
+/* the legend (slide 5): a round swatch in each role's color */
+.legend .lg{min-width:34px;width:34px;height:34px;padding:0;border-radius:50%}
+.lg-obs{background:var(--accent)}.lg-inf{background:var(--e)}.lg-iv{background:var(--iv)}.lg-dv{background:var(--dv)}
+/* a big card over a wide slide's picture area: a prediction before any picture (slides 9 and 15), css-61 */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1;background:var(--slide)}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+/* the side column (640 px; 540 and 500 by class): one card at a time, filling the column, its text centered; a prediction and a rule
+   card at 46 px, a plain card at 44 px, a check at 36 px (css-66's side-column check) */
+.sidecol>.card{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:18px 28px}
+.sidecol>.card>p{margin:0 0 .35em}.sidecol>.card>p:last-child{margin-bottom:0}
+.sidecol>.card>.tag{margin-bottom:.3em}
+.sidecol>.card:not(.check):not(.rule):not(.prompt)>p:not(.tag){font-size:44px;line-height:1.2}
+.sidecol>.card .big{font-size:46px;line-height:1.2}
+.sidecol .check .q{font-size:42px;line-height:1.15}
+.sidecol .check .opts.col1{gap:8px}.sidecol .check .opts.col1 .opt{white-space:normal;font-size:40px;line-height:1.15}
+.sidecol .check .af>p{font-size:38px;line-height:1.15}
+.sidecol>.card.check{padding:14px 22px}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option (css-61) */
+.check .opts:not(.col1){margin-top:28px}
+/* a check that stands alone in the band under the picture (slides 6 and 9): the stem and the options at 40 px, the options in a row */
+.ptrow.ckb .check{padding:12px 28px;justify-content:center}.ptrow.ckb .check .q{font-size:40px;line-height:1.15}
+.ptrow.ckb .check .opts:not(.col1) .opt{font-size:40px}.ptrow.ckb .check .af>p{font-size:38px}
+.ptrow.ckb .check .opts:not(.col1){margin-top:24px}
+/* the side column spans the body on slide 15's answer frame (the picture hidden), with the reading's table */
+.t-concept.wide>.body>.sidecol.chkfull{left:0;width:auto}
+.sidecol.chkfull>.card.check{flex:0 0 auto}
+.sidecol.chkfull .check .q{font-size:44px}.sidecol.chkfull .check .opts.col1 .opt{font-size:40px}.sidecol.chkfull .check .af>p{font-size:40px}
+.tcover{position:absolute;top:0;left:0;bottom:0;right:656px;display:flex;flex-direction:column;justify-content:center;z-index:1;background:var(--slide)}
+.tcover.blk:not(.on){display:none}
+.tbl.lt td,.tbl.lt th{font-size:36px;line-height:1.15;padding:8px 14px}.tbl.lt td:first-child{font-weight:700}
+/* a rule card of a role (slide 10): its border in the role's color */
+.card.rule.r-ivc{border-color:var(--iv)}.card.rule.r-dvc{border-color:var(--dv)}
+.r-ivc>.tag{color:var(--iv)}.r-dvc>.tag{color:var(--dv)}
+/* Predict now (slide 4, pick mode): the picked option filled solid --accent with --slide text, its letter badge inverted; the others
+   drop to 0.4; no ✓ or ✗; the layout does not move (css-61) */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+.pn .pnq{display:flex;flex-direction:column;gap:20px;min-height:0}.pn .pnq>.stack{flex:1 1 auto;min-height:0;height:auto}
+.pn .check .q{font-size:58px;line-height:1.15}.pn .check .opt{font-size:48px}.pn .check .opts.col1{gap:14px}.pn .check .tag{font-size:40px}
+/* slide 2 (t-hook): the two cards of what you saw and what you think, one at a time in the band (css-66's .anl) */
+.anl{display:flex;align-items:baseline;gap:18px;margin:0}.anl .tag{margin:0;flex:none}.anl .anlt{font-size:48px;line-height:1.15;margin:0}
+/* slide 3 (t-launch): the caption band's lines, one group at a time; the driving question fills the room at 56 px; the write row */
+.lband{display:flex;flex-direction:column;justify-content:center}.lband>.stack{height:auto}.lband .ll>.line{margin:0;font-size:48px;line-height:1.15}
+#s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}
+#s03-dq.on{display:flex}#s03-dq>p{font-size:60px;line-height:1.15}
+#s03 .timer{font-size:64px;padding:6px 18px 10px}#s03 .qrow .frames li{font-size:48px}
+/* slide 5: eight word cards in two frames of four (two columns, two rows), 120 px icons; the targets shrink to their numbers */
+.t-words .wcard{grid-template-columns:120px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:120px;height:120px}
+.t-words .wcard .t{font-size:42px}.t-words .wcard .es{font-size:36px;font-weight:400}.t-words .wcard .m{font-size:38px}
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr))}
+#s05-ican{align-self:stretch;display:flex;flex-direction:column;justify-content:center}#s05 .ican li{font-size:44px}
+.ican li.adone>span{display:none}
+#s05-leg.blk:not(.on){display:none}
+/* slide 6: the bins, one entry at a time; the pending entry over the bins, each entry's room kept in its bin */
+.bins .pend{display:grid;margin:0 0 12px}.bins .pend>*{grid-area:1/1}.bins .pend .ent{font-size:40px;font-weight:700;line-height:1.15;border:3px dashed var(--line);border-radius:16px;padding:8px 14px}
+.bins .bcols{flex:1 1 auto;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.bins .bin{border:3px solid var(--line);border-radius:16px;padding:6px 12px;display:flex;flex-direction:column;gap:4px}
+.bins .bin.b-obs{border-color:var(--accent)}.bins .bin.b-inf{border-color:var(--e)}
+.bins .binh{font-size:36px;font-weight:700;margin:0}.b-obs .binh{color:var(--accent)}.b-inf .binh{color:var(--e)}
+.bins .bin .ent{font-size:38px;line-height:1.1;margin:0}
+#s06-bins{justify-content:flex-start}
+/* slide 7: the class log left (58%), the column right; the table at 36 px */
+#s07>.body{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:28px}
+#s07-log{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.tbl.log th{font-size:34px;line-height:1.1;padding:6px 10px}.tbl.log td{font-size:36px;line-height:1.15;padding:6px 10px}
+#s07-log .simcap{font-size:34px;color:var(--muted);margin:0}
+#s07-side>.card.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+#s07-side>.card:not(.check):not(.rule):not(.prompt)>p:not(.tag){font-size:44px;line-height:1.2}
+#s07-side .card .big{font-size:46px;line-height:1.2}
+#s07-side .check .opts.col1 .opt{white-space:normal;line-height:1.15}
+/* slide 8: the thread card */
+.card.thread .line{font-size:52px}
+/* slide 9: the three kinds in one card, each row's room kept */
+.kinds .kr{font-size:40px;line-height:1.2;margin:0 0 .4em}.kinds .kr b{color:var(--ink)}
+/* slide 13 (t-summary tfill): the method as a loop of five steps, the band under it for the thread and the write step */
+#s13>.body{display:grid;grid-template-rows:minmax(0,1fr) 200px;gap:16px}
+#s13-loop{display:flex;align-items:stretch;padding:14px 22px;align-self:stretch;height:auto;min-height:0}
+.lgrid{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr) 60px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 52px minmax(0,1fr);gap:6px;align-items:stretch}
+.lstep{border:3px solid var(--line);border-radius:18px;padding:8px 14px;display:flex;flex-direction:column;justify-content:center;gap:6px;background:var(--card)}
+.lstep .lh{margin:0;font-size:42px;line-height:1.15}.lstep .lh .k{margin-right:10px}.lstep .lbl{margin:0;font-size:38px;line-height:1.15;color:var(--ink)}
+.l1{grid-column:1;grid-row:1}.l2{grid-column:3;grid-row:1}.l3{grid-column:5;grid-row:1}.l4{grid-column:3/6;grid-row:3}.l5{grid-column:1;grid-row:3}
+.larr{font-size:48px;font-weight:700;color:var(--muted);display:grid;place-items:center;line-height:1}
+.a12{grid-column:2;grid-row:1}.a23{grid-column:4;grid-row:1}.ar-d{grid-column:5;grid-row:2}.ar-l{grid-column:2;grid-row:3}
+.lup{grid-column:1/5;grid-row:2;margin:0;display:flex;align-items:center;gap:12px;font-size:36px;color:var(--muted)}.lup .larr{display:inline}
+.rtag{display:inline-block;font-size:34px;font-weight:700;border:3px solid currentColor;border-radius:20px;padding:0 12px;margin-left:6px;vertical-align:middle}
+.r-sup{color:var(--ok)}
+.lex.chips{display:flex;flex-wrap:wrap;gap:6px 10px}.lex .chip{font-size:34px}
+.chip.c-iv{border-color:var(--iv);color:var(--iv)}.chip.c-dv{border-color:var(--dv);color:var(--dv)}.chip.c-eq{border-color:var(--muted);color:var(--muted)}
+.chip.c-ctl{border:3px dashed var(--ink);color:var(--ink)}
+.s13b{display:grid;min-height:0}.s13b>*{grid-area:1/1}.s13b>.blk:not(.on){display:none}
+.s13b>.line{align-self:center;font-size:56px}
+#s13-w{grid-template-rows:auto auto;row-gap:6px}#s13-w>div:first-child{display:contents}#s13-w .frames{grid-column:1;grid-row:1;margin:0}
+#s13-w>.timer{grid-column:2;grid-row:1/3}#s13-w .bank{grid-column:1;grid-row:2;margin:0}
+#s13 .qrow .frames li{font-size:40px;line-height:1.2}#s13 .qrow .gap{width:3.4em}#s13 .timer{font-size:64px;padding:6px 18px 10px}
+#s13 .bank span{font-size:34px;padding:0 14px}#s13 .bank{gap:8px}
+/* slide 14: the warm-up table (css-66) */
+.tbl.wu td{font-size:36px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:44%}
+.zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
+#s14 .qrow .card .bank{margin-top:6px}#s14 .bank span{font-size:34px;padding:0 14px}
+#s14 .qrow .card{padding:10px 22px}#s14 .qrow .card>p:first-child{font-size:38px;margin:0}#s14 .qrow .frames{margin:2px 0}
+#s14 .qrow .frames li{font-size:38px;line-height:1.2}#s14 .qrow .gap{width:3.4em}#s14 .qrow .bank span{font-size:34px;padding:0 12px}#s14 .qrow .bank{gap:8px}
+#s14>.body>.qrow.blk:not(.on){display:none}#s14>.body>.qrow{grid-row:1}#s14>.body>.tbl{grid-row:2}
+/* slide 16: the lists and their sign key; the rules column, one rule per press, the earlier ones at their number and first words */
+.spots .slist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.spots .slist li{font-size:40px;line-height:1.15}
+.spots .skey{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:34px;color:var(--muted)}.spots .skey svg{width:40px;height:40px;flex:none}
+.sidecol>.card>p.lbl.thr{font-size:40px;font-weight:700;color:var(--muted);margin:.8em 0 0}
+#s16-rules{justify-content:flex-start;gap:10px}
+#s16-rules .rl{font-size:44px;line-height:1.15;margin:0}#s16-rules .rl .rf{font-weight:700}
+#s16-rules .rl.adone{font-size:36px;color:var(--muted)}
+#s16-rules .rl.adone .rr{display:none}
+#s16-rules>.rl.blk:not(.on){display:none}
+/* slide 19 (t-example w58): the steps; the I do and we do cards one at a time; the you-do rows stacked, the question over its frame,
+   the answer in the frame's place (css-66) */
+.t-example.w58 .stepscard .steps li{display:block;font-size:40px;line-height:1.15}.t-example.w58 .stepscard .steps .k{margin-right:14px}
+#s19 .col.acc>.card.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+#s19 .col.acc>.card.ido>p:not(.tag){font-size:44px;line-height:1.2;margin:0 0 .3em}
+#s19-w>p:not(.tag){font-size:40px!important}
+.tbl.ydstack{border-spacing:0 6px}.tbl.ydstack td{display:block;width:auto!important;border-radius:18px!important;border:2px solid var(--line)!important;padding:6px 16px;font-size:36px;line-height:1.15}
+.tbl.ydstack td>span{display:block}.tbl.ydstack .yq{font-weight:700}
+.yfa{display:grid;margin-top:4px}.yfa>*{grid-area:1/1}.yfa .ya{color:var(--ok);font-weight:700}
+#s19 .yf .gap{width:2.6em}
+.zflow .tbl.ydstack td{max-width:640px;line-height:1.2}
+#s19-yd{align-self:stretch;flex:1 1 auto}
+.yblk{flex:0 0 222px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px;padding:10px 20px}
+.yblk>p:first-child{grid-column:1;font-size:40px;margin:0}.yblk .bank{grid-column:1;margin:0;gap:6px}.yblk .bank span{font-size:34px;padding:0 12px}
+.yblk>.timer{grid-column:2;grid-row:1/3;font-size:64px;padding:6px 18px 10px}
+/* slide 20: five rows */
+#s20 .steprows{gap:8px}
+/* the checkpoints (slides 21 to 23): a frame's blanks and its words on one line; the bank's chips at 34 px */
+#s21 .frames li,#s22 .frames li,#s23 .frames li{font-size:40px}#s21 .gap,#s22 .gap,#s23 .gap{width:3.6em}#s21 .bank span,#s22 .bank span,#s23 .bank span{font-size:34px;padding:0 14px}
+/* slide 24: the driving question stays on screen while students write; the exit ticket tighter (css-61) */
+.t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 24px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15}
+#s24 .card.reg.adone>p:not(.tag){font-size:34px;color:var(--muted)}
+/* slide 26: three mission cards (css-61) */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
+/* a write-frame blank and the punctuation after it never break apart (gapkeep) */
+.gapk{white-space:nowrap}
+/* an answer frame past the 35-word budget: the stem steps back and the check closes up (6.6's slide 12); a wrong option's words step
+   back to its letter */
+.check>.q.blk:not(.on){display:none}
+.opt>span.blk:not(.on){display:none}
+/* slide 19: the you-do block below the picture only on the you-do frames (the bench's room "exy"); the we do's question steps back out
+   of the flow; the frame and its answer share one slot */
+.leftcol>.blk:not(.on){display:none}
+.ido>p.blk:not(.on){display:none}
+.tbl.ydstack td>span.yfa{display:grid}.yfa .ya,.yfa .yf{text-align:left;justify-self:stretch}
+/* slide 4: the hands-up key as a label row (6.6's scale); slide 5: the notebook line under the targets */
+#s04-sc{margin:0}.icnote{font-size:40px;margin:14px 0 0}
+/* slide 19's you-do block within the bench's 222 px (room "exy"): the line across, the bank left, the timer right; the rows of the
+   you-do table at 34 px; slide 6's pending entries out of the flow once sorted; the side checks' feedback room (click: on the slide) */
+.yblk{flex:0 0 222px;min-height:0;grid-template-rows:auto auto;align-content:center;gap:4px 14px;padding:8px 18px;overflow:hidden}
+.yblk>p:first-child{grid-column:1/3;font-size:38px;line-height:1.15}
+.yblk .bank{grid-column:1;grid-row:2;gap:4px 6px}.yblk .bank span{font-size:34px;padding:0 10px}
+.yblk>.timer{grid-column:2;grid-row:2;font-size:56px;padding:4px 14px 8px;align-self:center}
+.tbl.ydstack td{font-size:34px;padding:4px 14px}.tbl.ydstack .yq{font-size:36px}#s19 .yf .gap{width:2.1em}
+#s06-bins .pend>.ent:not(.on){display:none}
+.sidecol .check .q,#s07-side .check .q{font-size:38px}
+.sidecol .check .opts.col1 .opt,#s07-side .check .opts.col1 .opt{font-size:36px}
+.sidecol .check .af>p,#s07-side .check .af>p{font-size:34px;line-height:1.15}
+.sidecol .check .opts.col1 .opt,#s07-side .check .opts.col1 .opt{padding-top:3px;padding-bottom:3px}.sidecol .check .opts.col1,#s07-side .check .opts.col1{gap:6px}
+#s17-side .check .q{font-size:36px}
+#s11-side .check .opts.col1 .opt{font-size:34px}
+/* zoom: a zoomed bin, log row or table row keeps the width it has on the slide (the re-flow clone otherwise shrinks it to its words) */
+.bins .binh{min-width:500px}
+.tbl.log td:nth-child(1){width:82px}.tbl.log td:nth-child(2){width:224px}.tbl.log td:nth-child(3){width:145px}.tbl.log td:nth-child(4){width:215px}.tbl.log td:nth-child(5){width:133px}
+.tbl.lt :is(td,th):nth-child(1){width:217px}.tbl.lt :is(td,th):nth-child(2){width:317px}.tbl.lt :is(td,th):nth-child(3){width:282px}

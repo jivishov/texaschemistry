@@ -186,6 +186,9 @@ const r1=v=>Math.round(v*10)/10;
    (stage, room, facts, texts, the smallest shape) and, during a play, each paint's moving points with its time (meta().motion) */
 function mk(host,spec){const st=stats(),params={};spec.S.forEach((s,i)=>params[s]={i});let last={},MV=[],mvKey='';
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage;
+    /* a frame that sets the stage already showing (the runtime keeps the stage before it as "from" and restarts the tween): drawn at
+       rest, so nothing fades in or plays again; a real change has I.t equal to the tween's elapsed time */
+    if(!I.dry&&I.k<1&&I.from!==s&&I.t*1000-I.k*(spec.PMS[s]||700)>120)I=Object.assign({},I,{k:1,from:s});
     const playing=!I.dry&&spec.PLAY[s]===I.from&&I.k<1;
     const L=spec.plan(g,s,R,Object.assign({},I,{playing}),st);let prev=null;
     if(I.from&&I.from!==s&&I.k<1&&spec.S.includes(I.from))prev=new Set(spec.plan(g0(),I.from,R,Object.assign({},I,{stage:I.from,dry:true,k:1,playing:false}),stats()).parts.map(q=>q.key));

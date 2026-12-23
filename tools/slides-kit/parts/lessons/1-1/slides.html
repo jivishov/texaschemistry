@@ -1,0 +1,787 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-obs" viewBox="0 0 160 120"><path d="M12 60C40 22 120 22 148 60C120 98 40 98 12 60Z" class="f-card2 k-ink" stroke-width="5" stroke-linejoin="round"/><circle cx="80" cy="60" r="22" class="f-acc"/><circle cx="80" cy="60" r="9" class="f-ink"/></symbol>
+<symbol id="ic-inf" viewBox="0 0 160 120"><path d="M34 76a26 26 0 0 1 8-50a32 32 0 0 1 58-6a28 28 0 0 1 30 48a20 20 0 0 1-22 10Z" class="f-card2 k-ink" stroke-width="5" stroke-linejoin="round"/><circle cx="40" cy="96" r="8" class="f-card2 k-ink" stroke-width="4"/><circle cx="24" cy="112" r="5" class="f-card2 k-ink" stroke-width="3"/><text x="82" y="66" text-anchor="middle" font-size="46" font-weight="700" class="f-e">?</text></symbol>
+<symbol id="ic-hyp" viewBox="0 0 160 120"><circle cx="38" cy="58" r="30" class="f-card2 k-ink" stroke-width="5"/><text x="38" y="74" text-anchor="middle" font-size="46" font-weight="700" class="f-ink">?</text><path d="M74 58h30" class="k-ink" stroke-width="6" stroke-linecap="round"/><path d="M100 46l14 12-14 12Z" class="f-ink"/><path d="M124 16h28M130 16v74a8 8 0 0 0 16 0V16" fill="none" class="k-ink" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M131 62h14v28a7 7 0 0 1-14 0Z" class="f-water"/></symbol>
+<symbol id="ic-iv" viewBox="0 0 160 120"><circle cx="80" cy="64" r="40" class="f-card2 k-iv" stroke-width="7"/><path d="M80 64l24-24" class="k-iv" stroke-width="8" stroke-linecap="round"/><circle cx="80" cy="64" r="8" class="f-iv"/><path d="M40 112h80" class="k-ink" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-dv" viewBox="0 0 160 120"><path d="M24 92a56 56 0 0 1 112 0Z" class="f-card2 k-dv" stroke-width="7" stroke-linejoin="round"/><path d="M80 92l28-40" class="k-dv" stroke-width="7" stroke-linecap="round"/><path d="M40 92h80" class="k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-ctl" viewBox="0 0 160 120"><rect x="56" y="22" width="48" height="78" rx="8" class="f-water k-ink" stroke-width="4"/><rect x="52" y="14" width="56" height="12" rx="3" class="f-ink"/><rect x="40" y="6" width="80" height="108" rx="16" fill="none" class="k-ink" stroke-width="4" stroke-dasharray="10 8"/></symbol>
+<symbol id="ic-law" viewBox="0 0 160 120"><rect x="10" y="30" width="56" height="56" rx="8" class="f-card2 k-ink" stroke-width="4"/><rect x="94" y="30" width="56" height="56" rx="8" class="f-card2 k-ink" stroke-width="4"/><path d="M70 52h20M70 66h20" class="k-ink" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="ic-theo" viewBox="0 0 160 120"><circle cx="38" cy="44" r="20" class="f-atomA k-ink" stroke-width="4"/><circle cx="38" cy="84" r="20" class="f-atomB k-ink" stroke-width="4"/><path d="M68 64h28" class="k-ink" stroke-width="6" stroke-linecap="round"/><path d="M94 52l14 12-14 12Z" class="f-ink"/><circle cx="126" cy="44" r="20" class="f-atomA k-ink" stroke-width="4"/><circle cx="126" cy="84" r="20" class="f-atomB k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-mobs" viewBox="0 0 160 120"><rect x="14" y="24" width="96" height="70" rx="6" class="f-water k-ink" stroke-width="4"/><circle cx="104" cy="58" r="26" class="f-card2 k-ink" stroke-width="6"/><path d="M122 78l24 26" class="k-ink" stroke-width="10" stroke-linecap="round"/></symbol>
+<symbol id="ic-mplan" viewBox="0 0 160 120"><rect x="10" y="34" width="30" height="62" rx="5" class="f-water k-ink" stroke-width="4"/><rect x="46" y="34" width="30" height="62" rx="5" class="f-water k-ink" stroke-width="4"/><rect x="82" y="34" width="30" height="62" rx="5" class="f-water k-ink" stroke-width="4"/><rect x="118" y="34" width="30" height="62" rx="5" class="f-water k-ink" stroke-width="4"/><path d="M6 100h148" class="k-ink" stroke-width="5" stroke-linecap="round"/><text x="25" y="26" text-anchor="middle" font-size="22" font-weight="700" class="f-iv">0</text><text x="61" y="26" text-anchor="middle" font-size="22" font-weight="700" class="f-iv">1</text><text x="97" y="26" text-anchor="middle" font-size="22" font-weight="700" class="f-iv">2</text><text x="133" y="26" text-anchor="middle" font-size="22" font-weight="700" class="f-iv">4</text></symbol>
+<symbol id="ic-msds" viewBox="0 0 160 120"><path d="M34 8h66l22 22v84H34Z" class="f-card2 k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M78 38l22 22-22 22-22-22Z" fill="#ffffff" stroke="#d8231f" stroke-width="5" stroke-linejoin="round"/><path d="M48 98h60" class="k-ink" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-sgreen" viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="5" fill="#1f7a4d" stroke="#ffffff" stroke-width="3"/><path d="M20 11v18M11 20h18" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-syellow" viewBox="0 0 40 40"><path d="M20 3 38 36H2Z" fill="#f7c600" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/><path d="M20 14v11" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="30" r="2.4" fill="#1a1a1a"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Scientific investigations" data-sec="Lesson 1.1" data-ref="Reading §1.1">
+  <h2>Scientific investigations</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>How can a class find out why the aquarium water turned cloudy?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The slides carry the reading's question as written (12 words). The blueprint's long form: "On Monday the class aquarium was clear; by Friday the water was pale gray. How can a class find out why the aquarium water turned cloudy?" Slide 3 shows the two days; slides 6 to 12 answer the question with a fair test; the exit ticket (slide 24) argues it. <b>Order.</b> The first lesson of the course: no earlier unit is assumed. Unit 1 runs 1.1 to 1.6: Lesson 1.2 uses the observations of 1.1 to sort matter; 1.4 rounds the conversions of 1.3; 1.5 needs both; 1.6 judges measurements made the 1.4 way. <b>Periods.</b> Two periods. Period 1 (slides 1 to 13): observations and inferences, data, testable questions, the three kinds of investigation, the jar test's variables, one change at a time, the hypothesis and its evidence (objectives 1.1.1, 1.1.2 and the first half of 1.1.3). Period 2 (slides 14 to 26): laws and theories, lab safety, the Safety Data Sheet and its pictograms, I do, we do, you do, the checkpoints and the exit ticket (the rest of 1.1.3 and 1.1.4). <b>The aquarium</b> is a classroom scenario, not advice on animal care. The class log and the jar test are fictional classroom data, and every picture of them says so ("Fictional classroom data."). <b>The Safety Data Sheet</b> on slides 17 and 19 is a sample sheet for ethanol made for this lesson ("A sample sheet made for this lesson."): its GHS classification follows PubChem (CID 702) and its sixteen sections OSHA's 29 CFR 1910.1200 Appendix D; it names no supplier. <b>The pictograms</b> are drawn in code, simplified for the screen. The lab on slide 16 is a drawing of a school lab. The law-and-theory picture on slide 15 is a model drawn for this lesson. No status badges: the deck runs no reaction and no lab activity (the jar test is a planned experiment with fictional data). <b>Careers</b> (C.4(C)): the reading's box is in slide 15's notes. <b>Sources.</b> OpenStax Chemistry 2e, 1.1 (the method); TEA Texas Safety Standards, 2nd ed., pages 4 and 7 (the student rules); OSHA 29 CFR 1910.1200 Appendices C and D (pictograms, signal words, the sixteen sections); NIOSH Pocket Guide (ethanol); BLS Occupational Outlook Handbook (careers). <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="A phone at lunch" data-sec="Hook" data-ref="Reading §1.1 opener (an everyday model)">
+  <h2>A phone at lunch</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="phone" aria-label="A phone in portrait with its clock and battery: 7:00 a.m. and 100%; then the clock steps to 12:00 p.m. and the battery drains to 20%; then heat marks and the label feels warm beside the phone."></div>
+    <div class="stack card band">
+      <p class="line" id="s02-l0">7:00&nbsp;a.m. Your phone shows 100%.</p>
+      <p class="line" id="s02-l1" data-label="predict">What will it show at lunch?</p>
+      <p class="line" id="s02-l2" data-label="noon">12:00&nbsp;p.m. The battery shows 20%.</p>
+      <p class="line" id="s02-l3" data-label="warm">By noon, the phone also feels warm.</p>
+      <p class="line" id="s02-l4" data-label="talk">Why did it drop so fast? Tell a partner.</p>
+      <div class="anl" id="s02-saw" data-label="what you saw"><p class="tag">What you saw</p><p class="anlt">20% at noon. The phone feels warm.</p></div>
+      <div class="anl" id="s02-think" data-label="what you think"><p class="tag">What you think</p><p class="anlt">A game ran all morning. The battery is old.</p></div>
+      <p class="line" id="s02-l5" data-label="two different things">What you saw and why it happened are different things.</p>
+    </div>
+  </div>
+  <aside class="notes">No chemistry: the deck's own everyday model (plan call 3; the reading has no analogy). Every student has an entry: their guesses are inferences; the 20% and the warmth are observations. Collect the students' reasons and write two on the board. Slide 6 names the two jobs (observation, inference); the 20% is a number and "warm" is a feeling, and slide 7 comes back to this. Do not test anything yet.</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:am",focus:"s02-sim",t:0.25,note:"A phone in the morning. Read the clock and the battery aloud: 7:00 a.m., 100%."},
+    {show:"s02-l1",hide:"s02-l0",t:0.25,note:"Prediction: what will the battery show at lunch? Hands up with a number. Count; do not judge."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:noon",t:0.25,note:"The clock runs to noon and the battery drains: 12:00 p.m., 20%. Compare with the predictions."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:warm",t:0.25,note:"By noon the phone also feels warm. That is a feeling, not a number: keep it for slide 7."},
+    {show:"s02-l4",hide:"s02-l3",t:0.5,note:"Talk for half a minute: why did it drop so fast? Then collect reasons; write two on the board. Every reason is welcome: do not test anything yet."},
+    {show:"s02-saw",hide:"s02-l4",t:0.25,note:"What you saw: 20% at noon, and the phone feels warm. Anyone could check these."},
+    {show:"s02-think",hide:"s02-saw",t:0.25,note:"What you think: a game ran all morning; the battery is old. These are possible reasons. Each could be wrong."},
+    {show:"s02-l5",hide:"s02-think",t:0.5,note:"What you saw and why it happened are different things. Slide 6 gives the two their names: observation and inference."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="The cloudy aquarium" data-sec="Launch" data-ref="Reading §1.1 opener">
+  <h2>The cloudy aquarium</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="aquarium" aria-label="The class aquarium on Day 1: clear water, sharp plants at the back, 25.0 °C on the strip thermometer, the light probe passing 98% of its light; then Day 5: the water clouds to pale gray, the back plants blur, a white film forms on the gravel, 26.5 °C and 71%."></div>
+    <div class="card band lband" id="s03-band"><div class="stack">
+      <div class="ll" id="s03-l0"><p class="line">Day&nbsp;1, Monday: the class tank is clear.</p><p class="line">25.0&nbsp;°C. The probe passes 98% of its light.</p></div>
+      <div class="ll" id="s03-l1" data-label="predict"><p class="line">Five days later, will the probe pass more light or less?</p></div>
+      <div class="ll" id="s03-l2" data-label="day 5"><p class="line">Day&nbsp;5, Friday: pale gray water. A white film covers the gravel.</p><p class="line">26.5&nbsp;°C. Only 71% of the light passes through.</p></div>
+    </div></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>How can a class find out why the aquarium water turned cloudy?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think the water turned cloudy because <span class="gapk"><span class="gap"></span>.</span></li></ol><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener: "On Monday the class tank was clear. By Friday the water was pale gray. The plants at the back looked blurred. Students had ideas: too much food, a broken filter, or bacteria." The blueprint's long driving question: "On Monday the class aquarium was clear; by Friday the water was pale gray. How can a class find out why the aquarium water turned cloudy?" The probe measures the share of its light that passes through 10 cm of tank water (the caption: "Fictional classroom data. The probe shines light through 10 cm of water."). Collect reasons and do not resolve them. Misconception 1, in the blueprint's words: "The water is cloudy because bacteria are growing" is an observation. Correction: "Nobody has seen the bacteria. The cloudiness is the observation; the bacteria are an inference that needs a test."</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:day1",focus:"s03-sim",t:0.5,note:"Day 1, Monday: the class tank is clear. Read the readings aloud: 25.0 degrees Celsius; the probe passes 98 percent of its light through 10 cm of water."},
+    {show:"s03-l1",hide:"s03-l0",t:0.5,note:"Prediction: five days later, will the probe pass more light or less? Hands up for more, then less. Count; do not judge."},
+    {show:"s03-l2",hide:"s03-l1",stage:"s03-sim:day5",t:0.75,note:"Day 5, Friday: the water turns pale gray, the plants at the back blur, a white film covers the gravel. 26.5 degrees Celsius; only 71 percent of the light passes through. Compare with the predictions."},
+    {show:"s03-dq",hide:["s03-sim", "s03-band"],t:0.5,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1.25,note:"Sixty seconds with the starter: I think the water turned cloudy because ____. Collect reasons (the reading's students said too much food, a broken filter, or bacteria); do not resolve them. Listen for \"bacteria made it cloudy\" said as a fact (misconception 1). Slides 6 to 12 answer the question; the exit ticket (slide 24) returns to it."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §1.1 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="scale lbl" id="s04-sc"><span>A: 1 finger</span><span>B: 2 fingers</span><span>C: 3 fingers</span></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">“The water is cloudy because bacteria are growing.” Is this an observation?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Yes, it is an observation.</span></li><li class="opt"><b>B</b><span>No, the bacteria part is an inference.</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">A test turns out as the hypothesis predicted. What does that show?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>The hypothesis is supported, not proven.</span></li><li class="opt"><b>B</b><span>The hypothesis is proven true.</span></li><li class="opt"><b>C</b><span>The hypothesis is now a law.</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Ethanol is in hand sanitizer. Do you need goggles to pour it?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>No, it is used on skin every day.</span></li><li class="opt"><b>B</b><span>No, a dust mask is enough.</span></li><li class="opt"><b>C</b><span>Yes, it can seriously irritate the eyes.</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers. A mouse click on an option only highlights it; there is no grading here. The questions are the reading's anticipation guide statements ag1, ag4 and ag5 turned into questions, one each for 1.1.1, 1.1.3 and 1.1.4 (plan call 5). Q2's wrong options are ag4's claim and u11-s5's wrong option; Q3's are u11-r12's two wrong options. ag2 ("A good experiment changes only one variable at a time.") is an "agree" statement and is said on slide 11; ag3 (a theory becomes a law) is checkpoint 2's and slide 15's prediction.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.5,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. Listen for \"it is an observation\" (misconception 1)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.75,note:"Count hands. Listen for \"proven true\" (misconception 3) and \"now a law\" (misconception 2)."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. Listen for \"it is used on skin every day\" (misconception 4). Keep the counts for slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §1.1 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li id="s05-t1"><b>1.1.1</b><span id="s05-ts1">tell observations from inferences, record data and ask testable questions.</span></li>
+        <li id="s05-t2"><b>1.1.2</b><span id="s05-ts2">name the kind of investigation, and the variables and control group of a test.</span></li>
+        <li id="s05-t3"><b>1.1.3</b><span id="s05-ts3">tell hypotheses, laws and theories apart, and explain why theories never become laws.</span></li>
+        <li id="s05-t4"><b>1.1.4</b><span id="s05-ts4">choose safety gear and practices, and find hazards on a Safety Data Sheet.</span></li></ul><p class="icnote">Write each one in your notebook.</p></div>
+      <div class="words" id="s05-wa" data-label="words 1 to 4">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: an eye with an accent-colored iris"><use href="#ic-obs"/></svg><p class="t">observation <span class="es">(observación)</span></p><p class="m">what you see or measure: what is there, not why</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a thought bubble with a violet question mark"><use href="#ic-inf"/></svg><p class="t">inference <span class="es">(inferencia)</span></p><p class="m">a possible reason for what you saw; it needs a test</p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: the words if and then joined by an arrow"><use href="#ic-hyp"/></svg><p class="t">hypothesis <span class="es">(hipótesis)</span></p><p class="m">a possible explanation that can be tested, often if-then</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a dial in orange"><use href="#ic-iv"/></svg><p class="t">independent variable <span class="es">(variable independiente)</span></p><p class="m">the variable you change on purpose</p></div>
+      </div>
+      <div class="words" id="s05-wb" data-label="words 5 to 8">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a meter with a needle in blue"><use href="#ic-dv"/></svg><p class="t">dependent variable <span class="es">(variable dependiente)</span></p><p class="m">the variable you measure to see if it responds</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a jar of water inside a dashed ring"><use href="#ic-ctl"/></svg><p class="t">control group <span class="es">(grupo de control)</span></p><p class="m">the trial that gets no change, for comparing</p></div>
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two equal boxes with an equals sign between them"><use href="#ic-law"/></svg><p class="t">scientific law <span class="es">(ley científica)</span></p><p class="m">describes a pattern: what happens, not why</p></div>
+        <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two pairs of atoms in two tints, rearranged across an arrow"><use href="#ic-theo"/></svg><p class="t">scientific theory <span class="es">(teoría científica)</span></p><p class="m">a well-tested explanation of why patterns happen</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="lg lg-obs"></i><b class="r-obs">observation</b> (seen or measured)</span><span><i class="lg lg-inf"></i><b class="r-inf">inference</b> (a possible reason)</span><span><i class="lg lg-iv"></i><b class="r-iv">independent variable</b> (changed)</span><span><i class="lg lg-dv"></i><b class="r-dv">dependent variable</b> (measured)</span></div>
+  </div>
+  <aside class="notes">The Unit 1 color code, the four legend entries word for word: observation in the accent color, inference violet, the independent variable orange, the dependent variable blue (plan section 3). Controlled variables are gray with an "=" mark; the control group has a dashed ink ring. Roles get colors, values never do: every number stays ink. The safety signs and the pictograms keep their real-world colors (slide 16 prints their key). Spanish cognates from the reading's glossary. The other thirteen terms of the glossary appear on their slides with the plain word first and the term once, without Spanish (plan call 14); their Spanish, to say aloud: qualitative data (datos cualitativos); quantitative data (datos cuantitativos); testable question (pregunta investigable); descriptive investigation (investigación descriptiva); comparative investigation (investigación comparativa); experimental investigation (investigación experimental); controlled variable (variable controlada); law of conservation of mass (ley de conservación de la masa); Safety Data Sheet (hoja de datos de seguridad); hazard pictogram (pictograma de peligro); signal word (palabra de advertencia); prediction (predicción); evidence (evidencia).</aside>
+  <script>Deck.frames('s05',[
+    {show:["s05-ican", "s05-t1", "s05-t2"],t:0.75,note:"Read the first two targets. Students copy 1.1.1 and 1.1.2. They rate themselves on slide 25."},
+    {show:["s05-t3", "s05-t4"],hide:["s05-ts1", "s05-ts2"],cls:{"s05-t1": "adone", "s05-t2": "adone"},t:0.75,note:"The first two shrink to their numbers. Read 1.1.3 and 1.1.4; students copy them."},
+    {show:["s05-wa", "s05-leg"],hide:"s05-ican",t:1.0,note:"Choral reading: the English term, then the Spanish cognate. Observation: what you see or measure. Inference: a possible reason that needs a test. Hypothesis: a testable explanation, often if-then. Independent variable: the one you change on purpose. The legend: each role keeps its color all lesson."},
+    {show:"s05-wb",hide:"s05-wa",t:0.75,note:"Dependent variable: the one you measure. Control group: the trial that gets no change. Scientific law: describes a pattern. Scientific theory: explains why patterns happen."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="What we see, what we think" data-sec="Observations" data-ref="Reading §1.1.1">
+  <h2>What we see, what we think</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="aquarium" aria-label="The class aquarium on Day 5: pale gray water, the plants at the back blurred, a white film on the gravel, 26.5 °C on the strip thermometer, the light probe passing 71% of its light."></div>
+    <div class="ptrow ckb" id="s06-ckb" data-label="check">
+      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">“A white film covers the gravel.” Is this an observation or an inference?</p>
+        <ol class="opts" id="s06-opts" data-lay="row"><li class="opt" id="s06-a" data-ok="0" data-fb="It says what is seen and explains nothing. An inference would be a cause, such as “bacteria made the film”."><b>A</b><span id="s06-at">An inference</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Correct. It reports what is seen, with no explanation."><b>B</b><span id="s06-bt">An observation</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer"><b class="k">B.</b> It reports what is seen, with no explanation.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+    <div class="sidecol col acc" id="s06-side">
+      <div class="card prompt reg pred" id="s06-pr" data-label="predict"><p class="tag">Predict</p><p class="big">“Bacteria are growing in the water.” Has anyone seen bacteria in the tank?</p></div>
+      <div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p class="big">What you see or measure is an observation. It says what is there, not why.</p><p class="big">A possible reason is an inference. It can be wrong, so it needs a test.</p></div>
+      <div class="card bins" id="s06-bins" data-label="sort" data-zoom="none"><p class="tag">Observation or inference?</p><div class="pend" data-zoom="entry" data-label="the entry to sort"><p class="ent" id="s06-n1" data-label="next entry">The water is pale gray, and the plants at the back look blurred.</p><p class="ent" id="s06-n2" data-label="next entry">The fish were probably given too much food this week.</p><p class="ent" id="s06-n3" data-label="next entry">The thermometer reads 26.5&nbsp;°C.</p><p class="ent" id="s06-n4" data-label="next entry">The filter has stopped working.</p></div><div class="bcols"><div class="bin b-obs" data-zoom="bin" data-label="the Observation bin"><p class="binh">Observation</p><p class="ent" id="s06-e1" data-label="sort the next entry">The water is pale gray, and the plants at the back look blurred.</p><p class="ent" id="s06-e3" data-label="sort the next entry">The thermometer reads 26.5&nbsp;°C.</p></div><div class="bin b-inf" data-zoom="bin" data-label="the Inference bin"><p class="binh">Inference</p><p class="ent" id="s06-e2" data-label="sort the next entry">The fish were probably given too much food this week.</p><p class="ent" id="s06-e4" data-label="sort the next entry">The filter has stopped working.</p></div></div></div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §1.1.1: "An investigation starts with an observation. You get it with your senses or with a tool." "An inference is a possible reason for what you saw. 'Bacteria are growing' is an inference. Nobody has seen the bacteria. An inference can be wrong. It needs a test." The bank's u11-r1 is said, not asked: "The water is pale gray, and the far wall of the tank looks blurred." is the observation; "Bacteria are growing in the water." and "The fish were given too much food." are inferences. u11-r2: "The water is cloudy, so the filter must be broken." The second part is an inference, and it could be wrong until it is tested: a filter that runs normally would show it is wrong. The four sorted entries are the reading's sorter (SORTS.aqua); the film is the check's subject and is never sorted before it. Predict now question 1 is answered here. The thread: what we see comes first; a fair test starts from it.</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-pr", "s06-side"],stage:"s06-sim:day5",focus:"s06-sim",t:0.5,note:"Day 5 again, at rest. Prediction: \"Bacteria are growing in the water.\" Has anyone seen bacteria in the tank? Hands up for yes, then no. Listen for \"the bacteria made it cloudy\" said as a fact. Misconception 1, in the blueprint's words: \"The water is cloudy because bacteria are growing\" is an observation. Correction: \"Nobody has seen the bacteria. The cloudiness is the observation; the bacteria are an inference that needs a test.\""},
+    {show:"s06-rule",hide:"s06-pr",t:1.0,note:"Students copy the rule card: what you see or measure is an observation; it says what is there, not why. A possible reason is an inference; it can be wrong, so it needs a test. The prediction's answer: nobody has seen bacteria, so \"bacteria are growing\" is an inference."},
+    {show:["s06-n1", "s06-bins"],hide:"s06-rule",t:0.25,note:"The sort. Read the entry aloud, then ask: observation or inference? Hands up, then press."},
+    {show:["s06-e1", "s06-n2"],hide:"s06-n1",t:0.25,note:"\"The water is pale gray, and the plants at the back look blurred.\" Observation: It reports only what can be seen. Ask about the next entry before the press."},
+    {show:["s06-e2", "s06-n3"],hide:"s06-n2",t:0.25,note:"\"The fish were probably given too much food this week.\" Inference: It is a guess at a cause. It needs a test."},
+    {show:["s06-e3", "s06-n4"],hide:"s06-n3",t:0.25,note:"\"The thermometer reads 26.5 °C.\" Observation: It is an instrument reading with a unit."},
+    {show:"s06-e4",hide:"s06-n4",t:0.25,note:"\"The filter has stopped working.\" Inference: It is an explanation that could be wrong. Checking the filter would test it."},
+    {show:["s06-check", "s06-ckb"],hide:"s06-side",t:1.0,note:"Hands up for A or B. The check stands alone: the rule card and the bins step back; its subject is in the question."},
+    {show:"s06-ans",cls:{"s06-b": "right", "s06-check": "done"},t:0.75,note:"B is right: an observation. It reports what is seen, with no explanation. A (an inference): it says what is seen and explains nothing. An inference would be a cause, such as \"bacteria made the film\"."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide w58l" id="s07" data-period="1" data-title="Words or numbers" data-sec="Observations" data-ref="Reading §1.1.1">
+  <h2>Words or numbers</h2>
+  <div class="body">
+    <div class="card logc" id="s07-log" data-label="class log" data-zoom="none"><p class="tag">Class log</p>
+      <table class="tbl log" id="s07-tbl"><thead><tr><th>Day</th><th>Temperature (°C)</th><th>Light passing through (%)</th><th>Appearance</th><th>Smell</th></tr></thead><tbody>
+        <tr id="s07-r1" data-label="Day 1"><td>1</td><td>25.0</td><td>98</td><td>clear</td><td>none</td></tr>
+        <tr id="s07-r2" data-label="Day 3"><td>3</td><td>25.8</td><td>86</td><td>slightly hazy</td><td>none</td></tr>
+        <tr id="s07-r3" data-label="Day 5"><td>5</td><td>26.5</td><td>71</td><td>pale gray; white film on gravel</td><td>slightly sour</td></tr>
+      </tbody></table>
+      <p class="simcap lbl" data-zoom="caption">Fictional classroom data.</p></div>
+    <div class="col acc s07c" id="s07-side">
+      <div class="card" id="s07-c1" data-label="the log"><p class="tag">The class log</p><p>The class kept a log as a table.</p><p>Each row is one day. The unit is in the heading.</p></div>
+      <div class="card prompt reg pred" id="s07-th" data-label="think"><p class="tag">Predict</p><p class="big">Which columns use words? Which use numbers with units?</p></div>
+      <div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Data in words, like a color or a smell, are qualitative.</p><p class="big">Numbers, like a count of 3 yellow leaves, are quantitative.</p><p class="big">A measured number with no unit is not a measurement.</p></div>
+      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s07-q">Which entry in the class log is quantitative data?</p>
+        <ol class="opts col1" id="s07-opts" data-lay="col"><li class="opt" id="s07-a" data-ok="0" data-fb="A smell described in words is qualitative data. Quantitative data have a number and a unit."><b>A</b><span id="s07-at">The water smells slightly sour.</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="This compares in words, with no number or unit, so it is qualitative. A light probe reading would make it quantitative."><b>B</b><span id="s07-bt">The water is cloudier than on Day&nbsp;1.</span></li><li class="opt" id="s07-c" data-ok="1" data-fb="Correct. Quantitative data are numbers with units, here from a thermometer."><b>C</b><span id="s07-ct">Water temperature: 26.5&nbsp;°C</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer"><b class="k">C.</b> Quantitative data are numbers with units, here from a thermometer.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §1.1.1: "There are two kinds of data. Qualitative data use words, like a color or a smell. Quantitative data are numbers, like 26.5 °C or 3 yellow leaves. Most need a tool. A measured number with no unit is not a measurement." The class log is the reading's table, fictional classroom data: "A light probe measured how much of its beam passed through 10 cm of tank water." A table organizes the data: one row per day, one column per kind of observation, the unit in the heading (C.1(F)). Most quantitative data come from an instrument. The hook's phone again: the 20% is quantitative, "feels warm" is qualitative. The reading's second sorter (SORTS.qq), said aloud: "Water temperature: 26.5 °C" quantitative; "The water smells slightly sour." qualitative; "Light passing through: 71%" quantitative; "A white film covers the gravel." qualitative; "Water added this week: 2.0 L" quantitative; "The water is cloudier than on Day 1." qualitative (a light probe would turn it into a number). The check is u11-r3; its option B uses the sorter's wording "than on Day 1" (plan call 4). The thread: what we see can be written in words or in numbers.</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-c1", "s07-log"],t:0.5,note:"The class log. The class kept a log as a table: each row is one day, each column one kind of observation, and the unit is in the heading. Read the headings aloud: degrees Celsius, percent of the light."},
+    {show:"s07-r1",t:0.25,note:"Day 1: 25.0 °C, 98 percent, clear, no smell."},
+    {show:"s07-r2",t:0.25,note:"Day 3: 25.8 °C, 86 percent, slightly hazy, no smell."},
+    {show:"s07-r3",t:0.25,note:"Day 5: 26.5 °C, 71 percent, pale gray with a white film on the gravel, slightly sour."},
+    {show:"s07-th",hide:"s07-c1",t:0.5,note:"Think: which columns use words? Which use numbers with units? Partners point at the columns. The phone on slide 2: the 20% is a number, \"warm\" is a feeling."},
+    {show:"s07-rule",hide:"s07-th",t:1.0,note:"Students copy the rule card: data in words, like a color or a smell, are qualitative; numbers, like a count of 3 yellow leaves, are quantitative. A measured number with no unit is not a measurement."},
+    {show:"s07-check",hide:"s07-rule",t:1.0,note:"Hands up for A, B or C. The check stands alone: the rule card steps back; the log stays as its subject."},
+    {show:"s07-ans",cls:{"s07-c": "right", "s07-check": "done"},t:0.25,note:"C is right: water temperature: 26.5 °C. Quantitative data are numbers with units, here from a thermometer. A (the sour smell): a smell described in words is qualitative data. Quantitative data have a number and a unit. B (cloudier than on Day 1): this compares in words, with no number or unit, so it is qualitative. A light probe reading would make it quantitative."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="A question a test can answer" data-sec="Observations" data-ref="Reading §1.1.1">
+  <h2>A question a test can answer</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="aquarium" aria-label="The class aquarium on Day 5: pale gray water, 26.5 °C, the light probe passing 71% of its light; on the answer, a food container at the top of the tank tagged change: the food and the probe tagged measure: the light."></div>
+    <div class="sidecol col acc" id="s08-side">
+      <div class="card" id="s08-c1" data-label="questions"><p class="tag">Questions</p><p>Seeing something leads to questions.</p></div>
+      <div class="card prompt reg pred" id="s08-pr" data-label="predict"><p class="tag">Predict</p><p class="big">“Is cloudy water bad?” Could a test answer that?</p></div>
+      <div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A testable question names something to change or measure.</p><p class="big">“Bad” has no measurement, so no test can answer it.</p></div>
+      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">Which question can an investigation answer?</p>
+        <ol class="opts col1" id="s08-opts" data-lay="col"><li class="opt" id="s08-a" data-ok="1" data-fb="Correct. It names a change and a measurement."><b>A</b><span id="s08-at">Does more fish food reduce the light passing through the water?</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="“Pretty” is an opinion. No measurement can settle it."><b>B</b><span id="s08-bt">Is the tank pretty?</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="This asks for an opinion, and it is too broad to test. A testable question names one change and one measurement."><b>C</b><span id="s08-ct">What is the best kind of fish?</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer"><b class="k">A.</b> It names a change and a measurement.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="card thread" id="s08-th" data-label="the thread"><p class="tag">The thread</p><p class="line">From what we see to a fair test.</p></div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §1.1.1: "Seeing something leads to questions. Some questions can be tested. A testable question names something to change or measure. 'Is cloudy water bad?' cannot be tested." The bank's u11-r4 is said, not asked: "Does adding more fish food to tank water make less light pass through it after two days?" is testable (one change, one measurement); "Why is the aquarium so ugly?" is not ("Ugly" is an opinion); "Is cloudy water bad?" is not ("Bad" is not defined). The check is u11-s2 (its option C drops "in a class", plan call 4). The mission "Observe and question" practises this. The thread: from what we see to a question a fair test can answer.</aside>
+  <script>Deck.frames('s08',[
+    {show:"s08-c1",stage:"s08-sim:day5",focus:"s08-sim",t:0.25,note:"Day 5. Seeing something leads to questions. Ask: what questions does this tank raise? Collect three."},
+    {show:"s08-pr",hide:"s08-c1",t:0.5,note:"Prediction: \"Is cloudy water bad?\" Could a test answer that? Hands up for yes, then no. Collect one reason each way."},
+    {show:"s08-rule",hide:"s08-pr",t:1.0,note:"Students copy the rule card: a testable question names something to change or measure. \"Bad\" has no measurement, so no test can answer it. The prediction's answer: no."},
+    {show:"s08-check",hide:"s08-rule",t:1.0,note:"Hands up for A, B or C. The check stands alone: the rule card steps back."},
+    {show:"s08-ans",stage:"s08-sim:ask",cls:{"s08-a": "right", "s08-check": "done"},t:0.75,note:"A is right: it names a change and a measurement. The picture marks both: change the food, measure the light. B (is the tank pretty): \"Pretty\" is an opinion. No measurement can settle it. C (the best kind of fish): this asks for an opinion, and it is too broad to test. A testable question names one change and one measurement."},
+    {show:"s08-th",hide:"s08-check",t:0.5,note:"The thread of period 1, said together: from what we see to a fair test. Slide 9 chooses the test."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Three kinds of investigation" data-sec="Investigations" data-ref="Reading §1.1.2">
+  <h2>Three kinds of investigation</h2>
+  <div class="body">
+    <div class="pcover" id="s09-cv" data-label="predict">      <div class="card prompt reg pred" id="s09-pr" data-label="predict"><p class="tag">Predict</p><p class="big">To show that food clouds the water, what study would you run?</p></div></div>
+    <div class="sim" id="s09-sim" data-sim="studies" aria-label="The reading's three kinds of investigation, one picture each: descriptive, one tank beside a calendar marked every morning and a notebook; comparative, five small tanks, each with a different filter; experimental, four jars with 0, 1, 2 and 4 pinches of food."></div>
+    <div class="ptrow ckb" id="s09-ckb" data-label="check">
+      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09-q">A team samples a pond, a creek and a lake on one day. It compares how clear each is. Which kind of investigation is it?</p>
+        <ol class="opts" id="s09-opts" data-lay="row"><li class="opt" id="s09-a" data-ok="0" data-fb="It compares three places, so it is comparative."><b>A</b><span id="s09-at">Descriptive</span></li><li class="opt" id="s09-b" data-ok="1" data-fb="Correct. It compares places that already differ, and nothing is changed."><b>B</b><span id="s09-bt">Comparative</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="No variable is changed on purpose, so it is not experimental."><b>C</b><span id="s09-ct">Experimental</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer"><b class="k">B.</b> It compares places that already differ, and nothing is changed.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+    <div class="sidecol col acc" id="s09-side">
+      <div class="card kinds" id="s09-kinds" data-label="three kinds"><p class="tag">Three kinds of investigation</p><p class="kr" id="s09-k1" data-label="descriptive"><b>Descriptive:</b> observes and records what is there. Log one tank each morning.</p><p class="kr" id="s09-k2" data-label="comparative"><b>Comparative:</b> compares groups that already differ. Five tanks, five filters.</p><p class="kr" id="s09-k3" data-label="experimental"><b>Experimental:</b> changes one variable on purpose. Four jars, different amounts of food.</p></div>
+      <div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Ask two questions. Is anything compared? Is anything changed on purpose?</p><p class="big">Only an experiment can show a cause.</p></div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §1.1.2: "There are three kinds of investigation. They differ in two ways. Is anything compared? Is anything changed on purpose? Pick the kind that fits the question." The cards are the reading's table, cut: descriptive "Observes and records what is there" (log one tank's temperature and clearness each morning); comparative "Compares groups or places that already differ" (measure the clearness of five tanks with different filters); experimental "Changes one variable on purpose and measures the result" (give four jars of tank water different amounts of food). "Only an experiment can show a cause. A comparative study can find a pattern. But the groups may differ in other ways too." The bank's u11-r5 (one tank every morning for two weeks: descriptive) and u11-r6 (five tanks that already have different filters: comparative, not experimental, because no one changed the filters on purpose) are said, not asked. The check is u11-s3, its stem split and "water from" dropped (plan call 4). The thread: to find a cause, the fair test is an experiment.</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-pr", "s09-cv"],t:0.25,note:"Prediction: to show that food clouds the water, what study would you run? Students write one line. Collect two answers; do not judge."},
+    {show:["s09-k1", "s09-kinds", "s09-sim", "s09-side"],hide:"s09-cv",stage:"s09-sim:desc",focus:"s09-sim",t:0.5,note:"Descriptive: it observes and records what is there. The class logs one tank each morning. Nothing is compared and nothing is changed."},
+    {show:"s09-k2",stage:"s09-sim:comp",t:0.5,note:"Comparative: it compares groups that already differ. Five tanks with five different filters. No one changed the filters on purpose. \"A comparative study can find a pattern. But the groups may differ in other ways too.\""},
+    {show:"s09-k3",stage:"s09-sim:exp",t:0.5,note:"Experimental: it changes one variable on purpose. Four jars get different amounts of food. The prediction's answer: to show a cause, run an experiment."},
+    {show:"s09-rule",hide:"s09-kinds",t:1.0,note:"Students copy the rule card: ask two questions. Is anything compared? Is anything changed on purpose? Only an experiment can show a cause."},
+    {show:["s09-check", "s09-ckb"],hide:"s09-side",t:1.0,note:"Hands up for A, B or C. The check stands alone in the band: the cards and the rule step back."},
+    {show:"s09-ans",hide:"s09-q",cls:{"s09-b": "right", "s09-check": "done"},t:0.5,note:"The stem steps back for the answer (the 35-word budget). B is right: comparative. It compares places that already differ, and nothing is changed. A (descriptive): it compares three places, so it is comparative. C (experimental): no variable is changed on purpose, so it is not experimental."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="The jar test" data-sec="Investigations" data-ref="Reading §1.1.2">
+  <h2>The jar test</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="jarTest" aria-label="The jar test: four jars of 500 mL of clean tank water on one shelf with 0, 1, 2 and 4 pinches of food; then the pinch chips marked as the independent variable; then one light probe on a jar, the dependent variable, light passing through; then the controlled variables, each with an equals mark; then the no-food jar ringed as the control group."></div>
+    <div class="sidecol col acc" id="s10-side">
+      <div class="card" id="s10-c1" data-label="the jar test"><p class="tag">The jar test</p><p>Four jars each hold 500&nbsp;mL of clean tank water.</p><p>They get 0, 1, 2 or 4&nbsp;pinches of food.</p></div>
+      <div class="card prompt reg pred" id="s10-pr" data-label="predict"><p class="tag">Predict</p><p class="big">What does the class change on purpose?</p></div>
+      <div class="card rule reg r-ivc" id="s10-iv" data-label="rule"><p class="tag">Independent variable</p><p class="big">The independent variable is the one you change on purpose.</p></div>
+      <div class="card rule reg r-dvc" id="s10-dv" data-label="rule"><p class="tag">Dependent variable</p><p class="big">The dependent variable is the one you measure.</p></div>
+      <div class="card" id="s10-c2" data-label="controlled variables"><p class="tag">Controlled variables</p><p>Controlled variables stay the same in every jar.</p></div>
+      <div class="card" id="s10-c3" data-label="control group"><p class="tag">Control group</p><p>The jar with no food is the control group.</p><p>The other jars are compared with it.</p></div>
+      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10-q">In the jar test, which is a controlled variable?</p>
+        <ol class="opts col1" id="s10-opts" data-lay="col"><li class="opt" id="s10-a" data-ok="1" data-fb="Correct. It is kept the same so that only the food differs."><b>A</b><span id="s10-at">The temperature of the jars</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="That is the independent variable, the one changed on purpose."><b>B</b><span id="s10-bt">The pinches of food</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="That is the dependent variable, the one measured."><b>C</b><span id="s10-ct">The light probe reading</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer"><b class="k">A.</b> It is kept the same so that only the food differs.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §1.1.2: "The class planned the jar test. Four jars each hold 500 mL of clean tank water. They get 0, 1, 2 or 4 pinches of food. After two days, a light probe measures each jar." "The independent variable is the one you change on purpose. Here it is the food. The dependent variable is the one you measure. Here it is the light. Controlled variables stay the same in every jar, like the volume of water and the place." "The jar with no food is the control group. It gets no change. The other jars are compared with it." The reading's variables sorter (SORTS.jar), said aloud: pinches of fish food added, independent; light passing through after two days, dependent; the volume of water (500 mL), where the jars stand (the same shelf, out of the sun), the kind of fish food and the time before the reading (two days), controlled. The colors are the legend's: the independent variable orange, the dependent variable blue, controlled variables gray with "=". The bank's u11-r7 (the independent variable is the number of pinches; the light is the dependent variable; the volume is controlled) and u11-r8 (the control group is the jar with no food; not the 4-pinch jar, which has the largest change; not "the jar that ends up cloudiest": the control is chosen before the test, not by its result) are said, not asked. The check is u11-s4; on its frame the picture returns to the plain setup, so no role label names options A and B. The thread: a fair test changes one thing.</aside>
+  <script>Deck.frames('s10',[
+    {show:"s10-c1",stage:"s10-sim:setup",focus:"s10-sim",t:0.25,note:"The jar test, planned by the class: four jars each hold 500 mL of clean tank water; they get 0, 1, 2 or 4 pinches of food. After two days, a light probe measures each jar."},
+    {show:"s10-pr",hide:"s10-c1",t:0.5,note:"Prediction: what does the class change on purpose? Students say it to a partner, then hands up."},
+    {show:"s10-iv",hide:"s10-pr",stage:"s10-sim:iv",t:1.0,note:"Students copy the rule card: the independent variable is the one you change on purpose. Here it is the food: the pinch chips turn orange. The prediction's answer."},
+    {show:"s10-dv",hide:"s10-iv",stage:"s10-sim:dv",t:0.75,note:"The dependent variable is the one you measure. Here it is the light passing through, read by one probe: blue."},
+    {show:"s10-c2",hide:"s10-dv",stage:"s10-sim:ctrl",t:0.5,note:"Controlled variables stay the same in every jar: 500 mL each, the same shelf out of the sun, the same kind of food, two days. Each carries an \"=\" mark."},
+    {show:"s10-c3",hide:"s10-c2",stage:"s10-sim:control",t:0.5,note:"The jar with no food is the control group: it gets no change, and the other jars are compared with it. The dashed ring marks it. It is chosen before the test (u11-r8)."},
+    {show:"s10-check",hide:"s10-c3",stage:"s10-sim:setup",t:1.0,note:"Hands up for A, B or C. The check stands alone: the cards step back and the picture returns to the plain setup, with no role labels."},
+    {show:"s10-ans",stage:"s10-sim:control",cls:{"s10-a": "right", "s10-check": "done"},t:0.5,note:"A is right: the temperature of the jars. It is kept the same so that only the food differs. B (the pinches of food): that is the independent variable, the one changed on purpose. C (the light probe reading): that is the dependent variable, the one measured."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="A jar on the windowsill" data-sec="Investigations" data-ref="Reading §1.1.2">
+  <h2>A jar on the windowsill</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="jarTest" aria-label="The jar test on its shelf in the shade, a sunny window at the right with its sill; then the 4-pinch jar moves off the shelf onto the sunny windowsill."></div>
+    <div class="sidecol col acc" id="s11-side">
+      <div class="card" id="s11-c1" data-label="the windowsill"><p class="tag">The windowsill</p><p>One group moves jar&nbsp;4 to a sunny windowsill.</p></div>
+      <div class="card prompt reg pred" id="s11-pr" data-label="predict"><p class="tag">Predict</p><p class="big">Suppose jar&nbsp;4 changes the most. Was it the food or the sun?</p></div>
+      <div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Jar&nbsp;4 now gets more food and more sun.</p><p class="big">Change one thing at a time.</p><p class="big">If two things change, you cannot tell which caused the result.</p></div>
+      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">Why does the sunny windowsill weaken the jar test?</p>
+        <ol class="opts col1" id="s11-opts" data-lay="col"><li class="opt" id="s11-a" data-ok="0" data-fb="The control gets no food. The problem is that light and warmth now differ too."><b>A</b><span id="s11-at">The windowsill jar becomes the control.</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="The probe measures well, but the jars now differ in two ways. The test can no longer show which one caused a change."><b>B</b><span id="s11-bt">It does not; the probe still works.</span></li><li class="opt" id="s11-c" data-ok="1" data-fb="Correct. Every variable except the food must stay the same in all jars."><b>C</b><span id="s11-ct">Light and warmth now differ too, so the food may not explain it.</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer"><b class="k">C.</b> Every variable except the food must stay the same in all jars.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §1.1.2: "Change one thing at a time. If two things change, you cannot tell which one caused the result." No frame says which jar ends up cloudiest: slide 12 predicts that, and no source gives a windowsill result. The check is u11-r9, its stem and options cut to keep the check frame at 35 words (plan call 4): the bank's "either one, not the food, could explain a difference" is kept as "so the food may not explain it". Misconception 5, in the blueprint's words: "Changing two things at once saves time in an experiment." Correction: "The mission case "Two changes at once" shows the result cannot tell which change caused it." The anticipation guide's ag2 ("A good experiment changes only one variable at a time.") is true: agree. "If two things change at once, the result cannot show which one caused it." The thread: a fair test stays fair only if one thing changes.</aside>
+  <script>Deck.frames('s11',[
+    {show:"s11-c1",stage:"s11-sim:window",focus:"s11-sim",t:0.25,note:"The same jar test. One group moves jar 4, the 4-pinch jar, to a sunny windowsill. The other jars stay on the shaded shelf."},
+    {stage:"s11-sim:sun",label:"jar 4 moves",t:0.25,note:"Jar 4 moves onto the sill. Ask: what is different for jar 4 now?"},
+    {show:"s11-pr",hide:"s11-c1",t:0.5,note:"Prediction: suppose jar 4 changes the most. Was it the food or the sun? Hands up for the food, the sun, or cannot tell. Count; do not judge."},
+    {show:"s11-rule",hide:"s11-pr",t:1.0,note:"Students copy the rule card: jar 4 now gets more food and more sun. Change one thing at a time. If two things change, you cannot tell which caused the result. The prediction's answer: you cannot tell. The anticipation guide's ag2 is true: a good experiment changes only one variable at a time."},
+    {show:"s11-check",hide:"s11-rule",t:1.0,note:"Hands up for A, B or C. The check stands alone: the rule card steps back; the picture stays with jar 4 on the sill."},
+    {show:"s11-ans",hide:["s11-q", "s11-at", "s11-bt"],cls:{"s11-c": "right", "s11-check": "done"},t:0.5,note:"The stem and the wrong options' words step back for the answer (the 35-word budget); their letters stay. C is right: light and warmth now differ too, so the food may not explain it. Every variable except the food must stay the same in all jars. A (the windowsill jar becomes the control): the control gets no food. The problem is that light and warmth now differ too. B (it does not; the probe still works): the probe measures well, but the jars now differ in two ways. The test can no longer show which one caused a change. Misconception 5, in the blueprint's words: \"Changing two things at once saves time in an experiment.\" Correction: \"The mission case \"Two changes at once\" shows the result cannot tell which change caused it.\""}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Hypotheses and evidence" data-sec="Evidence" data-ref="Reading §1.1.3">
+  <h2>Hypotheses and evidence</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="jarTest" aria-label="The jar test with the no-food jar ringed as the control group; then a two-day clock turns and the jars cloud by their food; then the light passing through after two days, 97%, 90%, 82% and 64%, with a bar under each; then an arrow under the bars and the chip more food, less light."></div>
+    <div class="sidecol col acc" id="s12-side">
+      <div class="card rule reg" id="s12-rule1" data-label="rule"><p class="tag">Rule</p><p class="big">A hypothesis is a possible reason that can be tested.</p><p class="big">It is often an if-then sentence.</p></div>
+      <div class="card" id="s12-c1" data-label="the hypothesis"><p class="tag">Hypothesis</p><p>If extra food clouds the water, then more food will let less light through.</p></div>
+      <div class="card" id="s12-c2" data-label="prediction"><p class="tag">Prediction</p><p>The “then” part is a prediction.</p></div>
+      <div class="card prompt reg pred" id="s12-pr" data-label="predict"><p class="tag">Predict</p><p class="big">After two days, which jar will pass the least light?</p></div>
+      <div class="card" id="s12-c3" data-label="results"><p class="tag">Results</p><p>Light passing through after two days: 97%, 90%, 82%, 64%.</p></div>
+      <div class="card" id="s12-c4" data-label="evidence"><p class="tag">Evidence</p><p>More food let less light through, as predicted.</p><p>The results are evidence for the hypothesis.</p></div>
+      <div class="card rule reg" id="s12-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">The results support the hypothesis. They do not prove it.</p><p class="big">Another reason might also fit.</p><p class="big">If the light had not changed, the hypothesis would be wrong.</p></div>
+      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s12-q">Which statement about a hypothesis is right?</p>
+        <ol class="opts col1" id="s12-opts" data-lay="col"><li class="opt" id="s12-a" data-ok="0" data-fb="A supported hypothesis is still a hypothesis. A law describes a pattern; it is not a promoted hypothesis."><b>A</b><span id="s12-at">Once supported, it becomes a law.</span></li><li class="opt" id="s12-b" data-ok="1" data-fb="Correct. A later test could always find a case it does not explain."><b>B</b><span id="s12-bt">A test can support it or show it wrong, but never prove it.</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="It must be testable, or no evidence could support it or rule it out."><b>C</b><span id="s12-ct">It does not need to be testable.</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer"><b class="k">B.</b> A later test could always find a case it does not explain.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §1.1.3: "A hypothesis is a possible reason that can be tested. It is often an if-then sentence. 'If extra food clouds the water, then more food will let less light through.' The 'then' part is a prediction. It says what you expect to see." The results are the reading's fictional data: pinches of food 0 (control), 1, 2, 4; light passing through after two days 97, 90, 82, 64 percent. "More food let less light through. That is what the hypothesis predicted. The results are evidence." "The results support the hypothesis. They do not prove it. Another reason might also fit. A later test might not fit. If the light had not changed, the hypothesis would be wrong." <b>Engineering design</b> (C.1(B)'s second clause; plan call 13), in the reading's words: "Engineering designs solutions to problems. The class could design a feeding plan. They test it on the tank for two weeks. They change it if the water clouds again. A design is judged by how well it works." Objective 1.1.2 names no design, so nothing on screen assesses it. Misconception 3, in the blueprint's words: "A test can prove a hypothesis is true." Correction: "The jar test supports the hypothesis. A later test could always find a case it does not explain." Predict now question 2 is answered here. The check is u11-s5 (its option C drops "A hypothesis" and "ever", plan call 4). The thread: the fair test gives evidence; period 1 ends on slide 13.</aside>
+  <script>Deck.frames('s12',[
+    {show:"s12-rule1",stage:"s12-sim:control",focus:"s12-sim",t:0.75,note:"The jar test again, the control group ringed. Students copy the rule card: a hypothesis is a possible reason that can be tested. It is often an if-then sentence."},
+    {show:"s12-c1",hide:"s12-rule1",t:0.25,note:"The class's hypothesis: if extra food clouds the water, then more food will let less light through."},
+    {show:"s12-c2",hide:"s12-c1",t:0.25,note:"The \"then\" part is a prediction: it says what you expect to see."},
+    {show:"s12-pr",hide:"s12-c2",t:0.5,note:"Prediction: after two days, which jar will pass the least light? Hands up for jar 1, 2, 3 or 4 (0, 1, 2 or 4 pinches). Count; do not judge."},
+    {stage:"s12-sim:days",label:"two days",t:0.25,note:"Two days pass: the jars cloud by their food. No readings yet."},
+    {show:"s12-c3",hide:"s12-pr",stage:"s12-sim:results",t:0.25,note:"The light probe readings after two days: 97, 90, 82 and 64 percent. The 4-pinch jar passes the least light: compare with the predictions. These are fictional classroom data."},
+    {show:"s12-c4",hide:"s12-c3",stage:"s12-sim:trend",t:0.5,note:"More food let less light through, as predicted. The results are evidence for the hypothesis."},
+    {show:"s12-rule2",hide:"s12-c4",t:0.75,note:"Students copy the rule card: the results support the hypothesis; they do not prove it. Another reason might also fit. If the light had not changed, the hypothesis would be wrong. Listen for \"the test proved it\" (misconception 3)."},
+    {show:"s12-check",hide:"s12-rule2",t:1.0,note:"Hands up for A, B or C. The check stands alone: the rule card steps back."},
+    {show:"s12-ans",hide:["s12-q", "s12-at", "s12-ct"],cls:{"s12-b": "right", "s12-check": "done"},t:0.5,note:"The stem and the wrong options' words step back for the answer (the 35-word budget); their letters stay. B is right: a test can support it or show it wrong, but never prove it. A later test could always find a case it does not explain. A (once supported, it becomes a law): a supported hypothesis is still a hypothesis. A law describes a pattern; it is not a promoted hypothesis. C (it does not need to be testable): it must be testable, or no evidence could support it or rule it out."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s13" data-period="1" data-title="One picture: a fair test" data-sec="Summary" data-ref="Reading Review">
+  <h2>One picture: a fair test</h2>
+  <div class="body">
+    <div class="card loop" id="s13-loop" data-label="the method" data-zoom="none"><div class="lgrid">
+      <div class="lstep l1" id="s13-l1" data-label="step 1" data-zoom="step"><p class="lh"><b class="k">1. Observe</b> <span class="rtag r-obs">observation</span></p><p class="lbl"><span class="lex">pale gray water; 71% of the light</span></p></div><span class="larr ar-r a12" id="s13-a2" aria-hidden="true">→</span><div class="lstep l2" id="s13-l2" data-label="step 2" data-zoom="step"><p class="lh"><b class="k">2. Ask</b></p><p class="lbl"><span class="lex">Does more food let less light through?</span></p></div><span class="larr ar-r a23" id="s13-a3" aria-hidden="true">→</span><div class="lstep l3" id="s13-l3" data-label="step 3" data-zoom="step"><p class="lh"><b class="k">3. Hypothesis</b> <span class="rtag r-inf">a possible reason</span></p><p class="lbl"><span class="lex">more food, less light</span></p></div>
+      <p class="lup lbl" id="s13-lp" data-label="the loop" data-zoom="step"><span class="larr" aria-hidden="true">↑</span> Share it. Others repeat the test.</p><span class="larr ar-d" id="s13-a4" aria-hidden="true">↓</span>
+      <div class="lstep l5" id="s13-l5" data-label="step 5" data-zoom="step"><p class="lh"><b class="k">5. Support or reject</b> <span class="rtag r-sup">supported</span></p><p class="lbl"><span class="lex">more food: 97% down to 64%</span></p></div><span class="larr ar-l" id="s13-a5" aria-hidden="true">←</span><div class="lstep l4" id="s13-l4" data-label="step 4" data-zoom="step"><p class="lh"><b class="k">4. Test one change</b></p><p class="lbl"><span class="lex chips"><span class="chip c-iv"><span>change: food</span></span><span class="chip c-dv"><span>measure: light</span></span><span class="chip c-eq"><span>= volume, place, time</span></span><span class="chip c-ctl"><span>control group: no food</span></span></span></p></div>
+    </div></div>
+    <div class="s13b">
+      <p class="line" id="s13-thread" data-label="the thread">From what we see to a fair test.</p>
+      <div class="qrow" id="s13-w" data-label="write 90 s"><div><ol class="frames"><li>To test an idea fairly, I change <span class="gap"></span> and measure <span class="gapk"><span class="gap"></span>.</span></li><li>I keep <span class="gap"></span> the same.</li></ol><p class="bank"><b>Word bank:</b> <span>one variable</span> <span>the result</span> <span>everything else</span> <span>the control group</span></p></div><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1: the reading's box "How the method works": "Observe, then ask a testable question. Propose a hypothesis and a prediction. Test it, keeping every other variable the same. Use the evidence to support or reject the hypothesis, and share the results so others can repeat the test. Scientists often loop back to an earlier step." Each step carries its aquarium example from the reading's review table: the observation (the water is pale gray; the probe passes 71% of its light), the testable question, the hypothesis, the test (change the food, measure the light, keep the volume, the place and the time the same, the jar with no food as the control group), the result (97% down to 64%: the hypothesis is supported). The colors are the legend's. Period 1 ends here: collect three notebooks.</aside>
+  <script>Deck.frames('s13',[
+    {show:["s13-l1", "s13-loop"],t:0.25,note:"Step 1, observe: what you see or measure. The aquarium: pale gray water; the probe passes 71 percent of its light (slides 3 and 6)."},
+    {show:["s13-a2", "s13-l2"],t:0.25,note:"Step 2, ask a testable question: does more food let less light through? It names a change and a measurement (slide 8)."},
+    {show:["s13-a3", "s13-l3"],t:0.25,note:"Step 3, a hypothesis: a possible reason that can be tested. More food, less light (slide 12)."},
+    {show:["s13-a4", "s13-l4"],t:0.25,note:"Step 4, test one change: change the food, measure the light, keep the volume, the place and the time the same; the jar with no food is the control group (slides 10 and 11)."},
+    {show:["s13-a5", "s13-l5"],t:0.25,note:"Step 5, support or reject: with more food the light fell from 97 percent to 64 percent, so the hypothesis is supported, not proven (slide 12)."},
+    {show:"s13-lp",t:0.25,note:"The loop: share it, so others can repeat the test. Scientists often loop back to an earlier step."},
+    {show:"s13-thread",t:0.25,note:"The thread of period 1, said together: from what we see to a fair test."},
+    {show:"s13-w",hide:"s13-thread",timer:90,t:1.75,note:"Ninety seconds of writing with the frames and the word bank; the thread steps back for the write step. End of period 1: collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §1.1.1 to §1.1.3">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow" id="s14-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>It is an <span class="gapk"><span class="gap"></span>.</span> It says what we <span class="gapk"><span class="gap"></span>,</span> not why.</li><li>The independent variable is the one we <span class="gap"></span> on purpose.</li><li>A test can <span class="gap"></span> a hypothesis but never <span class="gap"></span> it.</li></ol><p class="bank"><b>Word bank:</b> <span>observation</span> <span>smell</span> <span>change</span> <span>support</span> <span>prove</span></p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>“The water smells slightly sour.” Observation or inference?</td><td class="slot"><span id="s14-a1" data-label="answer 1">An observation. It says what we smell, not why.</span></td></tr>
+        <tr><td>In the jar test, what is the independent variable?</td><td class="slot"><span id="s14-a2" data-label="answer 2">The pinches of fish food.</span></td></tr>
+        <tr><td>Why do the results support the hypothesis but not prove it?</td><td class="slot"><span id="s14-a3" data-label="answer 3">Another reason might also fit.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: an observation (the sour smell, from the reading's sorter, not sorted in period 1), the independent variable of the jar test (slide 10), and why results support but never prove a hypothesis (slide 12). The frames and the bank are the support for the written answers.</aside>
+  <script>Deck.frames('s14',[
+    {t:0.25,note:"Students read the three questions while you take attendance."},
+    {show:"s14-q",timer:90,t:1.5,note:"Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s14-a1",t:0.25,note:"An observation: it says what we smell, not why. A smell is gathered with the senses: qualitative data. Misconception 1, in the blueprint's words: \"The water is cloudy because bacteria are growing\" is an observation. Correction: \"Nobody has seen the bacteria. The cloudiness is the observation; the bacteria are an inference that needs a test.\""},
+    {show:"s14-a2",t:0.25,note:"The pinches of fish food: the one variable the class changes on purpose. The light is the dependent variable."},
+    {show:"s14-a3",t:0.25,note:"Another reason might also fit, and a later test might not fit. Misconception 3, in the blueprint's words: \"A test can prove a hypothesis is true.\" Correction: \"The jar test supports the hypothesis. A later test could always find a case it does not explain.\""}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="Laws and theories" data-sec="Laws and theories" data-ref="Reading §1.1.3">
+  <h2>Laws and theories</h2>
+  <div class="body">
+    <div class="pcover" id="s15-cv" data-label="predict">      <div class="card prompt reg pred" id="s15-pr" data-label="predict"><p class="tag">Predict</p><p class="big">A theory gets more and more evidence. Does it become a law?</p></div></div>
+    <div class="tcover" id="s15-tc" data-label="hypothesis, law and theory"><table class="tbl lt" id="s15-tbl"><thead><tr><th></th><th>What it does</th><th>Example</th></tr></thead><tbody><tr><td>Hypothesis</td><td>Proposes a testable explanation for one observation</td><td>Extra food clouds the tank water.</td></tr><tr><td>Law</td><td>Describes a pattern, often as an equation</td><td>Conservation of mass</td></tr><tr><td>Theory</td><td>Explains why patterns happen, with many lines of evidence</td><td>Atomic theory</td></tr></tbody></table></div>
+    <div class="sim" id="s15-sim" data-sim="lawTheory" aria-label="A model drawn for this lesson: two boxes, before (reactants) and after (products), with the chip total mass: the same; then the before box opens on two like pairs of atoms in two tints; then the after box opens and the four atoms move into it and regroup as two mixed pairs, with the tally atoms before 4, atoms after 4."></div>
+    <div class="sidecol col acc" id="s15-side">
+      <div class="card rule reg" id="s15-rule1" data-label="rule"><p class="tag">Rule</p><p class="big">A scientific law describes a pattern. It says what happens, not why.</p><p class="big">The law of conservation of mass is one.</p><p class="big">In a reaction, the products have the same total mass as the reactants.</p></div>
+      <div class="card prompt reg pred" id="s15-pr2" data-label="predict"><p class="tag">Predict</p><p class="big">Inside, are any atoms made or lost?</p></div>
+      <div class="card rule reg" id="s15-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">A scientific theory explains why patterns happen. It is well tested.</p><p class="big">A reaction moves atoms around. It does not make or destroy them.</p></div>
+      <div class="card rule reg" id="s15-rule3" data-label="rule"><p class="tag">Rule</p><p class="big">A theory never becomes a law. They do different jobs.</p><p class="big">In science, a theory is not a guess.</p></div>
+      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s15-q">What does a scientific theory do that a law does not?</p>
+        <ol class="opts col1" id="s15-opts" data-lay="col"><li class="opt" id="s15-a" data-ok="0" data-fb="A scientific theory is well tested and backed by many lines of evidence."><b>A</b><span id="s15-at">It is a guess.</span></li><li class="opt" id="s15-b" data-ok="0" data-fb="Laws are often equations. A theory is an explanation."><b>B</b><span id="s15-bt">It always gives an equation.</span></li><li class="opt" id="s15-c" data-ok="1" data-fb="Correct. A law states what happens; a theory explains why."><b>C</b><span id="s15-ct">It explains why a pattern happens.</span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer"><b class="k">C.</b> A law states what happens; a theory explains why.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §1.1.3: "A scientific law describes a pattern in nature. It says what happens, not why. The law of conservation of mass is one. In a reaction, the products have the same total mass as the reactants. Unit 6 uses this law." Reactants are the substances you start with; products are the ones you make. "A scientific theory explains why patterns happen. It is well tested. Many kinds of evidence support it. Atomic theory says matter is made of atoms. A reaction moves atoms around but does not make or destroy them. That explains why mass stays the same." "A theory never becomes a law. They do different jobs. In science, a theory is not a guess. An untested guess is closer to a hypothesis." The picture is the deck's own model (plan call 11): two kinds of generic atoms, four of them, in pairs; no element and no mass value (the reading gives none). Its caption: "A model drawn for this lesson. The two colors are two kinds of atoms." Misconception 2, in the blueprint's words: "A scientific theory becomes a law once it has enough evidence." Correction: "A law describes a pattern and a theory explains it. More evidence never turns one into the other." The bank's u11-r10 (the law: "In a chemical reaction, the total mass of the products equals the total mass of the reactants."; "Matter is made of tiny particles called atoms, and this explains why mass is kept in a reaction." is part of a theory; "Extra fish food may make the water cloudy." is a hypothesis) and u11-r11 (atomic theory is not "just a theory": a theory and a law do different jobs) are said, not asked. <b>Careers</b> (C.4(C); the blueprint's "Deck 1.1 notes"; plan call 12), the reading's box in its words: "Chemists and materials scientists study substances and develop new products and tests. The US Bureau of Labor Statistics gives a median pay of $95,060 a year in 2025 and a bachelor's degree as the usual entry level, with about 93,500 jobs. Chemical technicians run tests and keep lab instruments working; their median pay was $60,390, usually with an associate's degree. The Bureau's Occupational Outlook Handbook describes both jobs and how to prepare for them." The thread: the fair test's evidence sits among hypotheses, laws and theories.</aside>
+  <script>Deck.frames('s15',[
+    {show:["s15-pr", "s15-cv"],t:0.5,note:"Prediction: a theory gets more and more evidence. Does it become a law? Hands up for yes, then no. Count; do not judge. Listen for \"when it is proven, it becomes a law\" (misconception 2)."},
+    {show:["s15-rule1", "s15-sim", "s15-side"],hide:"s15-cv",stage:"s15-sim:law",focus:"s15-sim",t:1.0,note:"Students copy the rule card: a scientific law describes a pattern; it says what happens, not why. The law of conservation of mass is one: in a reaction, the products have the same total mass as the reactants. The boxes are closed: the law says nothing about what is inside. Unit 6 uses this law."},
+    {show:"s15-pr2",hide:"s15-rule1",stage:"s15-sim:inside",t:0.5,note:"The before box opens: two pairs of atoms, two kinds. Prediction: inside, are any atoms made or lost? Hands up for made, lost, neither."},
+    {show:"s15-rule2",hide:"s15-pr2",stage:"s15-sim:theory",t:1.0,note:"The atoms move into the after box and regroup: atoms before 4, atoms after 4. Students copy the rule card: a scientific theory explains why patterns happen; it is well tested. A reaction moves atoms around; it does not make or destroy them. That explains why mass stays the same. The prediction's answer: neither."},
+    {show:"s15-rule3",hide:"s15-rule2",t:0.75,note:"A theory never becomes a law: they do different jobs. In science, a theory is not a guess; an untested guess is closer to a hypothesis. The first prediction's answer: no."},
+    {show:"s15-check",hide:"s15-rule3",t:1.0,note:"Hands up for A, B or C. The check stands alone: the rule cards step back."},
+    {show:["s15-ans", "s15-tc"],hide:"s15-sim",cls:{"s15-c": "right", "s15-check": "done"},t:0.5,note:"The answer with the reading's table: hypothesis, law and theory, what each does and an example. C is right: it explains why a pattern happens. A law states what happens; a theory explains why. A (it is a guess): a scientific theory is well tested and backed by many lines of evidence. B (it always gives an equation): laws are often equations. A theory is an explanation."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="Safety in the lab" data-sec="Safety" data-ref="Reading §1.1.4">
+  <h2>Safety in the lab</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="safetyLab" aria-label="A drawing of a school lab with eight numbered spots, left to right: a safety shower, a fire extinguisher, an eyewash station, an open ethanol bottle beside a hot plate, a student pouring with the goggles pushed up, a drink on the bench, a backpack in the aisle, a fume hood; then green square signs on spots 1, 2, 3 and 8; then yellow warning triangles on spots 4 to 7."></div>
+    <div class="sidecol col acc" id="s16-side">
+      <div class="card" id="s16-c1" data-label="safety"><p class="tag">Safety</p><p>Lab work is safe only when everyone knows the dangers and the rules first.</p><p class="lbl thr">Test fairly, and work safely.</p></div>
+      <div class="card prompt reg pred" id="s16-pr" data-label="predict"><p class="tag">Predict</p><p class="big">Which spots show safety equipment? Which show hazards?</p></div>
+      <div class="card spots" id="s16-eq" data-label="safety equipment"><p class="tag">Safety equipment</p><ul class="slist"><li>1. Safety shower</li><li>2. Fire extinguisher</li><li>3. Eyewash station</li><li>8. Fume hood</li></ul><p class="skey lbl"><svg class="sg" viewBox="0 0 40 40" role="img" aria-label="green sign: safety equipment"><use href="#ic-sgreen"/></svg><span>green sign: safety equipment</span></p></div>
+      <div class="card spots" id="s16-hz" data-label="hazards"><p class="tag">Hazards</p><ul class="slist"><li>4. Open ethanol bottle beside a hot plate</li><li>5. Student pouring with goggles pushed up</li><li>6. Drink on the bench</li><li>7. Backpack in the aisle</li></ul><p class="skey lbl"><svg class="sg" viewBox="0 0 40 40" role="img" aria-label="yellow sign: hazard"><use href="#ic-syellow"/></svg><span>yellow sign: hazard</span></p></div>
+      <div class="card rules" id="s16-rules" data-label="rules"><p class="tag">Rules from the Texas Safety Standards</p><p class="rl" id="s16-r1" data-label="rule 1"><span class="rf">1. Wear splash goggles</span><span class="rr"> until all chemicals are put away and the glassware is clean.</span></p><p class="rl" id="s16-r2" data-label="rule 2"><span class="rf">2. Tie back long hair,</span><span class="rr"> and wear shoes that cover the whole foot.</span></p><p class="rl" id="s16-r3" data-label="rule 3"><span class="rf">3. Never eat or drink</span><span class="rr"> in the lab.</span></p><p class="rl" id="s16-r4" data-label="rule 4"><span class="rf">4. Know where the eyewash station,</span><span class="rr"> the safety shower and the exits are.</span></p><p class="rl" id="s16-r5" data-label="rule 5"><span class="rf">5. Report a spill at once.</span><span class="rr"> Rinse a splash off skin or eyes with water for 15&nbsp;minutes.</span></p><p class="rl" id="s16-r6" data-label="rule 6"><span class="rf">6. Wash your hands</span><span class="rr"> with soap for at least 20&nbsp;seconds before you leave.</span></p></div>
+      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s16-q">Ethanol splashes into a student’s eye. What is the first step?</p>
+        <ol class="opts col1" id="s16-opts" data-lay="col"><li class="opt" id="s16-a" data-ok="1" data-fb="Correct. The Texas Safety Standards call for 15&nbsp;minutes of rinsing. The teacher needs to know at once."><b>A</b><span id="s16-at">Rinse the eye at the eyewash station for 15&nbsp;minutes and tell the teacher.</span></li><li class="opt" id="s16-b" data-ok="0" data-fb="Rubbing can make it worse. Rinse at the eyewash station right away."><b>B</b><span id="s16-bt">Rub the eye and wait.</span></li><li class="opt" id="s16-c" data-ok="0" data-fb="A towel does not remove the chemical. Rinse with water at the eyewash station."><b>C</b><span id="s16-ct">Wipe it with a paper towel.</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer"><b class="k">A.</b> The Texas Safety Standards call for 15&nbsp;minutes of rinsing. The teacher needs to know at once.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §1.1.4: "Lab work is safe only when everyone knows the dangers and the rules first. In Texas, the rules come from a guide called the Texas Safety Standards." The lab is the reading's drawn scene ("A drawing of a school lab."), its eight spots numbered left to right. The spots, in the reading's words: 1. Safety shower. Pull the handle to rinse a large chemical splash off the skin and clothes for 15 minutes, or to put out clothing that is on fire. 2. Fire extinguisher. Know where it is. The teacher decides whether to use it; students leave by the nearest exit. 3. Eyewash station. After a splash, hold the eyes open in the stream for 15 minutes and tell the teacher. 4. An open bottle of ethanol beside a hot plate. Its vapor catches fire easily. Cap it and keep it away from heat. 5. A student pours a liquid with the goggles pushed up on the forehead. Splash goggles protect only when they cover the eyes, so they stay on until every chemical is put away. 6. A drink on the lab bench. Never eat or drink in the lab, where food and drink can pick up chemicals. 7. A backpack in the aisle. Someone carrying glassware could trip over it. Bags are stored away from the work area. 8. Fume hood. A fan draws vapors out of the room, so work that gives off harmful vapors is done inside it. Add the school's own equipment list (fire blankets, goggles, a spill kit). Know where each one is before the first lab. The rules are the reading's box "Rules from the Texas Safety Standards", cut for the screen; in full, rule 1 reads "Wear splash-proof safety goggles until all chemicals are put away and the glassware is clean." and rule 5 "Rinse a splash off the skin or eyes with plenty of water for 15 minutes." The thread of period 2: test fairly, and work safely. The check is u11-s7 (its reason split into two sentences).</aside>
+  <script>Deck.frames('s16',[
+    {show:"s16-c1",stage:"s16-sim:scene",cls:{"s16-side": "n540"},focus:"s16-sim",t:0.75,note:"Period 2's thread: test fairly, and work safely. A drawing of a school lab. Lab work is safe only when everyone knows the dangers and the rules first."},
+    {show:"s16-pr",hide:"s16-c1",t:0.5,note:"Prediction: which spots show safety equipment? Which show hazards? Partners name two numbers of each. Collect answers; do not judge."},
+    {show:"s16-eq",hide:"s16-pr",stage:"s16-sim:equip",t:0.5,note:"Safety equipment, the green signs: 1 the safety shower (a large splash or clothing on fire), 2 the fire extinguisher (the teacher decides whether to use it; students leave by the nearest exit), 3 the eyewash station (15 minutes, then tell the teacher), 8 the fume hood (harmful vapors are worked inside it)."},
+    {show:"s16-hz",hide:"s16-eq",stage:"s16-sim:hazards",t:0.5,note:"Hazards, the yellow signs: 4 an open ethanol bottle beside a hot plate (cap it, keep it away from heat), 5 a student pouring with the goggles pushed up (goggles protect only over the eyes), 6 a drink on the bench, 7 a backpack in the aisle (someone carrying glassware could trip)."},
+    {show:["s16-r1", "s16-rules"],hide:"s16-hz",cls:{"s16-side": ""},t:0.25,note:"The Texas Safety Standards, one rule per press. Rule 1: wear splash goggles until all chemicals are put away and the glassware is clean (the reading: \"splash-proof safety goggles\"). Spot 5 breaks it."},
+    {show:"s16-r2",cls:{"s16-r1": "adone"},t:0.25,note:"Rule 2: tie back long hair, and wear shoes that cover the whole foot."},
+    {show:"s16-r3",cls:{"s16-r2": "adone"},t:0.25,note:"Rule 3: never eat or drink in the lab. Spot 6 breaks it."},
+    {show:"s16-r4",cls:{"s16-r3": "adone"},t:0.25,note:"Rule 4: know where the eyewash station, the safety shower and the exits are. Point to the room's own."},
+    {show:"s16-r5",cls:{"s16-r4": "adone"},t:0.25,note:"Rule 5: report a spill at once. Rinse a splash off skin or eyes with water for 15 minutes (the reading: \"with plenty of water\")."},
+    {show:"s16-r6",cls:{"s16-r5": "adone"},t:0.25,note:"Rule 6: wash your hands with soap for at least 20 seconds before you leave."},
+    {show:"s16-check",hide:"s16-rules",t:1.0,note:"Hands up for A, B or C. The check stands alone: the rules step back."},
+    {show:"s16-ans",hide:["s16-q", "s16-bt", "s16-ct"],cls:{"s16-a": "right", "s16-check": "done"},t:0.5,note:"The stem and the wrong options' words step back for the answer (the 35-word budget); their letters stay. A is right: rinse the eye at the eyewash station for 15 minutes and tell the teacher. The Texas Safety Standards call for 15 minutes of rinsing; the teacher needs to know at once. B (rub the eye and wait): rubbing can make it worse. Rinse at the eyewash station right away. C (wipe it with a paper towel): a towel does not remove the chemical. Rinse with water at the eyewash station."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="Reading a Safety Data Sheet" data-sec="Safety" data-ref="Reading §1.1.4">
+  <h2>Reading a Safety Data Sheet</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="sds" aria-label="A sample Safety Data Sheet for ethanol made for this lesson: sixteen section buttons in two rows; then section 2 opens: highly flammable liquid and vapor, causes serious eye irritation, keep away from heat, the flame and exclamation mark pictograms, signal word Danger; then section 9: boiling point 78 °C, flash point 13 °C; then section 4: for the eyes, rinse cautiously with water for several minutes."></div>
+    <div class="sidecol col acc" id="s17-side">
+      <div class="card" id="s17-c1" data-label="the sheet"><p class="tag">Safety Data Sheet</p><p>Every hazardous chemical comes with a Safety Data Sheet, or SDS.</p><p>Its 16 sections are in the same order on every sheet.</p></div>
+      <div class="card prompt reg pred" id="s17-pr" data-label="predict"><p class="tag">Predict</p><p class="big">Ethanol is in hand sanitizer. Does its sheet warn of any danger?</p></div>
+      <div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Section&nbsp;2 gives the hazards.</p><p class="big">It lists the signal word, the hazard statements and the pictograms.</p></div>
+      <div class="card" id="s17-c2" data-label="section 9"><p class="tag">Section&nbsp;9</p><p>Section&nbsp;9 gives properties, like the boiling point.</p><p>Flash point: 13&nbsp;°C. Its vapor can catch fire at room temperature.</p></div>
+      <div class="card" id="s17-c3" data-label="section 4"><p class="tag">Section&nbsp;4</p><p>Section&nbsp;4 gives first aid. For the eyes, use the eyewash station.</p></div>
+      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s17-q">You need to know if a chemical is flammable and what its pictograms are. Which SDS section do you check first?</p>
+        <ol class="opts col1" id="s17-opts" data-lay="col"><li class="opt" id="s17-a" data-ok="0" data-fb="Section&nbsp;9 gives data such as the flash point. The hazard summary and pictograms are in section&nbsp;2."><b>A</b><span id="s17-at">Section&nbsp;9, Physical and chemical properties</span></li><li class="opt" id="s17-b" data-ok="1" data-fb="Correct. Section&nbsp;2 gives the signal word, the hazard statements and the pictograms."><b>B</b><span id="s17-bt">Section&nbsp;2, Hazard(s) identification</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="Section&nbsp;16 gives the date the sheet was prepared or revised. The hazards are in section&nbsp;2."><b>C</b><span id="s17-ct">Section&nbsp;16, Other information</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer"><b class="k">B.</b> Section&nbsp;2 gives the signal word, the hazard statements and the pictograms.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="card" id="s17-c4" data-label="everyday use"><p class="tag">Everyday use</p><p>Ethanol is in many hand sanitizers. Its sheet still says “Danger”.</p><p>Everyday use does not make a chemical safe.</p></div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §1.1.4: "Every hazardous chemical comes with a Safety Data Sheet, or SDS. A federal rule sets its 16 sections. They are in the same order on every sheet. Section 2 gives the hazards. Section 4 gives first aid. Section 9 gives properties, like the boiling point." The rule is OSHA's Hazard Communication Standard. The sample sheet is made for this lesson and names no supplier ("A sample sheet made for this lesson."). Its sixteen sections, in OSHA's order: 1 Identification; 2 Hazard(s) identification; 3 Composition/information on ingredients; 4 First-aid measures; 5 Fire-fighting measures; 6 Accidental release measures; 7 Handling and storage; 8 Exposure controls/personal protection; 9 Physical and chemical properties; 10 Stability and reactivity; 11 Toxicological information; 12 Ecological information; 13 Disposal considerations; 14 Transport information; 15 Regulatory information; 16 Other information. The sample's other lines: section 1, "Ethanol (ethyl alcohol, C₂H₅OH), laboratory grade. Use: laboratory chemical; a solvent and a fuel."; section 5, "Small fire: dry chemical, carbon dioxide, water spray or alcohol-resistant foam. Warning: ethanol can burn with a flame that is almost invisible in daylight."; section 7, "Keep the container tightly closed, in a cool, well-ventilated place, away from flames."; section 8, "Wear: chemical splash goggles and gloves. Work with good air flow, or in a fume hood for large amounts."; section 13, "Never pour waste ethanol down the drain in class."; section 14, "UN number: 1170. Hazard class: 3, flammable liquid."; section 16, "Prepared: October 2026, as a sample sheet for this lesson." The reading's Try it: "Find the signal word, the flash point and the first aid for the eyes." The flash point is not defined beyond the reading's "its vapor can catch fire at room temperature" (plan call 18). Misconception 4, in the blueprint's words: "A familiar chemical needs no safety equipment." Correction: "Ethanol is highly flammable and causes serious eye irritation, and its Safety Data Sheet calls for eye protection." Predict now question 3 is answered here. The check is u11-r13, its stem split into two sentences.</aside>
+  <script>Deck.frames('s17',[
+    {show:"s17-c1",stage:"s17-sim:grid",focus:"s17-sim",t:0.5,note:"A sample Safety Data Sheet for ethanol, made for this lesson. Every hazardous chemical comes with one; its 16 sections are in the same order on every sheet (OSHA's Hazard Communication Standard)."},
+    {show:"s17-pr",hide:"s17-c1",t:0.5,note:"Prediction: ethanol is in hand sanitizer. Does its sheet warn of any danger? Hands up for yes, then no. Listen for \"it is safe, we put it on our hands\" (misconception 4)."},
+    {show:"s17-rule",hide:"s17-pr",stage:"s17-sim:s2",t:1.0,note:"Section 2 opens. Students copy the rule card: section 2 gives the hazards: the signal word, the hazard statements and the pictograms. Read them: highly flammable liquid and vapor; causes serious eye irritation; signal word Danger. The prediction's answer: yes."},
+    {show:"s17-c2",hide:"s17-rule",stage:"s17-sim:s9",t:0.25,note:"Section 9 gives properties: boiling point 78 °C; flash point 13 °C. Its vapor can catch fire at room temperature."},
+    {show:"s17-c3",hide:"s17-c2",stage:"s17-sim:s4",t:0.25,note:"Section 4 gives first aid. For the eyes: rinse cautiously with water for several minutes; in a school lab, the Texas Safety Standards call for 15 minutes at the eyewash station."},
+    {show:"s17-check",hide:"s17-c3",stage:"s17-sim:grid",t:1.0,note:"Hands up for A, B or C. The check stands alone: the cards step back and the sheet closes to its sixteen sections."},
+    {show:"s17-ans",hide:"s17-q",stage:"s17-sim:s2",cls:{"s17-b": "right", "s17-check": "done"},t:0.5,note:"The stem steps back for the answer (the 35-word budget); section 2 opens again. B is right: section 2, Hazard(s) identification. Section 2 gives the signal word, the hazard statements and the pictograms. A (section 9): section 9 gives data such as the flash point. The hazard summary and pictograms are in section 2. C (section 16): section 16 gives the date the sheet was prepared or revised. The hazards are in section 2."},
+    {show:"s17-c4",hide:"s17-check",t:0.75,note:"Ethanol is in many hand sanitizers. Its sheet still says \"Danger\". Everyday use does not make a chemical safe. Misconception 4, in the blueprint's words: \"A familiar chemical needs no safety equipment.\" Correction: \"Ethanol is highly flammable and causes serious eye irritation, and its Safety Data Sheet calls for eye protection.\""}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="Hazard pictograms" data-sec="Safety" data-ref="Reading §1.1.4">
+  <h2>Hazard pictograms</h2>
+  <div class="body">
+    <div class="sim" id="s18-sim" data-sim="ghs" aria-label="The nine hazard pictograms drawn in code, three by three, each a black symbol in a white diamond with a red border and its name: flame, flame over circle, exclamation mark, corrosion, skull and crossbones, health hazard, gas cylinder, exploding bomb, environment; then corrosion ringed with its meaning; then the flame and the exclamation mark ringed with their meanings."></div>
+    <div class="sidecol col acc" id="s18-side">
+      <div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A hazard pictogram is a black symbol in a white, red-bordered diamond.</p><p class="big">US labels use eight of them. A ninth shows harm to water life.</p></div>
+      <div class="card prompt reg pred" id="s18-pr" data-label="predict"><p class="tag">Predict</p><p class="big">Which one warns of a chemical that burns skin or metal?</p></div>
+      <div class="card" id="s18-c1" data-label="ethanol"><p class="tag">Ethanol</p><p>Ethanol’s sheet shows two: the flame and the exclamation mark.</p></div>
+      <div class="card" id="s18-c2" data-label="signal word"><p class="tag">Signal word</p><p>The signal word shows how bad the hazard is.</p><p>“Danger” is more severe, and “Warning” is less severe.</p></div>
+      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s18-q">Ethanol’s SDS shows the flame pictogram. Which practice follows?</p>
+        <ol class="opts col1" id="s18-opts" data-lay="col"><li class="opt" id="s18-a" data-ok="0" data-fb="Keep the container tightly closed, because the vapor can catch fire."><b>A</b><span id="s18-at">Store it in an open beaker.</span></li><li class="opt" id="s18-b" data-ok="0" data-fb="A hot surface is an ignition source. The SDS says to keep ethanol away from heat."><b>B</b><span id="s18-bt">Heat it on a hot plate to use it faster.</span></li><li class="opt" id="s18-c" data-ok="1" data-fb="Correct. The flame means flammable. Its precaution: keep it away from heat, sparks and flames."><b>C</b><span id="s18-ct">Keep it away from flames, hot plates and sparks.</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer"><b class="k">C.</b> The flame means flammable. Its precaution: keep it away from heat, sparks and flames.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §1.1.4: "A hazard pictogram is a black symbol on a white diamond with a red border. US labels use eight of them. A ninth shows harm to water life. All nine are shown below. The signal word shows how bad the hazard is. 'Danger' is more severe. 'Warning' is less severe." The nine, in the reading's chart order, with their meanings: Flame: catches fire easily; Flame over circle: helps other things burn; Exclamation mark: irritates skin or eyes, or is harmful; Corrosion: burns skin, eyes or metal; Skull and crossbones: poisonous in small amounts; Health hazard: serious long-term harm, such as cancer; Gas cylinder: gas under pressure; Exploding bomb: can explode; Environment: harms water life. The environment symbol belongs to the UN global system only: OSHA does not cover environmental hazards. The symbols are drawn in code, simplified for the screen. Ethanol's sheet: H225 highly flammable liquid and vapor (the flame), H319 causes serious eye irritation (the exclamation mark), signal word Danger. The check is u11-s8 (its option A drops "The SDS says to"; its reason says "heat, sparks and flames" for "ignition sources", plan call 4). Misconception 4, in the blueprint's words: "A familiar chemical needs no safety equipment." Correction: "Ethanol is highly flammable and causes serious eye irritation, and its Safety Data Sheet calls for eye protection."</aside>
+  <script>Deck.frames('s18',[
+    {show:"s18-rule",stage:"s18-sim:nine",cls:{"s18-side": "n500"},focus:"s18-sim",t:1.0,note:"Students copy the rule card: a hazard pictogram is a black symbol in a white, red-bordered diamond. US labels use eight of them; a ninth shows harm to water life. Read the nine names aloud."},
+    {show:"s18-pr",hide:"s18-rule",t:0.5,note:"Prediction: which one warns of a chemical that burns skin or metal? Students point; hands up for a name."},
+    {stage:"s18-sim:corrosion",label:"corrosion",t:0.25,note:"Corrosion: burns skin, eyes or metal. The prediction's answer."},
+    {show:"s18-c1",hide:"s18-pr",stage:"s18-sim:ethanol",t:0.25,note:"Ethanol's sheet shows two: the flame (catches fire easily) and the exclamation mark (irritates skin or eyes, or is harmful)."},
+    {show:"s18-c2",hide:"s18-c1",t:0.5,note:"The signal word shows how bad the hazard is: \"Danger\" is more severe, and \"Warning\" is less severe. Ethanol's sheet says Danger."},
+    {show:"s18-check",hide:"s18-c2",stage:"s18-sim:nine",cls:{"s18-side": ""},t:1.0,note:"Hands up for A, B or C. The check stands alone: the cards step back and the chart returns to the nine, with no ring and no meaning."},
+    {show:"s18-ans",hide:["s18-q", "s18-at", "s18-bt"],stage:"s18-sim:ethanol",cls:{"s18-c": "right", "s18-check": "done", "s18-side": "n500"},t:0.5,note:"The stem and the wrong options' words step back for the answer (the 35-word budget); their letters stay. C is right: keep it away from flames, hot plates and sparks. The flame means flammable; its precaution: keep it away from heat, sparks and flames. A (store it in an open beaker): keep the container tightly closed, because the vapor can catch fire. B (heat it on a hot plate): a hot surface is an ignition source. The SDS says to keep ethanol away from heat."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s19" data-period="2" data-title="Plan a fair test: I do, we do, you do" data-sec="Practice" data-ref="Reading §1.1.1 to §1.1.4">
+  <h2>Plan a fair test: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol">
+      <div class="sim" id="s19-sim" data-sim="plan" aria-label="I do: two jars of tank water at 20 °C and two at 30 °C, the temperature marked orange as the change, the light after two days marked blue as the measurement, a question mark on each, the same food in every jar; we do: a student pouring ethanol into a beaker with the flame and exclamation mark pictograms and the signal word Danger, then splash goggles and gloves; you do: the class aquarium on Day 5."></div>
+      <div class="card yblk" id="s19-yb" data-label="answer in your notebook" data-zoom="none"><p data-zoom="line">Answer in your notebook. Use the bank.</p><p class="bank"><b>Word bank:</b> <span>qualitative</span> <span>quantitative</span> <span>descriptive</span> <span>compared</span> <span>changed</span> <span>theory</span> <span>why</span></p><div class="timer"></div></div>
+    </div>
+    <div class="col acc">
+      <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Write what you observe.</span></li>
+        <li><span class="k">2.</span><span>Ask a testable question.</span></li>
+        <li><span class="k">3.</span><span>Name what you change and what you measure.</span></li>
+        <li><span class="k">4.</span><span>Keep everything else the same.</span></li>
+        <li><span class="k">5.</span><span>Check the safety rules and the SDS.</span></li></ol></div>
+      <div class="card ido" id="s19-i1" data-label="I do: the log"><p class="tag">I do: the log</p><p>The log: 25.0&nbsp;°C on Day&nbsp;1, 26.5&nbsp;°C on Day&nbsp;5.</p></div>
+      <div class="card ido" id="s19-i2" data-label="I do: the question"><p class="tag">I do: the question</p><p>Question: does warmer water let less light through after two days?</p></div>
+      <div class="card ido" id="s19-i3" data-label="I do: the plan"><p class="tag">I do: the plan</p><p>Plan: two jars at 20&nbsp;°C, two at 30&nbsp;°C, the same food.</p></div>
+      <div class="card ido" id="s19-i4" data-label="I do: the variables"><p class="tag">I do: the variables</p><p>Change: temperature. Measure: light after two days. Same: food, volume, time.</p></div>
+      <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do: pouring ethanol</p>
+        <p id="s19-wq">A student will pour ethanol into a beaker. What gear and practices does this need?</p>
+        <p id="s19-w1" data-label="we do: answer">Splash goggles and gloves: the SDS calls for both.</p>
+        <p id="s19-w2">No hot plate or flame nearby: ethanol catches fire easily.</p>
+        <p id="s19-w3">Know where the eyewash station is.</p></div>
+      <table class="tbl yd ydstack" id="s19-yd" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. Write one qualitative and one quantitative observation of Day&nbsp;5.</span><span class="yfa"><span class="yf" id="s19-f1">Qualitative: the water <span class="gapk"><span class="gap"></span>.</span> Quantitative: the <span class="gap"></span> reads <span class="gapk"><span class="gap"></span>.</span></span><span class="slot ya" data-b="s19-a1" data-label="answer 1">Qualitative: the water is pale gray. Quantitative: the thermometer reads 26.5&nbsp;°C.</span></span></td></tr>
+        <tr><td><span class="yq">2. “Count and sketch the plants in the school pond each month.” Which kind of investigation?</span><span class="yfa"><span class="yf" id="s19-f2">It is <span class="gapk"><span class="gap"></span>,</span> because nothing is <span class="gap"></span> or <span class="gapk"><span class="gap"></span>.</span></span><span class="slot ya" data-b="s19-a2" data-label="answer 2">Descriptive. It records what is there over time.</span></span></td></tr>
+        <tr><td><span class="yq">3. “Matter is made of atoms, and this explains why mass is kept.” Hypothesis, law or theory?</span><span class="yfa"><span class="yf" id="s19-f3">It is a <span class="gapk"><span class="gap"></span>,</span> because it explains <span class="gapk"><span class="gap"></span>.</span></span><span class="slot ya" data-b="s19-a3" data-label="answer 3">A theory. It explains why mass is kept.</span></span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <aside class="notes">The steps card turns the reading's method into five steps for any plan: write what you observe; ask a testable question; name what you change and what you measure; keep everything else the same; check the safety rules and the SDS. I do: the reading's temperature study (SORTS.kind: "Two jars at 20 °C and two at 30 °C, with the same food, compared by how much light passes through after two days."), its numbers from the class log (25.0 °C on Day 1, 26.5 °C on Day 5). Think aloud. If students mix up the change and the measurement, the reading's message: "Not yet. Find the one thing that is changed on purpose, then the one thing that is measured. Everything else must stay the same." We do: the bank's u11-r12, a student about to pour ethanol into a beaker; students say each answer before the press. The bank's right option is chemical splash goggles; its wrong options, "Nothing, because ethanol is used in hand sanitizer" (misconception 4) and "A dust mask" (it does not protect the eyes from a splash). The SDS's section 8 calls for chemical splash goggles and gloves; section 7 keeps ethanol away from flames. You do: row 1 is the reading's Try it (any Day 5 entry of each kind is right: 71%, the sour smell, the film); row 2 the reading's kinds sorter (SORTS.kind: descriptive); row 3 u11-r10's theory option. The bank serves all three rows.</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-steps",stage:"s19-sim:warm",focus:"s19-sim",t:0.5,note:"The steps of any plan today: write what you observe; ask a testable question; name what you change and what you measure; keep everything else the same; check the safety rules and the SDS."},
+    {show:"s19-i1",hide:"s19-steps",stage:"s19-sim:warm",t:0.25,note:"I do: a new question from the class log, temperature. Think aloud: the log says 25.0 °C on Day 1 and 26.5 °C on Day 5. The water warmed as it clouded. Step 1, what I observe."},
+    {show:"s19-i2",hide:"s19-i1",stage:"s19-sim:warm",t:0.25,note:"Step 2, a testable question: does warmer water let less light through after two days? It names one change and one measurement."},
+    {show:"s19-i3",hide:"s19-i2",stage:"s19-sim:warm",t:0.25,note:"Step 3, the plan: two jars at 20 °C, two at 30 °C, the same food in every jar. Two of each, so one odd jar cannot decide the result."},
+    {show:"s19-i4",hide:"s19-i3",stage:"s19-sim:warm",t:0.25,note:"Steps 3 and 4: change the temperature (orange), measure the light after two days (blue), keep the food, the volume and the time the same. The question marks: the results are not in yet."},
+    {show:["s19-w", "s19-wq"],hide:"s19-i4",stage:"s19-sim:pour",t:0.5,note:"We do: a student will pour ethanol into a beaker. What gear and practices does this need? Students say each answer before the press. Step 5: the safety rules and the SDS (slides 16 to 18)."},
+    {show:["s19-w1", "s19-w2", "s19-w3"],hide:"s19-wq",stage:"s19-sim:gear",t:0.5,note:"The question steps back for the answer (the 35-word budget); the card's title keeps the task. Splash goggles and gloves: the SDS calls for both (section 8). No hot plate or flame nearby: ethanol catches fire easily. Know where the eyewash station is. Not a dust mask, and not \"nothing, because it is in hand sanitizer\"."},
+    {show:["s19-yd", "s19-yb"],hide:"s19-w",stage:"s19-sim:tank",t:0.25,note:"You do: three tasks in the notebook, one per row. Each row has a sentence frame; the word bank serves all three. Read the three rows aloud."},
+    {timer:180,label:"timer 3 min",t:3.0,note:"Three minutes of silent work. Circulate and read the frames."},
+    {show:"s19-a1",hide:"s19-f1",t:0.25,note:"Qualitative: the water is pale gray. Quantitative: the thermometer reads 26.5 °C. Any Day 5 entry of each kind is right: the sour smell or the white film; 71% of the light."},
+    {show:"s19-a2",hide:"s19-f2",t:0.25,note:"Descriptive: it records what is there over time. Nothing is compared and nothing is changed on purpose."},
+    {show:"s19-a3",hide:"s19-f3",t:0.25,note:"A theory: it explains why mass is kept. The law only states that mass is kept (slide 15)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 1.1.1, 1.1.3, 1.1.4">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s20-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s20-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s20-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>tick each criterion; did you use a word from the bank?</span></li>
+        <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as 6.6. The self-check adds: "Did you use a word from the bank?"</aside>
+  <script>Deck.frames('s20',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you use a word from the bank?"},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 1.1.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s21-pr"><p>A student writes: “Observation: bacteria are making the water cloudy.” Explain what is wrong.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. Find the error.</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Nobody has <span class="gap"></span> the bacteria.</li><li>So the bacteria are an <span class="gapk"><span class="gap"></span>,</span> not an observation.</li><li>The observation is that the water is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>seen</span> <span>inference</span> <span>pale gray</span> <span>test</span> <span>observation</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>nobody saw the bacteria?</li><li>a possible reason is an inference?</li><li>the observation is what was seen or measured?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Nobody has seen the bacteria. So the bacteria are an inference, not an observation. The observation is that the water is pale gray.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Ask: what did anyone actually see or measure?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"but it is probably true\" (an inference can be right and still needs a test; misconception 1)."},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they use a word from the bank?"},
+    {show:"s21-sample",hide:"s21-pr",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. Reading §1.1.1: an observation is what you see or measure; an inference is a possible reason, and it needs a test (slide 6). Misconception 1, in the blueprint's words: \"The water is cloudy because bacteria are growing\" is an observation. Correction: \"Nobody has seen the bacteria. The cloudiness is the observation; the bacteria are an inference that needs a test.\""}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 1.1.3">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s22-pr"><p>A classmate says: “Atomic theory is just a theory. When it is proven, it will become a law.” Explain the error.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. Find the error.</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>A law describes <span class="gap"></span> happens.</li><li>A theory explains <span class="gap"></span> it happens.</li><li>More evidence never turns a theory into a <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>what</span> <span>why</span> <span>law</span> <span>guess</span> <span>evidence</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>a law: what happens?</li><li>a theory: why, well tested?</li><li>no theory becomes a law?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>A law describes what happens. A theory explains why it happens. More evidence never turns a theory into a law.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: what job does a law do, and what job does a theory do?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"a theory is just a guess\" (misconception 2)."},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they use a word from the bank?"},
+    {show:"s22-sample",hide:"s22-pr",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. Reading §1.1.3: a law describes a pattern; a theory explains why patterns happen and is well tested; a theory never becomes a law, and in science a theory is not a guess (slide 15). Misconception 2, in the blueprint's words: \"A scientific theory becomes a law once it has enough evidence.\" Correction: \"A law describes a pattern and a theory explains it. More evidence never turns one into the other.\""}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 1.1.4">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s23-pr"><p>A student says: “Ethanol is in hand sanitizer, so I do not need goggles.” Explain the error.</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. Find the error.</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Ethanol’s SDS shows the signal word <span class="gapk"><span class="gap"></span>.</span></li><li>Ethanol catches fire easily and causes serious <span class="gap"></span> irritation.</li><li>So the student must wear <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>Danger</span> <span>Warning</span> <span>eye</span> <span>splash goggles</span> <span>flammable</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the signal word Danger?</li><li>flammable and a serious eye irritant?</li><li>splash goggles?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Ethanol’s SDS shows the signal word Danger. Ethanol catches fire easily and causes serious eye irritation. So the student must wear splash goggles.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.2,note:"Read the prompt aloud. Ask: what does ethanol's Safety Data Sheet say?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"people put it on their hands, so it is safe\" (misconception 4)."},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they use a word from the bank?"},
+    {show:"s23-sample",hide:"s23-pr",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The sample SDS: section 2, signal word Danger, highly flammable liquid and vapor, causes serious eye irritation; section 8, chemical splash goggles and gloves (slides 17 and 18). Misconception 4, in the blueprint's words: \"A familiar chemical needs no safety equipment.\" Correction: \"Ethanol is highly flammable and causes serious eye irritation, and its Safety Data Sheet calls for eye protection.\""}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s24" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 1.1.1 to 1.1.4">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No, the bacteria part is an inference</span></li></ol><p class="reason">Nobody has seen the bacteria. The cloudiness is the observation.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>Supported, not proven</span></li></ol><p class="reason">A later test could always find a case it does not explain.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>Yes, it can seriously irritate the eyes</span></li></ol><p class="reason">Ethanol is highly flammable and causes serious eye irritation.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>How can a class find out why the aquarium water turned cloudy?</p></div>
+        <ol class="rail"><li id="s24-r1">Claim</li><li id="s24-r2">Evidence</li><li id="s24-r3">Reasoning</li><li id="s24-r4">Self-check</li><li id="s24-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s24-f1">The class can find out with a fair test. A testable question is <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f2" data-label="evidence">We observed that the water <span class="gapk"><span class="gap"></span>.</span> With more food, the light fell from <span class="gap"></span> to <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f3" data-label="reasoning">One inference is <span class="gapk"><span class="gap"></span>,</span> but it needs a test. We would change <span class="gapk"><span class="gap"></span>,</span> measure <span class="gap"></span> and keep <span class="gap"></span> the same.</li>
+            </ol>
+            <p class="bank"><b>Word bank:</b> <span>observation</span> <span>inference</span> <span>testable question</span> <span>hypothesis</span> <span>independent variable</span></p><p class="bank" id="s24-bank2"><span>dependent variable</span> <span>controlled variable</span> <span>control group</span> <span>evidence</span></p></div>
+            <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">an observation</span></span><span class="chip"><span class="line">a testable question</span></span><span class="chip"><span class="line">change one thing</span></span><span class="chip"><span class="line">a control group</span></span><span class="chip"><span class="line">support, not prove</span></span></p></div>
+            <div class="card reg" id="s24-sample" data-label="sample 1"><p class="tag">Sample, part 1</p><p>We observed that the water turned pale gray. One inference is extra food, but it needs a test. A testable question is: does more food let less light through?</p></div>
+            <div class="card reg" id="s24-sample2" data-label="sample 2"><p class="tag">Sample, part 2</p><p>We would change only the food, with a no-food jar as the control group. The light fell from 97% to 64%. This supports the idea but does not prove it.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Each reason is the anticipation guide's own feedback, cut. Then the CER exit ticket on the driving question, which stays on screen throughout. The frames are the reading's four starters, all four used: the claim ("The class can find out with a fair test. A testable question is ____."), the evidence ("We observed that the water ____." and "With more food, the light fell from ____ to ____."), the reasoning ("One inference is ____, but it needs a test. We would change ____, measure ____ and keep ____ the same."). The bank is the reading's. The blueprint's long driving question: "On Monday the class aquarium was clear; by Friday the water was pale gray. How can a class find out why the aquarium water turned cloudy?" Collect the exit tickets.</aside>
+  <script>Deck.frames('s24',[
+    {show:["s24-p1", "s24-A"],t:0.5,note:"Read question 1 again: \"The water is cloudy because bacteria are growing.\" Is this an observation? (The stems are said, not shown: the 35-word budget.) Answer 1: B, no, the bacteria part is an inference. Nobody has seen the bacteria; the cloudiness is the observation (slide 6). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Read question 2 again: a test turns out as the hypothesis predicted; what does that show? Answer 2: A, the hypothesis is supported, not proven. A later test could always find a case it does not explain (slide 12)."},
+    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Read question 3 again: ethanol is in hand sanitizer; do you need goggles to pour it? Answer 3: C, yes, it can seriously irritate the eyes. Ethanol is highly flammable and causes serious eye irritation, and its Safety Data Sheet calls for eye protection (slides 17 and 18)."},
+    {show:["s24-f1", "s24-fr", "s24-B"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.5,note:"Exit ticket on the driving question. Claim first: the class can find out with a fair test. What testable question would it ask?"},
+    {show:"s24-f2",cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: what the class observed (slides 3 and 6), and the jar test's light readings, 97% to 64% (slide 12)."},
+    {show:"s24-f3",cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3.0,note:"Reasoning: an inference needs a test; one change, one measurement, everything else the same (slides 10 and 11). Three minutes of writing."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.25,note:"Self-check with the five chips: an observation; a testable question; change one thing; a control group; support, not prove."},
+    {show:"s24-sample",hide:["s24-fr", "s24-check"],cls:{"s24-r4": "done", "s24-r5": "now"},t:0.25,note:"Compare with the first part of the sample: the observation, the inference and the testable question."},
+    {show:"s24-sample2",cls:{"s24-sample": "adone"},t:0.25,note:"Compare with the second part: one change, a control group, the evidence, and support, not proof. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s25" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">Targets</p>
+    <ol class="rate">
+        <li id="s25-t1"><span><b class="mono lbl">1.1.1</b> observations, inferences, data and testable questions</span><span class="rev small">Review: slides&nbsp;6 to 8</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">1.1.2</b> kinds of investigation, variables and control groups</span><span class="rev small">Review: slides&nbsp;9 to 11</span></li>
+        <li id="s25-t3"><span><b class="mono lbl">1.1.3</b> hypotheses, laws and theories</span><span class="rev small">Review: slides&nbsp;12 and 15</span></li>
+        <li id="s25-t4"><span><b class="mono lbl">1.1.4</b> safety gear and practices, and Safety Data Sheets</span><span class="rev small">Review: slides&nbsp;16 to 18</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.3,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s25-t1": "now"},label:"target 1",t:0.3,note:"Fingers for target 1.1.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "now"},label:"target 2",t:0.3,note:"Fingers for target 1.1.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "now"},label:"target 3",t:0.3,note:"Fingers for target 1.1.3. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "", "s25-t4": "now"},label:"target 4",t:0.3,note:"Fingers for target 1.1.4. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s26" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 1.1">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a tank of water under a magnifying glass"><use href="#ic-mobs"/></svg><b>Observe and question</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: four jars marked 0, 1, 2 and 4"><use href="#ic-mplan"/></svg><b>Plan the test</b><span>5 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a sheet with a red-bordered hazard diamond"><use href="#ic-msds"/></svg><b>Safety Data Sheet hunt</b><span>6 questions</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 1.2 sorts matter into three kinds. They are elements, compounds and mixtures.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 1.1 (the missions page, missions-1-1.html): Observe and question (4 cases: Cloudy water; Light through the water; A warmer tank; Yellow leaves), Plan the test (5 cases: Three places, one day; Changing the food; Two changes at once; What the results show; A pattern and its explanation), Safety Data Sheet hunt (6 questions answered from the sample sheet). The reading's Next: "Missions for Lesson 1.1: Observe and question, Plan the test and the Safety Data Sheet hunt. Lesson 1.2 sorts matter into elements, compounds and mixtures." (shortened to one line). Misconception 5, in the blueprint's words: "Changing two things at once saves time in an experiment." Correction: "The mission case "Two changes at once" shows the result cannot tell which change caused it."</aside>
+  <script>Deck.frames('s26',[
+    {t:0.5,note:"Point to the three missions. Next: Lesson 1.2 sorts matter into elements, compounds and mixtures."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
