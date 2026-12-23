@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 01a (deck 2.1 built 733bf3a, md5 a6a0fc89; review 01 accepted with fix round 01a: slide 12 and 18 checks beside their picture, cloud `one` point visible, slide 25 Q3 reason; implementer running)
-waiting_for: nothing
+step: 01 accepted after fix 01a (deck md5 85fe13941769edcdbe64182c4595e6be); at the teacher gate, waiting for the teacher's remarks through the managing session. Next: step 02 (blueprint deck line about 27, dark theme and zoom matrix, kit README and docs/handoff-2-1.md, FINAL.md).
+waiting_for: teacher review of deck 2.1 (via session_01QHCxikrnbo4yQrit3GAVzQ)
 
 ## Handoff to a new orchestrator session
 

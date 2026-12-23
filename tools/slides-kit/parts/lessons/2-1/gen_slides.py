@@ -3,8 +3,9 @@
 # import each other; content21.py is this lesson's own file, shared with gen_scratch.py).
 # Each animation is placed only in the rooms the scratch bench proved for its stage (gen_scratch.py ROOMS): the hook; the launch; a wide
 # concept slide's picture over its two-line caption band d1, over no band (full: slide 7's ratio steps), beside the 691 px side column
-# (side: slide 8's postulates card; slide 12's r6 answer beside the lab and its vote beside Thomson's prediction), over a one-row check in
-# its band (slides 7, 9 and 16) or over slide 16's rule card B with the orbit caption; slide 14's summary; slide 20's t-example column.
+# (side: slide 8's postulates card; slide 12's r6 check and its answer beside the lab and its vote beside Thomson's prediction; slide 18's
+# r12 check and its answer beside the cloud at thousand), over a one-row check in its band (slides 7, 9 and 16) or over slide 16's rule
+# card B with the orbit caption; slide 14's summary; slide 20's t-example column.
 # A card, a rule card, a prediction with no picture or a check that stands alone covers the picture area, one at a time (6.6's known
 # limitation: cards replace the picture on card frames). A stage that moves opens at rest on its own frame and plays on the next press:
 # every play's frame follows a frame that shows its host at rest (plan section 4).
@@ -396,8 +397,8 @@ S.append(slide('s11','t-concept wide',"Thomson's model",'Thomson','Reading §2.1
   dict(show='s11-ans',hide='s11-q',cls={'s11-b':'right','s11-check':'done'},note='The question steps back for the answer line (the 35-word budget). ' + ans_note('B','his electrons have little mass, so the mass is spread through the ball.',[('A','the edge','nothing in Thomson\'s model puts the mass at the edge.'),('C','a tiny center','Thomson\'s atom has no tiny center, so nothing is packed anywhere.')])),
   dict(hide='s11-cq',show=['s11-cv3','s11-c2'],note='Thomson\'s model has two features to test: its positive charge is spread out, and so is its mass. The reading: the next experiment tested these two ideas.')]))
 
-# ---------- 12 gold foil (wide; the lab over d1; the card covers it; the check alone, its answer beside the lab at rest; the vote beside
-# Thomson's prediction; the result card covers the picture)
+# ---------- 12 gold foil (wide; the lab over d1; the card covers it; the check and its answer beside the lab at rest (fix 01a); the vote
+# beside Thomson's prediction; the result card covers the picture)
 S.append(slide('s12','t-concept wide','Gold foil','Rutherford','Reading §2.1.4',f'''    {sim('s12-sim','goldFoil',"The gold-foil lab: an alpha source at the left, a thin gold foil at the center, a ring detector screen with 0 and 180 degrees, four counters (fired, nearly straight, turned 10 to 90 degrees, bounced back) and the badge Simulation only. Thomson's prediction: 20,000 fired, 20,000 nearly straight. Then the real experiment: after 100, 99 straight and 1 turned; after 20,000, 19,869 straight, 130 turned and 1 bounced back.")}
 {band('s12-row',caps('s12',[("From 1909, Rutherford's team fired alpha particles at very thin gold foil.",'the lab'),("Thomson's prediction: all 20,000 go nearly straight.","Thomson's prediction"),
   ('After 100 alpha particles, most go straight through.','100 fired'),('20,000 fired: 19,869 straight, 130 turned, 1 bounced back.','20,000 fired')]))}
@@ -413,11 +414,11 @@ S.append(slide('s12','t-concept wide','Gold foil','Rutherford','Reading §2.1.4'
  'The alpha particles are probes, like the probes of the sealed box on slide 2. "Alpha particle" means "a fast, positive particle" here (a helium nucleus may be said; Unit 11). The 7,300 waits for slide 13\'s answer. '
  'The lab is a simulation ("Simulation only."): alpha sources are radioactive. The counts follow Rutherford\'s 1911 result, about 1 in 20,000 turned through 90° or more (the canvas\'s simulation caption on the real runs). '
  'Rutherford, in full: "It was quite the most incredible event that has ever happened to me in my life. It was almost as incredible as if you fired a 15-inch shell at a piece of tissue paper and it came back and hit you." '
- 'The check is the bank\'s r6; it stands alone, its answer frame beside the lab at rest. The vote is the slide item s-gold: a highlight only, not graded; its feedback lines are in the notes of its frame.',
+ 'The check is the bank\'s r6; it and its answer frame stand beside the lab at rest, so "here" points at the lab. The vote is the slide item s-gold: a highlight only, not graded; its feedback lines are in the notes of its frame.',
  [dict(show=['s12-sim','s12-row','s12-p0'],stage='s12-sim:lab',focus='s12-sim',note='From 1909, Rutherford\'s team, Hans Geiger and Ernest Marsden in Manchester, fired alpha particles at very thin gold foil, less than a thousandth of a millimeter thick. The ring is a detector screen; each hit makes a flash. The counters are at 0. The badge: simulation only; alpha sources are radioactive.'),
   dict(hide=['s12-sim','s12-row'],show=['s12-cv','s12-c1'],note='Alpha particles are fast, heavy and positive. Think of them as probes, like the probes of the sealed box on slide 2.'),
-  dict(hide='s12-cv',show=['s12-check','s12-side'],cls={'s12-side':'chkfull'},note='Hands up for A, B or C. The check stands alone, its subject in the stem: what does Thomson\'s spread-out model predict here?'),
-  dict(show=['s12-ans','s12-sim'],hide='s12-q',cls={'s12-a':'right','s12-check':'done','s12-side':''},note='The question steps back for the answer line (the 35-word budget); the lab returns beside the check, at rest. ' + ans_note('A','spread-out charge is too weak to turn a fast, heavy particle around.',[('B','many bounce back','bouncing back needs a strong push from a packed charge, and Thomson\'s model has none.'),('C','all absorbed','nothing in the model is dense enough to stop them; they should pass through.')])),
+  dict(hide='s12-cv',show=['s12-check','s12-sim','s12-side'],note='Hands up for A, B or C. The check stands beside the lab, at rest: what does Thomson\'s spread-out model predict here, in this lab?'),
+  dict(show='s12-ans',hide='s12-q',cls={'s12-a':'right','s12-check':'done'},note='The question steps back for the answer line (the 35-word budget); the lab stays beside the check, at rest. ' + ans_note('A','spread-out charge is too weak to turn a fast, heavy particle around.',[('B','many bounce back','bouncing back needs a strong push from a packed charge, and Thomson\'s model has none.'),('C','all absorbed','nothing in the model is dense enough to stop them; they should pass through.')])),
   dict(hide=['s12-side','s12-check','s12-p0'],show=['s12-row','s12-p1'],stage='s12-sim:thomson',note='Thomson\'s prediction, played out: all 20,000 go nearly straight, bent by a degree or less.'),
   dict(hide='s12-row',show=['s12-vote','s12-side'],note='Vote, not graded: now the team runs the real experiment. What do you predict will happen? Hands up for A, B or C; a click only highlights. Feedback (the slide item s-gold): A, most pass through but a few bounce back: about 1 in 20,000 bounced back from gold foil, and that requires a tiny, dense, positive center. B, all pass through: that is what Thomson\'s model predicts, and it is why the result astonished physicists. C, most bounce back: most passed straight through, which shows the atom is mostly empty space.'),
   dict(hide=['s12-side','s12-p1'],show=['s12-row','s12-p2'],stage='s12-sim:real100',note='After 100 alpha particles, most go straight through: 99 nearly straight, 1 turned. The simulation caption: the counts follow Rutherford\'s 1911 result.'),
@@ -554,27 +555,30 @@ S.append(slide('s17','t-concept wide','Pinning down an electron','Heisenberg','R
   dict(hide='s17-cv3',show=['s17-cq','s17-check'],note='Read the bank\'s full story: a company says its new microscope will film an electron orbiting a nucleus. Hands up for A, B or C. Listen for "a better microscope" (misconception 6).'),
   dict(show='s17-ans',hide='s17-q',cls={'s17-a':'right','s17-check':'done'},note='The question steps back for the answer line (the 35-word budget); the plan\'s answer in full: the uncertainty principle is a property of nature, not of instruments. ' + ans_note('A','the uncertainty principle is a property of nature, not of instruments; better equipment cannot overcome it.',[('B','magnifies enough','no instrument beats this limit, however much it magnifies.'),('C','slowed down','slowing it does not help: pinning down position still blurs momentum, and the reverse.')]))]))
 
-# ---------- 18 find the electron (wide; the cloud over d1; the check alone before the rule card; the cards cover the picture)
+# ---------- 18 find the electron (wide; the cloud over d1; the check and its answer beside the cloud at thousand, at rest, before the rule
+# card (fix 01a); the rule card and the card cover the picture)
 S.append(slide('s18','t-concept wide','Find the electron','Quantum model','Reading §2.1.6',f'''    {sim('s18-sim','cloud',"A 3D cloud of measurements around a center labeled nucleus, drawn far too large: first one dot, then 100 scattered dots, then 1,000 dots, dense near the center and thin farther out, turning slowly; then a dashed ring, Bohr's orbit, with the share of dots inside it. The caption: a model, each dot is one measurement.")}
 {band('s18-row',caps('s18',[("Measure the electron's place again and again. Where will most of the points land?",'predict'),('Each measurement finds it at one point.','one'),
   ('A hundred measurements give scattered points, not a path.','100'),('A cloud appears: dense near the nucleus, thin farther out.','1,000'),
   ("Bohr's orbit marks the most likely distance, but the electron is often elsewhere.","Bohr's orbit")]))}
-{cover('s18-cq', check('s18','In this cloud of points, what does a dense region mean?',['Many electrons are packed into it.','The electron is stuck in that place.','The electron is more likely to be found there.'],True,
+    <div class="sidecol col acc" id="s18-side">
+{check('s18','In this cloud of points, what does a dense region mean?',['Many electrons are packed into it.','The electron is stuck in that place.','The electron is more likely to be found there.'],True,
   'C. The cloud maps where the electron is likely to be.','C',
-  ['Hydrogen has one electron, yet its cloud still has dense and thin parts.','The electron is not fixed; a dense region is only where it is likely.','Right. The cloud is a map of where the electron is likely to be.']), 'check', 'pcover pchk')}
+  ['Hydrogen has one electron, yet its cloud still has dense and thin parts.','The electron is not fixed; a dense region is only where it is likely.','Right. The cloud is a map of where the electron is likely to be.'])}
+    </div>
 {cover('s18-cv', rulecard('s18-rule',['An electron does not follow a path around the nucleus.','A map of likely places is the electron cloud '+es('nube electrónica')+'.','Each likely region is an orbital '+es('orbital')+'.'],tag='The quantum model'), 'rule')}
 {cover('s18-cv2', card('s18-c1','Fuzzy, not hard',["Remember slide 3's bumps? Each atom is a fuzzy cloud, not a hard ball."],'fuzzy, not hard'), 'card')}''',
  'The reading\'s §2.1.6 "Find the electron" (U2.cloud): positions drawn from the reading\'s sampler, P(r) ∝ r²·e^(−2r/a₀); the dots\' radial histogram peaks at Bohr\'s radius a₀, and about a third of them lie inside it (the drawn sample gives 33%; the exact share is 32.3%). '
  'The quantum mechanical model, 1925 to 1927: Heisenberg, Schrödinger and others. Electrons do not really move in circles. "Orbital" means only "a region where an electron is likely to be found"; orbital shapes are Lesson 2.5. The reading\'s "Energy levels are still part of the modern model." is held for slide 19\'s answer. '
  'Misconception 5 (the blueprint): "Today\'s model has electrons orbiting like planets." Correction: "The uncertainty principle rules out exact paths. Orbitals are regions of probability." '
- 'The check is the bank\'s r12; it stands alone, before the rule card (revision 2), and its answer frame steps back the stem (the 35-word budget).',
+ 'The check is the bank\'s r12; it and its answer frame stand beside the cloud at rest, before the rule card (revision 2), and its answer frame steps back the stem (the 35-word budget).',
  [dict(show=['s18-sim','s18-row','s18-p0'],stage='s18-sim:start',focus='s18-sim',note='A center, the nucleus, drawn far too large. Prediction: measure the electron\'s place again and again. Where will most of the points land? Students sketch a guess. Listen for "on a circle" (misconception 5).'),
   dict(hide='s18-p0',show='s18-p1',stage='s18-sim:one',note='Each measurement finds the electron at one point.'),
   dict(hide='s18-p1',show='s18-p2',stage='s18-sim:hundred',note='A hundred measurements give scattered points, not a path. A press during the play lets it finish.'),
   dict(hide='s18-p2',show='s18-p3',stage='s18-sim:thousand',note='A thousand: a cloud appears, dense near the nucleus and thin farther out. The prediction\'s answer: most land close to the nucleus, with no circle.'),
-  dict(hide=['s18-sim','s18-row'],show=['s18-cq','s18-check'],note='Hands up for A, B or C. The check stands alone, before the rule card. Listen for "many electrons".'),
+  dict(hide='s18-row',show=['s18-check','s18-side'],note='Hands up for A, B or C. The check stands beside the cloud of a thousand points, at rest, before the rule card. Listen for "many electrons".'),
   dict(show='s18-ans',hide='s18-q',cls={'s18-c':'right','s18-check':'done'},note='The question steps back for the answer line (the 35-word budget). ' + ans_note('C','the cloud is a map of where the electron is likely to be: a map of probability.',[('A','many electrons','hydrogen has one electron, yet its cloud still has dense and thin parts; density shows probability, not a crowd of electrons.'),('B','stuck','the electron is not fixed; a dense region is only where it is likely.')])),
-  dict(hide='s18-cq',show=['s18-cv','s18-rule'],stage='s18-sim:orbit',note='Students copy the rule card: an electron does not follow a path around the nucleus. A map of likely places is the electron cloud (nube electrónica). Each likely region is an orbital (orbital): only "a region where an electron is likely to be found"; shapes come in Lesson 2.5.'),
+  dict(hide=['s18-side','s18-sim'],show=['s18-cv','s18-rule'],stage='s18-sim:orbit',note='Students copy the rule card: an electron does not follow a path around the nucleus. A map of likely places is the electron cloud (nube electrónica). Each likely region is an orbital (orbital): only "a region where an electron is likely to be found"; shapes come in Lesson 2.5.'),
   dict(hide=['s18-cv','s18-p3'],show=['s18-sim','s18-row','s18-p4'],note='Bohr\'s orbit, the dashed ring, marks the most likely distance, but the electron is often elsewhere: about a third of the dots lie inside it (the chip). Electrons do not really move in circles.'),
   dict(hide=['s18-sim','s18-row'],show=['s18-cv2','s18-c1'],note='Remember slide 3\'s bumps? Each atom is a fuzzy cloud, not a hard ball with orbits. That is the illustration\'s fuller caption.')]))
 
@@ -700,7 +704,7 @@ S.append(slide('s25','t-routine t-exit','Predictions and exit ticket','Exit tick
         <div class="stack">
 {pa('s25-p1',1,Q1,'B',QO1[1],'More than 99.9% of the mass is in the tiny nucleus.','answer 1')}
 {pa('s25-p2',2,Q2,'C',QO2[2],'Uncertainty is a property of nature, not of instruments.','answer 2')}
-{pa('s25-p3',3,Q3,'A',QO3[0],"Each model explained its time's evidence, and its correct parts survive.",'answer 3')}
+{pa('s25-p3',3,Q3,'A',QO3[0],"Each model explained the evidence it had, and good parts survive.",'answer 3')}
         </div>
         <p class="handsup">Hands up if you predicted this.</p>
       </div>
@@ -728,7 +732,7 @@ S.append(slide('s25','t-routine t-exit','Predictions and exit ticket','Exit tick
  'The criteria: a claim that answers the question; one experiment as evidence, with what it showed; reasoning that says what scientists did when the evidence did not fit; at least one science word. Collect the exit tickets.',
  [dict(show=['s25-A','s25-p1'],note='Question 1 from slide 4: where is most of an atom\'s mass? Answer B, in a tiny center: more than 99.9% of the mass is in the tiny nucleus (slide 13). Hands up if you predicted this. Compare with the counts from slide 4.'),
   dict(hide='s25-p1',show='s25-p2',note='Question 2: could better instruments ever track an electron\'s exact path? Answer C, no, never: uncertainty is a property of nature, not of instruments (slide 17). Hands up.'),
-  dict(hide='s25-p2',show='s25-p3',note='Question 3: is a model of the atom useless once it is replaced? Answer A, no, parts of it are still used: each model explained the evidence of its time, and its correct parts survive (slide 19). Hands up.'),
+  dict(hide='s25-p2',show='s25-p3',note='Question 3: is a model of the atom useless once it is replaced? Answer A, no, parts of it are still used: each model explained the evidence it had, and good parts survive (slide 19). Hands up.'),
   dict(hide='s25-A',show=['s25-B','s25-fr','s25-f1'],cls={'s25-r1':'now'},note='Exit ticket on the driving question: how do scientists build a model of something they cannot see? Claim first.'),
   dict(show='s25-f2',cls={'s25-r1':'done','s25-r2':'now'},note='Evidence: one experiment and what it showed, for example the gold foil (slides 12 and 13).'),
   dict(show='s25-f3',cls={'s25-r2':'done','s25-r3':'now'},timer=180,label='write 3 min',note='Reasoning: what did scientists do when new evidence did not fit (slide 19)? Three minutes of writing. Early finishers: the reading\'s fourth starter, "Today\'s model describes electrons as ____."'),

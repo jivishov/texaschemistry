@@ -5,7 +5,9 @@
 // quotients and ratios, no formula, no 2.66 g on c/one, no quotient or chip on s/given; the models' parts against U2.TARGETS and the
 // captions per stage; the tube's bend direction, its equality for every metal and gas, the balance's zero; the gold-foil counters, the
 // bins, Thomson's 1°, the bounce-back angle, the captions and the badge per stage, no "nucleus" in the atoms view; the levels, ΔE, λ, the
-// color words and the spacing; Δx·Δp; the cloud's dot counts, its histogram peak at a₀ within 10% and its inside share. Also: the
+// color words and the spacing; Δx·Δp; the cloud's dot counts, its histogram peak at a₀ within 10% and its inside share; the cloud's one
+// measurement on `one` (fix 01a: its clearance, its distance in a₀, the marker's size and contrast, no canvas line repeating the caption,
+// the statistics unchanged). Also: the
 // painter's smallest label (36 px) and shape (60 px) per stage and room, a zoom sub-unit per stage, the 12 px panel margin, no canvas
 // text cut at an edge, the layout fitting its room; no ellipsis, eV, E = hf, proton, neutron or isotope mark on any canvas; every stage
 // change with motion on at five moments of its length by the layout audit's own overlap check; the tweens 500 to 900 ms (measured to
@@ -43,6 +45,18 @@ const PLAYS={'sealedBox:p3':2400,'sealedBox:p5':1800,'cathodeTube:on':1400,'cath
   /* the per-stage facts of section 4 (facts.js STAGES; chem.js asserts the same on the deck) */
   const metas={};
   for(const [sim,stage,fn] of F.STAGES){const m=(await at(sim,stage)).meta;metas[sim+':'+stage]=m;const [n,p,i]=fn(m);ok(n,p,i)}
+  /* fix 01a: the cloud's one measurement on `one` (the band room, as slide 18 frame 1 shows it): clear of the nucleus disc and its leader
+     line, 0.7 to 1.5 a₀ out on the drawn scale, a marker 24 px or more across (--an, an --ink keyline) that is an ordinary dot from
+     `hundred` on; no canvas line repeating the frame's caption; the 1,000-dot statistics as before the reorder (peak 0.96 a₀, 33.2% inside a₀,
+     the chip 33%) */
+  { const m1=metas['cloud:one'],f1=m1.first||{},later=['hundred','thousand','orbit'].map(s=>[s,(metas['cloud:'+s].first||{}).marker]),mo=metas['cloud:orbit'];
+    ok(`cloud one: the single point (the sample's point ${f1.index}, moved to the front) has ${f1.discGap} px of clear space to the nucleus disc's edge and ${f1.leaderGap} px to its leader line (40 px or more each)`,f1.discGap>=40&&f1.leaderGap>=40,f1);
+    ok(`cloud one: the point lies ${f1.a0} a₀ from the center on the drawn scale (${m1.scale} px per a₀; 0.7 to 1.5 a₀)`,f1.a0>=.7&&f1.a0<=1.5,f1);
+    ok(`cloud one: the point is a marker ${f1.marker} px across (24 px or more), filled --an with a ${f1.keyline} px --ink keyline; from hundred on an ordinary dot (marker ${later.map(([s,v])=>s+' '+v).join(', ')})`,
+      f1.marker>=24&&f1.fill==='an'&&f1.stroke==='ink'&&f1.keyline>=2&&later.every(([,v])=>v===0),{f1,later});
+    ok(`cloud one: no canvas text repeats the frame's caption "Each measurement finds it at one point." (canvas texts: ${(m1.texts||[]).join(' | ')})`,(m1.texts||[]).length>0&&!(m1.texts||[]).some(t=>/one point|measurement finds|finds (the electron|it)/i.test(t)),m1.texts);
+    ok(`cloud: the 1,000 dots' statistics unchanged by the reorder: the histogram peak ${mo.peak} a₀ (0.96 before), ${(mo.insideShare*100).toFixed(1)}% inside a₀ (33.2% before), the chip "inside the orbit: ${mo.inside}%" (33% before)`,
+      mo.peak===.96&&Math.round(mo.insideShare*1000)===332&&mo.inside===33&&mo.samples===1000,{peak:mo.peak,inside:mo.insideShare,chip:mo.inside}) }
   /* the reading's printed values, recomputed in facts.js */
   const AR=[['% hydrogen, water',F.MASS.filter(r=>!r.peroxide).map(r=>r.pctH),['11.2','11.2','11.2']],['% hydrogen, hydrogen peroxide',F.MASS.find(r=>r.peroxide).pctH,'5.9'],
     ['g oxygen per g hydrogen, water and peroxide',[F.OXR.water,F.OXR.peroxide],['7.93','15.83']],['peroxide ÷ water',F.OXR.ratio,'2.0'],
@@ -86,6 +100,8 @@ const PLAYS={'sealedBox:p3':2400,'sealedBox:p5':1800,'cathodeTube:on':1400,'cath
       ['electron "−" '+c.inkOnAn+' on --an']:contrast(c.inkOnAn,c.an),['center "+" '+c.inkOnCat+' on --cat']:contrast(c.inkOnCat,c.cat),['Thomson\'s electron "−" #ffffff on #2b55b8']:contrast('#ffffff','#2b55b8'),
       ['alpha head "+" #ffffff on #0b5951']:contrast('#ffffff','#0b5951'),['carbon sphere edge '+c.cEdge+' on the panel']:contrast(c.cEdge,c.panel)};
     const ls=Object.entries(S).sort((a,b)=>a[1]-b[1])[0];
+    const MK=CT[th+' cloud marker']={'the marker --an on the panel':contrast(c.an,c.panel),'its keyline --ink on the panel':contrast(c.ink,c.panel)};
+    ok(`${th} theme: the cloud's one-measurement marker 3:1 or more against the panel (--an ${MK['the marker --an on the panel'].toFixed(2)}:1, its --ink keyline ${MK['its keyline --ink on the panel'].toFixed(2)}:1)`,Object.values(MK).every(v=>v>=3),MK);
     ok(`${th} theme: symbols and signs inside discs (a fixed ink by the fill's luminance) 3:1 or more (lowest ${ls[0]} ${ls[1].toFixed(2)}:1)`,ls[1]>=3,S);
     const G=CT[th+' glow']={'--glow on the panel':contrast(c.glow,c.panel),'--glow against --accent':contrast(c.glow,c.accent),'--glow hue':hue(c.glow),'--accent hue':hue(c.accent),'--ok hue':hue(c.ok)};
     ok(`${th} theme: --glow a yellow-green (hue ${G['--glow hue']}°) distinct from --accent (${G['--accent hue']}°) and --ok (${G['--ok hue']}°), 3:1 on the panel (${G['--glow on the panel'].toFixed(2)}:1)`,

@@ -436,10 +436,8 @@ html.flow #foot,html.flow #prog{display:none}
 .check>.blk:not(.on){display:none}
 /* the ✓ / ✗ badge of a row option sits 24 px above the option; in a band check the row keeps its 30 px margin */
 .ptrow.ck .checkrow .opts{margin-top:30px}
-/* a check that stands alone on a wide slide (css-64): the side column spans the body on its check frame, and steps back to 691 px on
-   the answer frame, where the picture shows beside it */
-.t-concept.wide>.body>.sidecol.chkfull{left:0;width:auto}
-.sidecol.chkfull .check .q{font-size:52px}.sidecol.chkfull .check .opts.col1 .opt{font-size:48px}.sidecol.chkfull>.card.check{justify-content:center}
+/* a check in the 691 px side column beside its picture (slides 6, 12 and 18; fix 01a: slide 12's check frame no longer spans the body,
+   so css-64's full-width .chkfull rules are gone): the stem at 40 px, the options at 36 px, the answer line at 36 px */
 .sidecol>.card.check{justify-content:center}
 .sidecol .check .opts.col1 .opt{white-space:normal;font-size:36px;line-height:1.15}.sidecol .check .q{font-size:40px}
 .sidecol.acc:not(.chkfull) .check .af>p{font-size:36px}
@@ -1786,7 +1784,12 @@ D.sim('uncertainty',(host)=>mkSim(host,{stages:UN_ST,play:{pin:'start'},dur:{sta
 
 /* ====================================================================================================================================
    9. cloud (slide 18): hydrogen's ground state in 3D, one measurement at a time; Bohr's orbit at a₀ */
-const CL_PTS=(()=>{const r=rng(21118),P=[];for(let i=0;i<1000;i++){const R0=-.5*Math.log(Math.max(1e-12,r()*r()*r())),u=2*r()-1,a=TAU*r(),s=Math.sqrt(1-u*u);P.push({r:R0,x:R0*s*Math.cos(a),y:R0*u,z:R0*s*Math.sin(a)})}return P})();
+/* the first measurement (fix 01a): the seeded sample's point 85 is swapped to the front with point 0. Both lie in the first hundred, so
+   the hundred and the thousand are the same sets of points (the histogram peak and the share inside a₀ do not move); on `one` that point
+   sits 1.35 a₀ from the center, clear of the nucleus disc and its leader line (meta first, asserted by scratch-check.js and chem.js) */
+const CL_FIRST=85;
+const CL_PTS=(()=>{const r=rng(21118),P=[];for(let i=0;i<1000;i++){const R0=-.5*Math.log(Math.max(1e-12,r()*r()*r())),u=2*r()-1,a=TAU*r(),s=Math.sqrt(1-u*u);P.push({r:R0,x:R0*s*Math.cos(a),y:R0*u,z:R0*s*Math.sin(a)})}
+  [P[0],P[CL_FIRST]]=[P[CL_FIRST],P[0]];return P})();
 const CL_IN=CL_PTS.filter(q=>q.r<1).length/CL_PTS.length;
 const CL_PEAK=(()=>{let best=0,at=0;for(let x=.2;x<=3;x+=.01){let d=0;CL_PTS.forEach(q=>{d+=Math.exp(-((q.r-x)**2)/(2*.12*.12))});if(d>best){best=d;at=x}}return Math.round(at*100)/100})();
 const CL_ST=['start','one','hundred','thousand','orbit'],YAW1=.62,PITCH=.32,CL_TURN=3.2;
@@ -1795,22 +1798,45 @@ D.sim('cloud',(host)=>mkSim(host,{stages:CL_ST,play:{hundred:'one',thousand:'hun
   draw(g,p,I,X){const {R,st}=X,c=g.ctx,s=I.stage,k=X.k;let n=Math.round(p.n),yaw=p.yaw;
     if(X.play&&s==='hundred')n=1+Math.round(99*clamp(k/.95,0,1));
     if(X.play&&s==='thousand'){n=100+Math.round(900*clamp(k/.45,0,1));yaw=YAW1*easeIO(clamp((k-.5)/.5,0,1))}
-    const cw=Math.min(760,R.W*.55),cx=R.x0+cw/2,cy=R.y0+R.H/2,sc=Math.min(78,(R.H/2-14)/3.1),cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(PITCH),sp=Math.sin(PITCH),dist=9;
-    c.save();c.beginPath();c.roundRect(R.x0,R.y0,cw,R.H,12);c.clip();const an=g.c('an'),pts=[];
-    for(let i=0;i<n;i++){const q=CL_PTS[i],x1=q.x*cyw+q.z*syw,z1=-q.x*syw+q.z*cyw,y2=q.y*cp-z1*sp,z2=q.y*sp+z1*cp,f=dist/(dist-z2);pts.push({X:cx+x1*sc*f,Y:cy-y2*sc*f,z:z2,r:clamp(9+z2*1.2,6,12)})}
-    pts.sort((a,b)=>a.z-b.z).forEach(q=>{c.globalAlpha=.85;c.fillStyle=an;c.beginPath();c.arc(q.X,q.Y,q.r/2,0,TAU);c.fill()});c.restore();
+    /* two layouts. Wide (the band room): the cloud left, the labels in a column right of it. Narrow (beside the side column, fix 01a): the
+       nucleus label on the first row, the counter right on the second, the cloud under them, the caption at the foot (and the orbit chip
+       above it on `orbit`); the same words in both */
+    const narrow=R.W<1000,capL=narrow?capWrap(g,'A model: each dot is one measurement.',R.W-16):[];
+    let cw,cx,cy,sc,box,rx=0,rw=0;
+    if(!narrow){cw=Math.min(760,R.W*.55);cx=R.x0+cw/2;cy=R.y0+R.H/2;sc=Math.min(78,(R.H/2-14)/3.1);box=[R.x0,R.y0,cw,R.H];rx=R.x0+cw+40;rw=R.x1-rx}
+    else{const top=R.y0+116,bot=R.y1-36-(capL.length-1)*42-16-(s==='orbit'?78:0);cx=R.x0+R.W/2;cy=(top+bot)/2;sc=Math.min(78,((bot-top)/2-14)/3.1);box=[R.x0,top,R.W,bot-top]}
+    const cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(PITCH),sp=Math.sin(PITCH),dist=9;
+    c.save();c.beginPath();c.roundRect(box[0],box[1],box[2],box[3],12);c.clip();const an=g.c('an'),pts=[];
+    for(let i=0;i<n;i++){const q=CL_PTS[i],x1=q.x*cyw+q.z*syw,z1=-q.x*syw+q.z*cyw,y2=q.y*cp-z1*sp,z2=q.y*sp+z1*cp,f=dist/(dist-z2);pts.push({i,X:cx+x1*sc*f,Y:cy-y2*sc*f,z:z2,r:clamp(9+z2*1.2,6,12)})}
+    /* on `one` the single point is a marker 30 px across (--an, a 3 px --ink keyline); from `hundred` on it is an ordinary dot (during the
+       play from `one` it shrinks to one over the play's first 15%) */
+    const mk=s==='one'?1:X.play&&s==='hundred'?1-clamp(k/.15,0,1):0,MK=15,p0=pts.find(q=>q.i===0);
+    pts.sort((a,b)=>a.z-b.z).forEach(q=>{if(q===p0&&mk>0)return;c.globalAlpha=.85;c.fillStyle=an;c.beginPath();c.arc(q.X,q.Y,q.r/2,0,TAU);c.fill()});c.restore();
+    let mr=0;if(p0&&mk>0){mr=lerp(p0.r/2,MK,mk);c.save();c.globalAlpha=lerp(.85,1,mk);c.fillStyle=an;c.beginPath();c.arc(p0.X,p0.Y,mr,0,TAU);c.fill();
+      c.globalAlpha=mk;c.strokeStyle=g.c('ink');c.lineWidth=3;c.stroke();c.restore()}
     if(p.ring>.01)fade(g,p.ring,()=>{c.save();c.setLineDash([14,10]);c.strokeStyle=g.c('ink');c.lineWidth=4;c.beginPath();c.arc(cx,cy,sc,0,TAU);c.stroke();c.restore();
       g.text("Bohr's orbit",cx,cy-sc-30,36,{color:g.c('ink'),halo:8,haloColor:D.mix(g.c('card'),g.c('slide'),.5)})});
     centre(g,cx,cy);st.add(60);
-    const rx=R.x0+cw+40,rw=R.x1-rx;lab(g,'nucleus (drawn far too large)',rx,R.y0+40,{align:'left',color:g.c('ink')});
-    c.save();c.strokeStyle=g.c('line');c.lineWidth=3;c.beginPath();c.moveTo(rx-10,R.y0+48);c.lineTo(cx+36,cy-12);c.stroke();c.restore();
-    const cb=runs(g,[['Measurements: ','ink'],[fmt(n),'e']],rx,R.y0+118,40);
-    let oneL=[];if(s==='one'){oneL=capWrap(g,'Each measurement finds the electron at one point.',rw);oneL.forEach((t,i)=>say(g,t,rx,R.y0+190+i*46,36,{align:'left'}))}
+    /* the nucleus label and its leader line, the counter */
+    let L0,L1,cb;
+    if(!narrow){lab(g,'nucleus (drawn far too large)',rx,R.y0+40,{align:'left',color:g.c('ink')});L0=[rx-10,R.y0+48];L1=[cx+36,cy-12];
+      cb=runs(g,[['Measurements: ','ink'],[fmt(n),'e']],rx,R.y0+118,40)}
+    else{const lb=lab(g,'nucleus (drawn far too large)',R.x0+8,R.y0+24,{align:'left',color:g.c('ink')});L0=[R.x0+60,lb.y1+6];const u=Math.atan2(L0[1]-cy,L0[0]-cx);L1=[cx+36*Math.cos(u),cy+36*Math.sin(u)];
+      cb=runs(g,[['Measurements: ','ink'],[fmt(n),'e']],R.x1-8,R.y0+80,40,{align:'right'})}
+    c.save();c.strokeStyle=g.c('line');c.lineWidth=3;c.beginPath();c.moveTo(L0[0],L0[1]);c.lineTo(L1[0],L1[1]);c.stroke();c.restore();
     let chipB=null;const share=Math.round(CL_PTS.slice(0,n).filter(q=>q.r<1).length/Math.max(1,n)*100);
-    if(p.ring>.01)fade(g,p.ring,()=>{chipB=rchipN(g,[['inside the orbit: ','ink'],[share+'%','e']],rx,R.y0+200,{px:40,align:'left'})});
-    const capL=capWrap(g,'A model: each dot is one measurement.',rw);capL.forEach((t,i)=>lab(g,t,rx,R.y1-18-(capL.length-1-i)*42,{align:'left'}));
-    X.unit({x0:R.x0,y0:R.y0,x1:R.x0+cw,y1:R.y1},'the cloud');if(p.ring>.5)X.unit({x0:cx-sc-14,y0:cy-sc-58,x1:cx+sc+14,y1:cy+sc+14},'the ring');X.unit({x0:rx-6,y0:R.y0+92,x1:cb.x1+6,y1:R.y0+144},'the counter');if(chipB)X.unit(chipB,'the orbit chip');
-    return {dots:n,yaw:Math.round(yaw*1000)/1000,peak:CL_PEAK,inside:share,ring:p.ring>.5,caption:'A model: each dot is one measurement.',dotPx:[6,12]}},
+    const chipAt=narrow?[R.x0+8,R.y1-36-(capL.length-1)*42-16-39]:[rx,R.y0+200];
+    if(p.ring>.01)fade(g,p.ring,()=>{chipB=rchipN(g,[['inside the orbit: ','ink'],[share+'%','e']],chipAt[0],chipAt[1],{px:40,align:'left'})});
+    const capW=narrow?capL:capWrap(g,'A model: each dot is one measurement.',rw);capW.forEach((t,i)=>lab(g,t,narrow?R.x0+8:rx,R.y1-18-(capW.length-1-i)*42,{align:'left'}));
+    X.unit({x0:box[0],y0:box[1],x1:box[0]+box[2],y1:box[1]+box[3]},'the cloud');if(p.ring>.5)X.unit({x0:cx-sc-14,y0:cy-sc-58,x1:cx+sc+14,y1:cy+sc+14},'the ring');
+    X.unit(narrow?{x0:cb.x0-6,y0:cb.y0-8,x1:cb.x1+6,y1:cb.y1+8}:{x0:rx-6,y0:R.y0+92,x1:cb.x1+6,y1:R.y0+144},'the counter');if(chipB)X.unit(chipB,'the orbit chip');
+    /* the first measurement, as drawn: its distance from the center in a₀ on the drawn scale, its clear space to the nucleus disc's edge (r 30,
+       a 3 px edge) and to the leader line (3 px), the marker's size across (0 when it is an ordinary dot) */
+    let first=null;if(p0){const d=Math.hypot(p0.X-cx,p0.Y-cy),rr=mr||p0.r/2,dx=L1[0]-L0[0],dy=L1[1]-L0[1],t=clamp(((p0.X-L0[0])*dx+(p0.Y-L0[1])*dy)/(dx*dx+dy*dy),0,1);
+      const ld=Math.hypot(p0.X-L0[0]-t*dx,p0.Y-L0[1]-t*dy);
+      first={x:Math.round(p0.X),y:Math.round(p0.Y),a0:Math.round(d/sc*100)/100,discGap:Math.round(d-31.5-rr-(mr?1.5:0)),leaderGap:Math.round(ld-1.5-rr-(mr?1.5:0)),
+        marker:mr?Math.round(2*mr):0,keyline:mr?3:0,fill:'an',stroke:mr?'ink':null,index:CL_FIRST}}
+    return {dots:n,yaw:Math.round(yaw*1000)/1000,peak:CL_PEAK,inside:share,ring:p.ring>.5,caption:'A model: each dot is one measurement.',dotPx:[6,12],layout:narrow?'narrow':'wide',scale:Math.round(sc*10)/10,first}},
   meta:()=>({insideShare:CL_IN,peakR:CL_PEAK,turn:{yaw:YAW1,seconds:CL_TURN,rate:Math.round(YAW1/CL_TURN*1000)/1000},samples:CL_PTS.length})}));
 })();
 </script>
@@ -2173,12 +2199,12 @@ D.sim('cloud',(host)=>mkSim(host,{stages:CL_ST,play:{hundred:'one',thousand:'hun
     <div class="pcover" id="s12-cv" data-label="card"><div class="card" id="s12-c1" data-label="alpha particles"><p class="tag">Alpha particles</p><p>Alpha particles are fast, heavy and positive.</p></div></div>
     <div class="pcover" id="s12-cv2" data-label="card"><div class="card" id="s12-c2" data-label="the result"><p class="tag">The result</p><p>About 1 in 20,000 bounced back from the foil.</p></div></div>
   </div>
-  <aside class="notes">The reading's §2.1.4: from 1909, Hans Geiger and Ernest Marsden worked in Rutherford's lab in Manchester. Their first result, in 1909 with platinum foil, was about 1 in 8,000 turned back; Rutherford's 1911 paper gives about 1 in 20,000 for gold. The foil was "less than a thousandth of a millimeter thick". The alpha particles are probes, like the probes of the sealed box on slide 2. "Alpha particle" means "a fast, positive particle" here (a helium nucleus may be said; Unit 11). The 7,300 waits for slide 13's answer. The lab is a simulation ("Simulation only."): alpha sources are radioactive. The counts follow Rutherford's 1911 result, about 1 in 20,000 turned through 90° or more (the canvas's simulation caption on the real runs). Rutherford, in full: "It was quite the most incredible event that has ever happened to me in my life. It was almost as incredible as if you fired a 15-inch shell at a piece of tissue paper and it came back and hit you." The check is the bank's r6; it stands alone, its answer frame beside the lab at rest. The vote is the slide item s-gold: a highlight only, not graded; its feedback lines are in the notes of its frame.</aside>
+  <aside class="notes">The reading's §2.1.4: from 1909, Hans Geiger and Ernest Marsden worked in Rutherford's lab in Manchester. Their first result, in 1909 with platinum foil, was about 1 in 8,000 turned back; Rutherford's 1911 paper gives about 1 in 20,000 for gold. The foil was "less than a thousandth of a millimeter thick". The alpha particles are probes, like the probes of the sealed box on slide 2. "Alpha particle" means "a fast, positive particle" here (a helium nucleus may be said; Unit 11). The 7,300 waits for slide 13's answer. The lab is a simulation ("Simulation only."): alpha sources are radioactive. The counts follow Rutherford's 1911 result, about 1 in 20,000 turned through 90° or more (the canvas's simulation caption on the real runs). Rutherford, in full: "It was quite the most incredible event that has ever happened to me in my life. It was almost as incredible as if you fired a 15-inch shell at a piece of tissue paper and it came back and hit you." The check is the bank's r6; it and its answer frame stand beside the lab at rest, so "here" points at the lab. The vote is the slide item s-gold: a highlight only, not graded; its feedback lines are in the notes of its frame.</aside>
   <script>Deck.frames('s12',[
     {show:["s12-p0", "s12-sim", "s12-row"],stage:"s12-sim:lab",focus:"s12-sim",t:0.25,note:"From 1909, Rutherford's team, Hans Geiger and Ernest Marsden in Manchester, fired alpha particles at very thin gold foil, less than a thousandth of a millimeter thick. The ring is a detector screen; each hit makes a flash. The counters are at 0. The badge: simulation only; alpha sources are radioactive."},
     {show:["s12-c1", "s12-cv"],hide:["s12-sim", "s12-row"],t:0.25,note:"Alpha particles are fast, heavy and positive. Think of them as probes, like the probes of the sealed box on slide 2."},
-    {show:["s12-check", "s12-side"],hide:"s12-cv",cls:{"s12-side": "chkfull"},t:1.0,note:"Hands up for A, B or C. The check stands alone, its subject in the stem: what does Thomson's spread-out model predict here?"},
-    {show:["s12-ans", "s12-sim"],hide:"s12-q",cls:{"s12-a": "right", "s12-check": "done", "s12-side": ""},t:0.5,note:"The question steps back for the answer line (the 35-word budget); the lab returns beside the check, at rest. A is right: spread-out charge is too weak to turn a fast, heavy particle around. B (many bounce back): bouncing back needs a strong push from a packed charge, and Thomson's model has none. C (all absorbed): nothing in the model is dense enough to stop them; they should pass through."},
+    {show:["s12-check", "s12-sim", "s12-side"],hide:"s12-cv",t:1.0,note:"Hands up for A, B or C. The check stands beside the lab, at rest: what does Thomson's spread-out model predict here, in this lab?"},
+    {show:"s12-ans",hide:"s12-q",cls:{"s12-a": "right", "s12-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget); the lab stays beside the check, at rest. A is right: spread-out charge is too weak to turn a fast, heavy particle around. B (many bounce back): bouncing back needs a strong push from a packed charge, and Thomson's model has none. C (all absorbed): nothing in the model is dense enough to stop them; they should pass through."},
     {show:["s12-p1", "s12-row"],hide:["s12-side", "s12-check", "s12-p0"],stage:"s12-sim:thomson",t:0.25,note:"Thomson's prediction, played out: all 20,000 go nearly straight, bent by a degree or less."},
     {show:["s12-vote", "s12-side"],hide:"s12-row",t:0.5,note:"Vote, not graded: now the team runs the real experiment. What do you predict will happen? Hands up for A, B or C; a click only highlights. Feedback (the slide item s-gold): A, most pass through but a few bounce back: about 1 in 20,000 bounced back from gold foil, and that requires a tiny, dense, positive center. B, all pass through: that is what Thomson's model predicts, and it is why the result astonished physicists. C, most bounce back: most passed straight through, which shows the atom is mostly empty space."},
     {show:["s12-p2", "s12-row"],hide:["s12-side", "s12-p1"],stage:"s12-sim:real100",t:0.25,note:"After 100 alpha particles, most go straight through: 99 nearly straight, 1 turned. The simulation caption: the counts follow Rutherford's 1911 result."},
@@ -2361,24 +2387,26 @@ D.sim('cloud',(host)=>mkSim(host,{stages:CL_ST,play:{hundred:'one',thousand:'hun
       <p class="caprow" id="s18-p3" data-label="1,000">A cloud appears: dense near the nucleus, thin farther out.</p>
       <p class="caprow" id="s18-p4" data-label="Bohr's orbit">Bohr's orbit marks the most likely distance, but the electron is often elsewhere.</p>
     </div></div>
-    <div class="pcover pchk" id="s18-cq" data-label="check">      <div class="card check" id="s18-check" data-label="check">
+    <div class="sidecol col acc" id="s18-side">
+      <div class="card check" id="s18-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q" id="s18-q">In this cloud of points, what does a dense region mean?</p>
         <ol class="opts col1" id="s18-opts" data-lay="col"><li class="opt" id="s18-a" data-ok="0" data-fb="Hydrogen has one electron, yet its cloud still has dense and thin parts."><b>A</b><span>Many electrons are packed into it.</span></li><li class="opt" id="s18-b" data-ok="0" data-fb="The electron is not fixed; a dense region is only where it is likely."><b>B</b><span>The electron is stuck in that place.</span></li><li class="opt" id="s18-c" data-ok="1" data-fb="Right. The cloud is a map of where the electron is likely to be."><b>C</b><span>The electron is more likely to be found there.</span></li></ol>
         <div class="af"><p class="ans" id="s18-ans" data-label="answer">C. The cloud maps where the electron is likely to be.</p><p class="fb" aria-live="polite"></p></div>
-      </div></div>
+      </div>
+    </div>
     <div class="pcover" id="s18-cv" data-label="rule"><div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">The quantum model</p><p class="big">An electron does not follow a path around the nucleus.</p><p class="big">A map of likely places is the electron cloud <span class="es">(nube electrónica)</span>.</p><p class="big">Each likely region is an orbital <span class="es">(orbital)</span>.</p></div></div>
     <div class="pcover" id="s18-cv2" data-label="card"><div class="card" id="s18-c1" data-label="fuzzy, not hard"><p class="tag">Fuzzy, not hard</p><p>Remember slide 3's bumps? Each atom is a fuzzy cloud, not a hard ball.</p></div></div>
   </div>
-  <aside class="notes">The reading's §2.1.6 "Find the electron" (U2.cloud): positions drawn from the reading's sampler, P(r) ∝ r²·e^(−2r/a₀); the dots' radial histogram peaks at Bohr's radius a₀, and about a third of them lie inside it (the drawn sample gives 33%; the exact share is 32.3%). The quantum mechanical model, 1925 to 1927: Heisenberg, Schrödinger and others. Electrons do not really move in circles. "Orbital" means only "a region where an electron is likely to be found"; orbital shapes are Lesson 2.5. The reading's "Energy levels are still part of the modern model." is held for slide 19's answer. Misconception 5 (the blueprint): "Today's model has electrons orbiting like planets." Correction: "The uncertainty principle rules out exact paths. Orbitals are regions of probability." The check is the bank's r12; it stands alone, before the rule card (revision 2), and its answer frame steps back the stem (the 35-word budget).</aside>
+  <aside class="notes">The reading's §2.1.6 "Find the electron" (U2.cloud): positions drawn from the reading's sampler, P(r) ∝ r²·e^(−2r/a₀); the dots' radial histogram peaks at Bohr's radius a₀, and about a third of them lie inside it (the drawn sample gives 33%; the exact share is 32.3%). The quantum mechanical model, 1925 to 1927: Heisenberg, Schrödinger and others. Electrons do not really move in circles. "Orbital" means only "a region where an electron is likely to be found"; orbital shapes are Lesson 2.5. The reading's "Energy levels are still part of the modern model." is held for slide 19's answer. Misconception 5 (the blueprint): "Today's model has electrons orbiting like planets." Correction: "The uncertainty principle rules out exact paths. Orbitals are regions of probability." The check is the bank's r12; it and its answer frame stand beside the cloud at rest, before the rule card (revision 2), and its answer frame steps back the stem (the 35-word budget).</aside>
   <script>Deck.frames('s18',[
     {show:["s18-p0", "s18-sim", "s18-row"],stage:"s18-sim:start",focus:"s18-sim",t:0.5,note:"A center, the nucleus, drawn far too large. Prediction: measure the electron's place again and again. Where will most of the points land? Students sketch a guess. Listen for \"on a circle\" (misconception 5)."},
     {show:"s18-p1",hide:"s18-p0",stage:"s18-sim:one",t:0.25,note:"Each measurement finds the electron at one point."},
     {show:"s18-p2",hide:"s18-p1",stage:"s18-sim:hundred",t:0.25,note:"A hundred measurements give scattered points, not a path. A press during the play lets it finish."},
     {show:"s18-p3",hide:"s18-p2",stage:"s18-sim:thousand",t:0.25,note:"A thousand: a cloud appears, dense near the nucleus and thin farther out. The prediction's answer: most land close to the nucleus, with no circle."},
-    {show:["s18-check", "s18-cq"],hide:["s18-sim", "s18-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone, before the rule card. Listen for \"many electrons\"."},
+    {show:["s18-check", "s18-side"],hide:"s18-row",t:1.0,note:"Hands up for A, B or C. The check stands beside the cloud of a thousand points, at rest, before the rule card. Listen for \"many electrons\"."},
     {show:"s18-ans",hide:"s18-q",cls:{"s18-c": "right", "s18-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). C is right: the cloud is a map of where the electron is likely to be: a map of probability. A (many electrons): hydrogen has one electron, yet its cloud still has dense and thin parts; density shows probability, not a crowd of electrons. B (stuck): the electron is not fixed; a dense region is only where it is likely."},
-    {show:["s18-rule", "s18-cv"],hide:"s18-cq",stage:"s18-sim:orbit",t:1.0,note:"Students copy the rule card: an electron does not follow a path around the nucleus. A map of likely places is the electron cloud (nube electrónica). Each likely region is an orbital (orbital): only \"a region where an electron is likely to be found\"; shapes come in Lesson 2.5."},
+    {show:["s18-rule", "s18-cv"],hide:["s18-side", "s18-sim"],stage:"s18-sim:orbit",t:1.0,note:"Students copy the rule card: an electron does not follow a path around the nucleus. A map of likely places is the electron cloud (nube electrónica). Each likely region is an orbital (orbital): only \"a region where an electron is likely to be found\"; shapes come in Lesson 2.5."},
     {show:["s18-p4", "s18-sim", "s18-row"],hide:["s18-cv", "s18-p3"],t:0.25,note:"Bohr's orbit, the dashed ring, marks the most likely distance, but the electron is often elsewhere: about a third of the dots lie inside it (the chip). Electrons do not really move in circles."},
     {show:["s18-c1", "s18-cv2"],hide:["s18-sim", "s18-row"],t:0.25,note:"Remember slide 3's bumps? Each atom is a fuzzy cloud, not a hard ball with orbits. That is the illustration's fuller caption."}
   ]);</script>
@@ -2558,7 +2586,7 @@ D.sim('cloud',(host)=>mkSim(host,{stages:CL_ST,play:{hundred:'one',thousand:'hun
         <div class="stack">
       <div class="card check done" id="s25-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Where is most of an atom's mass?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>In a tiny center</span></li></ol><p class="reason">More than 99.9% of the mass is in the tiny nucleus.</p></div>
       <div class="card check done" id="s25-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">Could better instruments ever track an electron's exact path?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>No, never</span></li></ol><p class="reason">Uncertainty is a property of nature, not of instruments.</p></div>
-      <div class="card check done" id="s25-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Is a model of the atom useless once it is replaced?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>No, parts of it are still used</span></li></ol><p class="reason">Each model explained its time's evidence, and its correct parts survive.</p></div>
+      <div class="card check done" id="s25-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Is a model of the atom useless once it is replaced?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>No, parts of it are still used</span></li></ol><p class="reason">Each model explained the evidence it had, and good parts survive.</p></div>
         </div>
         <p class="handsup">Hands up if you predicted this.</p>
       </div>
@@ -2586,7 +2614,7 @@ D.sim('cloud',(host)=>mkSim(host,{stages:CL_ST,play:{hundred:'one',thousand:'hun
   <script>Deck.frames('s25',[
     {show:["s25-A", "s25-p1"],t:0.5,note:"Question 1 from slide 4: where is most of an atom's mass? Answer B, in a tiny center: more than 99.9% of the mass is in the tiny nucleus (slide 13). Hands up if you predicted this. Compare with the counts from slide 4."},
     {show:"s25-p2",hide:"s25-p1",t:0.25,note:"Question 2: could better instruments ever track an electron's exact path? Answer C, no, never: uncertainty is a property of nature, not of instruments (slide 17). Hands up."},
-    {show:"s25-p3",hide:"s25-p2",t:0.25,note:"Question 3: is a model of the atom useless once it is replaced? Answer A, no, parts of it are still used: each model explained the evidence of its time, and its correct parts survive (slide 19). Hands up."},
+    {show:"s25-p3",hide:"s25-p2",t:0.25,note:"Question 3: is a model of the atom useless once it is replaced? Answer A, no, parts of it are still used: each model explained the evidence it had, and good parts survive (slide 19). Hands up."},
     {show:["s25-B", "s25-fr", "s25-f1"],hide:"s25-A",cls:{"s25-r1": "now"},t:0.5,note:"Exit ticket on the driving question: how do scientists build a model of something they cannot see? Claim first."},
     {show:"s25-f2",cls:{"s25-r1": "done", "s25-r2": "now"},t:0.25,note:"Evidence: one experiment and what it showed, for example the gold foil (slides 12 and 13)."},
     {show:"s25-f3",cls:{"s25-r2": "done", "s25-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: what did scientists do when new evidence did not fit (slide 19)? Three minutes of writing. Early finishers: the reading's fourth starter, \"Today's model describes electrons as ____.\""},

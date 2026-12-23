@@ -127,8 +127,11 @@ const overlap=(a,b)=>{const A=words(a),B=new Set(words(b).map(w=>w.slice(0,5)));
   const ANS={s06:/two (different )?compounds|different compound/i,s07:/1\.50|3 : 2/,s08:/never created|rearranged|still there after/i,s09:/beam is negative|negative beam|carries a negative/i,
     s10:/part of all atoms/i,s11:/spread through the (whole )?ball|mass is spread/i,s12:/pass through|bent by a degree|nearly straight|go straight/i,s13:/7,300|too light|ping-pong/i,
     s16:/6 to n = 2|n = 6 to|from n = 6|largest drop/i,s17:/no instrument|property of nature/i,s18:/more likely|likely to be/i,s19:/live on|keep what (still )?works|still part of today/i};
+  /* on a canvas beside its check (fix 01a: slide 12's check beside the lab) the lab's counter row keeps its name, "Nearly straight", at 0:
+     a counter's name, not an answer, so slide 12's canvas test leaves "nearly straight" out (the slide's text and the cue keep it) */
+  const CANS=Object.assign({},ANS,{s12:/pass through|bent by a degree|go straight/i});
   const CV=Object.keys(RIGHT).map(sid=>{const R=slideFR(sid),id=sid+'-check',qf=R.findIndex(x=>x.checkShown),af=R.findIndex(x=>x.ans),c=T.ck.find(k=>k.id===id);
-    const early=R.slice(0,af).filter(x=>x.ans||x.marked.length||ANS[sid].test(textOf(x,p=>p.c===id))||(x.f>=qf&&cvs(x).some(t=>ANS[sid].test(t)))||ANS[sid].test(x.cue)).map(x=>x.f);
+    const early=R.slice(0,af).filter(x=>x.ans||x.marked.length||ANS[sid].test(textOf(x,p=>p.c===id))||(x.f>=qf&&cvs(x).some(t=>CANS[sid].test(t)))||ANS[sid].test(x.cue)).map(x=>x.f);
     const A=R[af]||{marked:[]},right=c?c.opts.filter(o=>o.ok==='1').map(o=>o.L):[];
     return {sid,qf,af,early,right,ansL:c&&c.ans.slice(0,2),marked:A.marked,pass:qf>=0&&af===qf+1&&!early.length&&eq(right,[RIGHT[sid]])&&c.ans.startsWith(RIGHT[sid]+'. ')&&eq(A.marked,[sid+'-'+RIGHT[sid].toLowerCase()+' right'])}});
   ok(`twelve checks on slides 6 to 13 and 16 to 19, letters ${CV.map(c=>c.right.join('')).join(', ')} (B3: B, C, A, C, A, B, A, C; B, A, C, B); each: its check frame then its answer frame, no answer line, marked option or answer words (on the slide outside the check, on a canvas from the check frame, or in a cue) before the answer frame, the answer line opening with its letter, that option alone marked right on the answer frame`,
@@ -148,6 +151,31 @@ const overlap=(a,b)=>{const A=words(a),B=new Set(words(b).map(w=>w.slice(0,5)));
   ok(`slide 12's vote in pick mode, not counted, no right option (${T.vote&&T.vote.opts.length} options)`,!!T.vote&&T.vote.mode==='pick'&&T.vote.ok.every(v=>v==='')&&!T.checks.includes('s12-vote'),T.vote);
   /* Predict now: ag4, ag5, ag3 in pick mode; slide 25 gives B, C, A */
     ok(`Predict now: three questions in pick mode (${T.pn.map(p=>p.id+' '+p.mode).join(', ')}); slide 25's three answers B, C, A (${T.p25.map(t=>t&&t.L+' '+t.o).join(' | ')})`,T.pn.length===3&&T.pn.every(p=>p.mode==='pick')&&T.p25.every(Boolean)&&eq(T.p25.map(p=>p.L),['B','C','A'])&&T.p25.every((p,i)=>p.q===T.pn[i].q&&T.pn[i].opts.includes(p.L+p.o)),{pn:T.pn,p25:T.p25});
+  /* fix 01a: slide 25's three reasons as built (Q3 reworded: the same 11 words), and frame 2's note carries Q3's */
+  const R25=['More than 99.9% of the mass is in the tiny nucleus.','Uncertainty is a property of nature, not of instruments.','Each model explained the evidence it had, and good parts survive.'];
+  const n25=(slideFR('s25')[2]||{note:''}).note;
+  ok(`slide 25: the three reasons (${T.p25.map(p=>p&&'"'+p.r+'"').join(', ')}); Q3's ${R25[2].split(' ').length} words, on frame 2 with its note`,eq(T.p25.map(p=>p&&p.r),R25)&&R25[2].split(' ').length===11
+    &&slideFR('s25')[2].on.includes('s25-p3')&&/each model explained the evidence it had, and good parts survive/.test(n25)&&!/its time|its correct parts/.test(DT[24]+' '+notesOf(24)),{p25:T.p25.map(p=>p&&p.r),note:n25});
+  /* fix 01a: the checks that need their picture sit beside it, the picture at rest in the room left of the side column (no card covers
+     it): slide 6's check and answer beside the mass table, slide 12's (frames 2 and 3) beside the gold-foil lab, slide 18's (frames 4
+     and 5) beside the cloud of a thousand points. The check card lies wholly right of the picture's drawn room, inside the side column;
+     no .pcover shows; the host is shown on the frame before each of its plays */
+  const SIDE=[['s06',7,null,null],['s06',8,null,null],['s12',2,'s12-sim','lab'],['s12',3,'s12-sim','lab'],['s18',4,'s18-sim','thousand'],['s18',5,'s18-sim','thousand']];
+  const SV=[];for(const [sid,f,hid,stage] of SIDE){const r=await page.evaluate(([s,f,hid])=>{Deck.go(s,f);const S=Deck.slides[s].el,k=S.getBoundingClientRect().width/1600;
+      const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible'&&getComputedStyle(e).display!=='none';
+      const ck=document.getElementById(S.id+'-check'),cr=ck.getBoundingClientRect(),side=ck.closest('.sidecol');
+      const pic=hid?document.getElementById(hid):document.getElementById(S.id+'-tw');const m=hid?Deck.sims[hid].meta():null;
+      const pr=pic.getBoundingClientRect(),drawnR=hid?pr.left+m.R[0]*k:(document.getElementById(S.id+'-tbl').getBoundingClientRect().right);
+      return {check:vis(ck),inSide:!!side&&vis(side),picShown:vis(pic),stage:hid?Deck.sims[hid].get():null,room:m&&m.room,gap:Math.round((cr.left-drawnR)/k),
+        covers:[...S.querySelectorAll('.pcover')].filter(vis).map(e=>e.id),q:vis(document.getElementById(S.id+'-q')),ans:vis(document.getElementById(S.id+'-ans'))}},[sidx(sid),f,hid]);
+    SV.push(Object.assign({at:sid+' f'+f,want:stage},r))}
+  const svOk=v=>v.check&&v.inSide&&v.picShown&&!v.covers.length&&v.gap>=0&&(!v.want||(v.stage===v.want&&v.room==='side'));
+  ok(`the checks beside their pictures, the picture at rest and uncovered (${SV.map(v=>v.at+' '+(v.want||'table')+' '+(v.q?'check':'answer')+', '+v.gap+' px clear').join('; ')}): slide 12's check and answer beside the lab, slide 18's beside the cloud at thousand, slide 6's beside the table`,
+    SV.every(svOk)&&SV.filter(v=>v.q).length===3&&SV.filter(v=>v.ans).length===3,SV.filter(v=>!svOk(v)));
+  const PLAYF=[];FR.forEach((x,i)=>{const prev=FR[i-1];if(!prev||prev.sid!==x.sid)return;x.hosts.filter(h=>h.shown).forEach(h=>{const was=prev.hosts.find(p=>p.id===h.id);
+    if(was&&was.stage!==h.stage)PLAYF.push({at:x.sid+' f'+x.f+' '+h.id+' '+was.stage+' → '+h.stage,shownBefore:was.shown})})});
+  ok(`every stage change on a shown host follows a frame that shows that host (${PLAYF.length}: ${PLAYF.filter(p=>!p.shownBefore).map(p=>p.at).join(', ')||'none entered hidden'}); slide 12's thomson (frame 4) on the lab shown since frame 2`,
+    PLAYF.every(p=>p.shownBefore)&&PLAYF.some(p=>/^s12 f4 s12-sim lab → thomson$/.test(p.at))&&slideFR('s12')[2].hosts[0].shown&&slideFR('s12')[3].hosts[0].shown,PLAYF.filter(p=>!p.shownBefore));
   /* 7. cognates: slides 5 and 15 against GLOSS (Spanish exact; the meanings as plan section 5 cuts them, their key words the glossary's) */
   const COG=[['model','a simple picture or set of rules that explains and predicts'],['evidence','observations or data that support or contradict an idea'],['scientific law','describes a pattern in nature: what happens, not why'],
     ['scientific theory','a well-tested explanation of why patterns in nature happen'],['atom','the smallest particle of an element that keeps its identity in reactions'],['postulate','a basic statement that starts a theory'],
