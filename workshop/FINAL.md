@@ -1,8 +1,12 @@
 # FINAL: Unit 6, Lesson 6.6 deck (Splitting water: gas volumes and percent yield)
 
-Workshop on branch `claude/optimistic-hopper-yd68be`. Base `main` `85b952c`; `main` has not moved since (checked 2026-12-22). Run per `workshop/ORCHESTRATOR.md`, in-session lean mode. Every step ran in this session.
+Workshop on branch `claude/optimistic-hopper-yd68be`. Base `main` `85b952c`; `main` had not moved by the first merge (checked 2026-12-22). Before the second merge `main` was at `ac18fb2` (lesson UI previews, files under `mockups/` only; none overlaps this branch). Run per `workshop/ORCHESTRATOR.md`, in-session lean mode. Every step ran in this session.
 
-Status: **merged into `main` on the teacher's word of 2026-12-22** ("merge when done"), merge commit `736811c`, with the 6.6 Slides link on the Unit 6 page. No pull request (the teacher asked for the merge). `main` had not moved since `85b952c`, so the merge had no conflicts; the merged tree equals the branch tree.
+Status: **merged into `main` twice, each on the teacher's word.**
+- First merge, 2026-12-22 ("merge when done"): merge commit `736811c`, with the 6.6 Slides link on the Unit 6 page.
+- After the post-merge fidelity review ("Critically review your work for fidelity and refine where need."), fix rounds 03 (deck 6.6) and 04 (deck 6.5's zoom crops, which the teacher added: "Fix this and then merge it") ran on the branch. Second merge, 2026-12-23: merge commit MERGE2.
+
+No pull request (the teacher asked for the merges). Neither merge had a conflict.
 
 ## What is on the branch
 
@@ -13,8 +17,9 @@ Status: **merged into `main` on the teacher's word of 2026-12-22** ("merge when 
   - Period 1 is slides 1 to 13 (46.25 min); period 2 is slides 14 to 26 (46.5 min).
   - Checkpoints on slides 20 to 23, the CER exit ticket on 24, the self-rating on 25.
   - Built by `python3 tools/slides-kit/build.py 6 6`, never hand-edited.
-  - **md5 `7c1a9eeca3c888e57d3ca073a5368748` (416,223 bytes, 3,446 lines)**, reproduced by the orchestrator's own rebuild.
-  - Deck history: step 01 `85216687…`; step 02 `7c1a9eec…` (slide 2's footer "Reading §6.6 opener" on one line; slide 10's answer line with "L/mol" on both values). Step 02 changed those two lines only.
+  - **md5 `0b10674de0ee21a70fd5026821398223` (426,446 bytes, 3,521 lines)**, reproduced by the orchestrator's own rebuild.
+  - Deck history: step 01 `85216687…`; step 02 `7c1a9eec…` (slide 2's footer "Reading §6.6 opener" on one line; slide 10's answer line with "L/mol" on both values); round 03 `7864a354…` (zoom crops and re-flow, slide 12's answer line "B. 0.1000 mol H₂O₂ → 0.0500 mol O₂ × 24.5 L/mol = 1.22 L.", slide 19's "Slide 12, at 25 °C and 1 atm, gave 1.22 L.", notes quotations); round 04 `0b10674d…` (slide 19's we-do question without "again, now", for the 35-word budget).
+  - **Zoom:** every zoomed canvas part holds its own labels whole and stops before its neighbours' text (round 03 scan: 288 sliced labels to 0 at three viewports and in dark); no re-flowed box covers another or runs past its card (12 and 17 to 0). Line pieces of neighbouring drawings (arc ends, a tube's connector) still show at some crop edges where drawings touch: 277 cuts, no text.
 - **The lesson parts, `tools/slides-kit/parts/lessons/6-6/`.**
   - `sims.html`, with six animations:
     - `pump`: the hook, party balloons from a hand pump, an everyday model with its limit stated, no chemistry;
@@ -46,7 +51,7 @@ Status: **merged into `main` on the teacher's word of 2026-12-22** ("merge when 
     - notes for the case file and Unit 7, and the blueprint form.
 - **`unit6/index.html`:** the 6.6 row's Slides link is switched on (`slides-6-6.html`), in the same form as 6.1 to 6.5, beside Reading and Missions (one line, CRLF kept).
 - **Unchanged throughout.**
-  - The twelve reference decks are byte-identical:
+  - The eleven other reference decks are byte-identical:
     - 4.1 `ebd342f1ee0e11c47157141cf3b2a59b`
     - 4.2 `c3fa219a806963f9a66c3baf643153f4`
     - 5.1 `f5bdd830591d8d23583af5409ad4dc98`
@@ -58,12 +63,15 @@ Status: **merged into `main` on the teacher's word of 2026-12-22** ("merge when 
     - 6.2 `d6bab391e43f70dd5f4ff86cb0fa5896`
     - 6.3 `5a2509cce625d89cd171bbe7ccbf23be`
     - 6.4 `6304c51deec914c3d57f4e020f518264`
-    - 6.5 `2b86fe65751b120c8b1b521bdfc587e0`
   - No shared part, audit, `build.py` or `suite.py` changed. No reading changed.
+- **Deck 6.5, `unit6/slides-6-5.html` (round 04, the teacher's addition):** md5 `c447f0ac53818b335719ec7ec65df645` (357,421 bytes; was `2b86fe65…`).
+  - Only the zoom changed: round 03's method ported to its five animations (`parts/lessons/6-5/sims.html`), three re-flow rules (`css.css`), one unit merged and one added (`zoomchecks.js`), and a paragraph in `docs/handoff-6-5.md`.
+  - Scan: 422 sliced labels to 0 at three viewports and in dark; re-flow past-border 32 to 0. Line pieces of neighbouring drawings remain at some crop edges: 210 cuts, no text.
+  - The orchestrator's own check: all 168 frames at rest are pixel-identical to before in both themes, and no frame's text changed.
 - **Workshop record.**
   - `ASSIGNMENT.md`, `lessons/6-6.md`, `plan/6-6.md` (revision 2).
-  - Briefs 01 and 02, with their reports and reviews, and `log.md`.
-  - The step artifacts (`artifacts/01` and `/02`, about 20 MB). Removed at the merge prep; they stay in the branch history at `4a89108`. No brief images.
+  - Briefs 01 to 04, with their reports and reviews, and `log.md`.
+  - The step artifacts: `artifacts/01` and `/02` (about 20 MB), removed at the first merge prep, in the branch history at `4a89108`; `artifacts/03` and `/04` (zoom evidence, scans, sheets; about 21 MB), removed at the second merge prep, in the branch history at ARTS2. No brief images.
 
 ## Suite summary
 
@@ -84,6 +92,8 @@ Status: **merged into `main` on the teacher's word of 2026-12-22** ("merge when 
 | contact and zoom sheets | made in both themes |
 
 - **The zoom matrix** (step 02): 12 of 12 viewport and scale combinations per theme, 3,444 zoomed states each, **0 fails**. `zoom.js` checks fill, centring and clipped re-flowed text; it does not check text sliced by a canvas crop, or one re-flowed box covering another. The post-merge review found both (round 03).
+- **Round 03** (deck 6.6, `7864a354…`): `suite.py 6 6 --theme both --matrix` **22 of 23**, the one fail readability on slide 19 frame 4 (37 words), fixed in round 04; zoom matrix 12 of 12 per theme; chem 218; xcheck 117 of 117. The crop and re-flow scans as above. The twelve other decks byte-identical.
+- **Round 04:** deck 6.6 (`0b10674d…`) `suite.py 6 6 --theme light` **17 of 17**, readability included. Deck 6.5 (`c447f0ac…`) both themes with the matrix: every audit passes (19 of 23 in the first run, the four zoom and zoomsheet fails from a syntax slip in `zoomchecks.js`, a file the deck does not contain; those four rerun on the same deck 4 of 4); the bench 521 assertions; xcheck 131 of 131.
 - **The bench** (step 01): 54 scratch slides, `scratch-check.js` 519 assertions in both themes, reduced motion and motion on.
 - **Contrast** (`artifacts/02/contrast.txt`, in the branch history):
   - Every DOM and canvas text reads 4.5 : 1 or more in both themes, except the atom symbols on the 3D and disc atoms, which follow the 3 : 1 rule for large bold text: the white O on red reads 4.40 : 1 in both themes (H 15.33, Cl 7.45). Every mark and outline reads 3 : 1 or more.
@@ -104,6 +114,7 @@ Status: **merged into `main` on the teacher's word of 2026-12-22** ("merge when 
   - **23:** checkpoint 3 tests misconception 5, the theoretical yield taken from the reactant in excess (the 115% yield is already taught four times).
   - **24:** the 3D caption says "not the mechanism", the blueprint's words.
 - **Review 01's rulings:** the five answer lines cut for the 35-word frame budget (slides 7, 9, 10, 17, 18; the full reason stays in the click feedback and the notes); `mols` as a fixed view; slide 24 without the repeated questions; 53 stages, not the plan's miscounted 51.
+- **Reviews 03 and 04's rulings:** slide 19's "and 1 atm" stays (a molar volume is always stated with its conditions) and its we-do question drops "again, now" to keep frame 4 within 35 words; line pieces of neighbouring drawings at crop edges are left (no text, and removing them moves drawings at rest); slide 12's "the given" keeps its "×" and "the result" its "=" (the same setup line); deck 6.5 changes no text.
 - **Step 02's `chem.js` rule** accepts the molar-volume conditions in the comma form ("25 °C, 1 atm") that slide 10's corrected answer line uses; it still requires conditions on every molar volume.
 
 ## The teacher's words during the workshop
@@ -111,6 +122,8 @@ Status: **merged into `main` on the teacher's word of 2026-12-22** ("merge when 
 - "Open jivishov/texaschemistry, read workshop/ORCHESTRATOR.md, and run a workshop. Assignment: unit 6, lesson 6.6. Mode: in-session, lean. Base: main. After the plan is ready critically review it for fidelity, refine where needed and then start implementing the refined plan."
 - "Run it".
 - "merge when done".
+- "Critically review your work for fidelity and refine where need."
+- "Fix this and then merge it", quoting the round 03 judgment call that left deck 6.5's zoom edges alone.
 
 ## Left for later (not in this branch)
 
@@ -121,12 +134,16 @@ None of these blocks this deck.
   - The dark-theme CPK carbon edge (6.1 to 6.4; 6.5 and 6.6 draw no carbon in 3D). A fix changes the shared sphere renderer.
   - The bench `extras` run reads the registry's deck ids, which do not exist on the bench, so 6.6's bench extras ran by hand (7 of 7, twice).
   - Options dimmed to 0.4 on answer frames read under 4.5 : 1. Intended de-emphasis, the same in every deck; a change is a shared-style decision.
-  - `audits/zoom.js` does not check canvas crops (text sliced at a zoomed part's edge) or re-flow overlaps (one zoomed box covering another). Round 03 checks 6.6 with scratch scans; a shared check would cover every deck. 6.5's zooms show the same neighbour fragments at the crop edge (`artifacts/03/zoom-ref/sheet-6-5-slides11-12.jpg`).
+  - `audits/zoom.js` does not check canvas crops (text sliced at a zoomed part's edge) or re-flow overlaps (one zoomed box covering another). Rounds 03 and 04 checked 6.6 and 6.5 with scratch scans (`artifacts/04/crops/scan.js` in the branch history); a shared check would cover every deck. **Decks 4.1 to 6.4 were not scanned**; they may show the same fragments.
+  - Line pieces of neighbouring drawings at some crop edges in 6.5 and 6.6 (no text). Removing them means moving drawings at rest.
+  - `docs/handoff-6-5.md` line 9 still gives step 02's matrix count (3,636 zoomed states); round 04's run measured 3,612.
 - **Content outside this workshop:**
   - `unit6/reading-6-6.html` prints 0.1000 mol H₂O₂ and 0.05000 mol O₂ for 3.40 g; exactly 0.09997 and 0.04999. The volumes (1.22 L, 1.14 L) do not change. The deck follows the reading.
   - The blueprint's "Teacher deck of 21 slides (26 in Lesson 6.1, … 26 in Lesson 6.6)" keeps its list form (plan call 19). All six Unit 6 decks now have 26 slides; "Teacher deck of 26 slides" would be a wording change, for you to ask for.
 
-## Merge (done)
+## Merges (done)
 
 1. **Merge prep** `99a897d` on the branch: the 6.6 Slides link switched on; `workshop/artifacts/` removed; `build.py --all` re-run, all thirteen md5s as above (6.6 `7c1a9eec…`).
 2. **Merge** `736811c`: the branch merged into `main` with `--no-ff` and pushed, on the teacher's word.
+3. **Second merge prep** PREP2 on the branch: `workshop/artifacts/` (03 and 04) removed; all thirteen decks rebuilt byte-identical (6.5 `c447f0ac…`, 6.6 `0b10674d…`).
+4. **Second merge** MERGE2: the branch merged into `main` (`ac18fb2`) with `--no-ff` and pushed, on the teacher's word ("Fix this and then merge it"). The decks rebuilt on the merged tree equal the branch's.
