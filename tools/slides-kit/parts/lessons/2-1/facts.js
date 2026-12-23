@@ -8,7 +8,8 @@
 // reading's source and the shares past 90° (u < C²) and past 10° (u < C²/tan²5°) worked here, the bins by largest remainder (sims-21
 // rounds cumulatively: two methods, one answer); hydrogen's E = −13.6/n² and λ = 1239.84/ΔE checked in the reading and worked here; the
 // 1s distribution of the reading's sampler (r = −½·ln(u₁u₂u₃), a gamma density ∝ r²e^(−2r)): its most likely radius (a₀) and the share
-// inside a₀ (1 − 5e^(−2) = 32.3%) worked here in closed form.
+// inside a₀ (1 − 5e^(−2) = 32.3%) worked here in closed form. Step 02 (R1): goldAtoms, the gold atoms of atoms/real against Rutherford's
+// model (the count, the distances, the clear space to the alpha paths and heads, the discs, the turns), worked here from the meta's geometry.
 const fs=require('fs'),path=require('path');
 const READ=fs.readFileSync(path.join(__dirname,'../../../../../unit2/reading-2-1.html'),'utf8');
 const need=(re,what)=>{const m=re.exec(READ);if(!m)throw new Error('reading: '+what);return m};
@@ -154,5 +155,36 @@ const STAGES=[
       &&(st==='thousand'||st==='orbit'?m.yaw>0:m.yaw===0);
     return [`cloud ${st}: ${n} dots; the sample's histogram peak at ${m.peak} a₀ (a₀ within 10%), its share inside a₀ ${(m.insideShare*100).toFixed(1)}% against ${(INSIDE*100).toFixed(1)}% worked here (within 3 standard errors)${st==='orbit'?', the chip "inside the orbit: '+m.inside+'%"':''}; the caption`,ok,m]}])];
 
+/* ---------- step 02, R1: slide 13's gold atoms (goldFoil atoms/real) against Rutherford's model of slides 14, 19 and 20 ----------
+   m: the atoms/real meta (m.geom: the atoms' centers and dashed radius, the electrons, the paths' center lines, the heads at rest, the
+   disc and head radii with their edges); refs: [{at, ruth}] from atomModels' meta on the stages that draw Rutherford's model.
+   Returns [name, pass, info] rows: the counts; each electron 0.6 of the dashed radius or more from its center; each electron's clear
+   space (disc edge to stroke edge) to every alpha path, to every head at rest and to every head moving along its path, at least the
+   electron's radius (30 px); no two discs (centers, electrons, heads at rest) overlapping; the three atoms the same; the electrons at
+   the model's fraction of the dashed radius; the near hit's and the near miss's turns as before R1 (165° and 12°, step 01's meta). */
+const NEAR_TURNS={hit:165,miss:12},E_RADIUS=30;
+const dSeg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+const dPoly=(p,P)=>{let m=Infinity;for(let i=1;i<P.length;i++)m=Math.min(m,dSeg(p,P[i-1],P[i]));return m};
+const r1=v=>Math.round(v*10)/10;
+function goldAtoms(m,refs){const G=m.geom||{},A=G.atoms||[],E=G.electrons||[],P=G.paths||[],H=G.rest||[],ar=G.ar,eR=G.discR,hR=G.headR,hw=(G.pathW||0)/2,rows=[];
+  const counts=E.map(a=>a.length),RN=[...new Set(refs.map(r=>r.ruth.n))],RF=[...new Set(refs.map(r=>r.ruth.frac.join(', ')))];
+  rows.push([`goldFoil atoms/real: ${A.length} atoms with ${counts.join(', ')} electrons, the count of atomModels' Rutherford (${RN.join(' or ')}, at ${refs.map(r=>r.at).join('; ')})`,
+    A.length===3&&counts.length===3&&counts.every(n=>n===counts[0])&&refs.length>0&&RN.length===1&&counts[0]===RN[0],{counts,ruth:RN}]);
+  const rel=E.map((es,k)=>es.map(e=>[r1(e[0]-A[k][0]),r1(e[1]-A[k][1])])),same=rel.every(r=>r.every((e,i)=>Math.abs(e[0]-rel[0][i][0])<=.15&&Math.abs(e[1]-rel[0][i][1])<=.15));
+  rows.push([`goldFoil atoms/real: the three atoms the same (each electron at ${rel[0]&&rel[0].map(e=>'('+e.join(', ')+')').join(' and ')} px from its center, in all three)`,same&&rel.length===3,rel]);
+  const ds=E.flatMap((es,k)=>es.map(e=>Math.hypot(e[0]-A[k][0],e[1]-A[k][1]))),fr=ds.map(d=>d/ar),gapN=Math.min(...ds)-2*eR,mf=refs.length?refs[0].ruth.frac:[];
+  rows.push([`goldFoil atoms/real: each electron ${r1(Math.min(...ds))} to ${r1(Math.max(...ds))} px from its center, ${Math.min(...fr).toFixed(2)} of the dashed radius ${ar} px (0.6 or more; the model's fraction ${RF.join(' or ')}); ${r1(gapN)} px clear of the center's disc (never touching)`,
+    ds.length===6&&fr.every(f=>f>=.6)&&gapN>0&&RF.length===1&&mf.every(f=>f===mf[0])&&fr.every(f=>Math.abs(f-mf[0])<.005),{ds:ds.map(r1),fr:fr.map(f=>+f.toFixed(3))}]);
+  const cp=[],ch=[],cm=[];E.forEach((es,k)=>es.forEach((e,i)=>{P.forEach((Q,j)=>{const d=dPoly(e,Q);cp.push({atom:k+1,e:i+1,path:j+1,gap:r1(d-eR-hw)});cm.push(d-eR-hR)});
+    H.forEach((h,j)=>ch.push({atom:k+1,e:i+1,head:j+1,gap:r1(Math.hypot(e[0]-h[0],e[1]-h[1])-eR-hR)}))}));
+  const lp=cp.reduce((a,b)=>b.gap<a.gap?b:a,{gap:Infinity}),lh=ch.reduce((a,b)=>b.gap<a.gap?b:a,{gap:Infinity});
+  rows.push([`goldFoil atoms/real: every electron's disc ${E_RADIUS} px (its radius) or more clear of every alpha path (closest ${lp.gap} px: atom ${lp.atom}, path ${lp.path}), of every head at rest (closest ${lh.gap} px) and of every head moving along its path (closest ${r1(Math.min(...cm))} px)`,
+    cp.length===30&&ch.length===30&&lp.gap>=E_RADIUS&&lh.gap>=E_RADIUS&&Math.min(...cm)>=E_RADIUS,{lp,lh,moving:r1(Math.min(...cm))}]);
+  const D=[...A.map((c,k)=>({w:'center '+(k+1),c,R:eR})),...E.flatMap((es,k)=>es.map((c,i)=>({w:'electron '+(k+1)+'.'+(i+1),c,R:eR}))),...H.map((c,j)=>({w:'head '+(j+1),c,R:hR}))];let lo={gap:Infinity};
+  for(let i=0;i<D.length;i++)for(let j=i+1;j<D.length;j++){const g=Math.hypot(D[i].c[0]-D[j].c[0],D[i].c[1]-D[j].c[1])-D[i].R-D[j].R;if(g<lo.gap)lo={gap:r1(g),a:D[i].w,b:D[j].w}}
+  rows.push([`goldFoil atoms/real: no two of its ${D.length} discs overlap (3 centers, ${E.flat().length} electrons, ${H.length} heads at rest; closest pair ${lo.a} and ${lo.b}, ${lo.gap} px apart)`,D.length===14&&lo.gap>0,lo]);
+  rows.push([`goldFoil atoms/real: the near hit turned back ${m.nearHit}° and the near miss turned ${m.nearMiss}°, as before R1 (${NEAR_TURNS.hit}° and ${NEAR_TURNS.miss}°)`,m.nearHit===NEAR_TURNS.hit&&m.nearMiss===NEAR_TURNS.miss,{hit:m.nearHit,miss:m.nearMiss}]);
+  return rows}
+
 module.exports={SH,MT,MASS,OXR,WE,PAIRS,ITEMS,GLOSS,item,rightOf,TARGETS,OPT,PARTS,PROBES,HITS,failing,fitsAfter,C,SHARE90,SHARE10,BINS,THOMSON_MAX,En,DROPS,PEAK_R,INSIDE,INSIDE_SE,
-  BADGE,NOSCALE,GF_CAP,GF_CAP2,CLOUD_CAP,ROW_CAP,HAIR,BOHR_CHIP,EVID,NO_MARKS,eq,has,hasRe,contrast,lumH,PANEL21,STAGES,wholeRatio};
+  BADGE,NOSCALE,GF_CAP,GF_CAP2,CLOUD_CAP,ROW_CAP,HAIR,BOHR_CHIP,EVID,NO_MARKS,eq,has,hasRe,contrast,lumH,PANEL21,STAGES,wholeRatio,goldAtoms,NEAR_TURNS};

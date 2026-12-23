@@ -1536,6 +1536,15 @@ const PLUS_INK='#8c2410',E_FIXED='#2b55b8';   /* the "+" marks and the electrons
 const TPOS={big:{p:[[-.5,-.45],[.15,-.62],[.58,-.2],[-.7,-.05],[.05,.05],[.5,.58],[-.05,.68]],e:[[-.12,-.28],[.38,.22],[-.38,.38]]},
   small:{p:[[-.35,-.5],[.35,-.5],[0,-.02],[0,.62]],e:[[.45,.28],[-.45,.28]]}};
 function centre(g,x,y){sdisc(g,x,y,30,g.c('cat'),'+',{edge:D.mix(g.c('cat'),'#000000',.3),px:40})}
+/* Rutherford's electrons (slides 14, 19 and 20): [angle in degrees (the canvas's y points down), fraction of the dashed radius]. The
+   gold-foil atoms of slide 13 take the same count and fraction (step 02, R1) */
+const RUTH_E=[[200,.72],[20,.72]];
+/* a drawn Rutherford atom for meta(): its electrons, the clear space between each electron's disc and the center's (both 30 px with a
+   3 px edge, so 31.5 px to the edge's outside), and between each electron's disc and the dashed circle (negative: the disc crosses it) */
+const r1=v=>Math.round(v*10)/10;
+const ruthFacts=(x,y,r)=>({n:RUTH_E.length,r,frac:RUTH_E.map(e=>e[1]),angles:RUTH_E.map(e=>e[0]),centre:[r1(x),r1(y)],discR:31.5,
+  electrons:RUTH_E.map(([d,f])=>[r1(x+Math.cos(d*RAD)*r*f),r1(y+Math.sin(d*RAD)*r*f)]),
+  gap:r1(Math.min(...RUTH_E.map(([,f])=>r*f-63))),edge:r1(Math.min(...RUTH_E.map(([,f])=>r-r*f-31.5)))});
 function model(g,kind,x,y,r,o){o=o||{};const c=g.ctx,ea=o.ea==null?1:o.ea;
   if(kind==='dalton'){const gr=c.createRadialGradient(x-r*.24,y-r*.3,r*.08,x,y,r);gr.addColorStop(0,'#d9dbe6');gr.addColorStop(1,'#7b8097');g.circle(x,y,r,gr,null)}
   else if(kind==='thomson'){g.circle(x,y,r,g.c('pos-tint'),D.mix(g.c('cat'),g.c('pos-tint'),.35),3);const T=r>=140?TPOS.big:TPOS.small;
@@ -1546,7 +1555,7 @@ function model(g,kind,x,y,r,o){o=o||{};const c=g.ctx,ea=o.ea==null?1:o.ea;
       c.fillStyle=gr;c.beginPath();c.arc(x,y,r-2,0,TAU);c.fill()}
     if(kind==='bohr'){c.save();c.strokeStyle=g.c('ink');c.lineWidth=2;[.46,.69,.92].forEach(f=>{c.beginPath();c.arc(x,y,r*f,0,TAU);c.stroke()});c.restore()}
     centre(g,x,y);
-    if(kind==='rutherford')[[200,.72],[20,.72]].forEach(([d,f])=>electron(g,x+Math.cos(d*RAD)*r*f,y+Math.sin(d*RAD)*r*f,30));
+    if(kind==='rutherford')RUTH_E.forEach(([d,f])=>electron(g,x+Math.cos(d*RAD)*r*f,y+Math.sin(d*RAD)*r*f,30));
     if(kind==='bohr')electron(g,x+Math.cos(-50*RAD)*r*.69,y+Math.sin(-50*RAD)*r*.69,30)}
   return {x0:x-r,y0:y-r,x1:x+r,y1:y+r}}
 function nameLines(g,kind,x,y){say(g,MNAME[kind][0],x,y+18,36,{align:'center'});lab(g,MNAME[kind][1],x,y+60,{align:'center'});return {x0:x-Math.max(tw(g,MNAME[kind][0],36),tw(g,MNAME[kind][1],36))/2,y0:y,x1:x+Math.max(tw(g,MNAME[kind][0],36),tw(g,MNAME[kind][1],36))/2,y1:y+78}}
@@ -1557,7 +1566,7 @@ function cpkAtom(g,el,x,y,r){const col=CPK[el],c=g.ctx,gr=c.createRadialGradient
   g.circle(x,y,r,gr,dark()?D.mix(col,'#ffffff',.5):D.mix(col,'#000000',.35),3);return col}
 D.sim('atomModels',(host)=>mkSim(host,{stages:AM_ST,dur:DUR(AM_ST,{},700),
   params:s=>({ea:s==='thomson/sphere'?0:1,ev:s==='row5/ev'?1:0}),scene:s=>s.startsWith('thomson')?'thomson':s.startsWith('row5')?'row5':s,
-  draw(g,p,I,X){const {R,st}=X,s=I.stage,drawnM=[],cap=[];let facts={};
+  draw(g,p,I,X){const {R,st}=X,s=I.stage,drawnM=[],cap=[];let facts={},ru=null;
     const capAt=(maxW)=>{const L=capWrap(g,NOSCALE,maxW),y=R.y1-18-(L.length-1)*42;L.forEach((t,i)=>lab(g,t,R.x0+R.W/2,y+i*42,{align:'center'}));cap.push(NOSCALE);
       X.unit({x0:R.x0+R.W/2-Math.max(...L.map(t=>tw(g,t,36)))/2,y0:y-18,x1:R.x0+R.W/2+Math.max(...L.map(t=>tw(g,t,36)))/2,y1:R.y1},'the caption');return y-18};
     if(s==='co'){const r=Math.min(84,(R.H-170)/2),cy=R.y0+(R.H-(2*r+158))/2+r,d=Math.round(r*.78),mols=[{f:'CO',fx:'CO',at:[['C',-d],['O',d]],chip:'1 C : 1 O',x:R.x0+R.W*.3},{f:'CO₂',fx:'CO_2',at:[['O',-2*d],['C',0],['O',2*d]],chip:'1 C : 2 O',x:R.x0+R.W*.7}],syms=[];
@@ -1575,14 +1584,14 @@ D.sim('atomModels',(host)=>mkSim(host,{stages:AM_ST,dur:DUR(AM_ST,{},700),
       facts={electrons:p.ea>.5?TPOS.big.e.length:0,plusMarks:TPOS.big.p.length,labels:['positive charge, spread out'].concat(p.ea>.5?['Thomson, 1904']:[])}}
     else if(s==='row3'||s.startsWith('row5')){const K=s==='row3'?['dalton','thomson','rutherford']:['dalton','thomson','rutherford','bohr','quantum'],n=K.length,cw=R.W/n;
       const capTop=capAt(R.W),evH=s==='row3'?0:2*44+16+16,r=Math.min(s==='row3'?120:100,(capTop-R.y0-16-78-14-evH)/2,cw/2-24),cy=R.y0+r+4;
-      K.forEach((k,i)=>{const x=R.x0+cw*(i+.5),b=model(g,k,x,cy,r);st.add(2*r);drawnM.push(k);const nb=nameLines(g,k,x,cy+r+12);let eb=null;
+      K.forEach((k,i)=>{const x=R.x0+cw*(i+.5),b=model(g,k,x,cy,r);st.add(2*r);drawnM.push(k);if(k==='rutherford')ru=ruthFacts(x,cy,r);const nb=nameLines(g,k,x,cy+r+12);let eb=null;
         if(s!=='row3'&&p.ev>.01)fade(g,p.ev,()=>{eb=wchip(g,EVID[k],x,cy+r+12+78+14,{top:true,padX:24})});
         X.unit({x0:Math.min(b.x0,nb.x0)-4,y0:b.y0-4,x1:Math.max(b.x1,nb.x1)+4,y1:nb.y1+4},MNAME[k][0]);if(eb)X.unit(eb,'the evidence for '+MNAME[k][0])});
       facts={evidence:s==='row5/ev'&&p.ev>.5?K.map(k=>EVID[k].join(' ')):[],years:K.map(k=>MNAME[k][1])}}
     else if(COURT[s]){const [a,b]=COURT[s],capTop=s==='court/1'?R.y1:capAt(R.W-10),r=Math.min(150,(R.W-130)/4,(capTop-R.y0-24-78-16)/2),cy=R.y0+(capTop-R.y0-78-16)/2;
-      const xa=R.x0+(R.W-(4*r+130))/2+r,xb=xa+2*r+130;[[a,xa],[b,xb]].forEach(([k,x])=>{const bb=model(g,k,x,cy,r);st.add(2*r);drawnM.push(k);const nb=nameLines(g,k,x,cy+r+12);X.unit({x0:bb.x0-4,y0:bb.y0-4,x1:bb.x1+4,y1:nb.y1+4},MNAME[k][0])});
+      const xa=R.x0+(R.W-(4*r+130))/2+r,xb=xa+2*r+130;[[a,xa],[b,xb]].forEach(([k,x])=>{const bb=model(g,k,x,cy,r);st.add(2*r);drawnM.push(k);if(k==='rutherford')ru=ruthFacts(x,cy,r);const nb=nameLines(g,k,x,cy+r+12);X.unit({x0:bb.x0-4,y0:bb.y0-4,x1:bb.x1+4,y1:nb.y1+4},MNAME[k][0])});
       arrow(g,xa+r+20,cy,xb-r-20,cy,g.c('ink'),6);facts={pair:[a,b]}}
-    return Object.assign({models:drawnM.map(k=>({kind:k,parts:TARGETS[k]})),caption:cap[0]||null},facts)},
+    return Object.assign({models:drawnM.map(k=>({kind:k,parts:TARGETS[k]})),caption:cap[0]||null},facts,ru?{ruth:ru}:{})},
   meta:(p,s)=>({targets:TARGETS})}));
 
 /* ====================================================================================================================================
@@ -1645,11 +1654,17 @@ const THOMSON_MAX=1;                                              /* Thomson's p
    edge; the "+" is drawn as a cross (two 5 px strokes, 26 px), a mark inside its own disc, not a text label */
 function alphaHead(g,x,y){g.circle(x,y,24,'#0b5951',dark()?'#e8f0ec':'#1b302e',3);const c=g.ctx;c.save();c.strokeStyle='#ffffff';c.lineWidth=5;c.lineCap='round';
   c.beginPath();c.moveTo(x-13,y);c.lineTo(x+13,y);c.moveTo(x,y-13);c.lineTo(x,y+13);c.stroke();c.restore()}
-/* the atoms view's own atoms (110 px radius): every mark sits on the middle row or off the paths, so a head never covers a label */
+/* the atoms view's own atoms (110 px radius). Thomson's: every mark sits on the middle row or off the paths, so a head never covers a
+   label. Rutherford's (step 02, R1): the three atoms are the same; each has the model's electrons (RUTH_E: the same count, each at the
+   same fraction of the dashed radius, out near the dashed edge and clear of the center), at the angles GF_EA, where every electron stays
+   more than its own radius clear of every alpha path and of every head, at rest or moving along its path (the straight path through the
+   atoms runs GF_P1 px below the centers: with the old 60 px above them, atom 1 had room for one electron only) */
+const GF_EA=[270,350],GF_P1=95;
+const gfElectrons=(x,y,r)=>GF_EA.map((a,i)=>[x+Math.cos(a*RAD)*r*RUTH_E[i][1],y+Math.sin(a*RAD)*r*RUTH_E[i][1]]);
 function gfAtom(g,kind,x,y,r,k){if(kind==='thomson'){g.circle(x,y,r,g.c('pos-tint'),D.mix(g.c('cat'),g.c('pos-tint'),.35),3);
     [-88,0,88].forEach(dx=>g.text('+',x+dx,y,40,{color:PLUS_INK}));[-45,45].forEach(dx=>electron(g,x+dx,y,30,E_FIXED));return}
   const c=g.ctx;c.save();c.setLineDash([10,8]);c.lineWidth=2;c.strokeStyle=g.c('muted');c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();c.restore();centre(g,x,y);
-  (k===0?[72]:[-75,75]).forEach(dx=>electron(g,x+dx,y,30))}
+  gfElectrons(x,y,r).forEach(([ex,ey])=>electron(g,ex,ey,30))}
 D.sim('goldFoil',(host)=>mkSim(host,{stages:GF_ST,play:GF_PLAY,dur:DUR(GF_ST,{thomson:3000,real100:2400,real20k:4500,'atoms/thomson':2600,'atoms/real':3200}),
   params:{lab:{N:0,real:0},thomson:{N:20000,real:0},real100:{N:100,real:1},real20k:{N:20000,real:1},'atoms/thomson':{real:0},'atoms/real':{real:1}},
   scene:s=>s.startsWith('atoms')?'atoms':'lab',
@@ -1659,7 +1674,7 @@ D.sim('goldFoil',(host)=>mkSim(host,{stages:GF_ST,play:GF_PLAY,dur:DUR(GF_ST,{th
       const xL=R.x0+40,xR=R.x1-30,yMax=cy+ar+100,sl=d=>Math.tan(d*RAD)*(xR-xL);
       /* Thomson: four paths, each within 1° of straight; the real atoms: two straight, a near hit turned back, a near miss turned, one straight */
       const paths=!real?[[-175,-.4],[-60,-.6],[60,.6],[175,.4]].map(([dy,d])=>[[xL,cy+dy],[xR,cy+dy+sl(d)]])
-        :[[[xL,cy-175],[xR,cy-175]],[[xL,cy-60],[xR,cy-60]],
+        :[[[xL,cy-175],[xR,cy-175]],[[xL,cy+GF_P1],[xR,cy+GF_P1]],
           (()=>{const y=cy-8,xt=xs[0]-56;return [[xL,y],[xt,y],[xL+80,y-(xt-xL-80)*Math.tan(15*RAD)]]})(),
           (()=>{const y=cy+62,x0=xs[0],yE=Math.min(yMax,y+(xR-x0)*Math.tan(12*RAD)),xE=x0+(yE-y)/Math.tan(12*RAD);return [[xL,y],[x0,y],[xE,yE]]})(),
           [[xL,cy+190],[xR,cy+190]]];
@@ -1671,7 +1686,11 @@ D.sim('goldFoil',(host)=>mkSim(host,{stages:GF_ST,play:GF_PLAY,dur:DUR(GF_ST,{th
       capL.forEach((t,i)=>lab(g,t,R.x0+R.W/2,R.y1-18-(capL.length-1-i)*42,{align:'center'}));
       X.unit({x0:R.x0,y0:cy-ar-90,x1:R.x1,y1:Math.min(R.y1-capH,cy+ar+130)},'the gold atoms and the alpha particles');
       const turn=P=>{if(P.length<3)return Math.abs(Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0]))/RAD;const a=Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0]),b=Math.atan2(P[2][1]-P[1][1],P[2][0]-P[1][0]);let d=Math.abs(b-a)/RAD;return d>180?360-d:d};
-      return {view:'atoms',atoms:real?'rutherford':'thomson',paths:paths.map(turn).map(x=>Math.round(x*10)/10),nearHit:real?Math.round(turn(paths[2])):null,nearMiss:real?Math.round(turn(paths[3])):null,caption:real?GF_CAP2:null,heads:heads.length}}
+      /* R1: the drawing's geometry for the bench and the deck's checks (host px): the atoms' centers and dashed radius, the electrons, the
+         paths' center lines (5 px wide) and the heads at rest (the paths' ends); discs 30 px and heads 24 px, each with a 3 px edge */
+      const pt=([a,b])=>[r1(a),r1(b)],geom=real?{ar,discR:31.5,headR:25.5,pathW:5,atoms:xs.map(x=>pt([x,cy])),electrons:xs.map(x=>gfElectrons(x,cy,ar).map(pt)),
+        rule:{n:GF_EA.length,frac:GF_EA.map((a,i)=>RUTH_E[i][1]),angles:GF_EA},paths:paths.map(P=>P.map(pt)),rest:paths.map(P=>pt(P[P.length-1]))}:null;
+      return {view:'atoms',atoms:real?'rutherford':'thomson',paths:paths.map(turn).map(x=>Math.round(x*10)/10),nearHit:real?Math.round(turn(paths[2])):null,nearMiss:real?Math.round(turn(paths[3])):null,caption:real?GF_CAP2:null,heads:heads.length,geom}}
     /* the lab view: wide (the band room) with the counters right of the ring; narrow (beside the side column) with the counters under it */
     const cap=s==='real100'||s==='real20k',capL=cap?capWrap(g,GF_CAP,R.W):[],capH=capL.length?36+(capL.length-1)*42+16:0,narrow=R.W<1000;
     const Rr=narrow?150:Math.min(205,(R.H-74-capH-12)/2),bx0=R.x0+4,bw=230,cx=bx0+bw+90+Rr,cy=narrow?R.y0+100+Rr:R.y0+74+Rr;st.add(2*Rr);st.add(90);

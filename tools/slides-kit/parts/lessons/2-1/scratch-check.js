@@ -7,7 +7,9 @@
 // bins, Thomson's 1°, the bounce-back angle, the captions and the badge per stage, no "nucleus" in the atoms view; the levels, ΔE, λ, the
 // color words and the spacing; Δx·Δp; the cloud's dot counts, its histogram peak at a₀ within 10% and its inside share; the cloud's one
 // measurement on `one` (fix 01a: its clearance, its distance in a₀, the marker's size and contrast, no canvas line repeating the caption,
-// the statistics unchanged). Also: the
+// the statistics unchanged); the gold atoms of atoms/real (step 02, R1: the count of Rutherford's model, 0.6 of the dashed radius or more,
+// clear of every alpha path and head by an electron's radius, no two discs overlapping, the three atoms the same, the turns kept, the
+// drawn discs where the meta puts them). Also: the
 // painter's smallest label (36 px) and shape (60 px) per stage and room, a zoom sub-unit per stage, the 12 px panel margin, no canvas
 // text cut at an edge, the layout fitting its room; no ellipsis, eV, E = hf, proton, neutron or isotope mark on any canvas; every stage
 // change with motion on at five moments of its length by the layout audit's own overlap check; the tweens 500 to 900 ms (measured to
@@ -57,6 +59,16 @@ const PLAYS={'sealedBox:p3':2400,'sealedBox:p5':1800,'cathodeTube:on':1400,'cath
     ok(`cloud one: no canvas text repeats the frame's caption "Each measurement finds it at one point." (canvas texts: ${(m1.texts||[]).join(' | ')})`,(m1.texts||[]).length>0&&!(m1.texts||[]).some(t=>/one point|measurement finds|finds (the electron|it)/i.test(t)),m1.texts);
     ok(`cloud: the 1,000 dots' statistics unchanged by the reorder: the histogram peak ${mo.peak} a₀ (0.96 before), ${(mo.insideShare*100).toFixed(1)}% inside a₀ (33.2% before), the chip "inside the orbit: ${mo.inside}%" (33% before)`,
       mo.peak===.96&&Math.round(mo.insideShare*1000)===332&&mo.inside===33&&mo.samples===1000,{peak:mo.peak,inside:mo.insideShare,chip:mo.inside}) }
+  /* step 02, R1: the gold atoms of atoms/real (slide 13) against Rutherford's model on every bench stage that draws it (facts.js
+     goldAtoms: the counts, 0.6 of the dashed radius or more, the clear space to every path and head, no two discs overlapping, the three
+     atoms the same, the near hit's and the near miss's turns); then the discs the painter recorded, where the meta puts them */
+  { const ref=['row3','row5','row5/ev','court/2','court/3'].map(s=>({at:'atomModels '+s,ruth:metas['atomModels:'+s].ruth})).filter(r=>r.ruth),gm=metas['goldFoil:atoms/real'],G=gm.geom||{};
+    F.goldAtoms(gm,ref).forEach(([n,p,i])=>ok(n,p,i));
+    const x=list.find(r=>r.sim==='goldFoil'&&r.stage==='atoms/real');
+    const drawn=await page.evaluate(([i,id])=>{Deck.go(i,0);const B=document.getElementById(id).__boxes;return B?B.shapes.filter(s=>s.disc).map(s=>[s.disc.cx,s.disc.cy,s.disc.r]):[]},[x.i,x.host]);
+    const want=[...(G.atoms||[]).map(c=>[...c,G.discR,'center']),...(G.electrons||[]).flat().map(c=>[...c,G.discR,'electron']),...(G.rest||[]).map(c=>[...c,G.headR,'head'])];
+    const miss=want.filter(w=>!drawn.some(d=>Math.hypot(d[0]-w[0],d[1]-w[1])<=.6&&Math.abs(d[2]-w[2])<=.2));
+    ok(`goldFoil atoms/real: the painter drew ${drawn.length} discs, each where the meta puts it (3 centers, ${(G.electrons||[]).flat().length} electrons, ${(G.rest||[]).length} heads; within 0.6 px)`,want.length===14&&drawn.length===14&&!miss.length,{miss,drawn:drawn.length}) }
   /* the reading's printed values, recomputed in facts.js */
   const AR=[['% hydrogen, water',F.MASS.filter(r=>!r.peroxide).map(r=>r.pctH),['11.2','11.2','11.2']],['% hydrogen, hydrogen peroxide',F.MASS.find(r=>r.peroxide).pctH,'5.9'],
     ['g oxygen per g hydrogen, water and peroxide',[F.OXR.water,F.OXR.peroxide],['7.93','15.83']],['peroxide ÷ water',F.OXR.ratio,'2.0'],
