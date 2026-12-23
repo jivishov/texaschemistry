@@ -262,6 +262,40 @@ and its list, accepted; meaning and every bank word kept):
 - Captions: slide 3's "Bubbles rise from both electrodes." went to the notes; slide 7's `hcl/end` caption does not repeat the drawn
   equation; slide 9's `avo/water` caption drops "Two H₂ boxes and one O₂ box:".
 
+**Zoom crops and re-flow** (brief 03, items 1 and 2). A canvas part zooms as its rect plus the runtime's clip pad (`02-runtime.html`
+lines 245 to 260: `b.pad` in screen px, divided by the zoom; else 12 canvas px), so the rect and the pad decide what the crop shows.
+Every animation's `units` is `fitCrops(apart(enclose(plan units, B)), B, host)` with `B = drawn(draw, p, I)` (`sims.html`):
+- *The recording.* `drawn()` paints the stage dry on an offscreen canvas and records every label at the context's `fillText`, with the
+  font in use and the transform applied (its ink box), so a formula's runs and subscripts, a tick's number and a badge's lines each have
+  a box; every other fill and stroke is recorded as a path box. `enclose()` grows a unit to hold each box whose centre lies inside the
+  unit as planned (one pass, so a grown unit does not go on to take in a neighbour's).
+- *Its own labels.* A unit's own boxes are those whose centre lies inside its planned rect, so a unit plans its tags and readings in:
+  the station "Grams of CaCl₂" holds its tag "(limiting)" (slides 15 and 16), each Hofmann tube its label and, on the ratio stage, its
+  reading (slides 3 and 6), each beaker its two-line label (slide 15). Where two units' texts would share a crop, the layout parts them:
+  a bridge next to a tagged station rises `TAGLIFT` (22 px) and the map unit holds its bridges; slide 15's theoretical-yield chip stands
+  right of the whole setup line, the pair centred on every stage of the group (`SL.xs`); the percent yield and its chip (slides 16 to 18)
+  are two units 130 px tall side by side, each filling 60% by its height.
+- *The crop.* `fitCrops()`: a label an edge cuts is left out by moving one edge in, where the unit keeps its own labels (and, first
+  choice, its own shapes, which include each path it holds whole as laid out, such as a balloon on slide 2) and the 242 x 126 px it
+  needs to fill 60% at 4x; a label that is nobody's is taken in whole; a neighbour's
+  label that cannot be left out is taken in whole and listed on the unit as `cut` (in 6.6 only on slide 12, frames 2 to 5: "the
+  given" takes in the "×" after it and "the result" the "=" before it, signs shared with the next part, since leaving them out
+  would leave the part too small to fill 60%). A neighbour's shape an edge cuts is left out the same way
+  where it can be, never taken in (rule C; the ones left are listed in `workshop/artifacts/03/crops/`). Then the pad: up to 12 host px,
+  stopping CL px before the nearest label outside (CL = 2 screen px at the smallest canvas scale, at least 2 host px, plus 0.5) and at
+  the nearest shape outside, given times the zoom the runtime will use (its formula, z = min(4, (SW - 48 - 2 pad) / w, (SH - 48 - 2
+  pad) / h), so the clip pad comes out exact). A label of its own in a rounded corner (16 px) moves the edge 8 px out. Last, no two units
+  start at one corner (`sameUnit`, 2 px): one moves an edge 3 px. `apart()`'s 6 px growth runs before `fitCrops()`, which checks every
+  label again, so the growth cannot leave a neighbour's label sliced.
+- *Re-flow* (`css.css`, rules under `.zflow` only): slide 18's `s18-bx` chips wrap inside their column; a safety badge (`.sbadge`) and an
+  option of a several-column check wrap inside their card instead of running into its border.
+- *The check.* `audits/zoom.js` checks neither the canvas crops nor the re-flow overlaps, so two scratch scans are the check (the script
+  is `workshop/artifacts/03/crops/scan.js`): every zoom state of every frame, light at 1600 x 900, 1024 x 768 and 1920 x 1080 (x 1.5),
+  dark at 1600 x 900. The crop scan logs every `fillText` of the latest paint (the log resets at each full-canvas `clearRect`), maps it
+  through the clip and the stage and counts a label neither wholly inside nor wholly outside, 2 px clear, as sliced; the re-flow scan
+  counts two text boxes, chips or badges of the clone overlapping by more than 2 px, and a box more than 2 screen px into or past its
+  card's border. Brief 03's counts (0 sliced labels, 0 overlaps, 0 past a border) are in `workshop/artifacts/03/crops/` and `reflow/`.
+
 **Known limitations** (review 01 and the plan's judgment calls 1 to 26; the teacher ran step 02 with no remarks on the deck; the 6.5,
 6.4, 6.3, 6.2, 6.1, 5.5, 5.1 and 4.1/4.2 limitations also apply):
 - Calls 1 and 2: the deck assumes Unit 5, 6.4 and 6.5 and has 26 slides, the 6.1 to 6.5 shape, not the blueprint's old 21 (its numbers

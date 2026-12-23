@@ -137,29 +137,83 @@ const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=25
 const ub=(b,label,pad)=>{pad=pad==null?8:pad;return unit(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad,label)};
 const uni2=(a,b)=>a&&b?{x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)}:a||b;
 /* what the painter draws at a stage, as boxes in host px (sims-55 drawn(): a dry render recording labels and shapes the way the
-   layout audit's instrument records them); the panel's own background is left out */
+   layout audit's instrument records them); the panel's own background is left out. 6.6 (brief 03): every label is recorded where it is
+   drawn, at the context's fillText, with the font in use and the transform applied (its ink box), so a formula's runs and subscripts, a
+   sphere's symbol and a badge's lines each have their own box; every other fill and stroke is recorded as a 'path' box (its path's
+   points, the line width added), for the crops (fitCrops) only */
 function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
   const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
-  const add=(x0,y0,x1,y1,t)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
-    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape'})};
-  const ax=(x,w,al)=>al==='left'||al==='start'?x:al==='right'||al==='end'?x-w:x-w/2,ay=(y,h,b)=>b==='top'||b==='hanging'?y:b==='bottom'||b==='ideographic'?y-h:b==='alphabetic'?y-.8*h:y-h/2;
-  const T=(s,x0,y0,w,h)=>{if(String(s).trim())add(x0,y0,x0+w,y0+h,'label')};
-  const W={text(s,x,y,px,o){const r=g.text(s,x,y,px,o);o=o||{};const w=ctx.measureText(String(s)).width;T(s,ax(x,w,o.align||'center'),ay(y,px,o.base||'middle'),w,px);return r},
-    chem(s,x,y,px,o){const w=g.chem(s,x,y,px,o);o=o||{};T(s,o.align==='left'?x:o.align==='right'?x-w:x-w/2,y-px/2,w,px);return w},
-    badge(x,y,txt,col,r){const out=g.badge(x,y,txt,col,r);const R=r||36,px=Math.max(36,R*1.1),w=ctx.measureText(String(txt)).width;add(x-R,y-R,x+R,y+R);T(txt,x-w/2,y+2-px/2,w,px);return out},
+  const add=(x0,y0,x1,y1,t,s)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape',s})};
+  const ft=ctx.fillText.bind(ctx);ctx.fillText=function(s,x,y,mw){const out=ft(s,x,y,mw);s=String(s);
+    if(s.trim()){const m=ctx.measureText(s);add(x-m.actualBoundingBoxLeft,y-m.actualBoundingBoxAscent,x+m.actualBoundingBoxRight,y+m.actualBoundingBoxDescent,'label',s)}
+    return out};
+  let pb=null;const pt=(x,y)=>{const q=ctx.getTransform().transformPoint(new DOMPoint(x,y));if(!pb)pb={x0:q.x,y0:q.y,x1:q.x,y1:q.y};else{pb.x0=Math.min(pb.x0,q.x);pb.y0=Math.min(pb.y0,q.y);pb.x1=Math.max(pb.x1,q.x);pb.y1=Math.max(pb.y1,q.y)}};
+  const wr=(n,f)=>{const o=ctx[n].bind(ctx);ctx[n]=function(...a){f(...a);return o(...a)}};
+  wr('beginPath',()=>{pb=null});wr('moveTo',(x,y)=>pt(x,y));wr('lineTo',(x,y)=>pt(x,y));wr('quadraticCurveTo',(a,b,x,y)=>{pt(a,b);pt(x,y)});wr('bezierCurveTo',(a,b,c,d,x,y)=>{pt(a,b);pt(c,d);pt(x,y)});
+  wr('arc',(x,y,r)=>{pt(x-r,y-r);pt(x+r,y+r)});wr('ellipse',(x,y,rx,ry)=>{const r=Math.max(rx,ry);pt(x-r,y-r);pt(x+r,y+r)});wr('rect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});wr('roundRect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});
+  const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
+  wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
+  wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
+  const W={badge(x,y,txt,col,r){const R=r||36;add(x-R,y-R,x+R,y+R);return g.badge(x,y,txt,col,r)},
     circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
     rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
   const sv=SAID;SAID=null;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv}
   return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
-/* every drawn box whose centre lies inside a sub-unit lies wholly inside it: the unit grows to hold it, 4 px clear (sims-55) */
-function enclose(U,B){return U.map(u=>{let x0=u.x,y0=u.y,x1=u.x+u.w,y1=u.y+u.h;
-  for(let n=0;n<16;n++){let grew=false;for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>x0&&cx<x1&&cy>y0&&cy<y1))continue;
-      if(b.x0<x0+1){x0=b.x0-4;grew=true}if(b.y0<y0+1){y0=b.y0-4;grew=true}if(b.x1>x1-1){x1=b.x1+4;grew=true}if(b.y1>y1-1){y1=b.y1+4;grew=true}}if(!grew)break}
-  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0})})}
+/* every drawn box whose centre lies inside a sub-unit lies wholly inside it: the unit grows to hold it, 4 px clear (sims-55). 6.6 (brief
+   03): the boxes are those whose centre lies inside the unit as planned (one pass), so a unit grown to hold its own drawing does not go
+   on to take in a neighbour's; paths are left to fitCrops */
+function enclose(U,B){B=B.filter(b=>b.t!=='path');return U.map(u=>{if(u.el)return u;const r0={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};let x0=r0.x0,y0=r0.y0,x1=r0.x1,y1=r0.y1;
+  for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>r0.x0&&cx<r0.x1&&cy>r0.y0&&cy<r0.y1))continue;
+    if(b.x0<x0+1)x0=b.x0-4;if(b.y0<y0+1)y0=b.y0-4;if(b.x1>x1-1)x1=b.x1+4;if(b.y1>y1-1)y1=b.y1+4}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0,_r0:r0})})}
 /* the runtime tells zoom units apart by their top-left corner (2 px): a unit that starts where another does (a whole and its first
    part) grows 6 px on each side until no two corners meet */
 function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j];
   if(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3){const c=a.w*a.h>=b.w*b.h?a:b;c.x-=6;c.y-=6;c.w+=12;c.h+=12;moved=true}}if(!moved)break}return U}
+/* 6.6 (brief 03): the crop of a canvas unit (its rect and the runtime's clip pad) never slices a label: each label drawn on the canvas is
+   wholly inside the crop or wholly outside it, CL px clear (2 px on the screen at the smallest scale the canvas is drawn at, and never
+   under 2 host px). A unit's own boxes are those whose centre lies inside it as planned (a unit lists its tags and readings in its plan
+   rect; its own shapes include the paths it holds whole as laid out). A label an edge cuts is left out where one edge can move in
+   without cutting the unit's own labels (and, first choice, its own shapes) and the unit keeps the 242 x 126 px it needs to fill 60% of
+   the slide at 4x; a label that is nobody's (a formula's run beside its own name) is taken in whole; a label of another unit that cannot
+   be left out is taken in whole too and named in u.cut (a sign shared by two parts of a setup line).
+   A neighbour's shape (an outline, a bar, an arc, a bracket) an edge cuts is left out the same way where it can be (rule C), never
+   taken in. Then the unit gets its pad: up to 12 host px (the runtime's default), stopping CL px before the nearest label outside and
+   at the nearest shape outside; the runtime reads pad in screen px and divides it by its zoom, so the pad is given times the zoom the
+   runtime will use (its own formula: z = min(4, (SW - 48 - 2 pad) / w, (SH - 48 - 2 pad) / h)). Last, no two units may start at one
+   corner (the runtime's sameUnit): one of them moves an edge 3 px where no label is cut. */
+const PADMAX=12;
+function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
+  const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
+  const lab=B.filter(b=>b.t==='label'),cen=(b,r)=>{const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1};
+  const inR=(b,r,m)=>b.x0>=r.x0+m&&b.x1<=r.x1-m&&b.y0>=r.y0+m&&b.y1<=r.y1-m,outR=(b,r,m)=>b.x1<=r.x0-m||b.x0>=r.x1+m||b.y1<=r.y0-m||b.y0>=r.y1+m;
+  const cutL=(b,r)=>!inR(b,r,CL)&&!outR(b,r,CL),big=r=>r.x1-r.x0>=242||r.y1-r.y0>=126,area=r=>(r.x1-r.x0)*(r.y1-r.y0);
+  const R0=U.map(u=>u.el?null:(u._r0||{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),holds=(a,b)=>a.x0<=b.x0+1&&a.y0<=b.y0+1&&a.x1>=b.x1-1&&a.y1>=b.y1-1;
+  const out=U.map((u,i)=>{if(u.el)return u;const r0=R0[i];let r={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};
+    const own=B.filter(b=>b.t!=='path'&&cen(b,r0)),ownP=B.filter(b=>b.t==='path'&&cen(b,r0)&&inR(b,r,0)),cut=[];
+    const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
+    const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
+    const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;const q=leave(L,CL,true)||leave(L,CL,false);
+      if(q){r=q;continue}
+      if(others(L))cut.push(L.s);
+      r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
+    for(const b of B){if(b.t==='label'||own.includes(b)||ownP.includes(b)||inR(b,r,0)||outR(b,r,0))continue;const q=leave(b,0,true);if(q)r=q}
+    const padOf=r=>{let P=PADMAX;for(const b of B){if(own.includes(b)||!outR(b,r,0))continue;const gx=Math.max(b.x0-r.x1,r.x0-b.x1),gy=Math.max(b.y0-r.y1,r.y0-b.y1);P=Math.min(P,Math.max(gx,gy)-(b.t==='label'?CL:0))}return Math.max(0,Math.floor(P*10)/10)};
+    /* the crop's corners are rounded (16 px): a label of the unit's own in a corner stays inside the arc, CL px clear; else the unit
+       grows 8 px up or down (or sideways) where that cuts no label */
+    const RAD=16,crop=(r,P)=>({x0:r.x0-P,y0:r.y0-P,x1:r.x1+P,y1:r.y1+P}),inCorner=(l,c)=>[[l.x0,l.y0],[l.x1,l.y0],[l.x0,l.y1],[l.x1,l.y1]].some(([x,y])=>{
+      const cx=x<c.x0+RAD?c.x0+RAD:x>c.x1-RAD?c.x1-RAD:null,cy=y<c.y0+RAD?c.y0+RAD:y>c.y1-RAD?c.y1-RAD:null;return cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>RAD-CL});
+    let P=padOf(r);
+    for(let n=0;n<6;n++){const c=crop(r,P),L=own.find(b=>b.t==='label'&&inCorner(b,c));if(!L)break;const up=L.y0-c.y0<c.y1-L.y1,lf=L.x0-c.x0<c.x1-L.x1;
+      const q=[up?{...r,y0:r.y0-8}:{...r,y1:r.y1+8},lf?{...r,x0:r.x0-8}:{...r,x1:r.x1+8}].find(q=>!lab.some(l=>!own.includes(l)&&cutL(l,crop(q,padOf(q)))));if(!q)break;r=q;P=padOf(r)}
+    const v=Object.assign({},u,{x:r.x0,y:r.y0,w:r.x1-r.x0,h:r.y1-r.y0,_P:P});delete v._r0;if(cut.length)v.cut=cut;return v});
+  /* no two units start at one corner */
+  const R=out.filter(u=>!u.el);for(let n=0;n<4;n++){let moved=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3))continue;
+    const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
+    const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
+  return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
 /* the room an animation has: the whole host, or on a wide slide the host left of its side column (.sidecol) and above its band
    (.ptrow), whichever the frame shows (sims-55, 6.1; a 6.2 scene slide shows both); in the side column itself ('col') the whole host.
    Everything is drawn 12 px or more inside the panel's border (x0 = 16) */
@@ -699,7 +753,7 @@ D.sim('pump',function(host){
     paintParts(g,L,prev,I,playing);
     last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],facts:L.facts,fits:L.fits,texts:said_.slice(),minShape:st.min,playing};SAID=null}
   return D.canvasSim(host,{stages:PS,params,dur:Object.fromEntries(PS.map(s=>[s,s in PPLAY?900:700])),draw,
-    units:(p,I)=>{const R=room(host,I);return apart(enclose(plan(g0(),I.stage,R,p,Object.assign({},I,{dry:true})).units,drawn(draw,p,I)))},
+    units:(p,I)=>{const R=room(host,I);const B=drawn(draw,p,I);return fitCrops(apart(enclose(plan(g0(),I.stage,R,p,Object.assign({},I,{dry:true})).units,B)),B,host)},
     meta:(p,s)=>{const cur=last.stage===s,n=PSTROKES[s];return {stage:s,play:PPLAY[s]||null,strokes:n,per:PUMP.per,balloons:Array.from({length:PNB},(_,i)=>pFill(n,i)),full:Array.from({length:PNB},(_,i)=>pFill(n,i)).filter(f=>f===1).length,
       radius:PR,ring:s==='same',room:cur?last.room:null,R:cur?last.R:null,fits:cur?last.fits:null,facts:cur?last.facts:null,texts:cur?last.texts:null,minShape:cur?last.minShape:null}}});
 });
@@ -767,7 +821,11 @@ D.sim('hofmann',function(host){
     P('labels',()=>{say(g,'Hydrogen, H2',G.xl,G.oy+18,36,{align:'center'});say(g,'Oxygen, O2',G.xr,G.oy+18,36,{align:'center'});
       const sc=[];for(let m=0;m<=GRAD;m+=10){const y=yAt(G,m);g.line(G.xl-HTW/2-2,y,G.xl-HTW/2-12,y,ink(g),3);g.line(G.xr+HTW/2+2,y,G.xr+HTW/2+12,y,ink(g),3);
         lab(g,String(m),G.xl-HTW/2-14,y,{align:'right'});lab(g,String(m),G.xr+HTW/2+14,y,{align:'left'});sc.push(Math.round((y-G.y0m)*100)/100)}facts.scale=sc;facts.labels=['Hydrogen, H₂','Oxygen, O₂']});
-    units.push(unit(G.xl-HTW/2-G.gw-30,G.oy-6,HTW+G.gw+40,G.yE-G.oy+12,'the hydrogen tube'));units.push(unit(G.xr-HTW/2-10,G.oy-6,HTW+G.gw+40,G.yE-G.oy+12,'the oxygen tube'));
+    /* 6.6 (brief 03): each tube's unit holds its label over it and, on the ratio stage, its reading beside the scale */
+    {const wH=lineW(g,'Hydrogen, H2',36),wO=lineW(g,'Oxygen, O2',36),rd=s==='ratio',rH=rd?lineW(g,HVOL.ratio.H2+' mL',40):0,rO=rd?lineW(g,HVOL.ratio.O2+' mL',40):0;
+      const hx0=Math.min(G.xl-HTW/2-G.gw-30,G.xl-wH/2-6,rd?G.xl-HTW/2-14-G.gw-16-rH-6:1e9),hx1=Math.max(G.xl+HTW/2+10,G.xl+wH/2+6);
+      const ox0=Math.min(G.xr-HTW/2-10,G.xr-wO/2-6),ox1=Math.max(G.xr+HTW/2+G.gw+30,G.xr+wO/2+6,rd?G.xr+HTW/2+14+G.gw+16+rO+6:-1e9);
+      units.push(unit(hx0,G.oy-6,hx1-hx0,G.yE-G.oy+12,'the hydrogen tube'));units.push(unit(ox0,G.oy-6,ox1-ox0,G.yE-G.oy+12,'the oxygen tube'))}
     /* the electrodes' signs, the wires and the supply; the solution's label */
     P('circuit',()=>{const mx=G.launch?G.xl-HTW/2-12:G.xl-HTW/2-14,sy=G.y50+40;
       if(G.launch){const sx1=G.xl-HTW/2-12-G.gw-40,sx0=sx1-G.supW,w1=G.yE+12,w2=G.yE+26,by0=G.yE-30;
@@ -795,7 +853,7 @@ D.sim('hofmann',function(host){
     paintParts(g,L,prev,I,playing);
     last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],facts:L.facts,fits:L.fits,vol:{H2:Math.round(p.H2*1e4)/1e4,O2:Math.round(p.O2*1e4)/1e4},texts:said_.slice(),minShape:st.min,playing};SAID=null}
   return D.canvasSim(host,{stages:HS,params,dur:Object.fromEntries(HS.map(s=>[s,s in HPLAY?HFILL:700])),draw,
-    units:(p,I)=>{const R=room(host,I);return apart(enclose(plan(g0(),I.stage,R,Object.assign({},I,{dry:true,from:I.stage,k:1}),p).units,drawn(draw,p,I)))},
+    units:(p,I)=>{const R=room(host,I);const B=drawn(draw,p,I);return fitCrops(apart(enclose(plan(g0(),I.stage,R,Object.assign({},I,{dry:true,from:I.stage,k:1}),p).units,B)),B,host)},
     meta:(p,s)=>{const cur=last.stage===s;return {stage:s,play:HPLAY[s]||null,vol:HVOL[s],coef:{H2:coefOf(WEQ,'H2'),O2:coefOf(WEQ,'O2')},cap:CAP,grad:GRAD,supply:SUPPLY,
       readings:s==='ratio'?[HVOL.ratio.H2+' mL',HVOL.ratio.O2+' mL']:null,chip:s==='ratio'?'2 : 1 by volume':null,badge:BADGE.demo,caption:HCAP,
       room:cur?last.room:null,R:cur?last.R:null,fits:cur?last.fits:null,facts:cur?last.facts:null,drawn:cur?{vol:last.vol,bubbles:last.facts.bubbles,levels:last.facts.levels}:null,texts:cur?last.texts:null,minShape:cur?last.minShape:null}}});
@@ -867,7 +925,7 @@ D.sim('rxnScenes',function(host){
     paintParts(g,L,prev,I,false);
     last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],facts:L.facts,fits:L.fits,texts:said_.slice(),minShape:st.min,t};SAID=null}
   return RG.wrap(D.canvasSim(host,{stages:RKS,params,dur:DUR,draw,
-    units:(p,I)=>{const R=room(host,I),c=RT[I.stage];return apart(enclose(plan(g0(),I.stage,R,c.key==null?0:c.key).units,drawn(draw,p,I)))},
+    units:(p,I)=>{const R=room(host,I),c=RT[I.stage];const B=drawn(draw,p,I);return fitCrops(apart(enclose(plan(g0(),I.stage,R,c.key==null?0:c.key).units,B)),B,host)},
     meta:(p,s)=>{const c=RT[s],cur=last.stage===s,ki=c.key;
       return {stage:s,room:cur?last.room:null,R:cur?last.R:null,fits:cur?last.fits:null,facts:cur?last.facts:null,texts:cur?last.texts:null,minShape:cur?last.minShape:null,
         scene:ki!=null?sceneFacts(S,ki,cur&&last.facts?last.facts.scene:null):null,motion:s==='split/end'?motion(S,0,3):null,plan:RG.info(s),
@@ -1039,7 +1097,7 @@ D.sim('gasBoxes',function(host){
     paintParts(g,L,prev,I,playing);
     last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],facts:L.facts,fits:L.fits,texts:said_.slice(),nb:R.nb,minShape:st.min,playing};SAID=null}
   return D.canvasSim(host,{stages:GBS,params,dur:Object.fromEntries(GBS.map(s=>[s,s in GBPLAY?900:700])),draw,
-    units:(p,I)=>{const R=Object.assign(room(host,I),{nb:nbOf()});return apart(enclose(plan(g0(),I.stage,R).units,drawn(draw,p,I)))},
+    units:(p,I)=>{const R=Object.assign(room(host,I),{nb:nbOf()});const B=drawn(draw,p,I);return fitCrops(apart(enclose(plan(g0(),I.stage,R).units,B)),B,host)},
     meta:(p,s)=>{const cur=last.stage===s,grp=s.split('/')[0],V=GBV;
       return {stage:s,play:GBPLAY[s]||null,eqAll:grp==='hcl'?HCLEQ:grp==='prop'?PROPEQ:grp==='avo'?WEQ:null,words:s==='hcl/start'?'hydrogen + chlorine → hydrogen chloride':null,
         coef:grp==='hcl'?V.hcl.n:grp==='prop'?V.prop.n:grp==='avo'||s==='sum'?V.avo.n:null,ml:grp==='hcl'?V.hcl.ml:null,L:grp==='prop'?V.prop.L:null,avo:grp==='avo'||s==='sum'?{perBox:MPB,tot:V.avo.tot,ratio:V.avo.ratio}:null,
@@ -1153,7 +1211,7 @@ function setupLay(g,C,W){const T=setupToks(C);if(!T.length)return null;
   /* the word of a wrong path: one line under the setup, right-aligned to the struck result (or the outlined factor) */
   const word=C.wordText||null;return {px,rows:R,RG,w,h,fits:w<=W+.5}}
 /* the unit a station's name and value need */
-const ST_NAME=36;
+const ST_NAME=36,TAGLIFT=22;
 /* 6.6: a name too wide for a station of a four-station map takes a second line (name2: "(limiting)") */
 function stMeasure(g,s,px){const nR=textRuns(s.name,ST_NAME,QC[s.q]),n2R=s.name2?textRuns(s.name2,ST_NAME,QC[s.q]):null,vR=textRuns(s.v||'?',px,QC[s.q]),nv=Object.assign({},runsV(nR)),vv=runsV(vR),n1w=runsW(g,nR),n2w=n2R?runsW(g,n2R):0;
   if(n2R)nv.dn+=42;return {nR,n2R,n1w,n2w,vR,nw:Math.max(n1w,n2w),vw:runsW(g,vR),nv,vv}}
@@ -1187,9 +1245,13 @@ function smPlan(g,s,R,I){const C=SM[s],parts=[],units=[],facts={},mu=g.c('muted'
     if(C.cond)G.top+=44;
     const mh=G.top+(G.loop?2*sh+G.vg:sh)+G.bot;G.fits=G.w<=W+.5&&needW<=G.sw+.5;facts.mapFits=G.fits;
     blocks.push({k:'map',h:mh,w:G.w,place:(x,y)=>{const ox=R.x0+(W-G.w)/2,oy=y+G.top,box=i=>({x0:ox+G.pos[i][0],y0:oy+G.pos[i][1],x1:ox+G.pos[i][0]+G.sw,y1:oy+G.pos[i][1]+sh});
+      let top=oy-G.top;
       M.forEach((m,i)=>{const b=box(i),col=g.c(QC[m.st.q]),val=svOn(i)?m.st.v:(C.bare?'':'?');
+        /* 6.6 (brief 03): a station's unit holds its tag ("(limiting)", over its top left) */
+        const tb=m.st.tag?{x0:b.x0+6,y0:b.y0-40,x1:b.x0+6+lineW(g,m.st.tag,36),y1:b.y0-4}:null,ub=tb?{x0:Math.min(b.x0,tb.x0),y0:tb.y0,x1:Math.max(b.x1,tb.x1),y1:b.y1}:b;
         P('st'+i+':'+m.st.name+'|'+val,b,()=>{g.rrect(b.x0,b.y0,G.sw,sh,18,m.st.q==='v'?g.c('card2'):D.mix(col,g.c('card'),.86),col,4);st_.add(sh);
-          const cx=b.x0+G.sw/2,ny=b.y0+padY+m.nv.up;drawRuns(g,m.nR,cx-m.n1w/2,ny);if(m.n2R)drawRuns(g,m.n2R,cx-m.n2w/2,ny+42);if(m.st.tag)lab(g,m.st.tag,b.x0+6,b.y0-22,{align:'left'});if(!C.bare){drawRuns(g,m.vR,cx-m.vw/2,ny+m.nv.dn+gapNV+m.vv.up)}},m.st.name+(C.bare?'':': '+val))});
+          const cx=b.x0+G.sw/2,ny=b.y0+padY+m.nv.up;drawRuns(g,m.nR,cx-m.n1w/2,ny);if(m.n2R)drawRuns(g,m.n2R,cx-m.n2w/2,ny+42);if(m.st.tag)lab(g,m.st.tag,b.x0+6,b.y0-22,{align:'left'});if(!C.bare){drawRuns(g,m.vR,cx-m.vw/2,ny+m.nv.dn+gapNV+m.vv.up)}},null);
+        units.push(unit(ub.x0-8,ub.y0-8,ub.x1-ub.x0+16,ub.y1-ub.y0+16,m.st.name+(C.bare?'':': '+val)))});
       facts.stations=M.map((m,i)=>({name:m.st.name+(m.st.name2?' '+m.st.name2:'')+(m.st.tag?' '+m.st.tag:''),value:svOn(i)?m.st.v:(C.bare?'':'?')}));facts.rev=!!C.rev;facts.conds=[];
       /* the arcs and their bridges: above the row (the loop: the first above, the second down the right, the third under the bottom row) */
       const nb=C.br.length;facts.bridges=[];
@@ -1200,12 +1262,14 @@ function smPlan(g,s,R,I){const C=SM[s],parts=[],units=[],facts={},mu=g.c('muted'
           if(lab){const w=lineW(g,lab,brPx);lb={x0:xx+16,y0:(y0+y1)/2-brPx/2,x1:xx+16+w,y1:(y0+y1)/2+brPx/2};if(lb.x1>R.x1){lb.x0=xx-16-w;lb.x1=xx-16}}}
         else{const fwd=!(G.loop&&i===2),ax0=fwd?A.x1-G.sw*.22:A.x0+G.sw*.22,bx0=fwd?B.x0+G.sw*.22:B.x1-G.sw*.22,ax=C.rev?bx0:ax0,bx=C.rev?ax0:bx0,hc=!!C.cond&&(C.condAt==null||C.condAt===i),ya=under?A.y1+6:A.y0-6,AH=narrow?32:40,my=under?A.y1+AH:A.y0-AH;
           draw=()=>{const c=g.ctx;c.beginPath();c.moveTo(ax,ya);c.quadraticCurveTo((ax+bx)/2,my,bx,ya);c.lineWidth=4;c.strokeStyle=mu;c.stroke();arrowHead(g,bx,ya,Math.atan2(ya-my,bx-(ax+bx)/2),mu,20)};
-          if(lab){const w=lineW(g,lab,brPx),cx=(ax+bx)/2,LO=narrow?22:29,cy=under?A.y1+LO+brPx/2:A.y0-LO-(hc?44:0)-brPx/2;lb={x0:Math.max(R.x0,Math.min(R.x1-w,cx-w/2)),y0:cy-brPx/2,x1:0,y1:cy+brPx/2};lb.x1=lb.x0+w;
+          /* 6.6 (brief 03): next to a tagged station the bridge rises TAGLIFT px, so the station's crop (with its tag) stops under it */
+          const lift=!under&&(C.st[a].tag||C.st[b].tag)?TAGLIFT:0;
+          if(lab){const w=lineW(g,lab,brPx),cx=(ax+bx)/2,LO=narrow?22:29,cy=under?A.y1+LO+brPx/2:A.y0-LO-(hc?44:0)-brPx/2-lift;lb={x0:Math.max(R.x0,Math.min(R.x1-w,cx-w/2)),y0:cy-brPx/2,x1:0,y1:cy+brPx/2};lb.x1=lb.x0+w;
             if(hc){const cw=lineW(g,C.cond,36),cy2=A.y0-LO-18;lb.cond={x0:Math.max(R.x0,Math.min(R.x1-cw,cx-cw/2)),y0:cy2-18,x1:0,y1:cy2+18};lb.cond.x1=lb.cond.x0+cw}}}
         P('arc'+i+':'+(two?'2':'4')+(G.loop?'L':''),{x0:Math.min(A.x0,B.x0),y0:Math.min(A.y0,B.y0),x1:Math.max(A.x1,B.x1),y1:Math.max(A.y1,B.y1)},draw,null);
-        if(lab)P('br'+i+':'+lab,lb,()=>line(g,lab,lb.x0,(lb.y0+lb.y1)/2,brPx,mu,{align:'left'}),'the factor '+lab);
+        if(lab){P('br'+i+':'+lab,lb,()=>line(g,lab,lb.x0,(lb.y0+lb.y1)/2,brPx,mu,{align:'left'}),'the factor '+lab);top=Math.min(top,lb.y0-8)}
         if(lab&&lb.cond){const cb=lb.cond;P('cond'+i,cb,()=>line(g,C.cond,cb.x0,(cb.y0+cb.y1)/2,36,mu,{align:'left'}),'the conditions');facts.cond=C.cond;facts.conds.push({bridge:C.br[i],cond:C.cond})}}
-      units.push(unit(ox-8,oy-G.top,G.w+16,mh,'the map'))}});facts.map={n:C.st.length,loop:!!G.loop}}
+      units.push(unit(ox-8,top,G.w+16,oy-G.top+mh-top,'the map'))}});facts.map={n:C.st.length,loop:!!G.loop}}
   /* the setup line (and the density label above it) */
   const SL=setupLay(g,C,W);
   if(C.lab)blocks.push({k:'lab',h:36,w:lineW(g,C.lab,36),place:(x,y)=>{const cx=R.x0+W/2;P('lab',{x0:cx-lineW(g,C.lab,36)/2,y0:y,x1:cx+lineW(g,C.lab,36)/2,y1:y+36},()=>lab(g,C.lab,cx,y+18,{align:'center'}),'the density');facts.lab=C.lab}});
@@ -1214,7 +1278,11 @@ function smPlan(g,s,R,I){const C=SM[s],parts=[],units=[],facts={},mu=g.c('muted'
   const shownT=t=>t.step==='r'?!!C.resOn:t.step<=(C.n==null?0:C.n);
   if(SL){let lr=-1;SL.rows.forEach((r,i)=>{if(r.toks.some(shownT))lr=i});SL.hS=lr<0?0:SL.rows.slice(0,lr+1).reduce((a,r)=>a+r.h,0)+SL.RG*lr}
   let chipIn=false;
-  if(SL&&SL.hS>0&&!C.noSetup){const LR=SL.rows[SL.rows.length-1],cw0=C.chipT?chipW(g,C.chipT[0],40):0,cx0=R.x0+(W-SL.w)/2+LR.w+40;chipIn=!!C.chipT&&cx0+cw0<=R.x1+.5;
+  /* 6.6 (brief 03): the result chip stands right of the whole setup line (all its rows), the pair centred in the room, on every stage of
+     the group (so a press never moves the setup line); the setup line's crop and the chip's then never hold each other's text */
+  const GC=C.grp?Object.values(SM).find(c=>c.grp===C.grp&&c.chipT):null,gcw=GC&&SL?chipW(g,GC.chipT[0],40):0,pairIn=!!GC&&SL&&SL.w+40+gcw<=W+.5;
+  if(SL&&pairIn)SL.xs=R.x0+(W-SL.w-40-gcw)/2;
+  if(SL&&SL.hS>0&&!C.noSetup){const LR=SL.rows[SL.rows.length-1],cw0=C.chipT?chipW(g,C.chipT[0],40):0,cx0=pairIn?SL.xs+SL.w+40:R.x1+1;chipIn=!!C.chipT&&cx0+cw0<=R.x1+.5;
     blocks.push({k:'setup',h:SL.hS,w:SL.w,place:(x,y)=>{placeSetup(g,C,SL,R,y,P,facts,units);
       /* 6.6: the result chip right of the setup line's last row, on its fraction bars' line, where it fits */
       if(chipIn){const [t,q]=C.chipT,h=chipH(t,40),cy=y+SL.rows.slice(0,-1).reduce((a,r)=>a+r.h+SL.RG,0)+LR.up;
@@ -1248,7 +1316,7 @@ function smPlan(g,s,R,I){const C=SM[s],parts=[],units=[],facts={},mu=g.c('muted'
 function fracDraw(g,fm,x0,cy){const mu=g.c('ink');if(fm.slot)return {a:null,b:null};g.line(x0+4,cy,x0+fm.w-4,cy,mu,3);
   const ya=cy-1.5-FGAP-fm.a.dn,yb=cy+1.5+FGAP+fm.b.up;return {a:qDraw(g,fm.a,x0+(fm.w-fm.a.w)/2,ya),b:qDraw(g,fm.b,x0+(fm.w-fm.b.w)/2,yb)}}
 function placeSetup(g,C,SL,R,y,P,facts,units){const shown=t=>t.step==='r'?!!C.resOn:t.step<=(C.n==null?0:C.n),W=R.W;
-  const x0=R.x0+(W-SL.w)/2,boxes={};let yy=y;facts.setup=[];
+  const x0=SL.xs!=null?SL.xs:R.x0+(W-SL.w)/2,boxes={};let yy=y;facts.setup=[];
   SL.rows.forEach((row,ri)=>{const cy=yy+row.up;let x=x0;
     row.toks.forEach(t=>{const tb={x0:x,x1:x+t.w,y0:cy-t.up,y1:cy+t.dn};
       if(shown(t)){const xo=x;if(t.t==='op')P('op'+t.step+t.s+':'+ri,tb,()=>{g.text(t.s,xo,cy+2,SL.px,{align:'left',color:g.c('ink')});said(g,t.s)},null);
@@ -1292,7 +1360,7 @@ D.sim('stoichMap',function(host){
     const ctx=g.ctx;L.parts.forEach(q=>{const a=prev&&!prev.has(q.key)?Math.max(.02,I.k):1;ctx.save();ctx.globalAlpha*=a;q.draw();ctx.restore()});
     last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],facts:L.facts,fits:L.fits&&L.fitsH,H:Math.round(L.Hm),texts:said_.slice(),nb:nbOf(),minShape:st_.min};SAID=null}
   return D.canvasSim(host,{stages:SMST,params,dur:700,draw,
-    units:(p,I)=>{const R=Object.assign(inR(room(host,I)),{nb:nbOf()}),L=layoutOf(g0(),I.stage,R,I);return apart(enclose(L.units,drawn(draw,p,I)))},
+    units:(p,I)=>{const R=Object.assign(inR(room(host,I)),{nb:nbOf()}),L=layoutOf(g0(),I.stage,R,I);const B=drawn(draw,p,I);return fitCrops(apart(enclose(L.units,B)),B,host)},
     meta:(p,s)=>{const C=SM[s],cur=last.stage===s,M=C.M||null;
       return {stage:s,kind:C.kind,grp:C.grp,path:C.P?{eq:C.P.eq,a:C.P.a,b:C.P.b,g:C.P.g,Ma:C.P.Ma,Mb:C.P.Mb,num:C.P.num,den:C.P.den,na:C.P.na,nb:C.P.nb,gb:C.P.gb,n1:C.P.n1,n2:C.P.n2,gB:C.P.gB}:null,
         mol:M?{eq:M.eq,a:M.a,b:M.b,n:M.n,num:M.num,den:M.den,v:M.v,vs:M.vs,Mb:M.Mb,gv:M.gv,gs:M.gs}:null,
@@ -1351,7 +1419,7 @@ D.sim('yieldLab',function(host){
       if(play&&tilt>40*RAD){P('stream',()=>{const c=g.ctx;c.beginPath();c.moveTo(ax+BW+4,ay-2);c.quadraticCurveTo(bx-10,ay-30,bx+BW*.35,ay+BH*(1-levB));c.lineWidth=10;c.strokeStyle=g.c('sol');c.stroke()})}
       P('labA',()=>{lab(g,'CaCl2 solution,',ax+BW/2,ay+BH+14+18,{align:'center',color:ink(g)});rline(g,[[YMASS+' g','warm'],[' CaCl2','ink']],ax+BW/2,ay+BH+14+68,36,{align:'center'});F.labA=['CaCl₂ solution,',YMASS+' g CaCl₂']});
       P('labB',()=>{lab(g,'Na2CO3 solution',bx+BW/2,ay+BH+14+18,{align:'center',color:ink(g)});lab(g,'(excess)',bx+BW/2,ay+BH+14+68,{align:'center',color:ink(g)});F.labB=['Na₂CO₃ solution','(excess)']});
-      U(ax-10,ay-HEAD,BW+20+(lw>BW?0:0),HEAD+BH+14+86,'the CaCl₂ beaker');U(bx-10,ay-10,BW+20,BH+14+96,'the Na₂CO₃ beaker');
+      U(ax+BW/2-Math.max(BW,lw)/2-10,ay-HEAD,Math.max(BW,lw)+20,HEAD+BH+14+86,'the CaCl₂ beaker');U(bx+BW/2-Math.max(BW,rw)/2-10,ay-10,Math.max(BW,rw)+20,BH+14+96,'the Na₂CO₃ beaker');
       if(s==='pour'){const lx=bx+BW/2,ly=ay-62;P('wsf',()=>{lab(g,'white solid forms',lx,ly,{align:'center'});g.line(lx+20,ly+22,bx+BW*.62,ay+BH-36,g.c('line'),3);F.wsf='white solid forms'});U(lx-wsf/2,ly-18,wsf,36,'the white solid')}
       return}
     if(kind==='filter'){const torn=s==='torn/filter',FW=220,FH=120,SW=22,SH=70,NW=64,NH=40,KW=230,KH=170,lt=torn?['torn paper:','some solid passes through']:['clear liquid:','NaCl solution'],lw=Math.max(...lt.map(t=>lineW(g,t,36)));
@@ -1392,8 +1460,10 @@ D.sim('yieldLab',function(host){
       U(x0-8,y-8,Math.max(w,rlW(g,[[r.t+' ','ink'],[r.v+' g','warm']],36))+16,ROW+16,'the '+r.t+' bar')});
     const mX=x0+YV.th*kx,aEnd=x0+(+R0.act)*kx,ay=y0+ROW+GAPR+44,px0=Math.max(mX,aEnd)+24;
     P('mark',()=>{g.line(mX,y0+44-12,mX,ay+64+12,ink(g),3,[12,9]);F.mark={x:Math.round(mX*100)/100,thEnd:Math.round((x0+YV.th*kx)*100)/100}});
-    P('pct:'+pt,()=>{line(g,pt,px0,ay+32,44,ink(g),{align:'left'});F.pct=pt});U(px0-6,ay+32-28,pw+12,56,'the percent yield');
-    if(dir){const cx=px0+pw+24;P('chip:'+dir,()=>{schip(g,dir,cx,ay+32,{align:'left'});F.chip=dir});U(cx,ay+32-schipH()/2,schipW(g,dir),schipH(),'the chip')}
+    /* 6.6 (brief 03): the percent and its chip side by side, each a unit 130 px tall (it fills the slide by its height), so neither
+       crop holds the other's text */
+    P('pct:'+pt,()=>{line(g,pt,px0,ay+32,44,ink(g),{align:'left'});F.pct=pt});U(px0-6,ay+32-65,pw+12,130,'the percent yield');
+    if(dir){const cx=px0+pw+24;P('chip:'+dir,()=>{schip(g,dir,cx,ay+32,{align:'left'});F.chip=dir});U(cx-6,ay+32-65,schipW(g,dir)+12,130,'the chip')}
     F.scale=Math.round(kx*1000)/1000}
   function plan(g,s,R,I){const parts=[],units=[],F={};const P=(key,draw)=>parts.push({key,draw});const U=(x,y,w,h,l)=>units.push(unit(x,y,w,h,l));
     const eqOn=!noeq(),E=eqParse(YEQ),EL=eqOn?eqLay(g,E,{px:44,states:true,maxW:R.W}):null,top=eqOn?EL.h+20:0;
@@ -1411,7 +1481,7 @@ D.sim('yieldLab',function(host){
     paintParts(g,L,prev,I,playing);
     last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],facts:L.facts,fits:L.fits,texts:said_.slice(),minShape:st.min,playing};SAID=null}
   return D.canvasSim(host,{stages:YS,params,dur:Object.fromEntries(YS.map(s=>[s,s in YPLAY?YPOUR:700])),draw,
-    units:(p,I)=>{const R=room(host,I);return apart(enclose(plan(g0(),I.stage,R,Object.assign({},I,{dry:true,from:I.stage,k:1})).units,drawn(draw,p,I)))},
+    units:(p,I)=>{const R=room(host,I);const B=drawn(draw,p,I);return fitCrops(apart(enclose(plan(g0(),I.stage,R,Object.assign({},I,{dry:true,from:I.stage,k:1})).units,B)),B,host)},
     meta:(p,s)=>{const cur=last.stage===s,run=YRUN[s];return {stage:s,play:YPLAY[s]||null,eqAll:YEQ,mass:YMASS,masses:MASSES.slice(),th:YV.th,ths:YV.ths,th3:YV.th3,runs:YV.runs,run:run==null?null:run,
       readout:run!=null&&!/bars$/.test(s)?YV.runs[run].act+' g':null,pct:run!=null&&/bars$/.test(s)?YV.runs[run].pcts+'%':null,chip:s==='wet/why'?'too high':s==='torn/bars'?'too low':s==='bars'?null:null,
       badge:BADGE.lab,caption:YCAP,room:cur?last.room:null,R:cur?last.R:null,fits:cur?last.fits:null,facts:cur?last.facts:null,texts:cur?last.texts:null,minShape:cur?last.minShape:null,noeq:noeq()}}});

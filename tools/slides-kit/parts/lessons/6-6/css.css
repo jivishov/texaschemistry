@@ -195,3 +195,8 @@
 
 /* slide 14, frame 0: the questions alone fill the body; the frames card and the timer come in with the timer's frame */
 #s14>.body>.qrow.blk:not(.on){display:none}#s14>.body>.qrow{grid-row:1}#s14>.body>.tbl{grid-row:2}
+/* 6.6 (brief 03): re-flow zoom. In the two-column box of errors (slide 18, s18-bx) a chip wraps inside its column, so no chip covers
+   another; a safety badge and an option wrap inside their card instead of running into its border */
+.zflow .ebox .chip{white-space:normal}
+.zflow .sbadge{white-space:normal;max-width:100%;box-sizing:border-box;border-radius:22px;padding:2px 18px 6px 12px}
+.zflow .check .opts:not(.col1) .opt{white-space:normal}
