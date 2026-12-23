@@ -1,0 +1,18 @@
+Brief 03, item 1 (canvas crops) and item 2 (re-flow): the scratch scan (scan.js here) over every zoom state of every frame.
+before = deck md5 7c1a9eeca3c888e57d3ca073a5368748 (as it was); after = deck md5 7864a354a513183286e08f512457959f.
+A sliced label: a fillText of the latest paint (ink box, font in use, transform applied) neither wholly inside the visible crop
+(the clip, intersected with the stage) nor wholly outside it, 2 px clear (host px, and 2 canvas px at the smallest scale).
+Re-flow: two leaf text boxes, chips or badges of the clone overlapping by more than 2 px (both ways), or a box more than
+2 screen px into or past its card's (or the unit root's) border. Lines with the same text are counted once per state.
+
+Before:
+  light, 1600 x 900 @1: zoom states 866 (canvas 519, re-flow 347); sliced labels 288; labels in a rounded corner 0; neighbour shapes cut 508; re-flow overlaps 12; past a border 17; errors 0
+  light, 1024 x 768 @1 (matrix smallest): zoom states 866 (canvas 519, re-flow 347); sliced labels 288; labels in a rounded corner 0; neighbour shapes cut 530; re-flow overlaps 12; past a border 17; errors 0
+  light, 1920 x 1080 @1.5 (matrix largest): zoom states 866 (canvas 519, re-flow 347); sliced labels 288; labels in a rounded corner 0; neighbour shapes cut 535; re-flow overlaps 12; past a border 17; errors 0
+  dark, 1600 x 900 @1: zoom states 866 (canvas 519, re-flow 347); sliced labels 288; labels in a rounded corner 0; neighbour shapes cut 508; re-flow overlaps 12; past a border 17; errors 0
+
+After:
+  light, 1600 x 900 @1: zoom states 866 (canvas 519, re-flow 347); sliced labels 0; labels in a rounded corner 0; neighbour shapes cut 277; re-flow overlaps 0; past a border 0; errors 0
+  light, 1024 x 768 @1 (matrix smallest): zoom states 866 (canvas 519, re-flow 347); sliced labels 0; labels in a rounded corner 0; neighbour shapes cut 276; re-flow overlaps 0; past a border 0; errors 0
+  light, 1920 x 1080 @1.5 (matrix largest): zoom states 866 (canvas 519, re-flow 347); sliced labels 0; labels in a rounded corner 0; neighbour shapes cut 301; re-flow overlaps 0; past a border 0; errors 0
+  dark, 1600 x 900 @1: zoom states 866 (canvas 519, re-flow 347); sliced labels 0; labels in a rounded corner 0; neighbour shapes cut 277; re-flow overlaps 0; past a border 0; errors 0
