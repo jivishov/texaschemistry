@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Write mockups/index.html, the front page of the new lesson UI: one tile per built unit.
+"""Write index.html at the site's root, the front page: one tile per built unit.
 
   python3 mockups/ui2/hub.py                  # every built unit
   python3 mockups/ui2/hub.py --units 5-11     # only these (a hub for the units of one commit)
 
-It reads each mockups/unit<N>/index.html (the unit's name, its lessons and their section counts) and the published front
-page (index.html at the repository's root): each unit's picture, badge, TEKS line and question, the page's title, its four
+It reads each unit<N>/index.html (the unit's name, its lessons and their section counts) and the front page the site had
+before the new lesson UI, kept as v1/index.html: each unit's picture, badge, TEKS line and question, the page's title, its four
 steps through a unit, its practices table and its alignment note. The words are the published page's own.
 
 The page shows, from top to bottom: the title; one band that takes the student back to the page they last had open (a
@@ -20,7 +20,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import convert  # noqa: E402  (the page frame's pieces and helpers)
 
-MOCK = HERE.parent
+SITE = HERE.parent.parent      # the repository's root, which is the site
+V1 = SITE / 'v1' / 'index.html'  # the front page as published before the new lesson UI: the source of the words and pictures
 plural = convert.plural
 ARROW = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12h14.5M13 6l6 6-6 6"/></svg>'
 THEME = ('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/>'
@@ -29,7 +30,7 @@ THEME = ('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="fals
 
 def front():
     """What the published front page gives: {'tiles': {unit: photo, no, sym, teks, q}, 'h1', 'steps', 'practices', 'note'}"""
-    s = (MOCK.parent / 'index.html').read_text(encoding='utf8')
+    s = V1.read_text(encoding='utf8')
     one = lambda pat, t=s: re.search(pat, t, re.S).group(1)
     tiles = {}
     for m in re.finditer(r'<li><(?:a|div) class="unit[^"]*"[^>]*>(.*?)</(?:a|div)></li>', s, re.S):
@@ -42,7 +43,7 @@ def front():
     prac = one(r'<section class="practices".*?<tbody>(.*?)</tbody>')
     rows = re.findall(r'<tr><td><span class="badge">(.*?)</span></td><td>(.*?)</td></tr>', prac, re.S)
     assert len(tiles) >= 11 and len(steps) == 4 and len(rows) == 4, 'the published front page is not as expected'
-    return {'tiles': tiles, 'h1': re.sub(r'\s*<br>\s*', ' ', one(r'<h1 id="hub-title">(.*?)</h1>')), 'steps': steps, 'practices': rows,
+    return {'title': one(r'<title>(.*?)</title>'), 'desc': one(r'<meta name="description" content="(.*?)">'), 'tiles': tiles, 'h1': re.sub(r'\s*<br>\s*', ' ', one(r'<h1 id="hub-title">(.*?)</h1>')), 'steps': steps, 'practices': rows,
             'kick': one(r'<div class="intro-copy">\s*<p class="label">(.*?)</p>'), 'note': one(r'<p class="note">(.*?)</p>')}
 
 
@@ -52,7 +53,7 @@ PAGE = '''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Texas Chemistry</title>
+<title>@@TITLE@@</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600;9..40,700&family=Charis+SIL:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -93,6 +94,7 @@ PAGE = '''<!doctype html>
     </table>
   </details>
   <p class="note">@@NOTE@@</p>
+  <p class="note">The site as it was before this version: <a href="v1/index.html">version 1</a>.</p>
 </main>
 <script>
 (()=>{
@@ -127,7 +129,7 @@ fill();addEventListener('pageshow',e=>{if(e.persisted)fill()});
 
 def main():
     cards, data = '', {'lessons': {}, 'cases': {}, 'units': {}}
-    units = sorted((int(p.name[4:]), p) for p in MOCK.glob('unit*') if p.name[4:].isdigit() and (p / 'index.html').exists())
+    units = sorted((int(p.name[4:]), p) for p in SITE.glob('unit*') if p.name[4:].isdigit() and list(p.glob('lesson-*.html')) and (p / 'index.html').exists())
     if '--units' in sys.argv:
         want = set()
         for part in sys.argv[sys.argv.index('--units') + 1].split(','):
@@ -161,14 +163,14 @@ def main():
 '''
     css = '\n'.join(convert.read(HERE / f) for f in ('ui.css', 'kit.css', 'index.css'))
     logo = re.search(r'<svg class="logo".*?</svg>', convert.INDEX, re.S).group(0)
-    parts = {'CSS': css, 'LOGO': logo, 'THEME': THEME, 'ARROW': ARROW, 'KICK': F['kick'], 'H1': F['h1'], 'CARDS': cards.rstrip('\n'),
+    parts = {'TITLE': F['title'], 'CSS': css, 'LOGO': logo, 'THEME': THEME, 'ARROW': ARROW, 'KICK': F['kick'], 'H1': F['h1'], 'CARDS': cards.rstrip('\n'),
              'NUNITS': plural(len(units), 'unit'), 'NOTE': F['note'],
              'STEPS': '\n'.join(f'      <li><span class="n">{no}</span><p>{t}</p></li>' for no, t in F['steps']),
              'PRAC': '\n'.join(f'        <tr><th scope="row"><span class="code">{c}</span></th><td>{t}</td></tr>' for c, t in F['practices']),
              'DATA': json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'), **first}
-    out = re.sub(r'@@([A-Z0-9]+)@@', lambda m: parts[m.group(1)], PAGE)
-    (MOCK / 'index.html').write_text(out, encoding='utf8')
-    print(f'wrote {MOCK / "index.html"} with {len(units)} units, {len(data["lessons"])} lessons')
+    out = convert.head(re.sub(r'@@([A-Z0-9]+)@@', lambda m: parts[m.group(1)], PAGE), F['desc'], '')
+    (SITE / 'index.html').write_text(out, encoding='utf8')
+    print(f'wrote {SITE / "index.html"} with {len(units)} units, {len(data["lessons"])} lessons')
 
 
 if __name__ == '__main__':

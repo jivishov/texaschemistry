@@ -1989,3 +1989,28 @@ Removed, their layouts gone: `controls-height-4-4-domainmodel-side.png`, `contro
 emulated). 1180 x 820, 1920 x 950 and 2560 x 1300 were not measured; the height gate runs at 1024 x 768 and 1366 x 657,
 `check.js` also at 768 x 1024. The bar's trial and the step row's trial decide by window size, so a window resized
 between sizes is laid out again on resize, measured only at the gate's sizes.
+
+## Cut-over: the new lesson UI is the site (2026-12-23)
+
+On the teacher's word, all eleven units at once.
+
+- **Backup.** `v1/` is a byte-for-byte copy of the site as published at commit `c3e8ac3`: front page, icons, `assets/`, and
+  `unit1/` to `unit7/` whole (158 files; every local link in it resolves inside it). It is served at `/v1/` and linked
+  from the foot of the front page. A git tag could not be pushed from the session (the remote refuses tags), so the
+  commit id is the record: `c3e8ac3`.
+- **Pages.** `build.sh` now writes to `unit<N>/` at the root and `hub.py` writes `index.html` at the root. Replaced:
+  `index.html`, and `index.html` and `casefile.html` in `unit1/` to `unit7/`. Added: `lesson-<N>-<M>.html` in every unit,
+  and `unit8/` to `unit11/`. Not touched: every `reading-*.html`, `missions-*.html`, `slides-*.html`, `blueprint.html`,
+  `old-slides/`, `assets/` (phase 1 of the plan: tools read the earlier pages from disk).
+- **Source of Units 1 to 7.** Pinned to `c3e8ac3` (`V1` in `build.sh`), since the unit pages and case files at HEAD are now
+  built pages.
+- **Links.** Decks and blueprints are next to the pages (`slides-4-1.html`, `blueprint.html`). Decks linked: the ones the
+  earlier unit pages linked (Units 4, 5 and 6, 16 decks). The 21 decks of Units 1, 2, 3 and 7 exist but were not linked
+  before and are not linked now. Each unit page's top bar leads to the front page.
+- **Page heads.** The preview's `noindex` gives way to a description, the site's icons and the sharing card.
+- **Previews.** `mockups/unit<N>/` removed; `mockups/index.html` forwards to the front page.
+- **Checked.** Every built page equals its preview except the head and the deck and blueprint paths (77 pages). Link
+  crawl from the front page: 223 pages, 1447 local links, none missing; from `v1/index.html`: 112 pages, none missing.
+  Every new page loaded from a local server with no script error and no failed request.
+- **Left for later (phase 2).** The earlier reading and missions pages still open at their old addresses in the old look.
+  Turning them into forwarding pages needs the slide-deck checks and the pages kit pointed at `v1/` first.

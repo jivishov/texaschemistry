@@ -1,33 +1,47 @@
 # Lesson UI 2, applied to a kit unit
 
-This folder turns a unit written for the pages kit into pages in the new lesson UI (the one first shown in
-`mockups/lesson-ui-mock.html`). Units 9, 10 and 11 are built with it: `mockups/unit9/`, `mockups/unit10/` and
-`mockups/unit11/`, linked from `mockups/index.html`. Units 1 to 8 move to it under `MIGRATION-UNITS-1-8.md` (in preview so
-far: Units 1 to 8); the running record is `MIGRATION-LOG.md`.
+This folder turns a unit written for the pages kit into pages in the new lesson UI. Since the cut-over it builds the
+site itself: the front page (`index.html` at the repository's root) and, for each of Units 1 to 11, the unit page
+(`unit<N>/index.html`), one page per lesson (`unit<N>/lesson-<N>-<M>.html`, reading and missions together) and the case
+file (`unit<N>/casefile.html`). Changes to those pages are made here and built; the pages are not edited by hand.
 
-It is a preview on this branch. It does not change the pages kit, the staging branches or the published site.
+**The site before the cut-over is kept twice.** `v1/` is a byte-for-byte copy of the site as published at commit
+`c3e8ac3` (front page, unit pages, readings, missions, case files, slide decks, blueprints), served at
+`texaschemistry.app/v1/`; nothing in it is ever changed. And that commit is the source Units 1 to 7 are built from
+(`V1` in `build.sh`).
+
+What the cut-over left as it was: the slide decks (`unit<N>/slides-*.html`, linked from the unit pages and lesson pages
+where the earlier unit pages linked them: Units 4, 5 and 6), the blueprints, and the earlier reading and missions pages
+(`unit<N>/reading-*.html`, `missions-*.html`). No page links those any more, but they stay byte for byte where they
+were: the slide-deck checks of nine lessons and the pages kit read them from disk, and old bookmarks still open. Their
+"Unit home" and "Case file" links now lead to the new unit page and case file. What it replaced: `index.html`, each
+`unit<N>/index.html` and each `unit<N>/casefile.html` of Units 1 to 7 (the earlier ones are in `v1/`). The preview
+folders `mockups/unit<N>/` are gone; `mockups/index.html` forwards to the front page.
+
+The migration's plan and record are `MIGRATION-UNITS-1-8.md` and `MIGRATION-LOG.md`.
 
 ## Build
 
     bash mockups/ui2/build.sh            # Unit 9, from origin/staging/unit-9, kit pinned to 2c2b37c
     bash mockups/ui2/build.sh 10         # a unit that has a folder in mockups/ui2/units/
-    bash mockups/ui2/build.sh 7          # a published unit (1 to 7): its pages at HEAD are imported (see below)
-    bash mockups/ui2/build.sh 8 origin/claude/cool-dijkstra-7gok8j   # Unit 8 from its kit branch; the kit stays pinned
+    bash mockups/ui2/build.sh 7          # a unit of 1 to 7: its pages at the v1 commit are imported (see below)
+    bash mockups/ui2/build.sh 8          # Unit 8, from its kit branch origin/claude/cool-dijkstra-7gok8j
 
     bash mockups/ui2/build.sh 10 origin/staging/unit-10 2c2b37c      # source ref and kit commit given separately
-    python3 mockups/ui2/hub.py                                       # the hub alone, mockups/index.html
+    python3 mockups/ui2/hub.py                                       # the front page alone, index.html at the root
 
 The kit is pinned to commit `2c2b37c` (decision D1 of the migration plan); the unit's source ref is given on its own. The
-refs must be fetched. The script writes the pages to `mockups/unit<N>/`, runs the fidelity audit and the frame check on
-them, writes the hub (`mockups/index.html`) again from every built unit as its last step (the hub takes its styles from
+refs must be fetched. The script writes the pages to `unit<N>/` at the repository's root, runs the fidelity audit and the
+frame check on them, writes the front page (`index.html`) again from every built unit as its last step (the hub takes its styles from
 `kit.css` and the unit pages, so a commit's hub matches its pages only when it is written after them), and leaves its
 work folder under the system temp folder (its path is printed; the audit and the tests below can
 reuse it).
 
-### Units 1 to 7: the published pages are the source
+### Units 1 to 7: the pages of the v1 commit are the source
 
-A unit with `"published": true` in its `unit.json` has no committed kit source: `prep.py` puts all 74 published reading
-and missions pages and the pinned kit in a scratch site, requires `kit.py check` to rebuild 74 of 74 byte for byte, runs
+A unit with `"published": true` in its `unit.json` has no committed kit source: `prep.py` takes all 74 reading and missions
+pages and the unit's case file as they were at the v1 commit (`c3e8ac3`, `V1` in `build.sh`; the same pages are in `v1/`),
+puts them and the pinned kit in a scratch site, requires `kit.py check` to rebuild 74 of 74 byte for byte, runs
 `kit.py import N`, imports the unit's case file next to it (`casefile/casefile.json`), and stops unless the imported source
 rebuilds every page of the unit, case file included, byte for byte. Those published pages are then the kit-built pages the
 data is read from and the audit compares with. The kit is changed only in the scratch copy (a lesson code of letters,
@@ -35,7 +49,7 @@ data is read from and the audit compares with. The kit is changed only in the sc
 
 ## Fidelity audit
 
-    python3 mockups/ui2/audit.py --unit 9 --src WORK/site/tools/pages-kit/src/unit9 --data WORK/data.json --pages mockups/unit9
+    python3 mockups/ui2/audit.py --unit 9 --src WORK/site/tools/pages-kit/src/unit9 --data WORK/data.json --pages unit9
 
 Runs at the end of every build and fails it on any loss. It compares each built page with the unit's source:
 
@@ -63,10 +77,10 @@ An opener is a redraw when `units/<N>/img/u<N><M>-opener.svg` exists and no rend
 
 ## Check
 
-    node mockups/ui2/check.js mockups/unit9/lesson-9-1.html                 # 1366 x 657
-    node mockups/ui2/check.js mockups/unit9/lesson-9-1.html 768 1024        # any other size
-    node mockups/ui2/check.js mockups/unit7/lesson-7-5.html 1024 768 dark   # in the dark theme
-    node mockups/ui2/check.js mockups/unit7/casefile.html                   # a case file page
+    node mockups/ui2/check.js unit9/lesson-9-1.html                 # 1366 x 657
+    node mockups/ui2/check.js unit9/lesson-9-1.html 768 1024        # any other size
+    node mockups/ui2/check.js unit7/lesson-7-5.html 1024 768 dark   # in the dark theme
+    node mockups/ui2/check.js unit7/casefile.html                   # a case file page
 
 The check is driven by the page's own data. It answers every worked example, check and mission task wrong first and
 compares the message on screen with the lesson's text, then answers right. It presses every control of every model, and
@@ -210,8 +224,8 @@ six puzzles).
 
 ## Feedback comparison
 
-    node mockups/ui2/compare.js 7 5 WORK/site/unit7 mockups/unit7            # lesson 7.5
-    node mockups/ui2/compare.js 7 case WORK/site/unit7 mockups/unit7         # the case file
+    node mockups/ui2/compare.js 7 5 WORK/site/unit7 unit7            # lesson 7.5
+    node mockups/ui2/compare.js 7 case WORK/site/unit7 unit7         # the case file
 
 The published (or kit-built) page and the new page side by side, the same input in both, verdict and message compared.
 Every worked-example field (each named wrong path, each listed wrong value, a stray value, the answer), every option of
@@ -249,9 +263,9 @@ view's markup, hidden while WebGL works; the compared text includes it on both p
 
 ## Source column in view
 
-    node mockups/ui2/inview.js mockups/unit1/lesson-1-1.html                  # 1366 x 657
-    node mockups/ui2/inview.js mockups/unit1/lesson-1-1.html 1024 768
-    node mockups/ui2/inview.js WORK/site/unit1/missions-1-1.html 1366 657 old mockups/unit1/lesson-1-1.html   # published
+    node mockups/ui2/inview.js unit1/lesson-1-1.html                  # 1366 x 657
+    node mockups/ui2/inview.js unit1/lesson-1-1.html 1024 768
+    node mockups/ui2/inview.js WORK/site/unit1/missions-1-1.html 1366 657 old unit1/lesson-1-1.html   # published
 
 For every activity laid out as a source column beside a task column (the case card's `.case > .ev` beside `.case >
 .tasks`, or the unit's own `UI2ACT.cols`): with the last task fully on screen, at least half of the source column's
@@ -265,7 +279,7 @@ top bar and cover no table cell ("nav hunt" in its line).
 
 ## Saved work
 
-    node mockups/ui2/carry.js 7 5 WORK/site/unit7 mockups/unit7
+    node mockups/ui2/carry.js 7 5 WORK/site/unit7 unit7
 
 Answers given on the published pages (agree or disagree, checks, a solved case, a Decide tried, the tab last open, the
 theme) must show on the new page, and every old key must still be there. The new page of Units 1 to 8 merges the old keys
@@ -276,7 +290,7 @@ text (Unicode subscripts such as CaCl₂ read as the page's sub elements).
 ## Frame check
 
     node mockups/ui2/frames.js                                   # every lesson page, unit page, the hub and the 7.5 mock
-    node mockups/ui2/frames.js mockups/unit10/lesson-10-1.html   # some pages
+    node mockups/ui2/frames.js unit10/lesson-10-1.html   # some pages
 
 Runs at the end of every build, on that unit's pages. The kind of page comes from the page itself (a case file page, a
 unit page with lesson tiles, the hub with unit cards, else a lesson), so a page built into any folder is checked as what it
@@ -291,9 +305,9 @@ and the first tile's Reading and Missions must open the lesson at those parts.
 
 ## Answers shown by models
 
-    node mockups/ui2/leaks.js --gate mockups/ui2/units/9 mockups/unit9/lesson-*.html       # the gate, as build.sh runs it
-    node mockups/ui2/leaks.js mockups/unit9/lesson-9-3.html OUT.json                       # the scan alone, one page
-    node mockups/ui2/guards-test.js mockups/ui2/units/9 mockups/unit9/lesson-*.html [--size 1024x768] [--dark] [--shots DIR]
+    node mockups/ui2/leaks.js --gate mockups/ui2/units/9 unit9/lesson-*.html       # the gate, as build.sh runs it
+    node mockups/ui2/leaks.js unit9/lesson-9-3.html OUT.json                       # the scan alone, one page
+    node mockups/ui2/guards-test.js mockups/ui2/units/9 unit9/lesson-*.html [--size 1024x768] [--dark] [--shots DIR]
     python3 mockups/ui2/leaklist.py 9                                                      # units/9/answers-shown.md
 
 A mission's answer is not shown by a model of the reading while the student has not solved that task. `leaks.js` drives
@@ -351,7 +365,7 @@ a student does (with the unit's `drive.js`, as `check.js` loads it) and checks t
 | `audit.py` | Fidelity audit: source against page |
 | `view3d_plus.py` | The 3D viewer with better light, shadows and surfaces, made from the kit's `view3d` at build time (see Picture quality) |
 | `patches.py` | Declared replacements in a unit's model code (`PATCHES`) and the flags of the drawing finish for the reading's drawings (`FIN_DEFAULT`, `FIN`) |
-| `hub.py` | Writes `mockups/index.html`, one tile per built unit: the lesson count from the unit page's tiles; the picture, badge, TEKS line and question from that unit's tile on the published front page (`index.html` at the root) |
+| `hub.py` | Writes the front page, `index.html` at the root, one tile per built unit (words and pictures from `v1/index.html`): the lesson count from the unit page's tiles; the picture, badge, TEKS line and question from that unit's tile on the published front page (`index.html` at the root) |
 | `dump.js` | Reads missions, items, glossary, objectives and slip messages from the kit-built pages |
 | `convert.py` | Reading source plus that data, into one page per lesson, a unit page and an image manifest |
 | `shell.html` | Page frame: bar, Read and Missions tabs, Slides, settings |
@@ -638,13 +652,14 @@ host, the six evidence files cases through the case engine. Its code is its own 
 
 ### Unit page
 
-The blueprint tile first and the case file tile last, as on the live unit pages, each with one way in; from a preview page
-the blueprint link reaches the live blueprint (`../../unit<N>/blueprint.html`), and a unit not on the site yet copies its
-blueprint next to its pages (`"copy"`). Slides are linked exactly where the live unit page links a deck.
+The blueprint tile first and the case file tile last, as on the unit pages before, each with one way in. The blueprint
+is the file next to the pages (`blueprint.html` in the unit's folder; Unit 8 copies its blueprint there, `"copy"`).
+Slides are linked exactly where the earlier unit page linked a deck (`"slides"` in the unit's `unit.json`, a file name
+next to the pages): to link a new deck, add it there and build the unit.
 
 ## What it does not do yet
 
-- Units 1 to 11 build in full (`mockups/unit1/` to `unit11/`). The block types that only one unit has are in that
+- Units 1 to 11 build in full (`unit1/` to `unit11/` at the root). The block types that only one unit has are in that
   unit's `blocks.py`: Unit 1's starter list (1.6), Unit 2's sub-headings, lists, quotation, label lines, notebook task
   and pigment samples (2.1 to 2.5), Unit 4's name-parts box (4.2), Unit 7's postulate list, and Unit 10's and Unit 11's
   own blocks.

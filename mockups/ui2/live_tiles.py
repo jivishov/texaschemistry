@@ -6,8 +6,8 @@ title and question, and the lesson's slide deck where the live page links one.
 
 Writes units/<UNIT>/tiles/<blueprint|N-M|case>.<webp|svg|...> and merges into units/<UNIT>/unit.json:
   "tiles":     {"7.1": {"sym", "subject", "photo", "live": {...}}, ..., "case": {...}, "blueprint": {...}}
-  "slides":    {"4.1": "../../unit4/slides-4-1.html", ...}, only where the live page links the deck: from a preview page
-               in mockups/unit<N>/ the link reaches the live deck
+  "slides":    {"4.1": "slides-4-1.html", ...}, only where that page links the deck: the decks are in the unit's folder,
+               next to the pages
   "live_page": the ref and blob of the page read, so the source of every picture is on record
 Other keys of unit.json are kept. The pictures' origin is not recorded on the live page; "subject" says so, for the
 image manifest.
@@ -56,7 +56,7 @@ def main():
             live['links'] = [[t, h] for _, h, _, t in links]
             for _, h, _, t in links:
                 if t == 'Slides' and h:
-                    slides[key] = f'../../unit{unit}/{h}'
+                    slides[key] = h
         drawn = EXT[typ] == 'svg'
         where = f'the unit page at {ref} ({commit})'
         tiles[key] = {'sym': sym, 'subject': f'{re.sub("<[^>]+>", "", title)}: ' + (f'the drawn placeholder of {where}, kept unchanged' if drawn else f'the photo of {where}, kept unchanged (its origin is not recorded)'),

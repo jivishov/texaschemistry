@@ -634,6 +634,22 @@ def code_parts(kit, src, L):
     return '\n'.join(out)
 
 
+NOINDEX = '<meta name="robots" content="noindex">'
+
+
+def head(text, desc, up='../'):
+    """The head lines of a page on the site, in place of the template's noindex line: icons, a description and the sharing
+    card, as the site's pages have had them. The title is the page's own <title>; up leads to the site's root."""
+    assert text.count(NOINDEX) == 1, 'the page template has no noindex line to replace'
+    title = re.search(r'<title>(.*?)</title>', text, re.S).group(1)
+    d = esc(html.unescape(desc))
+    return text.replace(NOINDEX, f'<meta name="description" content="{d}">\n'
+        f'<link rel="icon" href="{up}favicon.ico" sizes="32x32"><link rel="icon" href="{up}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">\n'
+        f'<meta property="og:type" content="website"><meta property="og:site_name" content="Chemistry Case Files"><meta property="og:title" content="{title}"><meta property="og:description" content="{d}">\n'
+        '<meta property="og:image" content="https://texaschemistry.app/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+        '<meta property="og:image:alt" content="A benzene ring around the Texas star, beside the name Chemistry Case Files"><meta name="twitter:card" content="summary_large_image">')
+
+
 def deck(cfg, unit, no):
     """The lesson's slide deck: units/<unit>/unit.json names it as "slides": {"10.1": "slides-10-1.html"}, a path relative
     to the built pages or a full URL. None when the unit names no deck for the lesson."""
@@ -945,10 +961,10 @@ INDEX = '''<!doctype html>
 </head>
 <body>
 <header class="bar">
-  <div class="brand">
+  <a class="brand" href="../index.html" title="All units">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32,5 L55.38,18.5 L55.38,45.5 L32,59 L8.62,45.5 L8.62,18.5Z" stroke-width="4.6"/><path class="star" d="M32,21.44 L34.73,29.29 L43.03,29.46 L36.41,34.48 L38.82,42.43 L32,37.68 L25.18,42.43 L27.59,34.48 L20.97,29.46 L29.27,29.29Z" stroke-width="1.4"/></svg>
     <div><b>@@UNITLINE@@</b><span>Texas Chemistry</span></div>
-  </div>
+  </a>
 </header>
 <main class="unitpage">
   <div class="kick">@@KICK@@</div>
@@ -1011,6 +1027,7 @@ def main():
         L.all = Ls
         text, live = page(shell, C, app, kit, src, L, U['small'])
         assert '@@' not in re.sub(r'<script>.*?</script>', '', text, flags=re.S), 'a placeholder was left in the page'
+        text = head(text, f'{U["small"]}, Lesson {A.unit}.{L.no}: a reading with interactive models and worked examples, then missions.')
         (out / L.page).write_text(text, encoding='utf8')
         n = L.counts
         sims = sorted(set(L.sims + L.msims))
@@ -1044,6 +1061,7 @@ def main():
         CF = Case(A.unit, src, data, cfg, U)
         text, clive = case_page(read(HERE / 'case.html'), C, app, kit, src, CF, U)
         assert '@@' not in re.sub(r'<script>.*?</script>', '', text, flags=re.S), 'a placeholder was left in the case file'
+        text = head(text, f'{U["small"]}: the case file, {case["case_title"]}.')
         (out / CF.page).write_text(text, encoding='utf8')
         cpage = CF
         print(f'case file: {", ".join(MIS["title"] for MIS in clive["missions"]["tabs"].values())}; {CF.ncases} evidence cases, '
@@ -1068,12 +1086,11 @@ def main():
         (out / f.name).write_bytes(f.read_bytes())
         print(f'copied {c} as it is ({f.stat().st_size // 1024} KB)')
     if 'blueprint' in tiles:
-        # the teacher blueprint, first, as on the live unit page. From the preview it is the live page's own blueprint
-        # (Units 1 to 7, ../../unit<N>/blueprint.html); a unit not on the site yet copies its blueprint next to the pages
-        # ("copy" in its settings, Unit 8)
+        # the teacher blueprint, first, as on the unit pages before: the file next to the pages (Units 1 to 7 have had
+        # theirs in the unit's folder all along; Unit 8 copies its blueprint there, "copy" in its settings)
         t = tiles['blueprint']
         lv = t.get('live') or {}
-        href = cfg.get('blueprint') or f'../../unit{A.unit}/blueprint.html'
+        href = cfg.get('blueprint') or 'blueprint.html'
         if not re.match(r'^[a-z]+:|^/', href) and not (out / href).exists():
             print(f'note: the blueprint {href} is not there from {out}')
         pic = picture(A.unit, 'blueprint', t)
@@ -1086,7 +1103,8 @@ def main():
     name = U['small'].split(' · ', 1)[-1]
     parts = {'TITLE': esc(U['small']), 'CSS': index_css, 'UNITLINE': esc(U['small']), 'KICK': f'Unit {A.unit}', 'H1': esc(name),
              'LEAD': f'{plural(len(lessons), "lesson")}. Each one has a reading with models and worked examples, then missions with one case and one task on screen at a time.', 'CARDS': cards}
-    (out / 'index.html').write_text(re.sub(r'@@([A-Z0-9]+)@@', lambda m: parts[m.group(1)], INDEX), encoding='utf8')
+    (out / 'index.html').write_text(head(re.sub(r'@@([A-Z0-9]+)@@', lambda m: parts[m.group(1)], INDEX),
+                                         f'{U["small"]}: readings, slide decks, missions and the case file.'), encoding='utf8')
     (out / 'image-manifest.json').write_text(json.dumps(manifest + slots, ensure_ascii=False, indent=1) + '\n', encoding='utf8')
     print(f'wrote {len(lessons)} lesson pages, index.html and image-manifest.json to {out}; tile pictures: '
           + ', '.join(f"{x['id']} {'photo' if x['file'] else 'placeholder'}" for x in slots))

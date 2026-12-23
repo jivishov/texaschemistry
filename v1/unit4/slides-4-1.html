@@ -1,0 +1,2077 @@
+<!-- part: 01-head start -->
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predicting Bond Type Slides</title>
+<meta name="description" content="Unit 4, Lesson 4.1 projector slides: Predicting bond type (TEKS C.7(A)).">
+<link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Chemistry Case Files"><meta property="og:title" content="Predicting Bond Type Slides"><meta property="og:description" content="Unit 4, Lesson 4.1 projector slides: Predicting bond type (TEKS C.7(A)).">
+<meta property="og:image" content="https://texaschemistry.app/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A benzene ring around the Texas star, beside the name Chemistry Case Files"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* theme before first paint: light unless the viewer chose dark (T) or the URL asks for it */
+try{var q=/[?&]theme=(dark|light)/.exec(location.search),t=q?q[1]:localStorage.getItem('tcf-slides-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+/* ===== tokens: the site palette (unit4/index.html), tuned for projectors; chemistry colors are fixed for both lessons ===== */
+:root{--bg:#dfe6e2;--slide:#fcfdfc;--card:#ffffff;--card2:#f1f5f2;--ink:#1b302e;--muted:#4b5c57;--line:#c6d2cc;
+  --accent:#0b5951;--accent-ink:#ffffff;--accent-soft:#e3f0e8;--warm:#835811;--warm-soft:#f8eed9;--ok:#1f6e4f;--ok-ink:#ffffff;--ok-soft:#dcefe3;--bad:#a8402f;--bad-soft:#f9e6e1;
+  --cat:#c0391b;--an:#2b55b8;--e:#7a2fc0;--metal:#68707a;--nonmetal:#2f7d3a;--dplus:#b45f06;--dminus:#00777a;--on-ion:#ffffff;--rope:#9b6a2c;
+  --np:#bfe3cf;--pol:#f3d58c;--ion:#f2aaa0;
+  --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--mono:'IBM Plex Mono',ui-monospace,'DejaVu Sans Mono',Consolas,monospace;color-scheme:light}
+:root[data-theme="dark"]{--bg:#070c0b;--slide:#111a18;--card:#1a2623;--card2:#16211e;--ink:#e8f0ec;--muted:#a9bab3;--line:#3a4a45;
+  --accent:#73c7b4;--accent-ink:#06231f;--accent-soft:#163029;--warm:#e6bd6c;--warm-soft:#33290f;--ok:#7fd1a6;--ok-ink:#06231f;--ok-soft:#163026;--bad:#f39886;--bad-soft:#3a1e19;
+  --cat:#ff8a6c;--an:#8fb3ff;--e:#f6d84a;--metal:#aab2ad;--nonmetal:#80d48c;--dplus:#ffb25e;--dminus:#4fd6cf;--on-ion:#0d1614;--rope:#d1a15e;
+  --np:#2d5c4a;--pol:#6e5521;--ion:#74363a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+p{margin:0}
+sub,sup{font-size:.78em;line-height:0;position:relative;vertical-align:baseline}
+sup{top:-.5em}
+sub{top:.28em}
+/* the 34 px floor holds for every small number: in 40 px answer lines and 34 px done cards, sub and sup stay at 34 px */
+#stage sub,#stage sup{font-size:max(.78em,34px)}
+#stage .formula sub,#stage .formula sup{font-size:max(.75em,34px)}
+/* formula-centered cards: 56 px, sub/sup 0.75em */
+.formula{font-size:56px;font-weight:700;line-height:1.15;letter-spacing:.01em}
+.formula sub,.formula sup{font-size:.75em}
+.mono{font-family:var(--mono);font-weight:500}
+.nw{white-space:nowrap}
+.cat{color:var(--cat)}.an{color:var(--an)}.dp{color:var(--dplus)}.dm{color:var(--dminus)}.el{color:var(--e)}
+
+/* ===== stage: a 1600 x 900 canvas scaled to the screen ===== */
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;margin:-450px 0 0 -800px;transform:scale(var(--k,1));background:var(--slide);overflow:hidden;font-size:44px;line-height:1.25;font-weight:500;color:var(--ink)}
+#prog{position:absolute;left:0;right:0;top:0;height:8px;background:var(--line);z-index:60}
+#prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+#foot{position:absolute;z-index:60;left:0;right:0;bottom:0;height:64px;padding:0 40px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:24px;align-items:center;border-top:2px solid var(--line);background:var(--slide)}
+#sec{font-size:26px;line-height:1.12;color:var(--muted)} /* wraps to two lines rather than being cut */
+#cue{font-size:28px;font-weight:700;color:var(--accent);white-space:nowrap}
+#count{justify-self:end;font-size:26px;color:var(--muted);font-family:var(--mono)}
+#count,#sec{cursor:pointer}
+
+/* ===== slides and blocks ===== */
+.slide{position:absolute;left:0;right:0;top:8px;bottom:64px;padding:26px 64px 24px;display:none;flex-direction:column;gap:22px}
+.slide.current{display:flex}
+.slide>h2{margin:0;font-size:64px;line-height:1.08;font-weight:700;letter-spacing:-.01em}
+.slide>.body{flex:1;min-height:0;display:grid;gap:32px}
+.notes{display:none}
+.blk{visibility:hidden;opacity:0}
+.blk.on{visibility:visible;opacity:1}
+.blk:not(.on) .blk{visibility:hidden}
+.blk.on.fx{animation:fadeUp .25s ease-out backwards}
+@keyframes fadeUp{from{opacity:0;translate:0 18px}}
+.stack{display:grid;min-width:0}
+.stack>*{grid-area:1/1}
+.sim{position:relative;min-width:0;min-height:0;border-radius:18px}
+.sim>canvas{position:absolute;left:0;top:0;display:block}
+.zoomable{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.slide.zooming::after{content:"";position:absolute;inset:0;background:var(--slide);z-index:40}
+.zoomed{z-index:50;background:var(--slide);border-radius:18px}
+
+/* templates: six only */
+.t-hook>.body{grid-template-rows:minmax(0,1fr) auto;gap:18px}
+.t-concept>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr);grid-template-rows:minmax(0,1fr)}
+.t-example>.body{grid-template-columns:minmax(0,40fr) minmax(0,60fr);grid-template-rows:minmax(0,1fr)}
+.t-example .col{gap:14px}
+.t-example .steps{gap:12px}
+.t-turn>.body{grid-template-rows:auto auto 1fr;gap:20px}
+.t-summary>.body{align-content:start}
+.t-routine>.body{grid-template-rows:auto auto minmax(0,1fr);gap:20px}
+.col{display:flex;flex-direction:column;gap:22px;min-width:0;min-height:0}
+
+/* components */
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px 30px}
+.tag{font-size:34px;font-weight:700;color:var(--accent);margin-bottom:2px}
+.rule{border-left:14px solid var(--accent)}
+.small{font-size:34px;line-height:1.25}
+.big{font-size:56px;font-weight:700;line-height:1.15}
+.line{font-size:56px;font-weight:700;line-height:1.15;text-align:center;text-wrap:balance}
+.es{font-size:36px;font-weight:500;color:var(--muted)}
+.word{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:24px;align-items:center;align-content:center}
+.word .ic{grid-row:1/3;width:104px;height:104px}
+.word .term{font-weight:700;line-height:1.15}
+.word .mean{font-size:36px;line-height:1.2}
+.check .q{font-weight:700;line-height:1.2}
+.opts{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:nowrap;gap:10px}
+.opts.g22{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.col1{flex-direction:column;gap:8px}
+.opts.col1 .opt{min-height:52px}
+.opt{display:flex;align-items:center;gap:10px;min-height:64px;padding:4px 14px 4px 6px;border:3px solid var(--line);border-radius:18px;background:var(--card2);white-space:nowrap}
+.opts.col1 .opt{white-space:normal}
+.opt>b{display:grid;place-items:center;width:50px;height:50px;flex:none;border-radius:12px;background:var(--ink);color:var(--slide);font-size:34px;font-weight:700}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right>b{background:var(--ok);color:var(--ok-ink)}
+.opt{position:relative}
+.opt::after{content:"✓";font-weight:700;margin-left:2px;visibility:hidden} /* stacked options: the mark's room is reserved, so a mark never changes the layout */
+.opts:not(.col1) .opt{padding-right:18px}
+.opts:not(.col1) .opt::after{position:absolute;top:-24px;right:-18px;margin:0;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:28px;line-height:1;background:var(--card);border:3px solid currentColor} /* in a row: a corner badge that takes no width */
+.opt.right::after{content:"✓";color:var(--ok);visibility:visible}
+.check.done .opt:not(.right):not(.wrong):not(.okmk){opacity:.4}
+/* mouse marks on options: green with the reason, red with that option's feedback; Predict now only highlights */
+.opt{cursor:pointer}
+.opt.okmk{border-color:var(--ok);background:var(--ok-soft)}
+.opt.okmk>b{background:var(--ok);color:var(--ok-ink)}
+.opt.okmk::after{content:"✓";color:var(--ok);visibility:visible}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong>b{background:var(--bad);color:var(--slide)}
+.opt.wrong::after{content:"✗";color:var(--bad);visibility:visible}
+.opt.picked{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 35%,transparent)}
+.af{display:grid;margin-top:8px}
+.af>*{grid-area:1/1;margin:0}
+.fb{font-size:36px;font-weight:700;line-height:1.2;visibility:hidden}
+.fb.on{visibility:visible}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.af:has(.fb.on) .ans{visibility:hidden}
+/* electronegativity values: a label line, then one chip per element */
+.enrow{display:grid;gap:6px;margin:2px 0 8px}
+.enl{display:block;font-size:34px;font-weight:700;color:var(--muted);line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{display:inline-flex;align-items:baseline;gap:.32em;padding:0 18px 2px;border-radius:14px;border:2px solid var(--line);background:var(--card2);font-weight:700;line-height:1.25;white-space:nowrap}
+.chip .mono{font-weight:600}
+/* accumulating column: hidden cards take no space, the last card is active and grows, earlier cards are done and compact when needed */
+.acc{display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0}
+.acc>*{flex:0 0 auto;min-width:0}
+.acc>.blk:not(.on){display:none}
+.acc>.act{flex:1 0 auto}
+.acc>.card.act:not(.word){display:flex;flex-direction:column;justify-content:center}
+.acc>.card.word.act{align-content:center}
+.acc>.adone{color:var(--muted);border-color:var(--line)}
+.acc>.adone>.tag::before{content:"✓ "}
+/* a done card that no longer fits compacts to its tag line, in full; the body is hidden (zoom shows the whole card) */
+.acc>.cmp{padding:6px 22px;display:block}
+.acc>.cmp>:not(.tag){display:none}
+.acc>.cmp>.tag{margin:0;font-size:34px;line-height:1.25}
+.acc>.lone>p:not(.tag):not(.big):not(.bank){font-size:48px}
+.ans{margin-top:14px;font-weight:700;color:var(--ok);line-height:1.2}
+.check .ans{font-size:40px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px;min-width:0}
+.steps li{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:20px;align-items:baseline;padding:10px 26px;border:2px solid var(--line);border-radius:20px;background:var(--card)}
+.steps .k{font-size:34px;font-weight:700;color:var(--accent)}
+.steps .small{display:block;color:var(--muted)}
+.pic{margin:0;display:grid;place-items:center;min-width:0;min-height:0}
+.pic svg{width:100%;height:auto;max-height:100%}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.tbl{width:100%;border-collapse:separate;border-spacing:0 10px;align-self:start}
+.tbl th{font-size:34px;font-weight:700;color:var(--muted);text-align:left;padding:0 22px}
+.tbl td{padding:12px 22px;background:var(--card);border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
+.tbl td:first-child{border-left:2px solid var(--line);border-radius:18px 0 0 18px;font-weight:700}
+.tbl td:last-child{border-right:2px solid var(--line);border-radius:0 18px 18px 0}
+.tbl td.slot{background:var(--card2)}
+.timer{visibility:hidden;display:inline-grid;justify-items:center;gap:10px;padding:10px 30px 16px;border:4px solid var(--accent);border-radius:24px;background:var(--card);font-family:var(--mono);font-weight:600;font-size:96px;line-height:1;color:var(--ink)}
+.timer.run{visibility:visible}
+.timer .tb{display:block;width:100%;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.timer .tb i{display:block;height:100%;width:100%;background:var(--accent);transition:width .25s linear}
+.timer.end{border-color:var(--warm);color:var(--warm)}
+.timer.end .tb i{background:var(--warm)}
+.g3{display:grid;grid-template-columns:230px repeat(3,minmax(0,1fr));column-gap:22px;row-gap:10px;align-items:center}
+.g3 .colh{display:grid;justify-items:center;text-align:center;gap:2px;border-radius:16px;padding:6px 4px}
+.g3 .colin{display:grid;justify-items:center;gap:2px}
+.g3 .slot{background:var(--card2)}
+.g3 .colh svg{width:300px;height:140px}
+.g3 .colh p{font-weight:700}
+.g3 .rh{font-size:34px;font-weight:700;color:var(--muted)}
+.g3 .cell{text-align:center;line-height:1.15;padding:10px 8px;border-radius:14px;min-height:62px}
+.g3 .cell.formula{padding:2px 8px}
+.g3 .hl{background:var(--accent-soft);border:2px solid var(--accent);font-weight:700}
+.prompt{font-size:40px;font-weight:600;line-height:1.22}
+.prompt sub,.prompt sup{font-size:.85em}
+.rail{list-style:none;margin:0;padding:0;display:flex;gap:12px}
+.rail li{flex:1;text-align:center;font-size:36px;font-weight:700;padding:8px 6px;border-radius:16px;border:3px solid var(--line);color:var(--muted);background:var(--card2)}
+.rail li.now{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.rail li.done{border-color:var(--accent);color:var(--ink)}
+.rail li.done::before{content:"✓ ";color:var(--accent)}
+.rt-main{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch;min-height:0}
+.rt-main>.timer{align-self:start}
+.rt-main .timer:not(.run){display:none}
+.phase{display:grid;gap:14px;align-content:start}
+.frames{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gap{display:inline-block;width:4.5em;border-bottom:4px solid var(--ink);margin:0 .1em}
+.bank{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.bank b{font-size:34px;color:var(--muted)}
+.bank span{font-size:36px;padding:2px 18px;border-radius:99px;background:var(--accent-soft);border:2px solid var(--accent)}
+.crit{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.crit li::before{content:"";display:inline-block;width:.62em;height:.62em;border:4px solid var(--accent);border-radius:8px;margin-right:.35em;vertical-align:-.04em}
+/* cover */
+.t-cover>.body{grid-template-rows:auto auto;align-content:start;gap:30px}
+.t-cover>h2{font-size:84px;margin-top:6px}
+.kicker{font-size:34px;font-weight:700;color:var(--accent)}
+.dq p:not(.tag){font-size:56px;font-weight:700;line-height:1.15}
+.r800{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.key{display:grid;justify-items:center;align-content:start;gap:6px;padding:16px 12px 18px;border:3px solid var(--line);border-radius:22px;background:var(--card);text-align:center}
+.key svg{width:132px;height:104px}
+.key b{font-size:44px;line-height:1.1}
+.key span{font-size:34px;line-height:1.2;color:var(--muted)}
+/* launch: three picture cards, the driving question, a timed sentence starter */
+.t-launch>.body{grid-template-rows:auto auto auto;align-content:start;gap:20px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.pcard{display:grid;padding:12px 18px 16px;min-height:270px}
+.pcard>div{display:grid;justify-items:center;text-align:center;gap:2px}
+.pcard svg{width:150px;height:130px}
+.nm{font-size:44px;font-weight:700;line-height:1.1}
+.cap{font-size:36px;line-height:1.2}
+.slot{background:var(--card2)}
+/* targets, words, color code */
+.t-words>.body{grid-template-rows:minmax(0,1fr) auto;gap:16px}
+.ican{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ican li{display:flex;gap:20px;align-items:baseline;padding:8px 22px;border-radius:16px;background:var(--card2)}
+.ican li b{font-family:var(--mono);font-size:34px;color:var(--accent);flex:none}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px;align-content:stretch}
+.t-words .stack{grid-template-rows:minmax(0,1fr)}
+.wcard{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:16px;align-items:center;padding:8px 18px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
+.wcard svg{grid-row:1/3;width:76px;height:76px}
+.wcard .t{font-size:38px;font-weight:700;line-height:1.15}
+.wcard .m{font-size:34px;line-height:1.2}
+.legend{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;font-size:34px;font-weight:600;padding:8px 0}
+.legend>span{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.legend i{display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 6px;border-radius:23px;font-style:normal;font-weight:700;font-size:34px;color:var(--on-ion)}
+.legend .e{min-width:24px;width:24px;height:24px;padding:0;background:var(--e);box-shadow:0 0 0 7px color-mix(in srgb,var(--e) 30%,transparent)}
+.i-cat{background:var(--cat)}.i-an{background:var(--an)}.i-metal{background:var(--metal)}.i-nm{background:var(--nonmetal)}.i-dp{background:var(--dplus)}.i-dm{background:var(--dminus)}
+/* backpack sort */
+.t-turn .bag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.item{display:grid;grid-template-columns:118px minmax(0,1fr);column-gap:16px;row-gap:4px;align-items:center;padding:10px 18px 12px;border:3px solid var(--line);border-radius:20px;background:var(--card)}
+.item svg{width:118px;height:118px;grid-row:1/3}
+.item .nm{font-size:40px}
+.item .fm{font-size:44px;font-weight:600}
+.item .back{grid-column:1/-1;display:grid;gap:2px;border-top:2px dashed var(--line);padding-top:8px;min-height:104px;align-content:start}
+.bt{justify-self:start;font-size:36px;font-weight:700;padding:0 16px;border-radius:12px;border:2px solid var(--ink)}
+.bt.ionic{background:var(--ion)}.bt.polar{background:var(--pol)}.bt.nonpolar{background:var(--np)}.bt.metallic{background:color-mix(in srgb,var(--metal) 32%,var(--card))}
+.why{font-size:36px;line-height:1.2}
+/* wide concept: the animation across the top, a caption, rule or check row over its lower edge */
+.t-concept.wide>.body{grid-template-columns:minmax(0,1fr);position:relative}
+.ptrow{position:absolute;left:0;right:0;bottom:0;height:236px;background:var(--slide);display:grid;align-items:center}
+.ptrow .stack{height:100%;align-items:center}
+.caprow{font-size:44px;font-weight:700;text-align:center}
+.rulerow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.rulerow p{font-size:40px;padding:10px 18px;border-radius:16px;border:3px solid var(--accent);background:var(--accent-soft);font-weight:700;line-height:1.15;text-align:center}
+.checkrow{display:grid;gap:8px;justify-items:center;padding:4px 24px}
+.checkrow .af{margin:0;justify-items:center}
+.checkrow .ans{margin:0;font-size:40px}
+.checkrow .opts{margin:0;flex-wrap:nowrap}
+.checkrow .stack{justify-items:center}
+/* predictions, exit ticket, rating */
+.t-exit>.body{grid-template-rows:minmax(0,1fr)}
+.phaseA{display:flex;flex-direction:column;gap:20px;min-height:0}
+.phaseA>.stack{flex:1 0 auto}
+.phaseB{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:20px;min-height:0}
+.stack.top{align-items:start}
+.handsup{font-size:56px;font-weight:700}
+.reason{margin-top:10px;font-weight:600;line-height:1.2}
+.rate{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rate li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;padding:8px 22px;border:3px solid var(--line);border-radius:16px;background:var(--card)}
+.rate li.now{border-color:var(--accent);background:var(--accent-soft)}
+.rev{font-size:34px;color:var(--muted);white-space:nowrap;font-weight:600}
+.scale{display:flex;flex-wrap:wrap;gap:12px 22px;font-size:36px;font-weight:600}
+.scale span{padding:4px 18px;border-radius:14px;background:var(--card2);border:2px solid var(--line)}
+.steprows{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steprows li.now{border-color:var(--accent);background:var(--accent-soft)}
+.steprows li{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:baseline;padding:10px 24px;border:2px solid var(--line);border-radius:18px;background:var(--card)}
+.steprows b{font-weight:700;color:var(--accent)}
+.hdr{font-size:44px;font-weight:700}
+.f-gas{fill:#c3d23a}.f-copper{fill:#c8763a}.f-water{fill:color-mix(in srgb,var(--an) 28%,var(--card))}.f-white{fill:#ffffff}.f-wood{fill:#e7b766}.f-lead{fill:#3d4347}.f-pink{fill:#e9a0b4}.f-red2{fill:#d9473b}
+.k-muted{stroke:var(--muted)}.k-cat{stroke:var(--cat)}.k-an{stroke:var(--an)}.k-e{stroke:var(--e)}.k-rope{stroke:var(--rope)}
+.t-cer>.body{grid-template-rows:auto minmax(0,1fr);gap:16px}
+.k-on{stroke:var(--on-ion)}
+.g3 .colh svg.big{width:140px;height:140px}
+/* cerBuilder: four argument boxes filled one per stage (DOM animation) */
+.cer{display:grid}
+.cer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:18px;min-height:0}
+.cer-box{display:flex;flex-direction:column;gap:4px;min-height:0;padding:14px 24px 16px;border:3px solid var(--line);border-radius:20px;background:var(--card);transition:border-color .3s,background .3s}
+.cer-box h3{margin:0;font-size:34px;font-weight:700;color:var(--accent)}
+.cer-box.now{border-color:var(--accent);background:var(--accent-soft)}
+.cer-body{display:grid;flex:1;min-height:0;background:repeating-linear-gradient(to bottom,transparent 0 49px,var(--line) 49px 51px);background-position:0 -2px}
+.cer-box.full .cer-body{background:none}
+.cer-body>p{grid-area:1/1;font-size:40px;line-height:1.25;opacity:0;visibility:hidden;translate:0 14px;transition:opacity .35s,translate .35s,visibility 0s .35s}
+.cer-body>p.on{opacity:1;visibility:visible;translate:0 0;transition:opacity .35s,translate .35s}
+.cer.instant *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.cer *{transition:none!important}}
+/* svg drawing classes: colors come from the tokens, so every drawing works in both themes */
+svg text{font-family:var(--sans);font-weight:700}
+.f-cat{fill:var(--cat)}.f-an{fill:var(--an)}.f-e{fill:var(--e)}.f-metal{fill:var(--metal)}.f-nm{fill:var(--nonmetal)}.f-ink{fill:var(--ink)}.f-muted{fill:var(--muted)}.f-on{fill:var(--on-ion)}.f-card{fill:var(--card)}.f-card2{fill:var(--card2)}.f-acc{fill:var(--accent)}
+.f-dp{fill:var(--dplus)}.f-dm{fill:var(--dminus)}.f-np{fill:var(--np)}.f-pol{fill:var(--pol)}.f-ion{fill:var(--ion)}
+.f-nms{fill:color-mix(in srgb,var(--nonmetal) 22%,var(--card))}.f-sea{fill:color-mix(in srgb,var(--e) 16%,var(--card))}
+.k-ink{stroke:var(--ink)}.k-line{stroke:var(--line)}.k-nm{stroke:var(--nonmetal)}.k-acc{stroke:var(--accent)}.k-metal{stroke:var(--metal)}
+.g-np{stop-color:var(--np)}.g-pol{stop-color:var(--pol)}.g-ion{stop-color:var(--ion)}
+
+/* re-flow zoom overlay */
+.zflow{position:absolute;inset:0;z-index:55;background:var(--slide);display:grid;place-items:center}
+/* teacher round: every frame fills the slide */
+.t-hook .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch>.body{display:flex;flex-direction:column;gap:20px}
+.t-launch>.body>.blk:not(.on){display:none}
+.t-launch .trio{flex:1 0 auto}
+.t-launch .pcard{align-content:center}
+.t-launch .trio:not(.small) .pcard svg{width:260px;height:240px}
+.t-launch .trio:not(.small) .nm{font-size:56px}
+.t-launch .trio:not(.small) .cap{font-size:40px}
+.t-routine.two>.body,.t-turn.two>.body{grid-template-rows:auto minmax(0,1fr)}
+.t-concept.cw>.body{grid-template-columns:minmax(0,52fr) minmax(0,48fr)}
+.opts:not(.col1) .opt{font-size:40px}
+.check .q{line-height:1.15}
+.acc .steps>.blk:not(.on){display:none}
+.steps.card{gap:8px;padding:12px 16px}
+.steps.card li{padding:6px 18px;grid-template-columns:150px minmax(0,1fr)}
+.acc>.card.check{padding-top:14px;padding-bottom:14px}
+.steps.card li{border-color:var(--line);background:var(--card2)}
+.acc>.cmp.steps li{padding:2px 14px}
+.t-turn.tblmid>.body{grid-template-rows:auto minmax(0,1fr) auto}
+.tbl.fill{height:100%}
+.wirecard .wire{margin:8px 0 0;display:grid;justify-items:center;gap:2px}
+.wirecard .wsvg{width:100%;max-width:380px;height:auto;aspect-ratio:2/1}
+.wirecard figcaption{font-size:36px;font-weight:700}
+.rulerow .bn{display:block;color:var(--accent)}
+.stepscard .steps{gap:6px}
+.t-exit .frames{font-size:40px;gap:4px}
+.stepscard .steps li{font-size:40px;padding:4px 16px}
+
+/* ===== laptop panels (teacher-facing, not on the projector canvas) ===== */
+#blank{position:fixed;inset:0;background:#000;z-index:100;cursor:none}
+#notes{position:fixed;top:0;right:0;bottom:0;width:min(560px,44vw);z-index:80;overflow:auto;padding:18px 22px 24px;background:var(--card);color:var(--ink);border-left:2px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.18);font:16px/1.45 var(--sans)}
+#notes header{display:grid;gap:2px;margin-bottom:10px}
+#notes header b{font-size:19px}
+#notes header span,#notes .keys{color:var(--muted);font-size:14px}
+#notes ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#notes li{padding:8px 10px;border-radius:10px;border:1.5px solid var(--line)}
+#notes li.now{border-color:var(--accent);background:var(--accent-soft)}
+#notes li b{display:block;font-size:15px}
+#notes li em{font-style:normal;color:var(--muted);font-weight:500}
+#notes .sn{margin-top:12px;padding-top:10px;border-top:1.5px solid var(--line)}
+#notes .keys{margin-top:14px}
+#overview{position:fixed;inset:0;z-index:90;overflow:auto;padding:28px;background:var(--bg);display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-content:start;font-family:var(--sans)}
+#overview button{display:grid;gap:4px;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 18px/1.25 var(--sans);cursor:pointer}
+#overview button b{font-family:var(--mono);color:var(--accent)}
+#overview button small{color:var(--muted);font-weight:500;font-size:14px}
+#overview button.sel{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 35%,transparent)}
+#runsheet{display:none}
+
+/* ===== minimum fallback under 760 px: a scrolling page of finished slides ===== */
+html.flow,html.flow body{overflow:auto;height:auto}
+html.flow #stage{position:static;margin:0;transform:none;width:auto;height:auto;background:none}
+html.flow .slide{display:flex;position:relative;inset:auto;width:1600px;height:828px;margin-bottom:12px;background:var(--slide)}
+html.flow #foot,html.flow #prog{display:none}
+
+@media (prefers-reduced-motion:reduce){.blk.on.fx{animation:none}.zoomable,#prog i,.timer .tb i{transition:none}}
+
+/* ===== print: a run-sheet the teacher can carry ===== */
+@media print{
+  @page{size:letter;margin:13mm 14mm}
+  html,body{height:auto;overflow:visible;background:#fff;color:#000}
+  #stage,#notes,#overview,#blank{display:none!important}
+  #runsheet{display:block;font:10.5pt/1.38 var(--sans);color:#000}
+  #runsheet h1{font-size:15pt;margin:0 0 8pt}
+  #runsheet h1.per{font-size:13pt;margin:10pt 0 4pt;padding:3pt 0;border-bottom:2px solid #000}
+  #runsheet section{break-inside:avoid;margin:0 0 9pt;padding-top:6pt;border-top:1px solid #999}
+  #runsheet h2{font-size:12pt;margin:0 0 3pt}
+  #runsheet h2 small{font-weight:500;color:#444}
+  #runsheet ol{margin:0;padding-left:20pt}
+  #runsheet li{margin:1pt 0}
+  #runsheet li b{font-weight:700}
+  #runsheet .sn{margin-top:3pt;color:#333}
+}
+</style>
+</head>
+<!-- part: 01-head end -->
+<!-- part: 02-runtime start -->
+<body>
+<script>
+/* ===== Deck runtime (plan section 3). Written once, copied into each Unit 4 deck. =====
+   A slide declares its frames with Deck.frames(slideId, [state, ...]). A state is declarative:
+     show:['id'|group]  hide:[...]  stage:'simId:stage' or [...]  cls:{elementId:'classes'}
+     timer:seconds  zoom:'id'  focus:'id'  label:'what this frame reveals'  cue:'override for this frame'
+     note:'teacher note (HTML)'  t:minutes
+   Frame n is computed by replaying states 0..n, so Back never needs a reverse action.
+   An animation registers with Deck.sim(name, factory(host, Deck)) and returns
+     {stages:[...], set(stage, instant), get(), bounds(), resize(), redraw(), active(on)} (+ optional meta() for tests).
+   bounds() is the rect the animation draws, in host px; zoom fits it (up to 4x). Optional units(): sub-units of the current stage,
+   [{x,y,w,h,label}] rects in host px or [{el,label}] elements, each its own step of the zoom cycle.
+   Zoom cycle: the Blank key zooms the slide's visible units one per press (animation first, then top-left to bottom-right),
+   and the press after the last unit unzooms. Units: [data-zoom], cards, check rows, lines, steps, table rows, summary columns, ...
+   Accumulating columns (.acc): hidden cards take no space; earlier cards get .adone, and compact to their tag line (.cmp, the body
+   hidden, nothing truncated) only when the column overflows, earliest first; a lone card gets .lone (48 px).
+   Text units zoom by re-flow: a clone in an overlay, scaled up to 2.2x to fit the slide with 60 px margins, lines re-wrapped;
+   animations, their parts and table columns keep the transform zoom.  */
+(function(){
+'use strict';
+const W=1600,H=900,RM=matchMedia('(prefers-reduced-motion: reduce)');
+const D=window.Deck={types:{},defs:{},sims:{},slides:[],cur:{s:-1,f:0}};
+D.sim=(name,factory)=>{D.types[name]=factory};
+D.frames=(id,frames)=>{D.defs[id]=frames};
+D.reduced=()=>RM.matches;
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const arr=x=>x==null?[]:Array.isArray(x)?x:[x];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let k=1,flow=false,zoom=null,cyc=null,blankOn=false,timer=null,lastNav=0,lastDot=0,dotUndo=null,ovSel=0;
+const ZMAX=4;
+
+/* ---------- model ---------- */
+function norm(fr){
+  fr=fr||{};
+  const stage=arr(fr.stage).map(x=>{if(typeof x!=='string')return x;const i=x.lastIndexOf(':');return {sim:x.slice(0,i),s:x.slice(i+1)}});
+  return {show:arr(fr.show),hide:arr(fr.hide),stage,cls:fr.cls||{},timer:fr.timer||0,zoom:fr.zoom||null,focus:fr.focus||null,cue:fr.cue,label:fr.label,note:fr.note||'',t:fr.t};
+}
+function find(el,name){return $$('[id="'+name+'"],[data-b="'+name+'"]',el)}
+function build(el,i){
+  const frames=(D.defs[el.id]||[{}]).map(norm), blocks=new Map(), init=new Map(), clsIds=new Set();
+  frames.forEach(fr=>{
+    fr.hide.forEach(n=>{if(!blocks.has(n)){blocks.set(n,find(el,n));init.set(n,true)}});
+    fr.show.forEach(n=>{if(!blocks.has(n)){blocks.set(n,find(el,n));init.set(n,false)}});
+    Object.keys(fr.cls).forEach(id=>clsIds.add(id));
+  });
+  blocks.forEach((els,n)=>{if(!els.length)console.error('Deck: block "'+n+'" not found on slide '+el.id);els.forEach(e=>e.classList.add('blk'))});
+  clsIds.forEach(id=>{if(!document.getElementById(id))console.error('Deck: cls target "'+id+'" not found on slide '+el.id)});
+  const h=$('h2',el);
+  return {period:el.dataset.period||'',el,i,id:el.id,title:el.dataset.title||(h?h.textContent.trim():el.id),sec:el.dataset.sec||'',ref:el.dataset.ref||'',
+    frames,blocks,init,clsIds:[...clsIds],sims:$$('.sim[data-sim]',el).map(x=>D.sims[x.id]).filter(Boolean),notes:$('.notes',el)};
+}
+function compute(S,f){
+  const vis=new Map(S.init),stg={},cls={};
+  for(let i=0;i<=f;i++){const fr=S.frames[i];fr.hide.forEach(n=>vis.set(n,false));fr.show.forEach(n=>vis.set(n,true));fr.stage.forEach(x=>{stg[x.sim]=x.s});Object.assign(cls,fr.cls)}
+  return {vis,stg,cls};
+}
+function apply(S,st,fr,anim){
+  st.vis.forEach((v,n)=>S.blocks.get(n).forEach(e=>{
+    e.classList.toggle('on',v);e.classList.remove('fx');
+    if(v&&anim&&fr.show.includes(n)){void e.getBoundingClientRect();e.classList.add('fx')}
+  }));
+  S.clsIds.forEach(id=>{const e=document.getElementById(id);if(!e)return;(e._dc||[]).forEach(c=>e.classList.remove(c));
+    const v=String(st.cls[id]||'').split(/\s+/).filter(Boolean);v.forEach(c=>e.classList.add(c));e._dc=v});
+}
+
+/* ---------- frame engine ---------- */
+function go(s,f,o){
+  o=o||{};
+  if(!D.slides.length)return;
+  s=Math.max(0,Math.min(D.slides.length-1,s|0));
+  const S=D.slides[s],nf=S.frames.length;
+  f=f<0?nf-1:Math.max(0,Math.min(nf-1,f|0));
+  const P=D.slides[D.cur.s],changed=P!==S,step=!changed&&o.dir===1&&f===D.cur.f+1,anim=step&&!RM.matches;
+  const kept=zoom&&zoom.manual&&!changed&&!zoom.u.rect&&D.sims[zoom.el.id]?zoom.el:null;
+  unzoom();stopTimer();if(P)clearMarks(P.el);
+  if(changed){if(P){P.el.classList.remove('current');P.sims.forEach(x=>x.active(false))}S.el.classList.add('current')}
+  const fr=S.frames[f],st=compute(S,f);
+  apply(S,st,fr,anim);clearMarks(S.el);fitLayout(S);
+  if(changed)S.sims.forEach(x=>x.active(true));else S.sims.forEach(x=>x.resize());
+  S.sims.forEach(x=>{const t=st.stg[x.id]!==undefined?st.stg[x.id]:x.stages[0];x.set(t,!(anim&&fr.stage.some(y=>y.sim===x.id)))});
+  D.cur={s,f};
+  if(fr.timer)startTimer(fr.timer,S);
+  if(fr.zoom)zoomTo({el:lift(blockEl(S,fr.zoom))},false);
+  else if(kept&&fr.stage.some(x=>x.sim===kept.id))zoomTo({el:kept,kind:'animation'},true); /* zoomed on an animation: stay on it while the frames drive it */
+  chrome();notesRender();
+  try{history.replaceState(null,'','#'+(s+1)+'.'+f)}catch(e){}
+}
+function next(){const S=D.slides[D.cur.s];if(D.cur.f<S.frames.length-1)go(D.cur.s,D.cur.f+1,{dir:1});else if(D.cur.s<D.slides.length-1)go(D.cur.s+1,0,{dir:1})}
+function prev(){if(D.cur.f>0)go(D.cur.s,D.cur.f-1,{dir:-1});else if(D.cur.s>0)go(D.cur.s-1,-1,{dir:-1})}
+D.go=go;D.next=next;D.prev=prev;
+
+function frameLabel(S,fr){
+  if(fr.label)return fr.label;
+  for(const n of fr.show){const e=(S.blocks.get(n)||[])[0];if(e&&e.dataset.label)return e.dataset.label}
+  if(fr.timer)return 'timer '+fmt(fr.timer);
+  if(fr.stage.length)return fr.stage[fr.stage.length-1].s;
+  return 'next step';
+}
+function cueText(S,f){
+  const fr=S.frames[f];
+  if(fr.cue)return 'Next ▶ '+fr.cue;
+  if(f+1<S.frames.length)return 'Next ▶ '+frameLabel(S,S.frames[f+1]);
+  if(S.i+1<D.slides.length){const N=D.slides[S.i+1];return 'Next ▶ slide '+(N.i+1)+': '+N.title}
+  return 'End of the deck';
+}
+function zoomCue(){
+  if(!cyc||cyc.i<0)return 'Zoom · Blank ▶ next · Back ▶ exit';
+  return 'Zoom '+(cyc.i+1)+' of '+cyc.U.length+' · Blank ▶ '+(cyc.i+1<cyc.U.length?'next':'exit')+' · Back ▶ exit';
+}
+function chrome(){
+  const S=D.slides[D.cur.s],f=D.cur.f;
+  $('#count').textContent=(S.i+1)+' / '+D.slides.length;
+  $('#sec').textContent=[S.sec,S.ref].filter(Boolean).join(' · ');
+  $('#cue').textContent=zoom?zoomCue():cueText(S,f);
+  $('#prog i').style.width=((S.i+(f+1)/S.frames.length)/D.slides.length*100)+'%';
+}
+
+/* ---------- timer: 96 px digits in the slide's .timer slot (a layout element, so it never covers content); restarts whenever its frame is entered ---------- */
+const mfmt=m=>String(Math.round(m*100)/100);
+function fmt(sec){sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function startTimer(sec,S){
+  const el=$('.timer',S.el);
+  if(!el){console.error('Deck: slide '+S.id+' has a timed frame but no .timer slot');return}
+  if(!$('.d',el))el.innerHTML='<span class="d"></span><span class="tb"><i></i></span>';
+  const d=$('.d',el),bar=$('.tb i',el),t0=performance.now(),dur=sec*1000;
+  el.classList.add('run');el.classList.remove('end');
+  const tick=()=>{const left=Math.max(0,dur-(performance.now()-t0));d.textContent=fmt(left/1000);bar.style.width=(left/dur*100)+'%';
+    if(left<=0){el.classList.add('end');clearInterval(timer.iv)}};
+  timer={el,sec,iv:setInterval(tick,200)};tick();
+}
+function stopTimer(){if(timer){clearInterval(timer.iv);timer.el.classList.remove('run','end');timer=null}}
+
+/* ---------- zoom: transform the focus block to fill the slide, up to 3x ---------- */
+function blockEl(S,name){const b=S.blocks.get(name);return b&&b[0]?b[0]:(document.getElementById(name)||null)}
+function lift(e){
+  if(!e)return e;
+  if(e instanceof SVGElement){while(e.ownerSVGElement)e=e.ownerSVGElement}
+  const t=e.closest&&e.closest('table');if(t)e=t;
+  return e;
+}
+function focusEl(){
+  const S=D.slides[D.cur.s],fr=S.frames[D.cur.f];let e=null;
+  if(fr.focus)e=blockEl(S,fr.focus);
+  for(let i=fr.show.length-1;!e&&i>=0;i--)e=blockEl(S,fr.show[i]);
+  if(!e&&fr.stage.length)e=document.getElementById(fr.stage[fr.stage.length-1].sim);
+  if(!e)e=$('[data-focus]',S.el)||$('.sim',S.el)||$('.body',S.el);
+  return lift(e);
+}
+/* zoom geometry is read live and at rest: the stage scale is measured from the stage itself (never a k cached before a
+   resize or a full-screen change), and an in-flight zoom transition (.35 s) or block reveal (.25 s) is finished first, since
+   a box measured half way through its transition puts the next zoom off centre (stepping the cycle on one animation,
+   Next while zoomed, a press during the zoom-out). settle() keeps each finished element's in-flight transform so zoomTo
+   can start its own transition from where the element visibly was. */
+const liveK=()=>{const r=$('#stage').getBoundingClientRect().width/W;return r>0?r:k};
+let zfrom=null;
+function settle(){
+  const S=D.slides[D.cur.s];if(!S||!S.el.getAnimations)return;
+  S.el.getAnimations({subtree:true}).forEach(a=>{const e=a.effect&&a.effect.target;if(!e)return;
+    if(a.transitionProperty==='transform'){if(!zfrom){zfrom=new Map();queueMicrotask(()=>{zfrom=null})}if(!zfrom.has(e))zfrom.set(e,getComputedStyle(e).transform);a.finish()}
+    else if(a.animationName==='fadeUp')a.finish()});
+}
+/* the zoomed element measured without its zoom transform (no visible change: nothing paints in between) */
+function unzoomed(fn){
+  const z=zoom&&!zoom.reflow?zoom.el:null;if(!z)return fn();
+  const t=z.style.transform,tr=z.style.transition,c=z.style.clipPath;z.style.transition='none';z.style.transform='none';z.style.clipPath='';
+  try{return fn()}finally{z.style.transform=t;z.style.clipPath=c;void getComputedStyle(z).transform;z.style.transition=tr}
+}
+/* zoom units (every piece of information on the slide), in cycle order: animations first with their sub-units, then top-left to bottom-right */
+const UNIT_SEL='[data-zoom],.card,.checkrow,.line,.hdr,.caprow,.rulerow>p,.steps>li,.item,.wcard,.legend,.frames,.bank,.rate>li,.steprows>li,.scale,.handsup,.phase,.r800,.rail,.body>p,.tbl,.g3';
+function visEl(e){if(!e||!e.getClientRects().length)return false;const cs=getComputedStyle(e);if(cs.visibility!=='visible'||parseFloat(cs.opacity)<.05)return false;const r=e.getBoundingClientRect();return r.width>8&&r.height>8}
+function hasContent(e){const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){if(n.nodeValue.trim()&&getComputedStyle(n.parentElement).visibility==='visible'&&!n.parentElement.closest('.timer'))return true}
+  return $$('svg,canvas',e).some(x=>getComputedStyle(x).visibility==='visible'&&x.getBoundingClientRect().width>8)}
+/* the rect a unit's information actually covers (text, pictures, options, chips), padded: a wide card with a short line zooms to the line */
+function contentRect(el){const R=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){if(!n.nodeValue.trim()||getComputedStyle(n.parentElement).visibility!=='visible')continue;const rg=document.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width>0)R.push(r)}
+  $$('svg,canvas,img,.opt,.chip,.gap,.bank span',el).forEach(x=>{if(visEl(x))R.push(x.getBoundingClientRect())});
+  if(!R.length)return null;const a=el.getBoundingClientRect(),p=22*liveK();
+  return {left:Math.max(a.left,Math.min(...R.map(r=>r.left))-p),top:Math.max(a.top,Math.min(...R.map(r=>r.top))-p),right:Math.min(a.right,Math.max(...R.map(r=>r.right))+p),bottom:Math.min(a.bottom,Math.max(...R.map(r=>r.bottom))+p)}}
+function kindOf(e){return e.dataset.zoom||(e.matches('.check,.checkrow')?'check':e.matches('.rule')?'rule':e.matches('.prompt,.dq')?'prompt':e.matches('.card')?'card':
+  (['line','hdr','caprow','item','wcard','legend','frames','bank','scale','handsup','phase','r800','rail'].find(c=>e.classList.contains(c))||e.tagName.toLowerCase()))}
+function zoomUnits(){
+  const S=D.slides[D.cur.s];if(!S||flow)return [];
+  settle();return unzoomed(()=>unitsAtRest(S));
+}
+function unitsAtRest(S){
+  const k=liveK(),sr=S.el.getBoundingClientRect(),out=[],rest=[];
+  const loc=(el,r)=>{const a=el.getBoundingClientRect();return {x:(r.left-a.left)/k,y:(r.top-a.top)/k,w:(r.right-r.left)/k,h:(r.bottom-r.top)/k}};
+  S.sims.forEach(x=>{const h=x.host;if(!visEl(h)||!(x.bounds&&x.bounds()))return;out.push({el:h,kind:'animation',label:h.dataset.sim});
+    ((x.units&&x.units())||[]).forEach(u=>{if(u.el){if(visEl(u.el)&&hasContent(u.el))out.push({el:u.el,kind:'part',label:u.label||''})}
+      else if(u.w>8&&u.h>8)out.push({el:h,rect:u.pad!=null?{x:u.x,y:u.y,w:u.w,h:u.h,pad:u.pad}:{x:u.x,y:u.y,w:u.w,h:u.h},kind:'part',label:u.label||''})})});
+  const cand=$$(UNIT_SEL,S.el).filter(e=>!e.closest('.sim,.notes,.timer')&&!e.matches('.tag')&&e.dataset.zoom!=='none'&&visEl(e)&&hasContent(e));
+  cand.filter(e=>!cand.some(o=>o!==e&&o.contains(e))).forEach(e=>{
+    if(e.matches('.tbl')&&!e.dataset.zoom){$$('tbody tr',e).forEach(tr=>{if(visEl(tr)&&hasContent(tr)){const r=tr.getBoundingClientRect(),c=contentRect(tr)||r;rest.push({el:e,rect:loc(e,c),row:tr,kind:'row',pos:r})}});return}
+    if(e.matches('.g3')){const kids=[...e.children];if(![1,2,3].some(c=>kids.some((x,i)=>i%4===c&&hasContent(x)))){rest.push({el:e,kind:'table',pos:e.getBoundingClientRect()});return}
+      for(let c=1;c<=3;c++){const cells=kids.filter((x,i)=>i%4===c&&hasContent(x));if(!cells.length)continue;
+      const rs=cells.map(x=>x.getBoundingClientRect()),r={left:Math.min(...rs.map(q=>q.left)),top:Math.min(...rs.map(q=>q.top)),right:Math.max(...rs.map(q=>q.right)),bottom:Math.max(...rs.map(q=>q.bottom))};
+      rest.push({el:e,rect:loc(e,r),kind:'column',pos:r})}return}
+    /* a unit zooms to the part its information covers (a card stretched to fill its column, a wide card with a short line);
+       a compacted card zooms whole, since it opens up in full while zoomed */
+    if(!e.classList.contains('cmp')){const a=e.getBoundingClientRect(),c=contentRect(e);
+      if(c&&(c.right-c.left)*(c.bottom-c.top)<.85*a.width*a.height){rest.push({el:e,rect:loc(e,c),kind:kindOf(e),pos:a});return}}
+    rest.push({el:e,kind:kindOf(e),pos:e.getBoundingClientRect()})});
+  rest.sort((a,b)=>Math.round((a.pos.top-sr.top)/k/40)-Math.round((b.pos.top-sr.top)/k/40)||a.pos.left-b.pos.left);
+  return out.concat(rest.map(u=>({el:u.el,rect:u.rect,row:u.row,kind:u.kind,label:u.label||u.el.dataset.label||''})));
+}
+const sameUnit=(a,b)=>a&&b&&a.el===b.el&&a.row===b.row&&(!a.rect&&!b.rect||a.rect&&b.rect&&Math.abs(a.rect.x-b.rect.x)<2&&Math.abs(a.rect.y-b.rect.y)<2);
+/* re-flow zoom: a text unit is cloned into an overlay, inside shallow copies of its ancestors (so every style that depends on them
+   still applies, their own layout neutralized), and scaled (CSS zoom) to the largest size up to 2.2x that fits the slide with
+   60 px margins; the clone's lines re-wrap at the wider measure; options and chips keep their layout */
+const isReflow=u=>u.kind!=='animation'&&u.kind!=='part'&&u.kind!=='column'&&!u.el.closest('.sim')&&!u.el.matches('.g3');
+function cleanClone(n){n.removeAttribute('id');n.classList.remove('adone','cmp','act','lone','zoomable','zoomed','fx','fill');$$('[id]',n).forEach(x=>x.removeAttribute('id'));
+  $$('.fx',n).forEach(x=>x.classList.remove('fx'));n.style.transform='';n.style.clipPath='';n.style.position='';return n}
+function zoomReflow(u,S){
+  const src=u.row||u.el,k=liveK(),sr=S.el.getBoundingClientRect(),SW=sr.width/k,SH=sr.height/k,M=60;
+  const node=src.cloneNode(true);
+  /* what is hidden on the slide (an answer not yet revealed, an empty feedback line) takes no room in the clone */
+  /* (a table row keeps its empty answer slot, as on the slide) */
+  const A=[src,...$$('*',src)],B=[node,...$$('*',node)];if(src.tagName!=='TR')A.forEach((e,i)=>{if(i&&getComputedStyle(e).visibility==='hidden'&&B[i])B[i].style.display='none'});
+  cleanClone(node);let outer=node;
+  for(let a=src.parentElement;a&&a!==S.el;a=a.parentElement){const w=cleanClone(a.cloneNode(false));const tbl=/^(TABLE|TBODY|THEAD|TR)$/.test(w.tagName);
+    w.style.cssText='position:static;width:auto;height:auto;min-height:0;max-width:none;margin:0;padding:0;border:0;background:none;box-shadow:none;transform:none;overflow:visible;visibility:visible;opacity:1;list-style:none;'+(tbl?'':'display:block;');
+    w.appendChild(outer);outer=w}
+  const ov=document.createElement('div');ov.className='zflow';ov.appendChild(outer);S.el.appendChild(ov);
+  node.style.cssText+=';box-sizing:border-box;margin:0;height:auto;min-height:0;flex:none;'+(node.tagName==='TR'?'':'width:max-content;');
+  const fits=z=>{outer.style.zoom=z;node.style.maxWidth=((SW-2*M)/z).toFixed(1)+'px';const r=node.getBoundingClientRect();
+    if(!(r.width/k<=SW-2*M+1&&r.height/k<=SH-2*M+1))return false;
+    /* every piece must stay inside the clone sideways (an option row or a rail that cannot shrink would stick out); raised and
+       lowered numbers may sit a little above or below a line, as they do on the slide */
+    return $$('*',node).every(e=>{const q=e.getBoundingClientRect();return !q.width||q.left>=r.left-2&&q.right<=r.right+2})};
+  let lo=1,hi=2.2;if(fits(hi))lo=hi;else{for(let i=0;i<9;i++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}}fits(lo);
+  const r=node.getBoundingClientRect();
+  return {z:lo,ov,node,rect:{x:(r.left-sr.left)/k,y:(r.top-sr.top)/k,w:r.width/k,h:r.height/k},sw:SW,sh:SH};
+}
+function zoomTo(u,manual){
+  if(!u||!u.el)return;
+  const el=u.el,S=D.slides[D.cur.s],from=(zfrom&&zfrom.get(el))||getComputedStyle(el).transform;
+  clearZoom();
+  if(!cyc||!cyc.U.some(x=>sameUnit(x,u))){const U=zoomUnits();cyc={U,i:U.findIndex(x=>sameUnit(x,u))}}
+  else cyc.i=cyc.U.findIndex(x=>sameUnit(x,u));
+  settle();const k=liveK();
+  if(isReflow(u)){const f=zoomReflow(u,S);S.el.classList.add('zooming');zoom={el,z:f.z,manual,u,ov:f.ov,node:f.node,rect:f.rect,sw:f.sw,sh:f.sh,reflow:true};chrome();return}
+  if(el.classList.contains('cmp')){el.classList.remove('cmp');el._uncmp=1} /* a compacted card shows in full while zoomed */
+  const r=el.getBoundingClientRect(),sr=S.el.getBoundingClientRect();
+  const w=r.width/k,h=r.height/k;if(w<8||h<8)return;
+  /* an animation reports the rect it actually draws (bounds); a sub-unit or a table row brings its own rect; else the element's box */
+  let b=u.rect||null;
+  if(!b){const sim=D.sims[el.id];b=sim&&sim.bounds?sim.bounds():null}
+  if(!b||!(b.w>8&&b.h>8))b={x:0,y:0,w,h};
+  const SW=sr.width/k,SH=sr.height/k,m=24,pz=b.pad||0; /* pz: the exact clip pad a sub-unit asks for, kept inside the margins */
+  const z=Math.max(1,Math.min(ZMAX,(SW-2*m-2*pz)/b.w,(SH-2*m-2*pz)/b.h));
+  const ex=(r.left-sr.left)/k,ey=(r.top-sr.top)/k,dx=SW/2-(ex+z*(b.x+b.w/2)),dy=SH/2-(ey+z*(b.y+b.h/2));
+  if(getComputedStyle(el).position==='static'){el.style.position='relative';el._dpos=1}
+  if(u.rect){const p=b.pad!=null?b.pad/z:12;el.style.clipPath='inset('+Math.max(0,b.y-p).toFixed(1)+'px '+Math.max(0,w-b.x-b.w-p).toFixed(1)+'px '+Math.max(0,h-b.y-b.h-p).toFixed(1)+'px '+Math.max(0,b.x-p).toFixed(1)+'px round 16px)'}
+  el.classList.add('zoomable','zoomed');S.el.classList.add('zooming');el.style.transformOrigin='0 0';
+  if(from&&from!=='none'&&!RM.matches){el.style.transition='none';el.style.transform=from;void getComputedStyle(el).transform;el.style.transition=''}
+  el.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) scale('+z.toFixed(3)+')';
+  zoom={el,z,manual,u,b,ew:w,rect:{x:ex+dx+z*b.x,y:ey+dy+z*b.y,w:z*b.w,h:z*b.h},sw:SW,sh:SH};resizeIn(el);
+  chrome();
+}
+function clearZoom(){
+  if(!zoom)return;const el=zoom.el;
+  if(zoom.reflow){zoom.ov.remove();zoom=null;$$('.slide.zooming').forEach(x=>x.classList.remove('zooming'));return}
+  zoom=null;
+  el.style.transform='';el.style.clipPath='';el.classList.remove('zoomed');if(el._dpos){el.style.position='';el._dpos=0}
+  $$('.slide.zooming').forEach(x=>x.classList.remove('zooming'));resizeIn(el);
+  if(el._uncmp){el._uncmp=0;const S=D.slides[D.cur.s];if(S)fitLayout(S)}
+}
+function unzoom(){const had=!!zoom;clearZoom();cyc=null;if(had&&D.cur.s>=0)chrome()}
+/* ---------- layout pass after every frame ----------
+   Options: one row when they fit, else stacked (never a 2 + 1 wrap). Accumulating columns (.acc): the last visible card is
+   active and grows; earlier ones are done; when the column overflows they compact (34 px), then clamp to one line, earliest first. */
+function fitLayout(S){
+  $$('.opts',S.el).forEach(o=>{if(o.dataset.lay)o.classList.toggle('col1',o.dataset.lay==='col');
+    if(o.dataset.lay==='row'&&o.getClientRects().length){const R=o.getBoundingClientRect().right+2;if([...o.children].some(c=>c.getBoundingClientRect().right>R))o.classList.add('col1')}});
+  $$('.acc',S.el).forEach(col=>{
+    const kids=[...col.children].filter(c=>c.getClientRects().length&&getComputedStyle(c).visibility==='visible');
+    [...col.children].forEach(c=>c.classList.remove('adone','cmp','lone','act'));
+    if(!kids.length)return;
+    kids[kids.length-1].classList.add('act');if(kids.length===1&&!col.classList.contains('nolone'))kids[0].classList.add('lone');
+    const early=kids.slice(0,-1);early.forEach(c=>c.classList.add('adone'));
+    const over=()=>col.scrollHeight>col.clientHeight;
+    for(const c of early){if(!over())break;if($(':scope>.tag',c))c.classList.add('cmp')}
+    if(over()&&kids[0].classList.contains('lone')){kids[0].classList.remove('lone')}
+  });
+}
+/* ---------- check options: a mouse click marks one option (the clicker path is unchanged) ---------- */
+function clearMarks(el){$$('.opt.picked,.opt.okmk,.opt.wrong',el).forEach(o=>o.classList.remove('picked','okmk','wrong'));$$('.fb',el).forEach(f=>{f.innerHTML='';f.className='fb'})}
+function grade(opt){
+  const card=opt.closest('.check,.checkrow');if(!card||!card.closest('.slide.current'))return;
+  const mode=card.dataset.mode||'grade';if(mode==='none')return;
+  clearMarks(card);
+  if(mode==='pick'){opt.classList.add('picked');return}
+  if(opt.dataset.fb==null)return;
+  const ok=opt.dataset.ok==='1',fb=$('.fb',card);opt.classList.add(ok?'okmk':'wrong');
+  if(fb){fb.innerHTML=opt.dataset.fb;fb.className='fb on '+(ok?'ok':'bad')}
+}
+D.grade=grade;
+function resizeIn(el){Object.values(D.sims).forEach(x=>{if(el.contains(x.host))x.resize()})}
+D.px=host=>Math.min(4,(devicePixelRatio||1)*(flow?innerWidth/W:k)*(zoom&&!zoom.reflow&&zoom.el.contains(host)?zoom.z:1));
+
+/* ---------- blank, notes, overview, theme ---------- */
+function blank(on){blankOn=on;$('#blank').hidden=!on}
+function notes(open){const p=$('#notes');p.hidden=open===undefined?!p.hidden:!open;notesRender()}
+function notesRender(){
+  const p=$('#notes');if(p.hidden||D.cur.s<0)return;
+  const S=D.slides[D.cur.s];let mins=0;S.frames.forEach(fr=>{mins+=fr.t||0});
+  let h='<header><b>'+(S.i+1)+'. '+esc(S.title)+'</b><span>'+esc([S.sec,S.ref].filter(Boolean).join(' · '))+(mins?' · '+mfmt(mins)+' min':'')+'</span></header><ol>';
+  S.frames.forEach((fr,i)=>{h+='<li'+(i===D.cur.f?' class="now"':'')+'><b>'+i+' · '+esc(i?frameLabel(S,fr):(fr.label||'enter'))+(fr.t?' <em>· '+mfmt(fr.t)+' min</em>':'')+'</b>'+fr.note+'</li>'});
+  h+='</ol>'+(S.notes?'<div class="sn">'+S.notes.innerHTML+'</div>':'')+'<p class="keys">Clicker: PageDown next · PageUp back (while zoomed: exit zoom) · F5 full screen · Esc close · . zoom one unit per press, the press after the last unit exits (twice fast: blank). Mouse: click an option to mark it; click the slide number for the slide list. Laptop: arrows, Home, End, N notes, O overview, Z zoom, T theme, Ctrl+P run-sheet.</p>';
+  p.innerHTML=h;const now=$('li.now',p);if(now)now.scrollIntoView({block:'nearest'});
+}
+function overview(open){
+  const o=$('#overview');if(open===undefined)open=o.hidden;o.hidden=!open;if(!open)return;
+  ovSel=D.cur.s;
+  o.innerHTML=D.slides.map(S=>'<button type="button" data-i="'+S.i+'"><b>'+(S.i+1)+'</b><span>'+esc(S.title)+'</span><small>'+esc(S.sec)+' · '+S.frames.length+' frames</small></button>').join('');
+  ovMark();
+}
+function ovMark(){$$('#overview button').forEach((b,i)=>b.classList.toggle('sel',i===ovSel));const b=$('#overview button.sel');if(b)b.scrollIntoView({block:'nearest'})}
+function theme(t){
+  const r=document.documentElement;t=t||(r.dataset.theme==='dark'?'light':'dark');r.dataset.theme=t;
+  try{localStorage.setItem('tcf-slides-theme',t)}catch(e){}
+  tok={};Object.values(D.sims).forEach(x=>x.redraw());
+}
+D.theme=theme;
+
+/* ---------- clicker map (Logitech R800: PageDown, PageUp, F5/Escape, period) ---------- */
+const NEXT=new Set(['PageDown','ArrowRight','ArrowDown',' ']),BACK=new Set(['PageUp','ArrowLeft','ArrowUp']);
+const KEYS=new Set(['Home','End','F5','.','b','B','n','N','o','O','z','Z','t','T']);
+function dot(){
+  const now=performance.now();
+  /* a second press within 400 ms of the press that started zooming blanks the screen; while zoomed, every press steps the cycle */
+  if(dotUndo&&now-lastDot<400){dotUndo();dotUndo=null;lastDot=0;blank(true);return}
+  lastDot=now;dotUndo=null;
+  if(!zoom){const U=zoomUnits();if(!U.length){dotUndo=()=>{};return}cyc={U,i:0};zoomTo(U[0],true);dotUndo=()=>unzoom();return}
+  if(!cyc||cyc.i<0){const U=zoomUnits(),i=U.findIndex(x=>x.el===zoom.el);cyc={U,i}}
+  if(cyc.i+1>=cyc.U.length){unzoom();return}
+  cyc.i++;zoomTo(cyc.U[cyc.i],true);
+}
+D.dot=dot;D.zoomUnits=()=>zoomUnits().map(u=>({id:u.el.id||u.el.dataset.b||u.el.className,kind:u.kind,label:u.label,rect:u.rect||null}));
+function ovKey(e){
+  const key=e.key,n=D.slides.length;e.preventDefault();e.stopPropagation();if(e.repeat)return;
+  if(key==='Escape'||key==='o'||key==='O'){overview(false);return}
+  if(key==='Enter'||key==='.'){overview(false);go(ovSel,0);return}
+  if(NEXT.has(key))ovSel=Math.min(n-1,ovSel+1);else if(BACK.has(key))ovSel=Math.max(0,ovSel-1);
+  else if(key==='Home')ovSel=0;else if(key==='End')ovSel=n-1;
+  ovMark();
+}
+function onKey(e){
+  const key=e.key,t=e.target;
+  if(t&&t.tagName==='TEXTAREA')return;
+  if(flow||key==='Shift'||key==='Control'||key==='Alt'||key==='Meta'||key==='CapsLock')return;
+  if(blankOn){e.preventDefault();e.stopPropagation();if(!e.repeat)blank(false);return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!$('#overview').hidden){ovKey(e);return}
+  if(key==='Escape'){
+    if(zoom){unzoom();e.preventDefault()}else if(!$('#notes').hidden){notes(false);e.preventDefault()}
+    else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{}); /* reached only when Escape is locked */
+    return;
+  }
+  const nav=NEXT.has(key)||BACK.has(key);
+  if(!nav&&!KEYS.has(key))return;
+  e.preventDefault();e.stopPropagation();
+  if(e.repeat)return;
+  if(nav){const now=performance.now();if(now-lastNav<180)return;lastNav=now;dotUndo=null;if(zoom&&BACK.has(key)){unzoom();return}NEXT.has(key)?next():prev();return}
+  switch(key){
+    case 'F5':if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()
+      .then(()=>{/* Chrome/Edge: hold Escape so a short press can close blank, zoom and notes first */if(navigator.keyboard&&navigator.keyboard.lock)return navigator.keyboard.lock(['Escape'])}).catch(()=>{});break;
+    case '.':case 'b':case 'B':dot();break;
+    case 'Home':go(0,0);break;
+    case 'End':go(D.slides.length-1,-1);break;
+    case 'n':case 'N':notes();break;
+    case 'o':case 'O':overview();break;
+    case 'z':case 'Z':dotUndo=null;if(zoom)unzoom();else{const f=focusEl(),U=zoomUnits();zoomTo(U.find(u=>u.el===f&&!u.rect)||U[0]||{el:f},true)}break;
+    case 't':case 'T':theme();break;
+  }
+}
+
+/* ---------- canvas helpers shared by every animation ---------- */
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",MONO="'IBM Plex Mono', ui-monospace, 'DejaVu Sans Mono', monospace";
+let tok={};
+D.tok=n=>tok[n]||(tok[n]=getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim()||'#888888');
+function rgb(c){c=String(c).trim();if(c[0]==='#'){if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];const n=parseInt(c.slice(1,7),16);return [n>>16&255,n>>8&255,n&255]}const m=c.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):[128,128,128]}
+D.mix=(a,b,t)=>{const A=rgb(a),B=rgb(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
+D.lum=c=>{const v=rgb(c).map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+/* painter: text never below 36 px (labels) unless a sim asks; records the smallest size drawn for the font audit */
+function painter(ctx){
+  const g={ctx,minFont:Infinity,outText:0,W:0,c:D.tok,mix:D.mix,
+    /* counts text drawn past the left or right edge of the canvas (it would be cut off) */
+    edge(x,w,al){if(!g.W)return;const x0=al==='left'||al==='start'?x:al==='right'||al==='end'?x-w:x-w/2;if(x0<-2||x0+w>g.W+2)g.outText++},
+    font(px,wt,mono){if(px<g.minFont)g.minFont=px;ctx.font=(wt||700)+' '+px+'px '+(mono?MONO:SANS)},
+    text(s,x,y,px,o){o=o||{};g.font(px,o.wt,o.mono);ctx.textAlign=o.align||'center';ctx.textBaseline=o.base||'middle';g.edge(x,ctx.measureText(s).width,ctx.textAlign);
+      if(o.halo){ctx.lineJoin='round';ctx.lineWidth=o.halo;ctx.strokeStyle=o.haloColor||D.tok('slide');ctx.strokeText(s,x,y)}
+      ctx.fillStyle=o.color||D.tok('ink');ctx.fillText(s,x,y)},
+    /* chemistry text: Na^+  Cl^−  H_2O  SO_4^{2−} ; sub/sup at 0.7 of the base size */
+    chem(s,x,y,px,o){o=o||{};const runs=[];const re=/([_^])(\{[^}]*\}|.)/g;let i=0,m;
+      while((m=re.exec(s))){if(m.index>i)runs.push({t:s.slice(i,m.index),k:0});runs.push({t:m[2].replace(/[{}]/g,''),k:m[1]==='_'?1:2});i=re.lastIndex}
+      if(i<s.length)runs.push({t:s.slice(i),k:0});
+      g.font(px,o.wt,o.mono);const fb=ctx.font,fs=(o.wt||700)+' '+Math.round(px*.7)+'px '+(o.mono?MONO:SANS);
+      let wsum=0;runs.forEach(r=>{ctx.font=r.k?fs:fb;r.w=ctx.measureText(r.t).width;wsum+=r.w});
+      let cx=o.align==='left'?x:o.align==='right'?x-wsum:x-wsum/2;ctx.textAlign='left';ctx.textBaseline='middle';g.edge(cx,wsum,'left');
+      runs.forEach(r=>{ctx.font=r.k?fs:fb;const yy=y+(r.k===1?px*.28:r.k===2?-px*.36:0);
+        if(o.halo){ctx.lineJoin='round';ctx.lineWidth=o.halo;ctx.strokeStyle=o.haloColor||D.tok('slide');ctx.strokeText(r.t,cx,yy)}
+        ctx.fillStyle=o.color||D.tok('ink');ctx.fillText(r.t,cx,yy);cx+=r.w});
+      return wsum},
+    circle(x,y,r,fill,stroke,lw){ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.lineWidth=lw||3;ctx.strokeStyle=stroke;ctx.stroke()}},
+    line(x0,y0,x1,y1,col,lw,dash){ctx.beginPath();ctx.setLineDash(dash||[]);ctx.lineCap='round';ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.lineWidth=lw||3;ctx.strokeStyle=col;ctx.stroke();ctx.setLineDash([])},
+    rrect(x,y,w,h,r,fill,stroke,lw){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.lineWidth=lw||3;ctx.strokeStyle=stroke;ctx.stroke()}},
+    /* an electron: a dot with a soft halo */
+    electron(x,y,r){r=r||13;const e=D.tok('e');ctx.save();ctx.globalAlpha*=.3;g.circle(x,y,r*2.1,e);ctx.restore();g.circle(x,y,r,e,D.mix(e,'#000000',.45),3)},
+    /* a round badge with a sign or short label, 72 px across by default */
+    badge(x,y,txt,col,r){r=r||36;g.circle(x,y,r,col);g.text(txt,x,y+2,Math.max(36,r*1.1),{color:D.tok('on-ion')})},
+    /* fit text: shrink horizontally (not below 85%) to fit maxW at a fixed size; returns false if it cannot fit */
+    fit(s,x,y,px,maxW,o){o=o||{};g.font(px,o.wt,o.mono);const tw=ctx.measureText(s).width;const q=tw>maxW?maxW/tw:1;if(q<(o.min||.85))return false;
+      ctx.save();ctx.translate(x,y);ctx.scale(q,1);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=o.color||D.tok('ink');ctx.fillText(s,0,0);ctx.restore();return true}
+  };
+  return g;
+}
+D.painter=painter;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function lerpP(a,b,t){const o={};for(const n in b){const x=a[n],y=b[n];
+  if(typeof y==='number'&&typeof x==='number')o[n]=x+(y-x)*t;
+  else if(Array.isArray(y)&&Array.isArray(x)&&x.length===y.length)o[n]=y.map((v,i)=>typeof v==='number'?x[i]+(v-x[i])*t:(t<.5?x[i]:v));
+  else o[n]=t<.5&&(n in a)?x:y}return o}
+/* canvasSim: the base for every animation. Each stage is a full parameter set; set() tweens to it (300-900 ms) or jumps.
+   spec = {stages, params:{stage:{...}} | fn(stage), draw(g, p, info), dur: ms | {stage: ms}, live: fn(stage) -> continuous redraw,
+           bounds?: fn(p, info) -> rect (default: measured from a render of the target stage), meta?: fn(p, stage) -> facts for tests} */
+D.canvasSim=function(host,spec){
+  const cv=document.createElement('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label',host.getAttribute('aria-label')||'');host.appendChild(cv);
+  const ctx=cv.getContext('2d'),g=painter(ctx),P=s=>Object.assign({},typeof spec.params==='function'?spec.params(s):spec.params[s]);
+  let w=0,h=0,px=1,stage=spec.stages[0],from=null,cur=P(stage),to=cur,t0=0,dur=0,raf=0,on=false,live=false,ts=performance.now(),prevStage=stage;
+  function size(){w=host.clientWidth;h=host.clientHeight;px=D.px(host);const W2=Math.max(1,Math.round(w*px)),H2=Math.max(1,Math.round(h*px));
+    if(cv.width!==W2||cv.height!==H2){cv.width=W2;cv.height=H2}cv.style.width=w+'px';cv.style.height=h+'px'}
+  function paint(now){if(!w||!h)return;ctx.setTransform(px,0,0,px,0,0);ctx.clearRect(0,0,w,h);g.minFont=Infinity;g.outText=0;g.W=w;
+    spec.draw(g,cur,{w,h,stage,from:prevStage,k:cur._k==null?1:cur._k,t:(now-ts)/1000,clock:now/1000,live:live&&on&&!RM.matches});api.minFont=g.minFont;api.outText=g.outText}
+  function frame(now){raf=0;let busy=false;
+    if(from){const q=Math.min(1,(now-t0)/dur);cur=lerpP(from,to,ease(q));cur._k=q;if(q<1)busy=true;else{from=null;cur=Object.assign({},to)}}
+    paint(now);if(on&&(busy||(live&&!RM.matches)))raf=requestAnimationFrame(frame)}
+  function kick(){if(on&&!raf)raf=requestAnimationFrame(frame)}
+  function fresh(){if(host.clientWidth!==w||host.clientHeight!==h){size();paint(performance.now())}} /* zoom reads the live size */
+  const api={stages:spec.stages,minFont:Infinity,
+    set(s,instant){if(!spec.stages.includes(s)){console.error('Deck: '+host.id+' has no stage "'+s+'"');return}
+      const target=P(s);if(s!==stage){prevStage=stage;ts=performance.now()}stage=s;live=!!(spec.live&&spec.live(s));
+      if(instant||RM.matches||!on){from=null;cur=target;to=target;if(raf){cancelAnimationFrame(raf);raf=0}paint(performance.now());kick()}
+      else{from=Object.assign({},cur);delete from._k;to=target;t0=performance.now();dur=(typeof spec.dur==='object'?spec.dur[s]:spec.dur)||700;kick()}},
+    get(){return stage},
+    /* bounds(): the rect the target stage draws, in host px (live stages: union over several moments) */
+    bounds(){fresh();if(!w||!h)return null;if(spec.bounds)return spec.bounds(to,{w,h,stage});
+      const oc=document.createElement('canvas');oc.width=Math.ceil(w);oc.height=Math.ceil(h);const ox=oc.getContext('2d',{willReadFrequently:true}),og=painter(ox);
+      const L=live&&!RM.matches,times=L?[0,.9,1.8,2.7,3.6,4.5,5.4,6.3]:[0];let x0=1e9,y0=1e9,x1=-1,y1=-1;
+      for(const t of times){ox.setTransform(1,0,0,1,0,0);ox.clearRect(0,0,oc.width,oc.height);spec.draw(og,Object.assign({},to),{w,h,stage,from:stage,k:1,t,clock:t,live:L});
+        const d=ox.getImageData(0,0,oc.width,oc.height).data,W2=oc.width;
+        for(let y=0;y<oc.height;y++){const row=y*W2*4;for(let x=0;x<W2;x++){if(d[row+x*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}}}
+      if(x1<0)return null;const pad=14;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w,x1+pad);y1=Math.min(h,y1+pad);
+      return {x:x0,y:y0,w:x1-x0,h:y1-y0}},
+    meta(){return spec.meta?spec.meta(Object.assign({},to),stage,{w,h}):{}},
+    units(){fresh();return spec.units&&w&&h?spec.units(Object.assign({},to),{w,h,stage})||[]:[]},
+    resize(){size();paint(performance.now())},
+    redraw(){paint(performance.now())},
+    active(v){on=v;if(v){size();paint(performance.now());kick()}else{if(raf){cancelAnimationFrame(raf);raf=0}if(from){from=null;cur=Object.assign({},to)}}}
+  };
+  return api;
+};
+
+/* ---------- small depth-sorted 3D sphere renderer (no libraries) ----------
+   scene = {atoms:[{p:[x,y,z], r, color, label, labelPx, alpha, s (scale 0..1), ring}],
+            bonds:[{a, b, w, alpha}]   sticks of a ball-and-stick model, depth-sorted with the spheres,
+            lines:[{a, b, w, alpha}]}  guide lines drawn behind every sphere (lattice edges)
+   view  = {cx, cy, scale (px per unit), yaw, pitch, dist (camera distance, units), fog 0..1, minLabel (px, default 36), lineColor}
+   Perspective projection, painter's algorithm (far to near), shaded spheres, labels never below 36 px.
+   Returns the projected atoms [{x, y, r, z}] so a sim can draw overlays. */
+D.spheres=function(g,scene,v){
+  const ctx=g.ctx,cy=Math.cos(v.yaw||0),sy=Math.sin(v.yaw||0),cp=Math.cos(v.pitch||0),sp=Math.sin(v.pitch||0),dist=v.dist||8,sc=v.scale||100,bg=D.tok('slide');
+  const P=scene.atoms.map(a=>{const x=a.p[0],y=a.p[1],z=a.p[2];const x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cp-z1*sp,z2=y*sp+z1*cp,f=dist/Math.max(.5,dist-z2);
+    return {a,x:v.cx+x1*sc*f,y:v.cy-y2*sc*f,r:(a.r||.3)*sc*f*(a.s==null?1:a.s),z:z2,f}});
+  const vis=p=>p.r>.5&&(p.a.alpha==null||p.a.alpha>.01),al=p=>p.a.alpha==null?1:p.a.alpha;
+  let zmin=Infinity,zmax=-Infinity;P.forEach(p=>{zmin=Math.min(zmin,p.z);zmax=Math.max(zmax,p.z)});
+  const fog=v.fog==null?.22:v.fog,depth=z=>zmax>zmin?(zmax-z)/(zmax-zmin):0;
+  ctx.lineCap='round';
+  (scene.lines||[]).forEach(l=>{const A=P[l.a],B=P[l.b];if(!vis(A)||!vis(B))return;
+    ctx.globalAlpha=Math.min(al(A),al(B))*(l.alpha==null?1:l.alpha);ctx.lineWidth=Math.max(2,(l.w||.04)*sc*(A.f+B.f)/2);
+    ctx.strokeStyle=v.lineColor||D.tok('muted');ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke()});
+  ctx.globalAlpha=1;
+  const items=P.filter(vis).map(p=>({z:p.z,p}));
+  (scene.bonds||[]).forEach(b=>{const A=P[b.a],B=P[b.b];if(vis(A)&&vis(B))items.push({z:(A.z+B.z)/2-1e-6,b,A,B})});
+  items.sort((u,w)=>u.z-w.z);
+  items.forEach(it=>{
+    if(it.b){const A=it.A,B=it.B,lw=(it.b.w||.13)*sc*(A.f+B.f)/2,dx=B.x-A.x,dy=B.y-A.y,l2=Math.hypot(dx,dy)||1;
+      const d3=Math.hypot(A.a.p[0]-B.a.p[0],A.a.p[1]-B.a.p[1],A.a.p[2]-B.a.p[2])*sc*(A.f+B.f)/2||1,sn=Math.min(1,l2/d3)*.9,ux=dx/l2,uy=dy/l2;
+      /* the stick starts where it leaves each sphere's surface, so it never runs over a label it should not */
+      const ax=A.x+ux*A.r*sn,ay=A.y+uy*A.r*sn,bx=B.x-ux*B.r*sn,by=B.y-uy*B.r*sn,mx=(ax+bx)/2,my=(ay+by)/2;
+      ctx.globalAlpha=Math.min(al(A),al(B))*(it.b.alpha==null?1:it.b.alpha);
+      [[A,ax,ay],[B,bx,by]].forEach(([E,ex,ey])=>{const c=D.mix(E.a.color,bg,depth(E.z)*fog);
+        ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(mx,my);ctx.lineWidth=lw+4;ctx.strokeStyle=D.mix(c,'#000000',.5);ctx.stroke();
+        ctx.lineWidth=lw;ctx.strokeStyle=D.mix(c,'#ffffff',.15);ctx.stroke()});
+      ctx.globalAlpha=1;return}
+    const p=it.p,a=p.a,col=D.mix(a.color,bg,depth(p.z)*fog);
+    ctx.globalAlpha=al(p);
+    const gr=ctx.createRadialGradient(p.x-p.r*.38,p.y-p.r*.42,p.r*.06,p.x,p.y,p.r);
+    gr.addColorStop(0,D.mix(col,'#ffffff',.62));gr.addColorStop(.5,col);gr.addColorStop(1,D.mix(col,'#000000',.36));
+    g.circle(p.x,p.y,p.r,gr,D.mix(col,'#000000',.5),v.stroke||3);
+    if(a.ring)g.circle(p.x,p.y,p.r+9,null,a.ringColor||D.tok('warm'),7);
+    if(a.label&&p.r>10){const lp=Math.max(v.minLabel||36,Math.min(a.labelPx||p.r*.85,72));
+      g.chem(a.label,p.x,p.y+lp*.03,lp,{color:D.lum(col)>.3?'#10201c':'#ffffff'})}
+    ctx.globalAlpha=1;
+  });
+  return P;
+};
+
+/* ---------- layout: fit the canvas, or fall back to a scrolling page under 760 px ---------- */
+function fit(){
+  const fl=innerWidth<760;
+  if(fl!==flow){flow=fl;document.documentElement.classList.toggle('flow',fl);if(fl){unzoom();stopTimer();flowRender()}else{D.slides.forEach(S=>{S.el.style.zoom='';if(S.i!==D.cur.s){S.el.classList.remove('current');S.sims.forEach(x=>x.active(false))}});const c=D.cur;D.cur={s:-1,f:0};go(c.s,c.f)}}
+  if(flow)D.slides.forEach(S=>{S.el.style.zoom=String(innerWidth/W)});
+  else{k=Math.min(innerWidth/W,innerHeight/H);$('#stage').style.setProperty('--k',k)}
+  Object.values(D.sims).forEach(x=>x.resize());
+}
+/* a window or full-screen change (or a move to a screen of another density) while a slide shows: the stage scale, every
+   animation's size and canvas resolution are refreshed (fit), the cycle's units are measured again and the zoom, if any,
+   is laid out afresh on them */
+function refit(){
+  fit();
+  if(!zoom||flow||D.cur.s<0)return;
+  const u=zoom.u,m=zoom.manual;clearZoom();
+  const U=zoomUnits(),j=U.findIndex(x=>sameUnit(x,u));
+  if(j>=0){cyc={U,i:j};zoomTo(U[j],m)}else{cyc=null;zoomTo(u,m)} /* a zoom outside the cycle (a frame's own zoom, the Z key) */
+}
+function watchDpr(){const q=matchMedia('(resolution: '+(devicePixelRatio||1)+'dppx)');const h=()=>{q.removeEventListener('change',h);refit();watchDpr()};if(q.addEventListener)q.addEventListener('change',h)}
+function flowRender(){D.slides.forEach(S=>{const f=S.frames.length-1,st=compute(S,f);S.el.classList.add('current');apply(S,st,S.frames[f],false);fitLayout(S);
+  S.sims.forEach(x=>{x.active(true);x.set(st.stg[x.id]!==undefined?st.stg[x.id]:x.stages[0],true)})})}
+
+/* ---------- run-sheet for print ---------- */
+function runsheet(){
+  const tot={};D.slides.forEach(S=>{tot[S.period]=(tot[S.period]||0)+S.frames.reduce((a,fr)=>a+(fr.t||0),0)});
+  let h='<h1>'+esc(document.title)+' · run-sheet</h1>',per=null;
+  D.slides.forEach(S=>{let mins=0;S.frames.forEach(fr=>{mins+=fr.t||0});
+    if(S.period&&S.period!==per){per=S.period;h+='<h1 class="per">Period '+esc(per)+' · '+mfmt(tot[per])+' min</h1>'}
+    h+='<section><h2>'+(S.i+1)+'. '+esc(S.title)+' <small>'+esc([S.sec,S.ref].filter(Boolean).join(' · '))+' · '+mfmt(mins)+' min</small></h2><ol start="0">';
+    S.frames.forEach((fr,i)=>{h+='<li><b>'+esc(i?frameLabel(S,fr):(fr.label||'enter'))+'</b>'+(fr.t?' ('+mfmt(fr.t)+' min)':'')+(fr.note?': '+fr.note:'')+'</li>'});
+    h+='</ol>'+(S.notes?'<div class="sn">'+S.notes.innerHTML+'</div>':'')+'</section>'});
+  $('#runsheet').innerHTML=h;
+}
+
+/* ---------- test hooks ---------- */
+/* live: the zoomed element's box on screen now (getBoundingClientRect, so any transition, stale scale or offset shows), with the
+   unit's rect inside it; for a re-flow, the clone's box. In slide px, with the slide's live size. */
+function zoomLive(){const S=D.slides[D.cur.s],sr=S.el.getBoundingClientRect(),q=liveK();
+  if(zoom.reflow){const n=zoom.node.getBoundingClientRect();return {x:(n.left-sr.left)/q,y:(n.top-sr.top)/q,w:n.width/q,h:n.height/q,sw:sr.width/q,sh:sr.height/q}}
+  const e=zoom.el.getBoundingClientRect(),s=e.width/zoom.ew,b=zoom.b;
+  return {x:(e.left-sr.left+b.x*s)/q,y:(e.top-sr.top+b.y*s)/q,w:b.w*s/q,h:b.h*s/q,sw:sr.width/q,sh:sr.height/q}}
+D.state=()=>{const S=D.slides[D.cur.s],sims={};S.sims.forEach(x=>{sims[x.id]=x.get()});
+  return {s:D.cur.s,f:D.cur.f,ns:D.slides.length,nf:S.frames.length,id:S.id,sims,zoom:zoom?(zoom.el.id||zoom.el.className):null,zoomScale:zoom?zoom.z:0,zoomKind:zoom?zoom.u.kind||'':null,zoomMode:zoom?(zoom.reflow?'reflow':'transform'):null,zoomIndex:zoom&&cyc?cyc.i:-1,zoomCount:zoom&&cyc?cyc.U.length:0,zoomRect:zoom?{x:zoom.rect.x,y:zoom.rect.y,w:zoom.rect.w,h:zoom.rect.h,sw:zoom.sw,sh:zoom.sh}:null,zoomLive:zoom?zoomLive():null,
+    blank:blankOn,notes:!$('#notes').hidden,overview:!$('#overview').hidden,timer:timer?{sec:timer.sec,text:$('.d',timer.el).textContent,end:timer.el.classList.contains('end')}:null,
+    cue:$('#cue').textContent,theme:document.documentElement.dataset.theme||'light',flow}};
+
+D.start=function(){
+  $$('.sim[data-sim]').forEach(h=>{const f=D.types[h.dataset.sim];if(!f){console.error('Deck: unknown animation "'+h.dataset.sim+'"');return}
+    const x=f(h,D);x.id=h.id;x.host=h;D.sims[h.id]=x});
+  D.slides=$$('#stage>.slide').map(build);
+  D.slides.forEach(S=>{if(S.frames.some(fr=>fr.timer)&&!$('.timer',S.el))console.error('Deck: slide '+S.id+' has a timed frame but no .timer slot')});
+  D.slides.forEach(S=>S.frames.forEach((fr,i)=>fr.stage.forEach(st=>{const x=D.sims[st.sim];
+    if(!x)console.error('Deck: slide '+S.id+' frame '+i+' names unknown animation "'+st.sim+'"');
+    else if(!x.stages.includes(st.s))console.error('Deck: slide '+S.id+' frame '+i+': '+st.sim+' has no stage "'+st.s+'"')})));
+  runsheet();
+  addEventListener('keydown',onKey,true);
+  addEventListener('resize',refit);document.addEventListener('fullscreenchange',refit);watchDpr();
+  document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('button,a,input,select,[tabindex]');if(c)setTimeout(()=>c.blur(),0);
+    if(blankOn)blank(false);const ob=e.target.closest&&e.target.closest('#overview button');if(ob){overview(false);go(+ob.dataset.i,0);return}
+    const op=e.target.closest&&e.target.closest('.slide .opt');if(op&&!flow)grade(op);
+    if(e.target.closest&&e.target.closest('#count,#sec')&&!flow)overview(true)},true);
+  document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')e.target.blur()},true);
+  const m=/^#(\d+)(?:\.(\d+))?$/.exec(location.hash);
+  k=Math.min(innerWidth/W,innerHeight/H);$('#stage').style.setProperty('--k',k);
+  go(m?m[1]-1:0,m&&m[2]?+m[2]:0);
+  fit();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!flow&&D.cur.s>=0&&!zoom)fitLayout(D.slides[D.cur.s]);Object.values(D.sims).forEach(x=>x.resize())});
+  if(RM.addEventListener)RM.addEventListener('change',()=>{if(!flow){const c=D.cur;D.cur={s:c.s,f:-9};go(c.s,c.f)}});
+};
+})();
+</script>
+<!-- part: 02-runtime end -->
+<!-- part: 02b-shared start -->
+<script>
+/* ===== Shared chemistry data and drawing helpers for the Unit 4 decks (written once, copied into each deck). ===== */
+(function(){
+const D=window.Deck;
+const EN={H:2.20,Li:0.98,Na:0.93,K:0.82,Mg:1.31,Ca:1.00,Al:1.61,Fe:1.83,Cu:1.90,C:2.55,N:3.04,O:3.44,F:3.98,S:2.58,Cl:3.16,Br:2.96,I:2.66};
+const METALS=new Set('Li Be Na Mg Al K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv'.split(' '));
+const NONMETALS=new Set('H He C N O F Ne P S Cl Ar Se Br Kr I Xe Rn'.split(' '));
+const METALLOIDS=new Set('B Si Ge As Sb Te At'.split(' '));
+const kind=s=>METALS.has(s)?'metal':NONMETALS.has(s)?'nonmetal':METALLOIDS.has(s)?'metalloid':'unknown';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,f2=v=>v.toFixed(2);
+const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const dEN=(a,b)=>Math.abs(EN[a]-EN[b]);
+const subtr=(a,b)=>{const hi=Math.max(EN[a],EN[b]),lo=Math.min(EN[a],EN[b]);return f2(hi)+' − '+f2(lo)+' = '+f2(hi-lo)};
+const bondName=(a,b)=>a+'–'+b;
+const rgba=(c,a)=>{const m=String(c).match(/[\d.]+/g);if(String(c)[0]==='#'){const n=parseInt(c.slice(1,7),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}return 'rgba('+m[0]+','+m[1]+','+m[2]+','+a+')'};
+
+const PT=['H,,,,,,,,,,,,,,,,,He','Li,Be,,,,,,,,,,,B,C,N,O,F,Ne','Na,Mg,,,,,,,,,,,Al,Si,P,S,Cl,Ar','K,Ca,Sc,Ti,V,Cr,Mn,Fe,Co,Ni,Cu,Zn,Ga,Ge,As,Se,Br,Kr',
+  'Rb,Sr,Y,Zr,Nb,Mo,Tc,Ru,Rh,Pd,Ag,Cd,In,Sn,Sb,Te,I,Xe','Cs,Ba,*,Hf,Ta,W,Re,Os,Ir,Pt,Au,Hg,Tl,Pb,Bi,Po,At,Rn','Fr,Ra,*,Rf,Db,Sg,Bh,Hs,Mt,Ds,Rg,Cn,Nh,Fl,Mc,Lv,Ts,Og'];
+const PTF=['La,Ce,Pr,Nd,Pm,Sm,Eu,Gd,Tb,Dy,Ho,Er,Tm,Yb,Lu','Ac,Th,Pa,U,Np,Pu,Am,Cm,Bk,Cf,Es,Fm,Md,No,Lr'];
+const CELLS=[];PT.forEach((r,y)=>r.split(',').forEach((s,x)=>{if(s)CELLS.push({s,x,y})}));PTF.forEach((r,y)=>r.split(',').forEach((s,x)=>CELLS.push({s,x:x+2,y:y+7.6,f:1})));
+const STAIR=[[12,1],[12,2],[13,2],[13,3],[14,3],[14,4],[15,4],[15,5],[16,5],[16,6],[17,6],[17,7]];
+D.EN=EN;
+/* Ions used in Lesson 4.2. f: formula in chem markup (_ subscript, ^ superscript); q: charge; root: stem for -ide names. */
+const IONS={
+  Li:{f:'Li',q:1,name:'lithium'},Na:{f:'Na',q:1,name:'sodium'},K:{f:'K',q:1,name:'potassium'},Ag:{f:'Ag',q:1,name:'silver'},
+  Mg:{f:'Mg',q:2,name:'magnesium'},Ca:{f:'Ca',q:2,name:'calcium'},Ba:{f:'Ba',q:2,name:'barium'},Zn:{f:'Zn',q:2,name:'zinc'},
+  Al:{f:'Al',q:3,name:'aluminum'},Fe2:{f:'Fe',q:2,name:'iron(II)',el:'iron',num:'(II)'},Fe3:{f:'Fe',q:3,name:'iron(III)',el:'iron',num:'(III)'},
+  Cu1:{f:'Cu',q:1,name:'copper(I)',el:'copper',num:'(I)'},Cu2:{f:'Cu',q:2,name:'copper(II)',el:'copper',num:'(II)'},
+  F:{f:'F',q:-1,name:'fluoride',root:'fluor'},Cl:{f:'Cl',q:-1,name:'chloride',root:'chlor'},Br:{f:'Br',q:-1,name:'bromide',root:'brom'},I:{f:'I',q:-1,name:'iodide',root:'iod'},
+  O:{f:'O',q:-2,name:'oxide',root:'ox'},S:{f:'S',q:-2,name:'sulfide',root:'sulf'},N:{f:'N',q:-3,name:'nitride',root:'nitr'},
+  NH4:{f:'NH_4',q:1,name:'ammonium',poly:1},OH:{f:'OH',q:-1,name:'hydroxide',poly:1},NO3:{f:'NO_3',q:-1,name:'nitrate',poly:1},
+  CO3:{f:'CO_3',q:-2,name:'carbonate',poly:1},SO4:{f:'SO_4',q:-2,name:'sulfate',poly:1},PO4:{f:'PO_4',q:-3,name:'phosphate',poly:1}};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const chg=q=>{const n=Math.abs(q),s=q>0?'+':'−';return n===1?'^'+s:'^{'+n+s+'}'};
+const ionF=k=>IONS[k].f+chg(IONS[k].q);
+const part=(I,n)=>n===1?I.f:(I.poly?'('+I.f+')_'+n:I.f+'_{'+n+'}');
+/* compound(cation, anion): lowest whole-number ratio, formula (chem markup), name, and the crisscross counts before reducing */
+function compound(c,a){const C=IONS[c],A=IONS[a],qc=C.q,qa=-A.q,g=gcd(qc,qa);
+  return {c,a,qc,qa,nc:qa/g,na:qc/g,ncX:qa,naX:qc,formula:part(C,qa/g)+part(A,qc/g),formulaX:part(C,qa)+part(A,qc),name:C.name+' '+A.name}}
+const SUB='₀₁₂₃₄₅₆₇₈₉',SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','−':'⁻'};
+/* plain Unicode text of chem markup, for tests and aria labels: Al_2(SO_4)_3 -> Al₂(SO₄)₃ */
+const uni=s=>s.replace(/_(\{[^}]*\}|.)/g,(m,x)=>x.replace(/[{}]/g,'').replace(/\d/g,d=>SUB[d])).replace(/\^(\{[^}]*\}|.)/g,(m,x)=>x.replace(/[{}]/g,'').split('').map(c=>SUP[c]||c).join(''));
+/* the six polyatomic ions of Lesson 4.2 and the memory sentence "Nick the Camel ate Supper in Phoenix" */
+const POLY=[{k:'NH4'},{k:'OH'},{k:'NO3',word:'Nick'},{k:'CO3',word:'Camel'},{k:'SO4',word:'Supper'},{k:'PO4',word:'Phoenix'}];
+const MNEMONIC='Nick the Camel ate Supper in Phoenix';
+/* CPK atom colors (fixed in both themes) */
+const CPK={H:'#f4f4f4',C:'#50565c',N:'#3a5bf0',O:'#e3332a',S:'#f2c400',P:'#ff8a00'};
+/* periodic-table cell layout shared by ptMap and ionTable */
+function ptLayout(w,h,o){o=o||{};const rows=(o.top||0)+7+(o.fblock===false?0:2.6),side=o.side||0,res=o.reserve||0;
+  const c=Math.min((w-16-side)/18,(h-12-res)/rows),X0=(w-side-18*c)/2,Y0=(h-res-rows*c)/2+(o.top||0)*c;return {c,X0,Y0,at:(x,y)=>[X0+x*c,Y0+y*c]}}
+D.chem={EN,METALS,NONMETALS,METALLOIDS,kind,dEN,subtr,bondName,CELLS,STAIR,IONS,gcd,chg,ionF,compound,uni,POLY,MNEMONIC,CPK,ptLayout};
+D.util={clamp,lerp,f2,hash,rgba};
+})();
+</script>
+<!-- part: 02b-shared end -->
+<!-- part: 03-sims start -->
+<script>
+/* ===== Animations for Lesson 4.1 (plan section 4.1). Each is a Deck.sim with named stages; every stage is a full state. =====
+   Shared data: Pauling electronegativity values as in Lesson 3.3. */
+(function(){
+const D=window.Deck;
+const {EN,METALS,NONMETALS,METALLOIDS,kind,dEN,subtr,bondName,CELLS,STAIR}=D.chem,{clamp,lerp,f2,hash,rgba}=D.util;
+
+/* ---------- 1. tugOfWar (hook): two teams of four, a rope, the knot is the shared pair ----------
+   stages: teams, even, uneven, blowout, labels.  data-pairs="Cl-Cl,H-Cl,Na-Cl" (even, uneven, blowout) */
+function figure(g,x,G,dir,th,arms,col,Ry,u){
+  const ctx=g.ctx,lw=9*u+1,hr=30*u+2,hipY=G-95*u,body=105*u,slide=D.tok('slide');
+  const sx=x-dir*Math.sin(th)*body,sy=hipY-Math.cos(th)*body,hx=sx-dir*Math.sin(th)*(hr+6),hy=sy-Math.cos(th)*(hr+6);
+  const hxR=lerp(sx+dir*18*u,sx+dir*58*u,arms),hyR=lerp(sy+82*u,Ry,arms);
+  [[x,hipY,x+dir*40*u,G],[x,hipY,x-dir*34*u,G],[x,hipY,sx,sy],[sx,sy,hxR,hyR],[sx,sy,hxR+dir*14*u,hyR+4*u]].forEach(l=>g.line(l[0],l[1],l[2],l[3],col,lw));
+  g.circle(hx,hy,hr,D.mix(col,slide,.6),col,lw*.7);
+}
+D.sim('tugOfWar',function(host){
+  const pr=(host.dataset.pairs||'Cl-Cl,H-Cl,Na-Cl').split(',').map(x=>x.split('-'));
+  const team=([a,b])=>({a,b,ea:EN[a],eb:EN[b],sg:Math.sign(EN[b]-EN[a])||0,d:dEN(a,b),val:1,mL:METALS.has(a)?1:0,nL:METALS.has(a)?0:1,mR:METALS.has(b)?1:0,nR:METALS.has(b)?0:1});
+  const base={knot:0,rope:1,val:0,ion:0,gap:1,lab:0,thL:.3,thR:.3,arms:1,mL:0,nL:0,mR:0,nR:0,a:'',b:'',ea:0,eb:0,sg:1,d:0};
+  const E=team(pr[0]),U=team(pr[1]),B=team(pr[2]);
+  const blow={...base,...B,knot:B.sg,rope:0,ion:1,gap:.42,thL:-.05,thR:.06,arms:0};
+  const params={teams:{...base},even:{...base,...E},
+    uneven:{...base,...U,knot:U.sg*Math.min(U.d,1.8)/1.8*.8,thL:U.sg>0?.12:.44,thR:U.sg>0?.44:.12},
+    blowout:blow,labels:{...blow,lab:1}};
+  function scene(g,p,w,h,u){
+    const ctx=g.ctx,G=h*.9,Ry=G-150*u,sp=104*u,nT=w<1100?2:4,gapPx=Math.max(w*.27,190)*p.gap,mid=w/2+p.knot*w*.05*(1-p.ion),sg=p.sg||1,ink=g.c('ink');
+    g.line(w*.05,G,w*.95,G,g.c('line'),4);
+    g.line(w/2,G-232*u,w/2,G+8,g.c('muted'),4,[10,9]);
+    const col=(n,m,ionCol)=>D.mix(D.mix(D.mix(ink,g.c('nonmetal'),n),g.c('metal'),m),ionCol,p.ion);
+    const weakL=sg>0,cL=col(p.nL,p.mL,weakL?g.c('cat'):g.c('an')),cR=col(p.nR,p.mR,weakL?g.c('an'):g.c('cat'));
+    const fl=mid-gapPx/2,fr=mid+gapPx/2;
+    if(p.rope>.01){ctx.save();ctx.globalAlpha*=p.rope;g.line(fl-(nT-1)*sp-62*u,Ry,fr+(nT-1)*sp+62*u,Ry,g.c('rope'),13*u+1);ctx.restore()}
+    for(let i=nT-1;i>=0;i--){figure(g,fl-i*sp,G,1,p.thL,p.arms,cL,Ry,u);figure(g,fr+i*sp,G,-1,p.thR,p.arms,cR,Ry,u)}
+    const kx=mid+p.knot*(gapPx/2-(12+44*p.ion)*u);g.electron(kx,Ry-19*u,15);g.electron(kx,Ry+19*u,15);
+    if(p.val>.01){ctx.save();ctx.globalAlpha*=p.val;const ly=G-322*u;
+      g.text('Pull on electrons (electronegativity)',w/2,Math.max(24,ly-62),36,{wt:700,color:g.c('muted')});
+      [[fl-(nT-1)/2*sp,p.a,p.ea,-1],[fr+(nT-1)/2*sp,p.b,p.eb,1]].forEach(([x,sym,v,side])=>{
+        const ws=g.chem(sym,x-10,ly,64,{align:'right'});g.text(f2(v),x+10,ly+2,44,{mono:true,wt:600,align:'left',color:g.c('muted')});const wv=ctx.measureText(f2(v)).width;
+        if(p.ion>.01){ctx.save();ctx.globalAlpha*=p.ion;const weak=(side<0)===weakL;g.badge(side<0?x-10-ws-56:x+10+wv+56,ly,weak?'+':'−',weak?g.c('cat'):g.c('an'));ctx.restore()}});
+      ctx.restore()}
+  }
+  function minis(g,w,h,u){
+    const ctx=g.ctx,m=24,pw=(w-2*m-2*24)/3,top=h*.03,ph=h*.94,ink=g.c('ink');
+    ['nonpolar covalent','polar covalent','ionic'].forEach((cap,i)=>{
+      const px=m+i*(pw+24),cx=px+pw/2,G=top+ph-96,Ry=G-150,gap=i<2?200:150,fl=cx-gap/2,fr=cx+gap/2,kn=[0,.45,1][i];
+      g.rrect(px,top,pw,ph,22,g.c('card'),g.c('line'),3);
+      const cL=i<2?g.c('nonmetal'):g.c('cat'),cR=i<2?g.c('nonmetal'):g.c('an');
+      if(i<2)g.line(fl-40,Ry,fr+40,Ry,g.c('rope'),12);
+      figure(g,fl-20,G,1,i===2?-.05:(i===1?.14:.3),i<2?1:0,cL,Ry,1);figure(g,fr+20,G,-1,i===2?.06:(i===1?.44:.3),i<2?1:0,cR,Ry,1);
+      const kx=cx+kn*(gap/2-(i===2?44:12));g.electron(kx,Ry-19,15);g.electron(kx,Ry+19,15);
+      if(i===2){g.badge(fl-20,Ry-150,'+',g.c('cat'));g.badge(fr+20,Ry-150,'−',g.c('an'))}
+      g.text(cap,cx,top+ph-44,40,{color:ink});
+    });
+  }
+  return D.canvasSim(host,{stages:['teams','even','uneven','blowout','labels'],params,dur:{teams:500,even:700,uneven:900,blowout:900,labels:800},
+    draw(g,p,I){const u=Math.min(1.25,I.h/440,I.w<1100?1:I.w/1160),ctx=g.ctx;
+      if(p.lab<.99){ctx.save();ctx.globalAlpha=1-p.lab;scene(g,p,I.w,I.h,u);ctx.restore()}
+      if(p.lab>.01){ctx.save();ctx.globalAlpha=p.lab;minis(g,I.w,I.h,u);ctx.restore()}},
+    units:(p,I)=>{if(p.lab<.5)return [];const m=24,pw=(I.w-2*m-48)/3,top=I.h*.03,ph=I.h*.94;return ['nonpolar covalent','polar covalent','ionic'].map((t,i)=>({x:m+i*(pw+24),y:top,w:pw,h:ph,label:t}))},
+    meta:(p,s)=>({stage:s,a:p.a,b:p.b,ea:p.ea,eb:p.eb,knot:+p.knot.toFixed(3),winner:p.a?(p.sg>0?p.b:p.a):null,ion:p.ion,minis:p.lab,valueLabel:p.val>.5?'Pull on electrons (electronegativity)':null})});
+});
+
+/* ---------- 2. ionHop: Na and Cl atoms (outer-shell dots), the hop, the ions, attraction, the 3D crystal ----------
+   stages: atoms, hop, ions, attract, grow, turn.  Radii: Na 186 pm (atom), Cl 99 pm (atom), Na+ 102 pm, Cl- 181 pm (Shannon). */
+const R_NA=186,R_CL=99,R_NAP=102,R_CLM=181;
+D.sim('ionHop',function(host){
+  const atoms=[];
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const d=Math.abs(x)+Math.abs(y)+Math.abs(z);
+    atoms.push({p:[x,y,z],cat:((x+y+z)%2+2)%2===0,d,nb:d===1,center:d===0,pair:d===0||(x===1&&y===0&&z===0)})}
+  const rest=atoms.filter(a=>!a.pair).sort((a,b)=>a.d-b.d||a.p[1]-b.p[1]||a.p[0]-b.p[0]);rest.forEach((a,i)=>{a.u=i/rest.length*.8});
+  const lines=[];atoms.forEach((a,i)=>atoms.forEach((b,j)=>{if(j>i&&Math.abs(a.p[0]-b.p[0])+Math.abs(a.p[1]-b.p[1])+Math.abs(a.p[2]-b.p[2])===1)lines.push({a:i,b:j,w:.045})}));
+  const S=o=>Object.assign({hop:0,ion:0,near:0,flat:1,grow:0,hi:0},o);
+  const params={atoms:S({}),hop:S({hop:1}),ions:S({hop:1,ion:1}),attract:S({hop:1,ion:1,near:1}),grow:S({hop:1,ion:1,near:1,flat:0,grow:1}),turn:S({hop:1,ion:1,near:1,flat:0,grow:1,hi:1})};
+  const geo=(w,h,p)=>{const R=Math.min(w*.2,h*.25),cx=w/2,cy=h*.46,rNa=R*lerp(1,R_NAP/R_NA,p.ion),rCl=R*lerp(R_CL/R_NA,R_CLM/R_NA,p.ion),dT=R*(R_NAP+R_CLM)/R_NA,dS=lerp(w*.46,dT,p.near);
+    return {R,cx,cy,rNa,rCl,dT,nx:cx-dS/2,clx:cx+dS/2}};
+  function flat(g,p,w,h){
+    const ctx=g.ctx,q=geo(w,h,p),slide=g.c('slide'),cNa=D.mix(g.c('metal'),g.c('cat'),p.ion),cCl=D.mix(g.c('nonmetal'),g.c('an'),p.ion);
+    g.circle(q.nx,q.cy,q.rNa,D.mix(cNa,slide,.8),cNa,6);g.circle(q.clx,q.cy,q.rCl,D.mix(cCl,slide,.8),cCl,6);
+    g.chem(p.ion<.5?'Na':'Na^+',q.nx,q.cy,68);g.chem(p.ion<.5?'Cl':'Cl^−',q.clx,q.cy,68);
+    /* chlorine's seven outer electrons: pairs top, right, bottom; one on the side that faces sodium */
+    const at=(a,off)=>{const r=q.rCl,c=Math.cos(a),s=Math.sin(a);return [q.clx+c*r-s*off,q.cy+s*r+c*off]};
+    [-Math.PI/2,0,Math.PI/2].forEach(a=>{g.electron(...at(a,-15),12);g.electron(...at(a,15),12)});
+    g.electron(q.clx-q.rCl,q.cy-15,12);
+    /* sodium's one outer electron hops to the open place on chlorine */
+    const t=p.hop,ex=lerp(q.nx+q.rNa,q.clx-q.rCl,t),ey=lerp(q.cy,q.cy+15,t)-Math.sin(Math.PI*t)*h*.2;g.electron(ex,ey,12);
+    if(p.ion>.01){ctx.save();ctx.globalAlpha*=p.ion;const k=Math.SQRT1_2;
+      g.badge(q.nx-q.rNa*k-30,q.cy-q.rNa*k-30,'+',g.c('cat'),34);g.badge(q.clx+q.rCl*k+30,q.cy-q.rCl*k-30,'−',g.c('an'),34);ctx.restore()}
+    const ty=q.cy+Math.max(q.rNa,q.rCl)+56;
+    g.text(p.hop<.5?'11 p · 11 e':'11 p · 10 e',q.nx-p.near*110,ty,40,{mono:true,wt:600});
+    g.text(p.hop<.5?'17 p · 17 e':'17 p · 18 e',q.clx+p.near*110,ty,40,{mono:true,wt:600});
+  }
+  function lattice(g,p,w,h,I){
+    const q=geo(w,h,{ion:1,near:1}),gr=p.grow,small=Math.min(w,h)/3.3,sc=lerp(q.dT,small,gr);
+    const yaw=-.62*gr+(I.live?I.t*.32:0),pitch=.42*gr,ox=-.5*(1-gr),rc=lerp(R_NAP/(R_NAP+R_CLM),.17,gr),ra=lerp(R_CLM/(R_NAP+R_CLM),.3,gr);
+    const cat=g.c('cat'),an=g.c('an');
+    const scene=atoms.map(a=>{const s=a.pair?1:clamp((gr-a.u)/.2,0,1),key=a.center||a.nb;
+      return {p:[a.p[0]+ox,a.p[1],a.p[2]],r:a.cat?rc:ra,s:s*(key?1:1-.3*p.hi),color:a.cat?cat:an,alpha:key?1:1-.86*p.hi,ring:a.center&&p.hi>.5,
+        label:gr<.5?(a.cat?'Na^+':'Cl^−'):(a.cat?'+':'−'),labelPx:gr<.5?52:54}});
+    D.spheres(g,{atoms:scene,lines:lines.map(l=>({...l,alpha:.7*clamp(gr*1.5-.5,0,1)}))},{cx:w/2,cy:lerp(q.cy,h/2,gr),scale:sc,yaw,pitch,dist:7});
+  }
+  return D.canvasSim(host,{stages:['atoms','hop','ions','attract','grow','turn'],params,dur:{atoms:600,hop:900,ions:800,attract:800,grow:900,turn:800},live:s=>s==='turn',
+    draw(g,p,I){const ctx=g.ctx,fa=clamp((p.flat-.5)*2,0,1),ta=clamp((1-p.flat)*2,0,1);
+      if(fa>.01){ctx.save();ctx.globalAlpha=fa;flat(g,p,I.w,I.h);ctx.restore()}
+      if(ta>.01){ctx.save();ctx.globalAlpha=ta;lattice(g,p,I.w,I.h,I);ctx.restore()}},
+    meta:(p,s,I)=>{const q0=geo(I.w,I.h,{ion:0,near:0}),q1=geo(I.w,I.h,{ion:1,near:0}),nb=atoms.filter(a=>a.nb);
+      return {stage:s,naAtom:q0.rNa,naIon:q1.rNa,clAtom:q0.rCl,clIon:q1.rCl,counts:p.hop<.5?['11 p · 11 e','17 p · 17 e']:['11 p · 10 e','17 p · 18 e'],
+        neighbors:nb.length,neighborsAreAnions:nb.every(a=>!a.cat),centerIsCation:atoms.find(a=>a.center).cat,latticeIons:p.flat<.5?atoms.length:0}}});
+});
+
+/* ---------- 3. sharedPair: two atoms as soft clouds, the pair as two dots; the pair leans with the difference ----------
+   stages: H2, Cl2, HCl, HO, HF. */
+D.sim('sharedPair',function(host){
+  const LIST=(host.dataset.bonds||'H-H,Cl-Cl,H-Cl,H-O,H-F').split(','),NAME={'H-H':'H2','Cl-Cl':'Cl2','H-Cl':'HCl','H-O':'HO','H-F':'HF'};
+  const RF={H:.62,Cl:1,O:.82,F:.76,N:.85,C:.88,S:1,Br:1.08,I:1.2};
+  const stages=LIST.map(b=>NAME[b]||b.replace('-','')),params={};
+  LIST.forEach((b,i)=>{const [x,y]=b.split('-'),d=dEN(x,y),sg=Math.sign(EN[y]-EN[x])||0;
+    params[stages[i]]={a:x,b:y,ea:EN[x],eb:EN[y],ra:RF[x]||1,rb:RF[y]||1,off:sg*Math.min(1,d/1.78)*.55,dq:clamp((d-.4)/.4,0,1),sg,d}});
+  return D.canvasSim(host,{stages,params,dur:800,
+    draw(g,p,I){
+      const ctx=g.ctx,w=I.w,h=I.h,R=Math.min(w*.19,h*.22),cx=w/2,cy=h*.38,ra=p.ra*R,rb=p.rb*R,D0=(ra+rb)*.74,xa=cx-D0/2,xb=cx+D0/2;
+      const xm=((xa+ra)+(xb-rb))/2,px=xm+(p.off>0?p.off*(xb-xm):p.off*(xm-xa))*.9,nm=g.c('nonmetal');
+      const tA=D.mix(nm,p.sg>0?g.c('dplus'):g.c('dminus'),.5*p.dq),tB=D.mix(nm,p.sg>0?g.c('dminus'):g.c('dplus'),.5*p.dq);
+      [[xa,ra,tA],[xb,rb,tB]].forEach(([x,r,c])=>{const gr=ctx.createRadialGradient(x,cy,r*.1,x,cy,r);gr.addColorStop(0,rgba(c,.55));gr.addColorStop(.7,rgba(c,.28));gr.addColorStop(1,rgba(c,.06));
+        g.circle(x,cy,r,gr,rgba(c,.75),3)});
+      g.chem(p.a,xa-ra*.3,cy,64);g.chem(p.b,xb+rb*.3,cy,64);
+      g.electron(px,cy-19,15);g.electron(px,cy+19,15);
+      if(p.dq>.01){ctx.save();ctx.globalAlpha*=p.dq;const big=p.sg>0;
+        g.badge(xa,cy-ra-46,big?'δ+':'δ−',big?g.c('dplus'):g.c('dminus'));g.badge(xb,cy-rb-46,big?'δ−':'δ+',big?g.c('dminus'):g.c('dplus'));ctx.restore()}
+      const yv=cy+Math.max(ra,rb)+44;g.text(f2(p.ea),xa,yv,40,{mono:true,wt:600,color:g.c('muted')});g.text(f2(p.eb),xb,yv,40,{mono:true,wt:600,color:g.c('muted')});
+      /* the tug-of-war icon under the pair repeats the metaphor */
+      const iy=yv+82,ic=xm,kx=ic+p.off*120,mu=g.c('muted'),mf=(x,dir)=>{g.line(x,iy+34,x+dir*10,iy+58,mu,5);g.line(x,iy+34,x-dir*12,iy+58,mu,5);g.line(x,iy+34,x-dir*6,iy+4,mu,5);g.line(x-dir*6,iy+4,x+dir*24,iy,mu,5);g.circle(x-dir*9,iy-12,11,null,mu,5)};
+      g.line(ic-130,iy,ic+130,iy,g.c('rope'),6);mf(ic-150,1);mf(ic+150,-1);g.electron(kx,iy-7,6);g.electron(kx,iy+7,6);
+      const t1=bondName(p.a,p.b),t2=subtr(p.a,p.b);g.font(44,700);const w1=ctx.measureText(t1).width;g.font(40,600,true);const w2=ctx.measureText(t2).width;
+      const x0=cx-(w1+36+w2)/2,yb=h-40;g.chem(t1,x0,yb,44,{align:'left'});g.text(t2,x0+w1+36,yb+2,40,{mono:true,wt:600,align:'left'});
+    },
+    meta:(p,s)=>({stage:s,a:p.a,b:p.b,diff:f2(Math.abs(p.eb-p.ea)),deltaMinus:p.sg>0?p.b:p.sg<0?p.a:null,deltaShown:p.dq>.5,lean:+p.off.toFixed(3)})});
+});
+
+/* ---------- 4. electronSea: a crowd passing beach balls becomes metal cations in a sea of electrons ----------
+   stages: crowd, cores, sea, drift, Mg, Al. */
+D.sim('electronSea',function(host){
+  const COLS=5,ROWS=3,N=COLS*ROWS,NAMES=['sodium','magnesium','aluminum'],CH=['+','2+','3+'];
+  const b={head:0,ball:0,free:1,drift:0,n:1,name:1,cu:0};
+  const params={crowd:{...b,head:1,ball:1,free:0,name:0},cores:{...b,ball:1,free:0},sea:{...b},drift:{...b,drift:1},Mg:{...b,n:2},Al:{...b,n:3},Cu:{...b,cu:1}};
+  const lay=(w,h)=>{const mx=w*.07,top=h*.12,rw=w*.86,rh=h*.64,sx=rw/COLS,sy=rh/ROWS;return {mx,top,rw,rh,sx,sy,r:Math.min(44,sx*.27,sy*.32)}};
+  return D.canvasSim(host,{stages:['crowd','cores','sea','drift','Mg','Al','Cu'],params,dur:800,live:()=>true,
+    draw(g,p,I){
+      const ctx=g.ctx,w=I.w,h=I.h,L=lay(w,h),clk=I.live?I.clock:1.2,ink=g.c('ink'),slide=g.c('slide'),metal=g.c('metal'),cores=[];
+      for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)cores.push([L.mx+L.sx*(c+.5),L.top+L.sy*(r+.5)]);
+      const sea=1-p.head;
+      if(sea>.01){ctx.save();ctx.globalAlpha*=sea;g.rrect(L.mx,L.top,L.rw,L.rh,26,D.mix(g.c('e'),g.c('card'),.84),null);ctx.restore()}
+      if(p.name>.01){ctx.save();ctx.globalAlpha*=p.name;g.text(p.cu>.5?'copper: one electron per core':NAMES[clamp(Math.round(p.n),1,3)-1],L.mx,L.top-36,40,{align:'left'});ctx.restore()}
+      const drawCores=()=>cores.forEach(([x,y])=>{
+        if(p.head>.01){ctx.save();ctx.globalAlpha*=p.head;ctx.beginPath();ctx.ellipse(x,y+L.r*1.55,L.r*1.25,L.r*.75,0,Math.PI,0);ctx.lineWidth=7;ctx.strokeStyle=ink;ctx.stroke();ctx.restore()}
+        const mt=D.mix(metal,'#b8682e',.75*p.cu),fill=D.mix(D.mix(g.c('card2'),slide,.2),mt,sea),stroke=D.mix(ink,D.mix(mt,'#000000',.35),sea);
+        g.circle(x,y,L.r,fill,stroke,5);
+        if(sea>.01){ctx.save();ctx.globalAlpha*=sea;g.text(CH[clamp(Math.round(p.n),1,3)-1],x,y+2,Math.round(p.n)>1?36:44,{color:g.c('on-ion')});ctx.restore()}
+      });
+      if(p.ball>.5)drawCores();
+      /* electrons: beach balls passed between heads -> drifting dots -> a stream toward the + terminal */
+      for(let j=0;j<3*N;j++){
+        const al=j<N?1:j<2*N?clamp(p.n-1,0,1):clamp(p.n-2,0,1);if(al<.01)continue;
+        const bx=L.mx+28+hash(j*3+1)*(L.rw-56),by=L.top+24+hash(j*3+2)*(L.rh-48);
+        const fx=bx+26*Math.sin(clk*(.7+hash(j*5)*.6)+6.28*hash(j*7)),fy=by+20*Math.sin(clk*(.8+hash(j*11)*.6)+6.28*hash(j*13));
+        const span=L.rw-56,dx=L.mx+28+(((bx-L.mx-28+clk*62)%span)+span)%span,dy=by+8*Math.sin(clk*1.3+j);
+        let x=fx,y=fy;
+        if(j<N&&p.free<.99){const [hx,hy]=cores[j],k=(j%COLS)<COLS-1?j+1:j-1,[kx,ky]=cores[k],s=(1-Math.cos(clk*1.7+hash(j)*6.28))/2;
+          const ax=lerp(hx,kx,s),ay=lerp(hy,ky,s)-L.r-22-Math.sin(Math.PI*s)*44;x=lerp(ax,x,p.free);y=lerp(ay,y,p.free)}
+        x=lerp(x,dx,p.drift);y=lerp(y,dy,p.drift);
+        const edge=p.drift>.01?lerp(1,clamp(Math.min(x-L.mx-28,L.mx+L.rw-28-x)/30,0,1),p.drift):1;
+        ctx.save();ctx.globalAlpha*=al*edge;
+        if(j<N&&p.ball>.01){const r=lerp(11,22,p.ball);g.circle(x,y,r,g.c('e'),D.mix(g.c('e'),'#000000',.4),3);
+          ctx.globalAlpha*=p.ball;ctx.beginPath();ctx.arc(x-r*.9,y,r*1.05,-.9,.9);ctx.lineWidth=4;ctx.strokeStyle='#ffffff';ctx.stroke();ctx.beginPath();ctx.arc(x+r*.9,y,r*1.05,Math.PI-.9,Math.PI+.9);ctx.stroke()}
+        else{g.electron(x,y,14);if(sea>.01){ctx.save();ctx.globalAlpha*=sea;g.line(x-7,y,x+7,y,g.c('on-ion'),4);ctx.restore()}}
+        ctx.restore();
+      }
+      if(p.ball<=.5)drawCores();
+      if(p.drift>.01){ctx.save();ctx.globalAlpha*=p.drift;const by=h*.9,bw=176,bh=70,cx=w/2,midY=L.top+L.rh/2,wire=g.c('ink');
+        g.line(cx-bw/2,by,L.mx-26,by,wire,6);g.line(L.mx-26,by,L.mx-26,midY,wire,6);g.line(L.mx-26,midY,L.mx,midY,wire,6);
+        g.line(cx+bw/2+16,by,L.mx+L.rw+26,by,wire,6);g.line(L.mx+L.rw+26,by,L.mx+L.rw+26,midY,wire,6);g.line(L.mx+L.rw+26,midY,L.mx+L.rw,midY,wire,6);
+        g.rrect(cx-bw/2,by-bh/2,bw,bh,12,g.c('card'),wire,5);g.rrect(cx+bw/2,by-14,16,28,4,wire,null);
+        g.text('−',cx-bw/2+38,by+2,48,{wt:700});g.text('+',cx+bw/2-38,by+2,48,{wt:700});
+        const ay=L.top+L.rh+34;g.line(cx-150,ay,cx+150,ay,g.c('accent'),7);ctx.beginPath();ctx.moveTo(cx+168,ay);ctx.lineTo(cx+140,ay-16);ctx.lineTo(cx+140,ay+16);ctx.closePath();ctx.fillStyle=g.c('accent');ctx.fill();
+        ctx.restore()}
+    },
+    meta:(p,s)=>({stage:s,electronsPerCore:Math.round(p.n),cores:N,electrons:N*Math.round(p.n),coreCharge:CH[clamp(Math.round(p.n),1,3)-1],stream:p.drift>.5,crowd:p.head>.5,
+      metal:p.cu>.5?'copper':p.head>.5?null:NAMES[clamp(Math.round(p.n),1,3)-1],caption:p.cu>.5?'copper: one electron per core':null,electronMinus:p.head<.5})});
+});
+
+/* ---------- 5. enMeter: the difference on a bar from 0 to 3.3; place(bond) drops a pointer with the subtraction ----------
+   stages: bar, lines, one per bond in data-bonds (default Cl-Cl,H-Cl,Na-Cl,H-F,Mg-Cl,Fe-Cl,Ca-O), all (every bond placed).
+   data-trail="0" hides the markers of bonds placed before. */
+D.sim('enMeter',function(host){
+  const LIST=(host.dataset.bonds||'Cl-Cl,H-Cl,Na-Cl,H-F,Mg-Cl,Fe-Cl,Ca-O').split(','),trail=host.dataset.trail!=='0';
+  const B=LIST.map(s=>{const [x,y]=s.split('-');return {s,d:dEN(x,y),label:bondName(x,y),sub:subtr(x,y)}});
+  const stages=['bar','lines',...LIST,'all'],params={bar:{lines:0,pa:0,d:B[0].d,k:0,all:0,bond:'',sub:''},lines:{lines:1,pa:0,d:B[0].d,k:0,all:0,bond:'',sub:''},all:{lines:1,pa:0,d:B[B.length-1].d,k:B.length,all:1,bond:'',sub:''}};
+  B.forEach((b,i)=>{params[b.s]={lines:1,pa:1,d:b.d,k:trail?i:0,all:0,bond:b.label,sub:b.sub}});
+  return D.canvasSim(host,{stages,params,dur:800,
+    draw(g,p,I){
+      const ctx=g.ctx,w=I.w,h=I.h,x0=64,x1=w-96,X=d=>x0+d/3.3*(x1-x0),yBar=176,bh=92,ink=g.c('ink'),mu=g.c('muted');
+      const gr=ctx.createLinearGradient(x0,0,x1,0),st=(v,c)=>gr.addColorStop(clamp(v/3.3,0,1),c);
+      st(0,g.c('np'));st(.33,g.c('np'));st(.47,g.c('pol'));st(1.73,g.c('pol'));st(1.87,g.c('ion'));st(3.3,g.c('ion'));
+      g.rrect(x0,yBar,x1-x0,bh,14,gr,ink,3);
+      if(p.pa<.99&&p.all<.5){ctx.save();ctx.globalAlpha*=1-p.pa;g.text('ΔEN = larger − smaller',w/2,64,52,{wt:700});ctx.restore()}
+      g.text('0',x0-14,yBar+bh/2+2,36,{align:'right',color:mu});g.text('3.3',x1+12,yBar+bh/2+2,36,{align:'left',color:mu});
+      /* region names: on the bar (lower half) when they fit their region, else just under it */
+      g.font(36,700);let under=false;const unders=[];
+      [['nonpolar',0,.4],['polar',.4,1.8],['ionic',1.8,3.3]].forEach(([t,a,b])=>{const tw=ctx.measureText(t).width,L=X(a),R=X(b);
+        if(tw+28<=R-L)g.text(t,(L+R)/2,yBar+bh-26,36,{wt:700});else{under=true;unders.push([t,clamp((L+R)/2,tw/2+6,w-tw/2-6)])}});
+      let capOK=true;
+      if(p.lines>.01){ctx.save();ctx.globalAlpha*=p.lines;
+        [.4,1.8].forEach(v=>{g.line(X(v),yBar-12,X(v),yBar+bh+12,ink,4,[10,7]);g.text(v.toFixed(1),X(v)+10,yBar+28,36,{align:'left',wt:700})});
+        ctx.restore()}
+      /* markers of bonds placed earlier. Few markers: text labels in rows, no leader crosses a label.
+         Many (or no clean fit, and always on the review stage): numbered markers, stacked, with a numbered list sorted by difference. */
+      const shown=B.map((b,i)=>({b,a:p.all>.5?1:clamp(p.k-i,0,1)})).filter(o=>o.a>.01),y0r=yBar+bh+(under?100:54),rowH=48,maxRow=Math.max(1,Math.floor((h-96-y0r)/rowH));
+      let placed=[],ok=p.all<=.5;
+      if(ok)for(const o of shown){const x=X(o.b.d),t=o.b.label+' '+f2(o.b.d);g.font(36,600);const tw=ctx.measureText(t).width;let best=null;
+        for(let r=0;r<=maxRow&&!best;r++)for(const lo of [x-tw/2,x-16,x+16-tw]){const L=clamp(lo,6,w-6-tw),R=L+tw;if(x<L-2||x>R+2)continue;
+          if(!placed.some(q=>(q.r===r&&L<q.R+20&&R>q.L-20)||(q.r<r&&x>q.L-10&&x<q.R+10)||(q.r>r&&q.x>L-10&&q.x<R+10))){best={r,L,R,x,t,tw,a:o.a};break}}
+        if(!best){ok=false;break}placed.push(best)}
+      const tri=(x,a)=>{ctx.save();ctx.globalAlpha*=a;ctx.beginPath();ctx.moveTo(x,yBar+bh+2);ctx.lineTo(x-11,yBar+bh+20);ctx.lineTo(x+11,yBar+bh+20);ctx.closePath();ctx.fillStyle=ink;ctx.fill();ctx.restore()};
+      if(ok)placed.forEach(q=>{const ty=y0r+q.r*rowH;tri(q.x,q.a);ctx.save();ctx.globalAlpha*=q.a;if(q.r>0)g.line(q.x,yBar+bh+22,q.x,ty-22,mu,3);g.text(q.t,q.L+q.tw/2,ty,36,{wt:600});ctx.restore()});
+      else{const sorted=shown.slice().sort((u,v)=>u.b.d-v.b.d),lv=[];
+        sorted.forEach((o,n)=>{const x=X(o.b.d);let L=0;while((lv[L]||[]).some(q=>Math.abs(q-x)<52))L++;(lv[L]=lv[L]||[]).push(x);const cy=yBar+bh+(under?96:32)+L*52;
+          ctx.save();ctx.globalAlpha*=o.a;if(L>0)g.line(x,yBar+bh+4,x,cy-24,mu,3);else g.line(x,yBar+bh+2,x,cy-24,mu,3);g.circle(x,cy,24,g.c('card'),ink,3);g.text(String(n+1),x,cy+1,36,{wt:700});ctx.restore()});
+        const ly=yBar+bh+(under?96:32)+Math.max(1,lv.length)*52+10,cols=2,cw=(w-60)/cols,rows=Math.ceil(sorted.length/cols);
+        sorted.forEach((o,n)=>{const c=Math.floor(n/rows),r=n%rows,x=30+c*cw,y=ly+r*46;ctx.save();ctx.globalAlpha*=o.a;
+          g.circle(x+20,y,20,null,ink,3);g.text(String(n+1),x+20,y+1,36,{wt:700});g.text(o.b.label+'  '+f2(o.b.d),x+52,y+1,36,{align:'left',wt:600});ctx.restore()});
+        if(ly+(rows-1)*46+24>h-66)capOK=false}
+      /* names under the bar go on top, with a halo, so leaders break around them */
+      unders.forEach(([t,x])=>g.text(t,x,yBar+bh+46,36,{wt:700,halo:12}));
+      if(p.lines>.01&&capOK){ctx.save();ctx.globalAlpha*=p.lines;g.text('The lines are a guide, not a wall.',w/2,h-40,36,{color:mu,wt:600});ctx.restore()}
+      if(p.pa>.01){ctx.save();ctx.globalAlpha*=p.pa;const x=X(p.d),drop=(1-p.pa)*-40;
+        ctx.beginPath();ctx.moveTo(x,yBar-2+drop);ctx.lineTo(x-24,yBar-46+drop);ctx.lineTo(x+24,yBar-46+drop);ctx.closePath();ctx.fillStyle=ink;ctx.fill();
+        g.font(40,600,true);const tw=Math.max(ctx.measureText(p.sub).width,120),tx=clamp(x,tw/2+8,w-tw/2-8);
+        g.chem(p.bond,tx,42+drop,44);g.text(p.sub,tx,96+drop,40,{mono:true,wt:600});ctx.restore()}
+    },
+    meta:(p,s)=>({stage:s,bond:p.bond,sub:p.sub,placed:B.filter((b,i)=>p.all>.5||p.k-i>.5).map(b=>b.label),guideLines:[.4,1.8],guideLabel:p.lines>.5}),
+  });
+});
+
+/* ---------- 6. ptMap: the periodic table, metals from the left, nonmetals from the right, the staircase; pair(a,b) ----------
+   stages: outline, metals, nonmetals, then one per pair in data-pairs (default Na-Cl,H-Cl,Cu-Cu). Symbols 34 px; a symbol that
+   cannot fit its cell (narrow host) is left out, except in the lit pair. */
+D.sim('ptMap',function(host){
+  const PAIRS=(host.dataset.pairs||'Na-Cl,H-Cl,Cu-Cu').split(','),find=s=>CELLS.find(c=>c.s===s),capOn=host.dataset.caption!=='0',band=+(host.dataset.band||0);let omitted=0,cellPx=0;
+  /* geometry: data-band keeps the main table (rows 1 to 7) above a band of that height at the bottom of the host */
+  const geom=(w,h)=>{const rs=capOn?64:0,c=Math.min((w-16)/18,(h-12-rs)/9.7,band?(h-12-band)/7.2:1e9);return {rs,c,X0:(w-18*c)/2,Y0:band?Math.max(6,(h-band-7.2*c)/2):(h-rs-9.6*c)/2}};
+  const params={outline:{met:0,non:0,pk:0,ax:0,ay:2,bx:16,by:2,a:'',b:''},metals:{met:1,non:0,pk:0,ax:0,ay:2,bx:16,by:2,a:'',b:''},nonmetals:{met:1,non:1,pk:0,ax:0,ay:2,bx:16,by:2,a:'',b:''}};
+  PAIRS.forEach(s=>{const [a,b]=s.split('-'),A=find(a),B=find(b);params[s]={met:1,non:1,pk:1,ax:A.x,ay:A.y,bx:B.x,by:B.y,a,b}});
+  const caption=(a,b)=>{const ka=kind(a),kb=kind(b);if(a===b)return [a+' alone','one metal'];
+    return [a+' and '+b,ka!==kb&&(ka==='metal'||kb==='metal')?'metal + nonmetal':ka==='nonmetal'&&kb==='nonmetal'?'two nonmetals':ka+' + '+kb]};
+  return D.canvasSim(host,{stages:['outline','metals','nonmetals',...PAIRS],params,dur:{outline:500,metals:900,nonmetals:900},
+    draw(g,p,I){
+      const ctx=g.ctx,w=I.w,h=I.h,{rs,c,X0,Y0}=geom(w,h),ink=g.c('ink'),card=g.c('card');omitted=0;cellPx=c;
+      const at=(x,y)=>[X0+x*c,Y0+y*c];
+      const lit=p.pk>.01,[pax,pay]=at(p.ax+.5,p.ay+.5),[pbx,pby]=at(p.bx+.5,p.by+.5),same=Math.hypot(pax-pbx,pay-pby)<1;
+      if(lit&&!same){ctx.save();ctx.globalAlpha*=p.pk;g.line(pax,pay,pbx,pby,g.c('warm'),9);ctx.restore()}
+      CELLS.forEach(e=>{const [x,y]=at(e.x,e.y),k=kind(e.s);
+        if(e.s==='*'){g.rrect(x+3,y+3,c-6,c-6,6,null,g.c('line'),2);return}
+        const mt=k==='metal'?clamp((p.met-e.x/18*.6)/.4,0,1):0,nm=k==='nonmetal'?clamp((p.non-(17-e.x)/18*.6)/.4,0,1):0;
+        let fill=D.mix(card,g.c('metal'),.42*mt);fill=D.mix(fill,g.c('nonmetal'),.4*nm);
+        g.rrect(x+2,y+2,c-4,c-4,6,fill,g.c('line'),2);
+        if(!g.fit(e.s,x+c/2,y+c/2+1,34,c-6,{wt:700,min:1}))omitted++;
+      });
+      if(Math.max(p.met,p.non)>.01){ctx.save();ctx.globalAlpha*=Math.max(p.met,p.non);ctx.beginPath();STAIR.forEach(([x,y],i)=>{const [px,py]=at(x,y);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});
+        ctx.lineWidth=7;ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.stroke();ctx.restore()}
+      /* legend and caption live in the empty space above the transition metals */
+      g.font(34,700);const lgW=32+12+ctx.measureText('metals').width+30+32+12+ctx.measureText('nonmetals').width,[rx,ly]=at(16.85,0),lx=rx-lgW;
+      if(p.met>.01){ctx.save();ctx.globalAlpha*=p.met;g.rrect(lx,ly+c*.5-16,32,32,8,D.mix(card,g.c('metal'),.42),ink,2);g.text('metals',lx+44,ly+c*.5+1,34,{align:'left'});ctx.restore()}
+      if(p.non>.01){ctx.save();ctx.globalAlpha*=p.non;const ox=lx+44+ctx.measureText('metals').width+30;g.rrect(ox,ly+c*.5-16,32,32,8,D.mix(card,g.c('nonmetal'),.4),ink,2);g.text('nonmetals',ox+44,ly+c*.5+1,34,{align:'left'});ctx.restore()}
+      if(p.pk>.01){ctx.save();ctx.globalAlpha*=p.pk;
+        const r=Math.max(c*.78,34),big=(x,y,s)=>{x=clamp(x,r+4,w-r-4);y=clamp(y,r+4,h-r-4);g.rrect(x-r,y-r,2*r,2*r,10,card,g.c('accent'),6);g.text(s,x,y+2,Math.max(44,r*.9))};
+        if(same)big(pax+12,pay+12,p.b);big(pax,pay,p.a);if(!same)big(pbx,pby,p.b);
+        if(capOn){const cap=caption(p.a,p.b),t1=cap[0]+': ',cy=h-34;g.font(40,700);const w1=ctx.measureText(t1).width,w2=ctx.measureText(cap[1]).width,x0=w/2-(w1+w2)/2;
+        g.text(t1,x0,cy,40,{align:'left'});g.text(cap[1],x0+w1,cy,40,{align:'left',color:g.c('accent')})}
+        ctx.restore()}
+    },
+    units:(p,I)=>{if(p.pk<.5)return [];const w=I.w,h=I.h,{c,X0,Y0}=geom(w,h),r=Math.max(c*.78,34);
+      const at=(x,y)=>[clamp(X0+(x+.5)*c,r+4,w-r-4),clamp(Y0+(y+.5)*c,r+4,h-r-4)],[ax,ay]=at(p.ax,p.ay),[bx,by]=at(p.bx,p.by),same=p.a===p.b;
+      const L=Math.min(ax,bx)-r-10,T=Math.min(ay,by)-r-10,R=Math.max(ax,bx)+r+10+(same?12:0),B=Math.max(ay,by)+r+10+(same?12:0);return [{x:L,y:T,w:R-L,h:B-T,label:'pair '+p.a+'–'+p.b}]},
+    meta:(p,s)=>({stage:s,pair:p.a?[p.a,p.b]:null,kinds:p.a?[kind(p.a),kind(p.b)]:null,caption:p.a?caption(p.a,p.b):null,cells:CELLS.filter(c=>c.s!=='*').length,omittedSymbols:omitted,cellPx:Math.round(cellPx)})});
+});
+
+/* ---------- 7. cerBuilder (DOM): claim, evidence, reasoning, strength fill one per stage ----------
+   markup: <div class="sim" data-sim="cerBuilder"><div data-set="KF"><p data-part="claim">…</p>…</div><div data-set="HCl">…</div></div>
+   stages: empty, then <set>-claim, <set>-evidence, <set>-reasoning, <set>-strength for each set. */
+D.sim('cerBuilder',function(host){
+  const PARTS=['claim','evidence','reasoning','strength'],TITLE={claim:'Claim',evidence:'Evidence',reasoning:'Reasoning',strength:'Strength'};
+  const sets=[...host.querySelectorAll(':scope>[data-set]')],grid=document.createElement('div'),boxes={},items=[];grid.className='cer-grid';
+  PARTS.forEach(k=>{const b=document.createElement('div');b.className='cer-box';b.innerHTML='<h3>'+TITLE[k]+'</h3><div class="cer-body"></div>';grid.appendChild(b);boxes[k]=b});
+  sets.forEach(s=>{PARTS.forEach(k=>{const el=s.querySelector('[data-part="'+k+'"]');if(el){boxes[k].lastChild.appendChild(el);items.push({set:s.dataset.set,k,el})}});s.remove()});
+  host.appendChild(grid);host.classList.add('cer');
+  const stages=['empty'];sets.forEach(s=>PARTS.forEach(k=>stages.push(s.dataset.set+'-'+k)));
+  let stage='empty';
+  const split=s=>{if(s==='empty')return [null,-1];const i=s.lastIndexOf('-');return [s.slice(0,i),PARTS.indexOf(s.slice(i+1))]};
+  return {stages,
+    set(s,instant){if(!stages.includes(s)){console.error('Deck: '+host.id+' has no stage "'+s+'"');return}stage=s;const [set,pi]=split(s);
+      if(instant||D.reduced())host.classList.add('instant');
+      items.forEach(it=>it.el.classList.toggle('on',it.set===set&&PARTS.indexOf(it.k)<=pi));
+      PARTS.forEach((k,i)=>{boxes[k].classList.toggle('now',i===pi);boxes[k].classList.toggle('full',set!==null&&i<=pi)});
+      if(host.classList.contains('instant')){void host.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>host.classList.remove('instant')))}},
+    get:()=>stage,bounds:()=>({x:0,y:0,w:host.clientWidth,h:host.clientHeight}),resize(){},redraw(){},active(){},minFont:Infinity,
+    units:()=>PARTS.map(k=>({el:boxes[k],label:TITLE[k]})),
+    meta(){const [set,pi]=split(stage);return {stage,set,filled:PARTS.slice(0,pi+1)}}};
+});
+})();
+</script>
+<!-- part: 03-sims end -->
+<!-- part: 04-slides start -->
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-ionic" viewBox="0 0 100 100"><circle cx="30" cy="30" r="18" class="f-cat"/><circle cx="70" cy="30" r="22" class="f-an"/><circle cx="30" cy="70" r="22" class="f-an"/><circle cx="70" cy="70" r="18" class="f-cat"/><path d="M22 30h16M30 22v16M62 30h16M22 70h16M62 70h16M70 62v16" class="k-on" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-covalent" viewBox="0 0 100 100"><circle cx="34" cy="50" r="28" class="f-nm k-nm" fill-opacity=".28" stroke-width="3"/><circle cx="66" cy="50" r="28" class="f-nm k-nm" fill-opacity=".28" stroke-width="3"/><circle cx="50" cy="40" r="7" class="f-e"/><circle cx="50" cy="60" r="7" class="f-e"/></symbol>
+<symbol id="ic-metallic" viewBox="0 0 100 100"><rect x="4" y="12" width="92" height="76" rx="14" class="f-sea"/><circle cx="30" cy="34" r="14" class="f-metal"/><circle cx="70" cy="34" r="14" class="f-metal"/><circle cx="30" cy="68" r="14" class="f-metal"/><circle cx="70" cy="68" r="14" class="f-metal"/><path d="M24 34h12M30 28v12M64 34h12M70 28v12M24 68h12M30 62v12M64 68h12M70 62v12" class="k-on" stroke-width="4" stroke-linecap="round"/><g class="f-e"><circle cx="50" cy="51" r="8"/><circle cx="12" cy="51" r="8"/><circle cx="88" cy="51" r="8"/><circle cx="50" cy="16" r="8"/><circle cx="50" cy="86" r="8"/></g><path d="M46 51h8M8 51h8M84 51h8M46 16h8M46 86h8" class="k-on" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="ic-wire" viewBox="0 0 200 100"><path d="M6 70C40 70 52 50 92 50" fill="none" stroke="#3a3f44" stroke-width="26" stroke-linecap="round"/><path d="M6 70C40 70 52 50 92 50" fill="none" stroke="#6b737a" stroke-width="8" stroke-linecap="round" opacity=".6"/><rect x="86" y="36" width="14" height="28" rx="4" fill="#2b2f33"/><g fill="none" stroke-linecap="round"><path d="M98 44c30-2 52-14 90-26M98 48c34 0 58-6 92-8M98 52c34 2 58 8 92 12M98 56c30 4 52 14 90 28" stroke="#9a4f1f" stroke-width="7"/><path d="M98 44c30-2 52-14 90-26M98 48c34 0 58-6 92-8M98 52c34 2 58 8 92 12M98 56c30 4 52 14 90 28" stroke="#e8955a" stroke-width="3"/></g><circle cx="150" cy="40" r="3" fill="#fff2d8"/><circle cx="168" cy="60" r="2.5" fill="#fff2d8"/></symbol>
+<symbol id="ic-en" viewBox="0 0 100 100"><path d="M8 56h84" class="k-rope" stroke-width="7" stroke-linecap="round"/><circle cx="66" cy="49" r="6" class="f-e"/><circle cx="66" cy="63" r="6" class="f-e"/><path d="M40 26h44m-12-10 12 10-12 10" fill="none" class="k-acc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-partial" viewBox="0 0 100 100"><circle cx="34" cy="58" r="24" class="f-dp"/><circle cx="66" cy="58" r="28" class="f-dm"/><path d="M22 18h16M30 10v16M62 18h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-crystal" viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="14" class="f-card2 k-acc" stroke-width="3"/><circle cx="30" cy="30" r="12" class="f-cat"/><circle cx="70" cy="30" r="15" class="f-an"/><circle cx="30" cy="70" r="15" class="f-an"/><circle cx="70" cy="70" r="12" class="f-cat"/></symbol>
+<symbol id="ic-molecule" viewBox="0 0 100 100"><path d="M50 46 22 70M50 46l28 24" class="k-ink" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="44" r="24" class="f-nm"/><circle cx="20" cy="72" r="14" class="f-nms k-nm" stroke-width="3"/><circle cx="80" cy="72" r="14" class="f-nms k-nm" stroke-width="3"/></symbol>
+<symbol id="ic-sodium" viewBox="0 0 100 100"><path d="M10 52 46 40l44 12v26L54 90 10 78Z" class="f-metal k-ink" stroke-width="3" stroke-linejoin="round"/><path d="M10 52l36 12 44-12" fill="none" class="k-ink" stroke-width="3"/><path d="M46 64v26" class="k-ink" stroke-width="3"/><path d="M60 14 34 50l6 4 26-36Z" class="f-white k-ink" stroke-width="3" stroke-linejoin="round"/><path d="M62 12l12-10 6 5-12 10Z" class="f-ink"/></symbol>
+<symbol id="ic-chlorine" viewBox="0 0 100 100"><path d="M36 8h28v22l20 52a8 8 0 0 1-8 10H24a8 8 0 0 1-8-10l20-52Z" class="f-card k-ink" stroke-width="3" stroke-linejoin="round"/><path d="M28 50h44l12 32a8 8 0 0 1-8 10H24a8 8 0 0 1-8-10Z" class="f-gas"/><circle cx="40" cy="44" r="8" class="f-gas"/><circle cx="58" cy="38" r="7" class="f-gas"/><path d="M36 8h28v22l20 52a8 8 0 0 1-8 10H24a8 8 0 0 1-8-10l20-52Z" fill="none" class="k-ink" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="ic-salt" viewBox="0 0 100 100"><rect x="8" y="56" width="30" height="30" class="f-white k-ink" stroke-width="3"/><rect x="40" y="50" width="34" height="34" class="f-white k-ink" stroke-width="3"/><rect x="20" y="24" width="26" height="26" class="f-white k-ink" stroke-width="3"/><path d="M86 14v52" class="k-ink" stroke-width="10" stroke-linecap="round"/><path d="M86 30v36" class="k-cat" stroke-width="5" stroke-linecap="round"/><circle cx="86" cy="76" r="10" class="f-cat k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-saltpack" viewBox="0 0 100 100"><path d="M22 18h56l-4 8 4 8v52H22V34l4-8Z" class="f-white k-ink" stroke-width="3" stroke-linejoin="round"/><path d="M22 34h56" class="k-ink" stroke-width="3"/><rect x="36" y="52" width="8" height="8" class="f-ink"/><rect x="52" y="60" width="8" height="8" class="f-ink"/><rect x="42" y="70" width="8" height="8" class="f-ink"/></symbol>
+<symbol id="ic-bottle" viewBox="0 0 100 100"><rect x="40" y="6" width="20" height="10" rx="3" class="f-an"/><path d="M38 16h24v10l8 12v50a6 6 0 0 1-6 6H36a6 6 0 0 1-6-6V38l8-12Z" class="f-water k-ink" stroke-width="3" stroke-linejoin="round"/><path d="M30 52h40" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-cable" viewBox="0 0 100 100"><rect x="56" y="8" width="28" height="30" rx="5" class="f-card2 k-ink" stroke-width="3"/><path d="M62 8V0m16 8V0" class="k-ink" stroke-width="4"/><path d="M70 38c0 24-52 8-52 34 0 10 8 16 18 16" fill="none" class="k-ink" stroke-width="10" stroke-linecap="round"/><path d="M36 88h14" class="k-copper" stroke-width="10" stroke-linecap="round" style="stroke:#c8763a"/></symbol>
+<symbol id="ic-can" viewBox="0 0 100 100"><path d="M26 18h48v68a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6Z" class="f-red2 k-ink" stroke-width="3"/><ellipse cx="50" cy="18" rx="24" ry="8" class="f-metal k-ink" stroke-width="3"/><path d="M26 40h48M26 72h48" class="k-on" stroke-width="4"/></symbol>
+<symbol id="ic-pencil" viewBox="0 0 100 100"><path d="M18 70 66 22l14 14-48 48Z" class="f-wood k-ink" stroke-width="3" stroke-linejoin="round"/><path d="M18 70 10 92l22-8Z" class="f-card k-ink" stroke-width="3" stroke-linejoin="round"/><path d="M10 92l4-12 8 8Z" class="f-lead"/><path d="M66 22l8-8a6 6 0 0 1 8 0l6 6a6 6 0 0 1 0 8l-8 8Z" class="f-pink k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-air" viewBox="0 0 100 100"><path d="M6 24h50a10 10 0 1 0-10-10M6 42h70a10 10 0 1 1-10 10" fill="none" class="k-muted" stroke-width="5" stroke-linecap="round"/><path d="M40 74h20" class="k-ink" stroke-width="6"/><circle cx="34" cy="74" r="16" class="f-nm"/><circle cx="66" cy="74" r="16" class="f-nm"/></symbol>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Predicting bond type" data-sec="Lesson 4.1" data-ref="Reading §4.1">
+  <h2>Predicting bond type</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>How can the periodic table predict the kind of bond two elements form?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Safety.</b> Sodium reacting with chlorine is shown by video only and never performed: sodium reacts violently with water and chlorine is a toxic gas. <b>Data and sources.</b> Electronegativity: Pauling values as in Lesson 3.3 (Na 0.93, Cl 3.16, H 2.20, F 3.98, O 3.44, Mg 1.31, Ca 1.00, Fe 1.83, K 0.82, Li 0.98, N 3.04, C 2.55, S 2.58). Energies: NIST (Na first ionization energy 496 kJ/mol; Cl electron affinity 349 kJ/mol); lattice energy of NaCl about 787 kJ/mol (CRC). Guide lines 0.4 and 1.8: OpenStax Chemistry 2e, "a general guide, with many exceptions". Ion sizes: Shannon 1976 (Na⁺ 102 pm, Cl⁻ 181 pm). Melting and boiling points: PubChem (NaCl 801 °C, MgCl₂ 714 °C), NIST WebBook (HF boils at 19.5 °C). Names in Lesson 4.2 follow IUPAC Red Book 2005. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once so students know a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="Tug of war" data-sec="Hook" data-ref="Reading §4.1.2">
+  <h2>Tug of war</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="tugOfWar" data-pairs="Cl-Cl,H-Cl,Na-Cl" aria-label="Two teams pull on a rope. The knot is a pair of electrons."></div>
+    <div class="stack card band">
+      <p class="line" id="s02-l0">Two teams pull on one rope.</p>
+      <p class="line" id="s02-l1" data-label="predict">Predict: who wins the rope?</p>
+      <p class="line" id="s02-l2" data-label="even pull">Same strength: the knot stays in the middle.</p>
+      <p class="line" id="s02-l3" data-label="uneven pull">Cl pulls harder than H. The knot moves to Cl.</p>
+      <p class="line" id="s02-l4" data-label="blowout">Na lets go. The electrons go to Cl.</p>
+      <p class="line" id="s02-l5" data-label="three bonds">Atoms pull on electrons like this. That pull is electronegativity <span class="es">(electronegatividad)</span>.</p>
+    </div>
+  </div>
+  <aside class="notes">Narrative thread for 4.1: the rope. Team strength is the Pauling electronegativity from Lesson 3.3. Keep it light; the chemistry words come on slides 5 to 10.</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:teams",t:0.5,note:"Everyday scene. Ask who has played tug of war. No chemistry yet."},
+    {show:"s02-l1",hide:"s02-l0",t:0.75,note:"Prediction: take one answer per table. Most say \"the stronger team\". Ask: what if both teams are equal?"},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:even",t:0.5,note:"Two chlorine atoms, 3.16 and 3.16. The label above the teams says what the numbers are: the pull on electrons (electronegativity). The knot is the shared pair of electrons; it stays centered."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:uneven",t:0.75,note:"H 2.20, Cl 3.16. The knot slides toward Cl in proportion to the difference; both teams still hold. Misconception to listen for: \"Cl takes the electrons\" (not yet: still shared)."},
+    {show:"s02-l4",hide:"s02-l3",stage:"s02-sim:blowout",t:0.75,note:"Na 0.93, Cl 3.16. The knot is pulled all the way; the rope fades; the teams gain + and − and slide together. Say: the pull between + and − is now the bond."},
+    {show:"s02-l5",hide:"s02-l4",stage:"s02-sim:labels",t:0.75,note:"Three mini-frames: nonpolar covalent, polar covalent, ionic. Students write the word and the Spanish cognate."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Sodium, chlorine, salt" data-sec="Launch" data-ref="Reading §4.1 opener">
+  <h2>Sodium, chlorine, salt</h2>
+  <div class="body">
+    <div class="trio" id="s03-trio">
+      <div class="card pcard slot"><div data-b="s03-na" data-label="sodium"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a block of sodium metal cut with a knife"><use href="#ic-sodium"/></svg><p class="nm">sodium</p><p class="cap">soft metal, cut with a knife</p></div></div>
+      <div class="card pcard slot"><div data-b="s03-cl" data-label="chlorine"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: a jar of yellow-green chlorine gas"><use href="#ic-chlorine"/></svg><p class="nm">chlorine</p><p class="cap">yellow-green, poisonous gas</p></div></div>
+      <div class="card pcard slot"><div data-b="s03-salt" data-label="salt"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: white salt crystals and a thermometer"><use href="#ic-salt"/></svg><p class="nm">sodium chloride</p><p class="cap">white crystals, melts at <span class="nw">801 °C</span></p></div></div>
+    </div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>How can the periodic table predict the kind of bond two elements form?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think sodium and chlorine bond differently from two chlorine atoms because <span class="gap"></span>.</li></ol><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The video of sodium burning in chlorine is the hook here; show it from a trusted source. Never perform it.</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-na",t:0.75,note:"Show the sodium clip or photo. Ask: what kind of element is this? (a metal)."},
+    {show:"s03-cl",t:0.5,note:"Chlorine is a toxic gas, a nonmetal. Ask: what do you predict when they meet?"},
+    {show:"s03-salt",t:0.75,note:"Two dangerous elements make table salt, which melts at 801 °C. Ask: why is it so different?"},
+    {show:"s03-dq",cls:{"s03-trio": "small"},t:0.5,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1.5,note:"Sixty seconds of writing with the starter. Collect two answers; do not correct yet. Listen for \"they share\" or \"they trade\"."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §4.1 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="card prompt"><p>Hands up: one finger for A, two for B, three for C. Write your letter.</p></div>
+    <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Solid salt is made of…</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>ions</span></li><li class="opt"><b>B</b><span>NaCl molecules</span></li><li class="opt"><b>C</b><span>atoms</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">In HCl, the shared pair sits…</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>closer to Cl</span></li><li class="opt"><b>B</b><span>closer to H</span></li><li class="opt"><b>C</b><span>in the middle</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">A copper wire is held together by…</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>cations in a sea of electrons</span></li><li class="opt"><b>B</b><span>shared pairs</span></li><li class="opt"><b>C</b><span>+ and − copper ions</span></li></ol></div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.75,note:"Count hands for A, B, C and write the counts on the board. Do not react to the choices. A mouse click on an option only highlights it; there is no grading on this slide."},
+    {show:"s04-q2",hide:"s04-q1",t:0.75,note:"Count hands again. Many choose \"in the middle\" because a pair is \"shared\"."},
+    {show:"s04-q3",hide:"s04-q2",t:1,note:"Count hands. Option C is a common idea: metals made of + and − ions. Keep the counts for slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §4.1 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can…</p><ul class="ican">
+        <li><b>4.1.1</b>explain how ions form and attract.</li>
+        <li><b>4.1.2</b>tell polar from nonpolar bonds.</li>
+        <li><b>4.1.3</b>describe the electron sea in metals.</li>
+        <li><b>4.1.4</b>predict a bond type from the table.</li>
+        <li><b>4.1.5</b>argue for a bond type with evidence.</li></ul></div>
+      <div class="words" id="s05-words" data-label="words">
+        <div class="wcard"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: ionic bond"><use href="#ic-ionic"/></svg><p class="t">ionic bond <span class="es">(enlace iónico)</span></p><p class="m">the pull between + and − ions</p></div>
+        <div class="wcard"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: covalent bond"><use href="#ic-covalent"/></svg><p class="t">covalent bond <span class="es">(enlace covalente)</span></p><p class="m">a pair of electrons two atoms share</p></div>
+        <div class="wcard"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: metallic bond"><use href="#ic-metallic"/></svg><p class="t">metallic bond <span class="es">(enlace metálico)</span></p><p class="m">cations held in a sea of electrons</p></div>
+        <div class="wcard"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: electronegativity"><use href="#ic-en"/></svg><p class="t">electronegativity <span class="es">(electronegatividad)</span></p><p class="m">how hard an atom pulls on electrons</p></div>
+        <div class="wcard"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: partial charge"><use href="#ic-partial"/></svg><p class="t">partial charge <span class="es">(carga parcial)</span></p><p class="m">δ (delta) means a little: δ+ or δ−</p></div>
+        <div class="wcard"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: crystal"><use href="#ic-crystal"/></svg><p class="t">crystal <span class="es">(cristal)</span></p><p class="m">ions in a pattern that repeats</p></div>
+        <div class="wcard"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: molecule"><use href="#ic-molecule"/></svg><p class="t">molecule <span class="es">(molécula)</span></p><p class="m">atoms joined by shared pairs</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-cat">+</i>cation</span><span><i class="i-an">−</i>anion</span><span><i class="e"></i>electron</span><span><i class="i-metal"> </i>metal</span><span><i class="i-nm"> </i>nonmetal</span><span><i class="i-dp">δ+</i>small +</span><span><i class="i-dm">δ−</i>small −</span></div>
+  </div>
+  <aside class="notes">The color code stays fixed in both lessons. Shapes also carry a sign (+, −, dots), so color-blind students can read every drawing.</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:1,note:"Read the five targets. Students copy the numbers 4.1.1 to 4.1.5; they rate themselves on slide 25."},
+    {show:"s05-words",hide:"s05-ican",t:1.5,note:"Choral reading: English term, then the Spanish cognate. Students add the words to the glossary with the icon. The same icons return on slide 11."},
+    {show:"s05-leg",t:0.5,note:"Color code: cation red with +, anion blue with −, electron dots, metal gray, nonmetal green, δ+ warm, δ− teal."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s06" data-period="1" data-title="Forming ions" data-sec="Ionic bonds" data-ref="Reading §4.1.1">
+  <h2>Forming ions</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="ionHop" aria-label="A sodium atom and a chlorine atom; one electron moves from sodium to chlorine."></div>
+    <div class="col acc">
+      <div class="card" id="s06-pred" data-label="predict"><p class="tag">Predict</p><p>Which atom lets go of its outer electron, Na or Cl?</p></div>
+      <div class="card" id="s06-what" data-label="what happened"><p class="tag">What happened</p><p>Na lost one electron. It is now Na<sup>+</sup>. Cl gained it. It is now Cl<sup>−</sup>.</p></div>
+      <div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p>A metal atom loses its valence electrons and becomes a + ion (cation). A nonmetal atom gains them and becomes a − ion (anion). The transfer alone costs energy.</p></div>
+      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Magnesium loses two electrons. Which ion forms?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s06-a" data-ok="0" data-fb="A minus charge means extra electrons. A metal loses electrons."><b>A</b><span>Mg<sup>2−</sup></span></li><li class="opt" id="s06-b" data-ok="0" data-fb="Mg&lt;sup&gt;+&lt;/sup&gt; lost only one electron. Magnesium loses two."><b>B</b><span>Mg<sup>+</sup></span></li><li class="opt" id="s06-c" data-ok="1" data-fb="Mg keeps 12 protons and has 10 electrons: Mg&lt;sup&gt;2+&lt;/sup&gt;."><b>C</b><span>Mg<sup>2+</sup></span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">C. Mg keeps 12 protons and has 10 electrons: Mg<sup>2+</sup>.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Energy (Honors box, not assessed): removing Na’s electron costs 496 kJ/mol; Cl releases 349 kJ/mol; the transfer alone costs 147 kJ/mol. The attraction in the crystal (slide 7) pays it back.</aside>
+  <script>Deck.frames('s06',[
+    {show:"s06-pred",stage:"s06-sim:atoms",focus:"s06-sim",t:1,note:"Na has one outer electron, Cl has seven. Collect predictions: Na or Cl? Listen for \"Cl takes it because it needs one\" (the reason is the pull, electronegativity)."},
+    {stage:"s06-sim:hop",t:0.75,note:"The Na electron hops to Cl. The counts change: Na 11 p, 10 e; Cl 17 p, 18 e."},
+    {show:"s06-what",stage:"s06-sim:ions",t:1.25,note:"Sizes: Na⁺ is smaller than the Na atom (its outer level is gone); Cl⁻ is larger than the Cl atom. Ask: which one has more protons than electrons?"},
+    {show:"s06-rule",hide:"s06-what",t:1,note:"Students copy the rule. Stress: the transfer costs energy on its own; the bond is not the transfer (slide 7)."},
+    {show:"s06-check",t:0.5,note:"Hands up: one finger for A, two for B, three for C. Count before the press. To tease, click a wrong option: it turns red and shows why it is wrong."},
+    {show:"s06-ans",cls:{"s06-c": "right", "s06-check": "done"},t:0.5,note:"C is right. A (Mg²⁻): a minus charge means extra electrons; a metal loses electrons. B (Mg⁺): that is one electron lost; magnesium loses two."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s07" data-period="1" data-title="The crystal" data-sec="Ionic bonds" data-ref="Reading §4.1.1">
+  <h2>The crystal</h2>
+  <div class="body">
+    <div class="sim" id="cr-sim" data-sim="ionHop" aria-label="Sodium ions and chloride ions packed in a crystal."></div>
+    <div class="col acc">
+      <div class="card" id="cr-pred" data-label="predict"><p class="tag">Predict</p><p>Do the ions stay in pairs? Show thumbs up or down.</p></div>
+      <div class="card word" id="cr-word" data-label="new word"><svg class="ic" viewBox="0 0 100 100" role="img" aria-label="Icon: a crystal, ions in a repeating pattern"><use href="#ic-crystal"/></svg><p class="term">crystal <span class="es">(cristal)</span></p><p class="mean">ions in a pattern that repeats in every direction</p></div>
+      <div class="card rule reg" id="cr-rule" data-label="rule"><p class="tag">Rule</p><p>The pull (attraction) between <span class="nw">+ ions</span> and <span class="nw">− ions</span> is the ionic bond. The formula NaCl gives a ratio, not a molecule.</p></div>
+      <div class="card check" id="cr-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">How many Cl<sup>−</sup> ions touch each Na<sup>+</sup> ion?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="cr-a" data-ok="0" data-fb="One is the pair picture. Count the lit neighbors."><b>A</b><span>1</span></li><li class="opt" id="cr-b" data-ok="1" data-fb="Each Na&lt;sup&gt;+&lt;/sup&gt; touches six Cl&lt;sup&gt;−&lt;/sup&gt; ions."><b>B</b><span>6</span></li><li class="opt" id="cr-c" data-ok="0" data-fb="Eight fits a different crystal (CsCl), not salt."><b>C</b><span>8</span></li></ol>
+        <div class="af"><p class="ans" id="cr-ans" data-label="answer">B. Each Na<sup>+</sup> touches six Cl<sup>−</sup>.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Misconception: "the transfer is the ionic bond". The transfer makes the ions; the attraction in the lattice is the bond. Building the crystal releases about 787 kJ/mol (lattice energy), far more than the transfer costs. Shannon radii: Na⁺ 102 pm, Cl⁻ 181 pm; the lattice model shrinks both so the center ion stays visible.</aside>
+  <script>Deck.frames('s07',[
+    {show:"cr-pred",stage:"cr-sim:attract",focus:"cr-sim",t:0.5,note:"The + and − ions attract and touch. Thumbs: do they stay in pairs?"},
+    {show:"cr-word",stage:"cr-sim:grow",label:"build the crystal",t:0.5,note:"The lattice builds from the center out. Read the word card; students repeat \"crystal, cristal\"."},
+    {stage:"cr-sim:turn",label:"six neighbors",t:1,note:"The center Na⁺ lights with its six Cl⁻ neighbors while the crystal turns. Count them aloud together."},
+    {show:"cr-rule",hide:"cr-word",t:1,note:"Students copy the rule. NaCl is a formula unit: one Na⁺ for every Cl⁻, no NaCl molecules."},
+    {show:"cr-check",t:0.5,note:"Hands up: one finger for A, two for B, three for C."},
+    {show:"cr-ans",cls:{"cr-b": "right", "cr-check": "done"},t:0.5,note:"B is right. A (1): the \"pair\" picture; point at the six lit neighbors. C (8): eight is the count in a different lattice (CsCl), not in salt."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s08" data-period="1" data-title="Covalent bonds" data-sec="Covalent bonds" data-ref="Reading §4.1.2">
+  <h2>Covalent bonds</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="sim" id="s08-tug" data-sim="tugOfWar" data-pairs="Cl-Cl,H-Cl,Na-Cl" aria-label="Two equal teams hold the knot in the middle."></div>
+      <div class="sim" id="s08-sim" data-sim="sharedPair" data-bonds="H-H,Cl-Cl" aria-label="Two atoms share one pair of electrons."></div>
+    </div>
+    <div class="col acc">
+      <div class="card" id="s08-recap" data-label="recap"><p class="tag">Recap</p><p>An even pull keeps the knot in the middle. Atoms can share electrons this way.</p></div>
+      <div class="card" id="s08-h2" data-label="H2"><p class="tag">H–H</p><p>Two H atoms share one pair. Each H now has two electrons, like helium.</p></div>
+      <div class="card" id="s08-cl2" data-label="Cl2"><p class="tag">Cl–Cl</p><p>Each Cl has seven outer electrons. With the shared pair, each Cl has eight around it.</p></div>
+      <div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p>A pair of electrons shared by two atoms is a covalent bond. Atoms joined this way form a molecule (molécula).</p></div>
+      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">In Cl<sub>2</sub>, how many electrons does each Cl count around itself?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s08-a" data-ok="0" data-fb="Seven forgets the shared pair. It counts for both atoms."><b>A</b><span>7</span></li><li class="opt" id="s08-b" data-ok="1" data-fb="Six unshared electrons plus the shared pair make 8."><b>B</b><span>8</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="Fourteen counts the electrons of both atoms together."><b>C</b><span>14</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">B. Six unshared electrons plus the shared pair make 8.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Lewis (1916) proposed the shared pair; Langmuir (1919) named covalence. Lesson 4.3 draws Lewis structures for larger molecules.</aside>
+  <script>Deck.frames('s08',[
+    {show:"s08-recap",stage:"s08-tug:even",focus:"s08-tug",t:0.25,note:"Recap of the hook: equal teams, knot in the middle. Ask: what is the knot? (the shared pair)."},
+    {show:["s08-sim", "s08-h2"],hide:["s08-tug", "s08-recap"],stage:"s08-sim:H2",t:0.75,note:"H₂: two hydrogen atoms share one pair. Ask: why does neither atom take the pair? (same pull)."},
+    {show:"s08-cl2",hide:"s08-h2",stage:"s08-sim:Cl2",t:1,note:"Cl₂: each Cl has seven of its own; sharing one pair gives each eight around it. Misconception: \"each Cl gets 14\" (counting both atoms)."},
+    {show:"s08-rule",t:1,note:"Students copy the rule card. A molecule is a neutral group of atoms joined by covalent bonds."},
+    {show:"s08-check",hide:"s08-cl2",t:0.5,note:"Hands up for A, B or C."},
+    {show:"s08-ans",cls:{"s08-b": "right", "s08-check": "done"},t:0.5,note:"B is right. A (7): forgot that the shared pair counts for both atoms. C (14): counted the electrons of both atoms together."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s09" data-period="1" data-title="Polar and nonpolar" data-sec="Polar and nonpolar" data-ref="Reading §4.1.2">
+  <h2>Polar and nonpolar</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="sharedPair" data-bonds="H-H,H-Cl,H-O,H-F" aria-label="A shared pair moves toward the atom that pulls harder."></div>
+    <div class="col acc">
+      <div class="card" id="s09-eq" data-label="equal pull"><p class="tag">H–H</p><p>Equal pull: the pair stays in the middle. The bond is nonpolar.</p></div>
+      <div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p>The electrons spend more time near one atom. It is the atom with the higher electronegativity. That atom gets a small negative charge, written δ− (delta minus). The other atom gets a small positive charge, δ+.</p></div>
+      <div class="card" id="s09-pred" data-label="predict"><p class="tag">Predict</p><span class="enrow"><span class="enl lbl">Electronegativity (pull on electrons)</span><span class="chips"><span class="chip"><b>H</b><span class="mono">2.20</span></span><span class="chip"><b>Cl</b><span class="mono">3.16</span></span></span></span><p>Which atom gets δ−?</p></div>
+      <div class="card" id="s09-hcl" data-label="H–Cl"><p class="tag">H–Cl</p><p>Cl pulls harder, so the pair leans to Cl. Cl gets δ−, and H gets δ+. This bond is polar.</p></div>
+      <div class="card" id="s09-more" data-label="bigger differences"><p class="tag">O–H and H–F</p><p>A bigger difference makes the pair lean more.</p></div>
+      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p><span class="enrow"><span class="enl lbl">Electronegativity (pull on electrons)</span><span class="chips"><span class="chip"><b>O</b><span class="mono">3.44</span></span><span class="chip"><b>H</b><span class="mono">2.20</span></span></span></span>
+        <p class="q">In O–H, which atom is δ+?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s09-a" data-ok="1" data-fb="H pulls less, so H is δ+. O is δ−."><b>A</b><span>H</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="O pulls harder, so O is δ−, not δ+."><b>B</b><span>O</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="The values differ by 1.24, so the bond is polar."><b>C</b><span>neither</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">A. H pulls less, so H is δ+. O is δ−.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Differences: H–H 0.00, H–Cl 0.96, O–H 1.24, H–F 1.78 (Pauling values). C–H is only 0.35: almost equal sharing. The rule comes before the first δ drawing, so students meet the words before the badges.</aside>
+  <script>Deck.frames('s09',[
+    {show:"s09-eq",stage:"s09-sim:H2",t:0.5,note:"H–H: same atom, same pull, pair centered: nonpolar."},
+    {show:"s09-rule",t:1,note:"Rule first: the pair spends more time near the atom that pulls harder. Say the symbols in words: \"delta minus, a small negative charge\". Students copy the rule."},
+    {show:"s09-pred",hide:"s09-eq",t:0.5,note:"Prediction: the chips show each atom's electronegativity. Which atom gets δ−? Collect a show of hands."},
+    {show:"s09-hcl",hide:"s09-pred",stage:"s09-sim:HCl",t:0.75,note:"The pair leans to Cl; δ− appears on Cl, δ+ on H, as the rule said."},
+    {show:"s09-more",hide:"s09-hcl",stage:"s09-sim:HO",t:0.5,note:"O–H: difference 1.24, the pair leans more. This is the bond in water."},
+    {stage:"s09-sim:HF",t:0.75,note:"H–F: 1.78, the pair leans the most of the three, still shared. Misconception: \"H–F is ionic\" (1.78 is just under the 1.8 guide line)."},
+    {show:"s09-check",t:0.5,note:"Hands up for A, B or C."},
+    {show:"s09-ans",cls:{"s09-a": "right", "s09-check": "done"},t:0.5,note:"A is right. B (O): O pulls harder, so O is δ−, not δ+. C (neither): the values differ by 1.24, so the bond is polar."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s10" data-period="1" data-title="Metallic bonds" data-sec="Metallic bonds" data-ref="Reading §4.1.3">
+  <h2>Metallic bonds</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="electronSea" aria-label="A concert crowd shares beach balls; then metal cations sit in a sea of electrons."></div>
+    <div class="col acc">
+      <div class="card" id="s10-c0" data-label="crowd"><p class="tag">A concert crowd</p><p>Beach balls bounce over everyone. No one owns a ball; the crowd shares them all.</p></div>
+      <div class="card" id="s10-c1" data-label="cores"><p class="tag">Cations</p><p>Each head is now a + ion: a metal cation.</p></div>
+      <div class="card" id="s10-c2" data-label="sea"><p class="tag">Electron sea</p><p>In a metal, the outer electrons are the balls. They belong to the whole metal.</p></div>
+      <div class="card" id="s10-c3" data-label="current"><p class="tag">Current</p><p>A battery pushes the electrons one way. That flow is a current.</p></div>
+      <div class="card" id="s10-c4" data-label="Mg"><p class="tag">Magnesium</p><p>Each Mg atom gives two electrons to the sea.</p></div>
+      <div class="card" id="s10-c5" data-label="Al"><p class="tag">Aluminum</p><p>Each Al atom gives three electrons to the sea.</p></div>
+      <div class="card wirecard" id="s10-c6" data-label="copper"><p class="tag">Copper</p><p>Each Cu atom gives one electron to the sea.</p><figure class="wire"><svg class="wsvg" viewBox="0 0 100 100" role="img" aria-label="Drawing: a copper wire with the insulation stripped back and shiny orange-brown strands"><use href="#ic-wire"/></svg><figcaption>copper wire</figcaption></figure></div>
+      <div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p>Metal cations sit in a sea of delocalized electrons. Their attraction is the metallic bond. Real electrons behave as waves, not dots.</p></div>
+      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Why can a copper wire carry a current?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s10-a" data-ok="1" data-fb="The electrons in the sea move. The cations stay in place."><b>A</b><span>Its electrons can move.</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="In a solid metal, the cations stay in place."><b>B</b><span>Its copper ions move.</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="Shared pairs describe covalent bonds, not metals."><b>C</b><span>Its atoms share pairs.</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">A. The electrons in the sea move. The cations stay in place.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Model limits (objective 4.1.3): electrons are drawn as dots but behave as waves; the model shows one flat layer of a 3D crystal. Each electron dot carries a − wherever the cores carry a +. Copper gives one electron per core in this model. Lesson 4.5 uses the model for other metal properties.</aside>
+  <script>Deck.frames('s10',[
+    {show:"s10-c0",stage:"s10-sim:crowd",t:0.75,note:"Background story: a concert crowd passing beach balls. Ask: who owns the balls? (No one; the crowd shares them.)"},
+    {show:"s10-c1",stage:"s10-sim:cores",t:0.25,note:"The heads become + cores: sodium cations."},
+    {show:"s10-c2",stage:"s10-sim:sea",t:0.5,note:"The balls become drifting electrons, each with a − sign: delocalized, they belong to the whole metal."},
+    {show:"s10-c3",stage:"s10-sim:drift",t:0.75,note:"Battery on: electrons stream toward +, cations stay. Ask: what moves in a wire?"},
+    {show:"s10-c4",hide:"s10-c3",stage:"s10-sim:Mg",t:0.25,note:"Magnesium is in group 2: two valence electrons per atom, cores 2+."},
+    {show:"s10-c5",hide:"s10-c4",stage:"s10-sim:Al",t:0.25,note:"Aluminum, group 13: three per atom, cores 3+."},
+    {show:"s10-c6",hide:"s10-c5",stage:"s10-sim:Cu",t:0.5,note:"Copper: one electron per core in this model. Show the drawing of a stripped copper wire: this is the metal in a charger cable."},
+    {show:"s10-rule",hide:["s10-c0", "s10-c1", "s10-c2"],t:0.75,note:"Students copy the rule. Ask for one thing the model leaves out (electrons are waves; real metals are 3D)."},
+    {show:"s10-check",t:0.5,note:"Hands up for A, B or C. The copper picture stays on screen, so the question matches it."},
+    {show:"s10-ans",cls:{"s10-a": "right", "s10-check": "done"},t:0.5,note:"A is right. B (ions move): in a solid metal the cations stay in the lattice; ions move in solutions, not here. C (shared pairs): that describes covalent bonds, not metals."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary" id="s11" data-period="1" data-title="One picture for three bonds" data-sec="Three bonds" data-ref="Reading §4.1.1 to §4.1.4">
+  <h2>One picture for three bonds</h2>
+  <div class="body">
+    <div class="g3">
+      <span></span>
+      <div class="colh slot"><div class="colin" data-b="s11-c1" data-label="ionic"><svg class="big" viewBox="0 0 100 100" role="img" aria-label="Icon: ionic bond"><use href="#ic-ionic"/></svg><p>ionic</p></div></div>
+      <div class="colh slot"><div class="colin" data-b="s11-c2" data-label="covalent"><svg class="big" viewBox="0 0 100 100" role="img" aria-label="Icon: covalent bond"><use href="#ic-covalent"/></svg><p>covalent</p></div></div>
+      <div class="colh slot"><div class="colin" data-b="s11-c3" data-label="metallic"><svg class="big" viewBox="0 0 100 100" role="img" aria-label="Icon: metallic bond"><use href="#ic-metallic"/></svg><p>metallic</p></div></div>
+      <p class="rh">Particles</p>
+      <p class="cell slot"><span data-b="s11-r1" data-label="particles">+ and − ions</span></p>
+      <p class="cell slot"><span data-b="s11-r1">atoms</span></p>
+      <p class="cell slot"><span data-b="s11-r1">+ ions and electrons</span></p>
+      <p class="rh">Electrons</p>
+      <p class="cell slot"><span data-b="s11-r5" data-label="electrons">transferred</span></p>
+      <p class="cell slot"><span data-b="s11-r5">shared</span></p>
+      <p class="cell slot"><span data-b="s11-r5">delocalized, a sea</span></p>
+      <p class="rh">Held by</p>
+      <p class="cell slot"><span data-b="s11-r2" data-label="what holds them">pull of + and −</span></p>
+      <p class="cell slot"><span data-b="s11-r2">a shared pair</span></p>
+      <p class="cell slot"><span data-b="s11-r2">a sea of electrons</span></p>
+      <p class="rh">Example</p>
+      <p class="cell slot formula"><span data-b="s11-r3" data-label="examples">NaCl</span></p>
+      <p class="cell slot formula"><span data-b="s11-r3">Cl<sub>2</sub></span></p>
+      <p class="cell slot formula"><span data-b="s11-r3">Cu</span></p>
+      <p class="rh">Made of</p>
+      <p class="cell slot hl"><span data-b="s11-r4" data-label="the rule">metal + nonmetal</span></p>
+      <p class="cell slot hl"><span data-b="s11-r4">two nonmetals</span></p>
+      <p class="cell slot hl"><span data-b="s11-r4">one metal</span></p>
+    </div>
+  </div>
+  <aside class="notes">This picture closes the teaching of period 1. Students copy it as one diagram with three columns; the icons match the word strip on slide 5.</aside>
+  <script>Deck.frames('s11',[
+    {t:0.5,note:"The empty table is on screen. Ask: what are the three kinds of bonds? Build the columns as students name them."},
+    {show:"s11-c1",t:0.25,note:"Ionic: + and − ions in a grid; no shared pairs, no molecules."},
+    {show:"s11-c2",t:0.25,note:"Covalent: two atoms overlap; the shared pair sits in the overlap."},
+    {show:"s11-c3",t:0.25,note:"Metallic: + cores in a sea of electrons; each electron dot carries a −."},
+    {show:"s11-r1",t:0.25,note:"Who: ions / atoms / cations and delocalized electrons."},
+    {show:"s11-r5",t:0.25,note:"What the electrons do: transferred (ionic), shared (covalent), delocalized in a sea (metallic)."},
+    {show:"s11-r2",t:0.5,note:"What holds: every bond is an attraction between + and − charges."},
+    {show:"s11-r3",t:0.25,note:"One example each."},
+    {show:"s11-r4",t:0.5,note:"The rule in one line: metal + nonmetal → ionic; nonmetal + nonmetal → covalent; metal alone → metallic."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn" id="s12" data-period="1" data-title="Backpack sort" data-sec="Practice" data-ref="Reading §4.1 Review">
+  <h2>Backpack sort</h2>
+  <div class="body">
+    <div class="card prompt"><p>Call out each bond. Use the table.</p></div>
+    <div class="bag">
+      <div class="item"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: salt packet"><use href="#ic-saltpack"/></svg><p class="nm lbl">salt packet</p><p class="fm lbl">NaCl</p><div class="back"><div data-b="s12-i0" data-label="card 1"><p class="bt ionic lbl">ionic</p><p class="why">Na metal, Cl nonmetal</p></div></div></div>
+      <div class="item"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: water bottle"><use href="#ic-bottle"/></svg><p class="nm lbl">water bottle</p><p class="fm lbl">H<sub>2</sub>O</p><div class="back"><div data-b="s12-i1" data-label="card 2"><p class="bt polar lbl">polar covalent</p><p class="why">O pulls the pair</p></div></div></div>
+      <div class="item"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: charger cable"><use href="#ic-wire"/></svg><p class="nm lbl">charger cable</p><p class="fm lbl">Cu</p><div class="back"><div data-b="s12-i2" data-label="card 3"><p class="bt metallic lbl">metallic</p><p class="why">copper atoms, electron sea</p></div></div></div>
+      <div class="item"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: soda can"><use href="#ic-can"/></svg><p class="nm lbl">soda can</p><p class="fm lbl">Al</p><div class="back"><div data-b="s12-i3" data-label="card 4"><p class="bt metallic lbl">metallic</p><p class="why">aluminum alone, electron sea</p></div></div></div>
+      <div class="item"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: pencil"><use href="#ic-pencil"/></svg><p class="nm lbl">pencil</p><p class="fm lbl">C</p><div class="back"><div data-b="s12-i4" data-label="card 5"><p class="bt nonpolar lbl">covalent</p><p class="why">carbon atoms share pairs</p></div></div></div>
+      <div class="item"><svg class="" viewBox="0 0 100 100" role="img" aria-label="Icon: air you breathe"><use href="#ic-air"/></svg><p class="nm lbl">air you breathe</p><p class="fm lbl">O<sub>2</sub></p><div class="back"><div data-b="s12-i5" data-label="card 6"><p class="bt nonpolar lbl">nonpolar covalent</p><p class="why">two O, equal pull</p></div></div></div>
+    </div>
+  </div>
+  <aside class="notes">Pencil "lead" is graphite: carbon atoms joined by covalent bonds in layers. Water: O 3.44, H 2.20, difference 1.24, polar covalent. O₂: same atoms, nonpolar.</aside>
+  <script>Deck.frames('s12',[
+    {t:1,note:"Students call the bond for each item before you flip it. Allow 30 seconds of table talk."},
+    {show:"s12-i0",t:0.5,note:"Salt: sodium (metal) with chlorine (nonmetal), ionic."},
+    {show:"s12-i1",t:0.5,note:"Water: two nonmetals, difference 1.24, polar covalent. Misconception: \"water is ionic because it dissolves salt\"."},
+    {show:"s12-i2",t:0.5,note:"Copper wire: one metal, metallic bonding."},
+    {show:"s12-i3",t:0.5,note:"Aluminum can: one metal, metallic."},
+    {show:"s12-i4",t:0.5,note:"Pencil graphite: carbon atoms share pairs, covalent."},
+    {show:"s12-i5",t:0.5,note:"Oxygen gas O₂: two identical atoms, nonpolar covalent."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine two" id="s13" data-period="1" data-title="Period 1 exit" data-sec="Exit, period 1" data-ref="Reading §4.1 Review">
+  <h2>Period 1 exit</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>Write one sentence that compares the particles and attractions in three kinds of bonds.</p></div>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s13-w" data-label="write">
+          <p class="tag">Write</p>
+          <ol class="frames"><li>The three bonds differ in what holds the particles: <span class="gap"></span>.</li></ol>
+          <p class="bank"><b>Word bank:</b> <span>attraction</span> <span>ions</span> <span>shared pair</span> <span>electron sea</span></p>
+        </div>
+        <div class="card phase reg" id="s13-s" data-label="sample answer"><p class="tag">Sample answer</p><p>Ionic bonds hold oppositely charged ions. Covalent bonds share pairs of electrons. Metallic bonds hold cations in an electron sea.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Period 1 ends here. Collect the notebooks of three students as a quick check before period 2.</aside>
+  <script>Deck.frames('s13',[
+    {show:"s13-w",t:0.5,note:"Read the prompt. Point at the sentence frame and the word bank."},
+    {timer:120,label:"write 2 min",t:2,note:"Two minutes of silent writing in notebooks."},
+    {show:"s13-s",t:0.5,note:"Students compare with the sample and fix one word. End of period 1."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up, period 2" data-ref="Reading §4.1.1 to §4.1.3">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow">
+      <div class="card"><p>Answer in your notebook. Then check each answer.</p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>What particles make up solid salt?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">Na<sup>+</sup> and Cl<sup>−</sup> ions in a crystal</span></td></tr>
+        <tr><td>In HCl, which atom is δ−?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">Cl, because it pulls harder</span></td></tr>
+        <tr><td>What moves in a copper wire?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">electrons in the electron sea</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve 4.1.1, 4.1.2 and 4.1.3.</aside>
+  <script>Deck.frames('s14',[
+    {t:0.5,note:"Students write while you take attendance."},
+    {timer:90,label:"timer 90 s",t:1.5,note:"Ninety seconds."},
+    {show:"s14-a1",t:0.25,note:"Ions, not molecules: NaCl is a ratio."},
+    {show:"s14-a2",t:0.25,note:"Cl (3.16) pulls harder than H (2.20)."},
+    {show:"s14-a3",t:0.5,note:"Electrons move; the cations stay."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept cw" id="s15" data-period="2" data-title="The electronegativity difference" data-sec="Predicting bonds" data-ref="Reading §4.1.4">
+  <h2>The electronegativity difference</h2>
+  <div class="body">
+    <div class="sim" id="s15-sim" data-sim="enMeter" data-bonds="Cl-Cl,H-Cl,Na-Cl" aria-label="A bar from 0 to 3.3 with the difference of each bond."></div>
+    <div class="col acc">
+      <div class="card" id="s15-def" data-label="the difference"><p class="tag">The difference</p><p>ΔEN means the difference: the larger value minus the smaller value.</p></div>
+      <div class="card" id="s15-guide" data-label="guide lines"><p class="tag">Guide</p><p>The lines at 0.4 and 1.8 are a guide, not a wall. Bonds change slowly along the bar.</p></div>
+      <div class="card rule reg" id="s15-rule" data-label="rule"><p class="tag">Rule</p><p>Subtract the smaller value from the larger one. Below 0.4, the bond is nonpolar covalent. From 0.4 to 1.8, it is polar covalent. Above 1.8, it is ionic.</p></div>
+      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p><span class="enrow"><span class="enl lbl">Electronegativity (pull on electrons)</span><span class="chips"><span class="chip"><b>Ca</b><span class="mono">1.00</span></span><span class="chip"><b>O</b><span class="mono">3.44</span></span></span></span>
+        <p class="q">What does the guide predict for Ca–O?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s15-a" data-ok="0" data-fb="Nonpolar needs a difference below 0.4. Here it is 2.44."><b>A</b><span>nonpolar</span></li><li class="opt" id="s15-b" data-ok="0" data-fb="Polar covers 0.4 to 1.8. The difference 2.44 is above 1.8."><b>B</b><span>polar</span></li><li class="opt" id="s15-c" data-ok="1" data-fb="3.44 − 1.00 = 2.44, above 1.8: ionic."><b>C</b><span>ionic</span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">C. 3.44 − 1.00 = 2.44, above 1.8: ionic.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Guide from OpenStax Chemistry 2e: "just a general guide, however, with many exceptions". The bar colors blend at 0.4 and 1.8 on purpose.</aside>
+  <script>Deck.frames('s15',[
+    {show:"s15-def",stage:"s15-sim:bar",t:0.25,note:"Δ (delta) means \"difference\". Always larger minus smaller, so ΔEN is never negative."},
+    {show:"s15-guide",stage:"s15-sim:lines",t:0.5,note:"The lines are a guide, not a wall: bond character changes gradually."},
+    {stage:"s15-sim:Cl-Cl",t:0.25,note:"Ask for the subtraction first: 3.16 − 3.16 = 0.00, nonpolar."},
+    {stage:"s15-sim:H-Cl",t:0.5,note:"3.16 − 2.20 = 0.96, polar covalent."},
+    {stage:"s15-sim:Na-Cl",t:0.5,note:"3.16 − 0.93 = 2.23, ionic. Misconception: \"a cutoff proves the bond type\" (it does not; slide 17)."},
+    {show:"s15-rule",hide:"s15-def",t:1,note:"Students copy the rule card."},
+    {show:"s15-check",hide:"s15-guide",t:0.5,note:"Students subtract on whiteboards first, then hands up."},
+    {show:"s15-ans",cls:{"s15-c": "right", "s15-check": "done"},t:0.5,note:"C is right (2.44). A (nonpolar): only below 0.4. B (polar): 0.4 to 1.8; 2.44 is well above. Also calcium is a metal and oxygen a nonmetal."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="Evidence from the table" data-sec="Predicting bonds" data-ref="Reading §4.1.4">
+  <h2>Evidence from the table</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="ptMap" data-pairs="Na-Cl,H-Cl,Cu-Cu" data-caption="0" data-band="214" aria-label="The periodic table with metals, nonmetals and a pair of elements."></div>
+    <div class="ptrow blk" id="s16-row" data-label="pairs" style="height:214px"><div class="stack">
+      <p class="caprow" id="s16-p1" data-label="Na and Cl">Na and Cl: a metal and a nonmetal. The bond is ionic.</p>
+      <p class="caprow" id="s16-p2" data-label="H and Cl">H and Cl: two nonmetals. They share a pair: covalent.</p>
+      <p class="caprow" id="s16-p3" data-label="Cu and Cu">Cu alone: one metal. The bond is metallic.</p>
+      <div class="rulerow reg" id="s16-rule" data-label="rule"><p>A metal and a nonmetal: electrons transfer. <b class="bn lbl">Ionic bond.</b></p><p>Two nonmetals: electrons are shared. <b class="bn lbl">Covalent bond.</b></p><p>A metal alone: electrons are delocalized, a sea. <b class="bn lbl">Metallic bond.</b></p></div>
+      <div class="checkrow" id="s16-check" data-label="check">
+        <p class="q" id="s16-q"><span class="tag">Check:</span> Which pair forms a covalent bond?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s16-a" data-ok="0" data-fb="K is a metal, so K–Br is ionic."><b>A</b><span>K–Br</span></li><li class="opt" id="s16-b" data-ok="1" data-fb="N and O are both nonmetals. They share pairs."><b>B</b><span>N–O</span></li><li class="opt" id="s16-c" data-ok="0" data-fb="Mg is a metal, so Mg–O is ionic."><b>C</b><span>Mg–O</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">B. N and O are both nonmetals. They share pairs.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div></div>
+  </div>
+  <aside class="notes">Second line of evidence. Metals (left and middle) have low ionization energies and electronegativities; nonmetals (upper right) have high ones. Metalloids along the staircase are left untinted.</aside>
+  <script>Deck.frames('s16',[
+    {stage:"s16-sim:outline",focus:"s16-sim",t:0.25,note:"Ask: where are the metals? where are the nonmetals? Students point on their own tables."},
+    {stage:"s16-sim:metals",t:0.25,note:"Metals tint from the left: groups 1 and 2, the transition metals, and the lower p-block."},
+    {stage:"s16-sim:nonmetals",t:0.25,note:"Nonmetals tint from the right; the staircase divides them. Hydrogen is a nonmetal."},
+    {show:["s16-row", "s16-p1"],stage:"s16-sim:Na-Cl",t:0.5,note:"Na and Cl: metal with nonmetal, ionic. Same answer as the difference (2.23)."},
+    {show:"s16-p2",hide:"s16-p1",stage:"s16-sim:H-Cl",t:0.5,note:"H and Cl: two nonmetals, covalent (polar, 0.96)."},
+    {show:"s16-p3",hide:"s16-p2",stage:"s16-sim:Cu-Cu",t:0.25,note:"Copper alone: metallic."},
+    {show:"s16-rule",hide:"s16-p3",stage:"s16-sim:nonmetals",t:1,note:"Students copy the three lines. They match slide 11."},
+    {show:"s16-check",hide:"s16-rule",t:0.5,note:"Hands up for A, B or C."},
+    {show:"s16-ans",cls:{"s16-b": "right", "s16-check": "done"},t:0.5,note:"B is right. A (K and Br): potassium is a metal, so the bond is ionic. C (Mg and O): magnesium is a metal, ionic."}
+  ]);</script>
+</section>
+
+<section class="slide t-example" id="s17" data-period="2" data-title="Near the line" data-sec="Predicting bonds" data-ref="Reading §4.1.4">
+  <h2>Near the line</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="enMeter" data-bonds="H-F,Mg-Cl,Fe-Cl" aria-label="Three bonds placed near the 1.8 line."></div>
+    <div class="acc">
+      <div class="card" id="s17-pred" data-label="predict"><p class="tag">Predict</p><p>Is a difference close to 1.8 strong evidence for ionic?</p></div>
+      <div class="card stepscard" id="s17-steps" data-label="H–F"><p class="tag">Close to 1.8</p><ol class="steps">
+        <li id="s17-1"><span class="k">H–F</span><span>Difference 1.78: molecules. HF boils at 20 °C.</span></li>
+        <li id="s17-2" data-label="Mg–Cl"><span class="k">Mg–Cl</span><span>Difference 1.85: an ionic solid. It melts at 714 °C.</span></li>
+        <li id="s17-3" data-label="so what"><span class="k">So</span><span>Close numbers, very different substances. Near 1.8 the number alone is weak evidence.</span></li>
+        <li id="s17-4" data-label="Fe–Cl"><span class="k">Fe–Cl</span><span>Difference 1.33, yet named like an ionic compound (Lesson 4.2).</span></li>
+      </ol></div>
+      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">MgCl<sub>2</sub> has a difference of 1.85. How strong is that number alone as evidence for ionic?</p>
+        <ol class="opts" data-lay="row"><li class="opt" id="s17-a" data-ok="0" data-fb="1.85 is too close to the line to be strong alone."><b>A</b><span>strong</span></li><li class="opt" id="s17-b" data-ok="1" data-fb="1.85 is only 0.05 above 1.8. Use the table too."><b>B</b><span>weak</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="1.85 is above 1.8, so it supports ionic, weakly."><b>C</b><span>against</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">B. 1.85 is only 0.05 above 1.8. Use the table too.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">HF boils at 19.5 °C (NIST); MgCl₂ melts at 714 °C (PubChem). FeCl₃ (1.33) and CuO (1.54) are partly covalent but are named as ionic compounds because names follow composition, metal + nonmetal.</aside>
+  <script>Deck.frames('s17',[
+    {show:"s17-pred",stage:"s17-sim:lines",t:0.5,note:"Prediction: hands up for \"strong\" or \"weak\"."},
+    {show:["s17-steps", "s17-1"],hide:"s17-pred",stage:"s17-sim:H-F",t:0.25,note:"H–F: 3.98 − 2.20 = 1.78, just below 1.8. HF is made of molecules and boils at 20 °C."},
+    {show:"s17-2",stage:"s17-sim:Mg-Cl",t:0.25,note:"Mg–Cl: 3.16 − 1.31 = 1.85, just above. MgCl₂ is an ionic solid that melts at 714 °C."},
+    {show:"s17-3",t:0.5,note:"0.07 apart, very different substances. The number near 1.8 is weak evidence; add the table (metal + nonmetal) and properties."},
+    {show:"s17-4",stage:"s17-sim:Fe-Cl",t:0.5,note:"Fe–Cl: 3.16 − 1.83 = 1.33. Partly covalent, still named as an ionic compound (Lesson 4.2)."},
+    {show:"s17-check",t:0.5,note:"Hands up for A, B or C."},
+    {show:"s17-ans",cls:{"s17-b": "right", "s17-check": "done"},t:0.5,note:"B is right. A (strong): 1.85 is too close to the line to be strong alone. C (against): 1.85 is above 1.8 and Mg is a metal, so the evidence supports ionic, weakly."}
+  ]);</script>
+</section>
+
+<section class="slide t-cer" id="s18" data-period="2" data-title="Bonding argument: I do, we do" data-sec="Bonding arguments" data-ref="Reading §4.1.5">
+  <h2>Bonding argument: I do, we do</h2>
+  <div class="body">
+    <div class="stack">
+      <p class="hdr" id="s18-h1" data-label="I do">I do: potassium fluoride, KF.</p>
+      <p class="hdr" id="s18-h2" data-label="we do">We do: hydrogen chloride, HCl. Say each part first.</p>
+    </div>
+    <div class="stack">
+      <div class="sim" id="s18-sim" data-sim="cerBuilder" aria-label="Four boxes: claim, evidence, reasoning, strength.">
+        <div data-set="KF"><p data-part="claim">Potassium fluoride (KF) is ionic.</p>
+          <p data-part="evidence"><span class="enrow"><span class="enl lbl">Electronegativity (pull on electrons)</span><span class="chips"><span class="chip"><b>K</b><span class="mono">0.82</span></span><span class="chip"><b>F</b><span class="mono">3.98</span></span></span></span>The difference is 3.16. K is a metal; F is a nonmetal.</p>
+          <p data-part="reasoning">A difference above 1.8 predicts ionic. A metal gives electrons to a nonmetal.</p>
+          <p data-part="strength">Strong. 3.16 is far above 1.8, and both kinds of evidence agree.</p></div>
+        <div data-set="HCl"><p data-part="claim">The bond in HCl is polar covalent.</p>
+          <p data-part="evidence"><span class="enrow"><span class="enl lbl">Electronegativity (pull on electrons)</span><span class="chips"><span class="chip"><b>H</b><span class="mono">2.20</span></span><span class="chip"><b>Cl</b><span class="mono">3.16</span></span></span></span>The difference is 0.96. Both are nonmetals.</p>
+          <p data-part="reasoning">0.96 is between 0.4 and 1.8. Two nonmetals share the pair unequally. Cl is δ−.</p>
+          <p data-part="strength">Strong. 0.96 is far from both lines, and both kinds of evidence agree.</p></div>
+      </div>
+      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q">Which evidence best supports “KF is ionic”?</p>
+        <ol class="opts col1" data-lay="col"><li class="opt" id="s18-a" data-ok="1" data-fb="Values and positions are evidence. Color and state are not."><b>A</b><span>metal + nonmetal, difference 3.16</span></li><li class="opt" id="s18-b" data-ok="0" data-fb="Color does not show the type of bond."><b>B</b><span>KF is a white solid.</span></li><li class="opt" id="s18-c" data-ok="0" data-fb="The state of fluorine says nothing about the compound KF."><b>C</b><span>F is a gas.</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">A. Values and positions are evidence. Color and state are not.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Four parts: claim, evidence (both values, the difference, positions on the table), reasoning (the guide and what metals and nonmetals do), strength (distance from 0.4 and 1.8, and whether both kinds of evidence agree).</aside>
+  <script>Deck.frames('s18',[
+    {show:"s18-h1",stage:"s18-sim:empty",t:0.25,note:"Show the four empty boxes. Name each part."},
+    {stage:"s18-sim:KF-claim",t:0.25,note:"I do: think aloud. The claim names the bond type."},
+    {stage:"s18-sim:KF-evidence",t:0.5,note:"Both values, the difference, and the positions on the table."},
+    {stage:"s18-sim:KF-reasoning",t:0.5,note:"The rule that links evidence to claim."},
+    {stage:"s18-sim:KF-strength",t:0.25,note:"Strong: far from both lines and both kinds of evidence agree."},
+    {show:"s18-h2",hide:"s18-h1",stage:"s18-sim:HCl-claim",t:0.5,note:"We do: students say the claim before the press."},
+    {stage:"s18-sim:HCl-evidence",t:0.5,note:"Students supply 2.20, 3.16 and 0.96 before the press."},
+    {stage:"s18-sim:HCl-reasoning",t:0.75,note:"Students supply the rule: between 0.4 and 1.8, two nonmetals share unequally."},
+    {stage:"s18-sim:HCl-strength",t:0.5,note:"Strong because 0.96 is far from both lines."},
+    {show:"s18-check",hide:["s18-h2", "s18-sim"],label:"check",t:0.5,note:"Hands up for A, B or C."},
+    {show:"s18-ans",cls:{"s18-a": "right", "s18-check": "done"},t:0.5,note:"A is right. B (white solid): color is not evidence for a bond type. C (F is a gas): the element’s state says nothing about the compound KF."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn tblmid" id="s19" data-period="2" data-title="You do: three bonds" data-sec="Bonding arguments" data-ref="Reading §4.1.5">
+  <h2>You do: three bonds</h2>
+  <div class="body">
+    <div class="qrow">
+      <div class="card"><p>Find each difference. Predict the bond type.</p><p class="small">Then write a full argument for one bond.</p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill">
+      <thead><tr><th>Bond</th><th>Electronegativity (pull on electrons)</th><th>Difference</th><th>Bond type</th></tr></thead>
+      <tbody>
+        <tr><td>Li–F</td><td><span class="chips"><span class="chip"><b>Li</b><span class="mono">0.98</span></span><span class="chip"><b>F</b><span class="mono">3.98</span></span></span></td><td class="slot"><span class="mono" data-b="yt-1" data-label="answer 1">3.00</span></td><td class="slot"><span data-b="yt-1">ionic, strong</span></td></tr>
+        <tr><td>N–H</td><td><span class="chips"><span class="chip"><b>N</b><span class="mono">3.04</span></span><span class="chip"><b>H</b><span class="mono">2.20</span></span></span></td><td class="slot"><span class="mono" data-b="yt-2" data-label="answer 2">0.84</span></td><td class="slot"><span data-b="yt-2">polar, N is <span class="dm">δ−</span></span></td></tr>
+        <tr><td>C–S</td><td><span class="chips"><span class="chip"><b>C</b><span class="mono">2.55</span></span><span class="chip"><b>S</b><span class="mono">2.58</span></span></span></td><td class="slot"><span class="mono" data-b="yt-3" data-label="answer 3">0.03</span></td><td class="slot"><span data-b="yt-3">nonpolar</span></td></tr>
+      </tbody>
+    </table>
+    <p data-b="yt-2">N–H is a bond in ammonia, NH<sub>3</sub>. C–S is a bond in carbon disulfide, CS<sub>2</sub>.</p>
+  </div>
+  <aside class="notes">You do. Circulate during the timer. Look for "smaller minus larger" (negative differences) and for arguments without a strength part.</aside>
+  <script>Deck.frames('s19',[
+    {t:0.5,note:"Read the task. Students work alone in notebooks."},
+    {timer:180,label:"timer 3 min",t:3,note:"Three minutes. Early finishers write the full argument for one bond: claim, evidence, reasoning, strength."},
+    {show:"yt-1",t:0.5,note:"3.98 − 0.98 = 3.00. Far above 1.8 and metal with nonmetal: strong."},
+    {show:"yt-2",t:0.5,note:"3.04 − 2.20 = 0.84. N pulls harder, so N is δ− and H is δ+."},
+    {show:"yt-3",t:0.5,note:"2.58 − 2.55 = 0.03. Two nonmetals sharing almost equally."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 4.1.1 to 4.1.3">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses the same five steps.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s20-s1"><b class="lbl">Think · 30 s</b><span>alone, no talking</span></li>
+        <li id="s20-s2"><b class="lbl">Talk · 60 s</b><span>tell your partner, then listen</span></li>
+        <li id="s20-s3"><b class="lbl">Write · 90 s</b><span>use the sentence frames</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>tick each success criterion</span></li>
+        <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check 30 s, compare 60 s.</aside>
+  <script>Deck.frames('s20',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint 1" data-ref="Objective 4.1.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A student calls the transferred electron the ionic bond. Explain the error. What holds solid salt together?</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. What does the student claim?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The transfer only <span class="gap"></span>.</li><li>The ionic bond is <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>forms the ions</span> <span>attraction</span> <span>oppositely charged</span> <span>crystal</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write that…</p><ul class="crit"><li>the transfer only forms ions?</li><li>the bond is the attraction between ions?</li><li>salt is a crystal of ions?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The transfer only forms the ions. The attraction between oppositely charged ions is the ionic bond.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check 30 s, compare 60 s. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.25,note:"Read the prompt aloud. Ask: what does the student claim? (The transferred electron is the bond.)"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the electron is the bond\"."},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.5,note:"Students tick each criterion they met and fix one line."},
+    {show:"s21-sample",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.75,note:"Compare with the sample. Reading §4.1.1 Key idea: an ionic bond is the attraction between oppositely charged ions."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint 2" data-ref="Objective 4.1.2">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>Cl<sub>2</sub> and HCl each contain one shared electron pair. Explain why Cl<sub>2</sub> is nonpolar, but HCl is polar. Identify the δ− atom.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What is the same in both?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Cl<sub>2</sub> is nonpolar because <span class="gap"></span>.</li><li>HCl is polar because <span class="gap"></span>.</li><li>The δ− atom is <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>electronegativity</span> <span>equal pull</span> <span>unequal sharing</span> <span>pulls harder</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write that…</p><ul class="crit"><li>equal pull in Cl<sub>2</sub>?</li><li>Cl pulls harder in HCl?</li><li>Cl is δ−?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Both Cl atoms have the same electronegativity. In HCl, Cl pulls harder and is δ−.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check 30 s, compare 60 s. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.25,note:"Read the prompt aloud. Both molecules have one shared pair; the difference is the pull."},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"HCl is ionic\" or \"H is δ−\"."},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.5,note:"Students tick each criterion they met and fix one line."},
+    {show:"s22-sample",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.75,note:"Compare with the sample. Reading §4.1.2 Key idea: unequal sharing gives partial charges and a polar bond."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint 3" data-ref="Objective 4.1.3">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg"><p>A copper wire carries an electric current. Use the electron-sea model to explain why. Name one limitation of the model.</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. It has two parts.</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The electrons in copper <span class="gap"></span>.</li><li>A current flows because <span class="gap"></span>.</li><li>The model leaves out <span class="gap"></span>.</li></ol><p class="bank"><b>Word bank:</b> <span>cations</span> <span>electron sea</span> <span>move freely</span> <span>waves</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write that…</p><ul class="crit"><li>electrons in the sea move?</li><li>cations stay in place?</li><li>one model limit?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Delocalized electrons flow through the metal, so copper conducts. Real electrons are waves.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check 30 s, compare 60 s. The question stays on screen on every frame.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.25,note:"Read the prompt aloud. Two parts: why copper conducts, and one limit of the model."},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"copper ions move\" (they stay in the lattice)."},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.5,note:"Students tick each criterion they met and fix one line."},
+    {show:"s23-sample",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.75,note:"Compare with the sample. Other limits: one flat layer shown, a real metal is a 3D crystal."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s24" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 4.1.4 and 4.1.5">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Solid salt is made of…</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>ions</span></li></ol><p class="reason">Salt is a crystal of Na<sup>+</sup> and Cl<sup>−</sup> ions. It has no molecules.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">In HCl, the shared pair sits…</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>closer to Cl</span></li></ol><p class="reason"><span class="enrow"><span class="enl lbl">Electronegativity (pull on electrons)</span><span class="chips"><span class="chip"><b>Cl</b><span class="mono">3.16</span></span><span class="chip"><b>H</b><span class="mono">2.20</span></span></span></span>Cl pulls harder.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">A copper wire is held together by…</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>cations in a sea of electrons</span></li></ol><p class="reason">Copper alone is a metal: a metallic bond.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        <div class="card prompt reg"><p>How can the periodic table predict the kind of bond two elements form?</p></div>
+        <ol class="rail"><li id="s24-r1">Claim</li><li id="s24-r2">Evidence</li><li id="s24-r3">Reasoning</li><li id="s24-r4">Self-check</li><li id="s24-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s24-f1">Claim: The periodic table predicts a bond from <span class="gap"></span>.</li>
+              <li id="s24-f2" data-label="evidence">Evidence: For example, <span class="gap"></span> and <span class="gap"></span> differ by <span class="gap"></span>.</li>
+              <li id="s24-f3" data-label="reasoning">Reasoning: This works because <span class="gap"></span>.</li>
+            </ol>
+            <p class="bank" id="s24-bank"><b>Word bank:</b> <span>electronegativity</span> <span>difference</span> <span>metal</span> <span>nonmetal</span> <span>guide</span></p></div>
+            <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write…</p><ul class="crit"><li>a claim that answers the question?</li><li>two values and their difference?</li><li>reasoning from the guide and the table positions?</li></ul></div>
+            <div class="card reg" id="s24-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Look up both values on the table and subtract. A metal and a nonmetal above 1.8 form ions. Two nonmetals share electrons.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Then the CER exit ticket on the driving question; the question stays on screen while the sample shows. Collect the exit tickets.</aside>
+  <script>Deck.frames('s24',[
+    {show:["s24-A", "s24-p1"],t:0.5,note:"Answer 1: ions. Hands up if you predicted A. Compare with the counts from slide 4."},
+    {show:"s24-p2",hide:"s24-p1",t:0.5,note:"Answer 2: closer to Cl. Ask a student who changed their mind to say why."},
+    {show:"s24-p3",hide:"s24-p2",t:1,note:"Answer 3: cations in a sea of electrons. Option C (+ and − copper ions) was the common wrong idea."},
+    {show:["s24-B", "s24-fr", "s24-f1"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.5,note:"Exit ticket. Claim first: what does the table give you? (electronegativity values and positions)."},
+    {show:"s24-f2",cls:{"s24-r1": "done", "s24-r2": "now"},t:0.5,note:"Evidence: two values and the difference, plus positions."},
+    {show:"s24-f3",cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: the guide and what metals and nonmetals do. Three minutes of writing."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.5,note:"Self-check with the three criteria."},
+    {show:"s24-sample",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.5,note:"Compare with the sample. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s25" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can…</p>
+    <ol class="rate">
+        <li id="s25-t1"><span><b class="mono lbl">4.1.1</b> explain how ions form and attract.</span><span class="rev">Review: slides 6 and 7</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">4.1.2</b> tell polar from nonpolar bonds.</span><span class="rev">Review: slides 8 and 9</span></li>
+        <li id="s25-t3"><span><b class="mono lbl">4.1.3</b> describe the electron sea in metals.</span><span class="rev">Review: slide 10</span></li>
+        <li id="s25-t4"><span><b class="mono lbl">4.1.4</b> predict a bond type from the table.</span><span class="rev">Review: slides 11, 15 to 17</span></li>
+        <li id="s25-t5"><span><b class="mono lbl">4.1.5</b> argue for a bond type with evidence.</span><span class="rev">Review: slides 18 and 19</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the slides named on the right, then the missions: Predict the bond, Find a partner, Build the argument. Lesson 4.2 uses ion charges to write formulas and names.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.25,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s25-t1": "now"},label:"target 1",t:0.25,note:"Fingers for target 4.1.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "now"},label:"target 2",t:0.25,note:"Fingers for target 4.1.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "now"},label:"target 3",t:0.25,note:"Fingers for target 4.1.3. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "", "s25-t4": "now"},label:"target 4",t:0.25,note:"Fingers for target 4.1.4. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "", "s25-t4": "", "s25-t5": "now"},label:"target 5",t:0.25,note:"Fingers for target 4.1.5. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
+<!-- part: 04-slides end -->

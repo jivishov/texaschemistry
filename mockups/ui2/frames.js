@@ -17,16 +17,17 @@
    Exit code 1 on any failure. Requests to other hosts (the web fonts) are answered empty. */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const MOCK = path.resolve(__dirname, '..');
+const MOCK = path.resolve(__dirname, '..', '..');   // the site's root, where the unit folders are
 const ORIGIN = 'https://www.claudeusercontent.com';
 const all = () => { const out = [];
   for (const d of fs.readdirSync(MOCK).filter(d => /^unit\d+$/.test(d)).sort((a, b) => a.slice(4) - b.slice(4))) {
     const dir = path.join(MOCK, d), fl = fs.readdirSync(dir);
     if (fl.includes('index.html')) out.push(path.join(dir, 'index.html'));
+    if (!fl.some(f => /^lesson-[\d-]+\.html$/.test(f))) continue;
     fl.filter(f => /^lesson-[\d-]+\.html$/.test(f)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).forEach(f => out.push(path.join(dir, f)));
     if (fl.includes('casefile.html')) out.push(path.join(dir, 'casefile.html'));
   }
-  ['index.html', 'lesson-ui-mock.html'].forEach(f => fs.existsSync(path.join(MOCK, f)) && out.push(path.join(MOCK, f)));
+  ['index.html'].forEach(f => fs.existsSync(path.join(MOCK, f)) && out.push(path.join(MOCK, f)));
   return out; };
 const files = process.argv.slice(2).map(f => path.resolve(f));
 
@@ -76,7 +77,7 @@ async function probe(kind) {
       if (Math.max(...f.map(x => x.top)) - Math.min(...f.map(x => x.top)) > 1 || Math.max(...b) - Math.min(...b) > 1 || Math.max(...f.map(x => x.height)) - Math.min(...f.map(x => x.height)) > 1) say.push('the footers of a row of tiles do not line up'); });
     r.steps.push(['keep the tile rules' + (say.length ? ' (' + [...new Set(say)].slice(0, 6).join('; ') + ')' : ''), !say.length]);
     r.tiles = lessons.map(t => [...t.querySelectorAll('.links a')].map(x => x.getAttribute('href')));
-  } else r.steps.push(['show unit cards', document.querySelectorAll('.lgrid > .lcard').length > 0]);
+  } else r.steps.push(['show unit cards', document.querySelectorAll('a.ltile[data-unit]').length > 0]);
   return r;
 }
 
@@ -90,7 +91,7 @@ async function probe(kind) {
     const text = fs.readFileSync(f, 'utf8'), name = path.relative(MOCK, f), line = [];
     /* the kind of page, from the page itself (any folder): a case file page, a unit page with its lesson tiles, the hub with
        its unit cards, else a lesson page */
-    const kind = /<body class="casepage"/.test(text) ? 'case' : /class="card ltile/.test(text) ? 'unit' : /class="card lcard"/.test(text) ? 'hub' : 'lesson';
+    const kind = /<body class="casepage"/.test(text) ? 'case' : /<main class="unitpage hub"/.test(text) ? 'hub' : /class="card ltile/.test(text) ? 'unit' : /class="card lcard"/.test(text) ? 'hub' : 'lesson';
     for (const how of ['file', 'srcdoc', 'sandbox']) {
       const p = await ctx.newPage(), errs = [];
       p.on('pageerror', e => errs.push(String(e.message).split('\n')[0].slice(0, 150)));
