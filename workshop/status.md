@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 01 accepted after fix 01a (deck md5 85fe13941769edcdbe64182c4595e6be); at the teacher gate, waiting for the teacher's remarks through the managing session. Next: step 02 (blueprint deck line about 27, dark theme and zoom matrix, kit README and docs/handoff-2-1.md, FINAL.md).
-waiting_for: teacher review of deck 2.1 (via session_01QHCxikrnbo4yQrit3GAVzQ)
+step: 02 (deck 2.1 accepted by the teacher with judgment calls 1 to 7; step 02 released with remark R1, slide 13's gold atoms; merge into main released after review 02 is accepted; brief 02 written; implementer running)
+waiting_for: nothing
 
 ## Handoff to a new orchestrator session
 
