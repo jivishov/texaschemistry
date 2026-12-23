@@ -71,7 +71,7 @@ No pull request (the teacher asked for the merges). Neither merge had a conflict
 - **Workshop record.**
   - `ASSIGNMENT.md`, `lessons/6-6.md`, `plan/6-6.md` (revision 2).
   - Briefs 01 to 04, with their reports and reviews, and `log.md`.
-  - The step artifacts: `artifacts/01` and `/02` (about 20 MB), removed at the first merge prep, in the branch history at `4a89108`; `artifacts/03` and `/04` (zoom evidence, scans, sheets; about 21 MB), removed at the second merge prep, in the branch history at ARTS2. No brief images.
+  - The step artifacts: `artifacts/01` and `/02` (about 20 MB), removed at the first merge prep, in the branch history at `4a89108`; `artifacts/03` and `/04` (zoom evidence, scans, sheets; about 21 MB), removed at the second merge prep, in the branch history at `72da323`. No brief images.
 
 ## Suite summary
 
