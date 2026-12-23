@@ -37,7 +37,7 @@ const CAP=320;
   const meets=(l,b,pad)=>l.x1>b[0]-pad&&l.x0<b[0]+b[2]+pad&&l.y1>b[1]-pad&&l.y0<b[1]+b[3]+pad;
   if(!process.env.ONLY_MOTION)for(const r of list)for(let f=0;f<r.nf;f++){const v=await visit(r,f),m=v.meta,c=m.cur||{},key=r.title.replace('Bench: ','')+(f?' (frame '+f+')':'');seen[r.sim+':'+r.stage]=1;
     ok(`${key}: labels at 36 px or more (painter minFont ${v.minFont})`,v.minFont>=36||v.minFont==null&&!(c.texts||[]).length);
-    ok(`${key}: shapes at 60 px or more (smallest ${c.minShape})`,c.minShape>=60);
+    ok(`${key}: shapes at 60 px or more (smallest ${c.minShape}${c.shapes===0?', no shape drawn':''})`,c.minShape>=60||c.minShape==null&&c.shapes===0);
     ok(`${key}: zoom sub-units (${v.units})`,v.units>=1);
     ok(`${key}: no canvas text cut at an edge`,v.out===0,v.out);
     ok(`${key}: every label and shape 12 px or more inside the panel's border (closest ${v.panel.min} px${v.panel.worst?', '+v.panel.worst:''})`,v.panel.min!=null&&v.panel.min>=12,v.panel);
@@ -88,6 +88,8 @@ const CAP=320;
   const ctx=await browser.newContext({viewport:{width:1920,height:1080}});await ctx.clock.install({time:1e6});const cp=await ctx.newPage();
   cp.on('console',m=>{if(m.type()==='error')errors.push(m.text())});cp.on('pageerror',e=>errors.push('pageerror: '+e.message));
   await cp.addInitScript(instrument);await cp.goto('file://'+L.DECK);await cp.clock.runFor(500);await cp.waitForFunction(()=>window.Deck&&Deck.slides.length>0);
+  /* the clock stands still between runs (pauseAt): the probes' own work between two runs takes no time on it, so every paint is 1/60 s after the last */
+  await cp.clock.pauseAt(await cp.evaluate(()=>Date.now())+20);
   await cp.evaluate(F.PANEL71);await cp.evaluate(()=>{window.__T71REC=1});
   const runs=[],changes=[],opens=[],extra={};
   const take=id=>cp.evaluate(id=>{const h=document.getElementById(id),L=h.__t71log||[];h.__t71log=[];return L},id);

@@ -22,6 +22,9 @@ const DHE=+grab(/3\.44 nm ÷ (0\.\d+) nm = 13\.2/,TXT,'the He diameter')[1];
 const PERL=grab(/(\d\.\d{3}) × 10\^(\d+) molecules/,TXT,'molecules per liter');const PER_L=+(PERL[1]+'e'+PERL[2]);
 const DETOH=+grab(/diffusion coefficient in air at 298 K is (0\.\d+) cm\^2\/s/,TXT,'ethanol D')[1];
 if(MN2!==28.01||MHE!==4.003||DN2!==.364||DHE!==.26||PER_L!==2.461e22||DETOH!==.129)throw new Error('reading: data '+[MN2,MHE,DN2,DHE,PER_L,DETOH]);
+/* the reading's species table SP (diameters in nm and colors): N2, He and the scent's EtOH */
+const SPT={};for(const m of READ.matchAll(/(?:^|[\s{,])(?:SP\.)?(\w+)(?::|=)\{f:'([^']+)',name:'([^']+)',d:([.\d]+),color:'(#[0-9a-f]{6})'/g))SPT[m[1]]={f:m[2],name:m[3],d:+m[4],color:m[5]};
+if(!SPT.N2||!SPT.He||!SPT.EtOH||SPT.N2.d!==DN2||SPT.He.d!==DHE)throw new Error('reading: SP '+JSON.stringify(SPT));
 /* the lesson sheet's givens (workshop/lessons/7-1.md, "Data the deck may use") */
 const T25=298.15,TK=273.15,ATM=101325,NM3_PER_L=1e24,V_AIR=500,ROOM_M=8,X_CM=800,DAY=86400;
 const T={room:298,low:150,high:300,cold:80};
@@ -45,6 +48,11 @@ const W={perL,perMol,spacing,ratio:+roundDp(spacing,2)/DN2,fill:Math.PI*Math.pow
   ke:1.5*KB*T25,rmsN2:vrms(MN2,T25),rmsHe:vrms(MHE,T25),speedRatio:Math.sqrt(MN2/MHE),warm:(40*100+27315)/(20*100+27315),
   doubled:(2*(27*100+27315)-27315)/100,fly:ROOM_M/V_AIR,d1:Math.sqrt(6*DETOH*60),d10:Math.sqrt(6*DETOH*600),d60:Math.sqrt(6*DETOH*3600),
   cross:X_CM*X_CM/(6*DETOH),days:X_CM*X_CM/(6*DETOH)/DAY,root6:Math.sqrt(6)};
+/* the deck's own derived values (plan section 10 item 2): the mean speed √(8RT/πM); the wall hits per cm² a second, n·v̄/4; the
+   collisions a second at 475 m/s over 65 nm; the doubled-Celsius energy rise; the mass ratio; 15 times the distance */
+const vmean=(M,t)=>Math.sqrt(8*R*t/(Math.PI*M/1000));
+Object.assign(W,{vmeanN2:vmean(MN2,T25),hits:ATM/(KB*T25)*vmean(MN2,T25)/4/1e4,collide:475/65e-9,rise54:(54*100+27315)/(27*100+27315),massRatio:MN2/MHE,
+  far:X_CM/53,d40:Math.sqrt(6*DETOH*40*60),cond:77-TK,sixtieth:1/60});
 /* [name, computed, as printed] */
 const ARITH=[['molecules per liter of air at 25 °C and 1 atm (× 10²²)',perL/1e22,'2.461'],['nm³ per molecule',perMol,'40.63'],['spacing (nm)',spacing,'3.44'],
   ['spacing in N₂ diameters, 3.44 ÷ 0.364',W.ratio,'9.45'],['the share molecules fill (%)',W.fill,'0.0622'],['spacing in He diameters, 3.44 ÷ 0.26',W.heRatio,'13.2'],
@@ -130,5 +138,5 @@ if(STAGES.length!==45)throw new Error('facts: '+STAGES.length+' stages');
 /* no ellipsis, no "STP", no hyphen-minus for a minus sign in canvas text */
 const NO_MARKS=/…|\bSTP\b|\.\.\./;
 
-module.exports={R,NA,KB,MN2,MHE,DN2,DHE,PER_L,DETOH,T25,TK,T,W,ARITH,plain,roundDp,sigRound,sigOf,agrees,share,dist,vrms,vmp,eq,near,contrast,PANEL71,SLOW,
+module.exports={R,NA,KB,MN2,MHE,DN2,DHE,PER_L,DETOH,T25,TK,T,W,ARITH,SPT,vmean,ATM,plain,roundDp,sigRound,sigOf,agrees,share,dist,vrms,vmp,eq,near,contrast,PANEL71,SLOW,
   LIVE,ORDER,STAGES,NO_MARKS,NB};

@@ -185,7 +185,7 @@ function chainRun(cfg){const H=1/120,RAMP=.8;let B=null,chain=null,stage=null,la
    (about 115 px/s for nitrogen), so that few scent molecules reach the right half while its frame is up (the seed is chosen on the bench). */
 const GB={k:66,W:12,H:6.2,f1:2.5,f2:3.5};               // gasBox: 792 x 409.2 px; N2 at 2.5 times 0.91 nm = 60.06 px
 const GB_SL={fill:slowdown(MM.N2,T_ROOM,GB.k),warm:slowdown(MM.N2,T_HIGH,GB.k),mix:slowdown(MM.He,T_HIGH,GB.k,280),sum:slowdown(MM.N2,T_ROOM,GB.k)};
-const PB={k:56,W:12,H:7.5,f:4,n:12,seed:11};           // path: 672 x 420 px; 1.456 nm = 81.5 px
+const PB={k:58,W:12,H:7.5,f:4,n:12,seed:11};           // path: 696 x 435 px; 1.456 nm = 84.4 px
 const PB_SL=slowdown(MM.N2,T_HIGH,PB.k);
 const DB={k:47,W:24,H:8,f:4,nAir:22,nScent:6,seed:43}; // diffuse: 1128 x 376 px; 1.456 nm = 68.4 px
 const DB_SL=slowdown(MM.N2,T_ROOM,DB.k,115);
@@ -281,7 +281,7 @@ function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,w=chipW(g,s,px),h=chipH(p
 function disc(g,x,y,r,k,st){const s=SP[k];g.circle(x,y,r,s.color,g.c('ink'),3);
   if(k==='EtOH'){const c=g.ctx;c.beginPath();c.arc(x,y,r*.56,0,2*Math.PI);c.lineWidth=3;c.strokeStyle=g.c('ink');c.stroke()}if(st)st.add(2*r)}
 /* the smallest primary shape of the last paint, for the 60 px rule */
-function stats(){let m=Infinity;return {reset(){m=Infinity},add(d){if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null}}}
+function stats(){let m=Infinity,n=0;return {reset(){m=Infinity;n=0},add(d){n++;if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null},get n(){return n}}}
 /* a box's walls: 4 px --ink just outside the inner rectangle the discs move in, the inside --card */
 function walls(g,b,xr){const w=xr==null?b.w:xr;g.rrect(b.x-2,b.y-2,w+4,b.h+4,6,g.c('card'),g.c('ink'),4)}
 /* a wall-hit mark: a 3 px --an arc 4 px or more outside the wall's outer edge, centred where the disc hit, fading over 0.6 s */
@@ -523,8 +523,8 @@ D.sim('gasBox',function(host){
 /* a box's legend items beside or under it: species swatches at their drawn size and their names (--ink) */
 function legendDraw(g,items,st){const ink=g.c('ink'),out=[];items.forEach(x=>{disc(g,x.x+x.d/2,x.y,x.d/2,x.k,st);out.push(lab(g,x.t,x.x+x.d+14,x.y,{align:'left',color:ink}))});return out}
 const legW=(g,k,d,t)=>d+14+tw(g,t,36);
-/* path: the reading's pathBox; nitrogen at 300 K in a box 12 x 7.5 nm (672 x 420 px), 12 molecules at 4 times (81.5 px, 22.2% of
-   the area); disc 0 ringed 6 px --e, its last 40 straight segments 3 px --e; the chip "collisions: N" from the count press on */
+/* path: the reading's pathBox; nitrogen at 300 K in a box 12 x 7.5 nm (696 x 435 px), 12 molecules at 4 times (84.4 px, 22.2% of
+   the area); disc 0 ringed 6 px --e (over its edge), its last 40 straight segments 3 px --e; the chip "collisions: N" from the count press on */
 const PBS=['still','play','count'];
 const pbSent=()=>['A model, slowed about '+PB_SL.text+' times.','Molecules drawn '+PB.f+' times their real size.','So they meet far more often.','Colors are a code.'];
 const pbCap=()=>[pbSent().join(' ')];
@@ -540,7 +540,9 @@ D.sim('path',function(host){
     if(s!=='still'&&B.trail&&B.trail.length){const c=g.ctx;c.save();c.beginPath();c.moveTo(b.x+B.trail[0][0]*k,b.y+B.trail[0][1]*k);B.trail.slice(1).forEach(([x,y])=>c.lineTo(b.x+x*k,b.y+y*k));
       c.lineTo(b.x+q.x*k,b.y+q.y*k);c.lineWidth=3;c.strokeStyle=e;c.lineJoin='round';c.lineCap='round';c.stroke();c.restore();segs=B.trail.length}
     B.P.forEach(x=>disc(g,b.x+x.x*k,b.y+x.y*k,x.r*k,x.k,st));
-    g.circle(b.x+q.x*k,b.y+q.y*k,q.r*k+4,null,e,6);
+    /* the ring, 6 px --e, straddles the disc's edge (r - 2 to r + 4): touching a wall, it reaches no further than the wall's outer edge,
+       so the drawing stays 12 px inside its panel */
+    g.circle(b.x+q.x*k,b.y+q.y*k,q.r*k+1,null,e,6);
     E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,b.w,b.h],count:s==='count'?B.count:null,colls:B.colls,walls0:B.walls0,trail:B.trail.length});
     legendDraw(g,L.leg,st);
     let cb=null;if(s==='count')cb=chip(g,'collisions: '+B.count,L.chip.x,L.chip.y,e,{align:'left'});
@@ -566,9 +568,11 @@ const dbCap=()=>[dbSent().join(' ')];
 D.sim('diffuse',function(host){
   const st=stats(),params={};DBS.forEach(s=>params[s]={k:1});let last={};const E=engine(host,DBM);captions(host,dbCap());
   const bw=DB.W*DB.k,bh=DB.H*DB.k,d=DB.f*SP.N2.d*DB.k;
-  function plan(g,R){const top=12+36,rowH=d,H=top+bh+12+rowH,x0=R.x0+Math.max(0,(R.W-bw)/2),y0=R.y0+Math.max(0,(R.H-H)/2)+top;
-    const items=[['N2','nitrogen'],['EtOH','ethanol (scent)']],cw=chipW(g,'scent in the right half: 6 of 6'),iw=items.reduce((a,[k,t])=>a+legW(g,k,d,t),0)+48,rowW=iw+48+cw;
-    let x=x0+(bw-rowW)/2;const ry=y0+bh+12+rowH/2,leg=items.map(([k,t])=>{const o={k,d,t,x,y:ry};x+=legW(g,k,d,t)+48;return o});
+  /* the legend's swatches 60 px (the drawn discs are 68.4 px): the row fits the band's room with the 12 px panel margin */
+  const sw=60;
+  function plan(g,R){const top=12+36,rowH=sw,H=top+bh+12+rowH,x0=R.x0+Math.max(0,(R.W-bw)/2),y0=R.y0+Math.max(0,(R.H-H)/2)+top;
+    const items=[['N2','nitrogen'],['EtOH','ethanol (scent)']],cw=chipW(g,'scent in the right half: 6 of 6'),iw=items.reduce((a,[k,t])=>a+legW(g,k,sw,t),0)+48,rowW=iw+48+cw;
+    let x=x0+(bw-rowW)/2;const ry=y0+bh+12+rowH/2,leg=items.map(([k,t])=>{const o={k,d:sw,t,x,y:ry};x+=legW(g,k,sw,t)+48;return o});
     return {box:{x:x0,y:y0,w:bw,h:bh},leg,chip:{x,y:ry},rh:{x:x0+bw*.75,y:y0-12-18},fits:bw<=R.W+.5&&H<=R.H+.5&&rowW<=R.W+.5}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),b=L.box,k=DB.k,mu=g.c('muted');
     const B=E.box(I,g);walls(g,b);g.line(b.x+b.w/2,b.y+6,b.x+b.w/2,b.y+b.h-6,mu,3,[14,10]);
@@ -578,7 +582,7 @@ D.sim('diffuse',function(host){
     last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],box:[Math.round(b.x),Math.round(b.y),bw,bh],right:n,air:B.P.filter(x=>x.k==='N2').length,
       texts:said_.slice(),minShape:st.min,gap:Math.round(pbox.gaps(B).disc*k*100)/100,rmsPx:{N2:Math.round(pbox.rmsOf(B,'N2')*k*(B.rho==null?1:B.rho)*10)/10,EtOH:Math.round(pbox.rmsOf(B,'EtOH')*k*(B.rho==null?1:B.rho)*10)/10}};SAID=null}
   function parts(R){const g=g0(),L=plan(g,R),b=L.box,cw=chipW(g,'scent in the right half: 6 of 6');
-    return {L,P:{box:rb(b.x-4,b.y-4,b.w+8,b.h+8),rh:rb(L.rh.x-tw(g,'right half',36)/2,L.rh.y-18,tw(g,'right half',36),36),legend:uni(...L.leg.map(x=>rb(x.x,x.y-d/2,legW(g,x.k,d,x.t),d))),chip:rb(L.chip.x,L.chip.y-chipH(40)/2,cw,chipH(40))}}}
+    return {L,P:{box:rb(b.x-4,b.y-4,b.w+8,b.h+8),rh:rb(L.rh.x-tw(g,'right half',36)/2,L.rh.y-18,tw(g,'right half',36),36),legend:uni(...L.leg.map(x=>rb(x.x,x.y-x.d/2,legW(g,x.k,x.d,x.t),x.d))),chip:rb(L.chip.x,L.chip.y-chipH(40)/2,cw,chipH(40))}}}
   return liveSim(host,{stages:DBS,params,live:s=>s==='play'||s==='noair',draw,dur:700,
     bounds:(p,I)=>{const {P}=parts(room(host,I)),u=uni(...Object.values(P));return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
     units:(p,I)=>{const {P}=parts(room(host,I)),U=[ub(uni(P.box,P.rh,P.legend),'the box with its legend',6),ub(P.chip,'the scent count',8)];const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
@@ -663,12 +667,13 @@ const rampDist=t=>{if(t<=0)return 0;if(t>=.8)return t-.4;const x=t/.8;return .8*
 function liveClock(){let t=0,last=null;return {reset(){t=0;last=null},get t(){return t},at(clock,paused){let dt=last==null?0:clock-last;last=clock;if(paused||!(dt>0)||dt>.25)dt=0;t+=dt;return t}}}
 D.sim('room',function(host){
   const st=stats(),params={room:{f:0},fly:{f:1},wait:{f:1},currents:{f:1}};let last={};const CK=liveClock(),SNAP_T=6;captions(host,rmCap());
-  /* the drawing: 1340 x 400 px at most, centred in the room; everything placed from the flight line yf */
-  function plan(g,R){const DW=Math.min(R.W,1340),x0=R.x0+(R.W-DW)/2,yTop=R.y0+Math.max(0,(R.H-400)/2),yf=yTop+160,yfl=yf+170;
+  /* the drawing: 1340 px wide at most and 400 to 480 px tall (a taller room spaces it: half the extra height over the flight line yf,
+     half between it and the floor), centred in the room; everything placed from the flight line yf */
+  function plan(g,R){const DW=Math.min(R.W,1340),DH=Math.max(400,Math.min(R.H,480)),E=DH-400,x0=R.x0+(R.W-DW)/2,yTop=R.y0+Math.max(0,(R.H-DH)/2),yf=yTop+160+E/2,yfl=yf+170+E/2;
     const heater=rb(x0,yfl-90,80,90),desk=rb(x0+100,yf+70,330,yfl-yf-70),bottle=rb(x0+370,yf-30,60,100),cap=rb(x0+382,yf-48,36,18);
     const headR=40,hx=x0+DW-headR-60,xn=hx-headR,student={head:[hx,yf,headR],torso:rb(hx-30,yf+headR+4,70,yfl-yf-headR-40),desk:rb(xn-210,yf+86,190,20)};
     const xs=bottle.x1+14+30,xe=xn-34;
-    return {x0,DW,yTop,yf,yfl,heater,desk,bottle,cap,student,xn,xs,xe,dim:{y:yfl+40,x0:bottle.x0+30,x1:xn},fits:R.H>=400-.5&&R.W>=1100}}
+    return {x0,DW,DH,yTop,yf,yfl,heater,desk,bottle,cap,student,xn,xs,xe,dim:{y:yfl+40,x0:bottle.x0+30,x1:xn},fits:R.H>=400-.5&&R.W>=1100}}
   /* the current's path: a cubic from the bottle's mouth up over the room and down to the nose */
   const pathPt=(L,u)=>{const P0=[L.bottle.x0+30,L.yf-64],P1=[L.x0+520,L.yTop+10],P2=[L.xn-260,L.yTop+10],P3=[L.xe,L.yf],m=1-u;
     return [m*m*m*P0[0]+3*m*m*u*P1[0]+3*m*u*u*P2[0]+u*u*u*P3[0],m*m*m*P0[1]+3*m*m*u*P1[1]+3*m*u*u*P2[1]+u*u*u*P3[1]]};
@@ -708,10 +713,10 @@ D.sim('room',function(host){
       /* the bench's probe (scratch-check.js): the scent discs on screen, each with its index */
       if(window.__T71REC&&on){const rec=host.__t71log||(host.__t71log=[]);rec.push({c:I.clock,s,live:!!I.live,t:tcur,P:SC});if(rec.length>20000)rec.shift()}}
     last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],f:p.f,mol,scent,currents:live,trail:false,t:tcur,texts:said_.slice(),minShape:st.min};SAID=null}
-  function box(g,R,s){const L=plan(g,R),P=[rb(L.x0,L.yTop+(s==='currents'?0:0),L.DW,400)];return {L,u:uni(...P)}}
+  function box(g,R,s){const L=plan(g,R),P=[rb(L.x0,L.yTop,L.DW,L.DH)];return {L,u:uni(...P)}}
   return liveSim(host,{stages:RMS,params,live:s=>s==='currents',draw,dur:{room:700,fly:3000,wait:700,currents:700},
     bounds:(p,I)=>{const {u}=box(g0(),room(host,I),I.stage);return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
-    units:(p,I)=>{const R=room(host,I),g=g0(),L=plan(g,R),U=[unit(L.x0-6,L.yTop-6,L.DW+12,412,'the room with its dimension line')];const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    units:(p,I)=>{const R=room(host,I),g=g0(),L=plan(g,R),U=[unit(L.x0-6,L.yTop-6,L.DW+12,L.DH+12,'the room with its dimension line')];const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
     meta:(p,s)=>{const cur=last.stage===s;return {stage:s,live:s==='currents',fly:{m:ROOM_M,v:V_AIR,s:FLY_S,text:FLY_S.toFixed(3)+NB+'s'},firstCurrents:'currents',currents:s==='currents',trail:false,
       chips:s==='fly'?[grp(V_AIR)+NB+'m/s',FLY_S.toFixed(3)+NB+'s']:s==='wait'?['a few minutes later']:[],caption:rmCap()[0],cur:cur?last:null}}},{ctl:{reset:()=>CK.reset()}})});
 
@@ -731,16 +736,17 @@ const syCap=()=>['A simulation: a drawing, not to scale.','A sketch, not to scal
 const syGeo=L=>{const TRAVEL=(L-SY.head)*SY.air,out=TRAVEL+20;return {L,TRAVEL,out,sw:SY.cap+L+out+SY.thumb}};
 D.sim('syringes',function(host){
   const st=stats(),params={still:{a:0,c:0},push:{a:1,c:0},inside:{a:1,c:1}};let last={};captions(host,syCap());
-  /* the room's barrel: beside the side column only the push arrows stand beside the syringes; in the full picture the close-ups too */
-  function geo(g,R){const lw=Math.max(tw(g,'air',36),tw(g,'water',36)),side=R.mode.startsWith('side'),k=1+SY.air,
-      extra=SY.cap-SY.head*SY.air+20+SY.thumb+(side?12+SY.arrow:48+SY.cd+16+lw);
-    return Object.assign(syGeo(Math.min(SY.Lmax,Math.floor((R.W-extra)/k))),{lw,side})}
+  /* the room's barrel: before the close-ups (still, push, and beside the side column) only the push arrows stand beside the
+     syringes; on inside the close-ups too, so the barrels are shorter there (the picture is laid out again as the close-ups fade in) */
+  function geo(g,R,c){const lw=Math.max(tw(g,'air',36),tw(g,'water',36)),side=R.mode.startsWith('side'),cl=!side&&c>0,k=1+SY.air,
+      extra=SY.cap-SY.head*SY.air+20+SY.thumb+(cl?48+SY.cd+16+lw:12+SY.arrow);
+    /* 8 px kept free across the room (4 px a side), so the drawing stays 12 px or more inside the panel's border */
+    return Object.assign(syGeo(Math.min(SY.Lmax,Math.floor((R.W-8-extra)/k))),{lw,side,cl})}
   /* rows: the close-ups' pitch; the drawing centred in the room (with the close-ups on inside, without them before) */
-  function plan(g,R,c){const G=geo(g,R),P=SY.cd+24,H=SY.cd+P,wFull=G.sw+48+SY.cd+16+G.lw,wSy=G.sw+12+SY.arrow;
-    /* beside the side column the syringes are centred; in the full picture they stand where inside puts them, at every stage, so the
-       close-ups fade in beside them and nothing moves */
-    const W=G.side?wSy:wFull,x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-H)/2);
-    return {G,x0,y0,rows:[y0+SY.cd/2,y0+SY.cd/2+P],bx:x0+SY.cap,cx:x0+G.sw+48+SY.cd/2,lw:G.lw,W,wFull,fits:(G.side?wSy:Math.max(wSy,wFull))<=R.W+.5&&H<=R.H+.5&&G.L>=300&&!(G.side&&c>0)}}
+  function plan(g,R,c){const G=geo(g,R,c),P=SY.cd+16,H=SY.cd+P,wFull=G.sw+48+SY.cd+16+G.lw,wSy=G.sw+12+SY.arrow;
+    /* the syringes with their push arrows centred; on inside, with the close-ups beside them, the whole picture centred */
+    const W=G.cl?wFull:wSy,x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-H)/2);
+    return {G,x0,y0,rows:[y0+SY.cd/2,y0+SY.cd/2+P],bx:x0+SY.cap,cx:x0+G.sw+48+SY.cd/2,lw:G.lw,W,wFull,fits:W<=R.W+.5&&H<=R.H+.5&&G.L>=300&&!(G.side&&c>0)}}
   function syringe(g,L,yc,k,name,a){const ink=g.c('ink'),G=L.G,bx=L.bx,by=yc-SY.bh/2,hx=bx+G.L-SY.head-(k==='air'?G.TRAVEL*a:SY.water*a);
     g.rrect(bx-SY.cap,yc-20,SY.cap+6,40,6,g.c('card2'),ink,3);
     g.rrect(bx,by,G.L,SY.bh,10,g.c('card'),ink,4);st.add(SY.bh);
@@ -840,7 +846,7 @@ D.sim('speedChart',function(host){
       if(show){const v=kt.vrms(r.M,T25),x=X(L,v),t=grp(Math.round(v))+NB+'m/s';g.line(x,RW.base,x,RW.top-6,e,3,[10,8]);chip(g,t,x,RW.top-12-chipH(40)/2,e);rms.push(t)}});
     for(let v=0;v<=L.vmax;v+=1000)lab(g,grp(v),X(L,v),L.yTick,{color:ink});
     lab(g,'speed (m/s)',L.x0+L.AW/2,L.yAx,{color:mu});
-    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],axis:L.vmax,barPx:Math.round(L.bw*100)/100,rowPx:L.Hr,rows:showHe?2:1,rms,texts:said_.slice(),minShape:st.min};SAID=null}
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],axis:L.vmax,barPx:Math.round(L.bw*100)/100,rowPx:L.Hr,rows:showHe?2:1,rms,texts:said_.slice(),minShape:st.min,shapes:st.n};SAID=null}
   const parts=(R)=>{const g=g0(),L=plan(g,R);return {L,P:{r1:rb(L.x0-6,L.yT-18,L.AW+12,L.rows[0].base+10-L.yT+18),r2:rb(L.x0-6,L.rows[1].top-chipH(40)-12,L.AW+12,L.yAx+18-(L.rows[1].top-chipH(40)-12))}}};
   return D.canvasSim(host,{stages:SCS,params,draw,dur:700,
     bounds:(p,I)=>{const {P}=parts(room(host,I)),u=uni(P.r1,P.r2);return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
@@ -880,7 +886,7 @@ D.sim('rootChart',function(host){
       /* left of the point (60 min) the label and the chip sit under the curve: the curve falls to the left, so each clears it at its left end */
       if(!right){const cu=px=>L.Y(rcX(Math.max(0,(px-L.x0)/L.PW*RC.tmax))),d=Math.max(0,cu(lx-tw(g,q.lab,36))+12+18-ly,cu(lx-cw)+12+chipH(40)/2-cy);ly+=d;cy+=d}
       lab(g,q.lab,lx,ly,{align:al,color:ink});chip(g,q.chip,lx,cy,ink,{align:al,bg:g.c('card2'),edge:g.c('line'),ink})});
-    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],curve,points:shown.map(i=>pts[i].chip),texts:said_.slice(),minShape:st.min};SAID=null}
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],curve,points:shown.map(i=>pts[i].chip),texts:said_.slice(),minShape:st.min,shapes:st.n};SAID=null}
   const parts=R=>{const L=plan(g0(),R);return {L,P:{chart:rb(R.x0,R.y0,R.W,R.H)}}};
   return D.canvasSim(host,{stages:RCS,params,draw,dur:700,
     bounds:(p,I)=>{const {P}=parts(room(host,I)),u=P.chart;return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
