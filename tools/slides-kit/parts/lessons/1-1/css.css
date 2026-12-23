@@ -1,0 +1,33 @@
+/* ===== Lesson 1.1 deck only (inserted into the shared head at build time); rules copied from parts/lessons/6-6/css.css (css-66), itself
+   from 6.5, 6.4 and 6.3, and adapted ===== */
+/* Unit 1 color code (workshop/plan/1-1.md section 3): observation --accent (shared), inference --e (dark #cc99ff, as css-51 and css-61
+   set it; the shared dark --e is amber), independent variable --iv, dependent variable --dv, controlled variables --muted with an "="
+   mark, the control group a dashed --ink ring; values never get a role color */
+:root{--iv:#a35200;--dv:#2b55b8}
+:root[data-theme="dark"]{--e:#cc99ff;--iv:#ffb25e;--dv:#8fb3ff}
+/* lesson tints (plan section 3): shapes only, never a role color, each named in words where it matters; light tints in the light theme,
+   deep tints in the dark theme (its --ink is light), so the marks and labels inside them keep 3 : 1 in both: the tank water (clear) and
+   its cloud, the plants, the gravel, the white film, the probe's beam, glass, the phone's battery level (one neutral tint at every
+   level), the two kinds of atoms of the law-and-theory model, the filter and the probe (--metal: lighter than the shared value in the light
+   theme and deeper in the dark theme, so their --ink edges keep 3 : 1); the white film's edge is a fixed ink (#10201c) in both */
+:root{--water:#e9f1f0;--cloud:#c3c8c4;--plant:#437f41;--gravel:#b9ab94;--film:#fbfbf4;--beam:#f3dc6a;--glass:#e4eef2;--batt:#a7b7b1;
+  --atomA:#ece4d2;--atomB:#b9c6d2;--metal:#8a929b}
+:root[data-theme="dark"]{--water:#1f2d2c;--cloud:#4c534f;--plant:#64a35f;--gravel:#6e6455;--film:#d9d9cf;--beam:#857428;--glass:#263840;
+  --batt:#5c6d67;--atomA:#6e6656;--atomB:#4e5c6a;--metal:#626b68}
+/* real-world symbols keep their own colors, fixed in both themes (plan call 9): the safety signs and the GHS red */
+:root,:root[data-theme="dark"]{--safe:#1f7a4d;--warnY:#f7c600;--ghsred:#d8231f}
+/* wide concept slides: the picture over the whole body, the side column on the right (640 px; 580, 540 and 500 where a slide's room
+   needs it), the check band under the picture on slides 6 and 9 (their options in one row) */
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:640px;background:var(--slide)}
+.sidecol.n580{width:580px}.sidecol.n540{width:540px}.sidecol.n500{width:500px}
+.sidecol.acc{display:flex;gap:12px}
+.t-concept.wide .ptrow.ckb{height:320px;display:flex;flex-direction:column;justify-content:stretch;align-items:stretch}
+.ptrow.ckb>.card,.ptrow.ckb>.blk{flex:1 1 auto}.ptrow.ckb>.blk:not(.on){display:none}
+/* slide 3 (t-launch): the tank above its band */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+/* slide 19 (t-example): the picture 58%, the column 42% (css-66) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
