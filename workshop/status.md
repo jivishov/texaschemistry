@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 01 (implementer stopped 16:53 UTC on the usage limit after the bench; checkpoint committed; implementer resumed at B1 README, gen_slides.py next)
+step: 01a (deck 2.1 built 733bf3a, md5 a6a0fc89; review 01 accepted with fix round 01a: slide 12 and 18 checks beside their picture, cloud `one` point visible, slide 25 Q3 reason; implementer running)
 waiting_for: nothing
 
 ## Handoff to a new orchestrator session
