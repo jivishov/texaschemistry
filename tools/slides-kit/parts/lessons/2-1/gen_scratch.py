@@ -1,7 +1,8 @@
 # Writes scratch.html: the Lesson 2.1 animation bench, one scratch slide per stage of every animation (brief A1's order, 47 stages).
 # Each slide holds one host in the template and the rooms the deck gives that stage (gen_slides.py): the hook (slide 2's band); the
 # launch (slide 3's band); a wide concept slide's picture over its two-line caption band d1, over no band (full: slide 7's ratio steps),
-# beside the 691 px side column (side: slide 8's postulates card), over a one-row check in its band (ck7, ck9, ck16: slides 7, 9 and 16)
+# beside the 691 px side column (side: slide 8's postulates card; slide 12's r6 answer beside the lab and its vote beside Thomson's
+# prediction), over a one-row check in its band (ck7, ck9, ck16: slides 7, 9 and 16)
 # or over slide 16's rule card B with the orbit caption (rb); slide 14's summary (sum: the three lines and the thread under the models);
 # slide 20's t-example column (ex). A label names the animation and the stage; the stage is set on frame 0; a stage the deck shows in more
 # than one room gets one frame per room (frame 0 the first), and a room of another template gets its own scratch slide right after.
@@ -30,7 +31,7 @@ ROOMS = {
     'daltonPair': {'c/ratio': ['full'], 'n/ratio': ['full'], 's/given': ['ck7'], '*': ['d1']},
     'atomModels': {'dalton': ['side'], 'row3': ['sum'], 'court/1': ['ex'], 'court/2': ['ex'], 'court/3': ['ex'], '*': ['d1']},
     'cathodeTube': {'plates': ['d1', 'ck9'], '*': ['d1']},
-    'goldFoil': {'*': ['d1']},
+    'goldFoil': {'lab': ['d1', 'side'], 'thomson': ['d1', 'side'], '*': ['d1']},
     'bohrLadder': {'ladder': ['rb', 'd1'], 'drop32': ['d1', 'ck16'], 'drop62': ['ck16'], '*': ['d1']},
     'uncertainty': {'*': ['d1']},
     'cloud': {'*': ['d1']},
@@ -68,7 +69,7 @@ for typ, stages in ORDER:
             label = f'{typ} · {stage}' + (f' ({R[0]})' if gi else '')
             host = f'<div class="sim" id="{sid}-sim" data-sim="{typ}" aria-label="{typ} at the stage {stage}"></div>'
             tpl, parts, fr = tplOf(R[0]), [host], []
-            side = f'<div class="sidecol col acc" id="{sid}-side"><div class="card" data-zoom="none"><p class="tag">Bench</p><p>{label}: the postulates card stands in this column.</p></div></div>'
+            side = f'<div class="sidecol col acc" id="{sid}-side"><div class="card" data-zoom="none"><p class="tag">Bench</p><p>{label}: a card or a check stands in this column.</p></div></div>'
             bands = []
             for i, r in enumerate(R):
                 st = f"stage:'{sid}-sim:{stage}'," if i == 0 else ''

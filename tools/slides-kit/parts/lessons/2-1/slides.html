@@ -1,0 +1,826 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<radialGradient id="g-dal21" cx=".35" cy=".32" r=".75"><stop offset="0" stop-color="#d9dbe6"/><stop offset="1" stop-color="#7b8097"/></radialGradient>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-model" viewBox="0 0 160 120"><rect x="20" y="12" width="120" height="96" rx="10" class="f-card2 k-ink" stroke-width="3"/><circle cx="80" cy="60" r="32" fill="none" class="k-ink" stroke-width="4"/><path d="M80 28v64M48 60h64" class="k-ink" stroke-width="2" stroke-dasharray="5 5"/></symbol>
+<symbol id="ic-evid" viewBox="0 0 160 120"><circle cx="46" cy="74" r="8" class="f-ink"/><circle cx="68" cy="56" r="8" class="f-ink"/><circle cx="90" cy="70" r="8" class="f-ink"/><circle cx="68" cy="64" r="38" fill="none" class="k-acc" stroke-width="6"/><path d="M96 92l42 22" class="k-acc" stroke-width="12" stroke-linecap="round"/></symbol>
+<symbol id="ic-law" viewBox="0 0 160 120"><circle cx="30" cy="40" r="13" class="f-ink"/><rect x="15" y="66" width="30" height="30" rx="5" fill="none" class="k-ink" stroke-width="4"/><circle cx="80" cy="40" r="13" class="f-ink"/><rect x="65" y="66" width="30" height="30" rx="5" fill="none" class="k-ink" stroke-width="4"/><circle cx="130" cy="40" r="13" class="f-ink"/><rect x="115" y="66" width="30" height="30" rx="5" fill="none" class="k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-theory" viewBox="0 0 160 120"><path d="M14 12h132v70H62l-28 26V82H14Z" class="f-card2 k-ink" stroke-width="3" stroke-linejoin="round"/><text x="80" y="60" text-anchor="middle" font-size="38" font-weight="700" class="f-acc">why?</text></symbol>
+<symbol id="ic-atom" viewBox="0 0 160 120"><circle cx="80" cy="60" r="48" fill="url(#g-dal21)" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-post" viewBox="0 0 160 120"><text x="22" y="37" font-size="28" font-weight="700" class="f-acc">1</text><path d="M48 28h96" class="k-ink" stroke-width="7" stroke-linecap="round"/><text x="22" y="69" font-size="28" font-weight="700" class="f-acc">2</text><path d="M48 60h96" class="k-ink" stroke-width="7" stroke-linecap="round"/><text x="22" y="101" font-size="28" font-weight="700" class="f-acc">3</text><path d="M48 92h96" class="k-ink" stroke-width="7" stroke-linecap="round"/></symbol>
+<symbol id="ic-cathode" viewBox="0 0 160 120"><rect x="8" y="34" width="144" height="58" rx="29" fill="none" class="k-ink" stroke-width="3"/><path d="M30 48v30" class="k-an" stroke-width="9" stroke-linecap="round"/><path d="M40 63h96" class="k-acc" stroke-width="7" stroke-linecap="round"/><text x="30" y="26" text-anchor="middle" font-size="30" font-weight="700" class="f-an">−</text></symbol>
+<symbol id="ic-ratio" viewBox="0 0 160 120"><text x="80" y="44" text-anchor="middle" font-size="36" font-weight="700" class="f-ink">charge</text><path d="M28 62h104" class="k-ink" stroke-width="6" stroke-linecap="round"/><rect x="50" y="72" width="60" height="44" rx="8" class="f-warm"/><text x="80" y="104" text-anchor="middle" font-size="34" font-weight="700" class="f-on">g</text></symbol>
+<symbol id="ic-alpha" viewBox="0 0 160 120"><path d="M12 60h62" class="k-acc" stroke-width="6" stroke-linecap="round" stroke-dasharray="3 12"/><circle cx="110" cy="60" r="32" class="f-acc"/><path d="M110 44v32M94 60h32" class="k-on" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="ic-electron" viewBox="0 0 160 120"><circle cx="80" cy="60" r="46" class="f-an"/><path d="M58 60h44" class="k-on" stroke-width="8" stroke-linecap="round"/></symbol>
+<symbol id="ic-nucleus" viewBox="0 0 160 120"><circle cx="80" cy="60" r="50" fill="none" class="k-ink" stroke-width="3" stroke-dasharray="6 6"/><circle cx="80" cy="60" r="16" class="f-cat"/><path d="M80 51v18M71 60h18" class="k-on" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-photon" viewBox="0 0 160 120"><path d="M10 60c10-22 20-22 30 0s20 22 30 0 20-22 30 0 20 22 30 0" fill="none" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M132 44l20 16-20 16" fill="none" class="k-ink" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-mom" viewBox="0 0 160 120"><circle cx="48" cy="60" r="28" class="f-warm"/><path d="M86 60h56M126 44l16 16-16 16" fill="none" class="k-ink" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-prob" viewBox="0 0 160 120"><circle cx="86.0" cy="60.0" r="4.5" class="f-an"/><circle cx="70.8" cy="66.9" r="4.5" class="f-an"/><circle cx="81.3" cy="47.6" r="4.5" class="f-an"/><circle cx="90.5" cy="71.2" r="4.5" class="f-an"/><circle cx="61.3" cy="57.3" r="4.5" class="f-an"/><circle cx="97.3" cy="51.0" r="4.5" class="f-an"/><circle cx="74.3" cy="77.3" r="4.5" class="f-an"/><circle cx="69.3" cy="43.1" r="4.5" class="f-an"/><circle cx="102.9" cy="66.8" r="4.5" class="f-an"/><circle cx="56.5" cy="68.0" r="4.5" class="f-an"/><circle cx="91.2" cy="40.3" r="4.5" class="f-an"/><circle cx="88.2" cy="81.5" r="4.5" class="f-an"/><circle cx="55.4" cy="48.3" r="4.5" class="f-an"/><circle cx="108.7" cy="54.8" r="4.5" class="f-an"/><circle cx="62.6" cy="80.3" r="4.5" class="f-an"/><circle cx="76.0" cy="34.7" r="4.5" class="f-an"/><circle cx="104.4" cy="76.9" r="4.5" class="f-an"/><circle cx="47.3" cy="61.1" r="4.5" class="f-an"/><circle cx="103.8" cy="40.6" r="4.5" class="f-an"/><circle cx="78.4" cy="88.1" r="4.5" class="f-an"/><circle cx="57.6" cy="38.0" r="3.5" class="f-an"/><circle cx="115.4" cy="63.9" r="3.5" class="f-an"/><circle cx="50.1" cy="77.1" r="3.5" class="f-an"/><circle cx="88.1" cy="30.3" r="3.5" class="f-an"/><circle cx="98.8" cy="86.9" r="3.5" class="f-an"/><circle cx="43.4" cy="50.4" r="3.5" class="f-an"/><circle cx="115.5" cy="46.6" r="3.5" class="f-an"/><circle cx="64.7" cy="90.0" r="3.5" class="f-an"/><circle cx="66.4" cy="28.9" r="3.5" class="f-an"/><circle cx="116.2" cy="75.6" r="3.5" class="f-an"/><circle cx="39.8" cy="68.7" r="3.5" class="f-an"/><circle cx="102.8" cy="30.9" r="3.5" class="f-an"/><circle cx="87.2" cy="94.5" r="3.5" class="f-an"/><circle cx="45.8" cy="38.3" r="3.5" class="f-an"/><circle cx="123.7" cy="57.0" r="3.5" class="f-an"/><circle cx="49.9" cy="86.7" r="3.5" class="f-an"/><circle cx="80.2" cy="23.2" r="3.5" class="f-an"/><circle cx="110.5" cy="87.6" r="3.5" class="f-an"/><circle cx="34.2" cy="56.5" r="3.5" class="f-an"/><circle cx="117.1" cy="36.9" r="3.5" class="f-an"/><circle cx="71.6" cy="97.9" r="3.5" class="f-an"/><circle cx="54.7" cy="27.0" r="3.5" class="f-an"/><circle cx="126.3" cy="70.4" r="3.5" class="f-an"/><circle cx="36.8" cy="78.2" r="3.5" class="f-an"/><circle cx="97.0" cy="22.3" r="3.5" class="f-an"/><circle cx="98.7" cy="97.6" r="3.5" class="f-an"/></symbol>
+<symbol id="ic-mcourt" viewBox="0 0 160 120"><path d="M80 14v90M48 104h64M28 30h104" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M28 30 12 66h32ZM132 30l-16 36h32Z" fill="none" class="k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M10 66a18 10 0 0 0 36 0M114 66a18 10 0 0 0 36 0" class="f-card2 k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-mbuild" viewBox="0 0 160 120"><circle cx="30" cy="60" r="22" fill="url(#g-dal21)" class="k-ink" stroke-width="2"/><circle cx="80" cy="60" r="22" class="f-pos k-ink" stroke-width="2"/><circle cx="74" cy="54" r="5" class="f-an"/><circle cx="88" cy="66" r="5" class="f-an"/><circle cx="130" cy="60" r="22" fill="none" class="k-ink" stroke-width="2" stroke-dasharray="4 4"/><circle cx="130" cy="60" r="6" class="f-cat"/></symbol>
+<symbol id="ic-mwork" viewBox="0 0 160 120"><path d="M58 20h28l8 40H66Z" class="f-card2 k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M80 60v24M44 106h80M64 106c0-14 8-22 16-22s16 8 16 22" fill="none" class="k-ink" stroke-width="5" stroke-linecap="round"/><circle cx="116" cy="40" r="14" class="f-acc"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="The development of atomic models" data-sec="Lesson 2.1" data-ref="Reading §2.1">
+  <h2>The development of atomic models</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>How do scientists build a model of something they cannot see?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The reading's own question (11 words); the blueprint prints none. Slide 3 asks it; the exit ticket (slide 25) answers it. <b>Order of the unit.</b> 2.1 atomic models (this deck); 2.2 inside the atom: particles, isotopes, ions; 2.3 average atomic mass; 2.4 light and the quantized atom; 2.5 arranging electrons. <b>Periods.</b> Period 1 (slides 1 to 14): the sealed box, the mass laws, Dalton, Thomson and Rutherford (objectives 2.1.1 to 2.1.3, with 2.1.6's law and theory). Period 2 (slides 15 to 27): Bohr, Heisenberg, the order of the models, the evidence court and the routines (2.1.4 to 2.1.6). <b>Out of core, never shown.</b> Photon energies, E = hf and c = λf, level energies in eV (Lesson 2.4); protons, neutrons and electrons as counted particles, atomic number, mass number, isotopes and ions (Lesson 2.2; protons are named only as "named in 1920"); sublevels, orbital shapes and configurations (Lesson 2.5); the magnetic force law and the e/m arithmetic; h/4π (slide 17's notes only); alpha decay (Unit 11). <b>Simulations.</b> The cathode-ray tube (slides 9 and 10), the gold-foil lab (slide 12) and the hydrogen lamp and its lines (slide 16) are drawings labeled "Simulation only." A real cathode-ray tube and a hydrogen lamp run at high voltage, and alpha sources are radioactive: none is a class activity. The models are drawings; every drawn nucleus is far too large and says so. <b>Honors.</b> The reading's Honors box ("How light is an electron?") is in slide 10's notes only: never on screen, never assessed. <b>Sources</b> (the reading's own): OpenStax Chemistry 2e, 2.2 Evolution of Atomic Theory and 6.2 The Bohr Model; the AIP History Center on Thomson's 1897 experiments. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="The sealed box" data-sec="Hook" data-ref="Reading §2.1.1 Try it">
+  <h2>The sealed box</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="sealedBox" aria-label="A sealed box with an aiming margin, and four candidate outlines beside it: circle, triangle, square and diamond. Three probes enter and stop at their hits; then chips show the circle, square and diamond fit and the triangle is ruled out by probes 1 and 3; then probes 4 and 5 enter near the corners, only the circle fits, and its outline appears inside the box."></div>
+    <div class="stack card band" id="s02-row" data-label="caption">
+      <p class="line" id="s02-l0" data-label="the box">A shape is sealed inside this box, and we cannot open it.</p>
+      <p class="line" id="s02-l1" data-label="predict">Can probes from outside the box tell us the shape?</p>
+      <p class="line" id="s02-l2" data-label="three probes">We send three probes into the box.<br>Each dot marks where a probe hit.</p>
+      <p class="line" id="s02-l3" data-label="after three">Three shapes fit all three probes.<br>Probes 1 and 3 rule out the triangle.</p>
+      <p class="line" id="s02-l4" data-label="predict">Where should the next two probes go?</p>
+      <p class="line" id="s02-l5" data-label="two more probes">Probes 4 and 5 go in near the corners.<br>Which shapes still fit all five probes?</p>
+      <p class="line" id="s02-l6" data-label="after five">Only the circle fits all five probes.</p>
+      <p class="line" id="s02-l7" data-label="the model">We never opened the box, yet the probes built a model.<br><b>A model must fit all the evidence.</b></p>
+    </div>
+    <div class="pcover" id="s02-cv" data-label="a wrapped gift"><div class="card prompt reg" id="s02-gift" data-label="a wrapped gift"><p class="tag">Think</p><p class="big">You get a wrapped gift and may not peek. How could you tell what is inside?</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.1.1 Try it, made deterministic: the hidden shape is the reading's circle (center 0.5, 0.5, radius 0.3 of the side); a probe fits a shape when it stops within 0.035 of the side of that shape's edge. The reading's lines: "A model of the atom does not need to look like an atom. It needs to match the evidence." and "like finding the shape inside a sealed box by poking it". The alpha particles of slide 12 are probes of the atom: say that there, not here. The thread of the lesson ends the slide: a model must fit all the evidence.</aside>
+  <script>Deck.frames('s02',[
+    {show:["s02-gift", "s02-cv"],t:0.5,note:"The everyday frame: you get a wrapped gift and may not peek. How could you tell what is inside? Collect three ideas (shake it, weigh it, press on it). Do not judge."},
+    {show:["s02-l0", "s02-sim", "s02-row"],hide:"s02-cv",stage:"s02-sim:start",focus:"s02-sim",t:0.25,note:"A shape is sealed inside this box, and we cannot open it. Beside it, four candidates: circle, triangle, square, diamond."},
+    {show:"s02-l1",hide:"s02-l0",t:0.5,note:"Prediction: can probes from outside the box tell us the shape? Hands up for yes, no, not sure. Count; do not judge."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:p3",t:0.25,note:"Three probes go in, one after another: from the left at the middle, from the top at the middle, from the left a little lower. Each dot marks where a probe hit. A press during the play lets it finish."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:fit3",t:0.25,note:"Three shapes still fit all three probes: circle, square and diamond. Probes 1 and 3 rule out the triangle. The reading's message: \"Two models can both fit limited evidence. Probe where the shapes would differ.\""},
+    {show:"s02-l4",hide:"s02-l3",t:0.5,note:"Prediction: where should the next two probes go? Students point on the screen. Listen for \"where the shapes differ\", near the corners."},
+    {show:"s02-l5",hide:"s02-l4",stage:"s02-sim:p5",t:0.25,note:"Probes 4 and 5 go in near the corners, where a circle, a square and a diamond differ. Ask: which shapes still fit all five probes?"},
+    {show:"s02-l6",hide:"s02-l5",stage:"s02-sim:fit5",t:0.25,note:"Only the circle fits all five probes: probes 4 and 5 rule out the square and the diamond. The circle's outline appears in the box: our model of what is inside."},
+    {show:"s02-l7",hide:"s02-l6",t:0.25,note:"We never opened the box, yet the probes built a model. Students copy the thread: a model must fit all the evidence. Today, scientists probe atoms the same way."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Too small to see" data-sec="Launch" data-ref="Reading §2.1 opener">
+  <h2>Too small to see</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="atomRow" aria-label="An illustration of a microscope image: rows of rounded gray bumps, each one atom; then the chip one million atoms in a row are about the width of one hair."></div>
+    <div class="card band" id="s03-band" data-label="caption"><div class="stack">
+      <p class="line" id="s03-l0" data-label="the bumps">In this picture, each bump is one atom.</p>
+      <p class="line" id="s03-l1" data-label="one hair">A million atoms in a row are about as wide as one hair.</p>
+    </div></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>How do scientists build a model of something they cannot see?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><div><ol class="frames"><li>To learn what is inside an atom, I would <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><span>probe it</span> <span>shoot particles at it</span> <span>send electricity through it</span> <span>study its light</span></p></div><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener: "Atoms are too small to see inside. Scientists still learned what is inside them. They learned it from experiments." and "A row of one million atoms would be roughly as wide as a human hair is thick." The image is the deck's own illustration of a scanning-tunneling-microscope image, not a photograph; its fuller caption ("a fuzzy cloud, not a hard ball with orbits") is held for slide 18. The starter's bank is the reading's §2.1.1 methods. Do not resolve the question here: slides 6 to 20 answer it.</aside>
+  <script>Deck.frames('s03',[
+    {show:["s03-band", "s03-l0", "s03-sim"],stage:"s03-sim:bumps",focus:"s03-sim",t:0.25,note:"An illustration of a microscope image: in this picture, each bump is one atom. It is a drawing, not a photograph."},
+    {show:"s03-l1",hide:"s03-l0",stage:"s03-sim:hair",t:0.25,note:"A million atoms in a row are about as wide as one hair. Atoms are too small to see inside, yet scientists learned what is inside them, from experiments."},
+    {show:"s03-dq",hide:["s03-sim", "s03-band"],t:0.5,note:"Read the driving question: how do scientists build a model of something they cannot see? Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1.0,note:"Sixty seconds with the starter and the bank. Collect two answers; do not correct. Listen for \"take a picture of it\" (slide 17 returns to that idea)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §2.1 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="card prompt"><p>A&nbsp;=&nbsp;1 finger, B&nbsp;=&nbsp;2, C&nbsp;=&nbsp;3.</p></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Where is most of an atom's mass?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Spread evenly through it</span></li><li class="opt"><b>B</b><span>In a tiny center</span></li><li class="opt"><b>C</b><span>In its electrons</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Could better instruments ever track an electron's exact path?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes, someday</span></li><li class="opt"><b>B</b><span>Only for slow electrons</span></li><li class="opt"><b>C</b><span>No, never</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Is a model of the atom useless once it is replaced?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>No, parts of it are still used</span></li><li class="opt"><b>B</b><span>Yes, it was proved wrong</span></li><li class="opt"><b>C</b><span>Only if it is very old</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 25 returns all three answers. The questions are the reading's anticipation guide statements ag4, ag5 and ag3 as A, B or C. ag1 (photographed orbits) is ag5's idea; ag2 (empty space) comes from the same experiment as ag4. "Electron" here is the students' own prior word; the deck names it on slide 10.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.5,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"spread evenly\" (Thomson's picture, slide 11)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.75,note:"Count hands. Listen for \"yes, someday\" (the blueprint's misconception: \"Uncertainty exists because our instruments are not good enough.\")."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. Listen for \"yes, it was proved wrong\" (the blueprint's misconception: \"Old models were wrong, so they are useless.\"). Keep the counts for slide 25."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §2.1 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>2.1.1</b><span>Build Dalton's model and connect it to mass data.</span></li>
+        <li><b>2.1.2</b><span>Explain what cathode rays revealed and build Thomson's model.</span></li>
+        <li><b>2.1.3</b><span>Use gold-foil results to build a new model of the atom.</span></li></ul></div>
+      <div class="words w4" id="s05-wa" data-label="words 1 to 4">
+        <div class="wcard" id="s05-w1" data-label="model"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a simple drawing of a ball on a card"><use href="#ic-model"/></svg><p class="t">model <span class="es">(modelo)</span></p><p class="m">a simple picture or set of rules that explains and predicts</p></div>
+        <div class="wcard" id="s05-w2" data-label="evidence"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: three data dots under a magnifying glass"><use href="#ic-evid"/></svg><p class="t">evidence <span class="es">(evidencia)</span></p><p class="m">observations or data that support or contradict an idea</p></div>
+        <div class="wcard" id="s05-w3" data-label="scientific law"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: the same pattern of a dot and a square three times"><use href="#ic-law"/></svg><p class="t">scientific law <span class="es">(ley científica)</span></p><p class="m">describes a pattern in nature: what happens, not why</p></div>
+        <div class="wcard" id="s05-w4" data-label="scientific theory"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a speech bubble asking why"><use href="#ic-theory"/></svg><p class="t">scientific theory <span class="es">(teoría científica)</span></p><p class="m">a well-tested explanation of why patterns in nature happen</p></div>
+      </div>
+      <div class="words w3" id="s05-wb" data-label="words 5 to 7">
+        <div class="wcard" id="s05-w5" data-label="atom"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a solid gray ball"><use href="#ic-atom"/></svg><p class="t">atom <span class="es">(átomo)</span></p><p class="m">the smallest particle of an element that keeps its identity in reactions</p></div>
+        <div class="wcard" id="s05-w6" data-label="postulate"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a numbered list of three lines"><use href="#ic-post"/></svg><p class="t">postulate <span class="es">(postulado)</span></p><p class="m">a basic statement that starts a theory</p></div>
+        <div class="wcard" id="s05-w7" data-label="cathode ray"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a glass tube with a beam from a negative plate"><use href="#ic-cathode"/></svg><p class="t">cathode ray <span class="es">(rayo catódico)</span></p><p class="m">a beam from the negative plate in a tube with almost no air</p></div>
+      </div>
+      <div class="words w2" id="s05-wc" data-label="words 8 and 9">
+        <div class="wcard" id="s05-w8" data-label="charge-to-mass ratio"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: the word charge over a mass in grams"><use href="#ic-ratio"/></svg><p class="t">charge-to-mass ratio <span class="es">(relación carga-masa)</span></p><p class="m">a particle's charge divided by its mass</p></div>
+        <div class="wcard" id="s05-w9" data-label="alpha particle"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a positive particle moving fast"><use href="#ic-alpha"/></svg><p class="t">alpha particle <span class="es">(partícula alfa)</span></p><p class="m">a fast, positively charged particle</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-cat">+</i>positive charge</span><span><i class="i-an">−</i>negative charge</span><span><i class="i-g">g</i>mass</span><span><i class="i-n">#</i>count or whole-number ratio</span><span><svg class="larr" viewBox="0 0 64 30" aria-hidden="true"><path d="M4 15h46" class="k-acc" stroke-width="7" stroke-linecap="round"/><path d="M44 4l16 11-16 11Z" class="f-acc"/></svg>probe, beam or alpha particle</span><span><i class="i-atom">O</i>atom (CPK color = element)</span><p class="lcap lbl">Atom colors show the element, not the charge.</p></div>
+  </div>
+  <aside class="notes">The period-1 targets are the reading's target lines; 2.1.2 and 2.1.3 are reworded so they answer no later prediction (plan call 6). The word meanings are the glossary's, cut to 14 words or fewer; the Spanish is the glossary's. The Unit 2 color code, set by this deck for the whole unit: positive charge red-orange with "+", negative charge and electrons blue with "−", mass amber (grams), counts and whole-number ratios violet (yellow in the dark theme), probes, beams and alpha particles teal, atoms in CPK colors with the symbol on every sphere. Its caption matters: red oxygen is not a positive charge. "Simulation only." badges are gray and dashed, never a quantity color. "Electron" and "nucleus" get their cards on slide 15, after their evidence (slides 10 and 13).</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.5,note:"Read the three targets. Students copy 2.1.1 to 2.1.3. They rate themselves on slide 26."},
+    {show:"s05-wa",hide:"s05-ican",t:0.75,note:"Choral reading: English term, then the Spanish cognate. Model: a simple picture or set of rules that explains and predicts. Evidence: observations or data that support or contradict an idea. A scientific law describes a pattern, what happens; a scientific theory explains why it happens."},
+    {show:"s05-wb",hide:"s05-wa",t:0.5,note:"Atom: the smallest particle of an element that keeps its identity in reactions. Postulate: a basic statement that starts a theory (Dalton's, slide 8). Cathode ray: a beam from the negative plate in a tube with almost no air (slide 9)."},
+    {show:"s05-wc",hide:"s05-wb",t:0.5,note:"Charge-to-mass ratio: a particle's charge divided by its mass (slide 10). Alpha particle: a fast, positively charged particle (slide 12)."},
+    {show:"s05-leg",t:0.25,note:"The color code for all of Unit 2: positive red-orange with +, negative blue with −, mass amber, counts violet, probes and beams teal, atoms in CPK colors. Read the caption: atom colors show the element, not the charge."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Weighing the evidence" data-sec="Mass laws" data-ref="Reading §2.1.2">
+  <h2>Weighing the evidence</h2>
+  <div class="body">
+    <div class="mtw" id="s06-tw" data-label="the mass table">
+      <table class="tbl mass" id="s06-tbl" data-label="the mass table"><thead><tr><th>Sample</th><th>Mass of sample</th><th>Mass of hydrogen</th><th>Hydrogen by mass</th></tr></thead><tbody>
+        <tr id="s06-r1"><td>Water, Lake Travis</td><td class="gram">25.0&nbsp;g</td><td class="gram">2.80&nbsp;g</td><td class="pct"><span class="q">?</span><span class="v" data-b="s06-v1">11.2%</span></td></tr>
+        <tr id="s06-r2"><td>Water, made in a lab</td><td class="gram">9.00&nbsp;g</td><td class="gram">1.01&nbsp;g</td><td class="pct"><span class="q">?</span><span class="v" data-b="s06-v2">11.2%</span></td></tr>
+        <tr id="s06-r3"><td>Water, melted ice</td><td class="gram">50.0&nbsp;g</td><td class="gram">5.60&nbsp;g</td><td class="pct"><span class="q">?</span><span class="v" data-b="s06-v3">11.2%</span></td></tr>
+        <tr id="s06-r4" data-label="hydrogen peroxide"><td>Hydrogen peroxide</td><td class="gram">17.0&nbsp;g</td><td class="gram">1.01&nbsp;g</td><td class="pct"><span class="v on1">5.9%</span></td></tr>
+      </tbody></table>
+    </div>
+    <div class="pcover" id="s06-cv" data-label="predict"><div class="card prompt reg" id="s06-pr" data-label="predict"><p class="tag">Predict</p><p class="big">Around 1800, chemists weighed reactions very carefully. A reaction runs in a sealed flask. Will the total mass change?</p></div></div>
+    <div class="pcover" id="s06-cv2" data-label="rule"><div class="card rule reg" id="s06-law1" data-label="rule"><p class="tag">Conservation of mass <span class="es">(ley de conservación de la masa)</span>, Lavoisier, 1780s</p><p class="big">Lavoisier weighed sealed flasks before and after reactions.</p><p class="big">The mass after a reaction equals the mass before.</p></div></div>
+    <div class="pcover" id="s06-cv3" data-label="rule"><div class="card rule reg" id="s06-law2" data-label="rule"><p class="tag">Definite proportions <span class="es">(ley de las proporciones definidas)</span>, Proust, 1790s</p><p class="big">A compound always has the same makeup by mass.</p></div></div>
+    <div class="pcover" id="s06-cv4" data-label="predict"><div class="card prompt reg" id="s06-pr2" data-label="predict"><p class="tag">Predict</p><p class="big">Will the percent of hydrogen differ from source to source?</p></div></div>
+    <div class="sidecol col acc" id="s06-side">
+      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">Water is always 11.2% hydrogen, and peroxide is always 5.9%. What do these fixed percents show?</p>
+        <ol class="opts col1" id="s06-opts" data-lay="col"><li class="opt" id="s06-a" data-ok="0" data-fb="Every pure peroxide sample is 5.9% hydrogen, so it is a different compound."><b>A</b><span>Hydrogen peroxide is just impure water.</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. Each compound has a fixed makeup, so different proportions mean a different compound."><b>B</b><span>They are two compounds, each with fixed proportions.</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="Conservation compares the mass before and after one reaction, not two compounds."><b>C</b><span>Mass is not conserved when peroxide forms.</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. Each compound has a fixed makeup, so different proportions mean a different compound.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §2.1.2 and its mass table (U2.massTable): three water samples, "11.2% hydrogen by mass, from any source", and hydrogen peroxide at 5.9%. The table shows the percent column only (plan call 9; the reading's oxygen-per-gram column is not shown). Percent = mass of hydrogen ÷ mass of sample × 100%: 2.80 ÷ 25.0, 1.01 ÷ 9.00 and 5.60 ÷ 50.0 each give 11.2%; 1.01 ÷ 17.0 gives 5.9%. Lesson 5.4 returns to percent composition (11.19% at four figures). The check is the slide item s-cmp; it stands alone in the column beside the table, its numbers in the stem; the table steps back to its sample and percent columns. Misconception (the bank's s-cmp): hydrogen peroxide as impure water.</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-pr", "s06-cv"],t:0.5,note:"Around 1800, chemists weighed reactions very carefully. Prediction: a reaction runs in a sealed flask; will the total mass change? Hands up for more, less, the same. Collect; do not judge."},
+    {show:["s06-law1", "s06-cv2"],hide:"s06-cv",t:1.0,note:"Students copy the law card. Lavoisier weighed sealed flasks before and after reactions, in the 1780s: the mass after a reaction equals the mass before. The law of conservation of mass. The prediction's answer: the same."},
+    {show:"s06-tw",hide:"s06-cv2",focus:"s06-tw",t:0.25,note:"The reading's mass table: three samples of water from three sources, the grams of each sample and of the hydrogen in it. Read one row aloud: Lake Travis water, 25.0 g, with 2.80 g of hydrogen."},
+    {show:["s06-pr2", "s06-cv4"],hide:"s06-tw",t:0.5,note:"Prediction: will the percent of hydrogen differ from source to source? Hands up for differ, the same, not sure. Percent = mass of hydrogen ÷ mass of sample × 100%."},
+    {show:["s06-v1", "s06-v2", "s06-v3", "s06-tw"],hide:"s06-cv4",cls:{"s06-tbl": "filled"},label:"hydrogen by mass",t:0.25,note:"The column fills: 11.2%, 11.2%, 11.2%. Every water sample is 11.2% hydrogen by mass, from any source. The prediction's answer: the same."},
+    {show:["s06-law2", "s06-cv3"],hide:"s06-tw",t:1.0,note:"Students copy the law card: a compound always has the same makeup by mass. Proust, 1790s: the law of definite proportions. Ask the bank's r2 aloud: water from Lake Travis, from a lab and from melted ice is always 11.2% hydrogen by mass; which law does this show? Definite proportions. Not conservation of mass (that compares the total mass before and after a reaction), and not multiple proportions (that compares two different compounds of the same elements)."},
+    {show:["s06-r4", "s06-tw"],hide:"s06-cv3",t:0.25,note:"A new row: hydrogen peroxide, 17.0 g with 1.01 g of hydrogen: 5.9% hydrogen by mass. Same two elements, a different percent."},
+    {show:["s06-check", "s06-side"],cls:{"s06-tbl": "filled narrow"},t:1.0,note:"Hands up for A, B or C. The check stands alone beside the table; the table steps back to its percents. Listen for \"peroxide is impure water\"."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-b": "right", "s06-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). B is right: each compound has a fixed makeup, so different proportions mean a different compound. A (impure water): every pure peroxide sample is 5.9% hydrogen, a fixed and repeatable value, so it is a different compound, not a contaminated one. C (mass not conserved): conservation compares the mass before and after one reaction, not two compounds."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="Carbon and oxygen" data-sec="Mass laws" data-ref="Reading §2.1.2">
+  <h2>Carbon and oxygen</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="daltonPair" aria-label="Mass bars: compound 1 and compound 2, each with 1.00 g of carbon; compound 1 has 1.33 g of oxygen, compound 2 an empty oxygen bar marked with a question mark, then 2.66 g; then the steps fix 1.00 g of carbon and divide 2.66 by 1.33 to get 2.0, the ratio 2 : 1. Then nitrogen: 0.571 g and 1.14 g of oxygen per 1.00 g of nitrogen, 2 : 1. Then sulfur: 0.998 g and 1.497 g of oxygen per 1.00 g of sulfur."></div>
+    <div class="ptrow rows d1" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s07-p0" data-label="I do">Carbon forms two compounds with oxygen. Both start with 1.00&nbsp;g of carbon.</p>
+      <p class="caprow" id="s07-p1" data-label="predict">Compound 2 has more oxygen than compound 1. How much more do you think?</p>
+      <p class="caprow" id="s07-p2" data-label="compound 2">Compound 2 has 2.66&nbsp;g of oxygen.</p>
+      <p class="caprow" id="s07-p3" data-label="we do">Nitrogen also forms two compounds with oxygen. Per 1.00&nbsp;g of nitrogen: 0.571&nbsp;g and 1.14&nbsp;g of oxygen.</p>
+    </div></div>
+    <div class="ptrow ck" id="s07-ck" data-label="check"><div class="checkrow" id="s07-check" data-label="check"><p class="q" id="s07-q"><span class="tag">Check:</span> Sulfur forms two compounds with oxygen. Per 1.00&nbsp;g of sulfur: 0.998&nbsp;g and 1.497&nbsp;g of oxygen. Which whole-number ratio do they form?</p><ol class="opts" id="s07-opts" data-lay="row"><li class="opt" id="s07-a" data-ok="0" data-fb="A 1 : 1 ratio would mean equal masses, and these differ."><b>A</b><span>1&nbsp;:&nbsp;1</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="A 2 : 1 ratio needs a quotient of 2.0, not 1.50."><b>B</b><span>2&nbsp;:&nbsp;1</span></li><li class="opt" id="s07-c" data-ok="1" data-fb="Right. 1.497 ÷ 0.998 = 1.50, which is the ratio 3 : 2."><b>C</b><span>3&nbsp;:&nbsp;2</span></li><li class="opt" id="s07-d" data-ok="0" data-fb="A 4 : 3 ratio is 1.33, but this quotient is 1.50."><b>D</b><span>4&nbsp;:&nbsp;3</span></li></ol><div class="af"><p class="ans" id="s07-ans" data-label="answer">C. 1.497&nbsp;÷&nbsp;0.998&nbsp;=&nbsp;1.50, which is the ratio 3&nbsp;:&nbsp;2.</p><p class="fb" aria-live="polite"></p></div></div></div>
+    <div class="pcover" id="s07-cv" data-label="rule"><div class="card rule reg" id="s07-law" data-label="rule"><p class="tag">Multiple proportions <span class="es">(ley de las proporciones múltiples)</span>, Dalton, 1803</p><p class="big">Fix the mass of one element in two compounds.</p><p class="big">The other element's masses then form a small whole-number ratio.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.1.2 worked examples: Watch (carbon: 1.33 g and 2.66 g of oxygen per 1.00 g of carbon), Finish it (nitrogen: 0.571 g and 1.14 g) and On your own (sulfur: 0.998 g and 1.497 g). No formula appears on this slide (plan call 7): the reading's Finish it and On your own print N₂O and NO, SO₂ and SO₃, which would let a student read the ratio from the subscripts. The formulas and what they mean in atoms are said on slide 8, after Dalton's model. The reading's hint: "Divide the larger oxygen mass by the smaller one, then match the decimal to a whole-number ratio." 1.14 ÷ 0.571 is 1.996, shown as 2.0. The check is the reading's On your own; it stands in its band under the sulfur bars, four options in one row.</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-p0", "s07-sim", "s07-row"],stage:"s07-sim:c/one",focus:"s07-sim",t:0.25,note:"I do, the reading's Watch. Carbon forms two compounds with oxygen; both start with 1.00 g of carbon. Compound 1 has 1.33 g of oxygen; compound 2's oxygen bar is empty."},
+    {show:"s07-p1",hide:"s07-p0",t:0.5,note:"Prediction: compound 2 has more oxygen than compound 1. How much more do you think? Students write a number. Listen for \"a little more\" and for \"twice\"."},
+    {show:"s07-p2",hide:"s07-p1",stage:"s07-sim:c/two",t:0.25,note:"The bar grows: compound 2 has 2.66 g of oxygen."},
+    {hide:"s07-row",stage:"s07-sim:c/ratio",label:"the ratio",t:0.25,note:"Fix: both are per 1.00 g of carbon. Divide the larger oxygen mass by the smaller: 2.66 ÷ 1.33 = 2.0. A whole-number ratio, 2 : 1. The prediction's answer: twice as much."},
+    {show:["s07-law", "s07-cv"],hide:"s07-sim",stage:"s07-sim:n/given",t:1.0,note:"Students copy the law card: fix the mass of one element in two compounds; the other element's masses then form a small whole-number ratio. Dalton, 1803: the law of multiple proportions."},
+    {show:["s07-p3", "s07-sim", "s07-row"],hide:["s07-cv", "s07-p2"],t:0.5,note:"We do, the reading's Finish it. Nitrogen also forms two compounds with oxygen: per 1.00 g of nitrogen, 0.571 g and 1.14 g of oxygen. Students say the next step before the press: divide the larger by the smaller."},
+    {hide:"s07-row",stage:"s07-sim:n/ratio",label:"the ratio",t:0.5,note:"1.14 ÷ 0.571 = 2.0 (1.996 before rounding), so the ratio is 2 : 1."},
+    {show:["s07-check", "s07-ck"],stage:"s07-sim:s/given",t:1.0,note:"You do, the reading's On your own: sulfur, 0.998 g and 1.497 g of oxygen per 1.00 g of sulfur. Students divide in the notebook, then hands up for A, B, C or D. The reading's hint: divide the larger oxygen mass by the smaller one, then match the decimal to a whole-number ratio."},
+    {show:"s07-ans",cls:{"s07-c": "right", "s07-check": "done"},t:0.5,note:"C is right: 1.497 ÷ 0.998 = 1.50, which is the ratio 3 : 2. A (1 : 1): a 1 : 1 ratio would mean equal masses, and these differ. B (2 : 1): a 2 : 1 ratio needs a quotient of 2.0, not 1.50. D (4 : 3): a 4 : 3 ratio is 1.33, but this quotient is 1.50."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="Dalton's answer" data-sec="Dalton" data-ref="Reading §2.1.1, §2.1.2">
+  <h2>Dalton's answer</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="atomModels" aria-label="Dalton's atom, a solid gray ball with no parts; then Dalton's figure: carbon monoxide as one carbon sphere and one oxygen sphere, 1 C : 1 O, and carbon dioxide as one carbon and two oxygen spheres, 1 C : 2 O."></div>
+    <div class="ptrow rows d1" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="his figure">One more oxygen atom per carbon atom: same carbon, twice the oxygen.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s08-side"><div class="card rule reg post" id="s08-post" data-label="the postulates"><p class="tag">Dalton, 1808</p><p>1. Matter is made of tiny atoms that cannot be split.</p><p>2. Atoms of one element are identical in mass.</p><p>3. Atoms combine in small whole-number ratios.</p><p>4. A reaction rearranges atoms but never creates or destroys them.</p></div></div>
+    <div class="pcover" id="s08-cv" data-label="predict"><div class="card prompt reg" id="s08-pr" data-label="predict"><p class="tag">Predict</p><p class="big">What could make the ratios whole numbers every time?</p></div></div>
+    <div class="pcover" id="s08-cv2" data-label="card"><div class="card" id="s08-c1" data-label="an idea"><p class="tag">Countable pieces</p><p>Whole numbers suggest countable pieces, which Dalton called atoms.</p></div></div>
+    <div class="pcover pchk" id="s08-cq" data-label="check">      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">Which postulate best explains conservation of mass?</p>
+        <ol class="opts col1" id="s08-opts" data-lay="col"><li class="opt" id="s08-a" data-ok="1" data-fb="Right. Every atom is still there after the reaction, so the total mass cannot change."><b>A</b><span>Atoms are rearranged, never created or destroyed.</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="That postulate explains fixed proportions, not why the total mass is conserved."><b>B</b><span>Atoms of one element are identical.</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="That postulate explains definite and multiple proportions, not conserved mass."><b>C</b><span>Atoms combine in whole-number ratios.</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">A. Every atom is still there after the reaction, so the total mass cannot change.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s08-cv3" data-label="card"><div class="card reg" id="s08-c2" data-label="laws and theories"><p class="tag">Laws and theories</p><p>The mass laws describe what happens, and Dalton's theory explains why.</p><p>A theory never turns into a law, because they have different jobs.</p></div></div>
+    <div class="pcover" id="s08-cv4" data-label="card"><div class="card" id="s08-c3" data-label="a new test"><p class="tag">A new test</p><p>Dalton's model fit the mass data.</p><p>Would it also fit a new kind of experiment?</p></div></div>
+  </div>
+  <aside class="notes">The reading's postulates in full: "1. Matter is made of extremely small particles called atoms, which cannot be divided. 2. Atoms of one element are identical in mass and properties. 3. Atoms combine in small whole-number ratios to form compounds. 4. A chemical reaction rearranges atoms; atoms are never created, destroyed or changed into atoms of another element." Which postulate explains which law (the reading's chips): 2 → definite proportions; 3 → definite and multiple proportions; 4 → conservation of mass. The formulas of slide 7 in atoms: N₂O and NO (the we do): per nitrogen atom, NO has twice the oxygen; SO₂ and SO₃ (the you do): 3 oxygen atoms for every 2, per sulfur atom. The reading's limits of Dalton's model ("Atoms have smaller parts inside. Also, atoms of one element can have different masses. Postulate 4 is still true for chemical reactions.") are said on slide 10, after the evidence. Misconception 7 (the blueprint): "A theory becomes a law when it is proven." Correction: laws describe patterns (conservation of mass); theories explain them (atomic theory); neither turns into the other.</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-pr", "s08-cv"],stage:"s08-sim:dalton",t:0.5,note:"Prediction: what could make the ratios whole numbers every time? Students write one line. Collect three answers; do not judge."},
+    {show:["s08-c1", "s08-cv2"],hide:"s08-cv",t:0.25,note:"Whole numbers suggest countable pieces, which Dalton called atoms. A half of an atom never joins a compound."},
+    {show:["s08-post", "s08-sim", "s08-side"],hide:"s08-cv2",focus:"s08-post",t:1.0,note:"Dalton's atom, 1808: a solid ball with no parts. Students copy the four postulates. Postulate 2 adds \"and properties\"; postulate 4 adds \"or changed into atoms of another element\" (the reading's full lines)."},
+    {show:["s08-check", "s08-cq"],hide:["s08-sim", "s08-side"],t:1.0,note:"Hands up for A, B or C. The check stands alone; the postulates are its options."},
+    {show:"s08-ans",hide:"s08-q",stage:"s08-sim:co",cls:{"s08-a": "right", "s08-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). A is right: every atom is still there after the reaction, so the total mass cannot change. B (identical atoms): that postulate explains fixed proportions, not why the total mass is conserved. C (whole-number ratios): that postulate explains definite and multiple proportions, not conserved mass."},
+    {show:["s08-p0", "s08-sim", "s08-row"],hide:"s08-cq",focus:"s08-sim",t:0.25,note:"Dalton's figure: carbon monoxide, one carbon and one oxygen, 1 C : 1 O; carbon dioxide, one carbon and two oxygen, 1 C : 2 O. One more oxygen atom per carbon atom: same carbon, twice the oxygen. That is slide 7's 2 : 1. Slide 7's formulas in atoms: per nitrogen atom, NO has twice the oxygen of N₂O; per sulfur atom, SO₃ has 3 oxygen atoms for every 2 in SO₂."},
+    {show:["s08-c2", "s08-cv3"],hide:["s08-sim", "s08-row"],t:0.75,note:"The mass laws describe what happens; Dalton's theory explains why. A theory never turns into a law: they have different jobs. Ask the bank's r1 aloud: \"In a chemical reaction, the total mass stays the same.\" What kind of statement is this? A scientific law: it describes a pattern. Not a theory (a theory explains why; atomic theory explains this law), and not a hypothesis (it has been confirmed in countless experiments). Listen for \"a theory becomes a law when it is proven\" (misconception 7)."},
+    {show:["s08-c3", "s08-cv4"],hide:"s08-cv3",t:0.5,note:"Dalton's model fit the mass data. Would it also fit a new kind of experiment? Leave the question open: slide 9 runs one."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="A beam in a tube" data-sec="Thomson" data-ref="Reading §2.1.3">
+  <h2>A beam in a tube</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="cathodeTube" aria-label="A glass tube with almost no air: the cathode, negative, at the left, the positive anode and a screen at the far end; the badge Simulation only. A beam travels from the cathode and the screen glows; then charged plates go above and below the beam, the top plate positive, and the beam bends toward the top plate."></div>
+    <div class="ptrow rows d1" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="the tube">Two metal plates sit in a glass tube with almost no air.</p>
+      <p class="caprow" id="s09-p1" data-label="the beam">High voltage makes a beam flow from the negative plate, the cathode. No one knew what the beam was.</p>
+      <p class="caprow" id="s09-p2" data-label="predict">Charged plates go beside the beam, with the top plate +. Which way will the beam bend?</p>
+      <p class="caprow" id="s09-p3" data-label="the bend">The beam bends toward the + plate.</p>
+    </div></div>
+    <div class="ptrow ck" id="s09-ck" data-label="check"><div class="checkrow" id="s09-check" data-label="check"><p class="q" id="s09-q"><span class="tag">Check:</span> The beam bends toward the positive plate. What charge does the beam carry?</p><ol class="opts" id="s09-opts" data-lay="row"><li class="opt" id="s09-a" data-ok="0" data-fb="Like charges repel, so a positive beam would bend away."><b>A</b><span>Positive</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="A neutral beam would not bend near charged plates."><b>B</b><span>No charge (neutral)</span></li><li class="opt" id="s09-c" data-ok="1" data-fb="Right. Opposite charges attract, so the beam is negative."><b>C</b><span>Negative</span></li></ol><div class="af"><p class="ans" id="s09-ans" data-label="answer">C. Opposite charges attract, so the beam is negative.</p><p class="fb" aria-live="polite"></p></div></div></div>
+  </div>
+  <aside class="notes">The reading's §2.1.3: "In the late 1800s, scientists studied glass tubes with almost all the air pumped out (a near vacuum). A metal plate sat at each end. When a high voltage was applied, a glowing beam flowed from the negative plate, the cathode." A real tube runs at high voltage and is shown only as a simulation ("Simulation only." on every frame of the tube). The bank's r4 is this check's twin and is not asked. Misconception (the bank's s-neg): like charges attract. The check stands in its band under the plates, its subject in the stem, three options in one row; the tube's badge was shown earlier on the slide, so the check carries none.</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-p0", "s09-sim", "s09-row"],stage:"s09-sim:off",focus:"s09-sim",t:0.5,note:"Two metal plates sit in a glass tube with almost no air. The badge: simulation only. A real tube runs at high voltage; it is never a class activity."},
+    {show:"s09-p1",hide:"s09-p0",stage:"s09-sim:on",t:0.25,note:"High voltage makes a beam flow from the negative plate, the cathode; the far screen glows where it strikes. No one knew what the beam was: a wave, or particles?"},
+    {show:"s09-p2",hide:"s09-p1",t:0.5,note:"Prediction: charged plates go beside the beam, with the top plate +. Which way will the beam bend? Hands up: up, down, not at all."},
+    {show:"s09-p3",hide:"s09-p2",stage:"s09-sim:plates",t:0.25,note:"The beam bends toward the + plate. The prediction's answer: up, toward +."},
+    {show:["s09-check", "s09-ck"],hide:"s09-row",t:1.0,note:"Hands up for A, B or C. The check stands in its band under the plates. Listen for \"positive, it goes to the positive plate\"."},
+    {show:"s09-ans",cls:{"s09-c": "right", "s09-check": "done"},t:0.5,note:"C is right: opposite charges attract, so the beam is negative. A (positive): like charges repel, so a positive beam would bend away from the + plate. B (no charge): a neutral beam would not bend near charged plates."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Thomson's measurements" data-sec="Thomson" data-ref="Reading §2.1.3">
+  <h2>Thomson's measurements</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="cathodeTube" aria-label="The tube with the charged plates, the beam bent toward the positive top plate; then a magnet bends the beam back and it runs straight, balanced; then the cathode metal steps through aluminum, copper, iron and platinum and the gas through air, hydrogen and carbon dioxide, with the same bend every time."></div>
+    <div class="ptrow rows d1" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p0" data-label="predict">A magnet bends the beam the other way. Can it undo the bend from the plates?</p>
+      <p class="caprow" id="s10-p1" data-label="the magnet">The magnet bends the beam back, and the beam runs straight.</p>
+      <p class="caprow" id="s10-p2" data-label="predict">If we change the metal or the gas, will the bend change?</p>
+      <p class="caprow" id="s10-p3" data-label="other materials">Four metals and three gases give the same bend every time.</p>
+    </div></div>
+    <div class="pcover" id="s10-cv" data-label="card"><div class="card" id="s10-c1" data-label="charge-to-mass ratio"><p class="tag">Charge and mass</p><p>The bends gave Thomson the charge divided by the mass (charge-to-mass ratio).</p></div></div>
+    <div class="pcover" id="s10-cv2" data-label="predict"><div class="card prompt reg" id="s10-pr" data-label="predict"><p class="tag">Predict</p><p class="big">Its ratio is over 1,000 times a charged hydrogen atom's. Assume the charges are about the same. Does the particle have more mass, or less?</p></div></div>
+    <div class="pcover" id="s10-cv3" data-label="card"><div class="card" id="s10-c2" data-label="the mass"><p class="tag">Far less mass</p><p>It has far less mass than any atom.</p></div></div>
+    <div class="pcover pchk" id="s10-cq" data-label="check">      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10-q">Every metal and gas gives the same bend. What does that show about the particles?</p>
+        <ol class="opts col1" id="s10-opts" data-lay="col"><li class="opt" id="s10-a" data-ok="1" data-fb="Right. A particle that comes from every material must be part of all atoms."><b>A</b><span>They are part of all atoms.</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="The beam starts at the cathode and never changes with the materials."><b>B</b><span>They come from the glass tube.</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="Changing the gas gave the same particles, so they are not just in metals."><b>C</b><span>They are found only in metals.</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">A. A particle that comes from every material must be part of all atoms.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s10-cv4" data-label="rule"><div class="card rule reg" id="s10-key" data-label="rule"><p class="tag">Key idea</p><p class="big">Today we call each particle an electron <span class="es">(electrón)</span>.</p><p class="big">Electrons are negative, very light and found in all atoms.</p><p class="big">So atoms do have smaller parts inside them.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.1.3: Thomson, 1897, balanced the bend from the charged plates with a magnet and found the charge-to-mass ratio; it was the same for every cathode metal and every gas he tried, and more than 1,000 times that of a hydrogen ion. A charged hydrogen atom is a hydrogen ion. The values, here only: 1.76 × 10¹¹ C/kg for the electron, 9.58 × 10⁷ C/kg for a hydrogen ion, about 1,836 times smaller (Thomson's 1897 estimate: more than 1,000). The magnetic force law and the e/m arithmetic stay out of core. The reading's limits of Dalton's model, said at the key-idea card, after the evidence: "Atoms have smaller parts inside. Also, atoms of one element can have different masses (Lesson 2.2). Postulate 4 is still true for chemical reactions." <b>Honors, notes only, never assessed</b> (the reading's box "How light is an electron?"): "In 1909 Robert Millikan measured the electron's charge: e = 1.60 × 10⁻¹⁹ C. Combine it with the charge-to-mass ratio, e/m = 1.76 × 10¹¹ C/kg: m = e ÷ (e/m) ≈ 9.1 × 10⁻³¹ kg. A hydrogen atom has a mass of 1.67 × 10⁻²⁷ kg, so an electron has about 1/1,800 the mass of the lightest atom." The check is the slide item s-all; it stands alone, its subject in the stem. The tube's badge was shown earlier on the slide, so the check carries none.</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-p0", "s10-sim", "s10-row"],stage:"s10-sim:plates",focus:"s10-sim",t:0.5,note:"The tube from slide 9, the beam bent toward the + plate. Prediction: a magnet bends the beam the other way. Can it undo the bend from the plates? Hands up for yes, no, not sure."},
+    {show:"s10-p1",hide:"s10-p0",stage:"s10-sim:balance",t:0.25,note:"The magnet bends the beam back, and the beam runs straight: the two bends cancel. The prediction's answer: yes."},
+    {show:["s10-c1", "s10-cv"],hide:["s10-sim", "s10-row"],t:0.25,note:"The two bends gave Thomson the charge divided by the mass: the charge-to-mass ratio (slide 5's word). The magnetic force law is not needed here."},
+    {show:["s10-pr", "s10-cv2"],hide:"s10-cv",t:0.5,note:"Prediction (the bank's r5b condition): its ratio is over 1,000 times a charged hydrogen atom's, that is, a hydrogen ion's. Assume the charges are about the same. Does the particle have more mass, or less? Hands up."},
+    {show:["s10-c2", "s10-cv3"],hide:"s10-cv2",stage:"s10-sim:plates",t:0.25,note:"It has far less mass than any atom: a charge of the same size divided by a much smaller mass gives a much larger ratio. The bank's r5b wrong ideas: far more mass (a larger mass makes the ratio smaller) and 1,000 times more charge (the charges are about the same size, so the difference comes from the mass). The values: 1.76 × 10¹¹ C/kg against 9.58 × 10⁷ C/kg, about 1,836 times."},
+    {show:["s10-p2", "s10-sim", "s10-row"],hide:["s10-cv3", "s10-p1"],t:0.5,note:"Prediction: if we change the metal or the gas, will the bend change? Hands up for yes, no, not sure."},
+    {show:"s10-p3",hide:"s10-p2",stage:"s10-sim:swap",t:0.25,note:"The magnet is off. Aluminum, copper, iron, platinum; air, hydrogen, carbon dioxide: the same bend every time, so the same ratio."},
+    {show:["s10-check", "s10-cq"],hide:["s10-sim", "s10-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone, its subject in the stem. Listen for \"only in metals\"."},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-a": "right", "s10-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). A is right: a particle that comes from every material must be part of all atoms. B (the glass tube): the beam starts at the cathode, and it never changes with the materials; the particles come from atoms in general. C (only metals): changing the gas gave the same particles, so they are not just in metals."},
+    {show:["s10-key", "s10-cv4"],hide:"s10-cq",t:1.0,note:"Students copy the key idea: today we call each particle an electron (electrón). Electrons are negative, very light and found in all atoms. So atoms do have smaller parts inside them. Dalton's limits, after the evidence: atoms have smaller parts inside; atoms of one element can have different masses (Lesson 2.2); postulate 4 is still true for chemical reactions."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Thomson's model" data-sec="Thomson" data-ref="Reading §2.1.3">
+  <h2>Thomson's model</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="atomModels" aria-label="Thomson's model: a large pale sphere of positive charge with plus marks spread through it; then electrons, blue discs with minus signs, sit inside it; the label Thomson, 1904."></div>
+    <div class="ptrow rows d1" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="the ball">Thomson spread the positive charge through a ball.</p>
+      <p class="caprow" id="s11-p1" data-label="the electrons">Electrons sit inside it, like raisins in a pudding.</p>
+    </div></div>
+    <div class="pcover" id="s11-cv" data-label="predict"><div class="card prompt reg" id="s11-pr" data-label="predict"><p class="tag">Predict</p><p class="big">A whole atom has no overall charge. Electrons are negative, so what else must every atom hold?</p></div></div>
+    <div class="pcover" id="s11-cv2" data-label="card"><div class="card" id="s11-c1" data-label="the charge"><p class="tag">Positive charge</p><p>It must hold the same amount of positive charge.</p></div></div>
+    <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">Thomson's electrons have very little mass. Where is most of his atom's mass?</p>
+        <ol class="opts col1" id="s11-opts" data-lay="col"><li class="opt" id="s11-a" data-ok="0" data-fb="Nothing in Thomson&#x27;s model puts the mass at the edge."><b>A</b><span>Mostly at the edge of the ball</span></li><li class="opt" id="s11-b" data-ok="1" data-fb="Right. His electrons have little mass, so the mass is spread through the ball."><b>B</b><span>Spread through the whole ball</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="Thomson&#x27;s atom has no tiny center, so nothing is packed anywhere."><b>C</b><span>Packed in a tiny center</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">B. His electrons have little mass, so the mass is spread through the ball.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s11-cv3" data-label="card"><div class="card" id="s11-c2" data-label="two features"><p class="tag">Two features</p><p>Thomson's model has two features to test.</p><p>Its positive charge is spread out, and so is its mass.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.1.3 and its model builder: Thomson, 1904, pictured a sphere of positive charge with the electrons inside it ("plum pudding"). The check is the model builder's mass row for Thomson (U2.TARGETS: "Spread through the atom"), with a third option that excludes the other two (plan call 5). Misconception 2 (the blueprint): "Thomson's model had protons scattered in it." Correction: "Thomson pictured a spread-out sphere of positive charge, not particles. Protons were identified later." The reading: "The next experiment tested these two ideas."</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-pr", "s11-cv"],stage:"s11-sim:thomson/sphere",t:0.5,note:"Prediction: a whole atom has no overall charge. Electrons are negative, so what else must every atom hold? Students write one line."},
+    {show:["s11-c1", "s11-cv2"],hide:"s11-cv",t:0.25,note:"It must hold the same amount of positive charge, so the charges cancel. The prediction's answer."},
+    {show:["s11-p0", "s11-sim", "s11-row"],hide:"s11-cv2",focus:"s11-sim",t:0.25,note:"Thomson, 1904, spread the positive charge through a ball: the plus marks show charge, not particles. Listen for \"protons\" (misconception 2): protons were identified later."},
+    {show:"s11-p1",hide:"s11-p0",stage:"s11-sim:thomson/full",t:0.25,note:"Electrons sit inside it, like raisins in a pudding (the \"plum pudding\" model)."},
+    {show:["s11-check", "s11-cq"],hide:["s11-sim", "s11-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone, its subject in the stem."},
+    {show:"s11-ans",hide:"s11-q",cls:{"s11-b": "right", "s11-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). B is right: his electrons have little mass, so the mass is spread through the ball. A (the edge): nothing in Thomson's model puts the mass at the edge. C (a tiny center): Thomson's atom has no tiny center, so nothing is packed anywhere."},
+    {show:["s11-c2", "s11-cv3"],hide:"s11-cq",t:0.5,note:"Thomson's model has two features to test: its positive charge is spread out, and so is its mass. The reading: the next experiment tested these two ideas."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Gold foil" data-sec="Rutherford" data-ref="Reading §2.1.4">
+  <h2>Gold foil</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="goldFoil" aria-label="The gold-foil lab: an alpha source at the left, a thin gold foil at the center, a ring detector screen with 0 and 180 degrees, four counters (fired, nearly straight, turned 10 to 90 degrees, bounced back) and the badge Simulation only. Thomson's prediction: 20,000 fired, 20,000 nearly straight. Then the real experiment: after 100, 99 straight and 1 turned; after 20,000, 19,869 straight, 130 turned and 1 bounced back."></div>
+    <div class="ptrow rows d1" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="the lab">From 1909, Rutherford's team fired alpha particles at very thin gold foil.</p>
+      <p class="caprow" id="s12-p1" data-label="Thomson's prediction">Thomson's prediction: all 20,000 go nearly straight.</p>
+      <p class="caprow" id="s12-p2" data-label="100 fired">After 100 alpha particles, most go straight through.</p>
+      <p class="caprow" id="s12-p3" data-label="20,000 fired">20,000 fired: 19,869 straight, 130 turned, 1 bounced back.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s12-side">
+      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s12-q">Thomson's model spreads the positive charge thinly. What does this model predict here?</p>
+        <ol class="opts col1" id="s12-opts" data-lay="col"><li class="opt" id="s12-a" data-ok="1" data-fb="Right. Spread-out charge is too weak to turn a fast, heavy particle around."><b>A</b><span>Almost all pass through, bent by a degree or less.</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="Bouncing back needs a strong push from a packed charge, and Thomson has none."><b>B</b><span>Many bounce straight back.</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="Nothing in the model is dense enough to stop them."><b>C</b><span>All are absorbed by the foil.</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">A. Spread-out charge is too weak to turn a fast, heavy particle around.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="card check" id="s12-vote" data-label="vote" data-mode="pick"><p class="tag">Vote</p><p class="q">Now the team runs the real experiment. What do you predict will happen?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Most pass through, but a few bounce back</span></li><li class="opt"><b>B</b><span>All pass through. None bounce back</span></li><li class="opt"><b>C</b><span>Most bounce back</span></li></ol></div>
+    </div>
+    <div class="pcover" id="s12-cv" data-label="card"><div class="card" id="s12-c1" data-label="alpha particles"><p class="tag">Alpha particles</p><p>Alpha particles are fast, heavy and positive.</p></div></div>
+    <div class="pcover" id="s12-cv2" data-label="card"><div class="card" id="s12-c2" data-label="the result"><p class="tag">The result</p><p>About 1 in 20,000 bounced back from the foil.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.1.4: from 1909, Hans Geiger and Ernest Marsden worked in Rutherford's lab in Manchester. Their first result, in 1909 with platinum foil, was about 1 in 8,000 turned back; Rutherford's 1911 paper gives about 1 in 20,000 for gold. The foil was "less than a thousandth of a millimeter thick". The alpha particles are probes, like the probes of the sealed box on slide 2. "Alpha particle" means "a fast, positive particle" here (a helium nucleus may be said; Unit 11). The 7,300 waits for slide 13's answer. The lab is a simulation ("Simulation only."): alpha sources are radioactive. The counts follow Rutherford's 1911 result, about 1 in 20,000 turned through 90° or more (the canvas's simulation caption on the real runs). Rutherford, in full: "It was quite the most incredible event that has ever happened to me in my life. It was almost as incredible as if you fired a 15-inch shell at a piece of tissue paper and it came back and hit you." The check is the bank's r6; it stands alone, its answer frame beside the lab at rest. The vote is the slide item s-gold: a highlight only, not graded; its feedback lines are in the notes of its frame.</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-p0", "s12-sim", "s12-row"],stage:"s12-sim:lab",focus:"s12-sim",t:0.25,note:"From 1909, Rutherford's team, Hans Geiger and Ernest Marsden in Manchester, fired alpha particles at very thin gold foil, less than a thousandth of a millimeter thick. The ring is a detector screen; each hit makes a flash. The counters are at 0. The badge: simulation only; alpha sources are radioactive."},
+    {show:["s12-c1", "s12-cv"],hide:["s12-sim", "s12-row"],t:0.25,note:"Alpha particles are fast, heavy and positive. Think of them as probes, like the probes of the sealed box on slide 2."},
+    {show:["s12-check", "s12-side"],hide:"s12-cv",cls:{"s12-side": "chkfull"},t:1.0,note:"Hands up for A, B or C. The check stands alone, its subject in the stem: what does Thomson's spread-out model predict here?"},
+    {show:["s12-ans", "s12-sim"],hide:"s12-q",cls:{"s12-a": "right", "s12-check": "done", "s12-side": ""},t:0.5,note:"The question steps back for the answer line (the 35-word budget); the lab returns beside the check, at rest. A is right: spread-out charge is too weak to turn a fast, heavy particle around. B (many bounce back): bouncing back needs a strong push from a packed charge, and Thomson's model has none. C (all absorbed): nothing in the model is dense enough to stop them; they should pass through."},
+    {show:["s12-p1", "s12-row"],hide:["s12-side", "s12-check", "s12-p0"],stage:"s12-sim:thomson",t:0.25,note:"Thomson's prediction, played out: all 20,000 go nearly straight, bent by a degree or less."},
+    {show:["s12-vote", "s12-side"],hide:"s12-row",t:0.5,note:"Vote, not graded: now the team runs the real experiment. What do you predict will happen? Hands up for A, B or C; a click only highlights. Feedback (the slide item s-gold): A, most pass through but a few bounce back: about 1 in 20,000 bounced back from gold foil, and that requires a tiny, dense, positive center. B, all pass through: that is what Thomson's model predicts, and it is why the result astonished physicists. C, most bounce back: most passed straight through, which shows the atom is mostly empty space."},
+    {show:["s12-p2", "s12-row"],hide:["s12-side", "s12-p1"],stage:"s12-sim:real100",t:0.25,note:"After 100 alpha particles, most go straight through: 99 nearly straight, 1 turned. The simulation caption: the counts follow Rutherford's 1911 result."},
+    {show:"s12-p3",hide:"s12-p2",stage:"s12-sim:real20k",t:0.5,note:"20,000 fired: 19,869 straight, 130 turned, 1 bounced back. Rutherford, in full: \"It was almost as incredible as if you fired a 15-inch shell at a piece of tissue paper and it came back and hit you.\" The vote's answer: A."},
+    {show:["s12-c2", "s12-cv2"],hide:["s12-sim", "s12-row"],t:0.5,note:"About 1 in 20,000 bounced back from the foil (gold, Rutherford 1911). Geiger and Marsden's first result, in 1909 with platinum foil, was about 1 in 8,000. Ask: what could turn a fast, heavy particle back? Slide 13 answers."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s13" data-period="1" data-title="Inside the gold atoms" data-sec="Rutherford" data-ref="Reading §2.1.4">
+  <h2>Inside the gold atoms</h2>
+  <div class="body">
+    <div class="sim" id="s13-sim" data-sim="goldFoil" aria-label="A row of gold atoms with alpha particles, teal discs with plus signs, entering from the left. Through Thomson's atoms, pale spheres with spread-out charge, every path goes nearly straight. Through Rutherford's atoms, each with a tiny positive center drawn far too large, most paths go straight, a near miss is turned and a near hit is turned back; the caption Not to scale."></div>
+    <div class="ptrow rows d1" id="s13-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s13-p0" data-label="Thomson's atoms">Through Thomson's atoms, every alpha particle goes nearly straight.</p>
+      <p class="caprow" id="s13-p1" data-label="predict">What must be inside an atom to turn one back?</p>
+      <p class="caprow" id="s13-p2" data-label="Rutherford's atoms">A tiny, tightly packed (dense), positive center turns back a near hit.</p>
+    </div></div>
+    <div class="pcover" id="s13-cv" data-label="rule"><div class="card rule reg" id="s13-rule" data-label="rule"><p class="tag">The nuclear model, 1911</p><p class="big">The atom is mostly empty space.</p><p class="big">Almost all its mass and positive charge sit in a tiny center.</p><p class="big">This center is the nucleus <span class="es">(núcleo)</span>.</p><p class="big">Electrons move in the empty space around it.</p></div></div>
+    <div class="pcover pchk" id="s13-cq" data-label="check">      <div class="card check" id="s13-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s13-q">A few alpha particles bounced back. Why can't electrons be the cause?</p>
+        <ol class="opts col1" id="s13-opts" data-lay="col"><li class="opt" id="s13-a" data-ok="0" data-fb="Electrons are negative, so they would attract alpha particles."><b>A</b><span>Electrons are positive and repel them.</span></li><li class="opt" id="s13-b" data-ok="0" data-fb="All atoms have electrons, but they are far too light."><b>B</b><span>Gold atoms have no electrons at all.</span></li><li class="opt" id="s13-c" data-ok="1" data-fb="Right. An electron has about 1/7,300 the mass of an alpha particle."><b>C</b><span>An electron is too light to turn one back.</span></li></ol>
+        <div class="af"><p class="ans" id="s13-ans" data-label="answer">C. An electron has about 1/7,300 the mass of an alpha particle.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s13-cv2" data-label="card"><div class="card" id="s13-c1" data-label="scale"><p class="tag">Scale</p><p>If an atom were a football stadium, its nucleus would be a marble.</p><p>That marble would hold more than 99.9% of the mass.</p></div></div>
+    <div class="pcover" id="s13-cv3" data-label="card"><div class="card" id="s13-c2" data-label="two puzzles"><p class="tag">Two puzzles</p><p>Older physics said electrons should fall into the nucleus.</p><p>Yet real atoms do not collapse.</p><p>The model also could not explain the light atoms give off.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.1.4 "Zoom into atoms" and its nuclear model (1911): "The atom is mostly empty space. Almost all of its mass and all of its positive charge sit in a tiny, dense center, the nucleus. Electrons move in the empty space around it." An alpha particle is about 7,300 times an electron's mass (the reading; the bank's r7 says 1/7,300). Misconception 3 (the blueprint): "Alpha particles bounced off electrons." Correction: electrons are far lighter than an alpha particle and cannot reverse it; only a massive, concentrated charge can. Misconception 4: "The nucleus is a large part of the atom." Correction: the nucleus is about 1/10,000 to 1/100,000 of the atom's diameter, like a marble at the center of a football stadium. An atom has no hard outer wall: its edge is the fuzzy electron cloud (slide 18). The bank's r8 is said at the rule card with its distractor "the foil had holes" (the foil was continuous, more than a thousand atoms thick). The reading's second limit in full ("why each element gives off only certain colors of light") is held for slide 16. Protons were named in 1920 and neutrons found in 1932 (Lesson 2.2). The check is the bank's r7, cut to the budget (revision 2); its answer frame steps back the stem and the two wrong options (the 35-word budget).</aside>
+  <script>Deck.frames('s13',[
+    {show:["s13-p0", "s13-sim", "s13-row"],stage:"s13-sim:atoms/thomson",focus:"s13-sim",t:0.25,note:"Zoom into the foil: a row of gold atoms. Through Thomson's atoms, every alpha particle goes nearly straight: the spread-out charge is too weak to turn one. There is no caption: these are Thomson's pale spheres."},
+    {show:"s13-p1",hide:"s13-p0",t:0.5,note:"Prediction: what must be inside an atom to turn one back? Students write one line. Listen for \"something heavy\" and \"something positive\"."},
+    {show:"s13-p2",hide:"s13-p1",stage:"s13-sim:atoms/real",t:0.25,note:"A tiny, tightly packed (dense), positive center turns back a near hit. Most paths go straight through; a near miss is turned. The caption: not to scale, the real center is far too small to see."},
+    {show:["s13-rule", "s13-cv"],hide:["s13-sim", "s13-row"],t:1.0,note:"Students copy the rule card, the nuclear model of 1911: the atom is mostly empty space; almost all its mass and positive charge sit in a tiny center, the nucleus (núcleo); electrons move in the empty space around it. Ask the bank's r8 aloud: most alpha particles went straight through the foil; what does this show? Most of the atom is empty space. Not \"the nucleus fills most of the atom\" (then many would turn), and not \"the foil had holes\" (it was continuous, more than a thousand atoms thick)."},
+    {show:["s13-check", "s13-cq"],hide:"s13-cv",t:1.0,note:"Hands up for A, B or C. The check stands alone. Listen for \"they bounced off electrons\" (misconception 3)."},
+    {show:"s13-ans",hide:"s13-q",cls:{"s13-c": "right", "s13-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget); say the ping-pong comparison aloud. C is right: an electron has about 1/7,300 the mass of an alpha particle; like a ping-pong ball hitting a bowling ball, it cannot reverse it. A (electrons are positive): electrons are negative, so they would attract alpha particles, not push them back. B (no electrons): all atoms have electrons, but they are far too light to reverse an alpha particle."},
+    {show:["s13-c1", "s13-cv2"],hide:"s13-cq",t:0.5,note:"Scale: if an atom were a football stadium, its nucleus would be a marble at the center, holding more than 99.9% of the mass. The nucleus is about 1/10,000 to 1/100,000 of the atom's diameter. Listen for \"the nucleus is a big part of the atom\" (misconception 4)."},
+    {show:["s13-c2", "s13-cv3"],hide:"s13-cv2",t:0.25,note:"Two puzzles for period 2. Older physics said electrons should spiral into the nucleus, yet real atoms do not collapse. The model also could not explain the light atoms give off. Do not answer them: slide 16 does."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill s14g" id="s14" data-period="1" data-title="Three models so far" data-sec="Summary" data-ref="Reading §2.1 Review">
+  <h2>Three models so far</h2>
+  <div class="body">
+    <div class="sim" id="s14-sim" data-sim="atomModels" aria-label="Three models side by side with their years: Dalton's solid ball, 1808; Thomson's sphere of positive charge with electrons inside, 1904; Rutherford's tiny positive center drawn far too large with electrons in empty space, 1911; the caption Not to scale."></div>
+    <div class="s14l"><p id="s14-l1" data-label="Dalton" data-zoom="strip">Dalton, 1808: mass data showed atoms.</p><p id="s14-l2" data-label="Thomson" data-zoom="strip">Thomson, 1904: cathode rays showed electrons.</p><p id="s14-l3" data-label="Rutherford" data-zoom="strip">Rutherford, 1911: gold foil showed a nucleus.</p></div>
+    <p class="line" id="s14-th" data-label="the thread">A model must fit all the evidence.</p>
+  </div>
+  <aside class="notes">Each new result forced a new model: mass data built Dalton's atom; cathode rays broke it and built Thomson's; gold foil broke Thomson's and built Rutherford's. The two puzzles of slide 13 open period 2. Period 1 ends here.</aside>
+  <script>Deck.frames('s14',[
+    {show:"s14-l1",stage:"s14-sim:row3",focus:"s14-sim",t:0.5,note:"Three models so far. Dalton, 1808: mass data showed atoms (slides 6 to 8)."},
+    {show:"s14-l2",t:0.25,note:"Thomson, 1904: cathode rays showed electrons (slides 9 to 11)."},
+    {show:"s14-l3",t:0.25,note:"Rutherford, 1911: gold foil showed a nucleus (slides 12 and 13)."},
+    {show:"s14-th",t:0.75,note:"The thread, said together: a model must fit all the evidence. Each new result forced a new model. Remind the class of the two puzzles: atoms do not collapse, and atoms give off only certain colors of light. End of period 1."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s15" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §2.1 Review">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="stack s15s">
+      <div class="phaseA" id="s15-A">
+        <div class="qrow" id="s15-q" data-label="answer in your notebook, 60 s">
+          <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>Whole-number mass ratios suggest <span class="gapk"><span class="gap"></span>.</span></li><li>Cathode rays showed that atoms contain <span class="gapk"><span class="gap"></span>.</span></li><li>A few alpha particles bounced back from a tiny <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>atoms</span> <span>electrons</span> <span>nucleus</span> <span>empty space</span></p></div>
+          <div class="timer"></div>
+        </div>
+        <table class="tbl fill wu" id="s15-tbl">
+          <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+          <tbody>
+            <tr><td>What did whole-number mass ratios suggest?</td><td class="slot"><span data-b="s15-a1" data-label="answer 1">Matter is made of countable pieces called atoms.</span></td></tr>
+            <tr><td>What did cathode rays show?</td><td class="slot"><span data-b="s15-a2" data-label="answer 2">Atoms contain electrons: negative, very light, in all atoms.</span></td></tr>
+            <tr><td>Why did a few alpha particles bounce back?</td><td class="slot"><span data-b="s15-a3" data-label="answer 3">They came near a tiny, dense, positive nucleus.</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" id="s15-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>2.1.4</b><span>Explain hydrogen's light with Bohr's model.</span></li>
+        <li><b>2.1.5</b><span>Explain what the uncertainty principle says about an electron's path.</span></li>
+        <li><b>2.1.6</b><span>Explain why models change and what each model explained.</span></li></ul></div>
+      <div class="words w2" id="s15-wa" data-label="words 1 and 2">
+        <div class="wcard" id="s15-w1" data-label="electron"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a small negative particle"><use href="#ic-electron"/></svg><p class="t">electron <span class="es">(electrón)</span></p><p class="m">a negative particle with very little mass, found in all atoms</p></div>
+        <div class="wcard" id="s15-w2" data-label="nucleus"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a tiny positive center inside a dashed atom"><use href="#ic-nucleus"/></svg><p class="t">nucleus <span class="es">(núcleo)</span></p><p class="m">the tiny, dense, positive center of an atom, with almost all its mass</p></div>
+      </div>
+      <div class="words w3" id="s15-wb" data-label="words 3 to 5">
+        <div class="wcard" id="s15-w3" data-label="photon"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a wavy arrow of light"><use href="#ic-photon"/></svg><p class="t">photon <span class="es">(fotón)</span></p><p class="m">a single packet of light energy</p></div>
+        <div class="wcard" id="s15-w4" data-label="momentum"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a ball with an arrow of motion"><use href="#ic-mom"/></svg><p class="t">momentum <span class="es">(cantidad de movimiento)</span></p><p class="m">mass times velocity: a measure of motion</p></div>
+        <div class="wcard" id="s15-w5" data-label="probability"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a cloud of dots, dense in the middle"><use href="#ic-prob"/></svg><p class="t">probability <span class="es">(probabilidad)</span></p><p class="m">how likely something is, from 0 (never) to 1 (always)</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: the mass ratios (slides 7 and 8), the cathode rays (slides 9 and 10), the gold foil (slides 12 and 13). The frames and the bank are the support for the written answers. Then the period-2 targets (2.1.4 and 2.1.5 in the deck's wording, so they answer no later prediction) and five word cards: electron and nucleus, now that their evidence is in, and photon, momentum and probability for slides 16 to 18. The meanings are the glossary's, cut; the Spanish is the glossary's.</aside>
+  <script>Deck.frames('s15',[
+    {t:0.25,note:"Students read the three questions while you take attendance."},
+    {show:"s15-q",timer:60,t:1.0,note:"Sixty seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s15-a1",t:0.25,note:"Whole-number mass ratios suggest that matter is made of countable pieces called atoms (Dalton, slide 8). Listen for \"a theory becomes a law\" (misconception 7)."},
+    {show:"s15-a2",t:0.25,note:"Cathode rays showed that atoms contain electrons: negative, very light, in all atoms (Thomson, slide 10)."},
+    {show:"s15-a3",t:0.25,note:"A few alpha particles bounced back because they came near a tiny, dense, positive nucleus (Rutherford, slide 13). Listen for \"they bounced off electrons\" (misconception 3)."},
+    {show:"s15-ican",hide:"s15-A",t:0.5,note:"Read the three targets for today. Students copy 2.1.4 to 2.1.6. They rate themselves on slide 26."},
+    {show:"s15-wa",hide:"s15-ican",t:0.5,note:"Choral reading, English then Spanish. Electron: a negative particle with very little mass, found in all atoms. Nucleus: the tiny, dense, positive center of an atom, with almost all its mass."},
+    {show:"s15-wb",hide:"s15-wa",t:0.75,note:"Photon: a single packet of light energy (slide 16). Momentum: mass times velocity, a measure of motion (slide 17). Probability: how likely something is, from 0, never, to 1, always (slide 18)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="Hydrogen's light" data-sec="Bohr" data-ref="Reading §2.1.5">
+  <h2>Hydrogen's light</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="bohrLadder" aria-label="A hydrogen gas tube glowing pink-purple, with the badge Simulation only; then a prism spreads its light onto a dark strip with four lines: 656 nanometers red, 486 blue-green, 434 blue-violet and 410 violet. Then the energy ladder, levels n = 1 to 6, the electron on level 3 beside the strip; the electron drops from 3 to 2 and a red photon leaves; then from 6 to 2, a violet photon; then four drop arrows from levels 3, 4, 5 and 6 to level 2."></div>
+    <div class="ptrow rows d1" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p0" data-label="the lamp">Electricity passes through hydrogen gas, and the gas glows pink-purple.</p>
+      <p class="caprow" id="s16-p1" data-label="predict">A glass wedge (a prism) spreads the light into colors. Will we see a full rainbow?</p>
+      <p class="caprow" id="s16-p2" data-label="the spectrum">We see only a few colored lines, and four are bright.</p>
+      <p class="caprow" id="s16-p3" data-label="predict">The electron drops from n&nbsp;=&nbsp;3 to n&nbsp;=&nbsp;2. Which of the four lines will brighten?</p>
+      <p class="caprow" id="s16-p4" data-label="one drop">The smallest drop to n&nbsp;=&nbsp;2 gives red light, 656&nbsp;nm.</p>
+      <p class="caprow" id="s16-p5" data-label="four drops">Four drops make the four bright lines.</p>
+    </div></div>
+    <div class="ptrow rb" id="s16-rb" data-label="rule"><div class="card rule reg" id="s16-rbc" data-label="rule"><p class="tag">Bohr, 1913</p><p>3. A drop between levels gives off one photon.</p><p>The photon's energy equals the energy of the drop.</p><p class="simcap lbl" id="s16-oc" data-label="caption" data-zoom="caption">Bohr pictured each level as a circular path, an orbit.</p></div></div>
+    <div class="ptrow ck" id="s16-ck" data-label="check"><div class="checkrow" id="s16-check" data-label="check"><p class="q" id="s16-q"><span class="tag">Check:</span> Which drop gives hydrogen's violet line at 410&nbsp;nm?</p><ol class="opts" id="s16-opts" data-lay="row"><li class="opt" id="s16-a" data-ok="0" data-fb="This is the smallest drop to n = 2, which gives red at 656 nm."><b>A</b><span>n&nbsp;=&nbsp;3 to n&nbsp;=&nbsp;2</span></li><li class="opt" id="s16-b" data-ok="1" data-fb="Right. The largest drop to n = 2 gives the most energy: violet, 410 nm."><b>B</b><span>n&nbsp;=&nbsp;6 to n&nbsp;=&nbsp;2</span></li><li class="opt" id="s16-c" data-ok="0" data-fb="This drop gives the blue-green line at 486 nm, so violet needs more."><b>C</b><span>n&nbsp;=&nbsp;4 to n&nbsp;=&nbsp;2</span></li></ol><div class="af"><p class="ans" id="s16-ans" data-label="answer">B. The largest drop to n&nbsp;=&nbsp;2 gives the most energy: violet, 410&nbsp;nm.</p><p class="fb" aria-live="polite"></p></div></div></div>
+    <div class="pcover" id="s16-cv" data-label="card"><div class="card" id="s16-c1" data-label="line spectrum"><p class="tag">Line spectrum</p><p>Each element has its own set of lines: its line spectrum <span class="es">(espectro de líneas)</span>.</p></div></div>
+    <div class="pcover" id="s16-cv2" data-label="rule"><div class="card rule reg" id="s16-ra" data-label="rule"><p class="tag">Bohr, 1913</p><p class="big">1. The electron can have only certain energies. Each is an energy level <span class="es">(nivel de energía)</span>.</p><p class="big">2. In one level, the electron does not lose energy.</p></div></div>
+    <div class="pcover" id="s16-cv3" data-label="card"><div class="card" id="s16-c2" data-label="steps"><p class="tag">Steps</p><p>Only some energy values are allowed, like steps on a staircase.</p><p>Energy that comes in steps is quantized <span class="es">(cuantizado)</span>.</p></div></div>
+    <div class="pcover" id="s16-cv4" data-label="card"><div class="card" id="s16-c3" data-label="a limit"><p class="tag">A limit</p><p>Bohr's model worked for hydrogen but failed for atoms with more electrons.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.1.5 and its energy ladder (U2.bohr): the levels drawn to scale from E = −13.6/n² above an axis break below n = 2; the four bright visible lines 656 nm (red), 486 nm (blue-green), 434 nm (blue-violet) and 410 nm (violet) come from the drops from n = 3, 4, 5 and 6 to n = 2. The level energies in eV are never shown (Lesson 2.4). The reading's key idea: "A line spectrum is evidence that an electron's energy is quantized." This answers the second puzzle of slide 13 (the reading's limit in full: why each element gives off only certain colors of light). The ladder draws levels, not orbits: orbit sizes are not to scale, and electrons do not move in circles (slide 18). "You will calculate these photon energies with E = hf in Lesson 2.4." (the only mention). The lamp is a high-voltage tube, shown as a simulation ("Simulation only." on the lamp and the lines). The check is the slide item s-bohr; it stands in its band under the ladder and the strip as on drop32, three options in one row; the answer frame plays drop62.</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-p0", "s16-sim", "s16-row"],stage:"s16-sim:lamp",focus:"s16-sim",t:0.25,note:"Electricity passes through hydrogen gas, and the gas glows pink-purple. The badge: simulation only; a real hydrogen lamp runs at high voltage."},
+    {show:"s16-p1",hide:"s16-p0",t:0.5,note:"Prediction: a glass wedge, a prism, spreads the light into colors. Will we see a full rainbow? Hands up for yes, no, not sure."},
+    {show:"s16-p2",hide:"s16-p1",stage:"s16-sim:lines",t:0.25,note:"We see only a few colored lines, and four are bright: 656 nm red, 486 nm blue-green, 434 nm blue-violet, 410 nm violet (\"nm\" is read \"nanometers\"). The prediction's answer: no rainbow. Ask the bank's r9 aloud: how did Bohr explain only a few lines? The electron can have only certain energies, so only certain drops and colors happen. Not \"any energy\" (that would give a rainbow), and not \"four elements\" (pure hydrogen gives these lines)."},
+    {show:["s16-c1", "s16-cv"],hide:["s16-sim", "s16-row"],t:0.25,note:"Each element has its own set of lines, its line spectrum (espectro de líneas): a fingerprint of the element."},
+    {show:["s16-ra", "s16-cv2"],hide:"s16-cv",stage:"s16-sim:ladder",t:1.0,note:"Students copy Bohr's first two ideas, 1913: the electron can have only certain energies, each an energy level (nivel de energía); in one level, the electron does not lose energy. That answers the first puzzle of slide 13: atoms do not collapse."},
+    {show:["s16-rbc", "s16-sim", "s16-rb"],hide:["s16-cv2", "s16-p2"],focus:"s16-sim",t:1.0,note:"The energy ladder: levels n = 1 to 6, the electron on level 3 (\"n = 3\" is read \"level 3\"). Students copy the third idea: a drop between levels gives off one photon, and the photon's energy equals the energy of the drop. The caption: Bohr pictured each level as a circular path, an orbit; the sizes are not to scale."},
+    {show:["s16-p3", "s16-row"],hide:"s16-rb",t:0.5,note:"Prediction: the electron drops from n = 3 to n = 2. Which of the four lines will brighten? Hands up for red, blue-green, blue-violet, violet."},
+    {show:"s16-p4",hide:"s16-p3",stage:"s16-sim:drop32",t:0.25,note:"The smallest drop to n = 2 gives red light, 656 nm: the red line brightens. The chip: red carries the least energy, violet the most. The prediction's answer: red."},
+    {show:["s16-check", "s16-ck"],hide:"s16-row",t:1.0,note:"Hands up for A, B or C. The check stands in its band under the ladder and the strip. Listen for \"the smallest drop\"."},
+    {show:"s16-ans",stage:"s16-sim:drop62",cls:{"s16-b": "right", "s16-check": "done"},t:0.5,note:"The electron is raised to level 6 and drops to level 2: the violet line brightens. B is right: the largest drop to n = 2 gives the most energy: violet, 410 nm. A (n = 3 to n = 2): this is the smallest drop to n = 2, which gives red at 656 nm. C (n = 4 to n = 2): this drop gives the blue-green line at 486 nm, so violet needs a larger drop. The bank's r10 (which drop gives the most energy) is this check's twin: 6 to 2; 3 to 2 is the smallest; 4 to 2 lies between."},
+    {show:["s16-p5", "s16-row"],hide:["s16-ck", "s16-p4"],stage:"s16-sim:all",t:0.25,note:"Four drops make the four bright lines: from levels 3, 4, 5 and 6 to level 2. Only these drops end on level 2 with visible light."},
+    {show:["s16-c2", "s16-cv3"],hide:["s16-sim", "s16-row"],t:0.25,note:"Only some energy values are allowed, like steps on a staircase: you can stand on a step, not between steps. Energy that comes in steps is quantized (cuantizado). The reading's key idea: a line spectrum is evidence that an electron's energy is quantized. You will calculate these photon energies with E = hf in Lesson 2.4."},
+    {show:["s16-c3", "s16-cv4"],hide:"s16-cv3",t:0.25,note:"A limit: Bohr's model worked for hydrogen but failed for atoms with more electrons. Slide 19 returns to what it kept."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="Pinning down an electron" data-sec="Heisenberg" data-ref="Reading §2.1.6">
+  <h2>Pinning down an electron</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="uncertainty" aria-label="Two bell curves side by side in relative units: where is it, the position, with its spread delta x; where is it going, the momentum, with its spread delta p, and momentum equals mass times velocity. Then the position curve narrows to a third of its width while the momentum curve widens three times: narrow here, wide there."></div>
+    <div class="ptrow rows d1" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0" data-label="the two curves">One curve shows where it is. The other shows where it is going.</p>
+      <p class="caprow" id="s17-p1" data-label="predict">Pin the position down tighter. What happens to the other spread?</p>
+      <p class="caprow" id="s17-p2" data-label="pinned down">Narrow here, wide there.</p>
+    </div></div>
+    <div class="pcover" id="s17-cv" data-label="card"><div class="card" id="s17-c1" data-label="finding something"><p class="tag">Finding something</p><p>To find where something is, you bounce light off it.</p></div></div>
+    <div class="pcover" id="s17-cv2" data-label="card"><div class="card" id="s17-c2" data-label="a tiny target"><p class="tag">A tiny target</p><p>Light barely moves a baseball, but it does move an electron.</p></div></div>
+    <div class="pcover" id="s17-cv3" data-label="rule"><div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Heisenberg, 1927</p><p class="big">We can never know both exactly where an electron is and how it moves.</p><p class="big">The better we know one, the worse we know the other.</p><p class="big">This limit is the uncertainty principle <span class="es">(principio de incertidumbre)</span>.</p></div></div>
+    <div class="pcover pchk" id="s17-cq" data-label="check">      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s17-q">Can a new microscope film an electron's orbit?</p>
+        <ol class="opts col1" id="s17-opts" data-lay="col"><li class="opt" id="s17-a" data-ok="1" data-fb="Right. The uncertainty principle is a property of nature, not of instruments."><b>A</b><span>No: no instrument can measure exact position and momentum together.</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="No instrument beats this limit, however much it magnifies."><b>B</b><span>Yes, if the microscope magnifies enough.</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="Slowing it does not help: pinning down position still blurs momentum."><b>C</b><span>Yes, if the electron is slowed down first.</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. Uncertainty is a property of nature, not of instruments.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §2.1.6 and its uncertainty slider (U2.uncertainty): two spreads whose product never falls below a fixed minimum; the curves are in relative units. Momentum = mass × velocity (slide 15's word). Δx is read "the spread in position", Δp "the spread in momentum". The minimum is h/4π, here only, as "a fixed minimum". Misconception 6 (the blueprint): "Uncertainty exists because our instruments are not good enough." Correction: "It is a property of nature, not a measurement flaw. Better tools cannot remove it." The bank's r11 is said at the rule card: why can no microscope, however good, show an electron's exact path? Exact position and exact momentum cannot both be known; that is a property of nature. Its wrong options: "Today's microscopes are not powerful enough yet." (This is a common misconception.) and "Electrons move too fast to film." (Speed is not the issue.) The check is the slide item s-unc, cut to the budget (revision 2); the bank's full stem is read aloud: "A company says its new microscope will film an electron orbiting a nucleus." Its answer frame steps back the two wrong options (the 35-word budget).</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-c1", "s17-cv"],t:0.25,note:"To find where something is, you bounce light off it: that is how we see anything."},
+    {show:["s17-c2", "s17-cv2"],hide:"s17-cv",t:0.5,note:"Light barely moves a baseball, but it does move an electron. Ask: what happens to an electron hit by the light we use to find it? It gets a push."},
+    {show:["s17-p0", "s17-sim", "s17-row"],hide:"s17-cv2",stage:"s17-sim:start",focus:"s17-sim",t:0.25,note:"Two curves, in relative units. One shows where the electron is: the spread in position, Δx. The other shows where it is going: the spread in momentum, Δp. Momentum = mass × velocity."},
+    {show:"s17-p1",hide:"s17-p0",t:0.5,note:"Prediction: pin the position down tighter. What happens to the other spread? Hands up for narrower, wider, no change."},
+    {show:"s17-p2",hide:"s17-p1",stage:"s17-sim:pin",t:0.25,note:"Narrow here, wide there: the position curve narrows to a third, and the momentum curve widens three times. The prediction's answer: wider."},
+    {show:["s17-rule", "s17-cv3"],hide:["s17-sim", "s17-row"],t:1.0,note:"Students copy the rule card, Heisenberg, 1927: we can never know both exactly where an electron is and how it moves; the better we know one, the worse we know the other. This limit is the uncertainty principle (principio de incertidumbre). The product of the two spreads never falls below a fixed minimum (h/4π). Ask the bank's r11 aloud with its wrong options: \"today's microscopes are not powerful enough yet\" (this is a common misconception) and \"electrons move too fast to film\" (speed is not the issue)."},
+    {show:["s17-check", "s17-cq"],hide:"s17-cv3",t:1.0,note:"Read the bank's full story: a company says its new microscope will film an electron orbiting a nucleus. Hands up for A, B or C. Listen for \"a better microscope\" (misconception 6)."},
+    {show:"s17-ans",hide:"s17-q",cls:{"s17-a": "right", "s17-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget); the plan's answer in full: the uncertainty principle is a property of nature, not of instruments. A is right: the uncertainty principle is a property of nature, not of instruments; better equipment cannot overcome it. B (magnifies enough): no instrument beats this limit, however much it magnifies. C (slowed down): slowing it does not help: pinning down position still blurs momentum, and the reverse."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="Find the electron" data-sec="Quantum model" data-ref="Reading §2.1.6">
+  <h2>Find the electron</h2>
+  <div class="body">
+    <div class="sim" id="s18-sim" data-sim="cloud" aria-label="A 3D cloud of measurements around a center labeled nucleus, drawn far too large: first one dot, then 100 scattered dots, then 1,000 dots, dense near the center and thin farther out, turning slowly; then a dashed ring, Bohr's orbit, with the share of dots inside it. The caption: a model, each dot is one measurement."></div>
+    <div class="ptrow rows d1" id="s18-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p0" data-label="predict">Measure the electron's place again and again. Where will most of the points land?</p>
+      <p class="caprow" id="s18-p1" data-label="one">Each measurement finds it at one point.</p>
+      <p class="caprow" id="s18-p2" data-label="100">A hundred measurements give scattered points, not a path.</p>
+      <p class="caprow" id="s18-p3" data-label="1,000">A cloud appears: dense near the nucleus, thin farther out.</p>
+      <p class="caprow" id="s18-p4" data-label="Bohr's orbit">Bohr's orbit marks the most likely distance, but the electron is often elsewhere.</p>
+    </div></div>
+    <div class="pcover pchk" id="s18-cq" data-label="check">      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s18-q">In this cloud of points, what does a dense region mean?</p>
+        <ol class="opts col1" id="s18-opts" data-lay="col"><li class="opt" id="s18-a" data-ok="0" data-fb="Hydrogen has one electron, yet its cloud still has dense and thin parts."><b>A</b><span>Many electrons are packed into it.</span></li><li class="opt" id="s18-b" data-ok="0" data-fb="The electron is not fixed; a dense region is only where it is likely."><b>B</b><span>The electron is stuck in that place.</span></li><li class="opt" id="s18-c" data-ok="1" data-fb="Right. The cloud is a map of where the electron is likely to be."><b>C</b><span>The electron is more likely to be found there.</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">C. The cloud maps where the electron is likely to be.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s18-cv" data-label="rule"><div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">The quantum model</p><p class="big">An electron does not follow a path around the nucleus.</p><p class="big">A map of likely places is the electron cloud <span class="es">(nube electrónica)</span>.</p><p class="big">Each likely region is an orbital <span class="es">(orbital)</span>.</p></div></div>
+    <div class="pcover" id="s18-cv2" data-label="card"><div class="card" id="s18-c1" data-label="fuzzy, not hard"><p class="tag">Fuzzy, not hard</p><p>Remember slide 3's bumps? Each atom is a fuzzy cloud, not a hard ball.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.1.6 "Find the electron" (U2.cloud): positions drawn from the reading's sampler, P(r) ∝ r²·e^(−2r/a₀); the dots' radial histogram peaks at Bohr's radius a₀, and about a third of them lie inside it (the drawn sample gives 33%; the exact share is 32.3%). The quantum mechanical model, 1925 to 1927: Heisenberg, Schrödinger and others. Electrons do not really move in circles. "Orbital" means only "a region where an electron is likely to be found"; orbital shapes are Lesson 2.5. The reading's "Energy levels are still part of the modern model." is held for slide 19's answer. Misconception 5 (the blueprint): "Today's model has electrons orbiting like planets." Correction: "The uncertainty principle rules out exact paths. Orbitals are regions of probability." The check is the bank's r12; it stands alone, before the rule card (revision 2), and its answer frame steps back the stem (the 35-word budget).</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-p0", "s18-sim", "s18-row"],stage:"s18-sim:start",focus:"s18-sim",t:0.5,note:"A center, the nucleus, drawn far too large. Prediction: measure the electron's place again and again. Where will most of the points land? Students sketch a guess. Listen for \"on a circle\" (misconception 5)."},
+    {show:"s18-p1",hide:"s18-p0",stage:"s18-sim:one",t:0.25,note:"Each measurement finds the electron at one point."},
+    {show:"s18-p2",hide:"s18-p1",stage:"s18-sim:hundred",t:0.25,note:"A hundred measurements give scattered points, not a path. A press during the play lets it finish."},
+    {show:"s18-p3",hide:"s18-p2",stage:"s18-sim:thousand",t:0.25,note:"A thousand: a cloud appears, dense near the nucleus and thin farther out. The prediction's answer: most land close to the nucleus, with no circle."},
+    {show:["s18-check", "s18-cq"],hide:["s18-sim", "s18-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone, before the rule card. Listen for \"many electrons\"."},
+    {show:"s18-ans",hide:"s18-q",cls:{"s18-c": "right", "s18-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). C is right: the cloud is a map of where the electron is likely to be: a map of probability. A (many electrons): hydrogen has one electron, yet its cloud still has dense and thin parts; density shows probability, not a crowd of electrons. B (stuck): the electron is not fixed; a dense region is only where it is likely."},
+    {show:["s18-rule", "s18-cv"],hide:"s18-cq",stage:"s18-sim:orbit",t:1.0,note:"Students copy the rule card: an electron does not follow a path around the nucleus. A map of likely places is the electron cloud (nube electrónica). Each likely region is an orbital (orbital): only \"a region where an electron is likely to be found\"; shapes come in Lesson 2.5."},
+    {show:["s18-p4", "s18-sim", "s18-row"],hide:["s18-cv", "s18-p3"],t:0.25,note:"Bohr's orbit, the dashed ring, marks the most likely distance, but the electron is often elsewhere: about a third of the dots lie inside it (the chip). Electrons do not really move in circles."},
+    {show:["s18-c1", "s18-cv2"],hide:["s18-sim", "s18-row"],t:0.25,note:"Remember slide 3's bumps? Each atom is a fuzzy cloud, not a hard ball with orbits. That is the illustration's fuller caption."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s19" data-period="2" data-title="Putting the models in order" data-sec="Models in order" data-ref="Reading §2.1.7">
+  <h2>Putting the models in order</h2>
+  <div class="body">
+    <div class="sim" id="s19-sim" data-sim="atomModels" aria-label="The five models in order with their years: Dalton, 1808; Thomson, 1904; Rutherford, 1911; Bohr, 1913, a center with three level rings; the quantum model, 1925 to 1927, a cloud around the center; then a key-evidence chip under each: whole-number mass ratios, cathode rays, gold-foil scattering, hydrogen's line spectrum, uncertainty principle; the caption Not to scale."></div>
+    <div class="ptrow rows d1 tband" id="s19-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s19-p0" data-label="five models">Five models were built between 1808 and 1927.</p>
+      <p class="caprow" id="s19-p1" data-label="think 30 s">What new evidence forced each change?</p>
+      <p class="caprow" id="s19-p2" data-label="the evidence">Each change came from new evidence.</p>
+    </div><div class="timer"></div></div>
+    <div class="pcover pchk" id="s19-cq" data-label="check">      <div class="card check" id="s19-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s19-q">Which statement about Bohr's model is accurate?</p>
+        <ol class="opts col1" id="s19-opts" data-lay="col"><li class="opt" id="s19-a" data-ok="0" data-fb="Its fixed energy levels still explain line spectra today."><b>A</b><span>It was wrong, so none of it is used today.</span></li><li class="opt" id="s19-b" data-ok="1" data-fb="Right. Energy levels are still part of today&#x27;s model, because new models keep what works."><b>B</b><span>It was replaced, but its energy levels live on today.</span></li><li class="opt" id="s19-c" data-ok="0" data-fb="It failed for atoms with more electrons, and the quantum model replaced it."><b>C</b><span>It is still the model used today.</span></li></ol>
+        <div class="af"><p class="ans" id="s19-ans" data-label="answer">B. Energy levels are part of today's model.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s19-cv" data-label="rule"><div class="card rule reg" id="s19-key" data-label="rule"><p class="tag">Key idea</p><p class="big">Each new model kept the good parts of the old one.</p><p class="big">Replacing a model does not mean it was useless.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §2.1.7 table, read aloud row by row (Model; Key evidence; Explained; Could not explain): Dalton, 1808: whole-number mass ratios; the mass laws; electrons, which atoms have inside. Thomson, 1904: cathode rays; electrons in all atoms; the bounce-back in gold foil. Rutherford, 1911: gold-foil scattering; the tiny, dense, positive nucleus; why atoms do not collapse, and hydrogen's lines. Bohr, 1913: hydrogen's line spectrum; hydrogen's lines with fixed energy levels; atoms with more electrons. Quantum model, 1925 to 1927: the uncertainty principle; electrons as clouds of probability, with energy levels; it is today's model. The reading: "A new model must explain everything the old one did, and the new evidence too." The bank's r1b is asked aloud at the key-idea card. Misconception 1 (the blueprint): "Old models were wrong, so they are useless." Correction: "Each model correctly explained the evidence of its time. Chemists still use Dalton's idea to balance equations." The check is the slide item s-keep; it stands alone; its answer frame steps back the two wrong options (the 35-word budget).</aside>
+  <script>Deck.frames('s19',[
+    {show:["s19-p0", "s19-sim", "s19-row"],stage:"s19-sim:row5",focus:"s19-sim",t:0.25,note:"Five models were built between 1808 and 1927: Dalton, Thomson, Rutherford, Bohr and the quantum model. The not-to-scale caption: every center is drawn far too large."},
+    {show:"s19-p1",hide:"s19-p0",timer:30,t:0.5,note:"Think, 30 seconds, alone: what new evidence forced each change? Students point to one pair of models."},
+    {show:"s19-p2",hide:"s19-p1",stage:"s19-sim:row5/ev",t:0.25,note:"Each change came from new evidence: whole-number mass ratios, cathode rays, gold-foil scattering, hydrogen's line spectrum, the uncertainty principle. Read the reading's §2.1.7 table row by row (the notes above)."},
+    {show:["s19-check", "s19-cq"],hide:["s19-sim", "s19-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone. Listen for \"it was wrong, so it is useless\" (misconception 1)."},
+    {show:"s19-ans",hide:"s19-q",cls:{"s19-b": "right", "s19-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget); the plan's answer in full: energy levels are still part of today's model, because new models keep what works. The reading: \"Energy levels are still part of the modern model.\" B is right: energy levels are still part of today's model, because new models keep what works. A (wrong and unused): its fixed energy levels are still part of the quantum model and still explain line spectra. C (still today's model): it failed for atoms with more than one electron, and the quantum model replaced it between 1925 and 1927."},
+    {show:["s19-key", "s19-cv"],hide:"s19-cq",t:1.0,note:"Students copy the key idea: each new model kept the good parts of the old one; replacing a model does not mean it was useless. Chemists still use Dalton's atoms to balance equations. Ask the bank's r1b aloud: when do scientists replace a model of the atom? When reliable new evidence cannot be explained by it. Not \"when a newer model is easier to draw\" (Bohr's is easier to draw than the quantum model, yet it was replaced), and not \"when the scientist retires\" (models are judged by evidence)."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s20" data-period="2" data-title="Evidence court: I do, we do, you do" data-sec="Practice" data-ref="Reading §2.1.7">
+  <h2>Evidence court: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s20-sim" data-sim="atomModels" aria-label="The evidence court, one pair at a time, the old model then an arrow to the new one: Dalton's solid ball to Thomson's sphere with electrons; Thomson's sphere to Rutherford's tiny center; Rutherford's model to Bohr's levels. Every drawn center is far too large, with its not-to-scale caption."></div>
+      <div class="qrow ydo" id="s20-y" data-label="you do: write 2 min">
+        <div class="card"><p class="tag">You do</p><p class="ev">Hydrogen's light shows only a few colored lines.</p><ol class="frames"><li><span class="gap"></span> could not explain it. <span class="gap"></span> fit, because <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>Rutherford's model</span> <span>Bohr's model</span> <span>energy levels</span> <span>certain drops</span> <span>any color</span></p></div>
+        <div class="timer"></div>
+      </div>
+    </div></div>
+    <div class="col acc court" id="s20-col">
+      <div class="card head" id="s20-h" data-label="the task"><p>For each piece of evidence: which model failed, and which model fit?</p></div>
+      <div class="card crow" id="s20-i" data-label="I do"><p class="tag">I do</p><p class="ev">Cathode rays bend toward the + plate, in every metal and gas.</p><p class="fail" id="s20-i2" data-label="I do: failed">Dalton's atom could not explain it, because it had no parts.</p><p class="fit" id="s20-i3" data-label="I do: fit">Thomson's model fit, with electrons in every atom.</p></div>
+      <div class="card crow" id="s20-w" data-label="we do"><p class="tag">We do</p><p class="ev">A few alpha particles bounce back from gold foil.</p><p class="fail" id="s20-w2" data-label="we do: failed">Thomson's model could not explain it, because its charge was spread out.</p><p class="fit" id="s20-w3" data-label="we do: fit">Rutherford's model fit, with a tiny, dense, positive nucleus.</p></div>
+      <div class="card crow" id="s20-ya" data-label="answer"><p class="tag">You do: answer</p><p class="ev">Hydrogen's light shows only a few colored lines.</p><p class="fail">Rutherford's model could not explain it.</p><p class="fit">Bohr's model fit, because only certain energy drops can happen.</p></div>
+    </div>
+  </div>
+  <aside class="notes">The evidence court: for each piece of evidence, which model failed and which model fit. I do: cathode rays (slides 9 and 10). We do: the gold-foil bounce-back (slides 12 and 13); students say each part before the press. You do: hydrogen's line spectrum (slide 16); students write with the frame and the bank for two minutes. Each pair's picture comes with its answer, never before it. The mission "Evidence court" (missions page) has seven cases of this kind, each with its own data and a follow-up question. Listen for "the old model was wrong, so it was useless" (misconception 1). Earlier rows shrink to their evidence line as the column fills.</aside>
+  <script>Deck.frames('s20',[
+    {show:["s20-h", "s20-i"],stage:"s20-sim:court/1",focus:"s20-h",t:0.5,note:"The task for every row: for each piece of evidence, which model failed, and which model fit? I do: cathode rays bend toward the + plate, in every metal and gas. The picture: Dalton's atom, then Thomson's."},
+    {show:"s20-i2",stage:"s20-sim:court/1",t:0.25,note:"Think aloud: Dalton's atom could not explain it, because it had no parts. A solid ball has nothing to give off."},
+    {show:"s20-i3",stage:"s20-sim:court/1",t:0.25,note:"Thomson's model fit, with electrons in every atom: negative, light, from every material."},
+    {show:"s20-w",hide:["s20-i2", "s20-i3"],t:0.5,note:"We do: a few alpha particles bounce back from gold foil. Students say which model failed, and why, before the press."},
+    {show:"s20-w2",t:0.5,note:"Thomson's model could not explain it, because its charge was spread out, too weak to turn a fast, heavy particle back."},
+    {show:"s20-w3",stage:"s20-sim:court/2",t:0.5,note:"Rutherford's model fit, with a tiny, dense, positive nucleus. The picture: Thomson's sphere, then Rutherford's tiny center."},
+    {show:"s20-y",hide:["s20-sim", "s20-w2", "s20-w3"],stage:"s20-sim:court/3",timer:120,t:2.25,note:"You do, two minutes in the notebook: hydrogen's light shows only a few colored lines. The frame: ____ could not explain it. ____ fit, because ____. The word bank stays up. Circulate; read the reasons, not only the names."},
+    {show:["s20-ya", "s20-sim"],hide:"s20-y",t:0.75,note:"Rutherford's model could not explain it. Bohr's model fit, because only certain energy drops can happen (slide 16). Listen for \"any color\" (the bank's r9 distractor: any energy would give a rainbow)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Reading §2.1 Review">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s21-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s21-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s21-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s21-s4"><b class="lbl">Self-check</b><span>tick each criterion; did you name the evidence?</span></li>
+        <li id="s21-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 22 to 24: think 30 s, talk 60 s, write 90 s, self-check, compare, as 6.6. The self-check adds: "Did you name the evidence?"</aside>
+  <script>Deck.frames('s21',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s21-r1": "now", "s21-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s21-r1": "done", "s21-s1": "", "s21-r2": "now", "s21-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s21-r1": "done", "s21-r2": "done", "s21-s1": "", "s21-s2": "", "s21-r3": "now", "s21-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s21-r1": "done", "s21-r2": "done", "s21-r3": "done", "s21-s1": "", "s21-s2": "", "s21-s3": "", "s21-r4": "now", "s21-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you name the evidence?"},
+    {cls:{"s21-r1": "done", "s21-r2": "done", "s21-r3": "done", "s21-r4": "done", "s21-s1": "", "s21-s2": "", "s21-s3": "", "s21-s4": "", "s21-r5": "now", "s21-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Reading §2.1.4">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s22-pr"><p>A student draws the nucleus as half of the atom. Use the gold-foil results to explain the error.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What did most alpha particles do?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Most alpha particles passed <span class="gapk"><span class="gap"></span>.</span></li><li>So the atom is mostly <span class="gapk"><span class="gap"></span>.</span></li><li>Only about 1 in 20,000 came close enough to <span class="gapk"><span class="gap"></span>.</span></li><li>So the nucleus is <span class="gapk"><span class="gap"></span>,</span> not half the atom.</li></ol><p class="bank"><b>Word bank:</b> <span>straight through</span> <span>empty space</span> <span>bounce back</span> <span>tiny</span> <span>dense</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>most passed through, so mostly empty space?</li><li>only near hits bounced back?</li><li>a tiny, dense center?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Most alpha particles passed straight through. So the atom is mostly empty space. Only about 1 in 20,000 came close enough to bounce back. So the nucleus is tiny, not half the atom.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: what did most alpha particles do in the gold foil?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the nucleus is a large part of the atom\" (misconception 4) and \"they bounced off electrons\" (misconception 3)."},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they name the evidence?"},
+    {show:"s22-sample",hide:"s22-pr",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The criteria: most passed through, so the atom is mostly empty space; only near hits bounced back, so the center is tiny and dense; the nucleus is a marble in a stadium (slides 12 and 13)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Reading §2.1.5">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s23-pr"><p>A student says glowing hydrogen should give every color, like a rainbow. Explain the error.</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. What can an electron's energy be?</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The electron can have only certain <span class="gapk"><span class="gap"></span>.</span></li><li>Each drop between levels gives off one <span class="gapk"><span class="gap"></span>.</span></li><li>Each drop has a fixed energy, so a fixed <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>energy levels</span> <span>photon</span> <span>color</span> <span>quantized</span> <span>any energy</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>fixed energy levels?</li><li>one photon per drop?</li><li>only certain drops, so only certain colors?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The electron can have only certain energy levels. Each drop between levels gives off one photon. Each drop has a fixed energy, so a fixed color.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.2,note:"Read the prompt aloud. Ask: can the electron in hydrogen have any energy?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"electrons can have any energy\" (the bank's r9 distractor)."},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they name the evidence?"},
+    {show:"s23-sample",hide:"s23-pr",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The criteria: fixed levels; one photon per drop, its energy the drop's; only certain drops, so only certain colors (slide 16)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s24" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Reading §2.1.1">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s24-pr"><p>A student says atomic theory will become a law once it is proven. Explain the error.</p></div>
+    <ol class="rail"><li id="s24-r1">Think</li><li id="s24-r2">Talk</li><li id="s24-r3">Write</li><li id="s24-r4">Self-check</li><li id="s24-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s24-read" data-label="read"><p class="big">Read the question. What does a law do? What does a theory do?</p></div>
+        <div class="card phase" id="s24-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s24-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s24-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>A law describes <span class="gapk"><span class="gap"></span>,</span> like conservation of mass.</li><li>A theory explains <span class="gapk"><span class="gap"></span>,</span> like atomic theory.</li><li>A theory never <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>what happens</span> <span>why it happens</span> <span>turns into a law</span> <span>describes</span> <span>explains</span></p></div>
+        <div class="card phase" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>a law describes a pattern?</li><li>a theory explains it?</li><li>neither turns into the other?</li></ul></div>
+        <div class="card phase reg" id="s24-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>A law describes what happens, like conservation of mass. A theory explains why it happens, like atomic theory. A theory never turns into a law.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s24',[
+    {show:"s24-read",t:0.2,note:"Read the prompt aloud. Ask: what does the law of conservation of mass tell us, and what does atomic theory tell us?"},
+    {show:"s24-think",hide:"s24-read",cls:{"s24-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s24-talk",hide:"s24-think",cls:{"s24-r1": "done", "s24-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"a theory becomes a law when it is proven\" (misconception 7) and \"a theory is just a guess\"."},
+    {show:"s24-write",hide:"s24-talk",cls:{"s24-r2": "done", "s24-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they name the evidence?"},
+    {show:"s24-sample",hide:"s24-pr",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The criteria: a law describes a pattern; a theory explains it; neither turns into the other; both are well tested (slide 8). SEP 1(H)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s25" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Reading §2.1 Review">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s25-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s25-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Where is most of an atom's mass?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>In a tiny center</span></li></ol><p class="reason">More than 99.9% of the mass is in the tiny nucleus.</p></div>
+      <div class="card check done" id="s25-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">Could better instruments ever track an electron's exact path?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>No, never</span></li></ol><p class="reason">Uncertainty is a property of nature, not of instruments.</p></div>
+      <div class="card check done" id="s25-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Is a model of the atom useless once it is replaced?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>No, parts of it are still used</span></li></ol><p class="reason">Each model explained its time's evidence, and its correct parts survive.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s25-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>How do scientists build a model of something they cannot see?</p></div>
+        <ol class="rail"><li id="s25-r1">Claim</li><li id="s25-r2">Evidence</li><li id="s25-r3">Reasoning</li><li id="s25-r4">Self-check</li><li id="s25-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s25-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s25-f1">Scientists could not see inside atoms, so they <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s25-f2" data-label="evidence">For example, the gold-foil experiment showed that <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s25-f3" data-label="reasoning">When new evidence did not fit a model, scientists <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank"><b>Word bank:</b> <span>experiments</span> <span>evidence</span> <span>model</span> <span>nucleus</span> <span>empty space</span> <span>electron cloud</span> <span>changed</span></p></div>
+            <div class="card" id="s25-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">claim</span></span><span class="chip"><span class="line">evidence</span></span><span class="chip"><span class="line">reasoning</span></span><span class="chip"><span class="line">a science word</span></span></p></div>
+            <div class="card reg" id="s25-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>Scientists could not see inside atoms, so they built models from evidence. For example, the gold-foil experiment showed that most of an atom is empty space.</p></div>
+            <div class="card reg" id="s25-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>When new evidence did not fit a model, scientists changed the model. Each new model kept the good parts of the old one.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Each reason is the anticipation guide's own feedback, cut. Then the CER exit ticket on the driving question, which stays on screen throughout, also while the sample shows. The three frames are the reading's own starters as claim, evidence and reasoning; the reading's fourth starter, "Today's model describes electrons as ____.", is for students who finish early. The bank is the deck's, from the glossary (the reading gives none). The criteria: a claim that answers the question; one experiment as evidence, with what it showed; reasoning that says what scientists did when the evidence did not fit; at least one science word. Collect the exit tickets.</aside>
+  <script>Deck.frames('s25',[
+    {show:["s25-A", "s25-p1"],t:0.5,note:"Question 1 from slide 4: where is most of an atom's mass? Answer B, in a tiny center: more than 99.9% of the mass is in the tiny nucleus (slide 13). Hands up if you predicted this. Compare with the counts from slide 4."},
+    {show:"s25-p2",hide:"s25-p1",t:0.25,note:"Question 2: could better instruments ever track an electron's exact path? Answer C, no, never: uncertainty is a property of nature, not of instruments (slide 17). Hands up."},
+    {show:"s25-p3",hide:"s25-p2",t:0.25,note:"Question 3: is a model of the atom useless once it is replaced? Answer A, no, parts of it are still used: each model explained the evidence of its time, and its correct parts survive (slide 19). Hands up."},
+    {show:["s25-B", "s25-fr", "s25-f1"],hide:"s25-A",cls:{"s25-r1": "now"},t:0.5,note:"Exit ticket on the driving question: how do scientists build a model of something they cannot see? Claim first."},
+    {show:"s25-f2",cls:{"s25-r1": "done", "s25-r2": "now"},t:0.25,note:"Evidence: one experiment and what it showed, for example the gold foil (slides 12 and 13)."},
+    {show:"s25-f3",cls:{"s25-r2": "done", "s25-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: what did scientists do when new evidence did not fit (slide 19)? Three minutes of writing. Early finishers: the reading's fourth starter, \"Today's model describes electrons as ____.\""},
+    {show:"s25-check",cls:{"s25-r3": "done", "s25-r4": "now"},t:0.25,note:"Self-check with the four chips: a claim, evidence, reasoning, a science word."},
+    {show:"s25-sample",cls:{"s25-r4": "done", "s25-r5": "now"},t:0.25,note:"Compare the claim and the evidence with the sample; the question stays on screen."},
+    {show:"s25-sample2",hide:["s25-fr", "s25-check"],t:0.25,note:"Compare the reasoning with the sample; the whole sample is on screen. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s26" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="Reading §2.1 Review">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s26-t1"><span><b class="mono lbl">2.1.1</b> Build Dalton's model and connect it to mass data.</span><span class="rev small">Review: slides 6 to 8</span></li>
+        <li id="s26-t2"><span><b class="mono lbl">2.1.2</b> Explain what cathode rays revealed and build Thomson's model.</span><span class="rev small">Review: slides 9 to 11</span></li>
+        <li id="s26-t3"><span><b class="mono lbl">2.1.3</b> Use gold-foil results to build a new model of the atom.</span><span class="rev small">Review: slides 12 and 13</span></li>
+        <li id="s26-t4"><span><b class="mono lbl">2.1.4</b> Explain hydrogen's light with Bohr's model.</span><span class="rev small">Review: slide 16</span></li>
+        <li id="s26-t5"><span><b class="mono lbl">2.1.5</b> Explain what the uncertainty principle says about an electron's path.</span><span class="rev small">Review: slides 17 and 18</span></li>
+        <li id="s26-t6"><span><b class="mono lbl">2.1.6</b> Explain why models change and what each model explained.</span><span class="rev small">Review: slides 19 and 20</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target: the deck's target lines of slides 5 and 15. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s26',[
+    {show:["s26-t1", "s26-t2", "s26-t3"],label:"targets 2.1.1 to 2.1.3",t:0.75,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it. Fingers for targets 2.1.1 to 2.1.3, one at a time. Note who shows 1 and point to the review slides."},
+    {show:["s26-t4", "s26-t5", "s26-t6"],hide:["s26-t1", "s26-t2", "s26-t3"],label:"targets 2.1.4 to 2.1.6",t:0.75,note:"Fingers for targets 2.1.4 to 2.1.6, one at a time. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s27" data-period="2" data-title="Next" data-sec="Next" data-ref="Reading §2.1 Next">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a balance scale"><use href="#ic-mcourt"/></svg><b>Evidence court</b><span>7 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: three model atoms in a row"><use href="#ic-mbuild"/></svg><b>Model builder</b><span>5 models</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a microscope"><use href="#ic-mwork"/></svg><b>Models at work</b><span>7 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Next lesson: Inside the atom: particles, isotopes, ions</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 2.1 (the missions page, missions-2-1.html): Evidence court ("Historical experiments", seven cases), Model builder ("Construct each model", the five models), Models at work ("Today's technology", seven cases). Next lesson: 2.2, Inside the atom: particles, isotopes, ions (the blueprint's lesson map).</aside>
+  <script>Deck.frames('s27',[
+    {t:0.5,note:"Point to the three missions. Next lesson: inside the atom: particles, isotopes, ions."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
