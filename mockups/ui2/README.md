@@ -523,8 +523,13 @@ Three declared changes to how a picture is made. None changes a model's data, it
     bored channel and source, the charged plates with their leads and the screen (11.2 fieldBend); the paper,
     aluminum and lead shields and the counter (11.2 rayShield); the patient, the camera heads and the beam head (11.3).
     One label moves: "insulated" in 10.1 sits 7 px higher, above the foam wall.
-  Not done: a hot plate or stand under 7.4's bath (it is a cold bath in most settings), the particle view of 8.5's
-  soap scum, and the tire of 7.4.
+  - *Fourth pass* (`patches.py`, `PASS4`, and two earlier Unit 7 replacements that gain a clamp). 7.4's bath stands on a
+    hot plate, grey and off for the ice and room baths and glowing for the warm and hot ones, with the flask's neck or the
+    bulb's stem held by a clamp on a ring stand whose rod is seen through the beaker; the beaker is a seventh shorter to make
+    room, and the temperature is written under the plate. 7.4's tire is a wheel: tread, sidewall, alloy rim with five
+    spokes, lug nuts and valve, with frost on the tread at 30 °F and below; its warning is the dashboard's low-pressure
+    lamp, amber when lit. 8.5's soap sketch has water with a surface, a lumpy curd for the scum (the ions in it stay in
+    view) and soap ions with rounded two-tone tails. The sketch stays a particle sketch, not to scale.
 - **1.1's safety scene as a rendered picture** (`patches.py`, `_lab`; `units/1/img/u11-lab.webp` and `.json`; scene
   `mockups/render/scenes/u11lab.py`). The model "Spot the safety equipment and the hazards" drew its laboratory as a
   flat sketch. The sketch gives way to a path-traced picture of the same room: safety shower, fire extinguisher,

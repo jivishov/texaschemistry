@@ -51,9 +51,9 @@ PATCHES = {
         ('bath: beaker and thermometer', "x.fillStyle=b.col;x.fillRect(bx,wl,bw,by+bh-wl);\n    if(bi===0){x.fillStyle='rgba(255,255,255,.75)';x.strokeStyle=mut;x.lineWidth=1;[[.12,.02],[.7,.05],[.38,0]].forEach(([a,d])=>{x.fillRect(bx+bw*a,wl+bh*d,bw*.14,bw*.1);x.strokeRect(bx+bw*a,wl+bh*d,bw*.14,bw*.1)})}\n    x.strokeStyle=ink;x.lineWidth=1.8;x.beginPath();x.moveTo(bx,by);x.lineTo(bx,by+bh);x.lineTo(bx+bw,by+bh);x.lineTo(bx+bw,by);x.stroke();\n    const tx=bx+bw*.9;x.lineWidth=1.4;x.strokeRect(tx-3,by-h*.06,6,bh*.95+h*.06);x.fillStyle=acc;x.fillRect(tx-2,by+bh*.75-(r.t+10)/100*bh*.6,4,(r.t+10)/100*bh*.6+bh*.2);",
          'U2.sc.beaker(x,bx,by,bw,bh,wl,b.col,bi===0);\n    const tx=bx+bw*.9;U2.sc.thermo(x,tx,by-h*.06,by+bh*.95,by+bh*.75-(r.t+10)/100*bh*.6);'),
         ('bath: flask and balloon', "const R=Math.min(bw*.28,bh*.3);x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(fx,fy,R,0,Math.PI*2);x.fill();x.strokeStyle=ink;x.lineWidth=1.8;x.stroke();\n      const nw=R*.32,ny=fy-R*.95,nt=fy-R*1.65;x.fillStyle=paper;x.fillRect(fx-nw/2,nt,nw,ny-nt);x.strokeRect(fx-nw/2,nt,nw,ny-nt);\n      const bv=Math.max(0,r.v-250),br=Math.max(R*.2,R*Math.cbrt(bv/250/.7225));x.fillStyle='rgba(200,60,60,.75)';x.beginPath();x.ellipse(fx,nt-br*.95,br*.85,br,0,0,Math.PI*2);x.fill();x.strokeStyle='#7a2020';x.lineWidth=1.4;x.stroke();",
-         'const R=Math.min(bw*.28,bh*.3);const nw=R*.32,nt=fy-R*1.65;\n      const bv=Math.max(0,r.v-250),br=Math.max(R*.2,R*Math.cbrt(bv/250/.7225));U2.sc.balloon(x,fx,nt-br*.95,br*.85,br);U2.sc.flask(x,fx,fy,R,nw,nt);U2.sc.wash(x,bx,by,bw,bh,wl,b.col);'),
+         'const R=Math.min(bw*.28,bh*.3);const nw=R*.32,nt=fy-R*1.65;\n      const bv=Math.max(0,r.v-250),br=Math.max(R*.2,R*Math.cbrt(bv/250/.7225));U2.sc.balloon(x,fx,nt-br*.95,br*.85,br);U2.sc.flask(x,fx,fy,R,nw,nt);U2.sc.arm(x,bx+bw*.1,fy-R*1.3,fx,nw);U2.sc.wash(x,bx,by,bw,bh,wl,b.col);'),
         ('bath: steel bulb and sensor', "const R=Math.min(bw*.24,bh*.26);const g=x.createRadialGradient(fx-R*.3,fy-R*.3,R*.1,fx,fy,R);g.addColorStop(0,'#d8dde2');g.addColorStop(1,'#7d8790');\n      x.fillStyle=g;x.beginPath();x.arc(fx,fy,R,0,Math.PI*2);x.fill();x.strokeStyle=ink;x.lineWidth=1.8;x.stroke();\n      /* the sensor's box is as wide as its reading; on a narrow canvas it sits straight above the bulb, clear of the plot */\n      x.font=F(14,700);const sw=Math.max(bw*.5,x.measureText('000.0'+NB+'kPa').width+12),nar=w<440,sx=nar?Math.max(bx,fx-sw/2):fx+bw*.18,sh=h*.13,sy=by-h*.27;\n      x.lineWidth=3;x.beginPath();x.moveTo(fx,fy-R);if(nar)x.lineTo(fx,sy+sh);else{x.lineTo(fx,sy+sh/2);x.lineTo(sx,sy+sh/2)}x.stroke();\n      x.fillStyle=paper;x.lineWidth=1.8;x.fillRect(sx,sy,sw,sh);x.strokeRect(sx,sy,sw,sh);\n      x.fillStyle=ink;x.font=F(14,700);x.textAlign='center';x.textBaseline='middle';x.fillText(r.v.toFixed(1)+NB+'kPa',sx+sw/2,sy+sh/2)}",
-         "const R=Math.min(bw*.24,bh*.26);\n      x.font=F(14,700);const sw=Math.max(bw*.5,x.measureText('000.0'+NB+'kPa').width+12),nar=w<440,sx=nar?Math.max(bx,fx-sw/2):fx+bw*.18,sh=h*.13,sy=by-h*.27;\n      U2.sc.stem(x,nar?[[fx,fy-R],[fx,sy+sh]]:[[fx,fy-R],[fx,sy+sh/2],[sx,sy+sh/2]]);U2.sc.steel(x,fx,fy,R);U2.sc.wash(x,bx,by,bw,bh,wl,b.col);\n      U2.sc.sensor(x,sx,sy,sw,sh,r.v.toFixed(1)+NB+'kPa',F(14,700))}"),
+         "const R=Math.min(bw*.24,bh*.26);\n      x.font=F(14,700);const sw=Math.max(bw*.5,x.measureText('000.0'+NB+'kPa').width+12),nar=w<440,sx=nar?Math.max(bx,fx-sw/2):fx+bw*.18,sh=h*.13,sy=by-h*.27;\n      U2.sc.stem(x,nar?[[fx,fy-R],[fx,sy+sh]]:[[fx,fy-R],[fx,sy+sh/2],[sx,sy+sh/2]]);U2.sc.arm(x,bx+bw*.1,by-h*.045,fx,5);U2.sc.steel(x,fx,fy,R);U2.sc.wash(x,bx,by,bw,bh,wl,b.col);\n      U2.sc.sensor(x,sx,sy,sw,sh,r.v.toFixed(1)+NB+'kPa',F(14,700))}"),
         ('syringe: barrel and plunger', "x.fillStyle='rgba(120,160,210,.18)';x.fillRect(sx,sy,X(r.V)-sx,sh);\n    x.strokeStyle=ink;x.lineWidth=1.8;x.strokeRect(sx,sy,sw,sh);\n    x.fillStyle=css('--sunk');x.fillRect(X(r.V),sy+2,6,sh-4);x.strokeRect(X(r.V),sy+2,6,sh-4);\n    x.beginPath();x.moveTo(X(r.V)+6,sy+sh/2);x.lineTo(thumb,sy+sh/2);x.lineWidth=4;x.stroke();x.lineWidth=1.8;\n    x.strokeRect(thumb,sy-sh*.15,8,sh*1.3);",
          "U2.sc.syringe(x,sx,sy,sw,sh,X(r.V),X(r.V)+6,thumb,'rgba(120,160,210,.3)',true);x.strokeStyle=ink;x.lineWidth=1.8;"),
         ('syringe: tube to the sensor', 'x.strokeStyle=ink;x.lineWidth=3;x.beginPath();x.moveTo(sx,ty);x.lineTo(sx-tg,ty);x.lineTo(sx-tg,h*.8);x.lineTo(sx+w*.06,h*.8);x.stroke();',
@@ -273,6 +273,43 @@ PASS3 = {
 for _u, _l in PASS3.items():
     PATCHES[_u] = PATCHES.get(_u, []) + _l
 # --- third pass: end ---
+# --- fourth pass: begin ---
+# 7.4: the bath stands on a hot plate (lit for the warm and hot baths) with the flask or the bulb held by a clamp on a
+# stand, the tire is a wheel with its rim, spokes and valve, and the warning is the dashboard lamp. 8.5: the soap sketch's
+# water, its curd of scum and the tails of the soap ions.
+PASS4 = {
+    '7': [
+        ('bath: room for a hot plate and a stand',
+         'const bx=w*.05,bw=w*.34,by=h*.3,bh=h*.58,wl=by+bh*.18;',
+         'const bx=w*.05,bw=w*.34,by=h*.3,bh=h*.5,wl=by+bh*.18;\n    U2.sc.stand(x,bx+bw*.1,h*.06,by+bh+h*.075-7,bx-w*.035,bx+bw*.5);U2.sc.hotplate(x,bx-bw*.07,by+bh+1,bw*1.14,h*.075,Math.max(0,Math.min(1,(r.t-25)/40)));'),
+        ('bath: the temperature under the hot plate',
+         "x.fillText(r.t.toFixed(1)+NB+'°C',bx+bw,by+bh+3);",
+         "x.fillText(r.t.toFixed(1)+NB+'°C',bx+bw,by+bh+h*.08+3);"),
+        ('tire: the wheel',
+         "x.fillStyle='#2b2f33';x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.fill();x.strokeStyle=mut;x.lineWidth=2;x.stroke();\n    x.strokeStyle=css('--line');x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,R*.9,0,Math.PI*2);x.stroke();x.fillStyle='#8a939b';x.beginPath();x.arc(cx,cy,R*.55,0,Math.PI*2);x.fill();\n    x.fillStyle='#5f676e';x.beginPath();x.arc(cx,cy,R*.18,0,Math.PI*2);x.fill();\n    if(NIGHT[ti].f<=30){x.strokeStyle='rgba(235,245,255,.8)';x.lineWidth=2;for(let a=0;a<12;a++){const t=a/12*Math.PI*2;x.beginPath();x.moveTo(cx+Math.cos(t)*R*.8,cy+Math.sin(t)*R*.8);x.lineTo(cx+Math.cos(t)*R*.95,cy+Math.sin(t)*R*.95);x.stroke()}}",
+         'U2.sc.wheel(x,cx,cy,R,NIGHT[ti].f<=30);'),
+        ('tire: the warning lamp',
+         "x.lineWidth=2.4;x.strokeStyle=lit?warnC:mut;x.globalAlpha=lit?1:.45;\n    x.beginPath();x.arc(wx,wy,wr,Math.PI*.15,Math.PI*.85,true);x.stroke();x.beginPath();x.moveTo(wx-wr*.95,wy+wr*.55);x.lineTo(wx+wr*.95,wy+wr*.55);x.stroke();\n    x.fillStyle=lit?warnC:mut;x.font=F(Math.max(12,wr*1.1),800);x.textAlign='center';x.textBaseline='middle';x.fillText('!',wx,wy-wr*.05);x.globalAlpha=1;",
+         "U2.sc.tpms(x,wx,wy,wr,lit);x.textAlign='center';x.textBaseline='middle';"),
+    ],
+    '8': [
+        ('soap scum: the water',
+         "x.fillStyle=hard?'rgba(150,180,200,.22)':'rgba(120,180,230,.22)';x.fillRect(0,wl,w,h-wl);x.strokeStyle=css('--ink');x.lineWidth=1.2;x.beginPath();x.moveTo(0,wl);x.lineTo(w,wl);x.stroke();",
+         'U2.sc.water(x,0,wl,w,h-wl,hard);'),
+        ('soap scum: the solid',
+         "x.globalAlpha=Math.min(1,(u-.6)/.4)*.5;x.fillStyle='#e9e4d6';x.beginPath();x.ellipse(cx,cy,(Math.max(...xs)-Math.min(...xs))/2+L0*1.1,(Math.max(...ys)-Math.min(...ys))/2+L0*.8,0,0,6.29);x.fill();x.globalAlpha=1",
+         'U2.sc.scum(x,cx,cy,(Math.max(...xs)-Math.min(...xs))/2+L0*1.1,(Math.max(...ys)-Math.min(...ys))/2+L0*.8,Math.min(1,(u-.6)/.4))'),
+        ("soap scum: a soap ion's tail, begun",
+         "x.strokeStyle='#8a6a2a';x.lineWidth=2;x.beginPath();x.moveTo(px,py);",
+         "x.lineJoin='round';x.lineCap='round';x.beginPath();x.moveTo(px,py);"),
+        ("soap scum: a soap ion's tail, drawn",
+         "}x.stroke();\n      x.beginPath();x.arc(px,py,5,0,6.29);x.fillStyle='#d64541';x.fill();",
+         "}x.strokeStyle='#5c4313';x.lineWidth=3.6;x.stroke();x.strokeStyle='#c8a35a';x.lineWidth=1.8;x.stroke();x.lineJoin='miter';x.lineCap='butt';\n      x.beginPath();x.arc(px,py,5,0,6.29);x.fillStyle='#d64541';x.fill();"),
+    ],
+}
+for _u, _l in PASS4.items():
+    PATCHES[_u] = PATCHES.get(_u, []) + _l
+# --- fourth pass: end ---
 _hits = {}
 
 
