@@ -244,8 +244,9 @@ const HM={
   fresh(c){const T=HM.T0(c),x=c==='rigid'?X_RIGID:xOfT(T),r=HB.f*SP.N2.d/2;
     const B=pbox.make({W:x,H:HB.H,seed:HB.seed[c],gap:.6,groups:[{k:'N2',n:HB.n,r,m:MM.N2}],rms:HM.rms(T)});
     B.T=T;B.pinned=c==='rigid';B.hits=[];B.acc={t:0,n:{L:0,R:0,T:0,B:0},imp:{L:0,R:0,T:0,B:0},lenTB:0};return B},
-  /* a stage's target: from the target of the moment (B.T) to the stage's temperature, eased over 3.0 s */
-  enter(B,s){B.prog={t:0,s,T0:B.T,T1:HEAT_T[s]==null?B.T:HEAT_T[s]}},
+  /* a stage's target: from the target of the moment (B.T) to the stage's temperature, eased over 3.0 s; the chips show the last
+     temperature an ease reached (shown) until this ease ends, so a press during an ease never prints a temperature between stages */
+  enter(B,s){const q=B.prog,shown=q?(HM.easing(q)?q.shown:q.T1):B.T;B.prog={t:0,s,T0:B.T,T1:HEAT_T[s]==null?B.T:HEAT_T[s],shown}},
   target:(p,t)=>p.T1===p.T0?p.T1:p.T0+(p.T1-p.T0)*ease(Math.min(1,t/HB.ease)),
   easing:p=>p.T1!==p.T0&&p.t<HB.ease-1e-9,
   tick(B,h){const p=B.prog,hm=h*B.rho;if(!(hm>0))return;
@@ -415,6 +416,8 @@ function liveSim(host,spec,E){const api=D.canvasSim(host,spec),act=api.active;ap
 
 
 /* ---------- 7.4's drawing helpers ---------- */
+/* a chip's fill: its colour 7% over --card (7.1's 12% leaves --temp at 4.3 : 1 in the light theme) */
+const CHIPBG=(g,col)=>D.mix(col,g.c('card'),.93);
 /* a plot ring: 60 px across with its 4 px edge (r 28 + 2), filled --card2 */
 const RING=28;
 function ring(g,x,y,col,st){g.circle(x,y,RING,g.c('card2'),col,4);if(st)st.add(2*RING+4)}
@@ -491,7 +494,7 @@ D.sim('bottle',function(host){
     const ly=mouth-clamp(p.up/2,20,90),lx=cx-Math.max(p.w/2,BOT.nw/2+5)-24;lb.push(lab(g,'balloon',lx,ly,{align:'right',color:ink}));
     const pose=p.up>=120&&p.tilt<.2?'standing':p.up<0?'dented':p.tilt>.8?'limp':'between';
     last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,inBowl,bowl:[Math.round(bx),Math.round(by),BOT.bowlW,BOT.bowlH],
-      balloon:{w:Math.round(bb.x1-bb.x0),h:Math.round(bb.y1-bb.y0),up:Math.round(p.up*10)/10,width:Math.round(p.w*10)/10,tilt:Math.round(p.tilt*1000)/1000,pose,box:[bb.x0,bb.y0,bb.x1,bb.y1].map(v=>Math.round(v))},
+      balloon:{w:Math.round(bb.x1-bb.x0),h:Math.round(bb.y1-bb.y0),up:Math.round(p.up*10)/10,width:Math.round(p.w*10)/10,tilt:Math.round(p.tilt*1000)/1000,pose,box:[bb.x0,bb.y0,bb.x1,bb.y1].map(v=>Math.round(v*100)/100)},
       bottle:[cx-BOT.bw/2,mouth,BOT.bw,Ty-mouth].map(v=>Math.round(v)),water:inBowl?(s==='hot'?'hot':'ice'):null,cubes:s==='ice'?4:0,wisps:s==='hot'?3:0,k:I.k};
     SAID=null}
   function parts(R){const L=plan(R),g=g0(),{cx,Ty,mouth}=L;const wl=tw(g,'empty bottle',36),hl=tw(g,'hot tap water',36);
@@ -527,13 +530,13 @@ D.sim('norther',function(host){
     g.rrect(L.sx0,R.y0,L.sx1-L.sx0,L.skyB-R.y0,16,sky,null);
     /* the cloud band, dark slate, from the left edge to its front */
     const bx1=L.sx0+(L.band.x1-L.sx0)*clamp(p.band,0,1),lb=[];
-    if(bx1>L.sx0+40){g.rrect(L.sx0,L.band.y0,bx1-L.sx0,L.band.y1-L.band.y0,48,'#46525e',ink,3);
+    if(bx1>L.sx0+40){g.rrect(L.sx0+2,L.band.y0,bx1-L.sx0-2,L.band.y1-L.band.y0,48,'#46525e',ink,3);
       /* four wind lines behind its front edge, under it */
       for(let i=0;i<4;i++){const x0=bx1-90-i*150,y=L.band.y1+16+(i%2)*14;if(x0-110>L.sx0+10)g.line(x0-110,y,x0,y,ink,4)}
       fade(g,clamp((p.band-.15)/.2,0,1),()=>lb.push(lab(g,'the norther',L.sx0+28,R.y0+22,{align:'left',color:ink})))}
     /* the chip: the clock and the air's temperature (the reading's NIGHT); it changes when the band stops */
     const ci=s==='pm'?0:s==='front'?(I.k>=1?NOR_CLOCK.front:0):NOR_CLOCK.am,chipT=nightChip(ci);
-    const cb=chip(g,chipT,L.chip.x1,L.chip.y,g.c('temp'),{align:'right'});
+    const cb=chip(g,chipT,L.chip.x1,L.chip.y,g.c('temp'),{align:'right',bg:CHIPBG(g,g.c('temp'))});
     /* the ground, the house, the car */
     g.line(L.sx0,L.ground,L.sx1,L.ground,g.c('line'),4);
     const hx=L.house.x,hw=L.house.w,hy=L.ground-L.house.h;g.rrect(hx,hy,hw,L.house.h,4,D.mix(g.c('card2'),g.c('metal'),.18),ink,4);
@@ -549,7 +552,7 @@ D.sim('norther',function(host){
     /* the dashboard inset and its label */
     const lit=p.lit>=.5,lp=lamp(g,L.dash.x,L.dash.y,L.dash.w,L.dash.h,lit,st);lb.push(lab(g,lit?'warning on':'warning off',L.dash.x+L.dash.w/2,L.dash.ly,{color:ink}));
     last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,chip:chipT,clock:NIGHT[ci].n,f:NIGHT[ci].f,band:Math.round(p.band*1000)/1000,
-      bandX:Math.round(bx1),lit,frost:Math.round(p.frost*1000)/1000,panel:[L.dash.x,L.dash.y,L.dash.w,L.dash.h],glyph:Math.round(lp.glyph),tire:2*tr,car:cw,k:I.k};
+      bandX:Math.round(bx1*100)/100,lit,frost:Math.round(p.frost*1000)/1000,panel:[L.dash.x,L.dash.y,L.dash.w,L.dash.h],glyph:Math.round(lp.glyph),tire:2*tr,car:cw,k:I.k};
     SAID=null}
   function parts(R){const g=g0(),L=plan(g,R);return {street:box4(L.sx0,R.y0,L.sx1,L.ground+2),dash:box4(L.dash.x-2,L.dash.y-2,L.dash.x+L.dash.w+2,L.dash.ly+18),L}}
   return D.canvasSim(host,{stages:NOR_ST,params,draw,dur:{pm:700,front:2500,am:700},
@@ -577,7 +580,7 @@ const HEAT_TS=Object.assign({'f200/still':T_LO,'r300/still':T_MID,'sum/still':T_
 const AR={gap:8,len:110,head:60,shaft:12},TUBE=48,PL=HB.plate+2;
 const heatArea=x=>HB.n*Math.PI*Math.pow(HB.f*SP.N2.d/2,2)/(x*HB.H);
 D.sim('heat',function(host){
-  const st=stats(),params={};HS.forEach(s=>params[s]={k:1});let last={};
+  const st=stats(),params={};HS.forEach(s=>params[s]={k:1});let last={},gapAt=null;
   const E=engine(host,HM);captions(host,heatCap());
   const k=HB.k,bh=HB.H*k,gw=HB.W*k,mm=MARK.span;
   /* the far right of the drawing: the arrow's tail with the plate at 12 nm */
@@ -587,8 +590,8 @@ D.sim('heat',function(host){
     if(grp!=='sum'){const rowH=36,gapR=24,chW=Math.max(chipW(g,'volume: 100% of full'),chipW(g,'walls: 400'+NB+'K'),chipW(g,'10 molecules'),legW),W=mm+RIGHT+40+chW,H=rowH+gapR+2*mm+bh;
       const bx=R.x0+mm+Math.max(0,(R.W-W)/2),by=R.y0+Math.max(0,(R.H-H)/2)+rowH+gapR+mm;
       L.box={x:bx,y:by,w:gw,h:bh};L.rowY=by-mm-gapR-rowH/2;L.col={x:bx+RIGHT+40,w:chW};L.leg={x:bx+RIGHT+40,legW};L.fits=W<=R.W+.5&&H<=R.H+.5;L.rowH=rowH}
-    else{const rowH=60,gapR=20,W=mm+RIGHT,H=rowH+gapR+2*mm+bh;const bx=R.x0+mm+Math.max(0,(R.W-W)/2),by=R.y0+Math.max(0,(R.H-H)/2)+rowH+gapR+mm;
-      L.box={x:bx,y:by,w:gw,h:bh};L.rowY=by-mm-gapR-rowH/2;L.leg={x:bx-mm,y:L.rowY,legW};L.fits=W<=R.W+.5&&H<=R.H+.5;L.rowH=rowH}
+    else{const rowH=64,gapR=16,W=mm+RIGHT,H=rowH+gapR+2*mm+bh;const bx=R.x0+mm+Math.max(0,(R.W-W)/2),by=R.y0+Math.max(0,(R.H-H)/2)+rowH+gapR+mm;
+      L.box={x:bx,y:by,w:gw,h:bh};L.rowY=by-mm-gapR-rowH/2;L.leg={x:bx-mm+2,y:L.rowY,legW};L.fits=W<=R.W+.5&&H<=R.H+.5;L.rowH=rowH}
     return L}
   /* the label row: the plate's label centred over the plate; the push label beside it (right on a wide slide, between the legend and
      the plate's label on slide 14) */
@@ -598,6 +601,11 @@ D.sim('heat',function(host){
       else out.push({t:'the air outside pushes in',x:pc-w/2-24,w:pw,al:'right'})}
     return out}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,s,R),b=L.box,ink=g.c('ink');
+    /* a warming that was under way when a card covered the picture has finished when the picture comes back: after a paint gap of
+       over 1 s (the host hidden, never on screen) the ease is run to its end before the next paint */
+    const onHost=g.ctx.canvas.parentNode===host&&!I.dry,C=E.ctl;
+    if(onHost&&I.live&&C.box&&C.chain===HM.chainOf(s)&&gapAt!=null&&I.clock-gapAt>1&&C.box.prog&&HM.easing(C.box.prog))C.advance(C.box,(HB.ease-C.box.prog.t)/(C.box.rho||1));
+    if(onHost&&I.live)gapAt=I.clock;
     const B=E.box(I,g),xr=B.xR*k,live=HEAT_LIVE(s)&&!!B.prog;
     /* the cylinder: its inside --card to the open end, the walls */
     g.rrect(b.x,b.y,gw+PL+TUBE,bh,0,g.c('card'),null);
@@ -616,17 +624,17 @@ D.sim('heat',function(host){
           const dp=Math.min(x-4,y-4,R.w-4-x,R.h-4-y)-hw;if(mp==null||dp<mp)mp=dp})})}
     /* the pins (rigid) or the push arrow (free), drawn over the marks */
     let arrowBox=null,pins=null;const pc=b.x+xr+PL/2;
-    if(!L.free){const pw=14,ph=60;g.rrect(pc-pw/2,b.y-4-24,pw,ph,5,ink,null);g.rrect(pc-pw/2,b.y+bh+4+24-ph,pw,ph,5,ink,null);st.add(ph);pins=[pc,ph]}
+    if(!L.free){const pw=14,ph=60;g.rrect(pc-pw/2,b.y-mm,pw,ph,5,ink,null);g.rrect(pc-pw/2,b.y+bh+mm-ph,pw,ph,5,ink,null);st.add(ph);pins=[pc,ph]}
     else{const x0=b.x+xr+PL+AR.gap,x1=x0+AR.len,y=b.y+bh/2,c=g.ctx;g.rrect(x0+AR.head-2,y-AR.shaft/2,AR.len-AR.head+2,AR.shaft,3,ink,null);
       c.beginPath();c.moveTo(x0,y);c.lineTo(x0+AR.head,y-AR.head/2);c.lineTo(x0+AR.head,y+AR.head/2);c.closePath();c.fillStyle=ink;c.fill();st.add(AR.head);arrowBox=[x0,y-AR.head/2,x1,y+AR.head/2]}
     /* the label row */
     const lb=[];rowLabels(g,L,xr).forEach(r=>lb.push(lab(g,r.t,r.x,L.rowY,{align:r.al,color:ink})));
     /* the chips and the legend (wide), or the legend in the row (slide 14) */
-    const p_=B.prog,Tshow=live?(HM.easing(p_)?p_.T0:p_.T1):HEAT_TS[s],xShow=L.free?xOfT(Tshow):X_RIGID,vol=Math.round(xShow/HB.W*100);
+    const p_=B.prog,Tshow=live?(HM.easing(p_)?p_.shown:p_.T1):HEAT_TS[s],xShow=L.free?xOfT(Tshow):X_RIGID,vol=Math.round(xShow/HB.W*100);
     const chipT='walls: '+Math.round(Tshow)+NB+'K',chipN=HB.n+' molecules',chipV='volume: '+vol+'% of full';let chips=null;
     const d=HB.f*SP.N2.d*k;
     if(L.grp!=='sum'){const cx=L.col.x,h=chipH(40),gp=20,legH=d,H=3*h+2*gp+28+legH,y0=b.y+(bh-H)/2;
-      chips=[chip(g,chipT,cx,y0+h/2,g.c('temp'),{align:'left'}),chip(g,chipN,cx,y0+h+gp+h/2,g.c('e'),{align:'left'}),chip(g,chipV,cx,y0+2*(h+gp)+h/2,ink,{align:'left'})];
+      chips=[chip(g,chipT,cx,y0+h/2,g.c('temp'),{align:'left',bg:CHIPBG(g,g.c('temp'))}),chip(g,chipN,cx,y0+h+gp+h/2,g.c('e'),{align:'left',bg:CHIPBG(g,g.c('e'))}),chip(g,chipV,cx,y0+2*(h+gp)+h/2,ink,{align:'left',bg:CHIPBG(g,ink)})];
       const ly=y0+3*h+2*gp+28+legH/2;disc(g,cx+d/2,ly,d/2,'N2',st);lb.push(lab(g,SP.N2.name,cx+d+14,ly,{align:'left',color:ink}))}
     else{disc(g,L.leg.x+d/2,L.rowY,d/2,'N2',st);lb.push(lab(g,SP.N2.name,L.leg.x+d+14,L.rowY,{align:'left',color:ink}))}
     E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,xr,bh],xR:B.xR,T:B.T,easing:live&&HM.easing(p_),acc:B.acc?JSON.parse(JSON.stringify(B.acc)):null,tf:B.tf,marks:nm,marksVisible:nv,faceMarks:nf,
@@ -650,7 +658,7 @@ D.sim('heat',function(host){
     units:(p,I)=>{const R=room(host,I),{u}=parts(I.stage,R),U=[ub(u,'the cylinder with its chips and legend',6)],B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
     meta:(p,s)=>{const cur=last.stage===s,grp=heatGroup(s),x=HEAT_X[s];
       return {stage:s,group:grp,live:HEAT_LIVE(s),counts:{N2:HB.n},factor:HB.f,pxPerNm:HB.k,boxNm:[x,HB.H],fullNm:HB.W,boxPx:[Math.round(x*HB.k*10)/10,Math.round(HB.H*HB.k*10)/10],
-        insidePx:Math.round(HB.H*HB.k*10)/10,fullPx:HB.W*HB.k,discPx:Math.round(HB.f*SP.N2.d*HB.k*100)/100,area:Math.round(heatArea(x)*1000)/1000,T:HEAT_TS[s],pinned:grp==='rigid',
+        insidePx:Math.round(HB.H*HB.k*10)/10,fullPx:HB.W*HB.k,discPx:Math.round(HB.f*SP.N2.d*HB.k*100)/100,area:Math.round(heatArea(x)*1e6)/1e6,T:HEAT_TS[s],pinned:grp==='rigid',
         volume:Math.round(x/HB.W*100),slowdown:HEAT_SL.s,slowText:HEAT_SL.text,screenRmsMax:Math.round(HEAT_SL.screen*10)/10,screenRms:Math.round(vscr(HEAT_TS[s],HEAT_SL.s)*HB.k*10)/10,
         caption:heatCap()[0],captionSentences:heatSent(),marks:HEAT_LIVE(s),trail:false,arrow:grp!=='rigid',pins:grp==='rigid',plate:HB.plate,
         chips:grp==='sum'?null:['walls: '+HEAT_TS[s]+NB+'K',HB.n+' molecules','volume: '+Math.round(x/HB.W*100)+'% of full'],
@@ -658,7 +666,7 @@ D.sim('heat',function(host){
 
 /* a chip of a fixed width (a readout whose text changes keeps its box) */
 function chipF(g,s,x,y,col,w,o){o=o||{};const px=40,h=chipH(px),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2,y0=y-h/2;
-  g.rrect(x0,y0,w,h,14,D.mix(col,g.c('card'),.88),col,3);g.text(String(s),x0+w/2,y,px,{color:col});said(s);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
+  g.rrect(x0,y0,w,h,14,CHIPBG(g,col),col,3);g.text(String(s),x0+w/2,y,px,{color:col});said(s);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
 const BADGE='Simulation only.';
 
 /* ---------- bath: the reading's bathSim, projector-first (slides 8, 10, 12, 13) ----------
@@ -684,10 +692,10 @@ D.sim('bath',function(host){
   function plan(g,R){const tw0=640,th0=260,tx=R.x0+Math.max(0,(R.W-tw0)/2),ty1=R.y1-50,ty0=ty1-th0,surf=ty0+30;
     const fcx=tx+190,neckTop=ty0-40,bodyTop=ty1-14-180;
     const cwV=Math.max(chipW(g,readV(3)),chipW(g,DASHV)),cwB=Math.max(...BATHS.map((b,i)=>chipW(g,BATH.chip(i))));
-    const sens={x:R.x1-300,y:R.y0,w:300,h:150};
+    const sens={x:R.x1-302,y:R.y0+2,w:300,h:150};
     return {tub:{x:tx,y:ty0,w:tw0,h:th0},surf,fcx,neckTop,bodyTop,cwV,cwB,chipX:fcx+Math.ceil(balloonD(BATH.balloon[3])/2)+30,readY:R.y0+73,bathY:R.y0+153,
       bulb:{x:tx+170,y:ty1-120,r:100},sens,
-      fits:th0+50+206<=R.H+.5&&tw0<=R.W+.5&&fcx+Math.ceil(balloonD(BATH.balloon[3])/2)+30+Math.max(cwV,cwB)<=R.x1+.5&&R.x0+cwB<=sens.x-40}}
+      fits:th0+50+206<=R.H+.5&&tw0<=R.W+.5&&fcx+Math.ceil(balloonD(BATH.balloon[3])/2)+30+Math.max(cwV,cwB)<=R.x1-2+.5&&R.x0+2+cwB<=sens.x-40}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),c=g.ctx,i=bathOf(s),vol=s[0]==='v',T=L.tub;
     const moving=I.k<1,lb=[];
     /* the tub and its water */
@@ -710,13 +718,13 @@ D.sim('bath',function(host){
     if(i===0)[0,1,2,3].forEach(n=>cube(g,T.x+330+n*74,L.surf-20,62,st));
     if(i===3)[0,1,2].forEach(n=>wisp(g,vol?T.x+380+n*80:T.x+40+n*45,T.y-8,55));
     /* the tub's chip, and the hot bath's safety label */
-    const cb=vol?chipF(g,BATH.chip(i),L.chipX,L.bathY,g.c('temp'),L.cwB,{align:'left'}):chipF(g,BATH.chip(i),R.x0,R.y0+30,g.c('temp'),L.cwB,{align:'left'});
+    const cb=vol?chipF(g,BATH.chip(i),L.chipX,L.bathY,g.c('temp'),L.cwB,{align:'left'}):chipF(g,BATH.chip(i),R.x0+2,R.y0+32,g.c('temp'),L.cwB,{align:'left'});
     if(i===3)lb.push(lab(g,HOT_LAB,T.x+T.w/2,R.y1-18,{color:ink}));
     const area=parts?Math.PI*parts.d*parts.d/4:null;
     last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,bath:BATHS[i].n,chip:BATH.chip(i),shown:dText,dashes:moving,
       d:parts?Math.round(parts.d*100)/100:null,area:area==null?null:Math.round(area*10)/10,hot:i===3,cubes:i===0?4:0,wisps:i===3?3:0,tub:[T.x,T.y,T.w,T.h].map(v=>Math.round(v)),k:I.k};
     SAID=null}
-  function parts(s,R){const g=g0(),L=plan(g,R),T=L.tub,vol=s[0]==='v';const tub=uni(rb(T.x-2,T.y-2,T.w+4,T.h+4),vol?rb(L.chipX,L.bathY-30,L.cwB,60):rb(R.x0,R.y0,L.cwB,60),bathOf(s)===3?rb(T.x+T.w/2-tw(g,HOT_LAB,36)/2,R.y1-36,tw(g,HOT_LAB,36),36):null);
+  function parts(s,R){const g=g0(),L=plan(g,R),T=L.tub,vol=s[0]==='v';const tub=uni(rb(T.x-2,T.y-2,T.w+4,T.h+4),vol?rb(L.chipX,L.bathY-30,L.cwB,60):rb(R.x0+2,R.y0+2,L.cwB,60),bathOf(s)===3?rb(T.x+T.w/2-tw(g,HOT_LAB,36)/2,R.y1-36,tw(g,HOT_LAB,36),36):null);
     const dm=balloonD(BATH.balloon[3]);
     const app=vol?uni(rb(L.fcx-112,L.neckTop-dm+10,224,T.y+T.h-L.neckTop+dm-10),rb(L.chipX,L.readY-30,L.cwV,60)):uni(rb(L.bulb.x-102,L.sens.y,L.sens.x+L.sens.w-L.bulb.x+102,L.bulb.y+102-L.sens.y));
     return {tub,app,L}}
@@ -800,27 +808,27 @@ D.sim('plot',function(host){
         caption:plotCap(s)[0],badge:G==='three'?null:BADGE,cur:cur?last:null}}})});
 
 /* ---------- soft: we10 as a drawing (slide 16) ----------
-   A soft bag (a pillow, --card2, 4 px --ink, 340 px wide at the start), "100.0 kPa" (--an) and "27 °C" (--temp) left of it, "4.00 L"
-   (--ink) right of it. move: over 1.5 s the bag eases to its new size (drawn area × 1.125); the pressure and temperature chips read
+   A soft bag (a pillow, --card2, 4 px --ink, as wide as the room allows up to 980 px at the start, half as tall: the drawing fills
+   its room, as the slide's emptiness gate asks), "100.0 kPa" (--an) and "27 °C" (--temp) left of it, "4.00 L" (--ink) right of it. move: over 1.5 s the bag eases to its new size (drawn area × 1.125); the pressure and temperature chips read
    "80.0 kPa" and "-3 °C" from the press; "4.50 L" replaces "4.00 L" when it stops. */
 const SOFT_ST=['start','move'];
 const SOFT=(()=>{const {combined,Tk,Pabs}=GAS,K=TEMP.K,r=combined(Pabs(WE10.P1,'kPa'),WE10.V1,Tk(K(WE10.T1)),Pabs(WE10.P2,'kPa'),Tk(K(WE10.T2)));
-  return {V2:r.value,ratios:r.ratios,area:r.value/WE10.V1}})();
+  return {V2:r.value,ratios:r.ratios,area:+fix(r.value,2)/WE10.V1}})();   /* the drawn area: the printed 4.50 L over 4.00 L */
 const softP={start:{a:1},move:{a:SOFT.area}};
 const sP=v=>fix(v,1)+NB+'kPa',sT=v=>minus(v)+NB+'°C',sV=v=>fix(v,2)+NB+'L';
 D.sim('soft',function(host){
   const st=stats(),params={};SOFT_ST.forEach(s=>params[s]=Object.assign({},softP[s]));let last={};captions(host,['A drawing of the worked example.']);
-  const W0=340,H0=200;
-  function plan(g,R){const wm=W0*Math.sqrt(SOFT.area),hm=H0*Math.sqrt(SOFT.area),cl=Math.max(chipW(g,sP(WE10.P1)),chipW(g,sT(WE10.T1)),chipW(g,sP(WE10.P2)),chipW(g,sT(WE10.T2))),cr=Math.max(chipW(g,sV(WE10.V1)),chipW(g,sV(SOFT.V2)));
-    const W=cl+40+wm+40+cr,x0=R.x0+Math.max(0,(R.W-W)/2),cx=x0+cl+40+wm/2,cy=R.y0+R.H/2;return {cx,cy,wm,hm,cl,cr,lx:cx-wm/2-40,rx:cx+wm/2+40,fits:W<=R.W+.5&&hm+8<=R.H}}
-  function pillow(g,cx,cy,w,h){const x0=cx-w/2,x1=cx+w/2,y0=cy-h/2,y1=cy+h/2,b=16,c=g.ctx;c.beginPath();c.moveTo(x0+20,y0+10);
+  function plan(g,R){const sa=Math.sqrt(SOFT.area),cl=Math.max(chipW(g,sP(WE10.P1)),chipW(g,sT(WE10.T1)),chipW(g,sP(WE10.P2)),chipW(g,sT(WE10.T2))),cr=Math.max(chipW(g,sV(WE10.V1)),chipW(g,sV(SOFT.V2)));
+    let W0=Math.max(340,Math.min(980,(R.W-cl-cr-80-40)/sa)),H0=W0/2;if(H0*sa+76>R.H)H0=Math.max(200,(R.H-76)/sa);W0=Math.round(W0*100)/100;H0=Math.round(H0*100)/100;
+    const wm=W0*sa,hm=H0*sa,W=cl+40+wm+40+cr,x0=R.x0+Math.max(0,(R.W-W)/2),cx=x0+cl+40+wm/2,cy=R.y0+R.H/2;return {cx,cy,wm,hm,cl,cr,W0,H0,lx:cx-wm/2-40,rx:cx+wm/2+40,fits:W<=R.W+.5&&hm+8<=R.H}}
+  function pillow(g,cx,cy,w,h){const x0=cx-w/2,x1=cx+w/2,y0=cy-h/2,y1=cy+h/2,b=Math.max(16,h*.06),c=g.ctx;c.beginPath();c.moveTo(x0+20,y0+10);
     c.quadraticCurveTo(cx,y0-b,x1-20,y0+10);c.quadraticCurveTo(x1+b,cy,x1-20,y1-10);c.quadraticCurveTo(cx,y1+b,x0+20,y1-10);c.quadraticCurveTo(x0-b,cy,x0+20,y0+10);c.closePath();
     c.fillStyle=g.c('card2');c.fill();c.lineWidth=4;c.lineJoin='round';c.strokeStyle=g.c('ink');c.stroke()}
-  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),sc=Math.sqrt(p.a),w=W0*sc,h=H0*sc;
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),sc=Math.sqrt(p.a),w=L.W0*sc,h=L.H0*sc;
     pillow(g,L.cx,L.cy,w,h);st.add(Math.min(w,h));
     const moved=s==='move',done=moved&&I.k>=1,P=moved?WE10.P2:WE10.P1,T=moved?WE10.T2:WE10.T1,V=done?SOFT.V2:WE10.V1;
     chipF(g,sP(P),L.lx,L.cy-40,g.c('an'),L.cl,{align:'right'});chipF(g,sT(T),L.lx,L.cy+40,g.c('temp'),L.cl,{align:'right'});chipF(g,sV(V),L.rx,L.cy,g.c('ink'),L.cr,{align:'left'});
-    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,w:Math.round(w*10)/10,h:Math.round(h*10)/10,areaRatio:Math.round(p.a*1e4)/1e4,
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,w:Math.round(w*100)/100,h:Math.round(h*100)/100,areaRatio:Math.round(p.a*1e4)/1e4,
       P:sP(P),T:sT(T),V:sV(V),k:I.k};SAID=null}
   function parts(R){const g=g0(),L=plan(g,R);return box4(L.lx-L.cl,L.cy-L.hm/2-18,L.rx+L.cr,L.cy+L.hm/2+18)}
   return D.canvasSim(host,{stages:SOFT_ST,params,draw,dur:{start:700,move:1500},
@@ -850,14 +858,14 @@ D.sim('tire',function(host){
   captions(host,['An illustrative night, not a recorded one.'],[BADGE]);
   function plan(g,R){const L={},cw=Math.max(...NIGHT.map((s,i)=>chipW(g,nightChip(i))),chipW(g,gaugeChip(PLACARD))),ow=Math.max(tw(g,'warning off',36),tw(g,'warning on',36)),lw=140+16+ow;
     const ytw=tw(g,'40',36);
-    if(R.W>=1200){L.mode='wide';const tr=130,colW=Math.max(cw,2*tr+4,lw);L.chips=[{x:R.x0,y:R.y0+30},{x:R.x0,y:R.y0+102}];L.tire={x:R.x0+tr+2,y:R.y0+148+tr+2,r:tr};
-      L.lamp={x:R.x0,y:L.tire.y+tr+2+16,w:140,h:100};L.lampLab={x:R.x0+140+16,y:L.tire.y+tr+2+16+50,al:'left'};L.ax=R.x0+colW+56+ytw+12;L.ay0=R.y0+18;L.ay1=R.y1-50;L.fitsCol=L.lamp.y+100<=R.y1+.5}
+    if(R.W>=1200){L.mode='wide';const tr=130,colW=Math.max(cw,2*tr+4,lw);L.chips=[{x:R.x0+2,y:R.y0+32},{x:R.x0+2,y:R.y0+104}];L.tire={x:R.x0+tr+2,y:R.y0+150+tr+2,r:tr};
+      L.lamp={x:R.x0+2,y:L.tire.y+tr+2+16,w:140,h:100};L.lampLab={x:R.x0+2+140+16,y:L.tire.y+tr+2+16+50,al:'left'};L.ax=R.x0+colW+56+ytw+12;L.ay0=R.y0+18;L.ay1=R.y1-50;L.fitsCol=L.lamp.y+100<=R.y1+.5}
     else{/* slide 18's column: one row above the plot, the tire 128 px across (deviation: the plan's 260 px leaves the plot too low for
          the two traces' rings), the chips stacked, the lamp over its label */
       L.mode='ex';const tr=64,x1=R.x0+2*tr+4+24,x2=x1+cw+24;L.tire={x:R.x0+tr+2,y:R.y0+74,r:tr};L.chips=[{x:x1,y:R.y0+8+30},{x:x1,y:R.y0+8+102}];
-      L.lamp={x:x2+(ow-140)/2,y:R.y0,w:140,h:100};L.lampLab={x:x2+ow/2,y:R.y0+100+12+18,al:'center'};
-      L.ax=R.x0+ytw+12;L.ay0=R.y0+148+20+18;L.ay1=R.y1-50;L.fitsCol=x2+ow<=R.x1+.5}
-    L.cw=cw;L.ae=R.x1-48;L.Wt=L.ae-L.ax;L.H=L.ay1-L.ay0;L.X=h=>L.ax+(h+.7)/15.4*L.Wt;L.Y=v=>L.ay1-(v-20)/20*L.H;
+      L.lamp={x:x2+(ow-140)/2,y:R.y0+2,w:140,h:100};L.lampLab={x:x2+ow/2,y:R.y0+2+100+12+18,al:'center'};
+      L.ax=R.x0+ytw+12;L.ay0=R.y0+150+20+18;L.ay1=R.y1-50;L.fitsCol=x2+ow<=R.x1+.5}
+    L.cw=cw;L.ae=R.x1-48;L.fitsCol=L.fitsCol&&(L.mode!=='wide'||L.lamp.y+102<=R.y1+.5);L.Wt=L.ae-L.ax;L.H=L.ay1-L.ay0;L.X=h=>L.ax+(h+.7)/15.4*L.Wt;L.Y=v=>L.ay1-(v-20)/20*L.H;
     /* the warning label under the line and under every ring of every trace */
     const low=Math.max(0,...[PLACARD,FILL[2],FILL_THR].map(f=>Math.max(...TIRE.trace(f).map(v=>v<WARN?(WARN-v)*L.H/20+RING+2:0))));L.warnY=L.Y(WARN)+Math.max(12,low+6)+18;
     L.fits=L.fitsCol&&L.warnY+18<=L.ay1-4&&L.Wt>=600;return L}
@@ -865,7 +873,7 @@ D.sim('tire',function(host){
     if(i<NIGHT.length-1&&h>NIGHT[i].h){const a=NIGHT[i].h,b=NIGHT[i+1].h,q=(h-a)/(b-a);pts.push([lerp(L.X(a),L.X(b),q),lerp(L.Y(v[i]),L.Y(v[i+1]),q)])}
     if(pts.length>1){const c=g.ctx;c.save();c.beginPath();pts.forEach(([x,y],n)=>n?c.lineTo(x,y):c.moveTo(x,y));c.lineWidth=4;c.lineJoin='round';c.strokeStyle=col;c.stroke();c.restore()}
     for(let n=0;n<=i;n++){ring(g,L.X(NIGHT[n].h),L.Y(v[n]),col,st);rings.push([L.X(NIGHT[n].h),L.Y(v[n]),fill,n])}
-    return {i,v:v[i],shown:v.slice(0,i+1)}}
+    return {i,v:v[i],shown:v.slice(0,i+1),head:pts[pts.length-1]}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),mut=g.c('muted'),an=g.c('an');
     const lb=[],rings=[],fb=fillB(s);
     /* the plot: axes, ticks, the clock labels, the warning line and its label */
@@ -885,7 +893,7 @@ D.sim('tire',function(host){
     const wl={x0:L.ax+16,x1:L.ax+16+tw(g,WARN_LAB,36),y0:L.warnY-18,y1:L.warnY+18};let wclear=Infinity;
     rings.forEach(([x,y])=>{const nx=clamp(x,wl.x0,wl.x1),ny=clamp(y,wl.y0,wl.y1);wclear=Math.min(wclear,Math.hypot(nx-x,ny-y)-RING-2)});
     last={stage:s,mode:L.mode,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,chipT:cT,chipG:cG,lit,frost,step:act.i,fill:actFill,
-      rings:rings.map(r=>[Math.round(r[0]),Math.round(r[1]),r[2],r[3]]),ringMin:rings.length>1?Math.round(rmin*10)/10:null,warnClear:Math.round(wclear*10)/10,warnBox:wl,
+      head:act.head.map(v=>Math.round(v*100)/100),heads:{A:A.head.map(v=>Math.round(v*100)/100),B:Bt?Bt.head.map(v=>Math.round(v*100)/100):null,B0:fb?[Math.round(L.X(NIGHT[0].h)*100)/100,Math.round(L.Y(fb)*100)/100]:null},rings:rings.map(r=>[Math.round(r[0]),Math.round(r[1]),r[2],r[3]]),ringMin:rings.length>1?Math.round(rmin*10)/10:null,warnClear:Math.round(wclear*10)/10,warnBox:wl,
       plot:{w:Math.round(L.Wt),h:Math.round(L.H),psiPx:Math.round(L.H/20*100)/100},glyph:Math.round(lp.glyph),tire:2*T.r,k:I.k};SAID=null}
   function parts(R){const g=g0(),L=plan(g,R),T=L.tire,lw=Math.max(tw(g,'warning off',36),tw(g,'warning on',36));
     const lab_=L.lampLab.al==='left'?rb(L.lampLab.x,L.lampLab.y-18,lw,36):rb(L.lampLab.x-lw/2,L.lampLab.y-18,lw,36);
