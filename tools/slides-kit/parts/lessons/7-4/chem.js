@@ -154,7 +154,7 @@ const READ=F.READ;
     ['s17','P₂ = 49.7 psi × 272.04 K ÷ 297.04 K = 45.52 psi',agrees(we.we13P2,'45.52')],['s17','Gauge: 45.52 − 14.7 = 30.8 psi.',agrees(we.we13,'30.8')],['s17','By 6 AM, at 30 °F, the gauge reads 30.8 psi.',agrees(tireAt(35,4),'30.8')],
     ['s17','25.3 psi at dawn',agrees(tireAt(29,4),'25.3')],
     ['s18','P₂ = 26.25 + 14.7 = 40.95 psi absolute',agrees(we.we14P2,'40.95')],['s18','40.95 psi × 297.04 K ÷ 272.04 K = 44.71 psi',agrees(we.we14P1,'44.71')],['s18','Gauge: 44.71 − 14.7 = 30.0 psi.',agrees(we.we14,'30.0')],
-    ['s18','294.26 K × 40.95 psi ÷ 49.7 psi = 242.45 K',agrees(we.we15K,'242.45')],['s18','That is −23 °F',agrees(we.we15,'-23')],
+    ['s18','294.26 K × 40.95 psi ÷ 49.7 psi = 242.45 K',agrees(we.we15K,'242.45')],['s18','−23 °F: as cold as',agrees(we.we15,'-23')],
     ['s18','295.15 K × 360.0 ÷ 300.0 = 354.18 K = 81.0 °C',agrees(we.we6K,'354.18')&&agrees(we.we6,'81.0')],['s18','1.50 L × (101.1/78.94) × (283.15/298.15) = 1.82 L',agrees(we.we11,'1.82')],
     ['s18','49.7 psi × 288.71 K ÷ 294.26 K = 48.76 psi: a fall of 0.94 psi',agrees(we.we16P2,'48.76')&&agrees(we.we16,'0.94')],
     ['s21','10 °C is 283.15 K, and 20 °C is 293.15 K. So the volume grows only about 3.5%.',agrees((we.we2-1)*100,'3.5')],
@@ -394,6 +394,46 @@ const READ=F.READ;
     r.forEach(o=>LHB.push(Object.assign({at:x.sid+' f'+x.f},o)))}
   const lhBad=LHB.filter(x=>!(x.ratio>=1.1-1e-9));
   ok(`every visible block that wraps and holds a sub or sup (a sub or sup element, or a subscript character such as ₁) has a line-height of 1.1 × its font size or more (${LHB.length} block-frames; lowest ${LHB.length?Math.min(...LHB.map(x=>x.ratio||0)).toFixed(2):'-'})`,!lhBad.length,lhBad.slice(0,20));
+
+  /* 11b. brief 01a fix 1: no line breaks inside "Gay-Lussac" on any frame (every visible text node of the slide, its title, cards, rows,
+     options, banks, the footer and the cue; the notes are not shown): the name's characters lie on one line box; every on-screen
+     occurrence in the slides' markup is in a no-wrap span (span.gl) */
+  const GLB=[];let glN=0;
+  for(const x of FR){const r=await page.evaluate(([s,f])=>{Deck.go(s,f);const S=Deck.slides[s].el,roots=[S,document.querySelector('footer')||document.body].filter(Boolean);
+      const vis=e=>{if(!e.getClientRects().length)return false;for(let q=e;q&&q!==document.body;q=q.parentElement){const c=getComputedStyle(q);if(c.visibility==='hidden'||+c.opacity<.05||c.display==='none')return false}return true};
+      const out=[];const seen=new Set();roots.forEach(root=>{const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let tn;while((tn=tw.nextNode())){if(seen.has(tn))continue;seen.add(tn);const p=tn.parentElement;
+        if(!p||p.closest('svg,.notes,script,aside,#notes')||!vis(p))continue;
+        /* the name may be split over text nodes (the span): test each run of "Gay-Lussac" within the element's whole text */
+        const t=tn.textContent;let i=-1;while((i=t.indexOf('Gay-',i+1))>=0){const rg=document.createRange();rg.setStart(tn,i);
+          const rest=t.slice(i);let endNode=tn,endOff=Math.min(t.length,i+10);if(rest.length<10){/* runs into the next text node */let n2=tw.nextNode();if(n2){endNode=n2;endOff=Math.min(n2.textContent.length,10-rest.length);tw.previousNode()}}
+          rg.setEnd(endNode,endOff);const tops=[...new Set([...rg.getClientRects()].filter(q=>q.width>0).map(q=>Math.round(q.top)))];
+          out.push({el:(p.id?'#'+p.id:'')+'<'+p.tagName.toLowerCase()+(p.className?'.'+String(p.className).trim().split(/\s+/).join('.'):'')+'>',lines:tops.length,inGl:!!p.closest('span.gl')||String(p.className).includes('gl')})}}});
+      return out},[x.s,x.f]);
+    glN+=r.length;r.forEach(o=>{if(o.lines>1)GLB.push(Object.assign({at:x.sid+' f'+x.f},o))})}
+  const glMark=await page.evaluate(()=>{let all=0,wrapped=0;document.querySelectorAll('.slide').forEach(S=>{const tw=document.createTreeWalker(S,NodeFilter.SHOW_TEXT);let tn;
+    while((tn=tw.nextNode())){const p=tn.parentElement;if(!p||p.closest('svg,.notes,script,aside'))continue;const n=(tn.textContent.match(/Gay-Lussac/g)||[]).length;all+=n;if(n&&p.closest('span.gl'))wrapped+=n}});
+    /* every span.gl adds no box: inline, no margin, padding or border, no-wrap */
+    const G=[...document.querySelectorAll('span.gl')].map(g=>{const c=getComputedStyle(g);return {s:g.closest('.slide').id,ws:c.whiteSpace,display:c.display,box:[c.marginLeft,c.marginRight,c.paddingLeft,c.paddingRight,c.paddingTop,c.borderLeftWidth,c.borderRightWidth,c.borderTopWidth].join(' ')}});
+    const bad=G.filter(x=>x.ws!=='nowrap'||x.display!=='inline'||x.box!=='0px 0px 0px 0px 0px 0px 0px 0px');
+    return {all,wrapped,n:G.length,ws:bad.length?bad[0].ws:'nowrap',display:bad.length?bad[0].display:'inline',pad:bad.length?bad[0].box:'0px',border:bad.length?'see pad':'0px',bad}});
+  ok(`brief 01a fix 1: no line breaks inside "Gay-Lussac" on any frame (${glN} visible occurrences over ${FR.length} frames); every on-screen occurrence in the markup is in span.gl (${glMark.wrapped} of ${glMark.all}); each of the ${glMark.n} spans inline, no-wrap, with no margin, padding or border (${glMark.bad.length} not)`,
+    !GLB.length&&glMark.all>0&&glMark.wrapped===glMark.all&&!glMark.bad.length,GLB.slice(0,20).concat(glMark.bad));
+
+  /* 11c. brief 01a fix 5: on every frame that shows a flask in its bath (slides 8 and 12), the readout chip "V = … mL" (its outline
+     included) stands 8 px or more clear of the bath chip, and 8 px or more clear of the tub's zoom crop; where the balloon rises level
+     with the chip (v50, v80) the tub's crop holds the chip whole, so no zoom shows part of its outline */
+  const RDB=[],RDL=[];
+  for(const x of FR){const r=await page.evaluate(([s,f])=>{Deck.go(s,f);const out=[];Deck.slides[s].el.querySelectorAll('.sim[data-sim="bath"]').forEach(h=>{let e=h,hid=false;
+      for(;e&&e.classList;e=e.parentElement){if(e.classList.contains('blk')&&!e.classList.contains('on')){hid=true;break}if(e.classList.contains('slide'))break}if(hid||!h.getClientRects().length)return;
+      const m=Deck.sims[h.id],mt=m.meta(),c=mt.cur||{};if(mt.mode!=='V')return;const t=(m.units()||[]).find(u=>!u.el&&/tub/.test(u.label));
+      out.push({host:h.id,stage:mt.stage,rc:c.readChip,bc:c.bathChip,tub:t&&[t.x,t.y,t.x+t.w,t.y+t.h],readIn:c.readInTub,balloonTop:c.balloonTop})});return out},[x.s,x.f]);
+    r.forEach(o=>{const rc=o.rc,bc=o.bc,t=o.tub;if(!rc||!bc||!t){RDB.push(Object.assign({at:x.sid+' f'+x.f,why:'no boxes'},o));return}
+      const gapB=Math.max(bc[0]-rc[2],rc[0]-bc[2],bc[1]-rc[3],rc[1]-bc[3]),inside=rc[0]>=t[0]&&rc[1]>=t[1]&&rc[2]<=t[2]&&rc[3]<=t[3],clear=Math.max(t[0]-rc[2],rc[0]-t[2],t[1]-rc[3],rc[1]-t[3]);
+      const line=`${x.sid} f${x.f} ${o.stage}: ${inside?'inside the tub crop':'clear of the tub crop by '+Math.round(clear*10)/10+' px'}, ${Math.round(gapB*10)/10} px from the bath chip`;
+      if(!RDL.includes(line.replace(/^s\d+ f\d+ /,'')))RDL.push(line.replace(/^s\d+ f\d+ /,''));
+      if(gapB<8||!(inside||clear>=8))RDB.push(Object.assign({at:x.sid+' f'+x.f,gapB,clear,inside},o))})}
+  ok(`brief 01a fix 5: the readout chip 8 px or more from the bath chip and 8 px or more clear of the tub's crop, or whole inside it where the balloon rises level with the chip (${RDL.join('; ')})`,
+    RDL.length>0&&!RDB.length,RDB.slice(0,12));
 
   /* 12. ids, titles, templates, references, periods, checks, timers, ellipsis */
   const PT_=[['t-cover',"Temperature: Charles's and Gay-Lussac's laws",'Reading §7.4'],['t-hook','A balloon on a bottle','Reading §7.4.2 (a kitchen test)'],['t-launch','A night in a blue norther','Reading §7.4 opener'],

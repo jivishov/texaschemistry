@@ -543,6 +543,9 @@ html.flow #foot,html.flow #prog{display:none}
 .t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
 /* the cover: the 44-character title wraps to two lines at 84 px, so the driving question is 52 px to keep it on two lines */
 .t-cover .dq p:not(.tag){font-size:52px}
+/* new (brief 01a fix 1): the name Gay-Lussac never breaks at its hyphen; a neutral inline span (no box of its own, whatever span rule
+   its container has) that does not wrap */
+span.gl{all:unset!important;white-space:nowrap!important}   /* !important: the word banks' own span rules (#s15, .t-exit) reach it too */
 /* part: css-74 end */
 </style>
 </head>
@@ -1421,7 +1424,7 @@ function chainRun(cfg){const H=1/120,RAMP=.8;let B=null,chain=null,stage=null,la
 const HB={k:66,H:6.2,W:12,f:2.5,n:10,plate:28,ease:3,tauEase:.1,tauHold:.5,seed:{free:5,rigid:13,sum:31}};
 const HEAT_SL=slowdown(MM.N2,T_HI,HB.k);
 const HEAT_T={f200:T_LO,f300:T_MID,f400:T_HI,r300:T_MID,r400:T_HI,sum:T_HI};
-/* the free piston's place: the gas space proportional to the kelvin temperature (V ∝ T at one pressure; 12 nm at 400 K) */
+/* the free piston's place: the gas space proportional to the kelvin temperature (the path an ideal gas takes at one pressure; 12 nm at 400 K) */
 const xOfT=T=>HB.W*T/T_HI;
 const X_RIGID=xOfT(T_MID);
 const HM={
@@ -1756,7 +1759,8 @@ D.sim('norther',function(host){
    pushes in" above the cylinder. Rigid (r*): "pinned" above the plate, two pins (--ink, 60 px) through the walls at the plate. On a
    wide slide the chips stand in a column right of the cylinder (deviation: the room is too low for a row above it): "walls: N K" (the
    thermostat's target, changing when the ease ends), "10 molecules", "volume: N% of full", and under them the legend "nitrogen". On
-   slide 14 (the summary's column) the row above the cylinder holds the legend, the push label and "free piston"; no chips (deviation).
+   slide 14 (the summary's column) the row above the cylinder holds the legend at the left and one label, "free piston, pushed in by
+   the air outside", right-aligned to the panel's inner right edge (R.x1) above the plate and the arrow; no chips (deviation).
    Marks (7.1's MARK) on every wall the discs hit, the piston's face included; no stage draws a trail; no pressure, no hit count. */
 const HS=['f200/still','f200','f300','f400','r300/still','r300','r400','sum/still','sum'];
 const HEAT_LIVE=s=>!!HM.chainOf(s);
@@ -1766,6 +1770,7 @@ const heatCap=()=>[heatSent().join(' ')];
 const HEAT_X={'f200/still':xOfT(T_LO),f200:xOfT(T_LO),f300:xOfT(T_MID),f400:xOfT(T_HI),'r300/still':X_RIGID,r300:X_RIGID,r400:X_RIGID,'sum/still':xOfT(T_HI),sum:xOfT(T_HI)};
 const HEAT_TS=Object.assign({'f200/still':T_LO,'r300/still':T_MID,'sum/still':T_HI},HEAT_T);
 const AR={gap:8,len:110,head:60,shaft:12},TUBE=48,PL=HB.plate+2;
+const SUM_LABEL='free piston, pushed in by the air outside';
 const heatArea=x=>HB.n*Math.PI*Math.pow(HB.f*SP.N2.d/2,2)/(x*HB.H);
 D.sim('heat',function(host){
   const st=stats(),params={};HS.forEach(s=>params[s]={k:1});let last={},gapAt=null,wasStill=true,wasHid=false;
@@ -1779,14 +1784,16 @@ D.sim('heat',function(host){
       const bx=R.x0+mm+Math.max(0,(R.W-W)/2),by=R.y0+Math.max(0,(R.H-H)/2)+rowH+gapR+mm;
       L.box={x:bx,y:by,w:gw,h:bh};L.rowY=by-mm-gapR-rowH/2;L.col={x:bx+RIGHT+40,w:chW};L.leg={x:bx+RIGHT+40,legW};L.fits=W<=R.W+.5&&H<=R.H+.5;L.rowH=rowH}
     else{const rowH=64,gapR=16,W=mm+RIGHT,H=rowH+gapR+2*mm+bh;const bx=R.x0+mm+Math.max(0,(R.W-W)/2),by=R.y0+Math.max(0,(R.H-H)/2)+rowH+gapR+mm;
-      L.box={x:bx,y:by,w:gw,h:bh};L.rowY=by-mm-gapR-rowH/2;L.leg={x:bx-mm+2,y:L.rowY,legW};L.fits=W<=R.W+.5&&H<=R.H+.5;L.rowH=rowH}
+      L.box={x:bx,y:by,w:gw,h:bh};L.rowY=by-mm-gapR-rowH/2;L.leg={x:bx-mm+2,y:L.rowY,legW};L.right=R.x1;L.rowH=rowH;
+      /* the one label must keep 24 px from the legend and stay inside the room */
+      L.sumGap=Math.round((R.x1-tw(g,SUM_LABEL,36))-(L.leg.x+legW));L.fits=W<=R.W+.5&&H<=R.H+.5&&L.sumGap>=24}
     return L}
-  /* the label row: the plate's label centred over the plate; the push label beside it (right on a wide slide, between the legend and
-     the plate's label on slide 14) */
-  function rowLabels(g,L,xr){const b=L.box,pc=b.x+xr+PL/2,t=L.free?'free piston':'pinned',w=tw(g,t,36),out=[{t,x:pc,w,al:'center'}];
-    if(L.free){const pw=tw(g,'the air outside pushes in',36);
-      if(L.grp!=='sum'){const ac=b.x+xr+PL+AR.gap+AR.len/2;out.push({t:'the air outside pushes in',x:Math.max(ac-pw/2,pc+w/2+24),w:pw,al:'left'})}
-      else out.push({t:'the air outside pushes in',x:pc-w/2-24,w:pw,al:'right'})}
+  /* the label row: the plate's label centred over the plate and the push label right of it (a wide slide); on slide 14 one label,
+     SUM_LABEL, right-aligned to the room's right edge (12 px inside the panel's border), above the plate and the arrow */
+  function rowLabels(g,L,xr){const b=L.box,pc=b.x+xr+PL/2;
+    if(L.grp==='sum'){const w=tw(g,SUM_LABEL,36);return [{t:SUM_LABEL,x:L.right,w,al:'right'}]}
+    const t=L.free?'free piston':'pinned',w=tw(g,t,36),out=[{t,x:pc,w,al:'center'}];
+    if(L.free){const pw=tw(g,'the air outside pushes in',36),ac=b.x+xr+PL+AR.gap+AR.len/2;out.push({t:'the air outside pushes in',x:Math.max(ac-pw/2,pc+w/2+24),w:pw,al:'left'})}
     return out}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,s,R),b=L.box,ink=g.c('ink');
     /* a warming that was under way when a card covered the picture has finished when the picture comes back: when the host shows
@@ -1832,7 +1839,7 @@ D.sim('heat',function(host){
     E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,xr,bh],xR:B.xR,T:B.T,easing:live&&HM.easing(p_),acc:B.acc?JSON.parse(JSON.stringify(B.acc)):null,tf:B.tf,marks:nm,marksVisible:nv,faceMarks:nf,
       markGap:mg,markWall:mw,markPanel:mp,markFace:mf,arrow:arrowBox,chipT,chipV});
     const rms=Math.round(pbox.rmsOf(B,'N2')*k*(B.rho==null?1:B.rho)*10)/10,Tset=B.T||HEAT_TS[s];
-    last={stage:s,grp:L.grp,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],box:[Math.round(b.x),Math.round(b.y),Math.round(xr*10)/10,Math.round(bh*10)/10],
+    last={stage:s,grp:L.grp,fits:L.fits,sumGap:L.sumGap==null?null:L.sumGap,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],box:[Math.round(b.x),Math.round(b.y),Math.round(xr*10)/10,Math.round(bh*10)/10],
       xR:Math.round(B.xR*1e4)/1e4,Tset:Math.round(Tset*100)/100,Tmeas:Math.round(Tset*Math.pow(pbox.rmsOf(B,'N2')/vscr(Tset,HEAT_SL.s),2)*100)/100,rmsPx:rms,chipT,chipN,chipV,
       chips:chips?chips.map(c=>[c.x0,c.y0,c.x1,c.y1].map(v=>Math.round(v))):null,arrow:arrowBox&&arrowBox.map(v=>Math.round(v)),pins,marks:nm,marksVisible:nv,faceMarks:nf,
       texts:said_.slice(),minShape:st.min,radii:[...new Set(B.P.map(q=>Math.round(q.r*k*100)/100))],gap:Math.round(pbox.gaps(B).disc*k*100)/100,
@@ -1854,7 +1861,7 @@ D.sim('heat',function(host){
         volume:Math.round(x/HB.W*100),slowdown:HEAT_SL.s,slowText:HEAT_SL.text,screenRmsMax:Math.round(HEAT_SL.screen*10)/10,screenRms:Math.round(vscr(HEAT_TS[s],HEAT_SL.s)*HB.k*10)/10,
         caption:heatCap()[0],captionSentences:heatSent(),marks:HEAT_LIVE(s),trail:false,arrow:grp!=='rigid',pins:grp==='rigid',plate:HB.plate,
         chips:grp==='sum'?null:['walls: '+HEAT_TS[s]+NB+'K',HB.n+' molecules','volume: '+Math.round(x/HB.W*100)+'% of full'],
-        labels:(grp==='rigid'?['pinned']:['free piston','the air outside pushes in']).concat([SP.N2.name]),ease:HB.ease,tau:[HB.tauEase,HB.tauHold],cur:cur?last:null}}},E)});
+        labels:(grp==='rigid'?['pinned']:grp==='sum'?[SUM_LABEL]:['free piston','the air outside pushes in']).concat([SP.N2.name]),ease:HB.ease,tau:[HB.tauEase,HB.tauHold],cur:cur?last:null}}},E)});
 
 /* a chip of a fixed width (a readout whose text changes keeps its box) */
 function chipF(g,s,x,y,col,w,o){o=o||{};const px=40,h=chipH(px),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2,y0=y-h/2;
@@ -1866,7 +1873,7 @@ const BADGE='Simulation only.';
    cubes in the ice bath (62 px), steam wisps over the hot one, and on v80 and p80 "Hot water: the teacher handles it." under the tub.
    Volume: a 250 mL flask (4 px --ink, its gas --card2) standing in the water, a thin balloon over its mouth (--card2, 4 px --ink) whose
    drawn area is proportional to the balloon's volume (V - 250 mL; 50.0 mL is 120 px across), the readout chip "V = 300.0 mL" right of
-   the flask. Pressure: a steel bulb (a 200 px sphere, --metal, 4 px --ink, "steel bulb"), a 6 px tube up to the pressure sensor (a
+   the flask at the top of the room. Pressure: a steel bulb (a 200 px sphere, --metal, 4 px --ink, "steel bulb"), a 6 px tube up to the pressure sensor (a
    300 × 150 px box, --card, its window's reading in 48 px --an digits, "pressure sensor" 36 px --muted under it). A press to a new bath
    swaps the water's look at the press; the balloon eases over 1.5 s; the readout or the window shows dashes for those 1.5 s; at rest
    it shows the bath's reading from DATA. The reading's water tints (BATHS col) are not drawn: --ink keeps 4.5 : 1 on --water. */
@@ -1885,20 +1892,20 @@ D.sim('bath',function(host){
     const fcx=tx+190,neckTop=ty0-40,bodyTop=ty1-14-180;
     const cwV=Math.max(chipW(g,readV(3)),chipW(g,DASHV)),cwB=Math.max(...BATHS.map((b,i)=>chipW(g,BATH.chip(i))));
     const sens={x:R.x1-302,y:R.y0+2,w:300,h:150};
-    return {tub:{x:tx,y:ty0,w:tw0,h:th0},surf,fcx,neckTop,bodyTop,cwV,cwB,chipX:fcx+Math.ceil(balloonD(BATH.balloon[3])/2)+30,readY:R.y0+73,bathY:R.y0+153,
+    return {tub:{x:tx,y:ty0,w:tw0,h:th0},surf,fcx,neckTop,bodyTop,cwV,cwB,chipX:fcx+Math.ceil(balloonD(BATH.balloon[3])/2)+30,readY:R.y0+32,bathY:R.y0+153,
       bulb:{x:tx+170,y:ty1-120,r:100},sens,
       fits:th0+50+206<=R.H+.5&&tw0<=R.W+.5&&fcx+Math.ceil(balloonD(BATH.balloon[3])/2)+30+Math.max(cwV,cwB)<=R.x1-2+.5&&R.x0+2+cwB<=sens.x-40}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),c=g.ctx,i=bathOf(s),vol=s[0]==='v',T=L.tub;
     const moving=I.k<1,lb=[];
     /* the tub and its water */
     g.rrect(T.x,T.y,T.w,T.h,20,g.c('card'),ink,4);g.rrect(T.x+6,L.surf,T.w-12,T.y+T.h-6-L.surf,14,g.c('water'),null);st.add(T.h);
-    let parts=null,dText=null;
+    let parts=null,dText=null,rdBox=null;
     if(vol){/* the flask: an Erlenmeyer, its body in the water, its neck above the tub */
       const f=L.fcx,nw=56,bw=220,by1=T.y+T.h-14;const P=[[f-nw/2,L.neckTop],[f-nw/2,L.bodyTop],[f-bw/2,by1-24],[f-bw/2+16,by1],[f+bw/2-16,by1],[f+bw/2,by1-24],[f+nw/2,L.bodyTop],[f+nw/2,L.neckTop]];
       path(g,P,g.c('card2'),ink,4);st.add(bw);
       /* the balloon: a circle whose area is proportional to V - 250 mL, sitting on the neck */
       const d=p.d,cy=L.neckTop-d/2+12;g.circle(f,cy,d/2,g.c('card2'),ink,4);g.rrect(f-nw/2-5,L.neckTop-6,nw+10,22,8,g.c('card2'),ink,3);st.add(d);
-      dText=moving?DASHV:readV(i);chipF(g,dText,L.chipX,L.readY,ink,L.cwV,{align:'left'});
+      dText=moving?DASHV:readV(i);rdBox=chipF(g,dText,L.chipX,L.readY,ink,L.cwV,{align:'left'});
       parts={d,cy}}
     else{/* the bulb, the tube, the sensor */
       const b=L.bulb,S=L.sens;g.line(b.x,b.y-b.r+2,b.x,S.y+S.h/2,ink,6);g.line(b.x-3,S.y+S.h/2,S.x,S.y+S.h/2,ink,6);
@@ -1914,9 +1921,18 @@ D.sim('bath',function(host){
     if(i===3)lb.push(lab(g,HOT_LAB,T.x+T.w/2,R.y1-18,{color:ink}));
     const area=parts?Math.PI*parts.d*parts.d/4:null;
     last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,bath:BATHS[i].n,chip:BATH.chip(i),shown:dText,dashes:moving,
-      d:parts?Math.round(parts.d*100)/100:null,area:area==null?null:Math.round(area*10)/10,hot:i===3,cubes:i===0?4:0,wisps:i===3?3:0,tub:[T.x,T.y,T.w,T.h].map(v=>Math.round(v)),k:I.k};
+      d:parts?Math.round(parts.d*100)/100:null,area:area==null?null:Math.round(area*10)/10,readChip:rdBox&&[rdBox.x0-1.5,rdBox.y0-1.5,rdBox.x1+1.5,rdBox.y1+1.5].map(v=>Math.round(v*10)/10),
+      bathChip:[cb.x0-1.5,cb.y0-1.5,cb.x1+1.5,cb.y1+1.5].map(v=>Math.round(v*10)/10),readInTub:vol?readIn(L,s):null,balloonTop:vol?Math.round(balTop(L,s)*10)/10:null,hot:i===3,cubes:i===0?4:0,wisps:i===3?3:0,tub:[T.x,T.y,T.w,T.h].map(v=>Math.round(v)),k:I.k};
     SAID=null}
-  function parts(s,R){const g=g0(),L=plan(g,R),T=L.tub,vol=s[0]==='v';const tub=uni(rb(T.x-2,T.y-2,T.w+4,T.h+4),vol?rb(L.chipX,L.bathY-30,L.cwB,60):rb(R.x0+2,R.y0+2,L.cwB,60),bathOf(s)===3?rb(T.x+T.w/2-tw(g,HOT_LAB,36)/2,R.y1-36,tw(g,HOT_LAB,36),36):null);
+  /* the tub's unit holds the tub, its chip, the flask standing in it and so the balloon (whose top sets the crop's top edge). The
+     readout chip stands at the top of the room (brief 01a fix 5), 8 px or more clear of the tub's crop while the balloon's top stays
+     below the chip by the crop's pad and 8 px (v0, v22); on v50 and v80 the balloon rises level with the chip, a crop that holds the
+     balloon whole must cross the chip's height across the room, so the tub's unit takes the readout chip in whole there (no sliver) */
+  const READ_CLEAR=8;
+  const balTop=(L,s)=>L.neckTop-balloonD(BATH.balloon[bathOf(s)])+12-2;
+  const readIn=(L,s)=>s[0]==='v'&&balTop(L,s)-PADMAX<L.readY+30+1.5+READ_CLEAR;
+  function parts(s,R){const g=g0(),L=plan(g,R),T=L.tub,vol=s[0]==='v';const tub=uni(rb(T.x-2,T.y-2,T.w+4,T.h+4),vol?rb(L.chipX,L.bathY-30,L.cwB,60):rb(R.x0+2,R.y0+2,L.cwB,60),bathOf(s)===3?rb(T.x+T.w/2-tw(g,HOT_LAB,36)/2,R.y1-36,tw(g,HOT_LAB,36),36):null,
+      readIn(L,s)?rb(L.chipX-2,L.readY-32,L.cwV+4,64):null);
     const dm=balloonD(BATH.balloon[3]);
     const app=vol?uni(rb(L.fcx-112,L.neckTop-dm+10,224,T.y+T.h-L.neckTop+dm-10),rb(L.chipX,L.readY-30,L.cwV,60)):uni(rb(L.bulb.x-102,L.sens.y,L.sens.x+L.sens.w-L.bulb.x+102,L.bulb.y+102-L.sens.y));
     return {tub,app,L}}
@@ -2003,27 +2019,49 @@ D.sim('plot',function(host){
         caption:plotCap(s)[0],badge:G==='three'?null:BADGE,cur:cur?last:null}}})});
 
 /* ---------- soft: we10 as a drawing (slide 16) ----------
-   A soft bag (a pillow, --card2, 4 px --ink, as wide as the room allows up to 980 px at the start, half as tall: the drawing fills
-   its room, as the slide's emptiness gate asks), "100.0 kPa" (--an) and "27 °C" (--temp) left of it, "4.00 L" (--ink) right of it. move: over 1.5 s the bag eases to its new size (drawn area × 1.125); the pressure and temperature chips read
-   "80.0 kPa" and "-3 °C" from the press; "4.50 L" replaces "4.00 L" when it stops. */
+   A soft bag lying on its side, drawn as a chip bag (brief 01a fix 4): 600 px wide at the start (W0, its seals included) and 0.74 as
+   tall (444 px; the room's height allows no more at 4.50 L), --card2 with the 4 px --ink edge; the body bulges a little above and below;
+   at its left and right ends a crimped seal, 0.11 of the width deep (66 px at the start, 60 px or more), its outer edge a zigzag and
+   three crimp lines across it. "100.0 kPa" (--an) and "27 °C" (--temp) left of it, "4.00 L" (--ink) right of it, 56 px from it at
+   4.50 L (74 px at 4.00 L). move: over 1.5 s the bag eases to its new size (both sides x
+   sqrt(1.125), so the drawn area x 1.125 from the printed 4.50 L over 4.00 L); the pressure and temperature chips read "80.0 kPa" and
+   "-3 °C" from the press; "4.50 L" replaces "4.00 L" when it stops. */
 const SOFT_ST=['start','move'];
 const SOFT=(()=>{const {combined,Tk,Pabs}=GAS,K=TEMP.K,r=combined(Pabs(WE10.P1,'kPa'),WE10.V1,Tk(K(WE10.T1)),Pabs(WE10.P2,'kPa'),Tk(K(WE10.T2)));
   return {V2:r.value,ratios:r.ratios,area:+fix(r.value,2)/WE10.V1}})();   /* the drawn area: the printed 4.50 L over 4.00 L */
 const softP={start:{a:1},move:{a:SOFT.area}};
+/* the bag (brief 01a fix 4): 600 px wide at the start, 0.74 as tall; each seal 0.11 of the width deep (66 px), 0.84 of the height, its
+   zigzag 14 px deep at the start with 11 teeth (one every 34 px); the chips 56 px from the bag at its largest */
+const BAG={w:600,ratio:.74,seal:.11,sealH:.84,tooth:14,teeth:11,gap:56};   /* the zigzag scales with the bag, so the outline stays similar */
 const sP=v=>fix(v,1)+NB+'kPa',sT=v=>minus(v)+NB+'°C',sV=v=>fix(v,2)+NB+'L';
 D.sim('soft',function(host){
   const st=stats(),params={};SOFT_ST.forEach(s=>params[s]=Object.assign({},softP[s]));let last={};captions(host,['A drawing of the worked example.']);
   function plan(g,R){const sa=Math.sqrt(SOFT.area),cl=Math.max(chipW(g,sP(WE10.P1)),chipW(g,sT(WE10.T1)),chipW(g,sP(WE10.P2)),chipW(g,sT(WE10.T2))),cr=Math.max(chipW(g,sV(WE10.V1)),chipW(g,sV(SOFT.V2)));
-    let W0=Math.max(340,Math.min(980,(R.W-cl-cr-80-40)/sa)),H0=W0/2;if(H0*sa+76>R.H)H0=Math.max(200,(R.H-76)/sa);W0=Math.round(W0*100)/100;H0=Math.round(H0*100)/100;
-    const wm=W0*sa,hm=H0*sa,W=cl+40+wm+40+cr,x0=R.x0+Math.max(0,(R.W-W)/2),cx=x0+cl+40+wm/2,cy=R.y0+R.H/2;return {cx,cy,wm,hm,cl,cr,W0,H0,lx:cx-wm/2-40,rx:cx+wm/2+40,fits:W<=R.W+.5&&hm+8<=R.H}}
-  function pillow(g,cx,cy,w,h){const x0=cx-w/2,x1=cx+w/2,y0=cy-h/2,y1=cy+h/2,b=Math.max(16,h*.06),c=g.ctx;c.beginPath();c.moveTo(x0+20,y0+10);
-    c.quadraticCurveTo(cx,y0-b,x1-20,y0+10);c.quadraticCurveTo(x1+b,cy,x1-20,y1-10);c.quadraticCurveTo(cx,y1+b,x0+20,y1-10);c.quadraticCurveTo(x0-b,cy,x0+20,y0+10);c.closePath();
-    c.fillStyle=g.c('card2');c.fill();c.lineWidth=4;c.lineJoin='round';c.strokeStyle=g.c('ink');c.stroke()}
+    let W0=Math.max(340,Math.min(BAG.w,(R.W-cl-cr-2*BAG.gap-40)/sa)),H0=W0*BAG.ratio;if(H0*sa+76>R.H){H0=Math.max(200,(R.H-76)/sa);W0=H0/BAG.ratio}W0=Math.round(W0*100)/100;H0=Math.round(H0*100)/100;
+    const G=BAG.gap,wm=W0*sa,hm=H0*sa,W=cl+G+wm+G+cr,x0=R.x0+Math.max(0,(R.W-W)/2),cx=x0+cl+G+wm/2,cy=R.y0+R.H/2;return {cx,cy,wm,hm,cl,cr,W0,H0,lx:cx-wm/2-G,rx:cx+wm/2+G,fits:W<=R.W+.5&&hm+8<=R.H}}
+  /* the bag's outline as points (the body's bulging edges sampled): its seals' outer edges zigzag; and the seals' inner lines */
+  function bagShape(cx,cy,w,h){const sd=w*BAG.seal,hs=h*BAG.sealH,x0=cx-w/2,x1=cx+w/2,xa=x0+sd,xb=x1-sd,tz=BAG.tooth*w/BAG.w,n=BAG.teeth;
+    const q=(P0,C,P2,t)=>[(1-t)*(1-t)*P0[0]+2*(1-t)*t*C[0]+t*t*P2[0],(1-t)*(1-t)*P0[1]+2*(1-t)*t*C[1]+t*t*P2[1]];
+    const top=[xa,cy-hs/2],topR=[xb,cy-hs/2],bot=[xb,cy+hs/2],botL=[xa,cy+hs/2],cT=[cx,cy-h+hs/2],cB=[cx,cy+h-hs/2],P=[];
+    for(let i=0;i<=40;i++)P.push(q(top,cT,topR,i/40));
+    P.push([x1-tz,cy-hs/2]);for(let i=0;i<n;i++){P.push([x1,cy-hs/2+(i+.5)*hs/n]);P.push([x1-tz,cy-hs/2+(i+1)*hs/n])}
+    for(let i=0;i<=40;i++)P.push(q(bot,cB,botL,i/40));
+    P.push([x0+tz,cy+hs/2]);for(let i=0;i<n;i++){P.push([x0,cy+hs/2-(i+.5)*hs/n]);P.push([x0+tz,cy+hs/2-(i+1)*hs/n])}
+    let A=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];A+=a[0]*b[1]-b[0]*a[1]}
+    const crimp=[1,2,3].map(k=>x0+tz+(sd-tz)*k/4).concat([1,2,3].map(k=>x1-tz-(sd-tz)*k/4));
+    return {P,area:Math.abs(A)/2,sd,hs,xa,xb,teeth:n,crimp,y0:cy-h/2,y1:cy+h/2}}
+  function bag(g,cx,cy,w,h){const S=bagShape(cx,cy,w,h),c=g.ctx,ink=g.c('ink');c.beginPath();S.P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();
+    c.fillStyle=g.c('card2');c.fill();c.lineWidth=4;c.lineJoin='round';c.strokeStyle=ink;c.stroke();
+    /* the seals: their inner lines (4 px) and the crimp lines across them (2 px) */
+    [S.xa,S.xb].forEach(x=>g.line(x,cy-S.hs/2,x,cy+S.hs/2,ink,4));S.crimp.forEach(x=>g.line(x,cy-S.hs/2+10,x,cy+S.hs/2-10,ink,2));return S}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),sc=Math.sqrt(p.a),w=L.W0*sc,h=L.H0*sc;
-    pillow(g,L.cx,L.cy,w,h);st.add(Math.min(w,h));
+    const S=bag(g,L.cx,L.cy,w,h);st.add(Math.min(w,h));st.add(S.sd);
     const moved=s==='move',done=moved&&I.k>=1,P=moved?WE10.P2:WE10.P1,T=moved?WE10.T2:WE10.T1,V=done?SOFT.V2:WE10.V1;
     chipF(g,sP(P),L.lx,L.cy-40,g.c('an'),L.cl,{align:'right'});chipF(g,sT(T),L.lx,L.cy+40,g.c('temp'),L.cl,{align:'right'});chipF(g,sV(V),L.rx,L.cy,g.c('ink'),L.cr,{align:'left'});
+    const S0=bagShape(L.cx,L.cy,L.W0,L.H0);
     last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,w:Math.round(w*100)/100,h:Math.round(h*100)/100,areaRatio:Math.round(p.a*1e4)/1e4,
+      W0:L.W0,H0:L.H0,seal:Math.round(S.sd*10)/10,sealH:Math.round(S.hs*10)/10,teeth:S.teeth,tooth:Math.round(BAG.tooth*w/BAG.w*10)/10,crimps:S.crimp.length,drawnArea:Math.round(S.area),drawnAreaRatio:Math.round(S.area/S0.area*1e4)/1e4,
+      bag:[L.cx-w/2,S.y0,L.cx+w/2,S.y1].map(v=>Math.round(v*10)/10),fill:'card2',edge:4,
       P:sP(P),T:sT(T),V:sV(V),k:I.k};SAID=null}
   function parts(R){const g=g0(),L=plan(g,R);return box4(L.lx-L.cl,L.cy-L.hm/2-18,L.rx+L.cr,L.cy+L.hm/2+18)}
   return D.canvasSim(host,{stages:SOFT_ST,params,draw,dur:{start:700,move:1500},
@@ -2127,7 +2165,7 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
 <symbol id="ic-m3" viewBox="0 0 160 120"><circle cx="62" cy="66" r="44" class="k-ink" stroke-width="4" fill="#2b2f33"/><circle cx="62" cy="66" r="22" class="k-ink" stroke-width="3" fill="#8a939b"/><path d="M138 10a24 24 0 1 0 12 40a20 20 0 1 1-12-40Z" class="f-card2 k-ink" stroke-width="3"/></symbol>
 </defs></svg>
 <section class="slide t-cover" id="s01" data-period="1" data-title="Temperature: Charles's and Gay-Lussac's laws" data-sec="Lesson 7.4" data-ref="Reading §7.4">
-  <h2>Temperature: Charles's and Gay-Lussac's laws</h2>
+  <h2>Temperature: Charles's and <span class="gl">Gay-Lussac's</span> laws</h2>
   <div class="body">
     <div class="card dq reg"><p class="tag">Driving question</p><p>Why do tire-pressure warnings come on the morning after a blue norther? And what does the light tell the driver?</p></div>
     <div class="r800">
@@ -2230,7 +2268,7 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
         <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a flask with a balloon, beside a thermometer"><use href="#ic-ch"/></svg><p class="t">Charles's law</p><p class="es">ley de Charles</p><p class="m">The law for a gas's volume and temperature, at one pressure.</p></div>
       </div>
       <div class="words w3" id="s05-wb" data-label="words 4 to 6">
-        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a rigid box with a pressure dial, beside a thermometer"><use href="#ic-gl"/></svg><p class="t">Gay-Lussac's law</p><p class="es">ley de Gay-Lussac</p><p class="m">The law for a gas's pressure and temperature, in one volume.</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a rigid box with a pressure dial, beside a thermometer"><use href="#ic-gl"/></svg><p class="t"><span class="gl">Gay-Lussac's</span> law</p><p class="es">ley de <span class="gl">Gay-Lussac</span></p><p class="m">The law for a gas's pressure and temperature, in one volume.</p></div>
         <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: three boxes: P, V and T"><use href="#ic-comb"/></svg><p class="t">combined gas law</p><p class="es">ley combinada de los gases</p><p class="m">One law for a gas whose pressure, volume and temperature all change.</p></div>
         <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: three data points on a line, the line dashed past them toward the axis"><use href="#ic-ex"/></svg><p class="t">extrapolation</p><p class="es">extrapolación</p><p class="m">Following a graph's line past the measured data, to estimate a value.</p></div>
       </div>
@@ -2429,17 +2467,17 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
           <tr><td><span class="tv" data-b="s11-t1" data-label="timeline row 1">about 1700</span></td><td><span class="tv" data-b="s11-t1">Guillaume Amontons: air's pressure rises about a third, cold water to boiling</span></td></tr>
           <tr><td><span class="tv" data-b="s11-t2" data-label="timeline row 2">about 1787</span></td><td><span class="tv" data-b="s11-t2">Jacques Charles: gases expand the same amount. He did not publish.</span></td></tr>
           <tr><td><span class="tv" data-b="s11-t3" data-label="timeline row 3">1801</span></td><td><span class="tv" data-b="s11-t3">John Dalton finds the same in England</span></td></tr>
-          <tr><td><span class="tv" data-b="s11-t4" data-label="timeline row 4">1802</span></td><td><span class="tv" data-b="s11-t4">Joseph Louis Gay-Lussac publishes careful measurements of gases expanding, crediting Charles</span></td></tr>
+          <tr><td><span class="tv" data-b="s11-t4" data-label="timeline row 4">1802</span></td><td><span class="tv" data-b="s11-t4">Joseph Louis <span class="gl">Gay-Lussac</span> publishes careful measurements of gases expanding, crediting Charles</span></td></tr>
           <tr><td><span class="tv" data-b="s11-t5" data-label="timeline row 5">1848 to 1854</span></td><td><span class="tv" data-b="s11-t5">William Thomson, later Lord Kelvin: an absolute scale</span></td></tr>
         </tbody>
       </table>
     </div>
     <div class="pcover" id="s11-cv" data-label="card">      <div class="card" id="s11-c1" data-label="the correction"><p class="tag">A correction</p><p>His 1802 paper was on volume. Amontons studied pressure a century earlier.</p></div></div>
-    <div class="pcover" id="s11-cv2" data-label="card">      <div class="card" id="s11-c2" data-label="the name"><p class="tag">Gay-Lussac's law</p><p>Here, Gay-Lussac's law means the pressure law, in one volume. It is also called Amontons's law.</p></div></div>
+    <div class="pcover" id="s11-cv2" data-label="card">      <div class="card" id="s11-c2" data-label="the name"><p class="tag"><span class="gl">Gay-Lussac's</span> law</p><p>Here, <span class="gl">Gay-Lussac's</span> law means the pressure law, in one volume. It is also called Amontons's law.</p></div></div>
     <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q" id="s11-q">Charles did not publish. Whose 1802 paper showed gases expand by the same fraction when heated?</p>
-        <ol class="opts col1" id="s11-opts" data-lay="col"><li class="opt" id="s11-a" data-ok="0" data-fb="Amontons studied how air&#x27;s pressure rises with temperature, not its volume."><b>A</b><span>Amontons</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="William Thomson, later Lord Kelvin, called for an absolute scale much later."><b>B</b><span>Lord Kelvin</span></li><li class="opt" id="s11-c" data-ok="1" data-fb="Right. That is why the volume law carries Charles&#x27;s name."><b>C</b><span>Gay-Lussac, crediting Charles's unpublished work</span></li></ol>
+        <ol class="opts col1" id="s11-opts" data-lay="col"><li class="opt" id="s11-a" data-ok="0" data-fb="Amontons studied how air&#x27;s pressure rises with temperature, not its volume."><b>A</b><span>Amontons</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="William Thomson, later Lord Kelvin, called for an absolute scale much later."><b>B</b><span>Lord Kelvin</span></li><li class="opt" id="s11-c" data-ok="1" data-fb="Right. That is why the volume law carries Charles&#x27;s name."><b>C</b><span><span class="gl">Gay-Lussac,</span> crediting Charles's unpublished work</span></li></ol>
         <div class="af"><p class="ans" id="s11-ans" data-label="answer">C. That is why the volume law carries Charles's name.</p><p class="fb" aria-live="polite"></p></div>
       </div></div>
   </div>
@@ -2491,9 +2529,9 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
 </section>
 
 <section class="slide t-concept wide" id="s13" data-period="1" data-title="Gay-Lussac's law" data-sec="The laws" data-ref="Reading §7.4.3">
-  <h2>Gay-Lussac's law</h2>
+  <h2><span class="gl">Gay-Lussac's</span> law</h2>
   <div class="body">
-    <div class="pcover" id="s13-cv" data-label="rule"><div class="card rule reg" id="s13-rule" data-label="rule"><p class="tag">Gay-Lussac's law</p><p class="big">Gay-Lussac's law: for a fixed amount of gas in one volume,</p><p class="big">P₁/T₁ = P₂/T₂</p><p class="big">The pressures must be absolute.</p><p class="big">The temperatures must be in kelvins.</p></div></div>
+    <div class="pcover" id="s13-cv" data-label="rule"><div class="card rule reg" id="s13-rule" data-label="rule"><p class="tag"><span class="gl">Gay-Lussac's</span> law</p><p class="big"><span class="gl">Gay-Lussac's</span> law: for a fixed amount of gas in one volume,</p><p class="big">P₁/T₁ = P₂/T₂</p><p class="big">The pressures must be absolute.</p><p class="big">The temperatures must be in kelvins.</p></div></div>
     <div class="sim" id="s13-sim" data-sim="bath" aria-label="The rigid steel bulb on its pressure sensor in room water at 22 degrees Celsius, 101.3 kilopascals; then it moves into the hot bath at 80 degrees Celsius and the sensor settles at 121.4 kilopascals."></div>
     <div class="ptrow rows b11" id="s13-row" data-label="caption"><div class="stack">
       <p class="caprow" id="s13-p0" data-label="the model's reading">The model read 121.4&nbsp;kPa, within its scatter.</p>
@@ -2531,7 +2569,7 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
           <tr><td><span class="rv" id="s14-r1" data-label="row 1"><span class="ro">Particles</span><span class="rx">Warmer particles hit harder and more often. A free wall moves out; a rigid one feels more pressure.</span></span></td></tr>
           <tr><td><span class="rv" id="s14-r2" data-label="row 2"><span class="ro">Kelvins</span><span class="rx">K = °C&nbsp;+&nbsp;273.15; absolute zero is 0&nbsp;K&nbsp;=&nbsp;−273.15&nbsp;°C</span></span></td></tr>
           <tr><td><span class="rv" id="s14-r3" data-label="row 3"><span class="ro">Charles's law</span><span class="rx">V₁/T₁ = V₂/T₂ at one pressure</span></span></td></tr>
-          <tr><td><span class="rv" id="s14-r4" data-label="row 4"><span class="ro">Gay-Lussac's law</span><span class="rx">P₁/T₁ = P₂/T₂ in one volume; absolute pressures</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r4" data-label="row 4"><span class="ro"><span class="gl">Gay-Lussac's</span> law</span><span class="rx">P₁/T₁ = P₂/T₂ in one volume; absolute pressures</span></span></td></tr>
         </tbody>
       </table>
     </div>
@@ -2552,7 +2590,7 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
   <h2>Warm-up</h2>
   <div class="body">
     <div class="qrow" id="s15-q" data-label="answer in your notebook, 90 s">
-      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>22&nbsp;°C = <span class="gap"></span> K.</li><li>From 300&nbsp;K to 600&nbsp;K, the pressure <span class="gapk"><span class="gap"></span>.</span></li><li>A fixed volume uses <span class="gap"></span> law.</li></ol><p class="bank"><b>Word bank:</b> <span>295.15</span> <span>doubles</span> <span>Gay-Lussac's</span> <span>Charles's</span> <span>halves</span></p></div>
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>22&nbsp;°C = <span class="gap"></span> K.</li><li>From 300&nbsp;K to 600&nbsp;K, the pressure <span class="gapk"><span class="gap"></span>.</span></li><li>A fixed volume uses <span class="gap"></span> law.</li></ol><p class="bank"><b>Word bank:</b> <span>295.15</span> <span>doubles</span> <span><span class="gl">Gay-Lussac's</span></span> <span>Charles's</span> <span>halves</span></p></div>
       <div class="timer"></div>
     </div>
     <table class="tbl fill wu" id="s15-tbl">
@@ -2560,7 +2598,7 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
       <tbody>
         <tr><td>What is 22&nbsp;°C in kelvins?</td><td class="slot"><span data-b="s15-a1" data-label="answer 1">295.15&nbsp;K: add 273.15.</span></td></tr>
         <tr><td>A rigid tank's gas warms from 300&nbsp;K to 600&nbsp;K. What happens to its pressure?</td><td class="slot"><span data-b="s15-a2" data-label="answer 2">It doubles: P is directly proportional to T in kelvins.</span></td></tr>
-        <tr><td>Which law fits a fixed amount of gas in one volume?</td><td class="slot"><span data-b="s15-a3" data-label="answer 3">Gay-Lussac's law: P₁/T₁ = P₂/T₂.</span></td></tr>
+        <tr><td>Which law fits a fixed amount of gas in one volume?</td><td class="slot"><span data-b="s15-a3" data-label="answer 3"><span class="gl">Gay-Lussac's</span> law: P₁/T₁ = P₂/T₂.</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -2589,7 +2627,7 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
         <ol class="opts col1" id="s16-opts" data-lay="col"><li class="opt" id="s16-a" data-ok="0" data-fb="Boyle&#x27;s law alone needs the temperature to stay the same."><b>A</b><span>P₁V₁ = P₂V₂</span></li><li class="opt" id="s16-b" data-ok="0" data-fb="Charles&#x27;s law alone needs the pressure to stay the same."><b>B</b><span>V₁/T₁ = V₂/T₂</span></li><li class="opt" id="s16-c" data-ok="1" data-fb="Right. The combined gas law, for a fixed amount of gas."><b>C</b><span>P₁V₁/T₁ = P₂V₂/T₂, with absolute pressures and kelvins</span></li></ol>
         <div class="af"><p class="ans" id="s16-ans" data-label="answer">C. The combined gas law, for a fixed amount of gas.</p><p class="fb" aria-live="polite"></p></div>
       </div></div>
-    <div class="pcover" id="s16-cv" data-label="rule"><div class="card rule reg xcard" id="s16-rule" data-label="rule"><p class="tag">The combined gas law</p><p class="big xmain">P₁V₁/T₁ = P₂V₂/T₂</p><p class="xrow"><span class="xeq">P₁V₁/<s>T₁</s> = P₂V₂/<s>T₂</s></span><span class="xt">Cross out the T's: Boyle's law.</span></p><p class="xrow"><span class="xeq"><s>P₁</s>V₁/T₁ = <s>P₂</s>V₂/T₂</span><span class="xt">The P's: Charles's law.</span></p><p class="xrow"><span class="xeq">P₁<s>V₁</s>/T₁ = P₂<s>V₂</s>/T₂</span><span class="xt">The V's: Gay-Lussac's law.</span></p></div></div>
+    <div class="pcover" id="s16-cv" data-label="rule"><div class="card rule reg xcard" id="s16-rule" data-label="rule"><p class="tag">The combined gas law</p><p class="big xmain">P₁V₁/T₁ = P₂V₂/T₂</p><p class="xrow"><span class="xeq">P₁V₁/<s>T₁</s> = P₂V₂/<s>T₂</s></span><span class="xt">Cross out the T's: Boyle's law.</span></p><p class="xrow"><span class="xeq"><s>P₁</s>V₁/T₁ = <s>P₂</s>V₂/T₂</span><span class="xt">The P's: Charles's law.</span></p><p class="xrow"><span class="xeq">P₁<s>V₁</s>/T₁ = P₂<s>V₂</s>/T₂</span><span class="xt">The V's: <span class="gl">Gay-Lussac's</span> law.</span></p></div></div>
     <div class="pcover" id="s16-cv2" data-label="watch"><div class="card steps4 reg" id="s16-w" data-label="watch"><p class="tag">Watch</p><ol class="wsteps"><li id="s16-w1" data-label="the law"><span class="nw">V₂ =</span> <span class="nw">V₁&nbsp;×&nbsp;(P₁/P₂)&nbsp;×&nbsp;(T₂/T₁)</span></li><li id="s16-w2" data-label="the working"><span class="nw">V₂ =</span> <span class="nw">4.00&nbsp;L&nbsp;×&nbsp;(100.0/80.0)&nbsp;×&nbsp;(270.15/300.15)</span></li><li id="s16-w3" data-label="the two ratios">Lower pressure:&nbsp;×&nbsp;1.25, larger. Colder:&nbsp;×&nbsp;0.90, smaller.</li><li id="s16-w4" data-label="the answer"><span class="nw">V₂ =</span> <span class="nw">4.50&nbsp;L</span>: a little larger.</li></ol></div></div>
   </div>
   <aside class="notes">The reading's §7.4.3: "Often all three quantities change at once. For a fixed amount of gas, the combined gas law joins the three laws: P₁V₁/T₁ = P₂V₂/T₂. Cross out any quantity that stays the same. Cross out the T's, and Boyle's law is left. Cross out the P's for Charles's law. Cross out the V's for Gay-Lussac's law." "Solve it as a starting value times two ratios. Check each ratio's direction alone." "A ratio upside down is the commonest error." (checkpoint 3, slide 22, returns to it). The bag is a drawing of the reading's we10; its chips print the reading's numbers. The check is u74-s7, asked as the prediction, under a title that does not name the law (plan call 6). Ask we12 aloud: Boyle's half volume doubles the pressure, and the warm hand adds almost 6%. The bank's u74-r10 (the chip bag) waits for slide 18.</aside>
@@ -2664,7 +2702,7 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
         <li id="s18-w1" data-label="we do: question">A tire at 35&nbsp;psi and 70&nbsp;°F: how cold must it get to read 26.25&nbsp;psi?</li>
         <li id="s18-w2" data-label="ask first">Ask first: a lower pressure needs a colder tire.</li>
         <li id="s18-w3"><span class="nw">T₂ =</span> <span class="nw">294.26&nbsp;K&nbsp;×&nbsp;40.95&nbsp;psi&nbsp;÷&nbsp;49.7&nbsp;psi =</span> <span class="nw">242.45&nbsp;K</span></li>
-        <li id="s18-w4" data-label="we do: answer">That is −23&nbsp;°F, as cold as Texas's record low.</li></ol></div>
+        <li id="s18-w4" data-label="we do: answer">−23&nbsp;°F: as cold as Texas's record low.</li></ol></div>
       <div class="ydw" id="s18-yd" data-label="you do">
         <div class="qrow" id="s18-yq"><div class="card" data-zoom="none"><p>Show each step with its units.</p></div><div class="timer"></div></div>
         <table class="tbl compact yd ydstack" id="s18-ydt" data-label="you do table"><tbody>
@@ -2686,7 +2724,7 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
     {show:["s18-w", "s18-w1"],hide:"s18-i",t:0.25,note:"We do (the reading's we15): a tire at 35 psi and 70 °F: how cold must it get to read 26.25 psi? Students say each step before the press."},
     {show:"s18-w2",t:0.25,note:"Ask first: a lower pressure needs a colder tire. So T₂ is below 294.26 K."},
     {show:"s18-w3",t:0.25,note:"Absolute pressures: 26.25 + 14.7 = 40.95 psi and 35 + 14.7 = 49.7 psi. T₂ = 294.26 K × 40.95 psi ÷ 49.7 psi = 242.45 K."},
-    {show:"s18-w4",hide:"s18-w2",t:0.25,note:"That is −23 °F ((242.45 − 273.15) × 9/5 + 32 = −23.3 °F), as cold as Texas's record low: Tulia in 1899 and Seminole in 1933. The cold alone does not light the warning for a full tire."},
+    {show:"s18-w4",t:0.25,note:"That is −23 °F ((242.45 − 273.15) × 9/5 + 32 = −23.3 °F), as cold as Texas's record low: Tulia in 1899 and Seminole in 1933. The cold alone does not light the warning for a full tire."},
     {show:["s18-yd", "s18-yq", "s18-ydt", "s18-f1", "s18-f2", "s18-f3"],hide:["s18-lc", "s18-steps", "s18-i", "s18-w"],cls:{"s18": "yd"},timer:240,label:"you do, 4 min",t:4.0,note:"You do: three tasks in the notebook, one per row, each with its frame. Four minutes of silent work. Circulate: kelvins first, absolute pressures, then the direction."},
     {show:"s18-a1",hide:"s18-f1",t:0.25,note:"295.15 K × 360.0 ÷ 300.0 = 354.18 K = 81.0 °C. A volume 20% larger needs a kelvin temperature 20% higher, not a Celsius one."},
     {show:"s18-a2",hide:"s18-f2",t:0.25,note:"1.50 L × (101.1/78.94) × (283.15/298.15) = 1.82 L: still more than the film's 1.65 L, so the bag stays taut. The bank's wrong answers: 2.02 L (a ratio upside down) and 1.92 L (one temperature only)."},
@@ -2822,14 +2860,14 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
             <div class="card phase" id="s23-fr" data-label="the starters"><p class="tag">Write: claim, evidence, reasoning</p><ol class="frames">
               <li>When the norther cools a tire, its particles <span class="gapk"><span class="gap"></span>.</span></li>
               <li>The tire's volume hardly changes, so its pressure <span class="gapk"><span class="gap"></span>.</span></li>
-              <li>Gay-Lussac's law with kelvins and absolute pressure shows <span class="gapk"><span class="gap"></span>.</span></li>
+              <li><span class="gl">Gay-Lussac's</span> law with kelvins and absolute pressure shows <span class="gapk"><span class="gap"></span>.</span></li>
               <li>A warning light at dawn means <span class="gapk"><span class="gap"></span>.</span></li>
             </ol>
-            <p class="bank" id="s23-bank"><b>Word bank:</b> <span>kelvins</span> <span>absolute pressure</span> <span>Gay-Lussac's law</span> <span>average kinetic energy</span></p>
+            <p class="bank" id="s23-bank"><b>Word bank:</b> <span>kelvins</span> <span>absolute pressure</span> <span><span class="gl">Gay-Lussac's</span> law</span> <span>average kinetic energy</span></p>
             <p class="bank bank2" id="s23-bank2"><span>collisions</span> <span>placard</span> <span>26.25&nbsp;psi</span> <span>already low</span></p></div>
-            <div class="card" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">slower particles, softer and fewer hits</span></span><span class="chip"><span class="line">a near-rigid tire: Gay-Lussac's law</span></span><span class="chip"><span class="line">30.8&nbsp;psi stays above 26.25&nbsp;psi</span></span><span class="chip"><span class="line">a warning means already low</span></span></p></div>
+            <div class="card" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">slower particles, softer and fewer hits</span></span><span class="chip"><span class="line">a near-rigid tire: <span class="gl">Gay-Lussac's</span> law</span></span><span class="chip"><span class="line">30.8&nbsp;psi stays above 26.25&nbsp;psi</span></span><span class="chip"><span class="line">a warning means already low</span></span></p></div>
             <div class="card reg" id="s23-s1" data-label="sample: the particles"><p class="tag">Sample: the particles</p><p>When the norther cools a tire, its particles slow down. They hit the walls less hard and less often.</p></div>
-            <div class="card reg" id="s23-s2" data-label="sample: the law"><p class="tag">Sample: the law</p><p>The tire's volume hardly changes, so its pressure falls with the kelvin temperature. Gay-Lussac's law shows a full 35&nbsp;psi tire still reads 30.8&nbsp;psi at 30&nbsp;°F.</p></div>
+            <div class="card reg" id="s23-s2" data-label="sample: the law"><p class="tag">Sample: the law</p><p>The tire's volume hardly changes, so its pressure falls with the kelvin temperature. <span class="gl">Gay-Lussac's</span> law shows a full 35&nbsp;psi tire still reads 30.8&nbsp;psi at 30&nbsp;°F.</p></div>
             <div class="card reg" id="s23-s3" data-label="sample: the light"><p class="tag">Sample: the light</p><p>That is above 26.25&nbsp;psi. With the light set there, a warning means the tire was already low.</p></div>
           </div>
           <div class="timer"></div>
@@ -2876,7 +2914,7 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
   <div class="body">
     <div class="mrow m3">
       <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: four water baths, each warmer than the last"><use href="#ic-m1"/></svg><b>Four baths</b><span>4 tasks</span></div>
-      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a balloon and a rigid tank with a pressure dial"><use href="#ic-m2"/></svg><b>Charles and Gay-Lussac</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a balloon and a rigid tank with a pressure dial"><use href="#ic-m2"/></svg><b>Charles and <span class="gl">Gay-Lussac</span></b><span>4 cases</span></div>
       <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a car tire under a crescent moon"><use href="#ic-m3"/></svg><b>A night in a norther</b><span>4 tasks</span></div>
     </div>
     <div class="card"><p class="big">Next: Lesson 7.5 adds the amount of gas, in the ideal gas law.</p></div>

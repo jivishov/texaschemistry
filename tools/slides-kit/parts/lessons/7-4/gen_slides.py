@@ -65,8 +65,12 @@ def nb_html(h):
             part = re.sub(r'data-fb="([^"]*)"', lambda m: 'data-fb="' + nb_text(m.group(1)) + '"', part)
             out.append(part)
         else:
-            out.append(part if skip else sup_text(nb_text(part)))
+            out.append(part if skip else gl(sup_text(nb_text(part))))
     return ''.join(out)
+# the name Gay-Lussac never breaks at its hyphen (brief 01a fix 1): the whole word that holds it ("Gay-Lussac's") in a neutral no-wrap
+# span (span.gl in css.css), the plain hyphen kept, so every text audit reads the same words; on screen text only (not in attributes,
+# notes, scripts or the SVG sprite)
+def gl(t): return re.sub(r"[^\s<>]*Gay-Lussac[^\s<>]*", lambda m: '<span class="gl">' + m.group(0) + '</span>', t)
 # a write-frame blank keeps its punctuation (6.1)
 def gapkeep(h):
     return re.sub(r'<span class="gap"></span>([.,;:?!)])', r'<span class="gapk"><span class="gap"></span>\1</span>', h)
@@ -79,7 +83,7 @@ def slide(sid, cls, title, sec, ref, body, notes, fr):
     body = gapkeep(nb_html(body))
     NOTES_ALL.setdefault(sid, []).append(notes)
     return f'''<section class="slide {cls}" id="{sid}" data-period="{per}" data-title="{title}" data-sec="{sec}" data-ref="{ref}">
-  <h2>{title}</h2>
+  <h2>{gl(title)}</h2>
   <div class="body">
 {body}
   </div>
@@ -658,7 +662,7 @@ S.append(slide('s18','t-example w58','Gas laws in the norther: I do, we do, you 
         <li id="s18-w1" data-label="we do: question">A tire at 35 psi and 70 °F: how cold must it get to read 26.25 psi?</li>
         <li id="s18-w2" data-label="ask first">Ask first: a lower pressure needs a colder tire.</li>
         <li id="s18-w3">{eqline('T₂ = 294.26 K × 40.95 psi ÷ 49.7 psi = 242.45 K')}</li>
-        <li id="s18-w4" data-label="we do: answer">That is −23 °F, as cold as Texas's record low.</li></ol></div>
+        <li id="s18-w4" data-label="we do: answer">−23 °F: as cold as Texas's record low.</li></ol></div>
       <div class="ydw" id="s18-yd" data-label="you do">
         <div class="qrow" id="s18-yq"><div class="card" data-zoom="none"><p>Show each step with its units.</p></div><div class="timer"></div></div>
         <table class="tbl compact yd ydstack" id="s18-ydt" data-label="you do table"><tbody>
@@ -680,7 +684,7 @@ S.append(slide('s18','t-example w58','Gas laws in the norther: I do, we do, you 
   dict(hide='s18-i',show=['s18-w','s18-w1'],note='We do (the reading\'s we15): a tire at 35 psi and 70 °F: how cold must it get to read 26.25 psi? Students say each step before the press.'),
   dict(show='s18-w2',note='Ask first: a lower pressure needs a colder tire. So T₂ is below 294.26 K.'),
   dict(show='s18-w3',note='Absolute pressures: 26.25 + 14.7 = 40.95 psi and 35 + 14.7 = 49.7 psi. T₂ = 294.26 K × 40.95 psi ÷ 49.7 psi = 242.45 K.'),
-  dict(hide='s18-w2',show='s18-w4',note='That is −23 °F ((242.45 − 273.15) × 9/5 + 32 = −23.3 °F), as cold as Texas\'s record low: Tulia in 1899 and Seminole in 1933. The cold alone does not light the warning for a full tire.'),
+  dict(show='s18-w4',note='That is −23 °F ((242.45 − 273.15) × 9/5 + 32 = −23.3 °F), as cold as Texas\'s record low: Tulia in 1899 and Seminole in 1933. The cold alone does not light the warning for a full tire.'),
   dict(hide=['s18-lc','s18-steps','s18-i','s18-w'],show=['s18-yd','s18-yq','s18-ydt','s18-f1','s18-f2','s18-f3'],cls={'s18':'yd'},timer=240,label='you do, 4 min',note='You do: three tasks in the notebook, one per row, each with its frame. Four minutes of silent work. Circulate: kelvins first, absolute pressures, then the direction.'),
   dict(show='s18-a1',hide='s18-f1',note='295.15 K × 360.0 ÷ 300.0 = 354.18 K = 81.0 °C. A volume 20% larger needs a kelvin temperature 20% higher, not a Celsius one.'),
   dict(show='s18-a2',hide='s18-f2',note='1.50 L × (101.1/78.94) × (283.15/298.15) = 1.82 L: still more than the film\'s 1.65 L, so the bag stays taut. The bank\'s wrong answers: 2.02 L (a ratio upside down) and 1.92 L (one temperature only).'),

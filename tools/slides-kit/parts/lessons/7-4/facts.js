@@ -120,14 +120,18 @@ for(const st of ORDER.norther)add('norther',st,m=>{const c=m.cur||{};return [`no
 const HX={'f200/still':6,f200:6,f300:9,f400:12,'r300/still':9,r300:9,r400:9,'sum/still':12,sum:12};
 const HT={'f200/still':200,f200:200,f300:300,f400:400,'r300/still':300,r300:300,r400:400,'sum/still':400,sum:400};
 const heatSents=m=>['A model, slowed about '+SLOW.text+' times, in a cylinder 12'+NB+'nm long.','Particles drawn 2.5 times their real size, and closer than in air.','Colors are a code.'];
-const HEAT_TEXT=/^(free piston|pinned|the air outside pushes in|nitrogen|walls: [234]00\u00a0K|10 molecules|volume: (50|75|100)% of full)$/;
+const HEAT_TEXT=/^(free piston|pinned|the air outside pushes in|free piston, pushed in by the air outside|nitrogen|walls: [234]00\u00a0K|10 molecules|volume: (50|75|100)% of full)$/;
 for(const st of ORDER.heat)add('heat',st,m=>{const c=m.cur||{},g=st[0]==='f'?'free':st[0]==='r'?'rigid':'sum',x=HX[st],sents=heatSents(m);
   const texts=c.texts||[],bad=texts.filter(t=>!HEAT_TEXT.test(t));
-  return [`heat ${st}: ${m.counts.N2} N₂ at ${m.factor}× (discs ${m.discPx} px, radii ${(c.radii||[]).join(', ')} px), the gas space ${m.boxNm.join(' × ')} nm = ${m.boxPx.join(' × ')} px of ${m.fullNm} nm (${m.pxPerNm} px/nm), area ${(m.area*100).toFixed(1)}%, ${m.T} K, ${m.pinned?'pinned':'free'}, volume ${m.volume}%; slowed ${m.slowText} (screen rms ${m.screenRms} px/s, at 400 K ${m.screenRmsMax} px/s); ${m.live?'live':'at rest'}; no trail; texts ${texts.length}, none a pressure or a count of hits`,
+  return [`heat ${st}: ${m.counts.N2} N₂ at ${m.factor}× (discs ${m.discPx} px, radii ${(c.radii||[]).join(', ')} px), the gas space ${m.boxNm.join(' × ')} nm = ${m.boxPx.join(' × ')} px of ${m.fullNm} nm (${m.pxPerNm} px/nm), area ${(m.area*100).toFixed(1)}%, ${m.T} K, ${m.pinned?'pinned':'free'}, volume ${m.volume}%${g==='sum'&&c.labels?`; one label "${SUM_LABEL}" at x ${c.labels[0][0]} to ${c.labels[0][2]} (room's right edge ${c.R[0]+16}), ${c.sumGap} px from the legend`:''}; slowed ${m.slowText} (screen rms ${m.screenRms} px/s, at 400 K ${m.screenRmsMax} px/s); ${m.live?'live':'at rest'}; no trail; texts ${texts.length}, none a pressure or a count of hits`,
     liveOK('heat',st,m)&&m.counts.N2===N_MOL&&m.factor===FACTOR&&m.pxPerNm===PX_NM&&m.boxNm[0]===x&&m.boxNm[1]===HNM&&m.fullNm===WNM&&Math.abs(m.insidePx-409.2)<.05&&m.fullPx===792&&
     m.discPx>=60&&near(m.area,area(x),.001)&&m.T===HT[st]&&m.pinned===(g==='rigid')&&m.volume===Math.round(x/WNM*100)&&m.slowdown===SLOW.s&&m.slowText===SLOW.text&&m.screenRmsMax<=320&&
     Math.abs(m.screenRmsMax-SLOW.screen)<.11&&m.caption===sents.join(' ')&&eq(m.captionSentences,sents)&&m.trail===false&&c.trail===false&&(c.radii||[]).length===1&&!bad.length&&
-    m.arrow===(g!=='rigid')&&m.pins===(g==='rigid')&&(g==='sum'||eq(m.chips,['walls: '+HT[st]+NB+'K','10 molecules','volume: '+Math.round(x/WNM*100)+'% of full'])),{bad,m}]});
+    m.arrow===(g!=='rigid')&&m.pins===(g==='rigid')&&(g==='sum'||eq(m.chips,['walls: '+HT[st]+NB+'K','10 molecules','volume: '+Math.round(x/WNM*100)+'% of full']))&&
+    /* slide 14 (brief 01a fix 2): one label, "free piston, pushed in by the air outside", ending at the room's right edge, 24 px or more from the legend */
+    (g!=='sum'||eq(m.labels,[SUM_LABEL,'nitrogen'])&&(!c.texts||c.texts.includes(SUM_LABEL)&&!c.texts.includes('free piston')&&!c.texts.includes('the air outside pushes in')&&
+      c.sumGap>=24&&c.labels&&Math.abs(c.labels[0][2]-(c.R[0]+16))<=1)),{bad,m}]});
+const SUM_LABEL='free piston, pushed in by the air outside';
 /* bath: the readings from DATA, the dashes, the balloon's drawn area proportional to V - 250 mL, the hot label */
 const bathI={v0:0,v22:1,v50:2,v80:3,p0:0,p22:1,p50:2,p80:3};
 for(const st of ORDER.bath)add('bath',st,m=>{const i=bathI[st],vol=st[0]==='v',c=m.cur||{},want=vol?DATA.V[i].v:DATA.P[i].v,txt=vol?'V = '+roundDp(want,1)+NB+'mL':roundDp(want,1)+NB+'kPa';
@@ -147,9 +151,10 @@ for(const st of ORDER.plot)add('plot',st,m=>{const c=m.cur||{},texts=c.texts||[]
     (G==='three'?m.caption==="The reading's three samples."&&m.badge===null:m.caption==='The readings of the bath model.'&&m.badge==='Simulation only.')&&
     (G!=='V'||eq(m.points,DATA.V.map(d=>[d.t,d.v])))&&(G!=='P'||eq(m.points,DATA.P.map(d=>[K(d.t),d.v]))),m]});
 /* soft: 4.50 L from combined(); the area ratio 1.125 */
-for(const st of ORDER.soft)add('soft',st,m=>{const c=m.cur||{};return [`soft ${st}: V₂ ${m.V2.toFixed(4)} L printed "${m.V2text}" (${roundDp(we.we10,2)} recomputed), ratios ${m.ratios.map(r=>r.name+' '+r.r.toFixed(4)+' ('+r.dir+')').join(' and ')}, the bag's drawn area ×${m.areaRatio.toFixed(4)}; chips ${m.chips.join(', ')}`,
+for(const st of ORDER.soft)add('soft',st,m=>{const c=m.cur||{};return [`soft ${st}: V₂ ${m.V2.toFixed(4)} L printed "${m.V2text}" (${roundDp(we.we10,2)} recomputed), ratios ${m.ratios.map(r=>r.name+' '+r.r.toFixed(4)+' ('+r.dir+')').join(' and ')}, the bag's drawn area ×${m.areaRatio.toFixed(4)}; chips ${m.chips.join(', ')}${c.W0?`; the bag (brief 01a fix 4) ${c.w} × ${c.h} px (${c.W0} × ${c.H0} px at 4.00 L), --${c.fill} with a ${c.edge} px edge, crimped seals ${c.seal} px deep at both ends (${c.teeth} teeth, ${c.crimps} crimp lines), outline area ×${c.drawnAreaRatio}`:''}`,
   !m.live&&near(m.V2,we.we10,1e-9)&&m.V2text==='4.50'+NB+'L'&&near(m.ratios[0].r,1.25,1e-12)&&roundDp(m.ratios[1].r,3)==='0.900'&&m.ratios[0].dir==='larger'&&m.ratios[1].dir==='smaller'&&Math.abs(m.areaRatio-(st==='move'?1.125:1))<1e-9&&
-  Math.abs((c.areaRatio||0)-(st==='move'?1.125:1))<1e-3&&m.caption==='A drawing of the worked example.'&&eq(m.chips,st==='start'?['100.0'+NB+'kPa','27'+NB+'°C','4.00'+NB+'L']:['80.0'+NB+'kPa',MINUS+'3'+NB+'°C','4.50'+NB+'L']),m]});
+  Math.abs((c.areaRatio||0)-(st==='move'?1.125:1))<1e-3&&m.caption==='A drawing of the worked example.'&&
+  (!m.cur||c.W0>=560&&c.W0<=640&&c.fill==='card2'&&c.edge===4&&c.seal>=60&&Math.abs((c.drawnAreaRatio||0)-(st==='move'?1.125:1))<2e-3)&&eq(m.chips,st==='start'?['100.0'+NB+'kPa','27'+NB+'°C','4.00'+NB+'L']:['80.0'+NB+'kPa',MINUS+'3'+NB+'°C','4.50'+NB+'L']),m]});
 /* tire: the rings at tireAt(), the finals, the lamp, the warning label, the clock labels */
 const TFILL={pm35:35,night35:35,low29:29,thr30:+roundDp(THRESH,1)};
 for(const st of ORDER.tire)add('tire',st,m=>{const c=m.cur||{},texts=c.texts||[],tr=m.traces[m.traces.length-1],full=TIRE_RINGS(35);
