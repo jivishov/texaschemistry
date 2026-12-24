@@ -1,11 +1,11 @@
-turn: done
-step: merged into main (merge commit 60d599c, 2026-12-24; deck 5cce4e8e802a15ef79aaeb615c79b0d4, blueprint cdeef20a09b450bef586e13902ead22a)
-waiting_for: nothing; the final message went to the managing session. Handoff for the 7.2 workshop: tools/slides-kit/docs/handoff-7-1.md. Open items: FINAL.md "Left for later"
-resume: nothing to resume
+turn: orchestrator
+step: 00 (setup, lesson sheet, plan and its fidelity review)
+waiting_for: workshop/plan/7-2.md revision 2, then brief 01
+resume: read this file, ASSIGNMENT.md, log.md, lessons/7-2.md, plan/7-2.md, the newest brief, report and review; continue at the step named above
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-23, step 00 setup:** workshop unit 7, lesson 7.1 (in-session, lean; base `main` 1b1b50e; branch `claude/workshop-unit7-7-1`, ASSIGNMENT judgment call 1). The managing session `session_01QHCxikrnbo4yQrit3GAVzQ` runs this workshop for the teacher: message it at every gate (branch, commit, deck md5, sheet paths, judgment calls, open items); its replies are the teacher's word; never merge or push to main until it says so. Parallel workshops for 1.1, 2.1 and 3.1 run on their own branches: keep changes outside `unit7/`, `tools/slides-kit/parts/lessons/7-1/` and `workshop/` small and additive (ASSIGNMENT "parallel workshops"). ASSIGNMENT.md written; the 6.6 workshop's briefs, reports, reviews and plan removed (history at 1b1b50e); the thirteen registered decks rebuild byte-identical with `build.py --out`; the unit6 xcheck form reads the Unit 7 blueprint in a dry run (Unit 7 reuses it, call 5). The rejected deck `unit7/slides-7-1.html` (md5 3e2a6b4a338170bb75c054a549a7ca7d, 947,657 bytes) is never opened; the build step moves it to `unit7/old-slides/`. `lessons/7-1.md` and `plan/7-1.md` revision 1 written (26 slides, 11 checks, ten animations, 16 judgment calls). The fidelity review ran in two passes (the orchestrator's nine items and an independent read-only reviewer's 29) and gave `plan/7-1.md` revision 2 (22 calls, the "Revision 2" list of 21 items; 45 stages); the lesson sheet is synced. Pushed at a30e31f. Brief `briefs/01-deck-7-1.md` issued: kit check, `l71` dry run, bench (engine `pbox` and ten animations, sheets under `artifacts/01/bench/`), the rejected deck moved unread with a new `unit7/old-slides/README.md`, the deck, the light-theme suite. Step 01 done (report 01; deck ba5748d3, 26 slides, 179 frames; suite light 16 of 17, xcheck failing only on the 15 old-7.1 blueprint lines). Review 01: accepted with fix round 01a (F1 to F4, `briefs/01a-fix-7-1.md`). The deck and sheets went to the managing session (gate 1). Fix round 01a accepted (review 01a; deck 591199d5: marks 6 px and visible, slide 17's counter a 1 s mean, slide 3's bank, slide 22's cue). Next: step 02 (blueprint `l71`, dark theme, zoom matrix, README, handoff) on the teacher's word.
+**Current, 2026-12-24, step 00 setup:** workshop unit 7, lesson 7.2 Gas pressure (in-session, lean; base `main` b977c9c; branch `claude/workshop-unit7-7-2`, ASSIGNMENT judgment call 1). The managing session `session_01QHCxikrnbo4yQrit3GAVzQ` runs this workshop for the teacher: message it at every gate (branch, commit, deck md5, sheet paths, judgment calls, open items); its replies are the teacher's word; never merge or push to main until it says so. Parallel workshops for Units 1, 2 and 3 run on their own branches: keep changes outside `unit7/`, `tools/slides-kit/parts/lessons/7-2/` and `workshop/` small and additive (ASSIGNMENT "parallel workshops"). The fourteen registered decks rebuild byte-identical with `build.py --out`; the unit6 xcheck form reads section `l72` in a dry run. The rejected deck `unit7/slides-7-2.html` (md5 e35591176a6048757a6ce7e57ff6f59d, 963,220 bytes) is never opened; the build step moves it to `unit7/old-slides/`.
 
 ### Reference md5s (must stay)
 
@@ -22,6 +22,6 @@ resume: nothing to resume
 | 6.2 | d6bab391e43f70dd5f4ff86cb0fa5896 |
 | 6.3 | 5a2509cce625d89cd171bbe7ccbf23be |
 | 6.4 | 6304c51deec914c3d57f4e020f518264 |
-| 6.5 | c447f0ac53818b335719ec7ec65df645 (round 04) |
-| 6.6 | 0b10674de0ee21a70fd5026821398223 (round 04) |
-| 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 (merged 60d599c) |
+| 6.5 | c447f0ac53818b335719ec7ec65df645 |
+| 6.6 | 0b10674de0ee21a70fd5026821398223 |
+| 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 |
