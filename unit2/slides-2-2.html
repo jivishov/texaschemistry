@@ -1180,7 +1180,9 @@ D.util={clamp,lerp,f2,hash,rgba};
    mg2+, o2-), which run on the play controller below from their own start stage (from any other stage a play stage is a 700 ms tween);
    under reduced motion every stage is its end state. A stage that moves opens at rest on
    its own frame and plays on the next press (6.2's brief 02c): the stage before it is its start, at rest. Every play is deterministic;
-   a press during a play lets it finish, rests 0.3 s, then goes on. No live stage.
+   a press during a play lets it finish, rests 0.3 s, then goes on. No live stage. Every play lasts PLAY_MS (1 s), so it is at rest when
+   the walk audit captures the frame, 1.1 s after the press: the walk shots and the contact sheets show each played stage at rest (the
+   teacher's remark R1 at step 02; chem.js check 16 asserts it at every stage change the deck shows).
    Unit 2 color code (plan section 3, 2.1's plus the neutron): positive charge --cat with "+" (every proton disc, the cation end of the
    dial); negative charge and electrons --an with "−" (every electron disc, the cloud's soft gradient, the anion end of the dial); no
    charge, the neutron, --neu (plain discs, the lesson token; never drawn before chadwick's knock); mass --warm; counts --e bold; probes
@@ -1379,6 +1381,8 @@ const NOSCALE='Not to scale. A real nucleus is far too small to see here.';
 /* ---------- the play controller: a press during a play lets it finish, rests 0.3 s at its end, then goes on; Back and reduced
    motion are the runtime's (the stage set at once) ---------- */
 const REST=300,RMQ=matchMedia('(prefers-reduced-motion: reduce)');
+/* the length of every play: 1 s, so a play has ended (and painted its end) before the walk's capture 1.1 s after the press (R1, step 02) */
+const PLAY_MS=1000;
 function playCtl(api,PLAY,DUR){
   const set0=api.set.bind(api),get0=api.get.bind(api),act0=api.active.bind(api);let run=null,pend=null;
   const now=()=>performance.now(),cancel=()=>{if(pend){clearTimeout(pend.t);pend=null}run=null};
@@ -1683,9 +1687,9 @@ D.sim('atomScale',(host)=>mkSim(host,{stages:AS_ST,dur:DUR(AS_ST,{scale:900},700
 
 /* ====================================================================================================================================
    3. chadwick (slide 6): the reading's figure "Chadwick's 1932 experiment, simplified". helium: 2 protons and a dashed outline where
-   more mass must be, "?"; setup: the alpha source, the beryllium, the gap, the paraffin wax, the detector; fire (2.4 s): alpha particles
-   to the beryllium, the unknown radiation across the gap, protons from the wax to the detector, which flashes; fields (1.8 s): the
-   charged plates and the magnet beside the gap, the line drawn again, straight ("not bent"); knock (2.4 s): the label becomes the
+   more mass must be, "?"; setup: the alpha source, the beryllium, the gap, the paraffin wax, the detector; fire (1 s): alpha particles
+   to the beryllium, the unknown radiation across the gap, protons from the wax to the detector, which flashes; fields (1 s): the
+   charged plates and the magnet beside the gap, the line drawn again, straight ("not bent"); knock (1 s): the label becomes the
    reading's "neutral radiation, not bent by fields", and a zoom panel on the wax shows one radiation particle (--neu, shown now)
    striking one proton at rest: the proton leaves at the incoming speed and the incoming particle stops (equal masses). No stage before
    knock says "neutral", "no charge" or "neutron" or draws a --neu disc. The badge on every stage but helium */
@@ -1706,7 +1710,7 @@ function magnet(g,x,y){const c=g.ctx;c.save();c.strokeStyle=g.c('muted');c.lineW
 /* the apparatus row in its room: positions of the blocks, the gap and the paths */
 function rig(R){const cy=R.y0+R.H/2+10,X0=R.x0,sx=R.W/1436,at=v=>X0+v*sx,src={x:at(17),y:cy-80,w:190*sx,h:160},be={x:at(300),y:cy-110,w:80,h:220},wax={x:at(1040),y:cy-110,w:80,h:220},det={x:at(1220),y:cy-80,w:200*sx,h:160};
   return {cy,src,be,wax,det,g0:be.x+be.w,g1:wax.x,pl0:be.x+be.w+90,pl1:be.x+be.w+90+300*sx,mx:at(850),lr:(be.x+be.w+at(808))/2}}
-D.sim('chadwick',(host)=>mkSim(host,{stages:CH_ST,play:CH_PLAY,dur:DUR(CH_ST,{fire:2400,fields:1800,knock:2400}),
+D.sim('chadwick',(host)=>mkSim(host,{stages:CH_ST,play:CH_PLAY,dur:DUR(CH_ST,{fire:PLAY_MS,fields:PLAY_MS,knock:PLAY_MS}),
   params:{helium:{f:0,fl:0,k:0},setup:{f:0,fl:0,k:0},fire:{f:1,fl:0,k:0},fields:{f:1,fl:1,k:0},knock:{f:1,fl:1,k:1}},
   scene:s=>s==='helium'?'he':s==='knock'?'knock':'rig',
   draw(g,p,I,X){const {R,st}=X,s=I.stage,ink=g.c('ink'),acc=g.c('accent'),k=X.k,ph=(a,b)=>X.play?easeIO(clamp((k-a)/(b-a),0,1)):1,texts=[];let facts={};
@@ -1768,7 +1772,7 @@ D.sim('chadwick',(host)=>mkSim(host,{stages:CH_ST,play:CH_PLAY,dur:DUR(CH_ST,{fi
       const zc=g.ctx;zc.save();zc.setLineDash([6,6]);zc.lineWidth=2;zc.strokeStyle=g.c('muted');zc.beginPath();zc.moveTo(wax.x,wax.y+wax.h);zc.lineTo(px0,py0);zc.moveTo(wax.x+wax.w,wax.y+wax.h);zc.lineTo(px1,py0);zc.stroke();zc.restore();
       g.rrect(px0,py0,px1-px0,py1-py0,18,g.c('card'),g.c('line'),3);st.add(py1-py0);
       /* the collision: the incoming particle moves at v until it touches the proton, which then moves at the same v; the incoming stops */
-      const zy=(py0+py1)/2,xa=px0+60,xp=(px0+px1)/2,xc=xp-2*AR,dIn=xc-xa,xe=xp+dIn,T=2400,tIn=.3*T,v=dIn/tIn*1000,V=after(MREL.radiation,MREL.proton,v);
+      const zy=(py0+py1)/2,xa=px0+60,xp=(px0+px1)/2,xc=xp-2*AR,dIn=xc-xa,xe=xp+dIn,T=PLAY_MS,tIn=.3*T,v=dIn/tIn*1000,V=after(MREL.radiation,MREL.proton,v);
       const tA=X.play?clamp((k-.3)/.3,0,1):1,tB=X.play?clamp((k-.6)/.3,0,1):1;
       const xn=xa+dIn*tA,xq=xp+(V.struck/1000*tIn)*tB;
       neutron(g,xn,zy,AR);proton(g,xq,zy,AR);st.add(2*AR);
@@ -1785,8 +1789,8 @@ D.sim('chadwick',(host)=>mkSim(host,{stages:CH_ST,play:CH_PLAY,dur:DUR(CH_ST,{fi
 /* ====================================================================================================================================
    4. buildAtom (slides 8, 9): the reading's "Build an atom" as a scripted readout panel. The atom (the drawn atom of atomScale) and
    beside it the readouts, each a label line then a chip: "Element" (a word chip), "Protons", "Neutrons", "Electrons" (--e); "Mass number A"
-   from addn on and on the worked examples, "Atomic number Z" on fluorine and aluminum. c12: carbon 6, 6, 6. addp (from c12, 1.6 s): one
-   proton slides into the nucleus, then one electron into the cloud; the readouts become nitrogen 7, 6, 7. addn (from c12, 1.6 s): one
+   from addn on and on the worked examples, "Atomic number Z" on fluorine and aluminum. c12: carbon 6, 6, 6. addp (from c12, 1 s): one
+   proton slides into the nucleus, then one electron into the cloud; the readouts become nitrogen 7, 6, 7. addn (from c12, 1 s): one
    neutron slides in; carbon 6, 7, 6, A 13 and the name "carbon-13". f19q, al27q: Z and A given, the nucleus a "?" disc, no electrons,
    the other readouts "?". fe56q: the protons and A given, the element, the neutrons and the electrons "?". The answers: fluorine 9, 10, 9;
    aluminum 13, 14, 13 (48 px nucleons, call 12); iron 26, 30, 26 as a count disc, the name "iron-56". The caption on every stage */
@@ -1808,7 +1812,7 @@ function entryOf(cx,cy,T,E,R,nuc){let best=null;const C=[],xs=cx-Math.min(286,cx
     /* the gap is between centres; an electron's path also keeps clear of the nucleus (its outer edge) */
     if(nuc)gp=Math.min(gp,segGap(sg,[[nuc[0],nuc[1]]])+ER+EDGE-nuc[2]+ER+EDGE);
     if(!best||gp>best.gap)best={S,gap:r1(gp)}});return best}
-D.sim('buildAtom',(host)=>mkSim(host,{stages:BA_ST,play:BA_PLAY,dur:DUR(BA_ST,{addp:1600,addn:1600}),
+D.sim('buildAtom',(host)=>mkSim(host,{stages:BA_ST,play:BA_PLAY,dur:DUR(BA_ST,{addp:PLAY_MS,addn:PLAY_MS}),
   params:Object.fromEntries(BA_ST.map(s=>[s,{}])),
   scene:s=>famOf(s)==='c'?'c':s,
   draw(g,p,I,X){const {R,st}=X,s=I.stage,ink=g.c('ink'),rs=readSet(s),fam=famOf(s),k=X.k;
@@ -1878,7 +1882,7 @@ D.sim('isoSymbol',(host)=>mkSim(host,{stages:IS_ST,dur:DUR(IS_ST,{},700),
    "cation" at its ends from cl-q on (not on na, na+ and proton, before slide 12's rule card names them); "charge +1" between them; the
    needle --ink). The two tally rows, a label line then 48 px discs (call 12), the unmatched ones ringed 4 px --ink; the line
    "1 unmatched proton: charge +1" or "every proton is matched: no charge"; the chips: the element (a word chip), the symbol with its
-   charge, the kind (na+: "ion", before the rule card). Plays (1.6 s): na+ (from na) one electron leaves the row and fades out, then the
+   charge, the kind (na+: "ion", before the rule card). Plays (1 s): na+ (from na) one electron leaves the row and fades out, then the
    needle turns; proton (from na) a proton joins the top row; mg2+ (from mg) two electrons leave; o2- (from o) two join. The asked
    stages (cl-q, al-q): the needle hidden, "charge ?", no rings, no kind, "Compare the two rows."; proton: "magnesium", the line
    "12 protons: a different element, not a sodium ion", no symbol chip */
@@ -1913,7 +1917,7 @@ function tally(g,x0,y,n,per,pitch,col,m,ringA,extra){const P=[];
   const lines=Math.max(1,Math.ceil(n/per));return {discs:P,y1:rowsH(lines)+y,x1:x0+Math.min(n,per)*pitch}}
 /* a row's height: its label, the gap, its lines of discs (58 px apart, so a ring keeps clear of the line above) */
 const TG=8,LS=58,RG=12,rowsH=lines=>36+TG+(lines-1)*LS+2*TR;
-D.sim('ionMeter',(host)=>mkSim(host,{stages:IM_ST,play:IM_PLAY,dur:DUR(IM_ST,{'na+':1600,proton:1600,'mg2+':1600,'o2-':1600}),
+D.sim('ionMeter',(host)=>mkSim(host,{stages:IM_ST,play:IM_PLAY,dur:DUR(IM_ST,{'na+':PLAY_MS,proton:PLAY_MS,'mg2+':PLAY_MS,'o2-':PLAY_MS}),
   params:Object.fromEntries(IM_ST.map(s=>[s,{}])),
   scene:s=>s,
   draw(g,p,I,X){const {R,st}=X,s=I.stage,V=ionView(s),k=X.k,pl1=X.play&&IM_PLAY[s]===I.from,F=pl1?ionView(I.from):null;
@@ -2542,14 +2546,14 @@ D.sim('ionMeter',(host)=>mkSim(host,{stages:IM_ST,play:IM_PLAY,dur:DUR(IM_ST,{'n
             <p class="bank"><b>Word bank:</b> <span>protons</span> <span>neutrons</span> <span>isotopes</span> <span>loses or gains electrons</span> <span>its protons change</span></p></div>
             <div class="card" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">claim</span></span><span class="chip"><span class="line">evidence</span></span><span class="chip"><span class="line">reasoning</span></span><span class="chip"><span class="line">a science word</span></span></p></div>
             <div class="card reg" id="s20-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>An atom's element is determined by its protons. Two atoms of the same element can differ in neutrons, which makes them isotopes.</p></div>
-            <div class="card reg" id="s20-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>An atom becomes an ion when it loses or gains electrons. But never when its protons change. For example, iodine-131 and iodine-127 both have 53 protons.</p></div>
+            <div class="card reg" id="s20-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>An atom becomes an ion when it loses or gains electrons. Its protons never change. For example, iodine-131 and iodine-127 both have 53 protons.</p></div>
           </div>
           <div class="timer"></div>
         </div>
       </div>
     </div>
   </div>
-  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Each reason is the anticipation guide's own feedback, cut. Then the CER exit ticket on the driving question, which stays on screen throughout, also while the sample shows. The four frames are the reading's own starters, blanks in place of its ellipses (plan call 16). The bank is the deck's, from the glossary (the reading gives none). The sample shows in two frames to stay inside 35 words; its third starter is split at the comma, keeping the starter's words. The criteria: a claim that answers the question (protons name the element); evidence that atoms of one element differ in neutrons (isotopes); reasoning that ions change electrons, never protons; an example with numbers; at least one science word. The sample's iodine line ties back to the hook. Collect the exit tickets.</aside>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Each reason is the anticipation guide's own feedback, cut. Then the CER exit ticket on the driving question, which stays on screen throughout, also while the sample shows. The four frames are the reading's own starters, blanks in place of its ellipses (plan call 16). The bank is the deck's, from the glossary (the reading gives none). The sample shows in two frames to stay inside 35 words; its third starter is split at the comma into two sentences: "An atom becomes an ion when it loses or gains electrons. Its protons never change." The criteria: a claim that answers the question (protons name the element); evidence that atoms of one element differ in neutrons (isotopes); reasoning that ions change electrons, never protons; an example with numbers; at least one science word. The sample's iodine line ties back to the hook. Collect the exit tickets.</aside>
   <script>Deck.frames('s20',[
     {show:["s20-A", "s20-p1"],t:0.5,note:"Question 1 from slide 4: add a neutron to an atom; does it become a different element? Answer B, no, it stays the same element: only protons set the element; an extra neutron makes an isotope (slides 8 and 10). Hands up if you predicted this. Compare with the counts from slide 4."},
     {show:"s20-p2",hide:"s20-p1",t:0.25,note:"Question 2: do all atoms of one element have the same mass? Answer A, no, some are heavier: isotopes of one element have different numbers of neutrons (slide 10). Hands up."},

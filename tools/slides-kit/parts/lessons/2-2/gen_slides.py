@@ -604,14 +604,14 @@ S.append(slide('s20','t-routine t-exit','Predictions and exit ticket','Exit tick
             {bank(['protons','neutrons','isotopes','loses or gains electrons','its protons change'])}</div>
             <div class="card" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips">{''.join(f'<span class="chip"><span class="line">{c}</span></span>' for c in SELF)}</p></div>
             <div class="card reg" id="s20-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>An atom's element is determined by its protons. Two atoms of the same element can differ in neutrons, which makes them isotopes.</p></div>
-            <div class="card reg" id="s20-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>An atom becomes an ion when it loses or gains electrons. But never when its protons change. For example, iodine-131 and iodine-127 both have 53 protons.</p></div>
+            <div class="card reg" id="s20-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>An atom becomes an ion when it loses or gains electrons. Its protons never change. For example, iodine-131 and iodine-127 both have 53 protons.</p></div>
           </div>
           <div class="timer"></div>
         </div>
       </div>
     </div>''',
  'Predictions from slide 4 come back first; students check their letters. Each reason is the anticipation guide\'s own feedback, cut. Then the CER exit ticket on the driving question, which stays on screen throughout, also while the sample shows. '
- 'The four frames are the reading\'s own starters, blanks in place of its ellipses (plan call 16). The bank is the deck\'s, from the glossary (the reading gives none). The sample shows in two frames to stay inside 35 words; its third starter is split at the comma, keeping the starter\'s words. '
+ 'The four frames are the reading\'s own starters, blanks in place of its ellipses (plan call 16). The bank is the deck\'s, from the glossary (the reading gives none). The sample shows in two frames to stay inside 35 words; its third starter is split at the comma into two sentences: "An atom becomes an ion when it loses or gains electrons. Its protons never change." '
  'The criteria: a claim that answers the question (protons name the element); evidence that atoms of one element differ in neutrons (isotopes); reasoning that ions change electrons, never protons; an example with numbers; at least one science word. The sample\'s iodine line ties back to the hook. Collect the exit tickets.',
  [dict(show=['s20-A','s20-p1'],note='Question 1 from slide 4: add a neutron to an atom; does it become a different element? Answer B, no, it stays the same element: only protons set the element; an extra neutron makes an isotope (slides 8 and 10). Hands up if you predicted this. Compare with the counts from slide 4.'),
   dict(hide='s20-p1',show='s20-p2',note='Question 2: do all atoms of one element have the same mass? Answer A, no, some are heavier: isotopes of one element have different numbers of neutrons (slide 10). Hands up.'),
