@@ -29,6 +29,9 @@
 // 14. The minus sign (the orchestrator's P3 decision 8): every formula line, charge and difference uses "−" (U+2212), never a hyphen,
 //    in the DOM text, the feedback lines and every canvas text of every frame; a hyphen only joins a name ("carbon-12", "Warm-up").
 // 15. Slide 10's drawn options (P3 decision 9): the symbol 90 px or more, A and Z 48 px or more, one row.
+// 16. R1 (step 02): every frame the walk captures is at rest: each stage change on a shown host, reached by PageDown with motion on, at
+//    1100 ms after the press (walk.js's capture) runs or waits no play and draws what it draws at 3 s; the plays the deck shows are listed;
+//    slide 12 f7 (proton) shows its own texts at that moment.
 // Run by suite.py (DECK and OUT from the environment; the theme from the first argument, as the shared audits take it).
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path');
 const F=require('./facts');const {eq,BADGE,NOSCALE,C12CAP,RUTH_CAP,r1}=F;
@@ -350,6 +353,38 @@ const ATOMS=['atomScale:c12','atomScale:scale','atomScale:mass','atomScale:sum',
       const st=await o.page.evaluate(()=>Deck.state());RST.push({at:e.sid+' f'+e.f+' '+e.id+' '+e.stage,reached:st.s===e.s&&st.f===e.f,rest:snaps[0]===snaps[1]&&snaps[1]===snaps[2]&&snaps[0].length>2})}
     errors.push(...o.errors);await o.page.close()}
   ok(`every animation that enters a frame opens at rest (${RST.length} entries, reached by PageDown with motion on; its drawing equal at 150 ms, 1100 ms and 3 s): ${RST.map(r=>r.at.replace(/ s\d\d-sim/,'')).join(', ')}`,RST.length>=15&&RST.every(r=>r.reached&&r.rest),RST.filter(r=>!(r.reached&&r.rest)));
+
+  /* 16. R1 (step 02): every frame the walk captures is at rest. walk.js captures each frame 1100 ms after its press. Every stage change
+     on a shown host (each play the deck shows among them) is reached by PageDown with motion on, as the walk reaches it, and sampled
+     1100 ms after the press (no later than the walk's shot): no play runs or waits (playing()), and the host's drawing (the painter's
+     label and shape boxes, and the canvas's pixels) is the one it shows 3 s after the press. The entries are check 12's (at rest at 150 ms,
+     1100 ms and 3 s); a frame that keeps its stage changes nothing. Slide 12's proton stage (the teacher's remark) is read at its capture. */
+  const PSTART={'chadwick:fire':'setup','chadwick:fields':'fire','chadwick:knock':'fields','buildAtom:addp':'c12','buildAtom:addn':'c12',
+    'ionMeter:na+':'na','ionMeter:proton':'na','ionMeter:mg2+':'mg','ionMeter:o2-':'o'};
+  const CHG=[];FR.forEach((x,i)=>{const prev=FR[i-1];if(!prev||prev.sid!==x.sid)return;x.hosts.filter(h=>h.shown).forEach(h=>{const was=prev.hosts.find(p=>p.id===h.id);
+    if(was&&was.shown&&was.stage!==h.stage)CHG.push({s:x.s,f:x.f,sid:x.sid,id:h.id,sim:h.sim,from:was.stage,to:h.stage})})});
+  const snapW=id=>{const h=document.getElementById(id),m=Deck.sims[id],B=h.__boxes||{labels:[],shapes:[]},r=v=>Math.round(v*2)/2,me=m.meta();
+    const u=h.querySelector('canvas').toDataURL();let px=0;for(let i=0;i<u.length;i++)px=(px*31+u.charCodeAt(i))>>>0;
+    return {t:performance.now(),p:m.playing?m.playing():{run:null,pending:null},px,texts:me.texts||[],shown:me.shown||null,needle:me.needle||null,
+      boxes:JSON.stringify(B.labels.map(l=>[l.text,r(l.x0),r(l.y0)]).concat(B.shapes.map(q=>[q.kind,r(q.x0),r(q.y0),r(q.x1),r(q.y1)])))}};
+  const WC=[];{const o=await L.open({browser,init:instrument,theme});await o.page.keyboard.press('F5');await L.wait(o.page,500);
+    for(const c of CHG){await o.page.evaluate(([s,f])=>Deck.go(s,f-1),[c.s,c.f]);await L.wait(o.page,1600);
+      const t0=await o.page.evaluate(()=>performance.now());await o.page.keyboard.press('PageDown');
+      await L.wait(o.page,150);const p150=await o.page.evaluate(id=>Deck.sims[id].playing(),c.id);
+      const t1=await o.page.evaluate(()=>performance.now());await L.wait(o.page,Math.max(0,1100-(t1-t0)));
+      const A=await o.page.evaluate('('+snapW.toString()+')('+JSON.stringify(c.id)+')');
+      await L.wait(o.page,Math.max(0,3000-(A.t-t0)));const B=await o.page.evaluate('('+snapW.toString()+')('+JSON.stringify(c.id)+')');
+      const st=await o.page.evaluate(()=>Deck.state());
+      WC.push(Object.assign({},c,{at:Math.round(A.t-t0),reached:st.s===c.s&&st.f===c.f,play:p150.run===c.to,idle:!A.p.run&&!A.p.pending,
+        same:A.boxes===B.boxes&&A.px===B.px&&A.boxes.length>2,texts:A.texts,shown:A.shown,needle:A.needle}))}
+    errors.push(...o.errors);await o.page.close()}
+  const wcBad=WC.filter(w=>!(w.reached&&w.idle&&w.same&&w.at>=1100&&w.at<=1200));
+  const wcPlays=WC.filter(w=>w.play).map(w=>w.sim+':'+w.to).sort(),wcWant=Object.keys(PSTART).filter(k=>k!=='buildAtom:addn').sort();
+  ok(`R1: every frame the walk captures is at rest: ${WC.length} stage changes on shown hosts reached by PageDown with motion on, each at 1100 ms after the press (walk.js's shot comes after its 1100 ms wait and four page reads; sampled at ${Math.min(...WC.map(w=>w.at))} to ${Math.max(...WC.map(w=>w.at))} ms): no play running or waiting, the drawing equal to the drawing at 3 s; the ${wcPlays.length} plays the deck shows among them (${WC.filter(w=>w.play).map(w=>w.sid+' f'+w.f+' '+w.from+' → '+w.to).join(', ')}), each from its own start stage; buildAtom addn is set while its host is hidden (slide 8 f6) and enters at rest (check 12)`,
+    !wcBad.length&&eq(wcPlays,wcWant)&&WC.filter(w=>w.play).every(w=>PSTART[w.sim+':'+w.to]===w.from),wcBad.length?wcBad.map(w=>({at:w.sid+' f'+w.f+' '+w.from+' → '+w.to,ms:w.at,reached:w.reached,idle:w.idle,same:w.same})):{plays:wcPlays,want:wcWant});
+  const rw=WC.find(w=>w.sid==='s12'&&w.to==='proton'),r1t=rw?rw.texts:[],R1T=['12 protons (+) in the nucleus','11 electrons (−) in the cloud','12 protons: a different element, not a sodium ion','charge +1','magnesium'];
+  ok(`R1: slide 12 f7 (proton, from na) at the walk's capture (${rw?rw.at:'?'} ms): "${R1T.join('", "')}" drawn, the needle at +1 (60°), the chip "magnesium" alone (no symbol chip: "Mg" alone would read as a neutral atom); none of "sodium", "Na", "neutral atom", "every proton is matched: no charge", "charge 0" drawn`,
+    !!rw&&rw.f===7&&R1T.every(t=>r1t.includes(t))&&!r1t.some(t=>['sodium','Na','neutral atom','every proton is matched: no charge','charge 0','Mg','Mg⁺'].includes(t))&&rw.needle&&rw.needle.value===1&&rw.needle.deg===60&&eq(rw.shown.chips,['magnesium']),rw?{f:rw.f,texts:r1t,needle:rw.needle,chips:rw.shown&&rw.shown.chips}:'not found');
 
   /* 13. one caption row at a time in every band (the rows share one place in the band's stack) */
   const RW=FR.filter(x=>x.rows.length).map(x=>x.sid+' f'+x.f+' '+x.rows.map(r=>r.join('+')).join(' '));

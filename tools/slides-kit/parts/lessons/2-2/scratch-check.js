@@ -26,9 +26,11 @@ function events(){const P=CanvasRenderingContext2D.prototype,ft=P.fillText,fl=P.
   P.fill=function(){rec(this,'fill',this.fillStyle);return fl.apply(this,arguments)};
   P.stroke=function(){rec(this,'stroke',this.strokeStyle);return sk.apply(this,arguments)}}
 const INIT='('+instrument.toString()+')();('+events.toString()+')();';
-/* the plays: their own start stage and their length (plan section 4) */
-const PLAY={'chadwick:fire':['setup',2400],'chadwick:fields':['fire',1800],'chadwick:knock':['fields',2400],'buildAtom:addp':['c12',1600],'buildAtom:addn':['c12',1600],
-  'ionMeter:na+':['na',1600],'ionMeter:proton':['na',1600],'ionMeter:mg2+':['mg',1600],'ionMeter:o2-':['o',1600]};
+/* the plays: their own start stage and their length (plan section 4; since step 02's R1 every play lasts 1 s, PLAY_MS in sims.html, so it
+   is at rest at the walk's capture 1.1 s after the press) */
+const PM=1000;
+const PLAY={'chadwick:fire':['setup',PM],'chadwick:fields':['fire',PM],'chadwick:knock':['fields',PM],'buildAtom:addp':['c12',PM],'buildAtom:addn':['c12',PM],
+  'ionMeter:na+':['na',PM],'ionMeter:proton':['na',PM],'ionMeter:mg2+':['mg',PM],'ionMeter:o2-':['o',PM]};
 /* plan call 12: 48 px for the chadwick alpha and proton discs, aluminum-27's nucleons and the ion meter's tally discs */
 const FLOOR48=k=>/^chadwick:(fire|fields|knock)$|^buildAtom:al27$|^ionMeter:/.test(k);
 const BADGED=['chadwick:setup','chadwick:fire','chadwick:fields','chadwick:knock'];
@@ -205,16 +207,16 @@ const ATOMS=['atomScale:c12','atomScale:scale','atomScale:mass','atomScale:sum',
     const next=(S.find(s=>s.ch&&s.t>end+20)||{}).t,rest=next!=null?next-end:null;if(rest==null||rest<250||rest>450)bad.push('rest '+rest+' ms');
     if(isPl&&!S.some(s=>s.t>end+250&&s.run===fin))bad.push(fin+' did not play');
     if(r.final!==fin||r.end!==r.ref)bad.push('the end is not '+fin+' at rest');return {bad,end,rest,next}};
-  const PR=[['chadwick','setup','fire',[[1000,'fields']],'fields'],['buildAtom','c12','addp',[[800,'addn']],'addn'],['ionMeter','mg','mg2+',[[700,'o']],'o'],['ionMeter','na','na+',[[500,'cl-q']],'cl-q']];
+  const PR=[['chadwick','setup','fire',[[500,'fields']],'fields'],['buildAtom','c12','addp',[[500,'addn']],'addn'],['ionMeter','mg','mg2+',[[450,'o']],'o'],['ionMeter','na','na+',[[300,'cl-q']],'cl-q']];
   const presses=[];
   for(const [sim,prev,st,acts,fin] of PR){const d=PLAY[sim+':'+st][1],r=await runMotion(sim,st,prev,acts,d+((PLAY[sim+':'+fin]||[0,700])[1])+1500),sp=spans(r.S),c=pressCheck(r,sim,st,fin,acts[0][0],d);
     presses.push({sim,from:prev,to:st,press:acts,end:c.end,rest:c.rest,spans:sp});
     ok(`${sim} ${prev} → ${st}, a press at ${acts[0][0]} ms (to ${fin}${PLAY[sim+':'+fin]?', itself a play':''}): the play goes on to its end (${c.end} ms, its length ${d}), the canvas rests ${c.rest} ms, then ${fin}; motion spans ${sp.map(x=>x.join('–')).join(', ')}`,!c.bad.length,c.bad)}
-  { const r=await runMotion('chadwick','fire','setup',[[600,'fields'],[900,'knock']],2400+300+2400+1500),sp=spans(r.S),c=pressCheck(r,'chadwick','fire','knock',900,2400);
-    ok(`chadwick setup → fire, a double press (fields at 600 ms, knock at 900 ms): the play ends (${c.end} ms), rests ${c.rest} ms, then goes on to knock, the latest press, from its own start stage (spans ${sp.map(x=>x.join('–')).join(', ')})`,!c.bad.length,c.bad);presses.push({double:sp,end:c.end,rest:c.rest}) }
-  { const r=await runMotion('buildAtom','addp','c12',[[700,'c12',true]],2000),sp=spans(r.S),bad=[];
-    if(r.final!=='c12'||r.end!==r.ref)bad.push('ends at '+r.final);if(sp.some(x=>x[1]>800))bad.push('motion after Back: '+JSON.stringify(sp));
-    ok(`buildAtom c12 → addp, Back at 700 ms (c12 set at once): the scene is c12 at once and stays (motion ends at ${sp.length?sp[sp.length-1][1]:0} ms)`,!bad.length,bad);presses.push({back:sp}) }
+  { const r=await runMotion('chadwick','fire','setup',[[300,'fields'],[600,'knock']],PM+300+PM+1500),sp=spans(r.S),c=pressCheck(r,'chadwick','fire','knock',600,PM);
+    ok(`chadwick setup → fire, a double press (fields at 300 ms, knock at 600 ms): the play ends (${c.end} ms), rests ${c.rest} ms, then goes on to knock, the latest press, from its own start stage (spans ${sp.map(x=>x.join('–')).join(', ')})`,!c.bad.length,c.bad);presses.push({double:sp,end:c.end,rest:c.rest}) }
+  { const r=await runMotion('buildAtom','addp','c12',[[500,'c12',true]],2000),sp=spans(r.S),bad=[];
+    if(r.final!=='c12'||r.end!==r.ref)bad.push('ends at '+r.final);if(sp.some(x=>x[1]>600))bad.push('motion after Back: '+JSON.stringify(sp));
+    ok(`buildAtom c12 → addp, Back at 500 ms (c12 set at once): the scene is c12 at once and stays (motion ends at ${sp.length?sp[sp.length-1][1]:0} ms)`,!bad.length,bad);presses.push({back:sp}) }
   await mo.page.context().close();errors.push(...mo.errors);
   /* reduced motion: a play is one jump to its end */
   const RM=[];
