@@ -682,11 +682,11 @@ T = [(a, b, c) for (a, b), c in zip(ICAN, ['slides 6 and 7','slides 8 and 9','sl
 def rt(a, b): return '\n'.join(f'        <li id="s25-t{k+1}"><span><b class="mono lbl">{x}</b> {y}</span><span class="rev small">Review: {z}</span></li>' for k, (x, y, z) in list(enumerate(T))[a:b])
 S.append(slide('s25','t-routine','Rate your learning','Reflect','All objectives',f'''    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
     <div class="stack">
-      <div id="s25-ra" data-label="targets, period 1"><p class="tag">I can (period 1)</p>
+      <div id="s25-ra" data-label="targets, period 1">
       <ol class="rate">
 {rt(0, 3)}
       </ol></div>
-      <div id="s25-rb" data-label="targets, period 2"><p class="tag">I can (period 2)</p>
+      <div id="s25-rb" data-label="targets, period 2">
       <ol class="rate">
 {rt(3, 5)}
       </ol></div>
