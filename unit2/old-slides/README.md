@@ -2,5 +2,5 @@
 These are the Unit 2 slide decks from before the clicker-first rebuild, kept for reference only.
 They are not linked from the site.
 Do not read or reuse them when building new decks.
-The active rebuilt deck lives in `unit2/` (`unit2/slides-2-1.html`).
-The decks `unit2/slides-2-2.html` to `unit2/slides-2-5.html` are still the earlier versions; each moves here when it is rebuilt.
+The active rebuilt decks live in `unit2/` (`unit2/slides-2-1.html`, `unit2/slides-2-2.html`).
+The decks `unit2/slides-2-3.html` to `unit2/slides-2-5.html` are still the earlier versions; each moves here when it is rebuilt.

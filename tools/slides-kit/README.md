@@ -6,6 +6,7 @@ from the parts in `parts/` by `build.py`, and audited by `suite.py`. Never hand-
 how the decks run, the animation list and the known limitations; `docs/handoff-1-1.md` has the same for 1.1, `docs/handoff-5-1.md` for 5.1, `docs/handoff-5-2.md` for 5.2, `docs/handoff-5-3.md` for 5.3, `docs/handoff-5-4.md` for 5.4, `docs/handoff-5-5.md` for 5.5, `docs/handoff-6-1.md` for 6.1, `docs/handoff-6-2.md` for 6.2, `docs/handoff-6-3.md` for 6.3, `docs/handoff-6-4.md` for 6.4, `docs/handoff-6-5.md` for 6.5 and `docs/handoff-6-6.md` for 6.6. `docs/handoff-7-1.md` has the same for 7.1, with the Unit 7 particle engine `pbox`. `docs/handoff-7-2.md` has the same for 7.2, with what decks 7.3 to 7.6 can reuse. `docs/handoff-7-3.md` has the same for 7.3, with the piston on 7.1's `pbox`.
 `docs/handoff-7-4.md` has the same for 7.4 (temperature: Charles's and Gay-Lussac's laws), with its copy of `pbox`, the heat box's free and pinned piston, and the bath, plot and tire models.
 The Unit 2 deck `unit2/slides-2-1.html` (Lesson 2.1, the first Unit 2 deck) is built and audited the same way; `docs/handoff-2-1.md` is its handoff.
+The Unit 2 deck `unit2/slides-2-2.html` (Lesson 2.2, the second Unit 2 deck) is built and audited the same way; `docs/handoff-2-2.md` is its handoff.
 The Unit 3 deck `unit3/slides-3-1.html` (Lesson 3.1, the first Unit 3 deck) is built and audited the same way; `docs/handoff-3-1.md` is its handoff.
 
 No path in the kit is absolute. `build.py` and `suite.py` find the repo root two folders above themselves (`../..`); the audits get
@@ -52,6 +53,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `docs/handoff-7-3.md` | the 7.3 handoff (deck facts, timers, animations and stages, the piston on 7.1's `pbox` engine and the lesson modules, the Unit 7 color code with the badge, sizes and the slowdown, the bench, limitations, blueprint form) |
 | `docs/handoff-7-4.md` | the 7.4 handoff (deck facts, timers, animations and stages, the copied `pbox` engine and the heat box's free and pinned piston, the bath, plot and tire models, sizes and slowdowns, the bench and its clock, limitations, blueprint form) |
 | `docs/handoff-2-1.md` | the 2.1 handoff (deck facts, timers and the clicker map, the nine animations and their stages, the drawn-atom conventions, the Unit 2 color code with its legend and contrast, the Unit 2 cross-check form, the layout conventions, limitations, what 2.2 to 2.5 reuse) |
+| `docs/handoff-2-2.md` | the 2.2 handoff (deck facts, timers and the clicker map, the six animations and their 35 stages, the plays and the rest-capture rule, the Unit 2 color code with `--neu` and its contrast, the drawn-atom conventions added by 2.2, the Unit 2 form for the shared section `l25`, limitations, what 2.3 to 2.5 reuse) |
 | `docs/handoff-3-1.md` | the 3.1 handoff (deck facts, timers, the eight animations and their stages, the table geometry and the wide layout, the Unit 3 color code with its legend and contrast, the data from the reading (`facts.js`), the bench, limitations, blueprint form) |
 
 ## Build
@@ -75,6 +77,7 @@ python3 build.py 7 2                                   # 7.2 -> unit7/slides-7-2
 python3 build.py 7 3                                   # 7.3 -> unit7/slides-7-3.html
 python3 build.py 7 4                                   # 7.4 -> unit7/slides-7-4.html
 python3 build.py 2 1                                   # 2.1 -> unit2/slides-2-1.html
+python3 build.py 2 2                                   # 2.2 -> unit2/slides-2-2.html
 python3 build.py 3 1                                   # 3.1 -> unit3/slides-3-1.html
 python3 build.py --all                                 # every registered deck
 python3 build.py 4 2 --out /path/outside/deck42.html   # the same deck, written elsewhere
@@ -116,6 +119,7 @@ Lesson 7.2 (built, `unit7/slides-7-2.html`): `01-head-72`, `02-runtime`, `02b-sh
 Lesson 7.3 (built, `unit7/slides-7-3.html`): `01-head-73`, `02-runtime`, `02b-shared`, `sims-73`, `slides-73`, and the CSS marker `css-73` (it has a `css.css`).
 Lesson 7.4 (built, `unit7/slides-7-4.html`): `01-head-74`, `02-runtime`, `02b-shared`, `sims-74`, `slides-74`, and the CSS marker `css-74` (it has a `css.css`).
 Lesson 2.1 (built, `unit2/slides-2-1.html`): `01-head-21`, `02-runtime`, `02b-shared`, `sims-21`, `slides-21`, and the CSS marker `css-21` (it has a `css.css`).
+Lesson 2.2 (built, `unit2/slides-2-2.html`): `01-head-22`, `02-runtime`, `02b-shared`, `sims-22`, `slides-22`, and the CSS marker `css-22` (it has a `css.css`).
 Lesson 3.1 (built, `unit3/slides-3-1.html`): `01-head-31`, `02-runtime`, `02b-shared`, `sims-31`, `slides-31`, and the CSS marker `css-31` (it has a `css.css`).
 
 ## Test
@@ -257,6 +261,10 @@ The registry's `blueprint.form` names how `unit<U>/blueprint.html` prints a deck
   reading's item bank (`window.ITEMS` in `unit<U>/reading-<U>-<L>.html`) maps each section to one objective, and the shared checks below
   run on the translated footers. The check count and the period split are asserted against the registry and the deck, as for Unit 5
   (`docs/handoff-2-1.md`, "The Unit 2 cross-check form").
+  In a section that holds several lessons (`l25`, Lessons 2.2 to 2.5) the form reads the lesson's own block (its `<h3>` "Lesson 2.2 · …"
+  to the next `<h3>`) and the block's line "Deck: N slides", with P from the lesson map; a fractional lesson-map period (2.2's "1.5") asks
+  for ⌈P⌉ period markers, the second a half period; a chapter reading cell ("§2.2") stands for the sections the item bank maps to the
+  row's objectives (`docs/handoff-2-2.md`, "The Unit 2 form for the shared section").
 - All forms: the rate slide's review lines, every "slide N" mention (`mentions`) and the footer cues "slide N: title" of the walk.
 
 A dry run reads a Unit 5 or Unit 6 blueprint without a deck and prints the numbers it parsed (exit 1 if something is not found):
@@ -357,6 +365,9 @@ One entry per deck in `decks`:
    Lesson 3.1's bench is built and checked the same way (`scratch31.html`, `parts/lessons/3-1/gen_scratch.py` and
    `parts/lessons/3-1/scratch-check.js`): 40 scratch slides, every stage of the eight animations (39 stages) in each room the deck
    gives it (`massGraph` `ark` in two rooms), 353 assertions; its `extras` also runs by hand.
+   Lesson 2.2's bench is built and checked the same way (`scratch22.html`, `parts/lessons/2-2/gen_scratch.py` and
+   `parts/lessons/2-2/scratch-check.js`): 36 scratch slides, every stage of the six animations (35 stages), 780 assertions; its `extras`
+   also runs by hand.
 4. The deck: `python3 build.py <U> <L>` writes `unit<U>/slides-<U>-<L>.html` (for 5.1, `python3 build.py 5 1` writes
    `unit5/slides-5-1.html`, and for 5.3 `python3 build.py 5 3` writes `unit5/slides-5-3.html`; move an older deck at that path to
    `unit<U>/old-slides/` first, as the rejected 5.1 and 5.3 decks were); `python3 suite.py <U> <L>` audits it, and the
