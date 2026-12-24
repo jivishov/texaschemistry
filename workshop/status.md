@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 02 done (review 02 accepted; deck md5 9acd0f50167c1a662c060628022ab23a; R1 fixed; blueprint l74 numbers; xcheck 103/103; both-theme matrix suite 23/23)
-waiting_for: nothing; orchestrator runs the merge prep and the merge (released by the managing session, no further gate)
+step: merge prep (step 02 done, review 02 accepted; deck md5 9acd0f50167c1a662c060628022ab23a; 7.4 Slides links on; artifacts removed, history at cde78288; FINAL.md)
+waiting_for: nothing; next: merge main into the branch, rebuild all decks, merge --no-ff into main
 
 ## Handoff to a new orchestrator session
 

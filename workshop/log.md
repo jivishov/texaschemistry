@@ -301,3 +301,4 @@
 2026-12-24 orchestrator 01a: six fixes accepted (reviews/01a-fix-7-4.md); deck md5 f4644ee117742ce2031645b9e7e3d01c; light suite 16 of 17 PASS (xcheck only on the old 7.4 numbers); gate message to the managing session.
 2026-12-24 managing session (teacher's word): deck 7.4 ACCEPTED at the gate (8a28a0c); remark R1 (slide 18 frame 5 badge 26.2 psi vs the working's 26.25 psi) folded into step 02; step 02 released; merge without a further gate. Orchestrator: brief 02-final-7-4.md; implementer resumed.
 2026-12-24 step 02 done: report 02-final-7-4.md; review 02 ACCEPTED (R1 26.25 psi badge; blueprint eight edits; dark theme; both-theme matrix suite 23/23, xcheck 103/103; slide 22 zoom fix; README; handoff-7-4.md). Deck md5 9acd0f50167c1a662c060628022ab23a.
+2026-12-24 merge prep: 7.4 Slides links switched on (unit7/index.html tile, unit7/lesson-7-4.html top bar; both open slides-7-4.html, 25 slides); workshop/artifacts removed (history at cde78288); FINAL.md written.
