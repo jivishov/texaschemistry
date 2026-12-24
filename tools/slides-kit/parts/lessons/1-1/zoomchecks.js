@@ -2,26 +2,27 @@
 // its options; every prompt on a routine slide is a unit). rec: one row per zoomed state {s, f, i, n, kind, label, id, mode, fill, …};
 // has(s,f,pred) and cnt(s,f,pred) look rows up. Frame numbers are those of gen_slides.py (slides from 1, frames from 0). One animation
 // host per animation slide (s<NN>-sim). The frames of an animation slide with its host hidden are covers (the driving question on slide 3,
-// the first prediction of slides 9 and 15, slide 15's answer with its table): there the cover card is the unit. Slide 6's sort card is
+// the first prediction of slide 9, slide 15's answer with its table): there the cover card is the unit. Slide 6's sort card is
 // not itself a unit (data-zoom none): the entry to sort and each bin zoom. Slide 7's log card is not a unit either: each row of the log
-// table zooms (the runtime's .tbl rows) with its caption. Slide 13's loop card is not a unit: each step, the loop label and the thread zoom.
+// table zooms (the runtime's .tbl rows) with its caption. Slide 13's loop card is not a unit: each step card (from frame 0), the loop label
+// and the thread zoom.
 // Pattern copied from parts/lessons/6-6/zoomchecks.js and adapted.
 const rg=(a,b)=>[...Array(b-a+1).keys()].map(i=>a+i);
-const H={2:rg(0,7),3:rg(0,2),6:rg(0,8),8:rg(0,5),9:rg(1,6),10:rg(0,7),11:rg(0,5),12:rg(0,9),15:rg(1,5),16:rg(0,11),17:rg(0,7),18:rg(0,6),19:rg(0,11)};
+const H={2:rg(0,7),3:rg(0,2),6:rg(0,8),8:rg(0,5),9:rg(1,6),10:rg(0,7),11:rg(0,5),12:rg(0,9),15:rg(0,5),16:rg(0,11),17:rg(0,7),18:rg(0,6),19:rg(0,11)};
 const GHS=['Flame','Flame over circle','Exclamation mark','Corrosion','Skull and crossbones','Health hazard','Gas cylinder','Exploding bomb','Environment'];
 module.exports=(rec,{has,cnt})=>{
   const part=(s,f,l)=>has(s,f,r=>r.kind==='part'&&r.label===l&&r.fill>=.6),all=(s,fs,ls)=>fs.every(f=>ls.every(l=>part(s,f,l)));
   const kind=(s,f,k,id)=>has(s,f,r=>r.kind===k&&(!id||r.id===id)&&r.fill>=.6),anim=(s,f)=>has(s,f,r=>r.kind==='animation'&&r.id==='s'+String(s).padStart(2,'0')+'-sim'&&r.fill>=.6);
   const nParts=(s,f,re)=>cnt(s,f,r=>r.kind==='part'&&re.test(r.label)&&r.fill>=.6),lab=(s,f,k,l)=>has(s,f,r=>r.kind===k&&r.label===l&&r.fill>=.6);
   const nHF=Object.values(H).reduce((a,v)=>a+v.length,0);
-  const COVER=[[3,3,'prompt','s03-dq'],[3,4,'prompt','s03-dq'],[9,0,'prompt','s09-pr'],[15,0,'prompt','s15-pr'],[15,6,'check','s15-check']];
+  const COVER=[[3,3,'prompt','s03-dq'],[3,4,'prompt','s03-dq'],[9,0,'prompt','s09-pr'],[15,6,'check','s15-check']];
   const RULES=[[6,1,'s06-rule'],[7,5,'s07-rule'],[8,2,'s08-rule'],[9,4,'s09-rule'],[10,2,'s10-iv'],[10,3,'s10-dv'],[11,3,'s11-rule'],[12,0,'s12-rule1'],[12,7,'s12-rule2'],
     [15,1,'s15-rule1'],[15,3,'s15-rule2'],[15,4,'s15-rule3'],[17,2,'s17-rule'],[18,0,'s18-rule']];
   const PRED=[[6,0,'s06-pr'],[7,4,'s07-th'],[8,1,'s08-pr'],[9,0,'s09-pr'],[10,1,'s10-pr'],[11,2,'s11-pr'],[12,3,'s12-pr'],[15,0,'s15-pr'],[15,2,'s15-pr2'],[16,1,'s16-pr'],[17,1,'s17-pr'],[18,1,'s18-pr']];
   const AQ=['the tank','the thermometer with its reading','the day','the probe with its readout','the caption'];
   const jars=(s,f,re)=>nParts(s,f,re)===4;
   return [
-  [`every animation host is a unit with fill 0.6 or more on every frame that shows it (${Object.keys(H).length} slides, ${nHF} host-frames)`,nHF===100&&Object.entries(H).every(([s,v])=>v.every(f=>anim(+s,f)))],
+  [`every animation host is a unit with fill 0.6 or more on every frame that shows it (${Object.keys(H).length} slides, ${nHF} host-frames)`,nHF===101&&Object.entries(H).every(([s,v])=>v.every(f=>anim(+s,f)))],
   ['every animation unit and sub-unit fills 0.6 or more',rec.filter(r=>r.kind==='animation'||r.kind==='part').every(r=>r.fill>=.6)],
   [`no animation unit on the cover frames (${COVER.map(([s,f])=>s+'.'+f).join(', ')}); the cover card is a unit there; slide 15's answer table zooms by row (3)`,
     COVER.every(([s,f,k,id])=>!has(s,f,r=>r.kind==='animation'||r.kind==='part')&&kind(s,f,k,id))&&cnt(15,6,r=>r.kind==='row'&&r.id==='s15-tbl'&&r.fill>=.6)===3],
@@ -39,8 +40,8 @@ module.exports=(rec,{has,cnt})=>{
     &&all(11,rg(0,5),['the label line of the independent variable','the window','the caption'])&&all(12,rg(0,9),['the label line of the independent variable','the label line of the dependent variable','the caption'])
     &&all(12,rg(0,4),['the controlled variables','the control group'])&&all(12,[4],['the clock'])&&![0,1,2,3,5].some(f=>part(12,f,'the clock'))&&all(12,rg(5,9),['the bars'])&&!rg(0,4).some(f=>part(12,f,'the bars'))
     &&all(12,rg(6,9),['the trend'])&&!part(12,5,'the trend')&&all(10,rg(0,7),['the caption'])],
-  ['the law-and-theory model: each box and the mass chip with the caption on every frame (slide 15 frames 1 to 5); the tally and its chip from theory (frame 3), not before',all(15,rg(1,5),['the before box','the after box','the chip "total mass: the same"','the caption'])
-    &&all(15,rg(3,5),['the tally and its chip'])&&![1,2].some(f=>part(15,f,'the tally and its chip'))],
+  ['the law-and-theory model: each box and the mass chip with the caption on every frame (slide 15 frames 0 to 5); the tally and its chip from theory (frame 3), not before',all(15,rg(0,5),['the before box','the after box','the chip "total mass: the same"','the caption'])
+    &&all(15,rg(3,5),['the tally and its chip'])&&![0,1,2].some(f=>part(15,f,'the tally and its chip'))],
   ['the lab scene: the lab, each of the eight markers with its item and the caption on every frame of slide 16; the two lists (frames 2, 3) with their keys and the rules card (frames 4 to 9)',
     rg(0,11).every(f=>part(16,f,'the lab')&&part(16,f,'the caption')&&rg(1,8).every(n=>part(16,f,'marker '+n+' with its item')))&&kind(16,2,'card','s16-eq')&&kind(16,3,'card','s16-hz')&&rg(4,9).every(f=>kind(16,f,'card','s16-rules'))],
   ['the SDS: the banner, the chip grid and the panel on every frame of slide 17',all(17,rg(0,7),['the banner','the sixteen sections','the panel'])],
@@ -55,8 +56,8 @@ module.exports=(rec,{has,cnt})=>{
     &&rg(2,5).every(f=>kind(6,f,'entry'))&&!kind(6,6,'entry')&&[7,8].every(f=>kind(6,f,'check','s06-check'))],
   ['slide 7: each row of the log table a unit from its press (1, 2, then 3 rows) and the caption on every frame',cnt(7,0,r=>r.kind==='row')===0&&[[1,1],[2,2],[3,3],[4,3],[5,3],[6,3],[7,3]].every(([f,n])=>cnt(7,f,r=>r.kind==='row'&&r.id==='s07-tbl'&&r.fill>=.6)===n)
     &&rg(0,7).every(f=>kind(7,f,'caption'))],
-  ['slide 13: each step of the loop from its press (step 1 from frame 0, 2 from 1, 3 from 2, 4 from 3, 5 from 4), not before; the loop label from frame 5; the thread on frame 6; the frames and the bank on frame 7',
-    rg(1,5).every(k=>rg(k-1,7).every(f=>kind(13,f,'step','s13-l'+k))&&rg(0,k-2).every(f=>!has(13,f,r=>r.id==='s13-l'+k)))&&rg(5,7).every(f=>kind(13,f,'step','s13-lp'))&&!rg(0,4).some(f=>has(13,f,r=>r.id==='s13-lp'))
+  ['slide 13: each of the five step cards (its heading from frame 0, its body filled from its press) on every frame; the loop label from frame 5; the thread on frame 6; the frames and the bank on frame 7',
+    rg(1,5).every(k=>rg(0,7).every(f=>kind(13,f,'step','s13-l'+k)))&&rg(5,7).every(f=>kind(13,f,'step','s13-lp'))&&!rg(0,4).some(f=>has(13,f,r=>r.id==='s13-lp'))
     &&kind(13,6,'line','s13-thread')&&kind(13,7,'frames')&&kind(13,7,'bank')],
   ['slide 14: each warm-up row (question and answer) is a unit (3) on every frame, and the notebook card with its frames from frame 1',rg(0,4).every(f=>cnt(14,f,r=>r.kind==='row'&&r.id==='s14-tbl'&&r.fill>=.6)===3)&&rg(1,4).every(f=>kind(14,f,'card'))],
   ['slide 19: each you-do row (task, frame and answer) is a unit (3) on the you-do frames 7 to 11 with the notebook line and the bank; the steps card (frame 0), each I do card (frames 1 to 4), the we do card (5, 6)',

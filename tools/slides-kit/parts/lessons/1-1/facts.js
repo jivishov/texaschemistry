@@ -94,8 +94,9 @@ const S=[];const add=(sim,st,fn)=>S.push([sim,st,fn]);
     (st==='ask'?f.change==='change: the food'&&f.measure==='measure: the light':!f.change&&!f.measure)&&cap(m,CAPS.aq),{meta:m,f}]}));
 /* studies */
 ['desc','comp','exp'].forEach((st,i)=>add('studies',st,m=>{const k=['Descriptive','Comparative','Experimental'].slice(0,i+1),f=F_(m);
-  return [`studies ${st}: the kinds ${k.join(', ')} (the reading's SORTS.kind bins), five tanks ${f.tanks}, jars ${f.jars.join(', ')||'none'} (the jar test's pinches), no definition on the canvas`,
-    eq(f.kinds,k)&&eq(m.kinds,k)&&eq(SORTS.kind.bins.map(b=>b[1]).slice(0,i+1),k)&&f.tanks===(i>=1?5:0)&&eq(f.jars,i===2?JART.pinches:[])&&m.definitions===0,{f}]}));
+  const H=SORTS.kind.bins.map(b=>b[1]);
+  return [`studies ${st}: the three lane headings ${(f.headings||[]).join(', ')} from desc on; the drawings of ${k.join(', ')} (the reading's SORTS.kind bins), five tanks ${f.tanks}, jars ${f.jars.join(', ')||'none'} (the jar test's pinches), no definition on the canvas`,
+    eq(f.kinds,k)&&eq(m.kinds,k)&&eq(H.slice(0,i+1),k)&&eq(f.headings,H)&&eq(m.headings,H)&&f.tanks===(i>=1?5:0)&&eq(f.jars,i===2?JART.pinches:[])&&m.definitions===0,{f}]}));
 /* jarTest */
 const JTS=['setup','iv','dv','ctrl','control','window','sun','days','results','trend'];
 JTS.forEach((st,i)=>add('jarTest',st,m=>{const f=F_(m),res=i>=8,std=!['window','sun'].includes(st);const bad=[];

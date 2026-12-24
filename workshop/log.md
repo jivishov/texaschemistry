@@ -247,3 +247,4 @@
 2026-12-23 orchestrator 00: fidelity review (own pass and an independent read-only reviewer that never opened the rejected deck): plan revision 2 (18 items). Brief 01 written (animations and deck, extra-high effort); implementer started.
 2026-12-23 orchestrator 01: the implementer stopped at 16:53 UTC on the 5-hour usage limit; checkpoint 1 committed unreviewed (bench files, the move and README, registry entry built:false, bench sheets); the implementer resumed at gen_slides.py.
 2026-12-23 orchestrator 01: checkpoint 2 (5a02744) holds the built deck (eb3c85f1); review 01 written: faithful to plan revision 2, four layout findings; fix brief 01a written and started.
+2026-12-24 orchestrator 01a: fix round 01a reviewed and accepted (deck a9933b96; footer walk clean; frames 2.7, 9.1, 9.3, 9.5, 13.0, 13.4, 13.7, 15.0, 15.1 read; reference md5s kept; xcheck only the 24 old blueprint lines); two nits for the teacher; deck gate message sent to the managing session.

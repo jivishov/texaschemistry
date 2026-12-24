@@ -5,7 +5,7 @@
 # launch over its band; a wide concept slide's picture beside its side column (640 px; 540 beside slide 16's scene and lists; 500 on
 # slide 18 but its check frame) or over the check band of slides 6 and 9 (.ptrow.ckb, the side column hidden); slide 19's left column,
 # full height or over the you do's block. The side column shows one card at a time beside the picture (a prediction, a card, a rule
-# card, a check); a prediction that comes before any picture covers the body (pcover, the host hidden: slides 9 and 15).
+# card, a check); a prediction that comes before any picture covers the body (pcover, the host hidden: slide 9).
 import json, os, re, html as H
 OUT = os.path.join(os.path.dirname(__file__), 'slides.html')
 def js(v): return json.dumps(v, ensure_ascii=False)
@@ -164,7 +164,7 @@ S.append(slide('s01','t-cover','Scientific investigations','Lesson 1.1','Reading
 # ---------- 2 hook: a phone at lunch (the deck's own everyday model; no chemistry; plan call 3)
 HL = [('7:00 a.m. Your phone shows 100%.', None), ('What will it show at lunch?', 'predict'), ('12:00 p.m. The battery shows 20%.', 'noon'),
       ('By noon, the phone also feels warm.', 'warm'), ('Why did it drop so fast? Tell a partner.', 'talk')]
-S.append(slide('s02','t-hook','A phone at lunch','Hook','Reading §1.1 opener (an everyday model)',f'''    {sim('s02-sim','phone','A phone in portrait with its clock and battery: 7:00 a.m. and 100%; then the clock steps to 12:00 p.m. and the battery drains to 20%; then heat marks and the label feels warm beside the phone.')}
+S.append(slide('s02','t-hook','A phone at lunch','Hook','Reading §1.1 opener',f'''    {sim('s02-sim','phone','A phone in portrait with its clock and battery: 7:00 a.m. and 100%; then the clock steps to 12:00 p.m. and the battery drains to 20%; then heat marks and the label feels warm beside the phone.')}
     <div class="stack card band">
 ''' + '\n'.join(f'      <p class="line" id="s02-l{k}"{(" data-label=" + js(l)) if l else ""}>{t}</p>' for k, (t, l) in enumerate(HL)) + '''
       <div class="anl" id="s02-saw" data-label="what you saw"><p class="tag">What you saw</p><p class="anlt">20% at noon. The phone feels warm.</p></div>
@@ -438,9 +438,14 @@ LOOP = [('1. Observe', '<span class="rtag r-obs">observation</span>', 'pale gray
         ('4. Test one change', '', '<span class="chip c-iv"><span>change: food</span></span><span class="chip c-dv"><span>measure: light</span></span><span class="chip c-eq"><span>= volume, place, time</span></span><span class="chip c-ctl"><span>control group: no food</span></span>'),
         ('5. Support or reject', '<span class="rtag r-sup">supported</span>', 'more food: 97% down to 64%')]
 def lstep(k):
+    # the five cards and their headings stand from frame 0; a press fills one card's body (its tag chip s13-tN and its line s13-xN)
     a, t, x = LOOP[k]
     body = f'<span class="lex chips">{x}</span>' if k == 3 else f'<span class="lex">{x}</span>'
-    return f'<div class="lstep l{k+1}" id="s13-l{k+1}" data-label="step {k+1}" data-zoom="step"><p class="lh"><b class="k">{a}</b>{(" " + t) if t else ""}</p><p class="lbl">{body}</p></div>'
+    t = t.replace('<span class="rtag', f'<span id="s13-t{k+1}" class="rtag', 1) if t else ''
+    return f'<div class="lstep l{k+1}" id="s13-l{k+1}" data-label="step {k+1}" data-zoom="step"><p class="lh"><b class="k">{a}</b>{(" " + t) if t else ""}</p><p class="lbl" id="s13-x{k+1}" data-label="step {k+1}">{body}</p></div>'
+def lfill(k):
+    # the ids a press shows to fill step k's body: its line first (the cue names it), then its tag chip
+    return [f's13-x{k}'] + ([f's13-t{k}'] if LOOP[k-1][1] else [])
 S.append(slide('s13','t-summary tfill','One picture: a fair test','Summary','Reading Review',f'''    <div class="card loop" id="s13-loop" data-label="the method" data-zoom="none"><div class="lgrid">
       {lstep(0)}<span class="larr ar-r a12" id="s13-a2" aria-hidden="true">→</span>{lstep(1)}<span class="larr ar-r a23" id="s13-a3" aria-hidden="true">→</span>{lstep(2)}
       <p class="lup lbl" id="s13-lp" data-label="the loop" data-zoom="step"><span class="larr" aria-hidden="true">↑</span> Share it. Others repeat the test.</p><span class="larr ar-d" id="s13-a4" aria-hidden="true">↓</span>
@@ -453,11 +458,11 @@ S.append(slide('s13','t-summary tfill','One picture: a fair test','Summary','Rea
  'One picture closes period 1: the reading\'s box "How the method works": "Observe, then ask a testable question. Propose a hypothesis and a prediction. Test it, keeping every other variable the same. Use the evidence to support or reject the hypothesis, and share the results so others can repeat the test. Scientists often loop back to an earlier step." '
  'Each step carries its aquarium example from the reading\'s review table: the observation (the water is pale gray; the probe passes 71% of its light), the testable question, the hypothesis, the test (change the food, measure the light, keep the volume, the place and the time the same, the jar with no food as the control group), the result (97% down to 64%: the hypothesis is supported). '
  'The colors are the legend\'s. Period 1 ends here: collect three notebooks.',
- [dict(show=['s13-l1','s13-loop'],note='Step 1, observe: what you see or measure. The aquarium: pale gray water; the probe passes 71 percent of its light (slides 3 and 6).'),
-  dict(show=['s13-a2','s13-l2'],note='Step 2, ask a testable question: does more food let less light through? It names a change and a measurement (slide 8).'),
-  dict(show=['s13-a3','s13-l3'],note='Step 3, a hypothesis: a possible reason that can be tested. More food, less light (slide 12).'),
-  dict(show=['s13-a4','s13-l4'],note='Step 4, test one change: change the food, measure the light, keep the volume, the place and the time the same; the jar with no food is the control group (slides 10 and 11).'),
-  dict(show=['s13-a5','s13-l5'],note='Step 5, support or reject: with more food the light fell from 97 percent to 64 percent, so the hypothesis is supported, not proven (slide 12).'),
+ [dict(show=lfill(1)+['s13-loop'],note='Step 1, observe: what you see or measure. The aquarium: pale gray water; the probe passes 71 percent of its light (slides 3 and 6).'),
+  dict(show=lfill(2),note='Step 2, ask a testable question: does more food let less light through? It names a change and a measurement (slide 8).'),
+  dict(show=lfill(3),note='Step 3, a hypothesis: a possible reason that can be tested. More food, less light (slide 12).'),
+  dict(show=lfill(4),note='Step 4, test one change: change the food, measure the light, keep the volume, the place and the time the same; the jar with no food is the control group (slides 10 and 11).'),
+  dict(show=lfill(5),note='Step 5, support or reject: with more food the light fell from 97 percent to 64 percent, so the hypothesis is supported, not proven (slide 12).'),
   dict(show='s13-lp',note='The loop: share it, so others can repeat the test. Scientists often loop back to an earlier step.'),
   dict(show='s13-thread',note='The thread of period 1, said together: from what we see to a fair test.'),
   dict(hide='s13-thread',show='s13-w',timer=90,note='Ninety seconds of writing with the frames and the word bank; the thread steps back for the write step. End of period 1: collect three notebooks.')]))
@@ -481,17 +486,17 @@ S.append(slide('s14','t-turn two','Warm-up','Warm-up','Reading §1.1.1 to §1.1.
   dict(show='s14-a1',note='An observation: it says what we smell, not why. A smell is gathered with the senses: qualitative data. ' + MIS[1]),
   dict(show='s14-a2',note='The pinches of fish food: the one variable the class changes on purpose. The light is the dependent variable.'),
   dict(show='s14-a3',note='Another reason might also fit, and a later test might not fit. ' + MIS[3])]))
-# ---------- 15 laws and theories (the prediction covers the body; the law, the inside and the theory beside the column; the check alone;
-# its answer spans the body with the reading's table)
+# ---------- 15 laws and theories (the prediction in the column beside law's closed boxes; then the law, the inside and the theory beside
+# the column; the check alone; its answer with the reading's table on a cover left of the check)
 LTT = [('Hypothesis','Proposes a testable explanation for one observation','Extra food clouds the tank water.'),('Law','Describes a pattern, often as an equation','Conservation of mass'),
        ('Theory','Explains why patterns happen, with many lines of evidence','Atomic theory')]
 CAREERS = ('"Chemists and materials scientists study substances and develop new products and tests. The US Bureau of Labor Statistics gives a median pay of $95,060 a year in 2025 and a bachelor\'s degree as the usual entry level, with about 93,500 jobs. '
            'Chemical technicians run tests and keep lab instruments working; their median pay was $60,390, usually with an associate\'s degree. The Bureau\'s Occupational Outlook Handbook describes both jobs and how to prepare for them."')
 LTTR = ''.join(f'<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>' for a, b, c in LTT)
-S.append(slide('s15','t-concept wide','Laws and theories','Laws and theories','Reading §1.1.3',f'''{cover('s15-cv', predict('s15-pr','A theory gets more and more evidence. Does it become a law?'), 'predict')}
-    <div class="tcover" id="s15-tc" data-label="hypothesis, law and theory"><table class="tbl lt" id="s15-tbl"><thead><tr><th></th><th>What it does</th><th>Example</th></tr></thead><tbody>{LTTR}</tbody></table></div>
+S.append(slide('s15','t-concept wide','Laws and theories','Laws and theories','Reading §1.1.3',f'''    <div class="tcover" id="s15-tc" data-label="hypothesis, law and theory"><table class="tbl lt" id="s15-tbl"><thead><tr><th></th><th>What it does</th><th>Example</th></tr></thead><tbody>{LTTR}</tbody></table></div>
     {sim('s15-sim','lawTheory','A model drawn for this lesson: two boxes, before (reactants) and after (products), with the chip total mass: the same; then the before box opens on two like pairs of atoms in two tints; then the after box opens and the four atoms move into it and regroup as two mixed pairs, with the tally atoms before 4, atoms after 4.')}
-''' + side('s15', '\n'.join([rulecard('s15-rule1', ['A scientific law describes a pattern. It says what happens, not why.', 'The law of conservation of mass is one.', 'In a reaction, the products have the same total mass as the reactants.']),
+''' + side('s15', '\n'.join([predict('s15-pr','A theory gets more and more evidence. Does it become a law?'),
+  rulecard('s15-rule1', ['A scientific law describes a pattern. It says what happens, not why.', 'The law of conservation of mass is one.', 'In a reaction, the products have the same total mass as the reactants.']),
   predict('s15-pr2', 'Inside, are any atoms made or lost?'),
   rulecard('s15-rule2', ['A scientific theory explains why patterns happen. It is well tested.', 'A reaction moves atoms around. It does not make or destroy them.']),
   rulecard('s15-rule3', ['A theory never becomes a law. They do different jobs.', 'In science, a theory is not a guess.']),
@@ -504,8 +509,8 @@ S.append(slide('s15','t-concept wide','Laws and theories','Laws and theories','R
  'The picture is the deck\'s own model (plan call 11): two kinds of generic atoms, four of them, in pairs; no element and no mass value (the reading gives none). Its caption: "' + CAPQ['lt'] + '" ' + MIS[2] + ' '
  'The bank\'s u11-r10 (the law: "In a chemical reaction, the total mass of the products equals the total mass of the reactants."; "Matter is made of tiny particles called atoms, and this explains why mass is kept in a reaction." is part of a theory; "Extra fish food may make the water cloudy." is a hypothesis) and u11-r11 (atomic theory is not "just a theory": a theory and a law do different jobs) are said, not asked. '
  '<b>Careers</b> (C.4(C); the blueprint\'s "Deck 1.1 notes"; plan call 12), the reading\'s box in its words: ' + CAREERS + ' The thread: the fair test\'s evidence sits among hypotheses, laws and theories.',
- [dict(show=['s15-pr','s15-cv'],note='Prediction: a theory gets more and more evidence. Does it become a law? Hands up for yes, then no. Count; do not judge. Listen for "when it is proven, it becomes a law" (misconception 2).'),
-  dict(hide='s15-cv',show=['s15-rule1','s15-sim','s15-side'],stage='s15-sim:law',focus='s15-sim',note='Students copy the rule card: a scientific law describes a pattern; it says what happens, not why. The law of conservation of mass is one: in a reaction, the products have the same total mass as the reactants. The boxes are closed: the law says nothing about what is inside. Unit 6 uses this law.'),
+ [dict(show=['s15-pr','s15-sim','s15-side'],stage='s15-sim:law',focus='s15-sim',note='Prediction: a theory gets more and more evidence. Does it become a law? Hands up for yes, then no. Count; do not judge. Listen for "when it is proven, it becomes a law" (misconception 2).'),
+  dict(hide='s15-pr',show='s15-rule1',stage='s15-sim:law',focus='s15-sim',note='Students copy the rule card: a scientific law describes a pattern; it says what happens, not why. The law of conservation of mass is one: in a reaction, the products have the same total mass as the reactants. The boxes are closed: the law says nothing about what is inside. Unit 6 uses this law.'),
   dict(hide='s15-rule1',show='s15-pr2',stage='s15-sim:inside',note='The before box opens: two pairs of atoms, two kinds. Prediction: inside, are any atoms made or lost? Hands up for made, lost, neither.'),
   dict(hide='s15-pr2',show='s15-rule2',stage='s15-sim:theory',note='The atoms move into the after box and regroup: atoms before 4, atoms after 4. Students copy the rule card: a scientific theory explains why patterns happen; it is well tested. A reaction moves atoms around; it does not make or destroy them. That explains why mass stays the same. The prediction\'s answer: neither.'),
   dict(hide='s15-rule2',show='s15-rule3',note='A theory never becomes a law: they do different jobs. In science, a theory is not a guess; an untested guess is closer to a hypothesis. The first prediction\'s answer: no.'),

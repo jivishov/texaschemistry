@@ -430,7 +430,8 @@ D.sim('aquarium',function(host){return mk(host,{S:AQS,PLAY:AQPLAY,PMS:{day5:3000
 /* =====================================================================================================================================
    3. studies: the reading's three kinds of investigation, one picture each, labeled with its kind only (36 px, --ink). desc: one tank
       beside a calendar "every morning" and a notebook; comp: five small tanks, each with a different filter; exp: four jars with the
-      pinch chips "0", "1", "2", "4" (--iv). Each stage adds its picture; earlier ones stay. No definition chip on the canvas.
+      pinch chips "0", "1", "2", "4" (--iv). The three lanes and their headings stand from desc; each stage adds its lane's picture;
+      earlier ones stay. No definition chip on the canvas.
       A tall room stacks the three (label over picture); a wide room (slide 9's check band) sets them side by side.
    stages: desc, comp, exp */
 const STS=['desc','comp','exp'],KINDS={desc:'Descriptive',comp:'Comparative',exp:'Experimental'};
@@ -450,27 +451,44 @@ function calPic(g,x,y,w,h,st){g.rrect(x,y,w,h,8,g.c('card'),g.c('ink'),3);const 
 function notePic(g,x,y,w,h,st){g.rrect(x,y,w,h,6,g.c('card'),g.c('ink'),3);const c=g.ctx;c.save();c.strokeStyle=g.c('line');c.lineWidth=2;
   for(let i=1;i<6;i++){const yy=y+h*i/6;c.beginPath();c.moveTo(x+16,yy);c.lineTo(x+w-8,yy);c.stroke()}c.fillStyle=g.c('ink');
   for(let i=0;i<5;i++){c.beginPath();c.arc(x+8,y+12+i*(h-24)/4,3.5,0,Math.PI*2);c.fill()}c.restore();if(st)st.add(Math.min(w,h));return box(x,y,w,h)}
+/* the lanes (brief 01a): three lanes, Descriptive, Comparative and Experimental, at their final places from desc on, their headings from
+   desc; each lane's drawing comes at its own stage, scaled to fill its lane. A tall room (beside the side column) stacks the lanes: the
+   tank, calendar and notebook in one row, the five tanks in one row, the four jars in one row. A wide room (slide 9's check band) sets
+   them side by side: the descriptive tank over its calendar and notebook, the five tanks in two rows (3 + 2), the four jars in one row */
+function stLay(g,R){const wide=R.W/R.H>=1.9,lw=lineW(g,'every morning',36),LH=48,tg=14,L={wide,lw,LH};
+  if(!wide){const gp=16,P=R.H-3*LH-2*gp,a=(R.W-4*tg)/5,ch=Math.min(a*.72,130),jw=Math.min(130,(R.W-12-3*40)/4);
+    /* the descriptive row at 80% of the lane's width where the jars keep 0.75 of their width in height */
+    let t=(R.W*.82-24-lw)/2.36;const jhOf=t=>P-(ch+8)-(t+46)-68;while(t>80&&jhOf(t)<.75*jw)t-=1;const jh=Math.min(jhOf(t),jw*1.35);
+    const hs=[t+46,ch+8,68+jh].map(h=>LH+h),H=hs.reduce((a,b)=>a+b,0)+2*gp;let y=R.y0+Math.max(0,(R.H-H)/2);
+    L.lanes=hs.map(h=>{const b={x:R.x0,y,w:R.W,h};y+=h+gp;return b});Object.assign(L,{t,a,ch,jw,jh,jg:Math.min(60,(R.W-12-4*jw)/3),fits:H<=R.H+.5&&t>=80&&ch>=60&&jh>=60})}
+  else{const P=R.H-LH,t=Math.min((P-12-46)/2,150),dW=Math.max(1.6*t,Math.max(t,lw)+12+.76*t),a=Math.min((P-8-tg)/1.44,(R.W*.32-2*tg)/3),cW=3*a+2*tg,ch=a*.72;
+    const jg=40,rest=R.W-dW-cW-48,jw=Math.min(150,(rest-12-3*jg)/4),jh=Math.min(P-68,jw*1.35),eW=4*jw+3*jg+12,gp=(R.W-dW-cW-eW)/2;let x=R.x0;
+    L.lanes=[dW,cW,eW].map(w=>{const b={x,y:R.y0,w,h:R.H};x+=w+gp;return b});Object.assign(L,{t,a,ch,jw,jh,jg,gp,fits:gp>=24&&t>=80&&ch>=60&&jh>=60})}
+  return L}
 D.sim('studies',function(host){return mk(host,{S:STS,PLAY:{},PMS:{},
-  plan(g,s,R,I,st){const parts=[],units=[],F={kinds:[],tanks:0,jars:[]};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{})),U=(x,y,w,h,l)=>units.push(unit(x,y,w,h,l));
-    const n=STS.indexOf(s)+1,wide=R.W/R.H>=1.9,lw=lineW(g,'every morning',36);let cols,fits=true;
-    /* the boxes of the three pictures, each its kind's label over its picture: side by side in a wide room (the check band's), else
-       stacked; the descriptive picture is a tank, a calendar with "every morning" under it and a notebook, the label clear of both */
-    if(wide){const gp=20,dW=470,eW=528,cW=R.W-dW-eW-2*gp;let x=R.x0;cols=[dW,cW,eW].map(w=>{const b={x,y:R.y0,w,h:R.H};x+=w+gp;return b})}
-    else{const gp=20,hs=[200,146,250],H=hs.reduce((a,b)=>a+b,0)+2*gp;let y=R.y0+Math.max(0,(R.H-H)/2);fits=H<=R.H+.5;cols=hs.map(h=>{const b={x:R.x0,y,w:R.W,h};y+=h+gp;return b})}
-    const pic=(i,key)=>{const b=cols[i],lb=KINDS[key],ly=b.y+18,px0=b.x,py=b.y+36+12,pw=b.w,phh=b.h-48;
-      P('lab-'+key,()=>{say(g,lb,wide?b.x+b.w/2:b.x,ly,36,{align:wide?'center':'left'});F.kinds.push(lb)});
-      if(key==='desc'){const th=Math.min(phh-46,(pw-24-lw)/2.36,110),tW=th*1.6,cs=th,nw=cs*.76,W=tW+24+lw+nw,x0=px0+(wide?(pw-W)/2:0),cc=x0+tW+12+lw/2;fits=fits&&th>=60&&W<=pw+.5;
-        P('desc',()=>{miniTank(g,x0,py+6,tW,th,0,st);calPic(g,cc-cs/2,py,cs,cs,st);lab(g,'every morning',cc,py+cs+10+18,{align:'center'});notePic(g,cc+lw/2+12,py,nw,Math.min(cs*1.2,th+40),st)});
+  plan(g,s,R,I,st){const parts=[],units=[],F={kinds:[],headings:[],tanks:0,jars:[]};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{})),U=(x,y,w,h,l)=>units.push(unit(x,y,w,h,l));
+    const n=STS.indexOf(s)+1,L=stLay(g,R),wide=L.wide,lw=L.lw,ext=[];
+    const pic=(i,key)=>{const b=L.lanes[i],py=b.y+L.LH;
+      if(key==='desc'){const t=L.t,cs=t,nw=t*.76,nh=Math.min(t*1.2,t+40),cw=Math.max(cs,lw);
+        if(!wide){const W=1.6*t+12+cw+12+nw,x0=b.x,cc=x0+1.6*t+12+cw/2;ext.push([x0,x0+W]);
+          P('desc',()=>{miniTank(g,x0,py+6,1.6*t,t,0,st);calPic(g,cc-cs/2,py,cs,cs,st);lab(g,'every morning',cc,py+cs+10+18,{align:'center'});notePic(g,cc+cw/2+12,py,nw,nh,st)})}
+        else{const W=cw+12+nw,x0=b.x+(b.w-W)/2,cc=x0+cw/2,y2=py+t+12;ext.push([Math.min(x0,b.x+(b.w-1.6*t)/2),Math.max(x0+W,b.x+(b.w+1.6*t)/2)]);
+          P('desc',()=>{miniTank(g,b.x+(b.w-1.6*t)/2,py+6,1.6*t,t,0,st);calPic(g,cc-cs/2,y2,cs,cs,st);lab(g,'every morning',cc,y2+cs+10+18,{align:'center'});notePic(g,cc+cw/2+12,y2,nw,nh,st)})}
         U(b.x-6,b.y-6,b.w+12,b.h+12,'the descriptive study')}
-      else if(key==='comp'){const two=wide,gp=14,per=two?3:5,tW=(pw-(per-1)*gp)/per,th=Math.min(two?(phh-gp-10)/2:phh-12,tW*.72,96);fits=fits&&th>=60;
-        P('comp',()=>{for(let j=0;j<5;j++){const r=two?Math.floor(j/3):0,c=two?j%3:j,off=two&&r?(pw-2*tW-gp)/2-c*0:0;miniTank(g,px0+(two&&r?off+c*(tW+gp):c*(tW+gp)),py+10+r*(th+gp),tW,th,j,st)}F.tanks=5});
-        U(b.x-6,b.y-6,b.w+12,b.h+12,'the comparative study')}
-      else{const jw=Math.min(120,(pw-16-48)/4),gp=Math.min(48,(pw-16-4*jw)/3),W=4*jw+3*gp,x0=px0+8+(wide?(pw-16-W)/2:0),jh=Math.min(phh-56-12,126);fits=fits&&gp>=16&&jh>=60;
-        P('exp',()=>{JAR.pinches.forEach((pn,j)=>{const x=x0+j*(jw+gp);chip(g,String(pn),x+jw/2,py+28,g.c('iv'),{align:'center'});jarPic(g,x,py+56+12,jw,jh,{label:false},st);F.jars.push(pn)})});
+      else if(key==='comp'){const a=L.a,ch=L.ch,tg=14;
+        P('comp',()=>{for(let j=0;j<5;j++){const r=wide?Math.floor(j/3):0,c=wide?j%3:j,off=wide&&r?(b.w-2*a-tg)/2:0;miniTank(g,b.x+off+c*(a+tg),py+8+r*(ch+tg),a,ch,j,st)}F.tanks=5});
+        ext.push([b.x,b.x+(wide?3*a+2*tg:5*a+4*tg)]);U(b.x-6,b.y-6,b.w+12,b.h+12,'the comparative study')}
+      else{const jw=L.jw,jh=L.jh,jg=L.jg,W=4*jw+3*jg,x0=b.x+6+(wide?0:(b.w-12-W)/2);ext.push([x0-6,x0+W+6]);
+        P('exp',()=>{JAR.pinches.forEach((pn,j)=>{const x=x0+j*(jw+jg);chip(g,String(pn),x+jw/2,py+28,g.c('iv'),{align:'center'});jarPic(g,x,py+56+12,jw,jh,{label:false},st);F.jars.push(pn)})});
         U(b.x-6,b.y-6,b.w+12,b.h+12,'the experiment')}};
-    ['desc','comp','exp'].slice(0,n).forEach((k,i)=>pic(i,k));
-    return {parts,units,facts:F,fits}},
-  meta:s=>({kinds:['Descriptive','Comparative','Experimental'].slice(0,STS.indexOf(s)+1),tanks:STS.indexOf(s)>=1?5:0,jars:s==='exp'?JAR.pinches.slice():[],definitions:0})})});
+    /* every lane's heading from desc (its final place); the kinds whose drawing is shown */
+    STS.forEach((k,i)=>{const b=L.lanes[i],lb=KINDS[k];P('lab-'+k,()=>{say(g,lb,wide?b.x+b.w/2:b.x,b.y+18,36,{align:wide?'center':'left'});F.headings.push(lb)})});
+    STS.slice(0,n).forEach((k,i)=>{pic(i,k);F.kinds.push(KINDS[k])});
+    /* the fill of the canvas by the lanes (heading top to the drawing's foot) and of each lane by its drawing, for the bench */
+    const foot=i=>{const b=L.lanes[i],py=b.y+L.LH;return i===0?(wide?py+L.t+12+L.t+46:py+L.t+46):i===1?py+8+(wide?2*L.ch+14:L.ch):py+68+L.jh};
+    F.lanes=L.lanes.map((b,i)=>({x:r1(b.x),y:r1(b.y),w:r1(b.w),h:r1(b.h),foot:r1(foot(i))}));F.drawW=ext.map(e=>r1(e[1]-e[0]));
+    return {parts,units,facts:F,fits:L.fits}},
+  meta:s=>({kinds:['Descriptive','Comparative','Experimental'].slice(0,STS.indexOf(s)+1),headings:['Descriptive','Comparative','Experimental'],tanks:STS.indexOf(s)>=1?5:0,jars:s==='exp'?JAR.pinches.slice():[],definitions:0})})});
 
 /* =====================================================================================================================================
    4. jarTest: the reading's jar test. Four jars (150 px wide) of clean tank water on one shelf, a "500 mL" line on each, a pinch chip
