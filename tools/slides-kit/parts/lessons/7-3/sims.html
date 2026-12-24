@@ -888,6 +888,12 @@ const SKY=[[0,70],[34,120],[74,92],[108,150],[148,104],[182,78]].map(([x,h])=>[x
 const MTN=[[.06,.5],[.14,.9],[.22,.55],[.32,1],[.42,.6],[.52,.85],[.62,.5],[.72,.95],[.82,.6],[.9,.8],[.96,.45]];
 /* the caption in two lines, broken after "1976.", so its last line never holds one word alone */
 const bagCap=['A model bag. Air pressures from the U.S. Standard Atmosphere, 1976.','The car keeps it near one temperature.'];
+/* the inside arrows stand on the gold film: --ink where it reads 3:1 or more on the gold (light, 7.62), else the film's own dark ink,
+   "CHIPS"'s #3d2a00 (dark: --ink is near white, 1.57 on the gold; #3d2a00 7.52) (brief 02 item 3) */
+const GOLDF='#e9b949',GOLDINK='#3d2a00';
+function onGold(g,col){const c=g.ctx,s0=c.fillStyle;c.fillStyle=col;const h=c.fillStyle;c.fillStyle=s0;if(!/^#[0-9a-f]{6}$/i.test(h))return GOLDINK;
+  const L=x=>{const n=parseInt(x.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f((n>>8)&255)+.0722*f(n&255)};
+  const a=L(h),b=L(GOLDF);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=3?h:GOLDINK}
 D.sim('bag',function(host){
   const st=stats(),params={hou:{V:BAG.V1,o:1,f:0,m:0},free:{V:BAG.V1,o:0,f:1,m:1},taut:{V:BAG.max,o:1,f:1,m:1},held:{V:BAG.max,o:1,f:1,m:1}};let last={};captions(host,bagCap);
   const Ptxt=P=>sig(P,4)+NB+'kPa';
@@ -926,7 +932,8 @@ D.sim('bag',function(host){
     /* the arrows: outside pointing in, inside pointing out; the left pair above the middle, the right pair below it */
     const ar=[];const yl=G.cy-BAGA.lift,yr=G.cy+BAGA.lift,la=BAGA.k*Pout,li=BAGA.k*Pin;
     ar.push(arrowW(g,G.cx-hwN-BAGA.gap-la,yl,G.cx-hwN-BAGA.gap,yl,ink));ar.push(arrowW(g,G.cx+hwN+BAGA.gap+la,yr,G.cx+hwN+BAGA.gap,yr,ink));st.add(60);
-    if(showIn){ar.push(arrowW(g,G.cx-hwN+BAGA.gap+li,yl,G.cx-hwN+BAGA.gap,yl,ink));ar.push(arrowW(g,G.cx+hwN-BAGA.gap-li,yr,G.cx+hwN-BAGA.gap,yr,ink))}
+    const inkIn=onGold(g,ink);
+    if(showIn){ar.push(arrowW(g,G.cx-hwN+BAGA.gap+li,yl,G.cx-hwN+BAGA.gap,yl,inkIn));ar.push(arrowW(g,G.cx+hwN-BAGA.gap-li,yr,G.cx+hwN-BAGA.gap,yr,inkIn))}
     const sz=bagSize(s==='free'?Vf:Vb,BO);put('bag',uni(...ar,bb||fo||rb(G.cx-sz.hw,G.cy-sz.hh,2*sz.hw,2*sz.hh),fo||null));
     /* the chips: left of the bag under the left arrows; the volume chip right of it above the right arrows */
     const lx=G.cx-G.hwMax-24,ch=G.ch,C=[],yc0=G.cy-BAGA.lift+30+16+ch/2;
@@ -937,7 +944,7 @@ D.sim('bag',function(host){
     let fl=null;if(fo){const t=s==='free'?'if it could stretch: '+fix(BAGM.Vfree,2)+NB+'L':'free: '+fix(BAGM.Vfree,2)+NB+'L';fl=put('chips',lab(g,t,rx,yv-ch/2-14-18,{align:'left',color:mu}))}
     let hl=null;if(s==='held')hl=put('chips',lab(g,'the taut film holds the difference',rx,G.cy+BAGA.lift+30+16+18,{align:'left',color:mu}));
     if(!I.dry)last=stdLast(R,{stage:s,V:Math.round(Vb*1000)/1000,free:fo?Math.round(Vf*1000)/1000:null,solid:oA>.01,solidAlpha:Math.round(oA*1000)/1000,outside:Pout,inside:showIn?Pin:null,
-      arrows:ar.map(a=>Math.round(a.len*100)/100),arrowsIn:showIn,chips:C.length,texts:said_.slice(),minShape:st.min,fits:G.fits,bagPx:bb?[Math.round(2*bb.hw),Math.round(2*bb.hh)]:null,freePx:fo?[Math.round((fo.x1-fo.x0)*10)/10,Math.round((fo.y1-fo.y0)*10)/10]:null});
+      arrows:ar.map(a=>Math.round(a.len*100)/100),arrowsIn:showIn,arrowsInColor:showIn?inkIn:null,chips:C.length,texts:said_.slice(),minShape:st.min,fits:G.fits,bagPx:bb?[Math.round(2*bb.hw),Math.round(2*bb.hh)]:null,freePx:fo?[Math.round((fo.x1-fo.x0)*10)/10,Math.round((fo.y1-fo.y0)*10)/10]:null});
     SAID=null}
   return D.canvasSim(host,{stages:BAGS,params,draw,dur:{hou:700,free:1000,taut:1000,held:700},
     bounds:(p,I)=>boundsOf(regOf(draw,p,I)),
