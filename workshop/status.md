@@ -1,6 +1,6 @@
-turn: orchestrator
-step: merge
-waiting_for: merge prep, merge of main (c7cb138 or later), merge into main
+turn: done
+step: merged
+waiting_for: nothing (workshop 3.1 merged into main at 51345ac)
 
 ## Handoff to a new orchestrator session
 
@@ -45,3 +45,5 @@ Parallel workshops (units 1, 2, 7) run on their own branches from main: changes 
 **Merge prep, 2026-12-24:** workshop/artifacts removed (history at 89d35e7); the 3.1 Slides links switched on (unit3/index.html tile, unit3/lesson-3-1.html top bar), both open the new deck in Chromium; mockups/ui2/units/3/unit.json names slides-3-1.html (build.sh 3 not run); FINAL.md for 3.1.
 
 **main merged into the branch again, 2026-12-24:** origin/main c7cb138 (1.1 merged at 4b353a4). Conflicts: README (the `gen_scratch.py` row names 1.1 and 3.1), registry.json (main's sixteen entries in main's order, with 2.1 moved up by 1.1; the duplicate 2.1 copy the merge left at the end removed; 3.1 appended: 40 lines in, 0 out against main), log.md (1.1's lines, then 3.1's), ASSIGNMENT, FINAL and status (this workshop's). All seventeen decks rebuild byte-identical on the merged tree; 3.1 walk and xcheck: 131 of 131.
+
+**Merged, 2026-12-24:** `51345ac` (`--no-ff`, the branch into main at c7cb138), pushed. `build.py --all` on main: all seventeen decks at their md5s, tree clean.

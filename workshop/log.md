@@ -304,3 +304,4 @@
 2026-12-24 orchestrator 02 review (session 01QHCxim): accepted, no fix round. turn: orchestrator (merge prep, merge).
 2026-12-24 orchestrator merge prep (session 01QHCxim): artifacts removed (history at 89d35e7); 3.1 Slides links on and checked; unit.json slides entry; FINAL.md for 3.1.
 2026-12-24 orchestrator merge (session 01QHCxim): main c7cb138 (1.1) merged into the branch; registry 17 entries (duplicate 2.1 removed); all seventeen decks byte-identical; 3.1 xcheck 131 of 131.
+2026-12-24 orchestrator merge (session 01QHCxim): merge 51345ac (--no-ff, the branch into main at c7cb138), pushed; build.py --all on main: seventeen decks at their md5s, tree clean. Workshop 3.1 closed.

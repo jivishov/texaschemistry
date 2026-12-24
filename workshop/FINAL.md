@@ -9,7 +9,7 @@ Workshops 7.1 (`60d599c`), 2.1 (`e8db8ed`) and 1.1 (`4b353a4`) merged into `main
 `main`'s history: 7.1's at `b977c9c`, 2.1's at `4063183`, 1.1's at `c7cb138`. Their briefs, reports, reviews, lesson sheets and plans
 stay in `workshop/` beside this workshop's. Their log lines come before this workshop's in `log.md`.
 
-Status: merge prep done; the merge into `main` follows under "Merge".
+Status: **merged into `main`** on 2026-12-24, merge commit **`51345ac`** (`--no-ff`), on the teacher's word (merge once review 02 is accepted, no further gate). No pull request. `main` had moved twice (workshops 7.1 and 2.1, then 1.1), so it was merged into the branch first each time (`6c78f36`, `e2a6116`).
 
 ## What is on the branch
 
@@ -153,7 +153,7 @@ None of these blocks this deck.
   - slide 24's stems are said, not shown;
   - slide 16's table description names Ge among the metalloids in one long sentence that also says "metals" (correct; cosmetic).
 
-## Merge
+## Merge (done)
 
 1. **Merge prep** on the branch:
    - `workshop/artifacts/` removed (kept in history at `89d35e7`);
@@ -166,3 +166,7 @@ None of these blocks this deck.
    - `workshop/ASSIGNMENT.md`, `FINAL.md`, `status.md`: this workshop's. The status md5 table keeps the 1.1, 7.1 and 2.1 rows.
    - `workshop/log.md`: all lines, other workshops' blocks first (7.1, 2.1, 1.1), then 3.1's.
    `build.py` on the merged tree: all seventeen registered decks at their md5s (1.1 `d14ff7e5…`, 2.1 `3e47e582…`, 7.1 `5cce4e8e…`, 3.1 `fc71d7c2…`, the thirteen references). 3.1's walk and xcheck: 131 of 131.
+3. **Merge** `51345ac`: the branch merged into `main` (`c7cb138`) with `--no-ff` and pushed. Outside `unit3/`, `parts/lessons/3-1/`, `docs/handoff-3-1.md` and `workshop/`, the merge adds only the registry entry (40 lines), 13 README lines (one of them the rewritten `gen_scratch.py` row) and one line of `mockups/ui2/units/3/unit.json`.
+4. **Rebuild on `main`**: `build.py --all` at `51345ac` gives every md5 above (3.1 `fc71d7c2…`, 1.1 `d14ff7e5…`, 2.1 `3e47e582…`, 7.1 `5cce4e8e…`, the thirteen references), and the tree stays clean.
+
+For the 3.2 workshop: read `tools/slides-kit/docs/handoff-3-1.md` ("The Unit 3 color code", "The table (`ptable`)", "For the next work") and this file's "Left for later".
