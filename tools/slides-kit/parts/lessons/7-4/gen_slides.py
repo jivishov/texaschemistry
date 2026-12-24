@@ -132,12 +132,17 @@ def ans_note(right, reason, wrong):
 # own numbers (sims-74 captions(): p.simcap[data-cap][data-k], with the "Simulation only." badge); a zoom unit of its own
 def mcaps(host, ks, i):
     return ''.join(f'<p class="simcap lbl" id="{i}-m{k}" data-cap="{host}" data-k="{k}" data-label="model caption" data-zoom="caption"></p>' for k in ks)
-def band(bid, cls, caps=(), host=None, ks=(0,)):
+def band(bid, cls, caps=(), host=None, ks=(0,), grp=False):
     # a band under a wide slide's picture, as the bench built it (gen_scratch.py band()): the frame's caption row (44 px, or 40 px with
-    # c40), then the model caption (34 px)
+    # c40), then the model caption (34 px). grp: the band zooms as one unit, the frame's line with its model caption (7.1's "model
+    # captions" group), where a line alone is too short to fill 60% at the 2.2x cap (slide 9's "The reading's three samples.", slide
+    # 10's "Ice water: 94.0 kPa." and "Hot water: 121.4 kPa.")
     cs = ''.join(f'\n      <p class="caprow{(" " + c) if c else ""}" id="{i}" data-label={js(lab)}>{t}</p>' for i, t, lab, c in caps)
     st = f'<div class="stack">{cs}\n    </div>' if caps else '<div class="stack"></div>'
     ms = mcaps(host, ks, bid) if host else ''
+    if grp:
+        ms = ms.replace(' data-zoom="caption"', '')
+        return f'''    <div class="ptrow rows {cls}" id="{bid}" data-label="caption"><div class="capgrp" id="{bid}-g" data-zoom="caption" data-label="the caption band">{st}{ms}</div></div>'''
     return f'''    <div class="ptrow rows {cls}" id="{bid}" data-label="caption">{st}{ms}</div>'''
 def caps(p, rows, start=0):
     # rows: (text, label) or (text, label, class)
@@ -408,7 +413,7 @@ S.append(slide('s08','t-concept wide','A flask in four baths','Four baths','Read
 S.append(slide('s09','t-concept wide','Where the lines meet zero','Absolute zero','Reading §7.4.2',f'''{cover('s09-cv0',bigcard('s09-pr','Start with 200 mL or 100 mL instead. Where will those lines reach zero?','predict'),'predict')}
     {sim('s09-sim','plot','A graph of volume against temperature in degrees Celsius: three samples, 300 milliliters at 22 degrees, 200 milliliters and 100 milliliters, three straight lines followed back, dashed, to one meeting point at zero volume; then a Kelvin axis under the Celsius axis, from 0 to 373.15 kelvins.')}
 {band('s09-row','b11',caps('s09',[('More gas or less: every line reaches zero at −273.15 °C.','three samples'),('Absolute zero: the lowest possible temperature. Air turns liquid near −190 °C.','the meeting point','c40'),
-  ('In kelvins, every line runs back to zero at zero.','in kelvins')]),'s09-sim')}
+  ('In kelvins, every line runs back to zero at zero.','in kelvins')]),'s09-sim',grp=True)}
 {cover('s09-cq',check('s09','Followed back, the volume line meets zero near −273 °C. What does that temperature mark?',['Absolute zero, 0 K: the zero of the Kelvin scale.','The freezing point of air.',"Texas's coldest day on record."],True,'A. −273.15 °C = 0 K. Real gases turn liquid before they get there.','A',
   ['Right. −273.15 °C = 0 K. Real gases turn liquid before they get there.','Air turns liquid near −190 °C, well above −273 °C. The line is followed past the real gas.',"Texas's coldest is far warmer than that. −273.15 °C is the lowest temperature possible anywhere."]),'check','pcover pchk')}
 {cover('s09-cv',rulecard('s09-rule',['In 1848, William Thomson, later Lord Kelvin, called for an absolute scale.','By 1854, with James Joule, he defined one that starts there.','K = °C + 273.15','Kelvins have no degree sign: 295.15 K.'],tag='The Kelvin scale'),'rule')}
@@ -432,7 +437,7 @@ S.append(slide('s09','t-concept wide','Where the lines meet zero','Absolute zero
 # column; the plot on a second host over b11)
 S.append(slide('s10','t-concept wide','A rigid bulb in four baths','Four baths','Reading §7.4.2',f'''    {sim('s10-sim','bath','A model of a school lab: a rigid steel bulb of air joined to a pressure sensor stands in room water at 22 degrees Celsius, the sensor reading 101.3 kilopascals; then the bulb moves to ice water, warm water and hot water, and the reading falls or rises.')}
 {band('s10-row','b11',caps('s10',[('Now a rigid steel bulb on a pressure sensor. A lab bulb is made for this.','the bulb'),('Into ice water. About what will the sensor read?','predict'),
-  ('Ice water: 94.0 kPa.','ice water'),('Warm water: 110.7 kPa.','warm water'),('Hot water: 121.4 kPa.','hot water'),('P/T stays near 0.343 kPa/K in every bath.','P/T')]),'s10-sim')}
+  ('Ice water: 94.0 kPa.','ice water'),('Warm water: 110.7 kPa.','warm water'),('Hot water: 121.4 kPa.','hot water'),('P/T stays near 0.343 kPa/K in every bath.','P/T')]),'s10-sim',grp=True)}
     <div class="sidecol col acc up11" id="s10-side">
       {rtable('s10','P')}
     </div>

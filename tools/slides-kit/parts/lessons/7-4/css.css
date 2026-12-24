@@ -98,9 +98,12 @@
 .sidecol .steps4{flex:1 1 auto;padding:16px 22px}.sidecol .steps4 .wq{font-size:38px;line-height:1.15}.sidecol .steps4 .wsteps li{font-size:38px;line-height:1.15}
 /* new: the readings table in the side column beside the bath (slides 8 and 10): the baths and temperatures stand, each reading in its
    slot; slide 10's P/T column in its slots, hidden until its frame */
-.sidecol .tbl.rd{flex:none;border-spacing:0 6px;width:100%}.tbl.rd th{font-size:32px;line-height:1.1;padding:4px 10px;text-align:left}
+.sidecol .tbl.rd{flex:none;border-spacing:0 6px;width:100%}.tbl.rd th{font-size:34px;line-height:1.1;padding:4px 10px;text-align:left}
 .tbl.rd td{font-size:38px;line-height:1.15;padding:4px 10px;white-space:nowrap}.tbl.rd td:not(:first-child),.tbl.rd th:not(:first-child){text-align:right}
 .tbl.rd td:first-child{white-space:normal}
+/* new: slide 8's three columns keep their widths when a row zooms alone (the clone's table is as wide as its row), so a row zooms as on
+   the slide: 630 px at least, which fills 60% or more at the 2.2x cap (the bare row, 280 to 345 px, filled 39% to 50%) */
+.tbl.rdV td:nth-child(1){width:240px}.tbl.rdV td:nth-child(2){width:140px}.tbl.rdV td:nth-child(3){width:190px}
 .tbl.rdV td:nth-child(3),.tbl.rdP td:nth-child(3),.tbl.rdP td:nth-child(4){font-family:var(--mono);font-weight:700}
 .sidecol>.card{flex:none}.sidecol>.card.steps4{flex:1 1 auto}
 /* new: slide 16's cross-out card: the combined law, then three rows, each the law with the crossed-out pair and the law that is left */
@@ -112,6 +115,10 @@
 .tlcol>.blk:not(.on){display:none}.tlcol>.card{flex:none}.tlcol .card>p:not(.tag){font-size:48px;line-height:1.15;margin:0}
 .tbl.tl{border-spacing:0 8px}.tbl.tl td{font-size:44px;line-height:1.15;padding:8px 24px}.tbl.tl td:first-child{width:300px;font-family:var(--mono);color:var(--e);white-space:nowrap}
 .tbl.tl .tv{display:inline}
+/* new: a timeline row (slide 11) and a review-table row (slide 14) zoom alone as a flex row, so the runtime's measure re-wraps the text
+   cell (a table row takes no max-width; their text is longer than 7.1's, whose rows fit at 1x) */
+.zflow .tbl.tl tr,.zflow .tbl.rvt tr{display:flex;align-items:stretch}.zflow .tbl.tl td:first-child,.zflow .tbl.rvt td:first-child{display:flex;align-items:center}.zflow .tbl.tl td:first-child,.zflow .tbl.rvt td:first-child{flex:none}
+.zflow .tbl.tl td:last-child,.zflow .tbl.rvt td:last-child{flex:1 1 auto;min-width:0}
 /* slide 14 (t-summary tfill): the cylinder with its caption left, the review table in the 440 px column right; the thread line takes
    the cylinder's place (css-71's slide 13, the column narrower) */
 /* new: the slide's title (the thread, 55 characters) on one line at 58 px */
@@ -123,8 +130,9 @@
 .s14r{display:flex;flex-direction:column;min-width:0;min-height:0}
 .tbl.rvt{border-spacing:0 6px;height:100%}.tbl.rvt td{font-size:34px;line-height:1.15;padding:4px 12px;font-weight:400;vertical-align:middle}
 .tbl.rvt .rv,.tbl.rvt .ro,.tbl.rvt .rx{display:block}.tbl.rvt .ro{font-weight:700}
-/* slide 15: the warm-up table at 36 px; the three write frames in the card, one line each (css-71's slide 14) */
-.tbl.wu td{font-size:36px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:52%}#s15 .tbl.wu{border-spacing:0 8px}
+/* slide 15: the warm-up table at 38 px (new: 36 px in css-71; the first question, alone in its zoom, filled 59.6% at 36 px); the three write
+   frames in the card, one line each (css-71's slide 14) */
+.tbl.wu td{font-size:38px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:52%}#s15 .tbl.wu{border-spacing:0 8px}
 .zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
 #s15 .qrow .card{padding:8px 22px}#s15 .qrow .card>p:first-child{font-size:38px;margin:0}#s15 .qrow .frames{margin:2px 0}
 #s15 .qrow .frames li{font-size:38px;line-height:1.2}#s15 .qrow .gap{width:3.4em}#s15 .qrow .bank span{font-size:34px;padding:0 12px}#s15 .qrow .bank{gap:8px;margin-top:6px}

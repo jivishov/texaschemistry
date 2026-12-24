@@ -580,7 +580,7 @@ const HEAT_TS=Object.assign({'f200/still':T_LO,'r300/still':T_MID,'sum/still':T_
 const AR={gap:8,len:110,head:60,shaft:12},TUBE=48,PL=HB.plate+2;
 const heatArea=x=>HB.n*Math.PI*Math.pow(HB.f*SP.N2.d/2,2)/(x*HB.H);
 D.sim('heat',function(host){
-  const st=stats(),params={};HS.forEach(s=>params[s]={k:1});let last={},gapAt=null;
+  const st=stats(),params={};HS.forEach(s=>params[s]={k:1});let last={},gapAt=null,wasStill=true,wasHid=false;
   const E=engine(host,HM);captions(host,heatCap());
   const k=HB.k,bh=HB.H*k,gw=HB.W*k,mm=MARK.span;
   /* the far right of the drawing: the arrow's tail with the plate at 12 nm */
@@ -601,12 +601,16 @@ D.sim('heat',function(host){
       else out.push({t:'the air outside pushes in',x:pc-w/2-24,w:pw,al:'right'})}
     return out}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,s,R),b=L.box,ink=g.c('ink');
-    /* a warming that was under way when a card covered the picture has finished when the picture comes back: after a paint gap of
-       over 1 s (the host hidden, never on screen) the ease is run to its end before the next paint */
-    const onHost=g.ctx.canvas.parentNode===host&&!I.dry,C=E.ctl;
-    if(onHost&&I.live&&C.box&&C.chain===HM.chainOf(s)&&gapAt!=null&&I.clock-gapAt>1&&C.box.prog&&HM.easing(C.box.prog))C.advance(C.box,(HB.ease-C.box.prog.t)/(C.box.rho||1));
-    if(onHost&&I.live)gapAt=I.clock;
+    /* a warming that was under way when a card covered the picture has finished when the picture comes back: when the host shows
+       again after a hidden paint (a card over it: the chain paused), after a paint gap of over 1 s, or when the chain starts again
+       after a still paint, the ease is run to its end (whole steps, 0.25 s at a time) before the paint */
+    const onHost=g.ctx.canvas.parentNode===host&&!I.dry,C=E.ctl,hid=onHost&&hidden(host);
+    const fin=X=>{let n=0;while(X.prog&&HM.easing(X.prog)&&n++<60)C.advance(X,.25)};
+    if(onHost&&I.live&&!hid&&C.box&&C.chain===HM.chainOf(s)&&(wasHid||gapAt!=null&&I.clock-gapAt>1))fin(C.box);
+    if(onHost&&I.live)gapAt=I.clock;if(onHost)wasHid=hid;
     const B=E.box(I,g),xr=B.xR*k,live=HEAT_LIVE(s)&&!!B.prog;
+    if(onHost&&I.live&&wasStill&&B===C.box)fin(B);
+    if(onHost)wasStill=!(I.live&&B===C.box);
     /* the cylinder: its inside --card to the open end, the walls */
     g.rrect(b.x,b.y,gw+PL+TUBE,bh,0,g.c('card'),null);
     g.line(b.x-4,b.y-2,b.x+gw+PL+TUBE,b.y-2,ink,4);g.line(b.x-4,b.y+bh+2,b.x+gw+PL+TUBE,b.y+bh+2,ink,4);g.line(b.x-2,b.y-4,b.x-2,b.y+bh+4,ink,4);
@@ -791,7 +795,10 @@ D.sim('plot',function(host){
         lb.push(lab(g,'T (K)',xb+16,y+20+18,{align:'left',color:g.c('temp')}))}}
     else{const D_=BATH.DATA.P,f=BATH.fitPK,yA=T=>P.Y(f.sl*T+f.ic);fit=f;cross=f.x0;
       g.line(P.X(0),yA(0),P.X(K(D_[0].t)),yA(K(D_[0].t)),mut,4,[16,12]);g.line(P.X(K(D_[0].t)),yA(K(D_[0].t)),P.X(K(D_[3].t)),yA(K(D_[3].t)),ink,4);
-      const sl=(yA(0)-yA(100))/(P.X(100)-P.X(0));lbox=above(P,tw(g,labTxt,36),P.X(0),yA(0),[sl]);lbox.y1=Math.min(lbox.y1,P.Y(0)-12);lbox.y0=lbox.y1-36;
+      /* the label clears the dashed line's 4 px stroke by at least 12 px at its right end (the line rises to the right) */
+      const sl=(yA(0)-yA(100))/(P.X(100)-P.X(0));lbox=above(P,tw(g,labTxt,36),P.X(0),yA(0),[sl]);
+      const lineAt=x=>yA(0)-(x-P.X(0))*sl;lbox.y1=Math.min(lbox.y1,P.Y(0)-12,lineAt(lbox.x1)-2-12);lbox.y0=lbox.y1-36;
+      lbox.gap=Math.round((lineAt(lbox.x1)-2-lbox.y1)*10)/10;
       D_.forEach(d=>{ring(g,P.X(K(d.t)),P.Y(d.v),g.c('an'),st);rings.push([P.X(K(d.t)),P.Y(d.v)])})}
     if(lbox&&labTxt)lb.push(lab(g,labTxt,lbox.x0,(lbox.y0+lbox.y1)/2,{align:'left',color:g.c(G==='P'?'muted':'temp')}));
     let rmin=Infinity;for(let a=0;a<rings.length;a++)for(let b=a+1;b<rings.length;b++)rmin=Math.min(rmin,Math.hypot(rings[a][0]-rings[b][0],rings[a][1]-rings[b][1]));
@@ -844,8 +851,8 @@ D.sim('soft',function(host){
    ("gauge (psi)" 20 to 40, --an) against the night (the reading's clock labels at their hours, --muted), the warning line dashed
    (--muted) at 26.25 psi with "latest warning point · 26.25 psi" (--an) at its left end, under the line and under every ring
    (deviation: above it, the 29 psi and 30 psi traces' rings sit within 45 px of the line), rings 60 px (--an on --card2). pm35: the
-   35 psi tire's 4 PM ring. night35: over 3.0 s the night steps by, a ring at each hour at tireAt(35, i), the chips follow, frost at
-   30 °F; then rest at 6 AM, "gauge: 30.8 psi", the lamp unlit. low29: the 35 psi trace --muted; a 29 psi trace drawn over 3.0 s, the
+   35 psi tire's 4 PM ring. night35: over 3.0 s the night steps by, a ring at each hour at tireAt(35, i), the chips follow, a pale
+   frost rim on the tire's top edge at 30 °F; then rest at 6 AM, "gauge: 30.8 psi", the lamp unlit. low29: the 35 psi trace --muted; a 29 psi trace drawn over 3.0 s, the
    lamp lit from the ring at or below the line. thr30: the 35 psi trace --muted; the threshold fill's trace ends on the line, lit. */
 const TIRE_ST=['pm35','night35','low29','thr30'];
 const TIRE_P={pm35:{hA:0,hB:0},night35:{hA:14,hB:0},low29:{hA:14,hB:14},thr30:{hA:14,hB:14}};
@@ -886,7 +893,8 @@ D.sim('tire',function(host){
     const A=trace(g,L,PLACARD,p.hA,fb?mut:an,rings),Bt=fb?trace(g,L,fb,p.hB,an,rings):null,act=Bt||A,actFill=fb||PLACARD;
     /* the tire, its frost at 30 °F, the chips, the lamp and its label */
     const T=L.tire,frost=NIGHT[act.i].f<=30;g.circle(T.x,T.y,T.r,'#2b2f33',ink,4);g.circle(T.x,T.y,T.r*.56,'#8a939b',ink,3);g.circle(T.x,T.y,T.r*.18,'#5f676e',null);st.add(2*T.r);
-    if(frost){const c=g.ctx;c.save();c.strokeStyle='#e8f3ff';c.lineWidth=5;c.lineCap='round';for(let a=0;a<12;a++){const t=a/12*Math.PI*2;c.beginPath();c.moveTo(T.x+Math.cos(t)*T.r*.74,T.y+Math.sin(t)*T.r*.74);c.lineTo(T.x+Math.cos(t)*T.r*.92,T.y+Math.sin(t)*T.r*.92);c.stroke()}c.restore()}
+    /* frost: a pale rim on the tire's top edge (#e8f3ff on the tire's #2b2f33, about 12 : 1), never ticks around it */
+    if(frost){const c=g.ctx;c.save();c.strokeStyle='#e8f3ff';c.lineWidth=Math.max(6,Math.round(T.r*.1));c.lineCap='round';c.beginPath();c.arc(T.x,T.y,T.r*.84,Math.PI*1.16,Math.PI*1.84);c.stroke();c.restore()}
     const cT=nightChip(act.i),cG=gaugeChip(act.v);chipF(g,cT,L.chips[0].x,L.chips[0].y,g.c('temp'),L.cw,{align:'left'});chipF(g,cG,L.chips[1].x,L.chips[1].y,an,L.cw,{align:'left'});
     const lit=TIRE.lit(act.v),lp=lamp(g,L.lamp.x,L.lamp.y,L.lamp.w,L.lamp.h,lit,st);lb.push(lab(g,lit?'warning on':'warning off',L.lampLab.x,L.lampLab.y,{align:L.lampLab.al,color:ink}));
     let rmin=Infinity;for(let a=0;a<rings.length;a++)for(let b=a+1;b<rings.length;b++)rmin=Math.min(rmin,Math.hypot(rings[a][0]-rings[b][0],rings[a][1]-rings[b][1]));

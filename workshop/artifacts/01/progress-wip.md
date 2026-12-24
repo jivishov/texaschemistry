@@ -31,3 +31,23 @@
 - registry: keys card s18-i (the card shown at CR f3), extras block s06-p4, mentions from deck/mentions.js (deck/mentions.json) — REGENERATE if notes change.
 - readability PASS after: I-can 7.4.1 drops "a"; s19 self-check line = plan's sentence only; s23 bank split in 2 <p>; s18 row-3 frame "Fall ="; s13 rule 3rd line = reading's 2 sentences; s13 f6 hides s13-p0.
 - Next: walk (kit-out-d4), then scratch-check bench re-run, chem.js, zoomchecks.js, full suite.
+- walk PASS (kit-out-d4: 179 states, max empty 31% s10f2). readability PASS.
+- Orchestrator remarks (bench sheets) handled: tire frost = pale rim arc on top edge (c2.js); heat ease finishes when host shows again (c1.js wasHid) — probe9: f8 at 400 K/100%; pK label gap was 8 px edge, now 12 (c2.js lineAt, meta ringLabelBox.gap); s14 sum push label: does not fit right of 'free piston' (report numbers: label 400 px, needs x to 1422 > room 1058). TODO: extra JPEG sheet of moving frames at end state (reduced motion) in artifacts/01 + list in report.
+- scratch-check re-run after soft/heat/tire/pK: PASS 396 (sc4.txt).
+- Next: chem.js, zoomchecks.js, then full suite.
+
+## session 6
+- chem.js written (tools/slides-kit/parts/lessons/7-4/chem.js): PASS 204 checks on deck/d74.html (kit-out-c1).
+- Next: zoomchecks.js, then full suite, registry built:true, build.py 7 4, part V, end-state sheet, report.
+- zoomchecks.js written; zoom light PASS (kit-out-z3, 651 states, min fill 62%), all 17 explicit checks PASS.
+- slide fixes for zoom: s08 rdV column widths (rows 39-50% -> 78%), s15 warm-up 38 px (59.6% -> 62%), s09/s10 bands grouped in .capgrp (short lines 53-59%),
+  .zflow flex rows for .tbl.tl/.tbl.rvt (s11/s14 rows overflowed margins at 1x).
+- chem: crop rule added (glyph-based); em-box-only: s08/s12 tub crop edge through "V = ..." readout em box (glyphs clear by 2 px) -> open question.
+- end-state sheets: tools/endstates.js + tools/endsheet.py -> shots/end/endstates-1/2.jpg (regenerate from the final deck).
+- Next: registry built:true, build.py 7 4, full suite, xcheck dry run, build --all md5s, artifacts, report.
+- full suite restarted on a548ed58 (th 34 px fix after fonts FAIL on 32 px headers); quick audits PASS (kit-out-q1)
+## session 7
+- fonts FAIL on .tbl.rd th 32px -> 34px (css line 101); deck a548ed58; quick audits PASS (kit-out-q1); full suite re-running -> suite74.txt / kit-out-74
+- tables.md (slides, option layouts), canvas-table.md, contrast.md made; artifacts: bench/ (regenerated), sheets/endstates-*, xcheck/, tables/, logs/scratch-check-bench.log
+- report written with @@placeholders@@ (fill after suite: SUITETABLE, XCHECKFAILS, XCHECKNEW, MINFONT, ZOOMLINE, CHEMLINE, MD5TABLE, GITSTATUS, DECK*, EXTRAQ, SLIDETABLE, LAYOUTTABLE)
+- next: suite end -> copy logs/contact/zoom sheets; xcheck non-dry with scratch bp; build --all md5; fill report
