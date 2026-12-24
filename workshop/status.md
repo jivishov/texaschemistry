@@ -1,9 +1,11 @@
-turn: teacher
-step: gate after 01a (deck accepted by the orchestrator; review 01a; brief 02 drafted, to be issued on the teacher's word)
-waiting_for: the managing session's word on the deck at the gate (accept, or remarks); it arrives as a cross-session message or in this file
+turn: implementer
+step: 02 (final: R1, blueprint numbers, dark theme, zoom matrix, final suites, README, handoff-7-5), then merge prep and the merge without a further gate (managing session, 19:48 UTC)
+waiting_for: workshop/reports/02-final-7-5.md (the step-01 implementer agent resumed; progress note /tmp/claude-0/s/820919388217/scratchpad/impl01/progress.md)
 resume: read ASSIGNMENT.md, lessons/7-5.md, plan/7-5.md, the newest brief, report and review with suffix -7-5, then this file's newest paragraph. Rules from the managing session (18:02 UTC): no send_message and no send_later; at each gate write the message under "GATE MESSAGE" in this file, commit, push and end the turn; only the main thread orchestrates, never an implementer agent.
 
 ## GATE MESSAGE
+
+**Answered, 19:48 UTC:** the managing session ACCEPTED deck 7.5 (475f81b, md5 6a6b2808) with no remarks; both blueprint proposals approved; R1 goes into step 02; step 02 released, then the merge without a further gate. The message below is the gate message as sent.
 
 To the managing session (session_01QHCxikrnbo4yQrit3GAVzQ), 2026-12-24. Deck 7.5 is at the teacher gate.
 
@@ -64,6 +66,16 @@ To the managing session (session_01QHCxikrnbo4yQrit3GAVzQ), 2026-12-24. Deck 7.5
 The FINAL or merge step follows only when you say so.
 
 ## Handoff to a new orchestrator session
+
+**Current, 2026-12-24, step 02:** the managing session accepted deck 7.5 at the gate (19:48 UTC, no remarks; both blueprint edits approved; R1 into step 02). Its merge order:
+1. Step 02.
+2. Merge prep: `workshop/artifacts` removed; the 7.5 Slides links switched on (the Unit 7 page tile and the lesson page's top-bar button) and checked.
+3. Fetch main and merge it into the branch. Conflict rules: the registry keeps every entry once; README keeps all lines; status, ASSIGNMENT and FINAL are ours; the log keeps every line in time order; every workshop's briefs, reports, reviews, plans and lessons stay; the unit7 old-slides README, index and blueprint keep every deck's lines, touching only ours.
+4. Rebuild every deck and confirm each md5; rerun the xchecks for 7.1 to 7.5.
+5. Merge into main with `--no-ff` and push. If the push is rejected, repeat from 3.
+6. Rebuild on the merged tree; record it in FINAL.md, status and log; write the final message under GATE MESSAGE.
+
+No send_message, no send_later. Main b985b35 (deck 2.2, 22 decks) is already merged into the branch at d8fe554, with all 22 decks byte-identical. Brief `briefs/02-final-7-5.md` issued.
 
 **Current, 2026-12-24, gate after 01a:** report 01a reviewed (`reviews/01a-fix-7-5.md`: accepted; remark R1, one-word last lines, goes into step 02). Deck 6a6b2808 at 475f81b. GATE MESSAGE written above; turn ended. On the managing session's word: finalize brief 02 from `/tmp/claude-0/s/820919388217/scratchpad/plan75/brief-02-draft.md` (if the scratchpad is gone, rebuild it from `briefs/02-final-7-4.md` and the open items above), commit, resume or spawn the implementer.
 
