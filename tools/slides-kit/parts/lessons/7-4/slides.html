@@ -1,0 +1,787 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-az" viewBox="0 0 160 120"><rect x="62" y="8" width="24" height="82" rx="12" class="f-card2 k-ink" stroke-width="3"/><circle cx="74" cy="98" r="15" class="f-temp k-ink" stroke-width="3"/><rect x="69" y="80" width="10" height="12" class="f-temp"/><path d="M20 112h120" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M98 24h26M98 44h18M98 64h18M98 84h26" class="k-ink" stroke-width="4" stroke-linecap="round"/><path d="M132 96v-60M124 46l8-10 8 10" fill="none" class="k-temp" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-ks" viewBox="0 0 160 120"><path d="M40 10v100" class="k-ink" stroke-width="5"/><path d="M40 106h82" class="k-temp" stroke-width="6" stroke-linecap="round"/><path d="M40 86h20M40 66h28M40 46h20M40 26h28" class="k-ink" stroke-width="4" stroke-linecap="round"/><path d="M86 66h40M86 26h40" class="k-muted" stroke-width="4" stroke-dasharray="6 5"/><path d="M118 98l8 8-8 8" fill="none" class="k-temp" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-ch" viewBox="0 0 160 120"><path d="M46 60v36a14 14 0 0 0 14 14h24a14 14 0 0 0 14-14V60L86 44V30H58v14Z" class="f-card2 k-ink" stroke-width="3" stroke-linejoin="round"/><ellipse cx="72" cy="18" rx="20" ry="14" class="f-card2 k-ink" stroke-width="3"/><rect x="118" y="14" width="18" height="64" rx="9" class="f-card2 k-ink" stroke-width="3"/><circle cx="127" cy="90" r="13" class="f-temp k-ink" stroke-width="3"/><rect x="123" y="40" width="8" height="44" class="f-temp"/></symbol>
+<symbol id="ic-gl" viewBox="0 0 160 120"><rect x="12" y="26" width="86" height="80" rx="6" class="f-card2 k-ink" stroke-width="7"/><circle cx="55" cy="66" r="24" class="f-card k-an" stroke-width="4"/><path d="M55 66l14-14" class="k-an" stroke-width="5" stroke-linecap="round"/><rect x="118" y="14" width="18" height="64" rx="9" class="f-card2 k-ink" stroke-width="3"/><circle cx="127" cy="90" r="13" class="f-temp k-ink" stroke-width="3"/><rect x="123" y="40" width="8" height="44" class="f-temp"/></symbol>
+<symbol id="ic-comb" viewBox="0 0 160 120"><rect x="6" y="34" width="44" height="52" rx="10" class="f-card2 k-an" stroke-width="4"/><rect x="58" y="34" width="44" height="52" rx="10" class="f-card2 k-ink" stroke-width="4"/><rect x="110" y="34" width="44" height="52" rx="10" class="f-card2 k-temp" stroke-width="4"/><text x="28" y="72" text-anchor="middle" font-size="32" font-weight="700" class="f-an">P</text><text x="80" y="72" text-anchor="middle" font-size="32" font-weight="700" class="f-ink">V</text><text x="132" y="72" text-anchor="middle" font-size="32" font-weight="700" class="f-temp">T</text></symbol>
+<symbol id="ic-ex" viewBox="0 0 160 120"><path d="M16 8v100h136" fill="none" class="k-ink" stroke-width="4"/><path d="M30 92L72 64" class="k-ink" stroke-width="4" stroke-dasharray="7 6"/><path d="M72 64L144 16" class="k-ink" stroke-width="4"/><circle cx="84" cy="56" r="7" class="f-an"/><circle cx="108" cy="40" r="7" class="f-an"/><circle cx="132" cy="24" r="7" class="f-an"/></symbol>
+<symbol id="ic-m1" viewBox="0 0 160 120"><rect x="6" y="54" width="32" height="48" rx="6" class="f-wat k-ink" stroke-width="3"/><rect x="44" y="54" width="32" height="48" rx="6" class="f-wat k-ink" stroke-width="3"/><rect x="82" y="54" width="32" height="48" rx="6" class="f-wat k-ink" stroke-width="3"/><rect x="120" y="54" width="32" height="48" rx="6" class="f-wat k-ink" stroke-width="3"/><path d="M14 40h16M52 34h16M90 28h16M128 22h16" class="k-temp" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="ic-m2" viewBox="0 0 160 120"><ellipse cx="46" cy="50" rx="30" ry="36" class="f-card2 k-ink" stroke-width="3"/><path d="M46 86l-6 12h12Z" class="f-ink"/><rect x="92" y="30" width="56" height="74" rx="6" class="f-card2 k-ink" stroke-width="7"/><circle cx="120" cy="60" r="14" class="f-card k-an" stroke-width="4"/><path d="M120 60l8-8" class="k-an" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-m3" viewBox="0 0 160 120"><circle cx="62" cy="66" r="44" class="k-ink" stroke-width="4" fill="#2b2f33"/><circle cx="62" cy="66" r="22" class="k-ink" stroke-width="3" fill="#8a939b"/><path d="M138 10a24 24 0 1 0 12 40a20 20 0 1 1-12-40Z" class="f-card2 k-ink" stroke-width="3"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Temperature: Charles's and Gay-Lussac's laws" data-sec="Lesson 7.4" data-ref="Reading §7.4">
+  <h2>Temperature: Charles's and <span class="gl">Gay-Lussac's</span> laws</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>Why do tire-pressure warnings come on the morning after a blue norther? And what does the light tell the driver?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The reading's and the blueprint's question, "Why do tire-pressure warnings come on the morning after a blue norther, and what does the light tell the driver?" (20 words), is split on screen into two sentences of 14 words or fewer with its words kept (plan call 3). The blueprint's scene: "A blue norther can drop the temperature 40 °F in minutes, and the next morning many dashboards show a tire warning, though nobody let air out." Slide 3 shows the scene as a drawing; slide 17 answers it with the tire; the exit ticket (slide 23) argues it. <b>Periods.</b> One and a half periods. Period 1 is slides 1 to 14 (about 44 minutes): the hook and the launch, heating a gas two ways, the four baths and the extrapolation, absolute zero and the Kelvin scale, the rigid bulb, the history, Charles's and Gay-Lussac's laws, and the one-picture summary. Period 2 starts at slide 15 (about 37.5 minutes): the warm-up, the combined gas law, the tire in the norther, I do, we do, you do, the checkpoints, the predictions and the exit ticket; the missions fill the rest of the period. <b>Order.</b> Lesson 7.2 built pressure from collisions; 7.3 held the temperature and changed the volume (Boyle's law); 7.4 holds the amount of gas and changes the temperature; 7.5 brings all four quantities together; 7.6 mixes gases. <b>Left out on purpose.</b> The amount of gas is never a variable here, and the gas constant and the ideal gas law wait for 7.5. Heat as a transfer of energy waits for Unit 10: today a temperature only measures the particles' average kinetic energy. <b>Safety for the whole deck</b> (the blueprint's 1(C)): "sealed containers are never heated"; hot water is handled by the teacher (the reading: "Hot water scalds. In a real lab the teacher handles the hot bath."). The baths, the bulb and the tire are models labeled "Simulation only."; no lab procedure is taught on a slide. <b>Models.</b> The heat cylinder is a model: flat, slowed about 130 billion times, the molecules drawn 2.5 times their real size and so closer than in air; its caption prints both numbers and ends "Colors are a code." The baths, the plots and the tire are labeled "Simulation only." (the bath readings scatter a little, as the reading's model does; the tire's night is illustrative, not recorded). The bottle, the norther and the soft bag are drawings. <b>Sources</b> (the reading's list): OpenStax Chemistry 2e, 9.2; Gay-Lussac's 1802 paper and Thomson's 1848 paper (Le Moyne College classic chemistry texts); Dalton's essays (Manchester Memoirs vol. 5, part 2, 1802); the National Weather Service, Amarillo (blue northers; 12 December 1919); 49 CFR 571.138, FMVSS No. 138; the General Motors bulletin 09-03-16-002B posted by NHTSA; the U.S. Tire Manufacturers Association; the U.S. Standard Atmosphere, 1976; the NOAA State Climate Extremes Committee (Texas's record low). <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"One and a half periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="A balloon on a bottle" data-sec="Hook" data-ref="Reading §7.4.2 (a kitchen test)">
+  <h2>A balloon on a bottle</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="bottle" aria-label="A drawing: an empty bottle with a balloon stretched over its mouth, the balloon limp; then the bottle stands in a bowl of hot tap water and the balloon stands up; then it stands in ice water and the balloon shrinks and is pulled into the neck."></div>
+    <div class="stack card band">
+      <p class="line" id="s02-l0" data-label="the bottle">A balloon is stretched over an empty bottle's mouth.</p>
+      <p class="line" id="s02-l1" data-label="predict">Stand the bottle in hot tap water. What will the balloon do?</p>
+      <p class="line" id="s02-l2" data-label="hot water">The balloon stands up.</p>
+      <p class="line" id="s02-l3" data-label="predict">Now move it to ice water. What will the balloon do?</p>
+      <p class="line" id="s02-l4" data-label="ice water">It shrinks and is pulled into the neck.</p>
+      <div class="anl" id="s02-an" data-label="a kitchen puzzle"><p class="tag">A kitchen puzzle</p><p class="anlt">No air got in or out. Why does the same air fill more room when warm?</p></div>
+    </div>
+  </div>
+  <aside class="notes">No particles and no numbers yet: the kitchen version of the reading's flask in four baths (§7.4.2). A balloon stretched over an empty bottle stands up in hot tap water and is pulled into the neck in ice water. Safety: hot tap water, never boiling, and the teacher handles it; the bottle is open to the balloon, never a sealed container heated ("sealed containers are never heated"). The deck shows a drawing; if you show it live, you handle the hot water. The predictions are easy on purpose: an entry for every student. Collect words or sketches; do not judge. Slide 6 answers the puzzle with particles. Listen for "hot air rises", "the air gets bigger", "the cold sucks it in" (Misconception 1 (the blueprint): "Heating a gas makes its particles bigger." Its correction: "The particles keep their size. They move faster, hit the walls harder and more often, and push a free piston or balloon outward.")</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:still",focus:"s02-sim",t:0.25,note:"A balloon is stretched over an empty bottle's mouth. The bottle holds only air. Ask: what is inside the bottle?"},
+    {show:"s02-l1",hide:"s02-l0",t:0.5,note:"Prediction: stand the bottle in hot tap water. What will the balloon do? Hands up for \"grows\", \"shrinks\", \"nothing\". Count; do not judge. Hot tap water only, never boiling; the teacher handles it."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:hot",t:0.25,note:"The balloon stands up. The prediction's answer. Ask: did any air get in? No: the balloon sealed the bottle."},
+    {show:"s02-l3",hide:"s02-l2",t:0.5,note:"Prediction: now move it to ice water. What will the balloon do? Hands up. Listen for \"the cold sucks it in\"."},
+    {show:"s02-l4",hide:"s02-l3",stage:"s02-sim:ice",t:0.25,note:"It shrinks and is pulled into the neck. The prediction's answer."},
+    {show:"s02-an",hide:"s02-l4",t:0.5,note:"A kitchen puzzle: no air got in or out. Why does the same air fill more room when warm? Leave it open; slide 6 answers it with particles. Listen for \"hot air rises\" and \"the air gets bigger\" (misconception 1)."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="A night in a blue norther" data-sec="Launch" data-ref="Reading §7.4 opener">
+  <h2>A night in a blue norther</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="norther" aria-label="A drawing of one night: a parked car under a warm afternoon sky at 4 PM, its dashboard lamp off; then a dark band of cloud, the blue norther, sweeps across and the chip reads Midnight, 35 °F; then at 6 AM, 30 °F, frost on the tire and the dashboard's tire-pressure lamp lit."></div>
+    <div class="card band fband" id="s03-band"><div class="stack">
+      <p class="line" id="s03-l0" data-label="the afternoon">4&nbsp;PM: a warm Texas afternoon. The car is parked, and the warning is off.</p>
+      <p class="line" id="s03-l1" data-label="a blue norther">A blue norther is a fast cold front. In Amarillo in 1919, the temperature fell 44&nbsp;°F in one hour.</p>
+      <p class="line" id="s03-l2" data-label="the norther arrives">The norther arrives. By midnight it is 35&nbsp;°F.</p>
+      <p class="line" id="s03-l3" data-label="predict">Nobody touches the car all night. What might change inside its tires?</p>
+      <p class="line" id="s03-l4" data-label="dawn">6&nbsp;AM: 30&nbsp;°F. The tire-pressure warning is on.</p>
+      <p class="line" id="s03-l5" data-label="nobody let air out">Nobody let air out of the tires.</p>
+    </div>
+    <p class="simcap lbl" id="s03-band-m0" data-cap="s03-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>Why do tire-pressure warnings come on the morning after a blue norther?</p><p>And what does the light tell the driver?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><div><ol class="frames"><li>I think the warning comes on because <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>cold</span> <span>air inside</span> <span>pressure</span> <span>slower</span></p></div><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener: "A blue norther is a fast cold front. It sweeps south across Texas in autumn and winter. The weather service in Amarillo describes drops of 40 °F or more in a few minutes. At Amarillo, on one day in 1919, the temperature fell 44 °F in an hour. The morning after a norther, many drivers see a tire-pressure warning. Nobody let air out." Its fuller form: at Amarillo on 12 December 1919, the temperature fell 44 °F in the hour after noon (the National Weather Service, Amarillo). Say the Spanish: norte (frente frío repentino). The night is the reading's illustrative one (75 °F at 4 PM to 30 °F at 6 AM), a drawing, not a recorded night. The starter and the bank hint without answering; do not resolve the question here. Collect the ideas: slide 17 revisits them, where this car's tire turns out to have been low already. Listen for "the cold lets the air out" and "the cold always turns the light on" (Misconception 5 (the blueprint): "A blue norther alone can trip the warning on a tire filled to its placard." Its correction: "A 35 psi tire filled at 75 °F reads about 30.8 psi at 30 °F, above the 26.25 psi warning point.")</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:pm",focus:"s03-sim",t:0.25,note:"4 PM: a warm Texas afternoon, 75 °F. The car is parked, and the tire-pressure warning on the dashboard is off. The caption says it: a drawing of one night."},
+    {show:"s03-l1",hide:"s03-l0",t:0.5,note:"A blue norther is a fast cold front. The weather service in Amarillo describes drops of 40 °F or more in a few minutes; at Amarillo on 12 December 1919 the temperature fell 44 °F in the hour after noon. In Spanish: norte, frente frío repentino."},
+    {show:"s03-l2",hide:"s03-l1",stage:"s03-sim:front",t:0.25,note:"The norther arrives. By midnight it is 35 °F."},
+    {show:"s03-l3",hide:"s03-l2",t:0.5,note:"Prediction: nobody touches the car all night. What might change inside its tires? Students write one idea. Collect three; do not judge."},
+    {show:"s03-l4",hide:"s03-l3",stage:"s03-sim:am",t:0.25,note:"6 AM: 30 °F. Frost on the tire, and the tire-pressure warning is on."},
+    {show:"s03-l5",hide:"s03-l4",t:0.25,note:"Nobody let air out of the tires. Ask: so what changed?"},
+    {show:"s03-dq",hide:["s03-sim", "s03-band"],t:0.25,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1.0,note:"Sixty seconds with the starter and the word bank. Collect two answers; do not correct. Listen for \"the cold lets the air out\" and \"the cold always turns the light on\" (misconception 5). Slide 17 answers it; the exit ticket (slide 23) argues it."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §7.4 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="scale lbl"><span>A&nbsp;=&nbsp;1 finger</span><span>B&nbsp;=&nbsp;2 fingers</span><span>C&nbsp;=&nbsp;3 fingers</span></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Heat a gas. What happens to its particles?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>They get bigger.</span></li><li class="opt"><b>B</b><span>They get heavier.</span></li><li class="opt"><b>C</b><span>They move faster.</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Compare the same gas at 20&nbsp;°C and at 10&nbsp;°C.</p><p class="q">How much more average kinetic energy do its particles have at 20&nbsp;°C?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>About 3.5% more</span></li><li class="opt"><b>B</b><span>Twice as much</span></li><li class="opt"><b>C</b><span>The same</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">A full tire cools from 75&nbsp;°F to 30&nbsp;°F. Does the warning come on?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes, the cold turns it on.</span></li><li class="opt"><b>B</b><span>No, it stays above the warning point.</span></li><li class="opt"><b>C</b><span>Only if the tire is new.</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 23 returns all three answers. The questions are the reading's anticipation guide statements ag1, ag2 and ag5 as A, B or C, one per objective; the options are the deck's own (the guide has statements only). ag3 ("Followed back on a graph, the volume of a gas at constant pressure reaches zero near −273 °C.") is slide 8's prediction; ag4 ("Gay-Lussac's 1802 paper reported the law of pressure and temperature.") is slide 11's history (plan call 13).</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.5,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"they get bigger\" (misconception 1)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.75,note:"Count hands. Listen for \"twice as much\" (misconception 2)."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. Listen for \"the cold turns it on\" (misconception 5). Keep the three counts for slide 23."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §7.4 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>7.4.1</b><span>explain with particle hits why warmed gas expands or pushes harder.</span></li>
+        <li><b>7.4.2</b><span>find absolute zero from data, use kelvins, and tell who found what.</span></li>
+        <li><b>7.4.3</b><span>use the gas laws to explain a tire warning after a norther.</span></li></ul></div>
+      <div class="words w3" id="s05-wa" data-label="words 1 to 3">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a thermometer with an empty column above a floor line"><use href="#ic-az"/></svg><p class="t">absolute zero</p><p class="es">cero absoluto</p><p class="m">The lowest possible temperature. Nothing can be colder.</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a scale of steps that starts at a bottom line"><use href="#ic-ks"/></svg><p class="t">Kelvin scale</p><p class="es">escala Kelvin</p><p class="m">A temperature scale that starts at absolute zero. Its steps match Celsius degrees.</p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a flask with a balloon, beside a thermometer"><use href="#ic-ch"/></svg><p class="t">Charles's law</p><p class="es">ley de Charles</p><p class="m">The law for a gas's volume and temperature, at one pressure.</p></div>
+      </div>
+      <div class="words w3" id="s05-wb" data-label="words 4 to 6">
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a rigid box with a pressure dial, beside a thermometer"><use href="#ic-gl"/></svg><p class="t"><span class="gl">Gay-Lussac's</span> law</p><p class="es">ley de <span class="gl">Gay-Lussac</span></p><p class="m">The law for a gas's pressure and temperature, in one volume.</p></div>
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: three boxes: P, V and T"><use href="#ic-comb"/></svg><p class="t">combined gas law</p><p class="es">ley combinada de los gases</p><p class="m">One law for a gas whose pressure, volume and temperature all change.</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: three data points on a line, the line dashed past them toward the axis"><use href="#ic-ex"/></svg><p class="t">extrapolation</p><p class="es">extrapolación</p><p class="m">Following a graph's line past the measured data, to estimate a value.</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><svg class="sw" viewBox="0 0 40 46" aria-hidden="true"><path d="M12 4v38" class="k-ink" stroke-width="4"/><path d="M22.3 7A59.3 59.3 0 0 1 22.3 39" fill="none" class="k-an" stroke-width="6" stroke-linecap="round"/></svg>pressure (P)</span><span><i class="i-t">T</i>temperature (T)</span><span><i class="i-n">#</i>particles (number, speed, energy)</span><span><svg class="sw" viewBox="0 0 132 46" aria-hidden="true"><circle cx="21" cy="23" r="17" class="f-n2 k-ink" stroke-width="3"/><circle cx="66" cy="23" r="13" class="f-he k-ink" stroke-width="3"/><circle cx="111" cy="23" r="17" class="f-etoh k-ink" stroke-width="3"/><circle cx="111" cy="23" r="9.4" fill="none" class="k-ink" stroke-width="2.5"/></svg>gas particle (color = which gas)</span></div>
+  </div>
+  <aside class="notes">The Unit 7 color code, set by Lesson 7.1 (plan section 3), the four legend entries word for word: pressure (P) is blue (the wall-hit marks, an arc just outside the wall line); temperature (T) is a burnt orange of its own (every °C, K and °F that is the subject); particles (number, speed, energy) violet (lilac in the dark theme); gas particles in the reading's species colors, each disc with a dark outline. Volume is ink with its unit and an outlined vessel (no legend entry). The six words are the glossary's (part 4), each meaning cut to 14 words or fewer, the laws by their conditions only (plan call 11); the glossary's full meanings are said on each law's slide. Said, not shown: directly proportional (directamente proporcional), absolute pressure (presión absoluta), gauge pressure (presión manométrica), Boyle's law (ley de Boyle), average kinetic energy (energía cinética promedio), temperature (temperatura), blue norther (norte, frente frío repentino). Gay-Lussac's law is also called Amontons's law (slide 11).</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.5,note:"Read the three targets. Students copy 7.4.1 to 7.4.3. They rate themselves on slide 24."},
+    {show:"s05-wa",hide:"s05-ican",t:0.75,note:"Choral reading: English term, then the Spanish cognate. Absolute zero, cero absoluto: the lowest possible temperature. Kelvin scale, escala Kelvin: it starts at absolute zero, and its steps match Celsius degrees. Charles's law, ley de Charles: volume and temperature, at one pressure."},
+    {show:"s05-wb",hide:"s05-wa",t:0.75,note:"Gay-Lussac's law, ley de Gay-Lussac: pressure and temperature, in one volume. Combined gas law, ley combinada de los gases: pressure, volume and temperature all change. Extrapolation, extrapolación: following a graph's line past the data."},
+    {show:"s05-leg",t:0.5,note:"Color code: pressure blue, temperature burnt orange, particles violet, and each gas its own color with a dark outline. Colors are a code: every model says so."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Heated under a free piston" data-sec="Heating a gas" data-ref="Reading §7.4.1">
+  <h2>Heated under a free piston</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="heat" aria-label="A model cylinder, 12 nanometers long at full volume: ten nitrogen molecules under a free piston, the walls at 200 kelvins, a short blue arc marking each hit on a wall or on the piston's face and an arrow for the push of the air outside; then the walls warm to 300 and 400 kelvins, the molecules move faster, and the piston moves out to 75% and then 100% of full."></div>
+    <div class="ptrow rows b12" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="the model">A model: 10 nitrogen molecules under a free piston, at 200&nbsp;K.</p>
+      <p class="caprow" id="s06-p1" data-label="the hits">Each mark is one hit. The air outside pushes in on the piston.</p>
+      <p class="caprow" id="s06-p2" data-label="predict">Warm the walls to 300&nbsp;K. What will the particles do? And the piston?</p>
+      <p class="caprow" id="s06-p3" data-label="300 K">The particles speed up. The piston moves out to 75% of full.</p>
+      <p class="caprow" id="s06-p4" data-label="400 K">400&nbsp;K: the piston is all the way out, at 100%.</p>
+      <p class="caprow" id="s06-p5" data-label="the answer picture">Same size, just faster: harder hits push the piston out.</p>
+    </div><p class="simcap lbl" id="s06-row-m0" data-cap="s06-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover pchk" id="s06-cq" data-label="check">      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">The gas under a free piston is warmed. Why does the piston move out?</p>
+        <ol class="opts col1" id="s06-opts" data-lay="col"><li class="opt" id="s06-a" data-ok="0" data-fb="Particles keep their size. They move faster."><b>A</b><span>The particles get bigger.</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. It moves out until the pressure is back where it started."><b>B</b><span>Faster particles hit it harder and more often.</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="Harder, more frequent hits push it out, whichever way the piston faces."><b>C</b><span>Warm gas is lighter, so it rises.</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. It moves out until the pressure is back where it started.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s06-cv" data-label="rule"><div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Warm a gas, and its particles move faster.</p><p class="big">They hit harder and more often, so a free piston moves out.</p><p class="big">Spread out, the gas's hits on each area come less often.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §7.4.1: "The kinetic molecular theory says this. A gas's kelvin temperature is proportional to the particles' average kinetic energy. Warm a gas, and its particles move faster. Each one hits a wall harder. It also reaches the walls more often. Both push harder on the walls. The particles do not grow. Only their speeds change." "A free piston or a thin balloon moves outward. The gas spreads out. Its hits on each area come less often. The wall stops when the pressure is back where it started. So at a constant pressure, a warmer gas fills more space." As Lesson 7.1 taught it: the average kinetic energy is proportional to the kelvin temperature. The cylinder is the deck's model (plan section 4): ten nitrogen molecules, drawn 2.5 times their real size, slowed about 130 billion times; the walls hold the temperature; the piston rests where the air outside balances the gas, at 6, 9 and 12 nm for 200, 300 and 400 K. It prints no pressure (plan call 7). The reading's own heat box (40 molecules, the pressure held by feedback) is the Try it. Ask the bank's u74-r1 aloud: a gas under a free piston is warmed from 300 K to 400 K; why does the piston move out? (faster particles hit harder and more often, and it moves out until the pressure is back where it began; not "the particles grow" and not "heat is a gas"). The check is u74-s1; the bank's full feedback for C: "The piston moves out because of harder and more frequent hits, in any direction the piston faces." Misconception 1 (the blueprint): "Heating a gas makes its particles bigger." Its correction: "The particles keep their size. They move faster, hit the walls harder and more often, and push a free piston or balloon outward."</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-p0", "s06-sim", "s06-row"],stage:"s06-sim:f200/still",focus:"s06-sim",t:0.25,note:"A model: ten nitrogen molecules under a free piston, the walls at 200 K. The caption says how much it is slowed and how much larger the molecules are drawn. Colors are a code: blue marks are hits, orange is temperature."},
+    {show:"s06-p1",hide:["s06-p0"],stage:"s06-sim:f200",t:0.25,note:"The model moves. Each short blue mark is one hit on a wall or on the piston's face. The arrow is the air outside, pushing in on the piston. The piston rests where the pushes balance."},
+    {show:"s06-p2",hide:["s06-p1"],t:0.5,note:"Prediction: warm the walls to 300 K. What will the particles do? And the piston? Students write both. Collect three answers. Listen for \"the particles get bigger\" and \"hot air rises\" (misconception 1)."},
+    {show:"s06-p3",hide:["s06-p2"],stage:"s06-sim:f300",t:0.25,note:"The walls warm to 300 K. The particles speed up, and the piston moves out to 75% of full. The prediction's answer. Ask: did the particles grow? No: same size, faster."},
+    {show:"s06-p4",hide:["s06-p3"],stage:"s06-sim:f400",t:0.25,note:"400 K: the piston is all the way out, at 100% of full. 200 K to 400 K doubled the temperature in kelvins; the volume went from 50% to 100%."},
+    {show:["s06-check", "s06-cq"],hide:["s06-sim", "s06-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone, its subject in its stem. Listen for \"they get bigger\" and \"warm gas rises\"."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-b": "right", "s06-check": "done"},t:0.5,note:"B is right: faster particles hit it harder and more often. It moves out until the hits on each area are back to the starting pressure. A (the particles get bigger): particles keep their size; they move faster. C (warm gas is lighter, so it rises): the piston moves out because of harder and more frequent hits, in any direction the piston faces."},
+    {show:["s06-rule", "s06-cv"],hide:"s06-cq",t:1.0,note:"Students copy the rule card: warm a gas, and its particles move faster. They hit harder and more often, so a free piston moves out. Spread out, the gas's hits on each area come less often, so the piston stops when the pressure is back where it started."},
+    {show:["s06-p5", "s06-sim", "s06-row"],hide:["s06-cv", "s06-p4"],focus:"s06-sim",t:0.25,note:"The answer's picture, live at 400 K: the same molecules, the same size, just faster. Their harder, more frequent hits pushed the piston out. The thread: warmer particles hit harder and more often."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="Heated in a rigid box" data-sec="Heating a gas" data-ref="Reading §7.4.1">
+  <h2>Heated in a rigid box</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="heat" aria-label="The same model cylinder with its piston pinned at 75% of full, so the box cannot change size: ten nitrogen molecules, the walls at 300 kelvins, a short blue arc marking each hit; then the walls warm to 400 kelvins and the molecules move faster in the same space."></div>
+    <div class="ptrow rows b12" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow c40" id="s07-p0" data-label="the model">The same gas at 300&nbsp;K. The piston is pinned: the box is rigid, fixed in size.</p>
+      <p class="caprow" id="s07-p1" data-label="300 K">The walls hold it at 300&nbsp;K.</p>
+      <p class="caprow" id="s07-p2" data-label="the answer picture">Faster particles, the same space: harder hits, more often.</p>
+    </div><p class="simcap lbl" id="s07-row-m0" data-cap="s07-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover pchk" id="s07-cq" data-label="check">      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s07-q">A rigid bulb warms from 300&nbsp;K to 400&nbsp;K. What does its pressure do?</p>
+        <ol class="opts col1" id="s07-opts" data-lay="col"><li class="opt" id="s07-a" data-ok="0" data-fb="The volume is fixed, so the faster particles cannot spread out. The pressure rises."><b>A</b><span>It stays the same: fixed volume.</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="In a rigid bulb the particles have the same space. They move faster and push harder."><b>B</b><span>It falls: the particles spread out.</span></li><li class="opt" id="s07-c" data-ok="1" data-fb="Right. 400&nbsp;K&nbsp;÷&nbsp;300&nbsp;K&nbsp;=&nbsp;1.33: about a third more."><b>C</b><span>It rises about a third: harder hits, more often.</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">C. 400&nbsp;K&nbsp;÷&nbsp;300&nbsp;K&nbsp;=&nbsp;1.33: about a third more.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s07-cv" data-label="rule"><div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A rigid container cannot move.</p><p class="big">So the harder, more frequent hits raise the pressure instead.</p></div></div>
+    <div class="pcover" id="s07-cv2" data-label="card">      <div class="card" id="s07-c1" data-label="cooling"><p class="tag">Cooling</p><p>Cooling does the opposite: slower particles, less push. A car's tire is close to rigid.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §7.4.1: "What happens next depends on the container. A rigid container cannot move. So the harder, more frequent hits raise the pressure instead." "Cooling runs both stories backward. The particles slow down. Either the volume shrinks or the pressure falls. A car's tires are close to rigid. So a cold night lowers the pressure of their air." Lesson 7.1's warming box (150 K to 300 K) showed the same faster hits; the new idea here is the pressure. The model prints no pressure (plan call 7): count the marks on the face if asked, but the number is the kelvin ratio. Ask the bank's u74-r2 aloud: in the heat box with the volume held, the walls go from 300 K to 400 K; about how does the pressure change? (it rises by about a third, 400 K ÷ 300 K = 1.33; not "the same" and not "it doubles"). The 1.33 is the kelvin ratio, which slide 10 measures in the baths. The check is u74-s2, its stem and options cut (plan call 6); the bank's full stem: "A rigid bulb of gas is warmed from 300 K to 400 K. What happens to the pressure?"; its options: "It rises by about a third: the hits are harder and come more often." / "It stays the same: the volume is fixed." / "It falls: the particles spread out." The tire sentence points to slide 17. Safety: the model is a drawing; "sealed containers are never heated". Misconception 1 (the blueprint): "Heating a gas makes its particles bigger." Its correction: "The particles keep their size. They move faster, hit the walls harder and more often, and push a free piston or balloon outward."</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-p0", "s07-sim", "s07-row"],stage:"s07-sim:r300/still",focus:"s07-sim",t:0.25,note:"The same gas at 300 K. Now the piston is pinned: the box cannot change size. It is rigid."},
+    {show:"s07-p1",hide:["s07-p0"],stage:"s07-sim:r300",t:0.25,note:"The model moves. The walls hold it at 300 K. Each blue mark is one hit; the pins hold the piston."},
+    {show:["s07-check", "s07-cq"],hide:["s07-sim", "s07-row"],t:1.0,note:"The check is the prediction. Hands up for A, B or C. Listen for \"it stays the same because the volume is fixed\"."},
+    {show:"s07-ans",hide:"s07-q",cls:{"s07-c": "right", "s07-check": "done"},t:0.5,note:"C is right: it rises about a third: harder hits, more often. 400 K ÷ 300 K = 1.33. A (it stays the same): the volume is fixed, so the faster particles cannot spread out; the pressure rises. B (it falls): in a rigid bulb the particles have the same space; they move faster and push harder."},
+    {show:["s07-rule", "s07-cv"],hide:"s07-cq",t:1.0,note:"Students copy the rule card: a rigid container cannot move, so the harder, more frequent hits raise the pressure instead."},
+    {show:["s07-p2", "s07-sim", "s07-row"],hide:["s07-cv", "s07-p1"],stage:"s07-sim:r400",focus:"s07-sim",t:0.25,note:"The answer's picture at 400 K: faster particles in the same space. Harder hits, more often, on the same walls: the pressure is about a third higher."},
+    {show:["s07-c1", "s07-cv2"],hide:["s07-sim", "s07-row"],t:0.25,note:"Cooling does the opposite: slower particles, softer and fewer hits, less push. A car's tire is close to rigid, so a cold night lowers its pressure. Slide 17 comes back to it."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="A flask in four baths" data-sec="Four baths" data-ref="Reading §7.4.2">
+  <h2>A flask in four baths</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="bath" aria-label="A model of a school lab: a 250 milliliter flask of air with a thin balloon over its mouth stands in a tub of room water at 22 degrees Celsius, a chip reading the bath and a readout of the gas volume, 300.0 milliliters; then the flask moves to ice water, warm water and hot water, and the balloon shrinks or swells."></div>
+    <div class="ptrow rows b11" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="the flask">A thin balloon over a 250&nbsp;mL flask of air. The gas keeps the air's pressure.</p>
+      <p class="caprow" id="s08-p1" data-label="predict">Into ice water, 22&nbsp;degrees colder. About how many mL will the gas lose?</p>
+      <p class="caprow" id="s08-p2" data-label="ice water">Ice water: 278.4&nbsp;mL, about 22&nbsp;mL less.</p>
+      <p class="caprow" id="s08-p3" data-label="warm water">Warm water: 327.9&nbsp;mL.</p>
+      <p class="caprow" id="s08-p4" data-label="hot water">About 1&nbsp;mL more for each degree warmer.</p>
+    </div><p class="simcap lbl" id="s08-row-m0" data-cap="s08-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="sidecol col acc up11" id="s08-side">
+      <table class="tbl rd rdV" id="s08-tbl" data-label="the readings table"><thead><tr><th>Bath</th><th>T (°C)</th><th>V (mL)</th></tr></thead><tbody><tr><td>Room</td><td>22</td><td class="slot"><span data-b="s08-v1" data-label="reading 1">300.0</span></td></tr><tr><td>Ice water</td><td>0</td><td class="slot"><span data-b="s08-v2" data-label="reading 2">278.4</span></td></tr><tr><td>Warm</td><td>50</td><td class="slot"><span data-b="s08-v3" data-label="reading 3">327.9</span></td></tr><tr><td>Hot</td><td>80</td><td class="slot"><span data-b="s08-v4" data-label="reading 4">359.5</span></td></tr></tbody></table>
+            <div class="card" id="s08-c1" data-label="the amount of gas"><p class="tag">The flask</p><p>The amount of gas is fixed. Only the temperature and the volume change.</p></div>
+    </div>
+    <div class="sim over" id="s08-sim2" data-sim="plot" aria-label="A graph of the four readings, volume in milliliters against temperature in degrees Celsius from minus 300 to 100: four rings close to a straight line; then the line is followed back, dashed, to zero volume near minus 274 degrees Celsius."></div>
+    <div class="ptrow rows b11" id="s08-row2" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p5" data-label="the graph">The four readings, graphed against T in °C.</p>
+      <p class="caprow" id="s08-p6" data-label="predict">Follow the line back to the left. Where will it reach zero volume?</p>
+      <p class="caprow c40" id="s08-p7" data-label="extrapolation">Following a line past the data is extrapolation. This one reaches zero near −274&nbsp;°C.</p>
+    </div><p class="simcap lbl" id="s08-row2-m0" data-cap="s08-sim2" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+  </div>
+  <aside class="notes">The reading's §7.4.2: "In class, a thin balloon is stretched over a flask of air. The flask goes into water baths: ice water, room water, warm water and hot water. The balloon shrinks in the ice water. It swells in the hot water. The rubber is thin, so the gas stays at about the air's pressure. The amount of gas is fixed. Only the temperature and the volume change." "A balloon's size is hard to measure. So a real lab often uses a syringe with a free plunger, sealed at the tip. The model reports the gas's whole volume: the flask's 250 mL plus the balloon. Its readings scatter a little." Safety: hot water is handled by the teacher (the reading: "Hot water scalds. In a real lab the teacher handles the hot bath."). The hook's bottle (slide 2) was the same test without numbers. Ask the bank's u74-r3 aloud (why does the gas stay at about the air's pressure? the thin balloon stretches until the gas matches the air outside) and u74-r4 (where does the °C line meet zero volume? near −273 °C; the model's readings meet it near −274 °C). The prediction at the plot is the anticipation guide's ag3. The fit is the least-squares line of the four readings: about 1.01 mL per degree, zero volume at −274.4 °C. "The next slide explains that temperature."</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-tbl", "s08-p0", "s08-v1", "s08-sim", "s08-row", "s08-side"],stage:"s08-sim:v22",focus:"s08-sim",t:0.25,note:"A model of a school lab: a thin balloon over a 250 mL flask of air, in room water at 22 °C. The gas fills 300.0 mL: the flask plus the balloon. The thin rubber lets the gas keep the air's pressure. The first reading goes in the table."},
+    {show:"s08-c1",t:0.25,note:"The amount of gas is fixed: the balloon seals the flask. Only the temperature and the volume change."},
+    {show:"s08-p1",hide:["s08-p0"],t:0.5,note:"Prediction: into ice water, 22 degrees colder. About how many mL will the gas lose? Students write a number. Collect three; do not judge."},
+    {show:["s08-p2", "s08-v2"],hide:["s08-p1"],stage:"s08-sim:v0",t:0.25,note:"Ice water: 278.4 mL, about 22 mL less: about 1 mL for each degree. The prediction's answer. The readout dashes while the flask moves, then settles."},
+    {show:["s08-p3", "s08-v3"],hide:["s08-p2"],stage:"s08-sim:v50",t:0.25,note:"Warm water, 50 °C: 327.9 mL. Hot water scalds: in a real lab the teacher handles the hot bath."},
+    {show:["s08-p4", "s08-v4"],hide:["s08-p3"],stage:"s08-sim:v80",t:0.5,note:"Hot water, 80 °C: 359.5 mL. About 1 mL more for each degree warmer. The hot bath is the teacher's."},
+    {show:["s08-p5", "s08-sim2", "s08-row2"],hide:["s08-sim", "s08-row", "s08-side", "s08-p4"],stage:"s08-sim2:vC",focus:"s08-sim2",t:0.25,note:"The four readings, graphed against T in °C: they fall close to a straight line. They scatter a little, as real readings do."},
+    {show:"s08-p6",hide:["s08-p5"],t:0.5,note:"Prediction (the anticipation guide's ag3): follow the line back to the left. Where will it reach zero volume? Students write a temperature. Listen for \"at 0 °C\"."},
+    {show:"s08-p7",hide:["s08-p6"],stage:"s08-sim2:vC/fit",t:0.5,note:"Following a line past the data is extrapolation. This one reaches zero near −274 °C (the least-squares line: −274.4 °C). The next slide explains that temperature."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Where the lines meet zero" data-sec="Absolute zero" data-ref="Reading §7.4.2">
+  <h2>Where the lines meet zero</h2>
+  <div class="body">
+    <div class="pcover" id="s09-cv0" data-label="predict"><div class="card prompt reg" id="s09-pr" data-label="predict"><p class="big">Start with 200&nbsp;mL or 100&nbsp;mL instead. Where will those lines reach zero?</p></div></div>
+    <div class="sim" id="s09-sim" data-sim="plot" aria-label="A graph of volume against temperature in degrees Celsius: three samples, 300 milliliters at 22 degrees, 200 milliliters and 100 milliliters, three straight lines followed back, dashed, to one meeting point at zero volume; then a Kelvin axis under the Celsius axis, from 0 to 373.15 kelvins."></div>
+    <div class="ptrow rows b11" id="s09-row" data-label="caption"><div class="capgrp" id="s09-row-g" data-zoom="caption" data-label="the caption band"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="three samples">More gas or less: every line reaches zero at −273.15&nbsp;°C.</p>
+      <p class="caprow c40" id="s09-p1" data-label="the meeting point">Absolute zero: the lowest possible temperature. Air turns liquid near −190&nbsp;°C.</p>
+      <p class="caprow" id="s09-p2" data-label="in kelvins">In kelvins, every line runs back to zero at zero.</p>
+    </div><p class="simcap lbl" id="s09-row-m0" data-cap="s09-sim" data-k="0" data-label="model caption"></p></div></div>
+    <div class="pcover pchk" id="s09-cq" data-label="check">      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09-q">Followed back, the volume line meets zero near −273&nbsp;°C. What does that temperature mark?</p>
+        <ol class="opts col1" id="s09-opts" data-lay="col"><li class="opt" id="s09-a" data-ok="1" data-fb="Right. −273.15&nbsp;°C&nbsp;=&nbsp;0&nbsp;K. Real gases turn liquid before they get there."><b>A</b><span>Absolute zero, 0&nbsp;K: the zero of the Kelvin scale.</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="Air turns liquid near −190&nbsp;°C, well above −273&nbsp;°C. The line is followed past the real gas."><b>B</b><span>The freezing point of air.</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="Texas&#x27;s coldest is far warmer than that. −273.15&nbsp;°C is the lowest temperature possible anywhere."><b>C</b><span>Texas's coldest day on record.</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">A. −273.15&nbsp;°C&nbsp;=&nbsp;0&nbsp;K. Real gases turn liquid before they get there.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s09-cv" data-label="rule"><div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">The Kelvin scale</p><p class="big">In 1848, William Thomson, later Lord Kelvin, called for an absolute scale.</p><p class="big">By 1854, with James Joule, he defined one that starts there.</p><p class="big">K = °C&nbsp;+&nbsp;273.15</p><p class="big">Kelvins have no degree sign: 295.15&nbsp;K.</p></div></div>
+    <div class="pcover" id="s09-cv2" data-label="finish it"><div class="card steps4 reg" id="s09-f" data-label="finish it"><p class="tag">Finish it</p><ol class="wsteps"><li id="s09-f1" data-label="ask first">Ask first: is 20&nbsp;°C twice as hot as 10&nbsp;°C?</li><li id="s09-f2" data-label="the ratio"><span class="nw">293.15&nbsp;K&nbsp;÷&nbsp;283.15&nbsp;K =</span> <span class="nw">1.035</span></li><li id="s09-f3" data-label="the answer">Only about 3.5% more average kinetic energy, not twice.</li></ol></div></div>
+  </div>
+  <aside class="notes">The reading's §7.4.2: "Try more gas or less, or a different gas. Every line reaches zero volume at the same temperature: −273.15 °C. This is absolute zero, the lowest possible temperature. No real gas gets there as a gas. Air turns liquid near −190 °C. The ideal model's volume would reach zero there. Its particles take up no space and do not attract." "In 1848 William Thomson, later Lord Kelvin, showed that −273 °C is a cold that can never be reached. By 1854, with James Joule, he defined a scale that starts there. Today's Kelvin scale uses steps the size of Celsius degrees. So K = °C + 273.15. Kelvins have no degree sign: 295.15 K." (the standard version: "he called for an absolute temperature scale that does not depend on any one substance"; "295.15 K, not 295.15 °K"). "In kelvins each line runs back to zero at zero. So volume is directly proportional to kelvin temperature. In Celsius it is not. 20 °C is not twice as hot as 10 °C. Doubling the kelvin temperature doubles the average kinetic energy. So every gas-law calculation uses kelvins." Nothing on the slide names absolute zero or 0 K before the answer frame. The check is u74-s3, its option C cut; the bank's: "The coldest temperature ever recorded in Texas." Ask u74-r5 (22 °C = 295.15 K; not −251.15 K, not 22 K) and u74-r6 (0 °C is not the zero of temperature) aloud. The Finish it is the reading's we2 (its hint: "Average kinetic energy is proportional to the kelvin temperature."). we1 (70 °F = 294.26 K) waits for slide 17. Predict now Q2 is answered here and revisited on slide 23. Misconception 2 (the blueprint): "A gas at 20 °C has twice the average kinetic energy it had at 10 °C." Its correction: "In kelvins the temperatures are 293.15 K and 283.15 K, only about 3.5% apart."</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-pr", "s09-cv0"],stage:"s09-sim:three",t:0.5,note:"Prediction: slide 8's 300 mL line reached zero near −274 °C. Start with 200 mL or 100 mL instead. Where will those lines reach zero? Students write a temperature for each. Collect three."},
+    {show:["s09-p0", "s09-sim", "s09-row"],hide:"s09-cv0",focus:"s09-sim",t:0.25,note:"The reading's three samples: 300 mL at 22 °C, 200 mL and 100 mL. More gas or less: every line reaches zero at −273.15 °C. The prediction's answer: the same place."},
+    {show:["s09-check", "s09-cq"],hide:["s09-sim", "s09-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone. Listen for \"air freezes there\"."},
+    {show:"s09-ans",hide:"s09-q",cls:{"s09-a": "right", "s09-check": "done"},t:0.5,note:"A is right: absolute zero, 0 K: the zero of the Kelvin scale. −273.15 °C = 0 K; real gases turn liquid before they get there. B (the freezing point of air): air turns liquid near −190 °C, well above −273 °C; the line is followed past the real gas. C (Texas's coldest day): Texas's coldest is far warmer than that; −273.15 °C is the lowest temperature possible anywhere."},
+    {show:["s09-p1", "s09-sim", "s09-row"],hide:["s09-cq", "s09-p0"],stage:"s09-sim:three/az",focus:"s09-sim",t:0.25,note:"Absolute zero: the lowest possible temperature, −273.15 °C. No real gas gets there as a gas: air turns liquid near −190 °C. The ideal model's particles take up no space and do not attract."},
+    {show:["s09-rule", "s09-cv"],hide:["s09-sim", "s09-row"],t:1.0,note:"Students copy the rule card. In 1848 William Thomson, later Lord Kelvin, called for an absolute scale; by 1854, with James Joule, he defined one that starts at absolute zero. K = °C + 273.15. Kelvins have no degree sign: 295.15 K, not 295.15 °K."},
+    {show:["s09-p2", "s09-sim", "s09-row"],hide:["s09-cv", "s09-p1"],stage:"s09-sim:three/K",focus:"s09-sim",t:0.25,note:"The Kelvin axis under the Celsius one: in kelvins, every line runs back to zero at zero. So volume is directly proportional to the kelvin temperature. Every gas-law calculation uses kelvins."},
+    {show:["s09-f", "s09-f1", "s09-cv2"],hide:["s09-sim", "s09-row"],t:0.25,note:"Finish it (the reading's we2). Ask first: is 20 °C twice as hot as 10 °C? Hands up for yes, then no. Listen for \"yes, twice\" (misconception 2)."},
+    {show:"s09-f2",t:0.25,note:"In kelvins: 293.15 K ÷ 283.15 K = 1.035."},
+    {show:"s09-f3",t:0.5,note:"Only about 3.5% more average kinetic energy, not twice. Average kinetic energy is proportional to the kelvin temperature. Predict now Q2 again on slide 23."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="A rigid bulb in four baths" data-sec="Four baths" data-ref="Reading §7.4.2">
+  <h2>A rigid bulb in four baths</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="bath" aria-label="A model of a school lab: a rigid steel bulb of air joined to a pressure sensor stands in room water at 22 degrees Celsius, the sensor reading 101.3 kilopascals; then the bulb moves to ice water, warm water and hot water, and the reading falls or rises."></div>
+    <div class="ptrow rows b11" id="s10-row" data-label="caption"><div class="capgrp" id="s10-row-g" data-zoom="caption" data-label="the caption band"><div class="stack">
+      <p class="caprow" id="s10-p0" data-label="the bulb">Now a rigid steel bulb on a pressure sensor. A lab bulb is made for this.</p>
+      <p class="caprow" id="s10-p1" data-label="predict">Into ice water. About what will the sensor read?</p>
+      <p class="caprow" id="s10-p2" data-label="ice water">Ice water: 94.0&nbsp;kPa.</p>
+      <p class="caprow" id="s10-p3" data-label="warm water">Warm water: 110.7&nbsp;kPa.</p>
+      <p class="caprow" id="s10-p4" data-label="hot water">Hot water: 121.4&nbsp;kPa.</p>
+      <p class="caprow" id="s10-p5" data-label="P/T">P/T stays near 0.343&nbsp;kPa/K in every bath.</p>
+    </div><p class="simcap lbl" id="s10-row-m0" data-cap="s10-sim" data-k="0" data-label="model caption"></p></div></div>
+    <div class="sidecol col acc up11" id="s10-side">
+      <table class="tbl rd rdP" id="s10-tbl" data-label="the readings table"><thead><tr><th>Bath</th><th>T (K)</th><th>P (kPa)</th><th class="slot"><span data-b="s10-pt" data-label="the P/T column">P/T (kPa/K)</span></th></tr></thead><tbody><tr><td>Room</td><td>295.15</td><td class="slot"><span data-b="s10-v1" data-label="reading 1">101.3</span></td><td class="slot"><span data-b="s10-pt">0.3432</span></td></tr><tr><td>Ice water</td><td>273.15</td><td class="slot"><span data-b="s10-v2" data-label="reading 2">94.0</span></td><td class="slot"><span data-b="s10-pt">0.3441</span></td></tr><tr><td>Warm</td><td>323.15</td><td class="slot"><span data-b="s10-v3" data-label="reading 3">110.7</span></td><td class="slot"><span data-b="s10-pt">0.3426</span></td></tr><tr><td>Hot</td><td>353.15</td><td class="slot"><span data-b="s10-v4" data-label="reading 4">121.4</span></td><td class="slot"><span data-b="s10-pt">0.3438</span></td></tr></tbody></table>
+    </div>
+    <div class="pcover pchk" id="s10-cq" data-label="check">      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10-q">The bulb's pressure is graphed against T in kelvins. What does the line do?</p>
+        <ol class="opts col1" id="s10-opts" data-lay="col"><li class="opt" id="s10-a" data-ok="0" data-fb="At 0&nbsp;°C the bulb still reads 94&nbsp;kPa. Zero comes near 0&nbsp;K."><b>A</b><span>It meets zero at 0&nbsp;°C.</span></li><li class="opt" id="s10-b" data-ok="1" data-fb="Right. P doubles when T in kelvins doubles: directly proportional."><b>B</b><span>It runs back close to zero at 0&nbsp;K.</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="P against T is a straight line. Only P against V curves."><b>C</b><span>It curves, like P against V.</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">B. P doubles when T in kelvins doubles: directly proportional.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="sim over" id="s10-sim2" data-sim="plot" aria-label="A graph of the bulb's four readings, pressure in kilopascals against temperature in kelvins from 0 to 400: four rings close to a straight line, which runs back, dashed, close to zero at 0 kelvins."></div>
+    <div class="ptrow rows b11" id="s10-row2" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p6" data-label="the graph">In a fixed volume, the line runs back close to zero at 0&nbsp;K.</p>
+    </div><p class="simcap lbl" id="s10-row2-m0" data-cap="s10-sim2" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+  </div>
+  <aside class="notes">The reading's §7.4.2: "The same baths can hold a rigid steel bulb on a pressure sensor. Now the volume cannot change. The pressure rises in hot water. It falls in ice water. Graphed against kelvins, the line runs back close to zero at 0 K. In a fixed volume, pressure is directly proportional to kelvin temperature." Safety: never heat a sealed jar or can (the reading: "A school lab uses a bulb made for this, joined to a sensor. Never use a sealed jar or can."); the bulb is a lab bulb made for this, and hot water is handled by the teacher (the reading: "Hot water scalds. In a real lab the teacher handles the hot bath."). The kelvin column uses slide 9's rule, K = °C + 273.15. Why P against T is straight but P against V curves: in Lesson 7.3 P and V were inversely proportional (Boyle's law); here P and T in kelvins are directly proportional. The check is u74-s5, its stem and options cut (plan call 6); the bank's full stem: "The steel bulb's pressure is graphed against T in kelvins. What does the line show?"; its options: "It runs back close to zero at 0 K, so P is directly proportional to T in kelvins." / "It meets zero at 0 °C." / "It is a curve, like P against V." The P/T column: 94.0 ÷ 273.15 = 0.3441, 101.3 ÷ 295.15 = 0.3432, 110.7 ÷ 323.15 = 0.3426, 121.4 ÷ 353.15 = 0.3438 kPa/K. The fit of P on T in °C meets zero at −274.3 °C, about −1.2 K: "close to zero at 0 K".</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-tbl", "s10-p0", "s10-v1", "s10-sim", "s10-row", "s10-side"],stage:["s10-sim:p22", "s10-sim2:pK"],focus:"s10-sim",t:0.25,note:"Now a rigid steel bulb on a pressure sensor, in room water at 22 °C, 295.15 K: 101.3 kPa. A lab bulb is made for this. Never heat a sealed jar or can."},
+    {show:"s10-p1",hide:["s10-p0"],t:0.5,note:"Prediction: into ice water. About what will the sensor read? Students write a number in kPa. Collect three."},
+    {show:["s10-p2", "s10-v2"],hide:["s10-p1"],stage:"s10-sim:p0",t:0.25,note:"Ice water, 273.15 K: 94.0 kPa. The prediction's answer: lower, by a few kPa."},
+    {show:["s10-p3", "s10-v3"],hide:["s10-p2"],stage:"s10-sim:p50",t:0.25,note:"Warm water, 323.15 K: 110.7 kPa."},
+    {show:["s10-p4", "s10-v4"],hide:["s10-p3"],stage:"s10-sim:p80",t:0.25,note:"Hot water, 353.15 K: 121.4 kPa. The teacher handles the hot bath."},
+    {show:["s10-check", "s10-cq"],hide:["s10-sim", "s10-row", "s10-side"],t:1.0,note:"The check is the prediction: the four readings will be graphed against T in kelvins. Hands up for A, B or C. Listen for \"zero at 0 °C\"."},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-b": "right", "s10-check": "done"},t:0.5,note:"B is right: it runs back close to zero at 0 K, so P is directly proportional to T in kelvins: P doubles when T in kelvins doubles. A (zero at 0 °C): at 0 °C the bulb still reads 94 kPa; zero comes near 0 K. C (a curve, like P against V): P against T is a straight line; only P against V curves."},
+    {show:["s10-p5", "s10-pt", "s10-sim", "s10-row", "s10-side"],hide:["s10-cq", "s10-p4"],focus:"s10-side",t:0.25,note:"The evidence: the P/T column. P/T stays near 0.343 kPa/K in every bath, so P is directly proportional to T in kelvins."},
+    {show:["s10-p6", "s10-sim2", "s10-row2"],hide:["s10-sim", "s10-row", "s10-side", "s10-p5"],focus:"s10-sim2",t:0.25,note:"The answer's picture: in a fixed volume, the line runs back close to zero at 0 K (the fit: about −1.2 K, within the scatter)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Who found what" data-sec="History" data-ref="Reading §7.4.2">
+  <h2>Who found what</h2>
+  <div class="body">
+    <div class="tlcol" id="s11-col">
+      <table class="tbl tl" id="s11-tl" data-label="timeline">
+        <tbody>
+          <tr><td><span class="tv" data-b="s11-t1" data-label="timeline row 1">about 1700</span></td><td><span class="tv" data-b="s11-t1">Guillaume Amontons: air's pressure rises about a third, cold water to boiling</span></td></tr>
+          <tr><td><span class="tv" data-b="s11-t2" data-label="timeline row 2">about 1787</span></td><td><span class="tv" data-b="s11-t2">Jacques Charles: gases expand the same amount. He did not publish.</span></td></tr>
+          <tr><td><span class="tv" data-b="s11-t3" data-label="timeline row 3">1801</span></td><td><span class="tv" data-b="s11-t3">John Dalton finds the same in England</span></td></tr>
+          <tr><td><span class="tv" data-b="s11-t4" data-label="timeline row 4">1802</span></td><td><span class="tv" data-b="s11-t4">Joseph Louis <span class="gl">Gay-Lussac</span> publishes careful measurements of gases expanding, crediting Charles</span></td></tr>
+          <tr><td><span class="tv" data-b="s11-t5" data-label="timeline row 5">1848 to 1854</span></td><td><span class="tv" data-b="s11-t5">William Thomson, later Lord Kelvin: an absolute scale</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pcover" id="s11-cv" data-label="card">      <div class="card" id="s11-c1" data-label="the correction"><p class="tag">A correction</p><p>His 1802 paper was on volume. Amontons studied pressure a century earlier.</p></div></div>
+    <div class="pcover" id="s11-cv2" data-label="card">      <div class="card" id="s11-c2" data-label="the name"><p class="tag"><span class="gl">Gay-Lussac's</span> law</p><p>Here, <span class="gl">Gay-Lussac's</span> law means the pressure law, in one volume. It is also called Amontons's law.</p></div></div>
+    <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">Charles did not publish. Whose 1802 paper showed gases expand by the same fraction when heated?</p>
+        <ol class="opts col1" id="s11-opts" data-lay="col"><li class="opt" id="s11-a" data-ok="0" data-fb="Amontons studied how air&#x27;s pressure rises with temperature, not its volume."><b>A</b><span>Amontons</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="William Thomson, later Lord Kelvin, called for an absolute scale much later."><b>B</b><span>Lord Kelvin</span></li><li class="opt" id="s11-c" data-ok="1" data-fb="Right. That is why the volume law carries Charles&#x27;s name."><b>C</b><span><span class="gl">Gay-Lussac,</span> crediting Charles's unpublished work</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">C. That is why the volume law carries Charles's name.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §7.4.2: "These ideas took over a century to find. Around 1700, Guillaume Amontons found that air's pressure rises by about a third from cold water to boiling water. He reasoned that air cooled enough would lose all its pressure. In about 1787, Jacques Charles found that gases expand the same amount when heated. He did not publish it. In 1802, Joseph Louis Gay-Lussac published careful measurements of gases expanding. He credited Charles. So the volume law has Charles's name. In England, John Dalton found the same thing in 1801." Said, not shown: Amontons's reasoning was an early idea of absolute zero; Charles is also known for early hydrogen balloon flights; Gay-Lussac published in Annales de Chimie, and Dalton reported his finding in October 1801. "Gay-Lussac's name is on three ideas in this course. One is Unit 6's law of combining volumes. One is the volume law of his 1802 paper. One is the pressure law. Here, Gay-Lussac's law always means the pressure law for a fixed volume. OpenStax calls it Amontons's law or Gay-Lussac's law." The check is u74-s4, its stem cut and the dates cut from the options (plan call 5); the bank's full stem: "Whose 1802 paper showed that different gases expand by the same fraction between melting ice and boiling water, and credited Jacques Charles?"; its options: "Gay-Lussac, in 1802, crediting Charles's unpublished work of about 1787." / "Amontons, around 1700." / "Lord Kelvin, in 1848." Ask u74-r7 aloud (Gay-Lussac's 1802 paper was on volume and credited Charles; not the pressure law, not the Kelvin scale). The anticipation guide's ag4 is this misconception. Misconception 4 (the blueprint): "Gay-Lussac's 1802 paper reported the law of pressure and temperature." Its correction: "His 1802 paper was on volume, and it credited Charles's unpublished work. Amontons had studied pressure about a century earlier."</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-t1", "s11-tl"],t:0.25,note:"About 1700: Guillaume Amontons found that air's pressure rises by about a third from cold water to boiling water. He reasoned that air cooled enough would lose all its pressure: an early idea of absolute zero."},
+    {show:"s11-t2",t:0.25,note:"About 1787: Jacques Charles found that gases expand the same amount when heated. He did not publish. He is also known for early hydrogen balloon flights."},
+    {show:["s11-check", "s11-cq"],hide:"s11-col",t:1.0,note:"Hands up for A, B or C. The check stands alone; the timeline steps back. Listen for \"Amontons\"."},
+    {show:"s11-ans",hide:"s11-q",cls:{"s11-c": "right", "s11-check": "done"},t:0.5,note:"C is right: Gay-Lussac, in 1802, crediting Charles's unpublished work of about 1787. That is why the volume law carries Charles's name; John Dalton found the same in England in 1801. A (Amontons, around 1700): Amontons studied how air's pressure rises with temperature, not its volume. B (Lord Kelvin, in 1848): William Thomson, later Lord Kelvin, called for an absolute temperature scale in 1848, long after the volume law was found."},
+    {show:["s11-t3", "s11-col"],hide:"s11-cq",t:0.25,note:"1801: John Dalton found the same thing in England, independently; he reported it in October 1801."},
+    {show:"s11-t4",t:0.25,note:"1802: Joseph Louis Gay-Lussac published careful measurements of gases expanding, in Annales de Chimie. He credited Charles, so the volume law has Charles's name."},
+    {show:"s11-t5",t:0.25,note:"1848 to 1854: William Thomson, later Lord Kelvin, called for an absolute scale and, with James Joule, defined one (slide 9)."},
+    {show:["s11-c1", "s11-cv"],hide:"s11-col",t:0.25,note:"The correction (the blueprint's): his 1802 paper was on volume. Amontons studied pressure a century earlier. Listen for \"Gay-Lussac found the pressure law in 1802\" (misconception 4)."},
+    {show:["s11-c2", "s11-cv2"],hide:"s11-cv",t:0.5,note:"The name: here, Gay-Lussac's law means the pressure law, in one volume. It is also called Amontons's law (OpenStax). Gay-Lussac's name is on three ideas: Unit 6's combining volumes, the 1802 volume law, and this pressure law."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Charles's law" data-sec="The laws" data-ref="Reading §7.4.3">
+  <h2>Charles's law</h2>
+  <div class="body">
+    <div class="pcover" id="s12-cv" data-label="rule"><div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Charles's law</p><p class="big">Charles's law: for a fixed amount of gas at one pressure,</p><p class="big">V₁/T₁ = V₂/T₂</p><p class="big">V doubles when T in kelvins doubles (directly proportional).</p><p class="big">The temperatures must be in kelvins.</p></div></div>
+    <div class="pcover" id="s12-cv2" data-label="card">      <div class="card" id="s12-c1" data-label="why kelvins"><p class="tag">Why kelvins</p><p>In Celsius, 22&nbsp;°C to 0&nbsp;°C would give 0 × V₁/22: no volume at all. But the flask still holds gas.</p></div></div>
+    <div class="sim" id="s12-sim" data-sim="bath" aria-label="The flask with its thin balloon in room water at 22 degrees Celsius, 300.0 milliliters; then it moves into ice water and the readout settles at 278.4 milliliters."></div>
+    <div class="ptrow rows b11" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="the model's reading">The model read 278.4&nbsp;mL, within its scatter.</p>
+    </div><p class="simcap lbl" id="s12-row-m0" data-cap="s12-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="sidecol col acc up11" id="s12-side">
+      <div class="card steps4 reg" id="s12-w" data-label="watch"><p class="tag">Watch</p><p class="wq" id="s12-w-q" data-label="the question">The flask's 300.0&nbsp;mL at 22.0&nbsp;°C goes into ice water.</p><ol class="wsteps"><li id="s12-w1" data-label="ask first">Ask first: colder gas at one pressure fills less space.</li><li id="s12-w2" data-label="the working"><span class="nw">V₂ =</span> <span class="nw">300.0&nbsp;mL&nbsp;×&nbsp;273.15&nbsp;K&nbsp;÷&nbsp;295.15&nbsp;K</span></li><li id="s12-w3" data-label="the answer"><span class="nw">V₂ =</span> <span class="nw">277.6&nbsp;mL</span></li></ol></div>
+    </div>
+    <div class="pcover pchk" id="s12-cq" data-label="check">      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s12-q">A balloon holds 2.50&nbsp;L of air at 22&nbsp;°C. A San Antonio car warms it to 60&nbsp;°C, at one pressure. What volume does it fill?</p>
+        <ol class="opts" id="s12-opts" data-lay="row"><li class="opt" id="s12-a" data-ok="1" data-fb="Right. 2.50&nbsp;L&nbsp;×&nbsp;333.15&nbsp;K&nbsp;÷&nbsp;295.15&nbsp;K&nbsp;=&nbsp;2.82&nbsp;L."><b>A</b><span>about 2.82&nbsp;L</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="That uses the Celsius temperatures, 60/22. Change both temperatures to kelvins first."><b>B</b><span>about 6.82&nbsp;L</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="That turns the temperature ratio upside down. A warmer gas at the same pressure fills more space, not less."><b>C</b><span>about 2.21&nbsp;L</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">A. <span class="nw">2.50&nbsp;L&nbsp;×&nbsp;333.15&nbsp;K&nbsp;÷&nbsp;295.15&nbsp;K =</span> <span class="nw">2.82&nbsp;L.</span></p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §7.4.3: "Charles's law says this. For a fixed amount of gas at one pressure, volume is directly proportional to kelvin temperature. V/T stays the same. So the ratio before a change equals the ratio after it." "The volumes can be in any one unit. The temperatures must be in kelvins. A Celsius temperature gives nonsense. Gas cooled from 22 °C to 0 °C would shrink to 0 × V₁/22. That is no volume at all. But the flask still holds gas. Before you calculate, decide the direction. Warmer gas at one pressure fills more space." The glossary's meaning, said now: "For a fixed amount of gas at a constant pressure, the volume is directly proportional to the kelvin temperature: V₁/T₁ = V₂/T₂." The Watch is the reading's we5 (its hint: "Celsius would give 0 mL here. Does the flask really hold no gas?"); its check: "300.0 mL × 0.9255 = 277.6 mL. The model's reading in ice water, 278.4 mL, differs by its scatter." The Watch's question heads its card in the side column beside the bath. The check is the bank's u74-r8, its stem cut (plan call 6); the bank's full stem: "A balloon holds 2.50 L of air at 22 °C. It is left in a car in San Antonio that reaches 60 °C, at the same pressure. What volume does it fill?" Its wrong options: 6.82 L uses 60/22 in Celsius; 2.21 L turns the ratio upside down. The reading's we4 check: "Warmer, so larger, but only by 13%: the kelvin temperature rose by a factor of 1.13, not 60/22." we6 waits for slide 18. Misconception 3 (the blueprint): "Celsius temperatures can go into a gas-law ratio." Its correction: "Gas cooled from 22 °C to 0 °C would shrink to 0 × V₁/22, no volume at all, though the flask still holds gas."</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-rule", "s12-cv"],stage:"s12-sim:v22",t:1.0,note:"Students copy the rule card. Charles's law: for a fixed amount of gas at one pressure, V₁/T₁ = V₂/T₂. V doubles when T in kelvins doubles: directly proportional. The temperatures must be in kelvins."},
+    {show:["s12-c1", "s12-cv2"],hide:"s12-cv",t:0.25,note:"Why kelvins: in Celsius, 22 °C to 0 °C would give 0 × V₁/22, no volume at all. But the flask still holds gas. Listen for \"just use the Celsius numbers\" (misconception 3)."},
+    {show:["s12-w", "s12-w-q", "s12-sim", "s12-row", "s12-side"],hide:"s12-cv2",focus:"s12-sim",t:0.25,note:"Watch (the reading's we5): the flask's 300.0 mL at 22.0 °C goes into ice water at 0.0 °C. What volume should it fill?"},
+    {show:"s12-w1",t:0.25,note:"Ask first: colder gas at one pressure fills less space. So the answer must be less than 300.0 mL."},
+    {show:"s12-w2",t:0.25,note:"V₂ = V₁T₂/T₁ = 300.0 mL × 273.15 K ÷ 295.15 K. Both temperatures in kelvins."},
+    {show:"s12-w3",t:0.25,note:"V₂ = 277.6 mL. Less, as it should be: 300.0 mL × 0.9255."},
+    {show:"s12-p0",stage:"s12-sim:v0",t:0.25,note:"The model read 278.4 mL in ice water, within its scatter of about 1 mL."},
+    {show:["s12-check", "s12-cq"],hide:["s12-sim", "s12-row", "s12-side"],t:1.0,note:"Hands up for A, B or C. Ask first: warmer gas at one pressure, larger or smaller? Listen for \"about 6.82 L\" (Celsius)."},
+    {show:"s12-ans",hide:"s12-q",cls:{"s12-a": "right", "s12-check": "done"},t:0.5,note:"A is right: about 2.82 L. V₂ = 2.50 L × 333.15 K ÷ 295.15 K = 2.82 L. Warmer gas at the same pressure fills more space, but only by 13%. B (about 6.82 L): that uses the Celsius temperatures, 60/22; change both temperatures to kelvins first. C (about 2.21 L): that turns the temperature ratio upside down; a warmer gas at the same pressure fills more space, not less."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s13" data-period="1" data-title="Gay-Lussac's law" data-sec="The laws" data-ref="Reading §7.4.3">
+  <h2><span class="gl">Gay-Lussac's</span> law</h2>
+  <div class="body">
+    <div class="pcover" id="s13-cv" data-label="rule"><div class="card rule reg" id="s13-rule" data-label="rule"><p class="tag"><span class="gl">Gay-Lussac's</span> law</p><p class="big"><span class="gl">Gay-Lussac's</span> law: for a fixed amount of gas in one volume,</p><p class="big">P₁/T₁ = P₂/T₂</p><p class="big">The pressures must be absolute.</p><p class="big">The temperatures must be in kelvins.</p></div></div>
+    <div class="sim" id="s13-sim" data-sim="bath" aria-label="The rigid steel bulb on its pressure sensor in room water at 22 degrees Celsius, 101.3 kilopascals; then it moves into the hot bath at 80 degrees Celsius and the sensor settles at 121.4 kilopascals."></div>
+    <div class="ptrow rows b11" id="s13-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s13-p0" data-label="the model's reading">The model read 121.4&nbsp;kPa, within its scatter.</p>
+    </div><p class="simcap lbl" id="s13-row-m0" data-cap="s13-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="sidecol col acc up11" id="s13-side">
+      <div class="card steps4 reg" id="s13-w" data-label="watch"><p class="tag">Watch</p><p class="wq" id="s13-w-q" data-label="the question">The steel bulb, from 101.3&nbsp;kPa at 22.0&nbsp;°C into the hot bath.</p><ol class="wsteps"><li id="s13-w1" data-label="the law"><span class="nw">P₂ =</span> <span class="nw">P₁T₂ ÷ T₁</span></li><li id="s13-w2" data-label="the working"><span class="nw">P₂ =</span> <span class="nw">101.3&nbsp;kPa&nbsp;×&nbsp;353.15&nbsp;K&nbsp;÷&nbsp;295.15&nbsp;K</span></li><li id="s13-w3" data-label="the answer"><span class="nw">P₂ =</span> <span class="nw">121.2&nbsp;kPa</span></li></ol></div>
+      <div class="card steps4 reg" id="s13-f" data-label="finish it"><p class="tag">Finish it</p><p class="wq" id="s13-f-q" data-label="predict">A jar is sealed with air at 101.3&nbsp;kPa and 20&nbsp;°C. Heated to 100&nbsp;°C, about how many kPa more?</p><ol class="wsteps"><li id="s13-f1" data-label="the working"><span class="nw">P₂ =</span> <span class="nw">101.3&nbsp;kPa&nbsp;×&nbsp;373.15&nbsp;K&nbsp;÷&nbsp;293.15&nbsp;K</span></li><li id="s13-f2" data-label="the answer"><span class="nw">P₂ =</span> <span class="nw">128.9&nbsp;kPa</span>: about 28&nbsp;kPa more on the lid and glass.</li></ol></div>
+    </div>
+    <div class="pcover" id="s13-cv2" data-label="safety"><div class="card rule reg" id="s13-safe" data-label="safety"><p class="tag">Safety</p><p class="big">This is why a sealed container must never be heated.</p><p class="big">Its walls cannot give, so it can burst.</p><p class="big">A school lab uses a bulb made for this.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §7.4.3: "Gay-Lussac's law says this. For a fixed amount of gas in one volume, pressure is directly proportional to kelvin temperature. The pressures must be absolute. The temperatures must be in kelvins." "This law is why a sealed container must never be heated. Its walls cannot give. So the pressure keeps rising until it bursts. A school lab uses a bulb made for this, joined to a sensor. Never use a sealed jar or can." The glossary's meaning, said now: "For a fixed amount of gas in a constant volume, the pressure is directly proportional to the kelvin temperature: P₁/T₁ = P₂/T₂. It is also called Amontons's law." The Watch is the reading's we7 ("Hotter in a fixed volume, so higher, by the factor 1.197. The model reads 121.4 kPa, within its scatter."). The Finish it is we9, said in full: "A jar is sealed with air at 101.3 kPa and 20 °C. If it were heated to 100 °C, what would the pressure of the air inside become?" 128.9 kPa, about 28 kPa more push on every part of the lid and glass; "Any liquid inside would add its vapor too, so a real sealed jar is far more dangerous." (said only). No graded check here (plan call 11): every bulb item, u74-r9 and we8, is answered by slide 10's table; ask them aloud (u74-r9: 121.2 kPa; not 368 kPa from 80/22 in Celsius, not 101.3 kPa "because the bulb is sealed"; we8: 93.75 kPa in ice water, below the air outside). Safety: never heat a sealed jar or can (the reading: "A school lab uses a bulb made for this, joined to a sensor. Never use a sealed jar or can."); "sealed containers are never heated". Misconception 3 (the blueprint): "Celsius temperatures can go into a gas-law ratio." Its correction: "Gas cooled from 22 °C to 0 °C would shrink to 0 × V₁/22, no volume at all, though the flask still holds gas."</aside>
+  <script>Deck.frames('s13',[
+    {show:["s13-rule", "s13-cv"],stage:"s13-sim:p22",t:1.0,note:"Students copy the rule card. Gay-Lussac's law: for a fixed amount of gas in one volume, P₁/T₁ = P₂/T₂. The pressures must be absolute. The temperatures must be in kelvins."},
+    {show:["s13-w", "s13-w-q", "s13-sim", "s13-row", "s13-side"],hide:"s13-cv",focus:"s13-sim",t:0.25,note:"Watch (the reading's we7): the steel bulb's air is at 101.3 kPa at 22.0 °C. It goes into the hot bath at 80.0 °C. What should the sensor read? Ask first: hotter in a fixed volume, higher or lower?"},
+    {show:"s13-w1",t:0.25,note:"Gay-Lussac's law, the amount of gas and the volume held: P₂ = P₁T₂ ÷ T₁."},
+    {show:"s13-w2",t:0.25,note:"P₂ = 101.3 kPa × 353.15 K ÷ 295.15 K. Absolute pressure: the sensor reads the whole pressure."},
+    {show:"s13-w3",t:0.25,note:"P₂ = 121.2 kPa. Higher, by the factor 1.197."},
+    {show:"s13-p0",stage:"s13-sim:p80",t:0.25,note:"The model read 121.4 kPa in the hot bath, within its scatter. The teacher handles the hot bath."},
+    {show:["s13-f", "s13-f-q"],hide:["s13-w", "s13-p0"],t:0.5,note:"Prediction: a jar is sealed with air at 101.3 kPa and 20 °C. Heated to 100 °C, about how many kPa more? Students write a number. Never heat a sealed jar or can: this is on paper only."},
+    {show:"s13-f1",t:0.25,note:"Finish it (the reading's we9): P₂ = 101.3 kPa × 373.15 K ÷ 293.15 K."},
+    {show:"s13-f2",t:0.25,note:"P₂ = 128.9 kPa: about 28 kPa more push on every part of the lid and glass. Any liquid inside would add its vapor too, so a real sealed jar is far more dangerous."},
+    {show:["s13-safe", "s13-cv2"],hide:["s13-sim", "s13-row", "s13-side"],cue:"slide 14: One picture",t:0.75,note:"The safety card: this is why a sealed container must never be heated. Its walls cannot give, so it can burst. A school lab uses a bulb made for this, joined to a sensor. Never use a sealed jar or can. Listen for \"just use the Celsius numbers\" in the jar question (misconception 3)."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s14" data-period="1" data-title="One picture: warmer particles hit harder and more often" data-sec="Summary" data-ref="Reading §7.4 Review">
+  <h2>One picture: warmer particles hit harder and more often</h2>
+  <div class="body">
+    <div class="s14l"><div class="pcol" id="s14-pc"><div class="sim" id="s14-sim" data-sim="heat" aria-label="The summary cylinder: ten nitrogen molecules under a free piston at 400 kelvins, all the way out at 100% of full, a short blue arc marking each hit on a wall or on the piston's face."></div><p class="simcap lbl" id="s14-cap-m0" data-cap="s14-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+      <div class="card" id="s14-th" data-label="the thread"><p>Warmer particles hit harder and more often.</p></div>
+    </div>
+    <div class="s14r">
+      <table class="tbl rvt" id="s14-tbl" data-label="the review table">
+        <tbody>
+          <tr><td><span class="rv" id="s14-r1" data-label="row 1"><span class="ro">Particles</span><span class="rx">Warmer particles hit harder and more often. A free wall moves out; a rigid one feels more pressure.</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r2" data-label="row 2"><span class="ro">Kelvins</span><span class="rx">K = °C&nbsp;+&nbsp;273.15; absolute zero is 0&nbsp;K&nbsp;=&nbsp;−273.15&nbsp;°C</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r3" data-label="row 3"><span class="ro">Charles's law</span><span class="rx">V₁/T₁ = V₂/T₂ at one pressure</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r4" data-label="row 4"><span class="ro"><span class="gl">Gay-Lussac's</span> law</span><span class="rx">P₁/T₁ = P₂/T₂ in one volume; absolute pressures</span></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1: the cylinder at 400 K, and the reading's review table (Idea | In short), its first four rows, cut, one per press. The thread: "Warmer particles hit harder and more often." (the reading's review: "warmer: faster particles hit harder and more often"). The reading's review lines, said: "7.4.1 Heated, the particles move faster: at constant pressure the gas expands; in a fixed volume its pressure rises." "7.4.2 V and P against T are straight lines that, extrapolated, reach zero at −273.15 °C, the zero of the Kelvin scale. Amontons (about 1700), Charles (about 1787), Dalton (1801), Gay-Lussac (1802) and Thomson (1848 to 1854) built the story." The table's last two rows (the combined gas law; the tire) are period 2. Period 1 ends here; the next period opens with the warm-up, then the combined gas law and the tire.</aside>
+  <script>Deck.frames('s14',[
+    {show:"s14-tbl",stage:"s14-sim:sum/still",focus:"s14-sim",t:0.25,note:"The cylinder at 400 K, at rest, and the review table's four rows to fill: an idea, then what it says in short."},
+    {stage:"s14-sim:sum",label:"the model moves",t:0.25,note:"The model moves: faster particles, harder and more frequent hits, the free piston all the way out. Ask: what do the particles do?"},
+    {show:"s14-r1",t:0.5,note:"Row 1, particles: warmer particles hit harder and more often. A free wall moves out; a rigid one feels more pressure (slides 6 and 7)."},
+    {show:"s14-r2",t:0.5,note:"Row 2, kelvins: K = °C + 273.15; absolute zero is 0 K = −273.15 °C (slide 9)."},
+    {show:"s14-r3",t:0.25,note:"Row 3, Charles's law: V₁/T₁ = V₂/T₂ at one pressure (slides 8 and 12)."},
+    {show:"s14-r4",t:0.25,note:"Row 4, Gay-Lussac's law: P₁/T₁ = P₂/T₂ in one volume, with absolute pressures (slides 10 and 13)."},
+    {show:"s14-th",hide:"s14-pc",t:0.5,note:"The thread line, said together: warmer particles hit harder and more often. The table stays up. End of period 1."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s15" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §7.4.1 to §7.4.3">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow" id="s15-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>22&nbsp;°C = <span class="gap"></span> K.</li><li>From 300&nbsp;K to 600&nbsp;K, the pressure <span class="gapk"><span class="gap"></span>.</span></li><li>A fixed volume uses <span class="gap"></span> law.</li></ol><p class="bank"><b>Word bank:</b> <span>295.15</span> <span>doubles</span> <span><span class="gl">Gay-Lussac's</span></span> <span>Charles's</span> <span>halves</span></p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s15-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>What is 22&nbsp;°C in kelvins?</td><td class="slot"><span data-b="s15-a1" data-label="answer 1">295.15&nbsp;K: add 273.15.</span></td></tr>
+        <tr><td>A rigid tank's gas warms from 300&nbsp;K to 600&nbsp;K. What happens to its pressure?</td><td class="slot"><span data-b="s15-a2" data-label="answer 2">It doubles: P is directly proportional to T in kelvins.</span></td></tr>
+        <tr><td>Which law fits a fixed amount of gas in one volume?</td><td class="slot"><span data-b="s15-a3" data-label="answer 3"><span class="gl">Gay-Lussac's</span> law: P₁/T₁ = P₂/T₂.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: the Kelvin scale (slide 9; the bank's u74-r5, 295.15 K, not −251.15 K and not 22 K), the rigid box and bulb (slides 7 and 10: P directly proportional to T in kelvins, 600 K ÷ 300 K = 2), and Gay-Lussac's law (slide 13). Question 3 leads to the tire, which is close to rigid (slide 7). The frames and the bank are the RULES 7 support for the written answers.</aside>
+  <script>Deck.frames('s15',[
+    {t:0.25,note:"Students read the three questions while you take attendance."},
+    {show:"s15-q",timer:90,t:1.5,note:"Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s15-a1",t:0.25,note:"295.15 K: add 273.15. Kelvins have no degree sign. Listen for \"−251.15 K\" (subtracting) and \"22 K\"."},
+    {show:"s15-a2",t:0.25,note:"It doubles: P is directly proportional to T in kelvins. 600 K ÷ 300 K = 2. Harder hits, more often, on the same walls."},
+    {show:"s15-a3",t:0.25,note:"Gay-Lussac's law: P₁/T₁ = P₂/T₂, with absolute pressures and kelvins. A car's tire is close to rigid: keep it in mind for slide 17."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="Everything changes at once" data-sec="The laws" data-ref="Reading §7.4.3">
+  <h2>Everything changes at once</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="soft" aria-label="A drawing of a soft bag of air beside three chips: 4.00 liters, 100.0 kilopascals and 27 degrees Celsius; then the chips change to 80.0 kilopascals and minus 3 degrees Celsius and the bag swells a little, to 4.50 liters."></div>
+    <div class="ptrow rows b11" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p0" data-label="the bag">A soft bag: 4.00&nbsp;L of air at 100.0&nbsp;kPa and 27&nbsp;°C.</p>
+      <p class="caprow" id="s16-p1" data-label="predict">The bag goes to 80.0&nbsp;kPa and −3&nbsp;°C. Larger or smaller overall?</p>
+      <p class="caprow" id="s16-p2" data-label="the answer picture">At 80.0&nbsp;kPa and −3&nbsp;°C, the bag fills 4.50&nbsp;L.</p>
+    </div><p class="simcap lbl" id="s16-row-m0" data-cap="s16-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover pchk" id="s16-cq" data-label="check">      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s16-q">A gas changes pressure, volume and temperature at once. Which equation describes it?</p>
+        <ol class="opts col1" id="s16-opts" data-lay="col"><li class="opt" id="s16-a" data-ok="0" data-fb="Boyle&#x27;s law alone needs the temperature to stay the same."><b>A</b><span>P₁V₁ = P₂V₂</span></li><li class="opt" id="s16-b" data-ok="0" data-fb="Charles&#x27;s law alone needs the pressure to stay the same."><b>B</b><span>V₁/T₁ = V₂/T₂</span></li><li class="opt" id="s16-c" data-ok="1" data-fb="Right. The combined gas law, for a fixed amount of gas."><b>C</b><span>P₁V₁/T₁ = P₂V₂/T₂, with absolute pressures and kelvins</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">C. The combined gas law, for a fixed amount of gas.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s16-cv" data-label="rule"><div class="card rule reg xcard" id="s16-rule" data-label="rule"><p class="tag">The combined gas law</p><p class="big xmain">P₁V₁/T₁ = P₂V₂/T₂</p><p class="xrow"><span class="xeq">P₁V₁/<s>T₁</s> = P₂V₂/<s>T₂</s></span><span class="xt">Cross out the T's: Boyle's law.</span></p><p class="xrow"><span class="xeq"><s>P₁</s>V₁/T₁ = <s>P₂</s>V₂/T₂</span><span class="xt">The P's: Charles's law.</span></p><p class="xrow"><span class="xeq">P₁<s>V₁</s>/T₁ = P₂<s>V₂</s>/T₂</span><span class="xt">The V's: <span class="gl">Gay-Lussac's</span> law.</span></p></div></div>
+    <div class="pcover" id="s16-cv2" data-label="watch"><div class="card steps4 reg" id="s16-w" data-label="watch"><p class="tag">Watch</p><ol class="wsteps"><li id="s16-w1" data-label="the law"><span class="nw">V₂ =</span> <span class="nw">V₁&nbsp;×&nbsp;(P₁/P₂)&nbsp;×&nbsp;(T₂/T₁)</span></li><li id="s16-w2" data-label="the working"><span class="nw">V₂ =</span> <span class="nw">4.00&nbsp;L&nbsp;×&nbsp;(100.0/80.0)&nbsp;×&nbsp;(270.15/300.15)</span></li><li id="s16-w3" data-label="the two ratios">Lower pressure:&nbsp;×&nbsp;1.25, larger. Colder:&nbsp;×&nbsp;0.90, smaller.</li><li id="s16-w4" data-label="the answer"><span class="nw">V₂ =</span> <span class="nw">4.50&nbsp;L</span>: a little larger.</li></ol></div></div>
+  </div>
+  <aside class="notes">The reading's §7.4.3: "Often all three quantities change at once. For a fixed amount of gas, the combined gas law joins the three laws: P₁V₁/T₁ = P₂V₂/T₂. Cross out any quantity that stays the same. Cross out the T's, and Boyle's law is left. Cross out the P's for Charles's law. Cross out the V's for Gay-Lussac's law." "Solve it as a starting value times two ratios. Check each ratio's direction alone." "A ratio upside down is the commonest error." (checkpoint 3, slide 22, returns to it). The bag is a drawing of the reading's we10; its chips print the reading's numbers. The check is u74-s7, asked as the prediction, under a title that does not name the law (plan call 6). Ask we12 aloud: Boyle's half volume doubles the pressure, and the warm hand adds almost 6%. The bank's u74-r10 (the chip bag) waits for slide 18.</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-p0", "s16-sim", "s16-row"],stage:"s16-sim:start",focus:"s16-sim",t:0.25,note:"A drawing: a soft bag holds 4.00 L of air at 100.0 kPa and 27 °C. Its pressure, its volume and its temperature can all change."},
+    {show:["s16-check", "s16-cq"],hide:["s16-sim", "s16-row"],t:1.0,note:"The check is the prediction: which equation describes a gas whose pressure, volume and temperature all change at once? Hands up for A, B or C."},
+    {show:"s16-ans",hide:"s16-q",cls:{"s16-c": "right", "s16-check": "done"},t:0.5,note:"C is right: P₁V₁/T₁ = P₂V₂/T₂, with absolute pressures and kelvins: the combined gas law, for a fixed amount of gas. A (P₁V₁ = P₂V₂): Boyle's law alone needs the temperature to stay the same. B (V₁/T₁ = V₂/T₂): Charles's law alone needs the pressure to stay the same."},
+    {show:["s16-rule", "s16-cv"],hide:"s16-cq",t:1.0,note:"Students copy the cross-out card. P₁V₁/T₁ = P₂V₂/T₂. Cross out what stays the same: the T's leave Boyle's law, the P's Charles's law, the V's Gay-Lussac's law."},
+    {show:["s16-p1", "s16-sim", "s16-row"],hide:["s16-cv", "s16-p0"],focus:"s16-sim",t:0.5,note:"Prediction: the bag goes to 80.0 kPa and −3 °C. Larger or smaller overall? Students write one word and a reason. Collect three; some will say smaller because it got colder."},
+    {show:["s16-w", "s16-w1", "s16-cv2"],hide:["s16-sim", "s16-row"],t:0.25,note:"Watch (the reading's we10). Solve it as a starting value times two ratios: V₂ = V₁ × (P₁/P₂) × (T₂/T₁)."},
+    {show:"s16-w2",t:0.25,note:"V₂ = 4.00 L × (100.0/80.0) × (270.15/300.15). Both temperatures in kelvins: 27 °C = 300.15 K, −3 °C = 270.15 K."},
+    {show:"s16-w3",t:0.25,note:"Check each ratio's direction alone. Lower pressure outside: × 1.25, larger. Colder: × 0.90, smaller. A ratio upside down is the commonest error."},
+    {show:"s16-w4",t:0.25,note:"V₂ = 4.50 L: a little larger. The pressure won over the cold."},
+    {show:["s16-p2", "s16-sim", "s16-row"],hide:["s16-cv2", "s16-p1"],stage:"s16-sim:move",focus:"s16-sim",t:0.25,note:"The answer's picture: at 80.0 kPa and −3 °C, the bag fills 4.50 L. The prediction's answer: larger overall."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="Tires in a blue norther" data-sec="The tire" data-ref="Reading §7.4.3">
+  <h2>Tires in a blue norther</h2>
+  <div class="body">
+    <div class="pcover" id="s17-cv" data-label="rule"><div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">The warning light</p><p class="big">A federal standard, FMVSS No.&nbsp;138, sets the warning light.</p><p class="big">The placard is the tire pressure on the car's door sticker.</p><p class="big">Below 75% of a 35&nbsp;psi placard, 26.25&nbsp;psi, the light must come on.</p></div></div>
+    <div class="pcover" id="s17-cv1" data-label="rule"><div class="card rule reg" id="s17-rule2" data-label="rule"><p class="tag">Gauge, absolute and kelvins</p><p class="big">A gauge reads the pressure above the air's.</p><p class="big">At sea level, absolute pressure = gauge&nbsp;+&nbsp;14.7&nbsp;psi.</p><p class="big">K&nbsp;=&nbsp;(°F&nbsp;−&nbsp;32)&nbsp;×&nbsp;5/9&nbsp;+&nbsp;273.15</p></div></div>
+    <div class="sim" id="s17-sim" data-sim="tire" aria-label="An illustrative night, not a recorded one: a car tire beside two chips, the time and temperature and the gauge reading, and a dashboard lamp, off; beside it a graph of the gauge reading in pounds per square inch from 4 PM to 6 AM, with a dashed line at the latest warning point, 26.25 psi. The tire filled to 35 psi at 4 PM cools through the night and reads 30.8 psi at 6 AM, above the line; then a tire filled to 29 psi falls to 25.3 psi, below the line, and the lamp lights."></div>
+    <div class="ptrow rows b11" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0" data-label="the tire">4&nbsp;PM, 75&nbsp;°F: the tire is filled to its 35&nbsp;psi placard.</p>
+      <p class="caprow" id="s17-p1" data-label="predict">Will this full tire reach the dashed line by 6&nbsp;AM?</p>
+      <p class="caprow" id="s17-p2" data-label="dawn">By 6&nbsp;AM, at 30&nbsp;°F, the gauge reads 30.8&nbsp;psi.</p>
+      <p class="caprow" id="s17-p3" data-label="the answer picture">A tire filled to only 29&nbsp;psi at 4&nbsp;PM: 25.3&nbsp;psi at dawn, warning on.</p>
+    </div><p class="simcap lbl" id="s17-row-m0" data-cap="s17-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s17-cv2" data-label="watch"><div class="card steps4 reg" id="s17-w" data-label="watch"><p class="tag">Watch</p><ol class="wsteps"><li id="s17-w1" data-label="the givens"><span class="nw">P₁ =</span> <span class="nw">35&nbsp;+&nbsp;14.7 =</span> <span class="nw">49.7&nbsp;psi</span>; <span class="nw">T₁ =</span> <span class="nw">297.04&nbsp;K</span>; <span class="nw">T₂ =</span> <span class="nw">272.04&nbsp;K</span></li><li id="s17-w2" data-label="the working"><span class="nw">P₂ =</span> <span class="nw">49.7&nbsp;psi&nbsp;×&nbsp;272.04&nbsp;K&nbsp;÷&nbsp;297.04&nbsp;K =</span> <span class="nw">45.52&nbsp;psi</span></li><li id="s17-w3" data-label="the gauge"><span class="nw">Gauge: 45.52&nbsp;−&nbsp;14.7 =</span> <span class="nw">30.8&nbsp;psi.</span></li></ol></div></div>
+    <div class="pcover pchk" id="s17-cq" data-label="check">      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s17-q">A warning light set at 26.25&nbsp;psi is on after a norther. What does it show?</p>
+        <ol class="opts col1" id="s17-opts" data-lay="col"><li class="opt" id="s17-a" data-ok="0" data-fb="A full 35&nbsp;psi tire reads about 30.8&nbsp;psi at 30&nbsp;°F, above the warning point."><b>A</b><span>The cold alone always lights the warning.</span></li><li class="opt" id="s17-b" data-ok="1" data-fb="Right. A full tire stays above it, so this tire started low."><b>B</b><span>The tire was already low before the cold.</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="The warning answers the pressure. The pressure falls with the kelvin temperature."><b>C</b><span>The sensor freezes.</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">B. A full tire stays above it, so this tire started low.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §7.4.3: "Tires are a big part of the story. Since 2007, every new U.S. car has a tire-pressure warning. A federal safety standard, FMVSS No. 138, sets the rule. The warning must come on within 20 minutes of driving. It must come on once a tire falls below 75% of the placard. The placard is the pressure printed on the door sticker. For a 35 psi placard, that is 26.25 psi." The standard's table minimum (20 psi) is lower for this tire; a maker may light it sooner, so check the gauge. "A tire gauge reads gauge pressure, the pressure above the air's. Gas laws need absolute pressure: the gauge reading plus the air's 14.7 psi at sea level." The reading's night uses 14.7 psi. we1 (70 °F = 294.26 K) and we3 (30 °F = 272.04 K) are the conversions: K = (°F − 32) × 5/9 + 273.15. The Watch is the reading's we13. The rule of thumb, about 1 psi for each 10 °F (the GM bulletin; the U.S. Tire Manufacturers Association says 1 to 2 psi): the law gives about 0.9 psi with absolute pressures and 0.7 with the gauge alone (we17, we18; the bank's u74-r12). Ask u74-r11 aloud. The check is u74-s8, its stem and options cut; the bank's full stem: "After a norther, a warning light set at 26.25 psi is on at dawn. What does that show?"; its options: "The tire was already low before the cold: a full 35 psi tire stays above 26.25 psi at 30 °F." / "The cold alone always lights the warning." / "The sensor freezes in the cold." Its full feedback for the right option: "A tire filled to 30.0 psi or less at 75 °F reaches the warning point by dawn." (slide 18 works it). Slide 3's car: its tire was already low. A cold tire below its placard needs air either way. Misconception 5 (the blueprint): "A blue norther alone can trip the warning on a tire filled to its placard." Its correction: "A 35 psi tire filled at 75 °F reads about 30.8 psi at 30 °F, above the 26.25 psi warning point."</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-rule", "s17-cv"],stage:"s17-sim:pm35",t:1.0,note:"Students copy the rule card. A federal standard, FMVSS No. 138, sets the warning light. The placard is the tire pressure printed on the car's door sticker. Below 75% of a 35 psi placard, 26.25 psi, the light must come on, within 20 minutes of driving."},
+    {show:["s17-rule2", "s17-cv1"],hide:"s17-cv",t:1.0,note:"A tire gauge reads the pressure above the air's: gauge pressure. Gas laws need absolute pressure: at sea level, gauge + 14.7 psi. And kelvins from Fahrenheit: K = (°F − 32) × 5/9 + 273.15 (we1: 70 °F = 294.26 K; we3: 30 °F = 272.04 K)."},
+    {show:["s17-p0", "s17-sim", "s17-row"],hide:"s17-cv1",focus:"s17-sim",t:0.25,note:"An illustrative night, not a recorded one. 4 PM, 75 °F: the tire is filled to its 35 psi placard. The dashed line is the latest warning point, 26.25 psi."},
+    {show:"s17-p1",hide:["s17-p0"],t:0.5,note:"Prediction: will this full tire reach the dashed line by 6 AM? Hands up for yes and no. Collect the reasons. Listen for \"the cold always turns it on\" (misconception 5)."},
+    {show:"s17-p2",hide:["s17-p1"],stage:"s17-sim:night35",t:0.25,note:"The norther arrives. By 6 AM, at 30 °F, the gauge reads 30.8 psi: above the line. The prediction's answer: no. The warning stays off."},
+    {show:["s17-w", "s17-w1", "s17-cv2"],hide:["s17-sim", "s17-row"],t:0.25,note:"Watch (the reading's we13). The tire is close to rigid: Gay-Lussac's law. Absolute pressure: P₁ = 35 + 14.7 = 49.7 psi. Kelvins: T₁ = 297.04 K at 75 °F, T₂ = 272.04 K at 30 °F."},
+    {show:"s17-w2",t:0.25,note:"P₂ = 49.7 psi × 272.04 K ÷ 297.04 K = 45.52 psi, absolute. Colder in a fixed volume, so lower."},
+    {show:"s17-w3",t:0.25,note:"Back to the gauge: 45.52 − 14.7 = 30.8 psi. The rule of thumb, about 1 psi for each 10 °F: the law gives about 0.9 psi with absolute pressures."},
+    {show:["s17-check", "s17-cq"],hide:"s17-cv2",t:1.0,note:"Hands up for A, B or C. Listen for \"the cold alone lights it\"."},
+    {show:"s17-ans",hide:"s17-q",cls:{"s17-b": "right", "s17-check": "done"},t:0.5,note:"B is right: the tire was already low before the cold: a full 35 psi tire stays above 26.25 psi at 30 °F. A (the cold alone always lights the warning): a tire at its 35 psi placard reads about 30.8 psi at 30 °F, above the warning point. C (the sensor freezes): the warning answers the pressure; the pressure falls with the kelvin temperature."},
+    {show:["s17-p3", "s17-sim", "s17-row"],hide:["s17-cq", "s17-p2"],stage:"s17-sim:low29",focus:"s17-sim",t:0.25,note:"The answer's picture: a tire filled to only 29 psi at 4 PM reads 25.3 psi at dawn, below the line: warning on. Slide 3's car had a tire like this, already low. A cold tire below its placard needs air either way."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s18" data-period="2" data-title="Gas laws in the norther: I do, we do, you do" data-sec="Practice" data-ref="Reading §7.4.2, §7.4.3">
+  <h2>Gas laws in the norther: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol" id="s18-lc"><div class="stack">
+      <div class="sim" id="s18-sim" data-sim="tire" aria-label="The illustrative night again: the tire, its chips and the dashboard lamp above a graph of the gauge reading from 4 PM to 6 AM with the dashed warning line at 26.25 psi; then a tire filled to 30.0 psi at 4 PM, which ends at 26.25 psi at 6 AM, on the line, and the lamp lights."></div>
+    </div><p class="simcap lbl" id="s18-cap-m0" data-cap="s18-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="col acc" id="s18-col">
+      <div class="card stepscard" id="s18-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Change every temperature to kelvins.</span></li>
+        <li><span class="k">2.</span><span>Make every pressure absolute.</span></li>
+        <li><span class="k">3.</span><span>Decide: should the answer be larger or smaller?</span></li>
+        <li><span class="k">4.</span><span>Use the law. Check that the answer moves that way.</span></li></ol></div>
+      <div class="card ido" id="s18-i" data-label="I do"><p class="tag">I do: the warning point</p><ol class="isteps">
+        <li id="s18-i1" data-label="I do: question">How low must the gauge read at 4&nbsp;PM to reach 26.25&nbsp;psi by 6&nbsp;AM?</li>
+        <li id="s18-i2"><span class="nw">P₂ =</span> <span class="nw">26.25&nbsp;+&nbsp;14.7 =</span> <span class="nw">40.95&nbsp;psi</span> absolute</li>
+        <li id="s18-i3"><span class="nw">P₁ =</span> <span class="nw">40.95&nbsp;psi&nbsp;×&nbsp;297.04&nbsp;K&nbsp;÷&nbsp;272.04&nbsp;K =</span> <span class="nw">44.71&nbsp;psi</span></li>
+        <li id="s18-i4" data-label="I do: answer"><span class="nw">Gauge: 44.71&nbsp;−&nbsp;14.7 =</span> <span class="nw">30.0&nbsp;psi.</span> A tire 5&nbsp;psi low reaches it by dawn.</li></ol></div>
+      <div class="card ido" id="s18-w" data-label="we do"><p class="tag">We do: how cold?</p><ol class="isteps">
+        <li id="s18-w1" data-label="we do: question">A tire at 35&nbsp;psi and 70&nbsp;°F: how cold must it get to read 26.25&nbsp;psi?</li>
+        <li id="s18-w2" data-label="ask first">Ask first: a lower pressure needs a colder tire.</li>
+        <li id="s18-w3"><span class="nw">T₂ =</span> <span class="nw">294.26&nbsp;K&nbsp;×&nbsp;40.95&nbsp;psi&nbsp;÷&nbsp;49.7&nbsp;psi =</span> <span class="nw">242.45&nbsp;K</span></li>
+        <li id="s18-w4" data-label="we do: answer">−23&nbsp;°F: as cold as Texas's record low.</li></ol></div>
+      <div class="ydw" id="s18-yd" data-label="you do">
+        <div class="qrow" id="s18-yq"><div class="card" data-zoom="none"><p>Show each step with its units.</p></div><div class="timer"></div></div>
+        <table class="tbl compact yd ydstack" id="s18-ydt" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. Gas fills 300.0&nbsp;mL at 22.0&nbsp;°C. At what °C does it fill 360.0&nbsp;mL?</span><span class="yfa"><span class="yf" id="s18-f1">T₂ = <span class="gap"></span> K × <span class="gap"></span> ÷ <span class="gap"></span> = <span class="gap"></span> K = <span class="gap"></span> °C</span><span class="slot ya" data-b="s18-a1" data-label="answer 1">295.15&nbsp;K&nbsp;×&nbsp;360.0&nbsp;÷&nbsp;300.0&nbsp;=&nbsp;354.18&nbsp;K&nbsp;=&nbsp;81.0&nbsp;°C</span></span></td></tr>
+        <tr><td><span class="yq">2. Lesson 7.3's chip bag: 1.50&nbsp;L at 101.1&nbsp;kPa and 25&nbsp;°C. If its film could stretch freely, what volume at 78.94&nbsp;kPa and 10&nbsp;°C?</span><span class="yfa"><span class="yf" id="s18-f2">V₂ = <span class="gap"></span> L&nbsp;×&nbsp;(<span class="gap"></span>/<span class="gapk"><span class="gap"></span>)</span>&nbsp;×&nbsp;(<span class="gap"></span>/<span class="gapk"><span class="gap"></span>)</span></span><span class="slot ya" data-b="s18-a2" data-label="answer 2">1.50&nbsp;L&nbsp;×&nbsp;(101.1/78.94)&nbsp;×&nbsp;(283.15/298.15)&nbsp;=&nbsp;1.82&nbsp;L</span></span></td></tr>
+        <tr><td><span class="yq">3. A 35&nbsp;psi tire cools from 70&nbsp;°F to 60&nbsp;°F. How far does its gauge fall?</span><span class="yfa"><span class="yf" id="s18-f3">Fall&nbsp;=&nbsp;49.7&nbsp;psi − <span class="gap"></span></span><span class="slot ya" data-b="s18-a3" data-label="answer 3">49.7&nbsp;psi&nbsp;×&nbsp;288.71&nbsp;K&nbsp;÷&nbsp;294.26&nbsp;K&nbsp;=&nbsp;48.76&nbsp;psi: a fall of 0.94&nbsp;psi</span></span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The steps card is the reading's check message as steps: "Change every temperature to kelvins first, check that the pressures are absolute, then decide whether the answer should be larger or smaller." I do: the reading's we14 (the latest afternoon fill that still trips the warning): P₂ = 26.25 + 14.7 = 40.95 psi absolute; P₁ = 40.95 psi × 297.04 K ÷ 272.04 K = 44.71 psi; gauge 44.71 − 14.7 = 30.0 psi (30.01). Its check: "a tire already 5 psi under its placard". The picture's thr30 night starts at the exact threshold (30.0 psi on its 4 PM chip) and ends at 26.25 psi, at the warning point, and its lamp lights. We do: the reading's we15: T₂ = 294.26 K × 40.95 psi ÷ 49.7 psi = 242.45 K; (242.45 − 273.15) × 9/5 + 32 = −23.3 °F. Its check: "Tulia in 1899 and Seminole in 1933" (Texas's record low, −23 °F); "the cold alone does not light the warning for a full tire". You do: row 1 is the reading's we6 ("a volume 20% larger needs a kelvin temperature 20% higher, not a Celsius one"); row 2 is we11, Lesson 7.3's chip bag, "if the film could stretch freely" ("still more than the film's 1.65 L, so the bag stays taut"; the bank's u74-r10 wrong answers: 2.02 L, upside down; 1.92 L, one temperature only); row 3 is we16 ("close to the rule's 1 psi"). On the you do the picture steps back and the table takes the slide. While circulating, check the kelvins and the absolute pressures first.</aside>
+  <script>Deck.frames('s18',[
+    {show:"s18-steps",stage:"s18-sim:pm35",focus:"s18-steps",t:0.25,note:"The steps of every task today: kelvins first, absolute pressures, decide larger or smaller, then use the law and check the direction."},
+    {show:["s18-i", "s18-i1"],hide:"s18-steps",stage:"s18-sim:pm35",focus:"s18-sim",t:0.25,note:"I do (the reading's we14): how low must the gauge read at 4 PM to reach 26.25 psi by 6 AM? The tire on the left is filled to 35 psi; this one is lower. Think aloud: kelvins first, 297.04 K and 272.04 K."},
+    {show:"s18-i2",stage:"s18-sim:pm35",t:0.25,note:"Absolute pressure: the warning point 26.25 psi plus the air's 14.7 psi = 40.95 psi absolute."},
+    {show:"s18-i3",t:0.25,note:"Work backward: the 4 PM pressure is larger, so multiply by 297.04 K ÷ 272.04 K. P₁ = 44.71 psi, absolute."},
+    {show:"s18-i4",t:0.25,note:"Gauge: 44.71 − 14.7 = 30.0 psi. A tire 5 psi under its 35 psi placard reaches the warning point by dawn."},
+    {stage:"s18-sim:thr30",label:"the I do night",t:0.25,note:"The I do's answer picture: a tire filled to 30.0 psi at 4 PM ends at 26.25 psi at 6 AM, on the line, and the lamp lights."},
+    {show:["s18-w", "s18-w1"],hide:"s18-i",t:0.25,note:"We do (the reading's we15): a tire at 35 psi and 70 °F: how cold must it get to read 26.25 psi? Students say each step before the press."},
+    {show:"s18-w2",t:0.25,note:"Ask first: a lower pressure needs a colder tire. So T₂ is below 294.26 K."},
+    {show:"s18-w3",t:0.25,note:"Absolute pressures: 26.25 + 14.7 = 40.95 psi and 35 + 14.7 = 49.7 psi. T₂ = 294.26 K × 40.95 psi ÷ 49.7 psi = 242.45 K."},
+    {show:"s18-w4",t:0.25,note:"That is −23 °F ((242.45 − 273.15) × 9/5 + 32 = −23.3 °F), as cold as Texas's record low: Tulia in 1899 and Seminole in 1933. The cold alone does not light the warning for a full tire."},
+    {show:["s18-yd", "s18-yq", "s18-ydt", "s18-f1", "s18-f2", "s18-f3"],hide:["s18-lc", "s18-steps", "s18-i", "s18-w"],cls:{"s18": "yd"},timer:240,label:"you do, 4 min",t:4.0,note:"You do: three tasks in the notebook, one per row, each with its frame. Four minutes of silent work. Circulate: kelvins first, absolute pressures, then the direction."},
+    {show:"s18-a1",hide:"s18-f1",t:0.25,note:"295.15 K × 360.0 ÷ 300.0 = 354.18 K = 81.0 °C. A volume 20% larger needs a kelvin temperature 20% higher, not a Celsius one."},
+    {show:"s18-a2",hide:"s18-f2",t:0.25,note:"1.50 L × (101.1/78.94) × (283.15/298.15) = 1.82 L: still more than the film's 1.65 L, so the bag stays taut. The bank's wrong answers: 2.02 L (a ratio upside down) and 1.92 L (one temperature only)."},
+    {show:"s18-a3",hide:"s18-f3",t:0.25,note:"70 °F = 294.26 K, 60 °F = 288.71 K. 49.7 psi × 288.71 K ÷ 294.26 K = 48.76 psi: a fall of 0.94 psi, close to the rule's 1 psi."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s19" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 7.4.1 to 7.4.3">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    <ol class="rail"><li id="s19-r1">Think</li><li id="s19-r2">Talk</li><li id="s19-r3">Write</li><li id="s19-r4">Self-check</li><li id="s19-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s19-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s19-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s19-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s19-s4"><b class="lbl">Self-check</b><span>Did you say what the particles do: harder, more frequent hits?</span></li>
+        <li id="s19-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 20 to 22: think 30 s, talk 60 s, write 90 s, self-check, compare, as 7.1. The self-check adds the thread: "Did you say what the particles do: harder, more frequent hits?"</aside>
+  <script>Deck.frames('s19',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s19-r1": "now", "s19-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s19-r1": "done", "s19-s1": "", "s19-r2": "now", "s19-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s19-r1": "done", "s19-r2": "done", "s19-s1": "", "s19-s2": "", "s19-r3": "now", "s19-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s19-r1": "done", "s19-r2": "done", "s19-r3": "done", "s19-s1": "", "s19-s2": "", "s19-s3": "", "s19-r4": "now", "s19-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you say what the particles do: harder, more frequent hits?"},
+    {cls:{"s19-r1": "done", "s19-r2": "done", "s19-r3": "done", "s19-r4": "done", "s19-s1": "", "s19-s2": "", "s19-s3": "", "s19-s4": "", "s19-r5": "now", "s19-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 7.4.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s20-pr"><p>A student says a warmed gas expands because its particles get bigger. Explain the error.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s20-read" data-label="read"><p class="big">Read the question. What do heated particles do?</p></div>
+        <div class="card phase" id="s20-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s20-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Heated, the particles keep their <span class="gapk"><span class="gap"></span>.</span></li><li>They move <span class="gapk"><span class="gap"></span>,</span> so they hit harder and more often.</li><li>A free piston moves out until the pressure is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>size</span> <span>faster</span> <span>back where it started</span> <span>bigger</span> <span>heavier</span></p></div>
+        <div class="card phase" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the particles keep their size?</li><li>faster: harder, more frequent hits?</li><li>out until the pressure is back?</li></ul></div>
+        <div class="card phase reg" id="s20-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Heated, the particles keep their size. They move faster, so they hit harder and more often. A free piston moves out until the pressure is back where it started.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s20',[
+    {show:"s20-read",t:0.2,note:"Read the prompt aloud. Ask: on slide 6, did the particles grow?"},
+    {show:"s20-think",hide:"s20-read",cls:{"s20-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s20-talk",hide:"s20-think",cls:{"s20-r1": "done", "s20-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the gas gets lighter\", \"heat fills the space\" (the bank's u74-r1 wrong options; Misconception 1 (the blueprint): \"Heating a gas makes its particles bigger.\" Its correction: \"The particles keep their size. They move faster, hit the walls harder and more often, and push a free piston or balloon outward.\")"},
+    {show:"s20-write",hide:"s20-talk",cls:{"s20-r2": "done", "s20-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s20-check",cls:{"s20-r3": "done", "s20-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they say what the particles do: harder, more frequent hits? The criteria in full: the particles keep their size; warmer particles move faster and hit the walls harder and more often; a free piston or balloon moves out until the pressure is back where it began, so the gas fills more space."},
+    {show:"s20-sample",hide:"s20-pr",cls:{"s20-r4": "done", "s20-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. Reading §7.4.1: \"The particles do not grow. Only their speeds change.\" Warmer particles hit the walls harder and more often; a free piston or balloon moves out until the pressure is back where it began, so the gas fills more space (slide 6)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 7.4.2">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s21-pr"><p>A student says gas at 20&nbsp;°C fills twice the volume it filled at 10&nbsp;°C. Explain the error.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. Which scale goes in a gas-law ratio?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Gas laws need the <span class="gap"></span> scale, which starts at absolute zero.</li><li>10&nbsp;°C is <span class="gap"></span> K, and 20&nbsp;°C is <span class="gap"></span> K.</li><li>So the volume grows only about <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>Kelvin</span> <span>283.15</span> <span>293.15</span> <span>3.5%</span> <span>Celsius</span> <span>twice</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>Celsius values cannot go in a ratio?</li><li>in kelvins, 283.15&nbsp;K and 293.15&nbsp;K?</li><li>a factor of 1.035, about 3.5%?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Gas laws need the Kelvin scale, which starts at absolute zero. 10&nbsp;°C is 283.15&nbsp;K, and 20&nbsp;°C is 293.15&nbsp;K. So the volume grows only about 3.5%.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Ask: on slide 9, where does the Kelvin scale start?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"just double it\", \"20 is twice 10\" (Misconception 2 (the blueprint): \"A gas at 20 °C has twice the average kinetic energy it had at 10 °C.\" Its correction: \"In kelvins the temperatures are 293.15 K and 283.15 K, only about 3.5% apart.\" Misconception 3 (the blueprint): \"Celsius temperatures can go into a gas-law ratio.\" Its correction: \"Gas cooled from 22 °C to 0 °C would shrink to 0 × V₁/22, no volume at all, though the flask still holds gas.\")"},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they say what the particles do: harder, more frequent hits? The criteria in full: 0 °C is not the zero of temperature, so Celsius values cannot go in a ratio; in kelvins the temperatures are 283.15 K and 293.15 K; the volume grows by the factor 1.035, about 3.5%."},
+    {show:"s21-sample",hide:"s21-pr",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. 0 °C is not the zero of temperature, so Celsius values cannot go in a ratio (the bank's u74-r6). 293.15 K ÷ 283.15 K = 1.035, about 3.5% (slide 9's Finish it)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 7.4.3">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s22-pr"><p>A student finds the soft bag's volume: <span class="eqz">4.00&nbsp;L&nbsp;×&nbsp;(80.0/100.0)&nbsp;× (270.15/300.15)&nbsp;=&nbsp;2.88&nbsp;L.</span> Explain the error.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. Which way should each ratio move the volume?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>A lower pressure outside lets the gas <span class="gapk"><span class="gap"></span>,</span> so that ratio is more than 1.</li><li>Cooling <span class="gap"></span> the gas, so the temperature ratio is less than 1.</li><li>So V₂&nbsp;=&nbsp;4.00&nbsp;L&nbsp;×&nbsp;(100.0/80.0)&nbsp;×&nbsp;(270.15/300.15) = <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>grow</span> <span>shrinks</span> <span>4.50&nbsp;L</span> <span>2.88&nbsp;L</span> <span>kelvins</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the pressure ratio was upside down?</li><li>lower pressure: 100.0/80.0&nbsp;=&nbsp;1.25, larger?</li><li>colder:&nbsp;×&nbsp;0.90, smaller; 4.50&nbsp;L?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>A lower pressure outside lets the gas grow, so that ratio is more than 1. Cooling shrinks the gas, so the temperature ratio is less than 1. So V₂&nbsp;=&nbsp;4.00&nbsp;L&nbsp;×&nbsp;(100.0/80.0)&nbsp;×&nbsp;(270.15/300.15)&nbsp;=&nbsp;4.50&nbsp;L.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: on slide 16, did the bag get larger or smaller?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"both ratios go down because it got colder\", \"put the bigger number on top\" (the reading's \"A ratio upside down is the commonest error\")."},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they say what the particles do: harder, more frequent hits? The criteria in full: the pressure ratio is upside down; a lower pressure lets the gas grow, so its ratio is 100.0/80.0 = 1.25; the colder temperature shrinks it, 0.90; the answer is 4.50 L."},
+    {show:"s22-sample",hide:"s22-pr",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The reading: \"Check each ratio's direction alone.\" \"A ratio upside down is the commonest error.\" The pressure ratio is 100.0/80.0 = 1.25; the temperature ratio 270.15/300.15 = 0.90; the answer 4.50 L (slide 16's Watch)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s23" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 7.4.1 to 7.4.3">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s23-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s23-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>They move faster.</span></li></ol><p class="reason">The particles stay the same size. They hit harder and more often.</p></div>
+      <div class="card check done" id="s23-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>About 3.5% more</span></li></ol><p class="reason">In kelvins: 293.15&nbsp;K and 283.15&nbsp;K, only about 3.5% apart.</p></div>
+      <div class="card check done" id="s23-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No, it stays above the warning point.</span></li></ol><p class="reason">A 35&nbsp;psi tire at 75&nbsp;°F reads about 30.8&nbsp;psi at 30&nbsp;°F.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s23-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>Why do tire-pressure warnings come on the morning after a blue norther? And what does the light tell the driver?</p></div>
+        <ol class="rail"><li id="s23-r1">Read</li><li id="s23-r2">Write</li><li id="s23-r3">Self-check</li><li id="s23-r4">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s23-fr" data-label="the starters"><p class="tag">Write: claim, evidence, reasoning</p><ol class="frames">
+              <li>When the norther cools a tire, its particles <span class="gapk"><span class="gap"></span>.</span></li>
+              <li>The tire's volume hardly changes, so its pressure <span class="gapk"><span class="gap"></span>.</span></li>
+              <li><span class="gl">Gay-Lussac's</span> law with kelvins and absolute pressure shows <span class="gapk"><span class="gap"></span>.</span></li>
+              <li>A warning light at dawn means <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s23-bank"><b>Word bank:</b> <span>kelvins</span> <span>absolute pressure</span> <span><span class="gl">Gay-Lussac's</span> law</span> <span>average kinetic energy</span></p>
+            <p class="bank bank2" id="s23-bank2"><span>collisions</span> <span>placard</span> <span>26.25&nbsp;psi</span> <span>already low</span></p></div>
+            <div class="card" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">slower particles, softer and fewer hits</span></span><span class="chip"><span class="line">a near-rigid tire: <span class="gl">Gay-Lussac's</span> law</span></span><span class="chip"><span class="line">30.8&nbsp;psi stays above 26.25&nbsp;psi</span></span><span class="chip"><span class="line">a warning means already low</span></span></p></div>
+            <div class="card reg" id="s23-s1" data-label="sample: the particles"><p class="tag">Sample: the particles</p><p>When the norther cools a tire, its particles slow down. They hit the walls less hard and less often.</p></div>
+            <div class="card reg" id="s23-s2" data-label="sample: the law"><p class="tag">Sample: the law</p><p>The tire's volume hardly changes, so its pressure falls with the kelvin temperature. <span class="gl">Gay-Lussac's</span> law shows a full 35&nbsp;psi tire still reads 30.8&nbsp;psi at 30&nbsp;°F.</p></div>
+            <div class="card reg" id="s23-s3" data-label="sample: the light"><p class="tag">Sample: the light</p><p>That is above 26.25&nbsp;psi. With the light set there, a warning means the tire was already low.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. The slide-4 stems are said, not shown (the 35-word budget). Each reason is the anticipation guide's own feedback, cut. Then the CER exit ticket on the driving question, which stays on screen throughout. The four starters and the word bank are the reading's (its Summarize; SEP 3(A)). The criteria: claim, the cold alone does not light the warning for a full tire, so a warning at the standard's point means the tire was already low; evidence, 35 psi at 75 °F becomes 30.8 psi at 30 °F, the warning point is 26.25 psi, and a tire at 30.0 psi or less at 4 PM reaches it; reasoning, a near-rigid tire follows Gay-Lussac's law, with kelvins and absolute pressures, and slower particles hit less hard and less often. Some cars warn sooner than the standard requires, so check the gauge. Collect the exit tickets.</aside>
+  <script>Deck.frames('s23',[
+    {show:["s23-A", "s23-p1"],t:0.5,note:"Question 1 again (said): heat a gas; what happens to its particles? Answer: C, they move faster. The particles stay the same size; they hit harder and more often (slide 6). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s23-p2",hide:"s23-p1",t:0.25,note:"Question 2 again (said): the same gas at 20 °C and at 10 °C; how much more average kinetic energy at 20 °C? Answer: A, about 3.5% more. In kelvins: 293.15 K and 283.15 K, only about 3.5% apart (slide 9)."},
+    {show:"s23-p3",hide:"s23-p2",t:0.25,note:"Question 3 again (said): a full tire cools from 75 °F to 30 °F; does the warning come on? Answer: B, no, it stays above the warning point. A 35 psi tire at 75 °F reads about 30.8 psi at 30 °F (slide 17)."},
+    {show:["s23-B", "s23-fr"],hide:"s23-A",cls:{"s23-r1": "now"},t:0.5,note:"Exit ticket on the driving question. Read the four starters aloud: the particles, the pressure, the law, the light. The word bank stays up."},
+    {cls:{"s23-r1": "done", "s23-r2": "now"},timer:180,label:"write 3 min",t:3,note:"Three minutes of writing. Circulate: kelvins and absolute pressures in the evidence; what the particles do in the reasoning."},
+    {show:"s23-check",cls:{"s23-r2": "done", "s23-r3": "now"},t:0.25,note:"Self-check with the four chips: slower particles, softer and fewer hits; a near-rigid tire, Gay-Lussac's law; 30.8 psi stays above 26.25 psi; a warning means already low."},
+    {show:"s23-s1",hide:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.25,note:"Compare with the sample, one part per press. The particles: they slow down and hit the walls less hard and less often."},
+    {show:"s23-s2",hide:"s23-s1",t:0.25,note:"The law: the volume hardly changes, so the pressure falls with the kelvin temperature. A full 35 psi tire still reads 30.8 psi at 30 °F."},
+    {show:"s23-s3",hide:"s23-s2",t:0.25,note:"The light: 30.8 psi is above 26.25 psi, so with the light set there a warning means the tire was already low. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s24" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s24-t1"><span><b class="mono lbl">7.4.1</b> explain with particle hits why warmed gas expands or pushes harder.</span><span class="rev small">Review: slides 6, 7</span></li>
+        <li id="s24-t2"><span><b class="mono lbl">7.4.2</b> find absolute zero from data, use kelvins, and tell who found what.</span><span class="rev small">Review: slides 8 to 11</span></li>
+        <li id="s24-t3"><span><b class="mono lbl">7.4.3</b> use the gas laws to explain a tire warning after a norther.</span><span class="rev small">Review: slides 12, 13, 16, 17</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s24',[
+    {t:0.25,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s24-t1": "now"},label:"target 1",t:0.25,note:"Fingers for target 7.4.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s24-t1": "", "s24-t2": "now"},label:"target 2",t:0.25,note:"Fingers for target 7.4.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s24-t1": "", "s24-t2": "", "s24-t3": "now"},label:"target 3",t:0.25,note:"Fingers for target 7.4.3. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s25" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 7.4">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: four water baths, each warmer than the last"><use href="#ic-m1"/></svg><b>Four baths</b><span>4 tasks</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a balloon and a rigid tank with a pressure dial"><use href="#ic-m2"/></svg><b>Charles and <span class="gl">Gay-Lussac</span></b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a car tire under a crescent moon"><use href="#ic-m3"/></svg><b>A night in a norther</b><span>4 tasks</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 7.5 adds the amount of gas, in the ideal gas law.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 7.4 (the blueprint): Four baths (4 tasks beside the bath model: V/T, the slope, absolute zero by extrapolation, a prediction for boiling water), Charles and Gay-Lussac (4 cases: A balloon taken outside; A rigid tank in the sun; A bike tire in the sun; Everything changes at once), A night in a norther (4 tasks beside the tire model: two overnight readings, the highest afternoon reading that still trips the warning, how cold a full tire would have to get). The reading's Next: "Missions for Lesson 7.4: Four baths, Charles and Gay-Lussac, and A night in a norther. Lesson 7.5 then adds the amount of gas, in the ideal gas law." (shortened to one line). The missions fill the rest of period 2, about 10 minutes.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.5,note:"Point to the three missions. Next: Lesson 7.5 adds the amount of gas, in the ideal gas law."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
