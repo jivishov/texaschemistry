@@ -440,7 +440,7 @@ D.sim('seal',function(host){
    A front view: the reading's gold film (#e9b949) in a 4 px --ink outline with its darker edge (#8a6a1c), crimped seals at the top and
    bottom, "CHIPS" at 36 px. Its size follows the gas's volume (the outline's area in proportion to V: each side times sqrt(V / 1.50));
    its sides go from slack (drawn in, with creases) at 1.50 L to taut (bowed out) at 1.65 L. */
-const BAGD={w:300,h:300,seal:30};
+const BAGD={w:300,h:300,seal:22};
 function bagSize(V,o){const f=Math.sqrt(V/BAG.V1),sc=(o&&o.sc)||1,ws=((o&&o.wsc)||1)*sc;return {hw:BAGD.w/2*f*ws,hh:BAGD.h/2*f*sc,seal:BAGD.seal}}
 const bowOf=V=>-10+28*clamp((V-BAG.V1)/(BAG.max-BAG.V1),0,1);
 function bagPath(c,cx,cy,V,o){const {hw,hh,seal}=bagSize(V,o),bow=bowOf(V),top=cy-hh,bot=cy+hh;
@@ -455,8 +455,8 @@ function chipBag(g,cx,cy,V,st,o){o=o||{};const c=g.ctx,ink=g.c('ink'),gold='#e9b
   /* the film's darker edge just inside the outline */
   c.beginPath();c.moveTo(cx-sz.hw+10,P.top+sz.seal+10);c.lineTo(cx-sz.hw+10,P.bot-sz.seal-10);c.moveTo(cx+sz.hw-10,P.top+sz.seal+10);c.lineTo(cx+sz.hw-10,P.bot-sz.seal-10);
   c.lineWidth=2;c.strokeStyle=edge;c.stroke();
-  /* slack: creases across the film */
-  if(V<BAG.V1+.03){c.beginPath();[[-.55,-.35,-.1,-.1],[.15,.05,.5,.3],[-.4,.25,-.05,.42]].forEach(([a,b,d,e])=>{c.moveTo(cx+a*sz.hw,cy+b*sz.hh);c.lineTo(cx+d*sz.hw,cy+e*sz.hh)});
+  /* slack: two short creases, one each side of "CHIPS", clear of the label and of the bag sim's arrows */
+  if(V<BAG.V1+.03){c.beginPath();[[-.86,-.22,-.56,.14],[.56,-.14,.86,.22]].forEach(([a,b,d,e])=>{c.moveTo(cx+a*sz.hw,cy+b*sz.hh);c.lineTo(cx+d*sz.hw,cy+e*sz.hh)});
     c.lineWidth=3;c.strokeStyle=edge;c.lineCap='round';c.stroke()}
   c.restore();
   g.text('CHIPS',cx,cy,36,{color:'#3d2a00'});said('CHIPS');if(st)st.add(2*sz.hw);
@@ -862,7 +862,7 @@ D.sim('pump',function(host){
    dashed outline ("free: 1.92 L"), "taut: 1.65 L"; still no inside chip or arrows. held: "inside: 91.9 kPa" and the inside arrows, "the
    taut film holds the difference" (--muted). */
 const BAGS=['hou','free','taut','held'];
-const BAGA={k:200/BAGM.Ph,gap:10,lift:46},BO={sc:.85};
+const BAGA={k:200/BAGM.Ph,gap:10,lift:62},BO={sc:.85};
 const bagCap=['A model bag. Air pressures from the U.S. Standard Atmosphere, 1976. The car keeps it near one temperature.'];
 D.sim('bag',function(host){
   const st=stats(),params={hou:{V:BAG.V1,o:1,f:0,m:0},free:{V:BAG.V1,o:0,f:1,m:1},taut:{V:BAG.max,o:1,f:1,m:1},held:{V:BAG.max,o:1,f:1,m:1}};let last={};captions(host,bagCap);
