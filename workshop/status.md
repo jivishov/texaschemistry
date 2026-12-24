@@ -24,6 +24,4 @@ resume: nothing to resume
 | 6.4 | 6304c51deec914c3d57f4e020f518264 |
 | 6.5 | c447f0ac53818b335719ec7ec65df645 (round 04) |
 | 6.6 | 0b10674de0ee21a70fd5026821398223 (round 04) |
-
-
 | 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 (merged 60d599c) |
