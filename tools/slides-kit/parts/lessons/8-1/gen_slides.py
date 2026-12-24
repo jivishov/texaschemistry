@@ -218,7 +218,7 @@ S.append(slide('s02','t-hook','A car in the mud','Hook','Reading §8.1 (an every
   dict(hide='s02-l3',show='s02-l4',stage='s02-sim:many',note='They pull together: the car rolls out. The prediction\'s answer.'),
   dict(hide='s02-l4',show='s02-an',note='An everyday model: many small pulls can move what one pull cannot. Students write the sentence; they will use it on slide 11.')]))
 # ---------- 3 launch: salt from under Texas
-LL = [('Under Grand Saline, Texas, lies a huge body of rock salt.<br>People have mined it since 1931.', None),
+LL = [('Under Grand Saline lies a huge body of rock salt.<br>People have mined it since 1931.', None),
       ('Take a spoonful of that rock. Stir it into water.', 'a spoonful'), ('What will you see after a minute?', 'predict'), ('The salt seems to be gone.', 'after a minute')]
 S.append(slide('s03','t-launch','Salt from under Texas','Launch','Reading §8.1 opener',f'''    {sim('s03-sim','mine','An illustration, not to scale: the ground cut open, a tall body of rock salt under soil and rock; labels: top of the salt about 213 feet down, mine rooms about 700 feet down, salt thought to reach nearly 4 miles down. Then a glass of water with a spoonful of salt on its bottom; then the salt can no longer be seen.')}
     <div class="card band fband" id="s03-band"><div class="stack">
@@ -341,7 +341,7 @@ S.append(slide('s07','t-concept wide','Not only liquids','Solutions','Reading §
   dict(hide='s07-cq',show=['s07-col','s07-t5'],note='Brass completes the table: a solid solution, zinc in copper.')]))
 # ---------- 8 a bent molecule with polar bonds (wide; the molecule over b21; the rule card; the check alone)
 S.append(slide('s08','t-concept wide','A bent molecule with polar bonds','Polarity','Reading §8.1.2',f'''    {sim('s08-sim','mol','One large water molecule, ball and stick: an oxygen atom and two hydrogen atoms, bent at 104.5 degrees, each bond 95.8 picometers long; then the electronegativities, oxygen 3.44 and hydrogen 2.20; then an arrow beside each bond pointing toward the oxygen atom; then badges: delta minus at the oxygen end, delta plus at each hydrogen atom.')}
-{band('s08-row','b21',caps('s08',[('One water molecule: one O atom, two H atoms, a bent shape.','the shape'),('Electronegativity tells how hard an atom pulls on shared electrons.','electronegativity'),
+{band('s08-row','b21',caps('s08',[('One water molecule: one O atom, two H atoms, a bent shape.','the shape'),('Electronegativity: how hard an atom pulls on shared electrons.','electronegativity'),
   ('Which atom gets more of the shared electrons?','predict'),('Oxygen pulls much harder. Each arrow points toward oxygen.','the pulls'),('The O atom is partly negative, δ−.<br>Each H atom is partly positive, δ+.','partial charges')]),'s08-sim')}
 {cover('s08-cv',rulecard('s08-rule',['A polar bond shares electrons unevenly. Its atoms carry partial charges.','A partial charge is smaller than an ion\'s charge.']),'rule')}
 {cover('s08-cq',check('s08','Which atom in a water molecule carries a partial negative charge, δ−?',['Each hydrogen atom','Neither: the molecule has no charge','The oxygen atom'],True,'C. Oxygen pulls the shared electrons toward itself.','C',
@@ -363,7 +363,7 @@ S.append(slide('s09','t-concept wide','Water and carbon dioxide','Polarity','Rea
 {band('s09-row','b11',caps('s09',[('Each arrow is one bond\'s pull.','the pair'),('Do the two pulls add or cancel in each molecule?','predict'),('Water\'s pulls add. Carbon dioxide\'s pulls cancel.','the answer')]),'s09-sim')}
 {cover('s09-cv2',rulecard('s09-rule',['Polar bonds alone do not make a polar molecule.','The shape must keep their pulls from canceling.']),'rule')}
 {cover('s09-cv3',card('s09-c2','Water','Water is polar: an O end and an H end. Its overall charge is still zero.','water is polar'),'card')}
-{cover('s09-cq',check('s09','Carbon dioxide and water both have polar bonds. Why is only water a polar molecule?',['Its O–H bonds are more polar than C=O bonds.','Its shape is bent, so its pulls add.','Its O atom carries a full negative charge.'],True,'B. In straight CO₂ the two pulls cancel.','B',
+{cover('s09-cq',check('s09','CO₂ has polar bonds too. Why is only water a polar molecule?',['Its O–H bonds are more polar.','Its shape is bent, so its pulls add.','Its O atom carries a full negative charge.'],True,'B. In straight CO₂ the two pulls cancel.','B',
   ['They are more polar. But each C=O bond is polar too. Shape decides.','Right. In straight CO₂ the two pulls cancel.','A water molecule has no overall charge. Its O end is only partly negative.']),'check','pcover pchk')}''',
  'The page\'s §8.1.2: "Polar bonds alone do not make a polar molecule. Carbon dioxide has polar bonds too. But it is straight. Its two pulls point opposite ways and cancel. Water is bent. Both pulls lean toward the O atom. They add up. So water has a partly negative O end and a partly positive H end. Its overall charge is still zero." "Each end can attract something. The O end attracts positive charges. The H ends attract negative charges." '
  'Both molecules are drawn on one scale: O–H 95.8 pm, C=O 116 pm. Electronegativities: O 3.44, C 2.55, H 2.20. This slide answers the anticipation guide\'s ag2. ' + mis(3) + ' '
@@ -381,7 +381,7 @@ S.append(slide('s10','t-concept wide','Hydrogen bonds in water','Hydrogen bonds'
 {band('s10-row','b11',caps('s10',[('The H end of one molecule attracts the O end of the next.','two molecules'),('In ice, each molecule has four hydrogen bonds.','ice'),('Ice melts. Will a molecule keep all four?','predict'),
   ('Liquid water: the same five molecules at one moment.','liquid water'),('Hydrogen bonds break and form all the time.','they move')]),'s10-sim')}
 {cover('s10-cv',card('s10-c1','Between molecules','This attraction is hydrogen bonding. It is much weaker than the O–H bond inside.','hydrogen bonding'),'card')}
-{cover('s10-cv2',rulecard('s10-rule',['In liquid water, a molecule has about 3.3 hydrogen bonds on average.']),'rule')}
+{cover('s10-cv2',rulecard('s10-rule',['In ice, each water molecule has 4 hydrogen bonds.','In liquid water it has about 3.3, on average.']),'rule')}
 {cover('s10-cq',check('s10','How many hydrogen bonds does a water molecule have, on average?',['4 in the liquid, none in ice','About 3.3 in ice, 4 in the liquid','4 in ice, about 3.3 in the liquid'],True,'C. Motion in the liquid keeps breaking some, so the average is lower.','C',
   ['Ice is the most bonded. Every molecule has all four.','That is reversed. Motion in the liquid breaks some.','Right. Motion in the liquid keeps breaking some, so the average is lower.']),'check','pcover pchk')}''',
  'The page\'s §8.1.2, "Hydrogen bonds in liquid water": "The H end of one water molecule attracts the O end of the next. Unit 4 called this hydrogen bonding. It is a strong attraction between molecules. But it is much weaker than the O–H bond inside a molecule." '
@@ -400,7 +400,7 @@ S.append(slide('s10','t-concept wide','Hydrogen bonds in water','Hydrogen bonds'
 # ---------- 11 water around a sodium ion (wide; the crystal over b12; the rule card and the card cover it; the check alone)
 S.append(slide('s11','t-concept wide','Water around a sodium ion','Hydration','Reading §8.1.3',f'''    {sim('s11-sim','crystal','A flat sketch of a salt crystal: sodium ions and chloride ions in a pattern, neighbors of opposite charge; then three water molecules near a sodium ion at a corner, pointing every way; then they turn, their oxygen ends toward the sodium ion; then the sodium ion leaves the corner with them.')}
 {band('s11-row','b12',caps('s11',[('A salt crystal: Na⁺ and Cl⁻ ions, held by opposite charges.','the crystal'),('Water touches a corner.','water'),('Which end of water will face the Na⁺ ion?','predict'),
-  ('The O ends turn toward it.','the O ends turn'),('Many small pulls add up. The ion leaves a corner.','the ion leaves')]),'s11-sim')}
+  ('The O ends turn toward it.','the water turns'),('Many small pulls add up. The ion leaves a corner.','the ion leaves')]),'s11-sim')}
 {cover('s11-cv',rulecard('s11-rule',['Opposite charges attract.','The O end is δ−, so it faces a positive ion.']),'rule')}
 {cover('s11-cv2',card('s11-c1','A corner','At a corner or an edge, fewer neighbors hold the ion.','a corner'),'card')}
 {cover('s11-cq',check('s11','How do water molecules face a sodium ion, Na⁺?',['O ends toward it','H ends toward it','In no set direction'],True,'A. The O end is partly negative. Opposite charges attract.','A',
@@ -413,16 +413,16 @@ S.append(slide('s11','t-concept wide','Water around a sodium ion','Hydration','R
   dict(show='s11-p1',stage='s11-sim:wet',note='Water touches a corner. For now the molecules point every way.'),
   dict(show='s11-p2',note='Prediction: which end of water will face the Na⁺ ion, the O end or the H end? Students must give a reason with δ+ or δ− (slide 8).'),
   dict(show='s11-p3',stage='s11-sim:naTurn',note='The O ends turn toward it. The prediction\'s answer.'),
+  dict(show='s11-p4',stage='s11-sim:naOut',note='Each pull is small. Many small pulls add up, as with the car on slide 2. The ion leaves the corner with water around it.'),
   dict(hide=['s11-sim','s11-row'],show=['s11-cv','s11-rule'],note='Students copy the rule card: opposite charges attract. The O end is δ−, so it faces a positive ion.'),
-  dict(hide='s11-cv',show=['s11-sim','s11-row','s11-p4'],stage='s11-sim:naOut',focus='s11-sim',note='Each pull is small. Many small pulls add up, as with the car on slide 2. The ion leaves the corner with water around it.'),
-  dict(hide=['s11-sim','s11-row'],show=['s11-cv2','s11-c1'],note='Why a corner? At a corner or an edge, fewer neighbors hold the ion, so it leaves first.'),
+  dict(hide='s11-cv',show=['s11-cv2','s11-c1'],note='Why a corner? At a corner or an edge, fewer neighbors hold the ion, so it leaves first.'),
   dict(hide='s11-cv2',show=['s11-cq','s11-check'],note='Hands up for A, B or C. The check stands alone.'),
   dict(show='s11-ans',hide='s11-q',cls={'s11-a':'right','s11-check':'done'},note='The question steps back for the answer line. ' + ans_note('A','O ends toward it. The O end is partly negative, and opposite charges attract.',[('B','H ends','the H ends are partly positive; a positive ion would repel them.'),('C','no set direction','water has no overall charge, but its ends do: the O end attracts positive ions.')]))]))
 # ---------- 12 water around a chloride ion (wide; the crystal over b12; the rule card; the 3D shells on a second host over b10; the prompt
 # and the card on limits; the check alone)
 S.append(slide('s12','t-concept wide','Water around a chloride ion','Hydration','Reading §8.1.3',f'''    {sim('s12-sim','crystal','The same sketch: three water molecules near a chloride ion at the other corner, pointing every way; then each turns one hydrogen atom toward the chloride ion; then the chloride ion leaves with them.')}
 {band('s12-row','b12',caps('s12',[('Now a corner with a chloride ion, Cl⁻.','a new corner'),('This corner is Cl⁻, a negative ion. Which end will face it?','predict'),
-  ('Each molecule points one H atom at it.','one H each'),('The chloride ion leaves too.','the ion leaves')]),'s12-sim')}
+  ('Each molecule points one H atom at it.','the water turns'),('The chloride ion leaves too.','the ion leaves')]),'s12-sim')}
 {cover('s12-cv',rulecard('s12-rule',['Water surrounds each ion that leaves.','This is hydration.']),'rule')}
     {sim('s12-sim2','shell','In three dimensions: a sodium ion with six water molecules around it, their oxygen atoms inward, 243 picometers from the ion; then a chloride ion with six water molecules, one hydrogen atom of each pointing at the ion, 220 to 230 picometers away.',' over')}
 {band('s12-row2','b10',caps('s12',[('Six water molecules around Na⁺.','around the sodium ion'),('About six around Cl⁻.','around the chloride ion')],start=4))}
@@ -476,7 +476,7 @@ S.append(slide('s14','t-turn two','Warm-up','Warm-up','Reading §8.1.1 to §8.1.
       <thead><tr><th>Question</th><th>Answer</th></tr></thead>
       <tbody>
         <tr><td>Soda is water with dissolved sugar and carbon dioxide. Which is the solvent?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">Water. There is far more of it.</span></td></tr>
-        <tr><td>In water, a hydrogen bond joins which two atoms? Are they in one molecule or two?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">An H atom and an O atom, in two molecules.</span></td></tr>
+        <tr><td>A hydrogen bond in water joins which two atoms? One molecule or two?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">An H atom and an O atom, in two molecules.</span></td></tr>
         <tr><td>Which end of water faces Na⁺, and why?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">The O end. It is partly negative.</span></td></tr>
       </tbody>
     </table>''',
@@ -488,10 +488,10 @@ S.append(slide('s14','t-turn two','Warm-up','Warm-up','Reading §8.1.1 to §8.1.
   dict(show='s14-a3',note='The O end: it is partly negative, δ−, and opposite charges attract.')]))
 # ---------- 15 sugar in water (wide; the sugar over b11; the cards; the check alone)
 S.append(slide('s15','t-concept wide','Sugar in water','Molecules','Reading §8.1.3',f'''    {sim('s15-sim','sugar','A flat sketch of a sugar crystal in water, each sugar molecule one shape of two joined rings; then three whole molecules leave the crystal; then one large sugar molecule with eight O-H groups and four water molecules joined to them by dashed lines, always from a hydrogen atom to an oxygen atom.')}
-{band('s15-row','b11',caps('s15',[('A sugar crystal sits in water.','the crystal'),('What will leave it: ions or whole molecules?','predict'),('Whole molecules leave. Sugar has no ions.','molecules leave'),
+{band('s15-row','b11',caps('s15',[('A sugar crystal sits in water.','the crystal'),('What will leave it: ions or whole molecules?','predict'),('Whole molecules leave. Sugar has no ions.','what leaves'),
   ('Each has eight O–H groups. Water forms hydrogen bonds with them.','eight O–H groups','c40')]),'s15-sim')}
 {cover('s15-cv',card('s15-c1','The evidence','In Unit 4, salt water lit a bulb. Sugar water did not.</p><p>A current needs moving charged particles. Sugar adds none.','the evidence'),'card')}
-{cover('s15-cq',check('s15','100 g of water dissolves about 204 g of sugar but only 35.9 g of salt. What does this support?',['Sugar makes more ions than salt.','A substance can dissolve well without forming ions.','Sugar is an ionic compound.'],True,'B. Sugar dissolves as whole molecules.','B',
+{cover('s15-cq',check('s15','100 g of water dissolves about 204 g of sugar but 35.9 g of salt. What does this support?',['Sugar makes more ions than salt.','A substance can dissolve well without forming ions.','Sugar is an ionic compound.'],True,'B. Sugar dissolves as whole molecules.','B',
   ['Sugar forms no ions at all.','Right. Sugar dissolves as whole molecules.','Sugar water does not light the bulb. So sugar has no ions.']),'check','pcover pchk')}
 {cover('s15-cv2',card('s15-c2','Dissolves','“Dissolves” does not mean “forms ions”.','dissolves'),'card')}''',
  'The page\'s §8.1.3, "Water around molecules": "Whole sugar molecules leave the crystal. Each has eight O–H groups. Water forms hydrogen bonds with them." Sugar is a molecular compound. "The evidence is electrical. In Unit 4, salt water lit a tester\'s bulb. Sugar water did not. A current in a solution needs moving charged particles. Salt water has ions. Sugar water has almost none. The sugar adds no ions. It stays as whole, neutral molecules." "So "dissolves" does not mean "forms ions"." '
@@ -508,8 +508,8 @@ S.append(slide('s15','t-concept wide','Sugar in water','Molecules','Reading §8.
   dict(hide='s15-cq',show=['s15-cv2','s15-c2'],note='Students write it: "dissolves" does not mean "forms ions". Lesson 8.2 measures which solutions conduct.')]))
 # ---------- 16 water or hexane? (wide; the tubes over b11; the card; the rule card; the check alone; oil in hexane; the card)
 S.append(slide('s16','t-concept wide','Water or hexane?','Like dissolves like','Reading §8.1.4',f'''    {sim('s16-sim','tubes','A test tube of water with drops of oil shaken through it; then two layers, oil on top of water. Then two tubes with iodine crystals, water and hexane; then the water pale brown with most crystals left, the hexane violet with none left. Then one tube of oil in hexane, one clear liquid.')}
-{band('s16-row','b11',caps('s16',[('Oil shaken into water.','oil and water'),('Wait a minute. What will you see?','predict'),('Two layers. Oil is less dense, so it floats.','two layers'),('Iodine is nonpolar. So is hexane.','iodine'),
-  ('Where will iodine dissolve better?','predict'),('Water: pale brown, most stays solid. Hexane: violet.','iodine dissolves'),('Oil in hexane: one clear liquid.','oil in hexane')]),'s16-sim')}
+{band('s16-row','b11',caps('s16',[('Oil shaken into water.','oil and water'),('Wait a minute. What will you see?','predict'),('Two layers. Oil is less dense, so it floats.','a minute later'),('Iodine is nonpolar. So is hexane.','iodine'),
+  ('Where will iodine dissolve better?','predict'),('Water: pale brown, most stays solid. Hexane: violet.','after shaking'),('Oil in hexane: one clear liquid.','oil in hexane')]),'s16-sim')}
 {cover('s16-cv',card('s16-c1','Oil and water','Oil molecules are nonpolar. Water molecules attract each other much more than they attract oil.</p><p>So water stays together and pushes the oil out.','why'),'card')}
 {cover('s16-cv2',rulecard('s16-rule',['Like dissolves like.','Polar and ionic substances tend to dissolve in water.','Nonpolar ones tend to dissolve in nonpolar solvents.']),'rule')}
 {cover('s16-cq',check('s16','Use “like dissolves like”. Which pair should mix completely?',['Cooking oil and water','Table salt and hexane','Cooking oil and hexane'],True,'C. Both are nonpolar. They mix in any amount.','C',
@@ -574,12 +574,12 @@ S.append(slide('s18','t-concept wide','Ethanol and water','Volume','Reading §8.
   dict(hide='s18-cv2',show=['s18-cv3','s18-c2'],note='So chemists do not add volumes. They fill a flask to a mark. Lesson 8.6 does this.')]))
 # ---------- 19 I do, we do, you do (t-example: the picture left, an accumulating column right; on the you do the picture steps back and the
 # table takes the whole width)
-STEPS3 = ['List the parts, with units.','Decide: add the parts, or subtract one.','Check: the whole is heavier than any part.']
+STEPS3 = ['List the parts, with units.','Add the parts, or subtract one.','Check: the whole is the heaviest.']
 YD = [('1. Stir 25.0 g of sugar into 225.0 g of tea, which is mostly water. Name the solute and solvent. Find the mass.',
        f'Solute {GAP}. Solvent {GAP}. {GAP} g + {GAP} g = {GAP} g','Solute: sugar. Solvent: water. 25.0 g + 225.0 g = 250.0 g'),
       ('2. Seawater holds 35 g of salts in every 1,000 g. What mass of water is in 250.0 g of seawater?',
        f'Salts: 250.0 g × 35 g ÷ 1,000 g = {GAP} g. Water: 250.0 g − {GAP} g = {GAP} g','Salts: 8.75 g, about 8.8 g. Water: 250.0 g − 8.8 g = 241.2 g'),
-      ('3. Iodine is nonpolar. Will it dissolve better in water or in hexane? Why?',
+      ('3. Iodine is nonpolar. Will it dissolve better in water or hexane? Why?',
        f'In {GAP}, because both are {GAP}.','In hexane, because both are nonpolar.')]
 ydr = '\n'.join(f'        <tr><td><span class="yq">{q}</span><span class="yfa"><span class="yf" id="s19-f{k+1}">{f}</span><span class="slot ya" data-b="s19-a{k+1}" data-label="answer {k+1}">{a}</span></span></td></tr>' for k, (q, f, a) in enumerate(YD))
 S.append(slide('s19','t-example w58','Mass of a solution: I do, we do, you do','Practice','Reading §8.1.1, §8.1.4',f'''    <div class="leftcol"><div class="stack">
@@ -605,7 +605,7 @@ S.append(slide('s19','t-example w58','Mass of a solution: I do, we do, you do','
  'I do: the page\'s Finish it we5. 85.20 g + 150.0 g + 12.5 g = 247.70 g, which rounds to 247.7 g, because 150.0 g and 12.5 g are known to a tenth of a gram. We do: the page\'s On your own we3, 1,000 g − 35 g = 965 g of water. '
  'You do: row 1 is the page\'s Watch we1, 25.0 g + 225.0 g = 250.0 g. Row 2 is the page\'s On your own we6 without its evaporation: 250.0 g × 35 g ÷ 1,000 g = 8.75 g, about 8.8 g; 250.0 g − 8.8 g = 241.2 g. Row 3 is the bank\'s u81-r9, a look back at slide 16. '
  'Sweet tea is a kitchen example. While circulating, read the units, not only the numbers.',
- [dict(show='s19-steps',stage='s19-sim:ex/ido',focus='s19-steps',note='The three steps: list the parts, with units; decide, add the parts or subtract one; check that the whole is heavier than any part.'),
+ [dict(show='s19-steps',stage='s19-sim:ex/ido',focus='s19-steps',note='The three steps: list the parts, with units; add the parts, or subtract one; check that the whole is heavier than any part.'),
   dict(show=['s19-i','s19-i1'],stage='s19-sim:ex/ido',focus='s19-sim',note='I do. Think aloud: the parts are the beaker, the water and the sugar. The balance reads them all, so add.'),
   dict(show='s19-i2',stage='s19-sim:ex/ido',note='85.20 g + 150.0 g + 12.5 g = 247.70 g, which rounds to 247.7 g. Check: heavier than any part. The dissolved sugar still has mass.'),
   dict(hide='s19-i1',show=['s19-w','s19-w1'],stage='s19-sim:ex/wedo',note='We do: seawater. Students say each step before the press: the whole is 1,000 g, one part is 35 g; we want the other part, so subtract.'),
@@ -616,7 +616,7 @@ S.append(slide('s19','t-example w58','Mass of a solution: I do, we do, you do','
   dict(show='s19-a2',hide='s19-f2',note='Salts: 250.0 g × 35 g ÷ 1,000 g = 8.75 g, about 8.8 g. Water: 250.0 g − 8.8 g = 241.2 g.'),
   dict(show='s19-a3',hide='s19-f3',note='In hexane, because both are nonpolar: like dissolves like. In water most of it stays solid.')]))
 # ---------- 20 checkpoint routine
-steps = [('Think · 30 s','alone, no talking'),('Talk · 60 s','tell your partner, then listen'),('Write · 90 s','use the sentence frames'),('Self-check','tick each criterion; did you say which end, or which mass?'),('Compare','read the sample and fix one line')]
+steps = [('Think · 30 s','alone, no talking'),('Talk · 60 s','tell your partner, then listen'),('Write · 90 s','use the sentence frames'),('Self-check','tick each criterion; name the end or the mass'),('Compare','read the sample and fix one line')]
 sr = '\n'.join(f'        <li id="s20-s{k+1}"><b class="lbl">{a}</b><span>{b}</span></li>' for k,(a,b) in enumerate(steps))
 S.append(slide('s20','t-routine','Checkpoint routine','Checkpoint','Objectives 8.1.2 to 8.1.4',f'''    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
     {rail('s20')}
@@ -724,7 +724,7 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
   dict(show='s24-sample',cls={'s24-r4':'done','s24-r5':'now'},note='Compare the claim and the first evidence with the sample.'),
   dict(hide=['s24-fr','s24-check','s24-sample'],show='s24-sample2',note='Compare the rest with the sample; the second card replaces the first. Collect the tickets.')]))
 # ---------- 25 rate your learning
-T = [('8.1.1','name the solute and the solvent in a solution.','slides 6 and 7'),('8.1.2','explain why water is polar, and describe its hydrogen bonds.','slides 8 to 10'),
+T = [('8.1.1','name the solute and solvent in a solution.','slides 6 and 7'),('8.1.2','explain why water is polar, and describe its hydrogen bonds.','slides 8 to 10'),
      ('8.1.3','describe how water surrounds ions and sugar molecules.','slides 11, 12, 15'),('8.1.4','use “like dissolves like”, and explain why masses add.','slides 16 to 18')]
 rt = '\n'.join(f'        <li id="s25-t{k+1}"><span><b class="mono lbl">{a}</b> {b}</span><span class="rev small">Review: {c}</span></li>' for k,(a,b,c) in enumerate(T))
 S.append(slide('s25','t-routine','Rate your learning','Reflect','All objectives',f'''    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
@@ -741,7 +741,7 @@ S.append(slide('s26','t-summary tnext','Next','Next','Missions 8.1',f'''    <div
       <div class="mission card">{use('ic-m2','Icon: a beaker of water and a beaker of hexane','',vb='0 0 160 120')}<b>Sort the substances</b><span>5 cases</span></div>
       <div class="mission card">{use('ic-m3','Icon: two ions and water molecules','',vb='0 0 160 120')}<b>Water around ions</b><span>4 cases</span></div>
     </div>
-    <div class="card"><p class="big">Next: Lesson 8.2 measures which solutions conduct electricity, and why.</p></div>''',
+    <div class="card"><p class="big">Next: Lesson 8.2 tests which solutions can light a bulb, and why.</p></div>''',
  'Missions for Lesson 8.1: Parts of a solution (6 everyday solutions), Sort the substances (5 cases), Water around ions (4 cases). The page\'s Next: "Missions for Lesson 8.1: Parts of a solution, Sort the substances, and Water around ions. Lesson 8.2 then measures which solutions conduct electricity, and why."',
  [dict(note='Point to the three missions. Next: Lesson 8.2 measures which solutions conduct electricity, and why.')]))
 
