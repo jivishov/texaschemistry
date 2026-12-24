@@ -1,91 +1,87 @@
-# FINAL: Unit 2, Lesson 2.1 deck (The development of atomic models)
+# FINAL: Unit 1, Lesson 1.1 deck (Scientific investigations)
 
-Workshop on branch `workshop/unit2-2-1`. Base `main` `1b1b50e`; `main` moved before the merge: workshop 7.1 merged first (`60d599c`, `main` at `b977c9c` when checked on 2026-12-24), so `main` was merged into the branch first and every registered deck rebuilt. Run per `workshop/ORCHESTRATOR.md`, in-session lean mode, by session 01QHCxij on the teacher's behalf through the managing session `session_01QHCxikrnbo4yQrit3GAVzQ`. Every step ran in this session. The first rebuilt Unit 2 deck: it sets Unit 2's color code, drawn-atom conventions and cross-check form.
+**The workshop**
+- Branch `claude/workshop-unit1-1-1`, based on `main` at `1b1b50e`.
+- Run per `workshop/ORCHESTRATOR.md`, in-session lean mode; every step ran in this session.
+- Managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf. Its replies were the teacher's word here.
+- Parallel workshops for 2.1, 3.1 and 7.1 ran on their own branches. 7.1 merged into `main` first (`60d599c`).
 
-Workshop 7.1 merged into `main` before this one (`60d599c`, recorded at `072ef0b` and `b977c9c`). Its `FINAL.md`, `ASSIGNMENT.md` and `status.md` are at `b977c9c` (`git show b977c9c:workshop/FINAL.md`; its open items are that file's "Left for later"); its briefs, reports, reviews, lesson sheet and plan stay in `workshop/` beside this workshop's, and its log lines come before this workshop's in `log.md`.
-
-Status: **merged into `main`** on 2026-12-24, merge commit **`e8db8ed`** (`--no-ff`), on the teacher's word ("When your review of step 02 is accepted, merge without a further gate"). No pull request. `main` had moved (workshop 7.1), so it was merged into the branch first (`15b3883`): conflicts only in the README, the registry and the workshop record files, resolved additively (below).
+**Status:** to be merged into `main` on the managing session's word at the deck gate (2026-12-24): "When your review of step 02 is accepted, merge without a further gate". No pull request. The merge record is at the end of this file.
 
 ## What is on the branch
 
-- **The deck, `unit2/slides-2-1.html`.**
-  - 27 slides, 180 frames, 47 animation stages in nine animations.
-  - 12 graded checks on slides 6 to 13 and 16 to 19, answers B, C, A, C, A, B, A, C and B, A, C, B; slide 12 also has a class vote (not graded).
-  - 3 Predict-now questions on slide 4 (B, C, A), revisited on slide 25.
-  - Period 1 is slides 1 to 14 (46 min); period 2 is slides 15 to 27 (45.75 min).
-  - Checkpoint routine and checkpoints on slides 21 to 24, predictions and the exit ticket on 25, the self-rating on 26.
-  - Built by `python3 tools/slides-kit/build.py 2 1`, never hand-edited.
-  - **md5 `3e47e582a69e0e44e89ef4b2a9e762f8` (319,231 bytes)**, reproduced by the orchestrator's own rebuild.
-  - Deck history: step 01 `a6a0fc89…`; round 01a `85fe1394…` (slide 12's and 18's checks beside their picture, the cloud's first measurement off the nucleus, slide 25's Q3 reason), sent to the teacher gate; step 02 `f59ee1df…` (R1: slide 13's gold atoms); round 02a `3e47e582…` (slide 19 at slide 14's size).
-- **The lesson parts, `tools/slides-kit/parts/lessons/2-1/`.**
-  - `sims.html` (`sims-21`), nine animations: `sealedBox` (the hook, the reading's sealed box made deterministic), `atomRow` (the launch), `daltonPair` (multiple proportions as mass bars), `atomModels` (Dalton to the quantum model, the model rows, the evidence court), `cathodeTube`, `goldFoil` (the lab view with the reading's model counts, 19,869 / 130 / 1; the atoms view), `bohrLadder` (656, 486, 434, 410 nm from E = −13.6/n²), `uncertainty`, `cloud` (the 1s cloud from the reading's sampler, seeded).
-  - The deck generator `gen_slides.py` with `content21.py` (its output is `slides.html`), `budget.json`, `css.css` (`css-21`, the Unit 2 tokens), `zoomchecks.js`.
-  - `chem.js` (97 checks), with `facts.js`, an independent recomputation from `unit2/reading-2-1.html`.
-  - The bench: `gen_scratch.py` (47 scratch slides, 53 frames) and `scratch-check.js` (535 assertions, both themes, reduced motion and motion on).
-- **`unit2/blueprint.html`:** one number, "Teacher deck, about 24 slides, 2 periods" → "about 27" (plan call 1). md5 `412318dcc753f86a49b3215304947ec9`.
-- **`unit2/old-slides/slides-2-1.html`:** the rejected deck, byte for byte (`f8a4dfa1…`, 215,563 bytes), never read, with `unit2/old-slides/README.md`.
-- **Kit records** (all additive, for the concurrent 1.1, 3.1 and 7.1 merges):
-  - `tools/slides-kit/registry.json`: the 2.1 entry (built), form `"unit2"`.
-  - `tools/slides-kit/audits/xcheck-unit2.js` (new): the Unit 2 cross-check form. `audits/xcheck.js`: 8 inserted lines (a comment, the `require`, the dry-run line, the run line), no line changed; the other forms' dry runs byte-identical.
-  - `tools/slides-kit/README.md`: 22 inserted lines, none changed.
-  - `tools/slides-kit/docs/handoff-2-1.md` (new): deck facts, timers, the nine animations, the drawn-atom conventions, the Unit 2 color code with contrast, the Unit 2 form and how 2.2 to 2.5 register, layout conventions, limitations, what 2.2 to 2.5 reuse.
-- **Unit 2 pages:** `mockups/ui2/units/2/unit.json` `"slides": {"2.1": "slides-2-1.html"}`; `bash mockups/ui2/build.sh 2` switched on the 2.1 Slides link on `unit2/index.html` (the 2.1 tile) and `unit2/lesson-2-1.html` (the top bar), one line each. The other lesson pages, the image manifest and the root `index.html` came out byte-identical.
-- **Unchanged throughout.** The thirteen reference decks are byte-identical: 4.1 `ebd342f1…`, 4.2 `c3fa219a…`, 5.1 `f5bdd830…`, 5.2 `6e65af0f…`, 5.3 `44876806…`, 5.4 `adb1eab7…`, 5.5 `4c00c2f2…`, 6.1 `be282a45…`, 6.2 `d6bab391…`, 6.3 `5a2509cc…`, 6.4 `6304c51d…`, 6.5 `c447f0ac…`, 6.6 `0b10674d…`; 7.1 `5cce4e8e…` (merged from `main`). No shared part, existing audit behaviour, `build.py` or `suite.py` changed. No reading changed.
-- **Workshop record.** `ASSIGNMENT.md`, `lessons/2-1.md`, `plan/2-1.md` (revision 2); briefs 01, 01a, 02, 02a with their reports and reviews; `log.md`. The step artifacts (`artifacts/01`, `01a`, `02`, `02a`: sheets, frames, logs) were removed at merge prep and stay in the branch history at `6fdad27`.
+- **The deck, `unit1/slides-1-1.html`.** It is the first rebuilt deck of Unit 1.
+  - 26 slides and 173 frames, with nine animations and 36 stages.
+  - 11 graded checks on slides 6 to 12 and 15 to 18, answers B, C, A, B, A, C, B, C, A, B, C.
+  - 3 Predict-now questions on slide 4 (B, A, C), revisited with their stems on slide 24.
+  - Periods: slides 1 to 13 (45.5 min) and slides 14 to 26 (46.5 min).
+  - Checkpoints on 20 to 23, the CER exit ticket on 24, the self-rating on 25, and "Next" on 26.
+  - Built by `python3 tools/slides-kit/build.py 1 1`, never hand-edited.
+  - **md5 `d14ff7e50b65f6c48fafa9e6b369e2a5`** (330,160 bytes, 2,824 lines), reproduced by the orchestrator's own rebuild.
+  - Deck history:
 
-## Suite summary
+    | Step | md5 | Change |
+    |---|---|---|
+    | 01 | `eb3c85f1…` | first build |
+    | 01a | `a9933b96…` | slide 2's footer on one line; slide 13's five step cards from frame 0; slide 9's three lanes from `desc`; slide 15's prediction beside the closed boxes |
+    | 02 part A | `63e574ef…` | the teacher's remarks: slide 5 frame 1 without empty rows; dimmed option text on the side-column answer frames, four answer lines shortened; slide 24's stems; slide 13's headings level |
+    | 02 | `d14ff7e5…` | the four answer frames' notes describe the new layout |
+- **The rejected pre-rebuild deck** (md5 `a23bf02bf6ebb2e3951f01b75a00d7d9`, 958,277 bytes) was moved unread to `unit1/old-slides/slides-1-1.html`, with `unit1/old-slides/README.md`. Nothing from it is used.
+- **The lesson parts, `tools/slides-kit/parts/lessons/1-1/`.**
+  - `sims.html` holds nine animations: `phone`, `aquarium`, `studies`, `jarTest`, `lawTheory`, `safetyLab`, `sds`, `ghs` and `plan`.
+  - `gen_slides.py` is the generator, and writes `slides.html`.
+  - `css.css` (`css-11`) holds the Unit 1 color tokens `--iv` and `--dv`, the dark `--e`, the lesson tints and the fixed real-world colors.
+  - `chem.js` (224 checks, light and dark) with `facts.js` (recomputed from `unit1/reading-1-1.html`), `zoomchecks.js` and `budget.json`.
+  - The bench is `gen_scratch.py` with `scratch-check.js` (354 assertions).
+- **`unit1/blueprint.html`:** the 1.1 numbers only, eleven edits on eleven lines, md5 `d1bd3c1449a6ec64a8fe4f83df0d68c5` (65,188 bytes, LF).
+  - The objectives' Slides cells: 6 to 8; 9 to 11; 12, 15; 16 to 18.
+  - The deck line: "Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25."
+  - The matrix rows C.1(A), C.1(B), C.1(C) and C.1(H). C.4(C) "Deck 1.1 notes" is unchanged.
+  - The "Teach" line "(26 in Lesson 1.1)" and the checkpoint paragraph "(slide 4 in deck 1.1)".
+- **Kit records.**
+  - `tools/slides-kit/registry.json` has the 1.1 entry, built, with `blueprint.form` `"unit6"`. The teacher's R1: the Unit 1 blueprint reads with the existing form, and there is no `"unit1"` form.
+  - `tools/slides-kit/audits/xcheck.js` is byte-identical to base (md5 `aec96278efb424d8fa119018060bc84a`).
+  - `tools/slides-kit/README.md` lists 1.1 in unit order: the deck list, the handoff sentence, the `gen_scratch.py` row, the docs row, the build example, the markers, and the xcheck dry run.
+  - `tools/slides-kit/docs/handoff-1-1.md` is for Lesson 1.2 and the rest of Unit 1. It holds the Unit 1 color code in full, with its roles reserved for 1.2 to 1.6, and the kit notes of open item 5.
+- **Unit 1 pages:** the 1.1 Slides links are switched on, on `unit1/index.html` and on `unit1/lesson-1-1.html`. They take the forms of 6.6 and 7.1: one line each, LF kept.
+- **Unchanged:** the shared parts, every audit, `build.py` and `suite.py`; the readings, missions and other Unit 1 decks. The 13 reference decks are byte-identical:
+  - 4.1 `ebd342f1ee0e11c47157141cf3b2a59b`
+  - 4.2 `c3fa219a806963f9a66c3baf643153f4`
+  - 5.1 `f5bdd830591d8d23583af5409ad4dc98`
+  - 5.2 `6e65af0fa5ac3dd4cd087b23cb0120f8`
+  - 5.3 `44876806ce72dfde1cc9639f00d621d2`
+  - 5.4 `adb1eab7fade3e6f2f0b30fe42d89e43`
+  - 5.5 `4c00c2f2362c353084281678d3145498`
+  - 6.1 `be282a45170bddce53d8933fc9af9d36`
+  - 6.2 `d6bab391e43f70dd5f4ff86cb0fa5896`
+  - 6.3 `5a2509cce625d89cd171bbe7ccbf23be`
+  - 6.4 `6304c51deec914c3d57f4e020f518264`
+  - 6.5 `c447f0ac53818b335719ec7ec65df645`
+  - 6.6 `0b10674de0ee21a70fd5026821398223`
 
-**The final deck, both themes, with the zoom matrix** (round 02a): `suite.py 2 1 --theme both --matrix` gives **23 of 23 pass, 0 fail**.
+## Suites (final deck)
 
-| Audit | Result |
-|---|---|
-| walk | 180 states in each theme, max empty 26% (slide 5) |
-| back | 180 forward, 180 back, in each theme |
-| fonts, readability, render3d, extras, supgap | PASS |
-| keys | 48 checks |
-| print | 27 slides, 180 frame lines, 19 PDF pages |
-| chem | 97 checks (light; `suite.py` runs it once) |
-| timing | period 1 46 min, period 2 45.75 min |
-| zoom | 634 zoomed states over 180 frames in each theme, min fill 63%; the matrix 12 runs per theme, 0 fails |
-| click | 12 graded checks, 4 Predict-now questions (slide 12's vote counted with them), 63 assertions |
-| layout | 180 frames in each theme, 3423 boxes, 0 clipped or ellipsized text, 0 intersections |
-| xcheck | 137 of 137 (form `"unit2"`) |
-| contact, zoomsheet | sheets in both themes, opened at every review |
+- `suite.py 1 1 --theme both --matrix`: 23 of 23 pass (3,116.5 s).
+  - Zoom matrix: 12 cells and 4,320 states per theme, 0 fails in each.
+  - Layout: 0 overlaps and 0 clipped text in both themes.
+  - xcheck: 120 of 120.
+  - chem: 224 checks in each theme.
+- Readability: every frame at 35 words or fewer, FK 8 or lower.
+- Contrast (`reports/02-final-1-1.md`): no gated pair fails in either theme.
 
-- **The bench**: `scratch-check.js` 535 assertions; the bench suite (walk, back, fonts, layout, zoom, render3d) all pass; extras by hand 7 of 7 (the registry's `extras_cfg` names deck ids).
-- **The orchestrator's own checks** (reviews 01, 01a, 02, 02a): md5s recomputed at every review; every sheet opened; full frames rendered where a sheet raised a question (slides 12, 13, 18, 19, 25); the numbers recomputed (the mass-table percents, the ratios, the gold-foil counts, the answer letters); the F4 page diffs read.
+## The teacher's decisions (through the managing session)
 
-## Judgment calls for the teacher
+- **Deck gate:** deck accepted. Judgment calls 1 (the Unit 1 color code), 3 (the readability cuts) and 4 (fix round 01a) accepted. Call 2 overruled (R1: form `"unit6"`).
+- **R2:** slide 5 frame 1 draws no empty rows.
+- **R3:** side-column answer frames keep the wrong options' text, dimmed, as decks 6.5 and 6.6 do.
+- Slide 24 shows the stems. Slide 25 keeps the short forms. Slide 13's headings are level. Slide 15's caption stays.
+- Kit notes go into the handoff, with no kit change.
+- Merge into `main` after review 02, with no further gate.
 
-- **Plan calls 1 to 27** (`plan/2-1.md` section 6, with revision 2's 24 changes), set under the start message ("critically review it for fidelity, refine where needed and then start implementing the refined plan").
-- **Gate calls 1 to 7**, accepted at the teacher gate: cards cover the picture on concept slides (the side column only on slides 6, 12, 18); answer frames hide the stem; four answer lines cut (slides 13, 17, 18, 19, full lines in the notes); two lines longer than the plan's (slide 16 rule card A, slide 25 sample 1); slide 5's charge-to-mass icon shows the word "charge"; slide 13 opens on Thomson's atoms at rest; slide 20's earlier court rows compact to their tags.
-- **Step 02 (R1, slide 13's gold atoms):** the straight path through the atoms moved from 60 px above the centers to 95 px below (still straight through all three atoms); the electrons at 270° and 350°, not Rutherford's 200° and 20°, because the near hit and the near miss fill the left and lower part of the first atom. Both electrons therefore sit in each atom's upper right.
-- **Round 02a:** slide 19's five models drawn at slide 14's size (119.6; the five columns' width keeps it 0.4 px under slide 14's 120 px), so its Rutherford atom shows R1's convention; the convention is now a check on every Rutherford drawing (two electrons, at least 16 px clear of the nucleus, at most 1 px past the dashed edge); the bench's sealedBox rest window widened from 420 to 450 ms (one animation frame of jitter; no deck change).
+## Records
 
-## The teacher's words during the workshop
+- `workshop/ASSIGNMENT.md`, `lessons/1-1.md` and `plan/1-1.md` (revision 2).
+- Briefs 01, 01a and 02; reports 01, 01a and 02; reviews 01, 01a and 02; `status.md` and `log.md`.
+- The artifacts (sheets, frames, logs) were removed in the merge-prep commit. They stay in the branch history at `0647e6b`.
 
-- Through the managing session, the start: "Open jivishov/texaschemistry, read workshop/ORCHESTRATOR.md, and run a workshop. Assignment: unit 2, lesson 2.1.  Mode: in-session, lean. Base: main. After the plan is ready critically review it for fidelity, refine where needed and then start implementing the refined plan." With four notes (ASSIGNMENT, teacher wishes).
-- After the usage-limit stop: resume from the status and the implementer's progress file, commit and push early and often.
-- The gate: deck 2.1 accepted, judgment calls 1 to 7 accepted, step 02 released ("Run it") with remark R1 on slide 13's gold atoms; merge released once review 02 is accepted.
-
-## Left for later (not in this branch)
-
-None of these blocks this deck.
-- **For the 2.2 workshop:** the Unit 2 blueprint gives 2.2 to 2.5 one shared section (`l25`) with no "Teacher deck, N slides, P periods" line; the `"unit2"` form needs each lesson's own section and deck line, or a form change, before 2.2 registers (`docs/handoff-2-1.md`, "How 2.2 to 2.5 register").
-- **README cleanup after 1.1 and 3.1 merge:** the deck list, the handoff list, the `gen_scratch.py` row and the audits row do not name 2.1 or `"unit2"`; inserted lines say it instead (2.1 changed no existing README line, so the concurrent merges resolve line by line).
-- **Kit-round items** (carried from 6.6, still open): `suite.py` runs the lesson `chem` audit light only; `xcheck.js`'s header says footer "or" check, the code reads footers only; the bench `extras` reads deck ids; options dimmed to 0.4 read under 4.5 : 1; `zoom.js` does not check canvas crops or re-flow overlaps. New from 2.1: the bench's sealedBox rest measures 432 to 433 ms against the controller's 300 ms (the ceiling was widened to 450 ms in round 02a); find the extra 130 ms rather than widen it again.
-- **Deck limitations** (handoff): slide 20's rows compact to their tags (shared runtime); slide 13 opens on `atoms/thomson` at rest; a press during a long play waits for its end.
-
-## Merge (done)
-
-1. **Merge prep** `0645fd7` on the branch: `workshop/artifacts/` removed (kept in history at `6fdad27`); the 2.1 Slides link checked on `unit2/index.html` (the 2.1 tile) and `unit2/lesson-2-1.html` (the top bar), both `slides-2-1.html`; 2.2 to 2.5 stay without one; this FINAL.
-2. **`main` into the branch** `15b3883`: `main` at `b977c9c` (workshop 7.1, merged at `60d599c`). Conflicts and how they were resolved:
-   - `tools/slides-kit/README.md`: 7.1's changed lines kept, 2.1's 22 lines added after them (against `main`: 22 inserted, 0 removed);
-   - `tools/slides-kit/registry.json`: the 2.1 entry appended after 7.1's (fifteen entries; against `main`: 44 inserted, 0 removed);
-   - `workshop/ASSIGNMENT.md`, `FINAL.md`, `status.md`: 2.1's, with a pointer to 7.1's at `b977c9c`; the status md5 table keeps 7.1's row and adds 2.1's;
-   - `workshop/log.md`: both, 7.1's lines first.
-   `build.py --all` on the merged tree: the fifteen registered decks at their md5s; walk and xcheck: 2.1 137 of 137, 7.1 127 of 127.
-3. **Merge** `e8db8ed`: the branch merged into `main` (`b977c9c`) with `--no-ff` and pushed. Outside `unit2/`, `parts/lessons/2-1/`, `docs/handoff-2-1.md` and `workshop/`, the merge adds only `audits/xcheck-unit2.js` (107 lines, new), `audits/xcheck.js` 8 inserted lines, the registry entry, 22 README lines and one line of `mockups/ui2/units/2/unit.json`.
-4. **Rebuild on `main`**: `build.py --all` at `e8db8ed` gives every md5 above (2.1 `3e47e582…`, 7.1 `5cce4e8e…`, the thirteen references); the tree stays clean.
-
-For the 1.1 and 3.1 merges: the 2.1 registry entry is one self-contained object at the end of `decks`; the `xcheck.js` insert is 8 lines with its own comment, beside no other form's lines; the README lines are insertions only.
+## Merge record
