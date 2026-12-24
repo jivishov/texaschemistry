@@ -309,3 +309,4 @@
 2026-12-24 orchestrator 00 (7.5): workshop unit 7, lesson 7.5 (in-session, lean, base main b116e5c) on branch claude/workshop-unit7-7-5 (ASSIGNMENT call 1). ASSIGNMENT.md and status.md written; nothing under workshop/ deleted (call 7); build.py --out reproduces all seventeen registered decks byte-identical; the l75 dry run in the unit6 form finds every item. Rejected deck 7.5 md5 a20ca749, 1,000,482 bytes, never opened. The 7.2 to 7.4 branches' plans and lesson sheets read once (call 9).
 - 2026-12-24 [orchestrator] 00 (7.5): lesson sheet and plan revision 1 written; fidelity review started.
 - 2026-12-24 [orchestrator] 00 (7.5): rejected deck moved unread to unit7/old-slides/ (md5 a20ca749…, 1,000,482 bytes); old-slides README line appended.
+- 2026-12-24 [orchestrator] 00 (7.5): fidelity review (own pass + independent read-only reviewer, 20 items) applied: plan revision 2; lesson sheet synced.
