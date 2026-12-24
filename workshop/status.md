@@ -1,8 +1,10 @@
-turn: orchestrator (merge, in the main thread, released in advance by the managing session at 13:31)
-step: merge: main merged into the branch twice (b116e5c, then d2171668 with deck 7.3); next the --no-ff merge into main, the checks on main, the final message
-waiting_for: nothing; the final message goes to the managing session after the merge
+turn: done (workshop 7.2 merged into main)
+step: merged: f1cbf953 (--no-ff), pushed; build.py --all on main: 19 decks at their md5s, tree clean
+waiting_for: nothing; the final message was sent to the managing session from the main thread (or is under GATE MESSAGE below)
 resume: read this file, log.md, reviews/01-deck-7-2.md (accepted after fix round 01a), the managing session's 13:31 message summarized in log.md. Rules from the managing session (2026-12-24 13:29): only the main thread calls send_message, never an agent; no send_later; if a send_message is refused or hangs, do not retry: write the gate message into this file under a heading "GATE MESSAGE", commit and push. Merge steps: merge prep (artifacts removed, the 7.2 Slides links switched on), fetch origin main, merge main into the branch (keep every entry and line), rebuild every deck and confirm md5s, xcheck 7.2, merge --no-ff into main, push, rebuild on the merged tree, record in FINAL.md, status and log, final message.
 ## Handoff to a new orchestrator session
+
+**Merged, 2026-12-24:** `f1cbf953` (`--no-ff`, the branch into main at d2171668), pushed. `build.py --all` on main: all nineteen decks at their md5s (7.2 150d619dead870595509d0059b792b80), blueprint a0ef980d, tree clean. Before it, on the branch: walk + xcheck 7.1 127/127, 7.2 95/95, 7.3 104/104.
 
 **Merging, 2026-12-24:** main b116e5c merged into the branch (a3dc5e4; 18 decks at their md5s; 7.2 xcheck 95 of 95). Main then moved to d2171668 (deck 7.3, merge f7d81b9) and was merged in again: blueprint and old-slides README combined (each workshop's own numbers; the shared sentences name 7.2 and 7.3), registry 19 entries, build.py --all 19 decks at their md5s (7.3 dc327a29). If this session stops here: rerun build.py --all and the 7.1, 7.2, 7.3 walk + xcheck, then `git checkout main && git merge --ff-only origin/main && git merge --no-ff claude/workshop-unit7-7-2`, push, and record it.
 

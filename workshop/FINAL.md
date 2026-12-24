@@ -6,7 +6,7 @@
 - Managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf. Its replies were the teacher's word here.
 - Parallel workshops for 1.1, 2.1, 3.1 and 7.3 ran on their own branches and merged first.
 
-**Status:** merged into `main` on 2026-12-24, merge commit **`@@MC@@`** (`--no-ff`). It was done on the managing session's word of 13:31, given in advance: "once your own review 01 accepts the deck with the two remarks below folded into its fix round, step 02 is released ('Run it') and the merge follows without a further gate." No pull request.
+**Status:** merged into `main` on 2026-12-24, merge commit **`f1cbf953`** (`--no-ff`). It was done on the managing session's word of 13:31, given in advance: "once your own review 01 accepts the deck with the two remarks below folded into its fix round, step 02 is released ('Run it') and the merge follows without a further gate." No pull request.
 
 ## What is on the branch
 
@@ -152,8 +152,8 @@
   - `registry.json` has 19 entries, each once.
   - `build.py --all`: 19 decks at their md5s (7.2 `150d619dead870595509d0059b792b80`, 7.3 `dc327a29a4d8611327a7ff659e15eb22`).
   - Walk plus xcheck on the merged blueprint: 7.1 127 of 127, 7.2 95 of 95, 7.3 104 of 104.
-- **`git merge --no-ff claude/workshop-unit7-7-2` into `main`:** merge commit `@@MC@@`, pushed. Outside `unit7/`, `workshop/` and `parts/lessons/7-2/`, the merge changes only:
+- **`git merge --no-ff claude/workshop-unit7-7-2` into `main`:** merge commit `f1cbf953`, pushed. Outside `unit7/`, `workshop/` and `parts/lessons/7-2/`, the merge changes only:
   - `tools/slides-kit/README.md`;
   - `tools/slides-kit/registry.json`;
   - the new `tools/slides-kit/docs/handoff-7-2.md`.
-- **On merged `main`:** @@MAINCHECK@@
+- **On merged `main`:** `build.py --all` gave all 19 registered decks at their md5s (7.2 `150d619dead870595509d0059b792b80`, 7.3 `dc327a29a4d8611327a7ff659e15eb22`, 7.1 `5cce4e8e802a15ef79aaeb615c79b0d4`), the blueprint is md5 `a0ef980d38c9452e6b9963577c560463`, and the tree is clean.
