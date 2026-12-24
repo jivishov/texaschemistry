@@ -1,10 +1,10 @@
 turn: orchestrator
-step: done. Merged into main at 97297194 (--no-ff, on 138a7ca2), pushed; build.py --all on main: 20 decks at their md5s, 7.4 9acd0f50167c1a662c060628022ab23a; xcheck 7.1/7.2/7.3/7.4 pass
-waiting_for: nothing (final message to the managing session)
+step: 00 (setup, lesson sheet, plan revision 1; fidelity review next)
+waiting_for: nothing (in-session; the teacher gate comes after review 01)
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-24, session 01QHCxinDDhh9n5dQmJj7CWn, step 00 setup:** workshop unit 7, lesson 7.4 (in-session, lean; base `main` c7cb138; branch `claude/workshop-unit7-7-4`, ASSIGNMENT judgment call 1). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ` (its replies are the teacher's word; a short message to it at every gate). ASSIGNMENT.md written (calls 1 to 11); nothing under `workshop/` deleted (call 7); the sixteen registered decks rebuild byte-identical with `build.py --out`; the unit6 xcheck reader dry-runs `l74` with every item found. The rejected deck `unit7/slides-7-4.html` (md5 4b0d2067d7b66bc566679dcc65112e52, 963,369 bytes) is never opened; it is moved to `unit7/old-slides/` with `git mv` before the build step. The 7.2 and 7.3 branches' plans and lesson sheets were read once (call 9).
+**Current, 2026-12-24, step 00:** workshop unit 11, lesson 11.1 (in-session, lean; base `blueprint/unit11` c9ca304; branch `claude/workshop-unit11-11-1`; main 0861055 merged at setup, 43772dc). ASSIGNMENT.md written (calls 1 to 9). Teacher note 1: the blueprint's `l111` section agrees with `unit11/lesson-11-1.html` (no correction). Teacher note 2: commit 649aba8 (lesson-11-2 c-1 protactinium-234m; lesson-11-4 k-3 technetium-99m; no wrong numbers listed). The twenty registered decks rebuild byte-identical with `build.py --out`. `lessons/11-1.md` and `plan/11-1.md` (revision 1) written; the `l111` xcheck dry run in the unit6 form is in `artifacts/00/` (today's blueprint: deck line and matrix not found; with the last step's additions: every item found). No rejected deck exists for 11.1. Next: the plan's fidelity review (revision 2), brief 01, the implementer.
 
 ### Reference md5s (must stay)
 
@@ -26,3 +26,7 @@ waiting_for: nothing (final message to the managing session)
 | 6.5 | c447f0ac53818b335719ec7ec65df645 |
 | 6.6 | 0b10674de0ee21a70fd5026821398223 |
 | 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 |
+| 3.1 | fc71d7c28273a4482df585531946a64c |
+| 7.2 | 150d619dead870595509d0059b792b80 |
+| 7.3 | dc327a29a4d8611327a7ff659e15eb22 |
+| 7.4 | 9acd0f50167c1a662c060628022ab23a |
