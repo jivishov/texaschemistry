@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 00 (setup done; lesson sheet and plan next)
+step: 00 (lesson sheet and plan revision 1 committed at 0334ca7e; fidelity review running: own pass done, independent reviewer running; brief 01 drafted for revision 2)
 waiting_for: nothing
 
 ## Handoff to a new orchestrator session
