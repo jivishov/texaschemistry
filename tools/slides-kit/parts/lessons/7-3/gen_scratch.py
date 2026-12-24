@@ -20,14 +20,15 @@ ORDER = [
 ]
 assert sum(len(s) for _, s in ORDER) == 37
 # the deck's rooms per stage (gen_slides.py): the hook (slide 2), the launch (slide 3), the bands of slides 6 and 8 to 13, slide 7's
-# table column over its band, slide 9's band for the tube, slide 16's left column, slide 14's summary column
+# table column over its band, slide 9's band for the tube, slide 10's side column over its b12 band, slide 16's left column, slide 14's
+# summary column
 ROOMS = {
     'seal': {'*': ['hook']},
     'trip': {'*': ['launch']},
     'piston': {'sum/still': ['sum'], 'sum': ['sum'], '*': ['b22']},
     'lab': {'tube': ['b21s'], 'v15': ['ex'], 'v14t': ['ex'], '*': ['tcol']},
     'plot': {'*': ['b11']},
-    'jtube': {'*': ['b12']},
+    'jtube': {'*': ['t12']},
     'boyle': {'*': ['b11s']},
     'pump': {'*': ['b21s']},
     'bag': {'*': ['b22s']},
@@ -84,6 +85,9 @@ for typ, stages in ORDER:
         elif r == 'sum':
             bodycls = ' s13g'
             parts = [f'<div class="pcol">{host}{caps(hid, ks)}</div>', f'<div class="acc"><div class="card" data-zoom="none"><p class="tag">Bench</p><p>{label}: the review table and the thread stand in this column.</p></div></div>']
+        elif r == 't12':
+            parts += [band(sid, 'b12', label, hid, ks, bdg),
+                      f'<div class="sidecol tcol t12" id="{sid}-side"><div class="card" data-zoom="none"><p class="tag">Bench</p><p>{label}: the Linus card, then the timeline, stand in this column.</p></div></div>']
         elif r == 'tcol':
             parts += [band(sid, 'b21s', label, hid, ks, bdg),
                       f'<div class="sidecol col acc tcol" id="{sid}-side"><div class="card" data-zoom="none"><p class="tag">Bench</p><p>{label}: the readings table stands in this column.</p></div></div>']

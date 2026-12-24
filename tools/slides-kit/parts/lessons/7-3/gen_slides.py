@@ -432,8 +432,9 @@ S.append(slide('s09','t-concept wide','Sources of error','Syringe lab','Reading 
   dict(hide='s09-cv2',show=['s09-cv3','s09-c2'],note='A real lab has other errors too: a leak makes P × V fall over time; pushing too fast warms the gas, so the reading is too high. Each gives a method step: check the seal, and wait before reading.'),
   dict(hide='s09-cv3',show=['s09-sim2','s09-row2','s09-p1'],focus='s09-sim2',note='Slide 8\'s graph again, at rest: the line meets the axis about 8 kPa above zero. Prediction: count the tube\'s air in every volume. Where will the line meet the axis now? Hands up for "higher", "the same", "closer to zero".'),
   dict(show='s09-p2',stage='s09-sim2:tube',note='The axis now reads 1/V with the tube counted. The points and the line move; the line meets the axis close to zero. The prediction\'s answer: closer to zero.')]))
-# ---------- 10 Boyle's J-tube (wide; two history cards cover the picture; the J-tube over b12; the check alone as the prediction; pour;
-# the timeline and the closing card cover it)
+# ---------- 10 Boyle's J-tube (wide; two history cards cover the picture; the J-tube over b12 beside a 520 px side column: the Linus
+# card, then the timeline rows, so the tall, narrow J-tube's frames are not more than a third empty; the check alone as the prediction;
+# pour; the closing card covers it)
 TL = [('1662', 'Boyle prints his table, in his Defence against Linus'), ('', "He credits 'Mr. Townly's Theory': the idea of Richard Towneley"), ('1676', 'Edme Mariotte finds it on his own')]
 tlr = '\n'.join(f'          <tr><td><span class="tv" data-b="s10-t{k+1}" data-label="timeline row {k+1}">{a}</span></td><td><span class="tv" data-b="s10-t{k+1}">{b}</span></td></tr>' for k, (a, b) in enumerate(TL))
 S.append(slide('s10','t-concept wide',"Boyle's J-tube",'History','Reading §7.3.2',f'''{cover('s10-cv',card('s10-c1','Robert Boyle',"Robert Boyle studied 'the spring of the air'. That is how air pushes back when it is squeezed. In 1660 he published his air-pump experiments.",'Robert Boyle') + chr(10) + card('s10-c2','Franciscus Linus','Franciscus Linus disagreed. He said air could not push so hard.','Linus'),'card')}
@@ -441,11 +442,14 @@ S.append(slide('s10','t-concept wide',"Boyle's J-tube",'History','Reading §7.3.
 {band('s10-row','b12',caps('s10',[("Boyle's answer: air trapped by mercury in the sealed arm of a J-tube.",'the J-tube','c40'),('One more atm of mercury: the air went from 12 units to 6.','more mercury','c40')]),'s10-sim',(0,1))}
 {cover('s10-cq',check('s10','Boyle added mercury to the open arm. What happened to the trapped air?',['It let the air escape.',"It raised the air's pressure, and its volume shrank.",'It warmed the air, and its volume grew.'],True,'B. Twice the pressure gave about half the volume.','B',
   ['The short arm was sealed, so the same air was trapped throughout.','Right. Twice the pressure gave about half the volume.',"The mercury pressed on the air; Boyle's measurements were made near one temperature."]),'check','pcover pchk')}
-    <div class="pcover tlv" id="s10-tl" data-label="timeline"><table class="tbl tl" id="s10-tlt">
+    <div class="sidecol tcol t12" id="s10-side" data-label="side column">
+      <div class="card" id="s10-s2" data-label="Linus, beside the J-tube"><p class="tag">Franciscus Linus</p><p>Franciscus Linus disagreed. He said air could not push so hard.</p></div>
+      <div class="tlw" id="s10-tl" data-label="timeline"><table class="tbl tl" id="s10-tlt">
         <tbody>
 {tlr}
         </tbody>
       </table></div>
+    </div>
 {cover('s10-cv2',card('s10-c3','Boyle–Mariotte','Many Spanish-language books call it the Boyle–Mariotte law.','Boyle–Mariotte'),'card')}''',
  'The reading\'s §7.3.2 J-tube: "Robert Boyle worked in England. He studied \'the spring of the air\'. That is how air pushes back when it is squeezed. In 1660 he published his air-pump experiments. The book was New Experiments Physico-Mechanicall. A scholar named Franciscus Linus disagreed. He said air could not push so hard." Linus also said that an invisible thread held up the mercury in a barometer (his "funiculus"). '
  '"Boyle answered with measurements. He trapped air in the short, sealed arm of a J-shaped tube. Mercury held it in. Then he poured more mercury into the long, open arm. The mercury pressed on the trapped air. He measured the air column at each step. Twice the pressure gave half the volume. He printed his table in 1662, in his Defence against Linus." '
@@ -454,14 +458,14 @@ S.append(slide('s10','t-concept wide',"Boyle's J-tube",'History','Reading §7.3.
  'The check is u73-s5, asked as the prediction, its stem cut for the 35-word budget; the bank\'s full stem: "In Boyle\'s J-tube, what did adding mercury to the long, open arm do to the air trapped in the short, closed arm?" The bank\'s u73-r7 and the reading\'s ag4 (Predict now\'s history, slide 4) are said at the timeline.',
  [dict(show=['s10-cv','s10-c1'],stage='s10-sim:start',note='Robert Boyle worked in England. He studied "the spring of the air": how air pushes back when it is squeezed (the hook of slide 2). In 1660 he published his air-pump experiments, New Experiments Physico-Mechanicall.'),
   dict(hide='s10-c1',show='s10-c2',note='A scholar named Franciscus Linus disagreed. He said air could not push so hard; he said an invisible thread held up the mercury in a barometer. Ask: how could Boyle answer him?'),
-  dict(hide='s10-cv',show=['s10-sim','s10-row','s10-p0'],focus='s10-sim',note='Boyle answered with measurements: air trapped by mercury in the short, sealed arm of a J-shaped tube, 12 units long, one unit for each of Boyle\'s inches. Mercury is toxic, so this lesson only draws the J-tube; a syringe and a sensor do the same job safely.'),
-  dict(hide=['s10-sim','s10-row'],show=['s10-cq','s10-check'],note='The check is the prediction: Boyle poured more mercury into the long, open arm. What happened to the trapped air? Hands up for A, B or C.'),
+  dict(hide='s10-cv',show=['s10-sim','s10-row','s10-p0','s10-side','s10-s2'],focus='s10-sim',note='Linus\'s claim stays beside the picture. Boyle answered with measurements: air trapped by mercury in the short, sealed arm of a J-shaped tube, 12 units long, one unit for each of Boyle\'s inches. Mercury is toxic, so this lesson only draws the J-tube; a syringe and a sensor do the same job safely.'),
+  dict(hide=['s10-sim','s10-row','s10-side'],show=['s10-cq','s10-check'],note='The check is the prediction: Boyle poured more mercury into the long, open arm. What happened to the trapped air? Hands up for A, B or C.'),
   dict(show='s10-ans',hide='s10-q',cls={'s10-b':'right','s10-check':'done'},note='The question steps back for the answer line (the 35-word budget). ' + ans_note('B','it raised the pressure on the air, and the air\'s volume shrank. Twice the pressure gave about half the volume.',[('A','the air escaped','the short arm was sealed, so the same air was trapped throughout.'),('C','warmed, grew','the mercury pressed on the air; Boyle\'s measurements were made near one temperature.')])),
-  dict(hide='s10-cq',show=['s10-sim','s10-row','s10-p1'],stage='s10-sim:pour',focus='s10-sim',note='The answer\'s picture: Boyle pours mercury into the open arm. The open arm ends about 760 mm of mercury higher, one more atm: the trapped air goes from 12 units to 6, at about 2 atm. Twice the pressure, half the volume.'),
-  dict(hide=['s10-sim','s10-row'],show=['s10-tl','s10-t1'],note='1662: Boyle prints his table, in his Defence against Franciscus Linus, printed with the second edition of his book. The bank\'s u73-r7, said: not a letter to Torricelli in 1644, and not OpenStax, a modern textbook. Predict now\'s history (the reading\'s ag4): Boyle published in 1662.'),
+  dict(hide='s10-cq',show=['s10-sim','s10-row','s10-p1','s10-side'],stage='s10-sim:pour',focus='s10-sim',note='The answer\'s picture, beside Linus\'s claim: Boyle pours mercury into the open arm. The open arm ends about 760 mm of mercury higher, one more atm: the trapped air goes from 12 units to 6, at about 2 atm. Twice the pressure, half the volume.'),
+  dict(hide=['s10-s2','s10-p1'],show=['s10-tl','s10-t1'],note='The timeline replaces Linus\'s card beside the J-tube. 1662: Boyle prints his table, in his Defence against Franciscus Linus, printed with the second edition of his book. The bank\'s u73-r7, said: not a letter to Torricelli in 1644, and not OpenStax, a modern textbook. Predict now\'s history (the reading\'s ag4): Boyle published in 1662.'),
   dict(show='s10-t2',note='He credits "Mr. Townly\'s Theory": the idea of Richard Towneley. Boyle did not say the idea was his. Today it is called Boyle\'s law because Boyle\'s measurements tested it.'),
   dict(show='s10-t3',note='1676: Edme Mariotte, in France, finds it on his own.'),
-  dict(hide='s10-tl',show=['s10-cv2','s10-c3'],note='Many Spanish-language books call it the Boyle–Mariotte law: ley de Boyle-Mariotte.')]))
+  dict(hide=['s10-sim','s10-row','s10-side'],show=['s10-cv2','s10-c3'],note='Many Spanish-language books call it the Boyle–Mariotte law: ley de Boyle-Mariotte.')]))
 # ---------- 11 Boyle's law (wide; the rule card first; the syringe over b11s; the Watch covers it; ans; the check alone, one row)
 W7 = ['Decide first: less room, so more than 101.3 kPa.', 'P₂ = P₁V₁ ÷ V₂', eqline('P₂ = 101.3 kPa × 60.0 mL ÷ 40.0 mL'), 'P₂ = 152 kPa']
 S.append(slide('s11','t-concept wide',"Boyle's law",'Boyle\'s law','Reading §7.3.3',f'''{cover('s11-cv',rulecard('s11-rule',["Boyle's law: for a fixed amount of gas at one temperature,",'P₁V₁ = P₂V₂','Use one pressure unit and one volume unit. Then the units cancel.']),'rule')}
@@ -632,9 +636,9 @@ S.append(slide('s16','t-example w58',"The syringe and Boyle's law: I do, we do, 
   dict(show='s16-a3',hide='s16-f3',note='The same unit is on both sides of the equation, so any volume unit cancels (the bank\'s u73-r9). Its wrong options: Boyle\'s law only works in milliliters; milliliters and liters are the same size (a liter is 1,000 mL).')]))
 # ---------- 17 checkpoint routine
 steps = [('Think · 30 s','alone, no talking'),('Talk · 60 s','tell your partner, then listen'),('Write · 90 s','use the sentence frames'),
-         ('Self-check','tick each criterion. Did you say why: less room, more hits?'),('Compare','read the sample and fix one line')]
+         ('Self-check','tick each criterion. Did you say what particles do: less room, more hits?'),('Compare','read the sample, fix one line')]
 sr = '\n'.join(f'        <li id="s17-s{k+1}"><b class="lbl">{a}</b><span>{b}</span></li>' for k,(a,b) in enumerate(steps))
-S.append(slide('s17','t-routine','Checkpoint routine','Checkpoint','Objectives 7.3.1 to 7.3.3',f'''    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+S.append(slide('s17','t-routine','Checkpoint routine','Checkpoint','Objectives 7.3.1 to 7.3.3',f'''    <div class="card prompt"><p>Each checkpoint: five steps.</p></div>
     {rail('s17')}
     <ol class="steprows">
 {sr}

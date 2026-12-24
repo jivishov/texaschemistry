@@ -427,6 +427,10 @@ html.flow #foot,html.flow #prog{display:none}
 .t-hook .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}
 /* slide 7: the readings table in a 520 px column beside the syringe, above the full-width band */
 .sidecol.tcol{width:520px;bottom:214px;display:flex;flex-direction:column}
+/* slide 10's side column over its b12 band (150 px): the Linus card beside the J-tube, then the timeline rows; each fills the column */
+.sidecol.tcol.t12{bottom:150px;gap:0}.sidecol.t12>.card,.sidecol.t12>.blk{flex:1}.sidecol.t12>.blk:not(.on){display:none}
+.sidecol.t12>.card{display:flex;flex-direction:column;justify-content:center;padding:28px 36px}.sidecol.t12>.card>p:not(.tag){font-size:44px;line-height:1.2}
+.sidecol.t12>.tlw{display:flex;flex-direction:column}.sidecol.t12>.tlw>.tbl{flex:1;border-spacing:0 8px}.sidecol.t12 .tbl.tl td{font-size:38px;line-height:1.15;padding:8px 18px}.sidecol.t12 .tbl.tl td:first-child{width:110px}
 /* slide 16 (t-example): the syringe over its caption and badge in the left column */
 .leftcol>.simcap{flex:none}
 
@@ -1809,7 +1813,7 @@ D.sim('lab',function(host){
   /* the barrel holds 20 mL and the plunger's head (L = 20k + 34); the rod reaches 40 px past the barrel's end at 10 mL; the drawing's
      left end is the sensor (64 px left of the tip), its right end the thumb plate at 20 mL */
   function geo(g,R){const G=LABG,k=Math.min(G.maxK,Math.floor((R.W-160)/30*10)/10),L=20*k+G.head+12,rodL=10*k+40;
-    const W=64+20*k+G.head+rodL+G.tw,bx=R.x0+Math.max(0,(R.W-W)/2)+64,top=50,H=top+G.H+G.tubeDrop+G.sensH+12+36;
+    const W=64+20*k+G.head+rodL+G.tw,bx=R.x0+64,top=50,H=top+G.H+G.tubeDrop+G.sensH+12+36;
     const yc=R.y0+Math.max(0,(R.H-H)/2)+top+G.H/2;return {k,L,rodL,bx,yc,W,H,fits:W<=R.W+.5&&H<=R.H+.5&&k>=18}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),G=geo(g,R),Lg=LABG;
     /* the plunger's mark: the runtime's tween runs 1.9 s (the move and the hold); the plunger moves in the first 1.5 s by the same ease */
@@ -1836,8 +1840,10 @@ D.sim('lab',function(host){
     const rx=sx+Lg.sensW+28,avail=R.x1-rx;let tl=null,tb=null;
     if(s==='tube'||s==='v14t'){const c=g.ctx;c.save();c.setLineDash([12,9]);c.lineWidth=4;c.strokeStyle=ink;c.beginPath();c.roundRect(nx-12,G.yc-30,(tx+16)-(nx-12),30+Lg.tubeDrop+Lg.H/2-8,12);c.stroke();c.restore();
       tb=rb(nx-14,G.yc-32,tx+18-nx+14,34+Lg.tubeDrop+Lg.H/2-8);
-      const lines=wrap(g,tubeText,avail,36);tl=lines.map((t,i)=>lab(g,t,rx,sTop+18+i*44,{align:'left',color:ink}));put('tube',uni(...tl,tb))}
-    const cy=tl?sTop+18+tl.length*44+12+chipH(36)/2:sTop+Lg.sensH/2;const ct=put('chip',chip(g,'room temperature',rx,cy,g.c('temp'),{align:'left',px:36,bg:g.c('card2')}));
+      /* one line where it fits (slide 9); else broken at its phrase, "... of air" / "the scale leaves out" (slide 16); else word by word */
+      const ph=[tubeText.slice(0,tubeText.indexOf(' the scale')),tubeText.slice(tubeText.indexOf(' the scale')+1)];
+      const lines=tw(g,tubeText,36)<=avail?[tubeText]:ph.every(t=>tw(g,t,36)<=avail)?ph:wrap(g,tubeText,avail,36);tl=lines.map((t,i)=>lab(g,t,rx,sTop+18+i*44,{align:'left',color:ink}));put('tube',uni(...tl,tb))}
+    const cy=tl?sTop+18+tl.length*44+12+chipH(36)/2:sTop+Lg.sensH/2;const ct=put('chip',chip(g,'room temperature',R.x1-4,cy,g.c('temp'),{align:'right',px:36,bg:g.c('card2')}));
     if(!I.dry)last=stdLast(R,{stage:s,mark:Math.round(v*1000)/1000,target:T,gas:Math.round((v+TUBE)*1000)/1000,window:txt,dashes:rd==='---.-',k:G.k,barrelPx:Math.round(G.L),plungerX:Math.round(hx*10)/10,
       tubeLabel:!!tl,tubeLines:tl?tl.length:0,bracket:!!tb,texts:said_.slice(),minShape:st.min,fits:G.fits&&(!tl||cy+chipH(36)/2<=R.y1+.5)&&ct.x1<=R.x1+.5});
     SAID=null}
@@ -1905,14 +1911,14 @@ D.sim('plot',function(host){
    start: the levels equal, 12 units of trapped air (--card2), "trapped air: 12 units" (--ink), the chip "1 atm" (--an). pour: over 2.5 s
    mercury rises in both arms, linked by Boyle's law at every moment (the air's length L from 12 to 6 units, its pressure 12 / L atm,
    the open arm's level above the short arm's by (12 / L - 1) x 29.9 units); then "6 units", "about 2 atm" and a dimension line by the
-   open arm, "about 760 mm of mercury" (--ink) and "one more atm" (--an). */
-const JTG={aw:72,gap:60,glass:4,top:50,depth:118};
+   open arm, "about 760 mm of mercury" on two lines (--ink) and "one more atm" (--an), so the tube fits beside slide 10's side column. */
+const JTG={aw:72,gap:60,glass:4,top:50,depth:118},JTDIM=['about 760'+NB+'mm','of mercury'];
 const jtCap=['A drawing to scale: one unit for each of Boyle\'s inches.','Mercury is toxic, so this lesson only draws the J-tube.'];
 D.sim('jtube',function(host){
   const st=stats(),params={start:{L:JT.L0},pour:{L:JT.L1}};let last={};captions(host,jtCap);
   const RISE=JTM.rise(JT.L1)+(JT.L0-JT.L1);
   function geo(g,R){const u=Math.min(11,Math.floor((R.H-JTG.top-JTG.depth-8)/RISE*10)/10),aw=JTG.aw,gp=JTG.gap;
-    const left=Math.max(tw(g,'trapped air: 12 units',36),tw(g,'sealed',36)),right=30+16+Math.max(tw(g,'about 760 mm of mercury',36),tw(g,'one more atm',36),tw(g,'mercury',36));
+    const left=Math.max(tw(g,'trapped air: 12 units',36),tw(g,'sealed',36)),right=30+16+Math.max(...JTDIM.map(t=>tw(g,t,36)),tw(g,'one more atm',36),tw(g,'mercury',36));
     const W=left+16+2*aw+gp+right,x0=R.x0+Math.max(0,(R.W-W)/2)+left+16,yL=R.y0+JTG.top+RISE*u+Math.max(0,(R.H-(JTG.top+RISE*u+JTG.depth))/2);
     return {u,aw,gp,xs:x0,xl:x0+aw+gp,yL,W,fits:W<=R.W+.5&&JTG.top+RISE*u+JTG.depth<=R.H+.5&&u>=8}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),G=geo(g,R),u=G.u;
@@ -1936,7 +1942,7 @@ D.sim('jtube',function(host){
     put('labels',chip(g,done?'about 2 atm':'1 atm',G.xs-16,ay+18+14+chipH(36)/2,g.c('an'),{align:'right',px:36}));
     put('labels',lab(g,'mercury',G.xl+G.aw+16,G.yL+JTG.depth-30,{align:'left',color:ink}));
     let dim=null;if(done){const x=G.xl+G.aw+30,y1=yS,y0=yO;g.line(x,y0,x,y1,ink,4);g.line(x-12,y0,x+12,y0,ink,4);g.line(x-12,y1,x+12,y1,ink,4);const m=(y0+y1)/2;
-      dim=[lab(g,'about 760 mm of mercury',x+16,m-22,{align:'left',color:ink}),lab(g,'one more atm',x+16,m+22,{align:'left',color:g.c('an')})];put('labels',uni(...dim,rb(x-12,y0-2,24,y1-y0+4)))}
+      dim=[lab(g,JTDIM[0],x+16,m-44,{align:'left',color:ink}),lab(g,JTDIM[1],x+16,m,{align:'left',color:ink}),lab(g,'one more atm',x+16,m+44,{align:'left',color:g.c('an')})];put('labels',uni(...dim,rb(x-12,y0-2,24,y1-y0+4)))}
     if(!I.dry)last=stdLast(R,{stage:s,u,air:Math.round(Lair*1000)/1000,P:Math.round(JTM.P(Lair)*10000)/10000,shortLevel:Math.round(yS*10)/10,openLevel:Math.round(yO*10)/10,
       riseUnits:Math.round((yS-yO)/u*1000)/1000,boyle:Math.round(Lair*(1+(yS-yO)/u/JTM.unitsPerAtm)*10000)/10000,dimension:!!dim,texts:said_.slice(),minShape:st.min,fits:G.fits});
     SAID=null}
@@ -1947,26 +1953,34 @@ D.sim('jtube',function(host){
       caption:jtCap,cur:last.stage===s?last:null})})});
 
 /* ---------- boyle: the reading's we7 as a drawing (slide 11) ----------
-   A sealed syringe (a cap on its tip, "sealed"), scale 0 to 60 mL (ticks every 10 mL, labels 0, 20, 40, 60 and "mL"), barrel about
-   640 x 120 px, the plunger at the mark; chips right of it: "V₁ = 60.0 mL" (--ink), "P₁ = 101.3 kPa" (--an); v40 (1.5 s to 40.0 mL) adds
-   "V₂ = 40.0 mL" and "P₂ = ?"; ans: "P₂ = 152 kPa". */
-const BOY={H:120,head:22,cap:30,tw:26,maxK:640/60};
+   A sealed syringe (a cap on its tip, "sealed"), scale 0 to 60 mL (ticks every 10 mL, labels 0, 20, 40, 60 and "mL"), the plunger at
+   the mark; the barrel as long as the room's width allows and 4.4 times as long as it is tall (a 60 mL syringe's shape), so the picture
+   fills its column (RULES: no frame more than one third empty); the chips under the barrel and rod in two columns, before and after,
+   ending under the thumb plate's place at 60.0 mL: "V₁ = 60.0 mL"
+   (--ink) over "P₁ = 101.3 kPa" (--an); v40 (1.5 s to 40.0 mL) adds "V₂ = 40.0 mL" over "P₂ = ?"; ans: "P₂ = 152 kPa". */
+const BOY={head:22,cap:30,tw:26,shape:4.4,chipGap:40,rowGap:14};
 const boyCap=['Pushed slowly, so the air stays at one temperature.'];
 D.sim('boyle',function(host){
   const st=stats(),params={v60:{v:WE7.V1},v40:{v:WE7.V2},ans:{v:WE7.V2}};let last={};captions(host,boyCap);
   const ans=boyle({P1:WE7.P1,V1:WE7.V1,V2:WE7.V2}).P2;
   const chipsOf=s=>[{t:'V₁ = '+fix(WE7.V1,1)+NB+'mL',col:'ink'},{t:'P₁ = '+fix(WE7.P1,1)+NB+'kPa',col:'an'}].concat(s==='v60'?[]:[{t:'V₂ = '+fix(WE7.V2,1)+NB+'mL',col:'ink'},{t:'P₂ = '+(s==='ans'?sig(ans,3)+NB+'kPa':'?'),col:'an'}]);
-  function geo(g,R){const cw=Math.max(...chipsOf('ans').map(c=>chipW(g,c.t,40)),chipW(g,'P₂ = 000'+NB+'kPa',40));let k=BOY.maxK;
-    const wOf=k=>BOY.cap+80*k+BOY.head+40+BOY.tw+40+cw;while(wOf(k)>R.W&&k>6)k-=.1;const W=wOf(k),bx=R.x0+Math.max(0,(R.W-W)/2)+BOY.cap,yc=R.y0+R.H/2+20;
-    return {k,cw,W,bx,yc,L:60*k+BOY.head+12,rodL:20*k+40,fits:W<=R.W+.5}}
+  /* the drawing's width: the cap, 80 mL of travel (the barrel's 60 and the rod's 20 past it at 60.0 mL), the head, 40 px of rod, the thumb
+     plate; its height: the scale's labels (48 px), the barrel, then 24 px and two rows of chips */
+  function geo(g,R){const cw=Math.max(...chipsOf('ans').map(c=>chipW(g,c.t,40)),chipW(g,'P₂ = 000'+NB+'kPa',40)),ch=chipH(40);
+    const wOf=k=>BOY.cap+80*k+BOY.head+40+BOY.tw,Hof=k=>Math.round(60*k/BOY.shape),hOf=k=>48+Hof(k)+24+2*ch+BOY.rowGap;
+    const RW=R.W-8;let k=Math.floor((RW-BOY.cap-BOY.head-40-BOY.tw)/80*10)/10;while((wOf(k)>RW||hOf(k)>R.H)&&k>6)k=Math.round((k-.1)*10)/10;
+    const H=Hof(k),W=wOf(k),bx=R.x0+4+Math.max(0,(RW-W)/2)+BOY.cap,yc=R.y0+Math.max(0,(R.H-hOf(k))/2)+48+H/2;
+    /* the chip grid ends under the thumb plate's place at 60.0 mL, so the picture keeps its width when the plunger moves in */
+    const gw=2*cw+BOY.chipGap,cx1=bx-BOY.cap+W-gw;
+    return {k,cw,ch,W,H,bx,yc,cx:[cx1,cx1+cw+BOY.chipGap],cy0:yc+H/2+24+ch/2,L:60*k+BOY.head+12,rodL:20*k+40,fits:W<=R.W+.5&&hOf(k)<=R.H+.5&&k>=10}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),G=geo(g,R),v=clamp(p.v,WE7.V2,WE7.V1);
-    const hx=G.bx+v*G.k,sy=syringe(g,{bx:G.bx,yc:G.yc,L:G.L,H:BOY.H,hx,head:BOY.head,rodL:G.rodL,th:BOY.H,tw:BOY.tw});st.add(BOY.H);
-    g.rrect(G.bx-BOY.cap,G.yc-24,BOY.cap+6,48,8,g.c('card2'),ink,4);
-    const sc=scale(g,{bx:G.bx,yTop:G.yc-BOY.H/2,k:G.k,max:60,minor:10,major:20,lab:[0,20,40,60]});
-    const sl=lab(g,'sealed',G.bx-BOY.cap,G.yc+BOY.H/2+12+18,{align:'left',color:ink});
-    put('syringe',uni(sy.barrel,sy.plunger,sc,sl,rb(G.bx-BOY.cap,G.yc-26,BOY.cap,52)));
-    const C=chipsOf(s),ch=chipH(40),x=G.bx+80*G.k+BOY.head+40+BOY.tw+40,H=C.length*ch+(C.length-1)*14,y0=G.yc-H/2;
-    const cb=C.map((c,i)=>put('chips',chip(g,c.t,x,y0+i*(ch+14)+ch/2,g.c(c.col),{align:'left'})));
+    const hx=G.bx+v*G.k,sy=syringe(g,{bx:G.bx,yc:G.yc,L:G.L,H:G.H,hx,head:BOY.head,rodL:G.rodL,th:G.H,tw:BOY.tw});st.add(G.H);
+    g.rrect(G.bx-BOY.cap,G.yc-30,BOY.cap+6,60,8,g.c('card2'),ink,4);
+    const sc=scale(g,{bx:G.bx,yTop:G.yc-G.H/2,k:G.k,max:60,minor:10,major:20,lab:[0,20,40,60]});
+    const sl=lab(g,'sealed',G.bx-BOY.cap,G.yc+G.H/2+12+18,{align:'left',color:ink});
+    put('syringe',uni(sy.barrel,sy.plunger,sc,sl,rb(G.bx-BOY.cap,G.yc-32,BOY.cap,64)));
+    /* the chips: column 1 the state before (V₁ over P₁), column 2 the state after (V₂ over P₂) */
+    const C=chipsOf(s);const cb=C.map((c,i)=>put('chips',chip(g,c.t,G.cx[i>>1],G.cy0+(i&1)*(G.ch+BOY.rowGap),g.c(c.col),{align:'left'})));
     if(!I.dry)last=stdLast(R,{stage:s,mark:Math.round(v*1000)/1000,k:G.k,barrelPx:Math.round(G.L),plungerX:Math.round(hx*10)/10,chips:C.map(c=>c.t),texts:said_.slice(),minShape:st.min,fits:G.fits});
     SAID=null}
   return D.canvasSim(host,{stages:['v60','v40','ans'],params,draw,dur:{v60:700,v40:1500,ans:700},
@@ -2011,13 +2025,13 @@ D.sim('pump',function(host){
     const na=ang(gauge);g.line(G.dcx,G.dcy,G.dcx+Math.cos(na)*70,G.dcy+Math.sin(na)*70,an,4);g.circle(G.dcx,G.dcy,10,an,null);
     const rd=Math.round(gauge)+NB+'psi';const rc=chip(g,rd,G.dcx+PMP.pipe/2+14,G.yb+PMP.pipe/2+14+chipH(36)/2,an,{align:'left',px:36});
     put('gauge',uni(rb(G.dcx-G.r-3,G.dcy-G.r-3,2*G.r+6,2*G.r+6),rc));
-    /* the chips: the air outside at the top and the volume above the barrel */
-    const vx=G.bx+120,ca=chip(g,'air outside: 14.7'+NB+'psi',vx,R.y0+4+chipH(36)/2,an,{align:'left',px:36});
+    /* the chips: the air outside at the top right of the room (where the handle starts), the volume above the barrel */
+    const vx=G.bx+120,ca=chip(g,'air outside: 14.7'+NB+'psi',R.x1-4,R.y0+4+chipH(36)/2,an,{align:'right',px:36});
     const cv=chip(g,fix(V,2)+NB+'L',vx,G.yb-PMP.H/2-24-chipH(36)/2,ink,{align:'left',px:36,bg:g.c('card2'),edge:ink});
     put('chips',uni(ca,cv));
     /* the stacked bar (bars): right of the handle where the push leaves it; the axis labels left of the axis, the segment labels right
        of the bar, the total above the bar's left edge, the title right-aligned above it */
-    let bar=null;if(s==='bars'){const by1=R.y1-20,H=Math.min(300,by1-R.y0-2*46-8),by0=by1-H,kp=H/PUMP.max,bw=G.barW,x=G.barX;
+    let bar=null;if(s==='bars'){const by1=R.y1-20,H=Math.min(300,by1-(ca.y1+14)-2*46-8),by0=by1-H,kp=H/PUMP.max,bw=G.barW,x=G.barX;
       const airH=WE10.AIR*kp,gH=gauge*kp,tot=WE10.AIR+gauge;
       g.line(x-12,by1,x-12,by0,ink,3);[0,20,40,60].forEach(v=>{g.line(x-22,by1-v*kp,x-12,by1-v*kp,ink,3);lab(g,String(v),x-28,by1-v*kp,{align:'right',color:ink})});
       g.rrect(x,by1-airH,bw,airH,4,D.mix(an,g.c('card'),.75),an,3);g.rrect(x,by1-airH-gH,bw,gH,4,an,an,3);st.add(bw);
@@ -2043,7 +2057,11 @@ D.sim('pump',function(host){
    dashed outline ("free: 1.92 L"), "taut: 1.65 L"; still no inside chip or arrows. held: "inside: 91.9 kPa" and the inside arrows, "the
    taut film holds the difference" (--muted). */
 const BAGS=['hou','free','taut','held'];
-const BAGA={k:200/BAGM.Ph,gap:10,lift:62},BO={sc:.85};
+/* BO: the bag drawn 300 px wide at 1.50 L (plan section 4) and 255 px tall, so the free 1.92 L outline fits the room's height */
+const BAGA={k:200/BAGM.Ph,gap:10,lift:62},BO={sc:.85,wsc:300/255};
+/* the scenery's shapes, as fractions of the panel's width and of the scenery's height */
+const SKY=[[.02,.6],[.08,1],[.14,.7],[.2,.9],[.26,.55],[.32,.8],[.38,.65],[.44,1],[.5,.75],[.56,.6],[.62,.95],[.68,.7],[.74,.85],[.8,.6],[.86,1],[.92,.7]];
+const MTN=[[.06,.5],[.14,.9],[.22,.55],[.32,1],[.42,.6],[.52,.85],[.62,.5],[.72,.95],[.82,.6],[.9,.8],[.96,.45]];
 const bagCap=['A model bag. Air pressures from the U.S. Standard Atmosphere, 1976. The car keeps it near one temperature.'];
 D.sim('bag',function(host){
   const st=stats(),params={hou:{V:BAG.V1,o:1,f:0,m:0},free:{V:BAG.V1,o:0,f:1,m:1},taut:{V:BAG.max,o:1,f:1,m:1},held:{V:BAG.max,o:1,f:1,m:1}};let last={};captions(host,bagCap);
@@ -2058,11 +2076,12 @@ D.sim('bag',function(host){
     return {ch,cwL,rW,cx,cy,W,hwMax,fits:W<=R.W+.5&&cy-hh-8>=R.y0+36+8&&cy+hh+8<=R.y1+.5}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),an=g.c('an'),mu=g.c('muted'),G=geo(g,R);
     const Vb=clamp(p.V,BAG.V1,BAG.max),oA=clamp(p.o,0,1),fA=clamp(p.f,0,1),mt=clamp(p.m,0,1),hou=s==='hou';
-    /* the scenery (--line, faint, raw paths): along the bottom under the bag only, Houston's skyline or the mountains */
-    const c=g.ctx,yB=R.y1-2,sx0=G.cx-G.hwMax-40,sx1=G.cx+G.hwMax+40;c.save();
-    fade(g,1-mt,()=>{c.beginPath();[[0,40],[.12,64],[.26,48],[.4,70],[.6,52],[.74,66],[.88,44]].forEach(([t,h])=>{const x=sx0+t*(sx1-sx0);c.rect(x,yB-h,(sx1-sx0)*.1,h)});c.strokeStyle=g.c('line');c.lineWidth=3;c.stroke()});
-    fade(g,mt,()=>{c.beginPath();c.moveTo(sx0,yB);[[.0,30],[.15,60],[.3,36],[.5,70],[.68,40],[.84,64],[1,30]].forEach(([t,h])=>c.lineTo(sx0+t*(sx1-sx0),yB-h));c.strokeStyle=g.c('line');c.lineWidth=3;c.stroke()});
-    c.restore();
+    /* the scenery (--line, faint, raw paths): along the bottom of the panel, Houston's skyline or the mountains, low enough to stay under
+       every label (8 px clear of the lowest, the held label) and the free outline */
+    const c=g.ctx,yB=R.y1-2,sx0=R.x0+8,sx1=R.x1-8,sH=Math.max(12,Math.min(34,yB-(G.cy+BAGA.lift+30+16+36)-8,yB-(G.cy+bagSize(BAGM.Vfree,BO).hh+2)-6)),SW=sx1-sx0;c.save();
+    fade(g,1-mt,()=>{c.beginPath();SKY.forEach(([t,h])=>{c.rect(sx0+t*SW,yB-h*sH,SW*.045,h*sH)});c.strokeStyle=g.c('line');c.lineWidth=3;c.stroke()});
+    fade(g,mt,()=>{c.beginPath();c.moveTo(sx0,yB);MTN.forEach(([t,h])=>c.lineTo(sx0+t*SW,yB-h*sH));c.lineTo(sx1,yB);c.strokeStyle=g.c('line');c.lineWidth=3;c.stroke()});
+    c.restore();put('scene',rb(sx0-2,yB-sH-2,SW+4,sH+4));
     const place=hou?PLACES.houston.name+' · 50 ft':PLACES.mcdonald.name+' · 6,750 ft';put('bag',lab(g,place,R.x0,R.y0+18,{align:'left'}));
     /* the free outline (free, taut, held) */
     let fo=null;const Vf=BAG.V1+(BAGM.Vfree-BAG.V1)*fA;if(fA>.01)fo=bagOutline(g,G.cx,G.cy,Vf,Math.min(1,fA*3),BO);
@@ -2191,7 +2210,7 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
       <div class="stack top">
       <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Squeeze a gas into half the space at one temperature. What happens to its pressure?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>It goes up, but less than double.</span></li><li class="opt"><b>B</b><span>It doubles.</span></li><li class="opt"><b>C</b><span>It goes up four times.</span></li></ol></div>
       <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Graph a gas's pressure against its volume, at one temperature. What shape do you get?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>A curve</span></li><li class="opt"><b>B</b><span>A straight line going up</span></li><li class="opt"><b>C</b><span>A straight line going down</span></li></ol></div>
-      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">A sealed chip bag rides up a mountain. What does its gas do?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Nothing: it is sealed.</span></li><li class="opt"><b>B</b><span>It spreads until it matches the outside air.</span></li><li class="opt"><b>C</b><span>It stops once the film is tight, at a higher pressure.</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">A sealed chip bag rides up a mountain. What does its gas do?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Nothing: it is sealed.</span></li><li class="opt"><b>B</b><span>It spreads to match the outside air.</span></li><li class="opt"><b>C</b><span>It stops once the film is tight, at a higher pressure.</span></li></ol></div>
       </div>
     </div>
   </div>
@@ -2408,27 +2427,30 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
         <ol class="opts col1" id="s10-opts" data-lay="col"><li class="opt" id="s10-a" data-ok="0" data-fb="The short arm was sealed, so the same air was trapped throughout."><b>A</b><span>It let the air escape.</span></li><li class="opt" id="s10-b" data-ok="1" data-fb="Right. Twice the pressure gave about half the volume."><b>B</b><span>It raised the air's pressure, and its volume shrank.</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="The mercury pressed on the air; Boyle&#x27;s measurements were made near one temperature."><b>C</b><span>It warmed the air, and its volume grew.</span></li></ol>
         <div class="af"><p class="ans" id="s10-ans" data-label="answer">B. Twice the pressure gave about half the volume.</p><p class="fb" aria-live="polite"></p></div>
       </div></div>
-    <div class="pcover tlv" id="s10-tl" data-label="timeline"><table class="tbl tl" id="s10-tlt">
+    <div class="sidecol tcol t12" id="s10-side" data-label="side column">
+      <div class="card" id="s10-s2" data-label="Linus, beside the J-tube"><p class="tag">Franciscus Linus</p><p>Franciscus Linus disagreed. He said air could not push so hard.</p></div>
+      <div class="tlw" id="s10-tl" data-label="timeline"><table class="tbl tl" id="s10-tlt">
         <tbody>
           <tr><td><span class="tv" data-b="s10-t1" data-label="timeline row 1">1662</span></td><td><span class="tv" data-b="s10-t1">Boyle prints his table, in his Defence against Linus</span></td></tr>
           <tr><td><span class="tv" data-b="s10-t2" data-label="timeline row 2"></span></td><td><span class="tv" data-b="s10-t2">He credits 'Mr. Townly's Theory': the idea of Richard Towneley</span></td></tr>
           <tr><td><span class="tv" data-b="s10-t3" data-label="timeline row 3">1676</span></td><td><span class="tv" data-b="s10-t3">Edme Mariotte finds it on his own</span></td></tr>
         </tbody>
       </table></div>
+    </div>
     <div class="pcover" id="s10-cv2" data-label="card">      <div class="card" id="s10-c3" data-label="Boyle–Mariotte"><p class="tag">Boyle–Mariotte</p><p>Many Spanish-language books call it the Boyle–Mariotte law.</p></div></div>
   </div>
   <aside class="notes">The reading's §7.3.2 J-tube: "Robert Boyle worked in England. He studied 'the spring of the air'. That is how air pushes back when it is squeezed. In 1660 he published his air-pump experiments. The book was New Experiments Physico-Mechanicall. A scholar named Franciscus Linus disagreed. He said air could not push so hard." Linus also said that an invisible thread held up the mercury in a barometer (his "funiculus"). "Boyle answered with measurements. He trapped air in the short, sealed arm of a J-shaped tube. Mercury held it in. Then he poured more mercury into the long, open arm. The mercury pressed on the trapped air. He measured the air column at each step. Twice the pressure gave half the volume. He printed his table in 1662, in his Defence against Linus." "Boyle did not say the idea was his. He said his results agreed with 'Mr. Townly's Theory'. Richard Towneley had suggested it to him. Today it is called Boyle's law, because Boyle's measurements tested it. Many Spanish-language books call it the Boyle–Mariotte law. Edme Mariotte found it on his own in 1676." The 1660 book's full title: New Experiments Physico-Mechanicall, Touching the Spring of the Air, and Its Effects. Safety: "Mercury is toxic. So this lesson only draws the J-tube. A syringe and a sensor do the same job safely." (the reading; the blueprint's 1(C): mercury appears only in drawings). The J-tube carries this line in its caption and no badge (plan call 16). The figure's numbers only: 12 units to 6, 1 atm to about 2 atm, about 760 mm more mercury (760 mm ÷ 25.4 mm an inch = 29.9 units; plan call 11). The check is u73-s5, asked as the prediction, its stem cut for the 35-word budget; the bank's full stem: "In Boyle's J-tube, what did adding mercury to the long, open arm do to the air trapped in the short, closed arm?" The bank's u73-r7 and the reading's ag4 (Predict now's history, slide 4) are said at the timeline.</aside>
   <script>Deck.frames('s10',[
     {show:["s10-c1", "s10-cv"],stage:"s10-sim:start",t:0.5,note:"Robert Boyle worked in England. He studied \"the spring of the air\": how air pushes back when it is squeezed (the hook of slide 2). In 1660 he published his air-pump experiments, New Experiments Physico-Mechanicall."},
     {show:"s10-c2",hide:"s10-c1",t:0.25,note:"A scholar named Franciscus Linus disagreed. He said air could not push so hard; he said an invisible thread held up the mercury in a barometer. Ask: how could Boyle answer him?"},
-    {show:["s10-p0", "s10-sim", "s10-row"],hide:"s10-cv",focus:"s10-sim",t:0.25,note:"Boyle answered with measurements: air trapped by mercury in the short, sealed arm of a J-shaped tube, 12 units long, one unit for each of Boyle's inches. Mercury is toxic, so this lesson only draws the J-tube; a syringe and a sensor do the same job safely."},
-    {show:["s10-check", "s10-cq"],hide:["s10-sim", "s10-row"],t:1.0,note:"The check is the prediction: Boyle poured more mercury into the long, open arm. What happened to the trapped air? Hands up for A, B or C."},
-    {show:"s10-ans",cls:{"s10-b": "right", "s10-check": "done"},t:0.5,note:"B is right: it raised the pressure on the air, and the air's volume shrank. Twice the pressure gave about half the volume. A (the air escaped): the short arm was sealed, so the same air was trapped throughout. C (warmed, grew): the mercury pressed on the air; Boyle's measurements were made near one temperature."},
-    {show:["s10-p1", "s10-sim", "s10-row"],hide:["s10-cq", "s10-p0"],stage:"s10-sim:pour",focus:"s10-sim",t:0.25,note:"The answer's picture: Boyle pours mercury into the open arm. The open arm ends about 760 mm of mercury higher, one more atm: the trapped air goes from 12 units to 6, at about 2 atm. Twice the pressure, half the volume."},
-    {show:["s10-t1", "s10-tl"],hide:["s10-sim", "s10-row"],t:0.25,note:"1662: Boyle prints his table, in his Defence against Franciscus Linus, printed with the second edition of his book. The bank's u73-r7, said: not a letter to Torricelli in 1644, and not OpenStax, a modern textbook. Predict now's history (the reading's ag4): Boyle published in 1662."},
+    {show:["s10-p0", "s10-s2", "s10-sim", "s10-row", "s10-side"],hide:"s10-cv",focus:"s10-sim",t:0.25,note:"Linus's claim stays beside the picture. Boyle answered with measurements: air trapped by mercury in the short, sealed arm of a J-shaped tube, 12 units long, one unit for each of Boyle's inches. Mercury is toxic, so this lesson only draws the J-tube; a syringe and a sensor do the same job safely."},
+    {show:["s10-check", "s10-cq"],hide:["s10-sim", "s10-row", "s10-side"],t:1.0,note:"The check is the prediction: Boyle poured more mercury into the long, open arm. What happened to the trapped air? Hands up for A, B or C."},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-b": "right", "s10-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). B is right: it raised the pressure on the air, and the air's volume shrank. Twice the pressure gave about half the volume. A (the air escaped): the short arm was sealed, so the same air was trapped throughout. C (warmed, grew): the mercury pressed on the air; Boyle's measurements were made near one temperature."},
+    {show:["s10-p1", "s10-sim", "s10-row", "s10-side"],hide:["s10-cq", "s10-p0"],stage:"s10-sim:pour",focus:"s10-sim",t:0.25,note:"The answer's picture, beside Linus's claim: Boyle pours mercury into the open arm. The open arm ends about 760 mm of mercury higher, one more atm: the trapped air goes from 12 units to 6, at about 2 atm. Twice the pressure, half the volume."},
+    {show:["s10-t1", "s10-tl"],hide:["s10-s2", "s10-p1"],t:0.25,note:"The timeline replaces Linus's card beside the J-tube. 1662: Boyle prints his table, in his Defence against Franciscus Linus, printed with the second edition of his book. The bank's u73-r7, said: not a letter to Torricelli in 1644, and not OpenStax, a modern textbook. Predict now's history (the reading's ag4): Boyle published in 1662."},
     {show:"s10-t2",t:0.25,note:"He credits \"Mr. Townly's Theory\": the idea of Richard Towneley. Boyle did not say the idea was his. Today it is called Boyle's law because Boyle's measurements tested it."},
     {show:"s10-t3",t:0.25,note:"1676: Edme Mariotte, in France, finds it on his own."},
-    {show:["s10-c3", "s10-cv2"],hide:"s10-tl",t:0.25,note:"Many Spanish-language books call it the Boyle–Mariotte law: ley de Boyle-Mariotte."}
+    {show:["s10-c3", "s10-cv2"],hide:["s10-sim", "s10-row", "s10-side"],t:0.25,note:"Many Spanish-language books call it the Boyle–Mariotte law: ley de Boyle-Mariotte."}
   ]);</script>
 </section>
 
@@ -2550,11 +2572,11 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
     <div class="s13r">
       <table class="tbl rvt" id="s14-tbl" data-label="the review table">
         <tbody>
-          <tr><td><span class="rv" id="s14-r1" data-label="row 1"><span class="ro">Particles</span><span class="rx">less room: the same particles hit each part of the wall more often</span></span></td></tr>
-          <tr><td><span class="rv" id="s14-r2" data-label="row 2"><span class="ro">Boyle's law</span><span class="rx">P₁V₁ = P₂V₂ for a fixed amount of gas at one temperature; absolute pressures</span></span></td></tr>
-          <tr><td><span class="rv" id="s14-r3" data-label="row 3"><span class="ro">Graphs</span><span class="rx">P against V is a curve; P against 1/V is close to a straight line</span></span></td></tr>
-          <tr><td><span class="rv" id="s14-r4" data-label="row 4"><span class="ro">Errors</span><span class="rx">random: the scatter; systematic: the tube's 0.8&nbsp;mL of air</span></span></td></tr>
-          <tr><td><span class="rv" id="s14-r5" data-label="row 5"><span class="ro">The bag</span><span class="rx">free: 1.92&nbsp;L at 78.94&nbsp;kPa; taut at 1.65&nbsp;L: 91.9&nbsp;kPa inside</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r1" data-label="row 1"><span class="ro rh">Particles</span><span class="rx">less room: the same particles hit each part of the wall more often</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r2" data-label="row 2"><span class="ro rh">Boyle's law</span><span class="rx">P₁V₁ = P₂V₂ for a fixed amount of gas at one temperature; absolute pressures</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r3" data-label="row 3"><span class="ro rh">Graphs</span><span class="rx">P against V: a curve; P against 1/V: close to a straight line</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r4" data-label="row 4"><span class="ro rh">Errors</span><span class="rx">random: the scatter; systematic: the tube's 0.8&nbsp;mL of air</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r5" data-label="row 5"><span class="ro rh">The bag</span><span class="rx">free: 1.92&nbsp;L at 78.94&nbsp;kPa; taut at 1.65&nbsp;L: 91.9&nbsp;kPa inside</span></span></td></tr>
         </tbody>
       </table>
     </div>
@@ -2616,14 +2638,14 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
         <li id="s16-i4">It lies between the readings at 16.0 and 14.0&nbsp;mL, as it should.</li></ol></div>
       <div class="card ido" id="s16-w" data-label="we do"><p class="tag">We do: 14.0&nbsp;mL</p><ol class="isteps">
         <li id="s16-w1" data-label="we do: question">The sensor reads 142.8&nbsp;kPa at the 14.0&nbsp;mL mark. Find P × V with the tube.</li>
-        <li id="s16-w2" data-label="ask first">Ask first: the tube adds 0.8&nbsp;mL to the gas.</li>
+        <li id="s16-w2" data-label="ask first">Ask first: the tube adds 0.8&nbsp;mL of gas.</li>
         <li id="s16-w3" data-label="we do: working"><span class="nw">142.8&nbsp;kPa&nbsp;×&nbsp;(14.0&nbsp;mL&nbsp;+&nbsp;0.8&nbsp;mL) =</span> <span class="nw">142.8&nbsp;kPa&nbsp;×&nbsp;14.8&nbsp;mL</span></li>
         <li id="s16-w4" data-label="we do: answer">= 2,113&nbsp;kPa·mL, within the scatter of 2,107 and 2,109.</li></ol></div>
       <div class="ydw" id="s16-yd" data-label="you do">
         <div class="qrow" id="s16-yq"><div class="card" data-zoom="none"><p>Show each step with its units.</p></div><div class="timer"></div></div>
         <table class="tbl compact yd ydstack" id="s16-ydt" data-label="you do table"><tbody>
         <tr><td><span class="yq">1. A syringe holds 30.0&nbsp;mL of air at 98.0&nbsp;kPa. What volume gives 147&nbsp;kPa?</span><span class="yfa"><span class="yf" id="s16-f1">V₂ = <span class="gap"></span> × <span class="gap"></span> ÷ <span class="gap"></span></span><span class="slot ya" data-b="s16-a1" data-label="answer 1"><span class="nw">98.0&nbsp;kPa&nbsp;×&nbsp;30.0&nbsp;mL&nbsp;÷&nbsp;147&nbsp;kPa =</span> <span class="nw">20.0&nbsp;mL</span></span></span></td></tr>
-        <tr><td><span class="yq">2. At the 10.0&nbsp;mL mark, what percent of the gas is in the tube?</span><span class="yfa"><span class="yf" id="s16-f2">share = <span class="gap"></span> ÷ <span class="gap"></span> × 100</span><span class="slot ya" data-b="s16-a2" data-label="answer 2"><span class="nw">0.8&nbsp;mL&nbsp;÷&nbsp;10.8&nbsp;mL&nbsp;×&nbsp;100 =</span> <span class="nw">7.4%</span></span></span></td></tr>
+        <tr><td><span class="yq">2. At the 10.0&nbsp;mL mark, what percent of the gas is in the tube?</span><span class="yfa"><span class="yf" id="s16-f2">Share = <span class="gap"></span> ÷ <span class="gap"></span> × 100</span><span class="slot ya" data-b="s16-a2" data-label="answer 2"><span class="nw">0.8&nbsp;mL&nbsp;÷&nbsp;10.8&nbsp;mL&nbsp;×&nbsp;100 =</span> <span class="nw">7.4%</span></span></span></td></tr>
         <tr><td><span class="yq">3. Why may Boyle's law use milliliters instead of liters?</span><span class="yfa"><span class="yf" id="s16-f3">The same <span class="gap"></span> is on both sides, so it <span class="gapk"><span class="gap"></span>.</span></span><span class="slot ya" data-b="s16-a3" data-label="answer 3">The same unit is on both sides, so it cancels.</span></span></td></tr>
         </tbody></table>
       </div>
@@ -2648,14 +2670,14 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
 <section class="slide t-routine" id="s17" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 7.3.1 to 7.3.3">
   <h2>Checkpoint routine</h2>
   <div class="body">
-    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    <div class="card prompt"><p>Each checkpoint: five steps.</p></div>
     <ol class="rail"><li id="s17-r1">Think</li><li id="s17-r2">Talk</li><li id="s17-r3">Write</li><li id="s17-r4">Self-check</li><li id="s17-r5">Compare</li></ol>
     <ol class="steprows">
         <li id="s17-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
         <li id="s17-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
         <li id="s17-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
-        <li id="s17-s4"><b class="lbl">Self-check</b><span>tick each criterion. Did you say what the particles do: less room, more hits?</span></li>
-        <li id="s17-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+        <li id="s17-s4"><b class="lbl">Self-check</b><span>tick each criterion. Did you say what particles do: less room, more hits?</span></li>
+        <li id="s17-s5"><b class="lbl">Compare</b><span>read the sample, fix one line</span></li>
     </ol>
   </div>
   <aside class="notes">Routine for slides 18 to 20: think 30 s, talk 60 s, write 90 s, self-check, compare, as 7.1. The self-check adds the thread: "Did you say what the particles do: less room, more hits?"</aside>
@@ -2680,7 +2702,7 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
         <div class="card phase" id="s18-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
         <div class="card phase" id="s18-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
         <div class="card phase" id="s18-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>At one temperature the particles move <span class="gap"></span> fast.</li><li>In half the space they are twice as <span class="gapk"><span class="gap"></span>.</span></li><li>So each part of the wall is hit <span class="gap"></span> as often.</li></ol><p class="bank"><b>Word bank:</b> <span>just as</span> <span>crowded</span> <span>twice</span> <span>harder</span> <span>faster</span></p></div>
-        <div class="card phase" id="s18-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the same speeds, so each hit just as hard?</li><li>twice as crowded in half the space?</li><li>twice the hits on each part of the wall?</li></ul></div>
+        <div class="card phase" id="s18-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the same speeds: hits just as hard?</li><li>twice as crowded?</li><li>twice the hits on each part of the wall?</li></ul></div>
         <div class="card phase reg" id="s18-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>At one temperature the particles move just as fast. In half the space they are twice as crowded. So each part of the wall is hit twice as often.</p></div>
       </div>
       <div class="timer"></div>
@@ -2736,7 +2758,7 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
         <div class="card phase" id="s20-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
         <div class="card phase" id="s20-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
         <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>A gauge reads only the pressure above the <span class="gapk"><span class="gap"></span>.</span></li><li>At 0&nbsp;psi on the gauge, the air inside is at <span class="gap"></span> psi.</li><li>Boyle's law needs <span class="gap"></span> pressures, measured from zero.</li></ol><p class="bank"><b>Word bank:</b> <span>air's</span> <span>14.7</span> <span>absolute</span> <span>gauge</span> <span>zero</span></p></div>
-        <div class="card phase" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>a gauge reads the pressure above the air's?</li><li>the air inside at 14.7&nbsp;psi absolute?</li><li>absolute pressures, or 0 × V₁ gives zero at every volume?</li></ul></div>
+        <div class="card phase" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>a gauge reads the pressure above the air's?</li><li>the air inside at 14.7&nbsp;psi absolute?</li><li>absolute pressures, or 0 × V₁ gives zero?</li></ul></div>
         <div class="card phase reg" id="s20-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>A gauge reads only the pressure above the air's. At 0&nbsp;psi on the gauge, the air inside is at 14.7&nbsp;psi. Boyle's law needs absolute pressures, measured from zero.</p></div>
       </div>
       <div class="timer"></div>

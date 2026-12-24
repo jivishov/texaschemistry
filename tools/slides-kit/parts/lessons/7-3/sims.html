@@ -628,7 +628,7 @@ D.sim('lab',function(host){
   /* the barrel holds 20 mL and the plunger's head (L = 20k + 34); the rod reaches 40 px past the barrel's end at 10 mL; the drawing's
      left end is the sensor (64 px left of the tip), its right end the thumb plate at 20 mL */
   function geo(g,R){const G=LABG,k=Math.min(G.maxK,Math.floor((R.W-160)/30*10)/10),L=20*k+G.head+12,rodL=10*k+40;
-    const W=64+20*k+G.head+rodL+G.tw,bx=R.x0+Math.max(0,(R.W-W)/2)+64,top=50,H=top+G.H+G.tubeDrop+G.sensH+12+36;
+    const W=64+20*k+G.head+rodL+G.tw,bx=R.x0+64,top=50,H=top+G.H+G.tubeDrop+G.sensH+12+36;
     const yc=R.y0+Math.max(0,(R.H-H)/2)+top+G.H/2;return {k,L,rodL,bx,yc,W,H,fits:W<=R.W+.5&&H<=R.H+.5&&k>=18}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),G=geo(g,R),Lg=LABG;
     /* the plunger's mark: the runtime's tween runs 1.9 s (the move and the hold); the plunger moves in the first 1.5 s by the same ease */
@@ -655,8 +655,10 @@ D.sim('lab',function(host){
     const rx=sx+Lg.sensW+28,avail=R.x1-rx;let tl=null,tb=null;
     if(s==='tube'||s==='v14t'){const c=g.ctx;c.save();c.setLineDash([12,9]);c.lineWidth=4;c.strokeStyle=ink;c.beginPath();c.roundRect(nx-12,G.yc-30,(tx+16)-(nx-12),30+Lg.tubeDrop+Lg.H/2-8,12);c.stroke();c.restore();
       tb=rb(nx-14,G.yc-32,tx+18-nx+14,34+Lg.tubeDrop+Lg.H/2-8);
-      const lines=wrap(g,tubeText,avail,36);tl=lines.map((t,i)=>lab(g,t,rx,sTop+18+i*44,{align:'left',color:ink}));put('tube',uni(...tl,tb))}
-    const cy=tl?sTop+18+tl.length*44+12+chipH(36)/2:sTop+Lg.sensH/2;const ct=put('chip',chip(g,'room temperature',rx,cy,g.c('temp'),{align:'left',px:36,bg:g.c('card2')}));
+      /* one line where it fits (slide 9); else broken at its phrase, "... of air" / "the scale leaves out" (slide 16); else word by word */
+      const ph=[tubeText.slice(0,tubeText.indexOf(' the scale')),tubeText.slice(tubeText.indexOf(' the scale')+1)];
+      const lines=tw(g,tubeText,36)<=avail?[tubeText]:ph.every(t=>tw(g,t,36)<=avail)?ph:wrap(g,tubeText,avail,36);tl=lines.map((t,i)=>lab(g,t,rx,sTop+18+i*44,{align:'left',color:ink}));put('tube',uni(...tl,tb))}
+    const cy=tl?sTop+18+tl.length*44+12+chipH(36)/2:sTop+Lg.sensH/2;const ct=put('chip',chip(g,'room temperature',R.x1-4,cy,g.c('temp'),{align:'right',px:36,bg:g.c('card2')}));
     if(!I.dry)last=stdLast(R,{stage:s,mark:Math.round(v*1000)/1000,target:T,gas:Math.round((v+TUBE)*1000)/1000,window:txt,dashes:rd==='---.-',k:G.k,barrelPx:Math.round(G.L),plungerX:Math.round(hx*10)/10,
       tubeLabel:!!tl,tubeLines:tl?tl.length:0,bracket:!!tb,texts:said_.slice(),minShape:st.min,fits:G.fits&&(!tl||cy+chipH(36)/2<=R.y1+.5)&&ct.x1<=R.x1+.5});
     SAID=null}
@@ -724,14 +726,14 @@ D.sim('plot',function(host){
    start: the levels equal, 12 units of trapped air (--card2), "trapped air: 12 units" (--ink), the chip "1 atm" (--an). pour: over 2.5 s
    mercury rises in both arms, linked by Boyle's law at every moment (the air's length L from 12 to 6 units, its pressure 12 / L atm,
    the open arm's level above the short arm's by (12 / L - 1) x 29.9 units); then "6 units", "about 2 atm" and a dimension line by the
-   open arm, "about 760 mm of mercury" (--ink) and "one more atm" (--an). */
-const JTG={aw:72,gap:60,glass:4,top:50,depth:118};
+   open arm, "about 760 mm of mercury" on two lines (--ink) and "one more atm" (--an), so the tube fits beside slide 10's side column. */
+const JTG={aw:72,gap:60,glass:4,top:50,depth:118},JTDIM=['about 760'+NB+'mm','of mercury'];
 const jtCap=['A drawing to scale: one unit for each of Boyle\'s inches.','Mercury is toxic, so this lesson only draws the J-tube.'];
 D.sim('jtube',function(host){
   const st=stats(),params={start:{L:JT.L0},pour:{L:JT.L1}};let last={};captions(host,jtCap);
   const RISE=JTM.rise(JT.L1)+(JT.L0-JT.L1);
   function geo(g,R){const u=Math.min(11,Math.floor((R.H-JTG.top-JTG.depth-8)/RISE*10)/10),aw=JTG.aw,gp=JTG.gap;
-    const left=Math.max(tw(g,'trapped air: 12 units',36),tw(g,'sealed',36)),right=30+16+Math.max(tw(g,'about 760 mm of mercury',36),tw(g,'one more atm',36),tw(g,'mercury',36));
+    const left=Math.max(tw(g,'trapped air: 12 units',36),tw(g,'sealed',36)),right=30+16+Math.max(...JTDIM.map(t=>tw(g,t,36)),tw(g,'one more atm',36),tw(g,'mercury',36));
     const W=left+16+2*aw+gp+right,x0=R.x0+Math.max(0,(R.W-W)/2)+left+16,yL=R.y0+JTG.top+RISE*u+Math.max(0,(R.H-(JTG.top+RISE*u+JTG.depth))/2);
     return {u,aw,gp,xs:x0,xl:x0+aw+gp,yL,W,fits:W<=R.W+.5&&JTG.top+RISE*u+JTG.depth<=R.H+.5&&u>=8}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),G=geo(g,R),u=G.u;
@@ -755,7 +757,7 @@ D.sim('jtube',function(host){
     put('labels',chip(g,done?'about 2 atm':'1 atm',G.xs-16,ay+18+14+chipH(36)/2,g.c('an'),{align:'right',px:36}));
     put('labels',lab(g,'mercury',G.xl+G.aw+16,G.yL+JTG.depth-30,{align:'left',color:ink}));
     let dim=null;if(done){const x=G.xl+G.aw+30,y1=yS,y0=yO;g.line(x,y0,x,y1,ink,4);g.line(x-12,y0,x+12,y0,ink,4);g.line(x-12,y1,x+12,y1,ink,4);const m=(y0+y1)/2;
-      dim=[lab(g,'about 760 mm of mercury',x+16,m-22,{align:'left',color:ink}),lab(g,'one more atm',x+16,m+22,{align:'left',color:g.c('an')})];put('labels',uni(...dim,rb(x-12,y0-2,24,y1-y0+4)))}
+      dim=[lab(g,JTDIM[0],x+16,m-44,{align:'left',color:ink}),lab(g,JTDIM[1],x+16,m,{align:'left',color:ink}),lab(g,'one more atm',x+16,m+44,{align:'left',color:g.c('an')})];put('labels',uni(...dim,rb(x-12,y0-2,24,y1-y0+4)))}
     if(!I.dry)last=stdLast(R,{stage:s,u,air:Math.round(Lair*1000)/1000,P:Math.round(JTM.P(Lair)*10000)/10000,shortLevel:Math.round(yS*10)/10,openLevel:Math.round(yO*10)/10,
       riseUnits:Math.round((yS-yO)/u*1000)/1000,boyle:Math.round(Lair*(1+(yS-yO)/u/JTM.unitsPerAtm)*10000)/10000,dimension:!!dim,texts:said_.slice(),minShape:st.min,fits:G.fits});
     SAID=null}
@@ -766,26 +768,34 @@ D.sim('jtube',function(host){
       caption:jtCap,cur:last.stage===s?last:null})})});
 
 /* ---------- boyle: the reading's we7 as a drawing (slide 11) ----------
-   A sealed syringe (a cap on its tip, "sealed"), scale 0 to 60 mL (ticks every 10 mL, labels 0, 20, 40, 60 and "mL"), barrel about
-   640 x 120 px, the plunger at the mark; chips right of it: "V₁ = 60.0 mL" (--ink), "P₁ = 101.3 kPa" (--an); v40 (1.5 s to 40.0 mL) adds
-   "V₂ = 40.0 mL" and "P₂ = ?"; ans: "P₂ = 152 kPa". */
-const BOY={H:120,head:22,cap:30,tw:26,maxK:640/60};
+   A sealed syringe (a cap on its tip, "sealed"), scale 0 to 60 mL (ticks every 10 mL, labels 0, 20, 40, 60 and "mL"), the plunger at
+   the mark; the barrel as long as the room's width allows and 4.4 times as long as it is tall (a 60 mL syringe's shape), so the picture
+   fills its column (RULES: no frame more than one third empty); the chips under the barrel and rod in two columns, before and after,
+   ending under the thumb plate's place at 60.0 mL: "V₁ = 60.0 mL"
+   (--ink) over "P₁ = 101.3 kPa" (--an); v40 (1.5 s to 40.0 mL) adds "V₂ = 40.0 mL" over "P₂ = ?"; ans: "P₂ = 152 kPa". */
+const BOY={head:22,cap:30,tw:26,shape:4.4,chipGap:40,rowGap:14};
 const boyCap=['Pushed slowly, so the air stays at one temperature.'];
 D.sim('boyle',function(host){
   const st=stats(),params={v60:{v:WE7.V1},v40:{v:WE7.V2},ans:{v:WE7.V2}};let last={};captions(host,boyCap);
   const ans=boyle({P1:WE7.P1,V1:WE7.V1,V2:WE7.V2}).P2;
   const chipsOf=s=>[{t:'V₁ = '+fix(WE7.V1,1)+NB+'mL',col:'ink'},{t:'P₁ = '+fix(WE7.P1,1)+NB+'kPa',col:'an'}].concat(s==='v60'?[]:[{t:'V₂ = '+fix(WE7.V2,1)+NB+'mL',col:'ink'},{t:'P₂ = '+(s==='ans'?sig(ans,3)+NB+'kPa':'?'),col:'an'}]);
-  function geo(g,R){const cw=Math.max(...chipsOf('ans').map(c=>chipW(g,c.t,40)),chipW(g,'P₂ = 000'+NB+'kPa',40));let k=BOY.maxK;
-    const wOf=k=>BOY.cap+80*k+BOY.head+40+BOY.tw+40+cw;while(wOf(k)>R.W&&k>6)k-=.1;const W=wOf(k),bx=R.x0+Math.max(0,(R.W-W)/2)+BOY.cap,yc=R.y0+R.H/2+20;
-    return {k,cw,W,bx,yc,L:60*k+BOY.head+12,rodL:20*k+40,fits:W<=R.W+.5}}
+  /* the drawing's width: the cap, 80 mL of travel (the barrel's 60 and the rod's 20 past it at 60.0 mL), the head, 40 px of rod, the thumb
+     plate; its height: the scale's labels (48 px), the barrel, then 24 px and two rows of chips */
+  function geo(g,R){const cw=Math.max(...chipsOf('ans').map(c=>chipW(g,c.t,40)),chipW(g,'P₂ = 000'+NB+'kPa',40)),ch=chipH(40);
+    const wOf=k=>BOY.cap+80*k+BOY.head+40+BOY.tw,Hof=k=>Math.round(60*k/BOY.shape),hOf=k=>48+Hof(k)+24+2*ch+BOY.rowGap;
+    const RW=R.W-8;let k=Math.floor((RW-BOY.cap-BOY.head-40-BOY.tw)/80*10)/10;while((wOf(k)>RW||hOf(k)>R.H)&&k>6)k=Math.round((k-.1)*10)/10;
+    const H=Hof(k),W=wOf(k),bx=R.x0+4+Math.max(0,(RW-W)/2)+BOY.cap,yc=R.y0+Math.max(0,(R.H-hOf(k))/2)+48+H/2;
+    /* the chip grid ends under the thumb plate's place at 60.0 mL, so the picture keeps its width when the plunger moves in */
+    const gw=2*cw+BOY.chipGap,cx1=bx-BOY.cap+W-gw;
+    return {k,cw,ch,W,H,bx,yc,cx:[cx1,cx1+cw+BOY.chipGap],cy0:yc+H/2+24+ch/2,L:60*k+BOY.head+12,rodL:20*k+40,fits:W<=R.W+.5&&hOf(k)<=R.H+.5&&k>=10}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),G=geo(g,R),v=clamp(p.v,WE7.V2,WE7.V1);
-    const hx=G.bx+v*G.k,sy=syringe(g,{bx:G.bx,yc:G.yc,L:G.L,H:BOY.H,hx,head:BOY.head,rodL:G.rodL,th:BOY.H,tw:BOY.tw});st.add(BOY.H);
-    g.rrect(G.bx-BOY.cap,G.yc-24,BOY.cap+6,48,8,g.c('card2'),ink,4);
-    const sc=scale(g,{bx:G.bx,yTop:G.yc-BOY.H/2,k:G.k,max:60,minor:10,major:20,lab:[0,20,40,60]});
-    const sl=lab(g,'sealed',G.bx-BOY.cap,G.yc+BOY.H/2+12+18,{align:'left',color:ink});
-    put('syringe',uni(sy.barrel,sy.plunger,sc,sl,rb(G.bx-BOY.cap,G.yc-26,BOY.cap,52)));
-    const C=chipsOf(s),ch=chipH(40),x=G.bx+80*G.k+BOY.head+40+BOY.tw+40,H=C.length*ch+(C.length-1)*14,y0=G.yc-H/2;
-    const cb=C.map((c,i)=>put('chips',chip(g,c.t,x,y0+i*(ch+14)+ch/2,g.c(c.col),{align:'left'})));
+    const hx=G.bx+v*G.k,sy=syringe(g,{bx:G.bx,yc:G.yc,L:G.L,H:G.H,hx,head:BOY.head,rodL:G.rodL,th:G.H,tw:BOY.tw});st.add(G.H);
+    g.rrect(G.bx-BOY.cap,G.yc-30,BOY.cap+6,60,8,g.c('card2'),ink,4);
+    const sc=scale(g,{bx:G.bx,yTop:G.yc-G.H/2,k:G.k,max:60,minor:10,major:20,lab:[0,20,40,60]});
+    const sl=lab(g,'sealed',G.bx-BOY.cap,G.yc+G.H/2+12+18,{align:'left',color:ink});
+    put('syringe',uni(sy.barrel,sy.plunger,sc,sl,rb(G.bx-BOY.cap,G.yc-32,BOY.cap,64)));
+    /* the chips: column 1 the state before (V₁ over P₁), column 2 the state after (V₂ over P₂) */
+    const C=chipsOf(s);const cb=C.map((c,i)=>put('chips',chip(g,c.t,G.cx[i>>1],G.cy0+(i&1)*(G.ch+BOY.rowGap),g.c(c.col),{align:'left'})));
     if(!I.dry)last=stdLast(R,{stage:s,mark:Math.round(v*1000)/1000,k:G.k,barrelPx:Math.round(G.L),plungerX:Math.round(hx*10)/10,chips:C.map(c=>c.t),texts:said_.slice(),minShape:st.min,fits:G.fits});
     SAID=null}
   return D.canvasSim(host,{stages:['v60','v40','ans'],params,draw,dur:{v60:700,v40:1500,ans:700},
@@ -830,13 +840,13 @@ D.sim('pump',function(host){
     const na=ang(gauge);g.line(G.dcx,G.dcy,G.dcx+Math.cos(na)*70,G.dcy+Math.sin(na)*70,an,4);g.circle(G.dcx,G.dcy,10,an,null);
     const rd=Math.round(gauge)+NB+'psi';const rc=chip(g,rd,G.dcx+PMP.pipe/2+14,G.yb+PMP.pipe/2+14+chipH(36)/2,an,{align:'left',px:36});
     put('gauge',uni(rb(G.dcx-G.r-3,G.dcy-G.r-3,2*G.r+6,2*G.r+6),rc));
-    /* the chips: the air outside at the top and the volume above the barrel */
-    const vx=G.bx+120,ca=chip(g,'air outside: 14.7'+NB+'psi',vx,R.y0+4+chipH(36)/2,an,{align:'left',px:36});
+    /* the chips: the air outside at the top right of the room (where the handle starts), the volume above the barrel */
+    const vx=G.bx+120,ca=chip(g,'air outside: 14.7'+NB+'psi',R.x1-4,R.y0+4+chipH(36)/2,an,{align:'right',px:36});
     const cv=chip(g,fix(V,2)+NB+'L',vx,G.yb-PMP.H/2-24-chipH(36)/2,ink,{align:'left',px:36,bg:g.c('card2'),edge:ink});
     put('chips',uni(ca,cv));
     /* the stacked bar (bars): right of the handle where the push leaves it; the axis labels left of the axis, the segment labels right
        of the bar, the total above the bar's left edge, the title right-aligned above it */
-    let bar=null;if(s==='bars'){const by1=R.y1-20,H=Math.min(300,by1-R.y0-2*46-8),by0=by1-H,kp=H/PUMP.max,bw=G.barW,x=G.barX;
+    let bar=null;if(s==='bars'){const by1=R.y1-20,H=Math.min(300,by1-(ca.y1+14)-2*46-8),by0=by1-H,kp=H/PUMP.max,bw=G.barW,x=G.barX;
       const airH=WE10.AIR*kp,gH=gauge*kp,tot=WE10.AIR+gauge;
       g.line(x-12,by1,x-12,by0,ink,3);[0,20,40,60].forEach(v=>{g.line(x-22,by1-v*kp,x-12,by1-v*kp,ink,3);lab(g,String(v),x-28,by1-v*kp,{align:'right',color:ink})});
       g.rrect(x,by1-airH,bw,airH,4,D.mix(an,g.c('card'),.75),an,3);g.rrect(x,by1-airH-gH,bw,gH,4,an,an,3);st.add(bw);
@@ -862,7 +872,11 @@ D.sim('pump',function(host){
    dashed outline ("free: 1.92 L"), "taut: 1.65 L"; still no inside chip or arrows. held: "inside: 91.9 kPa" and the inside arrows, "the
    taut film holds the difference" (--muted). */
 const BAGS=['hou','free','taut','held'];
-const BAGA={k:200/BAGM.Ph,gap:10,lift:62},BO={sc:.85};
+/* BO: the bag drawn 300 px wide at 1.50 L (plan section 4) and 255 px tall, so the free 1.92 L outline fits the room's height */
+const BAGA={k:200/BAGM.Ph,gap:10,lift:62},BO={sc:.85,wsc:300/255};
+/* the scenery's shapes, as fractions of the panel's width and of the scenery's height */
+const SKY=[[.02,.6],[.08,1],[.14,.7],[.2,.9],[.26,.55],[.32,.8],[.38,.65],[.44,1],[.5,.75],[.56,.6],[.62,.95],[.68,.7],[.74,.85],[.8,.6],[.86,1],[.92,.7]];
+const MTN=[[.06,.5],[.14,.9],[.22,.55],[.32,1],[.42,.6],[.52,.85],[.62,.5],[.72,.95],[.82,.6],[.9,.8],[.96,.45]];
 const bagCap=['A model bag. Air pressures from the U.S. Standard Atmosphere, 1976. The car keeps it near one temperature.'];
 D.sim('bag',function(host){
   const st=stats(),params={hou:{V:BAG.V1,o:1,f:0,m:0},free:{V:BAG.V1,o:0,f:1,m:1},taut:{V:BAG.max,o:1,f:1,m:1},held:{V:BAG.max,o:1,f:1,m:1}};let last={};captions(host,bagCap);
@@ -877,11 +891,12 @@ D.sim('bag',function(host){
     return {ch,cwL,rW,cx,cy,W,hwMax,fits:W<=R.W+.5&&cy-hh-8>=R.y0+36+8&&cy+hh+8<=R.y1+.5}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),an=g.c('an'),mu=g.c('muted'),G=geo(g,R);
     const Vb=clamp(p.V,BAG.V1,BAG.max),oA=clamp(p.o,0,1),fA=clamp(p.f,0,1),mt=clamp(p.m,0,1),hou=s==='hou';
-    /* the scenery (--line, faint, raw paths): along the bottom under the bag only, Houston's skyline or the mountains */
-    const c=g.ctx,yB=R.y1-2,sx0=G.cx-G.hwMax-40,sx1=G.cx+G.hwMax+40;c.save();
-    fade(g,1-mt,()=>{c.beginPath();[[0,40],[.12,64],[.26,48],[.4,70],[.6,52],[.74,66],[.88,44]].forEach(([t,h])=>{const x=sx0+t*(sx1-sx0);c.rect(x,yB-h,(sx1-sx0)*.1,h)});c.strokeStyle=g.c('line');c.lineWidth=3;c.stroke()});
-    fade(g,mt,()=>{c.beginPath();c.moveTo(sx0,yB);[[.0,30],[.15,60],[.3,36],[.5,70],[.68,40],[.84,64],[1,30]].forEach(([t,h])=>c.lineTo(sx0+t*(sx1-sx0),yB-h));c.strokeStyle=g.c('line');c.lineWidth=3;c.stroke()});
-    c.restore();
+    /* the scenery (--line, faint, raw paths): along the bottom of the panel, Houston's skyline or the mountains, low enough to stay under
+       every label (8 px clear of the lowest, the held label) and the free outline */
+    const c=g.ctx,yB=R.y1-2,sx0=R.x0+8,sx1=R.x1-8,sH=Math.max(12,Math.min(34,yB-(G.cy+BAGA.lift+30+16+36)-8,yB-(G.cy+bagSize(BAGM.Vfree,BO).hh+2)-6)),SW=sx1-sx0;c.save();
+    fade(g,1-mt,()=>{c.beginPath();SKY.forEach(([t,h])=>{c.rect(sx0+t*SW,yB-h*sH,SW*.045,h*sH)});c.strokeStyle=g.c('line');c.lineWidth=3;c.stroke()});
+    fade(g,mt,()=>{c.beginPath();c.moveTo(sx0,yB);MTN.forEach(([t,h])=>c.lineTo(sx0+t*SW,yB-h*sH));c.lineTo(sx1,yB);c.strokeStyle=g.c('line');c.lineWidth=3;c.stroke()});
+    c.restore();put('scene',rb(sx0-2,yB-sH-2,SW+4,sH+4));
     const place=hou?PLACES.houston.name+' · 50 ft':PLACES.mcdonald.name+' · 6,750 ft';put('bag',lab(g,place,R.x0,R.y0+18,{align:'left'}));
     /* the free outline (free, taut, held) */
     let fo=null;const Vf=BAG.V1+(BAGM.Vfree-BAG.V1)*fA;if(fA>.01)fo=bagOutline(g,G.cx,G.cy,Vf,Math.min(1,fA*3),BO);

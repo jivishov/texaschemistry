@@ -1,11 +1,12 @@
-turn: implementer (in-session agent, step 01)
-step: 01 (brief 01 written; the build agent runs the bench, then the deck; the orchestrator commits work-in-progress checkpoints)
-waiting_for: the implementer's report workshop/reports/01-deck-7-3.md; then review 01, commit, push and a message to the managing session
+turn: implementer (in-session agent, step 01a)
+step: 01a (review 01: accepted with fix round 01a, five visual items; brief briefs/01a-fix-7-3.md)
+waiting_for: the implementer's report workshop/reports/01a-fix-7-3.md; then review 01a, commit, push and a message to the managing session (deck ready for teacher review)
 resume: read ASSIGNMENT.md, lessons/7-3.md, plan/7-3.md, the newest brief, report and review with suffix -7-3, then this file's step
-
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-24, step 01:** setup, lesson sheet, plan revision 1 (2fbce3f), the fidelity review in two passes and revision 2 (8aaaf27: calls 19 to 21, the Revision 2 list of 12 items), the rejected deck moved unread to `unit7/old-slides/` with its README line (8aaaf27), brief 01 (e9660142). The implementer agent builds in `/tmp/claude-0/s/300555831545/scratchpad/impl01` and keeps `progress.md` there; if this session stops, resume the agent from that note and the files under `tools/slides-kit/parts/lessons/7-3/`.
+**Current, 2026-12-24, step 01a:** the build agent's report 01 (deck md5 24c56704085a44c962439a0a0900ace1, 23 slides, 166 frames; suite 16 of 17, xcheck failing only on the 9 old l73 lines that step 02's blueprint numbers clear). Review 01 accepts it with fix round 01a (F1 slide 14's thread frame keeps the piston; F2 slide 13's skyline filled; F3 slide 2's label 12 px below the barrel; F4 "J-tube" no-wrap; F5 no caption ending on one word). The same agent runs 01a in `/tmp/claude-0/s/300555831545/scratchpad/impl01`.
+
+**Earlier, 2026-12-24, step 01:** setup, lesson sheet, plan revision 1 (2fbce3f), the fidelity review in two passes and revision 2 (8aaaf27: calls 19 to 21, the Revision 2 list of 12 items), the rejected deck moved unread to `unit7/old-slides/` with its README line (8aaaf27), brief 01 (e9660142). The implementer agent builds in `/tmp/claude-0/s/300555831545/scratchpad/impl01` and keeps `progress.md` there; if this session stops, resume the agent from that note and the files under `tools/slides-kit/parts/lessons/7-3/`.
 
 **Current, 2026-12-24, session 01QHCxiiv (managed by session_01QHCxikrnbo4yQrit3GAVzQ), step 00 setup:** workshop unit 7, lesson 7.3 (in-session, lean; base `main` 4063183; branch `claude/workshop-unit7-7-3`, ASSIGNMENT judgment call 1). ASSIGNMENT.md written; nothing under `workshop/` deleted (call 7); the fifteen registered decks rebuild byte-identical with `build.py --out`; the `l73` cross-check dry run reads every item. The rejected deck `unit7/slides-7-3.html` (md5 1b57fc375b01b3e5d18cfc03f59b60dc, 958,440 bytes) is never opened; it moves to `unit7/old-slides/` before the build. The 7.2 workshop runs at the same time on `claude/workshop-unit7-7-2` (read once at 9e1add4, call 9).
 
