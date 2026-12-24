@@ -1,6 +1,6 @@
-turn: implementer (in-session agent)
-step: 01a (deck built and reviewed: workshop/reviews/01-deck-7-4.md; six fixes in brief 01a-fix-7-4.md, in progress)
-waiting_for: workshop/reports/01a-fix-7-4.md, then the gate message to the managing session
+turn: orchestrator
+step: 01 done (deck accepted after fix round 01a: reviews/01-deck-7-4.md, reviews/01a-fix-7-4.md; deck md5 f4644ee117742ce2031645b9e7e3d01c)
+waiting_for: the teacher's review of the deck through the managing session (session_01QHCxikrnbo4yQrit3GAVzQ); then step 02 (blueprint numbers, dark theme and zoom matrix, README lines, handoff-7-4.md, FINAL.md)
 
 ## Handoff to a new orchestrator session
 

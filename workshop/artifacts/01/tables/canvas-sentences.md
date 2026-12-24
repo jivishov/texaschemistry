@@ -54,6 +54,7 @@
 | canvas label | s10 f4 | 121.4 kPa | 1 |
 | canvas label | s10 f8 | P (kPa) | 2 |
 | canvas label | s10 f8 | close to zero at 0 K | 5 |
+| canvas label | s14 f0 | free piston, pushed in by the air outside (fix round 01a: slide 14's one label) | 7 |
 | canvas label | s16 f0 | 100.0 kPa | 1 |
 | zoom sub-unit name (not drawn) | s16 f0 | the bag with its chips | 5 |
 | canvas label | s16 f9 | 80.0 kPa | 1 |
