@@ -16,7 +16,13 @@
                 Heights above Mars are stretched (surface at 56 from the center of Mars, 57 km at 62, 80 km at 67,
                 226 km at 84). The craft moves along its path with SVG animateMotion; the rest of the motion is CSS
                 (units/1/unit.css, .u13mco). With reduced motion nothing moves: each craft stands at a point on its
-                path (data-rest: x, y, heading) and every part a step shows is drawn in full.          data-step="0..3" */
+                path (data-rest: x, y, heading) and every part a step shows is drawn in full.          data-step="0..3"
+
+   Where it goes: Lesson 1.3, "What the board found" (#r7), as a model card of its own (#sim-mcoStory) right after the
+   section's text and before its first check (u13-r9), so the order is the text, the story, the check, the four estimates
+   of the pass (#sim-orbiter) and the second check. The card is added here, before the page's code mounts its models, and
+   is mounted with them. Any other page of the unit (the other lessons, the case file) has no such section and is not
+   touched. */
 (function () {
 const U2 = window.U2;
 if (!U2 || !U2.el || !U2.seg) return;
@@ -163,4 +169,15 @@ U2.mcoStory = function (root, opts = {}) {
   show();
   return { root };
 };
+
+/* the card, on Lesson 1.3 only (see the top) */
+const at = document.querySelector('#r7 > [data-check="u13-r9"]');
+if (at && !document.getElementById('sim-mcoStory')) {
+  const card = el('div', 'card model');
+  card.id = 'sim-mcoStory';
+  card.innerHTML = '<div class="sim-top"><div><div class="kick">Try it · How the orbiter was lost</div>'
+    + '<p class="do">Step through the story, from the thruster firings on the way to Mars to the arrival.</p></div></div>'
+    + '<div data-sim="mcoStory"></div>';
+  at.before(card);
+}
 })();
