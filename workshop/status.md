@@ -1,6 +1,6 @@
 turn: orchestrator
-step: merge prep (step 02 done, review 02 accepted; deck md5 9acd0f50167c1a662c060628022ab23a; 7.4 Slides links on; artifacts removed, history at cde78288; FINAL.md)
-waiting_for: nothing; next: merge main into the branch, rebuild all decks, merge --no-ff into main
+step: done. Merged into main at 97297194 (--no-ff, on 138a7ca2), pushed; build.py --all on main: 20 decks at their md5s, 7.4 9acd0f50167c1a662c060628022ab23a; xcheck 7.1/7.2/7.3/7.4 pass
+waiting_for: nothing (final message to the managing session)
 
 ## Handoff to a new orchestrator session
 

@@ -6,7 +6,7 @@
 - Managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf. Its replies were the teacher's word here.
 - The 7.2 and 7.3 workshops ran side by side on their own branches. 7.1 was the reference, already merged.
 
-**Status:** ready to merge. The managing session accepted the deck at the gate (2026-12-24, `8a28a0c`) with one remark, R1. It released step 02 and the merge with no further gate. The merge record is at the end of this file.
+**Status:** merged into `main` on 2026-12-24, merge commit **`97297194`** (`--no-ff`). It was done on the managing session's word at the deck gate (2026-12-24, `8a28a0c`): step 02 released, "Then merge without a further gate". No pull request. The merge record is at the end of this file.
 
 ## What is on the branch
 
@@ -69,7 +69,29 @@
 
 ## Merge record
 
-(Written at the merge.)
+- **Step 02** (`cde78288`): R1, the blueprint numbers, the dark theme, the zoom matrix, the final suites, the README and the handoff; review 02 accepted.
+- **Merge prep** (`b52faead`):
+  - the 7.4 Slides links switched on, in `unit7/index.html` and `unit7/lesson-7-4.html`; a click on each opens `unit7/slides-7-4.html` (25 slides);
+  - `workshop/artifacts/` removed (history at `cde78288`);
+  - this file written.
+- **Main merged into the branch** (`13a9fce2`). `main` was at `138a7ca2`, with workshops 1.1, 2.1, 3.1, 7.1, 7.3 (`f7d81b90`) and 7.2 (`f1cbf953`) already merged.
+  - Conflicts were resolved as the managing session directed:
+    - `registry.json` keeps every entry exactly once: main's 19 entries byte for byte, in main's order (… 7.1, 3.1, 7.3, 7.2), then 7.4's. The parsed JSON equals the union of both sides; 20 decks.
+    - The README keeps every line of 7.2, 7.3 and 3.1 and adds 7.4's. The deck list and the `gen_scratch.py` row name 7.4 beside them; the handoff line, the docs row, the build example, the markers line and the xcheck dry run for 7.4 come after 7.3's.
+    - `unit7/blueprint.html`: every deck's entries are kept and only 7.4's are touched. The "Teach" line reads "(26 in Lesson 7.1, 23 in Lesson 7.2, 25 in Lesson 7.4)". The C.10(A) row reads "Deck 7.2, slides 6 to 8; Deck 7.3, slide 6; Deck 7.4, slides 6, 7". The other C.10(B) rows are main's, and the temperature row is 7.4's. The checkpoint paragraph reads "(slide 4 in decks 7.1, 7.2, 7.3 and 7.4) … (slide 24 in deck 7.1, slide 21 in decks 7.2 and 7.3, slide 23 in deck 7.4)". Against `main`, the blueprint differs only in 7.4's numbers.
+    - `unit7/old-slides/README.md`: the active decks list names 7.1 to 7.4; "The 7.5 and 7.6 decks … are still the earlier versions"; 7.3's line and 7.4's line both kept.
+    - `ASSIGNMENT.md`, `FINAL.md` and `status.md` are ours. `log.md` keeps every line, main's first, then 7.4's, in merge order.
+    - `unit7/index.html` merged cleanly: the Slides links of 7.1, 7.2, 7.3 and 7.4 are on; 7.5 and 7.6 stay unavailable.
+  - Outside `workshop/`, the merged tree differs from `main` only in 7.4's 20 files.
+- **On the merged branch:**
+  - `build.py --all` gives 20 decks, each byte-identical to `main`'s records, and 7.4 at `9acd0f50…`:
+    - 3.1 `fc71d7c2…`, 7.2 `150d619d…`, 7.3 `dc327a29…`;
+    - 1.1, 2.1, 4.1 to 6.6 and 7.1 at the 16 reference md5s.
+  - xcheck on the merged blueprint (`main`'s `xcheck.js`, md5 `9a350620…`): 7.4 103 of 103, 7.1 127 of 127, 7.2 95 of 95, 7.3 104 of 104.
+- **Merge into `main`:** `git merge --no-ff claude/workshop-unit7-7-4` gave **`97297194`** on top of `138a7ca2`. Its tree equals the branch's.
+  - It was pushed (`138a7ca2..97297194`) and the push was not rejected.
+  - On `main` after the merge, `build.py --all` gives all 20 md5s unchanged and the tree is clean. `unit7/blueprint.html` md5 `8170ff2f8e2f0ad6f8e040f50fd27ff2`.
+  - The rejected deck `unit7/old-slides/slides-7-4.html` was not opened at any point.
 
 ## Open after the merge
 
