@@ -702,8 +702,8 @@ D.sim('alone',function(host){
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=lay(R),ink=g.c('ink'),al=[1,p.b2,p.b3],T=params[s];
     const base=i=>L.box(i).y+bw,bars=[[['N2',AL.n.N2]],[['O2',AL.n.O2]],[['N2',AL.n.N2],['O2',AL.n.O2]]],lines=[];
     for(let i=0;i<3;i++){const b=L.box(i);
-      /* not yet filled: the dashed outline of the box to come */
-      if(al[i]<.99)fade(g,1-al[i],()=>{const c=g.ctx;c.save();c.setLineDash([16,12]);c.lineWidth=4;c.strokeStyle=g.c('line');c.strokeRect(b.x-2,b.y-2,bw+4,bw+4);c.restore()});
+      /* not yet filled: the dashed outline of the box to come (a path, so bounds() and the overlap check see it) */
+      if(al[i]<.99)fade(g,1-al[i],()=>{const c=g.ctx;c.save();c.setLineDash([16,12]);c.lineWidth=4;c.strokeStyle=g.c('line');c.beginPath();c.rect(b.x-2,b.y-2,bw+4,bw+4);c.stroke();c.restore()});
       fade(g,al[i],()=>{walls(g,b);lab(g,AL_TITLES[i],b.x-2+uw/2,L.y0+18,{color:ink})})}
     /* the ticks (both): short --muted marks right of bar 3 at its band edges (the nitrogen band's top, the bar's top); nothing crosses a box */
     const ticks=[];if(al[2]>.01)fade(g,al[2],()=>{const x=L.bar(2)+AL.barW+AL.tickGap;[AL.n.N2,AL.n.N2+AL.n.O2].forEach(n=>{const y=base(2)-n*AL.per;g.line(x,y,x+AL.tick,y,g.c('muted'),4);ticks.push([r1(x),r1(y),AL.tick])})});
@@ -729,7 +729,8 @@ D.sim('alone',function(host){
    helium" and "0.0100 mol argon" (--accent). x (0.7 s): a strip of four equal cells, three helium and one argon, and X_He = 0.750,
    X_Ar = 0.250 (--accent). p (0.7 s): a stacked bar, "49.58 kPa in all" on top, the bands in the species colors, "helium 37.18 kPa" and
    "argon 12.39 kPa" on leaders. On slide 9's first frames (the side column) the chips stand under the flask; from x on (after the
-   covering card) beside it. */
+   covering card) beside it. In the band layout the whole sketch is drawn scaled to fill its room (k = the smaller of the room's width and
+   height over the sketch's, at most 1.25; the walk's one-third gate): the flask, the discs, the chips and labels grow together. */
 const SHS=['n','x','p'];
 const SH={fw:340,fh:380,d:64,seed:9,gap:10,bar:300,barW:80};
 const SH_N={He:6,Ar:2};
@@ -751,8 +752,11 @@ D.sim('share',function(host){
     const cellW=92,stripW=4*cellW,colW=Math.max(cw,stripW),lw=Math.max(tw(g,'helium',36),tw(g,shP().He+NB+'kPa',36)),gb=Math.max(56,tw(g,shP().t+NB+'kPa in all',36)/2-SH.barW/2+32),W=SH.fw+56+colW+gb+SH.barW+40+lw;
     const fx=R.x0+Math.max(0,(R.W-W)/2),fy=R.y0+Math.max(0,(R.H-SH.fh)/2),cx=fx+SH.fw+56,ccx=cx+colW/2,colH=ch+12+ch+30+70+12+36+8+36,cy0=fy+(SH.fh-colH)/2,bxx=cx+colW+gb;
     return {side,fx,fy,cellW,colW,chips:[{x:ccx,y:cy0+ch/2},{x:ccx,y:cy0+ch+12+ch/2}],strip:{x:ccx-stripW/2,y:cy0+2*ch+12+30,w:stripW,h:70},
-      xl:[{x:ccx,y:cy0+2*ch+12+30+70+12+18},{x:ccx,y:cy0+2*ch+12+30+70+12+36+8+18}],bar:{x:bxx,base:fy+SH.fh,k:SH.bar/WE.we2.pt},lx:bxx+SH.barW+40}}
-  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=lay(g,R),ink=g.c('ink'),acc=g.c('accent'),U={};
+      xl:[{x:ccx,y:cy0+2*ch+12+30+70+12+18},{x:ccx,y:cy0+2*ch+12+30+70+12+36+8+18}],bar:{x:bxx,base:fy+SH.fh,k:SH.bar/WE.we2.pt},lx:bxx+SH.barW+40,full:W}}
+  /* the band layout's scale: the sketch at k times its size, laid out in a room 1/k as large and drawn through a scale about the room's corner */
+  function shK(g,R){if(R.mode==='side'||R.mode==='side+band'||R.W<900)return 1;const L=lay(g,Object.assign({},R,{x0:0,y0:0})),W=L.full;return Math.max(1,Math.min(1.25,(R.W-24)/W,(R.H-24)/SH.fh))}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R0=room(host,I);panel(g,R0);const k=shK(g,R0),R=Object.assign({},R0,{W:R0.W/k,H:R0.H/k}),s=I.stage,L=lay(g,R),ink=g.c('ink'),acc=g.c('accent'),U={};
+    const c=g.ctx;c.save();c.translate(R0.x0,R0.y0);c.scale(k,k);c.translate(-R0.x0,-R0.y0);const T=b=>b&&{x0:R0.x0+(b.x0-R0.x0)*k,y0:R0.y0+(b.y0-R0.y0)*k,x1:R0.x0+(b.x1-R0.x0)*k,y1:R0.y0+(b.y1-R0.y0)*k};
     const F=shFlask(L.fx,L.fy);path(g,F,g.c('card'),ink,4,false);g.line(F[0][0],F[0][1],F[F.length-1][0],F[F.length-1][1],ink,3);st.add(SH.fw);
     SH_PL.forEach(q=>disc(g,L.fx+q.x,L.fy+q.y,SH.d/2,q.k,st));U.flask=rb(L.fx-2,L.fy-2,SH.fw+4,SH.fh+4);
     const cb=chips(g).map((t,i)=>chip(g,t,L.chips[i].x,L.chips[i].y,acc));U.flask=uni(U.flask,...cb);
@@ -765,7 +769,8 @@ D.sim('share',function(host){
       const a=lab(g,'helium',L.lx,y1-20,{align:'left',color:ink}),b=lab(g,P.He+NB+'kPa',L.lx,y1+20,{align:'left',color:g.c('an')});
       const c=lab(g,'argon',L.lx,y2-20,{align:'left',color:ink}),d=lab(g,P.Ar+NB+'kPa',L.lx,y2+20,{align:'left',color:g.c('an')});
       U.bar=uni(rb(B.x,top,SH.barW,hHe+hAr),tl,a,b,c,d);last.bar={He:r2(hHe),Ar:r2(hAr),k:B.k}});
-    if(!I.dry)last=Object.assign({stage:s,layout:L.side?'side':'band',room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:said_.slice(),minShape:st.min,regions:[[L.fx,L.fy,SH.fw,SH.fh]]},p.p>.01?{bar:last.bar}:{});
+    c.restore();Object.keys(U).forEach(n=>{U[n]=T(U[n])});const fr=T(rb(L.fx,L.fy,SH.fw,SH.fh));
+    if(!I.dry)last=Object.assign({stage:s,layout:L.side?'side':'band',scale:r2(k),room:R0.mode,R:[Math.round(R0.W),Math.round(R0.H)],texts:said_.slice(),minShape:st.min,regions:[[fr.x0,fr.y0,fr.x1-fr.x0,fr.y1-fr.y0]]},p.p>.01?{bar:last.bar}:{});
     SAID=null;draw.U=U}
   return D.canvasSim(host,{stages:SHS,params,draw,dur:700,bounds:boundsOf(draw),
     units:unitsOf(draw,host,(p,I)=>{const g=g0();draw(g,Object.assign({},p),Object.assign({},I,{dry:true,k:1}));const U=draw.U;
@@ -873,13 +878,13 @@ D.sim('air',function(host){
       X:Object.fromEntries(AIR.rows.map(r=>[r[0],r[1]/100])),chip:plainChem(chipT),wideKx:3.3,caption:arCap().join(' '),captionSentences:arCap(),src:AIR.src,cur:last.stage===s?last:null})})});
 
 /* ---------- vapor: water vapor over water (slide 15), a sketch ----------
-   A closed gas space (640 x 300, 4 px --ink) over a band of water (--water, 100 px, named "water" outside it); water-vapor discs (64 px,
+   A closed gas space (300 px tall, 640 px wide or as wide as the room allows up to 820 px, the walk's one-third gate; 4 px --ink) over a band of water (--water, 100 px, named "water" outside it); water-vapor discs (64 px,
    #4fc3dc, an inner --ink ring, a 3 px --ink outline) at seeded places, their number proportional to water's vapor pressure (5 at 22 °C,
    8 at 30 °C); at the surface by the left wall two --ink arrows, up and down (heads 60 px), named "leave" and "return" outside the space
    on leaders; the chip "water: 22 °C" (--temp) outside at the right. v30 (1.5 s): three more discs rise from the surface to their places;
    the chip says 30 °C at once. */
 const VPS=['v22','v30'];
-const VA={w:640,h:300,wat:100,d:64,seed:21,gap:14};
+const VA={w:640,wMax:820,h:300,wat:100,d:64,seed:21,gap:14};
 const VA_T={v22:T_IDO,v30:T_WEDO};
 const VA_PER=VPM.at(T_IDO)/5;                              /* kPa a disc: 5 discs at 22 °C */
 const vaN=t=>Math.round(VPM.at(t)/VA_PER);
@@ -889,23 +894,24 @@ const VA_PL=(()=>{const n=vaN(T_WEDO),n0=vaN(T_IDO),r=VA.d/2,inside={rand:q=>[q(
   const P=placeIn(VA.seed,n,VA.d,inside,VA.gap,(q,out)=>out.length<n0||out.slice(0,n0).every(o=>Math.abs(o[0]-q[0])>=VA.d+VA.gap||o[1]>q[1]+VA.d+VA.gap));return P})();
 D.sim('vapor',function(host){
   const st=stats(),params={v22:{rise:0},v30:{rise:1}};let last={};captions(host,[vaCap().join(' ')]);
-  function lay(g,R){const lw=Math.max(...['leave','return','water'].map(t=>tw(g,t,36))),cw=Math.max(chipW(g,'water: 22'+NB+'°C',40),chipW(g,'water: 30'+NB+'°C',40)),W=lw+30+VA.w+8+24+cw,H=VA.h+VA.wat+8;
-    const x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-H)/2);return {lw,cw,x:x0+lw+30+4,y:y0+4,ys:y0+4+VA.h,lx:x0+lw}}
+  function lay(g,R){const lw=Math.max(...['leave','return','water'].map(t=>tw(g,t,36))),cw=Math.max(chipW(g,'water: 22'+NB+'°C',40),chipW(g,'water: 30'+NB+'°C',40)),
+      gw=Math.round(Math.max(VA.w,Math.min(VA.wMax,R.W-24-(lw+30+8+24+cw)))),W=lw+30+gw+8+24+cw,H=VA.h+VA.wat+8;
+    const x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-H)/2);return {lw,cw,gw,sx:gw/VA.w,x:x0+lw+30+4,y:y0+4,ys:y0+4+VA.h,lx:x0+lw}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=lay(g,R),ink=g.c('ink'),U={},t=VA_T[s];
-    const x=L.x,y=L.y,ys=L.ys;g.rrect(x,y,VA.w,VA.h+VA.wat,4,g.c('card'),null);g.ctx.fillStyle=g.c('water');g.ctx.fillRect(x,ys,VA.w,VA.wat);
-    g.rrect(x-2,y-2,VA.w+4,VA.h+VA.wat+4,6,null,ink,4);
+    const x=L.x,y=L.y,ys=L.ys;g.rrect(x,y,L.gw,VA.h+VA.wat,4,g.c('card'),null);g.ctx.fillStyle=g.c('water');g.ctx.fillRect(x,ys,L.gw,VA.wat);
+    g.rrect(x-2,y-2,L.gw+4,VA.h+VA.wat+4,6,null,ink,4);
     /* the arrows: up ("leave") and down ("return") at the surface by the left wall */
     arrow(g,x+120,ys-6,x+120,ys-136,ink,8,60);arrow(g,x+50,ys-136,x+50,ys-6,ink,8,60);st.add(60);
     const a1=lab(g,'leave',L.lx,ys-186,{align:'right',color:ink}),a2=lab(g,'return',L.lx,ys-60,{align:'right',color:ink}),a3=lab(g,'water',L.lx,ys+VA.wat/2,{align:'right',color:ink});
     leader(g,L.lx+6,ys-186,x+110,ys-132);leader(g,L.lx+6,ys-60,x+40,ys-60);leader(g,L.lx+6,ys+VA.wat/2,x+20,ys+VA.wat/2);
     /* the discs: the first five at rest; on v30 three more rising from the surface */
-    const n0=vaN(T_IDO),r=VA.d/2,dsk=[];VA_PL.forEach((q,i)=>{let cx=x+q[0],cy=y+q[1],al=1;
+    const n0=vaN(T_IDO),r=VA.d/2,dsk=[];VA_PL.forEach((q,i)=>{let cx=x+q[0]*L.sx,cy=y+q[1],al=1;
       if(i>=n0){if(p.rise<=.001)return;const k=clamp(p.rise,0,1);cy=lerp(ys-r-4,cy,k);al=clamp(p.rise/.25,0,1)}
       fade(g,al,()=>disc(g,cx,cy,r,'WV',st));dsk.push([cx,cy])});
-    U.chip=chip(g,'water: '+t+NB+'°C',x+VA.w+8+24,y+VA.h/2,g.c('temp'),{align:'left'});
-    U.gas=rb(x-2,y-2,VA.w+4,VA.h+4);U.surf=uni(rb(x-2,ys-140,190,VA.wat+144),a1,a2,a3);
+    U.chip=chip(g,'water: '+t+NB+'°C',x+L.gw+8+24,y+VA.h/2,g.c('temp'),{align:'left'});
+    U.gas=rb(x-2,y-2,L.gw+4,VA.h+4);U.surf=uni(rb(x-2,ys-140,190,VA.wat+144),a1,a2,a3);
     if(!I.dry)last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],discs:dsk.length,rise:r2(p.rise),texts:said_.slice(),minShape:st.min,
-      labelsOutside:[a1,a2,a3].every(b=>b.x1<x-2),discGap:dsk.length>1?r1(minGapOf(dsk,VA.d)):null,chip:'water: '+t+NB+'°C',P:dsk.map(q=>[r1(q[0]),r1(q[1])]),gas:[x,y,VA.w,VA.h]};
+      labelsOutside:[a1,a2,a3].every(b=>b.x1<x-2),discGap:dsk.length>1?r1(minGapOf(dsk,VA.d)):null,chip:'water: '+t+NB+'°C',P:dsk.map(q=>[r1(q[0]),r1(q[1])]),gas:[x,y,L.gw,VA.h],gasW:L.gw};
     SAID=null;draw.U=U}
   return D.canvasSim(host,{stages:VPS,params,draw,dur:{v22:700,v30:1500},bounds:boundsOf(draw),
     units:unitsOf(draw,host,(p,I)=>{const g=g0();draw(g,Object.assign({},p),Object.assign({},I,{dry:true,k:1}));const U=draw.U;

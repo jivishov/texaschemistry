@@ -36,7 +36,7 @@
 .t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
 .t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
 /* slide 17 (t-example): the picture 58%, the column 42% (css-71) */
-.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.t-example.w52>.body{grid-template-columns:minmax(0,52fr) minmax(0,48fr)}
 .leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
 .leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
 .leftcol>.stack>.sim{min-height:0}
@@ -76,7 +76,7 @@
 /* the lesson's drawing colors (css-71): the temperature, the species discs in the reading's colors (the sims' SP), each with its --ink
    outline; new: the water --water, oxygen, argon and the water vapor (the deck's cyan, drawn with its inner ring) */
 .f-temp{fill:var(--temp)}.k-temp{stroke:var(--temp)}.f-wat{fill:var(--water)}
-.f-n2{fill:#3050f8}.f-o2{fill:#ff3020}.f-ar{fill:#9a5bd8}.f-he{fill:#e8912d}.f-wv{fill:#4fc3dc}
+.f-n2{fill:#3050f8}.f-o2{fill:#ff3020}.f-ar{fill:#9a5bd8}.f-he{fill:#e8912d}.f-etoh{fill:#2e9e5b}.f-wv{fill:#4fc3dc}
 /* slide 2 (t-hook): the puzzle card under the lines, at 40 px (css-71) */
 .anl{display:flex;align-items:baseline;gap:18px;margin:0}.anl .tag{margin:0;flex:none}.anl .anlt{font-size:40px;line-height:1.15;margin:0}
 /* slide 3 (t-launch): once the driving question is up it fills the room, at 56 px; the write row's timer at 64 px (css-71) */
@@ -101,19 +101,19 @@
 .pcover .steps4 .wq{font-size:52px;line-height:1.2}.pcover .steps4 .wsteps li{font-size:52px;line-height:1.2}
 .sidecol .steps4{flex:none;padding:16px 22px}.sidecol .steps4 .wq{font-size:40px;line-height:1.15}.sidecol .steps4 .wsteps li{font-size:40px;line-height:1.15}
 /* new: the side column's cards (slides 9, 10 and 16), one at a time, at 44 px */
-.sidecol>.card{flex:none}.sidecol.col{flex-direction:column;justify-content:center}
+.sidecol>.card{flex:none}.sidecol.col{flex-direction:column}.sidecol.col>.card{flex:1 1 auto;flex-direction:column;justify-content:center}.sidecol.col>.card:is(.on,:not(.blk)){display:flex}
 .sidecol>.card>p:not(.tag){font-size:44px;line-height:1.2;margin:0}.sidecol>.card>p+p{margin-top:10px}
 /* the rule card's label line ("one term for each gas", outside the prose budget) and its equation (new) */
 .rule .eqr{font-weight:700}.rule .lbl.eql{font-size:40px;color:var(--muted);margin-top:0}
 /* new: slide 11 (t-concept, no picture): the dry-air table left (62%), its rows one per press; the cards right, one at a time; a check
    covers both */
 #s11>.body{grid-template-columns:minmax(0,62fr) minmax(0,38fr);position:relative}
-.aircol{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0}
+.aircol{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0}#s11-tbl{flex:1 1 auto;height:100%}
 .tbl.airt{border-spacing:0 8px;width:100%}.tbl.airt th{font-size:34px;line-height:1.1;padding:4px 14px;text-align:left;vertical-align:bottom}
 .tbl.airt td{font-size:40px;line-height:1.15;padding:10px 14px;white-space:nowrap}.tbl.airt td:first-child{white-space:normal;min-width:300px}.tbl.airt td:not(:first-child),.tbl.airt th:not(:first-child){text-align:right}
 .tbl.airt td:nth-child(4){color:var(--an);font-weight:700}.tbl.airt td:nth-child(3){color:var(--accent);font-weight:700}
 .tbl.airt .tv{display:inline}
-#s11-col{display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0}#s11-col>.card{flex:none}
+#s11-col{display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0}#s11-col>.card{flex:1 1 auto;flex-direction:column;justify-content:center}#s11-col>.card:is(.on,:not(.blk)){display:flex}
 #s11-col>.card>p:not(.tag){font-size:44px;line-height:1.2;margin:0}
 /* slide 12 (t-summary tfill): the box with its caption left, the review table in the 540 px column right; the thread line takes the
    box's place, then the write card under it (css-71's slide 13, css-74's 14) */
@@ -140,9 +140,9 @@
 .tbl.vpt td:last-child{color:var(--an);font-weight:700}.vpc .vpl{font-size:36px;color:var(--muted);text-align:center;margin:8px 0 0}
 /* slide 17 (t-example): each step one paragraph, its number first; the I do, we do and you do one at a time in the column (css-71's
    slide 19, css-74's 18) */
-.t-example.w58 .stepscard .steps li{display:block;font-size:38px;line-height:1.2}.t-example.w58 .stepscard .steps .k{margin-right:14px}
+.t-example.w52 .stepscard .steps li{display:block;font-size:38px;line-height:1.2}.t-example.w52 .stepscard .steps .k{margin-right:14px}
 .ido .isteps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}.ido .isteps>.blk:not(.on){display:none}.ido .isteps li{font-size:38px;line-height:1.2}
-#s17-col{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0;min-height:0}#s17-col>.card{flex:none}
+#s17-col{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0;min-height:0}#s17-col>.card{flex:1 1 auto;flex-direction:column;justify-content:center}#s17-col>.card:is(.on,:not(.blk)){display:flex}#s17-col>.ydw{flex:1 1 auto}#s17 #s17-yq{flex:1 1 auto;align-items:stretch}#s17-yq>.card{display:flex;flex-direction:column;justify-content:center}
 .ydw{display:flex;flex-direction:column;gap:10px;min-height:0}.ydw.blk:not(.on){display:none}.ydw>.blk:not(.on){display:none}
 #s17 .qrow{gap:16px;align-items:center}#s17 .qrow .card{padding:8px 20px}#s17 .qrow .card p:not(.tag){font-size:38px;line-height:1.2;margin:0}
 #s17 .qrow .card .rline{font-size:34px;color:var(--muted);margin-top:6px}
@@ -166,3 +166,5 @@
 .t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
 /* the cover: the driving question's two sentences at 52 px (css-74) */
 .t-cover .dq p:not(.tag){font-size:52px}
+/* slide 9's Watch lines: one card across the band (the walk's one-third gate) */
+.ptrow.rows.wband>.stack{align-items:stretch}.wband .wcard9{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6px 24px;flex:none}.wband .wcard9>.blk:not(.on){display:none}

@@ -68,7 +68,8 @@ def nb_html(h):
         if part.startswith('<'):
             if re.match(r'<(script|aside|svg|style)\b', part): skip += 1
             elif re.match(r'</(script|aside|svg|style)>', part): skip -= 1
-            part = re.sub(r'data-fb="([^"]*)"', lambda m: 'data-fb="' + H.escape(sb(nb_text(H.unescape(m.group(1)))), quote=True) + '"', part)
+            # (the feedback's non-breaking spaces as the character itself, so the shown line and the option's data-fb read the same)
+            part = re.sub(r'data-fb="([^"]*)"', lambda m: 'data-fb="' + H.escape(sb(nb_text(H.unescape(m.group(1)))).replace('&nbsp;', '\u00a0'), quote=True) + '"', part)
             out.append(part)
         else:
             out.append(part if skip else sb(sup_text(nb_text(part))))
@@ -244,7 +245,7 @@ S.append(slide('s02','t-hook','Two throwers, one door','Hook','Reading §7.6.1 (
 LL = [('A class in San Antonio repeats a reaction from Unit 6. Magnesium ribbon goes into hydrochloric acid.', 'the reaction'),
       ('<span class="nw">Mg + 2HCl → MgCl₂ + H₂.</span> The hydrogen runs into a tube of water, turned upside down in a trough.', 'the tube'),
       ('What will the hydrogen do to the water in the tube?', 'predict'),
-      ('The gas gathers at the top and pushes the water down.', 'the gas gathers'),
+      ('The gas gathers at the top and pushes the water down.', 'the hydrogen'),
       ('The students line up the water inside and outside. They read 52.3 mL.', 'the levels'),
       ('But water evaporates into the tube. So the gas there is a mixture.', 'a mixture')]
 S.append(slide('s03','t-launch','Hydrogen over water in San Antonio','Launch','Reading §7.6 opener',f'''    {sim('s03-sim','tube','The reading\'s model of the class\'s collection: at the left a flask of hydrochloric acid with a magnesium ribbon, 0.0500 grams; a rubber tube runs from its stopper into a trough of water, where a tube of water stands upside down, marked every 10 milliliters; the water is at 22 degrees Celsius and the barometer reads 99.2 kilopascals. Bubbles rise into the tube and push its water down; then the tube is lowered until the water inside and outside are level, and the reading is 52.3 milliliters.')}
@@ -303,11 +304,11 @@ wcs = [f'        <div class="wcard" id="s05-w{k+1}">{use(i,"Icon: "+WIC[i],vb="0
 ICAN = [('7.6.1','explain with particles why partial pressures add up.'),('7.6.2','find partial pressures and mole fractions, from the coast to the Gulf.'),
         ('7.6.3','correct a gas collected over water, then find how much formed.')]
 # the legend (B5): 7.1's four entries word for word with 7.1's swatches (the pressure arc on its wall line, the temperature and the
-# particle pills, the species discs: here nitrogen, oxygen and argon), then Unit 6's two, moles and grams
+# particle pills, 7.1's species discs: nitrogen, helium and ethanol with its ring, copied), then Unit 6's two, moles and grams
 SW = '<svg class="sw" viewBox="0 0 {w} 46" aria-hidden="true">{b}</svg>'
 LEG = (f'<span>{SW.format(w=40, b="<path d=\"M12 4v38\" class=\"k-ink\" stroke-width=\"4\"/><path d=\"M22.3 7A59.3 59.3 0 0 1 22.3 39\" fill=\"none\" class=\"k-an\" stroke-width=\"6\" stroke-linecap=\"round\"/>")}pressure (P)</span>'
        '<span><i class="i-t">T</i>temperature (T)</span><span><i class="i-n">#</i>particles (number, speed, energy)</span>'
-       f'<span>{SW.format(w=132, b=DISC(21, 23, 17, "n2") + DISC(66, 23, 17, "o2") + DISC(111, 23, 17, "ar"))}gas particle (color = which gas)</span>'
+       f'<span>{SW.format(w=132, b='<circle cx="21" cy="23" r="17" class="f-n2 k-ink" stroke-width="3"/><circle cx="66" cy="23" r="13" class="f-he k-ink" stroke-width="3"/><circle cx="111" cy="23" r="17" class="f-etoh k-ink" stroke-width="3"/><circle cx="111" cy="23" r="9.4" fill="none" class="k-ink" stroke-width="2.5"/>')}gas particle (color = which gas)</span>'
        '<span><i class="i-mol">mol</i>moles (amount)</span><span><i class="i-g">g</i>grams (mass)</span>')
 S.append(slide('s05','t-words','Targets and words','Targets','Reading §7.6 Vocabulary',f'''    <div class="stack">
       <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
@@ -397,7 +398,7 @@ S.append(slide('s08','t-concept wide',"Each gas's own pressure",'Dalton\'s law',
 # the card covers it; the check alone)
 S.append(slide('s09','t-concept wide','Mole fraction','Mole fraction','Reading §7.6.2',f'''    {sim('s09-sim','share','A sketch, not to scale: a flask holding six helium atoms, orange, and two argon atoms, violet, beside the chips 0.0300 moles helium and 0.0100 moles argon; then a strip of four equal cells, three helium and one argon, with the mole fractions 0.750 and 0.250; then a stacked bar, 49.58 kilopascals in all, helium 37.18 and argon 12.39 kilopascals.')}
 {band('s09-row0','b01',(),'s09-sim')}
-{band('s09-row','b21',caps('s09',[('X_He = 0.0300 ÷ 0.0400 = 0.750<br>So P_A = X_A P_total.','the mole fraction'),('P_He = 0.750 × 49.576 kPa = 37.18 kPa<br>P_Ar = 0.250 × 49.576 kPa = 12.39 kPa','the partial pressures')],start=1),'s09-sim')}
+{band('s09-row','b21 wband',caps('s09',[('X_He = 0.0300 ÷ 0.0400 = 0.750<br>So P_A = X_A P_total.','the mole fraction'),('P_He = 0.750 × 49.576 kPa = 37.18 kPa<br>P_Ar = 0.250 × 49.576 kPa = 12.39 kPa','the partial pressures')],start=1),'s09-sim').replace('<div class="stack">','<div class="stack"><div class="card wcard9" id="s09-wc" data-label="watch">',1).replace('</p>\n    </div>','</p></div>\n    </div>',1)}
     <div class="sidecol col acc up01" id="s09-side">
 {card('s09-k0','The flask','The 2.00 L flask again: 0.0300 mol helium and 0.0100 mol argon.','the flask')}
 {card('s09-k1','Predict',"The total is 49.58 kPa. How much of it is the helium's?",'predict')}
@@ -472,12 +473,12 @@ S.append(slide('s11','t-concept','The partial pressures of air','Air','Reading �
   dict(hide='s11-c0',show=['s11-w','s11-t2'],note='Watch (the reading\'s we7): oxygen, 20.95%, mole fraction 0.2095. P_O₂ = 0.2095 × 101.325 kPa = 21.23 kPa, about a fifth of the total, as oxygen is about a fifth of the air.'),
   dict(hide=['s11-tbl','s11-col'],show=['s11-cq','s11-check'],note='Hands up for A, B or C. The table steps back. Listen for "a third of the total" (misconception 2).'),
   ansframe('s11','A',ans_note('A','about 1.0 kPa. 101.3 − 79.1 − 21.2 = 1.0 kPa, mostly argon.',[('B','33.8 kPa, a third of the total','the gases do not share the pressure equally; subtract the two partial pressures from the total.'),('C','nothing','their partial pressures add to 100.3 kPa, not 101.3 kPa; the rest, about 1.0 kPa, is mostly argon.')])),
-  dict(hide=['s11-cq','s11-w'],show=['s11-tbl','s11-col','s11-t3'],note='Row 3: argon, Ar, 0.934%, mole fraction 0.00934, 0.946 kPa: the check\'s answer, most of the 1.0 kPa.'),
+  dict(hide=['s11-cq','s11-w'],show=['s11-tbl','s11-col','s11-c0','s11-t3'],note='Row 3: argon, Ar, 0.934%, mole fraction 0.00934, 0.946 kPa: the check\'s answer, most of the 1.0 kPa.'),
   dict(show='s11-t4',note='Row 4: carbon dioxide, CO₂, 0.042%, 0.00042, 0.043 kPa. Read "parts per million" in full; never "ppm".'),
-  dict(show='s11-c1',note='The carbon dioxide number is rising: NOAA gives 425.62 parts per million for 2025. Real air also holds some water vapor; that is why the table is for dry air. Period 1\'s summary is next.')]))
+  dict(hide='s11-c0',show='s11-c1',note='The carbon dioxide number is rising: NOAA gives 425.62 parts per million for 2025. Real air also holds some water vapor; that is why the table is for dry air. Period 1\'s summary is next.')]))
 # ---------- 12 one picture (t-summary tfill: the box left, the review table right, one row per press; the thread line; the write step)
 RV = [('Partial pressure',"one gas's pressure alone, at the same volume and temperature"),("Dalton's law",'P_total = P_A + P_B + P_C'),
-      ('Mole fraction','X_A = n_A/n_total = P_A/P_total; moles, not mass'),('Air','X_O₂ = 0.2095: 21.23 kPa at sea level')]
+      ('Mole fraction','X_A = n_A/n_total = P_A/P_total. Moles, not mass.'),('Air','X_O₂ = 0.2095: 21.23 kPa at sea level')]
 rvr = '\n'.join(f'          <tr><td><span class="rv" id="s12-r{k+1}" data-label="row {k+1}"><span class="ro">{a}</span><span class="rx">{b}</span></span></td></tr>' for k, (a, b) in enumerate(RV))
 S.append(slide('s12','t-summary tfill','One picture: each gas pushes as if alone','Summary','Reading Review',f'''    <div class="s12l"><div class="pcol" id="s12-pc">{sim('s12-sim','mix','The summary box: nine nitrogen, three oxygen and five argon particles moving in one box at 300 kelvins, a short blue arc marking each hit on a wall.')}{mcaps('s12-sim',[0],'s12-cap')}</div>
       <div class="card" id="s12-th" data-label="the thread"><p>Each gas pushes as if alone.</p></div>
@@ -599,9 +600,9 @@ S.append(slide('s16','t-concept wide','Correcting for water vapor','Over water',
   dict(hide='s16-w',show='s16-k3',stage='s16-sim:bar',focus='s16-sim',note='The bar: 99.2 kPa in all, the hydrogen 96.6 kPa and the thin water-vapor band, 2.645 kPa. The vapor is only 2.7% of the gas, but it counts: more than the measurement\'s uncertainty.'),
   dict(hide=['s16-sim','s16-row','s16-side'],show=['s16-cq','s16-check'],note='Hands up for A, B or C. Listen for "103.6 kPa" (adding the vapor).'),
   ansframe('s16','B',ans_note('B','96.8 kPa. P_H₂ = 100.2 − 3.364 = 96.8 kPa.',[('A','103.6 kPa','that adds the water vapor; the total is 100.2 kPa, and the hydrogen\'s share is the total minus the water\'s.'),('C','100.2 kPa','that is the total for the hydrogen and the water vapor together; subtract the vapor pressure.')]))]))
-# ---------- 17 gas in the tube: I do, we do, you do (t-example w58: the tube left, a column right holding one phase at a time)
+# ---------- 17 gas in the tube: I do, we do, you do (t-example w52: the tube left, a column right holding one phase at a time)
 STEPS4 = ["Read the water's vapor pressure at its temperature.",'P_H₂ = P_barometer − P_H₂O','n = PV/RT, with V in liters and T in kelvins.','Use the mole ratio: 1 mol Mg for each 1 mol H₂.']
-S.append(slide('s17','t-example w58','Gas in the tube: I do, we do, you do','Practice','Reading §7.6.3',f'''    <div class="leftcol" id="s17-lc"><div class="stack">
+S.append(slide('s17','t-example w52','Gas in the tube: I do, we do, you do','Practice','Reading §7.6.3',f'''    <div class="leftcol" id="s17-lc"><div class="stack">
       {sim('s17-sim','tube','The reading\'s model of the tube in its trough, the levels matched: 52.3 milliliters with the water at 22 degrees Celsius; then 54.6 milliliters with the water at 30 degrees Celsius; then 51.3 milliliters at 18 degrees Celsius.')}
       <div class="card yfr" id="s17-yf" data-label="you do, 3 min"><p class="tag">Write</p><ol class="frames"><li>{eqline('P_H₂ = '+GAP+' kPa − '+GAP+' kPa = '+GAP+' kPa')}</li><li>{eqline('n = ('+GAP+')('+GAP+') ÷ [(8.314)('+GAP+')] = '+GAP+' mol')}</li><li>{eqline('m = '+GAP+' mol × 24.305 g/mol = '+GAP+' g')}</li></ol><div class="qrow">{bank(["kPa","L","K","mol","g"])}<div class="timer"></div></div></div>
     </div>{mcaps('s17-sim',[0],'s17-cap')}</div>
@@ -638,7 +639,7 @@ S.append(slide('s17','t-example w58','Gas in the tube: I do, we do, you do','Pra
   dict(show='s17-w4',note='0.002057 mol H₂, so 0.0500 g Mg again: the same moles of hydrogen; the warmer gas and the larger vapor share fill more space.'),
   dict(hide='s17-w',show=['s17-yd','s17-yq'],stage='s17-sim:y18',note='You do (the reading\'s model at 18 °C): the gas fills 51.3 mL; the table gives 2.065 kPa. Find P_H₂, n and the mass of magnesium. R and the molar mass are on the card.'),
   dict(hide=['s17-sim','s17-cap-m0'],show=['s17-ys','s17-yf'],timer=180,label='you do, 3 min',note='Three minutes of silent work: show each step with its units. Circulate: the vapor pressure from the table first, then liters and kelvins. Listen for 99.2 kPa used as the hydrogen\'s pressure.'),
-  dict(hide='s17-yf',show=['s17-sim','s17-cap-m0','s17-ya'],stage='s17-sim:y18',label='answer',note='P_H₂ = 99.2 − 2.065 = 97.14 kPa; n = (97.14)(0.0513) ÷ [(8.314)(291.15)] = 0.002059 mol H₂; × 24.305 g/mol = 0.0500 g Mg. With 99.2 kPa: 0.002102 mol, 0.05110 g, about 2.1% high. With 18 in place of 291.15 K: far too much.')]))
+  dict(hide=['s17-yf','s17-ys'],show=['s17-sim','s17-cap-m0','s17-ya'],stage='s17-sim:y18',label='answer',note='P_H₂ = 99.2 − 2.065 = 97.14 kPa; n = (97.14)(0.0513) ÷ [(8.314)(291.15)] = 0.002059 mol H₂; × 24.305 g/mol = 0.0500 g Mg. With 99.2 kPa: 0.002102 mol, 0.05110 g, about 2.1% high. With 18 in place of 291.15 K: far too much.')]))
 # ---------- 18 checkpoint routine
 steps = [('Think · 30 s','alone, no talking'),('Talk · 60 s','tell your partner, then listen'),('Write · 90 s','use the sentence frames'),('Self-check',"Did you use moles, kelvins and the hydrogen's own pressure?"),('Compare','read the sample and fix one line')]
 sr = '\n'.join(f'        <li id="s18-s{k+1}"><b class="lbl">{a}</b><span>{b}</span></li>' for k, (a, b) in enumerate(steps))
@@ -676,10 +677,10 @@ def checkpoint(sid, title, ref, prompt, read, fr_lines, bank_w, crit, sample, no
     return slide(sid,'t-routine',title,'Checkpoint',ref,body,'Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.',fr)
 S.append(checkpoint('s19','Checkpoint 1','Objective 7.6.1',
   "A student says gases in one box get in each other's way. So their pressures cannot simply add. Explain the error with particles.",
-  'Read the question. Do ideal gas particles pull or push on each other?',
+  'Read the question. Do ideal gas particles pull or push each other?',
   [f'Ideal gas particles do not {GAP} or {GAP} each other.',f'So each gas hits the walls as if it were {GAP}.',f'The wall feels every hit, so the pushes {GAP}.'],
   ['attract','repel','alone','add','cancel'],
-  ['no attraction or repulsion between ideal particles?','each gas hits the walls as if alone?',"the pushes add (Dalton's law)?"],
+  ['no attraction or repulsion?','each gas as if alone?','the pushes add?'],
   'Ideal gas particles do not attract or repel each other. So each gas hits the walls as if it were alone. The wall feels every hit, so the pushes add.',
   ['Read the prompt aloud. Ask: on slide 7, what did box 3\'s bar do?','Compare with the sample. The reading\'s §7.6.1: "Ideal gas particles do not attract or repel each other. So each gas hits the walls just as it would alone. The wall feels every hit, from any gas. So the pushes add." Collisions between particles are elastic: they only trade speed (slide 7).',
    'The criteria in full: ideal gas particles neither attract nor repel; so each gas hits the walls as if it were alone; the wall feels every hit, so the pushes add (Dalton\'s law).'],
@@ -689,7 +690,7 @@ S.append(checkpoint('s20','Checkpoint 2','Objective 7.6.2',
   'Read the question. On the peak, what changes: the share or the total?',
   [f'The air is still {GAP}% oxygen, so its mole fraction is the same.',f'The total pressure is lower: {GAP} kPa.',f'So {eqline("P_O₂ = 0.2095 × 73.14 kPa = " + GAP + " kPa")}, less than at sea level.'],
   ['20.95','73.14','15.32','21.23','78.08'],
-  ['the same mole fraction, 0.2095?','a lower total, 73.14 kPa?','a lower P_O₂, 15.32 kPa: less oxygen per breath?'],
+  ['the same mole fraction, 0.2095?','a lower total, 73.14 kPa?','a lower P_O₂, 15.32 kPa?'],
   f'The air is still 20.95% oxygen, so its mole fraction is the same. The total pressure is lower: 73.14 kPa. So {eqline("P_O₂ = 0.2095 × 73.14 kPa = 15.32 kPa")}, less than at sea level.',
   ['Read the prompt aloud. Ask: on slide 14, what stayed the same on the peak?','Compare with the sample. The reading: "The make-up of air hardly changes with height. The total pressure does." 0.2095 × 73.14 kPa = 15.32 kPa, 72% of the 21.23 kPa at sea level: each breath holds less oxygen (slide 14). What is right: each breath holds less oxygen. What is wrong: the air still has the same share of oxygen.',
    'The criteria in full: the same mole fraction, 0.2095 (20.95% by volume); a lower total, 73.14 kPa; so a lower partial pressure, 15.32 kPa, and each breath holds less oxygen.'],
@@ -699,7 +700,7 @@ S.append(checkpoint('s21','Checkpoint 3','Objective 7.6.3',
   'Read the question. What else is in the tube?',
   [f'The gas in the tube is hydrogen plus {GAP}.',f"By Dalton's law, {eqline('P_H₂ = 99.2 kPa − ' + GAP + ' kPa = ' + GAP + ' kPa')}.",f'Using 99.2 kPa gives {GAP}% too much hydrogen.'],
   ['water vapor','2.645','96.6','2.7','air'],
-  ['the gas is a mixture with water vapor?',"subtract water's vapor pressure at 22 °C: 96.6 kPa?",'the barometer overstates the hydrogen by 2.7%?'],
+  ['a mixture with water vapor?','minus 2.645 kPa: 96.6 kPa?','2.7% too much with 99.2 kPa?'],
   f"The gas in the tube is hydrogen plus water vapor. By Dalton's law, {eqline('P_H₂ = 99.2 kPa − 2.645 kPa = 96.6 kPa')}. Using 99.2 kPa gives 2.7% too much hydrogen.",
   ['Read the prompt aloud. Ask: on slide 16, what made up the bar\'s 99.2 kPa?','Compare with the sample. The reading: "Without the correction, the San Antonio class would get 2.7% too much hydrogen." 99.2 − 2.645 = 96.56 kPa, about 96.6 kPa (slide 16); n = 0.002058 mol, not 0.002114 mol (slide 17).',
    'The criteria in full: the gas in the tube is a mixture of hydrogen and water vapor; subtract water\'s vapor pressure at the water\'s temperature, 2.645 kPa at 22 °C, to get 96.6 kPa; using the barometer\'s value gives 2.7% too much hydrogen.'],

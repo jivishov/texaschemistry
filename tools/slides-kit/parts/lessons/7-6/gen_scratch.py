@@ -47,7 +47,7 @@ def band(sid, cls, label, host, ks):
     cap = f'<div class="stack"><p class="caprow" data-zoom="none">{t}</p></div>' if rows else ''
     return f'<div class="ptrow rows {cls}" id="{sid}-{cls}">{cap}{caps(host, ks)}</div>'
 
-TPL = {'hook': 't-hook', 'launch': 't-launch', 'ex': 't-example w58', 'sum': 't-summary tfill'}
+TPL = {'hook': 't-hook', 'launch': 't-launch', 'ex': 't-example w52', 'sum': 't-summary tfill'}
 out = ['<main id="stage">\n<div id="prog"><i></i></div>\n']
 n = 0
 for typ, stages in ORDER:
