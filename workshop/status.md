@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 02 merge (review 02a accepted: deck 3e47e582; next FINAL.md, merge prep, fetch main, merge --no-ff into main, rebuild all decks on the merged tree, final message to the managing session)
+step: 02 merge prep (review 02a accepted, deck 3e47e582; workshop/artifacts removed, kept at 6fdad27; FINAL.md for 2.1; main moved: workshop 7.1 merged at 60d599c, tip b977c9c; next merge main into the branch, rebuild every registered deck, merge --no-ff into main)
 waiting_for: nothing
 
 ## Handoff to a new orchestrator session
