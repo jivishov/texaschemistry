@@ -1,13 +1,11 @@
-turn: done
-step: merged into main (merge commit e8db8ed, 2026-12-24; deck 3e47e582a69e0e44e89ef4b2a9e762f8, blueprint 412318dcc753f86a49b3215304947ec9; main had moved, merged into the branch first at 15b3883)
-waiting_for: nothing; the final message goes to the managing session. Handoff for the 2.2 workshop: tools/slides-kit/docs/handoff-2-1.md. Open items: FINAL.md "Left for later"
-resume: nothing to resume
+turn: orchestrator
+step: 00 (setup done; lesson sheet, plan revision 1, fidelity review and revision 2 next, then brief 01)
+waiting_for: nothing; the start message asks for the plan, its fidelity review and the build with no plan confirmation (ASSIGNMENT call 10)
+resume: read ASSIGNMENT.md, lessons/7-3.md, plan/7-3.md, the newest brief, report and review with suffix -7-3, then this file's step
 
 ## Handoff to a new orchestrator session
 
-Workshop 7.1 merged into `main` first (60d599c); its status, ASSIGNMENT and FINAL are at b977c9c.
-
-**Current, 2026-12-23, session 01QHCxij (managed by session_01QHCxikrnbo4yQrit3GAVzQ), step 00 setup:** workshop unit 2, lesson 2.1 (in-session, lean; base `main` 1b1b50e; branch `workshop/unit2-2-1`, ASSIGNMENT judgment call 1). ASSIGNMENT.md written; the 6.6 workshop's briefs, reports, reviews and plan removed (history at 1b1b50e); the thirteen registered decks rebuild byte-identical with `build.py --out`. The rejected deck `unit2/slides-2-1.html` (md5 f8a4dfa1cbc93f2edcabc2f16b54309e, 215,563 bytes) is never opened; the build step moves it to `unit2/old-slides/`. Next: `lessons/2-1.md`, `plan/2-1.md` revision 1, the fidelity review (revision 2), brief 01. Concurrent workshops for the first lessons of units 1, 3 and 7 run on their own branches (ASSIGNMENT, teacher wishes, note 2).
+**Current, 2026-12-24, session 01QHCxiiv (managed by session_01QHCxikrnbo4yQrit3GAVzQ), step 00 setup:** workshop unit 7, lesson 7.3 (in-session, lean; base `main` 4063183; branch `claude/workshop-unit7-7-3`, ASSIGNMENT judgment call 1). ASSIGNMENT.md written; nothing under `workshop/` deleted (call 7); the fifteen registered decks rebuild byte-identical with `build.py --out`; the `l73` cross-check dry run reads every item. The rejected deck `unit7/slides-7-3.html` (md5 1b57fc375b01b3e5d18cfc03f59b60dc, 958,440 bytes) is never opened; it moves to `unit7/old-slides/` before the build. The 7.2 workshop runs at the same time on `claude/workshop-unit7-7-2` (read once at 9e1add4, call 9).
 
 ### Reference md5s (must stay)
 
