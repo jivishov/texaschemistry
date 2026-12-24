@@ -1,13 +1,13 @@
-turn: orchestrator
-step: 00 (setup, lesson sheet, plan and its fidelity review)
-waiting_for: workshop/plan/2-2.md revision 2, then brief 01
+turn: implementer (in-session agent, extra-high)
+step: 01 (form extension, bench, deck), phase P1 (kit check, form, bench)
+waiting_for: the agent's P1 status; then checkpoint commit and P2 (deck), P3 (verify, report 01)
 resume: read this file, ASSIGNMENT.md, log.md, lessons/2-2.md, plan/2-2.md, the newest brief, report and review; continue at the step named above
 
 ## Handoff to a new orchestrator session
 
 Workshop 2.1 merged into `main` (e8db8ed); its status, ASSIGNMENT and FINAL are at 4063183 (`git show 4063183:workshop/FINAL.md`).
 
-**Current, 2026-12-24, session 01QHCxin (managed by session_01QHCxikrnbo4yQrit3GAVzQ), step 00 setup:** workshop unit 2, lesson 2.2 Inside the atom (in-session, lean; base `main` 4063183; branch `workshop/unit2-2-2`, ASSIGNMENT judgment call 1). The managing session runs this workshop for the teacher: message it at every gate (branch, commit, deck md5, sheet paths, judgment calls, open items); its replies are the teacher's word; never merge or push to main until it says so. Parallel workshops for Units 1, 3 and 7 run on their own branches: keep changes outside `unit2/`, `tools/slides-kit/parts/lessons/2-2/`, `audits/xcheck-unit2.js` and `workshop/` small and additive. The fifteen registered decks rebuild byte-identical with `build.py --out`; 2.1's xcheck 137 of 137 (reference log for ASSIGNMENT call 10). The rejected deck `unit2/slides-2-2.html` (md5 54c52e642e6c5eb401b773478a8e3879, 188,985 bytes) is never opened; the build step moves it to `unit2/old-slides/`.
+**Current, 2026-12-24, session 01QHCxin (managed by session_01QHCxikrnbo4yQrit3GAVzQ), step 00 setup:** workshop unit 2, lesson 2.2 Inside the atom (in-session, lean; base `main` 4063183; branch `workshop/unit2-2-2`, ASSIGNMENT judgment call 1). The managing session runs this workshop for the teacher: message it at every gate (branch, commit, deck md5, sheet paths, judgment calls, open items); its replies are the teacher's word; never merge or push to main until it says so. Parallel workshops for Units 1, 3 and 7 run on their own branches: keep changes outside `unit2/`, `tools/slides-kit/parts/lessons/2-2/`, `audits/xcheck-unit2.js` and `workshop/` small and additive. The fifteen registered decks rebuild byte-identical with `build.py --out`; 2.1's xcheck 137 of 137 (reference log for ASSIGNMENT call 10). The rejected deck `unit2/slides-2-2.html` (md5 54c52e642e6c5eb401b773478a8e3879, 188,985 bytes) is never opened; the build step moves it to `unit2/old-slides/`. Plan revision 2 (fidelity review) at 5240f56; brief 01 `workshop/briefs/01-deck-2-2.md` runs in three phases with a checkpoint commit after each (managing session note 4).
 
 ### Reference md5s (must stay)
 
