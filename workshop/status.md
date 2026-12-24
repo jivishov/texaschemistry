@@ -1,10 +1,12 @@
-turn: orchestrator (merge prep, then the merge)
-step: 02 accepted with 02a (deck md5 dc327a29a4d8611327a7ff659e15eb22; final suite 23 of 23 both themes with the matrix; xcheck 104 of 104)
-waiting_for: nothing; merge prep, merge main into the branch, rebuild, merge --no-ff into main, push, final message
-resume: read ASSIGNMENT.md, lessons/7-3.md, plan/7-3.md, the newest brief, report and review with suffix -7-3, then this file's step
+turn: none (workshop 7.3 closed)
+step: merged into main at f7d81b9 (deck md5 dc327a29a4d8611327a7ff659e15eb22); final message sent to the managing session
+waiting_for: nothing
+resume: the workshop is closed; FINAL.md records it
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-24, gate 1:** review 01a accepted the fix round (deck abe4d15d, suite 16 of 17 with the 9 old l73 xcheck lines). The deck, contact and zoom sheets (`workshop/artifacts/01a/deck/`) and `fixes.jpg` are sent to the managing session. Step 02 waits for its word.
+**Current, 2026-12-24, merged:** deck 7.3 merged into `main` at `f7d81b9` (`--no-ff`, from `b116e5c`), pushed; `build.py --all` on `main`: the eighteen registered decks at their md5s, tree clean. Reference md5s now include 1.1 d14ff7e50b65f6c48fafa9e6b369e2a5, 3.1 fc71d7c28273a4482df585531946a64c and 7.3 dc327a29a4d8611327a7ff659e15eb22.
+
+**Earlier, 2026-12-24, gate 1:** review 01a accepted the fix round (deck abe4d15d, suite 16 of 17 with the 9 old l73 xcheck lines). The deck, contact and zoom sheets (`workshop/artifacts/01a/deck/`) and `fixes.jpg` are sent to the managing session. Step 02 waits for its word.
 
 **Earlier, 2026-12-24, step 01a:** the build agent's report 01 (deck md5 24c56704085a44c962439a0a0900ace1, 23 slides, 166 frames; suite 16 of 17, xcheck failing only on the 9 old l73 lines that step 02's blueprint numbers clear). Review 01 accepts it with fix round 01a (F1 slide 14's thread frame keeps the piston; F2 slide 13's skyline filled; F3 slide 2's label 12 px below the barrel; F4 "J-tube" no-wrap; F5 no caption ending on one word). The same agent runs 01a in `/tmp/claude-0/s/300555831545/scratchpad/impl01`.
 

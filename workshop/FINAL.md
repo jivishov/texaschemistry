@@ -128,4 +128,9 @@ All six were accepted at gate 1:
 
 ## Merge
 
-(Recorded after the merge.)
+- **2026-12-24:** `main` was at `b116e5c` (workshops 1.1 and 3.1), the same commit merged into the branch at `5aa47a6`, so no second merge of `main` was needed.
+- **Checks on the branch before the merge:**
+  - all eighteen registered decks rebuilt byte-identical;
+  - `suite.py 7 3 --only walk,xcheck --theme light`: walk 166 states PASS, xcheck 104 of 104.
+- **The merge:** commit `f7d81b9` (`--no-ff`, the branch into `main` at `b116e5c`), pushed.
+- **Checks on `main` after the merge:** `build.py --all` writes all eighteen registered decks at their md5s and leaves the tree clean. 7.3 is `dc327a29a4d8611327a7ff659e15eb22`; the blueprint is `6013229bd76fc7beddf3df49e3642d74`.
