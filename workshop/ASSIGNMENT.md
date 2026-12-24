@@ -1,27 +1,29 @@
 # Assignment (written by the orchestrator in step 00 from the start message; the teacher may edit it)
 
 unit: 8
-lessons: 8.1                    # the first rebuilt Unit 8 deck; it sets the Unit 8 color code
+lessons: 8.2                    # Electrolytes and nonelectrolytes; the second rebuilt Unit 8 deck
 mode: in-session, lean
-base: main                      # b116e5c at setup
-branch: claude/workshop-unit8-8-1   # the teacher's name for it (note 4)
+base: main                      # ec33533 at setup (deck 8.1 merged at 4b52202)
+branch: claude/workshop-unit8-8-2   # the teacher's name for it
 pull request: none until the teacher asks
-run for: the teacher directly, in the texaschemistry channel ("run here without consuming main 5h limits")
-reference decks: unit3/slides-3-1.html (newest accepted, first reference), unit7/slides-7-1.html, unit6/slides-6-6.html, 6-2, 6-1, unit2/slides-2-1.html; all seventeen registered decks must stay byte-identical (md5s in status.md)
+run for: the teacher's managing session (session_01QHCxikrnbo4yQrit3GAVzQ), which stands in for the teacher at every gate and replies by message
+reference deck: unit8/slides-8-1.html (newest accepted Unit 8 deck, the first reference) with tools/slides-kit/docs/handoff-8-1.md; the 22 registered decks must stay byte-identical (md5s in status.md)
 effort: build extra-high, fix high
-periods per lesson: 8.1 → 2 (blueprint lesson map)
-kit state: parametrized. Verified 2026-12-24: `build.py <U> <L> --out` reproduces all seventeen registered decks byte-identical. No separate kit step.
-rejected deck: none exists. `unit8/slides-8-1.html` is not on `main` (plan call 1), so nothing is moved.
+periods: 2 (blueprint lesson map, row 8.2)
+kit state: parametrized. Verified 2026-12-24 on ec33533: `build.py --all` reproduces every registered deck byte-identical, git clean. No separate kit step.
+rejected deck: none exists. `unit8/slides-8-2.html` is not on `main`, so nothing is moved.
+parallel workshops: 8.3 starts with this one (branch claude/workshop-unit8-8-3); 8.4 to 8.6 follow on another account. Their plan and lesson sheets are read once where they exist.
 
-## The teacher's notes (2026-12-24)
-1. This deck sets the Unit 8 color code; record it in `tools/slides-kit/docs/handoff-8-1.md` for decks 8.2 to 8.6.
-2. No separate reading file; the text is in `unit8/lesson-8-1.html`. The blueprint has no deck line: use the existing xcheck form that fits, with the smallest additive change if none does. Do not edit `audits/xcheck.js` in place.
-3. The rejected old deck is never opened; move it unread to `unit8/old-slides/`.
-4. No change to `parts/shared` or to other lessons' parts. Commit and push checkpoints often, with contact sheets under `workshop/artifacts/`.
-5. At the teacher gate (deck built, before the final step) write the gate message under "GATE MESSAGE" in `workshop/status.md`, push, and stop. No merge or push to main.
+## The teacher's notes (managing session, 2026-12-24)
+1. Reference: deck 8.1 and `docs/handoff-8-1.md` (the Unit 8 color code, what to copy from `parts/lessons/8-1/` and what to replace, the blueprint lines each lesson adds, the registry's `"unit6"` form, the layout lessons). Copy what is reused into `parts/lessons/8-2/`; no change to `parts/shared`, other lessons' parts or the existing audits without asking.
+2. Do not repeat 8.1's hook, examples or checks (a car pulled from the mud, Grand Saline salt, water's polarity, hydration shells, like dissolves like, mass on a balance, ethanol and water) or the other 8.x decks'. Each deck adds its own blueprint lines; adjacent matrix cells meet as merge conflicts: keep every cell.
+3. The reading text is inside `unit8/lesson-8-2.html`; no separate reading file. Two class periods. A rejected `unit8/slides-8-2.html` would be moved unread to `unit8/old-slides/` (none exists).
+4. A 5-hour usage limit can stop a turn at any moment: commit and push checkpoints often, with contact sheets under `workshop/artifacts/`. No send_message or send_later.
+5. Audit gaps: the walk shoots each frame 1,100 ms after the press, so every animation play is 1,000 ms or less; the zoom audit misses bare nowrap text that runs off screen, so such text is checked by eye.
+6. At each teacher gate: the gate message under "GATE MESSAGE" in `workshop/status.md` (branch, commit, deck md5, sheet paths, judgment calls, open items), commit, push, end the turn. Do not wait for a plan confirmation: review the plan and build. No merge or push to main until told; then merge main into the branch first (every workshop's registry entries exactly once, README, blueprint and log lines, lesson sheets), rebuild every registered deck, merge with --no-ff.
 Also: "After the plan is ready critically review it for fidelity, refine where needed and then start implementing the refined plan."
 
 ## Judgment calls at setup
-1. **Other workshops' files stay.** ORCHESTRATOR.md says to clear earlier briefs, reports, reviews and plans. Workshops 7.2 to 7.5 and 2.2 run in parallel and would conflict, so this workshop only adds files with the suffix `-8-1` and rewrites ASSIGNMENT.md and status.md.
-2. **Handoff timing.** Note 1 asks for the color code in `handoff-8-1.md`. The build step writes that section, so 8.2 can read it from the gate on.
-3. Everything else is in `plan/8-1.md` section 6.
+1. **Other workshops' files stay.** As in 8.1, this workshop only adds files with the suffix `-8-2` and rewrites ASSIGNMENT.md and status.md (8.3's branch rewrites them too; at the merge the merged branch's own versions are kept and the other's recorded in the log).
+2. **The implementer may commit checkpoints.** PROTOCOL has the in-session implementer make no git state changes; note 4 asks for frequent checkpoints against the usage limit. The implementer agent commits and pushes checkpoints to `claude/workshop-unit8-8-2` only (`[implementer] 01 checkpoint: …`), nothing else in git.
+3. Everything else is in `plan/8-2.md` section 6.
