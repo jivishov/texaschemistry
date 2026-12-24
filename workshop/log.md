@@ -249,3 +249,5 @@
 2026-12-24 orchestrator 01 review (session 01QHCxim): accepted for the teacher's review; four text items queued (plan revision 3: F1 germanium on slide 22, F2 slide 19 rounding step, F3 and F4 repeated labels). Fourteen decks rebuild byte-identical. turn: teacher.
 2026-12-24 teacher gate (managing session 01QHCxik): deck 3.1 accepted, calls 1 to 4 accepted; remark R1 (germanium on every frame of slide 22, grep). Fix round 01a, then step 02 and the merge without further gates.
 2026-12-24 orchestrator 01a (session 01QHCxim): brief 01a written (F1 with R1, F2 to F4; plan revision 3 wording "predicted elements"). turn: implementer.
+2026-12-24 implementer 01a: slide 22 germanium, slide 19 rounding step, slides 11 and 17 labels; deck b0e5f756; chem 164; registry mention s22:16 added; report 01a.
+2026-12-24 orchestrator 01a review (session 01QHCxim): accepted. turn: orchestrator (merge main, then brief 02).

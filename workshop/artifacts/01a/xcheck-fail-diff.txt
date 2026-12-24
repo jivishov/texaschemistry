@@ -1,0 +1,38 @@
+# xcheck FAIL lines: report 01 (kit-out-31b) against 01a (kit-out-31d, final)
+# diff of the FAIL lines: empty (the same 15 old l31 lines, byte for byte)
+
+## the 15 FAIL lines (01a)
+  FAIL  3.1 "Deck: 23 slides": deck has 26
+  FAIL  3.1 "Checkpoints 17 to 20": the checkpoint routine slide, then three checkpoint slides (titles start with "Checkpoint")  (17 Atomic mass against atomic number, 18 Why the inversions happen, 19 Masses and the table: I do, we do, you do, 20 Checkpoint routine)
+  FAIL  3.1 "predictions revisited 21, CER exit ticket 22": both are the slide "Predictions and exit ticket"  (21 Checkpoint 1, 22 Checkpoint 2)
+  FAIL  3.1 "self-rating 23": the slide "Rate your learning"  (23 Checkpoint 3)
+  FAIL  3.1.1 → slide 5 (Targets and words): exists and carries 3.1.1  (footer "Reading §3.1 Vocabulary", no check)
+  FAIL  3.1.2 → slide 7 (Octaves: properties repeat): exists and carries 3.1.2  (footer "Reading §3.1.1", a check on the slide but its footer does not name 3.1.2)
+  FAIL  3.1.4 → slide 13 (One picture: the evidence chain): exists and carries 3.1.4  (footer "Reading Review", no check)
+  FAIL  3.1.4 → slide 14 (Warm-up): exists and carries 3.1.4  (footer "Reading §3.1.1 to §3.1.3", no check)
+  FAIL  3.1.5 → slide 16 (Metals, nonmetals and metalloids): exists and carries 3.1.5  (footer "Reading §3.1.4", a check on the slide but its footer does not name 3.1.5)
+  FAIL  3.1 C.5(A) → slide 5 (Targets and words): exists and carries one of 3.1.1, 3.1.2, 3.1.3, 3.1.4  (footer "Reading §3.1 Vocabulary")
+  FAIL  3.1 C.5(A) → slide 13 (One picture: the evidence chain): exists and carries one of 3.1.1, 3.1.2, 3.1.3, 3.1.4  (footer "Reading Review")
+  FAIL  3.1 C.5(C) → slide 16 (Metals, nonmetals and metalloids): exists and carries one of 3.1.5  (footer "Reading §3.1.4")
+  FAIL  3.1 rate slide 25: 3.1.1 "Review: 6 and 7" are slides that carry 3.1.1 and are in the matrix row (5, 6)  (same set)
+  FAIL  3.1 rate slide 25: 3.1.4 "Review: 15 and 16" are slides that carry 3.1.4 and are in the matrix row (13 to 15)  (matrix also lists 13, 14)
+  FAIL  3.1 rate slide 25: 3.1.5 "Review: 17 and 18" are slides that carry 3.1.5 and are in the matrix row (16)  (same set)
+
+## every line that differs (sorted, PASS and FAIL marks removed): 01 '<' against 01a '>'
+20c20
+< 3.1 every listed mention was found  (84 mentions)
+---
+> 3.1 every listed mention was found  (85 mentions)
+108c108,109
+< 3.1 s22 mentions slide 9 ("…manium, metals, filled two of his gaps (slide 9")  (target: Predictions put to the test)
+---
+> 3.1 s22 mentions slide 16 ("…ps (slide 9); germanium is a metalloid (slide 16")  (target: Metals, nonmetals and metalloids)
+> 3.1 s22 mentions slide 9 ("…nd eka-silicon, filled two of his gaps (slide 9")  (target: Predictions put to the test)
+133c134
+< xcheck: 117 of 132 pass, 15 FAIL
+---
+> xcheck: 118 of 133 pass, 15 FAIL
+
+## the first run of this round (kit-out-31c, before the s22:16 mention was listed): one new FAIL line
+15a16
+>   FAIL  3.1 s22 mentions slide 16 ("…ps (slide 9); germanium is a metalloid (slide 16")  (no expected target listed)
