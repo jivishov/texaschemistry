@@ -10,7 +10,10 @@ slides 15, 16, 16, 17, 18, 18) and 3 Predict-now questions on slide 4 (A, C, B; 
 lines): 23 of 23 audit runs pass in both themes (17 audits; walk, back, zoom, layout, contact and zoomsheet in each
 theme), xcheck 113 of 113, the zoom matrix 0 fails in 3,108 measured states a theme (12 combinations of 259), layout overlap 0
 with no baseline in both themes, chem 216 checks (the suite runs `chem.js` once, on the light page; `node parts/lessons/7-5/chem.js dark` with the suite's
-environment: 216 as well) (`workshop/artifacts/02-7-5/`). The rejected older deck is `unit7/old-slides/slides-7-5.html` and was never opened, read or hashed. 7.5 is the third
+environment: 216 as well) (`workshop/artifacts/02-7-5/`). After the merge, the tube fix round (slide 17's delivery tube and slide 26's
+icon; "The reaction" below): md5 `e9fea0b8700cb8a59d2344d22d318b84` (348,982 bytes, 2,985 lines), `suite.py 7 5 --theme both --matrix`
+23 of 23, the zoom matrix 0 fails in 3,108 states a theme, layout overlap 0, chem 216, xcheck 113 of 113, the bench 400 PASS
+(`workshop/reports/fix-7-5-tube.md`). The rejected older deck is `unit7/old-slides/slides-7-5.html` and was never opened, read or hashed. 7.5 is the third
 rebuilt particle deck of Unit 7: it starts from `docs/handoff-7-1.md` (the engine, the color code, the bench, the routines) and
 `docs/handoff-7-4.md`, and copies what it uses; 7.6 starts from this file and 7.1's.
 
@@ -112,6 +115,14 @@ across").
 
 **The reaction** (slide 17). we13: Mg + 2HCl → MgCl₂ + H₂, 0.486 g of magnesium (0.019996 mol) and as many moles of hydrogen, the room
 at 24 °C (297.15 K) and 98.9 kPa: V = nRT/P = 0.49952 L, printed "0.500 L", the plunger 499.5 mL on its 0 to 600 mL scale.
+The apparatus: a stoppered flask; the delivery tube's open end in the headspace (34 px under the stopper, 70 px over the acid), up
+through the stopper, bent outside the flask (44 px clear of the glass), down to the syringe's axis and into the barrel at its 0 end;
+the piston starts at 0 on the flask side, the rod out to the right, the scale growing to the right (`rxnLay`'s `tin`, `ttop`, `tdx`,
+`tr`; the flask's zoom unit reaches up over the tube's bend). Slide 26's mission icon `ic-m3` draws the same: acid in the lower part
+of the flask, a stopper, the tube from the headspace up through it, bent, into the syringe's 0 end. Fix round after the merge (the
+teacher's question, `workshop/reports/fix-7-5-tube.md`): before it, the tube started above the stopper, ran down the inside of the
+neck and out sideways through the conical wall, and the icon's tube left through the neck's wall of a flask full of acid; nothing
+else changed (numbers, text, stages, timing, scale).
 
 **`facts.js` and the reading.** `facts.js` recomputes every number independently (its own R from N_A × k, its own `ATM` run from the
 reading's constants, the molar volumes, the tiles, the flight factors and widths, the cube edges, the reaction, the slowdown) with
