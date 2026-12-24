@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 00 (setup, lesson sheet, plan revision 2 after the fidelity review; brief 01 next)
+step: 01 (brief 01 issued; implementer agent on part A, the bench)
 waiting_for: nothing (in-session; the teacher gate comes after review 01)
 
 ## Handoff to a new orchestrator session
