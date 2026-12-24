@@ -1,107 +1,77 @@
-turn: orchestrator (cloud session, step 01 test and fix rounds)
-step: 01 rendered for the first time in this cloud session; fix round 1 committed (50f7d31), round 2 under test
-waiting_for: nothing; the orchestrator is running the light suite, then writes the teacher gate message here
-resume: read workshop/log.md's last lines, then the commits after 50f7d31; the hand-over below is the writer's, kept until the gate message replaces it
+turn: teacher
+step: 01 accepted by the orchestrator after its first render and four fix rounds (cloud session); teacher gate
+waiting_for: the teacher's word on deck 8.1 (accept, or remarks for a fix round); then the final step (blueprint additions, dark theme, zoom matrix) and the merge
+resume: read GATE MESSAGE below, then workshop/reviews/01-deck-8-1.md; on acceptance run the final step as ORCHESTRATOR.md "Last step and the end" says
 
 ## GATE MESSAGE
 
-**Deck 8.1 is written and has never been shown in a browser.** This is a hand-over to the tester, not the teacher gate: the gate message proper follows the tests.
+**Deck 8.1 is rendered, tested in Chromium and ready for the teacher gate.** No merge and no push to main.
 
-- Branch `claude/workshop-unit8-8-1`. The deck stands at commit f9d3be2; the commit after it adds only this message, the handoff and the sheets.
-- Deck `unit8/slides-8-1.html`, md5 `c10dc0bbeb9c7df10960948f3ba513a4`, 285,182 bytes.
-- 26 slides, 181 frames, 11 checks, 9 animations with 45 stages. Period 1 is 46.5 min, period 2 46.25 min.
+- Branch `claude/workshop-unit8-8-1`. The deck stands at commit 2605375; the gate commit after it adds only workshop files and sheets.
+- Deck `unit8/slides-8-1.html`, md5 `fd840a534be29cc593a68eed11d6f685`, 285,584 bytes.
+- 26 slides, 181 frames, 11 checks, 9 animations with 45 stages. Period 1 46.5 min, period 2 46.25 min.
+- Main 0861055 (decks 7.2, 7.3, 7.4) is merged into the branch (e50877d). `build.py --all`: the 20 main decks at main's md5s (table below).
 
-### What is written
-
-- `tools/slides-kit/parts/lessons/8-1/`: `gen_slides.py`, `slides.html`, `sims.html`, `css.css`, `budget.json`, `gen_scratch.py`, `scratch.html`, `scratch-check.js`, `facts.js`, `chem.js`, `zoomchecks.js` (7.1's files, one for one).
-- The `registry.json` entry (65 slide mentions listed and read one by one), the README lines, `docs/handoff-8-1.md` with the Unit 8 color code and a note on every stage.
-- Nothing changed in `parts/shared`, in another lesson's parts, in any audit, or in `unit8/blueprint.html`. No old 8.1 deck exists on main, so nothing was moved.
-- Nothing in this lesson is a moving gas, so `pbox` was not needed and not copied.
-
-### What was checked without a browser
-
-Real, the same on any computer:
+### Tests (Chromium, light theme, matrix off)
 
 | check | result |
 |---|---|
-| `build.py --all` | 18 decks; the 17 others at their recorded md5s, git shows no change |
-| `facts.js`: 20 printed values, 19 lines recomputed | PASS |
-| `node --check` on every script | PASS |
-
-Run on a stand-in page (jsdom with a Node canvas: it runs the deck's own scripts, fonts and drawing, but has no CSS layout and invents every size). The stand-in gave 7.1 the same verdicts its real run had on readability, timing, back and click. A PASS here covers text, state and drawing, never layout:
-
-| check | result |
-|---|---|
-| readability (14 words a sentence, 35 a frame, grade 8) | PASS |
+| bench `scratch-check.js` | PASS, 241 checks |
+| bench suite (walk, layout, contact) | PASS: 45 stages, 0 overlaps, 45 of 45 canvases instrumented, 5 sphere scenes |
+| walk | PASS: 181 states, max empty 32% (gate 33%), no overflow |
+| back, fonts, keys (48), readability, print (18 pages), render3d, extras, supgap (33) | PASS |
+| chem | PASS, 252 checks, 69 host-frames |
 | timing | PASS, 46.5 and 46.25 min |
-| back | PASS, 181 forward, 181 back |
-| click | PASS, 55 assertions, all 33 options and their feedback |
-| `chem.js`, light and dark | PASS, 251 checks each |
-| `scratch-check.js` | PASS, 241 checks: 45 stages, and no overlap at six moments of each change |
-| the frame lists of `zoomchecks.js` | all 15 agree with the deck; no zoom was measured |
-| `xcheck` on a scratch blueprint with the three planned additions | 107 of 107 |
-| `xcheck` on the repo's blueprint | FAILS until the additions go in after the gate, as planned |
-| walk | no console error, every cue present, every press advances; its overflow and emptiness verdicts mean nothing here |
+| zoom | PASS: 625 zoomed states, min fill 65%, 16 Back tests; all 17 explicit checks pass (2 generic, 15 of `zoomchecks.js`) |
+| click | PASS: 11 graded checks, 3 Predict-now questions, 55 assertions |
+| layout | PASS: 0 overlaps, 0 clipped text, 28 option lists (23 stacked, 5 in a row, no 2 + 1), 15 of 15 animations instrumented |
+| contact, zoomsheet | PASS |
+| xcheck, repo blueprint | FAILS as planned: l81 has no Slides column until the final step |
+| xcheck, scratch blueprint with the three planned additions | 107 of 107 |
 
-Text widths were measured with DM Sans: every caption row is one line, every check question two lines at most (slide 17's is three).
+Not run yet: the dark theme and the zoom matrix (final step).
 
-### What was never rendered
+### Sheets
 
-- All layout: no slide has been seen whole, in either theme, at any window size.
-- All animations in a real browser. The sheets are Node canvas drawings of each stage in its planned room, not screenshots of slides.
-- Both themes, as pages. The zoom, the overview, print, full screen, the narrow-screen page.
-- Not run: fonts, keys, print, render3d, extras, supgap, zoom, layout, contact and zoomsheet, and the size half of walk.
+`workshop/artifacts/01/`: `contact-light-1.jpg`, `contact-light-2.jpg` (all 181 frames), `zoomsheet-light-1.jpg`, `zoomsheet-light-2.jpg`, `bench-contact-light.jpg` (all 45 stages). Logs in `artifacts/01/logs/final/`. The writer's Node-canvas stage sheets are removed: they showed the old shell views. Every frame was also read at full size where a tile raised a question.
 
-### Sheets (Node canvas drawings, all 45 stages)
+### What the first render changed
 
-`workshop/artifacts/01/stages-light-1.png`, `stages-light-2.png`, `stages-dark-1.png`, `stages-dark-2.png`. Logs in `workshop/artifacts/01/logs/`, the stand-in in `workshop/artifacts/01/stand-in/`.
-
-### Per-animation notes
-
-What each of the 45 stages should look like is in `tools/slides-kit/docs/handoff-8-1.md`, "The animations, stage by stage". Compare the sheets and the browser with it. In one line each:
-
-- `haul` (slide 2): one person pulls and the car stays; eight pull and it rolls out, once.
-- `mine` (3): the cut ground with three depths; the glass; the grains shrink away.
-- `bench` (6, 17, 18, 19): beaker and spoon; the balance 100.0, 110.0, 10.0 g; the cylinders 50.0, 50.0, 96.5 mL; two worked pictures with "?".
-- `mol` (8, 9): water gains its numbers, arrows, then badges; water beside carbon dioxide, then the result.
-- `hbond` (10): two molecules; ice with four bonds; one neighbor turns away, three left.
-- `crystal` (11, 12, 13): waters come to a corner, turn, and leave with the ion; Na⁺ first, then Cl⁻.
-- `shell` (12): each ion with six waters, 3D, fixed view.
-- `sugar` (15): three whole molecules leave; one large molecule with eight O–H groups and four waters.
-- `tubes` (16): oil on water; iodine in water and in hexane; oil in hexane.
-
-### Changed from the plan
-
-- Simpler animations: every stage is a still picture with one eased change. The liquid (slide 10) no longer jostles; its count changes once, 4 to 3.
-- Slide 13 uses a flat picture of both ions (`crystal sum`) in place of two 3D shells in one panel.
-- Ions show their charge in the label and a colored ring; the extra + and − badges are gone. Fewer waters round the crystal, so nothing crosses.
-- Slide 11: the ion leaves first, then the rule card, so the motion follows its own still picture.
-- Five cue words and a few lines were cut or reworded: some gave the answer away, some were too long.
+1. Slide 8: the molecule and its facts spread across the panel (36 to 38% empty before).
+2. Slide 9: the net arrow sits just right of water, labeled "net pull" (it floated between the molecules).
+3. Slide 12 shells: new fixed views, so no two waters stack (the Na⁺ view hid an O behind an O); ions at 0.6 of their radii, ratio 181 : 102 kept; every disc at least 84% visible.
+4. Slide 12: the limits prompt is a caption row under the shells, not a cover that hid them.
+5. Slide 7: rows 8 px tighter (the prediction card left its column by 21 px).
+6. Four short captions given their full sense so each zooms to 60%: "A spoonful of salt and a beaker of water.", "About six water molecules around Cl⁻.", "Cooking oil shaken into water.", "Mixed, they fill only about 96.5 mL."
+7. A non-breaking space in the hydrogen bonding word card; two code comments without an ellipsis.
 
 ### Judgment calls for the teacher
 
-1. The hook (a car in the mud, many small pulls) is the deck's own; the page has no analogy.
-2. The reading has no "I do" steps for masses; slide 19's three steps are the deck's.
-3. Slides 15 and 18 use the bank's questions with shorter options.
-4. Safety: hexane and iodine are drawings only, with "teacher only, in a fume hood" on the slide.
+1. Ions drawn at 0.6 of their radii in the shells (the chips give the true 102 and 181 pm; the canvas says the ions share one size scale and water's atoms do not). At full size the ions crowded the waters; at 0.42 they looked lost.
+2. "net pull": two words added on slide 9's picture, not in the plan.
+3. The four lengthened captions (item 6) replace the plan's shorter wording.
+4. The limits prompt keeps the model on screen; the limits card still follows as a lone card.
+5. 7.4's conventions kept as written: one block at a time on wide slides, lone cover cards, checks alone, the stem steps back for the answer line, touching bank chips.
+6. From the writer, unchanged: the hook (a car in the mud) is the deck's own; slide 19's three I-do steps are the deck's; slides 15 and 18 use the bank's questions with shorter options; hexane and iodine are drawings only, "teacher only, in a fume hood".
 
 ### Open items
 
-- The page gives about 3.3 hydrogen bonds in its text and 3.4 in a constant of its script (`WATER.hbonds`). Left alone; the deck says 3.3.
-- Main has moved to d217166 (deck 7.3) since this branch started at b116e5c. `registry.json`, `README.md` and the workshop files will conflict at their ends when the two meet.
-- `zoomchecks.js` asks for a fill of 0.6 or more on every sub-unit; no fill was ever measured, so expect to adjust some units.
+- Final step: the three blueprint additions in l81 and the matrix (dry run 107 of 107), the dark theme, the zoom matrix, FINAL.md.
+- The page says about 3.3 hydrogen bonds in its text and 3.4 in its script (`WATER.hbonds`). The deck says 3.3. Left alone.
+- Seen and left, minor: the crystal sketch is dense at its corners with faint dashes (slides 11, 12); the mine drawing's salt body is wide rather than tall (slide 3); on the Cl⁻ shell one H covers half of its O's letter.
+- This deck sets the Unit 8 color code for 8.2 to 8.6: `tools/slides-kit/docs/handoff-8-1.md`, "The Unit 8 color code".
 
-### The cloud tester's first steps
+### Verdict on the unseen draft
 
-1. Check out `claude/workshop-unit8-8-1`; run `python3 tools/slides-kit/build.py 8 1` and confirm the md5 above.
-2. Run the bench first: `python3 tools/slides-kit/build.py 8 1 --scratch --out <folder>/scratch81.html`, then `DECK=<folder>/scratch81.html OUT=<folder> node tools/slides-kit/parts/lessons/8-1/scratch-check.js`.
-3. Run `python3 tools/slides-kit/suite.py 8 1 --out <folder> --only walk,layout,contact` and look at every frame of the contact sheets in both themes. Expect layout faults here first; the likeliest are listed at the end of the handoff.
-4. Fix, then the whole suite with `--matrix`, then a review against the lesson sheet, then the real gate message. No merge and no push to main.
+Very usable. About 95% kept: all 26 slides, the frame orders, every text, check, letter, note, timer and minute, eight of nine animations as drawn, `facts.js`, `chem.js` and `zoomchecks.js`. The fixes touched 25 of 1,555 source lines. Reworked: the shell views and scale, slide 8's layout, slide 9's net arrow, slide 12's prompt, slide 7's rows, four captions. The draft's one blind spot was layout it could not measure: emptiness, one overflow, one stacked view, short captions at zoom.
 
 ### Reference md5s (must stay)
 
 | deck | md5 |
 |---|---|
+| 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
+| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
+| 3.1 | fc71d7c28273a4482df585531946a64c |
 | 4.1 | ebd342f1ee0e11c47157141cf3b2a59b |
 | 4.2 | c3fa219a806963f9a66c3baf643153f4 |
 | 5.1 | f5bdd830591d8d23583af5409ad4dc98 |
@@ -115,7 +85,7 @@ What each of the 45 stages should look like is in `tools/slides-kit/docs/handoff
 | 6.4 | 6304c51deec914c3d57f4e020f518264 |
 | 6.5 | c447f0ac53818b335719ec7ec65df645 |
 | 6.6 | 0b10674de0ee21a70fd5026821398223 |
-| 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
 | 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 |
-| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
-| 3.1 | fc71d7c28273a4482df585531946a64c |
+| 7.2 | 150d619dead870595509d0059b792b80 |
+| 7.3 | dc327a29a4d8611327a7ff659e15eb22 |
+| 7.4 | 9acd0f50167c1a662c060628022ab23a |
