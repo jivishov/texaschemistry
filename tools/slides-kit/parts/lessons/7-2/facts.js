@@ -1,6 +1,6 @@
 // Lesson 7.2 facts (brief 01, A1, A3 and V2), shared by scratch-check.js (the bench) and chem.js (the deck): the reading's data, read
-// from unit7/reading-7-2.html itself (the SP nitrogen entry, the steam color of its canSim, the U.S. Standard Atmosphere function ATM
-// evaluated from its own source, PLACES, the vapor pressure of water at 20 °C from VP); every value the lesson sheet prints,
+// from unit7/reading-7-2.html itself (the SP nitrogen entry, the steam color of its canSim, PLACES (the four Texas places),
+// the item bank, LESSON.ag and GLOSS (read by chem.js), the vapor pressure of water at 20 °C from VP); every value the lesson sheet prints,
 // recomputed here independently of sims-72 (decimal rounding on printed digits, half away from zero); the per-stage meta() facts of
 // plan section 4 (STAGES); the panel margin; WCAG contrast.
 // Copied in part from parts/lessons/7-1/facts.js (plain, roundDp, sigRound, sigOf, agrees, contrast, the panel margin, the slowdown
@@ -13,9 +13,16 @@ const grab=(re,src,what)=>{const m=re.exec(src);if(!m)throw new Error('reading: 
 const N2=grab(/N2:\{f:'N2',name:'nitrogen',d:([.\d]+),color:'(#[0-9a-f]{6})'/,READ,'SP.N2');
 const DN2=+N2[1],N2_COLOR=N2[2];
 const STEAM_COLOR=grab(/col=st===0\?'(#[0-9a-f]{6})':'(#[0-9a-f]{6})'/,READ,'canSim colors')[2];
-/* the Standard Atmosphere: the reading's own function, evaluated here from its source text */
-const ATM_SRC=grab(/const ATM=(\(\(\)=>\{[\s\S]*?\}\)\(\));/,READ,'ATM')[1];
-const ATMF=new Function('return '+ATM_SRC)();
+/* the U.S. Standard Atmosphere, 1976, written here from the standard's own definitions (not the reading's code): geopotential height
+   h = r0 z / (r0 + z); base layers from 0 km at 288.15 K and 101,325 Pa with the lapse rates −6.5, 0, +1.0 and +2.8 K/km; in a layer with
+   lapse L, P = Pb (Tb / T)^(g0 M / (R* L)); in an isothermal layer, P = Pb exp(−g0 M (h − hb) / (R* Tb)). Its constants are the
+   standard's (g0 9.80665 m/s², M 0.0289644 kg/mol, R* 8.31432 J/(mol K), r0 6,356,766 m), not CODATA's. chem.js runs the reading's
+   own U2.U7.atm in its page against it. */
+const ATMF=(()=>{const g0=9.80665,M=0.0289644,Rs=8.31432,r0=6356766,LAY=[[0,-.0065],[11000,0],[20000,.001],[32000,.0028],[47000,0]],B=[];
+  let Tb=288.15,Pb=101325;LAY.forEach(([hb,l],i)=>{B.push({hb,Tb,Pb,l});if(i+1<LAY.length){const h1=LAY[i+1][0],T1=Tb+l*(h1-hb);
+    Pb=l?Pb*Math.pow(Tb/T1,g0*M/(Rs*l)):Pb*Math.exp(-g0*M*(h1-hb)/(Rs*Tb));Tb=T1}});
+  return z=>{const h=r0*z/(r0+z);let b=B[0];for(const x of B)if(h>=x.hb)b=x;const T=b.Tb+b.l*(h-b.hb);
+    return {T,h,P:b.l?b.Pb*Math.pow(b.Tb/T,g0*M/(Rs*b.l)):b.Pb*Math.exp(-g0*M*(h-b.hb)/(Rs*b.Tb))}}})();
 const PLACES={};for(const m of READ.matchAll(/(\w+):\{name:'([^']+)',ft:(\d+),m:(\d+),src:/g))PLACES[m[1]]={name:m[2],ft:+m[3],m:+m[4]};
 const VP20=+grab(/\[20,([\d.]+)\]/,READ,'VP at 20 °C')[1];
 if(DN2!==.364||N2_COLOR!=='#3050f8'||STEAM_COLOR!=='#8a9bb0'||VP20!==2.33932||Object.keys(PLACES).join()!=='galveston,houston,mcdonald,guadalupe')
@@ -23,7 +30,9 @@ if(DN2!==.364||N2_COLOR!=='#3050f8'||STEAM_COLOR!=='#8a9bb0'||VP20!==2.33932||Ob
 if(Math.abs(ATMF(30000).P-1197)>1)throw new Error('reading: ATM at 30 km '+ATMF(30000).P);
 
 /* ---------- the lesson sheet's givens (workshop/lessons/7-2.md, "Data the deck may use") ---------- */
-const U={Pa:1,kPa:1000,atm:101325,torr:101325/760,'mm Hg':101325/760,bar:100000,psi:6894.757};
+/* the units by their definitions (NIST SP 811): 1 atm = 101,325 Pa and 760 torr; 1 mm Hg = 1 torr (the sheet's rule); 1 bar = 10⁵ Pa;
+   1 psi = 1 lbf/in² = 0.45359237 kg × 9.80665 m/s² ÷ (0.0254 m)² */
+const U={Pa:1,kPa:1000,atm:101325,torr:101325/760,'mm Hg':101325/760,bar:100000,psi:0.45359237*9.80665/(0.0254*0.0254)};
 const conv=(v,a,b)=>v*U[a]/U[b];
 const G={card:10.0,phone:[15.0,7.00],card20:20,air:745,galv:759,hA:82,hC:60,tire:35,air1470:14.70,ball:8.0,torr620:620,steamC:100,coldC:20,TK:273.15,
   hits:3e23,letter:[1644,'June 11'],T:{n10:200,hot:400,sum:300},R:8.314462618,MN2:28.014};

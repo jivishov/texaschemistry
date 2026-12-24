@@ -452,7 +452,7 @@ D.sim('pin',function(host){
     const c=g.ctx;
     /* the needle (tapering to the point over its last 22 px), then the board over its buried part */
     c.beginPath();c.moveTo(CX-6,nTop);c.lineTo(CX+6,nTop);c.lineTo(CX+6,tip-22);c.lineTo(CX,tip);c.lineTo(CX-6,tip-22);c.closePath();c.fillStyle=metal;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
-    g.rrect(R.x0,YB,R.W,BOARD[1],8,g.c('card2'),ink,4);st.add(BOARD[1]);st.add(Math.max(0,YB-nTop));
+    g.rrect(R.x0+2,YB,R.W-4,BOARD[1],8,g.c('card2'),ink,4);st.add(BOARD[1]);st.add(Math.max(0,YB-nTop));
     g.rrect(CX-NECK[0]/2,neckT,NECK[0],NECK[1]+4,8,metal,ink,3);st.add(NECK[0]);
     g.rrect(CX-HEAD[0]/2,headT,HEAD[0],HEAD[1],14,metal,ink,4);st.add(HEAD[0]);
     /* the thumb: a rounded pad resting on the head (undented) */
@@ -469,7 +469,7 @@ D.sim('pin',function(host){
     last={stage:s,p:pRound(p),fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],travel:Math.round(dy*10)/10,sunk:Math.round(dy*10)/10,arrows,
       labels:said_.slice(),texts:said_.slice(),minShape:st.min,headPx:HEAD[0],needlePx:NEED,thumbDent:0};SAID=null}
   function parts(s,R){const g=g0(),L=plan(g,s,R),{CX,YB}=L,thT=YB+SINK*(s==='still'?0:1)-NEED-NECK[1]-HEAD[1]-THUMB[1],P={};
-    P.pin=rb(R.x0,(s==='still'?thT:thT-8-AR),R.W,YB+BOARD[1]-(s==='still'?thT:thT-8-AR));
+    P.pin=rb(R.x0+2,(s==='still'?thT:thT-8-AR),R.W-4,YB+BOARD[1]-(s==='still'?thT:thT-8-AR));
     if(s!=='still'){P.pin.x1=Math.max(P.pin.x1,CX+44+tw(g,s==='area'?'same push':'push',36))}
     if(s==='area'){const headT=thT+THUMB[1];P.head=rb(CX-HEAD[0]/2-24-tw(g,'large area: low pressure',36),headT-6,tw(g,'large area: low pressure',36)+24+HEAD[0]+6,HEAD[1]+12);
       P.point=rb(CX-60-tw(g,'tiny area: high pressure',36),YB-66,tw(g,'tiny area: high pressure',36)+60+34,100);
@@ -691,6 +691,9 @@ const BAROS=['fill','flip','push','galv','hou','mcd','guad'],BARO_PL={galv:'galv
 const BARO_PLACES=s=>!!BARO_PL[s];
 const BARO_CAP={hg:['A drawing: mercury is toxic, so it is never used in class.'],pl:['Pressures from the U.S. Standard Atmosphere, 1976: average conditions, not a weather reading.']};
 const PXMM=.38,TUBE_PX=1000*PXMM,TUBE_W=70,SUNK=35,DISH=[420,90],HG=55,TUBE_DX=130;
+/* the dish's width: 700 px on slide 9 (fill, flip, push: the drawing spans the wide room, the walk's one-third gate), 420 px beside
+   the plot on the places stages */
+const dishW=s=>BARO_PLACES(s)?DISH[0]:700,airXs=(dx,w)=>[dx+49,dx+Math.round(w*.55),dx+Math.round(w*.8)];
 /* the column (mm above the dish's surface) when the tube is full: the inside of the closed end, 4 px under the glass's top */
 const FULL_MM=(TUBE_PX-SUNK-4)/PXMM;
 D.sim('baro',function(host){
@@ -702,10 +705,10 @@ D.sim('baro',function(host){
   /* the barometer's layout: dx the dish's left edge, ys the mercury's surface, tc the tube's centre in the dish, xf the tube's centre
      on fill (right of the dish) */
   function planB(g,R,s){const sl=Math.max(...SCALE_L.map(t=>tw(g,t,36)))+30+22,yb=R.y1,ys=yb-HG;
-    const fillW=TUBE_W+60+16+tw(g,'full of mercury',36),pushW=200+tw(g,'the air pushes here',36);
-    const right=BARO_PLACES(s)?DISH[0]:Math.max(DISH[0]+fillW,pushW),W=sl+right;
+    const DW=dishW(s),fillW=TUBE_W+60+16+tw(g,'full of mercury',36),pushW=Math.round(DW*.675)+tw(g,'the air pushes here',36)/2;
+    const right=BARO_PLACES(s)?DW:Math.max(DW+fillW,pushW),W=sl+right;
     const dx=BARO_PLACES(s)?R.x0+sl+10:R.x0+Math.max(0,(R.W-W)/2)+sl;
-    return {dx,ys,yb,tc:dx+TUBE_DX,xf:dx+DISH[0]+60+TUBE_W/2,sx:dx-22,W,right:dx+right}}
+    return {dx,ys,yb,DW,tc:dx+TUBE_DX,xf:dx+DW+60+TUBE_W/2,sx:dx-22,W,right:dx+right}}
   /* the plot's layout, right of the barometer */
   function planP(g,R,B){const px0=B.dx+DISH[0]+150,ya=R.y1-90,kp=Math.min(3.3,(ya-R.y0-48)/110),W=Math.min(600,R.x1-80-px0);return {px0,ya,kp,kx:W/9000,W}}
   const ptXY=(P,k)=>{const q=PL[k];return [P.px0+q.ft*P.kx,P.ya-q.kPa*P.kp]};
@@ -722,9 +725,9 @@ D.sim('baro',function(host){
   function drawBaro(g,p,I,R){const s=I.stage,B=planB(g,R,s),ink=g.c('ink'),an=g.c('an'),c=g.ctx,lb=[];
     const {dx,ys,yb,tc,xf,sx}=B;
     /* the dish: mercury, then the glass (open at the top) */
-    g.rrect(dx+3,ys,DISH[0]-6,yb-3-ys,8,g.c('metal'),null);st.add(DISH[1]);
-    c.beginPath();c.moveTo(dx,yb-DISH[1]);c.lineTo(dx,yb-10);c.quadraticCurveTo(dx,yb,dx+10,yb);c.lineTo(dx+DISH[0]-10,yb);c.quadraticCurveTo(dx+DISH[0],yb,dx+DISH[0],yb-10);
-    c.lineTo(dx+DISH[0],yb-DISH[1]);c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+    const DW=B.DW;g.rrect(dx+3,ys,DW-6,yb-3-ys,8,g.c('metal'),null);st.add(DISH[1]);
+    c.beginPath();c.moveTo(dx,yb-DISH[1]);c.lineTo(dx,yb-10);c.quadraticCurveTo(dx,yb,dx+10,yb);c.lineTo(dx+DW-10,yb);c.quadraticCurveTo(dx+DW,yb,dx+DW,yb-10);
+    c.lineTo(dx+DW,yb-DISH[1]);c.lineWidth=3;c.strokeStyle=ink;c.stroke();
     /* the play: r the turn (0 to 1 over the first 60%), then the stopper (60 to 70%) and the sink (65 to 100%) */
     const fl=clamp(p.fl,0,1),r=clamp(fl/.6,0,1),e=ez(r),ang=-Math.PI*e,stopA=1-clamp((fl-.6)/.1,0,1);
     const c0=[xf,yb-TUBE_PX/2],c1=[tc,ys+SUNK-TUBE_PX/2],cx=lerp(c0[0],c1[0],e),cy=lerp(c0[1],c1[1],e);
@@ -745,8 +748,9 @@ D.sim('baro',function(host){
       /* the column's height, at the column's final top, once the column has nearly settled there */
       const a7=s==='flip'?clamp((sink-.7)/.3,0,1):1;fade(g,a7,()=>lb.push(lab(g,mmL(COL_1ATM),tx,ys-COL_1ATM*PXMM+16,{align:'left',color:an})))}
     let arrows=0,held=false;
-    if(s==='push'&&p.ar>.01)fade(g,p.ar,()=>{[dx+49,dx+250,dx+340].forEach(x=>{push(g,x,ys-100,x,ys-2,st);arrows++});
-      lb.push(lab(g,'the air pushes here',dx+200,ys-128,{align:'left',color:ink}));
+    if(s==='push'&&p.ar>.01)fade(g,p.ar,()=>{const AX=airXs(dx,DW);AX.forEach(x=>{push(g,x,ys-100,x,ys-2,st);arrows++});
+      /* the label centred over the two arrows right of the tube */
+      lb.push(lab(g,'the air pushes here',(AX[1]+AX[2])/2,ys-128,{color:ink}));
       /* the column held up: a thin arrow inside the mercury */
       push(g,tc,ys+20,tc,ys-200,st,{lw:4});held=true;lb.push(lab(g,'held up',tx,ys-200,{align:'left',color:ink}))});
     if(BARO_PLACES(s))lb.push(lab(g,mmL(p.col),tx,colTop+16,{align:'left',color:an}));
@@ -787,13 +791,15 @@ D.sim('baro',function(host){
       dishArrows:s==='push'?3:0,cur:last.stage===s?last:null}}})});
 
 /* ---------- mano: the mercury manometer (slide 11) ----------
-   A round flask of gas (a circle 260 px across, 4 px --ink) left, joined by a 60 px pipe to the closed left arm of a U-tube of mercury
+   A round flask of gas (a circle 260 px across, 4 px --ink) left, joined by a pipe (60 px across, about 290 px long) to the closed left arm of a U-tube of mercury
    (glass 3 px --ink, arms 70 px wide and 360 px tall with the bend, --metal mercury); the right arm open, a push arrow down into it with "air: 745
    mm Hg" (the number --an); "gas" under the pipe. The levels at 1.6 px per mm. start: level, the arm names only. A (1.0 s): the open
    side rises until it stands 82 mm higher; the dimension line "h = 82 mm"; "the gas pushes harder". B (1.0 s): level again; "levels
    equal". C (1.0 s): the gas side 60 mm higher; "h = 60 mm"; "the air pushes harder"; the chip "gas: 685 mm Hg" (--an, the answer
    picture after slide 11's check). No gas pressure value before C; 827 never drawn. */
 const MANOS=['start','A','B','C'],MPX=1.6,ARM=[70,360],GAP=70,FLASK=260,RO=(GAP+2*70)/2,RI=GAP/2;
+/* the flask's left edge to the left arm: 290 px, so the drawing spans the wide room (the walk's one-third gate) */
+const PIPE=290;
 const MANO_CAP=['A drawing of a mercury manometer. Mercury is never used in class.'];
 D.sim('mano',function(host){
   const st=stats();let last={};
@@ -805,8 +811,8 @@ D.sim('mano',function(host){
   const said3=(s,f)=>['the gas pushes harder','levels equal','the air pushes harder'][f];
   function plan(g,R){const labW=Math.max(tw(g,'the gas pushes harder',36),tw(g,'the air pushes harder',36),tw(g,'h = 82 mm',36),chipW(g,'gas: 685 mm Hg',40)),
       airW=tw(g,'air: ',36)+tw(g,AIRV,36);
-    const W=FLASK+130+ARM[0]+GAP+ARM[0]+Math.max(36+24+labW,60+airW),fx=R.x0+Math.max(0,(R.W-W)/2),armTop=R.y0+120,armBot=armTop+ARM[1]-RO;
-    const lx=fx+FLASK+130,rx=lx+ARM[0]+GAP,mid=armTop+160;
+    const W=FLASK+PIPE+ARM[0]+GAP+ARM[0]+Math.max(36+24+labW,60+airW),fx=R.x0+Math.max(0,(R.W-W)/2),armTop=R.y0+120,armBot=armTop+ARM[1]-RO;
+    const lx=fx+FLASK+PIPE,rx=lx+ARM[0]+GAP,mid=armTop+160;
     return {fx,fcx:fx+FLASK/2,fcy:armTop+30,lx,rx,armTop,armBot,mid,labX:rx+ARM[0]+36,W,fits:W<=R.W+.5&&armBot+RO+2<=R.y1+.5&&armTop+30-FLASK/2>=R.y0-.5}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),an=g.c('an'),metal=g.c('metal'),c=g.ctx,lb=[];
     const d=p.d,yL=L.mid+d*MPX/2,yR=L.mid-d*MPX/2,bend=L.armBot;
@@ -850,7 +856,7 @@ D.sim('mano',function(host){
       drawnGas:s==='C'?manoGas('C'):null,caption:MANO_CAP[0],cur:last.stage===s?last:null}}})});
 
 /* ---------- gauge: gauge and absolute pressure (slides 12 and 16) ----------
-   A dial gauge (a circle 300 px across, --card2 face, 4 px --ink rim; ticks 0 to 60 psi every 10 over 270 degrees with their labels,
+   A dial gauge (a circle 300 px across on the ball stages, 330 px on the tire stages, --card2 face, 4 px --ink rim; ticks 0 to 60 psi every 10 over 270 degrees with their labels,
    36 px, inside the face; "psi" and "gauge" on the face; a 4 px --an needle), the reading in a chip under the drawing (--an). Right of
    it a stacked bar "absolute pressure (psi)" 0 to 60 (6 px per psi; axis labels left of it): the air segment (a pale --an tint, --an
    outline, "air 14.7" beside it) under the gauge segment (solid --an, "gauge 35" beside it), the total above ("49.7 psi absolute",
@@ -862,6 +868,10 @@ D.sim('mano',function(host){
 const GAUGES=['full','bar','flat','ball','ball/abs','peak'],G_BALL=s=>s==='ball'||s==='ball/abs'||s==='peak';
 const GAUGE_CAP={tire:['A drawing of a tire gauge. The air outside is at 1 atm: 14.7 psi.'],ball:['Air pressures from the U.S. Standard Atmosphere, 1976. The ball\u2019s air does not change.']};
 const DIAL=150,BALL_R=200,KPSI=6;
+/* on the tire stages (slide 12's wide room) the dial is 330 px across and the bar stands at the room's right edge; the tire is an
+   elliptical arc (the 360 px circle stretched 1.9 across and 1.25 down: a tire seen at a slant) from the room's left edge up behind
+   the dial, so the drawing spans the room (the walk's one-third gate). The ball stages (slide 16's column) keep the 300 px dial. */
+const DT=165,TKX=1.9,TKY=1.25,TA0=215,TA1=285;
 D.sim('gauge',function(host){
   const st=stats();let last={};
   (function(){const s=firstStage(host);if(s)captions(host,G_BALL(s)?GAUGE_CAP.ball:GAUGE_CAP.tire)})();
@@ -869,31 +879,41 @@ D.sim('gauge',function(host){
   const params=Object.fromEntries(GAUGES.map(s=>{const v=VAL[s];return [s,{v:v.gauge.v,air:v.air.v,gg:v.gauge.v,b:s==='full'||s==='ball'?0:1,tire:G_BALL(s)?0:1}]}));
   const dpOf=s=>G_BALL(s)?1:0,th=v=>(135+clamp(v,0,60)/60*270)*Math.PI/180;
   const PLACE={ball:PL.galveston.name,'ball/abs':PL.galveston.name,peak:PL.guadalupe.name};
+  /* the tire's ellipse about the dial's centre (cx, cy): centre, outer and inner radii across and down */
+  const tireE=(cx,cy)=>({ox:cx-100*TKX,oy:cy+420*TKY,ro:[405*TKX,405*TKY],ri:[315*TKX,315*TKY]});
+  const ePt=(E,r,d)=>{const a=d*Math.PI/180;return [E.ox+r[0]*Math.cos(a),E.oy+r[1]*Math.sin(a)]};
   function plan(g,R,s){const segW=Math.max(tw(g,'gauge 12.1',36),tw(g,'air 14.7',36),tw(g,'gauge 35',36)),axW=tw(g,'60',36);
-    const ball=G_BALL(s),left=ball?BALL_R:440,barGap=16+axW+14,right=(ball?BALL_R:DIAL)+barGap+Math.max(80+18+segW,tw(g,'absolute pressure (psi)',36)-axW-14,20+tw(g,'49.7 psi absolute',36));
+    const ball=G_BALL(s),barR=Math.max(80+18+segW,tw(g,'absolute pressure (psi)',36)-axW-14,20+tw(g,'49.7 psi absolute',36))+4;
+    if(!ball){/* the bar block at the room's right edge, the dial 50 px left of its axis labels, the tire from the room's left edge */
+      const barX=R.x1-barR,cx=barX-14-axW-50-DT,cy=R.y0+10+DT,E=tireE(cx,cy),chipY=cy+DT+16+30,yb=R.y1-24;
+      const tl=ePt(E,E.ro,TA0)[0],tb=ePt(E,E.ri,TA0)[1];
+      return {lx:cx,ly:cy,cx,cy,barX,chipY,yb,W:R.x1-tl,segW,E,tl,tb,Dr:DT,
+        fits:tl>=R.x0+2&&tb<=R.y1-2&&chipY+30+(s==='flat'?70:0)<=R.y1+.5&&yb-60*KPSI-40-18>=R.y0-.5&&cy-DT>=R.y0-.5}}
+    const left=ball?BALL_R:440,barGap=16+axW+14,right=(ball?BALL_R:DIAL)+barGap+barR-4;
     /* (lx, ly) the drawing's centre (the ball's, or the dial's on the tire); on the ball the dial sits 40 px up and right of the ball's
        centre, its face labels inside the ball's outline */
     const W=left+right,lx=R.x0+Math.max(0,(R.W-W)/2)+left,top=ball?R.y0+76:R.y0+10,ly=top+(ball?BALL_R:DIAL),cx=ball?lx+40:lx,cy=ball?ly-40:ly;
     const barX=lx+(ball?BALL_R:DIAL)+barGap,chipY=ly+(ball?BALL_R:DIAL)+16+30,yb=ball?ly+BALL_R:R.y1-24;
-    return {lx,ly,cx,cy,barX,chipY,yb,W,segW,fits:W<=R.W+.5&&chipY+30+(s==='flat'?70:0)<=R.y1+.5&&yb-60*KPSI-40-18>=R.y0-.5}}
+    return {lx,ly,cx,cy,barX,chipY,yb,W,segW,Dr:DIAL,fits:W<=R.W+.5&&chipY+30+(s==='flat'?70:0)<=R.y1+.5&&yb-60*KPSI-40-18>=R.y0-.5}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R,s),ink=g.c('ink'),an=g.c('an'),c=g.ctx,lb=[];
     const {cx,cy}=L,neutral=D.mix(g.c('line'),g.c('card'),.45);
     /* behind the dial: the tire (a band arcing up from the lower left) or the basketball */
-    if(p.tire>.01)fade(g,p.tire,()=>{const ox=cx-100,oy=cy+420,a0=215*Math.PI/180,a1=300*Math.PI/180;
-      c.beginPath();c.arc(ox,oy,360,a0,a1);c.lineWidth=90;c.strokeStyle=neutral;c.lineCap='butt';c.stroke();
-      [315,405].forEach(r=>{c.beginPath();c.arc(ox,oy,r,a0,a1);c.lineWidth=4;c.strokeStyle=ink;c.stroke()});st.add(90);
+    if(p.tire>.01&&L.E)fade(g,p.tire,()=>{const E=L.E,a0=TA0*Math.PI/180,a1=TA1*Math.PI/180;
+      /* the band: the region between the two ellipses from a0 to a1, closed by straight ends; its two curved edges --ink */
+      c.beginPath();c.ellipse(E.ox,E.oy,E.ro[0],E.ro[1],0,a0,a1);c.ellipse(E.ox,E.oy,E.ri[0],E.ri[1],0,a1,a0,true);c.closePath();c.fillStyle=neutral;c.fill();
+      [E.ri,E.ro].forEach(r=>{c.beginPath();c.ellipse(E.ox,E.oy,r[0],r[1],0,a0,a1);c.lineWidth=4;c.strokeStyle=ink;c.stroke()});st.add(90);
       /* the tread: short strokes across the band's outer edge */
-      for(let d=219;d<=297;d+=7){const a=d*Math.PI/180;g.line(ox+Math.cos(a)*378,oy+Math.sin(a)*378,ox+Math.cos(a)*405,oy+Math.sin(a)*405,ink,3)}});
+      for(let d=TA0+4;d<=TA1-6;d+=5){const [x0,y0]=ePt(E,[378*TKX,378*TKY],d),[x1,y1]=ePt(E,E.ro,d);g.line(x0,y0,x1,y1,ink,3)}});
     if(G_BALL(s)){const bx=L.lx,by=L.ly;g.circle(bx,by,BALL_R,neutral,ink,4);st.add(2*BALL_R);
       c.save();c.beginPath();c.arc(bx,by,BALL_R-2,0,2*Math.PI);c.clip();c.lineWidth=4;c.strokeStyle=ink;
       c.beginPath();c.moveTo(bx-BALL_R,by);c.lineTo(bx+BALL_R,by);c.moveTo(bx,by-BALL_R);c.lineTo(bx,by+BALL_R);c.stroke();
       [-1,1].forEach(k=>{c.beginPath();c.arc(bx+k*BALL_R*1.25,by,BALL_R*.95,0,2*Math.PI);c.stroke()});c.restore()}
     /* the dial */
-    g.circle(cx,cy,DIAL,g.c('card2'),ink,4);st.add(2*DIAL);
-    for(let v=0;v<=60;v+=5){const a=th(v),r0=v%10?DIAL-14:DIAL-20;g.line(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0,cx+Math.cos(a)*(DIAL-6),cy+Math.sin(a)*(DIAL-6),ink,v%10?2:3)}
-    for(let v=0;v<=60;v+=10){const a=th(v);lb.push(lab(g,String(v),cx+Math.cos(a)*104,cy+Math.sin(a)*104,{color:ink}))}
-    lb.push(lab(g,'psi',cx,cy+60,{color:ink}));lb.push(lab(g,'gauge',cx,cy+104));
-    const na=th(p.v);g.line(cx,cy,cx+Math.cos(na)*80,cy+Math.sin(na)*80,an,4);c.beginPath();c.arc(cx,cy,10,0,2*Math.PI);c.fillStyle=an;c.fill();
+    const Dr=L.Dr,kd=Dr/DIAL;g.circle(cx,cy,Dr,g.c('card2'),ink,4);st.add(2*Dr);
+    for(let v=0;v<=60;v+=5){const a=th(v),r0=v%10?Dr-14:Dr-20;g.line(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0,cx+Math.cos(a)*(Dr-6),cy+Math.sin(a)*(Dr-6),ink,v%10?2:3)}
+    for(let v=0;v<=60;v+=10){const a=th(v);lb.push(lab(g,String(v),cx+Math.cos(a)*104*kd,cy+Math.sin(a)*104*kd,{color:ink}))}
+    lb.push(lab(g,'psi',cx,cy+60*kd,{color:ink}));lb.push(lab(g,'gauge',cx,cy+104*kd));
+    const na=th(p.v);g.line(cx,cy,cx+Math.cos(na)*80*kd,cy+Math.sin(na)*80*kd,an,4);c.beginPath();c.arc(cx,cy,10,0,2*Math.PI);c.fillStyle=an;c.fill();
     const V=VAL[s],dp=dpOf(s),rd=psiT(V.gauge.v,dp);lb.push(chip(g,rd,L.lx,L.chipY,an));
     if(s==='flat')lb.push(lab(g,'flat tire',L.lx,L.chipY+30+16+18,{color:ink}));
     if(PLACE[s])lb.push(chip(g,PLACE[s],R.x0+2+chipW(g,PLACE[s],40)/2,R.y0+2+30,ink,{bg:g.c('card')}));
@@ -910,10 +930,10 @@ D.sim('gauge',function(host){
       lb.push(lab(g,fix(V.abs.v,1)+NB+'psi absolute',bx+20,(p.gg*KPSI>1?yg:ya)-34,{align:'left',color:an}));
       bar={air:Math.round(p.air*1000)/1000,gauge:Math.round(p.gg*1000)/1000,total:Math.round((p.air+p.gg)*1000)/1000}})}
     last={stage:s,p:pRound(p),fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],needle:Math.round(p.v*1000)/1000,reading:rd,bar,tire:p.tire>.5,ball:G_BALL(s),place:PLACE[s]||null,
-      dialPx:2*DIAL,texts:said_.slice(),minShape:st.min,labelBoxes:lb.map(b=>[Math.round(b.x0),Math.round(b.y0),Math.round(b.x1),Math.round(b.y1)])};SAID=null}
+      dialPx:2*L.Dr,texts:said_.slice(),minShape:st.min,labelBoxes:lb.map(b=>[Math.round(b.x0),Math.round(b.y0),Math.round(b.x1),Math.round(b.y1)])};SAID=null}
   function parts(s,R){const g=g0(),L=plan(g,R,s),ball=G_BALL(s),P={};
-    const x0=ball?Math.min(L.lx-BALL_R,R.x0):L.cx-440-45,y0=ball?R.y0:L.cy-DIAL-6;
-    P.dial=rb(x0,y0,L.lx+(ball?BALL_R:DIAL)+6-x0,L.chipY+30+(s==='flat'?70:0)+4-y0);
+    const x0=ball?Math.min(L.lx-BALL_R,R.x0):L.tl-6,y0=ball?R.y0:L.cy-L.Dr-6;
+    P.dial=rb(x0,y0,L.lx+(ball?BALL_R:L.Dr)+6-x0,Math.max(L.chipY+30+(s==='flat'?70:0),ball?0:L.tb)+4-y0);
     if(s!=='full'&&s!=='ball'){const x=L.barX-14-tw(g,'60',36);P.bar=rb(x,L.yb-60*KPSI-40-18,L.barX+80+18+L.segW+4-x,L.yb+4-(L.yb-60*KPSI-58));
       P.bar.x1=Math.max(P.bar.x1,x+tw(g,'absolute pressure (psi)',36)+4,L.barX+20+tw(g,'49.7 psi absolute',36)+4)}
     return {L,P}}

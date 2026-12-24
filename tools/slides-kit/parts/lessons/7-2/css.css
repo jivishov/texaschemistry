@@ -101,6 +101,9 @@
 /* the units table: two columns, the pressures --an (plan section 4) */
 .tbl.ut{border-spacing:0 6px}.tbl.ut caption{font-size:36px;color:var(--muted);text-align:left;padding:0 0 4px 8px}
 .tbl.ut th{font-size:36px;padding:4px 24px}.tbl.ut td{font-size:44px;line-height:1.15;padding:8px 24px}.tbl.ut td:first-child{width:54%}
+/* a zoomed row is laid out alone (the runtime's re-flow clone): the name cell and the pressure each keep 5 em, so the short rows
+   (torr, bar) still fill 60% at the largest zoom; on the slide both columns are wider than that already */
+.tbl.ut td:first-child{min-width:5em}.tbl.ut .pv{display:inline-block;min-width:5em}
 .pv{color:var(--an);font-weight:700}
 /* slide 14 (t-summary tfill): the box with its caption in the 880 px column left (css-71's slide 13 grid, ids adapted); the review
    table, then the line and the write step, in the column right */
@@ -131,6 +134,8 @@
 .tbl.ydstack .yf{margin-top:4px}
 .zflow .tbl.ydstack td{max-width:1400px;line-height:1.2}
 #s16 .tbl.ydstack{border-spacing:0 6px}#s16 .tbl.ydstack td{padding:4px 16px;line-height:1.15;font-size:36px}#s16 .tbl.ydstack .ya{margin-top:6px}#s16 .yf .gap{width:2.4em}
+/* the you do takes the whole width (the gauge steps back): rows at 40 px, each a band of the slide */
+#s16.yd .tbl.ydstack{border-spacing:0 14px}#s16.yd .tbl.ydstack td{padding:18px 24px;font-size:40px}
 .ydw{display:flex;flex-direction:column;gap:10px;min-height:0}.ydw.blk:not(.on){display:none}
 #s16 .qrow{gap:16px;align-items:center}#s16 .qrow .card{padding:8px 20px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}#s16 .qrow .card p{font-size:40px;margin:0}
 #s16 .qrow .bank{margin:0;gap:8px}#s16 .qrow .bank span{font-size:34px;padding:0 12px}

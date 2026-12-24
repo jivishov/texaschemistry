@@ -13,7 +13,7 @@ def js(v): return json.dumps(v, ensure_ascii=False)
 # minutes per frame (RULES 9: about 0.25 per reveal, a check and a rule card about a minute each, timers at least their minutes); each
 # slide sums to the plan's minutes (B11); budget.json holds the sums (period 1 46.25, period 2 26.75)
 TIMES = {
- 's01':[0.5], 's02':[0.25,0.5,0.5,0.75], 's03':[0.25,0.25,0.75,0.25,0.5,1.5], 's04':[0.5,0.75,0.75], 's05':[0.5,0.75,0.75,0.5],
+ 's01':[0.5], 's02':[0.25,0.5,0.5,0.75], 's03':[0.25,0.25,0.25,0.5,0.25,0.5,1.5], 's04':[0.5,0.75,0.75], 's05':[0.5,0.75,0.75,0.5],
  's06':[1.0,0.25,0.25,0.25,0.75,0.25,0.25,1.0,0.5], 's07':[0.5,0.25,1.0,0.25,0.25,1.0,0.5,0.25,0.25,0.25,0.25,0.25],
  's08':[0.5,0.25,1.0,0.5,0.25,1.0,0.25,0.75], 's09':[0.25,0.25,1.0,0.5,0.25,1.0,0.5], 's10':[0.25,0.5,0.25,1.0,0.5,1.0,0.5],
  's11':[0.25,0.25,0.25,1.0,0.25,0.25,1.0,0.25,0.25], 's12':[0.25,1.0,0.25,0.75,1.0,0.5,0.25], 's13':[0.25,0.25,0.25,0.25,0.25,1.0,0.25,1.0,0.25],
@@ -221,7 +221,9 @@ S.append(slide('s02','t-hook','A pushpin','Hook','Reading §7.2.1 (an everyday p
 # ---------- 3 launch: the collapsing can (a drawing of the teacher demonstration)
 LL = [('A teacher puts a little water in an empty soda can.', None), ('The can is heated until steam pours out.', 'heat'),
       ('With tongs, the teacher turns it upside down into cold water.', 'flip'), ('You know it crumples. Would it crumple if heated with no water inside?', 'predict'),
-      ('With a loud crack, the can caves in.<br>The tongs only held it. Nothing else touched it but the water and the air.', 'crack')]
+      ('With a loud crack, the can caves in. The tongs only held it. Nothing else touched it but the water and the air.', 'into the water')]
+# each line at most two lines at 56 px: the band's stack keeps the height of its tallest line, and the scene needs the room above it
+# (the bench's launch band is two lines), so the flip and its prediction take two presses
 S.append(slide('s03','t-launch','The collapsing can','Launch','Reading §7.2 opener',f'''    {sim('s03-sim','can','A drawing of a teacher demonstration: an empty soda can with a little water stands on a hot plate beside a dish of cold water; the can heats until steam pours out; tongs turn it upside down into the cold water; it caves in.')}
     <div class="card band fband" id="s03-band"><div class="stack">
 ''' + '\n'.join(f'      <p class="line" id="s03-l{k}"{(" data-label=" + js(l)) if l else ""}>{t}</p>' for k, (t, l) in enumerate(LL)) + f'''
@@ -235,8 +237,9 @@ S.append(slide('s03','t-launch','The collapsing can','Launch','Reading §7.2 ope
  'The starter and its bank are the deck\'s own; the reading\'s four starters belong to the exit ticket (slide 21). Do not resolve the question here. Listen for "the cold gas pulls the walls in" and "the vacuum sucks it in" (' + mis(1) + ') The answer comes on slide 8.',
  [dict(show='s03-l0',stage='s03-sim:start',focus='s03-sim',note='A teacher puts a little water in an empty soda can, on a hot plate, beside a dish of cold water. The caption says it: a drawing of a teacher demonstration. Goggles and tongs, a spoonful of water, the can open while it heats.'),
   dict(hide='s03-l0',show='s03-l1',stage='s03-sim:heat',note='The can is heated until steam pours out of its opening. The can stays open: a sealed can is never heated.'),
-  dict(hide='s03-l1',show=['s03-l2','s03-l3'],stage='s03-sim:flip',note='With tongs, the teacher turns it upside down into the cold water. Prediction: you know it crumples. Would it crumple if heated with no water inside? Hands up for yes, then no. Count; do not judge.'),
-  dict(hide=['s03-l2','s03-l3'],show='s03-l4',stage='s03-sim:crush',note='With a loud crack, the can caves in, in an instant. The tongs only held it; nothing else touched it but the water and the air. Ask: so what pushed the walls in?'),
+  dict(hide='s03-l1',show='s03-l2',stage='s03-sim:flip',note='With tongs, the teacher turns it upside down into the cold water.'),
+  dict(hide='s03-l2',show='s03-l3',note='Prediction: you know it crumples. Would it crumple if heated with no water inside? Hands up for yes, then no. Count; do not judge.'),
+  dict(hide='s03-l3',show='s03-l4',stage='s03-sim:crush',note='With a loud crack, the can caves in, in an instant. The tongs only held it; nothing else touched it but the water and the air. Ask: so what pushed the walls in?'),
   dict(hide=['s03-sim','s03-band'],show='s03-dq',note='Read the driving question. Students copy it at the top of the notebook page.'),
   dict(show='s03-st',timer=60,note='Sixty seconds with the starter and the word bank. Collect two answers; do not correct. Listen for "the cold gas pulls the walls in" and "the vacuum sucks it in" (misconception 1). Slide 8 answers the question; the exit ticket (slide 21) argues it.')]))
 # ---------- 4 predict now (the reading's anticipation guide ag2, ag4, ag3 as A, B or C; plan call 13)
@@ -272,10 +275,15 @@ W = [('ic-pres','pressure','presión','the force on a surface divided by its are
      ('ic-abs','absolute pressure','presión absoluta','the whole pressure of a gas, measured from zero, a perfect vacuum')]
 WIC = {'ic-pres':'three arrows pushing down on a block','ic-atm':'air particles above the ground and an arrow pushing down','ic-baro':'a closed glass tube of mercury standing in a dish of mercury',
        'ic-mano':'a flask joined to a U-tube with mercury in its bend','ic-gauge':'a round dial with a needle','ic-abs':'a bar from zero: a pale part for the air and a solid part above it'}
-# each card: the icon, the term, the Spanish cognate on its own line (.es, GLOSS's words), the meaning
-wcs = [f'        <div class="wcard" id="s05-w{k+1}">{use(i,"Icon: "+WIC[i],vb="0 0 160 120")}<p class="t">{t}</p><p class="es">{es}</p><p class="m">{m}</p></div>' for k,(i,t,es,m) in enumerate(W)]
-ICAN = [('7.2.1','explain pressure as the push of particles hitting a surface.'),('7.2.2','read a barometer and a manometer, and convert pressure units.'),
-        ('7.2.3','tell gauge from absolute pressure, and explain the drop with altitude.')]
+# each card: the icon, the term, the Spanish cognate on its own line (.es, GLOSS's words), the meaning, ended with a full stop (the
+# meanings are read as the slide's sentences: with the three target lines alone the slide reads at grade 8.2, over the gate of 8)
+wcs = [f'        <div class="wcard" id="s05-w{k+1}">{use(i,"Icon: "+WIC[i],vb="0 0 160 120")}<p class="t">{t}</p><p class="es">{es}</p><p class="m">{m}.</p></div>' for k,(i,t,es,m) in enumerate(W)]
+# the plan's three "I can" lines: on slide 5 as 7.1 shows them (the card's tag "I can", each line the plan's words); on slide 22 each a
+# whole sentence ("I can explain ..."), shown one per press: the three lines alone read at grade 8.2, and the three sentences together
+# are 37 words (the budget is 35)
+ICANF = [('7.2.1','explain pressure as the push of particles hitting a surface.'),('7.2.2','read a barometer and a manometer, and convert pressure units.'),
+         ('7.2.3','tell gauge from absolute pressure, and explain the drop with altitude.')]
+ICAN = [(a, 'I can ' + b) for a, b in ICANF]
 # slide 5's pressure swatch draws the canvas hit mark (7.1's): an --ink wall line and a 6 px --an arc with round caps beside it; the
 # push swatch an --ink arrow; the gas swatches the two outlined discs of this deck (nitrogen, and steam with its inner ring)
 SW = '<svg class="sw" viewBox="0 0 {w} 46" aria-hidden="true">{b}</svg>'
@@ -285,7 +293,7 @@ LEG = (f'<span>{SW.format(w=40, b="<path d=\"M12 4v38\" class=\"k-ink\" stroke-w
        f'<span>{SW.format(w=56, b="<path d=\"M4 23h32\" class=\"k-ink\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M34 11l18 12-18 12Z\" class=\"f-ink\"/>")}push (force, N)</span>')
 S.append(slide('s05','t-words','Targets and words','Targets','Reading §7.2 Vocabulary',f'''    <div class="stack">
       <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
-''' + '\n'.join(f'        <li><b>{a}</b><span>{b}</span></li>' for a, b in ICAN) + f'''</ul></div>
+''' + '\n'.join(f'        <li><b>{a}</b><span>{b}</span></li>' for a, b in ICANF) + f'''</ul></div>
       <div class="words" id="s05-wa" data-label="words 1 to 3">
 {chr(10).join(wcs[:3])}
       </div>
@@ -332,7 +340,7 @@ S.append(slide('s06','t-concept wide','Pressure is force on an area','Pressure',
 # ---------- 7 pressure from collisions (wide; the box over b22; the rule card covers it; the check alone; n20; the cards cover it)
 S.append(slide('s07','t-concept wide','Pressure from collisions','Pressure','Reading §7.2.1',f'''    {sim('s07-sim','wall','A model box, 12 nanometers long, of ten nitrogen molecules at 200 kelvins; they move, and a short blue arc marks each hit on a wall, with a chip counting the wall hits each second; then warmed to 400 kelvins they move faster and hit more often; then twenty molecules; then the box empty, a vacuum, with no hits.')}
 {band('s07-row','b22',caps('s07',[('A model: 10 nitrogen molecules at 200 K.','the model'),('What do the molecules do to the walls?','predict'),
-  ('Each mark is one hit on a wall. Each hit gives a tiny push.','wall hits'),('Warm the gas to 400 K. What happens to the hits?','predict'),
+  ('Each mark is one hit on a wall. Each hit gives a tiny push.','the box moves'),('Warm the gas to 400 K. What happens to the hits?','predict'),
   ('Faster molecules hit more often, and each hit is harder.','400 K'),('Now 20 molecules at 400 K.','20 molecules'),('More molecules, more hits each second.','more hits'),
   ('A space with almost no particles is a vacuum. Nothing in it can hit a wall.','a vacuum')]),'s07-sim')}
 {cover('s07-cv',rulecard('s07-rule',['Gas pressure comes from particles hitting the walls.','In air, about 3 × 10²³ particles hit each cm² every second.','Their tiny pushes add up to one steady pressure.']),'rule')}
@@ -362,7 +370,7 @@ S.append(slide('s07','t-concept wide','Pressure from collisions','Pressure','Rea
 S.append(slide('s08','t-concept wide','The collapsing can','Pressure','Reading §7.2.1',f'''    {sim('s08-sim','can','A cutaway sketch of the can with pressure bars beside it, inside and outside: room air inside and out, equal push arrows on the walls, both bars at 101.3 kilopascals; then on the hot plate steam fills the can and pushes most of the air out.')}
 {band('s08-row','b11',caps('s08',[('Room air inside and out: about 10 N on each cm², both ways.','both ways','c40'),('Heating fills the can with steam. It pushes most of the air out.','steam','c40'),
   ('The steam condenses to a few drops. Almost no gas pushes out.','condensed','c40'),('If the gas only cooled, the inside would still push back: 79.6 kPa.','only cooled','c40')]),'s08-sim')}
-{cover('s08-cq',check('s08','Upside down in cold water, why is the can crushed at once?',['The gas cools; its pressure falls a fifth.','The steam condenses; almost no gas pushes out.','A vacuum forms and pulls the walls in.'],True,'B. Inside falls to about 2.3 kPa. The air outside pushes about 9.9 N on each cm².','B',
+{cover('s08-cq',check('s08','In cold water, why is the can crushed at once?',['The gas cools; its pressure falls a fifth.','The steam condenses; almost no gas pushes out.','A vacuum forms and pulls the walls in.'],True,'B. Inside falls to about 2.3 kPa.','B',
   ['Cooling alone leaves 79.6 kPa inside. The outside push is then only about 2.2 N per cm².','Right. Inside falls to about 2.3 kPa. The air outside pushes about 9.9 N on each cm².','A vacuum cannot pull. The walls are pushed in by the air outside.']),'check','pcover pchk')}
 {cover('s08-cv',rulecard('s08-rule',['The can is pushed in from outside. It is not pulled from inside.']),'rule')}
 {cover('s08-cv2',card('s08-c1','The numbers','Condensing: about 9.9 N on each cm² from outside.</p><p>Cooling alone: only about 2.2 N.</p><p>A can heated with no water in it is not crushed.','the numbers'),'card')}''',
@@ -375,8 +383,8 @@ S.append(slide('s08','t-concept wide','The collapsing can','Pressure','Reading �
  'Safety: ' + DEMO + ' ' + mis(1),
  [dict(show=['s08-sim','s08-row','s08-p0'],stage='s08-sim:bal',focus='s08-sim',note='A cutaway sketch of the can, particles drawn far larger and far fewer. Room air inside and out: about 10 N on each cm², both ways. Both bars read 101.3 kPa. The pushes cancel, so the can keeps its shape.'),
   dict(hide='s08-p0',show='s08-p1',stage='s08-sim:steam',note='On the hot plate the water boils. Steam fills the can and pushes most of the air out of the opening. The pressure inside is still about 1 atm. The can stays open while it heats; a sealed can is never heated.'),
-  dict(hide=['s08-sim','s08-row'],show=['s08-cq','s08-check'],note='The check is the prediction: upside down in cold water, why is the can crushed at once? Hands up for A, B or C. Use slide 7: hits push; no particles, no push. Listen for "the cold pulls it in" (misconception 1).'),
-  dict(show='s08-ans',hide='s08-q',cls={'s08-b':'right','s08-check':'done'},note='The question steps back for the answer line. ' + ans_note('B','the steam condenses, so almost no gas is left to push outward. The inside falls to about 2.3 kPa, and the air outside pushes about 9.9 N on each cm².',[('A','the gas cools','cooling alone gives about 79.6 kPa inside: an outside push of only about 2.2 N on each cm².'),('C','a vacuum pulls','a vacuum cannot pull; the walls are pushed in by the air outside.')])),
+  dict(hide=['s08-sim','s08-row'],show=['s08-cq','s08-check'],note='The check is the prediction: the can goes upside down into cold water; why is it crushed at once? (The stem on screen is cut to "In cold water" for the 35-word budget; say "upside down".) Hands up for A, B or C. Use slide 7: hits push; no particles, no push. Listen for "the cold pulls it in" (misconception 1).'),
+  dict(show='s08-ans',hide='s08-q',cls={'s08-b':'right','s08-check':'done'},note='The question steps back for the answer line; its second sentence is said here and shown on the closing card (the 35-word budget). ' + ans_note('B','the steam condenses, so almost no gas is left to push outward. The inside falls to about 2.3 kPa, and the air outside pushes about 9.9 N on each cm².',[('A','the gas cools','cooling alone gives about 79.6 kPa inside: an outside push of only about 2.2 N on each cm².'),('C','a vacuum pulls','a vacuum cannot pull; the walls are pushed in by the air outside.')])),
   dict(hide='s08-cq',show=['s08-sim','s08-row','s08-p2'],stage='s08-sim:cond',note='The answer\'s picture. Upside down, the cold water seals the opening. The steam condenses to a few drops in a fraction of a second; almost no gas pushes out. The inside bar falls to 2.34 kPa, and the walls cave in.'),
   dict(hide=['s08-sim','s08-row'],show=['s08-cv','s08-rule'],note='Students copy the rule card: the can is pushed in from outside. It is not pulled from inside. The thread: what pushes, and what stopped pushing back?'),
   dict(hide='s08-cv',show=['s08-sim','s08-row','s08-p3'],stage='s08-sim:cool',note='The what-if: if the gas only cooled, the inside would still push back at 79.6 kPa (101.325 kPa × 293.15 K ÷ 373.15 K, Gay-Lussac\'s law of Lesson 7.4). The can is not crushed.'),
@@ -463,7 +471,7 @@ S.append(slide('s11','t-concept wide','The manometer','Manometer','Reading §7.2
 S.append(slide('s12','t-concept wide','Gauge and absolute pressure','Gauge','Reading §7.2.3',f'''    {sim('s12-sim','gauge','A drawing of a tire gauge on a full tire reading 35 pounds per square inch; then beside it a stacked bar of absolute pressure: the air, 14.7, and the gauge, 35, 49.7 in all; then the tire goes flat, the needle swings to zero and the bar shows only the air, 14.7.')}
 {band('s12-row','b21',caps('s12',[('A tire gauge on a full tire reads 35 psi, pounds per square inch.','the gauge'),('Is 35 psi all the pressure in the tire?','predict'),
   ('The air outside adds 14.7 psi: 49.7 psi in all.','the bar'),('A flat tire still holds air at about 1 atm.','a flat tire')]),'s12-sim')}
-{cover('s12-cv',rulecard('s12-rule',['A gauge reads only the pressure above the air\'s.',eqline('absolute pressure = gauge pressure + atmospheric pressure'),'The gas laws always use absolute pressure.']),'rule')}
+{cover('s12-cv',rulecard('s12-rule',['A gauge reads only the pressure above the air\'s.',eqline('absolute pressure = gauge pressure + atmospheric pressure.'),'The gas laws always use absolute pressure.']),'rule')}
 {cover('s12-cv2',watch('s12-wt',['35 psi + 14.70 psi = 49.70 psi','49.70 psi × 6.895 kPa / 1 psi = 343 kPa'],'Absolute is always the larger, by the air pressure.'),'watch')}
 {cover('s12-cq',check('s12','A flat tire\'s gauge reads 0 psi. What is the absolute pressure of its air?',['About 1 atm, the same as the air outside','Zero: the tire is empty','About 35 psi, the usual tire pressure'],True,'A. Zero on the gauge means the air inside matches the air outside: about 1 atm.','A',
   ['Right. Zero on the gauge means the air inside matches the air outside: about 1 atm.','An empty tire would need a vacuum inside. A flat tire is full of air.','35 psi is a typical reading for a full tire. A flat tire reads zero.']),'check','pcover pchk')}''',
@@ -524,7 +532,7 @@ S.append(slide('s14','t-summary tfill','One picture: what pushes, and what pushe
  'The box is a model: 15 nitrogen molecules at 300 K, slowed, drawn 2.5 times their real size (its caption). Period 1 ends here: collect two answers. Period 2 opens with the warm-up.',
  [dict(show='s14-tbl',stage='s14-sim:sum/still',focus='s14-sim',note='The box at rest, and the review table\'s five rows. Read each row: pressure, the can, units, the manometer, the gauge. Ask for each: what pushes, and what pushes back?'),
   dict(hide='s14-tbl',show='s14-th',stage='s14-sim:sum',note='The box moves: every gas pressure is particles pushing on a surface. The table steps back for the line (one block at a time in the column).'),
-  dict(show='s14-w',timer=90,note='Ninety seconds of writing with the frame and the word bank. Collect two answers. Listen for "the particles pull" (misconception 1). End of period 1.')]))
+  dict(hide='s14-th',show='s14-w',timer=90,note='The line steps back while students write (the column holds one card at a time). Ninety seconds of writing with the frame and the word bank. Collect two answers. Listen for "the particles pull" (misconception 1). End of period 1.')]))
 # ---------- 15 warm-up (period 2 starts; the questions first, then the timer with the frames and the bank, then one answer per press)
 WU = [('Why does a pushpin\'s point go into a board?','The same push lands on a tiny area, so the pressure is high.'),
       ('What holds up the mercury in a barometer?','The air pushing on the mercury in the open dish.'),
@@ -599,7 +607,7 @@ S.append(slide('s16','t-example w58','Gauge, absolute and altitude: I do, we do,
 # ---------- 17 checkpoint routine
 steps = [('Think · 30 s','alone, no talking'),('Talk · 60 s','tell your partner, then listen'),('Write · 90 s','use the sentence frames'),('Self-check','tick each criterion; did you say what pushes, and what pushes back?'),('Compare','read the sample and fix one line')]
 sr = '\n'.join(f'        <li id="s17-s{k+1}"><b class="lbl">{a}</b><span>{b}</span></li>' for k,(a,b) in enumerate(steps))
-S.append(slide('s17','t-routine','Checkpoint routine','Checkpoint','Objectives 7.2.1 to 7.2.3',f'''    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+S.append(slide('s17','t-routine','Checkpoint routine','Checkpoint','Objectives 7.2.1 to 7.2.3',f'''    <div class="card prompt"><p>Each checkpoint: five steps.</p></div>
     {rail('s17')}
     <ol class="steprows">
 {sr}
@@ -709,15 +717,16 @@ S.append(slide('s21','t-routine t-exit','Predictions and exit ticket','Exit tick
   dict(hide=['s21-fr','s21-check','s21-sample'],show='s21-sample2',note='Compare the reasoning with the sample; the second card replaces the first (the 35-word budget). A correct number does not prove a correct setup. Collect the tickets.')]))
 # ---------- 22 rate your learning
 T = [(a, b, c) for (a, b), c in zip(ICAN, ['slides 6 to 8','slides 9 to 11','slides 12, 13'])]
-rt = '\n'.join(f'        <li id="s22-t{k+1}"><span><b class="mono lbl">{a}</b> {b}</span><span class="rev small">Review: {c}</span></li>' for k,(a,b,c) in enumerate(T))
+# each row keeps its key and its review line; its target sentence shows on its own press, replacing the last (the 35-word budget)
+rt = '\n'.join(f'        <li id="s22-t{k+1}"><span><b class="mono lbl">{a}</b> <span id="s22-s{k+1}" data-label="target {k+1}">{b}</span></span><span class="rev small">Review: {c}</span></li>' for k,(a,b,c) in enumerate(T))
 S.append(slide('s22','t-routine','Rate your learning','Reflect','All objectives',f'''    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
-    <p class="tag">I can</p>
+    <p class="tag">Targets</p>
     <ol class="rate">
 {rt}
     </ol>''',
  'Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.',
- [dict(note='Explain the scale: 1 not yet, 2 almost, 3 I can teach it.')]+
- [dict(cls=dict([(f's22-t{j+1}','') for j in range(k)]+[(f's22-t{k+1}','now')]),label=f'target {k+1}',note=f'Fingers for target 7.2.{k+1}. Note who shows 1 and point to the review slides.') for k in range(3)]))
+ [dict(note='Explain the scale: 1 not yet, 2 almost, 3 I can teach it. Each target shows on its own press, in its row.')]+
+ [dict(show=f's22-s{k+1}',**({'hide':f's22-s{k}'} if k else {}),cls=dict([(f's22-t{j+1}','') for j in range(k)]+[(f's22-t{k+1}','now')]),note=f'Fingers for target 7.2.{k+1}: read it aloud. Note who shows 1 and point to the review slides.') for k in range(3)]))
 # ---------- 23 next
 S.append(slide('s23','t-summary tnext','Next','Next','Missions 7.2',f'''    <div class="mrow m3">
       <div class="mission card">{use('ic-m1','Icon: a mercury barometer in front of a mountain','',vb='0 0 160 120')}<b>Barometer readings</b><span>4 tasks</span></div>
