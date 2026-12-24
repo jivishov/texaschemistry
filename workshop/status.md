@@ -1,6 +1,6 @@
-turn: teacher
-step: 01
-waiting_for: the teacher's review of deck 3.1 (through the managing session 01QHCxik)
+turn: implementer
+step: 01a
+waiting_for: workshop/reports/01a-fix-3-1.md
 
 ## Handoff to a new orchestrator session
 
@@ -9,6 +9,8 @@ waiting_for: the teacher's review of deck 3.1 (through the managing session 01QH
 **Checkpoint, 2026-12-24 00:30 UTC:** the turn stopped at 16:53 UTC on 2026-12-23 on the account's 5-hour usage limit (the implementer agent too). Work in progress committed as found: bench done (39 stages, scratch-check 353 assertions, bench sheets in artifacts/01/bench/), rejected deck moved unread to `unit3/old-slides/` (md5 checked), lesson parts in `parts/lessons/3-1/`, registry entry appended with `built: false`, scratch deck 26 slides / 181 frames passing the full light suite on `--deck` (16 of 16, kd4). Left for the implementer: mentions, `built: true`, the repo build, V1 to V6, report 01. The implementer's notes are in its scratch `progress.md`. main has moved (7.1 merged at 60d599c); main is merged into this branch at merge time, not before.
 
 **Review 01, 2026-12-24:** report 01 in (deck `unit3/slides-3-1.html` md5 4352d90339c9880813f2cf4db4995bac, 26 slides, 181 frames, 16 of 17 audits light, xcheck failing only on the 15 old `l31` lines). Review 01 accepted for the teacher's review with four text items queued for the fix round (plan revision 3: F1 slide 22 germanium is a metalloid, F2 slide 19 step 3 rounds a difference, F3 and F4 repeated labels). All fourteen decks rebuild byte-identical. Next: the teacher's remarks, then brief 01a (F1 to F4 plus the remarks), then step 02.
+
+**Teacher gate, 2026-12-24 01:12 UTC (managing session):** deck 3.1 accepted; judgment calls 1 to 4 accepted. Remark R1 widens F1 to every frame of slide 22 and a grep of the deck, notes and facts. Fix round 01a now, then step 02 without a further gate; step 02 also fixes blueprint line 181 (germanium) in the deck's wording and the unit-wide "three predictions from slide 3" sentence; the reading's line 824 is left (reported to the teacher). After review 02 is accepted: merge prep (artifacts removed, the 3.1 Slides links on the Unit 3 page and the lesson page's top bar), merge main into the branch (main has 7.1 and 2.1; keep every workshop's entries and files), rebuild every deck, merge into main --no-ff, push, record, final message. Brief 01a written; implementer resumed at high effort.
 
 Parallel workshops (units 1, 2, 7) run on their own branches from main: changes outside `unit3/`, `tools/slides-kit/parts/lessons/3-1/` and `workshop/` stay additive (registry entry, README lines); shared parts and existing audits unchanged unless the managing session agrees.
 

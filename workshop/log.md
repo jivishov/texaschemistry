@@ -247,3 +247,5 @@
 2026-12-24 orchestrator 01 checkpoint (session 01QHCxim): the turn and the implementer stopped at 16:53 UTC on the 5-hour usage limit. Work in progress committed as found (bench done, deck moved, parts, registry built false, scratch deck 16 of 16 light on --deck). Implementer resumed from its transcript. turn: implementer.
 2026-12-24 implementer 01: deck 3.1 built (4352d903, 26 slides, 181 frames); suite light 16 of 17, xcheck failing only on the 15 old l31 lines; report 01.
 2026-12-24 orchestrator 01 review (session 01QHCxim): accepted for the teacher's review; four text items queued (plan revision 3: F1 germanium on slide 22, F2 slide 19 rounding step, F3 and F4 repeated labels). Fourteen decks rebuild byte-identical. turn: teacher.
+2026-12-24 teacher gate (managing session 01QHCxik): deck 3.1 accepted, calls 1 to 4 accepted; remark R1 (germanium on every frame of slide 22, grep). Fix round 01a, then step 02 and the merge without further gates.
+2026-12-24 orchestrator 01a (session 01QHCxim): brief 01a written (F1 with R1, F2 to F4; plan revision 3 wording "predicted elements"). turn: implementer.
