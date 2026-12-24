@@ -62,8 +62,9 @@
 .model .sim.u11ss>.labfig{width:100%;max-width:max(520px,calc((100vh - 225px)*1.6667));margin-inline:auto}
 
 /* 1.3's orbiter story (U2.mcoStory, units/1/unit.js): a night-sky drawing in fixed colors, the same in both themes, and
-   its motion, ported from Chemistry Case Files' stage animations (shared/css/casefile.css) under names of its own. With
-   reduced motion nothing moves and the low path is drawn in full. */
+   its motion, ported from Chemistry Case Files' stage animations (shared/css/casefile.css) under names of its own. The
+   craft's flight along its path is SVG animateMotion (unit.js); a-lost fades the craft out at Mars and a-sig sends its
+   signal toward Earth until it stops. With reduced motion nothing moves and the real path is drawn in full. */
 .sim.u13mco svg{width:100%;height:auto;display:block;border-radius:10px}
 .sim.u13mco svg .lb{font:600 14px var(--mono)}
 .sim.u13mco svg .lb.strong{font-weight:700;font-size:15px}
@@ -71,29 +72,23 @@
 .sim.u13mco svg [class*="a-"]{transform-box:fill-box;transform-origin:center}
 .sim.u13mco .a-twinkle{animation:u13mco-twinkle var(--dur,3s) ease-in-out var(--delay,0s) infinite}
 .sim.u13mco .a-glow{animation:u13mco-glow var(--dur,3.2s) ease-in-out var(--delay,0s) infinite}
-.sim.u13mco .a-flow{animation:u13mco-flow var(--dur,4s) linear var(--delay,0s) infinite}
 .sim.u13mco .a-swim{animation:u13mco-swim var(--dur,1.6s) ease-in-out var(--delay,0s) infinite}
 .sim.u13mco .a-flicker{transform-origin:var(--org,50% 100%);animation:u13mco-flicker var(--dur,1.1s) linear var(--delay,0s) infinite}
 .sim.u13mco .a-blink{animation:u13mco-blink var(--dur,1.2s) steps(1) var(--delay,0s) infinite}
 .sim.u13mco .a-float{animation:u13mco-float var(--dur,4s) ease-in-out var(--delay,0s) infinite}
 .sim.u13mco .a-draw{stroke-dasharray:var(--dash,600);stroke-dashoffset:var(--dash,600);animation:u13mco-draw var(--dur,3s) ease var(--delay,0s) forwards}
-.sim.u13mco .a-pulse{animation:u13mco-pulse var(--dur,2.4s) ease var(--delay,0s) infinite}
-.sim.u13mco .a-burst{animation:u13mco-burst var(--dur,2.6s) cubic-bezier(.2,.9,.3,1) var(--delay,0s) infinite}
-.sim.u13mco .a-spark{animation:u13mco-spark var(--dur,1.8s) cubic-bezier(.3,.7,.4,1) var(--delay,0s) infinite}
+.sim.u13mco .a-lost{animation:u13mco-lost var(--dur,4s) ease-in var(--delay,0s) infinite}
+.sim.u13mco .a-sig{animation:u13mco-sig var(--dur,4s) ease-out var(--delay,0s) infinite}
 @keyframes u13mco-twinkle{0%,100%{opacity:.15;transform:scale(.75)}50%{opacity:.95;transform:scale(1.15)}}
 @keyframes u13mco-glow{0%,100%{opacity:.5;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
-@keyframes u13mco-flow{0%{transform:translate(0,0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate(var(--fx,60px),var(--fy,0px));opacity:0}}
 @keyframes u13mco-swim{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-2.5px) rotate(-2deg)}75%{transform:translateY(2.5px) rotate(2deg)}}
 @keyframes u13mco-flicker{0%,100%{opacity:.9;transform:scale(1,1)}12%{opacity:.65;transform:scale(.96,.84)}24%{opacity:1;transform:scale(1.03,1.14)}38%{opacity:.75;transform:scale(.97,.9)}52%{opacity:.95;transform:scale(1.02,1.07)}66%{opacity:.68;transform:scale(.95,.88)}82%{opacity:1;transform:scale(1.04,1.1)}}
 @keyframes u13mco-blink{0%,100%{opacity:1}50%{opacity:.15}}
 @keyframes u13mco-float{0%,100%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(1.5px,-2.75px) rotate(.8deg)}50%{transform:translate(0,-5px) rotate(0deg)}75%{transform:translate(-1.5px,-2.75px) rotate(-.8deg)}}
 @keyframes u13mco-draw{to{stroke-dashoffset:0}}
-@keyframes u13mco-pulse{0%,100%{opacity:.45}50%{opacity:1}}
-@keyframes u13mco-burst{0%{transform:scale(.1);opacity:0}8%{opacity:1;transform:scale(.5)}30%{transform:scale(1.08);opacity:1}55%{transform:scale(1);opacity:.8}100%{transform:scale(1.3);opacity:0}}
-@keyframes u13mco-spark{0%{transform:scale(0) rotate(0deg);opacity:0}22%{transform:scale(1.1) rotate(40deg);opacity:1}45%{transform:scale(.85) rotate(70deg);opacity:.9}100%{transform:scale(.1) rotate(120deg);opacity:0}}
+@keyframes u13mco-lost{0%,50%{opacity:1}78%,100%{opacity:0}}
+@keyframes u13mco-sig{0%{opacity:0}10%,35%{opacity:1}55%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){
   .sim.u13mco svg [class*="a-"]{animation:none!important}
   .sim.u13mco svg .a-draw{stroke-dashoffset:0!important}
-  .sim.u13mco svg .a-flow{transform:translate(calc(var(--fx,60px)*.6),calc(var(--fy,0px)*.6))}
-  .sim.u13mco svg .a-burst{transform:scale(1)}
 }
