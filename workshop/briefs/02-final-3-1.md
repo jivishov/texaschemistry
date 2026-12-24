@@ -200,7 +200,8 @@ Done means:
      - `unit3/reading-3-1.html` line 824;
      - `unit3/missions-3-1.html` line 405;
      - `unit3/lesson-3-1.html` lines 1580 and 3357 (the `window.LIVE` data), the lesson page students open.
-     - The orchestrator's list. If its message to you names fewer files, follow the message.
+     - The managing session confirmed these four lines (2026-12-24).
+   - **No change under `mockups/ui2/`.** The orchestrator checked: the pipeline has no place for text corrections. `patches.py` declares replacements in model drawing code only, by its own rule, and `unit.json` `slip` is the rounding-slip module. A Unit 3 UI build (`build.sh 3`) would bring the old sentence back from the v1 commit; the orchestrator reports that. Do not run `build.sh`.
    - No other byte changes. `git diff --numstat` gives `1	1` per line changed, and the diff shows only that sentence.
    - **Grep again** the live Unit 3 pages (`unit3/*.html` except `slides-3-2.html` to `3-4.html` and `old-slides/`, and `mockups/ui2/units/3/`) for any sentence that pairs germanium or eka-silicon with "metal" or "metals". Give the list in the report. Only the deck and the blueprint lines this step and 01a fix may remain, and they must be fixed.
    - **Chromium check**, each page in light at 1600 × 900:
