@@ -1,0 +1,34 @@
+diff --git a/tools/slides-kit/parts/lessons/3-1/sims.html b/tools/slides-kit/parts/lessons/3-1/sims.html
+index bfeaddd..7e6f12b 100644
+--- a/tools/slides-kit/parts/lessons/3-1/sims.html
++++ b/tools/slides-kit/parts/lessons/3-1/sims.html
+@@ -106,11 +106,12 @@ function textRuns(s,px,col){const out=[];String(s).split(/([₀-₉]+)/).forEach
+   if(/^[₀-₉]+$/.test(t))out.push({t:[...t].map(c=>SUBD.indexOf(c)).join(''),px:SUBPX(px),dy:.3*px,col,k:'s'});else out.push({t,px,dy:0,col,k:'w'})});return out}
+ const runsW=(g,R)=>R.reduce((a,r)=>a+tw(g,r.t,r.px,r.wt),0);
+ const runsV=R=>({up:Math.max(...R.map(r=>.8*r.px-r.dy)),dn:Math.max(...R.map(r=>.2*r.px+r.dy))});
+-function drawRuns(g,R,x,yb,col){R.forEach(r=>{const w=tw(g,r.t,r.px,r.wt),c=r.col?g.c(r.col):col;
+-  if(r.t.trim())g.text(r.t,x,yb+r.dy,r.px,{align:'left',base:'alphabetic',color:c||g.c('ink'),wt:r.wt});x+=w})}
+-/* a text line centred on y; align left, right or center about x; returns its box */
++function drawRuns(g,R,x,yb,col,h){R.forEach(r=>{const w=tw(g,r.t,r.px,r.wt),c=r.col?g.c(r.col):col;
++  if(r.t.trim())g.text(r.t,x,yb+r.dy,r.px,{align:'left',base:'alphabetic',color:c||g.c('ink'),wt:r.wt,halo:h&&h.w,haloColor:h&&h.c});x+=w})}
++/* a text line centred on y; align left, right or center about x; returns its box. o.halo (a stroke width) and o.haloColor draw a
++   halo under the glyphs (the runtime's g.text halo) */
+ function line(g,s,x,y,px,col,o){o=o||{};const R=textRuns(s,px),w=runsW(g,R),x0=o.align==='center'?x-w/2:o.align==='right'?x-w:x,yb=y+.3*px;
+-  said(g,s);drawRuns(g,R,x0,yb,col);const v=runsV(R);return {x0,x1:x0+w,y0:yb-v.up,y1:yb+v.dn,w}}
++  said(g,s);drawRuns(g,R,x0,yb,col,o.halo?{w:o.halo,c:o.haloColor}:null);const v=runsV(R);return {x0,x1:x0+w,y0:yb-v.up,y1:yb+v.dn,w}}
+ const lineW=(g,s,px)=>runsW(g,textRuns(s,px));
+ const lineH=(s,px)=>{const v=runsV(textRuns(s,px));return v.up+v.dn};
+ const lab=(g,s,x,y,o)=>{o=o||{};return line(g,s,x,y,o.px||36,o.color||g.c('muted'),o)};
+@@ -532,8 +533,10 @@ D.sim('ptable',function(host){
+   function plan(g,s,R,p,I,st){const G=geo(R),iS=PTS.indexOf(s),parts=[],units=[],facts={};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
+     const H=G.hole,hx=(H.x0+H.x1)/2,rowc=p=>G.ry(p)+CHh/2;
+     P('table',()=>{for(let gg=1;gg<=18;gg++)lab(g,String(gg),G.cx(gg)+CW/2,G.ty+HD/2-2,{align:'center'});for(let pp=1;pp<=7;pp++)lab(g,String(pp),G.tx+PC/2-4,rowc(pp),{align:'center'});
+-      PTEL.forEach(e=>{const q=G.at(e),[f,ed,lw]=fillOf(g,s,e);g.rrect(q.x,q.y,CW,CHh,8,f,ed,lw);if(iS>=4&&e.region==='unknown')hatch(g,q.x,q.y);
+-        say(g,e.sym,q.x+CW/2,q.y+CHh/2,36,{align:'center'})});st.add(CHh);
++      PTEL.forEach(e=>{const q=G.at(e),[f,ed,lw]=fillOf(g,s,e),hat=iS>=4&&e.region==='unknown';g.rrect(q.x,q.y,CW,CHh,8,f,ed,lw);if(hat)hatch(g,q.x,q.y);
++        /* a hatched cell's symbol sits on a halo of the cell's fill (an 8 px stroke), so the hatch stays 4 px clear of every glyph:
++           --ink on a hatch line is only 3.29 : 1 in the dark theme (brief 02 item 4), --ink on the fill 8.07 : 1 */
++        say(g,e.sym,q.x+CW/2,q.y+CHh/2,36,hat?{align:'center',halo:8,haloColor:f}:{align:'center'})});st.add(CHh);
+       facts.cells=PTEL.length;facts.fill=iS<3?'neutral':iS===3?'block':'region'},{play:false});
+     units.push(unit(G.tx-6,G.ty-6,G.TW+12,G.TH+12,'the table'));
+     units.push(unit(G.cx(4)-6,G.fy(0)-6,14*PW+10,2*PH+10,'the f rows'));
