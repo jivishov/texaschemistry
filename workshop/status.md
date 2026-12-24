@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 00 (plan revision 1 written; fidelity review next)
+step: 00 (plan revision 2 after the fidelity review; brief 01 next)
 waiting_for: nothing (in-session; the fidelity review, then brief 01)
 
 ## Handoff to a new orchestrator session
