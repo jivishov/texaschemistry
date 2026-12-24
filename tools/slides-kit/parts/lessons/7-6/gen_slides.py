@@ -140,14 +140,18 @@ def ans_note(right, reason, wrong):
     return f'{right} is right: {reason} ' + ' '.join(f'{l} ({o}): {f}' for l, o, f in wrong)
 # the model captions (B6): labels in the band (34 px, --muted, .lbl: outside the prose budget), filled by the animation itself from its
 # own numbers (sims-76 captions(): p.simcap[data-cap][data-k], with the tube's "Simulation only." badge); a zoom unit of its own
-def mcaps(host, ks, i):
-    return ''.join(f'<p class="simcap lbl" id="{i}-m{k}" data-cap="{host}" data-k="{k}" data-label="model caption" data-zoom="caption"></p>' for k in ks)
-def band(bid, cls, caps=(), host=None, ks=(0,), grp=False):
+# the tube's model caption is its badge alone, "Simulation only." (two words, 34 px): at the zoom's 2.2x ceiling it fills 39% of the
+# screen (the zoom audit asks 60%), so on slides 16 and 17 it stays out of the zoom cycle, as 6.2's two short captions (NOZOOM there);
+# the animation and its parts remain the frame's units; slide 3 zooms it inside its caption band (report: deviations)
+def mcaps(host, ks, i, nozoom=False):
+    z = 'none' if nozoom else 'caption'
+    return ''.join(f'<p class="simcap lbl" id="{i}-m{k}" data-cap="{host}" data-k="{k}" data-label="model caption" data-zoom="{z}"></p>' for k in ks)
+def band(bid, cls, caps=(), host=None, ks=(0,), grp=False, nozoom=False):
     # a band under a wide slide's picture, as the bench built it (gen_scratch.py band()): the frame's caption rows (44 px, or 40 px with
     # c40), then the model caption (34 px). grp: the band zooms as one unit
     cs = ''.join(f'\n      <p class="caprow{(" " + c) if c else ""}" id="{i}" data-label={js(lab)}>{t}</p>' for i, t, lab, c in caps)
     st = f'<div class="stack">{cs}\n    </div>' if caps else '<div class="stack"></div>'
-    ms = mcaps(host, ks, bid) if host else ''
+    ms = mcaps(host, ks, bid, nozoom) if host else ''
     if grp:
         ms = ms.replace(' data-zoom="caption"', '')
         return f'''    <div class="ptrow rows {cls}" id="{bid}" data-label="caption"><div class="capgrp" id="{bid}-g" data-zoom="caption" data-label="the caption band">{st}{ms}</div></div>'''
@@ -556,7 +560,7 @@ S.append(slide('s15','t-concept wide','Water vapor in the tube','Over water','Re
 {band('s15-row','b22',caps('s15',[('In the closed tube, vapor builds up until as many come back as leave.','the vapor'),("What sets how much water vapor is in the tube? The water's temperature, the barometer, or the hydrogen?",'predict'),
   ('Warmer water has more particles fast enough to escape.','warmer water')]),'s15-sim')}
 {cover('s15-cv2',rulecard('s15-rule',["The pressure of that vapor is water's vapor pressure.","It depends only on the water's temperature.",'Not on the barometer, or on how much gas is in the tube.'],tag='Vapor pressure'),'rule')}
-{cover('s15-cv3','<div class="card vpc" id="s15-vp" data-label="the vapor-pressure rows"><p class="tag">Water\'s vapor pressure</p><table class="tbl vpt" id="s15-vpt"><thead><tr><th>Water (°C)</th><th>Vapor pressure (kPa)</th></tr></thead><tbody>' + vpr + '</tbody></table><p class="lbl vpl">From NIST\'s table, 15 to 30 °C</p></div>','vapor-pressure rows')}
+{cover('s15-cv3','<div class="card vpc" id="s15-vp" data-label="the vapor-pressure rows" data-zoom="none"><p class="tag">Water\'s vapor pressure</p><table class="tbl vpt" id="s15-vpt"><thead><tr><th>Water (°C)</th><th>Vapor pressure (kPa)</th></tr></thead><tbody>' + vpr + '</tbody></table><p class="lbl vpl" data-zoom="caption" data-label="the source">From NIST\'s table, 15 to 30 °C</p></div>','vapor-pressure rows')}
 {cover('s15-cq',check('s15',"Hydrogen is collected over water at the barometer's pressure. Why is the hydrogen's own pressure lower?",['Water vapor supplies part of the total.','The water pulls on the gas.','Some hydrogen dissolves in the water.'],True,'A. P_total = P_H₂ + P_H₂O. The vapor supplies part of the total.','A',
   ["Right. P_total = P_H₂ + P_H₂O. The hydrogen's share is the total minus the vapor's.",'Water does not pull the gas. It evaporates, and its vapor pushes with part of the total.','Very little hydrogen dissolves. The main correction is the water vapor in the tube.']),'check','pcover pchk')}''',
  'The reading\'s §7.6.3: "Some gases do not dissolve much in water. Hydrogen and oxygen are two. They are often collected by letting them push water out of an upside-down tube. This is gas collected over water. Some water particles always move fast enough to escape into the gas. Some of them come back. In the closed tube, water vapor builds up until as many come back as leave." '
@@ -575,7 +579,7 @@ S.append(slide('s15','t-concept wide','Water vapor in the tube','Over water','Re
 # ---------- 16 correcting for water vapor (wide; the narrow tube beside the side column over b01; the prediction; matched; the rule card
 # covers it; the Watch in the side column; bar; the check alone)
 S.append(slide('s16','t-concept wide','Correcting for water vapor','Over water','Reading §7.6.3',f'''    {sim('s16-sim','tube','The reading\'s model of the tube in its trough after the reaction: the water inside stands higher than outside, a bracket marking the levels not matched; then the tube is lowered until the levels match, and the reading is 52.3 milliliters at 22 degrees Celsius; then a stacked bar beside the trough, 99.2 kilopascals in all: hydrogen 96.6 kilopascals and a thin band of water vapor, 2.645 kilopascals.')}
-{band('s16-row','b01',(),'s16-sim')}
+{band('s16-row','b01',(),'s16-sim',nozoom=True)}
     <div class="sidecol col acc up01" id="s16-side">
 {card('s16-k0','The tube','The bubbling has stopped. The water inside stands higher than outside.','the tube')}
 {card('s16-k1','Predict','Why do the students move the tube until the levels match?','predict')}
@@ -605,7 +609,7 @@ STEPS4 = ["Read the water's vapor pressure at its temperature.",'P_H₂ = P_baro
 S.append(slide('s17','t-example w52','Gas in the tube: I do, we do, you do','Practice','Reading §7.6.3',f'''    <div class="leftcol" id="s17-lc"><div class="stack">
       {sim('s17-sim','tube','The reading\'s model of the tube in its trough, the levels matched: 52.3 milliliters with the water at 22 degrees Celsius; then 54.6 milliliters with the water at 30 degrees Celsius; then 51.3 milliliters at 18 degrees Celsius.')}
       <div class="card yfr" id="s17-yf" data-label="you do, 3 min"><p class="tag">Write</p><ol class="frames"><li>{eqline('P_H₂ = '+GAP+' kPa − '+GAP+' kPa = '+GAP+' kPa')}</li><li>{eqline('n = ('+GAP+')('+GAP+') ÷ [(8.314)('+GAP+')] = '+GAP+' mol')}</li><li>{eqline('m = '+GAP+' mol × 24.305 g/mol = '+GAP+' g')}</li></ol><div class="qrow">{bank(["kPa","L","K","mol","g"])}<div class="timer"></div></div></div>
-    </div>{mcaps('s17-sim',[0],'s17-cap')}</div>
+    </div>{mcaps('s17-sim',[0],'s17-cap',True)}</div>
     <div class="col acc" id="s17-col">
       <div class="card stepscard reg" id="s17-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
 ''' + '\n'.join(f'        <li><span class="k">{k+1}.</span><span>{eqline(b) if "=" in b and k == 1 else b}</span></li>' for k, b in enumerate(STEPS4)) + f'''</ol></div>
@@ -712,6 +716,9 @@ def pa(p, n, letter, right, reason, lab):
 BANK22 = ['partial pressure','vapor pressure','water vapor','mole fraction','levels matched','2.645 kPa','96.6 kPa','mole ratio']
 SAMP = [('Sample: the mixture',"The gas in the tube is a mixture of hydrogen and water vapor. By Dalton's law, the barometer's 99.2 kPa is the sum of their partial pressures."),
         ('Sample: the hydrogen',"The hydrogen's partial pressure is then " + eqline('99.2 − 2.645 = 96.6 kPa') + ', and ' + eqline('n = PV/RT') + ' gives 0.002058 mol. That matches the magnesium because the mole ratio is 1 to 1: ' + eqline('0.002058 mol × 24.305 g/mol = 0.0500 g') + '.')]
+# the exit ticket's rail has the plan's three phases (Read, Write, Sample; 7.4's slide 23 had four with a self-check): three short
+# words fill 50% to 59% of the screen at the zoom's 2.2x ceiling (the zoom audit asks 60%), so the rail stays out of the zoom cycle
+# there, as 6.2's short captions; the driving question, the starters with the bank and the samples remain units (report: deviations)
 S.append(slide('s22','t-routine t-exit','Predictions and exit ticket','Exit ticket','Objectives 7.6.1 to 7.6.3',f'''    <div class="stack">
       <div class="phaseA" id="s22-A" data-label="answers">
         <div class="stack">
@@ -723,7 +730,7 @@ S.append(slide('s22','t-routine t-exit','Predictions and exit ticket','Exit tick
       </div>
       <div class="phaseB" id="s22-B" data-label="exit ticket">
         <div class="card prompt reg dq" id="s22-dq"><p>{DQ}</p></div>
-        <ol class="rail"><li id="s22-r1">Read</li><li id="s22-r2">Write</li><li id="s22-r3">Sample</li></ol>
+        <ol class="rail" data-zoom="none"><li id="s22-r1">Read</li><li id="s22-r2">Write</li><li id="s22-r3">Sample</li></ol>
         <div class="rt-main">
           <div class="acc">
             <div class="card phase" id="s22-fr" data-label="the starters"><p class="tag">Write: claim, evidence, reasoning</p><ol class="frames">
