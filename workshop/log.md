@@ -299,3 +299,4 @@
 2026-12-24 orchestrator 01: brief workshop/briefs/01-deck-7-4.md (bench first with the engine copied from 7.1, then the 25-slide deck of plan revision 2; light suite, matrix off); implementer started in-session at extra-high effort.
 2026-12-24 orchestrator 01: deck built (md5 a548ed58, 25 slides; light suite 16 of 17 PASS, xcheck only on the old 7.4 numbers); review 01 accepts it with six fixes (brief 01a-fix-7-4.md).
 2026-12-24 orchestrator 01a: six fixes accepted (reviews/01a-fix-7-4.md); deck md5 f4644ee117742ce2031645b9e7e3d01c; light suite 16 of 17 PASS (xcheck only on the old 7.4 numbers); gate message to the managing session.
+2026-12-24 managing session (teacher's word): deck 7.4 ACCEPTED at the gate (8a28a0c); remark R1 (slide 18 frame 5 badge 26.2 psi vs the working's 26.25 psi) folded into step 02; step 02 released; merge without a further gate. Orchestrator: brief 02-final-7-4.md; implementer resumed.
