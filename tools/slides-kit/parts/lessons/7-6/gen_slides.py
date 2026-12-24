@@ -185,9 +185,9 @@ SAFE_ACID = 'if the class runs the reaction, the school\'s acid and eye-protecti
 SAFE_H2 = 'hydrogen is flammable: no flames near the tube or the trough'
 # the word, legend and mission icons (lesson sprite, new; the four clicker keys and the legend's swatches as 7.1's). Colors as the legend
 # and plan section 3: pressure --an, the particles --e, moles --accent, grams --warm, volumes and neutral drawings --ink and --card2, the
-# water --water, the species discs in the reading's colors with their --ink outline, the water vapor cyan with its inner ring
+# water --water, the species discs in the reading's colors with their --ink outline, the water vapor cyan with its inner ring (--vring)
 DISC = lambda x, y, r, k: (f'<circle cx="{x}" cy="{y}" r="{r}" class="f-{k} k-ink" stroke-width="3"/>' +
-                           (f'<circle cx="{x}" cy="{y}" r="{r*0.55:.1f}" fill="none" class="k-ink" stroke-width="2.5"/>' if k == 'wv' else ''))
+                           (f'<circle cx="{x}" cy="{y}" r="{r*0.55:.1f}" fill="none" class="k-vring" stroke-width="2.5"/>' if k == 'wv' else ''))
 SPRITE = '''<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
 <symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
 <symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
@@ -232,7 +232,7 @@ S.append(slide('s01','t-cover',"Dalton's law of partial pressures",'Lesson 7.6',
 HL = [('Two friends and a garage door. Each friend has a bucket of balls.', 'the door'), ('The first friend throws. Each ball hits the door and drops.', 'one thrower'),
       ("The second friend starts throwing too. Will the first friend's balls hit less often?", 'predict'),
       ("No. Each friend's balls hit as often as before. The door takes every hit.", 'two throwers')]
-S.append(slide('s02','t-hook','Two throwers, one door','Hook','Reading §7.6.1 (an everyday puzzle)',f'''    {sim('s02-sim','throw','A drawing: two friends stand at the left, each beside a bucket of balls, tennis balls by one and rubber balls by the other, and a garage door at the right; the first friend throws three tennis balls, one every 1.5 seconds, each hitting the door and dropping; then both throw, the second friend\'s two rubber balls between the first friend\'s, on the same beat as before.')}
+S.append(slide('s02','t-hook','Two throwers, one door','Hook','Reading §7.6.1',f'''    {sim('s02-sim','throw','A drawing: two friends stand at the left, each beside a bucket of balls, tennis balls by one and rubber balls by the other, and a garage door at the right; the first friend throws three tennis balls, one every 1.5 seconds, each hitting the door and dropping; then both throw, the second friend\'s two rubber balls between the first friend\'s, on the same beat as before.')}
     <div class="stack card band">
 ''' + '\n'.join(f'      <p class="line" id="s02-l{k}" data-label={js(l)}>{t}</p>' for k, (t, l) in enumerate(HL)) + '''
       <div class="anl" id="s02-an" data-label="an everyday puzzle"><p class="tag">An everyday puzzle</p><p class="anlt">Gas particles crash into each other all the time. Do two gases' pushes still simply add?</p></div>

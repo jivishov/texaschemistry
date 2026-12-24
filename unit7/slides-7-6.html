@@ -375,6 +375,10 @@ html.flow #foot,html.flow #prog{display:none}
 /* lesson tokens (css-71): the temperature --temp (a kelvin or Celsius value when it is the subject); the pale neutral water --water */
 :root{--temp:#b05500;--water:#dbe7ec}
 :root[data-theme="dark"]{--temp:#ff9a52;--water:#27414a}
+/* the water vapor's inner ring and the hydrogen band's edges (step 02): --ink in light; in dark the dark --slide, since the dark --ink is
+   1.78:1 on the cyan #4fc3dc and 1.06:1 on the hydrogen #e8e8e8 (the dark --slide: 8.59:1 and 14.47:1) */
+:root{--vring:var(--ink)}
+:root[data-theme="dark"]{--vring:var(--slide)}
 /* css-71: the dark theme's particles violet */
 :root[data-theme="dark"]{--e:#cc99ff}
 /* wide concept slides (css-71): a band under the picture (.ptrow) with the frame's caption rows (44 px) and the model caption (34 px)
@@ -447,7 +451,7 @@ html.flow #foot,html.flow #prog{display:none}
 .wsteps li:has(sub),.wsteps li:has(sup),.steps li:has(sub){line-height:1.15}
 /* the lesson's drawing colors (css-71): the temperature, the species discs in the reading's colors (the sims' SP), each with its --ink
    outline; new: the water --water, oxygen, argon and the water vapor (the deck's cyan, drawn with its inner ring) */
-.f-temp{fill:var(--temp)}.k-temp{stroke:var(--temp)}.f-wat{fill:var(--water)}
+.f-temp{fill:var(--temp)}.k-temp{stroke:var(--temp)}.f-wat{fill:var(--water)}.k-vring{stroke:var(--vring)}
 .f-n2{fill:#3050f8}.f-o2{fill:#ff3020}.f-ar{fill:#9a5bd8}.f-he{fill:#e8912d}.f-etoh{fill:#2e9e5b}.f-wv{fill:#4fc3dc}
 /* slide 2 (t-hook): the puzzle card under the lines, at 40 px (css-71) */
 .anl{display:flex;align-items:baseline;gap:18px;margin:0}.anl .tag{margin:0;flex:none}.anl .anlt{font-size:40px;line-height:1.15;margin:0}
@@ -1194,7 +1198,8 @@ D.util={clamp,lerp,f2,hash,rgba};
    lesson token --temp (a temperature chip); particle counts --e (the counts over the mixture's bars); moles and mole fractions --accent;
    grams --warm; volume --ink (the tube's readout, its marks); every box, flask, tube, jar and trough outlined 4 px --ink; label lines,
    leaders, the dashed level line and the three boxes' bar ticks --muted; gas particles in the reading's species colors (SP), each disc with a
-   3 px --ink outline; water vapor the deck's own cyan #4fc3dc with an inner --ink ring (color is never its only cue); neutral drawings
+   3 px --ink outline; water vapor the deck's own cyan #4fc3dc with an inner ring (color is never its only cue) in the lesson token --vring (--ink in light; the dark
+   --slide in dark, where --ink on the cyan is 1.78:1; step 02); neutral drawings
    (the throwers, the balls, the door, the balance, the jars, the balloon) in --card2, --line and --metal, the water and the acid --water.
    Labels 36 px or more; shapes 60 px or more (the fizz's bubbles, 12 to 20 px, are a drawn texture; the bands of a stacked bar are parts
    of the bar); no label inside a region where particles move; every drawing 12 px inside its panel. The captions are HTML lines in the
@@ -1439,9 +1444,10 @@ const chipW=(g,s,px)=>tw(g,s,px||40)+36,chipH=px=>(px||40)+20;
 function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,w=o.w||(o.chem?chemW(g,s,px):tw(g,s,px))+36,h=chipH(px),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2,y0=y-h/2;
   g.rrect(x0,y0,w,h,14,CHIPBG(g,col),col,3);if(o.chem)g.chem(s,x0+w/2,y,px,{color:col});else g.text(String(s),x0+w/2,y,px,{color:col});said(o.chem?plainChem(s):s);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
 const chipWC=(g,s,px)=>chemW(g,s,px||40)+36;
-/* a gas particle: its species' color, a 3 px --ink outline; water vapor's inner ring (color is never its only cue) */
+/* a gas particle: its species' color, a 3 px --ink outline; water vapor's inner ring (color is never its only cue), in --vring: --ink in
+   light, the dark --slide in dark (step 02) */
 function disc(g,x,y,r,k,st){const col=k==='WV'?WV.color:SP[k].color;g.circle(x,y,r,col,g.c('ink'),3);
-  if(k==='WV'){const c=g.ctx;c.beginPath();c.arc(x,y,r*.56,0,2*Math.PI);c.lineWidth=3;c.strokeStyle=g.c('ink');c.stroke()}if(st)st.add(2*r)}
+  if(k==='WV'){const c=g.ctx;c.beginPath();c.arc(x,y,r*.56,0,2*Math.PI);c.lineWidth=3;c.strokeStyle=g.c('vring');c.stroke()}if(st)st.add(2*r)}
 /* the smallest primary shape of the last paint, for the 60 px rule */
 function stats(){let m=Infinity,n=0;return {reset(){m=Infinity;n=0},add(d){n++;if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null},get n(){return n}}}
 /* a box's walls: 4 px --ink just outside the inner rectangle the discs move in, the inside --card */
@@ -1676,8 +1682,8 @@ D.sim('throw',function(host){
    down; the ribbon shrinks away; the water inside ends 60 px higher than outside. level and matched (1.5 s): the tube lowered until the
    levels meet; the dashed --muted line and "levels matched"; the readout "V = 52.3 mL" (dashes while the tube moves). full: the gas
    collected, the levels 60 px apart (schematic), a bracket "levels not matched", no volume. bar (0.7 s): the stacked bar, 0 to 100 kPa
-   (380 px for 99.2 kPa), the hydrogen band (#e8e8e8) and the water-vapor band (#4fc3dc, to scale, about 10 px) between 2 px --ink
-   edges, each named on its own lines, the total on top. w30 and y18 (1.5 s): the water's temperature at once, the gas to the reading's
+   (380 px for 99.2 kPa), the hydrogen band (#e8e8e8) and the water-vapor band (#4fc3dc, to scale, about 10 px) between 2 px edges in
+   --vring (--ink in light; the dark --slide in dark, where --ink on #e8e8e8 is 1.06:1; step 02), each named on its own lines, the total on top. w30 and y18 (1.5 s): the water's temperature at once, the gas to the reading's
    model's volume, the levels kept matched. Every volume, pressure and band height from TUBE.at. Badge "Simulation only." */
 const TBS=['start','fizz','level','full','matched','bar','w30','y18'];
 const TB_WIDE=s=>s==='start'||s==='fizz'||s==='level';
@@ -1705,7 +1711,8 @@ function tbLay(g,s,R){const wide=TB_WIDE(s),sp=wide?4.2:4.4,trW=wide?290:270,tub
 /* the tube at parameters p: its top, its inner level, its mouth */
 const tbGeo=(L,p)=>{const yin=L.yw-p.gp-p.gm*L.sp,yt=yin-p.vol*L.sp;return {yin,yt,ym:yt+TB_MOUTH*L.sp}};
 /* the flask (wide): an Erlenmeyer flask, its acid, the ribbon, the stopper */
-function flaskPts(cx,yb){const bw=230,nw=70,bh=190,nh=60;return {P:[[cx-nw/2,yb-bh-nh],[cx-nw/2,yb-bh],[cx-bw/2,yb-10],[cx-bw/2+10,yb],[cx+bw/2-10,yb],[cx+bw/2,yb-10],[cx+nw/2,yb-bh],[cx+nw/2,yb-bh-nh]],top:yb-bh-nh,bw,nw,bh,nh}}
+/* step 02, R2: body 165 px and neck 52 px (were 190 and 60), so the delivery tube rises about 40 px out of the stopper before it bends */
+function flaskPts(cx,yb){const bw=230,nw=70,bh=165,nh=52;return {P:[[cx-nw/2,yb-bh-nh],[cx-nw/2,yb-bh],[cx-bw/2,yb-10],[cx-bw/2+10,yb],[cx+bw/2-10,yb],[cx+bw/2,yb-10],[cx+nw/2,yb-bh],[cx+nw/2,yb-bh-nh]],top:yb-bh-nh,bw,nw,bh,nh}}
 /* a point a share f along a polyline */
 function along(P,f){let L=0;const seg=[];for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(d);L+=d}
   let x=clamp(f,0,1)*L;for(let i=1;i<P.length;i++){if(x<=seg[i-1]||i===P.length-1){const q=seg[i-1]?Math.min(1,x/seg[i-1]):0;return [P[i-1][0]+(P[i][0]-P[i-1][0])*q,P[i-1][1]+(P[i][1]-P[i-1][1])*q]}x-=seg[i-1]}return P[P.length-1]}
@@ -1715,29 +1722,33 @@ D.sim('tube',function(host){
     const moving=differs(p,T,['gp','gm','vol'])&&!I.dry,tC=TB_TEMP[s],U={},lb=[];
     const tl=L.tubeX,tr=tl+TB_W,yw=L.yw,yb=L.yb,x0=L.tx,x1=L.tx+L.trW;
     /* the flask and the rubber tube (wide); the rubber tube's end in the trough (narrow) */
-    let pipe;const pend=[tl+TB_W/2,yw+24];
-    if(L.wide){const fb=yb-120,F=flaskPts(L.fx,fb);path(g,F.P,g.c('card'),null);
+    let pipe,F=null,fb=null;const pend=[tl+TB_W/2,yw+24];
+    if(L.wide){fb=yb-120;F=flaskPts(L.fx,fb);path(g,F.P,g.c('card'),null);
       /* the acid, 55% of the body */
       const ay=fb-F.bh*.55,c=g.ctx;c.save();c.beginPath();F.P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();c.fillStyle=wat;c.fillRect(L.fx-F.bw/2-4,ay,F.bw+8,fb-ay+4);c.restore();
       /* the ribbon (--metal), shrinking from its right end */
       const rl=120*clamp(p.rib,0,1);if(rl>1){g.rrect(L.fx-60,fb-34,rl,14,6,g.c('metal'),ink,2)}
       path(g,F.P,null,ink,4,false);g.rrect(L.fx-F.nw/2-6,F.top-26,F.nw+12,34,8,g.c('metal'),ink,3);
-      pipe=[[L.fx,F.top-26],[L.fx,yw-L.above+10],[L.pipeX,yw-L.above+10],[L.pipeX,yb-18],[pend[0],yb-18],pend];
+      /* the delivery tube: from inside the neck (22 px below its top) up through the stopper, bent above it, outside the flask (R2) */
+      pipe=[[L.fx,F.top+22],[L.fx,yw-L.above+10],[L.pipeX,yw-L.above+10],[L.pipeX,yb-18],[pend[0],yb-18],pend];
       U.flask=rb(L.fx-F.bw/2,F.top-26,F.bw,fb-F.top+26);
       const ch=chip(g,TB_MG,L.fx,fb+16+chipH(40)/2,g.c('warm'));const al=lab(g,'hydrochloric acid',L.fx,ch.y1+10+18,{color:ink});lb.push(ch,al);U.flask=uni(U.flask,ch,al);U.flaskChip=ch}
     else pipe=[[R.x0,yw-46],[L.pipeX,yw-46],[L.pipeX,yb-18],[pend[0],yb-18],pend];
     /* the trough's water, the tube's inside (gas over water), the rubber tube, the tube's walls and marks, the trough's walls */
     g.ctx.fillStyle=wat;g.ctx.fillRect(x0,yw,L.trW,yb-yw);
-    const ym=Math.min(G.ym,yb-6);g.ctx.fillStyle=g.c('card');g.ctx.fillRect(tl,G.yt,TB_W,Math.max(0,G.yin-G.yt));g.ctx.fillStyle=wat;g.ctx.fillRect(tl,G.yin,TB_W,Math.max(0,ym-G.yin));
+    const ym=Math.min(G.ym,yb-6),TP=[[tl,ym],[tl,G.yt+18],[tl+18,G.yt],[tr-18,G.yt],[tr,G.yt+18],[tr,ym]];
+    /* the gas and the water inside the tube, clipped to its outline (R2: the fills stood out past the chamfered top corners) */
+    {const c=g.ctx;c.save();c.beginPath();TP.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+      c.fillStyle=g.c('card');c.fillRect(tl,G.yt,TB_W,Math.max(0,G.yin-G.yt));c.fillStyle=wat;c.fillRect(tl,G.yin,TB_W,Math.max(0,ym-G.yin));c.restore()}
     const c=g.ctx;c.save();c.beginPath();pipe.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.lineWidth=8;c.lineJoin='round';c.lineCap='round';c.strokeStyle=mut;c.stroke();c.restore();
-    path(g,[[tl,ym],[tl,G.yt+18],[tl+18,G.yt],[tr-18,G.yt],[tr,G.yt+18],[tr,ym]],null,ink,4,false);st.add(TB_W);
+    path(g,TP,null,ink,4,false);st.add(TB_W);
     for(let v=10;v<TB_MOUTH;v+=10){const y=G.yt+v*L.sp,lw=v%20===0?28:16;g.line(tl+2,y,tl+2+lw,y,ink,3);
       if(v%20===0&&v<=60){const b=lab(g,v+NB+'mL',tl-12,y,{align:'right'});lb.push(b)}}
     path(g,[[x0,yw-24],[x0,yb],[x1,yb],[x1,yw-24]],null,ink,4,false);
     U.trough=uni(rb(x0-2,G.yt,L.trW+4,yb-G.yt+2),...lb.filter(b=>b.x1<=tl&&b.x0>=x0));
     /* the bubbles (fizz): a drawn texture, 12 to 20 px, along the rubber tube and up into the tube */
     if(s==='fizz'&&I.k<1&&!I.dry){const tau=I.k*TB_FIZZ,a=clamp((tau-.25)/.3,0,1)*clamp((TB_FIZZ-tau)/.25,0,1);
-      if(a>0){const fb=yb+4-120,src=L.wide?[[L.fx,fb-30],[L.fx,fb-190-60]].concat(pipe):pipe.slice(1),full=src.concat([[pend[0],G.yin+10]]);
+      if(a>0){const src=L.wide?[[L.fx,fb-30]].concat(pipe):pipe.slice(1),full=src.concat([[pend[0],G.yin+10]]);
         fade(g,a,()=>{for(let i=0;i<14;i++){const f=((tau*.42+i/14)%1),[bx,by]=along(full,f);if(by<G.yin+8&&bx>tl&&bx<tr)continue;g.circle(bx,by,6+(i%3)*2,g.c('card'),ink,2)}})}}
     /* the levels: the dashed --muted line across both when they meet; the bracket when they do not */
     const matched=Math.abs(G.yin-yw)<.5&&!moving,apart=p.gp>1&&s!=='start'&&s!=='fizz';
@@ -1753,7 +1764,7 @@ D.sim('tube',function(host){
     /* the stacked bar (narrow, bar): 0 to 100 kPa, the hydrogen band and the water-vapor band to scale, the total on top */
     let bar=null;if(L.bar&&p.bar>.01){const B=L.bar,at=TUBE.at(tC),hH=at.pH2*B.kb,hV=at.pw*B.kb,bx=B.x,byb=B.y,top=byb-hH-hV;
       fade(g,p.bar,()=>{g.ctx.fillStyle=SP.H2.color;g.ctx.fillRect(bx,byb-hH,TB_BARW,hH);g.ctx.fillStyle=WV.color;g.ctx.fillRect(bx,top,TB_BARW,hV);
-        g.ctx.lineWidth=2;g.ctx.strokeStyle=ink;g.ctx.strokeRect(bx,byb-hH,TB_BARW,hH);g.ctx.strokeRect(bx,top,TB_BARW,hV);
+        g.ctx.lineWidth=2;g.ctx.strokeStyle=g.c('vring');g.ctx.strokeRect(bx,byb-hH,TB_BARW,hH);g.ctx.strokeRect(bx,top,TB_BARW,hV);
         [0,50,100].forEach(v=>{const y=byb-v*B.kb;g.line(bx-14,y,bx-2,y,ink,3);lab(g,String(v),bx-20,y,{align:'right',color:ink})});
         lab(g,'kPa',bx-20,byb+40,{align:'right',color:ink});
         lab(g,fix(PB,1)+NB+'kPa',bx,top-26,{align:'left',color:g.c('an')});
@@ -1762,7 +1773,10 @@ D.sim('tube',function(host){
       bar={x:bx,top,hH:r2(hH),hV:r2(hV),total:r2(hH+hV),kb:B.kb};U.bar=rb(bx-20-tw(g,'100',36),top-44,TB_BARW+34+20+tw(g,'100',36)+tw(g,'water vapor',36),byb-top+44+58)}
     if(!I.dry){const at=TUBE.at(tC);last={stage:s,layout:L.wide?'wide':'narrow',moving,readout:showV?(moving?TB_DASH:tbVtext(p.vol)):null,T:tC,vol:r2(p.vol),
       inner:r1(G.yin),outer:r1(yw),levels:Math.abs(G.yin-yw)<.5?'matched':G.yin<yw?'inside higher':'inside lower',gapPx:r1(yw-G.yin),bar,texts:said_.slice(),minShape:st.min,
-      room:R.mode,R:[Math.round(R.W),Math.round(R.H)],pw:at.pw}}
+      room:R.mode,R:[Math.round(R.W),Math.round(R.H)],pw:at.pw,
+      /* R2: the apparatus as drawn (centre lines; the delivery tube 8 px wide, glass 4 px): the delivery tube's path, the glass, the water line */
+      geo:{pipe:pipe.map(q=>[r1(q[0]),r1(q[1])]),pipeW:8,glassW:4,x0:R.x0,yw,rim:yw-24,trough:{x0,x1,floor:yb},tube:{tl,tr,top:r1(G.yt),mouth:r1(ym),inner:r1(G.yin),sp:L.sp,
+        marks:[20,40,60].map(v=>({v,y:r1(G.yt+v*L.sp)}))},flask:F?{P:F.P,top:F.top,stopper:[L.fx-F.nw/2-6,F.top-26,F.nw+12,34],fb}:null}}}
     SAID=null;draw.U=U}
   const params=s=>TBP[s];
   return D.canvasSim(host,{stages:TBS,params,draw,dur:TB_DUR,
@@ -2066,7 +2080,7 @@ D.sim('air',function(host){
 
 /* ---------- vapor: water vapor over water (slide 15), a sketch ----------
    A closed gas space (300 px tall, 640 px wide or as wide as the room allows up to 820 px, the walk's one-third gate; 4 px --ink) over a band of water (--water, 100 px, named "water" outside it); water-vapor discs (64 px,
-   #4fc3dc, an inner --ink ring, a 3 px --ink outline) at seeded places, their number proportional to water's vapor pressure (5 at 22 °C,
+   #4fc3dc, an inner --vring ring, a 3 px --ink outline) at seeded places, their number proportional to water's vapor pressure (5 at 22 °C,
    8 at 30 °C); at the surface by the left wall two --ink arrows, up and down (heads 60 px), named "leave" and "return" outside the space
    on leaders; the chip "water: 22 °C" (--temp) outside at the right. v30 (1.5 s): three more discs rise from the surface to their places;
    the chip says 30 °C at once. */
@@ -2125,7 +2139,7 @@ D.lesson76={SP,WV,MM,AIR,VP,VPM,TUBE,MIX,WE,AIRM,K,R,RGAS,MB,MB_SL,MB_N,AL,SH,MS
 <symbol id="ic-pp" viewBox="0 0 160 120"><rect x="14" y="14" width="112" height="92" rx="6" class="f-card k-ink" stroke-width="5"/><circle cx="50" cy="44" r="14" class="f-n2 k-ink" stroke-width="3"/><circle cx="88" cy="78" r="14" class="f-n2 k-ink" stroke-width="3"/><path d="M136 34a44 44 0 0 1 0 52" fill="none" class="k-an" stroke-width="6" stroke-linecap="round"/></symbol>
 <symbol id="ic-dl" viewBox="0 0 160 120"><rect x="10" y="14" width="104" height="92" rx="6" class="f-card k-ink" stroke-width="5"/><circle cx="38" cy="42" r="13" class="f-n2 k-ink" stroke-width="3"/><circle cx="84" cy="40" r="13" class="f-o2 k-ink" stroke-width="3"/><circle cx="60" cy="80" r="13" class="f-ar k-ink" stroke-width="3"/><circle cx="138" cy="60" r="16" class="f-card k-an" stroke-width="4"/><path d="M138 60l9-9" class="k-an" stroke-width="4" stroke-linecap="round"/></symbol>
 <symbol id="ic-mf" viewBox="0 0 160 120"><rect x="8" y="40" width="144" height="40" rx="4" class="f-card k-ink" stroke-width="4"/><path d="M36.8 40v40M65.6 40v40M94.4 40v40M123.2 40v40" class="k-ink" stroke-width="3"/><circle cx="22" cy="60" r="11" class="f-n2 k-ink" stroke-width="3"/><circle cx="51" cy="60" r="11" class="f-n2 k-ink" stroke-width="3"/><circle cx="80" cy="60" r="11" class="f-n2 k-ink" stroke-width="3"/><circle cx="109" cy="60" r="11" class="f-o2 k-ink" stroke-width="3"/><circle cx="138" cy="60" r="11" class="f-o2 k-ink" stroke-width="3"/></symbol>
-<symbol id="ic-vp" viewBox="0 0 160 120"><path d="M30 10v100h100V10" fill="none" class="k-ink" stroke-width="5"/><rect x="33" y="76" width="94" height="32" class="f-wat"/><path d="M33 76h94" class="k-ink" stroke-width="3"/><circle cx="62" cy="34" r="12" class="f-wv k-ink" stroke-width="3"/><circle cx="62" cy="34" r="6.6" fill="none" class="k-ink" stroke-width="2.5"/><circle cx="100" cy="48" r="12" class="f-wv k-ink" stroke-width="3"/><circle cx="100" cy="48" r="6.6" fill="none" class="k-ink" stroke-width="2.5"/><path d="M48 70V54M42 60l6-8 6 8" fill="none" class="k-ink" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-vp" viewBox="0 0 160 120"><path d="M30 10v100h100V10" fill="none" class="k-ink" stroke-width="5"/><rect x="33" y="76" width="94" height="32" class="f-wat"/><path d="M33 76h94" class="k-ink" stroke-width="3"/><circle cx="62" cy="34" r="12" class="f-wv k-ink" stroke-width="3"/><circle cx="62" cy="34" r="6.6" fill="none" class="k-vring" stroke-width="2.5"/><circle cx="100" cy="48" r="12" class="f-wv k-ink" stroke-width="3"/><circle cx="100" cy="48" r="6.6" fill="none" class="k-vring" stroke-width="2.5"/><path d="M48 70V54M42 60l6-8 6 8" fill="none" class="k-ink" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="ic-mx" viewBox="0 0 160 120"><rect x="18" y="12" width="124" height="96" rx="6" class="f-card k-ink" stroke-width="5"/><circle cx="48" cy="40" r="13" class="f-n2 k-ink" stroke-width="3"/><circle cx="96" cy="36" r="13" class="f-ar k-ink" stroke-width="3"/><circle cx="70" cy="80" r="13" class="f-o2 k-ink" stroke-width="3"/><circle cx="114" cy="78" r="13" class="f-n2 k-ink" stroke-width="3"/></symbol>
 <symbol id="ic-m1" viewBox="0 0 160 120"><path d="M8 66h144v46H8Z" class="f-wat"/><path d="M8 66h144" class="k-ink" stroke-width="3"/><path d="M8 112h144" class="k-ink" stroke-width="4"/><path d="M62 96V12h36v84" fill="none" class="k-ink" stroke-width="4"/><path d="M64 46h32v48H64Z" class="f-wat"/><path d="M64 46h32" class="k-ink" stroke-width="2"/><path d="M98 24h8M98 34h8M98 44h8" class="k-ink" stroke-width="3"/></symbol>
 <symbol id="ic-m2" viewBox="0 0 160 120"><rect x="44" y="20" width="72" height="92" rx="24" class="f-card2 k-ink" stroke-width="4"/><rect x="68" y="6" width="24" height="16" rx="4" class="f-card2 k-ink" stroke-width="3"/><circle cx="68" cy="50" r="11" class="f-he k-ink" stroke-width="3"/><circle cx="92" cy="66" r="11" class="f-o2 k-ink" stroke-width="3"/><circle cx="70" cy="88" r="11" class="f-he k-ink" stroke-width="3"/></symbol>
@@ -2148,7 +2162,7 @@ D.lesson76={SP,WV,MM,AIR,VP,VPM,TUBE,MIX,WE,AIRM,K,R,RGAS,MB,MB_SL,MB_N,AL,SH,MS
   ]);</script>
 </section>
 
-<section class="slide t-hook" id="s02" data-period="1" data-title="Two throwers, one door" data-sec="Hook" data-ref="Reading §7.6.1 (an everyday puzzle)">
+<section class="slide t-hook" id="s02" data-period="1" data-title="Two throwers, one door" data-sec="Hook" data-ref="Reading §7.6.1">
   <h2>Two throwers, one door</h2>
   <div class="body">
     <div class="sim" id="s02-sim" data-sim="throw" aria-label="A drawing: two friends stand at the left, each beside a bucket of balls, tennis balls by one and rubber balls by the other, and a garage door at the right; the first friend throws three tennis balls, one every 1.5 seconds, each hitting the door and dropping; then both throw, the second friend's two rubber balls between the first friend's, on the same beat as before."></div>

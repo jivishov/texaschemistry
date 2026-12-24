@@ -4,7 +4,7 @@
 // 12 px panel margin, no label in a region where particles are, the tube's wide layout within 1,472 px and its narrow one within 760 px,
 // the caption line with its badge); the meta() facts of plan section 4 (facts.js STAGES); the lesson sheet's printed values recomputed
 // (facts.js ARITH); the tube's readings against the reading's own U2.overWaterSim.at, run in the reading's page; the water-vapor band of
-// the tube's bar (#4fc3dc between --ink edges, no --an text touching it); the canvas texts (14 words or fewer, no ellipsis); the
+// the tube's bar (#4fc3dc between its edges, no --an text touching it; the edges and the water vapor's ring in --vring, both themes); the canvas texts (14 words or fewer, no ellipsis); the
 // contrast of the canvas colors in both themes; each live stage's reduced-motion snapshot (one fixed picture).
 // With motion on, under the test's clock (60 frames a second): every live mix stage entered from its rest twin (or from the stage
 // before) and run 60 s: least gap 0 or more, no disc outside the box, the rms on screen 320 px/s or less per species in every 1 s
@@ -12,6 +12,7 @@
 // audit's overlap check every 5 s; the opening (3 px or less at 150 ms, moving at 1100 ms and at 3 s); the change mix -> mix/bar (the
 // largest step of a frame 2 times the steady one or less); the wall-hit marks; the hits per second per nm of wall for each species over
 // 20 s (reported, nothing asserted about them); Back to a rest twin restores its picture.
+// R2 (step 02): the gas-collection apparatus of every tube stage in every room (TUBEGEO).
 // Every scripted move of the deck (facts.js MOVES): at 150 ms within 3 px of the previous stage's drawn state; its time; eased ends;
 // the layout audit's overlap check at five moments; the tube's dashes during the move; at rest after it.
 // Copied in part from parts/lessons/7-4/scratch-check.js and adapted.
@@ -22,6 +23,36 @@ const path=require('path');
 /* the live chains: [animation, rest twin, live stages in order] */
 const CHAINS=[['mix','mix/still',['mix','mix/bar']],['mix','ar/still',['ar']],['mix','sum/still',['sum']]];
 const SECS=60,CAP=F.BOX.cap,PERIM=2*(F.BOX.W+F.BOX.H);
+/* R2 (step 02): the gas-collection apparatus checked from the tube's geometry. The delivery tube is an 8 px line along G.pipe; the glass
+   (the flask's sides, the trough's walls and floor, the inverted tube's walls and closed end) 4 px lines. Rules: no part of the delivery
+   tube meets any glass (centre lines 6 px apart or more); it crosses the trough's walls only above the rim; its far end lies inside the
+   inverted tube (between its walls, above its mouth), under the water outside and inside the tube; the mouth is under the water surface;
+   the scale counts down from the closed end (20, 40, 60 mL); wide: it starts inside the flask's neck, rises through the stopper and bends
+   20 px or more above it, outside the flask; narrow: it comes in from the room's left edge above the trough's rim. */
+const ptSeg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy;let t=L2?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+const crossSeg=(a,b,c,d)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
+const segDist=(a,b,c,d)=>crossSeg(a,b,c,d)?0:Math.min(ptSeg(a,c,d),ptSeg(b,c,d),ptSeg(c,a,b),ptSeg(d,a,b));
+const segsOf=P=>P.slice(1).map((q,i)=>[P[i],q]);
+function TUBEGEO(key,layout,G){const out=[],T=G.tube,tr=G.trough,P=G.pipe,clear=(G.pipeW+G.glassW)/2,end=P[P.length-1],r1=x=>Math.round(x*10)/10;
+  const glass={'the trough':segsOf([[tr.x0,G.rim],[tr.x0,tr.floor],[tr.x1,tr.floor],[tr.x1,G.rim]]),
+    'the inverted tube':segsOf([[T.tl,T.mouth],[T.tl,T.top+18],[T.tl+18,T.top],[T.tr-18,T.top],[T.tr,T.top+18],[T.tr,T.mouth]])};
+  if(G.flask)glass['the flask']=segsOf(G.flask.P);
+  const near={};for(const [n,S] of Object.entries(glass))near[n]=r1(Math.min(...segsOf(P).flatMap(([a,b])=>S.map(([c,d])=>segDist(a,b,c,d)))));
+  out.push([`the delivery tube meets no glass: least gap between centre lines ${Object.entries(near).map(([n,d])=>n+' '+d+' px').join(', ')} (${clear} px or more)`,Object.values(near).every(d=>d>=clear),{near,P}]);
+  const xs=[];segsOf(P).forEach(([a,b])=>[tr.x0,tr.x1].forEach(x=>{if((a[0]-x)*(b[0]-x)<0){const y=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);xs.push({x,y:r1(y)})}}));
+  out.push([`the delivery tube passes over the trough's rim (crossing the wall line at y ${xs.map(q=>q.y).join(', ')}; the rim at ${r1(G.rim)}, ${clear} px or more above it)`,xs.length>=1&&xs.every(q=>q.y<=G.rim-clear),xs]);
+  const wet=Math.max(G.yw,T.inner);
+  out.push([`its far end (${end.map(r1).join(', ')}) opens inside the inverted tube's mouth: between its walls (${T.tl} to ${T.tr}), above the mouth (${T.mouth}) and under the water outside (${r1(G.yw)}) and inside (${T.inner})`,
+    end[0]>=T.tl+clear&&end[0]<=T.tr-clear&&end[1]<T.mouth&&end[1]-G.pipeW/2>wet,{end,T,yw:G.yw}]);
+  const last=P[P.length-2];out.push([`the delivery tube enters the inverted tube from below, through the mouth (its last run from y ${r1(last[1])} up to ${r1(end[1])} at x ${r1(end[0])})`,last[0]===end[0]&&last[1]>T.mouth&&end[1]<T.mouth,{last,end}]);
+  out.push([`the inverted tube's mouth (${T.mouth}) is under the water surface (${r1(G.yw)})`,T.mouth>G.yw+clear,{mouth:T.mouth,yw:G.yw}]);
+  out.push([`the scale counts down from the closed end: ${T.marks.map(q=>q.v+' mL at '+q.y).join(', ')} (the closed end at ${T.top}, ${T.sp} px a mL)`,
+    T.marks.every((q,i)=>Math.abs(q.y-(T.top+q.v*T.sp))<.2&&(!i||q.y>T.marks[i-1].y))&&T.marks[0].y>T.top,T.marks]);
+  if(layout==='wide'){const F=G.flask,cx=(F.P[0][0]+F.P[F.P.length-1][0])/2,nw=F.P[F.P.length-1][0]-F.P[0][0],st=F.stopper;
+    out.push([`wide: it starts inside the flask's neck (${P[0].map(r1).join(', ')}; the neck ${r1(F.P[0][0])} to ${r1(F.P[F.P.length-1][0])} below ${r1(F.top)}), rises through the stopper (${st.map(r1).join(', ')}) and bends ${r1(st[1]-P[1][1])} px above it, outside the flask`,
+      F&&Math.abs(P[0][0]-cx)<=nw/2-clear&&P[0][1]>st[1]+st[3]&&P[0][1]<F.P[1][1]&&P[1][0]===P[0][0]&&P[1][0]>st[0]&&P[1][0]<st[0]+st[2]&&st[1]-P[1][1]>=20,{P0:P[0],P1:P[1],st,top:F.top}])}
+  else out.push([`narrow: it comes in from the room's left edge (${r1(P[0][0])}, the room from ${r1(G.x0)}) at y ${r1(P[0][1])}, above the trough's rim (${r1(G.rim)})`,P[0][0]<=G.x0+.5&&P[0][1]<=G.rim-clear&&P[1][1]===P[0][1],{P0:P[0],x0:G.x0,rim:G.rim}]);
+  return out}
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i).slice(0,3000)});
   /* ===== reduced motion ===== */
@@ -44,6 +75,8 @@ const SECS=60,CAP=F.BOX.cap,PERIM=2*(F.BOX.W+F.BOX.H);
     ok(`${key}: no canvas text cut at an edge`,v.out===0,v.out);
     ok(`${key}: every label and shape 12 px or more inside the panel's border (closest ${v.panel.min} px${v.panel.worst?', '+v.panel.worst:''}); drawn ${v.bounds&&v.bounds.join(' × ')} in ${v.host.join(' × ')}`,v.panel.min!=null&&v.panel.min>=12,v.panel);
     if(r.sim==='tube'){const lim=m.layout==='wide'?1472:760;ok(`${key}: the ${m.layout} layout within ${lim} px (drawn ${v.bounds[0]} px with its 12 px pad, in a host ${v.host[0]} px wide)`,v.bounds[0]<=lim+1)}
+    /* R2 (step 02): the apparatus makes physical sense, from the model's own geometry (cur.geo, centre lines as drawn) */
+    if(r.sim==='tube'){const G=c.geo;ok(`${key}: R2 the drawing's geometry is in its meta`,!!G);if(G)TUBEGEO(key,m.layout,G).forEach(([n,p,i])=>ok(`${key}: R2 ${n}`,p,i))}
     /* no label in a region where particles are (the box, the boxes, the flask, the jars and the balloon, the gas space) */
     const regs=r.sim==='mix'?[c.box]:r.sim==='vapor'?[c.gas]:['alone','share','mass'].includes(r.sim)?(c.regions||[]):[];
     if(regs.length){const inb=v.labels.filter(l=>regs.some(b=>meets(l,b,0)));ok(`${key}: no label meets a region where particles are (${regs.length} regions, ${v.labels.length} labels)`,regs.every(Boolean)&&!inb.length,inb)}
@@ -75,15 +108,27 @@ const SECS=60,CAP=F.BOX.cap,PERIM=2*(F.BOX.W+F.BOX.H);
   ok(`tube: the readings ${[18,22,30].map(t=>tm[t].mL+' mL at '+t+' °C').join(', ')} equal TUBE.at, facts.js (${[18,22,30].map(t=>F.tube(t).mL).join(', ')}) and the reading's own U2.overWaterSim.at (${RD.map(d=>d.mL+' mL at '+d.t+' °C').join(', ')})`,
     [18,22,30].every(t=>{const d=RD.find(d=>d.t===t);return d&&+d.mL===tm[t].mL&&tm[t].mL===F.tube(t).mL&&near(tm[t].pH2,d.pH2,1e-9)&&near(tm[t].pw,d.pw,1e-9)})&&
     eq([C('tube:matched').readout,C('tube:w30').readout,C('tube:y18').readout],[22,30,18].map(F.vText)),{RD,deck:[18,22,30].map(t=>({t,mL:tm[t].mL,pH2:tm[t].pH2,pw:tm[t].pw}))});
-  /* the tube's bar: the water-vapor band #4fc3dc between --ink edges, no --an text touching it */
-  {const x=first('tube','bar');await page.evaluate(i=>Deck.go(i,0),x.i);const c=C('tube:bar').bar;
+  /* the tube's bar: the water-vapor band #4fc3dc between its edges, no --an text touching it; the edges and the water vapor's inner ring
+     in --vring, in both themes: --ink in light (the light picture unchanged), the dark --slide in dark (step 02: the dark --ink was 1.78:1
+     on the cyan and 1.06:1 on the hydrogen band); the edge between the two bands separates them */
+  for(const th of ['light','dark']){const x=first('tube','bar');await page.evaluate(([i,th])=>{if(document.documentElement.dataset.theme!==th)Deck.theme(th);Deck.go(i,0)},[x.i,th]);const c=C('tube:bar').bar;
     const px=await page.evaluate(([id,b])=>{const cv=document.getElementById(id).querySelector('canvas'),k=cv.width/cv.clientWidth,ctx=cv.getContext('2d');
         const at=(x,y)=>{const d=ctx.getImageData(Math.round(x*k),Math.round(y*k),1,1).data;return '#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('')};
-        const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(),hex=s=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=s;return x.fillStyle};
-        const mid=b.x+35;return {inside:at(mid,b.top+b.hV/2),top:at(mid,b.top),between:at(mid,b.top+b.hV),ink:hex(ink),an:hex(getComputedStyle(document.documentElement).getPropertyValue('--an').trim())}},[x.host,c]);
-    const v=visits['tube:bar'],band=[c.x,c.top,70,c.hV],touch=v.labels.filter(l=>meets(l,band,2));
-    ok(`tube bar: the water-vapor band ${c.hV} px (the thinnest band; hydrogen ${c.hH} px) filled ${px.inside} (#4fc3dc) between --ink edges (${px.top} and ${px.between}, --ink ${px.ink}); no text touching it`,
-      px.inside==='#4fc3dc'&&px.top===px.ink&&px.between===px.ink&&!touch.length,{px,touch})}
+        const v=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim(),hex=s=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=s;return x.fillStyle};
+        const mid=b.x+35;return {inside:at(mid,b.top+b.hV/2),hydrogen:at(mid,b.top+b.hV+b.hH/2),top:at(mid,b.top),between:at(mid,b.top+b.hV),bottom:at(mid,b.top+b.hV+b.hH),left:at(b.x,b.top+b.hV+b.hH/2),
+          ink:hex(v('ink')),vring:hex(v('vring')),slide:hex(v('slide'))}},[x.host,c]);
+    const v=visits['tube:bar'],band=[c.x,c.top,70,c.hV],touch=v.labels.filter(l=>meets(l,band,2)),want=th==='light'?px.ink:px.slide;
+    ok(`${th} theme: tube bar: the water-vapor band ${c.hV} px (the thinnest band; hydrogen ${c.hH} px) filled ${px.inside} (#4fc3dc) over the hydrogen band ${px.hydrogen} (#e8e8e8); every edge in --vring ${px.vring} (${th==='light'?'--ink':'the dark --slide'}): top ${px.top}, between the bands ${px.between}, bottom ${px.bottom}, side ${px.left}; no text touching the vapor band`,
+      px.inside==='#4fc3dc'&&px.hydrogen==='#e8e8e8'&&px.vring===want&&[px.top,px.between,px.bottom,px.left].every(p=>p===px.vring)&&!touch.length,{px,touch});
+    const y=first('vapor','v22');await page.evaluate(i=>Deck.go(i,0),y.i);const P=C('vapor:v22').P,r=M('vapor:v22').discPx/2;
+    const ring=await page.evaluate(([id,P,rr])=>{const cv=document.getElementById(id).querySelector('canvas'),k=cv.width/cv.clientWidth,ctx=cv.getContext('2d');
+        const at=(x,y)=>{const d=ctx.getImageData(Math.round(x*k),Math.round(y*k),1,1).data;return '#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('')};
+        const hex=s=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=s;return x.fillStyle};
+        return {vring:hex(getComputedStyle(document.documentElement).getPropertyValue('--vring').trim()),px:P.map(q=>[0,Math.PI/2,Math.PI,3*Math.PI/2].map(a=>at(q[0]+rr*Math.cos(a),q[1]+rr*Math.sin(a)))),
+          fill:P.map(q=>at(q[0]+rr*.78,q[1]))}},[y.host,P,r*.56]);
+    ok(`${th} theme: vapor v22: each water-vapor disc's inner ring in --vring ${ring.vring} (${th==='light'?'--ink':'the dark --slide'}) at four points on ${P.length} discs, the cyan between ring and outline`,
+      ring.vring===want&&P.length===5&&ring.px.every(a=>a.every(p=>p===ring.vring))&&ring.fill.every(p=>p==='#4fc3dc'),ring)}
+  await page.evaluate(()=>Deck.theme('light'));
   const badT=allTexts.filter(x=>F.NO_MARKS.test(x.t));
   ok(`no canvas text holds an ellipsis (${allTexts.length} texts)`,!badT.length&&allTexts.length>100,badT);
   /* the canvas sentences and labels: 14 words or fewer each (by unique text) */
@@ -100,7 +145,7 @@ const SECS=60,CAP=F.BOX.cap,PERIM=2*(F.BOX.W+F.BOX.H);
   for(const th of ['light','dark']){const c=await page.evaluate(th=>{if(document.documentElement.dataset.theme!==th)Deck.theme(th);const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue('--'+n).trim();
       const hex=s=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=s;return x.fillStyle};const card=hex(v('card')),slide=hex(v('slide')),panel=hex(Deck.mix(card,slide,.5));
       const chip=n=>({ink:hex(v(n)),fill:hex(Deck.mix(hex(v(n)),card,.93))});
-      return {panel,card,slide,card2:hex(v('card2')),ink:hex(v('ink')),muted:hex(v('muted')),e:hex(v('e')),an:hex(v('an')),temp:hex(v('temp')),accent:hex(v('accent')),warm:hex(v('warm')),water:hex(v('water')),metal:hex(v('metal')),line:hex(v('line')),
+      return {panel,card,slide,card2:hex(v('card2')),ink:hex(v('ink')),vring:hex(v('vring')),muted:hex(v('muted')),e:hex(v('e')),an:hex(v('an')),temp:hex(v('temp')),accent:hex(v('accent')),warm:hex(v('warm')),water:hex(v('water')),metal:hex(v('metal')),line:hex(v('line')),
         chips:{accent:chip('accent'),temp:chip('temp'),warm:chip('warm'),an:chip('an')}}},th);
     const T=CT[th]={'labels --ink on the panel':contrast(c.ink,c.panel),'labels --muted on the panel':contrast(c.muted,c.panel),'values --an on the panel':contrast(c.an,c.panel),
       'counts --e on the panel':contrast(c.e,c.panel),'amounts --accent on the panel':contrast(c.accent,c.panel),'--accent chip':contrast(c.chips.accent.ink,c.chips.accent.fill),'--temp chip':contrast(c.chips.temp.ink,c.chips.temp.fill),
@@ -109,11 +154,12 @@ const SECS=60,CAP=F.BOX.cap,PERIM=2*(F.BOX.W+F.BOX.H);
     ok(`${th} theme: canvas labels and chips 4.5:1 or more against their fills (lowest ${lo[0]} ${lo[1].toFixed(2)}:1)`,lo[1]>=4.5,T);
     const O=CT[th+' outlines']={'outlines --ink on the panel':contrast(c.ink,c.panel),'outlines --ink on --card':contrast(c.ink,c.card),'outlines --ink on --card2':contrast(c.ink,c.card2),
       'outlines --ink on --water':contrast(c.ink,c.water),
-      'wall-hit marks --an on the panel':contrast(c.an,c.panel),'the dashed level line and the bar ticks --muted on the panel':contrast(c.muted,c.panel),'the ground and door --ink on the panel':contrast(c.ink,c.panel)};
+      'wall-hit marks --an on the panel':contrast(c.an,c.panel),'the dashed level line and the bar ticks --muted on the panel':contrast(c.muted,c.panel),'the ground and door --ink on the panel':contrast(c.ink,c.panel),
+      'the water-vapor ring --vring on #4fc3dc':contrast(c.vring,'#4fc3dc'),'the bar edges --vring on hydrogen #e8e8e8':contrast(c.vring,'#e8e8e8'),'the bar edges --vring on the vapor band #4fc3dc':contrast(c.vring,'#4fc3dc')};
     const lm=Object.entries(O).sort((a,b)=>a[1]-b[1])[0];
     ok(`${th} theme: outlines, marks, rings and lines 3:1 or more against what they meet (lowest ${lm[0]} ${lm[1].toFixed(2)}:1)`,lm[1]>=3,O);
     CT[th+' fills (reported)']={'N2 on the panel':contrast('#3050f8',c.panel),'O2 on the panel':contrast('#ff3020',c.panel),'Ar on the panel':contrast('#9a5bd8',c.panel),'He on the panel':contrast('#e8912d',c.panel),
-      'water vapor on the panel':contrast('#4fc3dc',c.panel),'the water-vapor ring --ink on #4fc3dc':contrast(c.ink,'#4fc3dc'),'the bar edges --ink on hydrogen #e8e8e8':contrast(c.ink,'#e8e8e8'),'--water on --card':contrast(c.water,c.card),'--metal on the panel':contrast(c.metal,c.panel)}}
+      'water vapor on the panel':contrast('#4fc3dc',c.panel),'--ink on #4fc3dc (the ring before step 02)':contrast(c.ink,'#4fc3dc'),'--ink on hydrogen #e8e8e8 (the edges before step 02)':contrast(c.ink,'#e8e8e8'),'hydrogen #e8e8e8 on the panel':contrast('#e8e8e8',c.panel),'--water on --card':contrast(c.water,c.card),'--metal on the panel':contrast(c.metal,c.panel)}}
   await page.evaluate(()=>Deck.theme('light'));await page.context().close();
   /* ===== motion on, under the test's clock ===== */
   const ctx=await browser.newContext({viewport:{width:1920,height:1080}});await ctx.clock.install({time:1e6});const cp=await ctx.newPage();

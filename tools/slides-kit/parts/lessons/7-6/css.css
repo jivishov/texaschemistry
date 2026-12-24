@@ -3,6 +3,10 @@
 /* lesson tokens (css-71): the temperature --temp (a kelvin or Celsius value when it is the subject); the pale neutral water --water */
 :root{--temp:#b05500;--water:#dbe7ec}
 :root[data-theme="dark"]{--temp:#ff9a52;--water:#27414a}
+/* the water vapor's inner ring and the hydrogen band's edges (step 02): --ink in light; in dark the dark --slide, since the dark --ink is
+   1.78:1 on the cyan #4fc3dc and 1.06:1 on the hydrogen #e8e8e8 (the dark --slide: 8.59:1 and 14.47:1) */
+:root{--vring:var(--ink)}
+:root[data-theme="dark"]{--vring:var(--slide)}
 /* css-71: the dark theme's particles violet */
 :root[data-theme="dark"]{--e:#cc99ff}
 /* wide concept slides (css-71): a band under the picture (.ptrow) with the frame's caption rows (44 px) and the model caption (34 px)
@@ -75,7 +79,7 @@
 .wsteps li:has(sub),.wsteps li:has(sup),.steps li:has(sub){line-height:1.15}
 /* the lesson's drawing colors (css-71): the temperature, the species discs in the reading's colors (the sims' SP), each with its --ink
    outline; new: the water --water, oxygen, argon and the water vapor (the deck's cyan, drawn with its inner ring) */
-.f-temp{fill:var(--temp)}.k-temp{stroke:var(--temp)}.f-wat{fill:var(--water)}
+.f-temp{fill:var(--temp)}.k-temp{stroke:var(--temp)}.f-wat{fill:var(--water)}.k-vring{stroke:var(--vring)}
 .f-n2{fill:#3050f8}.f-o2{fill:#ff3020}.f-ar{fill:#9a5bd8}.f-he{fill:#e8912d}.f-etoh{fill:#2e9e5b}.f-wv{fill:#4fc3dc}
 /* slide 2 (t-hook): the puzzle card under the lines, at 40 px (css-71) */
 .anl{display:flex;align-items:baseline;gap:18px;margin:0}.anl .tag{margin:0;flex:none}.anl .anlt{font-size:40px;line-height:1.15;margin:0}

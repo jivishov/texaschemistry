@@ -397,6 +397,16 @@ const jac=(a,b)=>{const A=new Set(tok(a)),B=new Set(tok(b));let n=0;A.forEach(w=
   ok(`slide 5 the Unit 7 legend: six entries ("${LG.join('", "')}"), 7.1's four word for word with 7.1's swatches (the markup identical), then moles (--accent badge) and grams (--warm badge)`,
     eq(LG,['pressure (P)','temperature (T)','particles (number, speed, energy)','gas particle (color = which gas)','moles (amount)','grams (mass)'])&&sw71.length===4&&eq(sw76,sw71)&&LGB.some(b=>b.c==='i-mol'&&b.t==='mol')&&LGB.some(b=>b.c==='i-g'&&b.t==='g'),{LG,LGB,same:eq(sw76,sw71)});
 
+  /* step 02: the water vapor's inner ring and the tube bar's edges in the lesson token --vring: --ink in light, the dark --slide in dark;
+     3:1 or more against the cyan and the hydrogen band in this theme; slide 5's vapor-pressure icon draws its two rings with it */
+  const VR=await page.evaluate(()=>{const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue('--'+n).trim(),hex=s=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=s;return x.fillStyle};
+    const sym=document.getElementById('ic-vp'),rings=sym?[...sym.querySelectorAll('circle.k-vring')]:[];
+    const use=document.querySelector('#s05-w4 use'),st=rings.map(c=>getComputedStyle(c).stroke);
+    return {theme:document.documentElement.dataset.theme||'light',vring:hex(v('vring')),ink:hex(v('ink')),slide:hex(v('slide')),rings:rings.length,stroke:st.map(hex),icon:!!use}});
+  const vrWant=VR.theme==='dark'?VR.slide:VR.ink;
+  ok(`${VR.theme} theme: --vring ${VR.vring} (${VR.theme==='dark'?'the dark --slide':'--ink'}): ${F.contrast(VR.vring,'#4fc3dc').toFixed(2)}:1 on the water vapor's cyan, ${F.contrast(VR.vring,'#e8e8e8').toFixed(2)}:1 on the hydrogen band; slide 5's vapor-pressure icon draws its ${VR.rings} rings in it`,
+    VR.vring===vrWant&&F.contrast(VR.vring,'#4fc3dc')>=3&&F.contrast(VR.vring,'#e8e8e8')>=3&&VR.rings===2&&VR.icon&&VR.stroke.every(c=>c===VR.vring),VR);
+
   /* 8. B6: the captions frame by frame: every shown picture's caption in the band, exactly; no caption on a frame with no picture */
   const CAPW={mix:'A model, slowed about '+SLOW.text+' times, in a box 12 nm long. Particles drawn 2.75 times their real size, and closer than in air. Colors are a code.',
     alone:'Three boxes: the same size and temperature. Particles drawn 3.5 times their real size. Colors are a code.',share:'A sketch: 3 helium atoms for every 1 argon atom, at 25 °C. Not to scale.',
@@ -467,7 +477,7 @@ const jac=(a,b)=>{const A=new Set(tok(a)),B=new Set(tok(b));let n=0;A.forEach(w=
   ok(`every visible block that wraps and holds a sub or sup (a sub or sup element, or a subscript character such as ₂) has a line-height of 1.15 × its font size or more (${LHB.length} block-frames; lowest ${LHB.length?Math.min(...LHB.map(x=>x.ratio||0)).toFixed(2):'-'})`,!lhBad.length,lhBad.slice(0,20));
 
   /* 12. ids, titles, templates, references, periods, checks, timers, ellipsis */
-  const PT_=[['t-cover',"Dalton's law of partial pressures",'Reading §7.6'],['t-hook','Two throwers, one door','Reading §7.6.1 (an everyday puzzle)'],['t-launch','Hydrogen over water in San Antonio','Reading §7.6 opener'],
+  const PT_=[['t-cover',"Dalton's law of partial pressures",'Reading §7.6'],['t-hook','Two throwers, one door','Reading §7.6.1'],['t-launch','Hydrogen over water in San Antonio','Reading §7.6 opener'],
     ['t-routine','Predict now','Reading §7.6 Before you read'],['t-words','Targets and words','Reading §7.6 Vocabulary'],['t-concept wide','Two gases in one box','Reading §7.6.1'],['t-concept wide',"Dalton's law",'Reading §7.6.1'],
     ['t-concept wide',"Each gas's own pressure",'Reading §7.6.1'],['t-concept wide','Mole fraction','Reading §7.6.2'],['t-concept wide','Equal masses of two gases','Reading §7.6.2'],['t-concept','The partial pressures of air','Reading §7.6.1, §7.6.2'],
     ['t-summary tfill','One picture: each gas pushes as if alone','Reading Review'],['t-turn two','Warm-up','Reading §7.6.1, §7.6.2'],['t-concept wide','Up a mountain and under the Gulf','Reading §7.6.2'],['t-concept wide','Water vapor in the tube','Reading §7.6.3'],
