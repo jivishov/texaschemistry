@@ -26,3 +26,115 @@
 /* a big card over a wide slide's picture area (css-66) */
 .pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
 .pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+/* slide 3 (t-launch): the room above its caption band (css-66) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+/* slide 19 (t-example): the picture 58%, the column 42% (css-66) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.t-example.w58.yd>.body{grid-template-columns:minmax(0,1fr)}.t-example.w58.yd .leftcol{display:none}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 13 (t-summary tfill): the two ions with their waters and the caption in the left column (900 px), the chain of five steps, then
+   the write card, in a 540 px column right (css-71's grid) */
+#s13>.body,.t-summary.tfill>.body.s13g{display:grid;grid-template-columns:minmax(0,1fr) 540px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}.pcol>.simcap{flex:none}
+/* ===== the deck's other slides (B12): rules copied from parts/lessons/6-6/css.css (css-66) where marked, ids adapted; the rest new ===== */
+/* a second host over the whole picture area (slide 12: the 3D shells on the crystal's area); one shown at a time (css-66) */
+.t-concept.wide>.body>.sim.over{position:absolute;inset:0}
+/* a check that stands alone on a wide slide fills the picture area (css-66) */
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+/* a card over the picture area at 52 px, so it reads across the room it covers (css-66) */
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option (css-66) */
+.check .opts:not(.col1){margin-top:28px}
+/* checks in an accumulating column (css-66) */
+.acc .check .opts.col1 .opt{font-size:40px}.acc .check .q{font-size:40px}
+.acc>.card.check{padding-left:22px;padding-right:22px}.acc .check .opts:not(.col1) .opt{font-size:36px}
+.sidecol.acc .check .opts.col1 .opt{font-size:36px}.sidecol.acc .check .af>p{font-size:36px}
+/* Predict now (slide 4, pick mode): the picked option filled solid --accent with --slide text, its letter badge inverted; the others
+   drop to 0.4; no ✓ or ✗; the layout does not move (css-66) */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
+/* slide 4: each question card fills the row below the prompt (css-66) */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+.pn .pnq{display:flex;flex-direction:column;gap:20px;min-height:0}.pn .pnq>.stack{flex:1 1 auto;min-height:0;height:auto}
+/* a write-frame blank and the punctuation after it never break apart (gapkeep); a working breaks only after its "=" (eqline) (css-66) */
+.gapk{white-space:nowrap}
+.nw{white-space:nowrap}
+/* a wrapping block that holds a subscript or a superscript keeps its lines apart (6.3's rule; B12) */
+.card p:has(sub),.card p:has(sup),.isteps li:has(sup),.tbl td:has(sup),.frames li:has(sup),.check .q:has(sup),.opt:has(sup),.ans:has(sup),.caprow:has(sup),.ican li:has(sup){line-height:1.15}
+/* slide 2 (t-hook): the everyday-model card under the lines, at 40 px (css-66) */
+.anl{display:flex;align-items:baseline;gap:18px;margin:0}.anl .tag{margin:0;flex:none}.anl .anlt{font-size:40px;line-height:1.15;margin:0}
+/* slide 3 (t-launch): once the driving question is up it fills the room, at 56 px (plan slide 3); the write row's timer at 64 px (css-66) */
+#s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}
+#s03-dq.on{display:flex}
+#s03 .timer{font-size:64px;padding:6px 18px 10px}
+#s03-dq>p{font-size:56px;line-height:1.15}
+/* the lesson's drawing colors (docs/handoff-8-1.md): atoms in their element's color, the pale fills of the code */
+.f-o{fill:#e3332a}.f-h{fill:#f4f4f4}.f-na{fill:#9b5ce0}.f-cl{fill:#35c635}.f-solv{fill:var(--solvent)}.f-solu{fill:var(--solute)}.f-np8{fill:var(--npliq)}
+/* slide 5: the target cards; eight word cards in four frames of two, one under the other */
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+.t-words .words.w2{grid-template-columns:minmax(0,1fr)}
+.t-words .wcard{grid-template-columns:190px minmax(0,1fr);padding:10px 26px;align-content:center}.t-words .wcard svg{width:190px;height:142px;grid-row:1/4}
+.t-words .wcard>p{margin:0}.t-words .wcard .es{color:var(--muted)}
+.t-words .wcard .t{font-size:52px}.t-words .wcard .es{font-size:40px}.t-words .wcard .m{font-size:44px}
+.t-words .stack>.card.on{display:flex;flex-direction:column;justify-content:center;gap:12px}.t-words .ican{gap:18px}.t-words .ican li{padding:14px 26px}
+/* slide 5: the legend: ions and partial charges as badges, solvent and solute as their fills with --ink text, mass, the dashed attraction */
+.legend .sw{height:46px;width:auto;flex:none}.legend i.i-m{background:var(--warm);color:var(--slide)}
+.legend>.lsw{padding:0 18px;border:3px solid var(--ink);border-radius:12px;color:var(--ink)}.f8-solv{background:var(--solvent)}.f8-solu{background:var(--solute)}
+/* slide 7 (t-concept wide, no picture): the solutions table, the prediction under it (css-71's timeline column) */
+.tlcol{display:flex;flex-direction:column;gap:16px;height:100%}
+.tlcol>.blk:not(.on){display:none}.tlcol>.card{flex:none}.tlcol .card .big{font-size:52px;line-height:1.15;margin:0}
+.tbl.sol{border-spacing:0 10px}.tbl.sol td{font-size:44px;line-height:1.15;padding:10px 24px}.tbl.sol td:first-child{width:300px}.tbl.sol .tv{display:inline}
+#s07-pr.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+/* slide 13 (t-summary tfill): the chain in the 540 px column right of the picture; the write card takes its place */
+#s13 .pcol>.simcap{text-align:center}
+.s13l{display:flex;flex-direction:column;min-width:0;min-height:0}.s13l>.pcol{flex:1 1 auto}
+.s13r{display:flex;flex-direction:column;min-width:0;min-height:0}.s13r>.blk:not(.on){display:none}
+.tbl.rvt{border-spacing:0 8px;height:100%}.tbl.rvt td{font-size:38px;line-height:1.15;padding:6px 16px;font-weight:600;vertical-align:middle}
+.tbl.rvt .rv{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:baseline}.tbl.rvt .rn{font-family:var(--mono);color:var(--accent);font-weight:700}
+#s13-w.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:18px 26px}
+#s13-w .frames{margin:0;gap:14px}#s13-w .frames li{font-size:40px;line-height:1.2}#s13-w .gap{width:2.4em}
+#s13-w .bank{margin:0;gap:10px}#s13-w .bank span{font-size:36px;padding:0 12px}#s13-w>.timer{align-self:flex-start;font-size:56px;padding:4px 14px 8px}
+/* slide 14: the warm-up table at 36 px; in the re-flowed copy of a zoomed row, the question over its answer; the three write frames in
+   the card, one line each, the blanks shorter (css-66) */
+.tbl.wu td{font-size:36px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:52%}#s14 .tbl.wu{border-spacing:0 8px}
+.zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
+#s14 .qrow .card{padding:8px 22px}#s14 .qrow .card>p:first-child{font-size:38px;margin:0}#s14 .qrow .frames{margin:2px 0}
+#s14 .qrow .frames li{font-size:38px;line-height:1.2}#s14 .qrow .gap{width:3.4em}#s14 .qrow .bank span{font-size:34px;padding:0 12px}#s14 .qrow .bank{gap:8px;margin-top:6px}
+#s14>.body>.qrow.blk:not(.on){display:none}#s14>.body>.qrow{grid-row:1}#s14>.body>.tbl{grid-row:2}
+/* an answer's working breaks only after its "=" (eqline) */
+.check .ans .nw{display:inline}
+/* slide 19 (t-example): on the you do the picture steps back and the table takes the whole width; each step one paragraph, its number first; the I do and we do lines; the you-do rows stacked, the question over
+   its frame and its answer (css-66) */
+.t-example.w58 .stepscard .steps li{display:block;font-size:36px;line-height:1.15}.t-example.w58 .stepscard .steps .k{margin-right:14px}
+.ido .isteps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}.ido .isteps>.blk:not(.on){display:none}.ido .isteps li{font-size:38px;line-height:1.15}
+.tbl.compact td{padding:4px 18px}.tbl.yd td{font-size:34px;line-height:1.1;padding:2px 14px}
+.tbl.ydstack td{display:block;width:auto!important;border-radius:18px!important;border:2px solid var(--line)!important;padding:6px 16px;line-height:1.05}
+.tbl.ydstack td>span{display:block;max-width:none}.tbl.ydstack .yq{font-weight:700}.tbl.ydstack .ya{color:var(--ok);font-weight:700;margin-top:2px}.tbl.ydstack{border-spacing:0 6px}
+.tbl.ydstack .yf{margin-top:4px}
+.zflow .tbl.ydstack td{max-width:1400px;line-height:1.2}
+#s19 .tbl.ydstack{border-spacing:0 10px}#s19 .tbl.ydstack td{padding:12px 26px;line-height:1.18;font-size:42px}#s19 .tbl.ydstack .ya{margin-top:6px}#s19 .yf .gap{width:2.4em}
+.ydw{display:flex;flex-direction:column;gap:10px;min-height:0}.ydw.blk:not(.on){display:none}
+#s19 .qrow{gap:16px;align-items:center}#s19 .qrow .card{padding:8px 20px}#s19 .qrow .card p{font-size:40px;margin:0}
+/* a you-do row's frame and its answer share one place: the answer takes the frame's place when it shows */
+#s19 .yfa{display:grid}#s19 .yfa>span{grid-area:1/1;display:block}
+#s19 .timer{font-size:52px;padding:2px 14px 6px}
+/* slide 20: five rows (css-66) */
+#s20 .steprows{gap:8px}
+/* the checkpoints (slides 21 to 23): a frame's blanks and its words on one line; the bank's chips at 34 px (css-66) */
+#s21 .frames li,#s22 .frames li,#s23 .frames li{font-size:40px}#s21 .gap,#s22 .gap,#s23 .gap{width:3.6em}#s21 .bank span,#s22 .bank span,#s23 .bank span{font-size:34px;padding:0 14px}
+/* slide 24: the driving question stays on screen while students write; the exit ticket tighter (css-66) */
+.t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 24px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15}
+/* slide 26: three mission cards (css-66) */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
