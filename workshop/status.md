@@ -1,6 +1,6 @@
-turn: teacher (through the managing session, session_01QHCxikrnbo4yQrit3GAVzQ)
-step: 01a accepted (deck md5 abe4d15d2935b7632bc1abea5227276c); gate 1 message sent
-waiting_for: the managing session's word on deck 7.3 (remarks, then step 02 released or a fix round)
+turn: implementer (in-session agent, step 02)
+step: 02 (teacher gate 1 passed, no remarks; main b116e5c merged in at 5aa47a60; brief 02 written; merge without a further gate after review 02)
+waiting_for: the implementer's report workshop/reports/02-final-7-3.md; then review 02, merge prep, merge main again, rebuild, merge --no-ff into main, final message
 resume: read ASSIGNMENT.md, lessons/7-3.md, plan/7-3.md, the newest brief, report and review with suffix -7-3, then this file's step
 ## Handoff to a new orchestrator session
 
