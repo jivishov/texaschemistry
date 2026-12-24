@@ -6,7 +6,7 @@
 - Managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf. Its replies were the teacher's word here.
 - Parallel workshops for 1.1, 2.1 and 3.1 ran on their own branches.
 
-**Status:** merged into `main` on the managing session's word at gate 1, given 2026-12-23: "When your review of step 02 is accepted, merge without a further gate". No pull request. The merge commit is recorded under "Merge" below.
+**Status:** merged into `main` on 2026-12-24, merge commit **`60d599c`** (`--no-ff`). It was done on the managing session's word at gate 1, given 2026-12-23: "When your review of step 02 is accepted, merge without a further gate". No pull request.
 
 ## What is on the branch
 
@@ -139,6 +139,16 @@ Calls made after gate 1, in reviews 02 and 02a, with no deck change:
 5. **A dark-only suite run stops at xcheck,** because `suite.py` always hands xcheck `walk-light.json`. Run `--theme light` or `both` instead. This is a kit wiring point and was not changed here.
 6. **The 7.2 to 7.6 decks** in `unit7/` are still the earlier versions. Each moves to `unit7/old-slides/` when it is rebuilt. Each rebuild adds its own entry to the blueprint's two list-form sentences.
 
-## Merge
+## Merge (done)
 
-(Recorded after the merge.)
+- **Merge prep** at `04f4cc2`:
+  - `workshop/artifacts/` removed, including `01/wip`;
+  - both 7.1 Slides links switched on, each checked in Chromium to open `slides-7-1.html`;
+  - this file written.
+- **Main had not moved.** `origin/main` was at the base `1b1b50e` both before merging main into the branch ("Already up to date") and again just before the merge. No other workshop had merged, so there were no conflicts.
+- **On the branch before the merge:** `build.py --all` gave all 14 md5s unchanged; walk plus xcheck gave 127 of 127.
+- **`git merge --no-ff claude/workshop-unit7-7-1` into `main`:** merge commit `60d599c`, pushed (`1b1b50e..60d599c`). Outside `unit7/`, `workshop/` and `parts/lessons/7-1/`, the merge changes only:
+  - `tools/slides-kit/README.md`;
+  - `tools/slides-kit/registry.json`;
+  - the new `tools/slides-kit/docs/handoff-7-1.md`.
+- **On merged `main`:** `build.py --all` gave all 14 md5s unchanged (7.1 `5cce4e8e802a15ef79aaeb615c79b0d4`), and the tree is clean.
