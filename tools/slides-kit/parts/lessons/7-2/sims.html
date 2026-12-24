@@ -532,13 +532,13 @@ D.sim('card',function(host){
    each 100 px per 101.325 kPa, heads 60 px), two pressure bars right of it (0 to 120 kPa, 80 px wide, --an), 60 px discs that never
    touch each other, an arrow or a wall: inside three in each of the two lanes between the arrow rows, outside eight beside the can.
    bal: room air inside and out. steam (1.5 s): on the hot plate, five air discs leave through the opening one by one and steam takes
-   their place; the chip 100 °C. cond (1.0 s, the answer picture; 1.0 s so the walk shot at 1.1 s shows the settled 2.34 kPa): upside down in the dish, four steam discs condense to two drops at
-   the inside top ("a few drops"), the inside bar falls to 2.34 kPa, the inside arrows vanish under 6 px, the walls cave in; the chip
+   their place; the chip 100 °C. cond (1.0 s, the answer picture; 1.0 s so the walk shot at 1.1 s shows the settled 2.3 kPa): upside down in the dish, four steam discs condense to two drops at
+   the inside top ("a few drops"), the inside bar falls to 2.3 kPa (labeled to one decimal), the inside arrows vanish under 6 px, the walls cave in; the chip
    20 °C. cool (the what-if): upside down, every disc kept, 79.6 kPa inside, the can not crushed, "if the gas only cooled" above it.
    Every chip and label outside the can. */
 const CANS=['start','heat','flip','crush','bal','steam','cond','cool'],CAN_SCENE=s=>['start','heat','flip','crush'].includes(s);
 const CAN_CAP={scene:['A drawing of a teacher demonstration.'],part:['A sketch, not to scale: particles drawn far larger, and far fewer.']};
-const kPa2=v=>(v>=10?fix(v,1):fix(v,2))+NB+'kPa';
+const kPa2=v=>fix(v,1)+NB+'kPa'; /* one decimal: 101.3, 79.6, 2.3 (teacher review R1: the answer line's rounding) */
 D.sim('can',function(host){
   const st=stats();let last={};
   (function(){const s=firstStage(host);if(s)captions(host,CAN_SCENE(s)?CAN_CAP.scene:CAN_CAP.part)})();

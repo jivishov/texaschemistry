@@ -716,17 +716,18 @@ S.append(slide('s21','t-routine t-exit','Predictions and exit ticket','Exit tick
   dict(show='s21-sample',cls={'s21-r4':'done','s21-r5':'now'},note='Compare the claim and the evidence with the sample.'),
   dict(hide=['s21-fr','s21-check','s21-sample'],show='s21-sample2',note='Compare the reasoning with the sample; the second card replaces the first (the 35-word budget). A correct number does not prove a correct setup. Collect the tickets.')]))
 # ---------- 22 rate your learning
-T = [(a, b, c) for (a, b), c in zip(ICAN, ['slides 6 to 8','slides 9 to 11','slides 12, 13'])]
-# each row keeps its key and its review line; its target sentence shows on its own press, replacing the last (the 35-word budget)
-rt = '\n'.join(f'        <li id="s22-t{k+1}"><span><b class="mono lbl">{a}</b> <span id="s22-s{k+1}" data-label="target {k+1}">{b}</span></span><span class="rev small">Review: {c}</span></li>' for k,(a,b,c) in enumerate(T))
+T = [(a, b.rstrip('.'), c) for (a, b), c in zip(ICANF, ['slides 6 to 8','slides 9 to 11','slides 12, 13'])]
+# deck 7.1's slide 25: the three targets under the tag "I can", all shown from the first frame; the highlight moves row by row
+# (teacher review R2: bare codes read as missing text); checklist rows without the end period, so the slide's prose grade stays 8 or less
+rt = '\n'.join(f'        <li id="s22-t{k+1}"><span><b class="mono lbl">{a}</b> {b}</span><span class="rev small">Review: {c}</span></li>' for k,(a,b,c) in enumerate(T))
 S.append(slide('s22','t-routine','Rate your learning','Reflect','All objectives',f'''    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
-    <p class="tag">Targets</p>
+    <p class="tag">I can</p>
     <ol class="rate">
 {rt}
     </ol>''',
  'Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.',
- [dict(note='Explain the scale: 1 not yet, 2 almost, 3 I can teach it. Each target shows on its own press, in its row.')]+
- [dict(show=f's22-s{k+1}',**({'hide':f's22-s{k}'} if k else {}),cls=dict([(f's22-t{j+1}','') for j in range(k)]+[(f's22-t{k+1}','now')]),note=f'Fingers for target 7.2.{k+1}: read it aloud. Note who shows 1 and point to the review slides.') for k in range(3)]))
+ [dict(note='Explain the scale: 1 not yet, 2 almost, 3 I can teach it.')]+
+ [dict(cls=dict([(f's22-t{j+1}','') for j in range(k)]+[(f's22-t{k+1}','now')]),label=f'target {k+1}',note=f'Fingers for target 7.2.{k+1}: read it aloud. Note who shows 1 and point to the review slides.') for k in range(3)]))
 # ---------- 23 next
 S.append(slide('s23','t-summary tnext','Next','Next','Missions 7.2',f'''    <div class="mrow m3">
       <div class="mission card">{use('ic-m1','Icon: a mercury barometer in front of a mountain','',vb='0 0 160 120')}<b>Barometer readings</b><span>4 tasks</span></div>

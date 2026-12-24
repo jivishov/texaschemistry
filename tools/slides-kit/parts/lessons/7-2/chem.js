@@ -50,7 +50,7 @@ const AG=[...READ.matchAll(/\["([^"]+)",([01]),"((?:Agree|Disagree)[^"]+)"\]/g)]
               cpx:(()=>{const cv=h.querySelector('canvas');return cv&&cv.clientWidth?cv.width/cv.clientWidth:1})()}}});
         const caps=[...S.el.querySelectorAll('.simcap')].filter(vis).map(e=>({id:e.id,t:e.textContent.replace(/[\s\u00a0]+/g,' ').trim(),px:parseFloat(getComputedStyle(e).fontSize)}));
         const ans=document.getElementById(S.id+'-ans'),on=[...S.el.querySelectorAll('.blk')].filter(e=>e.classList.contains('on')&&vis(e)).map(e=>e.id||e.dataset.b||'');
-        out.push({sid:S.id,s,f,on,timer:fr.timer||0,t:fr.t,note:fr.note||'',hosts:H,text:vtext(body),outside:ck?vtext(body,ck):vtext(body),caps,cue:document.getElementById('cue').textContent,
+        out.push({sid:S.id,s,f,on,now:[...S.el.querySelectorAll('.now')].map(e=>e.id),timer:fr.timer||0,t:fr.t,note:fr.note||'',hosts:H,text:vtext(body),outside:ck?vtext(body,ck):vtext(body),caps,cue:document.getElementById('cue').textContent,
           ans:vis(ans),checkShown:vis(ck),marked:ck?[...ck.querySelectorAll('.opt')].filter(o=>/right|wrong/.test(o.className)).map(o=>o.id+' '+o.className):[],
           badges:[...S.el.querySelectorAll('.sbadge')].filter(vis).length})})});
     return out});
@@ -162,7 +162,7 @@ const AG=[...READ.matchAll(/\["([^"]+)",([01]),"((?:Agree|Disagree)[^"]+)"\]/g)]
     ['s06','about 2,026 N',2*1013===2026],['s06','about 4,052 N',W.card20===4052],['s06','air\'s push: 1,013'+NB+'N',agrees(W.card,'1013')],['s06','air: 101,325'+NB+'Pa',true],
     ['s07','In air, about 3 × 10²³ particles hit each cm² every second.',agrees(hitFlux/1e23,'3')],['s07','A model: 10 nitrogen molecules at 200 K.',G.T.n10===200],
     ['s07','Warm the gas to 400 K.',G.T.hot===400],['s07','Now 20 molecules at 400 K.',true],
-    ['s08','Room air inside and out: about 10 N on each cm², both ways.',agrees(W.perCm2,'10')],['s08','101.3'+NB+'kPa',agrees(AIR_KPA,'101.3')],['s08','2.34'+NB+'kPa',agrees(W.cond,'2.34')],
+    ['s08','Room air inside and out: about 10 N on each cm², both ways.',agrees(W.perCm2,'10')],['s08','101.3'+NB+'kPa',agrees(AIR_KPA,'101.3')],['s08','2.3'+NB+'kPa',agrees(W.cond,'2.3')],
     ['s08','79.6'+NB+'kPa',agrees(W.cool,'79.6')],['s08','If the gas only cooled, the inside would still push back: 79.6 kPa.',agrees(W.cool,'79.6')],
     ['s08','Condensing: about 9.9 N on each cm² from outside.',agrees(W.pushCond,'9.9')],['s08','Cooling alone: only about 2.2 N.',agrees(W.pushCool,'2.2')],
     ['s08','Cooling alone leaves 79.6 kPa inside. The outside push is then only about 2.2 N per cm².',agrees(W.cool,'79.6')&&agrees(W.pushCool,'2.2')],
@@ -205,7 +205,7 @@ const AG=[...READ.matchAll(/\["([^"]+)",([01]),"((?:Agree|Disagree)[^"]+)"\]/g)]
   /* the canvas numbers by meta: the card's force, the can's pressures, the barometer's column and points, the manometer's gas, the gauge */
   const CN=[];FR.forEach(x=>x.hosts.filter(h=>h.shown).forEach(h=>{const m=h.meta,at=x.sid+' f'+x.f+' '+h.stage;
     if(h.sim==='card')CN.push({at,v:m.forceText,ok:m.forceText==='1,013'+NB+'N'&&agrees(m.forceN,'1013')});
-    if(h.sim==='can'&&!m.scene)CN.push({at,v:m.inside+' kPa',ok:h.texts.concat(h.labels).some(t=>t===F.roundDp(m.inside,m.inside<10?2:1)+NB+'kPa')});
+    if(h.sim==='can'&&!m.scene)CN.push({at,v:m.inside+' kPa',ok:h.texts.concat(h.labels).some(t=>t===F.roundDp(m.inside,1)+NB+'kPa')});
     if(h.sim==='baro'&&h.stage!=='fill')CN.push({at,v:m.colMm.toFixed(1)+' mm',ok:h.texts.concat(h.labels).some(t=>t===F.roundDp(m.colMm,0)+NB+'mm')});
     if(h.sim==='mano'&&h.stage==='C')CN.push({at,v:'gas '+m.drawnGas,ok:m.drawnGas===685&&h.texts.some(t=>/685/.test(t))});
     if(h.sim==='gauge')CN.push({at,v:m.reading,ok:m.reading===F.roundDp(m.gauge,m.gauge%1?1:Math.round(m.gauge)===8?1:0).replace(/^0\.0$/,'0')+NB+'psi'||m.reading===String(Math.round(m.gauge))+NB+'psi'})}));
@@ -266,7 +266,7 @@ const AG=[...READ.matchAll(/\["([^"]+)",([01]),"((?:Agree|Disagree)[^"]+)"\]/g)]
   const s19s=slideFR('s19').findIndex(r=>r.on.includes('s19-sample'));
   const NOB=[NB_('s06',ansF('s06'),/4,052/,'no 4,052 before slide 6\'s answer'),
     {what:'no n20 before slide 7\'s answer',ok:FIRST('s07','s07-sim',h=>/^n20/.test(h.stage))>ansF('s07')},
-    NB_('s08',ansF('s08'),/2\.34|a few drops|condense/i,'no cond, 2.34 kPa, "a few drops" or "condense" before slide 8\'s answer'),
+    NB_('s08',ansF('s08'),/2\.34|2\.3\u00a0kPa|a few drops|condense/i,'no cond, 2.3 kPa, "a few drops" or "condense" before slide 8\'s answer'),
     {what:'no crushed cutaway before slide 8\'s answer',ok:FIRST('s08','s08-sim',h=>h.meta.crushed===true)>ansF('s08')},
     NB_('s08',ruleF('s08','s08-rule'),/79\.6/,'no 79.6 kPa before slide 8\'s rule card'),{what:'no cool before slide 8\'s rule card',ok:FIRST('s08','s08-sim',h=>h.stage==='cool')>ruleF('s08','s08-rule')},
     {what:'no dish arrows before slide 9\'s answer',ok:FIRST('s09','s09-sim',h=>h.meta.dishArrows>0)>ansF('s09')},
@@ -366,7 +366,7 @@ const AG=[...READ.matchAll(/\["([^"]+)",([01]),"((?:Agree|Disagree)[^"]+)"\]/g)]
         phases:[one('#'+p+'-think p'),one('#'+p+'-talk p')]})),
       pred:[1,2,3].map(i=>({letter:one('#s21-p'+i+' .opt.right b'),right:one('#s21-p'+i+' .opt.right span'),reason:one('#s21-p'+i+' .reason'),q:one('#s21-p'+i+' .q')})),hands:one('#s21 .handsup'),
       s21f:all('#s21-fr .frames li'),s21b:all('#s21-bank>span'),s21c:all('#s21-check .chip'),s21s:[one('#s21-sample p:not(.tag)'),one('#s21-sample2 p:not(.tag)')],
-      rev:all('#s22 .rev'),t22:all('#s22 .rate li>span:first-child','b'),t22k:all('#s22 .rate li b'),ican:all('#s05-ican li>span'),icanK:all('#s05-ican li>b'),icanTag:one('#s05-ican .tag'),
+      rev:all('#s22 .rev'),tag22:one('#s22 .tag'),t22:all('#s22 .rate li>span:first-child','b'),t22k:all('#s22 .rate li b'),ican:all('#s05-ican li>span'),icanK:all('#s05-ican li>b'),icanTag:one('#s05-ican .tag'),
       wc:[...document.querySelectorAll('#s05 .wcard')].map(w=>[X(w.querySelector('.t')),X(w.querySelector('.es')),X(w.querySelector('.m'))]),wcIcon:[...document.querySelectorAll('#s05 .wcard')].every(w=>!!w.querySelector('svg')),
       legend:all('#s05-leg>span','i'),legGas:all('#s05-leg .lgs'),legFill:['n2','steam'].map(k=>col('#s05-leg circle.f-'+k,'fill')),legStroke:['n2','steam'].map(k=>col('#s05-leg circle.f-'+k,'stroke')),
       legRing:document.querySelectorAll('#s05-leg circle[fill="none"]').length,legArc:col('#s05-leg path.k-an','stroke'),legT:col('#s05-leg .i-t','backgroundColor'),legN:col('#s05-leg .i-n','backgroundColor'),
@@ -438,9 +438,9 @@ const AG=[...READ.matchAll(/\["([^"]+)",([01]),"((?:Agree|Disagree)[^"]+)"\]/g)]
     &&eq(T.s21b,['pressure','collisions','condense','atmospheric pressure','push','vacuum','kPa','newtons per square centimeter'])&&eq(T.s21c,['the steam condenses','almost nothing pushes out','the air outside pushes in','cooling alone pushes far less'])
     &&T.s21s[0]===[fill(T.s21f[0],['pushed equally']),fill(T.s21f[1],['condensed to a few drops'])].join(' ')&&T.s21s[1]===[fill(T.s21f[2],['the outside air pushed in']),'Cooling alone would leave 79.6 kPa inside to push back.'].join(' '),[T.s21f,T.s21b,T.s21c,T.s21s]);
   const ICANF=['explain pressure as the push of particles hitting a surface.','read a barometer and a manometer, and convert pressure units.','tell gauge from absolute pressure, and explain the drop with altitude.'],ICAN=ICANF.map(x=>'I can '+x);
-  const s22=slideFR('s22'),s22on=s22.map(x=>x.on.filter(i=>/^s22-s/.test(i)).join(','));
-  ok(`slide 5 the three "I can" lines (7.2.1 to 7.2.3) as plan section 5 prints them under the tag "I can"; slide 22 the same three targets, each a whole sentence ("I can ..."), shown one per press in its row (${s22on.map((o,i)=>'frame '+i+': '+(o||'none')).join('; ')}), with the review lines "slides 6 to 8", "slides 9 to 11", "slides 12, 13"`,
-    eq(T.ican,ICANF)&&T.icanTag==='I can'&&eq(T.icanK,['7.2.1','7.2.2','7.2.3'])&&eq(T.t22,ICAN)&&eq(s22on,['','s22-s1','s22-s2','s22-s3'])&&eq(T.t22k,['7.2.1','7.2.2','7.2.3'])&&eq(T.rev,['Review: slides 6 to 8','Review: slides 9 to 11','Review: slides 12, 13']),{ican:T.ican,t22:T.t22,rev:T.rev});
+  const s22=slideFR('s22'),s22on=s22.map(x=>x.now.filter(i=>/^s22-t\d$/.test(i)).join(','));
+  ok(`slide 5 the three "I can" lines (7.2.1 to 7.2.3) as plan section 5 prints them under the tag "I can"; slide 22 the same three targets (teacher review R2, deck 7.1 slide 25): the fragments under the tag "I can", checklist rows without the end period, all shown from frame 0, the highlight moving row by row (${s22on.map((o,i)=>'frame '+i+': '+(o||'none')).join('; ')}), with the review lines "slides 6 to 8", "slides 9 to 11", "slides 12, 13"`,
+    eq(T.ican,ICANF)&&T.icanTag==='I can'&&eq(T.icanK,['7.2.1','7.2.2','7.2.3'])&&eq(T.t22,ICANF.map(x=>x.replace(/\.$/,'')))&&T.tag22==='I can'&&s22.length===4&&s22.every(x=>ICANF.every(t=>x.text.includes(t.replace(/\.$/,''))))&&eq(s22on,['','s22-t1','s22-t2','s22-t3'])&&eq(T.t22k,['7.2.1','7.2.2','7.2.3'])&&eq(T.rev,['Review: slides 6 to 8','Review: slides 9 to 11','Review: slides 12, 13']),{ican:T.ican,t22:T.t22,rev:T.rev,s22on});
   ok('slide 23: the three mission cards (Barometer readings, 4 tasks; Unit conversions, 4 cases; Gauge and absolute, 4 cases) and "Next: Lesson 7.3 squeezes a gas and measures how its pressure changes."',
     eq(T.m23,[['Barometer readings','4 tasks'],['Unit conversions','4 cases'],['Gauge and absolute','4 cases']])&&T.n23==='Next: Lesson 7.3 squeezes a gas and measures how its pressure changes.',[T.m23,T.n23]);
   const COG=[['pressure','presión','the force on a surface divided by its area: P = F/A'],['atmospheric pressure','presión atmosférica','the pressure of the air around us, from the weight of the air above'],
