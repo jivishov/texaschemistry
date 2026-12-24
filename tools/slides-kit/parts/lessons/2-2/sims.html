@@ -1,8 +1,9 @@
 <script>
 /* ===== Animations for Lesson 2.2, Inside the atom: particles, isotopes, ions (workshop/plan/2-2.md revision 2, section 4; brief 01 A1
    and A2). Six animations, 35 stages. Each is a Deck.sim over Deck.canvasSim with named stages; every stage is a full parameter set, so
-   Back replays it exactly; tweens 500 to 900 ms, except the plays (fire, fields, knock, addp, addn, na+, proton, mg2+, o2-) and the scale
-   shrink, which run on the play controller below; under reduced motion every stage is its end state. A stage that moves opens at rest on
+   Back replays it exactly; tweens 500 to 900 ms (the scale shrink 900 ms), except the plays (fire, fields, knock, addp, addn, na+, proton,
+   mg2+, o2-), which run on the play controller below from their own start stage (from any other stage a play stage is a 700 ms tween);
+   under reduced motion every stage is its end state. A stage that moves opens at rest on
    its own frame and plays on the next press (6.2's brief 02c): the stage before it is its start, at rest. Every play is deterministic;
    a press during a play lets it finish, rests 0.3 s, then goes on. No live stage.
    Unit 2 color code (plan section 3, 2.1's plus the neutron): positive charge --cat with "+" (every proton disc, the cation end of the
@@ -61,7 +62,7 @@ const say=(g,s,x,y,px,o)=>{o=o||{};return line(g,s,x,y,px,o.color||g.c('ink'),o)
 const chipW=(g,s,px)=>runsW(g,textRuns(s,px||40))+36;
 const chipH=(s,px)=>{const v=runsV(textRuns(s,px||40));return Math.round(v.up+v.dn+20)};
 function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,R=textRuns(s,px),w=runsW(g,R)+36,v=runsV(R),h=v.up+v.dn+20,x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2,y0=y-h/2;
-  said(g,s);g.rrect(x0,y0,w,h,14,D.mix(col,g.c('card'),.86),col,3);drawRuns(g,R,x0+18,y0+10+v.up,col);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
+  said(g,s);g.rrect(x0,y0,w,h,14,D.mix(col,g.c('card'),o.mixK||.86),col,3);drawRuns(g,R,x0+18,y0+10+v.up,col);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
 /* a status badge ("simulated readings"): --muted, a dashed outline and a small gauge icon (a reading that is calculated) */
 const tagW=(g,s)=>tw(g,s,36)+84;
 function tag(g,s,x,y,o){o=o||{};const w=tagW(g,s),h=60,x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2,c=g.ctx,col=g.c('muted');said(g,s);
@@ -280,7 +281,7 @@ const capWrap=(g,s,maxW)=>wrapLab(g,s,maxW);
 function caption(g,s,x,y,maxW,o){o=o||{};const L=capWrap(g,s,maxW);L.forEach((t,i)=>lab(g,t,x,y+i*42,{align:o.align||'center'}));return {lines:L,h:36+(L.length-1)*42}}
 
 /* ---------- the drawn atom (2.1's drawn-atom conventions; the reading's nucleons() and atom builder) ---------- */
-const NRB=30,NRB48=24,ER=30,EDGE=1.5,E_GAP=16,E_CLEAR=12,RC=300,CDR=100;
+const NRB=30,NRB48=24,ER=30,EDGE=1.5,E_GAP=16,E_CLEAR=12,RC=300,CDR=90;
 const r1=v=>Math.round(v*10)/10;
 /* the reading's nucleons(): sunflower packing (radius c·√(i + 0.5), angle i·2.39996), protons and neutrons interleaved evenly. base:
    the nucleus the first ones belong to (a play that adds one keeps the others where they were); the added ones follow, protons first */
@@ -291,7 +292,7 @@ const nucR=(N,rb)=>2*rb*.56*Math.sqrt(N)+rb;
 /* the electrons: the reading's atom builder (angle k·2.39996 + 0.7, fraction (k·0.618034 + 0.15) mod 1 between rIn and rOut), then
    nudged apart where two discs would come closer than E_CLEAR px (deterministic; most atoms need no nudge) */
 function ePos(e,rIn,rOut){const P=[];for(let k=0;k<e;k++){const a=k*2.39996+.7,f=(k*.618034+.15)%1,r=rIn+(rOut-rIn)*f;P.push([r*Math.cos(a),r*Math.sin(a)])}
-  const need=2*(ER+EDGE)+E_CLEAR;
+  const need=2*(ER+EDGE)+E_CLEAR+.5;/* half a pixel to spare: the meta reports positions to 0.1 px */
   for(let it=0;it<600;it++){let moved=false;
     for(let i=0;i<e;i++)for(let j=i+1;j<e;j++){const dx=P[j][0]-P[i][0],dy=P[j][1]-P[i][1],d=Math.hypot(dx,dy)||1e-6;
       if(d<need){const m=(need-d)/2+.05,ux=dx/d,uy=dy/d;P[i][0]-=ux*m;P[i][1]-=uy*m;P[j][0]+=ux*m;P[j][1]+=uy*m;moved=true}}
@@ -395,7 +396,7 @@ D.sim('iodinePair',(host)=>mkSim(host,{stages:IP_ST,dur:DUR(IP_ST,{},700),
     sides.forEach(([k,d],j)=>{const x0=R.x0+j*hw,ox=x0+hw/2-150,ax=x0+hw/2+130,OH=Math.min(300,bot-top-60),oy=top+(bot-top-(OH+12+36))/2;
       const ob=(k==='salt'?shaker:capsule)(g,ox,oy,OH);st.add(ob.minDim);const ol=lab(g,d.obj,ox,ob.y1+12+18,{align:'center'});texts.push(d.obj);
       /* the atom and its chips at start and same: the disc, then "53 protons", then "iodine" */
-      const blkS=90+18+60+10+60,yS=top+(bot-top-blkS)/2,acy=yS+IR,f={obj:d.obj,p:d.p,chips:[]};let ub=null;
+      const acy=oy+OH/2,f={obj:d.obj,p:d.p,chips:[]};let ub=null;
       if(atomA>.01)fade(g,atomA,()=>{iodAtom(g,ax,acy,IR);st.add(2*IR);ub={x0:ax-IR-4,y0:acy-IR-4,x1:ax+IR+4,y1:acy+IR+4};
         if(oldA>.01)fade(g,oldA/atomA,()=>{const c1=chip(g,pl(d.p,'proton'),ax,acy+IR+18+30,g.c('e'),{px:40}),c2=wchip(g,EL[d.p][1],ax,acy+IR+18+60+10+30);
           if(oldA>.5)f.chips.push(pl(d.p,'proton'),EL[d.p][1]);ub={x0:Math.min(c1.x0,c2.x0)-4,y0:acy-IR-4,x1:Math.max(c1.x1,c2.x1)+4,y1:c2.y1+4}})});
@@ -439,15 +440,21 @@ function shareBar(g,x,y,w,label,fill,edge,chipT,chipC){const l=lab(g,label,x,y+1
    cross neither each other, nor an electron (but their own) nor a nucleon (but their own) */
 const ptSeg=(s,p)=>{const [ax,ay,bx,by]=s,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?((p[0]-ax)*dx+(p[1]-ay)*dy)/L:0;t=clamp(t,0,1);return Math.hypot(p[0]-ax-t*dx,p[1]-ay-t*dy)};
 const segX=(a,b)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])),A=[a[0],a[1]],B=[a[2],a[3]],C=[b[0],b[1]],E=[b[2],b[3]];return o(A,B,C)*o(A,B,E)<0&&o(C,E,A)*o(C,E,B)<0};
-function callouts(A,cx,x0,ys){const N=A.nucleons,E=A.electrons;
+let CO_MEMO=null;
+function callouts(A,cx,x0,yMin,yMax){const key=JSON.stringify([A.x,A.y,x0,yMin,yMax]);if(CO_MEMO&&CO_MEMO.key===key)return CO_MEMO.v;
+  const N=A.nucleons,E=A.electrons,BH=104,SEP=116;
   const cand=k=>k==='e'?E.map((e,j)=>({t:e,j,r:ER+EDGE+6})).filter(o=>o.t[0]>cx):N.map((q,j)=>({t:[q.x,q.y],j,r:q.r+6,p:q.p})).filter(o=>o.p===(k==='p'?1:0));
   const mk=(o,y,k)=>{const a=Math.atan2(y-o.t[1],x0-o.t[0]),s=[x0,y,o.t[0]+o.r*Math.cos(a),o.t[1]+o.r*Math.sin(a)];
     const eg=Math.min(...E.filter((e,j)=>!(k==='e'&&j===o.j)).map(e=>ptSeg(s,e)-(ER+EDGE))),ng=Math.min(...N.filter((q,j)=>!(k!=='e'&&j===o.j)).map(q=>ptSeg(s,[q.x,q.y])-q.r-EDGE));
-    return {s,target:o.t,gap:r1(eg),ngap:r1(ng),len:Math.hypot(s[2]-s[0],s[3]-s[1])}};
-  const P=cand('p').map(o=>mk(o,ys[0],'p')),Q=cand('n').map(o=>mk(o,ys[1],'n')),R=cand('e').map(o=>mk(o,ys[2],'e')),okL=l=>l.gap>=8&&l.ngap>=2;
-  let best=null;P.filter(okL).forEach(a=>Q.filter(okL).forEach(b=>R.filter(okL).forEach(c=>{if(segX(a.s,b.s)||segX(a.s,c.s)||segX(b.s,c.s))return;const L=a.len+b.len+c.len;if(!best||L<best.L)best={L,set:[a,b,c]}})));
-  if(!best){const pick=X=>X.slice().sort((u,v)=>v.gap-u.gap)[0];const set=[pick(P),pick(Q),pick(R)];set.cross=true;return set}
-  best.set.cross=false;return best.set}
+    return {s,target:o.t,gap:r1(eg),ngap:r1(ng),len:Math.hypot(s[2]-s[0],s[3]-s[1]),slope:Math.abs(s[3]-s[1])}};
+  /* every leader that keeps 14 px from every electron and clear of every nucleon (but its own), for each callout top y; then the three
+     (protons, neutrons, electrons, top to bottom, 116 px apart) whose leaders cross no other with the least length and slope */
+  const opts=['p','n','e'].map((k,i)=>{const o=[];for(let y=yMin+i*SEP;y<=yMax-BH-(2-i)*SEP;y+=6){const L=cand(k).map(c=>Object.assign(mk(c,y+18,k),{top:y})).filter(l=>l.gap>=14&&l.ngap>=0).sort((u,v)=>(u.len+u.slope*.8)-(v.len+v.slope*.8));o.push(...L.slice(0,2))}return o});
+  let best=null;const sc=l=>l.len+l.slope*.8;
+  opts[0].forEach(a=>opts[1].forEach(b=>{if(b.top<a.top+SEP||segX(a.s,b.s))return;const ab=sc(a)+sc(b);if(best&&ab>=best.v)return;
+    opts[2].forEach(c=>{if(c.top<b.top+SEP||segX(a.s,c.s)||segX(b.s,c.s))return;const v=ab+sc(c);if(!best||v<best.v)best={v,set:[a,b,c]}})}));
+  let out;if(best){out=best.set;out.cross=false}else{out=['p','n','e'].map((k,i)=>{const y=yMin+i*SEP;return Object.assign(cand(k).map(c=>mk(c,y+18,k)).sort((u,v)=>v.gap-u.gap)[0],{top:y,bad:true})});out.cross=true}
+  CO_MEMO={key,v:out};return out}
 D.sim('atomScale',(host)=>mkSim(host,{stages:AS_ST,dur:DUR(AS_ST,{scale:900},700),
   params:{known:{ns:1,mk:0,bars:0,co:0},c12:{ns:1,mk:0,bars:0,co:0},scale:{ns:0,mk:1,bars:0,co:0},mass:{ns:0,mk:1,bars:1,co:0},sum:{ns:1,mk:0,bars:0,co:1}},
   scene:s=>s==='known'?'known':s==='sum'?'sum':'c12',
@@ -478,11 +485,11 @@ D.sim('atomScale',(host)=>mkSim(host,{stages:AS_ST,dur:DUR(AS_ST,{scale:900},700
       X.unit({x0:lx-16,y0:cy-196,x1:R.x1,y1:cy-144},'the label')}
     else{
       /* the three callouts: a label line, then a chip, each with a leader to its particle */
-      const CO=[['protons (+1)','the element','p'],['neutrons (0)','the isotope','n'],['electrons (−1)','the charge','e']],ys=[cy-250,cy-90,cy+70];facts.callouts=[];
-      if(p.co>.5){const LD=callouts(A,cx,lx-12,ys.map(y=>y+18));
-        CO.forEach(([t,c,k],i)=>{const y=ys[i],b=lab(g,t,lx,y+18,{align:'left',color:ink}),cb=wchip(g,c,lx,y+36+8+30,{align:'left'}),ld=LD[i];
+      const CO=[['protons (+1)','the element','p'],['neutrons (0)','the isotope','n'],['electrons (−1)','the charge','e']];facts.callouts=[];
+      if(p.co>.5){const LD=callouts(A,cx,lx-12,R.y0,R.y1-36-24);
+        CO.forEach(([t,c,k],i)=>{const ld=LD[i],y=ld.top,b=lab(g,t,lx,y+18,{align:'left',color:ink}),cb=wchip(g,c,lx,y+36+8+30,{align:'left'});
           leader(g,...ld.s);lbl.push(b,cb);X.unit({x0:lx-6,y0:y-4,x1:Math.max(b.x1,cb.x1)+4,y1:cb.y1+4},'the callout: '+t);
-          facts.callouts.push({label:t,chip:c,to:k,target:ld.target,leaderGap:ld.gap,leaderNucGap:ld.ngap})});facts.leadersCross=LD.cross}
+          facts.callouts.push({label:t,chip:c,to:k,target:ld.target,leaderGap:ld.gap,leaderNucGap:ld.ngap,top:r1(y)})});facts.leadersBad=LD.cross}
       /* the caption: one line under the atom */
       lbl.push(lab(g,NOSCALE,R.x0+R.W/2,R.y1-18,{align:'center'}));
       X.unit({x0:cx-A.nucR-8,y0:cy-A.nucR-8,x1:cx+A.nucR+8,y1:cy+A.nucR+8},'the nucleus')}
@@ -516,7 +523,7 @@ function magnet(g,x,y){const c=g.ctx;c.save();c.strokeStyle=g.c('muted');c.lineW
   return {x0:x-42,y0:y-66,x1:x+76,y1:y+66}}
 /* the apparatus row in its room: positions of the blocks, the gap and the paths */
 function rig(R){const cy=R.y0+R.H/2+10,X0=R.x0,sx=R.W/1436,at=v=>X0+v*sx,src={x:at(17),y:cy-80,w:190*sx,h:160},be={x:at(300),y:cy-110,w:80,h:220},wax={x:at(1040),y:cy-110,w:80,h:220},det={x:at(1220),y:cy-80,w:200*sx,h:160};
-  return {cy,src,be,wax,det,g0:be.x+be.w,g1:wax.x,pl0:be.x+be.w+90,pl1:be.x+be.w+90+360*sx,mx:at(900),lr:(be.x+be.w+at(858))/2}}
+  return {cy,src,be,wax,det,g0:be.x+be.w,g1:wax.x,pl0:be.x+be.w+90,pl1:be.x+be.w+90+300*sx,mx:at(850),lr:(be.x+be.w+at(808))/2}}
 D.sim('chadwick',(host)=>mkSim(host,{stages:CH_ST,play:CH_PLAY,dur:DUR(CH_ST,{fire:2400,fields:1800,knock:2400}),
   params:{helium:{f:0,fl:0,k:0},setup:{f:0,fl:0,k:0},fire:{f:1,fl:0,k:0},fields:{f:1,fl:1,k:0},knock:{f:1,fl:1,k:1}},
   scene:s=>s==='helium'?'he':s==='knock'?'knock':'rig',
@@ -529,15 +536,16 @@ D.sim('chadwick',(host)=>mkSim(host,{stages:CH_ST,play:CH_PLAY,dur:DUR(CH_ST,{fi
       const P=L.list.filter(q=>q.pr),S=L.list.filter(q=>!q.pr);P.forEach(q=>proton(g,cx+q.x,cy+q.y,NRB));st.add(60);st.add(2*oR);
       const qx=cx+S.reduce((a,q)=>a+q.x,0)/S.length,qy=cy+S.reduce((a,q)=>a+q.y,0)/S.length;g.text('?',qx,qy+3,60,{color:g.c('muted')});
       let c1,c2;
-      if(side){c1=chip(g,t1,cx,cy+oR+30+30,g.c('cat'),{px:40});c2=chip(g,t2,cx,c1.y1+16+30,g.c('warm'),{px:40})}
-      else{const x=cx+oR+60;c1=chip(g,t1,x,cy-38,g.c('cat'),{px:40,align:'left'});c2=chip(g,t2,x,cy+38,g.c('warm'),{px:40,align:'left'})}
+      if(side){c1=chip(g,t1,cx,cy+oR+30+30,g.c('cat'),{px:40,mixK:.92});c2=chip(g,t2,cx,c1.y1+16+30,g.c('warm'),{px:40})}
+      else{const x=cx+oR+60;c1=chip(g,t1,x,cy-38,g.c('cat'),{px:40,align:'left',mixK:.92});c2=chip(g,t2,x,cy+38,g.c('warm'),{px:40,align:'left'})}
       let cb=null;Ls.forEach((t,i)=>{cb=uni2(cb,lab(g,t,R.x0+R.W/2,capY+i*42,{align:'center'}))});
       X.unit({x0:cx-oR-6,y0:cy-oR-6,x1:cx+oR+6,y1:cy+oR+6},'the helium nucleus');X.unit({x0:Math.min(c1.x0,c2.x0)-4,y0:c1.y0-4,x1:Math.max(c1.x1,c2.x1)+4,y1:c2.y1+4},'the chips');X.unit(cb,'the caption');
       return {protons:P.length,neu:0,charge:HE.p*CHG.proton,massRatio:HE.mass,chips:[t1,t2],caption:NOSCALE,badge:null,question:'?',outline:r1(oR)}}
     if(s!=='knock'){const G=rig(R),cy=G.cy;
       /* the blocks and their labels */
       const bs=[[G.src,'alpha source'],[G.be,'beryllium'],[G.wax,'paraffin wax'],[G.det,'detector']].map(([b,t])=>{const bb=block(g,b.x,b.y,b.w,b.h);st.add(Math.min(b.w,b.h));const lb=lab(g,t,b.x+b.w/2,cy+134,{align:'center',color:ink});texts.push(t);return [bb,lb]});
-      const fire=p.f,fl=p.fl;let alphas=[],protons=[],flash=0,radiation=null;
+      /* on the fire play its own phases draw the beam from the first frame (the eased parameter would hold it back for 0.3 s) */
+      const fire=s==='fire'&&X.play?1:p.f,fl=p.fl;let alphas=[],protons=[],flash=0,radiation=null;
       /* fire: the alphas along the solid path, the radiation's dashed line across the gap, the protons to the detector, the flash */
       const xa0=G.src.x+G.src.w,xa1=G.be.x,xp0=G.wax.x+G.wax.w,xp1=G.det.x;
       if(fire>.01){const pa=s==='fire'&&X.play?ph(0,.3):1;g.line(xa0,cy,xa0+(xa1-xa0)*pa,cy,acc,6);
@@ -570,7 +578,7 @@ D.sim('chadwick',(host)=>mkSim(host,{stages:CH_ST,play:CH_PLAY,dur:DUR(CH_ST,{fi
         plates:fl>.5,magnet:fl>.5,charges:{alpha:CHG.alpha,proton:CHG.proton},neu:0}}
     else{
       /* knock: the radiation coming in from the left, the wax, and the zoom panel on it */
-      const side=R.W<1000,cy=R.y0+(side?120:110),wx=side?R.x0+R.W*.5-35:R.x1-480,wax={x:wx,y:cy-70,w:70,h:140};
+      const side=R.W<1000,cy=R.y0+(side?120:128),wx=side?R.x0+R.W*.5-35:R.x1-480,wax={x:wx,y:cy-70,w:70,h:140};
       dashed(g,R.x0+20,cy,wax.x,cy,acc,6);const wb=block(g,wax.x,wax.y,wax.w,wax.h);st.add(70);
       const nt='neutral radiation, not bent by fields',nl=lab(g,nt,side?R.x0+R.W/2:(R.x0+20+wax.x)/2,cy-70-30,{align:'center',color:ink});
       const wl=lab(g,'paraffin wax',wax.x+wax.w+20,cy,{align:'left',color:ink});
@@ -626,7 +634,7 @@ D.sim('buildAtom',(host)=>mkSim(host,{stages:BA_ST,play:BA_PLAY,dur:DUR(BA_ST,{a
     /* the play: the arriving nucleon (to slot N − 1, the outermost) over 0 to 0.4, the electron (addp) over 0.4 to 0.8; the readouts
        change over 0.8 to 1 (the old ones out by 0.9, the new ones in from 0.9) */
     const pl=X.play&&(s==='addp'||s==='addn'),kN=pl?clamp(k/.4,0,1):1,kE=pl?clamp((k-.4)/.4,0,1):1,kR=pl?k:1;
-    const A=atom(g,X,cx,cy,{p:rs.p,n:rs.n,e:rs.e,fam,q:rs.q,ns:1,arr:pl?{kN,kE,kind:s==='addp'?'pe':'n'}:null});
+    const A=atom(g,X,cx,cy,{p:rs.p,n:rs.n,e:rs.e,fam,q:rs.q,ns:1,arr:(s==='addp'||s==='addn')?{kN,kE,kind:s==='addp'?'pe':'n'}:null});
     X.unit(atomBox(cx,cy),'the atom');
     /* the readouts: the previous stage's over the first part of a change, this stage's after */
     const showRS=(S,a)=>{if(a<=.01)return null;const r=readSet(S);let out=null;fade(g,a,()=>{const rows=rowsOf(R,r.show,r.it,colW),hasName=famOf(S)==='c'||famOf(S)==='fe';
@@ -700,9 +708,11 @@ function ionView(s){const [p,e]=IONS[s],q=p-e,ask=/-q$/.test(s),el=EL[p][1];
   return {p,e,q,ask,el,kind:ask||s==='proton'?null:kindOf(q),sym:ask||s==='proton'?null:ionSym(p,q),line,chips,charge:ask?'charge ?':'charge '+sgn(q),needle:ask?null:clamp(q,-QMAX,QMAX),rings:!ask,
     rows:[pl(p,'proton')+' (+) in the nucleus',pl(e,'electron')+' (−) in the cloud']}}
 /* the dial at (cx, cy), radius R; v the needle's value (null: hidden); returns its box */
+/* the arcs' tint: light enough that the tick labels keep 4.5:1 against it */
+const DIAL_A=.24;
 function dial(g,cx,cy,R,v,charge,cur){const c=g.ctx,rg=D.util.rgba;
-  [[-3,-.5,'an'],[-.5,.5,'muted'],[.5,3,'cat']].forEach(([a,b,k])=>{c.save();c.strokeStyle=rg(hex(g.c(k)),.28);c.lineWidth=R*.2;c.beginPath();c.arc(cx,cy,R*.86,-angOf(a),-angOf(b));c.stroke();c.restore()});
-  for(let t=-3;t<=3;t++){const a=angOf(t);g.line(cx+R*.98*Math.cos(a),cy-R*.98*Math.sin(a),cx+R*1.06*Math.cos(a),cy-R*1.06*Math.sin(a),g.c('muted'),3);
+  [[-3,-.5,'an'],[-.5,.5,'muted'],[.5,3,'cat']].forEach(([a,b,k])=>{c.save();c.strokeStyle=rg(hex(g.c(k)),DIAL_A);c.lineWidth=R*.2;c.beginPath();c.arc(cx,cy,R*.86,-angOf(a),-angOf(b));c.stroke();c.restore()});
+  for(let t=-3;t<=3;t++){const a=angOf(t);g.line(cx+R*.74*Math.cos(a),cy-R*.74*Math.sin(a),cx+R*.98*Math.cos(a),cy-R*.98*Math.sin(a),g.c('muted'),3);
     lab(g,t===0?'0':Math.abs(t)+(t>0?'+':'−'),cx+(R+46)*Math.cos(a),cy-(R+34)*Math.sin(a),{align:'center',color:cur===t?g.c('ink'):g.c('muted')})}
   lab(g,'anion',cx-R,cy+40,{align:'center',color:g.c('an')});lab(g,'cation',cx+R,cy+40,{align:'center',color:g.c('cat')});
   const cb=lab(g,charge,cx,cy+40,{align:'center',color:g.c('ink')});
@@ -755,7 +765,7 @@ D.sim('ionMeter',(host)=>mkSim(host,{stages:IM_ST,play:IM_PLAY,dur:DUR(IM_ST,{'n
     if(txt&&txt.cb.length)X.unit(txt.cb.reduce((a,b)=>uni2(a,b),null),'the chips');
     const ringed=T.rings?Math.abs(T.p-T.e):0;
     return {p:V.p,e:V.e,charge:V.q,kind:V.kind,element:V.ask&&s==='cl-q'?null:V.el,symbol:V.sym,needle:V.needle==null?null:{value:V.needle,deg:r1(angOf(V.needle)/RAD),tip:dl.tip},
-      shown:{charge:V.charge,line:V.line,chips:V.chips.map(c=>c.t),rows:V.rows},rings:ringed,unmatched:Math.abs(V.q),ask:V.ask,dialR:Rd,disc:2*TR,pitch,
+      shown:{charge:V.charge,line:V.line,chips:V.chips.map(c=>c.t),rows:V.rows},rings:ringed,unmatched:Math.abs(V.q),ask:V.ask,dialR:Rd,dialC:[r1(cx),r1(cy)],hub:8,disc:2*TR,pitch,
       elementOf:EL[V.p][1],kindComputed:kindOf(V.q),symbolComputed:ionSym(V.p,V.q)}}}));
 })();
 </script>
