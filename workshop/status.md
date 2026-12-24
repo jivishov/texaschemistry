@@ -1,6 +1,6 @@
 turn: implementer (in-session agent, extra-high)
-step: 01 (form extension, bench, deck), phase P3 (fixes to green, verification, report 01)
-waiting_for: the P3 agent's summary (a new in-session agent after the 13:29 container restart; progress note /tmp/claude-0/s/937479382715/scratchpad/impl01/progress.md); then review 01 and the gate message to the managing session (send_message; if refused, under GATE MESSAGE here)
+step: 01 accepted by the orchestrator (review 01); teacher gate open
+waiting_for: the teacher's review through the managing session; meanwhile step 02 (blueprint number, dark theme, zoom matrix, README, handoff, review 01's two text fixes) on the branch
 resume: read this file, ASSIGNMENT.md, log.md, lessons/2-2.md, plan/2-2.md, the newest brief, report and review; continue at the step named above
 
 ## Handoff to a new orchestrator session
