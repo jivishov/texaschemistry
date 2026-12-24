@@ -160,3 +160,9 @@ None of these blocks this deck.
    - the 3.1 Slides links switched on and checked;
    - the `unit.json` line;
    - this FINAL.
+2. **`main` into the branch**, twice: `6c78f36` (`main` at `4063183`: workshops 7.1 and 2.1) and the commit after merge prep (`main` at `c7cb138`: workshop 1.1). Conflicts and how they were resolved:
+   - `tools/slides-kit/registry.json`: every entry kept. The second merge left a second copy of the 2.1 entry, because 1.1 had moved it up the list; the copy was removed. The 3.1 entry is appended after 7.1's, so there are seventeen entries; against `main`, 40 lines in and 0 out.
+   - `tools/slides-kit/README.md`: the `gen_scratch.py` row names both 1.1 and 3.1; every other 3.1 line is an insertion.
+   - `workshop/ASSIGNMENT.md`, `FINAL.md`, `status.md`: this workshop's. The status md5 table keeps the 1.1, 7.1 and 2.1 rows.
+   - `workshop/log.md`: all lines, other workshops' blocks first (7.1, 2.1, 1.1), then 3.1's.
+   `build.py` on the merged tree: all seventeen registered decks at their md5s (1.1 `d14ff7e5…`, 2.1 `3e47e582…`, 7.1 `5cce4e8e…`, 3.1 `fc71d7c2…`, the thirteen references). 3.1's walk and xcheck: 131 of 131.

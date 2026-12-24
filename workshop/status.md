@@ -31,6 +31,7 @@ Parallel workshops (units 1, 2, 7) run on their own branches from main: changes 
 | 6.4 | 6304c51deec914c3d57f4e020f518264 |
 | 6.5 | c447f0ac53818b335719ec7ec65df645 |
 | 6.6 | 0b10674de0ee21a70fd5026821398223 |
+| 1.1 (merged from main) | d14ff7e50b65f6c48fafa9e6b369e2a5 |
 | 7.1 (merged from main) | 5cce4e8e802a15ef79aaeb615c79b0d4 |
 | 2.1 (merged from main) | 3e47e582a69e0e44e89ef4b2a9e762f8 |
 | 3.1 (this workshop, after 02) | fc71d7c28273a4482df585531946a64c |
@@ -42,3 +43,5 @@ Parallel workshops (units 1, 2, 7) run on their own branches from main: changes 
 **Review 02, 2026-12-24:** accepted, no fix round (deck fc71d7c2 after the hatched cells' halo; blueprint fcfea34e; final suite 23 of 23 both themes with the matrix; xcheck 131 of 131; bench 353). The reading fix is its own commit, 0480b8e. Open items for the teacher and 3.2: the hatch at 2.35 and 2.46 : 1 against its fill and the unhatched legend chip; no check guards the halo; `build.sh 3` would restore the old reading sentence; the At leader starts toward He.
 
 **Merge prep, 2026-12-24:** workshop/artifacts removed (history at 89d35e7); the 3.1 Slides links switched on (unit3/index.html tile, unit3/lesson-3-1.html top bar), both open the new deck in Chromium; mockups/ui2/units/3/unit.json names slides-3-1.html (build.sh 3 not run); FINAL.md for 3.1.
+
+**main merged into the branch again, 2026-12-24:** origin/main c7cb138 (1.1 merged at 4b353a4). Conflicts: README (the `gen_scratch.py` row names 1.1 and 3.1), registry.json (main's sixteen entries in main's order, with 2.1 moved up by 1.1; the duplicate 2.1 copy the merge left at the end removed; 3.1 appended: 40 lines in, 0 out against main), log.md (1.1's lines, then 3.1's), ASSIGNMENT, FINAL and status (this workshop's). All seventeen decks rebuild byte-identical on the merged tree; 3.1 walk and xcheck: 131 of 131.
