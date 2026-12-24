@@ -291,3 +291,4 @@
 2026-12-24 orchestrator 02 (session 01QHCxim): main (4063183: 7.1 and 2.1) merged into the branch; registry keeps all sixteen entries; all sixteen decks rebuild byte-identical; the 3.1 dry run unchanged. Brief 02 issued. turn: implementer.
 2026-12-24 implementer 02 (resumed after the 03:18 UTC usage-limit stop): blueprint nine edits (fcfea34e), item 8 the reading sentence in four lines, dark run and contrast table, halo for the hatched cells' symbols (deck fc71d7c2), final suite 23 of 23 both themes with the matrix, README, handoff-3-1.md; report 02.
 2026-12-24 orchestrator 02 review (session 01QHCxim): accepted, no fix round. turn: orchestrator (merge prep, merge).
+2026-12-24 orchestrator merge prep (session 01QHCxim): artifacts removed (history at 89d35e7); 3.1 Slides links on and checked; unit.json slides entry; FINAL.md for 3.1.
