@@ -62,7 +62,7 @@
   - `plan/7-2.md`, revision 2 (amended for `cond` 1.0 s);
   - brief 01, report 01 (with fix round 01a), and reviews 00 and 01.
 
-  `workshop/artifacts/` was removed at merge prep. The sheets stay in the history at @@ARTCOMMIT@@.
+  `workshop/artifacts/` was removed at merge prep. The sheets stay in the history at `d60e883`.
 
 ## Suite summary
 
