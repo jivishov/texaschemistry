@@ -10,6 +10,8 @@
 // 1s distribution of the reading's sampler (r = −½·ln(u₁u₂u₃), a gamma density ∝ r²e^(−2r)): its most likely radius (a₀) and the share
 // inside a₀ (1 − 5e^(−2) = 32.3%) worked here in closed form. Step 02 (R1): goldAtoms, the gold atoms of atoms/real against Rutherford's
 // model (the count, the distances, the clear space to the alpha paths and heads, the discs, the turns), worked here from the meta's geometry.
+// Step 02a: ruthConvention, every drawing of Rutherford's model (slides 14, 19, 20 and slide 13's gold atoms) with 2 electrons, 16 px or
+// more clear of the nucleus disc and no more than 1 px across the dashed circle, worked here from the centers and radii.
 const fs=require('fs'),path=require('path');
 const READ=fs.readFileSync(path.join(__dirname,'../../../../../unit2/reading-2-1.html'),'utf8');
 const need=(re,what)=>{const m=re.exec(READ);if(!m)throw new Error('reading: '+what);return m};
@@ -186,5 +188,24 @@ function goldAtoms(m,refs){const G=m.geom||{},A=G.atoms||[],E=G.electrons||[],P=
   rows.push([`goldFoil atoms/real: the near hit turned back ${m.nearHit}° and the near miss turned ${m.nearMiss}°, as before R1 (${NEAR_TURNS.hit}° and ${NEAR_TURNS.miss}°)`,m.nearHit===NEAR_TURNS.hit&&m.nearMiss===NEAR_TURNS.miss,{hit:m.nearHit,miss:m.nearMiss}]);
   return rows}
 
+/* ---------- step 02a: the drawn-atom convention on every drawing of Rutherford's model (slides 14, 19 and 20, and slide 13's gold atoms) ----------
+   refs: [{at, ruth}] from atomModels' meta; gold: {at, geom} from goldFoil atoms/real, or null. From the centers and radii alone (not
+   the meta's own gap and edge), each electron's clear space to the nucleus disc (disc edge to disc edge) and to the dashed circle
+   (the dashed radius less the electron's distance and its disc radius, negative where the disc crosses the circle). One row per
+   drawing: 2 electrons, the gap 16 px or more, the edge −1 px or more (a disc may touch the dashed circle, as slide 13's top electron
+   does at −0.7 px, but not cross it by more); for a ruth meta, its own gap and edge agree with the values worked here. */
+const RUTH_CONV={n:2,gap:16,edge:-1};
+function ruthConvention(refs,gold){const rows=[];
+  const work=(c,es,R,dR)=>{const ds=es.map(e=>Math.hypot(e[0]-c[0],e[1]-c[1]));return {n:es.length,gap:r1(Math.min(...ds)-2*dR),edge:r1(Math.min(...ds.map(d=>R-d-dR)))}};
+  const meets=w=>w.n===RUTH_CONV.n&&w.gap>=RUTH_CONV.gap&&w.edge>=RUTH_CONV.edge;
+  const say=(at,w,R)=>`the drawn-atom convention, ${at}: Rutherford's atom (dashed radius ${r1(R)} px) with ${w.n} electrons (${RUTH_CONV.n}), ${w.gap} px clear of the nucleus disc (${RUTH_CONV.gap} or more), ${w.edge} px inside the dashed circle (${RUTH_CONV.edge} or more)`;
+  if(!refs.length)rows.push(['the drawn-atom convention: no drawing of Rutherford\'s model found',false]);
+  refs.forEach(({at,ruth:u})=>{const w=work(u.centre,u.electrons,u.r,u.discR),agree=Math.abs(w.gap-u.gap)<=.15&&Math.abs(w.edge-u.edge)<=.15;
+    rows.push([say(at,w,u.r)+(agree?'':`; the meta says gap ${u.gap}, edge ${u.edge}`),meets(w)&&agree,{worked:w,meta:{n:u.n,gap:u.gap,edge:u.edge}}])});
+  if(gold){const G=gold.geom||{},A=G.atoms||[],E=G.electrons||[],W=A.map((c,k)=>work(c,E[k]||[],G.ar,G.discR));
+    const w=W.length?{n:W.every(x=>x.n===W[0].n)?W[0].n:NaN,gap:Math.min(...W.map(x=>x.gap)),edge:Math.min(...W.map(x=>x.edge))}:{n:0,gap:NaN,edge:NaN};
+    rows.push([say(gold.at+`, ${A.length} gold atoms (the least of each)`,w,G.ar),A.length===3&&meets(w),{atoms:W}])}
+  return rows}
+
 module.exports={SH,MT,MASS,OXR,WE,PAIRS,ITEMS,GLOSS,item,rightOf,TARGETS,OPT,PARTS,PROBES,HITS,failing,fitsAfter,C,SHARE90,SHARE10,BINS,THOMSON_MAX,En,DROPS,PEAK_R,INSIDE,INSIDE_SE,
-  BADGE,NOSCALE,GF_CAP,GF_CAP2,CLOUD_CAP,ROW_CAP,HAIR,BOHR_CHIP,EVID,NO_MARKS,eq,has,hasRe,contrast,lumH,PANEL21,STAGES,wholeRatio,goldAtoms,NEAR_TURNS};
+  BADGE,NOSCALE,GF_CAP,GF_CAP2,CLOUD_CAP,ROW_CAP,HAIR,BOHR_CHIP,EVID,NO_MARKS,eq,has,hasRe,contrast,lumH,PANEL21,STAGES,wholeRatio,goldAtoms,NEAR_TURNS,ruthConvention,RUTH_CONV};

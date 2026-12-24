@@ -4,7 +4,8 @@
 // that shows an animation: labels 36 px, shapes 60 px, nothing cut at an edge, the 12 px panel margin, a zoom sub-unit, the layout inside
 // its room. Every meta() fact of facts.js STAGES (the rows scratch-check.js asserts on the bench) on every placed instance at the deck's
 // own stages (by slide id, host, stage and room). Slide 13's gold atoms against Rutherford's model as slides 14, 19 and 20 draw it (step
-// 02, R1: facts.js goldAtoms). The mass table's rows and percents, the quotients and ratios of slide 7. The forbidden
+// 02, R1: facts.js goldAtoms); the drawn-atom convention on each of them (step 02a: facts.js ruthConvention). The mass table's rows
+// and percents, the quotients and ratios of slide 7. The forbidden
 // list: no ellipsis, eV, E = hf, proton or neutron count or isotope mark; no "electron" word card or meaning before slide 10's key-idea
 // card and no "electron" on screen before it but Predict now's; no "nucleus" before slide 13's rule card. A prediction before every
 // outcome it asks about, and no outcome on its frames (canvas, DOM or cue) while it is open; the targets and words of slides 5 and 15
@@ -83,7 +84,9 @@ const overlap=(a,b)=>{const A=words(a),B=new Set(words(b).map(w=>w.slice(0,5)));
   { const g13=FR.find(x=>x.sid==='s13'&&x.hosts.some(h=>h.shown&&h.stage==='atoms/real')),h13=g13&&g13.hosts.find(h=>h.shown&&h.stage==='atoms/real');
     const seenR={},ref=[];FR.forEach(x=>x.hosts.forEach(h=>{if(h.shown&&h.meta&&h.meta.ruth&&!seenR[x.sid+':'+h.stage]){seenR[x.sid+':'+h.stage]=1;ref.push({at:'slide '+(x.s+1)+' frame '+x.f+' ('+h.stage+')',ruth:h.meta.ruth})}}));
     ok(`slide 13 shows atoms/real (frame ${g13?g13.f:'none'}); Rutherford's model is drawn at ${ref.map(r=>r.at).join(', ')}`,!!h13&&['14','19','20'].every(n=>ref.some(r=>r.at.startsWith('slide '+n+' '))),ref.map(r=>r.at));
-    if(h13)F.goldAtoms(h13.meta,ref).forEach(([n,p,i])=>ok(`slide 13 frame ${g13.f}: ${n}`,p,i)) }
+    if(h13)F.goldAtoms(h13.meta,ref).forEach(([n,p,i])=>ok(`slide 13 frame ${g13.f}: ${n}`,p,i));
+    /* step 02a: the drawn-atom convention on each of them (facts.js ruthConvention: 2 electrons, gap 16 px or more, edge −1 px or more) */
+    F.ruthConvention(ref,h13?{at:`slide 13 frame ${g13.f} (atoms/real)`,geom:h13.meta.geom}:null).forEach(([n,p,i])=>ok(n,p,i)) }
   /* 3. the mass laws as printed: slide 6's table against the reading's mass table, slide 7's quotients and ratios */
   const MTB=await page.evaluate(()=>[...document.querySelectorAll('#s06-tbl tbody tr')].map(r=>[...r.querySelectorAll('td')].map(td=>{const v=td.querySelector('.v');return (v?v.textContent:td.textContent).replace(/[\s\u00a0]+/g,' ').trim()})));
   const MW=F.MASS.map((r,i)=>({facts:[r.s,r.m,r.h,r.pctH],deck:MTB[i],same:!!MTB[i]&&MTB[i][0]===r.s&&parseFloat(MTB[i][1])===+r.m&&parseFloat(MTB[i][2])===+r.h&&MTB[i][3]===r.pctH+'%'}));

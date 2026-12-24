@@ -1,0 +1,97 @@
+diff --git a/tools/slides-kit/parts/lessons/2-1/chem.js b/tools/slides-kit/parts/lessons/2-1/chem.js
+index c2730e4..8efd753 100644
+--- a/tools/slides-kit/parts/lessons/2-1/chem.js
++++ b/tools/slides-kit/parts/lessons/2-1/chem.js
+@@ -4,7 +4,8 @@
+ // that shows an animation: labels 36 px, shapes 60 px, nothing cut at an edge, the 12 px panel margin, a zoom sub-unit, the layout inside
+ // its room. Every meta() fact of facts.js STAGES (the rows scratch-check.js asserts on the bench) on every placed instance at the deck's
+ // own stages (by slide id, host, stage and room). Slide 13's gold atoms against Rutherford's model as slides 14, 19 and 20 draw it (step
+-// 02, R1: facts.js goldAtoms). The mass table's rows and percents, the quotients and ratios of slide 7. The forbidden
++// 02, R1: facts.js goldAtoms); the drawn-atom convention on each of them (step 02a: facts.js ruthConvention). The mass table's rows
++// and percents, the quotients and ratios of slide 7. The forbidden
+ // list: no ellipsis, eV, E = hf, proton or neutron count or isotope mark; no "electron" word card or meaning before slide 10's key-idea
+ // card and no "electron" on screen before it but Predict now's; no "nucleus" before slide 13's rule card. A prediction before every
+ // outcome it asks about, and no outcome on its frames (canvas, DOM or cue) while it is open; the targets and words of slides 5 and 15
+@@ -83,7 +84,9 @@ const overlap=(a,b)=>{const A=words(a),B=new Set(words(b).map(w=>w.slice(0,5)));
+   { const g13=FR.find(x=>x.sid==='s13'&&x.hosts.some(h=>h.shown&&h.stage==='atoms/real')),h13=g13&&g13.hosts.find(h=>h.shown&&h.stage==='atoms/real');
+     const seenR={},ref=[];FR.forEach(x=>x.hosts.forEach(h=>{if(h.shown&&h.meta&&h.meta.ruth&&!seenR[x.sid+':'+h.stage]){seenR[x.sid+':'+h.stage]=1;ref.push({at:'slide '+(x.s+1)+' frame '+x.f+' ('+h.stage+')',ruth:h.meta.ruth})}}));
+     ok(`slide 13 shows atoms/real (frame ${g13?g13.f:'none'}); Rutherford's model is drawn at ${ref.map(r=>r.at).join(', ')}`,!!h13&&['14','19','20'].every(n=>ref.some(r=>r.at.startsWith('slide '+n+' '))),ref.map(r=>r.at));
+-    if(h13)F.goldAtoms(h13.meta,ref).forEach(([n,p,i])=>ok(`slide 13 frame ${g13.f}: ${n}`,p,i)) }
++    if(h13)F.goldAtoms(h13.meta,ref).forEach(([n,p,i])=>ok(`slide 13 frame ${g13.f}: ${n}`,p,i));
++    /* step 02a: the drawn-atom convention on each of them (facts.js ruthConvention: 2 electrons, gap 16 px or more, edge −1 px or more) */
++    F.ruthConvention(ref,h13?{at:`slide 13 frame ${g13.f} (atoms/real)`,geom:h13.meta.geom}:null).forEach(([n,p,i])=>ok(n,p,i)) }
+   /* 3. the mass laws as printed: slide 6's table against the reading's mass table, slide 7's quotients and ratios */
+   const MTB=await page.evaluate(()=>[...document.querySelectorAll('#s06-tbl tbody tr')].map(r=>[...r.querySelectorAll('td')].map(td=>{const v=td.querySelector('.v');return (v?v.textContent:td.textContent).replace(/[\s\u00a0]+/g,' ').trim()})));
+   const MW=F.MASS.map((r,i)=>({facts:[r.s,r.m,r.h,r.pctH],deck:MTB[i],same:!!MTB[i]&&MTB[i][0]===r.s&&parseFloat(MTB[i][1])===+r.m&&parseFloat(MTB[i][2])===+r.h&&MTB[i][3]===r.pctH+'%'}));
+diff --git a/tools/slides-kit/parts/lessons/2-1/facts.js b/tools/slides-kit/parts/lessons/2-1/facts.js
+index 9540bf5..3014ad2 100644
+--- a/tools/slides-kit/parts/lessons/2-1/facts.js
++++ b/tools/slides-kit/parts/lessons/2-1/facts.js
+@@ -10,6 +10,8 @@
+ // 1s distribution of the reading's sampler (r = −½·ln(u₁u₂u₃), a gamma density ∝ r²e^(−2r)): its most likely radius (a₀) and the share
+ // inside a₀ (1 − 5e^(−2) = 32.3%) worked here in closed form. Step 02 (R1): goldAtoms, the gold atoms of atoms/real against Rutherford's
+ // model (the count, the distances, the clear space to the alpha paths and heads, the discs, the turns), worked here from the meta's geometry.
++// Step 02a: ruthConvention, every drawing of Rutherford's model (slides 14, 19, 20 and slide 13's gold atoms) with 2 electrons, 16 px or
++// more clear of the nucleus disc and no more than 1 px across the dashed circle, worked here from the centers and radii.
+ const fs=require('fs'),path=require('path');
+ const READ=fs.readFileSync(path.join(__dirname,'../../../../../unit2/reading-2-1.html'),'utf8');
+ const need=(re,what)=>{const m=re.exec(READ);if(!m)throw new Error('reading: '+what);return m};
+@@ -186,5 +188,24 @@ function goldAtoms(m,refs){const G=m.geom||{},A=G.atoms||[],E=G.electrons||[],P=
+   rows.push([`goldFoil atoms/real: the near hit turned back ${m.nearHit}° and the near miss turned ${m.nearMiss}°, as before R1 (${NEAR_TURNS.hit}° and ${NEAR_TURNS.miss}°)`,m.nearHit===NEAR_TURNS.hit&&m.nearMiss===NEAR_TURNS.miss,{hit:m.nearHit,miss:m.nearMiss}]);
+   return rows}
+ 
++/* ---------- step 02a: the drawn-atom convention on every drawing of Rutherford's model (slides 14, 19 and 20, and slide 13's gold atoms) ----------
++   refs: [{at, ruth}] from atomModels' meta; gold: {at, geom} from goldFoil atoms/real, or null. From the centers and radii alone (not
++   the meta's own gap and edge), each electron's clear space to the nucleus disc (disc edge to disc edge) and to the dashed circle
++   (the dashed radius less the electron's distance and its disc radius, negative where the disc crosses the circle). One row per
++   drawing: 2 electrons, the gap 16 px or more, the edge −1 px or more (a disc may touch the dashed circle, as slide 13's top electron
++   does at −0.7 px, but not cross it by more); for a ruth meta, its own gap and edge agree with the values worked here. */
++const RUTH_CONV={n:2,gap:16,edge:-1};
++function ruthConvention(refs,gold){const rows=[];
++  const work=(c,es,R,dR)=>{const ds=es.map(e=>Math.hypot(e[0]-c[0],e[1]-c[1]));return {n:es.length,gap:r1(Math.min(...ds)-2*dR),edge:r1(Math.min(...ds.map(d=>R-d-dR)))}};
++  const meets=w=>w.n===RUTH_CONV.n&&w.gap>=RUTH_CONV.gap&&w.edge>=RUTH_CONV.edge;
++  const say=(at,w,R)=>`the drawn-atom convention, ${at}: Rutherford's atom (dashed radius ${r1(R)} px) with ${w.n} electrons (${RUTH_CONV.n}), ${w.gap} px clear of the nucleus disc (${RUTH_CONV.gap} or more), ${w.edge} px inside the dashed circle (${RUTH_CONV.edge} or more)`;
++  if(!refs.length)rows.push(['the drawn-atom convention: no drawing of Rutherford\'s model found',false]);
++  refs.forEach(({at,ruth:u})=>{const w=work(u.centre,u.electrons,u.r,u.discR),agree=Math.abs(w.gap-u.gap)<=.15&&Math.abs(w.edge-u.edge)<=.15;
++    rows.push([say(at,w,u.r)+(agree?'':`; the meta says gap ${u.gap}, edge ${u.edge}`),meets(w)&&agree,{worked:w,meta:{n:u.n,gap:u.gap,edge:u.edge}}])});
++  if(gold){const G=gold.geom||{},A=G.atoms||[],E=G.electrons||[],W=A.map((c,k)=>work(c,E[k]||[],G.ar,G.discR));
++    const w=W.length?{n:W.every(x=>x.n===W[0].n)?W[0].n:NaN,gap:Math.min(...W.map(x=>x.gap)),edge:Math.min(...W.map(x=>x.edge))}:{n:0,gap:NaN,edge:NaN};
++    rows.push([say(gold.at+`, ${A.length} gold atoms (the least of each)`,w,G.ar),A.length===3&&meets(w),{atoms:W}])}
++  return rows}
++
+ module.exports={SH,MT,MASS,OXR,WE,PAIRS,ITEMS,GLOSS,item,rightOf,TARGETS,OPT,PARTS,PROBES,HITS,failing,fitsAfter,C,SHARE90,SHARE10,BINS,THOMSON_MAX,En,DROPS,PEAK_R,INSIDE,INSIDE_SE,
+-  BADGE,NOSCALE,GF_CAP,GF_CAP2,CLOUD_CAP,ROW_CAP,HAIR,BOHR_CHIP,EVID,NO_MARKS,eq,has,hasRe,contrast,lumH,PANEL21,STAGES,wholeRatio,goldAtoms,NEAR_TURNS};
++  BADGE,NOSCALE,GF_CAP,GF_CAP2,CLOUD_CAP,ROW_CAP,HAIR,BOHR_CHIP,EVID,NO_MARKS,eq,has,hasRe,contrast,lumH,PANEL21,STAGES,wholeRatio,goldAtoms,NEAR_TURNS,ruthConvention,RUTH_CONV};
+diff --git a/tools/slides-kit/parts/lessons/2-1/scratch-check.js b/tools/slides-kit/parts/lessons/2-1/scratch-check.js
+index 8996ef3..bf89f7e 100644
+--- a/tools/slides-kit/parts/lessons/2-1/scratch-check.js
++++ b/tools/slides-kit/parts/lessons/2-1/scratch-check.js
+@@ -9,7 +9,8 @@
+ // measurement on `one` (fix 01a: its clearance, its distance in a₀, the marker's size and contrast, no canvas line repeating the caption,
+ // the statistics unchanged); the gold atoms of atoms/real (step 02, R1: the count of Rutherford's model, 0.6 of the dashed radius or more,
+ // clear of every alpha path and head by an electron's radius, no two discs overlapping, the three atoms the same, the turns kept, the
+-// drawn discs where the meta puts them). Also: the
++// drawn discs where the meta puts them); the drawn-atom convention on every drawing of Rutherford's model (step 02a: facts.js
++// ruthConvention, 2 electrons, 16 px or more clear of the nucleus, at most 1 px across the dashed circle). Also: the
+ // painter's smallest label (36 px) and shape (60 px) per stage and room, a zoom sub-unit per stage, the 12 px panel margin, no canvas
+ // text cut at an edge, the layout fitting its room; no ellipsis, eV, E = hf, proton, neutron or isotope mark on any canvas; every stage
+ // change with motion on at five moments of its length by the layout audit's own overlap check; the tweens 500 to 900 ms (measured to
+@@ -64,6 +65,8 @@ const PLAYS={'sealedBox:p3':2400,'sealedBox:p5':1800,'cathodeTube:on':1400,'cath
+      atoms the same, the near hit's and the near miss's turns); then the discs the painter recorded, where the meta puts them */
+   { const ref=['row3','row5','row5/ev','court/2','court/3'].map(s=>({at:'atomModels '+s,ruth:metas['atomModels:'+s].ruth})).filter(r=>r.ruth),gm=metas['goldFoil:atoms/real'],G=gm.geom||{};
+     F.goldAtoms(gm,ref).forEach(([n,p,i])=>ok(n,p,i));
++    /* step 02a: the drawn-atom convention on each of them (facts.js ruthConvention: 2 electrons, gap 16 px or more, edge −1 px or more) */
++    F.ruthConvention(ref,{at:'goldFoil atoms/real',geom:G}).forEach(([n,p,i])=>ok(n,p,i));
+     const x=list.find(r=>r.sim==='goldFoil'&&r.stage==='atoms/real');
+     const drawn=await page.evaluate(([i,id])=>{Deck.go(i,0);const B=document.getElementById(id).__boxes;return B?B.shapes.filter(s=>s.disc).map(s=>[s.disc.cx,s.disc.cy,s.disc.r]):[]},[x.i,x.host]);
+     const want=[...(G.atoms||[]).map(c=>[...c,G.discR,'center']),...(G.electrons||[]).flat().map(c=>[...c,G.discR,'electron']),...(G.rest||[]).map(c=>[...c,G.headR,'head'])];
+@@ -164,7 +167,8 @@ const PLAYS={'sealedBox:p3':2400,'sealedBox:p5':1800,'cathodeTube:on':1400,'cath
+     if(end<d-60||end>d+120)bad.push('the play ended at '+end+' ms, not at its length '+d);
+     if(!S.filter(s=>s.t>press+40&&s.t<end-40).every(s=>s.run===st&&s.pend===fin))bad.push('during the play: not running '+st+' with '+fin+' pending');
+     const lastMove=Math.max(...S.filter(s=>s.ch&&s.t<=end+20).map(s=>s.t));if(lastMove<d-200)bad.push('the play stopped moving at '+lastMove+' ms');
+-    const next=(S.find(s=>s.ch&&s.t>end+20)||{}).t,rest=next!=null?next-end:null;if(rest==null||rest<250||rest>420)bad.push('rest '+rest+' ms');
++    /* step 02a: the controller rests 300 ms, the measure adds detection lag, and one animation frame (16 ms) decided 420; the ceiling is 450 */
++    const next=(S.find(s=>s.ch&&s.t>end+20)||{}).t,rest=next!=null?next-end:null;if(rest==null||rest<250||rest>450)bad.push('rest '+rest+' ms');
+     if(isPl&&!S.some(s=>s.t>end+250&&s.run===fin))bad.push(fin+' did not play');
+     if(r.final!==fin||r.end!==r.ref)bad.push('the end is not '+fin+' at rest');return {bad,end,rest,next}};
+   const PR=[['sealedBox','start','p3',[[1000,'fit3']],'fit3',[2400]],['bohrLadder','ladder','drop32',[[1200,'drop62']],'drop62',[2400]],['cloud','one','hundred',[[800,'thousand']],'thousand',[2400]],

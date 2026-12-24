@@ -9,7 +9,8 @@
 // measurement on `one` (fix 01a: its clearance, its distance in a₀, the marker's size and contrast, no canvas line repeating the caption,
 // the statistics unchanged); the gold atoms of atoms/real (step 02, R1: the count of Rutherford's model, 0.6 of the dashed radius or more,
 // clear of every alpha path and head by an electron's radius, no two discs overlapping, the three atoms the same, the turns kept, the
-// drawn discs where the meta puts them). Also: the
+// drawn discs where the meta puts them); the drawn-atom convention on every drawing of Rutherford's model (step 02a: facts.js
+// ruthConvention, 2 electrons, 16 px or more clear of the nucleus, at most 1 px across the dashed circle). Also: the
 // painter's smallest label (36 px) and shape (60 px) per stage and room, a zoom sub-unit per stage, the 12 px panel margin, no canvas
 // text cut at an edge, the layout fitting its room; no ellipsis, eV, E = hf, proton, neutron or isotope mark on any canvas; every stage
 // change with motion on at five moments of its length by the layout audit's own overlap check; the tweens 500 to 900 ms (measured to
@@ -64,6 +65,8 @@ const PLAYS={'sealedBox:p3':2400,'sealedBox:p5':1800,'cathodeTube:on':1400,'cath
      atoms the same, the near hit's and the near miss's turns); then the discs the painter recorded, where the meta puts them */
   { const ref=['row3','row5','row5/ev','court/2','court/3'].map(s=>({at:'atomModels '+s,ruth:metas['atomModels:'+s].ruth})).filter(r=>r.ruth),gm=metas['goldFoil:atoms/real'],G=gm.geom||{};
     F.goldAtoms(gm,ref).forEach(([n,p,i])=>ok(n,p,i));
+    /* step 02a: the drawn-atom convention on each of them (facts.js ruthConvention: 2 electrons, gap 16 px or more, edge −1 px or more) */
+    F.ruthConvention(ref,{at:'goldFoil atoms/real',geom:G}).forEach(([n,p,i])=>ok(n,p,i));
     const x=list.find(r=>r.sim==='goldFoil'&&r.stage==='atoms/real');
     const drawn=await page.evaluate(([i,id])=>{Deck.go(i,0);const B=document.getElementById(id).__boxes;return B?B.shapes.filter(s=>s.disc).map(s=>[s.disc.cx,s.disc.cy,s.disc.r]):[]},[x.i,x.host]);
     const want=[...(G.atoms||[]).map(c=>[...c,G.discR,'center']),...(G.electrons||[]).flat().map(c=>[...c,G.discR,'electron']),...(G.rest||[]).map(c=>[...c,G.headR,'head'])];
@@ -164,7 +167,8 @@ const PLAYS={'sealedBox:p3':2400,'sealedBox:p5':1800,'cathodeTube:on':1400,'cath
     if(end<d-60||end>d+120)bad.push('the play ended at '+end+' ms, not at its length '+d);
     if(!S.filter(s=>s.t>press+40&&s.t<end-40).every(s=>s.run===st&&s.pend===fin))bad.push('during the play: not running '+st+' with '+fin+' pending');
     const lastMove=Math.max(...S.filter(s=>s.ch&&s.t<=end+20).map(s=>s.t));if(lastMove<d-200)bad.push('the play stopped moving at '+lastMove+' ms');
-    const next=(S.find(s=>s.ch&&s.t>end+20)||{}).t,rest=next!=null?next-end:null;if(rest==null||rest<250||rest>420)bad.push('rest '+rest+' ms');
+    /* step 02a: the controller rests 300 ms, the measure adds detection lag, and one animation frame (16 ms) decided 420; the ceiling is 450 */
+    const next=(S.find(s=>s.ch&&s.t>end+20)||{}).t,rest=next!=null?next-end:null;if(rest==null||rest<250||rest>450)bad.push('rest '+rest+' ms');
     if(isPl&&!S.some(s=>s.t>end+250&&s.run===fin))bad.push(fin+' did not play');
     if(r.final!==fin||r.end!==r.ref)bad.push('the end is not '+fin+' at rest');return {bad,end,rest,next}};
   const PR=[['sealedBox','start','p3',[[1000,'fit3']],'fit3',[2400]],['bohrLadder','ladder','drop32',[[1200,'drop62']],'drop62',[2400]],['cloud','one','hundred',[[800,'thousand']],'thousand',[2400]],
