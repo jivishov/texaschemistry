@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 00 (setup, lesson sheet and plan revision 1 done; fidelity review next)
-waiting_for: workshop/reviews/00-plan-7-4.md, plan revision 2
+step: 01 (plan revision 2 accepted by the orchestrator's fidelity review; brief 01 and the build next)
+waiting_for: workshop/briefs/01-deck-7-4.md, then the implementer's report workshop/reports/01-deck-7-4.md
 
 ## Handoff to a new orchestrator session
 
