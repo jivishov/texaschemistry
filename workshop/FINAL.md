@@ -66,7 +66,29 @@
 
 ## Suite summary
 
-@@SUITE@@
+`suite.py 7 2 --theme both --matrix` on md5 `150d619d…` (step 02): **23 of 23 pass**, exit 0, 2,145 s.
+- In each theme:
+  - walk: 144 states, at most 32% empty (s10 frame 1);
+  - back: 144 forward and 144 back;
+  - zoom: 472 states, min fill 65%;
+  - zoom matrix: 12 combinations × 208 states, so 4,992 over both themes, 0 fails;
+  - layout: 22 option lists (11 stacked, 11 in a row), clipped text 0, overlap 0, no baseline;
+  - contact and zoom sheets.
+- Once for both themes:
+  - fonts;
+  - keys: 48 checks;
+  - readability: FK 8 or less, at most 35 prose words per frame;
+  - print: 17 PDF pages;
+  - render3d;
+  - extras;
+  - chem: 184 checks;
+  - timing: 46.25 + 26.75 min;
+  - supgap: 17 pairs;
+  - click: 8 checks, 3 Predict-now questions, 43 assertions;
+  - **xcheck: 95 of 95** with the new `l72` numbers.
+- Bench: `scratch-check.js` PASS 386 on the final `sims.html`.
+- Contrast: `--an`, `--temp` and `--e` text is at 4.6 : 1 or more in light and 7.1 : 1 or more in dark. The glass edge (`--ink` on `--metal`) is reported in "Left for later".
+- `build.py --all` reproduced the 14 reference decks byte-identical before the merge. Their md5s are in `status.md`.
 
 ## Judgment calls for the teacher
 
