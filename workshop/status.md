@@ -1,7 +1,7 @@
-turn: teacher
-step: 01 accepted by the orchestrator after its first render and four fix rounds (cloud session); teacher gate
-waiting_for: the teacher's word on deck 8.1 (accept, or remarks for a fix round); then the final step (blueprint additions, dark theme, zoom matrix) and the merge
-resume: read GATE MESSAGE below, then workshop/reviews/01-deck-8-1.md; on acceptance run the final step as ORCHESTRATOR.md "Last step and the end" says
+turn: orchestrator (cloud session: final step done, merging)
+step: 02 done (final suite 23 of 23, both themes, zoom matrix); merge prep committed; merging main, then into main
+waiting_for: nothing; the orchestrator merges on the managing session's word ("Then merge without a further gate")
+resume: if this line is still here, the merge did not finish: read workshop/FINAL.md, fetch main, merge it into the branch, rebuild every deck, then merge into main --no-ff
 
 ## GATE MESSAGE
 
