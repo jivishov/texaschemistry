@@ -69,6 +69,9 @@
 /* a write-frame blank and the punctuation after it never break apart (gapkeep); a working breaks only after its "=" (eqline) (css-71) */
 .gapk{white-space:nowrap}
 .nw{white-space:nowrap}
+/* new (step 02): slide 22's prompt working stays on one line on the slide; zoomed (2.2x) it would run 465 px past the screen, so in the
+   re-flowed clone it may break after its second "×" (its one plain space; a <wbr> would break on the slide too) */
+.eqz{white-space:nowrap}.zflow .eqz{white-space:normal}
 /* a wrapping block that holds a subscript or a superscript keeps its lines apart (css-71) */
 .card p:has(sub),.card p:has(sup),.isteps li:has(sup),.tbl td:has(sup),.frames li:has(sup),.check .q:has(sup),.opt:has(sup),.ans:has(sup),.caprow:has(sup),.ican li:has(sup){line-height:1.15}
 /* the lesson's drawing colors (css-71): the temperature, the species discs in the reading's colors, each with its --ink outline; new:

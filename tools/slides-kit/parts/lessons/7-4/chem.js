@@ -103,12 +103,12 @@ const READ=F.READ;
   /* 3. the numbers: the reading's own models in its page, against facts.js */
   const rp=await browser.newPage();await rp.goto('file://'+path.join(ROOT,'unit7/reading-7-4.html'));
   await rp.waitForFunction(()=>window.U2&&U2.bathSim&&U2.bathSim.DATA&&U2.tireSim&&U2.tireSim.tireAt,null,{timeout:20000});
-  const RD=await rp.evaluate(fills=>({DATA:U2.bathSim.DATA,night:fills.map(p=>U2.tireSim.NIGHT.map((s,i)=>U2.tireSim.tireAt(p,i))),WARN:U2.tireSim.WARN}),[35,29,+F.roundDp(THRESH,1)]);await rp.close();
+  const RD=await rp.evaluate(fills=>({DATA:U2.bathSim.DATA,night:fills.map(p=>U2.tireSim.NIGHT.map((s,i)=>U2.tireSim.tireAt(p,i))),WARN:U2.tireSim.WARN}),[35,29,THRESH]);await rp.close();
   const fV=DATA.V.map(d=>d.v),fP=DATA.P.map(d=>d.v),rV=RD.DATA.V.map(d=>d.v),rP=RD.DATA.P.map(d=>d.v);
   ok(`the baths: facts.js's DATA ${fV.join(', ')} mL and ${fP.join(', ')} kPa (ice, room, warm, hot) equal the reading's own U2.bathSim.DATA in its page (${rV.join(', ')}; ${rP.join(', ')}) and the plan's 278.4, 300.0, 327.9, 359.5 and 94.0, 101.3, 110.7, 121.4`,
     eq(fV,rV)&&eq(fP,rP)&&eq(fV,[278.4,300,327.9,359.5])&&eq(fP,[94,101.3,110.7,121.4]),{fV,fP,rV,rP});
-  const fT=[35,29,+F.roundDp(THRESH,1)].map(p=>NIGHT.map((s,i)=>tireAt(p,i)));
-  ok(`the tire: facts.js's tireAt for fills 35, 29 and ${F.roundDp(THRESH,1)} psi equals the reading's own U2.tireSim.tireAt to 1e-9 (${RD.night.map(t=>t.map(v=>v.toFixed(2)).join(' ')).join(' | ')}); WARN ${RD.WARN} psi`,
+  const fT=[35,29,THRESH].map(p=>NIGHT.map((s,i)=>tireAt(p,i)));
+  ok(`the tire: facts.js's tireAt for fills 35, 29 and the threshold ${F.roundDp(THRESH,3)} psi equals the reading's own U2.tireSim.tireAt to 1e-9 (${RD.night.map(t=>t.map(v=>v.toFixed(2)).join(' ')).join(' | ')}); WARN ${RD.WARN} psi`,
     RD.night.every((t,j)=>t.every((v,i)=>Math.abs(v-fT[j][i])<1e-9))&&RD.WARN===WARN&&WARN===26.25,{RD,fT});
   const AR=F.ARITH.map(([n,x,v])=>({n,x,v,ok:agrees(x,v)}));
   ok(`every printed value of the lesson sheet agrees with facts.js (${AR.length}: ${AR.map(a=>a.v).join(', ')})`,AR.every(a=>a.ok),AR.filter(a=>!a.ok));
@@ -128,8 +128,8 @@ const READ=F.READ;
   const LV=LAWS.map(([n,x,p])=>({n,x,p,ok:agrees(x,p)}));
   ok(`the laws and the tire (${LV.length}: ${LV.map(l=>l.n+' '+l.p).join('; ')})`,LV.every(l=>l.ok),LV.filter(l=>!l.ok));
   const TN=NIGHT.map((s,i)=>F.roundDp(tireAt(35,i),2));
-  ok(`the tire night: tireAt(35, i) = ${TN.join(', ')} psi; tireAt(29, 4) = ${F.roundDp(tireAt(29,4),2)} and tireAt(30.0, 4) = ${F.roundDp(tireAt(30,4),2)}, at or below WARN ${WARN}; the threshold fill ${F.roundDp(THRESH,2)} psi`,
-    eq(TN,['35.00','32.68','31.75','31.28','30.82'])&&F.roundDp(tireAt(29,4),2)==='25.32'&&F.roundDp(tireAt(30,4),2)==='26.24'&&tireAt(29,4)<=WARN&&tireAt(30,4)<=WARN&&tireAt(35,4)>WARN&&F.roundDp(THRESH,2)==='30.01',{TN});
+  ok(`the tire night: tireAt(35, i) = ${TN.join(', ')} psi; tireAt(29, 4) = ${F.roundDp(tireAt(29,4),2)} at or below WARN ${WARN}; the threshold fill ${F.roundDp(THRESH,3)} psi (30.0 at 4 PM) reaches ${F.roundDp(tireAt(THRESH,4),2)} psi at 6 AM, WARN itself`,
+    eq(TN,['35.00','32.68','31.75','31.28','30.82'])&&F.roundDp(tireAt(29,4),2)==='25.32'&&tireAt(29,4)<=WARN&&Math.abs(tireAt(THRESH,4)-WARN)<1e-9&&F.roundDp(tireAt(THRESH,4),2)==='26.25'&&F.roundDp(THRESH,1)==='30.0'&&tireAt(35,4)>WARN&&F.roundDp(THRESH,2)==='30.01',{TN});
   /* every number the slides print (DOM, feedback or canvas), recomputed by facts.js: [slide, the text as printed, recomputed value agreeing with it] */
   const NUM=[
     ['s03','By midnight it is 35 °F.',NIGHT[3].f===35],['s03','6 AM: 30 °F.',NIGHT[4].f===30&&NIGHT[4].n==='6 AM'],['s03','4 PM: a warm Texas afternoon.',NIGHT[0].n==='4 PM'&&NIGHT[0].f===75],

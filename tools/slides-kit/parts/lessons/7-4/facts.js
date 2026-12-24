@@ -75,7 +75,7 @@ const ARITH=[['we1: 70 °F in K',we.we1,'294.26'],['we2: 293.15 K ÷ 283.15 K',w
   ['the V line\'s slope (mL per °C)',FIT.VC.sl,'1.013'],['the V line\'s zero (°C)',FIT.VC.x0,'-274.41'],['the V line\'s zero, one place (°C)',FIT.VC.x0,'-274.4'],['the P line\'s slope (kPa per °C)',FIT.PC.sl,'0.342'],
   ['the P line\'s zero (°C)',FIT.PC.x0,'-274.3'],['the P line\'s zero (K)',FIT.PK.x0,'-1.2'],['P/T, ice water (kPa/K)',PT[0],'0.3441'],['P/T, room',PT[1],'0.3432'],['P/T, warm',PT[2],'0.3426'],['P/T, hot',PT[3],'0.3438'],
   ['the 35 psi tire at 6 PM',tireAt(35,1),'32.68'],['at 9 PM',tireAt(35,2),'31.75'],['at midnight',tireAt(35,3),'31.28'],['at 6 AM',tireAt(35,4),'30.82'],['the 29 psi tire at 6 AM',tireAt(29,4),'25.32'],
-  ['the 32 psi tire at 6 AM',tireAt(32,4),'28.07'],['the threshold fill\'s 6 AM reading (psi)',tireAt(+roundDp(THRESH,1),4),'26.24'],['the full tire\'s cold point (°F, blueprint "about -19")',FofK(COLDK),'-19'],
+  ['the 32 psi tire at 6 AM',tireAt(32,4),'28.07'],['the threshold fill\'s 6 AM reading (psi)',tireAt(THRESH,4),'26.25'],['the full tire\'s cold point (°F, blueprint "about -19")',FofK(COLDK),'-19'],
   ['300 K to 400 K',400/300,'1.33'],['20 °C over 10 °C in kelvins, the rise (%)',(K(20)/K(10)-1)*100,'3.5'],['the area at 6 nm (%)',area(6)*100,'17.5'],['at 9 nm (%)',area(9)*100,'11.7'],['at 12 nm (%)',area(12)*100,'8.7']];
 
 /* ---------- helpers ---------- */
@@ -156,13 +156,15 @@ for(const st of ORDER.soft)add('soft',st,m=>{const c=m.cur||{};return [`soft ${s
   Math.abs((c.areaRatio||0)-(st==='move'?1.125:1))<1e-3&&m.caption==='A drawing of the worked example.'&&
   (!m.cur||c.W0>=560&&c.W0<=640&&c.fill==='card2'&&c.edge===4&&c.seal>=60&&Math.abs((c.drawnAreaRatio||0)-(st==='move'?1.125:1))<2e-3)&&eq(m.chips,st==='start'?['100.0'+NB+'kPa','27'+NB+'°C','4.00'+NB+'L']:['80.0'+NB+'kPa',MINUS+'3'+NB+'°C','4.50'+NB+'L']),m]});
 /* tire: the rings at tireAt(), the finals, the lamp, the warning label, the clock labels */
-const TFILL={pm35:35,night35:35,low29:29,thr30:+roundDp(THRESH,1)};
+/* thr30 is filled at the exact threshold (step 02, R1): its night ends at WARN, 26.25 psi; its 4 PM chip prints 30.0 */
+const TFILL={pm35:35,night35:35,low29:29,thr30:THRESH};
 for(const st of ORDER.tire)add('tire',st,m=>{const c=m.cur||{},texts=c.texts||[],tr=m.traces[m.traces.length-1],full=TIRE_RINGS(35);
   const ringsOK=st==='pm35'?eq(tr.rings.map(v=>roundDp(v,2)),['35.00']):m.traces.every(t=>t.rings.length===5&&t.rings.every((v,i)=>near(v,tireAt(t.fill,i),1e-9)));
   const clocks=NIGHT.map(n=>n.n).every(n=>texts.includes(n));
-  return [`tire ${st}: the ${tr.fill} psi trace ${tr.rings.map(v=>roundDp(v,2)).join(', ')} psi${m.traces.length>1?' over the 35 psi trace (muted)':''}, ending "${tr.finalText}"; the lamp ${m.lit?'lit':'unlit'}; "${m.warnLabel}" at the left end, ${c.warnClear} px clear of every ring; the least ring distance ${c.ringMin} px; the clock labels ${clocks?'all drawn':'missing'}; the caption with the badge`,
-    !m.live&&tr.fill===TFILL[st]&&ringsOK&&m.lit===(st==='low29'||st==='thr30')&&c.lit===(st==='low29'||st==='thr30')&&m.warn===WARN&&m.warnLabel==='latest warning point · '+WARN+NB+'psi'&&
-    texts.includes(m.warnLabel)&&c.warnClear>=0&&clocks&&(st!=='night35'||eq(full.map(v=>roundDp(v,2)),['35.00','32.68','31.75','31.28','30.82']))&&(st!=='low29'||roundDp(tr.final,2)==='25.32')&&(st!=='thr30'||roundDp(tr.final,2)==='26.24')&&
+  return [`tire ${st}: the ${Number.isInteger(tr.fill)?tr.fill:roundDp(tr.fill,3)} psi trace ${tr.rings.map(v=>roundDp(v,2)).join(', ')} psi${m.traces.length>1?' over the 35 psi trace (muted)':''}, ending "${tr.finalText}"; the chips ${m.chipsStart.join(', ')} at 4 PM and ${m.chips.join(', ')} at the end; the lamp ${m.lit?'lit':'unlit'}; "${m.warnLabel}" at the left end, ${c.warnClear} px clear of every ring; the least ring distance ${c.ringMin} px; the clock labels ${clocks?'all drawn':'missing'}; the caption with the badge`,
+    !m.live&&near(tr.fill,TFILL[st],1e-9)&&ringsOK&&m.lit===(st==='low29'||st==='thr30')&&c.lit===(st==='low29'||st==='thr30')&&m.warn===WARN&&m.warnLabel==='latest warning point · '+WARN+NB+'psi'&&
+    texts.includes(m.warnLabel)&&c.warnClear>=0&&clocks&&(st!=='night35'||eq(full.map(v=>roundDp(v,2)),['35.00','32.68','31.75','31.28','30.82']))&&(st!=='low29'||roundDp(tr.final,2)==='25.32')&&(st!=='thr30'||roundDp(tr.final,2)==='26.25'&&Math.abs(tr.final-WARN)<1e-9&&tr.finalText==='26.25'&&m.chips[1]==='gauge: 26.25'+NB+'psi'&&m.chipsStart[1]==='gauge: 30.0'+NB+'psi'&&(!m.cur||c.chipG==='gauge: 26.25'+NB+'psi'))&&
+    (st==='thr30'||m.chips[1]==='gauge: '+roundDp(tr.final,1)+NB+'psi'||st==='pm35')&&
     near(m.threshold,THRESH,1e-9)&&m.caption==='An illustrative night, not a recorded one.'&&m.badge==='Simulation only.'&&c.tire>=(c.mode==='ex'?120:260)&&c.minShape>=60,m]});
 function TIRE_RINGS(p){return NIGHT.map((s,i)=>tireAt(p,i))}
 if(STAGES.length!==35)throw new Error('facts: '+STAGES.length+' stages');

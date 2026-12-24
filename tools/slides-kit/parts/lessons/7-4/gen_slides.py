@@ -648,7 +648,7 @@ YD = [('1. Gas fills 300.0 mL at 22.0 °C. At what °C does it fill 360.0 mL?', 
       ('3. A 35 psi tire cools from 70 °F to 60 °F. How far does its gauge fall?', f'Fall = 49.7 psi − {GAP}', '49.7 psi × 288.71 K ÷ 294.26 K = 48.76 psi: a fall of 0.94 psi')]
 ydr = '\n'.join(f'        <tr><td><span class="yq">{q}</span><span class="yfa"><span class="yf" id="s18-f{k+1}">{f}</span><span class="slot ya" data-b="s18-a{k+1}" data-label="answer {k+1}">{a}</span></span></td></tr>' for k, (q, f, a) in enumerate(YD))
 S.append(slide('s18','t-example w58','Gas laws in the norther: I do, we do, you do','Practice','Reading §7.4.2, §7.4.3',f'''    <div class="leftcol" id="s18-lc"><div class="stack">
-      {sim('s18-sim','tire','The illustrative night again: the tire, its chips and the dashboard lamp above a graph of the gauge reading from 4 PM to 6 AM with the dashed warning line at 26.25 psi; then a tire filled to 30.0 psi at 4 PM, which ends at 26.2 psi at 6 AM, on the line, and the lamp lights.')}
+      {sim('s18-sim','tire','The illustrative night again: the tire, its chips and the dashboard lamp above a graph of the gauge reading from 4 PM to 6 AM with the dashed warning line at 26.25 psi; then a tire filled to 30.0 psi at 4 PM, which ends at 26.25 psi at 6 AM, on the line, and the lamp lights.')}
     </div>{mcaps('s18-sim',[0],'s18-cap')}</div>
     <div class="col acc" id="s18-col">
       <div class="card stepscard" id="s18-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
@@ -671,7 +671,7 @@ S.append(slide('s18','t-example w58','Gas laws in the norther: I do, we do, you 
       </div>
     </div>''',
  'The steps card is the reading\'s check message as steps: "Change every temperature to kelvins first, check that the pressures are absolute, then decide whether the answer should be larger or smaller." '
- 'I do: the reading\'s we14 (the latest afternoon fill that still trips the warning): P₂ = 26.25 + 14.7 = 40.95 psi absolute; P₁ = 40.95 psi × 297.04 K ÷ 272.04 K = 44.71 psi; gauge 44.71 − 14.7 = 30.0 psi (30.01). Its check: "a tire already 5 psi under its placard". The picture\'s thr30 night ends at 26.24 psi, at the warning point, and its lamp lights. '
+ 'I do: the reading\'s we14 (the latest afternoon fill that still trips the warning): P₂ = 26.25 + 14.7 = 40.95 psi absolute; P₁ = 40.95 psi × 297.04 K ÷ 272.04 K = 44.71 psi; gauge 44.71 − 14.7 = 30.0 psi (30.01). Its check: "a tire already 5 psi under its placard". The picture\'s thr30 night starts at the exact threshold (30.0 psi on its 4 PM chip) and ends at 26.25 psi, at the warning point, and its lamp lights. '
  'We do: the reading\'s we15: T₂ = 294.26 K × 40.95 psi ÷ 49.7 psi = 242.45 K; (242.45 − 273.15) × 9/5 + 32 = −23.3 °F. Its check: "Tulia in 1899 and Seminole in 1933" (Texas\'s record low, −23 °F); "the cold alone does not light the warning for a full tire". '
  'You do: row 1 is the reading\'s we6 ("a volume 20% larger needs a kelvin temperature 20% higher, not a Celsius one"); row 2 is we11, Lesson 7.3\'s chip bag, "if the film could stretch freely" ("still more than the film\'s 1.65 L, so the bag stays taut"; the bank\'s u74-r10 wrong answers: 2.02 L, upside down; 1.92 L, one temperature only); row 3 is we16 ("close to the rule\'s 1 psi"). '
  'On the you do the picture steps back and the table takes the slide. While circulating, check the kelvins and the absolute pressures first.',
@@ -680,7 +680,7 @@ S.append(slide('s18','t-example w58','Gas laws in the norther: I do, we do, you 
   dict(show='s18-i2',stage='s18-sim:pm35',note='Absolute pressure: the warning point 26.25 psi plus the air\'s 14.7 psi = 40.95 psi absolute.'),
   dict(show='s18-i3',note='Work backward: the 4 PM pressure is larger, so multiply by 297.04 K ÷ 272.04 K. P₁ = 44.71 psi, absolute.'),
   dict(show='s18-i4',note='Gauge: 44.71 − 14.7 = 30.0 psi. A tire 5 psi under its 35 psi placard reaches the warning point by dawn.'),
-  dict(stage='s18-sim:thr30',label='the I do night',note='The I do\'s answer picture: a tire filled to 30.0 psi at 4 PM ends at 26.2 psi at 6 AM, on the line, and the lamp lights.'),
+  dict(stage='s18-sim:thr30',label='the I do night',note='The I do\'s answer picture: a tire filled to 30.0 psi at 4 PM ends at 26.25 psi at 6 AM, on the line, and the lamp lights.'),
   dict(hide='s18-i',show=['s18-w','s18-w1'],note='We do (the reading\'s we15): a tire at 35 psi and 70 °F: how cold must it get to read 26.25 psi? Students say each step before the press.'),
   dict(show='s18-w2',note='Ask first: a lower pressure needs a colder tire. So T₂ is below 294.26 K.'),
   dict(show='s18-w3',note='Absolute pressures: 26.25 + 14.7 = 40.95 psi and 35 + 14.7 = 49.7 psi. T₂ = 294.26 K × 40.95 psi ÷ 49.7 psi = 242.45 K.'),
@@ -745,7 +745,7 @@ S.append(checkpoint('s21','Checkpoint 2','Objective 7.4.2',
    'The criteria in full: 0 °C is not the zero of temperature, so Celsius values cannot go in a ratio; in kelvins the temperatures are 283.15 K and 293.15 K; the volume grows by the factor 1.035, about 3.5%.'],
   '"just double it", "20 is twice 10" (' + mis(2) + ' ' + mis(3) + ')'))
 S.append(checkpoint('s22','Checkpoint 3','Objective 7.4.3',
-  "A student finds the soft bag's volume: 4.00 L × (80.0/100.0) × (270.15/300.15) = 2.88 L. Explain the error.",
+  "A student finds the soft bag's volume: <span class=\"eqz\">4.00 L × (80.0/100.0)&nbsp;× (270.15/300.15) = 2.88 L.</span> Explain the error.",
   'Read the question. Which way should each ratio move the volume?',
   [f'A lower pressure outside lets the gas {GAP}, so that ratio is more than 1.',f'Cooling {GAP} the gas, so the temperature ratio is less than 1.',f'So V₂ = 4.00 L × (100.0/80.0) × (270.15/300.15) = {GAP}.'],
   ['grow','shrinks','4.50 L','2.88 L','kelvins'],

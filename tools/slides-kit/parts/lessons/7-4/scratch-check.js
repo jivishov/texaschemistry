@@ -57,12 +57,12 @@ const WARMS={f300:1,f400:1,r400:1};
   ok(`every printed value of the lesson sheet agrees with facts.js (${AR.length} values: ${AR.map(a=>a.v).join(', ')})`,AR.every(a=>a.ok),AR.filter(a=>!a.ok));
   /* the reading's own models, run in the reading's page: U2.bathSim.DATA and U2.tireSim.tireAt */
   const rp=await browser.newPage();await rp.goto('file://'+path.resolve(__dirname,'../../../../../unit7/reading-7-4.html'));await rp.waitForFunction(()=>window.U2&&U2.bathSim&&U2.bathSim.DATA&&U2.tireSim&&U2.tireSim.tireAt);
-  const RD=await rp.evaluate(fills=>({DATA:U2.bathSim.DATA,night:fills.map(p=>U2.tireSim.NIGHT.map((s,i)=>U2.tireSim.tireAt(p,i))),WARN:U2.tireSim.WARN}),[35,29,+F.roundDp(F.THRESH,1)]);await rp.close();
+  const RD=await rp.evaluate(fills=>({DATA:U2.bathSim.DATA,night:fills.map(p=>U2.tireSim.NIGHT.map((s,i)=>U2.tireSim.tireAt(p,i))),WARN:U2.tireSim.WARN}),[35,29,F.THRESH]);await rp.close();
   const bm=metas,bathV=['v0','v22','v50','v80'].map(s=>bm['bath:'+s].reading),bathP=['p0','p22','p50','p80'].map(s=>bm['bath:'+s].reading);
   ok(`bath: the model's readings ${bathV.join(', ')} mL and ${bathP.join(', ')} kPa equal facts.js's DATA and the reading's own U2.bathSim.DATA (${RD.DATA.V.map(d=>d.v).join(', ')}; ${RD.DATA.P.map(d=>d.v).join(', ')})`,
     eq(bathV,RD.DATA.V.map(d=>d.v))&&eq(bathP,RD.DATA.P.map(d=>d.v))&&eq(bathV,F.DATA.V.map(d=>d.v))&&eq(bathP,F.DATA.P.map(d=>d.v)));
   const tm=[bm['tire:night35'].traces[0].rings,bm['tire:low29'].traces[1].rings,bm['tire:thr30'].traces[1].rings];
-  ok(`tire: the model's traces equal the reading's own tireAt for fills 35, 29 and ${F.roundDp(F.THRESH,1)} psi to 1e-9 (${RD.night.map(t=>t.map(v=>v.toFixed(2)).join(' ')).join(' | ')}), WARN ${RD.WARN}`,
+  ok(`tire: the model's traces equal the reading's own tireAt for fills 35, 29 and the threshold ${F.roundDp(F.THRESH,3)} psi to 1e-9 (${RD.night.map(t=>t.map(v=>v.toFixed(2)).join(' ')).join(' | ')}), WARN ${RD.WARN}`,
     RD.night.every((t,j)=>t.every((v,i)=>Math.abs(v-tm[j][i])<1e-9))&&RD.WARN===F.WARN);
   const badT=allTexts.filter(x=>F.NO_MARKS.test(x.t));
   ok(`no canvas text holds an ellipsis or "STP" (${allTexts.length} texts)`,!badT.length&&allTexts.length>200,badT);

@@ -49,7 +49,8 @@ const FILL=[35,32,29],PLACARD=35,PATM=14.7,WARN=Math.max(PLACARD*.75,20);
 const LAMP='#c47a12',DASH='#1d2227',LAMP_OFF='#8a939b';
 /* we10, the soft bag (the reading's givens): 4.00 L at 100.0 kPa and 27 °C, to 80.0 kPa and -3 °C */
 const WE10={P1:100.0,V1:4.00,T1:27,P2:80.0,T2:-3};
-/* we14's fill for the threshold trace: the gauge reading at 4 PM that reaches WARN at 6 AM, computed (TIRE.threshold), printed 30.0 */
+/* we14's fill for the threshold trace: the gauge reading at 4 PM that reaches WARN at 6 AM, computed (TIRE.threshold, 30.013 psi),
+   printed 30.0 at 4 PM; its trace ends on the warning line, 26.25 psi (step 02, R1) */
 
 /* ---------- the kinetic theory module (7.1's kt, the part 7.4 uses) ---------- */
 const kt={vrms:(M,T)=>Math.sqrt(3*RGAS*T/(M/1000))};
@@ -119,8 +120,9 @@ const TIRE=(()=>{const {gaylussac,Tk,Pgauge,toAbs,toGauge}=GAS,KF=TEMP.KF;
   const trace=p0=>NIGHT.map((s,i)=>tireAt(p0,i));
   const lit=p=>p<=WARN+1e-9;
   return {tireAt,threshold,coldK,coldF:TEMP.F(coldK),trace,lit,last}})();
-/* the threshold trace's fill: we14's answer, the threshold printed to 0.1 psi (30.0) */
-const FILL_THR=+fix(TIRE.threshold,1);
+/* the threshold trace's fill: we14's answer, the exact threshold (R1: the fill the I do computes, so the night ends at 26.25 psi, the
+   warning point, not at 26.24 from a 30.0 psi fill); the 4 PM chip prints it to 0.1 psi (30.0) */
+const FILL_THR=TIRE.threshold;
 
 /*PBOX-BEGIN*/
 /* ---------- the particle engine (pbox) ----------
@@ -888,17 +890,20 @@ D.sim('soft',function(host){
    (deviation: above it, the 29 psi and 30 psi traces' rings sit within 45 px of the line), rings 60 px (--an on --card2). pm35: the
    35 psi tire's 4 PM ring. night35: over 3.0 s the night steps by, a ring at each hour at tireAt(35, i), the chips follow, a pale
    frost rim on the tire's top edge at 30 °F; then rest at 6 AM, "gauge: 30.8 psi", the lamp unlit. low29: the 35 psi trace --muted; a 29 psi trace drawn over 3.0 s, the
-   lamp lit from the ring at or below the line. thr30: the 35 psi trace --muted; the threshold fill's trace ends on the line, lit. */
+   lamp lit from the ring at or below the line. thr30: the 35 psi trace --muted; the threshold fill's trace (the exact threshold,
+   "gauge: 30.0 psi" at 4 PM) ends on the line at "gauge: 26.25 psi", two decimals on this stage's 6 AM chip only, lit. */
 const TIRE_ST=['pm35','night35','low29','thr30'];
 const TIRE_P={pm35:{hA:0,hB:0},night35:{hA:14,hB:0},low29:{hA:14,hB:14},thr30:{hA:14,hB:14}};
 const fillB=s=>s==='low29'?FILL[2]:s==='thr30'?FILL_THR:null;
 const WARN_LAB='latest warning point · '+WARN+NB+'psi';
-const gaugeChip=v=>'gauge: '+fix(v,1)+NB+'psi';
+/* the gauge chip to 0.1 psi; thr30's 6 AM chip to 0.01 psi, the warning point's own precision (R1: "gauge: 26.25 psi") */
+const gaugeChip=(v,dp)=>'gauge: '+fix(v,dp||1)+NB+'psi';
+const gaugeDp=(s,i)=>s==='thr30'&&i===NIGHT.length-1?2:1;
 const stepAt=h=>{let i=0;NIGHT.forEach((s,n)=>{if(s.h<=h+1e-9)i=n});return i};
 D.sim('tire',function(host){
   const st=stats(),params={};TIRE_ST.forEach(s=>params[s]=Object.assign({},TIRE_P[s]));let last={};
   captions(host,['An illustrative night, not a recorded one.'],[BADGE]);
-  function plan(g,R){const L={},cw=Math.max(...NIGHT.map((s,i)=>chipW(g,nightChip(i))),chipW(g,gaugeChip(PLACARD))),ow=Math.max(tw(g,'warning off',36),tw(g,'warning on',36)),lw=140+16+ow;
+  function plan(g,R){const L={},cw=Math.max(...NIGHT.map((s,i)=>chipW(g,nightChip(i))),chipW(g,gaugeChip(PLACARD)),chipW(g,gaugeChip(WARN,2))),ow=Math.max(tw(g,'warning off',36),tw(g,'warning on',36)),lw=140+16+ow;
     const ytw=tw(g,'40',36);
     if(R.W>=1200){L.mode='wide';const tr=130,colW=Math.max(cw,2*tr+4,lw);L.chips=[{x:R.x0+2,y:R.y0+32},{x:R.x0+2,y:R.y0+104}];L.tire={x:R.x0+tr+2,y:R.y0+150+tr+2,r:tr};
       L.lamp={x:R.x0+2,y:L.tire.y+tr+2+16,w:140,h:100};L.lampLab={x:R.x0+2+140+16,y:L.tire.y+tr+2+16+50,al:'left'};L.ax=R.x0+colW+56+ytw+12;L.ay0=R.y0+18;L.ay1=R.y1-50;L.fitsCol=L.lamp.y+100<=R.y1+.5}
@@ -930,7 +935,7 @@ D.sim('tire',function(host){
     const T=L.tire,frost=NIGHT[act.i].f<=30;g.circle(T.x,T.y,T.r,'#2b2f33',ink,4);g.circle(T.x,T.y,T.r*.56,'#8a939b',ink,3);g.circle(T.x,T.y,T.r*.18,'#5f676e',null);st.add(2*T.r);
     /* frost: a pale rim on the tire's top edge (#e8f3ff on the tire's #2b2f33, about 12 : 1), never ticks around it */
     if(frost){const c=g.ctx;c.save();c.strokeStyle='#e8f3ff';c.lineWidth=Math.max(6,Math.round(T.r*.1));c.lineCap='round';c.beginPath();c.arc(T.x,T.y,T.r*.84,Math.PI*1.16,Math.PI*1.84);c.stroke();c.restore()}
-    const cT=nightChip(act.i),cG=gaugeChip(act.v);chipF(g,cT,L.chips[0].x,L.chips[0].y,g.c('temp'),L.cw,{align:'left'});chipF(g,cG,L.chips[1].x,L.chips[1].y,an,L.cw,{align:'left'});
+    const cT=nightChip(act.i),cG=gaugeChip(act.v,gaugeDp(s,act.i));chipF(g,cT,L.chips[0].x,L.chips[0].y,g.c('temp'),L.cw,{align:'left'});chipF(g,cG,L.chips[1].x,L.chips[1].y,an,L.cw,{align:'left'});
     const lit=TIRE.lit(act.v),lp=lamp(g,L.lamp.x,L.lamp.y,L.lamp.w,L.lamp.h,lit,st);lb.push(lab(g,lit?'warning on':'warning off',L.lampLab.x,L.lampLab.y,{align:L.lampLab.al,color:ink}));
     let rmin=Infinity;for(let a=0;a<rings.length;a++)for(let b=a+1;b<rings.length;b++)rmin=Math.min(rmin,Math.hypot(rings[a][0]-rings[b][0],rings[a][1]-rings[b][1]));
     const wl={x0:L.ax+16,x1:L.ax+16+tw(g,WARN_LAB,36),y0:L.warnY-18,y1:L.warnY+18};let wclear=Infinity;
@@ -945,10 +950,10 @@ D.sim('tire',function(host){
   return D.canvasSim(host,{stages:TIRE_ST,params,draw,dur:{pm35:700,night35:3000,low29:3000,thr30:3000},
     bounds:(p,I)=>{const P=parts(room(host,I)),u=uni(P.tire,P.plot),pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}},
     units:(p,I)=>{const P=parts(room(host,I)),U=[ub(P.tire,'the tire with its chips and lamp',6),ub(P.plot,'the plot with its labels',2)],B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
-    meta:(p,s)=>{const cur=last.stage===s,fb=fillB(s),hA=TIRE_P[s].hA,iA=stepAt(hA),tr=f=>({fill:f,rings:TIRE.trace(f),final:TIRE.trace(f)[TIRE.last],finalText:fix(TIRE.trace(f)[TIRE.last],1)});
-      const act=fb?tr(fb):{fill:PLACARD,rings:TIRE.trace(PLACARD).slice(0,iA+1),final:TIRE.trace(PLACARD)[iA],finalText:fix(TIRE.trace(PLACARD)[iA],1)};
-      return {stage:s,live:false,traces:fb?[tr(PLACARD),tr(fb)]:[act],lit:TIRE.lit(act.final),warn:WARN,warnLabel:WARN_LAB,clocks:NIGHT.map(n=>n.n),threshold:TIRE.threshold,coldK:TIRE.coldK,coldF:TIRE.coldF,
-        chips:[nightChip(fb?TIRE.last:iA),gaugeChip(act.final)],dur:s==='pm35'?null:3000,caption:'An illustrative night, not a recorded one.',badge:BADGE,cur:cur?last:null}}})});
+    meta:(p,s)=>{const cur=last.stage===s,fb=fillB(s),hA=TIRE_P[s].hA,iA=stepAt(hA),tr=(f,dp)=>({fill:f,rings:TIRE.trace(f),final:TIRE.trace(f)[TIRE.last],finalText:fix(TIRE.trace(f)[TIRE.last],dp||1)});
+      const act=fb?tr(fb,gaugeDp(s,TIRE.last)):{fill:PLACARD,rings:TIRE.trace(PLACARD).slice(0,iA+1),final:TIRE.trace(PLACARD)[iA],finalText:fix(TIRE.trace(PLACARD)[iA],1)};
+      return {stage:s,live:false,traces:fb?[tr(PLACARD),act]:[act],lit:TIRE.lit(act.final),warn:WARN,warnLabel:WARN_LAB,clocks:NIGHT.map(n=>n.n),threshold:TIRE.threshold,coldK:TIRE.coldK,coldF:TIRE.coldF,
+        chips:[nightChip(fb?TIRE.last:iA),gaugeChip(act.final,gaugeDp(s,fb?TIRE.last:iA))],chipsStart:[nightChip(0),gaugeChip(act.rings[0])],dur:s==='pm35'?null:3000,caption:'An illustrative night, not a recorded one.',badge:BADGE,cur:cur?last:null}}})});
 
 /* the bench's and chem.js's access to the modules (read only) */
 D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAMP,DASH,LAMP_OFF,BATHS};

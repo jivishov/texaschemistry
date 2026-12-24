@@ -441,6 +441,9 @@ html.flow #foot,html.flow #prog{display:none}
 /* a write-frame blank and the punctuation after it never break apart (gapkeep); a working breaks only after its "=" (eqline) (css-71) */
 .gapk{white-space:nowrap}
 .nw{white-space:nowrap}
+/* new (step 02): slide 22's prompt working stays on one line on the slide; zoomed (2.2x) it would run 465 px past the screen, so in the
+   re-flowed clone it may break after its second "×" (its one plain space; a <wbr> would break on the slide too) */
+.eqz{white-space:nowrap}.zflow .eqz{white-space:normal}
 /* a wrapping block that holds a subscript or a superscript keeps its lines apart (css-71) */
 .card p:has(sub),.card p:has(sup),.isteps li:has(sup),.tbl td:has(sup),.frames li:has(sup),.check .q:has(sup),.opt:has(sup),.ans:has(sup),.caprow:has(sup),.ican li:has(sup){line-height:1.15}
 /* the lesson's drawing colors (css-71): the temperature, the species discs in the reading's colors, each with its --ink outline; new:
@@ -1240,7 +1243,8 @@ const FILL=[35,32,29],PLACARD=35,PATM=14.7,WARN=Math.max(PLACARD*.75,20);
 const LAMP='#c47a12',DASH='#1d2227',LAMP_OFF='#8a939b';
 /* we10, the soft bag (the reading's givens): 4.00 L at 100.0 kPa and 27 °C, to 80.0 kPa and -3 °C */
 const WE10={P1:100.0,V1:4.00,T1:27,P2:80.0,T2:-3};
-/* we14's fill for the threshold trace: the gauge reading at 4 PM that reaches WARN at 6 AM, computed (TIRE.threshold), printed 30.0 */
+/* we14's fill for the threshold trace: the gauge reading at 4 PM that reaches WARN at 6 AM, computed (TIRE.threshold, 30.013 psi),
+   printed 30.0 at 4 PM; its trace ends on the warning line, 26.25 psi (step 02, R1) */
 
 /* ---------- the kinetic theory module (7.1's kt, the part 7.4 uses) ---------- */
 const kt={vrms:(M,T)=>Math.sqrt(3*RGAS*T/(M/1000))};
@@ -1310,8 +1314,9 @@ const TIRE=(()=>{const {gaylussac,Tk,Pgauge,toAbs,toGauge}=GAS,KF=TEMP.KF;
   const trace=p0=>NIGHT.map((s,i)=>tireAt(p0,i));
   const lit=p=>p<=WARN+1e-9;
   return {tireAt,threshold,coldK,coldF:TEMP.F(coldK),trace,lit,last}})();
-/* the threshold trace's fill: we14's answer, the threshold printed to 0.1 psi (30.0) */
-const FILL_THR=+fix(TIRE.threshold,1);
+/* the threshold trace's fill: we14's answer, the exact threshold (R1: the fill the I do computes, so the night ends at 26.25 psi, the
+   warning point, not at 26.24 from a 30.0 psi fill); the 4 PM chip prints it to 0.1 psi (30.0) */
+const FILL_THR=TIRE.threshold;
 
 /*PBOX-BEGIN*/
 /* ---------- the particle engine (pbox) ----------
@@ -2079,17 +2084,20 @@ D.sim('soft',function(host){
    (deviation: above it, the 29 psi and 30 psi traces' rings sit within 45 px of the line), rings 60 px (--an on --card2). pm35: the
    35 psi tire's 4 PM ring. night35: over 3.0 s the night steps by, a ring at each hour at tireAt(35, i), the chips follow, a pale
    frost rim on the tire's top edge at 30 °F; then rest at 6 AM, "gauge: 30.8 psi", the lamp unlit. low29: the 35 psi trace --muted; a 29 psi trace drawn over 3.0 s, the
-   lamp lit from the ring at or below the line. thr30: the 35 psi trace --muted; the threshold fill's trace ends on the line, lit. */
+   lamp lit from the ring at or below the line. thr30: the 35 psi trace --muted; the threshold fill's trace (the exact threshold,
+   "gauge: 30.0 psi" at 4 PM) ends on the line at "gauge: 26.25 psi", two decimals on this stage's 6 AM chip only, lit. */
 const TIRE_ST=['pm35','night35','low29','thr30'];
 const TIRE_P={pm35:{hA:0,hB:0},night35:{hA:14,hB:0},low29:{hA:14,hB:14},thr30:{hA:14,hB:14}};
 const fillB=s=>s==='low29'?FILL[2]:s==='thr30'?FILL_THR:null;
 const WARN_LAB='latest warning point · '+WARN+NB+'psi';
-const gaugeChip=v=>'gauge: '+fix(v,1)+NB+'psi';
+/* the gauge chip to 0.1 psi; thr30's 6 AM chip to 0.01 psi, the warning point's own precision (R1: "gauge: 26.25 psi") */
+const gaugeChip=(v,dp)=>'gauge: '+fix(v,dp||1)+NB+'psi';
+const gaugeDp=(s,i)=>s==='thr30'&&i===NIGHT.length-1?2:1;
 const stepAt=h=>{let i=0;NIGHT.forEach((s,n)=>{if(s.h<=h+1e-9)i=n});return i};
 D.sim('tire',function(host){
   const st=stats(),params={};TIRE_ST.forEach(s=>params[s]=Object.assign({},TIRE_P[s]));let last={};
   captions(host,['An illustrative night, not a recorded one.'],[BADGE]);
-  function plan(g,R){const L={},cw=Math.max(...NIGHT.map((s,i)=>chipW(g,nightChip(i))),chipW(g,gaugeChip(PLACARD))),ow=Math.max(tw(g,'warning off',36),tw(g,'warning on',36)),lw=140+16+ow;
+  function plan(g,R){const L={},cw=Math.max(...NIGHT.map((s,i)=>chipW(g,nightChip(i))),chipW(g,gaugeChip(PLACARD)),chipW(g,gaugeChip(WARN,2))),ow=Math.max(tw(g,'warning off',36),tw(g,'warning on',36)),lw=140+16+ow;
     const ytw=tw(g,'40',36);
     if(R.W>=1200){L.mode='wide';const tr=130,colW=Math.max(cw,2*tr+4,lw);L.chips=[{x:R.x0+2,y:R.y0+32},{x:R.x0+2,y:R.y0+104}];L.tire={x:R.x0+tr+2,y:R.y0+150+tr+2,r:tr};
       L.lamp={x:R.x0+2,y:L.tire.y+tr+2+16,w:140,h:100};L.lampLab={x:R.x0+2+140+16,y:L.tire.y+tr+2+16+50,al:'left'};L.ax=R.x0+colW+56+ytw+12;L.ay0=R.y0+18;L.ay1=R.y1-50;L.fitsCol=L.lamp.y+100<=R.y1+.5}
@@ -2121,7 +2129,7 @@ D.sim('tire',function(host){
     const T=L.tire,frost=NIGHT[act.i].f<=30;g.circle(T.x,T.y,T.r,'#2b2f33',ink,4);g.circle(T.x,T.y,T.r*.56,'#8a939b',ink,3);g.circle(T.x,T.y,T.r*.18,'#5f676e',null);st.add(2*T.r);
     /* frost: a pale rim on the tire's top edge (#e8f3ff on the tire's #2b2f33, about 12 : 1), never ticks around it */
     if(frost){const c=g.ctx;c.save();c.strokeStyle='#e8f3ff';c.lineWidth=Math.max(6,Math.round(T.r*.1));c.lineCap='round';c.beginPath();c.arc(T.x,T.y,T.r*.84,Math.PI*1.16,Math.PI*1.84);c.stroke();c.restore()}
-    const cT=nightChip(act.i),cG=gaugeChip(act.v);chipF(g,cT,L.chips[0].x,L.chips[0].y,g.c('temp'),L.cw,{align:'left'});chipF(g,cG,L.chips[1].x,L.chips[1].y,an,L.cw,{align:'left'});
+    const cT=nightChip(act.i),cG=gaugeChip(act.v,gaugeDp(s,act.i));chipF(g,cT,L.chips[0].x,L.chips[0].y,g.c('temp'),L.cw,{align:'left'});chipF(g,cG,L.chips[1].x,L.chips[1].y,an,L.cw,{align:'left'});
     const lit=TIRE.lit(act.v),lp=lamp(g,L.lamp.x,L.lamp.y,L.lamp.w,L.lamp.h,lit,st);lb.push(lab(g,lit?'warning on':'warning off',L.lampLab.x,L.lampLab.y,{align:L.lampLab.al,color:ink}));
     let rmin=Infinity;for(let a=0;a<rings.length;a++)for(let b=a+1;b<rings.length;b++)rmin=Math.min(rmin,Math.hypot(rings[a][0]-rings[b][0],rings[a][1]-rings[b][1]));
     const wl={x0:L.ax+16,x1:L.ax+16+tw(g,WARN_LAB,36),y0:L.warnY-18,y1:L.warnY+18};let wclear=Infinity;
@@ -2136,10 +2144,10 @@ D.sim('tire',function(host){
   return D.canvasSim(host,{stages:TIRE_ST,params,draw,dur:{pm35:700,night35:3000,low29:3000,thr30:3000},
     bounds:(p,I)=>{const P=parts(room(host,I)),u=uni(P.tire,P.plot),pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}},
     units:(p,I)=>{const P=parts(room(host,I)),U=[ub(P.tire,'the tire with its chips and lamp',6),ub(P.plot,'the plot with its labels',2)],B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
-    meta:(p,s)=>{const cur=last.stage===s,fb=fillB(s),hA=TIRE_P[s].hA,iA=stepAt(hA),tr=f=>({fill:f,rings:TIRE.trace(f),final:TIRE.trace(f)[TIRE.last],finalText:fix(TIRE.trace(f)[TIRE.last],1)});
-      const act=fb?tr(fb):{fill:PLACARD,rings:TIRE.trace(PLACARD).slice(0,iA+1),final:TIRE.trace(PLACARD)[iA],finalText:fix(TIRE.trace(PLACARD)[iA],1)};
-      return {stage:s,live:false,traces:fb?[tr(PLACARD),tr(fb)]:[act],lit:TIRE.lit(act.final),warn:WARN,warnLabel:WARN_LAB,clocks:NIGHT.map(n=>n.n),threshold:TIRE.threshold,coldK:TIRE.coldK,coldF:TIRE.coldF,
-        chips:[nightChip(fb?TIRE.last:iA),gaugeChip(act.final)],dur:s==='pm35'?null:3000,caption:'An illustrative night, not a recorded one.',badge:BADGE,cur:cur?last:null}}})});
+    meta:(p,s)=>{const cur=last.stage===s,fb=fillB(s),hA=TIRE_P[s].hA,iA=stepAt(hA),tr=(f,dp)=>({fill:f,rings:TIRE.trace(f),final:TIRE.trace(f)[TIRE.last],finalText:fix(TIRE.trace(f)[TIRE.last],dp||1)});
+      const act=fb?tr(fb,gaugeDp(s,TIRE.last)):{fill:PLACARD,rings:TIRE.trace(PLACARD).slice(0,iA+1),final:TIRE.trace(PLACARD)[iA],finalText:fix(TIRE.trace(PLACARD)[iA],1)};
+      return {stage:s,live:false,traces:fb?[tr(PLACARD),act]:[act],lit:TIRE.lit(act.final),warn:WARN,warnLabel:WARN_LAB,clocks:NIGHT.map(n=>n.n),threshold:TIRE.threshold,coldK:TIRE.coldK,coldF:TIRE.coldF,
+        chips:[nightChip(fb?TIRE.last:iA),gaugeChip(act.final,gaugeDp(s,fb?TIRE.last:iA))],chipsStart:[nightChip(0),gaugeChip(act.rings[0])],dur:s==='pm35'?null:3000,caption:'An illustrative night, not a recorded one.',badge:BADGE,cur:cur?last:null}}})});
 
 /* the bench's and chem.js's access to the modules (read only) */
 D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAMP,DASH,LAMP_OFF,BATHS};
@@ -2685,7 +2693,7 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
   <h2>Gas laws in the norther: I do, we do, you do</h2>
   <div class="body">
     <div class="leftcol" id="s18-lc"><div class="stack">
-      <div class="sim" id="s18-sim" data-sim="tire" aria-label="The illustrative night again: the tire, its chips and the dashboard lamp above a graph of the gauge reading from 4 PM to 6 AM with the dashed warning line at 26.25 psi; then a tire filled to 30.0 psi at 4 PM, which ends at 26.2 psi at 6 AM, on the line, and the lamp lights."></div>
+      <div class="sim" id="s18-sim" data-sim="tire" aria-label="The illustrative night again: the tire, its chips and the dashboard lamp above a graph of the gauge reading from 4 PM to 6 AM with the dashed warning line at 26.25 psi; then a tire filled to 30.0 psi at 4 PM, which ends at 26.25 psi at 6 AM, on the line, and the lamp lights."></div>
     </div><p class="simcap lbl" id="s18-cap-m0" data-cap="s18-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
     <div class="col acc" id="s18-col">
       <div class="card stepscard" id="s18-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
@@ -2713,14 +2721,14 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
       </div>
     </div>
   </div>
-  <aside class="notes">The steps card is the reading's check message as steps: "Change every temperature to kelvins first, check that the pressures are absolute, then decide whether the answer should be larger or smaller." I do: the reading's we14 (the latest afternoon fill that still trips the warning): P₂ = 26.25 + 14.7 = 40.95 psi absolute; P₁ = 40.95 psi × 297.04 K ÷ 272.04 K = 44.71 psi; gauge 44.71 − 14.7 = 30.0 psi (30.01). Its check: "a tire already 5 psi under its placard". The picture's thr30 night ends at 26.24 psi, at the warning point, and its lamp lights. We do: the reading's we15: T₂ = 294.26 K × 40.95 psi ÷ 49.7 psi = 242.45 K; (242.45 − 273.15) × 9/5 + 32 = −23.3 °F. Its check: "Tulia in 1899 and Seminole in 1933" (Texas's record low, −23 °F); "the cold alone does not light the warning for a full tire". You do: row 1 is the reading's we6 ("a volume 20% larger needs a kelvin temperature 20% higher, not a Celsius one"); row 2 is we11, Lesson 7.3's chip bag, "if the film could stretch freely" ("still more than the film's 1.65 L, so the bag stays taut"; the bank's u74-r10 wrong answers: 2.02 L, upside down; 1.92 L, one temperature only); row 3 is we16 ("close to the rule's 1 psi"). On the you do the picture steps back and the table takes the slide. While circulating, check the kelvins and the absolute pressures first.</aside>
+  <aside class="notes">The steps card is the reading's check message as steps: "Change every temperature to kelvins first, check that the pressures are absolute, then decide whether the answer should be larger or smaller." I do: the reading's we14 (the latest afternoon fill that still trips the warning): P₂ = 26.25 + 14.7 = 40.95 psi absolute; P₁ = 40.95 psi × 297.04 K ÷ 272.04 K = 44.71 psi; gauge 44.71 − 14.7 = 30.0 psi (30.01). Its check: "a tire already 5 psi under its placard". The picture's thr30 night starts at the exact threshold (30.0 psi on its 4 PM chip) and ends at 26.25 psi, at the warning point, and its lamp lights. We do: the reading's we15: T₂ = 294.26 K × 40.95 psi ÷ 49.7 psi = 242.45 K; (242.45 − 273.15) × 9/5 + 32 = −23.3 °F. Its check: "Tulia in 1899 and Seminole in 1933" (Texas's record low, −23 °F); "the cold alone does not light the warning for a full tire". You do: row 1 is the reading's we6 ("a volume 20% larger needs a kelvin temperature 20% higher, not a Celsius one"); row 2 is we11, Lesson 7.3's chip bag, "if the film could stretch freely" ("still more than the film's 1.65 L, so the bag stays taut"; the bank's u74-r10 wrong answers: 2.02 L, upside down; 1.92 L, one temperature only); row 3 is we16 ("close to the rule's 1 psi"). On the you do the picture steps back and the table takes the slide. While circulating, check the kelvins and the absolute pressures first.</aside>
   <script>Deck.frames('s18',[
     {show:"s18-steps",stage:"s18-sim:pm35",focus:"s18-steps",t:0.25,note:"The steps of every task today: kelvins first, absolute pressures, decide larger or smaller, then use the law and check the direction."},
     {show:["s18-i", "s18-i1"],hide:"s18-steps",stage:"s18-sim:pm35",focus:"s18-sim",t:0.25,note:"I do (the reading's we14): how low must the gauge read at 4 PM to reach 26.25 psi by 6 AM? The tire on the left is filled to 35 psi; this one is lower. Think aloud: kelvins first, 297.04 K and 272.04 K."},
     {show:"s18-i2",stage:"s18-sim:pm35",t:0.25,note:"Absolute pressure: the warning point 26.25 psi plus the air's 14.7 psi = 40.95 psi absolute."},
     {show:"s18-i3",t:0.25,note:"Work backward: the 4 PM pressure is larger, so multiply by 297.04 K ÷ 272.04 K. P₁ = 44.71 psi, absolute."},
     {show:"s18-i4",t:0.25,note:"Gauge: 44.71 − 14.7 = 30.0 psi. A tire 5 psi under its 35 psi placard reaches the warning point by dawn."},
-    {stage:"s18-sim:thr30",label:"the I do night",t:0.25,note:"The I do's answer picture: a tire filled to 30.0 psi at 4 PM ends at 26.2 psi at 6 AM, on the line, and the lamp lights."},
+    {stage:"s18-sim:thr30",label:"the I do night",t:0.25,note:"The I do's answer picture: a tire filled to 30.0 psi at 4 PM ends at 26.25 psi at 6 AM, on the line, and the lamp lights."},
     {show:["s18-w", "s18-w1"],hide:"s18-i",t:0.25,note:"We do (the reading's we15): a tire at 35 psi and 70 °F: how cold must it get to read 26.25 psi? Students say each step before the press."},
     {show:"s18-w2",t:0.25,note:"Ask first: a lower pressure needs a colder tire. So T₂ is below 294.26 K."},
     {show:"s18-w3",t:0.25,note:"Absolute pressures: 26.25 + 14.7 = 40.95 psi and 35 + 14.7 = 49.7 psi. T₂ = 294.26 K × 40.95 psi ÷ 49.7 psi = 242.45 K."},
@@ -2815,7 +2823,7 @@ D.lesson74={TEMP,GAS,BATH,TIRE,SOFT,HEAT_SL,HB,NIGHT,WARN,FILL,FILL_THR,PATM,LAM
 <section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 7.4.3">
   <h2>Checkpoint 3</h2>
   <div class="body">
-    <div class="card prompt reg" id="s22-pr"><p>A student finds the soft bag's volume: 4.00&nbsp;L&nbsp;×&nbsp;(80.0/100.0)&nbsp;×&nbsp;(270.15/300.15)&nbsp;=&nbsp;2.88&nbsp;L. Explain the error.</p></div>
+    <div class="card prompt reg" id="s22-pr"><p>A student finds the soft bag's volume: <span class="eqz">4.00&nbsp;L&nbsp;×&nbsp;(80.0/100.0)&nbsp;× (270.15/300.15)&nbsp;=&nbsp;2.88&nbsp;L.</span> Explain the error.</p></div>
     <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
     <div class="rt-main">
       <div class="acc">
