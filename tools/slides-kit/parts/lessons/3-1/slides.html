@@ -1,0 +1,808 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-triad" viewBox="0 0 160 120"><path d="M14 92h132" class="k-ink" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="62" r="18" class="f-card2 k-ink" stroke-width="4"/><circle cx="80" cy="62" r="18" class="f-cp k-ink" stroke-width="4"/><circle cx="130" cy="62" r="18" class="f-card2 k-ink" stroke-width="4"/><path d="M80 14v26" class="k-warm" stroke-width="5" stroke-dasharray="6 5"/></symbol>
+<symbol id="ic-octave" viewBox="0 0 160 120"><g class="k-ink" stroke-width="3"><rect x="6" y="30" width="16" height="60" rx="3" class="f-cs"/><rect x="24" y="30" width="16" height="60" rx="3" class="f-card2"/><rect x="42" y="30" width="16" height="60" rx="3" class="f-card2"/><rect x="60" y="30" width="16" height="60" rx="3" class="f-card2"/><rect x="78" y="30" width="16" height="60" rx="3" class="f-card2"/><rect x="96" y="30" width="16" height="60" rx="3" class="f-card2"/><rect x="114" y="30" width="16" height="60" rx="3" class="f-card2"/><rect x="132" y="30" width="16" height="60" rx="3" class="f-cs"/></g><path d="M14 22q66-24 126 0" fill="none" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-z" viewBox="0 0 160 120"><circle cx="80" cy="60" r="44" class="f-card2 k-ink" stroke-width="4"/><circle cx="64" cy="52" r="13" class="f-e"/><circle cx="92" cy="50" r="13" class="f-e"/><circle cx="78" cy="74" r="13" class="f-e"/><text x="138" y="40" text-anchor="middle" font-size="34" font-weight="700" class="f-e">Z</text></symbol>
+<symbol id="ic-law" viewBox="0 0 160 120"><path d="M10 80q15-50 35 0t35 0 35 0 35 0" fill="none" class="k-ink" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="44" r="9" class="f-acc"/><circle cx="98" cy="44" r="9" class="f-acc"/><path d="M10 104h140" class="k-e" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/></symbol>
+<symbol id="ic-inv" viewBox="0 0 160 120"><rect x="24" y="26" width="44" height="78" rx="6" class="f-warms k-ink" stroke-width="3"/><rect x="92" y="40" width="44" height="64" rx="6" class="f-warms k-ink" stroke-width="3"/><path d="M46 14l68 14" class="k-ink" stroke-width="4" stroke-dasharray="7 6"/><path d="M108 22l8 6-10 4" fill="none" class="k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-pg" viewBox="0 0 160 120"><g class="k-line" stroke-width="2" fill="none"><rect x="10" y="10" width="140" height="100" rx="6"/><path d="M38 10v100M66 10v100M94 10v100M122 10v100M10 35h140M10 60h140M10 85h140"/></g><rect x="10" y="60" width="140" height="25" rx="4" fill="none" class="k-acc" stroke-width="5"/><rect x="94" y="10" width="28" height="100" rx="4" fill="none" class="k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-block" viewBox="0 0 160 120"><g class="k-ink" stroke-width="3"><rect x="8" y="10" width="26" height="70" rx="4" class="f-cs"/><rect x="38" y="34" width="70" height="46" rx="4" class="f-cd"/><rect x="112" y="10" width="40" height="70" rx="4" class="f-cp"/><rect x="30" y="88" width="104" height="24" rx="4" class="f-cf"/></g></symbol>
+<symbol id="ic-moid" viewBox="0 0 160 120"><rect x="8" y="8" width="144" height="104" rx="6" class="f-cmetal"/><path d="M70 8h82v104h-10V84h-22V60h-24V36H74Z" class="f-cnon"/><path d="M70 8v28h22v24h24v24h22v28" fill="none" class="k-ink" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="ic-hist" viewBox="0 0 160 120"><circle cx="66" cy="52" r="34" class="f-card2 k-ink" stroke-width="5"/><path d="M92 78l40 32" class="k-ink" stroke-width="10" stroke-linecap="round"/><text x="66" y="64" text-anchor="middle" font-size="32" font-weight="700" class="f-ink">?</text></symbol>
+<symbol id="ic-massz" viewBox="0 0 160 120"><path d="M14 104V12M14 104h136" class="k-ink" stroke-width="4"/><path d="M24 94l24-16 24-14 20-16 18 8 24-22 16-14" fill="none" class="k-muted" stroke-width="4"/><circle cx="92" cy="48" r="7" class="f-warm"/><circle cx="110" cy="56" r="7" class="f-warm"/><circle cx="110" cy="56" r="16" fill="none" class="k-ink" stroke-width="3" stroke-dasharray="5 4"/></symbol>
+<symbol id="ic-nav" viewBox="0 0 160 120"><g class="k-line" stroke-width="2" fill="none"><rect x="8" y="30" width="144" height="82" rx="6"/><path d="M44 30v82M80 30v82M116 30v82M8 57h144M8 84h144"/></g><rect x="80" y="57" width="36" height="27" class="f-cp k-ink" stroke-width="3"/><path d="M98 52c-10-12-16-18-16-27a16 16 0 0 1 32 0c0 9-6 15-16 27Z" class="f-acc"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Building the table from evidence" data-sec="Lesson 3.1" data-ref="Reading §3.1">
+  <h2>Building the table from evidence</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>How did evidence turn a list of elements into a table that predicts?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The slides carry the short question (the blueprint's lesson title question). The blueprint's long form, with the phenomenon: "A metal described before anyone found it: in 1871 Mendeleev predicted eka-aluminum, and gallium, found in 1875, matched it (predicted density about 5.9 g/cm³, measured 5.9 g/cm³). How did evidence turn a list of elements into a table that predicts?" Slide 3 shows it; slides 6 to 12 answer it; the exit ticket (slide 24) argues it. <b>Order.</b> Unit 3's first lesson deck: 3.1 the table; 3.2 atomic radius and ionization energy; 3.3 electronegativity and reactivity; 3.4 families; then the Unit 3 case file. <b>Unit 2 comes first.</b> This deck uses atomic number, isotopes and average atomic mass from Lesson 2.3, and energy levels from Lesson 2.5. <b>Periods.</b> Two periods. Period 1 (slides 1 to 13): triads, octaves, Mendeleev's table and its predictions, the noble gases, the pairs that break mass order, Moseley and atomic number (objectives 3.1.1 to 3.1.3). Period 2 (slides 14 to 26): the modern table, its regions, the mass graph and its inversions; I do, we do, you do; checkpoints and the exit ticket (3.1.4 and 3.1.5, with 3.1.1 to 3.1.3 retrieved). <b>No experiment.</b> The deck runs no experiment. Drawings of real substances (the gallium spoon in tea, the chlorine, bromine and iodine jars) are labeled "Illustration." Reactive metals and halogens are shown by video only, in Lesson 3.3; no reaction is drawn. <b>The Unit 3 color code</b> is set by this deck (legend on slide 5) and every Unit 3 deck uses it unchanged: blocks s blue, p green, d amber, f violet; regions metal blue, metalloid olive, nonmetal orange, too little data gray and hatched; each fill is the color mixed with the card, with an edge and a word chip, never color alone. Atomic mass is amber, atomic number and protons violet (yellow-violet in the dark theme), neutrons gray, density ink. A predicted value sits in a dashed chip, a measured value in a solid chip. ✓ green, ✗ red; an inversion is a dashed ink ring with the words "steps down". <b>Models.</b> The deal and the cross use modern values (their captions say so); the X-ray plot is computed from Moseley's law, a teaching model, not his data; the graph's lines guide the eye between real data points. <b>Honors.</b> The reading's Honors box ("Moseley's law") is in slide 11's notes only: never on screen, never assessed. <b>Sources.</b> OpenStax Chemistry 2e 2.5; Royal Society of Chemistry, history of the periodic table; Newlands 1865 and 1866 and Mendeleev 1871 (Le Moyne College translations); Moseley 1914; Nobel Prize in Chemistry 1904, William Ramsay; CIAAW (masses); PubChem (densities). <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="The empty slot" data-sec="Hook" data-ref="Reading §3.1 opener (an everyday model)">
+  <h2>The empty slot</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="slot" aria-label="A vending machine of three rows (chips, cookies, drinks) and three columns (small, medium, large) with a price chip under each snack; the medium drink slot is empty, a dashed outline with a question mark; then the drinks row and the medium column are banded with their rules; then a medium drink slides in at $2.00 with a check mark."></div>
+    <div class="stack card band" id="s02-band">
+      <p class="line" id="s02-l0">A vending machine. Each row holds one kind. Each column holds one size.</p>
+      <p class="line" id="s02-l1" data-label="predict">One slot is empty. What belongs there, and about what will it cost?</p>
+      <p class="line" id="s02-l2" data-label="row and column">Its row: a drink, between $1.50 and $2.50. Its column: each row costs $0.25 more.</p>
+      <p class="line" id="s02-l3" data-label="the delivery">A medium drink arrives: $2.00. The chart predicted it.</p>
+      <div class="anl" id="s02-an" data-label="an everyday model"><p class="tag">An everyday model</p><p class="anlt">A good chart lets you predict what is missing.</p></div>
+    </div>
+  </div>
+  <aside class="notes">No chemistry yet: an everyday model of a table that predicts. Every student can answer. The row and the column agree, which is why the guess is strong: two rules, one answer. Slide 3 shows a chemist who did this with elements. Collect predictions; do not judge.</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:start",focus:"s02-sim",t:0.25,note:"A vending machine. Each row holds one kind of snack; each column holds one size. Read the prices aloud."},
+    {show:"s02-l1",hide:"s02-l0",t:0.75,note:"Prediction: one slot is empty. What belongs there, and about what will it cost? Hands up with a guess. Count; do not judge."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:rows",t:0.5,note:"Its row: a drink, between $1.50 and $2.50. Its column: each row costs $0.25 more, so $1.75 + $0.25 = $2.00. The two rules agree."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:found",t:0.5,note:"A medium drink arrives: $2.00. The chart predicted it. The prediction's answer."},
+    {show:"s02-an",hide:"s02-l3",t:0.5,note:"An everyday model: a good chart lets you predict what is missing. Slide 3 shows a chemist who did this with elements."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="The spoon that melts" data-sec="Launch" data-ref="Reading §3.1 opener">
+  <h2>The spoon that melts</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="spoon" aria-label="An illustration: a silver-gray gallium spoon stands in a cup of hot brown tea with steam; then the spoon melts at 29.8 °C and leaves a silver puddle; then a timeline from eka-aluminum, predicted 1871, in a dashed chip, four years to gallium, found 1875, in a solid chip; then the predicted density, about 5.9 g/cm³, dashed, and the measured density, 5.9 g/cm³, solid."></div>
+    <div class="card band fband" id="s03-band"><div class="stack">
+      <p class="line" id="s03-l0">A spoon made of the metal gallium. A cup of hot tea.</p>
+      <p class="line" id="s03-l1" data-label="predict">What will happen to the spoon in the tea?</p>
+      <p class="line" id="s03-l2" data-label="the tea">Gallium melts at 29.8&nbsp;°C. The spoon melts in the tea.</p>
+      <p class="line" id="s03-l3" data-label="1871">In 1871 Mendeleev described this metal. Nobody had found it yet. It was found four years later, in 1875.</p>
+      <p class="line" id="s03-l4" data-label="the density">He predicted about 5.9&nbsp;g/cm³. The pure metal measured 5.9&nbsp;g/cm³.</p>
+    </div></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>How did evidence turn a list of elements into a table that predicts?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><ol class="frames"><li>I think a table can predict a missing element because <span class="gapk"><span class="gap"></span>.</span></li></ol><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener: a spoon of gallium melts in hot tea (gallium melts at 29.8 °C). In 1871 Mendeleev described eka-aluminum, a metal nobody had found; Lecoq de Boisbaudran found gallium in 1875, in a zinc ore. His first measured density was 4.7 g/cm³; Mendeleev wrote that it should be close to 6, and the pure metal measured 5.9 g/cm³. Do not resolve the question here. The drawing is an illustration (its label is on the picture). Listen for "he guessed" (slide 9 shows how he used the neighbors) and "his table was unfinished" (the blueprint's misconception 1: "Mendeleev's gaps meant his table was unfinished.").</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:start",focus:"s03-sim",t:0.25,note:"A spoon made of the metal gallium and a cup of hot tea. The picture is an illustration."},
+    {show:"s03-l1",hide:"s03-l0",t:0.5,note:"Prediction: what will happen to the spoon in the tea? Hands up for a few ideas. Count; do not judge."},
+    {show:"s03-l2",hide:"s03-l1",stage:"s03-sim:melt",t:0.5,note:"Gallium melts at 29.8 °C, below the temperature of hot tea. The spoon melts and leaves a silver puddle. The prediction's answer."},
+    {show:"s03-l3",hide:"s03-l2",stage:"s03-sim:story",t:0.5,note:"In 1871 Mendeleev described this metal as eka-aluminum. Nobody had found it yet. Lecoq de Boisbaudran found it four years later, in 1875, in a zinc ore."},
+    {show:"s03-l4",hide:"s03-l3",stage:"s03-sim:match",t:0.25,note:"He predicted about 5.9 g/cm³. The first measurement was 4.7 g/cm³; Mendeleev wrote that it should be close to 6. The pure metal measured 5.9 g/cm³."},
+    {show:"s03-dq",hide:["s03-sim", "s03-band"],t:0.25,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1.25,note:"Sixty seconds with the starter. Collect two answers; do not correct. Listen for \"he guessed\" and \"his table was unfinished\" (misconception 1). Slides 6 to 12 answer the question; the exit ticket (slide 24) returns to it."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §3.1 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="card prompt"><p>A = 1 finger, B = 2, C = 3.</p></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">How were the first periodic tables ordered?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>By atomic number</span></li><li class="opt"><b>B</b><span>By the year each element was found</span></li><li class="opt"><b>C</b><span>By atomic mass</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Does atomic mass rise every time atomic number rises by one?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>No. It steps down in a few places.</span></li><li class="opt"><b>B</b><span>Yes, every time.</span></li><li class="opt"><b>C</b><span>No. Mass and atomic number are not related.</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Hydrogen is placed in group 1. Is it an alkali metal?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes. Every group 1 element is one.</span></li><li class="opt"><b>B</b><span>No. It is a nonmetal gas.</span></li><li class="opt"><b>C</b><span>No. It belongs in group 18.</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers. The questions are the reading's anticipation guide statements ag1, ag3 and ag5 as A, B or C. ag2 ("Mendeleev left empty spaces because he had not finished his table.") is left out: the launch shows its answer. ag4 (columns share properties) is left out too: slide 7 shows it (plan call 11).</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.5,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"by atomic number\" (the table's order today, not its first order)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.75,note:"Count hands. Listen for \"yes, every time\" (misconception 3: \"Atomic mass increases every time atomic number does.\")."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. Listen for \"yes\" (hydrogen as an alkali metal). Keep the counts for slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §3.1 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets, period 1"><p class="tag">I can (period 1)</p><ul class="ican">
+        <li><b>3.1.1</b><span>describe triads and octaves, and explain their limits.</span></li>
+        <li><b>3.1.2</b><span>explain how Mendeleev's gaps and predictions tested his table.</span></li>
+        <li><b>3.1.3</b><span>use the noble gases, four pairs and X-rays to explain the order.</span></li></ul></div>
+      <div class="card" id="s05-ican2" data-label="targets, period 2"><p class="tag">I can (period 2)</p><ul class="ican">
+        <li><b>3.1.4</b><span>describe periods, groups, blocks, metals, nonmetals and metalloids.</span></li>
+        <li><b>3.1.5</b><span>use mass data to show the trend and its inversions.</span></li></ul></div>
+      <div class="words w2" id="s05-wa" data-label="words 1 and 2">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: three circles on a line, the middle one between the outer two"><use href="#ic-triad"/></svg><p class="t">triad <span class="es">(tríada)</span></p><p class="m">three similar elements; the middle one is in between the other two</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: eight keys, the first and the eighth tinted the same"><use href="#ic-octave"/></svg><p class="t">law of octaves <span class="es">(ley de las octavas)</span></p><p class="m">Newlands' pattern: listed by mass, properties repeat at regular steps</p></div>
+      </div>
+      <div class="words w2" id="s05-wb" data-label="words 3 and 4">
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a nucleus with three violet protons and the letter Z"><use href="#ic-z"/></svg><p class="t">atomic number <span class="es">(número atómico)</span></p><p class="m">the number of protons in the nucleus, Z</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a wave that repeats at regular steps"><use href="#ic-law"/></svg><p class="t">periodic law <span class="es">(ley periódica)</span></p><p class="m">in order of atomic number, properties repeat at regular steps</p></div>
+      </div>
+      <div class="words w2" id="s05-wc" data-label="words 5 and 6">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two bars, the second shorter, with a dashed arrow"><use href="#ic-inv"/></svg><p class="t">inversion <span class="es">(inversión)</span></p><p class="m">two neighbors where the higher atomic number has the smaller mass</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a grid with one row and one column outlined"><use href="#ic-pg"/></svg><p class="t">period, group <span class="es">(periodo, grupo)</span></p><p class="m">a period is a row; a group is a column, 1 to 18</p></div>
+      </div>
+      <div class="words w2" id="s05-wd" data-label="words 7 and 8">
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: four blocks tinted s blue, d amber, p green and f violet"><use href="#ic-block"/></svg><p class="t">block <span class="es">(bloque)</span></p><p class="m">the s, p, d or f region, named for the sublevel filling</p></div>
+        <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a staircase line between a metal tint and a nonmetal tint"><use href="#ic-moid"/></svg><p class="t">metalloid <span class="es">(metaloide)</span></p><p class="m">partly like a metal and partly like a nonmetal, along the staircase</p></div>
+      </div>
+      <div class="card u3leg" id="s05-leg" data-label="color code"><p class="tag">The Unit 3 color code</p><div class="legrow"><p class="lbl">Quantities</p><p class="chips"><span class="chip m"><span>atomic mass (u)</span></span><span class="chip z"><span>atomic number (protons)</span></span><span class="chip pred"><span>predicted value</span></span></p></div><div class="legrow"><p class="lbl">Regions</p><p class="chips"><span class="chip cat c-metal"><span>metal</span></span><span class="chip cat c-nonmetal"><span>nonmetal</span></span><span class="chip cat c-metalloid"><span>metalloid</span></span><span class="chip cat c-unknown"><span>too little data</span></span></p></div><div class="legrow"><p class="lbl">Blocks</p><p class="chips"><span class="chip cat c-s"><span>s block</span></span><span class="chip cat c-p"><span>p block</span></span><span class="chip cat c-d"><span>d block</span></span><span class="chip cat c-f"><span>f block</span></span></p></div></div>
+    </div>
+  </div>
+  <aside class="notes">The five targets of Lesson 3.1. Spanish cognates from the unit glossary (GLOSS). The meanings are the glossary's, cut to 14 words or fewer; the triad and octave meanings leave out the average and the "seven", which slides 6 and 7 ask students to predict (plan call 12). The Unit 3 color code, set by this deck: atomic mass amber, atomic number violet, a predicted value in a dashed chip (a measured value in a solid chip); the regions metal blue, nonmetal orange, metalloid olive, too little data gray; the blocks s blue, p green, d amber, f violet. Every color comes with its words.</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.5,note:"Read the targets of period 1. Students copy 3.1.1 to 3.1.3. The five targets come in two cards, one per period (the 35-word budget). They rate themselves on slide 25."},
+    {show:"s05-ican2",hide:"s05-ican",t:0.25,note:"Read the targets of period 2. Students copy 3.1.4 and 3.1.5."},
+    {show:"s05-wa",hide:"s05-ican2",t:0.5,note:"Choral reading: English term, then the Spanish cognate. Triad (tríada): three similar elements; the middle one is in between the other two. Law of octaves (ley de las octavas): Newlands' pattern; listed by mass, properties repeat at regular steps."},
+    {show:"s05-wb",hide:"s05-wa",t:0.5,note:"Atomic number (número atómico): the number of protons in the nucleus, Z (Lesson 2.3). Periodic law (ley periódica): in order of atomic number, properties repeat at regular steps."},
+    {show:"s05-wc",hide:"s05-wb",t:0.5,note:"Inversion (inversión): two neighbors where the higher atomic number has the smaller mass. Period and group (periodo, grupo): a period is a row; a group is a column, numbered 1 to 18."},
+    {show:"s05-wd",hide:"s05-wc",t:0.5,note:"Block (bloque): the s, p, d or f region, named for the sublevel filling (Lesson 2.5). Metalloid (metaloide): partly like a metal and partly like a nonmetal, along the staircase."},
+    {show:"s05-leg",hide:"s05-wd",t:0.25,note:"The Unit 3 color code for every Unit 3 deck. Quantities: atomic mass amber, atomic number violet, a predicted value in a dashed chip. Regions: metal blue, nonmetal orange, metalloid olive, too little data gray. Blocks: s blue, p green, d amber, f violet."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Triads: families of three" data-sec="Triads and octaves" data-ref="Reading §3.1.1">
+  <h2>Triads: families of three</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="triad" aria-label="An illustration: a mass line from 0 to 140 u with ticks every 20 u; a jar of pale yellow-green chlorine gas at 35.45 u and a dish of dark gray-violet iodine crystals at 126.90 u; then the setup line 35.45 u + 126.90 u = 162.35 u, divided by 2 is 81.175 u, and a dashed marker at 81.175 u; then a jar of red-brown liquid bromine drops to 79.904 u, about 1.3 u from the average."></div>
+    <div class="ptrow rows d1" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="chlorine and iodine">Chlorine and iodine: two salt-forming nonmetals.</p>
+      <p class="caprow" id="s06-p1" data-label="predict">Bromine is the middle of this triad. Predict its mass.</p>
+      <p class="caprow" id="s06-p2" data-label="the outer two">Average of the outer two: 35.45&nbsp;u + 126.90&nbsp;u = 162.35&nbsp;u. Divide by 2: 81.175&nbsp;u.</p>
+      <p class="caprow" id="s06-p3" data-label="bromine">Bromine is 79.904&nbsp;u, about 1.3&nbsp;u less. Close.</p>
+    </div></div>
+    <div class="pcover" id="s06-cv" data-label="card">      <div class="card" id="s06-c1" data-label="Döbereiner"><p class="tag">1817 to 1829</p><p>Döbereiner found sets of three similar elements.</p></div>      <div class="card" id="s06-c2" data-label="gas, liquid, solid"><p class="tag">More than mass</p><p>Bromine is in between in more than mass. Chlorine is a gas, bromine a liquid, iodine a solid.</p></div></div>
+    <div class="pcover" id="s06-cv2" data-label="rule"><div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p class="big">In a triad, the middle mass is near the average of the other two.</p><p class="big">Triads were the first clue that mass and properties are linked.</p><p class="big">But most elements fit no triad.</p></div></div>
+    <div class="pcover pchk" id="s06-cq" data-label="check">      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">Lithium is 6.94&nbsp;u and potassium is 39.098&nbsp;u. The triad rule predicts sodium's mass is about:</p>
+        <ol class="opts" id="s06-opts" data-lay="row"><li class="opt" id="s06-a" data-ok="0" data-fb="46&nbsp;u is the sum. The triad rule uses the average: divide by 2."><b>A</b><span>46&nbsp;u</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. (6.94&nbsp;u + 39.098&nbsp;u)&nbsp;÷&nbsp;2 = 23.0&nbsp;u. Sodium is 22.990&nbsp;u."><b>B</b><span>23&nbsp;u</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="32&nbsp;u is the difference. The triad rule uses the average."><b>C</b><span>32&nbsp;u</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. (6.94&nbsp;u + 39.098&nbsp;u)&nbsp;÷&nbsp;2 = 23.0&nbsp;u. Sodium is 22.990&nbsp;u.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §3.1.1: from 1817 to 1829 Johann Döbereiner found sets of three similar elements, which he called triads (1829). In each, the middle element's properties, including its atomic mass, lie close to the average of the other two. The reading's Watch (lithium, sodium, potassium) is the check's subject, so the slide shows its Finish it instead, chlorine, bromine and iodine (plan call 8). The drawing carries "Illustration." on every frame. Lithium, sodium and potassium react with water, faster down the triad: say it; it is shown by video only, in Lesson 3.3. Calcium, strontium and barium are slide 19's you-do row 1. Misconception 5 (the blueprint): "A triad's elements have the same mass." (the bank's r1 wrong option "The three elements had the same atomic mass.").</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-c1", "s06-cv"],t:0.25,note:"History: from 1817 to 1829 Döbereiner, a German chemist, found sets of three similar elements. He called them triads."},
+    {show:["s06-p0", "s06-sim", "s06-row"],hide:"s06-cv",stage:"s06-sim:cl",focus:"s06-sim",t:0.25,note:"Chlorine and iodine: two salt-forming nonmetals, chlorine a pale yellow-green gas at 35.45 u, iodine dark gray-violet crystals at 126.90 u. The jars are an illustration. The drawing carries \"Illustration.\" on every frame."},
+    {show:"s06-p1",hide:"s06-p0",t:0.5,note:"Prediction: bromine is the middle of this triad. Predict its mass. Students write a number. Listen for \"the same mass\" (misconception 5)."},
+    {show:"s06-p2",hide:"s06-p1",stage:"s06-sim:mid",t:0.5,note:"The average of the outer two: 35.45 u + 126.90 u = 162.35 u; divide by 2: 81.175 u. The dashed marker drops onto the line."},
+    {show:"s06-p3",hide:"s06-p2",stage:"s06-sim:br",t:0.25,note:"Bromine is 79.904 u, about 1.3 u less than the average (1.271 u). Close. The prediction's answer: about 81 u."},
+    {show:["s06-c2", "s06-cv"],hide:["s06-sim", "s06-row", "s06-c1"],t:0.25,note:"Bromine is in between in more than mass: chlorine is a gas, bromine a liquid, iodine a solid at room temperature."},
+    {show:["s06-rule", "s06-cv2"],hide:"s06-cv",t:1.0,note:"Students copy the rule card: in a triad, the middle mass is near the average of the other two. Triads were the first clue that mass and properties are linked. But most elements fit no triad."},
+    {show:["s06-check", "s06-cq"],hide:"s06-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone, its masses in the question. Listen for \"46 u\" (the sum)."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-b": "right", "s06-check": "done"},t:0.25,note:"The question steps back for the answer line (the 35-word budget). B is right: 23 u. (6.94 u + 39.098 u) ÷ 2 = 23.0 u (23.019 u), and sodium is 22.990 u. A (46 u): 46 u is the sum; the triad rule uses the average, so divide by 2. C (32 u): 32 u is the difference; the triad rule uses the average. The bank's u31-s-tri. Lithium, sodium and potassium react with water, faster down the triad: shown by video only, in Lesson 3.3."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="Octaves: properties repeat" data-sec="Triads and octaves" data-ref="Reading §3.1.1">
+  <h2>Octaves: properties repeat</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="deal" aria-label="Element cards dealt in order of atomic mass, Li to Ca, each with its symbol, its compound with hydrogen and a count chip of hydrogen atoms; in rows of six every column has a cross; then in rows of seven every column has a check mark and the chip H atoms: 1, 2, 3, 4, 3, 2, 1."></div>
+    <div class="ptrow rows d1" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s07-p0" data-label="rows of six">Each card shows an element and its compound with hydrogen. Rows of six: columns do not match.</p>
+      <p class="caprow" id="s07-p1" data-label="predict">Which row length makes every column match: 7, 8 or 9?</p>
+      <p class="caprow" id="s07-p2" data-label="rows of seven">Rows of seven: every column matches. H atoms go 1, 2, 3, 4, 3, 2, 1.</p>
+    </div></div>
+    <div class="pcover" id="s07-cv" data-label="card">      <div class="card" id="s07-c1" data-label="Newlands"><p class="tag">1865</p><p>Newlands listed the known elements in order of atomic mass.</p></div>      <div class="card" id="s07-c2" data-label="the eighth"><p class="tag">Octaves</p><p>Count the first as one: the similar element is the eighth. Like the eighth note of a scale.</p></div>      <div class="card" id="s07-c3" data-label="London"><p class="tag">1866 and 1887</p><p>London, 1866: one chemist joked about alphabetical order. In 1887 Newlands won a medal.</p></div></div>
+    <div class="pcover" id="s07-cv2" data-label="rule"><div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Listed by mass, an element is often like the one seven places later.</p><p class="big">Newlands called this the law of octaves.</p><p class="big">After calcium it failed. He left no gaps for missing elements.</p></div></div>
+    <div class="pcover pchk" id="s07-cq" data-label="check">      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s07-q">Why did Newlands' octaves fail after calcium?</p>
+        <ol class="opts col1" id="s07-opts" data-lay="col"><li class="opt" id="s07-a" data-ok="0" data-fb="He listed them by atomic mass. The alphabetical remark was a joke in 1866."><b>A</b><span>He listed the elements in alphabetical order.</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="His pattern was about properties. The problem was the rigid grid with no gaps."><b>B</b><span>He ignored chemical properties.</span></li><li class="opt" id="s07-c" data-ok="1" data-fb="Right. With no spaces for missing elements, the repeat fell out of step."><b>C</b><span>He left no gaps, so unlike elements had to share a column.</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">C. With no gaps, the repeat fell out of step.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §3.1.1: in 1865 John Newlands, an English chemist, listed the known elements in order of atomic mass and numbered them. An element was often similar to the one seven places after it; counting the first, the similar one was the eighth, like the eighth note of a scale: the law of octaves. At the Chemical Society in London in 1866 one chemist asked whether listing the elements alphabetically would have shown a pattern too. In 1887 the Royal Society gave Newlands its Davy Medal "for discovering the periodic law". The deal: "Masses are modern values, not 1869 measurements." (drawn on the picture). The deal uses modern masses. Hydrogen is left out of the deal (slide 16 places it). Misconception 2 (the blueprint): "Mendeleev was the first to list elements by mass." Newlands and others listed by mass before 1869. Predict now Q1 is answered on slides 7, 8 and 11 (by atomic mass).</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-c1", "s07-cv"],t:0.25,note:"History: in 1865 John Newlands, an English chemist, listed the known elements in order of atomic mass and numbered them."},
+    {show:["s07-p0", "s07-sim", "s07-row"],hide:"s07-cv",stage:"s07-sim:six",focus:"s07-sim",t:0.5,note:"Each card shows an element, its compound with hydrogen and a count chip of hydrogen atoms. Dealt in rows of six, the columns do not match: every column has a cross. The deal: \"Masses are modern values, not 1869 measurements.\" (drawn on the picture)."},
+    {show:"s07-p1",hide:"s07-p0",t:0.5,note:"Prediction: which row length makes every column match, 7, 8 or 9? Hands up for each. Count; do not judge."},
+    {show:"s07-p2",hide:"s07-p1",stage:"s07-sim:seven",t:0.5,note:"Rows of seven: every column matches. Read the hydrogen counts across a row: 1, 2, 3, 4, 3, 2, 1. Lithium, sodium and potassium share a column (Predict now's ag4, said here)."},
+    {show:["s07-c2", "s07-cv"],hide:["s07-sim", "s07-row", "s07-c1"],t:0.25,note:"Count the first card as one: the similar element is the eighth, like the eighth note of a musical scale. Newlands called it the law of octaves."},
+    {show:["s07-rule", "s07-cv2"],hide:"s07-cv",t:1.0,note:"Students copy the rule card: listed by mass, an element is often like the one seven places later. Newlands called this the law of octaves. After calcium it failed: he left no gaps for missing elements."},
+    {show:["s07-c3", "s07-cv"],hide:["s07-cv2", "s07-c2"],t:0.25,note:"London, 1866: one chemist asked whether alphabetical order would have shown a pattern too, a joke. In 1887 the Royal Society gave Newlands the Davy Medal \"for discovering the periodic law\"."},
+    {show:["s07-check", "s07-cq"],hide:"s07-cv",t:1.0,note:"Hands up for A, B or C. The check stands alone. Listen for \"alphabetical order\" (the joke) and \"he ignored properties\"."},
+    {show:"s07-ans",hide:"s07-q",cls:{"s07-c": "right", "s07-check": "done"},t:0.25,note:"The question steps back for the answer line (the 35-word budget). C is right: he left no gaps, so unlike elements had to share a column. With no spaces for missing elements, the repeat fell out of step. A (alphabetical order): he listed them by atomic mass; the alphabetical remark was a joke in 1866. B (he ignored properties): his pattern was about properties; the problem was the rigid grid with no gaps. The bank's u31-r3. Misconception 2: Newlands and others listed by mass before 1869."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="Mendeleev&#x27;s periodic table" data-sec="Mendeleev" data-ref="Reading §3.1.2">
+  <h2>Mendeleev's periodic table</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="mendeleev" aria-label="Part of Mendeleev&#x27;s 1871 table: groups I to VII with the oxide row R₂O to R₂O₇ and the hydride row, rows 2 to 7 with his 1871 masses; then the oxide formulas ringed by column; then tellurium 125 before iodine 127 ringed, with the chips Measured masses: Te heavier than I, and Iodine is like chlorine and bromine; then the three dashes at 44, 68 and 72 named eka-boron, eka-aluminum and eka-silicon."></div>
+    <div class="ptrow rows d1" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="1869">1869: Mendeleev sorted the 63 known elements. He used mass and their compounds.</p>
+      <p class="caprow" id="s08-p1" data-label="the oxides">Elements with the same oxide formula share a column. Group VII forms R₂O₇.</p>
+      <p class="caprow" id="s08-p2" data-label="tellurium and iodine">Measured masses made tellurium heavier than iodine. But iodine acts like chlorine and bromine. So he put tellurium first.</p>
+      <p class="caprow" id="s08-p3" data-label="predict">Three places in his table hold a dash. What could a dash mean?</p>
+      <p class="caprow" id="s08-p4" data-label="the dashes">Each dash is an element not found yet. He said they would be found.</p>
+    </div></div>
+    <div class="pcover" id="s08-cv2" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Mendeleev listed the elements by atomic mass.</p><p class="big">When mass and properties disagreed, he followed the properties.</p><p class="big">He left gaps for elements not yet found.</p></div></div>
+    <div class="pcover" id="s08-cv" data-label="card">      <div class="card" id="s08-c1" data-label="Lothar Meyer"><p class="tag">Lothar Meyer</p><p>Lothar Meyer made a similar table. Mendeleev used his to make testable predictions.</p></div></div>
+    <div class="pcover pchk" id="s08-cq" data-label="check">      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">Why did Mendeleev place tellurium before iodine, though tellurium is heavier?</p>
+        <ol class="opts col1" id="s08-opts" data-lay="col"><li class="opt" id="s08-a" data-ok="1" data-fb="Right. He followed the properties when they disagreed with mass order."><b>A</b><span>Iodine's properties match chlorine and bromine, so it belongs in their column.</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="He listed them by mass. He moved an element only when its properties required it."><b>B</b><span>He listed the elements in alphabetical order.</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="Discovery dates played no part. Iodine&#x27;s likeness to chlorine and bromine set its place."><b>C</b><span>Tellurium was discovered before iodine.</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">A. He followed the properties when they disagreed with mass order.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §3.1.2: in 1869 Dmitri Mendeleev, a chemistry professor in St. Petersburg, was writing a textbook and looking for a way to organize the 63 elements then known. He listed them by atomic mass, as Newlands had, but also compared their compounds with oxygen and hydrogen: similar formulas went in the same column. The figure is the reading's, part of his 1871 table; "R stands for any element of the group" (drawn on the figure). His 1871 table lists tellurium as 125, below iodine's 127, because he thought tellurium's mass was measured wrongly; later measurements showed tellurium is heavier (slide 11). The eka names: "eka" is Sanskrit for "one", one place beyond the known element. The figure shows Te before I from the first frame, so no frame asks students to predict that order (revision 2). The dash prediction surfaces misconception 1 ("Mendeleev's gaps meant his table was unfinished."); misconception 2 ("Mendeleev was the first to list elements by mass.").</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-p0", "s08-sim", "s08-row"],stage:"s08-sim:table",focus:"s08-sim",t:0.25,note:"1869: Mendeleev sorted the 63 known elements by mass and by their compounds. The figure is part of his 1871 table; his masses are amber. R stands for any element of the group."},
+    {show:"s08-p1",hide:"s08-p0",stage:"s08-sim:oxides",t:0.5,note:"Elements with the same oxide formula share a column: group I forms R₂O, group VII forms R₂O₇ (fluorine, chlorine, bromine, iodine)."},
+    {show:"s08-p2",hide:"s08-p1",stage:"s08-sim:tei",t:0.5,note:"Measured masses made tellurium heavier than iodine. But iodine acts like chlorine and bromine, so he put tellurium first. His table lists Te as 125: he thought the measured mass was wrong."},
+    {show:"s08-p3",hide:"s08-p2",t:0.5,note:"Prediction: three places in his table hold a dash. What could a dash mean? Students write one line. Listen for \"he had not finished\" (misconception 1: \"Mendeleev's gaps meant his table was unfinished.\")."},
+    {show:"s08-p4",hide:"s08-p3",stage:"s08-sim:gaps",t:0.5,note:"Each dash is an element not found yet: eka-boron (44), eka-aluminum (68) and eka-silicon (72). He said they would be found. The prediction's answer."},
+    {show:["s08-rule", "s08-cv2"],hide:["s08-sim", "s08-row"],t:1.0,note:"Students copy the rule card: Mendeleev listed the elements by atomic mass. When mass and properties disagreed, he followed the properties. He left gaps for elements not yet found."},
+    {show:["s08-c1", "s08-cv"],hide:"s08-cv2",t:0.25,note:"Lothar Meyer, a German chemist, made a similar table at about the same time. Mendeleev used his to make testable predictions (slide 9). Misconception 2: Mendeleev was not the first to list by mass."},
+    {show:["s08-check", "s08-cq"],hide:"s08-cv",t:1.0,note:"Hands up for A, B or C. The check stands alone, its subject in the stem."},
+    {show:"s08-ans",hide:"s08-q",cls:{"s08-a": "right", "s08-check": "done"},t:0.25,note:"The question steps back for the answer line (the 35-word budget). A is right: iodine's properties match chlorine and bromine, so it belongs in their column. He followed the properties when they disagreed with mass order. B (alphabetical order): he listed them by mass and moved an element only when its properties required it. C (discovery dates): discovery dates played no part; iodine's likeness to chlorine and bromine set its place. The bank's u31-s-gap."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Predictions put to the test" data-sec="Mendeleev" data-ref="Reading §3.1.2">
+  <h2>Predictions put to the test</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="mendeleev" aria-label="The gap eka-silicon in a dashed cell with its neighbors: silicon above (28.085 u, 2.3296 g/cm³), tin below (118.71 u, 7.287 g/cm³), arsenic beside it (74.922 u, 5.776 g/cm³), gallium on the other side not yet found in 1871; then the average of the three neighbors, 73.9 u and 5.1 g/cm³, in dashed chips; then Mendeleev&#x27;s 1871 prediction, 72, 5.5 g/cm³ and oxide EsO₂, dashed; then germanium, found 1886, 72.630 u, 5.323 g/cm³ and oxide GeO₂, in solid chips, and the gap cell becomes Ge."></div>
+    <div class="ptrow rows d1" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="the neighbors">Eka-silicon's neighbors: silicon above, tin below, arsenic beside it.</p>
+      <p class="caprow" id="s09-p1" data-label="predict">Estimate eka-silicon's mass and density from its neighbors.</p>
+      <p class="caprow" id="s09-p2" data-label="the average">Average of the three neighbors: 73.9&nbsp;u and 5.1&nbsp;g/cm³.</p>
+      <p class="caprow" id="s09-p3" data-label="1871">Mendeleev, 1871: 72, 5.5&nbsp;g/cm³, oxide EsO₂.</p>
+      <p class="caprow" id="s09-p4" data-label="1886">Germanium, found in 1886: 72.630&nbsp;u, 5.323&nbsp;g/cm³, oxide GeO₂.</p>
+    </div></div>
+    <div class="pcover" id="s09-cv" data-label="card">      <div class="card" id="s09-c1" data-label="neighbors"><p class="tag">Neighbors</p><p>Mendeleev used each gap's neighbors: above, below and beside it.</p></div>      <div class="card" id="s09-c2" data-label="gallium and scandium"><p class="tag">1875 and 1879</p><p>Gallium matched eka-aluminum in 1875. Scandium matched eka-boron in 1879.</p></div></div>
+    <div class="pcover" id="s09-cv2" data-label="rule"><div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Each discovery was a test the table could have failed.</p><p class="big">Gallium, scandium and germanium matched the predictions.</p><p class="big">After that, most chemists accepted the table.</p></div></div>
+    <div class="pcover pchk" id="s09-cq" data-label="check">      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09-q">Which discovery would have counted against Mendeleev's table?</p>
+        <ol class="opts col1" id="s09-opts" data-lay="col"><li class="opt" id="s09-a" data-ok="0" data-fb="That matched his prediction of about 5.9&nbsp;g/cm³. It supported the table."><b>A</b><span>Gallium, found with a density of 5.9&nbsp;g/cm³</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="Filling a predicted gap supports the table. A failed prediction would count against it."><b>B</b><span>A new element found in one of his gaps</span></li><li class="opt" id="s09-c" data-ok="1" data-fb="Right. A failed prediction counts against a model. Germanium matched instead."><b>C</b><span>An element in the eka-silicon gap, near 120&nbsp;u, unlike silicon</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">C. A failed prediction counts against a model.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §3.1.2: Mendeleev estimated each missing element's properties from its neighbors in the table, above and below in its group and on either side in its row. The slide uses eka-silicon, not eka-aluminum, because the launch told gallium's result (plan call 9). Gallium is the fourth neighbor, but it was not yet found in 1871, so the average uses three neighbors: (28.085 + 118.71 + 74.922) ÷ 3 = 73.9 u; (2.3296 + 7.287 + 5.776) ÷ 3 = 5.1 g/cm³. The cross: "Neighbor values are modern. Mendeleev had less precise values in 1871." (drawn on the picture). Clemens Winkler found germanium in 1886; Lars Nilson found scandium in 1879 and Per Cleve showed it matched eka-boron; Lecoq de Boisbaudran found gallium in 1875. Say the bank's r4 ("Why did Mendeleev leave gaps in his table?" He predicted that undiscovered elements belonged there) and r5 ("Which observation gave the strongest support?" Gallium, scandium and germanium were found with properties close to his predictions). Misconception 1: "Mendeleev's gaps meant his table was unfinished."</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-c1", "s09-cv"],t:0.25,note:"Mendeleev used each gap's neighbors: the elements above and below it in its group and those beside it in its row."},
+    {show:["s09-p0", "s09-sim", "s09-row"],hide:"s09-cv",stage:"s09-sim:cross",focus:"s09-sim",t:0.25,note:"Eka-silicon's neighbors: silicon above, tin below, arsenic beside it. Gallium, on the other side, was not yet found in 1871. The cross: \"Neighbor values are modern. Mendeleev had less precise values in 1871.\" (drawn on the picture)."},
+    {show:"s09-p1",hide:"s09-p0",t:0.5,note:"Prediction: estimate eka-silicon's mass and density from its neighbors. Students write two numbers with units. Listen for \"he guessed\"."},
+    {show:"s09-p2",hide:"s09-p1",stage:"s09-sim:avg",t:0.5,note:"The average of the three neighbors: (28.085 u + 118.71 u + 74.922 u) ÷ 3 = 73.9 u, and (2.3296 + 7.287 + 5.776) g/cm³ ÷ 3 = 5.1 g/cm³. Dashed chips: estimates."},
+    {show:"s09-p3",hide:"s09-p2",stage:"s09-sim:pred",t:0.25,note:"Mendeleev, 1871: an atomic mass of 72, a density of 5.5 g/cm³ and the oxide EsO₂. Dashed chips: predictions."},
+    {show:"s09-p4",hide:"s09-p3",stage:"s09-sim:found",t:0.25,note:"Germanium, found by Clemens Winkler in 1886: 72.630 u, 5.323 g/cm³, oxide GeO₂. Solid chips: measured. The gap cell becomes Ge."},
+    {show:["s09-c2", "s09-cv"],hide:["s09-sim", "s09-row", "s09-c1"],t:0.25,note:"Gallium matched eka-aluminum in 1875 (Lecoq de Boisbaudran). Scandium matched eka-boron in 1879 (Lars Nilson found it; Per Cleve showed the match). Say the bank's r4: he left gaps because he predicted that undiscovered elements belonged there."},
+    {show:["s09-rule", "s09-cv2"],hide:"s09-cv",t:1.0,note:"Students copy the rule card: each discovery was a test the table could have failed. Gallium, scandium and germanium matched the predictions. After that, most chemists accepted the table. Say the bank's r5: the strongest support was the three matches."},
+    {show:["s09-check", "s09-cq"],hide:"s09-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s09-ans",hide:"s09-q",cls:{"s09-c": "right", "s09-check": "done"},t:0.25,note:"The question steps back for the answer line (the 35-word budget). C is right: an element in the eka-silicon gap, near 120 u, unlike silicon. A failed prediction counts against a model; germanium matched instead. A (gallium at 5.9 g/cm³): that matched his prediction of about 5.9 g/cm³, so it supported the table. B (a new element in a gap): filling a predicted gap supports the table; a failed prediction would count against it. The bank's u31-s-pred. Misconception 1: the gaps were deliberate."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="A new group: the noble gases" data-sec="Noble gases" data-ref="Reading §3.1.3">
+  <h2>A new group: the noble gases</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="deal" aria-label="The element cards in rows of seven, every column matched; then neon and argon join and the cards are dealt by mass in rows of eight, each with its mass chip: potassium lands with the noble gases and argon with lithium and sodium, both outlined in dashed red, and those two columns have a cross."></div>
+    <div class="ptrow rows d1" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p0" data-label="predict">Add neon and argon. Deal by mass in rows of eight. Which cards land wrong?</p>
+      <p class="caprow" id="s10-p1" data-label="by mass">By mass, potassium lands with the noble gases. Argon lands with lithium and sodium.</p>
+    </div></div>
+    <div class="pcover" id="s10-cv" data-label="card">      <div class="card" id="s10-c1" data-label="1894"><p class="tag">1894</p><p>Rayleigh and Ramsay found a new gas in air. It reacted with nothing.</p></div>      <div class="card" id="s10-c2" data-label="argon"><p class="tag">Argon</p><p>They named it argon, Greek for "lazy". By 1900 helium, neon, krypton, xenon and radon were found.</p></div></div>
+    <div class="pcover" id="s10-cv2" data-label="rule"><div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p class="big">The noble gases formed no compounds. They became a new column.</p><p class="big">The table took in a whole family without being rebuilt.</p><p class="big">But argon's mass put it after potassium.</p></div></div>
+    <div class="pcover pchk" id="s10-cq" data-label="check">      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10-q">Why could the noble gases not join any existing group?</p>
+        <ol class="opts col1" id="s10-opts" data-lay="col"><li class="opt" id="s10-a" data-ok="0" data-fb="Hydrogen, nitrogen, oxygen, fluorine and chlorine were already in the table."><b>A</b><span>They are gases, and the table had no gases.</span></li><li class="opt" id="s10-b" data-ok="1" data-fb="Right. Groups share chemical properties. These gases showed none of the existing patterns."><b>B</b><span>They formed no compounds, so they matched no existing group.</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="Their masses were measured soon after. They formed no compounds."><b>C</b><span>They were too rare to measure.</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">B. Groups share chemical properties. These gases matched no group.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §3.1.3: in 1894 Lord Rayleigh and William Ramsay investigated a puzzle: nitrogen taken from air was slightly denser than nitrogen made from compounds. They traced it to an unknown gas in air that reacted with nothing: argon, from the Greek for "lazy". Helium had been seen in sunlight in 1868 and was found on Earth in 1895; Ramsay and Morris Travers found neon, krypton and xenon in 1898; radon by 1900. Ramsay won the Nobel Prize in Chemistry in 1904. Atomic numbers were not known in 1898. The deal is slide 7's, rows of seven, at rest under the prediction; neon and argon join on the next press. The deal: "Masses are modern values, not 1869 measurements." (drawn on the picture). Misconception 4 (the blueprint): "The noble gases filled Mendeleev's gaps." Those gaps were filled by metals; the noble gases needed a new column (checkpoint 2). Say the bank's r6: the noble gases were added as a new column between the halogens and the alkali metals.</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-c1", "s10-cv"],stage:"s10-sim:seven",t:0.25,note:"1894: Lord Rayleigh and William Ramsay found a new gas in air. Nitrogen from air was a little denser than nitrogen from compounds; the difference was the new gas. It reacted with nothing they tried."},
+    {show:"s10-c2",hide:"s10-c1",t:0.25,note:"They named it argon, Greek for \"lazy\". Helium was seen in sunlight in 1868 and found on Earth in 1895. Ramsay and Travers found neon, krypton and xenon in 1898; radon was found by 1900. Ramsay won the 1904 Nobel Prize in Chemistry."},
+    {show:["s10-p0", "s10-sim", "s10-row"],hide:"s10-cv",focus:"s10-sim",t:0.5,note:"Slide 7's deal in rows of seven. Prediction: add neon and argon, deal by mass in rows of eight. Which cards land wrong? Students name the cards. The deal: \"Masses are modern values, not 1869 measurements.\" (drawn on the picture)."},
+    {show:"s10-p1",hide:"s10-p0",stage:"s10-sim:noble8",t:0.75,note:"By mass, potassium (39.098 u) lands with the noble gases, under neon. Argon (39.95 u) lands with lithium and sodium. Two columns break. The prediction's answer."},
+    {show:["s10-rule", "s10-cv2"],hide:["s10-sim", "s10-row"],t:1.0,note:"Students copy the rule card: the noble gases formed no compounds. They became a new column. The table took in a whole family without being rebuilt. But argon's mass put it after potassium. Say the bank's r6: a new column between the halogens and the alkali metals."},
+    {show:["s10-check", "s10-cq"],hide:"s10-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone. Listen for \"they filled the gaps\" (misconception 4: \"The noble gases filled Mendeleev's gaps.\")."},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-b": "right", "s10-check": "done"},t:0.25,note:"The question steps back for the answer line (the 35-word budget). B is right: they formed no compounds, so they matched no existing group. Groups share chemical properties; these gases showed none of the existing patterns. A (gases): hydrogen, nitrogen, oxygen, fluorine and chlorine were already in the table. C (too rare): their masses were measured soon after; they formed no compounds. The bank's u31-s-nob."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Mass order breaks down" data-sec="Atomic number" data-ref="Reading §3.1.3">
+  <h2>Mass order breaks down</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="moseley" aria-label="Moseley&#x27;s X-ray plot, computed from his law: the square root of the X-ray frequency for manganese to zinc against atomic mass, the line doubling back between cobalt and nickel, ringed, with the chip steps backward; then the same points against atomic number, one straight line with equal steps; then aluminum to gold, still one straight line."></div>
+    <div class="ptrow rows d1" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="1913">1913: Moseley tested this with X-rays. Against mass, cobalt and nickel step backward.</p>
+      <p class="caprow" id="s11-p1" data-label="predict">Plot the same points against place number. What shape will they make?</p>
+      <p class="caprow" id="s11-p2" data-label="place number">One straight line. Each step is the same.</p>
+      <p class="caprow" id="s11-p3" data-label="aluminum to gold">Aluminum to gold: still one straight line.</p>
+    </div></div>
+    <div class="pcover" id="s11-cv" data-label="card"><div class="card pairs" id="s11-c1" data-label="four pairs"><p class="tag">Comes first, but heavier</p><div class="prow"><span class="chip zs"><span>Ar <b class="z">18</b></span></span><span class="chip m"><span>39.95&nbsp;u</span></span><span class="sep">then</span><span class="chip zs"><span>K <b class="z">19</b></span></span><span class="chip m"><span>39.098&nbsp;u</span></span></div><div class="prow"><span class="chip zs"><span>Co <b class="z">27</b></span></span><span class="chip m"><span>58.933&nbsp;u</span></span><span class="sep">then</span><span class="chip zs"><span>Ni <b class="z">28</b></span></span><span class="chip m"><span>58.693&nbsp;u</span></span></div><div class="prow"><span class="chip zs"><span>Te <b class="z">52</b></span></span><span class="chip m"><span>127.60&nbsp;u</span></span><span class="sep">then</span><span class="chip zs"><span>I <b class="z">53</b></span></span><span class="chip m"><span>126.90&nbsp;u</span></span></div><div class="prow"><span class="chip zs"><span>Th <b class="z">90</b></span></span><span class="chip m"><span>232.04&nbsp;u</span></span><span class="sep">then</span><span class="chip zs"><span>Pa <b class="z">91</b></span></span><span class="chip m"><span>231.04&nbsp;u</span></span></div></div><div class="card lines" id="s11-c2" data-label="properties"><p class="tag">Properties</p><p>Potassium is a soft metal, like sodium. Argon is an unreactive gas, like neon.</p><p>Mass order puts each in the wrong column.</p></div><div class="card lines" id="s11-c3" data-label="the nucleus"><p class="tag">1911</p><p>Rutherford found the small, positive nucleus.</p><p>Van den Broek: an element's place number equals its nuclear charge.</p></div></div>
+    <div class="pcover" id="s11-cv2" data-label="rule"><div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p class="big">The X-rays follow the charge of the nucleus, not the mass.</p><p class="big">Nuclear charge, not mass, sets each element's place.</p></div></div>
+    <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">Moseley's X-ray data showed that the order of the table is set by:</p>
+        <ol class="opts col1" id="s11-opts" data-lay="col"><li class="opt" id="s11-a" data-ok="1" data-fb="Right. The square root of the X-ray frequency rises in equal steps with atomic number."><b>A</b><span>the charge of the nucleus, the atomic number</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="Against mass, the data step backward at cobalt and nickel."><b>B</b><span>the atomic mass</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="Neutrons add mass but no charge. The X-rays follow the charge of the nucleus."><b>C</b><span>the number of neutrons</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">A. The square root of the X-ray frequency rises in equal steps with atomic number.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §3.1.3 in its order (revision 2): the pairs that put the heavier element first; their properties; Rutherford's nucleus (1911) and van den Broek's proposal that an element's place number equals its nuclear charge; Henry Moseley tests it with X-rays (1913 to 1914). The pairs card is the reading's table: argon 18 (39.95 u) before potassium 19 (39.098 u), cobalt 27 (58.933 u) before nickel 28 (58.693 u), tellurium 52 (127.60 u) before iodine 53 (126.90 u), thorium 90 (232.04 u) before protactinium 91 (231.04 u). Atomic number violet, mass amber. The X-ray plot: "Computed from Moseley's law: a teaching model, not his 1913 to 1914 data." (drawn on the picture). "Something else had to set the order." <b>Honors (notes only, never on screen, never assessed), the reading's box "Moseley's law":</b> "For the strongest X-ray line of each element, Moseley found that √f = a(Z − 1), where f is the frequency, Z is the atomic number and a is the same for every element. The 1 appears because one inner electron partly screens the nucleus, so the electron that produces the X-ray feels a charge of about Z − 1. Lesson 3.2 uses this idea of screening, called shielding, to explain the size of atoms." The rule card says "nuclear charge", not yet "atomic number" (slide 12 names it). Say the bank's r7. Misconception 3 (the blueprint): "Atomic mass increases every time atomic number does."</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-c1", "s11-cv"],t:0.5,note:"The reading's table of four pairs: each comes first, but is heavier. Argon 18, 39.95 u, then potassium 19, 39.098 u; cobalt and nickel; tellurium and iodine; thorium and protactinium. Atomic number violet, mass amber."},
+    {show:"s11-c2",hide:"s11-c1",t:0.25,note:"Potassium is a soft metal, like sodium. Argon is an unreactive gas, like neon. Mass order puts each in the wrong column. Something else had to set the order."},
+    {show:"s11-c3",hide:"s11-c2",t:0.25,note:"1911: Ernest Rutherford found the small, positive nucleus. Antonius van den Broek, a Dutch amateur physicist, proposed that an element's place number equals the charge of its nucleus."},
+    {show:["s11-p0", "s11-sim", "s11-row"],hide:"s11-cv",stage:"s11-sim:cnmass",focus:"s11-sim",t:0.5,note:"1913: Henry Moseley tested this with X-rays. The y-axis is the square root of the X-ray frequency. Against mass, cobalt and nickel step backward. The X-ray plot: \"Computed from Moseley's law: a teaching model, not his 1913 to 1914 data.\" (drawn on the picture)."},
+    {show:"s11-p1",hide:"s11-p0",t:0.5,note:"Prediction: plot the same points against place number. What shape will they make? Students sketch it in the air or in the notebook."},
+    {show:"s11-p2",hide:"s11-p1",stage:"s11-sim:cnz",t:0.25,note:"One straight line: each step is the same. The prediction's answer."},
+    {show:"s11-p3",hide:"s11-p2",stage:"s11-sim:allz",t:0.25,note:"Aluminum to gold: still one straight line. Say the bank's r7: against atomic number the points fall on one straight line; against mass, pairs such as cobalt and nickel are out of order."},
+    {show:["s11-rule", "s11-cv2"],hide:["s11-sim", "s11-row"],t:1.0,note:"Students copy the rule card: the X-rays follow the charge of the nucleus, not the mass. Nuclear charge, not mass, sets each element's place. Misconception 3 named: \"Atomic mass increases every time atomic number does.\""},
+    {show:["s11-check", "s11-cq"],hide:"s11-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s11-ans",hide:"s11-q",cls:{"s11-a": "right", "s11-check": "done"},t:0.25,note:"The question steps back for the answer line (the 35-word budget). A is right: the charge of the nucleus, the atomic number. The square root of the X-ray frequency rises in equal steps with atomic number. B (the atomic mass): against mass, the data step backward at cobalt and nickel. C (the neutrons): neutrons add mass but no charge; the X-rays follow the charge of the nucleus. The bank's u31-s-mos."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Atomic number sets the order" data-sec="Atomic number" data-ref="Reading §3.1.3">
+  <h2>Atomic number sets the order</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="deal" aria-label="The element cards by atomic number in rows of eight, each with its mass chip: argon 18 comes before potassium 19, both with atomic number chips, and every column has a check mark."></div>
+    <div class="sim over" id="s12-mos" data-sim="moseley" aria-label="Moseley&#x27;s line from aluminum to gold against atomic number, computed from his law; then the missing steps at 43, 61, 72 and 75 as dashed circles with question marks and the chip missing in 1914."></div>
+    <div class="ptrow rows d1" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="by atomic number">By atomic number, argon, 18, comes before potassium, 19. Every column matches.</p>
+      <p class="caprow" id="s12-p1" data-label="predict">Moseley's line needs one point for each whole number. What would a missing point mean?</p>
+      <p class="caprow" id="s12-p2" data-label="the missing steps">Missing steps at 43, 61, 72 and 75. All four were found or made later.</p>
+    </div></div>
+    <div class="pcover" id="s12-cv2" data-label="rule"><div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Each element has its own whole number, its atomic number.</p><p class="big">It counts the protons in the nucleus.</p><p class="big">It rises by one from each element to the next.</p></div></div>
+    <div class="pcover" id="s12-cv" data-label="card">      <div class="card" id="s12-c1" data-label="the periodic law"><p class="tag">The periodic law</p><p>In order of atomic number, properties repeat at regular steps.</p></div></div>
+    <div class="pcover pchk" id="s12-cq" data-label="check">      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s12-q">What does an element's atomic number count?</p>
+        <ol class="opts col1" id="s12-opts" data-lay="col"><li class="opt" id="s12-a" data-ok="0" data-fb="Protons plus neutrons is the mass number of one isotope. Atomic number counts protons only."><b>A</b><span>The protons and neutrons in its nucleus</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="Mass order and atomic number disagree for four pairs, such as argon and potassium."><b>B</b><span>Its place when elements are listed by mass</span></li><li class="opt" id="s12-c" data-ok="1" data-fb="Right. The atomic number equals the number of protons, the charge of the nucleus."><b>C</b><span>The protons in its nucleus</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">C. The atomic number equals the number of protons, the charge of the nucleus.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §3.1.3: each element has its own whole number, its atomic number, Z; it counts the protons in the nucleus and rises by one from each element to the next. The periodic law: in order of atomic number, properties repeat at regular intervals. The deal by atomic number is a reveal, not a prediction, since slide 11 already showed the order (revision 2). The deal: "Masses are modern values, not 1869 measurements." (drawn on the picture). The X-ray plot: "Computed from Moseley's law: a teaching model, not his 1913 to 1914 data." (drawn on the picture). The four missing steps: hafnium (72) was found in 1923, rhenium (75) in 1925, technetium (43) was made in 1937, the first element made artificially, and promethium (61) in 1945. Moseley was killed in battle at Gallipoli, Turkey, on 10 August 1915. He was 27. Predict now Q1 is answered on slides 7, 8 and 11: the first tables were ordered by atomic mass.</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-rule", "s12-cv2"],t:1.0,note:"Students copy the rule card: each element has its own whole number, its atomic number. It counts the protons in the nucleus (Lesson 2.3). It rises by one from each element to the next."},
+    {show:["s12-p0", "s12-sim", "s12-row"],hide:"s12-cv2",stage:"s12-sim:byz8",focus:"s12-sim",t:0.5,note:"The cards by atomic number, a reveal: argon, 18, comes before potassium, 19, and every column matches. Argon sits with neon; potassium with lithium and sodium. The deal: \"Masses are modern values, not 1869 measurements.\" (drawn on the picture)."},
+    {show:["s12-c1", "s12-cv"],hide:["s12-sim", "s12-row", "s12-p0"],t:0.5,note:"The periodic law: in order of atomic number, properties repeat at regular steps. Students copy it under the rule card."},
+    {show:["s12-p1", "s12-mos", "s12-row"],hide:"s12-cv",stage:"s12-mos:allz",focus:"s12-mos",t:0.5,note:"Prediction: Moseley's line needs one point for each whole number. What would a missing point mean? Students write one line. The X-ray plot: \"Computed from Moseley's law: a teaching model, not his 1913 to 1914 data.\" (drawn on the picture)."},
+    {show:"s12-p2",hide:"s12-p1",stage:"s12-mos:gaps",t:0.25,note:"Missing steps at 43, 61, 72 and 75: elements not found by 1914. All four were found or made later: hafnium 1923, rhenium 1925, technetium 1937 (the first element made artificially), promethium 1945. The prediction's answer."},
+    {show:["s12-check", "s12-cq"],hide:["s12-mos", "s12-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s12-ans",hide:"s12-q",cls:{"s12-c": "right", "s12-check": "done"},t:0.25,note:"The question steps back for the answer line (the 35-word budget). C is right: the protons in its nucleus. The atomic number equals the number of protons, the charge of the nucleus. A (protons and neutrons): protons plus neutrons is the mass number of one isotope; atomic number counts protons only. B (its place by mass): mass order and atomic number disagree for four pairs, such as argon and potassium. The bank's u31-r8. Moseley was killed at Gallipoli on 10 August 1915, aged 27."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s13" data-period="1" data-title="One picture: the evidence chain" data-sec="Summary" data-ref="Reading Review">
+  <h2>One picture: the evidence chain</h2>
+  <div class="body">
+    <div class="acc s13c">
+      <div class="card tl" id="s13-tl" data-label="the evidence chain" data-zoom="none"><table class="tbl tl" id="s13-tbl"><tbody>
+        <tr id="s13-r1" data-label="step 1"><td class="yr"><span class="chip yr"><span>1829</span></span></td><td>Döbereiner: triads link mass to properties</td></tr>
+        <tr id="s13-r2" data-label="step 2"><td class="yr"><span class="chip yr"><span>1865</span></span></td><td>Newlands: properties repeat every eighth element</td></tr>
+        <tr id="s13-r3" data-label="step 3"><td class="yr"><span class="chip yr"><span>1869 to 1871</span></span></td><td>Mendeleev: gaps and predictions</td></tr>
+        <tr id="s13-r4" data-label="step 4"><td class="yr"><span class="chip yr"><span>1875 to 1886</span></span></td><td>Ga, Sc and Ge found: predictions confirmed</td></tr>
+        <tr id="s13-r5" data-label="step 5"><td class="yr"><span class="chip yr"><span>1894 to 1900</span></span></td><td>Rayleigh, Ramsay, Travers: a new column, the noble gases</td></tr>
+        <tr id="s13-r6" data-label="step 6"><td class="yr"><span class="chip yr"><span>1913 to 1914</span></span></td><td>Moseley: order by atomic number</td></tr>
+      </tbody></table></div>
+      <p class="line" id="s13-thread" data-label="the thread">Evidence changes the table.</p>
+      <div class="qrow" id="s13-w" data-label="write 90 s"><div><ol class="frames"><li>The table changed when <span class="gap"></span> showed <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>triads</span> <span>gaps</span> <span>noble gases</span> <span>X-rays</span> <span>atomic number</span></p></div><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1: the reading's review table, "The table, step by step", as a timeline of six steps, each a year, who, and what it showed, cut. The thread: "Evidence changes the table." Period 1 ends here: collect three notebooks; period 2 reads the modern table.</aside>
+  <script>Deck.frames('s13',[
+    {show:["s13-r1", "s13-tl"],t:0.25,note:"1829: Döbereiner's triads link mass to properties (slide 6)."},
+    {show:"s13-r2",t:0.25,note:"1865: Newlands, properties repeat every eighth element (slide 7)."},
+    {show:"s13-r3",t:0.25,note:"1869 to 1871: Mendeleev, gaps and predictions (slide 8)."},
+    {show:"s13-r4",t:0.25,note:"1875 to 1886: gallium, scandium and germanium found, predictions confirmed (slide 9)."},
+    {show:"s13-r5",t:0.25,note:"1894 to 1900: Rayleigh, Ramsay and Travers, a new column, the noble gases (slide 10)."},
+    {show:"s13-r6",t:0.25,note:"1913 to 1914: Moseley, order by atomic number (slides 11 and 12)."},
+    {show:"s13-thread",t:0.25,note:"The thread line, said together: evidence changes the table."},
+    {show:"s13-w",hide:"s13-thread",timer:90,t:1.75,note:"Ninety seconds of writing with the frame and the word bank. End of period 1; collect three notebooks. Period 2 reads the modern table."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §3.1.1 to §3.1.3">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow" id="s14-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>Mendeleev left gaps for elements <span class="gapk"><span class="gap"></span>.</span></li><li>Moseley showed that <span class="gap"></span> sets each element's place.</li><li>Argon has <span class="gap"></span> protons. Potassium has <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>not yet found</span> <span>atomic number</span> <span>18</span> <span>19</span></p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>Why did Mendeleev leave gaps?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">He predicted elements not yet found.</span></td></tr>
+        <tr><td>What did Moseley's X-rays show?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">Atomic number, not mass, sets each element's place.</span></td></tr>
+        <tr><td>Why does argon come before potassium?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">Argon has 18 protons and potassium has 19.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: Mendeleev's gaps (slides 8 and 9), Moseley's X-rays (slide 11), and argon before potassium (slides 10 to 12). The frames and the bank support the written answers.</aside>
+  <script>Deck.frames('s14',[
+    {t:0.25,note:"Students read the three questions while you take attendance."},
+    {show:"s14-q",timer:90,t:1.5,note:"Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s14-a1",t:0.25,note:"He predicted elements not yet found: the gaps were deliberate. Listen for \"he had not finished\" (misconception 1: \"Mendeleev's gaps meant his table was unfinished.\")."},
+    {show:"s14-a2",t:0.25,note:"Atomic number, not mass, sets each element's place: the X-ray frequency follows the charge of the nucleus."},
+    {show:"s14-a3",t:0.25,note:"Argon has 18 protons and potassium has 19, so argon comes first, though argon is heavier (39.95 u against 39.098 u)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="Reading the modern table" data-sec="The modern table" data-ref="Reading §3.1.4">
+  <h2>Reading the modern table</h2>
+  <div class="body">
+    <div class="sim" id="s15-sim" data-sim="ptable" aria-label="The modern periodic table, 118 cells in order of atomic number with the f rows below, group numbers 1 to 18 and period numbers 1 to 7; then period 4 outlined; then group 17, the halogens, outlined; then the s, p, d and f blocks tinted with their letters and an arrow from the f rows: they belong in periods 6 and 7."></div>
+    <div class="ptrow rows d1" id="s15-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s15-p0" data-label="the modern table">The modern table lists the elements in order of atomic number.</p>
+      <p class="caprow" id="s15-p1" data-label="a row">A row is a period. This is period 4.</p>
+      <p class="caprow" id="s15-p2" data-label="a column">A column is a group, numbered 1 to 18. Group 17 is the halogens.</p>
+      <p class="caprow" id="s15-p3" data-label="predict">Two rows sit below the table. Where do they belong?</p>
+      <p class="caprow" id="s15-p4" data-label="the blocks">Four blocks: s, p, d and f. The f rows belong in periods 6 and 7.</p>
+    </div></div>
+    <div class="pcover" id="s15-cv" data-label="card"><div class="card lines" id="s15-c1" data-label="period lengths"><p class="tag">Periods</p><p>Period 1 has 2 elements. Periods 2 and 3 have 8.</p><p>Periods 4 and 5 have 18. Periods 6 and 7 have 32.</p><p class="mline">The period number is the highest energy level used (Lesson 2.5).</p></div></div>
+    <div class="pcover" id="s15-cv2" data-label="rule"><div class="card rule reg" id="s15-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Periods are rows. Groups are columns, numbered 1 to 18.</p><p class="big">The s, p, d and f blocks show which sublevel is filling.</p></div></div>
+    <div class="pcover pchk" id="s15-cq" data-label="check">      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s15-q">Selenium is in period 4 and group 16. What does "period 4" tell you?</p>
+        <ol class="opts col1" id="s15-opts" data-lay="col"><li class="opt" id="s15-a" data-ok="0" data-fb="Columns are groups. Selenium is in column 16. Period 4 is the fourth row."><b>A</b><span>It is in the fourth column.</span></li><li class="opt" id="s15-b" data-ok="1" data-fb="Right. Periods are rows. The period number gives the highest occupied energy level."><b>B</b><span>It is in the fourth row. Its highest energy level is 4.</span></li><li class="opt" id="s15-c" data-ok="0" data-fb="Selenium is in group 16, so it has 6 valence electrons."><b>C</b><span>It has 4 valence electrons.</span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">B. Periods are rows. The period number gives the highest occupied energy level.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §3.1.4: the modern table lists the elements in order of atomic number; each row is a period, each column a group numbered 1 to 18; several groups have family names, the alkali metals in group 1 and the halogens in group 17 (Lesson 3.4). The lanthanides (cerium to lutetium) and the actinides (thorium to lawrencium) are printed below so the table fits on a page. The layout is the Royal Society of Chemistry's, with lanthanum and actinium in group 3; other tables place lutetium and lawrencium there instead. The blocks name the sublevel filling (Lesson 2.5): s groups 1 and 2 plus helium, p groups 13 to 18, d groups 3 to 12, f the two detached rows. No block colors before the blocks frame: the prediction asks where the f rows belong.</aside>
+  <script>Deck.frames('s15',[
+    {show:["s15-p0", "s15-sim", "s15-row"],stage:"s15-sim:plain",focus:"s15-sim",t:0.25,note:"The modern table lists the elements in order of atomic number: 1 to 118. Group numbers along the top, period numbers down the side."},
+    {show:"s15-p1",hide:"s15-p0",stage:"s15-sim:period",t:0.25,note:"A row is a period. This is period 4, potassium to krypton: 18 elements."},
+    {show:"s15-p2",hide:"s15-p1",stage:"s15-sim:group",t:0.5,note:"A column is a group, numbered 1 to 18. Group 17 is the halogens: fluorine, chlorine, bromine, iodine, astatine (Lesson 3.4). Group 1 is the alkali metals."},
+    {show:["s15-c1", "s15-cv"],hide:["s15-sim", "s15-row", "s15-p2"],stage:"s15-sim:plain",t:0.5,note:"Period 1 has 2 elements; periods 2 and 3 have 8; periods 4 and 5 have 18; periods 6 and 7 have 32. The period number is the highest energy level used (Lesson 2.5)."},
+    {show:["s15-p3", "s15-sim", "s15-row"],hide:"s15-cv",t:0.5,note:"Prediction: two rows sit below the table. Where do they belong? Students point on their own table or write a period number."},
+    {show:"s15-p4",hide:"s15-p3",stage:"s15-sim:blocks",t:0.5,note:"Four blocks: s, p, d and f, named for the sublevel filling. The f rows belong in periods 6 and 7: cerium to lutetium after lanthanum, thorium to lawrencium after actinium. The prediction's answer."},
+    {show:["s15-rule", "s15-cv2"],hide:["s15-sim", "s15-row"],t:1.0,note:"Students copy the rule card: periods are rows. Groups are columns, numbered 1 to 18. The s, p, d and f blocks show which sublevel is filling."},
+    {show:["s15-check", "s15-cq"],hide:"s15-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s15-ans",hide:"s15-q",cls:{"s15-b": "right", "s15-check": "done"},t:0.25,note:"The question steps back for the answer line (the 35-word budget). B is right: it is in the fourth row, and its highest occupied energy level is 4. Periods are rows; the period number gives the highest occupied energy level. A (the fourth column): columns are groups; selenium is in column 16, and period 4 is the fourth row. C (4 valence electrons): selenium is in group 16, so it has 6 valence electrons. The bank's u31-r9."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="Metals, nonmetals and metalloids" data-sec="The modern table" data-ref="Reading §3.1.4">
+  <h2>Metals, nonmetals and metalloids</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="ptable" aria-label="The modern periodic table, neutral; then the regions tinted with the legend chips: metals blue on the left and in the middle, nonmetals orange on the upper right and hydrogen, metalloids olive along a 4 px staircase line, the cells with too little data gray and hatched; then the six metalloids B, Si, Ge, As, Sb and Te ringed; then hydrogen ringed, a nonmetal gas placed in group 1, and astatine ringed, too little data."></div>
+    <div class="ptrow rows d1" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p0" data-label="predict">Where on the table are the metals?</p>
+      <p class="caprow" id="s16-p1" data-label="the regions">Metals: left and middle. Nonmetals: upper right, plus hydrogen. Metalloids: along the staircase.</p>
+      <p class="caprow" id="s16-p2" data-label="six metalloids">Six metalloids: B, Si, Ge, As, Sb and Te. Silicon is shiny but brittle.</p>
+      <p class="caprow" id="s16-p3" data-label="hydrogen">Hydrogen sits in group 1, but it is a nonmetal gas. Astatine: too little data.</p>
+    </div></div>
+    <div class="pcover" id="s16-cv" data-label="card">      <div class="card" id="s16-c1" data-label="metals"><p class="tag">Metals</p><p>Metals are shiny. They carry heat and electricity well. They can be hammered flat.</p></div>      <div class="card" id="s16-c2" data-label="nonmetals"><p class="tag">Nonmetals</p><p>Many nonmetals are gases. Solid nonmetals break easily. Most conduct poorly.</p></div>      <div class="card" id="s16-c3" data-label="shine"><p class="tag">Shine</p><p>Shine alone does not show a metal. Iodine is a shiny nonmetal.</p></div></div>
+    <div class="pcover" id="s16-cv2" data-label="rule"><div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Metals are on the left and in the middle.</p><p class="big">Nonmetals are on the upper right, plus hydrogen.</p><p class="big">Metalloids lie along the staircase between them.</p></div></div>
+    <div class="pcover pchk" id="s16-cq" data-label="check">      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s16-q">Sulfur is yellow, brittle and does not conduct. Where is it in the table?</p>
+        <ol class="opts col1" id="s16-opts" data-lay="col"><li class="opt" id="s16-a" data-ok="1" data-fb="Right. Sulfur, period 3, group 16, is a nonmetal: dull, brittle, a poor conductor."><b>A</b><span>On the upper right, with the nonmetals</span></li><li class="opt" id="s16-b" data-ok="0" data-fb="Metalloids conduct electricity partly, like silicon. Sulfur does not conduct."><b>B</b><span>Along the staircase line, with the metalloids</span></li><li class="opt" id="s16-c" data-ok="0" data-fb="Metals are shiny conductors that can be hammered flat. Sulfur is none of these."><b>C</b><span>On the left side, with the metals</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">A. Sulfur, period 3, group 16, is a nonmetal: dull, brittle, a poor conductor.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §3.1.4: most elements are metals; metals are shiny, conduct heat and electricity well, and can be hammered into sheets or drawn into wires. Nonmetals are on the upper right, plus hydrogen; many are gases, the solid ones are brittle and usually conduct poorly; some look dull (sulfur), but iodine is shiny, so shine alone does not show a metal. The metalloids, boron, silicon, germanium, arsenic, antimony and tellurium, lie along the staircase. Silicon is a semiconductor, the material of computer chips. The elements from 104 on have been made a few atoms at a time, so there is too little data to place them; astatine too. Predict now Q3 is answered here: hydrogen has one valence electron like the alkali metals, but it is a nonmetal gas. Say the bank's r10 (an element shiny and brittle, a partial conductor: a metalloid along the staircase) and r11 (hydrogen is not an alkali metal).</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-c1", "s16-cv"],t:0.25,note:"Metals are shiny. They carry heat and electricity well. They can be hammered flat or drawn into wires."},
+    {show:"s16-c2",hide:"s16-c1",t:0.25,note:"Many nonmetals are gases at room temperature. The solid ones break easily and most conduct poorly."},
+    {show:["s16-p0", "s16-sim", "s16-row"],hide:"s16-cv",stage:"s16-sim:plain",focus:"s16-sim",t:0.5,note:"Prediction: where on the table are the metals? Students point or name a side. Count the answers; do not judge."},
+    {show:"s16-p1",hide:"s16-p0",stage:"s16-sim:regions",t:0.5,note:"Metals: left and middle (blue). Nonmetals: upper right, plus hydrogen (orange). Metalloids: along the staircase (olive). Gray and hatched: too little data. The prediction's answer: most elements are metals."},
+    {show:"s16-p2",hide:"s16-p1",stage:"s16-sim:metalloids",t:0.5,note:"Six metalloids: boron, silicon, germanium, arsenic, antimony and tellurium. Silicon is shiny but brittle; it is a semiconductor, the material of computer chips. Say the bank's r10: a shiny, brittle partial conductor is a metalloid."},
+    {show:["s16-c3", "s16-cv"],hide:["s16-sim", "s16-row", "s16-p2", "s16-c2"],t:0.25,note:"Shine alone does not show a metal. Iodine is a shiny nonmetal."},
+    {show:["s16-p3", "s16-sim", "s16-row"],hide:"s16-cv",stage:"s16-sim:hydrogen",t:0.5,note:"Hydrogen sits in group 1 because it has one valence electron, but it is a nonmetal gas. Astatine and the elements from 104 on: too little data, made a few atoms at a time. Predict now Q3 is answered here; say the bank's r11."},
+    {show:["s16-rule", "s16-cv2"],hide:["s16-sim", "s16-row"],t:1.0,note:"Students copy the rule card: metals are on the left and in the middle. Nonmetals are on the upper right, plus hydrogen. Metalloids lie along the staircase between them."},
+    {show:["s16-check", "s16-cq"],hide:"s16-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone, its properties in the stem."},
+    {show:"s16-ans",hide:"s16-q",cls:{"s16-a": "right", "s16-check": "done"},t:0.25,note:"The question steps back for the answer line (the 35-word budget). A is right: on the upper right, with the nonmetals. Sulfur, period 3, group 16, is a nonmetal: dull, brittle, a poor conductor. B (the metalloids): metalloids conduct electricity partly, like silicon; sulfur does not conduct. C (the metals): metals are shiny conductors that can be hammered flat; sulfur is none of these. The bank's u31-s-reg."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="Atomic mass against atomic number" data-sec="Mass and number" data-ref="Reading §3.1.5">
+  <h2>Atomic mass against atomic number</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="massGraph" aria-label="A graph of average atomic mass against atomic number for elements 1 to 56: the line rises steadily; then two guide segments, about 2 u per element for the first 20 and closer to 3 u after that; then three dashed rings where the line steps down, argon 18 to potassium 19, cobalt 27 to nickel 28 and tellurium 52 to iodine 53, and the chip thorium 90 to protactinium 91, off this graph."></div>
+    <div class="ptrow rows d1" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0" data-label="the graph">Elements 1 to 56. The line rises steadily.</p>
+      <p class="caprow" id="s17-p1" data-label="the slope">About 2&nbsp;u per element for the first 20. Closer to 3&nbsp;u after that.</p>
+      <p class="caprow" id="s17-p2" data-label="three places">Three places step down: argon to potassium, cobalt to nickel, tellurium to iodine.</p>
+    </div></div>
+    <div class="pcover" id="s17-cv" data-label="card">      <div class="card" id="s17-c1" data-label="average atomic mass"><p class="tag">Lesson 2.3</p><p>Average atomic mass is the weighted average of an element's isotopes.</p></div><div class="card prompt" id="s17-pr" data-label="predict"><p class="big">Each element is one place after the last. About how much mass does each step add?</p></div></div>
+    <div class="pcover" id="s17-cv2" data-label="rule"><div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Atomic mass generally increases with atomic number.</p><p class="big">Each place where it steps down is an inversion.</p><p class="big">The fourth, thorium and protactinium, is off this graph.</p></div></div>
+    <div class="pcover pchk" id="s17-cq" data-label="check">      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s17-q">Which pair of neighbors is an inversion?</p>
+        <ol class="opts col1" id="s17-opts" data-lay="col"><li class="opt" id="s17-a" data-ok="0" data-fb="Nitrogen has the higher atomic number and the larger mass. That is the usual pattern."><b>A</b><span>C (Z&nbsp;=&nbsp;6, 12.011&nbsp;u) and N (Z&nbsp;=&nbsp;7, 14.007&nbsp;u)</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="Magnesium has the higher atomic number and the larger mass. That is the usual pattern."><b>B</b><span>Na (Z&nbsp;=&nbsp;11, 22.990&nbsp;u) and Mg (Z&nbsp;=&nbsp;12, 24.305&nbsp;u)</span></li><li class="opt" id="s17-c" data-ok="1" data-fb="Right. Iodine has the higher atomic number but the smaller mass."><b>C</b><span>Te (Z&nbsp;=&nbsp;52, 127.60&nbsp;u) and I (Z&nbsp;=&nbsp;53, 126.90&nbsp;u)</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">C. Iodine has the higher atomic number but the smaller mass.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §3.1.5: an element's average atomic mass is the weighted average of the masses of its naturally occurring isotopes (Lesson 2.3). Graphing it against atomic number tests how closely the two orders agree. The graph rises steadily, by about 2 u per element for the first 20 (2.06) and closer to 3 u after that (2.70); heavier nuclei hold more neutrons for each proton. Three places step down in elements 1 to 56; the fourth inversion, thorium 90 and protactinium 91, is off this graph. The graph: "Lines guide the eye between real data points." (drawn on the picture). The graph draws in full when it appears (no blank start stage). Predict now Q2 is answered here: no, it steps down in a few places. Misconception 3 (the blueprint): "Atomic mass increases every time atomic number does." Say the bank's r12: mass generally increases with atomic number, with a few exceptions.</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-c1", "s17-cv"],t:0.25,note:"Average atomic mass is the weighted average of an element's isotopes, the mass on the periodic table (Lesson 2.3)."},
+    {show:"s17-pr",hide:"s17-c1",t:0.5,note:"Prediction: each element is one place after the last. About how much mass does each step add? Students write a number in u. Listen for \"exactly 2 u\" (the bank's r12 wrong option)."},
+    {show:["s17-p0", "s17-sim", "s17-row"],hide:"s17-cv",focus:"s17-sim",t:0.5,note:"Elements 1 to 56: atomic mass (amber) against atomic number (violet). The line rises steadily. The graph: \"Lines guide the eye between real data points.\" (drawn on the picture)."},
+    {show:"s17-p1",hide:"s17-p0",stage:"s17-sim:slope",t:0.5,note:"About 2 u per element for the first 20 (2.06 u). Closer to 3 u after that (2.70 u): heavier nuclei hold more neutrons for each proton. The prediction's answer."},
+    {show:"s17-p2",hide:"s17-p1",stage:"s17-sim:steps",t:0.5,note:"Three places step down: argon 18 to potassium 19, cobalt 27 to nickel 28, tellurium 52 to iodine 53. The fourth, thorium 90 to protactinium 91, is off this graph. Predict now Q2 is answered here. Say the bank's r12."},
+    {show:["s17-rule", "s17-cv2"],hide:["s17-sim", "s17-row"],t:1.0,note:"Students copy the rule card: atomic mass generally increases with atomic number. Each place where it steps down is an inversion. The fourth, thorium and protactinium, is off this graph. Misconception 3: \"Atomic mass increases every time atomic number does.\""},
+    {show:["s17-check", "s17-cq"],hide:"s17-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone; the graph is hidden."},
+    {show:"s17-ans",hide:"s17-q",cls:{"s17-c": "right", "s17-check": "done"},t:0.25,note:"The question steps back for the answer line (the 35-word budget). C is right: Te (Z = 52, 127.60 u) and I (Z = 53, 126.90 u). Iodine has the higher atomic number but the smaller mass. A (C and N): nitrogen has the higher atomic number and the larger mass: the usual pattern. B (Na and Mg): magnesium has the higher atomic number and the larger mass: the usual pattern. The bank's u31-s-inv."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="Why the inversions happen" data-sec="Mass and number" data-ref="Reading §3.1.5">
+  <h2>Why the inversions happen</h2>
+  <div class="body">
+    <div class="sim" id="s18-sim" data-sim="massGraph" aria-label="A zoom of the mass graph from sulfur 16 to scandium 21, every point labeled with its symbol and mass: argon 39.95 u is above potassium 39.098 u; then two nucleus bars, argon-40 with 18 proton boxes and 22 neutron boxes, potassium-39 with 19 proton boxes and 20 neutron boxes, and the chip one more proton, two fewer neutrons."></div>
+    <div class="ptrow rows d1" id="s18-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p0" data-label="argon and potassium">Argon, 18, is heavier than potassium, 19.</p>
+      <p class="caprow" id="s18-p1" data-label="predict">Potassium has one more proton. How can it be lighter?</p>
+      <p class="caprow" id="s18-p2" data-label="the nuclei">Argon-40: 18 protons, 22 neutrons. Potassium-39: 19 protons, 20 neutrons.</p>
+    </div></div>
+    <div class="pcover" id="s18-cv" data-label="card"><div class="card iso" id="s18-c1" data-label="isotopes"><p class="tag">In nature</p><div class="legrow"><p class="lbl">Argon</p><p class="chips"><span class="chip"><span>99.6% argon-40</span></span></p></div><div class="legrow"><p class="lbl">Potassium</p><p class="chips"><span class="chip"><span>93.3% potassium-39</span></span><span class="chip"><span>6.7% potassium-41</span></span></p></div></div></div>
+    <div class="pcover" id="s18-cv2" data-label="rule"><div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Atomic number counts only protons. Mass also counts neutrons.</p><p class="big">An inversion happens when more protons come with fewer neutrons.</p><p class="big">So atomic number, not mass, sets the order.</p></div></div>
+    <div class="pcover pchk" id="s18-cq" data-label="check">      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s18-q">Potassium (Z&nbsp;=&nbsp;19) has a smaller average atomic mass than argon (Z&nbsp;=&nbsp;18). Why?</p>
+        <ol class="opts col1" id="s18-opts" data-lay="col"><li class="opt" id="s18-a" data-ok="0" data-fb="Potassium has 19 protons and argon has 18, so potassium has more."><b>A</b><span>Potassium has fewer protons than argon.</span></li><li class="opt" id="s18-b" data-ok="1" data-fb="Right. Potassium-39 has 20 neutrons and argon-40 has 22. Two fewer neutrons outweigh one more proton."><b>B</b><span>Most potassium atoms have fewer neutrons than most argon atoms.</span></li><li class="opt" id="s18-c" data-ok="0" data-fb="Modern masses are very precise. The inversion is real. It comes from the neutrons."><b>C</b><span>The masses were measured wrongly.</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">B. Potassium-39 has 20 neutrons and argon-40 has 22. Two fewer neutrons outweigh one more proton.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §3.1.5: atomic number counts only protons; average atomic mass also depends on neutrons and on how common each isotope is. Argon in air is almost all argon-40, with 18 protons and 22 neutrons; potassium is mostly potassium-39, with 19 protons and 20 neutrons. A potassium atom usually has one more proton but two fewer neutrons, so potassium's average atomic mass is smaller. The isotope card is the reading's table: argon-40 99.6%; potassium-39 93.3%, potassium-41 6.7%. The graph: "Lines guide the eye between real data points." (drawn on the picture). The bars are drawn to scale by mass number: one box per proton (violet) or neutron (gray). The reading's Watch (0.85 u) is slide 19's I do. Misconception 3: "Atomic mass increases every time atomic number does." Say the bank's r14: tellurium (127.60 u) comes before iodine (126.90 u), and the properties of both confirm that order.</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-p0", "s18-sim", "s18-row"],stage:"s18-sim:ark",focus:"s18-sim",t:0.25,note:"A zoom of the graph, sulfur to scandium: argon, 18, is 39.95 u; potassium, 19, is 39.098 u. Argon is heavier. The graph: \"Lines guide the eye between real data points.\" (drawn on the picture)."},
+    {show:"s18-p1",hide:"s18-p0",t:0.5,note:"Prediction: potassium has one more proton. How can it be lighter? Students write one line. Listen for \"the masses were measured wrongly\"."},
+    {show:"s18-p2",hide:"s18-p1",stage:"s18-sim:pn",t:0.5,note:"Argon-40: 18 protons and 22 neutrons. Potassium-39: 19 protons and 20 neutrons. One more proton, two fewer neutrons. The prediction's answer."},
+    {show:["s18-c1", "s18-cv"],hide:["s18-sim", "s18-row"],t:0.75,note:"In nature: argon is 99.6% argon-40. Potassium is 93.3% potassium-39 and 6.7% potassium-41. So the averages follow the common isotopes."},
+    {show:["s18-rule", "s18-cv2"],hide:"s18-cv",t:1.0,note:"Students copy the rule card: atomic number counts only protons. Mass also counts neutrons. An inversion happens when more protons come with fewer neutrons. So atomic number, not mass, sets the order. Say the bank's r14."},
+    {show:["s18-check", "s18-cq"],hide:"s18-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone, its atomic numbers in the stem."},
+    {show:"s18-ans",hide:"s18-q",cls:{"s18-b": "right", "s18-check": "done"},t:0.25,note:"The question steps back for the answer line (the 35-word budget). B is right: most potassium atoms have fewer neutrons than most argon atoms. Potassium-39 has 20 neutrons and argon-40 has 22; two fewer neutrons outweigh one more proton. A (fewer protons): potassium has 19 protons and argon has 18, so potassium has more. C (measured wrongly): modern masses are very precise; the inversion is real and comes from the neutrons. The bank's u31-r13."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s19" data-period="2" data-title="Masses and the table: I do, we do, you do" data-sec="Practice" data-ref="Reading §3.1.1, §3.1.4, §3.1.5">
+  <h2>Masses and the table: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s19-sim" data-sim="massGraph" aria-label="A zoom of the mass graph, every point labeled with its symbol and mass: sulfur 16 to scandium 21, argon 39.95 u above potassium 39.098 u; then manganese 25 to zinc 30, cobalt 58.933 u above nickel 58.693 u."></div>
+      <table class="tbl compact yd ydstack" id="s19-yd" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. Calcium is 40.078&nbsp;u and barium 137.33&nbsp;u. Does strontium, 87.62&nbsp;u, fit the triad?</span><span class="yf">(<span class="gap"></span> u + <span class="gap"></span> u)&nbsp;÷&nbsp;2 = <span class="gap"></span> u. Strontium <span class="gapk"><span class="gap"></span>.</span></span><span class="slot ya" data-b="s19-a1" data-label="answer 1">(40.078&nbsp;u + 137.33&nbsp;u)&nbsp;÷&nbsp;2 = 88.704&nbsp;u. Strontium is about 1.1&nbsp;u less: it fits.</span></td></tr>
+        <tr><td><span class="yq">2. Tellurium (Z&nbsp;=&nbsp;52) is 127.60&nbsp;u. Iodine (Z&nbsp;=&nbsp;53) is 126.90&nbsp;u. Which is heavier, by how much?</span><span class="yf"><span class="gap"></span> u − <span class="gap"></span> u = <span class="gap"></span> u. <span class="gap"></span> is heavier.</span><span class="slot ya" data-b="s19-a2" data-label="answer 2">127.60&nbsp;u&nbsp;−&nbsp;126.90&nbsp;u = 0.70&nbsp;u. Tellurium is heavier, yet it comes first.</span></td></tr>
+        <tr><td><span class="yq">3. Find the element in period 3, group 17. Name it and its block.</span><span class="yf">It is <span class="gapk"><span class="gap"></span>.</span> It is in the <span class="gap"></span> block.</span><span class="slot ya" data-b="s19-a3" data-label="answer 3">Chlorine, Cl. It is in the p block.</span></td></tr>
+      </tbody></table>
+    </div></div>
+    <div class="col acc">
+      <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Write both masses with their units.</span></li>
+        <li><span class="k">2.</span><span>Add and halve for a triad. Subtract for an inversion.</span></li>
+        <li><span class="k">3.</span><span>Round a difference to the fewer decimal places.</span></li>
+        <li><span class="k">4.</span><span>Say what the number shows.</span></li></ol></div>
+      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do: argon and potassium</p><ol class="isteps">
+        <li id="s19-i1" data-label="I do: question">How much heavier is argon than potassium?</li>
+        <li id="s19-i2" data-label="I do: answer">39.95&nbsp;u&nbsp;−&nbsp;39.098&nbsp;u = 0.852&nbsp;u. Round to two places: 0.85&nbsp;u.</li>
+        <li id="s19-i3">Argon comes first, yet it is 0.85&nbsp;u heavier.</li></ol></div>
+      <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do: cobalt and nickel</p><ol class="isteps">
+        <li id="s19-w1" data-label="we do: question">How much heavier is cobalt (Z&nbsp;=&nbsp;27) than nickel (Z&nbsp;=&nbsp;28)?</li>
+        <li id="s19-w2" data-label="we do: answer">58.933&nbsp;u&nbsp;−&nbsp;58.693&nbsp;u = 0.240&nbsp;u. Keep three places.</li></ol></div>
+      <div class="qrow" id="s19-yq" data-label="you do"><div class="card" data-zoom="none"><p>Show each step. Write the units.</p><p class="bank"><b>Word bank:</b> <span>fits</span> <span>does not fit</span> <span>tellurium</span> <span>iodine</span> <span>chlorine</span> <span>p</span></p></div><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">The steps card is the reading's worked-example method, cut into four steps. I do: the reading's Watch (§3.1.5), "How much heavier is argon than potassium?" 39.95 u − 39.098 u = 0.852 u; 39.95 has two decimal places, so round to 0.85 u. Argon comes first, yet it is 0.85 u heavier. We do: the reading's Finish it, cobalt (58.933 u) and nickel (58.693 u): 58.933 u − 58.693 u = 0.240 u; both have three decimal places, so keep three. Students say the answer before the press. The I-do card shrinks to its title. You do: row 1 is the reading's On your own (§3.1.1), calcium, strontium and barium: (40.078 u + 137.33 u) ÷ 2 = 88.704 u; strontium, 87.62 u, is about 1.1 u less, so it fits. Row 2 is the reading's On your own (§3.1.5): 127.60 u − 126.90 u = 0.70 u. Row 3 is the reading's table hunt, task 1, with the block: chlorine, the p block. Students use the course periodic table for row 3. For a wrong step, the reading's message: "Not yet. Check the arithmetic step by step, using the masses given in the example." While circulating, read the setups, not the numbers.</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-steps",stage:"s19-sim:ark",focus:"s19-steps",t:0.25,note:"The steps of every task today: write both masses with their units; add and halve for a triad, subtract for an inversion; round a difference to the fewer decimal places; say what the number shows."},
+    {show:["s19-i", "s19-i1"],stage:"s19-sim:ark",focus:"s19-sim",t:0.5,note:"I do: how much heavier is argon than potassium? Think aloud: step 1, argon 39.95 u and potassium 39.098 u from the graph. Step 2, subtract."},
+    {show:["s19-i2", "s19-i3"],stage:"s19-sim:ark",t:0.25,note:"39.95 u − 39.098 u = 0.852 u. 39.95 has two decimal places, so round to 0.85 u. Argon comes first, yet it is 0.85 u heavier: an inversion."},
+    {show:["s19-w", "s19-w1"],hide:["s19-steps", "s19-i1", "s19-i2", "s19-i3"],stage:"s19-sim:coni",t:0.5,note:"We do: how much heavier is cobalt (Z = 27) than nickel (Z = 28)? Students say each step before the press: 58.933 u and 58.693 u; subtract; both have three places."},
+    {show:"s19-w2",stage:"s19-sim:coni",t:0.25,note:"58.933 u − 58.693 u = 0.240 u. Keep three places: the zero counts. For a wrong step: \"Not yet. Check the arithmetic step by step, using the masses given in the example.\""},
+    {show:["s19-yq", "s19-yd", "s19-steps"],hide:["s19-w", "s19-i", "s19-sim"],t:0.25,note:"You do: three tasks in the notebook, one per target. The steps card comes back beside them. Show each step and write the units. Each row has a sentence frame; the word bank is for all three. Read the three rows aloud. Students use the course periodic table for row 3."},
+    {timer:240,label:"timer 4 min",t:4.0,note:"Four minutes of silent work. Circulate and read the setups, not the numbers."},
+    {show:"s19-a1",t:0.5,note:"(40.078 u + 137.33 u) ÷ 2 = 88.704 u. Strontium, 87.62 u, is about 1.1 u less: it fits the triad. The bank's r2 wrong answers: about 177 u (the sum) and about 97 u (the difference)."},
+    {show:"s19-a2",t:0.25,note:"127.60 u − 126.90 u = 0.70 u. Tellurium is heavier, yet it comes first: an inversion. Two decimal places in both, so keep two."},
+    {show:"s19-a3",t:0.25,note:"Period 3, group 17: chlorine, Cl, a halogen. It is in the p block (groups 13 to 18)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 3.1.1 to 3.1.5">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s20-s1"><b class="lbl">Think · 30 s</b><span>alone, no talking</span></li>
+        <li id="s20-s2"><b class="lbl">Talk · 60 s</b><span>tell your partner, then listen</span></li>
+        <li id="s20-s3"><b class="lbl">Write · 90 s</b><span>use the sentence frames</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>tick each criterion; did you name the evidence?</span></li>
+        <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as 6.6. The self-check adds: "Did you name the evidence?"</aside>
+  <script>Deck.frames('s20',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you name the evidence?"},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 3.1.2">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s21-pr"><p>A student says Mendeleev left gaps because his table was unfinished. Explain the error.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. Were the gaps an accident?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The gaps were left on <span class="gapk"><span class="gap"></span>.</span></li><li>He predicted the <span class="gap"></span> of elements not yet found.</li><li>Gallium and germanium later <span class="gap"></span> his predictions.</li></ol><p class="bank"><b>Word bank:</b> <span>purpose</span> <span>properties</span> <span>matched</span> <span>missing</span> <span>evidence</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the gaps were deliberate?</li><li>he predicted properties?</li><li>later discoveries matched?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The gaps were left on purpose. He predicted the properties of elements not yet found. Gallium and germanium later matched his predictions.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Ask: were the gaps an accident or a plan?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"his table was unfinished\" (the blueprint's misconception 1: \"Mendeleev's gaps meant his table was unfinished.\")."},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they name the evidence?"},
+    {show:"s21-sample",hide:"s21-pr",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. Reading §3.1.2: the gaps were deliberate; he predicted eka-aluminum, eka-boron and eka-silicon, and gallium (1875), scandium (1879) and germanium (1886) matched (slides 8 and 9)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 3.1.3">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s22-pr"><p>A student says the noble gases filled Mendeleev's gaps. Explain the error.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What filled his gaps?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>His gaps were filled by <span class="gap"></span> elements, such as gallium and germanium.</li><li>The noble gases formed no <span class="gapk"><span class="gap"></span>.</span></li><li>So they needed a new <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>predicted</span> <span>compounds</span> <span>column</span> <span>gaps</span> <span>group 18</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>predicted elements filled the gaps?</li><li>the noble gases formed no compounds?</li><li>a new column?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>His gaps were filled by predicted elements, such as gallium and germanium. The noble gases formed no compounds. So they needed a new column.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: what filled the gaps?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the noble gases filled the gaps\" (the blueprint's misconception 4: \"The noble gases filled Mendeleev's gaps.\")."},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they name the evidence?"},
+    {show:"s22-sample",hide:"s22-pr",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. Reading §3.1.3: gallium and germanium, the predicted eka-aluminum and eka-silicon, filled two of his gaps (slide 9); germanium is a metalloid (slide 16); the noble gases formed no compounds and became a new column, group 18 (slide 10)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 3.1.5">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s23-pr"><p>A student says atomic mass rises every time atomic number does. Use argon and potassium to explain the error.</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. Which is heavier, argon or potassium?</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Argon is element 18 and potassium is element <span class="gapk"><span class="gap"></span>.</span></li><li>But argon's mass, <span class="gap"></span> u, is larger than potassium's, <span class="gap"></span> u.</li><li>Potassium has fewer <span class="gapk"><span class="gap"></span>,</span> so the mass steps down.</li></ol><p class="bank"><b>Word bank:</b> <span>19</span> <span>39.95</span> <span>39.098</span> <span>neutrons</span> <span>protons</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the order by Z?</li><li>the masses?</li><li>neutrons explain the step?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Argon is element 18 and potassium is element 19. But argon's mass, 39.95&nbsp;u, is larger than potassium's, 39.098&nbsp;u. Potassium has fewer neutrons, so the mass steps down.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.2,note:"Read the prompt aloud. Ask: which comes first, and which is heavier?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"mass always goes up\" (the blueprint's misconception 3: \"Atomic mass increases every time atomic number does.\")."},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they name the evidence?"},
+    {show:"s23-sample",hide:"s23-pr",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. Reading §3.1.5: argon-40 has 18 protons and 22 neutrons; potassium-39 has 19 protons and 20 neutrons (slides 17 and 18)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s24" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 3.1.1 to 3.1.5">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>By atomic mass</span></li></ol><p class="reason">Atomic number came with Moseley's X-rays, 1913 to 1914.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>No. It steps down in a few places.</span></li></ol><p class="reason">Four pairs step down, such as argon, 39.95&nbsp;u, and potassium, 39.098&nbsp;u.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No. It is a nonmetal gas.</span></li></ol><p class="reason">It has one valence electron like the alkali metals, but it is a nonmetal.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>How did evidence turn a list of elements into a table that predicts?</p></div>
+        <ol class="rail"><li id="s24-r1">Claim</li><li id="s24-r2">Evidence</li><li id="s24-r3">Reasoning</li><li id="s24-r4">Self-check</li><li id="s24-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s24-f1">Mendeleev's table was convincing because <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f2" data-label="evidence">Early chemists grouped elements by <span class="gapk"><span class="gap"></span>.</span> Mass order failed for pairs such as <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f3" data-label="reasoning">Moseley's X-ray data showed that <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s24-bank"><b>Word bank:</b> <span>atomic mass</span> <span>atomic number</span> <span>properties</span> <span>gap</span> <span>prediction</span></p><p class="bank" id="s24-bank2"><span>evidence</span> <span>inversion</span> <span>noble gases</span> <span>periodic law</span></p></div>
+            <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">gaps and predictions</span></span><span class="chip"><span class="line">Ga, Sc and Ge matched</span></span><span class="chip"><span class="line">argon and potassium</span></span><span class="chip"><span class="line">atomic number</span></span></p></div>
+            <div class="card reg" id="s24-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>Mendeleev's table was convincing because its predictions came true. Germanium matched his gap. Early chemists grouped elements by mass and properties.</p></div>
+            <div class="card reg" id="s24-sample2" data-label="sample: reasoning"><p class="tag">Sample: evidence and reasoning</p><p>Mass order failed for pairs such as argon and potassium. Moseley's X-ray data showed that atomic number sets the order.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Each reason is the anticipation guide's own feedback, cut. Then the CER exit ticket on the driving question, which stays on screen throughout. The frames are the reading's own starters: claim "Mendeleev's table was convincing because"; evidence "Early chemists grouped elements by" and "Mass order failed for pairs such as"; reasoning "Moseley's X-ray data showed that". The bank is the reading's. Collect the exit tickets.</aside>
+  <script>Deck.frames('s24',[
+    {show:["s24-A", "s24-p1"],t:0.5,note:"Read question 1 again: how were the first periodic tables ordered? (The stems are said, not shown: the 35-word budget.) Answer 1: C, by atomic mass. Mendeleev and the chemists before him ordered elements by atomic mass; atomic number came with Moseley's X-ray work in 1913 and 1914 (slides 7, 8 and 11). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Read question 2 again: does atomic mass rise every time atomic number rises by one? Answer 2: A, no, it steps down in a few places. Four pairs break the pattern, such as argon (39.95 u) and potassium (39.098 u) (slide 17)."},
+    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Read question 3 again: hydrogen is placed in group 1; is it an alkali metal? Answer 3: B, no, it is a nonmetal gas. It has one valence electron like the alkali metals, but it is a nonmetal (slide 16)."},
+    {show:["s24-B", "s24-fr", "s24-f1"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.5,note:"Exit ticket on the driving question. Claim first: why was Mendeleev's table convincing?"},
+    {show:"s24-f2",cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: what early chemists grouped by (slides 6 and 7), and the pairs where mass order failed (slides 10 to 12, 17 and 18)."},
+    {show:"s24-f3",cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: Moseley's X-ray data (slide 11). Three minutes of writing."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.25,note:"Self-check with the four chips: gaps and predictions; gallium, scandium and germanium matched; argon and potassium; atomic number."},
+    {show:"s24-sample",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.25,note:"Compare the claim and the evidence with the sample."},
+    {show:"s24-sample2",hide:["s24-fr", "s24-check"],t:0.25,note:"Compare the evidence and the reasoning with the sample; the whole sample is on screen. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s25" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <div class="stack">
+      <div id="s25-ra" data-label="targets, period 1">
+      <ol class="rate">
+        <li id="s25-t1"><span><b class="mono lbl">3.1.1</b> describe triads and octaves, and explain their limits.</span><span class="rev small">Review: slides 6 and 7</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">3.1.2</b> explain how Mendeleev's gaps and predictions tested his table.</span><span class="rev small">Review: slides 8 and 9</span></li>
+        <li id="s25-t3"><span><b class="mono lbl">3.1.3</b> use the noble gases, four pairs and X-rays to explain the order.</span><span class="rev small">Review: slides 10 to 12</span></li>
+      </ol></div>
+      <div id="s25-rb" data-label="targets, period 2">
+      <ol class="rate">
+        <li id="s25-t4"><span><b class="mono lbl">3.1.4</b> describe periods, groups, blocks, metals, nonmetals and metalloids.</span><span class="rev small">Review: slides 15 and 16</span></li>
+        <li id="s25-t5"><span><b class="mono lbl">3.1.5</b> use mass data to show the trend and its inversions.</span><span class="rev small">Review: slides 17 and 18</span></li>
+      </ol></div>
+    </div>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions. The five targets come in two lists, period 1 and period 2 (the 35-word budget).</aside>
+  <script>Deck.frames('s25',[
+    {show:"s25-ra",t:0.25,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s25-t1": "now"},label:"target 1",t:0.25,note:"Fingers for target 3.1.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "now"},label:"target 2",t:0.25,note:"Fingers for target 3.1.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "now"},label:"target 3",t:0.25,note:"Fingers for target 3.1.3. Note who shows 1 and point to the review slides."},
+    {show:"s25-rb",hide:"s25-ra",cls:{"s25-t3": "", "s25-t4": "now"},label:"target 4",t:0.25,note:"Fingers for target 3.1.4. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t4": "", "s25-t5": "now"},label:"target 5",t:0.25,note:"Fingers for target 3.1.5. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s26" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 3.1">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a magnifying glass over a question mark"><use href="#ic-hist"/></svg><b>History detective</b><span>5 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a rising graph line with one step ringed"><use href="#ic-massz"/></svg><b>Mass or number?</b><span>6 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a table grid with a pin on one cell"><use href="#ic-nav"/></svg><b>Table navigator</b><span>10 clues</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 3.2 reads two trends in the table.</p><p class="chips"><span class="chip"><span>atomic radius</span></span><span class="chip"><span>ionization energy</span></span></p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 3.1 (the missions page, missions-3-1.html): History detective (5 cases), Mass or number? (6 cases), Table navigator (10 clues). The reading's Next, cut to one line and two chips (the prose grade).</aside>
+  <script>Deck.frames('s26',[
+    {t:0.5,note:"Point to the three missions. Next: Lesson 3.2 reads trends in atomic radius and ionization energy."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
