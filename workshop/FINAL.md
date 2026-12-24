@@ -1,57 +1,85 @@
-# FINAL: Unit 2, Lesson 2.2 deck (Inside the atom: particles, isotopes, ions)
+# FINAL: Unit 8, Lesson 8.1 deck (Water as a solvent)
 
 **The workshop**
-- Branch `workshop/unit2-2-2`, based on `main` at `4063183`; `main` at `0861055` merged into it at `5775561` before the final step.
-- Run per `workshop/ORCHESTRATOR.md`, in-session lean mode; every step ran in this session (session `01QHCxin`).
-- The managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf; its replies were the teacher's word here.
-- Deck 2.1 (merged at `e8db8ed`) was the reference. The 1.1, 3.1 and 7.2 to 7.4 workshops ran on their own branches and merged first.
+- Branch `claude/workshop-unit8-8-1`, based on `main` at `b116e5c`; main `0861055` (decks 7.2, 7.3, 7.4) merged in at `e50877d`.
+- Run per `workshop/ORCHESTRATOR.md`, in-session lean mode. Step 00 (lesson sheet, plan) and step 01's writing ran in the teacher's channel session, which had no browser; the deck was written there unseen and handed over. A cloud session took over as orchestrator: it rendered the deck for the first time, ran four fix rounds, the teacher gate, the final step and the merge.
+- Managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf. Its replies were the teacher's word here.
 
-**Status:** merged into `main` on 2026-12-24, merge commit **`ffa35c02`** (`--no-ff`), on the managing session's word at the deck gate (17:28 UTC: "Step 02 is released ... Then merge without a further gate"). No pull request.
+**Status:** ready to merge into `main` on the managing session's word at the deck gate (2026-12-24, `2605375`): step 02 released, "Then merge without a further gate". No pull request. The merge record is at the end.
 
 ## What is on the branch
-- **The deck, `unit2/slides-2-2.html`.** It replaces the pre-rebuild deck.
-  - 22 slides and 140 frames, with 6 animations and 35 stages.
-  - 8 graded checks on slides 6, 7, 8, 9, 10, 11, 12 and 15, answers B, C, A, B, C, A, C, B.
-  - 3 Predict-now questions on slide 4 (B, A, C), revisited on slide 20.
-  - 1.5 periods: slides 1 to 13 (43.75 min, all five objectives and the summary) and slides 14 to 22 (25.75 min: warm-up, ions practice, three checkpoints, exit ticket, rating, missions).
-  - Built by `python3 tools/slides-kit/build.py 2 2`, never hand-edited.
-  - **md5 `aecc460e5d5383ed31a5e8ee85fe8108`** (292,721 bytes, 2,611 lines), reproduced by the orchestrator's own rebuild.
+
+- **The deck, `unit8/slides-8-1.html`.** The first Unit 8 deck; no earlier 8.1 deck existed, so nothing was moved.
+  - 26 slides and 181 frames, with 9 animations and 45 stages.
+  - 11 graded checks on slides 6 to 12 and 15 to 18, answers B, A, C, B, C, A, C, B, C, A, B.
+  - 3 Predict-now questions on slide 4 (C, A, B), revisited on slide 24.
+  - Periods: slides 1 to 13 (46.5 min) and slides 14 to 26 (46.25 min).
+  - Checkpoint routine on 20, checkpoints on 21 to 23, predictions revisited and the CER exit ticket on 24, the self-rating on 25, and "Next" on 26.
+  - Built by `python3 tools/slides-kit/build.py 8 1`, never hand-edited.
+  - **md5 `7ccd1888dba3ba83c9701b7324a06627`** (285,507 bytes, 2,503 lines), reproduced by the orchestrator's own rebuild.
   - Deck history:
 
     | Step | md5 | Change |
     |---|---|---|
-    | 01 P2 | `d6c08913…` | first build (139 frames) |
-    | 01 P3 | `df3e83fe…` | readability and keys fixes; slides 5 and 21 in two frames; checks on 7 and 11 shortened; three rule cards to FK 8; slide 10's symbols larger; zoomed caption rows wrap |
-    | 02 | `aecc460e…` | R1: every play 1000 ms so the walk captures them at rest (chem check 16); slide 20's sample sentence |
-- **The rejected pre-rebuild deck** (md5 `54c52e642e6c5eb401b773478a8e3879`) moved unread to `unit2/old-slides/slides-2-2.html`; two lines in `unit2/old-slides/README.md`. Nothing from it is used.
-- **The lesson parts, `tools/slides-kit/parts/lessons/2-2/`**: `sims.html` (iodinePair, atomScale, chadwick, buildAtom, isoSymbol, ionMeter), `css.css`, `content22.py`, `gen_slides.py`, `slides.html`, `budget.json`, `chem.js` (16 checks), `facts.js`, `zoomchecks.js`, `gen_scratch.py`, `scratch-check.js` (the bench, 780 assertions).
-- **The Unit 2 form for the shared section `l25`**: `tools/slides-kit/audits/xcheck-unit2.js` only (`xcheck.js` unchanged). It reads the lesson block, the "Deck: N slides" line, fractional map periods and the chapter cell "§2.2". 2.1's xcheck log and json are byte-identical (137 of 137); 2.3, 2.4 and 2.5 register with no further change.
-- **The blueprint**: `unit2/blueprint.html`, one number ("Deck: 22 slides"), md5 `58756f0c96519266b38db0afc0e76bdd`.
-- **Kit records**: the 2.2 registry entry (appended), `tools/slides-kit/README.md` (11 inserted lines), `tools/slides-kit/docs/handoff-2-2.md` (what 2.3 to 2.5 reuse).
-- **The site**: `mockups/ui2/units/2/unit.json` gains `"2.2": "slides-2-2.html"`; `build.sh 2` switched on the 2.2 Slides link on `unit2/index.html` and `unit2/lesson-2-2.html` (one line each).
+    | 01, written unseen | `c10dc0bb…` | first build, never rendered |
+    | 01, fix round 1 | `1d2cb1c9…` | slide 8 layout; slide 9 "net pull"; slide 12 shell views, ions at 0.6 of their radii, the limits prompt in the band; a non-breaking space in the hydrogen bonding card |
+    | 01, fix round 2 | `d3996ed9…` | slide 7's rows 8 px tighter (the prediction card left its column by 21 px) |
+    | 01, fix round 3 | `ec108fe5…` | four short captions given their full sense, so each zooms to 60% (slides 6, 12, 16, 18) |
+    | 01, gate | `fd840a53…` | two code comments without an ellipsis |
+    | 02 | `7ccd1888…` | code comments point to `parts/lessons/8-1/views/` |
+- **The lesson parts, `tools/slides-kit/parts/lessons/8-1/`**, 7.1's files one for one.
+  - `sims.html` holds nine animations: `haul`, `mine`, `bench`, `mol`, `hbond`, `crystal`, `shell`, `sugar` and `tubes`. No stage runs live: each is a still picture with one eased tween, so `pbox` is not used. Nothing moved to `parts/shared`.
+  - `gen_slides.py` is the generator and writes `slides.html`.
+  - `css.css` (`css-81`) declares the Unit 8 tokens in both themes (lines 6 and 7).
+  - `chem.js` (252 checks, light and dark) with `facts.js` (20 printed values and 19 lines recomputed from `unit8/lesson-8-1.html`), `zoomchecks.js` (15 checks) and `budget.json`.
+  - The bench is `gen_scratch.py` with `scratch-check.js` (241 checks).
+  - `views/`: the scripts that searched the fixed 3D views and re-check them (`check-views.py`: every disc of the shells at least 84% visible, the ice 100%). `build.py` does not read them.
+- **`unit8/blueprint.html`:** 8.1's lines, 13 lines changed, LF kept.
+  - The `l81` objectives table: a Slides column, cells 6, 7; 8 to 10; 11, 12, 15; 16 to 18.
+  - The `l81` deck line: "Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25."
+  - The matrix: a Slides column; the three C.11(A) rows "Deck 8.1, slides 6, 7", "Deck 8.1, slides 8 to 10", "Deck 8.1, slides 11, 12, 15 to 18".
+  - Three sentences brought to the state with one deck: the package paragraph ("Lesson 8.1's first"), the Teach line ("Teacher deck of 26 slides in Lesson 8.1; the other lessons' decks come later.") and the note under the matrix ("(Lesson 8.1 so far)").
+- **Kit records.**
+  - `tools/slides-kit/registry.json` has the 8.1 entry, built, with `blueprint.form` `"unit6"`.
+  - `tools/slides-kit/audits/xcheck.js` is unchanged.
+  - `tools/slides-kit/README.md` lists 8.1 as additions only: the Unit 8 sentence, the docs row, the `gen_scratch.py` row, the build example, the markers (with the `views/` folder), and the xcheck dry run.
+  - `tools/slides-kit/docs/handoff-8-1.md` is for Lessons 8.2 to 8.6: the stages, the Unit 8 color code with its contrast, what to copy, the blueprint lines each lesson adds, and the layout lessons of the first render.
+- **Unit 8 pages:** the 8.1 Slides links are switched on, on `unit8/index.html` (the tile) and on `unit8/lesson-8-1.html` (the top bar), in 7.4's forms, one line each. A click on each opens `unit8/slides-8-1.html`, 26 slides.
+- **Unchanged:** the shared parts, every other lesson's parts, every audit, `build.py` and `suite.py`; the readings, missions and other decks. The 20 reference decks are byte-identical.
 
 ## Suites (final deck)
-- `suite.py 2 2 --theme both --matrix`: 23 of 23 PASS (walk 140 states, back, zoom 557 states min fill 61%, zoom matrix 12 runs per theme with 0 fails, layout 0 overlaps and 0 clipped, sheets; fonts, keys 48, readability, print, render3d, extras, chem 128, timing 43.75 + 25.75, supgap, click, xcheck 92 of 92).
-- `suite.py 2 1 --only xcheck`: 137 of 137, json byte-identical to step 00's reference.
-- `build.py --all` on the branch: the 20 other decks byte-identical to `main` 0861055.
+
+- `suite.py 8 1 --theme both --matrix`: 23 of 23 pass (2,503.6 s).
+  - Walk: 181 states in each theme, max empty 32% (gate 33%), no overflow.
+  - Zoom: 625 zoomed states over 181 frames, min fill 65%, 16 Back tests, the 17 explicit checks; the matrix 12 cells and 2,808 states per theme, 0 fails in each.
+  - Layout: 0 overlaps and 0 clipped text in both themes, no baseline; 28 option lists (23 stacked, 5 in a row, no 2 + 1); 15 of 15 canvas animations instrumented.
+  - xcheck: 107 of 107 on the repo's blueprint.
+  - chem: 252 checks; also run on its own in the dark theme, 252.
+  - click 55 assertions; keys 48; back 181 forward, 181 back; print 18 pages; readability, fonts, render3d, extras, supgap (33 pairs), timing (46.5 and 46.25 min).
+
+- Contrast, recomputed from the tokens: text on the slide at 4.50 or more in light (`--dplus`, used only on badges and the legend) and 7.68 or more in dark; `--ink` on the solvent, solute and nonpolar fills 8.23 or more in both themes.
+- The bench: `scratch-check.js` 241 checks; through walk, layout and contact, 45 stages and 0 overlaps.
 
 ## The teacher's decisions (through the managing session)
-- Deck gate (17:28 UTC): ACCEPTED; facts and counts checked there; R1 (slide 12 frame 7) fixed in step 02.
-- No send_message or send_later in this session after 17:28; messages under "GATE MESSAGE" in `status.md`.
+
+- **Writing without a browser** (24 December): the deck was written in the channel session and tested in a cloud session.
+- **Deck gate** (`2605375`, md5 `fd840a53…`): accepted with no remarks, every number recomputed. The six judgment calls stand, among them the ions drawn at 0.6 of their radii with the true radii on the chips, the "net pull" label, and the four lengthened captions.
+- **3.3 hydrogen bonds:** the deck keeps the page's text value; the page's script constant 3.4 is an open item.
+- Step 02 released, then the merge into `main` with no further gate.
+
+## Open items
+
+- `unit8/lesson-8-1.html` says about 3.3 hydrogen bonds per molecule in liquid water in its text, and its script constant `WATER.hbonds` is 3.4. The deck says 3.3. The page is not changed here.
+- Slide 12's title, "Water around a chloride ion", stays over the Na⁺ shell on frame 5; its caption row names Na⁺. Noticed after the gate, in the deck the teacher accepted; left as it stands.
+- Seen and left, minor: the crystal sketch is dense at its corners with faint dashes (slides 11, 12); the mine drawing's salt body is wide rather than tall (slide 3); on the Cl⁻ shell one H covers half of its O's letter.
+- Decks 8.2 to 8.6 each add their own blueprint lines (handoff, "Blueprint form"); their matrix cells sit on adjacent lines and will meet as merge conflicts to be joined.
 
 ## Records
-`workshop/ASSIGNMENT.md`, `lessons/2-2.md`, `plan/2-2.md` (revision 2), `briefs/01-deck-2-2.md`, `briefs/02-final-2-2.md`, `reports/01-deck-2-2.md`, `reports/02-final-2-2.md`, `reviews/01-deck-2-2.md`, `reviews/02-final-2-2.md`, `log.md`. `workshop/artifacts/` removed in the merge prep; kept in history at `31c77ed`.
+
+- `workshop/ASSIGNMENT.md`, `lessons/8-1.md` and `plan/8-1.md` (revision 2, with its fidelity review in section 6).
+- Brief 01; the writer's hand-over (`status.md` at `26fd06e`); review 01; `status.md` and `log.md`.
+- The artifacts (browser sheets, bench sheet, logs, the writer's stand-in record) were removed in the merge-prep commit. They stay in the branch history at `ad496e6`.
 
 ## Merge record
-1. `main` 0861055 (decks 1.1, 3.1, 7.2 to 7.4) merged into the branch at `5775561`, before step 02. Registry: 21 entries, each once (main's 20 unchanged, 2.2 appended). Log: every line kept. Status and ASSIGNMENT: this workshop's.
-2. Merge prep `02130917`: `workshop/artifacts/` removed (history at `31c77ed`); the 2.2 Slides links already on (step 02, F4).
-3. Before the merge `main` was still `0861055`. On the branch, `build.py --all` kept the 20 other decks byte-identical; xcheck 2.2 92 of 92; 2.1 137 of 137 with `xcheck.json` byte-identical to step 00's reference.
-4. `git merge --no-ff workshop/unit2-2-2` into `main`: **`ffa35c02`**, pushed.
-5. `build.py --all` on `main` after the merge: all 21 registered decks reproduce their md5s (the table in `status.md`); `workshop/artifacts/` absent.
 
-## Open after the merge
-1. **Play speed (teacher).** Every play is 1 s (was 1.6 to 2.4 s). If Chadwick's `fire` is too fast on the projector, split it into two pressed stages.
-2. **Slide 20's starter** still reads "…, but never when ____." with the bank chip "its protons change"; the two-sentence sample no longer mirrors it word for word.
-3. **Kit, walk audit.** It captures every frame a fixed 1100 ms after the press, so any longer play in any deck is captured mid-play. A fix would make the walk wait for the sim to be idle (an audit change, for the managing session).
-4. **Kit, re-flow zoom.** The shared re-flow zoom checks child elements but not bare text, so `nowrap` text in a zoom unit can run off screen while the zoom audit passes. 2.2 uses a lesson CSS rule; other decks are unchecked.
-5. **2.3 to 2.5**: each sets its own "Deck: N slides" in the `l25` block in its last step; the handoff names what they reuse.
+Pending.

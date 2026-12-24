@@ -1,0 +1,826 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-soln" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><circle cx="54" cy="54" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="80" cy="48" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="106" cy="56" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="62" cy="76" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="92" cy="74" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="76" cy="96" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="108" cy="92" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="50" cy="96" r="5" class="f-solu k-ink" stroke-width="2"/></symbol>
+<symbol id="ic-solvent" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-solute" viewBox="0 0 160 120"><path d="M96 74l52-30" class="k-metal" stroke-width="9" stroke-linecap="round"/><ellipse cx="62" cy="80" rx="50" ry="17" class="f-metal k-ink" stroke-width="3"/><rect x="26" y="62" width="18" height="15" class="f-solu k-ink" stroke-width="2.5"/><rect x="44" y="62" width="18" height="15" class="f-solu k-ink" stroke-width="2.5"/><rect x="62" y="62" width="18" height="15" class="f-solu k-ink" stroke-width="2.5"/><rect x="80" y="62" width="18" height="15" class="f-solu k-ink" stroke-width="2.5"/><rect x="35" y="47" width="18" height="15" class="f-solu k-ink" stroke-width="2.5"/><rect x="53" y="47" width="18" height="15" class="f-solu k-ink" stroke-width="2.5"/><rect x="71" y="47" width="18" height="15" class="f-solu k-ink" stroke-width="2.5"/><rect x="53" y="32" width="18" height="15" class="f-solu k-ink" stroke-width="2.5"/></symbol>
+<symbol id="ic-aq" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><text x="80" y="84" text-anchor="middle" font-size="38" font-weight="700" class="f-ink">(aq)</text></symbol>
+<symbol id="ic-part" viewBox="0 0 160 120"><circle cx="46" cy="60" r="34" class="f-dp"/><text x="46" y="73" text-anchor="middle" font-size="36" font-weight="700" class="f-on">δ+</text><circle cx="114" cy="60" r="34" class="f-dm"/><text x="114" y="73" text-anchor="middle" font-size="36" font-weight="700" class="f-on">δ−</text></symbol>
+<symbol id="ic-polar" viewBox="0 0 160 120"><circle cx="46.0" cy="70.0" r="18.0" class="f-h k-ink" stroke-width="3"/><circle cx="114.0" cy="70.0" r="18.0" class="f-h k-ink" stroke-width="3"/><circle cx="80" cy="44" r="26.0" class="f-o k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-hb" viewBox="0 0 160 120"><circle cx="11.0" cy="63.5" r="12.2" class="f-h k-ink" stroke-width="3"/><circle cx="57.0" cy="63.5" r="12.2" class="f-h k-ink" stroke-width="3"/><circle cx="34" cy="46" r="17.6" class="f-o k-ink" stroke-width="3"/><path d="M70 66h30" class="k-muted" stroke-width="5" stroke-dasharray="7 6"/><circle cx="99.0" cy="79.5" r="12.2" class="f-h k-ink" stroke-width="3"/><circle cx="144.9" cy="79.5" r="12.2" class="f-h k-ink" stroke-width="3"/><circle cx="122" cy="62" r="17.6" class="f-o k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-hyd" viewBox="0 0 160 120"><circle cx="80" cy="60" r="15" class="f-na k-ink" stroke-width="3"/><circle cx="65.5" cy="15.0" r="7.6" class="f-h k-ink" stroke-width="3"/><circle cx="94.5" cy="15.0" r="7.6" class="f-h k-ink" stroke-width="3"/><circle cx="80" cy="26" r="11.0" class="f-o k-ink" stroke-width="3"/><circle cx="65.5" cy="105.0" r="7.6" class="f-h k-ink" stroke-width="3"/><circle cx="94.5" cy="105.0" r="7.6" class="f-h k-ink" stroke-width="3"/><circle cx="80" cy="94" r="11.0" class="f-o k-ink" stroke-width="3"/><circle cx="43" cy="60" r="11" class="f-o k-ink" stroke-width="3"/><circle cx="26" cy="48" r="8" class="f-h k-ink" stroke-width="3"/><circle cx="26" cy="72" r="8" class="f-h k-ink" stroke-width="3"/><circle cx="117" cy="60" r="11" class="f-o k-ink" stroke-width="3"/><circle cx="134" cy="48" r="8" class="f-h k-ink" stroke-width="3"/><circle cx="134" cy="72" r="8" class="f-h k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-m1" viewBox="0 0 160 120"><path d="M14 39h62v56q0 9 -8 9h-46q-8 0 -8 -9Z" class="f-solv"/><path d="M14 14v81q0 9 8 9h46q8 0 8 -9v-81" fill="none" class="k-ink" stroke-width="4"/><path d="M92 40h52M92 60h52M92 80h34" class="k-ink" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="ic-m2" viewBox="0 0 160 120"><path d="M10 41h60v55q0 9 -8 9h-44q-8 0 -8 -9Z" class="f-solv"/><path d="M10 16v79q0 9 8 9h44q8 0 8 -9v-79" fill="none" class="k-ink" stroke-width="4"/><path d="M90 41h60v55q0 9 -8 9h-44q-8 0 -8 -9Z" class="f-np8"/><path d="M90 16v79q0 9 8 9h44q8 0 8 -9v-79" fill="none" class="k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-m3" viewBox="0 0 160 120"><circle cx="44" cy="60" r="17" class="f-na k-ink" stroke-width="3"/><circle cx="116" cy="60" r="25" class="f-cl k-ink" stroke-width="3"/><circle cx="30.4" cy="7.6" r="7.2" class="f-h k-ink" stroke-width="3"/><circle cx="57.6" cy="7.6" r="7.2" class="f-h k-ink" stroke-width="3"/><circle cx="44" cy="18" r="10.4" class="f-o k-ink" stroke-width="3"/><circle cx="30.4" cy="112.4" r="7.2" class="f-h k-ink" stroke-width="3"/><circle cx="57.6" cy="112.4" r="7.2" class="f-h k-ink" stroke-width="3"/><circle cx="44" cy="102" r="10.4" class="f-o k-ink" stroke-width="3"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Water as a solvent" data-sec="Lesson 8.1" data-ref="Reading §8.1">
+  <h2>Water as a solvent</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>Water is made of small molecules with no overall charge. How does it pull apart a crystal held together by charges?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The page's own two sentences, word for word. The blueprint's long form gives the scene: rock salt under Grand Saline in East Texas, its top about 213 ft down, thought to reach nearly 4 miles down, mined since 1931. Slide 3 shows the scene; slides 11 and 12 answer the question; the exit ticket (slide 24) argues it. <b>Order.</b> Unit 8's first lesson: 8.1 water as a solvent; 8.2 which solutions conduct; 8.3 how much dissolves; 8.4 how fast it dissolves; 8.5 which solids form; 8.6 concentration. <b>Periods.</b> Two periods. Period 1 (slides 1 to 13): the parts of a solution, water's shape and charge, hydrogen bonds, water around ions (objectives 8.1.1 and 8.1.2 and the salt half of 8.1.3). Period 2 (slides 14 to 26): sugar, like dissolves like, mass and volume, I do, we do, you do, the checkpoints and the exit ticket. Period 1 ends at slide 13; period 2 starts at slide 14 with the warm-up. <b>What comes first.</b> This deck assumes Unit 4 (ions, electronegativity, polar bonds, hydrogen bonding), Unit 6 (state symbols) and Unit 1 (homogeneous mixtures). <b>Models.</b> Every particle picture is a model or a sketch, and its caption says what it leaves out. Atom colors show the element, not the charge: a ring and a sign show an ion's charge, a δ badge shows a partial charge. <b>Safety for the whole deck</b> (the page's 1(C)): "hexane is flammable and its vapor is harmful, and iodine stains and irritates: both are handled only by a teacher, in a fume hood." Ethanol is flammable. Nothing in the laboratory is tasted: sweet tea is a kitchen example. The deck shows drawings only. <b>Honors.</b> The page's Honors box ("Why water weakens the pull between ions") is in slide 12's notes only: never on screen, never assessed. <b>Boundaries.</b> No saturation (8.3), no rate of dissolving (8.4), no solubility rules (8.5), no molarity (8.6), no energy of dissolving (Unit 10). <b>Sources.</b> OpenStax Chemistry 2e 3.3, 10.1 and 11.1; NIST; Kumar, Schmidt and Skinner 2007 (hydrogen bonds in the liquid); Mähler and Persson 2012 and Powell and others 1988 (the water around the ions); Shannon 1976 (ionic radii); NBS C440 and Circular 19; CRC; USGS; Handbook of Texas. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="A car in the mud" data-sec="Hook" data-ref="Reading §8.1 (an everyday model)">
+  <h2>A car in the mud</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="haul" aria-label="A car stuck in the mud with a rope: one person pulls and the car does not move; then eight people pull on the same rope and the car rolls out of the mud."></div>
+    <div class="stack card band">
+      <p class="line" id="s02-l0">A car is stuck in the mud. One person has a rope.</p>
+      <p class="line" id="s02-l1" data-label="one person pulls">One person pulls. The car does not move.</p>
+      <p class="line" id="s02-l2" data-label="predict">Now eight people pull together. What will happen?</p>
+      <p class="line" id="s02-l3" data-label="eight people">Eight people. Each pull is small.</p>
+      <p class="line" id="s02-l4" data-label="pull">The small pulls add up. The car comes out.</p>
+      <div class="anl" id="s02-an" data-label="an everyday model"><p class="tag">An everyday model</p><p class="anlt">Many small pulls can move what one pull cannot.</p></div>
+    </div>
+  </div>
+  <aside class="notes">No chemistry yet: the deck's own everyday model (plan call 4; the reading has no analogy). One small pull does nothing; eight small pulls together move the car. Slide 11 returns to it: many water molecules pull on one ion. Do not say so here. The prediction is easy on purpose: an entry for every student. The model's limit, for a question: people choose to pull; particles attract because of their charges.</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:one/still",focus:"s02-sim",t:0.25,note:"A car stuck in the mud; one person holds a rope. Ask: who has seen this? What do people do?"},
+    {show:"s02-l1",hide:"s02-l0",stage:"s02-sim:one",t:0.5,note:"One person pulls. The rope is tight, but the car does not move."},
+    {show:"s02-l2",hide:"s02-l1",t:0.5,note:"Prediction: now eight people pull together. What will happen? Collect two answers; do not judge."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:many/still",t:0.25,note:"Eight people on the same rope, at rest. Each one pulls no harder than the first person did."},
+    {show:"s02-l4",hide:"s02-l3",stage:"s02-sim:many",t:0.5,note:"They pull together: the car rolls out. The prediction's answer."},
+    {show:"s02-an",hide:"s02-l4",t:0.5,note:"An everyday model: many small pulls can move what one pull cannot. Students write the sentence; they will use it on slide 11."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Salt from under Texas" data-sec="Launch" data-ref="Reading §8.1 opener">
+  <h2>Salt from under Texas</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="mine" aria-label="An illustration, not to scale: the ground cut open, a tall body of rock salt under soil and rock; labels: top of the salt about 213 feet down, mine rooms about 700 feet down, salt thought to reach nearly 4 miles down. Then a glass of water with a spoonful of salt on its bottom; then the salt can no longer be seen."></div>
+    <div class="card band fband" id="s03-band"><div class="stack">
+      <p class="line" id="s03-l0">Under Grand Saline lies a huge body of rock salt.<br>People have mined it since 1931.</p>
+      <p class="line" id="s03-l1" data-label="a spoonful">Take a spoonful of that rock. Stir it into water.</p>
+      <p class="line" id="s03-l2" data-label="predict">What will you see after a minute?</p>
+      <p class="line" id="s03-l3" data-label="after a minute">The salt seems to be gone.</p>
+    </div>
+    <p class="simcap lbl" id="s03-band-m0" data-cap="s03-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>Water is made of small molecules with no overall charge. How does it pull apart a crystal held together by charges?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><div><ol class="frames"><li>I think water can take the salt apart because <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>pull</span> <span>charge</span> <span>ends</span> <span>crystal</span></p></div><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The page's opener: "Under Grand Saline in East Texas lies a huge body of rock salt. It starts about 213 ft down. It may go down nearly 4 miles. People have mined it since 1931. The salt is solid rock. Its ions hold each other tightly. Yet a spoonful stirred into water seems to be gone in about a minute. Water molecules have no overall charge. Yet water takes the crystal apart." The depths are "about" and "thought to" (USGS; the Handbook of Texas for the mine): keep the hedges when you read them. The drawing is not to scale; the zigzag is a break in it. Ask "Where did the salt go?" and do not resolve it. Listen for "it melted" (Misconception 2 (the blueprint): "Dissolving and melting are the same thing." Its correction: Salt melts at 801 °C; in room-temperature water its ions leave because water pulls them away.) and "it disappeared" (Misconception 1 (the blueprint): "When salt dissolves, it disappears or turns into water." Its correction: The mass stays: 100.0 g + 10.0 g = 110.0 g, and the salt comes back when the water evaporates.) The answers come on slides 11, 12 and 17.</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:ground",focus:"s03-sim",t:0.5,note:"Under Grand Saline in East Texas lies a huge body of rock salt, its top about 213 ft down, thought to reach nearly 4 miles down. People have mined it since 1931. It is solid rock."},
+    {show:"s03-l1",hide:"s03-l0",stage:"s03-sim:glass",t:0.25,note:"Take a spoonful of that rock and stir it into a glass of water. The grains lie on the bottom."},
+    {show:"s03-l2",hide:"s03-l1",t:0.5,note:"Prediction: what will you see after a minute? Collect two answers; do not judge."},
+    {show:"s03-l3",hide:"s03-l2",stage:"s03-sim:gone",t:0.25,note:"The salt seems to be gone. Ask: where did it go? Do not resolve. Listen for \"it melted\" and \"it disappeared\"."},
+    {show:"s03-dq",hide:["s03-sim", "s03-band"],t:0.5,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1.5,note:"Sixty seconds with the starter. Collect two answers; do not correct. Slides 11 and 12 answer the question; the exit ticket (slide 24) argues it."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §8.1 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="scale lbl"><span>A&nbsp;=&nbsp;1 finger</span><span>B&nbsp;=&nbsp;2 fingers</span><span>C&nbsp;=&nbsp;3 fingers</span></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Salt dissolves in water. What happens to the salt?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>It is destroyed.</span></li><li class="opt"><b>B</b><span>It turns into water.</span></li><li class="opt"><b>C</b><span>It is still there, spread through the water.</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Sugar dissolves in water. What goes into the water?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Whole sugar molecules</span></li><li class="opt"><b>B</b><span>Ions, as with salt</span></li><li class="opt"><b>C</b><span>Melted sugar</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Mix 50&nbsp;mL of ethanol with 50&nbsp;mL of water. What volume do you get?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Exactly 100&nbsp;mL</span></li><li class="opt"><b>B</b><span>A little less than 100&nbsp;mL</span></li><li class="opt"><b>C</b><span>A little more than 100&nbsp;mL</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers. The questions are the page's anticipation guide statements ag1, ag3 and ag5 as A, B or C; the options are the deck's own (the guide has statements only). ag2 ("A water molecule is polar simply because it contains oxygen and hydrogen.") is slide 9; ag4 ("Oil does not dissolve in water because oil molecules are nonpolar.") is slide 16.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.5,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"it is destroyed\" (misconception 1)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.75,note:"Count hands. Listen for \"ions, as with salt\" (misconception 5)."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. Listen for \"exactly 100 mL\" (misconception 6). Keep the three counts for slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §8.1 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets, period 1"><p class="tag">I can: period 1</p><ul class="ican">
+        <li><b>8.1.1</b><span>name the solute and the solvent in a solution.</span></li>
+        <li><b>8.1.2</b><span>explain why water is polar, and describe its hydrogen bonds.</span></li>
+        <li><b>8.1.3</b><span>describe how water surrounds ions.</span></li></ul></div>
+      <div class="card" id="s05-ican2" data-label="targets, period 2"><p class="tag">I can: period 2</p><ul class="ican">
+        <li><b>8.1.3</b><span>describe how water surrounds sugar molecules.</span></li>
+        <li><b>8.1.4</b><span>use “like dissolves like” as a rule of thumb.</span></li>
+        <li><b>8.1.4</b><span>explain why masses add but volumes may not.</span></li></ul></div>
+      <div class="words w2" id="s05-wa" data-label="words 1 and 2">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker with solute spread through it"><use href="#ic-soln"/></svg><p class="t">solution</p><p class="es">solución</p><p class="m">a mixture that is the same all the way through</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker of water"><use href="#ic-solvent"/></svg><p class="t">solvent</p><p class="es">disolvente</p><p class="m">the substance the others dissolve in</p></div>
+      </div>
+      <div class="words w2" id="s05-wb" data-label="words 3 and 4">
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a spoonful of grains"><use href="#ic-solute"/></svg><p class="t">solute</p><p class="es">soluto</p><p class="m">a substance dissolved in the solvent</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker marked aq"><use href="#ic-aq"/></svg><p class="t">aqueous solution</p><p class="es">solución acuosa</p><p class="m">a solution with water as the solvent</p></div>
+      </div>
+      <div class="words w2" id="s05-wc" data-label="words 5 and 6">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two badges, delta plus and delta minus"><use href="#ic-part"/></svg><p class="t">partial charge</p><p class="es">carga parcial</p><p class="m">a charge smaller than an ion's, written δ+ or δ−</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a bent water molecule"><use href="#ic-polar"/></svg><p class="t">polar molecule</p><p class="es">molécula polar</p><p class="m">a molecule with a partly negative end and a partly positive end</p></div>
+      </div>
+      <div class="words w2" id="s05-wd" data-label="words 7 and 8">
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two water molecules joined by a dashed line"><use href="#ic-hb"/></svg><p class="t">hydrogen bonding</p><p class="es">enlace de hidrógeno</p><p class="m">a strong attraction between molecules; in water, from an H to an&nbsp;O</p></div>
+        <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: an ion with water molecules around it"><use href="#ic-hyd"/></svg><p class="t">hydration</p><p class="es">hidratación</p><p class="m">water molecules surrounding a dissolved particle</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-cat">+</i>positive ion</span><span><i class="i-an">−</i>negative ion</span><span><i class="i-dp">δ+</i>partly positive</span><span><i class="i-dm">δ−</i>partly negative</span><span class="lsw f8-solv">solvent</span><span class="lsw f8-solu">solute</span><span><i class="i-m">g</i>mass</span><span><svg class="sw" viewBox="0 0 92 46" aria-hidden="true"><path d="M4 23h84" class="k-muted" stroke-width="5" stroke-dasharray="12 9"/></svg>attraction</span></div>
+  </div>
+  <aside class="notes">The Unit 8 color code, set by this deck: a positive ion red-orange with "+", a negative ion blue with "−" (as Units 4 to 6); a partial charge always shows the letter δ, δ+ orange and δ− teal (as Unit 4); the solvent a pale blue fill, the solute a pale sand fill, always with the word; mass brown (as Units 3, 5 and 6); attractions between particles a dashed line. Atom colors show the element, not the charge: O red, H white, C gray, Na violet, Cl green. Read "δ" as "delta". The eight words are the glossary's, each meaning cut to 14 words or fewer, with the Spanish cognates. Others said where they come up: homogeneous mixture (mezcla homogénea), state symbol (símbolo de estado), polar covalent bond (enlace covalente polar), crystal lattice (red cristalina), evaporation (evaporación), like dissolves like (lo semejante disuelve a lo semejante), density (densidad).</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.4,note:"Read the three targets of period 1. Students copy 8.1.1 to 8.1.3. They rate themselves on slide 25."},
+    {show:"s05-ican2",hide:"s05-ican",t:0.4,note:"Read the targets of period 2, 8.1.3 again and 8.1.4."},
+    {show:"s05-wa",hide:"s05-ican2",t:0.45,note:"Choral reading: English term, then the Spanish cognate. Solution: a mixture that is the same all the way through. Solvent: the substance the others dissolve in."},
+    {show:"s05-wb",hide:"s05-wa",t:0.45,note:"Solute: a substance dissolved in the solvent. Aqueous solution: a solution with water as the solvent."},
+    {show:"s05-wc",hide:"s05-wb",t:0.45,note:"Partial charge: a charge smaller than an ion's, written δ+ or δ−. Read them \"delta plus\" and \"delta minus\". Polar molecule: a molecule with a partly negative end and a partly positive end."},
+    {show:"s05-wd",hide:"s05-wc",t:0.45,note:"Hydrogen bonding: a strong attraction between molecules; in water, from an H atom of one to the O atom of another. Hydration: water molecules surrounding a dissolved particle."},
+    {show:"s05-leg",t:0.4,note:"Color code: an ion shows a full charge, + or −; a partial charge always shows the letter δ. Solvent and solute are pale fills with their words. A dashed line is an attraction, not a bond inside a molecule."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Solutions everywhere" data-sec="Solutions" data-ref="Reading §8.1.1">
+  <h2>Solutions everywhere</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="bench" aria-label="A beaker of water and a spoonful of salt; then the salt stirred in, the salt water clear and the same all the way through, the spoon empty; then two names with lines into the beaker: solvent, water; solute, salt."></div>
+    <div class="ptrow rows b10" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="salt and water">A spoonful of salt and a beaker of water.</p>
+      <p class="caprow" id="s06-p1" data-label="predict">After stirring, is the salt at the bottom, or everywhere?</p>
+      <p class="caprow" id="s06-p2" data-label="stirred">The salt water looks the same all the way through.</p>
+      <p class="caprow" id="s06-p3" data-label="the names">Salt is the solute. Water is the solvent.</p>
+    </div></div>
+    <div class="pcover" id="s06-cv" data-label="rule"><div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A mixture that is the same all the way through is a solution.</p><p class="big">The solvent is what the others dissolve in. There is usually most of it.</p><p class="big">A solute is dissolved in the solvent.</p></div></div>
+    <div class="pcover" id="s06-cv2" data-label="card">      <div class="card" id="s06-c1" data-label="aqueous"><p class="tag">Aqueous</p><p>When water is the solvent, the solution is aqueous.</p><p>The dissolved substance gets the symbol (aq).</p></div></div>
+    <div class="pcover pchk" id="s06-cq" data-label="check">      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">What is an aqueous solution?</p>
+        <ol class="opts col1" id="s06-opts" data-lay="col"><li class="opt" id="s06-a" data-ok="0" data-fb="Many liquid solutions have other solvents. Aqueous means the solvent is water."><b>A</b><span>Any liquid solution, whatever its solvent</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. Dissolved substances in it carry the state symbol (aq)."><b>B</b><span>A solution in which water is the solvent</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="In an aqueous solution, water is the solvent, not a solute."><b>C</b><span>A solution with a little water as a solute</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. Dissolved substances in it carry the state symbol (aq).</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.1.1, "Solutions everywhere": "Unit 1 called salt water a homogeneous mixture. It is the same all the way through. No microscope shows salt grains in it. Chemists call this kind of mixture a solution. A solution has two kinds of parts. The solvent is what the others dissolve in. It is usually the part there is most of. A solute is a substance dissolved in the solvent." "When water is the solvent, the solution is aqueous. A dissolved substance gets the state symbol (aq), as in Unit 6." So (aq) belongs to the dissolved substance: NaCl(aq), not water(aq). The beaker is a drawing; it shows no particles. The check is u81-s1; the bank's fourth option, said: "A mixture of water and a solid that settles out" is not a solution, because a solution is the same all the way through.</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-p0", "s06-sim", "s06-row"],stage:"s06-sim:parts/apart",focus:"s06-sim",t:0.25,note:"Salt and water: a spoonful of table salt beside a beaker of water."},
+    {show:"s06-p1",hide:["s06-p0"],t:0.5,note:"Prediction: after stirring, is the salt at the bottom, or everywhere? Hands up for bottom, then everywhere. Count; do not judge."},
+    {show:"s06-p2",hide:["s06-p1"],stage:"s06-sim:parts/mixed",t:0.5,note:"The salt water looks the same all the way through. The prediction's answer: everywhere. No microscope shows grains of salt in it."},
+    {show:["s06-rule", "s06-cv"],hide:["s06-sim", "s06-row"],t:0.75,note:"Students copy the rule card: solution, solvent, solute. \"Usually\": water stays the solvent even when more grams of sugar than of water are in it."},
+    {show:["s06-p3", "s06-sim", "s06-row"],hide:["s06-cv", "s06-p2"],stage:"s06-sim:parts/named",focus:"s06-sim",t:0.25,note:"Name the parts together: salt is the solute, water is the solvent."},
+    {show:["s06-c1", "s06-cv2"],hide:["s06-sim", "s06-row"],t:0.5,note:"When water is the solvent, the solution is aqueous. The dissolved substance gets the state symbol (aq), as in Unit 6. Read \"(aq)\" as \"aqueous\"."},
+    {show:["s06-check", "s06-cq"],hide:"s06-cv2",t:0.75,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-b": "right", "s06-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: a solution in which water is the solvent. Dissolved substances in it carry the state symbol (aq). A (any liquid solution): many liquid solutions have other solvents, such as iodine in hexane; aqueous means the solvent is water. C (a little water as a solute): in an aqueous solution, water is the solvent, not a solute."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="Not only liquids" data-sec="Solutions" data-ref="Reading §8.1.1">
+  <h2>Not only liquids</h2>
+  <div class="body">
+    <div class="tlcol" id="s07-col">
+      <table class="tbl sol" id="s07-tl" data-label="solutions table">
+        <thead><tr><th>Solution</th><th>Solute or solutes</th><th>Solvent</th><th>State</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tv" data-b="s07-t1" data-label="Salt water">Salt water</span></td><td><span class="tv" data-b="s07-t1">sodium chloride</span></td><td><span class="tv" data-b="s07-t1">water</span></td><td><span class="tv" data-b="s07-t1">liquid</span></td></tr>
+          <tr><td><span class="tv" data-b="s07-t2" data-label="Soda">Soda</span></td><td><span class="tv" data-b="s07-t2">carbon dioxide, sugar</span></td><td><span class="tv" data-b="s07-t2">water</span></td><td><span class="tv" data-b="s07-t2">liquid</span></td></tr>
+          <tr><td><span class="tv" data-b="s07-t3" data-label="Vinegar">Vinegar</span></td><td><span class="tv" data-b="s07-t3">acetic acid</span></td><td><span class="tv" data-b="s07-t3">water</span></td><td><span class="tv" data-b="s07-t3">liquid</span></td></tr>
+          <tr><td><span class="tv" data-b="s07-t4" data-label="Air">Air</span></td><td><span class="tv" data-b="s07-t4">oxygen, argon</span></td><td><span class="tv" data-b="s07-t4">nitrogen</span></td><td><span class="tv" data-b="s07-t4">gas</span></td></tr>
+          <tr><td><span class="tv" data-b="s07-t5" data-label="Brass">Brass</span></td><td><span class="tv" data-b="s07-t5">zinc</span></td><td><span class="tv" data-b="s07-t5">copper</span></td><td><span class="tv" data-b="s07-t5">solid</span></td></tr>
+        </tbody>
+      </table>
+      <div class="card prompt" id="s07-pr" data-label="predict"><p class="big">Air is about 78% nitrogen, 21% oxygen and 0.9% argon. Which gas is the solvent?</p></div>
+    </div>
+    <div class="pcover pchk" id="s07-cq" data-label="check">      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s07-q">Brass is a solid solution of zinc in copper, with more copper than zinc. Which is the solvent?</p>
+        <ol class="opts col1" id="s07-opts" data-lay="col"><li class="opt" id="s07-a" data-ok="1" data-fb="Right. Copper is there in the larger amount. Zinc is dissolved in it."><b>A</b><span>Copper</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="Zinc is the solute. There is less of it."><b>B</b><span>Zinc</span></li><li class="opt" id="s07-c" data-ok="0" data-fb="A solution can be solid. Brass is the same all the way through."><b>C</b><span>Neither: a solid cannot be a solution</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">A. Copper is there in the larger amount. Zinc is dissolved in it.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's table (§8.1.1), word for word, one row a press. "Solutions are not only liquids. Air is a solution of gases. Nitrogen is about 78% of it, so nitrogen is the solvent. Oxygen and argon are solutes. Brass is a solid solution: zinc dissolved in copper. A solute can start as a gas, like the carbon dioxide in soda. It can start as a liquid, like the acetic acid in vinegar." The percentages are by volume, for dry air. A common brass is about 70% copper and 30% zinc by mass. The check is u81-s2; the bank's fourth option, said: "Both, because brass is a compound" is wrong, because brass is a mixture whose makeup can vary. The bank's u81-r2 is the prediction's case, said: "Oxygen is the solvent, because it is the gas we breathe" is the wrong answer to listen for.</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-t1", "s07-tl"],t:0.4,note:"Read the row across: salt water, sodium chloride, water, liquid. Ask: which column names the part there is most of?"},
+    {show:"s07-t2",t:0.3,note:"Soda: two solutes, carbon dioxide and sugar. The carbon dioxide started as a gas; it fizzes out when the bottle opens."},
+    {show:"s07-t3",t:0.3,note:"Vinegar: acetic acid, which started as a liquid, dissolved in water."},
+    {show:"s07-pr",t:0.6,note:"Prediction: air is about 78% nitrogen, 21% oxygen and 0.9% argon. Which gas is the solvent? Listen for \"oxygen, because we breathe it\"."},
+    {show:"s07-t4",hide:"s07-pr",t:0.4,note:"Air: nitrogen is the solvent, because there is most of it. Oxygen and argon are solutes. The state is gas."},
+    {show:["s07-check", "s07-cq"],hide:"s07-col",t:0.9,note:"Hands up for A, B or C. The check stands alone; the table steps back."},
+    {show:"s07-ans",hide:"s07-q",cls:{"s07-a": "right", "s07-check": "done"},t:0.6,note:"The question steps back for the answer line. A is right: copper is present in the larger amount, and zinc is dissolved in it. B (zinc): zinc is the solute, present in the smaller amount. C (neither): a solution can be solid; brass is the same all the way through."},
+    {show:["s07-t5", "s07-col"],hide:"s07-cq",t:0.5,note:"Brass completes the table: a solid solution, zinc in copper."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="A bent molecule with polar bonds" data-sec="Polarity" data-ref="Reading §8.1.2">
+  <h2>A bent molecule with polar bonds</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="mol" aria-label="One large water molecule, ball and stick: an oxygen atom and two hydrogen atoms, bent at 104.5 degrees, each bond 95.8 picometers long; then the electronegativities, oxygen 3.44 and hydrogen 2.20; then an arrow beside each bond pointing toward the oxygen atom; then badges: delta minus at the oxygen end, delta plus at each hydrogen atom."></div>
+    <div class="ptrow rows b21" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="the shape">One water molecule: one O atom, two H atoms, a bent shape.</p>
+      <p class="caprow" id="s08-p1" data-label="electronegativity">Electronegativity: how hard an atom pulls on shared electrons.</p>
+      <p class="caprow" id="s08-p2" data-label="predict">Which atom gets more of the shared electrons?</p>
+      <p class="caprow" id="s08-p3" data-label="the pulls">Oxygen pulls much harder. Each arrow points toward oxygen.</p>
+      <p class="caprow" id="s08-p4" data-label="partial charges">The O atom is partly negative, δ−.<br>Each H atom is partly positive, δ+.</p>
+    </div><p class="simcap lbl" id="s08-row-m0" data-cap="s08-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A polar bond shares electrons unevenly. Its atoms carry partial charges.</p><p class="big">A partial charge is smaller than an ion's charge.</p></div></div>
+    <div class="pcover pchk" id="s08-cq" data-label="check">      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">Which atom in a water molecule carries a partial negative charge, δ−?</p>
+        <ol class="opts col1" id="s08-opts" data-lay="col"><li class="opt" id="s08-a" data-ok="0" data-fb="The H atoms carry δ+. Oxygen pulls the shared electrons away from them."><b>A</b><span>Each hydrogen atom</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="It has no overall charge. But its charge is unevenly spread."><b>B</b><span>Neither: the molecule has no charge</span></li><li class="opt" id="s08-c" data-ok="1" data-fb="Right. Oxygen pulls the shared electrons toward itself."><b>C</b><span>The oxygen atom</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">C. Oxygen pulls the shared electrons toward itself.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.1.2, "A bent, polar molecule": "A water molecule is one O atom bonded to two H atoms. Each O–H bond is 95.8 pm long. The bonds meet at 104.5°. Oxygen pulls on shared electrons much harder than hydrogen. Their electronegativities are 3.44 and 2.20. So each bond is polar. The O atom gets a partial charge δ−. Each H atom gets δ+." Read "δ" as "delta" (its first time on screen in a sentence) and "pm" as "picometers". The 95.8 pm is for a single molecule; the angle is Unit 4's. The arrows point toward the atom that pulls harder, as Unit 4 draws them. The deck gives no number for the size of a dipole (the blueprint). The check is u81-s3; the bank's fourth option, said: "Both kinds equally" is wrong, 3.44 against 2.20.</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-p0", "s08-sim", "s08-row"],stage:"s08-sim:shape",focus:"s08-sim",t:0.4,note:"One water molecule: one O atom, two H atoms, bent at 104.5°, each bond 95.8 pm long. A ball-and-stick model: real atoms have no colors or sticks."},
+    {show:"s08-p1",hide:["s08-p0"],stage:"s08-sim:en",t:0.4,note:"Electronegativity (Unit 4) tells how hard an atom pulls on shared electrons: oxygen 3.44, hydrogen 2.20."},
+    {show:"s08-p2",hide:["s08-p1"],t:0.5,note:"Prediction: which atom gets more of the shared electrons? Hands up for O, for H, for the same. Students must point to a number."},
+    {show:"s08-p3",hide:["s08-p2"],stage:"s08-sim:pull",t:0.5,note:"Oxygen pulls much harder. Each arrow points toward oxygen, the way the shared electrons are pulled."},
+    {show:"s08-p4",hide:["s08-p3"],stage:"s08-sim:delta",t:0.5,note:"The O atom is partly negative, δ−, \"delta minus\". Each H atom is partly positive, δ+, \"delta plus\". The electrons are still shared, not given away."},
+    {show:["s08-rule", "s08-cv"],hide:["s08-sim", "s08-row"],t:0.75,note:"Students copy the rule card. A partial charge is smaller than an ion's charge: it always carries the letter δ."},
+    {show:["s08-check", "s08-cq"],hide:"s08-cv",t:0.8,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s08-ans",hide:"s08-q",cls:{"s08-c": "right", "s08-check": "done"},t:0.65,note:"The question steps back for the answer line. C is right: the oxygen atom. Its electronegativity, 3.44, pulls the shared electrons toward itself. A (each hydrogen atom): the H atoms carry δ+, because oxygen pulls the shared electrons away from them. B (neither): the molecule has no overall charge, but its charge is unevenly spread: δ− on O, δ+ on each H."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Water and carbon dioxide" data-sec="Polarity" data-ref="Reading §8.1.2">
+  <h2>Water and carbon dioxide</h2>
+  <div class="body">
+    <div class="pcover" id="s09-cv" data-label="card">      <div class="card" id="s09-c1" data-label="carbon dioxide"><p class="tag">A second molecule</p><p>Carbon dioxide has polar bonds too. But the molecule is straight.</p></div></div>
+    <div class="sim" id="s09-sim" data-sim="mol" aria-label="A water molecule and a carbon dioxide molecule side by side: water bent, carbon dioxide straight; an arrow beside each bond points toward the oxygen atom, and badges show the partial charges; then a large arrow toward the oxygen end of water, pulls add, polar; under carbon dioxide, pulls cancel, nonpolar."></div>
+    <div class="ptrow rows b11" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="the pair">Each arrow is one bond's pull.</p>
+      <p class="caprow" id="s09-p1" data-label="predict">Do the two pulls add or cancel in each molecule?</p>
+      <p class="caprow" id="s09-p2" data-label="the answer">Water's pulls add. Carbon dioxide's pulls cancel.</p>
+    </div><p class="simcap lbl" id="s09-row-m0" data-cap="s09-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s09-cv2" data-label="rule"><div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Polar bonds alone do not make a polar molecule.</p><p class="big">The shape must keep their pulls from canceling.</p></div></div>
+    <div class="pcover" id="s09-cv3" data-label="card">      <div class="card" id="s09-c2" data-label="water is polar"><p class="tag">Water</p><p>Water is polar: an O end and an H end. Its overall charge is still zero.</p></div></div>
+    <div class="pcover pchk" id="s09-cq" data-label="check">      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09-q">CO<sub>2</sub> has polar bonds too. Why is only water a polar molecule?</p>
+        <ol class="opts col1" id="s09-opts" data-lay="col"><li class="opt" id="s09-a" data-ok="0" data-fb="They are more polar. But each C=O bond is polar too. Shape decides."><b>A</b><span>Its O–H bonds are more polar.</span></li><li class="opt" id="s09-b" data-ok="1" data-fb="Right. In straight CO₂ the two pulls cancel."><b>B</b><span>Its shape is bent, so its pulls add.</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="A water molecule has no overall charge. Its O end is only partly negative."><b>C</b><span>Its O atom carries a full negative charge.</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">B. In straight CO<sub>2</sub> the two pulls cancel.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.1.2: "Polar bonds alone do not make a polar molecule. Carbon dioxide has polar bonds too. But it is straight. Its two pulls point opposite ways and cancel. Water is bent. Both pulls lean toward the O atom. They add up. So water has a partly negative O end and a partly positive H end. Its overall charge is still zero." "Each end can attract something. The O end attracts positive charges. The H ends attract negative charges." Both molecules are drawn on one scale: O–H 95.8 pm, C=O 116 pm. Electronegativities: O 3.44, C 2.55, H 2.20. This slide answers the anticipation guide's ag2. Misconception 3 (the blueprint): "Water is polar because it contains hydrogen and oxygen." Its correction: Polar bonds and a bent shape are both needed; CO₂ is straight and nonpolar. The check is u81-r4, cut to three options; the fourth, said: "Water molecules are larger" is wrong twice: size does not make a molecule polar, and carbon dioxide is the larger of the two.</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-c1", "s09-cv"],t:0.4,note:"Carbon dioxide has polar bonds too: oxygen 3.44 against carbon 2.55. But the molecule is straight. Ask: is it polar? Do not answer yet."},
+    {show:["s09-p0", "s09-sim", "s09-row"],hide:"s09-cv",stage:"s09-sim:pair",focus:"s09-sim",t:0.5,note:"Water and carbon dioxide on one scale. Each arrow is one bond's pull on its shared electrons, toward the O atom."},
+    {show:"s09-p1",hide:["s09-p0"],t:0.6,note:"Prediction: do the two pulls add or cancel in each molecule? Think of two people pulling a cart: both forward, or one each way. Students write add or cancel for each."},
+    {show:"s09-p2",hide:["s09-p1"],stage:"s09-sim:pair/net",t:0.6,note:"Water is bent: both pulls lean toward the O end, so they add. Carbon dioxide is straight: its pulls point opposite ways and cancel. The prediction's answer."},
+    {show:["s09-rule", "s09-cv2"],hide:["s09-sim", "s09-row"],t:0.7,note:"Students copy the rule card. Listen for \"polar because it has hydrogen and oxygen\" (misconception 3)."},
+    {show:["s09-c2", "s09-cv3"],hide:"s09-cv2",t:0.4,note:"Water has a partly negative O end and a partly positive H end. The two together make zero: no overall charge. Each end can attract something."},
+    {show:["s09-check", "s09-cq"],hide:"s09-cv3",t:0.7,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s09-ans",hide:"s09-q",cls:{"s09-b": "right", "s09-check": "done"},t:0.6,note:"The question steps back for the answer line. B is right: its shape is bent, so its pulls add. In straight CO₂ the two pulls cancel. A (more polar bonds): they are more polar, 3.44 − 2.20 against 3.44 − 2.55, but each C=O bond is polar too; the shape decides. C (a full negative charge): a water molecule has no overall charge; its O end is only partly negative."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Hydrogen bonds in water" data-sec="Hydrogen bonds" data-ref="Reading §8.1.2">
+  <h2>Hydrogen bonds in water</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="hbond" aria-label="Two water molecules, a dashed line from a hydrogen atom of one to the oxygen atom of the other, labeled hydrogen bond, between molecules; a solid stick labeled covalent bond, inside. Then one molecule in ice with four neighbors and four dashed lines. Then the same five molecules as liquid water at one moment: one neighbor turns away and three dashed lines are left."></div>
+    <div class="ptrow rows b11" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p0" data-label="two molecules">The H end of one molecule attracts the O end of the next.</p>
+      <p class="caprow" id="s10-p1" data-label="ice">In ice, each molecule has four hydrogen bonds.</p>
+      <p class="caprow" id="s10-p2" data-label="predict">Ice melts. Will a molecule keep all four?</p>
+      <p class="caprow" id="s10-p3" data-label="liquid water">Liquid water: the same five molecules at one moment.</p>
+      <p class="caprow" id="s10-p4" data-label="they move">Hydrogen bonds break and form all the time.</p>
+    </div><p class="simcap lbl" id="s10-row-m0" data-cap="s10-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s10-cv" data-label="card">      <div class="card" id="s10-c1" data-label="hydrogen bonding"><p class="tag">Between molecules</p><p>This attraction is hydrogen bonding. It is much weaker than the O–H bond inside.</p></div></div>
+    <div class="pcover" id="s10-cv2" data-label="rule"><div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p class="big">In ice, each water molecule has 4 hydrogen bonds.</p><p class="big">In liquid water it has about 3.3, on average.</p></div></div>
+    <div class="pcover pchk" id="s10-cq" data-label="check">      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10-q">How many hydrogen bonds does a water molecule have, on average?</p>
+        <ol class="opts col1" id="s10-opts" data-lay="col"><li class="opt" id="s10-a" data-ok="0" data-fb="Ice is the most bonded. Every molecule has all four."><b>A</b><span>4 in the liquid, none in ice</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="That is reversed. Motion in the liquid breaks some."><b>B</b><span>About 3.3 in ice, 4 in the liquid</span></li><li class="opt" id="s10-c" data-ok="1" data-fb="Right. Motion in the liquid keeps breaking some, so the average is lower."><b>C</b><span>4 in ice, about 3.3 in the liquid</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">C. Motion in the liquid keeps breaking some, so the average is lower.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.1.2, "Hydrogen bonds in liquid water": "The H end of one water molecule attracts the O end of the next. Unit 4 called this hydrogen bonding. It is a strong attraction between molecules. But it is much weaker than the O–H bond inside a molecule." "Each water molecule can form four hydrogen bonds. Two come from its H atoms. Two come from its O atom. In ice every molecule has all four. In the liquid, molecules keep moving. Bonds break and form all the time. At any moment a molecule has about 3.3 on average. One careful study gives 3.2 to 3.4. The number depends on what counts as a bond." At one moment a molecule has a whole number, here 3; the 3.3 is an average over many molecules and moments. The model: O to O 280 pm, one fixed view, so that no atom hides another. "They also matter for dissolving. A solute must break into water's hydrogen bonds. It must also leave its own solid. It dissolves well only if water attracts it strongly enough to make up for both." The check is u81-s4; the bank's fourth option, said: "2 in ice; 2 in the liquid" counts only the two through the H atoms. The bank's u81-r5 is slide 14's second question.</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-p0", "s10-sim", "s10-row"],stage:"s10-sim:two",focus:"s10-sim",t:0.5,note:"Two water molecules. The H end of one, δ+, attracts the O end of the next, δ−. The dashed line is an attraction between molecules; the solid stick is a covalent bond inside one."},
+    {show:["s10-c1", "s10-cv"],hide:["s10-sim", "s10-row"],t:0.5,note:"This attraction is hydrogen bonding (Unit 4). It is strong for an attraction between molecules, but much weaker than the O–H bond inside."},
+    {show:["s10-p1", "s10-sim", "s10-row"],hide:["s10-cv", "s10-p0"],stage:"s10-sim:ice",focus:"s10-sim",t:0.5,note:"In ice, the ringed molecule has four hydrogen bonds: two through its H atoms, two through its O atom. Trace the four dashed lines. Each neighbor also has four, but only one of each is drawn."},
+    {show:"s10-p2",hide:["s10-p1"],t:0.5,note:"Prediction: ice melts. Will a molecule keep all four? Hands up for yes, then no."},
+    {show:"s10-p3",hide:["s10-p2"],stage:"s10-sim:liq/still",t:0.25,note:"The same five molecules in liquid water, at one moment."},
+    {show:"s10-p4",hide:["s10-p3"],stage:"s10-sim:liq",t:0.5,note:"Molecules keep moving, and hydrogen bonds between them break and form all the time. At this moment the ringed molecule has three. The prediction's answer: no, not all the time."},
+    {show:["s10-rule", "s10-cv2"],hide:["s10-sim", "s10-row"],t:0.5,note:"Students copy: about 3.3 on average. One careful study gives 3.2 to 3.4; the number depends on what counts as a bond."},
+    {show:["s10-check", "s10-cq"],hide:"s10-cv2",t:0.7,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-c": "right", "s10-check": "done"},t:0.55,note:"The question steps back for the answer line. C is right: 4 in ice, about 3.3 in the liquid. Motion in the liquid keeps breaking some, so the average is lower. A (4 in the liquid, none in ice): ice is the most bonded: every molecule has all four. B (reversed): that is reversed; motion in the liquid breaks some."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Water around a sodium ion" data-sec="Hydration" data-ref="Reading §8.1.3">
+  <h2>Water around a sodium ion</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="crystal" aria-label="A flat sketch of a salt crystal: sodium ions and chloride ions in a pattern, neighbors of opposite charge; then three water molecules near a sodium ion at a corner, pointing every way; then they turn, their oxygen ends toward the sodium ion; then the sodium ion leaves the corner with them."></div>
+    <div class="ptrow rows b12" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="the crystal">A salt crystal: Na<sup>+</sup> and Cl<sup>−</sup> ions, held by opposite charges.</p>
+      <p class="caprow" id="s11-p1" data-label="water">Water touches a corner.</p>
+      <p class="caprow" id="s11-p2" data-label="predict">Which end of water will face the Na<sup>+</sup> ion?</p>
+      <p class="caprow" id="s11-p3" data-label="the water turns">The O ends turn toward it.</p>
+      <p class="caprow" id="s11-p4" data-label="the ion leaves">Many small pulls add up. The ion leaves a corner.</p>
+    </div><p class="simcap lbl" id="s11-row-m0" data-cap="s11-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s11-cv" data-label="rule"><div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Opposite charges attract.</p><p class="big">The O end is δ−, so it faces a positive ion.</p></div></div>
+    <div class="pcover" id="s11-cv2" data-label="card">      <div class="card" id="s11-c1" data-label="a corner"><p class="tag">A corner</p><p>At a corner or an edge, fewer neighbors hold the ion.</p></div></div>
+    <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">How do water molecules face a sodium ion, Na<sup>+</sup>?</p>
+        <ol class="opts col1" id="s11-opts" data-lay="col"><li class="opt" id="s11-a" data-ok="1" data-fb="Right. The O end is partly negative. Opposite charges attract."><b>A</b><span>O ends toward it</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="The H ends are partly positive. A positive ion would repel them."><b>B</b><span>H ends toward it</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="Water has no overall charge. But its O end attracts positive ions."><b>C</b><span>In no set direction</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">A. The O end is partly negative. Opposite charges attract.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.1.3, "Water around ions": "A salt crystal is a lattice of Na⁺ and Cl⁻ ions. When it touches water, water molecules turn. Their O ends face the Na⁺ ions. Their H ends face the Cl⁻ ions. Many small pulls add up. They pull an ion off a corner or edge, where fewer neighbors hold it. Then water molecules close in around it." The hook returns: many small pulls move what one pull cannot (slide 2). Ask a student to say what the rope, the people and the car stand for. The sketch is flat: a real crystal has ions above and below, and water on every side. Three waters are drawn; there are many more. Read "Na⁺" as "sodium ion" and "Cl⁻" as "chloride ion". The check is u81-r6; the bank's fourth option, said: "They form covalent bonds with it" is wrong: evaporate the water and the same salt comes back. Dissolving is not melting (misconception 2): slide 17 returns to it. Misconception 4 (the blueprint): "Water molecules attach the same way to every ion." Its correction: O ends toward a positive ion, H ends toward a negative ion.</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-p0", "s11-sim", "s11-row"],stage:"s11-sim:dry",focus:"s11-sim",t:0.5,note:"A salt crystal: Na⁺ and Cl⁻ ions, each held by neighbors of opposite charge. A flat sketch of a small piece."},
+    {show:"s11-p1",hide:["s11-p0"],stage:"s11-sim:wet",t:0.4,note:"Water touches a corner. For now the molecules point every way."},
+    {show:"s11-p2",hide:["s11-p1"],t:0.6,note:"Prediction: which end of water will face the Na⁺ ion, the O end or the H end? Students must give a reason with δ+ or δ− (slide 8)."},
+    {show:"s11-p3",hide:["s11-p2"],stage:"s11-sim:naTurn",t:0.5,note:"The O ends turn toward it. The prediction's answer."},
+    {show:"s11-p4",hide:["s11-p3"],stage:"s11-sim:naOut",t:0.6,note:"Each pull is small. Many small pulls add up, as with the car on slide 2. The ion leaves the corner with water around it."},
+    {show:["s11-rule", "s11-cv"],hide:["s11-sim", "s11-row"],t:0.6,note:"Students copy the rule card: opposite charges attract. The O end is δ−, so it faces a positive ion."},
+    {show:["s11-c1", "s11-cv2"],hide:"s11-cv",t:0.5,note:"Why a corner? At a corner or an edge, fewer neighbors hold the ion, so it leaves first."},
+    {show:["s11-check", "s11-cq"],hide:"s11-cv2",t:0.7,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s11-ans",hide:"s11-q",cls:{"s11-a": "right", "s11-check": "done"},t:0.6,note:"The question steps back for the answer line. A is right: O ends toward it. The O end is partly negative, and opposite charges attract. B (H ends): the H ends are partly positive; a positive ion would repel them. C (no set direction): water has no overall charge, but its ends do: the O end attracts positive ions."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Water around a chloride ion" data-sec="Hydration" data-ref="Reading §8.1.3">
+  <h2>Water around a chloride ion</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="crystal" aria-label="The same sketch: three water molecules near a chloride ion at the other corner, pointing every way; then each turns one hydrogen atom toward the chloride ion; then the chloride ion leaves with them."></div>
+    <div class="ptrow rows b12" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="a new corner">Now a corner with a chloride ion, Cl<sup>−</sup>.</p>
+      <p class="caprow" id="s12-p1" data-label="predict">This corner is Cl<sup>−</sup>, a negative ion. Which end will face it?</p>
+      <p class="caprow" id="s12-p2" data-label="the water turns">Each molecule points one H atom at it.</p>
+      <p class="caprow" id="s12-p3" data-label="the ion leaves">The chloride ion leaves too.</p>
+    </div><p class="simcap lbl" id="s12-row-m0" data-cap="s12-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s12-cv" data-label="rule"><div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Water surrounds each ion that leaves.</p><p class="big">This is hydration.</p></div></div>
+    <div class="sim over" id="s12-sim2" data-sim="shell" aria-label="In three dimensions: a sodium ion with six water molecules around it, their oxygen atoms inward, 243 picometers from the ion; then a chloride ion with six water molecules, one hydrogen atom of each pointing at the ion, 220 to 230 picometers away."></div>
+    <div class="ptrow rows b10" id="s12-row2" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p4" data-label="around the sodium ion">Six water molecules around Na<sup>+</sup>.</p>
+      <p class="caprow" id="s12-p5" data-label="around the chloride ion">About six water molecules around Cl<sup>−</sup>.</p>
+      <p class="caprow c40" id="s12-p6" data-label="the limits prompt">Every model leaves something out. What does this one leave out?</p>
+    </div></div>
+    <div class="pcover" id="s12-cv3" data-label="card">      <div class="card" id="s12-c1" data-label="the limits"><p class="tag">The model's limits</p><p>It leaves out the outer layers of water. It also leaves out the motion.</p></div></div>
+    <div class="pcover pchk" id="s12-cq" data-label="check">      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s12-q">Which part of each nearby water molecule points at a chloride ion, Cl<sup>−</sup>?</p>
+        <ol class="opts col1" id="s12-opts" data-lay="col"><li class="opt" id="s12-a" data-ok="0" data-fb="The O end is partly negative. It faces positive ions, such as Na⁺."><b>A</b><span>Its O atom</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="Measurements show one H pointing at the ion, not both."><b>B</b><span>Both H atoms equally</span></li><li class="opt" id="s12-c" data-ok="1" data-fb="Right. The partly positive H faces the negative ion."><b>C</b><span>One of its H atoms</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">C. The partly positive H faces the negative ion.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.1.3: "Surrounding a dissolved particle with water is called hydration. Six water molecules surround a sodium ion. Their O atoms point in. Each O is 243 pm from the ion. About six water molecules surround a chloride ion. Each points one H atom at it. The H is about 220 to 230 pm away. The hydrated ions move off. The next ions are exposed." The chloride's O atoms are about 320 pm away. "Na⁺ has a radius of 102 pm. Cl⁻ has a radius of 181 pm. So chloride is the larger ion. Unit 6 drew ions at the size of their atoms. The scale has changed. The model shows only the first layer of water. A real solution has more layers, and everything moves." The 3D pictures: distances to scale, the two ions on one size scale, the water atoms drawn smaller so that no atom hides another, one fixed view each. The prompt on limits is objective 8.1.3's "and their limits" (TEKS 2(A)); the bank's u81-r7 is its model answer. The check is u81-s5; the bank's fourth option, said: "No part in particular". Misconception 4 (the blueprint): "Water molecules attach the same way to every ion." Its correction: O ends toward a positive ion, H ends toward a negative ion. <b>Honors, notes only, never assessed</b> (the page's box "Why water weakens the pull between ions"): water's dielectric constant is about 78 at 25 °C. Far apart in water, Na⁺ and Cl⁻ attract with only about 1/78 of the force they would have at the same distance in air. Close up, the weakening is smaller. For hydrocarbons such as hexane the number is near 2.</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-p0", "s12-sim", "s12-row"],stage:"s12-sim:clWet",focus:"s12-sim",t:0.3,note:"The sodium ion has left. Now water reaches the other corner, a chloride ion. The molecules point every way."},
+    {show:"s12-p1",hide:["s12-p0"],t:0.5,note:"Prediction: this corner is Cl⁻, a negative ion. Which end will face it? Listen for \"the O end again\" (misconception 4)."},
+    {show:"s12-p2",hide:["s12-p1"],stage:"s12-sim:clTurn",t:0.4,note:"Each molecule points one H atom at it: the δ+ end faces the negative ion. The prediction's answer."},
+    {show:"s12-p3",hide:["s12-p2"],stage:"s12-sim:clOut",t:0.4,note:"The chloride ion leaves too. The next ions are now at a corner or an edge."},
+    {show:["s12-rule", "s12-cv"],hide:["s12-sim", "s12-row"],t:0.5,note:"Students copy the rule card. Hydration: water molecules surrounding a dissolved particle."},
+    {show:["s12-row2", "s12-p4", "s12-sim2"],hide:["s12-cv", "s12-p3"],stage:"s12-sim2:na",focus:"s12-sim2",t:0.4,note:"The first layer of water in three dimensions: six molecules around Na⁺, their O atoms inward, each 243 pm from the ion."},
+    {show:"s12-p5",hide:["s12-p4"],stage:"s12-sim2:cl",t:0.4,note:"About six molecules around Cl⁻, one H of each pointing in, 220 to 230 pm away. Chloride, 181 pm, is the larger ion; sodium is 102 pm."},
+    {show:"s12-p6",hide:["s12-p5"],t:0.5,note:"Every model leaves something out. Ask: what does this one leave out? Students look at the picture, think, then tell a partner. Collect two answers."},
+    {show:["s12-c1", "s12-cv3"],hide:["s12-sim2", "s12-row2"],t:0.4,note:"It leaves out the outer layers of water, and the motion: a real solution has many more molecules, all moving."},
+    {show:["s12-check", "s12-cq"],hide:"s12-cv3",t:0.7,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s12-ans",hide:"s12-q",cls:{"s12-c": "right", "s12-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: one of its H atoms. The partly positive H faces the negative ion, about 220 to 230 pm from it. A (its O atom): the O end is partly negative and would be repelled; it faces positive ions such as Na⁺. B (both H atoms equally): measurements show one H atom pointing at the ion, with the O about 320 pm away."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s13" data-period="1" data-title="One picture: how water takes salt apart" data-sec="Summary" data-ref="Reading §8.1.1 to §8.1.3">
+  <h2>One picture: how water takes salt apart</h2>
+  <div class="body">
+    <div class="s13l"><div class="pcol" id="s13-pc"><div class="sim" id="s13-sim" data-sim="crystal" aria-label="A flat sketch: a sodium ion with five water molecules around it, their oxygen ends inward, and a chloride ion with five water molecules around it, one hydrogen atom of each inward."></div><p class="simcap lbl" id="s13-cap-m0" data-cap="s13-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    </div>
+    <div class="s13r">
+      <table class="tbl rvt" id="s13-tbl" data-label="the chain">
+        <tbody>
+          <tr><td><span class="rv" id="s13-r1" data-label="step 1"><span class="rn">1</span><span class="rx">Water is bent, and its bonds are polar.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r2" data-label="step 2"><span class="rn">2</span><span class="rx">So it has a δ− end and δ+ ends.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r3" data-label="step 3"><span class="rn">3</span><span class="rx">O ends face Na<sup>+</sup>. One H of each molecule faces Cl<sup>−</sup>.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r4" data-label="step 4"><span class="rn">4</span><span class="rx">Many small pulls take an ion off a corner.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r5" data-label="step 5"><span class="rn">5</span><span class="rx">Water surrounds each ion: hydration.</span></span></td></tr>
+        </tbody>
+      </table>
+      <div class="card s13wc" id="s13-w" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Water's O end is <span class="gapk"><span class="gap"></span>,</span> so it faces <span class="gapk"><span class="gap"></span>.</span></li><li>Each H is <span class="gapk"><span class="gap"></span>,</span> so one H faces <span class="gapk"><span class="gap"></span>.</span></li><li>Many small pulls take <span class="gap"></span> off the crystal.</li></ol><p class="bank"><b>Word bank:</b> <span>δ−</span> <span>δ+</span> <span>Na<sup>+</sup></span> <span>Cl<sup>−</sup></span> <span>ions</span></p><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1 and answers the driving question for salt: the chain, one step a press. The page's review row: salt, NaCl: Na⁺ and Cl⁻ ions go into the water; water attaches to Na⁺ with its O ends and to Cl⁻ with its H ends. The thread: opposite charges attract, and small pulls add up. The sketch is flat and draws five waters around each ion; in three dimensions there are about six (slide 12). The write step's answers: δ−, Na⁺; δ+, Cl⁻; ions. Period 1 ends here: collect three notebooks.</aside>
+  <script>Deck.frames('s13',[
+    {show:["s13-tbl", "s13-r1"],stage:"s13-sim:sum",focus:"s13-sim",t:0.3,note:"Step 1: water is bent, and its bonds are polar (slides 8 and 9)."},
+    {show:"s13-r2",t:0.3,note:"Step 2: so it has a δ− end and δ+ ends. Its overall charge is still zero."},
+    {show:"s13-r3",t:0.4,note:"Step 3: O ends face Na⁺; one H of each molecule faces Cl⁻ (slides 11 and 12). Ask a student to point to each in the picture."},
+    {show:"s13-r4",t:0.3,note:"Step 4: many small pulls take an ion off a corner, as with the car on slide 2."},
+    {show:"s13-r5",t:0.4,note:"Step 5: water surrounds each ion: hydration. Read the chain once from the top."},
+    {show:"s13-w",hide:"s13-tbl",timer:90,t:1.8,note:"Ninety seconds of writing with the frames and the bank; the chain steps back, the picture stays. Answers: δ−, Na⁺; δ+, Cl⁻; ions. End of period 1; collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §8.1.1 to §8.1.3">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow" id="s14-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>The solvent is <span class="gapk"><span class="gap"></span>.</span></li><li>It joins <span class="gap"></span> and <span class="gapk"><span class="gap"></span>,</span> in <span class="gapk"><span class="gap"></span>.</span></li><li>The <span class="gap"></span> end, because it is partly <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>water</span> <span>H</span> <span>O</span> <span>two molecules</span> <span>negative</span></p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>Soda is water with dissolved sugar and carbon dioxide. Which is the solvent?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">Water. There is far more of it.</span></td></tr>
+        <tr><td>A hydrogen bond in water joins which two atoms? One molecule or two?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">An H atom and an O atom, in two molecules.</span></td></tr>
+        <tr><td>Which end of water faces Na<sup>+</sup>, and why?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">The O end. It is partly negative.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: the bank's u81-r1 (slides 6 and 7), u81-r5 (slide 10) and u81-r6 (slide 11). The frames and the bank support the written answers.</aside>
+  <script>Deck.frames('s14',[
+    {t:0.25,note:"Students read the three questions while you take attendance."},
+    {show:"s14-q",timer:90,t:1.5,note:"Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s14-a1",t:0.25,note:"Water: the substance the others dissolve in, and there is far more of it. Carbon dioxide and sugar are solutes; the soda itself is the whole solution."},
+    {show:"s14-a2",t:0.25,note:"An H atom of one molecule and the O atom of another. The O–H bond inside one molecule is covalent, not a hydrogen bond."},
+    {show:"s14-a3",t:0.25,note:"The O end: it is partly negative, δ−, and opposite charges attract."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="Sugar in water" data-sec="Molecules" data-ref="Reading §8.1.3">
+  <h2>Sugar in water</h2>
+  <div class="body">
+    <div class="sim" id="s15-sim" data-sim="sugar" aria-label="A flat sketch of a sugar crystal in water, each sugar molecule one shape of two joined rings; then three whole molecules leave the crystal; then one large sugar molecule with eight O-H groups and four water molecules joined to them by dashed lines, always from a hydrogen atom to an oxygen atom."></div>
+    <div class="ptrow rows b11" id="s15-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s15-p0" data-label="the crystal">A sugar crystal sits in water.</p>
+      <p class="caprow" id="s15-p1" data-label="predict">What will leave it: ions or whole molecules?</p>
+      <p class="caprow" id="s15-p2" data-label="what leaves">Whole molecules leave. Sugar has no ions.</p>
+      <p class="caprow c40" id="s15-p3" data-label="eight O–H groups">Each has eight O–H groups. Water forms hydrogen bonds with them.</p>
+    </div><p class="simcap lbl" id="s15-row-m0" data-cap="s15-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s15-cv" data-label="card">      <div class="card" id="s15-c1" data-label="the evidence"><p class="tag">The evidence</p><p>In Unit 4, salt water lit a bulb. Sugar water did not.</p><p>A current needs moving charged particles. Sugar adds none.</p></div></div>
+    <div class="pcover pchk" id="s15-cq" data-label="check">      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s15-q">100&nbsp;g of water dissolves about 204&nbsp;g of sugar but 35.9&nbsp;g of salt. What does this support?</p>
+        <ol class="opts col1" id="s15-opts" data-lay="col"><li class="opt" id="s15-a" data-ok="0" data-fb="Sugar forms no ions at all."><b>A</b><span>Sugar makes more ions than salt.</span></li><li class="opt" id="s15-b" data-ok="1" data-fb="Right. Sugar dissolves as whole molecules."><b>B</b><span>A substance can dissolve well without forming ions.</span></li><li class="opt" id="s15-c" data-ok="0" data-fb="Sugar water does not light the bulb. So sugar has no ions."><b>C</b><span>Sugar is an ionic compound.</span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">B. Sugar dissolves as whole molecules.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s15-cv2" data-label="card">      <div class="card" id="s15-c2" data-label="dissolves"><p class="tag">Dissolves</p><p>“Dissolves” does not mean “forms ions”.</p></div></div>
+  </div>
+  <aside class="notes">The page's §8.1.3, "Water around molecules": "Whole sugar molecules leave the crystal. Each has eight O–H groups. Water forms hydrogen bonds with them." Sugar is a molecular compound. "The evidence is electrical. In Unit 4, salt water lit a tester's bulb. Sugar water did not. A current in a solution needs moving charged particles. Salt water has ions. Sugar water has almost none. The sugar adds no ions. It stays as whole, neutral molecules." "So "dissolves" does not mean "forms ions"." The sketch: one shape is one whole sugar molecule, C₁₂H₂₂O₁₁, 45 atoms; the large one shows its two rings and its eight O–H groups only. Every dashed line runs from an H to an O: two waters give an H, two take one. The check is u81-s6, its stem and options cut to the word budget; the solubilities are at 20 °C. In moles the two are close, about 0.60 and 0.61 mol: a sugar molecule is nearly six times as heavy. The bank's fourth option, said: "Salt water conducts electricity only weakly because less salt dissolves" is wrong; Lesson 8.2 measures it. The bank's u81-r8 is the evidence card, said: salt water conducts, sugar water does not, because sugar dissolves as neutral molecules. Misconception 5 (the blueprint): "Sugar dissolves by breaking into ions, like salt." Its correction: Whole molecules, held by hydrogen bonds; sugar water does not conduct.</aside>
+  <script>Deck.frames('s15',[
+    {show:["s15-p0", "s15-sim", "s15-row"],stage:"s15-sim:crystal",focus:"s15-sim",t:0.4,note:"A sugar crystal in water. Each shape is one whole sugar molecule."},
+    {show:"s15-p1",hide:["s15-p0"],t:0.5,note:"Prediction: what will leave it, ions or whole molecules? Listen for \"ions, like salt\" (misconception 5)."},
+    {show:"s15-p2",hide:["s15-p1"],stage:"s15-sim:leave",t:0.5,note:"Whole molecules leave. Sugar is a molecular compound: it has no ions. The prediction's answer, and Predict now question 2."},
+    {show:"s15-p3",hide:["s15-p2"],stage:"s15-sim:hold",t:0.6,note:"Each sugar molecule has eight O–H groups. Water forms hydrogen bonds with them: always an H to an O. Trace one dashed line and name its two ends."},
+    {show:["s15-c1", "s15-cv"],hide:["s15-sim", "s15-row"],t:0.6,note:"The evidence from Unit 4: salt water lit the bulb, sugar water did not. A current needs moving charged particles, and sugar adds none."},
+    {show:["s15-check", "s15-cq"],hide:"s15-cv",t:0.9,note:"Hands up for A, B or C. The numbers are grams at 20 °C. The check stands alone."},
+    {show:"s15-ans",hide:"s15-q",cls:{"s15-b": "right", "s15-check": "done"},t:0.7,note:"The question steps back for the answer line. B is right: a substance can dissolve well without forming ions. Sugar dissolves as whole molecules, held by hydrogen bonds to water. A (more ions than salt): sugar forms no ions at all. C (an ionic compound): sugar water does not light the bulb, so sugar has no ions; it is molecular."},
+    {show:["s15-c2", "s15-cv2"],hide:"s15-cq",t:0.55,note:"Students write it: \"dissolves\" does not mean \"forms ions\". Lesson 8.2 measures which solutions conduct."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="Water or hexane?" data-sec="Like dissolves like" data-ref="Reading §8.1.4">
+  <h2>Water or hexane?</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="tubes" aria-label="A test tube of water with drops of oil shaken through it; then two layers, oil on top of water. Then two tubes with iodine crystals, water and hexane; then the water pale brown with most crystals left, the hexane violet with none left. Then one tube of oil in hexane, one clear liquid."></div>
+    <div class="ptrow rows b11" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p0" data-label="oil and water">Cooking oil shaken into water.</p>
+      <p class="caprow" id="s16-p1" data-label="predict">Wait a minute. What will you see?</p>
+      <p class="caprow" id="s16-p2" data-label="a minute later">Two layers. Oil is less dense, so it floats.</p>
+      <p class="caprow" id="s16-p3" data-label="iodine">Iodine is nonpolar. So is hexane.</p>
+      <p class="caprow" id="s16-p4" data-label="predict">Where will iodine dissolve better?</p>
+      <p class="caprow" id="s16-p5" data-label="after shaking">Water: pale brown, most stays solid. Hexane: violet.</p>
+      <p class="caprow" id="s16-p6" data-label="oil in hexane">Oil in hexane: one clear liquid.</p>
+    </div><p class="simcap lbl" id="s16-row-m0" data-cap="s16-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s16-cv" data-label="card">      <div class="card" id="s16-c1" data-label="why"><p class="tag">Oil and water</p><p>Oil molecules are nonpolar. Water molecules attract each other much more than they attract oil.</p><p>So water stays together and pushes the oil out.</p></div></div>
+    <div class="pcover" id="s16-cv2" data-label="rule"><div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Like dissolves like.</p><p class="big">Polar and ionic substances tend to dissolve in water.</p><p class="big">Nonpolar ones tend to dissolve in nonpolar solvents.</p></div></div>
+    <div class="pcover pchk" id="s16-cq" data-label="check">      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s16-q">Use “like dissolves like”. Which pair should mix completely?</p>
+        <ol class="opts col1" id="s16-opts" data-lay="col"><li class="opt" id="s16-a" data-ok="0" data-fb="Oil is nonpolar and water is polar. They separate into layers."><b>A</b><span>Cooking oil and water</span></li><li class="opt" id="s16-b" data-ok="0" data-fb="Salt is ionic and hexane is nonpolar. Salt does not dissolve in it."><b>B</b><span>Table salt and hexane</span></li><li class="opt" id="s16-c" data-ok="1" data-fb="Right. Both are nonpolar. They mix in any amount."><b>C</b><span>Cooking oil and hexane</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">C. Both are nonpolar. They mix in any amount.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s16-cv3" data-label="card">      <div class="card" id="s16-c2" data-label="a rule of thumb"><p class="tag">A rule of thumb</p><p>The rule predicts. It does not prove.</p><p>Limestone is ionic, but it barely dissolves in water.</p></div></div>
+  </div>
+  <aside class="notes">The page's §8.1.4, "Like dissolves like": "Oil and water do not mix. Shake them, and they separate into two layers. Oil is less dense, so it floats. Oil molecules are mostly long chains of carbon and hydrogen. They are nonpolar. Water molecules attract each other much more than they attract oil. So the water stays together and pushes the oil out." "Polar and ionic substances tend to dissolve in polar solvents, such as water. Nonpolar substances tend to dissolve in nonpolar solvents, such as hexane. Oil mixes with hexane completely. Iodine is nonpolar. It barely dissolves in water, which turns pale brown. It dissolves well in hexane, which turns violet." "The rule predicts. It does not prove. Many ionic compounds barely dissolve in water. Limestone, calcium carbonate, is one. Lesson 8.5 shows how to predict which. Ethanol's nonpolar end is short, and it mixes with water in any amount." <b>Safety:</b> "hexane is flammable and its vapor is harmful, and iodine stains and irritates: both are handled only by a teacher, in a fume hood." These are drawings; the deck runs no demonstration. This slide answers the anticipation guide's ag4 (agree). The check is u81-s7; the bank's fourth option, said: "Iodine and water" is wrong, iodine dissolves only slightly in water. The bank's u81-r9 is slide 19's third task; its density option, said: density decides which layer floats, not what dissolves.</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-p0", "s16-sim", "s16-row"],stage:"s16-sim:oil/still",focus:"s16-sim",t:0.3,note:"Cooking oil shaken into water: drops of oil spread through it."},
+    {show:"s16-p1",hide:["s16-p0"],t:0.4,note:"Prediction: wait a minute. What will you see? Students sketch the tube."},
+    {show:"s16-p2",hide:["s16-p1"],stage:"s16-sim:oil",t:0.4,note:"Two layers. Oil is less dense, so it floats. The prediction's answer."},
+    {show:["s16-c1", "s16-cv"],hide:["s16-sim", "s16-row"],t:0.6,note:"Why? Oil molecules are nonpolar. Water molecules attract each other much more than they attract oil, so water stays together and pushes the oil out."},
+    {show:["s16-p3", "s16-sim", "s16-row"],hide:["s16-cv", "s16-p2"],stage:"s16-sim:iodine/still",focus:"s16-sim",t:0.3,note:"Iodine crystals in water and in hexane. Iodine is nonpolar, and so is hexane. Hexane and iodine are handled only by a teacher, in a fume hood."},
+    {show:"s16-p4",hide:["s16-p3"],t:0.4,note:"Prediction: where will iodine dissolve better? Hands up for water, then hexane. Students give a reason."},
+    {show:"s16-p5",hide:["s16-p4"],stage:"s16-sim:iodine",t:0.4,note:"Water: pale brown, and most of the iodine stays solid. Hexane: violet, and all of it dissolves. The prediction's answer."},
+    {show:["s16-rule", "s16-cv2"],hide:["s16-sim", "s16-row"],t:0.6,note:"Students copy the rule card. \"Like\" means alike in polarity. \"Tend to\": it is a rule of thumb."},
+    {show:["s16-check", "s16-cq"],hide:"s16-cv2",t:0.7,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s16-ans",hide:"s16-q",cls:{"s16-c": "right", "s16-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: cooking oil and hexane. Both are nonpolar, and they mix in any amount. A (oil and water): oil is nonpolar and water is polar; they separate into two layers. B (salt and hexane): salt is ionic and hexane is nonpolar; salt does not dissolve in hexane."},
+    {show:["s16-p6", "s16-sim", "s16-row"],hide:["s16-cq", "s16-p5"],stage:"s16-sim:oilhex",focus:"s16-sim",t:0.25,note:"The answer's picture: oil in hexane, one clear liquid."},
+    {show:["s16-c2", "s16-cv3"],hide:["s16-sim", "s16-row"],t:0.4,note:"The rule predicts; it does not prove. Limestone, calcium carbonate, is ionic, but it barely dissolves in water. Lesson 8.5 shows how to predict which ionic compounds dissolve."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="Salt water on a balance" data-sec="Mass" data-ref="Reading §8.1.4">
+  <h2>Salt water on a balance</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="bench" aria-label="A beaker of water on a balance that reads 100.0 grams, and a dish with 10.0 grams of salt beside it; then the salt dissolved in the water, the balance reads 110.0 grams; then the water evaporated, white salt left in the beaker, the balance reads 10.0 grams."></div>
+    <div class="ptrow rows b11" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0" data-label="before">100.0&nbsp;g of water on the balance. 10.0&nbsp;g of salt beside it.</p>
+      <p class="caprow" id="s17-p1" data-label="predict">Dissolve the salt in the water. What will the balance read?</p>
+      <p class="caprow" id="s17-p2" data-label="dissolved">The balance reads 110.0&nbsp;g. The two masses add.</p>
+      <p class="caprow" id="s17-p3" data-label="predict">Now evaporate all the water. What is left, and how many grams?</p>
+      <p class="caprow" id="s17-p4" data-label="dry">10.0&nbsp;g of salt. It was there all along.</p>
+    </div><p class="simcap lbl" id="s17-row-m0" data-cap="s17-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s17-cv" data-label="rule"><div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Mass is conserved when a solute dissolves.</p><p class="big">The masses add. Dissolving is a physical change.</p></div></div>
+    <div class="pcover" id="s17-cv2" data-label="card">      <div class="card" id="s17-c1" data-label="not melting"><p class="tag">Not melting</p><p>Dissolving is not melting. Salt melts at 801&nbsp;°C.</p><p>In water, the pull of water molecules takes it apart.</p></div></div>
+    <div class="pcover pchk" id="s17-cq" data-label="check">      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s17-q">A 180.0&nbsp;g cup holds 250.0&nbsp;g of tea. A 2.0&nbsp;g sugar cube dissolves in it. What does a balance under the cup read?</p>
+        <ol class="opts" id="s17-opts" data-lay="row"><li class="opt" id="s17-a" data-ok="1" data-fb="Right. 180.0&nbsp;g&nbsp;+&nbsp;250.0&nbsp;g&nbsp;+&nbsp;2.0&nbsp;g&nbsp;=&nbsp;432.0&nbsp;g"><b>A</b><span>432.0&nbsp;g</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="That leaves out the sugar. Its mass is still there."><b>B</b><span>430.0&nbsp;g</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="That leaves out the cup. It is on the balance too."><b>C</b><span>252.0&nbsp;g</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. <span class="nw">180.0&nbsp;g&nbsp;+&nbsp;250.0&nbsp;g&nbsp;+&nbsp;2.0&nbsp;g =</span> <span class="nw">432.0&nbsp;g</span></p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.1.4, "Mass is conserved": "10.0 g of salt plus 100.0 g of water gives 110.0 g of solution. Heat it gently until the water is gone. This is evaporation, as in Unit 1. The same 10.0 g of salt is left. Dissolving is a physical change. No particle is made or lost." "Dissolving is not melting. Salt melts at 801 °C (Unit 4). In room-temperature water, ions leave because water pulls them away. The crystal does not get hot." The balance was set to zero with the empty beaker on it, so it reads only what is in the beaker: 100.0 g, 110.0 g, 10.0 g. The case is the page's worked example we4; its values are given, not measured here. Misconception 1 (the blueprint): "When salt dissolves, it disappears or turns into water." Its correction: The mass stays: 100.0 g + 10.0 g = 110.0 g, and the salt comes back when the water evaporates. Misconception 2 (the blueprint): "Dissolving and melting are the same thing." Its correction: Salt melts at 801 °C; in room-temperature water its ions leave because water pulls them away. The check is u81-s8; the bank's fourth option, said: "Less than 430.0 g" is wrong, whatever happens to the volume, the mass is conserved. Tea is a kitchen example: nothing in the laboratory is tasted. The bank's u81-r3 (20.0 g + 80.0 g = 100.0 g) and u81-r10 (5.0 g of salt left) can be said as extra practice.</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-p0", "s17-sim", "s17-row"],stage:"s17-sim:mass/apart",focus:"s17-sim",t:0.3,note:"100.0 g of water on the balance, 10.0 g of salt in a dish beside it. The balance was set to zero with the empty beaker."},
+    {show:"s17-p1",hide:["s17-p0"],t:0.4,note:"Prediction: dissolve the salt in the water. What will the balance read? Students write a number. Listen for 100.0 g (misconception 1)."},
+    {show:"s17-p2",hide:["s17-p1"],stage:"s17-sim:mass/mixed",t:0.4,note:"110.0 g: 100.0 g + 10.0 g. The two masses add. The prediction's answer."},
+    {show:"s17-p3",hide:["s17-p2"],t:0.4,note:"Prediction: now evaporate all the water. What is left, and how many grams?"},
+    {show:"s17-p4",hide:["s17-p3"],stage:"s17-sim:mass/dry",t:0.4,note:"10.0 g of salt, the same substance that went in. It was there all along. This answers Predict now question 1."},
+    {show:["s17-rule", "s17-cv"],hide:["s17-sim", "s17-row"],t:0.6,note:"Students copy the rule card. A physical change: no new substance formed, and the salt came back."},
+    {show:["s17-c1", "s17-cv2"],hide:"s17-cv",t:0.55,note:"Dissolving is not melting (misconception 2). Salt melts at 801 °C. In room-temperature water the crystal does not get hot; the pull of water molecules takes it apart."},
+    {show:["s17-check", "s17-cq"],hide:"s17-cv2",t:0.7,note:"Hands up for A, B or C. The check stands alone. Ask: what stands on the balance?"},
+    {show:"s17-ans",hide:"s17-q",cls:{"s17-a": "right", "s17-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: 432.0 g. 180.0 g + 250.0 g + 2.0 g = 432.0 g: the dissolved sugar still has mass. B (430.0 g): that leaves out the sugar; dissolving does not remove its mass. C (252.0 g): that leaves out the cup, which is also on the balance."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="Ethanol and water" data-sec="Volume" data-ref="Reading §8.1.4">
+  <h2>Ethanol and water</h2>
+  <div class="body">
+    <div class="sim" id="s18-sim" data-sim="bench" aria-label="Three measuring cylinders: 50.0 milliliters of ethanol, 50.0 milliliters of water, and an empty one with a dashed line at its 100 milliliter mark; then both liquids poured into the third, which fills only to 96.5 milliliters."></div>
+    <div class="ptrow rows b10" id="s18-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p0" data-label="two liquids">50.0&nbsp;mL of ethanol and 50.0&nbsp;mL of water, at 20&nbsp;°C.</p>
+      <p class="caprow" id="s18-p1" data-label="your prediction">Look back at your prediction for this mixture.</p>
+      <p class="caprow" id="s18-p2" data-label="mixed">Mixed, they fill only about 96.5&nbsp;mL.</p>
+    </div></div>
+    <div class="pcover" id="s18-cv" data-label="card">      <div class="card" id="s18-c1" data-label="why"><p class="tag">Closer together</p><p>Ethanol and water form hydrogen bonds with each other.</p><p>They pack more tightly than either liquid alone.</p></div></div>
+    <div class="pcover pchk" id="s18-cq" data-label="check">      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s18-q">The mixture fills only 96.5&nbsp;mL. A student says some mass was lost. Is that right?</p>
+        <ol class="opts col1" id="s18-opts" data-lay="col"><li class="opt" id="s18-a" data-ok="0" data-fb="A balance shows the same total mass before and after."><b>A</b><span>Yes: some of it escaped as vapor.</span></li><li class="opt" id="s18-b" data-ok="1" data-fb="Right. The masses still add. Mass is conserved. Volume is not."><b>B</b><span>No: the molecules pack closer.</span></li><li class="opt" id="s18-c" data-ok="0" data-fb="They need not change together. The same mass now fills less space."><b>C</b><span>Yes: less volume means less mass.</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">B. The masses still add. Mass is conserved. Volume is not.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s18-cv2" data-label="rule"><div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Masses always add.</p><p class="big">Volumes may not.</p></div></div>
+    <div class="pcover" id="s18-cv3" data-label="card">      <div class="card" id="s18-c2" data-label="fill to a mark"><p class="tag">In the laboratory</p><p>So chemists fill a flask to a mark. Lesson 8.6 does this.</p></div></div>
+  </div>
+  <aside class="notes">The page's §8.1.4, "Volumes do not simply add": "Masses always add when substances mix. Volumes may not. Mix 50.0 mL of ethanol and 50.0 mL of water at 20 °C. You get only about 96.5 mL. Ethanol and water form hydrogen bonds with each other. They pack more tightly than either liquid alone." "So chemists fill a flask to a mark to get a known volume. They do not add volumes. Lesson 8.6 does this." The numbers, for a question: 50.0 mL + 50.0 mL − 96.5 mL = 3.5 mL, 3.5% less. Densities at 20 °C: ethanol 0.7893 g/mL, water 0.9982 g/mL; masses 39.5 g and 49.9 g, together 89.4 g, before and after. Ethanol is flammable. The check is u81-r11, its options cut to the word budget; the bank's fourth option, said: "the cylinder was misread" is wrong, the shrinkage is well measured. Misconception 6 (the blueprint): "Mixing 50 mL of one liquid with 50 mL of another always gives 100 mL." Its correction: Ethanol and water give about 96.5 mL at 20 °C.</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-p0", "s18-sim", "s18-row"],stage:"s18-sim:vol/two",focus:"s18-sim",t:0.3,note:"50.0 mL of ethanol and 50.0 mL of water, both at 20 °C, and an empty cylinder with its 100 mL mark. Ethanol is flammable."},
+    {show:"s18-p1",hide:["s18-p0"],t:0.4,note:"Look back at your prediction (slide 4, question 3): exactly 100 mL, a little less, or a little more? Hands up again; anyone may change."},
+    {show:"s18-p2",hide:["s18-p1"],stage:"s18-sim:vol/mixed",t:0.4,note:"Poured together: only about 96.5 mL, under the mark. The prediction's answer: a little less."},
+    {show:["s18-c1", "s18-cv"],hide:["s18-sim", "s18-row"],t:0.5,note:"Why? Ethanol and water form hydrogen bonds with each other, and they pack more tightly than either liquid alone."},
+    {show:["s18-check", "s18-cq"],hide:"s18-cv",t:0.9,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s18-ans",hide:"s18-q",cls:{"s18-b": "right", "s18-check": "done"},t:0.6,note:"The question steps back for the answer line. B is right: no: the masses still add, to about 89.4 g; the molecules pack closer. Mass is conserved; volume is not. A (escaped as vapor): a balance shows the same total mass before and after. C (less volume, less mass): they need not change together; the same mass now fills less space."},
+    {show:["s18-rule", "s18-cv2"],hide:"s18-cq",t:0.65,note:"Students copy the rule card: masses always add; volumes may not."},
+    {show:["s18-c2", "s18-cv3"],hide:"s18-cv2",t:0.5,note:"So chemists do not add volumes. They fill a flask to a mark. Lesson 8.6 does this."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s19" data-period="2" data-title="Mass of a solution: I do, we do, you do" data-sec="Practice" data-ref="Reading §8.1.1, §8.1.4">
+  <h2>Mass of a solution: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s19-sim" data-sim="bench" aria-label="A beaker of sugar water on a balance whose display shows a question mark, with its three parts beside it: beaker 85.20 grams, water 150.0 grams, sugar 12.5 grams; then a jug of seawater, 1,000 grams, with salts 35 grams and water marked with a question mark."></div>
+    </div></div>
+    <div class="col acc" id="s19-col">
+      <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>List the parts, with units.</span></li>
+        <li><span class="k">2.</span><span>Add the parts, or subtract one.</span></li>
+        <li><span class="k">3.</span><span>Check: the whole is the heaviest.</span></li></ol></div>
+      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do: add</p><ol class="isteps">
+        <li id="s19-i1" data-label="I do: question">A beaker of 85.20&nbsp;g holds 150.0&nbsp;g of water. Stir in 12.5&nbsp;g of sugar. What does the balance read?</li>
+        <li id="s19-i2" data-label="I do: answer"><span class="nw">85.20&nbsp;g&nbsp;+&nbsp;150.0&nbsp;g&nbsp;+&nbsp;12.5&nbsp;g =</span> <span class="nw">247.7&nbsp;g</span></li></ol></div>
+      <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do: subtract</p><ol class="isteps">
+        <li id="s19-w1" data-label="we do: question">1,000&nbsp;g of seawater holds about 35&nbsp;g of salts. What mass of water does it hold?</li>
+        <li id="s19-w2" data-label="we do: answer"><span class="nw">1,000&nbsp;g&nbsp;−&nbsp;35&nbsp;g =</span> <span class="nw">965&nbsp;g</span> of water, the solvent</li></ol></div>
+      <div class="ydw" id="s19-yd" data-label="you do">
+        <div class="qrow" id="s19-yq"><div class="card" data-zoom="none"><p>Show each step with its units.</p></div><div class="timer"></div></div>
+        <table class="tbl compact yd ydstack" id="s19-ydt" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. Stir 25.0&nbsp;g of sugar into 225.0&nbsp;g of tea, which is mostly water. Name the solute and solvent. Find the mass.</span><span class="yfa"><span class="yf" id="s19-f1">Solute <span class="gapk"><span class="gap"></span>.</span> Solvent <span class="gapk"><span class="gap"></span>.</span> <span class="gap"></span> g + <span class="gap"></span> g = <span class="gap"></span> g</span><span class="slot ya" data-b="s19-a1" data-label="answer 1">Solute: sugar. Solvent: water. 25.0&nbsp;g&nbsp;+&nbsp;225.0&nbsp;g&nbsp;=&nbsp;250.0&nbsp;g</span></span></td></tr>
+        <tr><td><span class="yq">2. Seawater holds 35&nbsp;g of salts in every 1,000&nbsp;g. What mass of water is in 250.0&nbsp;g of seawater?</span><span class="yfa"><span class="yf" id="s19-f2">Salts: 250.0&nbsp;g&nbsp;×&nbsp;35&nbsp;g&nbsp;÷&nbsp;1,000&nbsp;g = <span class="gap"></span> g. Water: 250.0&nbsp;g − <span class="gap"></span> g = <span class="gap"></span> g</span><span class="slot ya" data-b="s19-a2" data-label="answer 2">Salts: 8.75&nbsp;g, about 8.8&nbsp;g. Water: 250.0&nbsp;g&nbsp;−&nbsp;8.8&nbsp;g&nbsp;=&nbsp;241.2&nbsp;g</span></span></td></tr>
+        <tr><td><span class="yq">3. Iodine is nonpolar. Will it dissolve better in water or hexane? Why?</span><span class="yfa"><span class="yf" id="s19-f3">In <span class="gapk"><span class="gap"></span>,</span> because both are <span class="gapk"><span class="gap"></span>.</span></span><span class="slot ya" data-b="s19-a3" data-label="answer 3">In hexane, because both are nonpolar.</span></span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The steps card is the deck's own. The page's §8.1.1: "A solution's mass is the solvent's mass plus every solute's mass. Nothing is lost when a solute dissolves. So the masses add. You can also work backward. The solvent's mass is the solution's mass minus the solutes'." I do: the page's Finish it we5. 85.20 g + 150.0 g + 12.5 g = 247.70 g, which rounds to 247.7 g, because 150.0 g and 12.5 g are known to a tenth of a gram. We do: the page's On your own we3, 1,000 g − 35 g = 965 g of water. You do: row 1 is the page's Watch we1, 25.0 g + 225.0 g = 250.0 g. Row 2 is the page's On your own we6 without its evaporation: 250.0 g × 35 g ÷ 1,000 g = 8.75 g, about 8.8 g; 250.0 g − 8.8 g = 241.2 g. Row 3 is the bank's u81-r9, a look back at slide 16. Sweet tea is a kitchen example. While circulating, read the units, not only the numbers.</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-steps",stage:"s19-sim:ex/ido",focus:"s19-steps",t:0.25,note:"The three steps: list the parts, with units; add the parts, or subtract one; check that the whole is heavier than any part."},
+    {show:["s19-i", "s19-i1"],stage:"s19-sim:ex/ido",focus:"s19-sim",t:0.4,note:"I do. Think aloud: the parts are the beaker, the water and the sugar. The balance reads them all, so add."},
+    {show:"s19-i2",stage:"s19-sim:ex/ido",t:0.5,note:"85.20 g + 150.0 g + 12.5 g = 247.70 g, which rounds to 247.7 g. Check: heavier than any part. The dissolved sugar still has mass."},
+    {show:["s19-w", "s19-w1"],hide:"s19-i1",stage:"s19-sim:ex/wedo",t:0.4,note:"We do: seawater. Students say each step before the press: the whole is 1,000 g, one part is 35 g; we want the other part, so subtract."},
+    {show:"s19-w2",t:0.45,note:"1,000 g − 35 g = 965 g of water, the solvent. Check: 965 g is less than the whole."},
+    {show:["s19-yd", "s19-yq", "s19-ydt", "s19-f1", "s19-f2", "s19-f3"],hide:["s19-sim", "s19-steps", "s19-i", "s19-w"],cls:{"s19": "yd"},focus:"s19-ydt",t:0.25,note:"You do: three tasks in the notebook, one per row. Each row has a frame. Read the three rows aloud."},
+    {timer:240,label:"timer 4 min",t:4.0,note:"Four minutes of silent work. Circulate and read the units. Hints: row 1, which part is there most of? Row 2, first find the salts in 250.0 g. Row 3, which rule of thumb?"},
+    {show:"s19-a1",hide:"s19-f1",t:0.25,note:"Solute: sugar. Solvent: water. 25.0 g + 225.0 g = 250.0 g, heavier than either part."},
+    {show:"s19-a2",hide:"s19-f2",t:0.25,note:"Salts: 250.0 g × 35 g ÷ 1,000 g = 8.75 g, about 8.8 g. Water: 250.0 g − 8.8 g = 241.2 g."},
+    {show:"s19-a3",hide:"s19-f3",t:0.25,note:"In hexane, because both are nonpolar: like dissolves like. In water most of it stays solid."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 8.1.2 to 8.1.4">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s20-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s20-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s20-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>tick each criterion; name the end or the mass</span></li>
+        <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as Units 6 and 7. The self-check adds the thread: "Did you say which end, or which mass?"</aside>
+  <script>Deck.frames('s20',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you say which end, or which mass?"},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 8.1.2">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s21-pr"><p>A student says water is polar because it contains hydrogen and oxygen. What is missing?</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. What else must a polar molecule have?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Water's bonds are <span class="gapk"><span class="gap"></span>.</span></li><li>Its shape is <span class="gapk"><span class="gap"></span>,</span> so the pulls <span class="gapk"><span class="gap"></span>.</span></li><li>Carbon dioxide is <span class="gapk"><span class="gap"></span>,</span> so its pulls <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>polar</span> <span>bent</span> <span>straight</span> <span>add</span> <span>cancel</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>polar bonds?</li><li>a bent shape, so the pulls add?</li><li>straight carbon dioxide, so its pulls cancel?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Water's bonds are polar. Its shape is bent, so the pulls add. Carbon dioxide is straight, so its pulls cancel.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Ask: which molecule on slide 9 also had polar bonds?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"it has hydrogen and oxygen\" and nothing about shape (Misconception 3 (the blueprint): \"Water is polar because it contains hydrogen and oxygen.\" Its correction: Polar bonds and a bent shape are both needed; CO₂ is straight and nonpolar.)"},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they say which end, or which mass?"},
+    {show:"s21-sample",hide:"s21-pr",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The anticipation guide's ag2: \"Its O–H bonds are polar, but the molecule is polar because it is bent. In a straight molecule the two pulls would cancel, as they do in carbon dioxide.\" (slides 8 and 9)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 8.1.3">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s22-pr"><p>Calcium chloride, CaCl<sub>2</sub>, dissolves in water. What goes into the water? How does water face each particle?</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. Calcium chloride is ionic. What are its ions?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>CaCl<sub>2</sub> dissolves as <span class="gapk"><span class="gap"></span>,</span> not as <span class="gapk"><span class="gap"></span>.</span></li><li>Water's <span class="gap"></span> ends face each Ca<sup>2+</sup>.</li><li>One <span class="gap"></span> of each water molecule points at each Cl<sup>−</sup>.</li></ol><p class="bank"><b>Word bank:</b> <span>separate ions</span> <span>whole units</span> <span>O</span> <span>H</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>separate ions, two Cl<sup>−</sup> for each Ca<sup>2+</sup>?</li><li>O ends to Ca<sup>2+</sup>?</li><li>one H of each molecule to Cl<sup>−</sup>?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>CaCl<sub>2</sub> dissolves as separate ions, not as whole units. Water's O ends face each Ca<sup>2+</sup>. One H of each water molecule points at each Cl<sup>−</sup>.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: how did water face the two ions of table salt?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: whole CaCl₂ units, each wrapped in water (the bank's wrong answer), and one way of facing for every ion (Misconception 4 (the blueprint): \"Water molecules attach the same way to every ion.\" Its correction: O ends toward a positive ion, H ends toward a negative ion.)"},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they say which end, or which mass?"},
+    {show:"s22-sample",hide:"s22-pr",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The bank's u81-r12: \"Each formula unit gives one Ca²⁺ and two Cl⁻, and water faces each ion with its oppositely charged end.\" (slides 11 and 12)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 8.1.4">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s23-pr"><p>A student says dissolved salt is destroyed. Use masses to explain the error.</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. What did the balance read?</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>10.0&nbsp;g of salt and 100.0&nbsp;g of water make <span class="gap"></span> g of solution.</li><li>When the water evaporates, <span class="gap"></span> g of salt is left.</li><li>So the salt was <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>110.0</span> <span>100.0</span> <span>10.0</span> <span>still there</span> <span>destroyed</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>110.0&nbsp;g of solution?</li><li>10.0&nbsp;g of salt left?</li><li>still there?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>10.0&nbsp;g of salt and 100.0&nbsp;g of water make 110.0&nbsp;g of solution. When the water evaporates, 10.0&nbsp;g of salt is left. So the salt was still there.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.2,note:"Read the prompt aloud. Ask: what did the balance on slide 17 read before, after and dry?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"it disappeared\" or \"it turned into water\" (Misconception 1 (the blueprint): \"When salt dissolves, it disappears or turns into water.\" Its correction: The mass stays: 100.0 g + 10.0 g = 110.0 g, and the salt comes back when the water evaporates.)"},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they say which end, or which mass?"},
+    {show:"s23-sample",hide:"s23-pr",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The anticipation guide's ag1: \"Every ion is still there, spread through the water. Evaporate the water and the same salt comes back with the same mass.\" (slide 17)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s24" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 8.1.1 to 8.1.4">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Salt dissolves in water. What happens to the salt?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>It is still there, spread through the water.</span></li></ol><p class="reason">Evaporate the water and the same salt comes back.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">Sugar dissolves in water. What goes into the water?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>Whole sugar molecules</span></li></ol><p class="reason">Sugar water does not light the bulb: no ions.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Mix 50&nbsp;mL of ethanol with 50&nbsp;mL of water. What volume do you get?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>A little less than 100&nbsp;mL</span></li></ol><p class="reason">About 96.5&nbsp;mL. The molecules pack more closely.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>Water is made of small molecules with no overall charge. How does it pull apart a crystal held together by charges?</p></div>
+        <ol class="rail"><li id="s24-r1">Claim</li><li id="s24-r2">Evidence</li><li id="s24-r3">Reasoning</li><li id="s24-r4">Self-check</li><li id="s24-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s24-f1">A water molecule has no overall charge, but <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f2" data-label="evidence">At a salt crystal, water molecules turn so that <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f3">Each ion that leaves is surrounded by <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f4" data-label="reasoning">Opposite charges attract. Together, many small pulls <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s24-bank"><b>Word bank:</b> <span>polar</span> <span>bent</span> <span>partial charge</span> <span>δ+</span> <span>δ−</span> <span>hydration</span> <span>Na<sup>+</sup></span> <span>Cl<sup>−</sup></span> <span>O end</span> <span>H end</span></p></div>
+            <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">two different ends</span></span><span class="chip"><span class="line">O to Na<sup>+</sup>, one H to Cl<sup>−</sup></span></span><span class="chip"><span class="line">many small pulls</span></span><span class="chip"><span class="line">hydration</span></span></p></div>
+            <div class="card reg" id="s24-sample" data-label="sample, first part"><p class="tag">Sample, first part</p><p>A water molecule has no overall charge, but its ends carry partial charges. At a salt crystal, water molecules turn so that O ends face Na<sup>+</sup>. One H of each molecule faces Cl<sup>−</sup>.</p></div>
+            <div class="card reg" id="s24-sample2" data-label="sample, second part"><p class="tag">Sample, second part</p><p>Each ion that leaves is surrounded by water. This is hydration. Opposite charges attract. Together, many small pulls take the crystal apart.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. The reasons are the anticipation guide's own feedback, cut: ag1 "Every ion is still there, spread through the water. Evaporate the water and the same salt comes back with the same mass."; ag3 "Sugar dissolves as whole, neutral molecules."; ag5 "It gives about 96.5 mL. The masses add, but the molecules pack more closely together." Then the exit ticket on the driving question, which stays on screen throughout: claim, evidence, reasoning. The first three frames are the page's own starters (its Summarize), the last the deck's. Collect the exit tickets.</aside>
+  <script>Deck.frames('s24',[
+    {show:["s24-A", "s24-p1"],t:0.5,note:"Question 1 again: salt dissolves in water; what happens to the salt? Answer 1: C, it is still there, spread through the water (slide 17). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Question 2 again: what goes into the water when sugar dissolves? Answer 2: A, whole sugar molecules (slide 15). Sugar water does not light the bulb."},
+    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Question 3 again: 50 mL of ethanol and 50 mL of water. Answer 3: B, a little less than 100 mL: about 96.5 mL (slide 18)."},
+    {show:["s24-B", "s24-fr", "s24-f1"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.5,note:"Exit ticket on the driving question. Claim first: no overall charge, but what about its ends?"},
+    {show:["s24-f2", "s24-f3"],cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: what the water molecules do at the crystal, and around each ion that leaves (slides 11 and 12)."},
+    {show:"s24-f4",cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: opposite charges attract, and small pulls add up. Three minutes of writing."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.25,note:"Self-check with the four chips: two different ends; O to Na⁺, one H to Cl⁻; many small pulls; hydration."},
+    {show:"s24-sample",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.25,note:"Compare the claim and the first evidence with the sample."},
+    {show:"s24-sample2",hide:["s24-fr", "s24-check", "s24-sample"],t:0.25,note:"Compare the rest with the sample; the second card replaces the first. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s25" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s25-t1"><span><b class="mono lbl">8.1.1</b> name the solute and solvent in a solution.</span><span class="rev small">Review: slides 6 and 7</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">8.1.2</b> explain why water is polar, and describe its hydrogen bonds.</span><span class="rev small">Review: slides 8 to 10</span></li>
+        <li id="s25-t3"><span><b class="mono lbl">8.1.3</b> describe how water surrounds ions and sugar molecules.</span><span class="rev small">Review: slides 11, 12, 15</span></li>
+        <li id="s25-t4"><span><b class="mono lbl">8.1.4</b> use “like dissolves like”, and explain why masses add.</span><span class="rev small">Review: slides 16 to 18</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.3,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s25-t1": "now"},label:"target 1",t:0.3,note:"Fingers for target 8.1.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "now"},label:"target 2",t:0.3,note:"Fingers for target 8.1.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "now"},label:"target 3",t:0.3,note:"Fingers for target 8.1.3. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "", "s25-t4": "now"},label:"target 4",t:0.3,note:"Fingers for target 8.1.4. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s26" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 8.1">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker beside a list"><use href="#ic-m1"/></svg><b>Parts of a solution</b><span>6 solutions</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker of water and a beaker of hexane"><use href="#ic-m2"/></svg><b>Sort the substances</b><span>5 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two ions and water molecules"><use href="#ic-m3"/></svg><b>Water around ions</b><span>4 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 8.2 tests which solutions can light a bulb, and why.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 8.1: Parts of a solution (6 everyday solutions), Sort the substances (5 cases), Water around ions (4 cases). The page's Next: "Missions for Lesson 8.1: Parts of a solution, Sort the substances, and Water around ions. Lesson 8.2 then measures which solutions conduct electricity, and why."</aside>
+  <script>Deck.frames('s26',[
+    {t:0.5,note:"Point to the three missions. Next: Lesson 8.2 measures which solutions conduct electricity, and why."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
