@@ -1,12 +1,14 @@
 // Lesson 2.2: the facts the bench check asserts (scratch-check.js; the deck's chem.js asserts the same on the deck), recomputed here
 // independently of sims-22, from the lesson sheet (workshop/lessons/2-2.md, "Data the deck may use") and the reading itself
 // (unit2/reading-2-2.html): the reading's EL, its particle masses (MP, MN, ME) and nucShare, its charge text, signed number and kind, its
-// nucleons() packing (read from its source and run here) and its atom builder's electron formula; the lesson sheet's counts of every atom
+// nucleons() packing (read from its source and run here); the lesson sheet's counts of every atom
 // and ion the plan draws (parsed from its text); the nucleus share of carbon-12 (99.97%), the needle's angle (the reading's ang), the bend
 // of a neutral beam (0, from charge × field), the speeds after a head-on elastic collision of equal masses, and the isotope notation
 // (A over Z, A − Z = n), worked here. Also: Rutherford's convention (2.1's ruthConvention, copied), the visible share of each packed nucleon
 // (the disc drawn later on top), the clear space between drawn discs and labels, the same carbon-12 drawing in its three copies, the panel
-// margin (2.1's PANEL21, copied) and the WCAG contrast formula.
+// margin (2.1's PANEL21, copied) and the WCAG contrast formula; the electrons never on one or two radii (orchestrator, P2: every drawn
+// atom of 8 or more electrons spreads them over 40% or more of the band their centers may use, and no more than 5 lie within ±10 px of
+// one radius); before slide 12's rule card the ion meter has no "anion" or "cation" (na, na+, proton; na+'s kind chip "ion").
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'../../../../..');
 const rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8').replace(/\r\n/g,'\n');/* the reading has CRLF line ends */
@@ -25,7 +27,6 @@ need(READ,/const sgn=q=>q>0\?'\+'\+q:q<0\?'−'\+\(-q\):'0';/,'reading: sgn');
 need(READ,/const ang=v=>Math\.PI-\(v\+3\)\/6\*Math\.PI;/,'reading: the meter\'s ang');
 /* the packing: the reading's nucleons(), read from its source and run here */
 const nucleonsR=new Function(need(READ,/\n(function nucleons\(p,n,rb\)\{[^\n]*\n[^\n]*\})\n/,'reading: nucleons()')[1]+'\nreturn nucleons;')();
-need(READ,/const a=k\*2\.39996\+\.7,f=\(k\*\.618034\+\.15\)%1/,'reading: the builder\'s electron formula');
 const share=(p,n,e)=>{const a=p*MP+n*MN;return 100*a/(a+e*ME)};
 const kindOf=q=>q>0?'cation':q<0?'anion':'neutral atom';
 const chg=q=>q===0?'':(Math.abs(q)>1?Math.abs(q):'')+(q>0?'+':'−');
@@ -48,8 +49,9 @@ const SHARE_SHEET=need(SHEET,/carbon-12 computes to ([\d.]+)%/,'carbon-12 share'
 const HE=S1(/helium nucleus charge \+(\d+), mass about (\d+) times a proton's/,'helium');
 const YEARS=S1(/electron (\d+), nucleus (\d+)/,'years');
 const BUILD={c12:[6,6,6],addp:[NITRO,6,NITRO],addn:[6,C_N[1],6],f19q:F19,f19:F19,al27q:AL27,al27:AL27,fe56q:[FE56[0],FE56[1],FE56[0]],fe56:[FE56[0],FE56[1],FE56[0]]};
-const BADGE='Simulation only.',NOSCALE='Not to scale. A real nucleus is far too small to see here.',RUTH_CAP="Rutherford's model (Lesson 2.1). Not to scale.";
+const BADGE='Simulation only.',NOSCALE='Not to scale. A real nucleus is far too small to see here.',C12CAP='Not to scale.',RUTH_CAP="Rutherford's model (Lesson 2.1). Not to scale.";
 
+const IM_EARLY=['na','na+','proton'];/* slide 12 before its rule card */
 /* ---------- helpers ---------- */
 const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const has=(m,t)=>(m.texts||[]).includes(t);
@@ -69,6 +71,12 @@ function atomGaps(A,p,n){const E=A.electrons,ee=[],en=[],dR=30+1.5;/* the electr
   const nR=A.count?A.count.r:A.q?A.qR:A.nucleons.length?nucleonsR(p,n,A.rb).R:0;/* the nucleus's edge: the reading's packing radius R */
   E.forEach((a,i)=>{E.forEach((b,j)=>{if(j>i)ee.push(Math.hypot(a[0]-b[0],a[1]-b[1])-2*dR)});if(nR)en.push(Math.hypot(a[0]-A.x,a[1]-A.y)-nR-1.5-dR)});
   return {ee:ee.length?r1(Math.min(...ee)):null,en:en.length?r1(Math.min(...en)):null,nR:r1(nR),inner:E.length?r1(Math.min(...E.map(a=>Math.hypot(a[0]-A.x,a[1]-A.y)))-dR):null}}
+/* the electrons' spread (orchestrator, P2): the band their centers may use runs from the nucleus's edge (the reading's packing radius R,
+   or the count disc, plus its 1.5 px keyline) 16 px out, plus the electron disc (31.5 px), to the cloud's edge less the disc; the
+   electrons' distances from the center spread over 40% or more of it, and no radius has more than 5 electrons within ±10 px */
+function eSpread(A,p,n){const dR=31.5,nR=A.count?A.count.r:nucleonsR(p,n,A.rb).R,b0=nR+1.5+16+dR,b1=A.Rc-dR,d=A.electrons.map(e=>Math.hypot(e[0]-A.x,e[1]-A.y));
+  let win=0,at=null;for(let r=b0-10;r<=b1+10;r+=.25){const c=d.filter(x=>Math.abs(x-r)<=10+1e-9).length;if(c>win){win=c;at=r}}
+  return {n:d.length,band:[r1(b0),r1(b1)],min:r1(Math.min(...d)),max:r1(Math.max(...d)),spread:r1((Math.max(...d)-Math.min(...d))/(b1-b0)*100),win,at:r1(at)}}
 /* the packing the meta reports against the reading's nucleons() (relative positions within 0.6 px; the protons' flags) */
 function packing(A,p,n,rb){const R=nucleonsR(p,n,rb).list,M=A.nucleons.map(q=>[q.x-A.x,q.y-A.y,q.p]);const pos=M.length===R.length&&M.every((q,i)=>Math.hypot(q[0]-R[i].x,q[1]-R[i].y)<=.6);
   return {pos,flags:M.map(q=>q[2]),readingFlags:R.map(q=>q.pr?1:0),n:M.length}}
@@ -138,8 +146,8 @@ const STAGES=[
       m.sides.every((s,k)=>s.name===w[k].name&&eq(s.chips,w[k].chips)&&s.A===[I,J][k][0]+[I,J][k][1]&&s.count&&s.count.p===53&&s.count.n===[I,J][k][1])&&m.caption===NOSCALE,m.sides]}],
   ['atomScale','known',m=>[`atomScale known: Rutherford's model labeled "electron (${YEARS[0]})" and "positive nucleus (${YEARS[1]})", the caption "${RUTH_CAP}"`,
     !!m.ruth&&has(m,'electron ('+YEARS[0]+')')&&has(m,'positive nucleus ('+YEARS[1]+')')&&m.caption===RUTH_CAP,m.labels]],
-  ['atomScale','c12',m=>[`atomScale c12: carbon-12 (6, ${C_N[0]}, 6) drawn, the nucleus labeled "nucleus (drawn far too large)", "electron cloud", the caption`,
-    m.p===6&&m.n===C_N[0]&&m.e===6&&m.atom.nucleons.length===12&&m.atom.electrons.length===6&&has(m,'nucleus (drawn far too large)')&&has(m,'electron cloud')&&m.caption===NOSCALE&&!m.marker,m.leaders]],
+  ['atomScale','c12',m=>[`atomScale c12: carbon-12 (6, ${C_N[0]}, 6) drawn, the nucleus labeled "nucleus (drawn far too large)", "electron cloud", the caption "${C12CAP}" only (it does not answer slide 7's recall)`,
+    m.p===6&&m.n===C_N[0]&&m.e===6&&m.atom.nucleons.length===12&&m.atom.electrons.length===6&&has(m,'nucleus (drawn far too large)')&&has(m,'electron cloud')&&m.caption===C12CAP&&has(m,C12CAP)&&!hasRe(m,/real nucleus|too small/)&&!m.marker,m.leaders]],
   ['atomScale','scale',m=>[`atomScale scale: the electrons and the cloud kept (${m.atom.electrons.length}), no nucleon drawn, only the dashed marker (${m.marker&&m.marker.d} px, ${m.marker&&m.marker.lw} px line) where the nucleus is`,
     m.atom.electrons.length===6&&m.atom.nucleons.length===0&&!!m.marker&&m.marker.d===60&&m.marker.lw===4&&has(m,'the nucleus is in here, far too small to see'),m.scale]],
   ['atomScale','mass',m=>{const sh=Math.round(share(6,C_N[0],6)*100)/100,nums=(m.texts||[]).filter(t=>/\d/.test(t));
@@ -168,12 +176,25 @@ const STAGES=[
     return [`isoSymbol notation: ${w.map(x=>'A '+x.A+' over Z '+x.Z+' (A − Z = '+(x.A-x.Z)+' = n '+x.n+')').join('; ')}, A above Z, both left of the symbol, the symbol ${m.symbols[0].symPx} px (120 or more), A and Z ${m.symbols[0].azPx} px (60 or more); the two leader labels on the first`,
       m.symbols.length===3&&m.symbols.every((x,k)=>x.A===w[k].A&&x.Z===6&&x.n===w[k].n&&x.A-x.Z===x.n&&x.aAboveZ&&x.leftOfSym&&x.symPx>=120&&x.azPx>=60&&x.boxes.A[3]<=x.boxes.Z[1]&&x.boxes.A[2]<=x.boxes.sym[0]&&x.boxes.Z[2]<=x.boxes.sym[0])
         &&m.labels&&m.labels.A.text==='mass number A: protons + neutrons'&&m.labels.Z.text==='atomic number Z: protons'&&m.labels.A.box[3]<=m.labels.Z.box[1],m.symbols.map(x=>[x.A,x.Z,x.n])]}],
-  ...Object.keys(IONS).map(s=>['ionMeter',s,m=>{const [p,e]=IONS[s],q=p-e,ask=/-q$/.test(s),kind=ask||s==='proton'?null:kindOf(q),sym=ask||s==='proton'?null:ionSym(p,q);
+  ...Object.keys(IONS).map(s=>['ionMeter',s,m=>{const [p,e]=IONS[s],q=p-e,ask=/-q$/.test(s),early=IM_EARLY.includes(s),kind=ask||s==='proton'?null:early&&q!==0?'ion':kindOf(q),sym=ask||s==='proton'?null:ionSym(p,q);
     const line=ask?'Compare the two rows.':s==='proton'?pl(p,'proton')+': a different element, not a '+EL[11][1]+' ion':q===0?'every proton is matched: no charge':Math.abs(q)+' unmatched '+(q>0?'proton':'electron')+(Math.abs(q)>1?'s':'')+': charge '+sgn(q);
     const chips=s==='cl-q'?[]:ask||s==='proton'?[EL[p][1]]:[EL[p][1],sym,kind],needle=ask?null:deg(Math.max(-3,Math.min(3,q)));
-    return [`ionMeter ${s}: ${p} protons, ${e} electrons → charge ${sgn(q)} (p − e), ${kindOf(q)}, ${EL[p][1]}, ${ionSym(p,q)} (worked here); shown: "${ask?'charge ?':'charge '+sgn(q)}", the needle ${needle==null?'hidden':needle+'°'}, "${line}", the chips ${chips.join(', ')||'none'}, ${ask?0:Math.abs(q)} ringed`,
+    return [`ionMeter ${s}: ${p} protons, ${e} electrons → charge ${sgn(q)} (p − e), ${kindOf(q)}, ${EL[p][1]}, ${ionSym(p,q)} (worked here); shown: "${ask?'charge ?':'charge '+sgn(q)}", the needle ${needle==null?'hidden':needle+'°'}, "${line}", the chips ${chips.join(', ')||'none'}, ${ask?0:Math.abs(q)} ringed; the dial's end words "anion" and "cation" ${early?'not drawn (before the rule card)':'drawn'}`,
       m.p===p&&m.e===e&&m.charge===q&&m.kind===kind&&m.symbol===sym&&m.shown.charge===(ask?'charge ?':'charge '+sgn(q))&&m.shown.line===line&&eq(m.shown.chips,chips)&&(needle==null?m.needle===null:m.needle&&m.needle.deg===needle)
-        &&m.rings===(ask?0:Math.abs(q))&&eq(m.shown.rows,[pl(p,'proton')+' (+) in the nucleus',pl(e,'electron')+' (−) in the cloud'])&&m.dialR>=160&&m.disc>=48,{shown:m.shown,needle:m.needle,rings:m.rings}]}]),
+        &&m.rings===(ask?0:Math.abs(q))&&eq(m.shown.rows,[pl(p,'proton')+' (+) in the nucleus',pl(e,'electron')+' (−) in the cloud'])&&m.dialR>=160&&m.disc>=48&&m.ends===!early&&(m.texts||[]).includes('anion')===!early&&(m.texts||[]).includes('cation')===!early,{shown:m.shown,needle:m.needle,rings:m.rings,ends:m.ends}]}]),
 ];
-module.exports={EL,MP,MN,ME,share,kindOf,chg,sgn,ionSym,pl,deg,nucleonsR,BUILD,IONS,C_N,HE,YEARS,I127,SHARE_SHEET,BADGE,NOSCALE,RUTH_CAP,eq,has,hasRe,contrast,lumH,PANEL22,
-  visible,atomGaps,packing,ruthConvention,RUTH_CONV,NEUTRAL,NO_ANSWER,EARLY_NEU,PRE_ISO,PRE_ION,ANY_STAGE,RUTH_E_21,STAGES,r1};
+/* ---------- the deck's sources (chem.js): the item bank, the glossary, the anticipation guide, the two On your own examples ---------- */
+const evalWin=re=>{const w={};[...READ.matchAll(re)].forEach(m=>new Function('window',m[0])(w));return w};
+const ITEMS=evalWin(/window\.ITEMS=\(window\.ITEMS\|\|\[\]\)\.concat\(\[[\s\S]*?\n\]\);/g).ITEMS;
+const GLOSS=evalWin(/window\.GLOSS=Object\.assign\(window\.GLOSS\|\|\{\},\{[\s\S]*?\n\}\);/g).GLOSS;
+const LESSON=evalWin(/window\.LESSON=\{[\s\S]*?\n\};/g).LESSON;
+if(!ITEMS||ITEMS.length!==18||!GLOSS||!LESSON||!LESSON.ag||LESSON.ag.length!==5)throw new Error('reading: ITEMS, GLOSS or LESSON.ag');
+const item=id=>{const it=ITEMS.find(i=>i.id===id);if(!it)throw new Error('bank: '+id);return it};
+/* the On your own examples (§2.2.3 and §2.2.5), their numbers in <b>, and their answers worked here */
+const OYO=['An atom has <b>','An aluminum ion has <b>'].map(lead=>{const i=READ.indexOf('On your own</span> '+lead);if(i<0)throw new Error('reading: On your own '+lead);
+  const t=READ.slice(i,READ.indexOf('</p>',i)),b=[...t.matchAll(/<b>(\d+)<\/b>/g)].map(m=>+m[1]);if(b.length!==2)throw new Error('reading: On your own numbers');
+  return {text:t.replace(/<[^>]+>/g,'').replace(/^On your own /,''),nums:b}});
+const IRON={p:OYO[0].nums[0],A:OYO[0].nums[1]};IRON.n=IRON.A-IRON.p;IRON.el=EL[IRON.p][1];
+const AL={p:OYO[1].nums[0],e:OYO[1].nums[1]};AL.q=AL.p-AL.e;AL.el=EL[AL.p][1];AL.kind=kindOf(AL.q);AL.sym=ionSym(AL.p,AL.q);
+module.exports={ITEMS,GLOSS,LESSON,item,OYO,IRON,AL,EL,MP,MN,ME,share,kindOf,chg,sgn,ionSym,pl,deg,nucleonsR,BUILD,IONS,C_N,HE,YEARS,I127,SHARE_SHEET,BADGE,NOSCALE,RUTH_CAP,eq,has,hasRe,contrast,lumH,PANEL22,
+  visible,atomGaps,eSpread,IM_EARLY,C12CAP,packing,ruthConvention,RUTH_CONV,NEUTRAL,NO_ANSWER,EARLY_NEU,PRE_ISO,PRE_ION,ANY_STAGE,RUTH_E_21,STAGES,r1};

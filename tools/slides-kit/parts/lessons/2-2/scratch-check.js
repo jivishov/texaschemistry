@@ -32,7 +32,7 @@ const PLAY={'chadwick:fire':['setup',2400],'chadwick:fields':['fire',1800],'chad
 /* plan call 12: 48 px for the chadwick alpha and proton discs, aluminum-27's nucleons and the ion meter's tally discs */
 const FLOOR48=k=>/^chadwick:(fire|fields|knock)$|^buildAtom:al27$|^ionMeter:/.test(k);
 const BADGED=['chadwick:setup','chadwick:fire','chadwick:fields','chadwick:knock'];
-const CAPTIONED=['iodinePair:inside','atomScale:c12','atomScale:sum','chadwick:helium','isoSymbol:pair',...Object.keys(F.BUILD).map(s=>'buildAtom:'+s)];
+const CAPTIONED=['iodinePair:inside','atomScale:sum','chadwick:helium','isoSymbol:pair',...Object.keys(F.BUILD).map(s=>'buildAtom:'+s)];
 const ATOMS=['atomScale:c12','atomScale:scale','atomScale:mass','atomScale:sum','buildAtom:c12','buildAtom:addp','buildAtom:addn','buildAtom:f19','buildAtom:al27','buildAtom:fe56'];
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i)});
@@ -80,14 +80,17 @@ const ATOMS=['atomScale:c12','atomScale:scale','atomScale:mass','atomScale:sum',
     const bad=T.filter(t=>F.ANY_STAGE.test(t)).concat(F.EARLY_NEU.includes(k)?T.filter(t=>F.NEUTRAL.test(t)):[],F.PRE_ISO(k)?T.filter(t=>/isotope/i.test(t)):[],F.PRE_ION(k)?T.filter(t=>/\b(ion|ions|cation|anion)\b/i.test(t)):[]);
     ok(`${key}: no ellipsis, average atomic mass or configuration${F.EARLY_NEU.includes(k)?'; no "neutral", "no charge" or "neutron" (before slide 6\'s answer)':''}${F.PRE_ISO(k)?'; no "isotope" (before slide 10)':''}${F.PRE_ION(k)?'; no "ion", "cation" or "anion" (before slide 12)':''}`,!bad.length,bad);
     ok(`${key}: the badge "Simulation only." ${BADGED.includes(k)?'on the canvas':'absent'}`,BADGED.includes(k)?T.includes(F.BADGE)&&m.badge===F.BADGE:!T.includes(F.BADGE)&&!m.badge,m.badge);
-    ok(`${key}: the not-to-scale caption ${CAPTIONED.includes(k)?'under the enlarged nucleus':'absent (no enlarged nucleus)'}${k==='atomScale:known'?'; Rutherford\'s own caption':''}`,
-      CAPTIONED.includes(k)?m.caption===F.NOSCALE&&J.includes(F.NOSCALE):!J.includes('Not to scale. A real')&&(k!=='atomScale:known'||J.includes(F.RUTH_CAP)),m.caption);
+    ok(`${key}: the not-to-scale caption ${CAPTIONED.includes(k)?'under the enlarged nucleus':k==='atomScale:c12'?'"'+F.C12CAP+'" only (slide 7\'s recall)':'absent (no enlarged nucleus)'}${k==='atomScale:known'?'; Rutherford\'s own caption':''}`,
+      CAPTIONED.includes(k)?m.caption===F.NOSCALE&&J.includes(F.NOSCALE):k==='atomScale:c12'?m.caption===F.C12CAP&&T.includes(F.C12CAP)&&!J.includes('A real'):!J.includes('Not to scale. A real')&&(k!=='atomScale:known'||J.includes(F.RUTH_CAP)),m.caption);
+    /* the ion meter's words before slide 12's rule card (na, na+, proton): no "anion" or "cation"; na+'s kind chip "ion" */
+    if(r.sim==='ionMeter'){const early=F.IM_EARLY.includes(m.stage),w=T.filter(t=>/\b(anion|cation)\b/.test(t));
+      ok(`${key}: ${early?'no "anion" or "cation" on the canvas (before the rule card)'+(m.stage==='na+'?', the kind chip "ion"':''):'the dial\'s end words "anion" and "cation"'}`,early?!w.length&&(m.stage!=='na+'||m.shown.chips.includes('ion')):T.includes('anion')&&T.includes('cation'),w)}
     /* fills: no --neu before chadwick's knock (slide 6's answer), one on knock; no --ok or --bad anywhere; word chips --ink on --card2 */
     const fills=v.ev.filter(e=>e[0]==='fill').map(e=>e[1]),cols=v.ev.map(e=>e[1]);
     if(F.EARLY_NEU.includes(k))ok(`${key}: no --neu disc (${C.neu}) before slide 6's answer frame (${fills.length} fills)`,!fills.includes(C.neu),fills.filter(x=>x===C.neu).length);
     if(k==='chadwick:knock')ok(`${key}: the neutral particle is a --neu disc (${C.neu})`,fills.includes(C.neu));
     ok(`${key}: no green or red (--ok ${C.ok}, --bad ${C.bad}) in any fill, line or text`,!cols.includes(C.ok)&&!cols.includes(C.bad));
-    const wc=v.ev.map((e,j)=>[e,j]).filter(([e])=>e[0]==='text'&&['stable','radioactive','iodine','carbon','nitrogen','fluorine','aluminum','iron','sodium','chlorine','magnesium','oxygen','the element','the isotope','the charge'].includes(e[2]));
+    const wc=v.ev.map((e,j)=>[e,j]).filter(([e])=>e[0]==='text'&&['stable','radioactive','iodine','carbon','nitrogen','fluorine','aluminum','iron','sodium','chlorine','magnesium','oxygen','ion','neutral atom','the element','the isotope','the charge'].includes(e[2]));
     wc.forEach(([e,j])=>{const f=v.ev.slice(0,j).reverse().find(x=>x[0]==='fill');ok(`${key}: the word chip "${e[2]}" --ink (${e[1]}) on --card2 (${f&&f[1]}), never green or red`,e[1]===C.ink&&f&&f[1]===C.card2,{text:e[1],fill:f&&f[1]})});
     floors.push({stage:key,minFont:v.minFont,minShape:m.minShape,discMin:v.discs.length?r1(2*Math.min(...v.discs.map(d=>d.r))):null,discLabel:isFinite(lg)?r1(lg):null,units:v.units,panel:v.panel.min,room:m.room||null,R:m.R||null})}
   /* the per-stage facts of section 4 (facts.js STAGES; chem.js asserts the same on the deck) */
@@ -107,6 +110,7 @@ const ATOMS=['atomScale:c12','atomScale:scale','atomScale:mass','atomScale:sum',
       ok(`${k.replace(':',' ')}: each nucleon disc 85% or more visible in the painter's order (least ${r1(Math.min(...vs)*100)}% of ${order.length})`,order.length===p+n&&Math.min(...vs)>=.85,vs.map(x=>r1(x*100)))}
     ok(`${k.replace(':',' ')}: ${A.electrons.length} electrons, each 12 px or more clear of every other (least ${gp.ee} px; the meta ${A.eeGap})${gp.en!=null?' and 16 px or more clear of the nucleus\'s edge (least '+gp.en+' px; the meta '+A.enGap+')':''}`,
       (gp.ee==null||gp.ee>=12)&&(gp.en==null||gp.en>=16)&&(gp.ee==null||Math.abs(gp.ee-A.eeGap)<=.2)&&(gp.en==null||Math.abs(gp.en-A.enGap)<=.2),gp);
+    if(A.electrons.length>=8){const sp=F.eSpread(A,m.p,m.n);ok(`${k.replace(':',' ')}: the ${sp.n} electrons on no ring or shell: their distances from the center (${sp.min} to ${sp.max} px) spread over ${sp.spread}% of the band their centers may use (${sp.band.join(' to ')} px; 40% or more), at most ${sp.win} within ±10 px of one radius (${sp.at} px; 5 or fewer)`,sp.spread>=40&&sp.win<=5,sp)}
     if(m.labelGap!=null)ok(`${k.replace(':',' ')}: the atom's discs 12 px or more clear of every label (the meta's least ${m.labelGap} px)`,m.labelGap>=12,m.labelGap)}
   { const C3=['atomScale:c12','atomScale:sum','buildAtom:c12'].map(k=>[k,rel(metas[k].atom)]),R=F.nucleonsR(6,6,30).list.map(q=>[r1(q.x),r1(q.y),q.pr?1:0]);
     const same=C3.every(([,a])=>a.n.length===12&&a.e.length===6&&a.n.every((q,j)=>Math.hypot(q[0]-C3[0][1].n[j][0],q[1]-C3[0][1].n[j][1])<=.6&&q[2]===C3[0][1].n[j][2])&&a.e.every((e,j)=>Math.hypot(e[0]-C3[0][1].e[j][0],e[1]-C3[0][1].e[j][1])<=.6));
