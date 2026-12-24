@@ -1,9 +1,10 @@
-turn: implementer (in-session agent, extra-high effort)
-step: 01 (animations and deck), brief workshop/briefs/01-deck-7-2.md
-waiting_for: workshop/reports/01-deck-7-2.md, then orchestrator review 01
-resume: read this file, ASSIGNMENT.md, log.md, lessons/7-2.md, plan/7-2.md (revision 2), reviews/00-plan-7-2.md, the newest brief, report and review; if the implementer was stopped, read its progress note at /tmp/claude-0/s/811146708066/scratchpad/impl01/progress.md (lost if the container was reclaimed) and the WIP commits on the branch, then resume it with the same brief
-
+turn: orchestrator (fix round 01a in the main thread)
+step: 01 (animations and deck), review workshop/reviews/01-deck-7-2.md
+waiting_for: the managing session's sheet remarks (it said they follow), then fix round 01a (finding 1: can `cond` glide 1.0 s so the walk shot shows 2.34 kPa; plus the remarks), re-run scratch-check, light suite and sheets, then the gate message
+resume: read this file, ASSIGNMENT.md, log.md, lessons/7-2.md, plan/7-2.md (revision 2), reviews/00-plan-7-2.md, report 01 and review 01. Rules from the managing session (2026-12-24 13:29): only the main thread calls send_message, never an agent; no send_later; if a send_message is refused or hangs, do not retry: write the gate message into this file under a heading "GATE MESSAGE", commit and push. The implementer's scratch sources are in /tmp/claude-0/s/811146708066/scratchpad/impl01 (snapshot: artifacts/01/wip/impl01-src.tgz); sims.html is assembled from impl01/src with impl01/tools/assemble.sh
 ## Handoff to a new orchestrator session
+
+**Current, 2026-12-24, review 01:** report 01 and artifacts committed (25b3c65); deck md5 bb1e54b0, light suite 16 of 17 (xcheck: only the blueprint's old 7.2 numbers, step 02). Review 01: accept after fix round 01a (one finding: the `cond` glide outlasts the walk's 1,100 ms shot, so the contact sheet shows 7.48 kPa mid-glide). The implementer agent was stopped (usage limit, then the managing session after an unanswered permission prompt); the orchestrator runs the rest of step 01 in the main thread.
 
 **Current, 2026-12-24, step 01 started:** plan revision 2 is the fidelity-reviewed plan (reviews/00-plan-7-2.md: 12 own findings and 28 from an independent reviewer, all folded in but one declined nit). The rejected deck was moved unread with `git mv` to `unit7/old-slides/slides-7-2.html` (md5 e35591176a6048757a6ce7e57ff6f59d, unchanged). Brief 01 is with the implementer; the orchestrator pushes WIP checkpoints of its files during the build. `origin/main` moved to 4063183 (deck 2.1 merged: a registry entry and an additive xcheck form); not merged into this branch yet, which is done at merge time as the start message says.
 
