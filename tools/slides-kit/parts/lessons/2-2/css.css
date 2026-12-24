@@ -15,6 +15,8 @@
 .ptrow .stack>.blk:not(.on){display:none}
 .ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
 .ptrow.d0 .caprow{font-size:40px;line-height:1.1;padding-bottom:0;white-space:nowrap}
+/* the zoomed copy of a one-line caption row (.zflow, the re-flow zoom) wraps at the zoom's measure */
+.zflow .ptrow.d0 .caprow{white-space:normal}
 .t-concept.wide .ptrow.ck{height:auto;display:block;padding:10px 0 0}
 .ptrow.ck>.checkrow{padding:10px 24px 8px;border:2px solid var(--line);border-radius:22px;background:var(--card)}
 .ptrow.ck .checkrow .q{font-size:40px;text-align:center;margin:0}
@@ -27,7 +29,8 @@
 .iso{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .iso>.az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.62em;line-height:1;font-weight:700;color:var(--e)}
 .iso>.sy{font-weight:700}
-.ptrow.ck .checkrow .opts .opt .iso{font-size:56px}
+/* slide 10's options drawn large: the symbol 92 px (90 or more), A and Z 0.54 em (49.7 px, 48 or more), still one row */
+.ptrow.ck .checkrow .opts .opt .iso{font-size:92px;line-height:1}.ptrow.ck .checkrow .opts .opt .iso>.az{font-size:.54em}
 /* slide 2 (t-hook): the band's lines at 44 px, the band tighter (css-21) */
 .t-hook .band{padding:6px 30px;min-height:0}
 .t-hook .band .line{font-size:44px;line-height:1.15}
@@ -105,9 +108,9 @@
 .t-words .wcard{grid-template-columns:120px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:120px;height:120px}
 .t-words .wcard .t{font-size:44px}.wcard .es{font-size:36px;font-weight:600}.t-words .wcard .m{font-size:40px}
 .stack>.card:has(>.ican){align-self:start}
-#s05-ican{align-self:stretch;display:flex;flex-direction:column}#s05-ican>.ican{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin:0}
-/* the five targets: the class (not the id) sets their size, so the zoom's re-flowed clone keeps it */
-.ican.i5{gap:6px}.ican.i5 li{font-size:40px;line-height:1.1;padding:4px 18px}
+.stack>.card.ican-c{align-self:stretch;display:flex;flex-direction:column}.ican-c>.ican{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin:0}
+/* the five targets in two cards (two, then three): the class (not the id) sets their size, so the zoom's re-flowed clone keeps it */
+.ican.tg{gap:12px}.ican.tg li{font-size:44px;line-height:1.15;padding:8px 22px}
 /* slide 6: the reading's particle table, each row opening with its particle's disc (proton --cat "+", neutron --neu, electron --an "−",
    the signs in the fixed --on-ion ink), masses --warm, charges in their colors, 44 px */
 .mtw{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:16px}

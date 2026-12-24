@@ -20,7 +20,7 @@ def js(v): return json.dumps(v, ensure_ascii=False)
 # at least their minutes); each slide sums to the plan's minutes (B11) but the checkpoints (3.25: their timers fill 3.0 and every frame
 # needs minutes); budget.json holds the sums (period 1 43.75, period 2 25.75)
 TIMES = {
- 's01':[0.5], 's02':[0.25,0.25,0.5,0.5,1.0,0.5], 's03':[0.25,0.25,0.5,1.0], 's04':[0.5,0.75,0.75], 's05':[0.75,0.75,0.5,0.5],
+ 's01':[0.5], 's02':[0.25,0.25,0.5,0.5,1.0,0.5], 's03':[0.25,0.25,0.5,1.0], 's04':[0.5,0.75,0.75], 's05':[0.25,0.5,0.75,0.5,0.5],
  's06':[0.5,0.5,0.25,0.25,0.5,0.25,1.0,0.5,0.25,0.5,1.0,0.5], 's07':[0.25,0.5,0.25,0.5,1.0,0.5,0.25,1.0],
  's08':[0.25,0.5,0.25,1.0,1.0,1.0,0.5,0.5], 's09':[0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,1.0,0.5,0.25],
  's10':[0.25,0.25,0.5,0.25,1.0,0.25,1.0,0.5,0.25], 's11':[0.5,0.25,0.25,1.0,0.5,0.5,0.25],
@@ -211,14 +211,16 @@ ICAN = [('2.2.1','Compare the relative mass and charge of protons, neutrons and 
         ('2.2.3','Use atomic number to identify an element and mass number to count neutrons.'),
         ('2.2.4','Explain isotopes and read and write isotope notation.'),
         ('2.2.5',"Explain how ions form and find an ion's charge from its protons and electrons.")]
-def ican(p, L):
-    return f'      <div class="card" id="{p}-ican" data-label="targets"><p class="tag">I can</p><ul class="ican i5">\n' + '\n'.join(f'        <li><b>{a}</b><span>{b}</span></li>' for a, b in L) + '</ul></div>'
+def ican(p, L, sfx='', lab='targets'):
+    # the five targets in two cards, each replacing the last (2.2.1 and 2.2.2, then 2.2.3 to 2.2.5: the 35-word budget)
+    return f'      <div class="card ican-c" id="{p}-ican{sfx}" data-label="{lab}"><p class="tag">I can</p><ul class="ican tg">\n' + '\n'.join(f'        <li><b>{a}</b><span>{b}</span></li>' for a, b in L) + '</ul></div>'
 ARROW = '<svg class="larr" viewBox="0 0 64 30" aria-hidden="true"><path d="M4 15h46" class="k-acc" stroke-width="7" stroke-linecap="round"/><path d="M44 4l16 11-16 11Z" class="f-acc"/></svg>'
 LEG = (f'<div class="legend" id="s05-leg" data-label="color code"><span><i class="i-cat">+</i>positive charge</span><span><i class="i-an">−</i>negative charge</span>'
        f'<span><i class="i-g">g</i>mass</span><span><i class="i-n">#</i>count or whole-number ratio</span><span>{ARROW}probe, beam or alpha particle</span>'
        f'<span><i class="i-atom">O</i>atom (CPK color = element)</span><p class="lcap lbl">Atom colors show the element, not the charge.</p></div>')
 S.append(slide('s05','t-words','Targets and words','Targets','Reading §2.2 Vocabulary',f'''    <div class="stack">
-{ican('s05', ICAN)}
+{ican('s05', ICAN[:2], '', 'targets 2.2.1 and 2.2.2')}
+{ican('s05', ICAN[2:], '2', 'targets 2.2.3 to 2.2.5')}
       <div class="words w3" id="s05-wa" data-label="words 1 to 3">
 {wcards('s05', W1)}
       </div>
@@ -231,8 +233,9 @@ S.append(slide('s05','t-words','Targets and words','Targets','Reading §2.2 Voca
  'Three meanings are cut on purpose: the electron drops "with very little mass" and the nucleus drops "It holds almost all of the atom\'s mass." (slide 7\'s check), and subatomic particle drops "Atoms are built from three kinds: protons, neutrons and electrons." (slide 6\'s prediction). '
  'The Unit 2 color code, 2.1\'s six entries word for word: positive charge red-orange with "+", negative charge and electrons blue with "−", mass amber, counts violet (yellow in the dark theme), probes, beams and alpha particles teal, atoms in CPK colors with the symbol on every sphere. '
  'The neutron\'s gray is not in the legend: a "no charge" entry would answer slide 6\'s check. It enters with slide 6\'s particle table. The words neutron, relative mass, atomic number, element, mass number, neutral atom, isotope, isotope notation, radioactive, ion, cation, anion and electrolyte get their Spanish on the card after their evidence (slides 6, 8, 10, 12 and 15).',
- [dict(show='s05-ican',note='Read the five targets. Students copy them. They rate themselves on slide 21.'),
-  dict(hide='s05-ican',show='s05-wa',note='Choral reading: English term, then the Spanish cognate. A subatomic particle is a particle smaller than an atom. A proton is a positively charged particle in the nucleus. An electron is a negatively charged particle found in all atoms, outside the nucleus. Students met all three in Lesson 2.1.'),
+ [dict(show='s05-ican',note='The five targets of the lesson, in two parts. Read targets 2.2.1 and 2.2.2: the three particles and where they are. Students copy them.'),
+  dict(hide='s05-ican',show='s05-ican2',note='Read targets 2.2.3 to 2.2.5: atomic number and mass number, isotopes, ions. Students copy them. They rate themselves on slide 21.'),
+  dict(hide='s05-ican2',show='s05-wa',note='Choral reading: English term, then the Spanish cognate. A subatomic particle is a particle smaller than an atom. A proton is a positively charged particle in the nucleus. An electron is a negatively charged particle found in all atoms, outside the nucleus. Students met all three in Lesson 2.1.'),
   dict(hide='s05-wa',show='s05-wb',note='The nucleus: the tiny, dense, positively charged center of an atom. The electron cloud: the fuzzy region around the nucleus where electrons are likely to be (Lesson 2.1: electrons do not follow paths).'),
   dict(show='s05-leg',note='The color code for all of Unit 2, from Lesson 2.1: positive red-orange with +, negative blue with −, mass amber, counts violet, probes and beams teal, atoms in CPK colors. Read the caption: atom colors show the element, not the charge. A new color joins on slide 6.')]))
 
@@ -279,8 +282,8 @@ S.append(slide('s06','t-concept wide','Finding the neutron','Particles','Reading
   dict(hide='s06-cv',show='s06-tw',note='The reading\'s particle table; each row starts with its particle\'s disc: the proton red-orange with +, the neutron gray with no sign (the new color of the Unit 2 code), the electron blue with −. Relative mass (masa relativa): compared with a proton. Both relative masses of 1 are rounded: a neutron has slightly more mass than a proton. Ask the bank\'s b-r1 aloud: which particle has about 1/1836 of the mass of a proton? The electron: it takes about 1,836 electrons to equal one proton. Not the neutron (about the same mass as a proton), and not the nucleus (not a single particle; it holds the protons and neutrons). The Honors box is in the slide notes.')]))
 
 # ---------- 7 where the particles are (wide; the atom over d0; the card and the check cover it; mass over no band; the rule card)
-CK7 = dict(q="Electrons fill nearly all of an atom's space (volume). Why do they add almost nothing to its mass?",
-           opts=['Electrons have no mass at all.','Electrons are outside the atom, so they do not count.',"Each electron has only about 1/1836 of a proton's mass."], right='C',
+CK7 = dict(q="Electrons fill nearly all of an atom's space. Why do they add almost no mass?",
+           opts=['Electrons have no mass.','Electrons are outside the atom.',"Each has about 1/1836 of a proton's mass."], right='C',
            ans='C. Space is not mass. The cloud is huge but nearly massless.',
            fb=['Electrons do have mass, but each one has very little.','Electrons are part of the atom. The cloud gives an atom its size.',
                'Right. Space is not mass. The cloud is huge but nearly massless.'])
@@ -292,14 +295,14 @@ S.append(slide('s07','t-concept wide','Where the particles are','Particles','Rea
 {cover('s07-cv2', rulecard('s07-rule',["Nearly all of an atom's mass is in its tiny nucleus.",'Nearly all of its space is the electron cloud.'],tag='Key idea'), 'rule')}''',
  'The reading\'s §2.2.2: "Protons and neutrons are in the nucleus, at the center. Electrons are in the electron cloud around the nucleus. Electrons do not move in fixed paths. The cloud shows where they are likely to be." Its figure caption (std): "Electrons are shown as dots where they are likely to be found, not as points on a path." '
  'The nucleus is about 1/10,000 to 1/100,000 as wide as the atom, yet it holds more than 99.9% of the mass (carbon-12 computes to 99.97%: 12.0956 u of 12.0989 u). The stadium is Lesson 2.1\'s scale card, recalled, so the slide does not repeat its mass line before the check. '
- 'The prediction is a recall of Lesson 2.1 (the orchestrator\'s P2 decision): the c12 stage carries only "Not to scale." so the screen does not answer it. '
+ 'The prediction is a recall of Lesson 2.1: the c12 stage carries only "Not to scale." so the screen does not answer it. '
  'The bank\'s b-r3 and b-s-mass are said aloud, not asked (b-s-mass is Lesson 2.1\'s Predict now Q1: "No repeat."). b-r4 asks why electrons add little mass, not where the mass is (Lesson 2.1\'s Thomson check asked where his model\'s mass was).',
  [dict(show=['s07-p0','s07-sim','s07-row'],stage='s07-sim:c12',focus='s07-sim',note='Carbon-12: protons and neutrons in the nucleus, electrons in the cloud. The nucleus is drawn far too large (its label), so we can see its 6 protons and 6 neutrons. The electrons are dots where they are likely to be, not points on a path. Ask the bank\'s b-r3 aloud: where are an atom\'s protons and neutrons? Packed together in the nucleus. Not moving in fixed orbits (they are the nucleus, and no particle follows a fixed orbit), and not spread through the whole atom (that was Thomson\'s model).'),
   dict(hide='s07-p0',show='s07-p1',note='Recall Lesson 2.1: at true size, what would we see of the nucleus? Students answer from memory (the stadium and the marble). Collect two answers.'),
   dict(hide='s07-p1',show='s07-p2',stage='s07-sim:scale',note='The nucleus shrinks to its true size at this scale, too small to draw: the dashed circle only marks where it is. The nucleus is about 1/10,000 to 1/100,000 as wide as the atom. The electrons stay.'),
   dict(hide=['s07-sim','s07-row'],show=['s07-cv','s07-c1'],note='Remember Lesson 2.1: if an atom were a stadium, its nucleus would be a marble at the center. But an atom has no walls: its edge is a fuzzy cloud with no sharp boundary (the reading\'s limit of the analogy).'),
   dict(hide='s07-cv',show=['s07-check','s07-cq'],note='Hands up for A, B or C. The check stands alone. Listen for "electrons have no mass" and "the big cloud holds the mass".'),
-  dict(show='s07-ans',hide='s07-q',stage='s07-sim:mass',cls={'s07-c':'right','s07-check':'done'},note='The question steps back for the answer line (the 35-word budget). ' + ans_note('C','space is not mass: the cloud is huge but nearly massless; each electron has only about 1/1836 of a proton\'s mass.',[('A','no mass at all','electrons do have mass, 9.109 × 10⁻³¹ kg each, but it is very small.'),('B','outside the atom','electrons are part of the atom; the electron cloud gives an atom its size.')])),
+  dict(show='s07-ans',hide='s07-q',stage='s07-sim:mass',cls={'s07-c':'right','s07-check':'done'},note='The question steps back for the answer line (the 35-word budget). ' + ans_note('C','space is not mass: the cloud is huge but nearly massless; each electron has only about 1/1836 of a proton\'s mass.',[('A','no mass','electrons do have mass, 9.109 × 10⁻³¹ kg each, but it is very small.'),('B','outside the atom','electrons are part of the atom; the electron cloud gives an atom its size.')])),
   dict(hide='s07-cq',show='s07-sim',focus='s07-sim',label='mass and space',note='Two bars beside the atom. Share of the mass: the nucleus, more than 99.9%. Share of the space: the electron cloud, almost all. Say the bank\'s b-s-mass aloud (not asked): more than 99.9% of the mass is in the nucleus, not in the cloud, because volume is not mass.'),
   dict(hide='s07-sim',show=['s07-cv2','s07-rule'],note='Students copy the key idea: nearly all of an atom\'s mass is in its tiny nucleus. Nearly all of its space is the electron cloud.')]))
 
@@ -313,7 +316,7 @@ CK8 = dict(q='You add one neutron to a carbon-12 atom. What do you have now?',
 S.append(slide('s08','t-concept wide','Atomic number and mass number','Z and A','Reading §2.2.3',f'''    {sim('s08-sim','buildAtom','The carbon-12 atom with its readouts: element carbon, protons 6, neutrons 6, electrons 6. Then one proton slides into the nucleus and one electron into the cloud: element nitrogen, protons 7, neutrons 6, electrons 7. Then, from carbon-12, one neutron slides in: element carbon, protons 6, neutrons 7, electrons 6, mass number A 13, carbon-13. The caption Not to scale.')}
 {band('s08-row',caps('s08',[('This carbon atom has 6 protons, 6 neutrons and 6 electrons.','carbon'),('Add one proton and one electron. Is it still carbon?','predict'),
   ('Now it has 7 protons. It is nitrogen, a different element.','one more proton'),('A neutral atom '+es('átomo neutro')+' has as many electrons as protons.','neutral atom')]),'d0')}
-{cover('s08-cv', rulecard('s08-r1',['The number of protons is the atomic number, Z '+es('número atómico')+'.','It names the element '+es('elemento')+': 6 is always carbon, 7 always nitrogen.'],tag='Atomic number'), 'rule')}
+{cover('s08-cv', rulecard('s08-r1',['How many protons? That count is the atomic number, Z '+es('número atómico')+'.','It names the element '+es('elemento')+': 6 is carbon, 7 is nitrogen.'],tag='Atomic number'), 'rule')}
 {cover('s08-cv2', rulecard('s08-r2',['The mass number, A '+es('número másico')+', counts protons plus neutrons.','Electrons are not counted, because they are so light.'],tag='Mass number',formula='neutrons = A − Z'), 'rule')}
 {cover('s08-cq', check('s08',CK8['q'],CK8['opts'],True,CK8['ans'],CK8['right'],CK8['fb']), 'check', 'pcover pchk')}''',
  'The reading\'s §2.2.3: "The atomic number, Z, is the number of protons. It tells you the element. Six protons always means carbon. Seven protons always means nitrogen. The periodic table is in order of atomic number." "The mass number, A, is protons plus neutrons. Electrons are not counted because they are so light. If you know A and Z, you can find the neutrons." Box: "mass number A = protons + neutrons · neutrons = A − Z". '
@@ -322,7 +325,7 @@ S.append(slide('s08','t-concept wide','Atomic number and mass number','Z and A',
  [dict(show=['s08-p0','s08-sim','s08-row'],stage='s08-sim:c12',focus='s08-sim',note='The same carbon-12 atom as slide 7, with its readouts: this carbon atom has 6 protons, 6 neutrons and 6 electrons.'),
   dict(hide='s08-p0',show='s08-p1',note='Prediction: add one proton and one electron. Is it still carbon? Hands up for yes, no, not sure. Listen for "it is still carbon, just heavier".'),
   dict(hide='s08-p1',show='s08-p2',stage='s08-sim:addp',note='One proton slides into the nucleus and one electron into the cloud. Now it has 7 protons: it is nitrogen, a different element. The prediction\'s answer: no. The reading\'s builder: changing the number of protons changed the element.'),
-  dict(hide=['s08-sim','s08-row'],show=['s08-cv','s08-r1'],note='Students copy the rule: the number of protons is the atomic number, Z (número atómico). It names the element (elemento): 6 is always carbon, 7 always nitrogen. "Z" is read "the atomic number". The periodic table is in order of atomic number.'),
+  dict(hide=['s08-sim','s08-row'],show=['s08-cv','s08-r1'],note='Students copy the rule: how many protons? That count is the atomic number, Z (número atómico). It names the element (elemento): 6 is carbon, 7 is nitrogen, always. "Z" is read "the atomic number". The periodic table is in order of atomic number.'),
   dict(hide='s08-cv',show=['s08-cv2','s08-r2'],note='Students copy the rule: the mass number, A (número másico), counts protons plus neutrons. Electrons are not counted, because they are so light. The formula line: neutrons = A − Z, read "mass number minus atomic number". The mass number is a count, not the average mass printed on the periodic table (Lesson 2.3).'),
   dict(hide='s08-cv2',show=['s08-check','s08-cq'],stage='s08-sim:c12',note='Hands up for A, B or C. The check stands alone; the builder goes back to carbon-12 behind it. Listen for "nitrogen, it is heavier" (ag1: heavier means a new element).'),
   dict(show='s08-ans',hide='s08-q',stage='s08-sim:addn',cls={'s08-a':'right','s08-check':'done'},note='The question steps back for the answer line (the 35-word budget); behind it the builder adds one neutron. ' + ans_note('A','6 protons still means carbon; the neutron only raises the mass number, now 13: carbon-13.',[('B','nitrogen, heavier','mass does not set the element; protons do. Nitrogen has 7 protons.'),('C','a carbon ion','neutrons have no charge, so adding one cannot make an ion. Ions form by gaining or losing electrons (slide 12).')])),
@@ -374,8 +377,8 @@ S.append(slide('s10','t-concept wide','Isotopes','Isotopes','Reading §2.2.4',f'
 {cover('s10-cv', card('s10-c1','Dalton',['Dalton thought all atoms of one element had the same mass.'],'Dalton'), 'card')}
 {cover('s10-cv2', card('s10-c2','Neon, 1913',['In 1913, Thomson found neon atoms with two different masses.'],'neon'), 'card')}
 {cover('s10-cv3', bigcard('s10-pr','Carbon-12 and carbon-14 are both carbon. What could be different about them?','predict'), 'predict')}
-{cover('s10-cv4', rulecard('s10-rule',['Isotopes '+es('isótopos')+' are atoms of one element with different numbers of neutrons.','So isotopes have different mass numbers.'],tag='Key idea'), 'rule')}
-{cover('s10-cv5', card('s10-c3','Stable or radioactive',['Some isotopes are stable. Some, like carbon-14, are radioactive '+es('radiactivo')+'.','A radioactive nucleus is unstable and gives off radiation.'],'radioactive','reg'), 'card')}''',
+{cover('s10-cv4', rulecard('s10-rule',['Isotopes '+es('isótopos')+' are atoms of one element with different numbers of neutrons.','Each has its own mass number.'],tag='Key idea'), 'rule')}
+{cover('s10-cv5', card('s10-c3','Stable or radioactive',['Some isotopes are stable. Some, like carbon-14, are radioactive '+es('radiactivo')+'.','Their nuclei are not stable and give off radiation.'],'radioactive','reg'), 'card')}''',
  'The reading\'s §2.2.4: "Dalton thought all atoms of one element had the same mass. In 1913, Thomson found two kinds of neon atoms with different masses. These are isotopes: same element, same protons, different numbers of neutrons." (std: "now called neon-20 and neon-22. The same year Frederick Soddy named such atoms isotopes.") '
  '"Isotope notation puts the mass number at the top left of the symbol and the atomic number at the bottom left. You can also write the name and the mass number: carbon-14." The reading\'s table: carbon-12 ¹²₆C 6 and 6; carbon-13 ¹³₆C 6 and 7; carbon-14 ¹⁴₆C 6 and 8. '
  'Isotopes react almost the same way in chemistry: held for slide 11, because it answers b-r9. Carbon-14 dating is a later unit. '
@@ -385,15 +388,15 @@ S.append(slide('s10','t-concept wide','Isotopes','Isotopes','Reading §2.2.4',f'
   dict(hide='s10-cv',show=['s10-cv2','s10-c2'],note='In 1913, Thomson found neon atoms with two different masses, now called neon-20 and neon-22. The same year Frederick Soddy named such atoms.'),
   dict(hide='s10-cv2',show=['s10-cv3','s10-pr'],note='Prediction (the bank\'s b-r7, said as a prediction): carbon-12 and carbon-14 are both carbon. What could be different about them? Students write one line. Listen for "the protons" (then it would not be carbon) and "the electrons" (that makes an ion, a separate idea).'),
   dict(hide='s10-cv3',show=['s10-p0','s10-sim','s10-row'],focus='s10-sim',note='Both have 6 protons: both are carbon. Carbon-14 has two more neutrons: 8 against 6. The prediction\'s answer: the number of neutrons. The caption: not to scale.'),
-  dict(hide=['s10-sim','s10-row'],show=['s10-cv4','s10-rule'],stage='s10-sim:notation',note='Students copy the key idea: isotopes (isótopos) are atoms of one element with different numbers of neutrons. So isotopes have different mass numbers. Soddy named them in 1913.'),
+  dict(hide=['s10-sim','s10-row'],show=['s10-cv4','s10-rule'],stage='s10-sim:notation',note='Students copy the key idea: isotopes (isótopos) are atoms of one element with different numbers of neutrons. Each has its own mass number. Soddy named them in 1913.'),
   dict(hide=['s10-cv4','s10-p0'],show=['s10-p1','s10-sim','s10-row'],focus='s10-sim',note='Isotope notation (notación isotópica): the mass number A at the top left, the atomic number Z at the bottom left. ¹⁴₆C is read "carbon-14": mass number 14, atomic number 6. We can also write the name: carbon-14, or C-14. Under each symbol: its protons and neutrons.'),
   dict(hide='s10-row',show=['s10-check','s10-ck'],note='Hands up for A, B or C. The check stands in its band under the notation; the three options are drawn symbols. Listen for "20 on the bottom" (the neutrons taken for Z).'),
   dict(show='s10-ans',cls={'s10-c':'right','s10-check':'done'},note=ans_note('C','the mass number, 37, goes on top; the atomic number, 17, the protons, goes below.',[('A','17 over 37','the numbers are swapped; the larger number, the mass number, goes on top.'),('B','37 over 20','20 is the number of neutrons; the bottom number is the atomic number, the protons: 17.')])),
-  dict(hide=['s10-sim','s10-ck'],show=['s10-cv5','s10-c3'],note='Some isotopes are stable. Some, like carbon-14, are radioactive (radiactivo): a radioactive nucleus is unstable and gives off radiation on its own. Why, and what radiation, is the nuclear chemistry unit. The Honors box on hydrogen\'s three isotopes is in the slide notes.')]))
+  dict(hide=['s10-sim','s10-ck'],show=['s10-cv5','s10-c3'],note='Some isotopes are stable. Some, like carbon-14, are radioactive (radiactivo): their nuclei are not stable and give off radiation on their own. Why, and what radiation, is the nuclear chemistry unit. The Honors box on hydrogen\'s three isotopes is in the slide notes.')]))
 
 # ---------- 11 isotopes at work (wide; the iodine pair over d1; the cards and the check cover it)
-CK11 = dict(q='A patient swallows iodine-131 for an overactive thyroid. Why does the thyroid take it up like ordinary iodine-127?',
-            opts=['Both are iodine, with 53 protons and the same electrons.','Iodine-131 has more protons, so the thyroid pulls it in more.','Iodine-131 is a different element that looks like iodine.'], right='A',
+CK11 = dict(q='A patient swallows iodine-131. Why does the thyroid take it up like iodine-127?',
+            opts=['Both are iodine, with the same protons and electrons.','Iodine-131 has more protons.','Iodine-131 is a different element.'], right='A',
             ans='A. Isotopes have the same electrons, so they react almost the same way.',
             fb=['Right. Isotopes have the same electrons, so they react almost the same way.','Every iodine atom has 53 protons. The 131 counts protons plus neutrons.',
                 'Changing neutrons never changes the element. It is still iodine.'])
@@ -432,7 +435,7 @@ S.append(slide('s12','t-concept wide','Ions: gaining and losing electrons','Ions
  'The reading\'s §2.2.5: "In a neutral atom, the numbers of protons and electrons are equal, so the charges cancel. Atoms can lose or gain electrons. Then the atom has a charge and is called an ion." Box "charge = protons − electrons". "Sodium loses 1 electron and becomes Na⁺ (11 − 10 = +1)." "Chlorine gains 1 and becomes Cl⁻ (17 − 18 = −1)." '
  '"Ions never form by changing protons. Protons stay in the nucleus during chemical changes. Changing the protons would make a different element." (std: "an atom with 12 protons is magnesium"). The meter\'s simnote: in real atoms the protons are held in the nucleus and cannot be added or removed by chemical change, so the proton stage never happens in chemistry. '
  'On the proton stage the needle still reads +1, because 12 protons and 11 electrons do not cancel, but the particle is magnesium, not a sodium ion (plan call 15). Why sodium loses exactly one electron is Lesson 2.5. '
- 'Before the rule card the meter shows no "anion" or "cation" and the sodium ion\'s chip reads "ion" (the orchestrator\'s P2 decision). The check is the bank\'s b-r11; it stands beside the meter at cl-q, where the unmatched line reads "Compare the two rows." (the check\'s subject, not its answer).',
+ 'Before the rule card the meter shows no "anion" or "cation" and the sodium ion\'s chip reads "ion": the rule card names them. The check is the bank\'s b-r11; it stands beside the meter at cl-q, where the unmatched line reads "Compare the two rows." (the check\'s subject, not its answer).',
  [dict(show=['s12-p0','s12-sim','s12-row'],stage='s12-sim:na',focus='s12-sim',note='The ion charge meter. A neutral sodium atom: 11 protons in the nucleus, 11 electrons in the cloud. Every proton is matched: no charge, the needle at 0.'),
   dict(hide='s12-p0',show='s12-p1',note='Prediction: sodium loses one electron. What will its charge be? Students write a number with its sign. Listen for "−1" (losing a negative particle leaves the positive ones unmatched).'),
   dict(hide='s12-p1',show='s12-p2',stage='s12-sim:na+',note='One electron leaves the cloud. 11 protons, 10 electrons: a charge of +1, the unmatched proton ringed. It is now an ion (ion): Na⁺, read "sodium ion, charge plus one". The prediction\'s answer: +1. Ask the bank\'s b-r10 aloud: a sodium atom becomes Na⁺; what happened? It lost one electron. Not "it gained one proton" (that would make magnesium), and not "it gained one electron" (that would make the charge negative).'),
@@ -620,7 +623,7 @@ S.append(slide('s20','t-routine t-exit','Predictions and exit ticket','Exit tick
   dict(show='s20-sample',cls={'s20-r4':'done','s20-r5':'now'},note='Compare the claim and the evidence with the sample; the question stays on screen.'),
   dict(hide=['s20-fr','s20-check'],show='s20-sample2',note='Compare the reasoning with the sample; the whole sample is on screen. Collect the tickets.')]))
 
-# ---------- 21 rate your learning (five targets in two frames: three, then two)
+# ---------- 21 rate your learning (five targets in two frames: two, then three; the 35-word budget)
 REV = ['slide 6','slide 7','slides 8 and 9','slides 10 and 11','slides 12 and 15']
 rt = '\n'.join(f'        <li id="s21-t{k+1}"><span><b class="mono lbl">{a}</b> {b}</span><span class="rev small">Review: {c}</span></li>' for k,((a,b),c) in enumerate(zip(ICAN, REV)))
 S.append(slide('s21','t-routine','Rate your learning','Reflect','Reading §2.2 Review',f'''    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
@@ -629,8 +632,8 @@ S.append(slide('s21','t-routine','Rate your learning','Reflect','Reading §2.2 R
 {rt}
     </ol>''',
  'Fingers 1 to 3 for each target: the deck\'s target lines of slide 5. Students below 3 revisit the review slides named on the right, then the missions.',
- [dict(show=['s21-t1','s21-t2','s21-t3'],label='targets 2.2.1 to 2.2.3',note='Explain the scale: 1 not yet, 2 almost, 3 I can teach it. Fingers for targets 2.2.1 to 2.2.3, one at a time. Note who shows 1 and point to the review slides.'),
-  dict(hide=['s21-t1','s21-t2','s21-t3'],show=['s21-t4','s21-t5'],label='targets 2.2.4 and 2.2.5',note='Fingers for targets 2.2.4 and 2.2.5, one at a time. Note who shows 1 and point to the review slides.')]))
+ [dict(show=['s21-t1','s21-t2'],label='targets 2.2.1 and 2.2.2',note='Explain the scale: 1 not yet, 2 almost, 3 I can teach it. Fingers for targets 2.2.1 and 2.2.2, one at a time. Note who shows 1 and point to the review slides.'),
+  dict(hide=['s21-t1','s21-t2'],show=['s21-t3','s21-t4','s21-t5'],label='targets 2.2.3 to 2.2.5',note='Fingers for targets 2.2.3 to 2.2.5, one at a time. Note who shows 1 and point to the review slides.')]))
 
 # ---------- 22 next
 S.append(slide('s22','t-summary tnext','Next','Next','Reading §2.2 Next',f'''    <div class="mrow m3">
@@ -638,7 +641,7 @@ S.append(slide('s22','t-summary tnext','Next','Next','Reading §2.2 Next',f'''  
       <div class="mission card">{use('ic-mbuild','Icon: an atom with its nucleus and electrons','')}<b>Atom builder</b><span>6 atoms or ions</span></div>
       <div class="mission card">{use('ic-mwork','Icon: a capsule with a medical cross','')}<b>Atoms at work</b><span>6 cases</span></div>
     </div>
-    <div class="card"><p class="big">Next lesson: Average atomic mass.</p></div>''',
+    <div class="card"><p class="big">Next lesson: Average atomic mass</p></div>''',
  'Missions for Lesson 2.2 (the missions page, missions-2-2.html): Evidence file ("Historical and lab evidence", six cases), Atom builder ("Construct each atom or ion", six targets), Atoms at work (six cases). '
  'Next lesson: 2.3, Average atomic mass (the blueprint\'s lesson map). The bridge, the bank\'s b-s-am said aloud: every chlorine atom has 17 protons; chlorine-35 and chlorine-37 both exist. Is "the mass number of chlorine" a single number? No: each isotope has its own mass number, and the periodic table\'s 35.45 is an average (Lesson 2.3). Not "yes, 35.45" (that is the average atomic mass, not a mass number, which is always a whole number), and not "yes, 17" (that is the atomic number).',
  [dict(note='Point to the three missions. Then the bridge (the bank\'s b-s-am, said aloud): chlorine-35 and chlorine-37 both exist, so "the mass number of chlorine" is not one number; the periodic table\'s 35.45 is an average. Next lesson: average atomic mass.')]))

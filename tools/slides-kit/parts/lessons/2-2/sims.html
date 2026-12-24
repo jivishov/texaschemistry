@@ -459,7 +459,7 @@ function callouts(A,cx,x0,yMin,yMax){const key=JSON.stringify([A.x,A.y,x0,yMin,y
     opts[2].forEach(c=>{if(c.top<b.top+SEP||segX(a.s,c.s)||segX(b.s,c.s))return;const v=ab+sc(c);if(!best||v<best.v)best={v,set:[a,b,c]}})}));
   let out;if(best){out=best.set;out.cross=false}else{out=['p','n','e'].map((k,i)=>{const y=yMin+i*SEP;return Object.assign(cand(k).map(c=>mk(c,y+18,k)).sort((u,v)=>v.gap-u.gap)[0],{top:y,bad:true})});out.cross=true}
   CO_MEMO={key,v:out};return out}
-/* the c12 stage's caption (orchestrator decision, P2): "Not to scale." only, so it does not answer slide 7's recall (sum and buildAtom
+/* the c12 stage's caption: "Not to scale." only, so it does not answer slide 7's recall (sum and buildAtom
    keep NOSCALE) */
 const C12CAP='Not to scale.';
 D.sim('atomScale',(host)=>mkSim(host,{stages:AS_ST,dur:DUR(AS_ST,{scale:900},700),
@@ -712,7 +712,7 @@ const IM_EARLY=['na','na+','proton'],TR=24,RING=29,angOf=v=>Math.PI-(v+3)/6*Math
 /* a stage's view, all computed from its counts: the charge p − e, its kind, the element, the symbol with its charge, the texts shown */
 function ionView(s){const [p,e]=IONS[s],q=p-e,ask=/-q$/.test(s),el=EL[p][1];
   const line=ask?'Compare the two rows.':s==='proton'?pl(p,'proton')+': a different element, not a '+EL[IONS.na[0]][1]+' ion':q===0?'every proton is matched: no charge':Math.abs(q)+' unmatched '+(q>0?'proton':'electron')+(Math.abs(q)>1?'s':'')+': charge '+sgn(q);
-  /* before slide 12's rule card names them (na, na+, proton) the dial has no end words and na+'s kind chip reads "ion" (orchestrator, P2) */
+  /* before slide 12's rule card names them (na, na+, proton) the dial has no end words and na+'s kind chip reads "ion" */
   const early=IM_EARLY.includes(s),kd=ask||s==='proton'?null:early&&q!==0?'ion':kindOf(q);
   const chips=[];if(s!=='cl-q')chips.push({t:el,word:1});if(!ask&&s!=='proton')chips.push({t:ionSym(p,q),sym:1},{t:kd,word:1});
   return {p,e,q,ask,el,ends:!early,kind:kd,sym:ask||s==='proton'?null:ionSym(p,q),line,chips,charge:ask?'charge ?':'charge '+sgn(q),needle:ask?null:clamp(q,-QMAX,QMAX),rings:!ask,

@@ -9,7 +9,7 @@
 //    check or prediction stands on, Rutherford's convention on known, the same carbon-12 drawing on slides 7, 8 and 13.
 // 3. The particle table against the reading; carbon-12's nucleus share.
 // 4. Plan section 10 item 2's forbidden list with its exemptions: no ellipsis; no average atomic mass on screen (exempt: slide 22's
-//    "Next lesson: Average atomic mass.", the lesson map's title); no configuration; no "neutral" or "no charge" and no --neu disc before
+//    label "Next lesson: Average atomic mass", the lesson map's title); no configuration; no "neutral" or "no charge" and no --neu disc before
 //    slide 6's answer frame; no "neutron" before slide 6's rule card (exempt: slide 4's Q1, slide 5's targets); no "isotope" before slide
 //    10's rule card (exempt: slide 5's target 2.2.4); no "ion", "cation" or "anion" before slide 12 (exempt: slide 5's target 2.2.5 and
 //    slide 8's check, the plan's b-s-z, whose option C is "A carbon ion"). On screen means the slide's body, every canvas and the cue;
@@ -26,6 +26,9 @@
 //    the registry entry.
 // 10. Timers (B8) and minutes (B11, budget.json). 11. The notes (B11). 12. Motion: every stage change on a shown host follows a frame
 //    that shows it; every animation that enters a frame opens at rest (motion on: 150 ms, 1100 ms, 3 s). 13. One caption row per band.
+// 14. The minus sign (the orchestrator's P3 decision 8): every formula line, charge and difference uses "−" (U+2212), never a hyphen,
+//    in the DOM text, the feedback lines and every canvas text of every frame; a hyphen only joins a name ("carbon-12", "Warm-up").
+// 15. Slide 10's drawn options (P3 decision 9): the symbol 90 px or more, A and Z 48 px or more, one row.
 // Run by suite.py (DECK and OUT from the environment; the theme from the first argument, as the shared audits take it).
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path');
 const F=require('./facts');const {eq,BADGE,NOSCALE,C12CAP,RUTH_CAP,r1}=F;
@@ -172,8 +175,8 @@ const ATOMS=['atomScale:c12','atomScale:scale','atomScale:mass','atomScale:sum',
   const canvasT=[].concat(...FR.map(x=>cvs(x).map(t=>({at:x.sid+' f'+x.f,t}))));
   const titleRe=new RegExp('slide \\d+: ('+T.titles.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');const cueOf=x=>x.cue.replace(titleRe,'');
   ok(`no ellipsis in any slide's text and feedback (${DT.length} slides) or on any canvas (${canvasT.length} texts of shown hosts)`,!DT.some(t=>/…|\.\.\./.test(t))&&!canvasT.some(x=>/…/.test(x.t)),DT.map((t,i)=>/…|\.\.\./.test(t)?i+1:0).filter(Boolean));
-  const AAM=DT.map((t,i)=>{const u=i===21?t.replace('Next lesson: Average atomic mass.',''):t;return /average atomic mass/i.test(u)?i+1:0}).filter(Boolean);
-  ok('no average atomic mass on screen (exempt: slide 22\'s "Next lesson: Average atomic mass.", the lesson map\'s title) and no configuration',!AAM.length&&!DT.some(t=>/configuration|1s²/i.test(t))&&!canvasT.some(x=>F.ANY_STAGE.test(x.t)),AAM);
+  const AAM=DT.map((t,i)=>{const u=i===21?t.replace(/Next lesson: Average atomic mass(?![\w.])/,''):t;return /average atomic mass/i.test(u)?i+1:0}).filter(Boolean);
+  ok('no average atomic mass on screen (exempt: slide 22\'s label "Next lesson: Average atomic mass", the lesson map\'s title, without a period) and no configuration',!AAM.length&&!DT.some(t=>/configuration|1s²/i.test(t))&&!canvasT.some(x=>F.ANY_STAGE.test(x.t)),AAM);
   const at=(sid,id)=>fIdx(sid,x=>x.on.includes(id)),before=(sid,f)=>FR.filter(x=>x.s<sidx(sid)||(x.sid===sid&&x.f<f));
   const a6=fIdx('s06',x=>x.ans),r6=at('s06','s06-rule'),r10=at('s10','s10-rule');
   const scan=(list,re,skip)=>list.filter(x=>re.test(textOf(x,skip))||cvs(x).some(t=>re.test(t))||re.test(cueOf(x))).map(x=>x.sid+' f'+x.f);
@@ -185,6 +188,21 @@ const ATOMS=['atomScale:c12','atomScale:scale','atomScale:mass','atomScale:sum',
   ok(`no "isotope" before slide 10's rule card (frame ${r10}; exempt: slide 5's target 2.2.4)`,r10>0&&!I1.length,I1);
   const I2=scan(before('s12',0),/\b(ions?|cations?|anions?)\b/i,p=>p.cap||(p.c==='s08-check'&&/^A carbon ion$/.test(nb(p.t))));
   ok('no "ion", "cation" or "anion" before slide 12 (exempt: slide 5\'s target 2.2.5; slide 8\'s check option C "A carbon ion" and its feedback, the plan\'s b-s-z)',!I2.length,I2);
+
+  /* 14. the minus sign (P3 decision 8): a hyphen-minus never stands for minus in any slide text, feedback line or canvas text. A
+     formula, difference or charge: a hyphen between spaces ("8 - 2"), between two numbers ("8-2"), or before a number after a space,
+     "(", "=" or ":" ("charge -1"); a name keeps its hyphen ("carbon-12": a letter before it) */
+  const HYM=/\s-\s|\d\s*-\s*\d|(^|[\s(=:+×÷])-\s?\d|\b[AZ]\s*-\s*[AZ]\b/;
+  const hyDom=DT.map((t,i)=>HYM.test(t)?'slide '+(i+1)+': '+(t.match(new RegExp('.{0,24}(?:'+HYM.source+').{0,24}'))||[''])[0]:null).filter(Boolean);
+  const hyCv=[...new Set(canvasT.filter(x=>HYM.test(x.t)).map(x=>x.at+': '+x.t))];
+  const MIN=DT.map(t=>(t.match(/[0-9A-Za-z)][\s\u00a0]?−[\s\u00a0]?[0-9A-Za-z(]/g)||[]).length).reduce((a,b)=>a+b,0),MCV=new Set(canvasT.filter(x=>/−/.test(x.t)).map(x=>x.t)).size;
+  ok(`the minus sign: no hyphen-minus as a minus in any slide's text and feedback (22 slides) or in any canvas text of a shown host (${canvasT.length} texts); every formula line, difference and charge uses "−" (U+2212: ${MIN} formula uses in the DOM, ${MCV} distinct canvas texts with "−")`,
+    !hyDom.length&&!hyCv.length&&MIN>0,{hyDom,hyCv});
+  /* 15. slide 10's drawn options (P3 decision 9): the element symbol 90 px or more, A and Z 48 px or more, the three in one row */
+  { const Z10=await page.evaluate(()=>{const i=Deck.slides.findIndex(S=>S.id==='s10'),f=Deck.slides[i].frames.findIndex((fr,k)=>{Deck.go(i,k);const c=document.getElementById('s10-check');return c&&c.getClientRects().length&&getComputedStyle(c).visibility==='visible'});Deck.go(i,f);
+      const px=e=>parseFloat(getComputedStyle(e).fontSize);return [...document.querySelectorAll('#s10-opts .opt')].map(o=>({sy:px(o.querySelector('.sy')),az:[...o.querySelectorAll('.az>span')].map(px),top:Math.round(o.getBoundingClientRect().top)}))});
+    ok(`slide 10's drawn options at their check frame: the symbol ${[...new Set(Z10.map(o=>o.sy))].join(', ')} px (90 or more), A and Z ${[...new Set([].concat(...Z10.map(o=>o.az)).map(v=>+v.toFixed(2)))].join(', ')} px (48 or more), ${new Set(Z10.map(o=>o.top)).size} row`,
+      Z10.length===3&&Z10.every(o=>o.sy>=90&&o.az.length===2&&o.az.every(v=>v>=48))&&new Set(Z10.map(o=>o.top)).size===1,Z10) }
 
   /* 5. predictions: each before its outcome; no outcome on its frames (the text outside the prediction itself, the canvas, the cue) */
   const PR=[['s02','s02-l1',{host:'s02-sim',stage:'same'},/53 protons|same 53/i],['s06','s06-p1',{block:'s06-p6'},/neutron|about a proton's mass|same mass as a proton/i],
