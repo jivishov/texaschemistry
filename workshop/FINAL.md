@@ -6,7 +6,7 @@
 - The managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf; its replies were the teacher's word here.
 - Deck 7.1 (`docs/handoff-7-1.md`) was the reference; `pbox` is copied byte for byte into `parts/lessons/7-5/sims.html`. The 7.2, 7.3, 7.4 and 2.2 workshops merged first.
 
-**Status:** MERGE_STATUS
+**Status:** merged into `main` on 2026-12-24, merge commit **`aa4d14c`** (`--no-ff`), on the managing session's word at the deck gate (19:48 UTC: "Step 02 is released ... Then merge without a further gate"). No pull request.
 
 ## What is on the branch
 - **The deck, `unit7/slides-7-5.html`.** It replaces the pre-rebuild deck.
@@ -33,8 +33,8 @@
 - `suite.py 7 5 --theme both --matrix` (implementer, step 02): 23 of 23 PASS in 2,583.6 s. Walk 174 states and back in each theme; zoom 687 states, min fill 61%; zoom matrix 12 of 12 per theme, 3,108 states, 0 fails; layout overlap 0 with no baseline, clipped 0; contact and zoom sheets; fonts, keys 48, readability (35-word gate), print 26 slides, render3d, extras, chem 216, timing 44.75 + 46.75, supgap, click 12 checks and 3 Predict-now (59 assertions), xcheck 113 of 113.
 - `suite.py 7 5 --theme both --only walk,back,layout,chem,click,keys,xcheck,timing` (orchestrator, review 02): 11 of 11 PASS (layout overlap 0 in both themes, chem 216, click 59 assertions, xcheck 113 of 113).
 - The orchestrator's one-word-line scan over every frame: 0 (19 on the 01a deck).
-- Unit 7 xchecks: XCHECK_RESULT.
-- `build.py --all`: BUILD_RESULT.
+- Unit 7 xchecks on the branch after the last main merge (`suite.py 7 <L> --only walk,xcheck --theme light`): 7.1 127 of 127, 7.2 95 of 95, 7.3 104 of 104, 7.4 103 of 103, 7.5 113 of 113.
+- `build.py --all` on the branch after the last main merge and on `main` after the merge: all 23 registered decks byte-identical to their committed files (the md5s in `status.md`).
 
 ## The teacher's decisions (through the managing session)
 - Plan: no confirmation asked (the start message); the orchestrator reviewed it for fidelity itself (plan revisions 1 and 2).
@@ -45,14 +45,19 @@
 `workshop/ASSIGNMENT.md`, `lessons/7-5.md`, `plan/7-5.md` (revision 2), `briefs/01-deck-7-5.md`, `briefs/01a-fix-7-5.md`, `briefs/02-final-7-5.md`, `reports/01-deck-7-5.md`, `reports/01a-fix-7-5.md`, `reports/02-final-7-5.md`, `reviews/01-deck-7-5.md`, `reviews/01a-fix-7-5.md`, `reviews/02-final-7-5.md`, `log.md`. `workshop/artifacts/` (`01-7-5`, `01a-7-5`, `02-7-5`) removed in the merge prep; kept in history at `ad3f7f1`.
 
 ## Merge record
-MERGE_RECORD
+1. `main` 0861055 (decks 7.2, 7.3, 7.4) merged into the branch at `6b2b23c`, before review 01: registry 21 entries, each once; old-slides README lines of every deck kept; 21 decks byte-identical.
+2. `main` b985b35 (deck 2.2, Unit 1 pages) merged at `d8fe554`, before step 02: registry 22 entries, each once; 22 decks byte-identical.
+3. Merge prep `adf2417`: `workshop/artifacts/` removed (history at `ad3f7f1`); FINAL.md; `mockups/ui2/units/7/unit.json` gains the 7.5 entry. The 7.5 Slides links were switched on at `cba474f` and clicked in Chromium: both open the 26-slide deck.
+4. `main` ec33533 (deck 8.1) merged at `a4fb436`: registry 23 entries, each once (main's 22 in their order, 7.5 appended); README lines of both kept (the `gen_scratch.py` row names 8.1 and 7.5); log interleaved in time order; ASSIGNMENT, FINAL and status are 7.5's. `build.py --all`: 23 decks byte-identical; the Unit 7 xchecks as above; both Slides links clicked again.
+5. `git merge --no-ff claude/workshop-unit7-7-5` into `main` at ec33533: **`aa4d14c`**, pushed. Only 7.5's files and the listed shared lines change (36 files).
+6. `build.py --all` on `main` after the merge: all 23 registered decks reproduce their md5s, `git status` clean, `workshop/artifacts/` absent.
 
 ## Open after the merge
 1. **Slide 4's chips (teacher, for information).** The one change from the accepted deck beyond R1: the three finger chips are each one pill again (01a's equation wrapping had drawn a pill inside each). No word changed; before and after shots in history at `ad3f7f1`, `workshop/artifacts/02-7-5/picked/`.
 2. **The launch balloon** (slide 3, `up`) leaves the top of the picture and passes the 10 to 20 km labels' height on its way; kept as built (review 01a).
 3. **Kit, shared checks.** The one-line-equation check, the one-word-last-line check and the nested-chip check live in 7.5's `chem.js` only. Every deck could use them: a kit task for the managing session (a shared audit change).
 4. **Kit, zoomed one-word lines.** R1's check reads the frames, not the zoom audit's re-flowed clones; zoomed, slide 10's rule card still ends "… n and / T.". A rule in the zoom audit would cover every deck.
-5. **Site, Unit 7 slides map.** `mockups/ui2/units/7/unit.json` named no deck before this workshop, so `build.sh 7` would switch the 7.1 to 7.4 Slides links off (they were switched on by hand). Their entries are the managing session's call.
+5. **Site, the slides maps.** `mockups/ui2/units/7/unit.json` named no deck before this workshop, so `build.sh 7` would switch the 7.1 to 7.4 Slides links off (they were switched on by hand); 7.5 is in the map now. `units/8/unit.json` has the same gap for 8.1. Their entries are the managing session's call.
 6. **Known values kept:** the dark helium outline `--ink` on the fill at 2.13:1 (the outline is the boundary, review 01); the measured hit ratio 2.48 against 3.16 (nothing on screen states it).
 7. **The md5 glob incident** (step 01, report 01 and review 01): an `md5sum unit*/slides-*.html` read the then pre-rebuild 7.2, 7.3, 7.4 and 7.6 decks to hash them; the values were deleted unused and no content was viewed. While `unit7/slides-7-6.html` is a pre-rebuild deck, hash only the registry's decks, never a glob.
 8. **7.6**: sets the C.9(C) row's 7.6 entry and adds its own entries to the package line and the unit-wide sentence; `docs/handoff-7-5.md` names what it can copy.
