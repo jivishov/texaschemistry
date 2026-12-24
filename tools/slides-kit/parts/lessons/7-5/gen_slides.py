@@ -59,7 +59,10 @@ def sup_text(t):
 # every equation on screen stays on one line (brief 01a fix 1, the teacher's standing word): a run of operands joined by = × ÷ + − (and a
 # chemical equation with its arrow) goes into a no-wrap span (span.nw, as 7.4); a run of plain lowercase words ("color = which") is
 # not an equation and is left alone; text already inside a no-wrap span is not wrapped again. Slide 17's path of words keeps each
-# arrow with the step after it, so a line never ends with "→".
+# arrow with the step after it, so a line never ends with "→". Step 02 (R1 of review 01a): no visible text block ends on a one-word
+# line; where one did, its last two words are joined by a non-breaking space (slide 8's label keeps "kelvin temperature" together and
+# its dot before it). Slide 4's three finger chips are each one no-wrap span (eqwrap leaves them whole), so no chip holds a nested,
+# styled span (.scale span).
 EQOP = r'(?: |&nbsp;|\u00a0)[=×÷+−](?: |&nbsp;|\u00a0)'
 EQTOK = r'[^ \t\n<>]+'
 EQRUN = re.compile(rf'(?<![^ \t\n>]){EQTOK}(?:{EQOP}{EQTOK})+')
@@ -236,7 +239,7 @@ S.append(slide('s02','t-hook','Two party balloons','Hook','Reading §7.5.1 (an e
     <div class="stack card band">
       <div class="hl" id="s02-l0"><p class="line">Two party balloons, the same size. One holds helium. One holds air.</p><p class="line" data-label="predict">Let go of both. What will each balloon do?</p></div>
       <p class="line" id="s02-l1" data-label="let go">The helium balloon rises to the ceiling. The air balloon drifts down.</p>
-      <div class="anl" id="s02-an" data-label="an everyday puzzle"><p class="tag">An everyday puzzle</p><p class="anlt">Same size. Same pressure inside. Why does only one float?</p></div>
+      <div class="anl" id="s02-an" data-label="an everyday puzzle"><p class="tag">An everyday puzzle</p><p class="anlt">Same size. Same pressure inside. Why does only one&nbsp;float?</p></div>
     </div>''',
  'No chemistry yet: the deck\'s own everyday puzzle (plan call 4; the reading has no hook of its own here). Two balloons of one size, one of helium and one of air. Let go, one floats to the ceiling and one drifts to the floor. '
  'The prediction is easy on purpose: an entry for every student. Collect answers; do not judge. Leave the puzzle open: slide 7 answers it (equal numbers of particles, not equal masses; the helium has about one seventh the mass of the air it pushes aside). '
@@ -275,7 +278,7 @@ Q3 = 'A weather balloon grows to 66 times its launch volume. How many times as w
 QO1 = ['The argon balloon has more mass.', 'They have equal masses.', 'The helium balloon has more mass.']
 QO2 = ['Yes: every gas, at any conditions.', 'No: each gas has its own molar volume.', 'No: only at 0 °C and 1 atm.']
 QO3 = ['About 66 times', 'About 4 times', 'About 22 times']
-S.append(slide('s04','t-routine pn','Predict now','Predict','Reading §7.5 Before you read',f'''    <div class="scale lbl"><span>A = 1 finger</span><span>B = 2 fingers</span><span>C = 3 fingers</span></div>
+S.append(slide('s04','t-routine pn','Predict now','Predict','Reading §7.5 Before you read',f'''    <div class="scale lbl"><span class="nw">A&nbsp;=&nbsp;1 finger</span><span class="nw">B&nbsp;=&nbsp;2 fingers</span><span class="nw">C&nbsp;=&nbsp;3 fingers</span></div>
     <div class="pnq">
       <div class="stack top">
 {pq('s04-q1',1,Q1,QO1,'question 1')}
@@ -293,7 +296,7 @@ W = [('ic-avo','Avogadro\'s law','ley de Avogadro','links a gas\'s volume to its
      ('ic-igl','ideal gas law','ley de los gases ideales','PV = nRT: pressure, volume, moles and kelvin temperature, joined by R'),
      ('ic-R','ideal gas constant','constante de los gases ideales','R: the number that joins P, V, n and T in PV = nRT'),
      ('ic-vm','molar volume','volumen molar','the volume one mole of gas fills, always stated with its temperature and pressure'),
-     ('ic-sonde','radiosonde','radiosonda','a small instrument package a weather balloon carries up; it radios its readings')]
+     ('ic-sonde','radiosonde','radiosonda','a small instrument package a weather balloon carries up; it radios its&nbsp;readings')]
 WIC = {'ic-avo':'a cylinder of helium atoms with a piston','ic-igl':'the letters P V equals n R T in their colors','ic-R':'a card with a large R and three short lines',
        'ic-vm':'a cube labeled 1 mol','ic-sonde':'a weather balloon with a small box hanging below it'}
 wcs = [f'        <div class="wcard" id="s05-w{k+1}">{use(i,"Icon: "+WIC[i],vb="0 0 160 120")}<p class="t">{t}</p><p class="es">{es}</p><p class="m">{m}</p></div>' for k,(i,t,es,m) in enumerate(W)]
@@ -329,7 +332,7 @@ S.append(slide('s05','t-words','Targets and words','Targets','Reading §7.5 Voca
 AV_CHECK = check('s06','A balloon is filled to twice as many moles, at one temperature and pressure. What happens to its volume?',['It halves.','It doubles.','It stays the same: the pressure is constant.'],True,
   'Twice the particles fill twice the space.','B',['Adding gas does not shrink a balloon. Volume and moles rise together.',None,'The pressure stays the same because the balloon grows.'])
 S.append(slide('s06','t-concept wide','Avogadro\'s law','Avogadro','Reading §7.5.1',f'''    {sim('s06-sim','avo','A model cylinder 12 nanometers long with a free piston on the right: six helium atoms, orange discs, move inside with the piston at 6 nanometers; then three more atoms enter one by one through a port in the left wall, and the piston glides out to 9 nanometers while the atoms keep moving and marks show their hits on the piston.')}
-{band('s06-row','h230',caps('s06',[('A model: 6 helium atoms in a cylinder. The piston is free, so the pressure stays the same.','the model'),('Add 3 more atoms at the same temperature. What will the piston do?','predict'),
+{band('s06-row','h230',caps('s06',[('A model: 6 helium atoms in a cylinder. The piston is free, so the pressure stays the&nbsp;same.','the model'),('Add 3 more atoms at the same temperature. What will the piston do?','predict'),
   ('The piston moves out. 9 atoms fill 1.5 times the space.','add 3 atoms')]),'s06-sim',(0,1))}
 {band('s06-rowb','h230',caps('s06',[('Watch: 0.100 mol of helium fills 2.40 L. It is filled to 0.150 mol.','watch'),('What is its new volume, V₂?','the question'),
   (eqline('V₂ = V₁ × n₂/n₁ = 2.40 L × 0.150 mol ÷ 0.100 mol'),'the working'),(eqline('= 3.60 L') + ': 1.5 times the gas fills 1.5 times the space.','the answer')],start=3),'s06-sim',(0,1))}
@@ -355,9 +358,9 @@ S.append(slide('s07','t-concept wide','Equal numbers, not equal masses','Avogadr
 {band('s07-row','h216',caps('s07',[('Two cylinders, each with 6 helium atoms. The free pistons sit at the same place.','the model'),('Now put 6 argon atoms in the right cylinder instead.','predict'),
   ('Argon is about ten times heavier. What will its piston do?','predict')]),'s07-sim',(0,1))}
 {band('s07-rowb','h130',caps('s07',[('The piston stays put. Argon hits less often, but each hit is harder.','argon'),('Equal numbers, not equal masses.','the masses')],start=3),'s07-sim',(0,1))}
-{cover('s07-cv',mcard('s07-c1','Why it stays put',['All gases at one temperature have the same average kinetic energy.','So a light, fast atom and a heavy, slow one push equally.'],'why'),'card')}
+{cover('s07-cv',mcard('s07-c1','Why it stays put',['All gases at one temperature have the same average kinetic&nbsp;energy.','So a light, fast atom and a heavy, slow one push equally.'],'why'),'card')}
 {cover('s07-cq',check('s07','Identical balloons at one T and P hold helium and nitrogen. Which is true?',['Nitrogen holds more particles: they are heavier.','Helium holds more particles: they are smaller.','They hold equal numbers of particles.'],True,
-  'Equal volumes at one T and P hold equal numbers, whatever the gas.','C',['Heavier particles move more slowly but hit harder. Equal volumes hold equal numbers.','In a gas the particles are far apart, so their size hardly matters.',None]),'check','pcover pchk')}
+  'Equal volumes at one T and P hold equal numbers, whatever the gas.','C',['Heavier particles move more slowly but hit harder. Equal volumes hold equal&nbsp;numbers.','In a gas the particles are far apart, so their size hardly matters.',None]),'check','pcover pchk')}
 {cover('s07-cv2',mcard('s07-c2','The masses',['A mole of helium is 4.003 g. A mole of air is about 29 g.','So the helium has about one seventh the mass of the air.'],'the masses'),'card')}
 {cover('s07-cv3',mcard('s07-c3','Why it floats',['That is why it floats: it weighs less than the air it pushes aside.'],'why it floats'),'card')}''',
  'The reading\'s §7.5.1: "The particle picture explains it. Add particles to a balloon. At first more of them hit each bit of wall each second." and "All gases at the same temperature have the same average kinetic energy, so a light, fast atom and a heavy, slow one push equally; equal volumes hold equal numbers of particles, whatever the gas." '
@@ -377,7 +380,7 @@ S.append(slide('s07','t-concept wide','Equal numbers, not equal masses','Avogadr
 # ---------- 8 one law for all four (t-concept: the cards one at a time beside the equation card; the table under both from row 1; the check
 # alone covers the slide)
 EQ = '<span class="q-P">P</span><span class="q-V">V</span> = <span class="q-n">n</span><span class="q-R">R</span><span class="q-T">T</span>'
-EQL = '<span class="q-P">pressure</span> · <span class="q-V">volume</span> · <span class="q-n">moles</span> · <span class="q-R">R</span> · <span class="q-T">kelvin temperature</span>'
+EQL = '<span class="q-P">pressure</span> · <span class="q-V">volume</span> · <span class="q-n">moles</span> · <span class="q-R">R</span> ·&nbsp;<span class="q-T">kelvin&nbsp;temperature</span>'
 T8 = [('n and T','PV = constant','Boyle\'s'),('n and P','V/T = constant','Charles\'s'),('n and V','P/T = constant','Gay-Lussac\'s'),('P and T','V/n = constant','Avogadro\'s'),('n only','PV/T = constant','combined')]
 t8r = '\n'.join(f'          <tr><td><span class="tv" data-b="s08-t{k+1}" data-label="row {k+1}">{ql(a)}</span></td><td><span class="tv" data-b="s08-t{k+1}"><span class="nw">{ql(b)}</span></span></td><td><span class="tv" data-b="s08-t{k+1}">{c}</span></td></tr>' for k, (a, b, c) in enumerate(T8))
 S.append(slide('s08','t-concept','One law for all four','Ideal gas law','Reading §7.5.1',f'''    <div class="s08g" id="s08-g">
@@ -386,7 +389,7 @@ S.append(slide('s08','t-concept','One law for all four','Ideal gas law','Reading
           <div class="card" id="s08-c0" data-label="four laws"><p class="tag">Four laws</p><p>Four laws now describe a gas. One equation holds them all.</p></div>
           {rulecard('s08-rule',['P is the absolute pressure. T is the kelvin temperature.','R, the ideal gas constant, is the same for every gas.'])}
           <div class="card" id="s08-c1" data-label="Clapeyron"><p class="tag">1834</p><p>Émile Clapeyron first joined Boyle\'s and Charles\'s laws, in 1834.</p></div>
-          {bigcard('s08-pr','Hold n and T fixed. Which law is left?','predict')}
+          {bigcard('s08-pr','Hold n and T fixed. Which law is&nbsp;left?','predict')}
           <div class="card" id="s08-c2" data-label="an ideal gas"><p class="tag">An ideal gas</p><p>An ideal gas follows this law exactly. Real gases at everyday conditions come close.</p></div>
         </div>
         <div class="card eqcard" id="s08-eq" data-label="the ideal gas law"><p class="tag">The ideal gas law</p><p class="eq"><span class="nw">{EQ}</span></p><p class="eql">{EQL}</p></div>
@@ -421,7 +424,7 @@ r9r = '\n'.join(f'          <tr><td><span class="tv q-R" data-b="s09-r{k+1}" dat
 S.append(slide('s09','t-concept','One constant, three ways','Ideal gas law','Reading §7.5.1',f'''    <div class="s09g" id="s09-g">
       <div class="s09l">
         <div class="card" id="s09-c0" data-label="three numbers"><p class="tag">R</p><p>Books print R with three different numbers:</p></div>
-        {rulecard('s09-rule',['R has units, so its number depends on the pressure unit.',eqline('0.082057 × 760 = 62.36') + '.','Choose the R whose units match. Put V in liters and T in kelvins.'])}
+        {rulecard('s09-rule',['R has units, so its number depends on the pressure&nbsp;unit.',eqline('0.082057 × 760 = 62.36') + '.','Choose the R whose units match. Put V in liters and T in kelvins.'])}
       </div>
       <table class="tbl s09t" id="s09-tbl" data-label="the R table">
         <thead><tr><th>R</th><th>Use when the pressure is in</th></tr></thead>
@@ -450,7 +453,7 @@ S.append(slide('s10','t-concept wide','Using PV = nRT','Ideal gas law','Reading 
 {band('s10-row','h300',caps('s10',[('Watch: the launch balloon holds 1,767 L of helium at 101.325 kPa and 15 °C.','watch'),('How many moles is that?','the question'),
   (eqline('T = 15 + 273.15 = 288.15 K') + '. The pressure is in kPa, so R = 8.314.','kelvins and R'),(eqline('n = PV/RT = (101.325)(1,767) ÷ [(8.314)(288.15)]'),'the setup'),
   (eqline('n = 74.7 mol') + ': about 24 L per mole.','the answer')]),boxed=True)}
-{cover('s10-cv',rulecard('s10-rule',['The gas laws of Lessons 7.3 and 7.4 compare two states.','PV = nRT describes one state. Give it any three of P, V, n and T.']),'rule')}
+{cover('s10-cv',rulecard('s10-rule',['The gas laws of Lessons 7.3 and 7.4 compare two&nbsp;states.','PV = nRT describes one state. Give it any three of P, V, n and T.']),'rule')}
 {cover('s10-cv2',rulecard('s10-rule2',['Rearrange first:',eqline('n = PV/RT') + ', ' + eqline('V = nRT/P') + ',',eqline('P = nRT/V') + ', ' + eqline('T = PV/nR') + '.'],lab='rearrange'),'rule')}
 {cover('s10-cq',check('s10','A student finds n = PV/RT with P = 101.3 kPa, V = 2.00 L and R = 0.08206. What happens?',['1,000 times too small.','About 101 times too large: this R needs atm.','It is correct: R is a constant.'],True,
   'Use 8.314 with kPa, or change 101.3 kPa to 1.000 atm.','B',['That is the milliliter slip. Here the pressure unit does not match R.',None,'R is one constant, but its number depends on its units.']),'check','pcover pchk')}
@@ -498,7 +501,7 @@ S.append(slide('s12','t-concept wide','Thin air spreads a mole out','Molar volum
 {band('s12-row','h230',caps('s12',[('At 10 °C on the coast, at 101.325 kPa, a mole fills 23.23 L.','the coast'),('On Guadalupe Peak the air is at 73.14 kPa, still 10 °C.','predict'),
   ('How much more space will a mole fill: about 5%, 40% or 4 times?','predict'),('32.19 L at the same 10 °C.','the peak')]),'s12-sim',boxed=True)}
 {cover('s12-cv',rulecard('s12-we9',[eqline('V/n = (8.314)(283.15 K) ÷ 73.14 kPa'),eqline('= 32.19 L/mol')],tag='Guadalupe Peak',lab='the working'),'card')}
-{cover('s12-cv2',mcard('s12-c1','About 40% more',['The thinner air spreads each mole over about 40% more space.'],'40% more'),'card')}
+{cover('s12-cv2',mcard('s12-c1','About 40% more',['The thinner air spreads each mole over about 40% more&nbsp;space.'],'40% more'),'card')}
 {cover('s12-cv3',mcard('s12-c2','Higher still',['A weather balloon climbs into air far thinner than this.'],'higher still'),'card')}''',
  'The reading\'s On your own (we9): "On top of Guadalupe Peak, the highest point in Texas, the 1976 U.S. Standard Atmosphere, a model of average air, gives 73.14 kPa. What is the molar volume there at 10 °C?" (8.314)(283.15) ÷ 73.14 = 32.19 L/mol. "The thinner air spreads each mole over about 40% more space than at the coast at the same 10 °C (23.23 L/mol)." 32.19 ÷ 23.23 = 1.39. '
  '73.14 kPa is the U.S. Standard Atmosphere\'s, a model of average air; Lesson 7.2 used Guadalupe Peak for a barometer, here it is a molar volume (plan call 11). The reading\'s Finish it we8 (Houston, 25.34 L/mol) is the warm-up\'s third question (slide 14). A molar volume always comes with its conditions (u75-r7, said). The bridge card is the deck\'s own.',
@@ -509,7 +512,7 @@ S.append(slide('s12','t-concept wide','Thin air spreads a mole out','Molar volum
   dict(hide='s12-cv',show=['s12-cv2','s12-c1'],note='The thinner air spreads each mole over about 40% more space: 32.19 ÷ 23.23 = 1.39.'),
   dict(hide='s12-cv2',show=['s12-cv3','s12-c2'],note='The deck\'s own bridge to period 2: a weather balloon climbs into air far thinner than this. Slides 15 and 16 follow it up to 30 km.')]))
 # ---------- 13 one picture: PV = nRT (t-summary tfill: the cylinder left, the review table right; the thread and the write step left)
-RV = [('Avogadro\'s law','V₁/n₁ = V₂/n₂ at one T and P'),('Ideal gas law','PV = nRT, with absolute P and kelvins'),('R','match its units to the pressure'),('Molar volume','RT/P, always with its conditions')]
+RV = [('Avogadro\'s law','V₁/n₁ = V₂/n₂ at one T and P'),('Ideal gas law','PV = nRT, with absolute P and kelvins'),('R','match its units to the&nbsp;pressure'),('Molar volume','RT/P, always with its&nbsp;conditions')]
 rvr = '\n'.join(f'          <tr><td><span class="rv" id="s13-r{k+1}" data-label="row {k+1}"><span class="ro">{a}</span><span class="rx">{b}</span></span></td></tr>' for k, (a, b) in enumerate(RV))
 S.append(slide('s13','t-summary tfill','One picture: PV = nRT','Summary','Reading Review',f'''    <div class="s13l"><div class="pcol" id="s13-pc">{sim('s13-sim','avo','The summary cylinder: nine helium atoms moving in a model cylinder with its free piston at 9 nanometers; chips name the pressure, held by the free piston, and the volume, the space under the piston, and count 9 atoms.')}{mcaps('s13-sim',[0,1],'s13-cap')}</div>
       <div class="card" id="s13-th" data-label="the thread"><p>Four quantities, one law.</p></div>
@@ -565,7 +568,7 @@ S.append(slide('s15','t-concept wide','The balloon\'s flight','The balloon','Rea
       {scard('s15-l0',['At launch: 1.50 m across, at 101.325 kPa and 288.15 K.'],'at launch')}
       {scard('s15-l1',['As it climbs, will it grow at a steady rate, or faster and faster?'],'predict',cls='prompt')}
       {scard('s15-l2',['It grows faster and faster as the air thins.','At 30 km: 1.197 kPa, 226.5 K.'],'the climb')}
-      {scard('s15-c1',['Thin rubber: the gas stays at about the air\'s pressure.','Sealed: the moles n stay the same.'],'rubber and sealed',tag='The balloon')}
+      {scard('s15-c1',['Thin rubber: the gas stays at about the air\'s pressure.','Sealed: the moles n stay the&nbsp;same.'],'rubber and sealed',tag='The balloon')}
       <div class="card" id="s15-w" data-label="watch"><p class="tag">Watch: the volume at 30 km</p><p class="eqs">Pressure alone:<br>{eqline("101.325 ÷ 1.197 = 84.6 times")}</p><p class="eqs" id="s15-w2" data-label="step 2">{eqsteps("× (226.5 ÷ 288.15)", "= 84.6 × 0.786 = 66.5 times")}</p></div>
       {rulecard('s15-rule',['n and R cancel:',eqline('V/V₀ = (P₀/P) × (T/T₀)')])}
       {scard('s15-l3',['66.5 times its launch volume, in average air.'],'66.5 times')}
@@ -590,7 +593,7 @@ S.append(slide('s15','t-concept wide','The balloon\'s flight','The balloon','Rea
 # ---------- 16 how wide is it, and why does it burst? (wide; the flight on its own host beside the side column; two checks alone)
 S.append(slide('s16','t-concept wide','How wide is it, and why does it burst?','The balloon','Reading §7.5.2',f'''    {sim('s16-sim','flight','The weather balloon at 30 kilometers, 66.5 times its launch volume; then the launch balloon drawn beside it to scale, dashed, with the widths 1.50 meters and 6.08 meters, 4.05 times as wide; then the balloon bursts into a few pieces of rubber and the radiosonde starts down.')}
     <div class="sidecol fl" id="s16-side">
-      {scard('s16-l0',['The volume grew 66.5 times. How many times as wide is the balloon?'],'predict',cls='prompt')}
+      {scard('s16-l0',['The volume grew 66.5 times. How many times as wide is the&nbsp;balloon?'],'predict',cls='prompt')}
       {scard('s16-l1',[eqline('∛66.54 = 4.052') + ', so<br>' + eqline('1.50 m × 4.052 = 6.08 m') + '&nbsp;across.'],'the width')}
       {rulecard('s16-rule',['Volume grows as the cube of the width.','So the width grows only by the cube root of the volume.'])}
       {scard('s16-l2',['The Weather Service says its balloons burst at 6 to 8 m across.'],'it bursts')}
@@ -600,7 +603,7 @@ S.append(slide('s16','t-concept wide','How wide is it, and why does it burst?','
   eqline('4 × 4 × 4 = 64') + '.','A',[None,'Volume grows as the cube of the width, so take the cube root of 64.',eqline('8 × 8 × 8 = 512') + '. The cube root of 64 is 4.']),'check','pcover pchk')}
 {cover('s16-cqb',check('s16-s5','Why does a weather balloon burst high up?',['The sun heats the gas until it explodes.','The pressure outside falls, and the gas stretches the rubber too far.','The gas turns liquid in the cold.'],True,
   'At 30 km: about 66 times its launch volume.','B',['The air at 30 km is colder than at the ground. Falling pressure grows the balloon.',None,'Helium and hydrogen stay gases far below 226 K.']),'check','pcover pchk')}
-{cover('s16-cv',mcard('s16-c1','The burst',['At about 6.1 m, it is near the 6 to 8 m where such balloons burst.'],'the burst'),'card')}''',
+{cover('s16-cv',mcard('s16-c1','The burst',['At about 6.1 m, it is near the 6 to 8 m where such balloons&nbsp;burst.'],'the burst'),'card')}''',
  'The reading\'s §7.5.2: "Volume grows as the cube of the width. So the width grows by the cube root: ∛66.5 = 4.05. A balloon 1.50 m across at launch is about 6.1 m across at 30 km. The Weather Service says its balloons burst at 6 to 8 m. Then the rubber can stretch no more." '
  'The width line is the reading\'s Finish it (we11), printed as the reading prints it: "∛66.54 = 4.052, and 1.50 m × 4.052 = 6.08 m: inside the 6 to 8 m at which the balloons burst." (never 1.50 × 4.05, which would print 6.07). Read "∛" as "the cube root of". '
  'The prediction is slide 4\'s Q3 asked again, so students can revise. The bank uses "diameter" (u75-r10); the deck says "width", as the driving question does. The checks are u75-r10, word for word with "width", and u75-s5, its stem cut (call 5); the bank\'s full stem: "Why does a weather balloon burst high in the sky?" Its options: "The air\'s pressure falls so far that the gas inside expands until the rubber can stretch no more" / "The sun heats the gas until it explodes" / "The gas inside turns liquid in the cold". '
@@ -662,8 +665,8 @@ S.append(slide('s18','t-concept wide','When a real gas is not ideal','Real gases
   dict(hide='s18-cqb',show=['s18-cv2','s18-rule'],note='Students copy the rule card: real gases act most like ideal gases at low pressure and high temperature, where the particles are far apart and fast. Ask: and least like ideal? High pressure and low temperature, near condensing (u75-r12).')]))
 # ---------- 19 find the unknown: I do, we do, you do (t-example: the tiles left, an accumulating column right; 7.1's slide 19; on the you
 # do the tiles step to 40% and the table takes the column, 60%)
-STEPS4 = ['Change every temperature to kelvins.','Choose the R whose units match the pressure.','Rearrange PV = nRT for the&nbsp;unknown.','Put in the numbers. Check that the units cancel.']
-YD = [('1. A balloon holds 0.200 mol of helium in 4.80 L. It shrinks to 3.60 L at one T and P. How many moles are left?',
+STEPS4 = ['Change every temperature to&nbsp;kelvins.','Choose the R whose units match the pressure.','Rearrange PV = nRT for the&nbsp;unknown.','Put in the numbers. Check that the units cancel.']
+YD = [('1. A balloon holds 0.200 mol of helium in 4.80 L. It shrinks to 3.60 L at one T and P. How many moles are&nbsp;left?',
        eqline(f'n₂ = 0.200 mol × {GAP} L ÷ {GAP} L = {GAP} mol'),'0.150 mol: three quarters of the volume, three quarters of the helium.'),
       ('2. At 20 km the U.S. Standard Atmosphere gives 5.529 kPa and 216.65 K. By what factor has the balloon\'s volume grown?',
        eqline(f'(101.325 ÷ {GAP}) × ({GAP} ÷ 288.15) = {GAP} times'),'13.78 times. ∛13.78 = 2.40, so about 3.6 m across.'),
@@ -682,7 +685,7 @@ S.append(slide('s19','t-example w58','Find the unknown: I do, we do, you do','Pr
         <li id="s19-i3">The answer is in atm: {eqline('R = 0.08206 L·atm/(mol·K)')}</li>
         <li id="s19-i4">{eqsteps('P = nRT/V', '= (4.00)(0.08206)(298.15) ÷ 10.0')}</li>
         <li id="s19-i5" data-label="I do: answer">{eqline('= 9.79 atm')}</li>
-        <li id="s19-i6" data-label="almost ten times">Almost ten times the air\'s pressure.</li></ol></div>
+        <li id="s19-i6" data-label="almost ten times">Almost ten times the air\'s&nbsp;pressure.</li></ol></div>
       <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do: the sealed flask</p><ol class="isteps">
         <li id="s19-w1" data-label="we do: question">A sealed 2.00 L flask holds 0.0800 mol of air at 101.3 kPa. What is its temperature in °C?</li>
         <li id="s19-w2">The pressure is in kPa: {eqline('R = 8.314')}</li>
@@ -753,7 +756,7 @@ def checkpoint(sid, title, ref, prompt, read, fr_lines, bank_w, crit, sample, no
 S.append(checkpoint('s21','Checkpoint 1','Objective 7.5.1',
   'A student says an argon balloon holds more atoms than the same helium balloon. Their reason: argon is heavier. Explain the error.',
   'Read the question. What does Avogadro\'s law say about equal volumes?',
-  [f'At one T and P, equal volumes hold equal {GAP}.',f'An argon atom has about {GAP} times the mass of a helium atom.',f'So the argon balloon has more {GAP}, not more atoms.'],
+  [f'At one T and P, equal volumes hold equal {GAP}.',f'An argon atom has about {GAP} times the mass of a helium&nbsp;atom.',f'So the argon balloon has more {GAP}, not more atoms.'],
   ['numbers','ten','mass','seven','atoms'],
   ['equal volumes at one T and P hold equal numbers?','an argon atom has about ten times the mass?','so the argon has more mass, not more atoms?'],
   'At one T and P, equal volumes hold equal numbers of atoms. An argon atom has about ten times the mass of a helium atom. So the argon balloon has more mass, not more atoms.',
@@ -840,7 +843,7 @@ S.append(slide('s26','t-summary tnext','Next','Next','Missions 7.5',f'''    <div
       <div class="mission card">{use('ic-m2','Icon: four tiles, P, V, n and a question mark','',vb='0 0 160 120')}<b>Find the unknown</b><span>4 cases</span></div>
       <div class="mission card">{use('ic-m3','Icon: a flask of acid joined by a tube to a gas syringe','',vb='0 0 160 120')}<b>Gas from a reaction</b><span>4 cases</span></div>
     </div>
-    <div class="card"><p class="big">Next: Lesson 7.6 mixes gases, in Dalton\'s law of partial pressures.</p></div>''',
+    <div class="card"><p class="big">Next: Lesson 7.6 mixes gases, in Dalton\'s law of partial&nbsp;pressures.</p></div>''',
  'Missions for Lesson 7.5: Launch day (5 tasks beside the balloon model: its volume at launch, its moles of helium, the growth factor and width at 15 km, the volume at a 7.0 m burst), Find the unknown (4 cases: How much helium in the cylinder?; A can in a hot car; How warm is the air?; Fog that sinks), Gas from a reaction (4 cases: A baking-soda volcano; Filling an airbag; Working backward; Volumes in a ratio). '
  'The reading\'s Next: "Missions for Lesson 7.5: Launch day, Find the unknown, and Gas from a reaction. Lesson 7.6 then mixes gases, in Dalton\'s law of partial pressures." (shortened to one line).',
  [dict(note='Point to the three missions. Next: Lesson 7.6 mixes gases, in Dalton\'s law of partial pressures.')]))

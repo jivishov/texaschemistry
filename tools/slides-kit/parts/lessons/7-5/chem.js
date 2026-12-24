@@ -539,14 +539,16 @@ const READ=fs.readFileSync(path.join(ROOT,'unit7/reading-7-5.html'),'utf8');
      line box; every visible text block holding an operator (=, ×, ÷, ∛, a spaced + or −, a "→") has no line box that ends with
      = × ÷ + − → and, if it runs to two lines or more, no line box of a single word. Line boxes from each word's client
      rects (a word: a run between spaces, U+00A0 included, so a number and its unit are two; a blank counts as a word; sub- and
-     superscripts ride on their word), grouped by their vertical centres. The notes, scripts and canvases are out. */
+     superscripts ride on their word), grouped by their vertical centres. The notes, scripts and canvases are out.
+     Step 02 (R1 of review 01a): the same walk covers every visible text block outside the notes, with or without an operator: none
+     that runs to two lines or more has a line box of a single word (so no block ends on a one-word line). */
   const EQ=await page.evaluate(()=>{const vis=e=>e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});const OP=/[=×÷∛→]|\s[+−]\s/,END=/(=|×|÷|\+|−|→)$/;
     const blockOf=(e,S)=>{while(e&&e!==S){const d=getComputedStyle(e).display;if(d!=='inline'&&d!=='contents')return e;e=e.parentElement}return S};
     const scan=(S,at,R)=>{const groups=new Map(),w=document.createTreeWalker(S,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;
       while((x=w.nextNode())){const e=x.nodeType===1?x:x.parentElement;if(e.closest('.notes,script,style,svg,canvas,.timer'))continue;if(!vis(e))continue;
         const gap=x.nodeType===1&&x.classList.contains('gap');if(x.nodeType===1&&!gap)continue;if(!gap&&!x.nodeValue.trim())continue;
         const bl=blockOf(e,S);if(!groups.has(bl))groups.set(bl,[]);groups.get(bl).push(x)}
-      for(const [bl,nodes] of groups){const txt=nodes.map(t=>t.nodeType===1?' ____ ':t.nodeValue).join('');if(!OP.test(txt))continue;
+      for(const [bl,nodes] of groups){const txt=nodes.map(t=>t.nodeType===1?' ____ ':t.nodeValue).join(''),op=OP.test(txt);
         /* the words: a piece touching the one before on the same line (a superscript, a colored letter, a blank's full stop) joins it */
         const W=[],put=(w,rs)=>{const r=rs[0],z=rs[rs.length-1],n=new Set(rs.map(q=>Math.round(q.top))).size,o=W[W.length-1];
           if(o&&Math.abs(r.left-o.x1)<1.5&&r.top<o.b&&r.bottom>o.t){o.w+=w;o.x1=z.right;o.n=Math.max(o.n,n);return}W.push({w,y:r.top+r.height/2,h:r.height,t:r.top,b:r.bottom,x1:z.right,n})};
@@ -554,11 +556,12 @@ const READ=fs.readFileSync(path.join(ROOT,'unit7/reading-7-5.html'),'utf8');
           const re=/[^\s]+/g;let m;while((m=re.exec(t.nodeValue))){const g=document.createRange();g.setStart(t,m.index);g.setEnd(t,m.index+m[0].length);const rs=[...g.getClientRects()].filter(q=>q.width>0);if(rs.length)put(m[0],rs)}}
         const lines=[];W.forEach(o=>{const l=lines.find(l=>Math.abs(l.y-o.y)<Math.max(l.h,o.h)*.45);if(l)l.w.push(o.w);else lines.push({y:o.y,h:o.h,w:[o.w]})});lines.sort((a,b)=>a.y-b.y);
         const id=(bl.id||(bl.closest('[id]')||{}).id||'')+(bl.classList&&bl.classList.contains('fb')?' (feedback)':''),L=lines.map(l=>l.w.join(' '));
-        const bad=L.filter(l=>END.test(l)).map(l=>'ends "'+l+'"').concat(L.length>1?L.filter(l=>l.split(' ').length<2).map(l=>'one word "'+l+'"'):[]).concat(W.filter(o=>o.n>1).map(o=>'word split "'+o.w+'"'));
-        R.blocks.push({at,id,eq:/=/.test(txt),lines:L,bad})}
+        const one=L.length>1?L.filter(l=>l.split(' ').length<2).map(l=>'one word "'+l+'"'):[],split=W.filter(o=>o.n>1).map(o=>'word split "'+o.w+'"');
+        const bad=(op?L.filter(l=>END.test(l)).map(l=>'ends "'+l+'"'):[]).concat(one,split);
+        (op?R.blocks:R.prose).push({at,id,eq:/=/.test(txt),lines:L,bad})}
       for(const e of S.querySelectorAll('.nw,.eqz')){if(e.closest('.notes')||!vis(e))continue;const rs=[...e.getClientRects()].filter(q=>q.width>0);if(!rs.length)continue;
         R.spans.push({at,t:e.textContent.replace(/[\s\u00a0]+/g,' ').trim(),lines:new Set(rs.map(q=>Math.round(q.top))).size})}};
-    const R={blocks:[],spans:[],fbs:0,frames:0};
+    const R={blocks:[],prose:[],spans:[],fbs:0,frames:0};
     Deck.slides.forEach((S,s)=>S.frames.forEach((fr,f)=>{Deck.go(s,f);R.frames++;const at=S.id+' f'+f;scan(S.el,at,R);
       for(const c of S.el.querySelectorAll('.check,.checkrow')){if(!vis(c))continue;for(const o of c.querySelectorAll('.opt[data-fb]')){if(!vis(o))continue;Deck.grade(o);const fb=c.querySelector('.fb.on');
           if(fb){R.fbs++;scan(fb,at+' '+o.id,R)}
@@ -569,9 +572,19 @@ const READ=fs.readFileSync(path.join(ROOT,'unit7/reading-7-5.html'),'utf8');
   const EQN={frames:EQ.frames,feedbackLines:EQ.fbs,spans:EQ.spans.length,distinctSpans:ES.length,blocks:EQ.blocks.length,distinctBlocks:EB.length,blocksWithEq:EB.filter(b=>b.eq).length,multiLine:EB.filter(b=>b.lines.length>1).length,lines:EB.reduce((a,b)=>a+b.lines.length,0)};
   ok(`brief 01a fix 1: every no-wrap equation span on one line box (${EQN.spans} visible spans on ${EQN.frames} frames and ${EQN.feedbackLines} feedback lines, ${EQN.distinctSpans} distinct; on two lines: ${ESBad.length})`,EQN.spans>0&&!ESBad.length,ESBad);
   ok(`brief 01a fix 1: no line box of an equation block ends with = × ÷ + − →, and none of a block on two lines or more is a single word (${EQN.blocks} visible blocks with an operator, ${EQN.distinctBlocks} distinct: ${EQN.blocksWithEq} with "=", ${EQN.multiLine} on two lines or more, ${EQN.lines} line boxes; failing ${EBad.length})`,EQN.blocks>0&&!EBad.length,EBad.map(b=>b.at+' '+b.id+': '+b.bad.join('; ')));
+  /* step 02, R1: every visible text block, the operator blocks above and the rest */
+  const AB=EQ.blocks.concat(EQ.prose),AU=uniq(AB,b=>b.id+'|'+b.lines.join(' / ')),ABad=AB.filter(b=>b.bad.length);
+  const ALL={blocks:AB.length,distinct:AU.length,multiLine:AU.filter(b=>b.lines.length>1).length,lines:AU.reduce((a,b)=>a+b.lines.length,0),failing:uniq(ABad,b=>b.id+'|'+b.lines.join(' / ')).length};
+  ok(`step 02 (R1): no visible text block on two lines or more has a line box of a single word, so none ends on a one-word line (${ALL.blocks} visible blocks on ${EQN.frames} frames and ${EQN.feedbackLines} feedback lines, ${ALL.distinct} distinct; ${ALL.multiLine} on two lines or more, ${ALL.lines} line boxes; failing ${ALL.failing})`,
+    ALL.blocks>EQN.blocks&&!ABad.length,uniq(ABad,b=>b.id+'|'+b.lines.join(' / ')).map(b=>b.at+' '+b.id+': '+b.lines.join(' / ')));
+  /* step 02: no styled chip (.scale span, .bank span) holds a nested span; fix 1's no-wrap span inside slide 4's finger chips was drawn
+     by the shared .scale span rule as a second pill */
+  const NEST=await page.evaluate(()=>[...document.querySelectorAll('.scale span span, .bank span span')].map(e=>((e.closest('.slide')||{}).id||'?')+': '+e.textContent.trim()));
+  const CHIPS=await page.evaluate(()=>({scale:document.querySelectorAll('.scale > span').length,bank:document.querySelectorAll('.bank span').length}));
+  ok(`step 02: no scale or word-bank chip holds a nested span, so each chip is drawn once (${CHIPS.scale} scale chips, ${CHIPS.bank} bank chips)`,!NEST.length&&CHIPS.scale>0&&CHIPS.bank>0,NEST);
   ok('brief 01a fix 3: no burst label on any flight frame\'s canvas (the side card says 6 to 8 m)',!FR.some(x=>x.hosts.some(h=>h.shown&&h.sim==='flight'&&h.texts.concat(h.labels).some(t=>/burst|6 to 8/.test(t)))));
   ok('no console errors',!errors.length,errors);
-  L.save('chem75-deck.json',{res,u2gas:UGV,u2raw:RG,arith:AR,numbers:NV,canvasSentences:CSV,captions:CAPF,rest:RST,covers,stages:SQ,lineHeights:LHB,contrast:CT,tokens:TOK,texts:T,s224,n224,equations:{counts:EQN,blocks:EB,spans:ES}});
+  L.save('chem75-deck.json',{res,u2gas:UGV,u2raw:RG,arith:AR,numbers:NV,canvasSentences:CSV,captions:CAPF,rest:RST,covers,stages:SQ,lineHeights:LHB,contrast:CT,tokens:TOK,texts:T,s224,n224,equations:{counts:EQN,blocks:EB,spans:ES},textBlocks:{counts:ALL,blocks:AU}});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem75 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();
