@@ -4,9 +4,9 @@
 - Branch `claude/workshop-unit7-7-2`, based on `main` at `b977c9c`.
 - Run per `workshop/ORCHESTRATOR.md`, in-session lean mode.
 - Managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf. Its replies were the teacher's word here.
-- Parallel workshops for 1.1, 2.1 and 3.1 ran on their own branches and merged first.
+- Parallel workshops for 1.1, 2.1, 3.1 and 7.3 ran on their own branches and merged first.
 
-**Status:** @@STATUS@@
+**Status:** merged into `main` on 2026-12-24, merge commit **`@@MC@@`** (`--no-ff`). It was done on the managing session's word of 13:31, given in advance: "once your own review 01 accepts the deck with the two remarks below folded into its fix round, step 02 is released ('Run it') and the merge follows without a further gate." No pull request.
 
 ## What is on the branch
 
@@ -37,7 +37,7 @@
   - `gen_slides.py`, whose output is `slides.html`, plus `budget.json` and `css.css` (`css-72`).
   - `chem.js`: 184 checks. It checks against `facts.js`, an independent recomputation: 29 printed values, all of which agree. The reading's own `U2.gas` and `U2.U7.atm` agree on 17 cases.
   - `zoomchecks.js` and the bench: `gen_scratch.py`, 39 slides, and `scratch-check.js`, 386 assertions.
-- **`unit7/blueprint.html`: numbers only.** Eight edits, md5 `e6ad9e50b20714745aa2579af4208785`.
+- **`unit7/blueprint.html`: numbers only.** Eight edits, md5 `e6ad9e50b20714745aa2579af4208785` before the merge with main (the merged blueprint, with 7.3's numbers too, is md5 `a0ef980d38c9452e6b9963577c560463`).
   - Section `l72`:
     - Slides cells "6 to 8", "9 to 11", "12, 13".
     - The deck line: "Deck: 23 slides. Checkpoint 17 to 20, predictions revisited 21, CER exit ticket 21, self-rating 22."
@@ -129,9 +129,31 @@
 2. **The layout audit misses overlaps inside a `.stack` band.** Slide 3 was fixed in the deck; the audit is a later kit change.
 3. **The gauge bar's "0"** has em-box-only crop cuts on 6 frames.
 4. **The `pbox` engine** still lives in `parts/lessons/7-1/sims.html`, and 7.2 copies it. Moving it to `parts/shared` is a later kit step, and only with the managing session's word.
-5. **The 7.3 to 7.6 decks** in `unit7/` are still the earlier versions. Each moves to `unit7/old-slides/` when it is rebuilt.
+5. **The 7.4 to 7.6 decks** in `unit7/` are still the earlier versions (7.3 was rebuilt in its own workshop and merged first). Each moves to `unit7/old-slides/` when it is rebuilt.
 6. **The implementer agent was stopped twice:** by the usage limit, then by an unanswered permission prompt. Fix round 01a and step 02 ran in the orchestrator's main thread, a deviation from ORCHESTRATOR's role split, recorded in review 01.
 
 ## Merge
 
-@@MERGE@@
+- **Merge prep** at `2337b3c`:
+  - `workshop/artifacts/` removed (the step 01 and 02 sheets stay in the history at `d60e883`);
+  - both 7.2 Slides links switched on, the Unit 7 page's tile and the lesson page's top-bar button, each checked in Chromium to open `slides-7-2.html` (23 slides);
+  - this file written.
+- **First merge of main into the branch,** `a3dc5e4`: `origin/main` at `b116e5c` (decks 1.1, 2.1, 3.1).
+  - Conflicts:
+    - `registry.json`: main's 17 entries, plus 7.2 once;
+    - the kit README: main's lines, plus the 7.2 lines;
+    - `log.md`: all lines;
+    - `ASSIGNMENT.md`, `FINAL.md` and `status.md`: ours.
+  - `build.py --all`: 18 decks at their md5s. 7.2's walk plus xcheck: 95 of 95.
+- **Main moved before the merge** (`d2171668`: deck 7.3, merge `f7d81b9`). It was merged into the branch again, at `@@M2@@`.
+  - Conflicts, beyond the five above:
+    - `unit7/blueprint.html`: each workshop keeps its own numbers. The matrix rows read "Deck 7.2, slides 6 to 8; Deck 7.3, slide 6" (C.10(A)), "Deck 7.2, slides 9 to 13" and "Deck 7.3, slides 6 to 13". The predictions sentence reads "(slide 4 in decks 7.1, 7.2 and 7.3) … (slide 24 in deck 7.1, slide 21 in decks 7.2 and 7.3)".
+    - `unit7/old-slides/README.md`: the active decks are 7.1, 7.2 and 7.3; 7.4 to 7.6 are still the earlier versions; 7.3's own line is kept.
+  - `registry.json` has 19 entries, each once.
+  - `build.py --all`: 19 decks at their md5s (7.2 `150d619dead870595509d0059b792b80`, 7.3 `dc327a29a4d8611327a7ff659e15eb22`).
+  - Walk plus xcheck on the merged blueprint: 7.1 127 of 127, 7.2 95 of 95, 7.3 104 of 104.
+- **`git merge --no-ff claude/workshop-unit7-7-2` into `main`:** merge commit `@@MC@@`, pushed. Outside `unit7/`, `workshop/` and `parts/lessons/7-2/`, the merge changes only:
+  - `tools/slides-kit/README.md`;
+  - `tools/slides-kit/registry.json`;
+  - the new `tools/slides-kit/docs/handoff-7-2.md`.
+- **On merged `main`:** @@MAINCHECK@@

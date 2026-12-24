@@ -1,8 +1,10 @@
-turn: orchestrator (step 02 in the main thread, released in advance by the managing session at 13:31)
-step: 02 (final): blueprint l72 numbers, both themes with the zoom matrix, README (done), docs/handoff-7-2.md (done), FINAL.md; then merge prep and the merge (no further gate)
+turn: orchestrator (merge, in the main thread, released in advance by the managing session at 13:31)
+step: merge: main merged into the branch twice (b116e5c, then d2171668 with deck 7.3); next the --no-ff merge into main, the checks on main, the final message
 waiting_for: nothing; the final message goes to the managing session after the merge
 resume: read this file, log.md, reviews/01-deck-7-2.md (accepted after fix round 01a), the managing session's 13:31 message summarized in log.md. Rules from the managing session (2026-12-24 13:29): only the main thread calls send_message, never an agent; no send_later; if a send_message is refused or hangs, do not retry: write the gate message into this file under a heading "GATE MESSAGE", commit and push. Merge steps: merge prep (artifacts removed, the 7.2 Slides links switched on), fetch origin main, merge main into the branch (keep every entry and line), rebuild every deck and confirm md5s, xcheck 7.2, merge --no-ff into main, push, rebuild on the merged tree, record in FINAL.md, status and log, final message.
 ## Handoff to a new orchestrator session
+
+**Merging, 2026-12-24:** main b116e5c merged into the branch (a3dc5e4; 18 decks at their md5s; 7.2 xcheck 95 of 95). Main then moved to d2171668 (deck 7.3, merge f7d81b9) and was merged in again: blueprint and old-slides README combined (each workshop's own numbers; the shared sentences name 7.2 and 7.3), registry 19 entries, build.py --all 19 decks at their md5s (7.3 dc327a29). If this session stops here: rerun build.py --all and the 7.1, 7.2, 7.3 walk + xcheck, then `git checkout main && git merge --ff-only origin/main && git merge --no-ff claude/workshop-unit7-7-2`, push, and record it.
 
 **Merge prep, 2026-12-24:** step 02 accepted (d60e883: final suite both themes with the zoom matrix 23 of 23, xcheck 95 of 95, deck 150d619d). workshop/artifacts removed (history at d60e883); the 7.2 Slides links switched on (unit7/index.html tile, unit7/lesson-7-2.html top bar), both open the new deck in Chromium. Next: merge origin/main (b116e5c) into the branch, rebuild every deck, xcheck 7.2, merge --no-ff into main.
 
