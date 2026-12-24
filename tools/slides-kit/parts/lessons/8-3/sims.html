@@ -556,9 +556,10 @@ function lay(g,s,R){const key=s+'|'+Math.round(R.W)+'x'+Math.round(R.H)+'|'+D.to
   const S=CV[s],P=cplan(g,s,R),G=geo(s,P),NM=names(g,s,R),parts=[],ink=g.c('ink');
   const add=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
   add('axes:'+S.y+':'+Math.round(P.x1),g=>axes(g,P,R));
-  /* the curves (the highlighted one last), with a pale underlay where highlighted; each a polyline through its table points */
-  G.curves.slice().sort((a,b)=>(a.c===S.hi)-(b.c===S.hi)).forEach(q=>add('c:'+q.c+':'+S.y+':'+Math.round(P.x1)+':'+q.w,(g,st,rev)=>{const cl=g.c(CUR[q.c].tok),pts=q.pts,xe=pts[0][0]+(pts[pts.length-1][0]-pts[0][0])*rev,sh=[];
-      for(let i=0;i<pts.length;i++){if(pts[i][0]<=xe+1e-6)sh.push(pts[i]);else{const a=pts[i-1],b=pts[i],t=(xe-a[0])/(b[0]-a[0]);if(t>0)sh.push([xe,a[1]+(b[1]-a[1])*t]);break}}
+  /* the curves (the highlighted one last), with a pale underlay where highlighted; each a polyline through its table points; the
+     drawn share is clamped to 0 to 1 (a tween can start on a frame time just before set(), so an eased share dips below 0) */
+  G.curves.slice().sort((a,b)=>(a.c===S.hi)-(b.c===S.hi)).forEach(q=>add('c:'+q.c+':'+S.y+':'+Math.round(P.x1)+':'+q.w,(g,st,rev)=>{const cl=g.c(CUR[q.c].tok),pts=q.pts,xe=pts[0][0]+(pts[pts.length-1][0]-pts[0][0])*clamp(rev,0,1),sh=[];
+      for(let i=0;i<pts.length;i++){if(pts[i][0]<=xe+1e-6)sh.push(pts[i]);else{if(!i)break;const a=pts[i-1],b=pts[i],t=(xe-a[0])/(b[0]-a[0]);if(t>0)sh.push([xe,a[1]+(b[1]-a[1])*t]);break}}
       if(sh.length<2)return;const c=g.ctx,path=()=>{c.beginPath();sh.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]))};
       if(S.hi===q.c){c.save();c.globalAlpha*=.28;path();c.lineWidth=22;c.lineJoin='round';c.lineCap='round';c.strokeStyle=cl;c.stroke();c.restore()}
       path();c.lineWidth=q.w;c.lineJoin='round';c.lineCap='round';c.strokeStyle=cl;c.stroke();recP(sh,q.w,'curve',q.c)},{grow:(S.grow||[]).includes(q.c)}));
@@ -658,7 +659,7 @@ sim83('gas',['curve/still','curve','escape','glass/cold','glass/warm'],
     if(s.startsWith('curve')){const P=gplan(g,R,GAX,0);axes(g,P,R);const pts=O2.T.map((t,i)=>[P.X(t),P.Y(O2.mgL[i])]);
       /* the chips are placed clear of all eight points and the line on both stages, so the 0 °C chip keeps its place */
       const pl=placer(pbounds(P));quiet(()=>axes(g0(),P,R)).forEach(b=>pl.box(b));pl.poly(pts,6);pts.forEach(([x,y])=>pl.disc(x,y,RING+3));
-      const n=p.n,xe=pts[0][0]+(pts[7][0]-pts[0][0])*n,sh=[];for(let i=0;i<8;i++){if(pts[i][0]<=xe+1e-6)sh.push(pts[i]);else{const a=pts[i-1],b=pts[i],t=(xe-a[0])/(b[0]-a[0]);if(t>0)sh.push([xe,a[1]+(b[1]-a[1])*t]);break}}
+      const n=clamp(p.n,0,1),xe=pts[0][0]+(pts[7][0]-pts[0][0])*n,sh=[];for(let i=0;i<8;i++){if(pts[i][0]<=xe+1e-6)sh.push(pts[i]);else{if(!i)break;const a=pts[i-1],b=pts[i],t=(xe-a[0])/(b[0]-a[0]);if(t>0)sh.push([xe,a[1]+(b[1]-a[1])*t]);break}}
       if(sh.length>1){c.beginPath();sh.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.lineWidth=6;c.lineJoin='round';c.strokeStyle=E;c.stroke();recP(sh,6,'curve','O2')}
       pts.forEach(([x,y],i)=>{if(i&&x>xe+1)return;ring(g,x,y,E,st)});
       const L0=[['14.62 mg/L',E],[' at ',ink],[dC(0),Tc]],L1=[['7.56 mg/L',E],[' at ',ink],[dC(30),Tc]];

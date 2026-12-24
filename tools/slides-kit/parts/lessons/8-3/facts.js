@@ -38,7 +38,94 @@ const ARITH=[['cooling KNO3, 60 to 20 °C (g)',W.cool,'77.3'],['I do: NH4Cl, 80 
   ['we do: half, for 50 g of water (g)',W.wedoHalf,'11.45'],['we do: as printed (g)',r1(W.wedoHalf),'11.5'],['below: room left at 40 °C (g)',W.more,'12.9'],['above: 30 g in 50 g of water, per 100 g (g)',W.per100,'60'],
   ['above: solid at the bottom in 50 g of water (g)',W.solid,'8.55'],['above: as printed (g)',r1(W.solid),'8.6'],['readT: the temperature for 40 g of NH4Cl (°C)',Math.round(W.tempT),'26'],
   ['the KNO3 and NaCl crossing (°C)',CROSS,'22.96']];
-const NUM=[];
+/* the deck's own constants: the curves' basis (g per 100 g of water), the bus model's seats, the checkpoint routine's think, talk and
+   write seconds, the hours of the TCEQ mean, the dawn reading of u83-r11, the missions (lesson sheet, "Missions") */
+const BASIS=100,BUS=8,ROUTINE=[30,60,90],MEANH=24,DAWN=4.2,MISSIONS=[['Reading the curves',6,'readings'],['Saturated or not',4,'cases'],['Ponds and hand warmers',4,'cases']];
+const rd=Math.round,inc=a=>a.every((x,i)=>!i||x>a[i-1]),dec=a=>a.every((x,i)=>!i||x<a[i-1]),o2=T=>O2.v[O2.T.indexOf(T)];
+/* every line of the slides that prints a number: [slide, the text as the slide shows it (sub- and superscripts as characters), true when
+   each of its numbers recomputes from the data above]; the feedback lines of the checks (data-fb) count as the slide's text */
+const NUM=[
+  ['s02','Still 8 riders.',BUS===8],
+  ['s04','Fresh water holds 14.62 mg/L of oxygen at 0 °C. About how much at 30 °C?',o2(0)===14.62&&o2(30)!==undefined],
+  ['s06','At 20 °C, 100 g of water holds 35.9 g of salt, or 203.9 g of sugar.',read('NaCl',20)===35.9&&SUC[2]===203.9&&BASIS===100],
+  ['s08','It is in grams per 100 g of water.',BASIS===100],
+  ['s08','Potassium nitrate (KNO₃) rises from 13.6 g to 242.5 g.',read('KNO3',0)===13.6&&read('KNO3',100)===242.5&&inc(SOL.KNO3)],
+  ['s08','Sodium chloride (NaCl) barely changes: 35.6 g to 39.0 g.',read('NaCl',0)===35.6&&read('NaCl',100)===39.0&&read('NaCl',100)-read('NaCl',0)<TOL*2],
+  ['s08','Which dissolves more in 100 g of water at 20 °C: KNO₃ or NaCl? Which at 60 °C?',read('NaCl',20)>read('KNO3',20)&&read('KNO3',60)>read('NaCl',60)],
+  ['s08','NaCl at 20 °C; KNO₃ at 60 °C',read('NaCl',20)>read('KNO3',20)&&read('KNO3',60)>read('NaCl',60)],
+  ['s08','The curves cross. 20 °C: NaCl 35.9 g, KNO₃ 31.9 g. 60 °C: KNO₃ 109.2 g.',read('NaCl',20)===35.9&&read('KNO3',20)===31.9&&read('KNO3',60)===109.2&&CROSS>20&&CROSS<60],
+  ['s08','At 20 °C, NaCl\'s 35.9 g is more than KNO₃\'s 31.9 g.',read('NaCl',20)===35.9&&read('KNO3',20)===31.9],
+  ['s08','At 60 °C, KNO₃ dissolves 109.2 g, far more than NaCl\'s 37.0 g.',read('KNO3',60)===109.2&&read('NaCl',60)===37.0],
+  ['s09','Sodium sulfate rises to about 50 g at 32.4 °C, then falls.',NA2SO4.peak.s===50&&NA2SO4.peak.T===32.4&&NA2SO4.s[NA2SO4.s.length-1]<NA2SO4.peak.s],
+  ['s09','Cerium(III) sulfate falls from 21.0 g to 3.6 g.',CE.s[0]===21.0&&CE.s[CE.s.length-1]===3.6&&dec(CE.s)],
+  ['s09','Sugar dissolves far more: 179.2 g at 0 °C, 487.2 g at 100 °C.',SUC[0]===179.2&&SUC[10]===487.2&&SUC[10]>BASIS*2],
+  ['s09','It falls from 21.0 g at 0 °C to 3.6 g at 65 °C.',CE.T[0]===0&&CE.s[0]===21.0&&CE.T[CE.T.length-1]===65&&CE.s[CE.s.length-1]===3.6],
+  ['s09','Sodium chloride rises slightly, from 35.6 g to 39.0 g.',read('NaCl',0)===35.6&&read('NaCl',100)===39.0],
+  ['s09','Sodium sulfate rises steeply to 32.4 °C, then falls.',NA2SO4.peak.T===32.4],
+  ['s09','Sodium sulfate: USGS, 1923. Cerium(III) sulfate: data of 1904, 0 to 65 °C.',CE.T[0]===0&&CE.T[CE.T.length-1]===65], // the years: the sources' dates (chem.js SAYS)
+  ['s10','KCl at 40 °C: up to the curve, across: 40.0 g.',agrees(read('KCl',40),'40.0')],
+  ['s10','At what temperature does 100 g of water hold just 40 g of NH₄Cl?',W.tempT>20&&W.tempT<30],
+  ['s10','Across from 40 g to the NH₄Cl curve, then down: about 26 °C.',rd(W.tempT)===26],
+  ['s10','A reading within ±2 g per 100 g of water is accepted.',TOL===2],
+  ['s10','From the curves, about how much KCl dissolves in 100 g of water at 80 °C?',rd(read('KCl',80))===51],
+  ['s10','about 38 g',rd(read('NaCl',80))===38],['s10','about 51 g',rd(read('KCl',80))===51],['s10','about 65 g',rd(read('NH4Cl',80))===65],
+  ['s10','The KCl curve reads 51.2 g at 80 °C.',read('KCl',80)===51.2],
+  ['s10','That is sodium chloride at 80 °C.',rd(read('NaCl',80))===38],['s10','That is ammonium chloride at 80 °C.',rd(read('NH4Cl',80))===65],
+  ['s11','Plot the solute added per 100 g of water.',BASIS===100],
+  ['s11','50 g of KNO₃ in 100 g of water at 40 °C.',klass('KNO3',40,50)==='below'],
+  ['s11','The curve reads 62.9 g. About 12.9 g more could dissolve.',read('KNO3',40)===62.9&&agrees(W.more,'12.9')],
+  ['s11','Within ±2 g of the curve, treat it as saturated.',TOL===2],
+  ['s11','A clear solution holds 110 g of NaNO₃ in 100 g of water at 60 °C.',klass('NaNO3',60,110)==='below'],
+  ['s11','The curve reads 123.7 g at 60 °C. About 14 g more could dissolve.',read('NaNO3',60)===123.7&&rd(W.r5)===14],
+  ['s11','110 g is about 14 g below the curve. That is outside ±2 g.',rd(W.r5)===14&&W.r5>TOL],
+  ['s11','The curve reads 123.7 g, more than 110 g.',read('NaNO3',60)===123.7&&123.7>110],
+  ['s12','30 g of KCl goes into 50 g of water at 50 °C. Where is its point?',klass('KCl',50,W.per100)==='above'],
+  ['s12','30 g in 50 g of water is 60 g per 100 g. The curve reads 42.9 g.',W.per100===60&&read('KCl',50)===42.9],
+  ['s12','Curves are per 100 g of water.',BASIS===100],['s12','Scale first: for 50 g of water, double the grams.',BASIS/50===2],
+  ['s15','100 g of water, saturated with KNO₃ at 60 °C: 109.2 g dissolved.',read('KNO3',60)===109.2],
+  ['s15','Cool it to 20 °C. What will you see?',read('KNO3',20)<read('KNO3',60)],
+  ['s15','At 20 °C it holds only 31.9 g. 77.3 g crystallizes.',read('KNO3',20)===31.9&&agrees(W.cool,'77.3')],
+  ['s15','For 50 g of water, take half.',50/BASIS===.5],
+  ['s15','50 g of water is saturated with KNO₃ at 50 °C (84.2 g per 100 g). It cools to 20 °C (31.9 g per 100 g). About how much crystallizes?',read('KNO3',50)===84.2&&read('KNO3',20)===31.9],
+  ['s15','about 52 g',rd(W.s15)===52],['s15','about 26 g',rd(W.s15half)===26],['s15','about 42 g',rd(read('KNO3',50)/2)===42],
+  ['s15','84.2 g − 31.9 g = 52.3 g per 100 g. Half for 50 g: 26.2 g.',agrees(W.s15,'52.3')&&agrees(r1(W.s15half),'26.2')],
+  ['s15','That is for 100 g of water. Scale it to 50 g.',BASIS===100],['s15','That is half the solubility at 50 °C.',rd(read('KNO3',50)/2)===42],
+  ['s16','In one tested pouch: 51.8 °C after 1 minute.',eq(HEAT.trace[0],[1,51.8])],
+  ['s16','At most 54.8 °C, after 8 minutes.',eq(HEAT.trace[1],[8,54.8])&&HEAT.trace.every(([,t])=>t<=54.8)],
+  ['s16','Still 53.3 °C after 60 minutes.',eq(HEAT.trace[2],[60,53.3])],
+  ['s16','Above 58 °C the crystals begin to dissolve. All are dissolved at 79 °C.',HEAT.from===58&&HEAT.all===79],
+  ['s17','Water at 0 °C holds 14.62 mg/L of oxygen. About how much at 30 °C?',o2(0)===14.62],
+  ['s17','At 0 °C: 14.62 mg/L. At 30 °C: 7.56 mg/L, about half.',o2(0)===14.62&&o2(30)===7.56&&near(W.o2half,.5,.02)],
+  ['s18','A 24-hour average (mean) of 5.0 mg/L. A minimum of 3.0 mg/L.',MEANH===24&&eq(TCEQ.high,[5.0,3.0])],
+  ['s18','below 3 mg/L, most warmwater fish are stressed.',AGRI.stress===3],
+  ['s19','3. Scale to the water: 50 g of water, take half.',50/BASIS===.5],
+  ['s19','100 g of water, saturated with NH₄Cl at 80 °C, cools to 20 °C.',read('NH4Cl',80)===65.0&&read('NH4Cl',20)===37.5],
+  ['s19','65.0 g − 37.5 g = 27.5 g',agrees(W.ido,'27.5')],
+  ['s19','50 g of water, saturated with KCl at 90 °C, cools to 10 °C.',read('KCl',90)===53.8&&read('KCl',10)===30.9],
+  ['s19','53.8 g − 30.9 g = 22.9 g. Half: about 11.5 g',agrees(W.wedo,'22.9')&&agrees(r1(W.wedoHalf),'11.5')],
+  ['s19','1. 100 g of water, saturated with NaNO₃ at 70 °C (135.3 g), cools to 20 °C (87.3 g).',read('NaNO3',70)===135.3&&read('NaNO3',20)===87.3],
+  ['s19','135.3 g − 87.3 g = 48.0 g',agrees(W.yd1,'48.0')],
+  ['s19','2. 50 g of water is saturated with NH₄Cl at 60 °C (55.0 g per 100 g). It cools to 20 °C (37.5 g per 100 g).',read('NH4Cl',60)===55.0&&read('NH4Cl',20)===37.5],
+  ['s19','g per 100 g. Half:',BASIS===100],
+  ['s19','55.0 g − 37.5 g = 17.5 g per 100 g. Half: 8.75 g, about 8.8 g',agrees(W.yd2,'17.5')&&agrees(W.yd2half,'8.75')&&agrees(r1(W.yd2half),'8.8')],
+  ['s19','3. 100 g of water, saturated with KCl at 60 °C (45.8 g), cools to 0 °C (27.8 g).',read('KCl',60)===45.8&&read('KCl',0)===27.8],
+  ['s19','45.8 g − 27.8 g = 18.0 g',agrees(W.yd3,'18.0')],
+  ['s20','Think · 30 s',ROUTINE[0]===30],['s20','Talk · 60 s',ROUTINE[1]===60],['s20','Write · 90 s',ROUTINE[2]===90],
+  ['s22','58 79 dissolve',HEAT.from===58&&HEAT.all===79],
+  ['s22','above 79 °C, all crystals dissolve?',HEAT.all<HEAT.boil],
+  ['s22','Boiling water is well above 79 °C, so all crystals dissolve.',HEAT.all<HEAT.boil],
+  ['s23','A pond reads 4.2 mg/L of oxygen at dawn.',DAWN<TCEQ.high[0]&&DAWN>TCEQ.high[1]],
+  ['s23','What kind of number is 5.0 mg/L?',TCEQ.high[0]===5.0],
+  ['s23','No. 5.0 mg/L is a mean.',TCEQ.high[0]===5.0],
+  ['s23','4.2 mg/L is above the of 3.0 mg/L.',DAWN>TCEQ.high[1]],
+  ['s23','24-hour test minimum',MEANH===24],['s23','a 24-hour mean?',MEANH===24],['s23','above the 3.0 mg/L minimum?',TCEQ.high[1]===3.0],
+  ['s23','No, the student is not right. 5.0 mg/L is a 24-hour mean. One reading cannot test it. 4.2 mg/L is above the minimum of 3.0 mg/L.',MEANH===24&&TCEQ.high[0]===5.0&&DAWN>TCEQ.high[1]],
+  ['s24','Fresh water holds 14.62 mg/L of oxygen at 0 °C. About how much at 30 °C?',o2(0)===14.62],
+  ['s24','7.56 mg/L at 30 °C: about half.',o2(30)===7.56&&near(W.o2half,.5,.02)],
+  ['s24','Fresh water holds mg/L of oxygen at 0 °C, but only mg/L at 30 °C.',o2(0)>o2(30)],
+  ['s24','less oxygen 14.62 7.56',o2(0)===14.62&&o2(30)===7.56],
+  ['s24','Warm water holds more sugar, but less oxygen. Fresh water holds 14.62 mg/L of oxygen at 0 °C, but only 7.56 mg/L at 30 °C.',inc(SUC)&&dec(O2.v)&&o2(0)===14.62&&o2(30)===7.56],
+  ...MISSIONS.map(([n,k,w])=>['s26',`${n} ${k} ${w}`,k>0])];
 /* ---------- the captions (plan section 4) ---------- */
 const CAP={bus:'An everyday model: a full bus at a busy stop.',pondM:'An illustration of a stock pond on a still August morning.',pondD:'A sketch of the daily pattern. It is not measured data.',
   sat:'A model. Real solutions hold far more particles.',odd:'Sodium sulfate: USGS, 1923. Cerium(III) sulfate: data of 1904, 0 to 65 °C.',warmer:'The pouch stays sealed. Only the teacher resets it, with tongs.',
@@ -49,7 +136,7 @@ const has=(m,...t)=>t.every(x=>texts(m).includes(x)),none=(m,re)=>!texts(m).filt
 const joined=(m,s)=>texts(m).join(' ').includes(s);
 const STAGES=[];const S=(sim,st,what,fn)=>STAGES.push([sim,st,m=>{let p;try{p=fn(m)}catch(e){p=false}return [`${sim} ${st}: ${what}`,!!p,p?undefined:Object.assign({},m,{cur:undefined})]}]);
 /* bus */
-const bus=m=>m.riders===8&&m.seats===8&&m.caption===CAP.bus&&none(m,/same|stays|still|change/i);
+const bus=m=>m.riders===BUS&&m.seats===BUS&&m.caption===CAP.bus&&none(m,/same|stays|still|change/i);
 S('bus','full','8 seats, all full; two waiting; no rider count yet',m=>bus(m)&&m.swaps===0&&m.newRiders===0&&has(m,'8 seats, all full','bus stop')&&none(m,/riders|new/));
 S('bus','swap','two riders off, two on: 8 riders, 2 new',m=>bus(m)&&m.swaps===1&&m.newRiders===2&&has(m,'8 riders'));
 S('bus','again','two more swap: 8 riders, 4 new',m=>bus(m)&&m.swaps===2&&m.newRiders===4&&has(m,'8 riders'));
@@ -136,5 +223,5 @@ const LINES83=`window.__lines83=function(id){const m=Deck.sims[id].meta(),c=m.cu
 const PLOT83=`window.__plot83=function(id){const m=Deck.sims[id].meta(),c=m.cur,P=c&&c.plot;if(!P)return null;
   const T=x=>P.xmin+(x-P.x0)/(P.x1-P.x0)*(P.xmax-P.xmin),V=y=>(P.y1-y)/(P.y1-P.y0)*P.ymax;
   return {curves:c.lines.filter(l=>l.kind==='curve').map(l=>({id:l.id,pts:l.pts.map(q=>[T(q[0]),V(q[1])])})),rings:c.rings.map(q=>[T(q[0]),V(q[1])])}};0`;
-module.exports={NB,plain,agrees,near,eq,r1,T10,SOL,NA2SO4,CE,SUC,O2,TCEQ,AGRI,CO2,HEAT,TOL,PTS,read,tempFor,klass,CROSS,W,ARITH,NUM,STAGES,CAP,AXT,contrast,PANEL83,LINES83,PLOT83};
+module.exports={BASIS,BUS,ROUTINE,MEANH,DAWN,MISSIONS,NB,plain,agrees,near,eq,r1,T10,SOL,NA2SO4,CE,SUC,O2,TCEQ,AGRI,CO2,HEAT,TOL,PTS,read,tempFor,klass,CROSS,W,ARITH,NUM,STAGES,CAP,AXT,contrast,PANEL83,LINES83,PLOT83};
 if(require.main===module){const bad=ARITH.filter(([,x,v])=>!agrees(x,v)).concat(NUM.filter(n=>!n[2]));console.log(`facts: ${ARITH.length} printed values, ${NUM.length} lines, ${STAGES.length} stages: ${bad.length?'FAIL '+JSON.stringify(bad):'PASS'}`);process.exitCode=bad.length?1:0}

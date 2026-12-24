@@ -1,0 +1,817 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-sol" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><circle cx="56" cy="50" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="84" cy="46" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="108" cy="54" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="66" cy="64" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="98" cy="64" r="5" class="f-solu k-ink" stroke-width="2"/><rect x="52" y="86" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><rect x="66" y="86" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><rect x="80" y="86" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><rect x="94" y="86" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><rect x="59" y="72" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><rect x="73" y="72" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><rect x="87" y="72" width="14" height="14" class="f-solu k-ink" stroke-width="2"/></symbol>
+<symbol id="ic-sat" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><circle cx="52" cy="48" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="70" cy="44" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="90" cy="48" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="108" cy="44" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="60" cy="62" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="80" cy="60" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="100" cy="62" r="5" class="f-solu k-ink" stroke-width="2"/><rect x="52" y="86" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><rect x="66" y="86" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><rect x="80" y="86" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><rect x="94" y="86" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><rect x="59" y="72" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><rect x="73" y="72" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><rect x="87" y="72" width="14" height="14" class="f-solu k-ink" stroke-width="2"/><path d="M126 52v-24M120 34l6-8 6 8M146 28v24M140 46l6 8 6-8" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-unsat" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><circle cx="60" cy="56" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="96" cy="66" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="76" cy="86" r="5" class="f-solu k-ink" stroke-width="2"/></symbol>
+<symbol id="ic-super" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><circle cx="50" cy="46" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="66" cy="44" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="82" cy="46" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="98" cy="44" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="112" cy="48" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="56" cy="60" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="72" cy="62" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="88" cy="58" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="104" cy="62" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="50" cy="76" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="66" cy="78" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="82" cy="74" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="98" cy="78" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="112" cy="76" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="60" cy="92" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="76" cy="92" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="92" cy="92" r="5" class="f-solu k-ink" stroke-width="2"/><circle cx="106" cy="92" r="5" class="f-solu k-ink" stroke-width="2"/></symbol>
+<symbol id="ic-cryst" viewBox="0 0 160 120"><rect x="34" y="80" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><rect x="58" y="80" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><rect x="82" y="80" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><rect x="106" y="80" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><rect x="46" y="56" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><rect x="70" y="56" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><rect x="94" y="56" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><rect x="58" y="32" width="22" height="22" class="f-solu k-ink" stroke-width="2"/><rect x="82" y="32" width="22" height="22" class="f-solu k-ink" stroke-width="2"/></symbol>
+<symbol id="ic-curve" viewBox="0 0 160 120"><path d="M30 12v90h118" fill="none" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M34 92C70 88 104 70 144 16" fill="none" class="k-kno3" stroke-width="7" stroke-linecap="round"/></symbol>
+<symbol id="ic-do" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><circle cx="54" cy="54" r="10" class="f-o k-ink" stroke-width="3"/><circle cx="74" cy="54" r="10" class="f-o k-ink" stroke-width="3"/><circle cx="86" cy="76" r="10" class="f-o k-ink" stroke-width="3"/><circle cx="106" cy="76" r="10" class="f-o k-ink" stroke-width="3"/><circle cx="56" cy="92" r="10" class="f-o k-ink" stroke-width="3"/><circle cx="76" cy="92" r="10" class="f-o k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-m1" viewBox="0 0 160 120"><path d="M30 12v90h118" fill="none" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M34 90C70 86 104 68 144 16" fill="none" class="k-kno3" stroke-width="7" stroke-linecap="round"/><path d="M34 70C80 68 110 66 144 62" fill="none" class="k-nacl" stroke-width="7" stroke-linecap="round"/></symbol>
+<symbol id="ic-m2" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><rect x="70" y="78" width="22" height="22" class="f-solu k-ink" stroke-width="2"/></symbol>
+<symbol id="ic-m3" viewBox="0 0 160 120"><path d="M6 42h148v8C120 112 40 112 6 50Z" class="f-solv k-ink" stroke-width="4"/><circle cx="50" cy="70" r="10" class="f-o k-ink" stroke-width="3"/><circle cx="70" cy="70" r="10" class="f-o k-ink" stroke-width="3"/><circle cx="92" cy="62" r="10" class="f-o k-ink" stroke-width="3"/><circle cx="112" cy="62" r="10" class="f-o k-ink" stroke-width="3"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Saturation and solubility curves" data-sec="Lesson 8.3" data-ref="Reading §8.3">
+  <h2>Saturation and solubility curves</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>Why are pond fish in the most danger around dawn?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The page's full question: "Warm water holds more sugar and slightly more salt than cold water. Why does it hold less oxygen, and why are pond fish in the most danger around dawn?" The cover shows only its last part: the first part says that warm water holds less oxygen, which slide 3's prediction and Predict now question 3 ask. Slide 3 shows the whole question, split into three sentences; slides 17 and 18 answer it; the exit ticket (slide 24) argues it. <b>Order.</b> Unit 8: 8.1 water as a solvent; 8.2 which solutions conduct; 8.3 how much dissolves; 8.4 how fast it dissolves; 8.5 which solids form; 8.6 concentration. <b>Periods.</b> Period 1 (slides 1 to 13): a solution with a limit, the three kinds and the crystal test, reading a curve and placing a solution on it (8.3.1 and 8.3.2). Period 2 (slides 14 to 26): crystals on cooling, the hand warmer, oxygen in cold and warm water, fish at dawn, practice, the checkpoints and the exit ticket (8.3.2 to 8.3.4). <b>What comes first.</b> Lesson 8.1 (solute, solvent, grams per 100 g of water) and Unit 7 (particles move faster when warm). <b>Models.</b> Every particle picture is a model or a sketch, and its caption says what it leaves out. Every curve is drawn from the reading's data tables, straight lines between the table points. <b>Safety for the whole deck.</b> Potassium nitrate is an oxidizer: goggles, heat its solutions only on a hot plate, keep the solid away from fuels and flames. Potassium dichromate, lead(II) nitrate and potassium chlorate are data only: the deck neither draws nor names them on a slide. The hand warmer stays sealed: never opened, cut or tasted. Only the teacher resets it in boiling water, with tongs, and no students stand at the pot. <b>Honors.</b> The page's Honors box ("The sodium sulfate peak") is in slide 9's notes only: never on screen, never assessed. <b>Boundaries.</b> No rate of dissolving (8.4), no solubility rules (8.5), no molarity (8.6), no pressure law for gases beyond "at sea-level pressure", no energy numbers on slides. <b>Sources.</b> OpenStax Chemistry 2e 11.3; CK-12 16.3 to 16.5; CRC 91st ed.; USGS Bulletin 717; Seidell 1919; NBS C440; UW; Alp and Balköse 2024; USGS TM 9-A6.2; TCEQ 30 TAC §307.7; Texas A&M AgriLife; UF/IFAS; TPWD. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the question on the card aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="A full bus" data-sec="Hook" data-ref="Reading §8.3 (an everyday model)">
+  <h2>A full bus</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="bus" aria-label="A bus seen from the side, every one of its eight windows with a rider; a bus stop with two people waiting. Then two riders step off and the two waiting step on, in a second color. Then at the next stop two more riders change."></div>
+    <div class="card band fband" id="s02-band"><div class="stack">
+      <p class="line" id="s02-l0">Every seat on this bus is full. Two people wait at the stop.</p>
+      <p class="line" id="s02-l1" data-label="predict">Two riders get off, and two get on. How many riders now?</p>
+      <p class="line" id="s02-l2" data-label="two swap">Still 8 riders. But two of them are new.</p>
+      <p class="line" id="s02-l3" data-label="again">At the next stop, the same thing happens.</p>
+      <p class="line" id="s02-l4" data-label="prompt">What changed? What stayed the same?</p>
+    </div>
+    <p class="simcap lbl" id="s02-band-m0" data-cap="s02-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+  </div>
+  <aside class="notes">No chemistry yet: the deck's own everyday model (plan call 4). The riders keep changing; the number on the bus stays 8. Slide 6 returns to it: at saturation, particles leave and join at equal rates. Take answers and do not sum up. The summing card ("The riders keep changing. The number stays the same.") waits for slide 6, after the close view, so that Predict now question 1 stays open. The model's limit, for a question: particles do not wait for a free seat, and they never stop moving.</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:full",focus:"s02-sim",t:0.4,note:"A full bus: eight seats, eight riders. Two people wait at the stop. Ask: who has ridden a full bus?"},
+    {show:"s02-l1",hide:"s02-l0",t:0.4,note:"Prediction: two riders get off and two get on. How many riders now? Collect two answers; do not judge."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:swap",t:0.4,note:"Two riders step off, the two waiting step on. Still 8 riders, but two of them are new: the new ones have the second color."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:again",t:0.3,note:"At the next stop, the same thing happens: two more riders change places with two waiting people."},
+    {show:"s02-l4",hide:"s02-l3",t:0.5,note:"Ask: what changed? What stayed the same? Take answers and do not sum up; slide 6 sums it up."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Fish at the surface" data-sec="Launch" data-ref="Reading §8.3 opener">
+  <h2>Fish at the surface</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="pond" aria-label="An illustration of a stock pond in cross-section on a still August morning: the sun low on the left, fish below the surface. Then the fish rise and crowd the surface, mouths at the air."></div>
+    <div class="card band fband" id="s03-band"><div class="stack">
+      <p class="line" id="s03-l0">A Central Texas stock pond on a still August morning.</p>
+      <p class="line" id="s03-l1" data-label="gulp">Fish crowd the surface. They gulp at the air.</p>
+    </div>
+    <p class="simcap lbl" id="s03-band-m0" data-cap="s03-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="qrow" id="s03-pr" data-label="predict, write 60 s"><div class="card"><p class="big">The pond is full. What could the fish be missing?</p><ol class="frames"><li>I think the fish are missing <span class="gap"></span> because <span class="gapk"><span class="gap"></span>.</span></li></ol></div><div class="timer"></div></div>
+    <div class="card reg" id="s03-tp" data-label="Texas Parks and Wildlife"><p class="tag">Texas Parks and Wildlife</p><p>The most common cause of fish kills in Texas is low dissolved oxygen.</p></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>Warm water holds more sugar than cold water.<br>Why does it hold less oxygen?<br>Why are pond fish in the most danger around dawn?</p></div>
+  </div>
+  <aside class="notes">The page's opener: "On a still August morning, fish crowd the surface of a Central Texas stock pond. They gulp at the air. The pond is full, and nothing else looks wrong. Texas Parks and Wildlife writes that "the most common cause of fish kills in Texas is low dissolved oxygen". Before a kill, fish are often seen gulping at the surface early in the morning. Yet the same warm water would dissolve more sugar than cold water, and slightly more salt." TPWD's exact words are on the card. Do not resolve the question; slides 17 and 18 answer it. Listen for "the water is dirty" and "warm water holds more of everything" (Misconception 4 (the blueprint): "Gases dissolve more in warm water, like solids." Its correction: Oxygen falls from 14.6 mg/L at 0 °C to 7.6 mg/L at 30 °C.) The driving question as the page writes it: "Warm water holds more sugar and slightly more salt than cold water. Why does it hold less oxygen, and why are pond fish in the most danger around dawn?" The slide splits it into three sentences.</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:calm",focus:"s03-sim",t:0.3,note:"A Central Texas stock pond on a still August morning. The sun is low; the fish swim below the surface."},
+    {show:"s03-l1",hide:"s03-l0",stage:"s03-sim:gulp",t:0.4,note:"The fish rise and crowd the surface. They gulp at the air. Ask: is this normal?"},
+    {show:"s03-pr",hide:["s03-sim", "s03-band"],timer:60,t:1.25,note:"Prediction with the starter: the pond is full. What could the fish be missing? Sixty seconds of writing. Collect two answers; do not correct."},
+    {show:"s03-tp",hide:"s03-pr",t:0.5,note:"Texas Parks and Wildlife: the most common cause of fish kills in Texas is low dissolved oxygen. Before a kill, fish are often seen gulping at the surface early in the morning."},
+    {show:"s03-dq",hide:"s03-tp",t:0.8,note:"Read the driving question. Students copy it at the top of the notebook page. Do not answer it yet: slides 17 and 18 do, and the exit ticket (slide 24) argues it."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §8.3 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="scale lbl"><span>A&nbsp;=&nbsp;1 finger</span><span>B&nbsp;=&nbsp;2 fingers</span><span>C&nbsp;=&nbsp;3 fingers</span></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Salt sits at the bottom of a saturated salt solution. What happens at the solid?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Nothing. Dissolving has stopped.</span></li><li class="opt"><b>B</b><span>Particles leave and join it at equal rates.</span></li><li class="opt"><b>C</b><span>It slowly dissolves away.</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Does every solid dissolve better in hot water?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes, every solid does.</span></li><li class="opt"><b>B</b><span>No solid does.</span></li><li class="opt"><b>C</b><span>Most do, but not all.</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Fresh water holds 14.62&nbsp;mg/L of oxygen at 0&nbsp;°C. About how much at 30&nbsp;°C?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>About half</span></li><li class="opt"><b>B</b><span>About the same</span></li><li class="opt"><b>C</b><span>About twice</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers. The questions are the page's anticipation guide statements ag1, ag2 and ag5 as A, B or C; the options are the deck's own (the guide has statements only). ag3 ("A supersaturated solution is a saturated solution with extra solid at the bottom.") is slide 12; ag4 ("Cooling a hot saturated solution of potassium nitrate can make crystals form.") is slide 15.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.6,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"dissolving has stopped\" (misconception 1)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.7,note:"Count hands. Listen for \"yes, every solid does\" (misconception 2)."},
+    {show:"s04-q3",hide:"s04-q2",t:0.7,note:"Count hands. Listen for \"about twice\" (misconception 4). Keep the three counts for slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §8.3 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets, period 1"><p class="tag">I can: period 1</p><ul class="ican">
+        <li><b>8.3.1</b><span>describe a saturated solution as a balance.</span></li>
+        <li><b>8.3.1</b><span>tell the three kinds apart with one crystal.</span></li>
+        <li><b>8.3.2</b><span>read a solubility curve, and place a solution on it.</span></li></ul></div>
+      <div class="card" id="s05-ican2" data-label="targets, period 2"><p class="tag">I can: period 2</p><ul class="ican">
+        <li><b>8.3.2</b><span>find the mass that crystallizes on cooling.</span></li>
+        <li><b>8.3.3</b><span>explain how a hand warmer works.</span></li>
+        <li><b>8.3.4</b><span>explain why warm, still ponds stress fish.</span></li></ul></div>
+      <div class="words w2" id="s05-wa" data-label="words 1 and 2">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker with solute spread through it and a heap of solid at the bottom"><use href="#ic-sol"/></svg><p class="t">solubility</p><p class="es">solubilidad</p><p class="m">the most solute that dissolves at one temperature</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker with solute and a heap of solid, and two arrows, one up and one down"><use href="#ic-sat"/></svg><p class="t">saturated solution</p><p class="es">solución saturada</p><p class="m">holds as much solute as it can</p></div>
+      </div>
+      <div class="words w2" id="s05-wb" data-label="words 3 and 4">
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker with a few dissolved particles"><use href="#ic-unsat"/></svg><p class="t">unsaturated solution</p><p class="es">solución insaturada</p><p class="m">holds less than it can; more can dissolve</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker crowded with dissolved particles and no solid"><use href="#ic-super"/></svg><p class="t">supersaturated solution</p><p class="es">solución sobresaturada</p><p class="m">holds more than its solubility, with no solid</p></div>
+      </div>
+      <div class="words w2" id="s05-wc" data-label="words 5 and 6">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: crystals stacked as squares"><use href="#ic-cryst"/></svg><p class="t">crystallization</p><p class="es">cristalización</p><p class="m">solid crystals forming from a solution</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two axes and a rising curve"><use href="#ic-curve"/></svg><p class="t">solubility curve</p><p class="es">curva de solubilidad</p><p class="m">a graph of solubility against temperature</p></div>
+      </div>
+      <div class="words w1" id="s05-wd" data-label="word 7">
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker of water with three oxygen molecules"><use href="#ic-do"/></svg><p class="t">dissolved oxygen</p><p class="es">oxígeno disuelto</p><p class="m">oxygen gas dissolved in water, in milligrams per liter (mg/L)</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span class="lg">Amounts</span><span><i class="i-m">g</i>mass (g)</span><span><i class="i-t">°C</i>temperature (°C)</span><span><i class="i-e">mg/L</i>concentration: dissolved oxygen (mg/L)</span><span class="lg">Parts</span><span class="lsw f8-solv">solvent</span><span class="lsw f8-solu">solute</span><span class="lg">Curves</span><span><svg class="sw" viewBox="0 0 92 46" aria-hidden="true"><path d="M4 36C30 34 60 24 88 6" fill="none" class="k-kno3" stroke-width="6" stroke-linecap="round"/><path d="M4 26h84" class="k-nacl" stroke-width="6" stroke-linecap="round"/></svg>each salt has its own color and its name</span></div>
+  </div>
+  <aside class="notes">The color code: Unit 8's, as Lesson 8.1 set it, with three amounts. A mass in grams is brown (--warm), a temperature in °C is orange (--temp), a dissolved-oxygen concentration in mg/L is violet (--e). A chip that holds both a mass and a temperature colors each part. The two browns are never the only sign: a mass always carries "g", a temperature "°C". The solvent is a pale blue fill and the solute a pale sand fill, always with the word. Each salt's curve has its own color, and its formula is always written at the curve. The seven words are the glossary's, each meaning cut to 14 words or fewer, with the Spanish cognates. Others said where they come up: seed crystal (cristal semilla), photosynthesis (fotosíntesis), respiration (respiración), hydrate (hidrato).</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.4,note:"Read the three targets of period 1. Students copy 8.3.1 and 8.3.2. They rate themselves on slide 25."},
+    {show:"s05-ican2",hide:"s05-ican",t:0.4,note:"Read the targets of period 2: 8.3.2 again, 8.3.3 and 8.3.4."},
+    {show:"s05-wa",hide:"s05-ican2",t:0.45,note:"Choral reading: English term, then the Spanish cognate. Solubility: the most solute that dissolves at one temperature. Saturated solution: holds as much solute as it can."},
+    {show:"s05-wb",hide:"s05-wa",t:0.45,note:"Unsaturated solution: holds less than it can; more can dissolve. Supersaturated solution: holds more than its solubility, with no solid."},
+    {show:"s05-wc",hide:"s05-wb",t:0.45,note:"Crystallization: solid crystals forming from a solution. Solubility curve: a graph of solubility against temperature."},
+    {show:"s05-wd",hide:"s05-wc",t:0.4,note:"Dissolved oxygen: oxygen gas dissolved in water, in milligrams per liter. Read \"mg/L\" as \"milligrams per liter\"."},
+    {show:"s05-leg",t:0.45,note:"Color code: grams brown, degrees Celsius orange, milligrams per liter violet, each with its unit. Solvent and solute are pale fills with their words. Each salt has its own color and its name."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Spoonful after spoonful" data-sec="Saturation" data-ref="Reading §8.3.1">
+  <h2>Spoonful after spoonful</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="sat" aria-label="A model: a beaker of water on a table, a spoon over it and a bowl of sugar beside it. Four dissolved particles spread through the water; then twelve; then a heap of solid stays at the bottom. Then a circle zooms on the solid's surface: two particles leave the solid and two others join it, with counters for each."></div>
+    <div class="ptrow rows b11" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="one spoonful">Stir one spoonful of sugar into water. It dissolves.</p>
+      <p class="caprow" id="s06-p1" data-label="more">More spoonfuls dissolve too.</p>
+      <p class="caprow" id="s06-p2" data-label="predict">Keep adding. Will every spoonful dissolve?</p>
+      <p class="caprow" id="s06-p3" data-label="the limit">Some sugar stays at the bottom, however long you stir.</p>
+      <p class="caprow" id="s06-p4" data-label="close up">Look closely at the solid's surface.</p>
+      <p class="caprow" id="s06-p5" data-label="predict">At the limit, has dissolving stopped?</p>
+      <p class="caprow" id="s06-p6" data-label="watch the surface">Two particles leave the solid. Two others join it.</p>
+    </div><p class="simcap lbl" id="s06-row-m0" data-cap="s06-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s06-cv" data-label="rule"><div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Solubility is the most solute that dissolves in water at one temperature.</p><p class="big">At 20&nbsp;°C, 100&nbsp;g of water holds 35.9&nbsp;g of salt, or 203.9&nbsp;g of sugar.</p></div></div>
+    <div class="pcover" id="s06-cv2" data-label="card">      <div class="card" id="s06-c1" data-label="like the bus"><p class="tag">Like the bus</p><p>Like the bus: the particles keep changing. The number stays the same.</p></div></div>
+    <div class="pcover" id="s06-cv3" data-label="rule"><div class="card rule reg" id="s06-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">At saturation, particles leave and join the solid at the same rate.</p><p class="big">Joining it is crystallization.</p></div></div>
+    <div class="pcover pchk" id="s06-cq" data-label="check">      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">A crystal sits, sealed, in its own solution at one temperature. After a week, its mass is unchanged. Why?</p>
+        <ol class="opts col1" id="s06-opts" data-lay="col"><li class="opt" id="s06-a" data-ok="0" data-fb="In an unsaturated solution the crystal shrinks. Its mass held steady."><b>A</b><span>Unsaturated: it will dissolve.</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. The steady mass shows a balance. Dissolving did not stop."><b>B</b><span>Saturated: particles leave and join at equal rates.</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="In a supersaturated solution a crystal grows quickly. This one did not change."><b>C</b><span>Supersaturated: it will grow.</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. The steady mass shows a balance. Dissolving did not stop.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.3.1, "A solution with a limit" (a neutral title here, so that the prediction stays open; plan call 5): "Stir sugar into water a spoonful at a time. At first each spoonful dissolves. Keep adding, and you reach a limit. No matter how long you stir, some sugar stays undissolved. The greatest mass of solute that dissolves in a given mass of solvent, at a given temperature, is its solubility. This is with the solution in balance with undissolved solute." "At the limit, dissolving does not stop. Particles keep leaving the solid and entering the solution. Dissolved particles keep returning to the solid. That is crystallization. In a saturated solution the two happen at the same rate. So the amount dissolved stays the same." The callout: "The amounts stay the same, but neither process stops." The picture is a model: real solutions hold far more particles. Predict now question 1 is answered here. Misconception 1 (the blueprint): "In a saturated solution, dissolving has stopped." Its correction: Particles keep leaving and joining at equal rates; an added crystal neither shrinks nor grows overall. The check is u83-s2; the bank's fourth option, said: "too large to dissolve any further": size changes how fast a solid dissolves, not how much (Lesson 8.4).</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-p0", "s06-sim", "s06-row"],stage:"s06-sim:one",focus:"s06-sim",t:0.25,note:"Stir one spoonful of sugar into water. It dissolves: four particles stand for it, spread through the water."},
+    {show:"s06-p1",hide:["s06-p0"],stage:"s06-sim:more",t:0.25,note:"More spoonfuls dissolve too: twelve particles now, still spread evenly."},
+    {show:"s06-p2",hide:["s06-p1"],t:0.3,note:"Prediction: keep adding. Will every spoonful dissolve? Hands up for yes, then no. Count; do not judge."},
+    {show:"s06-p3",hide:["s06-p2"],stage:"s06-sim:limit",t:0.3,note:"Some sugar stays at the bottom, however long you stir. The prediction's answer: no. The water has reached a limit."},
+    {show:["s06-rule", "s06-cv"],hide:["s06-sim", "s06-row"],t:1.0,note:"Students copy the rule card: solubility is the most solute that dissolves in water at one temperature. At 20 °C, 100 g of water holds 35.9 g of salt, or 203.9 g of sugar."},
+    {show:["s06-p4", "s06-sim", "s06-row"],hide:["s06-cv", "s06-p3"],stage:"s06-sim:close/still",focus:"s06-sim",t:0.25,note:"Look closely at the solid's surface: the circle zooms in. Both counters read 0."},
+    {show:"s06-p5",hide:["s06-p4"],t:0.3,note:"Prediction: at the limit, has dissolving stopped? Hands up for yes, then no. Listen for \"nothing happens\" (misconception 1)."},
+    {show:"s06-p6",hide:["s06-p5"],stage:"s06-sim:close",t:0.3,note:"Two particles leave the solid. Two others join it, at the same time. The counters read 2 and 2; dissolved: still 12. The prediction's answer: no, it has not stopped."},
+    {show:["s06-c1", "s06-cv2"],hide:["s06-sim", "s06-row"],t:0.3,note:"Back to the bus on slide 2: the riders keep changing, and the number stays the same. The particles do the same."},
+    {show:["s06-rule2", "s06-cv3"],hide:"s06-cv2",t:1.0,note:"Students copy the rule card: at saturation, particles leave and join the solid at the same rate. Joining it is crystallization."},
+    {show:["s06-check", "s06-cq"],hide:"s06-cv3",t:0.5,note:"Hands up for A, B or C. The check stands alone. Say it: the jar is sealed, and the temperature is steady."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-b": "right", "s06-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: the solution is saturated: the steady mass shows a balance, not that dissolving stopped. A (unsaturated): in an unsaturated solution the crystal shrinks; its mass held steady for a week. C (supersaturated): a crystal in a supersaturated solution grows quickly; this one did not change."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="One crystal tells them apart" data-sec="Saturation" data-ref="Reading §8.3.1">
+  <h2>One crystal tells them apart</h2>
+  <div class="body">
+    <div class="pcover" id="s07-cv" data-label="rule"><div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Holds less than it can: unsaturated.</p><p class="big">Holds as much as it can: saturated.</p><p class="big">Holds more than its solubility: supersaturated.</p></div></div>
+    <div class="sim" id="s07-sim" data-sim="seed" aria-label="Three clear beakers, A, B and C, of one salt at one temperature, each with one small crystal on its bottom. In A the crystal shrinks away. In B it stays, with two small arrows, leave and join. In C it grows and more crystals spread over the bottom."></div>
+    <div class="ptrow rows b10" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s07-p0" data-label="the seed crystals">Drop one small crystal, a seed crystal, into each solution.</p>
+      <p class="caprow" id="s07-p1" data-label="predict">What will each crystal do?</p>
+    </div></div>
+    <div class="pcover pchk" id="s07-cq" data-label="check">      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s07-q">One crystal went into each. A: it dissolved. B: no more dissolved overall. C: it grew, and crystals spread. What are A, B and C?</p>
+        <ol class="opts col1" id="s07-opts" data-lay="col"><li class="opt" id="s07-a" data-ok="0" data-fb="A crystal that dissolves shows there was room for more. A was unsaturated."><b>A</b><span>saturated, unsaturated, supersaturated</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="Crystals spreading through C show it held more than its solubility."><b>B</b><span>unsaturated, supersaturated, saturated</span></li><li class="opt" id="s07-c" data-ok="1" data-fb="Right. Dissolving shows room for more. Growing shows more than the solubility."><b>C</b><span>unsaturated, saturated, supersaturated</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">C. Dissolving shows room for more. Growing shows more than the solubility.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s07-cv3" data-label="the table"><table class="tbl fill sd" id="s07-tbl">
+        <thead><tr><th>Add one crystal</th><th>What it does</th><th>The solution was</th></tr></thead>
+        <tbody>
+          <tr><td>to solution A</td><td>dissolves</td><td>unsaturated</td></tr>
+          <tr><td>to solution B</td><td>no more dissolves overall</td><td>saturated</td></tr>
+          <tr><td>to solution C</td><td>grows; the extra crystallizes</td><td>supersaturated</td></tr>
+        </tbody></table></div>
+    <div class="pcover" id="s07-cv4" data-label="card">      <div class="card" id="s07-c1" data-label="not in balance"><p class="tag">Not in balance</p><p>A supersaturated solution is not in balance. Once crystals start, the extra crystallizes.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §8.3.1, "Unsaturated, saturated, supersaturated": "An unsaturated solution holds less solute than it could dissolve at its temperature. A saturated solution holds as much as it can. A supersaturated solution holds more than its solubility. It is not in balance. The extra solute stays dissolved only until crystals start." "One added crystal tells the three apart. In an unsaturated solution, it dissolves. In a saturated solution, no more dissolves overall. Particles leave and join the crystal at equal rates. In a supersaturated solution, the crystal grows." "No more dissolves overall": particles still leave and join, at equal rates (slide 6). CK-12 16.3 and 16.5; OpenStax calls supersaturated solutions "nonequilibrium states". The beakers carry no names on purpose: the check asks for them. The check is u83-r2; the dropped option, said: "supersaturated, saturated, unsaturated" (both ends reversed).</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-rule", "s07-cv"],t:1.0,note:"The rule first, a definition. Students copy the three kinds: holds less than it can, unsaturated; as much as it can, saturated; more than its solubility, supersaturated."},
+    {show:["s07-p0", "s07-sim", "s07-row"],hide:"s07-cv",stage:"s07-sim:drop",focus:"s07-sim",t:0.25,note:"Three clear solutions of one salt at one temperature. Drop one small crystal, a seed crystal, into each. Say the term once: seed crystal."},
+    {show:"s07-p1",hide:["s07-p0"],t:0.5,note:"Prediction: what will each crystal do? Students write one word for each beaker. Collect two answers; do not judge."},
+    {stage:"s07-sim:A",t:0.3,note:"Beaker A: the crystal shrinks away. It dissolves. Ask: was there room for more solute?"},
+    {stage:"s07-sim:B",t:0.3,note:"Beaker B: the crystal stays. Particles leave and join it at equal rates, so no more dissolves overall."},
+    {stage:"s07-sim:C",t:0.3,note:"Beaker C: the crystal grows, and more crystals spread over the bottom. The extra solute crystallizes."},
+    {show:["s07-check", "s07-cq"],hide:["s07-sim", "s07-row"],t:0.5,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s07-ans",hide:"s07-q",cls:{"s07-c": "right", "s07-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: unsaturated, saturated, supersaturated. Dissolving shows room for more; growing shows more than the solubility. A (saturated, unsaturated, supersaturated): a crystal that dissolves shows there was room for more: A was unsaturated. B (unsaturated, supersaturated, saturated): crystals spreading through C show it held more than its solubility."},
+    {show:"s07-cv3",hide:"s07-cq",t:0.6,note:"The reading's table, one row a solution: what the added crystal does, and what the solution was. Students copy it."},
+    {show:["s07-c1", "s07-cv4"],hide:"s07-cv3",t:0.5,note:"A supersaturated solution is not in balance. Once crystals start, the extra crystallizes until what stays dissolved falls to the solubility."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="Solubility curves" data-sec="Curves" data-ref="Reading §8.3.2">
+  <h2>Solubility curves</h2>
+  <div class="body">
+    <div class="pcover" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A solubility curve shows the solubility at each temperature.</p><p class="big">It is in grams per 100&nbsp;g of water.</p></div></div>
+    <div class="sim" id="s08-sim" data-sim="curves" aria-label="A graph: temperature from 0 to 100 degrees Celsius across, solubility in grams per 100 grams of water up the side, from 0 to 250. Then the potassium nitrate curve draws from left to right, 13.6 grams at 0 degrees to 242.5 grams at 100 degrees. Then the nearly flat sodium chloride curve, 35.6 to 39.0 grams. Then dashed guides up from 20 and 60 degrees with a dot on each curve."></div>
+    <div class="ptrow rows b10" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="the axes">Temperature runs across. Solubility runs up the side.</p>
+      <p class="caprow" id="s08-p1" data-label="predict">Warm the water. Will more potassium nitrate dissolve, or less?</p>
+      <p class="caprow" id="s08-p2" data-label="KNO₃">Potassium nitrate (KNO<sub>3</sub>) rises from 13.6&nbsp;g to 242.5&nbsp;g.</p>
+      <p class="caprow" id="s08-p3" data-label="NaCl">Sodium chloride (NaCl) barely changes: 35.6&nbsp;g to 39.0&nbsp;g.</p>
+    </div></div>
+    <div class="pcover" id="s08-cv2" data-label="card">      <div class="card" id="s08-c1" data-label="most salts"><p class="tag">Most salts</p><p>Most salts here dissolve more as water warms. Some far more, some barely.</p></div></div>
+    <div class="sidecol col acc" id="s08-side">
+      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">Which dissolves more in 100&nbsp;g of water at 20&nbsp;°C: KNO<sub>3</sub> or NaCl? Which at 60&nbsp;°C?</p>
+        <ol class="opts col1" id="s08-opts" data-lay="col"><li class="opt" id="s08-a" data-ok="1" data-fb="Right. The curves cross. 20&nbsp;°C: NaCl 35.9&nbsp;g, KNO₃ 31.9&nbsp;g. 60&nbsp;°C: KNO₃ 109.2&nbsp;g."><b>A</b><span>NaCl at 20&nbsp;°C; KNO<sub>3</sub> at 60&nbsp;°C</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="At 20&nbsp;°C, NaCl&#x27;s 35.9&nbsp;g is more than KNO₃&#x27;s 31.9&nbsp;g."><b>B</b><span>KNO<sub>3</sub> at both temperatures</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="At 60&nbsp;°C, KNO₃ dissolves 109.2&nbsp;g, far more than NaCl&#x27;s 37.0&nbsp;g."><b>C</b><span>NaCl at both temperatures</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">A. The curves cross. 20&nbsp;°C: NaCl 35.9&nbsp;g, KNO<sub>3</sub> 31.9&nbsp;g. 60&nbsp;°C: KNO<sub>3</sub> 109.2&nbsp;g.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §8.3.2, "Solubility curves": "A solubility curve plots a substance's solubility against temperature. The curves here give grams of solute per 100 g of water. Most of the salts shown dissolve more as the water warms. Some dissolve far more. Potassium nitrate rises from 13.6 g at 0 °C to 242.5 g at 100 °C. Sodium chloride barely changes, from 35.6 to 39.0 g. How much temperature matters is hard to predict" (CK-12: hard to predict). The data are the CRC's, converted from mass percent; each curve is drawn as straight lines between the table points. The two curves cross near 23 °C (22.96 °C by straight lines). The check is u83-s4; its graph stays on screen, with dashed guides at 20 °C and 60 °C, since 4 g is only 9 px on this axis. The dropped option, said: "KNO₃ at 20 °C; NaCl at 60 °C" reverses both. Potassium nitrate is an oxidizer: goggles, heat its solutions only on a hot plate, keep the solid away from fuels and flames.</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-rule", "s08-cv"],t:1.0,note:"The rule first, a definition. Students copy it: a solubility curve shows a solute's solubility at each temperature, in grams per 100 g of water."},
+    {show:["s08-p0", "s08-sim", "s08-row"],hide:"s08-cv",stage:"s08-sim:rise/still",focus:"s08-sim",t:0.3,note:"The axes: temperature runs across, from 0 °C to 100 °C. Solubility runs up the side, 0 g to 250 g per 100 g of water."},
+    {show:"s08-p1",hide:["s08-p0"],t:0.4,note:"Prediction: warm the water. Will more potassium nitrate dissolve, or less? Hands up for more, then less."},
+    {show:"s08-p2",hide:["s08-p1"],stage:"s08-sim:rise",t:0.35,note:"The potassium nitrate curve draws from left to right: 13.6 g at 0 °C to 242.5 g at 100 °C. Far more dissolves when warm."},
+    {show:"s08-p3",hide:["s08-p2"],stage:"s08-sim:flat",t:0.4,note:"Sodium chloride is nearly flat: 35.6 g at 0 °C, 39.0 g at 100 °C. Point to where the two curves cross, near 23 °C."},
+    {show:["s08-c1", "s08-cv2"],hide:["s08-sim", "s08-row"],t:0.35,note:"Most salts here dissolve more as water warms: some far more, some barely. How much is hard to predict: read each curve."},
+    {show:["s08-check", "s08-sim", "s08-side"],hide:"s08-cv2",stage:"s08-sim:flat/q",focus:"s08-sim",t:0.8,note:"Hands up for A, B or C. The graph stays beside the check, with guides up from 20 °C and 60 °C and a dot on each curve."},
+    {show:"s08-ans",hide:"s08-q",cls:{"s08-a": "right", "s08-check": "done"},t:0.9,note:"The question steps back for the answer line. A is right: NaCl at 20 °C; KNO₃ at 60 °C. The curves cross: at 20 °C NaCl reads 35.9 g and KNO₃ 31.9 g; at 60 °C KNO₃ reads 109.2 g, NaCl only 37.0 g. B (KNO₃ at both): at 20 °C, NaCl's 35.9 g is more than KNO₃'s 31.9 g. C (NaCl at both): at 60 °C, KNO₃ dissolves 109.2 g, far more than NaCl's 37.0 g."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Two more curves" data-sec="Curves" data-ref="Reading §8.3.2">
+  <h2>Two more curves</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="curves" aria-label="A graph from 0 to 60 grams per 100 grams of water: sodium sulfate rises steeply to about 50 grams at 32.4 degrees Celsius, then falls slowly to 42.7 grams at 100 degrees; cerium(III) sulfate falls from 21.0 grams at 0 degrees to 3.6 grams at 65 degrees, where its data stop."></div>
+    <div class="ptrow rows b21" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="predict">Does every solid dissolve more in warmer water?</p>
+      <p class="caprow" id="s09-p1" data-label="sodium sulfate">Sodium sulfate rises to about 50&nbsp;g at 32.4&nbsp;°C, then falls.</p>
+      <p class="caprow" id="s09-p2" data-label="cerium(III) sulfate">Cerium(III) sulfate falls from 21.0&nbsp;g to 3.6&nbsp;g.</p>
+    </div><p class="simcap lbl" id="s09-row-m0" data-cap="s09-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s09-cv" data-label="rule"><div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Not every solid dissolves more when warm.</p><p class="big">Check each solid's curve.</p></div></div>
+    <div class="pcover" id="s09-cv2" data-label="card">      <div class="card" id="s09-c1" data-label="sugar"><p class="tag">Sugar</p><p>Sugar dissolves far more: 179.2&nbsp;g at 0&nbsp;°C, 487.2&nbsp;g at 100&nbsp;°C. Its curve needs its own scale.</p></div></div>
+    <div class="pcover pchk" id="s09-cq" data-label="check">      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09-q">Which salt dissolves less as the water warms, over its whole data range?</p>
+        <ol class="opts col1" id="s09-opts" data-lay="col"><li class="opt" id="s09-a" data-ok="0" data-fb="Sodium chloride rises slightly, from 35.6&nbsp;g to 39.0&nbsp;g."><b>A</b><span>Sodium chloride</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="Sodium sulfate rises steeply to 32.4&nbsp;°C, then falls. It does not fall over the whole range."><b>B</b><span>Sodium sulfate</span></li><li class="opt" id="s09-c" data-ok="1" data-fb="Right. It falls from 21.0&nbsp;g at 0&nbsp;°C to 3.6&nbsp;g at 65&nbsp;°C."><b>C</b><span>Cerium(III) sulfate</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">C. It falls from 21.0&nbsp;g at 0&nbsp;°C to 3.6&nbsp;g at 65&nbsp;°C.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.3.2, "Not every solid dissolves more when warm" (a neutral title here: the reading's answers Predict now question 2; plan call 5): "Sodium sulfate rises steeply to about 50 g at 32.4 °C. Then it falls slowly, to 42.7 g at 100 °C. Cerium(III) sulfate falls from 21.0 g at 0 °C to 3.6 g at 65 °C. Its data were measured in 1904, for one of its hydrates, from 0 to 65 °C. A hydrate is a solid with water in its crystals." "A sharp jump or a peak marks a change in the solid." Sodium acetate climbs from 82.1 g at 50 °C to 139.8 g at 60 °C; the line between is not a reading. <b>Honors, notes only, never assessed: "The sodium sulfate peak".</b> Below 32.4 °C the solid in balance is the decahydrate, Na₂SO₄·10H₂O, Glauber's salt: 5.0 g at 0 °C to 40.0 g at 30 °C. Above 32.4 °C the solid is anhydrous Na₂SO₄: 49.4 g at 35 °C to 42.7 g at 100 °C. The two curves meet at the peak, about 50 g (USGS, 32.38 °C "if the salts involved are pure"). The curve is really two curves, one for each solid. Predict now question 2 is answered here. Misconception 2 (the blueprint): "All solids dissolve more as water warms." Its correction: Sodium chloride barely changes, sodium sulfate peaks near 32.4 °C and falls, cerium(III) sulfate falls. The check is u83-s3; the dropped option, said: potassium dichromate (data only, never drawn) rises steeply, from 4.5 g to 95.7 g.</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-p0", "s09-sim", "s09-row"],stage:"s09-sim:odd/still",focus:"s09-sim",t:0.5,note:"New axes: 0 g to 60 g. Prediction: does every solid dissolve more in warmer water? Hands up for yes, then no."},
+    {show:["s09-p1", "s09-p2"],hide:["s09-p0"],stage:"s09-sim:odd",t:0.6,note:"Sodium sulfate rises to about 50 g at 32.4 °C, then falls slowly to 42.7 g. Cerium(III) sulfate falls from 21.0 g at 0 °C to 3.6 g at 65 °C, where its 1904 data stop. The prediction's answer: no."},
+    {show:["s09-rule", "s09-cv"],hide:["s09-sim", "s09-row"],t:1.0,note:"Students copy the rule card: not every solid dissolves more when warm. Check each solid's curve."},
+    {show:["s09-c1", "s09-cv2"],hide:"s09-cv",t:0.4,note:"Sugar dissolves far more: 179.2 g at 0 °C, 487.2 g at 100 °C. Its curve would need its own scale, so it is not on these axes."},
+    {show:["s09-check", "s09-cq"],hide:"s09-cv2",t:0.8,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s09-ans",hide:"s09-q",cls:{"s09-c": "right", "s09-check": "done"},t:0.95,note:"The question steps back for the answer line. C is right: cerium(III) sulfate falls from 21.0 g at 0 °C to 3.6 g at 65 °C (data of 1904). A (sodium chloride): it rises slightly, from 35.6 g to 39.0 g. B (sodium sulfate): it rises steeply up to 32.4 °C, then falls; it does not fall over the whole range."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Reading a curve" data-sec="Curves" data-ref="Reading §8.3.2">
+  <h2>Reading a curve</h2>
+  <div class="body">
+    <div class="pcover" id="s10-cv" data-label="rule"><div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Find the temperature. Go up to the curve. Then go across.</p><p class="big">For a temperature, go across from the mass. Then go down.</p></div></div>
+    <div class="sim" id="s10-sim" data-sim="curves" aria-label="A graph from 0 to 80 grams per 100 grams of water with three curves: potassium chloride highlighted, sodium chloride and ammonium chloride. A dashed guide goes up from 40 degrees Celsius to the potassium chloride curve and across to the axis: 40.0 grams. Then a guide goes across from 40 grams to the ammonium chloride curve and down: about 26 degrees."></div>
+    <div class="ptrow rows b10" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p0" data-label="I do">KCl at 40&nbsp;°C: up to the curve, across: 40.0&nbsp;g.</p>
+      <p class="caprow" id="s10-p1" data-label="we do">At what temperature does 100&nbsp;g of water hold just 40&nbsp;g of NH<sub>4</sub>Cl?</p>
+      <p class="caprow" id="s10-p2" data-label="across and down">Across from 40&nbsp;g to the NH<sub>4</sub>Cl curve, then down: about 26&nbsp;°C.</p>
+    </div></div>
+    <div class="pcover" id="s10-cv2" data-label="card">      <div class="card" id="s10-c1" data-label="accepted"><p class="tag">Accepted</p><p>A reading within ±2&nbsp;g per 100&nbsp;g of water is accepted.</p></div></div>
+    <div class="sidecol col acc" id="s10-side">
+      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10-q">From the curves, about how much KCl dissolves in 100&nbsp;g of water at 80&nbsp;°C?</p>
+        <ol class="opts col1" id="s10-opts" data-lay="col"><li class="opt" id="s10-a" data-ok="0" data-fb="That is sodium chloride at 80&nbsp;°C. Follow the KCl curve."><b>A</b><span>about 38&nbsp;g</span></li><li class="opt" id="s10-b" data-ok="1" data-fb="Right. The KCl curve reads 51.2&nbsp;g at 80&nbsp;°C."><b>B</b><span>about 51&nbsp;g</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="That is ammonium chloride at 80&nbsp;°C. Follow the KCl curve."><b>C</b><span>about 65&nbsp;g</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">B. The KCl curve reads 51.2&nbsp;g at 80&nbsp;°C.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §8.3.2, "Reading a curve": "To read a solubility, find the temperature on the horizontal axis. Go up to the curve. Then go across to the vertical axis. To find the temperature for a mass, go the other way. Go across from the mass to the curve, then down. A reading within ±2 g per 100 g of water is accepted." I do is the page's we1: KCl at 40 °C, 40.0 g per 100 g of water; its check, between 34.0 g at 20 °C and 45.8 g at 60 °C. That 40 °C gives 40.0 g is chance: a reading is not its temperature. We do is the page's we3: about 26 °C (37.5 g at 20 °C, 41.6 g at 30 °C), accepted within ±4 °C. "Where a curve is steep, 2 g is less than 1 °C. So when the answer is a temperature, this chapter gives its tolerance in °C." The check is u83-r4; its graph stays on screen. The plan sets its options in one row; in the side column they stand one under another. The dropped option, said: about 46 g is KCl at 60 °C.</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-rule", "s10-cv"],t:1.0,note:"The rule first, a method. Students copy both ways: up from the temperature, then across; across from the mass, then down."},
+    {show:["s10-p0", "s10-sim", "s10-row"],hide:"s10-cv",stage:"s10-sim:read",focus:"s10-sim",t:0.6,note:"I do: KCl at 40 °C. Think aloud: find 40 °C, go up to the KCl curve, then across: 40.0 g. Check: between 34.0 g at 20 °C and 45.8 g at 60 °C."},
+    {show:["s10-c1", "s10-cv2"],hide:["s10-sim", "s10-row"],t:0.35,note:"A reading within ±2 g per 100 g of water is accepted. Readings by eye differ a little; the tolerance allows for it."},
+    {show:["s10-p1", "s10-sim", "s10-row"],hide:["s10-cv2", "s10-p0"],stage:"s10-sim:read",focus:"s10-sim",t:0.5,note:"We do: at what temperature does 100 g of water hold just 40 g of NH₄Cl? Students say each step before the press: find 40 g, go across to the NH₄Cl curve, then down."},
+    {show:"s10-p2",hide:["s10-p1"],stage:"s10-sim:readT",t:0.4,note:"Across from 40 g to the NH₄Cl curve, then down: about 26 °C. Accept 22 °C to 30 °C (±4 °C)."},
+    {show:["s10-check", "s10-side"],hide:"s10-row",stage:"s10-sim:read/q",t:0.75,note:"Hands up for A, B or C. The graph stays beside the check, with the three curves and no guide."},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-b": "right", "s10-check": "done"},t:0.9,note:"The question steps back for the answer line. B is right: the KCl curve reads 51.2 g at 80 °C, about 51 g. A (about 38 g): that is sodium chloride at 80 °C; follow the KCl curve. C (about 65 g): that is ammonium chloride at 80 °C; follow the KCl curve."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="A point on the graph" data-sec="Curves" data-ref="Reading §8.3.2">
+  <h2>A point on the graph</h2>
+  <div class="body">
+    <div class="pcover" id="s11-cv" data-label="rule"><div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Plot the solute added per 100&nbsp;g of water.</p><p class="big">Below the curve, the solution is unsaturated.</p></div></div>
+    <div class="sim" id="s11-sim" data-sim="curves" aria-label="A graph from 0 to 250 grams per 100 grams of water with the potassium nitrate and sodium nitrate curves. A point at 40 degrees Celsius and 50 grams sits below the potassium nitrate curve, which reads 62.9 grams there; a bracket between them: 12.9 grams more could dissolve."></div>
+    <div class="ptrow rows b20" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="I do">50&nbsp;g of KNO<sub>3</sub> in 100&nbsp;g of water at 40&nbsp;°C.</p>
+      <p class="caprow" id="s11-p1" data-label="below the curve">The curve reads 62.9&nbsp;g. About 12.9&nbsp;g more could dissolve.</p>
+    </div></div>
+    <div class="pcover" id="s11-cv2" data-label="card">      <div class="card" id="s11-c1" data-label="near the curve"><p class="tag">Near the curve</p><p>Within ±2&nbsp;g of the curve, treat it as saturated. Test with a crystal.</p></div></div>
+    <div class="sidecol col acc" id="s11-side">
+      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">A clear solution holds 110&nbsp;g of NaNO<sub>3</sub> in 100&nbsp;g of water at 60&nbsp;°C. Read the curve. What is the solution?</p>
+        <ol class="opts col1" id="s11-opts" data-lay="col"><li class="opt" id="s11-a" data-ok="1" data-fb="Right. The curve reads 123.7&nbsp;g at 60&nbsp;°C. About 14&nbsp;g more could dissolve."><b>A</b><span>Below the curve: unsaturated</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="110&nbsp;g is about 14&nbsp;g below the curve. That is outside ±2&nbsp;g."><b>B</b><span>On the curve: saturated</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="The curve reads 123.7&nbsp;g, more than 110&nbsp;g. The point is below."><b>C</b><span>Above the curve: supersaturated</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">A. The curve reads 123.7&nbsp;g at 60&nbsp;°C. About 14&nbsp;g more could dissolve.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §8.3.2, "A point on the graph": "Plot the solute added per 100 g of water against the temperature. Below the curve, all of it dissolves. The solution is unsaturated. Within ±2 g of the curve, a graph cannot tell saturated from nearly saturated. Treat the point as at the curve, and use a crystal to decide." I do is the page's we4: 50 g of KNO₃ in 100 g of water at 40 °C; the curve reads 62.9 g, so the point is below it: unsaturated, and about 12.9 g more could dissolve. The water is already 100 g, so no scaling. The check is u83-r5; the sodium nitrate curve is the one to read, and the graph stays on screen. The dropped option, said: "above the curve, with solid at the bottom".</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-rule", "s11-cv"],t:1.0,note:"The rule first, a method. Students copy it: plot the solute added per 100 g of water. Below the curve, the solution is unsaturated."},
+    {show:["s11-p0", "s11-p1", "s11-sim", "s11-row"],hide:"s11-cv",stage:"s11-sim:below",focus:"s11-sim",t:1.0,note:"I do: 50 g of KNO₃ in 100 g of water at 40 °C. Plot the point: it sits below the curve, which reads 62.9 g. Unsaturated: about 12.9 g more could dissolve."},
+    {show:["s11-c1", "s11-cv2"],hide:["s11-sim", "s11-row"],t:0.4,note:"Within ±2 g of the curve, a graph cannot tell saturated from nearly saturated. Treat it as saturated, and test with a crystal (slide 7)."},
+    {show:["s11-check", "s11-sim", "s11-side"],hide:"s11-cv2",stage:"s11-sim:below",focus:"s11-sim",t:0.75,note:"Hands up for A, B or C. The graph stays beside the check: read the sodium nitrate curve at 60 °C."},
+    {show:"s11-ans",hide:"s11-q",cls:{"s11-a": "right", "s11-check": "done"},t:0.85,note:"The question steps back for the answer line. A is right: below the curve: unsaturated. The curve reads 123.7 g at 60 °C, so about 14 g more could dissolve. B (on the curve): 110 g is about 14 g below the curve's 123.7 g, well outside the ±2 g. C (above the curve): the curve reads 123.7 g, more than 110 g, so the point is below it."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Scaling to 100 g of water" data-sec="Curves" data-ref="Reading §8.3.1, §8.3.2">
+  <h2>Scaling to 100 g of water</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="curves" aria-label="A graph from 0 to 80 grams per 100 grams of water with the potassium chloride curve alone, and a beaker of water beside it with a spoon of crystals. Then a point at 50 degrees Celsius and 60 grams, above the curve, which reads 42.9 grams there. Then two beaker insets beside the graph: solid at the bottom, the liquid saturated; no solid at all, supersaturated."></div>
+    <div class="ptrow rows b20" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="predict">30&nbsp;g of KCl goes into 50&nbsp;g of water at 50&nbsp;°C. Where is its point?</p>
+      <p class="caprow" id="s12-p1" data-label="scaled">30&nbsp;g in 50&nbsp;g of water is 60&nbsp;g per 100&nbsp;g. The curve reads 42.9&nbsp;g.</p>
+      <p class="caprow" id="s12-p2" data-label="two cases">Above a curve, two cases are possible.</p>
+    </div></div>
+    <div class="pcover" id="s12-cv" data-label="rule"><div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Curves are per 100&nbsp;g of water.</p><p class="big">Scale first: for 50&nbsp;g of water, double the grams.</p></div></div>
+    <div class="pcover" id="s12-cv2" data-label="rule"><div class="card rule reg" id="s12-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">Above a curve, look for solid.</p><p class="big">Solid at the bottom: the liquid is saturated.</p><p class="big">No solid: supersaturated.</p></div></div>
+    <div class="pcover pchk" id="s12-cq" data-label="check">      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s12-q">Which describes a supersaturated solution?</p>
+        <ol class="opts col1" id="s12-opts" data-lay="col"><li class="opt" id="s12-a" data-ok="0" data-fb="That is a saturated solution."><b>A</b><span>It holds all the water can dissolve.</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="Solid at the bottom, with a saturated solution above it, is not supersaturated."><b>B</b><span>It is saturated, with solid at the bottom.</span></li><li class="opt" id="s12-c" data-ok="1" data-fb="Right. It is not in balance. The extra stays dissolved only until crystals start."><b>C</b><span>It holds more than its solubility, with no solid.</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">C. Not in balance: the extra stays dissolved until crystals start.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.3.2, "A point on the graph", its above-the-curve paragraph (a neutral title here; plan call 5): "Above the curve, more was added than the water can hold at that temperature. There are two possibilities. The extra lies undissolved as solid, and the liquid above it is saturated. Or no solid is left, and the solution is supersaturated. Only the sample can tell which. Look for solid." And §8.3.1: "So 50 g of water holds half as much as 100 g at the same temperature." And: "To compare a solution with them, scale it to 100 g of water first. Solid lying undissolved at the bottom is not part of the solution." The page's we5: 30 g × 100 g ÷ 50 g = 60 g per 100 g, above the curve's 42.9 g. Expect about 8.6 g of solid at the bottom of this 50 g of water (17.1 g per 100 g, halved), with a saturated liquid above it; such a KCl solution with no solid would be unusual, so the two insets stand beside the graph as general cases. Halving instead of doubling is we5's known error. Misconception 3 (the blueprint): "A supersaturated solution is the same as a saturated one with solid at the bottom." Its correction: It holds more than the solubility and has no solid; a seed crystal or a click of the disc sets off crystallization. The anticipation guide's ag3 is answered here. The check is u83-s1; the dropped option, said: "It holds less solute than it could dissolve at this temperature" is an unsaturated solution.</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-p0", "s12-sim", "s12-row"],stage:"s12-sim:above/still",focus:"s12-sim",t:0.4,note:"Prediction: 30 g of KCl goes into 50 g of water at 50 °C. Where is its point? Students point: above, on or below the curve."},
+    {show:["s12-rule", "s12-cv"],hide:["s12-sim", "s12-row"],t:1.0,note:"Students copy the rule card: curves are per 100 g of water. Scale first: for 50 g of water, double the grams. Listen for \"halve it\"."},
+    {show:["s12-p1", "s12-sim", "s12-row"],hide:["s12-cv", "s12-p0"],stage:"s12-sim:above",focus:"s12-sim",t:0.4,note:"30 g in 50 g of water is 60 g per 100 g of water. At 50 °C the curve reads 42.9 g, so the point is above the curve."},
+    {show:["s12-rule2", "s12-cv2"],hide:["s12-sim", "s12-row"],t:1.0,note:"Students copy the rule card: above a curve, look for solid. Solid at the bottom: the liquid is saturated. No solid: supersaturated."},
+    {show:["s12-p2", "s12-sim", "s12-row"],hide:["s12-cv2", "s12-p1"],stage:"s12-sim:above/two",focus:"s12-sim",t:0.4,note:"Above a curve, two cases are possible: solid at the bottom with a saturated liquid above it, or no solid at all, supersaturated. For this KCl, expect about 8.6 g of solid."},
+    {show:["s12-check", "s12-cq"],hide:["s12-sim", "s12-row"],t:0.6,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s12-ans",hide:"s12-q",cls:{"s12-c": "right", "s12-check": "done"},t:0.7,note:"The question steps back for the answer line. C is right: it holds more solute than its solubility, with no solid present. It is not in balance: the extra stays dissolved only until crystals start. A (exactly as much as the water can dissolve): that is a saturated solution. B (saturated with extra solid at the bottom): solid at the bottom with a saturated solution above it is not supersaturated."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s13" data-period="1" data-title="One picture: where a solution sits" data-sec="Summary" data-ref="Reading §8.3.1, §8.3.2">
+  <h2>One picture: where a solution sits</h2>
+  <div class="body">
+    <div class="s13l"><div class="pcol" id="s13-pc"><div class="sim" id="s13-sim" data-sim="curves" aria-label="A graph from 0 to 250 grams per 100 grams of water with the potassium nitrate curve and three points at 40 degrees Celsius: below the curve, unsaturated; on it, saturated; above it with no solid, supersaturated. Then the same three points with no words."></div></div>
+    </div>
+    <div class="s13r">
+      <table class="tbl rvt" id="s13-tbl" data-label="the chain">
+        <tbody>
+          <tr><td><span class="rv" id="s13-r1" data-label="step 1"><span class="rn">1</span><span class="rx">Solubility is the most that dissolves at one temperature.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r2" data-label="step 2"><span class="rn">2</span><span class="rx">At the limit, particles leave and join at equal rates.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r3" data-label="step 3"><span class="rn">3</span><span class="rx">A crystal dissolves, stays or grows.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r4" data-label="step 4"><span class="rn">4</span><span class="rx">Read a curve: up from the temperature, then across.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r5" data-label="step 5"><span class="rn">5</span><span class="rx">Below: unsaturated. Above: look for solid.</span></span></td></tr>
+        </tbody>
+      </table>
+      <div class="card s13wc" id="s13-w" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>In a saturated solution, particles <span class="gap"></span> and <span class="gap"></span> the solid at equal rates.</li><li>A point below the curve is <span class="gapk"><span class="gap"></span>.</span></li><li>Above the curve with no solid, the solution is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">leave</span> <span class="term">join</span> <span class="term">stop</span> <span class="term">unsaturated</span> <span class="term">saturated</span> <span class="term">supersaturated</span></p><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1: where a solution sits against its curve, and what an added crystal would do. The page's review table: unsaturated, below the curve, a crystal dissolves; saturated, at the curve (±2 g), no more dissolves overall; supersaturated, above with no solid, a crystal grows and the extra crystallizes; saturated with extra solid, the solute added above the curve but the liquid at the curve. The thread: every solution has a limit, and temperature moves it. The write step's answers: leave, join; unsaturated; supersaturated ("stop" is the misconception's word). Period 1 ends here: collect three notebooks.</aside>
+  <script>Deck.frames('s13',[
+    {show:["s13-tbl", "s13-r1"],stage:"s13-sim:sum",focus:"s13-sim",t:0.35,note:"Step 1: solubility is the most that dissolves at one temperature (slide 6)."},
+    {show:"s13-r2",t:0.35,note:"Step 2: at the limit, particles leave and join at equal rates. Nothing stops (slide 6, and the bus on slide 2)."},
+    {show:"s13-r3",t:0.35,note:"Step 3: an added crystal dissolves, stays or grows: unsaturated, saturated, supersaturated (slide 7)."},
+    {show:"s13-r4",t:0.35,note:"Step 4: read a curve: up from the temperature, then across (slide 10)."},
+    {show:"s13-r5",t:0.35,note:"Step 5: below the curve, unsaturated; above it, look for solid (slides 11 and 12). Point to each of the three points in the picture."},
+    {show:"s13-w",hide:"s13-tbl",stage:"s13-sim:sum/blank",timer:90,t:1.75,note:"Ninety seconds of writing with the frames and the bank; the chain steps back, and the picture loses its words. Answers: leave, join; unsaturated; supersaturated. End of period 1; collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §8.3.1, §8.3.2">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow" id="s14-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>No. Particles <span class="gap"></span> and <span class="gap"></span> at <span class="gap"></span> rates.</li><li>It is <span class="gapk"><span class="gap"></span>,</span> because <span class="gapk"><span class="gap"></span>.</span></li><li>It <span class="gapk"><span class="gap"></span>,</span> because the solution is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">leave</span> <span class="term">join</span> <span class="term">equal</span> <span class="term">supersaturated</span> <span class="term">unsaturated</span> <span class="term">dissolves</span> <span class="term">grows</span></p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>In a saturated solution, has dissolving stopped?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">No. Particles leave and join at equal rates.</span></td></tr>
+        <tr><td>A crystal dropped into a clear solution grows. What kind of solution is it?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">Supersaturated. It held more than its solubility.</span></td></tr>
+        <tr><td>A point sits below its curve. What does an added crystal do?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">It dissolves. The solution is unsaturated.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: the bank's u83-r1 (slide 6), the crystal test (slide 7) and a point below its curve (slide 11). The frames and the bank support the written answers.</aside>
+  <script>Deck.frames('s14',[
+    {t:0.25,note:"Students read the three questions while you take attendance."},
+    {show:"s14-q",timer:90,t:1.5,note:"Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s14-a1",t:0.25,note:"No: particles leave and join the solid at equal rates, so the amount dissolved stays the same. Listen for \"it stopped\" (misconception 1)."},
+    {show:"s14-a2",t:0.25,note:"Supersaturated: it held more than its solubility, and the crystal gave the extra a place to start."},
+    {show:"s14-a3",t:0.25,note:"It dissolves: below the curve, the solution is unsaturated, and there is room for more."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="Cooling a saturated solution" data-sec="Cooling" data-ref="Reading §8.3.2">
+  <h2>Cooling a saturated solution</h2>
+  <div class="body">
+    <div class="sim" id="s15-sim" data-sim="curves" aria-label="A graph from 0 to 250 grams per 100 grams of water with the potassium nitrate curve and a point on it at 60 degrees Celsius, 109.2 grams, and a clear beaker of 100 grams of water beside it. Then the point runs down the curve to 20 degrees, 31.9 grams, crystals form on the beaker's bottom, and an arrow shows the drop: 109.2 grams minus 31.9 grams is 77.3 grams that crystallizes."></div>
+    <div class="ptrow rows b20" id="s15-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s15-p0" data-label="at 60 °C">100&nbsp;g of water, saturated with KNO<sub>3</sub> at 60&nbsp;°C: 109.2&nbsp;g dissolved.</p>
+      <p class="caprow" id="s15-p1" data-label="predict">Cool it to 20&nbsp;°C. What will you see?</p>
+      <p class="caprow" id="s15-p2" data-label="at 20 °C">At 20&nbsp;°C it holds only 31.9&nbsp;g. 77.3&nbsp;g crystallizes.</p>
+    </div></div>
+    <div class="pcover" id="s15-cv" data-label="rule"><div class="card rule reg" id="s15-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Crystals on cooling: the solubility before minus after.</p><p class="big">For 50&nbsp;g of water, take half.</p></div></div>
+    <div class="pcover" id="s15-cv2" data-label="card">      <div class="card" id="s15-c1" data-label="which salts"><p class="tag">Which salts</p><p>It works for salts whose crystals hold no water: KNO<sub>3</sub>, KCl and NH<sub>4</sub>Cl.</p></div></div>
+    <div class="pcover pchk" id="s15-cq" data-label="check">      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s15-q">50&nbsp;g of water is saturated with KNO<sub>3</sub> at 50&nbsp;°C (84.2&nbsp;g per 100&nbsp;g). It cools to 20&nbsp;°C (31.9&nbsp;g per 100&nbsp;g). About how much crystallizes?</p>
+        <ol class="opts" id="s15-opts" data-lay="row"><li class="opt" id="s15-a" data-ok="0" data-fb="That is for 100&nbsp;g of water. Scale it to 50&nbsp;g."><b>A</b><span>about 52&nbsp;g</span></li><li class="opt" id="s15-b" data-ok="1" data-fb="Right. 84.2&nbsp;g&nbsp;−&nbsp;31.9&nbsp;g&nbsp;=&nbsp;52.3&nbsp;g per 100&nbsp;g. Half for 50&nbsp;g: 26.2&nbsp;g."><b>B</b><span>about 26&nbsp;g</span></li><li class="opt" id="s15-c" data-ok="0" data-fb="That is half the solubility at 50&nbsp;°C. Subtract first."><b>C</b><span>about 42&nbsp;g</span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">B. <span class="nw">84.2&nbsp;g&nbsp;−&nbsp;31.9&nbsp;g =</span> <span class="nw">52.3&nbsp;g</span> per 100&nbsp;g. Half for 50&nbsp;g: 26.2&nbsp;g.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.3.2, "Crystals on cooling" (a neutral title here; plan call 5): "When a saturated solution of a salt such as potassium nitrate cools, its solubility falls. The solute the water can no longer hold can crystallize. For 100 g of water, the mass that crystallizes is the difference between the two solubilities. For another mass of water, scale it. 50 g of water gives half. This assumes crystals do form. A solution cooled with no crystals can stay supersaturated (§8.3.3)." The page's we7: 109.2 g − 31.9 g = 77.3 g crystallizes; its check, 31.9 g stays dissolved, and the solution is still saturated at 20 °C. "The simple difference works for salts whose crystals hold no water. Potassium nitrate, potassium chloride and ammonium chloride are examples." Hydrates (sodium sulfate below 32.4 °C, sodium acetate below about 58 °C, copper(II) sulfate) take water with them, so the difference is wrong for them. The anticipation guide's ag4 is answered here. Potassium nitrate is an oxidizer: goggles, heat its solutions only on a hot plate, keep the solid away from fuels and flames. The check is u83-s5; the dropped option, said: about 16 g is what stays dissolved in 50 g of water at 20 °C.</aside>
+  <script>Deck.frames('s15',[
+    {show:["s15-p0", "s15-sim", "s15-row"],stage:"s15-sim:cool/still",focus:"s15-sim",t:0.3,note:"100 g of water, saturated with KNO₃ at 60 °C: the point on the curve, 109.2 g dissolved. The beaker is clear."},
+    {show:"s15-p1",hide:["s15-p0"],t:0.4,note:"Prediction: cool it to 20 °C. What will you see? Students write one sentence. Collect two answers."},
+    {show:"s15-p2",hide:["s15-p1"],stage:"s15-sim:cool",t:0.55,note:"The point runs down the curve to 20 °C: the water holds only 31.9 g. The rest, 109.2 g − 31.9 g = 77.3 g, crystallizes on the bottom. 31.9 g stays dissolved: still saturated."},
+    {show:["s15-rule", "s15-cv"],hide:["s15-sim", "s15-row"],t:1.0,note:"Students copy the rule card: crystals on cooling are the solubility before minus after. For 50 g of water, take half."},
+    {show:["s15-c1", "s15-cv2"],hide:"s15-cv",t:0.35,note:"It works for salts whose crystals hold no water: KNO₃, KCl and NH₄Cl. Hydrates take water with them, so the simple difference is wrong for them."},
+    {show:["s15-check", "s15-cq"],hide:"s15-cv2",t:0.75,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s15-ans",hide:"s15-q",cls:{"s15-b": "right", "s15-check": "done"},t:0.9,note:"The question steps back for the answer line. B is right: 84.2 g − 31.9 g = 52.3 g per 100 g of water; for 50 g of water, half: 26.2 g. A (about 52 g): that is for 100 g of water; scale it to the 50 g in the problem. C (about 42 g): that is half the solubility at 50 °C; subtract the solubility at 20 °C first."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="A hand warmer" data-sec="Supersaturation" data-ref="Reading §8.3.3">
+  <h2>A hand warmer</h2>
+  <div class="body">
+    <div class="pcover" id="s16-cv" data-label="rule"><div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Saturate a solution while hot.</p><p class="big">Then cool it without crystals.</p><p class="big">It can stay supersaturated.</p></div></div>
+    <div class="sim" id="s16-sim" data-sim="warmer" aria-label="A sealed pouch of clear sodium acetate solution with a small metal disc inside, at room temperature. Then the disc bends and crystals start on it; then crystals fill the pouch: 51.8 degrees Celsius after 1 minute, 54.8 degrees at most after 8 minutes, 53.3 degrees after 60 minutes. Then the pouch in a pot of boiling water, held by tongs: crystals begin to dissolve above 58 degrees, all dissolved at 79 degrees."></div>
+    <div class="ptrow rows b21" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p0" data-label="the pouch">A sealed pouch of sodium acetate solution, with a metal disc.</p>
+      <p class="caprow" id="s16-p1" data-label="predict">Flex the disc. What will happen?</p>
+      <p class="caprow" id="s16-p2" data-label="flex">Crystals start on the disc.</p>
+      <p class="caprow" id="s16-p3" data-label="spread">They spread through the pouch.</p>
+      <p class="caprow" id="s16-p4" data-label="51.8 °C">In one tested pouch: 51.8&nbsp;°C after 1 minute.</p>
+      <p class="caprow" id="s16-p5" data-label="at most">At most 54.8&nbsp;°C, after 8 minutes.</p>
+      <p class="caprow" id="s16-p6" data-label="after an hour">Still 53.3&nbsp;°C after 60 minutes.</p>
+      <p class="caprow" id="s16-p7" data-label="reset">To reset it, the teacher heats it in boiling water.</p>
+    </div><p class="simcap lbl" id="s16-row-m0" data-cap="s16-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s16-cv2" data-label="card">      <div class="card" id="s16-c1" data-label="heat"><p class="tag">Heat</p><p>Crystallizing releases heat.</p></div></div>
+    <div class="pcover pchk" id="s16-cq" data-label="check">      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s16-q">A hot, saturated sodium acetate solution cools to room temperature. Why can it stay clear?</p>
+        <ol class="opts col1" id="s16-opts" data-lay="col"><li class="opt" id="s16-a" data-ok="1" data-fb="Right. Without a seed crystal or a jolt, the extra can stay dissolved."><b>A</b><span>Crystals need a place to start, such as a seed crystal.</span></li><li class="opt" id="s16-b" data-ok="0" data-fb="Its solubility falls as it cools. That is why it ends up supersaturated."><b>B</b><span>Cooling raises its solubility.</span></li><li class="opt" id="s16-c" data-ok="0" data-fb="Nothing needs to evaporate. The solution holds more than its solubility."><b>C</b><span>The water has evaporated.</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">A. Without a seed crystal or a jolt, the extra can stay dissolved.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s16-cv3" data-label="card">      <div class="card" id="s16-c2" data-label="reset"><p class="tag">Reset</p><p>Above 58&nbsp;°C the crystals begin to dissolve. All are dissolved at 79&nbsp;°C.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §8.3.3, "The hand warmer: a supersaturated solution": "A supersaturated solution can be made in two steps. Saturate a solution while it is hot. Then cool it without letting crystals form. Some solutes, such as sodium acetate, do not crystallize easily. So the cooled solution stays clear, though it holds more than its solubility. A seed crystal, or agitating the solution, starts the crystals." The UW: above 58 °C sodium acetate trihydrate "loses its water of hydration and begins to dissolve in that water"; cooled, the solution is "supersaturated with respect to sodium acetate trihydrate". Dissolving the trihydrate takes in heat, so crystallizing gives the same heat back, 19.7 kJ for each mole (notes only, no energy number on a slide). One tested pouch (Alp and Balköse, 2024): 51.8 °C a minute after the flex, 54.8 °C at most after 8 minutes, still 53.3 °C after 60 minutes. It stays below 58 °C, so its crystals do not dissolve while it warms your hands. A pouch's exact mix varies; that is one reason it is reset in boiling water, well above 79 °C. The hand warmer stays sealed: never opened, cut or tasted. Only the teacher resets it in boiling water, with tongs, and no students stand at the pot. The reading items u83-r7 and u83-r8 are said here; checkpoint 2 (slide 22) asks them. The check is u83-s6; the dropped option, said: "the solute has turned into a gas": it is still dissolved as ions, and no gas forms.</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-rule", "s16-cv"],t:1.0,note:"The rule first, a method. Students copy the two steps: saturate a solution while hot, then cool it without crystals. It can stay supersaturated."},
+    {show:["s16-p0", "s16-sim", "s16-row"],hide:"s16-cv",stage:"s16-sim:clear",focus:"s16-sim",t:0.25,note:"A sealed pouch of sodium acetate solution, with a metal disc. It is clear at room temperature: supersaturated."},
+    {show:["s16-p1", "s16-p0"],t:0.4,note:"Prediction: flex the disc. What will happen? Collect two answers; do not judge."},
+    {show:["s16-p2", "s16-p0"],hide:["s16-p1"],stage:"s16-sim:flex",t:0.3,note:"The disc bends, and crystals start on it. The disc gives the crystals a place to start."},
+    {show:["s16-p3", "s16-p4"],hide:["s16-p0", "s16-p0", "s16-p2", "s16-p0"],stage:"s16-sim:spread",t:0.4,note:"The crystals spread through the pouch. In one tested pouch: 51.8 °C a minute after the flex. Ask: where does the heat come from?"},
+    {show:["s16-c1", "s16-cv2"],hide:["s16-sim", "s16-row"],t:0.3,note:"Crystallizing releases heat. Dissolving these crystals took heat in; crystallizing gives it back."},
+    {show:["s16-p5", "s16-p6", "s16-sim", "s16-row"],hide:["s16-cv2", "s16-p3", "s16-p4"],stage:"s16-sim:max",focus:"s16-sim",t:0.35,note:"At most 54.8 °C, after 8 minutes. Still 53.3 °C after 60 minutes. It stays below 58 °C."},
+    {show:["s16-check", "s16-cq"],hide:["s16-sim", "s16-row"],t:0.6,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s16-ans",hide:"s16-q",cls:{"s16-a": "right", "s16-check": "done"},t:0.65,note:"The question steps back for the answer line. A is right: crystals need a place to start, such as a seed crystal; without a seed crystal or a jolt, the extra solute can stay dissolved for a long time. B (cooling raises its solubility): its solubility falls as it cools, which is why the solution ends up supersaturated. C (the water has evaporated): nothing needs to evaporate; the solution holds more than its solubility."},
+    {show:["s16-p7", "s16-sim", "s16-row"],hide:["s16-cq", "s16-p5", "s16-p6"],stage:"s16-sim:reset",focus:"s16-sim",t:0.5,note:"To reset it, the teacher heats it in boiling water, with tongs. No students at the pot. The pouch stays sealed."},
+    {show:["s16-c2", "s16-cv3"],hide:["s16-sim", "s16-row"],t:0.5,note:"Above 58 °C the crystals begin to dissolve in their own water. All are dissolved at 79 °C. Boiling water is well above both."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="Oxygen in cold and warm water" data-sec="Gases" data-ref="Reading §8.3.4">
+  <h2>Oxygen in cold and warm water</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="gas" aria-label="A graph: temperature from 0 to 40 degrees Celsius across, dissolved oxygen from 0 to 16 milligrams per liter up the side, and the point at 0 degrees, 14.62 milligrams per liter. Then eight points from 0 to 35 degrees and the falling line through them: 7.56 milligrams per liter at 30 degrees. Then a model: cold water holding more oxygen molecules, one leaving its surface, and warm water whose faster molecules leave, three at a time. Then a glass of chilled water on a table; then small bubbles on the inside of the glass at room temperature."></div>
+    <div class="ptrow rows b21" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0" data-label="predict">Water at 0&nbsp;°C holds 14.62&nbsp;mg/L of oxygen. About how much at 30&nbsp;°C?</p>
+      <p class="caprow" id="s17-p1" data-label="the curve">At 0&nbsp;°C: 14.62&nbsp;mg/L. At 30&nbsp;°C: 7.56&nbsp;mg/L, about half.</p>
+      <p class="caprow" id="s17-p2" data-label="escape">Warm gas molecules move faster. More escape the water's pull.</p>
+      <p class="caprow" id="s17-p3" data-label="the glass">A glass of chilled water warms on a table.</p>
+      <p class="caprow" id="s17-p4" data-label="predict">What will form inside the glass?</p>
+      <p class="caprow" id="s17-p5" data-label="inside the glass">Small bubbles form on the inside.</p>
+    </div><p class="simcap lbl" id="s17-row-m0" data-cap="s17-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s17-cv" data-label="rule"><div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Most gases dissolve less as water warms.</p></div></div>
+    <div class="pcover pchk" id="s17-cq" data-label="check">      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s17-q">Chilled water warms to room temperature. Bubbles form inside the glass. What are they?</p>
+        <ol class="opts col1" id="s17-opts" data-lay="col"><li class="opt" id="s17-a" data-ok="0" data-fb="Room temperature is far below boiling. These bubbles are air."><b>A</b><span>Water vapor: the water is boiling</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="Water does not split apart at room temperature. The gas was already dissolved."><b>B</b><span>Oxygen made as water molecules split apart</span></li><li class="opt" id="s17-c" data-ok="1" data-fb="Right. Gases are less soluble in warm water. Some dissolved air leaves."><b>C</b><span>Dissolved air coming out as its solubility falls</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">C. Gases are less soluble in warm water. Some dissolved air leaves.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s17-cv2" data-label="card">      <div class="card" id="s17-c1" data-label="a full boil"><p class="tag">A full boil</p><p>At a full boil, the large bubbles are different. They are water vapor.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §8.3.4, "Gases dissolve less when warm" (a neutral title here: the reading's answers Predict now question 3; plan call 5): "Gases behave the other way from most solids. Their solubility typically falls as the water warms. Fresh water in contact with air at sea-level pressure holds 14.62 mg/L of oxygen at 0 °C. It holds 9.09 mg/L at 20 °C, 7.56 mg/L at 30 °C and 6.95 mg/L at 35 °C. A pond a few hundred meters above sea level holds a few percent less." The data are the USGS's, from Benson and Krause, at sea-level pressure. "When water with a gas in it is warmed, all the particles move faster. The gas molecules get more energy. So they escape the pull of the water molecules more easily." Carbon dioxide does the same: 3.31 g per kg of water at 0 °C, 1.74 at 20 °C, 1.07 at 40 °C, under 1 atm of the gas. The escape picture is a model: real molecules are far smaller and more numerous. Predict now question 3 is answered here. Misconception 4 (the blueprint): "Gases dissolve more in warm water, like solids." Its correction: Oxygen falls from 14.6 mg/L at 0 °C to 7.6 mg/L at 30 °C. Misconception 5 (the blueprint): "Bubbles in warming water are steam." Its correction: The small bubbles are dissolved air coming out; only a full boil's large bubbles are water vapor. The check is u83-s7; the dropped option, said: "carbon dioxide given off by the warm glass": the glass gives off no gas.</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-p0", "s17-sim", "s17-row"],stage:"s17-sim:curve/still",focus:"s17-sim",t:0.5,note:"Prediction: water at 0 °C holds 14.62 mg/L of oxygen. About how much at 30 °C? Hands up for more, about the same, less."},
+    {show:"s17-p1",hide:["s17-p0"],stage:"s17-sim:curve",t:0.35,note:"The eight points and the falling line: 14.62 mg/L at 0 °C, 7.56 mg/L at 30 °C, about half. Fresh water, in contact with air at sea-level pressure."},
+    {show:["s17-rule", "s17-cv"],hide:["s17-sim", "s17-row"],t:1.0,note:"Students copy the rule card: most gases dissolve less as water warms. The other way from most solids."},
+    {show:["s17-p2", "s17-sim", "s17-row"],hide:["s17-cv", "s17-p1"],stage:"s17-sim:escape",focus:"s17-sim",t:0.4,note:"A model: warm gas molecules move faster, so more of them escape the pull of the water molecules. Cold water loses some too, only fewer."},
+    {show:"s17-p3",hide:["s17-p2"],stage:"s17-sim:glass/cold",t:0.25,note:"A glass of chilled water warms on a table."},
+    {show:"s17-p4",hide:["s17-p3"],t:0.35,note:"Prediction: what will form inside the glass? Students write one word. Collect two answers."},
+    {show:"s17-p5",hide:["s17-p4"],stage:"s17-sim:glass/warm",t:0.25,note:"Small bubbles form on the inside of the glass as it warms to room temperature. Do not name them yet: the check asks."},
+    {show:["s17-check", "s17-cq"],hide:["s17-sim", "s17-row"],t:0.6,note:"Hands up for A, B or C. The check stands alone. Listen for \"steam\" (misconception 5)."},
+    {show:"s17-ans",hide:"s17-q",cls:{"s17-c": "right", "s17-check": "done"},t:0.7,note:"The question steps back for the answer line. C is right: dissolved air coming out as its solubility falls: gases are less soluble in warm water. A (water vapor): room temperature is far below boiling; these bubbles are air, not steam. B (oxygen from split water): water does not split apart at room temperature; the gas was already dissolved."},
+    {show:["s17-c1", "s17-cv2"],hide:"s17-cq",t:0.35,note:"At a full boil, the large bubbles are different: they are water vapor. The small bubbles of a warming glass are air."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="A pond's day and night" data-sec="Gases" data-ref="Reading §8.3.4">
+  <h2>A pond's day and night</h2>
+  <div class="body">
+    <div class="sim" id="s18-sim" data-sim="pond" aria-label="A sketch of a pond by day: the sun high, algae and plants with small bubbles of oxygen, and an oxygen bar beside the pond, high, marked more at its top and less at its foot, with no numbers. Then night: a moon, no bubbles, fish, algae and plants still using oxygen, and the bar falls. Then dawn: the sun low, the bar at its lowest, fish at the surface."></div>
+    <div class="ptrow rows b21" id="s18-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p0" data-label="by day">By day, algae and plants make oxygen (photosynthesis).</p>
+      <p class="caprow" id="s18-p1" data-label="predict">Night comes. What will the oxygen bar do?</p>
+      <p class="caprow c40" id="s18-p2" data-label="at night">At night, none is made. Fish, algae and plants still use it (respiration).</p>
+      <p class="caprow" id="s18-p3" data-label="predict">When is the oxygen lowest?</p>
+      <p class="caprow" id="s18-p4" data-label="the lowest time">The oxygen is usually lowest right at daylight.</p>
+    </div><p class="simcap lbl" id="s18-row-m0" data-cap="s18-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s18-cv" data-label="card">      <div class="card" id="s18-c1" data-label="the Texas guide"><p class="tag">A Texas guide for fish, high use</p><p>A 24-hour average (mean) of 5.0&nbsp;mg/L. A minimum of 3.0&nbsp;mg/L.</p><p>Texas A&amp;M AgriLife: below 3&nbsp;mg/L, most warmwater fish are stressed.</p></div></div>
+    <div class="pcover pchk" id="s18-cq" data-label="check">      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s18-q">Texas pond fish kills peak after still, cloudy summer days. Why?</p>
+        <ol class="opts col1" id="s18-opts" data-lay="col"><li class="opt" id="s18-a" data-ok="0" data-fb="Fish need more oxygen when warm. Cloudy days cut the oxygen made by day."><b>A</b><span>Warm water holds less oxygen; nothing else changes.</span></li><li class="opt" id="s18-b" data-ok="1" data-fb="Right. AgriLife names all three. No single cause explains it alone."><b>B</b><span>Warm water holds less oxygen, fish need more, and clouds cut photosynthesis.</span></li><li class="opt" id="s18-c" data-ok="0" data-fb="Clouds do not block air. They dim the light, which slows photosynthesis."><b>C</b><span>Clouds block the air.</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">B. AgriLife names all three. No single cause explains it alone.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s18-cv2" data-label="card">      <div class="card" id="s18-c2" data-label="in summer"><p class="tag">In summer</p><p>In summer the causes add up. Warm water holds less. Fish need more. Cloudy days make less.</p></div></div>
+    <div class="pcover" id="s18-cv3" data-label="card">      <div class="card" id="s18-c3" data-label="one cause"><p class="tag">One cause</p><p>Solubility is one cause, not the whole story.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §8.3.4, "Fish at dawn" and "Oxygen against a criterion" (a neutral title here; plan call 5): "Oxygen in a pond rises and falls every day. In sunlight, algae and plants make oxygen by photosynthesis." TPWD: "photosynthesis stops at night and may slow down on cloudy days". "But plants and animals in the water keep using oxygen. So the oxygen falls all night." AgriLife: it "is usually lowest right at daylight". The pond picture is a sketch of the daily pattern, not measured data; the page's two-day trace is a model's, and the deck does not redraw it. TCEQ (30 TAC §307.7; ponds are surface water, §307.3): fresh water of high aquatic life use, a 24-hour mean of 5.0 mg/L and a minimum of 3.0 mg/L. Which use fits a stock pond is not given, so the criteria are a benchmark here. TCEQ applies a mean as a "minimum average over a 24-hour period", so a single reading cannot meet or miss it (u83-r11, checkpoint 3). Exceptional use: 6.0 mg/L. AgriLife: below 3 ppm stresses most warmwater fish; below 2 ppm kills some species; in fresh water 1 ppm is about 1 mg/L. "Several causes add up in summer. Warm water holds less oxygen. Fish need more of it, because their bodies work faster as the water warms. At night, algae and plants use oxygen without making any. When algae or plants die and decay, that uses oxygen too. A couple of hot, still, cloudy days in a row cut the oxygen made by day. On still days, with no wind or waves, little oxygen moves from the air into the water" (UF/IFAS). A sunny afternoon can push a pond above saturation: a supersaturated solution of oxygen. The reading item u83-r10 is said here. The check is u83-s8; the dropped option, said: "fish use less oxygen in summer": they need more when the water is warm, not less.</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-p0", "s18-sim", "s18-row"],stage:"s18-sim:day",focus:"s18-sim",t:0.35,note:"By day, algae and plants make oxygen: photosynthesis. Say the term once. The oxygen bar is high; it has no numbers."},
+    {show:"s18-p1",hide:["s18-p0"],t:0.35,note:"Prediction: night comes. What will the oxygen bar do? Students point up, level or down."},
+    {show:"s18-p2",hide:["s18-p1"],stage:"s18-sim:night",t:0.35,note:"At night, no oxygen is made. Fish, algae and plants still use it: respiration. Say the term once. The bar falls."},
+    {show:"s18-p3",hide:["s18-p2"],t:0.35,note:"Prediction: when is the oxygen lowest? Collect two answers."},
+    {show:"s18-p4",hide:["s18-p3"],stage:"s18-sim:dawn",t:0.35,note:"The oxygen is usually lowest right at daylight: it has fallen all night. The fish come to the surface. Back to slide 3."},
+    {show:["s18-c1", "s18-cv"],hide:["s18-sim", "s18-row"],t:0.75,note:"A Texas guide for fish in high-use fresh water: a 24-hour average (mean) of 5.0 mg/L and a minimum of 3.0 mg/L. AgriLife: below 3 mg/L, most warmwater fish are stressed."},
+    {show:["s18-check", "s18-cq"],hide:"s18-cv",t:0.65,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s18-ans",hide:"s18-q",cls:{"s18-b": "right", "s18-check": "done"},t:0.7,note:"The question steps back for the answer line. B is right: warm water holds less oxygen, fish need more, and cloud cuts photosynthesis. AgriLife names all three, and on still days little oxygen enters from the air. A (nothing else changes): solubility is one cause; fish need more oxygen when warm, and cloudy days cut the oxygen made by day. C (clouds block the air): clouds do not block air; they dim the light, which slows photosynthesis."},
+    {show:["s18-c2", "s18-cv2"],hide:"s18-cq",t:0.45,note:"In summer the causes add up: warm water holds less, fish need more, and cloudy days make less. Decay uses oxygen too."},
+    {show:["s18-c3", "s18-cv3"],hide:"s18-cv2",t:0.45,note:"Solubility is one cause, not the whole story. The driving question is now answered: students will argue it on slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s19" data-period="2" data-title="Crystals on cooling: I do, we do, you do" data-sec="Practice" data-ref="Reading §8.3.2">
+  <h2>Crystals on cooling: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s19-sim" data-sim="curves" aria-label="A graph from 0 to 80 grams per 100 grams of water with the ammonium chloride curve and readings at 80 degrees Celsius, 65.0 grams, and at 20 degrees, 37.5 grams. Then the potassium chloride curve with readings at 90 degrees, 53.8 grams, and at 10 degrees, 30.9 grams."></div>
+    </div></div>
+    <div class="col acc" id="s19-col">
+      <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Read both solubilities from the curve.</span></li>
+        <li><span class="k">2.</span><span>Subtract: before minus after.</span></li>
+        <li><span class="k">3.</span><span>Scale to the water: 50&nbsp;g of water, take half.</span></li></ol></div>
+      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
+        <li id="s19-i1" data-label="I do: question">100&nbsp;g of water, saturated with NH<sub>4</sub>Cl at 80&nbsp;°C, cools to 20&nbsp;°C. What mass crystallizes?</li>
+        <li id="s19-i2" data-label="I do: answer"><span class="nw">65.0&nbsp;g&nbsp;−&nbsp;37.5&nbsp;g =</span> <span class="nw">27.5&nbsp;g</span></li></ol></div>
+      <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
+        <li id="s19-w1" data-label="we do: question">50&nbsp;g of water, saturated with KCl at 90&nbsp;°C, cools to 10&nbsp;°C. What mass crystallizes?</li>
+        <li id="s19-w2" data-label="we do: answer"><span class="nw">53.8&nbsp;g&nbsp;−&nbsp;30.9&nbsp;g =</span> <span class="nw">22.9&nbsp;g</span>. Half: about 11.5&nbsp;g</li></ol></div>
+      <div class="ydw" id="s19-yd" data-label="you do">
+        <div class="qrow" id="s19-yq"><div class="card" data-zoom="none"><p>Show each step with its units.</p></div><div class="timer"></div></div>
+        <table class="tbl compact yd ydstack" id="s19-ydt" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. 100&nbsp;g of water, saturated with NaNO<sub>3</sub> at 70&nbsp;°C (135.3&nbsp;g), cools to 20&nbsp;°C (87.3&nbsp;g). What mass crystallizes?</span><span class="yfa"><span class="yf" id="s19-f1"><span class="gap"></span> g − <span class="gap"></span> g = <span class="gap"></span> g</span><span class="slot ya" data-b="s19-a1" data-label="answer 1"><span class="nw">135.3&nbsp;g&nbsp;−&nbsp;87.3&nbsp;g =</span> <span class="nw">48.0&nbsp;g</span></span></span></td></tr>
+        <tr><td><span class="yq">2. 50&nbsp;g of water is saturated with NH<sub>4</sub>Cl at 60&nbsp;°C (55.0&nbsp;g per 100&nbsp;g). It cools to 20&nbsp;°C (37.5&nbsp;g per 100&nbsp;g). What mass crystallizes?</span><span class="yfa"><span class="yf" id="s19-f2"><span class="gap"></span> g − <span class="gap"></span> g = <span class="gap"></span> g per 100&nbsp;g. Half: <span class="gap"></span> g</span><span class="slot ya" data-b="s19-a2" data-label="answer 2"><span class="nw">55.0&nbsp;g&nbsp;−&nbsp;37.5&nbsp;g =</span> <span class="nw">17.5&nbsp;g</span> per 100&nbsp;g. Half: 8.75&nbsp;g, about 8.8&nbsp;g</span></span></td></tr>
+        <tr><td><span class="yq">3. 100&nbsp;g of water, saturated with KCl at 60&nbsp;°C (45.8&nbsp;g), cools to 0&nbsp;°C (27.8&nbsp;g). What mass crystallizes?</span><span class="yfa"><span class="yf" id="s19-f3"><span class="gap"></span> g − <span class="gap"></span> g = <span class="gap"></span> g</span><span class="slot ya" data-b="s19-a3" data-label="answer 3"><span class="nw">45.8&nbsp;g&nbsp;−&nbsp;27.8&nbsp;g =</span> <span class="nw">18.0&nbsp;g</span></span></span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The steps card is the deck's own, from the reading's §8.3.2 "Crystals on cooling": read both solubilities, subtract, scale to the water. I do: the page's we8, NH₄Cl from 80 °C (65.0 g) to 20 °C (37.5 g): 27.5 g crystallizes, ±2 g. We do: the page's we9, KCl from 90 °C (53.8 g) to 10 °C (30.9 g): 22.9 g per 100 g, so (53.8 − 30.9) ÷ 2 = 11.45 g in 50 g of water, about 11.5 g, ±1 g. You do: row 1 is the bank's u83-r6 (48.0 g). Rows 2 and 3 are computed from the reading's tables, so that every row uses only the steps card: NH₄Cl in 50 g of water, 60 °C to 20 °C, 8.75 g, about 8.8 g; KCl from 60 °C to 0 °C, 18.0 g. Tolerances: ±2 g. For fast finishers: we6 (20 g of NH₄Cl in 50 g of water at 60 °C is 40 g per 100 g, below 55.0 g; 7.5 g more could dissolve in this 50 g), we10 (6.95 mg/L at 35 °C and sea-level pressure against the 6.0 mg/L exceptional-use mean: 0.95 mg/L above), we11 and we12 (25.0% and 23.5%).</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-steps",stage:"s19-sim:ex/ido",focus:"s19-steps",t:0.3,note:"The three steps: read both solubilities from the curve; subtract, before minus after; scale to the water."},
+    {show:["s19-i", "s19-i1"],stage:"s19-sim:ex/ido",focus:"s19-sim",t:0.4,note:"I do. Think aloud: 100 g of water, so no scaling. Read the NH₄Cl curve at 80 °C and at 20 °C."},
+    {show:"s19-i2",stage:"s19-sim:ex/ido",t:0.4,note:"65.0 g − 37.5 g = 27.5 g crystallizes. Check: 37.5 g stays dissolved, still saturated at 20 °C."},
+    {show:["s19-w", "s19-w1"],stage:"s19-sim:ex/wedo",t:0.4,note:"We do: KCl. Students say each step before the press: read 90 °C and 10 °C, subtract, then take half for 50 g of water."},
+    {show:"s19-w2",t:0.4,note:"53.8 g − 30.9 g = 22.9 g per 100 g of water. Half for 50 g: 11.45 g, about 11.5 g. Accept 10.5 g to 12.5 g."},
+    {show:["s19-yd", "s19-yq", "s19-ydt", "s19-f1", "s19-f2", "s19-f3"],hide:["s19-sim", "s19-steps", "s19-i", "s19-w"],cls:{"s19": "yd"},focus:"s19-ydt",t:0.35,note:"You do: three tasks in the notebook, one per row. Each row has a frame. Read the three rows aloud."},
+    {timer:240,label:"timer 4 min",t:4.0,note:"Four minutes of silent work. Circulate and read the units. Hints: which row has 50 g of water? Subtract before you halve."},
+    {show:"s19-a1",hide:"s19-f1",t:0.25,note:"135.3 g − 87.3 g = 48.0 g crystallizes (u83-r6)."},
+    {show:"s19-a2",hide:"s19-f2",t:0.25,note:"55.0 g − 37.5 g = 17.5 g per 100 g of water. Half: 8.75 g, about 8.8 g."},
+    {show:"s19-a3",hide:"s19-f3",t:0.25,note:"45.8 g − 27.8 g = 18.0 g crystallizes."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 8.3.1 to 8.3.4">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s20-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s20-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s20-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>tick each criterion; name the process and a number</span></li>
+        <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as Lesson 8.1. The self-check adds the thread: "Did you name the process, and give a number?"</aside>
+  <script>Deck.frames('s20',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you name the process, and give a number?"},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 8.3.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s21-pr"><p>A student says nothing happens in a saturated solution. What is happening?</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. What do the particles at the solid do?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Particles keep <span class="gap"></span> the solid.</li><li>Other particles <span class="gap"></span> it at the same rate.</li><li>So the amount dissolved <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">leaving</span> <span class="term">joining</span> <span class="term">stays the same</span> <span class="term">grows</span> <span class="term">stops</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>particles leaving the solid?</li><li>others joining it at the same rate?</li><li>the amount dissolved staying the same?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Particles keep leaving the solid. Other particles join it at the same rate. So the amount dissolved stays the same.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Ask: what did the counters show on slide 6?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"nothing happens\" or \"dissolving has stopped\" (Misconception 1 (the blueprint): \"In a saturated solution, dissolving has stopped.\" Its correction: Particles keep leaving and joining at equal rates; an added crystal neither shrinks nor grows overall.)"},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they name the process, and give a number?"},
+    {show:"s21-sample",hide:"s21-pr",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The reading's callout: \"At saturation: particles leave the solid and join it at equal rates. The amounts stay the same, but neither process stops.\" (slide 6)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 8.3.3">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s22-pr"><p>How does a hand warmer heat your hands? Why is it reset in boiling water?</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. What starts the crystals, and what do they release?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The solution is <span class="gapk"><span class="gap"></span>.</span> It holds more than its solubility.</li><li>Flexing the disc starts <span class="gapk"><span class="gap"></span>.</span> Crystallizing releases <span class="gapk"><span class="gap"></span>.</span></li><li>Boiling water is well above <span class="gap"></span> °C, so all crystals <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">supersaturated</span> <span class="term">saturated</span> <span class="term">crystals</span> <span class="term">heat</span> <span class="term">58</span> <span class="term">79</span> <span class="term">dissolve</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>supersaturated?</li><li>crystals that release heat?</li><li>above 79&nbsp;°C, all crystals dissolve?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The solution is supersaturated. It holds more than its solubility. Flexing the disc starts crystals. Crystallizing releases heat. Boiling water is well above 79&nbsp;°C, so all crystals dissolve.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: what did the pouch do on slide 16 after the flex?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the pouch melts\" and \"air gets in\" (u83-r7's options), and a saturated solution with solid at the bottom (Misconception 3 (the blueprint): \"A supersaturated solution is the same as a saturated one with solid at the bottom.\" Its correction: It holds more than the solubility and has no solid; a seed crystal or a click of the disc sets off crystallization.)"},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they name the process, and give a number?"},
+    {show:"s22-sample",hide:"s22-pr",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The bank's u83-r7 (\"It starts crystals that spread; crystallizing releases heat.\") and u83-r8 (\"Its crystals may not all dissolve below about 79 °C.\") (slide 16)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 8.3.4">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s23-pr"><p>A pond reads 4.2&nbsp;mg/L of oxygen at dawn. A student says it fails the Texas standard. Is that right?</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. What kind of number is 5.0&nbsp;mg/L?</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>No. 5.0&nbsp;mg/L is a <span class="gap"></span> mean. One reading cannot <span class="gap"></span> it.</li><li>4.2&nbsp;mg/L is above the <span class="gap"></span> of 3.0&nbsp;mg/L.</li><li>Dawn is when the oxygen is usually <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">24-hour</span> <span class="term">test</span> <span class="term">minimum</span> <span class="term">lowest</span> <span class="term">highest</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>a 24-hour mean?</li><li>above the 3.0&nbsp;mg/L minimum?</li><li>dawn, the usual lowest?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>No, the student is not right. 5.0&nbsp;mg/L is a 24-hour mean. One reading cannot test it. 4.2&nbsp;mg/L is above the minimum of 3.0&nbsp;mg/L. Dawn is when the oxygen is usually lowest.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.2,note:"Read the prompt aloud. Ask: what two numbers did the Texas guide on slide 18 give?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"below 5.0, so it fails\" (one reading against a 24-hour mean)"},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they name the process, and give a number?"},
+    {show:"s23-sample",hide:"s23-pr",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The bank's u83-r11: \"One dawn reading is not a 24-hour mean, and 4.2 mg/L is above the 3.0 minimum.\" The criteria are a benchmark here; water near 30 °C holds about 7.5 mg/L at saturation (slide 18)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s24" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 8.3.1 to 8.3.4">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Salt sits at the bottom of a saturated salt solution. What happens at the solid?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>Particles leave and join it at equal rates.</span></li></ol><p class="reason">Neither process stops.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">Does every solid dissolve better in hot water?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>Most do, but not all.</span></li></ol><p class="reason">Cerium(III) sulfate dissolves less when warm.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Fresh water holds 14.62&nbsp;mg/L of oxygen at 0&nbsp;°C. About how much at 30&nbsp;°C?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>About half</span></li></ol><p class="reason">7.56&nbsp;mg/L at 30&nbsp;°C: about half.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>Warm water holds more sugar than cold water. Why does it hold less oxygen? Why are pond fish in the most danger around dawn?</p></div>
+        <ol class="rail"><li id="s24-r1">Claim</li><li id="s24-r2">Evidence</li><li id="s24-r3">Reasoning</li><li id="s24-r4">Self-check</li><li id="s24-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s24-f1">Warm water holds more sugar, but <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f2" data-label="evidence">Fresh water holds <span class="gap"></span> mg/L of oxygen at 0&nbsp;°C, but only <span class="gap"></span> mg/L at 30&nbsp;°C.</li>
+              <li id="s24-f3" data-label="reasoning">Warm gas molecules move faster and <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f4">Pond oxygen is usually lowest at dawn. All night, <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s24-bank"><b>Word bank:</b> <span class="term">less oxygen</span> <span class="term">14.62</span> <span class="term">7.56</span> <span class="term">escape more easily</span> <span class="term">photosynthesis</span> <span class="term">respiration</span> <span class="term">it is used and none is made</span></p></div>
+            <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">less oxygen when warm</span></span><span class="chip"><span class="line">two oxygen values</span></span><span class="chip"><span class="line">molecules escape</span></span><span class="chip"><span class="line">none made at night</span></span></p></div>
+            <div class="card reg" id="s24-sample" data-label="sample, first part"><p class="tag">Sample, first part</p><p>Warm water holds more sugar, but less oxygen. Fresh water holds 14.62&nbsp;mg/L of oxygen at 0&nbsp;°C, but only 7.56&nbsp;mg/L at 30&nbsp;°C.</p></div>
+            <div class="card reg" id="s24-sample2" data-label="sample, second part"><p class="tag">Sample, second part</p><p>Warm gas molecules move faster and escape more easily. Pond oxygen is usually lowest at dawn. All night, it is used and none is made.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. The reasons are the anticipation guide's own feedback, cut: ag1 "particles keep leaving and joining at equal rates"; ag2 "cerium(III) sulfate 21.0 g at 0 °C to 3.6 g at 65 °C"; ag5 "14.62 mg/L at 0 °C, 7.56 mg/L at 30 °C". Then the exit ticket on the driving question, which stays on screen throughout: claim, evidence, reasoning, from the reading's Summarize starters, cut to the deck's frames. The bank's u83-r10 and u83-r12 are answered here. Collect the exit tickets.</aside>
+  <script>Deck.frames('s24',[
+    {show:["s24-A", "s24-p1"],t:0.4,note:"Question 1 again: salt sits at the bottom of a saturated solution; what happens at the solid? Answer 1: B, particles leave and join it at equal rates (slide 6). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s24-p2",hide:"s24-p1",t:0.4,note:"Question 2 again: does every solid dissolve better in hot water? Answer 2: C, most do, but not all: cerium(III) sulfate dissolves less when warm (slide 9)."},
+    {show:"s24-p3",hide:"s24-p2",t:0.4,note:"Question 3 again: 14.62 mg/L at 0 °C; about how much at 30 °C? Answer 3: A, about half: 7.56 mg/L (slide 17)."},
+    {show:["s24-B", "s24-fr", "s24-f1"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.25,note:"Exit ticket on the driving question. Claim first: warm water holds more sugar, but what about oxygen?"},
+    {show:"s24-f2",cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: the two oxygen values from the curve on slide 17."},
+    {show:["s24-f3", "s24-f4"],cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3.0,note:"Reasoning: warm gas molecules escape more easily (slide 17), and at night none is made (slide 18). Three minutes of writing."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.3,note:"Self-check with the four chips: less oxygen when warm; two oxygen values; molecules escape; none made at night."},
+    {show:"s24-sample",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.25,note:"Compare the claim and the evidence with the sample."},
+    {show:"s24-sample2",hide:["s24-fr", "s24-check", "s24-sample"],t:0.25,note:"Compare the reasoning with the sample; the second card replaces the first. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s25" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s25-t1"><span><b class="mono lbl">8.3.1</b> describe a saturated solution, and tell the three kinds apart.</span><span class="rev small">Review: slides 6, 7, 12</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">8.3.2</b> read solubility curves, and find what crystallizes on cooling.</span><span class="rev small">Review: slides 8 to 12, 15</span></li>
+        <li id="s25-t3"><span><b class="mono lbl">8.3.3</b> explain how a hand warmer works.</span><span class="rev small">Review: slide 16</span></li>
+        <li id="s25-t4"><span><b class="mono lbl">8.3.4</b> explain why warm, still ponds stress fish.</span><span class="rev small">Review: slides 17, 18</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.25,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s25-t1": "now"},label:"target 1",t:0.25,note:"Fingers for target 8.3.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "now"},label:"target 2",t:0.25,note:"Fingers for target 8.3.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "now"},label:"target 3",t:0.25,note:"Fingers for target 8.3.3. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "", "s25-t4": "now"},label:"target 4",t:0.25,note:"Fingers for target 8.3.4. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s26" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 8.3">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two solubility curves on a graph"><use href="#ic-m1"/></svg><b>Reading the curves</b><span>6 readings</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker with one crystal"><use href="#ic-m2"/></svg><b>Saturated or not</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a pond with oxygen molecules"><use href="#ic-m3"/></svg><b>Ponds and hand warmers</b><span>4 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 8.4 asks how fast a solid dissolves. That is a different question from how much.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 8.3: Reading the curves (6 readings), Saturated or not (4 cases), Ponds and hand warmers (4 cases). The page's Next: "Missions for Lesson 8.3: Reading the curves, Saturated or not, and Ponds and hand warmers. Lesson 8.4 then asks how fast a solid dissolves, which is a different question from how much."</aside>
+  <script>Deck.frames('s26',[
+    {t:0.5,note:"Point to the three missions. Next: Lesson 8.4 asks how fast a solid dissolves, a different question from how much."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>

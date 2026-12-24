@@ -1,14 +1,14 @@
 # Brief 01 (deck 8.3): progress
 
-phase: P1 (bench) done 2026-12-24; P2 (deck) next
-last passing check: the bench, `scratch-check.js` PASS 460 checks; `suite.py 8 3 --deck <scratch> --only walk,layout,contact --theme light` 3 of 3 (walk 49 states, layout 0 overlaps, max empty 31% on the seed drop); sheets and logs in this folder
-next step: P2 step 3, `gen_slides.py` for the 26 slides of plan section 5; then `chem.js`, `zoomchecks.js`, `budget.json`; registry `"built": true`, `mentions`, check `keys_cfg` and `extras_cfg`; `build.py 8 3`
-how to rebuild the bench: `cd tools/slides-kit && python3 build.py 8 3 --scratch --out <scratchpad>/scratch83.html`, then `DECK=<that> OUT=<dir> node parts/lessons/8-3/scratch-check.js` (about 4.5 min)
-done early: the registry's 8.3 entry is appended (`"built": false`, so `--all` skips it); the scratch build needs it. keys_cfg and extras_cfg are 8.1's values, provisional until the deck is built.
-bench rooms (gen_scratch.py ROOMS) are guesses at the deck's rooms; the deck walk decides.
+phase: P1 (bench) done 2026-12-24 (41dd3942); P2 (deck) done: checkpoint commit `[implementer] 01 checkpoint P2: deck built`; P3 next
+last passing check: deck md5 b6a51580 (307,482 bytes); `suite.py 8 3 --deck <copy> --only walk,layout,readability,timing,chem --theme light` 5 of 5 (walk 174 states, max empty 33% on s16f1; layout 0 overlaps; chem 386 checks); zoom with zoomchecks.js PASS (645 states, min fill 61%)
+next step: P3, the full light suite (matrix off) on the repo deck; xcheck on a scratch blueprint copy (XCHECK_DRY=1, then with the deck); the 2.2 zoom nowrap check by hand; artifacts; docs/handoff-8-3.md; the report; `build.py --all`; commit `[implementer] 01: deck 8.3 built, light suite <N> of <M>`
+how to rebuild: `cd tools/slides-kit && MENTIONS=<scratchpad>/mentions83.json python3 parts/lessons/8-3/gen_slides.py && python3 build.py 8 3 --out <scratchpad>/d83.html`
+how to rebuild the bench: `python3 build.py 8 3 --scratch --out <scratchpad>/scratch83.html`, then `DECK=<that> OUT=<dir> node parts/lessons/8-3/scratch-check.js` (about 4.5 min)
+coordinator rule (2026-12-24, mid-P2): phone-size and tablet-size fails are waived. Run the suites unchanged; a fail only in a phone or tablet cell (zoom matrix or layout audits) is not fixed but listed in the report under "small screen, waived by the teacher's rule" (audit, cell, slide). Laptop and projector fails are fixed as before; never make the projected slide worse for a small screen.
+fixes done after the first scratch suite (walk, layout, readability failures): s16 frames 2 and 3 keep the first caption row; s13 write card tightened (css); s19 you-do row 2 split into two sentences ("is", "It" added: a deviation); word-bank words are `span.term` units; register rewordings s06 rule2, s08 rule, s15 rule, s22 sample; slide 5 objective "tell the three kinds apart with one crystal." (FK 8.28 to 7.66); s19 keeps the I do question on the we-do frames (zoom fill 0.598 when only the answer line stayed); cue labels s06 "watch the surface", s17 "inside the glass", s18 "the lowest time" (the cues had named the outcomes); seven checks and slide 24's first answer tightened to the 35-word prose budget (s06, s07, s12, s16, s17, s18, s24); s14 warm-up table padding 2 px, spacing 6 px (it ran 17 px off the slide); sims.html clamps the drawn share of a growing curve (curves and gas) to 0 to 1: a tween starting on an earlier frame time gave a negative share and a page error on s17 that stopped the walk.
+deviations so far: s10 check options stacked in the side column (plan: one row); the rewordings above; s19 row 2 split; registry entry committed in P1; the bench checks changes only within a slide's group; text values on cards stay ink (as 8.1).
 open doubts:
-- the bench checks changes only within one slide's group of curves stages (window.__data83.groups): a curves stage on another slide is entered at rest, never changed to.
 - flat/q's four dots are hollow rings (at 20 °C the KNO3 and NaCl points are 6 px apart).
-- the cooling drop is an arrow down from the 60 °C point to the 20 °C level, then a dashed guide to the 20 °C point; the point runs down over the first 55% of the change, so the 20 °C chip and the words arrive after it.
 - additions to report: the bowl of sugar in sat; the "60 g at 50 °C" chip in above; the bus stop sign's "bus stop".
-other branches: origin/claude/workshop-unit8-8-2 exists (plan rev 2: hook a hair dryer by a sink, meter, cell, dissoc, acid, bars); no hook, worked example or check repeats 8.3's. 8-4 to 8-6 absent.
+other branches: origin/claude/workshop-unit8-8-2 exists; no hook, worked example or check repeats 8.3's. 8-4 to 8-6 absent.
