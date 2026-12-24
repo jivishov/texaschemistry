@@ -1,0 +1,917 @@
+<script>
+/* ===== Animations for Lesson 7.3, Pressure and volume: Boyle's law (workshop/plan/7-3.md revision 2, section 4; brief 01 A1 and A2).
+   Nine animations, 37 stages (the brief's table; its total reads 39): seal 3, trip 3, piston 5, lab 9, plot 5, jtube 2, boyle 3, pump 3, bag 4. Each is a Deck.sim over
+   Deck.canvasSim with named stages. The particle box (piston) runs 7.1's flat particle engine (pbox and chainRun, copied unchanged
+   between the PBOX markers) with 7.1's moving right wall (realGas squeeze): the piston eases in over 3.0 s, the thermostat at tau 0.1 s
+   while it moves and 0.5 s after. The one change this deck needs is outside the engine: a wall-hit mark on the piston's face is drawn
+   at the face's current place, so the marks move with it (7.1 drew marks only on fixed walls).
+   Unit 7 color code (plan section 3, 7.1's): pressure --an (every pressure value and unit, the sensor's digits, the gauge's needle and
+   reading, the pump's bar, the plot's rings and its P axis title, the J-tube's atm labels, the wall-hit marks); temperature --temp (the
+   300 K chip, the one-temperature chips); particles --e (the molecule count); volume --ink with its unit and an outlined shape; formulas
+   and products --ink; label lines, captions, the other axis titles, the dashed free outline and the best-fit line --muted; push
+   arrows --ink with a word label; nitrogen 7.1's disc (#3050f8, 3 px --ink); neutrals --card2, --line and --metal (mercury, named in
+   words); the chip bag's film the reading's gold (#e9b949, edge #8a6a1c) inside a 4 px --ink outline.
+   Labels 36 px or more; shapes 60 px or more (discs, rings, arrowheads, syringes, the sensor, the gauge, the tube's arms, the bag, the
+   finger); no label inside a region where particles move; every drawing 12 px inside its panel. The captions are HTML lines in the band
+   under each picture (p.simcap[data-cap]); the factory writes their text, computed here, so the numbers have one source.
+   Motion: a stage that moves opens at rest on its own frame and plays on the next press. A scripted move (the plunger, the car, the
+   points, the mercury, the needle, the bag's film) is the runtime's tween from the drawn state to the stage's parameters, eased by the
+   runtime's cubic ease over the time plan section 4 names; it ends at rest. The live box enters from its rest twin with 7.1's 0.8 s ramp.
+   Every reading, product, 1/V value, step rise, fit, tube share, Boyle's-law answer, gauge reading, needle angle, mercury level, bag
+   volume and pressure, arrow length and slowdown is computed here from the lesson sheet's data; only the givens and constants are typed.
+   Helpers copied from parts/lessons/7-1/sims.html (which copied them from 6.6) and adapted where marked; lessons never import each
+   other. ===== */
+(function(){
+const D=window.Deck;
+const {clamp,lerp}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+
+/* ---------- lesson data: workshop/lessons/7-3.md, "Data the deck may use"; no other numbers ---------- */
+/* nitrogen as 7.1 copied it from the reading's SP (formula, name, kinetic diameter in nm, color); its molar mass by the course's
+   display rule (28.01 g/mol) */
+const SP={N2:{f:'N2',name:'nitrogen',d:.364,color:'#3050f8'}};
+const MM={N2:28.01};
+/* CODATA 2022 */
+const RGAS=8.314462618;
+/* the piston's temperature (plan section 4): 300 K */
+const T_GAS=300;
+/* the reading's syringe model (unit7/reading-7-3.html, syringeSim): the scale's volumes, the sensor tube's 0.8 mL, the first reading
+   and each reading's scatter; READ is the reading's own formula */
+const VOLS=[20,18,16,14,12,10],TUBE=0.8,P0=101.3,NOISE=[0,.3,-.2,.4,-.3,.2];
+const READ=VOLS.map((v,i)=>({V:v,P:+(P0*(VOLS[0]+TUBE)/(v+TUBE)+NOISE[i]).toFixed(1)}));
+/* the reading's chip bag (chipSim): 1.50 L of gas, the film taut at 1.65 L */
+const BAG={V1:1.50,max:1.65};
+/* places, with the elevation used for each (meters above sea level), as the reading's PLACES has them */
+const PLACES={houston:{name:'Houston',ft:50,m:15},mcdonald:{name:'McDonald Observatory',ft:6750,m:2057}};
+/* the U.S. Standard Atmosphere, 1976 (NOAA, NASA and the U.S. Air Force, NOAA-S/T 76-1562), copied from the reading's atm(): its own
+   constants, sea-level temperature 288.15 K and pressure 101 325 Pa, g0 = 9.806 65 m/s², M0 = 0.028 964 4 kg/mol, R* = 8.314 32
+   J/(mol·K), Earth radius r0 = 6 356 766 m for geopotential height; layers by geopotential height: −6.5 K/km to 11 km, isothermal to
+   20 km, +1.0 K/km to 32 km, +2.8 K/km to 47 km. z in meters above sea level; returns {T K, P Pa}. */
+const ATM=(()=>{const g0=9.80665,M=0.0289644,Rs=8.31432,r0=6356766,L=[[0,-6.5e-3],[11000,0],[20000,1e-3],[32000,2.8e-3],[47000,0]];
+  const base=[];let T=288.15,P=101325;
+  for(let i=0;i<L.length;i++){base.push([L[i][0],T,P,L[i][1]]);if(i<L.length-1){const dh=L[i+1][0]-L[i][0],l=L[i][1];
+    if(l){P*=Math.pow(T/(T+l*dh),g0*M/(Rs*l));T+=l*dh}else P*=Math.exp(-g0*M*dh/(Rs*T))}}
+  return function atm(z){const h=r0*z/(r0+z);let b=base[0];for(const x of base)if(h>=x[0])b=x;const[hb,Tb,Pb,l]=b,t=Tb+l*(h-hb);
+    return{T:t,P:l?Pb*Math.pow(Tb/t,g0*M/(Rs*l)):Pb*Math.exp(-g0*M*(h-hb)/(Rs*Tb)),h}}})();
+const atm=ATM;
+/* the worked examples' givens (lesson sheet): we7 60.0 mL at 101.3 kPa to 40.0 mL; we10 a pump of 0.60 L at 0 psi on the gauge, the air
+   at 14.7 psi, squeezed to 0.15 L */
+const WE7={V1:60.0,P1:101.3,V2:40.0};
+const WE10={V1:.60,V2:.15,G1:0,AIR:14.7};
+/* Boyle's J-tube (the reading): 12 units of air at 1 atm, about 760 mm of mercury for one more atmosphere, 25.4 mm an inch */
+const JT={L0:12,L1:6,HG:760,MM_IN:25.4};
+
+/* ---------- the modules ---------- */
+/* Boyle's law: P1 V1 = P2 V2, any one unknown */
+const boyle=o=>{const k=o.P1*o.V1;return o.P2==null?Object.assign({},o,{P2:k/o.V2}):Object.assign({},o,{V2:k/o.P2})};
+/* the syringe lab: readings, products on the scale and with the tube, steps, 1/V values, the least-squares lines of P against 1/V */
+function lsq(xs,ys){const n=xs.length,mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0;
+  xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)*(x-mx)});const m=sxy/sxx;return {m,b:my-m*mx}}
+const LAB={READ,
+  pv:READ.map(r=>r.P*r.V),pvTube:READ.map(r=>r.P*(r.V+TUBE)),
+  rise:READ.slice(1).map((r,i)=>Math.round((r.P-READ[i].P)*10)/10),
+  inv:READ.map(r=>1/r.V),invTube:READ.map(r=>1/(r.V+TUBE)),
+  share:v=>TUBE/(v+TUBE)};
+LAB.k=LAB.pv.reduce((a,b)=>a+b,0)/LAB.pv.length;
+LAB.fit=lsq(LAB.inv,READ.map(r=>r.P));LAB.fitTube=lsq(LAB.invTube,READ.map(r=>r.P));
+/* the J-tube: the air's length L (units) and its pressure 12 / L atm; the open arm's mercury above the short arm's by (12 / L - 1) x 760 mm,
+   in Boyle's inches (units): 760 / 25.4 = 29.9 */
+const JTM={unitsPerAtm:JT.HG/JT.MM_IN,P:L=>JT.L0/L,rise:L=>(JT.L0/L-1)*JT.HG/JT.MM_IN};
+/* the pump: gauge = absolute - air; absolute by Boyle's law from 14.7 psi at 0.60 L */
+const PUMP={abs:V=>(WE10.G1+WE10.AIR)*WE10.V1/V,gauge:V=>PUMP.abs(V)-WE10.AIR,max:60};
+/* the bag: the air pressures at four figures (as the reading's pages print them: 101.1 and 78.94 kPa); the free volume by Boyle's law; the
+   taut film's pressure inside */
+const sig4=v=>{const e=Math.floor(Math.log10(Math.abs(v))),q=Math.pow(10,3-e);return Math.round(v*q)/q};
+const BAGM=(()=>{const Ph=sig4(atm(PLACES.houston.m).P/1000),Pm=sig4(atm(PLACES.mcdonald.m).P/1000);
+  const Vfree=boyle({P1:Ph,V1:BAG.V1,P2:Pm}).V2,Ptaut=boyle({P1:Ph,V1:BAG.V1,V2:BAG.max}).P2;
+  /* the trip: the gas's free volume at a height z from the unrounded model (so it is exactly 1.50 L at Houston's 15 m); the height where
+     it reaches 1.65 L, by bisection */
+  const P15=atm(PLACES.houston.m).P,vAt=z=>BAG.V1*P15/atm(z).P;let lo=PLACES.houston.m,hi=PLACES.mcdonald.m;
+  for(let i=0;i<60;i++){const m=(lo+hi)/2;if(vAt(m)<BAG.max)lo=m;else hi=m}
+  return {Ph,Pm,Vfree,Ptaut,vAt,tautZ:(lo+hi)/2}})();
+
+/* numbers as the reading prints them */
+const NB='\u00a0';
+function sig(v,n){if(v===0)return '0';const e=Math.floor(Math.log10(Math.abs(v))),q=Math.pow(10,n-1-e);let r=Math.round(v*q)/q;
+  const dp=Math.max(0,n-1-e);return r.toFixed(dp)}
+const fix=(v,dp)=>(Math.round(v*Math.pow(10,dp))/Math.pow(10,dp)).toFixed(dp);
+const grp=s=>{const [i,f]=String(s).split('.');return i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(f!=null?'.'+f:'')};
+/* the kinetic theory's rms speed, m/s (7.1's kt.vrms) */
+const kt={vrms:(M,T)=>Math.sqrt(3*RGAS*T/(M/1000))};
+/* the slowdown of a slide (7.1's, copied): the fastest species at the slide's temperature at about 300 px/s on screen, rounded to two
+   significant figures (so the screen rms is 316 px/s at most); the engine uses the rounded value */
+function slowdown(M,T,k,tgt){const v=kt.vrms(M,T),s=v/((tgt||300)/k*1e-9),e=Math.floor(Math.log10(s)),q=Math.pow(10,e-1),r=Math.round(s/q)*q;
+  const b=r/1e9;return {s:r,exact:s,text:(b>=100?String(Math.round(b)):sig(b,2))+' billion',screen:v/r*1e9*k}}
+/* a species' rms speed on screen, nm per screen second, under a slowdown */
+const vscr=(sp,T,slow)=>kt.vrms(MM[sp],T)/slow*1e9;
+
+/*PBOX-BEGIN*/
+/* ---------- the particle engine (pbox) ----------
+   A box {W, H, xR, wv, div, P}: W x H in model units (nm; the hockey table in px), the right wall at xR moving at wv, an optional
+   divider at x = div (the fill's left half), discs P {x, y, vx, vy, r, m, k}. step(B, h, env) advances h model seconds: env.attr
+   {range, acc} a short-range pull (realGas), env.hit(p, side, at, t) a wall hit, env.coll(a, b) a disc-disc collision. */
+const pbox=(()=>{
+  /* mulberry32: the seeded generator (no Math.random anywhere) */
+  function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  /* a standard normal deviate as the sum of twelve uniforms less 6 (Irwin-Hall): only additions, so a seed gives the same bits in every
+     JavaScript engine (the log, cosine, power and hypot functions may differ in the last bit between engines; the engine and the models
+     use only + - * / and Math.sqrt, which IEEE 754 rounds exactly, so the bench's node runs and the browser agree to the bit) */
+  function gauss(r){let s=-6;for(let i=0;i<12;i++)s+=r();return s}
+  /* discs at random, each at least gap from every other disc and from the walls; groups [{k, n, r, m, region [x0, y0, x1, y1]}] */
+  function place(r,W,H,groups,gap){const P=[];
+    for(const g of groups){for(let n=0;n<g.n;n++){let ok=false;const [x0,y0,x1,y1]=g.region||[0,0,W,H];
+      for(let tries=0;tries<40000&&!ok;tries++){const x=x0+g.r+gap/2+r()*(x1-x0-2*g.r-gap),y=y0+g.r+gap/2+r()*(y1-y0-2*g.r-gap);
+        if(x-g.r<gap/2||y-g.r<gap/2||x+g.r>W-gap/2||y+g.r>H-gap/2)continue;
+        if(P.every(q=>Math.sqrt((q.x-x)*(q.x-x)+(q.y-y)*(q.y-y))>=q.r+g.r+gap)){P.push({x,y,vx:0,vy:0,r:g.r,m:g.m,k:g.k,i:P.length});ok=true}}
+      if(!ok)throw new Error('sims-71: no room to place '+g.k)}}
+    return P}
+  /* Gaussian velocities, each species scaled to its exact rms (2D speed) with no net momentum */
+  function speeds(r,P,rms){const by={};P.forEach(p=>{(by[p.k]=by[p.k]||[]).push(p)});
+    for(const k in by){const L=by[k];L.forEach(p=>{p.vx=gauss(r);p.vy=gauss(r)});
+      if(L.length>2){const mx=L.reduce((a,p)=>a+p.vx,0)/L.length,my=L.reduce((a,p)=>a+p.vy,0)/L.length;L.forEach(p=>{p.vx-=mx;p.vy-=my})}
+      const s=Math.sqrt(L.reduce((a,p)=>a+p.vx*p.vx+p.vy*p.vy,0)/L.length);L.forEach(p=>{p.vx*=rms[k]/s;p.vy*=rms[k]/s})}}
+  function make(o){const r=rng(o.seed),P=place(r,o.W,o.H,o.groups,o.gap);speeds(rng(o.seed*7919+1),P,o.rms);
+    return {W:o.W,H:o.H,xR:o.W,wv:0,div:o.div==null?null:o.div,P,t:0,events:0,stuck:0}}
+  const copy=B=>Object.assign({},B,{P:B.P.map(p=>Object.assign({},p))});
+  /* the next contact within te: walls (left, right moving, top, bottom, divider) and pairs */
+  function next(B,te){const P=B.P,N=P.length,xR=B.xR,wv=B.wv||0;let ev=null;
+    for(let i=0;i<N;i++){const p=P[i];
+      if(B.div!=null){const left=p.x<B.div;
+        if(left&&p.vx>0){const s=(B.div-p.r-p.x)/p.vx;if(s<te){te=Math.max(0,s);ev={w:'D',i}}}
+        if(!left&&p.vx<0){const s=(B.div+p.r-p.x)/p.vx;if(s<te){te=Math.max(0,s);ev={w:'D',i}}}}
+      if(p.vx<0){const s=(p.r-p.x)/p.vx;if(s<te){te=Math.max(0,s);ev={w:'L',i}}}
+      if(p.vx>wv){const s=(xR-p.r-p.x)/(p.vx-wv);if(s<te){te=Math.max(0,s);ev={w:'R',i}}}
+      if(p.vy<0){const s=(p.r-p.y)/p.vy;if(s<te){te=Math.max(0,s);ev={w:'T',i}}}
+      if(p.vy>0){const s=(B.H-p.r-p.y)/p.vy;if(s<te){te=Math.max(0,s);ev={w:'B',i}}}
+      for(let j=i+1;j<N;j++){const q=P[j],dx=q.x-p.x,dy=q.y-p.y,dvx=q.vx-p.vx,dvy=q.vy-p.vy,b=dx*dvx+dy*dvy;if(b>=0)continue;
+        const a=dvx*dvx+dvy*dvy,R=p.r+q.r,c=dx*dx+dy*dy-R*R,dc=b*b-a*c;if(dc<0)continue;
+        const s=c<=0?0:(-b-Math.sqrt(dc))/a;if(s<te){te=Math.max(0,s);ev={i,j}}}}
+    return {te,ev}}
+  function step(B,h,env){env=env||{};const P=B.P,N=P.length;
+    /* the pull: a constant inward push on each pair closer than range (a square-well force), as velocity changes split by mass */
+    if(env.attr&&env.attr.acc){const A=env.attr;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy),gp=d-a.r-b.r;
+      if(gp<A.range&&d>0){const ux=dx/d,uy=dy/d,M=a.m+b.m,dv=2*A.acc*h;a.vx+=ux*dv*b.m/M;a.vy+=uy*dv*b.m/M;b.vx-=ux*dv*a.m/M;b.vy-=uy*dv*a.m/M}}}
+    let t=0,guard=0;
+    while(t<h&&guard++<4000){const {te,ev}=next(B,h-t);
+      for(const p of P){p.x+=p.vx*te;p.y+=p.vy*te}B.xR+=(B.wv||0)*te;t+=te;B.t+=te;
+      if(!ev)break;B.events++;
+      if(ev.w){const p=P[ev.i];if(ev.w==='L')p.vx=-p.vx;else if(ev.w==='R')p.vx=2*(B.wv||0)-p.vx;else if(ev.w==='D')p.vx=-p.vx;else p.vy=-p.vy;
+        if(env.hit&&ev.w!=='D')env.hit(p,ev.w,ev.w==='L'||ev.w==='R'?p.y:p.x,B.t)}
+      else{const a=P[ev.i],b=P[ev.j],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/d,uy=dy/d,va=a.vx*ux+a.vy*uy,vb=b.vx*ux+b.vy*uy,M=a.m+b.m;
+        const na=(va*(a.m-b.m)+2*b.m*vb)/M,nb=(vb*(b.m-a.m)+2*a.m*va)/M;a.vx+=(na-va)*ux;a.vy+=(na-va)*uy;b.vx+=(nb-vb)*ux;b.vy+=(nb-vb)*uy;if(env.coll)env.coll(a,b,B.t)}}
+    if(guard>=4000){B.stuck++;/* last resort, never met on the bench: move the rest of the step without contacts, then part any pair */
+      for(const p of P){p.x+=p.vx*(h-t);p.y+=p.vy*(h-t)}B.xR+=(B.wv||0)*(h-t);apart(B)}}
+  /* parts any overlapping pair and pulls every disc inside the walls (the stuck guard only) */
+  function apart(B){const P=B.P;for(let n=0;n<8;n++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy),o=a.r+b.r-d;
+      if(o>0){const ux=d?dx/d:1,uy=d?dy/d:0;a.x-=ux*o/2;a.y-=uy*o/2;b.x+=ux*o/2;b.y+=uy*o/2;moved=true}}
+      for(const p of P){p.x=Math.min(Math.max(p.x,p.r),B.xR-p.r);p.y=Math.min(Math.max(p.y,p.r),B.H-p.r)}if(!moved)break}}
+  /* each species' rms speed toward its target (a Berendsen thermostat, time constant tau) */
+  function thermo(B,h,rms,tau){const by={};B.P.forEach(p=>{(by[p.k]=by[p.k]||[]).push(p)});
+    for(const k in by){if(!(k in rms))continue;const L=by[k],s=Math.sqrt(L.reduce((a,p)=>a+p.vx*p.vx+p.vy*p.vy,0)/L.length);if(!(s>0))continue;
+      const lam=Math.sqrt(Math.max(.64,Math.min(1.56,1+h/tau*(rms[k]*rms[k]/(s*s)-1))));L.forEach(p=>{p.vx*=lam;p.vy*=lam})}}
+  function scale(B,f){B.P.forEach(p=>{p.vx*=f;p.vy*=f})}
+  /* the least gap between discs, and between a disc and a wall */
+  function gaps(B){let m=Infinity,w=Infinity;const P=B.P;for(let i=0;i<P.length;i++){const p=P[i];w=Math.min(w,p.x-p.r,p.y-p.r,B.xR-p.x-p.r,B.H-p.y-p.r);
+    for(let j=i+1;j<P.length;j++){const q=P[j];m=Math.min(m,Math.sqrt((q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y))-p.r-q.r)}}return {disc:m,wall:w}}
+  const rmsOf=(B,k)=>{const L=B.P.filter(p=>p.k===k);return L.length?Math.sqrt(L.reduce((a,p)=>a+p.vx*p.vx+p.vy*p.vy,0)/L.length):0};
+  return {rng,gauss,place,speeds,make,copy,step,thermo,scale,gaps,rmsOf,apart}})();
+/* the runtime's ease (cubic in and out) */
+const ease=t=>{if(t<=0)return 0;if(t>=1)return 1;if(t<.5)return 4*t*t*t;const q=2-2*t;return 1-q*q*q/2};
+/* a live chain's controller. cfg: chainOf(stage) the chain of a live stage; fresh(chain, stage) a new box at the seeded start for
+   entering that stage; enter(B, stage, fresh) sets B.prog for the stage; tick(B, h) one sub-step of h screen seconds at playback
+   rate B.rho; snap(stage) the stages and seconds the reduced-motion snapshot runs from a fresh start. */
+function chainRun(cfg){const H=1/120,RAMP=.8;let B=null,chain=null,stage=null,last=null,acc=0;const snaps={};
+  /* whole steps of H screen seconds only, so a run is the same at any frame rate (and the same as its snapshot and the bench's) */
+  const one=B=>{B.rho=ease(Math.min(1,(B.tf+H/2)/RAMP));cfg.tick(B,H);B.tf+=H;B.prog.t+=H*B.rho;B.n++};
+  const advance=(B,secs)=>{const n=Math.round(secs/H);for(let i=0;i<n;i++)one(B)};
+  function start(c,s){const b=cfg.fresh(c,s);b.tf=0;b.n=0;b.chain=c;cfg.enter(b,s,true);return b}
+  return {
+    H,RAMP,
+    get box(){return B},get chain(){return chain},
+    /* the reset of a slide change: the next live paint starts the chain again */
+    reset(){B=null;chain=null;stage=null;last=null;acc=0},
+    /* the box for a live paint at clock (s): it moves on by whole steps for the time since the last paint (none when paused or after a
+       gap over 0.25 s); the rest of the time waits for the next paint */
+    live(s,clock,paused){const c=cfg.chainOf(s);
+      if(!B||chain!==c){B=start(c,s);chain=c;stage=s;last=clock;acc=0;return B}
+      if(s!==stage){cfg.enter(B,s,false);stage=s}
+      let dt=last==null?0:clock-last;last=clock;if(paused||!(dt>0)||dt>.25)dt=0;
+      acc+=dt;while(acc>=H-1e-9){one(B);acc-=H}return B},
+    /* a rest stage ends the chain */
+    rest(){B=null;chain=null;stage=null;last=null;acc=0},
+    /* the reduced-motion snapshot: the chain run from its seed, stage by stage, for the times cfg.snap gives (cached) */
+    snap(s){if(snaps[s])return snaps[s];const seq=cfg.snap(s),c=cfg.chainOf(s);let b=null;
+      for(const [st,secs] of seq){if(!b)b=start(c,st);else cfg.enter(b,st,false);advance(b,secs)}
+      return snaps[s]=b},
+    advance,start};
+}
+/*PBOX-END*/
+
+/* ---------- drawing helpers ---------- */
+const tw=(g,s,px,wt)=>{g.ctx.font=(wt||700)+' '+px+'px '+SANS;return g.ctx.measureText(String(s)).width};
+let SAID=null;   // the canvas sentences and labels of the last paint (meta: chem.js counts their words)
+const said=s=>{if(SAID)SAID.push(String(s))};
+/* a label (36 px, --muted unless o.color), centred on y; returns its em box as the layout audit records it */
+function lab(g,s,x,y,o){o=o||{};const px=o.px||36,w=tw(g,s,px,o.wt),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2;
+  g.text(String(s),x,y,px,{align:al,color:o.color||g.c('muted'),wt:o.wt});said(s);return {x0,x1:x0+w,y0:y-px/2,y1:y+px/2,w,h:px}}
+/* a chip: the value in a rounded box in its quantity's colour (the box holds the em box with 10 px to spare) */
+const chipW=(g,s,px)=>tw(g,s,px||40)+36,chipH=px=>(px||40)+20;
+function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,w=chipW(g,s,px),h=chipH(px),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2,y0=y-h/2;
+  const bg=o.bg||D.mix(col,g.c('card'),.88);g.rrect(x0,y0,w,h,14,bg,o.edge||col,3);g.text(String(s),x0+w/2,y,px,{color:o.ink||col});said(s);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
+/* a gas particle: its species' color, a 3 px --ink outline; the scent's second, inner ring (color is never its only cue) */
+function disc(g,x,y,r,k,st){const s=SP[k];g.circle(x,y,r,s.color,g.c('ink'),3);
+  if(k==='EtOH'){const c=g.ctx;c.beginPath();c.arc(x,y,r*.56,0,2*Math.PI);c.lineWidth=3;c.strokeStyle=g.c('ink');c.stroke()}if(st)st.add(2*r)}
+/* the smallest primary shape of the last paint, for the 60 px rule */
+function stats(){let m=Infinity,n=0;return {reset(){m=Infinity;n=0},add(d){n++;if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null},get n(){return n}}}
+/* a box's walls: 4 px --ink just outside the inner rectangle the discs move in, the inside --card */
+function walls(g,b,xr){const w=xr==null?b.w:xr;g.rrect(b.x-2,b.y-2,w+4,b.h+4,6,g.c('card'),g.c('ink'),4)}
+/* a wall-hit mark (brief 01a F1): a 6 px --an arc with round caps outside the wall line, its chord 64 px (a disc is 60 px) centred where
+   the disc hit; opaque for 0.6 s, then fading to 0 over the next 0.6 s. Measured from the inner edge the discs move in: its ends 10.5 px
+   out (their caps 7.5 px out, 3.5 px clear of the 4 px wall), its middle 14.5 px out, its outer edge 17.5 px out. The box keeps that
+   17.5 px (span) clear on every side, so the marks stay 12 px or more inside the panel; slide 6's band leaves 17.9 px above and below
+   the box. The arc is drawn through 17 points, so the layout's records hold it tightly. */
+const MARK=(()=>{const half=32,end=10.5,top=14.5,sag=top-end,r=(half*half+sag*sag)/(2*sag);
+  return {half,end,top,r,a:Math.asin(half/r),off:r-top,lw:6,span:top+3,hold:.6,fade:.6}})();
+const markAlpha=age=>age<0||age>MARK.hold+MARK.fade?0:age<=MARK.hold?1:1-(age-MARK.hold)/MARK.fade;
+/* the points of a mark's arc (17 samples): its centre MARK.off inside the inner edge, the arc's middle MARK.top px out; half its chord h */
+function markPts(b,side,at,h){const {off,r}=MARK,a=Math.asin((h||MARK.half)/r),c=side==='T'?[at,b.y+off,-Math.PI/2]:side==='B'?[at,b.y+b.h-off,Math.PI/2]:side==='L'?[b.x+off,at,Math.PI]:[b.x+b.w-off,at,0];
+  const out=[];for(let i=0;i<=16;i++){const t=c[2]-a+2*a*i/16;out.push([c[0]+r*Math.cos(t),c[1]+r*Math.sin(t)])}return out}
+function mark(g,b,side,at,alpha,h){const c=g.ctx,P=markPts(b,side,at,h);c.save();c.globalAlpha*=clamp(alpha,0,1);c.beginPath();
+  P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.lineWidth=MARK.lw;c.lineCap='round';c.lineJoin='round';c.strokeStyle=g.c('an');c.stroke();c.restore();return P}
+/* a straight arrow */
+function arrow(g,x0,y0,x1,y1,col,lw){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=20;g.line(x0,y0,x1-Math.cos(a)*8,y1-Math.sin(a)*8,col,lw);
+  const c=g.ctx;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));c.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill()}
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+/* wrap a label into lines no wider than maxW (36 px) */
+function wrap(g,s,maxW,px){px=px||36;const out=[];let cur='';s.split(' ').forEach(x=>{const n=cur?cur+' '+x:x;if(tw(g,n,px)<=maxW)cur=n;else{if(cur)out.push(cur);cur=x}});if(cur)out.push(cur);return out}
+/* a sub-unit's box in host px; one narrower than 250 px and lower than 130 px grows about its centre (sims-55) */
+const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
+const ub=(b,label,pad)=>{pad=pad==null?8:pad;return unit(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad,label)};
+const uni=(...bs)=>{bs=bs.filter(Boolean);return {x0:Math.min(...bs.map(b=>b.x0)),y0:Math.min(...bs.map(b=>b.y0)),x1:Math.max(...bs.map(b=>b.x1)),y1:Math.max(...bs.map(b=>b.y1))}};
+const rb=(x,y,w,h)=>({x0:x,y0:y,x1:x+w,y1:y+h});
+const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
+/* the room an animation has (6.6's room()): the whole host, or on a wide slide the host left of its side column (.sidecol) and above
+   its band (.ptrow), whichever the frame shows; everything is drawn 12 px or more inside the panel's border (x0 = 16) */
+function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full';
+  if(host.closest('.sidecol'))mode='col';
+  else if(host.classList.contains('blk')&&!shown(host)){}
+  else if(par){const side=par.querySelector(':scope>.sidecol'),bands=[...par.querySelectorAll(':scope>.ptrow')].filter(shown);
+    if(shown(side)){w=I.w-side.offsetWidth-32;mode='side'}
+    if(bands.length){h=I.h-Math.max(...bands.map(b=>b.offsetHeight));mode=mode==='side'?'side+band':'band'}}
+  return {w,h,mode,x0:16,y0:16,x1:w-16,y1:h-16,W:w-32,H:h-32}}
+function panel(g,R){g.rrect(3,3,R.w-6,R.h-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
+/* is the host hidden on this frame (a block not shown, an ancestor block not shown)? */
+const hidden=host=>{for(let e=host;e&&e.classList;e=e.parentElement){if(e.classList.contains('blk')&&!e.classList.contains('on'))return true;if(e.classList.contains('slide'))break}return false};
+/* the caption lines in the band under a picture: p.simcap[data-cap=host id][data-k=i] get the text of line i (B6) */
+function captions(host,lines){const sl=host.closest('.slide');if(!sl)return;sl.querySelectorAll('[data-cap="'+host.id+'"]').forEach(p=>{const k=+p.dataset.k||0;p.textContent=lines[k]||''})}
+/* what the painter draws at a stage, as boxes in host px (6.6's drawn(): a dry render, labels at the context's fillText with the font
+   in use, every other fill and stroke a 'path' box), for the crops */
+function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
+  const add=(x0,y0,x1,y1,t,s)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape',s})};
+  const ft=ctx.fillText.bind(ctx);ctx.fillText=function(s,x,y,mw){const out=ft(s,x,y,mw);s=String(s);
+    if(s.trim()){const m=ctx.measureText(s);add(x-m.actualBoundingBoxLeft,y-m.actualBoundingBoxAscent,x+m.actualBoundingBoxRight,y+m.actualBoundingBoxDescent,'label',s)}
+    return out};
+  let pb=null;const pt=(x,y)=>{const q=ctx.getTransform().transformPoint(new DOMPoint(x,y));if(!pb)pb={x0:q.x,y0:q.y,x1:q.x,y1:q.y};else{pb.x0=Math.min(pb.x0,q.x);pb.y0=Math.min(pb.y0,q.y);pb.x1=Math.max(pb.x1,q.x);pb.y1=Math.max(pb.y1,q.y)}};
+  const wr=(n,f)=>{const o=ctx[n].bind(ctx);ctx[n]=function(...a){f(...a);return o(...a)}};
+  wr('beginPath',()=>{pb=null});wr('moveTo',(x,y)=>pt(x,y));wr('lineTo',(x,y)=>pt(x,y));wr('quadraticCurveTo',(a,b,x,y)=>{pt(a,b);pt(x,y)});wr('bezierCurveTo',(a,b,c,d,x,y)=>{pt(a,b);pt(c,d);pt(x,y)});
+  wr('arc',(x,y,r)=>{pt(x-r,y-r);pt(x+r,y+r)});wr('ellipse',(x,y,rx,ry)=>{const r=Math.max(rx,ry);pt(x-r,y-r);pt(x+r,y+r)});wr('rect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});wr('roundRect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});
+  const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
+  wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
+  wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
+  const W={circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+    rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
+  const sv=SAID;SAID=null;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv}
+  return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
+/* every drawn box whose centre lies inside a sub-unit lies wholly inside it (6.6's enclose) */
+function enclose(U,B){B=B.filter(b=>b.t!=='path');return U.map(u=>{if(u.el)return u;const r0={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};let x0=r0.x0,y0=r0.y0,x1=r0.x1,y1=r0.y1;
+  for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>r0.x0&&cx<r0.x1&&cy>r0.y0&&cy<r0.y1))continue;
+    if(b.x0<x0+1)x0=b.x0-4;if(b.y0<y0+1)y0=b.y0-4;if(b.x1>x1-1)x1=b.x1+4;if(b.y1>y1-1)y1=b.y1+4}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0,_r0:r0})})}
+/* no two units start at one corner (the runtime's sameUnit) */
+function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j];
+  if(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3){const c=a.w*a.h>=b.w*b.h?a:b;c.x-=6;c.y-=6;c.w+=12;c.h+=12;moved=true}}if(!moved)break}return U}
+
+/* the crop of a canvas unit (6.6 brief 03, copied):  (its rect and the runtime's clip pad) never slices a label: each label drawn on the canvas is
+   wholly inside the crop or wholly outside it, CL px clear (2 px on the screen at the smallest scale the canvas is drawn at, and never
+   under 2 host px). A unit's own boxes are those whose centre lies inside it as planned (a unit lists its tags and readings in its plan
+   rect; its own shapes include the paths it holds whole as laid out). A label an edge cuts is left out where one edge can move in
+   without cutting the unit's own labels (and, first choice, its own shapes) and the unit keeps the 242 x 126 px it needs to fill 60% of
+   the slide at 4x; a label that is nobody's (a formula's run beside its own name) is taken in whole; a label of another unit that cannot
+   be left out is taken in whole too and named in u.cut (a sign shared by two parts of a setup line).
+   A neighbour's shape (an outline, a bar, an arc, a bracket) an edge cuts is left out the same way where it can be (rule C), never
+   taken in. Then the unit gets its pad: up to 12 host px (the runtime's default), stopping CL px before the nearest label outside and
+   at the nearest shape outside; the runtime reads pad in screen px and divides it by its zoom, so the pad is given times the zoom the
+   runtime will use (its own formula: z = min(4, (SW - 48 - 2 pad) / w, (SH - 48 - 2 pad) / h)). Last, no two units may start at one
+   corner (the runtime's sameUnit): one of them moves an edge 3 px where no label is cut. */
+const PADMAX=12;
+function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
+  const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
+  const lab=B.filter(b=>b.t==='label'),cen=(b,r)=>{const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1};
+  const inR=(b,r,m)=>b.x0>=r.x0+m&&b.x1<=r.x1-m&&b.y0>=r.y0+m&&b.y1<=r.y1-m,outR=(b,r,m)=>b.x1<=r.x0-m||b.x0>=r.x1+m||b.y1<=r.y0-m||b.y0>=r.y1+m;
+  const cutL=(b,r)=>!inR(b,r,CL)&&!outR(b,r,CL),big=r=>r.x1-r.x0>=242||r.y1-r.y0>=126,area=r=>(r.x1-r.x0)*(r.y1-r.y0);
+  const R0=U.map(u=>u.el?null:(u._r0||{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),holds=(a,b)=>a.x0<=b.x0+1&&a.y0<=b.y0+1&&a.x1>=b.x1-1&&a.y1>=b.y1-1;
+  const out=U.map((u,i)=>{if(u.el)return u;const r0=R0[i];let r={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};
+    const own=B.filter(b=>b.t!=='path'&&cen(b,r0)),ownP=B.filter(b=>b.t==='path'&&cen(b,r0)&&inR(b,r,0)),cut=[];
+    const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
+    const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
+    const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;const q=leave(L,CL,true)||leave(L,CL,false);
+      if(q){r=q;continue}
+      if(others(L))cut.push(L.s);
+      r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
+    for(const b of B){if(b.t==='label'||own.includes(b)||ownP.includes(b)||inR(b,r,0)||outR(b,r,0))continue;const q=leave(b,0,true);if(q)r=q}
+    const padOf=r=>{let P=PADMAX;for(const b of B){if(own.includes(b)||!outR(b,r,0))continue;const gx=Math.max(b.x0-r.x1,r.x0-b.x1),gy=Math.max(b.y0-r.y1,r.y0-b.y1);P=Math.min(P,Math.max(gx,gy)-(b.t==='label'?CL:0))}return Math.max(0,Math.floor(P*10)/10)};
+    /* the crop's corners are rounded (16 px): a label of the unit's own in a corner stays inside the arc, CL px clear; else the unit
+       grows 8 px up or down (or sideways) where that cuts no label */
+    const RAD=16,crop=(r,P)=>({x0:r.x0-P,y0:r.y0-P,x1:r.x1+P,y1:r.y1+P}),inCorner=(l,c)=>[[l.x0,l.y0],[l.x1,l.y0],[l.x0,l.y1],[l.x1,l.y1]].some(([x,y])=>{
+      const cx=x<c.x0+RAD?c.x0+RAD:x>c.x1-RAD?c.x1-RAD:null,cy=y<c.y0+RAD?c.y0+RAD:y>c.y1-RAD?c.y1-RAD:null;return cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>RAD-CL});
+    let P=padOf(r);
+    for(let n=0;n<6;n++){const c=crop(r,P),L=own.find(b=>b.t==='label'&&inCorner(b,c));if(!L)break;const up=L.y0-c.y0<c.y1-L.y1,lf=L.x0-c.x0<c.x1-L.x1;
+      const q=[up?{...r,y0:r.y0-8}:{...r,y1:r.y1+8},lf?{...r,x0:r.x0-8}:{...r,x1:r.x1+8}].find(q=>!lab.some(l=>!own.includes(l)&&cutL(l,crop(q,padOf(q)))));if(!q)break;r=q;P=padOf(r)}
+    const v=Object.assign({},u,{x:r.x0,y:r.y0,w:r.x1-r.x0,h:r.y1-r.y0,_P:P});delete v._r0;if(cut.length)v.cut=cut;return v});
+  /* no two units start at one corner */
+  const R=out.filter(u=>!u.el);for(let n=0;n<4;n++){let moved=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3))continue;
+    const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
+    const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
+  return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
+
+/* ---------- the live engine of one host: which box a paint draws (brief A2) ----------
+   a rest stage: its chain's seeded start (built once from the seed); a live stage on screen with motion on: the chain, moved on by
+   whole steps; reduced motion, a stopped slide or a dry render: the stage's snapshot (or, for a dry render of the running chain, its
+   box as it is). Draws with info.dry or on a canvas that is not the host's never move the model. */
+function engine(host,M){const ctl=chainRun(M),rests={};let rec=null;
+  const restBox=s=>{const c=M.restOf(s);return rests[s]||(rests[s]=ctl.start(c,s))};
+  const api={ctl,
+    box(I,g){const s=I.stage,c=M.chainOf(s),on=g.ctx.canvas.parentNode===host&&!I.dry;
+      if(!c){if(on)ctl.rest();return restBox(s)}
+      if(!on)return ctl.chain===c&&ctl.box?ctl.box:ctl.snap(s);
+      if(!I.live){ctl.rest();return ctl.snap(s)}
+      return ctl.live(s,I.clock,hidden(host))},
+    /* the bench's probe (scratch-check.js): with window.__T73REC set, every on-screen paint of a live stage logs its discs in host px */
+    log(I,B,k,ox,oy,extra){if(!window.__T73REC||I.dry)return;rec=host.__t73log||(host.__t73log=[]);
+      rec.push(Object.assign({c:I.clock,s:I.stage,live:!!I.live,n:B.n,rho:B.rho,P:B.P.map(p=>[ox+p.x*k,oy+p.y*k,p.r*k,p.k,p.vx*k*(B.rho==null?1:B.rho),p.vy*k*(B.rho==null?1:B.rho)])},extra||{}));
+      if(rec.length>20000)rec.shift()}};
+  return api}
+/* a canvasSim whose slide change restarts its chains (a slide's live stage opens again from its seeded start) */
+function liveSim(host,spec,E){const api=D.canvasSim(host,spec),act=api.active;api.active=v=>{if(v&&E)E.ctl.reset();act(v)};return api}
+
+/* ---------- 7.3 helpers (new) ---------- */
+/* a dry render that collects the named boxes a draw registers (info.reg), for bounds and units: one layout, drawn and measured */
+function regOf(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const g=D.painter(oc.getContext('2d'));g.W=I.w;const reg={},sv=SAID;SAID=null;
+  try{draw(g,Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true,reg})}finally{SAID=sv}return reg}
+const putter=I=>(name,b)=>{if(I.reg&&b)I.reg[name]=I.reg[name]?uni(I.reg[name],b):b;return b};
+const boundsOf=reg=>{const v=Object.values(reg);if(!v.length)return null;const u=uni(...v);return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}};
+function unitsOf(draw,p,I,host,list){const reg=regOf(draw,p,I),U=[];
+  list.forEach(([names,label,pad])=>{const bs=names.map(n=>reg[n]).filter(Boolean);if(bs.length)U.push(ub(uni(...bs),label,pad==null?8:pad))});
+  const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)}
+/* an arrow with a wide head (60 px across, 40 px long by default): the head is a primary shape (the 60 px rule); returns its box */
+function arrowW(g,x0,y0,x1,y1,col,o){o=o||{};const lw=o.lw||8,hw=o.hw||60,hl=o.hl||40,a=Math.atan2(y1-y0,x1-x0),len=Math.hypot(x1-x0,y1-y0);
+  const c=g.ctx,bx=x1-Math.cos(a)*Math.min(hl,len),by=y1-Math.sin(a)*Math.min(hl,len),nx=-Math.sin(a)*hw/2,ny=Math.cos(a)*hw/2;
+  if(len>hl+1)g.line(x0,y0,bx+Math.cos(a)*2,by+Math.sin(a)*2,col,lw);
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(bx+nx,by+ny);c.lineTo(bx-nx,by-ny);c.closePath();c.fillStyle=col;c.fill();
+  const xs=[x0,x1,bx+nx,bx-nx],ys=[y0,y1,by+ny,by-ny];return {x0:Math.min(...xs)-lw/2,y0:Math.min(...ys)-lw/2,x1:Math.max(...xs)+lw/2,y1:Math.max(...ys)+lw/2,len}}
+/* a slower start for the short scripted moves of large travel (seal let, plot inv): the runtime tweens the drawn state to the stage's
+   parameters with its cubic ease; from its eased value and its linear progress (info k) the start is recovered and the move re-timed
+   with a quintic ease in and out, so the part has moved 3 px or less 150 ms after the press (brief A3); same start, end and time */
+const E5=t=>t<=0?0:t>=1?1:t<.5?16*t*t*t*t*t:1-Math.pow(-2*t+2,5)/2;
+function retime(v,to,I){const q=I.k==null?1:I.k,e=ease(q);if(!(q<1)||e>=1-1e-9)return v;const from=(v-to*e)/(1-e);return from+(to-from)*E5(q)}
+/* a straight dashed line */
+const dash=(g,x0,y0,x1,y1,col,lw,d)=>g.line(x0,y0,x1,y1,col,lw||4,d||[14,10]);
+/* a syringe drawn side-on (lab, boyle): the barrel (4 px --ink over --card), the gas up to the plunger (--card2), the plunger, rod and
+   thumb plate one rigid piece (--card2, --ink edges); the tip at the left at bx; head = the plunger's face at x = hx */
+function syringe(g,o){const ink=g.c('ink'),{bx,yc,L,H}=o,hx=o.hx,head=o.head||22,rodH=o.rodH||16,th=o.th||H,tw2=o.tw||26;
+  g.rrect(bx,yc-H/2,L,H,10,g.c('card'),ink,4);
+  const c=g.ctx;c.save();c.beginPath();c.rect(bx+2,yc-H/2+2,Math.max(0,hx-bx-2),H-4);c.fillStyle=g.c('card2');c.fill();c.restore();
+  g.rrect(hx,yc-H/2+4,head,H-8,4,g.c('card2'),ink,3);
+  const tx=hx+head+o.rodL;g.rrect(hx+head,yc-rodH/2,o.rodL,rodH,4,g.c('card2'),ink,3);
+  g.rrect(tx,yc-th/2,tw2,th,6,g.c('card2'),ink,3);
+  return {barrel:rb(bx-2,yc-H/2-2,L+4,H+4),plunger:rb(hx,yc-th/2-2,tx+tw2-hx+2,th+4),tx:tx+tw2,thumbX:tx}}
+/* a scale on a barrel: a tick every `minor` (short) and every `major` (long) along the top edge, inside; labels above */
+function scale(g,o){const ink=g.c('ink'),out=[];const {bx,yTop,k,max,minor,major,lab:ls}=o;
+  for(let v=0;v<=max+1e-9;v+=minor){const x=bx+v*k,big=Math.abs(v/major-Math.round(v/major))<1e-6;g.line(x,yTop+2,x,yTop+(big?34:18),ink,big?4:3)}
+  ls.forEach(v=>{out.push(lab(g,String(v),bx+v*k,yTop-12-18,{color:ink}))});
+  const last=out[out.length-1];out.push(lab(g,'mL',last.x1+12,yTop-12-18,{align:'left',color:ink}));return uni(...out)}
+const stdLast=(R,extra)=>Object.assign({room:R.mode,R:[Math.round(R.W),Math.round(R.H)]},extra);
+
+/* ---------- seal: the hook (slide 2), a syringe sealed with a finger ----------
+   A syringe side-on (barrel about 700 x 140 px, 4 px --ink, no scale), its plunger, rod and thumb plate at the right (--card2, --ink
+   edges), a fingertip (a neutral rounded shape, --ink edge, 96 px) sealing the tip at the left, the label "finger seals the tip".
+   still: the plunger out, at rest. push: a push arrow at the thumb plate ("push"); over 1.5 s the plunger eases in to half the air's
+   length; an --ink arrow inside the barrel points back at the plunger, "the air pushes back" (outside the barrel), 80 px at the start
+   and in proportion to 1 / (the air's length), 160 px at half. let: the push arrow gone; over 0.8 s the plunger springs back to its
+   start, the inner arrow shrinking by the same rule, gone at the start; "let go". No numbers, no particles. */
+const SEAL={L:700,H:140,noz:34,fw:96,fh:116,head:24,rodL:380,tw:30,th:150,push:150,in0:80};
+SEAL.air0=SEAL.L-SEAL.head-10;
+const sealCap=['A drawing: the arrows show the push you feel.'];
+D.sim('seal',function(host){
+  const st=stats(),params={still:{a:0},push:{a:1},let:{a:0}};let last={};captions(host,sealCap);
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),S=SEAL,a=clamp(s==='let'?retime(p.a,0,I):p.a,0,1);
+    /* the widest extent: the finger at the left, the thumb plate out and the push arrow at the right */
+    const W=(S.fw-12)+S.noz+(S.air0+S.head+S.rodL+S.tw)+12+S.push,bx=R.x0+Math.max(0,(R.W-W)/2)+(S.fw-12)+S.noz,yc=R.y0+R.H/2-4;
+    const air=S.air0*(1-a/2),hx=bx+air;
+    /* the nozzle and the finger pressed on its tip */
+    g.rrect(bx-S.noz,yc-22,S.noz+6,44,6,g.c('card2'),ink,3);
+    const fx=bx-S.noz-S.fw+12;g.rrect(fx,yc-S.fh/2,S.fw,S.fh,44,g.c('card2'),ink,4);st.add(S.fw);
+    const sy=syringe(g,{bx,yc,L:S.L,H:S.H,hx,head:S.head,rodL:S.rodL,th:S.th,tw:S.tw});st.add(S.H);
+    put('syringe',uni(sy.barrel,sy.plunger,rb(fx,yc-S.fh/2,S.fw,S.fh)));
+    put('labels',lab(g,'finger seals the tip',fx,yc+S.fh/2+12+18,{align:'left',color:ink}));
+    let push=null,inner=null,innerLab=null,letLab=null;
+    if(s==='push'){const x1=sy.tx+12,x0=x1+S.push;const b=arrowW(g,x0,yc,x1,yc,ink);st.add(60);push=Math.round(b.len);put('labels',b);
+      put('labels',lab(g,'push',(x0+x1)/2,yc-30-12-18,{color:ink}))}
+    /* the inner arrow: 80 px times the starting air length over the air length now (so 160 px at half), shown on push and on let until
+       the plunger is back at its start */
+    if(s==='push'||(s==='let'&&a>.004)){const len=S.in0*S.air0/air,x1=hx-12,x0=x1-len;const b=arrowW(g,x0,yc,x1,yc,ink);st.add(60);inner=Math.round(len*100)/100;put('syringe',b);
+      innerLab=put('labels',lab(g,'the air pushes back',Math.max(bx+150,Math.min((x0+x1)/2,bx+S.L-150)),yc-S.H/2-12-18,{color:ink}))}
+    if(s==='let'){const tx0=bx+S.air0+S.head+S.rodL;letLab=put('labels',lab(g,'let go',tx0+S.tw/2,yc-S.th/2-12-18,{color:ink}))}
+    if(!I.dry)last=stdLast(R,{stage:s,a:Math.round(a*1000)/1000,airPx:Math.round(air*100)/100,air0:S.air0,plungerX:Math.round(hx*10)/10,thumbX:Math.round(sy.thumbX*10)/10,
+      push,inner,innerTimesAir:inner==null?null:Math.round(inner*air),labels:said_.slice(),texts:said_.slice(),minShape:st.min,fits:W<=R.W+.5});
+    SAID=null}
+  return D.canvasSim(host,{stages:['still','push','let'],params,draw,dur:{still:700,push:1500,let:800},
+    bounds:(p,I)=>boundsOf(regOf(draw,p,I)),
+    units:(p,I)=>unitsOf(draw,p,I,host,[[['syringe','labels'],'the syringe with its labels',8]]),
+    meta:(p,s)=>({stage:s,live:false,plunger:{still:0,push:1,let:0}[s],airShare:1-params[s].a/2,arrows:{push:s==='push',inner:s==='push'||s==='let'},
+      innerStart:SEAL.in0,innerHalf:SEAL.in0*2,labels:['finger seals the tip'].concat(s==='push'?['push','the air pushes back']:s==='let'?['the air pushes back','let go']:[]),
+      caption:sealCap[0],cur:last.stage===s?last:null})})});
+
+/* ---------- the chip bag, drawn (trip and bag) ----------
+   A front view: the reading's gold film (#e9b949) in a 4 px --ink outline with its darker edge (#8a6a1c), crimped seals at the top and
+   bottom, "CHIPS" at 36 px. Its size follows the gas's volume (the outline's area in proportion to V: each side times sqrt(V / 1.50));
+   its sides go from slack (drawn in, with creases) at 1.50 L to taut (bowed out) at 1.65 L. */
+const BAGD={w:300,h:300,seal:30};
+function bagSize(V,o){const f=Math.sqrt(V/BAG.V1),sc=(o&&o.sc)||1,ws=((o&&o.wsc)||1)*sc;return {hw:BAGD.w/2*f*ws,hh:BAGD.h/2*f*sc,seal:BAGD.seal}}
+const bowOf=V=>-10+28*clamp((V-BAG.V1)/(BAG.max-BAG.V1),0,1);
+function bagPath(c,cx,cy,V,o){const {hw,hh,seal}=bagSize(V,o),bow=bowOf(V),top=cy-hh,bot=cy+hh;
+  c.beginPath();c.moveTo(cx-hw,top+seal);c.lineTo(cx+hw,top+seal);c.quadraticCurveTo(cx+hw+bow*1.6,cy,cx+hw,bot-seal);c.lineTo(cx-hw,bot-seal);
+  c.quadraticCurveTo(cx-hw-bow*1.6,cy,cx-hw,top+seal);c.closePath();return {hw,hh,seal,bow,top,bot,x0:cx-hw-Math.max(0,bow)*.8-2,x1:cx+hw+Math.max(0,bow)*.8+2}}
+function chipBag(g,cx,cy,V,st,o){o=o||{};const c=g.ctx,ink=g.c('ink'),gold='#e9b949',edge='#8a6a1c',sz=bagSize(V,o);
+  /* the crimped seals: a band at the top and the bottom, a zigzag along their outer edge */
+  [[cy-sz.hh,1],[cy+sz.hh,-1]].forEach(([y,d])=>{c.save();c.beginPath();const n=12,x0=cx-sz.hw,x1=cx+sz.hw;c.moveTo(x0,y+d*sz.seal);
+    for(let i=0;i<=n;i++){c.lineTo(x0+(x1-x0)*i/n,y+(i%2?d*6:0))}c.lineTo(x1,y+d*sz.seal);c.closePath();c.fillStyle=gold;c.fill();c.lineWidth=4;c.strokeStyle=ink;c.lineJoin='round';c.stroke();
+    c.beginPath();c.moveTo(x0+6,y+d*(sz.seal-8));c.lineTo(x1-6,y+d*(sz.seal-8));c.lineWidth=2;c.strokeStyle=edge;c.stroke();c.restore()});
+  c.save();const P=bagPath(c,cx,cy,V,o);c.fillStyle=gold;c.fill();c.lineWidth=4;c.strokeStyle=ink;c.lineJoin='round';c.stroke();
+  /* the film's darker edge just inside the outline */
+  c.beginPath();c.moveTo(cx-sz.hw+10,P.top+sz.seal+10);c.lineTo(cx-sz.hw+10,P.bot-sz.seal-10);c.moveTo(cx+sz.hw-10,P.top+sz.seal+10);c.lineTo(cx+sz.hw-10,P.bot-sz.seal-10);
+  c.lineWidth=2;c.strokeStyle=edge;c.stroke();
+  /* slack: creases across the film */
+  if(V<BAG.V1+.03){c.beginPath();[[-.55,-.35,-.1,-.1],[.15,.05,.5,.3],[-.4,.25,-.05,.42]].forEach(([a,b,d,e])=>{c.moveTo(cx+a*sz.hw,cy+b*sz.hh);c.lineTo(cx+d*sz.hw,cy+e*sz.hh)});
+    c.lineWidth=3;c.strokeStyle=edge;c.lineCap='round';c.stroke()}
+  c.restore();
+  g.text('CHIPS',cx,cy,36,{color:'#3d2a00'});said('CHIPS');if(st)st.add(2*sz.hw);
+  return {x0:P.x0-2,y0:cy-sz.hh-8,x1:P.x1+2,y1:cy+sz.hh+8,hw:sz.hw,hh:sz.hh,bow:P.bow}}
+/* a dashed outline of the bag at volume V (the free outline): --muted, 4 px */
+function bagOutline(g,cx,cy,V,alpha,o){const c=g.ctx;c.save();c.globalAlpha*=clamp(alpha,0,1);const P=bagPath(c,cx,cy,V,o);c.lineWidth=4;c.setLineDash([16,12]);c.strokeStyle=g.c('muted');c.stroke();c.restore();
+  const sz=bagSize(V,o);return {x0:P.x0-2,y0:cy-sz.hh-2,x1:P.x1+2,y1:cy+sz.hh+2,hw:sz.hw,hh:sz.hh}}
+
+/* ---------- trip: the launch (slide 3), the reading's trip ----------
+   A road profile from Houston at the left (a few skyline blocks, --line with --ink edges) up to Mount Locke (the Davis Mountains as
+   --card2 ridges with an --ink edge, the observatory's dome on the top); "Houston · 50 ft" and "McDonald Observatory · 6,750 ft"; a car
+   (a neutral shape, --ink edge, 150 px); an inset panel at the right, "the bag in the car", with the bag (300 px tall). hou: the car at
+   Houston, the bag slack. drive: over 3.0 s the car eases along the road to the dome; the bag follows the reading's model (BAG and atm()
+   at the car's height): it grows with the free volume until the film is taut at 1.65 L (about 815 m up), then holds that shape; the
+   chip "car kept near one temperature" (--temp) beside the car's path. top: the car at the dome, the bag taut, "tight". */
+const TRIP={carW:150,carH:66,inW:440,bagSc:.8};
+const tripCap=['A drawing of the reading\'s trip.'];
+D.sim('trip',function(host){
+  const st=stats(),params={hou:{u:0},drive:{u:1},top:{u:1}};let last={};captions(host,tripCap);
+  /* the road: x shares of the road region and heights (px above the plain); the summit flat at the right */
+  const prof=[[0,0],[.40,0],[.56,34],[.64,60],[.73,150],[.82,232],[1,232]];
+  function geo(g,R){const iw=TRIP.inW,ix=R.x1-iw,rx0=R.x0,rx1=ix-36,yb=R.y1-10,ys=R.y0+150,peak=yb-ys;
+    const X=t=>rx0+t*(rx1-rx0),Y=x=>{const t=(x-rx0)/(rx1-rx0);for(let i=1;i<prof.length;i++){if(t<=prof[i][0]){const a=prof[i-1],b=prof[i],q=(t-a[0])/(b[0]-a[0]);return yb-(a[1]+(b[1]-a[1])*q)/232*peak}}return ys};
+    const cx0=X(.08),cx1=X(.84);return {iw,ix,rx0,rx1,yb,ys,peak,X,Y,cx0,cx1}}
+  const zOf=(G,x)=>PLACES.houston.m+(PLACES.mcdonald.m-PLACES.houston.m)*(G.yb-G.Y(x))/(G.yb-G.ys);
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),u=clamp(p.u,0,1),G=geo(g,R);
+    /* Houston's skyline */
+    [[.20,70],[.225,120],[.255,92],[.28,150],[.31,104],[.335,78]].forEach(([t,hh],i)=>{const x=G.X(t);g.rrect(x,G.yb-hh,G.X(.022)-G.rx0,hh,2,g.c('line'),ink,2)});
+    /* the mountains under the road, the dome on the summit */
+    const c=g.ctx;c.save();c.beginPath();c.moveTo(G.X(.52),G.yb);for(let t=.52;t<=1.0001;t+=.01)c.lineTo(G.X(t),G.Y(G.X(t)));c.lineTo(G.rx1,G.yb);c.closePath();
+    c.fillStyle=g.c('card2');c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.restore();
+    const dx=G.X(.965),dr=34;c.save();c.beginPath();c.arc(dx,G.ys-10,dr,Math.PI,0);c.lineTo(dx+dr,G.ys);c.lineTo(dx-dr,G.ys);c.closePath();c.fillStyle=g.c('card');c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();c.restore();st.add(2*dr);
+    /* the road: a 6 px --ink line along the profile */
+    c.save();c.beginPath();for(let t=0;t<=1.0001;t+=.005){const x=G.X(t),y=G.Y(x);t?c.lineTo(x,y):c.moveTo(x,y)}c.lineWidth=6;c.strokeStyle=ink;c.lineJoin='round';c.stroke();c.restore();
+    put('road',rb(G.rx0,G.ys-2*dr-10,G.rx1-G.rx0,G.yb-G.ys+2*dr+14));
+    /* the car: level, its wheels on the road at its centre */
+    const cx=lerp(G.cx0,G.cx1,u),cy=G.Y(cx),cw=TRIP.carW,ch=TRIP.carH;
+    g.rrect(cx-cw/2,cy-ch+4,cw,ch-26,10,g.c('card2'),ink,4);g.rrect(cx-cw/2+24,cy-ch-20,cw-60,30,10,g.c('card2'),ink,4);
+    [cx-cw/2+30,cx+cw/2-30].forEach(x=>g.circle(x,cy-14,14,g.c('ink'),ink,2));st.add(cw);
+    put('road',rb(cx-cw/2-2,cy-ch-22,cw+4,ch+22));
+    put('road',lab(g,PLACES.houston.name+' · 50 ft',G.X(.20),G.yb-150-12-18,{align:'left',color:ink}));
+    put('road',lab(g,PLACES.mcdonald.name+' · 6,750 ft',G.rx1,G.ys-TRIP.carH-20-12-18,{align:'right',color:ink}));
+    const z=zOf(G,cx),Vf=BAGM.vAt(z),V=Math.min(BAG.max,Vf);
+    if(s!=='hou')put('chip',chip(g,'car kept near one temperature',G.rx0+4,R.y0+134,g.c('temp'),{align:'left',px:36,bg:g.c('card2')}));
+    /* the inset: the bag in the car */
+    const ib={x:G.ix+2,y:R.y0+2,w:G.iw-4,h:R.H-4};g.rrect(ib.x,ib.y,ib.w,ib.h,18,g.c('card'),g.c('line'),3);
+    put('inset',rb(ib.x-2,ib.y-2,ib.w+4,ib.h+4));
+    put('inset',lab(g,'the bag in the car',ib.x+ib.w/2,ib.y+14+18));
+    const bw2=BAGD.w/2*TRIP.bagSc*Math.sqrt(BAG.max/BAG.V1)+16,bcx=ib.x+24+bw2,bcy=ib.y+50+(ib.h-50)/2;const bb=chipBag(g,bcx,bcy,V,st,{wsc:TRIP.bagSc});
+    const word=s==='hou'?'slack':s==='top'?'tight':null;let wl=null;if(word)wl=put('inset',lab(g,word,bcx+bw2+14,bcy,{align:'left',color:ink}));
+    if(!I.dry)last=stdLast(R,{stage:s,u:Math.round(u*1000)/1000,carX:Math.round(cx*10)/10,carY:Math.round(cy*10)/10,z:Math.round(z),bagFree:Math.round(Vf*1000)/1000,bagV:Math.round(V*1000)/1000,
+      bagPx:[Math.round(2*bb.hw),Math.round(2*bb.hh)],word,texts:said_.slice(),minShape:st.min,fits:G.rx1-G.rx0>800&&R.H>=360});
+    SAID=null}
+  return D.canvasSim(host,{stages:['hou','drive','top'],params,draw,dur:{hou:700,drive:3000,top:700},
+    bounds:(p,I)=>boundsOf(regOf(draw,p,I)),
+    units:(p,I)=>unitsOf(draw,p,I,host,[[['road','chip'],'the road with its labels',8],[['inset'],'the bag in the car',6]]),
+    meta:(p,s)=>({stage:s,live:false,place:s==='hou'?PLACES.houston.name:PLACES.mcdonald.name,height:s==='hou'?PLACES.houston.m:PLACES.mcdonald.m,
+      bagFree:s==='hou'?BAG.V1:Math.round(BAGM.vAt(PLACES.mcdonald.m)*1000)/1000,bagDrawn:s==='hou'?BAG.V1:BAG.max,tautHeight:Math.round(BAGM.tautZ),
+      chip:s!=='hou'?'car kept near one temperature':null,word:s==='hou'?'slack':s==='top'?'tight':null,caption:tripCap[0],cur:last.stage===s?last:null})})});
+
+/*MODELS-BEGIN*/
+/* ---------- the piston box (brief A2): a cylinder 12 x 6.2 nm at 66 px per nm (792 x 409.2 px), nitrogen at 2.5 times its kinetic
+   diameter (0.91 nm, 60.06 px), 10 molecules (8.7% of the area full, 17.5% at half), 300 K; the slowdown for 300 K at about 285 px/s on screen, so the piston's push on half (the gas warms before the
+   thermostat cools it) stays under the 320 px/s cap ---------- */
+const PS={k:66,W:12,H:6.2,f:2.5,n:10,seedRun:5,seedSum:9,plate:28,rod:12,gap:4,handle:20,hH:100};
+const PS_SL=slowdown(MM.N2,T_GAS,PS.k,285);
+const mkGroups=(list)=>list.map(g=>Object.assign({m:MM[g.k]||1},g));
+const PSM={
+  chainOf:s=>({full:'run',half:'run',sum:'sum'})[s]||null,
+  restOf:s=>({'full/still':'run','sum/still':'sum'})[s]||null,
+  rms:()=>({N2:vscr('N2',T_GAS,PS_SL.s)}),
+  fresh(c){const r=PS.f*SP.N2.d/2,W=c==='sum'?PS.W/2:PS.W;
+    const B=pbox.make({W:PS.W,H:PS.H,seed:c==='sum'?PS.seedSum:PS.seedRun,gap:.6,groups:mkGroups([{k:'N2',n:PS.n,r,region:[0,0,W,PS.H]}]),rms:PSM.rms()});
+    B.xR=W;B.T=T_GAS;B.hits=[];B.cnt={L:0,R:0,T:0,B:0};return B},
+  enter(B,s){B.prog={t:0,s,x0:B.xR}},
+  /* the piston's face: on half it eases in from where it is to 6 nm over 3.0 s (7.1's squeeze) */
+  wallAt(p){if(p.s==='half')return p.x0+(PS.W/2-p.x0)*ease(Math.min(1,p.t/3));return p.x0},
+  moving:p=>p.s==='half'&&p.t<3,
+  tick(B,h){const p=B.prog,hm=h*B.rho;if(hm>0){
+    const x1=PSM.wallAt(Object.assign({},p,{t:p.t+hm}));B.wv=(x1-B.xR)/hm;
+    pbox.step(B,hm,{hit:(q,side,at)=>{B.hits.push({side,at,t:B.tf});if(B.hits.length>80)B.hits.shift();B.cnt[side]++}});B.xR=x1;B.wv=0;
+    pbox.thermo(B,hm,PSM.rms(),PSM.moving(p)?.1:.5)}},
+  snap:s=>({full:[['full',6]],half:[['full',6],['half',6]],sum:[['sum',6]]})[s]};
+/*MODELS-END*/
+/* the bench's hit rates (never drawn): hits per second on the piston's face and per nm of each wall, over 20 s of the chain's own time
+   after a settling run (full: 6 s; half: 6 s full, then 6 s from the start of the move) */
+function hitRates(stage){const ctl=chainRun(PSM);let b;
+  if(stage==='full'){b=ctl.start('run','full');ctl.advance(b,6)}else if(stage==='half'){b=ctl.start('run','full');ctl.advance(b,6);PSM.enter(b,'half');ctl.advance(b,6)}
+  else{b=ctl.start('sum','sum');ctl.advance(b,6)}
+  const c0=Object.assign({},b.cnt),t0=b.tf;ctl.advance(b,20);const dt=b.tf-t0,n={};for(const k in b.cnt)n[k]=b.cnt[k]-c0[k];
+  const len={L:PS.H,R:PS.H,T:b.xR,B:b.xR};const per={};for(const k in n)per[k]=Math.round(n[k]/dt/len[k]*1000)/1000;
+  return {secs:Math.round(dt*100)/100,face:Math.round(n.R/dt*1000)/1000,perNm:per,counts:n,xR:b.xR}}
+const psSent=()=>['A model, slowed about '+PS_SL.text+' times, in a cylinder '+PS.W+NB+'nm long.','Particles drawn '+PS.f+' times their real size, and closer than in air.','Colors are a code.'];
+const psCap=()=>[psSent().join(' ')];
+const PSS=['full/still','full','half','sum/still','sum'];
+D.sim('piston',function(host){
+  const st=stats(),params={};PSS.forEach(s=>params[s]={k:1});let last={};const E=engine(host,PSM);captions(host,psCap());
+  const mm=MARK.span,dims=k=>({k,bw:PS.W*k,bh:PS.H*k,d:PS.f*SP.N2.d*k,cylEnd:PS.W*k+PS.plate});
+  const chipTexts=vol=>[{t:T_GAS+NB+'K',col:'temp'},{t:PS.n+' molecules',col:'e'},{t:'volume: '+vol+'% of full',col:'ink'}];
+  /* the layout in room R: beside (the chips right of the cylinder, two above the rod and one under it, the legend under that) where the
+     full stroke fits; else under (a row of chips under the cylinder, the legend at its end or in a second row). Where a second row does
+     not fit the room's height (slide 14's 900 px column: the cylinder 409 px, its marks, the chips and a 60 px legend disc need 584 px
+     of its 527), the legend row is left out there (it stands on slides 5 and 6); the cylinder stays at 66 px per nm, so the discs stay
+     60 px */
+  function plan(g,R){const ch=chipH(36),cw=Math.max(...chipTexts(100).map(c=>chipW(g,c.t,36))),lw0=k=>PS.f*SP.N2.d*k+14+tw(g,'nitrogen',36);
+    let G=dims(PS.k);const rodOf=G=>G.cylEnd+PS.gap-(G.bw/2+PS.plate);
+    const wBeside=mm+4+Math.max(G.cylEnd+rodOf(G)+PS.handle,G.cylEnd+4+24+Math.max(cw,lw0(PS.k)));
+    if(wBeside<=R.W&&G.bh+2*mm<=R.H+.5){const {bw,bh,d,cylEnd}=G,rodL=rodOf(G),x0=R.x0+Math.max(0,(R.W-wBeside)/2)+mm+4,y0=R.y0+Math.max(0,(R.H-(bh+2*mm))/2)+mm,cx=x0+cylEnd+4+24,mid=y0+bh/2,hc=PS.hH/2+14;
+      return Object.assign({mode:'beside',box:{x:x0,y:y0,w:bw,h:bh},rodL,cx,chips:[{x:cx,y:mid-hc-ch-14-ch/2},{x:cx,y:mid-hc-ch/2},{x:cx,y:mid+hc+ch/2}],leg:{x:cx,y:mid+hc+ch+16+d/2},fits:mid-hc-2*ch-14>=y0-1&&mid+hc+ch+16+d<=y0+bh+mm},G)}
+    const rowW=chipTexts(100).reduce((a,c)=>a+chipW(g,c.t,36),0)+2*16,two=rowW+16+lw0(PS.k)>R.W-8,Hof=G=>G.bh+2*mm+12+ch+(two?12+G.d:0);
+    const noLeg=two&&Hof(G)>R.H,{bw,bh,d}=G,rodL=rodOf(G),lw=lw0(G.k),H=noLeg?G.bh+2*mm+12+ch:Hof(G),right=bw/2+PS.plate+rodL+PS.handle;
+    const W=mm+4+Math.max(right+2,bw+4+mm),x0=R.x0+Math.max(0,(R.W-W)/2)+mm+4,y0=R.y0+Math.max(0,(R.H-H)/2)+mm,ry=y0+bh+mm+12+ch/2;
+    let x=R.x0+Math.max(0,(R.W-(two?rowW:rowW+16+lw))/2);const chips=chipTexts(100).map(c=>{const o={x,y:ry};x+=chipW(g,c.t,36)+16;return o});
+    const leg=noLeg?null:two?{x:R.x0+(R.W-lw)/2,y:ry+ch/2+12+d/2}:{x,y:ry};
+    return Object.assign({mode:'under',box:{x:x0,y:y0,w:bw,h:bh},rodL,chips,leg,fits:W<=R.W+.5&&H<=R.H+.5},G)}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,L=plan(g,R),b=L.box,ink=g.c('ink'),{k,bh,d,cylEnd}=L;
+    const B=E.box(I,g),xr=b.x+B.xR*k;
+    /* the cylinder: its inside --card to the open end, the left wall and the two long walls 4 px --ink; the right end open */
+    const c=g.ctx;c.save();c.fillStyle=g.c('card');c.fillRect(b.x,b.y,cylEnd,bh);c.restore();
+    g.line(b.x-2,b.y-2,b.x+cylEnd,b.y-2,ink,4);g.line(b.x-2,b.y+bh+2,b.x+cylEnd,b.y+bh+2,ink,4);g.line(b.x-2,b.y-4,b.x-2,b.y+bh+4,ink,4);
+    put('box',rb(b.x-4-mm,b.y-4-mm,cylEnd+4+mm,bh+8+2*mm));
+    /* the marks of the last 1.2 s (full, half and sum): on the left, top and bottom walls as 7.1's, and on the piston's face at the face's
+       current place (the one change: the marks move with the face) */
+    let nm=0,nv=0;const marks=s==='full'||s==='half'||s==='sum';
+    if(marks&&B.hits){const now=B.tf,fb={x:b.x,y:b.y,w:B.xR*k,h:bh};B.hits.forEach(h=>{const al=markAlpha(now-h.t);if(!(al>0))return;nm++;if(al>.5)nv++;
+      const at=h.side==='T'||h.side==='B'?b.x+h.at*k:b.y+h.at*k;mark(g,fb,h.side,at,al)})}
+    B.P.forEach(q=>disc(g,b.x+q.x*k,b.y+q.y*k,q.r*k,q.k,st));
+    /* the piston: the plate (--card2, 4 px --ink, 28 px), the rod (12 px) and the handle outside the cylinder */
+    g.rrect(xr,b.y+2,PS.plate,bh-4,4,g.c('card2'),ink,4);
+    const hx=xr+PS.plate+L.rodL;g.rrect(xr+PS.plate,b.y+bh/2-PS.rod/2,L.rodL,PS.rod,3,g.c('card2'),ink,3);g.rrect(hx,b.y+bh/2-PS.hH/2,PS.handle,PS.hH,6,g.c('card2'),ink,4);
+    put('piston',rb(xr-2,b.y+bh/2-PS.hH/2-2,hx+PS.handle-xr+4,PS.hH+4));
+    E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,B.xR*k,bh],face:xr,marks:nm,marksVisible:nv,tf:B.tf,rodX:[xr+PS.plate,hx+PS.handle],rodY:[b.y+bh/2-PS.hH/2,b.y+bh/2+PS.hH/2]});
+    /* the chips and the legend */
+    const vol=s==='full/still'||s==='full'||(s==='half'&&PSM.moving(B.prog||{s:'half',t:3}))?100:50;
+    const C=chipTexts(vol),cb=[];C.forEach((x,i)=>{const at=L.chips[i];cb.push(put('chips',chip(g,x.t,at.x,at.y,g.c(x.col),x.col==='temp'?{align:'left',px:36,bg:g.c('card2')}:{align:'left',px:36})))});
+    if(L.leg){disc(g,L.leg.x+d/2,L.leg.y,d/2,'N2',st);put('chips',rb(L.leg.x,L.leg.y-d/2,d,d));put('chips',lab(g,'nitrogen',L.leg.x+d+14,L.leg.y,{align:'left',color:ink}))}
+    if(!I.dry)last=stdLast(R,{stage:s,mode:L.mode,fits:L.fits,pxPerNm:k,legend:!!L.leg,box:[Math.round(b.x),Math.round(b.y),L.bw,Math.round(bh*10)/10],face:Math.round(xr*10)/10,wall:Math.round(B.xR*1000)/1000,
+      volume:vol,chips:C.map(x=>x.t),chipBoxes:cb,marks:nm,marksVisible:nv,texts:said_.slice(),minShape:st.min,gap:Math.round(pbox.gaps(B).disc*k*100)/100,
+      rmsPx:{N2:Math.round(pbox.rmsOf(B,'N2')*k*(B.rho==null?1:B.rho)*10)/10},rod:[Math.round(xr+PS.plate),Math.round(hx+PS.handle)]});
+    SAID=null}
+  const rates={};
+  return liveSim(host,{stages:PSS,params,live:s=>!!PSM.chainOf(s),draw,dur:700,
+    bounds:(p,I)=>boundsOf(regOf(draw,p,I)),
+    units:(p,I)=>unitsOf(draw,p,I,host,[[['box','piston','chips'],'the cylinder with its chips and legend',6]]),
+    meta:(p,s)=>{const cur=last.stage===s,area=PS.n*Math.PI*Math.pow(PS.f*SP.N2.d/2,2)/(PS.W*PS.H),G=dims(PS.k);
+      return {stage:s,live:!!PSM.chainOf(s),species:['N2'],counts:{N2:PS.n},factor:PS.f,pxPerNm:PS.k,boxNm:[PS.W,PS.H],boxPx:[G.bw,Math.round(G.bh*10)/10],
+        discPx:{N2:Math.round(G.d*100)/100},area:Math.round(area*1000)/1000,areaHalf:Math.round(area*2*1000)/1000,T:T_GAS,slowdown:PS_SL.s,slowText:PS_SL.text,
+        screenRmsMax:Math.round(PS_SL.screen*10)/10,caption:psCap()[0],captionSentences:psSent(),marks:s==='full'||s==='half'||s==='sum',
+        pistonEnd:s==='full/still'||s==='full'?PS.W:PS.W/2,volumeShare:s==='full/still'||s==='full'?1:.5,
+        hitRates:(s==='full'||s==='half')&&window.__T73RATES?(rates[s]||(rates[s]=hitRates(s))):null,cur:cur?last:null}}},E)});
+
+/* ---------- lab: the reading's syringeSim, projector-first (slides 7, 9 and 16) ----------
+   A syringe drawn horizontally (barrel 4 px --ink, scale 0 to 20 mL, a tick every 1 mL and a longer one every 5 mL, labels 0, 5, 10,
+   15, 20 and "mL"; 32 px per mL where the room allows, else as many as fit), its plunger, rod and thumb plate one piece at the mark; the
+   gas a light neutral; a short tube (6 px --ink) from the tip down to a pressure sensor (300 x 150 px, --card, 4 px --ink) whose window
+   shows the reading in 48 px --an digits; "pressure sensor" under it; the chip "room temperature" (--temp). Each step eases the plunger
+   2.0 mL in over 1.5 s; the window shows dashes during the move and for 0.4 s after; then the reading from READ. tube: the tube's gas
+   outlined by a dashed --ink bracket, "the tube: 0.8 mL of air the scale leaves out". v15: 15.0 mL, the window "?". v14t: 14.0 mL,
+   142.8 kPa, the tube outlined. */
+const LABS=['v20','v18','v16','v14','v12','v10','tube','v15','v14t'];
+const labV={v20:20,v18:18,v16:16,v14:14,v12:12,v10:10,tube:10,v15:15,v14t:14};
+const readAt=V=>{const r=READ.find(x=>x.V===V);return r?r.P:null};
+const LABG={H:120,head:22,noz:36,tw:26,sensW:300,sensH:150,tubeDrop:34,maxK:32,move:1.5,hold:.4};
+const labCap=['A model of a school lab. Each reading scatters a few tenths of a kPa.'];
+const tubeText='the tube: 0.8 mL of air the scale leaves out';
+D.sim('lab',function(host){
+  const st=stats(),params={};LABS.forEach(s=>params[s]={v:labV[s]});let last={},twFrom=null;captions(host,labCap);
+  const DUR=(LABG.move+LABG.hold)*1000;
+  /* the barrel holds 20 mL and the plunger's head (L = 20k + 34); the rod reaches 40 px past the barrel's end at 10 mL; the drawing's
+     left end is the sensor (64 px left of the tip), its right end the thumb plate at 20 mL */
+  function geo(g,R){const G=LABG,k=Math.min(G.maxK,Math.floor((R.W-160)/30*10)/10),L=20*k+G.head+12,rodL=10*k+40;
+    const W=64+20*k+G.head+rodL+G.tw,bx=R.x0+Math.max(0,(R.W-W)/2)+64,top=50,H=top+G.H+G.tubeDrop+G.sensH+12+36;
+    const yc=R.y0+Math.max(0,(R.H-H)/2)+top+G.H/2;return {k,L,rodL,bx,yc,W,H,fits:W<=R.W+.5&&H<=R.H+.5&&k>=18}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),G=geo(g,R),Lg=LABG;
+    /* the plunger's mark: the runtime's tween runs 1.9 s (the move and the hold); the plunger moves in the first 1.5 s by the same ease */
+    const T=labV[s],q=I.k==null?1:I.k,e=ease(q),r=Math.min(1,q*(Lg.move+Lg.hold)/Lg.move);let v=T,from=T;
+    if(q<1&&e<1-1e-9){from=(p.v-T*e)/(1-e);v=from+(T-from)*ease(r);if(!I.dry)twFrom=from}else if(q<1&&twFrom!=null)from=twFrom;
+    if(!(q<1)&&!I.dry)twFrom=null;
+    /* the window shows dashes while the plunger moves and for 0.4 s after it stops; a change of stage with no move (v10 to tube) keeps
+       its reading */
+    const moving=q<1&&Math.abs(from-T)>1e-6;
+    const hx=G.bx+v*G.k,sy=syringe(g,{bx:G.bx,yc:G.yc,L:G.L,H:Lg.H,hx,head:Lg.head,rodL:G.rodL,th:Lg.H,tw:Lg.tw});st.add(Lg.H);
+    const sc=scale(g,{bx:G.bx,yTop:G.yc-Lg.H/2,k:G.k,max:20,minor:1,major:5,lab:[0,5,10,15,20]});
+    put('syringe',uni(sy.barrel,sy.plunger,sc));
+    /* the nozzle, the tube down to the sensor */
+    const nx=G.bx-Lg.noz;g.rrect(nx,G.yc-16,Lg.noz+6,32,6,g.c('card2'),ink,3);
+    const tx=nx+14,sTop=G.yc+Lg.H/2+Lg.tubeDrop,sx=tx-40;
+    g.line(nx+2,G.yc,tx,G.yc,ink,6);g.line(tx,G.yc,tx,sTop,ink,6);
+    g.rrect(sx,sTop,Lg.sensW,Lg.sensH,14,g.c('card'),ink,4);st.add(Lg.sensH);
+    const ww=Lg.sensW-40,wh=80,wx=sx+20,wy=sTop+22;g.rrect(wx,wy,ww,wh,10,D.mix(g.c('an'),g.c('card'),.9),g.c('an'),3);
+    const rd=s==='v15'?'?':moving?'---.-':fix(readAt(T),1),txt=rd==='?'?'?':rd+NB+'kPa';
+    g.text(txt,wx+ww/2,wy+wh/2,48,{color:g.c('an')});said(txt);
+    const sl=lab(g,'pressure sensor',sx+Lg.sensW/2,sTop+Lg.sensH+12+18);
+    put('sensor',uni(rb(sx-2,sTop-2,Lg.sensW+4,Lg.sensH+4),sl,rb(nx-2,G.yc-18,tx-nx+8,sTop-G.yc+18)));
+    /* right of the sensor: the tube's label (tube, v14t) wrapped to the room, then the room-temperature chip under it */
+    const rx=sx+Lg.sensW+28,avail=R.x1-rx;let tl=null,tb=null;
+    if(s==='tube'||s==='v14t'){const c=g.ctx;c.save();c.setLineDash([12,9]);c.lineWidth=4;c.strokeStyle=ink;c.beginPath();c.roundRect(nx-12,G.yc-30,(tx+16)-(nx-12),30+Lg.tubeDrop+Lg.H/2-8,12);c.stroke();c.restore();
+      tb=rb(nx-14,G.yc-32,tx+18-nx+14,34+Lg.tubeDrop+Lg.H/2-8);
+      const lines=wrap(g,tubeText,avail,36);tl=lines.map((t,i)=>lab(g,t,rx,sTop+18+i*44,{align:'left',color:ink}));put('tube',uni(...tl,tb))}
+    const cy=tl?sTop+18+tl.length*44+12+chipH(36)/2:sTop+Lg.sensH/2;const ct=put('chip',chip(g,'room temperature',rx,cy,g.c('temp'),{align:'left',px:36,bg:g.c('card2')}));
+    if(!I.dry)last=stdLast(R,{stage:s,mark:Math.round(v*1000)/1000,target:T,gas:Math.round((v+TUBE)*1000)/1000,window:txt,dashes:rd==='---.-',k:G.k,barrelPx:Math.round(G.L),plungerX:Math.round(hx*10)/10,
+      tubeLabel:!!tl,tubeLines:tl?tl.length:0,bracket:!!tb,texts:said_.slice(),minShape:st.min,fits:G.fits&&(!tl||cy+chipH(36)/2<=R.y1+.5)&&ct.x1<=R.x1+.5});
+    SAID=null}
+  const dur={};LABS.forEach(s=>dur[s]=DUR);
+  return D.canvasSim(host,{stages:LABS,params,draw,dur,
+    bounds:(p,I)=>boundsOf(regOf(draw,p,I)),
+    units:(p,I)=>unitsOf(draw,p,I,host,[[['syringe'],'the syringe with its scale',6],[['sensor','chip'],'the sensor with its reading',6],[['tube'],'the tube label',6]]),
+    meta:(p,s)=>({stage:s,live:false,mark:labV[s],gas:Math.round((labV[s]+TUBE)*10)/10,reading:s==='v15'?'?':readAt(labV[s]),tube:s==='tube'||s==='v14t',
+      tubeText:s==='tube'||s==='v14t'?tubeText:null,dashSecs:LABG.move+LABG.hold,moveSecs:LABG.move,caption:labCap[0],cur:last.stage===s?last:null})})});
+
+/* ---------- plot: the six readings graphed two ways (slides 8 and 9) ----------
+   Axes 4 px --ink, tick labels 36 px, "P (kPa)" --an over the P axis, the other title --muted above the right end of its axis; P 0 to
+   220 kPa as tall as the room allows; the readings as rings 60 px across (4 px --an on --card2). pv: V 0 to 22 mL (ticks every 50 kPa
+   and 5 mL). pv/curve: P = k / V, k the mean of the six P x V on the scale, "a curve" by its steep end. inv: over 0.8 s the axis becomes
+   1/V, 0 to 0.11 mL⁻¹ (ticks every 0.02), the points move to their 1/V places. inv/fit: the least-squares line (4 px --muted dashed) to
+   the P axis; a 60 px --ink arrowhead left of the axis points at where it meets it, "about 8 kPa" (--an) under the line by the axis.
+   tube: the title "1/V, tube counted (mL⁻¹)"; over 1.5 s the points move to 1 / (V + 0.8) and the line with them; the marker to the
+   intercept, "close to zero". */
+const PLS=['pv','pv/curve','inv','inv/fit','tube'];
+const PLOT={pMax:220,vMax:22,iMax:.11,ring:28,ringLw:4};
+const plotCap=['The six readings of the syringe model.'];
+D.sim('plot',function(host){
+  const st=stats(),params={pv:{u:0,w:0,c:0,f:0},'pv/curve':{u:0,w:0,c:1,f:0},inv:{u:1,w:0,c:0,f:0},'inv/fit':{u:1,w:0,c:0,f:1},tube:{u:1,w:1,c:0,f:1}};let last={};captions(host,plotCap);
+  function geo(R){const left=92,ox=R.x0+left,oy=R.y1-50,top=R.y0+46,Ly=oy-top,Lx=R.x1-4-ox;return {ox,oy,Lx,Ly,top}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),an=g.c('an'),mu=g.c('muted'),G=geo(R);
+    const u=clamp(s==='inv'?retime(p.u,1,I):p.u,0,1),w=clamp(p.w,0,1),cA=clamp(p.c,0,1),fA=clamp(p.f,0,1);
+    const yP=P=>G.oy-P/PLOT.pMax*G.Ly,xV=V=>G.ox+V/PLOT.vMax*G.Lx,xI=x=>G.ox+x/PLOT.iMax*G.Lx;
+    /* the axes */
+    g.line(G.ox,G.oy,G.ox+G.Lx,G.oy,ink,4);g.line(G.ox,G.oy+2,G.ox,G.top-8,ink,4);
+    const labs=[];
+    [50,100,150,200].forEach(P=>{g.line(G.ox-10,yP(P),G.ox,yP(P),ink,3);labs.push(lab(g,String(P),G.ox-16,yP(P),{align:'right',color:ink}))});
+    labs.push(lab(g,'P (kPa)',R.x0,R.y0+18,{align:'left',color:an}));
+    const tick=(x,t,a)=>fade(g,a,()=>{g.line(x,G.oy,x,G.oy+10,ink,3);labs.push(lab(g,t,x,G.oy+14+18,{color:ink}))});
+    if(u<.5){[0,5,10,15,20].forEach(V=>tick(xV(V),String(V),1-2*u));fade(g,1-2*u,()=>labs.push(lab(g,'V (mL)',G.ox+G.Lx,G.oy-14-18,{align:'right',color:mu})))}
+    else{[0,.02,.04,.06,.08,.10].forEach(x=>tick(xI(x),x===0?'0':x.toFixed(2),2*u-1));
+      const tt=s==='tube'||w>0?'1/V, tube counted (mL⁻¹)':'1/V (mL⁻¹)';fade(g,2*u-1,()=>labs.push(lab(g,tt,G.ox+G.Lx,G.oy-14-18,{align:'right',color:mu})))}
+    put('plot',rb(R.x0,R.y0,R.W,R.H));
+    /* the curve P = k / V (pv/curve), from P = 220 kPa to V = 22 mL */
+    let curveLab=null;if(cA>.01)fade(g,cA,()=>{const c=g.ctx;c.save();c.beginPath();const v0=LAB.k/PLOT.pMax;for(let i=0;i<=80;i++){const V=v0+(PLOT.vMax-v0)*i/80,x=xV(V),y=yP(LAB.k/V);i?c.lineTo(x,y):c.moveTo(x,y)}
+      c.lineWidth=4;c.strokeStyle=ink;c.stroke();c.restore();curveLab=lab(g,'a curve',xV(v0)-16,yP(205),{align:'right',color:ink})});
+    /* the fit line and its marker */
+    const F={m:lerp(LAB.fit.m,LAB.fitTube.m,w),b:lerp(LAB.fit.b,LAB.fitTube.b,w)};let mk=null,mkLab=null;
+    if(fA>.01)fade(g,fA,()=>{const xEnd=Math.min(PLOT.iMax,(PLOT.pMax-F.b)/F.m);dash(g,xI(0),yP(F.b),xI(xEnd),yP(F.b+F.m*xEnd),mu,4,[16,10]);
+      const ty=yP(F.b),c=g.ctx;c.save();c.beginPath();c.moveTo(G.ox-6,ty);c.lineTo(G.ox-6-40,ty-30);c.lineTo(G.ox-6-40,ty+30);c.closePath();c.fillStyle=ink;c.fill();c.restore();st.add(60);
+      mk={x0:G.ox-46,y0:ty-30,x1:G.ox-6,y1:ty+30};const lt=w>.5?'close to zero':'about 8 kPa',slope=F.m/PLOT.pMax*G.Ly/(G.Lx/PLOT.iMax);
+      /* the label under the line, by the axis: its top 46 px above the x axis, the line 8 px above that at its left end */
+      const lx=G.ox+Math.max(24,(54-(G.oy-ty))/slope);mkLab=lab(g,lt,lx,G.oy-10-18,{align:'left',color:an})});
+    /* the rings */
+    const pts=READ.map((r,i)=>{const x=lerp(xV(r.V),xI(1/(r.V+w*TUBE)),u),y=yP(r.P);return [x,y]});
+    pts.forEach(([x,y])=>{g.circle(x,y,PLOT.ring,g.c('card2'),an,PLOT.ringLw);st.add(2*PLOT.ring+PLOT.ringLw)});
+    let dmin=Infinity;for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)dmin=Math.min(dmin,Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]));
+    if(!I.dry)last=stdLast(R,{stage:s,u,w,curve:cA>.01,line:fA>.01,axis:{Lx:Math.round(G.Lx),Ly:Math.round(G.Ly)},pts:pts.map(([x,y])=>[Math.round(x*10)/10,Math.round(y*10)/10]),
+      ringMin:Math.round(dmin*10)/10,marker:mk,markerLabel:mkLab?(w>.5?'close to zero':'about 8 kPa'):null,markerLabelBox:mkLab,fit:F,texts:said_.slice(),minShape:st.min,fits:G.Ly>=420&&G.Lx>=1200});
+    SAID=null}
+  return D.canvasSim(host,{stages:PLS,params,draw,dur:{pv:700,'pv/curve':700,inv:800,'inv/fit':700,tube:1500},
+    bounds:(p,I)=>{const R=room(host,I);return {x:R.x0-4,y:R.y0-4,w:R.W+8,h:R.H+8}},
+    units:(p,I)=>unitsOf(draw,p,I,host,[[['plot'],'the plot with its axes and labels',0]]),
+    meta:(p,s)=>({stage:s,live:false,points:READ.map(r=>({V:r.V,P:r.P,inv:Math.round(1/r.V*10000)/10000,invTube:Math.round(1/(r.V+TUBE)*10000)/10000})),
+      k:Math.round(LAB.k*10)/10,fit:{slope:Math.round(LAB.fit.m),intercept:Math.round(LAB.fit.b*100)/100},fitTube:{slope:Math.round(LAB.fitTube.m),intercept:Math.round(LAB.fitTube.b*100)/100},
+      curve:s==='pv/curve',line:s==='inv/fit'||s==='tube',axis:params[s].u?'1/V':'V',caption:plotCap[0],cur:last.stage===s?last:null})})});
+
+/* ---------- jtube: Boyle's J-tube, drawn to scale (slide 10) ----------
+   One unit for each of Boyle's inches (as many px as the room allows, up to 11): a J-shaped glass tube (4 px --ink, arms 72 px), the
+   short arm at the left sealed ("sealed"), the long arm open ("open"), mercury (--metal, "mercury") in the bend, its surfaces 3 px --ink.
+   start: the levels equal, 12 units of trapped air (--card2), "trapped air: 12 units" (--ink), the chip "1 atm" (--an). pour: over 2.5 s
+   mercury rises in both arms, linked by Boyle's law at every moment (the air's length L from 12 to 6 units, its pressure 12 / L atm,
+   the open arm's level above the short arm's by (12 / L - 1) x 29.9 units); then "6 units", "about 2 atm" and a dimension line by the
+   open arm, "about 760 mm of mercury" (--ink) and "one more atm" (--an). */
+const JTG={aw:72,gap:60,glass:4,top:50,depth:118};
+const jtCap=['A drawing to scale: one unit for each of Boyle\'s inches.','Mercury is toxic, so this lesson only draws the J-tube.'];
+D.sim('jtube',function(host){
+  const st=stats(),params={start:{L:JT.L0},pour:{L:JT.L1}};let last={};captions(host,jtCap);
+  const RISE=JTM.rise(JT.L1)+(JT.L0-JT.L1);
+  function geo(g,R){const u=Math.min(11,Math.floor((R.H-JTG.top-JTG.depth-8)/RISE*10)/10),aw=JTG.aw,gp=JTG.gap;
+    const left=Math.max(tw(g,'trapped air: 12 units',36),tw(g,'sealed',36)),right=30+16+Math.max(tw(g,'about 760 mm of mercury',36),tw(g,'one more atm',36),tw(g,'mercury',36));
+    const W=left+16+2*aw+gp+right,x0=R.x0+Math.max(0,(R.W-W)/2)+left+16,yL=R.y0+JTG.top+RISE*u+Math.max(0,(R.H-(JTG.top+RISE*u+JTG.depth))/2);
+    return {u,aw,gp,xs:x0,xl:x0+aw+gp,yL,W,fits:W<=R.W+.5&&JTG.top+RISE*u+JTG.depth<=R.H+.5&&u>=8}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),G=geo(g,R),u=G.u;
+    const Lair=clamp(p.L,JT.L1,JT.L0),ys0=G.yL-JT.L0*u /* the sealed top */,yS=G.yL-(JT.L0-Lair)*u /* the short arm's mercury */,yO=yS-JTM.rise(Lair)*u,yTop=G.yL-RISE*u-JTG.top;
+    const c=g.ctx,cxB=G.xs+G.aw+G.gp/2,rO=G.aw+G.gp/2,rI=G.gp/2,yC=G.yL+JTG.depth-rO-4;
+    /* the mercury: the short arm from its level down, the bend, the long arm up to its level */
+    c.save();c.beginPath();c.moveTo(G.xs,yS);c.lineTo(G.xs,yC);c.arc(cxB,yC,rO,Math.PI,0,true);c.lineTo(G.xl+G.aw,yO);c.lineTo(G.xl,yO);c.lineTo(G.xl,yC);c.arc(cxB,yC,rI,0,Math.PI,false);c.lineTo(G.xs+G.aw,yS);c.closePath();
+    c.fillStyle=g.c('metal');c.fill();c.restore();
+    /* the trapped air */
+    c.save();c.fillStyle=g.c('card2');c.fillRect(G.xs,ys0,G.aw,yS-ys0);c.restore();
+    g.line(G.xs,yS,G.xs+G.aw,yS,ink,3);g.line(G.xl,yO,G.xl+G.aw,yO,ink,3);
+    /* the glass: 4 px --ink, the short arm sealed at its top, the long arm open */
+    c.save();c.beginPath();c.moveTo(G.xs,ys0);c.lineTo(G.xs,yC);c.arc(cxB,yC,rO,Math.PI,0,true);c.lineTo(G.xl+G.aw,yTop);
+    c.moveTo(G.xl,yTop);c.lineTo(G.xl,yC);c.arc(cxB,yC,rI,0,Math.PI,false);c.lineTo(G.xs+G.aw,ys0);c.lineTo(G.xs,ys0);
+    c.lineWidth=JTG.glass;c.strokeStyle=ink;c.lineJoin='round';c.stroke();c.restore();st.add(G.aw);
+    put('tube',rb(G.xs-4,yTop-2,2*G.aw+G.gp+8,G.yL+JTG.depth-yTop+2));
+    const done=s==='pour'&&Lair<=JT.L1+1e-6;
+    put('labels',lab(g,'sealed',G.xs-16,ys0+4,{align:'right',color:ink}));
+    put('labels',lab(g,'open',G.xl+G.aw+16,yTop+18,{align:'left',color:ink}));
+    const ay=ys0+JT.L0*u/2+28;put('labels',lab(g,'trapped air: '+(done?JT.L1:JT.L0)+' units',G.xs-16,ay,{align:'right',color:ink}));
+    put('labels',chip(g,done?'about 2 atm':'1 atm',G.xs-16,ay+18+14+chipH(36)/2,g.c('an'),{align:'right',px:36}));
+    put('labels',lab(g,'mercury',G.xl+G.aw+16,G.yL+JTG.depth-30,{align:'left',color:ink}));
+    let dim=null;if(done){const x=G.xl+G.aw+30,y1=yS,y0=yO;g.line(x,y0,x,y1,ink,4);g.line(x-12,y0,x+12,y0,ink,4);g.line(x-12,y1,x+12,y1,ink,4);const m=(y0+y1)/2;
+      dim=[lab(g,'about 760 mm of mercury',x+16,m-22,{align:'left',color:ink}),lab(g,'one more atm',x+16,m+22,{align:'left',color:g.c('an')})];put('labels',uni(...dim,rb(x-12,y0-2,24,y1-y0+4)))}
+    if(!I.dry)last=stdLast(R,{stage:s,u,air:Math.round(Lair*1000)/1000,P:Math.round(JTM.P(Lair)*10000)/10000,shortLevel:Math.round(yS*10)/10,openLevel:Math.round(yO*10)/10,
+      riseUnits:Math.round((yS-yO)/u*1000)/1000,boyle:Math.round(Lair*(1+(yS-yO)/u/JTM.unitsPerAtm)*10000)/10000,dimension:!!dim,texts:said_.slice(),minShape:st.min,fits:G.fits});
+    SAID=null}
+  return D.canvasSim(host,{stages:['start','pour'],params,draw,dur:{start:700,pour:2500},
+    bounds:(p,I)=>boundsOf(regOf(draw,p,I)),
+    units:(p,I)=>unitsOf(draw,p,I,host,[[['tube','labels'],'the J-tube with its labels',8]]),
+    meta:(p,s)=>({stage:s,live:false,air:s==='start'?JT.L0:JT.L1,P:s==='start'?1:JTM.P(JT.L1),rise:s==='start'?0:Math.round(JTM.rise(JT.L1)*10)/10,unitsPerAtm:Math.round(JTM.unitsPerAtm*10)/10,
+      caption:jtCap,cur:last.stage===s?last:null})})});
+
+/* ---------- boyle: the reading's we7 as a drawing (slide 11) ----------
+   A sealed syringe (a cap on its tip, "sealed"), scale 0 to 60 mL (ticks every 10 mL, labels 0, 20, 40, 60 and "mL"), barrel about
+   640 x 120 px, the plunger at the mark; chips right of it: "V₁ = 60.0 mL" (--ink), "P₁ = 101.3 kPa" (--an); v40 (1.5 s to 40.0 mL) adds
+   "V₂ = 40.0 mL" and "P₂ = ?"; ans: "P₂ = 152 kPa". */
+const BOY={H:120,head:22,cap:30,tw:26,maxK:640/60};
+const boyCap=['Pushed slowly, so the air stays at one temperature.'];
+D.sim('boyle',function(host){
+  const st=stats(),params={v60:{v:WE7.V1},v40:{v:WE7.V2},ans:{v:WE7.V2}};let last={};captions(host,boyCap);
+  const ans=boyle({P1:WE7.P1,V1:WE7.V1,V2:WE7.V2}).P2;
+  const chipsOf=s=>[{t:'V₁ = '+fix(WE7.V1,1)+NB+'mL',col:'ink'},{t:'P₁ = '+fix(WE7.P1,1)+NB+'kPa',col:'an'}].concat(s==='v60'?[]:[{t:'V₂ = '+fix(WE7.V2,1)+NB+'mL',col:'ink'},{t:'P₂ = '+(s==='ans'?sig(ans,3)+NB+'kPa':'?'),col:'an'}]);
+  function geo(g,R){const cw=Math.max(...chipsOf('ans').map(c=>chipW(g,c.t,40)),chipW(g,'P₂ = 000'+NB+'kPa',40));let k=BOY.maxK;
+    const wOf=k=>BOY.cap+80*k+BOY.head+40+BOY.tw+40+cw;while(wOf(k)>R.W&&k>6)k-=.1;const W=wOf(k),bx=R.x0+Math.max(0,(R.W-W)/2)+BOY.cap,yc=R.y0+R.H/2+20;
+    return {k,cw,W,bx,yc,L:60*k+BOY.head+12,rodL:20*k+40,fits:W<=R.W+.5}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),G=geo(g,R),v=clamp(p.v,WE7.V2,WE7.V1);
+    const hx=G.bx+v*G.k,sy=syringe(g,{bx:G.bx,yc:G.yc,L:G.L,H:BOY.H,hx,head:BOY.head,rodL:G.rodL,th:BOY.H,tw:BOY.tw});st.add(BOY.H);
+    g.rrect(G.bx-BOY.cap,G.yc-24,BOY.cap+6,48,8,g.c('card2'),ink,4);
+    const sc=scale(g,{bx:G.bx,yTop:G.yc-BOY.H/2,k:G.k,max:60,minor:10,major:20,lab:[0,20,40,60]});
+    const sl=lab(g,'sealed',G.bx-BOY.cap,G.yc+BOY.H/2+12+18,{align:'left',color:ink});
+    put('syringe',uni(sy.barrel,sy.plunger,sc,sl,rb(G.bx-BOY.cap,G.yc-26,BOY.cap,52)));
+    const C=chipsOf(s),ch=chipH(40),x=G.bx+80*G.k+BOY.head+40+BOY.tw+40,H=C.length*ch+(C.length-1)*14,y0=G.yc-H/2;
+    const cb=C.map((c,i)=>put('chips',chip(g,c.t,x,y0+i*(ch+14)+ch/2,g.c(c.col),{align:'left'})));
+    if(!I.dry)last=stdLast(R,{stage:s,mark:Math.round(v*1000)/1000,k:G.k,barrelPx:Math.round(G.L),plungerX:Math.round(hx*10)/10,chips:C.map(c=>c.t),texts:said_.slice(),minShape:st.min,fits:G.fits});
+    SAID=null}
+  return D.canvasSim(host,{stages:['v60','v40','ans'],params,draw,dur:{v60:700,v40:1500,ans:700},
+    bounds:(p,I)=>boundsOf(regOf(draw,p,I)),
+    units:(p,I)=>unitsOf(draw,p,I,host,[[['syringe','chips'],'the syringe with its chips',8]]),
+    meta:(p,s)=>({stage:s,live:false,V1:WE7.V1,P1:WE7.P1,V2:s==='v60'?null:WE7.V2,P2:s==='ans'?Math.round(ans*10)/10:null,P2text:s==='ans'?sig(ans,3):s==='v40'?'?':null,
+      chips:chipsOf(s).map(c=>c.t),caption:boyCap[0],cur:last.stage===s?last:null})})});
+
+/* ---------- pump: the reading's we10, projector-first (slide 12) ----------
+   A hand pump's barrel horizontally (4 px --ink, about 560 x 120 px) with its plunger, rod and handle at the right, its outlet capped
+   at the left ("sealed"); a dial gauge on the outlet (280 px, --card2 face, --ink rim, ticks 0 to 60 psi every 10, labels 36 px, "psi"
+   and "gauge" on the face, needle 4 px --an, the reading in a chip under it, --an); the chips "air outside: 14.7 psi" (--an) and the
+   volume (--ink). start: 0.60 L, the needle at 0, "0 psi". push: over 2.5 s to a quarter of the barrel (0.15 L); the needle follows
+   14.7 x 0.60 / V - 14.7 at each moment, ending at 44 psi. bars: a stacked bar "absolute pressure (psi)" 0 to 60: "air 14.7" (pale
+   --an, --an outline) and "gauge 44" (solid --an), "58.8 psi absolute" above it. */
+const PMP={L:560,H:120,head:22,tw:26,hW:30,hH:150,dial:160,cap:34,pipe:16,stem:24};
+const pumpCap=['Pushed slowly, so the air stays at one temperature.'];
+D.sim('pump',function(host){
+  const st=stats(),params={start:{v:WE10.V1},push:{v:WE10.V2},bars:{v:WE10.V2}};let last={};captions(host,pumpCap);
+  /* the dial's scale sweeps 240 degrees: 0 psi at the lower left, 30 at the top, 60 at the lower right (4 degrees per psi); canvas angle */
+  const ang=psi=>(4*psi-210)*Math.PI/180,psiOf=a=>(a*180/Math.PI+210)/4;
+  const hxOf=(G,V)=>G.bx+V/WE10.V1*(PMP.L-PMP.head-12);
+  function geo(g,R){const r=PMP.dial,dcx=R.x0+30+r,dcy=R.y0+4+r,yb=dcy+r+PMP.stem,bx=dcx+r+40,rodL=Math.ceil(PMP.L+20-(PMP.L-PMP.head-12)*WE10.V2/WE10.V1-PMP.head);
+    const G={r,dcx,dcy,yb,bx,rodL};G.hEnd=V=>hxOf(G,V)+PMP.head+rodL+PMP.hW;
+    const bw=90,x=G.hEnd(WE10.V2)+24+70,need=Math.max(bw+14+tw(g,'gauge 44',36),tw(g,'58.8 psi absolute',36));
+    Object.assign(G,{barX:x,barW:bw,W:G.hEnd(WE10.V1)-R.x0,fits:G.hEnd(WE10.V1)<=R.x1+.5&&x+need<=R.x1+.5&&yb+PMP.pipe/2+14+chipH(36)<=R.y1+.5&&R.x1-tw(g,'absolute pressure (psi)',36)>=x-70});
+    return G}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),an=g.c('an'),G=geo(g,R);
+    const V=clamp(p.v,WE10.V2,WE10.V1),gauge=PUMP.gauge(V),hx=hxOf(G,V);
+    /* the outlet: a pipe from the barrel's tip left to the cap, the gauge's stem up to the dial */
+    const capX=R.x0+8;g.rrect(capX+PMP.cap-4,G.yb-PMP.pipe/2,G.bx-capX-PMP.cap+6,PMP.pipe,4,g.c('card2'),ink,3);g.rrect(capX,G.yb-26,PMP.cap,52,8,g.c('card2'),ink,4);
+    g.rrect(G.dcx-PMP.pipe/2,G.dcy+G.r-4,PMP.pipe,G.yb-G.dcy-G.r-PMP.pipe/2+6,4,g.c('card2'),ink,3);
+    const sy=syringe(g,{bx:G.bx,yc:G.yb,L:PMP.L,H:PMP.H,hx,head:PMP.head,rodL:G.rodL,th:PMP.hH,tw:PMP.hW});st.add(PMP.H);
+    put('pump',uni(sy.barrel,sy.plunger,rb(capX,G.yb-28,G.bx-capX,56)));
+    put('pump',lab(g,'sealed',capX,G.yb+28+12+18,{align:'left',color:ink}));
+    /* the dial: a 320 px face (--card2, --ink rim), ticks every 10 psi with their labels (36 px), "psi" and "gauge" under the hub where
+       the needle never goes, the needle 4 px --an */
+    g.circle(G.dcx,G.dcy,G.r,g.c('card2'),ink,5);st.add(2*G.r);
+    for(let v=0;v<=PUMP.max;v+=10){const a=ang(v),c=Math.cos(a),sn=Math.sin(a);g.line(G.dcx+c*(G.r-6),G.dcy+sn*(G.r-6),G.dcx+c*(G.r-28),G.dcy+sn*(G.r-28),ink,4);
+      lab(g,String(v),G.dcx+c*(G.r-56),G.dcy+sn*(G.r-56),{color:ink})}
+    lab(g,'psi',G.dcx,G.dcy+80,{color:ink});lab(g,'gauge',G.dcx,G.dcy+120,{color:ink});
+    const na=ang(gauge);g.line(G.dcx,G.dcy,G.dcx+Math.cos(na)*70,G.dcy+Math.sin(na)*70,an,4);g.circle(G.dcx,G.dcy,10,an,null);
+    const rd=Math.round(gauge)+NB+'psi';const rc=chip(g,rd,G.dcx+PMP.pipe/2+14,G.yb+PMP.pipe/2+14+chipH(36)/2,an,{align:'left',px:36});
+    put('gauge',uni(rb(G.dcx-G.r-3,G.dcy-G.r-3,2*G.r+6,2*G.r+6),rc));
+    /* the chips: the air outside at the top and the volume above the barrel */
+    const vx=G.bx+120,ca=chip(g,'air outside: 14.7'+NB+'psi',vx,R.y0+4+chipH(36)/2,an,{align:'left',px:36});
+    const cv=chip(g,fix(V,2)+NB+'L',vx,G.yb-PMP.H/2-24-chipH(36)/2,ink,{align:'left',px:36,bg:g.c('card2'),edge:ink});
+    put('chips',uni(ca,cv));
+    /* the stacked bar (bars): right of the handle where the push leaves it; the axis labels left of the axis, the segment labels right
+       of the bar, the total above the bar's left edge, the title right-aligned above it */
+    let bar=null;if(s==='bars'){const by1=R.y1-20,H=Math.min(300,by1-R.y0-2*46-8),by0=by1-H,kp=H/PUMP.max,bw=G.barW,x=G.barX;
+      const airH=WE10.AIR*kp,gH=gauge*kp,tot=WE10.AIR+gauge;
+      g.line(x-12,by1,x-12,by0,ink,3);[0,20,40,60].forEach(v=>{g.line(x-22,by1-v*kp,x-12,by1-v*kp,ink,3);lab(g,String(v),x-28,by1-v*kp,{align:'right',color:ink})});
+      g.rrect(x,by1-airH,bw,airH,4,D.mix(an,g.c('card'),.75),an,3);g.rrect(x,by1-airH-gH,bw,gH,4,an,an,3);st.add(bw);
+      const l1=lab(g,'air 14.7',x+bw+14,by1-airH/2,{align:'left',color:an}),l2=lab(g,'gauge '+Math.round(gauge),x+bw+14,by1-airH-gH/2,{align:'left',color:an});
+      const l3=lab(g,fix(tot,1)+' psi absolute',x,by0-14-18,{align:'left',color:an}),l4=lab(g,'absolute pressure (psi)',R.x1-4,by0-14-18-46,{align:'right',color:an});
+      bar=put('bar',uni(rb(x-72,by0,bw+72,H),l1,l2,l3,l4))}
+    if(!I.dry)last=stdLast(R,{stage:s,V:Math.round(V*10000)/10000,gauge:Math.round(gauge*1000)/1000,needle:Math.round(na/Math.PI*180*100)/100,needlePsi:Math.round(psiOf(na)*1000)/1000,
+      reading:rd,bar:!!bar,plungerX:Math.round(hx*10)/10,texts:said_.slice(),minShape:st.min,fits:G.fits});
+    SAID=null}
+  return D.canvasSim(host,{stages:['start','push','bars'],params,draw,dur:{start:700,push:2500,bars:700},
+    bounds:(p,I)=>boundsOf(regOf(draw,p,I)),
+    units:(p,I)=>unitsOf(draw,p,I,host,[[['pump','gauge','chips'],'the pump with its gauge',8],[['bar'],'the bar with its labels',8]]),
+    meta:(p,s)=>{const V=params[s].v,ga=PUMP.gauge(V);return {stage:s,live:false,V,gauge:Math.round(ga*10)/10,air:WE10.AIR,absolute:Math.round(PUMP.abs(V)*10)/10,
+      gaugeText:Math.round(ga)+' psi',bar:s==='bars',caption:pumpCap[0],cur:last.stage===s?last:null}}})});
+
+/* ---------- bag: the reading's chipSim, projector-first (slide 13) ----------
+   The bag (300 px wide, the reading's gold in a 4 px --ink outline, crimped seals, "CHIPS") in the middle; faint scenery along the
+   bottom (--line): Houston's skyline on hou, the mountains after; the place label (36 px --muted); left of the bag the chips "outside"
+   and "inside" (--an), right of it the volume chip (--ink); a push arrow per side outside the film pointing in and one inside pointing
+   out (--ink, each length in proportion to that side's pressure, 101.1 kPa = 200 px, heads 60 px across). hou: slack, 101.1 / 101.1,
+   "1.50 L". free: the mountains, "outside: 78.94 kPa" with the outside arrows; the bag fades out and a dashed outline (--muted) grows to
+   the free 1.92 L over 1.0 s, "if it could stretch: 1.92 L"; no inside chip or arrows. taut: the bag eases (1.0 s) to 1.65 L inside the
+   dashed outline ("free: 1.92 L"), "taut: 1.65 L"; still no inside chip or arrows. held: "inside: 91.9 kPa" and the inside arrows, "the
+   taut film holds the difference" (--muted). */
+const BAGS=['hou','free','taut','held'];
+const BAGA={k:200/BAGM.Ph,gap:10,lift:46},BO={sc:.85};
+const bagCap=['A model bag. Air pressures from the U.S. Standard Atmosphere, 1976. The car keeps it near one temperature.'];
+D.sim('bag',function(host){
+  const st=stats(),params={hou:{V:BAG.V1,o:1,f:0,m:0},free:{V:BAG.V1,o:0,f:1,m:1},taut:{V:BAG.max,o:1,f:1,m:1},held:{V:BAG.max,o:1,f:1,m:1}};let last={};captions(host,bagCap);
+  const Ptxt=P=>sig(P,4)+NB+'kPa';
+  /* the layout: the bag in the middle; the left pair of arrows above its middle, the right pair below it; the chips left of the bag under
+     the left arrows, the volume chip right of it above the right arrows; the free outline's label and the held label right of the bag */
+  const hwOf=V=>bagSize(V,BO).hw+.8*Math.max(0,bowOf(V));
+  function geo(g,R){const ch=chipH(36),cwL=Math.max(chipW(g,'outside: '+Ptxt(BAGM.Ph),36),chipW(g,'inside: '+fix(BAGM.Ptaut,1)+NB+'kPa',36));
+    const hwMax=hwOf(BAGM.Vfree)+2,aMax=BAGA.k*BAGM.Ph,rW=Math.max(chipW(g,'taut: 1.65'+NB+'L',36),tw(g,'if it could stretch: 1.92'+NB+'L',36),tw(g,'the taut film holds the difference',36));
+    const left=Math.max(cwL+24+hwMax,hwOf(BAG.V1)+BAGA.gap+aMax),right=Math.max(hwMax+24+rW,hwOf(BAG.V1)+BAGA.gap+aMax),W=left+right;
+    const cx=R.x0+Math.max(0,(R.W-W)/2)+left,cy=R.y0+R.H/2+10,hh=bagSize(BAGM.Vfree,BO).hh;
+    return {ch,cwL,rW,cx,cy,W,hwMax,fits:W<=R.W+.5&&cy-hh-8>=R.y0+36+8&&cy+hh+8<=R.y1+.5}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const put=putter(I),s=I.stage,ink=g.c('ink'),an=g.c('an'),mu=g.c('muted'),G=geo(g,R);
+    const Vb=clamp(p.V,BAG.V1,BAG.max),oA=clamp(p.o,0,1),fA=clamp(p.f,0,1),mt=clamp(p.m,0,1),hou=s==='hou';
+    /* the scenery (--line, faint, raw paths): along the bottom under the bag only, Houston's skyline or the mountains */
+    const c=g.ctx,yB=R.y1-2,sx0=G.cx-G.hwMax-40,sx1=G.cx+G.hwMax+40;c.save();
+    fade(g,1-mt,()=>{c.beginPath();[[0,40],[.12,64],[.26,48],[.4,70],[.6,52],[.74,66],[.88,44]].forEach(([t,h])=>{const x=sx0+t*(sx1-sx0);c.rect(x,yB-h,(sx1-sx0)*.1,h)});c.strokeStyle=g.c('line');c.lineWidth=3;c.stroke()});
+    fade(g,mt,()=>{c.beginPath();c.moveTo(sx0,yB);[[.0,30],[.15,60],[.3,36],[.5,70],[.68,40],[.84,64],[1,30]].forEach(([t,h])=>c.lineTo(sx0+t*(sx1-sx0),yB-h));c.strokeStyle=g.c('line');c.lineWidth=3;c.stroke()});
+    c.restore();
+    const place=hou?PLACES.houston.name+' · 50 ft':PLACES.mcdonald.name+' · 6,750 ft';put('bag',lab(g,place,R.x0,R.y0+18,{align:'left'}));
+    /* the free outline (free, taut, held) */
+    let fo=null;const Vf=BAG.V1+(BAGM.Vfree-BAG.V1)*fA;if(fA>.01)fo=bagOutline(g,G.cx,G.cy,Vf,Math.min(1,fA*3),BO);
+    /* the bag itself (faded out on free) */
+    let bb=null;if(oA>.01)fade(g,oA,()=>{bb=chipBag(g,G.cx,G.cy,Vb,st,BO)});
+    const hwN=s==='free'?hwOf(Vf):hwOf(Vb),Pout=hou?BAGM.Ph:BAGM.Pm,showIn=s==='hou'||s==='held',Pin=hou?BAGM.Ph:BAGM.Ptaut;
+    /* the arrows: outside pointing in, inside pointing out; the left pair above the middle, the right pair below it */
+    const ar=[];const yl=G.cy-BAGA.lift,yr=G.cy+BAGA.lift,la=BAGA.k*Pout,li=BAGA.k*Pin;
+    ar.push(arrowW(g,G.cx-hwN-BAGA.gap-la,yl,G.cx-hwN-BAGA.gap,yl,ink));ar.push(arrowW(g,G.cx+hwN+BAGA.gap+la,yr,G.cx+hwN+BAGA.gap,yr,ink));st.add(60);
+    if(showIn){ar.push(arrowW(g,G.cx-hwN+BAGA.gap+li,yl,G.cx-hwN+BAGA.gap,yl,ink));ar.push(arrowW(g,G.cx+hwN-BAGA.gap-li,yr,G.cx+hwN-BAGA.gap,yr,ink))}
+    const sz=bagSize(s==='free'?Vf:Vb,BO);put('bag',uni(...ar,bb||fo||rb(G.cx-sz.hw,G.cy-sz.hh,2*sz.hw,2*sz.hh),fo||null));
+    /* the chips: left of the bag under the left arrows; the volume chip right of it above the right arrows */
+    const lx=G.cx-G.hwMax-24,ch=G.ch,C=[],yc0=G.cy-BAGA.lift+30+16+ch/2;
+    C.push(put('chips',chip(g,'outside: '+Ptxt(Pout),lx,yc0,an,{align:'right',px:36})));
+    if(showIn)C.push(put('chips',chip(g,'inside: '+(hou?Ptxt(Pin):fix(Pin,1)+NB+'kPa'),lx,yc0+ch+14,an,{align:'right',px:36})));
+    const rx=G.cx+G.hwMax+24,yv=G.cy+BAGA.lift-30-16-ch/2;
+    const vt=hou?fix(BAG.V1,2)+NB+'L':s==='free'?null:'taut: '+fix(BAG.max,2)+NB+'L';if(vt)C.push(put('chips',chip(g,vt,rx,yv,ink,{align:'left',px:36,bg:g.c('card2'),edge:ink})));
+    let fl=null;if(fo){const t=s==='free'?'if it could stretch: '+fix(BAGM.Vfree,2)+NB+'L':'free: '+fix(BAGM.Vfree,2)+NB+'L';fl=put('chips',lab(g,t,rx,yv-ch/2-14-18,{align:'left',color:mu}))}
+    let hl=null;if(s==='held')hl=put('chips',lab(g,'the taut film holds the difference',rx,G.cy+BAGA.lift+30+16+18,{align:'left',color:mu}));
+    if(!I.dry)last=stdLast(R,{stage:s,V:Math.round(Vb*1000)/1000,free:fo?Math.round(Vf*1000)/1000:null,solid:oA>.01,solidAlpha:Math.round(oA*1000)/1000,outside:Pout,inside:showIn?Pin:null,
+      arrows:ar.map(a=>Math.round(a.len*100)/100),arrowsIn:showIn,chips:C.length,texts:said_.slice(),minShape:st.min,fits:G.fits,bagPx:bb?[Math.round(2*bb.hw),Math.round(2*bb.hh)]:null,freePx:fo?[Math.round((fo.x1-fo.x0)*10)/10,Math.round((fo.y1-fo.y0)*10)/10]:null});
+    SAID=null}
+  return D.canvasSim(host,{stages:BAGS,params,draw,dur:{hou:700,free:1000,taut:1000,held:700},
+    bounds:(p,I)=>boundsOf(regOf(draw,p,I)),
+    units:(p,I)=>unitsOf(draw,p,I,host,[[['bag','chips'],'the bag with its chips and arrows',8]]),
+    meta:(p,s)=>({stage:s,live:false,place:s==='hou'?PLACES.houston.name:PLACES.mcdonald.name,V:s==='hou'?BAG.V1:s==='free'?Math.round(BAGM.Vfree*100)/100:BAG.max,
+      outside:s==='hou'?BAGM.Ph:BAGM.Pm,inside:s==='hou'?BAGM.Ph:s==='held'?Math.round(BAGM.Ptaut*10)/10:null,arrowPerKPa:BAGA.k,
+      drawn:{insideChip:s==='hou'||s==='held',insideArrows:s==='hou'||s==='held',solid:s!=='free',freeOutline:s!=='hou'},caption:bagCap[0],cur:last.stage===s?last:null})})});
+
+/* the bench's door (scratch-check.js only): the modules and their numbers */
+window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,WE10,MARK,hitRates};
+})();
+</script>
