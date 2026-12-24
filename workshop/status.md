@@ -1,15 +1,102 @@
 turn: teacher
-step: 01 (brief written, build not started)
-waiting_for: the teacher's choice of where the deck is built (this channel's computer has no Chromium)
-resume: read ASSIGNMENT.md, lessons/8-1.md, plan/8-1.md, briefs/01-deck-8-1.md; start brief 01 in a session that has Chromium
+step: 01 written, not rendered (the teacher's choice of 24 December: write here, test in a cloud session)
+waiting_for: the teacher, to start the cloud session that tests deck 8.1
+resume: read GATE MESSAGE below, then tools/slides-kit/docs/handoff-8-1.md; run "The cloud tester's first steps"
 
-## Handoff to a new orchestrator session
+## GATE MESSAGE
 
-**Workshop 8.1, 2026-12-24, step 00 done.** Branch `claude/workshop-unit8-8-1` from `main` b116e5c. Written: ASSIGNMENT, the lesson sheet, the plan (revision 1, then the fidelity review by the orchestrator and an independent reader, then revision 2), brief 01. The seventeen registered decks rebuild byte-identical here. `artifacts/00/`: the 3D view check (`views.txt`), the xcheck dry run on today's blueprint and on a scratch copy (`xcheck-dry.txt`), the scripts.
+**Deck 8.1 is written and has never been shown in a browser.** This is a hand-over to the tester, not the teacher gate: the gate message proper follows the tests.
 
-**The stop.** The session runs in a Duet channel. Its computer has no browser binary (`/opt/pw-browsers` is absent), browser downloads are switched off there, and KIT.md forbids `playwright install`. Every audit, the bench, `chem.js` and the contact sheets open the deck in Chromium. So no slide can be tested or pictured there, and brief 01 was not started. No deck file, registry entry or handoff exists yet. The teacher gate has not been reached and there is no GATE MESSAGE.
+- Branch `claude/workshop-unit8-8-1`. The deck stands at commit f9d3be2; the commit after it adds only this message, the handoff and the sheets.
+- Deck `unit8/slides-8-1.html`, md5 `c10dc0bbeb9c7df10960948f3ba513a4`, 285,182 bytes.
+- 26 slides, 181 frames, 11 checks, 9 animations with 45 stages. Period 1 is 46.5 min, period 2 46.25 min.
 
-**Next.** Brief 01 in a session with Chromium; then review 01 against the sheets; then the gate message here; then stop.
+### What is written
+
+- `tools/slides-kit/parts/lessons/8-1/`: `gen_slides.py`, `slides.html`, `sims.html`, `css.css`, `budget.json`, `gen_scratch.py`, `scratch.html`, `scratch-check.js`, `facts.js`, `chem.js`, `zoomchecks.js` (7.1's files, one for one).
+- The `registry.json` entry (65 slide mentions listed and read one by one), the README lines, `docs/handoff-8-1.md` with the Unit 8 color code and a note on every stage.
+- Nothing changed in `parts/shared`, in another lesson's parts, in any audit, or in `unit8/blueprint.html`. No old 8.1 deck exists on main, so nothing was moved.
+- Nothing in this lesson is a moving gas, so `pbox` was not needed and not copied.
+
+### What was checked without a browser
+
+Real, the same on any computer:
+
+| check | result |
+|---|---|
+| `build.py --all` | 18 decks; the 17 others at their recorded md5s, git shows no change |
+| `facts.js`: 20 printed values, 19 lines recomputed | PASS |
+| `node --check` on every script | PASS |
+
+Run on a stand-in page (jsdom with a Node canvas: it runs the deck's own scripts, fonts and drawing, but has no CSS layout and invents every size). The stand-in gave 7.1 the same verdicts its real run had on readability, timing, back and click. A PASS here covers text, state and drawing, never layout:
+
+| check | result |
+|---|---|
+| readability (14 words a sentence, 35 a frame, grade 8) | PASS |
+| timing | PASS, 46.5 and 46.25 min |
+| back | PASS, 181 forward, 181 back |
+| click | PASS, 55 assertions, all 33 options and their feedback |
+| `chem.js`, light and dark | PASS, 251 checks each |
+| `scratch-check.js` | PASS, 241 checks: 45 stages, and no overlap at six moments of each change |
+| the frame lists of `zoomchecks.js` | all 15 agree with the deck; no zoom was measured |
+| `xcheck` on a scratch blueprint with the three planned additions | 107 of 107 |
+| `xcheck` on the repo's blueprint | FAILS until the additions go in after the gate, as planned |
+| walk | no console error, every cue present, every press advances; its overflow and emptiness verdicts mean nothing here |
+
+Text widths were measured with DM Sans: every caption row is one line, every check question two lines at most (slide 17's is three).
+
+### What was never rendered
+
+- All layout: no slide has been seen whole, in either theme, at any window size.
+- All animations in a real browser. The sheets are Node canvas drawings of each stage in its planned room, not screenshots of slides.
+- Both themes, as pages. The zoom, the overview, print, full screen, the narrow-screen page.
+- Not run: fonts, keys, print, render3d, extras, supgap, zoom, layout, contact and zoomsheet, and the size half of walk.
+
+### Sheets (Node canvas drawings, all 45 stages)
+
+`workshop/artifacts/01/stages-light-1.png`, `stages-light-2.png`, `stages-dark-1.png`, `stages-dark-2.png`. Logs in `workshop/artifacts/01/logs/`, the stand-in in `workshop/artifacts/01/stand-in/`.
+
+### Per-animation notes
+
+What each of the 45 stages should look like is in `tools/slides-kit/docs/handoff-8-1.md`, "The animations, stage by stage". Compare the sheets and the browser with it. In one line each:
+
+- `haul` (slide 2): one person pulls and the car stays; eight pull and it rolls out, once.
+- `mine` (3): the cut ground with three depths; the glass; the grains shrink away.
+- `bench` (6, 17, 18, 19): beaker and spoon; the balance 100.0, 110.0, 10.0 g; the cylinders 50.0, 50.0, 96.5 mL; two worked pictures with "?".
+- `mol` (8, 9): water gains its numbers, arrows, then badges; water beside carbon dioxide, then the result.
+- `hbond` (10): two molecules; ice with four bonds; one neighbor turns away, three left.
+- `crystal` (11, 12, 13): waters come to a corner, turn, and leave with the ion; Na⁺ first, then Cl⁻.
+- `shell` (12): each ion with six waters, 3D, fixed view.
+- `sugar` (15): three whole molecules leave; one large molecule with eight O–H groups and four waters.
+- `tubes` (16): oil on water; iodine in water and in hexane; oil in hexane.
+
+### Changed from the plan
+
+- Simpler animations: every stage is a still picture with one eased change. The liquid (slide 10) no longer jostles; its count changes once, 4 to 3.
+- Slide 13 uses a flat picture of both ions (`crystal sum`) in place of two 3D shells in one panel.
+- Ions show their charge in the label and a colored ring; the extra + and − badges are gone. Fewer waters round the crystal, so nothing crosses.
+- Slide 11: the ion leaves first, then the rule card, so the motion follows its own still picture.
+- Five cue words and a few lines were cut or reworded: some gave the answer away, some were too long.
+
+### Judgment calls for the teacher
+
+1. The hook (a car in the mud, many small pulls) is the deck's own; the page has no analogy.
+2. The reading has no "I do" steps for masses; slide 19's three steps are the deck's.
+3. Slides 15 and 18 use the bank's questions with shorter options.
+4. Safety: hexane and iodine are drawings only, with "teacher only, in a fume hood" on the slide.
+
+### Open items
+
+- The page gives about 3.3 hydrogen bonds in its text and 3.4 in a constant of its script (`WATER.hbonds`). Left alone; the deck says 3.3.
+- Main has moved to d217166 (deck 7.3) since this branch started at b116e5c. `registry.json`, `README.md` and the workshop files will conflict at their ends when the two meet.
+- `zoomchecks.js` asks for a fill of 0.6 or more on every sub-unit; no fill was ever measured, so expect to adjust some units.
+
+### The cloud tester's first steps
+
+1. Check out `claude/workshop-unit8-8-1`; run `python3 tools/slides-kit/build.py 8 1` and confirm the md5 above.
+2. Run the bench first: `python3 tools/slides-kit/build.py 8 1 --scratch --out <folder>/scratch81.html`, then `DECK=<folder>/scratch81.html OUT=<folder> node tools/slides-kit/parts/lessons/8-1/scratch-check.js`.
+3. Run `python3 tools/slides-kit/suite.py 8 1 --out <folder> --only walk,layout,contact` and look at every frame of the contact sheets in both themes. Expect layout faults here first; the likeliest are listed at the end of the handoff.
+4. Fix, then the whole suite with `--matrix`, then a review against the lesson sheet, then the real gate message. No merge and no push to main.
 
 ### Reference md5s (must stay)
 

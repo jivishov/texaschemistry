@@ -1,8 +1,8 @@
 // Lesson 8.1 bench check: opens the scratch deck (build.py 8 1 --scratch) and checks the nine animations, 45 stages (haul 4, mine 3,
 // bench 10, mol 6, hbond 4, crystal 8, shell 2, sugar 3, tubes 5). With reduced motion: every stage in the room the bench gives it (labels
 // 36 px, shapes 60 px, a zoom sub-unit, no text cut, the 12 px panel margin, the layout inside its room, the caption line in its band) and
-// the facts of facts.js STAGES. With motion on, in real time: every stage entered from the stage before it on the bench (a tween of 2 to
-// 3 s with eased ends), the layout audit's overlap check at six moments, and the picture at the end the same as the picture with reduced
+// the facts of facts.js STAGES. With motion on, in real time: every stage entered from the stage before it on the bench (an eased
+// tween of 0.5 to 1.6 s), the layout audit's overlap check at six moments, and the picture at the end the same as the picture with reduced
 // motion. No stage of this lesson runs live, so 7.1's gas checks have no counterpart here.
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/8-1/scratch-check.js
 const L=require('../../../audits/lib'),{instrument,overlap}=require('../../../audits/layout'),F=require('./facts');
