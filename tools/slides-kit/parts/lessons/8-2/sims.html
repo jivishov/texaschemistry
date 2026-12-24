@@ -479,8 +479,7 @@ sim82('dissoc',XST,XP,
     /* a formula unit and its ions: s, how far apart (0 touching, 1 apart) */
     const fu=(key,a,s)=>{if(a<=.01)return;fade(g,a,()=>{const K=DK[key],u=chain(K.ions,cx),n=K.ions.length,Rm=Math.max(...K.ions.map(RO));
       const ap=K.ions.map((k,i)=>cx+(i-(n-1)/2)*(2*K.sep/(n-1))),xs=u.map((x,i)=>K.ions[i]==='SO4'?x:lerp(x,ap[i],s));
-      const bs=K.ions.map((k,i)=>anyIon(g,k,xs[i],ym,st,out));
-      K.ions.forEach((k,i)=>{if(k==='SO4')bs.push(clab(g,'SO_4^{2−}','SO₄²⁻',xs[i],ym+RO(k)+28))});
+      const bs=K.ions.map((k,i)=>{const b=anyIon(g,k,xs[i],ym,st,out);return k==='SO4'?uni(b,clab(g,'SO_4^{2−}','SO₄²⁻',xs[i],ym+RO(k)+28)):b});
       const la=gout(s);let lb=null;if(la>.01)fade(g,la,()=>{const x0=u[0]-RO(K.ions[0]),x1=u[n-1]+RO(K.ions[n-1]),yb=ym-Rm-18;g.line(x0,yb,x1,yb,ink,4);g.line(x0,yb,x0,yb+14,ink,4);g.line(x1,yb,x1,yb+14,ink,4);
         lb=clab(g,K.lab,K.txt,cx,yb-34,{px:40})});
       const ca=gin(s);let cb=null;if(ca>.01)fade(g,ca,()=>{cb=chip(g,K.chip,cx,ym+180,ink,{bg:g.c('card'),px:40})});

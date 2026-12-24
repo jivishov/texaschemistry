@@ -6,33 +6,79 @@ const NB='\u00a0';
 const plain=s=>String(s).replace(/[,\s\u00a0]/g,'').replace('−','-');
 const agrees=(x,v)=>{const p=plain(v),d=(p.split('.')[1]||'').length;return Math.abs(x-+p)<=.5*Math.pow(10,-d)+1e-9};
 const near=(a,b,t)=>Math.abs(a-b)<=t,eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-/* data: workshop/lessons/8-2.md, "Data the deck may use" (µS/cm and mS/cm at 25 °C unless marked; the CRC's by-mass rows at 20 °C) */
-const D={pure:0.055,distilled:1.10,tap:[50,800],goliad:{median:1160,p10:701,p90:1420},sea:53100,kclStd:1413,
-  at0100:{NaCl:10.7,HCl:39.1},at0010:{NaCl:1.18,KCl:1.41,Na2SO4:2.13,CaCl2:2.31},
-  crc20:{hcl:{M:0.14,mS:45.1},ac05:{M:0.083,mS:0.3},ac5:{M:0.83,mS:1.2},ac10:{M:1.7,mS:1.5},nacl:{M:0.086,mS:8.2},nacl2:{M:0.34,mS:30.2},ac20:{M:3.3,mS:1.7}},
-  kcl20:{M:0.010,mS:1.28},molten:{S:3.60,T:807},acetic:{share:1.3,inN:77}};
+/* data: the page's own COND (unit8/lesson-8-2.html, U2.U8.COND), read from the file, never copied: µS/cm and mS/cm at 25 °C unless
+   marked; the CRC's by-mass rows at 20 °C. The molarities of those rows are the page's text ("about 0.14 M"), checked in PAGE below. */
+const fs=require('fs'),path=require('path');
+const HTML=fs.readFileSync(path.join(__dirname,'../../../../../unit8/lesson-8-2.html'),'utf8');
+const PAGE=HTML.replace(/&nbsp;|&#160;/g,' ').replace(/<su[pb]>([^<]*)<\/su[pb]>/g,'$1').replace(/<\/?(b|i|em|strong|span)\b[^>]*>/g,'').replace(/[\s\u00a0]+/g,' ');
+const COND=(()=>{const i=HTML.indexOf('const COND={');if(i<0)throw new Error('facts: no COND in unit8/lesson-8-2.html');let k=HTML.indexOf('{',i),d=0,j=k;
+  for(;j<HTML.length;j++){const c=HTML[j];if(c==='{')d++;else if(c==='}'&&!--d)break}return new Function('return '+HTML.slice(k,j+1))()})();
+const C20=(row,p)=>COND.crc20[row][COND.crc20.pct.indexOf(p)];
+const kappa=(f,C)=>{const t=COND.crc25,c=t.half.includes(f)?2*C:C,i=t.c.findIndex(x=>Math.abs(x-c)<1e-9);if(i<0)throw new Error('kappa '+f+' '+C);return t[f][i]*c};
+const D={pure:COND.pure,distilled:COND.distilled,tap:COND.tap,goliad:COND.goliad,sea:COND.sea,kclStd:COND.kclStd.uS,
+  at0100:COND.at0100,at0010:COND.at0010,
+  crc20:{hcl:{M:0.14,mS:C20('HCl',0.5)},ac05:{M:0.083,mS:C20('acetic',0.5)},ac5:{M:COND.vinegarSaline.vinegar.M,mS:C20('acetic',5)},ac10:{M:1.7,mS:C20('acetic',10)},
+    nacl:{M:COND.vinegarSaline.saline.M,mS:C20('NaCl',0.5)},nacl2:{M:0.34,mS:C20('NaCl',2)},ac20:{M:3.3,mS:C20('acetic',20)}},
+  kcl20:{M:COND.kcl20.M,mS:+(COND.kcl20.uS/1000).toFixed(2)},molten:{S:COND.moltenNaCl.Scm,T:COND.moltenNaCl.T},acetic:{share:COND.aceticIonized.pct,inN:77}};
+/* the page's sentences behind the CRC rows' molarities and the deck's other words (chem.js and the check below) */
+const SAYS=[['0.5% hydrogen chloride','about 0.14 M'],['0.5% acetic acid','about 0.083 M'],['5% acetic acid','about 0.83 M'],['0.5% sodium chloride','about 0.086 M'],['10% acetic acid','about 1.7 M'],
+  ['the vinegar and saline rows agree with COND','5% acetic acid is about as concentrated as vinegar, about 0.83 M. It reads 1.2 mS/cm'],['molten salt','3.60 S/cm at 807 °C'],['molten over salt water','about 340 times'],
+  ['pure water','0.055 µS/cm'],['distilled water','about 1 µS/cm'],['two in a billion','two water molecules in a billion'],['acetic acid ionized','only about 1.3% of the molecules form ions'],
+  ['the two acids','reads 45.1 mS/cm'],['acetic acid 0.5%','only 0.3 mS/cm'],['KCl at 20 °C','1.28 mS/cm'],['the trap','about 170 times'],['the three-ion salts','CaCl2 reads 2.31 mS/cm'],['HCl at 0.100 M','39.1 mS/cm'],
+  ['Goliad','1,160'],['seawater','53,100'],['tap water','50 to 800'],['salt over acid','about seven times'],['acid over salt','nearly ten times'],['the Honors box','118.5'],['the Honors box','106.7'],['calcium chloride peak','183 mS/cm'],
+  ['the safety box','only the teacher tests hydrochloric acid'],['the glossary','electrolito fuerte'],['the glossary','electrolito débil'],['the glossary','no electrolito'],['the glossary','ionización'],['the glossary','disociación'],
+  ['the glossary','conductividad eléctrica']];
 /* formula units: their ions with counts and charges, their atoms */
 const FU={NaCl:{ions:{Na:1,Cl:1},atoms:2},CaCl2:{ions:{Ca:1,Cl:2},atoms:3},Na2SO4:{ions:{Na:2,SO4:1},atoms:7},K2CO3:{ions:{K:2,CO3:1},atoms:6},
   CaNO32:{ions:{Ca:1,NO3:2},atoms:9},K3PO4:{ions:{K:3,PO4:1},atoms:8},Al2SO43:{ions:{Al:2,SO4:3},atoms:17}};
 const CHG={Na:1,K:1,Ca:2,Al:3,Cl:-1,NO3:-1,SO4:-2,CO3:-2,PO4:-3};
 const ions=f=>Object.values(FU[f].ions).reduce((a,b)=>a+b,0),charge=f=>Object.entries(FU[f].ions).reduce((a,[k,n])=>a+CHG[k]*n,0);
-const W={uS231:2.31*1000,uS107:10.7*1000,uS092:0.92*1000,seaOverDist:D.sea/D.distilled,goliadOverDist:D.goliad.median/D.distilled,seaOverGoliad:D.sea/D.goliad.median,
+const W={uS231:D.at0010.CaCl2*1000,uS107:D.at0100.NaCl*1000,uS092:0.92*1000,seaOverDist:D.sea/D.distilled,goliadOverDist:D.goliad.median/D.distilled,seaOverGoliad:D.sea/D.goliad.median,
   moltenOverSalt:D.molten.S*1000/D.at0100.NaCl,mol:{NaCl:ions('NaCl'),CaCl2:ions('CaCl2')},ratioIons:ions('CaCl2')/ions('NaCl'),
   ido:{Ca:0.500*1,Cl:0.500*2,all:0.500*3},wedo:{Na:0.200*2,SO4:0.200*1,all:0.200*3},yd:{Cl:0.30*2,Al:0.150*2,SO4:0.150*3,all:0.150*5},nitrate:0.10*2,nitrateAll:0.10*3,
-  r10:2.31/1.18,r11:39.1/10.7,saltAcid:8.2/1.2,concAcid:0.83/0.086,trapConc:1.7/0.010,acidPair:45.1/0.3,molarPair:0.14/0.083,s7:30.2/1.7,s7conc:3.3/0.34,ac77:100/77};
+  r10:D.at0010.CaCl2/D.at0010.NaCl,r11:D.at0100.HCl/D.at0100.NaCl,saltAcid:D.crc20.nacl.mS/D.crc20.ac5.mS,concAcid:D.crc20.ac5.M/D.crc20.nacl.M,trapConc:D.crc20.ac10.M/D.kcl20.M,
+  acidPair:D.crc20.hcl.mS/D.crc20.ac05.mS,molarPair:D.crc20.hcl.M/D.crc20.ac05.M,s7:D.crc20.nacl2.mS/D.crc20.ac20.mS,s7conc:D.crc20.ac20.M/D.crc20.nacl2.M,ac77:100/77};
 const ARITH=[['2.31 mS/cm in µS/cm',W.uS231,'2,310'],['10.7 mS/cm in µS/cm',W.uS107,'10,700'],['0.92 mS/cm in µS/cm',W.uS092,'920'],['seawater over Goliad (about 46 times)',W.seaOverGoliad,'46'],
   ['CaCl2 over NaCl ions',W.ratioIons,'1.5'],['I do: Ca2+ (mol)',W.ido.Ca,'0.500'],['I do: Cl- (mol)',W.ido.Cl,'1.00'],['I do: all (mol)',W.ido.all,'1.50'],['we do: Na+ (mol)',W.wedo.Na,'0.400'],
   ['we do: SO4 2- (mol)',W.wedo.SO4,'0.200'],['we do: all (mol)',W.wedo.all,'0.600'],['you do 2: Cl- (mol)',W.yd.Cl,'0.60'],['you do 3: Al3+ (mol)',W.yd.Al,'0.300'],['you do 3: SO4 2- (mol)',W.yd.SO4,'0.450'],
   ['you do 3: all (mol)',W.yd.all,'0.750'],['s5: nitrate (mol)',W.nitrate,'0.20'],['s5: all ions (mol)',W.nitrateAll,'0.30'],['we10: 2.31 / 1.18',W.r10,'1.96'],['we11: 39.1 / 10.7',W.r11,'3.65'],
   ['slide 18: salt over acid reading',W.saltAcid,'6.8'],['slide 18: acid over salt concentration (nearly ten times)',W.concAcid,'9.7'],['slide 18: trap concentration ratio (about 170 times)',W.trapConc,'170'],
   ['slide 16: 45.1 / 0.3',W.acidPair,'150'],['slide 16 notes: 0.14 / 0.083 (less than 2)',W.molarPair,'1.7'],['s7: 30.2 / 1.7 (about 18 times)',W.s7,'18'],['s7: 0.34 / 3.3 (about a tenth)',1/W.s7conc,'0.1'],
-  ['about 1 in 77 is 1.3%',W.ac77,'1.3']];
+  ['about 1 in 77 is 1.3%',W.ac77,'1.3'],
+  ['CRC 25 °C: NaCl at 0.010 M',kappa('NaCl',0.01),'1.18'],['CRC 25 °C: KCl at 0.010 M',kappa('KCl',0.01),'1.41'],['CRC 25 °C: CaCl2 at 0.010 M',kappa('CaCl2',0.01),'2.31'],
+  ['CRC 25 °C: Na2SO4 at 0.010 M',kappa('Na2SO4',0.01),'2.13'],['CRC 25 °C: NaCl at 0.100 M',kappa('NaCl',0.1),'10.7'],['CRC 25 °C: HCl at 0.100 M',kappa('HCl',0.1),'39.1'],
+  ['USGS 20 °C: 0.010 M KCl in mS/cm',COND.kcl20.uS/1000,'1.28']];
 /* the values said with "about": [name, value, as said, the largest share it may be off] */
 const APPROX=[['seawater over distilled water, about 48,000',W.seaOverDist,48000,.01],['Goliad over distilled water, about 1,000 times',W.goliadOverDist,1000,.06],
   ['molten salt over 0.100 M salt water, about 340 times',W.moltenOverSalt,340,.02],['slide 18: salt over acid reading, about seven times',W.saltAcid,7,.03],['slide 18: acid over salt concentration, nearly ten times',W.concAcid,10,.04],
   ['seawater more than 10,000 times distilled water',W.seaOverDist,10000,-1]];
 /* the lines on the slides that print a number: [slide, the line as read, recomputed]; filled by gen_slides' wording (chem.js reads them) */
-const NUM=[];
+const NUM=[['s03','They differ by more than 10,000 times.',W.seaOverDist>10000],['s03','53,100 µS/cm',D.sea===53100],['s03','1,160 µS/cm',D.goliad.median===1160],
+  ['s06','1 mS/cm = 1,000 µS/cm.',true],['s06','10.7 mS/cm = 10,700 µS/cm',agrees(W.uS107,'10,700')],['s06','2.31 × 1,000 = 2,310.',agrees(W.uS231,'2,310')],['s06','1,413 µS/cm',D.kclStd===1413],
+  ['s07','0.100 M sodium chloride reads 10.7 mS/cm, or 10,700 µS/cm.',D.at0100.NaCl===10.7&&agrees(W.uS107,'10,700')],['s07','reads about 1 µS/cm.',Math.round(D.distilled)===1],
+  ['s08','Pure water is calculated to read 0.055 µS/cm.',D.pure===0.055],['s08','Tap water reads about 50 to 800 µS/cm.',eq(D.tap,[50,800])],['s08','The river at Goliad: about 1,160.',D.goliad.median===1160],
+  ['s08','0.100 M salt water reads 10,700 µS/cm.',agrees(W.uS107,'10,700')],['s08','Seawater: about 53,100.',D.sea===53100],
+  ['s10','Molten sodium chloride conducts 3.60 S/cm.',D.molten.S===3.6],['s10','Molten salt at 807 °C',D.molten.T===807],['s10','That is about 340 times 0.100 M salt water at 25 °C.',Math.abs(W.moltenOverSalt/340-1)<.02],
+  ['s11','The 2 means two Cl⁻ ions.',FU.CaCl2.ions.Cl===2],['s11','Three ions, not seven.',ions('Na2SO4')===3&&FU.Na2SO4.atoms===7],['s11','two K⁺ and one carbonate ion.',ions('K2CO3')===3],
+  ['s12','Atoms: 1 Ca and 2 Cl on each side.',FU.CaCl2.ions.Ca===1&&FU.CaCl2.ions.Cl===2],['s12','Charges: (+2) + 2(−1) = 0.',charge('CaCl2')===0],['s12','5 ions. Charges: 2(+3) + 3(−2) = 0.',ions('Al2SO43')===5&&charge('Al2SO43')===0],
+  ['s14','920 µS/cm. Multiply by 1,000.',agrees(W.uS092,'920')],['s14','CaCl₂(s) → Ca²⁺(aq) + 2Cl⁻(aq). Three ions.',ions('CaCl2')===3&&charge('CaCl2')===0],
+  ['s15','1 mol NaCl gives 1 mol Na⁺ and 1 mol Cl⁻: 2 mol of ions.',W.mol.NaCl===2],['s15','1 mol CaCl₂ gives 1 mol Ca²⁺ and 2 mol Cl⁻: 3 mol of ions.',W.mol.CaCl2===3],
+  ['s15','1 mol CaCl₂ gives 3 mol of ions.',W.mol.CaCl2===3],['s15','3 mol ÷ 2 mol = 1.5',agrees(W.ratioIons,'1.5')],['s15','holds 1.5 times as many ions as NaCl.',agrees(W.ratioIons,'1.5')],
+  ['s15','0.10 mol × 2 = 0.20 mol.',agrees(W.nitrate,'0.20')],
+  ['s16','Hydrogen chloride reads 45.1 mS/cm. Acetic acid reads only 0.3 mS/cm.',D.crc20.hcl.mS===45.1&&D.crc20.ac05.mS===0.3],['s16','Only about 1.3% of acetic acid ionizes at 0.10 M.',D.acetic.share===1.3],
+  ['s16','only about 1 molecule in 77 forms ions.',agrees(W.ac77,'1.3')],['s16','Two acids at 20 °C, both 0.5% by mass.',true],
+  ['s17','CaCl₂ gives 1.5 times as many ions.',agrees(W.ratioIons,'1.5')],['s17','CaCl₂ reads 2.31 mS/cm, about 2 times NaCl.',Math.round(W.r10)===2],['s17','Na₂SO₄ reads 2.13.',D.at0010.Na2SO4===2.13],
+  ['s17',"KCl reads 1.41 mS/cm, more than NaCl's 1.18.",D.at0010.KCl>D.at0010.NaCl],['s17','At 0.100 M, HCl reads 39.1 mS/cm and NaCl reads 10.7.',D.at0100.HCl===39.1&&D.at0100.NaCl===10.7],
+  ['s18','At 20 °C: acetic acid, about 0.83 M, and salt water, about 0.086 M.',D.crc20.ac5.M===0.83&&D.crc20.nacl.M===0.086],['s18','The acid is nearly ten times as concentrated.',W.concAcid>9.5&&W.concAcid<10],
+  ['s18','The salt water reads 8.2 mS/cm. The acid reads only 1.2 mS/cm.',D.crc20.nacl.mS===8.2&&D.crc20.ac5.mS===1.2],['s18','against acetic acid 170 times as concentrated.',agrees(W.trapConc,'170')],
+  ['s18','At 20 °C, 0.010 M KCl reads 1.28 mS/cm. 10% acetic acid, about 1.7 M, reads 1.5.',D.kcl20.mS===1.28&&D.crc20.ac10.mS===1.5],
+  ['s18','At 20 °C, 0.34 M NaCl reads 30.2 mS/cm and 3.3 M acetic acid 1.7.',D.crc20.nacl2.mS===30.2&&D.crc20.ac20.mS===1.7],['s18','NaCl conducts 18 times as well with a tenth of the solute.',agrees(W.s7,'18')&&agrees(1/W.s7conc,'0.1')],
+  ['s19','Ca²⁺: 0.500 mol × 1 = 0.500 mol',agrees(W.ido.Ca,'0.500')],['s19','Cl⁻: 0.500 mol × 2 = 1.00 mol',agrees(W.ido.Cl,'1.00')],['s19','In all: 1.50 mol of ions',agrees(W.ido.all,'1.50')],
+  ['s19','0.200 mol × 2 = 0.400 mol Na⁺',agrees(W.wedo.Na,'0.400')],['s19','K₃PO₄(s) → 3K⁺(aq) + PO₄³⁻(aq): 4 ions',ions('K3PO4')===4&&charge('K3PO4')===0],['s19','0.30 mol × 2 = 0.60 mol Cl⁻',agrees(W.yd.Cl,'0.60')],
+  ['s19','Al³⁺: 0.300 mol. SO₄²⁻: 0.450 mol. In all 0.750 mol',agrees(W.yd.Al,'0.300')&&agrees(W.yd.SO4,'0.450')&&agrees(W.yd.all,'0.750')],
+  ['s23','At 20 °C, 5% acetic acid reads 1.2 mS/cm. More dilute salt water reads 8.2.',D.crc20.ac5.mS===1.2&&D.crc20.nacl.mS===8.2&&D.crc20.nacl.M<D.crc20.ac5.M],
+  ['s24','Pure water reads about 0.055 µS/cm.',D.pure===0.055],['s24','At 20 °C, dilute KCl read 1.28 mS/cm. Concentrated acetic acid read 1.5.',D.kcl20.mS===1.28&&D.crc20.ac10.mS===1.5],
+  ['s24','Distilled water reads about 1 µS/cm',Math.round(D.distilled)===1],['s24','Seawater reads about 53,100 µS/cm',D.sea===53100]];
 const CAP={scale:'Each gridline is ten times the one before. Tap water’s range gives no temperature.',
   cellIons:'A model. Water molecules are left out, and the voltage is held steady. Atom colors show the element, not the charge.',
   cellSugar:'A model. Water molecules are left out. Sugar molecules have no charge.',atoms:'Atom colors show the element, not the charge.',
@@ -116,5 +162,5 @@ const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.
 /* the closest any label or shape comes to the panel's border, from the layout audit's recorder (run in the page) */
 const PANEL82=`window.__panel82=function(id){const h=document.getElementById(id),B=h&&h.__boxes;if(!B||!B.shapes.length)return {min:null};const P=B.shapes[0],i=2;
   const [v,w]=[...B.labels,...B.shapes.slice(1)].reduce((q,b)=>{const m=Math.min(b.x0-P.x0-i,b.y0-P.y0-i,P.x1-i-b.x1,P.y1-i-b.y1);return m<q[0]?[m,b.text||b.kind]:q},[1e9,'']);return {min:+v.toFixed(1),worst:w}};0`;
-module.exports={close,NB,plain,agrees,near,eq,D,FU,CHG,ions,charge,W,ARITH,APPROX,NUM,STAGES,CAP,contrast,PANEL82};
-if(require.main===module){const bad=ARITH.filter(([,x,v])=>!agrees(x,v)).concat(APPROX.filter(a=>!close(a)),NUM.filter(n=>!n[2]));console.log(`facts: ${ARITH.length} printed values, ${APPROX.length} rounded ones, ${NUM.length} lines, ${STAGES.length} stages: ${bad.length?'FAIL '+JSON.stringify(bad):'PASS'}`);process.exitCode=bad.length?1:0}
+module.exports={close,NB,plain,agrees,near,eq,D,COND,PAGE,SAYS,kappa,FU,CHG,ions,charge,W,ARITH,APPROX,NUM,STAGES,CAP,contrast,lum,PANEL82};
+if(require.main===module){const bad=ARITH.filter(([,x,v])=>!agrees(x,v)).concat(APPROX.filter(a=>!close(a)),NUM.filter(n=>!n[2]),SAYS.filter(([,t])=>!PAGE.includes(t)));console.log(`facts: ${ARITH.length} printed values, ${APPROX.length} rounded ones, ${NUM.length} lines, ${SAYS.length} page phrases, ${STAGES.length} stages: ${bad.length?'FAIL '+JSON.stringify(bad):'PASS'}`);process.exitCode=bad.length?1:0}

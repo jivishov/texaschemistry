@@ -1,8 +1,8 @@
-/* ===== Lesson 8.1 deck only (inserted into the shared head at build time); rules copied from parts/lessons/7-1/css.css (css-71) where
-   marked, ids adapted; the rest new for 8.1 ===== */
-/* Unit 8 tokens (docs/handoff-8-1.md, the Unit 8 color code): fills, never text colors, always with a word: the solvent, the solute and
-   the nonpolar liquid. Drawing tints of this lesson: ethanol, oil, mud and rock, each named in words where drawn. The dark theme's
-   particles violet as css-71 (--e, a count; from 8.6 the concentration) */
+/* ===== Lesson 8.2 deck only (inserted into the shared head at build time); rules copied from parts/lessons/8-1/css.css (css-81) where
+   marked (the shared layouts docs/handoff-8-1.md keeps), ids adapted; the rest new for 8.2 ===== */
+/* Unit 8 tokens (docs/handoff-8-1.md, the Unit 8 color code), lines 6 and 7 of css-81 byte for byte: fills, never text colors, always
+   with a word. 8.2 draws with --solvent and --solute, and adds no token (the plan, section 3); the moles of ions use --accent and
+   concentration as the subject --e, both shared tokens */
 :root{--solvent:#d6eaf6;--solute:#f6e3c0;--npliq:#ecebe4;--ethanol:#e6dcf3;--oil:#efcf5a;--mud:#a9805a;--rock:#c9c4b6}
 :root[data-theme="dark"]{--solvent:#1d3f52;--solute:#54431f;--npliq:#34382f;--ethanol:#40345a;--oil:#8f7420;--mud:#5e442c;--rock:#46463f;--e:#cc99ff}
 /* wide concept slides (css-66, css-64): a band under the picture (.ptrow) with the frame's caption rows (44 px) and the model caption
@@ -67,15 +67,16 @@
 .nw{white-space:nowrap}
 /* a wrapping block that holds a subscript or a superscript keeps its lines apart (6.3's rule; B12) */
 .card p:has(sub),.card p:has(sup),.isteps li:has(sup),.tbl td:has(sup),.frames li:has(sup),.check .q:has(sup),.opt:has(sup),.ans:has(sup),.caprow:has(sup),.ican li:has(sup){line-height:1.15}
-/* slide 2 (t-hook): the everyday-model card under the lines, at 40 px (css-66) */
+/* slide 2 (t-hook): the question card under the lines, at 40 px (css-81) */
 .anl{display:flex;align-items:baseline;gap:18px;margin:0}.anl .tag{margin:0;flex:none}.anl .anlt{font-size:40px;line-height:1.15;margin:0}
 /* slide 3 (t-launch): once the driving question is up it fills the room, at 56 px (plan slide 3); the write row's timer at 64 px (css-66) */
 #s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}
 #s03-dq.on{display:flex}
 #s03 .timer{font-size:64px;padding:6px 18px 10px}
 #s03-dq>p{font-size:56px;line-height:1.15}
-/* the lesson's drawing colors (docs/handoff-8-1.md): atoms in their element's color, the pale fills of the code */
-.f-o{fill:#e3332a}.f-h{fill:#f4f4f4}.f-na{fill:#9b5ce0}.f-cl{fill:#35c635}.f-solv{fill:var(--solvent)}.f-solu{fill:var(--solute)}.f-np8{fill:var(--npliq)}
+/* the lesson's drawing colors (docs/handoff-8-2.md): atoms in their element's color (EL of sims-82, Ca and S new), the pale fills of the
+   code */
+.f-o{fill:#e3332a}.f-h{fill:#f4f4f4}.f-c{fill:#50565c}.f-na{fill:#9b5ce0}.f-cl{fill:#35c635}.f-ca{fill:#c9a227}.f-s{fill:#f2c400}.f-solv{fill:var(--solvent)}.f-solu{fill:var(--solute)}
 /* slide 5: the target cards; eight word cards in four frames of two, one under the other */
 .t-words .words{grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
 .t-words .words.w2{grid-template-columns:minmax(0,1fr)}
@@ -83,26 +84,29 @@
 .t-words .wcard>p{margin:0}.t-words .wcard .es{color:var(--muted)}
 .t-words .wcard .t{font-size:52px}.t-words .wcard .es{font-size:40px}.t-words .wcard .m{font-size:44px}
 .t-words .stack>.card.on{display:flex;flex-direction:column;justify-content:center;gap:12px}.t-words .ican{gap:18px}.t-words .ican li{padding:14px 26px}
-/* slide 5: the legend: ions and partial charges as badges, solvent and solute as their fills with --ink text, mass, the dashed attraction */
-.legend .sw{height:46px;width:auto;flex:none}.legend i.i-m{background:var(--warm);color:var(--slide)}
+/* slide 5: the legend: ions and partial charges as badges, solvent and solute as their fills with --ink text, mass, moles (--accent,
+   new in 8.2), the dashed attraction (css-81) */
+.legend .sw{height:46px;width:auto;flex:none}.legend i.i-m{background:var(--warm);color:var(--slide)}.legend i.i-mol{background:var(--accent);color:var(--slide)}
 .legend>.lsw{padding:0 18px;border:3px solid var(--ink);border-radius:12px;color:var(--ink)}.f8-solv{background:var(--solvent)}.f8-solu{background:var(--solute)}
-/* slide 7 (t-concept wide, no picture): the solutions table, the prediction under it (css-71's timeline column) */
+/* a column with a table and a prompt (css-81's .tlcol, kept by the handoff) */
 .tlcol{display:flex;flex-direction:column;gap:16px;height:100%}
 .tlcol>.blk:not(.on){display:none}.tlcol>.card{flex:none}.tlcol .card .big{font-size:48px;line-height:1.15;margin:0}
-.tbl.sol{border-spacing:0 10px}.tbl.sol td{font-size:44px;line-height:1.15;padding:12px 24px}.tbl.sol td:first-child{width:300px}.tbl.sol .tv{display:inline}
-#s07-pr.on{flex:1 1 auto;padding:16px 36px;display:flex;flex-direction:column;justify-content:center}
+/* slide 12: the finish-it card's answer line; slide 16: the reading's table of four solute kinds on a cover, at 40 px */
+.pcover .card .ans2{color:var(--ok);font-weight:700}
+.pcover>.tcard{justify-content:center;padding:20px 32px}.tbl.kinds{border-spacing:0 10px}.tbl.kinds th{font-size:36px;padding:4px 20px;text-align:left}
+.tbl.kinds td{font-size:40px;line-height:1.15;padding:12px 20px}.tbl.kinds td:first-child{width:34%;font-weight:700}
 /* slide 13 (t-summary tfill): the chain in the 540 px column right of the picture; the write card takes its place */
 #s13 .pcol>.simcap{text-align:center}
 .s13l{display:flex;flex-direction:column;min-width:0;min-height:0}.s13l>.pcol{flex:1 1 auto}
 .s13r{display:flex;flex-direction:column;min-width:0;min-height:0}.s13r>.blk:not(.on){display:none}
 .tbl.rvt{border-spacing:0 8px;height:100%}.tbl.rvt td{font-size:38px;line-height:1.15;padding:6px 16px;font-weight:600;vertical-align:middle}
-.tbl.rvt .rv{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:baseline}.tbl.rvt .rn{font-family:var(--mono);color:var(--accent);font-weight:700}
+#s13 .tbl.rvt{border-spacing:0 4px}.tbl.rvt .rv{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:baseline}.tbl.rvt .rn{font-family:var(--mono);color:var(--accent);font-weight:700}
 #s13-w.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:18px 26px}
 #s13-w .frames{margin:0;gap:14px}#s13-w .frames li{font-size:40px;line-height:1.2}#s13-w .gap{width:2.4em}
 #s13-w .bank{margin:0;gap:10px}#s13-w .bank span{font-size:36px;padding:0 12px}#s13-w>.timer{align-self:flex-start;font-size:56px;padding:4px 14px 8px}
 /* slide 14: the warm-up table at 36 px; in the re-flowed copy of a zoomed row, the question over its answer; the three write frames in
    the card, one line each, the blanks shorter (css-66) */
-.tbl.wu td{font-size:36px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:52%}#s14 .tbl.wu{border-spacing:0 8px}
+.tbl.wu td{font-size:36px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:52%}#s14 .tbl.wu{border-spacing:0 4px}
 .zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
 #s14 .qrow .card{padding:8px 22px}#s14 .qrow .card>p:first-child{font-size:38px;margin:0}#s14 .qrow .frames{margin:2px 0}
 #s14 .qrow .frames li{font-size:38px;line-height:1.2}#s14 .qrow .gap{width:3.4em}#s14 .qrow .bank span{font-size:34px;padding:0 12px}#s14 .qrow .bank{gap:8px;margin-top:6px}

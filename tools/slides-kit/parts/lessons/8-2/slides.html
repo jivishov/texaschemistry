@@ -1,0 +1,827 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-diss" viewBox="0 0 160 120"><circle cx="42" cy="64" r="17" class="f-na k-cat" stroke-width="5"/><path d="M35 64h14M42 57v14" class="k-ink" stroke-width="4" stroke-linecap="round"/><circle cx="114" cy="64" r="28" class="f-cl k-an" stroke-width="5"/><path d="M107 64h14" class="k-ink" stroke-width="4" stroke-linecap="round"/><path d="M62 24h-34m8-8-8 8 8 8M96 24h34m-8-8 8 8-8 8" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-cond" viewBox="0 0 160 120"><rect x="30" y="6" width="100" height="44" rx="10" class="f-card2 k-ink" stroke-width="4"/><rect x="42" y="16" width="76" height="24" rx="4" class="f-card k-ink" stroke-width="3"/><path d="M80 50v46" class="k-ink" stroke-width="6"/><path d="M46 76h68v35q0 6 -8 6h-52q-8 0 -8 -6Z" class="f-solv"/><path d="M46 60v50q0 6 8 6h52q8 0 8 -6v-50" fill="none" class="k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-elec" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><circle cx="60" cy="60" r="9" class="f-na k-cat" stroke-width="5"/><circle cx="102" cy="56" r="13" class="f-cl k-an" stroke-width="5"/><circle cx="68" cy="90" r="13" class="f-cl k-an" stroke-width="5"/><circle cx="104" cy="90" r="9" class="f-na k-cat" stroke-width="5"/></symbol>
+<symbol id="ic-ion" viewBox="0 0 160 120"><circle cx="80" cy="60" r="40" class="f-na k-cat" stroke-width="5"/><path d="M66 60h28M80 46v28" class="k-ink" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-ioniz" viewBox="0 0 160 120"><path d="M24 60h22" class="k-ink" stroke-width="6"/><circle cx="22" cy="60" r="11" class="f-h k-ink" stroke-width="3"/><circle cx="48" cy="60" r="17" class="f-cl k-ink" stroke-width="3"/><path d="M72 60h20m-8-8 8 8-8 8" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="110" cy="40" r="11" class="f-h k-cat" stroke-width="5"/><circle cx="134" cy="80" r="17" class="f-cl k-an" stroke-width="5"/></symbol>
+<symbol id="ic-nonel" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><polygon points="73.3,70.5 62.0,77.0 50.7,70.5 50.7,57.5 62.0,51.0 73.3,57.5" class="f-solu k-ink" stroke-width="3"/><polygon points="111.3,66.5 100.0,73.0 88.7,66.5 88.7,53.5 100.0,47.0 111.3,53.5" class="f-solu k-ink" stroke-width="3"/><polygon points="93.3,98.5 82.0,105.0 70.7,98.5 70.7,85.5 82.0,79.0 93.3,85.5" class="f-solu k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-strong" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><circle cx="56" cy="56" r="8" class="f-na k-cat" stroke-width="5"/><circle cx="80" cy="56" r="11" class="f-cl k-an" stroke-width="5"/><circle cx="106" cy="58" r="8" class="f-na k-cat" stroke-width="5"/><circle cx="58" cy="86" r="11" class="f-cl k-an" stroke-width="5"/><circle cx="84" cy="88" r="8" class="f-na k-cat" stroke-width="5"/><circle cx="108" cy="88" r="11" class="f-cl k-an" stroke-width="5"/></symbol>
+<symbol id="ic-weak" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><ellipse cx="60" cy="56" rx="13" ry="9" class="f-card2 k-ink" stroke-width="3"/><ellipse cx="100" cy="54" rx="13" ry="9" class="f-card2 k-ink" stroke-width="3"/><ellipse cx="62" cy="90" rx="13" ry="9" class="f-card2 k-ink" stroke-width="3"/><ellipse cx="100" cy="92" rx="13" ry="9" class="f-card2 k-ink" stroke-width="3"/><circle cx="80" cy="72" r="7" class="f-h k-cat" stroke-width="5"/></symbol>
+<symbol id="ic-m1" viewBox="0 0 160 120"><rect x="14" y="10" width="132" height="60" rx="10" class="f-card2 k-ink" stroke-width="4"/><rect x="26" y="20" width="108" height="40" rx="4" class="f-card k-ink" stroke-width="3"/><path d="M44 40h72" class="k-ink" stroke-width="8" stroke-linecap="round"/><path d="M80 70v40" class="k-ink" stroke-width="6"/><path d="M72 110h16" class="k-ink" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="ic-m2" viewBox="0 0 160 120"><circle cx="26" cy="34" r="15" class="f-cl k-an" stroke-width="5"/><circle cx="54" cy="34" r="11" class="f-ca k-cat" stroke-width="5"/><circle cx="82" cy="34" r="15" class="f-cl k-an" stroke-width="5"/><path d="M54 58v14m-7-7 7 7 7-7" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="96" r="15" class="f-cl k-an" stroke-width="5"/><circle cx="70" cy="96" r="11" class="f-ca k-cat" stroke-width="5"/><circle cx="118" cy="96" r="15" class="f-cl k-an" stroke-width="5"/></symbol>
+<symbol id="ic-m3" viewBox="0 0 160 120"><path d="M4 52h46v50q0 8 -8 8h-30q-8 0 -8 -8Z" class="f-solv"/><path d="M4 30v72q0 8 8 8h30q8 0 8 -8v-72" fill="none" class="k-ink" stroke-width="4"/><path d="M57 52h46v50q0 8 -8 8h-30q-8 0 -8 -8Z" class="f-solv"/><path d="M57 30v72q0 8 8 8h30q8 0 8 -8v-72" fill="none" class="k-ink" stroke-width="4"/><path d="M110 52h46v50q0 8 -8 8h-30q-8 0 -8 -8Z" class="f-solv"/><path d="M110 30v72q0 8 8 8h30q8 0 8 -8v-72" fill="none" class="k-ink" stroke-width="4"/><circle cx="20" cy="80" r="6" class="f-na k-cat" stroke-width="5"/><circle cx="34" cy="92" r="7" class="f-cl k-an" stroke-width="5"/><circle cx="26" cy="100" r="6" class="f-na k-cat" stroke-width="5"/><ellipse cx="80" cy="82" rx="9" ry="6" class="f-card2 k-ink" stroke-width="3"/><circle cx="76" cy="98" r="5" class="f-h k-cat" stroke-width="5"/><polygon points="140.8,92.5 133.0,97.0 125.2,92.5 125.2,83.5 133.0,79.0 140.8,83.5" class="f-solu k-ink" stroke-width="3"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Electrolytes and nonelectrolytes" data-sec="Lesson 8.2" data-ref="Reading §8.2">
+  <h2>Electrolytes and nonelectrolytes</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>Three clear waters give readings that differ by more than 10,000&nbsp;times. What in the water carries the current? Why do the readings differ so much?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The page's two sentences, the second split in two (RULES 7). The blueprint's long form gives the scene: a conductivity probe dipped in distilled water reads about 1 µS/cm; in the San Antonio River at Goliad, where a U.S. Geological Survey station logs the water every 15 minutes, it typically reads about 1,160 µS/cm; in seawater about 53,000. The three waters are clear and look the same. Slide 3 shows the scene; slide 13 answers it in one picture; the exit ticket (slide 24) argues it. <b>Order.</b> 8.1 water around ions; 8.2 counts those ions and asks which solutions conduct; 8.3 how much dissolves; 8.4 how fast it dissolves; 8.5 which solids form; 8.6 concentration. <b>Periods.</b> Two periods. Period 1 (slides 1 to 13): the meter and its units, electrolytes and nonelectrolytes, natural waters, ions carry the current, solid salt and pure water, dissociation equations (objectives 8.2.1, 8.2.2 and the first half of 8.2.3). Period 2 (slides 14 to 26): moles of ions, strong and weak, comparing readings, strong or concentrated, I do, we do, you do, the checkpoints and the exit ticket. Period 1 ends at slide 13; period 2 starts at slide 14 with the warm-up. <b>What comes first.</b> This deck assumes Unit 4 (ions, the bulb tester, polyatomic ions), Unit 6 (state symbols, balancing), Units 6 and 7 (mole ratios) and Lesson 8.1 (water around ions). <b>Models.</b> Every particle picture is a model or a sketch, and its caption says what it leaves out. Atom colors show the element, not the charge: a ring and a sign show an ion's charge. The electrodes carry a "+" or "−" mark on a card, never a round badge, so they never look like ions. <b>Safety for the whole deck</b> (the reading's box, word for word): "Students use a battery-powered, low-voltage conductivity meter. A light-bulb tester that plugs into a wall outlet is for a teacher demonstration only. Even dilute acids irritate the eyes and skin: wear goggles and gloves. The teacher prepares every acid solution, and only the teacher tests hydrochloric acid. Nothing in the lab is tasted." The deck shows drawings only. <b>Honors.</b> The page's Honors box ("Conductivity against concentration") is in slide 18's notes only: never on screen, never assessed. <b>Boundaries.</b> No acid or base strength, pH or acid names (Unit 9): acetic acid and hydrogen chloride appear only as substances that form many or few ions. Nothing on what happens at the electrodes. Mass percent appears only as the label of a CRC row, each with its molarity, "about 0.83 M". <b>Sources.</b> OpenStax Chemistry 2e 11.2 and 14.3; Hem, USGS WSP 2254; EPA Volunteer Stream Monitoring 5.9 and EPA Method 120.1; California Water Board; USGS station 08188500 and OFR 72-37; TEOS-10; CRC Handbook, both tables; Miller, Bradford and Peters, USGS WSP 2311; Wu, Koch and Pratt; Janz, NSRDS-NBS 15. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="Keep it away from water" data-sec="Hook" data-ref="Reading §8.2 (an everyday warning)">
+  <h2>Keep it away from water</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="hook" aria-label="A bathroom sink with water in it, a hair dryer on the counter beside it, its cord to a wall outlet, and a tag on the cord that says keep away from water; then the sink fades back and two glasses of clear water stand in front, tap water and pure water, each with a question mark."></div>
+    <div class="stack card band">
+      <p class="line" id="s02-l0">A&nbsp;hair dryer is plugged in beside a&nbsp;sink.</p>
+      <p class="line" id="s02-l1" data-label="the tag">Its tag says: keep away from water.<br>Water and electricity can be a&nbsp;dangerous mix.</p>
+      <p class="line" id="s02-l2" data-label="predict">Is water itself a&nbsp;good conductor of electricity?</p>
+      <p class="line" id="s02-l3" data-label="two glasses">Tap water and pure water look the same.</p>
+      <div class="anl" id="s02-an" data-label="the question"><p class="tag">The question</p><p class="anlt">Is it the water that carries the current, or something in it?</p></div>
+    </div>
+  </div>
+  <aside class="notes">No chemistry yet: an everyday warning at a kid's level (plan call 4), with no number. The tag is real advice: a plugged-in hair dryer that falls into water is dangerous, so never touch a plugged-in appliance near water. The hook plants the question the deck answers on slide 10: pure water is calculated to read only 0.055 µS/cm, while tap water reads about 50 to 800 µS/cm. Do not answer it here. Collect hands for "a good conductor"; most students will say yes. Listen for "water conducts" (Misconception 1 (the blueprint): "Water itself conducts electricity well." Its correction: Pure water is calculated to read about 0.055 µS/cm, and distilled water open to the air reads about 1. Tap water and river water conduct because of the ions dissolved in them.)</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:sign",focus:"s02-sim",t:0.25,note:"A hair dryer plugged in beside a sink with water in it. Ask: who has seen a tag like this on a cord?"},
+    {show:"s02-l1",hide:"s02-l0",t:0.5,note:"The tag says keep away from water. Water and electricity can be a dangerous mix. Never touch a plugged-in appliance near water."},
+    {show:"s02-l2",hide:"s02-l1",t:0.75,note:"Prediction: is water itself a good conductor of electricity? Hands up for yes, then no. Count; do not judge. Listen for \"water conducts\" (misconception 1)."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:glasses",t:0.5,note:"Two glasses: tap water and pure water. They look the same. No reading yet: the question marks stay."},
+    {show:"s02-an",hide:"s02-l3",t:0.5,note:"The question for the lesson: is it the water that carries the current, or something in it? Students write it. Slide 10 answers it."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Three clear waters" data-sec="Launch" data-ref="Reading §8.2 opener">
+  <h2>Three clear waters</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="meter" aria-label="Three beakers of the same clear liquid, labeled distilled water, river at Goliad and seawater, each with a probe in it and a meter above it whose display shows a question mark; then the displays show 1.1, 1,160 and 53,100 microsiemens per centimeter."></div>
+    <div class="card band fband" id="s03-band"><div class="stack">
+      <p class="line" id="s03-l0">Distilled water, river water from Goliad, and seawater.<br>All three are clear.</p>
+      <p class="line" id="s03-l1" data-label="predict">A&nbsp;meter dips into each. Which will read highest? Which lowest?</p>
+      <p class="line" id="s03-l2" data-label="the readings">All three readings are at 25&nbsp;°C.<br>They differ by more than 10,000&nbsp;times.</p>
+    </div></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>Three clear waters give readings that differ by more than 10,000&nbsp;times. What in the water carries the current? Why do the readings differ so much?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><div><ol class="frames"><li>I&nbsp;think the readings differ because <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>ions</span> <span>salt</span> <span>water</span> <span>dissolved</span></p></div><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The page's opener: "Dip a conductivity probe in distilled water left open to the air. It reads about 1 µS/cm. In the San Antonio River at Goliad, the median reading is about 1,160 µS/cm. A U.S. Geological Survey station there checks the water every 15 minutes. This course worked out the median from its record. In seawater it reads about 53,100 µS/cm, a computed value. All three readings are at 25 °C. All three waters are clear." The station logs every 15 minutes; the median was computed for this course from its record (May 2018 to December 2026). Seawater is computed for salinity 35 with TEOS-10, not measured. 53,100 ÷ 1.1 is about 48,000: "more than 10,000 times". Do not resolve what carries the current. Listen for "the salt itself flows" and "electrons"; slides 9 and 10 answer them (Misconception 2 (the blueprint): "Electrons flow through the solution, as in a wire." Its correction: In a solution the charge is carried by ions: cations drift toward the negative electrode and anions toward the positive one.)</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:three/still",focus:"s03-sim",t:0.25,note:"Distilled water, river water from the San Antonio River at Goliad, and seawater. All three are clear and look the same."},
+    {show:"s03-l1",hide:"s03-l0",t:0.75,note:"Prediction: a meter dips into each. Which will read highest? Which lowest? Students point to a beaker for each. Collect two answers; do not judge."},
+    {show:"s03-l2",hide:"s03-l1",stage:"s03-sim:three",t:0.5,note:"The readings: distilled water 1.1 µS/cm, the river 1,160, seawater 53,100, all at 25 °C. 53,100 ÷ 1.1 is about 48,000: more than 10,000 times. Read \"µS/cm\" as \"microsiemens per centimeter\"."},
+    {show:"s03-dq",hide:["s03-sim", "s03-band"],t:0.5,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1.5,note:"Sixty seconds with the starter. Collect two answers; do not correct. Listen for \"the salt flows\" and \"electrons\". Slides 9 and 10 answer it; the exit ticket (slide 24) argues it."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §8.2 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="scale lbl"><span>A&nbsp;=&nbsp;1 finger: agree</span><span>B&nbsp;=&nbsp;2 fingers: disagree</span></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Pure water is a&nbsp;good conductor of electricity.</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Agree</span></li><li class="opt"><b>B</b><span>Disagree</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">One formula unit of CaCl<sub>2</sub> gives three ions in water.</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Agree</span></li><li class="opt"><b>B</b><span>Disagree</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">A&nbsp;strong electrolyte's solution always conducts better than a&nbsp;weak one's.</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Agree</span></li><li class="opt"><b>B</b><span>Disagree</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers. The statements are the page's anticipation guide ag1, ag4 and ag5, in its agree-or-disagree form (plan call 6); ag5's 17 words are cut to 11. ag2 ("Every substance that dissolves in water forms ions.") is slide 7; ag3 ("In salt water, electrons flow through the water from one electrode to the other.") is slide 9.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.5,note:"Hands up: one finger agree, two disagree. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"agree\" (misconception 1)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.75,note:"Count hands. Listen for \"two ions, like NaCl\" (misconception 5)."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. Listen for \"agree\" (misconception 4). Keep the three counts for slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §8.2 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets, period 1"><p class="tag">I&nbsp;can: period 1</p><ul class="ican">
+        <li><b>8.2.1</b><span>classify a&nbsp;substance as an electrolyte or a&nbsp;nonelectrolyte.</span></li>
+        <li><b>8.2.2</b><span>explain why moving ions carry a&nbsp;current.</span></li>
+        <li><b>8.2.3</b><span>write a&nbsp;dissociation equation and count the ions.</span></li></ul></div>
+      <div class="card" id="s05-ican2" data-label="targets, period 2"><p class="tag">I&nbsp;can: period 2</p><ul class="ican">
+        <li><b>8.2.3</b><span>count the moles of ions a&nbsp;compound gives.</span></li>
+        <li><b>8.2.4</b><span>tell strong electrolytes from weak ones.</span></li>
+        <li><b>8.2.4</b><span>tell a&nbsp;strong electrolyte from a&nbsp;concentrated solution.</span></li></ul></div>
+      <div class="words w2" id="s05-wa" data-label="words 1 and 2">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a positive ion and a negative ion moving apart"><use href="#ic-diss"/></svg><p class="t">dissociation</p><p class="es">disociación</p><p class="m">an ionic compound's ions separate as it dissolves</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a meter with its probe in a beaker"><use href="#ic-cond"/></svg><p class="t">electrical conductivity</p><p class="es">conductividad eléctrica</p><p class="m">how well a&nbsp;material carries an electric current</p></div>
+      </div>
+      <div class="words w2" id="s05-wb" data-label="words 3 and 4">
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker with positive and negative ions"><use href="#ic-elec"/></svg><p class="t">electrolyte</p><p class="es">electrolito</p><p class="m">a&nbsp;substance that forms ions in water</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: one ion with a plus sign"><use href="#ic-ion"/></svg><p class="t">ion</p><p class="es">ion</p><p class="m">an atom or group of atoms with a&nbsp;charge</p></div>
+      </div>
+      <div class="words w2" id="s05-wc" data-label="words 5 and 6">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a molecule, an arrow, then two ions"><use href="#ic-ioniz"/></svg><p class="t">ionization</p><p class="es">ionización</p><p class="m">forming ions from a&nbsp;molecule that had none</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker with whole sugar molecules"><use href="#ic-nonel"/></svg><p class="t">nonelectrolyte</p><p class="es">no electrolito</p><p class="m">a&nbsp;substance that dissolves as whole molecules, with no ions</p></div>
+      </div>
+      <div class="words w2" id="s05-wd" data-label="words 7 and 8">
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker full of ions"><use href="#ic-strong"/></svg><p class="t">strong electrolyte</p><p class="es">electrolito fuerte</p><p class="m">completely, or almost completely, ions in water</p></div>
+        <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker of whole molecules with one ion"><use href="#ic-weak"/></svg><p class="t">weak electrolyte</p><p class="es">electrolito débil</p><p class="m">only a&nbsp;small fraction of it forms ions in water</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><i class="i-cat">+</i>positive ion</span><span><i class="i-an">−</i>negative ion</span><span><i class="i-dp">δ+</i>partly positive</span><span><i class="i-dm">δ−</i>partly negative</span><span class="lsw f8-solv">solvent</span><span class="lsw f8-solu">solute</span><span><i class="i-m">g</i>mass</span><span><i class="i-mol">mol</i>moles</span><span><svg class="sw" viewBox="0 0 92 46" aria-hidden="true"><path d="M4 23h84" class="k-muted" stroke-width="5" stroke-dasharray="12 9"/></svg>attraction</span></div>
+  </div>
+  <aside class="notes">The Unit 8 color code, from Lesson 8.1, unchanged: a positive ion red-orange with "+", a negative ion blue with "−"; a partial charge always shows the letter δ; the solvent and the solute pale fills, always with the word; mass brown; attractions a dashed line. New in 8.2: moles of ions in the accent color with the unit mol (as Units 5 and 6). Atom colors show the element, not the charge: O red, H white, C gray, Na violet, Cl green, and two new ones, Ca gold and S yellow. Ca and S never stand in one picture. A polyatomic ion is drawn as its atoms inside one ring, with one label. The eight words are the glossary's, each meaning cut to 14 words or fewer, with the Spanish cognates. "Electrolytes" on a sports-drink label means the dissolved ions themselves, as in medicine (the glossary's side note). Others said where they come up: cation (catión), anion (anión), electrode (electrodo), concentrated (concentrado), dilute (diluido).</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.4,note:"Read the three targets of period 1. Students copy 8.2.1 to 8.2.3. They rate themselves on slide 25."},
+    {show:"s05-ican2",hide:"s05-ican",t:0.4,note:"Read the targets of period 2, 8.2.3 again and 8.2.4."},
+    {show:"s05-wa",hide:"s05-ican2",t:0.45,note:"Choral reading: English term, then the Spanish cognate. Dissociation: an ionic compound's ions separate as it dissolves. Electrical conductivity: how well a material carries an electric current."},
+    {show:"s05-wb",hide:"s05-wa",t:0.45,note:"Electrolyte: a substance that forms ions in water. Ion: an atom or group of atoms with a charge (Unit 4)."},
+    {show:"s05-wc",hide:"s05-wb",t:0.45,note:"Ionization: forming ions from a molecule that had none. Nonelectrolyte: a substance that dissolves as whole molecules, with no ions."},
+    {show:"s05-wd",hide:"s05-wc",t:0.45,note:"Strong electrolyte: completely, or almost completely, ions in water. Weak electrolyte: only a small fraction of it forms ions in water. On a sports-drink label, \"electrolytes\" means the dissolved ions themselves."},
+    {show:"s05-leg",t:0.4,note:"Color code: an ion shows a full charge, + or −, with a ring. Moles of ions are a chip with the unit mol. Atom colors show the element, not the charge."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="From a bulb to a meter" data-sec="The meter" data-ref="Reading §8.2.1">
+  <h2>From a bulb to a meter</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="meter" aria-label="Unit 4's tester: a battery, a lit bulb and two wires into a beaker of potassium chloride solution, with the words bright, dim or dark; then the tester gone, a meter with its probe in a beaker of 0.0100 molar potassium chloride, the check standard, reading 1,413 microsiemens per centimeter at 25 degrees Celsius."></div>
+    <div class="ptrow rows b10" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="the bulb tester">In Unit 4, a&nbsp;bulb tester sorted samples: bright, dim or dark.</p>
+      <p class="caprow" id="s06-p1" data-label="the meter">A&nbsp;conductivity meter puts a&nbsp;number on how well it conducts.</p>
+    </div></div>
+    <div class="pcover" id="s06-cv" data-label="rule"><div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Readings are in µS/cm, or in mS/cm when high.<br>1&nbsp;mS/cm&nbsp;=&nbsp;1,000&nbsp;µS/cm.</p><p class="big">Warmer water conducts more. So meters report the reading at 25&nbsp;°C.</p></div></div>
+    <div class="pcover" id="s06-cv2" data-label="card">      <div class="card" id="s06-c1" data-label="mS/cm to µS/cm"><p class="tag">Worked example</p><p>To change mS/cm to µS/cm, multiply by 1,000.</p><p><span class="nw">10.7&nbsp;mS/cm =</span> <span class="nw">10,700&nbsp;µS/cm</span></p></div></div>
+    <div class="pcover pchk" id="s06-cq" data-label="check">      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">A&nbsp;0.010&nbsp;M calcium chloride solution reads 2.31&nbsp;mS/cm at 25&nbsp;°C. What is that reading in µS/cm?</p>
+        <ol class="opts" id="s06-opts" data-lay="row"><li class="opt" id="s06-a" data-ok="0" data-fb="1&nbsp;mS/cm is 1,000&nbsp;µS/cm, so multiply by 1,000, not by 100."><b>A</b><span>231&nbsp;µS/cm</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. 2.31&nbsp;×&nbsp;1,000&nbsp;=&nbsp;2,310. The smaller unit gives the larger number."><b>B</b><span>2,310&nbsp;µS/cm</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="That changes only the unit, not the number. Multiply by 1,000."><b>C</b><span>2.31&nbsp;µS/cm</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. <span class="nw">2.31&nbsp;×&nbsp;1,000 =</span> <span class="nw">2,310</span>. The smaller unit gives the larger number.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.2.1, "From a bulb to a meter": "In Unit 4, a model tester with a battery and a bulb sorted samples. Dissolved and molten potassium chloride lit the bulb. Solid potassium chloride and sugar water did not. A bulb gives only a rough answer: bright, dim or dark. A conductivity meter gives a number. Its probe has two electrodes a fixed distance apart. The meter shows how easily a small current passes through the liquid between them." "The reading is in microsiemens per centimeter, µS/cm. High readings are in millisiemens per centimeter. 1 mS/cm = 1,000 µS/cm. Warmer water conducts more. So meters report the value corrected to 25 °C." Read "µS/cm" as "microsiemens per centimeter" and "mS/cm" as "millisiemens". A meter is checked against a standard: 0.0100 M potassium chloride reads 1,413 µS/cm at 25 °C (EPA Method 120.1). <b>Safety:</b> students use the battery-powered, low-voltage meter; a bulb tester that plugs into a wall outlet is a teacher demonstration only. The worked example is the page's we1: 10.7 mS/cm × 1,000 = 10,700 µS/cm, about 10,000 times distilled water. The check is u82-r1; the bank's fourth option, said: "0.00231 µS/cm" divides by 1,000, and the same reading is a larger number in the smaller unit.</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-p0", "s06-sim", "s06-row"],stage:"s06-sim:bulb",focus:"s06-sim",t:0.5,note:"Unit 4's tester: a battery, a bulb and two wires into potassium chloride solution. The bulb lit. A bulb gives only a rough answer: bright, dim or dark."},
+    {show:"s06-p1",hide:["s06-p0"],stage:"s06-sim:probe",t:0.5,note:"A conductivity meter gives a number. Its probe has two electrodes a fixed distance apart. Here it reads the check standard: 0.0100 M KCl, 1,413 µS/cm at 25 °C."},
+    {show:["s06-rule", "s06-cv"],hide:["s06-sim", "s06-row"],t:1,note:"Students copy the rule card. µS/cm is \"microsiemens per centimeter\"; mS/cm is \"millisiemens\". Warmer water conducts more, so meters correct the reading to 25 °C."},
+    {show:["s06-c1", "s06-cv2"],hide:"s06-cv",t:0.5,note:"The page's we1: 10.7 mS/cm × 1,000 = 10,700 µS/cm. The number grew when the unit got smaller, as it must. That is about 10,000 times distilled water."},
+    {show:["s06-check", "s06-cq"],hide:"s06-cv2",t:1,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-b": "right", "s06-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: 2,310 µS/cm. 2.31 × 1,000 = 2,310: the smaller unit gives the larger number. A (231 µS/cm): 1 mS/cm is 1,000 µS/cm, so multiply by 1,000, not by 100. C (2.31 µS/cm): that changes only the unit, not the number."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="Electrolytes and nonelectrolytes" data-sec="Electrolytes" data-ref="Reading §8.2.1">
+  <h2>Electrolytes and nonelectrolytes</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="meter" aria-label="A meter with its probe in a beaker of distilled water, open to the air, reading 1.1 microsiemens per centimeter; then the same beaker as sugar water, pure sucrose, reading about 1; then a beaker of 0.100 molar sodium chloride reading 10.7 millisiemens per centimeter."></div>
+    <div class="ptrow rows b10" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s07-p0" data-label="distilled water">Distilled water, open to the air, reads about&nbsp;1&nbsp;µS/cm.</p>
+      <p class="caprow" id="s07-p1" data-label="predict">Stir in pure sugar until it dissolves. Will the reading rise?</p>
+      <p class="caprow" id="s07-p2" data-label="sugar water">The sugar dissolved. The reading barely changed.</p>
+      <p class="caprow" id="s07-p3" data-label="predict">Now 0.100&nbsp;M salt water. Will it read near 1&nbsp;µS/cm, or far higher?</p>
+      <p class="caprow" id="s07-p4" data-label="salt water">0.100&nbsp;M sodium chloride reads 10.7&nbsp;mS/cm, or 10,700&nbsp;µS/cm.</p>
+    </div></div>
+    <div class="pcover" id="s07-cv" data-label="rule"><div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p class="big">An electrolyte forms ions in water. Its solution conducts far better than the water it was made with.</p><p class="big">A&nbsp;nonelectrolyte dissolves as whole molecules. It forms no ions.</p></div></div>
+    <div class="pcover" id="s07-cv2" data-label="card">      <div class="card" id="s07-c1" data-label="dissolving"><p class="tag">Dissolving</p><p>Sugar dissolves well, but forms no ions.</p><p>Dissolving is not the same as forming ions.</p></div></div>
+    <div class="pcover pchk" id="s07-cq" data-label="check">      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s07-q">Which substance is a&nbsp;nonelectrolyte?</p>
+        <ol class="opts" id="s07-opts" data-lay="row"><li class="opt" id="s07-a" data-ok="0" data-fb="Sodium sulfate is ionic. In water it forms Na⁺ and SO₄²⁻&nbsp;ions."><b>A</b><span>Sodium sulfate</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="Hydrogen chloride forms ions in water, so it is an electrolyte. Period 2 shows how."><b>B</b><span>Hydrogen chloride</span></li><li class="opt" id="s07-c" data-ok="1" data-fb="Right. Ethanol dissolves as whole molecules and forms no ions."><b>C</b><span>Ethanol</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">C. Ethanol dissolves as whole molecules and forms no ions.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.2.1, "Electrolytes and nonelectrolytes": "An electrolyte forms ions in water. So its solution conducts better than the water it was made with. At ordinary concentrations, it conducts far better. Sodium chloride is one. At 0.100 M it reads 10.7 mS/cm at 25 °C. A nonelectrolyte dissolves as whole molecules. It forms no ions. Sugar and ethanol are nonelectrolytes." "A nonelectrolyte's solution does not read zero. It reads about the same as the water it was made with. That water already holds a few ions. The EPA says sugar and alcohol "do not conduct electrical current very well" in water." Table sugar has traces of minerals, so lab-grade sucrose is used. This slide answers the anticipation guide's ag2 (disagree). Misconception 3 (the blueprint): "Every substance that dissolves forms ions." Its correction: Sugar and ethanol dissolve as whole molecules; their solutions read almost the same as the water they are made with. The check is u82-s1; the bank's fourth option, said: acetic acid is a weak electrolyte, not a nonelectrolyte (period 2). The bank's u82-r3 is the sugar case, said: the sugar dissolved as molecules and added almost no ions.</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-p0", "s07-sim", "s07-row"],stage:"s07-sim:dist",focus:"s07-sim",t:0.25,note:"Distilled water open to the air reads about 1 µS/cm: 1.1 in the CRC's table. It already holds a few ions."},
+    {show:"s07-p1",hide:["s07-p0"],t:0.5,note:"Prediction: stir in pure sugar until it dissolves. Will the reading rise? Hands up for yes, then no. Listen for \"it dissolved, so it conducts\" (misconception 3)."},
+    {show:"s07-p2",hide:["s07-p1"],stage:"s07-sim:sugar",t:0.25,note:"The sugar dissolved; the reading barely changed: about 1 µS/cm. The prediction's answer."},
+    {show:"s07-p3",hide:["s07-p2"],t:0.5,note:"Prediction: now 0.100 M salt water. Will it read near 1 µS/cm, or far higher? Students write a guess with a unit."},
+    {show:"s07-p4",hide:["s07-p3"],stage:"s07-sim:salt",t:0.25,note:"0.100 M sodium chloride reads 10.7 mS/cm, or 10,700 µS/cm: about 10,000 times distilled water. The prediction's answer."},
+    {show:["s07-rule", "s07-cv"],hide:["s07-sim", "s07-row"],t:1,note:"Students copy the rule card. A nonelectrolyte's solution does not read zero: about the same as its water."},
+    {show:["s07-c1", "s07-cv2"],hide:"s07-cv",t:0.5,note:"Sugar dissolves well, but forms no ions. Dissolving is not the same as forming ions. This answers ag2: disagree."},
+    {show:["s07-check", "s07-cq"],hide:"s07-cv2",t:1,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s07-ans",hide:"s07-q",cls:{"s07-c": "right", "s07-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: ethanol. It dissolves as whole molecules and forms no ions. A (sodium sulfate): sodium sulfate is ionic; in water it forms Na⁺ and SO₄²⁻ ions. B (hydrogen chloride): it forms ions in water, so it is an electrolyte; period 2 shows how (ionization)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="From pure water to seawater" data-sec="Natural waters" data-ref="Reading §8.2.1">
+  <h2>From pure water to seawater</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="scale" aria-label="A chart of readings in microsiemens per centimeter at 25 degrees Celsius, on an axis from 0.01 to 100,000 with a gridline at each power of ten: pure water, calculated, 0.055; distilled water 1.1; then tap water as a bar from 50 to 800 and the river at Goliad 1,160 on a bar from 701 to 1,420; then 0.100 molar sodium chloride 10,700 and seawater, computed, 53,100."></div>
+    <div class="ptrow rows b21" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="pure and distilled">Pure water is calculated to read 0.055&nbsp;µS/cm. Distilled water reads about&nbsp;1.</p>
+      <p class="caprow" id="s08-p1" data-label="predict">Tap water is clear too. Will it read near distilled water, or far above it?</p>
+      <p class="caprow" id="s08-p2" data-label="tap water and the river">Tap water reads about&nbsp;50 to 800&nbsp;µS/cm. The river at Goliad: about&nbsp;1,160.</p>
+      <p class="caprow" id="s08-p3" data-label="salt water and seawater">0.100&nbsp;M salt water reads 10,700&nbsp;µS/cm. Seawater: about&nbsp;53,100.</p>
+    </div><p class="simcap lbl" id="s08-row-m0" data-cap="s08-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Compare readings in one unit and at one temperature.</p><p class="big">Clear water can hold many dissolved ions. The meter detects them. The eye cannot.</p></div></div>
+    <div class="pcover pchk" id="s08-cq" data-label="check">      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">At 25&nbsp;°C, river water at Goliad reads 1,160&nbsp;µS/cm and seawater about&nbsp;53,100. Both look clear. Why?</p>
+        <ol class="opts col1" id="s08-opts" data-lay="col"><li class="opt" id="s08-a" data-ok="1" data-fb="Right. More ions per liter carry more current. The eye cannot see dissolved ions."><b>A</b><span>Seawater holds far more dissolved ions per liter.</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="Water itself barely conducts. The dissolved ions carry the current."><b>B</b><span>Seawater's water molecules conduct better.</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="The river reads about&nbsp;1,000&nbsp;times distilled water, so it holds plenty of ions."><b>C</b><span>The river holds only dissolved molecules.</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">A. More ions per liter carry more current. The eye cannot see dissolved ions.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.2.1: "Natural waters vary widely. Tap water reads about 50 to 800 µS/cm. It depends on where the water comes from. The fact sheet that gives this range states no temperature. U.S. rivers generally read 50 to 1,500 at 25 °C. At Goliad, 80% of readings from May 2018 to December 2026 were between 701 and 1,420 µS/cm. In 1962 to 1966 the mean was 777 µS/cm at 25 °C. The seawater value, 53.1 mS/cm, is computed with TEOS-10, a seawater standard. It is not measured." The chart is logarithmic: each gridline is ten times the one before, so pure water and seawater fit on one axis. Pure water's 0.055 µS/cm is calculated from water's own ions. The page's we2: 1,160 µS/cm ÷ 1,000 = 1.16 mS/cm; its we3: 53,100 ÷ 1,160 = 45.8, about 46 times. A reading mixes the number, the charge and the speed of the carriers (slide 17). The check is u82-s2; the bank's fourth option, said: "the river's salts form a smaller fraction of ions" is wrong, salts such as sodium chloride are strong electrolytes in any water.</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-p0", "s08-sim", "s08-row"],stage:"s08-sim:low",focus:"s08-sim",t:0.5,note:"A chart of readings at 25 °C. Each gridline is ten times the one before. Pure water is calculated to read 0.055 µS/cm, from water's own few ions; distilled water open to the air reads about 1.1."},
+    {show:"s08-p1",hide:["s08-p0"],t:0.5,note:"Prediction: tap water is clear too. Will it read near distilled water, or far above it? Hands up for near, then far above."},
+    {show:"s08-p2",hide:["s08-p1"],stage:"s08-sim:natural",t:0.25,note:"Tap water reads about 50 to 800 µS/cm, a range with no stated temperature. The river at Goliad: median 1,160, with 80% of readings from 701 to 1,420. The prediction's answer: far above."},
+    {show:"s08-p3",hide:["s08-p2"],stage:"s08-sim:high",t:0.25,note:"0.100 M salt water reads 10,700 µS/cm. Seawater is computed to read about 53,100: about 46 times the river (we3)."},
+    {show:["s08-rule", "s08-cv"],hide:["s08-sim", "s08-row"],t:1,note:"Students copy the rule card. The page's Reading the meter: before comparing, put both readings in one unit at one temperature. 1,160 µS/cm is 1.16 mS/cm (we2)."},
+    {show:["s08-check", "s08-cq"],hide:"s08-cv",t:1,note:"Hands up for A, B or C. The check stands alone. 1,160 µS/cm is the river's median reading at Goliad; seawater's 53,100 is computed, not measured."},
+    {show:"s08-ans",hide:"s08-q",cls:{"s08-a": "right", "s08-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: seawater holds far more dissolved ions per liter. More ions per liter carry more current; the eye cannot see dissolved ions, the meter detects them. B (water molecules): water itself barely conducts; the dissolved ions carry the current. C (only molecules): the river reads about 1,000 times distilled water, so it holds plenty of ions."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Between the electrodes" data-sec="Ions carry the current" data-ref="Reading §8.2.2">
+  <h2>Between the electrodes</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="cell" aria-label="A model: two metal plates in a beaker of salt water, a plus sign on the positive electrode and a minus sign on the negative electrode, wires up to a battery with a switch; four sodium ions and four chloride ions between the plates. Switched off, then switched on: each sodium ion moves toward the negative electrode and each chloride ion toward the positive electrode, and arrows in the wires show electrons moving from the battery to the negative electrode and from the positive electrode back to the battery. Then sugar water, switched on: five sugar molecules, and nothing moves."></div>
+    <div class="ptrow rows b22" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="switched off">Salt water between two electrodes. The battery is switched off.</p>
+      <p class="caprow" id="s09-p1" data-label="predict">Switch on. Which way will each kind of ion move?</p>
+      <p class="caprow" id="s09-p2" data-label="switched on">Na<sup>+</sup>&nbsp;ions move slowly (drift) toward the negative electrode.<br>Cl<sup>−</sup>&nbsp;ions drift toward the positive one.</p>
+      <p class="caprow" id="s09-p3" data-label="predict">Now sugar water, switched on. Will anything drift?</p>
+      <p class="caprow" id="s09-p4" data-label="sugar water">Sugar molecules have no charge. Nothing drifts, so almost no current.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s09-row-m0" data-cap="s09-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s09-row-m1" data-cap="s09-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="pcover" id="s09-cv" data-label="card">      <div class="card" id="s09-c1" data-label="in a wire"><p class="tag">In a&nbsp;wire</p><p>In a&nbsp;metal wire, electrons carry the current.</p></div></div>
+    <div class="pcover" id="s09-cv2" data-label="rule"><div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p class="big">In a&nbsp;solution, moving ions carry the charge.</p><p class="big">Cations drift toward the negative electrode. Anions drift toward the positive one.</p><p class="big">Electrons do not travel through the water.</p></div></div>
+    <div class="pcover" id="s09-cv3" data-label="card">      <div class="card" id="s09-c2" data-label="real meters"><p class="tag">Real meters</p><p>Most meters flip their voltage many times a&nbsp;second.</p><p>Then the ions only shuffle back and forth.</p></div></div>
+    <div class="pcover pchk" id="s09-cq" data-label="check">      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09-q">Two electrodes joined to a&nbsp;battery dip into salt water. Toward which electrode do chloride ions, Cl<sup>−</sup>, drift?</p>
+        <ol class="opts" id="s09-opts" data-lay="row"><li class="opt" id="s09-a" data-ok="0" data-fb="Cations, such as Na⁺, drift toward the negative electrode. Cl⁻ is an anion."><b>A</b><span>The negative electrode</span></li><li class="opt" id="s09-b" data-ok="1" data-fb="Right. Opposite charges attract: anions drift toward the positive electrode."><b>B</b><span>The positive electrode</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="Dissolved ions can move. With a&nbsp;voltage applied, they drift."><b>C</b><span>Neither: they stay put</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">B. Opposite charges attract: anions drift toward the positive electrode.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.2.2, "Ions carry the current": "In a metal wire, electrons carry the current. In a solution, electrons do not travel through the water. Moving ions carry the charge. With a steady voltage across two electrodes, as from a battery, cations drift toward the negative electrode. Anions drift toward the positive one. Most meters reverse their voltage many times a second. Then the ions only shuffle back and forth. The model holds the voltage steady to show which way each ion is pulled. What happens at the electrodes is a later topic. For now: only charged particles that can move carry a current." The title is neutral (plan call 5), so it does not answer the prediction. Say "cation" (a positive ion) and "anion" (a negative ion) once. The positive electrode is the one joined to the battery's + terminal. In the wires, electrons move from the battery's − terminal to the negative electrode, and from the positive electrode back to the + terminal. The model draws eight ions and holds the voltage steady. This slide answers the anticipation guide's ag3 (disagree). Misconception 2 (the blueprint): "Electrons flow through the solution, as in a wire." Its correction: In a solution the charge is carried by ions: cations drift toward the negative electrode and anions toward the positive one. The bank's u82-r4 is said with the picture: Na⁺ and Cl⁻ ions, moving in opposite directions. The check is u82-s3; the bank's fourth option, said: "each electrode in turn" is wrong, a battery gives a steady voltage, so each kind of ion drifts one way.</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-p0", "s09-sim", "s09-row"],stage:"s09-sim:off",focus:"s09-sim",t:0.25,note:"A model: salt water between two electrodes, metal plates joined by wires to a battery. The positive electrode is joined to the battery's + terminal. The switch is open."},
+    {show:["s09-c1", "s09-cv"],hide:["s09-sim", "s09-row"],t:0.25,note:"In a metal wire, electrons carry the current (Unit 4). Ask: and in the water?"},
+    {show:["s09-p1", "s09-sim", "s09-row"],hide:["s09-cv", "s09-p0"],focus:"s09-sim",t:0.5,note:"Prediction: switch on. Which way will each kind of ion move? Students point: Na⁺ to which plate, Cl⁻ to which? Listen for \"electrons flow through the water\" (misconception 2)."},
+    {show:"s09-p2",hide:["s09-p1"],stage:"s09-sim:on",t:0.5,note:"Switched on. Na⁺ ions move slowly (drift) toward the negative electrode; Cl⁻ ions drift toward the positive one. The arrows in the wires: electrons move in the wires only. The prediction's answer."},
+    {show:["s09-rule", "s09-cv2"],hide:["s09-sim", "s09-row"],t:1,note:"Students copy the rule card. Cations, positive ions, drift toward the negative electrode; anions, negative ions, toward the positive one. Electrons do not travel through the water."},
+    {show:["s09-p3", "s09-sim", "s09-row"],hide:["s09-cv2", "s09-p2"],focus:"s09-sim",t:0.25,note:"Prediction: now sugar water, switched on. Will anything drift? Hands up for yes, then no."},
+    {show:"s09-p4",hide:["s09-p3"],stage:"s09-sim:sugar",t:0.5,note:"Sugar molecules have no charge. Nothing drifts, so almost no current: the reading stays about that of the water. The prediction's answer."},
+    {show:["s09-c2", "s09-cv3"],hide:["s09-sim", "s09-row"],t:0.5,note:"Most meters flip their voltage many times a second, so the ions only shuffle back and forth. The model holds the voltage steady to show which way each ion is pulled."},
+    {show:["s09-check", "s09-cq"],hide:"s09-cv3",t:1,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s09-ans",hide:"s09-q",cls:{"s09-b": "right", "s09-check": "done"},t:0.25,note:"The question steps back for the answer line. B is right: the positive electrode. Opposite charges attract: anions drift toward the positive electrode. A (the negative electrode): cations, such as Na⁺, drift there; Cl⁻ is an anion. C (neither): dissolved ions can move; with a voltage applied, they drift."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Solid salt and pure water" data-sec="Ions carry the current" data-ref="Reading §8.2.2">
+  <h2>Solid salt and pure water</h2>
+  <div class="body">
+    <div class="sim" id="s10-sim" data-sim="cell" aria-label="A model: a slab of solid salt, four by two ions, neighbors of opposite charge touching, between the two electrodes. Switched on, no ion moves. Then molten sodium chloride at 807 degrees Celsius in a dish: the same eight ions apart, each moving toward its electrode, 3.60 siemens per centimeter. Then a beaker of pure water with twelve water molecules, switched on, and nothing moves."></div>
+    <div class="ptrow rows b12" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p0" data-label="solid salt">Solid salt is made of ions. It stands between the electrodes.</p>
+      <p class="caprow" id="s10-p1" data-label="predict">Switch on. Will its ions drift?</p>
+      <p class="caprow" id="s10-p2" data-label="switched on">Switched on. No ion moves: each one is held in place.</p>
+      <p class="caprow" id="s10-p3" data-label="predict">Melt the salt. Will it conduct now?</p>
+      <p class="caprow" id="s10-p4" data-label="molten salt">Molten salt at 807&nbsp;°C: the ions are free, and they drift.</p>
+      <p class="caprow" id="s10-p5" data-label="pure water">Pure water, switched on. Almost no ions, so almost no current.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s10-row-m0" data-cap="s10-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s10-row-m1" data-cap="s10-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="pcover" id="s10-cv" data-label="card">      <div class="card" id="s10-c1" data-label="molten salt"><p class="tag">Molten salt</p><p>Molten sodium chloride conducts 3.60&nbsp;S/cm.</p><p>That is about&nbsp;340&nbsp;times 0.100&nbsp;M salt water at 25&nbsp;°C.</p></div></div>
+    <div class="pcover" id="s10-cv2" data-label="rule"><div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Only charged particles that can move carry a&nbsp;current.</p></div></div>
+    <div class="pcover" id="s10-cv3" data-label="card">      <div class="card" id="s10-c2" data-label="pure water"><p class="tag">Pure water</p><p>Pure water barely conducts.</p><p>Tap water conducts because of the ions dissolved in it.</p></div></div>
+    <div class="pcover pchk" id="s10-cq" data-label="check">      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10-q">Which of these samples carries almost no current?</p>
+        <ol class="opts col1" id="s10-opts" data-lay="col"><li class="opt" id="s10-a" data-ok="0" data-fb="Melting frees the ions to move, so molten potassium chloride conducts."><b>A</b><span>Molten potassium chloride</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="Dissolved K⁺ and Cl⁻&nbsp;ions can move, so the solution conducts well."><b>B</b><span>Potassium chloride dissolved in water</span></li><li class="opt" id="s10-c" data-ok="1" data-fb="Right. The crystal is made of ions, but they are held in place."><b>C</b><span>Dry potassium chloride crystals</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">C. The crystal is made of ions, but they are held in place.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.2.2: "This explains Unit 4's results. Solid salt is made of ions. But the crystal holds each ion in place. So it does not conduct. Melt it, and the ions can move. Molten sodium chloride conducts 3.60 S/cm at 807 °C, just above its melting point. That is about 340 times 0.100 M salt water at 25 °C. Molten salt appears here only as a model." 3.60 S/cm = 3,600 mS/cm; 3,600 ÷ 10.7 = 336. "Pure water barely conducts. Only about two water molecules in a billion form ions at 25 °C. So pure water should read about 0.055 µS/cm. That value is calculated from water's own ions. Real distilled water left open to the air reads more, about 1 µS/cm. That is because carbon dioxide from the air dissolves in it and forms a few ions. Tap water and river water conduct far more. Their dissolved ions do it, not the water." The hook (slide 2) is answered here: collect its prediction again. It is something in the water, its dissolved ions. Misconception 1 (the blueprint): "Water itself conducts electricity well." Its correction: Pure water is calculated to read about 0.055 µS/cm, and distilled water open to the air reads about 1. Tap water and river water conduct because of the ions dissolved in them. The bank's u82-r5 is said with the molten stage: in the liquid the ions can move, in the solid they cannot. The check is u82-s8; the bank's fourth option, said: 0.100 M hydrochloric acid conducts well, 39.1 mS/cm at 25 °C (period 2).</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-p0", "s10-sim", "s10-row"],stage:"s10-sim:solid/still",focus:"s10-sim",t:0.25,note:"No water now: a slab of solid salt between the electrodes. Solid salt is made of ions, neighbors of opposite charge touching. Switched off."},
+    {show:"s10-p1",hide:["s10-p0"],t:0.25,note:"Prediction: switch on. Will its ions drift? Hands up for yes, then no."},
+    {show:"s10-p2",hide:["s10-p1"],stage:"s10-sim:solid",t:0.25,note:"Switched on. No ion moves: the crystal holds each one in place. So solid salt does not conduct (Unit 4's result). The prediction's answer."},
+    {show:"s10-p3",hide:["s10-p2"],t:0.5,note:"Prediction: melt the salt. Will it conduct now? Students give a reason with the word \"move\"."},
+    {show:"s10-p4",hide:["s10-p3"],stage:"s10-sim:molten",t:0.25,note:"Molten salt at 807 °C, just above its melting point: the ions are free, and they drift. Molten salt appears here only as a model, never in the lab."},
+    {show:["s10-c1", "s10-cv"],hide:["s10-sim", "s10-row"],t:0.5,note:"3.60 S/cm is 3,600 mS/cm: about 340 times 0.100 M salt water at 25 °C (3,600 ÷ 10.7 = 336)."},
+    {show:["s10-p5", "s10-sim", "s10-row"],hide:["s10-cv", "s10-p4"],stage:"s10-sim:pure",focus:"s10-sim",t:0.25,note:"Pure water, switched on. Only about two molecules in a billion form ions, so almost no current: it should read about 0.055 µS/cm. Distilled water reads about 1, because carbon dioxide from the air dissolves and forms a few ions."},
+    {show:["s10-rule", "s10-cv2"],hide:["s10-sim", "s10-row"],t:1,note:"Students copy the rule card: only charged particles that can move carry a current."},
+    {show:["s10-c2", "s10-cv3"],hide:"s10-cv2",t:0.5,note:"The hook's answer (slide 2): pure water barely conducts; tap water, 50 to 800 µS/cm, conducts because of the ions dissolved in it. Collect the hook's hands again."},
+    {show:["s10-check", "s10-cq"],hide:"s10-cv3",t:1,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-c": "right", "s10-check": "done"},t:0.25,note:"The question steps back for the answer line. C is right: dry potassium chloride crystals. The crystal is made of ions, but they are held in place, so they cannot carry a current. A (molten): melting frees the ions to move, so molten potassium chloride conducts. B (dissolved): dissolved K⁺ and Cl⁻ ions can move, so the solution conducts well."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Counting the ions" data-sec="Dissociation" data-ref="Reading §8.2.3">
+  <h2>Counting the ions</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="dissoc" aria-label="A flat sketch, water left out: one sodium ion and one chloride ion touching, one formula unit of sodium chloride; then they move apart, 2 ions. Then a calcium ion between two chloride ions, then apart, 3 ions. Then two sodium ions touching one sulfate group, 7 atoms; then the sodium ions move off and the sulfate group moves as one, 3 ions, not 7."></div>
+    <div class="ptrow rows b12" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="sodium chloride">One formula unit of sodium chloride, NaCl, from the crystal.</p>
+      <p class="caprow" id="s11-p1" data-label="apart">In water its ions separate: <span class="nw">NaCl(s)&nbsp;→&nbsp;Na<sup>+</sup>(aq)&nbsp;+&nbsp;Cl<sup>−</sup>(aq)</span></p>
+      <p class="caprow" id="s11-p2" data-label="predict">One formula unit of calcium chloride, CaCl<sub>2</sub>. How many ions will it give?</p>
+      <p class="caprow" id="s11-p3" data-label="apart"><span class="nw">CaCl<sub>2</sub>(s)&nbsp;→&nbsp;Ca<sup>2+</sup>(aq)&nbsp;+&nbsp;2Cl<sup>−</sup>(aq).</span> The 2 means two Cl<sup>−</sup>&nbsp;ions.</p>
+      <p class="caprow" id="s11-p4" data-label="predict">Sodium sulfate, Na<sub>2</sub>SO<sub>4</sub>, has seven atoms. How many ions will it give?</p>
+      <p class="caprow" id="s11-p5" data-label="apart"><span class="nw">Na<sub>2</sub>SO<sub>4</sub>(s)&nbsp;→&nbsp;2Na<sup>+</sup>(aq)&nbsp;+&nbsp;SO<sub>4</sub><sup>2−</sup>(aq).</span> Three ions, not seven.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s11-row-m0" data-cap="s11-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s11-row-m1" data-cap="s11-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="pcover" id="s11-cv" data-label="rule"><div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p class="big">When an ionic compound dissolves, its ions separate. This is dissociation.</p><p class="big">The equation shows hydrated ions, not NaCl units.</p></div></div>
+    <div class="pcover" id="s11-cv2" data-label="rule"><div class="card rule reg" id="s11-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">The formula tells how many ions each unit gives.</p><p class="big">A&nbsp;polyatomic ion stays whole.</p></div></div>
+    <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">How many ions does one formula unit of potassium carbonate, K<sub>2</sub>CO<sub>3</sub>, give?</p>
+        <ol class="opts" id="s11-opts" data-lay="row"><li class="opt" id="s11-a" data-ok="0" data-fb="The subscript 2 means two K⁺&nbsp;ions, plus the carbonate ion: three."><b>A</b><span>2</span></li><li class="opt" id="s11-b" data-ok="1" data-fb="Right. K₂CO₃(s)&nbsp;→&nbsp;2K⁺(aq)&nbsp;+&nbsp;CO₃²⁻(aq): two K⁺ and one carbonate ion."><b>B</b><span>3</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="Carbonate is a&nbsp;polyatomic ion. It stays whole, so count it as one."><b>C</b><span>6</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">B. <span class="nw">K<sub>2</sub>CO<sub>3</sub>(s)&nbsp;→&nbsp;2K<sup>+</sup>(aq)&nbsp;+&nbsp;CO<sub>3</sub><sup>2−</sup>(aq)</span>: two K<sup>+</sup> and one carbonate ion.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.2.3, "Dissociation: counting the ions": "When an ionic compound dissolves, its ions separate. They were already in the crystal. They spread through the water. This is dissociation. Write it with state symbols: NaCl(s) → Na⁺(aq) + Cl⁻(aq). The equation shows what is in the solution: hydrated ions, not NaCl units." "The formula tells how many ions each unit gives. In CaCl₂, the 2 means two chloride ions. CaCl₂(s) → Ca²⁺(aq) + 2Cl⁻(aq). That is three ions. A polyatomic ion stays whole. Na₂SO₄(s) → 2Na⁺(aq) + SO₄²⁻(aq). That is three ions, not seven. The sulfate ion does not split into S and O." The ions were already in the crystal (Unit 4); (aq) ions are hydrated, as Lesson 8.1 drew them. The sketch leaves the water out; Ca²⁺ is drawn at Na⁺'s size, since the reading gives no radius for it (not to scale). The page's we4 is the CaCl₂ step. This slide answers the anticipation guide's ag4 (agree). Misconception 5 (the blueprint): "CaCl₂ gives two particles in water, like NaCl." Its correction: CaCl₂ → Ca²⁺ + 2Cl⁻ gives three ions per formula unit, and its solutions conduct more than NaCl solutions of the same concentration. The check is u82-s4; the bank's fourth option, said: "5" adds the subscripts 2 and 3; count the ions, two K⁺ and one whole CO₃²⁻.</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-p0", "s11-sim", "s11-row"],stage:"s11-sim:nacl/unit",focus:"s11-sim",t:0.25,note:"One formula unit of sodium chloride from the crystal: one Na⁺ and one Cl⁻, touching. A flat sketch; the water is left out."},
+    {show:"s11-p1",hide:["s11-p0"],stage:"s11-sim:nacl/apart",t:0.25,note:"In water its ions separate: NaCl(s) → Na⁺(aq) + Cl⁻(aq). Two ions. The ions were already in the crystal."},
+    {show:["s11-rule", "s11-cv"],hide:["s11-sim", "s11-row"],t:1,note:"Students copy the rule card. Dissociation: the ions separate as it dissolves. (aq) means hydrated, as Lesson 8.1 drew them."},
+    {show:["s11-p2", "s11-sim", "s11-row"],hide:["s11-cv", "s11-p1"],stage:"s11-sim:cacl2/unit",focus:"s11-sim",t:0.25,note:"One formula unit of calcium chloride, CaCl₂. Prediction: how many ions will it give? Students write a number. Listen for \"two, like NaCl\" (misconception 5)."},
+    {show:"s11-p3",hide:["s11-p2"],stage:"s11-sim:cacl2/apart",t:0.25,note:"CaCl₂(s) → Ca²⁺(aq) + 2Cl⁻(aq): three ions. The 2 means two Cl⁻ ions (the page's we4). The prediction's answer."},
+    {show:"s11-p4",hide:["s11-p3"],stage:"s11-sim:na2so4/unit",t:0.25,note:"Sodium sulfate, Na₂SO₄, has seven atoms: two Na, one S, four O. Prediction: how many ions will it give? Listen for \"seven\"."},
+    {show:"s11-p5",hide:["s11-p4"],stage:"s11-sim:na2so4/apart",t:0.25,note:"Na₂SO₄(s) → 2Na⁺(aq) + SO₄²⁻(aq). Three ions, not seven: the sulfate group moves as one. The sulfate ion does not split into S and O."},
+    {show:["s11-rule2", "s11-cv2"],hide:["s11-sim", "s11-row"],t:1,note:"Students copy the rule card. Polyatomic ions from Unit 4: sulfate, carbonate, nitrate, phosphate each stay whole."},
+    {show:["s11-check", "s11-cq"],hide:"s11-cv2",t:1,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s11-ans",hide:"s11-q",cls:{"s11-b": "right", "s11-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: 3. K₂CO₃(s) → 2K⁺(aq) + CO₃²⁻(aq): two potassium ions and one carbonate ion. A (2): the subscript 2 means two K⁺ ions, plus the carbonate ion: three. C (6): carbonate is a polyatomic ion; it stays whole, so count it as one."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Check it two ways" data-sec="Dissociation" data-ref="Reading §8.2.3">
+  <h2>Check it two ways</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="dissoc" aria-label="The flat sketch of a calcium ion and two chloride ions, apart, 3 ions; then two chips: atoms, 1 calcium and 2 chlorine on each side; charges, plus 2 plus 2 times minus 1 equals 0."></div>
+    <div class="ptrow rows b12" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="the equation">Check this equation: <span class="nw">CaCl<sub>2</sub>(s)&nbsp;→&nbsp;Ca<sup>2+</sup>(aq)&nbsp;+&nbsp;2Cl<sup>−</sup>(aq)</span></p>
+      <p class="caprow" id="s12-p1" data-label="two checks">Atoms: 1 Ca and 2 Cl on each side. Charges: (+2)&nbsp;+&nbsp;2(−1)&nbsp;=&nbsp;0.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s12-row-m0" data-cap="s12-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s12-row-m1" data-cap="s12-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="pcover" id="s12-cv" data-label="rule"><div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Check every dissociation equation two ways.</p><p class="big">The atoms on each side must match. The charges on the right must add to zero.</p></div></div>
+    <div class="pcover" id="s12-cv2" data-label="card"><div class="card" id="s12-c1" data-label="finish it"><p class="tag">Finish it</p><p>Aluminum sulfate: <span class="nw">Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>(s)&nbsp;→&nbsp;2Al<sup>3+</sup>(aq)&nbsp;+&nbsp;3SO<sub>4</sub><sup>2−</sup>(aq)</span></p><p>How many ions? Do the charges add to zero?</p><p class="ans2" id="s12-c1a" data-label="its answer">5&nbsp;ions. Charges: 2(+3)&nbsp;+&nbsp;3(−2)&nbsp;=&nbsp;0.</p></div></div>
+    <div class="pcover pchk" id="s12-cq" data-label="check">      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s12-q">Which equation correctly shows sodium sulfate, Na<sub>2</sub>SO<sub>4</sub>, dissolving in water?</p>
+        <ol class="opts col1" id="s12-opts" data-lay="col"><li class="opt" id="s12-a" data-ok="1" data-fb="Right. Two Na⁺&nbsp;ions and one whole sulfate ion: three ions. The charges add to zero."><b>A</b><span><span class="nw">Na<sub>2</sub>SO<sub>4</sub>(s)&nbsp;→&nbsp;2Na<sup>+</sup>(aq)&nbsp;+&nbsp;SO<sub>4</sub><sup>2−</sup>(aq)</span></span></li><li class="opt" id="s12-b" data-ok="0" data-fb="The charges must add to zero. Sulfate is SO₄²⁻, which balances two Na⁺&nbsp;ions."><b>B</b><span><span class="nw">Na<sub>2</sub>SO<sub>4</sub>(s)&nbsp;→&nbsp;2Na<sup>+</sup>(aq)&nbsp;+&nbsp;SO<sub>4</sub><sup>−</sup>(aq)</span></span></li><li class="opt" id="s12-c" data-ok="0" data-fb="Sulfate is a&nbsp;polyatomic ion. It stays whole in water as SO₄²⁻."><b>C</b><span><span class="nw">Na<sub>2</sub>SO<sub>4</sub>(s)&nbsp;→&nbsp;2Na<sup>+</sup>(aq)&nbsp;+&nbsp;S<sup>2−</sup>(aq)&nbsp;+&nbsp;2O<sub>2</sub>(g)</span></span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">A. Two Na<sup>+</sup> and one whole <span class="nw">SO<sub>4</sub><sup>2−</sup></span>: the charges add to zero.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.2.3: "Check each equation two ways. The atoms on each side must match, as in Unit 6. The charges on the right must add to zero, like the neutral solid. In CaCl₂: one 2+ charge and two 1− charges." Balancing as in Unit 6; the neutral solid's charges also add to zero. The finish-it card is the page's we6: Al₂(SO₄)₃(s) → 2Al³⁺(aq) + 3SO₄²⁻(aq): 5 ions; 2(+3) + 3(−2) = 0. You-do row 3 on slide 19 builds on it with moles. The check is u82-r6. Each wrong option fails one of the two checks or the polyatomic rule: B fails the charge check, C splits sulfate. The bank's fourth option, said: "Na₂²⁺" is wrong, sodium forms separate Na⁺ ions; the subscript 2 means two of them, not one ion of two atoms.</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-p0", "s12-sim", "s12-row"],stage:"s12-sim:cacl2/apart",focus:"s12-sim",t:0.25,note:"Check this equation: CaCl₂(s) → Ca²⁺(aq) + 2Cl⁻(aq). Ask: what must match on both sides?"},
+    {show:"s12-p1",hide:["s12-p0"],stage:"s12-sim:cacl2/check",t:0.25,note:"Atoms: 1 Ca and 2 Cl on each side. Charges: (+2) + 2(−1) = 0, like the neutral solid."},
+    {show:["s12-rule", "s12-cv"],hide:["s12-sim", "s12-row"],t:1,note:"Students copy the rule card: two checks for every dissociation equation, atoms and charges (Unit 6)."},
+    {show:["s12-c1", "s12-cv2"],hide:"s12-cv",t:0.5,note:"Finish it (the page's we6): aluminum sulfate. Students count the ions and check the charges in the notebook."},
+    {show:"s12-c1a",t:0.25,note:"5 ions: two Al³⁺ and three SO₄²⁻. Charges: 2(+3) + 3(−2) = 0. Sulfate stays whole."},
+    {show:["s12-check", "s12-cq"],hide:"s12-cv2",t:1,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s12-ans",hide:"s12-q",cls:{"s12-a": "right", "s12-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: Na₂SO₄(s) → 2Na⁺(aq) + SO₄²⁻(aq). Two sodium ions and one whole sulfate ion: three ions, and the charges add to zero. B (SO₄⁻): the charges must add to zero; sulfate is SO₄²⁻, which balances two Na⁺ ions. C (S²⁻ and O₂): sulfate is a polyatomic ion; it stays whole in water as SO₄²⁻."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s13" data-period="1" data-title="One picture: what carries the current" data-sec="Summary" data-ref="Reading §8.2.1 to §8.2.3">
+  <h2>One picture: what carries the current</h2>
+  <div class="body">
+    <div class="s13l"><div class="pcol" id="s13-pc"><div class="sim" id="s13-sim" data-sim="cell" aria-label="The model of slide 9, switched on: sodium ions moving toward the negative electrode and chloride ions toward the positive electrode, and electrons moving in the wires."></div><p class="simcap lbl" id="s13-cap-m0" data-cap="s13-sim" data-k="0" data-label="model caption" data-zoom="caption"></p><p class="simcap lbl" id="s13-cap-m1" data-cap="s13-sim" data-k="1" data-label="model caption" data-zoom="caption"></p></div>
+    </div>
+    <div class="s13r">
+      <table class="tbl rvt" id="s13-tbl" data-label="the chain">
+        <tbody>
+          <tr><td><span class="rv" id="s13-r1" data-label="step 1"><span class="rn">1</span><span class="rx">A&nbsp;meter puts a&nbsp;number on how well water conducts.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r2" data-label="step 2"><span class="rn">2</span><span class="rx">Electrolytes form ions. Nonelectrolytes do not.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r3" data-label="step 3"><span class="rn">3</span><span class="rx">Moving ions carry the current, cations and anions opposite ways.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r4" data-label="step 4"><span class="rn">4</span><span class="rx">Solid salt's ions cannot move. Pure water has very few ions.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r5" data-label="step 5"><span class="rn">5</span><span class="rx">Ionic compounds dissociate. The formula gives the ions.</span></span></td></tr>
+        </tbody>
+      </table>
+      <div class="card s13wc" id="s13-w" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>In salt water, <span class="gap"></span> carry the current.</li><li>Solid salt does not conduct, because its ions <span class="gapk"><span class="gap"></span>.</span></li><li>One CaCl<sub>2</sub> gives <span class="gap"></span> ions.</li></ol><p class="bank"><b>Word bank:</b> <span>moving ions</span> <span>electrons</span> <span>cannot move</span> <span>two</span> <span>three</span></p><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1 and answers the driving question's first half: moving ions carry the current. The chain, one step a press. The page's review table: pure water, 0.055 µS/cm, water's own few ions; distilled water, about 1 µS/cm, those plus ions from dissolved CO₂; 0.100 M NaCl, 10.7 mS/cm, Na⁺ and Cl⁻. The thread: moving ions carry the current. The model draws eight ions; the caption says what it leaves out. The write step's answers: moving ions; cannot move; three. Period 1 ends here: collect three notebooks.</aside>
+  <script>Deck.frames('s13',[
+    {show:["s13-tbl", "s13-r1"],stage:"s13-sim:on",focus:"s13-sim",t:0.3,note:"Step 1: a meter puts a number on how well water conducts (slide 6)."},
+    {show:"s13-r2",t:0.3,note:"Step 2: electrolytes form ions; nonelectrolytes do not (slide 7)."},
+    {show:"s13-r3",t:0.4,note:"Step 3: moving ions carry the current, cations and anions opposite ways (slide 9). Ask a student to point to each in the picture."},
+    {show:"s13-r4",t:0.3,note:"Step 4: solid salt's ions cannot move; pure water has very few ions (slide 10)."},
+    {show:"s13-r5",t:0.4,note:"Step 5: ionic compounds dissociate; the formula gives the ions (slides 11 and 12). Read the chain once from the top."},
+    {show:"s13-w",hide:"s13-tbl",timer:90,t:1.8,note:"Ninety seconds of writing with the frames and the bank; the chain steps back, the picture stays. Answers: moving ions; cannot move; three. End of period 1; collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §8.2.1 to §8.2.3">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow" id="s14-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li><span class="gap"></span> µS/cm, because 1&nbsp;mS/cm = <span class="gap"></span> µS/cm.</li><li><span class="gap"></span> and <span class="gap"></span> ions, moving <span class="gapk"><span class="gap"></span>.</span></li><li><span class="nw">CaCl<sub>2</sub>(s) →</span> <span class="gap"></span> + <span class="gapk"><span class="gap"></span>.</span> That is <span class="gap"></span> ions.</li></ol><p class="bank"><b>Word bank:</b> <span>920</span> <span>1,000</span> <span>Na<sup>+</sup></span> <span>Cl<sup>−</sup></span> <span>opposite ways</span> <span>Ca<sup>2+</sup>(aq)</span> <span>2Cl<sup>−</sup>(aq)</span> <span>three</span></p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>A&nbsp;reading is 0.92&nbsp;mS/cm. What is it in µS/cm?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">920&nbsp;µS/cm. Multiply by 1,000.</span></td></tr>
+        <tr><td>In salt water, what carries the current between the electrodes?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">Na<sup>+</sup> and Cl<sup>−</sup>&nbsp;ions, moving opposite ways.</span></td></tr>
+        <tr><td>Write the equation for CaCl<sub>2</sub> dissolving. How many ions?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3"><span class="nw">CaCl<sub>2</sub>(s)&nbsp;→&nbsp;Ca<sup>2+</sup>(aq)&nbsp;+&nbsp;2Cl<sup>−</sup>(aq).</span> Three ions.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: the bank's u82-r2's conversion (slides 6 and 8), u82-r4 (slide 9) and the CaCl₂ equation (slide 11). The frames and the bank support the written answers. The bank's u82-r2 in full, for a question: at 25 °C, 850 µS/cm against 0.92 mS/cm; B conducts a little better, 920 against 850 µS/cm, once both are in one unit.</aside>
+  <script>Deck.frames('s14',[
+    {t:0.25,note:"Students read the three questions while you take attendance."},
+    {show:"s14-q",timer:90,t:1.5,note:"Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s14-a1",t:0.25,note:"0.92 mS/cm × 1,000 = 920 µS/cm. The smaller unit gives the larger number."},
+    {show:"s14-a2",t:0.25,note:"Na⁺ and Cl⁻ ions, moving opposite ways: Na⁺ toward the negative electrode, Cl⁻ toward the positive one. Electrons move only in the wires."},
+    {show:"s14-a3",t:0.25,note:"CaCl₂(s) → Ca²⁺(aq) + 2Cl⁻(aq): three ions, one Ca²⁺ and two Cl⁻. The charges add to zero."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="Moles of ions" data-sec="Moles of ions" data-ref="Reading §8.2.3">
+  <h2>Moles of ions</h2>
+  <div class="body">
+    <div class="sim" id="s15-sim" data-sim="dissoc" aria-label="A row, 1 mole of sodium chloride: a sodium ion and a chloride ion, each with a chip of 1 mole, and a total of 2 moles of ions; then a second row, 1 mole of calcium chloride: the calcium ion with 1 mole, the two chloride ions with one chip of 2 moles, and a total of 3 moles of ions."></div>
+    <div class="ptrow rows b12" id="s15-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s15-p0" data-label="sodium chloride">1&nbsp;mol NaCl gives 1&nbsp;mol Na<sup>+</sup> and 1&nbsp;mol Cl<sup>−</sup>: 2&nbsp;mol of ions.</p>
+      <p class="caprow" id="s15-p1" data-label="predict">Now 1&nbsp;mol CaCl<sub>2</sub> dissolves. How many moles of ions?</p>
+      <p class="caprow" id="s15-p2" data-label="calcium chloride">1&nbsp;mol CaCl<sub>2</sub> gives 1&nbsp;mol Ca<sup>2+</sup> and 2&nbsp;mol Cl<sup>−</sup>: 3&nbsp;mol of ions.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s15-row-m0" data-cap="s15-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s15-row-m1" data-cap="s15-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="pcover" id="s15-cv" data-label="rule"><div class="card rule reg" id="s15-rule" data-label="rule"><p class="tag">Rule</p><p class="big">The coefficients of a&nbsp;dissociation equation are mole ratios.</p><p class="big">1&nbsp;mol CaCl<sub>2</sub> gives 3&nbsp;mol of ions.</p></div></div>
+    <div class="pcover" id="s15-cv2" data-label="card">      <div class="card" id="s15-c1" data-label="compare"><p class="tag">Compare</p><p>At the same concentration, a&nbsp;CaCl<sub>2</sub> solution holds 1.5&nbsp;times as many ions as NaCl.</p><p><span class="nw">3&nbsp;mol&nbsp;÷&nbsp;2&nbsp;mol =</span> <span class="nw">1.5</span></p></div></div>
+    <div class="pcover pchk" id="s15-cq" data-label="check">      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s15-q">0.10&nbsp;mol of calcium nitrate, Ca(NO<sub>3</sub>)<sub>2</sub>, dissolves. How many moles of nitrate ions does it give?</p>
+        <ol class="opts" id="s15-opts" data-lay="row"><li class="opt" id="s15-a" data-ok="0" data-fb="That leaves out the subscript 2 outside the parentheses."><b>A</b><span>0.10&nbsp;mol</span></li><li class="opt" id="s15-b" data-ok="0" data-fb="That is all the ions, Ca²⁺ and NO₃⁻ together. The question asks for nitrate only."><b>B</b><span>0.30&nbsp;mol</span></li><li class="opt" id="s15-c" data-ok="1" data-fb="Right. Each formula unit gives two NO₃⁻&nbsp;ions: 0.10&nbsp;mol&nbsp;×&nbsp;2 = 0.20&nbsp;mol."><b>C</b><span>0.20&nbsp;mol</span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">C. Each formula unit gives two NO<sub>3</sub><sup>−</sup>&nbsp;ions: <span class="nw">0.10&nbsp;mol&nbsp;×&nbsp;2 =</span> <span class="nw">0.20&nbsp;mol</span>.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.2.3, "Moles of ions": "The coefficients are mole ratios, as in Units 6 and 7. One mole of CaCl₂ gives one mole of Ca²⁺ and two moles of Cl⁻. That is three moles of ions. NaCl gives two moles of ions per mole. So at the same molarity, CaCl₂ solution has 1.5 times as many ions." The slide says "concentration" (plan 6a). Mole ratios as in Units 6 and 7: the equation's coefficients count moles as well as particles. Misconception 5 (the blueprint): "CaCl₂ gives two particles in water, like NaCl." Its correction: CaCl₂ → Ca²⁺ + 2Cl⁻ gives three ions per formula unit, and its solutions conduct more than NaCl solutions of the same concentration. The check is u82-s5; the bank's fourth option, said: "0.80 mol" counts the N and O atoms; nitrate stays whole, so count each NO₃⁻ as one ion. The bank's u82-r7 is slide 19's you-do row 2.</aside>
+  <script>Deck.frames('s15',[
+    {show:["s15-p0", "s15-sim", "s15-row"],stage:"s15-sim:moles/nacl",focus:"s15-sim",t:0.25,note:"1 mol NaCl gives 1 mol Na⁺ and 1 mol Cl⁻: 2 mol of ions. The chips are moles of ions (the accent color, as in Units 5 and 6)."},
+    {show:"s15-p1",hide:["s15-p0"],t:0.5,note:"Prediction: now 1 mol CaCl₂ dissolves. How many moles of ions? Students write a number with its unit. Listen for \"2 mol, like NaCl\" (misconception 5)."},
+    {show:"s15-p2",hide:["s15-p1"],stage:"s15-sim:moles",t:0.25,note:"1 mol CaCl₂ gives 1 mol Ca²⁺ and 2 mol Cl⁻: 3 mol of ions. The prediction's answer."},
+    {show:["s15-rule", "s15-cv"],hide:["s15-sim", "s15-row"],t:1,note:"Students copy the rule card. The coefficients are mole ratios, as in Units 6 and 7."},
+    {show:["s15-c1", "s15-cv2"],hide:"s15-cv",t:0.5,note:"At the same concentration, a CaCl₂ solution holds 1.5 times as many ions as NaCl: 3 mol ÷ 2 mol = 1.5. Slide 17 asks whether it reads 1.5 times as high."},
+    {show:["s15-check", "s15-cq"],hide:"s15-cv2",t:1,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s15-ans",hide:"s15-q",cls:{"s15-c": "right", "s15-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: 0.20 mol. Each formula unit gives two NO₃⁻ ions: 0.10 mol × 2 = 0.20 mol. A (0.10 mol): that leaves out the subscript 2 outside the parentheses. B (0.30 mol): that is all the ions, Ca²⁺ and NO₃⁻ together; the question asks for nitrate only."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="Strong and weak electrolytes" data-sec="Strong and weak" data-ref="Reading §8.2.4">
+  <h2>Strong and weak electrolytes</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="acid" aria-label="A flat sketch: one hydrogen chloride molecule, a hydrogen atom and a chlorine atom on a stick, beside one water molecule; then the hydrogen moves onto the water's oxygen: a hydronium ion and a chloride ion, each ringed. Then two beakers at 20 degrees Celsius, both 0.5 percent by mass, with meters: hydrogen chloride about 0.14 molar and acetic acid about 0.083 molar; the meters read 45.1 and 0.3 millisiemens per centimeter. Then a close-up of each: four hydronium ions and four chloride ions, no molecules; nine whole acetic acid molecules, one hydronium ion and one acetate ion."></div>
+    <div class="ptrow rows b22" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p0" data-label="one molecule">Hydrogen chloride is molecular.<br>One HCl molecule meets one water molecule.</p>
+      <p class="caprow" id="s16-p1" data-label="predict">An HCl molecule has no ions. Can it form ions in water?</p>
+      <p class="caprow" id="s16-p2" data-label="ionization"><span class="nw">HCl(g)&nbsp;+&nbsp;H<sub>2</sub>O(l)&nbsp;→&nbsp;H<sub>3</sub>O<sup>+</sup>(aq)&nbsp;+&nbsp;Cl<sup>−</sup>(aq)</span></p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s16-row-m0" data-cap="s16-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s16-row-m1" data-cap="s16-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="ptrow rows b11" id="s16-row2" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p3" data-label="predict">Two acids at 20&nbsp;°C, both 0.5% by mass. Which will read higher?</p>
+      <p class="caprow" id="s16-p4" data-label="the readings">Hydrogen chloride reads 45.1&nbsp;mS/cm. Acetic acid reads only 0.3&nbsp;mS/cm.</p>
+      <p class="caprow" id="s16-p5" data-label="inside">Nearly all the HCl forms ions. Only a&nbsp;small fraction of acetic acid does.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s16-row2-m0" data-cap="s16-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s16-row2-m1" data-cap="s16-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="pcover" id="s16-cv" data-label="card">      <div class="card" id="s16-c1" data-label="ionization"><p class="tag">Ionization</p><p>Forming ions from a&nbsp;molecule that had none is ionization.</p><p>An ionic compound only dissociates.</p></div></div>
+    <div class="pcover" id="s16-cv2" data-label="rule"><div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A&nbsp;strong electrolyte is all, or almost all, ions in water.</p><p class="big">A&nbsp;weak electrolyte forms ions from only a&nbsp;small fraction of its molecules.</p></div></div>
+    <div class="pcover" id="s16-cv3" data-label="table"><div class="card tcard" id="s16-tc" data-label="the reading's table"><table class="tbl kinds" id="s16-tl">
+        <thead><tr><th>Substance</th><th>Type</th><th>In water</th><th>Class</th></tr></thead>
+        <tbody>
+          <tr><td>Sodium chloride, NaCl</td><td>ionic</td><td>dissociates into ions</td><td>strong electrolyte</td></tr>
+          <tr><td>Hydrogen chloride, HCl</td><td>molecular</td><td>ionizes almost completely</td><td>strong electrolyte</td></tr>
+          <tr><td>Acetic acid, CH<sub>3</sub>COOH</td><td>molecular</td><td>a&nbsp;small fraction ionizes</td><td>weak electrolyte</td></tr>
+          <tr><td>Sugar, ethanol</td><td>molecular</td><td>whole molecules</td><td>nonelectrolyte</td></tr>
+        </tbody>
+      </table></div></div>
+    <div class="pcover pchk" id="s16-cq" data-label="check">      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s16-q">Which pair lists a&nbsp;strong electrolyte, then a&nbsp;weak electrolyte?</p>
+        <ol class="opts col1" id="s16-opts" data-lay="col"><li class="opt" id="s16-a" data-ok="0" data-fb="Ethanol forms no ions. It is a&nbsp;nonelectrolyte, not a&nbsp;strong electrolyte."><b>A</b><span>Ethanol; acetic acid</span></li><li class="opt" id="s16-b" data-ok="1" data-fb="Right. HCl ionizes almost completely. Only about&nbsp;1.3% of acetic acid ionizes at 0.10&nbsp;M."><b>B</b><span>Hydrogen chloride; acetic acid</span></li><li class="opt" id="s16-c" data-ok="0" data-fb="Ethanol forms no ions. It is a&nbsp;nonelectrolyte, not a&nbsp;weak electrolyte."><b>C</b><span>Sodium chloride; ethanol</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">B. HCl ionizes almost completely. Only about&nbsp;1.3% of acetic acid ionizes at 0.10&nbsp;M.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.2.4, "Strong and weak electrolytes": "A strong electrolyte is completely, or almost completely, ions in water. Soluble ionic compounds such as sodium chloride are strong electrolytes. So is hydrogen chloride. It is molecular. But its molecules react with water to form ions: HCl(g) + H₂O(l) → H₃O⁺(aq) + Cl⁻(aq). Making ions from a molecule is called ionization. An ionic compound only dissociates." "A weak electrolyte forms ions from only a small fraction of its molecules. Acetic acid, the acid in vinegar, is one. In 0.10 M acetic acid at 25 °C, only about 1.3% of the molecules form ions. The rest stay whole. At 20 °C, 0.5% hydrogen chloride, about 0.14 M, reads 45.1 mS/cm. 0.5% acetic acid, also by mass and about 0.083 M, reads only 0.3 mS/cm." The table and its box "Two ways a solute gives ions" are the page's. <b>Safety:</b> even dilute acids irritate the eyes and skin: goggles and gloves; the teacher prepares every acid solution, and only the teacher tests hydrochloric acid. Acids and their strength return in Unit 9; here they matter only for how many ions they form. The close-up draws 1 molecule in 10 ionized; the real share is about 1 in 77 (plan call 13). The bank's u82-r8, said: dissolving well does not make a substance strong; sugar dissolves very well and forms no ions. The bank's u82-r9, said: 0.14 M against 0.083 M explains less than a factor of 2, not 150. The check is u82-s6; the bank's fourth option, said: "sucrose; calcium chloride" lists a nonelectrolyte, then a strong electrolyte.</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-p0", "s16-sim", "s16-row"],stage:"s16-sim:ionize/still",focus:"s16-sim",t:0.25,note:"Hydrogen chloride is molecular: one HCl molecule, an H atom and a Cl atom sharing electrons, beside one water molecule. A sketch; other water molecules are left out."},
+    {show:"s16-p1",hide:["s16-p0"],t:0.5,note:"Prediction: an HCl molecule has no ions. Can it form ions in water? Hands up for yes, then no. Students give a reason."},
+    {show:"s16-p2",hide:["s16-p1"],stage:"s16-sim:ionize",t:0.25,note:"The H moves onto the water's O: HCl(g) + H₂O(l) → H₃O⁺(aq) + Cl⁻(aq). Read H₃O⁺ as \"hydronium ion\". The prediction's answer: yes."},
+    {show:["s16-c1", "s16-cv"],hide:["s16-sim", "s16-row"],t:0.25,note:"Forming ions from a molecule that had none is ionization. An ionic compound only dissociates: its ions were already there (slide 11)."},
+    {show:["s16-p3", "s16-sim", "s16-row2"],hide:["s16-cv", "s16-p2"],stage:"s16-sim:pair/still",focus:"s16-sim",t:0.75,note:"Two acids at 20 °C, both 0.5% by mass: hydrogen chloride, about 0.14 M, and acetic acid, about 0.083 M. Prediction: which will read higher? Only the teacher tests hydrochloric acid."},
+    {show:"s16-p4",hide:["s16-p3"],stage:"s16-sim:pair",t:0.25,note:"Hydrogen chloride reads 45.1 mS/cm; acetic acid only 0.3: 45.1 ÷ 0.3 = 150 times. The prediction's answer."},
+    {show:"s16-p5",hide:["s16-p4"],stage:"s16-sim:inside",t:0.25,note:"Inside: nearly all the HCl forms ions, no molecule left. In acetic acid most molecules stay whole. In 0.10 M acetic acid only about 1.3%, about 1 molecule in 77, forms ions; the sketch shows 1 in 10."},
+    {show:["s16-rule", "s16-cv2"],hide:["s16-sim", "s16-row2"],t:1,note:"Students copy the rule card. Soluble ionic compounds such as sodium chloride are strong electrolytes; so is hydrogen chloride."},
+    {show:["s16-tc", "s16-cv3"],hide:"s16-cv2",t:0.5,note:"The reading's table, all four rows: two ways a solute gives ions. Dissociation: an ionic compound's ions, already there, separate. Ionization: a molecular compound reacts with water to form ions it did not have."},
+    {show:["s16-check", "s16-cq"],hide:"s16-cv3",t:1,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s16-ans",hide:"s16-q",cls:{"s16-b": "right", "s16-check": "done"},t:0.25,note:"The question steps back for the answer line. B is right: hydrogen chloride; acetic acid. HCl ionizes almost completely; only about 1.3% of acetic acid ionizes at 0.10 M. A (ethanol; acetic acid): ethanol forms no ions: it is a nonelectrolyte, not a strong electrolyte. C (sodium chloride; ethanol): ethanol forms no ions: it is a nonelectrolyte, not a weak electrolyte."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="Comparing readings" data-sec="Comparing readings" data-ref="Reading §8.2.4">
+  <h2>Comparing readings</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="bars" aria-label="Bar charts in millisiemens per centimeter, each with its scale from 0: at 0.010 molar and 25 degrees Celsius, sodium chloride, 2 ions, 1.18, and calcium chloride, 3 ions, first empty with a question mark, then 2.31; sodium sulfate, 3 ions, 2.13; then potassium chloride, 2 ions, 1.41. Then at 0.100 molar: sodium chloride 10.7 and hydrogen chloride 39.1."></div>
+    <div class="ptrow rows b11" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0" data-label="two salts">At 0.010&nbsp;M and 25&nbsp;°C, NaCl gives 2&nbsp;ions and CaCl<sub>2</sub> gives 3.</p>
+      <p class="caprow" id="s17-p1" data-label="predict">CaCl<sub>2</sub> gives 1.5&nbsp;times as many ions. Will it read 1.5&nbsp;times as high?</p>
+      <p class="caprow" id="s17-p2" data-label="three-ion salts">CaCl<sub>2</sub> reads 2.31&nbsp;mS/cm, about&nbsp;2&nbsp;times NaCl. Na<sub>2</sub>SO<sub>4</sub> reads 2.13.</p>
+      <p class="caprow" id="s17-p3" data-label="predict">KCl also gives 2&nbsp;ions. Will it read the same as NaCl?</p>
+      <p class="caprow" id="s17-p4" data-label="potassium chloride">KCl reads 1.41&nbsp;mS/cm, more than NaCl's 1.18.</p>
+      <p class="caprow" id="s17-p5" data-label="predict">At 0.100&nbsp;M, HCl also gives 2&nbsp;ions. Will it read like NaCl?</p>
+      <p class="caprow" id="s17-p6" data-label="hydrogen chloride">At 0.100&nbsp;M, HCl reads 39.1&nbsp;mS/cm and NaCl reads 10.7.</p>
+    </div><p class="simcap lbl" id="s17-row-m0" data-cap="s17-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s17-cv" data-label="card">      <div class="card" id="s17-c1" data-label="more than the count"><p class="tag">More than the count</p><p>The reading rises more than the ion count.</p><p>One reason: each Ca<sup>2+</sup>&nbsp;ion carries two charges.</p></div></div>
+    <div class="pcover" id="s17-cv2" data-label="card">      <div class="card" id="s17-c2" data-label="speed"><p class="tag">Speed</p><p>H<sub>3</sub>O<sup>+</sup>&nbsp;ions move through water much faster than Na<sup>+</sup>&nbsp;ions.</p></div></div>
+    <div class="pcover" id="s17-cv3" data-label="rule"><div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A&nbsp;reading depends on the number of ions, their charges and their speed.</p></div></div>
+    <div class="pcover pchk" id="s17-cq" data-label="check">      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s17-q">At 0.010&nbsp;M and 25&nbsp;°C, KCl reads 1.41&nbsp;mS/cm, NaCl 1.18. What does this show?</p>
+        <ol class="opts col1" id="s17-opts" data-lay="col"><li class="opt" id="s17-a" data-ok="1" data-fb="Right. Both give two ions, and Cl⁻ is in both. K⁺ moves faster than Na⁺."><b>A</b><span>Ions with the same charge can move at different speeds.</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="Both give two ions: KCl&nbsp;→&nbsp;K⁺&nbsp;+&nbsp;Cl⁻, NaCl&nbsp;→&nbsp;Na⁺&nbsp;+&nbsp;Cl⁻."><b>B</b><span>KCl gives more ions than NaCl.</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="Both carry a&nbsp;1+ charge: K⁺ and Na⁺. They differ in how fast they move."><b>C</b><span>K<sup>+</sup> carries a&nbsp;larger charge than Na<sup>+</sup>.</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. Both give two ions. K<sup>+</sup> moves faster than Na<sup>+</sup>.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.2.4, "Comparing readings": "At 0.010 M and 25 °C, CaCl₂ reads 2.31 mS/cm and Na₂SO₄ reads 2.13. NaCl reads 1.18. The three-ion salts conduct roughly twice as well. But the number of ions is not the whole story. KCl and NaCl both give two ions. Yet KCl reads 1.41. At 0.100 M, HCl reads 39.1 mS/cm and NaCl reads 10.7. HCl's H₃O⁺ ions move through water much faster than Na⁺ ions." The page's we10: 2.31 ÷ 1.18 = 1.96, about 2 times, against 3 ÷ 2 = 1.5 times as many ions; the first card is its own check line. Its we11: 39.1 ÷ 10.7 = 3.65; both give two ions per formula unit, so the speed of the ions makes most of the difference. A reading by itself cannot separate number, charge and speed, or say which ions they are. All rows on this slide are at 25 °C; slides 16 and 18 use the CRC's 20 °C rows (plan call 14). The bank's u82-r12, said: seawater's 53.1 mS/cm against 0.100 M HCl's 39.1 cannot show by itself which holds more ions per liter. The check is u82-r10; the bank's fourth option, said: "KCl is a strong electrolyte and NaCl is a weak one" is wrong, both are strong.</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-p0", "s17-sim", "s17-row"],stage:"s17-sim:ions/still",focus:"s17-sim",t:0.25,note:"At 0.010 M and 25 °C (CRC Handbook): NaCl gives 2 ions and reads 1.18 mS/cm. CaCl₂ gives 3 ions; its bar is still empty."},
+    {show:"s17-p1",hide:["s17-p0"],t:0.5,note:"Prediction: CaCl₂ gives 1.5 times as many ions (slide 15). Will it read 1.5 times as high? Students write higher, lower or the same as 1.5 times."},
+    {show:"s17-p2",hide:["s17-p1"],stage:"s17-sim:ions",t:0.25,note:"CaCl₂ reads 2.31 mS/cm: 2.31 ÷ 1.18 = 1.96, about 2 times NaCl (we10). Na₂SO₄, also 3 ions, reads 2.13. The prediction's answer: more than 1.5 times."},
+    {show:["s17-c1", "s17-cv"],hide:["s17-sim", "s17-row"],t:0.25,note:"The reading rises more than the ion count, 1.96 against 1.5. One reason: each Ca²⁺ ion carries two charges (we10's check)."},
+    {show:["s17-p3", "s17-sim", "s17-row"],hide:["s17-cv", "s17-p2"],focus:"s17-sim",t:0.25,note:"Prediction: KCl also gives 2 ions, K⁺ and Cl⁻. Will it read the same as NaCl? Hands up for the same, more, less."},
+    {show:"s17-p4",hide:["s17-p3"],stage:"s17-sim:kcl",t:0.25,note:"KCl reads 1.41 mS/cm, more than NaCl's 1.18, with the same number of ions and the same charges."},
+    {show:"s17-p5",hide:["s17-p4"],t:0.25,note:"Prediction: at 0.100 M, HCl also gives 2 ions, H₃O⁺ and Cl⁻. Will it read like NaCl? Hands up."},
+    {show:"s17-p6",hide:["s17-p5"],stage:"s17-sim:speed",t:0.25,note:"At 0.100 M and 25 °C, HCl reads 39.1 mS/cm and NaCl 10.7: 39.1 ÷ 10.7 = 3.65 times (we11)."},
+    {show:["s17-c2", "s17-cv2"],hide:["s17-sim", "s17-row"],t:0.25,note:"Both give two ions per formula unit, so the speed of the ions makes most of the difference: H₃O⁺ ions move through water much faster than Na⁺ ions."},
+    {show:["s17-rule", "s17-cv3"],hide:"s17-cv2",t:1,note:"Students copy the rule card: number, charge, speed. A reading alone cannot separate them, or say which ions they are."},
+    {show:["s17-check", "s17-cq"],hide:"s17-cv3",t:1,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s17-ans",hide:"s17-q",cls:{"s17-a": "right", "s17-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: ions with the same charge can move at different speeds. Both give two ions per formula unit, and Cl⁻ is the same in both: K⁺ moves through water faster than Na⁺. B (more ions): both give two ions: KCl → K⁺ + Cl⁻, NaCl → Na⁺ + Cl⁻. C (a larger charge): both carry a 1+ charge; they differ in how fast they move."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="Strong or concentrated?" data-sec="Concentration" data-ref="Reading §8.2.4">
+  <h2>Strong or concentrated?</h2>
+  <div class="body">
+    <div class="pcover" id="s18-cv" data-label="card">      <div class="card" id="s18-c1" data-label="two ideas"><p class="tag">Two ideas</p><p>Strong and weak tell what fraction forms ions.</p><p>Concentrated and dilute tell how much is in each liter.</p></div></div>
+    <div class="sim" id="s18-sim" data-sim="bars" aria-label="Bar charts in millisiemens per centimeter at 20 degrees Celsius: acetic acid, weak, about 0.83 molar, and sodium chloride, strong, about 0.086 molar, both bars empty with question marks; then 1.2 and 8.2. Then potassium chloride, strong, 0.010 molar, 1.28, and acetic acid, weak, about 1.7 molar, 1.5."></div>
+    <div class="ptrow rows b21" id="s18-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p0" data-label="two solutions">At 20&nbsp;°C: acetic acid, about&nbsp;0.83&nbsp;M, and salt water, about&nbsp;0.086&nbsp;M.</p>
+      <p class="caprow" id="s18-p1" data-label="predict">The acid is nearly ten times as concentrated. Which conducts better?</p>
+      <p class="caprow" id="s18-p2" data-label="the readings">The salt water reads 8.2&nbsp;mS/cm. The acid reads only 1.2&nbsp;mS/cm.</p>
+      <p class="caprow" id="s18-p3" data-label="predict">Now dilute KCl, strong, against acetic acid 170&nbsp;times as concentrated. Which reads higher?</p>
+      <p class="caprow" id="s18-p4" data-label="dilute against concentrated">At 20&nbsp;°C, 0.010&nbsp;M KCl reads 1.28&nbsp;mS/cm. 10% acetic acid, about&nbsp;1.7&nbsp;M, reads 1.5.</p>
+    </div><p class="simcap lbl" id="s18-row-m0" data-cap="s18-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s18-cv2" data-label="rule"><div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A&nbsp;reading alone cannot tell a&nbsp;weak electrolyte from a&nbsp;dilute strong one.</p><p class="big">Compare them at the same concentration and at the same temperature.</p></div></div>
+    <div class="pcover pchk" id="s18-cq" data-label="check">      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s18-q">At 20&nbsp;°C, 0.34&nbsp;M NaCl reads 30.2&nbsp;mS/cm and 3.3&nbsp;M acetic acid 1.7. Which follows?</p>
+        <ol class="opts col1" id="s18-opts" data-lay="col"><li class="opt" id="s18-a" data-ok="0" data-fb="It reads well above water, so it forms some ions. It is a&nbsp;weak electrolyte."><b>A</b><span>Acetic acid is a&nbsp;nonelectrolyte.</span></li><li class="opt" id="s18-b" data-ok="0" data-fb="Here the more concentrated solution conducts about&nbsp;18&nbsp;times less."><b>B</b><span>The concentrated one always conducts better.</span></li><li class="opt" id="s18-c" data-ok="1" data-fb="Right. The salt water conducts about&nbsp;18&nbsp;times as well. It holds about a&nbsp;tenth of the solute per liter."><b>C</b><span>A&nbsp;dilute strong electrolyte can conduct better than a&nbsp;concentrated weak one.</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">C. NaCl conducts 18&nbsp;times as well with a&nbsp;tenth of the solute.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The page's §8.2.4, "Strong is not the same as concentrated": ""Strong" and "weak" say what fraction of a substance forms ions. "Concentrated" and "dilute" say how much of it is in each liter. These are separate ideas. A strong electrolyte can be dilute. A weak one can be concentrated." The title is neutral (plan call 5). "The CRC Handbook's data at 20 °C show it. 5% acetic acid is about as concentrated as vinegar, about 0.83 M. It reads 1.2 mS/cm. 0.5% sodium chloride, about 0.086 M, reads 8.2 mS/cm. In moles per liter, the acetic acid is nearly ten times as concentrated. Yet the salt water conducts about seven times as well." 8.2 ÷ 1.2 = 6.8; 0.83 ÷ 0.086 = 9.7. "A dilute strong electrolyte can even read lower than a concentrated weak one. At 20 °C, 0.010 M potassium chloride reads 1.28 mS/cm. 10% acetic acid, about 170 times as concentrated, reads 1.5 mS/cm." The KCl reading is the USGS's (WSP 2311); the acid's the CRC's. The percentages are only the labels of the CRC rows. The page's we12, said: 1% salt water, about 0.17 M, reads 16.0 mS/cm, and 10% acetic acid 1.5: 16.0 ÷ 1.5 = 10.7, about 11 times. This slide answers the anticipation guide's ag5 (disagree). Misconception 4 (the blueprint): "A strong electrolyte is a concentrated solution." Its correction: "Strong" means completely, or almost completely, ions in water; "concentrated" means much of it per liter. 5% acetic acid (about 0.83 M) conducts 1.2 mS/cm, while salt water ten times as dilute (about 0.086 M) conducts 8.2 mS/cm (20 °C). The bank's u82-r11, said: a strong electrolyte that reads lower than a weak one may be far more dilute. The check is u82-s7; the bank's fourth option, said: "acetic acid's ions cannot move as freely" is wrong, the H₃O⁺ ions it forms move fast; it simply forms very few. <b>Honors, notes only, never assessed</b> (the page's box "Conductivity against concentration"): for a strong electrolyte, the reading rises almost in step with the concentration, but not quite. From 0.010 to 0.100 M at 25 °C, ten times the sodium chloride gives 9.0 times the reading, 1.18 to 10.67 mS/cm in the CRC rows: in a more crowded solution, ions of opposite charge hold one another back a little. Dividing a reading by the concentration gives the molar conductivity, which for NaCl falls from 118.5 to 106.7 S cm²/mol over that range. A weak electrolyte behaves very differently, even when dilute. At 20 °C, ten times the acetic acid, 0.5% to 5% by mass, gives only four times the reading, 0.3 to 1.2 mS/cm, while ten times the sodium chloride gives 8.5 times, 8.2 to 70.1 mS/cm (CRC). One reason is that the more concentrated a weak acid is, the smaller the fraction of its molecules that ionize. Acetic acid's reading then levels off at 1.7 mS/cm between 15% and 20% and falls. Very concentrated strong electrolytes pass a peak too, but far higher: calcium chloride's is 183 mS/cm, at 25% by mass.</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-c1", "s18-cv"],t:0.5,note:"Two separate ideas. Strong and weak: what fraction forms ions. Concentrated and dilute: how much is in each liter. A strong electrolyte can be dilute; a weak one can be concentrated."},
+    {show:["s18-p0", "s18-sim", "s18-row"],hide:"s18-cv",stage:"s18-sim:conc/still",focus:"s18-sim",t:0.25,note:"At 20 °C, by mass (CRC Handbook): 5% acetic acid, about 0.83 M, about as concentrated as vinegar; 0.5% salt water, about 0.086 M. The concentrations stand in their own color, as the subject of this slide."},
+    {show:"s18-p1",hide:["s18-p0"],t:0.5,note:"Prediction: the acid is nearly ten times as concentrated (0.83 ÷ 0.086 = 9.7). Which conducts better? Hands up for the acid, then the salt water. Listen for \"the concentrated one\" (misconception 4)."},
+    {show:"s18-p2",hide:["s18-p1"],stage:"s18-sim:conc",t:0.25,note:"The salt water reads 8.2 mS/cm, the acid only 1.2: the salt water conducts about seven times as well (8.2 ÷ 1.2 = 6.8)."},
+    {show:"s18-p3",hide:["s18-p2"],t:0.5,note:"Prediction: now dilute KCl, a strong electrolyte, against acetic acid about 170 times as concentrated. Which reads higher?"},
+    {show:"s18-p4",hide:["s18-p3"],stage:"s18-sim:trap",t:0.25,note:"At 20 °C, 0.010 M KCl reads 1.28 mS/cm; 10% acetic acid, about 1.7 M, reads 1.5. The concentrated weak one reads a little higher: a reading alone cannot tell them apart."},
+    {show:["s18-rule", "s18-cv2"],hide:["s18-sim", "s18-row"],t:1,note:"Students copy the rule card. Compare at the same concentration and temperature, or know the concentration and what is dissolved."},
+    {show:["s18-check", "s18-cq"],hide:"s18-cv2",t:1.5,note:"Hands up for A, B or C. The check stands alone. The CRC rows at 20 °C: 2% sodium chloride by mass, about 0.34 M, and 20% acetic acid by mass, about 3.3 M. 30.2 ÷ 1.7 = 18; 0.34 ÷ 3.3 is about a tenth."},
+    {show:"s18-ans",hide:"s18-q",cls:{"s18-c": "right", "s18-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: a dilute strong electrolyte can conduct better than a concentrated weak one. The salt water conducts about 18 times as well, with about a tenth of the solute per liter. A (a nonelectrolyte): it reads well above water, so it forms some ions: it is a weak electrolyte. B (always better): here the more concentrated solution conducts about 18 times less."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s19" data-period="2" data-title="Moles of ions: I do, we do, you do" data-sec="Practice" data-ref="Reading §8.2.3">
+  <h2>Moles of ions: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s19-sim" data-sim="dissoc" aria-label="A flat sketch: a calcium ion and two chloride ions with 0.500 moles of calcium chloride and a chip of unknown moles under each kind; then two sodium ions and a sulfate ion with 0.200 moles of sodium sulfate and unknown moles of sodium ions."></div>
+    </div><p class="simcap lbl" id="s19-cap-m0" data-cap="s19-sim" data-k="0" data-label="model caption" data-zoom="caption"></p><p class="simcap lbl" id="s19-cap-m1" data-cap="s19-sim" data-k="1" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="col acc" id="s19-col">
+      <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Write the ions from the formula. Keep polyatomic ions whole.</span></li>
+        <li><span class="k">2.</span><span>Multiply the moles of compound by each ion's number.</span></li>
+        <li><span class="k">3.</span><span>Check: the charges add to zero.</span></li></ol></div>
+      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I&nbsp;do</p><ol class="isteps">
+        <li id="s19-i1" data-label="I do: question">0.500&nbsp;mol of CaCl<sub>2</sub> dissolves. How many moles of ions does it give?</li>
+        <li id="s19-i2" data-label="I do: Ca²⁺">Ca<sup>2+</sup>: <span class="nw">0.500&nbsp;mol&nbsp;×&nbsp;1 =</span> <span class="nw">0.500&nbsp;mol</span></li>
+        <li id="s19-i3" data-label="I do: Cl⁻">Cl<sup>−</sup>: <span class="nw">0.500&nbsp;mol&nbsp;×&nbsp;2 =</span> <span class="nw">1.00&nbsp;mol</span></li>
+        <li id="s19-i4" data-label="I do: in all">In all: 1.50&nbsp;mol of ions</li></ol></div>
+      <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
+        <li id="s19-w1" data-label="we do: question">0.200&nbsp;mol of Na<sub>2</sub>SO<sub>4</sub> dissolves. How many moles of Na<sup>+</sup>&nbsp;ions?</li>
+        <li id="s19-w2" data-label="we do: answer"><span class="nw">0.200&nbsp;mol&nbsp;×&nbsp;2 =</span> <span class="nw">0.400&nbsp;mol Na<sup>+</sup></span></li></ol></div>
+      <div class="ydw" id="s19-yd" data-label="you do">
+        <div class="qrow" id="s19-yq"><div class="card" data-zoom="none"><p>Show each step with its units.</p></div><div class="timer"></div></div>
+        <table class="tbl compact yd ydstack" id="s19-ydt" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. How many ions does one K<sub>3</sub>PO<sub>4</sub> give? Write its equation.</span><span class="yfa"><span class="yf" id="s19-f1"><span class="nw">K<sub>3</sub>PO<sub>4</sub>(s) →</span> <span class="gap"></span>K<sup>+</sup>(aq) + <span class="gap"></span>(aq). <span class="gap"></span> ions.</span><span class="slot ya" data-b="s19-a1" data-label="answer 1"><span class="nw">K<sub>3</sub>PO<sub>4</sub>(s)&nbsp;→&nbsp;3K<sup>+</sup>(aq)&nbsp;+&nbsp;PO<sub>4</sub><sup>3−</sup>(aq)</span>: 4&nbsp;ions</span></span></td></tr>
+        <tr><td><span class="yq">2. 0.30&nbsp;mol of CaCl<sub>2</sub> dissolves. How many moles of Cl<sup>−</sup>&nbsp;ions?</span><span class="yfa"><span class="yf" id="s19-f2">0.30&nbsp;mol × <span class="gap"></span> = <span class="gap"></span> mol Cl<sup>−</sup></span><span class="slot ya" data-b="s19-a2" data-label="answer 2"><span class="nw">0.30&nbsp;mol&nbsp;×&nbsp;2 =</span> <span class="nw">0.60&nbsp;mol Cl<sup>−</sup></span></span></span></td></tr>
+        <tr><td><span class="yq">3. 0.150&nbsp;mol of Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> dissolves. How many moles of ions in all?</span><span class="yfa"><span class="yf" id="s19-f3">Al<sup>3+</sup>: 0.150&nbsp;mol × <span class="gap"></span> = <span class="gapk"><span class="gap"></span>.</span> SO<sub>4</sub><sup>2−</sup>: 0.150&nbsp;mol × <span class="gap"></span> = <span class="gapk"><span class="gap"></span>.</span> <span class="nw">In all <span class="gap"></span> mol</span></span><span class="slot ya" data-b="s19-a3" data-label="answer 3">Al<sup>3+</sup>: 0.300&nbsp;mol. SO<sub>4</sub><sup>2−</sup>: 0.450&nbsp;mol. In all 0.750&nbsp;mol</span></span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The steps card is the deck's own. The page's §8.2.3: "The coefficients are mole ratios, as in Units 6 and 7. One mole of CaCl₂ gives one mole of Ca²⁺ and two moles of Cl⁻. That is three moles of ions." I do: the page's Watch we7. Ca²⁺: 0.500 mol × 1 = 0.500 mol; Cl⁻: 0.500 mol × 2 = 1.00 mol; in all 1.50 mol. Check: three ions per formula unit, 3 × 0.500 mol = 1.50 mol. We do: the page's Finish it we8, 0.200 mol × 2 = 0.400 mol Na⁺; its other half, said: with the 0.200 mol of SO₄²⁻, that is 0.600 mol of ions in all. You do: row 1 is the page's we5, K₃PO₄(s) → 3K⁺(aq) + PO₄³⁻(aq), 4 ions; phosphate stays whole; charges 3(+1) + (−3) = 0. Row 2 is the bank's u82-r7, 0.30 mol × 2 = 0.60 mol Cl⁻. Row 3 is the page's we9: Al³⁺ 0.150 × 2 = 0.300 mol; SO₄²⁻ 0.150 × 3 = 0.450 mol; in all 0.750 mol (slide 12's aluminum sulfate). The working breaks only after "=". While circulating, read the units, not only the numbers.</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-steps",stage:"s19-sim:ex/ido",focus:"s19-steps",t:0.25,note:"The three steps: write the ions from the formula, keeping polyatomic ions whole; multiply the moles of compound by each ion's number; check that the charges add to zero."},
+    {show:["s19-i", "s19-i1"],stage:"s19-sim:ex/ido",focus:"s19-sim",t:0.25,note:"I do. Think aloud: CaCl₂(s) → Ca²⁺(aq) + 2Cl⁻(aq). One Ca²⁺ and two Cl⁻ for each formula unit."},
+    {show:["s19-i2", "s19-i3", "s19-i4"],stage:"s19-sim:ex/ido",t:0.25,note:"Ca²⁺: 0.500 mol × 1 = 0.500 mol. Cl⁻: 0.500 mol × 2 = 1.00 mol. In all 1.50 mol of ions. Check: 3 × 0.500 mol = 1.50 mol; charges (+2) + 2(−1) = 0."},
+    {show:["s19-w", "s19-w1"],hide:"s19-i1",stage:"s19-sim:ex/wedo",t:0.25,note:"We do: sodium sulfate. Students say each step before the press: Na₂SO₄(s) → 2Na⁺(aq) + SO₄²⁻(aq); two Na⁺ for each formula unit, so multiply by 2."},
+    {show:"s19-w2",t:0.25,note:"0.200 mol × 2 = 0.400 mol Na⁺. With the 0.200 mol of SO₄²⁻, that is 0.600 mol of ions in all."},
+    {show:["s19-yd", "s19-yq", "s19-ydt", "s19-f1", "s19-f2", "s19-f3"],hide:["s19-sim", "s19-steps", "s19-i", "s19-w"],cls:{"s19": "yd"},focus:"s19-ydt",t:0.25,note:"You do: three tasks in the notebook, one per row. Each row has a frame. Read the three rows aloud."},
+    {timer:240,label:"timer 4 min",t:4.0,note:"Four minutes of silent work. Circulate and read the units. Hints: row 1, phosphate stays whole; row 2, how many Cl⁻ in one CaCl₂? Row 3, find each ion, then add."},
+    {show:"s19-a1",hide:"s19-f1",t:0.25,note:"K₃PO₄(s) → 3K⁺(aq) + PO₄³⁻(aq): 4 ions. Charges: 3(+1) + (−3) = 0."},
+    {show:"s19-a2",hide:"s19-f2",t:0.25,note:"0.30 mol × 2 = 0.60 mol Cl⁻: each CaCl₂ gives two chloride ions."},
+    {show:"s19-a3",hide:"s19-f3",t:0.25,note:"Al³⁺: 0.150 mol × 2 = 0.300 mol. SO₄²⁻: 0.150 mol × 3 = 0.450 mol. In all 0.750 mol: five ions per formula unit, 5 × 0.150 mol."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 8.2.2 to 8.2.4">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s20-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s20-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s20-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>did you name the ions, and say whether they can move?</span></li>
+        <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as Units 6 and 7 and Lesson 8.1. The self-check adds the thread: "Did you name the ions, and say whether they can move?"</aside>
+  <script>Deck.frames('s20',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you name the ions, and say whether they can move?"},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 8.2.2">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s21-pr"><p>Solid salt does not conduct. Salt water does. Explain with particles.</p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. What is solid salt made of?</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Both are made of <span class="gapk"><span class="gap"></span>.</span></li><li>In the solid, the ions <span class="gapk"><span class="gap"></span>.</span></li><li>In salt water, the ions <span class="gapk"><span class="gap"></span>,</span> so they carry the current.</li></ol><p class="bank"><b>Word bank:</b> <span>ions</span> <span>molecules</span> <span>are held in place</span> <span>can move</span> <span>electrons</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>ions in both?</li><li>ions held in place in the solid?</li><li>ions that can move in salt water?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Both are made of ions. In the solid, the ions are held in place. In salt water, the ions can move, so they carry the current.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.1,note:"Read the prompt aloud. Ask: what did the cell show on slide 10, switched on?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the solid has no ions\" (the bank's u82-r5 wrong answer) and electrons moving through the water (Misconception 2 (the blueprint): \"Electrons flow through the solution, as in a wire.\" Its correction: In a solution the charge is carried by ions: cations drift toward the negative electrode and anions toward the positive one.)"},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.075,note:"Students tick each criterion they met and fix one line. Did they name the ions, and say whether they can move?"},
+    {show:"s21-sample",hide:"s21-pr",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.075,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The bank's u82-r5: \"Both are made of Na⁺ and Cl⁻ ions. Only ions that can move carry a current.\" (slides 9 and 10)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 8.2.3">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s22-pr"><p>A&nbsp;student says CaCl<sub>2</sub> gives two particles in water, like NaCl. Use equations to explain the error.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. How many ions does one NaCl give?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li><span class="nw">NaCl(s)&nbsp;→&nbsp;Na<sup>+</sup>(aq) +</span> <span class="gapk"><span class="gap"></span>.</span></li><li><span class="nw">CaCl<sub>2</sub>(s) →</span> <span class="gap"></span> + <span class="gapk"><span class="gap"></span>.</span></li><li>So one CaCl<sub>2</sub> gives <span class="gap"></span> ions, and one NaCl gives <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>Cl<sup>−</sup>(aq)</span> <span>2Cl<sup>−</sup>(aq)</span> <span>Ca<sup>2+</sup>(aq)</span> <span>two</span> <span>three</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>both equations, with state symbols?</li><li>three ions for CaCl<sub>2</sub>?</li><li>two ions for NaCl?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p><span class="nw">NaCl(s)&nbsp;→&nbsp;Na<sup>+</sup>(aq)&nbsp;+&nbsp;Cl<sup>−</sup>(aq).</span> <span class="nw">CaCl<sub>2</sub>(s)&nbsp;→&nbsp;Ca<sup>2+</sup>(aq)&nbsp;+&nbsp;2Cl<sup>−</sup>(aq).</span> So one CaCl<sub>2</sub> gives three ions, and one NaCl gives two.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.1,note:"Read the prompt aloud. Ask: what does the 2 in CaCl₂ mean (slide 11)?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"two particles, like NaCl\" (Misconception 5 (the blueprint): \"CaCl₂ gives two particles in water, like NaCl.\" Its correction: CaCl₂ → Ca²⁺ + 2Cl⁻ gives three ions per formula unit, and its solutions conduct more than NaCl solutions of the same concentration.) and \"Cl₂⁻\", one ion of two atoms"},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.075,note:"Students tick each criterion they met and fix one line. Did they name the ions, and say whether they can move?"},
+    {show:"s22-sample",hide:"s22-pr",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.075,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The page's we4: \"3 ions: one Ca²⁺ and two Cl⁻\"; check the charges, (+2) + 2(−1) = 0 (slides 11 and 12)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 8.2.4">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s23-pr"><p>A&nbsp;student says a&nbsp;strong electrolyte is a&nbsp;concentrated solution. Use the data to explain the error.</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. What do "strong" and "concentrated" each tell?</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Strong means <span class="gap"></span> of the substance forms ions.</li><li>Concentrated means <span class="gap"></span> of it is in each liter.</li><li>At 20&nbsp;°C, 5% acetic acid reads <span class="gap"></span> mS/cm. More dilute salt water reads <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>all or almost all</span> <span>a&nbsp;small fraction</span> <span>much</span> <span>1.2</span> <span>8.2</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>what fraction forms ions?</li><li>how much is in each liter?</li><li>both readings, with the unit?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Strong means all or almost all of the substance forms ions. Concentrated means much of it is in each liter. At 20&nbsp;°C, 5% acetic acid reads 1.2&nbsp;mS/cm. More dilute salt water reads 8.2.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.1,note:"Read the prompt aloud. Ask: on slide 18, which solution was more concentrated, and which read higher?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"strong means a lot of it\" (Misconception 4 (the blueprint): \"A strong electrolyte is a concentrated solution.\" Its correction: \"Strong\" means completely, or almost completely, ions in water; \"concentrated\" means much of it per liter. 5% acetic acid (about 0.83 M) conducts 1.2 mS/cm, while salt water ten times as dilute (about 0.086 M) conducts 8.2 mS/cm (20 °C).)"},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.075,note:"Students tick each criterion they met and fix one line. Did they name the ions, and say whether they can move?"},
+    {show:"s23-sample",hide:"s23-pr",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.075,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The anticipation guide's ag5: \"Concentration matters too.\" At 20 °C, 0.010 M potassium chloride reads 1.28 mS/cm, while 10% acetic acid, about 170 times as concentrated, reads 1.5 (slide 18)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s24" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 8.2.1 to 8.2.4">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Pure water is a&nbsp;good conductor of electricity.</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>Disagree</span></li></ol><p class="reason">Pure water reads about&nbsp;0.055&nbsp;µS/cm. Its few ions barely conduct.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">One formula unit of CaCl<sub>2</sub> gives three ions in water.</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>Agree</span></li></ol><p class="reason"><span class="nw">CaCl<sub>2</sub>(s)&nbsp;→&nbsp;Ca<sup>2+</sup>(aq)&nbsp;+&nbsp;2Cl<sup>−</sup>(aq)</span>: three ions.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">A&nbsp;strong electrolyte's solution always conducts better than a&nbsp;weak one's.</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>Disagree</span></li></ol><p class="reason">At 20&nbsp;°C, dilute KCl read 1.28&nbsp;mS/cm. Concentrated acetic acid read 1.5.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>Three clear waters give readings that differ by more than 10,000&nbsp;times. What in the water carries the current? Why do the readings differ so much?</p></div>
+        <ol class="rail"><li id="s24-r1">Claim</li><li id="s24-r2">Evidence</li><li id="s24-r3">Reasoning</li><li id="s24-r4">Self-check</li><li id="s24-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s24-f1">In a&nbsp;solution, the current is carried by <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f2" data-label="evidence">Distilled water reads about&nbsp;1&nbsp;µS/cm, because it has <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f3">Seawater reads about&nbsp;53,100&nbsp;µS/cm, because <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f4" data-label="reasoning">A&nbsp;reading depends on how many ions there are, their <span class="gap"></span> and <span class="nw">their <span class="gapk"><span class="gap"></span>.</span></span></li>
+            </ol>
+            <p class="bank" id="s24-bank"><b>Word bank:</b> <span>moving ions</span> <span>electrons</span> <span>few ions</span> <span>many dissolved ions</span> <span>charges</span> <span>speeds</span> <span>water molecules</span></p></div>
+            <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">moving ions</span></span><span class="chip"><span class="line">few ions in distilled water</span></span><span class="chip"><span class="line">many ions in seawater</span></span><span class="chip"><span class="line">number, charge, speed</span></span></p></div>
+            <div class="card reg" id="s24-sample" data-label="sample, first part"><p class="tag">Sample, first part</p><p>In a&nbsp;solution, the current is carried by moving ions. Distilled water reads about&nbsp;1&nbsp;µS/cm, because it has very few ions.</p></div>
+            <div class="card reg" id="s24-sample2" data-label="sample, second part"><p class="tag">Sample, second part</p><p>Seawater reads about&nbsp;53,100&nbsp;µS/cm, because it holds many dissolved ions. A&nbsp;reading depends on how many ions there are, their charges and their speeds.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. The reasons are the anticipation guide's own feedback, cut: ag1 "Pure water barely conducts: about 0.055 µS/cm, calculated from its own few ions."; ag4 "CaCl₂(s) → Ca²⁺(aq) + 2Cl⁻(aq): one calcium ion and two chloride ions."; ag5 "At 20 °C, 0.010 M potassium chloride, a strong electrolyte, reads 1.28 mS/cm, while 10% acetic acid, a weak one about 170 times as concentrated in moles per liter, reads 1.5." Then the exit ticket on the driving question, which stays on screen throughout: claim, evidence, reasoning. The frames are built from the page's Summarize starters. Collect the exit tickets.</aside>
+  <script>Deck.frames('s24',[
+    {show:["s24-A", "s24-p1"],t:0.5,note:"Question 1 again: pure water is a good conductor of electricity. Answer 1: B, disagree: pure water reads about 0.055 µS/cm (slide 10). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Question 2 again: one formula unit of CaCl₂ gives three ions. Answer 2: A, agree (slide 11)."},
+    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Question 3 again: a strong electrolyte's solution always conducts better than a weak one's. Answer 3: B, disagree: dilute KCl read 1.28 mS/cm, concentrated acetic acid 1.5 (slide 18)."},
+    {show:["s24-B", "s24-fr", "s24-f1"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.5,note:"Exit ticket on the driving question. Claim first: what carries the current in a solution?"},
+    {show:["s24-f2", "s24-f3"],cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: distilled water and seawater, the launch's readings (slides 3 and 8)."},
+    {show:"s24-f4",cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: number, charge and speed (slide 17). Three minutes of writing."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.25,note:"Self-check with the four chips: moving ions; few ions in distilled water; many ions in seawater; number, charge, speed."},
+    {show:"s24-sample",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.25,note:"Compare the claim and the first evidence with the sample."},
+    {show:"s24-sample2",hide:["s24-fr", "s24-check", "s24-sample"],t:0.25,note:"Compare the rest with the sample; the second card replaces the first. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s25" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I&nbsp;can teach it</span></div>
+    <p class="tag">I&nbsp;can</p>
+    <ol class="rate">
+        <li id="s25-t1"><span><b class="mono lbl">8.2.1</b> classify a&nbsp;substance as an electrolyte or a&nbsp;nonelectrolyte.</span><span class="rev small">Review: slides 6 to 8</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">8.2.2</b> explain why moving ions carry a&nbsp;current.</span><span class="rev small">Review: slides 9 and 10</span></li>
+        <li id="s25-t3"><span><b class="mono lbl">8.2.3</b> write a&nbsp;dissociation equation, and count the ions and their moles.</span><span class="rev small">Review: slides 11, 12, 15</span></li>
+        <li id="s25-t4"><span><b class="mono lbl">8.2.4</b> tell strong from weak, and strong from concentrated.</span><span class="rev small">Review: slides 16 to 18</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.3,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s25-t1": "now"},label:"target 1",t:0.3,note:"Fingers for target 8.2.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "now"},label:"target 2",t:0.3,note:"Fingers for target 8.2.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "now"},label:"target 3",t:0.3,note:"Fingers for target 8.2.3. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "", "s25-t4": "now"},label:"target 4",t:0.3,note:"Fingers for target 8.2.4. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s26" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 8.2">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a meter with its probe"><use href="#ic-m1"/></svg><b>Read the meter</b><span>6 samples</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a formula unit and its ions"><use href="#ic-m2"/></svg><b>Count the ions</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: three beakers: ions, a few ions, whole molecules"><use href="#ic-m3"/></svg><b>Strong, weak or none</b><span>4 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 8.3 asks how much of a&nbsp;solute water can hold.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 8.2: Read the meter (6 samples: distilled water, sugar water, 0.0500 M sodium chloride, the river at Goliad, 0.010 M hydrochloric acid in a teacher demonstration, seawater), Count the ions (4 cases: NaCl, CaCl₂, Na₂SO₄, Al₂(SO₄)₃), Strong, weak or none (4 cases). The page's Next: "Missions for Lesson 8.2: Read the meter, Count the ions, and Strong, weak or none. Lesson 8.3 then asks how much of a solute water can hold."</aside>
+  <script>Deck.frames('s26',[
+    {t:0.5,note:"Point to the three missions. Next: Lesson 8.3 asks how much of a solute water can hold."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>

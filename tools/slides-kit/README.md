@@ -82,6 +82,7 @@ python3 build.py 2 1                                   # 2.1 -> unit2/slides-2-1
 python3 build.py 2 2                                   # 2.2 -> unit2/slides-2-2.html
 python3 build.py 3 1                                   # 3.1 -> unit3/slides-3-1.html
 python3 build.py 8 1                                   # 8.1 -> unit8/slides-8-1.html
+python3 build.py 8 2                                   # 8.2 -> unit8/slides-8-2.html
 python3 build.py --all                                 # every registered deck
 python3 build.py 4 2 --out /path/outside/deck42.html   # the same deck, written elsewhere
 python3 build.py 4 2 --scratch --out /path/outside/scratch42.html   # the 4.2 animation bench (runs gen_scratch.py first)
@@ -326,6 +327,9 @@ XCHECK='[{"lesson": "3.1", "blueprint": "../../unit3/blueprint.html", "section":
 XCHECK='[{"lesson": "8.1", "blueprint": "../../unit8/blueprint.html", "section": "l81", "next": "l82", "form": "unit6",
   "teks_rows": {"C.11(A)": ["8.1.1", "8.1.2", "8.1.3", "8.1.4"]}, "objectives": ["8.1.1", "8.1.2", "8.1.3", "8.1.4"]}]' \
   node audits/xcheck.js --dry          # the same for 8.1 (Unit 8 decks use the Unit 6 form; each lesson adds its deck line, Slides cells and matrix cells after its gate)
+XCHECK='[{"lesson": "8.2", "blueprint": "../../unit8/blueprint.html", "section": "l82", "next": "l83", "form": "unit6",
+  "teks_rows": {"C.11(B)": ["8.2.1", "8.2.2", "8.2.3", "8.2.4"]}, "objectives": ["8.2.1", "8.2.2", "8.2.3", "8.2.4"]}]' \
+  node audits/xcheck.js --dry          # the same for 8.2 (its C.11(B) electrolytes row; the blueprint lines come after its gate)
 ```
 
 ## registry.json
