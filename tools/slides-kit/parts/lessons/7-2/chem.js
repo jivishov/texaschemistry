@@ -43,7 +43,11 @@ const AG=[...READ.matchAll(/\["([^"]+)",([01]),"((?:Agree|Disagree)[^"]+)"\]/g)]
         const H=hosts.map(h=>{const m=Deck.sims[h.id],shown=vis(h),st=m.get();if(!shown)return {id:h.id,sim:h.dataset.sim,shown,stage:st};
           const B=h.__boxes||{labels:[],shapes:[]},me=m.meta(),cur=me.cur||{};const meta=Object.assign({},me,{cur:Object.assign({},cur,{P:undefined,B:undefined})});
           return {id:h.id,sim:h.dataset.sim,shown,stage:st,meta,minFont:m.minFont,out:m.outText,units:(m.units&&m.units()||[]).map(u=>u.label||''),labels:B.labels.map(l=>l.text),
-            texts:(cur.texts||[]).slice(),panel:window.__panel72(h.id)}});
+            texts:(cur.texts||[]).slice(),panel:window.__panel72(h.id),
+            /* the zoom crops as the runtime gets them (rect and pad, host px) and every label drawn, for 7.1's crop rule */
+            crop:{U:(m.units&&m.units()||[]).filter(u=>!u.el).map(u=>({l:u.label||'',x:u.x,y:u.y,w:u.w,h:u.h,pad:u.pad||0,cut:u.cut||[]})),
+              L:B.labels.map(l=>({t:l.text,x0:l.x0,y0:l.y0,x1:l.x1,y1:l.y1})),SW:(h.closest('.slide')||{}).offsetWidth||1600,SH:(h.closest('.slide')||{}).offsetHeight||828,
+              cpx:(()=>{const cv=h.querySelector('canvas');return cv&&cv.clientWidth?cv.width/cv.clientWidth:1})()}}});
         const caps=[...S.el.querySelectorAll('.simcap')].filter(vis).map(e=>({id:e.id,t:e.textContent.replace(/[\s\u00a0]+/g,' ').trim(),px:parseFloat(getComputedStyle(e).fontSize)}));
         const ans=document.getElementById(S.id+'-ans'),on=[...S.el.querySelectorAll('.blk')].filter(e=>e.classList.contains('on')&&vis(e)).map(e=>e.id||e.dataset.b||'');
         out.push({sid:S.id,s,f,on,timer:fr.timer||0,t:fr.t,note:fr.note||'',hosts:H,text:vtext(body),outside:ck?vtext(body,ck):vtext(body),caps,cue:document.getElementById('cue').textContent,
@@ -71,6 +75,23 @@ const AG=[...READ.matchAll(/\["([^"]+)",([01]),"((?:Agree|Disagree)[^"]+)"\]/g)]
       if(c.fits!==true)bad.push('outside its room '+JSON.stringify(c.room));
       const ak=x.sid+':'+v.id+':'+v.stage+':'+(c.room||'');if(!AT[ak])AT[ak]={x,v};
       ok(`${key}: labels 36 px or more (${v.minFont}), shapes 60 px or more (${c.minShape}), nothing cut, 12 px inside the panel (${v.panel.min}), ${v.units.length} zoom sub-unit(s), inside its room (${c.room||'-'})`,!bad.length,bad)}}
+  /* 7.1's crop rule (6.6 brief 03) on every zoom sub-unit of every host on every frame that shows it, on the crop the zoom shows: the
+     unit's rect with the runtime's pad (in host px at the zoom the runtime uses: z = min(4, (SW - 48 - 2 pad) / w, (SH - 48 - 2 pad) / h)).
+     Each label drawn, as its em box (the layout instrument's box, taller than the glyphs the sims crop by), is wholly inside that crop or
+     wholly outside it (no label sliced); a label inside is the unit's own (its centre in the unit's rect) or one it names in u.cut (a
+     sign two parts share): no neighbour's text. An em box the bare rect cuts while the padded crop holds it is listed, not failed (only
+     the space under a glyph is cut) */
+  {const bad=[],emOnly=[];let n=0,nl=0;
+    for(const x of FR)for(const v of x.hosts.filter(h=>h.shown)){const C=v.crop;
+      for(const u of C.U){n++;const z=Math.max(1,Math.min(4,(C.SW-48-2*u.pad)/u.w,(C.SH-48-2*u.pad)/u.h)),P=u.pad/z,CL=.5;
+        const R=[{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h},{x0:u.x-P,y0:u.y-P,x1:u.x+u.w+P,y1:u.y+u.h+P}];
+        const inR=(b,r)=>b.x0>=r.x0+CL&&b.x1<=r.x1-CL&&b.y0>=r.y0+CL&&b.y1<=r.y1-CL,outR=(b,r)=>b.x1<=r.x0-CL||b.x0>=r.x1+CL||b.y1<=r.y0-CL||b.y0>=r.y1+CL;
+        for(const b of C.L){nl++;if(!inR(b,R[1])&&!outR(b,R[1]))bad.push(`${x.sid} f${x.f} ${v.id} "${u.l}": "${b.t}" sliced by the crop`);
+          else if(!inR(b,R[0])&&!outR(b,R[0]))emOnly.push(`${x.sid} f${x.f} ${v.id} "${u.l}": "${b.t}"`);
+          const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,own=cx>R[0].x0&&cx<R[0].x1&&cy>R[0].y0&&cy<R[0].y1;
+          if(inR(b,R[1])&&!own&&!u.cut.includes(b.t))bad.push(`${x.sid} f${x.f} ${v.id} "${u.l}": a neighbour's "${b.t}" inside`)}}}
+    ok(`7.1's crop rule on every zoom sub-unit of every animation host on every frame that shows it (${n} unit-frames, ${nl} label tests): no label's em box sliced by the crop the zoom shows (its rect with its pad), and no neighbour's text inside (u.cut: ${[...new Set([].concat(...FR.map(x=>[].concat(...x.hosts.filter(h=>h.shown).map(h=>[].concat(...h.crop.U.map(u=>u.cut)))))))].join(', ')||'none'})`,
+      !bad.length&&n>0,{bad:bad.slice(0,20),emOnlyUnderRect:emOnly})}
   /* the frames of animation slides with every host hidden: the rule cards, the Watch, the cards, the checks and answers that stand
      alone, the driving question and its write step, slide 13's prediction and slide 16's you do (the gauge steps back) */
   const COVERS=['s03 f5','s03 f6','s06 f2','s06 f4','s06 f6','s06 f7','s06 f8','s07 f2','s07 f5','s07 f6','s07 f9','s07 f11','s08 f2','s08 f3','s08 f5','s08 f7',
