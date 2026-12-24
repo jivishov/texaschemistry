@@ -1,6 +1,6 @@
 turn: implementer (in-session agent, extra-high)
-step: 01 (form extension, bench, deck), phase P1 (kit check, form, bench)
-waiting_for: the agent's P1 status; then checkpoint commit and P2 (deck), P3 (verify, report 01)
+step: 01 (form extension, bench, deck), phase P2 (deck to first full suite run)
+waiting_for: the agent's P2 status; then checkpoint commit and P3 (verify, report 01)
 resume: read this file, ASSIGNMENT.md, log.md, lessons/2-2.md, plan/2-2.md, the newest brief, report and review; continue at the step named above
 
 ## Handoff to a new orchestrator session
