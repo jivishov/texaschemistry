@@ -1,7 +1,7 @@
-turn: teacher
-step: 01 written, not rendered (the teacher's choice of 24 December: write here, test in a cloud session)
-waiting_for: the teacher, to start the cloud session that tests deck 8.1
-resume: read GATE MESSAGE below, then tools/slides-kit/docs/handoff-8-1.md; run "The cloud tester's first steps"
+turn: orchestrator (cloud session, step 01 test and fix rounds)
+step: 01 rendered for the first time in this cloud session; fix round 1 committed (50f7d31), round 2 under test
+waiting_for: nothing; the orchestrator is running the light suite, then writes the teacher gate message here
+resume: read workshop/log.md's last lines, then the commits after 50f7d31; the hand-over below is the writer's, kept until the gate message replaces it
 
 ## GATE MESSAGE
 
