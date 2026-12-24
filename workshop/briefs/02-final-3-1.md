@@ -4,9 +4,9 @@ Step: 02 (last) · Kind: final · Lesson: 3.1 · Effort: extra-high · Time box:
 
 ## Goal
 
-Finish deck 3.1 as accepted at the teacher's gate and fixed in round 01a. The deck is `unit3/slides-3-1.html`, md5 **<01a md5>**, 26 slides, 181 frames, 39 stages. The teacher released this step with the gate decision of 2026-12-24 ("Run fix round 01a now, then step 02 without a further gate").
+Finish deck 3.1 as accepted at the teacher's gate and fixed in round 01a. The deck is `unit3/slides-3-1.html`, md5 **b0e5f756a7ecc69b239ca9ea96d8fc48**, 26 slides, 181 frames, 39 stages. The teacher released this step with the gate decision of 2026-12-24 ("Run fix round 01a now, then step 02 without a further gate").
 
-Before this step, the orchestrator merged `main` into the branch (**<merge commit>**). The kit now also holds 7.1 and 2.1: their registry entries, README lines, handoffs, `audits/xcheck-unit2.js`, and a short insert in `xcheck.js`. No shared part changed, and every deck rebuilt byte-identical on the merged tree.
+Before this step, the orchestrator merged `main` into the branch (**6c78f36, main at 4063183**). The kit now also holds 7.1 and 2.1: their registry entries, README lines, handoffs, `audits/xcheck-unit2.js`, and a short insert in `xcheck.js`. No shared part changed, and every deck rebuilt byte-identical on the merged tree.
 
 This step delivers:
 - the blueprint carries the 3.1 numbers, and corrects two sentences on the teacher's word;
@@ -18,7 +18,7 @@ This step delivers:
 The deck changes only if a dark-theme or matrix audit fails, and then only in lesson parts. Say which audit failed and why.
 
 Done means:
-- every audit passes in both themes, with xcheck 130 of 130 on 3.1 (the orchestrator's reference count; report the real one and explain any difference);
+- every audit passes in both themes, with xcheck 131 of 131 on 3.1 (the orchestrator's reference count was 130 of 130 before 01a's added mention `s22:16`; report the real one and explain any difference);
 - the dry runs of the other blueprint decks are unchanged;
 - the zoom matrix has 0 fails in both themes;
 - the other registered decks rebuild byte-identical;
@@ -47,8 +47,8 @@ Done means:
 ## Build
 
 1. **Rebuild check first.**
-   - `python3 build.py --all`. Every registered deck must equal its committed file: 3.1 **<01a md5>**, and the others as in `workshop/status.md` and the merged FINAL or handoffs for 7.1 and 2.1. Record the table.
-   - The 3.1 dry run on today's blueprint must equal `xcheck-ref/dry-before-current-blueprint.txt` (blueprint path aside).
+   - `python3 build.py --all`. Every registered deck (sixteen) must equal its committed file, with the md5s of the table in `workshop/status.md` (3.1 b0e5f756…, 7.1 5cce4e8e…, 2.1 3e47e582…). Record the table.
+   - The 3.1 dry run on today's blueprint, with the merged `xcheck.js`, must equal `xcheck-ref/dry-before-current-blueprint.txt` (blueprint path aside).
 2. **Blueprint** (`unit3/blueprint.html`). Make exactly these nine edits on nine lines and nothing else. Keep the line endings (LF, no CR). The objective wording stays.
    - a. Section `l31`, objectives table, the Slides cell (last cell) of each row:
      - 3.1.1: "5, 6" → "6, 7";
@@ -78,7 +78,7 @@ Done means:
 3. **xcheck, unchanged.**
    - The 3.1 dry run after item 2 equals `xcheck-ref/dry-after-scratch-blueprint.txt` (blueprint path aside).
    - The README's other dry runs (5.1, 5.4, 5.5, 6.1 to 6.6, 7.1, 2.1) give the same output as before item 2. Save both runs under `artifacts/02/`.
-   - `suite.py 3 1 --only walk,xcheck --theme light`: expect 130 of 130, the reference run's count.
+   - `suite.py 3 1 --only walk,xcheck --theme light`: expect 131 of 131: the reference run's 130 plus 01a's mention.
 4. **Dark theme.**
    - Run `suite.py 3 1 --theme dark` first. Its xcheck may stop, because a dark-only run has no light walk; item 5's run has one.
    - Fix only what fails, and only in lesson parts.
@@ -125,7 +125,7 @@ Done means:
      - shapes, strokes and edges: 3 : 1 against the panel.
    - Edges against their own fill in the dark theme stay "reported, not gated" (review 01, open question 3).
 5. **Final suite:** `suite.py 3 1 --theme both --matrix --out <scratch>/final`.
-   - Every audit passes in both themes, with xcheck 130 of 130 or the count item 3 explained.
+   - Every audit passes in both themes, with xcheck 131 of 131 or the count item 3 explained.
    - The zoom matrix passes every viewport and scale combination per theme with 0 fails. Give the count per theme.
    - Layout overlap is 0 in both themes, with no baseline.
    - `chem.js` passes in the suite (light), and again run alone in the dark theme. Give both counts.
