@@ -1,6 +1,6 @@
 turn: implementer (in-session agent)
-step: 01 (brief written; the implementer builds the bench, then the deck)
-waiting_for: workshop/reports/01-deck-7-4.md (scratch progress note: /tmp/claude-0/s/273071789379/scratchpad/impl01/progress.md; if the session restarted, the scratch may be gone: resume from the files under tools/slides-kit/parts/lessons/7-4/ and the last checkpoint commit)
+step: 01a (deck built and reviewed: workshop/reviews/01-deck-7-4.md; six fixes in brief 01a-fix-7-4.md, in progress)
+waiting_for: workshop/reports/01a-fix-7-4.md, then the gate message to the managing session
 
 ## Handoff to a new orchestrator session
 
