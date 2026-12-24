@@ -266,7 +266,7 @@ W = [('ic-soln','solution','solución','a mixture that is the same all the way t
      ('ic-aq','aqueous solution','solución acuosa','a solution with water as the solvent'),
      ('ic-part','partial charge','carga parcial','a charge smaller than an ion\'s, written δ+ or δ−'),
      ('ic-polar','polar molecule','molécula polar','a molecule with a partly negative end and a partly positive end'),
-     ('ic-hb','hydrogen bonding','enlace de hidrógeno','a strong attraction between molecules; in water, from an H to an O'),
+     ('ic-hb','hydrogen bonding','enlace de hidrógeno','a strong attraction between molecules; in water, from an H to an&nbsp;O'),
      ('ic-hyd','hydration','hidratación','water molecules surrounding a dissolved particle')]
 WIC = {'ic-soln':'a beaker with solute spread through it','ic-solvent':'a beaker of water','ic-solute':'a spoonful of grains','ic-aq':'a beaker marked aq','ic-part':'two badges, delta plus and delta minus',
        'ic-polar':'a bent water molecule','ic-hb':'two water molecules joined by a dashed line','ic-hyd':'an ion with water molecules around it'}
@@ -425,8 +425,7 @@ S.append(slide('s12','t-concept wide','Water around a chloride ion','Hydration',
   ('Each molecule points one H atom at it.','the water turns'),('The chloride ion leaves too.','the ion leaves')]),'s12-sim')}
 {cover('s12-cv',rulecard('s12-rule',['Water surrounds each ion that leaves.','This is hydration.']),'rule')}
     {sim('s12-sim2','shell','In three dimensions: a sodium ion with six water molecules around it, their oxygen atoms inward, 243 picometers from the ion; then a chloride ion with six water molecules, one hydrogen atom of each pointing at the ion, 220 to 230 picometers away.',' over')}
-{band('s12-row2','b10',caps('s12',[('Six water molecules around Na⁺.','around the sodium ion'),('About six around Cl⁻.','around the chloride ion')],start=4))}
-{cover('s12-cv2',bigcard('s12-pr','Every model leaves something out. What does this one leave out?','prompt'),'prompt')}
+{band('s12-row2','b10',caps('s12',[('Six water molecules around Na⁺.','around the sodium ion'),('About six around Cl⁻.','around the chloride ion'),('Every model leaves something out. What does this one leave out?','the limits prompt','c40')],start=4))}
 {cover('s12-cv3',card('s12-c1','The model\'s limits','It leaves out the outer layers of water. It also leaves out the motion.','the limits'),'card')}
 {cover('s12-cq',check('s12','Which part of each nearby water molecule points at a chloride ion, Cl⁻?',['Its O atom','Both H atoms equally','One of its H atoms'],True,'C. The partly positive H faces the negative ion.','C',
   ['The O end is partly negative. It faces positive ions, such as Na⁺.','Measurements show one H pointing at the ion, not both.','Right. The partly positive H faces the negative ion.']),'check','pcover pchk')}''',
@@ -441,8 +440,8 @@ S.append(slide('s12','t-concept wide','Water around a chloride ion','Hydration',
   dict(hide=['s12-sim','s12-row'],show=['s12-cv','s12-rule'],note='Students copy the rule card. Hydration: water molecules surrounding a dissolved particle.'),
   dict(hide='s12-cv',show=['s12-sim2','s12-row2','s12-p4'],stage='s12-sim2:na',focus='s12-sim2',note='The first layer of water in three dimensions: six molecules around Na⁺, their O atoms inward, each 243 pm from the ion.'),
   dict(show='s12-p5',stage='s12-sim2:cl',note='About six molecules around Cl⁻, one H of each pointing in, 220 to 230 pm away. Chloride, 181 pm, is the larger ion; sodium is 102 pm.'),
-  dict(hide=['s12-sim2','s12-row2'],show=['s12-cv2','s12-pr'],note='Every model leaves something out. Ask: what does this one leave out? Think, then tell a partner. Collect two answers.'),
-  dict(hide='s12-cv2',show=['s12-cv3','s12-c1'],note='It leaves out the outer layers of water, and the motion: a real solution has many more molecules, all moving.'),
+  dict(show='s12-p6',note='Every model leaves something out. Ask: what does this one leave out? Students look at the picture, think, then tell a partner. Collect two answers.'),
+  dict(hide=['s12-sim2','s12-row2'],show=['s12-cv3','s12-c1'],note='It leaves out the outer layers of water, and the motion: a real solution has many more molecules, all moving.'),
   dict(hide='s12-cv3',show=['s12-cq','s12-check'],note='Hands up for A, B or C. The check stands alone.'),
   dict(show='s12-ans',hide='s12-q',cls={'s12-c':'right','s12-check':'done'},note='The question steps back for the answer line. ' + ans_note('C','one of its H atoms. The partly positive H faces the negative ion, about 220 to 230 pm from it.',[('A','its O atom','the O end is partly negative and would be repelled; it faces positive ions such as Na⁺.'),('B','both H atoms equally','measurements show one H atom pointing at the ion, with the O about 320 pm away.')]))]))
 # ---------- 13 one picture: how water takes salt apart (t-summary tfill: the two ions left, the chain of five rows right, then the write card)

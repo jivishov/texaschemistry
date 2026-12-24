@@ -1456,13 +1456,13 @@ sim81('mol',['shape','en','pull','delta','pair','pair/net'],{shape:{en:0,pu:0,de
   function(g,p,I,R,st){const ink=g.c('ink'),c=g.ctx,cx=R.x0+R.W/2,s=I.stage;
     /* an arrow beside the bond from (x0,y0) to (x1,y1), o px to its side, from 20% to 80% of the bond */
     const pull=(x0,y0,x1,y1,o,a)=>{const d=Math.hypot(x1-x0,y1-y0),nx=-(y1-y0)/d*o,ny=(x1-x0)/d*o,q=(t)=>[x0+(x1-x0)*t+nx,y0+(y1-y0)*t+ny],A=q(.14),B=q(a);arrow(g,A[0],A[1],B[0],B[1],ink,8,28)};
-    if(!s.startsWith('pair')){const rO=104,rH=72,L=Math.min(390,(R.H-10-rO-rH)/Math.cos(HOH2)),x=R.x0+R.W*.35,y=R.y0+4+rO,w=wpos(x,y,Math.PI/2,L),[ax,ay]=w.H2,[bx,by]=w.H1,U=[];   // H2 left, H1 right
+    if(!s.startsWith('pair')){const rO=104,rH=72,L=Math.min(390,(R.H-10-rO-rH)/Math.cos(HOH2)),x=R.x0+24+L*Math.sin(HOH2)+rH,y=R.y0+4+rO,w=wpos(x,y,Math.PI/2,L),[ax,ay]=w.H2,[bx,by]=w.H1,U=[];   // H2 left, H1 right
       stick(g,x,y,ax,ay,26);stick(g,x,y,bx,by,26);
       c.beginPath();c.arc(x,y,158,Math.PI/2-HOH2+.1,Math.PI/2+HOH2-.1);c.lineWidth=4;c.strokeStyle=g.c('muted');c.stroke();
       atom(g,ax,ay,rH,'H',st);atom(g,bx,by,rH,'H',st);atom(g,x,y,rO,'O',st);
       const ang=lab(g,fix(WATER.angle,1)+'°',x,y+192,{color:ink,px:48});let box=uni(wbox(w,rO,rH),ang);
       /* the facts at the right: the bond, then the electronegativities, which stay */
-      const X=R.x0+R.W*.68,o={align:'left',bg:g.c('card2'),edge:g.c('line'),ink,px:44},f1=lab(g,'one O–H bond',X,R.y0+36,{align:'left'}),f2=chip(g,WATER.oh+NB+'pm long',X,R.y0+96,ink,o),fs=[f1,f2];
+      const X=R.x1-310,o={align:'left',bg:g.c('card2'),edge:g.c('line'),ink,px:44},f1=lab(g,'one O–H bond',X,R.y0+36,{align:'left'}),f2=chip(g,WATER.oh+NB+'pm long',X,R.y0+96,ink,o),fs=[f1,f2];
       if(p.en>.01)fade(g,p.en,()=>{const Y=R.y0+R.H*.5;fs.push(lab(g,'electronegativity',X,Y,{align:'left'}),chip(g,'O '+fix(EN.O,2),X,Y+60,ink,o),chip(g,'H '+fix(EN.H,2),X,Y+140,ink,o))});
       if(p.pu>.01)fade(g,p.pu,()=>{pull(ax,ay,x,y,-50,.6);pull(bx,by,x,y,50,.6)});
       if(p.de>.01)fade(g,p.de,()=>{g.badge(x-rO-56,y-46,'δ−',g.c('dminus'),44);g.badge(ax-20,ay-rH-54,'δ+',g.c('dplus'),44);g.badge(bx+20,by-rH-54,'δ+',g.c('dplus'),44);st.add(88);said('δ−');said('δ+');said('δ+');
@@ -1478,13 +1478,14 @@ sim81('mol',['shape','en','pull','delta','pair','pair/net'],{shape:{en:0,pu:0,de
     g.badge(xw,y0-rO-44,'δ−',g.c('dminus'),36);g.badge(ax-rH-42,ay+22,'δ+',g.c('dplus'),36);g.badge(bx+rH+42,by+22,'δ+',g.c('dplus'),36);
     g.badge(xc-Lc-rO-42,yc,'δ−',g.c('dminus'),36);g.badge(xc+Lc+rO+42,yc,'δ−',g.c('dminus'),36);g.badge(xc,yc+rC+42,'δ+',g.c('dplus'),36);st.add(72);['δ−','δ+','δ+','δ−','δ−','δ+'].forEach(said);
     const yT=y0+Lw*Math.cos(HOH2)+rH+64,tw1=lab(g,'water',xw,yT,{color:ink,px:40}),tc=lab(g,'carbon dioxide',xc,yT,{color:ink,px:40});let A=uni(wbox(w,rO,rH),tw1,rb(xw-36,y0-rO-80,72,72),rb(ax-rH-78,ay-14,72,72),rb(bx+rH+6,by-14,72,72)),B=uni(rb(xc-Lc-rO-78,yc-118,2*(Lc+rO+78),118+rC+78),tc);
-    if(p.net>.01)fade(g,p.net,()=>{const xn=xw+Lw*Math.sin(HOH2)+rH+130;arrow(g,xn,y0+100,xn,y0-100,g.c('accent'),16,44);const a=lab(g,'pulls add: polar',xw,yT+52,{color:g.c('accent'),px:40}),b=lab(g,'pulls cancel: nonpolar',xc,yT+52,{color:ink,px:40});A=uni(A,a,rb(xn-24,y0-104,48,212));B=uni(B,b)});
+    if(p.net>.01)fade(g,p.net,()=>{const xn=xw+Lw*Math.sin(HOH2)+rH+112;arrow(g,xn,y0+100,xn,y0-84,g.c('accent'),16,44);const nl=lab(g,'net pull',xn,y0-124,{color:g.c('accent'),px:36});A=uni(A,nl);const a=lab(g,'pulls add: polar',xw,yT+52,{color:g.c('accent'),px:40}),b=lab(g,'pulls cancel: nonpolar',xc,yT+52,{color:ink,px:40});A=uni(A,a,rb(xn-24,y0-88,48,196));B=uni(B,b)});
     U.push([A,'water'],[B,'carbon dioxide']);return U},
   {dur:{shape:500,en:600,pull:800,delta:700,pair:500,'pair/net':800},cap:()=>['A ball-and-stick model. Colors are a code.'],
    facts:s=>({angle:WATER.angle,co2angle:CO2.angle,en:EN,toward:'O',sums:molSum,badges:s==='delta'?3:s.startsWith('pair')?6:0,net:s==='pair/net'})});
 /* ---------- the 3D scenes (hbond ice and liquid, shell): positions in pm, one fixed view each, no turn ----------
    A turning scene hides atoms behind atoms, so each scene keeps the one view where every disc is fully visible (searched and re-checked
-   in workshop/artifacts/00: geo.py, ice.py, liq.py, check-views.py). basis(f): right, up and toward-the-viewer for the direction f. */
+   in workshop/artifacts/00: geo.py, ice.py, liq.py, check-views.py; the shell views of step 01, seen from near a body diagonal so no
+   two waters stack, in workshop/artifacts/01/check-shell-views.py). basis(f): right, up and toward-the-viewer for the direction f. */
 const v3={add:(a,b)=>a.map((x,i)=>x+b[i]),sub:(a,b)=>a.map((x,i)=>x-b[i]),mul:(a,k)=>a.map(x=>x*k),dot:(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),
   cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm:a=>{const l=Math.hypot(...a);return a.map(x=>x/l)}};
 const AN=WATER.angle*RAD;
@@ -1507,7 +1508,7 @@ const ICE=(()=>{const C=waterO([0,0,0],[0,1,0],[1,0,0]),SP=[1.44,2.42,5.49,.67],
     bonds:[[0,1,1],[0,2,2],[3,1,0],[4,1,0]],B:basis([-.717,.014,-.697])}})();
 /* a hydration shell: six waters on the axes; the O end toward Na⁺, one H toward Cl⁻ */
 const AX=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
-const SHELLS={na:{B:basis([-.493,.870,-.014]),sp:[5.04,1.85,2.99,3.02,3.49,.76]},cl:{B:basis([-.580,.568,.584]),sp:[5.08,2.15,4.22,.48,4.22,.80]}};
+const SHELLS={na:{B:basis([-.534,.46,-.539]),sp:[.48,6.2,2.46,5.24,3.45,3.4]},cl:{B:basis([.959,-.948,.955]),sp:[.29,.84,5.77,3.39,3.32,2.55]}};
 for(const k in SHELLS){const S=SHELLS[k];S.w=AX.map((d,i)=>{const s=v3.add(v3.mul(AX[(i+2)%6],Math.cos(S.sp[i])),v3.mul(AX[(i+4)%6],Math.sin(S.sp[i])));
   return k==='na'?waterO(v3.mul(d,SHELL.na.O),d,s):waterH(v3.mul(d,SHELL.cl.H+WATER.oh),v3.mul(d,-1),s)})}
 /* draws molecules [[O, H, H], …] and an optional ion in a fixed view; returns the projected atoms */
@@ -1595,8 +1596,9 @@ sim81('crystal',['dry','wet','naTurn','naOut','clWet','clTurn','clOut','sum'],CR
      const q=CRY[s];return {ions:s==='sum'?2:8,left:{Na:s==='naOut'||s.startsWith('cl'),Cl:s==='clOut'},ratio:IR.Cl/IR.Na,slab:s==='sum'?null:{Na:4-(s==='naOut'||s.startsWith('cl')?1:0),Cl:4-(s==='clOut'?1:0)},
        naFacing:q.nd?facing(q.nw):[],clFacing:q.cd?facing(q.cw):[]}}});
 
-/* ---------- shell (slide 12): the first layer of water in three dimensions, one ion at a time ---------- */
-const SHK=.92,SRO=46,SRH=33,ION42=.42;
+/* ---------- shell (slide 12): the first layer of water in three dimensions, one ion at a time ----------
+   The ions are drawn at 0.6 of their radii (Na⁺ 102 pm, Cl⁻ 181 pm), so the two keep their ratio and the waters stay clear of them. */
+const SHK=.92,SRO=46,SRH=35,ION42=.6;
 sim81('shell',['na','cl'],{na:{k:1},cl:{k:1}},
   function(g,p,I,R,st){const s=I.stage,S=SHELLS[s],T=SHELL[s],ink=g.c('ink'),B=S.B,at=[[0,0,T.r*ION42]].concat(...S.w.map(m=>m.map((a,j)=>{const v=view(a,B);return [v[0],v[1],j?SRH:SRO]})));
     const e=i=>[Math.min(...at.map(v=>v[i]-v[2])),Math.max(...at.map(v=>v[i]+v[2]))],X=e(0),Y=e(1),k=Math.min(SHK,(R.H-4)/(Y[1]-Y[0])),w=(X[1]-X[0])*k,cx=R.x0+30-X[0]*k,cy=R.y0+R.H/2+(Y[0]+Y[1])/2*k;
@@ -1608,7 +1610,7 @@ sim81('shell',['na','cl'],{na:{k:1},cl:{k:1}},
     notes.forEach(t=>{wrap(g,t,mw).forEach(l=>{nb.push(lab(g,l,x,y,{align:'left'}));y+=43});y+=10});
     return [[rb(cx+X[0]*k,cy-Y[1]*k,w,(Y[1]-Y[0])*k),'the ion and its six water molecules'],[uni(...cs),'the distances'],[uni(...nb),'what the model shows']]},
   {dur:500,facts:s=>{const T=SHELL[s],S=SHELLS[s],d=S.w.map(m=>m.map(a=>Math.round(Math.hypot(...a)*10)/10));return {waters:S.w.length,nearest:d.map(q=>q[0]<Math.min(q[1],q[2])?'O':'H'),dist:d.map(q=>Math.min(...q)),O:d.map(q=>q[0]),want:s==='na'?T.O:T.H,ratio:SHELL.cl.r/SHELL.na.r,
-    /* the share of the smallest disc the others leave visible is checked in workshop/artifacts/00/check-views.py */ Hpx:2*SRH*SHK}}});
+    /* the share of the smallest disc the others leave visible (0.84 or more) is checked in workshop/artifacts/01/check-shell-views.py */ Hpx:2*SRH*SHK}}});
 
 /* ---------- sugar (slide 15): a flat sketch ----------
    One sugar molecule is one shape: two joined rings. crystal: six in a stack at rest; leave: three whole ones move off; hold: one
@@ -1802,7 +1804,7 @@ sim81('tubes',['oil/still','oil','iodine/still','iodine','oilhex'],{'oil/still':
         <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a bent water molecule"><use href="#ic-polar"/></svg><p class="t">polar molecule</p><p class="es">molécula polar</p><p class="m">a molecule with a partly negative end and a partly positive end</p></div>
       </div>
       <div class="words w2" id="s05-wd" data-label="words 7 and 8">
-        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two water molecules joined by a dashed line"><use href="#ic-hb"/></svg><p class="t">hydrogen bonding</p><p class="es">enlace de hidrógeno</p><p class="m">a strong attraction between molecules; in water, from an H to an O</p></div>
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two water molecules joined by a dashed line"><use href="#ic-hb"/></svg><p class="t">hydrogen bonding</p><p class="es">enlace de hidrógeno</p><p class="m">a strong attraction between molecules; in water, from an H to an&nbsp;O</p></div>
         <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: an ion with water molecules around it"><use href="#ic-hyd"/></svg><p class="t">hydration</p><p class="es">hidratación</p><p class="m">water molecules surrounding a dissolved particle</p></div>
       </div>
     </div>
@@ -2035,8 +2037,8 @@ sim81('tubes',['oil/still','oil','iodine/still','iodine','oilhex'],{'oil/still':
     <div class="ptrow rows b10" id="s12-row2" data-label="caption"><div class="stack">
       <p class="caprow" id="s12-p4" data-label="around the sodium ion">Six water molecules around Na<sup>+</sup>.</p>
       <p class="caprow" id="s12-p5" data-label="around the chloride ion">About six around Cl<sup>−</sup>.</p>
+      <p class="caprow c40" id="s12-p6" data-label="the limits prompt">Every model leaves something out. What does this one leave out?</p>
     </div></div>
-    <div class="pcover" id="s12-cv2" data-label="prompt"><div class="card prompt" id="s12-pr" data-label="prompt"><p class="big">Every model leaves something out. What does this one leave out?</p></div></div>
     <div class="pcover" id="s12-cv3" data-label="card">      <div class="card" id="s12-c1" data-label="the limits"><p class="tag">The model's limits</p><p>It leaves out the outer layers of water. It also leaves out the motion.</p></div></div>
     <div class="pcover pchk" id="s12-cq" data-label="check">      <div class="card check" id="s12-check" data-label="check">
         <p class="tag">Check</p>
@@ -2054,8 +2056,8 @@ sim81('tubes',['oil/still','oil','iodine/still','iodine','oilhex'],{'oil/still':
     {show:["s12-rule", "s12-cv"],hide:["s12-sim", "s12-row"],t:0.5,note:"Students copy the rule card. Hydration: water molecules surrounding a dissolved particle."},
     {show:["s12-row2", "s12-p4", "s12-sim2"],hide:["s12-cv", "s12-p3"],stage:"s12-sim2:na",focus:"s12-sim2",t:0.4,note:"The first layer of water in three dimensions: six molecules around Na⁺, their O atoms inward, each 243 pm from the ion."},
     {show:"s12-p5",hide:["s12-p4"],stage:"s12-sim2:cl",t:0.4,note:"About six molecules around Cl⁻, one H of each pointing in, 220 to 230 pm away. Chloride, 181 pm, is the larger ion; sodium is 102 pm."},
-    {show:["s12-pr", "s12-cv2"],hide:["s12-sim2", "s12-row2"],t:0.5,note:"Every model leaves something out. Ask: what does this one leave out? Think, then tell a partner. Collect two answers."},
-    {show:["s12-c1", "s12-cv3"],hide:"s12-cv2",t:0.4,note:"It leaves out the outer layers of water, and the motion: a real solution has many more molecules, all moving."},
+    {show:"s12-p6",hide:["s12-p5"],t:0.5,note:"Every model leaves something out. Ask: what does this one leave out? Students look at the picture, think, then tell a partner. Collect two answers."},
+    {show:["s12-c1", "s12-cv3"],hide:["s12-sim2", "s12-row2"],t:0.4,note:"It leaves out the outer layers of water, and the motion: a real solution has many more molecules, all moving."},
     {show:["s12-check", "s12-cq"],hide:"s12-cv3",t:0.7,note:"Hands up for A, B or C. The check stands alone."},
     {show:"s12-ans",hide:"s12-q",cls:{"s12-c": "right", "s12-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: one of its H atoms. The partly positive H faces the negative ion, about 220 to 230 pm from it. A (its O atom): the O end is partly negative and would be repelled; it faces positive ions such as Na⁺. B (both H atoms equally): measurements show one H atom pointing at the ion, with the O about 320 pm away."}
   ]);</script>
