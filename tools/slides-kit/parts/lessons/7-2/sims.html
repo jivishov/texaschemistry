@@ -1,0 +1,1035 @@
+<script>
+/* ===== Animations for Lesson 7.2, Gas pressure (workshop/plan/7-2.md revision 2, section 4; brief 01, A1 and A2) =====
+   Seven animations, each a Deck.sim over Deck.canvasSim with named stages (38 in all): pin 3, can 8, card 2, wall 8, baro 7, mano 4,
+   gauge 6. The particle box (wall) runs on Lesson 7.1's flat particle engine (pbox), copied from parts/lessons/7-1/sims.html between
+   its PBOX-BEGIN and PBOX-END markers byte for byte; the hits-per-second tally lives in the box's model (WBM.tick), outside the engine.
+   Unit 7 color code (plan section 3): pressure --an (every pressure value and unit when it is the subject, the wall-hit marks, the
+   can's pressure bars, the gauge's needle and bar, a column height read as a pressure); temperature the lesson token --temp; particle
+   counts --e; outlines, volumes, lengths and the push arrows --ink (4 px shafts, filled heads 60 px across, always with a force or a
+   "push" label); captions, label lines and status words --muted; nitrogen (air) #3050f8 and steam #8a9bb0, each disc with a 3 px --ink
+   outline, steam with a second inner ring; mercury --metal with a 3 px --ink surface line; water the lesson token --water.
+   Labels 36 px or more; shapes 60 px or more; no label inside a region where particles move; every drawing 12 px or more inside its
+   panel. The captions are HTML lines in the band under each picture (p.simcap[data-cap]), filled here from the lesson data.
+   Motion: a live stage (the wall box) opens at rest on its rest twin and plays on the next press (7.1's chainRun, 0.8 s ramp); a
+   scripted move eases from the previous stage's drawn state over the time plan section 4 gives (the runtime's tween, per stage) and ends
+   at rest; reduced motion shows each end state (the live box: its fixed snapshot).
+   Every force, conversion, pressure, push per cm², column height, level, bar, needle angle, place value, rms speed and slowdown is
+   computed here from the constants below (workshop/lessons/7-2.md, "Data the deck may use"); only the givens and the constants are
+   typed in. Helpers copied from parts/lessons/7-1/sims.html (which took them from 6-6) and adapted; lessons never import each other. ===== */
+(function(){
+const D=window.Deck;
+const {clamp,lerp}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+
+/* ---------- lesson data: workshop/lessons/7-2.md, "Data the deck may use"; no other numbers ---------- */
+/* the units (NIST SP 811 B.8; OpenStax 9.1): 1 atm = 101,325 Pa = 760 torr exactly; 1 bar = 100 kPa exactly; 1 psi = 6.894757 kPa;
+   1 torr = 1 mm Hg for all practical purposes */
+const ATM_PA=101325,ATM_TORR=760,BAR_PA=100000,PSI_PA=6894.757;
+/* the reading's species: nitrogen (SP N2: kinetic diameter 0.364 nm, #3050f8), the air molecule; steam in the reading's canSim color */
+const SP={N2:{f:'N2',name:'nitrogen',d:.364,color:'#3050f8'},steam:{name:'steam',d:.364,color:'#8a9bb0'}};
+/* CODATA 2022; nitrogen's molar mass, g/mol */
+const RGAS=8.314462618,MM={N2:28.014};
+const TK=273.15;
+/* the can: steam at 100 °C, cold water at 20 °C, water's vapor pressure at 20 °C (the unit's VP table, NIST SRD 69), kPa */
+const T_STEAM_C=100,T_COLD_C=20,VP20=2.33932;
+/* the worked-example givens (we1, we7, s5, the manometer, we8, we10, we11, we9) */
+const CARD_CM=10.0,BARO_MMHG=745,GALV_MMHG=759,H_A=82,H_C=60,TIRE_PSI=35,AIR_PSI=14.70,BALL_PSI=8.0,SENSOR_TORR=620;
+const PHONE_CM=[15.0,7.00];
+/* air: about 3 × 10²³ particle hits on each cm² every second; Torricelli's letter */
+const HITS_CM2=3e23,LETTER_YEAR=1644,LETTER_DAY='June 11';
+/* the model temperatures (the reading's wallBox) */
+const T_N10=200,T_HOT=400,T_SUM=300;
+
+/* ---------- pressure values: a number, a unit and a kind (absolute or gauge); one table of factors ---------- */
+const PU={Pa:1,kPa:1000,atm:ATM_PA,torr:ATM_PA/ATM_TORR,'mm Hg':ATM_PA/ATM_TORR,bar:BAR_PA,psi:PSI_PA};
+const pu={
+  P:(v,u,kind)=>({v,u,kind:kind||'absolute'}),
+  /* converting never changes the kind (the reading's third check) */
+  to:(p,u)=>({v:p.v*PU[p.u]/PU[u],u,kind:p.kind}),
+  conv:(v,u1,u2)=>v*PU[u1]/PU[u2],
+  /* absolute = gauge + atmospheric; gauge = absolute − atmospheric (both in one unit) */
+  abs:(g,a)=>({v:g.v+pu.to(a,g.u).v,u:g.u,kind:'absolute'}),
+  gauge:(ab,a)=>({v:ab.v-pu.to(a,ab.u).v,u:ab.u,kind:'gauge'}),
+  /* force on an area: F = P × A, P in Pa, A in m² */
+  force:(p,Am2)=>pu.to(p,'Pa').v*Am2,
+  /* the extra push from outside on each cm²: (P_out − P_in) in Pa × 10⁻⁴ m² */
+  perCm2:(pOut,pIn)=>(pu.to(pOut,'Pa').v-pu.to(pIn,'Pa').v)*1e-4
+};
+const AIR=pu.P(1,'atm');
+
+/* the U.S. Standard Atmosphere and the four places: copied verbatim from unit7/reading-7-2.html (its ATM and PLACES, with their
+   source comments); every kPa, mm Hg and psi at a place is computed from it */
+/* the U.S. Standard Atmosphere, 1976 (NOAA, NASA and the U.S. Air Force, NOAA-S/T 76-1562), from its own constants: sea-level
+   temperature 288.15 K and pressure 101 325 Pa, g0 = 9.806 65 m/s², M0 = 0.028 964 4 kg/mol, R* = 8.314 32 J/(mol·K),
+   Earth radius r0 = 6 356 766 m for geopotential height. Layers by geopotential height: −6.5 K/km to 11 km, isothermal to 20 km,
+   +1.0 K/km to 32 km, +2.8 K/km to 47 km. z in meters above sea level; returns {T K, P Pa}. It is a model of average
+   conditions, not a weather reading. At 30 km it gives 1197 Pa and 226.5 K, as the published table does. */
+const ATM=(()=>{const g0=9.80665,M=0.0289644,Rs=8.31432,r0=6356766,L=[[0,-6.5e-3],[11000,0],[20000,1e-3],[32000,2.8e-3],[47000,0]];
+  const base=[];let T=288.15,P=101325;
+  for(let i=0;i<L.length;i++){base.push([L[i][0],T,P,L[i][1]]);if(i<L.length-1){const dh=L[i+1][0]-L[i][0],l=L[i][1];
+    if(l){P*=Math.pow(T/(T+l*dh),g0*M/(Rs*l));T+=l*dh}else P*=Math.exp(-g0*M*dh/(Rs*T))}}
+  return function atm(z){const h=r0*z/(r0+z);let b=base[0];for(const x of base)if(h>=x[0])b=x;const[hb,Tb,Pb,l]=b,t=Tb+l*(h-hb);
+    return{T:t,P:l?Pb*Math.pow(Tb/t,g0*M/(Rs*l)):Pb*Math.exp(-g0*M*(h-hb)/(Rs*Tb)),h}}})();
+/* places, with the elevation used for each (meters above sea level) and its source */
+const PLACES={
+  galveston:{name:'Galveston',ft:6,m:2,src:'USGS 3DEP Elevation Point Query, downtown Galveston (29.3013 N, 94.7977 W): 5.8 ft'},
+  houston:{name:'Houston',ft:50,m:15,src:'USGS 3DEP Elevation Point Query, downtown Houston (29.7604 N, 95.3698 W): 46.9 ft'},
+  mcdonald:{name:'McDonald Observatory',ft:6750,m:2057,src:'McDonald Observatory, Harlan J. Smith Telescope: 2057.185 m'},
+  guadalupe:{name:'Guadalupe Peak',ft:8751,m:2667,src:'National Park Service, Guadalupe Mountains: 8,751 ft (2,667 m)'}};
+const PL_KEYS=['galveston','houston','mcdonald','guadalupe'];
+const place=k=>{const z=PLACES[k],P=pu.P(ATM(z.m).P,'Pa');return {k,name:z.name,ft:z.ft,m:z.m,P,kPa:pu.to(P,'kPa').v,mmHg:pu.to(P,'mm Hg').v,psi:pu.to(P,'psi').v}};
+const PL=Object.fromEntries(PL_KEYS.map(k=>[k,place(k)]));
+
+/* ---------- kinetic theory, for the box's speeds and slowdown (7.1's kt.vrms) ---------- */
+const kt={vrms:(M,T)=>Math.sqrt(3*RGAS*T/(M/1000))};                // m/s
+/* numbers as the reading prints them (7.1's sig, fix and grp, copied) */
+const NB='\u00a0';
+function sig(v,n){if(v===0)return '0';const e=Math.floor(Math.log10(Math.abs(v))),q=Math.pow(10,n-1-e);let r=Math.round(v*q)/q;
+  const dp=Math.max(0,n-1-e);return r.toFixed(dp)}
+const fix=(v,dp)=>(Math.round(v*Math.pow(10,dp))/Math.pow(10,dp)).toFixed(dp);
+const grp=s=>{const [i,f]=String(s).split('.');return i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(f!=null?'.'+f:'')};
+/* the slowdown of a slide (brief A2): the fastest species at the slide's highest temperature at about 300 px/s on screen, rounded to two
+   significant figures (so the screen rms is 316 px/s at most); the engine uses the rounded value */
+function slowdown(M,T,k,tgt){const v=kt.vrms(M,T),s=v/((tgt||300)/k*1e-9),e=Math.floor(Math.log10(s)),q=Math.pow(10,e-1),r=Math.round(s/q)*q;
+  const b=r/1e9;return {s:r,exact:s,text:(b>=100?String(Math.round(b)):sig(b,2))+' billion',screen:v/r*1e9*k}}
+/* a species' rms speed on screen, nm per screen second, under a slowdown */
+const vscr=(sp,T,slow)=>kt.vrms(MM[sp],T)/slow*1e9;
+
+
+/* ---------- the lesson's computed values: the one source of every number the animations draw ---------- */
+/* the card (we1): 10.0 cm on a side, 0.0100 m²; F = 101,325 Pa × 0.0100 m² = 1,013.25 N */
+const CARD_A=Math.pow(CARD_CM/100,2),CARD_F=pu.force(AIR,CARD_A);
+/* the can: outside 1 atm throughout; inside 1 atm (room air, then steam while open), water's vapor pressure at 20 °C after condensing,
+   or 1 atm × 293.15 K ÷ 373.15 K if the gas only cooled (79.60 kPa); the extra push from outside per cm² */
+const CAN_OUT=pu.to(AIR,'kPa');
+const CAN_IN={bal:CAN_OUT,steam:CAN_OUT,cond:pu.P(VP20,'kPa'),cool:pu.P(CAN_OUT.v*(T_COLD_C+TK)/(T_STEAM_C+TK),'kPa')};
+const canPush=s=>pu.perCm2(CAN_OUT,CAN_IN[s]);
+/* the barometer: the column in mm of mercury at a pressure (760 mm at 1 atm); 0.38 px per mm */
+const colMm=P=>pu.to(P,'mm Hg').v;
+const COL_1ATM=colMm(AIR);
+/* the manometer (air 745 mm Hg): A open side 82 mm higher, B level, C gas side 60 mm higher; gas = air + h or air − h */
+const MANO={A:{h:H_A,side:'open'},B:{h:0,side:'level'},C:{h:H_C,side:'gas'},start:{h:0,side:'level'}};
+const manoGas=f=>{const m=MANO[f];return BARO_MMHG+(m.side==='open'?m.h:m.side==='gas'?-m.h:0)};
+/* the gauge: the tire (35 psi gauge where the air is 1 atm, 14.696 psi); the basketball (8.0 psi gauge in Galveston, whose air the
+   Standard Atmosphere gives as 14.69 psi, the reading's 14.7), carried to Guadalupe Peak (10.608 psi), its absolute pressure kept */
+const AIR_PSI_1ATM=pu.to(AIR,'psi').v;
+const GALV_PSI=+sig(PL.galveston.psi,3),PEAK_PSI=PL.guadalupe.psi;
+const GA={
+  tire:{gauge:pu.P(TIRE_PSI,'psi','gauge'),air:pu.P(AIR_PSI_1ATM,'psi')},
+  flat:{gauge:pu.P(0,'psi','gauge'),air:pu.P(AIR_PSI_1ATM,'psi')},
+  ball:{gauge:pu.P(BALL_PSI,'psi','gauge'),air:pu.P(GALV_PSI,'psi')}};
+GA.tire.abs=pu.abs(GA.tire.gauge,GA.tire.air);GA.flat.abs=pu.abs(GA.flat.gauge,GA.flat.air);GA.ball.abs=pu.abs(GA.ball.gauge,GA.ball.air);
+GA.peak={air:pu.P(PEAK_PSI,'psi'),abs:GA.ball.abs};GA.peak.gauge=pu.gauge(GA.peak.abs,GA.peak.air);
+/* printed as the reading prints them */
+const kPaT=(v,dp)=>grp(fix(v,dp==null?1:dp))+NB+'kPa',psiT=(v,dp)=>grp(fix(v,dp==null?1:dp))+NB+'psi',mmT=v=>grp(fix(v,0))+NB+'mm';
+const NT=v=>grp(fix(v,0))+NB+'N';
+
+/*PBOX-BEGIN*/
+/* ---------- the particle engine (pbox) ----------
+   A box {W, H, xR, wv, div, P}: W x H in model units (nm; the hockey table in px), the right wall at xR moving at wv, an optional
+   divider at x = div (the fill's left half), discs P {x, y, vx, vy, r, m, k}. step(B, h, env) advances h model seconds: env.attr
+   {range, acc} a short-range pull (realGas), env.hit(p, side, at, t) a wall hit, env.coll(a, b) a disc-disc collision. */
+const pbox=(()=>{
+  /* mulberry32: the seeded generator (no Math.random anywhere) */
+  function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  /* a standard normal deviate as the sum of twelve uniforms less 6 (Irwin-Hall): only additions, so a seed gives the same bits in every
+     JavaScript engine (the log, cosine, power and hypot functions may differ in the last bit between engines; the engine and the models
+     use only + - * / and Math.sqrt, which IEEE 754 rounds exactly, so the bench's node runs and the browser agree to the bit) */
+  function gauss(r){let s=-6;for(let i=0;i<12;i++)s+=r();return s}
+  /* discs at random, each at least gap from every other disc and from the walls; groups [{k, n, r, m, region [x0, y0, x1, y1]}] */
+  function place(r,W,H,groups,gap){const P=[];
+    for(const g of groups){for(let n=0;n<g.n;n++){let ok=false;const [x0,y0,x1,y1]=g.region||[0,0,W,H];
+      for(let tries=0;tries<40000&&!ok;tries++){const x=x0+g.r+gap/2+r()*(x1-x0-2*g.r-gap),y=y0+g.r+gap/2+r()*(y1-y0-2*g.r-gap);
+        if(x-g.r<gap/2||y-g.r<gap/2||x+g.r>W-gap/2||y+g.r>H-gap/2)continue;
+        if(P.every(q=>Math.sqrt((q.x-x)*(q.x-x)+(q.y-y)*(q.y-y))>=q.r+g.r+gap)){P.push({x,y,vx:0,vy:0,r:g.r,m:g.m,k:g.k,i:P.length});ok=true}}
+      if(!ok)throw new Error('sims-71: no room to place '+g.k)}}
+    return P}
+  /* Gaussian velocities, each species scaled to its exact rms (2D speed) with no net momentum */
+  function speeds(r,P,rms){const by={};P.forEach(p=>{(by[p.k]=by[p.k]||[]).push(p)});
+    for(const k in by){const L=by[k];L.forEach(p=>{p.vx=gauss(r);p.vy=gauss(r)});
+      if(L.length>2){const mx=L.reduce((a,p)=>a+p.vx,0)/L.length,my=L.reduce((a,p)=>a+p.vy,0)/L.length;L.forEach(p=>{p.vx-=mx;p.vy-=my})}
+      const s=Math.sqrt(L.reduce((a,p)=>a+p.vx*p.vx+p.vy*p.vy,0)/L.length);L.forEach(p=>{p.vx*=rms[k]/s;p.vy*=rms[k]/s})}}
+  function make(o){const r=rng(o.seed),P=place(r,o.W,o.H,o.groups,o.gap);speeds(rng(o.seed*7919+1),P,o.rms);
+    return {W:o.W,H:o.H,xR:o.W,wv:0,div:o.div==null?null:o.div,P,t:0,events:0,stuck:0}}
+  const copy=B=>Object.assign({},B,{P:B.P.map(p=>Object.assign({},p))});
+  /* the next contact within te: walls (left, right moving, top, bottom, divider) and pairs */
+  function next(B,te){const P=B.P,N=P.length,xR=B.xR,wv=B.wv||0;let ev=null;
+    for(let i=0;i<N;i++){const p=P[i];
+      if(B.div!=null){const left=p.x<B.div;
+        if(left&&p.vx>0){const s=(B.div-p.r-p.x)/p.vx;if(s<te){te=Math.max(0,s);ev={w:'D',i}}}
+        if(!left&&p.vx<0){const s=(B.div+p.r-p.x)/p.vx;if(s<te){te=Math.max(0,s);ev={w:'D',i}}}}
+      if(p.vx<0){const s=(p.r-p.x)/p.vx;if(s<te){te=Math.max(0,s);ev={w:'L',i}}}
+      if(p.vx>wv){const s=(xR-p.r-p.x)/(p.vx-wv);if(s<te){te=Math.max(0,s);ev={w:'R',i}}}
+      if(p.vy<0){const s=(p.r-p.y)/p.vy;if(s<te){te=Math.max(0,s);ev={w:'T',i}}}
+      if(p.vy>0){const s=(B.H-p.r-p.y)/p.vy;if(s<te){te=Math.max(0,s);ev={w:'B',i}}}
+      for(let j=i+1;j<N;j++){const q=P[j],dx=q.x-p.x,dy=q.y-p.y,dvx=q.vx-p.vx,dvy=q.vy-p.vy,b=dx*dvx+dy*dvy;if(b>=0)continue;
+        const a=dvx*dvx+dvy*dvy,R=p.r+q.r,c=dx*dx+dy*dy-R*R,dc=b*b-a*c;if(dc<0)continue;
+        const s=c<=0?0:(-b-Math.sqrt(dc))/a;if(s<te){te=Math.max(0,s);ev={i,j}}}}
+    return {te,ev}}
+  function step(B,h,env){env=env||{};const P=B.P,N=P.length;
+    /* the pull: a constant inward push on each pair closer than range (a square-well force), as velocity changes split by mass */
+    if(env.attr&&env.attr.acc){const A=env.attr;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy),gp=d-a.r-b.r;
+      if(gp<A.range&&d>0){const ux=dx/d,uy=dy/d,M=a.m+b.m,dv=2*A.acc*h;a.vx+=ux*dv*b.m/M;a.vy+=uy*dv*b.m/M;b.vx-=ux*dv*a.m/M;b.vy-=uy*dv*a.m/M}}}
+    let t=0,guard=0;
+    while(t<h&&guard++<4000){const {te,ev}=next(B,h-t);
+      for(const p of P){p.x+=p.vx*te;p.y+=p.vy*te}B.xR+=(B.wv||0)*te;t+=te;B.t+=te;
+      if(!ev)break;B.events++;
+      if(ev.w){const p=P[ev.i];if(ev.w==='L')p.vx=-p.vx;else if(ev.w==='R')p.vx=2*(B.wv||0)-p.vx;else if(ev.w==='D')p.vx=-p.vx;else p.vy=-p.vy;
+        if(env.hit&&ev.w!=='D')env.hit(p,ev.w,ev.w==='L'||ev.w==='R'?p.y:p.x,B.t)}
+      else{const a=P[ev.i],b=P[ev.j],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/d,uy=dy/d,va=a.vx*ux+a.vy*uy,vb=b.vx*ux+b.vy*uy,M=a.m+b.m;
+        const na=(va*(a.m-b.m)+2*b.m*vb)/M,nb=(vb*(b.m-a.m)+2*a.m*va)/M;a.vx+=(na-va)*ux;a.vy+=(na-va)*uy;b.vx+=(nb-vb)*ux;b.vy+=(nb-vb)*uy;if(env.coll)env.coll(a,b,B.t)}}
+    if(guard>=4000){B.stuck++;/* last resort, never met on the bench: move the rest of the step without contacts, then part any pair */
+      for(const p of P){p.x+=p.vx*(h-t);p.y+=p.vy*(h-t)}B.xR+=(B.wv||0)*(h-t);apart(B)}}
+  /* parts any overlapping pair and pulls every disc inside the walls (the stuck guard only) */
+  function apart(B){const P=B.P;for(let n=0;n<8;n++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy),o=a.r+b.r-d;
+      if(o>0){const ux=d?dx/d:1,uy=d?dy/d:0;a.x-=ux*o/2;a.y-=uy*o/2;b.x+=ux*o/2;b.y+=uy*o/2;moved=true}}
+      for(const p of P){p.x=Math.min(Math.max(p.x,p.r),B.xR-p.r);p.y=Math.min(Math.max(p.y,p.r),B.H-p.r)}if(!moved)break}}
+  /* each species' rms speed toward its target (a Berendsen thermostat, time constant tau) */
+  function thermo(B,h,rms,tau){const by={};B.P.forEach(p=>{(by[p.k]=by[p.k]||[]).push(p)});
+    for(const k in by){if(!(k in rms))continue;const L=by[k],s=Math.sqrt(L.reduce((a,p)=>a+p.vx*p.vx+p.vy*p.vy,0)/L.length);if(!(s>0))continue;
+      const lam=Math.sqrt(Math.max(.64,Math.min(1.56,1+h/tau*(rms[k]*rms[k]/(s*s)-1))));L.forEach(p=>{p.vx*=lam;p.vy*=lam})}}
+  function scale(B,f){B.P.forEach(p=>{p.vx*=f;p.vy*=f})}
+  /* the least gap between discs, and between a disc and a wall */
+  function gaps(B){let m=Infinity,w=Infinity;const P=B.P;for(let i=0;i<P.length;i++){const p=P[i];w=Math.min(w,p.x-p.r,p.y-p.r,B.xR-p.x-p.r,B.H-p.y-p.r);
+    for(let j=i+1;j<P.length;j++){const q=P[j];m=Math.min(m,Math.sqrt((q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y))-p.r-q.r)}}return {disc:m,wall:w}}
+  const rmsOf=(B,k)=>{const L=B.P.filter(p=>p.k===k);return L.length?Math.sqrt(L.reduce((a,p)=>a+p.vx*p.vx+p.vy*p.vy,0)/L.length):0};
+  return {rng,gauss,place,speeds,make,copy,step,thermo,scale,gaps,rmsOf,apart}})();
+/* the runtime's ease (cubic in and out) */
+const ease=t=>{if(t<=0)return 0;if(t>=1)return 1;if(t<.5)return 4*t*t*t;const q=2-2*t;return 1-q*q*q/2};
+/* a live chain's controller. cfg: chainOf(stage) the chain of a live stage; fresh(chain, stage) a new box at the seeded start for
+   entering that stage; enter(B, stage, fresh) sets B.prog for the stage; tick(B, h) one sub-step of h screen seconds at playback
+   rate B.rho; snap(stage) the stages and seconds the reduced-motion snapshot runs from a fresh start. */
+function chainRun(cfg){const H=1/120,RAMP=.8;let B=null,chain=null,stage=null,last=null,acc=0;const snaps={};
+  /* whole steps of H screen seconds only, so a run is the same at any frame rate (and the same as its snapshot and the bench's) */
+  const one=B=>{B.rho=ease(Math.min(1,(B.tf+H/2)/RAMP));cfg.tick(B,H);B.tf+=H;B.prog.t+=H*B.rho;B.n++};
+  const advance=(B,secs)=>{const n=Math.round(secs/H);for(let i=0;i<n;i++)one(B)};
+  function start(c,s){const b=cfg.fresh(c,s);b.tf=0;b.n=0;b.chain=c;cfg.enter(b,s,true);return b}
+  return {
+    H,RAMP,
+    get box(){return B},get chain(){return chain},
+    /* the reset of a slide change: the next live paint starts the chain again */
+    reset(){B=null;chain=null;stage=null;last=null;acc=0},
+    /* the box for a live paint at clock (s): it moves on by whole steps for the time since the last paint (none when paused or after a
+       gap over 0.25 s); the rest of the time waits for the next paint */
+    live(s,clock,paused){const c=cfg.chainOf(s);
+      if(!B||chain!==c){B=start(c,s);chain=c;stage=s;last=clock;acc=0;return B}
+      if(s!==stage){cfg.enter(B,s,false);stage=s}
+      let dt=last==null?0:clock-last;last=clock;if(paused||!(dt>0)||dt>.25)dt=0;
+      acc+=dt;while(acc>=H-1e-9){one(B);acc-=H}return B},
+    /* a rest stage ends the chain */
+    rest(){B=null;chain=null;stage=null;last=null;acc=0},
+    /* the reduced-motion snapshot: the chain run from its seed, stage by stage, for the times cfg.snap gives (cached) */
+    snap(s){if(snaps[s])return snaps[s];const seq=cfg.snap(s),c=cfg.chainOf(s);let b=null;
+      for(const [st,secs] of seq){if(!b)b=start(c,st);else cfg.enter(b,st,false);advance(b,secs)}
+      return snaps[s]=b},
+    advance,start};
+}
+/*PBOX-END*/
+
+/*MODELS-BEGIN*/
+/* ---------- the wall box (brief A2): box size in nm and px, drawn factor, counts, seeds, temperatures and slowdowns ----------
+   12 x 6.2 nm, 792 x 409.2 px at 66 px per nm; nitrogen drawn and colliding at 2.5 times its kinetic diameter (0.91 nm, 60.06 px):
+   10 molecules cover 8.7% of the box, 20 cover 17.4%, 15 cover 13.0%. One slowdown per slide, set by its highest temperature: slide 7
+   by 400 K, slide 14 by 300 K (slowdown(), 7.1's, at 300 px/s for the 3D rms, rounded to two significant figures). */
+const WB={k:66,W:12,H:6.2,f:2.5};
+const WB_SL={s7:slowdown(MM.N2,T_HOT,WB.k),s14:slowdown(MM.N2,T_SUM,WB.k)};
+const mkGroups=(list)=>list.map(g=>Object.assign({m:MM[g.k]||1},g));
+/* three chains: c10 (n10, then hot: the same molecules warmed), c20 (a new seeded start of 20 at 400 K), sum (15 at 300 K) */
+const WBM={
+  chainOf:s=>({n10:'c10',hot:'c10',n20:'c20',sum:'sum'})[s]||null,
+  restOf:s=>({'n10/still':'c10','n20/still':'c20','sum/still':'sum'})[s]||null,
+  slide:c=>c==='sum'?'s14':'s7',
+  slow:c=>WB_SL[WBM.slide(c)],
+  n:c=>c==='c10'?10:c==='c20'?20:15,
+  seed:c=>({c10:17,c20:31,sum:29})[c],
+  T0:(c,s)=>c==='c10'?(s==='hot'?T_HOT:T_N10):c==='c20'?T_HOT:T_SUM,
+  rmsAt:(c,T)=>({N2:vscr('N2',T,WBM.slow(c).s)}),
+  fresh(c,s){const r=WB.f*SP.N2.d/2,T=WBM.T0(c,s);
+    const o={W:WB.W,H:WB.H,seed:WBM.seed(c),gap:.5,groups:mkGroups([{k:'N2',n:WBM.n(c),r}])};
+    o.rms=WBM.rmsAt(c,T);const B=pbox.make(o);B.T=T;B.hits=[];B.h0=0;B.hsec=[];return B},
+  /* a stage begins: its temperature target (eased over 1.0 s) and a fresh hits tally (the mean restarts at the press) */
+  enter(B,s,fresh){const T1=WBM.T0(B.chain,s);B.prog={t:0,s,T0:B.T,T1,dur:1};B.h0=B.tf;B.hsec=[]},
+  tick(B,h){const p=B.prog,c=B.chain;
+    const Tn=p.T1===p.T0?p.T1:p.T0+(p.T1-p.T0)*ease(Math.min(1,p.t/p.dur));if(Tn!==B.T){pbox.scale(B,Math.sqrt(Tn/B.T));B.T=Tn}
+    pbox.step(B,h*B.rho,{hit:(q,side,at)=>{B.hits.push({side,at,t:B.tf,k:q.k});if(B.hits.length>80)B.hits.shift();
+      const i=Math.floor(B.tf-B.h0+1e-9);B.hsec[i]=(B.hsec[i]||0)+1}});
+    pbox.thermo(B,h*B.rho,WBM.rmsAt(c,B.T),1)},
+  /* the hits chip: the mean count of wall hits per on-screen second over the whole seconds since the stage began; none before 2.0 s */
+  secs:B=>Math.floor(B.tf-B.h0+1e-9),
+  rate(B){const n=WBM.secs(B);if(n<2)return null;let a=0;for(let i=0;i<n;i++)a+=B.hsec[i]||0;return a/n},
+  snap:s=>({n10:[['n10',8]],hot:[['n10',8],['hot',6]],n20:[['n20',8]],sum:[['sum',8]]})[s]};
+/*MODELS-END*/
+
+/* ---------- drawing helpers ---------- */
+const tw=(g,s,px,wt)=>{g.ctx.font=(wt||700)+' '+px+'px '+SANS;return g.ctx.measureText(String(s)).width};
+let SAID=null;   // the canvas sentences and labels of the last paint (meta: chem.js counts their words)
+const said=s=>{if(SAID)SAID.push(String(s))};
+/* a label (36 px, --muted unless o.color), centred on y; returns its em box as the layout audit records it */
+function lab(g,s,x,y,o){o=o||{};const px=o.px||36,w=tw(g,s,px,o.wt),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2;
+  g.text(String(s),x,y,px,{align:al,color:o.color||g.c('muted'),wt:o.wt});said(s);return {x0,x1:x0+w,y0:y-px/2,y1:y+px/2,w,h:px}}
+/* a chip: the value in a rounded box in its quantity's colour (the box holds the em box with 10 px to spare) */
+const chipW=(g,s,px)=>tw(g,s,px||40)+36,chipH=px=>(px||40)+20;
+function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,w=chipW(g,s,px),h=chipH(px),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2,y0=y-h/2;
+  const bg=o.bg||D.mix(col,g.c('card'),.88);g.rrect(x0,y0,w,h,14,bg,o.edge||col,3);g.text(String(s),x0+w/2,y,px,{color:o.ink||col});said(s);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
+/* a gas particle: its species' color, a 3 px --ink outline; steam's second, inner ring (color is never its only cue) */
+function disc(g,x,y,r,k,st){const s=SP[k];g.circle(x,y,r,s.color,g.c('ink'),3);
+  if(k==='steam'){const c=g.ctx;c.beginPath();c.arc(x,y,r*.56,0,2*Math.PI);c.lineWidth=3;c.strokeStyle=g.c('ink');c.stroke()}if(st)st.add(2*r)}
+/* the smallest primary shape of the last paint, for the 60 px rule */
+function stats(){let m=Infinity,n=0;return {reset(){m=Infinity;n=0},add(d){n++;if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null},get n(){return n}}}
+/* a box's walls: 4 px --ink just outside the inner rectangle the discs move in, the inside --card */
+function walls(g,b,xr){const w=xr==null?b.w:xr;g.rrect(b.x-2,b.y-2,w+4,b.h+4,6,g.c('card'),g.c('ink'),4)}
+/* a wall-hit mark (brief 01a F1): a 6 px --an arc with round caps outside the wall line, its chord 64 px (a disc is 60 px) centred where
+   the disc hit; opaque for 0.6 s, then fading to 0 over the next 0.6 s. Measured from the inner edge the discs move in: its ends 10.5 px
+   out (their caps 7.5 px out, 3.5 px clear of the 4 px wall), its middle 14.5 px out, its outer edge 17.5 px out. The box keeps that
+   17.5 px (span) clear on every side, so the marks stay 12 px or more inside the panel; slide 6's band leaves 17.9 px above and below
+   the box. The arc is drawn through 17 points, so the layout's records hold it tightly. */
+const MARK=(()=>{const half=32,end=10.5,top=14.5,sag=top-end,r=(half*half+sag*sag)/(2*sag);
+  return {half,end,top,r,a:Math.asin(half/r),off:r-top,lw:6,span:top+3,hold:.6,fade:.6}})();
+const markAlpha=age=>age<0||age>MARK.hold+MARK.fade?0:age<=MARK.hold?1:1-(age-MARK.hold)/MARK.fade;
+/* the points of a mark's arc (17 samples): its centre MARK.off inside the inner edge, the arc's middle MARK.top px out; half its chord h */
+function markPts(b,side,at,h){const {off,r}=MARK,a=Math.asin((h||MARK.half)/r),c=side==='T'?[at,b.y+off,-Math.PI/2]:side==='B'?[at,b.y+b.h-off,Math.PI/2]:side==='L'?[b.x+off,at,Math.PI]:[b.x+b.w-off,at,0];
+  const out=[];for(let i=0;i<=16;i++){const t=c[2]-a+2*a*i/16;out.push([c[0]+r*Math.cos(t),c[1]+r*Math.sin(t)])}return out}
+function mark(g,b,side,at,alpha,h){const c=g.ctx,P=markPts(b,side,at,h);c.save();c.globalAlpha*=clamp(alpha,0,1);c.beginPath();
+  P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.lineWidth=MARK.lw;c.lineCap='round';c.lineJoin='round';c.strokeStyle=g.c('an');c.stroke();c.restore();return P}
+/* a straight arrow */
+function arrow(g,x0,y0,x1,y1,col,lw){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=20;g.line(x0,y0,x1-Math.cos(a)*8,y1-Math.sin(a)*8,col,lw);
+  const c=g.ctx;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));c.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill()}
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+/* wrap a label into lines no wider than maxW (36 px) */
+function wrap(g,s,maxW,px){px=px||36;const out=[];let cur='';s.split(' ').forEach(x=>{const n=cur?cur+' '+x:x;if(tw(g,n,px)<=maxW)cur=n;else{if(cur)out.push(cur);cur=x}});if(cur)out.push(cur);return out}
+/* a sub-unit's box in host px; one narrower than 250 px and lower than 130 px grows about its centre (sims-55) */
+const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
+const ub=(b,label,pad)=>{pad=pad==null?8:pad;return unit(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad,label)};
+const uni=(...bs)=>{bs=bs.filter(Boolean);return {x0:Math.min(...bs.map(b=>b.x0)),y0:Math.min(...bs.map(b=>b.y0)),x1:Math.max(...bs.map(b=>b.x1)),y1:Math.max(...bs.map(b=>b.y1))}};
+const rb=(x,y,w,h)=>({x0:x,y0:y,x1:x+w,y1:y+h});
+const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
+/* the room an animation has (6.6's room()): the whole host, or on a wide slide the host left of its side column (.sidecol) and above
+   its band (.ptrow), whichever the frame shows; everything is drawn 12 px or more inside the panel's border (x0 = 16) */
+function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full';
+  if(host.closest('.sidecol'))mode='col';
+  else if(host.classList.contains('blk')&&!shown(host)){}
+  else if(par){const side=par.querySelector(':scope>.sidecol'),bands=[...par.querySelectorAll(':scope>.ptrow')].filter(shown);
+    if(shown(side)){w=I.w-side.offsetWidth-32;mode='side'}
+    if(bands.length){h=I.h-Math.max(...bands.map(b=>b.offsetHeight));mode=mode==='side'?'side+band':'band'}}
+  return {w,h,mode,x0:16,y0:16,x1:w-16,y1:h-16,W:w-32,H:h-32}}
+function panel(g,R){g.rrect(3,3,R.w-6,R.h-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
+/* is the host hidden on this frame (a block not shown, an ancestor block not shown)? */
+const hidden=host=>{for(let e=host;e&&e.classList;e=e.parentElement){if(e.classList.contains('blk')&&!e.classList.contains('on'))return true;if(e.classList.contains('slide'))break}return false};
+/* the caption lines in the band under a picture: p.simcap[data-cap=host id][data-k=i] get the text of line i (B6) */
+function captions(host,lines){const sl=host.closest('.slide');if(!sl)return;sl.querySelectorAll('[data-cap="'+host.id+'"]').forEach(p=>{const k=+p.dataset.k||0;p.textContent=lines[k]||''})}
+/* what the painter draws at a stage, as boxes in host px (6.6's drawn(): a dry render, labels at the context's fillText with the font
+   in use, every other fill and stroke a 'path' box), for the crops */
+function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
+  const add=(x0,y0,x1,y1,t,s)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape',s})};
+  const ft=ctx.fillText.bind(ctx);ctx.fillText=function(s,x,y,mw){const out=ft(s,x,y,mw);s=String(s);
+    if(s.trim()){const m=ctx.measureText(s);add(x-m.actualBoundingBoxLeft,y-m.actualBoundingBoxAscent,x+m.actualBoundingBoxRight,y+m.actualBoundingBoxDescent,'label',s)}
+    return out};
+  let pb=null;const pt=(x,y)=>{const q=ctx.getTransform().transformPoint(new DOMPoint(x,y));if(!pb)pb={x0:q.x,y0:q.y,x1:q.x,y1:q.y};else{pb.x0=Math.min(pb.x0,q.x);pb.y0=Math.min(pb.y0,q.y);pb.x1=Math.max(pb.x1,q.x);pb.y1=Math.max(pb.y1,q.y)}};
+  const wr=(n,f)=>{const o=ctx[n].bind(ctx);ctx[n]=function(...a){f(...a);return o(...a)}};
+  wr('beginPath',()=>{pb=null});wr('moveTo',(x,y)=>pt(x,y));wr('lineTo',(x,y)=>pt(x,y));wr('quadraticCurveTo',(a,b,x,y)=>{pt(a,b);pt(x,y)});wr('bezierCurveTo',(a,b,c,d,x,y)=>{pt(a,b);pt(c,d);pt(x,y)});
+  wr('arc',(x,y,r)=>{pt(x-r,y-r);pt(x+r,y+r)});wr('ellipse',(x,y,rx,ry)=>{const r=Math.max(rx,ry);pt(x-r,y-r);pt(x+r,y+r)});wr('rect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});wr('roundRect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});
+  const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
+  wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
+  wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
+  const W={circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+    rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
+  const sv=SAID;SAID=null;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv}
+  return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
+/* every drawn box whose centre lies inside a sub-unit lies wholly inside it (6.6's enclose) */
+function enclose(U,B){B=B.filter(b=>b.t!=='path');return U.map(u=>{if(u.el)return u;const r0={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};let x0=r0.x0,y0=r0.y0,x1=r0.x1,y1=r0.y1;
+  for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>r0.x0&&cx<r0.x1&&cy>r0.y0&&cy<r0.y1))continue;
+    if(b.x0<x0+1)x0=b.x0-4;if(b.y0<y0+1)y0=b.y0-4;if(b.x1>x1-1)x1=b.x1+4;if(b.y1>y1-1)y1=b.y1+4}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0,_r0:r0})})}
+/* no two units start at one corner (the runtime's sameUnit) */
+function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j];
+  if(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3){const c=a.w*a.h>=b.w*b.h?a:b;c.x-=6;c.y-=6;c.w+=12;c.h+=12;moved=true}}if(!moved)break}return U}
+
+/* the crop of a canvas unit (6.6 brief 03, copied):  (its rect and the runtime's clip pad) never slices a label: each label drawn on the canvas is
+   wholly inside the crop or wholly outside it, CL px clear (2 px on the screen at the smallest scale the canvas is drawn at, and never
+   under 2 host px). A unit's own boxes are those whose centre lies inside it as planned (a unit lists its tags and readings in its plan
+   rect; its own shapes include the paths it holds whole as laid out). A label an edge cuts is left out where one edge can move in
+   without cutting the unit's own labels (and, first choice, its own shapes) and the unit keeps the 242 x 126 px it needs to fill 60% of
+   the slide at 4x; a label that is nobody's (a formula's run beside its own name) is taken in whole; a label of another unit that cannot
+   be left out is taken in whole too and named in u.cut (a sign shared by two parts of a setup line).
+   A neighbour's shape (an outline, a bar, an arc, a bracket) an edge cuts is left out the same way where it can be (rule C), never
+   taken in. Then the unit gets its pad: up to 12 host px (the runtime's default), stopping CL px before the nearest label outside and
+   at the nearest shape outside; the runtime reads pad in screen px and divides it by its zoom, so the pad is given times the zoom the
+   runtime will use (its own formula: z = min(4, (SW - 48 - 2 pad) / w, (SH - 48 - 2 pad) / h)). Last, no two units may start at one
+   corner (the runtime's sameUnit): one of them moves an edge 3 px where no label is cut. */
+const PADMAX=12;
+function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
+  const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
+  const lab=B.filter(b=>b.t==='label'),cen=(b,r)=>{const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1};
+  const inR=(b,r,m)=>b.x0>=r.x0+m&&b.x1<=r.x1-m&&b.y0>=r.y0+m&&b.y1<=r.y1-m,outR=(b,r,m)=>b.x1<=r.x0-m||b.x0>=r.x1+m||b.y1<=r.y0-m||b.y0>=r.y1+m;
+  const cutL=(b,r)=>!inR(b,r,CL)&&!outR(b,r,CL),big=r=>r.x1-r.x0>=242||r.y1-r.y0>=126,area=r=>(r.x1-r.x0)*(r.y1-r.y0);
+  const R0=U.map(u=>u.el?null:(u._r0||{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),holds=(a,b)=>a.x0<=b.x0+1&&a.y0<=b.y0+1&&a.x1>=b.x1-1&&a.y1>=b.y1-1;
+  const out=U.map((u,i)=>{if(u.el)return u;const r0=R0[i];let r={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};
+    const own=B.filter(b=>b.t!=='path'&&cen(b,r0)),ownP=B.filter(b=>b.t==='path'&&cen(b,r0)&&inR(b,r,0)),cut=[];
+    const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
+    const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
+    const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;const q=leave(L,CL,true)||leave(L,CL,false);
+      if(q){r=q;continue}
+      if(others(L))cut.push(L.s);
+      r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
+    for(const b of B){if(b.t==='label'||own.includes(b)||ownP.includes(b)||inR(b,r,0)||outR(b,r,0))continue;const q=leave(b,0,true);if(q)r=q}
+    const padOf=r=>{let P=PADMAX;for(const b of B){if(own.includes(b)||!outR(b,r,0))continue;const gx=Math.max(b.x0-r.x1,r.x0-b.x1),gy=Math.max(b.y0-r.y1,r.y0-b.y1);P=Math.min(P,Math.max(gx,gy)-(b.t==='label'?CL:0))}return Math.max(0,Math.floor(P*10)/10)};
+    /* the crop's corners are rounded (16 px): a label of the unit's own in a corner stays inside the arc, CL px clear; else the unit
+       grows 8 px up or down (or sideways) where that cuts no label */
+    const RAD=16,crop=(r,P)=>({x0:r.x0-P,y0:r.y0-P,x1:r.x1+P,y1:r.y1+P}),inCorner=(l,c)=>[[l.x0,l.y0],[l.x1,l.y0],[l.x0,l.y1],[l.x1,l.y1]].some(([x,y])=>{
+      const cx=x<c.x0+RAD?c.x0+RAD:x>c.x1-RAD?c.x1-RAD:null,cy=y<c.y0+RAD?c.y0+RAD:y>c.y1-RAD?c.y1-RAD:null;return cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>RAD-CL});
+    let P=padOf(r);
+    for(let n=0;n<6;n++){const c=crop(r,P),L=own.find(b=>b.t==='label'&&inCorner(b,c));if(!L)break;const up=L.y0-c.y0<c.y1-L.y1,lf=L.x0-c.x0<c.x1-L.x1;
+      const q=[up?{...r,y0:r.y0-8}:{...r,y1:r.y1+8},lf?{...r,x0:r.x0-8}:{...r,x1:r.x1+8}].find(q=>!lab.some(l=>!own.includes(l)&&cutL(l,crop(q,padOf(q)))));if(!q)break;r=q;P=padOf(r)}
+    const v=Object.assign({},u,{x:r.x0,y:r.y0,w:r.x1-r.x0,h:r.y1-r.y0,_P:P});delete v._r0;if(cut.length)v.cut=cut;return v});
+  /* no two units start at one corner */
+  const R=out.filter(u=>!u.el);for(let n=0;n<4;n++){let moved=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3))continue;
+    const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
+    const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
+  return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
+
+/* ---------- the live engine of one host: which box a paint draws (brief A2) ----------
+   a rest stage: its chain's seeded start (built once from the seed); a live stage on screen with motion on: the chain, moved on by
+   whole steps; reduced motion, a stopped slide or a dry render: the stage's snapshot (or, for a dry render of the running chain, its
+   box as it is). Draws with info.dry or on a canvas that is not the host's never move the model. */
+function engine(host,M){const ctl=chainRun(M),rests={};let rec=null;
+  const restBox=s=>{const c=M.restOf(s);return rests[s]||(rests[s]=ctl.start(c,s))};
+  const api={ctl,
+    box(I,g){const s=I.stage,c=M.chainOf(s),on=g.ctx.canvas.parentNode===host&&!I.dry;
+      if(!c){if(on)ctl.rest();return restBox(s)}
+      if(!on)return ctl.chain===c&&ctl.box?ctl.box:ctl.snap(s);
+      if(!I.live){ctl.rest();return ctl.snap(s)}
+      return ctl.live(s,I.clock,hidden(host))},
+    /* the bench's probe (scratch-check.js): with window.__T72REC set, every on-screen paint of a live stage logs its discs in host px */
+    log(I,B,k,ox,oy,extra){if(!window.__T72REC||I.dry)return;rec=host.__t72log||(host.__t72log=[]);
+      rec.push(Object.assign({c:I.clock,s:I.stage,live:!!I.live,n:B.n,rho:B.rho,P:B.P.map(p=>[ox+p.x*k,oy+p.y*k,p.r*k,p.k,p.vx*k*(B.rho==null?1:B.rho),p.vy*k*(B.rho==null?1:B.rho)])},extra||{}));
+      if(rec.length>20000)rec.shift()}};
+  return api}
+/* a canvasSim whose slide change restarts its chains (a slide's live stage opens again from its seeded start) */
+function liveSim(host,spec,E){const api=D.canvasSim(host,spec),act=api.active;api.active=v=>{if(v&&E)E.ctl.reset();act(v)};return api}
+/* ---------- 7.2's own drawing helpers ---------- */
+/* a push arrow (plan section 3, "push (force)"): a 4 px --ink shaft and a filled head 60 px across and 48 px long, its tip at (x1, y1);
+   an arrow shorter than 6 px is not drawn (the bar carries the value); returns its box */
+const HEAD_W=60,HEAD_L=48;
+function push(g,x0,y0,x1,y1,st,o){o=o||{};const col=o.color||g.c('ink'),dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);if(L<6)return null;
+  const ux=dx/L,uy=dy/L,hl=Math.min(HEAD_L,L),bx=x1-ux*hl,by=y1-uy*hl,px=-uy*HEAD_W/2,py=ux*HEAD_W/2;
+  if(L>hl+1)g.line(x0,y0,bx+ux*2,by+uy*2,col,o.lw||4);
+  const c=g.ctx;c.beginPath();c.moveTo(x1,y1);c.lineTo(bx+px,by+py);c.lineTo(bx-px,by-py);c.closePath();c.fillStyle=col;c.fill();if(st)st.add(HEAD_W);
+  return {x0:Math.min(x0,x1,bx+px,bx-px),y0:Math.min(y0,y1,by+py,by-py),x1:Math.max(x0,x1,bx+px,bx-px),y1:Math.max(y0,y1,by+py,by-py)}}
+/* the first stage a slide's frames give a host (Deck.defs): it picks the caption group of the slide, as 7.1's gasBox does */
+function firstStage(host){const sl=host.closest('.slide'),fr=(D.defs&&sl&&D.defs[sl.id])||[];let st=null;
+  fr.forEach(f=>[].concat(f.stage||[]).forEach(x=>{const m=String(x).split(':');if(m[0].trim()===host.id&&st==null)st=m[1].trim()}));return st}
+/* fixed params per stage; k = 1 is the tween's progress, read through p (the runtime eases it) */
+const P1=(list,extra)=>Object.fromEntries(list.map(s=>[s,Object.assign({k:1},extra?extra(s):{})]));
+/* the tween's eased progress from the previous stage (1 when at rest) */
+const prog=(p,I)=>I.from===I.stage?1:clamp(p._k==null?1:p._k,0,1);
+const ez=t=>{t=clamp(t,0,1);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+
+/* the params of the last paint, rounded (meta().cur.p: the bench samples a play's progress from them) */
+const pRound=p=>Object.fromEntries(Object.entries(p).filter(([k,v])=>typeof v==='number').map(([k,v])=>[k,Math.round(v*1e4)/1e4]));
+/* ---------- pin: the hook's pushpin, side-on (slides 2 and 6) ----------
+   A corkboard (--card2, --ink edge, 72 px thick, across the whole room: the walk's one-third gate), the pin (a head 200 px across and 48 px thick, a neck, a needle 100 px long, all
+   --metal with --ink edges) and a thumb (a neutral rounded shape, --ink edge) on the head. still: at rest, the point touching the board.
+   push: the push arrow above the thumb ("push"); over 1.2 s the pin and the thumb move down and the point sinks 40 px into the board
+   (drawn over the needle). area (after slide 6's rule card): the same end state, "same push" at both ends of the pin (the thumb's
+   arrow and one beside the point), the head's face outlined 4 px --an ("large area: low pressure"), the point ringed 4 px --an
+   ("tiny area: high pressure"). No numbers; no caption. */
+const PINS=['still','push','area'],SINK=40;
+D.sim('pin',function(host){
+  const st=stats();let last={};
+  const params={still:{d:0,a:0,l:0},push:{d:1,a:1,l:0},area:{d:1,a:1,l:1}};
+  const NEED=100,NECK=[60,60],HEAD=[200,48],THUMB=[176,84],AR=90,BOARD=[560,72];
+  /* the layout in room R: the board's top YB and the pin's axis CX; the labels of area to the left, the arrows' labels to the right */
+  function plan(g,s,R){const above=NEED+NECK[1]+HEAD[1]+THUMB[1]+8+AR,H=above+BOARD[1];
+    const lw=s==='area'?Math.max(tw(g,'large area: low pressure',36),tw(g,'tiny area: high pressure',36)):0,rw=tw(g,s==='area'?'same push':'push',36);
+    const left=Math.max(BOARD[0]/2,lw?lw+130:0),right=Math.max(BOARD[0]/2,120+14+rw),W=left+right;
+    const CX=R.x0+Math.max(0,(R.W-W)/2)+left,YB=R.y0+Math.max(0,(R.H-H)/2)+above;
+    return {CX,YB,W,H,fits:W<=R.W+.5&&H<=R.H+.5}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,s,R),ink=g.c('ink'),metal=g.c('metal'),an=g.c('an');
+    const {CX,YB}=L,dy=SINK*clamp(p.d,0,1),tip=YB+dy,nTop=tip-NEED,neckT=nTop-NECK[1],headT=neckT-HEAD[1],thT=headT-THUMB[1];
+    const c=g.ctx;
+    /* the needle (tapering to the point over its last 22 px), then the board over its buried part */
+    c.beginPath();c.moveTo(CX-6,nTop);c.lineTo(CX+6,nTop);c.lineTo(CX+6,tip-22);c.lineTo(CX,tip);c.lineTo(CX-6,tip-22);c.closePath();c.fillStyle=metal;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+    g.rrect(R.x0+2,YB,R.W-4,BOARD[1],8,g.c('card2'),ink,4);st.add(BOARD[1]);st.add(Math.max(0,YB-nTop));
+    g.rrect(CX-NECK[0]/2,neckT,NECK[0],NECK[1]+4,8,metal,ink,3);st.add(NECK[0]);
+    g.rrect(CX-HEAD[0]/2,headT,HEAD[0],HEAD[1],14,metal,ink,4);st.add(HEAD[0]);
+    /* the thumb: a rounded pad resting on the head (undented) */
+    g.rrect(CX-THUMB[0]/2,thT,THUMB[0],THUMB[1]+6,42,D.mix(g.c('line'),g.c('card'),.35),ink,4);st.add(THUMB[1]);
+    const lb=[];let arrows=0;
+    if(p.a>.01){fade(g,p.a,()=>{push(g,CX,thT-8-AR,CX,thT-8,st);lb.push(lab(g,s==='area'?'same push':'push',CX+44,thT-8-AR/2,{align:'left',color:ink}))});arrows++}
+    if(s==='area'||p.l>.01){fade(g,p.l,()=>{
+      /* the second arrow, beside the point, pressing down where the point meets the board */
+      const ax=CX+96;push(g,ax,YB-6-AR,ax,YB-6,st);lb.push(lab(g,'same push',ax+44,YB-6-AR/2,{align:'left',color:ink}));arrows++;
+      g.rrect(CX-HEAD[0]/2-6,headT-6,HEAD[0]+12,HEAD[1]+12,18,null,an,4);
+      lb.push(lab(g,'large area: low pressure',CX-HEAD[0]/2-24,headT+HEAD[1]/2,{align:'right',color:an}));
+      g.circle(CX,YB,34,null,an,4);
+      lb.push(lab(g,'tiny area: high pressure',CX-60,YB-48,{align:'right',color:an}))})}
+    last={stage:s,p:pRound(p),fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],travel:Math.round(dy*10)/10,sunk:Math.round(dy*10)/10,arrows,
+      labels:said_.slice(),texts:said_.slice(),minShape:st.min,headPx:HEAD[0],needlePx:NEED,thumbDent:0};SAID=null}
+  function parts(s,R){const g=g0(),L=plan(g,s,R),{CX,YB}=L,thT=YB+SINK*(s==='still'?0:1)-NEED-NECK[1]-HEAD[1]-THUMB[1],P={};
+    P.pin=rb(R.x0+2,(s==='still'?thT:thT-8-AR),R.W-4,YB+BOARD[1]-(s==='still'?thT:thT-8-AR));
+    if(s!=='still'){P.pin.x1=Math.max(P.pin.x1,CX+44+tw(g,s==='area'?'same push':'push',36))}
+    if(s==='area'){const headT=thT+THUMB[1];P.head=rb(CX-HEAD[0]/2-24-tw(g,'large area: low pressure',36),headT-6,tw(g,'large area: low pressure',36)+24+HEAD[0]+6,HEAD[1]+12);
+      P.point=rb(CX-60-tw(g,'tiny area: high pressure',36),YB-66,tw(g,'tiny area: high pressure',36)+60+34,100);
+      P.pin.x1=Math.max(P.pin.x1,CX+96+44+tw(g,'same push',36))}
+    return {L,P}}
+  return D.canvasSim(host,{stages:PINS,params,draw,dur:{still:700,push:1200,area:700},
+    bounds:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),u=uni(...Object.values(P)),pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}},
+    units:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),U=[ub(P.pin,'the pin, the thumb and the board',6)];
+      if(P.head)U.push(ub(P.head,'the large area',6));if(P.point)U.push(ub(P.point,'the tiny area',6));
+      const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>({stage:s,travelEnd:s==='still'?0:SINK,labels:s==='area'?['same push','same push','large area: low pressure','tiny area: high pressure']:s==='push'?['push']:[],
+      numbers:false,caption:null,cur:last.stage===s?last:null})})});
+
+/* ---------- card: the reading's card, 10.0 cm on a side, in gentle perspective (slide 6) ----------
+   The top face a parallelogram (--card2, 4 px --ink outline, 500 px across), its front edge 14 px thick; the dimension line "10.0 cm"
+   along its right edge. side: three push arrows down onto the top face (heads 60 px, 90 px apart), "air's push: 1,013 N" (--ink; F =
+   101,325 Pa × 0.0100 m²) and the chip "air: 101,325 Pa" (--an). both: three equal arrows up onto the bottom face, "1,013 N" under them
+   and "balanced: no net push" (--muted). No caption. */
+const CARDS=['side','both'];
+D.sim('card',function(host){
+  const st=stats();let last={};
+  const params={side:{b:0},both:{b:1}};
+  const W=500,SK=80,DP=130,TH=14,AL=120,Ftxt=NT(CARD_F),Ptxt='air: '+grp(fix(pu.to(AIR,'Pa').v,0))+NB+'Pa';
+  const TOPT="air's push: "+Ftxt,BAL='balanced: no net push';
+  function plan(g,R){const lw=Math.max(tw(g,TOPT,36),chipW(g,Ptxt,40),tw(g,BAL,36)),dimW=40+tw(g,CARD_CM.toFixed(1)+NB+'cm',36),
+    WW=lw+40+W+SK+dimW,HH=AL+DP+TH+AL+16+36,x0=R.x0+Math.max(0,(R.W-WW)/2)+lw+40,yF=R.y0+Math.max(0,(R.H-HH)/2)+AL+DP;
+    return {x0,yF,lw,fits:WW<=R.W+.5&&HH<=R.H+.5}}
+  /* the face points: (u, v) in 0..1 across the front edge and back into depth */
+  const pt=(L,u,v)=>[L.x0+u*W+v*SK,L.yF-v*DP];
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const L=plan(g,R),ink=g.c('ink'),c=g.ctx,s=I.stage;
+    const A=pt(L,0,0),B=pt(L,1,0),C=pt(L,1,1),Dd=pt(L,0,1);
+    /* the front edge's thickness, then the top face */
+    c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.lineTo(C[0],C[1]);c.lineTo(C[0],C[1]+TH);c.lineTo(B[0],B[1]+TH);c.lineTo(A[0],A[1]+TH);c.closePath();
+    c.fillStyle=D.mix(g.c('card2'),g.c('ink'),.12);c.fill();c.lineWidth=4;c.lineJoin='round';c.strokeStyle=ink;c.stroke();
+    c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.lineTo(C[0],C[1]);c.lineTo(Dd[0],Dd[1]);c.closePath();c.fillStyle=g.c('card2');c.fill();c.stroke();st.add(W);
+    /* the dimension line along the right edge, 28 px out, with end ticks */
+    const nx=DP,ny=SK,nl=Math.hypot(nx,ny),ox=nx/nl*28,oy=ny/nl*28,d0=[B[0]+ox,B[1]+oy+TH],d1=[C[0]+ox,C[1]+oy];
+    g.line(d0[0],d0[1],d1[0],d1[1],ink,3);[d0,d1].forEach(q=>g.line(q[0]-ox/2.5,q[1]-oy/2.5,q[0]+ox/2.5,q[1]+oy/2.5,ink,3));
+    const lb=[];lb.push(lab(g,CARD_CM.toFixed(1)+NB+'cm',(d0[0]+d1[0])/2+18,(d0[1]+d1[1])/2,{align:'left',color:ink}));
+    /* the air's push down onto the top face (the arrows' tips at the face's middle depth) */
+    const us=[.2,.5,.8],tips=us.map(u=>pt(L,u,.5));
+    tips.forEach(q=>push(g,q[0],q[1]-AL,q[0],q[1],st));
+    lb.push(lab(g,TOPT,tips[0][0]-50,tips[0][1]-AL+20,{align:'right',color:ink}));
+    lb.push(chip(g,Ptxt,tips[0][0]-50,tips[0][1]-AL+20-36-24,g.c('an'),{align:'right'}));
+    let up=0;if(p.b>.01){fade(g,p.b,()=>{const bt=us.map(u=>[A[0]+u*W,A[1]+TH]);bt.forEach(q=>push(g,q[0],q[1]+AL,q[0],q[1],st));up=3;
+      lb.push(lab(g,Ftxt,bt[1][0],bt[1][1]+AL+16+18,{color:ink}));lb.push(lab(g,BAL,bt[0][0]-50,bt[0][1]+AL/2,{align:'right'}))})}
+    last={stage:s,p:pRound(p),fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],areaM2:CARD_A,forceN:CARD_F,forceText:Ftxt,pressureText:Ptxt,arrowsTop:3,arrowsBottom:up,
+      cardPx:W,texts:said_.slice(),minShape:st.min};SAID=null}
+  function parts(R){const g=g0(),L=plan(g,R),x0=L.x0-40-L.lw,y0=L.yF-DP-AL-60,x1=L.x0+W+SK+40+tw(g,'10.0 cm',36)+18,y1=L.yF+TH+AL+16+36+4;return {L,P:{card:rb(x0,y0,x1-x0,y1-y0)}}}
+  return D.canvasSim(host,{stages:CARDS,params,draw,dur:700,
+    bounds:(p,I)=>{const R=room(host,I),{P}=parts(R),u=P.card,pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}},
+    units:(p,I)=>{const R=room(host,I),{P}=parts(R),U=[ub(P.card,'the card with its arrows',6)];const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>({stage:s,areaM2:CARD_A,forceN:CARD_F,forceText:Ftxt,pressureText:Ptxt,arrows:{top:3,bottom:s==='both'?3:0},caption:null,cur:last.stage===s?last:null})})});
+
+/* ---------- can: the collapsing can (slides 3 and 8) ----------
+   Scene (slide 3, the reading's opener drawn side-on): start, heat (3 s gentle steam loop), flip (1.5 s: the tongs turn the can over
+   into the dish of cold water), crush (0.3 s: the middle third pinches to 60% of the width; a crack mark beside it). No pressure, no
+   particle and no arrow on any scene stage. Particles (slide 8, the reading's canSim projector-first): the cutaway (320 x 400 px, 4 px
+   --ink), push arrows at a fifth, a half and four-fifths of its height on both side walls (outside pointing in, inside pointing out,
+   each 100 px per 101.325 kPa, heads 60 px), two pressure bars right of it (0 to 120 kPa, 80 px wide, --an), 60 px discs that never
+   touch each other, an arrow or a wall: inside three in each of the two lanes between the arrow rows, outside eight beside the can.
+   bal: room air inside and out. steam (1.5 s): on the hot plate, five air discs leave through the opening one by one and steam takes
+   their place; the chip 100 °C. cond (1.0 s, the answer picture; 1.0 s so the walk shot at 1.1 s shows the settled 2.3 kPa): upside down in the dish, four steam discs condense to two drops at
+   the inside top ("a few drops"), the inside bar falls to 2.3 kPa (labeled to one decimal), the inside arrows vanish under 6 px, the walls cave in; the chip
+   20 °C. cool (the what-if): upside down, every disc kept, 79.6 kPa inside, the can not crushed, "if the gas only cooled" above it.
+   Every chip and label outside the can. */
+const CANS=['start','heat','flip','crush','bal','steam','cond','cool'],CAN_SCENE=s=>['start','heat','flip','crush'].includes(s);
+const CAN_CAP={scene:['A drawing of a teacher demonstration.'],part:['A sketch, not to scale: particles drawn far larger, and far fewer.']};
+const kPa2=v=>fix(v,1)+NB+'kPa'; /* one decimal: 101.3, 79.6, 2.3 (teacher review R1: the answer line's rounding) */
+D.sim('can',function(host){
+  const st=stats();let last={};
+  (function(){const s=firstStage(host);if(s)captions(host,CAN_SCENE(s)?CAN_CAP.scene:CAN_CAP.part)})();
+  const params={start:{h:0,ph:0,fl:0,cr:0,sx:0,cd:0,pin:CAN_IN.bal.v},heat:{h:1,ph:1,fl:0,cr:0,sx:0,cd:0,pin:CAN_IN.bal.v},
+    flip:{h:1,ph:1,fl:1,cr:0,sx:0,cd:0,pin:CAN_IN.bal.v},crush:{h:1,ph:1,fl:1,cr:1,sx:0,cd:0,pin:CAN_IN.bal.v},
+    bal:{h:0,ph:0,fl:0,cr:0,sx:0,cd:0,pin:CAN_IN.bal.v},steam:{h:0,ph:0,fl:0,cr:0,sx:1,cd:0,pin:CAN_IN.steam.v},
+    cond:{h:0,ph:0,fl:0,cr:0,sx:1,cd:1,pin:CAN_IN.cond.v},cool:{h:0,ph:0,fl:0,cr:0,sx:1,cd:0,pin:CAN_IN.cool.v}};
+  /* the pinch of a side wall at height t (0..1 along the can) for crush amount q: up to 20% of the width, a smooth bump over the
+     middle (zero outside the middle half), so the middle third narrows to about 60% */
+  const pinch=(t,q,w)=>{const d=Math.abs(t-.5);return d>=.25?0:q*.2*w*Math.pow(Math.cos(d/.25*Math.PI/2),2)};
+  /* ===== the scene ===== */
+  const SC={W:200,H:290,plate:[380,60],dish:[420,130],water:100,rise:64};
+  function planScene(g,R){const lL=Math.max(tw(g,'hot plate',36),tw(g,'heating',36)),lR=tw(g,'cold water',36),gap=150;
+    const WW=lL+16+SC.plate[0]+gap+SC.dish[0]+16+lR,x0=R.x0+Math.max(0,(R.W-WW)/2),yb=R.y1-2;
+    const px=x0+lL+16,dx=px+SC.plate[0]+gap;return {px,dx,yb,pcx:px+SC.plate[0]/2,dcx:dx+SC.dish[0]/2,fits:WW<=R.W+.5&&SC.H+SC.plate[1]+SC.rise+6<=R.H+.5}}
+  /* the can's outline in its own frame (centre 0,0; height along y), pinched by q; up: the opening at the top */
+  function canPath(c,w,h,q){const N=24,top=-h/2,bot=h/2,sh=16,taper=18;c.beginPath();
+    c.moveTo(-w/2+taper,top);c.lineTo(w/2-taper,top);c.lineTo(w/2,top+sh+8);
+    for(let i=0;i<=N;i++){const t=i/N,y=top+sh+8+(h-sh-8-12)*t;c.lineTo(w/2-pinch((y-top)/h,q,w),y)}
+    c.quadraticCurveTo(w/2,bot,w/2-12,bot);c.lineTo(-w/2+12,bot);c.quadraticCurveTo(-w/2,bot,-w/2,bot-12);
+    for(let i=N;i>=0;i--){const t=i/N,y=top+sh+8+(h-sh-8-12)*t;c.lineTo(-w/2+pinch((y-top)/h,q,w),y)}c.closePath()}
+  function drawScene(g,p,I,R){const L=planScene(g,R),ink=g.c('ink'),metal=g.c('metal'),c=g.ctx,s=I.stage,lb=[];
+    const {px,dx,yb}=L;
+    /* the hot plate and its heating edge */
+    g.rrect(px,yb-SC.plate[1],SC.plate[0],SC.plate[1],10,metal,ink,4);st.add(SC.plate[1]);
+    if(p.h>.01)fade(g,p.h,()=>g.line(px+10,yb-SC.plate[1]+2,px+SC.plate[0]-10,yb-SC.plate[1]+2,g.c('temp'),6));
+    lb.push(lab(g,'hot plate',px-16,yb-SC.plate[1]-28,{align:'right',color:ink}));
+    if(p.h>.01)fade(g,p.h,()=>lb.push(lab(g,'heating',px-16,yb-SC.plate[1]+18,{align:'right',color:g.c('temp')})));
+    /* the dish of cold water: glass 3 px --ink (open at the top), the water --water */
+    const dw=SC.dish[0],dh=SC.dish[1];g.rrect(dx+3,yb-SC.water,dw-6,SC.water-3,10,g.c('water'),null);
+    c.beginPath();c.moveTo(dx,yb-dh);c.lineTo(dx,yb-10);c.quadraticCurveTo(dx,yb,dx+10,yb);c.lineTo(dx+dw-10,yb);c.quadraticCurveTo(dx+dw,yb,dx+dw,yb-10);c.lineTo(dx+dw,yb-dh);
+    c.lineWidth=3;c.strokeStyle=ink;c.stroke();st.add(dh);
+    lb.push(lab(g,'cold water',dx+dw+16,yb-SC.water/2,{align:'left',color:ink}));
+    /* the can: from the plate (upright) to the dish (upside down, its opening 40 px under the water), lifted 50 px on the way */
+    const t=ez(p.fl),cx=lerp(L.pcx,L.dcx,t),cy=yb-SC.plate[1]-SC.H/2-50*Math.sin(Math.PI*t),ang=Math.PI*t;
+    c.save();c.translate(cx,cy);c.rotate(ang);canPath(c,SC.W,SC.H,ez(p.cr));c.fillStyle=metal;c.fill();c.lineWidth=4;c.lineJoin='round';c.strokeStyle=ink;c.stroke();
+    /* a little water at the bottom (seen through a window in the drawing), until the can turns over */
+    if(p.fl<.5)fade(g,1-p.fl*2,()=>{c.beginPath();c.rect(-SC.W/2+14,SC.H/2-58,SC.W-28,36);c.fillStyle=g.c('water');c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke()});
+    /* the opening, a dark slot in the lid */
+    g.rrect(-28,-SC.H/2-2,56,10,5,ink,null);
+    /* the can's rims: the neck joint under the lid and the chime above the base (3 px --ink) */
+    g.line(-SC.W/2+2,-SC.H/2+24,SC.W/2-2,-SC.H/2+24,ink,3);g.line(-SC.W/2+4,SC.H/2-14,SC.W/2-4,SC.H/2-14,ink,3);c.restore();st.add(SC.W);
+    /* the tongs: two 3 px --ink jaws from a handle at the upper right to the can's sides */
+    /* the tongs: two 3 px --ink jaws from a handle up and right of the can to the can's right-hand edge on screen (where the line through
+       its centre leaves the turning outline), so they never cross the can */
+    if(p.fl>.01){const a=clamp(p.fl*4,0,1),cs=Math.abs(Math.cos(ang)),sn=Math.abs(Math.sin(ang)),e=Math.min(cs>1e-6?SC.W/2/cs:1e9,sn>1e-6?SC.H/2/sn:1e9)+3-pinch(.5,ez(p.cr),SC.W)*cs,hx=cx+SC.W/2+150,hy=cy-120;
+      fade(g,a,()=>[-16,16].forEach(v=>g.line(hx,hy,cx+e,cy+v,ink,3)))}
+    /* the steam lines: three wavy 4 px --muted lines rising from the opening, moving through three slow cycles while heating */
+    if(p.h>.01&&p.fl<.99){const a=p.h*(1-p.fl),ty=yb-SC.plate[1]-SC.H-6,ph=p.ph*3*2*Math.PI;
+      fade(g,a,()=>{[-34,0,34].forEach((ox,i)=>{c.beginPath();for(let k=0;k<=SC.rise/4;k++){const yy=ty-k*4,xx=L.pcx+ox+9*Math.sin(ph+k*.55+i*1.7);k?c.lineTo(xx,yy):c.moveTo(xx,yy)}
+        c.lineWidth=4;c.lineCap='round';c.strokeStyle=g.c('muted');c.stroke()});lb.push(lab(g,'steam',L.pcx+70,ty-SC.rise/2,{align:'left'}))})}
+    /* the crack mark: three short strokes beside the pinched middle, on the side away from the tongs */
+    if(p.cr>.01)fade(g,ez(p.cr),()=>{const x=L.dcx-SC.W/2*.8-14,y=yb-SC.plate[1]-SC.H/2;[[0,-22,-26,-30],[-4,0,-32,0],[0,22,-26,30]].forEach(([a,b,cc,d])=>g.line(x+a,y+b,x+cc,y+d,ink,4))});
+    return {L,lb,crushed:p.cr>.5,flipped:p.fl>.5}}
+  /* ===== the cutaway ===== */
+  const CW=320,CH=400,AR=100,ROWS=[.2,.5,.8],MID=CW/2,SPOTS=[[90,140],[MID,140],[230,140],[90,260],[MID,260],[230,260]];
+  /* the five air discs that leave on steam: their paths (can frame: u across from the left outer edge, v down from the lid) and windows */
+  const LEAVE=[{i:1,path:[[MID,140],[MID,-40]],w:[0,.3]},{i:0,path:[[90,140],[MID,140],[MID,-40]],w:[.14,.44]},{i:2,path:[[230,140],[MID,140],[MID,-40]],w:[.28,.58]},
+    {i:4,path:[[MID,260],[MID,140],[MID,-40]],w:[.42,.72]},{i:5,path:[[230,260],[MID,260],[MID,140],[MID,-40]],w:[.56,.86]}];
+  const STAYS=3,KEEP=2;  /* the air disc that stays; the steam disc that stays on cond */
+  const along=(path,t)=>{if(t<=0)return path[0];if(t>=1)return path[path.length-1];const seg=[];let tot=0;for(let k=1;k<path.length;k++){const d=Math.hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]);seg.push(d);tot+=d}
+    let x=t*tot;for(let k=0;k<seg.length;k++){if(x<=seg[k]){const f=x/seg[k];return [lerp(path[k][0],path[k+1][0],f),lerp(path[k][1],path[k+1][1],f)]}x-=seg[k]}return path[path.length-1]};
+  /* where a leaving disc is at sx (can frame) and how opaque (it fades over the 40 px above the lid) */
+  const leaving=(l,sx)=>{const t=clamp((sx-l.w[0])/(l.w[1]-l.w[0]),0,1),q=along(l.path,ez(t)),a=t>=1?0:q[1]<0?clamp(1+q[1]/40,0,1):1;return {u:q[0],v:q[1],a}};
+  /* a steam disc fades in at a spot (over 0.1 of the play) once no leaving disc is within 64 px of it: they never touch */
+  const STEAM_IN=SPOTS.map((sp,i)=>{if(i===STAYS)return null;let last=0;for(let k=0;k<=400;k++){const sx=k/400;
+    if(LEAVE.some(l=>{const d=leaving(l,sx);return d.a>0&&Math.hypot(d.u-sp[0],d.v-sp[1])<64}))last=sx}return Math.min(.9,last+.005)});
+  const OUT=[[-242,30],[-158,120],[-242,210],[-158,300],[CW+154,45],[CW+154,145],[CW+154,245],[CW+154,345]];  /* outside discs (u, v down from the can's top) */
+  /* the can at the left (its outside discs 272 px left of it), the bars right of the right-hand discs, the legend in two rows above the bars */
+  function planPart(g,R){const canX=R.x0+284,yb=R.y1-4,b1=canX+CW+154+30+120,b2=b1+200,legX=b1-100,legW=60+14+Math.max(tw(g,'nitrogen (air)',36),tw(g,'steam (water vapor)',36));
+    return {canX,yb,b1,b2,legX,legW,kpx:2.4,fits:Math.max(b2+100,legX+legW)<=R.x1+.5&&CH+60+30<=R.H+.5}}
+  function drawPart(g,p,I,R){const L=planPart(g,R),ink=g.c('ink'),an=g.c('an'),c=g.ctx,s=I.stage,lb=[],up=s==='bal'||s==='steam';
+    const {canX}=L,top=up?L.yb-60-CH:L.yb-36-CH,q=s==='cond'?ez(p.cd):0,Y=v=>up?top+v:top+CH-v,discs=[],arrows=[];
+    /* the hot plate (upright) or the dish (upside down) */
+    if(up){g.rrect(canX-20,L.yb-60,CW+40,60,10,g.c('metal'),ink,4);st.add(60);if(p.sx>.01)fade(g,p.sx,()=>g.line(canX-10,L.yb-58,canX+CW+10,L.yb-58,g.c('temp'),6))}
+    else{const dx=canX-60,dw=CW+120,dt=L.yb-70;g.rrect(dx+3,dt+14,dw-6,56-3,10,g.c('water'),null);c.beginPath();c.moveTo(dx,dt);c.lineTo(dx,L.yb-10);c.quadraticCurveTo(dx,L.yb,dx+10,L.yb);
+      c.lineTo(dx+dw-10,L.yb);c.quadraticCurveTo(dx+dw,L.yb,dx+dw,L.yb-10);c.lineTo(dx+dw,dt);c.lineWidth=3;c.strokeStyle=ink;c.stroke();st.add(70)}
+    /* the cutaway: interior --card, the side walls pinched by q, the base, the lid with its 80 px opening */
+    const N=40,wallL=[],wallR=[];for(let k=0;k<=N;k++){const v=k/N*CH,o=pinch(v/CH,q,CW);wallL.push([canX+o,Y(v)]);wallR.push([canX+CW-o,Y(v)])}
+    c.beginPath();wallL.forEach(([x,y],k)=>k?c.lineTo(x,y):c.moveTo(x,y));for(let k=N;k>=0;k--)c.lineTo(wallR[k][0],wallR[k][1]);c.closePath();c.fillStyle=g.c('card');c.fill();
+    c.lineWidth=4;c.lineJoin='round';c.strokeStyle=ink;[wallL,wallR].forEach(W=>{c.beginPath();W.forEach(([x,y],k)=>k?c.lineTo(x,y):c.moveTo(x,y));c.stroke()});
+    g.line(canX,Y(CH),canX+CW,Y(CH),ink,4);g.line(canX,Y(0),canX+CW/2-40,Y(0),ink,4);g.line(canX+CW/2+40,Y(0),canX+CW,Y(0),ink,4);st.add(CW);
+    /* the push arrows: outside in, inside out; length ∝ pressure (100 px at 101.325 kPa) */
+    const Lout=AR*CAN_OUT.v/CAN_OUT.v,Lin=AR*p.pin/CAN_OUT.v;
+    ROWS.forEach(f=>{const v=f*CH,o=pinch(f,q,CW),y=Y(v);
+      [[canX-2+o-Lout,canX-2+o],[canX+CW+2-o+Lout,canX+CW+2-o],[canX+2+o+Lin,canX+2+o],[canX+CW-2-o-Lin,canX+CW-2-o]].forEach(([x0,x1],k)=>{const bx=push(g,x0,y,x1,y,st);if(bx)arrows.push({x0,x1,y,k})})});
+    /* the discs: inside (the lanes), outside (beside the can) */
+    const D2=60,r=D2/2,P=[];
+    SPOTS.forEach(([u,v],i)=>{const lv=LEAVE.find(l=>l.i===i);
+      if(lv){const d=leaving(lv,p.sx);if(d.a>.01)P.push({u:d.u,v:d.v,k:'N2',a:d.a,inside:d.v>=0,col:true});
+        const sa=clamp((p.sx-STEAM_IN[i])/.1,0,1)*(i===KEEP?1:1-q);if(sa>.01)P.push({u,v,k:'steam',a:sa,inside:true})}
+      else P.push({u,v,k:'N2',a:1,inside:true})});
+    OUT.forEach(([u,v])=>P.push({u,v,k:'N2',a:1,out:true}));
+    P.forEach(d=>{const x=canX+d.u,y=d.out?top+d.v+30:Y(d.v);d.x=x;d.y=y;fade(g,d.a,()=>disc(g,x,y,r,d.k,d.a>.9?st:null));if(d.a>.05)discs.push(d)});
+    /* the drops at the inside top (the base, upside down), condensing */
+    let drops=0;if(s==='cond'&&q>.01){fade(g,q,()=>[[MID-45,362],[MID+45,362]].forEach(([u,v])=>{g.circle(canX+u,Y(v),r,g.c('water'),ink,3);st.add(D2)}));drops=2;
+      lb.push(lab(g,'a few drops',canX+CW/2,top-30,{color:ink}))}
+    /* the bars: inside and outside, 0 to 120 kPa, --an fill; values above, names under, the axis title above them */
+    const base=L.yb-60,bw=80;[[L.b1,p.pin,'inside'],[L.b2,CAN_OUT.v,'outside']].forEach(([bx,v,nm])=>{const hgt=v*L.kpx;g.rrect(bx-bw/2,base-hgt,bw,Math.max(hgt,1),6,D.mix(an,g.c('card'),.25),an,3);st.add(bw);
+      lb.push(lab(g,kPa2(v),bx,base-hgt-26,{color:an}));lb.push(lab(g,nm,bx,base+30))});
+    g.line(L.b1-70,base,L.b2+70,base,ink,3);
+    lb.push(lab(g,'pressure (kPa)',(L.b1+L.b2)/2,base-120*L.kpx-28));
+    /* the legend (top right) and the stage's chips */
+    const leg=[['N2','nitrogen (air)'],['steam','steam (water vapor)']];leg.forEach(([k,t],i)=>{const y=R.y0+32+i*70;disc(g,L.legX+r,y,r,k,st);lb.push(lab(g,t,L.legX+D2+14,y,{align:'left',color:ink}))});
+    if(s==='steam'&&p.sx>.01)fade(g,p.sx,()=>lb.push(chip(g,T_STEAM_C+NB+'°C',canX-36,L.yb-30,g.c('temp'),{align:'right',bg:g.c('card2')})));
+    if(s==='cond')lb.push(chip(g,T_COLD_C+NB+'°C',canX-76,L.yb-30,g.c('temp'),{align:'right',bg:g.c('card2')}));
+    if(s==='cool')lb.push(lab(g,'if the gas only cooled',canX+CW/2,top-30));
+    /* clearances (the bench): disc to disc, disc to arrow, disc to wall */
+    let gD=null,gA=null,gW=null;const minS=(a,b)=>a==null?b:Math.min(a,b);
+    for(let i=0;i<discs.length;i++)for(let j=i+1;j<discs.length;j++)gD=minS(gD,Math.hypot(discs[i].x-discs[j].x,discs[i].y-discs[j].y)-2*r-3);
+    discs.forEach(d=>{arrows.forEach(a=>{const xa=Math.min(a.x0,a.x1),xb=Math.max(a.x0,a.x1),dir=Math.sign(a.x1-a.x0),hx=a.x1-dir*HEAD_L;
+        const ds=Math.hypot(Math.max(xa-d.x,0,d.x-xb),d.y-a.y)-2,dh=Math.hypot(Math.max(Math.min(hx,a.x1)-d.x,0,d.x-Math.max(hx,a.x1)),Math.max(0,Math.abs(d.y-a.y)-HEAD_W/2));
+        gA=minS(gA,Math.min(ds,dh)-r-1.5)});
+      [wallL,wallR].forEach(W=>W.forEach(([x,y])=>{gW=minS(gW,Math.hypot(d.x-x,d.y-y)-r-1.5-2)}));
+      if(!d.out){gW=minS(gW,Math.abs(d.y-Y(CH))-r-1.5-2);if(Math.abs(d.x-canX-MID)>40)gW=minS(gW,Math.abs(d.y-Y(0))-r-1.5-2);
+        else [MID-40,MID+40].forEach(u=>{gW=minS(gW,Math.hypot(d.x-canX-u,d.y-Y(0))-r-1.5-2)})}});
+    const counts={inAir:discs.filter(d=>d.inside&&d.k==='N2'&&d.a>.5).length,inSteam:discs.filter(d=>d.inside&&d.k==='steam'&&d.a>.5).length,out:discs.filter(d=>d.out).length};
+    return {L,lb,canRect:[canX,top,CW,CH],crushed:q>.5,flipped:!up,drops,counts,gapDisc:gD,gapArrow:gA,gapWall:gW,arrowsIn:arrows.filter(a=>a.k>=2).length,arrowsOut:arrows.filter(a=>a.k<2).length}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,X=CAN_SCENE(s)?drawScene(g,p,I,R):drawPart(g,p,I,R);
+    const r1=v=>v==null?null:Math.round(v*10)/10;
+    last={stage:s,p:pRound(p),fits:X.L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],scene:CAN_SCENE(s),crushed:X.crushed,flipped:X.flipped,drops:X.drops||0,counts:X.counts||null,
+      cutPx:CAN_SCENE(s)?null:[CW,CH],labelsOutside:CAN_SCENE(s)?null:X.lb.every(b=>{const [x,y,w,h]=X.canRect;return b.x1<=x||b.x0>=x+w||b.y1<=y||b.y0>=y+h}),
+      gapDisc:r1(X.gapDisc),gapArrow:r1(X.gapArrow),gapWall:r1(X.gapWall),arrowsIn:X.arrowsIn||0,arrowsOut:X.arrowsOut||0,pin:CAN_SCENE(s)?null:Math.round(p.pin*1e5)/1e5,
+      texts:said_.slice(),minShape:st.min,labelBoxes:X.lb.map(b=>[Math.round(b.x0),Math.round(b.y0),Math.round(b.x1),Math.round(b.y1)])};SAID=null}
+  function parts(s,R){const g=g0(),P={};
+    if(CAN_SCENE(s)){const L=planScene(g,R);P.scene=rb(L.px-16-Math.max(tw(g,'hot plate',36),tw(g,'heating',36)),R.y0,L.dx+SC.dish[0]+16+tw(g,'cold water',36)-(L.px-16-Math.max(tw(g,'hot plate',36),tw(g,'heating',36))),R.H);return {P}}
+    const L=planPart(g,R),up=s==='bal'||s==='steam',top=up?L.yb-60-CH:L.yb-36-CH;
+    P.can=rb(R.x0,top-60,L.canX+CW+154+30-R.x0,L.yb-(top-60));P.bars=rb(L.legX,R.y0,Math.max(L.b2+100,L.legX+L.legW)-L.legX,L.yb-R.y0);return {P}}
+  return D.canvasSim(host,{stages:CANS,params,draw,dur:{start:700,heat:3000,flip:1500,crush:300,bal:700,steam:1500,cond:1000,cool:1},
+    bounds:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),u=uni(...Object.values(P)),pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}},
+    units:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),U=P.scene?[ub(P.scene,'the demonstration',6)]:[ub(P.can,'the can with its arrows',6),ub(P.bars,'the two bars with their labels',6)];
+      const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const sc=CAN_SCENE(s),pi=sc?null:CAN_IN[s];
+      return {stage:s,scene:sc,caption:(sc?CAN_CAP.scene:CAN_CAP.part)[0],inside:sc?null:pi.v,outside:sc?null:CAN_OUT.v,insideText:sc?null:kPa2(pi.v),
+        pushPerCm2:sc?null:canPush(s),crushed:s==='crush'||s==='cond',arrows:!sc,bars:!sc,particles:!sc,pressures:!sc,
+        arrowLen:sc?null:{out:AR,in:AR*pi.v/CAN_OUT.v},legend:sc?null:['nitrogen (air)','steam (water vapor)'],cur:last.stage===s?last:null}}})});
+
+/* ---------- baro: Torricelli's barometer (slides 9 and 13) ----------
+   A glass tube (3 px --ink, 70 px wide) 1 m long at 0.38 px per mm (380 px), a dish (glass 3 px --ink, --metal mercury), a millimeter
+   scale left of the dish from the mercury's surface (0 to 900 mm in 342 px, ticks every 100 mm, labels every 200 mm to 600 and "760",
+   its tick --an with a dashed guide to the tube). fill: the tube upright right of the dish, full, a stopper at its open end ("full of
+   mercury"). flip (1.5 s): the first 60% turns the tube over about its middle, the open end down into the dish (inside the panel);
+   then the stopper goes under the mercury and the column sinks to 760 mm; "almost empty (a vacuum)" beside the space above it and
+   "760 mm" (--an) at its top. push (the answer picture): three push arrows down onto the open mercury ("the air pushes here") and a
+   thin up-arrow inside the column ("held up"). Places (slide 13): the barometer left, a plot right (pressure 0 to 110 kPa up, from
+   zero; elevation 0 to 9,000 ft across; ticks every 25 kPa and 3,000 ft; points 60 px --an with an --ink edge); the column eases
+   (0.8 s) to each place's height (ATM × 760 ÷ 101.325); the place's name and elevation over its kPa chip; hou replaces Galveston's
+   point; from mcd on the earlier points keep a short label ("Galveston, Houston" for the sea-level point). No atm, percent or psi. */
+const BAROS=['fill','flip','push','galv','hou','mcd','guad'],BARO_PL={galv:'galveston',hou:'houston',mcd:'mcdonald',guad:'guadalupe'};
+const BARO_PLACES=s=>!!BARO_PL[s];
+const BARO_CAP={hg:['A drawing: mercury is toxic, so it is never used in class.'],pl:['Pressures from the U.S. Standard Atmosphere, 1976: average conditions, not a weather reading.']};
+const PXMM=.38,TUBE_PX=1000*PXMM,TUBE_W=70,SUNK=35,DISH=[420,90],HG=55,TUBE_DX=130;
+/* the dish's width: 700 px on slide 9 (fill, flip, push: the drawing spans the wide room, the walk's one-third gate), 420 px beside
+   the plot on the places stages */
+const dishW=s=>BARO_PLACES(s)?DISH[0]:700,airXs=(dx,w)=>[dx+49,dx+Math.round(w*.55),dx+Math.round(w*.8)];
+/* the column (mm above the dish's surface) when the tube is full: the inside of the closed end, 4 px under the glass's top */
+const FULL_MM=(TUBE_PX-SUNK-4)/PXMM;
+D.sim('baro',function(host){
+  const st=stats();let last={};
+  (function(){const s=firstStage(host);if(s)captions(host,BARO_PLACES(s)?BARO_CAP.pl:BARO_CAP.hg)})();
+  const colOf=s=>BARO_PLACES(s)?colMm(PL[BARO_PL[s]].P):s==='fill'?FULL_MM:COL_1ATM;
+  const params=Object.fromEntries(BAROS.map(s=>[s,{fl:s==='fill'?0:1,ar:s==='push'?1:0,col:colOf(s)}]));
+  const SCALE_L=['0','200','400','600','760'],mmL=v=>grp(fix(v,0))+NB+'mm';
+  /* the barometer's layout: dx the dish's left edge, ys the mercury's surface, tc the tube's centre in the dish, xf the tube's centre
+     on fill (right of the dish) */
+  function planB(g,R,s){const sl=Math.max(...SCALE_L.map(t=>tw(g,t,36)))+30+22,yb=R.y1,ys=yb-HG;
+    const DW=dishW(s),fillW=TUBE_W+60+16+tw(g,'full of mercury',36),pushW=Math.round(DW*.675)+tw(g,'the air pushes here',36)/2;
+    const right=BARO_PLACES(s)?DW:Math.max(DW+fillW,pushW),W=sl+right;
+    const dx=BARO_PLACES(s)?R.x0+sl+10:R.x0+Math.max(0,(R.W-W)/2)+sl;
+    return {dx,ys,yb,DW,tc:dx+TUBE_DX,xf:dx+DW+60+TUBE_W/2,sx:dx-22,W,right:dx+right}}
+  /* the plot's layout, right of the barometer */
+  function planP(g,R,B){const px0=B.dx+DISH[0]+150,ya=R.y1-90,kp=Math.min(3.3,(ya-R.y0-48)/110),W=Math.min(600,R.x1-80-px0);return {px0,ya,kp,kx:W/9000,W}}
+  const ptXY=(P,k)=>{const q=PL[k];return [P.px0+q.ft*P.kx,P.ya-q.kPa*P.kp]};
+  function tube(g,cx,cy,ang,colPx,stopA,sc){const c=g.ctx,ink=g.c('ink'),metal=g.c('metal');
+    /* in the tube's own frame: the open end at y = -TUBE_PX/2 (up on fill), the closed, rounded end at +TUBE_PX/2; turned by ang (-pi
+       after the flip: the open end down); the mercury fills colPx from the open end */
+    c.save();c.translate(cx,cy);c.rotate(ang);
+    const y0=-TUBE_PX/2,hg=Math.min(colPx,TUBE_PX-4);
+    if(hg>0)g.rrect(-TUBE_W/2+3,y0,TUBE_W-6,hg,hg>=TUBE_PX-6?24:2,metal,null);
+    c.beginPath();c.moveTo(-TUBE_W/2,y0);c.lineTo(-TUBE_W/2,TUBE_PX/2-TUBE_W/2);c.arc(0,TUBE_PX/2-TUBE_W/2,TUBE_W/2,Math.PI,0,true);c.lineTo(TUBE_W/2,y0);
+    c.lineWidth=3;c.strokeStyle=ink;c.stroke();st.add(TUBE_W);
+    if(stopA>.01)fade(g,stopA,()=>g.rrect(-TUBE_W/2-6,y0-20,TUBE_W+12,26,6,g.c('card2'),ink,3));
+    c.restore()}
+  function drawBaro(g,p,I,R){const s=I.stage,B=planB(g,R,s),ink=g.c('ink'),an=g.c('an'),c=g.ctx,lb=[];
+    const {dx,ys,yb,tc,xf,sx}=B;
+    /* the dish: mercury, then the glass (open at the top) */
+    const DW=B.DW;g.rrect(dx+3,ys,DW-6,yb-3-ys,8,g.c('metal'),null);st.add(DISH[1]);
+    c.beginPath();c.moveTo(dx,yb-DISH[1]);c.lineTo(dx,yb-10);c.quadraticCurveTo(dx,yb,dx+10,yb);c.lineTo(dx+DW-10,yb);c.quadraticCurveTo(dx+DW,yb,dx+DW,yb-10);
+    c.lineTo(dx+DW,yb-DISH[1]);c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+    /* the play: r the turn (0 to 1 over the first 60%), then the stopper (60 to 70%) and the sink (65 to 100%) */
+    const fl=clamp(p.fl,0,1),r=clamp(fl/.6,0,1),e=ez(r),ang=-Math.PI*e,stopA=1-clamp((fl-.6)/.1,0,1);
+    const c0=[xf,yb-TUBE_PX/2],c1=[tc,ys+SUNK-TUBE_PX/2],cx=lerp(c0[0],c1[0],e),cy=lerp(c0[1],c1[1],e);
+    const sink=s==='flip'?ez(clamp((fl-.65)/.35,0,1)):1,mm=s==='flip'?lerp(FULL_MM,COL_1ATM,sink):s==='fill'?FULL_MM:p.col;
+    const colPx=(s==='fill'||(s==='flip'&&fl<.65))?TUBE_PX-4:mm*PXMM+SUNK;
+    tube(g,cx,cy,ang,colPx,s==='fill'||s==='flip'?stopA:0);
+    const upright=s!=='fill'&&!(s==='flip'&&r<1),scaleA=s==='fill'?0:s==='flip'?clamp((fl-.6)/.3,0,1):1;
+    /* the scale */
+    if(scaleA>.01)fade(g,scaleA,()=>{g.line(sx,ys,sx,ys-900*PXMM,ink,3);
+      for(let v=0;v<=900;v+=100){const y=ys-v*PXMM;g.line(sx-(v%200?12:20),y,sx,y,ink,3)}
+      ['0','200','400','600'].forEach(t=>lb.push(lab(g,t,sx-30,ys-(+t)*PXMM,{align:'right',color:ink})));
+      const y7=ys-COL_1ATM*PXMM;g.line(sx-26,y7,sx,y7,an,4);g.line(sx+4,y7,tc-TUBE_W/2-4,y7,an,2,[8,8]);lb.push(lab(g,'760',sx-30,y7,{align:'right',color:ink}));
+      lb.push(lab(g,'mm',sx,ys-900*PXMM-30,{color:ink}))});
+    const tx=tc+TUBE_W/2+16,top=ys+SUNK-TUBE_PX,colTop=ys-mm*PXMM;
+    if(s==='fill'||(s==='flip'&&fl<.15))fade(g,s==='fill'?1:1-fl/.15,()=>lb.push(lab(g,'full of mercury',xf+TUBE_W/2+16,yb-TUBE_PX/2,{align:'left',color:ink})));
+    if(s==='flip'||s==='push'){const a=s==='flip'?sink:1;
+      fade(g,a,()=>lb.push(lab(g,'almost empty (a vacuum)',tx,top+12,{align:'left'})));
+      /* the column's height, at the column's final top, once the column has nearly settled there */
+      const a7=s==='flip'?clamp((sink-.7)/.3,0,1):1;fade(g,a7,()=>lb.push(lab(g,mmL(COL_1ATM),tx,ys-COL_1ATM*PXMM+16,{align:'left',color:an})))}
+    let arrows=0,held=false;
+    if(s==='push'&&p.ar>.01)fade(g,p.ar,()=>{const AX=airXs(dx,DW);AX.forEach(x=>{push(g,x,ys-100,x,ys-2,st);arrows++});
+      /* the label centred over the two arrows right of the tube */
+      lb.push(lab(g,'the air pushes here',(AX[1]+AX[2])/2,ys-128,{color:ink}));
+      /* the column held up: a thin arrow inside the mercury */
+      push(g,tc,ys+20,tc,ys-200,st,{lw:4});held=true;lb.push(lab(g,'held up',tx,ys-200,{align:'left',color:ink}))});
+    if(BARO_PLACES(s))lb.push(lab(g,mmL(p.col),tx,colTop+16,{align:'left',color:an}));
+    return {B,lb,mm,upright,arrows,held,ang,tubeC:[cx,cy]}}
+  function drawPlot(g,p,I,R,B){const s=I.stage,P=planP(g,R,B),ink=g.c('ink'),an=g.c('an'),lb=[],pts=[];
+    g.line(P.px0,P.ya,P.px0+P.W,P.ya,ink,3);g.line(P.px0,P.ya,P.px0,P.ya-110*P.kp,ink,3);
+    for(let v=0;v<=100;v+=25){const y=P.ya-v*P.kp;g.line(P.px0-12,y,P.px0,y,ink,3);lb.push(lab(g,String(v),P.px0-44,y,{align:'right',color:ink}))}
+    for(let f=0;f<=9000;f+=3000){const x=P.px0+f*P.kx;g.line(x,P.ya,x,P.ya+12,ink,3);lb.push(lab(g,grp(String(f)),x,P.ya+32,{color:ink}))}
+    lb.push(lab(g,'pressure (kPa)',P.px0-44-tw(g,'100',36),P.ya-110*P.kp-30,{align:'left'}));lb.push(lab(g,'elevation (ft)',P.px0+P.W/2,P.ya+72));
+    const cur=BARO_PL[s],order=['galv','hou','mcd','guad'],ix=order.indexOf(s);
+    /* the points shown: hou replaces galv; from mcd on the sea-level point (Houston's) stays with the shared label */
+    const show=ix<=1?[cur]:ix===2?['houston','mcdonald']:['houston','mcdonald','guadalupe'];
+    show.forEach(k=>{const [x,y]=ptXY(P,k);g.circle(x,y,30,an,ink,3);st.add(60);pts.push({k,x,y,kPa:PL[k].kPa})});
+    const r=30;
+    if(ix>=2){const [x,y]=ptXY(P,'houston');lb.push(lab(g,'Galveston, Houston',x+r+16,y,{align:'left',color:ink}))}
+    if(ix===3){const [x,y]=ptXY(P,'mcdonald');lb.push(lab(g,PL.mcdonald.name,x-r-14,y,{align:'right',color:ink}))}
+    /* the current place: its name and elevation over its kPa chip; right of the point at sea level, under it higher up */
+    const q=PL[cur],[x,y]=ptXY(P,cur),L1=q.name+', '+grp(String(q.ft))+NB+'ft',C1=kPaT(q.kPa);
+    if(ix<=1){lb.push(lab(g,L1,x+r+16,y,{align:'left',color:ink}));lb.push(chip(g,C1,x+r+16,y+56,an,{align:'left'}))}
+    else{const w=Math.max(tw(g,L1,36),chipW(g,C1,40)),cx=Math.min(x,R.x1-w/2);lb.push(lab(g,L1,cx,y+r+32,{color:ink}));lb.push(chip(g,C1,cx,y+r+32+18+8+30,an))}
+    return {P,lb,pts}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,X=drawBaro(g,p,I,R),Y=BARO_PLACES(s)?drawPlot(g,p,I,R,X.B):null;
+    last={stage:s,p:pRound(p),fits:(BARO_PLACES(s)?planP(g,R,X.B).px0+600+40<=R.x1+.5:X.B.W<=R.W+.5)&&X.B.ys-900*PXMM-48>=R.y0-.5,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],
+      colMm:Math.round(X.mm*100)/100,colPx:Math.round(X.mm*PXMM*10)/10,tubePx:TUBE_PX,pxPerMm:PXMM,upright:X.upright,dishArrows:X.arrows,heldUp:X.held,
+      points:Y?Y.pts.map(q=>({k:q.k,x:Math.round(q.x),y:Math.round(q.y),kPa:Math.round(q.kPa*1000)/1000,onCurve:Math.abs(q.kPa-ATM(PLACES[q.k].m).P/1000)<1e-9})):null,
+      axisFrom:Y?0:null,texts:said_.slice(),minShape:st.min};SAID=null}
+  function parts(s,R){const g=g0(),B=planB(g,R,s),P={};
+    const x0=B.sx-30-Math.max(...SCALE_L.map(t=>tw(g,t,36))),y0=B.ys-900*PXMM-50;
+    const y1=Math.min(y0,B.ys+SUNK-TUBE_PX-20);P.baro=rb(x0,y1,B.right-x0,B.yb-y1);
+    if(BARO_PLACES(s)){const Q=planP(g,R,B),x=Q.px0-44-tw(g,'100',36);P.plot=rb(x,R.y0,R.x1-x,R.H)}
+    return {B,P}}
+  return D.canvasSim(host,{stages:BAROS,params,draw,dur:{fill:700,flip:1500,push:700,galv:800,hou:800,mcd:800,guad:800},
+    bounds:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),u=uni(...Object.values(P)),pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}},
+    units:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),U=[ub(P.baro,'the tube with its scale and labels',6)];if(P.plot)U.push(ub(P.plot,'the plot with its points',6));
+      const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const pl=BARO_PLACES(s);return {stage:s,places:pl,caption:(pl?BARO_CAP.pl:BARO_CAP.hg)[0],colMm:colOf(s),pxPerMm:PXMM,
+      placeVals:Object.fromEntries(PL_KEYS.map(k=>[k,{ft:PL[k].ft,kPa:PL[k].kPa,mmHg:PL[k].mmHg,colMm:colMm(PL[k].P)}])),
+      dishArrows:s==='push'?3:0,cur:last.stage===s?last:null}}})});
+
+/* ---------- mano: the mercury manometer (slide 11) ----------
+   A round flask of gas (a circle 260 px across, 4 px --ink) left, joined by a pipe (60 px across, about 290 px long) to the closed left arm of a U-tube of mercury
+   (glass 3 px --ink, arms 70 px wide and 360 px tall with the bend, --metal mercury); the right arm open, a push arrow down into it with "air: 745
+   mm Hg" (the number --an); "gas" under the pipe. The levels at 1.6 px per mm. start: level, the arm names only. A (1.0 s): the open
+   side rises until it stands 82 mm higher; the dimension line "h = 82 mm"; "the gas pushes harder". B (1.0 s): level again; "levels
+   equal". C (1.0 s): the gas side 60 mm higher; "h = 60 mm"; "the air pushes harder"; the chip "gas: 685 mm Hg" (--an, the answer
+   picture after slide 11's check). No gas pressure value before C; 827 never drawn. */
+const MANOS=['start','A','B','C'],MPX=1.6,ARM=[70,360],GAP=70,FLASK=260,RO=(GAP+2*70)/2,RI=GAP/2;
+/* the flask's left edge to the left arm: 290 px, so the drawing spans the wide room (the walk's one-third gate) */
+const PIPE=290;
+const MANO_CAP=['A drawing of a mercury manometer. Mercury is never used in class.'];
+D.sim('mano',function(host){
+  const st=stats();let last={};
+  captions(host,MANO_CAP);
+  /* d: the open side's level above the gas side's, in mm (+82, 0, -60) */
+  const dOf=s=>{const m=MANO[s];return m.side==='open'?m.h:m.side==='gas'?-m.h:0};
+  const params=Object.fromEntries(MANOS.map(s=>[s,{d:dOf(s)}]));
+  const AIRV=grp(String(BARO_MMHG))+NB+'mm'+NB+'Hg';
+  const said3=(s,f)=>['the gas pushes harder','levels equal','the air pushes harder'][f];
+  function plan(g,R){const labW=Math.max(tw(g,'the gas pushes harder',36),tw(g,'the air pushes harder',36),tw(g,'h = 82 mm',36),chipW(g,'gas: 685 mm Hg',40)),
+      airW=tw(g,'air: ',36)+tw(g,AIRV,36);
+    const W=FLASK+PIPE+ARM[0]+GAP+ARM[0]+Math.max(36+24+labW,60+airW),fx=R.x0+Math.max(0,(R.W-W)/2),armTop=R.y0+120,armBot=armTop+ARM[1]-RO;
+    const lx=fx+FLASK+PIPE,rx=lx+ARM[0]+GAP,mid=armTop+160;
+    return {fx,fcx:fx+FLASK/2,fcy:armTop+30,lx,rx,armTop,armBot,mid,labX:rx+ARM[0]+36,W,fits:W<=R.W+.5&&armBot+RO+2<=R.y1+.5&&armTop+30-FLASK/2>=R.y0-.5}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),an=g.c('an'),metal=g.c('metal'),c=g.ctx,lb=[];
+    const d=p.d,yL=L.mid+d*MPX/2,yR=L.mid-d*MPX/2,bend=L.armBot;
+    /* the mercury: up each arm from the bend to its level, and the bend (a U of the arms' width) */
+    const iw=ARM[0]-6;
+    g.rrect(L.lx+3,yL,iw,bend-yL,2,metal,null);g.rrect(L.rx+3,yR,iw,bend-yR,2,metal,null);
+    c.beginPath();c.moveTo(L.lx+3,bend);c.arc((L.lx+L.rx+ARM[0])/2,bend,(L.rx+ARM[0]-3-L.lx-3)/2,Math.PI,0,true);c.lineTo(L.rx+3,bend);
+    c.arc((L.lx+L.rx+ARM[0])/2,bend,(L.rx+3-L.lx-ARM[0]+3)/2,0,Math.PI,false);c.closePath();c.fillStyle=metal;c.fill();
+    /* the glass: the U (outer and inner walls), the left arm closed into the pipe, the right arm open */
+    const ox=(L.lx+L.rx+ARM[0])/2,Ro=(L.rx+ARM[0]-L.lx)/2,Ri=(L.rx-L.lx-ARM[0])/2;
+    c.lineWidth=3;c.strokeStyle=ink;
+    c.beginPath();c.moveTo(L.lx,L.armTop+60);c.lineTo(L.lx,bend);c.arc(ox,bend,Ro,Math.PI,0,true);c.lineTo(L.rx+ARM[0],L.armTop);c.stroke();
+    c.beginPath();c.moveTo(L.lx+ARM[0],L.armTop);c.lineTo(L.lx+ARM[0],bend);c.arc(ox,bend,Ri,Math.PI,0,true);c.lineTo(L.rx,L.armTop);c.stroke();
+    /* the flask and the pipe (60 px) into the left arm's top, closed above it */
+    const py0=L.armTop,py1=L.armTop+60;
+    g.circle(L.fcx,L.fcy,FLASK/2,g.c('card'),ink,4);st.add(FLASK);st.add(ARM[0]);
+    const fxR=L.fcx+Math.sqrt(Math.pow(FLASK/2,2)-Math.pow(Math.max(Math.abs(py0-L.fcy),Math.abs(py1-L.fcy)),2));
+    c.beginPath();c.moveTo(fxR-6,py0);c.lineTo(L.lx+ARM[0],py0);c.moveTo(fxR-6,py1);c.lineTo(L.lx,py1);c.stroke();st.add(60);
+    /* the levels: dashed guides to the dimension line */
+    const dimX=L.rx+ARM[0]+18;
+    if(Math.abs(d)>.5){g.line(L.lx,yL,dimX+12,yL,ink,2,[8,8]);g.line(L.rx,yR,dimX+12,yR,ink,2,[8,8]);g.line(dimX,yL,dimX,yR,ink,3);
+      [yL,yR].forEach(y=>g.line(dimX-10,y,dimX+10,y,ink,3))}
+    /* the arm names: "gas" under the pipe; the air's push into the open arm */
+    lb.push(lab(g,'gas',(fxR+L.lx)/2+6,py1+34,{color:ink}));
+    const ax=L.rx+ARM[0]/2;push(g,ax,R.y0+4,ax,L.armTop-6,st);
+    const a1=tw(g,'air: ',36);lb.push(lab(g,'air: ',ax+50,R.y0+52,{align:'left',color:ink}));lb.push(lab(g,AIRV,ax+50+a1,R.y0+52,{align:'left',color:an}));
+    /* the stage's labels, right of the dimension line, at rest at the stage's end */
+    const k=s==='A'?0:s==='B'?1:s==='C'?2:-1,hmm=Math.round(Math.abs(d)),y0=Math.min(yL,yR),y1=Math.max(yL,yR);let chipOn=false;
+    if(k>=0){const done=Math.abs(d-dOf(s))<.5;
+      fade(g,done?1:.0,()=>{const tx=L.labX;
+        if(k!==1){lb.push(lab(g,'h = '+hmm+NB+'mm',tx,(y0+y1)/2,{align:'left',color:ink}));lb.push(lab(g,said3(s,k),tx,y1+44,{align:'left'}))}
+        else lb.push(lab(g,said3(s,k),tx,yR,{align:'left'}));
+        if(k===2){lb.push(chip(g,'gas: '+grp(String(manoGas('C')))+NB+'mm'+NB+'Hg',tx,y1+44+18+12+30,an,{align:'left'}));chipOn=true}})}
+    last={stage:s,p:pRound(p),fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],h:Math.round(Math.abs(d)*10)/10,side:d>.5?'open':d<-.5?'gas':'level',hPx:Math.round(Math.abs(d)*MPX*10)/10,
+      pxPerMm:MPX,armPx:ARM,flaskPx:FLASK,gasChip:chipOn,texts:said_.slice(),minShape:st.min};SAID=null}
+  function parts(R){const g=g0(),L=plan(g,R);return {L,P:{mano:rb(L.fx,R.y0,L.W,L.armBot+RO+4-R.y0)}}}
+  return D.canvasSim(host,{stages:MANOS,params,draw,dur:{start:700,A:1000,B:1000,C:1000},
+    bounds:(p,I)=>{const R=room(host,I),{P}=parts(R),u=P.mano,pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}},
+    units:(p,I)=>{const R=room(host,I),{P}=parts(R),U=[ub(P.mano,'the manometer with its labels',6)];const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const m=MANO[s];return {stage:s,h:m.h,side:m.side,air:BARO_MMHG,gas:{A:manoGas('A'),B:manoGas('B'),C:manoGas('C')},
+      drawnGas:s==='C'?manoGas('C'):null,caption:MANO_CAP[0],cur:last.stage===s?last:null}}})});
+
+/* ---------- gauge: gauge and absolute pressure (slides 12 and 16) ----------
+   A dial gauge (a circle 300 px across on the ball stages, 330 px on the tire stages, --card2 face, 4 px --ink rim; ticks 0 to 60 psi every 10 over 270 degrees with their labels,
+   36 px, inside the face; "psi" and "gauge" on the face; a 4 px --an needle), the reading in a chip under the drawing (--an). Right of
+   it a stacked bar "absolute pressure (psi)" 0 to 60 (6 px per psi; axis labels left of it): the air segment (a pale --an tint, --an
+   outline, "air 14.7" beside it) under the gauge segment (solid --an, "gauge 35" beside it), the total above ("49.7 psi absolute",
+   --an). full: the dial on a tire (a neutral band behind it, --ink edges), the bar hidden. bar: the bar appears. flat (0.8 s): the
+   needle to 0; the air segment only, "14.7 psi absolute"; "flat tire". ball: a basketball behind the dial (a neutral circle 400 px
+   across, --ink seams) instead of the tire; 8.0 psi; the chip "Galveston"; the bar hidden. ball/abs: air 14.7 + gauge 8.0, "22.7 psi
+   absolute". peak (0.8 s): the chip "Guadalupe Peak"; the air segment down to 10.6 and the gauge segment up to 12.1, the total kept
+   at 22.7; the needle to 12.1. */
+const GAUGES=['full','bar','flat','ball','ball/abs','peak'],G_BALL=s=>s==='ball'||s==='ball/abs'||s==='peak';
+const GAUGE_CAP={tire:['A drawing of a tire gauge. The air outside is at 1 atm: 14.7 psi.'],ball:['Air pressures from the U.S. Standard Atmosphere, 1976. The ball\u2019s air does not change.']};
+const DIAL=150,BALL_R=200,KPSI=6;
+/* on the tire stages (slide 12's wide room) the dial is 330 px across and the bar stands at the room's right edge; the tire is an
+   elliptical arc (the 360 px circle stretched 1.9 across and 1.25 down: a tire seen at a slant) from the room's left edge up behind
+   the dial, so the drawing spans the room (the walk's one-third gate). The ball stages (slide 16's column) keep the 300 px dial. */
+const DT=165,TKX=1.9,TKY=1.25,TA0=215,TA1=285;
+D.sim('gauge',function(host){
+  const st=stats();let last={};
+  (function(){const s=firstStage(host);if(s)captions(host,G_BALL(s)?GAUGE_CAP.ball:GAUGE_CAP.tire)})();
+  const VAL={full:GA.tire,bar:GA.tire,flat:GA.flat,ball:GA.ball,'ball/abs':GA.ball,peak:GA.peak};
+  const params=Object.fromEntries(GAUGES.map(s=>{const v=VAL[s];return [s,{v:v.gauge.v,air:v.air.v,gg:v.gauge.v,b:s==='full'||s==='ball'?0:1,tire:G_BALL(s)?0:1}]}));
+  const dpOf=s=>G_BALL(s)?1:0,th=v=>(135+clamp(v,0,60)/60*270)*Math.PI/180;
+  const PLACE={ball:PL.galveston.name,'ball/abs':PL.galveston.name,peak:PL.guadalupe.name};
+  /* the tire's ellipse about the dial's centre (cx, cy): centre, outer and inner radii across and down */
+  const tireE=(cx,cy)=>({ox:cx-100*TKX,oy:cy+420*TKY,ro:[405*TKX,405*TKY],ri:[315*TKX,315*TKY]});
+  const ePt=(E,r,d)=>{const a=d*Math.PI/180;return [E.ox+r[0]*Math.cos(a),E.oy+r[1]*Math.sin(a)]};
+  function plan(g,R,s){const segW=Math.max(tw(g,'gauge 12.1',36),tw(g,'air 14.7',36),tw(g,'gauge 35',36)),axW=tw(g,'60',36);
+    const ball=G_BALL(s),barR=Math.max(80+18+segW,tw(g,'absolute pressure (psi)',36)-axW-14,20+tw(g,'49.7 psi absolute',36))+4;
+    if(!ball){/* the bar block at the room's right edge, the dial 50 px left of its axis labels, the tire from the room's left edge */
+      const barX=R.x1-barR,cx=barX-14-axW-50-DT,cy=R.y0+10+DT,E=tireE(cx,cy),chipY=cy+DT+16+30,yb=R.y1-24;
+      const tl=ePt(E,E.ro,TA0)[0],tb=ePt(E,E.ri,TA0)[1];
+      return {lx:cx,ly:cy,cx,cy,barX,chipY,yb,W:R.x1-tl,segW,E,tl,tb,Dr:DT,
+        fits:tl>=R.x0+2&&tb<=R.y1-2&&chipY+30+(s==='flat'?70:0)<=R.y1+.5&&yb-60*KPSI-40-18>=R.y0-.5&&cy-DT>=R.y0-.5}}
+    const left=ball?BALL_R:440,barGap=16+axW+14,right=(ball?BALL_R:DIAL)+barGap+barR-4;
+    /* (lx, ly) the drawing's centre (the ball's, or the dial's on the tire); on the ball the dial sits 40 px up and right of the ball's
+       centre, its face labels inside the ball's outline */
+    const W=left+right,lx=R.x0+Math.max(0,(R.W-W)/2)+left,top=ball?R.y0+76:R.y0+10,ly=top+(ball?BALL_R:DIAL),cx=ball?lx+40:lx,cy=ball?ly-40:ly;
+    const barX=lx+(ball?BALL_R:DIAL)+barGap,chipY=ly+(ball?BALL_R:DIAL)+16+30,yb=ball?ly+BALL_R:R.y1-24;
+    return {lx,ly,cx,cy,barX,chipY,yb,W,segW,Dr:DIAL,fits:W<=R.W+.5&&chipY+30+(s==='flat'?70:0)<=R.y1+.5&&yb-60*KPSI-40-18>=R.y0-.5}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R,s),ink=g.c('ink'),an=g.c('an'),c=g.ctx,lb=[];
+    const {cx,cy}=L,neutral=D.mix(g.c('line'),g.c('card'),.45);
+    /* behind the dial: the tire (a band arcing up from the lower left) or the basketball */
+    if(p.tire>.01&&L.E)fade(g,p.tire,()=>{const E=L.E,a0=TA0*Math.PI/180,a1=TA1*Math.PI/180;
+      /* the band: the region between the two ellipses from a0 to a1, closed by straight ends; its two curved edges --ink */
+      c.beginPath();c.ellipse(E.ox,E.oy,E.ro[0],E.ro[1],0,a0,a1);c.ellipse(E.ox,E.oy,E.ri[0],E.ri[1],0,a1,a0,true);c.closePath();c.fillStyle=neutral;c.fill();
+      [E.ri,E.ro].forEach(r=>{c.beginPath();c.ellipse(E.ox,E.oy,r[0],r[1],0,a0,a1);c.lineWidth=4;c.strokeStyle=ink;c.stroke()});st.add(90);
+      /* the tread: short strokes across the band's outer edge */
+      for(let d=TA0+4;d<=TA1-6;d+=5){const [x0,y0]=ePt(E,[378*TKX,378*TKY],d),[x1,y1]=ePt(E,E.ro,d);g.line(x0,y0,x1,y1,ink,3)}});
+    if(G_BALL(s)){const bx=L.lx,by=L.ly;g.circle(bx,by,BALL_R,neutral,ink,4);st.add(2*BALL_R);
+      c.save();c.beginPath();c.arc(bx,by,BALL_R-2,0,2*Math.PI);c.clip();c.lineWidth=4;c.strokeStyle=ink;
+      c.beginPath();c.moveTo(bx-BALL_R,by);c.lineTo(bx+BALL_R,by);c.moveTo(bx,by-BALL_R);c.lineTo(bx,by+BALL_R);c.stroke();
+      [-1,1].forEach(k=>{c.beginPath();c.arc(bx+k*BALL_R*1.25,by,BALL_R*.95,0,2*Math.PI);c.stroke()});c.restore()}
+    /* the dial */
+    const Dr=L.Dr,kd=Dr/DIAL;g.circle(cx,cy,Dr,g.c('card2'),ink,4);st.add(2*Dr);
+    for(let v=0;v<=60;v+=5){const a=th(v),r0=v%10?Dr-14:Dr-20;g.line(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0,cx+Math.cos(a)*(Dr-6),cy+Math.sin(a)*(Dr-6),ink,v%10?2:3)}
+    for(let v=0;v<=60;v+=10){const a=th(v);lb.push(lab(g,String(v),cx+Math.cos(a)*104*kd,cy+Math.sin(a)*104*kd,{color:ink}))}
+    lb.push(lab(g,'psi',cx,cy+60*kd,{color:ink}));lb.push(lab(g,'gauge',cx,cy+104*kd));
+    const na=th(p.v);g.line(cx,cy,cx+Math.cos(na)*80*kd,cy+Math.sin(na)*80*kd,an,4);c.beginPath();c.arc(cx,cy,10,0,2*Math.PI);c.fillStyle=an;c.fill();
+    const V=VAL[s],dp=dpOf(s),rd=psiT(V.gauge.v,dp);lb.push(chip(g,rd,L.lx,L.chipY,an));
+    if(s==='flat')lb.push(lab(g,'flat tire',L.lx,L.chipY+30+16+18,{color:ink}));
+    if(PLACE[s])lb.push(chip(g,PLACE[s],R.x0+2+chipW(g,PLACE[s],40)/2,R.y0+2+30,ink,{bg:g.c('card')}));
+    /* the stacked bar */
+    let bar=null;if(p.b>.01){fade(g,p.b,()=>{const bx=L.barX,yb=L.yb,w=80,ya=yb-p.air*KPSI,yg=ya-p.gg*KPSI;
+      g.line(bx-12,yb,bx+w+12,yb,ink,3);g.line(bx,yb,bx,yb-60*KPSI,ink,3);
+      for(let v=0;v<=60;v+=20){const y=yb-v*KPSI;g.line(bx-10,y,bx,y,ink,3);lb.push(lab(g,String(v),bx-14,y,{align:'right',color:ink}))}
+      lb.push(lab(g,'absolute pressure (psi)',bx-14-tw(g,'60',36),yb-60*KPSI-40,{align:'left'}));
+      g.rrect(bx+2,ya,w,p.air*KPSI,4,D.mix(an,g.c('card'),.8),an,3);st.add(w);
+      const showG=V.gauge.v>0;if(p.gg*KPSI>1)g.rrect(bx+2,yg,w,p.gg*KPSI,4,an,an,3);
+      const sx=bx+w+18;lb.push(lab(g,'air '+fix(V.air.v,1),sx,(yb+ya)/2,{align:'left',color:an}));
+      if(showG)lb.push(lab(g,'gauge '+fix(V.gauge.v,dp),sx,(ya+yg)/2,{align:'left',color:an}));
+      /* the total above the stack, starting 20 px into the bar so it stands apart from the axis labels */
+      lb.push(lab(g,fix(V.abs.v,1)+NB+'psi absolute',bx+20,(p.gg*KPSI>1?yg:ya)-34,{align:'left',color:an}));
+      bar={air:Math.round(p.air*1000)/1000,gauge:Math.round(p.gg*1000)/1000,total:Math.round((p.air+p.gg)*1000)/1000}})}
+    last={stage:s,p:pRound(p),fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],needle:Math.round(p.v*1000)/1000,reading:rd,bar,tire:p.tire>.5,ball:G_BALL(s),place:PLACE[s]||null,
+      dialPx:2*L.Dr,texts:said_.slice(),minShape:st.min,labelBoxes:lb.map(b=>[Math.round(b.x0),Math.round(b.y0),Math.round(b.x1),Math.round(b.y1)])};SAID=null}
+  function parts(s,R){const g=g0(),L=plan(g,R,s),ball=G_BALL(s),P={};
+    const x0=ball?Math.min(L.lx-BALL_R,R.x0):L.tl-6,y0=ball?R.y0:L.cy-L.Dr-6;
+    P.dial=rb(x0,y0,L.lx+(ball?BALL_R:L.Dr)+6-x0,Math.max(L.chipY+30+(s==='flat'?70:0),ball?0:L.tb)+4-y0);
+    if(s!=='full'&&s!=='ball'){const x=L.barX-14-tw(g,'60',36);P.bar=rb(x,L.yb-60*KPSI-40-18,L.barX+80+18+L.segW+4-x,L.yb+4-(L.yb-60*KPSI-58));
+      P.bar.x1=Math.max(P.bar.x1,x+tw(g,'absolute pressure (psi)',36)+4,L.barX+20+tw(g,'49.7 psi absolute',36)+4)}
+    return {L,P}}
+  return D.canvasSim(host,{stages:GAUGES,params,draw,dur:{full:700,bar:700,flat:800,ball:700,'ball/abs':700,peak:800},
+    bounds:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),u=uni(...Object.values(P)),pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}},
+    units:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),U=[ub(P.dial,'the dial with its chip',6)];if(P.bar)U.push(ub(P.bar,'the bar with its labels',6));
+      const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const V=VAL[s];return {stage:s,ball:G_BALL(s),caption:(G_BALL(s)?GAUGE_CAP.ball:GAUGE_CAP.tire)[0],gauge:V.gauge.v,air:V.air.v,abs:V.abs.v,
+      bar:s!=='full'&&s!=='ball',reading:psiT(V.gauge.v,dpOf(s)),total:(s==='full'||s==='ball')?null:fix(V.abs.v,1)+' psi absolute',place:PLACE[s]||null,cur:last.stage===s?last:null}}})});
+
+/* ---------- wall: the reading's wallBox, flat, on 7.1's engine (slides 7 and 14) ----------
+   A box 12 nm long (12 x 6.2 nm, 792 x 409.2 px at 66 px per nm), walls 4 px --ink; nitrogen drawn and colliding at 2.5 times its
+   kinetic diameter (60.06 px); marks on every wall on the live stages (7.1's MARK); the chips beside the box, never in it: the legend
+   (nitrogen), the count (--e), the temperature (--temp; none on vac), the hits ("wall hits each second", --muted, over its value, --an,
+   from 2.0 s after the stage begins, updated each second; vac reads 0; no ratio anywhere). Slide 7: the chips in a column right of
+   the box; slide 14 (the summary's 880 px column): the legend, the count and the temperature in a row under the box, and no hits chip
+   (plan section 4 names only "15 molecules" and "300 K" there; the column has no room for it beside the review table). */
+const WBS=['n10/still','n10','hot','n20/still','n20','vac','sum/still','sum'];
+const WB_LIVE=s=>!!WBM.chainOf(s);
+const wbSlide=s=>s.startsWith('sum')?'s14':'s7';
+const wbN=s=>s==='vac'?0:s.startsWith('n10')||s==='hot'?10:s.startsWith('n20')?20:15;
+const wbT=s=>s==='vac'?null:s==='n10/still'||s==='n10'?T_N10:s.startsWith('sum')?T_SUM:T_HOT;
+const wbSent=sl=>['A model, slowed about '+WB_SL[sl].text+' times, in a box '+WB.W+NB+'nm long.',
+  'Particles drawn '+WB.f+' times their real size, and closer than in air.','Colors are a code.'];
+const wbCap=sl=>[wbSent(sl).join(' ')];
+const HIT_T='wall hits each second',VAC_T='a vacuum: almost no particles';
+const VAC={P:[],hits:[],tf:0,h0:0,hsec:[],T:null};
+D.sim('wall',function(host){
+  const st=stats(),params={};WBS.forEach(s=>params[s]={k:1});let last={};
+  const E=engine(host,WBM);
+  (function(){const s=firstStage(host);if(s)captions(host,wbCap(wbSlide(s)))})();
+  const bw=WB.W*WB.k,bh=WB.H*WB.k,dpx=WB.f*SP.N2.d*WB.k;
+  /* the layout of a stage in room R: the box (with its marks' margin) and the chips */
+  function plan(g,s,R){const mm=MARK.span,L={sum:wbSlide(s)==='s14'};
+    const n=wbN(s),T=wbT(s),cnt=n+NB+(n===1?'molecule':'molecules'),tt=T==null?null:T+NB+'K',legW=dpx+14+tw(g,SP.N2.name,36);
+    const hitW=Math.max(tw(g,HIT_T,36),chipW(g,'000',40)),vac=s==='vac';
+    if(!L.sum){const colW=Math.max(legW,chipW(g,cnt),tt?chipW(g,tt):0,hitW,vac?tw(g,VAC_T,36):0),W=mm+bw+mm+40+colW,x0=R.x0+Math.max(0,(R.W-W)/2);
+      const y0=R.y0+Math.max(0,(R.H-(bh+2*mm))/2)+mm;L.box={x:x0+mm,y:y0,w:bw,h:bh};const cx=L.box.x+bw+mm+40;
+      const rows=[['leg',60],['cnt',chipH(40)]].concat(vac?[['vac',36]]:[['T',chipH(40)]]).concat([['hit',36+8+chipH(40)]]),gap=26;
+      const H=rows.reduce((a,r)=>a+r[1],0)+gap*(rows.length-1);let y=y0+(bh-H)/2;L.col={x:cx,w:colW};
+      L.at={};rows.forEach(([k,h])=>{L.at[k]={x:cx,y:y+h/2,h};y+=h+gap});
+      L.fits=W<=R.W+.5&&bh+2*mm<=R.H+.5}
+    else{const row=[['leg',legW],['cnt',chipW(g,cnt)],['T',chipW(g,tt)]],gap=36,rowW=row.reduce((a,r)=>a+r[1],0)+gap*(row.length-1);
+      const W=Math.max(mm+bw+mm,rowW),H=bh+2*mm+12+chipH(40),x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-H)/2)+mm;
+      L.box={x:x0+mm+Math.max(0,(W-(bw+2*mm))/2),y:y0,w:bw,h:bh};L.at={};
+      let x=x0+Math.max(0,(W-rowW)/2);const ry=y0+bh+mm+12+chipH(40)/2;row.forEach(([k,w])=>{L.at[k]={x,y:ry,w,h:chipH(40)};x+=w+gap});
+      L.fits=W<=R.W+.5&&H<=R.H+.5}
+    Object.assign(L,{n,T,cnt,tt,vac});return L}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,s,R),b=L.box,k=WB.k,ink=g.c('ink');
+    const B=L.vac?VAC:E.box(I,g),live=WB_LIVE(s);
+    walls(g,b);
+    /* the wall-hit marks (the live stages): the hits of the last 1.2 s, outside the wall line (opaque 0.6 s, then fading); 7.1's code */
+    let nm=0,nv=0,mg=null,mw=null,mp=null;if(live&&B.hits){const now=B.tf,hw=MARK.lw/2,wo=[b.x-4,b.y-4,b.x+b.w+4,b.y+b.h+4];
+      B.hits.forEach(h=>{const al=markAlpha(now-h.t);if(!(al>0))return;nm++;if(al>.5)nv++;
+      const at=h.side==='T'||h.side==='B'?b.x+h.at*k:b.y+h.at*k,P=mark(g,b,h.side,at,al);
+      P.forEach(([x,y])=>{B.P.forEach(q=>{const d=Math.hypot(x-(b.x+q.x*k),y-(b.y+q.y*k))-q.r*k-hw;if(mg==null||d<mg)mg=d});
+        const dx=Math.max(wo[0]-x,0,x-wo[2]),dy=Math.max(wo[1]-y,0,y-wo[3]),dw=Math.hypot(dx,dy)-hw;if(mw==null||dw<mw)mw=dw;
+        const dp=Math.min(x-4,y-4,R.w-4-x,R.h-4-y)-hw;if(mp==null||dp<mp)mp=dp})})}
+    B.P.forEach(q=>disc(g,b.x+q.x*k,b.y+q.y*k,q.r*k,q.k,st));
+    const rate=live?WBM.rate(B):L.vac?0:null;
+    E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,b.w,b.h],marks:nm,marksVisible:nv,markGap:mg,markWall:mw,markPanel:mp,tf:B.tf,rate,secs:live?WBM.secs(B):null});
+    /* the chips: the legend, the count, the temperature (or the vacuum's label), the hits */
+    const A=L.at,lb=[];const lx=A.leg.x;disc(g,lx+dpx/2,A.leg.y,dpx/2,'N2',st);lb.push(lab(g,SP.N2.name,lx+dpx+14,A.leg.y,{align:'left',color:ink}));
+    lb.push(chip(g,L.cnt,A.cnt.x,A.cnt.y,g.c('e'),{align:'left'}));
+    if(L.tt)lb.push(chip(g,L.tt,A.T.x,A.T.y,g.c('temp'),{align:'left',bg:g.c('card2')}));
+    if(L.vac)lb.push(lab(g,VAC_T,A.vac.x,A.vac.y,{align:'left'}));
+    let hitText=null;if(rate!=null&&!L.sum){hitText=String(Math.round(rate));
+      if(!L.sum){const y=A.hit.y-A.hit.h/2;lb.push(lab(g,HIT_T,A.hit.x,y+18,{align:'left'}));lb.push(chip(g,hitText,A.hit.x,y+36+8+chipH(40)/2,g.c('an'),{align:'left'}))}
+      else{lb.push(lab(g,HIT_T,A.hit.x,A.hit.y,{align:'left'}));lb.push(chip(g,hitText,A.hit.x+tw(g,HIT_T,36)+14,A.hit.y,g.c('an'),{align:'left'}))}}
+    const rms=Math.round(pbox.rmsOf(B,'N2')*k*(B.rho==null?1:B.rho)*10)/10,G=B.P.length>1?pbox.gaps(B):{disc:null,wall:null};
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],box:[Math.round(b.x),Math.round(b.y),Math.round(b.w*10)/10,Math.round(b.h*10)/10],
+      n:B.P.length,T:B.T==null?null:Math.round(B.T*100)/100,rmsPx:rms,marks:nm,marksVisible:nv,hits:hitText,rate,chips:{count:L.cnt,T:L.tt,vac:L.vac?VAC_T:null},
+      texts:said_.slice(),minShape:st.min,shapes:st.n,radii:[...new Set(B.P.map(q=>Math.round(q.r*k*100)/100))],
+      gap:G.disc==null?null:Math.round(G.disc*k*100)/100,wallGap:G.wall==null?null:Math.round(G.wall*k*100)/100,
+      markGap:mg==null?null:Math.round(mg*10)/10,markWall:mw==null?null:Math.round(mw*10)/10,markPanel:mp==null?null:Math.round(mp*10)/10,
+      labelBoxes:lb.map(x=>[Math.round(x.x0),Math.round(x.y0),Math.round(x.x1),Math.round(x.y1)])};
+    SAID=null}
+  /* what a stage draws: the box with its marks' margin, and the chips (fixed, so no offscreen render) */
+  function parts(s,R){const g=g0(),L=plan(g,s,R),b=L.box,mm=MARK.span,P={box:rb(b.x-4-mm,b.y-4-mm,b.w+8+2*mm,b.h+8+2*mm)};
+    const A=L.at,it=[rb(A.leg.x,A.leg.y-30,dpx+14+tw(g,SP.N2.name,36),60),rb(A.cnt.x,A.cnt.y-chipH(40)/2,chipW(g,L.cnt),chipH(40))];
+    if(L.tt)it.push(rb(A.T.x,A.T.y-chipH(40)/2,chipW(g,L.tt),chipH(40)));if(L.vac)it.push(rb(A.vac.x,A.vac.y-18,tw(g,VAC_T,36),36));
+    if((WB_LIVE(s)||L.vac)&&!L.sum)it.push(rb(A.hit.x,A.hit.y-A.hit.h/2,Math.max(tw(g,HIT_T,36),chipW(g,'000',40)),A.hit.h));
+    if(L.sum)P.row=uni(...it);else P.chips=uni(...it);
+    return {L,P}}
+  return liveSim(host,{stages:WBS,params,live:WB_LIVE,draw,dur:700,
+    bounds:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),u=uni(...Object.values(P)),pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}},
+    units:(p,I)=>{const R=room(host,I),{L,P}=parts(I.stage,R),U=[];
+      if(L.sum){U.push(ub(P.box,'the box',6));U.push(ub(P.row,'the chips',8))}
+      else{U.push(ub(P.box,'the box',6));U.push(ub(P.chips,'the chips',8))}
+      const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s,sl=wbSlide(s),w=WB_SL[sl],n=wbN(s),area=n*Math.PI*Math.pow(WB.f*SP.N2.d/2,2)/(WB.W*WB.H);
+      return {stage:s,live:WB_LIVE(s),chain:WBM.chainOf(s)||WBM.restOf(s)||null,count:n,T:wbT(s),factor:WB.f,pxPerNm:WB.k,boxNm:[WB.W,WB.H],boxPx:[WB.W*WB.k,Math.round(WB.H*WB.k*10)/10],
+        discPx:Math.round(WB.f*SP.N2.d*WB.k*100)/100,area:Math.round(area*1000)/1000,slowdown:w.s,slowText:w.text,screenRmsMax:Math.round(w.screen*10)/10,
+        rmsTarget:wbT(s)==null?null:Math.round(vscr('N2',wbT(s),w.s)*WB.k*10)/10,
+        caption:wbCap(sl)[0],captionSentences:wbSent(sl),marks:WB_LIVE(s),hitsChip:(WB_LIVE(s)||s==='vac')&&wbSlide(s)==='s7',thermometer:s!=='vac',ratio:false,
+        cur:cur?last:null}}},E)});
+
+})();
+</script>
