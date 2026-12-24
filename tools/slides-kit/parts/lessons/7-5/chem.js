@@ -16,7 +16,9 @@
 // plan's text); the legend of B5; the captions of B6 frame by frame; "Simulation only." on every flight and rxn stage (B7); the notes of B7
 // and B11; the contrast of --accent, --warm and --temp text on --card, --card2 and --slide in both themes; every animation that enters a frame
 // opens at rest, and a hidden live stage resumes without a jump (motion on); the sub- and superscript line-heights; ids, titles, templates,
-// references, hosts, periods, checks and timers against the plan and the registry; no console errors. Run by suite.py (DECK and OUT from the
+// references, hosts, periods, checks and timers against the plan and the registry; every equation on one line (brief 01a: each no-wrap
+// span on one line box, no line of an equation block ending with an operator or a single word, the feedback lines included); no burst
+// label on the flight's canvas (brief 01a); no console errors. Run by suite.py (DECK and OUT from the
 // environment; the theme from the first argument, as the shared audits take it).
 const L=require('../../../audits/lib'),{instrument}=require('../../../audits/layout'),fs=require('fs'),path=require('path');
 const F=require('./facts');const {eq,NB,agrees,W,ARITH,TK,SPT,contrast,RU,MM}=F;
@@ -532,8 +534,44 @@ const READ=fs.readFileSync(path.join(ROOT,'unit7/reading-7-5.html'),'utf8');
     Object.entries(TW).every(([sid,ss])=>eq(TMR.filter(x=>x.at.startsWith(sid+' ')).map(x=>x.s),ss))&&TMR.length===Object.values(TW).flat().length&&slots.every(Boolean)&&TMR.every(x=>x.t*60>=x.s-1e-9)
     &&TMR.some(x=>x.at==='s13 f'+w13)&&TMR.some(x=>x.at==='s14 f1'),TMR);
   ok('no ellipsis character in any student-facing text or feedback line, or on any canvas',!T.ell.length&&!canvasT.some(x=>/…/.test(x.t)),T.ell);
+  /* 14. brief 01a fix 1: every equation on one line (the teacher's standing word). On every frame (and every feedback line, each
+     option graded in turn on its check's frames, then the marks cleared): each visible no-wrap equation span (.nw, .eqz) lies on one
+     line box; every visible text block holding an operator (=, ×, ÷, ∛, a spaced + or −, a "→") has no line box that ends with
+     = × ÷ + − → and, if it runs to two lines or more, no line box of a single word. Line boxes from each word's client
+     rects (a word: a run between spaces, U+00A0 included, so a number and its unit are two; a blank counts as a word; sub- and
+     superscripts ride on their word), grouped by their vertical centres. The notes, scripts and canvases are out. */
+  const EQ=await page.evaluate(()=>{const vis=e=>e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});const OP=/[=×÷∛→]|\s[+−]\s/,END=/(=|×|÷|\+|−|→)$/;
+    const blockOf=(e,S)=>{while(e&&e!==S){const d=getComputedStyle(e).display;if(d!=='inline'&&d!=='contents')return e;e=e.parentElement}return S};
+    const scan=(S,at,R)=>{const groups=new Map(),w=document.createTreeWalker(S,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;
+      while((x=w.nextNode())){const e=x.nodeType===1?x:x.parentElement;if(e.closest('.notes,script,style,svg,canvas,.timer'))continue;if(!vis(e))continue;
+        const gap=x.nodeType===1&&x.classList.contains('gap');if(x.nodeType===1&&!gap)continue;if(!gap&&!x.nodeValue.trim())continue;
+        const bl=blockOf(e,S);if(!groups.has(bl))groups.set(bl,[]);groups.get(bl).push(x)}
+      for(const [bl,nodes] of groups){const txt=nodes.map(t=>t.nodeType===1?' ____ ':t.nodeValue).join('');if(!OP.test(txt))continue;
+        /* the words: a piece touching the one before on the same line (a superscript, a colored letter, a blank's full stop) joins it */
+        const W=[],put=(w,rs)=>{const r=rs[0],z=rs[rs.length-1],n=new Set(rs.map(q=>Math.round(q.top))).size,o=W[W.length-1];
+          if(o&&Math.abs(r.left-o.x1)<1.5&&r.top<o.b&&r.bottom>o.t){o.w+=w;o.x1=z.right;o.n=Math.max(o.n,n);return}W.push({w,y:r.top+r.height/2,h:r.height,t:r.top,b:r.bottom,x1:z.right,n})};
+        for(const t of nodes){if(t.nodeType===1){const rs=[...t.getClientRects()].filter(q=>q.width>0);if(rs.length)put('____',rs);continue}
+          const re=/[^\s]+/g;let m;while((m=re.exec(t.nodeValue))){const g=document.createRange();g.setStart(t,m.index);g.setEnd(t,m.index+m[0].length);const rs=[...g.getClientRects()].filter(q=>q.width>0);if(rs.length)put(m[0],rs)}}
+        const lines=[];W.forEach(o=>{const l=lines.find(l=>Math.abs(l.y-o.y)<Math.max(l.h,o.h)*.45);if(l)l.w.push(o.w);else lines.push({y:o.y,h:o.h,w:[o.w]})});lines.sort((a,b)=>a.y-b.y);
+        const id=(bl.id||(bl.closest('[id]')||{}).id||'')+(bl.classList&&bl.classList.contains('fb')?' (feedback)':''),L=lines.map(l=>l.w.join(' '));
+        const bad=L.filter(l=>END.test(l)).map(l=>'ends "'+l+'"').concat(L.length>1?L.filter(l=>l.split(' ').length<2).map(l=>'one word "'+l+'"'):[]).concat(W.filter(o=>o.n>1).map(o=>'word split "'+o.w+'"'));
+        R.blocks.push({at,id,eq:/=/.test(txt),lines:L,bad})}
+      for(const e of S.querySelectorAll('.nw,.eqz')){if(e.closest('.notes')||!vis(e))continue;const rs=[...e.getClientRects()].filter(q=>q.width>0);if(!rs.length)continue;
+        R.spans.push({at,t:e.textContent.replace(/[\s\u00a0]+/g,' ').trim(),lines:new Set(rs.map(q=>Math.round(q.top))).size})}};
+    const R={blocks:[],spans:[],fbs:0,frames:0};
+    Deck.slides.forEach((S,s)=>S.frames.forEach((fr,f)=>{Deck.go(s,f);R.frames++;const at=S.id+' f'+f;scan(S.el,at,R);
+      for(const c of S.el.querySelectorAll('.check,.checkrow')){if(!vis(c))continue;for(const o of c.querySelectorAll('.opt[data-fb]')){if(!vis(o))continue;Deck.grade(o);const fb=c.querySelector('.fb.on');
+          if(fb){R.fbs++;scan(fb,at+' '+o.id,R)}
+          c.querySelectorAll('.opt.picked,.opt.okmk,.opt.wrong').forEach(x=>x.classList.remove('picked','okmk','wrong'));c.querySelectorAll('.fb').forEach(x=>{x.innerHTML='';x.className='fb'})}}}));
+    return R});
+  const uniq=(a,k)=>[...new Map(a.map(x=>[k(x),x])).values()];
+  const EB=uniq(EQ.blocks,b=>b.id+'|'+b.lines.join(' / ')),ES=uniq(EQ.spans,x=>x.t+'|'+x.lines),EBad=EQ.blocks.filter(b=>b.bad.length),ESBad=EQ.spans.filter(x=>x.lines>1);
+  const EQN={frames:EQ.frames,feedbackLines:EQ.fbs,spans:EQ.spans.length,distinctSpans:ES.length,blocks:EQ.blocks.length,distinctBlocks:EB.length,blocksWithEq:EB.filter(b=>b.eq).length,multiLine:EB.filter(b=>b.lines.length>1).length,lines:EB.reduce((a,b)=>a+b.lines.length,0)};
+  ok(`brief 01a fix 1: every no-wrap equation span on one line box (${EQN.spans} visible spans on ${EQN.frames} frames and ${EQN.feedbackLines} feedback lines, ${EQN.distinctSpans} distinct; on two lines: ${ESBad.length})`,EQN.spans>0&&!ESBad.length,ESBad);
+  ok(`brief 01a fix 1: no line box of an equation block ends with = × ÷ + − →, and none of a block on two lines or more is a single word (${EQN.blocks} visible blocks with an operator, ${EQN.distinctBlocks} distinct: ${EQN.blocksWithEq} with "=", ${EQN.multiLine} on two lines or more, ${EQN.lines} line boxes; failing ${EBad.length})`,EQN.blocks>0&&!EBad.length,EBad.map(b=>b.at+' '+b.id+': '+b.bad.join('; ')));
+  ok('brief 01a fix 3: no burst label on any flight frame\'s canvas (the side card says 6 to 8 m)',!FR.some(x=>x.hosts.some(h=>h.shown&&h.sim==='flight'&&h.texts.concat(h.labels).some(t=>/burst|6 to 8/.test(t)))));
   ok('no console errors',!errors.length,errors);
-  L.save('chem75-deck.json',{res,u2gas:UGV,u2raw:RG,arith:AR,numbers:NV,canvasSentences:CSV,captions:CAPF,rest:RST,covers,stages:SQ,lineHeights:LHB,contrast:CT,tokens:TOK,texts:T,s224,n224});
+  L.save('chem75-deck.json',{res,u2gas:UGV,u2raw:RG,arith:AR,numbers:NV,canvasSentences:CSV,captions:CAPF,rest:RST,covers,stages:SQ,lineHeights:LHB,contrast:CT,tokens:TOK,texts:T,s224,n224,equations:{counts:EQN,blocks:EB,spans:ES}});
   res.forEach(r=>console.log(`  ${r.pass?'PASS':'FAIL'}  ${r.n}${r.pass?'':'  '+r.i}`));
   const n=res.filter(r=>!r.pass).length;console.log(`chem75 (deck): ${n?'FAIL ('+n+')':'PASS'} ${res.length} checks`);await browser.close();process.exitCode=n?1:0;
 })();

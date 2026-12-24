@@ -18,6 +18,10 @@
 // With motion on in real time: every other stage change (tweens and the plays: party go, launch up, flight rise and burst, rxn fizz)
 // by the layout audit's overlap check at five moments; each play's start at rest (3 px or less at 150 ms, moving at 1100 ms) and its
 // length (1.2 to 4 s); rise's steady climb after its eased start.
+// Brief 01a: the flight's axis marks the radiosonde's foot (0 km on the ground line, 30 km at the foot in the 30 km picture, 10 and
+// 20 km evenly between, the axis to just above 30 km; the foot on its height's tick through the whole rise); no burst label on the
+// canvas; realWall's motion arrow RW_R + 8 px or more from every other disc's centre, each attraction line 30 px or more between the
+// disc edges, no two discs overlapping.
 // Copied in part from parts/lessons/7-1/scratch-check.js and adapted.
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/7-5/scratch-check.js
 const L=require('../../../audits/lib'),{instrument,overlap}=require('../../../audits/layout'),F=require('./facts');
@@ -26,7 +30,7 @@ const {contrast,eq,NB}=F;
 const CHAINS=[['avo','n6/still',['add9']],['avo','pair/still',['pair','pair/mass']],['avo','sum/still',['sum']]];
 const SECS=60,CAP=320;
 /* the plays: [animation, from, to, the moving part's meta path] */
-const PLAYS={'party:go':'helium.top','launch:up':'balloon.cy','flight:rise':'cy','flight:burst':'sonde','rxn:fizz':'plungerPx'};
+const PLAYS={'party:go':'helium.top','launch:up':'balloon.cy','flight:rise':'foot','flight:burst':'sonde','rxn:fizz':'plungerPx'};
 (async()=>{
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i).slice(0,3000)});
   /* ===== reduced motion ===== */
@@ -48,6 +52,22 @@ const PLAYS={'party:go':'helium.top','launch:up':'balloon.cy','flight:rise':'cy'
     ok(`${key}: the layout fits its room (${c.room}${c.R?' '+c.R.join(' × '):''})`,c.fits===true,c.room);
     if(c.barRects){const inb=v.labels.filter(l=>c.barRects.some(b=>meets(l,b,0)));ok(`${key}: no label meets a barrel where atoms move (${v.labels.length} labels)`,!inb.length,inb)}
     const o=await overlap(page);ok(`${key}: the layout audit's overlap check (${o.hits.length})`,!o.hits.length,o.hits);
+    /* brief 01a fix 2: the flight's height axis marks the radiosonde's foot */
+    if(r.sim==='flight'&&c.axis){const A=c.axis,tk=A.ticks.map(t=>t[1]),g=A.ground,t30=tk[3],at=z=>g+(t30-g)*z/30000,sp=[tk[0]-tk[1],tk[1]-tk[2],tk[2]-tk[3]];
+      const want=r.stage==='ground'?0:30000,ft=r.stage==='burst'?null:c.foot;
+      ok(`${key}: the axis marks the radiosonde's foot (0 km on the ground line ${g.toFixed(1)}; ticks ${tk.map(y=>y.toFixed(1)).join(', ')}, evenly ${sp.map(d=>d.toFixed(1)).join('/')} px; the axis from the ground line to ${(t30-A.top).toFixed(1)} px above 30 km; the foot at ${ft==null?'its fall (burst)':ft.toFixed(1)+', its height '+(want/1000)+' km at '+at(want).toFixed(1)})`,
+        Math.abs(tk[0]-g)<.01&&Math.max(...sp)-Math.min(...sp)<.01&&sp[0]>0&&A.top<t30&&t30-A.top<=24&&(ft==null||Math.abs(ft-at(want))<=.5&&Math.abs(c.z-want)<1),{A,foot:c.foot,z:c.z})}
+    if(r.sim==='flight'){const bl=(c.T||[]).filter(t=>/burst|6 to 8/.test(t.t));ok(`${key}: no burst label on the canvas (brief 01a fix 3; the side card says it)`,!bl.length,bl)}
+    /* brief 01a fix 4: realWall's crowd clear of the motion arrow, the attraction lines visible, no discs overlapping */
+    if(r.sim==='realWall'&&c.discs){const D=c.discs.filter(d=>d[3]>.5),RR=D[0][2];
+      if(c.arrow){const [x0,y0,x1,y1]=c.arrow,seg=(px,py)=>{const dx=x1-x0,dy=y1-y0,t=Math.max(0,Math.min(1,((px-x0)*dx+(py-y0)*dy)/(dx*dx+dy*dy)));return Math.hypot(px-x0-t*dx,py-y0-t*dy)};
+        const ds=D.slice(1).map(d=>seg(d[0],d[1])),dm=Math.min(...ds);
+        ok(`${key}: the motion arrow ${RR+8} px or more from every other disc's centre (closest ${dm.toFixed(1)} px: its edge ${(dm-RR-3).toFixed(1)} px from the shaft's edge)`,ds.length>0&&dm>=RR+8,ds.map(d=>+d.toFixed(1)))}
+      else ok(`${key}: no motion arrow (pack)`,r.stage==='pack');
+      if(r.stage==='pull'){const vl=(c.lines||[]).map(([a,b,x,y])=>Math.hypot(x-a,y-b)-2*RR);
+        ok(`${key}: three attraction lines, each 30 px or more between the disc edges (${vl.map(v=>v.toFixed(1)).join(', ')} px)`,vl.length===3&&vl.every(v=>v>=30),vl)}
+      let gm=Infinity;for(let i=0;i<D.length;i++)for(let j=i+1;j<D.length;j++)gm=Math.min(gm,Math.hypot(D[i][0]-D[j][0],D[i][1]-D[j][1])-D[i][2]-D[j][2]);
+      ok(`${key}: no two discs overlap, outlines included (${D.length} discs; least gap between the disc edges ${gm.toFixed(1)} px, 3 or more)`,gm>=3,gm)}
     /* the caption lines in the band (or the side column) */
     const want=F.CAPS[r.sim](m);
     ok(`${key}: the band holds the caption ${want.length?want.map(l=>'"'+l.join(' ')+'"').join(' / '):'(none: the picture names itself)'}`,eq(v.caps,want),v.caps);
@@ -183,7 +203,10 @@ const PLAYS={'party:go':'helium.top','launch:up':'balloon.cy','flight:rise':'cy'
     const S=[];const val=()=>cp.evaluate(([id,f])=>{let c=Deck.sims[id].meta().cur||{};for(const k of f.split('.'))c=c==null?null:c[k];return c==null?null:c},[x.host,f]);
     const v0=await val();await cp.evaluate(([id,st])=>Deck.sims[id].set(st),[x.host,st]);
     const qv=()=>cp.evaluate(id=>{const c=Deck.sims[id].meta().cur||{};return c.q==null?null:c.q},x.host);
-    for(let t=0;t<=5000;t+=10){S.push([t,await val(),key==='flight:rise'?await qv():null]);await cp.clock.runFor(10)}
+    /* the rise: the foot against its height's tick at every sample (brief 01a fix 2) */
+    const zf=()=>cp.evaluate(id=>{const c=Deck.sims[id].meta().cur||{};if(!c.axis)return null;const g=c.axis.ground,t30=c.axis.ticks[3][1];return Math.abs(c.foot-(g+(t30-g)*c.z/30000))},x.host);let zoff=0,zn=0;
+    for(let t=0;t<=5000;t+=10){S.push([t,await val(),key==='flight:rise'?await qv():null]);if(key==='flight:rise'){const d=await zf();if(d!=null){zoff=Math.max(zoff,d);zn++}}await cp.clock.runFor(10)}
+    if(key==='flight:rise')ok(`flight rise: the radiosonde's foot on its height's tick at every sample of the play (${zn} samples; farthest ${zoff.toFixed(2)} px)`,zn>400&&zoff<=.5,zoff);
     const vs=S.filter(s=>s[1]!=null),end=vs[vs.length-1][1],fin=S.find(s=>s[1]!=null&&Math.abs(s[1]-end)<1e-9&&S.slice(S.indexOf(s)).every(r=>Math.abs(r[1]-end)<1e-9)),dur=fin?fin[0]:null;
     const at=ms=>{const r=S.find(s=>s[0]>=ms&&s[1]!=null);return r?r[1]:v0},a150=at(150),a1100=at(1100);
     playRes[key]={v0,a150,a1100,end,dur};
@@ -191,13 +214,13 @@ const PLAYS={'party:go':'helium.top','launch:up':'balloon.cy','flight:rise':'cy'
     const d150=Math.abs(a150-v0),m=Math.abs(a1100-v0),want=key==='flight:burst'?1200:key==='flight:rise'?4000:key==='launch:up'?3000:key==='party:go'?2500:3000;
     ok(`${sim} ${prev} → ${st} (a play under the test's clock): ${d150.toFixed(2)} px moved at 150 ms (3 or less), ${m.toFixed(1)} px at 1100 ms (moving); its end reached at ${dur} ms (the plan's ${want} ms, 1.2 to 4 s)`,
       d150<=3&&m>3&&dur!=null&&dur>=want&&dur<=want+30&&want>=1200&&want<=4000,S.filter((s,i)=>i%25===0).map(s=>[s[0],s[1]]));
-    if(key==='flight:rise'){/* after its eased start the climb is steady: the balloon's height linear in the play's own linear progress q (the
+    if(key==='flight:rise'){/* after its eased start the climb is steady: the radiosonde's foot linear in the play's own linear progress q (the
          runtime's k, linear in time) from q 0.3 to 1, within 0.5 px of a straight line; the eased start: its speed over q 0 to 0.05 under
          a third of the steady speed */
       const Q=S.filter(s=>s[2]!=null&&s[1]!=null),A=Q.filter(s=>s[2]>=.3&&s[2]<1),n=A.length,mq=A.reduce((a,s)=>a+s[2],0)/n,my=A.reduce((a,s)=>a+s[1],0)/n;
       const b=A.reduce((a,s)=>a+(s[2]-mq)*(s[1]-my),0)/A.reduce((a,s)=>a+(s[2]-mq)*(s[2]-mq),0),res=Math.max(...A.map(s=>Math.abs(s[1]-(my+b*(s[2]-mq)))));
       const E=Q.filter(s=>s[2]>0&&s[2]<=.05),es=E.length>1?Math.abs((E[E.length-1][1]-E[0][1])/(E[E.length-1][2]-E[0][2])):0;playRes[key].steady={slope:b,res,start:es,n};
-      ok(`flight rise: a steady climb after its eased start (from q 0.3 to the end the height is a straight line in time: ${Math.abs(b).toFixed(1)} px per unit q, largest residual ${res.toFixed(2)} px over ${n} samples); the start eased (${es.toFixed(1)} px per unit q over q 0 to 0.05, under a third)`,
+      ok(`flight rise: a steady climb after its eased start (from q 0.3 to the end the foot's height is a straight line in time: ${Math.abs(b).toFixed(1)} px per unit q, largest residual ${res.toFixed(2)} px over ${n} samples); the start eased (${es.toFixed(1)} px per unit q over q 0 to 0.05, under a third)`,
         n>100&&res<=.5&&es<Math.abs(b)/3)}}
   /* the end states of party go and launch up */
   for(const [sim,st,want] of [['party','go','helium up, air down'],['launch','up','the balloon off the top']]){const x=first(sim,st);

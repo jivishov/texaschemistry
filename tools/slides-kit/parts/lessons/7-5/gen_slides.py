@@ -56,24 +56,45 @@ def nb_text(t):
     return t
 def sup_text(t):
     return re.sub(f'[{SUPD}]+', lambda m: '<sup>' + m.group(0).translate(str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹⁻', '0123456789−')) + '</sup>', t)
+# every equation on screen stays on one line (brief 01a fix 1, the teacher's standing word): a run of operands joined by = × ÷ + − (and a
+# chemical equation with its arrow) goes into a no-wrap span (span.nw, as 7.4); a run of plain lowercase words ("color = which") is
+# not an equation and is left alone; text already inside a no-wrap span is not wrapped again. Slide 17's path of words keeps each
+# arrow with the step after it, so a line never ends with "→".
+EQOP = r'(?: |&nbsp;|\u00a0)[=×÷+−](?: |&nbsp;|\u00a0)'
+EQTOK = r'[^ \t\n<>]+'
+EQRUN = re.compile(rf'(?<![^ \t\n>]){EQTOK}(?:{EQOP}{EQTOK})+')
+FORM = r'\d*[A-Z][^ \t\n<>]*'
+CHEQ = re.compile(rf'(?<![^ \t\n>]){FORM}(?: \+ {FORM})* → {FORM}(?: \+ {FORM})*')
+def eqwrap(t):
+    def w(m):
+        x = m.group(0)
+        return f'<span class="nw">{x}</span>' if re.search(r'[\dA-Z∛√₀-₉]', x) else x
+    def each(t, rx):
+        return ''.join(x if k % 2 else rx.sub(w, x) for k, x in enumerate(re.split(r'(<span class="nw">.*?</span>)', t)))
+    return each(each(t, CHEQ), EQRUN)
 def nb_html(h):
-    out, skip = [], 0
+    out, skip, spans = [], 0, []
     for part in re.split(r'(<[^>]+>)', h):
         if part.startswith('<'):
             if re.match(r'<(script|aside|svg|style)\b', part): skip += 1
             elif re.match(r'</(script|aside|svg|style)>', part): skip -= 1
+            if re.match(r'<span\b', part): spans.append('class="nw"' in part)
+            elif part == '</span>' and spans: spans.pop()
             part = re.sub(r'data-fb="([^"]*)"', lambda m: 'data-fb="' + nb_text(m.group(1)) + '"', part)
             out.append(part)
         else:
-            out.append(part if skip else sup_text(nb_text(part)))
+            out.append(part if skip else sup_text(part if any(spans) else eqwrap(nb_text(part))))
     return ''.join(out)
 # a write-frame blank keeps its punctuation (6.1)
 def gapkeep(h):
     return re.sub(r'<span class="gap"></span>([.,;:?!)])', r'<span class="gapk"><span class="gap"></span>\1</span>', h)
-# a working on screen breaks only right after its "=" (the teacher's equation rule; B2): each piece up to and with its "=" a no-wrap span
+# an equation on screen never breaks (brief 01a fix 1): the whole equation one no-wrap span; a chain too long for its column is set as
+# steps, one per line (eqsteps), each later line starting with its operator, so no line ends with = × ÷ + − (nb_text joins each
+# number to its unit first)
 def eqline(s):
-    parts = s.split(' = ')
-    return ' '.join(f'<span class="nw">{p}{" =" if k < len(parts) - 1 else ""}</span>' for k, p in enumerate(parts))
+    return f'<span class="nw">{nb_text(s)}</span>'
+def eqsteps(*lines):
+    return '<br>'.join(eqline(l) for l in lines)
 # the equation's letters in their colors (plan section 3): P --an, V --ink, n --accent, R --muted, T --temp (equation card and tables)
 def ql(s):
     return re.sub(r'(?<![A-Za-z·])([PVnRT])(?![a-z])', lambda m: f'<span class="q-{m.group(1)}">{m.group(1)}</span>', s)
@@ -91,10 +112,15 @@ def slide(sid, cls, title, sec, ref, body, notes, fr):
   {frames(sid, fr)}
 </section>
 '''
+# a feedback line is HTML the runtime puts in the check's .fb line: its equations wrapped as on the slide (its quantities joined first;
+# the joins as U+00A0 characters, which the HTML parser would make of &nbsp; in the attribute anyway)
+def fbtext(f):
+    parts = re.split(r'(<span class="nw">.*?</span>)', f)
+    return ''.join(x if k % 2 else eqwrap(nb_text(x)) for k, x in enumerate(parts)).replace('&nbsp;', '\u00a0')
 def optli(p, opts, right, fb):
     out = ''
     for l, t, f in zip('ABCD', opts, fb or [None] * 4):
-        g = f' data-ok="{1 if l == right else 0}" data-fb="{H.escape(f, quote=True)}"' if f is not None else ''
+        g = f' data-ok="{1 if l == right else 0}" data-fb="{H.escape(fbtext(f), quote=True)}"' if f is not None else ''
         out += f'<li class="opt" id="{p}-{l.lower()}"{g}><b>{l}</b><span>{t}</span></li>'
     return out
 def check(p, q, opts, col, ans, right, fb):
@@ -353,7 +379,7 @@ S.append(slide('s07','t-concept wide','Equal numbers, not equal masses','Avogadr
 EQ = '<span class="q-P">P</span><span class="q-V">V</span> = <span class="q-n">n</span><span class="q-R">R</span><span class="q-T">T</span>'
 EQL = '<span class="q-P">pressure</span> · <span class="q-V">volume</span> · <span class="q-n">moles</span> · <span class="q-R">R</span> · <span class="q-T">kelvin temperature</span>'
 T8 = [('n and T','PV = constant','Boyle\'s'),('n and P','V/T = constant','Charles\'s'),('n and V','P/T = constant','Gay-Lussac\'s'),('P and T','V/n = constant','Avogadro\'s'),('n only','PV/T = constant','combined')]
-t8r = '\n'.join(f'          <tr><td><span class="tv" data-b="s08-t{k+1}" data-label="row {k+1}">{ql(a)}</span></td><td><span class="tv" data-b="s08-t{k+1}">{ql(b)}</span></td><td><span class="tv" data-b="s08-t{k+1}">{c}</span></td></tr>' for k, (a, b, c) in enumerate(T8))
+t8r = '\n'.join(f'          <tr><td><span class="tv" data-b="s08-t{k+1}" data-label="row {k+1}">{ql(a)}</span></td><td><span class="tv" data-b="s08-t{k+1}"><span class="nw">{ql(b)}</span></span></td><td><span class="tv" data-b="s08-t{k+1}">{c}</span></td></tr>' for k, (a, b, c) in enumerate(T8))
 S.append(slide('s08','t-concept','One law for all four','Ideal gas law','Reading §7.5.1',f'''    <div class="s08g" id="s08-g">
       <div class="s08top">
         <div class="s08cards">
@@ -363,7 +389,7 @@ S.append(slide('s08','t-concept','One law for all four','Ideal gas law','Reading
           {bigcard('s08-pr','Hold n and T fixed. Which law is left?','predict')}
           <div class="card" id="s08-c2" data-label="an ideal gas"><p class="tag">An ideal gas</p><p>An ideal gas follows this law exactly. Real gases at everyday conditions come close.</p></div>
         </div>
-        <div class="card eqcard" id="s08-eq" data-label="the ideal gas law"><p class="tag">The ideal gas law</p><p class="eq">{EQ}</p><p class="eql">{EQL}</p></div>
+        <div class="card eqcard" id="s08-eq" data-label="the ideal gas law"><p class="tag">The ideal gas law</p><p class="eq"><span class="nw">{EQ}</span></p><p class="eql">{EQL}</p></div>
       </div>
       <table class="tbl s08t" id="s08-tbl" data-label="the four laws">
         <thead><tr><th>Hold constant</th><th>PV = nRT becomes</th><th>Law</th></tr></thead>
@@ -509,13 +535,13 @@ S.append(slide('s13','t-summary tfill','One picture: PV = nRT','Summary','Readin
   dict(show='s13-w',timer=90,note='Ninety seconds of writing with the frames and the word bank, under the thread; the table stays up. End of period 1; collect three notebooks. Listen for "Celsius" (a Celsius temperature in PV = nRT).')]))
 # ---------- 14 warm-up (period 2 starts; the questions first, then the timer with the frames and the bank, then one answer per press)
 S.append(slide('s14','t-turn two','Warm-up','Warm-up','Reading §7.5.1, §7.5.2',f'''    <div class="qrow" id="s14-q" data-label="answer in your notebook, 90 s">
-      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>Hold n and T, and PV = {GAP}: {GAP}\'s law.</li><li>With the pressure in kPa, use R = {GAP}.</li><li>V/n = ({GAP})({GAP} K) ÷ 101.1 kPa = {GAP} L/mol</li></ol>{bank(["constant","Boyle","Charles","8.314","0.08206","308.15"])}</div>
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>Hold n and T, and {eqline(f'PV = {GAP}:')} {GAP}\'s law.</li><li>With the pressure in kPa, use {eqline(f'R = {GAP}.')}</li><li>{eqline(f'V/n = ({GAP})({GAP} K) ÷ 101.1 kPa = {GAP} L/mol')}</li></ol>{bank(["constant","Boyle","Charles","8.314","0.08206","308.15"])}</div>
       <div class="timer"></div>
     </div>
     <table class="tbl fill wu" id="s14-tbl">
       <thead><tr><th>Question</th><th>Answer</th></tr></thead>
       <tbody>
-        <tr><td>Hold n and T fixed in PV = nRT. Which law is left?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">Boyle\'s law: PV = constant, P₁V₁ = P₂V₂.</span></td></tr>
+        <tr><td>Hold n and T fixed in PV = nRT. Which law is&nbsp;left?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">Boyle\'s law: PV = constant, P₁V₁ = P₂V₂.</span></td></tr>
         <tr><td>A problem gives the pressure in kPa. Which R matches?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">8.314 L·kPa/(mol·K)</span></td></tr>
         <tr><td>Houston on a summer afternoon: 35 °C and 101.1 kPa. What is the molar volume?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">{eqline("8.314 × 308.15 ÷ 101.1 = 25.34 L/mol")}</span></td></tr>
       </tbody>
@@ -540,7 +566,7 @@ S.append(slide('s15','t-concept wide','The balloon\'s flight','The balloon','Rea
       {scard('s15-l1',['As it climbs, will it grow at a steady rate, or faster and faster?'],'predict',cls='prompt')}
       {scard('s15-l2',['It grows faster and faster as the air thins.','At 30 km: 1.197 kPa, 226.5 K.'],'the climb')}
       {scard('s15-c1',['Thin rubber: the gas stays at about the air\'s pressure.','Sealed: the moles n stay the same.'],'rubber and sealed',tag='The balloon')}
-      <div class="card" id="s15-w" data-label="watch"><p class="tag">Watch: the volume at 30 km</p><p class="eqs">Pressure alone: {eqline("101.325 ÷ 1.197 = 84.6")} times</p><p class="eqs" id="s15-w2" data-label="step 2">× {eqline("(226.5 ÷ 288.15) = 84.6 × 0.786 = 66.5")} times</p></div>
+      <div class="card" id="s15-w" data-label="watch"><p class="tag">Watch: the volume at 30 km</p><p class="eqs">Pressure alone:<br>{eqline("101.325 ÷ 1.197 = 84.6 times")}</p><p class="eqs" id="s15-w2" data-label="step 2">{eqsteps("× (226.5 ÷ 288.15)", "= 84.6 × 0.786 = 66.5 times")}</p></div>
       {rulecard('s15-rule',['n and R cancel:',eqline('V/V₀ = (P₀/P) × (T/T₀)')])}
       {scard('s15-l3',['66.5 times its launch volume, in average air.'],'66.5 times')}
       {flcap('s15-sim','s15-side')}
@@ -565,7 +591,7 @@ S.append(slide('s15','t-concept wide','The balloon\'s flight','The balloon','Rea
 S.append(slide('s16','t-concept wide','How wide is it, and why does it burst?','The balloon','Reading §7.5.2',f'''    {sim('s16-sim','flight','The weather balloon at 30 kilometers, 66.5 times its launch volume; then the launch balloon drawn beside it to scale, dashed, with the widths 1.50 meters and 6.08 meters, 4.05 times as wide; then the balloon bursts into a few pieces of rubber and the radiosonde starts down.')}
     <div class="sidecol fl" id="s16-side">
       {scard('s16-l0',['The volume grew 66.5 times. How many times as wide is the balloon?'],'predict',cls='prompt')}
-      {scard('s16-l1',[eqline('∛66.54 = 4.052') + ', so ' + eqline('1.50 m × 4.052 = 6.08 m') + ' across.'],'the width')}
+      {scard('s16-l1',[eqline('∛66.54 = 4.052') + ', so<br>' + eqline('1.50 m × 4.052 = 6.08 m') + '&nbsp;across.'],'the width')}
       {rulecard('s16-rule',['Volume grows as the cube of the width.','So the width grows only by the cube root of the volume.'])}
       {scard('s16-l2',['The Weather Service says its balloons burst at 6 to 8 m across.'],'it bursts')}
       {flcap('s16-sim','s16-side')}
@@ -592,9 +618,9 @@ S.append(slide('s16','t-concept wide','How wide is it, and why does it burst?','
 S.append(slide('s17','t-concept wide','Gas from a reaction','Gas stoichiometry','Reading §7.5.3',f'''    {sim('s17-sim','rxn','A drawing with calculated readings: a flask of hydrochloric acid in excess with a magnesium ribbon of 0.486 grams, a tube to a horizontal gas syringe with a scale from 0 to 600 milliliters, and chips for 24 degrees Celsius and 98.9 kilopascals; then bubbles rise, the ribbon shrinks away and the plunger slides out to 500 milliliters; then the label 0.500 liters of hydrogen.')}
 {band('s17-row','h230',caps('s17',[('0.486 g of magnesium drops into excess hydrochloric acid.','the reaction'),('The room is at 24 °C and 98.9 kPa.','the room'),
   ('About how much hydrogen will the syringe collect: 50 mL, 250 mL or 500 mL?','predict'),('Watch: Mg + 2HCl → MgCl₂ + H₂','watch'),
-  (eqline('0.486 g ÷ 24.305 g/mol = 0.019996 mol') + ' Mg (not yet rounded)','moles of Mg'),('× 1 mol H₂ / 1 mol Mg = 0.019996 mol H₂','the mole ratio'),
+  (eqline('0.486 g ÷ 24.305 g/mol = 0.019996 mol') + ' Mg (not yet rounded)','moles of Mg'),(eqline('× 1 mol H₂ / 1 mol Mg = 0.019996 mol H₂'),'the mole ratio'),
   ('The syringe fills to 500 mL: 0.02 mol at about 25 L/mol.','the reaction'),('The path also runs backward: n = PV/RT, the mole ratio, then the molar mass.','backward')]),'s17-sim')}
-{cover('s17-cv',rulecard('s17-path',['Unit 6 went grams → moles → mole ratio. A gas adds one step.','grams → moles → mole ratio → moles of gas → liters'],tag='The path',lab='the path'),'rule')}
+{cover('s17-cv',rulecard('s17-path',['Unit 6 went grams →&nbsp;moles →&nbsp;mole ratio. A gas adds one step.','grams →&nbsp;moles →&nbsp;mole ratio →&nbsp;moles of gas →&nbsp;liters'],tag='The path',lab='the path'),'rule')}
 {cover('s17-cq',check('s17','0.0200 mol of hydrogen is made at 24 °C and 98.9 kPa. Which setup gives its volume?',['0.0200 mol × 22.4 L/mol','0.0200 mol × 8.314 × 24 ÷ 98.9 kPa','0.0200 mol × 8.314 × 297.15 K ÷ 98.9 kPa'],True,
   eqline('V = nRT/P = 0.500 L') + ', about 500 mL.','C',['22.4 L/mol holds only at 0 °C and 1 atm. Work out RT/P here.','The temperature must be in kelvins: 24 + 273.15 = 297.15 K.',None]),'check','pcover pchk')}''',
  'The reading\'s §7.5.3: "In Unit 6, stoichiometry went from grams to moles with a molar mass. Then it went from moles of one substance to moles of another with a mole ratio. For a gas, the ideal gas law adds one more step. It goes from moles to liters at the stated temperature and pressure. Each step is a conversion factor. The last one is RT/P." "The path also runs backward. Start from a volume of hydrogen. Turn it into moles with n = PV/RT. Use the mole ratio. Then use the molar mass to get grams of metal." '
@@ -636,7 +662,7 @@ S.append(slide('s18','t-concept wide','When a real gas is not ideal','Real gases
   dict(hide='s18-cqb',show=['s18-cv2','s18-rule'],note='Students copy the rule card: real gases act most like ideal gases at low pressure and high temperature, where the particles are far apart and fast. Ask: and least like ideal? High pressure and low temperature, near condensing (u75-r12).')]))
 # ---------- 19 find the unknown: I do, we do, you do (t-example: the tiles left, an accumulating column right; 7.1's slide 19; on the you
 # do the tiles step to 40% and the table takes the column, 60%)
-STEPS4 = ['Change every temperature to kelvins.','Choose the R whose units match the pressure.','Rearrange PV = nRT for the unknown.','Put in the numbers. Check that the units cancel.']
+STEPS4 = ['Change every temperature to kelvins.','Choose the R whose units match the pressure.','Rearrange PV = nRT for the&nbsp;unknown.','Put in the numbers. Check that the units cancel.']
 YD = [('1. A balloon holds 0.200 mol of helium in 4.80 L. It shrinks to 3.60 L at one T and P. How many moles are left?',
        eqline(f'n₂ = 0.200 mol × {GAP} L ÷ {GAP} L = {GAP} mol'),'0.150 mol: three quarters of the volume, three quarters of the helium.'),
       ('2. At 20 km the U.S. Standard Atmosphere gives 5.529 kPa and 216.65 K. By what factor has the balloon\'s volume grown?',
@@ -654,15 +680,15 @@ S.append(slide('s19','t-example w58','Find the unknown: I do, we do, you do','Pr
         <li id="s19-i1" data-label="I do: question">A 10.0 L steel cylinder holds 4.00 mol of helium at 25 °C. What is the pressure in atm?</li>
         <li id="s19-i2">{eqline('T = 25 + 273.15 = 298.15 K')}</li>
         <li id="s19-i3">The answer is in atm: {eqline('R = 0.08206 L·atm/(mol·K)')}</li>
-        <li id="s19-i4">{eqline('P = nRT/V = (4.00)(0.08206)(298.15) ÷ 10.0')}</li>
+        <li id="s19-i4">{eqsteps('P = nRT/V', '= (4.00)(0.08206)(298.15) ÷ 10.0')}</li>
         <li id="s19-i5" data-label="I do: answer">{eqline('= 9.79 atm')}</li>
         <li id="s19-i6" data-label="almost ten times">Almost ten times the air\'s pressure.</li></ol></div>
       <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do: the sealed flask</p><ol class="isteps">
         <li id="s19-w1" data-label="we do: question">A sealed 2.00 L flask holds 0.0800 mol of air at 101.3 kPa. What is its temperature in °C?</li>
         <li id="s19-w2">The pressure is in kPa: {eqline('R = 8.314')}</li>
-        <li id="s19-w3">{eqline('T = PV/nR = (101.3)(2.00) ÷ [(0.0800)(8.314)]')}</li>
+        <li id="s19-w3">{eqsteps('T = PV/nR', '= (101.3)(2.00) ÷ [(0.0800)(8.314)]')}</li>
         <li id="s19-w4" data-label="we do: answer">{eqline('= 304.61 K')}</li>
-        <li id="s19-w5" data-label="in °C">{eqline('304.61 − 273.15 = 31.46 °C')}, about 31.5 °C: a hot summer day.</li></ol></div>
+        <li id="s19-w5" data-label="in °C">{eqline('304.61 − 273.15 = 31.46 °C,')} {eqline('about 31.5 °C:')} a hot summer day.</li></ol></div>
       <div class="ydw" id="s19-yd" data-label="you do">
         <div class="qrow" id="s19-yq"><div class="card" data-zoom="none"><p>Show each step with its units.</p></div><div class="timer"></div></div>
         <table class="tbl compact yd ydstack" id="s19-ydt" data-label="you do table"><tbody>

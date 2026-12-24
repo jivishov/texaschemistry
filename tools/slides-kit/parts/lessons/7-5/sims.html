@@ -683,7 +683,9 @@ D.sim('launch',function(host){
 /* ---------- flight: the reading's balloon flight (balloonSim), flat, beside the side column (slides 15 and 16) ----------
    A height axis at the left (0 to 30 km, ticks every 10 km, labels 36 px); the sky tint darkening with height (with 1 - √(P/P0), the
    reading's); the balloon (neutral rubber, 4 px --ink) with its radiosonde hanging below; the radiosonde's foot marks the height on the
-   axis (heights not to scale). Its width to scale with the launch width: 1.50 m at 80 px, so 6.08 m is 324 px; width ∝ ∛((P0/P)(T/T0))
+   axis (heights not to scale): 0 km on the ground line, 30 km at the foot in the 30 km picture, 10 and 20 km evenly between, the axis
+   from the ground line to 20 px above 30 km (brief 01a fix 2). The ground line sits 18 px above the room's foot, so the "0 km" label
+   centred on it stays in the room. Its width to scale with the launch width: 1.50 m at 80 px, so 6.08 m is 324 px; width ∝ ∛((P0/P)(T/T0))
    along ATM. rise (4.0 s): an eased start over the first quarter, then a steady climb in height, so the growth is seen to speed up; the
    ground chips stay until the end, then the 30 km chips. Badge "Simulation only." on every stage. */
 const FLS=['ground','rise','vol','size','burst'];
@@ -693,25 +695,28 @@ const FLV=(()=>{const a=ATM(0),b=ATM(FL.ztop),f=gl.factor(FL.ztop),w=Math.cbrt(f
     vol:sig(f,3)+' times the launch volume',wide:sig(w,3)+' times as wide',D0t:fix(FL.D0,2)+NB+'m',Dt:fix(FL.D0*sig(w,4),2)+NB+'m'}})();
 /* the climb: an eased start (the speed rising smoothly over the first quarter of the play), then a steady speed in height */
 const climb=q=>{const a=.25,v=1/(1-a/2);if(q<=0)return 0;if(q>=1)return 1;if(q<a){const x=q/a;return v*a*(x*x*x-x*x*x*x/2)}return v*(a/2+q-a)};
+/* the layout: y0 and y30 the balloon's centre at launch and at 30 km; f30 the radiosonde's foot at 30 km; SF the axis's 30 km in px */
 function flightLay(R){const xa=R.x0+132,r30=FL.px0*FLV.w/2,xb=xa+22+r30,sonde=[64,60],line=24,r0=FL.px0/2;
-  const y30=R.y0+8+r30,yG=R.y1-6,y0=yG-sonde[1]-line-r0,S=y0-y30;return {xa,xb,yG,y0,y30,S,sonde,line,xc:xb+r30+24,r30}}
+  const y30=R.y0+8+r30,yG=R.y1-18,y0=yG-sonde[1]-line-r0,f30=y30+r30+line+sonde[1],SF=yG-f30;
+  return {xa,xb,yG,y0,y30,f30,SF,sonde,line,xc:xb+r30+24,r30,tick:z=>yG-SF*z/FL.ztop}}
 D.sim('flight',function(host){
   const P={ground:{z:0,a:0},rise:{z:1,a:0},vol:{z:1,a:1},size:{z:1,a:1},burst:{z:1,a:1}};
   return scene(host,{stages:FLS,params:P,dur:{ground:700,rise:4000,vol:700,size:700,burst:1200},
     caption:[['A model of average air:','the U.S. Standard Atmosphere.'],['Widths to scale; heights not to scale.']],
     paint(g,p,I,R,T,st){const s=I.stage,L=flightLay(R),ink=g.c('ink'),c2=g.c('card2'),c=g.ctx,dk=theme()==='dark';
-      /* the climb's height fraction: the rise's own profile on its forward play, else the eased tween's value; the balloon's centre
-         marks its height on the axis (the radiosonde hangs below it) */
-      const qr=playQ(I,'rise','ground'),u=qr!=null&&qr<1?climb(qr):p.z,z=FL.ztop*u,yz=L.y0-L.S*u;
+      /* the climb's height fraction: the rise's own profile on its forward play, else the eased tween's value; the radiosonde's foot
+         marks its height on the axis and rises steadily with it; the balloon's centre is the foot less the radiosonde, the line and
+         the balloon's radius at that height */
+      const qr=playQ(I,'rise','ground'),u=qr!=null&&qr<1?climb(qr):p.z,z=FL.ztop*u,yf=L.tick(z);
       /* the sky: strips tinted by the air's pressure at their height (the axis's scale continued up), right of the axis */
-      const zy=y=>Math.min(47000,Math.max(0,(L.y0-y)/L.S*FL.ztop)),hi=dk?'#03060d':'#46679a',lo=D.mix(g.c('card'),dk?'#1d3250':'#d9e9f6',.7);
+      const zy=y=>Math.min(47000,Math.max(0,(L.yG-y)/L.SF*FL.ztop)),hi=dk?'#03060d':'#46679a',lo=D.mix(g.c('card'),dk?'#1d3250':'#d9e9f6',.7);
       for(let y=R.y0;y<L.yG;y+=12){const f=1-Math.sqrt(ATM(zy(y+6)).P/FLV.P0);c.fillStyle=D.mix(lo,hi,(dk?.55:.42)*f);c.fillRect(L.xa+4,y,R.x1-L.xa-4,Math.min(12,L.yG-y))}
       g.line(L.xa,L.yG,R.x1,L.yG,ink,4);
       /* the axis */
-      g.line(L.xa,L.yG,L.xa,L.y30-20,ink,4);FL.ticks.forEach(t=>{const y=L.y0-L.S*t/FL.ztop;g.line(L.xa-12,y,L.xa,y,ink,4);rec(T,t/1000+NB+'km','ink',lab(g,t/1000+NB+'km',L.xa-18,y,{align:'right',color:ink}))});
+      g.line(L.xa,L.yG,L.xa,L.f30-20,ink,4);FL.ticks.forEach(t=>{const y=L.tick(t);g.line(L.xa-12,y,L.xa,y,ink,4);rec(T,t/1000+NB+'km','ink',lab(g,t/1000+NB+'km',L.xa-18,y,{align:'right',color:ink}))});
       /* the balloon: width from the atmosphere at z */
       const wf=Math.cbrt(gl.factor(z)),r=FL.px0*wf/2,bt=playQ(I,'burst','size'),bk=s==='burst'?(bt==null?1:bt):0,fall=40*bk*bk;
-      const cy=yz,ky=cy+r,sy=ky+L.line+L.sonde[1]/2+fall;
+      const cy=yf-L.sonde[1]-L.line-r,ky=cy+r,sy=ky+L.line+L.sonde[1]/2+fall;
       if(bk<.15){g.line(L.xb,ky,L.xb,sy-L.sonde[1]/2,ink,3);g.circle(L.xb,cy,r,c2,ink,4);st.add(2*r);
         c.beginPath();c.moveTo(L.xb-10,ky+8);c.lineTo(L.xb+10,ky+8);c.lineTo(L.xb,ky-4);c.closePath();c.fillStyle=c2;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke()}
       else{/* the burst: five rubber pieces (each over 60 px) thrown out from the rim and falling */
@@ -722,7 +727,8 @@ D.sim('flight',function(host){
       g.rrect(L.xb-L.sonde[0]/2,sy-L.sonde[1]/2,L.sonde[0],L.sonde[1],8,c2,ink,4);st.add(60);
       const sim=rec(T,SIMTXT,'muted',simBadge(g,R.x1,R.y0+30));
       /* the labels: the launch chips until the rise ends, then the 30 km chips; the stage's own chip under the radiosonde */
-      const atTop=s!=='ground'&&!(s==='rise'&&qr!=null&&qr<1),out={z,u,q:qr,w:2*r,ratio:2*r/FL.px0,cy,sonde:sy,chips:atTop?'top':'ground'};
+      const atTop=s!=='ground'&&!(s==='rise'&&qr!=null&&qr<1),out={z,u,q:qr,w:2*r,ratio:2*r/FL.px0,cy,sonde:sy,foot:sy+L.sonde[1]/2,
+        axis:{ground:L.yG,top:L.f30-20,ticks:FL.ticks.map(t=>[t,L.tick(t)])},chips:atTop?'top':'ground'};
       if(!atTop){
         if(s==='ground'||u<.02){const dy=cy-r-24;dimLine(g,L.xb-r,L.xb+r,dy,ink);rec(T,FLV.D0t,'ink',lab(g,FLV.D0t,L.xb+r+14,dy,{align:'left',color:ink}))}
         const x=L.xb+FL.px0/2+28;rec(T,FLV.g.P,'an',chip(g,FLV.g.P,x,L.y0-6,g.c('an'),{px:36,align:'left'}));rec(T,FLV.g.T,'temp',chip(g,FLV.g.T,x,L.y0+60,g.c('temp'),{px:36,align:'left',bg:g.c('card')}))}
@@ -734,11 +740,11 @@ D.sim('flight',function(host){
           const lx=L.xc+FL.px0/2,ly=ky-FL.px0/2;dashed(g,c=>c.arc(lx,ly,FL.px0/2,0,2*Math.PI),g.c('muted'),3);
           rec(T,FLV.D0t,'ink',lab(g,FLV.D0t,lx+FL.px0/2+14,ly,{align:'left',color:ink}));
           rec(T,FLV.wide,'ink',chip(g,FLV.wide,R.x1,yc,ink,{px:36,align:'right',bg:c2,edge:g.c('line'),ink}));out.launchDash={x:lx,y:ly,d:FL.px0}}
-        if(s==='burst'){const t='bursts at 6 to 8 m across';rec(T,t,'ink',lab(g,t,R.x1,yc+50,{align:'right',color:ink}))}}
+        /* the burst: no label on the canvas (brief 01a fix 3); the side card beside it says 6 to 8 m */}
       out.atm={z,P:ATM(z).P,T:ATM(z).T};out.badge=sim;return out},
-    units:(R)=>{const L=flightLay(R);return [{b:{x0:R.x0+2,y0:L.y30-30,x1:L.xa+8,y1:L.yG+2},label:'the height axis'},{b:{x0:L.xa+14,y0:R.y0,x1:R.x1,y1:R.y1},label:'the balloon with its chips'}]},
+    units:(R)=>{const L=flightLay(R);return [{b:{x0:R.x0+2,y0:L.f30-30,x1:L.xa+8,y1:L.yG+20},label:'the height axis'},{b:{x0:L.xa+14,y0:R.y0,x1:R.x1,y1:R.y1},label:'the balloon with its chips'}]},
     meta:(p,s)=>({atm:[0,10000,20000,30000].map(z=>{const a=ATM(z);return {z,P:a.P,T:a.T,factor:gl.factor(z),width:gl.width(z)}}),
-      factor:FLV.f,cube:FLV.w,D:FLV.D,pk:FLV.pk,tk:FLV.tk,widthPx:{launch:FL.px0,top:FL.px0*FLV.w},texts:{g:FLV.g,top:FLV.top,vol:FLV.vol,wide:FLV.wide,D0:FLV.D0t,D:FLV.Dt}})})});
+      axisMarks:'the radiosonde\'s foot',factor:FLV.f,cube:FLV.w,D:FLV.D,pk:FLV.pk,tk:FLV.tk,widthPx:{launch:FL.px0,top:FL.px0*FLV.w},texts:{g:FLV.g,top:FLV.top,vol:FLV.vol,wide:FLV.wide,D0:FLV.D0t,D:FLV.Dt}})})});
 
 /* ---------- rxn: gas from a reaction (slide 17), the reading's stoichSim ----------
    A flask (4 px --ink) of hydrochloric acid (--water) with a magnesium ribbon (--metal), the chips "24 °C" (--temp) and "98.9 kPa" (--an)
@@ -791,11 +797,15 @@ D.sim('rxn',function(host){
    A wall at the right (4 px --ink); carbon dioxide molecules as outlined discs (72 px, the SP gray, 3 px --ink), legend "carbon
    dioxide"; apart: four far apart, one meeting the wall with a motion arrow (--ink) and a long push arrow on the wall (--an), "a full
    push"; pull: neighbours crowded behind it, dashed 3 px --muted attraction lines, a shorter push arrow, "pulled back: a gentler hit";
-   pack: packed with little empty space, several 6 px --an hit marks on the wall, "less room: more hits". Tweens 700 ms. */
+   pack: packed with little empty space, several 6 px --an hit marks on the wall, "less room: more hits". Tweens 700 ms.
+   The crowd (brief 01a fix 4): five neighbours, the three attracted ones on a ring of 120 px about the molecule at the wall (canvas
+   angles, y down: 145° and 215°, behind it below and above the arrow, and 100°, below it), so each dashed line shows 48 px between the
+   disc edges; two more on a ring of 210 px (160° and 200°); every disc centre 68 px or more from the motion arrow, so no disc edge comes
+   within 8 px of its shaft or head; the far molecule 460 px away. */
 const RWS=['apart','pull','pack'],RW_N=16,RW_R=36;
 function rwLay(R){const xw=R.x1-560,y0=R.y0+78,y1=R.y1-6,H=y1-y0,cy=y0+H/2;
   const at=[xw-RW_R-2,cy],P={};
-  const far=[[xw-500,y0+70],[xw-760,y1-80],[xw-300,y1-60]],ring=(rr,deg)=>[at[0]+rr*Math.cos(deg*Math.PI/180),at[1]+rr*Math.sin(deg*Math.PI/180)],crowd=[ring(84,120),ring(84,180),ring(84,240),ring(168,150),ring(168,210)];
+  const far=[[xw-500,y0+70],[xw-760,y1-80],[xw-300,y1-60]],ring=(rr,deg)=>[at[0]+rr*Math.cos(deg*Math.PI/180),at[1]+rr*Math.sin(deg*Math.PI/180)],crowd=[ring(120,145),ring(120,215),ring(120,100),ring(210,160),ring(210,200)];
   const pk=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++)pk.push([xw-RW_R-2-c*76-(r%2)*20,y0+RW_R+4+r*((H-2*RW_R-8)/3)]);
   const mk=(list,n)=>{const x=[],y=[],a=[];for(let i=0;i<RW_N;i++){const q=list[i]||list[list.length-1];x.push(q[0]);y.push(q[1]);a.push(i<n?1:0)}return {x,y,a}};
   P.apart=mk([at,...far],4);P.pull=mk([at,...crowd,...far.slice(0,1)],7);P.pack=mk(pk,16);
@@ -811,14 +821,15 @@ D.sim('realWall',function(host){
       if(p.dash>.01)fade(g,p.dash,()=>{for(let i=1;i<=3;i++){g.line(X[0],Y[0],X[i],Y[i],g.c('muted'),3,[10,8])}});
       for(let i=0;i<RW_N;i++)if(AL[i]>.01)fade(g,AL[i],()=>{g.circle(X[i],Y[i],RW_R,SP.CO2.color,ink,3)});st.add(2*RW_R);
       /* the motion arrow of the molecule at the wall (apart, pull), the push arrow on the wall's far side */
-      if(s!=='pack')arrow(g,X[0]-RW_R-130,Y[0],X[0]-RW_R-14,Y[0],ink,6);
+      const mv=s!=='pack'?[X[0]-RW_R-130,Y[0],X[0]-RW_R-14,Y[0]]:null;if(mv)arrow(g,...mv,ink,6);
       const ax=L.xw+16,ay=L.cy;if(p.push>40)arrow(g,ax,ay,ax+p.push,ay,an,10);
       /* the hit marks (pack): several 6 px --an arcs on the wall's far side */
       const wb={x:L.xw-400,y:R.y0,w:400,h:R.H},hits=[];if(p.marks>.01)fade(g,p.marks,()=>{[L.y0+60,L.y0+170,L.y1-150,L.y1-40].forEach(y=>hits.push(mark(g,wb,'R',y,1)))});
       const lx=L.xw+30,ly=ay+70,txt=s==='apart'?'a full push':s==='pull'?'pulled back: a gentler hit':'less room: more hits';
       rec(T,txt,'an',lab(g,txt,lx,ly,{align:'left',color:an}));
       const sx=R.x0+4;g.circle(sx+RW_R,R.y0+40,RW_R,SP.CO2.color,ink,3);rec(T,'carbon dioxide','ink',lab(g,'carbon dioxide',sx+2*RW_R+14,R.y0+40,{align:'left',color:ink}));
-      return {push:p.push,marks:s==='pack'?4:0,molecules:AL.filter(a=>a>.5).length,discs:X.map((x,i)=>[x,Y[i],RW_R,AL[i]])}},
+      return {push:p.push,marks:s==='pack'?4:0,molecules:AL.filter(a=>a>.5).length,discs:X.map((x,i)=>[x,Y[i],RW_R,AL[i]]),arrow:mv,
+        lines:p.dash>.5?[1,2,3].map(i=>[X[0],Y[0],X[i],Y[i]]):[]}},
     units:(R)=>[{b:{x0:R.x0,y0:R.y0,x1:R.x1,y1:R.y1},label:'the sketch'}],
     meta:(p,s)=>({push:P[s].push,marks:s==='pack'?4:0,count:rwLay({x0:16,y0:16,x1:1456,y1:403,W:1440,H:387}).P[s].a.filter(a=>a).length})})});
 
