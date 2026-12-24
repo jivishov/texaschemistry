@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 01 (part A, the bench, in progress; resumed after the 5-hour usage limit)
+step: 01 (part A accepted, review 01-bench; part B, the deck, in progress)
 waiting_for: nothing (in-session; the teacher gate comes after review 01)
 
 ## Handoff to a new orchestrator session

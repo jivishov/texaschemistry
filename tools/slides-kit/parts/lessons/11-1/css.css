@@ -21,9 +21,10 @@
 .sidecol.acc{display:flex;gap:12px}
 /* a side column that stops above the band b11 (css-74's up11: the band runs under the picture and the column) */
 .t-concept.wide .sidecol.up11{bottom:106px}
+/* new: slide 9's side column 600 px wide, so the nuclide symbol (96 px numbers, 160 px symbol) and its sketch fit beside it */
+.t-concept.wide .sidecol.w600{width:600px}
 /* the model caption outside the canvas, 34 px (css-74) */
 .simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
-.simcap:empty{display:none}
 .sidecol .simcap{text-align:left}
 /* a big card over a wide slide's picture area (css-74) */
 .pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
@@ -34,6 +35,8 @@
 .t-launch>.body>.sim{flex:1 1 auto;min-height:0}
 .t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
 .t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+/* new: the launch's model caption keeps its line while it is empty (slide 3's first stage has none), so the picture's room never changes */
+.fband>.simcap{min-height:41px}
 /* slide 19 (t-example): the chart 58%, the column 42%; on the you do the picture steps back (css-74) */
 .t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
 .t-example.w58.yd>.body{grid-template-columns:minmax(0,1fr)}
