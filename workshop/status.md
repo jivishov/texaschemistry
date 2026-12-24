@@ -1,6 +1,7 @@
-turn: orchestrator
-step: 02 merge (main, with workshop 7.1 merged at 60d599c, merged into the branch: README and registry kept 7.1's lines and added 2.1's; ASSIGNMENT, FINAL and status are 2.1's, 7.1's at b977c9c; log keeps both; next rebuild every registered deck, merge --no-ff into main)
-waiting_for: nothing
+turn: done
+step: merged into main (merge commit e8db8ed, 2026-12-24; deck 3e47e582a69e0e44e89ef4b2a9e762f8, blueprint 412318dcc753f86a49b3215304947ec9; main had moved, merged into the branch first at 15b3883)
+waiting_for: nothing; the final message goes to the managing session. Handoff for the 2.2 workshop: tools/slides-kit/docs/handoff-2-1.md. Open items: FINAL.md "Left for later"
+resume: nothing to resume
 
 ## Handoff to a new orchestrator session
 
@@ -26,4 +27,4 @@ Workshop 7.1 merged into `main` first (60d599c); its status, ASSIGNMENT and FINA
 | 6.5 | c447f0ac53818b335719ec7ec65df645 (round 04) |
 | 6.6 | 0b10674de0ee21a70fd5026821398223 (round 04) |
 | 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 (merged 60d599c) |
-| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 (this branch, merging) |
+| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 (merged e8db8ed) |

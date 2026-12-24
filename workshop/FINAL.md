@@ -4,7 +4,7 @@ Workshop on branch `workshop/unit2-2-1`. Base `main` `1b1b50e`; `main` moved bef
 
 Workshop 7.1 merged into `main` before this one (`60d599c`, recorded at `072ef0b` and `b977c9c`). Its `FINAL.md`, `ASSIGNMENT.md` and `status.md` are at `b977c9c` (`git show b977c9c:workshop/FINAL.md`; its open items are that file's "Left for later"); its briefs, reports, reviews, lesson sheet and plan stay in `workshop/` beside this workshop's, and its log lines come before this workshop's in `log.md`.
 
-Status: **merge prep**; the merge into `main` follows on the teacher's word ("When your review of step 02 is accepted, merge without a further gate"). No pull request.
+Status: **merged into `main`** on 2026-12-24, merge commit **`e8db8ed`** (`--no-ff`), on the teacher's word ("When your review of step 02 is accepted, merge without a further gate"). No pull request. `main` had moved (workshop 7.1), so it was merged into the branch first (`15b3883`): conflicts only in the README, the registry and the workshop record files, resolved additively (below).
 
 ## What is on the branch
 
@@ -76,6 +76,16 @@ None of these blocks this deck.
 - **Kit-round items** (carried from 6.6, still open): `suite.py` runs the lesson `chem` audit light only; `xcheck.js`'s header says footer "or" check, the code reads footers only; the bench `extras` reads deck ids; options dimmed to 0.4 read under 4.5 : 1; `zoom.js` does not check canvas crops or re-flow overlaps. New from 2.1: the bench's sealedBox rest measures 432 to 433 ms against the controller's 300 ms (the ceiling was widened to 450 ms in round 02a); find the extra 130 ms rather than widen it again.
 - **Deck limitations** (handoff): slide 20's rows compact to their tags (shared runtime); slide 13 opens on `atoms/thomson` at rest; a press during a long play waits for its end.
 
-## Merge
+## Merge (done)
 
-1. **Merge prep** on the branch: `workshop/artifacts/` removed (kept in history at `6fdad27`); the 2.1 Slides link checked on `unit2/index.html` (the 2.1 tile) and `unit2/lesson-2-1.html` (the top bar), both `slides-2-1.html`; 2.2 to 2.5 stay without one.
+1. **Merge prep** `0645fd7` on the branch: `workshop/artifacts/` removed (kept in history at `6fdad27`); the 2.1 Slides link checked on `unit2/index.html` (the 2.1 tile) and `unit2/lesson-2-1.html` (the top bar), both `slides-2-1.html`; 2.2 to 2.5 stay without one; this FINAL.
+2. **`main` into the branch** `15b3883`: `main` at `b977c9c` (workshop 7.1, merged at `60d599c`). Conflicts and how they were resolved:
+   - `tools/slides-kit/README.md`: 7.1's changed lines kept, 2.1's 22 lines added after them (against `main`: 22 inserted, 0 removed);
+   - `tools/slides-kit/registry.json`: the 2.1 entry appended after 7.1's (fifteen entries; against `main`: 44 inserted, 0 removed);
+   - `workshop/ASSIGNMENT.md`, `FINAL.md`, `status.md`: 2.1's, with a pointer to 7.1's at `b977c9c`; the status md5 table keeps 7.1's row and adds 2.1's;
+   - `workshop/log.md`: both, 7.1's lines first.
+   `build.py --all` on the merged tree: the fifteen registered decks at their md5s; walk and xcheck: 2.1 137 of 137, 7.1 127 of 127.
+3. **Merge** `e8db8ed`: the branch merged into `main` (`b977c9c`) with `--no-ff` and pushed. Outside `unit2/`, `parts/lessons/2-1/`, `docs/handoff-2-1.md` and `workshop/`, the merge adds only `audits/xcheck-unit2.js` (107 lines, new), `audits/xcheck.js` 8 inserted lines, the registry entry, 22 README lines and one line of `mockups/ui2/units/2/unit.json`.
+4. **Rebuild on `main`**: `build.py --all` at `e8db8ed` gives every md5 above (2.1 `3e47e582…`, 7.1 `5cce4e8e…`, the thirteen references); the tree stays clean.
+
+For the 1.1 and 3.1 merges: the 2.1 registry entry is one self-contained object at the end of `decks`; the `xcheck.js` insert is 8 lines with its own comment, beside no other form's lines; the README lines are insertions only.
