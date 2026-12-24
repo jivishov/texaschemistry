@@ -1,6 +1,6 @@
-turn: implementer
-step: 02 (final: R1, blueprint numbers, dark theme, zoom matrix, final suites, README, handoff-7-5), then merge prep and the merge without a further gate (managing session, 19:48 UTC)
-waiting_for: workshop/reports/02-final-7-5.md (the step-01 implementer agent resumed; progress note /tmp/claude-0/s/820919388217/scratchpad/impl01/progress.md)
+turn: orchestrator
+step: merge (review 02 accepted; merge prep, then main merged into the branch, then the branch into main, no further gate: managing session, 19:48 UTC)
+waiting_for: nothing (the orchestrator runs the merge order in the handoff paragraph "Current, 2026-12-24, merge")
 resume: read ASSIGNMENT.md, lessons/7-5.md, plan/7-5.md, the newest brief, report and review with suffix -7-5, then this file's newest paragraph. Rules from the managing session (18:02 UTC): no send_message and no send_later; at each gate write the message under "GATE MESSAGE" in this file, commit, push and end the turn; only the main thread orchestrates, never an implementer agent.
 
 ## GATE MESSAGE
@@ -66,6 +66,8 @@ To the managing session (session_01QHCxikrnbo4yQrit3GAVzQ), 2026-12-24. Deck 7.5
 The FINAL or merge step follows only when you say so.
 
 ## Handoff to a new orchestrator session
+
+**Current, 2026-12-24, merge:** report 02 reviewed (`reviews/02-final-7-5.md`: accepted; implementer commit e5f76a6, deck a13faa8efd6605713ce56fb0f7738c3a; the orchestrator's audit subset 11 of 11, widow scan 0). Merge prep: `workshop/artifacts/` removed (history at e5f76a6), FINAL.md written, the Slides links already on (cba474f), `mockups/ui2/units/7/unit.json` gains the 7.5 entry. Then `git fetch origin main` (ec33533: deck 8.1, 23 decks with 7.5), merge it into the branch per the conflict rules, rebuild every deck, rerun the Unit 7 xchecks, merge into main with --no-ff, push, rebuild on main, record in FINAL.md, here and the log, final message under GATE MESSAGE.
 
 **Current, 2026-12-24, step 02:** the managing session accepted deck 7.5 at the gate (19:48 UTC, no remarks; both blueprint edits approved; R1 into step 02). Its merge order:
 1. Step 02.
