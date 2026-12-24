@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 00 (setup done; lesson sheet and plan next)
-waiting_for: workshop/lessons/7-4.md, workshop/plan/7-4.md
+step: 00 (setup and lesson sheet done; plan revision 1 next)
+waiting_for: workshop/plan/7-4.md
 
 ## Handoff to a new orchestrator session
 
