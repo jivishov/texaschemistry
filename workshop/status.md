@@ -1,6 +1,6 @@
-turn: orchestrator
-step: 02 accepted (deck d14ff7e5); merge prep and merge into main on the managing session's word
-waiting_for: nothing
+turn: teacher
+step: done: deck 1.1 merged into main at 4b353a4 (--no-ff), on the managing session's word; FINAL.md written
+waiting_for: nothing (Lesson 1.2 is the next Unit 1 workshop; it reads tools/slides-kit/docs/handoff-1-1.md)
 
 ## Handoff to a new orchestrator session
 

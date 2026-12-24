@@ -6,7 +6,7 @@
 - Managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf. Its replies were the teacher's word here.
 - Parallel workshops for 2.1, 3.1 and 7.1 ran on their own branches. 7.1 merged into `main` first (`60d599c`).
 
-**Status:** to be merged into `main` on the managing session's word at the deck gate (2026-12-24): "When your review of step 02 is accepted, merge without a further gate". No pull request. The merge record is at the end of this file.
+**Status:** merged into `main` on 2026-12-24, merge commit **`4b353a4`** (`--no-ff`). It was done on the managing session's word at the deck gate (2026-12-24): "When your review of step 02 is accepted, merge without a further gate". No pull request. The merge record is at the end of this file.
 
 ## What is on the branch
 
@@ -85,3 +85,33 @@
 - The artifacts (sheets, frames, logs) were removed in the merge-prep commit. They stay in the branch history at `0647e6b`.
 
 ## Merge record
+
+- **Merge prep** (`32e2ee1`):
+  - the 1.1 Slides links switched on, in `unit1/index.html` and `unit1/lesson-1-1.html`;
+  - `workshop/artifacts/` removed (history at `0647e6b`);
+  - this file written.
+- **Main merged into the branch** (`bfaa176`). `main` was at `4063183`, with workshops 7.1 (`60d599c`) and 2.1 (`e8db8ed`) already merged.
+  - Conflicts were resolved as the managing session directed:
+    - `registry.json` keeps every entry, in unit then lesson order: 1.1, 2.1, 4.1 to 6.6, 7.1. Each entry's text is byte for byte its side's, and the parsed JSON equals the union of both sides.
+    - The README keeps 7.1's and 2.1's lines and adds 1.1's.
+    - `ASSIGNMENT.md`, `FINAL.md` and `status.md` are ours.
+    - `log.md` keeps every line: 7.1's, then 2.1's, then 1.1's, in merge order.
+  - `audits/xcheck.js` is main's (md5 `9a3506203d1c21e642b31dbcb747258e`, with 2.1's form lines). This branch left it at base, so it merged cleanly.
+  - Outside `workshop/`, the merged tree differs from `main` only in 1.1's 20 files. No other workshop's unit files, parts or records changed.
+- **On the merged branch:**
+  - `build.py --all` gives 16 decks, each byte-identical:
+    - 1.1 `d14ff7e5…`, 2.1 `3e47e582…`, 7.1 `5cce4e8e…` (both as `main` records them);
+    - the 13 references as listed above.
+  - 1.1's walk and xcheck with `main`'s `xcheck.js`: 120 of 120.
+- **Merge into `main`:** `git merge --no-ff claude/workshop-unit1-1-1` gave **`4b353a4`** on top of `4063183`. Its tree equals the branch's.
+  - It was pushed (`4063183..4b353a4`) and the push was not rejected.
+  - On `main` after the merge, `build.py --all` gives all 16 md5s unchanged and the tree is clean.
+  - The rejected deck `unit1/old-slides/slides-1-1.html` is still `a23bf02b…`.
+
+## Open after the merge
+
+- None blocking.
+- The kit notes stay in `tools/slides-kit/docs/handoff-1-1.md` ("Kit notes, no kit change"):
+  - the shared zoom runtime re-flows a card that shows only its heading to the heading's width;
+  - the registry's `extras_cfg` names deck ids, so the bench's extras audit runs by hand.
+- The 1.2 workshop reads the Unit 1 color code in `tools/slides-kit/docs/handoff-1-1.md` ("The Unit 1 color code"). The plan's section 3 (`workshop/plan/1-1.md`) holds the same code with its reasoning.
