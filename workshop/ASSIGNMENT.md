@@ -1,27 +1,27 @@
 # Assignment (written by the orchestrator in step 00 from the start message; the teacher may edit it)
 
-unit: 3
-lessons: 3.1                    # one lesson in the start message ("unit 3, lesson 3.1"); the first rebuilt deck of Unit 3
-mode: in-session, lean          # the orchestrator spawns the implementer as an in-session agent (Opus 5.5) per step; PROTOCOL.md Lean mode
-base: main                      # main at 1b1b50e at setup
-branch: workshop/unit3-3-1      # ORCHESTRATOR.md's name, from main at 1b1b50e (judgment call 1)
-pull request: none yet (judgment call 2)
-run for: the teacher's managing session (session_01QHCxikrnbo4yQrit3GAVzQ). Its messages carry the teacher's review remarks and gate decisions and count as the teacher's word for this workshop. At every teacher gate (deck accepted and ready for review, final step accepted, anything blocked) the orchestrator sends it a short message: branch, commit, deck md5, sheet paths, judgment calls, open items. No merge into main and no push to main until it says so.
-parallel workshops: units 1, 2 and 7 (first lessons) run at the same time in other sessions, each on its own branch from main. Every change outside `unit3/`, `tools/slides-kit/parts/lessons/3-1/` and `workshop/` stays small and additive (one registry entry, README lines). No change to `tools/slides-kit/parts/shared` or to an existing audit's behaviour without first reporting the need to the managing session and getting its answer.
-reference decks: unit6/slides-6-6.html (the newest accepted deck and the first reference in lean mode; md5 0b10674de0ee21a70fd5026821398223; its I do, we do, you do on slide 19, the check frames, the picked-option style, `t-concept wide`, the badges, the zoom crop rules of round 03; `tools/slides-kit/docs/handoff-6-6.md`), unit6/slides-6-5.html (c447f0ac53818b335719ec7ec65df645; `docs/handoff-6-5.md`), unit6/slides-6-1.html (be282a45170bddce53d8933fc9af9d36; how the first deck of a unit set its color code and cross-check form; `docs/handoff-6-1.md`), unit5/slides-5-1.html (f5bdd830591d8d23583af5409ad4dc98; the Unit 5 blueprint form, which the Unit 3 blueprint prints; `docs/handoff-5-1.md`), unit6/slides-6-2.html (d6bab391e43f70dd5f4ff86cb0fa5896; start at rest, the motion clock), and the other registered decks 4.1, 4.2, 5.2 to 5.5, 6.3, 6.4 (md5s in status.md), which must stay byte-identical.
+unit: 8
+lessons: 8.1                    # the first rebuilt Unit 8 deck; it sets the Unit 8 color code
+mode: in-session, lean
+base: main                      # b116e5c at setup
+branch: claude/workshop-unit8-8-1   # the teacher's name for it (note 4)
+pull request: none until the teacher asks
+run for: the teacher directly, in the texaschemistry channel ("run here without consuming main 5h limits")
+reference decks: unit3/slides-3-1.html (newest accepted, first reference), unit7/slides-7-1.html, unit6/slides-6-6.html, 6-2, 6-1, unit2/slides-2-1.html; all seventeen registered decks must stay byte-identical (md5s in status.md)
 effort: build extra-high, fix high
-periods per lesson: 3.1 → 2 (blueprint lesson map)
-kit state: parametrized on the base (KIT.md layout: parts/shared, parts/lessons/4-1, 4-2, 5-1 to 5-5, 6-1 to 6-6, build.py, suite.py, registry.json, audits/ with the overlap check and the unit4, unit5 and unit6 cross-check forms, README, docs/handoff-4-1-4-2.md, handoff-5-1.md to handoff-5-5.md, handoff-6-1.md to handoff-6-6.md). Verified at setup (2026-12-23): `build.py <U> <L> --out` reproduces all thirteen registered decks byte-identical (md5s in status.md), git status clean. No generalization step is needed. The Unit 3 blueprint prints the Unit 5 form; a dry run of `xcheck.js` with `form: "unit5"` for `l31` finds every item (judgment call 5).
-rejected deck: unit3/slides-3-1.html on main (the pre-rebuild deck, md5 642cba5b96fe11cc02745dff770351fe, 249,839 bytes). The deck step moves it to unit3/old-slides/slides-3-1.html first and never reads it. The orchestrator took only its md5 and size; nothing from it is used. Decks 3.2 to 3.4 in unit3/ are also pre-rebuild versions; this workshop does not touch them.
-teacher wishes: none beyond the start message ("Mode: in-session, lean. Base: main."), plus "After the plan is ready critically review it for fidelity, refine where needed and then start implementing the refined plan." (the fidelity review runs before the build without a separate confirmation round; "Do not wait for a plan confirmation."), and "This is the first rebuilt deck of Unit 3, so this workshop also sets the unit's color code and its cross-check form." Standing words from the Unit 4 to 6 workshops that apply here: answer letters varied ("Vary letters"); the picked-option style of 6.1; slow, smooth motion that starts from rest on Next; a stage that moves opens at rest on its own frame and plays on the next press (brief 02c, 2026-12-15); generous spacing; "No repeat." (no check repeated from an earlier deck); item numbers with a dot; footers on one line; no canvas zoom that slices a label (6.6 round 03).
+periods per lesson: 8.1 → 2 (blueprint lesson map)
+kit state: parametrized. Verified 2026-12-24: `build.py <U> <L> --out` reproduces all seventeen registered decks byte-identical. No separate kit step.
+rejected deck: none exists. `unit8/slides-8-1.html` is not on `main` (plan call 1), so nothing is moved.
 
-## Judgment calls made at setup (for the teacher; say so if any is wrong)
-1. **Branch.** `workshop/unit3-3-1` from main at 1b1b50e (ORCHESTRATOR.md's name; the parallel workshops have their own). If the push is refused, the workshop moves to a `claude/` branch with the same history and this line says so.
-2. **No pull request yet.** The 5.3 to 6.6 workshops opened none until the teacher asked; this one does the same.
-3. **Kit check folded into setup.** The kit is parametrized and the thirteen registered decks rebuild byte-identical (verified here with `build.py --out`), so there is no separate kit step. The build brief opens by re-running the rebuild and confirming the md5s; any difference stops the step.
-4. **The Unit 3 color code** is set in plan section 3: the Unit 3 readings' own palette for blocks, regions and families (so the projector matches the reading's table explorer), plus atomic mass in `--warm` and atomic number in `--e`, the colors Units 5 and 6 give mass and particle counts.
-5. **The Unit 3 cross-check form is the existing "unit5" form.** The Unit 3 blueprint prints the Unit 5 layout exactly (plural "Checkpoints" deck line, four-cell objective rows, matrix rows with the TEKS code first and "Deck 3.1, slides …" third). The registry entry names `"form": "unit5"` and `xcheck.js` does not change, which keeps this branch clear of the parallel workshops' audit edits. A named alias `"unit3"` would be a three-line change to `xcheck.js`, possible at the merge on the managing session's word.
-6. **unit3/old-slides/README.md.** The deck step moves the rejected 3.1 deck there and writes a README on the Unit 6 model (3.1 is the active rebuilt deck; 3.2 to 3.4 move there when they are rebuilt).
-7. **workshop/ cleared.** `briefs/`, `reports/`, `reviews/` and `plan/6-6.md` of the 6.6 workshop are removed at setup (they stay in the history at 1b1b50e); `lessons/` keeps every sheet; `FINAL.md` still describes the 6.6 merge until this workshop's last step rewrites it.
-8. **The plan's fidelity review runs before the build.** Plan revision 1 and its fidelity review (revision 2, changes listed in plan section 6) are written in step 00; brief 01 starts on revision 2 in the same session. The deck goes to the teacher, through the managing session, before the final step.
-9. **The Unit 3 page's 3.1 Slides link** ("Slides unavailable" today) is switched on only at the merge, on the teacher's word, as for 6.1 to 6.6.
+## The teacher's notes (2026-12-24)
+1. This deck sets the Unit 8 color code; record it in `tools/slides-kit/docs/handoff-8-1.md` for decks 8.2 to 8.6.
+2. No separate reading file; the text is in `unit8/lesson-8-1.html`. The blueprint has no deck line: use the existing xcheck form that fits, with the smallest additive change if none does. Do not edit `audits/xcheck.js` in place.
+3. The rejected old deck is never opened; move it unread to `unit8/old-slides/`.
+4. No change to `parts/shared` or to other lessons' parts. Commit and push checkpoints often, with contact sheets under `workshop/artifacts/`.
+5. At the teacher gate (deck built, before the final step) write the gate message under "GATE MESSAGE" in `workshop/status.md`, push, and stop. No merge or push to main.
+Also: "After the plan is ready critically review it for fidelity, refine where needed and then start implementing the refined plan."
+
+## Judgment calls at setup
+1. **Other workshops' files stay.** ORCHESTRATOR.md says to clear earlier briefs, reports, reviews and plans. Workshops 7.2 to 7.5 and 2.2 run in parallel and would conflict, so this workshop only adds files with the suffix `-8-1` and rewrites ASSIGNMENT.md and status.md.
+2. **Handoff timing.** Note 1 asks for the color code in `handoff-8-1.md`. The build step writes that section, so 8.2 can read it from the gate on.
+3. Everything else is in `plan/8-1.md` section 6.

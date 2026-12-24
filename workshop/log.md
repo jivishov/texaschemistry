@@ -305,3 +305,6 @@
 2026-12-24 orchestrator merge prep (session 01QHCxim): artifacts removed (history at 89d35e7); 3.1 Slides links on and checked; unit.json slides entry; FINAL.md for 3.1.
 2026-12-24 orchestrator merge (session 01QHCxim): main c7cb138 (1.1) merged into the branch; registry 17 entries (duplicate 2.1 removed); all seventeen decks byte-identical; 3.1 xcheck 131 of 131.
 2026-12-24 orchestrator merge (session 01QHCxim): merge 51345ac (--no-ff, the branch into main at c7cb138), pushed; build.py --all on main: seventeen decks at their md5s, tree clean. Workshop 3.1 closed.
+2026-12-24 orchestrator 00: workshop unit 8, lesson 8.1 (in-session, lean; base main b116e5c; branch claude/workshop-unit8-8-1; run for the teacher in the texaschemistry channel). Seventeen decks rebuild byte-identical. No old 8.1 deck exists on main. lessons/8-1.md and plan/8-1.md revision 1 (55b7e5d).
+2026-12-24 orchestrator 00: fidelity review (own pass and an independent read-only reader, 25 findings): plan revision 2. The unit6 xcheck form fits with additions to the blueprint only (dry run on a scratch copy). Brief 01 written.
+2026-12-24 orchestrator 01: not started. The channel's computer has no Chromium, which every audit and sheet needs. Waiting for the teacher's choice of where to build.
