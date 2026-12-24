@@ -532,7 +532,7 @@ D.sim('card',function(host){
    each 100 px per 101.325 kPa, heads 60 px), two pressure bars right of it (0 to 120 kPa, 80 px wide, --an), 60 px discs that never
    touch each other, an arrow or a wall: inside three in each of the two lanes between the arrow rows, outside eight beside the can.
    bal: room air inside and out. steam (1.5 s): on the hot plate, five air discs leave through the opening one by one and steam takes
-   their place; the chip 100 °C. cond (1.5 s, the answer picture): upside down in the dish, four steam discs condense to two drops at
+   their place; the chip 100 °C. cond (1.0 s, the answer picture; 1.0 s so the walk shot at 1.1 s shows the settled 2.34 kPa): upside down in the dish, four steam discs condense to two drops at
    the inside top ("a few drops"), the inside bar falls to 2.34 kPa, the inside arrows vanish under 6 px, the walls cave in; the chip
    20 °C. cool (the what-if): upside down, every disc kept, 79.6 kPa inside, the can not crushed, "if the gas only cooled" above it.
    Every chip and label outside the can. */
@@ -667,7 +667,7 @@ D.sim('can',function(host){
     if(CAN_SCENE(s)){const L=planScene(g,R);P.scene=rb(L.px-16-Math.max(tw(g,'hot plate',36),tw(g,'heating',36)),R.y0,L.dx+SC.dish[0]+16+tw(g,'cold water',36)-(L.px-16-Math.max(tw(g,'hot plate',36),tw(g,'heating',36))),R.H);return {P}}
     const L=planPart(g,R),up=s==='bal'||s==='steam',top=up?L.yb-60-CH:L.yb-36-CH;
     P.can=rb(R.x0,top-60,L.canX+CW+154+30-R.x0,L.yb-(top-60));P.bars=rb(L.legX,R.y0,Math.max(L.b2+100,L.legX+L.legW)-L.legX,L.yb-R.y0);return {P}}
-  return D.canvasSim(host,{stages:CANS,params,draw,dur:{start:700,heat:3000,flip:1500,crush:300,bal:700,steam:1500,cond:1500,cool:1},
+  return D.canvasSim(host,{stages:CANS,params,draw,dur:{start:700,heat:3000,flip:1500,crush:300,bal:700,steam:1500,cond:1000,cool:1},
     bounds:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),u=uni(...Object.values(P)),pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}},
     units:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),U=P.scene?[ub(P.scene,'the demonstration',6)]:[ub(P.can,'the can with its arrows',6),ub(P.bars,'the two bars with their labels',6)];
       const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},

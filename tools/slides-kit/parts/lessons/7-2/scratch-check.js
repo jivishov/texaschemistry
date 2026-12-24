@@ -22,7 +22,7 @@ const {contrast,eq,NB}=F;
 const CHAINS=[['wall','n10/still',['n10','hot']],['wall','n20/still',['n20']],['wall','sum/still',['sum']]];
 const SECS=60,CAP=320;
 /* the scripted plays: [ms min, ms max, the param that carries the play] (plan section 4's times) */
-const PLAYS={'pin:push':[1100,1450,'d'],'can:heat':[2900,3300,'ph'],'can:flip':[1400,1750,'fl'],'can:crush':[250,500,'cr'],'can:steam':[1400,1750,'sx'],'can:cond':[1400,1750,'cd'],
+const PLAYS={'pin:push':[1100,1450,'d'],'can:heat':[2900,3300,'ph'],'can:flip':[1400,1750,'fl'],'can:crush':[250,500,'cr'],'can:steam':[1400,1750,'sx'],'can:cond':[900,1250,'cd'],
   'baro:flip':[1400,1750,'fl'],'baro:hou':[700,1050,'col'],'baro:mcd':[700,1050,'col'],'baro:guad':[700,1050,'col'],'mano:A':[900,1250,'d'],'mano:B':[900,1250,'d'],'mano:C':[900,1250,'d'],
   'gauge:flat':[700,1050,'v'],'gauge:peak':[700,1050,'air']};
 /* the stage changes that happen on a slide (plan section 5): the pairs of ORDER that cross from one slide to another are not presses */
