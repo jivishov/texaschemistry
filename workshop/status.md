@@ -1,9 +1,11 @@
 turn: implementer
-step: 01 (animations and deck, extra-high, in-session agent)
-waiting_for: the implementer's report workshop/reports/01-deck-7-5.md (its scratch progress note: /tmp/claude-0/s/820919388217/scratchpad/impl01/progress.md)
+step: 01a (four fixes of review 01, high effort, the step-01 implementer agent resumed)
+waiting_for: workshop/reports/01a-fix-7-5.md (progress note: /tmp/claude-0/s/820919388217/scratchpad/impl01/progress.md)
 resume: read ASSIGNMENT.md, lessons/7-5.md, plan/7-5.md, the newest brief, report and review with suffix -7-5, then this file's newest paragraph. Rules from the managing session: only the main thread calls send_message, never an agent; no send_later; if a send_message is refused or hangs, write the gate message into this file under a heading "GATE MESSAGE", commit and push.
 
 ## Handoff to a new orchestrator session
+
+**Current, 2026-12-24, step 01a:** report 01 reviewed (`reviews/01-deck-7-5.md`: accepted with four fixes, deck 38dc24f0 at the checkpoint 00dd32c). Main 0861055 (7.2 to 7.4) merged into the branch at 6b2b23c, 21 decks byte-identical. Brief `briefs/01a-fix-7-5.md` issued. The managing session's word at 18:02 UTC: no send_message or send_later from here on; at the gate write the message under "GATE MESSAGE" here, commit, push and end the turn. After 01a: review, then the GATE MESSAGE.
 
 **Current, 2026-12-24, step 01 started:** lesson sheet and plan revision 2 committed (775d97f; the fidelity review: the orchestrator's own pass and an independent read-only reviewer, 20 items, listed in plan section 6 "Revision 2"). The rejected deck is at `unit7/old-slides/slides-7-5.html` (6fc0cea, moved unread). Brief `briefs/01-deck-7-5.md` written; the implementer agent runs it (artifacts under `workshop/artifacts/01-7-5/`, suffixed to keep clear of the 7.2 to 7.4 workshops' `artifacts/01/`). If this session stops, a new one reads the report or, if none, the progress note, and resumes the agent from the brief.
 
