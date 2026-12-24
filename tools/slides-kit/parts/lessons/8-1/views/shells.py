@@ -1,8 +1,9 @@
-import sys; sys.path.insert(0,__import__('os').path.dirname(__file__))
+# searches a fixed view of one hydration shell (python3 shells.py na|cl <seed>): the least visible share of any disc, maximized
+import sys; sys.dont_write_bytecode=True; sys.path.insert(0,__import__('os').path.dirname(__file__))
 from geo import *
 def score(kind,f,sp,rO,rH,rI):
     ds=scene(kind,f,sp,rO,rH,rI); return min(a for a,n in vis(ds)),ds
-random.seed(int(sys.argv[2])); kind=sys.argv[1]; rO,rH=46,33; rI={'na':102,'cl':181}[kind]*.42
+random.seed(int(sys.argv[2])); kind=sys.argv[1]; rO,rH=46,35; rI={'na':102,'cl':181}[kind]*.6
 best=(-1,)
 for t in range(300):
     f=norm([random.gauss(0,1) for _ in range(3)]); sp=[random.uniform(0,6.283) for _ in range(6)]

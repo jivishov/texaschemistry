@@ -54,7 +54,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `docs/handoff-7-4.md` | the 7.4 handoff (deck facts, timers, animations and stages, the copied `pbox` engine and the heat box's free and pinned piston, the bath, plot and tire models, sizes and slowdowns, the bench and its clock, limitations, blueprint form) |
 | `docs/handoff-2-1.md` | the 2.1 handoff (deck facts, timers and the clicker map, the nine animations and their stages, the drawn-atom conventions, the Unit 2 color code with its legend and contrast, the Unit 2 cross-check form, the layout conventions, limitations, what 2.2 to 2.5 reuse) |
 | `docs/handoff-3-1.md` | the 3.1 handoff (deck facts, timers, the eight animations and their stages, the table geometry and the wide layout, the Unit 3 color code with its legend and contrast, the data from the reading (`facts.js`), the bench, limitations, blueprint form) |
-| `docs/handoff-8-1.md` | the 8.1 handoff (deck facts, timers, the nine animations and what each of their 45 stages shows, the Unit 8 color code with its contrast, the data and where it comes from, the bench, the blueprint form, what was never rendered) |
+| `docs/handoff-8-1.md` | the 8.1 handoff (deck facts, timers, the nine animations and what each of their 45 stages shows, the Unit 8 color code with its contrast, the data and where it comes from, the bench, the blueprint form and the lines each later lesson adds, what to copy for 8.2 to 8.6, the layout lessons of the first render) |
 
 ## Build
 ```sh
@@ -120,7 +120,7 @@ Lesson 7.3 (built, `unit7/slides-7-3.html`): `01-head-73`, `02-runtime`, `02b-sh
 Lesson 7.4 (built, `unit7/slides-7-4.html`): `01-head-74`, `02-runtime`, `02b-shared`, `sims-74`, `slides-74`, and the CSS marker `css-74` (it has a `css.css`).
 Lesson 2.1 (built, `unit2/slides-2-1.html`): `01-head-21`, `02-runtime`, `02b-shared`, `sims-21`, `slides-21`, and the CSS marker `css-21` (it has a `css.css`).
 Lesson 3.1 (built, `unit3/slides-3-1.html`): `01-head-31`, `02-runtime`, `02b-shared`, `sims-31`, `slides-31`, and the CSS marker `css-31` (it has a `css.css`).
-Lesson 8.1 (built, `unit8/slides-8-1.html`): `01-head-81`, `02-runtime`, `02b-shared`, `sims-81`, `slides-81`, and the CSS marker `css-81` (it has a `css.css`).
+Lesson 8.1 (built, `unit8/slides-8-1.html`): `01-head-81`, `02-runtime`, `02b-shared`, `sims-81`, `slides-81`, and the CSS marker `css-81` (it has a `css.css`). Its `views/` folder holds the scripts that searched and re-check the fixed 3D views (`check-views.py`); build.py does not read it.
 
 ## Test
 Needs Node with Playwright and Chromium (`require('playwright')`, `chromium.launch()`; in a Claude cloud session both are installed:
@@ -317,7 +317,7 @@ XCHECK='[{"lesson": "3.1", "blueprint": "../../unit3/blueprint.html", "section":
   node audits/xcheck.js --dry          # the same for 3.1 (Unit 3 decks use the Unit 5 form)
 XCHECK='[{"lesson": "8.1", "blueprint": "../../unit8/blueprint.html", "section": "l81", "next": "l82", "form": "unit6",
   "teks_rows": {"C.11(A)": ["8.1.1", "8.1.2", "8.1.3", "8.1.4"]}, "objectives": ["8.1.1", "8.1.2", "8.1.3", "8.1.4"]}]' \
-  node audits/xcheck.js --dry          # the same for 8.1 (Unit 8 decks use the Unit 6 form; the blueprint gets its deck line after the gate)
+  node audits/xcheck.js --dry          # the same for 8.1 (Unit 8 decks use the Unit 6 form; each lesson adds its deck line, Slides cells and matrix cells after its gate)
 ```
 
 ## registry.json

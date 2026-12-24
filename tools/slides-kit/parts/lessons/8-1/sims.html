@@ -329,8 +329,8 @@ sim81('mol',['shape','en','pull','delta','pair','pair/net'],{shape:{en:0,pu:0,de
    facts:s=>({angle:WATER.angle,co2angle:CO2.angle,en:EN,toward:'O',sums:molSum,badges:s==='delta'?3:s.startsWith('pair')?6:0,net:s==='pair/net'})});
 /* ---------- the 3D scenes (hbond ice and liquid, shell): positions in pm, one fixed view each, no turn ----------
    A turning scene hides atoms behind atoms, so each scene keeps the one view where every disc is fully visible (searched and re-checked
-   in workshop/artifacts/00: geo.py, ice.py, liq.py, check-views.py; the shell views of step 01, seen from near a body diagonal so no
-   two waters stack, in workshop/artifacts/01/check-shell-views.py). basis(f): right, up and toward-the-viewer for the direction f. */
+   with views/geo.py, ice.py, liq.py and shells.py; views/check-views.py re-checks them. The shells are seen from near a body diagonal,
+   so no two waters stack). basis(f): right, up and toward-the-viewer for the direction f. */
 const v3={add:(a,b)=>a.map((x,i)=>x+b[i]),sub:(a,b)=>a.map((x,i)=>x-b[i]),mul:(a,k)=>a.map(x=>x*k),dot:(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),
   cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm:a=>{const l=Math.hypot(...a);return a.map(x=>x/l)}};
 const AN=WATER.angle*RAD;
@@ -406,7 +406,7 @@ const NA_A=[-114,-50,14,82,150].map(a=>a*RAD),CL_A=[-75,-135,165,105,45].map(a=>
 /* a water around an ion at (0, 0): toward Na⁺ its O end; toward Cl⁻ one H (its other H turned to side q) */
 const byNa=a=>[RNA*Math.cos(a),RNA*Math.sin(a),a],byCl=(a,q)=>{const r=RCL+FW.L;return [r*Math.cos(a),r*Math.sin(a),a+Math.PI+q*HOH2]};
 /* the start: three waters near the corner, pointing every way (x, y from the corner ion, the direction of the H side); poses searched so
-   that no two particles meet at rest or on the way (workshop/artifacts/00/corner-search.js) */
+   that no two particles meet at rest or on the way (views/corner-search.js) */
 const NA0=[[-161,-194,277],[115,-199,88],[284,118,341]].map(([x,y,a])=>[x,y,a*RAD]);
 const CL0=[[29,-238,48],[-204,-31,259],[-333,73,156]].map(([x,y,a])=>[x,y,a*RAD]);
 const near=(a,b)=>{while(b-a>Math.PI)b-=2*Math.PI;while(b-a<-Math.PI)b+=2*Math.PI;return b};
@@ -455,7 +455,7 @@ sim81('shell',['na','cl'],{na:{k:1},cl:{k:1}},
     notes.forEach(t=>{wrap(g,t,mw).forEach(l=>{nb.push(lab(g,l,x,y,{align:'left'}));y+=43});y+=10});
     return [[rb(cx+X[0]*k,cy-Y[1]*k,w,(Y[1]-Y[0])*k),'the ion and its six water molecules'],[uni(...cs),'the distances'],[uni(...nb),'what the model shows']]},
   {dur:500,facts:s=>{const T=SHELL[s],S=SHELLS[s],d=S.w.map(m=>m.map(a=>Math.round(Math.hypot(...a)*10)/10));return {waters:S.w.length,nearest:d.map(q=>q[0]<Math.min(q[1],q[2])?'O':'H'),dist:d.map(q=>Math.min(...q)),O:d.map(q=>q[0]),want:s==='na'?T.O:T.H,ratio:SHELL.cl.r/SHELL.na.r,
-    /* the share of the smallest disc the others leave visible (0.84 or more) is checked in workshop/artifacts/01/check-shell-views.py */ Hpx:2*SRH*SHK}}});
+    /* the share of the smallest disc the others leave visible (0.84 or more) is checked in views/check-views.py */ Hpx:2*SRH*SHK}}});
 
 /* ---------- sugar (slide 15): a flat sketch ----------
    One sugar molecule is one shape: two joined rings. crystal: six in a stack at rest; leave: three whole ones move off; hold: one

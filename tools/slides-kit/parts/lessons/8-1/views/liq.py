@@ -1,6 +1,6 @@
 # the liquid-water stage: one neighbor of the ice scene turns away (its H no longer points at the ringed molecule); searches the
 # final orientation with every disc visible, and checks the discs on the way (H directions interpolated and rescaled to 95.8 pm)
-import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); sys.argv=[sys.argv[0],'1']
+import sys,os; sys.dont_write_bytecode=True; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); sys.argv=[sys.argv[0],'1']
 from geo import *
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ice.py')).read().split('random.seed')[0]; exec(src)
 V=[-.717,.014,-.697]; SP=[1.44,2.42,5.49,.67]; base=ice(SP)

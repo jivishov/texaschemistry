@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,__import__('os').path.dirname(__file__))
+import sys; sys.dont_write_bytecode=True; sys.path.insert(0,__import__('os').path.dirname(__file__))
 from geo import *
 OO=280
 def waterO(O,bis,sp): # H's around direction bis
