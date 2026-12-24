@@ -1,0 +1,46 @@
+/* ===== Lesson 7.6 deck only (inserted into the shared head at build time); rules copied from parts/lessons/7-4/css.css (css-74) and
+   parts/lessons/7-1/css.css (css-71) where marked, the rest new for 7.6 ===== */
+/* lesson tokens (css-71): the temperature --temp (a kelvin or Celsius value when it is the subject); the pale neutral water --water */
+:root{--temp:#b05500;--water:#dbe7ec}
+:root[data-theme="dark"]{--temp:#ff9a52;--water:#27414a}
+/* css-71: the dark theme's particles violet */
+:root[data-theme="dark"]{--e:#cc99ff}
+/* wide concept slides (css-71): a band under the picture (.ptrow) with the frame's caption rows (44 px) and the model caption (34 px)
+   under them. b<C><M>: C caption-row lines and M model-caption lines; new: b01 and b02, the model caption alone (under a picture beside
+   the side column, where the side column holds the frame's words) */
+.t-concept.wide .ptrow.b10{height:62px}.t-concept.wide .ptrow.b20{height:124px}.t-concept.wide .ptrow.b11{height:106px}
+.t-concept.wide .ptrow.b12{height:150px}.t-concept.wide .ptrow.b21{height:168px}.t-concept.wide .ptrow.b22{height:210px}
+.t-concept.wide .ptrow.b01{height:56px}.t-concept.wide .ptrow.b02{height:98px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack,.ptrow>.capgrp>.stack{height:auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.ptrow .caprow.c40{font-size:40px}
+.ptrow sup{top:-.35em}
+.ptrow>.simcap.blk:not(.on),.capgrp>.simcap.blk:not(.on){display:none}.ptrow>.capgrp{display:flex;flex-direction:column;gap:2px}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+/* new: a side column that stops above the band b01 or b02 */
+.t-concept.wide .sidecol.up01{bottom:56px}.t-concept.wide .sidecol.up02{bottom:98px}
+/* the model caption outside the canvas, 34 px (css-71); its "Simulation only." badge, an outlined pill in --ink (css-74) */
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
+.simcap .simonly{display:inline-block;border:2px solid var(--muted);border-radius:10px;padding:0 10px;margin-left:14px;color:var(--ink);font-weight:700;line-height:1.15}
+.simcap:empty{display:none}
+.sidecol .simcap{text-align:left}
+/* a big card over a wide slide's picture area (css-71) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+/* slide 3 (t-launch): the room above its caption band (css-71) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+/* slide 17 (t-example): the picture 58%, the column 42% (css-71) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 12 (t-summary tfill): the box with its caption in the left column, the review table in a 540 px column right (css-71's s13g) */
+.t-summary.tfill>.body.s12g{display:grid;grid-template-columns:minmax(0,1fr) 540px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}.pcol>.simcap{flex:none}
+.pcol>.simcap{text-align:center}
