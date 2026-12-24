@@ -98,6 +98,8 @@ def run_deck(d, o, out_root):
             print(f'  skip  xcheck            (--deck: the cross-check reads the repo deck {d["file"]})')
             continue
         script = os.path.join(KIT, d['chem']) if name == 'chem' else os.path.join(AUD, name + '.js')
+        if name == 'xcheck' and d['blueprint'].get('script'):   # a cross-check form in its own file (README "Cross-check forms")
+            script = os.path.join(KIT, d['blueprint']['script'])
         if name in THEMED:
             jobs += [(name, t, ['node', script, t]) for t in themes]
         elif name == 'fonts':
