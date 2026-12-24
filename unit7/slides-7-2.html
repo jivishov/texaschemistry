@@ -1705,13 +1705,13 @@ D.sim('card',function(host){
    each 100 px per 101.325 kPa, heads 60 px), two pressure bars right of it (0 to 120 kPa, 80 px wide, --an), 60 px discs that never
    touch each other, an arrow or a wall: inside three in each of the two lanes between the arrow rows, outside eight beside the can.
    bal: room air inside and out. steam (1.5 s): on the hot plate, five air discs leave through the opening one by one and steam takes
-   their place; the chip 100 °C. cond (1.5 s, the answer picture): upside down in the dish, four steam discs condense to two drops at
-   the inside top ("a few drops"), the inside bar falls to 2.34 kPa, the inside arrows vanish under 6 px, the walls cave in; the chip
+   their place; the chip 100 °C. cond (1.0 s, the answer picture; 1.0 s so the walk shot at 1.1 s shows the settled 2.3 kPa): upside down in the dish, four steam discs condense to two drops at
+   the inside top ("a few drops"), the inside bar falls to 2.3 kPa (labeled to one decimal), the inside arrows vanish under 6 px, the walls cave in; the chip
    20 °C. cool (the what-if): upside down, every disc kept, 79.6 kPa inside, the can not crushed, "if the gas only cooled" above it.
    Every chip and label outside the can. */
 const CANS=['start','heat','flip','crush','bal','steam','cond','cool'],CAN_SCENE=s=>['start','heat','flip','crush'].includes(s);
 const CAN_CAP={scene:['A drawing of a teacher demonstration.'],part:['A sketch, not to scale: particles drawn far larger, and far fewer.']};
-const kPa2=v=>(v>=10?fix(v,1):fix(v,2))+NB+'kPa';
+const kPa2=v=>fix(v,1)+NB+'kPa'; /* one decimal: 101.3, 79.6, 2.3 (teacher review R1: the answer line's rounding) */
 D.sim('can',function(host){
   const st=stats();let last={};
   (function(){const s=firstStage(host);if(s)captions(host,CAN_SCENE(s)?CAN_CAP.scene:CAN_CAP.part)})();
@@ -1840,7 +1840,7 @@ D.sim('can',function(host){
     if(CAN_SCENE(s)){const L=planScene(g,R);P.scene=rb(L.px-16-Math.max(tw(g,'hot plate',36),tw(g,'heating',36)),R.y0,L.dx+SC.dish[0]+16+tw(g,'cold water',36)-(L.px-16-Math.max(tw(g,'hot plate',36),tw(g,'heating',36))),R.H);return {P}}
     const L=planPart(g,R),up=s==='bal'||s==='steam',top=up?L.yb-60-CH:L.yb-36-CH;
     P.can=rb(R.x0,top-60,L.canX+CW+154+30-R.x0,L.yb-(top-60));P.bars=rb(L.legX,R.y0,Math.max(L.b2+100,L.legX+L.legW)-L.legX,L.yb-R.y0);return {P}}
-  return D.canvasSim(host,{stages:CANS,params,draw,dur:{start:700,heat:3000,flip:1500,crush:300,bal:700,steam:1500,cond:1500,cool:1},
+  return D.canvasSim(host,{stages:CANS,params,draw,dur:{start:700,heat:3000,flip:1500,crush:300,bal:700,steam:1500,cond:1000,cool:1},
     bounds:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),u=uni(...Object.values(P)),pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}},
     units:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),U=P.scene?[ub(P.scene,'the demonstration',6)]:[ub(P.can,'the can with its arrows',6),ub(P.bars,'the two bars with their labels',6)];
       const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
@@ -2881,19 +2881,19 @@ D.sim('wall',function(host){
   <h2>Rate your learning</h2>
   <div class="body">
     <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
-    <p class="tag">Targets</p>
+    <p class="tag">I can</p>
     <ol class="rate">
-        <li id="s22-t1"><span><b class="mono lbl">7.2.1</b> <span id="s22-s1" data-label="target 1">I can explain pressure as the push of particles hitting a surface.</span></span><span class="rev small">Review: slides 6 to 8</span></li>
-        <li id="s22-t2"><span><b class="mono lbl">7.2.2</b> <span id="s22-s2" data-label="target 2">I can read a barometer and a manometer, and convert pressure units.</span></span><span class="rev small">Review: slides 9 to 11</span></li>
-        <li id="s22-t3"><span><b class="mono lbl">7.2.3</b> <span id="s22-s3" data-label="target 3">I can tell gauge from absolute pressure, and explain the drop with altitude.</span></span><span class="rev small">Review: slides 12, 13</span></li>
+        <li id="s22-t1"><span><b class="mono lbl">7.2.1</b> explain pressure as the push of particles hitting a surface</span><span class="rev small">Review: slides 6 to 8</span></li>
+        <li id="s22-t2"><span><b class="mono lbl">7.2.2</b> read a barometer and a manometer, and convert pressure units</span><span class="rev small">Review: slides 9 to 11</span></li>
+        <li id="s22-t3"><span><b class="mono lbl">7.2.3</b> tell gauge from absolute pressure, and explain the drop with altitude</span><span class="rev small">Review: slides 12, 13</span></li>
     </ol>
   </div>
   <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
   <script>Deck.frames('s22',[
-    {t:0.25,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it. Each target shows on its own press, in its row."},
-    {show:"s22-s1",cls:{"s22-t1": "now"},t:0.25,note:"Fingers for target 7.2.1: read it aloud. Note who shows 1 and point to the review slides."},
-    {show:"s22-s2",hide:"s22-s1",cls:{"s22-t1": "", "s22-t2": "now"},t:0.25,note:"Fingers for target 7.2.2: read it aloud. Note who shows 1 and point to the review slides."},
-    {show:"s22-s3",hide:"s22-s2",cls:{"s22-t1": "", "s22-t2": "", "s22-t3": "now"},t:0.25,note:"Fingers for target 7.2.3: read it aloud. Note who shows 1 and point to the review slides."}
+    {t:0.25,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s22-t1": "now"},label:"target 1",t:0.25,note:"Fingers for target 7.2.1: read it aloud. Note who shows 1 and point to the review slides."},
+    {cls:{"s22-t1": "", "s22-t2": "now"},label:"target 2",t:0.25,note:"Fingers for target 7.2.2: read it aloud. Note who shows 1 and point to the review slides."},
+    {cls:{"s22-t1": "", "s22-t2": "", "s22-t3": "now"},label:"target 3",t:0.25,note:"Fingers for target 7.2.3: read it aloud. Note who shows 1 and point to the review slides."}
   ]);</script>
 </section>
 
