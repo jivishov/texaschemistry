@@ -1,9 +1,10 @@
 # Writes scratch.html: the Lesson 7.6 animation bench (brief 01, A1 and A4), one scratch slide per stage of every animation in brief
 # A1's order (33 stages: throw 3, tube 8, mix 7, alone 4, share 3, mass 3, air 3, vapor 2), in the room the deck gives that stage:
 # the hook (slide 2); the launch with its band (slide 3); a wide concept slide over its band b<C><M> (C caption-row lines, M model-
-# caption lines); beside the side column that stops above the band b01 or b02 (s01, s02: the frame's words in the column, the model
-# caption alone in the band); the example's column (slide 17); the summary's column (slide 12). A stage the deck shows in two rooms
-# gets a scratch slide for each (tube matched: slides 16 and 17; air sea: slide 14's band and its side column): 35 scratch slides.
+# caption lines); beside the side column that stops above the band b01 (s01: the frame's words in the column, the model caption alone
+# in the band); the example's column (slide 17); the summary's column (slide 12). A stage the deck shows in two rooms
+# gets a scratch slide for each (tube matched: slides 16 and 17): 34 scratch slides. The air keeps one wide layout on slide 14 (its
+# Finish it covers the picture), so it has no side-column room.
 # The model captions stand where the deck's do (p.simcap[data-cap], filled by the animation, with its "Simulation only." badge).
 # Copied from parts/lessons/7-4/gen_scratch.py and adapted. Run by build.py 7 6 --scratch; never part of a repo build.
 import os
@@ -27,7 +28,7 @@ ROOMS = {
     'alone': {'*': ['b22']},
     'share': {'n': ['s01'], '*': ['b21']},
     'mass': {'grams': ['s01'], '*': ['b21']},
-    'air': {'sea': ['b22', 's02'], 'peak': ['s02'], '*': ['b22']},
+    'air': {'*': ['b22']},
     'vapor': {'*': ['b22']},
 }
 def rooms(typ, st):

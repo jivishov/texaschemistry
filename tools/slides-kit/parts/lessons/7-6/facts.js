@@ -129,11 +129,15 @@ for(const st of ORDER.mix)add('mix',st,m=>{const c=m.cur||{},ch=MIX_CHAIN[st],n=
     eq(m.counts,n)&&m.chain===ch&&m.live===LIVE.mix.includes(st)&&dp&&rm&&roundDp(m.area*100,1)===roundDp(areaOf(ch)*100,1)&&barsOK&&m.slowdown===SLOW.s&&near(m.slowExact,SLOW.exact,1e-9)&&m.slowText===SLOW.text&&SLOW.screen<=BOX.cap&&
     !m.kPa&&!m.hitCount&&noneIn(c.texts,['kPa','hit'])&&m.factor===BOX.f&&m.pxPerNm===BOX.k&&eq(m.boxNm,[BOX.W,BOX.H])&&m.caption.includes('about '+SLOW.text+' times')&&
     (c.legend===(st==='mix/still'||st==='mix')),{bars:c.bars,legend:c.legend}]});
+/* the three boxes' bars (plan section 4, after the bench sheets): no guide line; with box 3, two short ticks right of bar 3 at its band
+   edges (6 and 8 units up), each outside every box */
+const alTicks=(c,on)=>{const T=c.ticks||[];if(c.guides!==0)return false;if(!on[2])return T.length===0;const R=c.regions||[],y=T.map(t=>t[1]),base=R[2]&&R[2][1]+R[2][3];
+  return T.length===2&&near(base-y[0],6*43.75,.06)&&near(base-y[1],8*43.75,.06)&&T.every(([x,yy,w])=>R.every(([rx,ry,rw,rh])=>x>rx+rw+2||x+w<rx-2||yy>ry+rh+2||yy<ry-2))};
 for(const st of ORDER.alone)add('alone',st,m=>{const c=m.cur||{},on=AL_BOXES[st],u=[6,2,8].filter((x,i)=>on[i]),we=st==='we1';
   const unitsOK=eq(m.units,u)&&m.bars.every((b,i)=>near(b.reduce((a,v)=>a+v,0),u[i]*m.perParticle,1e-12));
-  return [`alone ${st}: boxes ${on.map(b=>b?'drawn':'outline').join(', ')}; counts ${JSON.stringify(m.counts)}; bars ${u.join(', ')} units of ${m.perParticle} px; the least gap ${m.minGap} px (8 or more); the values ${we?'"'+WE1_TEXTS.join('", "')+'"':'none'}`,
+  return [`alone ${st}: boxes ${on.map(b=>b?'drawn':'outline').join(', ')}; counts ${JSON.stringify(m.counts)}; bars ${u.join(', ')} units of ${m.perParticle} px; the least gap ${m.minGap} px (8 or more); the values ${we?'"'+WE1_TEXTS.join('", "')+'"':'none'}; no guide line (${c.guides} drawn); ticks at bar 3 ${(c.ticks||[]).length} (${on[2]?'2, at 6 and 8 units, outside every box':'none before box 3'})`,
     eq(m.boxes.map(Boolean),on)&&eq(c.boxes,on)&&eq(m.counts,[{N2:6},{O2:2},{N2:6,O2:2}].filter((x,i)=>on[i]))&&unitsOK&&m.minGap>=8&&(we?allIn(c.texts,WE1_TEXTS):noneIn(c.texts,['mol','kPa']))&&
-    near(m.mix.pN,we1.pN,1e-9)&&near(m.mix.pO,we1.pO,1e-9),{units:m.units,minGap:m.minGap}]});
+    near(m.mix.pN,we1.pN,1e-9)&&near(m.mix.pO,we1.pO,1e-9)&&alTicks(c,on),{units:m.units,minGap:m.minGap,ticks:c.ticks,regions:c.regions}]});
 for(const st of ORDER.share)add('share',st,m=>{const c=m.cur||{},X=['0.750','0.250'],P=['37.18'+NB+'kPa','12.39'+NB+'kPa','49.58'+NB+'kPa'];
   return [`share ${st}: ${m.counts.He} helium and ${m.counts.Ar} argon discs (${m.discPx} px), ${(m.area*100).toFixed(1)}% of the flask's ${m.flaskPx.join(' × ')} px (${(m.areaOfFlask*100).toFixed(1)}% of the bottle's inside); the least gap ${m.minGap} px; X ${st==='n'?'none':X.join(' and ')}; pressures ${st==='p'?P.join(', '):'none'}${c.bar?'; the bar helium '+c.bar.He+' px, argon '+c.bar.Ar+' px':''}`,
     m.counts.He===6&&m.counts.Ar===2&&m.discPx>=60&&eq(m.flaskPx,[340,380])&&m.area>=.18&&m.area<=.22&&m.minGap>=8&&
@@ -147,8 +151,8 @@ for(const st of ORDER.mass)add('mass',st,m=>{const c=m.cur||{},M=['0.99925'+NB+'
 for(const st of ORDER.air)add('air',st,m=>{const c=m.cur||{},on=AIR_ON[st],B=c.bars||[];
   const lenOK=eq(B.map(b=>b.id),on)&&B.every(b=>near(b.len,air[b.id]*c.kx,2e-4))&&B.every(b=>near(b.bands.O2,o2[b.id]*c.kx,3e-4));
   const T=on.map(id=>[roundDp(o2[id],2)+NB+'kPa',(id==='sea'?'101.325':roundDp(air[id],2))+NB+'kPa']).flat();
-  return [`air ${st}: bars ${B.map(b=>b.id+' '+b.len+' px (O2 '+b.bands.O2+' px)').join(', ')} at ${c.kx} px a kPa; the lines ${T.join(', ')}`,
-    lenOK&&allIn(c.texts,T)&&m.chip==='O2 mole fraction: 0.2095'&&(st==='reef'||noneIn(c.texts,['282.26','59.13']))&&(st!=='sea'||noneIn(c.texts,['73.14','15.32'])),{bars:B}]});
+  return [`air ${st}: ${c.layout} layout (fits ${c.fits}), axis 0 to ${c.max} kPa; bars ${B.map(b=>b.id+' '+b.len+' px (O2 '+b.bands.O2+' px)').join(', ')} at ${c.kx} px a kPa; the lines ${T.join(', ')}`,
+    c.layout==='wide'&&c.fits===true&&c.max===300&&c.kx===3.3&&lenOK&&allIn(c.texts,T)&&m.chip==='O2 mole fraction: 0.2095'&&(st==='reef'||noneIn(c.texts,['282.26','59.13']))&&(st!=='sea'||noneIn(c.texts,['73.14','15.32'])),{bars:B}]});
 for(const st of ORDER.vapor)add('vapor',st,m=>{const c=m.cur||{},t=st==='v22'?22:30,n=vaN(t);
   return [`vapor ${st}: ${c.discs} discs (${n} for ${roundDp(vpAt(t),3)} kPa, 5 at 22 °C), each ${m.color} with its inner ring, ${m.discPx} px; labels outside the gas space ${c.labelsOutside}; the chip "${c.chip}"`,
     c.discs===n&&m.discs===n&&m.color==='#4fc3dc'&&m.ring&&m.discPx>=60&&c.labelsOutside&&has(c.texts,'water: '+t+NB+'°C')&&c.discGap>=8,{discs:c.discs}]});

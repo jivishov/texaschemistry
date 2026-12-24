@@ -109,7 +109,7 @@ const SECS=60,CAP=F.BOX.cap,PERIM=2*(F.BOX.W+F.BOX.H);
     ok(`${th} theme: canvas labels and chips 4.5:1 or more against their fills (lowest ${lo[0]} ${lo[1].toFixed(2)}:1)`,lo[1]>=4.5,T);
     const O=CT[th+' outlines']={'outlines --ink on the panel':contrast(c.ink,c.panel),'outlines --ink on --card':contrast(c.ink,c.card),'outlines --ink on --card2':contrast(c.ink,c.card2),
       'outlines --ink on --water':contrast(c.ink,c.water),
-      'wall-hit marks --an on the panel':contrast(c.an,c.panel),'the dashed guides --muted on the panel':contrast(c.muted,c.panel),'the ground and door --ink on the panel':contrast(c.ink,c.panel)};
+      'wall-hit marks --an on the panel':contrast(c.an,c.panel),'the dashed level line and the bar ticks --muted on the panel':contrast(c.muted,c.panel),'the ground and door --ink on the panel':contrast(c.ink,c.panel)};
     const lm=Object.entries(O).sort((a,b)=>a[1]-b[1])[0];
     ok(`${th} theme: outlines, marks, rings and lines 3:1 or more against what they meet (lowest ${lm[0]} ${lm[1].toFixed(2)}:1)`,lm[1]>=3,O);
     CT[th+' fills (reported)']={'N2 on the panel':contrast('#3050f8',c.panel),'O2 on the panel':contrast('#ff3020',c.panel),'Ar on the panel':contrast('#9a5bd8',c.panel),'He on the panel':contrast('#e8912d',c.panel),

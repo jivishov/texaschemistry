@@ -6,7 +6,7 @@
    line with a 64 px chord, opaque for 0.6 s and then fading over 0.6 s; every partial pressure, total and kPa value); temperature the
    lesson token --temp (a temperature chip); particle counts --e (the counts over the mixture's bars); moles and mole fractions --accent;
    grams --warm; volume --ink (the tube's readout, its marks); every box, flask, tube, jar and trough outlined 4 px --ink; label lines,
-   leaders, the dashed level line and the dashed bar guides --muted; gas particles in the reading's species colors (SP), each disc with a
+   leaders, the dashed level line and the three boxes' bar ticks --muted; gas particles in the reading's species colors (SP), each disc with a
    3 px --ink outline; water vapor the deck's own cyan #4fc3dc with an inner --ink ring (color is never its only cue); neutral drawings
    (the throwers, the balls, the door, the balance, the jars, the balloon) in --card2, --line and --metal, the water and the acid --water.
    Labels 36 px or more; shapes 60 px or more (the fizz's bubbles, 12 to 20 px, are a drawn texture; the bands of a stacked bar are parts
@@ -15,7 +15,8 @@
    (the slowdown and the drawn factors), so the numbers have one source.
    Motion (brief A2). The mixture box runs on a byte-for-byte copy of 7.1's engine (pbox, ease and chainRun, between the markers
    below): event-driven elastic discs at the drawn size, seeded starts, rest stages that draw the seeded start exactly, a 0.8 s ramp from
-   rest, whole sub-steps of 1/120 s, a gap over 0.25 s counted as no time, 300 K held per species by 7.1's Berendsen thermostat (tau 1 s).
+   rest, whole sub-steps of 1/120 s, a gap over 0.25 s counted as no time, 300 K held per species by 7.1's Berendsen thermostat,
+   pbox.thermo, with its time constant passed as a parameter (MB.tau = 0.03 s, set outside the markers; 7.1 passes 1 s for most boxes).
    7.6's own code (outside the markers): three species in one box (MXM), its wall-hit tallies per species, the bars worked out from the
    counts (24 px a particle). Every other animation is scripted: its stage parameters tween in the runtime (its cubic ease, from the
    drawn state) over the times plan section 4 names (throw one and two play 4.5 s; tube fizz 3.0 s; level, matched, w30 and y18 1.5 s;
@@ -675,11 +676,11 @@ const minGapOf=(P,d)=>{let m=Infinity;for(let i=0;i<P.length;i++)for(let j=i+1;j
    A still drawing: each box 7 x 7 nm at 50 px per nm (350 x 350 px, 4 px --ink), discs 3.5 times their kinetic diameters at seeded
    places (no two closer than 8 px), each with a 40 px --ink motion tail; each box's narrow bar (60 px) at its right on one scale
    (43.75 px a particle); its title above. n2: box 1 (6 nitrogen); o2: box 2 (2 oxygen); both: box 3, the same 6 and 2 at the places they
-   had, its bar the two bands stacked, the --muted dashed lines from the tops of bars 1 and 2 to the matching band edges of bar 3. A box
-   not yet filled is a dashed --line outline (its size, for "the same size box"). we1 (0.7 s): one line under each box, its amount and
+   had, its bar the two bands stacked, and short --muted ticks at bar 3's band edges, right of the bar (no line crosses a box: the bars
+   stand on one baseline and one scale, so the equal heights show; plan section 4, after the bench sheets). A box not yet filled is a dashed --line outline (its size, for "the same size box"). we1 (0.7 s): one line under each box, its amount and
    its pressure (amounts --accent, pressures --an). */
 const ALS=['n2','o2','both','we1'];
-const AL={k:50,W:7,H:7,f:3.5,per:43.75,barW:60,tail:40,gapU:28,seed:5,gap:16,n:{N2:6,O2:2}};
+const AL={k:50,W:7,H:7,f:3.5,per:43.75,barW:60,tail:40,gapU:28,seed:5,gap:16,tick:22,tickGap:8,n:{N2:6,O2:2}};
 const AL_TITLES=['nitrogen alone','oxygen alone','both together'];
 const AL_ON={n2:[1,0,0],o2:[1,1,0],both:[1,1,1],we1:[1,1,1]};
 const alSent=()=>['Three boxes: the same size and temperature.','Particles drawn '+AL.f+' times their real size.','Colors are a code.'];
@@ -695,7 +696,7 @@ const AL_PL=(()=>{const bw=AL.W*AL.k,dN=AL.f*SP.N2.d*AL.k,dO=AL.f*SP.O2.d*AL.k,P
 const alVals=()=>{const w=WE.we1;return [[sig(WE1.n.N2,3),sig(w.pN,3)],[sig(WE1.n.O2,3),sig(w.pO,3)],[sig(w.nt,3),sig(w.pt,3)]]};
 D.sim('alone',function(host){
   const st=stats(),params={};ALS.forEach(s=>{const o=AL_ON[s];params[s]={b2:o[1],b3:o[2],we:s==='we1'?1:0}});let last={};captions(host,alCap());
-  const bw=AL.W*AL.k,uw=bw+4+16+AL.barW,UH=36+8+bw+4+8+36,W=3*uw+2*AL.gapU;
+  const bw=AL.W*AL.k,uw=bw+4+16+AL.barW,UH=36+8+bw+4+8+36,TK=AL.tickGap+AL.tick,W=3*uw+2*AL.gapU+TK;
   function lay(R){const x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-UH)/2);
     return {x0,y0,box:i=>({x:x0+i*(uw+AL.gapU)+2,y:y0+36+8+2,w:bw,h:bw}),bar:i=>x0+i*(uw+AL.gapU)+bw+4+16,fits:W<=R.W+.5&&UH<=R.H+.5}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=lay(R),ink=g.c('ink'),al=[1,p.b2,p.b3],T=params[s];
@@ -704,18 +705,17 @@ D.sim('alone',function(host){
       /* not yet filled: the dashed outline of the box to come */
       if(al[i]<.99)fade(g,1-al[i],()=>{const c=g.ctx;c.save();c.setLineDash([16,12]);c.lineWidth=4;c.strokeStyle=g.c('line');c.strokeRect(b.x-2,b.y-2,bw+4,bw+4);c.restore()});
       fade(g,al[i],()=>{walls(g,b);lab(g,AL_TITLES[i],b.x-2+uw/2,L.y0+18,{color:ink})})}
-    /* the dashed guides (both): from the tops of bars 1 and 2 to the matching band edges of bar 3, behind the discs */
-    if(al[2]>.01)fade(g,al[2],()=>{const y1=base(0)-AL.n.N2*AL.per,x3=L.bar(2);dashed(g,L.bar(0)+AL.barW,y1,x3,y1,g.c('muted'),3,[12,9]);
-      dashed(g,L.bar(1)+AL.barW,base(1)-AL.n.O2*AL.per,x3,base(2)-(AL.n.N2+AL.n.O2)*AL.per,g.c('muted'),3,[12,9])});
+    /* the ticks (both): short --muted marks right of bar 3 at its band edges (the nitrogen band's top, the bar's top); nothing crosses a box */
+    const ticks=[];if(al[2]>.01)fade(g,al[2],()=>{const x=L.bar(2)+AL.barW+AL.tickGap;[AL.n.N2,AL.n.N2+AL.n.O2].forEach(n=>{const y=base(2)-n*AL.per;g.line(x,y,x+AL.tick,y,g.c('muted'),4);ticks.push([r1(x),r1(y),AL.tick])})});
     for(let i=0;i<3;i++){const b=L.box(i);if(al[i]<=.01)continue;
       fade(g,al[i],()=>{AL_PL.forEach(q=>{if(i===0&&q.k!=='N2'||i===1&&q.k!=='O2')return;const cx=b.x+q.x,cy=b.y+q.y,ax=Math.cos(q.a),ay=Math.sin(q.a);
           g.line(cx+ax*(q.d/2+2),cy+ay*(q.d/2+2),cx+ax*(q.d/2+AL.tail),cy+ay*(q.d/2+AL.tail),ink,4);disc(g,cx,cy,q.d/2,q.k,st)});
         let y=base(i);bars[i].forEach(([k,n])=>{const h=n*AL.per;g.rrect(L.bar(i),y-h,AL.barW,h,4,SP[k].color,ink,2);y-=h})})}
     if(p.we>.01){const V=alVals();fade(g,p.we,()=>{for(let i=0;i<3;i++){const b=L.box(i);lines.push(labRuns(g,[{t:V[i][0]+NB+'mol',col:g.c('accent')},{t:' · ',col:g.c('muted')},{t:V[i][1]+NB+'kPa',col:g.c('an')}],b.x-2+uw/2,b.y+bw+2+8+18))}})}
-    if(!I.dry)last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],boxes:al.map(a=>a>.99),texts:said_.slice(),minShape:st.min,values:p.we>.99?alVals():null,regions:[0,1,2].filter(i=>al[i]>.01).map(i=>{const b=L.box(i);return [b.x,b.y,bw,bw]})};
+    if(!I.dry)last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],boxes:al.map(a=>a>.99),ticks,guides:0,texts:said_.slice(),minShape:st.min,values:p.we>.99?alVals():null,regions:[0,1,2].filter(i=>al[i]>.01).map(i=>{const b=L.box(i);return [b.x,b.y,bw,bw]})};
     SAID=null}
   return D.canvasSim(host,{stages:ALS,params,draw,dur:700,bounds:boundsOf(draw),
-    units:unitsOf(draw,host,(p,I)=>{const L=lay(room(host,I));return [0,1,2].map(i=>{const b=L.box(i);return ub(rb(b.x-2,L.y0,uw,UH),'box '+(i+1)+' with its title, bar and line',6)})}),
+    units:unitsOf(draw,host,(p,I)=>{const L=lay(room(host,I));return [0,1,2].map(i=>{const b=L.box(i);return ub(rb(b.x-2,L.y0,uw+(i===2?TK:0),UH),'box '+(i+1)+' with its title, bar and line',6)})}),
     meta:(p,s)=>{const on=AL_ON[s],N=AL_PL.filter(q=>q.k==='N2'),O=AL_PL.filter(q=>q.k==='O2'),area=AL_PL.reduce((a,q)=>a+Math.PI*q.d*q.d/4,0)/(bw*bw);
       const gaps=[];for(let i=0;i<AL_PL.length;i++)for(let j=i+1;j<AL_PL.length;j++)gaps.push(Math.hypot(AL_PL[i].x-AL_PL[j].x,AL_PL[i].y-AL_PL[j].y)-AL_PL[i].d/2-AL_PL[j].d/2);
       return {stage:s,boxes:on,counts:[{N2:N.length},{O2:O.length},{N2:N.length,O2:O.length}].filter((x,i)=>on[i]),ratio:N.length/O.length,perParticle:AL.per,
@@ -832,8 +832,8 @@ D.sim('mass',function(host){
       X:s==='x'?msMol().X:null,perDisc:MS.per,discPx:MS.d,balloonPx:[MS.bw,MS.bh],jarPx:[MS.jw,MS.jh],balloonGap:r2(minGapOf(BPL,MS.d)),caption:msCap()[0],cur:last.stage===s?last:null}}})});
 
 /* ---------- air: the partial pressures of air at three places (slide 14) ----------
-   Horizontal stacked bars of dry air on one axis (wide: 0 to 300 kPa, 3.3 px a kPa; beside the side column: 0 to 150 kPa for the two
-   bars of those frames), bands nitrogen and oxygen in the species colors, argon and carbon dioxide to scale with no outline (too thin
+   Horizontal stacked bars of dry air on one axis, 0 to 300 kPa at 3.3 px a kPa, in one wide layout on every frame (slide 14's Finish it
+   covers the picture; no side column on that slide), bands nitrogen and oxygen in the species colors, argon and carbon dioxide to scale with no outline (too thin
    to see; the caption says so); each place named at its bar, one line under each bar "O2 21.23 kPa of 101.325 kPa" (values --an); the
    chip "O2 mole fraction: 0.2095" (--accent) at the top bar. sea: the coast; peak (0.7 s, the bar grows from 0): Guadalupe Peak;
    reef (0.9 s): the reef cap 18 m down. */
@@ -846,13 +846,10 @@ const AR_ON={sea:['sea'],peak:['sea','peak'],reef:['sea','peak','reef']};
 D.sim('air',function(host){
   const st=stats(),params={sea:{pk:0,rf:0},peak:{pk:1,rf:0},reef:{pk:1,rf:1}};let last={};captions(host,[arCap().join(' ')]);
   const chipT='O_2 mole fraction: '+fix(AIRM.X('O2'),4);
-  function lay(g,R,s){const narrow=R.mode==='side'||R.mode==='side+band'||R.W<900,L={narrow};
-    if(!narrow){const LW=Math.max(...AR_PL.map(q=>Math.max(tw(g,q.name[0],36),tw(g,q.name[1],36))),tw(g,'pressure (kPa)',36))+24,max=300,kx=3.3,AW=max*kx;
+  function lay(g,R,s){const L={};
+    {const LW=Math.max(...AR_PL.map(q=>Math.max(tw(g,q.name[0],36),tw(g,q.name[1],36))),tw(g,'pressure (kPa)',36))+24,max=300,kx=3.3,AW=max*kx;
       const bh=Math.min(80,(R.H-54-3*54)/3),rowH=bh+4+36+14,H=3*rowH+54,W=LW+AW+30,x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-H)/2);
-      Object.assign(L,{ax:x0+LW,kx,max,ticks:[0,100,200,300],bh,rows:AR_PL.map((q,i)=>({y:y0+i*rowH,name:q.name,nameX:x0+LW-20,two:true})),yAx:y0+3*rowH,chipY:y0+bh/2,title:{x:x0+LW-24,y:y0+3*rowH+4+10+4+18,align:'right'}})}
-    else{const max=150,ch=chipH(40),bh=76,rowH=36+6+bh+4+36+14,H=ch+14+2*rowH+4+10+4+36+8+36,AW=Math.min(R.W-50,680),kx=AW/max,x0=R.x0+Math.max(0,(R.W-AW-30)/2)+8,y0=R.y0+Math.max(0,(R.H-H)/2);
-      Object.assign(L,{ax:x0,kx,max,ticks:[0,50,100,150],bh,rows:AR_PL.slice(0,2).map((q,i)=>({y:y0+ch+14+i*rowH+42,name:[q.name.join(' ')],nameX:x0,two:false})),yAx:y0+ch+14+2*rowH,chipY:y0+ch/2,chipX:x0,
-        title:{x:x0+AW/2,y:y0+ch+14+2*rowH+4+10+4+36+8+18,align:'center'}})}
+      Object.assign(L,{fits:W<=R.W+.5&&H<=R.H+.5,ax:x0+LW,kx,max,ticks:[0,100,200,300],bh,rows:AR_PL.map((q,i)=>({y:y0+i*rowH,name:q.name,nameX:x0+LW-20,two:true})),yAx:y0+3*rowH,chipY:y0+bh/2,title:{x:x0+LW-24,y:y0+3*rowH+4+10+4+18,align:'right'}})}
     return L}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=lay(g,R,s),ink=g.c('ink'),an=g.c('an'),U={rows:[]},T=params[s];
     const grow={sea:1,peak:p.pk,reef:p.rf},rest={sea:true,peak:Math.abs(p.pk-1)<1e-6&&T.pk===1,reef:Math.abs(p.rf-1)<1e-6&&T.rf===1};
@@ -866,8 +863,8 @@ D.sim('air',function(host){
       st.add(L.bh);let x=L.ax;const bl={};bands.forEach(([k,ol])=>{const w=AIRM.X(k)*len;if(w>0){g.ctx.fillStyle=SP[k].color;g.ctx.fillRect(x,row.y,w,L.bh);if(ol){g.ctx.lineWidth=2;g.ctx.strokeStyle=ink;g.ctx.strokeRect(x,row.y,w,L.bh)}}bl[k]=r2(w);x+=w});
       let ln=null;if(rest[id])ln=labRuns(g,[{t:'O_2 ',col:ink,chem:true},{t:arO2(id)+NB+'kPa',col:an},{t:' of ',col:ink},{t:arTot(id)+NB+'kPa',col:an}],L.ax+12,row.y+L.bh+4+18,{align:'left'});
       const u=uni(rb(L.ax,row.y,Math.max(len,4),L.bh),...nb,ln);U.rows.push(u);out.push({id,len:r2(len),bands:bl,line:!!ln})});
-    U.chip=L.narrow?chip(g,chipT,L.chipX,L.chipY,g.c('accent'),{chem:true,align:'left'}):chip(g,chipT,L.ax+AIRM.P.sea*L.kx+24,L.chipY,g.c('accent'),{chem:true,align:'left'});
-    if(!I.dry)last={stage:s,layout:L.narrow?'narrow':'wide',room:R.mode,R:[Math.round(R.W),Math.round(R.H)],kx:L.kx,max:L.max,bars:out,texts:said_.slice(),minShape:st.min};
+    U.chip=chip(g,chipT,L.ax+AIRM.P.sea*L.kx+24,L.chipY,g.c('accent'),{chem:true,align:'left'});
+    if(!I.dry)last={stage:s,layout:'wide',fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],kx:L.kx,max:L.max,bars:out,texts:said_.slice(),minShape:st.min};
     SAID=null;draw.U=U}
   return D.canvasSim(host,{stages:ARS,params,draw,dur:{sea:700,peak:700,reef:900},bounds:boundsOf(draw),
     units:unitsOf(draw,host,(p,I)=>{const g=g0();draw(g,Object.assign({},p),Object.assign({},I,{dry:true,k:1}));const U=draw.U;
