@@ -1,27 +1,28 @@
 # Assignment (written by the orchestrator in step 00 from the start message; the teacher may edit it)
 
 unit: 8
-lessons: 8.1                    # the first rebuilt Unit 8 deck; it sets the Unit 8 color code
+lessons: 8.3                    # Saturation and solubility curves
 mode: in-session, lean
-base: main                      # b116e5c at setup
-branch: claude/workshop-unit8-8-1   # the teacher's name for it (note 4)
+base: main                      # ec33533 at setup
+branch: claude/workshop-unit8-8-3   # the teacher's name for it
 pull request: none until the teacher asks
-run for: the teacher directly, in the texaschemistry channel ("run here without consuming main 5h limits")
-reference decks: unit3/slides-3-1.html (newest accepted, first reference), unit7/slides-7-1.html, unit6/slides-6-6.html, 6-2, 6-1, unit2/slides-2-1.html; all seventeen registered decks must stay byte-identical (md5s in status.md)
+run for: the managing session (session_01QHCxikrnbo4yQrit3GAVzQ), which stands in for the teacher at every gate
+reference: deck 8.1 (`unit8/slides-8-1.html`, parts `tools/slides-kit/parts/lessons/8-1/`, `docs/handoff-8-1.md`), the newest accepted Unit 8 deck and the first reference; all 22 registered decks must stay byte-identical
 effort: build extra-high, fix high
-periods per lesson: 8.1 → 2 (blueprint lesson map)
-kit state: parametrized. Verified 2026-12-24: `build.py <U> <L> --out` reproduces all seventeen registered decks byte-identical. No separate kit step.
-rejected deck: none exists. `unit8/slides-8-1.html` is not on `main` (plan call 1), so nothing is moved.
+periods per lesson: 8.3 → 2 (teacher's note 3)
+kit state: parametrized. Verified 2026-12-24: `build.py <U> <L> --out` reproduces all 22 registered decks byte-identical (md5s in `plan/8-3.md` section 9).
+rejected deck: none. `unit8/slides-8-3.html` does not exist on `main` at ec33533, so nothing is moved.
 
-## The teacher's notes (2026-12-24)
-1. This deck sets the Unit 8 color code; record it in `tools/slides-kit/docs/handoff-8-1.md` for decks 8.2 to 8.6.
-2. No separate reading file; the text is in `unit8/lesson-8-1.html`. The blueprint has no deck line: use the existing xcheck form that fits, with the smallest additive change if none does. Do not edit `audits/xcheck.js` in place.
-3. The rejected old deck is never opened; move it unread to `unit8/old-slides/`.
-4. No change to `parts/shared` or to other lessons' parts. Commit and push checkpoints often, with contact sheets under `workshop/artifacts/`.
-5. At the teacher gate (deck built, before the final step) write the gate message under "GATE MESSAGE" in `workshop/status.md`, push, and stop. No merge or push to main.
+## The teacher's notes (2026-12-24, through the managing session)
+1. Reference is deck 8.1 and `docs/handoff-8-1.md` (color code, what to copy and replace, blueprint lines, the `"unit6"` xcheck form, layout lessons). Copy what is reused into `parts/lessons/8-3/`; no change to `parts/shared`, to other lessons' parts or to existing audits without asking.
+2. Decks 8.2 to 8.6 are built side by side on `claude/workshop-unit8-8-2` to `8-6`. Read the others' `plan/8-K.md` and `lessons/8-K.md` once where they exist, so that hook, examples and checks do not repeat theirs or 8.1's. Each deck adds its own blueprint lines; adjacent matrix cells meet as merge conflicts: keep every cell.
+3. The reading text is inside `unit8/lesson-8-3.html`. Two class periods. A rejected `unit8/slides-8-3.html` is moved unread to `unit8/old-slides/`.
+4. Commit and push checkpoints often, with contact sheets under `workshop/artifacts/`. No send_message, no send_later.
+5. The walk shoots each frame 1,100 ms after the press: every animation play 1,000 ms or less. The zoom audit misses bare nowrap text that runs off screen: check it by hand.
+6. At each teacher gate: "GATE MESSAGE" in `workshop/status.md` (branch, commit, deck md5, sheet paths, judgment calls, open items), commit, push, end the turn. Do not wait for a plan confirmation: review the plan and build. No merge or push to main until the managing session says so; then merge main in first, rebuild every deck, merge with `--no-ff`.
 Also: "After the plan is ready critically review it for fidelity, refine where needed and then start implementing the refined plan."
 
 ## Judgment calls at setup
-1. **Other workshops' files stay.** ORCHESTRATOR.md says to clear earlier briefs, reports, reviews and plans. Workshops 7.2 to 7.5 and 2.2 run in parallel and would conflict, so this workshop only adds files with the suffix `-8-1` and rewrites ASSIGNMENT.md and status.md.
-2. **Handoff timing.** Note 1 asks for the color code in `handoff-8-1.md`. The build step writes that section, so 8.2 can read it from the gate on.
-3. Everything else is in `plan/8-1.md` section 6.
+1. **Other workshops' files stay.** Only files with the suffix `-8-3` are added; ASSIGNMENT.md and status.md are rewritten (8.2 runs in parallel and rewrites them too: at the merge, the later workshop's copy wins and the earlier one's stays in history).
+2. **The implementer commits checkpoints.** PROTOCOL says the in-session agent makes no git state changes; note 4 asks for frequent pushed checkpoints under a 5-hour limit. The implementer agent commits and pushes `[implementer] NN checkpoint: …` to this branch only.
+3. Everything else is in `plan/8-3.md` section 6.
