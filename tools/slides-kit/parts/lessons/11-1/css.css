@@ -1,0 +1,47 @@
+/* ===== Lesson 11.1 deck only (inserted into the shared head at build time); rules copied from parts/lessons/7-4/css.css (css-74) and
+   parts/lessons/7-1/css.css (css-71) where marked, the rest new for 11.1 ===== */
+/* the Unit 11 color code (workshop/plan/11-1.md section 3), set by 11.1 and copied by 11.2 to 11.4: the lesson page's own tokens
+   (unit11/lesson-11-1.html lines 636 and 637: --pos, --neu, --neg, --gold, light and dark; lines 17 and 24: --ok; lines 3015 to 3017:
+   --u11fis), under the code's names. --prot protons and the push between them; --neut neutrons; --beta the electron of beta decay and
+   beta decay; --alpha alpha decay; --pull the strong nuclear force's pull; --fis fission (reserved for 11.4, not drawn in 11.1) */
+:root{--prot:#c0391b;--neut:#6b7176;--beta:#2b55b8;--alpha:#9c7400;--pull:#1f6e4f;--fis:#7a4ea3}
+:root[data-theme="dark"]{--prot:#ff9a6c;--neut:#9ba49f;--beta:#8eb1ff;--alpha:#e6c65c;--pull:#6fcf9c;--fis:#c6a4ee}
+/* wide concept slides (css-74): a band under the picture (.ptrow) with the frame's caption rows (44 px) and the model caption (34 px)
+   under them. b<C><M>: C caption-row lines and M model-caption lines */
+.t-concept.wide .ptrow.b10{height:62px}.t-concept.wide .ptrow.b20{height:124px}.t-concept.wide .ptrow.b11{height:106px}
+.t-concept.wide .ptrow.b12{height:150px}.t-concept.wide .ptrow.b21{height:168px}.t-concept.wide .ptrow.b22{height:210px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack,.ptrow>.capgrp>.stack{height:auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.ptrow .caprow.c40{font-size:40px}
+.ptrow sup{top:-.35em}
+.ptrow>.simcap.blk:not(.on),.capgrp>.simcap.blk:not(.on){display:none}.ptrow>.capgrp{display:flex;flex-direction:column;gap:2px}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+/* a side column that stops above the band b11 (css-74's up11: the band runs under the picture and the column) */
+.t-concept.wide .sidecol.up11{bottom:106px}
+/* the model caption outside the canvas, 34 px (css-74) */
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
+.simcap:empty{display:none}
+.sidecol .simcap{text-align:left}
+/* a big card over a wide slide's picture area (css-74) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+/* a second host over the whole picture area (slide 11's tug), one shown at a time (css-74) */
+.t-concept.wide>.body>.sim.over{position:absolute;inset:0}
+/* slide 3 (t-launch): the room above its caption band (css-74) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+/* slide 19 (t-example): the chart 58%, the column 42%; on the you do the picture steps back (css-74) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.t-example.w58.yd>.body{grid-template-columns:minmax(0,1fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 12 (t-summary tfill): the nucleus sketch with its caption in the left column, the review table in a 600 px column right
+   (css-74's s14g, the column wider for the review lines) */
+.t-summary.tfill>.body.s12g{display:grid;grid-template-columns:minmax(0,1fr) 600px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}.pcol>.simcap{flex:none}
+.pcol>.simcap{text-align:center}

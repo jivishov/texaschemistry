@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 01 (brief 01 issued; implementer agent on part A, the bench)
+step: 01 (part A, the bench, in progress; resumed after the 5-hour usage limit)
 waiting_for: nothing (in-session; the teacher gate comes after review 01)
 
 ## Handoff to a new orchestrator session
