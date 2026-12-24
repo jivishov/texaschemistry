@@ -1,0 +1,915 @@
+<script>
+/* ===== Animations for Lesson 7.1, The kinetic molecular theory (workshop/plan/7-1.md revision 2, section 4; brief 01 A1 and A2).
+   Ten animations on one flat particle engine (pbox) and one kinetic theory module (kt). Each is a Deck.sim over Deck.canvasSim with
+   named stages (45 in all): hockey 4, room 4, gasBox 12, syringes 3, spacing 2, speedChart 4, path 3, diffuse 4, realGas 5, rootChart 4.
+   Unit 7 color code (plan section 3): pressure --an (the wall-hit marks, a 6 px arc just outside the wall line with a 64 px chord,
+   opaque for 0.6 s and then fading over 0.6 s: review 01 finding 1, brief 01a F1);
+   temperature the lesson token --temp (a thermometer's column and reading, a temperature chip); particle quantities --e (counts, speeds,
+   the energy bars, the ringed molecule, its trail and its count); a box, syringe or cell outlined 4 px --ink; distances and times --ink;
+   gas particles in the reading's species colors (SP), each disc with a 3 px --ink outline, the scent (ethanol) with a second, inner ring;
+   neutral drawings (the hockey table, the room, the people, the syringes' water) in --card2, --line, --metal and the lesson tint --water;
+   label lines --muted. Labels 36 px or more; shapes 60 px or more; no label inside a region where particles move; every drawing 12 px
+   inside its panel. The captions are HTML lines in the band under each picture (p.simcap[data-cap]); the factory writes their text,
+   computed here (the slowdown and the drawn factor), so the numbers have one source.
+   Motion (brief A2). The engine is event-driven: inside each fixed sub-step (1/120 s of screen time or less) it finds the next disc-disc
+   or disc-wall contact exactly, moves every disc to it, and resolves it elastically (a moving wall reflects v to 2w - v), so discs
+   touch but never overlap. Velocities are in nm per screen second; a live stage advances the model by the time between two paints
+   (a gap over 0.25 s, a hidden picture or a stopped slide counts as no time: the motion resumes where it was). Every live stage belongs
+   to a chain (one slide's run): entered from its rest twin, from another chain or on a slide change, the chain starts again from its
+   seeded start (the rest frame's exact picture, built from the seed and never from the clock) and its playback rate eases from 0 to 1
+   over 0.8 s (the runtime's cubic ease), so it opens at rest; a stage change inside a chain keeps every disc where it is. A temperature
+   change scales every speed by sqrt(T2 / T1), eased over 1.0 s; walls hold the set temperature by a Berendsen thermostat per species.
+   Reduced motion draws each live stage's fixed snapshot: the chain run from its seed, stage by stage, to a fixed time (cached).
+   Every spacing, speed, energy, ratio, bin share, distance, time and slowdown is computed here from the lesson sheet's data; only the
+   givens and the constants are typed in. Helpers copied from parts/lessons/6-6/sims.html (the room, the panel, the dry render and the
+   crop rule of round 03) and adapted; lessons never import each other. ===== */
+(function(){
+const D=window.Deck;
+const {clamp,lerp}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+
+/* ---------- lesson data: workshop/lessons/7-1.md, "Data the deck may use"; no other numbers ---------- */
+/* the reading's species (SP: formula, name, kinetic diameter in nm, color); ethanol drawn at nitrogen's size, as the reading does */
+const SP={N2:{f:'N2',name:'nitrogen',d:.364,color:'#3050f8'},He:{f:'He',name:'helium',d:.26,color:'#e8912d'},
+  EtOH:{f:'C2H6O',name:'ethanol',d:.364,color:'#2e9e5b'}};
+/* molar masses, g/mol, by the course's display rule (N2 28.01, He 4.003); ethanol's from its formula and the reading's element table
+   (H 1.008, C 12.011, O 15.999), as the reading's own spec() computes it: it sets only the scent's speed in the model, never printed */
+const AMASS={H:1.008,C:12.011,O:15.999};
+const MM={N2:28.01,He:4.003,EtOH:2*AMASS.C+6*AMASS.H+AMASS.O};
+/* CODATA 2022 */
+const RGAS=8.314462618,KB=1.380649e-23;
+/* air at 25 °C and 1 atm: molecules per liter; 1.00 L in nm³ */
+const PER_L=2.461e22,NM3_PER_L=1e24;
+const T25=298.15,TK=273.15;
+/* the launch: air molecules at about 500 m/s; the room 8 m */
+const V_AIR=500,ROOM_M=8;
+/* ethanol in air at 298 K, cm²/s; the worked examples' times (we8 10.0 min, we9 1.00 h) */
+const D_ETOH=.129,WE8_MIN=10.0,WE9_MIN=60;
+/* the box temperatures (plan section 4): slides 6 and 13 at 298 K (25 °C), slide 10 150 and 300 K, slide 11 300 K, the path 300 K,
+   the diffusion box 298 K (D's), the real gas 300 and 80 K */
+const T_ROOM=298,T_LOW=150,T_HIGH=300,T_COLD=80;
+
+/* ---------- the kinetic theory module ---------- */
+const kt={
+  K:c=>c+TK,
+  ke:T=>1.5*KB*T,                                                // J, (3/2)kT
+  vrms:(M,T)=>Math.sqrt(3*RGAS*T/(M/1000)),                      // m/s
+  vmean:(M,T)=>Math.sqrt(8*RGAS*T/(Math.PI*M/1000)),
+  vmp:(M,T)=>Math.sqrt(2*RGAS*T/(M/1000)),
+  /* the Maxwell-Boltzmann density in speed (per m/s), a = the most probable speed */
+  dens:(v,M,T)=>{const a=kt.vmp(M,T);return 4/Math.sqrt(Math.PI)*v*v/(a*a*a)*Math.exp(-v*v/(a*a))},
+  /* the share of molecules with speeds from v0 to v1: Simpson's rule on the density, 400 intervals */
+  share:(v0,v1,M,T)=>{const n=400,h=(v1-v0)/n;let s=kt.dens(v0,M,T)+kt.dens(v1,M,T);for(let i=1;i<n;i++)s+=(i%2?4:2)*kt.dens(v0+i*h,M,T);return s*h/3},
+  spacing:()=>Math.cbrt(NM3_PER_L/PER_L),                        // nm
+  perMolecule:()=>NM3_PER_L/PER_L,                               // nm³
+  dist:(Dc,t)=>Math.sqrt(6*Dc*t),                                // cm, t in s
+  time:(Dc,x)=>x*x/(6*Dc)                                        // s, x in cm
+};
+/* numbers as the reading prints them */
+const NB='\u00a0';
+function sig(v,n){if(v===0)return '0';const e=Math.floor(Math.log10(Math.abs(v))),q=Math.pow(10,n-1-e);let r=Math.round(v*q)/q;
+  const dp=Math.max(0,n-1-e);return r.toFixed(dp)}
+const fix=(v,dp)=>(Math.round(v*Math.pow(10,dp))/Math.pow(10,dp)).toFixed(dp);
+const grp=s=>{const [i,f]=String(s).split('.');return i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(f!=null?'.'+f:'')};
+/* the slowdown of a slide (brief A2): the fastest species at the slide's highest temperature at about 300 px/s on screen, rounded to two
+   significant figures (so the screen rms is 316 px/s at most); the engine uses the rounded value */
+function slowdown(M,T,k,tgt){const v=kt.vrms(M,T),s=v/((tgt||300)/k*1e-9),e=Math.floor(Math.log10(s)),q=Math.pow(10,e-1),r=Math.round(s/q)*q;
+  const b=r/1e9;return {s:r,exact:s,text:(b>=100?String(Math.round(b)):sig(b,2))+' billion',screen:v/r*1e9*k}}
+/* a species' rms speed on screen, nm per screen second, under a slowdown */
+const vscr=(sp,T,slow)=>kt.vrms(MM[sp],T)/slow*1e9;
+
+/*PBOX-BEGIN*/
+/* ---------- the particle engine (pbox) ----------
+   A box {W, H, xR, wv, div, P}: W x H in model units (nm; the hockey table in px), the right wall at xR moving at wv, an optional
+   divider at x = div (the fill's left half), discs P {x, y, vx, vy, r, m, k}. step(B, h, env) advances h model seconds: env.attr
+   {range, acc} a short-range pull (realGas), env.hit(p, side, at, t) a wall hit, env.coll(a, b) a disc-disc collision. */
+const pbox=(()=>{
+  /* mulberry32: the seeded generator (no Math.random anywhere) */
+  function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  /* a standard normal deviate as the sum of twelve uniforms less 6 (Irwin-Hall): only additions, so a seed gives the same bits in every
+     JavaScript engine (the log, cosine, power and hypot functions may differ in the last bit between engines; the engine and the models
+     use only + - * / and Math.sqrt, which IEEE 754 rounds exactly, so the bench's node runs and the browser agree to the bit) */
+  function gauss(r){let s=-6;for(let i=0;i<12;i++)s+=r();return s}
+  /* discs at random, each at least gap from every other disc and from the walls; groups [{k, n, r, m, region [x0, y0, x1, y1]}] */
+  function place(r,W,H,groups,gap){const P=[];
+    for(const g of groups){for(let n=0;n<g.n;n++){let ok=false;const [x0,y0,x1,y1]=g.region||[0,0,W,H];
+      for(let tries=0;tries<40000&&!ok;tries++){const x=x0+g.r+gap/2+r()*(x1-x0-2*g.r-gap),y=y0+g.r+gap/2+r()*(y1-y0-2*g.r-gap);
+        if(x-g.r<gap/2||y-g.r<gap/2||x+g.r>W-gap/2||y+g.r>H-gap/2)continue;
+        if(P.every(q=>Math.sqrt((q.x-x)*(q.x-x)+(q.y-y)*(q.y-y))>=q.r+g.r+gap)){P.push({x,y,vx:0,vy:0,r:g.r,m:g.m,k:g.k,i:P.length});ok=true}}
+      if(!ok)throw new Error('sims-71: no room to place '+g.k)}}
+    return P}
+  /* Gaussian velocities, each species scaled to its exact rms (2D speed) with no net momentum */
+  function speeds(r,P,rms){const by={};P.forEach(p=>{(by[p.k]=by[p.k]||[]).push(p)});
+    for(const k in by){const L=by[k];L.forEach(p=>{p.vx=gauss(r);p.vy=gauss(r)});
+      if(L.length>2){const mx=L.reduce((a,p)=>a+p.vx,0)/L.length,my=L.reduce((a,p)=>a+p.vy,0)/L.length;L.forEach(p=>{p.vx-=mx;p.vy-=my})}
+      const s=Math.sqrt(L.reduce((a,p)=>a+p.vx*p.vx+p.vy*p.vy,0)/L.length);L.forEach(p=>{p.vx*=rms[k]/s;p.vy*=rms[k]/s})}}
+  function make(o){const r=rng(o.seed),P=place(r,o.W,o.H,o.groups,o.gap);speeds(rng(o.seed*7919+1),P,o.rms);
+    return {W:o.W,H:o.H,xR:o.W,wv:0,div:o.div==null?null:o.div,P,t:0,events:0,stuck:0}}
+  const copy=B=>Object.assign({},B,{P:B.P.map(p=>Object.assign({},p))});
+  /* the next contact within te: walls (left, right moving, top, bottom, divider) and pairs */
+  function next(B,te){const P=B.P,N=P.length,xR=B.xR,wv=B.wv||0;let ev=null;
+    for(let i=0;i<N;i++){const p=P[i];
+      if(B.div!=null){const left=p.x<B.div;
+        if(left&&p.vx>0){const s=(B.div-p.r-p.x)/p.vx;if(s<te){te=Math.max(0,s);ev={w:'D',i}}}
+        if(!left&&p.vx<0){const s=(B.div+p.r-p.x)/p.vx;if(s<te){te=Math.max(0,s);ev={w:'D',i}}}}
+      if(p.vx<0){const s=(p.r-p.x)/p.vx;if(s<te){te=Math.max(0,s);ev={w:'L',i}}}
+      if(p.vx>wv){const s=(xR-p.r-p.x)/(p.vx-wv);if(s<te){te=Math.max(0,s);ev={w:'R',i}}}
+      if(p.vy<0){const s=(p.r-p.y)/p.vy;if(s<te){te=Math.max(0,s);ev={w:'T',i}}}
+      if(p.vy>0){const s=(B.H-p.r-p.y)/p.vy;if(s<te){te=Math.max(0,s);ev={w:'B',i}}}
+      for(let j=i+1;j<N;j++){const q=P[j],dx=q.x-p.x,dy=q.y-p.y,dvx=q.vx-p.vx,dvy=q.vy-p.vy,b=dx*dvx+dy*dvy;if(b>=0)continue;
+        const a=dvx*dvx+dvy*dvy,R=p.r+q.r,c=dx*dx+dy*dy-R*R,dc=b*b-a*c;if(dc<0)continue;
+        const s=c<=0?0:(-b-Math.sqrt(dc))/a;if(s<te){te=Math.max(0,s);ev={i,j}}}}
+    return {te,ev}}
+  function step(B,h,env){env=env||{};const P=B.P,N=P.length;
+    /* the pull: a constant inward push on each pair closer than range (a square-well force), as velocity changes split by mass */
+    if(env.attr&&env.attr.acc){const A=env.attr;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy),gp=d-a.r-b.r;
+      if(gp<A.range&&d>0){const ux=dx/d,uy=dy/d,M=a.m+b.m,dv=2*A.acc*h;a.vx+=ux*dv*b.m/M;a.vy+=uy*dv*b.m/M;b.vx-=ux*dv*a.m/M;b.vy-=uy*dv*a.m/M}}}
+    let t=0,guard=0;
+    while(t<h&&guard++<4000){const {te,ev}=next(B,h-t);
+      for(const p of P){p.x+=p.vx*te;p.y+=p.vy*te}B.xR+=(B.wv||0)*te;t+=te;B.t+=te;
+      if(!ev)break;B.events++;
+      if(ev.w){const p=P[ev.i];if(ev.w==='L')p.vx=-p.vx;else if(ev.w==='R')p.vx=2*(B.wv||0)-p.vx;else if(ev.w==='D')p.vx=-p.vx;else p.vy=-p.vy;
+        if(env.hit&&ev.w!=='D')env.hit(p,ev.w,ev.w==='L'||ev.w==='R'?p.y:p.x,B.t)}
+      else{const a=P[ev.i],b=P[ev.j],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/d,uy=dy/d,va=a.vx*ux+a.vy*uy,vb=b.vx*ux+b.vy*uy,M=a.m+b.m;
+        const na=(va*(a.m-b.m)+2*b.m*vb)/M,nb=(vb*(b.m-a.m)+2*a.m*va)/M;a.vx+=(na-va)*ux;a.vy+=(na-va)*uy;b.vx+=(nb-vb)*ux;b.vy+=(nb-vb)*uy;if(env.coll)env.coll(a,b,B.t)}}
+    if(guard>=4000){B.stuck++;/* last resort, never met on the bench: move the rest of the step without contacts, then part any pair */
+      for(const p of P){p.x+=p.vx*(h-t);p.y+=p.vy*(h-t)}B.xR+=(B.wv||0)*(h-t);apart(B)}}
+  /* parts any overlapping pair and pulls every disc inside the walls (the stuck guard only) */
+  function apart(B){const P=B.P;for(let n=0;n<8;n++){let moved=false;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy),o=a.r+b.r-d;
+      if(o>0){const ux=d?dx/d:1,uy=d?dy/d:0;a.x-=ux*o/2;a.y-=uy*o/2;b.x+=ux*o/2;b.y+=uy*o/2;moved=true}}
+      for(const p of P){p.x=Math.min(Math.max(p.x,p.r),B.xR-p.r);p.y=Math.min(Math.max(p.y,p.r),B.H-p.r)}if(!moved)break}}
+  /* each species' rms speed toward its target (a Berendsen thermostat, time constant tau) */
+  function thermo(B,h,rms,tau){const by={};B.P.forEach(p=>{(by[p.k]=by[p.k]||[]).push(p)});
+    for(const k in by){if(!(k in rms))continue;const L=by[k],s=Math.sqrt(L.reduce((a,p)=>a+p.vx*p.vx+p.vy*p.vy,0)/L.length);if(!(s>0))continue;
+      const lam=Math.sqrt(Math.max(.64,Math.min(1.56,1+h/tau*(rms[k]*rms[k]/(s*s)-1))));L.forEach(p=>{p.vx*=lam;p.vy*=lam})}}
+  function scale(B,f){B.P.forEach(p=>{p.vx*=f;p.vy*=f})}
+  /* the least gap between discs, and between a disc and a wall */
+  function gaps(B){let m=Infinity,w=Infinity;const P=B.P;for(let i=0;i<P.length;i++){const p=P[i];w=Math.min(w,p.x-p.r,p.y-p.r,B.xR-p.x-p.r,B.H-p.y-p.r);
+    for(let j=i+1;j<P.length;j++){const q=P[j];m=Math.min(m,Math.sqrt((q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y))-p.r-q.r)}}return {disc:m,wall:w}}
+  const rmsOf=(B,k)=>{const L=B.P.filter(p=>p.k===k);return L.length?Math.sqrt(L.reduce((a,p)=>a+p.vx*p.vx+p.vy*p.vy,0)/L.length):0};
+  return {rng,gauss,place,speeds,make,copy,step,thermo,scale,gaps,rmsOf,apart}})();
+/* the runtime's ease (cubic in and out) */
+const ease=t=>{if(t<=0)return 0;if(t>=1)return 1;if(t<.5)return 4*t*t*t;const q=2-2*t;return 1-q*q*q/2};
+/* a live chain's controller. cfg: chainOf(stage) the chain of a live stage; fresh(chain, stage) a new box at the seeded start for
+   entering that stage; enter(B, stage, fresh) sets B.prog for the stage; tick(B, h) one sub-step of h screen seconds at playback
+   rate B.rho; snap(stage) the stages and seconds the reduced-motion snapshot runs from a fresh start. */
+function chainRun(cfg){const H=1/120,RAMP=.8;let B=null,chain=null,stage=null,last=null,acc=0;const snaps={};
+  /* whole steps of H screen seconds only, so a run is the same at any frame rate (and the same as its snapshot and the bench's) */
+  const one=B=>{B.rho=ease(Math.min(1,(B.tf+H/2)/RAMP));cfg.tick(B,H);B.tf+=H;B.prog.t+=H*B.rho;B.n++};
+  const advance=(B,secs)=>{const n=Math.round(secs/H);for(let i=0;i<n;i++)one(B)};
+  function start(c,s){const b=cfg.fresh(c,s);b.tf=0;b.n=0;b.chain=c;cfg.enter(b,s,true);return b}
+  return {
+    H,RAMP,
+    get box(){return B},get chain(){return chain},
+    /* the reset of a slide change: the next live paint starts the chain again */
+    reset(){B=null;chain=null;stage=null;last=null;acc=0},
+    /* the box for a live paint at clock (s): it moves on by whole steps for the time since the last paint (none when paused or after a
+       gap over 0.25 s); the rest of the time waits for the next paint */
+    live(s,clock,paused){const c=cfg.chainOf(s);
+      if(!B||chain!==c){B=start(c,s);chain=c;stage=s;last=clock;acc=0;return B}
+      if(s!==stage){cfg.enter(B,s,false);stage=s}
+      let dt=last==null?0:clock-last;last=clock;if(paused||!(dt>0)||dt>.25)dt=0;
+      acc+=dt;while(acc>=H-1e-9){one(B);acc-=H}return B},
+    /* a rest stage ends the chain */
+    rest(){B=null;chain=null;stage=null;last=null;acc=0},
+    /* the reduced-motion snapshot: the chain run from its seed, stage by stage, for the times cfg.snap gives (cached) */
+    snap(s){if(snaps[s])return snaps[s];const seq=cfg.snap(s),c=cfg.chainOf(s);let b=null;
+      for(const [st,secs] of seq){if(!b)b=start(c,st);else cfg.enter(b,st,false);advance(b,secs)}
+      return snaps[s]=b},
+    advance,start};
+}
+/*PBOX-END*/
+
+/*MODELS-BEGIN*/
+/* ---------- the instances (brief A2): box sizes in nm and px, drawn factors, counts, seeds, temperatures and slowdowns ----------
+   Each slide's slowdown is set by its fastest species at its highest temperature (slowdown()); the diffusion box runs slower still
+   (about 115 px/s for nitrogen), so that few scent molecules reach the right half while its frame is up (the seed is chosen on the bench). */
+const GB={k:66,W:12,H:6.2,f1:2.5,f2:3.5};               // gasBox: 792 x 409.2 px; N2 at 2.5 times 0.91 nm = 60.06 px
+const GB_SL={fill:slowdown(MM.N2,T_ROOM,GB.k),warm:slowdown(MM.N2,T_HIGH,GB.k),mix:slowdown(MM.He,T_HIGH,GB.k,280),sum:slowdown(MM.N2,T_ROOM,GB.k)};
+const PB={k:58,W:12,H:7.5,f:4,n:12,seed:11};           // path: 696 x 435 px; 1.456 nm = 84.4 px
+const PB_SL=slowdown(MM.N2,T_HIGH,PB.k);
+const DB={k:47,W:24,H:8,f:4,nAir:22,nScent:6,seed:43}; // diffuse: 1128 x 376 px; 1.456 nm = 68.4 px
+const DB_SL=slowdown(MM.N2,T_ROOM,DB.k,115);
+const RB={k:58,W:12,H:7.2,f:3,n:12,seed:7,attr:{range:.8,acc:25}};  // realGas: 696 x 417.6 px; 1.092 nm = 63.3 px
+const RB_SL=slowdown(MM.N2,T_HIGH,RB.k,260);
+const HB={W:1120,H:400,r:40,n:12,v:280,seed:5};        // hockey: the table in px, pucks 80 px, 280 px/s
+const mkGroups=(list)=>list.map(g=>Object.assign({m:MM[g.k]||1},g));
+/* gasBox: four chains, one per slide */
+const GBM={
+  chainOf:s=>({'fill/play':'fill',hits:'fill',t150:'warm',t300:'warm','t300/bar':'warm','mix/play':'mix','mix/bars':'mix',sum:'sum'})[s]||null,
+  restOf:s=>({'fill/still':'fill','t150/still':'warm','mix/still':'mix','sum/still':'sum'})[s]||null,
+  slow:c=>GB_SL[c],
+  T0:(c,s)=>c==='warm'?(s.startsWith('t150')?T_LOW:T_HIGH):c==='mix'?T_HIGH:T_ROOM,
+  rmsAt:(c,T)=>{const sl=GB_SL[c].s;return c==='mix'?{He:vscr('He',T,sl),N2:vscr('N2',T,sl)}:{N2:vscr('N2',T,sl)}},
+  fresh(c,s){const r1=GB.f1*SP.N2.d/2,T=GBM.T0(c,s);let o;
+    if(c==='fill')o={W:GB.W,H:GB.H,seed:4,gap:.5,div:GB.W/2,groups:mkGroups([{k:'N2',n:12,r:r1,region:[0,0,GB.W/2,GB.H]}])};
+    else if(c==='mix')o={W:GB.W,H:GB.H,seed:23,gap:.45,groups:mkGroups([{k:'He',n:8,r:GB.f2*SP.He.d/2},{k:'N2',n:8,r:GB.f2*SP.N2.d/2}])};
+    else o={W:GB.W,H:GB.H,seed:c==='warm'?17:29,gap:.6,groups:mkGroups([{k:'N2',n:12,r:r1}])};
+    o.rms=GBM.rmsAt(c,T);const B=pbox.make(o);B.T=T;B.hits=[];return B},
+  enter(B,s,fresh){const T1=GBM.T0(B.chain,s);B.prog={t:0,s,T0:B.T,T1,dur:1};if(B.chain==='fill'&&fresh)B.divT=0},
+  tick(B,h){const p=B.prog,c=B.chain;
+    if(c==='fill'){if(B.div!=null)B.div=null;B.divT=(B.divT||0)+h}
+    const Tn=p.T1===p.T0?p.T1:p.T0+(p.T1-p.T0)*ease(Math.min(1,p.t/p.dur));if(Tn!==B.T){pbox.scale(B,Math.sqrt(Tn/B.T));B.T=Tn}
+    pbox.step(B,h*B.rho,{hit:(q,side,at)=>{B.hits.push({side,at,t:B.tf,k:q.k});if(B.hits.length>80)B.hits.shift()}});
+    pbox.thermo(B,h*B.rho,GBM.rmsAt(c,B.T),c==='mix'?.25:1)},
+  snap:s=>({'fill/play':[['fill/play',6]],hits:[['fill/play',6],['hits',4]],t150:[['t150',6]],t300:[['t150',6],['t300',4]],'t300/bar':[['t150',6],['t300',4],['t300/bar',2]],
+    'mix/play':[['mix/play',8]],'mix/bars':[['mix/play',8],['mix/bars',2]],sum:[['sum',6]]})[s]};
+/* path: one chain; the ringed molecule is disc 0, its turning points the trail, its disc-disc collisions the count */
+const PBM={
+  chainOf:s=>s==='play'||s==='count'?'run':null,restOf:s=>s==='still'?'run':null,slow:()=>PB_SL,
+  fresh(){const r=PB.f*SP.N2.d/2,B=pbox.make({W:PB.W,H:PB.H,seed:PB.seed,gap:.6,groups:mkGroups([{k:'N2',n:PB.n,r}]),rms:{N2:vscr('N2',T_HIGH,PB_SL.s)}});
+    B.T=T_HIGH;const q=B.P[0];B.trail=[[q.x,q.y]];B.count=0;B.colls=0;B.walls0=0;return B},
+  enter(B,s){B.prog={t:0,s};if(s==='count')B.count=0},
+  tick(B,h){const q=B.P[0];
+    pbox.step(B,h*B.rho,{hit:p=>{if(p===q){B.walls0++;B.trail.push([q.x,q.y]);if(B.trail.length>41)B.trail.shift()}},
+      coll:(a,b)=>{if(a===q||b===q){B.trail.push([q.x,q.y]);if(B.trail.length>41)B.trail.shift();B.colls++;if(B.prog.s==='count')B.count++}}});
+    pbox.thermo(B,h*B.rho,{N2:vscr('N2',T_HIGH,PB_SL.s)},3)},
+  snap:s=>s==='play'?[['play',10]]:[['play',10],['count',8]]};
+/* diffuse: two chains, with the air and with none; the scent starts in the left tenth */
+const DBM={
+  chainOf:s=>s==='play'?'air':s==='noair'?'none':null,restOf:s=>s==='still'?'air':s==='noair/still'?'none':null,slow:()=>DB_SL,
+  rms:()=>({N2:vscr('N2',T_ROOM,DB_SL.s),EtOH:vscr('EtOH',T_ROOM,DB_SL.s)}),
+  fresh(c){const r=DB.f*SP.N2.d/2,x1=DB.W/10,gap=.25,g=[{k:'EtOH',n:DB.nScent,r,region:[0,0,x1+r+gap/2,DB.H]}];
+    if(c==='air')g.push({k:'N2',n:DB.nAir,r,region:[x1,0,DB.W,DB.H]});
+    /* the same scent start with and without the air: the scent is placed first, from the same seed */
+    const B=pbox.make({W:DB.W,H:DB.H,seed:DB.seed,gap,groups:mkGroups(g),rms:DBM.rms()});B.T=T_ROOM;return B},
+  enter(B,s){B.prog={t:0,s}},
+  tick(B,h){pbox.step(B,h*B.rho);pbox.thermo(B,h*B.rho,DBM.rms(),3)},
+  right:B=>B.P.filter(p=>p.k==='EtOH'&&p.x>DB.W/2).length,
+  snap:s=>s==='play'?[['play',20]]:[['noair',20]]};
+/* realGas: one chain, room, squeeze (the right wall in to a third over 3.0 s), cold (back over 2.0 s, 300 to 80 K over 2.0 s), stick */
+const RBM={
+  chainOf:s=>s==='room/still'?null:'run',restOf:s=>s==='room/still'?'run':null,slow:()=>RB_SL,
+  rms:T=>({N2:vscr('N2',T,RB_SL.s)}),
+  T0:s=>s==='cold'||s==='stick'?T_COLD:T_HIGH,
+  fresh(c,s){const T=RBM.T0(s),B=pbox.make({W:RB.W,H:RB.H,seed:RB.seed,gap:.6,groups:mkGroups([{k:'N2',n:RB.n,r:RB.f*SP.N2.d/2}]),rms:RBM.rms(T)});B.T=T;return B},
+  enter(B,s){B.prog={t:0,s,x0:B.xR,T0:B.T}},
+  wallAt(p){const s=p.s;if(s==='squeeze')return p.x0+(RB.W/3-p.x0)*ease(Math.min(1,p.t/3));if(s==='cold')return p.x0+(RB.W-p.x0)*ease(Math.min(1,p.t/2));return p.x0},
+  tick(B,h){const p=B.prog,s=p.s,hm=h*B.rho;if(hm>0){
+    const x1=RBM.wallAt(Object.assign({},p,{t:p.t+hm}));B.wv=(x1-B.xR)/hm;
+    const T=s==='cold'?p.T0+(T_COLD-p.T0)*ease(Math.min(1,p.t/2)):RBM.T0(s);B.T=T;
+    pbox.step(B,hm,{attr:s==='stick'?RB.attr:null});B.xR=x1;B.wv=0;
+    pbox.thermo(B,hm,RBM.rms(T),s==='stick'?.3:s==='squeeze'?.1:.5)}
+    RBM.tally(B,h)},
+  touching:B=>B.P.filter((p,i)=>B.P.some((q,j)=>j!==i&&Math.sqrt((q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y))<1.15*(p.r+q.r))).length,
+  /* the chip's number (brief 01a F2): the mean of the touching count over each whole second of the chain's own time (the count after
+     every step of 1/120 s), rounded and shown from the end of that second until the end of the next; in the chain's first second, and on
+     a rest frame, the count of the moment */
+  tally(B,h){B.tsum=(B.tsum||0)+RBM.touching(B);B.tn=(B.tn||0)+1;if(B.tn>=Math.round(1/h)){B.shown=Math.round(B.tsum/B.tn);B.tsum=0;B.tn=0}},
+  shown:B=>B.shown==null?RBM.touching(B):B.shown,
+  snap:s=>({room:[['room',6]],squeeze:[['room',6],['squeeze',5]],cold:[['room',6],['squeeze',5],['cold',6]],stick:[['room',6],['squeeze',5],['cold',6],['stick',20]]})[s]};
+/* hockey: px on the table; the puck glides at a constant speed (no friction), the twelve spread */
+const HBM={
+  chainOf:s=>s==='glide'?'one':s==='crowd'?'many':null,restOf:s=>s==='still'?'one':s==='many'?'many':null,
+  fresh(c){let B;if(c==='one'){B={W:HB.W,H:HB.H,xR:HB.W,wv:0,div:null,t:0,events:0,stuck:0,P:[{x:HB.W/2,y:HB.H/2,vx:HB.v*2/Math.sqrt(5),vy:HB.v/Math.sqrt(5),r:HB.r,m:1,k:'puck',i:0}]}}
+    else{/* packed at the left end: three columns of four, 6 px apart, each nudged by the seed */
+      const r=pbox.rng(HB.seed),P=[];for(let c2=0;c2<3;c2++)for(let j=0;j<4;j++){P.push({x:HB.r+6+c2*(2*HB.r+8)+r()*3,y:HB.r+6+j*(2*HB.r+(HB.H-8*HB.r-12)/3)+r()*3,vx:0,vy:0,r:HB.r,m:1,k:'puck',i:P.length})}
+      B={W:HB.W,H:HB.H,xR:HB.W,wv:0,div:null,t:0,events:0,stuck:0,P};
+      /* each puck pushed off at the same speed in its own direction, away from the end */
+      P.forEach(p=>{const u=(r()-.5)*5,n=Math.sqrt(1+u*u);p.vx=HB.v/n;p.vy=HB.v*u/n})}
+    B.T=0;return B},
+  enter(B,s){B.prog={t:0,s}},
+  tick(B,h){pbox.step(B,h*B.rho)},
+  snap:s=>s==='glide'?[['glide',2.2]]:[['crowd',6]]};
+/*MODELS-END*/
+
+/* ---------- drawing helpers ---------- */
+const tw=(g,s,px,wt)=>{g.ctx.font=(wt||700)+' '+px+'px '+SANS;return g.ctx.measureText(String(s)).width};
+let SAID=null;   // the canvas sentences and labels of the last paint (meta: chem.js counts their words)
+const said=s=>{if(SAID)SAID.push(String(s))};
+/* a label (36 px, --muted unless o.color), centred on y; returns its em box as the layout audit records it */
+function lab(g,s,x,y,o){o=o||{};const px=o.px||36,w=tw(g,s,px,o.wt),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2;
+  g.text(String(s),x,y,px,{align:al,color:o.color||g.c('muted'),wt:o.wt});said(s);return {x0,x1:x0+w,y0:y-px/2,y1:y+px/2,w,h:px}}
+/* a chip: the value in a rounded box in its quantity's colour (the box holds the em box with 10 px to spare) */
+const chipW=(g,s,px)=>tw(g,s,px||40)+36,chipH=px=>(px||40)+20;
+function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,w=chipW(g,s,px),h=chipH(px),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2,y0=y-h/2;
+  const bg=o.bg||D.mix(col,g.c('card'),.88);g.rrect(x0,y0,w,h,14,bg,o.edge||col,3);g.text(String(s),x0+w/2,y,px,{color:o.ink||col});said(s);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
+/* a gas particle: its species' color, a 3 px --ink outline; the scent's second, inner ring (color is never its only cue) */
+function disc(g,x,y,r,k,st){const s=SP[k];g.circle(x,y,r,s.color,g.c('ink'),3);
+  if(k==='EtOH'){const c=g.ctx;c.beginPath();c.arc(x,y,r*.56,0,2*Math.PI);c.lineWidth=3;c.strokeStyle=g.c('ink');c.stroke()}if(st)st.add(2*r)}
+/* the smallest primary shape of the last paint, for the 60 px rule */
+function stats(){let m=Infinity,n=0;return {reset(){m=Infinity;n=0},add(d){n++;if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null},get n(){return n}}}
+/* a box's walls: 4 px --ink just outside the inner rectangle the discs move in, the inside --card */
+function walls(g,b,xr){const w=xr==null?b.w:xr;g.rrect(b.x-2,b.y-2,w+4,b.h+4,6,g.c('card'),g.c('ink'),4)}
+/* a wall-hit mark (brief 01a F1): a 6 px --an arc with round caps outside the wall line, its chord 64 px (a disc is 60 px) centred where
+   the disc hit; opaque for 0.6 s, then fading to 0 over the next 0.6 s. Measured from the inner edge the discs move in: its ends 10.5 px
+   out (their caps 7.5 px out, 3.5 px clear of the 4 px wall), its middle 14.5 px out, its outer edge 17.5 px out. The box keeps that
+   17.5 px (span) clear on every side, so the marks stay 12 px or more inside the panel; slide 6's band leaves 17.9 px above and below
+   the box. The arc is drawn through 17 points, so the layout's records hold it tightly. */
+const MARK=(()=>{const half=32,end=10.5,top=14.5,sag=top-end,r=(half*half+sag*sag)/(2*sag);
+  return {half,end,top,r,a:Math.asin(half/r),off:r-top,lw:6,span:top+3,hold:.6,fade:.6}})();
+const markAlpha=age=>age<0||age>MARK.hold+MARK.fade?0:age<=MARK.hold?1:1-(age-MARK.hold)/MARK.fade;
+/* the points of a mark's arc (17 samples): its centre MARK.off inside the inner edge, the arc's middle MARK.top px out; half its chord h */
+function markPts(b,side,at,h){const {off,r}=MARK,a=Math.asin((h||MARK.half)/r),c=side==='T'?[at,b.y+off,-Math.PI/2]:side==='B'?[at,b.y+b.h-off,Math.PI/2]:side==='L'?[b.x+off,at,Math.PI]:[b.x+b.w-off,at,0];
+  const out=[];for(let i=0;i<=16;i++){const t=c[2]-a+2*a*i/16;out.push([c[0]+r*Math.cos(t),c[1]+r*Math.sin(t)])}return out}
+function mark(g,b,side,at,alpha,h){const c=g.ctx,P=markPts(b,side,at,h);c.save();c.globalAlpha*=clamp(alpha,0,1);c.beginPath();
+  P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.lineWidth=MARK.lw;c.lineCap='round';c.lineJoin='round';c.strokeStyle=g.c('an');c.stroke();c.restore();return P}
+/* a straight arrow */
+function arrow(g,x0,y0,x1,y1,col,lw){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=20;g.line(x0,y0,x1-Math.cos(a)*8,y1-Math.sin(a)*8,col,lw);
+  const c=g.ctx;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));c.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill()}
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+/* wrap a label into lines no wider than maxW (36 px) */
+function wrap(g,s,maxW,px){px=px||36;const out=[];let cur='';s.split(' ').forEach(x=>{const n=cur?cur+' '+x:x;if(tw(g,n,px)<=maxW)cur=n;else{if(cur)out.push(cur);cur=x}});if(cur)out.push(cur);return out}
+/* a sub-unit's box in host px; one narrower than 250 px and lower than 130 px grows about its centre (sims-55) */
+const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
+const ub=(b,label,pad)=>{pad=pad==null?8:pad;return unit(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad,label)};
+const uni=(...bs)=>{bs=bs.filter(Boolean);return {x0:Math.min(...bs.map(b=>b.x0)),y0:Math.min(...bs.map(b=>b.y0)),x1:Math.max(...bs.map(b=>b.x1)),y1:Math.max(...bs.map(b=>b.y1))}};
+const rb=(x,y,w,h)=>({x0:x,y0:y,x1:x+w,y1:y+h});
+const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
+/* the room an animation has (6.6's room()): the whole host, or on a wide slide the host left of its side column (.sidecol) and above
+   its band (.ptrow), whichever the frame shows; everything is drawn 12 px or more inside the panel's border (x0 = 16) */
+function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full';
+  if(host.closest('.sidecol'))mode='col';
+  else if(host.classList.contains('blk')&&!shown(host)){}
+  else if(par){const side=par.querySelector(':scope>.sidecol'),bands=[...par.querySelectorAll(':scope>.ptrow')].filter(shown);
+    if(shown(side)){w=I.w-side.offsetWidth-32;mode='side'}
+    if(bands.length){h=I.h-Math.max(...bands.map(b=>b.offsetHeight));mode=mode==='side'?'side+band':'band'}}
+  return {w,h,mode,x0:16,y0:16,x1:w-16,y1:h-16,W:w-32,H:h-32}}
+function panel(g,R){g.rrect(3,3,R.w-6,R.h-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
+/* is the host hidden on this frame (a block not shown, an ancestor block not shown)? */
+const hidden=host=>{for(let e=host;e&&e.classList;e=e.parentElement){if(e.classList.contains('blk')&&!e.classList.contains('on'))return true;if(e.classList.contains('slide'))break}return false};
+/* the caption lines in the band under a picture: p.simcap[data-cap=host id][data-k=i] get the text of line i (B6) */
+function captions(host,lines){const sl=host.closest('.slide');if(!sl)return;sl.querySelectorAll('[data-cap="'+host.id+'"]').forEach(p=>{const k=+p.dataset.k||0;p.textContent=lines[k]||''})}
+/* what the painter draws at a stage, as boxes in host px (6.6's drawn(): a dry render, labels at the context's fillText with the font
+   in use, every other fill and stroke a 'path' box), for the crops */
+function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
+  const add=(x0,y0,x1,y1,t,s)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape',s})};
+  const ft=ctx.fillText.bind(ctx);ctx.fillText=function(s,x,y,mw){const out=ft(s,x,y,mw);s=String(s);
+    if(s.trim()){const m=ctx.measureText(s);add(x-m.actualBoundingBoxLeft,y-m.actualBoundingBoxAscent,x+m.actualBoundingBoxRight,y+m.actualBoundingBoxDescent,'label',s)}
+    return out};
+  let pb=null;const pt=(x,y)=>{const q=ctx.getTransform().transformPoint(new DOMPoint(x,y));if(!pb)pb={x0:q.x,y0:q.y,x1:q.x,y1:q.y};else{pb.x0=Math.min(pb.x0,q.x);pb.y0=Math.min(pb.y0,q.y);pb.x1=Math.max(pb.x1,q.x);pb.y1=Math.max(pb.y1,q.y)}};
+  const wr=(n,f)=>{const o=ctx[n].bind(ctx);ctx[n]=function(...a){f(...a);return o(...a)}};
+  wr('beginPath',()=>{pb=null});wr('moveTo',(x,y)=>pt(x,y));wr('lineTo',(x,y)=>pt(x,y));wr('quadraticCurveTo',(a,b,x,y)=>{pt(a,b);pt(x,y)});wr('bezierCurveTo',(a,b,c,d,x,y)=>{pt(a,b);pt(c,d);pt(x,y)});
+  wr('arc',(x,y,r)=>{pt(x-r,y-r);pt(x+r,y+r)});wr('ellipse',(x,y,rx,ry)=>{const r=Math.max(rx,ry);pt(x-r,y-r);pt(x+r,y+r)});wr('rect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});wr('roundRect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});
+  const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
+  wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
+  wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
+  const W={circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+    rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
+  const sv=SAID;SAID=null;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv}
+  return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
+/* every drawn box whose centre lies inside a sub-unit lies wholly inside it (6.6's enclose) */
+function enclose(U,B){B=B.filter(b=>b.t!=='path');return U.map(u=>{if(u.el)return u;const r0={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};let x0=r0.x0,y0=r0.y0,x1=r0.x1,y1=r0.y1;
+  for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>r0.x0&&cx<r0.x1&&cy>r0.y0&&cy<r0.y1))continue;
+    if(b.x0<x0+1)x0=b.x0-4;if(b.y0<y0+1)y0=b.y0-4;if(b.x1>x1-1)x1=b.x1+4;if(b.y1>y1-1)y1=b.y1+4}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0,_r0:r0})})}
+/* no two units start at one corner (the runtime's sameUnit) */
+function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j];
+  if(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3){const c=a.w*a.h>=b.w*b.h?a:b;c.x-=6;c.y-=6;c.w+=12;c.h+=12;moved=true}}if(!moved)break}return U}
+
+/* the crop of a canvas unit (6.6 brief 03, copied):  (its rect and the runtime's clip pad) never slices a label: each label drawn on the canvas is
+   wholly inside the crop or wholly outside it, CL px clear (2 px on the screen at the smallest scale the canvas is drawn at, and never
+   under 2 host px). A unit's own boxes are those whose centre lies inside it as planned (a unit lists its tags and readings in its plan
+   rect; its own shapes include the paths it holds whole as laid out). A label an edge cuts is left out where one edge can move in
+   without cutting the unit's own labels (and, first choice, its own shapes) and the unit keeps the 242 x 126 px it needs to fill 60% of
+   the slide at 4x; a label that is nobody's (a formula's run beside its own name) is taken in whole; a label of another unit that cannot
+   be left out is taken in whole too and named in u.cut (a sign shared by two parts of a setup line).
+   A neighbour's shape (an outline, a bar, an arc, a bracket) an edge cuts is left out the same way where it can be (rule C), never
+   taken in. Then the unit gets its pad: up to 12 host px (the runtime's default), stopping CL px before the nearest label outside and
+   at the nearest shape outside; the runtime reads pad in screen px and divides it by its zoom, so the pad is given times the zoom the
+   runtime will use (its own formula: z = min(4, (SW - 48 - 2 pad) / w, (SH - 48 - 2 pad) / h)). Last, no two units may start at one
+   corner (the runtime's sameUnit): one of them moves an edge 3 px where no label is cut. */
+const PADMAX=12;
+function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
+  const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
+  const lab=B.filter(b=>b.t==='label'),cen=(b,r)=>{const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1};
+  const inR=(b,r,m)=>b.x0>=r.x0+m&&b.x1<=r.x1-m&&b.y0>=r.y0+m&&b.y1<=r.y1-m,outR=(b,r,m)=>b.x1<=r.x0-m||b.x0>=r.x1+m||b.y1<=r.y0-m||b.y0>=r.y1+m;
+  const cutL=(b,r)=>!inR(b,r,CL)&&!outR(b,r,CL),big=r=>r.x1-r.x0>=242||r.y1-r.y0>=126,area=r=>(r.x1-r.x0)*(r.y1-r.y0);
+  const R0=U.map(u=>u.el?null:(u._r0||{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),holds=(a,b)=>a.x0<=b.x0+1&&a.y0<=b.y0+1&&a.x1>=b.x1-1&&a.y1>=b.y1-1;
+  const out=U.map((u,i)=>{if(u.el)return u;const r0=R0[i];let r={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};
+    const own=B.filter(b=>b.t!=='path'&&cen(b,r0)),ownP=B.filter(b=>b.t==='path'&&cen(b,r0)&&inR(b,r,0)),cut=[];
+    const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
+    const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
+    const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;const q=leave(L,CL,true)||leave(L,CL,false);
+      if(q){r=q;continue}
+      if(others(L))cut.push(L.s);
+      r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
+    for(const b of B){if(b.t==='label'||own.includes(b)||ownP.includes(b)||inR(b,r,0)||outR(b,r,0))continue;const q=leave(b,0,true);if(q)r=q}
+    const padOf=r=>{let P=PADMAX;for(const b of B){if(own.includes(b)||!outR(b,r,0))continue;const gx=Math.max(b.x0-r.x1,r.x0-b.x1),gy=Math.max(b.y0-r.y1,r.y0-b.y1);P=Math.min(P,Math.max(gx,gy)-(b.t==='label'?CL:0))}return Math.max(0,Math.floor(P*10)/10)};
+    /* the crop's corners are rounded (16 px): a label of the unit's own in a corner stays inside the arc, CL px clear; else the unit
+       grows 8 px up or down (or sideways) where that cuts no label */
+    const RAD=16,crop=(r,P)=>({x0:r.x0-P,y0:r.y0-P,x1:r.x1+P,y1:r.y1+P}),inCorner=(l,c)=>[[l.x0,l.y0],[l.x1,l.y0],[l.x0,l.y1],[l.x1,l.y1]].some(([x,y])=>{
+      const cx=x<c.x0+RAD?c.x0+RAD:x>c.x1-RAD?c.x1-RAD:null,cy=y<c.y0+RAD?c.y0+RAD:y>c.y1-RAD?c.y1-RAD:null;return cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>RAD-CL});
+    let P=padOf(r);
+    for(let n=0;n<6;n++){const c=crop(r,P),L=own.find(b=>b.t==='label'&&inCorner(b,c));if(!L)break;const up=L.y0-c.y0<c.y1-L.y1,lf=L.x0-c.x0<c.x1-L.x1;
+      const q=[up?{...r,y0:r.y0-8}:{...r,y1:r.y1+8},lf?{...r,x0:r.x0-8}:{...r,x1:r.x1+8}].find(q=>!lab.some(l=>!own.includes(l)&&cutL(l,crop(q,padOf(q)))));if(!q)break;r=q;P=padOf(r)}
+    const v=Object.assign({},u,{x:r.x0,y:r.y0,w:r.x1-r.x0,h:r.y1-r.y0,_P:P});delete v._r0;if(cut.length)v.cut=cut;return v});
+  /* no two units start at one corner */
+  const R=out.filter(u=>!u.el);for(let n=0;n<4;n++){let moved=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3))continue;
+    const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
+    const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
+  return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
+
+/* ---------- the live engine of one host: which box a paint draws (brief A2) ----------
+   a rest stage: its chain's seeded start (built once from the seed); a live stage on screen with motion on: the chain, moved on by
+   whole steps; reduced motion, a stopped slide or a dry render: the stage's snapshot (or, for a dry render of the running chain, its
+   box as it is). Draws with info.dry or on a canvas that is not the host's never move the model. */
+function engine(host,M){const ctl=chainRun(M),rests={};let rec=null;
+  const restBox=s=>{const c=M.restOf(s);return rests[s]||(rests[s]=ctl.start(c,s))};
+  const api={ctl,
+    box(I,g){const s=I.stage,c=M.chainOf(s),on=g.ctx.canvas.parentNode===host&&!I.dry;
+      if(!c){if(on)ctl.rest();return restBox(s)}
+      if(!on)return ctl.chain===c&&ctl.box?ctl.box:ctl.snap(s);
+      if(!I.live){ctl.rest();return ctl.snap(s)}
+      return ctl.live(s,I.clock,hidden(host))},
+    /* the bench's probe (scratch-check.js): with window.__T71REC set, every on-screen paint of a live stage logs its discs in host px */
+    log(I,B,k,ox,oy,extra){if(!window.__T71REC||I.dry)return;rec=host.__t71log||(host.__t71log=[]);
+      rec.push(Object.assign({c:I.clock,s:I.stage,live:!!I.live,n:B.n,rho:B.rho,P:B.P.map(p=>[ox+p.x*k,oy+p.y*k,p.r*k,p.k,p.vx*k*(B.rho==null?1:B.rho),p.vy*k*(B.rho==null?1:B.rho)])},extra||{}));
+      if(rec.length>20000)rec.shift()}};
+  return api}
+/* a canvasSim whose slide change restarts its chains (a slide's live stage opens again from its seeded start) */
+function liveSim(host,spec,E){const api=D.canvasSim(host,spec),act=api.active;api.active=v=>{if(v&&E)E.ctl.reset();act(v)};return api}
+
+/* ---------- gasBox: the reading's kmtBox, flat (slides 6, 10, 11 and 13) ----------
+   A box 12 nm long (12 x 6.2 nm, 792 x 409.2 px at 66 px per nm), walls 4 px --ink; nitrogen drawn and colliding at 2.5 times its
+   kinetic diameter (0.91 nm, 60.06 px; 12 of them, 10.5% of the area), or helium and nitrogen at 3.5 times on slide 11 (helium
+   60.06 px, nitrogen 84.1 px; 8 + 8, 20.7%). The legend under the box (slide 6: beside it, where the band takes two caption lines);
+   slide 10's thermometer and slide 10's and 11's energy bars beside it; slide 13's thermometer lies in the legend row. No stage draws
+   a trail. Caption (plan call 8): the slowdown and the drawn factor computed. */
+const GBS=['fill/still','fill/play','hits','t150/still','t150','t300','t300/bar','mix/still','mix/play','mix/bars','sum/still','sum'];
+const GB_LIVE=s=>!!GBM.chainOf(s);
+const gbGroup=s=>s.startsWith('fill')||s==='hits'?'fill':s.startsWith('t1')||s.startsWith('t3')?'warm':s.startsWith('mix')?'mix':'sum';
+const GB_SPECIES=grp=>grp==='mix'?['He','N2']:['N2'];
+const gbFactor=grp=>grp==='mix'?GB.f2:GB.f1;
+const gbSent=grp=>{const sl=GBM.slow(grp);return ['A model, slowed about '+sl.text+' times, in a box '+GB.W+NB+'nm long.',
+  'Particles drawn '+gbFactor(grp)+' times their real size, and closer than in air.'].concat(grp==='mix'?['Both gases are at '+T_HIGH+NB+'K.']:[]).concat(['Colors are a code.'])};
+/* the caption: one paragraph in the band (it wraps to two lines), or three in the summary's column */
+const gbCap=grp=>[gbSent(grp).join(' ')];
+const gbCapText=grp=>gbCap(grp)[0];
+/* the bars' scale: one px per kelvin scale for slides 10 and 11 (the 300 K bar 320 px) */
+const BAR300=320,BARH=60;
+D.sim('gasBox',function(host){
+  const st=stats(),params={};GBS.forEach(s=>params[s]={k:1});let last={};
+  const E=engine(host,GBM);
+  /* the caption lines of the slide's group: the host's first stage on its slide decides (Deck.defs) */
+  (function(){const sl=host.closest('.slide'),fr=(D.defs&&sl&&D.defs[sl.id])||[];let grp=null;
+    fr.forEach(f=>(f.stage||'').toString().split(',').forEach(x=>{const m=String(x).split(':');if(m[0].trim()===host.id&&!grp)grp=gbGroup(m[1].trim())}));
+    if(!grp){const c=sl&&sl.querySelector('[data-cap="'+host.id+'"]');grp=c&&c.dataset.grp||null}
+    if(grp)captions(host,gbCap(grp))})();
+  const bw=GB.W*GB.k,bh=GB.H*GB.k;
+  /* the layout of a stage in room R: the box, the legend, the thermometer, the bars, the hits label */
+  function plan(g,s,R){const grp=gbGroup(s),sp=GB_SPECIES(grp),f=gbFactor(grp),k=GB.k,marks=grp==='fill'||grp==='sum',mm=marks?MARK.span:0,L={grp,marks};
+    const dpx=kk=>f*SP[kk].d*k,sw=sp.map(kk=>({k:kk,d:dpx(kk),t:SP[kk].name,w:dpx(kk)+14+tw(g,SP[kk].name,36)}));
+    if(grp==='fill'){/* the legend beside the box: nitrogen, then the hit mark and its label */
+      const hitT='each mark: one hit on a wall',lw=Math.max(sw[0].w,60+14+tw(g,hitT,36)),W=mm+bw+mm+40+lw,x0=R.x0+Math.max(0,(R.W-W)/2);
+      const y0=R.y0+Math.max(0,(R.H-(bh+2*mm))/2)+mm;L.box={x:x0+mm,y:y0,w:bw,h:bh};const lx=L.box.x+bw+mm+40;
+      L.leg=[{k:'N2',d:sw[0].d,t:sw[0].t,x:lx,y:y0+bh/2-50}];L.hit={t:hitT,x:lx,y:y0+bh/2+50};
+      L.fits=W<=R.W+.5&&bh+2*mm<=R.H+.5}
+    else if(grp==='sum'){/* the legend row under the box: nitrogen and the thermometer lying down, 298 K */
+      const rowH=60,W=bw+2*mm,H=bh+2*mm+12+rowH,x0=R.x0+Math.max(0,(R.W-W)/2)+mm,y0=R.y0+Math.max(0,(R.H-H)/2)+mm;L.box={x:x0,y:y0,w:bw,h:bh};
+      const ry=y0+bh+mm+12+rowH/2,lw=sw[0].w,tt=T_ROOM+NB+'K',thW=60+200+16+tw(g,tt,40),rowW=lw+56+thW,rx=x0+(bw-rowW)/2;
+      L.leg=[{k:'N2',d:sw[0].d,t:sw[0].t,x:rx,y:ry}];L.thermo={hor:true,x:rx+lw+56,y:ry,len:200,T:T_ROOM,text:tt};
+      L.fits=W<=R.W+.5&&H<=R.H+.5}
+    else{/* slides 10 and 11: the box at the left; slide 10's thermometer beside it; the legend and the bars in a column right of them */
+      const x0=R.x0+4,y0=R.y0+Math.max(0,(R.H-bh)/2);L.box={x:x0,y:y0,w:bw,h:bh};   /* the walls' outer edge 12 px inside the panel */let cx=x0+bw+48;
+      if(grp==='warm'){const TH=300,tt=T_HIGH+NB+'K',thW=Math.max(60,tw(g,tt,40)),tx=cx+thW/2;L.thermo={x:tx,y:y0+(bh-(40+10+TH+20+30))/2,len:TH,T:null,w:thW};cx=tx+thW/2+48}
+      const rows=grp==='warm'?[{t:T_LOW+NB+'K',T:T_LOW,col:'temp'},{t:T_HIGH+NB+'K',T:T_HIGH,col:'temp'}]:[{t:SP.He.name,T:T_HIGH,col:'ink'},{t:SP.N2.name,T:T_HIGH,col:'ink'}];
+      const rl=Math.max(...rows.map(r=>tw(g,r.t,36))),legH=Math.max(...sw.map(x=>x.d)),barsH=36+18+BARH+20+BARH+(grp==='warm'?20+chipH(40):0),H=legH+24+barsH,cy=y0+(bh-H)/2;
+      let lx=cx;L.leg=sw.map(x=>{const o={k:x.k,d:x.d,t:x.t,x:lx,y:cy+legH/2};lx+=x.w+48;return o});
+      L.bars={x:cx,y:cy+legH+24,rl,bx:cx+rl+14,rows,kx:BAR300/T_HIGH,title:'average kinetic energy',chip:grp==='warm'?'× 2':null,h:barsH};
+      const wCol=Math.max(tw(g,L.bars.title,36),rl+14+BAR300,lx-48-cx);L.fits=cx+wCol<=R.x1+.5&&bh<=R.H+.5&&H<=bh}
+    return L}
+  /* thermometer: the bulb (60 px) and the column, its reading in --temp at 40 px; level from 0 to 350 K */
+  function thermo(g,th,T){const ink=g.c('ink'),col=g.c('temp'),lev=clamp(T/350,0,1),txt=Math.round(T)+NB+'K';
+    if(th.hor){const bx=th.x+30,cy=th.y;g.rrect(bx,cy-13,th.len+20,26,13,g.c('card'),ink,3);g.rrect(bx,cy-8,8+th.len*lev,16,8,col,null);g.circle(bx,cy,30,col,ink,3);
+      const b=lab(g,txt,bx+th.len+20+16,cy,{px:40,align:'left',color:col});st.add(60);return uni(rb(bx-30,cy-30,th.len+50,60),b)}
+    const cx=th.x,top=th.y+50,bot=top+th.len;g.rrect(cx-13,top,26,th.len+20,13,g.c('card'),ink,3);const hgt=th.len*lev;g.rrect(cx-8,bot-hgt,16,hgt+14,8,col,null);
+    g.circle(cx,bot+20,30,col,ink,3);const b=lab(g,txt,cx,th.y+20,{px:40,color:col});st.add(60);return uni(rb(cx-30,top,60,th.len+50+20),b)}
+  function bars(g,L,on){const B=L.bars,e=g.c('e'),fill=D.mix(e,g.c('card'),.6),out=[];const t=lab(g,B.title,B.x,B.y+18,{align:'left',color:e});out.push(t);
+    B.rows.forEach((r,i)=>{const y=B.y+36+18+i*(BARH+20),w=r.T*B.kx;lab(g,r.t,B.x,y+BARH/2,{align:'left',color:g.c(r.col)});g.rrect(B.bx,y,w,BARH,10,fill,e,3);st.add(BARH);out.push(rb(B.bx,y,w,BARH))});
+    let cb=null;if(B.chip){const y=B.y+36+18+2*(BARH+20)+chipH(40)/2;cb=chip(g,B.chip,B.bx+BAR300,y,e,{align:'right'})}
+    return {all:uni(...out,cb),chip:cb}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,s,R),b=L.box,k=GB.k,ink=g.c('ink');
+    const B=E.box(I,g);
+    walls(g,b);
+    /* the fill's divider (fill/still), fading over 1 s as the gas spreads */
+    if(L.grp==='fill'){const a=s==='fill/still'?1:B.divT!=null?1-clamp(B.divT/1,0,1):0;if(a>0)fade(g,a,()=>g.line(b.x+b.w/2,b.y+2,b.x+b.w/2,b.y+b.h-2,ink,4))}
+    /* the wall-hit marks (hits and sum): the hits of the last 1.2 s, outside the wall line (opaque 0.6 s, then fading) */
+    let nm=0,nv=0,mg=null,mw=null,mp=null;if((s==='hits'||s==='sum')&&B.hits){const now=B.tf,hw=MARK.lw/2,wo=[b.x-4,b.y-4,b.x+b.w+4,b.y+b.h+4];
+      B.hits.forEach(h=>{const al=markAlpha(now-h.t);if(!(al>0))return;nm++;if(al>.5)nv++;
+      const at=h.side==='T'||h.side==='B'?b.x+h.at*k:b.y+h.at*k,P=mark(g,b,h.side,at,al);
+      /* the mark's clearances (brief A3 and 01a F1), its stroke half-width taken off: from every disc's edge, from the wall's outer
+         edge (the 4 px wall as a square-cornered rectangle), and from the panel's border (the layout probe's border, 4 px in) */
+      P.forEach(([x,y])=>{B.P.forEach(q=>{const d=Math.hypot(x-(b.x+q.x*k),y-(b.y+q.y*k))-q.r*k-hw;if(mg==null||d<mg)mg=d});
+        const dx=Math.max(wo[0]-x,0,x-wo[2]),dy=Math.max(wo[1]-y,0,y-wo[3]),dw=Math.hypot(dx,dy)-hw;if(mw==null||dw<mw)mw=dw;
+        const dp=Math.min(x-4,y-4,R.w-4-x,R.h-4-y)-hw;if(mp==null||dp<mp)mp=dp})})}
+    B.P.forEach(q=>disc(g,b.x+q.x*k,b.y+q.y*k,q.r*k,q.k,st));
+    E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,b.w,b.h],marks:nm,marksVisible:nv,markGap:mg,markWall:mw,markPanel:mp,tf:B.tf});
+    /* the legend, the hits label, the thermometer and the bars */
+    const lb=[];L.leg.forEach(x=>{disc(g,x.x+x.d/2,x.y,x.d/2,x.k,st);lb.push(lab(g,x.t,x.x+x.d+14,x.y,{align:'left',color:ink}))});
+    /* the legend's swatch: a short wall line (4 px --ink, its inner edge at x + 28) and the same arc as a right-wall mark, its chord 48 px */
+    if(L.hit&&s==='hits'){const x=L.hit.x,y=L.hit.y;g.line(x+30,y-30,x+30,y+30,ink,4);mark(g,{x:x+28-200,y:y-30,w:200,h:60},'R',y,1,24);
+      lb.push(lab(g,L.hit.t,x+74,y,{align:'left',color:g.c('an')}))}
+    let tb=null,bb=null;const T=B.T||GBM.T0(L.grp,s);
+    if(L.thermo&&!L.thermo.hor)tb=thermo(g,L.thermo,T);if(L.thermo&&L.thermo.hor)tb=thermo(g,L.thermo,L.thermo.T);
+    if(L.bars&&(s==='t300/bar'||s==='mix/bars'))bb=bars(g,L);
+    const g2=GB_SPECIES(L.grp),rms={};g2.forEach(kk=>{rms[kk]=Math.round(pbox.rmsOf(B,kk)*k*(B.rho==null?1:B.rho)*10)/10});
+    last={stage:s,grp:L.grp,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],box:[Math.round(b.x),Math.round(b.y),Math.round(b.w*10)/10,Math.round(b.h*10)/10],
+      T:Math.round(T*100)/100,rmsPx:rms,marks:nm,marksVisible:nv,divider:L.grp==='fill'&&s==='fill/still',thermo:!!L.thermo,bars:bb?L.bars.rows.map(r=>({t:r.t,T:r.T,w:Math.round(r.T*L.bars.kx*100)/100})):null,
+      chip:bb&&L.bars.chip||null,hitLabel:L.hit&&s==='hits'?L.hit.t:null,texts:said_.slice(),minShape:st.min,radii:[...new Set(B.P.map(q=>Math.round(q.r*k*100)/100))],
+      gap:Math.round(pbox.gaps(B).disc*k*100)/100,markGap:mg==null?null:Math.round(mg*10)/10,markWall:mw==null?null:Math.round(mw*10)/10,markPanel:mp==null?null:Math.round(mp*10)/10,trail:false};
+    SAID=null}
+  /* what a stage draws: the box (with its marks' margin), the legend, the thermometer, the bars (fixed, so no offscreen render) */
+  function parts(s,R){const g=g0(),L=plan(g,s,R),b=L.box,mm=L.marks?MARK.span:0,P={box:rb(b.x-4-mm,b.y-4-mm,b.w+8+2*mm,b.h+8+2*mm)};
+    const legs=L.leg.map(x=>rb(x.x,x.y-Math.max(x.d,36)/2,x.d+14+tw(g,x.t,36),Math.max(x.d,36)));P.legend=uni(...legs);
+    if(L.hit&&s==='hits')P.hit=rb(L.hit.x,L.hit.y-30,74+tw(g,L.hit.t,36),60);
+    if(L.thermo){const th=L.thermo;P.thermo=th.hor?rb(th.x,th.y-30,th.len+66+tw(g,'298 K',40),60):rb(th.x-th.w/2,th.y,th.w,40+10+th.len+20+30)}
+    if(L.bars&&(s==='t300/bar'||s==='mix/bars')){const B=L.bars;P.bars=rb(B.x,B.y,Math.max(tw(g,B.title,36),B.rl+14+BAR300),B.h)}
+    return {L,P}}
+  return liveSim(host,{stages:GBS,params,live:GB_LIVE,draw,dur:700,
+    bounds:(p,I)=>{const R=room(host,I),{P}=parts(I.stage,R),u=uni(...Object.values(P)),pad=12;return {x:u.x0-pad,y:u.y0-pad,w:u.x1-u.x0+2*pad,h:u.y1-u.y0+2*pad}},
+    units:(p,I)=>{const R=room(host,I),{L,P}=parts(I.stage,R),side=L.grp==='warm'||L.grp==='mix',U=[];
+      if(side){U.push(ub(P.box,'the box',6));if(P.thermo)U.push(ub(P.thermo,'the thermometer',8));U.push(ub(uni(P.legend,P.bars||null),P.bars?'the legend and the energy bars':'the legend',8))}
+      else U.push(ub(uni(P.box,P.legend,P.hit||null,P.thermo||null),'the box with its legend',6));
+      const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s,grp=gbGroup(s),sl=GBM.slow(grp),sp=GB_SPECIES(grp),f=gbFactor(grp);
+      const n=grp==='mix'?{He:8,N2:8}:{N2:12},area=Object.entries(n).reduce((a,[kk,c])=>a+c*Math.PI*Math.pow(f*SP[kk].d/2,2),0)/(GB.W*GB.H);
+      return {stage:s,group:grp,live:GB_LIVE(s),species:sp,counts:n,factor:f,pxPerNm:GB.k,boxNm:[GB.W,GB.H],boxPx:[GB.W*GB.k,Math.round(GB.H*GB.k*10)/10],
+        slowdown:sl.s,slowText:sl.text,screenRmsMax:Math.round(sl.screen*10)/10,T:grp==='warm'?(s.startsWith('t150')?T_LOW:T_HIGH):grp==='mix'?T_HIGH:T_ROOM,
+        discPx:Object.fromEntries(sp.map(kk=>[kk,Math.round(f*SP[kk].d*GB.k*100)/100])),area:Math.round(area*1000)/1000,
+        rmsRatio:grp==='mix'?Math.sqrt(MM.N2/MM.He):null,caption:gbCapText(grp),captionSentences:gbSent(grp),
+        bars:s==='t300/bar'?[{t:T_LOW+NB+'K',T:T_LOW,w:T_LOW*BAR300/T_HIGH},{t:T_HIGH+NB+'K',T:T_HIGH,w:BAR300}]:s==='mix/bars'?[{t:SP.He.name,T:T_HIGH,w:BAR300},{t:SP.N2.name,T:T_HIGH,w:BAR300}]:null,
+        chip:s==='t300/bar'?'× 2':null,thermometer:grp==='warm'||grp==='sum',marks:s==='hits'||s==='sum',trail:false,
+        cur:cur?last:null}}},E)});
+
+/* ---------- the other particle boxes: path (slide 15), diffuse (slide 16), realGas (slide 17) ---------- */
+/* a box's legend items beside or under it: species swatches at their drawn size and their names (--ink) */
+function legendDraw(g,items,st){const ink=g.c('ink'),out=[];items.forEach(x=>{disc(g,x.x+x.d/2,x.y,x.d/2,x.k,st);out.push(lab(g,x.t,x.x+x.d+14,x.y,{align:'left',color:ink}))});return out}
+const legW=(g,k,d,t)=>d+14+tw(g,t,36);
+/* path: the reading's pathBox; nitrogen at 300 K in a box 12 x 7.5 nm (696 x 435 px), 12 molecules at 4 times (84.4 px, 22.2% of
+   the area); disc 0 ringed 6 px --e (over its edge), its last 40 straight segments 3 px --e; the chip "collisions: N" from the count press on */
+const PBS=['still','play','count'];
+const pbSent=()=>['A model, slowed about '+PB_SL.text+' times.','Molecules drawn '+PB.f+' times their real size.','So they meet far more often.','Colors are a code.'];
+const pbCap=()=>[pbSent().join(' ')];
+D.sim('path',function(host){
+  const st=stats(),params={};PBS.forEach(s=>params[s]={k:1});let last={};const E=engine(host,PBM);captions(host,pbCap());
+  const bw=PB.W*PB.k,bh=PB.H*PB.k,d=PB.f*SP.N2.d*PB.k;
+  function plan(g,R){const lw=legW(g,'N2',d,'nitrogen'),cw=chipW(g,'collisions: 000'),W=bw+48+Math.max(lw,cw),x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-bh)/2);
+    return {box:{x:x0,y:y0,w:bw,h:bh},leg:[{k:'N2',d,t:'nitrogen',x:x0+bw+48,y:y0+bh/2-d/2-20}],chip:{x:x0+bw+48,y:y0+bh/2+chipH(40)/2+20},fits:W<=R.W+.5&&bh<=R.H+.5}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),b=L.box,k=PB.k,e=g.c('e');
+    const B=E.box(I,g);walls(g,b);
+    /* the trail: the ringed molecule's turning points, then where it is now (live stages only) */
+    const q=B.P[0];let segs=0;
+    if(s!=='still'&&B.trail&&B.trail.length){const c=g.ctx;c.save();c.beginPath();c.moveTo(b.x+B.trail[0][0]*k,b.y+B.trail[0][1]*k);B.trail.slice(1).forEach(([x,y])=>c.lineTo(b.x+x*k,b.y+y*k));
+      c.lineTo(b.x+q.x*k,b.y+q.y*k);c.lineWidth=3;c.strokeStyle=e;c.lineJoin='round';c.lineCap='round';c.stroke();c.restore();segs=B.trail.length}
+    B.P.forEach(x=>disc(g,b.x+x.x*k,b.y+x.y*k,x.r*k,x.k,st));
+    /* the ring, 6 px --e, straddles the disc's edge (r - 2 to r + 4): touching a wall, it reaches no further than the wall's outer edge,
+       so the drawing stays 12 px inside its panel */
+    g.circle(b.x+q.x*k,b.y+q.y*k,q.r*k+1,null,e,6);
+    E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,b.w,b.h],count:s==='count'?B.count:null,colls:B.colls,walls0:B.walls0,trail:B.trail.length});
+    legendDraw(g,L.leg,st);
+    let cb=null;if(s==='count')cb=chip(g,'collisions: '+B.count,L.chip.x,L.chip.y,e,{align:'left'});
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],box:[Math.round(b.x),Math.round(b.y),bw,bh],count:s==='count'?B.count:null,colls:B.colls,trail:segs?Math.min(40,segs):0,
+      texts:said_.slice(),minShape:st.min,gap:Math.round(pbox.gaps(B).disc*k*100)/100,rmsPx:{N2:Math.round(pbox.rmsOf(B,'N2')*k*(B.rho==null?1:B.rho)*10)/10}};SAID=null}
+  function parts(s,R){const g=g0(),L=plan(g,R),b=L.box,P={box:rb(b.x-4,b.y-4,b.w+8,b.h+8)};P.legend=rb(L.leg[0].x,L.leg[0].y-d/2,legW(g,'N2',d,'nitrogen'),d);
+    if(s==='count')P.chip=rb(L.chip.x,L.chip.y-chipH(40)/2,chipW(g,'collisions: 000'),chipH(40));return {L,P}}
+  return liveSim(host,{stages:PBS,params,live:s=>s!=='still',draw,dur:700,
+    bounds:(p,I)=>{const {P}=parts(I.stage,room(host,I)),u=uni(...Object.values(P));return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
+    units:(p,I)=>{const {P}=parts(I.stage,room(host,I)),U=[ub(uni(P.box,P.legend),'the box with its legend',6)];if(P.chip)U.push(ub(P.chip,'the collision count',8));
+      const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s,area=PB.n*Math.PI*Math.pow(PB.f*SP.N2.d/2,2)/(PB.W*PB.H);
+      return {stage:s,live:s!=='still',species:['N2'],counts:{N2:PB.n},factor:PB.f,pxPerNm:PB.k,boxNm:[PB.W,PB.H],boxPx:[bw,bh],discPx:{N2:Math.round(d*100)/100},area:Math.round(area*1000)/1000,
+        T:T_HIGH,slowdown:PB_SL.s,slowText:PB_SL.text,screenRmsMax:Math.round(PB_SL.screen*10)/10,caption:pbCap()[0],captionSentences:pbSent(),
+        counter:s==='count',countRule:'disc-disc collisions of the ringed molecule only, from the count press on (wall bounces not counted)',trail:s!=='still',cur:cur?last:null}}},E)});
+
+/* diffuse: the reading's diffuseBox, shortened; a box 24 x 8 nm (1128 x 376 px), 22 nitrogen for the air and 6 ethanol for the scent
+   starting in the left tenth, all at 4 times nitrogen's diameter (68.4 px; 24.3% of the area); the dashed midline inside the box, its
+   label "right half" above the box; the chip "scent in the right half: n of 6" under it */
+const DBS=['still','play','noair/still','noair'];
+const dbSent=()=>['A model, slowed about '+DB_SL.text+' times, in a box '+DB.W+NB+'nm long.','Molecules drawn '+DB.f+' times their real size.','Colors are a code.'];
+const dbCap=()=>[dbSent().join(' ')];
+D.sim('diffuse',function(host){
+  const st=stats(),params={};DBS.forEach(s=>params[s]={k:1});let last={};const E=engine(host,DBM);captions(host,dbCap());
+  const bw=DB.W*DB.k,bh=DB.H*DB.k,d=DB.f*SP.N2.d*DB.k;
+  /* the legend's swatches 60 px (the drawn discs are 68.4 px): the row fits the band's room with the 12 px panel margin */
+  const sw=60;
+  function plan(g,R){const top=12+36,rowH=sw,H=top+bh+12+rowH,x0=R.x0+Math.max(0,(R.W-bw)/2),y0=R.y0+Math.max(0,(R.H-H)/2)+top;
+    const items=[['N2','nitrogen'],['EtOH','ethanol (scent)']],cw=chipW(g,'scent in the right half: 6 of 6'),iw=items.reduce((a,[k,t])=>a+legW(g,k,sw,t),0)+48,rowW=iw+48+cw;
+    let x=x0+(bw-rowW)/2;const ry=y0+bh+12+rowH/2,leg=items.map(([k,t])=>{const o={k,d:sw,t,x,y:ry};x+=legW(g,k,sw,t)+48;return o});
+    return {box:{x:x0,y:y0,w:bw,h:bh},leg,chip:{x,y:ry},rh:{x:x0+bw*.75,y:y0-12-18},fits:bw<=R.W+.5&&H<=R.H+.5&&rowW<=R.W+.5}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),b=L.box,k=DB.k,mu=g.c('muted');
+    const B=E.box(I,g);walls(g,b);g.line(b.x+b.w/2,b.y+6,b.x+b.w/2,b.y+b.h-6,mu,3,[14,10]);
+    B.P.forEach(x=>disc(g,b.x+x.x*k,b.y+x.y*k,x.r*k,x.k,st));
+    const n=DBM.right(B);E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,b.w,b.h],right:n});
+    lab(g,'right half',L.rh.x,L.rh.y);legendDraw(g,L.leg,st);chip(g,'scent in the right half: '+n+' of '+DB.nScent,L.chip.x,L.chip.y,g.c('e'),{align:'left'});
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],box:[Math.round(b.x),Math.round(b.y),bw,bh],right:n,air:B.P.filter(x=>x.k==='N2').length,
+      texts:said_.slice(),minShape:st.min,gap:Math.round(pbox.gaps(B).disc*k*100)/100,rmsPx:{N2:Math.round(pbox.rmsOf(B,'N2')*k*(B.rho==null?1:B.rho)*10)/10,EtOH:Math.round(pbox.rmsOf(B,'EtOH')*k*(B.rho==null?1:B.rho)*10)/10}};SAID=null}
+  function parts(R){const g=g0(),L=plan(g,R),b=L.box,cw=chipW(g,'scent in the right half: 6 of 6');
+    return {L,P:{box:rb(b.x-4,b.y-4,b.w+8,b.h+8),rh:rb(L.rh.x-tw(g,'right half',36)/2,L.rh.y-18,tw(g,'right half',36),36),legend:uni(...L.leg.map(x=>rb(x.x,x.y-x.d/2,legW(g,x.k,x.d,x.t),x.d))),chip:rb(L.chip.x,L.chip.y-chipH(40)/2,cw,chipH(40))}}}
+  return liveSim(host,{stages:DBS,params,live:s=>s==='play'||s==='noair',draw,dur:700,
+    bounds:(p,I)=>{const {P}=parts(room(host,I)),u=uni(...Object.values(P));return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
+    units:(p,I)=>{const {P}=parts(room(host,I)),U=[ub(uni(P.box,P.rh,P.legend),'the box with its legend',6),ub(P.chip,'the scent count',8)];const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s,air=s.startsWith('noair')?0:DB.nAir,area=(air+DB.nScent)*Math.PI*Math.pow(d/DB.k/2,2)/(DB.W*DB.H);
+      return {stage:s,live:s==='play'||s==='noair',species:air?['N2','EtOH']:['EtOH'],counts:air?{N2:air,EtOH:DB.nScent}:{EtOH:DB.nScent},factor:DB.f,pxPerNm:DB.k,boxNm:[DB.W,DB.H],boxPx:[bw,bh],
+        discPx:{N2:Math.round(d*100)/100,EtOH:Math.round(d*100)/100},area:Math.round(area*1000)/1000,T:T_ROOM,slowdown:DB_SL.s,slowText:DB_SL.text,screenRmsMax:Math.round(DB_SL.screen*10)/10,
+        caption:dbCap()[0],captionSentences:dbSent(),seed:DB.seed,cur:cur?last:null}}},E)});
+
+/* realGas: the reading's realBox with the deck's moving wall; nitrogen in a box 12 x 7.2 nm (696 x 417.6 px), 12 molecules at 3 times
+   (63.3 px; 13.0% of the area, 39% squeezed to a third); chips beside the box: the temperature (--temp), the attraction switch (--ink on
+   --card2), "touching a neighbor: n of 12" (--e; n the mean over each second, brief 01a F2); a dashed --muted line between touching
+   neighbours on stick (the count of the moment) */
+const RBS=['room/still','room','squeeze','cold','stick'];
+const rbSent=()=>['A model, slowed about '+RB_SL.text+' times.','Molecules drawn '+RB.f+' times their real size.','The attraction is a simplified pull.','Colors are a code.'];
+const rbCap=()=>[rbSent().join(' ')];
+D.sim('realGas',function(host){
+  const st=stats(),params={};RBS.forEach(s=>params[s]={k:1});let last={};const E=engine(host,RBM);captions(host,rbCap());
+  const bw=RB.W*RB.k,bh=RB.H*RB.k,d=RB.f*SP.N2.d*RB.k;
+  const chipsOf=(s,B)=>{const T=Math.round(B.T||RBM.T0(s));return [{t:T+NB+'K',col:'temp'},{t:'attractions: '+(s==='stick'?'on':'off'),col:'ink',plain:true},{t:'touching a neighbor: '+RBM.shown(B)+' of '+RB.n,col:'e'}]};
+  function plan(g,R){const cw=Math.max(chipW(g,'touching a neighbor: 12 of 12'),legW(g,'N2',d,'nitrogen')),W=bw+48+cw,x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-bh)/2);
+    const ch=chipH(40),colH=3*ch+3*24+d,cy0=y0+(bh-colH)/2+ch/2,cx=x0+bw+48;
+    return {box:{x:x0,y:y0,w:bw,h:bh},chips:[0,1,2].map(i=>({x:cx,y:cy0+i*(ch+24)})),leg:[{k:'N2',d,t:'nitrogen',x:cx,y:cy0+2*(ch+24)+ch/2+24+d/2}],cw,fits:W<=R.W+.5&&bh<=R.H+.5&&colH<=bh}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),b=L.box,k=RB.k,ink=g.c('ink');
+    const B=E.box(I,g);walls(g,b);
+    /* the moving wall: a piston from the right wall to xR */
+    const xr=b.x+B.xR*k;if(B.xR<RB.W-1e-6)g.rrect(xr,b.y,b.x+b.w-xr,b.h,4,g.c('card2'),ink,4);
+    /* the attraction lines between touching neighbours */
+    let pairs=0;if(s==='stick'){const P=B.P;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],c=P[j];if(Math.hypot(c.x-a.x,c.y-a.y)<1.15*(a.r+c.r)){pairs++;g.line(b.x+a.x*k,b.y+a.y*k,b.x+c.x*k,b.y+c.y*k,g.c('muted'),3,[8,7])}}}
+    B.P.forEach(x=>disc(g,b.x+x.x*k,b.y+x.y*k,x.r*k,x.k,st));
+    E.log(I,B,k,b.x,b.y,{box:[b.x,b.y,B.xR*k,b.h],touching:RBM.touching(B),touchingShown:RBM.shown(B),tf:B.tf});
+    legendDraw(g,L.leg,st);
+    const C=chipsOf(s,B);C.forEach((c,i)=>{const at=L.chips[i];if(c.plain)chip(g,c.t,at.x,at.y,ink,{align:'left',bg:g.c('card2'),edge:g.c('line'),ink});else if(c.col==='temp')chip(g,c.t,at.x,at.y,g.c('temp'),{align:'left',bg:g.c('card2')});else chip(g,c.t,at.x,at.y,g.c(c.col),{align:'left'})});
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],box:[Math.round(b.x),Math.round(b.y),bw,bh],wall:Math.round(B.xR*1000)/1000,T:Math.round((B.T||0)*10)/10,
+      touching:RBM.touching(B),touchingShown:RBM.shown(B),pairs,chips:C.map(c=>c.t),texts:said_.slice(),minShape:st.min,gap:Math.round(pbox.gaps(B).disc*k*100)/100,rmsPx:{N2:Math.round(pbox.rmsOf(B,'N2')*k*(B.rho==null?1:B.rho)*10)/10}};SAID=null}
+  function parts(R){const g=g0(),L=plan(g,R),b=L.box,ch=chipH(40);
+    return {L,P:{box:rb(b.x-4,b.y-4,b.w+8,b.h+8),legend:rb(L.leg[0].x,L.leg[0].y-d/2,legW(g,'N2',d,'nitrogen'),d),chips:L.chips.map(c=>rb(c.x,c.y-ch/2,L.cw,ch))}}}
+  return liveSim(host,{stages:RBS,params,live:s=>s!=='room/still',draw,dur:700,
+    bounds:(p,I)=>{const {P}=parts(room(host,I)),u=uni(P.box,P.legend,...P.chips);return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
+    units:(p,I)=>{const {P}=parts(room(host,I)),U=[ub(P.box,'the box',6),ub(uni(...P.chips,P.legend),'the chips and the legend',8)];const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s,area=RB.n*Math.PI*Math.pow(RB.f*SP.N2.d/2,2)/(RB.W*RB.H);
+      return {stage:s,live:s!=='room/still',species:['N2'],counts:{N2:RB.n},factor:RB.f,pxPerNm:RB.k,boxNm:[RB.W,RB.H],boxPx:[bw,bh],discPx:{N2:Math.round(d*100)/100},area:Math.round(area*1000)/1000,
+        areaSqueezed:Math.round(area*3*1000)/1000,T:RBM.T0(s),slowdown:RB_SL.s,slowText:RB_SL.text,screenRmsMax:Math.round(RB_SL.screen*10)/10,caption:rbCap()[0],captionSentences:rbSent(),
+        attraction:s==='stick',wallEnd:s==='squeeze'?RB.W/3:RB.W,cur:cur?last:null}}},E)});
+
+/* ---------- hockey: the hook (slide 2), no chemistry ----------
+   An air-hockey table from above (--card2, rails 8 px --ink, the air holes --line), pucks --metal 80 px with a 3 px --ink edge. The
+   pucks are discs of the engine in px (no friction: they never slow). still: one puck at rest in the middle; glide: it glides in a
+   straight line and bounces off the rails (live); many: twelve at rest, packed at the left end; crowd: they glide, collide and spread
+   (live). No label: the card names it. */
+const HKS=['still','glide','many','crowd'];
+D.sim('hockey',function(host){
+  const st=stats(),params={};HKS.forEach(s=>params[s]={k:1});let last={};const E=engine(host,HBM);
+  function plan(R){const W=HB.W+16,H=HB.H+16,x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-H)/2);
+    return {x:x0+8,y:y0+8,w:HB.W,h:HB.H,outer:rb(x0,y0,W,H),fits:W<=R.W+.5&&H<=R.H+.5}}
+  function draw(g,p,I){st.reset();const R=room(host,I);panel(g,R);const L=plan(R),ink=g.c('ink'),c=g.ctx;
+    g.rrect(L.x-4,L.y-4,L.w+8,L.h+8,18,g.c('card2'),ink,8);
+    /* the air holes and the centre line (not shapes: the surface's texture) */
+    c.save();c.fillStyle=g.c('line');for(let x=L.x+30;x<L.x+L.w-10;x+=40)for(let y=L.y+30;y<L.y+L.h-10;y+=40){c.beginPath();c.arc(x,y,3,0,2*Math.PI);c.fill()}c.restore();
+    g.line(L.x+L.w/2,L.y+10,L.x+L.w/2,L.y+L.h-10,g.c('line'),4,[16,12]);
+    const B=E.box(I,g);B.P.forEach(q=>{g.circle(L.x+q.x,L.y+q.y,q.r,g.c('metal'),ink,3);c.beginPath();c.arc(L.x+q.x,L.y+q.y,q.r*.45,0,2*Math.PI);c.lineWidth=3;c.strokeStyle=ink;c.stroke();st.add(2*q.r)});
+    E.log(I,B,1,L.x,L.y,{box:[L.x,L.y,L.w,L.h]});
+    last={stage:I.stage,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],pucks:B.P.length,puckPx:2*HB.r,minShape:st.min,gap:Math.round(pbox.gaps(B).disc*100)/100,
+      rmsPx:Math.round(Math.sqrt(B.P.reduce((a,q)=>a+q.vx*q.vx+q.vy*q.vy,0)/B.P.length)*(B.rho==null?1:B.rho)*10)/10,texts:[]}}
+  return liveSim(host,{stages:HKS,params,live:s=>s==='glide'||s==='crowd',draw,dur:700,
+    bounds:(p,I)=>{const L=plan(room(host,I)),o=L.outer;return {x:o.x0-12,y:o.y0-12,w:o.x1-o.x0+24,h:o.y1-o.y0+24}},
+    units:(p,I)=>{const L=plan(room(host,I));return [ub(L.outer,'the table',8)]},
+    meta:(p,s)=>{const cur=last.stage===s;return {stage:s,live:s==='glide'||s==='crowd',pucks:s==='still'||s==='glide'?1:HB.n,puckPx:2*HB.r,tablePx:[HB.W,HB.H],speedPx:HB.v,texts:[],cur:cur?last:null}}},E)});
+
+/* ---------- room: the launch (slide 3) and slide 16's air currents ----------
+   The reading's opener, side view, a sketch: the floor (--line), the teacher's desk at the left with a bottle labeled "vanilla
+   extract", a student at a desk at the right, the dimension line "8 m" (--ink) under the floor from the bottle to the student's nose.
+   room: at rest, one air molecule (nitrogen's disc, 60 px, "an air molecule") at the bottle. fly: it flies straight to the student
+   (a 3.0 s play, eased ends), its label and the chip "500 m/s" (--e) riding above it; at the end the chip "0.016 s" (--ink) under the
+   path. wait: the molecule gone, the clock chip "a few minutes later" (--muted) and three short wavy lines at the nose. currents: wavy
+   air currents (4 px --muted) from a heater at the left over the room to the student, carrying three scent discs (ethanol, double
+   ring) along them (live), the label "air currents". No current and no trail before currents. */
+const RMS=['room','fly','wait','currents'];
+const FLY_S=ROOM_M/V_AIR;                       // 8 m ÷ 500 m/s = 0.016 s
+const rmCap=()=>['A sketch, not to scale: the molecules are drawn far larger.'];
+/* distance along a path at time t after a start from rest: the speed eased up from 0 over 0.8 s (the engine's ramp) */
+const rampDist=t=>{if(t<=0)return 0;if(t>=.8)return t-.4;const x=t/.8;return .8*(x<=.5?x*x*x*x:x+Math.pow(2-2*x,4)/16-.5)};
+/* a live clock for a scripted live stage: whole seconds of screen time since the stage began, paused while hidden (as the engine) */
+function liveClock(){let t=0,last=null;return {reset(){t=0;last=null},get t(){return t},at(clock,paused){let dt=last==null?0:clock-last;last=clock;if(paused||!(dt>0)||dt>.25)dt=0;t+=dt;return t}}}
+D.sim('room',function(host){
+  const st=stats(),params={room:{f:0},fly:{f:1},wait:{f:1},currents:{f:1}};let last={};const CK=liveClock(),SNAP_T=6;captions(host,rmCap());
+  /* the drawing: 1340 px wide at most and 400 to 480 px tall (a taller room spaces it: half the extra height over the flight line yf,
+     half between it and the floor), centred in the room; everything placed from the flight line yf */
+  function plan(g,R){const DW=Math.min(R.W,1340),DH=Math.max(400,Math.min(R.H,480)),E=DH-400,x0=R.x0+(R.W-DW)/2,yTop=R.y0+Math.max(0,(R.H-DH)/2),yf=yTop+160+E/2,yfl=yf+170+E/2;
+    const heater=rb(x0,yfl-90,80,90),desk=rb(x0+100,yf+70,330,yfl-yf-70),bottle=rb(x0+370,yf-30,60,100),cap=rb(x0+382,yf-48,36,18);
+    const headR=40,hx=x0+DW-headR-60,xn=hx-headR,student={head:[hx,yf,headR],torso:rb(hx-30,yf+headR+4,70,yfl-yf-headR-40),desk:rb(xn-210,yf+86,190,20)};
+    const xs=bottle.x1+14+30,xe=xn-34;
+    return {x0,DW,DH,yTop,yf,yfl,heater,desk,bottle,cap,student,xn,xs,xe,dim:{y:yfl+40,x0:bottle.x0+30,x1:xn},fits:R.H>=400-.5&&R.W>=1100}}
+  /* the current's path: a cubic from the bottle's mouth up over the room and down to the nose */
+  const pathPt=(L,u)=>{const P0=[L.bottle.x0+30,L.yf-64],P1=[L.x0+520,L.yTop+10],P2=[L.xn-260,L.yTop+10],P3=[L.xe,L.yf],m=1-u;
+    return [m*m*m*P0[0]+3*m*m*u*P1[0]+3*m*u*u*P2[0]+u*u*u*P3[0],m*m*m*P0[1]+3*m*m*u*P1[1]+3*m*u*u*P2[1]+u*u*u*P3[1]]};
+  function wavy(g,pts,col,lw,amp){const c=g.ctx;c.save();c.beginPath();let acc=0;for(let i=0;i<pts.length;i++){const [x,y]=pts[i];
+      if(i){const [px,py]=pts[i-1];acc+=Math.hypot(x-px,y-py)}const j=Math.min(pts.length-1,i+1),k2=Math.max(0,i-1),dx=pts[j][0]-pts[k2][0],dy=pts[j][1]-pts[k2][1],n=Math.hypot(dx,dy)||1;
+      const o=amp*Math.sin(acc/18);const X=x-dy/n*o,Y=y+dx/n*o;i?c.lineTo(X,Y):c.moveTo(X,Y)}c.lineWidth=lw;c.strokeStyle=col;c.lineCap='round';c.stroke();c.restore()}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),mu=g.c('muted'),c=g.ctx;
+    const live=s==='currents',on=c.canvas.parentNode===host&&!I.dry;if(!live&&on)CK.reset();
+    /* the floor, the furniture, the bottle, the student */
+    g.line(L.x0,L.yfl,L.x0+L.DW,L.yfl,g.c('line'),4);
+    g.rrect(L.desk.x0,L.desk.y0,L.desk.x1-L.desk.x0,L.desk.y1-L.desk.y0,8,g.c('card2'),g.c('line'),3);
+    g.rrect(L.bottle.x0,L.bottle.y0,60,100,10,g.c('card'),ink,3);g.rrect(L.cap.x0,L.cap.y0,36,18,4,g.c('card2'),ink,3);st.add(60);
+    lab(g,'vanilla extract',L.bottle.x0-14,L.yf+40,{align:'right',color:ink});
+    const S=L.student;g.rrect(S.torso.x0,S.torso.y0,S.torso.x1-S.torso.x0,S.torso.y1-S.torso.y0,16,g.c('card2'),ink,3);g.circle(S.head[0],S.head[1],S.head[2],g.c('card2'),ink,3);st.add(80);
+    g.rrect(S.desk.x0,S.desk.y0,S.desk.x1-S.desk.x0,20,4,g.c('card2'),g.c('line'),3);g.line(S.desk.x0+20,S.desk.y1,S.desk.x0+20,L.yfl,g.c('line'),4);g.line(S.desk.x1-20,S.desk.y1,S.desk.x1-20,L.yfl,g.c('line'),4);
+    /* the dimension line under the floor, broken for its label */
+    const d=L.dim,dm=(d.x0+d.x1)/2,dl=tw(g,ROOM_M+NB+'m',36)/2+14;g.line(d.x0,d.y,dm-dl,d.y,ink,3);g.line(dm+dl,d.y,d.x1,d.y,ink,3);g.line(d.x0,d.y-14,d.x0,d.y+14,ink,3);g.line(d.x1,d.y-14,d.x1,d.y+14,ink,3);
+    lab(g,ROOM_M+NB+'m',dm,d.y,{color:ink});
+    let mol=null,chips=[];
+    if(s==='room'||s==='fly'){const f=s==='room'?0:clamp(p.f,0,1),x=L.xs+(L.xe-L.xs)*f;mol=[x,L.yf];disc(g,x,L.yf,30,'N2',st);
+      lab(g,'an air molecule',x,L.yf-30-12-60-12-18,{color:ink});
+      if(s==='fly'){chips.push(chip(g,grp(V_AIR)+NB+'m/s',x,L.yf-30-12-30,g.c('e')));
+        if(f>=.999)chips.push(chip(g,FLY_S.toFixed(3)+NB+'s',(L.xs+L.xe)/2,L.yf+30+16+30,ink,{bg:g.c('card2'),edge:g.c('line'),ink}))}}
+    if(s==='wait'){chips.push(chip(g,'a few minutes later',Math.min(L.x0+L.DW,S.head[0]+180),L.yf-30-12-30-40,mu,{align:'right',bg:D.mix(mu,g.c('card'),.9),edge:mu,ink:mu}));
+      for(let i=-1;i<=1;i++){const y=L.yf+i*22,pts=[];for(let x=L.xn-96;x<=L.xn-14;x+=4)pts.push([x,y]);wavy(g,pts,mu,4,5)}}
+    let scent=0,tcur=null;
+    if(live){/* the heater and the currents (not shapes: the air's motion), then the scent riding on them */
+      g.rrect(L.heater.x0,L.heater.y0,80,90,8,g.c('card2'),ink,3);st.add(80);
+      lab(g,'heater',L.heater.x0,L.dim.y,{align:'left',color:ink});
+      const up=[];for(let y=L.heater.y0-14;y>=L.yTop+40;y-=6)up.push([L.heater.x0+40,y]);wavy(g,up,mu,4,6);
+      const P=[];for(let u=0;u<=1.0001;u+=.01)P.push(pathPt(L,u));wavy(g,P,mu,4,6);
+      const Q=P.slice(-6),[ax,ay]=Q[Q.length-1],[bx,by]=Q[0];arrow(g,bx,by,ax+(ax-bx)*.6,ay+(ay-by)*.6,mu,4);
+      lab(g,'air currents',(L.x0+520+L.xn-260)/2,L.yTop+130,{color:mu});
+      tcur=on?(I.live?CK.at(I.clock,hidden(host)):SNAP_T):(CK.t||SNAP_T);
+      const v=150,len=P.reduce((a,q,i)=>i?a+Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1]):0,0),dist=rampDist(tcur)*v;
+      const SC=[];for(let i=0;i<3;i++){const u=((dist/len)+i/3)%1,[x,y]=pathPt(L,u),a=Math.min(1,u/.08,(1-u)/.08);if(a<=.02)continue;scent++;SC.push([x,y,30,'EtOH',0,0,i]);fade(g,a,()=>disc(g,x,y,30,'EtOH',st))}
+      /* the bench's probe (scratch-check.js): the scent discs on screen, each with its index */
+      if(window.__T71REC&&on){const rec=host.__t71log||(host.__t71log=[]);rec.push({c:I.clock,s,live:!!I.live,t:tcur,P:SC});if(rec.length>20000)rec.shift()}}
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],f:p.f,mol,scent,currents:live,trail:false,t:tcur,texts:said_.slice(),minShape:st.min};SAID=null}
+  function box(g,R,s){const L=plan(g,R),P=[rb(L.x0,L.yTop,L.DW,L.DH)];return {L,u:uni(...P)}}
+  return liveSim(host,{stages:RMS,params,live:s=>s==='currents',draw,dur:{room:700,fly:3000,wait:700,currents:700},
+    bounds:(p,I)=>{const {u}=box(g0(),room(host,I),I.stage);return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
+    units:(p,I)=>{const R=room(host,I),g=g0(),L=plan(g,R),U=[unit(L.x0-6,L.yTop-6,L.DW+12,L.DH+12,'the room with its dimension line')];const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s;return {stage:s,live:s==='currents',fly:{m:ROOM_M,v:V_AIR,s:FLY_S,text:FLY_S.toFixed(3)+NB+'s'},firstCurrents:'currents',currents:s==='currents',trail:false,
+      chips:s==='fly'?[grp(V_AIR)+NB+'m/s',FLY_S.toFixed(3)+NB+'s']:s==='wait'?['a few minutes later']:[],caption:rmCap()[0],cur:cur?last:null}}},{ctl:{reset:()=>CK.reset()}})});
+
+/* ---------- syringes: room to squeeze (slide 8) ----------
+   The reading's syringe observation, a drawing: two sealed syringes, one above the other (barrels 4 px --ink, 120 px tall), labeled
+   "air" and "water" (36 px --ink), the water the pale neutral tint --water. The barrel's length follows the room: up to 700 px, and as
+   long as the room allows with the close-ups beside the syringes (in the full picture: 594 px in a 1440 px room), or with the push
+   arrows only beside the side column (348 px in a 717 px room, the whole drawing about 700 px). still: both plungers out. push: an equal
+   push arrow on each thumb plate (--ink, "same push"); the air plunger slides in over 2.0 s (eased) until its air column is a third of
+   the barrel, the water plunger 2 px. inside: a round close-up (240 px) beside each syringe: in air three nitrogen discs far apart, in
+   water seven particles touching (--water discs with an --ink edge), each named. The band carries "A simulation: a drawing, not to
+   scale." on every stage and "A sketch, not to scale." under it on inside. */
+const SYS=['still','push','inside'];
+const SY={Lmax:700,bh:120,th:140,rod:20,cap:24,head:22,thumb:16,cd:240,air:2/3,water:2,arrow:92};   // px; air: the share of the barrel the plunger travels
+const syCap=()=>['A simulation: a drawing, not to scale.','A sketch, not to scale.'];
+/* one barrel length: the rod out of the barrel is the air plunger's travel plus 20 px; a syringe is cap + barrel + rod out + thumb */
+const syGeo=L=>{const TRAVEL=(L-SY.head)*SY.air,out=TRAVEL+20;return {L,TRAVEL,out,sw:SY.cap+L+out+SY.thumb}};
+D.sim('syringes',function(host){
+  const st=stats(),params={still:{a:0,c:0},push:{a:1,c:0},inside:{a:1,c:1}};let last={};captions(host,syCap());
+  /* the room's barrel: before the close-ups (still, push, and beside the side column) only the push arrows stand beside the
+     syringes; on inside the close-ups too, so the barrels are shorter there (the picture is laid out again as the close-ups fade in) */
+  function geo(g,R,c){const lw=Math.max(tw(g,'air',36),tw(g,'water',36)),side=R.mode.startsWith('side'),cl=!side&&c>0,k=1+SY.air,
+      extra=SY.cap-SY.head*SY.air+20+SY.thumb+(cl?48+SY.cd+16+lw:12+SY.arrow);
+    /* 8 px kept free across the room (4 px a side), so the drawing stays 12 px or more inside the panel's border */
+    return Object.assign(syGeo(Math.min(SY.Lmax,Math.floor((R.W-8-extra)/k))),{lw,side,cl})}
+  /* rows: the close-ups' pitch; the drawing centred in the room (with the close-ups on inside, without them before) */
+  function plan(g,R,c){const G=geo(g,R,c),P=SY.cd+16,H=SY.cd+P,wFull=G.sw+48+SY.cd+16+G.lw,wSy=G.sw+12+SY.arrow;
+    /* the syringes with their push arrows centred; on inside, with the close-ups beside them, the whole picture centred */
+    const W=G.cl?wFull:wSy,x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-H)/2);
+    return {G,x0,y0,rows:[y0+SY.cd/2,y0+SY.cd/2+P],bx:x0+SY.cap,cx:x0+G.sw+48+SY.cd/2,lw:G.lw,W,wFull,fits:W<=R.W+.5&&H<=R.H+.5&&G.L>=300&&!(G.side&&c>0)}}
+  function syringe(g,L,yc,k,name,a){const ink=g.c('ink'),G=L.G,bx=L.bx,by=yc-SY.bh/2,hx=bx+G.L-SY.head-(k==='air'?G.TRAVEL*a:SY.water*a);
+    g.rrect(bx-SY.cap,yc-20,SY.cap+6,40,6,g.c('card2'),ink,3);
+    g.rrect(bx,by,G.L,SY.bh,10,g.c('card'),ink,4);st.add(SY.bh);
+    if(k==='water'){const c=g.ctx;c.save();c.beginPath();c.roundRect(bx+2,by+2,hx-bx-2,SY.bh-4,8);c.fillStyle=g.c('water');c.fill();c.restore()}
+    g.rrect(hx,by+4,SY.head,SY.bh-8,4,g.c('card2'),ink,3);
+    const tx=hx+SY.head+G.out;g.rrect(hx+SY.head,yc-SY.rod/2,tx-hx-SY.head,SY.rod,4,g.c('card2'),ink,3);
+    g.rrect(tx,yc-SY.th/2,SY.thumb,SY.th,6,g.c('card2'),ink,3);
+    lab(g,name,bx,by-12-18,{align:'left',color:ink});return {tx:tx+SY.thumb,hx}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,a=clamp(p.a,0,1),c=clamp(p.c,0,1),L=plan(g,R,c),G=L.G,ink=g.c('ink');
+    const A=syringe(g,L,L.rows[0],'air','air',a),W=syringe(g,L,L.rows[1],'water','water',a);
+    if(s==='push'){[[A,L.rows[0]],[W,L.rows[1]]].forEach(([q,y])=>arrow(g,q.tx+SY.arrow,y,q.tx+12,y,ink,6));lab(g,'same push',W.tx+SY.arrow,(L.rows[0]+L.rows[1])/2,{align:'right',color:ink})}
+    let close=null;
+    if(c>0)fade(g,c,()=>{const r=SY.cd/2;close=[];
+      L.rows.forEach((y,i)=>{g.circle(L.cx,y,r,g.c('card'),ink,3);
+        if(i===0)[[-62,-38],[58,-18],[-8,62]].forEach(([dx,dy])=>disc(g,L.cx+dx,y+dy,30,'N2',st));
+        else{[[0,0]].concat([0,1,2,3,4,5].map(j=>[60*Math.cos(j*Math.PI/3),60*Math.sin(j*Math.PI/3)])).forEach(([dx,dy])=>{g.circle(L.cx+dx,y+dy,30,g.c('water'),ink,3);st.add(60)})}
+        lab(g,i?'water':'air',L.cx+r+16,y,{align:'left',color:ink});close.push(i?'touching':'far apart')});st.add(SY.cd)});
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],barrelPx:G.L,airTravel:Math.round(G.TRAVEL*a*10)/10,airColumn:Math.round((1-SY.air*a)*1000)/1000,waterTravel:Math.round(SY.water*a*10)/10,
+      drawingPx:Math.round(G.sw+(s==='push'?12+SY.arrow:0)),close,texts:said_.slice(),minShape:st.min};SAID=null}
+  const parts=(R,s,c)=>{const g=g0(),L=plan(g,R,c),sw=L.G.sw,P={air:rb(L.x0,L.rows[0]-SY.th/2-48,sw,SY.th+48),water:rb(L.x0,L.rows[1]-SY.th/2-48,sw,SY.th+48)};
+    if(s==='push')P.arrows=rb(L.x0+sw-100,L.rows[0]-24,100+12+SY.arrow,L.rows[1]-L.rows[0]+48);
+    if(c>0){const r=SY.cd/2;P.c1=rb(L.cx-r,L.rows[0]-r,SY.cd+16+L.lw,SY.cd);P.c2=rb(L.cx-r,L.rows[1]-r,SY.cd+16+L.lw,SY.cd)}return {L,P}};
+  return D.canvasSim(host,{stages:SYS,params,draw,dur:{still:700,push:2000,inside:900},
+    bounds:(p,I)=>{const {P}=parts(room(host,I),I.stage,clamp(p.c,0,1)),u=uni(...Object.values(P));return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
+    units:(p,I)=>{const {P}=parts(room(host,I),I.stage,clamp(p.c,0,1)),U=[ub(P.air,'the air syringe',6),ub(P.water,'the water syringe',6)];if(P.c1){U.push(ub(P.c1,'the close-up of air',6),ub(P.c2,'the close-up of water',6))}
+      const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s,a=params[s].a;return {stage:s,live:false,barrelTallPx:SY.bh,airTravelShare:SY.air*a,airColumnShare:1-SY.air*a,waterTravelPx:SY.water*a,closeUp:s==='inside'?{air:'far apart',water:'touching',px:SY.cd}:null,
+      caption:syCap()[0],sketch:s==='inside'?syCap()[1]:null,cur:cur?last:null}}})});
+
+/* ---------- spacing: small particles, wide spaces (slide 9) ----------
+   The reading's to-scale figure, one cell: a square 3.44 nm wide with one nitrogen molecule 0.364 nm across at its centre, drawn to
+   scale with the dot at 60 px (so the square is 60 px times the computed spacing ratio, 566.7 px). Dimension lines "3.44 nm" along the
+   square's right side and "0.364 nm" under the dot (36 px --ink). ruler: nine dot outlines (60 px, 2 px --muted) along the bottom edge
+   and the chip "about 9 diameters". The caption (the reading's figcaption, cut) is drawn beside the square, where the band has no room
+   for it: the square takes the picture's height. */
+const SPS=['cell','ruler'];
+const SPC={dot:60};
+const spCap='To scale: each nitrogen molecule\'s average space in air at 25'+NB+'°C and 1'+NB+'atm.';
+D.sim('spacing',function(host){
+  const st=stats(),params={cell:{k:1},ruler:{k:1}};let last={};
+  const a=kt.spacing(),ratio=a/SP.N2.d,S=SPC.dot*ratio,n=Math.floor(ratio);
+  function plan(g,R){const dimL=tw(g,fix(a,2)+NB+'nm',36),capW=Math.min(560,R.W-S-24-16-dimL-48),cw=chipW(g,'about '+n+' diameters');
+    const W=S+24+16+dimL+48+Math.max(capW,cw),x0=R.x0+Math.max(0,(R.W-W)/2),y0=R.y0+Math.max(0,(R.H-S)/2),cx=x0+S+24+16+dimL+48;
+    return {x0,y0,cx,capW,dimL,lines:wrap(g,spCap,capW),fits:W<=R.W+.5&&S<=R.H+.5&&capW>=300}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),mu=g.c('muted');
+    g.rrect(L.x0,L.y0,S,S,4,g.c('card'),ink,4);
+    const mx=L.x0+S/2,my=L.y0+S/2;disc(g,mx,my,SPC.dot/2,'N2',st);
+    /* the dot's dimension line under it and its label beside it */
+    const dy=my+SPC.dot/2+16;g.line(mx-SPC.dot/2,dy,mx+SPC.dot/2,dy,ink,3);g.line(mx-SPC.dot/2,dy-10,mx-SPC.dot/2,dy+10,ink,3);g.line(mx+SPC.dot/2,dy-10,mx+SPC.dot/2,dy+10,ink,3);
+    lab(g,SP.N2.d+NB+'nm',mx+SPC.dot/2+20,my,{align:'left',color:ink});
+    /* the square's dimension line on its right */
+    const vx=L.x0+S+24;g.line(vx,L.y0,vx,L.y0+S,ink,3);g.line(vx-12,L.y0,vx+12,L.y0,ink,3);g.line(vx-12,L.y0+S,vx+12,L.y0+S,ink,3);
+    lab(g,fix(a,2)+NB+'nm',vx+16,my,{align:'left',color:ink});
+    L.lines.forEach((t,i)=>lab(g,t,L.cx,L.y0+18+i*46,{align:'left',color:mu}));
+    let rings=0;if(s==='ruler'){const c=g.ctx,y=L.y0+S-6-SPC.dot/2;for(let i=0;i<n;i++){c.beginPath();c.arc(L.x0+6+SPC.dot/2+i*SPC.dot,y,SPC.dot/2-1,0,2*Math.PI);c.lineWidth=2;c.strokeStyle=mu;c.stroke();rings++}
+      chip(g,'about '+n+' diameters',L.cx,L.y0+S-chipH(40)/2,ink,{align:'left',bg:g.c('card2'),edge:g.c('line'),ink})}
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],squarePx:Math.round(S*100)/100,dotPx:SPC.dot,ratio:Math.round(S/SPC.dot*1000)/1000,rings,texts:said_.slice(),minShape:st.min};SAID=null}
+  const parts=(R,s)=>{const g=g0(),L=plan(g,R),P={cell:rb(L.x0,L.y0,S+24+16+L.dimL,S),cap:rb(L.cx,L.y0,L.capW,L.lines.length*46)};if(s==='ruler')P.chip=rb(L.cx,L.y0+S-chipH(40),chipW(g,'about '+n+' diameters'),chipH(40));return {L,P}};
+  return D.canvasSim(host,{stages:SPS,params,draw,dur:700,
+    bounds:(p,I)=>{const {P}=parts(room(host,I),I.stage),u=uni(...Object.values(P));return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
+    units:(p,I)=>{const {P}=parts(room(host,I),I.stage),U=[ub(P.cell,'the cell',6),ub(uni(P.cap,P.chip||null),'the caption',6)];const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s;return {stage:s,live:false,spacingNm:a,spacingText:fix(a,2)+NB+'nm',perMoleculeNm3:kt.perMolecule(),dNm:SP.N2.d,ratio,ratioText:fix(+fix(a,2)/SP.N2.d,2),
+      squarePx:S,dotPx:SPC.dot,rings:s==='ruler'?n:0,chip:s==='ruler'?'about '+n+' diameters':null,caption:spCap,cur:cur?last:null}}})});
+
+/* ---------- speedChart: speeds in a gas sample (slide 12) ----------
+   The reading's speed chart at 25 °C (298.15 K), drawn from the theory (call 9): two rows on one speed axis, 0 to 4,000 m/s when its
+   200 m/s bars are then 60 px wide or more, else 0 to 3,000 m/s; the top row nitrogen, the bottom row helium, one vertical scale; each
+   bar's height the Maxwell-Boltzmann share of molecules in its bin (kt.share), in the species colors with a 2 px --ink edge; the curve
+   (the share per 200 m/s at each speed) over the bars, 3 px --ink. Ticks every 1,000 m/s, labels 36 px; the axis title "speed (m/s)" and
+   the row title "share of molecules" (--muted). n2: the nitrogen row. n2/rms: the dashed --e line at the rms speed √(3RT/M) with its chip
+   above the row; both: the helium row added; both/rms: helium's rms line and chip. */
+const SCS=['n2','n2/rms','both','both/rms'];
+const BIN=200;
+const scBins=(M,vmax)=>{const out=[];for(let v=0;v<vmax-1e-9;v+=BIN)out.push({v0:v,v1:v+BIN,share:kt.share(v,v+BIN,M,T25)});return out};
+D.sim('speedChart',function(host){
+  const st=stats(),params={};SCS.forEach(s=>params[s]={k:1});let last={};
+  const rows=[{k:'N2',t:SP.N2.name,M:MM.N2},{k:'He',t:SP.He.name,M:MM.He}];
+  function plan(g,R){const left=12,right=48,vmax=(R.W-left-right)/(4000/BIN)>=60?4000:3000,nb=vmax/BIN,bw=Math.max(60,Math.min(66,(R.W-left-right)/nb)),AW=bw*nb;
+    const x0=R.x0+left+Math.max(0,(R.W-left-right-AW)/2),title=36,chipRow=chipH(40),gapC=12,tick=10,tl=36,at=36;
+    const free=R.H-(title+gapC+chipRow+gapC)-(gapC+chipRow+gapC)-(tick+6+tl+10+at),Hr=Math.floor(free/2);
+    const yT=R.y0+18,r1top=R.y0+title+gapC+chipRow+gapC,b1=r1top+Hr,r2top=b1+gapC+chipRow+gapC,b2=r2top+Hr;
+    const bins=rows.map(r=>scBins(r.M,vmax)),maxS=Math.max(...bins[0].map(b=>b.share),...bins[1].map(b=>b.share)),ky=Hr/maxS;
+    return {x0,AW,bw,vmax,nb,yT,rows:[{top:r1top,base:b1},{top:r2top,base:b2}],Hr,bins,ky,maxS,yTick:b2+tick+6+tl/2,yAx:b2+tick+6+tl+10+at/2,fits:Hr>=100&&x0+AW<=R.x1+.5&&bw>=60}}
+  const X=(L,v)=>L.x0+v/L.vmax*L.AW;
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),mu=g.c('muted'),e=g.c('e');
+    lab(g,'share of molecules',L.x0,L.yT,{align:'left',color:mu});
+    const showHe=s.startsWith('both'),rms=[];
+    rows.forEach((r,i)=>{const RW=L.rows[i];g.line(L.x0,RW.base,L.x0+L.AW,RW.base,ink,3);
+      for(let v=0;v<=L.vmax;v+=1000)g.line(X(L,v),RW.base,X(L,v),RW.base+10,ink,3);
+      if(i===1&&!showHe)return;
+      L.bins[i].forEach(b=>{const h=b.share*L.ky;if(h<.5)return;g.rrect(X(L,b.v0),RW.base-h,L.bw,h,0,r.k==='N2'?SP.N2.color:SP.He.color,ink,2)});
+      /* the curve: the share per 200 m/s at each speed */
+      const c=g.ctx;c.save();c.beginPath();for(let v=0;v<=L.vmax;v+=10){const y=RW.base-kt.dens(v,r.M,T25)*BIN*L.ky;v?c.lineTo(X(L,v),y):c.moveTo(X(L,v),y)}c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.restore();
+      /* the row's name with its swatch, at the right where the bars are short */
+      const nx=L.x0+L.AW-tw(g,r.t,36)-60-14,ny=RW.top+30;disc(g,nx+30,ny,30,r.k,st);lab(g,r.t,nx+74,ny,{align:'left',color:ink});
+      const show=(i===0&&(s==='n2/rms'||s==='both/rms'))||(i===1&&s==='both/rms');
+      if(show){const v=kt.vrms(r.M,T25),x=X(L,v),t=grp(Math.round(v))+NB+'m/s';g.line(x,RW.base,x,RW.top-6,e,3,[10,8]);chip(g,t,x,RW.top-12-chipH(40)/2,e);rms.push(t)}});
+    for(let v=0;v<=L.vmax;v+=1000)lab(g,grp(v),X(L,v),L.yTick,{color:ink});
+    lab(g,'speed (m/s)',L.x0+L.AW/2,L.yAx,{color:mu});
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],axis:L.vmax,barPx:Math.round(L.bw*100)/100,rowPx:L.Hr,rows:showHe?2:1,rms,texts:said_.slice(),minShape:st.min,shapes:st.n};SAID=null}
+  const parts=(R)=>{const g=g0(),L=plan(g,R);return {L,P:{r1:rb(L.x0-6,L.yT-18,L.AW+12,L.rows[0].base+10-L.yT+18),r2:rb(L.x0-6,L.rows[1].top-chipH(40)-12,L.AW+12,L.yAx+18-(L.rows[1].top-chipH(40)-12))}}};
+  return D.canvasSim(host,{stages:SCS,params,draw,dur:700,
+    bounds:(p,I)=>{const {P}=parts(room(host,I)),u=uni(P.r1,P.r2);return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
+    units:(p,I)=>{const {P}=parts(room(host,I)),U=[ub(P.r1,'the nitrogen row',4),ub(P.r2,'the helium row with the speed axis',4)];const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s,vN=kt.vrms(MM.N2,T25),vH=kt.vrms(MM.He,T25),R0=cur?last:{};
+      const ax=R0.axis||4000,bins=rows.map(r=>scBins(r.M,ax).map(b=>({v0:b.v0,v1:b.v1,share:b.share})));
+      return {stage:s,live:false,T:T25,rows:s.startsWith('both')?['N2','He']:['N2'],axis:ax,bin:BIN,bins,vmp:{N2:kt.vmp(MM.N2,T25),He:kt.vmp(MM.He,T25)},
+        rms:{N2:vN,He:vH},rmsText:{N2:grp(Math.round(vN))+NB+'m/s',He:grp(Math.round(vH))+NB+'m/s'},ratio:vH/vN,ratioText:fix(vH/vN,2),
+        lines:s==='n2/rms'?['N2']:s==='both/rms'?['N2','He']:[],heAbove3000:1-kt.share(0,3000,MM.He,T25),cur:cur?last:null}}})});
+
+/* ---------- rootChart: diffusion distance against time (slide 19) ----------
+   The deck's own drawing of the reading's √(6Dt): time 0 to 60 min across, distance 0 to 60 cm up (labels 36 px), the curve
+   x = √(6 × 0.129 cm²/s × t) for ethanol in still air (3 px --ink) with the label "distance grows with √t" (--muted). start: the axes and
+   the curve. ido: the point at 10.0 min with its time and the chip "21.5 cm" (we8). wedo: the point at 60 min, "52.8 cm" (we9) added.
+   youdo: the axes and the two worked points only, no curve. Each point a 60 px ring (--card2, 4 px --ink). */
+const RCS=['start','ido','wedo','youdo'];
+const RC={tmax:60,xmax:60};
+const rcX=tmin=>kt.dist(D_ETOH,tmin*60);       // cm
+D.sim('rootChart',function(host){
+  const st=stats(),params={};RCS.forEach(s=>params[s]={k:1});let last={};
+  const pts=[{t:WE8_MIN,lab:fix(WE8_MIN,1)+NB+'min'},{t:WE9_MIN,lab:fix(WE9_MIN,0)+NB+'min'}].map(q=>Object.assign(q,{x:rcX(q.t),chip:fix(rcX(q.t),1)+NB+'cm'}));
+  function plan(g,R){const yl=Math.max(...[0,20,40,60].map(v=>tw(g,String(v),36))),left=yl+16,top=36+20,bot=10+6+36+12+36,right=34;
+    const PW=R.W-left-right,PH=R.H-top-bot,x0=R.x0+left,y0=R.y0+top,X=t=>x0+t/RC.tmax*PW,Y=c=>y0+PH-c/RC.xmax*PH;
+    return {x0,y0,PW,PH,X,Y,left,fits:PW>=360&&PH>=300}}
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R),ink=g.c('ink'),mu=g.c('muted'),c=g.ctx;
+    /* the grid, the axes, the ticks and their labels */
+    for(let v=20;v<=60;v+=20){g.line(L.X(v),L.y0,L.X(v),L.y0+L.PH,g.c('line'),2);g.line(L.x0,L.Y(v),L.x0+L.PW,L.Y(v),g.c('line'),2)}
+    g.line(L.x0,L.y0+L.PH,L.x0+L.PW,L.y0+L.PH,ink,3);g.line(L.x0,L.y0,L.x0,L.y0+L.PH,ink,3);
+    [0,20,40,60].forEach(v=>{lab(g,String(v),L.X(v),L.y0+L.PH+10+6+18,{color:ink});lab(g,String(v),L.x0-12,L.Y(v),{align:'right',color:ink})});
+    lab(g,'distance (cm)',R.x0,R.y0+18,{align:'left',color:mu});lab(g,'time (min)',L.x0+L.PW/2,L.y0+L.PH+10+6+36+12+18,{color:mu});
+    const curve=s!=='youdo';
+    if(curve){c.save();c.beginPath();for(let t=0;t<=RC.tmax+1e-9;t+=.25){const x=L.X(t),y=L.Y(rcX(t));t?c.lineTo(x,y):c.moveTo(x,y)}c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.restore();
+      lab(g,'distance grows with √t',L.X(2),L.Y(52),{align:'left',color:mu})}
+    const shown=s==='ido'?[0]:s==='wedo'||s==='youdo'?[0,1]:[];
+    shown.forEach(i=>{const q=pts[i],x=L.X(q.t),y=L.Y(q.x);g.circle(x,y,30,g.c('card2'),ink,4);c.beginPath();c.arc(x,y,6,0,2*Math.PI);c.fillStyle=ink;c.fill();st.add(60);
+      const cw=chipW(g,q.chip),right=i===0;const lx=right?x+30+16:x-30-16,al=right?'left':'right';let ly=y+30+18-4,cy=ly+18+12+chipH(40)/2;
+      /* left of the point (60 min) the label and the chip sit under the curve: the curve falls to the left, so each clears it at its left end */
+      if(!right){const cu=px=>L.Y(rcX(Math.max(0,(px-L.x0)/L.PW*RC.tmax))),d=Math.max(0,cu(lx-tw(g,q.lab,36))+12+18-ly,cu(lx-cw)+12+chipH(40)/2-cy);ly+=d;cy+=d}
+      lab(g,q.lab,lx,ly,{align:al,color:ink});chip(g,q.chip,lx,cy,ink,{align:al,bg:g.c('card2'),edge:g.c('line'),ink})});
+    last={stage:s,fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],curve,points:shown.map(i=>pts[i].chip),texts:said_.slice(),minShape:st.min,shapes:st.n};SAID=null}
+  const parts=R=>{const L=plan(g0(),R);return {L,P:{chart:rb(R.x0,R.y0,R.W,R.H)}}};
+  return D.canvasSim(host,{stages:RCS,params,draw,dur:700,
+    bounds:(p,I)=>{const {P}=parts(room(host,I)),u=P.chart;return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
+    units:(p,I)=>{const {P}=parts(room(host,I)),U=[ub(P.chart,'the chart',0)];const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s,sh=s==='ido'?[0]:s==='wedo'||s==='youdo'?[0,1]:[];
+      return {stage:s,live:false,D:D_ETOH,curve:s!=='youdo',points:sh.map(i=>({tmin:pts[i].t,cm:pts[i].x,text:pts[i].chip})),axes:{t:[0,RC.tmax],x:[0,RC.xmax]},cur:cur?last:null}}})});
+
+})();
+</script>

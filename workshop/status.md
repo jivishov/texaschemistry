@@ -1,6 +1,6 @@
-turn: orchestrator
+turn: implementer
 step: 02
-waiting_for: merge of main into the branch, then brief 02 to the implementer
+waiting_for: workshop/reports/02-final-3-1.md
 
 ## Handoff to a new orchestrator session
 
@@ -31,6 +31,10 @@ Parallel workshops (units 1, 2, 7) run on their own branches from main: changes 
 | 6.4 | 6304c51deec914c3d57f4e020f518264 |
 | 6.5 | c447f0ac53818b335719ec7ec65df645 |
 | 6.6 | 0b10674de0ee21a70fd5026821398223 |
+| 7.1 (merged from main) | 5cce4e8e802a15ef79aaeb615c79b0d4 |
+| 2.1 (merged from main) | 3e47e582a69e0e44e89ef4b2a9e762f8 |
 | 3.1 (this workshop, after 01a) | b0e5f756a7ecc69b239ca9ea96d8fc48 |
 
 **Review 01a, 2026-12-24:** accepted (deck b0e5f756, slide 22 "predicted elements", slide 19 rounding step, slides 11 and 17 labels; chem 164 checks light and dark; xcheck FAIL lines identical to 01). The managing session confirmed brief 02 item 8 (the reading, missions and lesson page sentence; no ui2 change, the pipeline has no text-correction place).
+
+**main merged into the branch, 2026-12-24:** origin/main 4063183 (7.1 at 60d599c and 2.1 at e8db8ed merged). Conflicts: registry.json (all sixteen entries kept, each equal to its side), log.md (all lines kept: main's 7.1 and 2.1 blocks, then this workshop's), status.md and ASSIGNMENT.md (this workshop's). All sixteen registered decks rebuild byte-identical on the merged tree; the 3.1 dry run is unchanged. Brief 02 issued; implementer resumed.
