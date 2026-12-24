@@ -1,6 +1,6 @@
-turn: orchestrator
-step: 01 (plan revision 2 accepted by the orchestrator's fidelity review; brief 01 and the build next)
-waiting_for: workshop/briefs/01-deck-7-4.md, then the implementer's report workshop/reports/01-deck-7-4.md
+turn: implementer (in-session agent)
+step: 01 (brief written; the implementer builds the bench, then the deck)
+waiting_for: workshop/reports/01-deck-7-4.md (scratch progress note: /tmp/claude-0/s/273071789379/scratchpad/impl01/progress.md; if the session restarted, the scratch may be gone: resume from the files under tools/slides-kit/parts/lessons/7-4/ and the last checkpoint commit)
 
 ## Handoff to a new orchestrator session
 
