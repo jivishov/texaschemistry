@@ -1,5 +1,5 @@
 turn: implementer
-step: 02 (final; teacher accepted deck 1.1 and released step 02 with remarks R1 to R3 and open items 1 to 5; brief 02 part A running)
+step: 02 (final; part A checked and committed, deck 63e574ef; part B running)
 waiting_for: nothing
 
 ## Handoff to a new orchestrator session

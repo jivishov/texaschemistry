@@ -259,15 +259,14 @@ S.append(slide('s05','t-words','Targets and words','Targets','Reading §1.1 Voca
  'Spanish cognates from the reading\'s glossary. The other thirteen terms of the glossary appear on their slides with the plain word first and the term once, without Spanish (plan call 14); their Spanish, to say aloud: '
  + '; '.join(f'{a} ({b})' for a, b in OTHER13) + '.',
  [dict(show=['s05-ican','s05-t1','s05-t2'],note='Read the first two targets. Students copy 1.1.1 and 1.1.2. They rate themselves on slide 25.'),
-  dict(hide=['s05-ts1','s05-ts2'],show=['s05-t3','s05-t4'],cls={'s05-t1':'adone','s05-t2':'adone'},note='The first two shrink to their numbers. Read 1.1.3 and 1.1.4; students copy them.'),
+  dict(hide=['s05-t1','s05-t2'],show=['s05-t3','s05-t4'],note='The first two are in the notebooks. Read 1.1.3 and 1.1.4; students copy them.'),
   dict(hide='s05-ican',show=['s05-wa','s05-leg'],note='Choral reading: the English term, then the Spanish cognate. Observation: what you see or measure. Inference: a possible reason that needs a test. Hypothesis: a testable explanation, often if-then. Independent variable: the one you change on purpose. The legend: each role keeps its color all lesson.'),
   dict(hide='s05-wa',show='s05-wb',note='Dependent variable: the one you measure. Control group: the trial that gets no change. Scientific law: describes a pattern. Scientific theory: explains why patterns happen.')]))
 # an answer line: the letter (a label, as the option's badge) and the reason
 def A_(l, reason): return f'<b class="k">{l}.</b> {reason}'
 def CK(p, right): return {f'{p}-{right.lower()}': 'right', f'{p}-check': 'done'}
-# an answer frame past the 35-word budget: the stem steps back (6.6), and where that is not enough the wrong options keep only their
-# letters (wrongs: the option ids whose text steps back)
-def wrongs(p, right, n=3): return [f'{p}-{l}t' for l in 'abc'[:n] if l != right.lower()]
+# an answer frame past the 35-word budget: the stem steps back (6.5, 6.6); the wrong options keep their text, dimmed by the shared
+# .check.done rule, and the answer line is cut where needed (the full reason stays in the click feedback and the notes)
 THREAD1 = 'From what we see to a fair test.'
 THREAD2 = 'Test fairly, and work safely.'
 # ---------- 6 what we see, what we think (wide; day5 beside the side column; the bins one entry per press; the check alone in the band)
@@ -393,7 +392,7 @@ S.append(slide('s11','t-concept wide','A jar on the windowsill','Investigations'
   predict('s11-pr', 'Suppose jar 4 changes the most. Was it the food or the sun?'),
   rulecard('s11-rule', ['Jar 4 now gets more food and more sun.', 'Change one thing at a time.', 'If two things change, you cannot tell which caused the result.']),
   check('s11', 'Why does the sunny windowsill weaken the jar test?', ['The windowsill jar becomes the control.', 'It does not; the probe still works.', 'Light and warmth now differ too, so the food may not explain it.'], True,
-        A_('C','Every variable except the food must stay the same in all jars.'), 'C',
+        A_('C','Keep everything except the food the same.'), 'C',
         ['The control gets no food. The problem is that light and warmth now differ too.', 'The probe measures well, but the jars now differ in two ways. The test can no longer show which one caused a change.', 'Correct. Every variable except the food must stay the same in all jars.'])])),
  'The reading\'s §1.1.2: "Change one thing at a time. If two things change, you cannot tell which one caused the result." No frame says which jar ends up cloudiest: slide 12 predicts that, and no source gives a windowsill result. '
  'The check is u11-r9, its stem and options cut to keep the check frame at 35 words (plan call 4): the bank\'s "either one, not the food, could explain a difference" is kept as "so the food may not explain it". ' + MIS[5] + ' '
@@ -403,7 +402,7 @@ S.append(slide('s11','t-concept wide','A jar on the windowsill','Investigations'
   dict(hide='s11-c1',show='s11-pr',note='Prediction: suppose jar 4 changes the most. Was it the food or the sun? Hands up for the food, the sun, or cannot tell. Count; do not judge.'),
   dict(hide='s11-pr',show='s11-rule',note='Students copy the rule card: jar 4 now gets more food and more sun. Change one thing at a time. If two things change, you cannot tell which caused the result. The prediction\'s answer: you cannot tell. The anticipation guide\'s ag2 is true: a good experiment changes only one variable at a time.'),
   dict(hide='s11-rule',show='s11-check',note='Hands up for A, B or C. The check stands alone: the rule card steps back; the picture stays with jar 4 on the sill.'),
-  dict(hide=['s11-q','s11-at','s11-bt'],show='s11-ans',cls=CK('s11','C'),note='The stem and the wrong options\' words step back for the answer (the 35-word budget); their letters stay. ' + ans_note('C','light and warmth now differ too, so the food may not explain it. Every variable except the food must stay the same in all jars.',[('A','the windowsill jar becomes the control','the control gets no food. The problem is that light and warmth now differ too.'),('B','it does not; the probe still works','the probe measures well, but the jars now differ in two ways. The test can no longer show which one caused a change.')]) + ' ' + MIS[5])]))
+  dict(hide='s11-q',show='s11-ans',cls=CK('s11','C'),note='The stem and the wrong options\' words step back for the answer (the 35-word budget); their letters stay. ' + ans_note('C','light and warmth now differ too, so the food may not explain it. Every variable except the food must stay the same in all jars.',[('A','the windowsill jar becomes the control','the control gets no food. The problem is that light and warmth now differ too.'),('B','it does not; the probe still works','the probe measures well, but the jars now differ in two ways. The test can no longer show which one caused a change.')]) + ' ' + MIS[5])]))
 # ---------- 12 hypotheses and evidence (wide; control, then days plays, then the results and the trend; the check alone)
 S.append(slide('s12','t-concept wide','Hypotheses and evidence','Evidence','Reading §1.1.3',f'''    {sim('s12-sim','jarTest','The jar test with the no-food jar ringed as the control group; then a two-day clock turns and the jars cloud by their food; then the light passing through after two days, 97%, 90%, 82% and 64%, with a bar under each; then an arrow under the bars and the chip more food, less light.')}
 ''' + side('s12', '\n'.join([rulecard('s12-rule1', ['A hypothesis is a possible reason that can be tested.', 'It is often an if-then sentence.']),
@@ -414,7 +413,7 @@ S.append(slide('s12','t-concept wide','Hypotheses and evidence','Evidence','Read
   card('s12-c4', 'Evidence', ['More food let less light through, as predicted.', 'The results are evidence for the hypothesis.'], 'evidence'),
   rulecard('s12-rule2', ['The results support the hypothesis. They do not prove it.', 'Another reason might also fit.', 'If the light had not changed, the hypothesis would be wrong.']),
   check('s12', 'Which statement about a hypothesis is right?', ['Once supported, it becomes a law.', 'A test can support it or show it wrong, but never prove it.', 'It does not need to be testable.'], True,
-        A_('B','A later test could always find a case it does not explain.'), 'B',
+        A_('B','A later test could still show it wrong.'), 'B',
         ['A supported hypothesis is still a hypothesis. A law describes a pattern; it is not a promoted hypothesis.', 'Correct. A later test could always find a case it does not explain.', 'It must be testable, or no evidence could support it or rule it out.'])])),
  'The reading\'s §1.1.3: "A hypothesis is a possible reason that can be tested. It is often an if-then sentence. \'If extra food clouds the water, then more food will let less light through.\' The \'then\' part is a prediction. It says what you expect to see." '
  'The results are the reading\'s fictional data: pinches of food 0 (control), 1, 2, 4; light passing through after two days 97, 90, 82, 64 percent. "More food let less light through. That is what the hypothesis predicted. The results are evidence." "The results support the hypothesis. They do not prove it. Another reason might also fit. A later test might not fit. If the light had not changed, the hypothesis would be wrong." '
@@ -429,7 +428,7 @@ S.append(slide('s12','t-concept wide','Hypotheses and evidence','Evidence','Read
   dict(hide='s12-c3',show='s12-c4',stage='s12-sim:trend',note='More food let less light through, as predicted. The results are evidence for the hypothesis.'),
   dict(hide='s12-c4',show='s12-rule2',note='Students copy the rule card: the results support the hypothesis; they do not prove it. Another reason might also fit. If the light had not changed, the hypothesis would be wrong. Listen for "the test proved it" (misconception 3).'),
   dict(hide='s12-rule2',show='s12-check',note='Hands up for A, B or C. The check stands alone: the rule card steps back.'),
-  dict(hide=['s12-q','s12-at','s12-ct'],show='s12-ans',cls=CK('s12','B'),note='The stem and the wrong options\' words step back for the answer (the 35-word budget); their letters stay. ' + ans_note('B','a test can support it or show it wrong, but never prove it. A later test could always find a case it does not explain.',[('A','once supported, it becomes a law','a supported hypothesis is still a hypothesis. A law describes a pattern; it is not a promoted hypothesis.'),('C','it does not need to be testable','it must be testable, or no evidence could support it or rule it out.')]))]))
+  dict(hide='s12-q',show='s12-ans',cls=CK('s12','B'),note='The stem and the wrong options\' words step back for the answer (the 35-word budget); their letters stay. ' + ans_note('B','a test can support it or show it wrong, but never prove it. A later test could always find a case it does not explain.',[('A','once supported, it becomes a law','a supported hypothesis is still a hypothesis. A law describes a pattern; it is not a promoted hypothesis.'),('C','it does not need to be testable','it must be testable, or no evidence could support it or rule it out.')]))]))
 # ---------- 13 one picture: a fair test (t-summary tfill: the reading's "How the method works" as a loop of five steps, one per press;
 # the band under it holds the thread line, then the write step)
 LOOP = [('1. Observe', '<span class="rtag r-obs">observation</span>', 'pale gray water; 71% of the light'),
@@ -540,7 +539,7 @@ S.append(slide('s16','t-concept wide','Safety in the lab','Safety','Reading §1.
   slist('s16-hz', 'Hazards', HZ, 'ic-syellow', 'yellow sign: hazard', 'hazards'),
   '      <div class="card rules" id="s16-rules" data-label="rules"><p class="tag">Rules from the Texas Safety Standards</p>' + ''.join(f'<p class="rl" id="s16-r{k+1}" data-label="rule {k+1}"><span class="rf">{a}</span><span class="rr">{b}</span></p>' for k, (a, b) in enumerate(RULES)) + '</div>',
   check('s16', 'Ethanol splashes into a student’s eye. What is the first step?', ['Rinse the eye at the eyewash station for 15 minutes and tell the teacher.', 'Rub the eye and wait.', 'Wipe it with a paper towel.'], True,
-        A_('A','The Texas Safety Standards call for 15 minutes of rinsing. The teacher needs to know at once.'), 'A',
+        A_('A','The Texas Safety Standards call for 15 minutes of rinsing.'), 'A',
         ['Correct. The Texas Safety Standards call for 15 minutes of rinsing. The teacher needs to know at once.', 'Rubbing can make it worse. Rinse at the eyewash station right away.', 'A towel does not remove the chemical. Rinse with water at the eyewash station.'])])),
  'The reading\'s §1.1.4: "Lab work is safe only when everyone knows the dangers and the rules first. In Texas, the rules come from a guide called the Texas Safety Standards." The lab is the reading\'s drawn scene ("' + CAPQ['lab'] + '"), its eight spots numbered left to right. The spots, in the reading\'s words: ' + ' '.join(SPOTN) + ' '
  'Add the school\'s own equipment list (fire blankets, goggles, a spill kit). Know where each one is before the first lab. '
@@ -557,7 +556,7 @@ S.append(slide('s16','t-concept wide','Safety in the lab','Safety','Reading §1.
   dict(show='s16-r5',cls={'s16-r4':'adone'},note='Rule 5: report a spill at once. Rinse a splash off skin or eyes with water for 15 minutes (the reading: "with plenty of water").'),
   dict(show='s16-r6',cls={'s16-r5':'adone'},note='Rule 6: wash your hands with soap for at least 20 seconds before you leave.'),
   dict(hide='s16-rules',show='s16-check',note='Hands up for A, B or C. The check stands alone: the rules step back.'),
-  dict(hide=['s16-q','s16-bt','s16-ct'],show='s16-ans',cls=CK('s16','A'),note='The stem and the wrong options\' words step back for the answer (the 35-word budget); their letters stay. ' + ans_note('A','rinse the eye at the eyewash station for 15 minutes and tell the teacher. The Texas Safety Standards call for 15 minutes of rinsing; the teacher needs to know at once.',[('B','rub the eye and wait','rubbing can make it worse. Rinse at the eyewash station right away.'),('C','wipe it with a paper towel','a towel does not remove the chemical. Rinse with water at the eyewash station.')]))]))
+  dict(hide='s16-q',show='s16-ans',cls=CK('s16','A'),note='The stem and the wrong options\' words step back for the answer (the 35-word budget); their letters stay. ' + ans_note('A','rinse the eye at the eyewash station for 15 minutes and tell the teacher. The Texas Safety Standards call for 15 minutes of rinsing; the teacher needs to know at once.',[('B','rub the eye and wait','rubbing can make it worse. Rinse at the eyewash station right away.'),('C','wipe it with a paper towel','a towel does not remove the chemical. Rinse with water at the eyewash station.')]))]))
 # ---------- 17 reading a Safety Data Sheet (wide; the sample sheet's grid, then sections 2, 9 and 4; the check with the sheet closed)
 SDSN = ['Identification','Hazard(s) identification','Composition/information on ingredients','First-aid measures','Fire-fighting measures','Accidental release measures','Handling and storage',
         'Exposure controls/personal protection','Physical and chemical properties','Stability and reactivity','Toxicological information','Ecological information','Disposal considerations',
@@ -594,7 +593,7 @@ S.append(slide('s18','t-concept wide','Hazard pictograms','Safety','Reading §1.
   card('s18-c1', 'Ethanol', 'Ethanol’s sheet shows two: the flame and the exclamation mark.', 'ethanol'),
   card('s18-c2', 'Signal word', ['The signal word shows how bad the hazard is.', '“Danger” is more severe, and “Warning” is less severe.'], 'signal word'),
   check('s18', 'Ethanol’s SDS shows the flame pictogram. Which practice follows?', ['Store it in an open beaker.', 'Heat it on a hot plate to use it faster.', 'Keep it away from flames, hot plates and sparks.'], True,
-        A_('C','The flame means flammable. Its precaution: keep it away from heat, sparks and flames.'), 'C',
+        A_('C','The flame means flammable.'), 'C',
         ['Keep the container tightly closed, because the vapor can catch fire.', 'A hot surface is an ignition source. The SDS says to keep ethanol away from heat.', 'Correct. The flame means flammable. Its precaution: keep it away from heat, sparks and flames.'])])),
  'The reading\'s §1.1.4: "A hazard pictogram is a black symbol on a white diamond with a red border. US labels use eight of them. A ninth shows harm to water life. All nine are shown below. The signal word shows how bad the hazard is. \'Danger\' is more severe. \'Warning\' is less severe." '
  'The nine, in the reading\'s chart order, with their meanings: ' + '; '.join(GN) + '. The environment symbol belongs to the UN global system only: OSHA does not cover environmental hazards. The symbols are drawn in code, simplified for the screen. '
@@ -605,7 +604,7 @@ S.append(slide('s18','t-concept wide','Hazard pictograms','Safety','Reading §1.
   dict(hide='s18-pr',show='s18-c1',stage='s18-sim:ethanol',note='Ethanol\'s sheet shows two: the flame (catches fire easily) and the exclamation mark (irritates skin or eyes, or is harmful).'),
   dict(hide='s18-c1',show='s18-c2',note='The signal word shows how bad the hazard is: "Danger" is more severe, and "Warning" is less severe. Ethanol\'s sheet says Danger.'),
   dict(hide='s18-c2',show='s18-check',stage='s18-sim:nine',cls={'s18-side':''},note='Hands up for A, B or C. The check stands alone: the cards step back and the chart returns to the nine, with no ring and no meaning.'),
-  dict(hide=['s18-q','s18-at','s18-bt'],show='s18-ans',stage='s18-sim:ethanol',cls=dict(CK('s18','C'),**{'s18-side':'n500'}),note='The stem and the wrong options\' words step back for the answer (the 35-word budget); their letters stay. ' + ans_note('C','keep it away from flames, hot plates and sparks. The flame means flammable; its precaution: keep it away from heat, sparks and flames.',[('A','store it in an open beaker','keep the container tightly closed, because the vapor can catch fire.'),('B','heat it on a hot plate','a hot surface is an ignition source. The SDS says to keep ethanol away from heat.')]))]))
+  dict(hide='s18-q',show='s18-ans',stage='s18-sim:ethanol',cls=dict(CK('s18','C'),**{'s18-side':'n500'}),note='The stem and the wrong options\' words step back for the answer (the 35-word budget); their letters stay. ' + ans_note('C','keep it away from flames, hot plates and sparks. The flame means flammable; its precaution: keep it away from heat, sparks and flames.',[('A','store it in an open beaker','keep the container tightly closed, because the vapor can catch fire.'),('B','heat it on a hot plate','a hot surface is an ignition source. The SDS says to keep ethanol away from heat.')]))]))
 # ---------- 19 plan a fair test: I do, we do, you do (t-example w58: the picture left, the cards one at a time right; 6.6's slide 19)
 STEPS5 = ['Write what you observe.','Ask a testable question.','Name what you change and what you measure.','Keep everything else the same.','Check the safety rules and the SDS.']
 BANK19 = ['qualitative','quantitative','descriptive','compared','changed','theory','why']
@@ -710,7 +709,8 @@ S.append(checkpoint('s23','Checkpoint 3','Objective 1.1.4',
   '"people put it on their hands, so it is safe" (misconception 4).'))
 # ---------- 24 predictions and exit ticket
 def pa(p, n, q_, letter, right, reason, lab, extra=''):
-    # the slide-4 stem is said, not shown (q_=None): each answer card stays inside the 35-word budget with the hands-up line
+    # the slide-4 stem first under the tag (q_; as decks 2.1 and 7.1), then the right option and its reason: each frame stays inside the
+    # 35-word budget with the hands-up line
     qp = f'<p class="q">{q_}</p>' if q_ else ''
     return f'''      <div class="card check done" id="{p}" data-label="{lab}" data-mode="none"><p class="tag">Question {n}</p>{qp}<ol class="opts" data-lay="row"><li class="opt right"><b>{letter}</b><span>{right}</span></li></ol>{extra}<p class="reason">{reason}</p></div>'''
 SELF = ['an observation','a testable question','change one thing','a control group','support, not prove']
@@ -718,9 +718,9 @@ BANK24 = ['observation','inference','testable question','hypothesis','independen
 S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit ticket','Objectives 1.1.1 to 1.1.4',f'''    <div class="stack">
       <div class="phaseA" id="s24-A" data-label="answers">
         <div class="stack">
-{pa('s24-p1',1,None,'B','No, the bacteria part is an inference','Nobody has seen the bacteria. The cloudiness is the observation.','answer 1')}
-{pa('s24-p2',2,None,'A','Supported, not proven','A later test could always find a case it does not explain.','answer 2')}
-{pa('s24-p3',3,None,'C','Yes, it can seriously irritate the eyes','Ethanol is highly flammable and causes serious eye irritation.','answer 3')}
+{pa('s24-p1',1,Q1,'B','No, the bacteria part is an inference','Nobody has seen the bacteria. The cloudiness is the observation.','answer 1')}
+{pa('s24-p2',2,Q2,'A','Supported, not proven','A later test could always find a case it does not explain.','answer 2')}
+{pa('s24-p3',3,Q3,'C','Yes, it can seriously irritate the eyes','Ethanol is highly flammable and causes serious eye irritation.','answer 3')}
         </div>
         <p class="handsup">Hands up if you predicted this.</p>
       </div>
@@ -746,7 +746,7 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
  'Predictions from slide 4 come back first; students check their letters. Each reason is the anticipation guide\'s own feedback, cut. Then the CER exit ticket on the driving question, which stays on screen throughout. '
  'The frames are the reading\'s four starters, all four used: the claim ("The class can find out with a fair test. A testable question is ____."), the evidence ("We observed that the water ____." and "With more food, the light fell from ____ to ____."), the reasoning ("One inference is ____, but it needs a test. We would change ____, measure ____ and keep ____ the same."). The bank is the reading\'s. '
  'The blueprint\'s long driving question: ' + DQLONG + ' Collect the exit tickets.',
- [dict(show=['s24-p1','s24-A'],note='Read question 1 again: "The water is cloudy because bacteria are growing." Is this an observation? (The stems are said, not shown: the 35-word budget.) Answer 1: B, no, the bacteria part is an inference. Nobody has seen the bacteria; the cloudiness is the observation (slide 6). Hands up if you predicted it. Compare with the counts from slide 4.'),
+ [dict(show=['s24-p1','s24-A'],note='Read question 1 again: "The water is cloudy because bacteria are growing." Is this an observation? Answer 1: B, no, the bacteria part is an inference. Nobody has seen the bacteria; the cloudiness is the observation (slide 6). Hands up if you predicted it. Compare with the counts from slide 4.'),
   dict(hide='s24-p1',show='s24-p2',note='Read question 2 again: a test turns out as the hypothesis predicted; what does that show? Answer 2: A, the hypothesis is supported, not proven. A later test could always find a case it does not explain (slide 12).'),
   dict(hide='s24-p2',show='s24-p3',note='Read question 3 again: ethanol is in hand sanitizer; do you need goggles to pour it? Answer 3: C, yes, it can seriously irritate the eyes. Ethanol is highly flammable and causes serious eye irritation, and its Safety Data Sheet calls for eye protection (slides 17 and 18).'),
   dict(hide='s24-A',show=['s24-f1','s24-B','s24-fr'],cls={'s24-r1':'now'},note='Exit ticket on the driving question. Claim first: the class can find out with a fair test. What testable question would it ask?'),

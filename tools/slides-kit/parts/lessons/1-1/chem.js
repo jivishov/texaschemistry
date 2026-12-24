@@ -45,6 +45,12 @@ const CUT={
   'Ethanol’s SDS shows the flame pictogram. Which practice follows?':['Ethanol\'s SDS shows the flame pictogram. Which practice follows from it?','readability: the 35-word budget of the check frame (36 words; drops "from it")'],
   'The flame means flammable. Its precaution: keep it away from heat, sparks and flames.':['The flame means flammable; its precaution is to keep it away from ignition sources.','plan slide 18: "ignition sources" said as the sheet\'s P210 items'],
   'Keep the container tightly closed, because the vapor can catch fire.':['The SDS says to keep the container tightly closed, because the vapor can catch fire.','plan slide 18: cut'],
+  // the answer lines of the four side-column answer frames (brief 02, R3): cut so the frame keeps 35 words with the dimmed options;
+  // the full reason stays in the click feedback and the notes
+  'Keep everything except the food the same.':['Every variable except the food must stay the same in all jars, or the results cannot be pinned on the food.','brief 02 R3: the answer line of slide 11'],
+  'A later test could still show it wrong.':['A later test could always find a case it does not explain.','brief 02 R3: the answer line of slide 12'],
+  'The Texas Safety Standards call for 15 minutes of rinsing.':['The Texas Safety Standards call for 15 minutes of rinsing, and the teacher needs to know at once.','brief 02 R3: the answer line of slide 16'],
+  'The flame means flammable.':['The flame means flammable; its precaution is to keep it away from ignition sources.','brief 02 R3: the answer line of slide 18'],
 };
 const qn=s=>nb(s).replace(/[“”]/g,'"').replace(/[‘’]/g,'\'');
 const CUTN={};Object.entries(CUT).forEach(([k,v])=>CUTN[qn(k)]=v);

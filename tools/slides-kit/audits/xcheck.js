@@ -14,7 +14,6 @@
 //   form "unit6": read exactly as "unit5", except that the deck line reads "Checkpoint" (the Unit 6 blueprint's singular):
 //     "Deck: N slides. Checkpoint A to B, predictions revisited C, CER exit ticket D, self-rating E."
 //     When several rows carry the code and name the deck (6.5's two C.9(C) rows), their slide lists, first cells and objectives cells are read together.
-//   form "unit1": read exactly as "unit6" (the Unit 1 blueprint's deck line also reads "Checkpoint").
 //   All forms: the rate slide's review lines, every "slide N" mention (registry mentions) and the footer cues from the walk.
 // Dry run (forms "unit5" and "unit6" only): node audits/xcheck.js --dry (or XCHECK_DRY=1) prints what the parser reads from the blueprint, with
 //   no deck, no browser and no OUT; exit 1 if a deck line, objective row or matrix row is not found.
@@ -37,7 +36,7 @@ const ranged=t=>{try{return range(t)}catch(e){return null}};
 // the Unit 5 form, read from the blueprint alone (no deck): the deck line, the objectives table, the matrix rows of teks_rows
 function parse5(d){
   const BP=bp(d.blueprint),SEC=BP.slice(BP.indexOf('id="'+d.section+'"'),BP.indexOf('id="'+d.next+'"'));
-  const m=SEC.match(d.form==='unit6'||d.form==='unit1'?/Deck: (\d+) slides(?:, [^.<]*)?\. Checkpoint (\d+) to (\d+), predictions revisited (\d+), CER exit ticket (\d+), self-rating (\d+)\./:/Deck: (\d+) slides(?:, [^.<]*)?\. Checkpoints (\d+) to (\d+), predictions revisited (\d+), CER exit ticket (\d+), self-rating (\d+)\./);
+  const m=SEC.match(d.form==='unit6'?/Deck: (\d+) slides(?:, [^.<]*)?\. Checkpoint (\d+) to (\d+), predictions revisited (\d+), CER exit ticket (\d+), self-rating (\d+)\./:/Deck: (\d+) slides(?:, [^.<]*)?\. Checkpoints (\d+) to (\d+), predictions revisited (\d+), CER exit ticket (\d+), self-rating (\d+)\./);
   const line=m&&{text:m[0],n:+m[1],a:+m[2],b:+m[3],c:+m[4],d:+m[5],e:+m[6]};
   const obj={};for(const r of SEC.matchAll(/<tr><td>(\d+\.\d+\.\d+)<\/td><td>.*?<\/td><td>.*?<\/td><td>([^<]*)<\/td><\/tr>/g))obj[r[1]]=r[2].trim();
   const MS=BP.slice(BP.indexOf('id="matrix"')),MX=MS.slice(0,MS.indexOf('</section>'));
@@ -53,7 +52,7 @@ function parse5(d){
 }
 if(DRY){let bad=0;
   for(const d of DECKS){
-    if(form(d)!=='unit5'&&form(d)!=='unit6'&&form(d)!=='unit1'){console.log(`xcheck --dry: ${d.lesson}: form ${form(d)} has no dry run (only forms unit5 and unit6)`);continue}
+    if(form(d)!=='unit5'&&form(d)!=='unit6'){console.log(`xcheck --dry: ${d.lesson}: form ${form(d)} has no dry run (only forms unit5 and unit6)`);continue}
     const P=parse5(d),L=P.line;
     console.log(`xcheck --dry: ${d.lesson}, ${d.blueprint}, form ${form(d)}, section ${d.section} (to ${d.next}), no deck`);
     console.log(`  deck line: ${L?'"'+L.text+'"':'NOT FOUND'}`);
@@ -80,7 +79,7 @@ if(DRY){let bad=0;
       return {n:i+1,id:S.id,title:S.title,period:+S.period,ref:S.ref,checks:S.el.querySelectorAll('.card.check[id$="-check"],.checkrow').length,
       notes:[...S.frames.map((f,k)=>({w:'f'+k,t:f.note||''})),{w:'notes',t:S.notes?S.notes.textContent:''},{w:'text',t:cl.textContent.replace(/\s+/g,' ')}]}}));
     await p.close();
-    if(FM==='unit5'||FM==='unit6'||FM==='unit1'){const P=parse5({lesson:L,blueprint,section:sid,next:nid,teks_rows:TR,form:FM}),D=P.line,t=k=>S[k-1]?S[k-1].title:'missing';
+    if(FM==='unit5'||FM==='unit6'){const P=parse5({lesson:L,blueprint,section:sid,next:nid,teks_rows:TR,form:FM}),D=P.line,t=k=>S[k-1]?S[k-1].title:'missing';
       // the deck line of "Slides and missions"
       ok(`${L} blueprint deck line found`,!!D,D?D.text:`"Deck: N slides. Checkpoints A to B, predictions revisited C, CER exit ticket D, self-rating E." not in section ${sid}`);
       if(D){ok(`${L} "Deck: ${D.n} slides": deck has ${S.length}`,S.length===D.n);
