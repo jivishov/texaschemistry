@@ -1,17 +1,18 @@
-turn: orchestrator
-step: done. Merged into main at 97297194 (--no-ff, on 138a7ca2), pushed; build.py --all on main: 20 decks at their md5s, 7.4 9acd0f50167c1a662c060628022ab23a; xcheck 7.1/7.2/7.3/7.4 pass
-waiting_for: nothing (final message to the managing session)
+turn: implementer (in-session agent, extra-high)
+step: 02 (final: R1, text fixes, blueprint number, dark theme, zoom matrix, README, handoff), then merge prep and merge (released by the managing session 17:28 UTC)
+waiting_for: the step 02 agent's report (brief 02-final-2-2.md; progress note /tmp/claude-0/s/937479382715/scratchpad/final02/progress.md); main 0861055 already merged into the branch at 5775561; then review 02, FINAL.md, merge prep (remove workshop/artifacts), merge main again if it moved, rebuild all decks, merge --no-ff into main. Messages to the managing session go under "GATE MESSAGE" in this file (no send_message, no send_later).
+resume: read this file, ASSIGNMENT.md, log.md, lessons/2-2.md, plan/2-2.md, the newest brief, report and review; continue at the step named above
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-24, session 01QHCxinDDhh9n5dQmJj7CWn, step 00 setup:** workshop unit 7, lesson 7.4 (in-session, lean; base `main` c7cb138; branch `claude/workshop-unit7-7-4`, ASSIGNMENT judgment call 1). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ` (its replies are the teacher's word; a short message to it at every gate). ASSIGNMENT.md written (calls 1 to 11); nothing under `workshop/` deleted (call 7); the sixteen registered decks rebuild byte-identical with `build.py --out`; the unit6 xcheck reader dry-runs `l74` with every item found. The rejected deck `unit7/slides-7-4.html` (md5 4b0d2067d7b66bc566679dcc65112e52, 963,369 bytes) is never opened; it is moved to `unit7/old-slides/` with `git mv` before the build step. The 7.2 and 7.3 branches' plans and lesson sheets were read once (call 9).
+Workshop 2.1 merged into `main` (e8db8ed); its status, ASSIGNMENT and FINAL are at 4063183 (`git show 4063183:workshop/FINAL.md`).
+
+**Current, 2026-12-24, session 01QHCxin (managed by session_01QHCxikrnbo4yQrit3GAVzQ), step 00 setup:** workshop unit 2, lesson 2.2 Inside the atom (in-session, lean; base `main` 4063183; branch `workshop/unit2-2-2`, ASSIGNMENT judgment call 1). The managing session runs this workshop for the teacher: message it at every gate (branch, commit, deck md5, sheet paths, judgment calls, open items); its replies are the teacher's word; never merge or push to main until it says so. Parallel workshops for Units 1, 3 and 7 run on their own branches: keep changes outside `unit2/`, `tools/slides-kit/parts/lessons/2-2/`, `audits/xcheck-unit2.js` and `workshop/` small and additive. The fifteen registered decks rebuild byte-identical with `build.py --out`; 2.1's xcheck 137 of 137 (reference log for ASSIGNMENT call 10). The rejected deck `unit2/slides-2-2.html` (md5 54c52e642e6c5eb401b773478a8e3879, 188,985 bytes) is never opened; the build step moves it to `unit2/old-slides/`. Plan revision 2 (fidelity review) at 5240f56; brief 01 `workshop/briefs/01-deck-2-2.md` runs in three phases with a checkpoint commit after each (managing session note 4).
 
 ### Reference md5s (must stay)
 
 | deck | md5 |
 |---|---|
-| 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
-| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
 | 4.1 | ebd342f1ee0e11c47157141cf3b2a59b |
 | 4.2 | c3fa219a806963f9a66c3baf643153f4 |
 | 5.1 | f5bdd830591d8d23583af5409ad4dc98 |
@@ -26,3 +27,4 @@ waiting_for: nothing (final message to the managing session)
 | 6.5 | c447f0ac53818b335719ec7ec65df645 |
 | 6.6 | 0b10674de0ee21a70fd5026821398223 |
 | 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 |
+| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
