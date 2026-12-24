@@ -430,7 +430,7 @@ const ez=t=>{t=clamp(t,0,1);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
 /* the params of the last paint, rounded (meta().cur.p: the bench samples a play's progress from them) */
 const pRound=p=>Object.fromEntries(Object.entries(p).filter(([k,v])=>typeof v==='number').map(([k,v])=>[k,Math.round(v*1e4)/1e4]));
 /* ---------- pin: the hook's pushpin, side-on (slides 2 and 6) ----------
-   A corkboard (--card2, --ink edge, 72 px thick), the pin (a head 200 px across and 48 px thick, a neck, a needle 100 px long, all
+   A corkboard (--card2, --ink edge, 72 px thick, across the whole room: the walk's one-third gate), the pin (a head 200 px across and 48 px thick, a neck, a needle 100 px long, all
    --metal with --ink edges) and a thumb (a neutral rounded shape, --ink edge) on the head. still: at rest, the point touching the board.
    push: the push arrow above the thumb ("push"); over 1.2 s the pin and the thumb move down and the point sinks 40 px into the board
    (drawn over the needle). area (after slide 6's rule card): the same end state, "same push" at both ends of the pin (the thumb's
@@ -452,7 +452,7 @@ D.sim('pin',function(host){
     const c=g.ctx;
     /* the needle (tapering to the point over its last 22 px), then the board over its buried part */
     c.beginPath();c.moveTo(CX-6,nTop);c.lineTo(CX+6,nTop);c.lineTo(CX+6,tip-22);c.lineTo(CX,tip);c.lineTo(CX-6,tip-22);c.closePath();c.fillStyle=metal;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
-    g.rrect(CX-BOARD[0]/2,YB,BOARD[0],BOARD[1],8,g.c('card2'),ink,4);st.add(BOARD[1]);st.add(Math.max(0,YB-nTop));
+    g.rrect(R.x0,YB,R.W,BOARD[1],8,g.c('card2'),ink,4);st.add(BOARD[1]);st.add(Math.max(0,YB-nTop));
     g.rrect(CX-NECK[0]/2,neckT,NECK[0],NECK[1]+4,8,metal,ink,3);st.add(NECK[0]);
     g.rrect(CX-HEAD[0]/2,headT,HEAD[0],HEAD[1],14,metal,ink,4);st.add(HEAD[0]);
     /* the thumb: a rounded pad resting on the head (undented) */
@@ -469,7 +469,7 @@ D.sim('pin',function(host){
     last={stage:s,p:pRound(p),fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],travel:Math.round(dy*10)/10,sunk:Math.round(dy*10)/10,arrows,
       labels:said_.slice(),texts:said_.slice(),minShape:st.min,headPx:HEAD[0],needlePx:NEED,thumbDent:0};SAID=null}
   function parts(s,R){const g=g0(),L=plan(g,s,R),{CX,YB}=L,thT=YB+SINK*(s==='still'?0:1)-NEED-NECK[1]-HEAD[1]-THUMB[1],P={};
-    P.pin=rb(CX-BOARD[0]/2,(s==='still'?thT:thT-8-AR),BOARD[0],YB+BOARD[1]-(s==='still'?thT:thT-8-AR));
+    P.pin=rb(R.x0,(s==='still'?thT:thT-8-AR),R.W,YB+BOARD[1]-(s==='still'?thT:thT-8-AR));
     if(s!=='still'){P.pin.x1=Math.max(P.pin.x1,CX+44+tw(g,s==='area'?'same push':'push',36))}
     if(s==='area'){const headT=thT+THUMB[1];P.head=rb(CX-HEAD[0]/2-24-tw(g,'large area: low pressure',36),headT-6,tw(g,'large area: low pressure',36)+24+HEAD[0]+6,HEAD[1]+12);
       P.point=rb(CX-60-tw(g,'tiny area: high pressure',36),YB-66,tw(g,'tiny area: high pressure',36)+60+34,100);
@@ -608,7 +608,7 @@ D.sim('can',function(host){
     if(LEAVE.some(l=>{const d=leaving(l,sx);return d.a>0&&Math.hypot(d.u-sp[0],d.v-sp[1])<64}))last=sx}return Math.min(.9,last+.005)});
   const OUT=[[-242,30],[-158,120],[-242,210],[-158,300],[CW+154,45],[CW+154,145],[CW+154,245],[CW+154,345]];  /* outside discs (u, v down from the can's top) */
   /* the can at the left (its outside discs 272 px left of it), the bars right of the right-hand discs, the legend in two rows above the bars */
-  function planPart(g,R){const canX=R.x0+284,yb=R.y1,b1=canX+CW+154+30+120,b2=b1+200,legX=b1-100,legW=60+14+Math.max(tw(g,'nitrogen (air)',36),tw(g,'steam (water vapor)',36));
+  function planPart(g,R){const canX=R.x0+284,yb=R.y1-4,b1=canX+CW+154+30+120,b2=b1+200,legX=b1-100,legW=60+14+Math.max(tw(g,'nitrogen (air)',36),tw(g,'steam (water vapor)',36));
     return {canX,yb,b1,b2,legX,legW,kpx:2.4,fits:Math.max(b2+100,legX+legW)<=R.x1+.5&&CH+60+30<=R.H+.5}}
   function drawPart(g,p,I,R){const L=planPart(g,R),ink=g.c('ink'),an=g.c('an'),c=g.ctx,s=I.stage,lb=[],up=s==='bal'||s==='steam';
     const {canX}=L,top=up?L.yb-60-CH:L.yb-36-CH,q=s==='cond'?ez(p.cd):0,Y=v=>up?top+v:top+CH-v,discs=[],arrows=[];
@@ -643,8 +643,8 @@ D.sim('can',function(host){
     lb.push(lab(g,'pressure (kPa)',(L.b1+L.b2)/2,base-120*L.kpx-28));
     /* the legend (top right) and the stage's chips */
     const leg=[['N2','nitrogen (air)'],['steam','steam (water vapor)']];leg.forEach(([k,t],i)=>{const y=R.y0+32+i*70;disc(g,L.legX+r,y,r,k,st);lb.push(lab(g,t,L.legX+D2+14,y,{align:'left',color:ink}))});
-    if(s==='steam'&&p.sx>.01)fade(g,p.sx,()=>lb.push(chip(g,T_STEAM_C+NB+'°C',canX-36,L.yb-30,g.c('temp'),{align:'right'})));
-    if(s==='cond')lb.push(chip(g,T_COLD_C+NB+'°C',canX-76,L.yb-30,g.c('temp'),{align:'right'}));
+    if(s==='steam'&&p.sx>.01)fade(g,p.sx,()=>lb.push(chip(g,T_STEAM_C+NB+'°C',canX-36,L.yb-30,g.c('temp'),{align:'right',bg:g.c('card2')})));
+    if(s==='cond')lb.push(chip(g,T_COLD_C+NB+'°C',canX-76,L.yb-30,g.c('temp'),{align:'right',bg:g.c('card2')}));
     if(s==='cool')lb.push(lab(g,'if the gas only cooled',canX+CW/2,top-30));
     /* clearances (the bench): disc to disc, disc to arrow, disc to wall */
     let gD=null,gA=null,gW=null;const minS=(a,b)=>a==null?b:Math.min(a,b);
@@ -741,7 +741,9 @@ D.sim('baro',function(host){
     const tx=tc+TUBE_W/2+16,top=ys+SUNK-TUBE_PX,colTop=ys-mm*PXMM;
     if(s==='fill'||(s==='flip'&&fl<.15))fade(g,s==='fill'?1:1-fl/.15,()=>lb.push(lab(g,'full of mercury',xf+TUBE_W/2+16,yb-TUBE_PX/2,{align:'left',color:ink})));
     if(s==='flip'||s==='push'){const a=s==='flip'?sink:1;
-      fade(g,a,()=>{lb.push(lab(g,'almost empty (a vacuum)',tx,top+12,{align:'left'}));lb.push(lab(g,mmL(COL_1ATM),tx,colTop+16,{align:'left',color:an}))})}
+      fade(g,a,()=>lb.push(lab(g,'almost empty (a vacuum)',tx,top+12,{align:'left'})));
+      /* the column's height, at the column's final top, once the column has nearly settled there */
+      const a7=s==='flip'?clamp((sink-.7)/.3,0,1):1;fade(g,a7,()=>lb.push(lab(g,mmL(COL_1ATM),tx,ys-COL_1ATM*PXMM+16,{align:'left',color:an})))}
     let arrows=0,held=false;
     if(s==='push'&&p.ar>.01)fade(g,p.ar,()=>{[dx+49,dx+250,dx+340].forEach(x=>{push(g,x,ys-100,x,ys-2,st);arrows++});
       lb.push(lab(g,'the air pushes here',dx+200,ys-128,{align:'left',color:ink}));
@@ -872,7 +874,7 @@ D.sim('gauge',function(host){
     /* (lx, ly) the drawing's centre (the ball's, or the dial's on the tire); on the ball the dial sits 40 px up and right of the ball's
        centre, its face labels inside the ball's outline */
     const W=left+right,lx=R.x0+Math.max(0,(R.W-W)/2)+left,top=ball?R.y0+76:R.y0+10,ly=top+(ball?BALL_R:DIAL),cx=ball?lx+40:lx,cy=ball?ly-40:ly;
-    const barX=lx+(ball?BALL_R:DIAL)+barGap,chipY=ly+(ball?BALL_R:DIAL)+16+30,yb=ball?ly+BALL_R:R.y1-10;
+    const barX=lx+(ball?BALL_R:DIAL)+barGap,chipY=ly+(ball?BALL_R:DIAL)+16+30,yb=ball?ly+BALL_R:R.y1-24;
     return {lx,ly,cx,cy,barX,chipY,yb,W,segW,fits:W<=R.W+.5&&chipY+30+(s==='flat'?70:0)<=R.y1+.5&&yb-60*KPSI-40-18>=R.y0-.5}}
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage,L=plan(g,R,s),ink=g.c('ink'),an=g.c('an'),c=g.ctx,lb=[];
     const {cx,cy}=L,neutral=D.mix(g.c('line'),g.c('card'),.45);
@@ -894,7 +896,7 @@ D.sim('gauge',function(host){
     const na=th(p.v);g.line(cx,cy,cx+Math.cos(na)*80,cy+Math.sin(na)*80,an,4);c.beginPath();c.arc(cx,cy,10,0,2*Math.PI);c.fillStyle=an;c.fill();
     const V=VAL[s],dp=dpOf(s),rd=psiT(V.gauge.v,dp);lb.push(chip(g,rd,L.lx,L.chipY,an));
     if(s==='flat')lb.push(lab(g,'flat tire',L.lx,L.chipY+30+16+18,{color:ink}));
-    if(PLACE[s])lb.push(chip(g,PLACE[s],R.x0+chipW(g,PLACE[s],40)/2,R.y0+30,ink,{bg:g.c('card')}));
+    if(PLACE[s])lb.push(chip(g,PLACE[s],R.x0+2+chipW(g,PLACE[s],40)/2,R.y0+2+30,ink,{bg:g.c('card')}));
     /* the stacked bar */
     let bar=null;if(p.b>.01){fade(g,p.b,()=>{const bx=L.barX,yb=L.yb,w=80,ya=yb-p.air*KPSI,yg=ya-p.gg*KPSI;
       g.line(bx-12,yb,bx+w+12,yb,ink,3);g.line(bx,yb,bx,yb-60*KPSI,ink,3);
@@ -905,7 +907,7 @@ D.sim('gauge',function(host){
       const sx=bx+w+18;lb.push(lab(g,'air '+fix(V.air.v,1),sx,(yb+ya)/2,{align:'left',color:an}));
       if(showG)lb.push(lab(g,'gauge '+fix(V.gauge.v,dp),sx,(ya+yg)/2,{align:'left',color:an}));
       /* the total above the stack, starting 20 px into the bar so it stands apart from the axis labels */
-      lb.push(lab(g,fix(V.abs.v,1)+NB+'psi absolute',bx+20,(showG?yg:ya)-34,{align:'left',color:an}));
+      lb.push(lab(g,fix(V.abs.v,1)+NB+'psi absolute',bx+20,(p.gg*KPSI>1?yg:ya)-34,{align:'left',color:an}));
       bar={air:Math.round(p.air*1000)/1000,gauge:Math.round(p.gg*1000)/1000,total:Math.round((p.air+p.gg)*1000)/1000}})}
     last={stage:s,p:pRound(p),fits:L.fits,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],needle:Math.round(p.v*1000)/1000,reading:rd,bar,tire:p.tire>.5,ball:G_BALL(s),place:PLACE[s]||null,
       dialPx:2*DIAL,texts:said_.slice(),minShape:st.min,labelBoxes:lb.map(b=>[Math.round(b.x0),Math.round(b.y0),Math.round(b.x1),Math.round(b.y1)])};SAID=null}
@@ -976,7 +978,7 @@ D.sim('wall',function(host){
     /* the chips: the legend, the count, the temperature (or the vacuum's label), the hits */
     const A=L.at,lb=[];const lx=A.leg.x;disc(g,lx+dpx/2,A.leg.y,dpx/2,'N2',st);lb.push(lab(g,SP.N2.name,lx+dpx+14,A.leg.y,{align:'left',color:ink}));
     lb.push(chip(g,L.cnt,A.cnt.x,A.cnt.y,g.c('e'),{align:'left'}));
-    if(L.tt)lb.push(chip(g,L.tt,A.T.x,A.T.y,g.c('temp'),{align:'left'}));
+    if(L.tt)lb.push(chip(g,L.tt,A.T.x,A.T.y,g.c('temp'),{align:'left',bg:g.c('card2')}));
     if(L.vac)lb.push(lab(g,VAC_T,A.vac.x,A.vac.y,{align:'left'}));
     let hitText=null;if(rate!=null&&!L.sum){hitText=String(Math.round(rate));
       if(!L.sum){const y=A.hit.y-A.hit.h/2;lb.push(lab(g,HIT_T,A.hit.x,y+18,{align:'left'}));lb.push(chip(g,hitText,A.hit.x,y+36+8+chipH(40)/2,g.c('an'),{align:'left'}))}

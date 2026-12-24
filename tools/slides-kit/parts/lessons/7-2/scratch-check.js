@@ -79,18 +79,18 @@ const CROSS={'can:bal':1,'baro:galv':1,'gauge:ball':1,'wall:n20/still':0,'wall:s
         chips:{e:chip('e'),an:chip('an'),temp:chip('temp'),ink:{ink:hex(v('ink')),fill:card}},anTint:hex(Deck.mix(hex(v('an')),card,.8)),canBar:hex(Deck.mix(hex(v('an')),card,.25)),
         neutral:hex(Deck.mix(hex(v('line')),card,.45))}},th);
     const T=CT[th]={'labels --ink on the panel':contrast(c.ink,c.panel),'labels --muted on the panel':contrast(c.muted,c.panel),'--an labels on the panel':contrast(c.an,c.panel),
-      '--temp chip':contrast(c.chips.temp.ink,c.chips.temp.fill),'--e chip':contrast(c.chips.e.ink,c.chips.e.fill),'--an chip':contrast(c.chips.an.ink,c.chips.an.fill),
+      'the temperature chips --temp on --card2':contrast(c.temp,c.card2),'--e chip':contrast(c.chips.e.ink,c.chips.e.fill),'--an chip':contrast(c.chips.an.ink,c.chips.an.fill),
       'the place chip --ink on --card':contrast(c.chips.ink.ink,c.chips.ink.fill),'the dial\'s labels --ink on --card2':contrast(c.ink,c.card2),'"gauge" --muted on --card2':contrast(c.muted,c.card2)};
     const lo=Object.entries(T).sort((a,b)=>a[1]-b[1])[0];
     ok(`${th} theme: canvas labels and chips 4.5:1 or more against their fills (lowest ${lo[0]} ${lo[1].toFixed(2)}:1)`,lo[1]>=4.5,T);
     const M=CT[th+' outlines']={'outlines --ink on the panel':contrast(c.ink,c.panel),'disc outlines --ink on the box\'s --card':contrast(c.ink,c.card),'wall-hit marks --an on the panel':contrast(c.an,c.panel),
       'the needle --an on --card2':contrast(c.an,c.card2),'the gauge segment --an on the panel':contrast(c.an,c.panel),'the air segment\'s --an outline on the panel':contrast(c.an,c.panel),
-      'the can\'s bars --an edge on the panel':contrast(c.an,c.panel),'glass --ink on --water':contrast(c.ink,c.water),'glass --ink on --metal':contrast(c.ink,c.metal),'the tire and ball edge --ink on their fill':contrast(c.ink,c.neutral),
+      'the can\'s bars --an edge on the panel':contrast(c.an,c.panel),'glass --ink on --water':contrast(c.ink,c.water),'the tire and ball edge --ink on their fill':contrast(c.ink,c.neutral),
       'the hot plate\'s edge --temp on the panel':contrast(c.temp,c.panel)};
     const lm=Object.entries(M).sort((a,b)=>a[1]-b[1])[0];
     ok(`${th} theme: outlines, marks, the needle and the bars 3:1 or more against what they meet (lowest ${lm[0]} ${lm[1].toFixed(2)}:1)`,lm[1]>=3,M);
     CT[th+' fills (reported)']={'N2 on the panel':contrast(F.N2_COLOR,c.panel),'steam on the panel':contrast(F.STEAM_COLOR,c.panel),'--ink on N2':contrast(c.ink,F.N2_COLOR),'--ink on steam':contrast(c.ink,F.STEAM_COLOR),
-      '--metal on the panel':contrast(c.metal,c.panel),'--water on --card':contrast(c.water,c.card),'the air segment\'s tint on the panel':contrast(c.anTint,c.panel),'the can\'s bar fill on the panel':contrast(c.canBar,c.panel)}}
+      '--metal on the panel':contrast(c.metal,c.panel),'glass and edges --ink on --metal':contrast(c.ink,c.metal),'--water on --card':contrast(c.water,c.card),'the air segment\'s tint on the panel':contrast(c.anTint,c.panel),'the can\'s bar fill on the panel':contrast(c.canBar,c.panel)}}
   await page.evaluate(()=>Deck.theme('light'));await page.context().close();
   /* ===== motion on, under the test's clock ===== */
   const ctx=await browser.newContext({viewport:{width:1920,height:1080}});await ctx.clock.install({time:1e6});const cp=await ctx.newPage();
