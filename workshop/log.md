@@ -311,3 +311,4 @@
 - 2026-12-24 [orchestrator] 00 (7.5): rejected deck moved unread to unit7/old-slides/ (md5 a20ca749…, 1,000,482 bytes); old-slides README line appended.
 - 2026-12-24 [orchestrator] 00 (7.5): fidelity review (own pass + independent read-only reviewer, 20 items) applied: plan revision 2; lesson sheet synced.
 - 2026-12-24 [orchestrator] 01 (7.5): brief 01 written; implementer started (extra-high).
+- 2026-12-24 [implementer] 01 (7.5): bench (34 stages) and deck built; light suite 16/17 PASS, xcheck fails only on the old l75 numbers (step 02). Report reports/01-deck-7-5.md. Committed by the orchestrator as a checkpoint before review.
