@@ -1,11 +1,12 @@
-turn: done
-step: merged into main (merge commit 60d599c, 2026-12-24; deck 5cce4e8e802a15ef79aaeb615c79b0d4, blueprint cdeef20a09b450bef586e13902ead22a)
-waiting_for: nothing; the final message went to the managing session. Handoff for the 7.2 workshop: tools/slides-kit/docs/handoff-7-1.md. Open items: FINAL.md "Left for later"
-resume: nothing to resume
+turn: orchestrator
+step: 02 merge (main, with workshop 7.1 merged at 60d599c, merged into the branch: README and registry kept 7.1's lines and added 2.1's; ASSIGNMENT, FINAL and status are 2.1's, 7.1's at b977c9c; log keeps both; next rebuild every registered deck, merge --no-ff into main)
+waiting_for: nothing
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-23, step 00 setup:** workshop unit 7, lesson 7.1 (in-session, lean; base `main` 1b1b50e; branch `claude/workshop-unit7-7-1`, ASSIGNMENT judgment call 1). The managing session `session_01QHCxikrnbo4yQrit3GAVzQ` runs this workshop for the teacher: message it at every gate (branch, commit, deck md5, sheet paths, judgment calls, open items); its replies are the teacher's word; never merge or push to main until it says so. Parallel workshops for 1.1, 2.1 and 3.1 run on their own branches: keep changes outside `unit7/`, `tools/slides-kit/parts/lessons/7-1/` and `workshop/` small and additive (ASSIGNMENT "parallel workshops"). ASSIGNMENT.md written; the 6.6 workshop's briefs, reports, reviews and plan removed (history at 1b1b50e); the thirteen registered decks rebuild byte-identical with `build.py --out`; the unit6 xcheck form reads the Unit 7 blueprint in a dry run (Unit 7 reuses it, call 5). The rejected deck `unit7/slides-7-1.html` (md5 3e2a6b4a338170bb75c054a549a7ca7d, 947,657 bytes) is never opened; the build step moves it to `unit7/old-slides/`. `lessons/7-1.md` and `plan/7-1.md` revision 1 written (26 slides, 11 checks, ten animations, 16 judgment calls). The fidelity review ran in two passes (the orchestrator's nine items and an independent read-only reviewer's 29) and gave `plan/7-1.md` revision 2 (22 calls, the "Revision 2" list of 21 items; 45 stages); the lesson sheet is synced. Pushed at a30e31f. Brief `briefs/01-deck-7-1.md` issued: kit check, `l71` dry run, bench (engine `pbox` and ten animations, sheets under `artifacts/01/bench/`), the rejected deck moved unread with a new `unit7/old-slides/README.md`, the deck, the light-theme suite. Step 01 done (report 01; deck ba5748d3, 26 slides, 179 frames; suite light 16 of 17, xcheck failing only on the 15 old-7.1 blueprint lines). Review 01: accepted with fix round 01a (F1 to F4, `briefs/01a-fix-7-1.md`). The deck and sheets went to the managing session (gate 1). Fix round 01a accepted (review 01a; deck 591199d5: marks 6 px and visible, slide 17's counter a 1 s mean, slide 3's bank, slide 22's cue). Next: step 02 (blueprint `l71`, dark theme, zoom matrix, README, handoff) on the teacher's word.
+Workshop 7.1 merged into `main` first (60d599c); its status, ASSIGNMENT and FINAL are at b977c9c.
+
+**Current, 2026-12-23, session 01QHCxij (managed by session_01QHCxikrnbo4yQrit3GAVzQ), step 00 setup:** workshop unit 2, lesson 2.1 (in-session, lean; base `main` 1b1b50e; branch `workshop/unit2-2-1`, ASSIGNMENT judgment call 1). ASSIGNMENT.md written; the 6.6 workshop's briefs, reports, reviews and plan removed (history at 1b1b50e); the thirteen registered decks rebuild byte-identical with `build.py --out`. The rejected deck `unit2/slides-2-1.html` (md5 f8a4dfa1cbc93f2edcabc2f16b54309e, 215,563 bytes) is never opened; the build step moves it to `unit2/old-slides/`. Next: `lessons/2-1.md`, `plan/2-1.md` revision 1, the fidelity review (revision 2), brief 01. Concurrent workshops for the first lessons of units 1, 3 and 7 run on their own branches (ASSIGNMENT, teacher wishes, note 2).
 
 ### Reference md5s (must stay)
 
@@ -25,3 +26,4 @@ resume: nothing to resume
 | 6.5 | c447f0ac53818b335719ec7ec65df645 (round 04) |
 | 6.6 | 0b10674de0ee21a70fd5026821398223 (round 04) |
 | 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 (merged 60d599c) |
+| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 (this branch, merging) |

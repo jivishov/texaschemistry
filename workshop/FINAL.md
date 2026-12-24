@@ -1,154 +1,81 @@
-# FINAL: Unit 7, Lesson 7.1 deck (The kinetic molecular theory)
+# FINAL: Unit 2, Lesson 2.1 deck (The development of atomic models)
 
-**The workshop**
-- Branch `claude/workshop-unit7-7-1`, based on `main` at `1b1b50e`.
-- Run per `workshop/ORCHESTRATOR.md`, in-session lean mode; every step ran in this session.
-- Managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf. Its replies were the teacher's word here.
-- Parallel workshops for 1.1, 2.1 and 3.1 ran on their own branches.
+Workshop on branch `workshop/unit2-2-1`. Base `main` `1b1b50e`; `main` moved before the merge: workshop 7.1 merged first (`60d599c`, `main` at `b977c9c` when checked on 2026-12-24), so `main` was merged into the branch first and every registered deck rebuilt. Run per `workshop/ORCHESTRATOR.md`, in-session lean mode, by session 01QHCxij on the teacher's behalf through the managing session `session_01QHCxikrnbo4yQrit3GAVzQ`. Every step ran in this session. The first rebuilt Unit 2 deck: it sets Unit 2's color code, drawn-atom conventions and cross-check form.
 
-**Status:** merged into `main` on 2026-12-24, merge commit **`60d599c`** (`--no-ff`). It was done on the managing session's word at gate 1, given 2026-12-23: "When your review of step 02 is accepted, merge without a further gate". No pull request.
+Workshop 7.1 merged into `main` before this one (`60d599c`, recorded at `072ef0b` and `b977c9c`). Its `FINAL.md`, `ASSIGNMENT.md` and `status.md` are at `b977c9c` (`git show b977c9c:workshop/FINAL.md`; its open items are that file's "Left for later"); its briefs, reports, reviews, lesson sheet and plan stay in `workshop/` beside this workshop's, and its log lines come before this workshop's in `log.md`.
+
+Status: **merge prep**; the merge into `main` follows on the teacher's word ("When your review of step 02 is accepted, merge without a further gate"). No pull request.
 
 ## What is on the branch
 
-- **The deck, `unit7/slides-7-1.html`.** It is the first rebuilt deck of Unit 7.
-  - 26 slides and 179 frames, with ten animations and 45 stages on one particle engine.
-  - 11 graded checks on slides 6 to 12 and 15 to 18, answers C, A, B, C, B, A, C, B, A, C, B.
-  - 3 Predict-now questions on slide 4 (B, C, A), revisited on slide 24.
-  - Periods: slides 1 to 13 (46.5 min) and slides 14 to 26 (46.5 min).
-  - Checkpoints on 20 to 23, the CER exit ticket on 24, the self-rating on 25, and "Next" on 26.
-  - Built by `python3 tools/slides-kit/build.py 7 1`, never hand-edited.
-  - **md5 `5cce4e8e802a15ef79aaeb615c79b0d4`** (338,936 bytes, 2,921 lines), reproduced by the orchestrator's own rebuild.
-  - Deck history:
-
-    | Step | md5 | Change |
-    |---|---|---|
-    | 01 | `ba5748d3…` | first build |
-    | 01a | `591199d5…` | 6 px wall-hit marks; slide 17's counter shows a 1 s mean; slide 3's word bank; slide 22's cue |
-    | 02 | `5cce4e8e…` | slide 5's pressure swatch and slide 7's postulate-3 icon draw the same 6 px arc |
-- **The rejected pre-rebuild deck** (md5 `3e2a6b4a338170bb75c054a549a7ca7d`) was moved unread to `unit7/old-slides/slides-7-1.html`, with `unit7/old-slides/README.md`. Nothing from it is used.
-- **The lesson parts, `tools/slides-kit/parts/lessons/7-1/`.**
-  - `sims.html` holds the particle engine `pbox` and its controller, the kinetic theory module `kt`, and ten animations.
-    - `pbox` is event-driven and seeded with bit-portable arithmetic. It uses elastic contacts with a moving wall, √T heating and a Berendsen thermostat per species, and opens from rest with a 0.8 s ease-in.
-    - The ten animations:
-      - `hockey`, the hook;
-      - `room`, the launch and the air currents;
-      - `gasBox`, wall hits, warming, two gases and the summary;
-      - `syringes`;
-      - `spacing`, to scale;
-      - `speedChart`, Maxwell–Boltzmann at 25 °C;
-      - `path`, the collision count;
-      - `diffuse`, scent in still air and with no air;
-      - `realGas`, the squeeze, cold, and attractions with the touching chip;
-      - `rootChart`, √(6Dt).
-  - `gen_slides.py` (its output is `slides.html`), `budget.json` and `css.css` (`css-71`, which holds the `--temp` and `--water` tokens).
-  - `chem.js`: 219 checks in light and in dark.
-    - It checks against `facts.js`, an independent recomputation from `unit7/reading-7-1.html`, its `SP` table, the item bank and CODATA.
-    - It runs the reading's own `U2.gas` functions; all twelve cases agree.
-    - It asserts that no "STP", "effusion", "Graham" or ellipsis appears.
-  - `zoomchecks.js`, with 17 explicit zoom checks.
-  - The bench: `gen_scratch.py` (46 scratch slides, 47 frames) and `scratch-check.js` (501 assertions, with the test clock paused between runs).
-- **`unit7/blueprint.html`: numbers only**, seven edits on seven lines, LF kept, md5 `cdeef20a09b450bef586e13902ead22a`.
-  - The `package` "Teach" line: "Teacher deck of 21 slides (26 in Lesson 7.1)."
-  - Section `l71`:
-    - the deck line "Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25.";
-    - the Slides cells "6 to 9", "10 to 12, 15, 16", "17, 18".
-  - The matrix row "C.10(A) the postulates": "Deck 7.1, slides 6 to 12, 15 to 18".
-  - The unit-wide predictions sentence in Unit 6's list form: "(slide 4 in deck 7.1) … (slide 24 in deck 7.1)".
-  - The objectives' wording is unchanged.
-- **`tools/slides-kit/registry.json`:** the 7.1 entry, appended. Form `unit6`, so no change to `xcheck.js`.
-- **`tools/slides-kit/README.md`:** 7.1 added wherever 6.6 is listed, as additions only.
-- **`tools/slides-kit/docs/handoff-7-1.md`:** the file the 7.2 workshop must read. It has:
-  - the `pbox` engine's contract;
-  - the Unit 7 color code in both themes, with contrast ratios;
-  - sizes and slowdowns;
-  - the bench and its clock;
-  - what to copy and what is 7.1's own;
-  - the limitations;
-  - the blueprint form.
-- **`unit7/index.html` and `unit7/lesson-7-1.html`:** the 7.1 Slides links switched on, the tile and the lesson's top-bar button (merge prep).
-- **Workshop records:** `workshop/` (`ASSIGNMENT.md`, `lessons/7-1.md`, `plan/7-1.md` revision 2, briefs, reports and reviews 01, 01a, 02, 02a). `workshop/artifacts/` was removed at merge prep; the sheets stay in the history at `a721539`.
-
-## The Unit 7 color code (set by this deck)
-
-| Quantity | Token and look |
-|---|---|
-| Pressure | `--an` (`#2b55b8` light, `#8fb3ff` dark): a 6 px arc just outside the wall where a particle hit |
-| Temperature | `--temp` (`#b05500` light, `#ff9a52` dark). No thermometer beside helium. |
-| Particles: number, speed, energy | `--e` |
-| Volume | `--ink`, with its unit and an outlined box |
-| Gas species | the reading's `SP` colors, each with a 3 px `--ink` outline: N₂ `#3050f8`, He `#e8912d`, ethanol `#2e9e5b`. Ethanol also has an inner ring. |
-| Water | `--water`, a neutral |
-
-Slide 5's legend has four entries. Moles and grams keep Unit 6's colors and join the legend in 7.4 to 7.6.
+- **The deck, `unit2/slides-2-1.html`.**
+  - 27 slides, 180 frames, 47 animation stages in nine animations.
+  - 12 graded checks on slides 6 to 13 and 16 to 19, answers B, C, A, C, A, B, A, C and B, A, C, B; slide 12 also has a class vote (not graded).
+  - 3 Predict-now questions on slide 4 (B, C, A), revisited on slide 25.
+  - Period 1 is slides 1 to 14 (46 min); period 2 is slides 15 to 27 (45.75 min).
+  - Checkpoint routine and checkpoints on slides 21 to 24, predictions and the exit ticket on 25, the self-rating on 26.
+  - Built by `python3 tools/slides-kit/build.py 2 1`, never hand-edited.
+  - **md5 `3e47e582a69e0e44e89ef4b2a9e762f8` (319,231 bytes)**, reproduced by the orchestrator's own rebuild.
+  - Deck history: step 01 `a6a0fc89…`; round 01a `85fe1394…` (slide 12's and 18's checks beside their picture, the cloud's first measurement off the nucleus, slide 25's Q3 reason), sent to the teacher gate; step 02 `f59ee1df…` (R1: slide 13's gold atoms); round 02a `3e47e582…` (slide 19 at slide 14's size).
+- **The lesson parts, `tools/slides-kit/parts/lessons/2-1/`.**
+  - `sims.html` (`sims-21`), nine animations: `sealedBox` (the hook, the reading's sealed box made deterministic), `atomRow` (the launch), `daltonPair` (multiple proportions as mass bars), `atomModels` (Dalton to the quantum model, the model rows, the evidence court), `cathodeTube`, `goldFoil` (the lab view with the reading's model counts, 19,869 / 130 / 1; the atoms view), `bohrLadder` (656, 486, 434, 410 nm from E = −13.6/n²), `uncertainty`, `cloud` (the 1s cloud from the reading's sampler, seeded).
+  - The deck generator `gen_slides.py` with `content21.py` (its output is `slides.html`), `budget.json`, `css.css` (`css-21`, the Unit 2 tokens), `zoomchecks.js`.
+  - `chem.js` (97 checks), with `facts.js`, an independent recomputation from `unit2/reading-2-1.html`.
+  - The bench: `gen_scratch.py` (47 scratch slides, 53 frames) and `scratch-check.js` (535 assertions, both themes, reduced motion and motion on).
+- **`unit2/blueprint.html`:** one number, "Teacher deck, about 24 slides, 2 periods" → "about 27" (plan call 1). md5 `412318dcc753f86a49b3215304947ec9`.
+- **`unit2/old-slides/slides-2-1.html`:** the rejected deck, byte for byte (`f8a4dfa1…`, 215,563 bytes), never read, with `unit2/old-slides/README.md`.
+- **Kit records** (all additive, for the concurrent 1.1, 3.1 and 7.1 merges):
+  - `tools/slides-kit/registry.json`: the 2.1 entry (built), form `"unit2"`.
+  - `tools/slides-kit/audits/xcheck-unit2.js` (new): the Unit 2 cross-check form. `audits/xcheck.js`: 8 inserted lines (a comment, the `require`, the dry-run line, the run line), no line changed; the other forms' dry runs byte-identical.
+  - `tools/slides-kit/README.md`: 22 inserted lines, none changed.
+  - `tools/slides-kit/docs/handoff-2-1.md` (new): deck facts, timers, the nine animations, the drawn-atom conventions, the Unit 2 color code with contrast, the Unit 2 form and how 2.2 to 2.5 register, layout conventions, limitations, what 2.2 to 2.5 reuse.
+- **Unit 2 pages:** `mockups/ui2/units/2/unit.json` `"slides": {"2.1": "slides-2-1.html"}`; `bash mockups/ui2/build.sh 2` switched on the 2.1 Slides link on `unit2/index.html` (the 2.1 tile) and `unit2/lesson-2-1.html` (the top bar), one line each. The other lesson pages, the image manifest and the root `index.html` came out byte-identical.
+- **Unchanged throughout.** The thirteen reference decks are byte-identical: 4.1 `ebd342f1…`, 4.2 `c3fa219a…`, 5.1 `f5bdd830…`, 5.2 `6e65af0f…`, 5.3 `44876806…`, 5.4 `adb1eab7…`, 5.5 `4c00c2f2…`, 6.1 `be282a45…`, 6.2 `d6bab391…`, 6.3 `5a2509cc…`, 6.4 `6304c51d…`, 6.5 `c447f0ac…`, 6.6 `0b10674d…`; 7.1 `5cce4e8e…` (merged from `main`). No shared part, existing audit behaviour, `build.py` or `suite.py` changed. No reading changed.
+- **Workshop record.** `ASSIGNMENT.md`, `lessons/2-1.md`, `plan/2-1.md` (revision 2); briefs 01, 01a, 02, 02a with their reports and reviews; `log.md`. The step artifacts (`artifacts/01`, `01a`, `02`, `02a`: sheets, frames, logs) were removed at merge prep and stay in the branch history at `6fdad27`.
 
 ## Suite summary
 
-`suite.py 7 1 --theme both --matrix` on md5 `5cce4e8e…` (step 02): **23 of 23 pass**, exit 0, 2,600 s.
-- In each theme:
-  - walk: 179 states;
-  - back: 179 forward and 179 back;
-  - zoom: 610 states;
-  - zoom matrix: 12 combinations × 242 states = 2,904, 0 fails;
-  - layout: overlap 0, no baseline;
-  - contact and zoom sheets.
-- Once for both themes:
-  - fonts;
-  - keys: 48 checks;
-  - readability;
-  - print;
-  - render3d;
-  - extras;
-  - chem: 219 checks, and 219 when run alone in dark;
-  - timing: 46.5 + 46.5 min;
-  - supgap: 24 pairs;
-  - click: 55 assertions;
-  - **xcheck: 127 of 127**, re-run after fix round 02a.
-- Contrast: no text under 4.5 : 1 in either theme, and every stroke and mark at 3 : 1 or more.
-- `build.py` reproduces the 13 earlier decks byte-identical at every step. Their md5s are in `status.md`.
+**The final deck, both themes, with the zoom matrix** (round 02a): `suite.py 2 1 --theme both --matrix` gives **23 of 23 pass, 0 fail**.
+
+| Audit | Result |
+|---|---|
+| walk | 180 states in each theme, max empty 26% (slide 5) |
+| back | 180 forward, 180 back, in each theme |
+| fonts, readability, render3d, extras, supgap | PASS |
+| keys | 48 checks |
+| print | 27 slides, 180 frame lines, 19 PDF pages |
+| chem | 97 checks (light; `suite.py` runs it once) |
+| timing | period 1 46 min, period 2 45.75 min |
+| zoom | 634 zoomed states over 180 frames in each theme, min fill 63%; the matrix 12 runs per theme, 0 fails |
+| click | 12 graded checks, 4 Predict-now questions (slide 12's vote counted with them), 63 assertions |
+| layout | 180 frames in each theme, 3423 boxes, 0 clipped or ellipsized text, 0 intersections |
+| xcheck | 137 of 137 (form `"unit2"`) |
+| contact, zoomsheet | sheets in both themes, opened at every review |
+
+- **The bench**: `scratch-check.js` 535 assertions; the bench suite (walk, back, fonts, layout, zoom, render3d) all pass; extras by hand 7 of 7 (the registry's `extras_cfg` names deck ids).
+- **The orchestrator's own checks** (reviews 01, 01a, 02, 02a): md5s recomputed at every review; every sheet opened; full frames rendered where a sheet raised a question (slides 12, 13, 18, 19, 25); the numbers recomputed (the mass-table percents, the ratios, the gold-foil counts, the answer letters); the F4 page diffs read.
 
 ## Judgment calls for the teacher
 
-All five were accepted at gate 1:
-1. The Unit 7 color code above.
-2. The particle boxes are flat 2D, drawn larger than real and slowed 100 to 320 billion times. Each caption says so.
-3. Checks stand alone with the picture hidden, and the answer picture follows on the next frame. Slide 8's syringes are the exception.
-4. Slide 11 shows 8 He + 8 N₂ at 3.5×, with no thermometer beside helium.
-5. Slide 10's "Watch" card covers the × 2 bars, so the trap answer "doubles" is not shown beside it.
-
-Calls made after gate 1, in reviews 02 and 02a, with no deck change:
-- The blueprint's "Teach" line gained "(26 in Lesson 7.1)" (F6). Brief 02's six edits had left it out.
-- At merge prep, both 7.1 Slides links were switched on: the Unit 7 page's tile, as asked, and the lesson page's top-bar button, as in Unit 6.
+- **Plan calls 1 to 27** (`plan/2-1.md` section 6, with revision 2's 24 changes), set under the start message ("critically review it for fidelity, refine where needed and then start implementing the refined plan").
+- **Gate calls 1 to 7**, accepted at the teacher gate: cards cover the picture on concept slides (the side column only on slides 6, 12, 18); answer frames hide the stem; four answer lines cut (slides 13, 17, 18, 19, full lines in the notes); two lines longer than the plan's (slide 16 rule card A, slide 25 sample 1); slide 5's charge-to-mass icon shows the word "charge"; slide 13 opens on Thomson's atoms at rest; slide 20's earlier court rows compact to their tags.
+- **Step 02 (R1, slide 13's gold atoms):** the straight path through the atoms moved from 60 px above the centers to 95 px below (still straight through all three atoms); the electrons at 270° and 350°, not Rutherford's 200° and 20°, because the near hit and the near miss fill the left and lower part of the first atom. Both electrons therefore sit in each atom's upper right.
+- **Round 02a:** slide 19's five models drawn at slide 14's size (119.6; the five columns' width keeps it 0.4 px under slide 14's 120 px), so its Rutherford atom shows R1's convention; the convention is now a check on every Rutherford drawing (two electrons, at least 16 px clear of the nucleus, at most 1 px past the dashed edge); the bench's sealedBox rest window widened from 420 to 450 ms (one animation frame of jitter; no deck change).
 
 ## The teacher's words during the workshop
 
-- **The start, through the managing session:**
-  - "After the plan is ready critically review it for fidelity, refine where needed and then start implementing the refined plan."
-  - Never open the rejected deck.
-  - This deck sets Unit 7's color code and cross-check form.
-  - Commit and push after every accepted step.
-  - No merge until told.
-- **2026-12-23, after the usage-limit stop:** "Resume the workshop … commit and push the workshop record and accepted work early and often."
-- **Gate 1:** "Verdict: accepted, no remarks beyond your F1 to F4. The five judgment calls are accepted." On the mean free path, "65 nm … stays with the reading's printed 65 nm; I report it to the teacher." Then "When your review of step 02 is accepted, merge without a further gate".
+- Through the managing session, the start: "Open jivishov/texaschemistry, read workshop/ORCHESTRATOR.md, and run a workshop. Assignment: unit 2, lesson 2.1.  Mode: in-session, lean. Base: main. After the plan is ready critically review it for fidelity, refine where needed and then start implementing the refined plan." With four notes (ASSIGNMENT, teacher wishes).
+- After the usage-limit stop: resume from the status and the implementer's progress file, commit and push early and often.
+- The gate: deck 2.1 accepted, judgment calls 1 to 7 accepted, step 02 released ("Run it") with remark R1 on slide 13's gold atoms; merge released once review 02 is accepted.
 
 ## Left for later (not in this branch)
 
-1. **The reading's mean free path.** Its text prints 65 nm, but its own `U2.gas.meanFreePath` gives 69.0 nm. The deck prints 65 nm on the teacher's word. The managing session reports the mismatch to the teacher.
-2. **Slide 17's wall.** Pressing `stick` within 2 s of `cold` leaves the piston partway out. There is no jump (ratio 1.36 against the limit of 2). The handoff records it, with the rule that a 7.x moving wall should finish its move inside the stage that moves it.
-3. **The dimmed options.** The shared answer-frame style (0.4 opacity) reads 1.85 : 1 light and 2.44 : 1 dark at its lowest. It is shared by every deck (6.6: 2.41 / 3.30), so it is outside this workshop.
-4. **The `pbox` engine** lives in `parts/lessons/7-1/sims.html`. 7.2 to 7.6 copy it. Moving it to `parts/shared` is a later kit step, and only with the managing session's word, because shared parts were frozen during the parallel workshops.
-5. **A dark-only suite run stops at xcheck,** because `suite.py` always hands xcheck `walk-light.json`. Run `--theme light` or `both` instead. This is a kit wiring point and was not changed here.
-6. **The 7.2 to 7.6 decks** in `unit7/` are still the earlier versions. Each moves to `unit7/old-slides/` when it is rebuilt. Each rebuild adds its own entry to the blueprint's two list-form sentences.
+None of these blocks this deck.
+- **For the 2.2 workshop:** the Unit 2 blueprint gives 2.2 to 2.5 one shared section (`l25`) with no "Teacher deck, N slides, P periods" line; the `"unit2"` form needs each lesson's own section and deck line, or a form change, before 2.2 registers (`docs/handoff-2-1.md`, "How 2.2 to 2.5 register").
+- **README cleanup after 1.1 and 3.1 merge:** the deck list, the handoff list, the `gen_scratch.py` row and the audits row do not name 2.1 or `"unit2"`; inserted lines say it instead (2.1 changed no existing README line, so the concurrent merges resolve line by line).
+- **Kit-round items** (carried from 6.6, still open): `suite.py` runs the lesson `chem` audit light only; `xcheck.js`'s header says footer "or" check, the code reads footers only; the bench `extras` reads deck ids; options dimmed to 0.4 read under 4.5 : 1; `zoom.js` does not check canvas crops or re-flow overlaps. New from 2.1: the bench's sealedBox rest measures 432 to 433 ms against the controller's 300 ms (the ceiling was widened to 450 ms in round 02a); find the extra 130 ms rather than widen it again.
+- **Deck limitations** (handoff): slide 20's rows compact to their tags (shared runtime); slide 13 opens on `atoms/thomson` at rest; a press during a long play waits for its end.
 
-## Merge (done)
+## Merge
 
-- **Merge prep** at `04f4cc2`:
-  - `workshop/artifacts/` removed, including `01/wip`;
-  - both 7.1 Slides links switched on, each checked in Chromium to open `slides-7-1.html`;
-  - this file written.
-- **Main had not moved.** `origin/main` was at the base `1b1b50e` both before merging main into the branch ("Already up to date") and again just before the merge. No other workshop had merged, so there were no conflicts.
-- **On the branch before the merge:** `build.py --all` gave all 14 md5s unchanged; walk plus xcheck gave 127 of 127.
-- **`git merge --no-ff claude/workshop-unit7-7-1` into `main`:** merge commit `60d599c`, pushed (`1b1b50e..60d599c`). Outside `unit7/`, `workshop/` and `parts/lessons/7-1/`, the merge changes only:
-  - `tools/slides-kit/README.md`;
-  - `tools/slides-kit/registry.json`;
-  - the new `tools/slides-kit/docs/handoff-7-1.md`.
-- **On merged `main`:** `build.py --all` gave all 14 md5s unchanged (7.1 `5cce4e8e802a15ef79aaeb615c79b0d4`), and the tree is clean.
+1. **Merge prep** on the branch: `workshop/artifacts/` removed (kept in history at `6fdad27`); the 2.1 Slides link checked on `unit2/index.html` (the 2.1 tile) and `unit2/lesson-2-1.html` (the top bar), both `slides-2-1.html`; 2.2 to 2.5 stay without one.
