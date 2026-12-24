@@ -1298,7 +1298,7 @@ function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidt
 
 /* ---------- the wrapper every animation uses ----------
    paint(g, p, I, R, st) draws a stage's picture in room R (its panel is already drawn), reports its primary shapes with st.add(px) and
-   returns its zoom sub-units as [[box, label], …]. cap(stage) gives the caption lines of the band. facts(stage) the meta() facts. */
+   returns its zoom sub-units as a list of [box, label] pairs. cap(stage) gives the caption lines of the band. facts(stage) the meta() facts. */
 function sim81(name,stages,params,paint,o){o=o||{};
   D.sim(name,function(host){
     const st=stats(),P={};stages.forEach(s=>P[s]=Object.assign({},params[s]));let last={},U0=[],capOf=null;
@@ -1511,7 +1511,7 @@ const AX=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const SHELLS={na:{B:basis([-.534,.46,-.539]),sp:[.48,6.2,2.46,5.24,3.45,3.4]},cl:{B:basis([.959,-.948,.955]),sp:[.29,.84,5.77,3.39,3.32,2.55]}};
 for(const k in SHELLS){const S=SHELLS[k];S.w=AX.map((d,i)=>{const s=v3.add(v3.mul(AX[(i+2)%6],Math.cos(S.sp[i])),v3.mul(AX[(i+4)%6],Math.sin(S.sp[i])));
   return k==='na'?waterO(v3.mul(d,SHELL.na.O),d,s):waterH(v3.mul(d,SHELL.cl.H+WATER.oh),v3.mul(d,-1),s)})}
-/* draws molecules [[O, H, H], …] and an optional ion in a fixed view; returns the projected atoms */
+/* draws molecules, each [O, H, H], and an optional ion in a fixed view; returns the projected atoms */
 function scene3(g,mols,B,cx,cy,k,o){const atoms=[],bonds=[];if(o.ion)atoms.push({p:[0,0,0],r:o.ion.r,color:EL[o.ion.k],label:o.ion.k==='Na'?'Na^+':'Cl^−',labelPx:o.ion.k==='Na'?36:46});
   const n0=atoms.length;mols.forEach(m=>{const i=atoms.length;m.forEach((p,j)=>atoms.push({p:view(p,B),r:j?o.rH:o.rO,color:EL[j?'H':'O'],label:j?'H':'O',labelPx:j?36:44}));bonds.push({a:i,b:i+1,w:o.w||16},{a:i,b:i+2,w:o.w||16})});
   const P=D.spheres(g,{atoms,bonds},{cx,cy,scale:k,yaw:0,pitch:0,dist:1e9,fog:.1,minLabel:36});return {P,n0}}
