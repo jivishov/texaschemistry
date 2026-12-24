@@ -1,0 +1,42 @@
+Brief 02 item 8: Chromium check of the new item feedback (u31-r6, option "They filled the gaps Mendeleev had left
+for eka-aluminum and eka-silicon."). Light theme (colorScheme light), viewport 1600 x 900, files opened from unit3/
+with file://. Script: check.js (node check.js <outdir>); its log: check-log.txt.
+
+Steps per page
+1. reading-3-1.html
+   - open the page; switch to the Scroll mode (#mode, "Scroll") so every check is on one page;
+   - scroll to the check [data-item="u31-r6"] (section 3.1.3);
+   - click the option above: it is marked wrong (red, x), the feedback box turns "fb no" and reads
+     "Those gaps were filled by predicted elements, such as gallium and germanium. The noble gases fit no existing
+     group and needed a new column."; localStorage u2:31:chk stores {"u31-r6":0};
+   - screenshot of the check: reading-3-1-feedback.jpg;
+   - click the right option ("They were added as a new column between the halogens and the alkali metals."):
+     feedback "fb ok", "Correct. The table took in a whole new family without being rebuilt."; the store becomes
+     {"u31-r6":1}.
+   - console errors: 0.
+2. missions-3-1.html
+   - open the page. Its tabs are the three missions and the case file; no tab shows the reading check, so there is
+     no u31-r6 button on the page (0 found). The item is in the page's item bank (window.ITEMS, line 405), and
+     U2.item('u31-r6') gives the new sentence.
+   - to see it on this page's styles, the script renders the bank item with the page's own U2.renderCheck into a
+     scratch box at the top of the page (remember:false, so nothing is stored; the file is not changed), clicks
+     the option above ("fb no", the new sentence), screenshot missions-3-1-feedback.jpg, then the right option
+     ("fb ok").
+   - console errors: 0.
+3. lesson-3-1.html
+   - #mission: the mission view shows the missions, not the reading checks (0 visible buttons with the option).
+     Both data copies hold the new sentence: window.ITEMS (line 1580) and window.LIVE.items (line 3357), and
+     neither holds "which are metals". Console errors: 0.
+   - #read: set location.hash to #read, open section r5 ("The noble gases..." section) from the rail, scroll to its
+     Stop and check card; click the option above: the option turns "opt bad", its feedback line under it reads
+     the new sentence, the footer reads "1 try so far. Keep going."; the store ui2:u3-1:chk:u31-r6 records
+     tries 1, bad [1], done false. Screenshot of the card: lesson-3-1-read-feedback.jpg.
+     Click the right option: "opt ok", "Correct. The table took in a whole new family without being rebuilt.";
+     the store records done true, out "✓".
+   - console errors over both views: 0.
+
+Scoring unchanged: check-orig.js (in scratch) ran the same steps on the HEAD copies of the three files (served in
+place of the working files with a Playwright route, so relative paths stay the same). Its log, check-log-head.txt,
+equals check-log.txt line for line except the feedback sentence itself (old wording there, new wording here):
+the same classes, the same stored values (reading 0 then 1; lesson tries 1, bad [1], then done true), the same
+"right option" feedback and 0 console errors.
