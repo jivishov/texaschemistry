@@ -1,9 +1,10 @@
 # Slides kit: parts, builds and audits for the projector decks
 
-Every projector deck of the site (today `unit1/slides-1-1.html`, `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html`, `unit5/slides-5-2.html`, `unit5/slides-5-3.html`, `unit5/slides-5-4.html`, `unit5/slides-5-5.html`, `unit6/slides-6-1.html`, `unit6/slides-6-2.html`, `unit6/slides-6-3.html`, `unit6/slides-6-4.html`, `unit6/slides-6-5.html` and `unit6/slides-6-6.html`) is one standalone HTML page assembled
+Every projector deck of the site (today `unit1/slides-1-1.html`, `unit4/slides-4-1.html`, `unit4/slides-4-2.html`, `unit5/slides-5-1.html`, `unit5/slides-5-2.html`, `unit5/slides-5-3.html`, `unit5/slides-5-4.html`, `unit5/slides-5-5.html`, `unit6/slides-6-1.html`, `unit6/slides-6-2.html`, `unit6/slides-6-3.html`, `unit6/slides-6-4.html`, `unit6/slides-6-5.html` and `unit6/slides-6-6.html`, and Unit 7's `unit7/slides-7-1.html`) is one standalone HTML page assembled
 from the parts in `parts/` by `build.py`, and audited by `suite.py`. Never hand-edit a built deck: edit a part or a generator, then build.
 `registry.json` lists every built deck and holds all of its deck-specific settings. `docs/handoff-4-1-4-2.md` has the clicker map,
-how the decks run, the animation list and the known limitations; `docs/handoff-1-1.md` has the same for 1.1, `docs/handoff-5-1.md` for 5.1, `docs/handoff-5-2.md` for 5.2, `docs/handoff-5-3.md` for 5.3, `docs/handoff-5-4.md` for 5.4, `docs/handoff-5-5.md` for 5.5, `docs/handoff-6-1.md` for 6.1, `docs/handoff-6-2.md` for 6.2, `docs/handoff-6-3.md` for 6.3, `docs/handoff-6-4.md` for 6.4, `docs/handoff-6-5.md` for 6.5 and `docs/handoff-6-6.md` for 6.6.
+how the decks run, the animation list and the known limitations; `docs/handoff-1-1.md` has the same for 1.1, `docs/handoff-5-1.md` for 5.1, `docs/handoff-5-2.md` for 5.2, `docs/handoff-5-3.md` for 5.3, `docs/handoff-5-4.md` for 5.4, `docs/handoff-5-5.md` for 5.5, `docs/handoff-6-1.md` for 6.1, `docs/handoff-6-2.md` for 6.2, `docs/handoff-6-3.md` for 6.3, `docs/handoff-6-4.md` for 6.4, `docs/handoff-6-5.md` for 6.5 and `docs/handoff-6-6.md` for 6.6. `docs/handoff-7-1.md` has the same for 7.1, with the Unit 7 particle engine `pbox`.
+The Unit 2 deck `unit2/slides-2-1.html` (Lesson 2.1, the first Unit 2 deck) is built and audited the same way; `docs/handoff-2-1.md` is its handoff.
 
 No path in the kit is absolute. `build.py` and `suite.py` find the repo root two folders above themselves (`../..`); the audits get
 every path from the environment that `suite.py` sets. If the repo moves, nothing in the kit changes. No absolute path remains:
@@ -24,11 +25,12 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `parts/lessons/<U>-<L>/chem.js` | the lesson's chemistry audit (`meta()` of each placed animation, checked against the reading's data) |
 | `parts/lessons/<U>-<L>/zoomchecks.js` | optional: the teacher's explicit zoom checks for this deck (`module.exports=(rec,{has,cnt})=>[[name, ok], …]`), run by the zoom audit after its two generic checks |
 | `parts/lessons/<U>-<L>/scratch.html` | animation test bench: scratch slides of every stage (never in a repo deck) |
-| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (1.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 6.5 and 6.6 have one; 4.1's `scratch.html` is hand-written) |
+| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (1.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 6.5 and 6.6 have one, and so does 7.1; 4.1's `scratch.html` is hand-written) |
 | `registry.json` | every built deck: file, head strings, periods, checks, markers, audit settings (fields below) |
 | `build.py` | assembles decks (repo, `--out`, `--scratch`) |
 | `suite.py` | runs a deck's audits and writes logs, JSON, screenshots and sheets outside the repo |
-| `audits/` | `lib.js` (shared helpers) and the audits: walk, back, fonts, keys, readability, print, render3d, extras, timing, supgap, zoom, click, layout (with the overlap check), contact, zoomsheet, xcheck (Unit 4, Unit 5 and Unit 6 blueprint forms), units, cycle |
+| `audits/` | `lib.js` (shared helpers) and the audits: walk, back, fonts, keys, readability, print, render3d, extras, timing, supgap, zoom, click, layout (with the overlap check), contact, zoomsheet, xcheck (Unit 4, Unit 5 and Unit 6 blueprint forms), units, cycle. Unit 7 decks use the `unit6` form. |
+| `audits/xcheck-unit2.js` | xcheck's Unit 2 blueprint form (`"unit2"`), loaded by `audits/xcheck.js` (below, "The blueprint cross-check") |
 | `split_parts.py` | splits a built deck back into its parts |
 | `docs/handoff-1-1.md` | the 1.1 handoff (deck facts, timers, animations and stages, the Unit 1 color code, the aquarium, the studies lanes, the jar test, the law-and-theory model, the lab, the SDS and the pictograms, captions, limitations, blueprint form) |
 | `docs/handoff-4-1-4-2.md` | the 4.1 and 4.2 handoff (clicker map, animations, limitations) |
@@ -43,6 +45,8 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `docs/handoff-6-4.md` | the 6.4 handoff (deck facts, timers, animations and stages, the methane scene and its scale, the conversion map and its colors, the gallon scale and EPA's bar, the octane view, the wrong paths, safety badges, limitations, blueprint form) |
 | `docs/handoff-6-5.md` | the 6.5 handoff (deck facts, timers, animations and stages, the sandwich hook, the flasks and their balloon scale, the particle model and its sizes, the amount ÷ coefficient bars, the conversion map grown for limits, excess and liters, safety badges, limitations, blueprint form) |
 | `docs/handoff-6-6.md` | the 6.6 handoff (deck facts, timers, animations and stages, the pump hook, the Hofmann tubes, the volume boxes, the 3D electrolysis and its sizes, the map's liters paths and yield row, the yield lab and its runs, safety badges, limitations, blueprint form) |
+| `docs/handoff-7-1.md` | the 7.1 handoff (deck facts, timers, animations and stages, the `pbox` engine and the `kt` module, the Unit 7 color code, sizes and slowdowns, the bench and its clock, limitations, blueprint form) |
+| `docs/handoff-2-1.md` | the 2.1 handoff (deck facts, timers and the clicker map, the nine animations and their stages, the drawn-atom conventions, the Unit 2 color code with its legend and contrast, the Unit 2 cross-check form, the layout conventions, limitations, what 2.2 to 2.5 reuse) |
 
 ## Build
 ```sh
@@ -60,6 +64,8 @@ python3 build.py 6 3                                   # 6.3 -> unit6/slides-6-3
 python3 build.py 6 4                                   # 6.4 -> unit6/slides-6-4.html
 python3 build.py 6 5                                   # 6.5 -> unit6/slides-6-5.html
 python3 build.py 6 6                                   # 6.6 -> unit6/slides-6-6.html
+python3 build.py 7 1                                   # 7.1 -> unit7/slides-7-1.html
+python3 build.py 2 1                                   # 2.1 -> unit2/slides-2-1.html
 python3 build.py --all                                 # every registered deck
 python3 build.py 4 2 --out /path/outside/deck42.html   # the same deck, written elsewhere
 python3 build.py 4 2 --scratch --out /path/outside/scratch42.html   # the 4.2 animation bench (runs gen_scratch.py first)
@@ -95,6 +101,8 @@ Lesson 6.3 (built, `unit6/slides-6-3.html`): `01-head-63`, `02-runtime`, `02b-sh
 Lesson 6.4 (built, `unit6/slides-6-4.html`): `01-head-64`, `02-runtime`, `02b-shared`, `sims-64`, `slides-64`, and the CSS marker `css-64` (it has a `css.css`).
 Lesson 6.5 (built, `unit6/slides-6-5.html`): `01-head-65`, `02-runtime`, `02b-shared`, `sims-65`, `slides-65`, and the CSS marker `css-65` (it has a `css.css`).
 Lesson 6.6 (built, `unit6/slides-6-6.html`): `01-head-66`, `02-runtime`, `02b-shared`, `sims-66`, `slides-66`, and the CSS marker `css-66` (it has a `css.css`).
+Lesson 7.1 (built, `unit7/slides-7-1.html`): `01-head-71`, `02-runtime`, `02b-shared`, `sims-71`, `slides-71`, and the CSS marker `css-71` (it has a `css.css`).
+Lesson 2.1 (built, `unit2/slides-2-1.html`): `01-head-21`, `02-runtime`, `02b-shared`, `sims-21`, `slides-21`, and the CSS marker `css-21` (it has a `css.css`).
 
 ## Test
 Needs Node with Playwright and Chromium (`require('playwright')`, `chromium.launch()`; in a Claude cloud session both are installed:
@@ -227,9 +235,17 @@ The registry's `blueprint.form` names how `unit<U>/blueprint.html` prints a deck
   Checkpoint A to B, predictions revisited C, CER exit ticket D, self-rating E."
 - Forms `"unit5"` and `"unit6"`: the rows of one code that name the deck are read together (6.5's C.9(C) mass and gas volume rows), so
   their slide lists together equal the union of the code's objective slides and their objectives cells together name the objectives.
+- `"unit2"` (`audits/xcheck-unit2.js`; `xcheck.js` requires it and hands it the dry run and the run): inside the lesson's section the line
+  "Teacher deck, about N slides, P periods" ("about" passes when N equals the deck) and the objectives rows `<tr><td>2.1.k</td><td>…</td><td>TEKS</td></tr>`
+  (each TEKS cell names its `teks_rows` code); in section `map` the lesson-map row "2.1 …" (its periods cell); in section `matrix` the row
+  carrying the code and "Deck 2.1" (its reading cell "§2.1.1 to §2.1.7"). Footers name reading sections (§2.1.k), not objectives: the
+  reading's item bank (`window.ITEMS` in `unit<U>/reading-<U>-<L>.html`) maps each section to one objective, and the shared checks below
+  run on the translated footers. The check count and the period split are asserted against the registry and the deck, as for Unit 5
+  (`docs/handoff-2-1.md`, "The Unit 2 cross-check form").
 - All forms: the rate slide's review lines, every "slide N" mention (`mentions`) and the footer cues "slide N: title" of the walk.
 
 A dry run reads a Unit 5 or Unit 6 blueprint without a deck and prints the numbers it parsed (exit 1 if something is not found):
+A Unit 2 blueprint (form `"unit2"`) has a dry run too; its example, for 2.1, is the last one below.
 ```sh
 cd tools/slides-kit
 XCHECK='[{"lesson": "1.1", "blueprint": "../../unit1/blueprint.html", "section": "l11", "next": "l12", "form": "unit6",
@@ -262,6 +278,12 @@ XCHECK='[{"lesson": "6.5", "blueprint": "../../unit6/blueprint.html", "section":
 XCHECK='[{"lesson": "6.6", "blueprint": "../../unit6/blueprint.html", "section": "l66", "next": "case", "form": "unit6",
   "teks_rows": {"C.9(C)": ["6.6.1", "6.6.2", "6.6.3"]}, "objectives": ["6.6.1", "6.6.2", "6.6.3"]}]' \
   node audits/xcheck.js --dry          # the same for 6.6 (next is the case-file section; its two C.9(C) rows read together)
+XCHECK='[{"lesson": "7.1", "blueprint": "../../unit7/blueprint.html", "section": "l71", "next": "l72", "form": "unit6",
+  "teks_rows": {"C.10(A)": ["7.1.1", "7.1.2", "7.1.3"]}, "objectives": ["7.1.1", "7.1.2", "7.1.3"]}]' \
+  node audits/xcheck.js --dry          # the same for 7.1 (Unit 7 decks use the Unit 6 form)
+XCHECK='[{"lesson": "2.1", "blueprint": "../../unit2/blueprint.html", "section": "l21", "next": "l25", "form": "unit2",
+  "teks_rows": {"C.6(A)": ["2.1.1", "2.1.2", "2.1.3", "2.1.4", "2.1.5", "2.1.6"]}, "objectives": ["2.1.1", "2.1.2", "2.1.3", "2.1.4", "2.1.5", "2.1.6"]}]' \
+  node audits/xcheck.js --dry          # the same for 2.1 (the Unit 2 form, audits/xcheck-unit2.js; also the section map from the reading)
 ```
 
 ## registry.json
@@ -299,6 +321,12 @@ One entry per deck in `decks`:
    `matrix` `5.3.1` to `5.3.3`; it too carried `"built": false` until its deck step and is now `"built": true`.
 3. Animations first, on a bench: `scratch.html` (or `gen_scratch.py`) in the lesson folder, then
    `python3 build.py <U> <L> --scratch --out <scratchpad>/scratch.html` and `python3 suite.py <U> <L> --deck <that file> --only walk,...`.
+   Lesson 2.1's bench: `python3 build.py 2 1 --scratch --out <scratchpad>/scratch21.html` runs `parts/lessons/2-1/gen_scratch.py`,
+   which writes `scratch.html`: 47 scratch slides, one per stage of the nine animations in the room the deck gives it (53 frames: a stage
+   the deck shows in two rooms gets a frame per room). Audit it with `python3 suite.py 2 1 --deck <scratchpad>/scratch21.html --only
+   walk,back,fonts,layout,zoom,render3d --theme light` and check it with `DECK=<scratchpad>/scratch21.html OUT=<scratchpad>/sc node
+   parts/lessons/2-1/scratch-check.js` (both themes, reduced motion and motion on). The suite's `extras` fails on the bench by
+   configuration alone (the registry's `extras_cfg` names deck ids), so run it by hand with bench ids.
 4. The deck: `python3 build.py <U> <L>` writes `unit<U>/slides-<U>-<L>.html` (for 5.1, `python3 build.py 5 1` writes
    `unit5/slides-5-1.html`, and for 5.3 `python3 build.py 5 3` writes `unit5/slides-5-3.html`; move an older deck at that path to
    `unit<U>/old-slides/` first, as the rejected 5.1 and 5.3 decks were); `python3 suite.py <U> <L>` audits it, and the
