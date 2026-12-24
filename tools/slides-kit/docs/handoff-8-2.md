@@ -124,8 +124,10 @@ Every number is the page's: `facts.js` reads `unit8/lesson-8-2.html`, its text a
 11. **"about 1".** A number after "about" is joined to it (`about&nbsp;1`), or "1." can end a line alone.
 12. **The keys audit** drives the I do, we do, you do animation from slide 19's frames 1 and 2: state their stage on those frames even where it does not change.
 13. **No ellipsis character** anywhere (code comments included), and no "..." in text; the runtime's spread syntax is code, not text.
+14. **Equations at zoom.** A dissociation equation in one no-wrap span ran past its card and its option box at zoom (slide 12's "Finish it" card and option C), and the zoom audit does not see it. `EQ()` now makes each side of the arrow its own no-wrap span: at full size the equation stands on one line; on a narrow zoom the products go to the next line, right after "→". Look at every equation on the zoom sheets.
+15. **Tags on predict frames.** The footer's section tag shows on every frame, predict frames included: keep it neutral where the slide asks a prediction ("Conduction" on slides 9 and 10, not "Ions carry the current", plan call 5).
 
 ## Rendered (step 01)
 
-- Bench: `scratch-check.js` PASS, 278 checks; the bench through walk, back, fonts, zoom, layout and contact: 42 stages, 0 overlaps.
-- Deck: the light suite with the matrix off, every audit, is in `workshop/reports/01-deck-8-2.md`; sheets and logs in `workshop/artifacts/01/`.
+- Bench: `scratch-check.js` PASS, 278 checks (bench md5 b8a6165b79f2cfeaa5d3b51c433432db); the bench suite (walk, back, fonts, zoom, layout, contact) 6 of 6 PASS: 42 stages, 0 overlaps.
+- Deck md5 0c30474f59c7aa9d4b17dbac932268e1: the light suite with the matrix off passes 16 of 17 audits (walk 180 states, max empty 32%; keys 48; chem 336; timing 46.5 + 46.5 min; supgap 135 pairs; zoom 717 states, min fill 63%; click 11 checks; layout 0 overlaps, no baseline). xcheck waits for the blueprint's `l82` lines; on a scratch copy of the blueprint with them it passes 111 of 111. Numbers in `workshop/reports/01-deck-8-2.md`; sheets and logs in `workshop/artifacts/01/`.

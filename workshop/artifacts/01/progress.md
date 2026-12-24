@@ -33,9 +33,12 @@ The step's branch. Updated at each checkpoint so a new session can resume.
   blueprint (no `l82` lines yet), as the brief expects. The real xcheck with the scratch blueprint and this walk: 111 of 111 PASS;
   the dry run PASS. `build.py --all`: the 22 other decks byte-identical. No small-screen fail to waive.
 
+- Artifacts: the deck's contact and zoom sheets (JPEG, 800 KB at most each), `runsheet.pdf`, the suite logs, the xcheck logs,
+  `build-all.txt`, `contrast.md`. The bench rerun after the sulfate join: scratch-check 278 PASS, bench suite 6 of 6 PASS.
+- `docs/handoff-8-2.md` final (layout lessons 14 and 15, the rendered results); `workshop/reports/01-deck-8-2.md` written.
+
 ## Next
-- Artifacts (sheets as JPEG, run-sheet PDF, logs, contrast table); handoff-8-2.md final numbers and the arrow-break lesson; the
-  report; the last checkpoint.
+- Nothing for this step. The blueprint's `l82` lines and the real xcheck on `unit8/blueprint.html` belong to the last step.
 
 ## Deck md5
 - `unit8/slides-8-2.html` 0c30474f59c7aa9d4b17dbac932268e1 (307400 bytes, 2603 lines)
