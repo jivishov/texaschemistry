@@ -1,15 +1,31 @@
-turn: none
-step: done (rounds 03 and 04 merged into main at 148464c)
-waiting_for: nothing
+turn: teacher
+step: done. Deck 2.2 merged into main at ffa35c02 (--no-ff), 2026-12-24; recorded on main
+waiting_for: nothing for 2.2. The next Unit 2 workshop (2.3) starts from main with a new start message
+resume: a new workshop reads ORCHESTRATOR.md, this file, FINAL.md (2.2's), tools/slides-kit/docs/handoff-2-1.md and handoff-2-2.md
 
-## Handoff to a new orchestrator session
+## GATE MESSAGE
 
-**Current, 2026-12-22, session 01QHCxim, step 00 setup:** workshop unit 6, lesson 6.6 (in-session, lean; base `main` 85b952c; branch `claude/optimistic-hopper-yd68be`, ASSIGNMENT judgment call 1). ASSIGNMENT.md written; the 6.5 workshop's briefs, reports, reviews and plan removed (history at 85b952c); the twelve registered decks rebuild byte-identical with `build.py --out`. The rejected deck `unit6/slides-6-6.html` (md5 bddeeaabe772f1886c36a31e4eaceca6, 938,863 bytes) is never opened; the build step moves it to `unit6/old-slides/`. `lessons/6-6.md` and `plan/6-6.md` revision 1 written (26 slides, 11 checks, six animations, 21 judgment calls); fidelity review in two passes (orchestrator; independent read-only reviewer) gave revision 2 (32 changes, calls 22 to 26; 51 stages; periods 46.25 and 46.5). Brief 01 written (briefs/01-deck-6-6.md); implementer spawned in session at extra-high effort; its scratch is /tmp/claude-0/s/083988617994/scratchpad/impl01 (progress.md there). Report 01 in; review 01 accepted the deck (md5 85216687d88ddbc569a72d08e6e7ef2b, 26 slides, 176 frames, 53 stages; suite 16 of 17 PASS, xcheck fails only on the blueprint's old l66 numbers; 4.1 to 6.5 byte-identical). Two small items queued (F1 slide 10 answer unit, F2 slide 2 footer wrap). The teacher released step 02 with no remarks ("Run it", 2026-12-22). Brief 02 written (briefs/02-final-6-6.md) with the orchestrator's reference run in artifacts/02/xcheck-ref/ (scratch blueprint, xcheck 117 of 117, no xcheck.js change); implementer spawned at extra-high effort, scratch /tmp/claude-0/s/083988617994/scratchpad/impl02. Report 02 in; review 02 accepted (reviews/02-final-6-6.md): deck md5 7c1a9eeca3c888e57d3ca073a5368748, blueprint 10f67a996e6a55a5a14fed9a360421a8 equal to the reference, final suite both themes with the matrix 23 of 23, xcheck 117 of 117, the twelve references byte-identical. FINAL.md written. The teacher said "merge when done" (2026-12-22). Merge prep 99a897d (6.6 Slides link on, workshop/artifacts removed, build.py --all unchanged); merged into main at 736811c with --no-ff and pushed; this final record commit on main, the branch fast-forwarded to it. Workshop done. **Post-merge, 2026-12-22:** the teacher asked for a critical fidelity review ("Critically review your work for fidelity and refine where need."). Found: canvas zoom crops slice labels (own and neighbours'), two units overlap, slide 18's re-flow chips overlap, badges pass their card's border in re-flow, slide 12's answer line, slide 19's s19-w4 without slide 12's pressure, notes misquotes and a 1/36 mol slip; and FINAL.md and review 02 overstate contrast (the O disc symbol is 4.40 : 1, passing its own 3 : 1 rule). Evidence in artifacts/03/zoom-ref/. Brief 03 written (briefs/03-fix-6-6.md); implementer spawned in session, scratch /tmp/claude-0/s/083988617994/scratchpad/impl03. **2026-12-22, the teacher:** "Fix this and then merge it" (fix the neighbour fragments at deck 6.5's zoom edges too, overruling brief 03's judgment call 1; then merge). Report 03 in; review 03 accepted (reviews/03-fix-6-6.md): deck md5 7864a354a513183286e08f512457959f; crop scan 288 sliced labels to 0 in four runs, re-flow overlaps 12 to 0 and past-border 17 to 0; suite both themes with the matrix 22 of 23, the one fail slide 19 frame 4 at 37 words, decided: drop "again, now" from s19-w1 in round 04; rule C leftovers (277 line pieces where drawings touch) accepted; the twelve references byte-identical. Brief 04 written (briefs/04-fix-6-5.md); implementer spawned in session, scratch /tmp/claude-0/s/083988617994/scratchpad/impl04. Report 04 in; review 04 accepted (reviews/04-fix-6-5.md): deck 6.5 c447f0ac53818b335719ec7ec65df645 (sliced labels 422 to 0; all 168 frames at rest pixel-identical to before in both themes; every audit passes, bench 521, xcheck 131 of 131); deck 6.6 0b10674de0ee21a70fd5026821398223 (light suite 17 of 17). main had moved to ac18fb2 (mockups/ only, no overlap). FINAL.md updated. Merge prep 2 08ed371 (workshop/artifacts removed; history at 72da323); merged into main at 148464c with --no-ff and pushed; all thirteen decks rebuilt on the merged tree byte-identical to the table; this final record commit on main, the branch fast-forwarded to it. Workshop done.
+Workshop 2.2, final (orchestrator session 01QHCxin, 2026-12-24):
+- **Merged** into main at **ffa35c02** (--no-ff, from workshop/unit2-2-2 at 02130917). main was still 0861055 at the merge; nothing needed re-merging. No pull request.
+- **Deck** unit2/slides-2-2.html, md5 **aecc460e5d5383ed31a5e8ee85fe8108** (22 slides, 140 frames, 1.5 periods).
+- **Suites:** suite.py 2 2 --theme both --matrix 23 of 23 PASS. On the branch before the merge, xcheck 2.2 92 of 92; xcheck 2.1 137 of 137, its xcheck.json byte-identical to the step 00 reference. build.py --all on main: all 21 registered decks rebuild to the md5s below.
+- **R1** (slide 12 frame 7): the rest state was right, but the walk captured it mid-play. The walk shoots each frame a fixed 1100 ms after the press, and all nine plays (1.6 to 2.4 s) were longer. Fix inside the lesson: every play 1000 ms; chem check 16 fails if any stage is still playing at capture. At rest the frame shows 12 protons, 11 electrons, "12 protons: a different element, not a sodium ion", the "magnesium" chip, charge +1. No symbol chip: a bare "Mg" reads as a neutral atom, and "Mg+" pulls away from "a different element".
+- **Text fixes:** slide 20's sample now reads "Its protons never change." The slide 10 card keeps its sentence, because "Radioactive nuclei..." graded FK 9.2.
+- **Records:** handoff tools/slides-kit/docs/handoff-2-2.md; FINAL workshop/FINAL.md; reviews workshop/reviews/01-deck-2-2.md and 02-final-2-2.md. The sheets are in history at 31c77ed (workshop/artifacts/02/sheets/). The 2.2 Slides links are on: the unit2/index.html tile and the lesson-2-2 top bar.
+- **Judgment calls for the teacher:**
+  1. Plays at 1 s: Chadwick's fire shows each event for 0.15 to 0.3 s. If it is too fast on the projector, a small fix splits it into two pressed stages.
+  2. Slide 20's starter "..., but never when ____." no longer matches the two-sentence sample word for word.
+- **Open, kit-wide (no shared change made):**
+  (a) The walk's fixed 1100 ms wait captures any longer play mid-play, in every deck. A fix would make the walk wait for the sim to be idle; that is an audit change, so it needs your word.
+  (b) The shared re-flow zoom checks child elements but not bare text, so nowrap text in a zoom unit can run off screen while the zoom audit passes. 2.2 uses a lesson CSS rule; other decks are unchecked.
+- 2.3 to 2.5 register through the l25 block with no form change; each sets its own "Deck: N slides" in its last step.
 
-### Reference md5s (must stay)
+## Reference md5s (main after the 2.2 merge, build.py --all)
 
 | deck | md5 |
 |---|---|
+| 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
+| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
 | 4.1 | ebd342f1ee0e11c47157141cf3b2a59b |
 | 4.2 | c3fa219a806963f9a66c3baf643153f4 |
 | 5.1 | f5bdd830591d8d23583af5409ad4dc98 |
@@ -21,5 +37,11 @@ waiting_for: nothing
 | 6.2 | d6bab391e43f70dd5f4ff86cb0fa5896 |
 | 6.3 | 5a2509cce625d89cd171bbe7ccbf23be |
 | 6.4 | 6304c51deec914c3d57f4e020f518264 |
-| 6.5 | c447f0ac53818b335719ec7ec65df645 (round 04) |
-| 6.6 | 0b10674de0ee21a70fd5026821398223 (round 04) |
+| 6.5 | c447f0ac53818b335719ec7ec65df645 |
+| 6.6 | 0b10674de0ee21a70fd5026821398223 |
+| 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 |
+| 3.1 | fc71d7c28273a4482df585531946a64c |
+| 2.2 | aecc460e5d5383ed31a5e8ee85fe8108 |
+| 7.3 | dc327a29a4d8611327a7ff659e15eb22 |
+| 7.2 | 150d619dead870595509d0059b792b80 |
+| 7.4 | 9acd0f50167c1a662c060628022ab23a |

@@ -1,0 +1,797 @@
+<script>
+/* ===== Animations for Lesson 1.1, Scientific investigations (workshop/plan/1-1.md revision 2, section 4; brief 01).
+   Nine animations, 36 stages: phone 3, aquarium 3, studies 3, jarTest 10, lawTheory 3, safetyLab 3, sds 4, ghs 3, plan 4. Each is a
+   Deck.sim over Deck.canvasSim with named stages; Back replays a stage exactly; tweens 700 ms (a press fades in what the stage before
+   did not have), except the plays: noon 2.4 s, day5 3 s, sun 1.5 s, days 2.5 s, theory 2 s, each eased from rest to rest (a cosine
+   ease: the peak speed is pi/2 times the mean, 400 px/s or less). A stage that moves opens at rest on its own frame and plays on the
+   next press (6.2's brief 02c): the stage before it is its start, at rest; a press during a play finishes it (the runtime); under
+   reduced motion every stage is its end state. No live stage, no 3D.
+   Unit 1 color code (plan section 3): roles get colors, values never do. Observation --accent, inference --e, the independent variable
+   --iv (its label line and the chips of its values), the dependent variable --dv (its label line and its tags), controlled variables
+   --muted chips with an "=" mark, the control group a 3 px dashed --ink ring with the chip "control group: no food"; every reading,
+   count and percent --ink; label lines and captions --muted. Real-world symbols keep their own colors in both themes: the GHS
+   pictograms (a white diamond with a #d8231f border and a black symbol, drawn as the reading's ghs() draws them) and the safety signs
+   (equipment: a --safe #1f7a4d square with a white number; a hazard: a --warnY #f7c600 triangle with a black edge and number). The
+   lesson tints of css-11 are for shapes only. No --bad or --ok on any drawing.
+   Labels 36 px or more (readouts 40 px or more); shapes 60 px or more; no label crosses another or cuts a shape; chips stand beside
+   drawings; every drawing 12 px or more inside its panel.
+   Code copied from parts/lessons/6-6/sims.html (the drawing helpers, the dry render drawn(), the zoom units with enclose(), apart()
+   and fitCrops(), the room and the panel, the caption lines, the parts painter) and adapted; lessons never import each other. The
+   drawings are adapted from the reading's own (unit1/reading-1-1.html: the tank, LAB, ghs()) and drawn for the projector. ===== */
+(function(){
+const D=window.Deck;
+const {clamp,lerp}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+
+/* ---------- lesson data: workshop/lessons/1-1.md ("The models' data", the card sets) and the plan's slides; no other numbers ---------- */
+/* the class aquarium (DAYS): the day, the strip thermometer (°C) and the light probe (% of its light through 10 cm of tank water) */
+const AQ={day1:{n:'Day 1',wd:'Monday',temp:'25.0',light:98},day5:{n:'Day 5',wd:'Friday',temp:'26.5',light:71}};
+const PROBE_CM=10;
+/* the jar test: 500 mL of clean tank water in each of four jars; 0, 1, 2, 4 pinches of fish food; two days; light passing through (%) */
+const JAR={mL:500,pinches:[0,1,2,4],days:2,light:[97,90,82,64]};
+/* SORTS.jar's controlled variables, as the plan's four "=" chips */
+const JCTRL=['500 mL each','same shelf, out of the sun','same kind of food','two days'];
+/* SORTS.kind's temperature study (the I do): two jars at 20 °C, two at 30 °C, the same food; the reading gives no results */
+const WARM={temps:['20','20','30','30']};
+/* the hook (plan slide 2): a phone at 7:00 a.m. and at noon */
+const PH={am:{h:7,pct:100},noon:{h:12,pct:20}};
+/* the safety scene (SPOTS): number, name, equipment (1) or hazard (0), left to right */
+const SPOTS=[[1,'Safety shower',1],[2,'Fire extinguisher',1],[3,'Eyewash station',1],[4,'Open ethanol bottle beside a hot plate',0],
+  [5,'Student pouring with goggles pushed up',0],[6,'Drink on the bench',0],[7,'Backpack in the aisle',0],[8,'Fume hood',1]];
+/* the sample SDS (OSHA Appendix D's sixteen sections) and the panel lines of plan section 4 (each the sheet's line or a reported cut) */
+const SDSN=['Identification','Hazard(s) identification','Composition/information on ingredients','First-aid measures','Fire-fighting measures',
+  'Accidental release measures','Handling and storage','Exposure controls/personal protection','Physical and chemical properties',
+  'Stability and reactivity','Toxicological information','Ecological information','Disposal considerations','Transport information',
+  'Regulatory information','Other information'];
+const SDSP={grid:{sec:null,lines:['16 sections, in the same order on every sheet.']},
+  s2:{sec:2,pict:['flame','exclam'],signal:'Danger',lines:['H225 Highly flammable liquid and vapor.','H319 Causes serious eye irritation.',
+    'P210 Keep away from heat, hot surfaces, sparks and open flames.','P280 Wear eye protection and gloves.']},
+  s9:{sec:9,lines:['Clear, colorless liquid.','Boiling point: 78 °C.','Flash point: 13 °C.']},
+  s4:{sec:4,lines:['Eyes: rinse cautiously with water for several minutes.','In a school lab: 15 minutes at the eyewash station.']}};
+const SDSB='Safety Data Sheet · Ethanol',SDSS='A sample sheet made for this lesson.';
+/* the GHS pictograms (GHSN, MEANS) in the chart's order */
+const GHSO=['flame','oxidizer','exclam','corrosion','skull','health','gas','bomb','env'];
+const GHSN={flame:'Flame',exclam:'Exclamation mark',corrosion:'Corrosion',skull:'Skull and crossbones',health:'Health hazard',gas:'Gas cylinder',
+  bomb:'Exploding bomb',oxidizer:'Flame over circle',env:'Environment'};
+const MEANS={flame:'catches fire easily',oxidizer:'helps other things burn',exclam:'irritates skin or eyes, or is harmful',skull:'poisonous in small amounts',
+  health:'serious long-term harm, such as cancer',gas:'gas under pressure',bomb:'can explode',corrosion:'burns skin, eyes or metal',env:'harms water life'};
+/* the captions (plan call 10; brief A1) */
+const CAP={aq:['Fictional classroom data.','The probe shines light through 10 cm of water.'],jar:['Fictional classroom data.'],lab:['A drawing of a school lab.'],
+  ghs:['Drawn in code, simplified for the screen.'],law:['A model drawn for this lesson.','The two colors are two kinds of atoms.']};
+
+/* ---------- drawing helpers (6.6's, copied; text runs are plain here: 1.1 draws no formula, and its hazard codes keep their digits) ---------- */
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+let SAID=null;
+const said=(g,s)=>{if(SAID&&g.ctx.globalAlpha>.5)SAID.push(String(s))};
+const tw=(g,s,px,wt)=>{g.ctx.font=(wt||700)+' '+px+'px '+SANS;return g.ctx.measureText(String(s)).width};
+const textRuns=(s,px,col)=>[{t:String(s),px,dy:0,col:col||'ink'}];
+const runsW=(g,R)=>R.reduce((a,r)=>a+tw(g,r.t,r.px,r.wt),0);
+/* the vertical extent of runs about their baseline (em boxes as the layout audit records them: top .8 em above, .2 em below) */
+const runsV=R=>({up:Math.max(...R.map(r=>.8*r.px-r.dy)),dn:Math.max(...R.map(r=>.2*r.px+r.dy))});
+function drawRuns(g,R,x,yb,col){const out=[];R.forEach(r=>{const w=tw(g,r.t,r.px,r.wt),c=col||g.c(r.col);
+  if(r.t.trim())g.text(r.t,x,yb+r.dy,r.px,{align:'left',base:'alphabetic',color:c,wt:r.wt});out.push({t:r.t,x0:x,x1:x+w,y0:yb+r.dy-.8*r.px,y1:yb+r.dy+.2*r.px});x+=w});return out}
+/* a text line centred on y (its em box centred there); align left, right or center about x; returns its box */
+function line(g,s,x,y,px,col,o){o=o||{};const R=textRuns(s,px),w=runsW(g,R),x0=o.align==='center'?x-w/2:o.align==='right'?x-w:x,yb=y+.3*px;
+  said(g,s);drawRuns(g,R,x0,yb,col);const v=runsV(R);return {x0,x1:x0+w,y0:yb-v.up,y1:yb+v.dn,w}}
+const lineW=(g,s,px)=>runsW(g,textRuns(s,px));
+/* a label line (36 px, --muted unless o.color) and plain text (--ink) */
+const lab=(g,s,x,y,o)=>{o=o||{};return line(g,s,x,y,o.px||36,o.color||g.c('muted'),o)};
+const say=(g,s,x,y,px,o)=>{o=o||{};return line(g,s,x,y,px,o.color||g.c('ink'),o)};
+/* a chip: the text inside a rounded box in its role's colour (or --ink); the box holds the em box with 10 px to spare, o.pad px each side */
+const chipW=(g,s,px,pad)=>lineW(g,s,px||36)+2*(pad==null?18:pad);
+const chipH=px=>Math.round((px||36)+20);
+function chip(g,s,x,y,col,o){o=o||{};const px=o.px||36,pad=o.pad==null?18:o.pad,w=chipW(g,s,px,pad),h=chipH(px),x0=o.align==='left'?x:o.align==='right'?x-w:x-w/2,y0=y-h/2;
+  said(g,s);g.rrect(x0,y0,w,h,14,o.fill||D.mix(col,g.c('card'),.86),col,3);line(g,s,x0+pad,y,px,o.ink||col);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
+/* a neutral chip: --ink text on --card2, a 2 px --line outline (a reason, "more food, less light") */
+function nchip(g,s,x,y,o){o=o||{};return chip(g,s,x,y,g.c('line'),Object.assign({fill:g.c('card2'),ink:g.c('ink')},o))}
+/* the smallest primary shape of the last paint, for the 60 px rule */
+function stats(){let m=Infinity;return {reset(){m=Infinity},add(d){if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null}}}
+/* a sub-unit's box in host px; one narrower than 250 px and lower than 130 px grows about its centre (sims-55) */
+const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
+const ub=(b,label,pad)=>{pad=pad==null?8:pad;return unit(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad,label)};
+const uni2=(a,b)=>a&&b?{x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)}:a||b;
+const box=(x,y,w,h)=>({x0:x,y0:y,x1:x+w,y1:y+h});
+/* what the painter draws at a stage, as boxes in host px (6.6's drawn(), copied): every label where it is drawn (its ink box), every
+   other fill and stroke as a 'path' box; the panel's own background left out */
+function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
+  const add=(x0,y0,x1,y1,t,s)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape',s})};
+  const ft=ctx.fillText.bind(ctx);ctx.fillText=function(s,x,y,mw){const out=ft(s,x,y,mw);s=String(s);
+    if(s.trim()){const m=ctx.measureText(s);add(x-m.actualBoundingBoxLeft,y-m.actualBoundingBoxAscent,x+m.actualBoundingBoxRight,y+m.actualBoundingBoxDescent,'label',s)}
+    return out};
+  let pb=null;const pt=(x,y)=>{const q=ctx.getTransform().transformPoint(new DOMPoint(x,y));if(!pb)pb={x0:q.x,y0:q.y,x1:q.x,y1:q.y};else{pb.x0=Math.min(pb.x0,q.x);pb.y0=Math.min(pb.y0,q.y);pb.x1=Math.max(pb.x1,q.x);pb.y1=Math.max(pb.y1,q.y)}};
+  const wr=(n,f)=>{const o=ctx[n].bind(ctx);ctx[n]=function(...a){f(...a);return o(...a)}};
+  wr('beginPath',()=>{pb=null});wr('moveTo',(x,y)=>pt(x,y));wr('lineTo',(x,y)=>pt(x,y));wr('quadraticCurveTo',(a,b,x,y)=>{pt(a,b);pt(x,y)});wr('bezierCurveTo',(a,b,c,d,x,y)=>{pt(a,b);pt(c,d);pt(x,y)});
+  wr('arc',(x,y,r)=>{pt(x-r,y-r);pt(x+r,y+r)});wr('ellipse',(x,y,rx,ry)=>{const r=Math.max(rx,ry);pt(x-r,y-r);pt(x+r,y+r)});wr('rect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});wr('roundRect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});
+  const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
+  wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
+  wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
+  const W={badge(x,y,txt,col,r){const R=r||36;add(x-R,y-R,x+R,y+R);return g.badge(x,y,txt,col,r)},
+    circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+    rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
+  const sv=SAID;SAID=null;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv}
+  return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
+/* every drawn box whose centre lies inside a sub-unit lies wholly inside it: the unit grows to hold it, 4 px clear (6.6's, copied) */
+function enclose(U,B){B=B.filter(b=>b.t!=='path');return U.map(u=>{if(u.el)return u;const r0={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};let x0=r0.x0,y0=r0.y0,x1=r0.x1,y1=r0.y1;
+  for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>r0.x0&&cx<r0.x1&&cy>r0.y0&&cy<r0.y1))continue;
+    if(b.x0<x0+1)x0=b.x0-4;if(b.y0<y0+1)y0=b.y0-4;if(b.x1>x1-1)x1=b.x1+4;if(b.y1>y1-1)y1=b.y1+4}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0,_r0:r0})})}
+/* no two units start at one corner (the runtime tells them apart by it) */
+function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j];
+  if(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3){const c=a.w*a.h>=b.w*b.h?a:b;c.x-=6;c.y-=6;c.w+=12;c.h+=12;moved=true}}if(!moved)break}return U}
+/* the crop of a canvas unit never slices a label and leaves out a neighbour's shape where it can; the pad stops before the nearest
+   label or shape outside (6.6's fitCrops, brief 03, copied) */
+const PADMAX=12;
+function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
+  const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
+  const lab=B.filter(b=>b.t==='label'),cen=(b,r)=>{const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1};
+  const inR=(b,r,m)=>b.x0>=r.x0+m&&b.x1<=r.x1-m&&b.y0>=r.y0+m&&b.y1<=r.y1-m,outR=(b,r,m)=>b.x1<=r.x0-m||b.x0>=r.x1+m||b.y1<=r.y0-m||b.y0>=r.y1+m;
+  const cutL=(b,r)=>!inR(b,r,CL)&&!outR(b,r,CL),big=r=>r.x1-r.x0>=242||r.y1-r.y0>=126,area=r=>(r.x1-r.x0)*(r.y1-r.y0);
+  const R0=U.map(u=>u.el?null:(u._r0||{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),holds=(a,b)=>a.x0<=b.x0+1&&a.y0<=b.y0+1&&a.x1>=b.x1-1&&a.y1>=b.y1-1;
+  const out=U.map((u,i)=>{if(u.el)return u;const r0=R0[i];let r={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};
+    const own=B.filter(b=>b.t!=='path'&&cen(b,r0)),ownP=B.filter(b=>b.t==='path'&&cen(b,r0)&&inR(b,r,0)),cut=[];
+    const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
+    const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
+    const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;const q=leave(L,CL,true)||leave(L,CL,false);
+      if(q){r=q;continue}
+      if(others(L))cut.push(L.s);
+      r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
+    for(const b of B){if(b.t==='label'||own.includes(b)||ownP.includes(b)||inR(b,r,0)||outR(b,r,0))continue;const q=leave(b,0,true);if(q)r=q}
+    const padOf=r=>{let P=PADMAX;for(const b of B){if(own.includes(b)||!outR(b,r,0))continue;const gx=Math.max(b.x0-r.x1,r.x0-b.x1),gy=Math.max(b.y0-r.y1,r.y0-b.y1);P=Math.min(P,Math.max(gx,gy)-(b.t==='label'?CL:0))}return Math.max(0,Math.floor(P*10)/10)};
+    const RAD=16,crop=(r,P)=>({x0:r.x0-P,y0:r.y0-P,x1:r.x1+P,y1:r.y1+P}),inCorner=(l,c)=>[[l.x0,l.y0],[l.x1,l.y0],[l.x0,l.y1],[l.x1,l.y1]].some(([x,y])=>{
+      const cx=x<c.x0+RAD?c.x0+RAD:x>c.x1-RAD?c.x1-RAD:null,cy=y<c.y0+RAD?c.y0+RAD:y>c.y1-RAD?c.y1-RAD:null;return cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>RAD-CL});
+    let P=padOf(r);
+    for(let n=0;n<6;n++){const c=crop(r,P),L=own.find(b=>b.t==='label'&&inCorner(b,c));if(!L)break;const up=L.y0-c.y0<c.y1-L.y1,lf=L.x0-c.x0<c.x1-L.x1;
+      const q=[up?{...r,y0:r.y0-8}:{...r,y1:r.y1+8},lf?{...r,x0:r.x0-8}:{...r,x1:r.x1+8}].find(q=>!lab.some(l=>!own.includes(l)&&cutL(l,crop(q,padOf(q)))));if(!q)break;r=q;P=padOf(r)}
+    const v=Object.assign({},u,{x:r.x0,y:r.y0,w:r.x1-r.x0,h:r.y1-r.y0,_P:P});delete v._r0;if(cut.length)v.cut=cut;return v});
+  const R=out.filter(u=>!u.el);for(let n=0;n<4;n++){let moved=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3))continue;
+    const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
+    const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
+  return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
+/* the room an animation has: the whole host, or on a wide slide the host left of its side column (.sidecol) and above its band
+   (.ptrow), whichever the frame shows (6.6's, copied); everything is drawn 12 px or more inside the panel's border, strokes included (x0 = 18) */
+function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full';
+  if(host.closest('.sidecol'))mode='col';
+  else if(host.classList.contains('blk')&&!shown(host)){}
+  else if(par){const side=par.querySelector(':scope>.sidecol'),bands=[...par.querySelectorAll(':scope>.ptrow')].filter(shown);
+    if(shown(side)&&side.offsetWidth<I.w-200){w=I.w-side.offsetWidth-32;mode='side'}
+    if(bands.length){h=I.h-Math.max(...bands.map(b=>b.offsetHeight))-18;mode=mode==='side'?'side+band':'band'}}
+  return {w,h,mode,x0:18,y0:18,x1:w-18,y1:h-18,W:w-36,H:h-36}}
+function panel(g,R){g.rrect(3,3,R.w-6,R.h-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
+const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
+/* a caption: each sentence on one line where the lines fit together, else split at its sentences, then at its words (36 px, --muted) */
+function capLines(g,texts,maxW){const all=texts.join(' ');if(tw(g,all,36)<=maxW)return [all];const out=[];
+  const wrap=t=>{const s=t.split(/\s+/);let cur='';const res=[];s.forEach(x=>{const nx=cur?cur+' '+x:x;if(tw(g,nx,36)<=maxW)cur=nx;else{if(cur)res.push(cur);cur=x}});if(cur)res.push(cur);return res};
+  texts.forEach(t=>{if(tw(g,t,36)<=maxW)out.push(t);else wrap(t).forEach(q=>out.push(q))});return out}
+const capH=L=>36+(L.length-1)*42;
+function drawCap(g,L,x,y,al){L.forEach((t,i)=>lab(g,t,x,y+18+i*42,{align:al||'left'}))}
+/* wraps a label to lines no wider than maxW (36 px), at its words */
+function wrapLab(g,s,maxW,px){px=px||36;if(lineW(g,s,px)<=maxW)return [s];const out=[];let cur='';s.split(' ').forEach(x=>{const n=cur?cur+' '+x:x;if(lineW(g,n,px)<=maxW)cur=n;else{if(cur)out.push(cur);cur=x}});if(cur)out.push(cur);return out}
+/* a dashed outline (the control group's ring) */
+function dashed(g,x,y,w,h,r,col,lw){const c=g.ctx;c.save();c.setLineDash([12,9]);c.beginPath();c.roundRect(x,y,w,h,r);c.lineWidth=lw||3;c.strokeStyle=col;c.stroke();c.restore()}
+/* an arrow (shaft and head) */
+function arrow(g,x0,y0,x1,y1,col,lw){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=20,c=g.ctx;g.line(x0,y0,x1-Math.cos(a)*8,y1-Math.sin(a)*8,col,lw);
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));c.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill()}
+/* the cosine ease of every play (from rest to rest; peak speed pi/2 times the mean) */
+const easeS=k=>.5-.5*Math.cos(Math.PI*clamp(k,0,1));
+/* the parts painter (6.6's, copied): plan(s) gives {parts:[{key, draw(k)}]}; a part whose key the stage before did not have fades in
+   over the tween; a part marked play runs with the tween's k when its stage plays from the stage before it; the rest is drawn at rest */
+function paintParts(g,L,prevKeys,I,playing){const c=g.ctx;L.parts.forEach(q=>{const fresh=prevKeys&&!prevKeys.has(q.key);c.save();
+  if(fresh&&!(q.play&&playing))c.globalAlpha*=Math.max(.02,I.k);q.draw(playing?I.k:1);c.restore()})}
+const r1=v=>Math.round(v*10)/10;
+/* every animation of 1.1: stages S, the plays PLAY {stage: the stage it plays from}, their lengths, plan(g, stage, room, info, stats)
+   -> {parts, units, facts, fits, mv (the moving points' positions)}, meta(stage) -> its facts. The draw records the last paint
+   (stage, room, facts, texts, the smallest shape) and, during a play, each paint's moving points with its time (meta().motion) */
+function mk(host,spec){const st=stats(),params={};spec.S.forEach((s,i)=>params[s]={i});let last={},MV=[],mvKey='';
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage;
+    /* a frame that sets the stage already showing (the runtime keeps the stage before it as "from" and restarts the tween): drawn at
+       rest, so nothing fades in or plays again; a real change has I.t equal to the tween's elapsed time */
+    if(!I.dry&&I.k<1&&I.from!==s&&I.t*1000-I.k*(spec.PMS[s]||700)>120)I=Object.assign({},I,{k:1,from:s});
+    const playing=!I.dry&&spec.PLAY[s]===I.from&&I.k<1;
+    const L=spec.plan(g,s,R,Object.assign({},I,{playing}),st);let prev=null;
+    if(I.from&&I.from!==s&&I.k<1&&spec.S.includes(I.from))prev=new Set(spec.plan(g0(),I.from,R,Object.assign({},I,{stage:I.from,dry:true,k:1,playing:false}),stats()).parts.map(q=>q.key));
+    paintParts(g,L,prev,I,playing);
+    if(!I.dry&&spec.PLAY[s]&&L.mv){const key=I.from+'>'+s;if(playing){if(mvKey!==key||!MV.length||MV[MV.length-1].k>I.k){MV=[];mvKey=key}MV.push({t:performance.now(),k:I.k,P:L.mv})}}
+    last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],facts:L.facts,fits:L.fits,texts:said_.slice(),minShape:st.min,playing};SAID=null}
+  return D.canvasSim(host,{stages:spec.S,params,dur:Object.fromEntries(spec.S.map(s=>[s,spec.PMS[s]||700])),draw,
+    units:(p,I)=>{const R=room(host,I);const B=drawn(draw,p,I);return fitCrops(apart(enclose(spec.plan(g0(),I.stage,R,Object.assign({},I,{dry:true,from:I.stage,k:1,playing:false}),stats()).units,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s;return Object.assign({stage:s,play:spec.PLAY[s]||null,playMs:spec.PMS[s]||null},spec.meta(s),
+      {room:cur?last.room:null,R:cur?last.R:null,fits:cur?last.fits:null,facts:cur?last.facts:null,texts:cur?last.texts:null,minShape:cur?last.minShape:null,
+       motion:mvKey.endsWith('>'+s)?MV.map(m=>({t:Math.round(m.t*10)/10,k:Math.round(m.k*1000)/1000,P:m.P})):null,live:false})}})}
+
+/* ---------- the shared painters (the tank, a jar, the window, a pictogram, the lab): jarTest, studies, safetyLab, ghs, sds and plan all
+   draw with them, so slide 19's plan is the same drawing as the pictures it reviews ---------- */
+const FIX={ink:'#10201c',white:'#ffffff',black:'#000000'};
+const frameC=g=>D.mix(g.c('ink'),g.c('card'),.12);
+/* a plant (the reading's three: a clump of long strap leaves, a rosette of broad leaves, a stem with pairs of leaves), rooted at
+   (x, y), h tall; drawn as paths in --plant with a darker edge */
+/* a plant (paths); blurred (day 5) by drawing it small on a scratch canvas and stretching it back: a soft edge at a few ms a paint,
+   where a canvas blur filter costs a whole frame or more on a classroom laptop */
+function plant(g,kind,x,y,h,blur){const col=g.c('plant'),edge=D.mix(col,g.c('ink'),.35);
+  if(blur>.01){const bw=kind==='rosette'?h*1.05+14:kind==='strap'?78:40,bx=x-bw,by=y-h-24,bh=h+34,sc=1/(1+3*clamp(blur,0,1));
+    const oc=document.createElement('canvas');oc.width=Math.max(2,Math.ceil(2*bw*sc));oc.height=Math.max(2,Math.ceil(bh*sc));const o=oc.getContext('2d');
+    o.scale(oc.width/(2*bw),oc.height/bh);o.translate(-bx,-by);plantPaths(o,kind,x,y,h,col,edge);
+    const c=g.ctx;c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(oc,bx,by,2*bw,bh);c.restore();return}
+  const c=g.ctx;c.save();plantPaths(c,kind,x,y,h,col,edge);c.restore()}
+function plantPaths(c,kind,x,y,h,col,edge){
+  c.lineCap='round';c.lineJoin='round';
+  if(kind==='strap'){[[-26,-.9],[-12,-1],[0,-1],[14,-.95],[28,-.85]].forEach(([dx,f],i)=>{c.beginPath();c.moveTo(x+dx*.3,y);
+      c.bezierCurveTo(x+dx*.5,y-h*.4,x+dx*1.4+(i%2?10:-10),y-h*.7*-f,x+dx*1.6,y-h*Math.abs(f));c.lineWidth=13;c.strokeStyle=edge;c.stroke();c.lineWidth=9;c.strokeStyle=col;c.stroke()})}
+  else if(kind==='rosette'){[[-58,.55],[-30,.85],[0,1],[30,.85],[58,.55]].forEach(([a,f])=>{const t=a*Math.PI/180,L=h*f;c.save();c.translate(x,y);c.rotate(t);
+      c.beginPath();c.ellipse(0,-L/2,Math.max(10,h*.13),L/2,0,0,Math.PI*2);c.fillStyle=col;c.fill();c.lineWidth=2.5;c.strokeStyle=edge;c.stroke();c.restore()})}
+  else{c.beginPath();c.moveTo(x,y);c.lineTo(x,y-h);c.lineWidth=6;c.strokeStyle=edge;c.stroke();
+    for(let i=1;i<=5;i++){const yy=y-h*i/5.4;[-1,1].forEach(sd=>{c.beginPath();c.ellipse(x+sd*16,yy,16,7,sd*-.35,0,Math.PI*2);c.fillStyle=col;c.fill();c.lineWidth=2;c.strokeStyle=edge;c.stroke()})}}}
+/* the class tank as a side view (the reading's model): a dark frame with open glass, water (clear, or clouded toward --cloud), gravel,
+   the white film on the gravel (day 5), a filter in the back corner with its top above the water, three plants (the two at the back
+   blur on day 5), the strip thermometer on the front glass with its reading (#10201c 40 px on white, fixed: it is a printed strip),
+   and the light probe: an emitter and a sensor clipped at the front-left corner 10 cm apart (one sixth of the tank's width, to scale),
+   the beam across that gap only (--beam, its strength the reading's share) and the bracket "10 cm" under the gap. Returns the parts'
+   boxes. o = {cloud, film, blur, temp, light (number), probe, therm, bracket} */
+function tankPic(g,x,y,w,h,o,st){const c=g.ctx,fr=frameC(g),gh=Math.max(26,h*.15),wy=y+20,out={};
+  /* water, gravel, film */
+  c.save();c.beginPath();c.rect(x,wy,w,y+h-wy);c.fillStyle=D.mix(g.c('water'),g.c('cloud'),o.cloud||0);c.fill();c.restore();
+  const gy=y+h-gh;c.save();c.beginPath();c.rect(x,gy,w,gh);c.fillStyle=g.c('gravel');c.fill();
+  /* a fixed scatter of pebbles (paths) */
+  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;c.fillStyle=D.mix(g.c('gravel'),g.c('ink'),.25);
+  for(let i=0;i<Math.round(w/9);i++){c.beginPath();c.arc(x+6+rnd()*(w-12),gy+6+rnd()*(gh-10),2.5+rnd()*3,0,Math.PI*2);c.fill()}c.restore();
+  if((o.film||0)>.01){c.save();c.globalAlpha*=Math.min(1,o.film);c.beginPath();c.roundRect(x+4,gy-10,w-8,12,6);c.fillStyle=g.c('film');c.fill();c.lineWidth=1.5;c.strokeStyle=FIX.ink;c.stroke();c.restore()}
+  /* the back plants (blur on day 5), the cloud over them, the front plant */
+  const ph=h-gh-40;plant(g,'strap',x+w*.40,gy+2,ph*.78,o.blur||0);plant(g,'stem',x+w*.74,gy+2,ph*.72,o.blur||0);
+  if((o.cloud||0)>.01){c.save();c.globalAlpha*=.45*o.cloud;c.fillStyle=g.c('cloud');c.fillRect(x,wy,w,gy-wy);c.restore()}
+  plant(g,'rosette',x+w*.57,gy+2,ph*.5,0);if(st)st.add(Math.min(ph*.5,h));
+  /* the filter in the back corner: a box from above the rim down into the water */
+  const fw=Math.max(34,w*.065),fx=x+w-fw-14;g.rrect(fx,y-18,fw,h*.5+18,8,g.c('metal'),g.c('ink'),3);out.filter=box(fx,y-18,fw,h*.5+18);
+  /* the water line and the frame */
+  c.save();c.beginPath();c.moveTo(x,wy);c.lineTo(x+w,wy);c.lineWidth=2;c.strokeStyle=D.mix(g.c('water'),g.c('ink'),.6);c.stroke();c.restore();
+  g.rrect(x,y,w,h,8,null,fr,7);g.rrect(x-8,y+h-16,w+16,16,5,fr,null);g.rrect(x-6,y-6,w+12,12,5,fr,null);out.tank=box(x-8,y-6,w+16,h+6);if(st)st.add(Math.min(w,h));
+  /* the probe: emitter and sensor clips 10 cm apart at the front-left corner, the beam between them, the bracket under */
+  if(o.probe){const gap=w/6,ex=x+22,pw=16,ph2=Math.max(70,h*.32),px1=ex+pw+gap,by=y+ph2*.62,bt=y+ph2;
+    if(o.light!=null){c.save();c.globalAlpha*=clamp(o.light/100,0,1);c.beginPath();c.rect(ex+pw,by-9,gap,18);c.fillStyle=g.c('beam');c.fill();c.restore()}
+    g.rrect(ex,y-12,pw,ph2+12,5,g.c('metal'),g.c('ink'),2);g.rrect(px1,y-12,pw,ph2+12,5,g.c('metal'),g.c('ink'),2);
+    out.probe=box(ex,y-12,px1+pw-ex,ph2+12);out.gap=[ex+pw,px1];out.beamY=by;
+    if(o.bracket!==false){const yb=bt+14,c2=g.c('ink');g.line(ex+pw,yb,px1,yb,c2,3);g.line(ex+pw,yb-8,ex+pw,yb+8,c2,3);g.line(px1,yb-8,px1,yb+8,c2,3);
+      const L=say(g,PROBE_CM+' cm',(ex+pw+px1)/2,yb+14+18,36,{align:'center'});out.bracket=uni2(box(ex+pw,yb-8,gap,16),L)}}
+  /* the strip thermometer on the front glass */
+  if(o.therm!==false&&o.temp){const t=o.temp+' °C',tw2=tw(g,t,40)+32,tx=x+w*.30,ty=y+h*.22;g.rrect(tx,ty,tw2,58,10,FIX.white,FIX.ink,3);
+    say(g,t,tx+16,ty+29,40,{color:FIX.ink});out.therm=box(tx,ty,tw2,58);out.thermText=t}
+  return out}
+/* a jar of tank water: a glass jar (--glass, --ink edge) with water to its 500 mL line (clear, or clouded toward --cloud), the line
+   marked "500 mL" inside the water; o = {cloud, label, probe (clip-on emitter and sensor on its walls), therm (a thermometer in it)} */
+const JW=150,JH=160;
+function jarPic(g,x,y,w,h,o,st){o=o||{};const c=g.ctx,top=y+12,wl=y+h*.36,out={};
+  g.rrect(x,top,w,h-12,16,g.c('glass'),g.c('ink'),3);
+  c.save();c.beginPath();c.roundRect(x+3,wl,w-6,y+h-wl-3,[0,0,13,13]);c.fillStyle=D.mix(g.c('water'),g.c('cloud'),o.cloud||0);c.fill();c.restore();
+  g.rrect(x-6,y,w+12,16,6,D.mix(g.c('glass'),g.c('ink'),.15),g.c('ink'),3);
+  c.save();c.setLineDash([10,7]);g.line(x+10,wl,x+w-10,wl,g.c('ink'),3);c.restore();
+  if(o.label!==false){const L=say(g,JAR.mL+' mL',x+w/2,wl+12+18,36,{align:'center'});out.label=L}
+  if(o.probe){const ph=46,py=wl+(y+h-wl)*.5-ph/2;g.rrect(x-10,py,14,ph,4,g.c('metal'),g.c('ink'),2);g.rrect(x+w-4,py,14,ph,4,g.c('metal'),g.c('ink'),2);out.probe=box(x-10,py,w+20,ph)}
+  if(o.therm){const tx=x+w-34,t0=y+22,t1=y+h-26;g.line(tx,t0,tx,t1,g.c('ink'),9);g.line(tx,t0+4,tx,t1,FIX.white,4);g.circle(tx,t1+6,9,g.c('ink'));}
+  if(st)st.add(Math.min(w,h));out.jar=box(x-6,y,w+12,h);return out}
+/* a window with the sun in its glass, its sill reaching left, a pale sunlit band on the sill and a wedge of light onto it (paths) */
+function windowPic(g,x,y,w,h,sillX,sillH){const c=g.ctx,ink=g.c('ink'),out={};
+  c.save();c.beginPath();c.rect(x,y,w,h);c.fillStyle=D.mix(g.c('glass'),g.c('beam'),.25);c.fill();c.lineWidth=6;c.strokeStyle=frameC(g);c.stroke();
+  c.beginPath();c.moveTo(x+w/2,y);c.lineTo(x+w/2,y+h);c.moveTo(x,y+h*.5);c.lineTo(x+w,y+h*.5);c.lineWidth=4;c.stroke();
+  /* the sun: a disc with eight rays (--beam, --ink outline) */
+  const sx=x+w*.5,sy=y+h*.25,sr=Math.min(w,h)*.16;for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(sx+Math.cos(a)*(sr+8),sy+Math.sin(a)*(sr+8));c.lineTo(sx+Math.cos(a)*(sr+22),sy+Math.sin(a)*(sr+22));c.lineWidth=4;c.lineCap='round';c.strokeStyle=ink;c.stroke()}
+  c.beginPath();c.arc(sx,sy,sr,0,Math.PI*2);c.fillStyle=g.c('beam');c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+  /* the wedge of light and the sill with its sunlit band */
+  c.globalAlpha*=.35;c.beginPath();c.moveTo(x,y+h*.55);c.lineTo(x,y+h);c.lineTo(sillX,y+h);c.closePath();c.fillStyle=g.c('beam');c.fill();c.globalAlpha/=.35;
+  c.beginPath();c.rect(sillX,y+h,x+w-sillX,sillH);c.fillStyle=frameC(g);c.fill();
+  c.beginPath();c.rect(sillX,y+h-6,x+w-sillX,6);c.fillStyle=g.c('beam');c.fill();c.restore();
+  out.win=box(x,y,w,h);out.sill=box(sillX,y+h,x+w-sillX,sillH);out.sun=[sx,sy,sr];return out}
+/* a GHS pictogram as the reading's ghs() draws it (100-unit box: the diamond M50 4 L96 50 L50 96 L4 50 Z, white, a 7-unit #d8231f
+   border with round joins; the symbol black), centred on (cx, cy), S px from vertex to vertex over the border. The white field is
+   drawn as a rotated square (the painter's rrect), so the layout audit tests labels against the pictogram's box */
+const FLAME='M50 22c3 9 12 13 12 25 0 4-1 7-3 9 1-6-3-10-6-13 0 6-3 9-6 11-1-5-3-8-6-10 0 7-6 9-6 15 0 3 1 5 3 7-8-2-12-8-12-15 0-12 12-17 15-27 2 4 4 6 6 8 1-4 2-7 3-10z';
+const OXF='M50 20c2 6 9 9 9 17 0 3-1 5-2 6 0-4-2-6-4-8 0 4-2 6-4 7-1-3-2-5-4-6 0 4-4 6-4 9 0 2 1 3 2 4-5-1-8-5-8-9 0-8 8-11 10-17 1 2 3 4 4 5 1-3 1-5 1-8z';
+const P2=d=>new Path2D(d);
+const GSYM={
+  flame:c=>{c.fill(P2(FLAME));c.fillRect(31,70,38,4)},
+  oxidizer:c=>{c.fill(P2(OXF));c.beginPath();c.arc(50,57,11,0,Math.PI*2);c.lineWidth=5;c.strokeStyle=FIX.black;c.stroke();c.fillRect(31,72,38,4)},
+  exclam:c=>{c.beginPath();c.roundRect(45,24,10,34,3);c.fill();c.beginPath();c.arc(50,69,6,0,Math.PI*2);c.fill()},
+  skull:c=>{c.beginPath();c.ellipse(50,40,15,14,0,0,Math.PI*2);c.fill();c.beginPath();c.roundRect(42,49,16,9,2);c.fill();c.fillStyle=FIX.white;
+    c.beginPath();c.arc(44,40,4,0,Math.PI*2);c.fill();c.beginPath();c.arc(56,40,4,0,Math.PI*2);c.fill();c.fillStyle=FIX.black;
+    c.lineWidth=6;c.lineCap='round';c.strokeStyle=FIX.black;c.stroke(P2('M28 62 L72 78 M72 62 L28 78'))},
+  health:c=>{c.beginPath();c.arc(50,26,6,0,Math.PI*2);c.fill();c.fill(P2('M38 76 L40 46 Q50 38 60 46 L62 76 Z'));c.fillStyle=FIX.white;c.fill(P2('M50 50 l3 7 7 0 -6 4 2 7 -6-4 -6 4 2-7 -6-4 7 0z'));c.fillStyle=FIX.black},
+  gas:c=>{c.save();c.translate(50,54);c.rotate(-20*Math.PI/180);c.translate(-50,-54);c.beginPath();c.roundRect(28,44,44,20,10);c.fill();c.restore();
+    c.save();c.translate(70,38);c.rotate(-20*Math.PI/180);c.translate(-70,-38);c.fillRect(66,34,8,8);c.restore()},
+  bomb:c=>{c.beginPath();c.arc(46,58,13,0,Math.PI*2);c.fill();c.lineWidth=4;c.strokeStyle=FIX.black;c.stroke(P2('M54 46 L62 36'));c.fill(P2('M64 22 l3 8 8-3 -5 7 7 4 -8 1 1 8 -5-6 -6 5 1-8 -8-2 7-3z'))},
+  corrosion:c=>{c.fill(P2('M30 30 h14 v10 h-14z M56 30 h14 v10 h-14z'));c.fill(P2('M37 42 q-3 6 0 9 q3-3 0-9z M63 42 q-3 6 0 9 q3-3 0-9z'));c.fill(P2('M26 62 h22 l-3 6 h-19z'));
+    c.fill(P2('M54 60 h20 v8 h-20z'));c.lineWidth=2;c.strokeStyle=FIX.white;c.stroke(P2('M58 60 l3-3 3 3 3-3 3 3'))},
+  env:c=>{c.lineWidth=4;c.strokeStyle=FIX.black;c.stroke(P2('M30 70 L30 40 M30 48 L22 40 M30 52 L38 44'));c.fill(P2('M48 66 q12-9 24 0 q-12 9-24 0z'));c.fill(P2('M72 66 l7-5 v10z'));c.fillRect(20,72,60,3)}};
+function ghsPic(g,kind,cx,cy,S,st){const c=g.ctx,s=S/99,a=92*s/Math.SQRT2;
+  c.save();c.translate(cx,cy);c.rotate(Math.PI/4);g.rrect(-a/2,-a/2,a,a,1.5*s,FIX.white,'#d8231f',7*s);c.restore();
+  c.save();c.translate(cx-50*s,cy-50*s);c.scale(s,s);c.fillStyle=FIX.black;c.strokeStyle=FIX.black;GSYM[kind](c);c.restore();
+  if(st)st.add(S);return box(cx-S/2,cy-S/2,S,S)}
+/* the reading's drawn lab (LAB, 640 x 320 units; the floor carried down to 340 so the backpack's marker stands on it), its eight items
+   left to right, drawn at scale k from (ox, oy) as paths; the student's goggles on the forehead, or (o.gear) over the eyes with gloves */
+const LABH=340;
+function labScene(g,ox,oy,k,o){o=o||{};const c=g.ctx;c.save();c.translate(ox,oy);c.scale(k,k);
+  const F=(d,f,s,lw)=>{const p=P2(d);if(f){c.fillStyle=f;c.fill(p)}if(s){c.lineWidth=lw||1.5;c.strokeStyle=s;c.stroke(p)}};
+  const Rc=(x,y,w,h,f,s,lw,r)=>{c.beginPath();c.roundRect(x,y,w,h,r||0);if(f){c.fillStyle=f;c.fill()}if(s){c.lineWidth=lw||1.5;c.strokeStyle=s;c.stroke()}};
+  const L=(d,s,lw)=>{c.lineWidth=lw;c.strokeStyle=s;c.lineCap='round';c.lineJoin='round';c.stroke(P2(d))};
+  Rc(0,0,640,LABH,D.mix(g.c('card2'),g.c('slide'),.3),null);Rc(0,270,640,LABH-270,D.mix('#b7ad9c',g.c('card'),.45),null);
+  /* 1 safety shower: pipe, head, pull handle, floor pad */
+  L('M58 0 V44',  '#6f7378',4);L('M58 52 V150','#6f7378',4);F('M36 56 Q58 36 80 56 Z','#2f9a4d','#1f6b35');F('M50 150 h16 l-8 12 z','#2f9a4d');Rc(20,262,76,8,D.mix('#2f9a4d',g.c('card'),.4),null);
+  /* 2 fire extinguisher on the wall */
+  Rc(118,146,22,62,'#d8231f','#8f1512',1.5,9);Rc(122,136,14,12,'#2f3337',null);L('M136 140 q16 8 8 40','#2f3337',3);
+  /* the bench: top and cabinet */
+  Rc(150,196,320,14,'#3f454c',null);Rc(156,210,308,60,'#8a7a62','#6d604c');L('M258 214 V266 M362 214 V266','#6d604c',1.5);
+  /* 3 eyewash station at the bench's end */
+  L('M172 196 V172 q0 -8 8 -8 h6','#6f7378',4);Rc(168,160,34,9,'#2f9a4d',null,0,4);c.fillStyle='#2f9a4d';[176,194].forEach(x=>{c.beginPath();c.arc(x,160,4,0,Math.PI*2);c.fill()});
+  /* 4 hot plate and the open ethanol bottle */
+  Rc(216,182,44,14,'#d9dce0','#6f7378',1.5,2);Rc(221,178,34,5,'#c0392b',null);
+  F('M266 196 V160 h4 v-8 h10 v8 h4 V196 Z','rgba(200,225,255,.6)','#6f8aa3');Rc(267,168,16,16,'#ffffff','#bbbbbb',1);
+  c.save();c.translate(275,176);c.scale(.14,.14);c.translate(-50,-50);c.beginPath();c.moveTo(50,4);c.lineTo(96,50);c.lineTo(50,96);c.lineTo(4,50);c.closePath();c.fillStyle='#fff';c.fill();c.lineWidth=9;c.strokeStyle='#d8231f';c.stroke();c.fillStyle='#000';c.fill(P2(FLAME));c.restore();
+  /* the beaker of blue liquid */
+  F('M326 196 L330 166 H356 L360 196 Z','rgba(200,225,255,.6)','#6f8aa3');F('M328 196 L331 178 H355 L358 196 Z','rgba(59,130,196,.5)');
+  /* 5 the student behind the bench, pouring */
+  F('M358 196 L360 152 Q362 139 376 137 H392 Q406 139 408 152 L410 196 Z','#f4f6f8','#9aa2ab');F('M378 137 L384 151 L390 137 Z','#5b7fa6');Rc(379,127,10,11,'#a8754f',null);
+  c.beginPath();c.ellipse(384,116,12,14,0,0,Math.PI*2);c.fillStyle='#bb8760';c.fill();
+  F('M371 116 Q369 98 384 97 Q400 98 397 116 Q394 105 384 106 Q375 105 371 116 Z','#3b2a20');
+  c.fillStyle='#3b2a20';[379,389].forEach(x=>{c.beginPath();c.arc(x,119,1.4,0,Math.PI*2);c.fill()});L('M380 125 q4 2 8 0','#3b2a20',1.2);
+  const gy=o.gear?113:99;Rc(372,gy,11,8,'rgba(200,225,255,.75)','#2f3337',1.2,3.5);Rc(385,gy,11,8,'rgba(200,225,255,.75)','#2f3337',1.2,3.5);L(`M383 ${gy+4} h2 M372 ${gy+4} q-3 3 -1 7 M396 ${gy+4} q3 3 1 7`,'#2f3337',1.2);
+  L('M366 148 Q352 150 349 158','#9aa2ab',9);L('M366 148 Q352 150 349 158','#f4f6f8',7);
+  F('M336 152 l11 -7 l5 7 l-11 7 z','rgba(200,225,255,.65)','#6f8aa3');c.beginPath();c.arc(349,158,3.6,0,Math.PI*2);c.fillStyle=o.gear?'#3f7fd0':'#bb8760';c.fill();
+  L('M337 158 q-2 6 -1 10','#3b82c4',2);
+  /* 6 the drink cup */
+  F('M412 196 L414 170 H428 L430 196 Z','#e9e4da','#8a7a62');Rc(411,166,20,5,'#c0392b',null);L('M424 166 L430 148','#c0392b',2.5);
+  /* 7 the backpack in the aisle */
+  F('M282 300 q-4 -34 18 -36 q22 2 18 36 Z','#4a6fa5','#2f4a73');Rc(290,278,20,12,'#3d5d8c',null);
+  /* 8 the fume hood with its glass sash */
+  Rc(492,40,136,230,'#c9ccd0','#6f7378',1.5);Rc(510,44,100,10,'#7d8288',null);Rc(502,58,116,120,'rgba(200,225,255,.45)','#6f8aa3',2);Rc(502,178,116,14,'#7d8288',null);Rc(502,196,116,74,'#a9adb2',null);
+  c.restore()}
+/* each item's outline in LAB units (for "no marker over another item's outline") and the markers' centres, beside their items */
+const LABITEM={1:[20,0,96,270],2:[118,136,152,208],3:[166,152,204,196],4:[216,152,284,196],5:[326,95,410,196],6:[411,146,431,196],7:[280,264,320,300],8:[492,40,628,270]};
+const LABMK={1:[102,30],2:[140,92],3:[194,122],4:[262,114],5:[384,58],6:[452,112],7:[358,306],8:[560,232]};
+
+/* =====================================================================================================================================
+   1. phone: the hook, no chemistry. A phone in portrait (--ink outline on --card2), the clock line at its top, the label line "Battery"
+      (--muted), a large battery icon with its level bar (--batt, one tint at every level, height ∝ the percent) and the percent (--ink,
+      48 px) under it. am: 7:00 a.m., 100%. noon plays from am over 2.4 s: the clock steps hour by hour to 12:00 p.m. and the bar drains to
+      20% (eased from rest to rest). warm: three wavy heat marks beside the phone (--ink) and the label "feels warm" (--muted).
+   stages: am, noon, warm */
+const PHS=['am','noon','warm'],PHPLAY={noon:'am'};
+const clockT=h=>h<12?h+':00 a.m.':(h===12?'12:00 p.m.':(h-12)+':00 p.m.');
+D.sim('phone',function(host){return mk(host,{S:PHS,PLAY:PHPLAY,PMS:{noon:2400},
+  plan(g,s,R,I,st){const parts=[],units=[],F={};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
+    const ph=Math.min(520,R.H),pw=Math.round(ph*.54),mw=96,lw=lineW(g,'feels warm',36),GW=pw+40+mw+28+lw,x=R.x0+(R.W-GW)/2,y=R.y0+(R.H-ph)/2;
+    const bw=Math.round(pw*.44),bx=x+(pw-bw)/2,nub=16,by=y+156,bh=ph-266,inH=bh-16;
+    const val=k=>{if(s==='am')return {h:PH.am.h,pct:PH.am.pct};const e=s==='noon'&&I.playing?easeS(k):1;
+      return {h:PH.am.h+Math.floor(e*(PH.noon.h-PH.am.h)+1e-9),pct:PH.am.pct+(PH.noon.pct-PH.am.pct)*e}};
+    const v1=val(I.playing?I.k:1),lvl=inH*v1.pct/100;
+    P('phone',k=>{const v=val(k),L=inH*v.pct/100;g.rrect(x,y,pw,ph,36,g.c('card2'),g.c('ink'),4);st.add(Math.min(pw,ph));
+      const c=g.ctx;c.beginPath();c.roundRect(x+pw/2-34,y+16,68,9,4.5);c.fillStyle=g.c('ink');c.fill();
+      say(g,clockT(v.h),x+pw/2,y+60,40,{align:'center'});lab(g,'Battery',x+pw/2,y+112,{align:'center'});
+      g.rrect(bx+bw/2-22,by-nub,44,nub+4,5,g.c('ink'),null);g.rrect(bx,by,bw,bh,14,g.c('card'),g.c('ink'),4);st.add(Math.min(bw,bh));
+      if(L>.5)g.rrect(bx+8,by+8+inH-L,bw-16,L,8,g.c('batt'),null);
+      say(g,Math.round(v.pct)+'%',x+pw/2,y+ph-54,48,{align:'center'});
+      F.clock=clockT(v.h);F.pct=Math.round(v.pct);F.barH=r1(L);F.barFull=r1(inH);F.barFill=g.c('batt')},{play:s==='noon'});
+    units.push(unit(x-10,y-10,pw+20,ph+20,'the phone with its clock and battery'));
+    const hx=x+pw+40,hy=y+ph/2;
+    if(s==='warm'){P('heat',()=>{const c=g.ctx;for(let i=0;i<3;i++){const yy=hy-70+i*70;c.beginPath();for(let t=0;t<=1.001;t+=.05){const xx=hx+t*mw,dy=Math.sin(t*Math.PI*3)*9;t?c.lineTo(xx,yy+dy):c.moveTo(xx,yy+dy)}
+        c.lineWidth=5;c.lineCap='round';c.strokeStyle=g.c('ink');c.stroke()}
+      lab(g,'feels warm',hx+mw+28,hy);F.heat='feels warm'});
+      units.push(unit(hx-8,hy-96,mw+28+lw+16,192,'the heat label'))}
+    return {parts,units,facts:F,fits:ph<=R.H+.5&&GW<=R.W+.5&&ph>=440,mv:{level:[r1(bx+bw/2),r1(by+8+inH-lvl)]}}},
+  meta:s=>({clock:clockT(s==='am'?PH.am.h:PH.noon.h),pct:s==='am'?PH.am.pct:PH.noon.pct,heat:s==='warm'})})});
+
+/* =====================================================================================================================================
+   2. aquarium: the class tank (the reading's model, tankPic), the day label top left ("Day 1 (Monday)"), the thermometer strip's reading,
+      the probe's readout under the label line "Light passing through" ("98%", --ink 44 px), the caption. day1: clear water, sharp plants,
+      25.0 °C, 98%. day5 plays from day1 over 3 s: the water clouds toward --cloud, the back plants blur, the white film forms on the
+      gravel (eased from rest to rest); the readouts step to 26.5 °C and 71% as it comes to rest. ask: the day5 picture with a food
+      container at the tank's top tagged "change: the food" (--iv) and the probe's readout tagged "measure: the light" (--dv).
+      Layouts: a tall room stacks the day label, the tank, the readout and the caption; a wide room (the launch, slide 6's check band)
+      puts the tank left and the day label and the readout right, the caption under both.
+   stages: day1, day5, ask */
+const AQS=['day1','day5','ask'],AQPLAY={day5:'day1'};
+const dayT=d=>d.n+' ('+d.wd+')';
+function aqLay(g,R,o){const cap=capLines(g,CAP.aq,R.W),cH=capH(cap),lbW=lineW(g,'Light passing through',36);
+  if(R.W/R.H>=1.9){const th=Math.min(R.H-cH-18-20,(R.W-lbW-56)/2),tw_=2*th,tx=R.x0+8,ty=R.y0+20,ix=tx+tw_+48;
+    return {mode:'wide',T:{x:tx,y:ty,w:tw_-16,h:th},day:{x:ix,y:ty+18},rd:{x:ix,y:ty+th/2-30,stack:true},cap:{L:cap,x:R.x0+R.W/2,y:R.y1-cH,al:'center'},
+      fits:th>=200&&ix+lbW<=R.x1+.5}}
+  const ask=o&&o.askRoom,top=ask?72:40,rdH=ask?86:44;const th=Math.min((R.W-16)/2,R.H-top-20-16-rdH-(R.H>=560?28:16)-cH),tw_=2*th,tx=R.x0+(R.W-tw_)/2,ty=R.y0+top+20;
+  const ry=ty+th+16;return {mode:'stack',ask,T:{x:tx,y:ty,w:tw_,h:th},day:{x:R.x0,y:R.y0+top/2},rd:{x:tx,y:ry,stack:ask},cap:{L:cap,x:R.x0,y:R.y1-cH,al:'left'},fits:th>=200}}
+/* the tank and its readouts as parts (aquarium, and plan's tank): v = {day, cloud, film, blur, light (shown), lightBeam (the beam), ask} */
+function aqParts(g,R,v,P,U,F,st,o){const Lo=aqLay(g,R,o),T=Lo.T;
+  P('tank',k=>{const q=v.at(k);const b=tankPic(g,T.x,T.y,T.w,T.h,{cloud:q.cloud,film:q.film,blur:q.blur,temp:q.temp,light:q.beam,probe:true},st);
+    F.tank={w:r1(T.w),h:r1(T.h)};F.cloud=r1(q.cloud);F.film=q.film>.01;F.blur=q.blur>.01;F.temp=b.thermText;F.beam=Math.round(q.beam)/100;F.gap=r1(b.gap[1]-b.gap[0]);F.fish=0},{play:!!v.play});
+  U(T.x-12,T.y-24,T.w+24,T.h+36,'the tank');
+  const tb={x:T.x+T.w*.30,y:T.y+T.h*.22};U(tb.x-8,tb.y-8,tw(g,v.at(1).temp+' °C',40)+48,74,'the thermometer with its reading');
+  P('day',k=>{const q=v.at(k);const b=say(g,q.day,Lo.day.x,Lo.day.y,36);F.day=q.day;F.dayBox=b});
+  const dw=Math.max(lineW(g,dayT(AQ.day1),36),lineW(g,dayT(AQ.day5),36));U(Lo.day.x-8,Lo.day.y-26,dw+16,52,'the day');
+  const rd=Lo.rd,lbW=lineW(g,'Light passing through',36);
+  P('readout',k=>{const q=v.at(k);if(rd.stack){lab(g,'Light passing through',rd.x,rd.y+18);say(g,q.light+'%',rd.x,rd.y+36+10+22,44)}
+    else{lab(g,'Light passing through',rd.x,rd.y+22);say(g,q.light+'%',rd.x+lbW+18,rd.y+22,44)}F.readout=q.light+'%'});
+  const rw=rd.stack?lbW:lbW+18+tw(g,'98%',44),rh=rd.stack?88:44;U(rd.x-8,rd.y-8,rw+16,rh+16,'the probe with its readout');
+  if(v.ask){const fw=Math.max(34,T.w*.065),cx=T.x+T.w-fw-14-40-52,cy=T.y-14-64,cw=chipW(g,'change: the food',36,14),chx=cx-16-cw;
+    P('food',()=>{g.rrect(cx,cy+10,52,58,8,g.c('card2'),g.c('ink'),3);g.rrect(cx-4,cy,60,14,5,g.c('ink'),null);const c=g.ctx;c.fillStyle=g.c('ink');
+      [[14,30],[30,40],[40,26],[20,50]].forEach(([a,b])=>{c.beginPath();c.arc(cx+a,cy+10+b,3,0,Math.PI*2);c.fill()});
+      chip(g,'change: the food',chx,cy+34,g.c('iv'),{align:'left',pad:14});F.change='change: the food'});
+    U(chx-8,cy-8,cw+16+16+52+8,84,'the food container with its tag');
+    const mw2=chipW(g,'measure: the light',36,14),mx=rd.x+lbW+30,my=rd.y+44;
+    P('measure',()=>{chip(g,'measure: the light',mx,my,g.c('dv'),{align:'left',pad:14});F.measure='measure: the light'});U(mx-8,my-36,mw2+16,72,'the probe\'s tag')}
+  P('cap',()=>{drawCap(g,Lo.cap.L,Lo.cap.x,Lo.cap.y,Lo.cap.al);F.caption=Lo.cap.L.join(' ')});
+  const cw2=Math.max(...Lo.cap.L.map(t=>tw(g,t,36))),cx2=Lo.cap.al==='center'?Lo.cap.x-cw2/2:Lo.cap.x;U(cx2-8,Lo.cap.y-8,cw2+16,capH(Lo.cap.L)+16,'the caption');
+  F.layout=Lo.mode;return Lo}
+const aqVal=(s,I)=>{const d1=AQ.day1,d5=AQ.day5,play=s==='day5'&&I.playing;
+  return {play,at:k=>{if(s==='day1')return {day:dayT(d1),cloud:0,film:0,blur:0,temp:d1.temp,light:d1.light,beam:d1.light};
+    const e=play?easeS(k):1,done=!play||k>=1;return {day:dayT(done?d5:d1),cloud:e,film:e,blur:e,temp:(done?d5:d1).temp,light:(done?d5:d1).light,beam:d1.light+(d5.light-d1.light)*e}}}};
+D.sim('aquarium',function(host){return mk(host,{S:AQS,PLAY:AQPLAY,PMS:{day5:3000},
+  plan(g,s,R,I,st){const parts=[],units=[],F={};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{})),U=(x,y,w,h,l)=>units.push(unit(x,y,w,h,l));
+    const v=aqVal(s,I);v.ask=s==='ask';const Lo=aqParts(g,R,v,P,U,F,st,{askRoom:R.H>=560});const T=Lo.T,q=v.at(I.playing?I.k:1);
+    return {parts,units,facts:F,fits:Lo.fits,mv:{film:[r1(T.x+T.w/2),r1(T.y+T.h-Math.max(26,T.h*.15)-10*q.film)]}}},
+  meta:s=>{const d=s==='day1'?AQ.day1:AQ.day5;return {day:dayT(d),temp:d.temp+' °C',light:d.light,readout:d.light+'%',beam:d.light/100,film:s!=='day1',blur:s!=='day1',fish:0,
+    tags:s==='ask'?['change: the food','measure: the light']:[],caption:CAP.aq.join(' ')}}})});
+
+/* =====================================================================================================================================
+   3. studies: the reading's three kinds of investigation, one picture each, labeled with its kind only (36 px, --ink). desc: one tank
+      beside a calendar "every morning" and a notebook; comp: five small tanks, each with a different filter; exp: four jars with the
+      pinch chips "0", "1", "2", "4" (--iv). The three lanes and their headings stand from desc; each stage adds its lane's picture;
+      earlier ones stay. No definition chip on the canvas.
+      A tall room stacks the three (label over picture); a wide room (slide 9's check band) sets them side by side.
+   stages: desc, comp, exp */
+const STS=['desc','comp','exp'],KINDS={desc:'Descriptive',comp:'Comparative',exp:'Experimental'};
+function miniTank(g,x,y,w,h,filt,st){const c=g.ctx,fr=frameC(g),gh=Math.max(12,h*.16),wy=y+Math.max(8,h*.1);
+  c.save();c.beginPath();c.rect(x,wy,w,y+h-wy);c.fillStyle=g.c('water');c.fill();c.beginPath();c.rect(x,y+h-gh,w,gh);c.fillStyle=g.c('gravel');c.fill();c.restore();
+  plant(g,'strap',x+w*.34,y+h-gh+2,(h-gh)*.62,0);
+  const m=g.c('metal'),ink=g.c('ink');
+  if(filt===0)g.rrect(x+w-w*.16-6,y-6,w*.16,h*.62,4,m,ink,2);
+  else if(filt===1){c.save();c.beginPath();c.ellipse(x+w-w*.2,y+h-gh-h*.12,w*.12,h*.12,0,0,Math.PI*2);c.fillStyle=m;c.fill();c.lineWidth=2;c.strokeStyle=ink;c.stroke();c.restore()}
+  else if(filt===2){g.rrect(x+w-w*.3,y-8,w*.26,h*.3,4,m,ink,2)}
+  else if(filt===3){g.rrect(x+w*.55,y+h-gh-h*.18,w*.38,h*.16,4,m,ink,2)}
+  else{g.line(x+w-w*.12,y+4,x+w-w*.12,y+h-gh,ink,4);const c2=g.ctx;c2.fillStyle=ink;[.3,.5,.7].forEach(f=>{c2.beginPath();c2.arc(x+w-w*.12+(f*10%4)-2,y+h*f*.8,3,0,Math.PI*2);c2.fill()})}
+  g.rrect(x,y,w,h,5,null,fr,4);if(st)st.add(Math.min(w,h));return box(x-4,y-8,w+8,h+10)}
+function calPic(g,x,y,w,h,st){g.rrect(x,y,w,h,8,g.c('card'),g.c('ink'),3);const c=g.ctx;c.save();c.beginPath();c.roundRect(x+1.5,y+1.5,w-3,h*.24,[7,7,0,0]);c.fillStyle=g.c('muted');c.fill();
+  c.strokeStyle=g.c('line');c.lineWidth=2;for(let i=1;i<4;i++){const xx=x+w*i/4;c.beginPath();c.moveTo(xx,y+h*.26);c.lineTo(xx,y+h-4);c.stroke()}
+  for(let j=1;j<3;j++){const yy=y+h*.26+(h*.74)*j/3;c.beginPath();c.moveTo(x+4,yy);c.lineTo(x+w-4,yy);c.stroke()}c.restore();if(st)st.add(Math.min(w,h));return box(x,y,w,h)}
+function notePic(g,x,y,w,h,st){g.rrect(x,y,w,h,6,g.c('card'),g.c('ink'),3);const c=g.ctx;c.save();c.strokeStyle=g.c('line');c.lineWidth=2;
+  for(let i=1;i<6;i++){const yy=y+h*i/6;c.beginPath();c.moveTo(x+16,yy);c.lineTo(x+w-8,yy);c.stroke()}c.fillStyle=g.c('ink');
+  for(let i=0;i<5;i++){c.beginPath();c.arc(x+8,y+12+i*(h-24)/4,3.5,0,Math.PI*2);c.fill()}c.restore();if(st)st.add(Math.min(w,h));return box(x,y,w,h)}
+/* the lanes (brief 01a): three lanes, Descriptive, Comparative and Experimental, at their final places from desc on, their headings from
+   desc; each lane's drawing comes at its own stage, scaled to fill its lane. A tall room (beside the side column) stacks the lanes: the
+   tank, calendar and notebook in one row, the five tanks in one row, the four jars in one row. A wide room (slide 9's check band) sets
+   them side by side: the descriptive tank over its calendar and notebook, the five tanks in two rows (3 + 2), the four jars in one row */
+function stLay(g,R){const wide=R.W/R.H>=1.9,lw=lineW(g,'every morning',36),LH=48,tg=14,L={wide,lw,LH};
+  if(!wide){const gp=16,P=R.H-3*LH-2*gp,a=(R.W-4*tg)/5,ch=Math.min(a*.72,130),jw=Math.min(130,(R.W-12-3*40)/4);
+    /* the descriptive row at 80% of the lane's width where the jars keep 0.75 of their width in height */
+    let t=(R.W*.82-24-lw)/2.36;const jhOf=t=>P-(ch+8)-(t+46)-68;while(t>80&&jhOf(t)<.75*jw)t-=1;const jh=Math.min(jhOf(t),jw*1.35);
+    const hs=[t+46,ch+8,68+jh].map(h=>LH+h),H=hs.reduce((a,b)=>a+b,0)+2*gp;let y=R.y0+Math.max(0,(R.H-H)/2);
+    L.lanes=hs.map(h=>{const b={x:R.x0,y,w:R.W,h};y+=h+gp;return b});Object.assign(L,{t,a,ch,jw,jh,jg:Math.min(60,(R.W-12-4*jw)/3),fits:H<=R.H+.5&&t>=80&&ch>=60&&jh>=60})}
+  else{const P=R.H-LH,t=Math.min((P-12-46)/2,150),dW=Math.max(1.6*t,Math.max(t,lw)+12+.76*t),a=Math.min((P-8-tg)/1.44,(R.W*.32-2*tg)/3),cW=3*a+2*tg,ch=a*.72;
+    const jg=40,rest=R.W-dW-cW-48,jw=Math.min(150,(rest-12-3*jg)/4),jh=Math.min(P-68,jw*1.35),eW=4*jw+3*jg+12,gp=(R.W-dW-cW-eW)/2;let x=R.x0;
+    L.lanes=[dW,cW,eW].map(w=>{const b={x,y:R.y0,w,h:R.H};x+=w+gp;return b});Object.assign(L,{t,a,ch,jw,jh,jg,gp,fits:gp>=24&&t>=80&&ch>=60&&jh>=60})}
+  return L}
+D.sim('studies',function(host){return mk(host,{S:STS,PLAY:{},PMS:{},
+  plan(g,s,R,I,st){const parts=[],units=[],F={kinds:[],headings:[],tanks:0,jars:[]};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{})),U=(x,y,w,h,l)=>units.push(unit(x,y,w,h,l));
+    const n=STS.indexOf(s)+1,L=stLay(g,R),wide=L.wide,lw=L.lw,ext=[];
+    const pic=(i,key)=>{const b=L.lanes[i],py=b.y+L.LH;
+      if(key==='desc'){const t=L.t,cs=t,nw=t*.76,nh=Math.min(t*1.2,t+40),cw=Math.max(cs,lw);
+        if(!wide){const W=1.6*t+12+cw+12+nw,x0=b.x,cc=x0+1.6*t+12+cw/2;ext.push([x0,x0+W]);
+          P('desc',()=>{miniTank(g,x0,py+6,1.6*t,t,0,st);calPic(g,cc-cs/2,py,cs,cs,st);lab(g,'every morning',cc,py+cs+10+18,{align:'center'});notePic(g,cc+cw/2+12,py,nw,nh,st)})}
+        else{const W=cw+12+nw,x0=b.x+(b.w-W)/2,cc=x0+cw/2,y2=py+t+12;ext.push([Math.min(x0,b.x+(b.w-1.6*t)/2),Math.max(x0+W,b.x+(b.w+1.6*t)/2)]);
+          P('desc',()=>{miniTank(g,b.x+(b.w-1.6*t)/2,py+6,1.6*t,t,0,st);calPic(g,cc-cs/2,y2,cs,cs,st);lab(g,'every morning',cc,y2+cs+10+18,{align:'center'});notePic(g,cc+cw/2+12,y2,nw,nh,st)})}
+        U(b.x-6,b.y-6,b.w+12,b.h+12,'the descriptive study')}
+      else if(key==='comp'){const a=L.a,ch=L.ch,tg=14;
+        P('comp',()=>{for(let j=0;j<5;j++){const r=wide?Math.floor(j/3):0,c=wide?j%3:j,off=wide&&r?(b.w-2*a-tg)/2:0;miniTank(g,b.x+off+c*(a+tg),py+8+r*(ch+tg),a,ch,j,st)}F.tanks=5});
+        ext.push([b.x,b.x+(wide?3*a+2*tg:5*a+4*tg)]);U(b.x-6,b.y-6,b.w+12,b.h+12,'the comparative study')}
+      else{const jw=L.jw,jh=L.jh,jg=L.jg,W=4*jw+3*jg,x0=b.x+6+(wide?0:(b.w-12-W)/2);ext.push([x0-6,x0+W+6]);
+        P('exp',()=>{JAR.pinches.forEach((pn,j)=>{const x=x0+j*(jw+jg);chip(g,String(pn),x+jw/2,py+28,g.c('iv'),{align:'center'});jarPic(g,x,py+56+12,jw,jh,{label:false},st);F.jars.push(pn)})});
+        U(b.x-6,b.y-6,b.w+12,b.h+12,'the experiment')}};
+    /* every lane's heading from desc (its final place); the kinds whose drawing is shown */
+    STS.forEach((k,i)=>{const b=L.lanes[i],lb=KINDS[k];P('lab-'+k,()=>{say(g,lb,wide?b.x+b.w/2:b.x,b.y+18,36,{align:wide?'center':'left'});F.headings.push(lb)})});
+    STS.slice(0,n).forEach((k,i)=>{pic(i,k);F.kinds.push(KINDS[k])});
+    /* the fill of the canvas by the lanes (heading top to the drawing's foot) and of each lane by its drawing, for the bench */
+    const foot=i=>{const b=L.lanes[i],py=b.y+L.LH;return i===0?(wide?py+L.t+12+L.t+46:py+L.t+46):i===1?py+8+(wide?2*L.ch+14:L.ch):py+68+L.jh};
+    F.lanes=L.lanes.map((b,i)=>({x:r1(b.x),y:r1(b.y),w:r1(b.w),h:r1(b.h),foot:r1(foot(i))}));F.drawW=ext.map(e=>r1(e[1]-e[0]));
+    return {parts,units,facts:F,fits:L.fits}},
+  meta:s=>({kinds:['Descriptive','Comparative','Experimental'].slice(0,STS.indexOf(s)+1),headings:['Descriptive','Comparative','Experimental'],tanks:STS.indexOf(s)>=1?5:0,jars:s==='exp'?JAR.pinches.slice():[],definitions:0})})});
+
+/* =====================================================================================================================================
+   4. jarTest: the reading's jar test. Four jars (150 px wide) of clean tank water on one shelf, a "500 mL" line on each, a pinch chip
+      above each ("0 pinches", "1 pinch", "2 pinches", "4 pinches"), a readout slot "?" under each until results; the caption
+      "Fictional classroom data." on every stage. Rows top to bottom: the label line of the independent variable, the chips, the jars on
+      the shelf, the label line of the dependent variable (the probe's tag: a --dv leader joins it to the probe), the readout slots, the
+      two rows of "=" chips, the control chip (and on days the clock), the caption.
+      setup: no role label and no role color (the chips --ink). iv: the chips turn --iv, the label line "independent variable: pinches
+      of food". dv: one light probe (an emitter and a sensor clipped on jar 1's walls), the label line "dependent variable: light passing
+      through" joined to it. ctrl: the four "=" chips of SORTS.jar (--muted). control: the 0-pinch jar ringed (3 px dashed --ink) and the
+      chip "control group: no food". window: the jars on the shelf at the bottom (in shade), a window with the sun at the right, its
+      sill reaching left with a pale sunlit band; the label line and the chips of the independent variable stay; the probe, the
+      readout slots, the "=" chips and the control group wait for the next slide. sun plays from window (about 1.7 s): jar 4 with its
+      chip rises off the shelf and moves left onto the sill along a curved path (eased by its length, from rest to rest); no chip on the
+      canvas. days plays from control (2.5 s): a "2 days" clock turns two turns and the jars cloud by their food (jar 0 clear, jar 4 the
+      cloudiest: each jar's cloud is its fall in light, scaled); the readouts stay "?". results: the readouts 97%, 90%, 82%, 64%
+      (--ink 40 px) under the label line "Light passing through after two days" (--dv), a bar under each (100 px for 100%); the "="
+      chips, the control chip and the clock give their rows to the bars (the dashed ring stays). trend: an arrow under the bars and the
+      chip "more food, less light".
+   stages: setup, iv, dv, ctrl, control, window, sun, days, results, trend */
+const JTS=['setup','iv','dv','ctrl','control','window','sun','days','results','trend'],JTPLAY={sun:'window',days:'control'};
+const pinchT=p=>p===1?'1 pinch':p+' pinches';
+const jCloud=i=>(JAR.light[0]-JAR.light[i])/(JAR.light[0]-JAR.light[JAR.light.length-1]);
+const JSTD=s=>!['window','sun'].includes(s);
+const JN=s=>JTS.indexOf(s);
+function jarLay(g,R){const cw=JAR.pinches.map(p=>chipW(g,pinchT(p),36,12)),sl=cw.map(w=>Math.max(w,JW)),gap=(R.W-sl.reduce((a,b)=>a+b,0))/3;
+  let x=R.x0;const cx=sl.map(w=>{const c=x+w/2;x+=w+gap;return c});const y=R.y0,L={cw,sl,gap,cx};
+  L.ivY=y+18;L.chipY=y+36+10+28;L.jarTop=y+36+10+56+12;L.shelfY=L.jarTop+JH;L.dvY=L.shelfY+10+12+18;L.rdY=L.dvY+18+8+28;
+  L.rowA=L.rdY+28+12+28;L.rowB=L.rowA+56+10;L.row3=L.rowB+56+12;L.capY=R.y1-36;
+  L.barBase=L.rdY+28+12+100;L.arrowY=L.barBase+22;L.trendY=L.arrowY+14+28;
+  const W={};W.capY=R.y1-36;W.jarTop=W.capY-24-10-JH;W.shelfY=W.jarTop+JH;W.chipY=W.jarTop-12-28;W.sillTop=W.chipY-28-12-14;W.sillH=14;
+  W.wx=R.x1-160;W.wy=R.y0+54;W.ww=R.x1-W.wx;W.wh=W.sillTop-W.wy;W.sx=W.wx-12-cw[3]/2-20;W.sy=W.sillTop-JH/2;W.sillX=W.sx-JW/2-45;
+  W.P0=[cx[3],W.jarTop+JH/2];W.P2=[W.sx,W.sy];W.P1=[cx[3],W.sy-92];
+  /* the path by its length: 96 steps of the quadratic, so the jar's speed follows the ease, not the curve's parameter */
+  const q=t=>[(1-t)*(1-t)*W.P0[0]+2*t*(1-t)*W.P1[0]+t*t*W.P2[0],(1-t)*(1-t)*W.P0[1]+2*t*(1-t)*W.P1[1]+t*t*W.P2[1]];const T=[0];let pv=q(0);
+  for(let i=1;i<=96;i++){const p=q(i/96);T.push(T[i-1]+Math.hypot(p[0]-pv[0],p[1]-pv[1]));pv=p}W.len=T[96];
+  W.at=e=>{const d=clamp(e,0,1)*W.len;let i=1;while(i<96&&T[i]<d)i++;const f=(d-T[i-1])/((T[i]-T[i-1])||1);return q((i-1+f)/96)};
+  L.W=W;L.fits=gap>=16&&L.row3+28+12<=L.capY&&L.trendY+28+12<=L.capY&&W.wh>=200&&W.sillX>R.x0+JW;return L}
+const JSUN_MS=1700;
+D.sim('jarTest',function(host){return mk(host,{S:JTS,PLAY:JTPLAY,PMS:{sun:JSUN_MS,days:2500},
+  plan(g,s,R,I,st){const parts=[],units=[],F={pinches:JAR.pinches.slice(),used:[],labels:[],readouts:[],bars:null,ring:null,ctrl:[],probe:null,jars:[],cloud:[],clock:null,trend:null};
+    const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{})),U=(x,y,w,h,l)=>units.push(unit(x,y,w,h,l));
+    const L=jarLay(g,R),W=L.W,n=JN(s),std=JSTD(s),ink=g.c('ink');
+    const role=n>=JN('iv'),dvOn=std&&n>=JN('dv'),ctrlOn=std&&n>=JN('ctrl')&&n<JN('results'),ctlOn=std&&n>=JN('control'),res=n>=JN('results');
+    const used=(t,c)=>F.used.push({t,c});
+    /* the chips' colour: --ink on setup, --iv from iv on (a tween from --ink when iv is entered from setup) */
+    const chipCol=()=>{if(!role)return ink;const k=s==='iv'&&I.from==='setup'&&I.k<1&&!I.dry?I.k:1;return k<1?D.mix(ink,g.c('iv'),k):g.c('iv')};
+    const pinchChip=(i,x,y)=>{const c=chipCol(),b=chip(g,pinchT(JAR.pinches[i]),x,y,c,{pad:12});used(pinchT(JAR.pinches[i]),role?'iv':'ink');return b};
+    if(role){P('ivlab',()=>{lab(g,'independent variable: pinches of food',R.x0,L.ivY,{color:g.c('iv')});used('independent variable: pinches of food','iv');F.labels.push('independent variable: pinches of food')});
+      U(R.x0-6,L.ivY-24,lineW(g,'independent variable: pinches of food',36)+12,48,'the label line of the independent variable')}
+    if(std){
+      /* the shelf, the jars with their chips (and on dv on, the probe on jar 1); on days the jars cloud with the play */
+      P('shelf',()=>{const c=g.ctx;c.save();c.fillStyle=frameC(g);c.fillRect(R.x0,L.shelfY,R.W,10);c.restore()});
+      P('jars',k=>{const e=s==='days'&&I.playing?easeS(k):1,cl=n>=JN('days');JAR.pinches.forEach((p,i)=>{const x=L.cx[i]-JW/2;pinchChip(i,L.cx[i],L.chipY);
+        jarPic(g,x,L.jarTop,JW,JH,{cloud:cl?jCloud(i)*e:0,probe:dvOn&&i===1},st);F.jars.push({p,x:r1(L.cx[i]),y:r1(L.jarTop+JH/2),sill:false});F.cloud.push(r1(cl?jCloud(i)*e:0))})},{play:s==='days'});
+      JAR.pinches.forEach((p,i)=>U(L.cx[i]-L.sl[i]/2-6,L.chipY-34,L.sl[i]+12,L.rdY+28-(L.chipY-28)+12,'the '+pinchT(p)+' jar with its chip'+(dvOn&&i===1?', the probe':'')+' and its readout'));
+      if(dvOn){const t=res?'Light passing through after two days':'dependent variable: light passing through',x1=L.cx[1]-JW/2-3,yb=L.jarTop+JH*.36+(JH*.64)*.5+23;
+        P(res?'dvres':'dvlab',()=>{lab(g,t,R.x0,L.dvY,{color:g.c('dv')});used(t,'dv');F.labels.push(t);g.line(x1,yb+2,x1,L.dvY-20,g.c('dv'),3);F.probe=1});
+        U(R.x0-6,L.dvY-24,lineW(g,t,36)+12,48,'the label line of the dependent variable')}
+      /* the readout slots: "?" until results, then the readings */
+      P(res?'slotv':'slotq',()=>{JAR.pinches.forEach((p,i)=>{g.rrect(L.cx[i]-60,L.rdY-28,120,56,12,g.c('card'),g.c('line'),2);
+        if(res){say(g,JAR.light[i]+'%',L.cx[i],L.rdY,40,{align:'center'});F.readouts.push(JAR.light[i]+'%')}else{say(g,'?',L.cx[i],L.rdY,40,{align:'center'});F.readouts.push('?')}})});
+      if(ctrlOn){const rows=[[JCTRL[0],JCTRL[1]],[JCTRL[2],JCTRL[3]]];
+        P('ctrl',()=>{rows.forEach((r,j)=>{let x=R.x0;r.forEach(t=>{const b=chip(g,'= '+t,x,j?L.rowB:L.rowA,g.c('muted'),{align:'left',pad:12});used('= '+t,'muted');F.ctrl.push(t);x=b.x1+20})})});
+        U(R.x0-6,L.rowA-34,R.W+12,L.rowB-L.rowA+68,'the controlled variables')}
+      if(ctlOn){const x=L.cx[0]-JW/2-14,y=L.jarTop-8;
+        P('ring',()=>{dashed(g,x,y,JW+28,JH+16,18,ink,3);F.ring=0});
+        if(!res){P('ctlchip',()=>{chip(g,'control group: no food',R.x0,L.row3,ink,{align:'left',pad:12});used('control group: no food','ink');F.control='control group: no food'});
+          U(R.x0-6,L.row3-34,chipW(g,'control group: no food',36,12)+12,68,'the control group')}}
+      if(s==='days'){const cx=R.x1-32,cy=L.row3,lw=lineW(g,'2 days',36);
+        P('clock',k=>{const e=I.playing?easeS(k):1,a=-Math.PI/2+e*4*Math.PI;g.circle(cx,cy,30,g.c('card'),ink,3);g.line(cx,cy,cx+Math.cos(a)*22,cy+Math.sin(a)*22,ink,4);g.line(cx,cy,cx,cy-14,ink,4);
+          lab(g,'2 days',cx-30-12,cy,{align:'right'});F.clock='2 days'},{play:true});
+        U(cx-30-12-lw-6,cy-36,lw+12+66,72,'the clock')}
+      if(res){P('bars',()=>{const c=g.ctx;c.save();c.fillStyle=ink;c.fillRect(R.x0,L.barBase,R.W,3);c.restore();F.bars=[];
+        JAR.light.forEach((v,i)=>{g.rrect(L.cx[i]-40,L.barBase-v,80,v,6,D.mix(ink,g.c('card'),.6),ink,2);st.add(Math.min(80,v));F.bars.push(v)})});
+        U(R.x0-6,L.barBase-106,R.W+12,112,'the bars')}
+      if(s==='trend'){P('trend',()=>{arrow(g,L.cx[0],L.arrowY,L.cx[3],L.arrowY,ink,5);nchip(g,'more food, less light',(L.cx[0]+L.cx[3])/2,L.trendY);used('more food, less light','ink');F.trend='more food, less light'});
+        U(L.cx[0]-10,L.arrowY-14,L.cx[3]-L.cx[0]+20,L.trendY+28-L.arrowY+20,'the trend')}
+    }else{
+      /* the window, the sill, the shade over the shelf; the jars on the shelf; jar 4 on the shelf (window) or moving onto the sill (sun) */
+      P('win',()=>{const c=g.ctx;c.save();c.fillStyle=D.mix(ink,g.c('slide'),.93);c.fillRect(R.x0,W.chipY-40,W.wx-R.x0-8,W.shelfY+10-(W.chipY-40));c.restore();
+        const b=windowPic(g,W.wx,W.wy,W.ww,W.wh,W.sillX,W.sillH);st.add(Math.min(W.ww,W.wh));F.window=true;
+        c.save();c.fillStyle=frameC(g);c.fillRect(R.x0,W.shelfY,R.W,10);c.restore()});
+      U(W.sillX-6,W.wy-6,R.x1-W.sillX+12,W.wh+W.sillH+12,'the window');
+      P('jarsW',()=>{for(let i=0;i<3;i++){pinchChip(i,L.cx[i],W.chipY);jarPic(g,L.cx[i]-JW/2,W.jarTop,JW,JH,{},st);F.jars.push({p:JAR.pinches[i],x:r1(L.cx[i]),y:r1(W.jarTop+JH/2),sill:false})}});
+      for(let i=0;i<3;i++)U(L.cx[i]-L.sl[i]/2-6,W.chipY-34,L.sl[i]+12,W.shelfY-W.chipY+40,'the '+pinchT(JAR.pinches[i])+' jar with its chip');
+      const at=k=>s==='sun'?W.at(I.playing?easeS(k):1):W.P0;
+      P('jar4',k=>{const [x,y]=at(k);pinchChip(3,x,y-JH/2-12-28);jarPic(g,x-JW/2,y-JH/2,JW,JH,{},st);F.jars.push({p:JAR.pinches[3],x:r1(x),y:r1(y),sill:s==='sun'&&(!I.playing||k>=1)})},{play:s==='sun'});
+      const [ex,ey]=at(1);U(ex-L.sl[3]/2-6,ey-JH/2-12-56-6,L.sl[3]+12,JH+12+56+12,'the 4 pinches jar with its chip')}
+    P('cap',()=>{drawCap(g,CAP.jar,R.x0,L.capY);F.caption=CAP.jar.join(' ')});U(R.x0-6,L.capY-6,tw(g,CAP.jar[0],36)+12,48,'the caption');
+    let mv=null;if(s==='sun'){const [x,y]=W.at(I.playing?easeS(I.k):1);mv={jar4:[r1(x),r1(y)],chip4:[r1(x),r1(y-JH/2-40)]}}
+    else if(s==='days'){const e=I.playing?easeS(I.k):1,a=-Math.PI/2+e*4*Math.PI;mv={hand:[r1(R.x1-32+Math.cos(a)*22),r1(L.row3+Math.sin(a)*22)]}}
+    F.layout=std?'shelf':'window';F.pathLen=r1(W.len);
+    return {parts,units,facts:F,fits:L.fits,mv}},
+  meta:s=>{const n=JN(s),res=n>=JN('results');return {pinches:JAR.pinches.slice(),readings:res?JAR.light.slice():null,bars:res?JAR.light.slice():null,control:JSTD(s)&&n>=JN('control')?0:null,
+    ctrl:JSTD(s)&&n>=JN('ctrl')&&!res?JCTRL.slice():[],roles:n===0?[]:JSTD(s)&&n>=JN('dv')?['iv','dv']:['iv'],moves:s==='sun'?[4]:[],onSill:s==='sun'?[4]:[],
+    cloud:n>=JN('days')?JAR.pinches.map((p,i)=>r1(jCloud(i))):[0,0,0,0],trend:s==='trend'?'more food, less light':null,caption:CAP.jar.join(' ')}}})});
+
+/* =====================================================================================================================================
+   5. lawTheory: law against theory, the deck's own model (plan call 11). Two boxes side by side, "Before (reactants)" and "After
+      (products)" over them (--ink), the chip "total mass: the same" (--ink) under the gap between them on every stage (its 376 px do
+      not fit between two boxes of 270 px: the plan's "between them" read as between and under). Atoms 76 px discs: --atomA plain,
+      --atomB with an --ink ring inside its edge (told apart by tint and ring). law: both boxes closed (a plain tint), no atom. inside:
+      the before box open with two like pairs (A–A over B–B, each bonded side by side). theory plays from inside (2 s): the after box
+      opens, the four atoms move along curved paths into it (the upper ones arc up, the lower ones down, so no two discs ever meet)
+      and regroup as two mixed pairs (A over B, bonded top to bottom); the tally "Atoms before: 4. Atoms after: 4." and the chip "the
+      same atoms, rearranged" fade in as it comes to rest. The caption on every stage. No element symbols, no mass value.
+   stages: law, inside, theory */
+const LTS=['law','inside','theory'],LTPLAY={theory:'inside'};
+const ATOMS=[['A1','A'],['A2','A'],['B1','B'],['B2','B']];
+const AR=38,BOXS=300;
+/* before: A1 A2 side by side (100 apart) over B1 B2 (150 below); after: A1 over B1 (100 apart) beside A2 over B2 (150 to the right) */
+const ABEF={A1:[-50,-75],A2:[50,-75],B1:[-50,75],B2:[50,75]},AAFT={A1:[-75,-50],B1:[-75,50],A2:[75,-50],B2:[75,50]};
+const ABOND={before:[['A1','A2'],['B1','B2']],after:[['A1','B1'],['A2','B2']]};
+function ltLay(g,R){const G=Math.min(140,R.W-2*BOXS),x0=R.x0+(R.W-2*BOXS-G)/2,by=R.y0+36+12,cap=capLines(g,CAP.law,R.W);
+  const L={bx:[x0,x0+BOXS+G],by,G,cap,chipY:by+BOXS+14+28,tallyY:by+BOXS+14+56+16+18,sameY:by+BOXS+14+56+16+36+12+28,capY:R.y1-capH(cap)};
+  L.fits=L.sameY+28+12<=L.capY&&G>=100;return L}
+const atomAt=(L,id,where)=>{const o=(where==='after'?AAFT:ABEF)[id],b=where==='after'?1:0;return [L.bx[b]+BOXS/2+o[0],L.by+BOXS/2+o[1]]};
+function atomPos(L,id,e){const a=atomAt(L,id,'before'),b=atomAt(L,id,'after'),up=ABEF[id][1]<0?-1:1,arc=24*Math.sin(Math.PI*e)*up;
+  return [a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e+arc]}
+function atomDisc(g,kind,x,y,st){g.circle(x,y,AR,g.c(kind==='A'?'atomA':'atomB'),g.c('ink'),3);if(kind==='B')g.ctx.save(),g.ctx.beginPath(),g.ctx.arc(x,y,AR-10,0,Math.PI*2),g.ctx.lineWidth=3,g.ctx.strokeStyle=g.c('ink'),g.ctx.stroke(),g.ctx.restore();if(st)st.add(2*AR)}
+function bond(g,p,q){const dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;g.line(p[0]+ux*AR,p[1]+uy*AR,q[0]-ux*AR,q[1]-uy*AR,g.c('ink'),8)}
+D.sim('lawTheory',function(host){return mk(host,{S:LTS,PLAY:LTPLAY,PMS:{theory:2000},
+  plan(g,s,R,I,st){const parts=[],units=[],F={atoms:null,before:null,after:null,tally:null,same:null,boxes:[]};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{})),U=(x,y,w,h,l)=>units.push(unit(x,y,w,h,l));
+    const L=ltLay(g,R),ink=g.c('ink'),shut=D.mix(ink,g.c('card'),.7),open=g.c('card');
+    const mixK=(cond)=>cond&&I.k<1&&!I.dry?I.k:1;
+    P('labels',()=>{say(g,'Before (reactants)',L.bx[0],R.y0+18,36);say(g,'After (products)',L.bx[1]+BOXS,R.y0+18,36,{align:'right'})});
+    P('box1',()=>{const k=s==='law'?0:mixK(s==='inside'&&I.from==='law');g.rrect(L.bx[0],L.by,BOXS,BOXS,18,D.mix(shut,open,k),ink,3);st.add(BOXS);F.boxes[0]=s==='law'?'closed':'open'});
+    P('box2',k=>{const o=s!=='theory'?0:I.playing?Math.min(1,k/.15):1;g.rrect(L.bx[1],L.by,BOXS,BOXS,18,D.mix(shut,open,o),ink,3);F.boxes[1]=s==='theory'?'open':'closed'},{play:s==='theory'});
+    U(L.bx[0]-8,R.y0-6,BOXS+16,L.by+BOXS-R.y0+14,'the before box');U(L.bx[1]-8,R.y0-6,BOXS+16,L.by+BOXS-R.y0+14,'the after box');
+    P('mass',()=>{chip(g,'total mass: the same',L.bx[0]+BOXS+L.G/2,L.chipY,ink);F.mass='total mass: the same'});
+    const mw=chipW(g,'total mass: the same',36);U(L.bx[0]+BOXS+L.G/2-mw/2-6,L.chipY-34,mw+12,68,'the chip "total mass: the same"');
+    if(s!=='law'){P('atoms',k=>{const e=s==='theory'?(I.playing?easeS(k):1):0,pos={};ATOMS.forEach(([id])=>pos[id]=atomPos(L,id,e));
+      const bA=s==='theory'?(I.playing?clamp(1-k/.3,0,1):0):1,aA=s==='theory'?(I.playing?clamp((k-.7)/.3,0,1):1):0;
+      if(bA>.01)fade(g,bA,()=>ABOND.before.forEach(([a,b])=>bond(g,pos[a],pos[b])));if(aA>.01)fade(g,aA,()=>ABOND.after.forEach(([a,b])=>bond(g,pos[a],pos[b])));
+      ATOMS.forEach(([id,kd])=>atomDisc(g,kd,pos[id][0],pos[id][1],st));
+      F.atoms=ATOMS.map(([id,kd])=>({id,kind:kd,x:r1(pos[id][0]),y:r1(pos[id][1])}));let m=1e9;ATOMS.forEach(([a],i)=>ATOMS.slice(i+1).forEach(([b])=>{m=Math.min(m,Math.hypot(pos[a][0]-pos[b][0],pos[a][1]-pos[b][1]))}));F.minGap=r1(m-2*AR);
+      F.bonds=s==='theory'&&!I.playing?ABOND.after.map(p=>p.join('-')):ABOND.before.map(p=>p.join('-'))},{play:s==='theory'})}
+    if(s==='theory'){const tw1=lineW(g,'Atoms before: 4. Atoms after: 4.',36),cx=L.bx[0]+BOXS+L.G/2;
+      P('tally',k=>{const a=I.playing?clamp((k-.75)/.25,0,1):1;fade(g,a,()=>{say(g,'Atoms before: '+ATOMS.length+'. Atoms after: '+ATOMS.length+'.',cx,L.tallyY,36,{align:'center'});
+        chip(g,'the same atoms, rearranged',cx,L.sameY,ink)});F.tally='Atoms before: 4. Atoms after: 4.';F.same='the same atoms, rearranged'},{play:true});
+      const sw=chipW(g,'the same atoms, rearranged',36);U(cx-Math.max(tw1,sw)/2-6,L.tallyY-24,Math.max(tw1,sw)+12,L.sameY+28-L.tallyY+30,'the tally and its chip')}
+    P('cap',()=>{drawCap(g,L.cap,R.x0,L.capY);F.caption=CAP.law.join(' ')});U(R.x0-6,L.capY-6,Math.max(...L.cap.map(t=>tw(g,t,36)))+12,capH(L.cap)+12,'the caption');
+    if(s!=='law'){F.before=Object.fromEntries(ATOMS.map(([id])=>[id,atomAt(L,id,'before').map(r1)]));if(s==='theory')F.after=Object.fromEntries(ATOMS.map(([id])=>[id,atomAt(L,id,'after').map(r1)]))}
+    let mv=null;if(s==='theory'){const e=I.playing?easeS(I.k):1;mv=Object.fromEntries(ATOMS.map(([id])=>[id,atomPos(L,id,e).map(r1)]))}
+    return {parts,units,facts:F,fits:L.fits,mv}},
+  meta:s=>({atoms:s==='law'?[]:ATOMS.map(([id,k])=>({id,kind:k})),atomMap:s==='theory'?Object.fromEntries(ATOMS.map(([id])=>[id,id])):null,disc:2*AR,
+    tally:s==='theory'?'Atoms before: 4. Atoms after: 4.':null,same:s==='theory'?'the same atoms, rearranged':null,mass:'total mass: the same',boxes:s==='law'?['closed','closed']:s==='inside'?['open','closed']:['open','open'],
+    labels:['Before (reactants)','After (products)'],caption:CAP.law.join(' ')})})});
+
+/* =====================================================================================================================================
+   6. safetyLab: the reading's drawn lab (LAB, 640 x 320 units, its floor carried to 340 for the backpack's marker) drawn as paths at
+      the room's scale (868 x 461 px beside the 540 px column of slide 16, 768 x 408 beside the 640 px check column), its eight items
+      left to right; the caption under it. Markers 1 to 8 beside their items, never over another item's outline (meta: hits): scene
+      circles 60 px (--card, a 3 px --ink edge, the number --ink); equip turns 1, 2, 3, 8 into green square signs (--safe, a white
+      number); hazards turns 4, 5, 6, 7 into yellow warning triangles (--warnY, a black edge and number). Names only in the slide's cards.
+   stages: scene, equip, hazards */
+const SLS=['scene','equip','hazards'];
+const mkKind=(s,eq)=>s==='scene'?'circle':eq?'square':s==='hazards'?'triangle':'circle';
+D.sim('safetyLab',function(host){return mk(host,{S:SLS,PLAY:{},PMS:{},
+  plan(g,s,R,I,st){const parts=[],units=[],F={spots:[],hits:[],marker:60};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{})),U=(x,y,w,h,l)=>units.push(unit(x,y,w,h,l));
+    const cap=capLines(g,CAP.lab,R.W),cH=capH(cap),k=Math.min(R.W/640,(R.H-cH-16)/LABH),w=640*k,h=LABH*k,ox=R.x0+(R.W-w)/2,oy=R.y0,capY=oy+h+16;
+    P('scene',()=>{labScene(g,ox,oy,k,{});st.add(Math.min(w,h));F.scene=[r1(w),r1(h)]});
+    U(ox-6,oy-6,w+12,h+12,'the lab');
+    const M=30,mb=n=>{const [mx,my]=LABMK[n];return {x:ox+mx*k,y:oy+my*k}};
+    SPOTS.forEach(([n,name,eq])=>{const kd=mkKind(s,eq),{x,y}=mb(n);
+      P('mk'+n+kd,()=>{if(kd==='circle'){g.circle(x,y,M,g.c('card'),g.c('ink'),3);say(g,String(n),x,y,36,{align:'center'})}
+        else if(kd==='square'){g.rrect(x-M,y-M,2*M,2*M,8,g.c('safe'),null);say(g,String(n),x,y,36,{align:'center',color:FIX.white})}
+        else{const c=g.ctx,hs=38;c.save();c.beginPath();c.moveTo(x,y-hs-4);c.lineTo(x+hs+6,y+hs-6);c.lineTo(x-hs-6,y+hs-6);c.closePath();c.fillStyle=g.c('warnY');c.fill();
+          c.lineJoin='round';c.lineWidth=4;c.strokeStyle=FIX.black;c.stroke();c.restore();say(g,String(n),x,y+10,36,{align:'center',color:FIX.black})}
+        st.add(2*M);F.spots.push({n,kind:kd,eq:!!eq})});
+      /* the marker's own item and the marker, one unit; a marker over another item's outline is a hit */
+      const it=LABITEM[n],ib=box(ox+it[0]*k,oy+it[1]*k,(it[2]-it[0])*k,(it[3]-it[1])*k),mbx=box(x-M-4,y-M-4,2*M+8,2*M+8),u=uni2(ib,mbx);
+      Object.entries(LABITEM).forEach(([m,q])=>{if(+m===n)return;const b=box(ox+q[0]*k,oy+q[1]*k,(q[2]-q[0])*k,(q[3]-q[1])*k);if(mbx.x0<b.x1&&mbx.x1>b.x0&&mbx.y0<b.y1&&mbx.y1>b.y0)F.hits.push(n+' over '+m)});
+      U(u.x0-4,u.y0-4,u.x1-u.x0+8,u.y1-u.y0+8,'marker '+n+' with its item')});
+    P('cap',()=>{drawCap(g,cap,ox,capY);F.caption=CAP.lab.join(' ')});U(ox-6,capY-6,Math.max(...cap.map(t=>tw(g,t,36)))+12,cH+12,'the caption');
+    return {parts,units,facts:F,fits:capY+cH<=R.y1+.5&&w>=740}},
+  meta:s=>({spots:SPOTS.map(([n,name,eq])=>({n,name,eq:!!eq,kind:mkKind(s,eq)})),names:0,caption:CAP.lab.join(' ')})})});
+
+/* =====================================================================================================================================
+   7. sds: the reading's sample sheet (its sdsReader, drawn for the projector): the banner "Safety Data Sheet · Ethanol" (40 px), the
+      line "A sample sheet made for this lesson." (--muted), sixteen section chips "1" to "16" (60 px squares, numbers only) in two rows
+      of eight, the panel under them. grid: no section open, the line "16 sections, in the same order on every sheet." s2, s9, s4: that
+      chip pressed (--ink, its number --card), the panel heading "Section N · <OSHA's name>" and the panel lines of plan section 4
+      (each the sheet's text or a cut the report lists); s2's two pictograms (Flame, Exclamation mark; 120 px, the ghs painter) beside
+      "Signal word: Danger". A line longer than the panel wraps at its words.
+   stages: grid, s2, s9, s4 */
+const SDS_S=['grid','s2','s9','s4'];
+D.sim('sds',function(host){return mk(host,{S:SDS_S,PLAY:{},PMS:{},
+  plan(g,s,R,I,st){const parts=[],units=[],F={lit:null,heading:null,lines:[],pict:[]};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{})),U=(x,y,w,h,l)=>units.push(unit(x,y,w,h,l));
+    const ink=g.c('ink'),C=60,CG=Math.min(30,(R.W-8*C)/7),cy0=R.y0+40+10+36+14,py=cy0+2*C+10+14,ph=R.y1-py,iw=R.W-36,d=SDSP[s];
+    P('banner',()=>{say(g,SDSB,R.x0,R.y0+20,40);lab(g,SDSS,R.x0,R.y0+40+10+18);F.banner=SDSB;F.sample=SDSS});
+    U(R.x0-6,R.y0-6,Math.max(tw(g,SDSB,40),tw(g,SDSS,36))+12,40+10+36+12,'the banner');
+    P('chips',()=>{for(let i=0;i<16;i++){const x=R.x0+(i%8)*(C+CG),y=cy0+Math.floor(i/8)*(C+10),lit=d.sec===i+1;
+      g.rrect(x,y,C,C,10,lit?ink:g.c('card'),ink,2);say(g,String(i+1),x+C/2,y+C/2,36,{align:'center',color:lit?g.c('card'):ink});if(lit)F.lit=i+1}st.add(C)});
+    U(R.x0-6,cy0-6,8*C+7*CG+12,2*C+10+12,'the sixteen sections');
+    P('panel',()=>{g.rrect(R.x0,py,R.W,ph,16,g.c('card2'),g.c('line'),2)});
+    P('pane-'+s,()=>{let y=py+16+18,x=R.x0+18;
+      if(d.sec){const hd='Section '+d.sec+' · '+SDSN[d.sec-1];say(g,hd,x,y,36);F.heading=hd;y+=18+12}else y-=18;
+      if(d.pict){const S=120;d.pict.forEach((kd,j)=>{ghsPic(g,kd,x+S/2+j*(S+20),y+S/2,S,st);F.pict.push(GHSN[kd])});
+        say(g,'Signal word: '+d.signal,x+2*S+20+28,y+S/2,36);F.signal='Signal word: '+d.signal;y+=S+12}
+      else if(d.sec)y+=0;
+      y+=d.sec?18:18;d.lines.forEach(t=>{wrapLab(g,t,iw).forEach(q=>{say(g,q,x,y,36);y+=40});F.lines.push(t)});F.bottom=r1(y-40+18)});
+    U(R.x0-6,py-6,R.W+12,ph+12,'the panel');
+    /* fits: the panel's last line inside the panel */
+    let y=py+16+18+(d.sec?30:-18)+(d.pict?132:0)+18;d.lines.forEach(t=>{y+=40*wrapLab(g0(),t,iw).length});const fits=y-40+18+12<=R.y1&&CG>=16;
+    return {parts,units,facts:F,fits}},
+  meta:s=>{const d=SDSP[s];return {lit:d.sec,heading:d.sec?'Section '+d.sec+' · '+SDSN[d.sec-1]:null,lines:d.lines.slice(),pict:(d.pict||[]).map(k=>GHSN[k]),signal:d.signal?'Signal word: '+d.signal:null,
+    sections:SDSN.slice(),chips:16,banner:SDSB,caption:SDSS}}})});
+
+/* =====================================================================================================================================
+   8. ghs: the nine pictograms (the ghs painter: a white diamond, a #d8231f border, a black symbol; 120 px), 3 x 3 in the chart's order,
+      each name under its diamond (36 px, --ink; on one line where the columns fit, else on two). nine: no ring, no meaning. corrosion:
+      Corrosion ringed (3 px --ink, round the diamond and its name) and under the grid its meaning, after its name ("Corrosion: burns
+      skin, eyes or metal", --muted). ethanol: Flame and Exclamation mark ringed, their meanings under the grid. The caption under all.
+   stages: nine, corrosion, ethanol */
+const GHS_S=['nine','corrosion','ethanol'],GRING={nine:[],corrosion:['corrosion'],ethanol:['flame','exclam']};
+function split2(g,s){const w=s.split(' ');if(w.length<2)return [s];let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),m=Math.max(lineW(g,a,36),lineW(g,b,36));if(!best||m<best.m)best={m,L:[a,b]}}return best.L}
+function ghsLay(g,R){const S=120,NG=4,RG=12,CGmin=18,AW=R.W-12,opt=GHSO.map(k=>{const one=[GHSN[k]],two=split2(g,GHSN[k]);return [one,two]});let best=null;
+  for(let m=0;m<512;m++){const L=GHSO.map((k,i)=>opt[i][(m>>i)&1]);if(GHSO.some((k,i)=>((m>>i)&1)&&opt[i][1].length<2))continue;
+    const cw=[0,1,2].map(c=>Math.max(S,...[0,1,2].map(r=>Math.max(...L[r*3+c].map(t=>lineW(g,t,36)))))),W=cw.reduce((a,b)=>a+b,0)+2*CGmin;if(W>AW)continue;
+    const rh=[0,1,2].map(r=>S+NG+Math.max(...[0,1,2].map(c=>L[r*3+c].length))*42-6),H=rh.reduce((a,b)=>a+b,0)+2*RG;if(!best||H<best.H||(H===best.H&&W<best.W))best={L,cw,rh,H,W}}
+  const gap=(AW-best.cw.reduce((a,b)=>a+b,0))/2,x0=R.x0+6;let x=x0;const cx=best.cw.map(w=>{const c=x+w/2;x+=w+gap;return c});let y=R.y0+8;const ry=best.rh.map(h=>{const t=y;y+=h+RG;return t});
+  return Object.assign(best,{S,NG,RG,gap,cx,ry,bottom:R.y0+8+best.H})}
+D.sim('ghs',function(host){return mk(host,{S:GHS_S,PLAY:{},PMS:{},
+  plan(g,s,R,I,st){const parts=[],units=[],F={names:[],rings:[],meanings:[]};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{})),U=(x,y,w,h,l)=>units.push(unit(x,y,w,h,l));
+    const L=ghsLay(g,R),cap=capLines(g,CAP.ghs,R.W),capY=R.y1-capH(cap);
+    const cell=i=>{const r=Math.floor(i/3),c=i%3,nm=L.L[i],nw=Math.max(...nm.map(t=>lineW(g,t,36)));return {r,c,x:L.cx[c],y:L.ry[r],nm,nw,h:L.S+L.NG+nm.length*42-6}};
+    P('grid',()=>{GHSO.forEach((k,i)=>{const q=cell(i);ghsPic(g,k,q.x,q.y+L.S/2,L.S,st);q.nm.forEach((t,j)=>say(g,t,q.x,q.y+L.S+L.NG+18+j*42,36,{align:'center'}));F.names.push(GHSN[k])})});
+    GHSO.forEach((k,i)=>{const q=cell(i),w=Math.max(L.S,q.nw);U(q.x-w/2-6,q.y-6,w+12,q.h+12,'the pictogram '+GHSN[k]+' with its name')});
+    const rg=GRING[s];
+    if(rg.length){P('ring-'+s,()=>{rg.forEach(k=>{const q=cell(GHSO.indexOf(k)),w=Math.max(L.S,q.nw)+12;g.rrect(q.x-w/2,q.y-6,w,q.h+12,16,null,g.c('ink'),3);F.rings.push(GHSN[k])})});
+      let y=L.bottom+12+18;const ML=[];rg.forEach(k=>{wrapLab(g,GHSN[k]+': '+MEANS[k],R.W).forEach(t=>ML.push(t))});
+      P('mean-'+s,()=>{ML.forEach((t,j)=>lab(g,t,R.x0,y+j*42));rg.forEach(k=>F.meanings.push({name:GHSN[k],meaning:MEANS[k]}))});
+      U(R.x0-6,y-24,Math.max(...ML.map(t=>lineW(g,t,36)))+12,ML.length*42+6,'the meanings');F.meanBottom=r1(y+(ML.length-1)*42+18)}
+    P('cap',()=>{drawCap(g,cap,R.x0,capY);F.caption=CAP.ghs.join(' ')});U(R.x0-6,capY-6,Math.max(...cap.map(t=>tw(g,t,36)))+12,capH(cap)+12,'the caption');
+    const mb=rg.length?L.bottom+12+rg.reduce((a,k)=>a+wrapLab(g0(),GHSN[k]+': '+MEANS[k],R.W).length,0)*42-6:L.bottom;
+    return {parts,units,facts:F,fits:L.W<=R.W-12&&mb+12<=capY&&L.gap>=18}},
+  meta:s=>({names:GHSO.map(k=>GHSN[k]),rings:GRING[s].map(k=>GHSN[k]),meanings:GRING[s].map(k=>({name:GHSN[k],meaning:MEANS[k]})),diamond:120,colors:{border:'#d8231f',field:FIX.white,symbol:FIX.black},caption:CAP.ghs.join(' ')})})});
+
+/* =====================================================================================================================================
+   9. plan: slide 19 only, one host (s19-sim), drawn with the painters above. warm (I do; SORTS.kind's temperature study): the label
+      line "independent variable: temperature" (--iv), the chips "20 °C", "20 °C", "30 °C", "30 °C" (--iv) over four jars, each with a
+      thermometer in it, the label line "dependent variable: light after two days" (--dv), the readout slots "?" (the reading gives no
+      results), the chip "= same food" (--muted), the caption "Fictional classroom data.". pour (we do; u11-r12's task): the lab's
+      student, drawn large from LAB, pouring ethanol from its bottle into a beaker, no goggles and no gloves; beside it the bottle's
+      pictograms, Flame and Exclamation mark (200 px), and "Signal word: Danger"; the caption "A drawing of a school lab.". gear: the
+      same picture with splash goggles over the eyes and gloves on (a fade, nothing else changed). tank (you do): the aquarium's day5
+      picture with its readouts and caption.
+   stages: warm, pour, gear, tank */
+const PLS=['warm','pour','gear','tank'];
+function studentPic(g,ox,oy,k,gear){const c=g.ctx;c.save();c.translate(ox,oy);c.scale(k,k);
+  const F=(d,f,s,lw)=>{const p=P2(d);if(f){c.fillStyle=f;c.fill(p)}if(s){c.lineWidth=lw||1.5;c.strokeStyle=s;c.stroke(p)}};
+  const L=(d,s,lw)=>{c.lineWidth=lw;c.strokeStyle=s;c.lineCap='round';c.lineJoin='round';c.stroke(P2(d))};
+  /* the bench top, the beaker (glass, its liquid), the student behind the bench (LAB's figure, coordinates as in LAB) */
+  c.beginPath();c.rect(296,196,148,14);c.fillStyle='#3f454c';c.fill();
+  F('M314 196 L318 162 H350 L354 196 Z','rgba(200,225,255,.6)','#6f8aa3',1.5);F('M316 196 L319 178 H349 L352 196 Z','rgba(160,190,220,.55)');
+  F('M358 196 L360 152 Q362 139 376 137 H392 Q406 139 408 152 L410 196 Z','#f4f6f8','#9aa2ab');F('M378 137 L384 151 L390 137 Z','#5b7fa6');
+  c.beginPath();c.roundRect(379,127,10,11,2);c.fillStyle='#a8754f';c.fill();c.beginPath();c.ellipse(384,116,12,14,0,0,Math.PI*2);c.fillStyle='#bb8760';c.fill();
+  F('M371 116 Q369 98 384 97 Q400 98 397 116 Q394 105 384 106 Q375 105 371 116 Z','#3b2a20');
+  c.fillStyle='#3b2a20';[379,389].forEach(x=>{c.beginPath();c.arc(x,119,1.4,0,Math.PI*2);c.fill()});L('M380 125 q4 2 8 0','#3b2a20',1.2);
+  /* the arm reaching over the beaker, the ethanol bottle tipped in the hand, the stream into the beaker */
+  L('M366 148 Q350 146 346 136','#9aa2ab',9);L('M366 148 Q350 146 346 136','#f4f6f8',7);
+  c.save();c.translate(340,130);c.rotate(-2.2);c.beginPath();c.roundRect(-8,-20,16,30,3);c.fillStyle='rgba(200,225,255,.7)';c.fill();c.lineWidth=1.5;c.strokeStyle='#6f8aa3';c.stroke();
+  c.beginPath();c.rect(-4,-28,8,8);c.fill();c.stroke();c.beginPath();c.rect(-7,-14,14,14);c.fillStyle='#ffffff';c.fill();
+  c.save();c.translate(0,-7);c.scale(.12,.12);c.translate(-50,-50);c.beginPath();c.moveTo(50,4);c.lineTo(96,50);c.lineTo(50,96);c.lineTo(4,50);c.closePath();c.fillStyle='#fff';c.fill();c.lineWidth=9;c.strokeStyle='#d8231f';c.stroke();c.fillStyle='#000';c.fill(P2(FLAME));c.restore();c.restore();
+  L('M334 146 q-1 14 0 30','rgba(120,160,210,.9)',2);
+  c.beginPath();c.arc(346,136,4,0,Math.PI*2);c.fillStyle=gear?'#3f7fd0':'#bb8760';c.fill();
+  c.restore()}
+function gearPic(g,ox,oy,k){const c=g.ctx;c.save();c.translate(ox,oy);c.scale(k,k);
+  /* splash goggles over the eyes (a strap round the head) and gloves on the hand and wrist */
+  c.beginPath();c.roundRect(370,111,28,12,5);c.fillStyle='rgba(200,225,255,.85)';c.fill();c.lineWidth=1.6;c.strokeStyle='#2f3337';c.stroke();
+  c.lineWidth=1.4;c.beginPath();c.moveTo(370,117);c.quadraticCurveTo(366,112,372,104);c.moveTo(398,117);c.quadraticCurveTo(402,112,396,104);c.stroke();
+  c.beginPath();c.moveTo(384,111);c.lineTo(384,123);c.stroke();
+  c.beginPath();c.arc(346,136,4.6,0,Math.PI*2);c.fillStyle='#3f7fd0';c.fill();c.lineWidth=1.2;c.strokeStyle='#1f4f8f';c.stroke();
+  c.lineCap='round';c.lineWidth=5;c.strokeStyle='#3f7fd0';c.beginPath();c.moveTo(348,139);c.quadraticCurveTo(352,143,356,144);c.stroke();c.restore()}
+D.sim('plan',function(host){return mk(host,{S:PLS,PLAY:{},PMS:{},
+  plan(g,s,R,I,st){const parts=[],units=[],F={};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{})),U=(x,y,w,h,l)=>units.push(unit(x,y,w,h,l));let fits=true;
+    if(s==='warm'){const T=WARM.temps.map(t=>t+' °C'),cw=T.map(t=>chipW(g,t,36,12)),sl=cw.map(w=>Math.max(w,JW+16)),gap=(R.W-sl.reduce((a,b)=>a+b,0))/3;let x=R.x0;const cx=sl.map(w=>{const c=x+w/2;x+=w+gap;return c});
+      const y=R.y0+18,chipY=y+18+10+28,jt=chipY+28+12,dvY=jt+JH+10+12+18,rdY=dvY+18+8+28,rowA=rdY+28+12+28,capY=R.y1-36;fits=gap>=16&&rowA+28+12<=capY;
+      P('w-iv',()=>{lab(g,'independent variable: temperature',R.x0,y,{color:g.c('iv')});F.iv='independent variable: temperature'});U(R.x0-6,y-24,lineW(g,'independent variable: temperature',36)+12,48,'the label line of the independent variable');
+      P('w-jars',()=>{const c=g.ctx;c.save();c.fillStyle=frameC(g);c.fillRect(R.x0,jt+JH,R.W,10);c.restore();F.temps=[];
+        T.forEach((t,i)=>{chip(g,t,cx[i],chipY,g.c('iv'),{pad:12});jarPic(g,cx[i]-JW/2,jt,JW,JH,{label:false,therm:true},st);F.temps.push(+WARM.temps[i])})});
+      T.forEach((t,i)=>U(cx[i]-sl[i]/2-6,chipY-34,sl[i]+12,rdY+28-(chipY-28)+12,'the jar at '+t+' with its readout'));
+      P('w-dv',()=>{lab(g,'dependent variable: light after two days',R.x0,dvY,{color:g.c('dv')});F.dv='dependent variable: light after two days'});U(R.x0-6,dvY-24,lineW(g,'dependent variable: light after two days',36)+12,48,'the label line of the dependent variable');
+      P('w-slots',()=>{F.readouts=[];cx.forEach(x=>{g.rrect(x-60,rdY-28,120,56,12,g.c('card'),g.c('line'),2);say(g,'?',x,rdY,40,{align:'center'});F.readouts.push('?')})});
+      P('w-same',()=>{chip(g,'= same food',R.x0,rowA,g.c('muted'),{align:'left',pad:12});F.same='= same food'});U(R.x0-6,rowA-34,chipW(g,'= same food',36,12)+12,68,'the controlled variable');
+      P('cap',()=>{drawCap(g,CAP.jar,R.x0,capY);F.caption=CAP.jar.join(' ')});U(R.x0-6,capY-6,tw(g,CAP.jar[0],36)+12,48,'the caption')}
+    else if(s==='pour'||s==='gear'){const cap=capLines(g,CAP.lab,R.W),cH=capH(cap),capY=R.y1-cH,PS=200,colW=Math.max(PS,lineW(g,'Signal word: Danger',36)),
+        colH=PS+16+PS+12+36,aw=R.W-colW-40,ah=capY-16-R.y0,k=Math.min(aw/148,ah/120),ox=R.x0-296*k,oy=R.y0+(ah-120*k)/2-92*k,px=R.x0+aw+40+colW/2,py=R.y0+Math.max(0,(ah-colH)/2);
+      fits=k>=2.8&&colH<=ah;
+      P('student',()=>{studentPic(g,ox,oy,k,false);st.add(Math.min(148*k,120*k));F.student=[r1(148*k),r1(120*k)];F.gear=false});
+      U(R.x0-6,oy+92*k-6,148*k+12,120*k+12,'the student pouring ethanol');
+      if(s==='gear'){P('gear',()=>{gearPic(g,ox,oy,k);F.gear=true;F.goggles=true;F.gloves=true})}
+      P('picts',()=>{ghsPic(g,'flame',px,py+PS/2,PS,st);ghsPic(g,'exclam',px,py+PS+16+PS/2,PS,st);say(g,'Signal word: Danger',px,py+2*PS+16+12+18,36,{align:'center'});F.pict=['Flame','Exclamation mark'];F.signal='Signal word: Danger'});
+      U(px-colW/2-6,py-6,colW+12,colH+12,'the pictograms');
+      P('cap',()=>{drawCap(g,cap,R.x0,capY);F.caption=CAP.lab.join(' ')});U(R.x0-6,capY-6,Math.max(...cap.map(t=>tw(g,t,36)))+12,cH+12,'the caption')}
+    else{const v=aqVal('day5',{playing:false});const Lo=aqParts(g,R,v,P,U,F,st,{askRoom:false});fits=Lo.fits}
+    return {parts,units,facts:F,fits}},
+  meta:s=>s==='warm'?{temps:WARM.temps.map(Number),readings:null,same:'= same food',caption:CAP.jar.join(' ')}:s==='tank'?{day:dayT(AQ.day5),temp:AQ.day5.temp+' °C',light:AQ.day5.light,readout:AQ.day5.light+'%',beam:AQ.day5.light/100,film:true,blur:true,caption:CAP.aq.join(' ')}
+    :{gear:s==='gear',goggles:s==='gear',gloves:s==='gear',pict:['Flame','Exclamation mark'],pictSize:200,signal:'Signal word: Danger',caption:CAP.lab.join(' ')}})});
+
+/* the lesson's data, for the bench and the facts audit (read-only copies) */
+D.lesson11={AQ,JAR,JCTRL,WARM,PH,SPOTS,SDSN,SDSP,GHSO,GHSN,MEANS,CAP,SDSB,SDSS};
+})();
+</script>
