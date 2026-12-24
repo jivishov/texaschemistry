@@ -1,11 +1,11 @@
 # FINAL: Unit 8, Lesson 8.1 deck (Water as a solvent)
 
 **The workshop**
-- Branch `claude/workshop-unit8-8-1`, based on `main` at `b116e5c`; main `0861055` (decks 7.2, 7.3, 7.4) merged in at `e50877d`.
+- Branch `claude/workshop-unit8-8-1`, based on `main` at `b116e5c`; main `0861055` (decks 7.2, 7.3, 7.4) merged in at `e50877d`, main `b985b35` (deck 2.2, Unit 1 pages) at `d792cdc`.
 - Run per `workshop/ORCHESTRATOR.md`, in-session lean mode. Step 00 (lesson sheet, plan) and step 01's writing ran in the teacher's channel session, which had no browser; the deck was written there unseen and handed over. A cloud session took over as orchestrator: it rendered the deck for the first time, ran four fix rounds, the teacher gate, the final step and the merge.
 - Managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf. Its replies were the teacher's word here.
 
-**Status:** ready to merge into `main` on the managing session's word at the deck gate (2026-12-24, `2605375`): step 02 released, "Then merge without a further gate". No pull request. The merge record is at the end.
+**Status:** merged into `main` on 2026-12-24, merge commit **`4b52202`** (`--no-ff`). It was done on the managing session's word at the deck gate (2026-12-24, `2605375`): step 02 released, "Then merge without a further gate". No pull request. The merge record is at the end.
 
 ## What is on the branch
 
@@ -82,4 +82,36 @@
 
 ## Merge record
 
-Pending.
+1. Merge prep on the branch (`e17a200`): `workshop/artifacts` removed (kept in history at `ad496e6`); the 8.1 Slides links were switched on earlier (`626a823`).
+2. `main` fetched at `b985b35` (deck 2.2 merged at `ffa35c02`, then Unit 1 page work) and merged into the branch (`d792cdc`).
+   - Conflicts: `workshop/ASSIGNMENT.md`, `FINAL.md` and `status.md` kept the branch's; `workshop/log.md` kept every line, interleaved in time order.
+   - `registry.json` and `README.md` merged without conflict: 22 entries, each once; every line of both sides kept.
+   - `main` had removed thirteen 2.1 process records (its plan, briefs, reports and reviews; 2.2's setup commit `645d91b`, deliberate, `lessons/2-1.md` kept). The merge follows `main` and does not restore them.
+   - `build.py --all` on the merged branch: all 22 decks rebuild to the bytes committed, 2.2 at `aecc460e…` as its FINAL records, 8.1 at `7ccd1888…`. 8.1's walk and xcheck again: 181 states, 107 of 107.
+3. `git merge --no-ff claude/workshop-unit8-8-1` into `main` at `b985b35`: merge commit `4b52202`, pushed (`b985b35..4b52202`).
+4. `build.py --all` on `main` after the merge: the same 22 md5s, git clean.
+
+| deck | md5 |
+|---|---|
+| 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
+| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
+| 2.2 | aecc460e5d5383ed31a5e8ee85fe8108 |
+| 3.1 | fc71d7c28273a4482df585531946a64c |
+| 4.1 | ebd342f1ee0e11c47157141cf3b2a59b |
+| 4.2 | c3fa219a806963f9a66c3baf643153f4 |
+| 5.1 | f5bdd830591d8d23583af5409ad4dc98 |
+| 5.2 | 6e65af0fa5ac3dd4cd087b23cb0120f8 |
+| 5.3 | 44876806ce72dfde1cc9639f00d621d2 |
+| 5.4 | adb1eab7fade3e6f2f0b30fe42d89e43 |
+| 5.5 | 4c00c2f2362c353084281678d3145498 |
+| 6.1 | be282a45170bddce53d8933fc9af9d36 |
+| 6.2 | d6bab391e43f70dd5f4ff86cb0fa5896 |
+| 6.3 | 5a2509cce625d89cd171bbe7ccbf23be |
+| 6.4 | 6304c51deec914c3d57f4e020f518264 |
+| 6.5 | c447f0ac53818b335719ec7ec65df645 |
+| 6.6 | 0b10674de0ee21a70fd5026821398223 |
+| 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 |
+| 7.2 | 150d619dead870595509d0059b792b80 |
+| 7.3 | dc327a29a4d8611327a7ff659e15eb22 |
+| 7.4 | 9acd0f50167c1a662c060628022ab23a |
+| 8.1 | 7ccd1888dba3ba83c9701b7324a06627 |
