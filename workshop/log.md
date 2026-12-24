@@ -310,3 +310,4 @@
 - 2026-12-24 [orchestrator] 00 (7.5): lesson sheet and plan revision 1 written; fidelity review started.
 - 2026-12-24 [orchestrator] 00 (7.5): rejected deck moved unread to unit7/old-slides/ (md5 a20ca749…, 1,000,482 bytes); old-slides README line appended.
 - 2026-12-24 [orchestrator] 00 (7.5): fidelity review (own pass + independent read-only reviewer, 20 items) applied: plan revision 2; lesson sheet synced.
+- 2026-12-24 [orchestrator] 01 (7.5): brief 01 written; implementer started (extra-high).

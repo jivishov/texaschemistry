@@ -1,10 +1,13 @@
-turn: orchestrator
-step: 00 (setup, lesson sheet, plan and its fidelity review)
-waiting_for: nothing (the orchestrator writes lessons/7-5.md and plan/7-5.md, reviews it, then brief 01)
+turn: implementer
+step: 01 (animations and deck, extra-high, in-session agent)
+waiting_for: the implementer's report workshop/reports/01-deck-7-5.md (its scratch progress note: /tmp/claude-0/s/820919388217/scratchpad/impl01/progress.md)
 resume: read ASSIGNMENT.md, lessons/7-5.md, plan/7-5.md, the newest brief, report and review with suffix -7-5, then this file's newest paragraph. Rules from the managing session: only the main thread calls send_message, never an agent; no send_later; if a send_message is refused or hangs, write the gate message into this file under a heading "GATE MESSAGE", commit and push.
 
 ## Handoff to a new orchestrator session
 
+**Current, 2026-12-24, step 01 started:** lesson sheet and plan revision 2 committed (775d97f; the fidelity review: the orchestrator's own pass and an independent read-only reviewer, 20 items, listed in plan section 6 "Revision 2"). The rejected deck is at `unit7/old-slides/slides-7-5.html` (6fc0cea, moved unread). Brief `briefs/01-deck-7-5.md` written; the implementer agent runs it (artifacts under `workshop/artifacts/01-7-5/`, suffixed to keep clear of the 7.2 to 7.4 workshops' `artifacts/01/`). If this session stops, a new one reads the report or, if none, the progress note, and resumes the agent from the brief.
+
+**Earlier, step 00:**
 **Current, 2026-12-24, step 00 setup:** workshop unit 7, lesson 7.5 (in-session, lean; base `main` b116e5c; branch `claude/workshop-unit7-7-5`; no pull request). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ`. ASSIGNMENT.md written (calls 1 to 11); nothing under `workshop/` deleted (call 7); the seventeen registered decks rebuild byte-identical with `build.py --out`; the unit6 xcheck reader dry-runs `l75` with every item found. The rejected deck `unit7/slides-7-5.html` (md5 a20ca74990e9cadb4314ae2c1a88c5fb, 1,000,482 bytes) is never opened; it is moved to `unit7/old-slides/` with `git mv` before the build step. The 7.2, 7.3 and 7.4 branches' plans and lesson sheets were read once (call 9).
 
 ### Reference md5s (must stay)
