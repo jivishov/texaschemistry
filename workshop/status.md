@@ -1,6 +1,6 @@
 turn: implementer (in-session agent, extra-high)
-step: 01 (form extension, bench, deck), phase P2 (deck to first full suite run)
-waiting_for: the agent's P2 status; then checkpoint commit and P3 (verify, report 01)
+step: 01 (form extension, bench, deck), phase P3 (fixes to green, verification, report 01)
+waiting_for: the P3 agent's summary (a new in-session agent after the 13:29 container restart; progress note /tmp/claude-0/s/937479382715/scratchpad/impl01/progress.md); then review 01 and the gate message to the managing session (send_message; if refused, under GATE MESSAGE here)
 resume: read this file, ASSIGNMENT.md, log.md, lessons/2-2.md, plan/2-2.md, the newest brief, report and review; continue at the step named above
 
 ## Handoff to a new orchestrator session
