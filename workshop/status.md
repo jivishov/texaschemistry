@@ -1,17 +1,20 @@
 turn: orchestrator
-step: done. Merged into main at 97297194 (--no-ff, on 138a7ca2), pushed; build.py --all on main: 20 decks at their md5s, 7.4 9acd0f50167c1a662c060628022ab23a; xcheck 7.1/7.2/7.3/7.4 pass
-waiting_for: nothing (final message to the managing session)
+step: 00 (plan revision 1 written; fidelity review next)
+waiting_for: nothing (in-session; the fidelity review, then brief 01)
 
 ## Handoff to a new orchestrator session
 
-**Current, 2026-12-24, session 01QHCxinDDhh9n5dQmJj7CWn, step 00 setup:** workshop unit 7, lesson 7.4 (in-session, lean; base `main` c7cb138; branch `claude/workshop-unit7-7-4`, ASSIGNMENT judgment call 1). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ` (its replies are the teacher's word; a short message to it at every gate). ASSIGNMENT.md written (calls 1 to 11); nothing under `workshop/` deleted (call 7); the sixteen registered decks rebuild byte-identical with `build.py --out`; the unit6 xcheck reader dry-runs `l74` with every item found. The rejected deck `unit7/slides-7-4.html` (md5 4b0d2067d7b66bc566679dcc65112e52, 963,369 bytes) is never opened; it is moved to `unit7/old-slides/` with `git mv` before the build step. The 7.2 and 7.3 branches' plans and lesson sheets were read once (call 9).
+**Current, 2026-12-24, step 00 setup:** workshop unit 9, lesson 9.1 (in-session, lean; base `blueprint/unit9`; branch `claude/workshop-unit9-9-1`; main 0861055 merged at a281738; no pull request). Lesson-page fix committed alone (4ba678e: lesson-9-4.html case m-3 "Both are 0.010 M." → "Both are 0.050 M."). Blueprint `l91` checked against unit9/lesson-9-1.html: no difference, no edit. No rejected deck exists (unit9/slides-9-1.html absent). ASSIGNMENT.md, lessons/9-1.md, plan/9-1.md revision 1 written. The twenty registered decks rebuild byte-identical with `build.py --out` (below). Next: the plan's fidelity review (revision 2, reviews/00-plan-9-1.md), brief 01, the implementer.
 
-### Reference md5s (must stay)
+The teacher gate: a "GATE MESSAGE" section at the end of this file, committed and pushed; then stop until the teacher's reply is pasted.
+
+### Reference md5s (must stay; verified 2026-12-24 after the merge of main)
 
 | deck | md5 |
 |---|---|
 | 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
 | 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
+| 3.1 | fc71d7c28273a4482df585531946a64c |
 | 4.1 | ebd342f1ee0e11c47157141cf3b2a59b |
 | 4.2 | c3fa219a806963f9a66c3baf643153f4 |
 | 5.1 | f5bdd830591d8d23583af5409ad4dc98 |
@@ -26,3 +29,6 @@ waiting_for: nothing (final message to the managing session)
 | 6.5 | c447f0ac53818b335719ec7ec65df645 |
 | 6.6 | 0b10674de0ee21a70fd5026821398223 |
 | 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 |
+| 7.2 | 150d619dead870595509d0059b792b80 |
+| 7.3 | dc327a29a4d8611327a7ff659e15eb22 |
+| 7.4 | 9acd0f50167c1a662c060628022ab23a |
