@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 01 (deck build: implementer running on brief 01 from plan revision 2)
+step: 01 done, at the teacher gate (deck 7.6 built and reviewed; step 02 waits for the managing session's reply)
 waiting_for: nothing
 
 ## Handoff to a new orchestrator session
@@ -7,6 +7,8 @@ waiting_for: nothing
 **Current, 2026-12-24, step 00 setup:** workshop unit 7, lesson 7.6 Dalton's law of partial pressures (in-session, lean; base `main` 0861055; branch `claude/workshop-unit7-7-6`, ASSIGNMENT judgment call 1). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ` (its replies are the teacher's word). At every gate the message goes below under "GATE MESSAGE", then commit, push, end the turn (no send_message, no send_later). ASSIGNMENT.md written (calls 1 to 12); nothing under `workshop/` deleted (call 7); the twenty registered decks rebuild byte-identical with `build.py --out`; the unit6 xcheck reader dry-runs `l76` (to `case`) with every item found. The rejected deck `unit7/slides-7-6.html` (md5 4e78e4a45ffd7cbc66f2b3be45de9251, 987,545 bytes) was moved unread to `unit7/old-slides/slides-7-6.html` with `git mv`, one README line added. The 7.5 branch's plan and lesson sheet were read once (call 9).
 
 **Step 00 done:** lesson sheet, plan revision 1 (0334ca7e), review 00 (passes O1 to O19 and R1 to R28, none left open), plan revision 2 and brief 01. Step 01 (the bench, then the 24-slide deck) is with an in-session implementer; its report goes to `workshop/reports/01-deck-7-6.md`, its scratch to `/tmp/claude-0/s/240194922473/scratchpad/impl01`. If this session stopped mid-build, re-run brief 01 from what the parts directory and `progress.md` hold.
+
+**Step 01 done:** report 01 and review 01 (accepted, no fix round). Next, on the managing session's reply: step 02 (blueprint alignment, dark theme with the two ring fixes, slide 2's footer, matrix, README, `docs/handoff-7-6.md`, FINAL.md); merge only on its word.
 
 To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 7.6 lines at the end), then `lessons/7-6.md` and `plan/7-6.md` if they exist, and continue at the step named above.
 
@@ -37,4 +39,39 @@ To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 7.6 lines at th
 
 ## GATE MESSAGE
 
-(none yet)
+**Gate 01, deck 7.6 (Dalton's law of partial pressures): built, verified in the light theme, reviewed and accepted. Step 02 waits for your reply.**
+
+- **Branch:** `claude/workshop-unit7-7-6`; the deck was last changed at `87848ba8`; this message is at the branch head. Nothing is pushed to `main`.
+- **Deck:** `unit7/slides-7-6.html`, md5 `9fd729f6cfcd29503825ef3c328e974d`, 336,979 bytes. 24 slides, 156 frames, 9 graded checks (slides 6 to 11 and 14 to 16), period 1 40.5 min, period 2 41.75 min. Slide 24 points to Unit 8, Solutions and Solubility.
+- **Sheets:**
+  - Contact: `workshop/artifacts/01/deck/contact-light-1a.jpg`, `-1b.jpg`, `-1c.jpg`, `contact-light-2.jpg`.
+  - Zoom: `workshop/artifacts/01/deck/zoomsheet-light-1a.jpg`, `-1b.jpg`, `-1c.jpg`.
+  - Run sheet: `workshop/artifacts/01/deck/runsheet-7-6.pdf`.
+  - Bench: `workshop/artifacts/01/bench/bench-sheet-1.jpg` to `-3.jpg`.
+- **Record:** report `workshop/reports/01-deck-7-6.md`; review `workshop/reviews/01-deck-7-6.md`; plan `workshop/plan/7-6.md` (revision 2); review 00 `workshop/reviews/00-plan-7-6.md`.
+- **Audits (light, matrix off):** 16 of 17 pass.
+  - layout: 0 overlaps on 2,940 boxes.
+  - zoom: min fill 63%.
+  - chem: 194 checks.
+  - click: 47 assertions.
+  - The animation bench: 330 assertions.
+  - xcheck: 73 of 89. All 16 failures read the blueprint's old 7.6 numbers; against a scratch blueprint with the new numbers it passes 90 of 90. Step 02 updates the blueprint.
+  - The twenty other decks rebuild to their md5s. No shared part, audit or other lesson's parts changed.
+- **Judgment calls in the build** (all accepted in review 01):
+  1. The thermostat's time constant is 0.03 s, not 1 s: with 1 s, oxygen ran about 25% fast. It is a parameter passed to the copied engine; the engine itself is byte-identical.
+  2. Slide 14's Finish-it card covers the picture, so the air chart keeps one 0 to 300 kPa axis on every frame. Slide 7's three boxes carry short ticks, not guide lines across the boxes.
+  3. Slide 17 uses a 52 : 48 layout; its you-do work frame is a Write card with a units bank and the 3 min timer, covering the picture.
+  4. Cuts for 35 words a frame: slide 7's answer line; slides 19 to 21's self-check criteria (the full text in the notes); slide 12's review row 3; slide 15's feedback C split in two sentences.
+  5. Fixes for empty space: the share sketch scaled 1.22; the vapor space up to 820 px wide; slide 11's dry-air card returns on frames 5 and 6.
+  6. Zoom: the one-badge tube caption (slides 16 and 17) and slide 22's three-step rail stay out of the zoom cycle, as in 6.2.
+  7. Slide 3's fizz cue reads "the hydrogen": "the gas gathers" gave the outcome away during the prediction.
+- **Step 02, on your reply:**
+  1. Align the blueprint's `l76`: the deck line "Deck: 24 slides. Checkpoint 18 to 21, predictions revisited 22, CER exit ticket 22, self-rating 23."; 7.6.1 "6 to 8, 11"; 7.6.2 "9 to 11, 14"; 7.6.3 "15 to 17"; C.10(C) "Deck 7.6, slides 6 to 11, 14 to 17"; C.9(C) "Deck 7.6, slide 17".
+  2. Dark theme: water vapor's inner ring (1.78 : 1 on the cyan) and the hydrogen band's edges (1.06 : 1) take a dark color in 7.6's own CSS and sims.
+  3. Slide 2's footer shortened to "Hook · Reading §7.6.1", so it fits on one line.
+  4. The dark suite and the matrix; the README line, `docs/handoff-7-6.md` and FINAL.md.
+- **Open, for you to decide:**
+  1. Should `audits/zoom.js` gain a text-overflow check? The audit measures element boxes, so a no-break run of text can overflow unseen; slide 10's case was found by a scratch check and fixed. It is an audit change, so I have not touched it; I suggest a separate kit task after the unit.
+  2. Short zoom units stay excluded, on 6.2's precedent, with no kit rule. Is that acceptable?
+  3. Tables still zoom row by row, the same open question as in 7.4.
+- **Merge:** only on your word. Then I merge `main` into the branch first, rebuild every registered deck to confirm the md5s, and merge with `--no-ff`.
