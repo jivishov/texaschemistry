@@ -37,9 +37,9 @@ BADGE = {'seal', 'lab', 'boyle', 'pump', 'bag'}
 def rooms(typ, st):
     R = ROOMS[typ]
     return R.get(st, R.get('*'))
-# the model-caption lines each animation fills (p.simcap[data-cap][data-k]); the J-tube's two
+# the model-caption lines each animation fills (p.simcap[data-cap][data-k]); the J-tube's two, the bag's two (broken after "1976.")
 def capk(typ):
-    return [0, 1] if typ == 'jtube' else [0]
+    return [0, 1] if typ in ('jtube', 'bag') else [0]
 def caps(host, ks):
     return ''.join(f'<p class="simcap lbl" data-cap="{host}" data-k="{k}" data-zoom="none"></p>' for k in ks)
 # the status badge (parts/lessons/6-6/gen_slides.py badge(), its sim icon and SAFE text)

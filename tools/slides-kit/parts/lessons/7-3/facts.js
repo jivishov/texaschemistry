@@ -94,7 +94,7 @@ const CAPS={seal:['A drawing: the arrows show the push you feel.'],trip:['A draw
   lab:['A model of a school lab. Each reading scatters a few tenths of a kPa.'],plot:['The six readings of the syringe model.'],
   jtube:['A drawing to scale: one unit for each of Boyle\'s inches.','Mercury is toxic, so this lesson only draws the J-tube.'],
   boyle:['Pushed slowly, so the air stays at one temperature.'],pump:['Pushed slowly, so the air stays at one temperature.'],
-  bag:['A model bag. Air pressures from the U.S. Standard Atmosphere, 1976. The car keeps it near one temperature.']};
+  bag:['A model bag. Air pressures from the U.S. Standard Atmosphere, 1976.','The car keeps it near one temperature.']};
 const capOf=(sim,m)=>typeof CAPS[sim]==='function'?CAPS[sim](m):CAPS[sim];
 
 /* ---------- the stages ---------- */

@@ -67,6 +67,20 @@ def nb_html(h):
         else:
             out.append(part if skip else sup_text(nb_text(part)))
     return ''.join(out)
+# a hyphenated word never broken at its hyphen (review 01, F4): each in the deck's own text (not in notes, scripts, svg or attributes)
+# a no-wrap span .hy (css-73): "J-tube" (slide 10's title and caption row) and "air-pump" (slide 10's first card, broken there)
+HYW = ('J-tube', 'air-pump')
+def hyk(h):
+    out, skip = [], 0
+    for part in re.split(r'(<[^>]+>)', h):
+        if part.startswith('<'):
+            if re.match(r'<(script|aside|svg|style)\b', part): skip += 1
+            elif re.match(r'</(script|aside|svg|style)>', part): skip -= 1
+        elif not skip:
+            for w in HYW:
+                part = part.replace(w, f'<span class="hy">{w}</span>')
+        out.append(part)
+    return ''.join(out)
 # a write-frame blank keeps its punctuation (6.1)
 def gapkeep(h):
     return re.sub(r'<span class="gap"></span>([.,;:?!)])', r'<span class="gapk"><span class="gap"></span>\1</span>', h)
@@ -78,10 +92,10 @@ TITLES = {}
 def slide(sid, cls, title, sec, ref, body, notes, fr, bodycls=''):
     per = '1' if int(sid[1:]) <= 14 else '2'
     TITLES[int(sid[1:])] = title
-    body = gapkeep(nb_html(body))
+    body = hyk(gapkeep(nb_html(body)))
     NOTES_ALL.setdefault(sid, []).append(notes)
     return f'''<section class="slide {cls}" id="{sid}" data-period="{per}" data-title="{title}" data-sec="{sec}" data-ref="{ref}">
-  <h2>{title}</h2>
+  <h2>{hyk(title)}</h2>
   <div class="body{(" " + bodycls) if bodycls else ""}">
 {body}
   </div>
@@ -352,7 +366,7 @@ S.append(slide('s06','t-concept wide','Pressure and volume','Particles','Reading
 RD = '\n'.join(f'          <tr><td><span class="tv" data-b="s07-r{k+1}" data-label="{v}.0 mL">{v}.0</span></td><td class="pc"><span class="tv" data-b="s07-r{k+1}">{p}</span></td><td><span class="tv" data-b="s07-pv">{th(x)}</span></td></tr>'
                for k, (v, p, x) in enumerate(zip(VOLS, READ, PV)))
 S.append(slide('s07','t-concept wide','A syringe and a pressure sensor','Syringe lab','Reading §7.3.2',f'''    {sim('s07-sim','lab','A syringe drawn from the side with a scale from 0 to 20 milliliters, joined by a short tube to a pressure sensor whose window shows the reading in kilopascals; the plunger is pushed in 2.0 milliliters at a time, and the window shows dashes while it moves, then the new reading.')}
-{band('s07-row','b21s',caps('s07',[('A school lab: a syringe joined to a pressure sensor by a short tube.','the lab'),('Each step is 2.0 mL. Will each step raise the pressure by the same amount?','predict'),
+{band('s07-row','b21s',caps('s07',[('A school lab: a syringe joined to a pressure sensor by a short tube.','the lab'),('Each step is 2.0 mL. <br>Will each step raise the pressure by the same amount?','predict'),
   (f'{READ[1]} kPa: up {RISE[0]} kPa.','2.0 mL in','c50'),(f'Each step raised it more: up {RISE[4]} kPa at the last.','the last step'),(f'Half the volume, 10.0 mL: {READ[5]} kPa, about twice.','half the volume'),
   (f'P × V: {th(PV[0])} kPa·mL at 20.0 mL and {th(PV[5])} at 10.0 mL.','P × V'),('Close, within 4%. But it falls a little each step.','close')]),'s07-sim',(0,),True)}
     <div class="sidecol tcol" id="s07-side">
@@ -520,7 +534,7 @@ W11 = ['Ask first: does thinner air outside give the gas more room or less?', eq
 S.append(slide('s13','t-concept wide','The chip bag',"Boyle's law",'Reading §7.3.3',f'''    {sim('s13-sim','bag','The bag of chips drawn from the front, slack in Houston, with arrows of the outside and inside pushes, both 101.1 kilopascals; at the observatory the outside is 78.94 kilopascals; a dashed outline grows to 1.92 liters, what the gas would fill if it could stretch; then the real bag grows only to 1.65 liters, taut, its inside push 91.9 kilopascals.')}
 {band('s13-row','b22s',caps('s13',[("In Houston the bag is slack. Its gas is at the air's pressure.",'Houston'),("If it could stretch: 1.92 L, at the outside air's pressure.",'if it could stretch'),
   ('A bag is not a balloon. Will the real bag reach 1.92 L?','predict'),('No. Its film goes taut at 1.65 L.','the real bag'),
-  (eqline('101.1 kPa × 1.50 L ÷ 1.65 L = 91.9 kPa'),'the inside'),('The taut film holds back the difference. The bag feels as tight as a drum.','the film','c40')]),'s13-sim',(0,),True)}
+  (eqline('101.1 kPa × 1.50 L ÷ 1.65 L = 91.9 kPa'),'the inside'),('The taut film holds back the difference. The bag feels as tight as a drum.','the film','c40')]),'s13-sim',(0,1),True)}
 {cover('s13-cv',card('s13-c1','The observatory','At the observatory, the air outside is at only 78.94 kPa.','the air outside') + chr(10) + '      ' + bigcard('s13-pr','If the film could stretch freely, how much room would the gas fill?','predict'),'card')}
 {cover('s13-cv2',rulecard('s13-w',W11,tag='Finish it',ids=[None,('s13-w1','the numbers'),('s13-w2','the result')]),'finish it')}
 {cover('s13-cq',check('s13','The bag is taut at 1.65 L, not the free 1.92 L. What is true?',['The gas has leaked out.','The taut film holds the gas above the outside pressure.',"Boyle's law is wrong for chip bags."],True,'B. At 1.65 L the gas is at about 91.9 kPa.','B',
@@ -550,7 +564,6 @@ RV = [('Particles', 'less room: the same particles hit each part of the wall mor
 rvr = '\n'.join(f'          <tr><td><span class="rv" id="s14-r{k+1}" data-label="row {k+1}"><span class="ro rh">{a}</span><span class="rx">{b}</span></span></td></tr>' for k, (a, b) in enumerate(RV))
 GASL = f'<span class="gasl lbl"><svg class="gsw" viewBox="0 0 42 46" aria-hidden="true">{DISC(21, 23, 17)}</svg>nitrogen</span>'
 S.append(slide('s14','t-summary tfill','One picture: less room, more hits','Summary','Reading §7.3 Review',f'''    <div class="s13l"><div class="pcol" id="s14-pc">{sim('s14-sim','piston','The summary box: 10 nitrogen molecules moving in a cylinder at 300 kelvins, the piston held at half the length; a short arc marks each hit on a wall and on the piston.')}<div class="capgas" id="s14-cap" data-zoom="caption" data-label="model caption"><span class="simcap lbl" data-cap="s14-sim" data-k="0"></span>{GASL}</div></div>
-      <div class="card" id="s14-th" data-label="the thread"><p>Less room, more hits.</p></div>
     </div>
     <div class="s13r">
       <table class="tbl rvt" id="s14-tbl" data-label="the review table">
@@ -558,6 +571,7 @@ S.append(slide('s14','t-summary tfill','One picture: less room, more hits','Summ
 {rvr}
         </tbody>
       </table>
+      <div class="card" id="s14-th" data-label="the thread"><p>Less room, <span class="nw">more hits.</span></p></div>
     </div>''',
  'One picture closes period 1: the box at half the volume, its molecules hitting each part of the wall more often, and the reading\'s review table, one row per press (the reading\'s five rows, as the plan cuts them: "a smaller volume" becomes "less room", "the readings\' scatter" "the scatter", "free to expand" "free"). '
  'On this 900 px column the box\'s legend row does not fit (it needs 584 px of 527), so the gas is named in a short label after the caption, "nitrogen" with its disc (the coordinator\'s answer). '
@@ -569,7 +583,7 @@ S.append(slide('s14','t-summary tfill','One picture: less room, more hits','Summ
   dict(show='s14-r3',note='Row 3, graphs: P against V is a curve; P against 1/V is close to a straight line (slide 8).'),
   dict(show='s14-r4',note='Row 4, errors: random, the scatter; systematic, the tube\'s 0.8 mL of air (slide 9).'),
   dict(show='s14-r5',note='Row 5, the bag: free, 1.92 L at 78.94 kPa; taut at 1.65 L, 91.9 kPa inside (slide 13).'),
-  dict(hide='s14-pc',show='s14-th',note='The thread line, said together: less room, more hits. The box steps back; the table stays up. End of period 1; collect three notebooks.')],bodycls='s13g'))
+  dict(hide='s14-tbl',show='s14-th',note='The thread line, said together: less room, more hits. The review table was read row by row; the closing frame keeps the picture and the thread. End of period 1; collect three notebooks.')],bodycls='s13g'))
 # ---------- 15 warm-up (period 2 starts; the questions first, then the timer with the frames and the bank, then one answer per press)
 S.append(slide('s15','t-turn two','Warm-up','Warm-up','Reading §7.3.1 to §7.3.3',f'''    <div class="qrow" id="s15-q" data-label="answer in your notebook, 90 s">
       <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>A third of the volume: about {GAP} times the pressure.</li><li>P against {GAP} is close to a straight line.</li><li>In Boyle's law, P₁ is {GAP} psi, not 0.</li></ol>{bank(["3","1/V","14.7","V","one-third"])}</div>

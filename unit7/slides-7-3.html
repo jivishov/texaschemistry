@@ -497,8 +497,9 @@ html.flow #foot,html.flow #prog{display:none}
    column right (css-71's slide 13; the write step left out, the plan's slide 14 has none) */
 .s13l{display:flex;flex-direction:column;min-width:0;min-height:0}.s13l>.pcol{flex:1 1 auto}.s13l>.blk:not(.on){display:none}
 #s14-th.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:20px 32px}.s13l{gap:18px}
-#s14-th>p{font-size:52px;line-height:1.15;margin:0;font-weight:700}
-.s13r{display:flex;flex-direction:column;min-width:0;min-height:0}
+#s14-th>p{font-size:52px;line-height:1.15;margin:0;font-weight:700;text-align:center}
+/* frame 6: the five rows step back and the thread's card fills the right column; the box runs on in the left column */
+.s13r{display:flex;flex-direction:column;min-width:0;min-height:0}.s13r>.blk:not(.on){display:none}
 .tbl.rvt{border-spacing:0 4px;height:100%}.tbl.rvt td{font-size:34px;line-height:1.1;padding:2px 14px;font-weight:400;vertical-align:middle}
 .tbl.rvt .rv,.tbl.rvt .ro,.tbl.rvt .rx{display:block}.tbl.rvt .ro{font-weight:700}
 /* the model caption with the gas's short label on its last line (the legend row does not fit the 900 px column): one block, 34 px
@@ -540,6 +541,8 @@ html.flow #foot,html.flow #prog{display:none}
 .mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
 .t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
 .t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
+/* a hyphenated word kept whole on its line: "J-tube" (slide 10's title, caption row and model caption) and "air-pump" (its first card) */
+.hy{white-space:nowrap}
 /* part: css-73 end */
 </style>
 </head>
@@ -1602,7 +1605,8 @@ D.sim('seal',function(host){
     const fx=bx-S.noz-S.fw+12;g.rrect(fx,yc-S.fh/2,S.fw,S.fh,44,g.c('card2'),ink,4);st.add(S.fw);
     const sy=syringe(g,{bx,yc,L:S.L,H:S.H,hx,head:S.head,rodL:S.rodL,th:S.th,tw:S.tw});st.add(S.H);
     put('syringe',uni(sy.barrel,sy.plunger,rb(fx,yc-S.fh/2,S.fw,S.fh)));
-    put('labels',lab(g,'finger seals the tip',fx,yc+S.fh/2+12+18,{align:'left',color:ink}));
+    /* the label 12 px under the lower of the barrel's and the finger's bottom outlines (their outer edges), on every stage */
+    const sealLab=put('labels',lab(g,'finger seals the tip',fx,yc+Math.max(S.fh/2,S.H/2)+2+12+18,{align:'left',color:ink}));
     let push=null,inner=null,innerLab=null,letLab=null;
     if(s==='push'){const x1=sy.tx+12,x0=x1+S.push;const b=arrowW(g,x0,yc,x1,yc,ink);st.add(60);push=Math.round(b.len);put('labels',b);
       put('labels',lab(g,'push',(x0+x1)/2,yc-30-12-18,{color:ink}))}
@@ -1612,7 +1616,7 @@ D.sim('seal',function(host){
       innerLab=put('labels',lab(g,'the air pushes back',Math.max(bx+150,Math.min((x0+x1)/2,bx+S.L-150)),yc-S.H/2-12-18,{color:ink}))}
     if(s==='let'){const tx0=bx+S.air0+S.head+S.rodL;letLab=put('labels',lab(g,'let go',tx0+S.tw/2,yc-S.th/2-12-18,{color:ink}))}
     if(!I.dry)last=stdLast(R,{stage:s,a:Math.round(a*1000)/1000,airPx:Math.round(air*100)/100,air0:S.air0,plungerX:Math.round(hx*10)/10,thumbX:Math.round(sy.thumbX*10)/10,
-      push,inner,innerTimesAir:inner==null?null:Math.round(inner*air),labels:said_.slice(),texts:said_.slice(),minShape:st.min,fits:W<=R.W+.5});
+      push,inner,innerTimesAir:inner==null?null:Math.round(inner*air),labelGap:Math.round((sealLab.y0-Math.max(sy.barrel.y1,yc+S.fh/2+2))*10)/10,labels:said_.slice(),texts:said_.slice(),minShape:st.min,fits:W<=R.W+.5});
     SAID=null}
   return D.canvasSim(host,{stages:['still','push','let'],params,draw,dur:{still:700,push:1500,let:800},
     bounds:(p,I)=>boundsOf(regOf(draw,p,I)),
@@ -1914,8 +1918,12 @@ D.sim('plot',function(host){
    open arm, "about 760 mm of mercury" on two lines (--ink) and "one more atm" (--an), so the tube fits beside slide 10's side column. */
 const JTG={aw:72,gap:60,glass:4,top:50,depth:118},JTDIM=['about 760'+NB+'mm','of mercury'];
 const jtCap=['A drawing to scale: one unit for each of Boyle\'s inches.','Mercury is toxic, so this lesson only draws the J-tube.'];
+/* "J-tube" in its caption line kept whole (a no-wrap span .hy, css-73), as in the slide's own text */
+function hyCaps(host,words){const sl=host.closest('.slide');if(!sl)return;sl.querySelectorAll('[data-cap="'+host.id+'"]').forEach(p=>{const t=p.textContent;
+  if(!words.some(w=>t.includes(w)))return;p.textContent='';t.split(new RegExp('('+words.join('|')+')')).forEach((x,i)=>{if(!x)return;
+    if(i%2){const e=document.createElement('span');e.className='hy';e.textContent=x;p.appendChild(e)}else p.appendChild(document.createTextNode(x))})})}
 D.sim('jtube',function(host){
-  const st=stats(),params={start:{L:JT.L0},pour:{L:JT.L1}};let last={};captions(host,jtCap);
+  const st=stats(),params={start:{L:JT.L0},pour:{L:JT.L1}};let last={};captions(host,jtCap);hyCaps(host,['J-tube']);
   const RISE=JTM.rise(JT.L1)+(JT.L0-JT.L1);
   function geo(g,R){const u=Math.min(11,Math.floor((R.H-JTG.top-JTG.depth-8)/RISE*10)/10),aw=JTG.aw,gp=JTG.gap;
     const left=Math.max(tw(g,'trapped air: 12 units',36),tw(g,'sealed',36)),right=30+16+Math.max(...JTDIM.map(t=>tw(g,t,36)),tw(g,'one more atm',36),tw(g,'mercury',36));
@@ -2048,8 +2056,9 @@ D.sim('pump',function(host){
       gaugeText:Math.round(ga)+' psi',bar:s==='bars',caption:pumpCap[0],cur:last.stage===s?last:null}}})});
 
 /* ---------- bag: the reading's chipSim, projector-first (slide 13) ----------
-   The bag (300 px wide, the reading's gold in a 4 px --ink outline, crimped seals, "CHIPS") in the middle; faint scenery along the
-   bottom (--line): Houston's skyline on hou, the mountains after; the place label (36 px --muted); left of the bag the chips "outside"
+   The bag (300 px wide, the reading's gold in a 4 px --ink outline, crimped seals, "CHIPS") in the middle; scenery along the bottom:
+   Houston's skyline on hou (slide 3's buildings, --line with --ink edges, on one ground line), the mountains after (faint, --line); the
+   place label (36 px --muted); left of the bag the chips "outside"
    and "inside" (--an), right of it the volume chip (--ink); a push arrow per side outside the film pointing in and one inside pointing
    out (--ink, each length in proportion to that side's pressure, 101.1 kPa = 200 px, heads 60 px across). hou: slack, 101.1 / 101.1,
    "1.50 L". free: the mountains, "outside: 78.94 kPa" with the outside arrows; the bag fades out and a dashed outline (--muted) grows to
@@ -2059,10 +2068,14 @@ D.sim('pump',function(host){
 const BAGS=['hou','free','taut','held'];
 /* BO: the bag drawn 300 px wide at 1.50 L (plan section 4) and 255 px tall, so the free 1.92 L outline fits the room's height */
 const BAGA={k:200/BAGM.Ph,gap:10,lift:62},BO={sc:.85,wsc:300/255};
-/* the scenery's shapes, as fractions of the panel's width and of the scenery's height */
-const SKY=[[.02,.6],[.08,1],[.14,.7],[.2,.9],[.26,.55],[.32,.8],[.38,.65],[.44,1],[.5,.75],[.56,.6],[.62,.95],[.68,.7],[.74,.85],[.8,.6],[.86,1],[.92,.7]];
+/* Houston's skyline: slide 3's six buildings (trip: 2.2% of its road wide, 2.5% and 3% apart, 70 to 150 px tall), here 30 px wide and
+   4 or 10 px apart, in groups 46 px apart along the panel's foot, each group's heights turned one place on; SKY [x in the group,
+   height share], SKYH the tallest */
+const SKY=[[0,70],[34,120],[74,92],[108,150],[148,104],[182,78]].map(([x,h])=>[x,h/150]),SKYW=30,SKYG=212+46,SKYH=96;
+/* the mountains, as fractions of the panel's width and of the scenery's height */
 const MTN=[[.06,.5],[.14,.9],[.22,.55],[.32,1],[.42,.6],[.52,.85],[.62,.5],[.72,.95],[.82,.6],[.9,.8],[.96,.45]];
-const bagCap=['A model bag. Air pressures from the U.S. Standard Atmosphere, 1976. The car keeps it near one temperature.'];
+/* the caption in two lines, broken after "1976.", so its last line never holds one word alone */
+const bagCap=['A model bag. Air pressures from the U.S. Standard Atmosphere, 1976.','The car keeps it near one temperature.'];
 D.sim('bag',function(host){
   const st=stats(),params={hou:{V:BAG.V1,o:1,f:0,m:0},free:{V:BAG.V1,o:0,f:1,m:1},taut:{V:BAG.max,o:1,f:1,m:1},held:{V:BAG.max,o:1,f:1,m:1}};let last={};captions(host,bagCap);
   const Ptxt=P=>sig(P,4)+NB+'kPa';
@@ -2079,9 +2092,19 @@ D.sim('bag',function(host){
     /* the scenery (--line, faint, raw paths): along the bottom of the panel, Houston's skyline or the mountains, low enough to stay under
        every label (8 px clear of the lowest, the held label) and the free outline */
     const c=g.ctx,yB=R.y1-2,sx0=R.x0+8,sx1=R.x1-8,sH=Math.max(12,Math.min(34,yB-(G.cy+BAGA.lift+30+16+36)-8,yB-(G.cy+bagSize(BAGM.Vfree,BO).hh+2)-6)),SW=sx1-sx0;c.save();
-    fade(g,1-mt,()=>{c.beginPath();SKY.forEach(([t,h])=>{c.rect(sx0+t*SW,yB-h*sH,SW*.045,h*sH)});c.strokeStyle=g.c('line');c.lineWidth=3;c.stroke()});
+    /* hou: the buildings (--line, 2 px --ink edges, as trip's) on one ground line (3 px --ink); each as tall as its share of the room over
+       it allows, 12 px under the lowest of what stands above its width (the free outline the bag grows to, the chips, the arrows) */
+    let skyTop=yB;
+    if(mt<.99){const hw1=hwOf(BAG.V1),la1=BAGA.k*BAGM.Ph,lx1=G.cx-G.hwMax-24,
+        over=[[G.cx-G.hwMax,G.cx+G.hwMax,G.cy+bagSize(BAGM.Vfree,BO).hh+2],[lx1-G.cwL,lx1,G.cy-BAGA.lift+30+16+2*G.ch+14],
+          [G.cx+hw1+BAGA.gap,G.cx+hw1+BAGA.gap+la1,G.cy+BAGA.lift+30]],
+        room=(x0,x1)=>Math.min(SKYH,yB-12-Math.max(G.cy,...over.filter(o=>o[1]>x0-8&&o[0]<x1+8).map(o=>o[2]))),
+        n=Math.max(1,Math.floor((SW+46)/SKYG)),gx0=sx0+(SW-(n*SKYG-46))/2,B=[];
+      for(let j=0;j<n;j++)SKY.forEach(([dx],i)=>{const x=gx0+j*SKYG+dx,r=room(x,x+SKYW),h=Math.round(SKY[(i+j)%6][1]*r);if(r>=14&&h>=12)B.push({x,h})});
+      fade(g,1-mt,()=>{B.forEach(b=>g.rrect(b.x,yB-b.h,SKYW,b.h,2,g.c('line'),ink,2));g.line(sx0,yB,sx1,yB,ink,3)});
+      skyTop=Math.min(yB,...B.map(b=>yB-b.h))}
     fade(g,mt,()=>{c.beginPath();c.moveTo(sx0,yB);MTN.forEach(([t,h])=>c.lineTo(sx0+t*SW,yB-h*sH));c.lineTo(sx1,yB);c.strokeStyle=g.c('line');c.lineWidth=3;c.stroke()});
-    c.restore();put('scene',rb(sx0-2,yB-sH-2,SW+4,sH+4));
+    c.restore();const sTop=Math.min(mt>.01?yB-sH:yB,skyTop);put('scene',rb(sx0-2,sTop-2,SW+4,yB-sTop+4));
     const place=hou?PLACES.houston.name+' · 50 ft':PLACES.mcdonald.name+' · 6,750 ft';put('bag',lab(g,place,R.x0,R.y0+18,{align:'left'}));
     /* the free outline (free, taut, held) */
     let fo=null;const Vf=BAG.V1+(BAGM.Vfree-BAG.V1)*fA;if(fA>.01)fo=bagOutline(g,G.cx,G.cy,Vf,Math.min(1,fA*3),BO);
@@ -2109,7 +2132,7 @@ D.sim('bag',function(host){
     units:(p,I)=>unitsOf(draw,p,I,host,[[['bag','chips'],'the bag with its chips and arrows',8]]),
     meta:(p,s)=>({stage:s,live:false,place:s==='hou'?PLACES.houston.name:PLACES.mcdonald.name,V:s==='hou'?BAG.V1:s==='free'?Math.round(BAGM.Vfree*100)/100:BAG.max,
       outside:s==='hou'?BAGM.Ph:BAGM.Pm,inside:s==='hou'?BAGM.Ph:s==='held'?Math.round(BAGM.Ptaut*10)/10:null,arrowPerKPa:BAGA.k,
-      drawn:{insideChip:s==='hou'||s==='held',insideArrows:s==='hou'||s==='held',solid:s!=='free',freeOutline:s!=='hou'},caption:bagCap[0],cur:last.stage===s?last:null})})});
+      drawn:{insideChip:s==='hou'||s==='held',insideArrows:s==='hou'||s==='held',solid:s!=='free',freeOutline:s!=='hou'},caption:bagCap,cur:last.stage===s?last:null})})});
 
 /* the bench's door (scratch-check.js only): the modules and their numbers */
 window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,WE10,MARK,hitRates};
@@ -2293,7 +2316,7 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
     <div class="sim" id="s07-sim" data-sim="lab" aria-label="A syringe drawn from the side with a scale from 0 to 20 milliliters, joined by a short tube to a pressure sensor whose window shows the reading in kilopascals; the plunger is pushed in 2.0 milliliters at a time, and the window shows dashes while it moves, then the new reading."></div>
     <div class="ptrow rows b21s" id="s07-row" data-label="caption"><div class="stack">
       <p class="caprow" id="s07-p0" data-label="the lab">A school lab: a syringe joined to a pressure sensor by a short tube.</p>
-      <p class="caprow" id="s07-p1" data-label="predict">Each step is 2.0&nbsp;mL. Will each step raise the pressure by the same amount?</p>
+      <p class="caprow" id="s07-p1" data-label="predict">Each step is 2.0&nbsp;mL. <br>Will each step raise the pressure by the same amount?</p>
       <p class="caprow c50" id="s07-p2" data-label="2.0 mL in">112.4&nbsp;kPa: up 11.1&nbsp;kPa.</p>
       <p class="caprow" id="s07-p3" data-label="the last step">Each step raised it more: up 31.0&nbsp;kPa at the last.</p>
       <p class="caprow" id="s07-p4" data-label="half the volume">Half the volume, 10.0&nbsp;mL: 195.3&nbsp;kPa, about twice.</p>
@@ -2412,13 +2435,13 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
 </section>
 
 <section class="slide t-concept wide" id="s10" data-period="1" data-title="Boyle's J-tube" data-sec="History" data-ref="Reading §7.3.2">
-  <h2>Boyle's J-tube</h2>
+  <h2>Boyle's <span class="hy">J-tube</span></h2>
   <div class="body">
-    <div class="pcover" id="s10-cv" data-label="card">      <div class="card" id="s10-c1" data-label="Robert Boyle"><p class="tag">Robert Boyle</p><p>Robert Boyle studied 'the spring of the air'. That is how air pushes back when it is squeezed. In 1660 he published his air-pump experiments.</p></div>
+    <div class="pcover" id="s10-cv" data-label="card">      <div class="card" id="s10-c1" data-label="Robert Boyle"><p class="tag">Robert Boyle</p><p>Robert Boyle studied 'the spring of the air'. That is how air pushes back when it is squeezed. In 1660 he published his <span class="hy">air-pump</span> experiments.</p></div>
       <div class="card" id="s10-c2" data-label="Linus"><p class="tag">Franciscus Linus</p><p>Franciscus Linus disagreed. He said air could not push so hard.</p></div></div>
     <div class="sim" id="s10-sim" data-sim="jtube" aria-label="A J-shaped glass tube drawn to scale, its short arm at the left sealed, its long arm at the right open, mercury in the bend; air is trapped in the short arm, 12 units long at 1 atmosphere; mercury is poured into the open arm, and the trapped air shrinks to 6 units at about 2 atmospheres."></div>
     <div class="ptrow rows b12" id="s10-row" data-label="caption"><div class="stack">
-      <p class="caprow c40" id="s10-p0" data-label="the J-tube">Boyle's answer: air trapped by mercury in the sealed arm of a J-tube.</p>
+      <p class="caprow c40" id="s10-p0" data-label="the J-tube">Boyle's answer: air trapped by mercury in the sealed arm of a <span class="hy">J-tube</span>.</p>
       <p class="caprow c40" id="s10-p1" data-label="more mercury">One more atm of mercury: the air went from 12&nbsp;units to 6.</p>
     </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s10-row-m0" data-cap="s10-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s10-row-m1" data-cap="s10-sim" data-k="1" data-label="model caption"></p></div></div>
     <div class="pcover pchk" id="s10-cq" data-label="check">      <div class="card check" id="s10-check" data-label="check">
@@ -2535,7 +2558,7 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
       <p class="caprow" id="s13-p3" data-label="the real bag">No. Its film goes taut at 1.65&nbsp;L.</p>
       <p class="caprow" id="s13-p4" data-label="the inside"><span class="nw">101.1&nbsp;kPa&nbsp;×&nbsp;1.50&nbsp;L&nbsp;÷&nbsp;1.65&nbsp;L =</span> <span class="nw">91.9&nbsp;kPa</span></p>
       <p class="caprow c40" id="s13-p5" data-label="the film">The taut film holds back the difference. The bag feels as tight as a drum.</p>
-    </div><p class="simcap lbl" id="s13-row-m0" data-cap="s13-sim" data-k="0" data-label="model caption" data-zoom="caption"></p><div class="srow"><p class="sbadge" id="s13-row-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 24l7-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Simulation only.</p></div></div>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s13-row-m0" data-cap="s13-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s13-row-m1" data-cap="s13-sim" data-k="1" data-label="model caption"></p></div><div class="srow"><p class="sbadge" id="s13-row-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 24l7-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Simulation only.</p></div></div>
     <div class="pcover" id="s13-cv" data-label="card">      <div class="card" id="s13-c1" data-label="the air outside"><p class="tag">The observatory</p><p>At the observatory, the air outside is at only 78.94&nbsp;kPa.</p></div>
       <div class="card prompt" id="s13-pr" data-label="predict"><p class="big">If the film could stretch freely, how much room would the gas fill?</p></div></div>
     <div class="pcover" id="s13-cv2" data-label="finish it"><div class="card rule reg" id="s13-w" data-label="finish it"><p class="tag">Finish it</p><p class="big">Ask first: does thinner air outside give the gas more room or less?</p><p class="big" id="s13-w1" data-label="the numbers"><span class="nw">V₂ =</span> <span class="nw">101.1&nbsp;kPa&nbsp;×&nbsp;1.50&nbsp;L&nbsp;÷&nbsp;78.94&nbsp;kPa</span></p><p class="big" id="s13-w2" data-label="the result">V₂&nbsp;=&nbsp;1.92&nbsp;L</p></div></div>
@@ -2567,7 +2590,6 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
   <h2>One picture: less room, more hits</h2>
   <div class="body s13g">
     <div class="s13l"><div class="pcol" id="s14-pc"><div class="sim" id="s14-sim" data-sim="piston" aria-label="The summary box: 10 nitrogen molecules moving in a cylinder at 300 kelvins, the piston held at half the length; a short arc marks each hit on a wall and on the piston."></div><div class="capgas" id="s14-cap" data-zoom="caption" data-label="model caption"><span class="simcap lbl" data-cap="s14-sim" data-k="0"></span><span class="gasl lbl"><svg class="gsw" viewBox="0 0 42 46" aria-hidden="true"><circle cx="21" cy="23" r="17" class="f-n2 k-ink" stroke-width="3"/></svg>nitrogen</span></div></div>
-      <div class="card" id="s14-th" data-label="the thread"><p>Less room, more hits.</p></div>
     </div>
     <div class="s13r">
       <table class="tbl rvt" id="s14-tbl" data-label="the review table">
@@ -2579,6 +2601,7 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
           <tr><td><span class="rv" id="s14-r5" data-label="row 5"><span class="ro rh">The bag</span><span class="rx">free: 1.92&nbsp;L at 78.94&nbsp;kPa; taut at 1.65&nbsp;L: 91.9&nbsp;kPa inside</span></span></td></tr>
         </tbody>
       </table>
+      <div class="card" id="s14-th" data-label="the thread"><p>Less room, <span class="nw">more hits.</span></p></div>
     </div>
   </div>
   <aside class="notes">One picture closes period 1: the box at half the volume, its molecules hitting each part of the wall more often, and the reading's review table, one row per press (the reading's five rows, as the plan cuts them: "a smaller volume" becomes "less room", "the readings' scatter" "the scatter", "free to expand" "free"). On this 900 px column the box's legend row does not fit (it needs 584 px of 527), so the gas is named in a short label after the caption, "nitrogen" with its disc (the coordinator's answer). The reading's objective summaries, said: 7.3.1 "At one temperature the particles move just as fast; in a smaller volume they are more crowded, so more of them hit each part of the wall each second, and the pressure rises." 7.3.2 "Syringe data give P × V nearly constant and P against 1/V close to a line. Boyle published his J-tube measurements in 1662, crediting the idea to Richard Towneley." 7.3.3 "With the outside air's pressure as P₂, P₁V₁ = P₂V₂ gives the volume of a gas that is free to expand. A taut bag fixes V₂ instead, and holds its gas above the outside pressure." Period 1 ends here; the next period opens with the warm-up.</aside>
@@ -2589,7 +2612,7 @@ window.__S73={READ,LAB,BAGM,JTM,PUMP,boyle,PS,PS_SL,PSM,SEAL,atm,PLACES,BAG,WE7,
     {show:"s14-r3",t:0.25,note:"Row 3, graphs: P against V is a curve; P against 1/V is close to a straight line (slide 8)."},
     {show:"s14-r4",t:0.25,note:"Row 4, errors: random, the scatter; systematic, the tube's 0.8 mL of air (slide 9)."},
     {show:"s14-r5",t:0.25,note:"Row 5, the bag: free, 1.92 L at 78.94 kPa; taut at 1.65 L, 91.9 kPa inside (slide 13)."},
-    {show:"s14-th",hide:"s14-pc",t:0.75,note:"The thread line, said together: less room, more hits. The box steps back; the table stays up. End of period 1; collect three notebooks."}
+    {show:"s14-th",hide:"s14-tbl",t:0.75,note:"The thread line, said together: less room, more hits. The review table was read row by row; the closing frame keeps the picture and the thread. End of period 1; collect three notebooks."}
   ]);</script>
 </section>
 

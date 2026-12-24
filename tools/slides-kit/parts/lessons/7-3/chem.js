@@ -105,12 +105,12 @@ function glyphs(){const P=CanvasRenderingContext2D.prototype,ft=P.fillText;
   ok(`7.1's crop rule: on every frame each animation's sub-unit crop holds its own labels whole and cuts no neighbour's text, every drawn glyph wholly inside or wholly outside each crop (${nParts} crops; ${nGl} glyph runs for the ${nLb} drawn labels, every label's glyphs found); the font's em box alone crosses a crop edge at ${EM.length} crop-frames (${[...new Set(EM.map(e=>e.at.replace(/ f\d+ /,' ')+': '+e.em.map(t=>t.split(' [')[0]).join(', ')))].join('; ')||'none'}; an open question, not redrawn)`,
     nParts>=90&&!glMiss.length&&!CR.length,{cut:CR,glMiss:glMiss.slice(0,10),em:EM.slice(0,4)});
   /* the frames of animation slides with every host hidden: the cards, rule cards, the Watch, the driving question, the
-     checks and answers that stand alone, slide 14's thread */
+     checks and answers that stand alone (slide 14's thread stands beside its running box) */
   const COVERS=['s03 f5','s03 f6','s06 f4','s06 f5','s06 f7','s06 f8','s07 f7','s07 f8','s08 f2','s08 f3','s08 f4','s08 f5','s08 f6','s08 f7',
     's09 f0','s09 f1','s09 f2','s09 f3','s09 f5','s09 f6','s09 f7','s09 f8','s09 f9','s10 f0','s10 f1','s10 f3','s10 f4','s10 f9',
     's11 f0','s11 f4','s11 f5','s11 f6','s11 f7','s11 f9','s11 f10','s12 f3','s12 f4','s12 f5','s12 f6','s12 f7','s12 f8',
-    's13 f1','s13 f2','s13 f3','s13 f4','s13 f5','s13 f9','s13 f10','s14 f6'];
-  ok(`frames with an animation: ${frames} host-frames; the frames of animation slides with every host hidden are the cards, rule cards, the Watch and Finish-it cards, the driving question, the thread and the checks that stand alone (slide 10's timeline stands beside the J-tube) (${covers.length}: ${covers.join(', ')})`,eq(covers,COVERS),{covers,want:COVERS});
+    's13 f1','s13 f2','s13 f3','s13 f4','s13 f5','s13 f9','s13 f10'];
+  ok(`frames with an animation: ${frames} host-frames; the frames of animation slides with every host hidden are the cards, rule cards, the Watch and Finish-it cards, the driving question and the checks that stand alone (slide 10's timeline stands beside the J-tube, slide 14's thread beside its box) (${covers.length}: ${covers.join(', ')})`,eq(covers,COVERS),{covers,want:COVERS});
   /* 2. the facts of plan section 4 at every placed instance (the first frame of each slide, host, stage and room) */
   const placed=Object.values(AT);
   for(const {x,v} of placed){const rows=F.STAGES.filter(([sim,st])=>sim===v.sim&&st===v.stage);rows.forEach(([,,fn])=>{const [n,pass,i]=fn(v.meta);ok(`slide ${x.s+1} frame ${x.f} (${v.id}, room ${(v.meta.cur||{}).room||'-'}): ${n}`,pass,i)});
