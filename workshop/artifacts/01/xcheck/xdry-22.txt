@@ -1,0 +1,12 @@
+xcheck --dry: 2.2, ../../unit2/blueprint.html, form unit2, section l25 (to case), no deck
+  lesson block: "Lesson 2.2 · Inside the atom · C.6(B)" (the deck line and the objective rows are read from this block)
+  deck line: "Deck: 23 slides" (the block's line: it prints no periods, so P comes from the lesson map)
+  section l25: deck 23 slides, periods from the lesson map; the registry's periods end at slide 22 (NOT equal: the deck-line assertion fails against the deck)
+  lesson map: "2.2 Inside the atom: particles, isotopes, ions", periods "1.5"
+  periods rule: lesson map "1.5": 1.5 periods: two period markers, the second a half period (⌈1.5⌉ = 2); the registry has 2 periods, [1, 13], [14, 22] (equal); the period split checks each registry period
+  objectives: 2.2.1 "C.6(B)", 2.2.2 "C.6(B)", 2.2.3 "C.6(B)", 2.2.4 "C.6(B)", 2.2.5 "C.6(B)"
+  section map (../../unit2/reading-2-2.html, 18 items): §2.2.1 → 2.2.1, §2.2.2 → 2.2.2, §2.2.3 → 2.2.3, §2.2.4 → 2.2.4, §2.2.5 → 2.2.5; one objective per section
+  matrix: C.6(B) "C.6(B) | §2.2 | Deck 2.2 | build | WS 2.2 | Evidence 4"
+    C.6(B): reading cell "§2.2" (the chapter: the item bank's sections of 2.2.1, 2.2.2, 2.2.3, 2.2.4, 2.2.5): §2.2.1, §2.2.2, §2.2.3, §2.2.4, §2.2.5 → objectives 2.2.1, 2.2.2, 2.2.3, 2.2.4, 2.2.5
+xcheck --dry: every item found; no assertion run against a deck
+exit 0

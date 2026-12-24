@@ -1,0 +1,46 @@
+/* ===== Lesson 2.2 deck only (inserted into the shared head at build time); rules copied from parts/lessons/2-1/css.css (css-21) and
+   adapted; only what the slides and the bench need ===== */
+/* lesson tokens (plan section 3): the neutron's gray (--neu, the reading's own), the detector's flash (--glow, 2.1's token) */
+:root{--neu:#6b7176;--glow:#6f8f00}
+:root[data-theme="dark"]{--neu:#9ba49f;--glow:#d4f542}
+:root[data-theme="dark"]{--e:#cc99ff}
+/* wide concept slides (css-21): a band under the picture (.ptrow) with the frame's caption lines; d1 two 44 px lines. d0 one 40 px line,
+   48 px high, for the frames whose picture is a drawn atom of 600 px (plan section 4: the cloud's radius 300 px or more, so the picture
+   needs 636 px of the 687). A one-row check stands in its own band under the picture (the stem in one paragraph); it takes its
+   content's height, and the picture takes the rest */
+.t-concept.wide .ptrow.d1{height:124px}
+.t-concept.wide .ptrow.d0{height:48px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack{height:auto;justify-items:center}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.ptrow.d0 .caprow{font-size:40px;line-height:1.1;padding-bottom:0;white-space:nowrap}
+.t-concept.wide .ptrow.ck{height:auto;display:block;padding:10px 0 0}
+.ptrow.ck>.checkrow{padding:10px 24px 8px;border:2px solid var(--line);border-radius:22px;background:var(--card)}
+.ptrow.ck .checkrow .q{font-size:40px;text-align:center;margin:0}
+.ptrow.ck .checkrow .q .tag{font-size:34px;margin-right:10px}
+.ptrow.ck .checkrow .opts{margin-top:30px}
+.ptrow.ck .checkrow .ans,.ptrow.ck .checkrow .fb{font-size:36px;text-align:center}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+/* isotope notation written in HTML (slide 10's check): the mass number over the atomic number, both left of the symbol */
+.iso{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.iso>.az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.62em;line-height:1;font-weight:700;color:var(--e)}
+.iso>.sy{font-weight:700}
+.ptrow.ck .checkrow .opts .opt .iso{font-size:56px}
+/* slide 2 (t-hook): the band's lines at 44 px, the band tighter (css-21) */
+.t-hook .band{padding:6px 30px;min-height:0}
+.t-hook .band .line{font-size:44px;line-height:1.15}
+/* slide 3 (t-launch): the field above its caption band (css-21) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:10px 30px;align-items:center;min-height:0}
+.t-launch .band .line{font-size:48px}
+/* slides 9 and 15 (t-example): the picture 67%, the column 33% (the drawn atom and its readouts need 964 px) */
+.t-example.w67>.body{grid-template-columns:minmax(0,67fr) minmax(0,33fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 13 (t-summary): the drawn atom with its callouts left, the thread card right */
+.t-summary.s13>.body{grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:minmax(0,1fr);align-content:stretch}
+.s13 .thread{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px 36px}
+.s13 .thread>p:not(.tag){font-size:48px;line-height:1.15;margin:0}
