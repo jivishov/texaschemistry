@@ -510,7 +510,7 @@ function tbLay(g,s,R){const wide=TB_WIDE(s),sp=wide?4.2:4.4,trW=wide?290:270,tub
   if(wide){const H=above+4+below+4,y0=R.y0+Math.max(0,(R.H-H)/2);L.yw=y0+above+4;L.yb=L.yw+below;
     const fw=300,gapF=120,W=fw+gapF+trW+20+300,x0=R.x0+Math.max(0,(R.W-W-380)/2);L.fx=x0+fw/2;L.tx=x0+fw+gapF;
     L.baro={x:R.x1-4,y:R.y0+chipRow/2+4};L.rx=L.tx+trW+20}
-  else{const barTop=TB_BAR-below+66,H=Math.max(barTop,above)+4+below+4+16+2*chipRow+12,y0=R.y0+Math.max(0,(R.H-H)/2);L.yw=y0+Math.max(barTop,above)+4;L.yb=L.yw+below;
+  else{const barTop=TB_BAR-below+48,H=Math.max(barTop,above)+4+below+4+16+2*chipRow+12,y0=R.y0+Math.max(0,(R.H-H)/2);L.yw=y0+Math.max(barTop,above)+4;L.yb=L.yw+below;
     const W=trW+30+62+20+TB_BARW+34+tw(g,'water vapor',36),x0=R.x0+Math.max(0,(R.W-W)/2);L.tx=x0;L.rx=L.tx+trW+20;
     L.bar={x:x0+trW+30+62+20,y:L.yb,kb:TB_BAR/PB};L.chips={y:L.yb+4+16+chipRow/2,x:x0,dy:chipRow+12}}
   L.trW=trW;L.tubeX=L.tx+tubeL;L.pipeX=L.tx+(wide?24:20);return L}
@@ -568,10 +568,10 @@ D.sim('tube',function(host){
         g.ctx.lineWidth=2;g.ctx.strokeStyle=ink;g.ctx.strokeRect(bx,byb-hH,TB_BARW,hH);g.ctx.strokeRect(bx,top,TB_BARW,hV);
         [0,50,100].forEach(v=>{const y=byb-v*B.kb;g.line(bx-14,y,bx-2,y,ink,3);lab(g,String(v),bx-20,y,{align:'right',color:ink})});
         lab(g,'kPa',bx-20,byb+40,{align:'right',color:ink});
-        lab(g,fix(PB,1)+NB+'kPa',bx,top-44,{align:'left',color:g.c('an')});
+        lab(g,fix(PB,1)+NB+'kPa',bx,top-26,{align:'left',color:g.c('an')});
         const lx=bx+TB_BARW+34,hy=byb-hH/2;lab(g,'hydrogen',lx,hy-20,{align:'left',color:ink});lab(g,sig(at.pH2,3)+NB+'kPa',lx,hy+20,{align:'left',color:g.c('an')});
         const vy=top+hV/2,ly=top+64;leader(g,bx+TB_BARW+4,vy,lx-8,ly-20);lab(g,'water vapor',lx,ly-20,{align:'left',color:ink});lab(g,VPM.text(tC)+NB+'kPa',lx,ly+20,{align:'left',color:g.c('an')})});
-      bar={x:bx,top,hH:r2(hH),hV:r2(hV),total:r2(hH+hV),kb:B.kb};U.bar=rb(bx-20-tw(g,'100',36),top-62,TB_BARW+34+20+tw(g,'100',36)+tw(g,'water vapor',36),byb-top+62+58)}
+      bar={x:bx,top,hH:r2(hH),hV:r2(hV),total:r2(hH+hV),kb:B.kb};U.bar=rb(bx-20-tw(g,'100',36),top-44,TB_BARW+34+20+tw(g,'100',36)+tw(g,'water vapor',36),byb-top+44+58)}
     if(!I.dry){const at=TUBE.at(tC);last={stage:s,layout:L.wide?'wide':'narrow',moving,readout:showV?(moving?TB_DASH:tbVtext(p.vol)):null,T:tC,vol:r2(p.vol),
       inner:r1(G.yin),outer:r1(yw),levels:Math.abs(G.yin-yw)<.5?'matched':G.yin<yw?'inside higher':'inside lower',gapPx:r1(yw-G.yin),bar,texts:said_.slice(),minShape:st.min,
       room:R.mode,R:[Math.round(R.W),Math.round(R.H)],pw:at.pw}}
@@ -731,7 +731,7 @@ D.sim('alone',function(host){
    "argon 12.39 kPa" on leaders. On slide 9's first frames (the side column) the chips stand under the flask; from x on (after the
    covering card) beside it. */
 const SHS=['n','x','p'];
-const SH={fw:380,fh:420,d:64,seed:9,gap:10,bar:300,barW:80};
+const SH={fw:340,fh:380,d:64,seed:9,gap:10,bar:300,barW:80};
 const SH_N={He:6,Ar:2};
 const shCap=()=>['A sketch: '+WE2.n.He/WE2.n.Ar+' helium atoms for every 1 argon atom, at '+WE2.C+NB+'°C. Not to scale.'];
 /* the flask: a neck 110 x 70, a shoulder to the full 340 px, straight sides, the base's corners rounded */

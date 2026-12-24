@@ -50,9 +50,10 @@ const P_PEAK=ATM(PEAK_M).P/1000,P_REEF=P_SEA+SEA.rho*SEA.g*REEF_M/1000;
 const air={sea:P_SEA,peak:P_PEAK,reef:P_REEF},o2={sea:xAir('O2')*P_SEA,peak:xAir('O2')*P_PEAK,reef:xAir('O2')*P_REEF};
 const nH2=MG/MM.Mg;
 const tube=t=>{const pw=vpAt(t),pH2=PB-pw;return {t,pw,pH2,L:nH2*R*K(t)/pH2,mL:+sigRound(nH2*R*K(t)/pH2*1000,3)}};
-/* the slowdown: nitrogen at 300 K, its rms on screen at most 320 px/s at 66 px a nm, rounded to two significant figures */
+/* the slowdown: nitrogen at 300 K aimed at 300 px/s on screen at 66 px a nm (7.1's slowdown(), whose 300 px/s leaves room under the
+   320 px/s cap), rounded to two significant figures; its rms on screen then 320 px/s or less */
 const vrms=(M,T)=>Math.sqrt(3*RGAS*T/(M/1000));
-const SLOW=(()=>{const v=vrms(MM.N2,BOX.T),exact=v*1e9*BOX.k/BOX.cap,s=+sigRound(exact,2);return {exact,s,screen:v*1e9*BOX.k/s,text:Math.round(s/1e9)+' billion'}})();
+const SLOW=(()=>{const v=vrms(MM.N2,BOX.T),exact=v*1e9*BOX.k/300,s=+sigRound(exact,2);return {exact,s,screen:v*1e9*BOX.k/s,text:Math.round(s/1e9)+' billion'}})();
 const screenRms=k=>vrms(MM[k],BOX.T)*1e9*BOX.k/SLOW.s;
 const discPx=k=>BOX.f*SP[k].d*BOX.k;
 const areaOf=c=>Object.entries(BOX.counts[c]).reduce((a,[k,n])=>a+n*Math.PI*Math.pow(BOX.f*SP[k].d/2,2),0)/(BOX.W*BOX.H);
@@ -125,7 +126,7 @@ for(const st of ORDER.mix)add('mix',st,m=>{const c=m.cur||{},ch=MIX_CHAIN[st],n=
   const barsOK=bars.length?c.bars&&eq(c.bars.map(b=>b.k),bars)&&c.bars.every(b=>b.h===BOX.counts.ar[b.k]*BOX.per&&b.n===BOX.counts.ar[b.k]):!c.bars;
   const dp=Object.keys(n).every(k=>near(m.discPx[k],discPx(k),5e-3)),rm=Object.keys(n).every(k=>near(m.screenRms[k],screenRms(k),2e-3));
   return [`mix ${st}: chain ${ch} (${Object.entries(n).map(([k,v])=>v+' '+k).join(' + ')}), seed ${m.seed}; discs ${Object.entries(m.discPx).map(([k,v])=>k+' '+v).join(', ')} px; area ${(m.area*100).toFixed(1)}%; bars ${bars.length?c.bars.map(b=>b.k+' '+b.n+' × 24 = '+b.h+' px').join(', '):'none'}; legend ${!!c.legend}; slowdown "${m.slowText}" (${roundDp(m.slowExact/1e9,1)} billion exact), rms on screen ${Object.entries(m.screenRms).map(([k,v])=>k+' '+v).join(', ')} px/s; no kPa, no hit count`,
-    eq(m.counts,n)&&m.chain===ch&&m.live===LIVE.mix.includes(st)&&dp&&rm&&roundDp(m.area*100,1)===roundDp(areaOf(ch)*100,1)&&barsOK&&m.slowdown===SLOW.s&&m.slowText===SLOW.text&&
+    eq(m.counts,n)&&m.chain===ch&&m.live===LIVE.mix.includes(st)&&dp&&rm&&roundDp(m.area*100,1)===roundDp(areaOf(ch)*100,1)&&barsOK&&m.slowdown===SLOW.s&&near(m.slowExact,SLOW.exact,1e-9)&&m.slowText===SLOW.text&&SLOW.screen<=BOX.cap&&
     !m.kPa&&!m.hitCount&&noneIn(c.texts,['kPa','hit'])&&m.factor===BOX.f&&m.pxPerNm===BOX.k&&eq(m.boxNm,[BOX.W,BOX.H])&&m.caption.includes('about '+SLOW.text+' times')&&
     (c.legend===(st==='mix/still'||st==='mix')),{bars:c.bars,legend:c.legend}]});
 for(const st of ORDER.alone)add('alone',st,m=>{const c=m.cur||{},on=AL_BOXES[st],u=[6,2,8].filter((x,i)=>on[i]),we=st==='we1';
@@ -134,8 +135,8 @@ for(const st of ORDER.alone)add('alone',st,m=>{const c=m.cur||{},on=AL_BOXES[st]
     eq(m.boxes.map(Boolean),on)&&eq(c.boxes,on)&&eq(m.counts,[{N2:6},{O2:2},{N2:6,O2:2}].filter((x,i)=>on[i]))&&unitsOK&&m.minGap>=8&&(we?allIn(c.texts,WE1_TEXTS):noneIn(c.texts,['mol','kPa']))&&
     near(m.mix.pN,we1.pN,1e-9)&&near(m.mix.pO,we1.pO,1e-9),{units:m.units,minGap:m.minGap}]});
 for(const st of ORDER.share)add('share',st,m=>{const c=m.cur||{},X=['0.750','0.250'],P=['37.18'+NB+'kPa','12.39'+NB+'kPa','49.58'+NB+'kPa'];
-  return [`share ${st}: ${m.counts.He} helium and ${m.counts.Ar} argon discs (${m.discPx} px), ${(m.areaOfFlask*100).toFixed(1)}% of the flask; the least gap ${m.minGap} px; X ${st==='n'?'none':X.join(' and ')}; pressures ${st==='p'?P.join(', '):'none'}${c.bar?'; the bar helium '+c.bar.He+' px, argon '+c.bar.Ar+' px':''}`,
-    m.counts.He===6&&m.counts.Ar===2&&m.discPx>=60&&m.areaOfFlask>=.17&&m.areaOfFlask<=.23&&m.minGap>=8&&
+  return [`share ${st}: ${m.counts.He} helium and ${m.counts.Ar} argon discs (${m.discPx} px), ${(m.area*100).toFixed(1)}% of the flask's ${m.flaskPx.join(' × ')} px (${(m.areaOfFlask*100).toFixed(1)}% of the bottle's inside); the least gap ${m.minGap} px; X ${st==='n'?'none':X.join(' and ')}; pressures ${st==='p'?P.join(', '):'none'}${c.bar?'; the bar helium '+c.bar.He+' px, argon '+c.bar.Ar+' px':''}`,
+    m.counts.He===6&&m.counts.Ar===2&&m.discPx>=60&&eq(m.flaskPx,[340,380])&&m.area>=.18&&m.area<=.22&&m.minGap>=8&&
     (st==='n'?noneIn(c.texts,X)&&!m.X:allIn(c.texts,X)&&m.X.He==='0.750'&&m.X.Ar==='0.250')&&(st==='p'?allIn(c.texts,P)&&c.bar&&near(c.bar.He/c.bar.Ar,we2.pHe/we2.pAr,1e-9):noneIn(c.texts,['kPa'])&&!c.bar)&&
     near(m.mix.pHe,we2.pHe,1e-9)&&near(m.mix.pAr,we2.pAr,1e-9),{texts:c.texts}]});
 for(const st of ORDER.mass)add('mass',st,m=>{const c=m.cur||{},M=['0.99925'+NB+'mol','0.10013'+NB+'mol'];
