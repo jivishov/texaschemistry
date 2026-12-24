@@ -1,6 +1,6 @@
 turn: implementer (in-session agent, extra-high)
-step: 01 accepted by the orchestrator (review 01); teacher gate open
-waiting_for: the teacher's review through the managing session; meanwhile step 02 (blueprint number, dark theme, zoom matrix, README, handoff, review 01's two text fixes) on the branch
+step: 02 (final: R1, text fixes, blueprint number, dark theme, zoom matrix, README, handoff), then merge prep and merge (released by the managing session 17:28 UTC)
+waiting_for: the step 02 agent's report; then review 02, FINAL.md, merge prep, merge main into the branch, rebuild all decks, merge --no-ff into main. Messages to the managing session go under "GATE MESSAGE" in this file (no send_message, no send_later).
 resume: read this file, ASSIGNMENT.md, log.md, lessons/2-2.md, plan/2-2.md, the newest brief, report and review; continue at the step named above
 
 ## Handoff to a new orchestrator session
