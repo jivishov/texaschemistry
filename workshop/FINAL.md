@@ -6,7 +6,7 @@
 - The managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf; its replies were the teacher's word here.
 - Deck 2.1 (merged at `e8db8ed`) was the reference. The 1.1, 3.1 and 7.2 to 7.4 workshops ran on their own branches and merged first.
 
-**Status:** released for the merge by the managing session at the deck gate (2026-12-24 17:28 UTC: "Step 02 is released ... Then merge without a further gate"). Merge record below.
+**Status:** merged into `main` on 2026-12-24, merge commit **`ffa35c02`** (`--no-ff`), on the managing session's word at the deck gate (17:28 UTC: "Step 02 is released ... Then merge without a further gate"). No pull request.
 
 ## What is on the branch
 - **The deck, `unit2/slides-2-2.html`.** It replaces the pre-rebuild deck.
@@ -43,7 +43,11 @@
 `workshop/ASSIGNMENT.md`, `lessons/2-2.md`, `plan/2-2.md` (revision 2), `briefs/01-deck-2-2.md`, `briefs/02-final-2-2.md`, `reports/01-deck-2-2.md`, `reports/02-final-2-2.md`, `reviews/01-deck-2-2.md`, `reviews/02-final-2-2.md`, `log.md`. `workshop/artifacts/` removed in the merge prep; kept in history at `31c77ed`.
 
 ## Merge record
-(filled in after the merge)
+1. `main` 0861055 (decks 1.1, 3.1, 7.2 to 7.4) merged into the branch at `5775561`, before step 02. Registry: 21 entries, each once (main's 20 unchanged, 2.2 appended). Log: every line kept. Status and ASSIGNMENT: this workshop's.
+2. Merge prep `02130917`: `workshop/artifacts/` removed (history at `31c77ed`); the 2.2 Slides links already on (step 02, F4).
+3. Before the merge `main` was still `0861055`. On the branch, `build.py --all` kept the 20 other decks byte-identical; xcheck 2.2 92 of 92; 2.1 137 of 137 with `xcheck.json` byte-identical to step 00's reference.
+4. `git merge --no-ff workshop/unit2-2-2` into `main`: **`ffa35c02`**, pushed.
+5. `build.py --all` on `main` after the merge: all 21 registered decks reproduce their md5s (the table in `status.md`); `workshop/artifacts/` absent.
 
 ## Open after the merge
 1. **Play speed (teacher).** Every play is 1 s (was 1.6 to 2.4 s). If Chadwick's `fire` is too fast on the projector, split it into two pressed stages.

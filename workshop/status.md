@@ -1,18 +1,31 @@
-turn: implementer (in-session agent, extra-high)
-step: 02 (final: R1, text fixes, blueprint number, dark theme, zoom matrix, README, handoff), then merge prep and merge (released by the managing session 17:28 UTC)
-waiting_for: the step 02 agent's report (brief 02-final-2-2.md; progress note /tmp/claude-0/s/937479382715/scratchpad/final02/progress.md); main 0861055 already merged into the branch at 5775561; then review 02, FINAL.md, merge prep (remove workshop/artifacts), merge main again if it moved, rebuild all decks, merge --no-ff into main. Messages to the managing session go under "GATE MESSAGE" in this file (no send_message, no send_later).
-resume: read this file, ASSIGNMENT.md, log.md, lessons/2-2.md, plan/2-2.md, the newest brief, report and review; continue at the step named above
+turn: teacher
+step: done. Deck 2.2 merged into main at ffa35c02 (--no-ff), 2026-12-24; recorded on main
+waiting_for: nothing for 2.2. The next Unit 2 workshop (2.3) starts from main with a new start message
+resume: a new workshop reads ORCHESTRATOR.md, this file, FINAL.md (2.2's), tools/slides-kit/docs/handoff-2-1.md and handoff-2-2.md
 
-## Handoff to a new orchestrator session
+## GATE MESSAGE
 
-Workshop 2.1 merged into `main` (e8db8ed); its status, ASSIGNMENT and FINAL are at 4063183 (`git show 4063183:workshop/FINAL.md`).
+Workshop 2.2, final (orchestrator session 01QHCxin, 2026-12-24):
+- **Merged** into main at **ffa35c02** (--no-ff, from workshop/unit2-2-2 at 02130917). main was still 0861055 at the merge; nothing needed re-merging. No pull request.
+- **Deck** unit2/slides-2-2.html, md5 **aecc460e5d5383ed31a5e8ee85fe8108** (22 slides, 140 frames, 1.5 periods).
+- **Suites:** suite.py 2 2 --theme both --matrix 23 of 23 PASS. On the branch before the merge, xcheck 2.2 92 of 92; xcheck 2.1 137 of 137, its xcheck.json byte-identical to the step 00 reference. build.py --all on main: all 21 registered decks rebuild to the md5s below.
+- **R1** (slide 12 frame 7): the rest state was right, but the walk captured it mid-play. The walk shoots each frame a fixed 1100 ms after the press, and all nine plays (1.6 to 2.4 s) were longer. Fix inside the lesson: every play 1000 ms; chem check 16 fails if any stage is still playing at capture. At rest the frame shows 12 protons, 11 electrons, "12 protons: a different element, not a sodium ion", the "magnesium" chip, charge +1. No symbol chip: a bare "Mg" reads as a neutral atom, and "Mg+" pulls away from "a different element".
+- **Text fixes:** slide 20's sample now reads "Its protons never change." The slide 10 card keeps its sentence, because "Radioactive nuclei..." graded FK 9.2.
+- **Records:** handoff tools/slides-kit/docs/handoff-2-2.md; FINAL workshop/FINAL.md; reviews workshop/reviews/01-deck-2-2.md and 02-final-2-2.md. The sheets are in history at 31c77ed (workshop/artifacts/02/sheets/). The 2.2 Slides links are on: the unit2/index.html tile and the lesson-2-2 top bar.
+- **Judgment calls for the teacher:**
+  1. Plays at 1 s: Chadwick's fire shows each event for 0.15 to 0.3 s. If it is too fast on the projector, a small fix splits it into two pressed stages.
+  2. Slide 20's starter "..., but never when ____." no longer matches the two-sentence sample word for word.
+- **Open, kit-wide (no shared change made):**
+  (a) The walk's fixed 1100 ms wait captures any longer play mid-play, in every deck. A fix would make the walk wait for the sim to be idle; that is an audit change, so it needs your word.
+  (b) The shared re-flow zoom checks child elements but not bare text, so nowrap text in a zoom unit can run off screen while the zoom audit passes. 2.2 uses a lesson CSS rule; other decks are unchecked.
+- 2.3 to 2.5 register through the l25 block with no form change; each sets its own "Deck: N slides" in its last step.
 
-**Current, 2026-12-24, session 01QHCxin (managed by session_01QHCxikrnbo4yQrit3GAVzQ), step 00 setup:** workshop unit 2, lesson 2.2 Inside the atom (in-session, lean; base `main` 4063183; branch `workshop/unit2-2-2`, ASSIGNMENT judgment call 1). The managing session runs this workshop for the teacher: message it at every gate (branch, commit, deck md5, sheet paths, judgment calls, open items); its replies are the teacher's word; never merge or push to main until it says so. Parallel workshops for Units 1, 3 and 7 run on their own branches: keep changes outside `unit2/`, `tools/slides-kit/parts/lessons/2-2/`, `audits/xcheck-unit2.js` and `workshop/` small and additive. The fifteen registered decks rebuild byte-identical with `build.py --out`; 2.1's xcheck 137 of 137 (reference log for ASSIGNMENT call 10). The rejected deck `unit2/slides-2-2.html` (md5 54c52e642e6c5eb401b773478a8e3879, 188,985 bytes) is never opened; the build step moves it to `unit2/old-slides/`. Plan revision 2 (fidelity review) at 5240f56; brief 01 `workshop/briefs/01-deck-2-2.md` runs in three phases with a checkpoint commit after each (managing session note 4).
-
-### Reference md5s (must stay)
+## Reference md5s (main after the 2.2 merge, build.py --all)
 
 | deck | md5 |
 |---|---|
+| 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
+| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
 | 4.1 | ebd342f1ee0e11c47157141cf3b2a59b |
 | 4.2 | c3fa219a806963f9a66c3baf643153f4 |
 | 5.1 | f5bdd830591d8d23583af5409ad4dc98 |
@@ -27,4 +40,8 @@ Workshop 2.1 merged into `main` (e8db8ed); its status, ASSIGNMENT and FINAL are 
 | 6.5 | c447f0ac53818b335719ec7ec65df645 |
 | 6.6 | 0b10674de0ee21a70fd5026821398223 |
 | 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 |
-| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
+| 3.1 | fc71d7c28273a4482df585531946a64c |
+| 2.2 | aecc460e5d5383ed31a5e8ee85fe8108 |
+| 7.3 | dc327a29a4d8611327a7ff659e15eb22 |
+| 7.2 | 150d619dead870595509d0059b792b80 |
+| 7.4 | 9acd0f50167c1a662c060628022ab23a |
