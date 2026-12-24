@@ -25,11 +25,17 @@ The step's branch. Updated at each checkpoint so a new session can resume.
   explicit checks) and layout (0 overlaps, no baseline) PASS, light, matrix off.
 - `docs/handoff-8-2.md` drafted; README's two 8.2 lines added. xcheck dry run on a scratch blueprint copy (the handoff's three
   lines for `l82`, plus the Teach line and the note under the matrix) PASS: every item found.
+- Since checkpoint 2: slide 18's answer line keeps the plan's "about" twice ("C. NaCl: about 18 times the reading with about a
+  tenth the solute.", 35 words on the frame); an equation may now break only right after its arrow (each side a no-wrap span),
+  so at zoom slide 12's "Finish it" card and option C no longer run past their boxes; slides 9 and 10's footer tag is
+  "Conduction", not "Ions carry the current" (plan call 5: nothing on a predict frame answers it).
+- Full light suite, matrix off, on md5 0c30474f59c7aa9d4b17dbac932268e1: 16 of 17 PASS in 752.6 s; xcheck fails only on the repo
+  blueprint (no `l82` lines yet), as the brief expects. The real xcheck with the scratch blueprint and this walk: 111 of 111 PASS;
+  the dry run PASS. `build.py --all`: the 22 other decks byte-identical. No small-screen fail to waive.
 
 ## Next
-- The real xcheck run with the scratch blueprint; the full light suite (matrix off); `build.py --all` (22 other md5s); artifacts
-  (sheets, run-sheet PDF, logs, contrast table); look at every sheet; the report.
-- Considered: slide 18's answer line dropped "about" twice for the 35-word frame budget; try to restore it.
+- Artifacts (sheets as JPEG, run-sheet PDF, logs, contrast table); handoff-8-2.md final numbers and the arrow-break lesson; the
+  report; the last checkpoint.
 
 ## Deck md5
-- `unit8/slides-8-2.html` 3258bc079d60fe2a4d8538d08a3241dc (307190 bytes, 2603 lines)
+- `unit8/slides-8-2.html` 0c30474f59c7aa9d4b17dbac932268e1 (307400 bytes, 2603 lines)
