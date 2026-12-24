@@ -1,6 +1,6 @@
 turn: orchestrator
-step: merge (review 02 and fix round 02a accepted; deck 5cce4e8e802a15ef79aaeb615c79b0d4, blueprint cdeef20a09b450bef586e13902ead22a)
-waiting_for: nothing; the orchestrator merges without a further gate (managing session, 2026-12-23): merge prep (artifacts removed incl. 01/wip, the 7.1 Slides links on the Unit 7 page and the lesson page switched on), fetch and merge main into the branch first (keep both registry entries in unit/lesson order, both README line sets, both logs in time order; status, ASSIGNMENT, FINAL ours), rebuild every deck and run 7.1's xcheck, merge into main --no-ff, push, rebuild on the merged tree, FINAL/status/log, final message to the managing session (merge commit, deck md5, handoff path, open items)
+step: merge (review 02 and fix round 02a accepted; merge prep done: artifacts removed, both 7.1 Slides links on, FINAL.md written; deck 5cce4e8e802a15ef79aaeb615c79b0d4, blueprint cdeef20a09b450bef586e13902ead22a)
+waiting_for: nothing; next: fetch and merge main into the branch, rebuild every deck and run 7.1's xcheck, merge into main --no-ff, push, rebuild on the merged tree, record the merge in FINAL/status/log, final message to the managing session
 resume: the implementer's scratch is /tmp/claude-0/s/939345026845/scratchpad/impl02 (progress.md); review scratch rev02/
 
 ## Handoff to a new orchestrator session
