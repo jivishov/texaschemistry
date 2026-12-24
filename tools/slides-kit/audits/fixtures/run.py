@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.normpath(os.path.join(HERE, '..', '..'))
 REPO = os.path.normpath(os.path.join(KIT, '..', '..'))
 sys.path.insert(0, KIT)
+sys.dont_write_bytecode = True  # no __pycache__ in the kit
 import build as B  # noqa: E402  (head, read, mark: the deck is assembled as build.py assembles one)
 
 
