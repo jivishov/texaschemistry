@@ -1,6 +1,6 @@
 # Brief 02: Final step for deck 3.1 (blueprint, dark theme, zoom matrix, final suites, README, handoff)
 
-Step: 02 (last) · Kind: final · Lesson: 3.1 · Effort: extra-high · Time box: items 1 to 7 only, about 3 hours including suite runs · Implementer: in session (no git)
+Step: 02 (last) · Kind: final · Lesson: 3.1 · Effort: extra-high · Time box: items 1 to 8 only, about 3 hours including suite runs · Implementer: in session (no git)
 
 ## Goal
 
@@ -193,6 +193,22 @@ Done means:
      - xcheck's `next` for each lesson section.
    - **The blueprint form:** `"unit5"`, the nine edits of item 2, and no xcheck change.
 
+8. **The reading's germanium sentence** (the teacher's word, 2026-12-24: "Fix reading 3.1"). These are separate files, which the orchestrator commits on their own.
+   - **Order:** do this item right after item 3 and before item 4, because `facts.js` reads the reading and its item bank. The dark run and the final suite then run on the fixed reading.
+   - The item feedback "Those gaps were filled by gallium and germanium, which are metals." becomes "Those gaps were filled by predicted elements, such as gallium and germanium." This is the deck's and the blueprint's wording. The sentence after it, "The noble gases fit no existing group and needed a new column.", stays.
+   - Change that one sentence, and only it, in each plain copy:
+     - `unit3/reading-3-1.html` line 824;
+     - `unit3/missions-3-1.html` line 405;
+     - `unit3/lesson-3-1.html` lines 1580 and 3357 (the `window.LIVE` data), the lesson page students open.
+     - The orchestrator's list. If its message to you names fewer files, follow the message.
+   - No other byte changes. `git diff --numstat` gives `1	1` per line changed, and the diff shows only that sentence.
+   - **Grep again** the live Unit 3 pages (`unit3/*.html` except `slides-3-2.html` to `3-4.html` and `old-slides/`, and `mockups/ui2/units/3/`) for any sentence that pairs germanium or eka-silicon with "metal" or "metals". Give the list in the report. Only the deck and the blueprint lines this step and 01a fix may remain, and they must be fixed.
+   - **Chromium check**, each page in light at 1600 × 900:
+     - open the page; for the lesson page, its `#mission` and `#read` views;
+     - find the item whose option reads "They filled the gaps Mendeleev had left for eka-aluminum and eka-silicon.", answer it with that option, then with the right option;
+     - confirm the new feedback shows, the item scores (right and wrong as before), and the console has no errors.
+     - Save one screenshot of the new feedback per page (JPEG) under `artifacts/02/reading-fix/`, with the steps in `notes.txt`.
+
 ## Verify
 - **Full frames** at 1600 × 900, JPEG, under `artifacts/02/frames/`, in the dark theme:
   - the last frames of slides 2, 3, 6, 9, 12 and 19;
@@ -218,13 +234,14 @@ Done means:
     - `tools/slides-kit/docs/handoff-3-1.md` (new);
     - `workshop/reports/02-final-3-1.md` (new);
     - `workshop/artifacts/02/` (new files);
+    - `unit3/reading-3-1.html`, `unit3/missions-3-1.html` and `unit3/lesson-3-1.html` (item 8 only);
     - `unit3/slides-3-1.html` and files in `tools/slides-kit/parts/lessons/3-1/`, only if item 4 needed a fix.
 
 ## Constraints
 - **Files you may change:** only those in the `git status` list above.
 - **Kit:** no audit, shared part, `build.py`, `suite.py` or `registry.json` change. If one seems needed, stop and report.
 - **Blueprint:** the nine edits of item 2 only.
-- **Unit 3 pages:** `unit3/index.html` and `unit3/reading-3-1.html` stay as they are; the orchestrator switches the Slides links on at the merge.
+- **Unit 3 pages:** `unit3/index.html` stays as it is, and so does every other byte of the reading, missions and lesson pages beyond item 8's sentence; the orchestrator switches the Slides links on at the merge.
 - **Gates and text:** never loosen a gate or skip a failing audit, and never truncate text to fit.
 - **In-session step:**
   - no git state changes at all (read-only `git show` and `git diff` are fine);
@@ -237,7 +254,7 @@ Done means:
 
 ## Report
 Write `workshop/reports/02-final-3-1.md` from `workshop/templates/report.md`. It must give:
-- each item 1 to 7, done or not, with the evidence;
+- each item 1 to 8, done or not, with the evidence;
 - the verification above;
 - the repo state;
 - deviations, with reasons;
