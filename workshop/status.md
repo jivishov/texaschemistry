@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 01 done, at the teacher gate (deck 7.6 built and reviewed; step 02 waits for the managing session's reply)
+step: 02 (final: implementer running on brief 02; the teacher approved step 02 after gate 01)
 waiting_for: nothing
 
 ## Handoff to a new orchestrator session
@@ -8,7 +8,7 @@ waiting_for: nothing
 
 **Step 00 done:** lesson sheet, plan revision 1 (0334ca7e), review 00 (passes O1 to O19 and R1 to R28, none left open), plan revision 2 and brief 01. Step 01 (the bench, then the 24-slide deck) is with an in-session implementer; its report goes to `workshop/reports/01-deck-7-6.md`, its scratch to `/tmp/claude-0/s/240194922473/scratchpad/impl01`. If this session stopped mid-build, re-run brief 01 from what the parts directory and `progress.md` hold.
 
-**Step 01 done:** report 01 and review 01 (accepted, no fix round). Next, on the managing session's reply: step 02 (blueprint alignment, dark theme with the two ring fixes, slide 2's footer, matrix, README, `docs/handoff-7-6.md`, FINAL.md); merge only on its word.
+**Step 01 done:** report 01 and review 01 (accepted, no fix round). **Gate 01 answered:** the teacher approved step 02 and left the three open questions unanswered, so review 01's defaults hold (no zoom-audit change, short units out of the zoom cycle, tables row by row). Step 02 runs on brief 02: step 02 (blueprint alignment, dark theme with the two ring fixes, slide 2's footer, matrix, README, `docs/handoff-7-6.md`, FINAL.md); merge only on its word.
 
 To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 7.6 lines at the end), then `lessons/7-6.md` and `plan/7-6.md` if they exist, and continue at the step named above.
 
