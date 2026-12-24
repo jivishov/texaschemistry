@@ -2,7 +2,7 @@
 
 Deck `unit8/slides-8-1.html`, "Water as a solvent", Lesson 8.1, TEKS C.11(A). 26 slides, 181 frames, two periods (slides 1 to 13, 46.5 min; slides 14 to 26, 46.25 min), 11 checks, 9 animations with 45 stages. The first Unit 8 deck: it sets the Unit 8 color code below. The lesson has no reading file; the text it follows is inside `unit8/lesson-8-1.html`.
 
-**State on 24 December 2026: written and never shown in a browser.** Everything under "Never rendered" at the end still has to be looked at. The parts are in `parts/lessons/8-1/`, the settings in `registry.json`.
+**State on 24 December 2026: written without a browser, then rendered and tested in a cloud session (step 01, two fix rounds).** "Rendered" at the end says what was seen and what changed. The parts are in `parts/lessons/8-1/`, the settings in `registry.json`.
 
 ## Slides
 
@@ -62,7 +62,7 @@ No stage runs live: every stage is a still picture, and a change of stage is one
 - `pull`: an arrow beside each bond, pointing toward O.
 - `delta`: badges, δ− at O and δ+ at each H; the words "O end" and "H ends".
 - `pair`: water at the left, carbon dioxide (straight, double bonds) at the right, on one scale, with their arrows and badges.
-- `pair/net`: a large arrow beside water toward the O end, "pulls add: polar"; under carbon dioxide "pulls cancel: nonpolar".
+- `pair/net`: a large arrow just right of water, up toward its O end, labeled "net pull"; "pulls add: polar" under water, "pulls cancel: nonpolar" under carbon dioxide.
 
 **`hbond`** (slide 10)
 - `two`: two flat molecules; a dashed line from an H of the left one to the O of the right one, "hydrogen bond, between molecules"; "covalent bond, inside" points at a stick.
@@ -81,8 +81,8 @@ No stage runs live: every stage is a still picture, and a change of stage is one
 - `sum`: slide 13 only: one Na⁺ with five O ends inward, one Cl⁻ with five waters, one H of each inward.
 
 **`shell`** (slide 12, a second host; its text is on the canvas)
-- `na`: 3D, one fixed view: Na⁺ with six waters, O inward, none hidden; chips 243 pm and 102 pm; four short lines on what the model shows.
-- `cl`: Cl⁻, larger, with six waters, one H inward; chips 220 to 230 pm, about 320 pm, 181 pm.
+- `na`: 3D, one fixed view from near a body diagonal, so no two waters stack: Na⁺ with six waters, O inward, every disc at least 84% visible; chips 243 pm and 102 pm; four short lines on what the model shows. The ions are drawn at 0.6 of their radii (the ratio 181 : 102 kept), H at 35 pm, O at 46 pm (`workshop/artifacts/01/check-shell-views.py`).
+- `cl`: Cl⁻, larger, with six waters, one H inward, the same rules; chips 220 to 230 pm, about 320 pm, 181 pm. A third caption row under it asks what the model leaves out, so the picture stays on screen for the answer; the limits card follows.
 
 **`sugar`** (slide 15; caption "A sketch, not to scale. A real sugar molecule has 45 atoms.")
 - `crystal`: water behind; six shapes (a hexagon joined to a pentagon) in two rows.
@@ -125,13 +125,12 @@ Every number is the page's; `facts.js` recomputes them and `chem.js` looks the p
 ## Bench and checks
 
 - `build.py 8 1 --scratch --out <path>` makes the bench (45 slides, one per stage); `scratch-check.js` checks it (facts, sizes, margins, and the overlap rule at six moments of every change).
-- `chem.js` (251 checks) and `zoomchecks.js` (15 checks) have the shape of 7.1's and are shorter, since nothing runs live.
+- `chem.js` (252 checks) and `zoomchecks.js` (15 checks) have the shape of 7.1's and are shorter, since nothing runs live.
 - Blueprint form `"unit6"`, unchanged. `unit8/blueprint.html` has no deck line, no Slides column in the l81 objectives table and none in the matrix. They are added after the teacher gate; until then `xcheck` fails on the repo's blueprint. On a scratch copy with the three additions it passes 107 of 107.
 
-## Never rendered
+## Rendered (step 01, cloud session)
 
-- The layout of all 26 slides, in either theme, at any window size.
-- All nine animations in a real canvas: anti-aliasing, fonts, tween timing.
-- The zoom (Blank key), the overview, print, the narrow-screen page.
-- The emptiness rule (at most a third of a slide empty). Look first at slide 7's last frame, slide 13 and slide 19's you-do.
-- Texts that fill their line to within 5% by a font measurement: the first and third lines of slide 2, the first line of slide 3 and the fourth caption of slide 17.
+- Bench: `scratch-check.js` PASS, 241 checks, in Chromium.
+- Deck, light theme, matrix off: every audit of the suite; the results are in `workshop/status.md`'s gate message. Dark and the zoom matrix run in the final step.
+- What the first render changed: slide 8's molecule and facts spread across the panel (it was 38% empty); slide 9's net arrow moved next to water and labeled; slide 12's shells seen from new views with the ions at 0.6 radius (two waters stacked in the old Na⁺ view); slide 12's limits prompt moved from a cover into the band; slide 7's rows 8 px tighter (the prediction card left its column by 21 px); a non-breaking space in the hydrogen bonding word card ("O" stood alone on a line).
+- Seen and left: the crystal sketch is dense at its corners; the mine drawing's salt body is wide rather than tall; on the Cl⁻ shell one H half-covers the letter of its O.
