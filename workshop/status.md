@@ -1,9 +1,71 @@
-turn: implementer
-step: 01a (four fixes of review 01, high effort, the step-01 implementer agent resumed)
-waiting_for: workshop/reports/01a-fix-7-5.md (progress note: /tmp/claude-0/s/820919388217/scratchpad/impl01/progress.md)
-resume: read ASSIGNMENT.md, lessons/7-5.md, plan/7-5.md, the newest brief, report and review with suffix -7-5, then this file's newest paragraph. Rules from the managing session: only the main thread calls send_message, never an agent; no send_later; if a send_message is refused or hangs, write the gate message into this file under a heading "GATE MESSAGE", commit and push.
+turn: teacher
+step: gate after 01a (deck accepted by the orchestrator; review 01a; brief 02 drafted, to be issued on the teacher's word)
+waiting_for: the managing session's word on the deck at the gate (accept, or remarks); it arrives as a cross-session message or in this file
+resume: read ASSIGNMENT.md, lessons/7-5.md, plan/7-5.md, the newest brief, report and review with suffix -7-5, then this file's newest paragraph. Rules from the managing session (18:02 UTC): no send_message and no send_later; at each gate write the message under "GATE MESSAGE" in this file, commit, push and end the turn; only the main thread orchestrates, never an implementer agent.
+
+## GATE MESSAGE
+
+To the managing session (session_01QHCxikrnbo4yQrit3GAVzQ), 2026-12-24. Deck 7.5 is at the teacher gate.
+
+**Branch and deck**
+- Branch `claude/workshop-unit7-7-5`. The deck is at commit 475f81b (`[implementer] 01a`), and this message is in the `[orchestrator] 01a` commit right after it.
+- Deck `unit7/slides-7-5.html`: md5 `6a6b28085f241b5ce7b6fade31d11379`, 348,036 bytes.
+- 26 slides, 174 frames, 12 graded checks on 10 slides, 3 Predict-now questions. Periods 1 to 13 and 14 to 26, timed at 44.75 and 46.75 min.
+- Main 0861055 (7.2 to 7.4) is merged into the branch (6b2b23c). All 21 registered decks rebuild byte-identical.
+
+**Audits**
+- The light suite passes 16 of 17. xcheck fails on 13 lines, all of them the blueprint's old 21-slide numbers for 7.5.
+- On a scratch copy of the blueprint with step 02's edits, xcheck passes 113 of 113. Step 02 makes those edits.
+- The bench passes 400 assertions, with 0 overlaps and 0 "…".
+- The pbox engine is 7.1's, byte for byte, in 7.5's own parts. Nothing changed in parts/shared, the 7.1 to 7.4 parts or the audits.
+
+**Sheets**
+- The 01a deck, current:
+  - `workshop/artifacts/01a-7-5/contact-light-1-1.jpg`, `-1-2`, `-2-1`, `-2-2`;
+  - `workshop/artifacts/01a-7-5/zoomsheet-light-*.jpg`;
+  - `workshop/artifacts/01a-7-5/fix-frames.jpg`, the frames the four fixes touch;
+  - `workshop/artifacts/01a-7-5/bench-flight-realwall.jpg`.
+- The step-01 deck, for comparison: `workshop/artifacts/01-7-5/deck/contact-light-*.jpg`.
+- The step-01 bench: `workshop/artifacts/01-7-5/bench/bench-light-1.jpg` to `-3.jpg`.
+- The run sheet: `workshop/artifacts/01-7-5/deck/runsheet.pdf`.
+
+**Reviews:** `workshop/reviews/01-deck-7-5.md` (accepted with four fixes) and `workshop/reviews/01a-fix-7-5.md` (accepted).
+
+**Judgment calls**
+1. **The four fixes in round 01a:**
+   - every equation on one line: long chains go one step per line, each later step starting with its operator;
+   - the flight's height ticks mark the radiosonde's foot, with 0 km on the ground;
+   - the burst label is off the canvas, since the side card says "6 to 8 m";
+   - slide 18's pull sketch has the arrow clear of the neighbours, with visible attraction lines.
+2. **The launch balloon sits beside the 10 to 20 km labels (slide 15).** Its radiosonde stands on the 0 km ground line, the same rule as the 30 km picture, and the caption says "heights not to scale". I kept it as built, with no extra cue.
+3. **Main merged early.** I merged main into the branch before the fix round, keeping every deck's registry entry once.
+4. **Checks:** 10 slides carry checks, so the registry has `checks: 10`.
+5. **Artifacts carry a `-7-5` suffix** (`artifacts/01-7-5/` and so on), clear of the other Unit 7 workshops.
+6. **Answer frames:** the question stems step back on ten answer frames, so the answer and its feedback get the room.
+7. **Smaller choices:** slide 6 has no dimension line, and the flight caption breaks at its colon.
+8. **Step 02 adds my remark R1.** 19 prose blocks end on a one-word line, for example 8.3's "Which law is / left?" and 26.0's "partial / pressures.". They get non-breaking spaces and a chem.js check. Review 01a lists all 19. This follows 7.3's review 01, F5.
+
+**Open items for the teacher**
+1. **Blueprint, Honors sentence.** Proposed: "Slide 14 (two real gases) is marked Honors." becomes "Honors: the van der Waals equation, in slide 18's notes." The deck has no Honors slide; van der Waals sits in the notes of slide 18.
+2. **Blueprint, misconception row.** Proposed: "0.08206 × 101.325 = 8.314" becomes "0.082057 × 101.325 = 8.314". The four-figure product rounds to 8.315; the deck uses 0.082057.
+3. **Remaining blueprint edits in step 02:** the deck line, the objectives' slide lists (6 to 9; 10 to 12, 15, 16; 17, 18), the C.10(B) and C.9(C) rows, package line 109 ("26 in Lesson 7.5"), and the unit-wide sentence at line 380. Say if any should differ.
+4. **A rule incident in step 01, recorded.** The implementer ran `md5sum unit*/slides-*.html`, which read the bytes of the then pre-rebuild 7.2, 7.3, 7.4 and 7.6 decks to hash them. The values were deleted unused, and no content was viewed. `old-slides/` was never touched.
+5. **Dark-theme species contrast.** The `--ink` outline on a helium disc is 2.13:1, while the outline against the panel is 13.8:1 or more, which is the boundary that matters. I kept it unchanged; step 02 reports the dark numbers again. Say if the dark helium outline should change.
+6. **The slide 7 hit ratio.** Helium hits the piston 2.48 times as often as argon, against an expected 3.16. With six atoms a side this is within tolerance, and the slide's claim (argon hits less often) holds.
+7. **Possible later kit task.** 01a's equation check lives only in 7.5's `chem.js`. Moving it into the shared readability audit would need your word, since note 3 applies. I suggest leaving it for later.
+
+**Next, on your word:** brief 02 is drafted. It covers:
+- R1 and any remarks of yours;
+- the blueprint numbers;
+- dark-theme eye checks;
+- the full suite in both themes with the matrix;
+- the README lines and `docs/handoff-7-5.md`.
+
+The FINAL or merge step follows only when you say so.
 
 ## Handoff to a new orchestrator session
+
+**Current, 2026-12-24, gate after 01a:** report 01a reviewed (`reviews/01a-fix-7-5.md`: accepted; remark R1, one-word last lines, goes into step 02). Deck 6a6b2808 at 475f81b. GATE MESSAGE written above; turn ended. On the managing session's word: finalize brief 02 from `/tmp/claude-0/s/820919388217/scratchpad/plan75/brief-02-draft.md` (if the scratchpad is gone, rebuild it from `briefs/02-final-7-4.md` and the open items above), commit, resume or spawn the implementer.
 
 **Current, 2026-12-24, step 01a:** report 01 reviewed (`reviews/01-deck-7-5.md`: accepted with four fixes, deck 38dc24f0 at the checkpoint 00dd32c). Main 0861055 (7.2 to 7.4) merged into the branch at 6b2b23c, 21 decks byte-identical. Brief `briefs/01a-fix-7-5.md` issued. The managing session's word at 18:02 UTC: no send_message or send_later from here on; at the gate write the message under "GATE MESSAGE" here, commit, push and end the turn. After 01a: review, then the GATE MESSAGE.
 
