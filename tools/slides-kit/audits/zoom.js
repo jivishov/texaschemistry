@@ -9,8 +9,30 @@
 // and changed before zooming; per slide the last frame's whole cycle with a resize while zoomed (and back), and on every slide
 // with an animation: the cycle on frame 0, Next while zoomed through every frame, a zoom during the zoom-out, a zoom right
 // after Back, and a zoom after the slide list opened and closed.  MATRIX=0 skips the matrix pass.
+// Bare text (gap B): in every re-flowed state of the main pass and of every matrix cell, every visible text node of the clone is
+// measured line by line (Range.getClientRects()): a line that runs past the slide's edge, or out of the zoomed unit's box sideways,
+// is named with its slide, frame, unit, cell (main or viewport@scale) and first words. The element checks above see boxes only, so a
+// nowrap line (or one joined by no-break spaces) inside a box could run off the screen unseen. A gap warning, or a failure with
+// STRICT_GAPS=1 (suite.py --strict-gaps).
 const L=require('./lib'),fs=require('fs');
 const TOL=6; // slide px: centring tolerance
+const STRICT=process.env.STRICT_GAPS==='1',TTOL=2; // slide px: text past the slide's edge or the unit's box
+/* the text lines of the re-flowed clone outside the slide or outside the unit's box (slide px; the worst line of each text node) */
+const textOut=page=>page.evaluate(TTOL=>{
+  const z=document.querySelector('.zflow'),S=document.querySelector('.slide.current'),st=Deck.state(),u=st.zoomLive;if(!z||!S||!u)return [];
+  const sr=S.getBoundingClientRect(),q=sr.width/u.sw,out=[];
+  const vis=e=>{for(let a=e;a&&a!==z;a=a.parentElement){const c=getComputedStyle(a);if(c.display==='none'||parseFloat(c.opacity)===0)return false}return getComputedStyle(e).visibility==='visible'};
+  const w=document.createTreeWalker(z,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())){const t=n.nodeValue;if(!t.trim()||!n.parentElement||!vis(n.parentElement))continue;
+    const rg=document.createRange();rg.selectNodeContents(n);let worst=null;
+    for(const r of rg.getClientRects()){if(!r.width)continue;const x0=(r.left-sr.left)/q,x1=(r.right-sr.left)/q,y0=(r.top-sr.top)/q,y1=(r.bottom-sr.top)/q;
+      const slide=Math.max(-x0,x1-u.sw,-y0,y1-u.sh),unit=Math.max(u.x-x0,x1-(u.x+u.w));
+      const c=slide>TTOL?{where:'past the slide edge',px:slide,side:-x0===slide?'left':x1-u.sw===slide?'right':-y0===slide?'top':'bottom'}:unit>TTOL?{where:'out of the zoomed unit',px:unit,side:u.x-x0===unit?'left':'right'}:null;
+      if(c)c.rank=c.where==='past the slide edge'?2:1;
+      if(c&&(!worst||c.rank>worst.rank||c.rank===worst.rank&&c.px>worst.px))worst=c} // past the slide edge first, then the farthest
+    if(worst)out.push(Object.assign(worst,{px:Math.round(worst.px),words:t.replace(/[\s\u00a0\u202f]+/g,' ').trim().split(' ').slice(0,6).join(' ')}))}
+  return out},TTOL);
+const textMsg=(where,cell,T)=>`${where} in cell ${cell}: ${T.length} text line${T.length>1?'s':''} out: `+T.slice(0,3).map(x=>`"${x.words}" runs ${x.px} px ${x.where} (${x.side})`).join('; ')+(T.length>3?`; and ${T.length-3} more`:'')+' [gap B]';
 function geoFails(where,st){
   const r=st.zoomLive;if(!r)return [`${where}: not zoomed`];const out=[];
   const dx=r.x+r.w/2-r.sw/2,dy=r.y+r.h/2-r.sh/2,fill=Math.max(r.w/r.sw,r.h/r.sh);
@@ -22,7 +44,7 @@ const checkOpts=page=>page.evaluate(()=>{const z=document.querySelector('.zoomed
   const o=[...z.querySelectorAll('.opt')];return {n:o.length,ok:o.length>0&&o.every(e=>{const q=e.getBoundingClientRect();return getComputedStyle(e).visibility==='visible'&&q.left>=sr.left-1&&q.right<=sr.right+1&&q.top>=sr.top-1&&q.bottom<=sr.bottom+1})}});
 async function matrixRun(browser,theme,vw,vh,dsf,pre,dir){
   const {page,errors}=await L.open({browser,theme,viewport:{width:pre[0],height:pre[1]},dsf});
-  const fails=[],tag=`${vw}x${vh}@${dsf}`;let n=0,shots=0;
+  const fails=[],warns=[],tag=`${vw}x${vh}@${dsf}`;let n=0,shots=0,texts=0;
   await page.setViewportSize({width:vw,height:vh});await L.wait(page,350);
   const info=await page.evaluate(()=>Deck.slides.map(S=>({nf:S.frames.length,sims:S.sims.length})));
   const Z=420;
@@ -30,6 +52,7 @@ async function matrixRun(browser,theme,vw,vh,dsf,pre,dir){
   const rest=()=>page.waitForFunction(()=>!document.getAnimations().some(a=>a.transitionProperty==='transform'&&a.playState==='running'),null,{timeout:3000}).then(()=>true,()=>false);
   const look=async(where,kind)=>{const still=!(await rest());const st=await L.state(page);n++;const f=geoFails(where,st);if(still)f.push(`${where}: the zoom transition still runs after 3 s`);
     if(kind==='check'){const c=await checkOpts(page);if(!c.ok)f.push(`${where}: zoomed check does not show its ${c.n} options`)}
+    if(st.zoomMode==='reflow'){texts++;const T=await textOut(page);if(T.length){(STRICT?fails:warns).push(textMsg(where,tag,T));if(!f.length&&shots++<12)await page.screenshot({path:`${dir}/${tag}-${where.replace(/[^\w.-]+/g,'_')}-text.png`})}}
     if(f.length){fails.push(...f.map(x=>tag+' '+x));if(shots++<12)await page.screenshot({path:`${dir}/${tag}-${where.replace(/[^\w.-]+/g,'_')}.png`})}return st};
   const cycle=async(s,f,resizeAt)=>{const units=await page.evaluate(()=>Deck.zoomUnits());if(!units.length)return;
     for(let i=0;i<units.length;i++){await page.keyboard.press('.');await L.wait(page,Z);const st=await look(`s${s+1}f${f} u${i+1}/${units.length} ${units[i].kind}`,units[i].kind);
@@ -60,14 +83,14 @@ async function matrixRun(browser,theme,vw,vh,dsf,pre,dir){
   }
   if(errors.length)fails.push(`${tag}: console errors: `+errors.splice(0).join(' | '));
   await page.context().close();
-  return {view:`${vw}x${vh}`,dsf,loaded:`${pre[0]}x${pre[1]}`,states:n,fails};
+  return {view:`${vw}x${vh}`,dsf,loaded:`${pre[0]}x${pre[1]}`,states:n,reflow:texts,fails,warns};
 }
 (async()=>{
   const theme=process.argv[2]||'light',dir=L.ensure(L.OUT+'/zoom-'+theme);fs.readdirSync(dir).forEach(f=>fs.unlinkSync(dir+'/'+f));
   const {browser,page,errors}=await L.open({theme,reduced:true,viewport:{width:1366,height:768}});
   await page.setViewportSize({width:1920,height:1080});await L.wait(page,350); // F5 full screen after the deck loaded
   const nf=await page.evaluate(()=>Deck.slides.map(S=>S.frames.length));
-  const rec=[],fails=[];let shot=0,backTests=0;
+  const rec=[],fails=[],warns=[];let shot=0,backTests=0;const MAIN='main 1920x1080@1';
   for(let s=0;s<nf.length;s++)for(let f=0;f<nf[s];f++){
     await page.evaluate(([s,f])=>Deck.go(s,f),[s,f]);await L.wait(page,140);
     const units=await page.evaluate(()=>Deck.zoomUnits());
@@ -90,6 +113,8 @@ async function matrixRun(browser,theme,vw,vh,dsf,pre,dir){
       if(st.zoomMode==='reflow'&&(st.zoomScale>2.2001||r.x<59||r.y<59||r.x+r.w>r.sw-59||r.y+r.h>r.sh-59))fails.push(`s${s+1}f${f} unit ${i+1}: re-flowed text at x${st.zoomScale.toFixed(2)} outside the 60 px margins`);
       const cl=st.zoomMode==='reflow'?await page.evaluate(()=>{const z=document.querySelector('.zflow');return [...z.querySelectorAll('*')].filter(e=>{const c=getComputedStyle(e);return (/hidden|clip/.test(c.overflowX+c.overflowY)||c.textOverflow==='ellipsis')&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)}).length}):0;
       if(cl)fails.push(`s${s+1}f${f} unit ${i+1}: clipped text in the re-flowed clone`);
+      const T=st.zoomMode==='reflow'?await textOut(page):[];row.textOut=T.length; // gap B: bare text past the slide edge or out of the unit
+      if(T.length)(STRICT?fails:warns).push(textMsg(`s${s+1}f${f} unit ${i+1} (${u.kind} ${u.id} ${u.label})`,MAIN,T));
       if(st.blank)fails.push(`s${s+1}f${f} unit ${i+1}: the screen blanked while zoomed`);
     }
     await page.keyboard.press('.');await L.wait(page,120);let st=await L.state(page);
@@ -112,13 +137,14 @@ async function matrixRun(browser,theme,vw,vh,dsf,pre,dir){
   if(process.env.MATRIX!=='0'){const {chromium}=require('playwright'),mb=await chromium.launch(),mdir=L.ensure(L.OUT+'/zoom-'+theme+'-matrix');fs.readdirSync(mdir).forEach(f=>fs.unlinkSync(mdir+'/'+f));
     const V=[[1366,768],[1536,864],[1920,1080],[1024,768]],jobs=[];V.forEach((v,i)=>[1,1.25,1.5].forEach(d=>jobs.push([v,d,V[(i+1)%V.length]])));
     const q=jobs.slice();await Promise.all([0,1,2,3].map(async()=>{while(q.length){const [v,d,pre]=q.shift();matrix.push(await matrixRun(mb,theme,v[0],v[1],d,pre,mdir))}}));await mb.close();
-    matrix.sort((a,b)=>a.view.localeCompare(b.view)||a.dsf-b.dsf);matrix.forEach(m=>fails.push(...m.fails))}
+    matrix.sort((a,b)=>a.view.localeCompare(b.view)||a.dsf-b.dsf);matrix.forEach(m=>{fails.push(...m.fails);warns.push(...m.warns)})}
   // zoom sheet: one zoomed state per unit type per slide
   const pick=[],seen=new Set();rec.forEach(r=>{const k=r.s+':'+r.kind;if(!seen.has(k)){seen.add(k);pick.push(r)}});
-  L.save('zoom-'+theme+'.json',{theme,units:rec.length,fails,matrix,explicit:B.map(([n,ok])=>({n,ok})),sheet:pick.map(r=>r.file),rec});
+  L.save('zoom-'+theme+'.json',{theme,units:rec.length,strict:STRICT,fails,warns,matrix,explicit:B.map(([n,ok])=>({n,ok})),sheet:pick.map(r=>r.file),rec});
   const kinds={};rec.forEach(r=>{kinds[r.kind]=(kinds[r.kind]||0)+1});
-  console.log(`zoom ${theme}: ${rec.length} zoomed states over ${nf.reduce((a,b)=>a+b,0)} frames (re-flow ${rec.filter(r=>r.mode==='reflow').length}, transform ${rec.filter(r=>r.mode==='transform').length}), ${Object.entries(kinds).map(([k,v])=>k+' '+v).join(', ')}; min fill ${Math.round(Math.min(...rec.map(r=>r.fill))*100)}%; Back tests ${backTests}; ${fails.length?'FAIL':'PASS'}`);
+  console.log(`zoom ${theme}: ${rec.length} zoomed states over ${nf.reduce((a,b)=>a+b,0)} frames (re-flow ${rec.filter(r=>r.mode==='reflow').length}, transform ${rec.filter(r=>r.mode==='transform').length}), ${Object.entries(kinds).map(([k,v])=>k+' '+v).join(', ')}; min fill ${Math.round(Math.min(...rec.map(r=>r.fill))*100)}%; Back tests ${backTests}; bare text measured in ${rec.filter(r=>r.mode==='reflow').length+matrix.reduce((a,m)=>a+m.reflow,0)} re-flowed states, ${warns.length+fails.filter(f=>/\[gap B\]$/.test(f)).length} out; ${fails.length?'FAIL':'PASS'}${warns.length?` (${warns.length} gap warnings)`:''}`);
   B.forEach(([n,ok])=>console.log(`  ${ok?'PASS':'FAIL'}  ${n}`));
-  matrix.forEach(m=>console.log(`  ${m.fails.length?'FAIL':'PASS'}  matrix ${m.view} at x${m.dsf} (loaded at ${m.loaded}): ${m.states} zoomed states measured, ${m.fails.length} fails`));fails.filter(f=>!f.startsWith('FAIL ')).slice(0,40).forEach(f=>console.log('  - '+f));
+  matrix.forEach(m=>console.log(`  ${m.fails.length?'FAIL':'PASS'}  matrix ${m.view} at x${m.dsf} (loaded at ${m.loaded}): ${m.states} zoomed states measured, ${m.fails.length} fails, ${m.warns.length} gap warnings`));fails.filter(f=>!f.startsWith('FAIL ')).slice(0,40).forEach(f=>console.log('  - '+f));
+  warns.slice(0,60).forEach(f=>console.log('  WARN '+f));if(warns.length>60)console.log(`  WARN and ${warns.length-60} more (zoom-${theme}.json)`);
   await browser.close();process.exitCode=fails.length?1:0;
 })();
