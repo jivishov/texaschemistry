@@ -8,7 +8,23 @@ waiting_for: nothing
 
 **Step 00 done:** lesson sheet, plan revision 1 (0334ca7e), review 00 (passes O1 to O19 and R1 to R28, none left open), plan revision 2 and brief 01. Step 01 (the bench, then the 24-slide deck) is with an in-session implementer; its report goes to `workshop/reports/01-deck-7-6.md`, its scratch to `/tmp/claude-0/s/240194922473/scratchpad/impl01`. If this session stopped mid-build, re-run brief 01 from what the parts directory and `progress.md` hold.
 
-**Step 01 done:** report 01 and review 01 (accepted, no fix round). **Gate 01 answered:** the teacher approved step 02 and left the three open questions unanswered, so review 01's defaults hold (no zoom-audit change, short units out of the zoom cycle, tables row by row). **Teacher's rule (managing session, 22:49 UTC):** decks are judged for a laptop and a projector at a teacher's browser zooms. Suites run unchanged; a fail only in a phone-size or tablet-size cell is not fixed but listed as "small screen, waived by the teacher's rule" in the report and the gate message; laptop and projector fails are fixed; the projected slide is never made worse for a small screen. Passed to the implementer. Step 02 runs on brief 02: step 02 (blueprint alignment, dark theme with the two ring fixes, slide 2's footer, matrix, README, `docs/handoff-7-6.md`, FINAL.md); merge only on its word.
+**Step 01 done:** report 01 and review 01 (accepted, no fix round). **Gate 01 answered:** the teacher approved step 02 and left the three open questions unanswered, so review 01's defaults hold (no zoom-audit change, short units out of the zoom cycle, tables row by row). **Teacher gate 01 (managing session, 22:53 UTC): ACCEPTED**, the seven judgment calls stand, with two remarks folded into step 02:
+- **R1:** slide 17's you-do moles must read 0.002059 mol everywhere. The built HTML already shows 0.002059; the implementer is confirming it on the rendered frame and in every quote.
+- **R2:** the apparatus drawings must make physical sense: the delivery tube goes through the stopper and over the trough's rim, nothing passes through glass, the tube ends under the inverted tube's mouth below the water line, and the scale grows downward. The implementer is checking every tube stage at full size.
+
+Open questions answered:
+1. A separate kit session (branch `kit/audit-gaps`) is adding the zoom text check; do not touch the audits.
+2. Short zoom units staying out of the cycle is accepted.
+
+Also in step 02, the orchestrator adds `"7.6": "slides-7-6.html"` to the `slides` map in `mockups/ui2/units/7/unit.json`.
+
+After step 02, merge **without a further gate**:
+1. Merge prep: remove `workshop/artifacts`, and switch on the 7.6 Slides links (the Unit 7 page tile and the lesson page's top-bar button).
+2. Fetch `main` and merge it into the branch, by the stated conflict rules. The registry takes main's md5 values for 7.5 and 8.1.
+3. Rebuild every deck and run the Unit 7 xchecks, 7.1 to 7.6.
+4. Merge into `main` with `--no-ff` and push. Then rebuild, update FINAL.md, status and log, and write the final GATE MESSAGE.
+
+**Teacher's rule (managing session, 22:49 UTC):** decks are judged for a laptop and a projector at a teacher's browser zooms. Suites run unchanged; a fail only in a phone-size or tablet-size cell is not fixed but listed as "small screen, waived by the teacher's rule" in the report and the gate message; laptop and projector fails are fixed; the projected slide is never made worse for a small screen. Passed to the implementer. Step 02 runs on brief 02: step 02 (blueprint alignment, dark theme with the two ring fixes, slide 2's footer, matrix, README, `docs/handoff-7-6.md`, FINAL.md); merge only on its word.
 
 To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 7.6 lines at the end), then `lessons/7-6.md` and `plan/7-6.md` if they exist, and continue at the step named above.
 
