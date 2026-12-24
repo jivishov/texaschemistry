@@ -748,14 +748,18 @@ D.sim('flight',function(host){
 
 /* ---------- rxn: gas from a reaction (slide 17), the reading's stoichSim ----------
    A flask (4 px --ink) of hydrochloric acid (--water) with a magnesium ribbon (--metal), the chips "24 °C" (--temp) and "98.9 kPa" (--an)
-   left of the flask, "0.486 g Mg" (--warm) beside the ribbon outside the flask, "hydrochloric acid (excess)" under it; a tube to a
+   left of the flask, "0.486 g Mg" (--warm) beside the ribbon outside the flask, "hydrochloric acid (excess)" under it; a stopper and a
+   tube from the headspace (above the acid) up through the stopper, bent outside the flask, into the 0 end of a
    horizontal gas syringe with its scale 0 to 600 mL (ticks every 100 mL, labels 36 px). fizz (3.0 s, eased): bubbles (60 px) rise from
    the ribbon, the ribbon shrinks away, the plunger slides out to the volume from RT/P (0.4995 L). read: at rest, "0.500 L of hydrogen".
    The hydrogen goes into a syringe, not over water (no vapor pressure). Badge "Simulation only." */
 const RXS=['start','fizz','read'],RXV=gl.rxn();
 function rxnLay(R,g){g=g||g0();const cw=Math.max(chipW(g,'98.9'+NB+'kPa',36),tw(g,'0.486 g Mg',36)),x0=R.x0+4;
   const fx=x0+cw+30,fw=250,fy1=R.y1-50,fy0=fy1-290,neck=[fx+fw/2-38,fx+fw/2+38],sx0=neck[1]+96,mmPx=.8,bh=80,by=R.y0+R.H*.42;
-  return {cw,x0,fx,fw,fy0,fy1,neck,sx0,mmPx,sw:RX.scale*mmPx,bh,by,surf:fy0+110}}
+  /* the tube: its open end in the headspace (tin, 34 px under the stopper and 70 px over the acid), up through the stopper to ttop,
+     bent outside the flask (tdx, 44 px clear of the glass), down to the syringe's axis (by) and into the barrel at its 0 end (sx0) */
+  const tr=16,tin=fy0+40,ttop=Math.min(fy0-58,by-2*tr),tdx=neck[1]+50;
+  return {cw,x0,fx,fw,fy0,fy1,neck,sx0,mmPx,sw:RX.scale*mmPx,bh,by,surf:fy0+110,tr,tin,ttop,tdx}}
 D.sim('rxn',function(host){
   const P={start:{u:0},fizz:{u:1},read:{u:1}};
   return scene(host,{stages:RXS,params:P,dur:{start:700,fizz:3000,read:700},caption:['A drawing with calculated readings.'],
@@ -766,9 +770,10 @@ D.sim('rxn',function(host){
       const sy=L.surf,t=(sy-(L.fy0+70))/(L.fy1-14-(L.fy0+70)),xl=L.neck[0]+(L.fx-L.neck[0])*t,xr=L.neck[1]+(L.fx+L.fw-L.neck[1])*t;
       c.save();fl();c.closePath();c.clip();c.fillStyle=g.c('water');c.fillRect(L.fx,sy,L.fw,L.fy1-sy+2);c.restore();
       c.save();fl();c.lineWidth=4;c.lineJoin='round';c.strokeStyle=ink;c.stroke();c.restore();g.line(xl+4,sy,xr-4,sy,D.mix(ink,g.c('water'),.5),2);
-      /* the stopper and the tube to the syringe */
+      /* the stopper and the tube to the syringe: from the headspace up through the stopper, bent outside the flask, to the 0 end */
       g.rrect(L.neck[0]-6,L.fy0-34,L.neck[1]-L.neck[0]+12,40,6,c2,ink,4);
-      const ty=L.by;c.save();c.lineWidth=12;c.strokeStyle=ink;c.lineJoin='round';c.beginPath();c.moveTo(L.fx+L.fw/2,L.fy0-34);c.lineTo(L.fx+L.fw/2,ty);c.lineTo(L.sx0,ty);c.stroke();
+      const ty=L.by,tx=L.fx+L.fw/2;c.save();c.lineWidth=12;c.strokeStyle=ink;c.lineJoin='round';c.beginPath();c.moveTo(tx,L.tin);
+      c.arcTo(tx,L.ttop,L.tdx,L.ttop,L.tr);c.arcTo(L.tdx,L.ttop,L.tdx,ty,L.tr);c.arcTo(L.tdx,ty,L.sx0,ty,L.tr);c.lineTo(L.sx0,ty);c.stroke();
       c.lineWidth=6;c.strokeStyle=g.c('card');c.stroke();c.restore();
       /* the ribbon shrinks away during the fizz; the bubbles rise from it */
       const rb=1-Math.min(1,u*1.05),rw=110*rb,rh=60*Math.sqrt(rb),rxc=L.fx+L.fw/2,ryc=L.fy1-48;
@@ -790,7 +795,7 @@ D.sim('rxn',function(host){
       const sim=rec(T,SIMTXT,'muted',simBadge(g,R.x1,R.y1-30));
       if(I.stage==='read')rec(T,sig(RXV.V,3)+NB+'L of hydrogen','ink',lab(g,sig(RXV.V,3)+NB+'L of hydrogen',x0+L.sw/2,L.by+L.bh/2+40,{color:ink}));
       return {mL,plungerPx:xp-x0,mmPx:L.mmPx,flask:[L.fx,L.fy0-34,L.fw,L.fy1-L.fy0+34],syringe:[x0,yb,bx1-x0,L.bh],badge:sim}},
-    units:(R)=>{const L=rxnLay(R);return [{b:{x0:R.x0,y0:L.fy0-40,x1:L.neck[1]+60,y1:L.fy1+52},label:'the flask'},{b:{x0:L.sx0-8,y0:L.by-L.bh/2-70,x1:R.x1,y1:L.by+L.bh/2+64},label:'the syringe with its scale'}]},
+    units:(R)=>{const L=rxnLay(R);return [{b:{x0:R.x0,y0:Math.min(L.fy0-40,L.ttop-16),x1:L.neck[1]+60,y1:L.fy1+52},label:'the flask'},{b:{x0:L.sx0-8,y0:L.by-L.bh/2-70,x1:R.x1,y1:L.by+L.bh/2+64},label:'the syringe with its scale'}]},
     meta:(p,s)=>({nMg:RXV.nMg,nH2:RXV.nH2,T:RXV.T,V:RXV.V,Vtxt:sig(RXV.V,3)+NB+'L',mL:s==='start'?0:RXV.V*1000})})});
 
 /* ---------- realWall: the particle reason for a real gas, a sketch (slide 18) ----------
