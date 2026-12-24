@@ -6,7 +6,7 @@
 # mixture box over b12 (slide 6), the three boxes over b22 (slides 7, 8), the share and the balance over b21 (slides 9, 10), the air
 # bars over b22 (slide 14), the vapor sketch over b22 (slide 15); a picture beside the 691 px side column, which then stops above the
 # band b01 or b02 (the model caption alone): the share's and the balance's first frames (slides 9, 10, b01), the air's Finish it
-# (slide 14, b02), the narrow tube (slide 16, b01); slide 12's summary column; slide 17's example column (58 : 42). A card, a rule card,
+# (slide 14, b02), the narrow tube (slide 16, b01); slide 12's summary column; slide 17's example column (52 : 48, t-example w52). A card, a rule card,
 # a prediction with no picture or a check covers the picture area (pcover; a check pchk), one at a time, as 7.1 covered its pictures;
 # beside a picture a card stands in the side column.
 import json, os, re, html as H
@@ -428,7 +428,7 @@ S.append(slide('s09','t-concept wide','Mole fraction','Mole fraction','Reading �
 # card covers it; the On your own covers it, 45 s; x; the check alone)
 S.append(slide('s10','t-concept wide','Equal masses of two gases','Mole fraction','Reading §7.6.2',f'''    {sim('s10-sim','mass','A sketch, not to scale: a two-pan balance, level, a closed jar on each pan, 4.00 grams of helium and 4.00 grams of argon; then beside it ten helium discs and one argon disc, each disc about 0.1 moles, with 0.99925 and 0.10013 moles; then the eleven discs glide into one balloon, and the helium\'s mole fraction reads 0.9089.')}
 {band('s10-row0','b01',(),'s10-sim')}
-{band('s10-row','b21',caps('s10',[('Helium: 4.00 g ÷ 4.003 g/mol = 0.99925 mol<br>Argon: 4.00 g ÷ 39.95 g/mol = 0.10013 mol','the moles'),('X_He = 0.99925 ÷ 1.09938 = 0.9089<br>Half the mass, but about 91% of the particles and of the pressure.','the mole fraction')]),'s10-sim')}
+{band('s10-row','b21',caps('s10',[('Helium: '+eqline('4.00 g ÷ 4.003 g/mol = 0.99925 mol')+'<br>Argon: '+eqline('4.00 g ÷ 39.95 g/mol = 0.10013 mol'),'the moles'),(eqline('X_He = 0.99925 ÷ 1.09938 = 0.9089')+'<br>Half the mass, but about 91% of the particles and of the pressure.','the mole fraction')]),'s10-sim')}
     <div class="sidecol col acc up01" id="s10-side">
 {card('s10-k0','Equal masses','4.00 g of helium and 4.00 g of argon: the same mass.','equal masses')}
 {card('s10-k1','Predict',"Both go into one balloon. What share of the pressure is helium's: half, more, or less?",'predict')}
