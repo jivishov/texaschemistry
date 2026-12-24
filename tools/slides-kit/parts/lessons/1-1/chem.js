@@ -197,7 +197,7 @@ const TW={s03:[60],s13:[90],s14:[90],s19:[180],s21:[30,60,90],s22:[30,60,90],s23
   for(const th of ['light','dark']){CT[th]=await page.evaluate(th=>{if(document.documentElement.dataset.theme!==th)Deck.theme(th);const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue('--'+n).trim();
     const hex=s=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle=s;return x.fillStyle};const o={};['card','card2','slide','ink','iv','dv','e','accent','water','cloud','beam','glass','atomA','atomB','metal','film','plant','safe','warnY','ghsred'].forEach(n=>o[n]=hex(v(n)));
     o.panel=hex(Deck.mix(o.card,o.slide,.5));o.tcloud=hex(Deck.mix(o.water,o.cloud,.45));return o},th)}
-  await page.evaluate(()=>Deck.theme('light'));
+  await page.evaluate(th=>Deck.theme(th),theme);
   const CR={};for(const th of ['light','dark']){const c=CT[th];CR[th]={};for(const r of ['iv','dv'])for(const b of ['card','card2','slide'])CR[th]['--'+r+' on --'+b]=+contrast(c[r],c[b]).toFixed(2);
     for(const [n,a,b] of [['--ink edge on --water','ink','water'],['--ink edge on --cloud','ink','cloud'],['--ink edge on --beam','ink','beam'],['--ink edge on --glass','ink','glass'],['--ink edge on --atomA','ink','atomA'],['--ink edge on --atomB','ink','atomB'],
       ['--ink edge on --metal','ink','metal'],['the film edge #10201c on --film',null,'film'],['--plant in --water','plant','water'],['--ink edge in the clouded tank water','ink','tcloud']])CR[th][n]=+contrast(a?c[a]:'#10201c',c[b]).toFixed(2)}

@@ -1,5 +1,5 @@
-turn: implementer
-step: 02 (final; part A checked and committed, deck 63e574ef; part B running)
+turn: orchestrator
+step: 02 accepted (deck d14ff7e5); merge prep and merge into main on the managing session's word
 waiting_for: nothing
 
 ## Handoff to a new orchestrator session
