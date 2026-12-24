@@ -145,7 +145,7 @@
     - `log.md`: all lines;
     - `ASSIGNMENT.md`, `FINAL.md` and `status.md`: ours.
   - `build.py --all`: 18 decks at their md5s. 7.2's walk plus xcheck: 95 of 95.
-- **Main moved before the merge** (`d2171668`: deck 7.3, merge `f7d81b9`). It was merged into the branch again, at `@@M2@@`.
+- **Main moved before the merge** (`d2171668`: deck 7.3, merge `f7d81b9`). It was merged into the branch again, at ``853aee43``.
   - Conflicts, beyond the five above:
     - `unit7/blueprint.html`: each workshop keeps its own numbers. The matrix rows read "Deck 7.2, slides 6 to 8; Deck 7.3, slide 6" (C.10(A)), "Deck 7.2, slides 9 to 13" and "Deck 7.3, slides 6 to 13". The predictions sentence reads "(slide 4 in decks 7.1, 7.2 and 7.3) … (slide 24 in deck 7.1, slide 21 in decks 7.2 and 7.3)".
     - `unit7/old-slides/README.md`: the active decks are 7.1, 7.2 and 7.3; 7.4 to 7.6 are still the earlier versions; 7.3's own line is kept.
