@@ -1,6 +1,6 @@
-turn: orchestrator
-step: 00 (plan revision 2 after the fidelity review; brief 01 next)
-waiting_for: nothing (in-session; the fidelity review, then brief 01)
+turn: implementer
+step: 01 (brief 01-deck-9-1.md issued; the implementer agent builds)
+waiting_for: workshop/reports/01-deck-9-1.md
 
 ## Handoff to a new orchestrator session
 
