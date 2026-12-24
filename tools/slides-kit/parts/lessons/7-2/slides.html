@@ -1,0 +1,714 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-pres" viewBox="0 0 160 120"><rect x="14" y="78" width="132" height="30" rx="6" class="f-card2 k-ink" stroke-width="3"/><path d="M44 10V62" class="k-ink" stroke-width="6" stroke-linecap="round"/><path d="M33 60h22l-11 16Z" class="f-ink"/><path d="M80 10V62" class="k-ink" stroke-width="6" stroke-linecap="round"/><path d="M69 60h22l-11 16Z" class="f-ink"/><path d="M116 10V62" class="k-ink" stroke-width="6" stroke-linecap="round"/><path d="M105 60h22l-11 16Z" class="f-ink"/></symbol>
+<symbol id="ic-atm" viewBox="0 0 160 120"><path d="M8 104h144" class="k-ink" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="30" r="9" class="f-n2 k-ink" stroke-width="3"/><circle cx="72" cy="18" r="9" class="f-n2 k-ink" stroke-width="3"/><circle cx="52" cy="62" r="9" class="f-n2 k-ink" stroke-width="3"/><circle cx="94" cy="50" r="9" class="f-n2 k-ink" stroke-width="3"/><circle cx="30" cy="86" r="9" class="f-n2 k-ink" stroke-width="3"/><circle cx="76" cy="88" r="9" class="f-n2 k-ink" stroke-width="3"/><path d="M130 14V86" class="k-ink" stroke-width="6" stroke-linecap="round"/><path d="M119 84h22l-11 16Z" class="f-ink"/></symbol>
+<symbol id="ic-baro" viewBox="0 0 160 120"><rect x="34" y="84" width="92" height="28" rx="4" class="f-metal k-ink" stroke-width="3"/><rect x="66" y="40" width="28" height="56" class="f-metal"/><path d="M66 96V18a14 14 0 0 1 28 0v78" fill="none" class="k-ink" stroke-width="4"/><path d="M34 84v-6M126 84v-6" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-mano" viewBox="0 0 160 120"><circle cx="30" cy="40" r="24" class="f-card2 k-ink" stroke-width="3"/><path d="M54 40h22v46a26 26 0 0 0 52 0V12" fill="none" class="k-ink" stroke-width="16" stroke-linejoin="round"/><path d="M54 40h22v46a26 26 0 0 0 52 0V12" fill="none" class="k-card2" stroke-width="10" stroke-linejoin="round"/><path d="M76 70v16a26 26 0 0 0 52 0V52" fill="none" class="k-metal" stroke-width="10"/></symbol>
+<symbol id="ic-gauge" viewBox="0 0 160 120"><path d="M48 104h64" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M80 104V96" class="k-ink" stroke-width="8"/><circle cx="80" cy="54" r="42" class="f-card2 k-ink" stroke-width="4"/><path d="M50 82l6-6M44 54h8M50 26l6 6M80 14v8M110 26l-6 6M116 54h-8M110 82l-6-6" class="k-ink" stroke-width="4" stroke-linecap="round"/><path d="M80 54L101 31" class="k-an" stroke-width="6" stroke-linecap="round"/><circle cx="80" cy="54" r="6" class="f-an"/></symbol>
+<symbol id="ic-abs" viewBox="0 0 160 120"><path d="M30 8v100h110" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round"/><rect x="62" y="70" width="44" height="38" class="f-an" fill-opacity="0.25"/><rect x="62" y="70" width="44" height="38" fill="none" class="k-an" stroke-width="3"/><rect x="62" y="22" width="44" height="48" class="f-an"/><path d="M22 108h14" class="k-ink" stroke-width="4"/></symbol>
+<symbol id="ic-m1" viewBox="0 0 160 120"><path d="M8 108l46-62 22 26 24-40 52 76Z" class="f-card2 k-ink" stroke-width="3" stroke-linejoin="round"/><rect x="18" y="86" width="40" height="18" rx="3" class="f-metal k-ink" stroke-width="2.5"/><rect x="31" y="46" width="14" height="46" class="f-metal"/><path d="M31 92V22a7 7 0 0 1 14 0v70" fill="none" class="k-ink" stroke-width="3"/></symbol>
+<symbol id="ic-m2" viewBox="0 0 160 120"><rect x="56" y="44" width="48" height="32" rx="8" class="f-card2 k-ink" stroke-width="3"/><path d="M56 60H24M104 60h32M80 44V20M80 76v24" class="k-an" stroke-width="5" stroke-linecap="round"/><path d="M20 52l-10 8 10 8M140 52l10 8-10 8M72 22l8-12 8 12M72 98l8 12 8-12" fill="none" class="k-an" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-m3" viewBox="0 0 160 120"><circle cx="54" cy="56" r="40" class="f-card2 k-ink" stroke-width="4"/><path d="M54 56L76 36" class="k-an" stroke-width="6" stroke-linecap="round"/><circle cx="54" cy="56" r="6" class="f-an"/><path d="M110 108h44" class="k-ink" stroke-width="4"/><rect x="118" y="76" width="28" height="32" class="f-an" fill-opacity="0.25"/><rect x="118" y="76" width="28" height="32" fill="none" class="k-an" stroke-width="3"/><rect x="118" y="36" width="28" height="40" class="f-an"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Gas pressure" data-sec="Lesson 7.2" data-ref="Reading §7.2">
+  <h2>Gas pressure</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>A hot, empty soda can is turned upside down into cold water. Why does it crumple the instant it goes in?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The reading's and the blueprint's question, "Why does a hot, empty soda can crumple the instant it is turned upside down into cold water?" (17 words), is split on screen into two sentences of 14 words or fewer with its words and meaning kept (plan call 3). The blueprint's scene: "A teacher heats a spoonful of water in an empty soda can until steam pours out, then turns it upside down into cold water." Slide 3 shows the scene; slide 8 answers it; the exit ticket (slide 21) argues it. <b>Order.</b> Unit 7's second lesson: 7.1 the model of moving particles; 7.2 pressure; 7.3 and 7.4 two quantities fixed; 7.5 all four quantities; 7.6 mixtures of gases. This deck assumes 7.1's five postulates: postulate 3, pressure from wall collisions, returns on slide 7. <b>Pacing.</b> One and a half periods. Period 1 (slides 1 to 14, about 46 minutes) teaches all three objectives: pressure as force on an area and from collisions, the can (7.2.1); the barometer, units and the manometer (7.2.2); gauge and absolute pressure and altitude (7.2.3); it ends with the one-picture summary. Period 2 runs slides 15 to 23 in about 27 minutes (warm-up; I do, we do, you do; the checkpoints; the predictions and the exit ticket; the rating; Next), then the three missions fill the rest of the period. If period 1 runs long, slide 13 can move to period 2 after the warm-up. <b>Models.</b> The particle box is a model: flat, slowed down, its nitrogen molecules drawn larger than real ones and closer than in air; its caption prints how much it is slowed and how much larger the molecules are drawn, and ends "Colors are a code." Its hits are on-screen counts, never air's. The can's cutaway is a sketch, its particles drawn far larger and far fewer; the barometer and the manometer are drawings; the pressures at the four Texas places come from the U.S. Standard Atmosphere, 1976, a model of average conditions, not a weather reading. <b>Safety for the whole deck</b> (the blueprint's 1(C)): "mercury appears only in drawings, sealed containers are never heated, and pressurized cylinders appear only as simulations." The can is a teacher demonstration, shown here as a drawing: goggles and tongs, a spoonful of water, the can open while it heats, students at a distance. 7.2 runs no student lab and shows no reaction, so no status badge appears. <b>Honors.</b> The reading's Honors box ("Why mercury, not water?") is in slide 9's notes only: never on screen, never assessed. <b>Out of core, never shown:</b> the shorthand name for standard conditions (always the temperature and pressure in full), the gas laws as equations, pressure under water as a formula, and the formula of the standard atmosphere (its numbers are shown, never its equations). <b>Sources.</b> OpenStax Chemistry 2e 9.1; NIST SP 811 B.8 (the unit factors); Museo Galileo and MacTutor on Torricelli and Viviani; the Vanderbilt and UC Davis collapsing-can demonstrations; the NIST WebBook for water's vapor pressure; the U.S. Standard Atmosphere, 1976; the National Park Service on Guadalupe Peak; McDonald Observatory; the U.S. EPA on mercury. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"One and a half periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="A pushpin" data-sec="Hook" data-ref="Reading §7.2.1 (an everyday push)">
+  <h2>A pushpin</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="pin" aria-label="A pushpin from the side, a drawing: a thumb on its wide, flat head and its point on a board; then an arrow presses the thumb down and the point sinks into the board."></div>
+    <div class="stack card band">
+      <p class="line" id="s02-l0">A pushpin. Your thumb pushes on its wide, flat head.</p>
+      <p class="line" id="s02-l1" data-label="predict">Why does the point go into the board, but not into your thumb?</p>
+      <p class="line" id="s02-l2" data-label="press">Press. The point sinks into the board.<br>Your thumb feels only a gentle push.</p>
+      <div class="anl" id="s02-an" data-label="an everyday puzzle"><p class="tag">An everyday puzzle</p><p class="anlt">One push, two very different results.<br>Something besides the push must matter.</p></div>
+    </div>
+  </div>
+  <aside class="notes">No gas yet: the reading's own example of pressure (§7.2.1: "Think of a pushpin. Your thumb pushes on the wide head. The same push lands on the tiny point. So the point has a high pressure. It goes into the board."). The prediction is open on purpose: collect ideas ("the point is sharp", "the board is soft") and leave them open. Slide 6 answers it with pressure, P = F/A: the same push on a tiny area gives a high pressure. The thread of the deck starts here: what pushes, and what pushes back?</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:still",focus:"s02-sim",t:0.25,note:"A pushpin from the side. Your thumb pushes on its wide, flat head; the point rests on a board."},
+    {show:"s02-l1",hide:"s02-l0",t:0.5,note:"Prediction: why does the point go into the board, but not into your thumb? Collect three ideas, such as \"the point is sharp\" or \"the board is soft\". Do not judge."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:push",t:0.5,note:"Press. The point sinks into the board, and your thumb feels only a gentle push. Ask: was the push on the thumb and on the board the same push?"},
+    {show:"s02-an",hide:"s02-l2",t:0.75,note:"An everyday puzzle: one push, two very different results. Something besides the push must matter. Leave it open; slide 6 answers it."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="The collapsing can" data-sec="Launch" data-ref="Reading §7.2 opener">
+  <h2>The collapsing can</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="can" aria-label="A drawing of a teacher demonstration: an empty soda can with a little water stands on a hot plate beside a dish of cold water; the can heats until steam pours out; tongs turn it upside down into the cold water; it caves in."></div>
+    <div class="card band fband" id="s03-band"><div class="stack">
+      <p class="line" id="s03-l0">A teacher puts a little water in an empty soda can.</p>
+      <p class="line" id="s03-l1" data-label="heat">The can is heated until steam pours out.</p>
+      <p class="line" id="s03-l2" data-label="flip">With tongs, the teacher turns it upside down into cold water.</p>
+      <p class="line" id="s03-l3" data-label="predict">You know it crumples. Would it crumple if heated with no water inside?</p>
+      <p class="line" id="s03-l4" data-label="into the water">With a loud crack, the can caves in. The tongs only held it. Nothing else touched it but the water and the air.</p>
+    </div>
+    <p class="simcap lbl" id="s03-band-m0" data-cap="s03-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>A hot, empty soda can is turned upside down into cold water. Why does it crumple the instant it goes in?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><div><ol class="frames"><li>I think the can caves in because <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>steam</span> <span>cold water</span> <span>inside</span> <span>outside</span> <span>air</span></p></div><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener: "A teacher puts a little water in an empty soda can. The can is heated until steam comes out. Then the teacher turns it upside down into cold water, using tongs. With a loud crack, the can caves in. The tongs only held it. Nothing else touched it but the water and the air." The blueprint's long driving question: "Why does a hot, empty soda can crumple the instant it is turned upside down into cold water?" Its scene: "A teacher heats a spoonful of water in an empty soda can until steam pours out, then turns it upside down into cold water." The deck shows a drawing of the demonstration. The demonstration, if the teacher runs it: goggles on; tongs for the hot can; a spoonful of water, no more; the can stays open while it heats; students watch from a distance; never heat a sealed can. If the teacher runs it live, the can goes on the hot plate at the start of class, so that it steams by this slide. The cover already says the can crumples, so the prediction asks what slide 8's last card answers: a can heated with no water in it is not crushed. Collect the no-water predictions and leave them open. The starter and its bank are the deck's own; the reading's four starters belong to the exit ticket (slide 21). Do not resolve the question here. Listen for "the cold gas pulls the walls in" and "the vacuum sucks it in" (Misconception 1 (the blueprint): "The cold gas inside the can pulls its walls in." Its correction: "A gas cannot pull. The steam condenses, so almost nothing pushes outward, and the air outside pushes the walls in.") The answer comes on slide 8.</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:start",focus:"s03-sim",t:0.25,note:"A teacher puts a little water in an empty soda can, on a hot plate, beside a dish of cold water. The caption says it: a drawing of a teacher demonstration. Goggles and tongs, a spoonful of water, the can open while it heats."},
+    {show:"s03-l1",hide:"s03-l0",stage:"s03-sim:heat",t:0.25,note:"The can is heated until steam pours out of its opening. The can stays open: a sealed can is never heated."},
+    {show:"s03-l2",hide:"s03-l1",stage:"s03-sim:flip",t:0.25,note:"With tongs, the teacher turns it upside down into the cold water."},
+    {show:"s03-l3",hide:"s03-l2",t:0.5,note:"Prediction: you know it crumples. Would it crumple if heated with no water inside? Hands up for yes, then no. Count; do not judge."},
+    {show:"s03-l4",hide:"s03-l3",stage:"s03-sim:crush",t:0.25,note:"With a loud crack, the can caves in, in an instant. The tongs only held it; nothing else touched it but the water and the air. Ask: so what pushed the walls in?"},
+    {show:"s03-dq",hide:["s03-sim", "s03-band"],t:0.5,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1.5,note:"Sixty seconds with the starter and the word bank. Collect two answers; do not correct. Listen for \"the cold gas pulls the walls in\" and \"the vacuum sucks it in\" (misconception 1). Slide 8 answers the question; the exit ticket (slide 21) argues it."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §7.2 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="scale lbl"><span>A&nbsp;=&nbsp;1 finger</span><span>B&nbsp;=&nbsp;2 fingers</span><span>C&nbsp;=&nbsp;3 fingers</span></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">How hard does the air push on 1 square centimeter of your skin?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Almost not at all: air is too light.</span></li><li class="opt"><b>B</b><span>About 10 newtons: a 1&nbsp;kg bag of sugar.</span></li><li class="opt"><b>C</b><span>About 100 newtons: a 10&nbsp;kg bag.</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Are the mm&nbsp;Hg and the torr very different units?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes: a torr is about ten times larger.</span></li><li class="opt"><b>B</b><span>Yes: the torr is used only for vacuums.</span></li><li class="opt"><b>C</b><span>No: they are equal for all practical purposes.</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">Where does a mercury barometer stand lower: Galveston or Guadalupe Peak?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Lower at Guadalupe Peak</span></li><li class="opt"><b>B</b><span>The same at both</span></li><li class="opt"><b>C</b><span>Lower at Galveston</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 21 returns all three answers. The questions are the reading's anticipation guide statements ag2, ag4 and ag3 as A, B or C, one per objective; their options are the deck's own (the guide has statements only). The units are written in words here, because slide 6 first defines newtons and the square centimeter. ag1 ("An empty soda can is crushed in cold water because the cold gas inside pulls its walls in.") is the driving question itself, collected on slide 3; ag5 ("A tire gauge that reads zero means the tire has no air in it.") is slide 12's check (u72-s7). Where the answers come: Q1 on slide 6's skin card, Q2 on slide 10, Q3 on slide 13.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.5,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"air is too light to push\" (misconception 2)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.75,note:"Count hands. Listen for \"a torr is much bigger than a mm Hg\" (misconception 4)."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. Listen for \"a barometer reads the same everywhere\" (misconception 3). Keep the three counts for slide 21."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §7.2 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>7.2.1</b><span>explain pressure as the push of particles hitting a surface.</span></li>
+        <li><b>7.2.2</b><span>read a barometer and a manometer, and convert pressure units.</span></li>
+        <li><b>7.2.3</b><span>tell gauge from absolute pressure, and explain the drop with altitude.</span></li></ul></div>
+      <div class="words" id="s05-wa" data-label="words 1 to 3">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: three arrows pushing down on a block"><use href="#ic-pres"/></svg><p class="t">pressure</p><p class="es">presión</p><p class="m">the force on a surface divided by its area: P = F/A.</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: air particles above the ground and an arrow pushing down"><use href="#ic-atm"/></svg><p class="t">atmospheric pressure</p><p class="es">presión atmosférica</p><p class="m">the pressure of the air around us, from the weight of the air above.</p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a closed glass tube of mercury standing in a dish of mercury"><use href="#ic-baro"/></svg><p class="t">barometer</p><p class="es">barómetro</p><p class="m">an instrument that measures the pressure of the air.</p></div>
+      </div>
+      <div class="words" id="s05-wb" data-label="words 4 to 6">
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a flask joined to a U-tube with mercury in its bend"><use href="#ic-mano"/></svg><p class="t">manometer</p><p class="es">manómetro</p><p class="m">a U-tube of liquid that compares a gas's pressure with another pressure.</p></div>
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a round dial with a needle"><use href="#ic-gauge"/></svg><p class="t">gauge pressure</p><p class="es">presión manométrica</p><p class="m">a gas's pressure above the air outside: what a tire gauge shows.</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a bar from zero: a pale part for the air and a solid part above it"><use href="#ic-abs"/></svg><p class="t">absolute pressure</p><p class="es">presión absoluta</p><p class="m">the whole pressure of a gas, measured from zero, a perfect vacuum.</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><svg class="sw" viewBox="0 0 40 46" aria-hidden="true"><path d="M12 4v38" class="k-ink" stroke-width="4"/><path d="M22.3 7A59.3 59.3 0 0 1 22.3 39" fill="none" class="k-an" stroke-width="6" stroke-linecap="round"/></svg>pressure (P)</span><span><i class="i-t">T</i>temperature (T)</span><span><i class="i-n">#</i>particles (number, speed, energy)</span><span class="lg">gas particle (color = which gas):<span class="lgs"><svg class="sw" viewBox="0 0 40 46" aria-hidden="true"><circle cx="20" cy="23" r="17" class="f-n2 k-ink" stroke-width="3"/></svg>nitrogen (air)</span><span class="lgs"><svg class="sw" viewBox="0 0 40 46" aria-hidden="true"><circle cx="20" cy="23" r="17" class="f-steam k-ink" stroke-width="3"/><circle cx="20" cy="23" r="9.4" fill="none" class="k-ink" stroke-width="2.5"/></svg>steam</span></span><span><svg class="sw" viewBox="0 0 56 46" aria-hidden="true"><path d="M4 23h32" class="k-ink" stroke-width="6" stroke-linecap="round"/><path d="M34 11l18 12-18 12Z" class="f-ink"/></svg>push (force, N)</span></div>
+  </div>
+  <aside class="notes">The Unit 7 color code (plan section 3): 7.1's four legend entries word for word, then a fifth. Pressure (P) is blue: every pressure in any unit (kPa, atm, mm Hg, torr, bar, psi), the wall-hit marks of slide 7 and the bars; temperature (T) burnt orange; particles (number, speed, energy) violet (lilac in the dark theme): the molecule counts; gas particles in their own colors, each disc with a dark outline: nitrogen (air) blue as in 7.1, steam (water vapor) a gray blue with an inner ring. The new entry: push (force, N), a dark arrow; a force is shown by an arrow's length and a newton label, never by a color. Mercury is a gray metal, named in words; glass is outlined; water is a pale tint. The six words are the glossary's, each meaning cut to 14 words or fewer, with the Spanish cognates. Others said where they come up: pascal (pascal), standard atmosphere (atmósfera estándar), millimeter of mercury (milímetro de mercurio), torr (torr), vacuum (vacío, slide 7).</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.5,note:"Read the three targets. Students copy 7.2.1 to 7.2.3. They rate themselves on slide 22."},
+    {show:"s05-wa",hide:"s05-ican",t:0.75,note:"Choral reading: English term, then the Spanish cognate. Pressure (presión): the force on a surface divided by its area, P = F/A. Atmospheric pressure (presión atmosférica): the pressure of the air around us, from the weight of the air above. Barometer (barómetro): an instrument that measures the pressure of the air."},
+    {show:"s05-wb",hide:"s05-wa",t:0.75,note:"Manometer (manómetro): a U-tube of liquid that compares a gas's pressure with another pressure. Gauge pressure (presión manométrica): a gas's pressure above the air outside, what a tire gauge shows. Absolute pressure (presión absoluta): the whole pressure of a gas, measured from zero, a perfect vacuum."},
+    {show:"s05-leg",t:0.5,note:"Color code: pressure blue, temperature burnt orange, particles violet, each gas its own color with a dark outline, and a push a dark arrow. Colors are a code: every picture says so."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Pressure is force on an area" data-sec="Pressure" data-ref="Reading §7.2.1">
+  <h2>Pressure is force on an area</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="pin" aria-label="The pushpin again, a drawing: the thumb has pushed the point into the board; then the same push is marked at both ends, the wide head ringed and labeled large area, low pressure, the tiny point ringed and labeled tiny area, high pressure."></div>
+    <div class="ptrow rows b10" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="tiny area">Same push, tiny area: high pressure. So the point goes in.</p>
+    </div></div>
+    <div class="sidecol col acc" id="s06-side">
+      <div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Pressure is force divided by area: P = F/A.</p><p class="big">Force is in newtons, N. Pressure is in pascals, Pa.</p><p class="big">One pascal is one newton on each square meter.</p></div>
+    </div>
+    <div class="pcover" id="s06-cv0" data-label="predict"><div class="card prompt" id="s06-pr" data-label="predict"><p class="big">The air pushes on a card 10.0&nbsp;cm square. About how hard?</p></div></div>
+    <div class="sim over" id="s06-sim2" data-sim="card" aria-label="A square card 10 centimeters on a side, drawn in perspective: three arrows push down on its top face, labeled the air's push, 1,013 newtons, with a chip, air 101,325 pascals; then three equal arrows push up on its bottom face, and a label says balanced, no net push."></div>
+    <div class="ptrow rows b20" id="s06-row2" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p1" data-label="the air">The air near sea level: about 101,325&nbsp;Pa, or 101 kilopascals (kPa).</p>
+      <p class="caprow" id="s06-p2" data-label="both sides">The card is not crushed. The air pushes just as hard on its other side.</p>
+    </div></div>
+    <div class="pcover" id="s06-cv" data-label="watch"><div class="card rule reg wk" id="s06-wt" data-label="watch"><p class="tag">Watch</p><p class="big wl"><span class="nw">A =</span> <span class="nw">0.100&nbsp;m&nbsp;×&nbsp;0.100&nbsp;m =</span> <span class="nw">0.0100&nbsp;m<sup>2</sup></span></p><p class="big wl"><span class="nw">F =</span> <span class="nw">P × A =</span> <span class="nw">101,325&nbsp;N/m<sup>2</sup>&nbsp;×&nbsp;0.0100&nbsp;m<sup>2</sup></span></p><p class="big wl"><span class="nw">F =</span> <span class="nw">1,013&nbsp;N</span></p><p class="big wline">About the weight of a 100&nbsp;kg mass.</p></div></div>
+    <div class="pcover" id="s06-cv2" data-label="card">      <div class="card" id="s06-c1" data-label="your skin"><p class="tag">Your skin</p><p>On each square centimeter of your skin: about 10&nbsp;N.</p><p>That is the weight of a 1&nbsp;kg bag of sugar.</p></div></div>
+    <div class="pcover pchk" id="s06-cq" data-label="check">      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">A 10&nbsp;cm&nbsp;×&nbsp;10&nbsp;cm card feels 1,013&nbsp;N from the air. What force does the air put on a 20&nbsp;cm&nbsp;×&nbsp;20&nbsp;cm card?</p>
+        <ol class="opts" id="s06-opts" data-lay="row"><li class="opt" id="s06-a" data-ok="0" data-fb="The pressure is the same. A larger area at the same pressure feels a larger force."><b>A</b><span>1,013&nbsp;N, the same</span></li><li class="opt" id="s06-b" data-ok="0" data-fb="The sides double, but the area grows by 2&nbsp;×&nbsp;2 = 4."><b>B</b><span>about 2,026&nbsp;N</span></li><li class="opt" id="s06-c" data-ok="1" data-fb="Right. Doubling each side makes the area four times as large."><b>C</b><span>about 4,052&nbsp;N</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">C. Doubling each side makes the area four times as large.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The hook's answer: the same push lands on the wide head and on the tiny point; on the tiny area the pressure is high, so the point goes in, while the head spreads the push over your thumb. The reading's §7.2.1: "Pressure is force divided by area: P = F/A." "Force is measured in newtons (N). Pressure is measured in pascals (Pa). One pascal is one newton on each square meter. That is a small pressure. A sheet of paper on a desk presses with less than a pascal." The Watch is the reading's we1: "Air at 1 atm has a pressure of 101,325 Pa. What force does it put on one side of a card 10.0 cm × 10.0 cm?" Its hint: "Use pascals and square meters, not kilopascals or square centimeters." Its check: "The area must be in square meters to cancel with N/m². In cm² the answer would be ten thousand times too large." The skin card is the reading's we3: 1 cm² = 1 × 10⁻⁴ m², and 101,325 N/m² × 1 × 10⁻⁴ m² = 10.13 N. Predict now Q1's answer is on that card (said on slide 21). The phone screen (we2) is slide 16's you-do row 1. The check is u72-s1. Its 4,052 N is four times the rounded 1,013 N, as the bank prints it (101,325 Pa × 0.0400 m² = 4,053 N). The bank's u72-r1 and u72-r2, said: what is pressure? The force on a surface divided by its area, not the total force (that is force) and not the weight of a gas (a gas pushes in every direction). The 10.0 cm card: about 1,013 N; 10.1 N is the force on one square centimeter, and 101,325 N on a whole square meter. Misconception 2 (the blueprint): "The air is too light to push hard on anything." Its correction: "Air at 1 atm pushes about 10 N on every square centimeter, more than a thousand newtons on a 10 cm square card."</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-rule", "s06-sim", "s06-side"],stage:"s06-sim:push",t:1.0,note:"Students copy the rule card. Pressure is force divided by area: P = F/A, read \"pressure equals force divided by area\". Force is in newtons, N; pressure is in pascals, Pa; one pascal is one newton on each square meter. The pin stays pushed in beside the card."},
+    {show:["s06-p0", "s06-row"],hide:"s06-side",stage:"s06-sim:area",t:0.25,note:"The hook's answer. The same push lands on the wide head and on the tiny point. Same push, tiny area: high pressure, so the point goes in. The head spreads the push over your thumb: large area, low pressure."},
+    {show:["s06-pr", "s06-cv0"],hide:["s06-sim", "s06-row"],t:0.25,note:"Prediction: the air pushes on a card 10.0 cm square. About how hard? Students write a guess in newtons. Collect three guesses. Listen for \"almost nothing, air is too light\" (misconception 2)."},
+    {show:["s06-p1", "s06-sim2", "s06-row2"],hide:["s06-cv0", "s06-p0"],stage:"s06-sim2:side",focus:"s06-sim2",t:0.25,note:"The card, a drawing. The air near sea level is at about 101,325 Pa, or 101 kilopascals (kPa). Read \"kPa\" as kilopascals. A sheet of paper on a desk presses with less than a pascal."},
+    {show:["s06-wt", "s06-cv"],hide:["s06-sim2", "s06-row2"],t:0.75,note:"Watch (the reading's we1): A = 0.100 m × 0.100 m = 0.0100 m². F = P × A = 101,325 N/m² × 0.0100 m² = 1,013 N, about the weight of a 100 kg mass. Use pascals and square meters, not kilopascals or square centimeters; in cm² the answer would be ten thousand times too large. Compare with the guesses."},
+    {show:["s06-p2", "s06-sim2", "s06-row2"],hide:["s06-cv", "s06-p1"],stage:"s06-sim2:both",t:0.25,note:"The card is not crushed: the air pushes just as hard on its other side, 1,013 N up. The pushes balance. Ask: what pushes, and what pushes back?"},
+    {show:["s06-c1", "s06-cv2"],hide:["s06-sim2", "s06-row2"],t:0.25,note:"On each square centimeter of your skin: about 10 N (the reading's we3, 10.13 N), the weight of a 1 kg bag of sugar. Predict now Q1 is answered here; slide 21 returns to it."},
+    {show:["s06-check", "s06-cq"],hide:"s06-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone, its card in its stem. Listen for \"twice as much\" (the sides, not the area)."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-c": "right", "s06-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). C is right: about 4,052 N. Doubling each side makes the area four times as large, so the force is 4 × 1,013 N at the same pressure. A (1,013 N, the same): the pressure is the same; a larger area at the same pressure feels a larger force. B (about 2,026 N): the sides double, but the area grows by 2 × 2 = 4; the force grows with the area."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="Pressure from collisions" data-sec="Pressure" data-ref="Reading §7.2.1">
+  <h2>Pressure from collisions</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="wall" aria-label="A model box, 12 nanometers long, of ten nitrogen molecules at 200 kelvins; they move, and a short blue arc marks each hit on a wall, with a chip counting the wall hits each second; then warmed to 400 kelvins they move faster and hit more often; then twenty molecules; then the box empty, a vacuum, with no hits."></div>
+    <div class="ptrow rows b22" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s07-p0" data-label="the model">A model: 10 nitrogen molecules at 200&nbsp;K.</p>
+      <p class="caprow" id="s07-p1" data-label="predict">What do the molecules do to the walls?</p>
+      <p class="caprow" id="s07-p2" data-label="the box moves">Each mark is one hit on a wall. Each hit gives a tiny push.</p>
+      <p class="caprow" id="s07-p3" data-label="predict">Warm the gas to 400&nbsp;K. What happens to the hits?</p>
+      <p class="caprow" id="s07-p4" data-label="400 K">Faster molecules hit more often, and each hit is harder.</p>
+      <p class="caprow" id="s07-p5" data-label="20 molecules">Now 20&nbsp;molecules at 400&nbsp;K.</p>
+      <p class="caprow" id="s07-p6" data-label="more hits">More molecules, more hits each second.</p>
+      <p class="caprow" id="s07-p7" data-label="a vacuum">A space with almost no particles is a vacuum. Nothing in it can hit a wall.</p>
+    </div><p class="simcap lbl" id="s07-row-m0" data-cap="s07-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s07-cv" data-label="rule"><div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Gas pressure comes from particles hitting the walls.</p><p class="big">In air, about 3&nbsp;×&nbsp;10<sup>23</sup> particles hit each cm<sup>2</sup> every second.</p><p class="big">Their tiny pushes add up to one steady pressure.</p></div></div>
+    <div class="pcover pchk" id="s07-cq" data-label="check">      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s07-q">Ten more molecules join the box at the same temperature. What happens to the pressure?</p>
+        <ol class="opts col1" id="s07-opts" data-lay="col"><li class="opt" id="s07-a" data-ok="1" data-fb="Right. Each hit pushes about as hard as before, and there are more hits."><b>A</b><span>It rises: more hits each second.</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="The molecules are far apart, as postulate 2 says. More molecules mean more wall hits."><b>B</b><span>It falls: the molecules block each other.</span></li><li class="opt" id="s07-c" data-ok="0" data-fb="The temperature sets how hard each hit is. The number sets how many hits there are."><b>C</b><span>It stays the same: same temperature.</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">A. Each hit pushes about as hard as before, and there are more hits.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s07-cv2" data-label="card">      <div class="card" id="s07-c1" data-label="two ways"><p class="tag">Two ways</p><p>More particles, or faster ones, raise the pressure.</p></div></div>
+    <div class="pcover" id="s07-cv3" data-label="card">      <div class="card" id="s07-c2" data-label="only a push"><p class="tag">Only a push</p><p>A gas only pushes. It never pulls. A vacuum cannot pull either.</p></div></div>
+  </div>
+  <aside class="notes">Postulate 3 from Lesson 7.1: the pressure comes from collisions of the particles with the walls. The reading's §7.2.1: "The third postulate explains a gas's push. Each particle that hits a wall gives it a tiny push. In air, about 3 × 10²³ particles hit each square centimeter every second. Their pushes add up to one steady pressure. It is the same on every wall." "Two things raise the pressure. More particles in the same space make more hits each second. A higher temperature makes the particles faster. They hit more often and harder." The box is a model: flat, slowed down, its nitrogen molecules drawn 2.5 times their real size and closer than in air (the caption prints the slowdown). Its hit counts are on-screen counts, not air's; the reading's model counts more molecules, and the deck uses 10 and 20 so the discs fill at most about a fifth of the box. 200 K and 400 K are the reading's model temperatures. The kelvin temperature doubles; Lesson 7.4 shows the pressure doubling too (said, not shown). "A gas only pushes. It never pulls. A vacuum is a space with almost no particles. It cannot pull either. Nothing in it can hit a wall. When a vacuum seems to suck, the gas outside is pushing in. Nothing pushes back." Vacuum is vacío in Spanish (said; it has no word card). The check is u72-s2, its stem cut; the bank's full stem: "Ten more molecules are added to the box at the same temperature. What happens to the pressure, and why?" (the "and why" said aloud). Listen for "a vacuum sucks" (misconception 1, again on slide 8).</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-p0", "s07-p1", "s07-sim", "s07-row"],stage:"s07-sim:n10/still",focus:"s07-sim",t:0.5,note:"A model: 10 nitrogen molecules at 200 K, at rest for now. Prediction: what do the molecules do to the walls? Collect two answers; do not judge. This is postulate 3 from Lesson 7.1."},
+    {show:"s07-p2",hide:["s07-p0", "s07-p1"],stage:"s07-sim:n10",t:0.25,note:"They move. Each short blue arc marks one hit on a wall; each hit gives a tiny push. The chip beside the box counts the wall hits each second, on screen, slowed: not air's count. Read the slowdown in the caption."},
+    {show:["s07-rule", "s07-cv"],hide:["s07-sim", "s07-row"],t:1.0,note:"Students copy the rule card. Gas pressure comes from particles hitting the walls. In air about 3 × 10²³ particles hit each square centimeter every second; their tiny pushes add up to one steady pressure, the same on every wall."},
+    {show:["s07-p3", "s07-sim", "s07-row"],hide:["s07-cv", "s07-p2"],t:0.25,note:"The box again, still at 200 K. Prediction: warm the gas to 400 K. What happens to the hits? Hands up for more, fewer, the same."},
+    {show:"s07-p4",hide:"s07-p3",stage:"s07-sim:hot",t:0.25,note:"At 400 K the same molecules move faster: they hit more often, and each hit is harder. The chip starts its count again. The prediction's answer: more hits, and harder ones."},
+    {show:["s07-check", "s07-cq"],hide:["s07-sim", "s07-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone, its subject in its stem. The bank asks \"and why?\": students say why."},
+    {show:"s07-ans",hide:"s07-q",cls:{"s07-a": "right", "s07-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: it rises, because more molecules hit the walls each second. Each hit pushes about as hard as before, and there are more hits. B (it falls): the molecules are far apart, as postulate 2 says; more molecules mean more wall hits. C (it stays the same): the temperature sets how hard each hit is; the number of molecules sets how many hits there are."},
+    {show:["s07-p5", "s07-sim", "s07-row"],hide:["s07-cq", "s07-p4"],stage:"s07-sim:n20/still",t:0.25,note:"The answer's picture: now 20 molecules at 400 K, at rest for now."},
+    {show:"s07-p6",hide:"s07-p5",stage:"s07-sim:n20",t:0.25,note:"More molecules, more hits each second: read the chip. No ratio is shown: in a flat box of hard discs the hits do not double exactly."},
+    {show:["s07-c1", "s07-cv2"],hide:["s07-sim", "s07-row"],t:0.25,note:"Two ways to raise the pressure: more particles in the same space, or faster ones."},
+    {show:["s07-p7", "s07-sim", "s07-row"],hide:["s07-cv2", "s07-p6"],stage:"s07-sim:vac",t:0.25,note:"The box empty: a space with almost no particles is a vacuum (vacío). Nothing in it can hit a wall, so the hits chip reads 0."},
+    {show:["s07-c2", "s07-cv3"],hide:["s07-sim", "s07-row"],t:0.25,note:"A gas only pushes. It never pulls. A vacuum cannot pull either. When a vacuum seems to suck, the gas outside is pushing in, and nothing pushes back. Listen for \"a vacuum sucks\" (misconception 1)."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="The collapsing can" data-sec="Pressure" data-ref="Reading §7.2.1">
+  <h2>The collapsing can</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="can" aria-label="A cutaway sketch of the can with pressure bars beside it, inside and outside: room air inside and out, equal push arrows on the walls, both bars at 101.3 kilopascals; then on the hot plate steam fills the can and pushes most of the air out."></div>
+    <div class="ptrow rows b11" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow c40" id="s08-p0" data-label="both ways">Room air inside and out: about 10&nbsp;N on each cm<sup>2</sup>, both ways.</p>
+      <p class="caprow c40" id="s08-p1" data-label="steam">Heating fills the can with steam. It pushes most of the air out.</p>
+      <p class="caprow c40" id="s08-p2" data-label="condensed">The steam condenses to a few drops. Almost no gas pushes out.</p>
+      <p class="caprow c40" id="s08-p3" data-label="only cooled">If the gas only cooled, the inside would still push back: 79.6&nbsp;kPa.</p>
+    </div><p class="simcap lbl" id="s08-row-m0" data-cap="s08-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover pchk" id="s08-cq" data-label="check">      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">In cold water, why is the can crushed at once?</p>
+        <ol class="opts col1" id="s08-opts" data-lay="col"><li class="opt" id="s08-a" data-ok="0" data-fb="Cooling alone leaves 79.6&nbsp;kPa inside. The outside push is then only about 2.2&nbsp;N per cm²."><b>A</b><span>The gas cools; its pressure falls a fifth.</span></li><li class="opt" id="s08-b" data-ok="1" data-fb="Right. Inside falls to about 2.3&nbsp;kPa. The air outside pushes about 9.9&nbsp;N on each cm²."><b>B</b><span>The steam condenses; almost no gas pushes out.</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="A vacuum cannot pull. The walls are pushed in by the air outside."><b>C</b><span>A vacuum forms and pulls the walls in.</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">B. Inside falls to about 2.3&nbsp;kPa.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p class="big">The can is pushed in from outside. It is not pulled from inside.</p></div></div>
+    <div class="pcover" id="s08-cv2" data-label="card">      <div class="card" id="s08-c1" data-label="the numbers"><p class="tag">The numbers</p><p>Condensing: about 9.9&nbsp;N on each cm<sup>2</sup> from outside.</p><p>Cooling alone: only about 2.2&nbsp;N.</p><p>A can heated with no water in it is not crushed.</p></div></div>
+  </div>
+  <aside class="notes">The driving question answered (the exit ticket argues it on slide 21), with the reading's steps 1 to 3: "At first the can holds room air at about 1 atm. That is the same as outside. The air outside pushes each square centimeter in with about 10 N. The air inside pushes out with about 10 N. The pushes cancel." "Heating boils the water. Steam fills the can. It pushes most of the air out of the opening. The pressure inside is still about 1 atm. Then the can goes upside down into cold water. The water seals the opening. The steam touches the cold walls and water. It condenses into a few drops. Almost no gas is left inside." "The can is pushed in from outside. It is not pulled from inside." Condensing takes a fraction of a second, before the cold water can flow in. The vapor pressure of water at 20 °C is 2.34 kPa (NIST). The reading's we5: 101.325 kPa − 2.34 kPa = 98.99 kPa, so 9.90 N on each cm². The cooling case is Gay-Lussac's law (Lesson 7.4; named here in the notes only): 101.325 kPa × 293.15 K ÷ 373.15 K = 79.6 kPa, a drop of about a fifth; we6: 101.325 kPa − 79.60 kPa = 21.73 kPa, so 2.17 N on each cm², about four and a half times less push. The slide-3 no-water predictions are answered by the last card: a can heated with no water in it is not crushed. The check is u72-s3, asked as the prediction before any inside view of the cold can (plan call 8); its stem cut; the bank's full stem: "Which change inside the can explains why it is crushed at once?" Its options in full: "The steam condenses, so almost no gas is left to push outward." / "The gas inside cools, so its pressure falls by about a fifth." / "A vacuum forms and pulls the walls in." The bank's u72-r4 and u72-r5, said: what crushes the can? The air outside, once the steam has condensed; not "the empty space inside, pulling the walls in" and not "the cold water shrinking the metal". If the gas only cooled: about 79.6 kPa; 20.3 kPa comes from a Celsius ratio, and 129 kPa from the ratio upside down. Safety: The demonstration, if the teacher runs it: goggles on; tongs for the hot can; a spoonful of water, no more; the can stays open while it heats; students watch from a distance; never heat a sealed can. Misconception 1 (the blueprint): "The cold gas inside the can pulls its walls in." Its correction: "A gas cannot pull. The steam condenses, so almost nothing pushes outward, and the air outside pushes the walls in."</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-p0", "s08-sim", "s08-row"],stage:"s08-sim:bal",focus:"s08-sim",t:0.5,note:"A cutaway sketch of the can, particles drawn far larger and far fewer. Room air inside and out: about 10 N on each cm², both ways. Both bars read 101.3 kPa. The pushes cancel, so the can keeps its shape."},
+    {show:"s08-p1",hide:"s08-p0",stage:"s08-sim:steam",t:0.25,note:"On the hot plate the water boils. Steam fills the can and pushes most of the air out of the opening. The pressure inside is still about 1 atm. The can stays open while it heats; a sealed can is never heated."},
+    {show:["s08-check", "s08-cq"],hide:["s08-sim", "s08-row"],t:1.0,note:"The check is the prediction: the can goes upside down into cold water; why is it crushed at once? (The stem on screen is cut to \"In cold water\" for the 35-word budget; say \"upside down\".) Hands up for A, B or C. Use slide 7: hits push; no particles, no push. Listen for \"the cold pulls it in\" (misconception 1)."},
+    {show:"s08-ans",hide:"s08-q",cls:{"s08-b": "right", "s08-check": "done"},t:0.5,note:"The question steps back for the answer line; its second sentence is said here and shown on the closing card (the 35-word budget). B is right: the steam condenses, so almost no gas is left to push outward. The inside falls to about 2.3 kPa, and the air outside pushes about 9.9 N on each cm². A (the gas cools): cooling alone gives about 79.6 kPa inside: an outside push of only about 2.2 N on each cm². C (a vacuum pulls): a vacuum cannot pull; the walls are pushed in by the air outside."},
+    {show:["s08-p2", "s08-sim", "s08-row"],hide:["s08-cq", "s08-p1"],stage:"s08-sim:cond",t:0.25,note:"The answer's picture. Upside down, the cold water seals the opening. The steam condenses to a few drops in a fraction of a second; almost no gas pushes out. The inside bar falls to 2.34 kPa, and the walls cave in."},
+    {show:["s08-rule", "s08-cv"],hide:["s08-sim", "s08-row"],t:1.0,note:"Students copy the rule card: the can is pushed in from outside. It is not pulled from inside. The thread: what pushes, and what stopped pushing back?"},
+    {show:["s08-p3", "s08-sim", "s08-row"],hide:["s08-cv", "s08-p2"],stage:"s08-sim:cool",t:0.25,note:"The what-if: if the gas only cooled, the inside would still push back at 79.6 kPa (101.325 kPa × 293.15 K ÷ 373.15 K, Gay-Lussac's law of Lesson 7.4). The can is not crushed."},
+    {show:["s08-c1", "s08-cv2"],hide:["s08-sim", "s08-row"],t:0.75,note:"Condensing: about 9.9 N on each cm² from outside. Cooling alone: only about 2.2 N, less than a quarter. A can heated with no water in it is not crushed: the slide-3 prediction answered. Safety: goggles, tongs, a spoonful of water, the can open while it heats."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Torricelli's barometer" data-sec="Barometer" data-ref="Reading §7.2.2">
+  <h2>Torricelli's barometer</h2>
+  <div class="body">
+    <div class="sim" id="s09-sim" data-sim="baro" aria-label="A drawing: a glass tube about a meter long, full of mercury, beside a dish of mercury, with a millimeter scale; the tube turns upside down into the dish and the mercury sinks until it stands about 760 millimeters high, the space above it almost empty; then arrows show the air pushing down on the dish."></div>
+    <div class="ptrow rows b21" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="the tube">A glass tube about 1&nbsp;m long, full of mercury, beside a dish.</p>
+      <p class="caprow" id="s09-p1" data-label="predict">Turn it upside down into the dish. Will all the mercury run out?</p>
+      <p class="caprow" id="s09-p2" data-label="the flip">The mercury sinks until it stands about 760&nbsp;mm high.</p>
+      <p class="caprow" id="s09-p3" data-label="almost empty">The space at the top is almost empty.</p>
+      <p class="caprow" id="s09-p4" data-label="the push">The air pushes on the open dish. That push holds the column up.</p>
+    </div><p class="simcap lbl" id="s09-row-m0" data-cap="s09-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover pchk" id="s09-cq" data-label="check">      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09-q">In a mercury barometer, what holds the column up?</p>
+        <ol class="opts col1" id="s09-opts" data-lay="col"><li class="opt" id="s09-a" data-ok="0" data-fb="The space at the top is almost a vacuum, and a vacuum cannot pull."><b>A</b><span>The empty space above, pulling up</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="Mercury does not stick to glass. The column&#x27;s height is set by the air pressure."><b>B</b><span>The glass, gripping the mercury</span></li><li class="opt" id="s09-c" data-ok="1" data-fb="Right. The air&#x27;s push on the dish balances the weight of the column."><b>C</b><span>The air pushing down on the dish</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">C. The air's push on the dish balances the weight of the column.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s09-cv" data-label="rule"><div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A barometer measures air pressure.</p><p class="big">Higher air pressure holds a taller column.</p><p class="big">The column's height is a unit: the millimeter of mercury, mm&nbsp;Hg.</p></div></div>
+    <div class="pcover" id="s09-cv2" data-label="card">      <div class="card" id="s09-c1" data-label="history"><p class="tag">1644</p><p>Torricelli described the tube in a letter dated June 11, 1644.</p><p>The torr is named after him.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §7.2.2: "A barometer measures air pressure. The first mercury barometer was a glass tube about a meter long. It was closed at one end and filled with mercury. Then it was turned upside down into a dish of mercury. The mercury sank until it stood about 760 mm high. The space at the top was almost empty. The air pushing on the dish holds the column up. Higher air pressure holds a taller column." History: Evangelista Torricelli described the tube in a letter to Michelangelo Ricci dated June 11, 1644, and said the weight of the air holds the column up. He planned the experiment in 1643; it was done in Florence in 1644. Sources differ on who did it: Museo Galileo credits Torricelli, MacTutor his colleague Vincenzo Viviani. The torr is named after Torricelli. Safety: Mercury is toxic, and its vapor harms the nerves (U.S. EPA), so mercury appears only in drawings; school labs use sealed electronic sensors. The barometer appears only in drawings and models; modern barometers use sealed metal cells or electronic sensors. The check is u72-r6, its stem cut; the bank's full stem: "In a mercury barometer, what holds the column of mercury up in the tube?" Its options in full: "The air pushing down on the mercury in the open dish" / "The empty space at the top of the tube, pulling it up" / "The glass of the tube, gripping the mercury". The bank's u72-r7, said: Torricelli's letter of June 11, 1644 describes a glass tube of mercury held up by the weight of the air; not a tire gauge (air-filled tires came in the 1840s) and not the postulates of the kinetic theory (Bernoulli, 1738). <b>Honors (notes only, never assessed):</b> "Why mercury, not water?": "The air holds up a column whose weight per area equals its pressure, so a less dense liquid stands taller. Mercury is 13.6 times as dense as water. A water barometer at sea level would need a column 0.760 m × 13.6 = 10.3 m tall, about as tall as a three-story building, and a little shorter in practice, because water's own vapor fills the space at the top. A few years before Torricelli, Gasparo Berti in Rome had tried water in a lead pipe more than 10 m long. Mercury's short column made a barometer that fits on a wall." Listen for "the vacuum sucks the mercury up" (misconception 1).</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-p0", "s09-p1", "s09-sim", "s09-row"],stage:"s09-sim:fill",focus:"s09-sim",t:0.25,note:"A drawing: a glass tube about a meter long, closed at one end and full of mercury, beside a dish of mercury. Mercury is toxic, so it appears only in drawings. Prediction: turn it upside down into the dish. Will all the mercury run out? Hands up for yes, then no."},
+    {show:["s09-p2", "s09-p3"],hide:["s09-p0", "s09-p1"],stage:"s09-sim:flip",t:0.25,note:"The tube turns over into the dish. The mercury sinks until it stands about 760 mm high; the space at the top is almost empty, almost a vacuum. The prediction's answer: no, a column stays."},
+    {show:["s09-check", "s09-cq"],hide:["s09-sim", "s09-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone. Listen for \"the vacuum sucks the mercury up\"."},
+    {show:"s09-ans",hide:"s09-q",cls:{"s09-c": "right", "s09-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: the air pushing down on the mercury in the open dish. The air's push on the dish balances the weight of the column, so a higher air pressure holds a taller column. A (the empty space, pulling): the space at the top is almost a vacuum, and a vacuum cannot pull; the air pushes the mercury up from below. B (the glass, gripping): mercury does not stick to glass; the column's height is set by the air pressure."},
+    {show:["s09-p4", "s09-sim", "s09-row"],hide:["s09-cq", "s09-p2", "s09-p3"],stage:"s09-sim:push",t:0.25,note:"The answer's picture: the air pushes on the open dish, and that push holds the column up. What pushes, and what pushes back? The air pushes; the column's weight pushes back."},
+    {show:["s09-rule", "s09-cv"],hide:["s09-sim", "s09-row"],t:1.0,note:"Students copy the rule card. A barometer measures air pressure. Higher air pressure holds a taller column. The column's height is a unit: the millimeter of mercury, mm Hg, read \"millimeters of mercury\"."},
+    {show:["s09-c1", "s09-cv2"],hide:"s09-cv",t:0.5,note:"Torricelli described the tube in a letter to Michelangelo Ricci dated June 11, 1644; it was done in Florence (Torricelli, or his colleague Viviani). The torr is named after him. Mercury is toxic: modern barometers use sealed metal cells or electronic sensors."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Units of pressure" data-sec="Units" data-ref="Reading §7.2.2">
+  <h2>Units of pressure</h2>
+  <div class="body">
+    <div class="tlcol" id="s10-col">
+      <div class="card prompt" id="s10-pr" data-label="predict"><p class="big">A barometer reads 745&nbsp;mm&nbsp;Hg. Is that more or less than 101.325&nbsp;kPa?</p></div>
+      <table class="tbl ut" id="s10-tbl" data-label="units table">
+        <caption>1&nbsp;atm (one standard atmosphere) in five units</caption>
+        <thead><tr><th>Unit</th><th>1&nbsp;atm =</th></tr></thead>
+        <tbody>
+          <tr><td>pascal, Pa; kilopascal, kPa</td><td><span class="pv">101,325&nbsp;Pa&nbsp;=&nbsp;101.325&nbsp;kPa</span></td></tr>
+          <tr><td>torr</td><td><span class="pv">760&nbsp;torr</span></td></tr>
+          <tr><td>millimeter of mercury, mm&nbsp;Hg</td><td><span class="pv">760&nbsp;mm&nbsp;Hg</span></td></tr>
+          <tr><td>bar</td><td><span class="pv">1.01325&nbsp;bar</span></td></tr>
+          <tr><td>pound per square inch, psi</td><td><span class="pv">14.7&nbsp;psi</span></td></tr>
+        </tbody>
+      </table>
+            <div class="card" id="s10-c1" data-label="one size"><p class="tag">Two names, one size</p><p>1&nbsp;torr&nbsp;=&nbsp;1&nbsp;mm&nbsp;Hg, for all practical purposes.</p></div>
+    </div>
+    <div class="pcover" id="s10-cv" data-label="rule"><div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Multiply by a factor of two equal pressures.</p><p class="big">Put the unit you have on the bottom. It cancels.</p></div></div>
+    <div class="pcover" id="s10-cv2" data-label="watch"><div class="card rule reg wk" id="s10-wt" data-label="watch"><p class="tag">Watch</p><p class="big wl"><span class="nw">745&nbsp;mm&nbsp;Hg&nbsp;×&nbsp;101.325&nbsp;kPa&nbsp;/&nbsp;760&nbsp;mm&nbsp;Hg</span></p><p class="big wl"><span class="nw">= 99.3&nbsp;kPa</span></p><p class="big wline">745 is a little less than 760, so a little less than 101.3&nbsp;kPa.</p></div></div>
+    <div class="pcover pchk" id="s10-cq" data-label="check">      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10-q">A barometer in Galveston reads 759&nbsp;mm&nbsp;Hg. What is that in kPa?</p>
+        <ol class="opts" id="s10-opts" data-lay="row"><li class="opt" id="s10-a" data-ok="1" data-fb="Right. 759&nbsp;mm&nbsp;Hg&nbsp;×&nbsp;101.325&nbsp;kPa&nbsp;÷&nbsp;760&nbsp;mm&nbsp;Hg&nbsp;=&nbsp;101.2&nbsp;kPa."><b>A</b><span>101.2&nbsp;kPa</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="That is 759&nbsp;÷&nbsp;760, the pressure in atm. Multiply by 101.325&nbsp;kPa per atm too."><b>B</b><span>0.999&nbsp;kPa</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="That multiplies by 101.325 but leaves out the 760."><b>C</b><span>76,900&nbsp;kPa</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">A. <span class="nw">759&nbsp;mm&nbsp;Hg&nbsp;×&nbsp;101.325&nbsp;kPa&nbsp;÷&nbsp;760&nbsp;mm&nbsp;Hg =</span> <span class="nw">101.2&nbsp;kPa</span>.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §7.2.2: "Pressure has several units. Each field has favorites. Chemists use atm and kPa. Weather services use millibars or inches of mercury. Tire and scuba gauges in the U.S. read pounds per square inch, psi. The standard atmosphere, atm, is exactly 101,325 Pa. That is close to the average air pressure at sea level." The table is the reading's, its third column ("Where you meet it") said here, not shown: kPa the SI unit, science; torr vacuum gauges, chemistry; mm Hg barometers, blood pressure; bar weather (millibar), industry; psi tires, scuba tanks. 1 atm is exactly 101,325 Pa and exactly 760 torr; 1 bar = 100 kPa exactly; 1 psi = 6.895 kPa, so 1 atm = 14.696 psi. "The torr and the mm Hg differ by less than one part in a million. So they are equal for all practical purposes." OpenStax writes "mm Hg" and "torr"; NIST, the U.S. standards agency, writes "mmHg" and "Torr"; the values are the same. Predict now Q2's answer is on this slide (said on slide 21). "Guess the size of the answer first. A kPa is about seven times smaller than a psi. So a pressure in kPa is a bigger number than in psi. An atm is a large unit." The reading's three checks for any conversion: Units (the unit you start with is on the bottom and cancels); Size (a smaller unit gives a bigger number); Kind (converting never changes a gauge pressure into an absolute one). The Watch is the reading's we7. The check is u72-s5. The bank's u72-s4, said as a question: which line lists pressures that are all equal to 1 atm? 760 torr = 101.325 kPa = 14.7 psi; not "760 kPa = 101.325 torr = 1 psi" (the units swapped) and not "1 bar = 1 psi = 1 torr" (1 bar is about 750 torr, 1 psi about 52 torr). The bank's u72-r8, said: 745 mm Hg is 99.3 kPa; 7.35 kPa divides 745 by 101.325, and 75,500 kPa leaves out the 760. Misconception 4 (the blueprint): "The mm Hg and the torr are two very different units." Its correction: "1 atm is exactly 760 torr, and 1 torr equals 1 mm Hg to better than one part in a million."</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-pr", "s10-col"],t:0.25,note:"Prediction: a barometer reads 745 mm Hg. Is that more or less than 101.325 kPa? Hands up for more, then less. Read \"mm Hg\" as millimeters of mercury and \"kPa\" as kilopascals."},
+    {show:"s10-tbl",hide:"s10-pr",t:0.5,note:"1 atm, one standard atmosphere, in five units. Read each name: pascal and kilopascal, torr, millimeter of mercury, bar, pound per square inch. 1 atm is exactly 101,325 Pa and exactly 760 torr. 745 is less than 760: the prediction's answer is less."},
+    {show:"s10-c1",t:0.25,note:"1 torr = 1 mm Hg for all practical purposes: they differ by less than one part in a million. Predict now Q2 is answered here. Listen for \"a torr is much bigger than a mm Hg\" (misconception 4)."},
+    {show:["s10-rule", "s10-cv"],hide:"s10-col",t:1.0,note:"Students copy the rule card. Multiply by a factor of two equal pressures. Put the unit you have on the bottom, so it cancels, as in Unit 5. Pairs not in the table go through 1 atm."},
+    {show:["s10-wt", "s10-cv2"],hide:"s10-cv",t:0.5,note:"Watch (the reading's we7): 745 mm Hg × 101.325 kPa / 760 mm Hg = 99.3 kPa; the mm Hg cancels. Check the size: 745 is a little less than 760, so the answer is a little less than 101.3 kPa."},
+    {show:["s10-check", "s10-cq"],hide:"s10-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone. Ask first: will the answer be near 101?"},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-a": "right", "s10-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: 101.2 kPa. 759 mm Hg × 101.325 kPa ÷ 760 mm Hg = 101.2 kPa. B (0.999 kPa): that is 759 ÷ 760, which is the pressure in atm; multiply by 101.325 kPa per atm as well. C (76,900 kPa): that multiplies by 101.325 but leaves out the 760."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="The manometer" data-sec="Manometer" data-ref="Reading §7.2.2">
+  <h2>The manometer</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="mano" aria-label="A drawing of a mercury manometer: a round flask of gas joined to a U-tube of mercury whose other arm is open to the air, at 745 millimeters of mercury; for flask A the mercury stands 82 millimeters higher on the open side; for flask B the levels are equal; for flask C it stands 60 millimeters higher on the gas side."></div>
+    <div class="ptrow rows b21" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="the manometer">A manometer: a U-tube of mercury. One arm joins a flask of gas.</p>
+      <p class="caprow" id="s11-p1" data-label="predict">The gas in flask A pushes harder than the air. Which way will the mercury move?</p>
+      <p class="caprow" id="s11-p2" data-label="flask A">The mercury moves toward the open side. It stands 82&nbsp;mm higher there.</p>
+      <p class="caprow" id="s11-p3" data-label="flask B">Levels equal: the gas is at the air's pressure.</p>
+      <p class="caprow" id="s11-p4" data-label="flask C">Flask C: the air pushes harder.</p>
+    </div><p class="simcap lbl" id="s11-row-m0" data-cap="s11-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s11-cv" data-label="rule"><div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Open side higher: gas = air + h.</p><p class="big">Gas side higher: gas = air − h.</p><p class="big">The difference h is in mm&nbsp;Hg.</p></div></div>
+    <div class="pcover" id="s11-cv2" data-label="card">      <div class="card" id="s11-c1" data-label="sensors"><p class="tag">In class</p><p>Mercury is toxic. School labs use sealed electronic sensors that read in kPa.</p></div></div>
+    <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">Flask C: the mercury stands 60&nbsp;mm higher on the gas side. The air is at 745&nbsp;mm&nbsp;Hg. What is the gas pressure?</p>
+        <ol class="opts" id="s11-opts" data-lay="row"><li class="opt" id="s11-a" data-ok="0" data-fb="60&nbsp;mm is only the difference between the two pressures."><b>A</b><span>60&nbsp;mm&nbsp;Hg</span></li><li class="opt" id="s11-b" data-ok="1" data-fb="Right. The air pushed the mercury toward the gas: 745&nbsp;−&nbsp;60&nbsp;=&nbsp;685&nbsp;mm&nbsp;Hg."><b>B</b><span>685&nbsp;mm&nbsp;Hg</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="Adding is right when the gas pushes the mercury toward the open side."><b>C</b><span>805&nbsp;mm&nbsp;Hg</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">B. The air pushed the mercury toward the gas: 745&nbsp;−&nbsp;60&nbsp;=&nbsp;685&nbsp;mm&nbsp;Hg.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §7.2.2: "A barometer measures the air. To measure a gas in a flask, chemists use a manometer. It is a U-shaped tube with some liquid in it. One arm joins the flask. The other is open to the air. The liquid is pushed away from the side with more pressure. The difference in levels shows how far apart the pressures are." "With mercury, each millimeter of difference is 1 mm Hg. Mercury higher on the open side? The gas pushed harder. Add the difference to the air pressure. Mercury higher on the gas side? The air pushed harder. Subtract the difference. A barometer gives the air pressure." (745 mm Hg here.) Flask A's pressure is not computed on the slide: checkpoint 2 (slide 19) asks for it, with whether to add or subtract (plan call 11). Safety: Mercury is toxic, and its vapor harms the nerves (U.S. EPA), so mercury appears only in drawings; school labs use sealed electronic sensors. "School labs use sealed electronic pressure sensors. They connect to a computer or calculator. They read in kPa many times a second. Lesson 7.3 uses one." The check is u72-s6, its stem cut; the bank's full stem: "Flask C: the mercury stands 60 mm higher on the gas side, and the air is at 745 mm Hg. What is the gas pressure?" Listen for "the higher side has the higher pressure".</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-p0", "s11-sim", "s11-row"],stage:"s11-sim:start",focus:"s11-sim",t:0.25,note:"A drawing of a mercury manometer: a U-tube of mercury. One arm joins a flask of gas; the other is open to the air, at 745 mm Hg from a barometer. The levels are equal for now. Mercury is toxic, so it appears only in drawings."},
+    {show:"s11-p1",hide:"s11-p0",t:0.25,note:"Prediction: the gas in flask A pushes harder than the air. Which way will the mercury move? Students point: toward the gas, or toward the open side."},
+    {show:"s11-p2",hide:"s11-p1",stage:"s11-sim:A",t:0.25,note:"The mercury is pushed away from the side with more pressure: it moves toward the open side and stands 82 mm higher there. Do not compute flask A's pressure: checkpoint 2 asks it."},
+    {show:["s11-rule", "s11-cv"],hide:["s11-sim", "s11-row"],t:1.0,note:"Students copy the rule card. Open side higher: gas = air + h. Gas side higher: gas = air − h. The difference h is in mm Hg: each millimeter of difference is 1 mm Hg."},
+    {show:["s11-p3", "s11-sim", "s11-row"],hide:["s11-cv", "s11-p2"],stage:"s11-sim:B",t:0.25,note:"Flask B: the levels are equal, so the gas is at the air's pressure, 745 mm Hg."},
+    {show:["s11-c1", "s11-cv2"],hide:["s11-sim", "s11-row"],t:0.25,note:"Mercury is toxic, and its vapor harms the nerves. School labs use sealed electronic pressure sensors that read in kPa many times a second. Lesson 7.3 uses one."},
+    {show:["s11-check", "s11-cq"],hide:"s11-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone, its flask in its stem. Ask first: add or subtract? Listen for \"the higher side has the higher pressure\"."},
+    {show:"s11-ans",hide:"s11-q",cls:{"s11-b": "right", "s11-check": "done"},t:0.25,note:"The question steps back for the answer line. B is right: 685 mm Hg. The air has pushed the mercury toward the gas, so the gas pressure is below the air's: 745 − 60 = 685 mm Hg. A (60 mm Hg): 60 mm is only the difference between the two pressures. C (805 mm Hg): adding is right when the gas pushes the mercury toward the open side; here the air wins."},
+    {show:["s11-p4", "s11-sim", "s11-row"],hide:["s11-cq", "s11-p3"],stage:"s11-sim:C",t:0.25,note:"The answer's picture: flask C, the mercury 60 mm higher on the gas side. The air pushes harder; the gas is at 685 mm Hg."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Gauge and absolute pressure" data-sec="Gauge" data-ref="Reading §7.2.3">
+  <h2>Gauge and absolute pressure</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="gauge" aria-label="A drawing of a tire gauge on a full tire reading 35 pounds per square inch; then beside it a stacked bar of absolute pressure: the air, 14.7, and the gauge, 35, 49.7 in all; then the tire goes flat, the needle swings to zero and the bar shows only the air, 14.7."></div>
+    <div class="ptrow rows b21" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="the gauge">A tire gauge on a full tire reads 35&nbsp;psi, pounds per square inch.</p>
+      <p class="caprow" id="s12-p1" data-label="predict">Is 35&nbsp;psi all the pressure in the tire?</p>
+      <p class="caprow" id="s12-p2" data-label="the bar">The air outside adds 14.7&nbsp;psi: 49.7&nbsp;psi in all.</p>
+      <p class="caprow" id="s12-p3" data-label="a flat tire">A flat tire still holds air at about 1&nbsp;atm.</p>
+    </div><p class="simcap lbl" id="s12-row-m0" data-cap="s12-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s12-cv" data-label="rule"><div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A gauge reads only the pressure above the air's.</p><p class="big"><span class="nw">absolute pressure =</span> <span class="nw">gauge pressure + atmospheric pressure.</span></p><p class="big">The gas laws always use absolute pressure.</p></div></div>
+    <div class="pcover" id="s12-cv2" data-label="watch"><div class="card rule reg wk" id="s12-wt" data-label="watch"><p class="tag">Watch</p><p class="big wl"><span class="nw">35&nbsp;psi&nbsp;+&nbsp;14.70&nbsp;psi =</span> <span class="nw">49.70&nbsp;psi</span></p><p class="big wl"><span class="nw">49.70&nbsp;psi&nbsp;×&nbsp;6.895&nbsp;kPa&nbsp;/&nbsp;1&nbsp;psi =</span> <span class="nw">343&nbsp;kPa</span></p><p class="big wline">Absolute is always the larger, by the air pressure.</p></div></div>
+    <div class="pcover pchk" id="s12-cq" data-label="check">      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s12-q">A flat tire's gauge reads 0&nbsp;psi. What is the absolute pressure of its air?</p>
+        <ol class="opts col1" id="s12-opts" data-lay="col"><li class="opt" id="s12-a" data-ok="1" data-fb="Right. Zero on the gauge means the air inside matches the air outside: about 1&nbsp;atm."><b>A</b><span>About 1&nbsp;atm, the same as the air outside</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="An empty tire would need a vacuum inside. A flat tire is full of air."><b>B</b><span>Zero: the tire is empty</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="35&nbsp;psi is a typical reading for a full tire. A flat tire reads zero."><b>C</b><span>About 35&nbsp;psi, the usual tire pressure</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">A. Zero on the gauge means the air inside matches the air outside: about 1&nbsp;atm.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §7.2.3: "A tire gauge works like an open manometer. One side feels the air in the tire. The other feels the air outside. So it reads the gauge pressure. That is the pressure above the air's. A flat tire still holds air at the outside pressure. But its gauge reads zero. The whole pressure, from zero, is the absolute pressure." "The gas laws in Lessons 7.3 to 7.6 always use absolute pressure. The particles push on the walls either way." On equipment you may see "psig" for gauge pressure in psi and "psia" for absolute pressure in psi. The rule card comes before the bar (plan revision 2). The Watch is the reading's we10: "A tire gauge reads 35 psi where the air is at 1 atm. What is the absolute pressure in the tire, in psi and in kPa?" 35 psi + 14.70 psi = 49.70 psi; 49.70 psi × 6.895 kPa / 1 psi = 343 kPa. Its check: "The absolute pressure is always the larger of the two, by the air pressure." The check is u72-s7 (the anticipation guide's ag5). The bank's u72-r10, said: a 35 psi gauge reading at 14.7 psi of air is about 49.7 psi absolute; 35 psi is the gauge pressure, and 20.3 psi subtracts instead of adding. Misconception 5 (the blueprint): "A gauge that reads zero means the tire has no air in it." Its correction: "A gauge reads the pressure above the air outside. A flat tire still holds air at about 1 atm."</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-p0", "s12-p1", "s12-sim", "s12-row"],stage:"s12-sim:full",focus:"s12-sim",t:0.25,note:"A drawing of a tire gauge on a full tire: 35 psi, read \"pounds per square inch\". Prediction: is 35 psi all the pressure in the tire? Hands up for yes, then no."},
+    {show:["s12-rule", "s12-cv"],hide:["s12-sim", "s12-row"],t:1.0,note:"Students copy the rule card. A gauge reads only the pressure above the air's: the gauge pressure. Absolute pressure = gauge pressure + atmospheric pressure. The gas laws always use absolute pressure, because the particles push on the walls either way."},
+    {show:["s12-p2", "s12-sim", "s12-row"],hide:["s12-cv", "s12-p0", "s12-p1"],stage:"s12-sim:bar",t:0.25,note:"The bar: the air outside adds 14.7 psi, so the tire holds 49.7 psi in all, absolute. The prediction's answer: no, 35 psi is only the part above the air's."},
+    {show:["s12-wt", "s12-cv2"],hide:["s12-sim", "s12-row"],t:0.75,note:"Watch (the reading's we10): 35 psi + 14.70 psi = 49.70 psi absolute. In kPa: 49.70 psi × 6.895 kPa / 1 psi = 343 kPa. The absolute pressure is always the larger, by the air pressure."},
+    {show:["s12-check", "s12-cq"],hide:"s12-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone. Listen for \"zero means empty\" (misconception 5)."},
+    {show:"s12-ans",hide:"s12-q",cls:{"s12-a": "right", "s12-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: about 1 atm, the same as the air outside. A gauge measures only the pressure above the air's; a flat tire's air is at the outside pressure. B (zero: the tire is empty): an empty tire would need a vacuum inside; a flat tire is full of air at the outside pressure. C (about 35 psi): 35 psi is a typical gauge reading for a full tire; a flat tire's gauge reading is zero."},
+    {show:["s12-p3", "s12-sim", "s12-row"],hide:["s12-cq", "s12-p2"],stage:"s12-sim:flat",t:0.25,note:"The answer's picture: the needle swings to zero, and the bar shows only the air, 14.7 psi absolute. A flat tire still holds air at about 1 atm."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s13" data-period="1" data-title="Pressure and altitude" data-sec="Altitude" data-ref="Reading §7.2.3">
+  <h2>Pressure and altitude</h2>
+  <div class="body">
+    <div class="sim" id="s13-sim" data-sim="baro" aria-label="A drawing of a mercury barometer at the left beside a plot of air pressure in kilopascals, from zero, against elevation in feet: Galveston at sea level, 760 millimeters, 101.3 kilopascals; Houston, almost the same; McDonald Observatory, 6,750 feet, the column lower; Guadalupe Peak, 8,751 feet, 549 millimeters."></div>
+    <div class="ptrow rows b12" id="s13-row" data-label="caption"><div class="stack">
+      <p class="caprow c40" id="s13-p0" data-label="Galveston">Galveston, at sea level: 760&nbsp;mm, 101.3&nbsp;kPa.</p>
+      <p class="caprow c40" id="s13-p1" data-label="Houston">Houston, 50&nbsp;ft up: almost the same.</p>
+      <p class="caprow c40" id="s13-p2" data-label="McDonald Observatory">McDonald Observatory, 6,750&nbsp;ft: the column is lower.</p>
+      <p class="caprow c40" id="s13-p3" data-label="Guadalupe Peak">Guadalupe Peak, 8,751&nbsp;ft, the highest point in Texas: 549&nbsp;mm.</p>
+    </div><p class="simcap lbl" id="s13-row-m0" data-cap="s13-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s13-cv0" data-label="predict"><div class="card prompt" id="s13-pr" data-label="predict"><p class="big">Carry a barometer from Galveston up to Guadalupe Peak. What will the column do?</p></div></div>
+    <div class="pcover" id="s13-cv" data-label="rule"><div class="card rule reg" id="s13-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Air pressure comes from the weight of the air above.</p><p class="big">Go higher, and less air is above you. So the pressure falls.</p></div></div>
+    <div class="pcover" id="s13-cv2" data-label="card">      <div class="card" id="s13-c1" data-label="a model"><p class="tag">A model</p><p>These values come from a model of average conditions.</p><p>On a real day the pressure is a bit higher or lower.</p></div></div>
+    <div class="pcover pchk" id="s13-cq" data-label="check">      <div class="card check" id="s13-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s13-q">In the U.S. Standard Atmosphere, Galveston has 101.3&nbsp;kPa and Guadalupe Peak 73.1&nbsp;kPa. About what share of Galveston's air pressure is left at the peak?</p>
+        <ol class="opts" id="s13-opts" data-lay="row"><li class="opt" id="s13-a" data-ok="0" data-fb="28% is the share that is lost. The share left is 72%."><b>A</b><span>about 28%</span></li><li class="opt" id="s13-b" data-ok="0" data-fb="Air pressure falls to half at about 5.5&nbsp;km, twice the height of the peak."><b>B</b><span>about 50%</span></li><li class="opt" id="s13-c" data-ok="1" data-fb="Right. 73.1&nbsp;kPa&nbsp;÷&nbsp;101.3&nbsp;kPa&nbsp;=&nbsp;0.722: close to three-quarters."><b>C</b><span>about 72%</span></li></ol>
+        <div class="af"><p class="ans" id="s13-ans" data-label="answer">C. <span class="nw">73.1&nbsp;kPa&nbsp;÷&nbsp;101.3&nbsp;kPa =</span> <span class="nw">0.722</span>: close to three-quarters.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §7.2.3: "Air pressure comes from the weight of the air above. Go higher, and less air is above you. So the pressure falls. It does not fall in a straight line. Air near the ground is squeezed by the air above. So the first kilometers lose more pressure than later ones." The curve is said, not drawn: four points between 0 and 9,000 ft barely bend (plan call 12). "The weight does not press only down. It packs the air below closer together. Its particles hit every surface more often, from below and the sides too." (slide 7's hits). The values are the U.S. Standard Atmosphere, 1976, computed from the reading's own function: a model of average conditions, not a weather reading. Elevations from USGS, the observatory and the National Park Service: Galveston 6 ft, Houston 50 ft, McDonald Observatory 6,750 ft, Guadalupe Peak 8,751 ft, the highest point in Texas. At this scale Galveston and Houston are one point, so Houston replaces Galveston's point and one label names both. Safety: Mercury is toxic, and its vapor harms the nerves (U.S. EPA), so mercury appears only in drawings; school labs use sealed electronic sensors. Predict now Q3's answer is on this slide (said on slide 21). The check is u72-s8. The bank's u72-r11, said: why is the air pressure lower at Guadalupe Peak? Less air lies above it; cold air still has pressure, and mountains do not push the air away. Misconception 3 (the blueprint): "A barometer reads the same everywhere." Its correction: "At Guadalupe Peak less air lies above, so it holds the mercury about 549 mm high instead of about 760 mm."</aside>
+  <script>Deck.frames('s13',[
+    {show:["s13-pr", "s13-cv0"],t:0.25,note:"Prediction: carry a barometer from Galveston up to Guadalupe Peak. What will the column do? Hands up for taller, the same, shorter. Listen for \"a barometer reads the same everywhere\" (misconception 3)."},
+    {show:["s13-p0", "s13-sim", "s13-row"],hide:"s13-cv0",stage:"s13-sim:galv",focus:"s13-sim",t:0.25,note:"A drawing of a mercury barometer beside a plot of air pressure against elevation, from zero kPa. Galveston, at sea level: 760 mm, 101.3 kPa. Mercury is toxic, so this is a drawing."},
+    {show:"s13-p1",hide:"s13-p0",stage:"s13-sim:hou",t:0.25,note:"Houston, 50 ft up: 759 mm, 101.1 kPa, almost the same. At this scale its point sits on Galveston's."},
+    {show:"s13-p2",hide:"s13-p1",stage:"s13-sim:mcd",t:0.25,note:"McDonald Observatory, 6,750 ft: 592 mm, 78.9 kPa. The column is lower."},
+    {show:"s13-p3",hide:"s13-p2",stage:"s13-sim:guad",t:0.25,note:"Guadalupe Peak, 8,751 ft, the highest point in Texas: 549 mm, 73.1 kPa. The prediction's answer: the column falls. Predict now Q3 is answered here."},
+    {show:["s13-rule", "s13-cv"],hide:["s13-sim", "s13-row"],t:1.0,note:"Students copy the rule card. Air pressure comes from the weight of the air above. Go higher, and less air is above you, so the pressure falls. It does not fall in a straight line: the air near the ground is squeezed by the air above."},
+    {show:["s13-c1", "s13-cv2"],hide:"s13-cv",t:0.25,note:"These values come from the U.S. Standard Atmosphere, 1976: a model of average conditions. On a real day the pressure is a bit higher or lower."},
+    {show:["s13-check", "s13-cq"],hide:"s13-cv2",t:1.0,note:"Hands up for A, B or C. The check stands alone, its two values in its stem."},
+    {show:"s13-ans",hide:"s13-q",cls:{"s13-c": "right", "s13-check": "done"},t:0.25,note:"The question steps back for the answer line. C is right: about 72%. 73.1 kPa ÷ 101.3 kPa = 0.722, close to three-quarters. A (about 28%): 28% is the share that is lost; the share left is 73.1 ÷ 101.3 = 72%. B (about 50%): air pressure falls to half at about 5.5 km, twice the height of the peak."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s14" data-period="1" data-title="One picture: what pushes, and what pushes back?" data-sec="Summary" data-ref="Reading §7.2 Review">
+  <h2>One picture: what pushes, and what pushes back?</h2>
+  <div class="body">
+    <div class="pcol" id="s14-pc"><div class="sim" id="s14-sim" data-sim="wall" aria-label="The summary box: fifteen nitrogen molecules moving in a box at 300 kelvins; a short blue arc marks each hit on a wall."></div><p class="simcap lbl" id="s14-cap-m0" data-cap="s14-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="s14r">
+      <table class="tbl rvt" id="s14-tbl" data-label="the review table">
+        <tbody>
+          <tr><td><span class="rv"><span class="ro">Pressure</span><span class="rx"><span class="nw">P =</span> <span class="nw">F/A; particles hit the walls</span></span></span></td></tr>
+          <tr><td><span class="rv"><span class="ro">The can</span><span class="rx">the steam condenses; the air outside pushes in</span></span></td></tr>
+          <tr><td><span class="rv"><span class="ro">Units</span><span class="rx"><span class="nw">1&nbsp;atm =</span> <span class="nw">101.325&nbsp;kPa =</span> <span class="nw">760&nbsp;torr =</span> <span class="nw">760&nbsp;mm&nbsp;Hg =</span> <span class="nw">1.01325&nbsp;bar =</span> <span class="nw">14.7&nbsp;psi</span></span></span></td></tr>
+          <tr><td><span class="rv"><span class="ro">Manometer</span><span class="rx">open side higher: add h; gas side higher: subtract h</span></span></td></tr>
+          <tr><td><span class="rv"><span class="ro">Gauge</span><span class="rx"><span class="nw">absolute =</span> <span class="nw">gauge + atmospheric</span></span></span></td></tr>
+        </tbody>
+      </table>
+      <div class="card" id="s14-th" data-label="the line"><p>Every gas pressure is particles pushing on a surface.</p></div>
+      <div class="card s14wc" id="s14-w" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>A gas pushes on a wall because its particles <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>hit</span> <span>move</span> <span>push</span> <span>pull</span></p><div class="timer"></div></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1: the box with its particles pushing on every wall, and the reading's review table (Idea | In short), its five rows cut. The thread: "What pushes, and what pushes back?" The reading's three review lines, said: "7.2.1 Pressure is force per area. A gas pushes, never pulls. The can is crushed by the air outside once the steam inside condenses; cooling alone would lower the pressure by only a fifth." "7.2.2 A barometer measures the air with a column of mercury; a manometer compares a gas with the air. Conversions use factors built from 1 atm." "7.2.3 Gauges read the pressure above the air's. Air pressure falls with altitude: about 72% of Galveston's at Guadalupe Peak." The box is a model: 15 nitrogen molecules at 300 K, slowed, drawn 2.5 times their real size (its caption). Period 1 ends here: collect two answers. Period 2 opens with the warm-up.</aside>
+  <script>Deck.frames('s14',[
+    {show:"s14-tbl",stage:"s14-sim:sum/still",focus:"s14-sim",t:0.5,note:"The box at rest, and the review table's five rows. Read each row: pressure, the can, units, the manometer, the gauge. Ask for each: what pushes, and what pushes back?"},
+    {show:"s14-th",hide:"s14-tbl",stage:"s14-sim:sum",t:0.5,note:"The box moves: every gas pressure is particles pushing on a surface. The table steps back for the line (one block at a time in the column)."},
+    {show:"s14-w",hide:"s14-th",timer:90,t:1.5,note:"The line steps back while students write (the column holds one card at a time). Ninety seconds of writing with the frame and the word bank. Collect two answers. Listen for \"the particles pull\" (misconception 1). End of period 1."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s15" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §7.2.1 to §7.2.3">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow" id="s15-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>The same push on a <span class="gap"></span> area gives a <span class="gap"></span> pressure.</li><li>The air pushes on the <span class="gapk"><span class="gap"></span>.</span></li><li>Absolute = gauge + <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>tiny</span> <span>higher</span> <span>dish</span> <span>atmospheric</span> <span>14.7</span></p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s15-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>Why does a pushpin's point go into a board?</td><td class="slot"><span data-b="s15-a1" data-label="answer 1">The same push lands on a tiny area, so the pressure is high.</span></td></tr>
+        <tr><td>What holds up the mercury in a barometer?</td><td class="slot"><span data-b="s15-a2" data-label="answer 2">The air pushing on the mercury in the open dish.</span></td></tr>
+        <tr><td>A tire gauge reads 35&nbsp;psi. What is the absolute pressure?</td><td class="slot"><span data-b="s15-a3" data-label="answer 3">35&nbsp;psi&nbsp;+&nbsp;14.7&nbsp;psi&nbsp;=&nbsp;49.7&nbsp;psi.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1, one per objective: pressure as force on an area (slides 2 and 6), the barometer (slide 9), and gauge and absolute pressure (slide 12). The frames and the bank are the support for the written answers.</aside>
+  <script>Deck.frames('s15',[
+    {t:0.25,note:"Students read the three questions while you take attendance."},
+    {show:"s15-q",timer:90,t:1.5,note:"Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s15-a1",t:0.25,note:"The same push lands on a tiny area, so the pressure is high: P = F/A (slide 6). Ask: what pushes, and what pushes back?"},
+    {show:"s15-a2",t:0.25,note:"The air pushing on the mercury in the open dish (slide 9). Listen for \"the vacuum pulls it up\" (misconception 1)."},
+    {show:"s15-a3",t:0.25,note:"35 psi + 14.7 psi = 49.7 psi absolute (slide 12). Absolute = gauge + atmospheric."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s16" data-period="2" data-title="Gauge, absolute and altitude: I do, we do, you do" data-sec="Practice" data-ref="Reading §7.2.1 to §7.2.3">
+  <h2>Gauge, absolute and altitude: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol" id="s16-lc"><div class="stack">
+      <div class="sim" id="s16-sim" data-sim="gauge" aria-label="A drawing of a basketball with a gauge reading 8.0 pounds per square inch in Galveston; then a stacked bar of absolute pressure, the air 14.7 and the gauge 8.0, 22.7 in all; then at Guadalupe Peak the air part falls to 10.6 and the gauge part rises to 12.1, the total still 22.7."></div>
+    </div><p class="simcap lbl" id="s16-cap-m0" data-cap="s16-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="col acc" id="s16-col">
+      <div class="card stepscard" id="s16-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Write what is given, with units.</span></li>
+        <li><span class="k">2.</span><span>Say which pressures are gauge and which are absolute.</span></li>
+        <li><span class="k">3.</span><span>Pick the equation or the factor. The unit you have goes on the bottom.</span></li>
+        <li><span class="k">4.</span><span>Check the size of the answer.</span></li></ol></div>
+      <div class="card ido" id="s16-i" data-label="I do"><p class="tag">I do: a basketball</p><ol class="isteps">
+        <li id="s16-i1" data-label="I do: question">A basketball reads 8.0&nbsp;psi on a gauge in Galveston. The air is at 14.7&nbsp;psi. What is the absolute pressure inside?</li>
+        <li id="s16-i2"><span class="nw">absolute =</span> <span class="nw">gauge + atmospheric</span></li>
+        <li id="s16-i3"><span class="nw">= 8.0&nbsp;psi&nbsp;+&nbsp;14.7&nbsp;psi</span></li>
+        <li id="s16-i4" data-label="I do: answer"><span class="nw">= 22.7&nbsp;psi</span></li>
+        <li id="s16-i5">About 1.5&nbsp;times the air's pressure.</li></ol></div>
+      <div class="card ido" id="s16-w" data-label="we do"><p class="tag">We do: Guadalupe Peak</p><ol class="isteps">
+        <li id="s16-w1" data-label="we do: question">Carry the ball to Guadalupe Peak, where the air is 10.6&nbsp;psi. What does the gauge read?</li>
+        <li id="s16-w2"><span class="nw">gauge =</span> <span class="nw">absolute − atmospheric</span></li>
+        <li id="s16-w3" data-label="we do: answer"><span class="nw">= 22.7&nbsp;psi&nbsp;−&nbsp;10.6&nbsp;psi =</span> <span class="nw">12.1&nbsp;psi</span></li></ol></div>
+            <div class="card" id="s16-c1" data-label="the ball"><p class="tag">The ball</p><p>The ball's air did not change. The air outside pushes less.</p></div>
+      <div class="ydw" id="s16-yd" data-label="you do">
+        <div class="qrow" id="s16-yq"><div class="card" data-zoom="none"><p>Show each step with its units.</p><p class="bank"><b>Word bank:</b> <span>0.150</span> <span>0.0700</span> <span>760</span> <span>6.895</span></p></div><div class="timer"></div></div>
+        <table class="tbl compact yd ydstack" id="s16-ydt" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. A phone screen is 15.0&nbsp;cm&nbsp;×&nbsp;7.00&nbsp;cm. What force does air at 101,325&nbsp;Pa put on it?</span><span class="yfa"><span class="yf" id="s16-f1">A = <span class="gap"></span> m × <span class="gap"></span> m = <span class="gap"></span> m<sup>2</sup>; F&nbsp;=&nbsp;101,325&nbsp;N/m<sup>2</sup> × <span class="gap"></span> m<sup>2</sup> = <span class="gap"></span> N</span><span class="slot ya" data-b="s16-a1" data-label="answer 1">0.150&nbsp;m&nbsp;×&nbsp;0.0700&nbsp;m&nbsp;=&nbsp;0.01050&nbsp;m<sup>2</sup>;&nbsp;×&nbsp;101,325&nbsp;N/m<sup>2</sup>&nbsp;=&nbsp;1,064&nbsp;N</span></span></td></tr>
+        <tr><td><span class="yq">2. A sensor reads an absolute pressure of 620&nbsp;torr. What is that in atm?</span><span class="yfa"><span class="yf" id="s16-f2">620&nbsp;torr&nbsp;×&nbsp;1&nbsp;atm / <span class="gap"></span> torr = <span class="gap"></span> atm</span><span class="slot ya" data-b="s16-a2" data-label="answer 2">620&nbsp;torr&nbsp;×&nbsp;1&nbsp;atm&nbsp;/&nbsp;760&nbsp;torr&nbsp;=&nbsp;0.816&nbsp;atm</span></span></td></tr>
+        <tr><td><span class="yq">3. A car's door sticker asks for 35&nbsp;psi. What is that in kPa?</span><span class="yfa"><span class="yf" id="s16-f3">35&nbsp;psi × <span class="gap"></span> kPa&nbsp;/&nbsp;1&nbsp;psi = <span class="gap"></span> kPa</span><span class="slot ya" data-b="s16-a3" data-label="answer 3">35&nbsp;psi&nbsp;×&nbsp;6.895&nbsp;kPa&nbsp;/&nbsp;1&nbsp;psi&nbsp;=&nbsp;241&nbsp;kPa, a gauge pressure</span></span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The steps card is the deck's own order of work: write what is given, with units; say which pressures are gauge and which are absolute; pick the equation or the factor, the unit you have on the bottom; check the size of the answer. Beside step 4, say the reading's three checks for any conversion: Units, Size, Kind. I do: the reading's Finish it (we11), "A basketball is pumped to 8.0 psi on a gauge in Galveston, where the air is at 14.7 psi. What is the absolute pressure inside?" 8.0 psi + 14.7 psi = 22.7 psi absolute, about 1.5 times the air's pressure. Its hint: "Absolute pressure is always larger than the gauge reading." We do: the reading's On your own (we12), "The ball is carried in a backpack up the trail to Guadalupe Peak, where the U.S. Standard Atmosphere gives 10.6 psi. Its air keeps the same temperature and volume. What does the gauge read now?" 22.7 psi − 10.6 psi = 12.1 psi. The NBA rule: a game ball holds between 7.5 and 8.5 psi on its gauge. You do (plan call 9): row 1 is the reading's we2 (hint "Use pascals, not kilopascals, and square meters, not square centimeters."; its Not yet: "Change each side to meters first: 0.150 m × 0.0700 m. Then multiply the area by 101,325 N/m²."); row 2 is we9 (0.816 atm is also 82.7 kPa); row 3 is we8 (hint "A kPa is the smaller unit, so the number grows."; the 35 psi stays a gauge pressure after converting, the third check). The reading's Not yet for every row: "Write down what is given and what is asked, then check that the units cancel. Say which pressures are gauge and which are absolute." The bank's u72-r12, said: at the peak the gauge reads about 12.1 psi; 3.9 psi subtracts the drop in air pressure, and 8.0 psi forgets that the air outside changed.</aside>
+  <script>Deck.frames('s16',[
+    {show:"s16-steps",stage:"s16-sim:ball",t:0.25,note:"The steps of every task today: write what is given, with units; say which pressures are gauge and which are absolute; pick the equation or the factor, the unit you have on the bottom; check the size of the answer."},
+    {show:["s16-i", "s16-i1"],hide:"s16-steps",stage:"s16-sim:ball",t:0.25,note:"I do: a basketball reads 8.0 psi on a gauge in Galveston, where the air is at 14.7 psi. What is the absolute pressure inside? Think aloud: step 2, the 8.0 psi is a gauge pressure. The steps card steps back."},
+    {show:["s16-i2", "s16-i3", "s16-i4", "s16-i5"],stage:"s16-sim:ball/abs",t:0.5,note:"Absolute = gauge + atmospheric = 8.0 psi + 14.7 psi = 22.7 psi, about 1.5 times the air's pressure. The hint: absolute pressure is always larger than the gauge reading. The bar shows it."},
+    {show:["s16-w", "s16-w1"],hide:["s16-i1", "s16-i3"],t:0.5,note:"We do: carry the ball to Guadalupe Peak, where the air is 10.6 psi. What does the gauge read? Students say each step before the press: which pressure stays the same? The I-do card shrinks to its result."},
+    {show:["s16-w2", "s16-w3"],stage:"s16-sim:peak",t:0.5,note:"Gauge = absolute − atmospheric = 22.7 psi − 10.6 psi = 12.1 psi. The bar: the air part falls to 10.6, the gauge part rises to 12.1, the total stays 22.7."},
+    {show:"s16-c1",t:0.25,note:"The ball's air did not change. The air outside pushes less, so the gauge reads more. The NBA rule: a game ball holds 7.5 to 8.5 psi on its gauge."},
+    {show:["s16-yd", "s16-yq", "s16-ydt", "s16-f1", "s16-f2", "s16-f3"],hide:["s16-lc", "s16-steps", "s16-i", "s16-w", "s16-c1"],cls:{"s16": "yd"},t:0.5,note:"You do: three tasks in the notebook, one per row; the gauge steps back and the table takes the whole width. Show each step with its units. Each row has a frame; the word bank holds the numbers to fill in. Read the three rows aloud."},
+    {timer:180,label:"timer 3 min",t:3.0,note:"Three minutes of silent work. Circulate and read the units, not only the numbers. Hints: row 1, use pascals and square meters; row 3, a kPa is the smaller unit, so the number grows."},
+    {show:"s16-a1",hide:"s16-f1",t:0.25,note:"0.150 m × 0.0700 m = 0.01050 m²; 101,325 N/m² × 0.01050 m² = 1,064 N. The air on the other side of the phone balances it."},
+    {show:"s16-a2",hide:"s16-f2",t:0.25,note:"620 torr × 1 atm / 760 torr = 0.816 atm, which is also 82.7 kPa. An atm is a large unit, so the number is near 1."},
+    {show:"s16-a3",hide:"s16-f3",t:0.25,note:"35 psi × 6.895 kPa / 1 psi = 241 kPa. Like the 35 psi, it is a gauge pressure: converting units never changes the kind."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s17" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 7.2.1 to 7.2.3">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint: five steps.</p></div>
+    <ol class="rail"><li id="s17-r1">Think</li><li id="s17-r2">Talk</li><li id="s17-r3">Write</li><li id="s17-r4">Self-check</li><li id="s17-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s17-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s17-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s17-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s17-s4"><b class="lbl">Self-check</b><span>tick each criterion; did you say what pushes, and what pushes back?</span></li>
+        <li id="s17-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 18 to 20: think 30 s, talk 60 s, write 90 s, self-check, compare, as 7.1. The self-check adds the thread: "Did you say what pushes, and what pushes back?"</aside>
+  <script>Deck.frames('s17',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s17-r1": "now", "s17-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s17-r1": "done", "s17-s1": "", "s17-r2": "now", "s17-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s17-r1": "done", "s17-r2": "done", "s17-s1": "", "s17-s2": "", "s17-r3": "now", "s17-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s17-r1": "done", "s17-r2": "done", "s17-r3": "done", "s17-s1": "", "s17-s2": "", "s17-s3": "", "s17-r4": "now", "s17-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you say what pushes, and what pushes back?"},
+    {cls:{"s17-r1": "done", "s17-r2": "done", "s17-r3": "done", "s17-r4": "done", "s17-s1": "", "s17-s2": "", "s17-s3": "", "s17-s4": "", "s17-r5": "now", "s17-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s18" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 7.2.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s18-pr"><p>A student says the air is too light to push hard on anything. Use the 10.0&nbsp;cm card to explain the error.</p></div>
+    <ol class="rail"><li id="s18-r1">Think</li><li id="s18-r2">Talk</li><li id="s18-r3">Write</li><li id="s18-r4">Self-check</li><li id="s18-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s18-read" data-label="read"><p class="big">Read the question. How hard does the air push on the card?</p></div>
+        <div class="card phase" id="s18-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s18-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s18-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Air pushes about <span class="gap"></span> N on each cm<sup>2</sup>.</li><li>On the card, that is about <span class="gap"></span> N.</li><li>The card is not crushed because <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>10</span> <span>1,013</span> <span>the other side</span> <span>balance</span> <span>pulls</span></p></div>
+        <div class="card phase" id="s18-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>about 10&nbsp;N on each cm<sup>2</sup>?</li><li>about 1,013&nbsp;N on the card?</li><li>an equal push on the other side?</li></ul></div>
+        <div class="card phase reg" id="s18-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Air pushes about 10&nbsp;N on each cm<sup>2</sup>. On the card, that is about 1,013&nbsp;N. The card is not crushed because the air pushes on the other side too.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the self-check.</aside>
+  <script>Deck.frames('s18',[
+    {show:"s18-read",t:0.2,note:"Read the prompt aloud. Ask: what does the air push with on each square centimeter, and on the whole card?"},
+    {show:"s18-think",hide:"s18-read",cls:{"s18-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s18-talk",hide:"s18-think",cls:{"s18-r1": "done", "s18-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the air weighs almost nothing\" (Misconception 2 (the blueprint): \"The air is too light to push hard on anything.\" Its correction: \"Air at 1 atm pushes about 10 N on every square centimeter, more than a thousand newtons on a 10 cm square card.\")"},
+    {show:"s18-write",hide:"s18-talk",cls:{"s18-r2": "done", "s18-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s18-check",hide:"s18-pr",cls:{"s18-r3": "done", "s18-r4": "now"},t:0.025,note:"The question steps back for the criteria (the 35-word budget); the frames stay above them. Students tick each criterion they met and fix one line. Did they say what pushes, and what pushes back?"},
+    {show:"s18-sample",cls:{"s18-r4": "done", "s18-r5": "now"},t:0.025,note:"Compare with the sample. Reading §7.2.1: 101,325 Pa is about 10 N on each cm² (slide 6's skin card); on the card's 0.0100 m² that is about 1,013 N; the air pushes just as hard on its other side, so the pushes balance."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s19" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 7.2.2">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s19-pr"><p>A manometer's mercury stands 82&nbsp;mm higher on the open side. The air is at 745&nbsp;mm&nbsp;Hg.</p><p>Find the gas pressure. Do you add or subtract? Explain.</p></div>
+    <ol class="rail"><li id="s19-r1">Think</li><li id="s19-r2">Talk</li><li id="s19-r3">Write</li><li id="s19-r4">Self-check</li><li id="s19-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s19-read" data-label="read"><p class="big">Read the question. Which side is higher?</p></div>
+        <div class="card phase" id="s19-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s19-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s19-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The mercury is higher on the <span class="gap"></span> side.</li><li>So the gas pushes <span class="gap"></span> than the air.</li><li>Gas pressure&nbsp;=&nbsp;745&nbsp;mm&nbsp;Hg <span class="gap"></span> 82&nbsp;mm&nbsp;Hg = <span class="gap"></span> mm&nbsp;Hg.</li></ol><p class="bank"><b>Word bank:</b> <span>open</span> <span>gas</span> <span>harder</span> <span>weaker</span> <span>+</span> <span>−</span></p></div>
+        <div class="card phase" id="s19-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the mercury higher on the open side?</li><li>the gas pushes harder than the air?</li><li>add h to the air's pressure?</li></ul></div>
+        <div class="card phase reg" id="s19-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The mercury is higher on the open side. So the gas pushes harder than the air. Gas pressure&nbsp;=&nbsp;745&nbsp;mm&nbsp;Hg&nbsp;+&nbsp;82&nbsp;mm&nbsp;Hg&nbsp;=&nbsp;827&nbsp;mm&nbsp;Hg.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the self-check.</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-read",t:0.2,note:"Read the prompt aloud. This is slide 11's flask A. Ask: which way did the mercury move, and which side pushed harder?"},
+    {show:"s19-think",hide:"s19-read",cls:{"s19-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s19-talk",hide:"s19-think",cls:{"s19-r1": "done", "s19-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"subtract, because the gas side is lower\" (the bank's 663 mm Hg)."},
+    {show:"s19-write",hide:"s19-talk",cls:{"s19-r2": "done", "s19-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s19-check",hide:"s19-pr",cls:{"s19-r3": "done", "s19-r4": "now"},t:0.025,note:"The question steps back for the criteria (the 35-word budget); the frames stay above them. Students tick each criterion they met and fix one line. Did they say what pushes, and what pushes back?"},
+    {show:"s19-sample",cls:{"s19-r4": "done", "s19-r5": "now"},t:0.025,note:"Compare with the sample. The bank's u72-r9, written: the gas pushes the mercury toward the open side, so it is above the air pressure: 745 + 82 = 827 mm Hg. Its slips: 663 mm Hg (subtracting, right only if the mercury stood higher on the gas side) and 82 mm Hg (only the difference)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 7.2.3">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s20-pr"><p>At Guadalupe Peak, a mercury barometer stands about 549&nbsp;mm high.</p><p>At Galveston it stands about 760&nbsp;mm. Why is it lower at the peak?</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s20-read" data-label="read"><p class="big">Read the question. What does the air pressure come from?</p></div>
+        <div class="card phase" id="s20-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s20-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Air pressure comes from the <span class="gap"></span> of the air above.</li><li>At the peak, <span class="gap"></span> air lies above.</li><li>So the air holds the mercury only about <span class="gap"></span> mm high.</li></ol><p class="bank"><b>Word bank:</b> <span>weight</span> <span>less</span> <span>549</span> <span>760</span> <span>colder</span></p></div>
+        <div class="card phase" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the weight of the air above?</li><li>less air above the peak?</li><li>a shorter column, about 549&nbsp;mm?</li></ul></div>
+        <div class="card phase reg" id="s20-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Air pressure comes from the weight of the air above. At the peak, less air lies above. So the air holds the mercury only about 549&nbsp;mm high.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the self-check.</aside>
+  <script>Deck.frames('s20',[
+    {show:"s20-read",t:0.2,note:"Read the prompt aloud. Ask: what holds the column up (slide 9), and what is above the peak (slide 13)?"},
+    {show:"s20-think",hide:"s20-read",cls:{"s20-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s20-talk",hide:"s20-think",cls:{"s20-r1": "done", "s20-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"cold air has no pressure\" (the bank's second option; Misconception 3 (the blueprint): \"A barometer reads the same everywhere.\" Its correction: \"At Guadalupe Peak less air lies above, so it holds the mercury about 549 mm high instead of about 760 mm.\")"},
+    {show:"s20-write",hide:"s20-talk",cls:{"s20-r2": "done", "s20-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s20-check",hide:"s20-pr",cls:{"s20-r3": "done", "s20-r4": "now"},t:0.025,note:"The question steps back for the criteria (the 35-word budget); the frames stay above them. Students tick each criterion they met and fix one line. Did they say what pushes, and what pushes back?"},
+    {show:"s20-sample",cls:{"s20-r4": "done", "s20-r5": "now"},t:0.025,note:"Compare with the sample. The bank's u72-r11 and misconception 3, written: less air lies above the peak, so less weight of air presses down; the peak stands 2,667 m above sea level. Cold air still has pressure, and mountains do not push the air away."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s21" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 7.2.1 to 7.2.3">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s21-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s21-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>About 10&nbsp;N, the weight of a 1&nbsp;kg bag of sugar.</span></li></ol><p class="reason">101,325&nbsp;N on each m<sup>2</sup> is 10.1&nbsp;N on each cm<sup>2</sup>.</p></div>
+      <div class="card check done" id="s21-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>No: they are equal for all practical purposes.</span></li></ol><p class="reason">1&nbsp;atm is exactly 760&nbsp;torr, and 1&nbsp;torr&nbsp;=&nbsp;1&nbsp;mm&nbsp;Hg.</p></div>
+      <div class="card check done" id="s21-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Where does a mercury barometer stand lower: Galveston or Guadalupe Peak?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>Lower at Guadalupe Peak</span></li></ol><p class="reason">Less air lies above, so the column stands about 549&nbsp;mm, not 760.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s21-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>A hot, empty soda can is turned upside down into cold water. Why does it crumple the instant it goes in?</p></div>
+        <ol class="rail"><li id="s21-r1">Claim</li><li id="s21-r2">Evidence</li><li id="s21-r3">Reasoning</li><li id="s21-r4">Self-check</li><li id="s21-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s21-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s21-f1">At first the air inside and outside the can <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s21-f2" data-label="evidence">In the cold water, the steam inside <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s21-f3" data-label="reasoning">With almost no particles hitting the inside walls, <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s21-f4">Cooling alone would push far less because <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s21-bank"><b>Word bank:</b> <span>pressure</span> <span>collisions</span> <span>condense</span> <span>atmospheric pressure</span> <span>push</span> <span>vacuum</span> <span>kPa</span> <span>newtons per square centimeter</span></p></div>
+            <div class="card" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">the steam condenses</span></span><span class="chip"><span class="line">almost nothing pushes out</span></span><span class="chip"><span class="line">the air outside pushes in</span></span><span class="chip"><span class="line">cooling alone pushes far less</span></span></p></div>
+            <div class="card reg" id="s21-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>At first the air inside and outside the can pushed equally. In the cold water, the steam inside condensed to a few drops.</p></div>
+            <div class="card reg" id="s21-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>With almost no particles hitting the inside walls, the outside air pushed in. Cooling alone would leave 79.6&nbsp;kPa inside to push back.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters against the counts. Each reason is the anticipation guide's own feedback, cut: ag2 "Air at 1 atm pushes with 101,325 newtons on each square meter, which is 10.1 newtons on each square centimeter."; ag4 "1 atm is exactly 760 torr, and 1 torr equals 1 mm Hg to better than one part in a million."; ag3 "Less air lies above the peak, so the air holds the mercury about 549 mm high instead of about 760 mm." ag1 and ag5, said: the can is not pulled in, since a gas cannot pull; a tire gauge that reads zero still has air at about 1 atm in the tire. Then the CER exit ticket on the driving question, which stays on screen throughout. The four frames are the reading's own starters (its Summarize: "Answer the driving question in 3 to 4 sentences."), in claim, evidence and reasoning order; the bank is the reading's. The blueprint's assess line: "A correct number does not prove a correct setup." Ask for the reasoning, not only the 2.3 kPa. Collect the exit tickets.</aside>
+  <script>Deck.frames('s21',[
+    {show:["s21-A", "s21-p1"],t:0.5,note:"Question 1 again (said, not shown: the 35-word budget): how hard does the air push on 1 square centimeter of your skin? Answer 1: B, about 10 N, the weight of a 1 kg bag of sugar. 101,325 N on each m² is 10.1 N on each cm² (slide 6). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s21-p2",hide:"s21-p1",t:0.25,note:"Question 2 again (said, not shown): are the mm Hg and the torr very different units? Answer 2: C, no: they are equal for all practical purposes. 1 atm is exactly 760 torr, and 1 torr = 1 mm Hg (slide 10)."},
+    {show:"s21-p3",hide:"s21-p2",t:0.25,note:"Question 3 again: where does a mercury barometer stand lower, Galveston or Guadalupe Peak? Answer 3: A, lower at Guadalupe Peak. Less air lies above, so the column stands about 549 mm, not 760 (slide 13)."},
+    {show:["s21-B", "s21-fr", "s21-f1"],hide:"s21-A",cls:{"s21-r1": "now"},t:0.5,note:"Exit ticket on the driving question. Claim first: at first, how did the air inside and outside the can push?"},
+    {show:"s21-f2",cls:{"s21-r1": "done", "s21-r2": "now"},t:0.25,note:"Evidence: what the steam inside did in the cold water (slide 8)."},
+    {show:["s21-f3", "s21-f4"],cls:{"s21-r2": "done", "s21-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: what pushes, and what stopped pushing back? Then why cooling alone would push far less. Three minutes of writing."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.25,note:"Self-check with the four chips: the steam condenses; almost nothing pushes out; the air outside pushes in; cooling alone pushes far less."},
+    {show:"s21-sample",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.25,note:"Compare the claim and the evidence with the sample."},
+    {show:"s21-sample2",hide:["s21-fr", "s21-check", "s21-sample"],t:0.25,note:"Compare the reasoning with the sample; the second card replaces the first (the 35-word budget). A correct number does not prove a correct setup. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s22-t1"><span><b class="mono lbl">7.2.1</b> explain pressure as the push of particles hitting a surface</span><span class="rev small">Review: slides 6 to 8</span></li>
+        <li id="s22-t2"><span><b class="mono lbl">7.2.2</b> read a barometer and a manometer, and convert pressure units</span><span class="rev small">Review: slides 9 to 11</span></li>
+        <li id="s22-t3"><span><b class="mono lbl">7.2.3</b> tell gauge from absolute pressure, and explain the drop with altitude</span><span class="rev small">Review: slides 12, 13</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s22',[
+    {t:0.25,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s22-t1": "now"},label:"target 1",t:0.25,note:"Fingers for target 7.2.1: read it aloud. Note who shows 1 and point to the review slides."},
+    {cls:{"s22-t1": "", "s22-t2": "now"},label:"target 2",t:0.25,note:"Fingers for target 7.2.2: read it aloud. Note who shows 1 and point to the review slides."},
+    {cls:{"s22-t1": "", "s22-t2": "", "s22-t3": "now"},label:"target 3",t:0.25,note:"Fingers for target 7.2.3: read it aloud. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s23" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 7.2">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a mercury barometer in front of a mountain"><use href="#ic-m1"/></svg><b>Barometer readings</b><span>4 tasks</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a pressure in the middle with arrows out to other units"><use href="#ic-m2"/></svg><b>Unit conversions</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a gauge dial beside a stacked bar of absolute pressure"><use href="#ic-m3"/></svg><b>Gauge and absolute</b><span>4 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 7.3 squeezes a gas and measures how its pressure changes.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 7.2: Barometer readings (4 tasks, one for each Texas place), Unit conversions (4 cases), Gauge and absolute (4 cases). They fill the rest of period 2, about 20 minutes. The reading's Next: "Missions for Lesson 7.2: Barometer readings, Unit conversions, and Gauge and absolute. Lesson 7.3 then squeezes a gas and measures how its pressure changes." (shortened to one line).</aside>
+  <script>Deck.frames('s23',[
+    {t:0.5,note:"Point to the three missions; they fill the rest of the period. Next: Lesson 7.3 squeezes a gas and measures how its pressure changes."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>

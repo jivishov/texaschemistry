@@ -1,0 +1,750 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-boyle" viewBox="0 0 160 120"><rect x="10" y="20" width="96" height="34" rx="4" class="f-card2 k-ink" stroke-width="4"/><path d="M106 37h30M136 24v26" class="k-ink" stroke-width="5" stroke-linecap="round"/><rect x="10" y="70" width="48" height="34" rx="4" class="f-card2 k-ink" stroke-width="4"/><path d="M58 87h60M118 74v26" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M146 87h-16M136 79l-8 8 8 8" fill="none" class="k-an" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-inv" viewBox="0 0 160 120"><path d="M18 8v96h132" fill="none" class="k-ink" stroke-width="5"/><path d="M30 14C38 64 58 84 140 90" fill="none" class="k-an" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="ic-dir" viewBox="0 0 160 120"><path d="M18 8v96h132" fill="none" class="k-ink" stroke-width="5"/><path d="M18 104L138 18" fill="none" class="k-an" stroke-width="6" stroke-linecap="round"/></symbol>
+<symbol id="ic-sensor" viewBox="0 0 160 120"><rect x="6" y="18" width="92" height="22" rx="4" class="f-card2 k-ink" stroke-width="4"/><path d="M98 29h20M118 16v26" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M12 40v24" class="k-ink" stroke-width="5"/><rect x="6" y="64" width="112" height="48" rx="8" class="f-card k-ink" stroke-width="4"/><rect x="20" y="74" width="84" height="28" rx="4" class="f-card2 k-an" stroke-width="3"/></symbol>
+<symbol id="ic-rand" viewBox="0 0 160 120"><path d="M10 60h140" class="k-muted" stroke-width="4" stroke-dasharray="10 7"/><circle cx="26" cy="46" r="9" class="f-card2 k-an" stroke-width="4"/><circle cx="58" cy="74" r="9" class="f-card2 k-an" stroke-width="4"/><circle cx="90" cy="40" r="9" class="f-card2 k-an" stroke-width="4"/><circle cx="122" cy="78" r="9" class="f-card2 k-an" stroke-width="4"/></symbol>
+<symbol id="ic-sys" viewBox="0 0 160 120"><path d="M10 40h140" class="k-muted" stroke-width="4" stroke-dasharray="10 7"/><path d="M10 82h140" class="k-ink" stroke-width="3"/><circle cx="26" cy="82" r="9" class="f-card2 k-an" stroke-width="4"/><circle cx="58" cy="82" r="9" class="f-card2 k-an" stroke-width="4"/><circle cx="90" cy="82" r="9" class="f-card2 k-an" stroke-width="4"/><circle cx="122" cy="82" r="9" class="f-card2 k-an" stroke-width="4"/><path d="M140 48v24M132 64l8 8 8-8" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-m1" viewBox="0 0 160 120"><rect x="8" y="14" width="90" height="26" rx="4" class="f-card2 k-ink" stroke-width="4"/><path d="M98 27h22M120 16v22" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M14 40v20" class="k-ink" stroke-width="5"/><rect x="8" y="60" width="70" height="44" rx="8" class="f-card k-ink" stroke-width="4"/><rect x="18" y="70" width="50" height="24" rx="4" class="f-card2 k-an" stroke-width="3"/><path d="M96 64h52M96 80h52M96 96h52" class="k-ink" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-m2" viewBox="0 0 160 120"><rect x="10" y="22" width="100" height="30" rx="4" class="f-card2 k-ink" stroke-width="4"/><path d="M110 37h28M138 24v26" class="k-ink" stroke-width="5" stroke-linecap="round"/><rect x="10" y="72" width="60" height="30" rx="4" class="f-card2 k-ink" stroke-width="4"/><path d="M70 87h44M114 74v26" class="k-ink" stroke-width="5" stroke-linecap="round"/><path d="M126 66v-10M126 98v10" class="k-muted" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-m3" viewBox="0 0 160 120"><rect x="30" y="10" width="100" height="100" rx="10" fill="none" class="k-muted" stroke-width="4" stroke-dasharray="12 8"/><path d="M48 22h64v76H48Z" class="f-gold k-ink" stroke-width="4" stroke-linejoin="round"/><path d="M48 32h64M48 88h64" class="k-edge" stroke-width="3"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Pressure and volume: Boyle's law" data-sec="Lesson 7.3" data-ref="Reading §7.3">
+  <h2>Pressure and volume: Boyle's law</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Driving question</p><p>A sealed bag of chips rides from Houston up to the McDonald Observatory. Why is it puffed up tight when it gets there?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The reading's question, "Why is a sealed bag of chips from Houston puffed up tight by the time it reaches the McDonald Observatory?" (20 words), is split on screen into two sentences of 14 words or fewer with its words and meaning kept (plan call 3). The blueprint's long form, with its scene: "A family drives a sealed bag of chips from Houston up Mount Locke to the McDonald Observatory, with the car kept near one temperature." Slide 3 shows the scene; slide 13 answers it; the exit ticket (slide 21) argues it. <b>Pacing.</b> One and a half periods. Period 1 is slides 1 to 14, about 46 minutes: the hook, the launch, the three objectives and the one-picture summary. Period 2 starts at slide 15 with the warm-up: about 28 minutes of routines (slides 15 to 23), then the missions fill the rest. If period 1 runs long, slide 10 (the J-tube and the history) moves to period 2 after the warm-up (period 1 about 42.5 minutes, period 2 about 31.75); say "two halves" (plan call 2). <b>Order.</b> Unit 7: 7.1 the model of moving particles; 7.2 pressure from collisions; 7.3 pressure and volume, with the amount of gas and the temperature held; 7.4 temperature; 7.5 all four quantities together; 7.6 mixtures of gases. <b>Left out today.</b> Changes of temperature (7.4), the amount of gas and the law that joins all four quantities (7.5), and mixtures (7.6) stay out: every gas on these slides keeps one amount and one temperature. <b>Models.</b> The piston box is a model: flat, slowed down, the particles drawn larger, and so closer than in air; its caption prints how much it is slowed and how much larger the particles are drawn, and ends "Colors are a code." The sealed syringe of the hook, the syringe lab, the syringe of slide 11, the pump and the bag are drawings with the reading's calculated readings, so each carries the badge "Simulation only."; the J-tube is a drawing to scale, because mercury is toxic; the trip is a drawing of the reading's drive. <b>Safety for the whole deck</b> (the blueprint's 1(C)): "mercury appears only in drawings, sealed containers are never heated, and pressurized cylinders appear only as simulations." The deck runs no lab: the syringe and the sensor are a model of a school lab. Never heat a sealed container. <b>Honors.</b> The reading's Honors box ("Why the plunger is pushed slowly") is in slide 7's notes only: never on screen, never assessed. <b>Sources</b> (the reading's list): OpenStax Chemistry 2e, 9.2 (Boyle's law, P against V and P against 1/V); the Science History Institute on Robert Boyle (New Experiments Physico-Mechanicall, 1660, and its second edition of 1662); the Wellcome Collection and the Internet Archive scan of Boyle's Defence against Franciscus Linus (London, 1662: the J-tube table and "Mr. Townly's Theory"); Richard Towneley (C. Webster, 1965); Encyclopaedia Britannica on Edme Mariotte (1676); Franciscus Linus; the U.S. Standard Atmosphere, 1976 (the air pressures at Houston and the observatory); the McDonald Observatory (2,057 m; the Davis Mountains); the U.S. EPA on mercury. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"One and a half periods. Read the driving question aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="A syringe sealed with a finger" data-sec="Hook" data-ref="Reading §7.3.1 (an everyday squeeze)">
+  <h2>A syringe sealed with a finger</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="seal" aria-label="A syringe full of air drawn from the side, a finger sealing its tip at the left: the plunger is pushed in and an arrow inside shows the air pushing back, growing as the air gets less room; let go, the plunger springs back to its start."></div>
+    <div class="card band fband" id="s02-band"><div class="stack">
+      <p class="line" id="s02-l0">A syringe full of air. A finger seals its tip.</p>
+      <p class="line" id="s02-l1" data-label="predict">Push the plunger in. What will you feel?</p>
+      <p class="line" id="s02-l2" data-label="push">The air pushes back. The further you push, the harder it pushes.</p>
+      <p class="line" id="s02-l3" data-label="predict">Now let go. What will the plunger do?</p>
+      <p class="line" id="s02-l4" data-label="let go">It springs back to where it started.</p>
+      <div class="anl" id="s02-an" data-label="an everyday puzzle"><p class="tag">An everyday puzzle</p><p class="anlt">No air got in or out. Why does the air push back harder in less room?</p></div>
+    </div><p class="simcap lbl" id="s02-band-m0" data-cap="s02-sim" data-k="0" data-label="model caption" data-zoom="caption"></p><div class="srow"><p class="sbadge" id="s02-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 24l7-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Simulation only.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §7.3.1 opener, the hook at kid level (plan call 4): "Seal a syringe's tip with your finger. Push the plunger. The air inside pushes back harder as you go. Let go, and the plunger springs back." No particles and no numbers yet. Said, not shown: "The amount of air is the same. The temperature is the same. Only the volume changed." Slide 6 answers the puzzle. The badge "Simulation only." (the standing word: the reading gives no safety line for this scene, and the blueprint's data notes call these drawn diagrams with calculated readings, labeled as simulations). Listen for the bank's u73-r1 wrong ideas: "the particles shrink, so more of them fit" and "they move faster, so they hit harder" (Misconception 1 (the blueprint): "Squeezing a gas makes its particles hit the walls harder." Its correction: "At the same temperature the particles move just as fast. They hit more often, because they have half the space to cross.")</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:still",focus:"s02-sim",t:0.25,note:"A syringe full of air. A finger seals its tip, so no air can get in or out. The badge \"Simulation only.\" is the standing word: the reading gives no safety line for this scene. Ask: what is inside the syringe?"},
+    {show:"s02-l1",hide:"s02-l0",t:0.5,note:"Prediction: push the plunger in. What will you feel? Students say it to a partner. Collect two answers; do not judge."},
+    {show:"s02-l2",hide:"s02-l1",stage:"s02-sim:push",t:0.25,note:"The air pushes back. The further you push, the harder it pushes: the inside arrow grows as the air gets less room. The prediction's answer."},
+    {show:"s02-l3",hide:"s02-l2",t:0.5,note:"Prediction: now let go. What will the plunger do? Hands up for \"stays\", \"springs back\", \"goes further in\"."},
+    {show:"s02-l4",hide:"s02-l3",stage:"s02-sim:let",t:0.25,note:"It springs back to where it started. Say the reading's lines: the amount of air is the same; the temperature is the same; only the volume changed."},
+    {show:"s02-an",hide:"s02-l4",cue:"slide 3: A bag of chips",t:0.25,note:"An everyday puzzle, left open: no air got in or out, so why does the air push back harder in less room? Listen for \"the particles shrink, so more of them fit\" and \"they move faster, so they hit harder\" (misconception 1). Slide 6 answers it."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="A bag of chips goes up a mountain" data-sec="Launch" data-ref="Reading §7.3 opener">
+  <h2>A bag of chips goes up a mountain</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="trip" aria-label="A road drawn from the side, from Houston at the left up Mount Locke to the McDonald Observatory at the right; a car drives up the road while, in an inset, the bag of chips in the car puffs up from slack to tight."></div>
+    <div class="card band fband" id="s03-band"><div class="stack">
+      <p class="line" id="s03-l0">A family buys a bag of chips in Houston. The bag is sealed and slack.</p>
+      <p class="line" id="s03-l1" data-label="predict">On the drive up, how much bigger will the bag get?</p>
+      <p class="line" id="s03-l2" data-label="the drive">They drive west into the Davis Mountains, up Mount Locke. The car stays near one temperature.</p>
+      <p class="line" id="s03-l3" data-label="the top">At the McDonald Observatory, the bag is puffed up tight like a pillow.</p>
+      <p class="line" id="s03-l4" data-label="sealed">Nobody opened it. Nothing was added.</p>
+    </div>
+    <p class="simcap lbl" id="s03-band-m0" data-cap="s03-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>A sealed bag of chips rides from Houston up to the McDonald Observatory. Why is it puffed up tight when it gets there?</p></div>
+    <div class="qrow" id="s03-st" data-label="write 60 s"><div><ol class="frames"><li>I think the bag puffs up because <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span>air outside</span> <span>pushes</span> <span>less</span> <span>gas inside</span></p></div><div class="timer"></div></div>
+  </div>
+  <aside class="notes">The reading's opener: "A family buys a bag of chips in Houston. They drive west to the McDonald Observatory, in the Davis Mountains. They drive up to the big telescopes at the top of Mount Locke. There, the bag is puffed up tight like a pillow. Nobody opened it. Nothing was added. The car stayed near the same temperature." The blueprint's long driving question: "A family drives a sealed bag of chips from Houston up Mount Locke to the McDonald Observatory, with the car kept near one temperature." The trip is a drawing of the reading's drive (no apparatus, no readings), so it carries its caption and no badge. The bag in the inset follows the reading's model: it grows until its film is taut at 1.65 L, then holds that shape for the rest of the climb. Collect the size guesses: slide 13 returns to them (1.50 L in Houston, 1.65 L at the top). The bank hints without answering. The exit ticket (slide 21) argues the question.</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:hou",focus:"s03-sim",t:0.25,note:"A family buys a bag of chips in Houston. The bag is sealed and slack. Ask: what is inside the bag besides chips? Gas, to cushion them."},
+    {show:"s03-l1",hide:"s03-l0",t:0.5,note:"Prediction: on the drive up, how much bigger will the bag get? The cover says it puffs up, not how much. Students write a guess: a little, twice as big, more. Collect three guesses for slide 13."},
+    {show:"s03-l2",hide:"s03-l1",stage:"s03-sim:drive",t:0.5,note:"They drive west into the Davis Mountains, up Mount Locke. The car stays near one temperature, so the temperature is not the cause. Watch the bag in the inset."},
+    {show:"s03-l3",hide:"s03-l2",stage:"s03-sim:top",t:0.25,note:"At the McDonald Observatory, 6,750 ft up, the bag is puffed up tight like a pillow."},
+    {show:"s03-l4",hide:"s03-l3",t:0.25,note:"Nobody opened it. Nothing was added. Ask: so what changed? Do not answer yet."},
+    {show:"s03-dq",hide:["s03-sim", "s03-band"],t:0.25,note:"Read the driving question. Students copy it at the top of the notebook page."},
+    {show:"s03-st",timer:60,t:1.5,note:"Sixty seconds with the starter and the bank. Collect two answers; do not correct. Slide 13 answers the question; the exit ticket (slide 21) argues it."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §7.3 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="scale lbl"><span>A&nbsp;=&nbsp;1 finger</span><span>B&nbsp;=&nbsp;2 fingers</span><span>C&nbsp;=&nbsp;3 fingers</span></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Squeeze a gas into half the space at one temperature. What happens to its pressure?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>It goes up, but less than double.</span></li><li class="opt"><b>B</b><span>It doubles.</span></li><li class="opt"><b>C</b><span>It goes up four times.</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Graph a gas's pressure against its volume, at one temperature. What shape do you get?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>A curve</span></li><li class="opt"><b>B</b><span>A straight line going up</span></li><li class="opt"><b>C</b><span>A straight line going down</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">A sealed chip bag rides up a mountain. What does its gas do?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Nothing: it is sealed.</span></li><li class="opt"><b>B</b><span>It spreads to match the outside air.</span></li><li class="opt"><b>C</b><span>It stops once the film is tight, at a higher pressure.</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 21 returns all three answers (B, A, C). The questions are the reading's anticipation guide statements ag2, ag3 and ag5 as A, B or C; the options are the deck's own. Q1's options all go up, because slide 2 has already shown the push back growing (plan call 19). ag1 ("Squeezing a gas slowly into half the space, so that its temperature stays the same, makes its particles hit the walls harder.") is slide 6's prediction; ag4 ("Robert Boyle published his pressure and volume measurements in 1662.") is slide 10's history.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.5,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide."},
+    {show:"s04-q2",hide:"s04-q1",t:0.75,note:"Count hands. Listen for \"a straight line going down\" (misconception 2)."},
+    {show:"s04-q3",hide:"s04-q2",t:0.75,note:"Count hands. Listen for \"it spreads until it matches the outside air\" (misconception 5). Keep the three counts for slide 21."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §7.3 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
+        <li><b>7.3.1</b><span>explain with particle hits why less room means more pressure.</span></li>
+        <li><b>7.3.2</b><span>record and graph syringe data, and find its errors.</span></li>
+        <li><b>7.3.3</b><span>use Boyle's law, and explain the free and the taut bag.</span></li></ul></div>
+      <div class="words" id="s05-wa" data-label="words 1 to 3">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a long air column, then a short one, its plunger pushed in"><use href="#ic-boyle"/></svg><p class="t">Boyle's law</p><p class="es">ley de Boyle</p><p class="m">For a fixed amount of gas at one temperature, P₁V₁ = P₂V₂.</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a curve falling steeply, then flattening"><use href="#ic-inv"/></svg><p class="t">inversely proportional</p><p class="es">inversamente proporcional</p><p class="m">Their product stays the same: double one, and the other halves.</p></div>
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a straight line rising from zero"><use href="#ic-dir"/></svg><p class="t">directly proportional</p><p class="es">directamente proporcional</p><p class="m">Their ratio stays the same: double one, and the other doubles.</p></div>
+      </div>
+      <div class="words" id="s05-wb" data-label="words 4 to 6">
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a syringe joined by a tube to a sensor box with a window"><use href="#ic-sensor"/></svg><p class="t">pressure sensor</p><p class="es">sensor de presión</p><p class="m">An instrument that measures a gas's pressure, usually in kilopascals.</p></div>
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: four points scattered above and below a dashed line"><use href="#ic-rand"/></svg><p class="t">random error</p><p class="es">error aleatorio</p><p class="m">Readings scatter above and below the true value. Averaging reduces it.</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: four points all shifted below a dashed line"><use href="#ic-sys"/></svg><p class="t">systematic error</p><p class="es">error sistemático</p><p class="m">Every reading shifts the same way. More readings do not remove it.</p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span><svg class="sw" viewBox="0 0 40 46" aria-hidden="true"><path d="M12 4v38" class="k-ink" stroke-width="4"/><path d="M22.3 7A59.3 59.3 0 0 1 22.3 39" fill="none" class="k-an" stroke-width="6" stroke-linecap="round"/></svg>pressure (P)</span><span><i class="i-t">T</i>temperature (T)</span><span><i class="i-n">#</i>particles (number, speed, energy)</span><span><svg class="sw" viewBox="0 0 42 46" aria-hidden="true"><circle cx="21" cy="23" r="17" class="f-n2 k-ink" stroke-width="3"/></svg>gas particle (color = which gas)</span></div>
+  </div>
+  <aside class="notes">The Unit 7 color code (7.1's, plan section 3), the four legend entries word for word: pressure (P) is blue (the wall-hit marks on slide 6, an arc just outside the wall line; every pressure value and unit, the sensor's digits, the gauge's needle); temperature (T) is a burnt orange of its own (the 300 K chip, "room temperature", "car kept near one temperature"); particles (number, speed, energy) violet (lilac in the dark theme: "10 molecules"); the gas particle in the reading's species color with a dark outline: 7.3 draws one gas, nitrogen, so the swatch shows its disc only (7.1 showed three; plan call 17). Volume is ink with its unit and an outlined shape (no legend entry). The six words are the glossary's, each meaning cut to 14 words or fewer, with the Spanish cognates; Boyle's law is also "ley de Boyle-Mariotte" (slide 10). The glossary's full meanings: Boyle's law, "For a fixed amount of an ideal gas at a constant temperature, the pressure is inversely proportional to the volume: P₁V₁ = P₂V₂. Halve the volume and the pressure doubles. Real gases follow it closely at low pressures."; inversely proportional, "Two quantities are inversely proportional when their product stays the same: if one is multiplied by 2, the other is divided by 2. A graph of one against 1 over the other is a straight line through the origin."; directly proportional, "Two quantities are directly proportional when their ratio stays the same: if one is multiplied by 2, so is the other. A graph of one against the other is a straight line through the origin."; pressure sensor, "An electronic instrument that measures the pressure of a gas and sends the reading to a computer or calculator, usually in kilopascals. School labs use it in place of a mercury manometer."; random error, "Error that scatters readings both above and below the true value, from small changes no one controls, such as the last digit of a sensor flickering. Taking more readings and averaging reduces it."; systematic error, "Error that shifts every reading the same way, such as gas in a sensor's tube that a syringe's scale does not count. Calibration or a better method removes it; more readings do not." From Lesson 7.2, said: absolute pressure (presión absoluta), the whole pressure measured from zero, and gauge pressure (presión manométrica), the pressure above the air's.</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.5,note:"Read the three targets. Students copy 7.3.1 to 7.3.3. They rate themselves on slide 22."},
+    {show:"s05-wa",hide:"s05-ican",t:0.75,note:"Choral reading: English term, then the Spanish cognate. Boyle's law (ley de Boyle): for a fixed amount of gas at one temperature, P one V one equals P two V two. Inversely proportional: their product stays the same. Directly proportional: their ratio stays the same."},
+    {show:"s05-wb",hide:"s05-wa",t:0.75,note:"Pressure sensor (sensor de presión): it measures a gas's pressure, usually in kilopascals. Random error: readings scatter above and below; averaging reduces it. Systematic error: every reading shifts the same way; more readings do not remove it."},
+    {show:"s05-leg",t:0.5,note:"Color code: pressure blue, temperature burnt orange, particles violet, and the gas its own color with a dark outline. Colors are a code: every box says so."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Pressure and volume" data-sec="Particles" data-ref="Reading §7.3.1">
+  <h2>Pressure and volume</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="piston" aria-label="A model cylinder 12 nanometers long holding 10 nitrogen molecules at 300 kelvins, a piston at its right end; a short arc marks each hit on a wall and on the piston; the piston moves in slowly to half the length, and the marks come more often on each part of the wall."></div>
+    <div class="ptrow rows b22" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="the model">A model: 10 nitrogen molecules in a cylinder at 300&nbsp;K.</p>
+      <p class="caprow" id="s06-p1" data-label="wall hits">Each mark is one hit on a wall.</p>
+      <p class="caprow" id="s06-p2" data-label="predict">Push the piston in to half the space. Will each hit be harder?</p>
+      <p class="caprow" id="s06-p3" data-label="push the piston">The piston moves in slowly. The walls keep the gas at 300&nbsp;K.</p>
+      <p class="caprow" id="s06-p4" data-label="the picture again">Same speeds, twice as crowded: more hits on each part of the wall.</p>
+      <p class="caprow c50" id="s06-p5" data-label="the thread">Less room, more hits.</p>
+    </div><p class="simcap lbl" id="s06-row-m0" data-cap="s06-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover pchk" id="s06-cq" data-label="check">      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">Why does a smaller volume raise the pressure, at one temperature?</p>
+        <ol class="opts col1" id="s06-opts" data-lay="col"><li class="opt" id="s06-a" data-ok="0" data-fb="At the same temperature each hit is, on average, just as hard as before."><b>A</b><span>The particles hit the walls harder.</span></li><li class="opt" id="s06-b" data-ok="1" data-fb="Right. They move just as fast, but they are crowded closer together."><b>B</b><span>The same particles hit each part of the wall more often.</span></li><li class="opt" id="s06-c" data-ok="0" data-fb="In the kinetic theory the particles exert no forces on each other between collisions."><b>C</b><span>The particles push each other apart.</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">B. They move just as fast, but they are crowded closer together.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s06-cv" data-label="rule"><div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Same temperature: the particles move just as fast.</p><p class="big">Each hit is just as hard.</p><p class="big">Half the space: twice as many hits on each part of the wall.</p><p class="big">So about twice the pressure.</p></div></div>
+    <div class="pcover" id="s06-cv2" data-label="card">      <div class="card" id="s06-c1" data-label="inversely proportional"><p class="tag">Pressure and volume</p><p>Their product stays the same: pressure and volume are inversely proportional.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §7.3.1: "The temperature is the same. So the particles move just as fast. Each hit is just as hard. But in half the space, the particles are twice as crowded. Twice as many reach each part of the wall each second. So the pressure is about twice as large." "So pressure and volume are inversely proportional. Multiply one by a number, and the other is divided by it. Their product stays the same. This is true for a fixed amount of gas at one temperature." The box is the deck's model (plan call 7): 10 nitrogen molecules, not the reading's 40, drawn 2.5 times their real size, so the discs cover 8.7% of the cylinder full and 17.5% at half; the walls hold 300 K. It prints no pressure and no hit count: the numbers come from the syringe lab (slide 7). The reading's own piston (40 molecules, 100% to 33%) is its Try it; u73-s1's third of the volume is warm-up question 1 (slide 15). The check is u73-s2, the thread's source: the thread first appears on the answer picture, after the answer (plan call 21). The bank's u73-r1 and u73-r2 are asked aloud. Misconception 1 (the blueprint): "Squeezing a gas makes its particles hit the walls harder." Its correction: "At the same temperature the particles move just as fast. They hit more often, because they have half the space to cross."</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-p0", "s06-sim", "s06-row"],stage:"s06-sim:full/still",focus:"s06-sim",t:0.25,note:"A model: 10 nitrogen molecules in a cylinder at 300 K, the piston at its right end. The caption says how much it is slowed and how much larger the molecules are drawn. Ask: what do the particles do?"},
+    {show:"s06-p1",hide:["s06-p0"],stage:"s06-sim:full",t:0.25,note:"The molecules move. Each short blue arc marks one hit on a wall, the piston's face included. These hits are the pressure (Lesson 7.2)."},
+    {show:"s06-p2",hide:["s06-p1"],t:0.5,note:"Prediction (the reading's ag1): push the piston in to half the space. Will each hit be harder? Hands up for yes, then no. Count; do not judge. Listen for \"they hit harder\" and \"they speed up\" (misconception 1)."},
+    {show:"s06-p3",hide:["s06-p2"],stage:"s06-sim:half",t:0.5,note:"The piston moves in slowly over three seconds. The walls keep the gas at 300 K, so the molecules move just as fast. Watch the marks: they come more often on each part of the wall."},
+    {show:["s06-check", "s06-cq"],hide:["s06-sim", "s06-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone, its subject in its stem. Ask aloud the bank's u73-r1 (the particles at the same speeds, or faster, or shrunk?) and u73-r2 (100% to 50% at 300 K: about double, about half, or the same?)."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-b": "right", "s06-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). B is right: the same particles hit each part of the wall more often. They move at the same speeds, but they are crowded closer together, so more of them reach each part of the wall each second. A (harder hits): at the same temperature each hit is, on average, just as hard as before. C (pushing apart): in the kinetic theory the particles exert no forces on each other between collisions. u73-r2's wrong answers, said: \"It about halves\" is the direction for a gas given more room; \"It stays the same\" forgets that the volume sets how often the hits come."},
+    {show:["s06-p4", "s06-p5", "s06-sim", "s06-row"],hide:["s06-cq", "s06-p3"],focus:"s06-sim",t:0.25,note:"The answer's picture: the same box at half the volume, still moving. Same speeds, twice as crowded: more hits on each part of the wall. The thread for today, said together: less room, more hits."},
+    {show:["s06-rule", "s06-cv"],hide:["s06-sim", "s06-row"],t:1.0,note:"Students copy the rule card: same temperature, the particles move just as fast, so each hit is just as hard; half the space gives twice as many hits on each part of the wall; so about twice the pressure."},
+    {show:["s06-c1", "s06-cv2"],hide:"s06-cv",t:0.25,note:"Plain words first: their product stays the same. The term: pressure and volume are inversely proportional. Multiply one by a number, and the other is divided by it."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="A syringe and a pressure sensor" data-sec="Syringe lab" data-ref="Reading §7.3.2">
+  <h2>A syringe and a pressure sensor</h2>
+  <div class="body">
+    <div class="sim" id="s07-sim" data-sim="lab" aria-label="A syringe drawn from the side with a scale from 0 to 20 milliliters, joined by a short tube to a pressure sensor whose window shows the reading in kilopascals; the plunger is pushed in 2.0 milliliters at a time, and the window shows dashes while it moves, then the new reading."></div>
+    <div class="ptrow rows b21s" id="s07-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s07-p0" data-label="the lab">A school lab: a syringe joined to a pressure sensor by a short tube.</p>
+      <p class="caprow" id="s07-p1" data-label="predict">Each step is 2.0&nbsp;mL. <br>Will each step raise the pressure by the same amount?</p>
+      <p class="caprow c50" id="s07-p2" data-label="2.0 mL in">112.4&nbsp;kPa: up 11.1&nbsp;kPa.</p>
+      <p class="caprow" id="s07-p3" data-label="the last step">Each step raised it more: up 31.0&nbsp;kPa at the last.</p>
+      <p class="caprow" id="s07-p4" data-label="half the volume">Half the volume, 10.0&nbsp;mL: 195.3&nbsp;kPa, about twice.</p>
+      <p class="caprow" id="s07-p5" data-label="P × V">P × V: 2,026&nbsp;kPa·mL at 20.0&nbsp;mL and 1,953 at 10.0&nbsp;mL.</p>
+      <p class="caprow" id="s07-p6" data-label="close">Close, within 4%. But it falls a little each step.</p>
+    </div><p class="simcap lbl" id="s07-row-m0" data-cap="s07-sim" data-k="0" data-label="model caption" data-zoom="caption"></p><div class="srow"><p class="sbadge" id="s07-row-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 24l7-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Simulation only.</p></div></div>
+    <div class="sidecol tcol" id="s07-side">
+      <table class="tbl rd" id="s07-tbl" data-label="readings table">
+        <thead><tr><th>V (mL)</th><th>P (kPa)</th><th><span class="tv" data-b="s07-pv" data-label="P × V">P × V<br>(kPa·mL)</span></th></tr></thead>
+        <tbody>
+          <tr><td><span class="tv" data-b="s07-r1" data-label="20.0 mL">20.0</span></td><td class="pc"><span class="tv" data-b="s07-r1">101.3</span></td><td><span class="tv" data-b="s07-pv">2,026</span></td></tr>
+          <tr><td><span class="tv" data-b="s07-r2" data-label="18.0 mL">18.0</span></td><td class="pc"><span class="tv" data-b="s07-r2">112.4</span></td><td><span class="tv" data-b="s07-pv">2,023</span></td></tr>
+          <tr><td><span class="tv" data-b="s07-r3" data-label="16.0 mL">16.0</span></td><td class="pc"><span class="tv" data-b="s07-r3">125.2</span></td><td><span class="tv" data-b="s07-pv">2,003</span></td></tr>
+          <tr><td><span class="tv" data-b="s07-r4" data-label="14.0 mL">14.0</span></td><td class="pc"><span class="tv" data-b="s07-r4">142.8</span></td><td><span class="tv" data-b="s07-pv">1,999</span></td></tr>
+          <tr><td><span class="tv" data-b="s07-r5" data-label="12.0 mL">12.0</span></td><td class="pc"><span class="tv" data-b="s07-r5">164.3</span></td><td><span class="tv" data-b="s07-pv">1,972</span></td></tr>
+          <tr><td><span class="tv" data-b="s07-r6" data-label="10.0 mL">10.0</span></td><td class="pc"><span class="tv" data-b="s07-r6">195.3</span></td><td><span class="tv" data-b="s07-pv">1,953</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pcover pchk" id="s07-cq" data-label="check">      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s07-q">In the syringe lab, which quantities stay the same while the plunger moves?</p>
+        <ol class="opts col1" id="s07-opts" data-lay="col"><li class="opt" id="s07-a" data-ok="0" data-fb="Those are the two quantities that change. They are what the lab measures."><b>A</b><span>The pressure and the volume</span></li><li class="opt" id="s07-b" data-ok="0" data-fb="The volume is what the plunger changes. The amount of air and the temperature are held."><b>B</b><span>The volume and the temperature</span></li><li class="opt" id="s07-c" data-ok="1" data-fb="Right. The syringe is sealed to the sensor. The plunger moves slowly."><b>C</b><span>The amount of air and its temperature</span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">C. The syringe is sealed to the sensor. The plunger moves slowly.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §7.3.2: "A school lab joins a syringe to a pressure sensor with a short tube. The plunger starts at 20.0 mL, full of room air. The reading is recorded. Then the plunger is pushed in steps of 2.0 mL. Each reading is recorded. No air gets in or out. So the amount of gas is fixed." The method in the reading's words: "The plunger is pushed slowly. It is held still for a few seconds before each reading. A gas warms when it is squeezed fast. The pause lets it cool back to room temperature. Hold the barrel by its end, not in a warm hand." The window shows dashes while the plunger moves and just after, then the settled reading (plan call 9). The table puts the chosen volume first and the measured pressure second (the reading's order: "The volume, which you chose, goes first. The pressure, which you measured, goes second."). The readings are the reading's model (READ: 101.3 kPa × 20.8 mL ÷ (V + 0.8 mL) plus its stated scatter), so the drawing carries the badge "Simulation only." The badge "Simulation only." (the standing word: the reading gives no safety line for this scene, and the blueprint's data notes call these drawn diagrams with calculated readings, labeled as simulations). The steps' rises, computed: 11.1, 12.8, 17.6, 21.5, 31.0 kPa. The bank's u73-r4 feedback, said: "each equal step down in volume raises the pressure more than the last one did." The reading's we1 is the P × V frame: "Half the volume gave nearly twice the pressure, so the products are close, within 4%. But the second is smaller, and §7.3.2 asks why." The check is u73-r3, its stem cut; the bank's full stem: "In the syringe lab, which quantities are kept the same while the plunger moves?" <b>Honors, notes only, never assessed</b> (the reading's box "Why the plunger is pushed slowly", written out): a gas squeezed with no heat flowing out warms up. In the reading's insulated piston, at half the volume the model's gas reaches about 415 K, against 396 K for real nitrogen squeezed with no heat loss (and about 345 and 337 K at 75%, about 500 and 466 K at 33%). Then its pressure is higher than Boyle's law gives. Letting it cool back to room temperature brings the pressure back to the Boyle value. So the lab pushes slowly and waits before each reading.</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-p0", "s07-r1", "s07-sim", "s07-row", "s07-side"],stage:"s07-sim:v20",focus:"s07-sim",t:0.5,note:"A school lab: a syringe joined to a pressure sensor by a short tube, at 20.0 mL of room air. The sensor reads 101.3 kPa, row 1 of the table. Read \"kPa\" as kilopascals and \"mL\" as milliliters. The badge \"Simulation only.\" is the standing word: a drawn diagram with calculated readings, and no safety line in the reading for it. Never heat a sealed syringe."},
+    {show:"s07-p1",hide:["s07-p0"],t:0.5,note:"Prediction: each step is 2.0 mL. Will each step raise the pressure by the same amount? Hands up for \"the same\", \"more each time\", \"less each time\". Collect the counts."},
+    {show:["s07-p2", "s07-r2"],hide:["s07-p1"],stage:"s07-sim:v18",t:0.25,note:"The plunger moves 2.0 mL in, slowly. The window shows dashes while it moves, then the settled reading: 112.4 kPa at 18.0 mL, up 11.1 kPa."},
+    {show:"s07-r3",hide:"s07-p2",stage:"s07-sim:v16",t:0.25,note:"16.0 mL: 125.2 kPa, up 12.8 kPa."},
+    {show:"s07-r4",stage:"s07-sim:v14",t:0.25,note:"14.0 mL: 142.8 kPa, up 17.6 kPa."},
+    {show:"s07-r5",stage:"s07-sim:v12",t:0.25,note:"12.0 mL: 164.3 kPa, up 21.5 kPa."},
+    {show:["s07-p3", "s07-p4", "s07-r6"],stage:"s07-sim:v10",t:0.5,note:"10.0 mL: 195.3 kPa. Each step raised it more: up 31.0 kPa at the last. The prediction's answer: more each time. Half the volume gave about twice the pressure. The bank's u73-r4 feedback: each equal step down in volume raises the pressure more than the last one did."},
+    {show:["s07-check", "s07-cq"],hide:["s07-sim", "s07-row", "s07-side"],t:1.0,note:"Hands up for A, B or C. The check stands alone; the table and the syringe step back."},
+    {show:"s07-ans",hide:"s07-q",cls:{"s07-c": "right", "s07-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: the amount of air and its temperature. The syringe is sealed to the sensor, so no air gets in or out, and the plunger is moved slowly so the air stays at room temperature. A (the pressure and the volume): those are the two quantities that change; they are what the lab measures. B (the volume and the temperature): the volume is what the plunger changes; the amount of air and the temperature are held."},
+    {show:["s07-p5", "s07-p6", "s07-pv", "s07-sim", "s07-row", "s07-side"],hide:["s07-cq", "s07-p3", "s07-p4"],focus:"s07-tbl",t:0.5,note:"The P × V column, read \"P times V\": 2,026, 2,023, 2,003, 1,999, 1,972, 1,953 kPa·mL. The reading's we1: 101.3 kPa × 20.0 mL = 2,026 kPa·mL; 195.3 kPa × 10.0 mL = 1,953 kPa·mL. Close, within 4% (1,953 ÷ 2,026 = 0.964). But it falls a little each step: slide 9 asks why."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="Graphing Boyle's data" data-sec="Syringe lab" data-ref="Reading §7.3.2">
+  <h2>Graphing Boyle's data</h2>
+  <div class="body">
+    <div class="sim" id="s08-sim" data-sim="plot" aria-label="A graph of the six syringe readings as rings: pressure in kilopascals up, volume in milliliters across, a curve through them; then the axes change to pressure against one over the volume and the rings move to a nearly straight line, with a dashed best-fit line that meets the pressure axis about 8 kilopascals above zero."></div>
+    <div class="ptrow rows b11" id="s08-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s08-p0" data-label="the graph">The six readings: pressure against volume.</p>
+      <p class="caprow c40" id="s08-p1" data-label="the curve">They lie on a curve: steep at small volumes, nearly flat at large.</p>
+      <p class="caprow" id="s08-p2" data-label="P against 1/V">The same readings: pressure against 1/V.</p>
+      <p class="caprow c40" id="s08-p3" data-label="the line">Close to a straight line. It meets the axis about 8&nbsp;kPa above zero.</p>
+    </div><p class="simcap lbl" id="s08-row-m0" data-cap="s08-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover pchk" id="s08-cq" data-label="check">      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">Which graph of the syringe data is close to a straight line?</p>
+        <ol class="opts" id="s08-opts" data-lay="row"><li class="opt" id="s08-a" data-ok="1" data-fb="Right. P is inversely proportional to V, so directly proportional to 1/V."><b>A</b><span>P against 1/V</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="P against V is a curve: steep at small volumes, flat at large ones."><b>B</b><span>P against V</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="The temperature did not change in this lab. That graph belongs to Lesson 7.4."><b>C</b><span>V against T</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">A. P is inversely proportional to V, so directly proportional to 1/V.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A curve is hard to test by eye.</p><p class="big">If P is inversely proportional to V, P is directly proportional to 1/V.</p><p class="big">Then P against 1/V is a straight line through zero.</p></div></div>
+    <div class="pcover" id="s08-cv2" data-label="card">      <div class="card" id="s08-c1" data-label="1/V at 12.0 mL"><p class="tag">Finish it</p><p>1/V at 12.0&nbsp;mL: <span class="nw">1&nbsp;÷&nbsp;12.0&nbsp;mL =</span> <span class="nw">0.0833&nbsp;mL<sup>−1</sup></span>, per milliliter.</p></div>
+      <div class="card strip" id="s08-st" data-label="the 1/V strip"><p class="sline">1/V (mL<sup>−1</sup>): 0.0500, 0.0556, 0.0625, 0.0714, 0.0833, 0.1000</p></div>
+      <div class="card prompt" id="s08-pr" data-label="predict"><p class="big">Will the line through the six points pass exactly through zero?</p></div></div>
+  </div>
+  <aside class="notes">The reading's §7.3.2 graphing: "A graph of pressure against volume is a curve. It is nearly flat at large volumes. It rises steeply at small volumes. A 2.0 mL step is a bigger share of a small volume. A curve is hard to test by eye. Is it really an inverse proportion?" "So scientists change one variable to make the graph straight. If P is inversely proportional to V, then P is directly proportional to 1/V. A graph of P against 1/V is a straight line through zero. The syringe data fall close to such a line. The best line crosses the axis about 8 kPa above zero." The check is u73-s3, asked as the prediction, before the rule card and the 1/V graph (plan call 6); its option C "V against T" and its feedback naming Lesson 7.4 stay as the bank writes them. The bank's u73-r4 (its stem asks about "a straight line through the origin") is said at the rule card. The we2 card is the reading's Finish it: "1 ÷ 12.0 mL = 0.0833 mL⁻¹. Smaller volumes give larger values of 1/V, so the order flips: the smallest volume is at the left of the P–V graph and at the right of the P–1/V graph." The graph is one at a time across the full width (plan call 8); the intercept is an arrowhead on the axis, not a ring. "About 8 kPa, not zero: a small clue. Slide 9 follows it." Misconception 2 (the blueprint): "A graph of P against V for a gas at one temperature is a straight line." Its correction: "P against V is a curve. P against 1/V is the straight line, as the syringe data show."</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-p0", "s08-sim", "s08-row"],stage:"s08-sim:pv",focus:"s08-sim",t:0.25,note:"The six readings from slide 7 as rings: pressure up, read \"P in kilopascals\", against volume across. Ask: what shape do the points make?"},
+    {show:"s08-p1",hide:["s08-p0"],stage:"s08-sim:pv/curve",t:0.25,note:"They lie on a curve: steep at small volumes, nearly flat at large. Why: a 2.0 mL step is a bigger share of a small volume. Listen for \"P against V is a straight line going down\" (misconception 2)."},
+    {show:["s08-check", "s08-cq"],hide:["s08-sim", "s08-row"],t:1.0,note:"The check is the prediction: which graph of the syringe data is close to a straight line? Hands up for A, B or C. Collect the counts before the answer."},
+    {show:"s08-ans",cls:{"s08-a": "right", "s08-check": "done"},t:0.25,note:"A is right: P against 1/V. P is inversely proportional to V, so it is directly proportional to 1/V. B (P against V): P against V is a curve that falls steeply at small volumes and flattens at large ones. C (V against T): the temperature did not change in this lab; that graph belongs to Lesson 7.4."},
+    {show:["s08-rule", "s08-cv"],hide:"s08-cq",t:1.0,note:"Students copy the rule card: a curve is hard to test by eye; if P is inversely proportional to V, P is directly proportional to 1/V; then P against 1/V is a straight line through zero. Say the bank's u73-r4: which graph is close to a straight line through the origin? P against 1/V."},
+    {show:["s08-c1", "s08-cv2"],hide:"s08-cv",t:0.25,note:"Finish it (the reading's we2): 1/V at 12.0 mL. Read \"1/V\" as \"one over V\". 1 ÷ 12.0 mL = 0.0833 per milliliter, written mL to the minus one. Smaller volumes give larger values of 1/V, so the order flips."},
+    {show:"s08-st",t:0.25,note:"The six 1/V values, from 20.0 mL to 10.0 mL: 0.0500, 0.0556, 0.0625, 0.0714, 0.0833, 0.1000 per milliliter."},
+    {show:"s08-pr",hide:"s08-c1",t:0.25,note:"Prediction: will the line through the six points pass exactly through zero? Hands up for yes, then no."},
+    {show:["s08-p2", "s08-sim", "s08-row"],hide:["s08-cv2", "s08-p1"],stage:"s08-sim:inv",focus:"s08-sim",t:0.25,note:"The axes change: the same six readings, pressure against 1/V. The points move to their 1/V places; the smallest volume is now at the right."},
+    {show:"s08-p3",hide:["s08-p2"],stage:"s08-sim:inv/fit",t:0.25,note:"Close to a straight line. The dashed best-fit line meets the axis about 8 kPa above zero: the arrowhead on the axis marks it, not a reading. The prediction's answer: not exactly. About 8 kPa, not zero: a small clue. Slide 9 follows it."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Sources of error" data-sec="Syringe lab" data-ref="Reading §7.3.2">
+  <h2>Sources of error</h2>
+  <div class="body">
+    <div class="pcover" id="s09-cv" data-label="card">      <div class="card" id="s09-c1" data-label="random error"><p class="tag">Random error</p><p>The readings scatter a little, up and down. That is random error. On a real sensor, more readings and averaging reduce it.</p></div>
+      <div class="card strip" id="s09-st" data-label="the P × V strip"><p class="sline">P × V on the scale: 2,026, 2,023, 2,003, 1,999, 1,972, 1,953&nbsp;kPa·mL</p></div></div>
+    <div class="sim" id="s09-sim" data-sim="lab" aria-label="The syringe at the 10.0 milliliter mark joined to the sensor, which reads 195.3 kilopascals; the air in the short tube is outlined with a dashed bracket and labeled: the tube holds 0.8 milliliters of air the scale leaves out."></div>
+    <div class="ptrow rows b21s" id="s09-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s09-p0" data-label="the tube">The gas fills the syringe and the tube. The scale counts only the syringe.</p>
+    </div><p class="simcap lbl" id="s09-row-m0" data-cap="s09-sim" data-k="0" data-label="model caption" data-zoom="caption"></p><div class="srow"><p class="sbadge" id="s09-row-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 24l7-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Simulation only.</p></div></div>
+    <div class="sim over" id="s09-sim2" data-sim="plot" aria-label="The graph of pressure against one over the volume with its dashed best-fit line meeting the pressure axis about 8 kilopascals above zero; then the tube is counted in every volume, the rings and the line move, and the line meets the axis close to zero."></div>
+    <div class="ptrow rows b11" id="s09-row2" data-label="caption"><div class="stack">
+      <p class="caprow c40" id="s09-p1" data-label="predict">Count the tube's air too. Where will the line meet the axis now?</p>
+      <p class="caprow c40" id="s09-p2" data-label="the tube counted">With the tube counted, the line meets the axis close to zero.</p>
+    </div><p class="simcap lbl" id="s09-row2-m0" data-cap="s09-sim2" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover pchk" id="s09-cq" data-label="check">      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09-q">On the scale, P × V drifts down from 2,026 to 1,953&nbsp;kPa·mL. What kind of error?</p>
+        <ol class="opts col1" id="s09-opts" data-lay="col"><li class="opt" id="s09-a" data-ok="0" data-fb="For a fixed amount of gas at one temperature, P × V stays the same."><b>A</b><span>No error: P × V should fall.</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="Random scatter goes both up and down. This drift goes one way."><b>B</b><span>Random: the sensor scatters.</span></li><li class="opt" id="s09-c" data-ok="1" data-fb="Right. It shifts every result the same way. More readings do not remove it."><b>C</b><span>Systematic: the tube's air is left out of every volume.</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">C. It shifts every result the same way. More readings do not remove it.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s09-cv2" data-label="watch"><div class="card rule reg" id="s09-w" data-label="watch"><p class="tag">Watch</p><p class="big">Count the tube: 20.8&nbsp;mL and 10.8&nbsp;mL.</p><p class="big" id="s09-w1" data-label="the products"><span class="nw">101.3&nbsp;kPa&nbsp;×&nbsp;20.8&nbsp;mL =</span> <span class="nw">2,107&nbsp;kPa·mL</span></p><p class="big" id="s09-w2" data-label="the second product"><span class="nw">195.3&nbsp;kPa&nbsp;×&nbsp;10.8&nbsp;mL =</span> <span class="nw">2,109&nbsp;kPa·mL</span></p><p class="big" id="s09-w3" data-label="they agree">They agree to 0.1%.</p></div></div>
+    <div class="pcover" id="s09-cv3" data-label="card">      <div class="card" id="s09-c2" data-label="other errors"><p class="tag">Other errors</p><p>A real lab has other errors too. Air can leak past the plunger. Pushing too fast warms the gas. Each gives a method step: check the seal, and wait before reading.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §7.3.2 errors: "The syringe data show two kinds of error. The readings scatter a little, up and down. That is random error. On a real sensor, more readings and averaging reduce it. P × V also falls steadily, from 2,026 to 1,953 kPa·mL. It falls the same way every step. That is systematic error. More readings do not fix it." "The tube causes it. The gas fills the syringe and the tube. But the scale counts only the syringe. In the model the tube holds 0.8 mL of air. That is 4% of the gas at 20.0 mL. It is 7% at 10.0 mL. So the scale misses more gas as the plunger goes in. Add 0.8 mL to every volume. Then P × V stays the same, within the scatter." "A real lab has other errors too. Air can leak past the plunger at high pressure. Then P × V falls over time. Pushing too fast warms the gas. Then the reading is too high." The check is u73-s4, asked as the prediction before the tube is shown (plan call 10); its stem cut; the bank's full stem: "P × V from the syringe's scale drifts down from 2,026 to 1,953 kPa·mL. What kind of error is this?" The Watch is the reading's we4: "They now agree to 0.1%. The drift was systematic, and correcting the volume removed it." The second graph opens at rest where slide 8 ended and has its own prediction (plan revision 2). The bank's u73-r5 and u73-r6 are asked aloud. The lab carries the badge "Simulation only." (the standing word). Misconception 3 (the blueprint): "More readings remove every error." Its correction: "Averaging reduces the sensor's flicker, a random error, but not the steady fall of P × V caused by the tube, a systematic one."</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-c1", "s09-cv"],stage:["s09-sim:tube", "s09-sim2:inv/fit"],t:0.25,note:"The reading: the readings scatter a little, up and down. That is random error, readings that scatter (the term from slide 5). On a real sensor, more readings and averaging reduce it."},
+    {show:"s09-st",t:0.25,note:"P × V on the scale, read \"P times V\": 2,026, 2,023, 2,003, 1,999, 1,972, 1,953 kPa·mL. Ask: is that scatter, up and down? It falls the same way every step."},
+    {show:["s09-check", "s09-cq"],hide:"s09-cv",t:1.0,note:"The check is the prediction: what kind of error is this drift? Hands up for A, B or C. Listen for \"random, the sensor is broken\" and \"more readings will fix it\" (misconception 3)."},
+    {show:"s09-ans",hide:"s09-q",cls:{"s09-c": "right", "s09-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: systematic: the tube's air is left out of every volume. It shifts the results the same way at every step, and correcting the volumes removes it. A (no error): for a fixed amount of gas at one temperature, P × V stays the same. B (random): random scatter goes both up and down; this drift goes one way. The bank's u73-r5, said: the most likely cause of the steady drift is the air in the sensor's tube that the scale does not count; not random scatter, and not Boyle's law failing for air."},
+    {show:["s09-p0", "s09-sim", "s09-row"],hide:"s09-cq",focus:"s09-sim",t:0.25,note:"The cause: the gas fills the syringe and the tube, but the scale counts only the syringe. In the model the tube holds 0.8 mL: 4% of the gas at 20.0 mL and 7% at 10.0 mL. The badge \"Simulation only.\" is the standing word: a drawn diagram with calculated readings, and no safety line in the reading for it."},
+    {show:["s09-w", "s09-cv2"],hide:["s09-sim", "s09-row"],t:0.25,note:"Watch (the reading's we4): count the tube's 0.8 mL. The gas volumes are 20.8 mL and 10.8 mL."},
+    {show:"s09-w1",t:0.25,note:"101.3 kPa × 20.8 mL = 2,107 kPa·mL."},
+    {show:"s09-w2",t:0.25,note:"195.3 kPa × 10.8 mL = 2,109 kPa·mL. The bank's u73-r6, said: about 2,109 kPa·mL, close to the 2,107 at the 20.0 mL mark; not 1,953 (the tube left out) and not 18.1 kPa/mL (divided)."},
+    {show:"s09-w3",t:0.25,note:"They agree to 0.1%. The drift was systematic, and correcting the volume removed it."},
+    {show:["s09-c2", "s09-cv3"],hide:"s09-cv2",t:0.25,note:"A real lab has other errors too: a leak makes P × V fall over time; pushing too fast warms the gas, so the reading is too high. Each gives a method step: check the seal, and wait before reading."},
+    {show:["s09-p1", "s09-sim2", "s09-row2"],hide:["s09-cv3", "s09-p0"],focus:"s09-sim2",t:0.25,note:"Slide 8's graph again, at rest: the line meets the axis about 8 kPa above zero. Prediction: count the tube's air in every volume. Where will the line meet the axis now? Hands up for \"higher\", \"the same\", \"closer to zero\"."},
+    {show:"s09-p2",hide:["s09-p1"],stage:"s09-sim2:tube",t:0.25,note:"The axis now reads 1/V with the tube counted. The points and the line move; the line meets the axis close to zero. The prediction's answer: closer to zero."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Boyle's J-tube" data-sec="History" data-ref="Reading §7.3.2">
+  <h2>Boyle's <span class="hy">J-tube</span></h2>
+  <div class="body">
+    <div class="pcover" id="s10-cv" data-label="card">      <div class="card" id="s10-c1" data-label="Robert Boyle"><p class="tag">Robert Boyle</p><p>Robert Boyle studied 'the spring of the air'. That is how air pushes back when it is squeezed. In 1660 he published his <span class="hy">air-pump</span> experiments.</p></div>
+      <div class="card" id="s10-c2" data-label="Linus"><p class="tag">Franciscus Linus</p><p>Franciscus Linus disagreed. He said air could not push so hard.</p></div></div>
+    <div class="sim" id="s10-sim" data-sim="jtube" aria-label="A J-shaped glass tube drawn to scale, its short arm at the left sealed, its long arm at the right open, mercury in the bend; air is trapped in the short arm, 12 units long at 1 atmosphere; mercury is poured into the open arm, and the trapped air shrinks to 6 units at about 2 atmospheres."></div>
+    <div class="ptrow rows b12" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow c40" id="s10-p0" data-label="the J-tube">Boyle's answer: air trapped by mercury in the sealed arm of a <span class="hy">J-tube</span>.</p>
+      <p class="caprow c40" id="s10-p1" data-label="more mercury">One more atm of mercury: the air went from 12&nbsp;units to 6.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s10-row-m0" data-cap="s10-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s10-row-m1" data-cap="s10-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="pcover pchk" id="s10-cq" data-label="check">      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s10-q">Boyle added mercury to the open arm. What happened to the trapped air?</p>
+        <ol class="opts col1" id="s10-opts" data-lay="col"><li class="opt" id="s10-a" data-ok="0" data-fb="The short arm was sealed, so the same air was trapped throughout."><b>A</b><span>It let the air escape.</span></li><li class="opt" id="s10-b" data-ok="1" data-fb="Right. Twice the pressure gave about half the volume."><b>B</b><span>It raised the air's pressure, and its volume shrank.</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="The mercury pressed on the air; Boyle&#x27;s measurements were made near one temperature."><b>C</b><span>It warmed the air, and its volume grew.</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">B. Twice the pressure gave about half the volume.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="sidecol tcol t12" id="s10-side" data-label="side column">
+      <div class="card" id="s10-s2" data-label="Linus, beside the J-tube"><p class="tag">Franciscus Linus</p><p>Franciscus Linus disagreed. He said air could not push so hard.</p></div>
+      <div class="tlw" id="s10-tl" data-label="timeline"><table class="tbl tl" id="s10-tlt">
+        <tbody>
+          <tr><td><span class="tv" data-b="s10-t1" data-label="timeline row 1">1662</span></td><td><span class="tv" data-b="s10-t1">Boyle prints his table, in his Defence against Linus</span></td></tr>
+          <tr><td><span class="tv" data-b="s10-t2" data-label="timeline row 2"></span></td><td><span class="tv" data-b="s10-t2">He credits 'Mr. Townly's Theory': the idea of Richard Towneley</span></td></tr>
+          <tr><td><span class="tv" data-b="s10-t3" data-label="timeline row 3">1676</span></td><td><span class="tv" data-b="s10-t3">Edme Mariotte finds it on his own</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="pcover" id="s10-cv2" data-label="card">      <div class="card" id="s10-c3" data-label="Boyle–Mariotte"><p class="tag">Boyle–Mariotte</p><p>Many Spanish-language books call it the Boyle–Mariotte law.</p></div></div>
+  </div>
+  <aside class="notes">The reading's §7.3.2 J-tube: "Robert Boyle worked in England. He studied 'the spring of the air'. That is how air pushes back when it is squeezed. In 1660 he published his air-pump experiments. The book was New Experiments Physico-Mechanicall. A scholar named Franciscus Linus disagreed. He said air could not push so hard." Linus also said that an invisible thread held up the mercury in a barometer (his "funiculus"). "Boyle answered with measurements. He trapped air in the short, sealed arm of a J-shaped tube. Mercury held it in. Then he poured more mercury into the long, open arm. The mercury pressed on the trapped air. He measured the air column at each step. Twice the pressure gave half the volume. He printed his table in 1662, in his Defence against Linus." "Boyle did not say the idea was his. He said his results agreed with 'Mr. Townly's Theory'. Richard Towneley had suggested it to him. Today it is called Boyle's law, because Boyle's measurements tested it. Many Spanish-language books call it the Boyle–Mariotte law. Edme Mariotte found it on his own in 1676." The 1660 book's full title: New Experiments Physico-Mechanicall, Touching the Spring of the Air, and Its Effects. Safety: "Mercury is toxic. So this lesson only draws the J-tube. A syringe and a sensor do the same job safely." (the reading; the blueprint's 1(C): mercury appears only in drawings). The J-tube carries this line in its caption and no badge (plan call 16). The figure's numbers only: 12 units to 6, 1 atm to about 2 atm, about 760 mm more mercury (760 mm ÷ 25.4 mm an inch = 29.9 units; plan call 11). The check is u73-s5, asked as the prediction, its stem cut for the 35-word budget; the bank's full stem: "In Boyle's J-tube, what did adding mercury to the long, open arm do to the air trapped in the short, closed arm?" The bank's u73-r7 and the reading's ag4 (Predict now's history, slide 4) are said at the timeline.</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-c1", "s10-cv"],stage:"s10-sim:start",t:0.5,note:"Robert Boyle worked in England. He studied \"the spring of the air\": how air pushes back when it is squeezed (the hook of slide 2). In 1660 he published his air-pump experiments, New Experiments Physico-Mechanicall."},
+    {show:"s10-c2",hide:"s10-c1",t:0.25,note:"A scholar named Franciscus Linus disagreed. He said air could not push so hard; he said an invisible thread held up the mercury in a barometer. Ask: how could Boyle answer him?"},
+    {show:["s10-p0", "s10-s2", "s10-sim", "s10-row", "s10-side"],hide:"s10-cv",focus:"s10-sim",t:0.25,note:"Linus's claim stays beside the picture. Boyle answered with measurements: air trapped by mercury in the short, sealed arm of a J-shaped tube, 12 units long, one unit for each of Boyle's inches. Mercury is toxic, so this lesson only draws the J-tube; a syringe and a sensor do the same job safely."},
+    {show:["s10-check", "s10-cq"],hide:["s10-sim", "s10-row", "s10-side"],t:1.0,note:"The check is the prediction: Boyle poured more mercury into the long, open arm. What happened to the trapped air? Hands up for A, B or C."},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-b": "right", "s10-check": "done"},t:0.5,note:"The question steps back for the answer line (the 35-word budget). B is right: it raised the pressure on the air, and the air's volume shrank. Twice the pressure gave about half the volume. A (the air escaped): the short arm was sealed, so the same air was trapped throughout. C (warmed, grew): the mercury pressed on the air; Boyle's measurements were made near one temperature."},
+    {show:["s10-p1", "s10-sim", "s10-row", "s10-side"],hide:["s10-cq", "s10-p0"],stage:"s10-sim:pour",focus:"s10-sim",t:0.25,note:"The answer's picture, beside Linus's claim: Boyle pours mercury into the open arm. The open arm ends about 760 mm of mercury higher, one more atm: the trapped air goes from 12 units to 6, at about 2 atm. Twice the pressure, half the volume."},
+    {show:["s10-t1", "s10-tl"],hide:["s10-s2", "s10-p1"],t:0.25,note:"The timeline replaces Linus's card beside the J-tube. 1662: Boyle prints his table, in his Defence against Franciscus Linus, printed with the second edition of his book. The bank's u73-r7, said: not a letter to Torricelli in 1644, and not OpenStax, a modern textbook. Predict now's history (the reading's ag4): Boyle published in 1662."},
+    {show:"s10-t2",t:0.25,note:"He credits \"Mr. Townly's Theory\": the idea of Richard Towneley. Boyle did not say the idea was his. Today it is called Boyle's law because Boyle's measurements tested it."},
+    {show:"s10-t3",t:0.25,note:"1676: Edme Mariotte, in France, finds it on his own."},
+    {show:["s10-c3", "s10-cv2"],hide:["s10-sim", "s10-row", "s10-side"],t:0.25,note:"Many Spanish-language books call it the Boyle–Mariotte law: ley de Boyle-Mariotte."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Boyle's law" data-sec="Boyle's law" data-ref="Reading §7.3.3">
+  <h2>Boyle's law</h2>
+  <div class="body">
+    <div class="pcover" id="s11-cv" data-label="rule"><div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Boyle's law: for a fixed amount of gas at one temperature,</p><p class="big">P₁V₁ = P₂V₂</p><p class="big">Use one pressure unit and one volume unit. Then the units cancel.</p></div></div>
+    <div class="sim" id="s11-sim" data-sim="boyle" aria-label="A sealed syringe drawn from the side with a scale from 0 to 60 milliliters, its plunger at 60.0 milliliters, chips beside it: V one 60.0 milliliters, P one 101.3 kilopascals; the plunger is pushed slowly to 40.0 milliliters; then P two 152 kilopascals."></div>
+    <div class="ptrow rows b11s" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="the syringe">Watch: 60.0&nbsp;mL of air at 101.3&nbsp;kPa. The tip is sealed.</p>
+      <p class="caprow" id="s11-p1" data-label="predict">Push it slowly to 40.0&nbsp;mL. About how many times the pressure?</p>
+      <p class="caprow" id="s11-p2" data-label="40.0 mL">Now 40.0&nbsp;mL. P₂ is not known yet.</p>
+      <p class="caprow c40" id="s11-p3" data-label="the answer">The volume fell 1.5&nbsp;times, so the pressure rose 1.5&nbsp;times.</p>
+    </div><p class="simcap lbl" id="s11-row-m0" data-cap="s11-sim" data-k="0" data-label="model caption" data-zoom="caption"></p><div class="srow"><p class="sbadge" id="s11-row-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 24l7-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Simulation only.</p></div></div>
+    <div class="pcover" id="s11-cv2" data-label="watch"><div class="card rule reg" id="s11-w" data-label="watch"><p class="tag">Watch</p><p class="big">Decide first: less room, so more than 101.3&nbsp;kPa.</p><p class="big" id="s11-w1" data-label="the equation">P₂ = P₁V₁ ÷ V₂</p><p class="big" id="s11-w2" data-label="the numbers"><span class="nw">P₂ =</span> <span class="nw">101.3&nbsp;kPa&nbsp;×&nbsp;60.0&nbsp;mL&nbsp;÷&nbsp;40.0&nbsp;mL</span></p><p class="big" id="s11-w3" data-label="the result">P₂&nbsp;=&nbsp;152&nbsp;kPa</p></div></div>
+    <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s11-q">Air in a syringe at 100.0&nbsp;kPa fills 50.0&nbsp;mL. The tip is sealed and the plunger pushed to 20.0&nbsp;mL. What is the new pressure?</p>
+        <ol class="opts" id="s11-opts" data-lay="row"><li class="opt" id="s11-a" data-ok="1" data-fb="Right. 100.0&nbsp;kPa&nbsp;×&nbsp;50.0&nbsp;mL&nbsp;÷&nbsp;20.0&nbsp;mL&nbsp;=&nbsp;250&nbsp;kPa."><b>A</b><span>250&nbsp;kPa</span></li><li class="opt" id="s11-b" data-ok="0" data-fb="That turns the volume ratio upside down. Squeezing raises the pressure."><b>B</b><span>40.0&nbsp;kPa</span></li><li class="opt" id="s11-c" data-ok="0" data-fb="Boyle&#x27;s law multiplies by the volume ratio. It does not add the change in volume."><b>C</b><span>130&nbsp;kPa</span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">A. <span class="nw">100.0&nbsp;kPa&nbsp;×&nbsp;50.0&nbsp;mL&nbsp;÷&nbsp;20.0&nbsp;mL =</span> <span class="nw">250&nbsp;kPa</span>.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §7.3.3: "Boyle's law says this. For a fixed amount of gas at one temperature, pressure is inversely proportional to volume. P × V stays the same. So the pressure and volume before a change, P₁ and V₁, give the same product as after it, P₂ and V₂. Boyle's law describes an ideal gas. Air follows it very closely at everyday pressures." "Any units work. Both pressures must use one unit. Both volumes must use one unit. Then the units cancel. Before you calculate, decide which way the answer goes. A smaller volume needs a larger pressure. A lower pressure lets the gas fill more space. A ratio upside down moves the wrong way." Honors, said only: for nitrogen at room temperature, P × V changes by less than 0.1% between 100 and 200 kPa; real gases follow the law less well at very high pressures or close to condensing (7.1's real gases). The Watch is the reading's we7: "The volume went down, so the pressure went up, by the factor 60.0/40.0 = 1.5." The bank's u73-r8 (we7's numbers) is said at the Watch: its wrong answer 67.5 kPa turns the ratio upside down. The check is u73-s6 (the reading's we8 numbers). u73-r9 (units cancel) waits for slide 16. The syringe is sealed and pushed slowly: a drawing with calculated readings, so it carries the badge "Simulation only." Never heat a sealed container: a warmed gas pushes harder (Lesson 7.4).</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-rule", "s11-cv"],stage:"s11-sim:v60",t:1.0,note:"Students copy the rule card. Read it aloud: Boyle's law, for a fixed amount of gas at one temperature, P one V one equals P two V two. Use one pressure unit and one volume unit; then the units cancel."},
+    {show:["s11-p0", "s11-sim", "s11-row"],hide:"s11-cv",focus:"s11-sim",t:0.25,note:"Watch: a syringe holds 60.0 mL of air at 101.3 kPa. The tip is sealed, so the amount of air is fixed. V one and P one are on the chips. The badge \"Simulation only.\" is the standing word: a drawn diagram with calculated readings, and no safety line in the reading for it. Never heat a sealed container."},
+    {show:"s11-p1",hide:["s11-p0"],t:0.25,note:"Prediction: push it slowly to 40.0 mL. About how many times the pressure? Students write a factor. Collect three answers."},
+    {show:"s11-p2",hide:["s11-p1"],stage:"s11-sim:v40",t:0.25,note:"The plunger moves slowly to 40.0 mL, so the air stays at one temperature. P two is not known yet."},
+    {show:["s11-w", "s11-cv2"],hide:["s11-sim", "s11-row"],t:0.25,note:"Watch (the reading's we7). Decide first: less room, so the pressure must be more than 101.3 kPa. Listen for 67.5 kPa, the bank's u73-r8 slip: the volume ratio upside down."},
+    {show:"s11-w1",t:0.25,note:"Rearrange: P two equals P one V one divided by V two."},
+    {show:"s11-w2",t:0.25,note:"Put in the numbers with their units: 101.3 kPa × 60.0 mL ÷ 40.0 mL. The mL cancel."},
+    {show:"s11-w3",t:0.25,note:"P two = 152 kPa. More than 101.3 kPa, as decided. The volume went down by the factor 60.0 ÷ 40.0 = 1.5, so the pressure went up by 1.5."},
+    {show:["s11-p3", "s11-sim", "s11-row"],hide:["s11-cv2", "s11-p2"],stage:"s11-sim:ans",focus:"s11-sim",t:0.25,note:"The chip now reads P two = 152 kPa. The volume fell 1.5 times, so the pressure rose 1.5 times."},
+    {show:["s11-check", "s11-cq"],hide:["s11-sim", "s11-row"],t:1.0,note:"Hands up for A, B or C. Ask first: should the answer be more or less than 100 kPa? The assess section: a correct number does not prove a correct setup; ask for the rearranged equation in the notebook."},
+    {show:"s11-ans",cls:{"s11-a": "right", "s11-check": "done"},t:0.25,note:"A is right: 250 kPa. 100.0 kPa × 50.0 mL ÷ 20.0 mL = 250 kPa: the volume fell to 1/2.5 of its start, so the pressure rose 2.5 times. B (40.0 kPa): that turns the volume ratio upside down; squeezing raises the pressure. C (130 kPa): Boyle's law multiplies by the volume ratio; it does not add the change in volume."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Absolute pressure in Boyle's law" data-sec="Boyle's law" data-ref="Reading §7.3.3">
+  <h2>Absolute pressure in Boyle's law</h2>
+  <div class="body">
+    <div class="sim" id="s12-sim" data-sim="pump" aria-label="A hand pump drawn from the side, its outlet sealed, with a dial gauge reading 0 pounds per square inch and the air outside at 14.7; the handle is pushed slowly until the air fills a quarter of the barrel, and the needle rises to 44; then a stacked bar: air 14.7 plus gauge 44, 58.8 pounds per square inch absolute."></div>
+    <div class="ptrow rows b21s" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="the pump">A pump holds 0.60&nbsp;L of air. Its gauge reads 0&nbsp;psi.</p>
+      <p class="caprow" id="s12-p1" data-label="the air outside">The air outside is at 14.7&nbsp;psi.</p>
+      <p class="caprow" id="s12-p2" data-label="predict">Squeeze the air slowly to 0.15&nbsp;L. A student says four times 0 is 0. Will the gauge read 0?</p>
+      <p class="caprow" id="s12-p3" data-label="the gauge">The gauge reads 44&nbsp;psi, not 0.</p>
+      <p class="caprow" id="s12-p4" data-label="the bar">A quarter of the volume, four times the absolute pressure.</p>
+    </div><p class="simcap lbl" id="s12-row-m0" data-cap="s12-sim" data-k="0" data-label="model caption" data-zoom="caption"></p><div class="srow"><p class="sbadge" id="s12-row-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 24l7-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Simulation only.</p></div></div>
+    <div class="pcover pchk" id="s12-cq" data-label="check">      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s12-q">Why must the pressures in Boyle's law be absolute?</p>
+        <ol class="opts col1" id="s12-opts" data-lay="col"><li class="opt" id="s12-a" data-ok="0" data-fb="An absolute pressure can be in any unit. It must be measured from zero."><b>A</b><span>Absolute pressures are always in kPa.</span></li><li class="opt" id="s12-b" data-ok="0" data-fb="Gauges can be very accurate. They measure from the air&#x27;s pressure, not from zero."><b>B</b><span>Gauges are not accurate enough.</span></li><li class="opt" id="s12-c" data-ok="1" data-fb="Right. A gauge reading of 0 would give zero at every volume."><b>C</b><span>The law describes the push of all the particles, measured from zero.</span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">C. A gauge reading of 0 would give zero at every volume.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+    <div class="pcover" id="s12-cv" data-label="rule"><div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Boyle's law needs the whole pressure, measured from zero: the absolute pressure.</p><p class="big">Add the air's pressure to a gauge reading first.</p><p class="big">For a gauge answer, subtract it at the end.</p></div></div>
+    <div class="pcover" id="s12-cv2" data-label="watch"><div class="card rule reg" id="s12-w" data-label="watch"><p class="tag">Watch</p><p class="big"><span class="nw">P₁ =</span> <span class="nw">0&nbsp;psi&nbsp;+&nbsp;14.7&nbsp;psi =</span> <span class="nw">14.7&nbsp;psi</span></p><p class="big" id="s12-w1" data-label="P₂"><span class="nw">P₂ =</span> <span class="nw">14.7&nbsp;psi&nbsp;×&nbsp;0.60&nbsp;L&nbsp;÷&nbsp;0.15&nbsp;L =</span> <span class="nw">58.8&nbsp;psi</span></p><p class="big" id="s12-w2" data-label="the gauge"><span class="nw">Gauge: 58.8&nbsp;psi&nbsp;−&nbsp;14.7&nbsp;psi =</span> <span class="nw">44&nbsp;psi</span></p></div></div>
+  </div>
+  <aside class="notes">The reading's §7.3.3: "Boyle's law describes the push of all the particles. So its pressures must be absolute, from zero. A gauge reading put straight into the law goes wrong. A pump's gauge can read 0 while it holds air at the outside pressure. But 0 × V₁ gives zero at every volume. Add the air pressure to each gauge reading first. If the question asks for a gauge reading, subtract it at the end." "Boyle's law also needs a fixed amount of gas at one temperature. A tire being filled gains air. So Boyle's law alone cannot describe it. A pump pushed fast warms its air. So the example below is pushed slowly. Lesson 7.4 adds temperature. Lesson 7.5 adds the amount of gas." The Watch is the reading's we10: "A quarter of the volume gives four times the absolute pressure. The gauge reads three atmospheres' worth, not four." The chips print the reading's 44 psi, which is 44.1 rounded, as we10 prints it, so 14.7 + 44 reads 58.7 against the 58.8 total. 7.2's gauge pressure (the pressure above the air's) and absolute pressure (measured from zero) are said. The check is u73-s7, asked before the rule card that would answer it (plan call 12). The bank's u73-r10 (we10's numbers) is said at the Watch: its wrong 0 psi (the gauge reading put straight into the law) and 59 psi (the absolute pressure, not the gauge reading). Misconception 4 (the blueprint): "A gauge reading can go straight into Boyle's law." Its correction: "A pump whose gauge reads 0 still holds air at the outside pressure; 0 × V₁ would give zero at every volume."</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-p0", "s12-p1", "s12-sim", "s12-row"],stage:"s12-sim:start",focus:"s12-sim",t:0.25,note:"A pump holds 0.60 L of air, its outlet sealed. Its gauge reads 0 psi, read \"pounds per square inch\". The air outside is at 14.7 psi. The badge \"Simulation only.\" is the standing word: a drawn diagram with calculated readings, and no safety line in the reading for it."},
+    {show:"s12-p2",hide:["s12-p0", "s12-p1"],t:0.25,note:"Prediction: squeeze the air slowly to 0.15 L, a quarter. A student says four times 0 is 0. Will the gauge read 0? Hands up for yes, then no. Listen for \"0 times anything is 0\" (misconception 4)."},
+    {show:"s12-p3",hide:["s12-p2"],stage:"s12-sim:push",t:0.25,note:"The handle is pushed slowly to 0.15 L. The needle rises: the gauge reads 44 psi, not 0. The prediction's answer."},
+    {show:["s12-check", "s12-cq"],hide:["s12-sim", "s12-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone, before the rule card."},
+    {show:"s12-ans",hide:"s12-q",cls:{"s12-c": "right", "s12-check": "done"},t:0.25,note:"The question steps back for the answer line. C is right: the law describes the push of all the particles, measured from zero. A gauge reading of 0 would give zero pressure at every volume. A (always in kPa): an absolute pressure can be in any unit; what matters is that it is measured from zero. B (not accurate): gauges can be very accurate; they measure from the air's pressure, not from zero."},
+    {show:["s12-rule", "s12-cv"],hide:"s12-cq",t:1.0,note:"Plain words first, then the term. Students copy the rule card: Boyle's law needs the whole pressure, measured from zero, the absolute pressure. Add the air's pressure to a gauge reading first; for a gauge answer, subtract it at the end."},
+    {show:["s12-w", "s12-cv2"],hide:"s12-cv",t:0.25,note:"Watch (the reading's we10). P one: 0 psi on the gauge plus 14.7 psi of air = 14.7 psi absolute."},
+    {show:"s12-w1",t:0.25,note:"P two = 14.7 psi × 0.60 L ÷ 0.15 L = 58.8 psi absolute. Listen for 59 psi as the answer (the bank's u73-r10 slip: that is the absolute pressure)."},
+    {show:"s12-w2",t:0.25,note:"Gauge: 58.8 psi − 14.7 psi = 44 psi, 44.1 rounded, as the reading prints it. The gauge reads three atmospheres' worth, not four."},
+    {show:["s12-p4", "s12-sim", "s12-row"],hide:["s12-cv2", "s12-p3"],stage:"s12-sim:bars",focus:"s12-sim",t:0.25,note:"The stacked bar: the air's 14.7 psi plus the gauge's 44 psi make 58.8 psi absolute. A quarter of the volume, four times the absolute pressure. Boyle's law also needs a fixed amount and one temperature: a tire being filled gains air, and a pump pushed fast warms its air."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s13" data-period="1" data-title="The chip bag" data-sec="Boyle's law" data-ref="Reading §7.3.3">
+  <h2>The chip bag</h2>
+  <div class="body">
+    <div class="sim" id="s13-sim" data-sim="bag" aria-label="The bag of chips drawn from the front, slack in Houston, with arrows of the outside and inside pushes, both 101.1 kilopascals; at the observatory the outside is 78.94 kilopascals; a dashed outline grows to 1.92 liters, what the gas would fill if it could stretch; then the real bag grows only to 1.65 liters, taut, its inside push 91.9 kilopascals."></div>
+    <div class="ptrow rows b22s" id="s13-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s13-p0" data-label="Houston">In Houston the bag is slack. Its gas is at the air's pressure.</p>
+      <p class="caprow" id="s13-p1" data-label="if it could stretch">If it could stretch: 1.92&nbsp;L, at the outside air's pressure.</p>
+      <p class="caprow" id="s13-p2" data-label="predict">A bag is not a balloon. Will the real bag reach 1.92&nbsp;L?</p>
+      <p class="caprow" id="s13-p3" data-label="the real bag">No. Its film goes taut at 1.65&nbsp;L.</p>
+      <p class="caprow" id="s13-p4" data-label="the inside"><span class="nw">101.1&nbsp;kPa&nbsp;×&nbsp;1.50&nbsp;L&nbsp;÷&nbsp;1.65&nbsp;L =</span> <span class="nw">91.9&nbsp;kPa</span></p>
+      <p class="caprow c40" id="s13-p5" data-label="the film">The taut film holds back the difference. The bag feels as tight as a drum.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s13-row-m0" data-cap="s13-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s13-row-m1" data-cap="s13-sim" data-k="1" data-label="model caption"></p></div><div class="srow"><p class="sbadge" id="s13-row-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 24l7-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Simulation only.</p></div></div>
+    <div class="pcover" id="s13-cv" data-label="card">      <div class="card" id="s13-c1" data-label="the air outside"><p class="tag">The observatory</p><p>At the observatory, the air outside is at only 78.94&nbsp;kPa.</p></div>
+      <div class="card prompt" id="s13-pr" data-label="predict"><p class="big">If the film could stretch freely, how much room would the gas fill?</p></div></div>
+    <div class="pcover" id="s13-cv2" data-label="finish it"><div class="card rule reg" id="s13-w" data-label="finish it"><p class="tag">Finish it</p><p class="big">Ask first: does thinner air outside give the gas more room or less?</p><p class="big" id="s13-w1" data-label="the numbers"><span class="nw">V₂ =</span> <span class="nw">101.1&nbsp;kPa&nbsp;×&nbsp;1.50&nbsp;L&nbsp;÷&nbsp;78.94&nbsp;kPa</span></p><p class="big" id="s13-w2" data-label="the result">V₂&nbsp;=&nbsp;1.92&nbsp;L</p></div></div>
+    <div class="pcover pchk" id="s13-cq" data-label="check">      <div class="card check" id="s13-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s13-q">The bag is taut at 1.65&nbsp;L, not the free 1.92&nbsp;L. What is true?</p>
+        <ol class="opts col1" id="s13-opts" data-lay="col"><li class="opt" id="s13-a" data-ok="0" data-fb="The bag is sealed. Its gas is held at a higher pressure, not lost."><b>A</b><span>The gas has leaked out.</span></li><li class="opt" id="s13-b" data-ok="1" data-fb="Right. At 1.65&nbsp;L the gas is at about 91.9&nbsp;kPa."><b>B</b><span>The taut film holds the gas above the outside pressure.</span></li><li class="opt" id="s13-c" data-ok="0" data-fb="Boyle&#x27;s law is right either way. Here the film fixes V₂ at 1.65&nbsp;L."><b>C</b><span>Boyle's law is wrong for chip bags.</span></li></ol>
+        <div class="af"><p class="ans" id="s13-ans" data-label="answer">B. At 1.65&nbsp;L the gas is at about 91.9&nbsp;kPa.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §7.3.3 chip bag: "A chip bag is sealed with some gas inside. The gas cushions the chips. In Houston the bag is slack. So the gas is at the air's pressure, 101.1 kPa. The McDonald Observatory is 2,057 m (6,750 ft) up. There the air pressure is only 78.94 kPa. The gas pushes the film out. It stops when the pressures match, or when the film stops it." "Boyle's law gives the volume the gas would fill if it could expand freely. Gas that filled 1.50 L in Houston would fill 1.92 L. The car kept the bag near one temperature. So temperature is left out. But a bag is not a balloon. Once the film is taut, it hardly stretches. So the gas stops short of 1.92 L. It stays above the outside pressure. The tight film holds back the difference. That is why the bag feels like a drum." The Finish it is the reading's we11 (1.50 L × 1.281 = 1.92 L: the pressure fell by a factor of 1.281, so the free volume grows by the same factor); the answer picture's line is we12 (91.9 kPa, about 13 kPa above the 78.94 kPa outside). The air pressures are from the U.S. Standard Atmosphere, 1976 (the caption). No solid bag is drawn above 1.65 L: the free 1.92 L is a dashed outline only (plan call 20). The check is u73-s8, its stem cut for the 35-word budget; the bank's full stem: "At the observatory, Boyle's law gives 1.92 L for the bag's gas, but the bag is taut at 1.65 L. What is true?" The bank's u73-r11 (its wrong 1.17 L turns the pressure ratio upside down) and u73-r12 are said. Never heat a sealed container. The badge "Simulation only." (the standing word: the reading gives no safety line for this scene, and the blueprint's data notes call these drawn diagrams with calculated readings, labeled as simulations). Misconception 5 (the blueprint): "A sealed bag at the observatory always grows to the volume Boyle's law predicts." Its correction: "Boyle's law gives the free volume. Once the film is taut, the gas stays at a higher pressure than the air outside."</aside>
+  <script>Deck.frames('s13',[
+    {show:["s13-p0", "s13-sim", "s13-row"],stage:"s13-sim:hou",focus:"s13-sim",t:0.25,note:"In Houston the bag is slack, so its gas is at the air's pressure: 101.1 kPa outside and inside, equal arrows. It holds 1.50 L. The badge \"Simulation only.\" is the standing word: a drawn diagram with calculated readings, and no safety line in the reading for it. Never heat a sealed container."},
+    {show:["s13-c1", "s13-cv"],hide:["s13-sim", "s13-row"],t:0.25,note:"At the observatory, 2,057 m (6,750 ft) up, the air outside is at only 78.94 kPa. The car kept the bag near one temperature, so temperature is left out."},
+    {show:"s13-pr",t:0.5,note:"Prediction: if the film could stretch freely, how much room would the gas fill? Students write a volume. Collect three; compare with slide 3's guesses."},
+    {show:["s13-w", "s13-cv2"],hide:"s13-cv",t:0.25,note:"Finish it (the reading's we11). Ask first: does thinner air outside give the gas more room or less? More room."},
+    {show:"s13-w1",t:0.25,note:"V two = 101.1 kPa × 1.50 L ÷ 78.94 kPa. The kPa cancel. Listen for 1.17 L (the bank's u73-r11 slip: the pressure ratio upside down)."},
+    {show:"s13-w2",t:0.25,note:"V two = 1.92 L: the pressure fell by a factor of 1.281, so the free volume grows by the same factor, about 28% more."},
+    {show:["s13-p1", "s13-sim", "s13-row"],hide:["s13-cv2", "s13-p0"],stage:"s13-sim:free",focus:"s13-sim",t:0.25,note:"The dashed outline: what the gas would fill if it could stretch, 1.92 L, at the outside air's pressure. It is not the real bag. Listen for \"the bag always grows to what Boyle's law says\" (misconception 5)."},
+    {show:"s13-p2",hide:["s13-p1"],t:0.5,note:"Prediction: a bag is not a balloon. Will the real bag reach 1.92 L? Hands up for yes, then no."},
+    {show:"s13-p3",hide:["s13-p2"],stage:"s13-sim:taut",t:0.25,note:"No. Its film goes taut at 1.65 L and hardly stretches after that. The prediction's answer. Slide 3's guesses: 1.50 L in Houston, 1.65 L at the top."},
+    {show:["s13-check", "s13-cq"],hide:["s13-sim", "s13-row"],t:1.0,note:"Hands up for A, B or C. The check stands alone; the inside pressure is not shown until the answer."},
+    {show:"s13-ans",hide:"s13-q",cls:{"s13-b": "right", "s13-check": "done"},t:0.25,note:"The question steps back for the answer line. B is right: the gas is above the outside pressure, because the taut film holds it in. At 1.65 L the gas is at about 91.9 kPa, while the air outside is at 78.94 kPa. A (leaked): the bag is sealed; its gas is held at a higher pressure, not lost. C (Boyle's law is wrong): Boyle's law is right for the gas either way: with the outside pressure as P₂ it gives 1.92 L; here the film fixes V₂ at 1.65 L, and the law gives 91.9 kPa. The bank's u73-r12, said: about 92 kPa, above the 78.94 kPa outside; not 78.94 kPa, and not 1.92 L."},
+    {show:["s13-p4", "s13-p5", "s13-sim", "s13-row"],hide:["s13-cq", "s13-p3"],stage:"s13-sim:held",focus:"s13-sim",t:0.25,note:"The answer's picture (the reading's we12): 101.1 kPa × 1.50 L ÷ 1.65 L = 91.9 kPa inside, about 13 kPa above the 78.94 kPa outside. The inside arrows are longer. The taut film holds back the difference: the bag feels as tight as a drum. Less room than it would fill, so more hits on the film."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s14" data-period="1" data-title="One picture: less room, more hits" data-sec="Summary" data-ref="Reading §7.3 Review">
+  <h2>One picture: less room, more hits</h2>
+  <div class="body s13g">
+    <div class="s13l"><div class="pcol" id="s14-pc"><div class="sim" id="s14-sim" data-sim="piston" aria-label="The summary box: 10 nitrogen molecules moving in a cylinder at 300 kelvins, the piston held at half the length; a short arc marks each hit on a wall and on the piston."></div><div class="capgas" id="s14-cap" data-zoom="caption" data-label="model caption"><span class="simcap lbl" data-cap="s14-sim" data-k="0"></span><span class="gasl lbl"><svg class="gsw" viewBox="0 0 42 46" aria-hidden="true"><circle cx="21" cy="23" r="17" class="f-n2 k-ink" stroke-width="3"/></svg>nitrogen</span></div></div>
+    </div>
+    <div class="s13r">
+      <table class="tbl rvt" id="s14-tbl" data-label="the review table">
+        <tbody>
+          <tr><td><span class="rv" id="s14-r1" data-label="row 1"><span class="ro rh">Particles</span><span class="rx">less room: the same particles hit each part of the wall more often</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r2" data-label="row 2"><span class="ro rh">Boyle's law</span><span class="rx">P₁V₁ = P₂V₂ for a fixed amount of gas at one temperature; absolute pressures</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r3" data-label="row 3"><span class="ro rh">Graphs</span><span class="rx">P against V: a curve; P against 1/V: close to a straight line</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r4" data-label="row 4"><span class="ro rh">Errors</span><span class="rx">random: the scatter; systematic: the tube's 0.8&nbsp;mL of air</span></span></td></tr>
+          <tr><td><span class="rv" id="s14-r5" data-label="row 5"><span class="ro rh">The bag</span><span class="rx">free: 1.92&nbsp;L at 78.94&nbsp;kPa; taut at 1.65&nbsp;L: 91.9&nbsp;kPa inside</span></span></td></tr>
+        </tbody>
+      </table>
+      <div class="card" id="s14-th" data-label="the thread"><p>Less room, <span class="nw">more hits.</span></p></div>
+    </div>
+  </div>
+  <aside class="notes">One picture closes period 1: the box at half the volume, its molecules hitting each part of the wall more often, and the reading's review table, one row per press (the reading's five rows, as the plan cuts them: "a smaller volume" becomes "less room", "the readings' scatter" "the scatter", "free to expand" "free"). On this 900 px column the box's legend row does not fit (it needs 584 px of 527), so the gas is named in a short label after the caption, "nitrogen" with its disc (the coordinator's answer). The reading's objective summaries, said: 7.3.1 "At one temperature the particles move just as fast; in a smaller volume they are more crowded, so more of them hit each part of the wall each second, and the pressure rises." 7.3.2 "Syringe data give P × V nearly constant and P against 1/V close to a line. Boyle published his J-tube measurements in 1662, crediting the idea to Richard Towneley." 7.3.3 "With the outside air's pressure as P₂, P₁V₁ = P₂V₂ gives the volume of a gas that is free to expand. A taut bag fixes V₂ instead, and holds its gas above the outside pressure." Period 1 ends here; the next period opens with the warm-up.</aside>
+  <script>Deck.frames('s14',[
+    {show:"s14-tbl",stage:"s14-sim:sum/still",focus:"s14-sim",t:0.25,note:"The box at rest at half the volume, and the review table's five rows to fill."},
+    {show:"s14-r1",stage:"s14-sim:sum",t:0.5,note:"The box moves. Row 1, particles: less room, so the same particles hit each part of the wall more often (slide 6). Ask: what do the particles do?"},
+    {show:"s14-r2",t:0.25,note:"Row 2, Boyle's law: P one V one equals P two V two, for a fixed amount of gas at one temperature, with absolute pressures (slides 11 and 12)."},
+    {show:"s14-r3",t:0.25,note:"Row 3, graphs: P against V is a curve; P against 1/V is close to a straight line (slide 8)."},
+    {show:"s14-r4",t:0.25,note:"Row 4, errors: random, the scatter; systematic, the tube's 0.8 mL of air (slide 9)."},
+    {show:"s14-r5",t:0.25,note:"Row 5, the bag: free, 1.92 L at 78.94 kPa; taut at 1.65 L, 91.9 kPa inside (slide 13)."},
+    {show:"s14-th",hide:"s14-tbl",t:0.75,note:"The thread line, said together: less room, more hits. The review table was read row by row; the closing frame keeps the picture and the thread. End of period 1; collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s15" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §7.3.1 to §7.3.3">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow" id="s15-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>A third of the volume: about <span class="gap"></span> times the pressure.</li><li>P against <span class="gap"></span> is close to a straight line.</li><li>In Boyle's law, P₁ is <span class="gap"></span> psi, not 0.</li></ol><p class="bank"><b>Word bank:</b> <span>3</span> <span>1/V</span> <span>14.7</span> <span>V</span> <span>one-third</span></p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s15-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>The piston goes from 100% to 33% of full at 300&nbsp;K. What happens to the pressure?</td><td class="slot"><span data-b="s15-a1" data-label="answer 1">It becomes about 3&nbsp;times as large: three times the hits on each area.</span></td></tr>
+        <tr><td>Why do scientists graph P against 1/V?</td><td class="slot"><span data-b="s15-a2" data-label="answer 2">Its points fall close to a straight line, which is easy to test.</span></td></tr>
+        <tr><td>A pump's gauge reads 0&nbsp;psi. The air is at 14.7&nbsp;psi. What is P₁ in Boyle's law?</td><td class="slot"><span data-b="s15-a3" data-label="answer 3">14.7&nbsp;psi: Boyle's law uses absolute pressure.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: the piston and the hits (slide 6; question 1 is the bank's u73-s1, said, not graded: plan call 5), the graphs (slide 8), and absolute pressure (slide 12). The frames and the bank are the RULES 7 support for the written answers.</aside>
+  <script>Deck.frames('s15',[
+    {t:0.25,note:"Students read the three questions while you take attendance."},
+    {show:"s15-q",timer:90,t:1.5,note:"Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s15-a1",t:0.25,note:"It becomes about 3 times as large: one-third of the volume gives about three times as many wall hits on each area each second (the bank's u73-s1). Its wrong answers: about one-third as large (a smaller volume gives a higher pressure), and the same (only the temperature stays the same)."},
+    {show:"s15-a2",t:0.25,note:"Its points fall close to a straight line, which is easy to test: if the line is straight, P × V stays the same (slide 8)."},
+    {show:"s15-a3",cue:"slide 16: The syringe and Boyle's law",t:0.25,note:"14.7 psi: Boyle's law uses absolute pressure, the whole pressure measured from zero (slide 12)."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s16" data-period="2" data-title="The syringe and Boyle's law: I do, we do, you do" data-sec="Practice" data-ref="Reading §7.3.2, §7.3.3">
+  <h2>The syringe and Boyle's law: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s16-sim" data-sim="lab" aria-label="The syringe joined to the pressure sensor: on the I do its plunger at the 15.0 milliliter mark and the window showing a question mark; on the we do at the 14.0 milliliter mark, the window reading 142.8 kilopascals and the tube outlined."></div>
+    </div><p class="simcap lbl" id="s16-lc-m0" data-cap="s16-sim" data-k="0" data-label="model caption" data-zoom="caption"></p><div class="srow"><p class="sbadge" id="s16-bd" data-label="status badge"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 24a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 24l7-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Simulation only.</p></div></div>
+    <div class="col acc" id="s16-col">
+      <div class="card stepscard" id="s16-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Write what is given, with units.</span></li>
+        <li><span class="k">2.</span><span>Make both pressures absolute, in one unit.</span></li>
+        <li><span class="k">3.</span><span>Decide: should the answer be larger or smaller?</span></li>
+        <li><span class="k">4.</span><span>Use P₁V₁ = P₂V₂. Check that the answer moves that way.</span></li></ol></div>
+      <div class="card ido" id="s16-i" data-label="I do"><p class="tag">I do: 15.0&nbsp;mL</p><ol class="isteps">
+        <li id="s16-i1" data-label="I do: question">Use P × V from the 20.0&nbsp;mL reading. Predict the reading at 15.0&nbsp;mL.</li>
+        <li id="s16-i2"><span class="nw">P × V =</span> <span class="nw">101.3&nbsp;kPa&nbsp;×&nbsp;20.0&nbsp;mL =</span> <span class="nw">2,026&nbsp;kPa·mL</span></li>
+        <li id="s16-i3" data-label="I do: answer"><span class="nw">P =</span> <span class="nw">2,026&nbsp;kPa·mL&nbsp;÷&nbsp;15.0&nbsp;mL =</span> <span class="nw">135.1&nbsp;kPa</span></li>
+        <li id="s16-i4">It lies between the readings at 16.0 and 14.0&nbsp;mL, as it should.</li></ol></div>
+      <div class="card ido" id="s16-w" data-label="we do"><p class="tag">We do: 14.0&nbsp;mL</p><ol class="isteps">
+        <li id="s16-w1" data-label="we do: question">The sensor reads 142.8&nbsp;kPa at the 14.0&nbsp;mL mark. Find P × V with the tube.</li>
+        <li id="s16-w2" data-label="ask first">Ask first: the tube adds 0.8&nbsp;mL of gas.</li>
+        <li id="s16-w3" data-label="we do: working"><span class="nw">142.8&nbsp;kPa&nbsp;×&nbsp;(14.0&nbsp;mL&nbsp;+&nbsp;0.8&nbsp;mL) =</span> <span class="nw">142.8&nbsp;kPa&nbsp;×&nbsp;14.8&nbsp;mL</span></li>
+        <li id="s16-w4" data-label="we do: answer">= 2,113&nbsp;kPa·mL, within the scatter of 2,107 and 2,109.</li></ol></div>
+      <div class="ydw" id="s16-yd" data-label="you do">
+        <div class="qrow" id="s16-yq"><div class="card" data-zoom="none"><p>Show each step with its units.</p></div><div class="timer"></div></div>
+        <table class="tbl compact yd ydstack" id="s16-ydt" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. A syringe holds 30.0&nbsp;mL of air at 98.0&nbsp;kPa. What volume gives 147&nbsp;kPa?</span><span class="yfa"><span class="yf" id="s16-f1">V₂ = <span class="gap"></span> × <span class="gap"></span> ÷ <span class="gap"></span></span><span class="slot ya" data-b="s16-a1" data-label="answer 1"><span class="nw">98.0&nbsp;kPa&nbsp;×&nbsp;30.0&nbsp;mL&nbsp;÷&nbsp;147&nbsp;kPa =</span> <span class="nw">20.0&nbsp;mL</span></span></span></td></tr>
+        <tr><td><span class="yq">2. At the 10.0&nbsp;mL mark, what percent of the gas is in the tube?</span><span class="yfa"><span class="yf" id="s16-f2">Share = <span class="gap"></span> ÷ <span class="gap"></span> × 100</span><span class="slot ya" data-b="s16-a2" data-label="answer 2"><span class="nw">0.8&nbsp;mL&nbsp;÷&nbsp;10.8&nbsp;mL&nbsp;×&nbsp;100 =</span> <span class="nw">7.4%</span></span></span></td></tr>
+        <tr><td><span class="yq">3. Why may Boyle's law use milliliters instead of liters?</span><span class="yfa"><span class="yf" id="s16-f3">The same <span class="gap"></span> is on both sides, so it <span class="gapk"><span class="gap"></span>.</span></span><span class="slot ya" data-b="s16-a3" data-label="answer 3">The same unit is on both sides, so it cancels.</span></span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The steps card is the deck's own order of work, in the reading's words (Given, Equation, Setup, Check, with "decide which way the answer goes" and absolute pressures from slides 11 and 12); it steps back when the I-do question appears. I do: the reading's we3, "Using P × V from the 20.0 mL reading, predict the sensor reading at 15.0 mL." 2,026 kPa·mL ÷ 15.0 mL = 135.1 kPa. "It lies between the readings at 16.0 mL and 14.0 mL, as it should." The lab shows the plunger at 15.0 mL and a "?" in the window: a predicted value, not a reading. We do: the reading's we5, "The sensor reads 142.8 kPa at the 14.0 mL mark. Find P × V with the tube's 0.8 mL counted." 142.8 kPa × 14.8 mL = 2,113 kPa·mL, within the scatter of 2,107 and 2,109. "The tube adds to the gas; it is not taken away." You do: row 1 is the reading's we9 ("The pressure rose 1.5 times, so the volume fell to two-thirds."); row 2 its we6 ("about twice the 3.8% at the 20.0 mL mark. A short, narrow tube keeps this error small."); row 3 the bank's u73-r9, asked only here (its wrong options: "Boyle's law only works in milliliters", and "Milliliters and liters are the same size": a liter is 1,000 mL; they may be mixed only after one is converted). The frames on each row are the scaffold; row 3's frame is the deck's own. The lab carries the badge "Simulation only." While circulating, read the units, not only the numbers.</aside>
+  <script>Deck.frames('s16',[
+    {show:"s16-steps",stage:"s16-sim:v15",focus:"s16-steps",t:0.5,note:"The steps of every task today: write what is given, with units; make both pressures absolute, in one unit; decide whether the answer should be larger or smaller; use P one V one equals P two V two and check that the answer moves that way."},
+    {show:["s16-i", "s16-i1"],hide:"s16-steps",stage:"s16-sim:v15",focus:"s16-sim",t:0.5,note:"I do (the reading's we3): use P × V from the 20.0 mL reading to predict the reading at 15.0 mL. The plunger is at 15.0 mL; the window shows a question mark, a prediction, not a reading. Think aloud: less room than 20.0 mL, so more than 101.3 kPa. The lab carries the badge \"Simulation only.\", as on slide 7."},
+    {show:["s16-i2", "s16-i3", "s16-i4"],stage:"s16-sim:v15",t:0.75,note:"P × V = 101.3 kPa × 20.0 mL = 2,026 kPa·mL. P = 2,026 kPa·mL ÷ 15.0 mL = 135.1 kPa. It lies between the readings at 16.0 and 14.0 mL (125.2 and 142.8 kPa), as it should."},
+    {show:["s16-w", "s16-w1"],hide:["s16-i1", "s16-i2", "s16-i4"],stage:"s16-sim:v14t",t:0.5,note:"We do (the reading's we5): the sensor reads 142.8 kPa at the 14.0 mL mark. Find P × V with the tube counted. Students say each step before the press. The I-do card shrinks to its result."},
+    {show:"s16-w2",t:0.25,note:"Ask first: the tube adds 0.8 mL to the gas. It adds; it is not taken away."},
+    {show:"s16-w3",t:0.25,note:"142.8 kPa × (14.0 mL + 0.8 mL) = 142.8 kPa × 14.8 mL."},
+    {show:"s16-w4",t:0.25,note:"= 2,113 kPa·mL, within the scatter of 2,107 and 2,109 (slide 9)."},
+    {show:["s16-yd", "s16-yq", "s16-ydt", "s16-f1", "s16-f2", "s16-f3"],hide:["s16-i", "s16-w"],timer:240,label:"you do, 4 min",t:4.0,note:"You do: three tasks in the notebook, one per row, each with its frame. Read the three rows aloud, then four minutes of silent work. Circulate and read the units. Hints: row 1, decide first (more pressure, so less volume); row 2, the gas is the mark plus the tube."},
+    {show:"s16-a1",hide:"s16-f1",t:0.25,note:"98.0 kPa × 30.0 mL ÷ 147 kPa = 20.0 mL. The pressure rose 1.5 times, so the volume fell to two-thirds."},
+    {show:"s16-a2",hide:"s16-f2",t:0.25,note:"0.8 mL ÷ 10.8 mL × 100 = 7.4%, about twice the 3.8% at the 20.0 mL mark. A short, narrow tube keeps this error small."},
+    {show:"s16-a3",hide:"s16-f3",t:0.25,note:"The same unit is on both sides of the equation, so any volume unit cancels (the bank's u73-r9). Its wrong options: Boyle's law only works in milliliters; milliliters and liters are the same size (a liter is 1,000 mL)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s17" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 7.3.1 to 7.3.3">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint: five steps.</p></div>
+    <ol class="rail"><li id="s17-r1">Think</li><li id="s17-r2">Talk</li><li id="s17-r3">Write</li><li id="s17-r4">Self-check</li><li id="s17-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s17-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s17-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s17-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s17-s4"><b class="lbl">Self-check</b><span>tick each criterion. Did you say what particles do: less room, more hits?</span></li>
+        <li id="s17-s5"><b class="lbl">Compare</b><span>read the sample, fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 18 to 20: think 30 s, talk 60 s, write 90 s, self-check, compare, as 7.1. The self-check adds the thread: "Did you say what the particles do: less room, more hits?"</aside>
+  <script>Deck.frames('s17',[
+    {t:0.25,note:"Explain that the routine repeats for each question."},
+    {cls:{"s17-r1": "now", "s17-s1": "now"},label:"think",t:0.15,note:"Think: silent, no pencils."},
+    {cls:{"s17-r1": "done", "s17-s1": "", "s17-r2": "now", "s17-s2": "now"},label:"talk",t:0.15,note:"Talk: partner A first, then partner B."},
+    {cls:{"s17-r1": "done", "s17-r2": "done", "s17-s1": "", "s17-s2": "", "s17-r3": "now", "s17-s3": "now"},label:"write",t:0.15,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s17-r1": "done", "s17-r2": "done", "s17-r3": "done", "s17-s1": "", "s17-s2": "", "s17-s3": "", "s17-r4": "now", "s17-s4": "now"},label:"self-check",t:0.15,note:"Self-check: tick each criterion you met. Did you say what the particles do: less room, more hits?"},
+    {cls:{"s17-r1": "done", "s17-r2": "done", "s17-r3": "done", "s17-r4": "done", "s17-s1": "", "s17-s2": "", "s17-s3": "", "s17-s4": "", "s17-r5": "now", "s17-s5": "now"},label:"compare",t:0.15,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s18" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objective 7.3.1">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s18-pr"><p>A student says squeezing a gas makes its particles hit the walls harder. Explain the error.</p></div>
+    <ol class="rail"><li id="s18-r1">Think</li><li id="s18-r2">Talk</li><li id="s18-r3">Write</li><li id="s18-r4">Self-check</li><li id="s18-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s18-read" data-label="read"><p class="big">Read the question. At one temperature, how fast do the particles move?</p></div>
+        <div class="card phase" id="s18-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s18-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s18-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>At one temperature the particles move <span class="gap"></span> fast.</li><li>In half the space they are twice as <span class="gapk"><span class="gap"></span>.</span></li><li>So each part of the wall is hit <span class="gap"></span> as often.</li></ol><p class="bank"><b>Word bank:</b> <span>just as</span> <span>crowded</span> <span>twice</span> <span>harder</span> <span>faster</span></p></div>
+        <div class="card phase" id="s18-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the same speeds: hits just as hard?</li><li>twice as crowded?</li><li>twice the hits on each part of the wall?</li></ul></div>
+        <div class="card phase reg" id="s18-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>At one temperature the particles move just as fast. In half the space they are twice as crowded. So each part of the wall is hit twice as often.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s18',[
+    {show:"s18-read",t:0.2,note:"Read the prompt aloud. Ask: what do the particles do when the space is halved?"},
+    {show:"s18-think",hide:"s18-read",cls:{"s18-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s18-talk",hide:"s18-think",cls:{"s18-r1": "done", "s18-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the particles speed up\", \"they get squished\" (Misconception 1 (the blueprint): \"Squeezing a gas makes its particles hit the walls harder.\" Its correction: \"At the same temperature the particles move just as fast. They hit more often, because they have half the space to cross.\")"},
+    {show:"s18-write",hide:"s18-talk",cls:{"s18-r2": "done", "s18-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s18-check",cls:{"s18-r3": "done", "s18-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they say what the particles do: less room, more hits?"},
+    {show:"s18-sample",hide:"s18-pr",cls:{"s18-r4": "done", "s18-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The criteria: the same temperature means the same speeds, so each hit is just as hard; half the space makes the particles twice as crowded; twice as many hits on each part of the wall, so about twice the pressure (slide 6)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s19" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 7.3.2">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s19-pr"><p>A student says more readings will remove the drift in P × V. Explain the error.</p></div>
+    <ol class="rail"><li id="s19-r1">Think</li><li id="s19-r2">Talk</li><li id="s19-r3">Write</li><li id="s19-r4">Self-check</li><li id="s19-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s19-read" data-label="read"><p class="big">Read the question. Does the drift scatter, or go one way?</p></div>
+        <div class="card phase" id="s19-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s19-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s19-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Averaging reduces <span class="gap"></span> error, the scatter.</li><li>The drift goes one way, so it is <span class="gap"></span> error.</li><li>It goes away when the tube's <span class="gap"></span> is counted.</li></ol><p class="bank"><b>Word bank:</b> <span>random</span> <span>systematic</span> <span>0.8&nbsp;mL</span> <span>more readings</span> <span>temperature</span></p></div>
+        <div class="card phase" id="s19-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>averaging reduces random error only?</li><li>a drift one way is systematic?</li><li>counting the tube's 0.8&nbsp;mL removes it?</li></ul></div>
+        <div class="card phase reg" id="s19-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Averaging reduces random error, the scatter. The drift goes one way, so it is systematic error. It goes away when the tube's 0.8&nbsp;mL is counted.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-read",t:0.2,note:"Read the prompt aloud. Ask: on slide 9, what removed the drift?"},
+    {show:"s19-think",hide:"s19-read",cls:{"s19-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s19-talk",hide:"s19-think",cls:{"s19-r1": "done", "s19-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the sensor is broken\", \"Boyle's law is wrong for air\" (Misconception 3 (the blueprint): \"More readings remove every error.\" Its correction: \"Averaging reduces the sensor's flicker, a random error, but not the steady fall of P × V caused by the tube, a systematic one.\" The bank's u73-r5 wrong options.)"},
+    {show:"s19-write",hide:"s19-talk",cls:{"s19-r2": "done", "s19-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s19-check",cls:{"s19-r3": "done", "s19-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they say what the particles do: less room, more hits?"},
+    {show:"s19-sample",hide:"s19-pr",cls:{"s19-r4": "done", "s19-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The criteria: averaging reduces random error only; a drift in one direction is systematic; counting the tube's 0.8 mL in every volume removes it (slide 9)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 7.3.3">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s20-pr"><p>A pump's gauge reads 0&nbsp;psi. A student puts P₁&nbsp;=&nbsp;0 into Boyle's law. Explain the error.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s20-read" data-label="read"><p class="big">Read the question. What does a gauge reading of 0 mean?</p></div>
+        <div class="card phase" id="s20-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s20-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s20-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>A gauge reads only the pressure above the <span class="gapk"><span class="gap"></span>.</span></li><li>At 0&nbsp;psi on the gauge, the air inside is at <span class="gap"></span> psi.</li><li>Boyle's law needs <span class="gap"></span> pressures, measured from zero.</li></ol><p class="bank"><b>Word bank:</b> <span>air's</span> <span>14.7</span> <span>absolute</span> <span>gauge</span> <span>zero</span></p></div>
+        <div class="card phase" id="s20-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>a gauge reads the pressure above the air's?</li><li>the air inside at 14.7&nbsp;psi absolute?</li><li>absolute pressures, or 0 × V₁ gives zero?</li></ul></div>
+        <div class="card phase reg" id="s20-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>A gauge reads only the pressure above the air's. At 0&nbsp;psi on the gauge, the air inside is at 14.7&nbsp;psi. Boyle's law needs absolute pressures, measured from zero.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s20',[
+    {show:"s20-read",t:0.2,note:"Read the prompt aloud. Ask: on slide 12, what did the gauge read after the push?"},
+    {show:"s20-think",hide:"s20-read",cls:{"s20-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s20-talk",hide:"s20-think",cls:{"s20-r1": "done", "s20-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the gauge is broken\", \"use 0 and add 14.7 at the end\" (Misconception 4 (the blueprint): \"A gauge reading can go straight into Boyle's law.\" Its correction: \"A pump whose gauge reads 0 still holds air at the outside pressure; 0 × V₁ would give zero at every volume.\")"},
+    {show:"s20-write",hide:"s20-talk",cls:{"s20-r2": "done", "s20-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s20-check",cls:{"s20-r3": "done", "s20-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they say what the particles do: less room, more hits?"},
+    {show:"s20-sample",hide:"s20-pr",cls:{"s20-r4": "done", "s20-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The criteria: a gauge reads the pressure above the air's; the air inside is at 14.7 psi absolute; Boyle's law needs absolute pressures, or 0 × V₁ gives zero at every volume (slide 12)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s21" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 7.3.1 to 7.3.3">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s21-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s21-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>It doubles.</span></li></ol><p class="reason">P₁V₁ = P₂V₂: half the volume, twice the pressure.</p></div>
+      <div class="card check done" id="s21-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>A curve.</span></li></ol><p class="reason">P against 1/V is the straight line.</p></div>
+      <div class="card check done" id="s21-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>It stops once the film is tight, at a higher pressure.</span></li></ol><p class="reason">Once the film is taut, the gas stays above the outside pressure.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s21-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>A sealed bag of chips rides from Houston up to the McDonald Observatory. Why is it puffed up tight when it gets there?</p></div>
+        <ol class="rail"><li id="s21-r1">Claim</li><li id="s21-r2">Evidence</li><li id="s21-r3">Reasoning</li><li id="s21-r4">Self-check</li><li id="s21-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s21-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s21-f1">In Houston the gas in the slack bag is at <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s21-f2" data-label="evidence">As the car climbs, the air outside <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s21-f3" data-label="reasoning">Boyle's law says the gas would fill <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s21-f4">The bag stops growing because <span class="gapk"><span class="gap"></span>.</span></li>
+            </ol>
+            <p class="bank" id="s21-bank"><b>Word bank:</b> <span>pressure</span> <span>volume</span> <span>Boyle's law</span> <span>inversely proportional</span> <span>collisions</span> <span>absolute pressure</span> <span>taut</span> <span>kPa</span> <span>liters</span></p></div>
+            <div class="card" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">101.1 and 78.94&nbsp;kPa</span></span><span class="chip"><span class="line">1.92&nbsp;L if free</span></span><span class="chip"><span class="line">taut at 1.65&nbsp;L</span></span><span class="chip"><span class="line">91.9&nbsp;kPa inside</span></span></p></div>
+            <div class="card reg" id="s21-sample" data-label="sample: claim and evidence"><p class="tag">Sample: claim and evidence</p><p>In Houston the gas in the slack bag is at 101.1&nbsp;kPa. As the car climbs, the air outside pushes less: 78.94&nbsp;kPa at the top.</p></div>
+            <div class="card reg" id="s21-sample2" data-label="sample: reasoning"><p class="tag">Sample: reasoning</p><p>Boyle's law says the gas would fill 1.92&nbsp;L, if the film could stretch. The bag stops growing because its film is taut at 1.65&nbsp;L. So its gas stays at 91.9&nbsp;kPa, above the 78.94&nbsp;kPa outside.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Each reason is the anticipation guide's own feedback, cut: ag2 "Pressure and volume are inversely proportional: P₁V₁ = P₂V₂, so half the volume means twice the pressure."; ag3 "P against V is a curve. P against 1/V is the straight line."; ag5 "Boyle's law gives the volume the gas would fill if it could expand freely. Once the bag's film is taut, the gas stays at a higher pressure than the air outside." The slide-4 stems are said, not shown (the 35-word budget). Then the CER exit ticket on the driving question, which stays on screen throughout. The four frames are the reading's own starters (its Summarize: "Answer the driving question in 3 to 4 sentences."), each ending in a blank; the bank is the reading's (SEP 3(A)). The criteria: claim, the gas pushes the film out until it is taut; evidence, 101.1 kPa to 78.94 kPa outside, 1.92 L free, 1.65 L taut, 91.9 kPa inside; reasoning, Boyle's law with the amount and the temperature held. Collect the exit tickets.</aside>
+  <script>Deck.frames('s21',[
+    {show:["s21-A", "s21-p1"],t:0.5,note:"Question 1 again: squeeze a gas into half the space at one temperature; what happens to its pressure? Answer 1: B, it doubles. P one V one equals P two V two: half the volume, twice the pressure (slide 11). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s21-p2",hide:"s21-p1",t:0.25,note:"Question 2 again: graph a gas's pressure against its volume at one temperature; what shape? Answer 2: A, a curve. P against 1/V is the straight line (slide 8). Listen for \"a straight line going down\" (misconception 2)."},
+    {show:"s21-p3",hide:"s21-p2",t:0.25,note:"Question 3 again: a sealed chip bag rides up a mountain; what does its gas do? Answer 3: C, it stops once the film is tight, at a higher pressure. Once the film is taut, the gas stays above the outside pressure (slide 13; misconception 5)."},
+    {show:["s21-B", "s21-fr", "s21-f1"],hide:"s21-A",cls:{"s21-r1": "now"},t:0.5,note:"Exit ticket on the driving question. Claim first: in Houston, what is the gas in the slack bag at?"},
+    {show:"s21-f2",cls:{"s21-r1": "done", "s21-r2": "now"},t:0.25,note:"Evidence: the numbers. As the car climbs, what does the air outside do (slide 13)?"},
+    {show:["s21-f3", "s21-f4"],cls:{"s21-r2": "done", "s21-r3": "now"},timer:180,label:"write 3 min",t:3,note:"Reasoning: Boyle's law, and why the bag stops growing. Less room than the gas would fill, so more hits on the film. Three minutes of writing."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.25,note:"Self-check with the four chips: 101.1 and 78.94 kPa; 1.92 L if free; taut at 1.65 L; 91.9 kPa inside."},
+    {show:"s21-sample",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.25,note:"Compare the claim and the evidence with the sample."},
+    {show:"s21-sample2",hide:["s21-fr", "s21-check", "s21-sample"],t:0.25,note:"Compare the reasoning with the sample; the second card replaces the first (the 35-word budget). Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s22-t1"><span><b class="mono lbl">7.3.1</b> explain with particle hits why less room means more pressure.</span><span class="rev small">Review: slide 6</span></li>
+        <li id="s22-t2"><span><b class="mono lbl">7.3.2</b> record and graph syringe data, and find its errors.</span><span class="rev small">Review: slides 7 to 10</span></li>
+        <li id="s22-t3"><span><b class="mono lbl">7.3.3</b> use Boyle's law, and explain the free and the taut bag.</span><span class="rev small">Review: slides 11 to 13</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s22',[
+    {t:0.25,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s22-t1": "now"},label:"target 1",t:0.25,note:"Fingers for target 7.3.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s22-t1": "", "s22-t2": "now"},label:"target 2",t:0.25,note:"Fingers for target 7.3.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s22-t1": "", "s22-t2": "", "s22-t3": "now"},label:"target 3",t:0.25,note:"Fingers for target 7.3.3. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s23" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 7.3">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a syringe on a sensor beside a short table"><use href="#ic-m1"/></svg><b>Syringe data</b><span>4 tasks</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a long air column and a short one"><use href="#ic-m2"/></svg><b>Boyle's law</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a chip bag inside a dashed outline"><use href="#ic-m3"/></svg><b>Free or taut</b><span>4 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 7.4 holds the volume or the pressure and changes the temperature.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 7.3 (they fill the rest of period 2, about 20 minutes): Syringe data (4 tasks beside the syringe model: P × V at two marks, the tube's correction, a prediction at a mark the model does not offer), Boyle's law (4 cases: Squeezing a syringe; Finding a volume; A balloon in a vacuum chamber; Pressures in torr), Free or taut (4 cases: The free volume; The taut bag; A gauge on a pump; A bottle that crumples). The reading's Next: "Missions for Lesson 7.3: Syringe data, Boyle's law, and Free or taut. Lesson 7.4 then holds the volume or the pressure and changes the temperature." (shortened to one line).</aside>
+  <script>Deck.frames('s23',[
+    {t:0.5,note:"Point to the three missions. Next: Lesson 7.4 holds the volume or the pressure and changes the temperature."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
