@@ -1,4 +1,4 @@
-# Assignment (written by the orchestrator in step 00 from the teacher's start message; the teacher may edit it)
+# Assignment (written by the orchestrator in step 00 from the start message; the teacher may edit it)
 
 unit: 2
 lessons: 2.1                    # one lesson in the start message ("unit 2, lesson 2.1"); the first rebuilt deck of Unit 2

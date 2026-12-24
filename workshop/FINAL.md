@@ -2,6 +2,8 @@
 
 Workshop on branch `workshop/unit2-2-1`. Base `main` `1b1b50e`; `main` moved before the merge: workshop 7.1 merged first (`60d599c`, `main` at `b977c9c` when checked on 2026-12-24), so `main` was merged into the branch first and every registered deck rebuilt. Run per `workshop/ORCHESTRATOR.md`, in-session lean mode, by session 01QHCxij on the teacher's behalf through the managing session `session_01QHCxikrnbo4yQrit3GAVzQ`. Every step ran in this session. The first rebuilt Unit 2 deck: it sets Unit 2's color code, drawn-atom conventions and cross-check form.
 
+Workshop 7.1 merged into `main` before this one (`60d599c`, recorded at `072ef0b` and `b977c9c`). Its `FINAL.md`, `ASSIGNMENT.md` and `status.md` are at `b977c9c` (`git show b977c9c:workshop/FINAL.md`; its open items are that file's "Left for later"); its briefs, reports, reviews, lesson sheet and plan stay in `workshop/` beside this workshop's, and its log lines come before this workshop's in `log.md`.
+
 Status: **merge prep**; the merge into `main` follows on the teacher's word ("When your review of step 02 is accepted, merge without a further gate"). No pull request.
 
 ## What is on the branch
@@ -28,7 +30,7 @@ Status: **merge prep**; the merge into `main` follows on the teacher's word ("Wh
   - `tools/slides-kit/README.md`: 22 inserted lines, none changed.
   - `tools/slides-kit/docs/handoff-2-1.md` (new): deck facts, timers, the nine animations, the drawn-atom conventions, the Unit 2 color code with contrast, the Unit 2 form and how 2.2 to 2.5 register, layout conventions, limitations, what 2.2 to 2.5 reuse.
 - **Unit 2 pages:** `mockups/ui2/units/2/unit.json` `"slides": {"2.1": "slides-2-1.html"}`; `bash mockups/ui2/build.sh 2` switched on the 2.1 Slides link on `unit2/index.html` (the 2.1 tile) and `unit2/lesson-2-1.html` (the top bar), one line each. The other lesson pages, the image manifest and the root `index.html` came out byte-identical.
-- **Unchanged throughout.** The thirteen reference decks are byte-identical: 4.1 `ebd342f1…`, 4.2 `c3fa219a…`, 5.1 `f5bdd830…`, 5.2 `6e65af0f…`, 5.3 `44876806…`, 5.4 `adb1eab7…`, 5.5 `4c00c2f2…`, 6.1 `be282a45…`, 6.2 `d6bab391…`, 6.3 `5a2509cc…`, 6.4 `6304c51d…`, 6.5 `c447f0ac…`, 6.6 `0b10674d…`. No shared part, existing audit behaviour, `build.py` or `suite.py` changed. No reading changed.
+- **Unchanged throughout.** The thirteen reference decks are byte-identical: 4.1 `ebd342f1…`, 4.2 `c3fa219a…`, 5.1 `f5bdd830…`, 5.2 `6e65af0f…`, 5.3 `44876806…`, 5.4 `adb1eab7…`, 5.5 `4c00c2f2…`, 6.1 `be282a45…`, 6.2 `d6bab391…`, 6.3 `5a2509cc…`, 6.4 `6304c51d…`, 6.5 `c447f0ac…`, 6.6 `0b10674d…`; 7.1 `5cce4e8e…` (merged from `main`). No shared part, existing audit behaviour, `build.py` or `suite.py` changed. No reading changed.
 - **Workshop record.** `ASSIGNMENT.md`, `lessons/2-1.md`, `plan/2-1.md` (revision 2); briefs 01, 01a, 02, 02a with their reports and reviews; `log.md`. The step artifacts (`artifacts/01`, `01a`, `02`, `02a`: sheets, frames, logs) were removed at merge prep and stay in the branch history at `6fdad27`.
 
 ## Suite summary
