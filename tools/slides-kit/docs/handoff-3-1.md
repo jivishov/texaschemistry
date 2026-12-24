@@ -6,12 +6,16 @@ revisited on slide 24); period 1 = slides 1 to 13 (45.75 min), period 2 = 14 to 
 `parts/lessons/3-1/budget.json` (period 1: 0.5, 2.5, 3.5, 2, 3, 4.25, 4.5, 4.75, 4.5, 4, 4.75, 4, 3.5; period 2: 2.5, 4.75, 5, 4.5,
 4.25, 7, 1, 3.25, 3.25, 3.25, 5.5, 1.5, 0.5). Built by `python3 build.py 3 1` from `parts/shared/` and `parts/lessons/3-1/` (markers
 `01-head-31`, `css-31`, `02-runtime`, `02b-shared`, `sims-31`, `slides-31`); audited by `python3 suite.py 3 1 --theme both` (add
-`--matrix` once per workshop). @@SUITE@@ The rejected older deck is `unit3/old-slides/slides-3-1.html` (md5
-642cba5b96fe11cc02745dff770351fe, 249,839 bytes) and was never read; `unit3/old-slides/README.md` ends with the active-deck line "The
-active rebuilt deck lives in `unit3/` (`unit3/slides-3-1.html`). The decks `unit3/slides-3-2.html` to `unit3/slides-3-4.html` are
-still the earlier versions; each moves here when it is rebuilt." 3.1 is the first Unit 3 deck: 3.2 to 3.4 start from this file (the
-table, the color code, the bench) and from `docs/handoff-6-6.md` and the earlier handoffs it names (templates, the routines, the zoom
-crops, the motion rules).
+`--matrix` once per workshop). Step 02's final run (`--theme both --matrix`) on the deck md5 fc71d7c28273a4482df585531946a64c (331,448
+bytes): 23 of 23 audits pass: walk 181 states in each theme, back 181/181, fonts, keys 48, readability, print (26 slides, 17 pages),
+render3d, extras, chem 164 checks (164 again in the dark theme, run alone), timing 45.75 / 46.25 min, supgap, zoom 840 zoomed states
+per theme (min fill 61%) and the matrix 12 of 12 runs, 2,640 zoomed states per theme, 0 fails, click 55 assertions, layout overlap 0
+over 7,117 boxes per theme, xcheck 131 of 131, the contact and zoom sheets (`workshop/reports/02-final-3-1.md`). The rejected older
+deck is `unit3/old-slides/slides-3-1.html` (md5 642cba5b96fe11cc02745dff770351fe, 249,839 bytes) and was never read;
+`unit3/old-slides/README.md` ends with the active-deck line "The active rebuilt deck lives in `unit3/` (`unit3/slides-3-1.html`). The
+decks `unit3/slides-3-2.html` to `unit3/slides-3-4.html` are still the earlier versions; each moves here when it is rebuilt." 3.1 is
+the first Unit 3 deck: 3.2 to 3.4 start from this file (the table, the color code, the bench) and from `docs/handoff-6-6.md` and the
+earlier handoffs it names (templates, the routines, the zoom crops, the motion rules).
 
 **Running it and the clicker map.** Exactly as `docs/handoff-4-1-4-2.md` ("Run a deck", "Clicker map"): the same runtime and keys.
 In 3.1 the timers are on slides 3 (60 s, the launch's starter "I think a table can predict a missing element because ____."), 13
@@ -289,5 +293,5 @@ Checkpoints 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 
 `matrix` "Deck 3.1, slides 6 to 12, 15, 16" (C.5(A)) and "Deck 3.1, slides 17, 18" (C.5(C) atomic mass); in section `assess` the
 unit-wide sentence above (xcheck does not read `assess`). No xcheck change: each matrix row's slides equal the union of its objectives'
 slides, and its objectives cell names them ("§3.1.1 to §3.1.4", "§3.1.5"). Slide 25's review lines name the same ranges. The blueprint
-prints no check count or period split: xcheck asserts those against the registry and the deck (@@XCHECK@@). The dry run for `l31` is
+prints no check count or period split: xcheck asserts those against the registry and the deck (131 of 131 in step 02's final run). The dry run for `l31` is
 the README's 3.1 example.
