@@ -234,7 +234,7 @@ const uc=s=>String(s).replace(/_\{([^}]*)\}|_(.)/g,(m,a,b)=>[...(a||b)].map(c=>S
 /* the mass of a precipitate, the page's way: grams ÷ molar mass, × the mole ratio, × the solid's molar mass, each intermediate rounded
    half up to 4 significant figures, the answer to 3 (we10, we12, we11; the reading's printed molar masses) */
 const sig=(x,n)=>{if(!x)return 0;const p=Math.pow(10,n-1-Math.floor(Math.log10(Math.abs(x))));return Math.round(x*p+1e-9)/p};
-const ROAD={we10:{g:2.00,f:'KBr',M:119.00,ratio:[1,1],s:'AgBr',Ms:187.77},ido:{g:1.70,f:'AgNO3',M:169.87,ratio:[2,1],s:'Ag2CO3',Ms:275.75},
+const ROAD={we10:{g:2.00,f:'KBr',M:119.00,ratio:[1,1],s:'AgBr',Ms:187.77,eq:'KBr(aq) + AgNO_3(aq) → AgBr(s) + KNO_3(aq)',equ:'KBr(aq) + AgNO₃(aq) → AgBr(s) + KNO₃(aq)'},ido:{g:1.70,f:'AgNO3',M:169.87,ratio:[2,1],s:'Ag2CO3',Ms:275.75},
   wedo:{g:1.64,f:'Na3PO4',M:163.94,ratio:[2,1],s:'Ca3(PO4)2',Ms:310.17}};
 function road(k){const r=ROAD[k],mol=sig(r.g/r.M,4),mols=sig(mol*r.ratio[1]/r.ratio[0],4),gs=sig(mols*r.Ms,3);return Object.assign({},r,{mol,mols,gs})}
 const HARD={classes:[[0,60,'soft'],[61,120,'moderately hard'],[121,180,'hard'],[181,Infinity,'very hard']],CaCO3:100.09};
@@ -375,29 +375,38 @@ sim85('home',['tub','heater'],{tub:{h:0},heater:{h:1}},
 /* ---------- tubes (slide 6): three tubes of water at 25 °C, the same small scoop of solid in each ----------
    shake/still: all three hold their solid on the rounded bottom, inside the glass. shake (900 ms): the sodium chloride tube turns
    clear; the other two keep their solid. amounts: chips under the tubes in the reading's own units; a bracket joins only the two
-   per-liter values, "about 1,000 times more". The tubes stand upright in a rack: through the holes of its upper shelf, on its base. */
+   per-liter values, "about 1,000 times more". The tubes stand upright in a rack: through the holes of its upper shelf, on its base.
+   Two views: tall tubes for shake/still and shake (the picture's height used); for amounts the picture steps back to shorter tubes so
+   the chips fit under them (a fade out, then in). */
 const TUBES=[{name:'sodium chloride',ion:['Na+','Cl-']},{name:'calcium sulfate',ion:['Ca2+','SO42-']},{name:'silver chloride',ion:['Ag+','Cl-']}];
 const AMT={NaCl:{g:36,per:'100 g of water'},CaSO4:{g:.2,per:'100 g of water',gL:2.1},AgCl:{gL:.002}};
 sim85('tubes',['shake/still','shake','amounts'],{'shake/still':{gone:0,am:0},shake:{gone:1,am:0},amounts:{gone:1,am:1}},
   function(g,p,I,R,st){const ink=g.c('ink'),c=g.ctx,U=[],warm=g.c('warm'),tc=chipSize(g,[[['25 °C',g.c('temp')]]],40),xs=[0,1,2].map(i=>R.x0+(R.W-tc.w-40)*(2*i+1)/6);
-    const yL=R.y1-22,yBr=yL-40,yC=yBr-20-140,yBase=yC-34,yT=R.y0+52,th=yBase-yT,w=70,rr=w/2,shelf=yT+Math.round(th*.12);
-    /* the rack: base and posts behind, the upper shelf in front of the tubes */
+    const yL=R.y1-22,yBr=yL-40,yC=yBr-20-140,yT=R.y0+52,w=70,rr=w/2;
     const rx0=xs[0]-110,rx1=xs[2]+110,rk=D.mix(g.c('rock'),g.c('card'),.2);
-    g.rrect(rx0,yBase,rx1-rx0,18,4,rk,ink,3);[rx0,rx1-18].forEach(x=>g.rrect(x,shelf,18,yBase-shelf,3,rk,ink,3));st.add(rx1-rx0);
-    const geoT=[];
-    TUBES.forEach((T,i)=>{const x=xs[i]-w/2,yb=yBase,cx=xs[i];
-      const path=e=>{c.beginPath();c.moveTo(x+e,yT);c.lineTo(x+e,yb-rr);c.arc(cx,yb-rr,rr-e,Math.PI,0,true);c.lineTo(x+w-e,yT)};
-      const wt=yT+th/3;c.save();path(3);c.closePath();c.clip();c.fillStyle=g.c('solvent');c.fillRect(x,wt,w,yb-wt);
-      const a=i===0?1-p.gone:1;if(a>.01){c.globalAlpha*=Math.min(1,a);c.beginPath();c.moveTo(x,yb-16);c.quadraticCurveTo(cx,yb-44,x+w,yb-16);c.lineTo(x+w,yb);c.lineTo(x,yb);c.closePath();
-        c.fillStyle=ppt(g);c.fill();c.beginPath();c.moveTo(x,yb-16);c.quadraticCurveTo(cx,yb-44,x+w,yb-16);c.lineWidth=3;c.strokeStyle=ink;c.stroke()}c.restore();
-      g.line(x+3,wt,x+w-3,wt,ink,2);path(0);c.lineWidth=4;c.strokeStyle=ink;c.stroke();g.line(x-8,yT,x+w+8,yT,ink,4);st.add(w);
-      const nl=lab(g,T.name,cx,R.y0+20,{color:ink});
-      geoT.push({x0:r2(x),x1:r2(x+w),top:r2(yT),bottom:r2(yb),water:{top:r2(wt),bottom:r2(yb-3)},solid:a>.01?{x0:r2(x+3),x1:r2(x+w-3),top:r2(yb-30),bottom:r2(yb-3)}:null,cx:r2(cx)});
-      U.push([uni(rb(x-10,yT,w+20,th),nl),'the '+T.name+' tube'])});
-    /* the shelf's front, over the tubes: each tube passes through its hole */
-    g.rrect(rx0,shelf,rx1-rx0,18,4,rk,ink,3);
-    /* 25 °C */
-    const tch=chipAt(g,[[['25 °C',g.c('temp')]]],R.x1-tc.w-4,yT+th/2-tc.h/2,g.c('temp'));U.push([tch,'25 °C']);
+    /* two views of the same rack: tall tubes, the rack's base near the floor of the picture, while the solids are shaken; for the
+       amounts the picture steps back to shorter tubes with the chips under them (the first view fades out, then the second fades in) */
+    const pic=yBase=>{const th=yBase-yT,shelf=yT+Math.round(th*.12),geoT=[],u=[];
+      /* the rack: base and posts behind, the upper shelf in front of the tubes */
+      g.rrect(rx0,yBase,rx1-rx0,18,4,rk,ink,3);[rx0,rx1-18].forEach(x=>g.rrect(x,shelf,18,yBase-shelf,3,rk,ink,3));st.add(rx1-rx0);
+      TUBES.forEach((T,i)=>{const x=xs[i]-w/2,yb=yBase,cx=xs[i];
+        const path=e=>{c.beginPath();c.moveTo(x+e,yT);c.lineTo(x+e,yb-rr);c.arc(cx,yb-rr,rr-e,Math.PI,0,true);c.lineTo(x+w-e,yT)};
+        const wt=yT+th/3;c.save();path(3);c.closePath();c.clip();c.fillStyle=g.c('solvent');c.fillRect(x,wt,w,yb-wt);
+        const a=i===0?1-p.gone:1;if(a>.01){c.globalAlpha*=Math.min(1,a);c.beginPath();c.moveTo(x,yb-16);c.quadraticCurveTo(cx,yb-44,x+w,yb-16);c.lineTo(x+w,yb);c.lineTo(x,yb);c.closePath();
+          c.fillStyle=ppt(g);c.fill();c.beginPath();c.moveTo(x,yb-16);c.quadraticCurveTo(cx,yb-44,x+w,yb-16);c.lineWidth=3;c.strokeStyle=ink;c.stroke()}c.restore();
+        g.line(x+3,wt,x+w-3,wt,ink,2);path(0);c.lineWidth=4;c.strokeStyle=ink;c.stroke();g.line(x-8,yT,x+w+8,yT,ink,4);st.add(w);
+        const nl=lab(g,T.name,cx,R.y0+20,{color:ink});
+        geoT.push({x0:r2(x),x1:r2(x+w),top:r2(yT),bottom:r2(yb),water:{top:r2(wt),bottom:r2(yb-3)},solid:a>.01?{x0:r2(x+3),x1:r2(x+w-3),top:r2(yb-30),bottom:r2(yb-3)}:null,cx:r2(cx)});
+        u.push([uni(rb(x-10,yT,w+20,th),nl),'the '+T.name+' tube'])});
+      /* the shelf's front, over the tubes: each tube passes through its hole */
+      g.rrect(rx0,shelf,rx1-rx0,18,4,rk,ink,3);
+      /* 25 °C */
+      const tch=chipAt(g,[[['25 °C',g.c('temp')]]],R.x1-tc.w-4,yT+th/2-tc.h/2,g.c('temp'));u.push([tch,'25 °C']);
+      return {u,geo:{view:yBase>yC?'tall':'short',tubes:geoT,chip:{x0:r2(tch.x0)},rack:{x0:r2(rx0),x1:r2(rx1),shelf:[r2(shelf),r2(shelf+18)],base:r2(yBase)}}}};
+    let cur=null;
+    fade(g,vis(1-p.am),()=>{const v=pic(R.y1-24);if(p.am<.5)cur=v});
+    fade(g,vis(p.am),()=>{const v=pic(yC-34);if(p.am>=.5)cur=v});
+    if(cur)U.push(...cur.u);
     /* the amounts */
     let AB=null;fade(g,vis(p.am),()=>{const L=[[[['about ',ink],['36 g',warm]],[['in 100 g of water',ink]]],
         [[['about ',ink],['0.2 g',warm]],[['in 100 g of water',ink]],[['about ',ink],['2.1 g',warm],[' in a liter',ink]]],
@@ -407,7 +416,7 @@ sim85('tubes',['shake/still','shake','amounts'],{'shake/still':{gone:0,am:0},sha
       recP([[xs[1],yb-10],[xs[1],yb],[xs[2],yb],[xs[2],yb-10]],4,'bracket');
       const bl=lab(g,'about 1,000 times more',(xs[1]+xs[2])/2,yL,{color:ink});AB=uni(...B,bl,rb(xs[1],yb-10,xs[2]-xs[1],12))});
     if(AB)U.push([AB,'the amounts']);
-    G('tubes',{tubes:geoT,chip:{x0:r2(tch.x0)},rack:{x0:r2(rx0),x1:r2(rx1),shelf:[r2(shelf),r2(shelf+18)],base:r2(yBase)}});return U},
+    G('tubes',cur?cur.geo:{tubes:[]});return U},
   {dur:{'shake/still':500,shake:900,amounts:700},cap:()=>['A drawing, not a student lab.'],
    facts:(s,p)=>({names:TUBES.map(t=>t.name),verdicts:TUBES.map(t=>solubility(...t.ion).soluble?'soluble':'insoluble'),rows:TUBES.map(t=>solubility(...t.ion).row),
      exceptions:TUBES.map(t=>solubility(...t.ion).exception),solid:[s==='shake/still',true,true],amounts:s==='amounts'?AMT:null,ratio:AMT.CaSO4.gL/AMT.AgCl.gL,temp:25})});
@@ -503,7 +512,10 @@ sim85('plate',['empty','mixed','clear'],{empty:{m:0,c:0},mixed:{m:1,c:0},clear:{
     fade(g,vis(p.c),()=>{const L=[[['both new pairs',ink]],[['dissolve',ink]]],s=chipSize(g,L),y=py0+14+1.5*pitchY-s.h/2+10,b=chipAt(g,L,cx0,y,g.c('muted'));CH.push(b);
       geo.filter(q=>!q.solid&&q.col===3).forEach(q=>{const e=edge(q.x,q.y,q.r+13,cx0,y+s.h/2);ilead(g,cx0,y+s.h/2,e[0],e[1])})});
     if(CH.length)U.push([uni(...CH),'the chips']);
-    G('plate',{plate:{x0:r2(px0),y0:r2(py0),x1:r2(px0+pw),y1:r2(py0+ph)},wells:geo,pitch:[pitchX,r2(pitchY)]});return U},
+    /* what the rows and the columns hold (the caption's "down" and "across"), under the chips, in every stage */
+    const K=[lab(g,'rows: nitrate solutions',cx0-20,py0+ph-70,{align:'left',color:ink}),lab(g,'columns: sodium salts',cx0-20,py0+ph-20,{align:'left',color:ink})];
+    U.push([uni(...K),'the rows and the columns']);
+    G('plate',{key:K.map(b=>({x0:r2(b.x0),x1:r2(b.x1),y0:r2(b.y0),y1:r2(b.y1)})),plate:{x0:r2(px0),y0:r2(py0),x1:r2(px0+pw),y1:r2(py0+ph)},wells:geo,pitch:[pitchX,r2(pitchY)]});return U},
   {dur:{empty:500,mixed:1000,clear:800},cap:()=>['A simulation. It follows Table 4.1, not measurements.'],
    facts:s=>{const w=[];PLATE.rows.forEach((r,i)=>PLATE.cols.forEach((c,j)=>w.push(well(i,j).solids[0]||null)));
      return {rows:PLATE.rows.map(r=>compose(r,'NO3-').f),cols:PLATE.cols.map(c=>compose('Na+',c).f),wells:w,solids:w.filter(Boolean).length,clear:w.map((x,i)=>x?null:i).filter(i=>i!=null),
@@ -513,7 +525,9 @@ sim85('plate',['empty','mixed','clear'],{empty:{m:0,c:0},mixed:{m:1,c:0},clear:{
    A 2 x 2 x 2 block: four Ag+ (115 pm) and four Cl- (181 pm) at alternate corners of a cube of edge 2a, each Ag+ with three Cl-
    neighbors. The spacing is opened (a = 250 pm; touching ions would be 148) so every sphere shows: views/lattice.py searched the view
    at 0.4 px/pm with each sphere's charge ring (9 px out, 7 px wide) counted as hiding what lies behind it: f = (-0.416, 0.388, -0.822),
-   least visible share 0.868 (shares 1.000, 0.898, 1.000, 0.964, 1.000, 0.868, 1.000, 0.898); extent 1096 x 1080 pm, 438 x 432 px. */
+   least visible share 0.868 (shares 1.000, 0.898, 1.000, 0.964, 1.000, 0.868, 1.000, 0.898); extent 1096 x 1080 pm, 438 x 432 px at
+   0.4 px/pm. Drawn at up to 0.46 px/pm to fill the room's height, centered, the rings the same width in px (so each share is at least
+   the searched one: the bench measures it again); the Cl⁻ chip left of the block, the Ag⁺ chip right of it. */
 const v3={add:(a,b)=>a.map((x,i)=>x+b[i]),sub:(a,b)=>a.map((x,i)=>x-b[i]),mul:(a,k)=>a.map(x=>x*k),dot:(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),
   cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm:a=>{const l=Math.hypot(...a);return a.map(x=>x/l)}};
 const basis=f=>{f=v3.norm(f);const r=v3.norm(v3.cross([0,1,0],f));return {f,r,u:v3.cross(f,r)}};
@@ -524,19 +538,20 @@ const LATP=(()=>{const out=[];for(const i of [-1,1])for(const j of [-1,1])for(co
 function latVis(P,ringPm){return P.map((a,i)=>{let ok=0,n=0;for(let u=-12;u<=12;u++)for(let v=-12;v<=12;v++){if(u*u+v*v>144)continue;n++;const X=a.x+u/12*a.r*.98,Y=a.y+v/12*a.r*.98;
   if(!P.some((q,j)=>j!==i&&q.z>a.z&&Math.hypot(X-q.x,Y-q.y)<q.r+ringPm))ok++}return ok/n})}
 sim85('lattice',['agcl'],{agcl:{}},
-  function(g,p,I,R,st){const ink=g.c('ink'),U=[],k=Math.min(LAT.k,(R.H-16)/1080),cx=R.x0+R.W*.36,cy=R.y0+R.H/2;
+  function(g,p,I,R,st){const ink=g.c('ink'),U=[],k=Math.min(.46,(R.H-44)/1080),cx=R.x0+R.W/2,cy=R.y0+R.H/2;
     const atoms=LATP.map(q=>({p:view(q.p,LAT.B),r:LAT.r[q.el],color:EL[q.el],label:q.el==='Ag'?'Ag^+':'Cl^−',labelPx:q.el==='Ag'?36:44,ring:true,ringColor:g.c(q.el==='Ag'?'cat':'an')}));
     const lines=[];LATP.forEach((a,i)=>LATP.forEach((b,j)=>{if(j>i&&a.p.filter((v,n)=>v!==b.p[n]).length===1)lines.push({a:i,b:j,w:12})}));
     const P=D.spheres(g,{atoms,lines},{cx,cy,scale:k,yaw:0,pitch:0,dist:1e9,fog:.1,minLabel:36});['Ag⁺','Cl⁻'].forEach(said);
     P.forEach(q=>st.add(2*q.r));
     const box=uni(...P.map(q=>rb(q.x-q.r-13,q.y-q.r-13,2*q.r+26,2*q.r+26)));U.push([box,'the block of silver chloride']);
-    /* the chips, right of the block, each with a leader to the nearest sphere of its ion */
-    const x0=box.x1+90,CH=[];
-    const clear=(t,ex,ey)=>P.every(q=>q===t||ptSeg(q.x,q.y,ex,ey,x0,ey)>q.r+16);let yPrev=-1e9;
-    [['Ag',[['Ag^+',ink],[' 115 pm',ink]]],['Cl',[['Cl^−',ink],[' 181 pm',ink]]]].map(([el,L])=>{const all=P.filter(q=>q.a.color===EL[el]).sort((a,b)=>b.x-a.x);
-      return {L,t:all.find(q=>clear(q,q.x+q.r+13,q.y))||all[0]}}).sort((a,b)=>a.t.y-b.t.y).forEach(({L,t})=>{const cs=cchipSize(g,[L],40);
-      const y=Math.max(yPrev+16,Math.min(R.y1-cs.h,Math.max(R.y0,t.y-cs.h/2))),b=cchip(g,[L],x0,y,g.c('muted'),{px:40});CH.push(b);yPrev=b.y1;
-      const e=edge(t.x,t.y,t.r+13,x0,(b.y0+b.y1)/2);ilead(g,x0,(b.y0+b.y1)/2,e[0],e[1])});
+    /* the chips, one each side of the block: Cl⁻ left, Ag⁺ right, each with a leader to the outermost sphere of its ion on that side
+       whose leader passes clear of every other sphere */
+    const CH=[];
+    [['Cl',[['Cl^−',ink],[' 181 pm',ink]],-1],['Ag',[['Ag^+',ink],[' 115 pm',ink]],1]].forEach(([el,L,d])=>{const cs=cchipSize(g,[L],40),xe=d>0?box.x1+90:box.x0-90;
+      const clear=(t,ex,ey)=>P.every(q=>q===t||ptSeg(q.x,q.y,ex,ey,xe,ey)>q.r+16);
+      const all=P.filter(q=>q.a.color===EL[el]).sort((a,b)=>d*(b.x-a.x)),t=all.find(q=>clear(q,q.x+d*(q.r+13),q.y))||all[0];
+      const y=Math.min(R.y1-cs.h,Math.max(R.y0,t.y-cs.h/2)),b=cchip(g,[L],d>0?xe:xe-cs.w,y,g.c('muted'),{px:40});CH.push(b);
+      const e=edge(t.x,t.y,t.r+13,xe,(b.y0+b.y1)/2);ilead(g,xe,(b.y0+b.y1)/2,e[0],e[1])});
     U.push([uni(...CH),'the radii']);
     const sh=latVis(P.map(q=>({x:q.x,y:q.y,z:q.z,r:q.r})),12.5);
     G('lattice',{k:r2(k),share:sh.map(r2),els:LATP.map(q=>q.el),pos:LATP.map(q=>q.p)});return U},
@@ -547,7 +562,8 @@ sim85('lattice',['agcl'],{agcl:{}},
 /* ---------- mass (slides 17 and 19): the mass of a precipitate ----------
    filter: a funnel holding a folded filter-paper cone, its stem inside the neck of a flask below, the solid (--ppt, no color named) on
    the paper, clear liquid in the flask, "the solid stays on the paper". dry (900 ms): the paper, opened flat with its dry solid, on a
-   balance pan; the display "? g" in --warm; "the dry solid's mass". road/we10, road/ido, road/wedo: a four-box road down the picture,
+   balance pan; the display "? g" in --warm; "the dry solid's mass". road/we10, road/ido, road/wedo: a four-box road (across the picture
+   on slide 17, under the reaction's equation, the one the mole ratio is read from; down slide 19's column),
    grams to moles to moles of solid to grams of solid, the arrows "÷ molar mass", "× mole ratio", "× molar mass", the chips of each
    worked example beside its boxes (g --warm, mol --accent), each value the page's (4 significant figures in the middle, 3 at the end). */
 function balance(g,x,y,w,txt,st){const ink=g.c('ink');g.rrect(x-w/2+20,y,w-40,14,7,g.c('metal'),ink,3);g.rrect(x-24,y+14,48,18,0,g.c('metal'),ink,3);
@@ -562,11 +578,15 @@ sim85('mass',['filter','dry','road/we10','road/ido','road/wedo'],
       const W=g.c('warm'),A=g.c('accent'),vals=key=>{const r=road(key);return [[[r.g.toFixed(2)+' g',W],[' '+cf(r.f),ink]],[[r.mol.toPrecision(4)+' mol',A]],
         [[r.mols.toPrecision(4)+' mol',A],[' '+cf(r.s),ink]],[[r.gs.toPrecision(3)+' g',W]].concat(key==='we10'?[[' '+cf(r.s),ink]]:[])]};
       const CH=[];let geo={across};
-      if(across){const bw=280,bh=86,gap=(R.W-8-4*bw)/3,y=R.y0+Math.max(70,(R.H-224)/2);
-        names.forEach((t,i)=>{const x=R.x0+4+i*(bw+gap);g.rrect(x,y,bw,bh,16,g.c('card'),ink,3);st.add(bh);box.push(rb(x,y,bw,bh));B.push(uni(rb(x,y,bw,bh),lab(g,t,x+bw/2,y+bh/2,{color:ink})));
-          if(i<3){const xa=x+bw+8,xb=x+bw+gap-8;arrow(g,xa,y+bh/2,xb,y+bh/2,ink,5,18);recP([[xa,y+bh/2],[xb,y+bh/2]],5,'arrow');B.push(lab(g,ops[i],x+bw+gap/2,y-30,{color:ink}))}});
-        [['a','we10'],['b','ido'],['c','wedo']].forEach(([q,key])=>fade(g,vis(p[q]),()=>vals(key).forEach((l,i)=>{const L=cchipSize(g,[l],36).w>bw+gap-24?[[l[0]],l.slice(1)]:[l];
-          const cs=cchipSize(g,L,36),x=R.x0+4+i*(bw+gap)+bw/2-cs.w/2;CH.push(cchip(g,L,x,y+bh+40,i===0||i===3?W:A))})));
+      if(across){/* top to bottom: the reaction's equation (where the road has one: we10), the arrows' labels, the boxes, the chips
+          (value over formula); the group centered in the room's height */
+        const bw=Math.max(280,...names.map(t=>tw(g,t,40)+48)),bh=120,gap=(R.W-8-4*bw)/3,rq=RSTAGE[s]?ROAD[RSTAGE[s]]:null,eqH=rq&&rq.eq?100:0;
+        const top=R.y0+Math.max(0,(R.H-(eqH+332))/2),y=top+eqH+70;
+        if(eqH){B.push(chemLab(g,rq.eq,rq.equ,R.x0+R.W/2,top+22,{px:44,color:ink}));geo.eq={y:r2(top+22)}}
+        names.forEach((t,i)=>{const x=R.x0+4+i*(bw+gap);g.rrect(x,y,bw,bh,16,g.c('card'),ink,3);st.add(bh);box.push(rb(x,y,bw,bh));B.push(uni(rb(x,y,bw,bh),lab(g,t,x+bw/2,y+bh/2,{px:40,color:ink})));
+          if(i<3){const xa=x+bw+8,xb=x+bw+gap-8;arrow(g,xa,y+bh/2,xb,y+bh/2,ink,5,18);recP([[xa,y+bh/2],[xb,y+bh/2]],5,'arrow');B.push(lab(g,ops[i],x+bw+gap/2,y-44,{px:40,color:ink}))}});
+        [['a','we10'],['b','ido'],['c','wedo']].forEach(([q,key])=>fade(g,vis(p[q]),()=>vals(key).forEach((l,i)=>{const L=l.length>1?[[l[0]],[[l[1][0].trim(),l[1][1]]]]:[l];
+          const cs=cchipSize(g,L,40),x=R.x0+4+i*(bw+gap)+bw/2-cs.w/2;CH.push(cchip(g,L,x,y+bh+36,i===0||i===3?W:A,{px:40}))})));
         geo.boxes=box.map(b=>({x0:r2(b.x0),x1:r2(b.x1),y0:r2(b.y0),y1:r2(b.y1)}))}
       else{const bw=300,bh=86,gap=72,x0=R.x0+12,y0=R.y0+Math.max(0,(R.H-4*bh-3*gap)/2);
         names.forEach((t,i)=>{const y=y0+i*(bh+gap);g.rrect(x0,y,bw,bh,16,g.c('card'),ink,3);st.add(bh);box.push(rb(x0,y,bw,bh));B.push(uni(rb(x0,y,bw,bh),lab(g,t,x0+bw/2,y+bh/2,{color:ink})));
@@ -648,7 +668,7 @@ sim85('hard',['soft','hard/still','hard','heat/still','heat'],
     if(CH.length)U.push([uni(...CH),'the chip']);
     G('hard',{heads,ca:cas,na:nas,clumps,water:{x0:r2(R.x0),x1:r2(R.x1),y0:r2(R.y0),y1:r2(R.y1)}});return U},
   {dur:{soft:500,'hard/still':700,hard:1000,'heat/still':700,heat:1000},scene:s=>s.startsWith('heat')?'heat':'soap',
-   cap:s=>s.startsWith('heat')?['An illustration.']:['A sketch, not to scale. Each soap ion has 18 carbon atoms in a chain.','The negative ions that came with Ca²⁺ are not drawn. Magnesium ions do the same.','Atom colors show the element, not the charge.'],
+   cap:s=>s.startsWith('heat')?['An illustration of a water heater, not to scale.']:['A sketch, not to scale. Each soap ion has 18 carbon atoms in a chain.','The negative ions that came with Ca²⁺ are not drawn. Magnesium ions do the same.','Atom colors show the element, not the charge.'],
    facts:s=>({soap:s.startsWith('heat')?0:8,na:s.startsWith('heat')?0:8,ca:s==='soft'?1:s.startsWith('heat')?0:4,clumps:s==='hard'?4:0,inSolid:s==='hard'?8:0,heater:s.startsWith('heat'),crust:s==='heat'?16:s==='heat/still'?4:null})});
 })();
 </script>

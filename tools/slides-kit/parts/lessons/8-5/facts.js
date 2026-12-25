@@ -43,7 +43,7 @@ const WELLS=PLATE.rows.flatMap(r=>PLATE.cols.map(c=>mixing([r,'NO3-'],['Na+',c])
 const CLEAR=['AgF','BaI2','ZnI2','ZnF2'];
 /* solubilities (the reading, 25 °C): sodium chloride about 36 g per 100 g of water; calcium sulfate about 0.2 g per 100 g of water,
    about 2.1 g in a liter; silver chloride about 0.002 g in a liter */
-const AMOUNTS={NaCl:36,CaSO4:.2,CaSO4L:2.1,AgClL:.002};
+const AMOUNTS={NaCl:36,CaSO4:.2,CaSO4L:2.1,AgClL:.002,T:25};
 /* the mass of a precipitate (the lesson sheet's we10, we12, we11 and the you-do rows; the reading's molar masses) */
 const M={KBr:119.00,AgBr:187.77,AgNO3:169.87,Ag2CO3:275.75,Na3PO4:163.94,Ca3PO42:310.17,AgCl:143.32,CaCO3:100.09};
 function mass(g,Mr,ratio,Ms){const mol=sf(g/Mr,4),mols=sf(mol*ratio,4);return {mol,mols,g:sf(mols*Ms,3),exact:g/Mr*ratio*Ms}}
@@ -59,13 +59,83 @@ const ARITH=[['tubes: 2.1 ÷ 0.002, to one significant figure ("about 1,000 time
   ['you do 3 mol',W.yd3.mol,'0.01342'],['you do 3 ÷ 2',W.yd3.mols,'0.006710'],['you do 3 g',W.yd3.g,'2.08'],['s7 g AgCl',W.s7,'1.43']];
 /* each you-do row gives the same answer unrounded (plan slide 19) */
 const UNROUNDED=[['yd1',W.yd1],['yd2',W.yd2],['yd3',W.yd3]].map(([k,w])=>[k,sf(w.exact,3)===w.g]);
-/* every line of the slides that prints a number (filled with the deck, P2) */
-const NUM=[];
+/* San Antonio Water System's 2012 report (tests in 2011, main system): total hardness 198 to 316 mg/L as CaCO3 */
+const SAWS={lo:198,hi:316};
+/* sodium stearate C17H35CO2Na: its stearate ion has 18 carbon atoms in a chain */
+const SOAP={formula:'C17H35CO2',carbons:17+1};
+/* the page's missions (slide 26) */
+const MISSIONS=[['Which rule decides',6],['Will it precipitate',4],['Hard water',4]];
+const RIDE={H:[52,44,50],MARK:48};
+/* every line of the slides that prints a number: [slide, the text as the slide shows it, true when it recomputes from the data above]
+   (chem.js removes each from the slide's text, longest first, and then finds no number left but timers, steps, question numbers,
+   objective codes, "Table 4.1", "group 1" and slide lists) */
+const z=k=>IONS[k][0];
+const NUM=[
+  ['s02','They are 52 in, 44 in and 50 in tall.',eq(RIDE.H,[52,44,50])],
+  ['s02','Two may ride. The 44 in rider must wait.',RIDE.H.filter(h=>h>=RIDE.MARK).length===2&&eq(RIDE.H.filter(h=>h<RIDE.MARK),[44])],
+  ['s03','Total hardness: 198 to 316 mg/L as calcium carbonate.',SAWS.lo===198&&SAWS.hi===316&&hclass(SAWS.lo)==='very hard'],
+  ['s03','The USGS calls anything above 180 mg/L very hard.',hclass(180)==='hard'&&hclass(181)==='very hard'],
+  ['s06','Each amount dissolves at 25 °C.',AMOUNTS.T===25],
+  ['s06','about 0.002 g',AMOUNTS.AgClL===.002],
+  ['s12','12 wells form a solid. 4 stay clear.',WELLS.filter(Boolean).length===12&&WELLS.filter(w=>!w).length===4],
+  ['s16','Charge: +2 and −2 make 0.',z('Sr2+')===2&&z('SO42-')===-2&&formula('Sr2+','SO42-')==='SrSO4'],
+  ['s16','3Mg²⁺(aq) + 2PO₄³⁻(aq) → Mg₃(PO₄)₂(s)',formula('Mg2+','PO43-')==='Mg3(PO4)2'&&3*z('Mg2+')+2*z('PO43-')===0],
+  ['s16','3 × (+2) + 2 × (−3) = 0',z('Mg2+')===2&&z('PO43-')===-3&&3*2+2*-3===0],
+  ['s16','2Ag⁺(aq) + CrO₄²⁻(aq) → Ag₂CrO₄(s)',formula('Ag+','CrO42-')==='Ag2CrO4'],
+  ['s16','Two +1 charges balance one −2 charge.',2*z('Ag+')+z('CrO42-')===0&&z('Ag+')===1],
+  ['s16','The 2 comes from balancing charge.',-z('CrO42-')/z('Ag+')===2],
+  ['s17','2.00 g of KBr reacts with excess AgNO₃.',agrees(W.we10.mol,'0.01681')],
+  ['s17','More than 2.00 g of solid, or less?',W.we10.g>2.00],
+  ['s17','2.00 g KBr ÷ 119.00 g/mol = 0.01681 mol.',M.KBr===119.00&&agrees(2.00/M.KBr,'0.01681')],
+  ['s17','0.01681 mol × 187.77 g/mol = 3.16 g',M.AgBr===187.77&&agrees(W.we10.mols*M.AgBr,'3.16')],
+  ['s17','A reaction forms 0.0100 mol of silver chloride (143.32 g/mol).',M.AgCl===143.32],
+  ['s17','0.0100 mol × 143.32 g/mol = 1.43 g',agrees(.0100*M.AgCl,'1.43')],
+  ['s17','1.43 g',agrees(W.s7,'1.43')],
+  ['s17','143 g',agrees(M.AgCl,'143')],
+  ['s17','0.0100 g',agrees(W.s7/M.AgCl,'0.0100')],
+  ['s17','0.0100 mol',agrees(W.s7/M.AgCl,'0.0100')],
+  ['s18','0 to 60 mg/L',hclass(0)==='soft'&&hclass(60)==='soft'&&hclass(61)!=='soft'],
+  ['s18','61 to 120 mg/L',hclass(61)==='moderately hard'&&hclass(120)==='moderately hard'],
+  ['s18','121 to 180 mg/L',hclass(121)==='hard'&&hclass(180)==='hard'],
+  ['s18','more than 180 mg/L',hclass(180.5)==='very hard'],
+  ['s18','Each soap ion has 18 carbon atoms in a chain.',SOAP.carbons===18],
+  ['s18','a hardness of 170 mg/L as CaCO₃',hclass(170)==='hard'],
+  ['s19','1.70 g of AgNO₃ reacts with excess Na₂CO₃.',agrees(W.we12.mol,'0.01001')],
+  ['s19','2AgNO₃ + Na₂CO₃ → Ag₂CO₃(s) + 2NaNO₃',formula('Ag+','CO32-')==='Ag2CO3'],
+  ['s19','AgNO₃ 169.87 g/mol, Ag₂CO₃ 275.75 g/mol',M.AgNO3===169.87&&M.Ag2CO3===275.75],
+  ['s19','1.70 g ÷ 169.87 g/mol = 0.01001 mol',agrees(1.70/M.AgNO3,'0.01001')],
+  ['s19','÷ 2 = 0.005005 mol',agrees(W.we12.mol/2,'0.005005')],
+  ['s19','× 275.75 g/mol = 1.38 g',agrees(W.we12.mols*M.Ag2CO3,'1.38')],
+  ['s19','1.64 g of Na₃PO₄ reacts with excess CaCl₂.',agrees(W.we11.mol,'0.01000')],
+  ['s19','2Na₃PO₄ + 3CaCl₂ → Ca₃(PO₄)₂(s) + 6NaCl',formula('Ca2+','PO43-')==='Ca3(PO4)2'],
+  ['s19','Na₃PO₄ 163.94 g/mol, Ca₃(PO₄)₂ 310.17 g/mol',M.Na3PO4===163.94&&M.Ca3PO42===310.17],
+  ['s19','1.64 g ÷ 163.94 g/mol = 0.01000 mol',agrees(1.64/M.Na3PO4,'0.01000')],
+  ['s19','÷ 2 = 0.005000 mol',agrees(W.we11.mol/2,'0.005000')],
+  ['s19','× 310.17 g/mol = 1.55 g',agrees(W.we11.mols*M.Ca3PO42,'1.55')],
+  ['s19','1.19 g KBr, excess AgNO₃.',agrees(W.yd1.mol,'0.01000')],
+  ['s19','KBr 119.00, AgBr 187.77 g/mol',M.KBr===119.00&&M.AgBr===187.77],
+  ['s19','1.19 g ÷ 119.00 g/mol = 0.01000 mol',agrees(1.19/M.KBr,'0.01000')],
+  ['s19','× 187.77 g/mol = 1.88 g',agrees(W.yd1.mols*M.AgBr,'1.88')],
+  ['s19','1.20 g AgNO₃, excess Na₂CO₃.',agrees(W.yd2.mol,'0.007064')],
+  ['s19','AgNO₃ 169.87, Ag₂CO₃ 275.75 g/mol',M.AgNO3===169.87&&M.Ag2CO3===275.75],
+  ['s19','1.20 g ÷ 169.87 g/mol = 0.007064 mol',agrees(1.20/M.AgNO3,'0.007064')],
+  ['s19','÷ 2 = 0.003532 mol',agrees(W.yd2.mol/2,'0.003532')],
+  ['s19','× 275.75 g/mol = 0.974 g',agrees(W.yd2.mols*M.Ag2CO3,'0.974')],
+  ['s19','2.20 g Na₃PO₄, excess CaCl₂.',agrees(W.yd3.mol,'0.01342')],
+  ['s19','Na₃PO₄ 163.94, Ca₃(PO₄)₂ 310.17 g/mol',M.Na3PO4===163.94&&M.Ca3PO42===310.17],
+  ['s19','2.20 g ÷ 163.94 g/mol = 0.01342 mol',agrees(2.20/M.Na3PO4,'0.01342')],
+  ['s19','÷ 2 = 0.006710 mol',agrees(W.yd3.mol/2,'0.006710')],
+  ['s19','× 310.17 g/mol = 2.08 g',agrees(W.yd3.mols*M.Ca3PO42,'2.08')],
+  ['s19','÷ 2 =',W.yd2.mols===sf(W.yd2.mol/2,4)&&W.yd3.mols===sf(W.yd3.mol/2,4)],
+  ['s24','198 to 316 mg/L as CaCO₃: very hard.',hclass(SAWS.lo)==='very hard'&&hclass(SAWS.hi)==='very hard'],
+  ['s24',' 198 316 ',SAWS.lo===198&&SAWS.hi===316],
+  ['s26','6 compounds',MISSIONS[0][1]===6],
+  ['s26','4 cases',MISSIONS[1][1]===4&&MISSIONS[2][1]===4]];
 /* ---------- the captions (plan section 4) ---------- */
 const COLORS='Atom colors show the element, not the charge.';
 const CAP={home:'An illustration.',tubes:'A drawing, not a student lab.',mix:'A model. Water molecules are left out. Real solutions hold far more ions. '+COLORS,
   plate:'A simulation. It follows Table 4.1, not measurements.',lattice:'A model, not to scale. The ions are drawn apart so all eight show. '+COLORS,
-  soap:'A sketch, not to scale. Each soap ion has 18 carbon atoms in a chain. The negative ions that came with Ca²⁺ are not drawn. Magnesium ions do the same. '+COLORS,heat:'An illustration.'};
+  soap:'A sketch, not to scale. Each soap ion has 18 carbon atoms in a chain. The negative ions that came with Ca²⁺ are not drawn. Magnesium ions do the same. '+COLORS,heat:'An illustration of a water heater, not to scale.'};
 const texts=m=>((m.cur||{}).texts||[]).map(s=>s.replace(/\u00a0/g,' '));
 const has=(m,...t)=>t.every(x=>texts(m).includes(x)),none=(m,re)=>!texts(m).some(s=>re.test(s));
 const count=(m,s)=>texts(m).filter(x=>x===s).length,geo=(m,k)=>((m.cur||{}).geo||{})[k];
@@ -88,13 +158,13 @@ S('home','heater','the heater cut open: pipes through the top, the element throu
 /* tubes */
 const TUBE=[['sodium chloride','Na+','Cl-'],['calcium sulfate','Ca2+','SO42-'],['silver chloride','Ag+','Cl-']];
 /* the shelf holds each tube above its water line (the water line shows); the rack clear of the 25 °C chip by 12 px or more */
-const tubeGeo=(m,solid)=>{const g=geo(m,'tubes'),R=g.rack;return g.tubes.length===3&&R.x1+12<=g.chip.x0&&g.tubes.every((t,i)=>near(t.water.top-t.top,(t.bottom-t.top)/3,.6)&&near(t.bottom,R.base,.01)&&R.shelf[0]>t.top&&R.shelf[1]<t.water.top&&t.x0>R.x0&&t.x1<R.x1&&
+const tubeGeo=(m,solid,view)=>{const g=geo(m,'tubes'),R=g.rack;return g.view===view&&g.tubes.length===3&&R.x1+12<=g.chip.x0&&g.tubes.every((t,i)=>near(t.water.top-t.top,(t.bottom-t.top)/3,.6)&&near(t.bottom,R.base,.01)&&R.shelf[0]>t.top&&R.shelf[1]<t.water.top&&t.x0>R.x0&&t.x1<R.x1&&
   (solid[i]?t.solid&&t.solid.x0>=t.x0&&t.solid.x1<=t.x1&&t.solid.bottom<=t.bottom&&t.solid.top>t.water.top:!t.solid))};
 const verdicts=TUBE.map(([,c,a])=>verdict(c,a).soluble?'soluble':'insoluble');
 const noAmount=/\d+(\.\d+)? g|liter|times/;
-S('tubes','shake/still','three tubes upright in the rack, water two-thirds up, the same solid in each; no amounts, no verdict',m=>has(m,...TUBE.map(t=>t[0]),'25 °C')&&tubeGeo(m,[1,1,1])&&none(m,noAmount)&&none(m,/soluble|dissolve/)&&m.caption===CAP.tubes);
-S('tubes','shake','sodium chloride clear; the other two keep their solid; verdicts soluble, insoluble, insoluble by Table 4.1',m=>tubeGeo(m,[0,1,1])&&eq(m.verdicts,verdicts)&&eq(verdicts,['soluble','insoluble','insoluble'])&&eq(m.exceptions,[false,true,true])&&none(m,noAmount));
-S('tubes','amounts','the reading\'s amounts in its own units; the bracket joins the two per-liter values, 2.1 ÷ 0.002 about 1,000',m=>tubeGeo(m,[0,1,1])&&has(m,'about 36 g in 100 g of water','about 0.2 g in 100 g of water about 2.1 g in a liter','about 0.002 g in a liter','about 1,000 times more')&&
+S('tubes','shake/still','three tubes upright in the rack, water two-thirds up, the same solid in each; no amounts, no verdict',m=>has(m,...TUBE.map(t=>t[0]),'25 °C')&&tubeGeo(m,[1,1,1],'tall')&&none(m,noAmount)&&none(m,/soluble|dissolve/)&&m.caption===CAP.tubes);
+S('tubes','shake','sodium chloride clear; the other two keep their solid; verdicts soluble, insoluble, insoluble by Table 4.1',m=>tubeGeo(m,[0,1,1],'tall')&&eq(m.verdicts,verdicts)&&eq(verdicts,['soluble','insoluble','insoluble'])&&eq(m.exceptions,[false,true,true])&&none(m,noAmount));
+S('tubes','amounts','the reading\'s amounts in its own units; the bracket joins the two per-liter values, 2.1 ÷ 0.002 about 1,000',m=>tubeGeo(m,[0,1,1],'short')&&has(m,'about 36 g in 100 g of water','about 0.2 g in 100 g of water about 2.1 g in a liter','about 0.002 g in a liter','about 1,000 times more')&&
   near(m.ratio,W.ratio,1e-9)&&Math.round(W.ratio/1000)===1&&m.amounts.NaCl.g===AMOUNTS.NaCl&&m.amounts.CaSO4.g===AMOUNTS.CaSO4&&m.amounts.CaSO4.gL===AMOUNTS.CaSO4L&&m.amounts.AgCl.gL===AMOUNTS.AgClL);
 /* mix: every ion inside its beaker's water, no two overlap, every beaker neutral; the solid's ions the insoluble pair */
 const Z={Ag:1,K:1,Na:1,Ca:2,Cl:-1,NO3:-1};
@@ -125,9 +195,9 @@ S('mix','spect','the chips "K⁺ and NO₃⁻: still dissolved, unchanged" and "
 S('mix','none/two','calcium chloride (1 Ca²⁺, 2 Cl⁻) and sodium nitrate (2 Na⁺, 2 NO₃⁻) solutions, each neutral; no outcome named',m=>mixGeo(m,2,[{Ca:1,Cl:2},{Na:2,NO3:2}])&&has(m,'calcium chloride solution','sodium nitrate solution')&&none(m,/solid|precipitat|reaction|dissolved/)&&!geo(m,'mix').patch);
 S('mix','none','one beaker, the seven ions spread, no solid; no reaction by Table 4.1; "all four kinds still dissolved"',m=>{const g=geo(m,'mix');return mixGeo(m,1,[{Ca:1,Cl:2,Na:2,NO3:2}])&&apartAll(g)&&!g.patch&&m.reaction===false&&PCA.reaction===false&&has(m,'all four kinds still dissolved')});
 /* plate */
-const plateGeo=m=>{const g=geo(m,'plate'),P=g.plate;return g.wells.length===16&&g.wells.every(w=>w.r>=35&&w.x-w.r>P.x0&&w.x+w.r<P.x1&&w.y-w.r>P.y0&&w.y+w.r<P.y1)&&
+const plateGeo=m=>{const g=geo(m,'plate'),P=g.plate;return g.wells.length===16&&g.key.length===2&&g.key.every(k=>k.x0>P.x1+12)&&g.wells.every(w=>w.r>=35&&w.x-w.r>P.x0&&w.x+w.r<P.x1&&w.y-w.r>P.y0&&w.y+w.r<P.y1)&&
   g.wells.every((w,i)=>w.solid===WELLS[i]&&(w.solid==='PbI2'?w.color==='pbi2':w.solid?w.color==='ppt':w.color===null))};
-const LBL=['AgNO₃','Ba(NO₃)₂','Zn(NO₃)₂','Pb(NO₃)₂','NaI','Na₂CO₃','Na₃PO₄','NaF'];
+const LBL=['AgNO₃','Ba(NO₃)₂','Zn(NO₃)₂','Pb(NO₃)₂','NaI','Na₂CO₃','Na₃PO₄','NaF','rows: nitrate solutions','columns: sodium salts'];
 S('plate','empty','16 wells of water, the row and column names; every well clear, no count',m=>plateGeo(m)&&has(m,...LBL)&&m.shown===false&&none(m,/solid|clear|dissolve|\d+ /)&&m.caption===CAP.plate);
 S('plate','mixed','12 wells form a solid (lead(II) iodide yellow), 4 clear: AgF, BaI₂, ZnI₂, ZnF₂; "12 solids, 4 clear"',m=>plateGeo(m)&&m.shown&&!m.ringed&&eq(m.wells,WELLS)&&WELLS.filter(Boolean).length===12&&
   eq(PLATE.rows.flatMap(r=>PLATE.cols.map(c=>formula(r,c))).filter((f,i)=>!WELLS[i]),CLEAR)&&has(m,'12 solids, 4 clear'));
@@ -148,7 +218,9 @@ const roadChips={'road/we10':['2.00 g KBr','0.01681 mol','0.01681 mol AgBr','3.1
 const roadW={'road/we10':W.we10,'road/ido':W.we12,'road/wedo':W.we11},roadG={'road/we10':2.00,'road/ido':1.70,'road/wedo':1.64};
 Object.keys(roadChips).forEach(st=>S('mass',st,'the four-box road, its arrows, the chips '+roadChips[st].join(', ')+', each recomputed the page\'s way',m=>{const g=geo(m,'mass'),w=roadW[st];
   return has(m,...ROADT,...roadChips[st])&&texts(m).filter(s=>/\d/.test(s)).length===4&&g.road.mol===w.mol&&g.road.mols===w.mols&&g.road.gs===w.g&&g.road.g===roadG[st]&&
-    agrees(w.mol,roadChips[st][1].split(' ')[0])&&agrees(w.mols,roadChips[st][2].split(' ')[0])&&agrees(w.g,roadChips[st][3].split(' ')[0])&&g.boxes.length===4}));
+    agrees(w.mol,roadChips[st][1].split(' ')[0])&&agrees(w.mols,roadChips[st][2].split(' ')[0])&&agrees(w.g,roadChips[st][3].split(' ')[0])&&g.boxes.length===4&&
+    /* across (slide 17): the reaction's equation above the road */
+    (!g.across||has(m,'KBr(aq) + AgNO₃(aq) → AgBr(s) + KNO₃(aq)')&&g.eq&&g.eq.y<Math.min(...g.boxes.map(b=>b.y0)))}));
 /* hard */
 const soapGeo=(m,nCa)=>{const g=geo(m,'hard'),W0=g.water;if(g.heads.length!==8||g.na.length!==8||g.ca.length!==nCa)return false;
   /* each Na⁺ beside the charged end of a soap ion (within 140 px of a head), not at the end of a tail */
@@ -190,7 +262,7 @@ const LINES85=`window.__lines85=function(id){const m=Deck.sims[id].meta(),c=m.cu
   for(const L of c.lines){const end=L.pts[L.pts.length-1],start=L.pts[0];for(const b of c.labels){if(L.kind==='leader'&&(pb(b,...end)<=3||pb(b,...start)<=3))continue;
     for(let i=1;i<L.pts.length;i++){const d=sb(L.pts[i-1],L.pts[i],b);if(d<L.w/2){hits.push(L.kind+' '+(L.id||'')+' × '+b.s+' ('+d.toFixed(1)+' px)');break}}}}
   return {hits,n:c.lines.length*c.labels.length}};0`;
-module.exports={NB,plain,agrees,near,eq,sf,IONS,TABLE,verdict,formula,mixing,uni,PLATE,WELLS,CLEAR,AMOUNTS,M,mass,W,HARD,hclass,ARITH,UNROUNDED,NUM,STAGES,CAP,COLORS,
+module.exports={NB,plain,agrees,near,eq,sf,IONS,TABLE,verdict,formula,mixing,uni,PLATE,WELLS,CLEAR,AMOUNTS,M,mass,W,HARD,hclass,SAWS,SOAP,MISSIONS,RIDE,ARITH,UNROUNDED,NUM,STAGES,CAP,COLORS,
   texts,has,none,lum,contrast,lab,de76,de00,PANEL85,LINES85};
 if(require.main===module){const bad=ARITH.filter(([,x,v])=>!agrees(x,v)).concat(NUM.filter(n=>!n[2])).concat(UNROUNDED.filter(u=>!u[1]));
   console.log(`facts: ${ARITH.length} printed values, ${NUM.length} lines, ${STAGES.length} stages, wells ${WELLS.filter(Boolean).length} solid: ${bad.length?'FAIL '+JSON.stringify(bad):'PASS'}`);process.exitCode=bad.length?1:0}
