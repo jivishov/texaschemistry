@@ -1,0 +1,48 @@
+/* ===== Lesson 9.1 deck only (inserted into the shared head at build time); rules copied from parts/lessons/7-1/css.css (css-71) where
+   marked, the rest new for 9.1 ===== */
+/* lesson tokens (plan section 3): the pale neutral water tint --water (7.1's lesson token: water and solutions, named in words, never
+   a quantity color); the dark theme's H⁺ on the move --e lilac (6.1's and 7.1's dark rule) */
+:root{--water:#dbe7ec}
+:root[data-theme="dark"]{--water:#27414a;--e:#cc99ff}
+/* wide concept slides (css-71): a band under the picture (.ptrow) with the frame's caption rows (44 px) and the model caption (34 px)
+   under them. b<C><M>: C caption-row lines and M model-caption lines */
+.t-concept.wide .ptrow.b10{height:62px}.t-concept.wide .ptrow.b20{height:124px}.t-concept.wide .ptrow.b11{height:106px}
+.t-concept.wide .ptrow.b12{height:150px}.t-concept.wide .ptrow.b21{height:168px}.t-concept.wide .ptrow.b22{height:210px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack,.ptrow>.capgrp>.stack{height:auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+.ptrow .caprow.c40{font-size:40px}
+.ptrow sup{top:-.35em}
+.ptrow>.simcap.blk:not(.on),.capgrp>.simcap.blk:not(.on){display:none}.ptrow>.capgrp{display:flex;flex-direction:column;gap:2px}
+/* the 691 px side column beside a wide slide's picture (css-71): a card, the caption row and the model caption stand in it, the band
+   hidden (slide 15's hf/start beside its rule card and its Watch card) */
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+.sidecol .simcap{text-align:left}
+.sidecol>.caprow{font-size:44px;line-height:1.15;margin:0}
+/* the model caption outside the canvas, 34 px (css-71) */
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.2;margin:0}
+/* a big card over a wide slide's picture area (css-71) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+/* slide 3 (t-launch): the hood above its band; the band's lines one at a time, the band as tall as its tallest line (css-71) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:12px 30px;align-items:center}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px}.fband>.stack{height:auto}
+.t-launch .band .line{font-size:46px}
+/* slide 2 (t-hook): the band's lines and the card over one another, the band as tall as the tallest */
+.t-hook .band{padding:12px 30px}
+.t-hook .band .line{font-size:50px}
+/* slide 19 (t-example): the picture 58% with its caption under it, the column 42%; on the you do the picture steps back (css-71) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+.leftcol>.simcap{flex:none}
+/* slide 13 (t-summary): the picture across the top with its caption, the review table under it */
+.t-summary.s13>.body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:18px;align-content:stretch}
+.s13pic{display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0}.s13pic>.sim{flex:1 1 auto;min-height:0}.s13pic>.simcap{flex:none}
+.tbl.rvw{border-spacing:0 4px}.tbl.rvw th{font-size:34px;line-height:1.1;padding:0 18px}.tbl.rvw td{font-size:36px;line-height:1.12;padding:3px 18px;font-weight:600}
+.tbl.rvw td:first-child{font-weight:700}
