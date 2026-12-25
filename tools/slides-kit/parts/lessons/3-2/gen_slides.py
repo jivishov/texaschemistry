@@ -149,14 +149,14 @@ MC = {1: '"More protons and electrons make a bigger atom."', 2: '"An atom has a 
 MODEL = 'The model carries "Model, not a picture: the outer circle is to scale; the inner levels are not." (drawn on the picture): the nucleus is enlarged, the inner levels evenly spaced, the outer circle to scale.'
 GRAPHCAP = 'The graph carries its source line and "Lines guide the eye between real data points." (drawn on the picture); a gap is a missing value, not a zero.'
 # ---------- 1 cover
-S.append(slide('s01','t-cover','Atomic radius and ionization energy','Lesson 3.2','Reading §3.2',f'''    <div class="card dq"><p class="tag">Driving question</p><p>{DQ}</p></div>
+S.append(slide('s01','t-cover','Atomic radius and ionization energy','Lesson 3.2','Reading §3.2',f'''    <div class="card dq reg"><p class="tag">Driving question</p><p>{DQ}</p><p class="dqsub">Atoms differ in size. They differ in how tightly they hold electrons. We find the pattern, then explain it.</p></div>
     <div class="r800">
       <div class="key">{use('ic-next','Next button')}<b>Next</b><span>next step</span></div>
       <div class="key">{use('ic-back','Back button')}<b>Back</b><span>one step back</span></div>
       <div class="key">{use('ic-blank','Blank button')}<b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
       <div class="key">{use('ic-start','Start button')}<b>Start</b><span>full screen</span></div>
     </div>''',
- '<b>Driving question.</b> The slides carry the reading\'s question. The blueprint\'s form, with the data: ' + DQLONG + ' Slide 3 shows the three atoms; slides 6 to 17 answer it; the exit ticket (slide 23) argues it. '
+ '<b>Driving question.</b> The slides carry the reading\'s question; the line under it on this slide is the plan\'s (call 34). The blueprint\'s form, with the data: ' + DQLONG + ' Slide 3 shows the three atoms; slides 6 to 17 answer it; the exit ticket (slide 23) argues it. '
  '<b>Order.</b> 3.1 the table; 3.2 atomic radius and ionization energy; 3.3 electronegativity and reactivity; 3.4 families; then the Unit 3 case file. '
  '<b>Unit 2 comes first.</b> This deck uses protons and electrons, energy levels and valence electrons (Lesson 2.5) and 3.1\'s table. '
  '<b>Periods.</b> Period 1 (slides 1 to 12): radius, how it is measured, its graph and table, the model with three factors, across a period and down a group (3.2.1 and 3.2.2). '

@@ -5,3 +5,5 @@
 - Deck: `unit3/slides-3-2.html` md5 cbe1ef2a6127289de7e23f8e7cb5a184, 300408 bytes, 2640 lines.
 - Next step: none in this step (step 02: blueprint lines, handoff, README, unit.json, pages).
 - Open questions: in the report (slide 1's FK; the accent ring against the strongest ramp fill; leader ends in chip crops).
+- 01a F1 done: slide 1's card is `card dq reg` with the plan's line under the question (34 px, lesson class `dqsub`); the strip ends inside the body at 1366 and 1920 (body gap 20 px, keys' padding and icons tighter); the zoomed card holds both paragraphs.
+- 01a F2 done: slide 17's three rankings on one line in 17.8 and 17.9 and in their zoomed check (nowrap scoped to slide 17; the zoomed row padded by the card's 48 + 2 px so it stays inside the card's padding).
