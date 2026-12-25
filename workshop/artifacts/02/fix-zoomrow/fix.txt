@@ -1,0 +1,28 @@
+Step 02 fix 2: a row of options in a zoomed card ran into the card's right padding, up to its border (laptop and projector, both themes).
+
+Found in item 4 by the hand zoom (scratch final02/zoomhand02.js, its nowrap check: 1366x768 s4f0 unit 2, "nowrap out of the unit") and
+then measured on every option list of every frame, unzoomed and in each re-flowed zoom unit (final02/optover.js). Four zoomed units
+at every laptop and projector size: s4f0 unit 2 (Predict now, question 1: three options in a row), s8f5 unit 1 (the check "Which number
+goes into the calculation?": four options in a row), s17f1 and s17f2 unit 1 (Predict now revisited: the right option alone, with its
+tick). The last option ended at the card's border with no inner margin (about 40 to 100 screen px past the card's content box at
+1920 x 1080, a rough measure), and on slide 17 the tick stood across the card's border. Unzoomed, every list fits. No audit sees it: the runtime's fit test
+(02-runtime, zoomReflow) keeps every piece inside the card's border box, padding included, and the zoom audit measures text lines,
+which end before the border.
+
+Cause: a row of options cannot shrink (each option is nowrap, the row is flex nowrap), and the fit test accepts a row that fills the
+card's padding. The same measure finds 4 such zoomed units in the accepted 2.2 deck at 1920 x 1080 (s10f6 and s10f7 unit 5, 27 and
+4 px; s15f9 and s15f10 unit 1, 85 px), not looked at by eye and not touched (another lesson's parts). For the kit's owner: the fit test could measure against the card's content box.
+
+Fix: one rule in tools/slides-kit/parts/lessons/2-3/css.css (css-diff.txt), zoom clone only:
+  .zflow .opts:not(.col1):not(.g22){width:max-content;max-width:none;padding-right:32px}
+A row of options in the clone is as wide as its options plus the card's padding (30 px) and border, so the fit test picks a zoom at
+which the row keeps the card's inner margin; stacked lists (col1) and the 2 x 2 grid (g22) are not touched. Words unchanged.
+
+Checks:
+- every option list in every frame and re-flowed zoom unit at 1920 x 1080: overruns 4 -> 0 (optover.js, 44 lists).
+- the four units by eye at 1366 x 768 and 1920 x 1080, before and after (JPEGs here): the last option keeps an inner margin like
+  the first; the tick on slide 17 stands inside the card. The zoom of these units is a little lower (the text stays the largest
+  on the screen).
+- unzoomed frames: identical (JPEGs of s4f0, s6f1, s8f5, s10f3, s17f2 at 1920 x 1080 byte-identical before and after; the text and
+  the bank chips of all 100 frames identical).
+- deck md5 bbcd01569321fc343f9c3a299421c8d2 -> a79b1c777fd90221c2c0d9db35c74053 (275,861 -> 276,223 bytes).
