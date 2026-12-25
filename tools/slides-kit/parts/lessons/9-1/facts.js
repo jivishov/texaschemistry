@@ -109,6 +109,9 @@ for(const st of ORDER.tests)add('tests',st,m=>{const E=TESTX[st];return [`tests 
 const LAMPX={acid:{at:'hydrochloric acid',bulb:'lights'},base:{at:'sodium hydroxide solution',bulb:'lights'},sugar:{at:'sugar water',bulb:'dark'},ions:{at:null,bulb:null}};
 for(const st of ORDER.lamp)add('lamp',st,m=>{const E=LAMPX[st],ions=st==='ions';return [`lamp ${st}: the tester at ${m.at}, the bulb ${m.bulb}; close-ups ${m.closeUps?JSON.stringify(m.closeUps):'none'}; no number; the caption "${m.caption}"`,
   m.at===E.at&&m.bulb===E.bulb&&eq(m.closeUps,ions?{acid:['H₃O⁺','Cl⁻'],base:['Na⁺','OH⁻'],sugar:['sugar','sugar']}:null)&&m.numbers===0&&m.caption===(ions?CAP.lamp:CAP.lamp0)&&
+  /* each close-up badge touches its own ion (its edge at most 0 px and at least 8 px into it), stands 20 px or more from the other ion,
+     and inside the close-up circle; its mark is its ion's charge (review 01, R4) */
+  (ions?Array.isArray(m.badges)&&m.badges.length===4&&m.badges.every(b=>b.own<=0&&b.own>=-8&&b.other>=20&&b.inside>=4&&b.mark===(/⁺$/.test(b.ion)?'+':'−')):m.badges==null)&&
   !((m.cur&&m.cur.texts)||[]).some(t=>NUM.test(t)&&!/^H₃O⁺$/.test(t)),m]});
 /* pass: species, roles, tags, ring, arrow, brackets, badges, caption, chip, labels, counts, motion facts */
 for(const st of ORDER.pass)add('pass',st,m=>{const [sc0,k]=st==='gas/sum'?['gas','sum']:st.split('/'),sc=sc0,S=SCENES[sc],ionic=sc==='naoh'||sc==='ba',bad=[];

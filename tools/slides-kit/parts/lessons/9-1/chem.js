@@ -29,6 +29,7 @@ const show=(x,dp)=>{let s=(x.n*10n**BigInt(Math.max(0,dp-x.d))).toString().padSt
   const res=[];const ok=(n,p,i)=>res.push({n,pass:!!p,i:i===undefined?'':JSON.stringify(i).slice(0,4000)});
   /* every frame: its hosts (shown, stage, meta, canvas texts, painter floors), the visible body text (sub- and superscripts as
      characters), the check card's state */
+  await page.evaluate(()=>document.fonts.ready.then(()=>1));await page.waitForTimeout(300);
   const FR=await page.evaluate(()=>{const vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';const sub='₀₁₂₃₄₅₆₇₈₉',sup='⁰¹²³⁴⁵⁶⁷⁸⁹';
     const ch=(p,t)=>p.tagName==='SUB'?t.replace(/\d/g,d=>sub[d]):p.tagName==='SUP'?t.replace(/\d/g,d=>sup[d]).replace('+','⁺').replace('−','⁻'):t;
     const vtext=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let t='',n;while((n=w.nextNode())){const p=n.parentElement;if(p.closest('svg,script,.notes'))continue;if(!vis(p))continue;
@@ -64,6 +65,13 @@ const show=(x,dp)=>{let s=(x.n*10n**BigInt(Math.max(0,dp-x.d))).toString().padSt
     ok(`${k}: facts.js on its ${xs.length} placed frame${xs.length>1?'s':''} (${xs.map(x=>x.at).join(', ')}): `+fn(xs[0].h.meta)[0].slice(0,300),!bad.length,bad.map(b=>({at:b.at,i:b.r[2]})))});
   const all=F.STAGES.map(([sim,st])=>sim+':'+st),miss=all.filter(k=>!placed[k]);
   ok(`every stage of section 4 is placed (44: ${all.length-miss.length} placed${miss.length?', missing '+miss.join(', '):''})`,!miss.length&&all.length===44);
+  /* 1b. every equation the painter draws (the pass scenes) fits inside its panel, 8 px or more from each edge, on every placed frame,
+     and its drawn width is the width measured now (no layout kept from before the web font loaded: review 01, R1) */
+  const eqs=inst.filter(x=>x.h.meta&&x.h.meta.eqFit).map(x=>{const e=x.h.meta.eqFit,m={l:e.x0-3,r:e.panelW-3-e.x1,t:e.y0-3};
+    return {at:x.at,key:x.key,px:e.px,min:Math.min(m.l,m.r,m.t),m,stale:Math.abs(e.w-e.wFresh)}});
+  const eqBad=eqs.filter(e=>e.min<8||e.stale>.5),eqMin=eqs.reduce((a,e)=>e.min<a.min?e:a,{min:Infinity});
+  ok(`every drawn equation fits its panel with 8 px or more at each side (${eqs.length} frames, ${new Set(eqs.map(e=>e.key)).size} stages; narrowest ${eqMin.min===Infinity?'-':eqMin.min.toFixed(1)+' px at '+eqMin.at+' '+eqMin.key+' ('+eqMin.px+' px type)'})`,
+    eqs.length>=28&&!eqBad.length&&new Set(eqs.map(e=>e.key)).size===28,eqBad.slice(0,8));
   /* 2. the canvas text: no forbidden word, every sentence 14 words or fewer, no number on the hook, the cloud or the lamp */
   const ct=[];inst.forEach(x=>x.h.texts.forEach(t=>ct.push({at:x.at,sim:x.h.sim,t})));
   ok(`canvas text: no forbidden word or ellipsis (${ct.length} texts)`,!ct.some(x=>F.forbidden(x.t).length),ct.filter(x=>F.forbidden(x.t).length));

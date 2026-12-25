@@ -351,12 +351,16 @@ RFACT.gasSum=RFACT.gas;
 /* the key frames of a scene in room R (cached): atoms {id, e, r, x, y, z, a (alpha), g (group)}, groups {id, ids, tags, badge}, the
    arrow, ring, brackets, the moving H's path per segment; positions in host px */
 const SC_={};
-/* the equation's size: the largest that fits the room on one line (6.1's painter used 40 to 56 px) */
-const EQPXS=[56,52,48,46,44];
-function passScene(g,sc,R){const kk=sc+'|'+Math.round(R.w)+'|'+Math.round(R.h);if(SC_[kk])return SC_[kk];
+/* the equation's size: the largest that fits the room on one line (6.1's painter used 40 to 56 px; 42 and 40 only if nothing larger fits:
+   its letters stay at 40 px, its subscripts, charges and state symbols at 36) */
+const EQPXS=[56,52,48,46,44,42,40];
+/* the scene cache's key holds the room's size and the font's metrics: a scene laid out before the web font loaded (fallback widths)
+   is laid out again once it has (review 01, R1) */
+const fontKey=g=>Math.round(tw(g,'H₂O(aq) + F⁻ ',100)*10);
+function passScene(g,sc,R){const kk=sc+'|'+Math.round(R.w)+'|'+Math.round(R.h)+'|'+fontKey(g);if(SC_[kk])return SC_[kk];
   /* the equation's size: the largest that fits the room's width and lets the scene fit its height (a short room takes a smaller one) */
   const X=RX9[sc],E=eqParse(X.eq),states=!X.nostates,br=!!X.br,BRK=br?48:0,cx=R.x0+R.W/2,pxs=(X.eqpx||EQPXS).filter(v=>eqLay(g,E,{states,px:v}).w<=R.W);
-  let S=null;for(const px of (pxs.length?pxs:[44])){const Le=eqLay(g,E,{states,px}),eqY=R.y0+BRK+4,zoneTop=eqY+Le.h+BRK+14;
+  let S=null;for(const px of (pxs.length?pxs:[EQPXS[EQPXS.length-1]])){const Le=eqLay(g,E,{states,px}),eqY=R.y0+BRK+4,zoneTop=eqY+Le.h+BRK+14;
     S={sc,X,E,Le,px,states,eqY,keys:X.keys,frames:[],segs:{},br,R};
     if(X.ionic)buildIonic(g,S,R,zoneTop,cx);else buildTransfer(g,S,R,zoneTop,cx);
     if(roomFits(S,R))break}
@@ -610,6 +614,7 @@ function passMeta(s,cur,M){const c=passKey(s),X=RX9[c.sc],sc=c.sc,g=g0(),k=X.key
     sizes:Object.fromEntries([...new Set(F.atoms.map(a=>a.e))].map(e=>[e,Math.round(2*COV[e]*K3*100)/100])).valueOf(),
     geometry:X.ionic?null:Object.fromEntries([X.D,X.A,X.CB,X.CA].map(x=>[x,geomOf(x)])),
     move:seg?{ms:MS9[k]||700,kind:seg.kind||k,ease:glide(k)?'cruise':'smootherstep',peakF:seg.peakF,lift:seg.lift==null?null:seg.lift,least:seg.least,leastPair:seg.leastPair,hGap:seg.hGap,hPath:seg.hPath,hPeak:seg.hPeak,farPath:seg.farPath,vPeak:seg.vPeak}:null,
+    eqFit:(()=>{const Rr=S.R,w=S.Le.w,x0=Rr.x0+Rr.W/2-w/2;return {x0,x1:x0+w,y0:S.eqY,y1:S.eqY+S.Le.h,panelW:Rr.w,panelH:Rr.h,w,wFresh:eqLay(g,S.E,{states:S.states,px:S.px}).w,px:S.px}})(),
     ions_mol:sc==='ba'?ions('Ba(OH)2','0.25'):null,inLayout:!S.layoutKeys||S.layoutKeys.includes(k),eqPx:S.px,cur:cur?cur:null}}
 
 /* =====================================================================================================================================
@@ -752,7 +757,8 @@ D.sim('tests',function(host){
    beakers, "hydrochloric acid", "sodium hydroxide solution", "sugar water". acid: the tester stands in the acid and the bulb lights
    ("bulb lights"; the slide's first picture, drawn at once); base: over 2.0 s it lifts, moves to the base and lowers, and the bulb lights;
    sugar: the same to the sugar water, "bulb stays dark"; ions: a close-up circle (300 px) over each beaker: H₃O⁺ (an --cat ring, "+") and
-   Cl⁻ ("−"); Na⁺ (--metal, "+") and OH⁻ (an --an ring, "−"); whole sugar molecules (--metal, no badge); each ion 124 px. No conductivity
+   Cl⁻ ("−"); Na⁺ (--metal, "+") and OH⁻ (an --an ring, "−"); the two ions side by side, each badge touching its own ion from above
+   (review 01, R4); whole sugar molecules (--metal, no badge); each ion 124 px. No conductivity
    number. Caption: "A drawing of a conductivity tester." on the tester's stages, "A drawing. Ions carry the current; whole molecules do not." on ions (its words
    are slide 7's check answer, so they wait for the answer frame).
    ===================================================================================================================================== */
@@ -773,8 +779,7 @@ D.sim('lamp',function(host){
     function close(g,x,y,kind,al){const ink=g.c('ink');fade(g,al,()=>{g.circle(x,y,150,g.c('card'),ink,4);st.add(300);
       const ion=(dx,dy,t,fill,ring,mk,bx,by)=>{g.circle(x+dx,y+dy,62,fill,ring?g.c(ring):ink,ring?6:3);st.add(124);const tc=fill===g.c('metal')?(D.lum(fill)>.3?'#10201c':'#ffffff'):ink;
         ftag(g,t,x+dx,y+dy,36,null,tc);if(mk)badge(g,x+bx,y+by,mk,st)};
-      if(kind==='acid'){ion(-62,-40,'H3O+',g.c('card'),'cat','+',40,-95);ion(40,55,'Cl-',g.c('card'),null,'−',-75,80)}
-      else if(kind==='base'){ion(-62,-40,'Na+',g.c('metal'),null,'+',40,-95);ion(40,55,'OH-',g.c('card'),'an','−',-75,80)}
+      if(CU[kind])CU[kind].forEach(([t,dx,dy,f,ring,mk])=>ion(dx,dy,t,f==='metal'?g.c('metal'):g.c('card'),ring,mk,dx,dy+CU_BY))
       else{ion(-52,-48,'sugar',g.c('metal'),null,null);ion(52,48,'sugar',g.c('metal'),null,null)}})}
     function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const on=g.ctx.canvas.parentNode===host&&!I.dry,G=geo(R),ink=g.c('ink');
       const kf=M.key(I.stage,I.k,I.clock,!on),a=Math.floor(kf+1e-9),u=kf-a,cap=kf>2.5?LAMP_CAP:LAMP_CAP0;if(on&&cap!==capNow){captions(host,[cap]);capNow=cap}
@@ -801,7 +806,12 @@ D.sim('lamp',function(host){
       bounds:(p,I)=>{const P=parts(I),u=uni(...Object.values(P));return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
       units:(p,I)=>{const P=parts(I),U=Object.entries(P).map(([k,b])=>ub(b,k==='t'?'the tester':['the acid','the base','the sugar water'][+k[1]],4));const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},
       meta:(p,s)=>{const cur=last.stage===s,k=LAMP.indexOf(s);return {stage:s,live:false,ms:LAMP_MS[s]||0,at:['hydrochloric acid','sodium hydroxide solution','sugar water',null][k],bulb:k===0||k===1?'lights':k===2?'dark':null,
-        closeUps:k===3?{acid:['H₃O⁺','Cl⁻'],base:['Na⁺','OH⁻'],sugar:['sugar','sugar']}:null,numbers:0,caption:k===3?LAMP_CAP:LAMP_CAP0,cur:cur?last:null}}}})});
+        closeUps:k===3?{acid:['H₃O⁺','Cl⁻'],base:['Na⁺','OH⁻'],sugar:['sugar','sugar']}:null,badges:k===3?cuBadges():null,numbers:0,caption:k===3?LAMP_CAP:LAMP_CAP0,cur:cur?last:null}}}})});
+/* the close-ups' two ions (lamp ions): side by side, 150 px apart (26 px between them), each badge (34 px radius) 92 px above its ion's
+   centre, so it overlaps its own ion's 62 px circle by 4 px (touching) and stands 80 px from the other ion; inside the 150 px close-up circle */
+const CU={acid:[['H3O+',-75,25,'card','cat','+'],['Cl-',75,25,'card',null,'−']],base:[['Na+',-75,25,'metal',null,'+'],['OH-',75,25,'card','an','−']]},CU_R=62,CU_BY=-92;
+function cuBadges(){const out=[];Object.entries(CU).forEach(([k,L])=>L.forEach(([t,dx,dy,,,mk],i)=>{const bx=dx,by=dy+CU_BY,o=L[1-i];
+    out.push({closeUp:k,ion:uniF(t),mark:mk,own:Math.hypot(bx-dx,by-dy)-CU_R-BR,other:Math.hypot(bx-o[1],by-o[2])-CU_R-BR,inside:150-Math.hypot(bx,by)-BR})}));return out}
 /* for the bench and chem.js */
 window.__sims91={PASS,RX9,RFACT,SPC,COV,K3,CPK9,CAPTION,WW_CHIP,ions,WE3,fdata,roles,uniF,geomOf,passKey,MS9,CATCH,CLOUD,TESTS,LAMP,CLOUD_CAP,TESTS_CAP,LAMP_CAP,LAMP_CAP0,LIT,LAMP_ON,dev:{eqLay,eqParse,g0,place,boxOf,tagLineW,passScene,segFacts,stateAt}};
 })();
