@@ -508,3 +508,4 @@
 - 2026-12-25 step 01 (teacher's 3.2 fix): suite 23 of 23 both themes with the matrix; review 01 accepted; committed d58ecfd; new 3.2 md5 bd5dacca03b256d8fb71ee3c00f0ebbc.
 - 2026-12-25 step 02 (deck 3.3): built 67e48219, light suite 16 of 17 (xcheck: the 12 old blueprint lines only); review 02 accepted with three fixes; brief 02a (plan call 24).
 - 2026-12-25 step 02a: three fixes; deck 623eb48a; light suite 16 of 17 (same 12 xcheck lines); review 02a accepted; teacher gate: GATE MESSAGE in status.md, turn to the teacher.
+- 2026-12-25 the teacher (via the managing session, 23:27 UTC): gate accepted; run step 03 with three changes (3.2 option C feedback labels, slide 6 dashed leaders, kit-owner note); merge allowed after step 03 if both final suites pass and the review accepts. Main (233f5ea, deck 2.3) merged into the branch as 12ceb4f; build --all 34 decks unchanged. Brief 03a.

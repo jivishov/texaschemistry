@@ -1,7 +1,14 @@
-turn: teacher
-step: teacher gate (after step 02a, before the final step 03); deck 3.3 built and accepted by the orchestrator's review (reviews 02 and 02a)
-waiting_for: the teacher's reply to the GATE MESSAGE below (the word to run the final step; later, the word to merge)
-resume: read workshop/ASSIGNMENT.md, then this file, workshop/plan/3-3.md (revision 2, call 24) and reviews 02 and 02a. On the teacher's word, step 03 (final) runs as plan section 11 says; merge into main only when the teacher's reply says so.
+turn: implementer
+step: 03a (the teacher's second 3.2 fix: option C's feedback labels, brief 03a) running; then step 03 (final, brief 03); main merged into the branch as 12ceb4f (deck 2.3), 34 decks byte-identical
+waiting_for: the implementer's report `workshop/reports/03a-fix32-3-3.md`
+resume: read workshop/ASSIGNMENT.md, then this file (the teacher's reply below), workshop/plan/3-3.md (revision 2, call 24), reviews 02 and 02a and briefs 03a and 03. The teacher allows the merge into main after step 03 without a further gate, if both final suites pass and the orchestrator's review accepts the step (merge main first, rebuild every deck, --no-ff; repeat if main moved).
+
+## The teacher's reply to the gate (2026-12-25, 23:27 UTC, via the managing session)
+Accept; run the final step. The data and the arithmetic checked; judgment calls 1 to 11 stand; the 3.2 fix (bd5dacca) accepted. Three small changes in the final step:
+1. Open item 1: yes. Deck 3.2 slide 17's option C feedback gets the labels "Cl 1251, P 1012, Na 496 kJ/mol"; the rest of the line as it is; own commit; 3.2's suite in both themes with the matrix and the strict flags; record the new md5 (step 03a).
+2. Open item 3: slide 6's "shared pair" leader and halfway line dashed like slide 9's (3.3's `share`); bench and frames re-checked (step 03).
+3. Open items 4, 5 and 6 stay. Open item 2 goes in handoff-3-3.md under a heading for the kit's owner, with the CSS used; no audit changes.
+Then step 03 as listed in the gate message; the merge into main without a further gate if both final suites pass and the review accepts; afterwards record the merge commit, both md5s, the final suites and what changed after the gate at the top of status.md and in FINAL.md. Shell rule: no heredoc at all, no rm with globs or variables, no send_message, no send_later.
 
 ## GATE MESSAGE
 
