@@ -1,8 +1,30 @@
-turn: orchestrator
-step: 02 accepted (final suite 23 of 23, review 02); next: merge prep, merge main, "11.1 ready to merge", then the merge on the managing session's go-ahead
-waiting_for: nothing (in-session)
+turn: done
+step: merged into main (1c8235de, --no-ff) after step 02; the workshop for 11.1 is finished
+waiting_for: nothing
 
 ## GATE MESSAGE
+
+### Merged into main: 2026-12-25
+- **Merge commit:** **`1c8235de`** (`--no-ff`) of `claude/workshop-unit11-11-1` (at 8643ff6) into `main` (at 745ebed), pushed. The managing session gave the go-ahead: "11.1 merges first."
+- **Deck md5:** `unit11/slides-11-1.html` **1b309975632f690c2756662783817784**, as the teacher accepted at the gate. Unchanged after the gate.
+- **Final suite:** `suite.py 11 1 --theme both --matrix --strict-gaps --small-screens-warn` passes **23 of 23**.
+  - Zoom matrix: 12 cells of 235 states, with 0 fails and 0 warnings in both themes.
+  - Walk: 168 of 168 frames at rest.
+  - xcheck: 111 of 111.
+  - chem: 190 in both themes.
+
+  No small-screen finding to waive, and no change at laptop or projector size.
+- **Changed after the gate (step 02, by the teacher's reply):**
+  - the blueprint's `l111` lines: Slides cells, the deck line, the matrix Slides column, Periods 2, the status lines;
+  - the Slides links on, in `unit11/index.html` and `unit11/lesson-11-1.html`, and `"11.1"` in `mockups/ui2/units/11/unit.json`;
+  - the README lines;
+  - the handoff completed, with the xcheck crash noted for the kit's owner;
+  - FINAL.md;
+  - `workshop/artifacts` removed (kept in history at 9e4c3600);
+  - main merged into the branch twice more (b2faae0 before the gate, 745ebed in step 02).
+- **Other decks:** all 30 registered decks rebuild byte-identical on the merged tree.
+
+### The gate (as sent)
 
 **Lesson 11.1, The nucleus and its stability: the deck is built and accepted by my review. I am waiting for your reply.** (2026-12-25)
 

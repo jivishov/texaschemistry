@@ -8,7 +8,7 @@
 - **The teacher's word:** the session that started this workshop, `session_01Wzg9agktSKSA8fCFQ3Thgd`, relayed the teacher's start message and the teacher's reply to the gate. Those messages counted as the teacher's word.
 - **No rejected deck:** `unit11/slides-11-1.html` did not exist at setup.
 
-**Status:** ready to merge. The teacher's reply to the gate, 2026-12-25, says:
+**Status:** merged into `main` on 2026-12-25 as merge commit **`1c8235de`** (`--no-ff`). The teacher's reply to the gate, 2026-12-25, says:
 
 > "Accept. No changes to the deck (md5 1b309975632f690c2756662783817784). Judgment calls 10 to 16 stand."
 
