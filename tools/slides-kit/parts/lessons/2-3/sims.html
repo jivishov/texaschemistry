@@ -612,7 +612,7 @@ function chart(g,X,R,s,aAv){const El=ISO23[s],ink=g.c('ink'),mu=g.c('muted'),E=g
   const bars=[],bw=clamp(Math.round(pxu*.4),60,88),OB=[at,mt],TX=new Set([at,mt]);
   El.iso.forEach((i,k)=>{const x=xs[k],h=i.p/100*H,top=ya-h;g.rrect(x-bw/2,top,bw,h,4,E,null);st.add(bw);
     const pl=line(g,pctS(s,i)+'%',x,top-26,36,E,{align:'center'}),ml=line(g,f2(i.m)+' u',x,ya+104,36,Wm,{align:'center'});
-    const nl=two?[say(g,ISO23[s].name,x,ya+148,36,{align:'center'}),say(g,'-'+i.a,x,ya+190,36,{align:'center'})]:[say(g,names[k],x,ya+148,36,{align:'center'})];
+    const nl=two?[say(g,ISO23[s].name+'-',x,ya+148,36,{align:'center'}),say(g,String(i.a),x,ya+190,36,{align:'center'})]:[say(g,names[k],x,ya+148,36,{align:'center'})];
     B.push(pl,ml,...nl);OB.push({x0:x-bw/2,y0:top,x1:x+bw/2,y1:ya},pl);TX.add(pl);const u={x0:Math.min(x-bw/2,pl.x0,ml.x0,...nl.map(b=>b.x0))-4,y0:pl.y0-4,x1:Math.max(x+bw/2,pl.x1,ml.x1,...nl.map(b=>b.x1))+4,y1:nl[nl.length-1].y1+4};X.unit(u,names[k]);
     bars.push({name:names[k],m:i.m,p:i.p,cx:r1(x),w:bw,top:r1(top),h:r1(h),pct:pctS(s,i)+'%',mass:f2(i.m)+' u',pctBox:[pl.x0,pl.y0,pl.x1,pl.y1].map(r1)})});
   /* the average (the -avg stages): a solid --warm arrow above the axis, inside the plot, its tip on the axis at the computed average and
@@ -686,7 +686,7 @@ D.sim('isoJar',(host)=>mkSim(host,{stages:IJ_ST,play:IJ_PLAY,dur:DUR(IJ_ST,{sort
     /* the jar's average (avg): four lines under the key */
     let lines=null;
     if(p.av>.01)fade(g,p.av,()=>{const y0=kb.y1+40,L=IJ_LINES.map((Rn,i)=>runs(g,Rn,kx,y0+i*58,40));IJ_LINES.forEach(Rn=>said(g,Rn.map(r=>r[0]).join('')));
-      const lb={x0:kx-4,y0:y0-24,x1:Math.max(...L.map(b=>b.x1))+4,y1:y0+3*58+24};B.push(lb);X.unit(lb,'the average');if(p.av>.5)lines=IJ_LINES.map(Rn=>Rn.map(r=>r[0]).join(''))});
+      const lb={x0:kx-4,y0:y0-24,x1:Math.max(...L.map(b=>b.x1))+4,y1:y0+3*58+24};B.push(lb);X.unit(lb,'the lines');if(p.av>.5)lines=IJ_LINES.map(Rn=>Rn.map(r=>r[0]).join(''))});
     const ring=discs.filter(d=>d[2]).length;
     return {discs,counts:{'chlorine-35':JN-ring,'chlorine-37':ring},jar:{L:J.L,R:J.Rr,yTop:r1(J.yTop),yNeck:r1(J.yN),yShoulder:r1(J.yS),yBot:r1(J.yBot),rc:J.rc,wall:3,mouth:[r1(J.nl),r1(J.nr)],lip:J.lip,
         interior:{x0:J.L+1.5,x1:J.Rr-1.5,y0:r1(J.yS),y1:r1(J.yBot-1.5),rc:J.rc-1.5},outline:jarCmds(J).map(([k,...a])=>[k,...a.map(v=>Math.round(v*1000)/1000)])},discR:JR,key,caption:JARCAP,keyLayout:wide?'rows':'stacked',captionAt:side?'beside':'under',

@@ -238,5 +238,24 @@ const LAYOUT={
       [`"${a.label}" stands in no column with a percent (where their columns meet, 48 px or more apart in height: ${pcts.map(p=>xgap(L,p)>=16?'apart':r1(Math.max(L[1]-p[3],p[1]-L[3]))+' px').join(', ')})`,
         pcts.every(p=>xgap(L,p)>=16||Math.max(L[1]-p[3],p[1]-L[3])>=48)]]}]))};
 
+/* ---------- the deck's sources (chem.js, brief 01 V2): the reading's item bank, anticipation guide, glossary, objectives and worked
+   examples, read from its source; the worked numbers recomputed here ---------- */
+const ITEMS=[].concat(...[...READ.matchAll(/\nwindow\.ITEMS=\(window\.ITEMS\|\|\[\]\)\.concat\((\[[\s\S]*?\n ?\])\);\n/g)].map(m=>val(m[1]))).filter(i=>/^m-/.test(i.id));
+if(ITEMS.length!==17)throw new Error('reading: the 2.3 items ('+ITEMS.length+')');
+const item=id=>{const it=ITEMS.find(i=>i.id===id);if(!it)throw new Error('no item '+id);return it};
+const AG=val(need(READ,/\n ag:(\[\[[\s\S]*?\]\]),\n init\(/,'reading: LESSON.ag')[1]);
+const GLOSS={};for(const m of READ.matchAll(/\nwindow\.GLOSS=Object\.assign\(window\.GLOSS\|\|\{\},(\{[\s\S]*?\n\})\);/g))Object.assign(GLOSS,val(m[1]));
+const OBJ=val(need(READ,/\nwindow\.OBJ=Object\.assign\(window\.OBJ\|\|\{\},(\{[\s\S]*?\n\})\);/,'reading: OBJ')[1]);
+const WE=[1,2,3].map(k=>need(READ,new RegExp('<div class="we" id="we'+k+'"[^>]*>\\s*<p class="weh">([\\s\\S]*?)</p>'),'reading: we'+k)[1].replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim());
+const WE3X=need(READ,/<p class="wex" hidden>([\s\S]*?)<\/p>/,'reading: we3 answer')[1].replace(/<[^>]+>/g,'');
+/* the worked rows: fractions to 4 places (as the reading prints 0.7576, 0.1000, 0.199), products to 4, sums to 4, averages to 2 */
+const fr4=s=>ISO[s].iso.map(i=>(i.p/100).toFixed(String(i.p).includes('.')&&String(i.ps||i.p).split('.')[1].length===1?3:4));
+const prod=s=>ISO[s].iso.map(i=>frac(i)*i.m);
+const fmt4=v=>v.toFixed(4);
+const AVGS={Cl:avgOf('Cl'),Mg:avgOf('Mg'),B:avgOf('B'),Cu:avgOf('Cu')};
+const B_MASSNUM=ISO.B.iso.reduce((a,i)=>a+frac(i)*i.a,0),B_UNDIV=ISO.B.iso.reduce((a,i)=>a+i.p*i.m,0);
+/* boron with its fractions swapped (the lesson sheet: "swapped fractions give 10.21 u, computed"): each mass times the other isotope's fraction */
+const B_SWAP=ISO.B.iso.reduce((a,i,k)=>a+frac(ISO.B.iso[1-k])*i.m,0);
 module.exports={ISO,JAR,TILE,MP,MN,ME,SHEET_ISO,SHEET_AVG,SHEET_JAR,GAME,GAME_TOTAL,GAME_N,GAME_AVG,GAME_HALF,COUNTS,JAR_PROD,JAR_SUM,JAR_AVG,JAR_LINES,EL,frac,avgOf,meanOf,isoName,f2,r1,r2,eq,
-  BADGE,NOSCALE,JARCAP,MSCAP,has,hasRe,lumH,contrast,PANEL23,visible,atomGaps,packing,nucleonsR,hoopGeo,specGeo,pathY,onPath,jarGeo,jarPoly,sdRR,noOverlap,STAGES,NO_ANSWER,WORDS,LAYOUT,sepA,inside,box};
+  BADGE,NOSCALE,JARCAP,MSCAP,has,hasRe,lumH,contrast,PANEL23,visible,atomGaps,packing,nucleonsR,hoopGeo,specGeo,pathY,onPath,jarGeo,jarPoly,sdRR,noOverlap,STAGES,NO_ANSWER,WORDS,LAYOUT,sepA,inside,box,
+  ITEMS,item,AG,GLOSS,OBJ,WE,WE3X,fr4,prod,fmt4,fmtN,pctText,AVGS,B_MASSNUM,B_UNDIV,B_SWAP};

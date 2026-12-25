@@ -42,3 +42,119 @@
 .t-summary.s12>.body{grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:minmax(0,1fr);align-content:stretch}
 .s12 .thread{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px 36px}
 .s12 .thread>p:not(.tag){font-size:48px;line-height:1.15;margin:0}
+/* ===== the deck's other slides (gen_slides.py): rules copied from parts/lessons/2-2/css.css (css-22) and parts/lessons/8-6/css.css
+   (css-86) where marked, ids adapted; the rest new for 2.3 ===== */
+/* Unit 2 color code (2.1's legend, css-22): grams --warm, counts --e, the legend's atom oxygen in its CPK red with a white symbol */
+.i-g{background:var(--warm)}.i-n{background:var(--e)}.i-atom{background:#e3332a;color:#ffffff!important}
+.f-warm{fill:var(--warm)}.k-warm{stroke:var(--warm)}.f-neu{fill:var(--neu)}
+.legend .larr{width:64px;height:30px;flex:none}
+.legend .lcap{flex-basis:100%;margin:0;font-size:34px;font-weight:600;color:var(--muted)}
+/* a write-frame blank and the punctuation after it never break apart (gapkeep, css-22) */
+.gapk{white-space:nowrap}
+/* an equation line's parts stay inline inside an answer line (css-86); slide 8's answer adds its fractions line under it */
+.check .ans .nw{display:inline}
+.check .ans .aeq{display:block;margin-top:6px}
+/* a card, a table or a check that stands alone covers the picture area, one at a time (css-22) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+.pchk .check .af>p{font-size:44px}
+.pchk .check .opts:not(.col1) .opt{font-size:48px}
+/* a cover with its timer under the card (slide 2's think, css-22) */
+.pcover.ptime>.timer{align-self:center;flex:none}
+/* a rule card's formula line under its lines (css-22), --e; slide 8's formula breaks only after its "=" (eqline), so its right side,
+   one unbreakable run, is 42 px to fit the card on one line (class rules only: the zoom's re-flowed clone has no ids) */
+.card.rule .fml{font-family:var(--mono);font-weight:700;color:var(--e);font-size:42px;line-height:1.25;margin:14px 0 0;text-align:center}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option (css-22) */
+.check .opts:not(.col1){margin-top:28px}
+.check>.blk:not(.on){display:none}
+/* a check in the side column beside its picture (css-22, css-86): the stem at 40 px, the options and the answer line at 36 px */
+.sidecol>.card.check{justify-content:center;flex:1}
+.sidecol .check .opts.col1 .opt{white-space:normal;font-size:36px;line-height:1.15}.sidecol .check .q{font-size:40px}
+.sidecol .check .af>p{font-size:36px}
+/* a check in an accumulating column (css-86): slide 9's you do beside boron's spectrum, its four options 2 x 2 at 40 px, its timer */
+.acc>.card.check{padding-left:22px;padding-right:22px}.acc .check .q{font-size:38px}
+.acc .check .opts.g22{gap:12px 18px;margin-top:22px}.acc .check .opts.g22 .opt{font-size:40px}
+.acc .check .af>p{font-size:36px}
+#s09-check.on{display:flex;flex-direction:column}
+#s09-check .timer{align-self:center;font-size:64px;padding:6px 18px 10px;margin-top:6px}
+#s09-check .timer:not(.run){display:none}
+#s09-check.lone>p.q{font-size:38px}
+/* an answer line takes no room until its frame (the question and the options keep theirs) */
+.check .af>.ans.blk:not(.on){display:none}
+/* a check alone in the side column keeps the side column's sizes (the runtime's lone card would set its stem to 48 px) */
+.sidecol.acc>.card.check.lone>p.q{font-size:38px}
+/* slide 8's 560 px column (the jar needs the rest): the stem at 36 px, the options and the answer line at 34 px, the floor */
+.sidecol.w560.acc>.card.check.lone>p.q{font-size:36px}
+.sidecol.w560 .check .opts.col1 .opt,.sidecol.w560 .check .af>p{font-size:34px}
+/* a side check keeps room for the feedback line a click shows (the click audit: every feedback on the slide): tighter card and option
+   padding, 42 px letters (the stem alone in the 691 px column is 38 px, above) */
+.sidecol .card.check{padding:12px 16px}
+.sidecol .check .opts.col1 .opt{padding:2px 10px 2px 4px;gap:8px}
+.sidecol .check .opt>b{width:42px;height:42px}
+.sidecol .check .q{line-height:1.12}
+/* slide 7: the instrument and the spectrum share the picture area, one at a time */
+#s07>.body{grid-template-rows:minmax(0,1fr)}
+#s07>.body>.sim{grid-area:1/1}
+/* slide 2 (t-hook): the cover over the body; the band keeps the bench's two-line height, so the picture keeps its proven room */
+#s02>.body{position:relative}
+#s02-row{min-height:117px;align-content:center}
+/* slide 3 (t-launch): the band keeps the bench's two-line height; once the driving question is up it fills the room, at 56 px; the
+   starter's timer at 64 px (css-22) */
+#s03-band{min-height:134px}
+#s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}
+#s03-dq.on{display:flex}
+#s03-dq>p{font-size:56px;line-height:1.15}
+#s03 .timer{font-size:64px;padding:6px 18px 10px}
+#s03-st .frames li{font-size:44px}
+/* slide 4: each question card fills the row below the prompt (css-22) */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+.pn .pnq{display:flex;flex-direction:column;gap:20px;min-height:0}.pn .pnq>.stack{flex:1 1 auto;min-height:0;height:auto}
+.pn .check .q{font-size:52px}.pn .check .opts.col1 .opt{font-size:48px}.pn .check .opts:not(.col1) .opt{font-size:48px}
+/* Predict now (pick mode, css-22): the picked option filled solid --accent with --slide text, its letter badge inverted; the others
+   drop to 0.4; no ✓ or ✗; the layout does not move */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
+/* slide 5: word cards in two groups of two, each replacing the last, one column (css-22) */
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr))}
+.words.w2{grid-template-columns:minmax(0,1fr)}
+.t-words .wcard{grid-template-columns:120px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:120px;height:120px}
+.t-words .wcard .t{font-size:44px}.wcard .es{font-size:36px;font-weight:600}.t-words .wcard .m{font-size:40px}
+.stack>.card:has(>.ican){align-self:start}
+.stack>.card.ican-c{align-self:stretch;display:flex;flex-direction:column}.ican-c>.ican{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin:0}
+.ican.tg{gap:12px}.ican.tg li{font-size:44px;line-height:1.15;padding:8px 22px}
+/* slide 6: the reading's isotope table over the picture area (css-22's particle table): masses --warm, mass numbers --e, 44 px */
+.mtw{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.tbl.itab th{font-size:36px;padding:14px 24px}.tbl.itab td{font-size:44px;line-height:1.15;padding:40px 24px;vertical-align:middle}
+.tbl.itab td.gram{color:var(--warm);font-weight:700}.tbl.itab td.cnum{color:var(--e);font-weight:700}
+.tbl.itab th .es{font-size:34px}
+/* slide 9 (t-example): the worked column; a row shrinks to its result once the next row starts (css-22's counting column) */
+.cnt{gap:10px}.cnt>.card{padding:6px 18px 8px}.cnt>.card>.tag{margin:0}
+.cnt .head>p:not(.tag){font-size:34px;line-height:1.15;margin:2px 0 0;font-weight:600}
+.cnt .crow>p:not(.tag){font-size:36px;line-height:1.15;margin:4px 0 0}.cnt .crow>.ev{font-weight:700}
+.cnt .crow>.st{color:var(--ink);font-variant-numeric:tabular-nums}
+.cnt .crow>.blk:not(.on){display:none}
+/* slide 11 (t-concept): the carbon card, the check and the rule card each cover the body */
+#s11>.body{position:relative}
+/* the checkpoints (slides 14 to 16): a frame's blanks and its words on one line; the bank's chips at 34 px (css-22) */
+#s14 .frames li,#s15 .frames li,#s16 .frames li{font-size:40px}#s14 .gap,#s15 .gap,#s16 .gap{width:3.6em}#s14 .bank span,#s15 .bank span,#s16 .bank span{font-size:34px;padding:0 14px}
+#s14 .phase .frames,#s15 .phase .frames,#s16 .phase .frames{gap:2px}#s14 .phase,#s15 .phase,#s16 .phase{padding-top:10px;padding-bottom:10px}
+/* slide 17: the driving question stays on screen while students write; the exit ticket tighter (css-22's slide 20) */
+.t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 24px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15}
+#s17>.body>.stack{min-height:0}
+#s17 .phaseA .check{padding:24px 36px}#s17 .phaseA .check .q{font-size:52px}#s17 .phaseA .opt{font-size:48px}#s17 .phaseA .reason{font-size:44px;margin-top:16px}
+#s17 .frames li{font-size:36px;line-height:1.15}#s17 .bank span{font-size:34px;padding:0 10px}
+#s17 .acc>.card.reg{padding:12px 24px}#s17 .acc>.card.reg>p:not(.tag){font-size:36px;line-height:1.2;margin:0}
+/* slide 18: two frames of targets (css-22) */
+.rate>.blk:not(.on){display:none}
+/* slide 19: three mission cards (css-22) */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
