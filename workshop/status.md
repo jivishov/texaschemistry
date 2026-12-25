@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 02 (final: implementer running on brief 02; the teacher approved step 02 after gate 01)
+step: done. Deck 7.6 is merged into main (f7b9f022, 2026-12-25). Unit 7's decks are complete; the next work is Unit 8.
 waiting_for: nothing
 
 ## Handoff to a new orchestrator session
@@ -55,39 +55,24 @@ To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 7.6 lines at th
 
 ## GATE MESSAGE
 
-**Gate 01, deck 7.6 (Dalton's law of partial pressures): built, verified in the light theme, reviewed and accepted. Step 02 waits for your reply.**
+**Final: deck 7.6 (Dalton's law of partial pressures) is merged into `main`.** It is the last rebuilt Unit 7 deck.
 
-- **Branch:** `claude/workshop-unit7-7-6`; the deck was last changed at `87848ba8`; this message is at the branch head. Nothing is pushed to `main`.
-- **Deck:** `unit7/slides-7-6.html`, md5 `9fd729f6cfcd29503825ef3c328e974d`, 336,979 bytes. 24 slides, 156 frames, 9 graded checks (slides 6 to 11 and 14 to 16), period 1 40.5 min, period 2 41.75 min. Slide 24 points to Unit 8, Solutions and Solubility.
-- **Sheets:**
-  - Contact: `workshop/artifacts/01/deck/contact-light-1a.jpg`, `-1b.jpg`, `-1c.jpg`, `contact-light-2.jpg`.
-  - Zoom: `workshop/artifacts/01/deck/zoomsheet-light-1a.jpg`, `-1b.jpg`, `-1c.jpg`.
-  - Run sheet: `workshop/artifacts/01/deck/runsheet-7-6.pdf`.
-  - Bench: `workshop/artifacts/01/bench/bench-sheet-1.jpg` to `-3.jpg`.
-- **Record:** report `workshop/reports/01-deck-7-6.md`; review `workshop/reviews/01-deck-7-6.md`; plan `workshop/plan/7-6.md` (revision 2); review 00 `workshop/reviews/00-plan-7-6.md`.
-- **Audits (light, matrix off):** 16 of 17 pass.
-  - layout: 0 overlaps on 2,940 boxes.
-  - zoom: min fill 63%.
-  - chem: 194 checks.
-  - click: 47 assertions.
-  - The animation bench: 330 assertions.
-  - xcheck: 73 of 89. All 16 failures read the blueprint's old 7.6 numbers; against a scratch blueprint with the new numbers it passes 90 of 90. Step 02 updates the blueprint.
-  - The twenty other decks rebuild to their md5s. No shared part, audit or other lesson's parts changed.
-- **Judgment calls in the build** (all accepted in review 01):
-  1. The thermostat's time constant is 0.03 s, not 1 s: with 1 s, oxygen ran about 25% fast. It is a parameter passed to the copied engine; the engine itself is byte-identical.
-  2. Slide 14's Finish-it card covers the picture, so the air chart keeps one 0 to 300 kPa axis on every frame. Slide 7's three boxes carry short ticks, not guide lines across the boxes.
-  3. Slide 17 uses a 52 : 48 layout; its you-do work frame is a Write card with a units bank and the 3 min timer, covering the picture.
-  4. Cuts for 35 words a frame: slide 7's answer line; slides 19 to 21's self-check criteria (the full text in the notes); slide 12's review row 3; slide 15's feedback C split in two sentences.
-  5. Fixes for empty space: the share sketch scaled 1.22; the vapor space up to 820 px wide; slide 11's dry-air card returns on frames 5 and 6.
-  6. Zoom: the one-badge tube caption (slides 16 and 17) and slide 22's three-step rail stay out of the zoom cycle, as in 6.2.
-  7. Slide 3's fizz cue reads "the hydrogen": "the gas gathers" gave the outcome away during the prediction.
-- **Step 02, on your reply:**
-  1. Align the blueprint's `l76`: the deck line "Deck: 24 slides. Checkpoint 18 to 21, predictions revisited 22, CER exit ticket 22, self-rating 23."; 7.6.1 "6 to 8, 11"; 7.6.2 "9 to 11, 14"; 7.6.3 "15 to 17"; C.10(C) "Deck 7.6, slides 6 to 11, 14 to 17"; C.9(C) "Deck 7.6, slide 17".
-  2. Dark theme: water vapor's inner ring (1.78 : 1 on the cyan) and the hydrogen band's edges (1.06 : 1) take a dark color in 7.6's own CSS and sims.
-  3. Slide 2's footer shortened to "Hook · Reading §7.6.1", so it fits on one line.
-  4. The dark suite and the matrix; the README line, `docs/handoff-7-6.md` and FINAL.md.
-- **Open, for you to decide:**
-  1. Should `audits/zoom.js` gain a text-overflow check? The audit measures element boxes, so a no-break run of text can overflow unseen; slide 10's case was found by a scratch check and fixed. It is an audit change, so I have not touched it; I suggest a separate kit task after the unit.
-  2. Short zoom units stay excluded, on 6.2's precedent, with no kit rule. Is that acceptable?
-  3. Tables still zoom row by row, the same open question as in 7.4.
-- **Merge:** only on your word. Then I merge `main` into the branch first, rebuild every registered deck to confirm the md5s, and merge with `--no-ff`.
+- **Merge commit:** `f7b9f022` (`--no-ff`, branch `claude/workshop-unit7-7-6` onto `main` at `05f6b851`), pushed. Main was merged into the branch first, at `0ee09e38`.
+- **Deck:** `unit7/slides-7-6.html`, md5 `c0ae62169b880bb80a89c7ba9aa79f77`. 24 slides and 156 frames; 9 graded checks; periods of 40.5 and 41.75 min. Slide 24 points to the case file and then Unit 8.
+- **Handoff:** `tools/slides-kit/docs/handoff-7-6.md`. The full record is in `workshop/FINAL.md`.
+- **Checks:**
+  - The final suite on the branch passed 23 of 23 in both themes with the zoom matrix: 2,652 states a theme, 0 fails.
+  - After merging main, every Unit 7 deck passes its walk and xcheck: 7.1 127/127, 7.2 95/95, 7.3 104/104, 7.4 103/103, 7.5 113/113, 7.6 90/90.
+  - `build.py --all` on the merged `main` leaves all 24 decks byte-identical. The md5 table is in FINAL.md.
+  - Nothing was waived by the small-screen rule: the matrix has no phone cell, and its tablet cell passes.
+- **R1:** the you-do moles on slide 17 already read 0.002059 mol everywhere, confirmed on the rendered frame; nothing changed. The 0.002058 values belong to the 22 °C I do.
+- **R2:** two drawing errors were fixed. The delivery tube began at the stopper's top edge; it now rises from inside the neck through the stopper and bends above it. The tube's water showed past its chamfered top; it now stays inside. 72 geometry assertions were added to the bench, which passes 405 in both themes.
+- **Merge prep:**
+  - The 7.6 Slides links are switched on: the Unit 7 tile and the lesson's top bar both open the deck in Chromium.
+  - `"7.6"` is in the Unit 7 slides map.
+  - `workshop/artifacts` was removed; it is kept in history at `88832310`.
+  - The rejected deck was moved unread to `unit7/old-slides/` at setup.
+- **Open items:**
+  1. Tables zoom row by row (the kit question, as in 7.4).
+  2. Slide 7's dashed empty outlines (`--line`, under 3 : 1) and the water's surface edge are kept, as listed in the handoff's known limitations.
+  3. The zoom audit's text-overflow check is with the kit session (`kit/audit-gaps`).
