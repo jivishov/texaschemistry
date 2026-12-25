@@ -1,6 +1,6 @@
-turn: orchestrator (merge)
-step: merge (8.4): step 02 accepted (review 02); merge prep done (links 6c89cd2a, artifacts removed, FINAL.md)
-waiting_for: none (merge into main without a further gate, per the managing session)
+turn: done (merged)
+step: merged (8.4): d3b45073 on main, deck 87f9c922, final suite 23 of 23
+waiting_for: none
 
 ## Handoff to a new orchestrator session
 
@@ -80,3 +80,28 @@ To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 8.4 lines at th
      - two older ice phrases in `handoff-8-4.md`, and removing `workshop/artifacts`;
      - FINAL.md.
   3. **The merge waits for the teacher's reply.** Then main is merged into the branch first, keeping every workshop's registry entries exactly once, plus the README, blueprint and log lines, the lesson sheets and the `unit.json` entries. Every registered deck is rebuilt to confirm its md5, and the branch is merged with `--no-ff`. The branch for 8.2 and 8.3 may meet this one in the blueprint matrix; every cell is kept.
+
+### Merged, 2026-12-25 (the teacher's reply: "ACCEPTED, no changes… run the final step and merge without a further gate")
+
+**Deck 8.4 is on main.**
+- **Merge commit:** `d3b45073`, from `git merge --no-ff claude/workshop-unit8-8-4` onto `main` at `b2faae0e`. Pushed.
+  - Main had not moved since it was merged into the branch at `313f4abd`; it was fetched again just before the merge.
+  - No pull request.
+- **Deck:** `unit8/slides-8-4.html`, md5 **`87f9c922c64fdba694476e9df2d37bc7`**, 319,108 bytes.
+  - It differs from the md5 accepted at the gate (`7bb4fdbb…`) only by step 02's three fixes at laptop and projector size, listed below. Every frame's words are the same.
+- **Final suite:** `suite.py 8 4 --theme both --matrix --strict-gaps --small-screens-warn` passes **23 of 23**, with 0 fails.
+  - The walk shoots 190 of 190 frames at rest in each theme.
+  - The zoom matrix has 12 cells of 224 states per theme, 2,688 states, with 0 fails and 0 gap warnings.
+  - Layout finds 0 overlaps. Chem passes 385. xcheck passes 117 of 117.
+  - On the merged blueprint, xcheck passes 8.1 107/107, 8.2 111/111 and 8.3 106/106.
+  - Small screen, waived by the teacher's rule: none, since every tablet cell passes.
+- **What changed at laptop and projector size (step 02):**
+  1. **Slide 12, the Units card.** The equation "1 cm² = 10 mm × 10 mm = 100 mm²" can now break after "=" when zoomed. On the slide it is still one line. Before, its "." ran 20 px out of the zoomed card at 1920 × 1080 (gap B).
+  2. **The light chips** on slides 11 to 13 (`--area`) and 17 and 18 (`--temp`). Their ground was lightened toward the card only as far as 4.5 : 1 needs: from 4.14 to 4.58, and from 4.39 to 4.52. The dark theme is unchanged.
+  3. **Slide 2, the sun's rays in light.** They went from 2.39 to 3.26 : 1 against the panel.
+- **Rebuild on the merged main:** `build.py --all` exits 0 and the tree stays clean. 27 decks: the 26 others equal main's `b2faae0e` files (the reference table above, 8.2 `7e523e22…` and 8.3 `27d7f5a5…`), plus 8.4 `87f9c922…`.
+- **The Slides links are on:** the Unit 8 page's tile, the lesson page's button, and `"8.4": "slides-8-4.html"` in `mockups/ui2/units/8/unit.json`.
+- **Open items:** see FINAL.md.
+  - "For the kit's owner" in `handoff-8-4.md`: the layout audit skips two text boxes of equal size on top of each other. 8.4's `chem.js` guard is deck-local.
+  - The Unit 8 oxygen red under a white "O" is 4.40 : 1. It is large text, but under 4.5.
+  - The iced tea's cubes look dark-filled in the dark theme.
