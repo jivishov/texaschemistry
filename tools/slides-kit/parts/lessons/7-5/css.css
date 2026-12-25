@@ -1,0 +1,169 @@
+/* ===== Lesson 7.5 deck only (inserted into the shared head at build time); rules copied from parts/lessons/7-1/css.css (css-71) where
+   marked, the rest new for 7.5 ===== */
+/* lesson tokens (css-71): the temperature --temp (a kelvin or Celsius value when it is the subject); the pale neutral water tint
+   --water (the flask's acid, named in words, never a quantity color) */
+:root{--temp:#b05500;--water:#dbe7ec}
+:root[data-theme="dark"]{--temp:#ff9a52;--water:#27414a}
+/* css-71: the dark theme's particles violet */
+:root[data-theme="dark"]{--e:#cc99ff}
+/* a big card over a wide slide's picture area (css-71) */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+/* wide concept slides: a band under the picture (.ptrow) with the frame's caption rows (40 px) and the model caption (34 px), set
+   tight (line-height 1.1, gap 2 px) so the cylinders keep their full size above it; each band one fixed height (h<px>) so the
+   picture's room is known frame by frame (css-71's band, new heights) */
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack,.ptrow>.capgrp>.stack{height:auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:40px;line-height:1.1;text-align:center;margin:0}
+.ptrow .caprow:has(sub),.ptrow .caprow:has(sup){line-height:1.15}
+.ptrow sup{top:-.35em}
+.ptrow>.simcap.blk:not(.on),.capgrp>.simcap.blk:not(.on){display:none}.ptrow>.capgrp{display:flex;flex-direction:column;gap:2px}
+.t-concept.wide .ptrow.h62{height:62px}.t-concept.wide .ptrow.h130{height:130px}.t-concept.wide .ptrow.h180{height:180px}
+.t-concept.wide .ptrow.h216{height:216px}.t-concept.wide .ptrow.h230{height:230px}.t-concept.wide .ptrow.h300{height:300px}
+.simcap{font-size:34px;color:var(--muted);text-align:center;line-height:1.1;margin:0}
+/* the side column (css-71): beside the flight, its cards at the top, one at a time, and the flight's caption at its foot */
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.fl{display:flex;flex-direction:column;gap:12px}
+.sidecol.fl>.blk:not(.on){display:none}
+.sidecol>.sidecap{margin-top:auto;display:flex;flex-direction:column;gap:2px}
+.sidecap>.simcap{text-align:left;line-height:1.15}
+.sidecol .card>p:not(.tag){font-size:44px;line-height:1.15;margin:0}
+.sidecol .card>p.eqs{font-size:40px;line-height:1.2}
+/* slide 3 (t-launch): the picture above its caption band (css-71); the hook's and the launch's band lines at 44 px, so the picture
+   keeps its room under the longest frame (new) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+.t-hook .band .line,.t-launch .band .line{font-size:44px}
+.hl{display:flex;flex-direction:column;gap:4px}.hl>.line{margin:0}
+/* slide 19 (t-example): the tiles' column 58%, the steps 42%; on the you do the tiles 40% (so a tile keeps 250 px) and the table 60% */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.t-example.w58.yd>.body{grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 13 (t-summary tfill): the cylinder with its chips and its three-line caption in the left column (1,048 px: the 792 px barrel
+   with the legend and the count chip at its right), the review table, the thread and the write step in a 392 px column right */
+#s13>.body,.t-summary.tfill>.body.s13g{display:grid;grid-template-columns:minmax(0,1fr) 392px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
+.pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}.pcol>.simcap{flex:none;line-height:1.15}
+/* a caption breaks only at a sentence end (B6): each sentence a span that never breaks inside */
+.simcap .sen{white-space:nowrap}
+/* ===== the deck's other slides (B12): rules copied from parts/lessons/7-1/css.css (css-71) where marked, ids adapted; the rest new ===== */
+/* a check that stands alone on a wide slide fills the picture area (css-71) */
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+/* a card over the picture area at 52 px, so it reads across the room it covers (css-71) */
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+/* the ✓ / ✗ badge of a row option sits 24 px above the option (css-71) */
+.check .opts:not(.col1){margin-top:28px}
+/* Predict now (slide 4, pick mode): the picked option filled solid --accent with --slide text, its letter badge inverted; the others
+   drop to 0.4; no ✓ or ✗; the layout does not move (css-71) */
+.check[data-mode="pick"] .opt.picked{background:var(--accent);border-color:var(--accent);color:var(--slide);box-shadow:none}
+.check[data-mode="pick"] .opt.picked>b{background:var(--slide);color:var(--accent)}
+.check[data-mode="pick"] .opts:has(.opt.picked)>.opt:not(.picked){opacity:.4}
+.check[data-mode="pick"] .opt.picked::after{visibility:hidden}
+/* slide 4: each question card fills the row below the prompt (css-71) */
+.t-routine.pn>.body{grid-template-rows:auto minmax(0,1fr)}.pn .stack.top{align-items:stretch}.pn .stack.top>.check{display:flex;flex-direction:column;justify-content:center}
+.pn .pnq{display:flex;flex-direction:column;gap:20px;min-height:0}.pn .pnq>.stack{flex:1 1 auto;min-height:0;height:auto}
+/* a write-frame blank and the punctuation after it never break apart (gapkeep); a working breaks only after its "=" (eqline) (css-71) */
+.gapk{white-space:nowrap}
+.nw{white-space:nowrap}
+/* a wrapping block that holds a subscript or a superscript keeps its lines apart (6.3's rule; B12) */
+.card p:has(sub),.card p:has(sup),.isteps li:has(sup),.tbl td:has(sup),.frames li:has(sup),.check .q:has(sup),.opt:has(sup),.ans:has(sup),.caprow:has(sup),.ican li:has(sup){line-height:1.15}
+/* the lesson's drawing colors (plan section 3): the temperature, and the species discs in the reading's colors (SP), each with its --ink
+   outline where drawn */
+.f-temp{fill:var(--temp)}.k-temp{stroke:var(--temp)}.f-warm{fill:var(--warm)}.f-he{fill:#e8912d}.f-ar{fill:#9a5bd8}.f-co2{fill:#8c8c8c}.f-water{fill:var(--water)}
+/* the equation's letters (plan section 3): P --an, V --ink, n --accent, R --muted, T --temp, on the equation card, the tables and
+   the workings; a pressure unit --an */
+.q-P{color:var(--an)}.q-V{color:var(--ink)}.q-n{color:var(--accent)}.q-R{color:var(--muted)}.q-T{color:var(--temp)}
+.q-pu{color:var(--an)}.q-tu{color:var(--temp)}
+/* slide 2 (t-hook): the everyday-puzzle card under the lines, at 40 px (css-71) */
+.anl{display:flex;align-items:baseline;gap:18px;margin:0}.anl .tag{margin:0;flex:none}.anl .anlt{font-size:44px;line-height:1.15;margin:0}
+/* slide 3 (t-launch): once the driving question is up it fills the room, at 56 px (plan slide 3); the write row's timer at 64 px (css-71) */
+#s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}
+#s03-dq.on{display:flex}
+#s03 .timer{font-size:64px;padding:6px 18px 10px}
+#s03-dq>p{font-size:56px;line-height:1.15}
+/* slide 5: five word cards in a frame of two (one column) and a frame of three (two columns, the third card on the second row) (css-71) */
+.t-words .words{grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.t-words .words.w2{grid-template-columns:minmax(0,1fr)}
+.t-words .words>.wcard:nth-child(3):last-child{grid-column:1/-1}
+.t-words .wcard{grid-template-columns:150px minmax(0,1fr);padding:10px 22px;align-content:center}.t-words .wcard svg{width:150px;height:112px;grid-row:1/4}
+.t-words .wcard>p{margin:0}.t-words .wcard .es{color:var(--muted)}
+.t-words .wcard .t{font-size:44px}.t-words .wcard .es{font-size:36px}.t-words .wcard .m{font-size:40px}
+/* slide 5: the legend's swatches (B5): the pressure arc on its wall line, the temperature and particle pills, the three species discs,
+   then Unit 6's moles and grams pills (css-71, css-66) */
+.legend .sw{height:46px;width:auto;flex:none}
+.legend i.i-t{background:var(--temp)}.legend i.i-n{background:var(--e)}.legend i.i-mol{background:var(--accent)}.legend i.i-g{background:var(--warm)}
+#s05 .legend{gap:6px 22px;font-size:34px}
+/* slide 8 (t-concept): the cards one at a time beside the equation card, the table of the four laws under both once it shows */
+#s08>.body,#s09>.body{position:relative;display:block}
+.s08g{display:flex;flex-direction:column;gap:18px;height:100%}
+.s08top{display:flex;gap:24px;flex:1 1 auto;min-height:0}
+.s08cards{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}.s08cards>.blk:not(.on){display:none}
+.s08cards>.card{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:14px 30px}
+.s08cards>.card>p:not(.tag){font-size:48px;line-height:1.15;margin:0}.s08cards>.card>p.big{font-size:52px}.s08g>.blk:not(.on){display:none}
+.eqcard{flex:0 0 600px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:14px 24px}
+.eqcard .eq{font-size:96px;font-weight:700;line-height:1.05;margin:0;white-space:nowrap;font-family:var(--mono)}
+.eqcard .eql{font-size:34px;line-height:1.15;margin:0;text-align:center;font-weight:600}
+.tbl.s08t{border-spacing:0 8px;flex:none}.tbl.s08t td{font-size:38px;line-height:1.15;padding:6px 22px}.tbl.s08t td:first-child{font-weight:700}
+.tbl.s08t .tv{display:inline}
+/* slide 9 (t-concept): the card (then the rule card) left, the R table right, its row frames from frame 0 */
+.s09g{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:32px;height:100%}
+.s09l{display:flex;flex-direction:column;min-width:0}.s09l>.blk:not(.on){display:none}
+.s09l>.card{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+.s09l>.card>p:not(.tag){font-size:48px;line-height:1.15;margin:0}.s09l>.card.rule>p.big{font-size:44px;line-height:1.15;margin:0 0 10px}
+.tbl.s09t{height:100%;border-spacing:0 12px}.tbl.s09t td{font-size:40px;line-height:1.15;padding:10px 22px;vertical-align:middle}.tbl.s09t th{font-size:34px}
+.tbl.s09t td:first-child{white-space:nowrap}.tbl.s09t .tv{display:inline}
+/* the wide slides' Watch and working rows: a working breaks only after its "=" (eqline) */
+.caprow .nw{display:inline}
+/* slide 13 (t-summary tfill): the review table, the thread line and the write step in the 392 px column right of the cylinder (css-71) */
+#s13 .pcol>.simcap{text-align:center}
+.s13l{display:flex;flex-direction:column;min-width:0;min-height:0}.s13l>.pcol{flex:1 1 auto}.s13l>.blk:not(.on){display:none}
+#s13-w.on,#s13-th.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:20px 32px}.s13l{gap:18px}
+#s13-th>p{font-size:56px;line-height:1.15;margin:0;font-weight:700}
+.s13r{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tbl.rvt{border-spacing:0 8px;height:100%}.tbl.rvt td{font-size:34px;line-height:1.15;padding:4px 16px;font-weight:400;vertical-align:middle}
+.tbl.rvt .rv,.tbl.rvt .ro,.tbl.rvt .rx{display:block}.tbl.rvt .ro{font-weight:700}
+#s13-w .frames{margin:0}#s13-w .frames li{font-size:46px;line-height:1.2}#s13-w .gap{width:3.4em}
+#s13-w .bank{margin:0;gap:10px}#s13-w .bank span{font-size:36px;padding:0 12px}#s13-w>.timer{align-self:flex-start;font-size:56px;padding:4px 14px 8px}
+/* slide 14: the warm-up table at 36 px; in the re-flowed copy of a zoomed row, the question over its answer; the three write frames in
+   the card, one line each, the blanks shorter (css-71) */
+.tbl.wu td{font-size:36px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:52%}#s14 .tbl.wu{border-spacing:0 8px}
+.zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
+#s14 .qrow .card{padding:8px 22px}#s14 .qrow .card>p:first-child{font-size:38px;margin:0}#s14 .qrow .frames{margin:2px 0}
+#s14 .qrow .frames li{font-size:38px;line-height:1.2}#s14 .qrow .gap{width:3.4em}#s14 .qrow .bank span{font-size:34px;padding:0 12px}#s14 .qrow .bank{gap:8px;margin-top:6px}
+#s14>.body>.qrow.blk:not(.on){display:none}#s14>.body>.qrow{grid-row:1}#s14>.body>.tbl{grid-row:2}
+/* the answer line of a check keeps a working on its own lines (eqline) (css-71) */
+.check .ans .nw{display:inline}
+/* slide 19 (t-example): each step one paragraph, its number first; the I do and we do lines; the you-do rows stacked, the question over
+   its frame and its answer (css-71) */
+.t-example.w58 .stepscard .steps li{display:block;font-size:36px;line-height:1.15}.t-example.w58 .stepscard .steps .k{margin-right:14px}
+.ido .isteps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}.ido .isteps>.blk:not(.on){display:none}.ido .isteps li{font-size:36px;line-height:1.15}
+.tbl.compact td{padding:4px 18px}.tbl.yd td{font-size:34px;line-height:1.1;padding:2px 14px}
+.tbl.ydstack td{display:block;width:auto!important;border-radius:18px!important;border:2px solid var(--line)!important;padding:6px 16px;line-height:1.05}
+.tbl.ydstack td>span{display:block;max-width:none}.tbl.ydstack .yq{font-weight:700}.tbl.ydstack .ya{color:var(--ok);font-weight:700;margin-top:2px}.tbl.ydstack{border-spacing:0 6px}
+.tbl.ydstack .yf{margin-top:4px}
+.zflow .tbl.ydstack td{max-width:1400px;line-height:1.2}
+#s19 .tbl.ydstack{border-spacing:0 6px}#s19 .tbl.ydstack td{padding:4px 8px;line-height:1.1;font-size:34px}#s19 .tbl.ydstack .ya{margin-top:2px}#s19 .yf .gap{width:1.05em}#s19 .tbl.ydstack .yf{margin-top:2px}
+.ydw{display:flex;flex-direction:column;gap:10px;min-height:0}.ydw.blk:not(.on){display:none}
+#s19 .qrow{gap:16px;align-items:center}#s19 .qrow .card{padding:4px 20px}#s19 .qrow .card p{font-size:38px;margin:0}
+/* a you-do row's frame and its answer share one place: the answer takes the frame's place when it shows (css-71) */
+#s19 .yfa{display:grid}#s19 .yfa>span{grid-area:1/1;display:block}
+#s19 .timer{font-size:40px;padding:0 12px 2px}#s19 .ydw{gap:6px}
+/* slide 20: five rows (css-71) */
+#s20 .steprows{gap:8px}
+/* the checkpoints (slides 21 to 23): a frame's blanks and its words on one line; the bank's chips at 34 px (css-71) */
+#s21 .frames li,#s22 .frames li,#s23 .frames li{font-size:40px}#s21 .gap,#s22 .gap,#s23 .gap{width:3.6em}#s21 .bank span,#s22 .bank span,#s23 .bank span{font-size:34px;padding:0 14px}
+/* slide 24: the driving question stays on screen while students write; the exit ticket tighter (css-71) */
+.t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 24px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15}
+/* slide 26: three mission cards (css-71) */
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
+.mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
+.t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+.t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
+/* a boxed band (slides 10 to 12): the caption rows in a card under the picture */
+.ptrow.rows.bcard{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:6px 24px}
