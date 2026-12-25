@@ -12,7 +12,7 @@ waiting_for: nothing (main is free for 9.1 since 11.1's merge at dea4eb5)
 
 The teacher gate: a "GATE MESSAGE" section at the end of this file, committed and pushed; then stop until the teacher's reply is pasted.
 
-### Reference md5s (must stay; verified 2026-12-25 after the third merge of main, 745ebed2: 29 built decks besides 9.1)
+### Reference md5s (must stay; verified 2026-12-25 after the fourth merge of main, dea4eb51: 30 built decks besides 9.1)
 
 | deck | md5 |
 |---|---|
@@ -45,6 +45,7 @@ The teacher gate: a "GATE MESSAGE" section at the end of this file, committed an
 | 8.4 | 87f9c922c64fdba694476e9df2d37bc7 |
 | 8.5 | 9c9c536eaa1347d2f108b9e314f86b27 |
 | 8.6 | dd1ab0b77da20ba9c7857fd53d55bc41 |
+| 11.1 | 1b309975632f690c2756662783817784 |
 
 ## GATE MESSAGE
 
