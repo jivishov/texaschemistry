@@ -1,7 +1,7 @@
 turn: orchestrator
-step: merge prep (review 02 accepted)
+step: merge (merge prep done)
 waiting_for: nothing
-resume: read workshop/ASSIGNMENT.md, then this file. The teacher accepted at the gate (17:04 UTC, via the managing session) and allowed the merge after step 02 without a further gate. Step 02 is done and review 02 accepts it (final suite 23 of 23, deck 2660c64d). Next: FINAL.md, remove workshop/artifacts (kept in history), fetch main and merge it in if it moved past 1914f85, rebuild every deck and confirm md5s, merge --no-ff into main, push, record the merge here and in FINAL.md.
+resume: read workshop/ASSIGNMENT.md, then this file. The teacher accepted at the gate (17:04 UTC, via the managing session) and allowed the merge after step 02 without a further gate. Step 02 is done and review 02 accepts it (final suite 23 of 23, deck 2660c64d). Merge prep done: FINAL.md written; workshop/artifacts removed (kept in history at ebb50a1). Next: fetch main and merge it in if it moved past 1914f85, rebuild every deck and confirm md5s, merge --no-ff into main, push, record the merge here and in FINAL.md.
 
 ## GATE MESSAGE
 
