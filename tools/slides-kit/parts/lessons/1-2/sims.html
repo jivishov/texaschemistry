@@ -1,0 +1,498 @@
+<script>
+/* ===== Animations for Lesson 1.2, Matter and its properties (workshop/plan/1-2.md revision 2, section 4; brief 01).
+   Six animations, 49 stages: snack 3, dishes 14, boxes 14, look 3, separate 8, plan 7. Each is a Deck.sim over Deck.canvasSim with
+   named stages; Back replays a stage exactly. A change of stage is one eased tween of 700 ms: what leaves fades over its first 45%, what
+   arrives over its last 45%. A play (hot, bare8, day4, day8, pA4, pA8, pB4, pB8, dried, magnet, filter, evapDone, distilled) opens at
+   rest on its own frame (the stage before it is its start) and plays on the next press, 1,800 to 2,500 ms, eased from rest to rest by a
+   cosine ease (peak speed pi/2 times the mean, 400 px/s or less); a press during a play ends it at its end state (the runtime); under
+   reduced motion every stage is its end state at once. No live stage and no turning view: the particle boxes are 3D boxes in one fixed
+   view (plan call 2).
+   Unit 1 color code (plan section 3): roles get colors, values never do. Observation --accent (the label lines "Kinds of particle",
+   "Same all through", "Seen in dish B", the tags "seen: ..."), inference --e (the chip "a guess: both are pure water"), mass --warm (the
+   label line "Mass in dish A"); every reading, count and mass --ink; label lines and captions --muted. The atoms keep the reading's COL
+   in both themes (css-12's --aO ... --aSi), each a shaded sphere with its symbol; the lesson tints of css-12 are for shapes only. No --bad
+   or --ok on any drawing. No kind (element, compound, mixture) is printed on a canvas.
+   Labels 36 px or more (readouts 40 px or more); shapes 60 px or more; no label crosses another or cuts a shape; chips stand beside
+   drawings; every drawing 12 px or more inside its panel.
+   Code copied from parts/lessons/1-1/sims.html (the wrapper sim11 renamed sim12, the drawing helpers, room, panel, the caption lines,
+   the parts painter) and from parts/lessons/8-4/sims.html (8.3's fixed crop helpers: drawn() with g.mark, enclose, apart, fitCrops, and
+   chipAt), adapted; lessons never import each other. The drawings are adapted from the reading's own (unit1/reading-1-2.html: dishes(),
+   particles(), the separator's SCENE, magnet() and burner()) and drawn for the projector. ===== */
+(function(){
+const D=window.Deck;
+const {clamp,lerp}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+
+/* ---------- lesson data: workshop/lessons/1-2.md, "The models' data" (only these values on the deck) ---------- */
+/* the two dishes (SDAYS): dish A's mass and dish B's nail by day */
+const SDAYS=[{n:1,mass:'50.0 g',seen:'gray and shiny'},{n:4,mass:'26.0 g',seen:'orange-brown spots'},{n:8,mass:'1.8 g',seen:'flaky orange-brown coat'}];
+/* the bench geometry (dishes(), mm): radius 55, wall 16, base 2.4, glass 1.6; dish A 5.5 mm deep on day 1 and 2.7 mm on day 4 (the
+   sheet's "about 49 mL, 5.5 mm deep ... 26.0 g is about 2.7 mm deep"), none on day 8; the nail's head (2 mm long, radius 6.5), shank
+   (64 mm, radius 3) and point (8 mm, radius 1.4 at its base); rust spots 0, 6 and 22; loose flakes on day 8 (the reading's 12) */
+const DISH={R:55,wall:16,base:2.4,glass:1.6,depth:{1:5.5,4:2.7,8:0},spots:{1:0,4:6,8:22},flakes:12,head:[2,6.5],shank:[64,3],point:[8,1.4]};
+/* dish B is topped up: its surface 2 mm above the top of the nail's head (plan section 4; the reading's own level is not copied) */
+const B_ABOVE=2;
+/* the particle model (COL, RAD in pm; the drawn radii; water at 104.5 degrees); the deck's one scale: H = 60 px across */
+const COL={O:'#ff3020',H:'#e8e8e8',Na:'#ab5cf2',Cl:'#35c635',Cu:'#c87533',Fe:'#8a8f96',Si:'#d8b26a'};
+const RAD={H:36,O:58,Si:66,Na:70,Cl:88,Fe:96,Cu:100};
+const ANAME={O:'oxygen',H:'hydrogen',Na:'sodium',Cl:'chlorine',Cu:'copper',Fe:'iron',Si:'silicon'};
+const HOH=104.5;
+/* the rust in the model: each gone surface atom lifted 100 pm (drawn 96 pm, 80 px, so its oxygen atoms keep 12 px inside the box) */
+const LIFT_PM=96;
+/* the four samples (SAMPLES): kinds of particle and the same throughout */
+const SAMPLES={copper:['1','yes'],water:['1','yes'],saltwater:['3','yes'],sand:['2','no']};
+/* the separator's parts and mixtures (PART, MIX) */
+const MIX1='sand, salt and water',MIX2='iron filings, sand, salt and water';
+/* the captions (plan section 3) */
+const CAP={part:'A particle model. Real particles are far smaller and far more numerous. The colors are a code.',
+  two:'A particle model. Real particles are far smaller and far more numerous. The two colors are two kinds of atom.',
+  dish:'Fictional classroom data. Seawater is about 3.5% salt by mass.',look:'A drawing of a test. Nothing is tasted.',
+  lab:'A drawing of a lab setup.',dist:'A diagram of distillation.'};
+
+/* ---------- drawing helpers (1.1's, copied) ---------- */
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+let SAID=null;
+const said=(g,s)=>{if(SAID&&g.ctx.globalAlpha>.5)SAID.push(String(s))};
+const tw=(g,s,px,wt)=>{g.ctx.font=(wt||700)+' '+px+'px '+SANS;return g.ctx.measureText(String(s)).width};
+/* a text line centred on y (its em box centred there); align left, right or center about x; returns its box */
+function line(g,s,x,y,px,col,o){o=o||{};const w=tw(g,s,px),x0=o.align==='center'?x-w/2:o.align==='right'?x-w:x,yb=y+.3*px;
+  said(g,s);if(String(s).trim())g.text(String(s),x0,yb,px,{align:'left',base:'alphabetic',color:col});return {x0,x1:x0+w,y0:yb-.8*px,y1:yb+.2*px,w}}
+const lineW=(g,s,px)=>tw(g,s,px);
+const lab=(g,s,x,y,o)=>{o=o||{};return line(g,s,x,y,o.px||36,o.color||g.c('muted'),o)};
+const say=(g,s,x,y,px,o)=>{o=o||{};return line(g,s,x,y,px,o.color||g.c('ink'),o)};
+/* a chip (8.4's chipAt, copied with g.mark): lines [[text, color], ...] per line in a rounded box edged in col, its ground --card with a
+   tenth of col, made lighter only as far as every word on it needs to reach 4.5 : 1; its whole box marked as one label for the crops */
+const PX=36;
+const cr=(a,b)=>{const A=D.lum(a),B=D.lum(b);return (Math.max(A,B)+.05)/(Math.min(A,B)+.05)};
+function chipSize(g,lines,px){px=px||PX;const w=Math.max(...lines.map(L=>L.reduce((a,[t])=>a+tw(g,t,px),0)));return {w:w+36,h:lines.length*(px+6)+14}}
+function chipBg(g,col,lines){const card=g.c('card'),cs=[...new Set(lines.flat().map(q=>q[1]).filter(Boolean))];let t=.9,bg=D.mix(col,card,t);
+  while(t<1&&cs.some(c=>cr(c,bg)<4.5)){t=Math.min(1,t+.01);bg=D.mix(col,card,t)}return bg}
+function chipAt(g,lines,x0,y0,col,o){o=o||{};const px=o.px||PX,{w,h}=chipSize(g,lines,px);g.rrect(x0,y0,w,h,14,o.bg||chipBg(g,col,lines),col,3);
+  if(g.mark)g.mark(x0-1.5,y0-1.5,x0+w+1.5,y0+h+1.5,'chip');
+  lines.forEach((L,k)=>{const lw=L.reduce((a,[t])=>a+tw(g,t,px),0);let x=x0+(w-lw)/2;const y=y0+10+px/2+3+k*(px+6);L.forEach(([t,c])=>{g.text(t,x,y,px,{align:'left',color:c});x+=tw(g,t,px)})});
+  said(g,lines.map(L=>L.map(q=>q[0]).join('')).join(' '));return {x0,y0,x1:x0+w,y1:y0+h,w,h}}
+/* a chip of one color: its words wrapped to lines no wider than maxW */
+function chip1(g,s,x0,y0,col,maxW,o){const L=balance(g,s,(maxW||1e4)-36,PX).map(t=>[[t,col]]);return chipAt(g,L,x0,y0,col,o)}
+const chipDim=(g,s,maxW)=>chipSize(g,balance(g,s,(maxW||1e4)-36,PX).map(t=>[[t,'']]));
+/* the smallest primary shape of the last paint, for the 60 px rule */
+function stats(){let m=Infinity;return {reset(){m=Infinity},add(d){if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null}}}
+/* a sub-unit's box in host px; one narrower than 250 px and lower than 130 px grows about its centre */
+const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
+const ub=(b,label,pad)=>{pad=pad==null?8:pad;return unit(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad,label)};
+const uni2=(a,b)=>a&&b?{x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)}:a||b;
+const box=(x,y,w,h)=>({x0:x,y0:y,x1:x+w,y1:y+h});
+/* wraps a label to lines no wider than maxW, at its words */
+function wrapLab(g,s,maxW,px){px=px||36;if(lineW(g,s,px)<=maxW)return [s];const out=[];let cur='';s.split(' ').forEach(x=>{const n=cur?cur+' '+x:x;if(lineW(g,n,px)<=maxW)cur=n;else{if(cur)out.push(cur);cur=x}});if(cur)out.push(cur);return out}
+/* a caption (36 px, --muted): its words wrapped to the width it has, 42 px a line */
+/* balanced: the narrowest width that keeps the same number of lines, so no line is left with one word */
+function balance(g,s,maxW,px){const L=wrapLab(g,s,maxW,px);if(L.length<2)return L;let lo=0,hi=maxW;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(wrapLab(g,s,m,px).length<=L.length)hi=m;else lo=m}return wrapLab(g,s,hi,px)}
+const capLines=(g,s,maxW)=>balance(g,s,maxW,36);
+const capH=L=>36+(L.length-1)*42;
+function drawCap(g,L,x,y,al){return L.map((t,i)=>lab(g,t,x,y+18+i*42,{align:al||'left'})).reduce(uni2,null)}
+/* an arrow (shaft and head) */
+function arrow(g,x0,y0,x1,y1,col,lw){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=20,c=g.ctx;g.line(x0,y0,x1-Math.cos(a)*8,y1-Math.sin(a)*8,col,lw);
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));c.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill()}
+/* the cosine ease of every play (from rest to rest; peak speed pi/2 times the mean) */
+const easeS=k=>.5-.5*Math.cos(Math.PI*clamp(k,0,1));
+const r1=v=>Math.round(v*10)/10;
+const poly=(g,P,fill,stroke,lw)=>{const c=g.ctx;c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=lw||3;c.lineJoin='round';c.strokeStyle=stroke;c.stroke()}};
+
+/* ---------- the crops (8.4's, copied: 8.3's fixed version, handoff-8-3 lesson 9) ---------- */
+/* what the painter draws at a stage, as boxes in host px (a dry render, labels at the context's fillText with the font in use, every
+   other fill and stroke a 'path' box; g.mark: a chip's whole box counts as a label), for the crops */
+function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
+  const add=(x0,y0,x1,y1,t,s)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape',s})};
+  const ft=ctx.fillText.bind(ctx);ctx.fillText=function(s,x,y,mw){const out=ft(s,x,y,mw);s=String(s);
+    if(s.trim()){const m=ctx.measureText(s);add(x-m.actualBoundingBoxLeft,y-m.actualBoundingBoxAscent,x+m.actualBoundingBoxRight,y+m.actualBoundingBoxDescent,'label',s)}
+    return out};
+  let pb=null;const pt=(x,y)=>{const q=ctx.getTransform().transformPoint(new DOMPoint(x,y));if(!pb)pb={x0:q.x,y0:q.y,x1:q.x,y1:q.y};else{pb.x0=Math.min(pb.x0,q.x);pb.y0=Math.min(pb.y0,q.y);pb.x1=Math.max(pb.x1,q.x);pb.y1=Math.max(pb.y1,q.y)}};
+  const wr=(n,f)=>{const o=ctx[n].bind(ctx);ctx[n]=function(...a){f(...a);return o(...a)}};
+  wr('beginPath',()=>{pb=null});wr('moveTo',(x,y)=>pt(x,y));wr('lineTo',(x,y)=>pt(x,y));wr('quadraticCurveTo',(a,b,x,y)=>{pt(a,b);pt(x,y)});wr('bezierCurveTo',(a,b,c,d,x,y)=>{pt(a,b);pt(c,d);pt(x,y)});
+  wr('arc',(x,y,r)=>{pt(x-r,y-r);pt(x+r,y+r)});wr('ellipse',(x,y,rx,ry)=>{const r=Math.max(rx,ry);pt(x-r,y-r);pt(x+r,y+r)});wr('rect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});wr('roundRect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});
+  const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
+  wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
+  wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
+  const W={mark(x0,y0,x1,y1,s){add(x0,y0,x1,y1,'label',s)},circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+    rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
+  const sv=SAID;SAID=null;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv}
+  return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
+/* every drawn box whose centre lies inside a sub-unit lies wholly inside it */
+function enclose(U,B){B=B.filter(b=>b.t!=='path');return U.map(u=>{if(u.el)return u;const r0={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};let x0=r0.x0,y0=r0.y0,x1=r0.x1,y1=r0.y1;
+  for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>r0.x0&&cx<r0.x1&&cy>r0.y0&&cy<r0.y1))continue;
+    if(b.x0<x0+1)x0=b.x0-4;if(b.y0<y0+1)y0=b.y0-4;if(b.x1>x1-1)x1=b.x1+4;if(b.y1>y1-1)y1=b.y1+4}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0,_r0:r0})})}
+/* no two units start at one corner (the runtime's sameUnit) */
+function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j];
+  if(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3){const c=a.w*a.h>=b.w*b.h?a:b;c.x-=6;c.y-=6;c.w+=12;c.h+=12;moved=true}}if(!moved)break}return U}
+/* the crop of a canvas unit (8.1's fitCrops, copied unchanged): never slices a label; a neighbour's shape an edge cuts is left out
+   where it can be; then the unit gets its pad, given times the zoom the runtime will use; no two units start at one corner */
+const PADMAX=12;
+function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
+  const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
+  const lab=B.filter(b=>b.t==='label'),cen=(b,r)=>{const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1};
+  const inR=(b,r,m)=>b.x0>=r.x0+m&&b.x1<=r.x1-m&&b.y0>=r.y0+m&&b.y1<=r.y1-m,outR=(b,r,m)=>b.x1<=r.x0-m||b.x0>=r.x1+m||b.y1<=r.y0-m||b.y0>=r.y1+m;
+  const cutL=(b,r)=>!inR(b,r,CL)&&!outR(b,r,CL),big=r=>r.x1-r.x0>=242||r.y1-r.y0>=126,area=r=>(r.x1-r.x0)*(r.y1-r.y0);
+  const R0=U.map(u=>u.el?null:(u._r0||{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),holds=(a,b)=>a.x0<=b.x0+1&&a.y0<=b.y0+1&&a.x1>=b.x1-1&&a.y1>=b.y1-1;
+  const out=U.map((u,i)=>{if(u.el)return u;const r0=R0[i];let r={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};
+    const own=B.filter(b=>b.t!=='path'&&cen(b,r0)),ownP=B.filter(b=>b.t==='path'&&cen(b,r0)&&inR(b,r,0)),cut=[];
+    const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
+    const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
+    const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;const q=leave(L,CL,true)||leave(L,CL,false);
+      if(q){r=q;continue}
+      if(others(L))cut.push(L.s);
+      r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
+    for(const b of B){if(b.t==='label'||own.includes(b)||ownP.includes(b)||inR(b,r,0)||outR(b,r,0))continue;const q=leave(b,0,true);if(q)r=q}
+    const padOf=r=>{let P=PADMAX;for(const b of B){if(own.includes(b)||!outR(b,r,0))continue;const gx=Math.max(b.x0-r.x1,r.x0-b.x1),gy=Math.max(b.y0-r.y1,r.y0-b.y1);P=Math.min(P,Math.max(gx,gy)-(b.t==='label'?CL:0))}return Math.max(0,Math.floor(P*10)/10)};
+    const RAD=16,crop=(r,P)=>({x0:r.x0-P,y0:r.y0-P,x1:r.x1+P,y1:r.y1+P}),inCorner=(l,c)=>[[l.x0,l.y0],[l.x1,l.y0],[l.x0,l.y1],[l.x1,l.y1]].some(([x,y])=>{
+      const cx=x<c.x0+RAD?c.x0+RAD:x>c.x1-RAD?c.x1-RAD:null,cy=y<c.y0+RAD?c.y0+RAD:y>c.y1-RAD?c.y1-RAD:null;return cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>RAD-CL});
+    let P=padOf(r);
+    for(let n=0;n<6;n++){const c=crop(r,P),L=own.find(b=>b.t==='label'&&inCorner(b,c));if(!L)break;const up=L.y0-c.y0<c.y1-L.y1,lf=L.x0-c.x0<c.x1-L.x1;
+      const q=[up?{...r,y0:r.y0-8}:{...r,y1:r.y1+8},lf?{...r,x0:r.x0-8}:{...r,x1:r.x1+8}].find(q=>!lab.some(l=>!own.includes(l)&&cutL(l,crop(q,padOf(q)))));if(!q)break;r=q;P=padOf(r)}
+    const v=Object.assign({},u,{x:r.x0,y:r.y0,w:r.x1-r.x0,h:r.y1-r.y0,_P:P});delete v._r0;if(cut.length)v.cut=cut;return v});
+  const R=out.filter(u=>!u.el);for(let n=0;n<4;n++){let moved=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3))continue;
+    const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
+    const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
+  return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
+
+/* ---------- the room, the panel and the wrapper (1.1's, adapted) ---------- */
+/* the room an animation has: the whole host, or on a wide slide the host left of its side column (.sidecol, when it shows: 1.2's
+   slide 17 hides it for its full-width boxes) and above its band (.ptrow), whichever the frame shows; everything is drawn 12 px or
+   more inside the panel's border, strokes included (x0 = 18) */
+function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'))&&e.offsetWidth>0;let w=I.w,h=I.h,mode='full';
+  if(par){const side=par.querySelector(':scope>.sidecol'),bands=[...par.querySelectorAll(':scope>.ptrow')].filter(shown);
+    if(shown(side)&&side.offsetWidth<I.w-200){w=I.w-side.offsetWidth-32;mode='side'}
+    if(bands.length){h=I.h-Math.max(...bands.map(b=>b.offsetHeight))-18;mode=mode==='side'?'side+band':'band'}}
+  return {w,h,mode,x0:18,y0:18,x1:w-18,y1:h-18,W:w-36,H:h-36}}
+function panel(g,R){g.rrect(3,3,R.w-6,R.h-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
+const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
+/* the parts painter: plan(s) gives {parts:[{key, draw(k)}]}; during a change of stage the stage before's parts this stage lacks fade out
+   over the first 45% and this stage's new parts fade in over the last 45%; a part marked play runs with the tween's k when its stage
+   plays from the stage before it (it moves rather than fades); the rest is drawn at rest */
+function paintParts(g,L,P,I,playing){const c=g.ctx,keys=new Set(L.parts.map(q=>q.key)),pk=P?new Set(P.parts.map(q=>q.key)):null;
+  const kOut=P?1-clamp(I.k/.45,0,1):0,kIn=P?clamp((I.k-.55)/.45,0,1):1;
+  if(P&&kOut>.01)P.parts.forEach(q=>{if(!keys.has(q.key)){c.save();c.globalAlpha*=kOut;q.draw(1);c.restore()}});
+  L.parts.forEach(q=>{const fresh=pk&&!pk.has(q.key);if(fresh&&!(q.play&&playing)){if(kIn<=.01)return;c.save();c.globalAlpha*=kIn;q.draw(1);c.restore()}
+    else{c.save();q.draw(playing?I.k:1);c.restore()}})}
+/* every animation of 1.2: stages S, the plays PLAY {stage: the stage it plays from}, their lengths PMS, plan(g, stage, room, info, stats)
+   -> {parts, units, facts, fits, mv (the moving points' positions)}, meta(stage) -> its facts. The draw records the last paint (stage,
+   room, facts, texts, the smallest shape) and, during a play, each paint's moving points with its time (meta().motion) */
+function sim12(host,spec){const st=stats(),params={};spec.S.forEach((s,i)=>params[s]={i});let last={},MV=[],mvKey='';
+  function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage;
+    /* a frame that sets the stage already showing (the runtime keeps the stage before it as "from" and restarts the tween): drawn at
+       rest, so nothing fades in or plays again; a real change has I.t equal to the tween's elapsed time */
+    if(!I.dry&&I.k<1&&I.from!==s&&I.t*1000-I.k*(spec.PMS[s]||700)>120)I=Object.assign({},I,{k:1,from:s});
+    const playing=!I.dry&&spec.PLAY[s]===I.from&&I.k<1;
+    const L=spec.plan(g,s,R,Object.assign({},I,{playing}),st);let prev=null;
+    if(I.from&&I.from!==s&&I.k<1&&spec.S.includes(I.from))prev=spec.plan(g,I.from,R,Object.assign({},I,{stage:I.from,from:I.from,k:1,playing:false,prev:true}),stats());
+    paintParts(g,L,prev,I,playing);
+    if(!I.dry&&spec.PLAY[s]&&L.mv){const key=I.from+'>'+s;if(playing){if(mvKey!==key||!MV.length||MV[MV.length-1].k>I.k){MV=[];mvKey=key}MV.push({t:performance.now(),k:I.k,P:L.mv})}}
+    last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],facts:L.facts,fits:L.fits,texts:said_.slice(),minShape:st.min,playing};SAID=null}
+  return D.canvasSim(host,{stages:spec.S,params,dur:Object.fromEntries(spec.S.map(s=>[s,spec.PMS[s]||700])),draw,
+    units:(p,I)=>{const R=room(host,I);const B=drawn(draw,p,I);return fitCrops(apart(enclose(spec.plan(g0(),I.stage,R,Object.assign({},I,{dry:true,from:I.stage,k:1,playing:false}),stats()).units,B)),B,host)},
+    meta:(p,s)=>{const cur=last.stage===s;return Object.assign({stage:s,play:spec.PLAY[s]||null,playMs:spec.PMS[s]||null},spec.meta?spec.meta(s):{},
+      {room:cur?last.room:null,R:cur?last.R:null,fits:cur?last.fits:null,facts:cur?last.facts:null,texts:cur?last.texts:null,minShape:cur?last.minShape:null,
+       motion:mvKey.endsWith('>'+s)?MV.map(m=>({t:Math.round(m.t*10)/10,k:Math.round(m.k*1000)/1000,P:m.P})):null,live:false})}})}
+
+/* ---------- the particle painter (plan section 4) ---------- */
+/* the deck's one scale: H's drawn radius 36 pm is 30 px (60 px across); A and B are slide 7's two unnamed kinds (1.1's tints) */
+const PK=30/RAD.H,rad=e=>(e==='A'?57:e==='B'?66:RAD[e])*PK;
+const OH=rad('O')+rad('H'),HA=HOH/2*Math.PI/180;
+/* the symbol's ink on each atom: dark (#10201c) or white, whichever passes 3 : 1 on the fill and on its highlight, the better one */
+const SYMC=Object.fromEntries(Object.entries(COL).map(([e,c])=>{const hi=D.mix(c,'#ffffff',.35),m=k=>Math.min(cr(k,c),cr(k,hi));return [e,m('#10201c')>=m('#ffffff')?'#10201c':'#ffffff']}));
+/* a particle: kind, joined, its atoms [{e, x, y}] in the box's content coordinates (px from the content's top left) */
+const P_water=(id,x,y,a)=>({id,kind:'water',joined:true,atoms:[{e:'O',x,y},{e:'H',x:x+OH*Math.cos(a-HA),y:y+OH*Math.sin(a-HA)},{e:'H',x:x+OH*Math.cos(a+HA),y:y+OH*Math.sin(a+HA)}]});
+const P_one=(id,e,x,y,kind)=>({id,kind:kind||ANAME[e]||e,joined:false,atoms:[{e,x,y}]});
+const P_o2=(id,x,y,a)=>{const d=rad('O');return {id,kind:'oxygen pair',joined:true,atoms:[{e:'O',x:x-d*Math.cos(a),y:y-d*Math.sin(a)},{e:'O',x:x+d*Math.cos(a),y:y+d*Math.sin(a)}]}};
+/* a pattern: atoms joined on a square grid, each touching its neighbours */
+function P_grid(id,kind,cols,rows,x0,y0,el){const at=[];let s=0;for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const e=el(i,j);at.push({e,i,j})}
+  /* the spacing: neighbours touch */
+  const sp=Math.max(...at.flatMap(a=>at.filter(b=>Math.abs(a.i-b.i)+Math.abs(a.j-b.j)===1).map(b=>rad(a.e)+rad(b.e))));
+  return {id,kind,joined:true,atoms:at.map(a=>({e:a.e,x:x0+a.i*sp,y:y0+a.j*sp})),sp}}
+/* one atom: a shaded sphere, its COL fill with a soft highlight at its top left (no lighter than mix(color, white, .35)), its edge
+   mix(color, black, .5), its symbol 36 px bold at its center; slide 7's two kinds: --atomA and --atomB with an --ink edge, B with
+   1.1's inner --ink ring, no symbol */
+function atomD(g,e,x,y,st,o){o=o||{};const r=o.r||rad(e);
+  if(e==='A'||e==='B'){g.circle(x,y,r,g.c(e==='A'?'atomA':'atomB'),g.c('ink'),3);if(e==='B'){const c=g.ctx;c.save();c.beginPath();c.arc(x,y,r-12,0,Math.PI*2);c.lineWidth=3;c.strokeStyle=g.c('ink');c.stroke();c.restore()}if(st)st.add(2*r);return}
+  const c=g.c('a'+e),ctx=g.ctx,hx=x-.4*r,hy=y-.45*r,gr=ctx.createRadialGradient(hx,hy,0,hx,hy,.6*r);gr.addColorStop(0,D.mix(c,'#ffffff',.35));gr.addColorStop(1,c);
+  g.circle(x,y,r,gr,D.mix(c,'#000000',.5),3);g.text(e,x,y+1,36,{color:SYMC[e],wt:700});if(st)st.add(2*r)}
+/* the box (plan call 2): a cube frame in one fixed view, the front face a rectangle, the depth edges up and to the right at 30 degrees
+   (30 px: a third of the side would not leave the slides their room at the deck's scale), the back edges 2 px --muted, the front edges
+   3 px --ink, the top and right faces faintly tinted; its particles stand in one layer in the region no box edge crosses ("clear"),
+   every atom 12 px or more inside it. B(x, y, cw, ch): the box whose whole drawing starts at (x, y) and whose content is cw x ch */
+const BDX=26,BDY=15;
+function boxGeo(x,y,cw,ch){const W=cw+24+BDX,H=ch+24+BDY,fx0=x,fy0=y+BDY,fx1=fx0+W,fy1=fy0+H;
+  return {x,y,cw,ch,fx0,fy0,fx1,fy1,cx:fx0+BDX+12,cy:fy0+12,ext:box(x,y,W+BDX,H+BDY),clear:{x0:fx0+BDX,y0:fy0,x1:fx1,y1:fy1-BDY}}}
+const extW=cw=>cw+24+2*BDX,extH=ch=>ch+24+2*BDY;
+function boxBack(g,b){const m=g.c('muted'),ink=g.c('ink'),pn=D.mix(g.c('card'),g.c('slide'),.5),{fx0,fy0,fx1,fy1}=b;
+  poly(g,[[fx0,fy0],[fx0+BDX,fy0-BDY],[fx1+BDX,fy0-BDY],[fx1,fy0]],D.mix(pn,ink,.07));poly(g,[[fx1,fy0],[fx1+BDX,fy0-BDY],[fx1+BDX,fy1-BDY],[fx1,fy1]],D.mix(pn,ink,.11));
+  g.line(fx0+BDX,fy0-BDY,fx0+BDX,fy1-BDY,m,2);g.line(fx0+BDX,fy1-BDY,fx1+BDX,fy1-BDY,m,2);g.line(fx0,fy1,fx0+BDX,fy1-BDY,m,2)}
+function boxFront(g,b,lw){const ink=g.c('ink'),{fx0,fy0,fx1,fy1}=b;
+  g.line(fx0,fy0,fx0+BDX,fy0-BDY,ink,2.5);g.line(fx0+BDX,fy0-BDY,fx1+BDX,fy0-BDY,ink,2.5);g.line(fx1,fy0,fx1+BDX,fy0-BDY,ink,2.5);g.line(fx1+BDX,fy0-BDY,fx1+BDX,fy1-BDY,ink,2.5);g.line(fx1,fy1,fx1+BDX,fy1-BDY,ink,2.5);
+  const c=g.ctx;c.save();c.beginPath();c.rect(fx0,fy0,fx1-fx0,fy1-fy0);c.lineWidth=lw||3;c.lineJoin='miter';c.strokeStyle=ink;c.stroke();c.restore()}
+/* a particle's atoms in host px (content coordinates moved to the box) */
+const placed=(b,p)=>p.atoms.map(a=>({e:a.e,x:b.cx+a.x,y:b.cy+a.y,r:rad(a.e)}));
+/* the physical-sense checks of the particle rules (plan section 4, call 3): joined atoms touch within 1 px (each atom meets one of
+   its particle's others), separate particles stand 16 px apart or more, every atom 12 px or more inside the clear region */
+function pcheck(b,list){let touch=0,gap=Infinity,inside=Infinity;const A=list.map(p=>placed(b,p));
+  list.forEach((p,i)=>{const at=A[i];if(p.joined&&at.length>1)at.forEach((a,m)=>{const d=Math.min(...at.filter((q,n)=>n!==m).map(q=>Math.abs(Math.hypot(q.x-a.x,q.y-a.y)-(q.r+a.r))));touch=Math.max(touch,d)});
+    at.forEach(a=>{inside=Math.min(inside,a.x-a.r-b.clear.x0,b.clear.x1-a.x-a.r,a.y-a.r-b.clear.y0,b.clear.y1-a.y-a.r)});
+    for(let j=i+1;j<list.length;j++)for(const a of at)for(const q of A[j])gap=Math.min(gap,Math.hypot(q.x-a.x,q.y-a.y)-a.r-q.r)});
+  return {touch:r1(touch),gap:isFinite(gap)?r1(gap):null,inside:r1(inside)}}
+/* the key row: a 60 px disc of each element's color with its symbol, then its name (36 px --ink); returns its box */
+const KEYD=60;
+function keyW(g,els){return els.reduce((a,e,i)=>a+KEYD+12+tw(g,ANAME[e],36)+(i?36:0),0)}
+function keyRow(g,els,x,y,st){let bx=null;els.forEach((e,i)=>{const r=KEYD/2;atomD(g,e,x+r,y+r,st,{r});const b=say(g,ANAME[e],x+KEYD+12,y+r,36);bx=uni2(bx,uni2(box(x,y,KEYD,KEYD),b));x=b.x1+36});return bx}
+/* the key as a column (where the room beside a box is narrow): one entry a row, 72 px apart */
+function keyCol(g,els,x,y,st){let bx=null;els.forEach((e,i)=>{const r=KEYD/2,yy=y+i*72;atomD(g,e,x+r,yy+r,st,{r});const b=say(g,ANAME[e],x+KEYD+12,yy+r,36);bx=uni2(bx,uni2(box(x,yy,KEYD,KEYD),b))});return bx}
+const keyColW=(g,els)=>KEYD+12+Math.max(...els.map(e=>tw(g,ANAME[e],36)));
+/* the particles of a box as parts, one per particle; a particle in the stage before (from) too moves from its place there when the
+   stage plays (k eased), else it is drawn at rest */
+function pParts(g,P,b,list,fromList,st,k0,pre){const F=fromList?Object.fromEntries(fromList.map(p=>[p.id,p])):{};const mv={};pre=pre||'p:';
+  list.forEach(p=>{const f=F[p.id];P(pre+p.id,k=>{const e=easeS(k);p.atoms.forEach((a,n)=>{const fa=f&&f.atoms[n];const x=fa?lerp(fa.x,a.x,e):a.x,y=fa?lerp(fa.y,a.y,e):a.y;
+    atomD(g,a.e,b.cx+x,b.cy+y,st)})},{play:!!f});
+    if(f)p.atoms.forEach((a,n)=>{const fa=f.atoms[n],e=easeS(k0==null?1:k0);mv[p.id+':'+n]=[r1(b.cx+lerp(fa.x,a.x,e)),r1(b.cy+lerp(fa.y,a.y,e))]})});
+  return mv}
+const atomsOf=list=>list.reduce((a,p)=>a+p.atoms.length,0),countE=(list,e)=>list.reduce((a,p)=>a+p.atoms.filter(q=>q.e===e).length,0);
+const pfact=(b,list)=>list.map(p=>({id:p.id,kind:p.kind,joined:p.joined,atoms:placed(b,p).map(a=>({e:a.e,x:r1(a.x),y:r1(a.y),r:r1(a.r)}))}));
+/* moves a list's atoms so their bounding box is centred in cw x ch (or, with floor, centred across and on the floor) */
+function placeIn(list,cw,ch,floor){const A=list.flatMap(p=>p.atoms.map(a=>({x0:a.x-rad(a.e),x1:a.x+rad(a.e),y0:a.y-rad(a.e),y1:a.y+rad(a.e)}))).reduce(uni2);
+  const dx=(cw-(A.x1-A.x0))/2-A.x0,dy=floor?ch-A.y1:(ch-(A.y1-A.y0))/2-A.y0;return list.map(p=>Object.assign({},p,{atoms:p.atoms.map(a=>({e:a.e,x:a.x+dx,y:a.y+dy}))}))}
+/* a ring round a particle: the smallest circle about its atoms' centre that holds them all, 8 px clear */
+function ringOf(b,p){const A=placed(b,p),cx=A.reduce((s,a)=>s+a.x,0)/A.length,cy=A.reduce((s,a)=>s+a.y,0)/A.length;return {x:cx,y:cy,r:Math.max(...A.map(a=>Math.hypot(a.x-cx,a.y-cy)+a.r))+8}}
+
+/* ---------- boxes (slides 6, 7, 18; the reading's four samples, SAMPLES, as 3D boxes) ---------- */
+const BXS=['copper','copperR','water','waterR','salt','saltwater','saltwaterR','sand','sandR','mixAB','lSize','lNumber','lColor','lMotion'];
+/* one box size for every boxes stage: its content 504 x 389 px (its whole drawing 580 x 443), the room's right column for the
+   readouts and the limit chips (300 px) */
+const BXW=504,BXH=389;
+/* the particles (counts chosen to fit the room at the deck's scale, plan section 4: copper 6, water 5, salt 6 atoms, salt water 4 water
+   particles with 1 sodium and 1 chlorine, sand a grain of 4 Si and 4 O with 2 water particles, mixAB 6 and 6); places found once by a
+   packer (16 px apart or more, no pattern) and written here */
+const WAT=(pre,L)=>L.map(([x,y,a],i)=>P_water(pre+i,x,y,a));
+const BX={
+  copper:()=>placeIn([P_grid('cu','copper',3,2,0,0,()=>'Cu')],BXW,BXH),
+  water:()=>WAT('w',[[69.5,340,5.14],[79.5,91.5,.333],[407,302,6.146],[335.5,55.5,1.044],[225,229,5.193]]),
+  salt:()=>placeIn([P_grid('nacl','table salt',3,2,0,0,(i,j)=>(i+j)%2?'Cl':'Na')],BXW,BXH),
+  saltwater:()=>[...WAT('w',[[116,323,5.619],[105.5,85.5,2.833],[415,124,6.172],[268.5,54.5,.897]]),P_one('na','Na',443.5,283.5),P_one('cl','Cl',288.5,268.5)],
+  sand:()=>{const s=rad('Si')+rad('O'),gx=rad('Si'),gy=BXH-rad('Si')-2*s;const Si=[[0,0],[2,0],[0,2],[2,2]],O=[[1,0],[0,1],[2,1],[1,2]];
+    const grain={id:'grain',kind:'sand grain',joined:true,atoms:[...Si.map(([i,j])=>({e:'Si',x:gx+i*s,y:gy+j*s})),...O.map(([i,j])=>({e:'O',x:gx+i*s,y:gy+j*s}))]};
+    const wx=2*gx+2*s+16;return [grain,P_water('w0',wx+rad('O')+22,rad('H')+OH*Math.sin(HA)+8,0),P_water('w1',BXW-rad('O')-4,BXH-rad('H')-OH*Math.sin(HA)-4,Math.PI)]},
+  mixAB:()=>[[299,185,'A'],[71,180.5,'A'],[452.5,79.5,'A'],[454.5,326,'A'],[204,330,'A'],[190,214,'A'],[442.5,205,'B'],[78.5,61,'B'],[331,313,'B'],[63.5,313.5,'B'],[334,64,'B'],[204.5,94,'B']]
+    .map(([x,y,e],i)=>P_one(e+i,e,x,y,e==='A'?'kind A':'kind B'))};
+const BXK={copper:['Cu'],water:['O','H'],salt:['Na','Cl'],saltwater:['O','H','Na','Cl'],sand:['Si','O','H'],mixAB:[]};
+const BXHEAD={copper:'Copper',water:'Water',salt:'Table salt',saltwater:'Salt water',sand:'Sand in water',mixAB:null};
+const BXBASE=s=>s.endsWith('R')&&s!=='lColor'?s.slice(0,-1):s.startsWith('l')?'saltwater':s;
+const LIM=[['lSize','drawn far too big'],['lNumber','far too few'],['lColor','the colors are a code'],['lMotion','held still']];
+const KEYGAP=24;
+function keyRowW(g,els){return els.reduce((a,e,i)=>a+KEYD+10+tw(g,ANAME[e],36)+(i?KEYGAP:0),0)}
+function keyRow2(g,els,x,y,st){let bx=null;els.forEach(e=>{const r=KEYD/2;atomD(g,e,x+r,y+r,st,{r});const b=say(g,ANAME[e],x+KEYD+10,y+r,36);bx=uni2(bx,uni2(box(x,y,KEYD,KEYD),b));x=b.x1+KEYGAP});return bx}
+D.sim('boxes',function(host){return sim12(host,{S:BXS,PLAY:{},PMS:{},
+  plan(g,s,R,I,st){const parts=[],units=[],P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
+    const base=BXBASE(s),list=BX[base](),head=BXHEAD[base],els=BXK[base],y0=R.y0+(head?46:0),b=boxGeo(R.x0,y0,BXW,BXH);
+    const lim=s.startsWith('l')?LIM.slice(0,LIM.findIndex(q=>q[0]===s)+1):[],readout=s.endsWith('R')&&SAMPLES[base]?SAMPLES[base]:null;
+    const capT=base==='mixAB'?CAP.two:CAP.part,cap=capLines(g,capT,R.W),capY=R.y1-capH(cap),keyY=b.ext.y1+10,colX=b.ext.x1+24,colW=R.x1-colX;
+    if(head)P('head:'+head,()=>{const t=say(g,head,R.x0,R.y0+18,36)});
+    P('box',()=>boxBack(g,b));
+    pParts(g,P,b,list,null,st,1,'p:'+base+':');
+    /* slide 18's marked items: one water particle ringed (the one with most room round it), the front frame 6 px, one O atom of another
+       water particle ringed; each ring 4 px solid --ink */
+    const ws=list.filter(p=>p.kind==='water'),free=p=>{const q=ringOf(b,p);return Math.min(...list.filter(o=>o!==p).flatMap(o=>placed(b,o)).map(a=>Math.hypot(a.x-q.x,a.y-q.y)-a.r-q.r))};
+    const big=ws.length?ws.slice().sort((a,c)=>free(c)-free(a))[0]:null,oW=ws.find(p=>p!==big),oA=oW?placed(b,oW)[0]:null;
+    const has=n=>lim.some(q=>q[0]===n);
+    if(has('lSize'))P('ring:size',()=>{const q=ringOf(b,big);g.circle(q.x,q.y,q.r,null,g.c('ink'),4)});
+    if(has('lColor'))P('ring:color',()=>g.circle(oA.x,oA.y,oA.r+8,null,g.c('ink'),4));
+    P(has('lNumber')?'front:6':'front',()=>boxFront(g,b,has('lNumber')?6:3));
+    let kb=null;if(els.length)P('key:'+els.join(),()=>{kb=keyRow2(g,els,R.x0,keyY,st)});
+    P('cap:'+base,()=>drawCap(g,cap,R.x0,capY));
+    /* the readouts (the rule card's facts): the label line --accent, its value 44 px --ink */
+    if(readout)P('read:'+base,()=>{[['Kinds of particle',readout[0]],['Same all through',readout[1]]].forEach(([l,v],i)=>{lab(g,l,colX,y0+40+i*150,{color:g.c('accent')});say(g,v,colX,y0+40+i*150+56,44)})});
+    /* the limit chips, stacked beside the box, the earlier ones staying */
+    let cy=y0;const chips=lim.map(([n,t])=>{const z=chipDim(g,t,colW),q={n,t,x:colX,y:cy,w:z.w,h:z.h};cy+=z.h+14;return q});
+    chips.forEach(q=>P('chip:'+q.n,()=>chip1(g,q.t,q.x,q.y,g.c('ink'),colW)));
+    /* the zoom units: the box (with its readouts), the key, the caption, the chips */
+    units.push(ub(readout?uni2(b.ext,box(colX,y0,colW,300)):b.ext,'the box'));if(els.length)units.push(ub(box(R.x0,keyY,keyRowW(g,els),KEYD),'the key'));
+    units.push(ub(box(R.x0,capY,Math.max(...cap.map(t=>tw(g,t,36))),capH(cap)),'the caption'));if(chips.length)units.push(ub(chips.map(q=>box(q.x,q.y,q.w,q.h)).reduce(uni2),'the limits'));
+    const chk=pcheck(b,list),rings=[];if(has('lSize'))rings.push(Object.assign({what:'water particle'},ringOf(b,big)));if(has('lColor'))rings.push({what:'oxygen atom',x:oA.x,y:oA.y,r:oA.r+8});
+    const facts={heading:head,particles:pfact(b,list),nParticles:list.length,nAtoms:atomsOf(list),key:els.map(e=>ANAME[e]),caption:capT,capLines:cap,readouts:readout?{kinds:readout[0],same:readout[1]}:null,
+      chips:chips.map(q=>q.t),rings,frame:has('lNumber')?6:3,check:chk,box:{ext:b.ext,clear:b.clear,content:[BXW,BXH]},
+      layer:true,ringFree:big?r1(free(big)):null};
+    const fits=b.ext.x1<=R.x1&&keyY+KEYD+10<=capY&&(!els.length||keyRowW(g,els)<=R.W)&&cap.length<=2&&colW>=300&&(!chips.length||cy-14<=b.ext.y1);
+    return {parts,units,facts,fits}},
+  meta:s=>({base:BXBASE(s)})})});
+
+/* ---------- dishes (slides 3, 10, 11, 17; the reading's two dishes: SDAYS, dishes() and particles()) ---------- */
+const DSS=['bare1','bare8','day1','day4','day8','pA1','pA4','pA8','pB1','pB4','pB8','modelA','modelA0','modelB'];
+const DPLAY={bare8:'bare1',day4:'day1',day8:'day4',pA4:'pA1',pA8:'pA4',pB4:'pB1',pB8:'pB4'};
+const DPMS={bare8:2000,day4:1800,day8:1800,pA4:2000,pA8:2000,pB4:1800,pB8:2000};
+const dayOf=s=>s==='bare1'?1:s==='bare8'?8:+s.slice(-1);
+/* the dish boxes: one size (content 577 x 309 px, the whole drawing 653 x 363), so two stand side by side with a 60 px gap on slide 17 */
+const DBW=577,DBH=309;
+/* dish A: 3 water particles, 2 Na and 2 Cl on day 1; on day 4 one water particle has risen above the box, the salt particles 40% of the
+   way to their places in the crystal; on day 8 no water and the 2 Na and 2 Cl packed 2 x 2 on the floor (a crystal). Places found
+   once by a packer (16 px apart or more at rest, never overlapping on the way) and written here */
+const XTX=230,XTB=DBH-rad('Cl'),XTT=XTB-rad('Na')-rad('Cl');
+const XTAL=[['Na',XTX,XTT],['Cl',XTX+rad('Na')+rad('Cl'),XTT],['Cl',XTX,XTB],['Na',XTX+rad('Na')+rad('Cl'),XTB]];
+const SALT1=[[146,58.5],[303.5,91.5],[202,231.5],[380.5,249.5]],W1=[[463.5,97.5,4.963],[49,213,.088],[496.5,208,6.286]],RISE_X=501.5;
+const SID=['na0','cl0','cl1','na1'];
+function dishA(day){const salt=XTAL.map(([e,x,y],i)=>{const [sx,sy]=SALT1[i],t=day===1?0:day===4?.4:1;return P_one(SID[i],e,lerp(sx,x,t),lerp(sy,y,t),ANAME[e])});
+  if(day===8)return [{id:'crystal',kind:'salt crystal',joined:true,atoms:salt.map(p=>p.atoms[0])}];
+  const w=W1.map(([x,y,a],i)=>P_water('w'+i,x,y,a));
+  if(day===4){const r=w[0],lo=Math.max(...r.atoms.map(a=>a.y+rad(a.e)));w[0]=P_water('w0',RISE_X,W1[0][1]-lo-43,W1[0][2]);w[0].out=true}
+  return [...salt,...w]}
+/* the crystal's atoms keep the ids of the particles they were (for the moves) */
+const crystalAtoms=list=>list[0].id==='crystal'?list[0].atoms.map((a,i)=>({id:SID[i],a})):null;
+/* dish B: the nail's surface, 3 iron atoms touching on the floor and 2 oxygen pairs above them on day 1; on day 4 the left iron atom is
+   lifted 80 px (96 pm) and joined to both atoms of the left pair; on day 8 every surface iron atom is lifted and joined to oxygen atoms,
+   neighbours sharing one, using the atoms of both pairs (the reading's model). No water particle fits beside the rust at the deck's
+   scale (reported) */
+const FER=rad('Fe'),FEY=DBH-FER,FEX=[0,1,2].map(i=>(DBW-6*FER)/2+FER+i*2*FER),LIFT=LIFT_PM*PK,OXR=rad('O');
+const FEO=FER+OXR,VX=FER,VY=Math.sqrt(FEO*FEO-VX*VX);
+function dishB(day){const fe=FEX.map((x,i)=>({e:'Fe',x,y:FEY-(day===8||(day===4&&i===0)?LIFT:0)}));const ly=FEY-LIFT;
+  const pair1=P_o2('o2a',150,70,0),pair2=P_o2('o2b',420,62,0);
+  if(day===1)return [{id:'iron',kind:'iron',joined:true,atoms:fe},pair1,pair2];
+  if(day===4)return [{id:'iron',kind:'iron',joined:true,atoms:fe.slice(1)},{id:'rust',kind:'rust',joined:true,atoms:[fe[0],{e:'O',x:FEX[0]-VX,y:ly-VY},{e:'O',x:FEX[0]+VX,y:ly-VY}]},pair2];
+  return [{id:'rust',kind:'rust',joined:true,atoms:[...fe,{e:'O',x:FEX[0]-VX,y:ly-VY},{e:'O',x:FEX[0]+VX,y:ly-VY},{e:'O',x:FEX[1]+VX,y:ly-VY},{e:'O',x:FEX[2]+VX,y:ly-VY}]}]}
+/* each atom's own id across the three days (iron i, the pairs' atoms), so a play moves atoms, not particles */
+function dishBAtoms(day){const L=dishB(day),out=[];L.forEach(p=>p.atoms.forEach(a=>out.push(a)));
+  const ids=day===1?['fe0','fe1','fe2','oa0','oa1','ob0','ob1']:day===4?['fe1','fe2','fe0','oa0','oa1','ob0','ob1']:['fe0','fe1','fe2','oa0','oa1','ob0','ob1'];return out.map((a,i)=>({id:ids[i],a}))}
+function dishAAtoms(day){const L=dishA(day),out=[];L.forEach(p=>{if(p.id==='crystal')p.atoms.forEach((a,i)=>out.push({id:SID[i],a}));else if(p.kind==='water')p.atoms.forEach((a,n)=>out.push({id:p.id+':'+n,a}));else out.push({id:p.id,a:p.atoms[0]})});return out}
+const DKEY={A:['O','H','Na','Cl'],B:['Fe','O']};
+/* the bench (side view, one scale): two shallow glass dishes on a bench, dish A's seawater at its depth, dish B's topped up 2 mm over the
+   nail's head; the nail lying on dish B's floor, its head and its point both on the floor; s px a mm */
+function benchLay(g,R,withRead){const capT=CAP.dish,cap=capLines(g,capT,R.W);
+  const s=Math.min(5,(R.W-80)/(2*(2*DISH.R+2*DISH.glass)+20)),dw=(2*DISH.R+2*DISH.glass)*s,gap=Math.max(60,(R.W-2*dw)/3),xA=R.x0+gap,xB=xA+dw+gap;
+  /* the group (dish labels, dishes, bench, readouts) centred between the day label and the caption */
+  const dh=(DISH.wall+DISH.base)*s,capY=R.y1-capH(cap),grpH=36+12+dh+18+(withRead?30+36+18+44:0),free=capY-16-(R.y0+56);
+  const top=R.y0+56+Math.max(0,(free-grpH)/2),labY=top+18,rimY=labY+18+12,floorY=rimY+dh,benchY=floorY,readY=benchY+18+30+18;
+  return {s,dw,xA,xB,dh,rimY,floorY,benchY,labY,readY,cap,capT,capY,top,fits:readY+(withRead?130:0)<=capY&&xB+dw<=R.x1}}
+/* a dish in side view: its glass (walls and base 1.6 and 2.4 mm), outer corners rounded; returns its inner floor and walls in px */
+function dishPic(g,x,L){const s=L.s,w=L.dw,gl=Math.max(5,DISH.glass*s),bs=DISH.base*s,top=L.rimY,bot=L.floorY,ink=g.c('ink'),c=g.ctx;
+  c.save();c.beginPath();c.moveTo(x,top);c.lineTo(x,bot-14);c.quadraticCurveTo(x,bot,x+14,bot);c.lineTo(x+w-14,bot);c.quadraticCurveTo(x+w,bot,x+w,bot-14);c.lineTo(x+w,top);
+  c.lineTo(x+w-gl,top);c.lineTo(x+w-gl,bot-bs);c.lineTo(x+gl,bot-bs);c.lineTo(x+gl,top);c.closePath();c.fillStyle=g.c('glass');c.fill();c.lineWidth=3;c.lineJoin='round';c.strokeStyle=ink;c.stroke();c.restore();
+  return {x0:x+gl,x1:x+w-gl,floor:bot-bs,top,w}}
+/* liquid in a vessel: --sea up to y, its 3 px --ink surface line */
+function liquid(g,x0,x1,y,floor){if(floor-y<.5)return;g.ctx.fillStyle=g.c('sea');g.ctx.fillRect(x0,y,x1-x0,floor-y);g.line(x0+1.5,y,x1-1.5,y,g.c('ink'),3)}
+/* the nail lying on the floor: its head and its point both on the floor (tilted by atan(6.5 / 75)); its shape in mm along its axis */
+function nailGeo(fl,x0,s){const [hl,hr]=DISH.head,[sl,sr]=DISH.shank,[pl]=DISH.point,Ln=hl+sl+pl,a=Math.atan2(hr-sr,sl),H0=hl*Math.sin(a)+hr*Math.cos(a);
+  /* it rests on the head's lower front edge and on the shank's lower edge where the point begins (both on the floor), tilted by
+     atan(3.5 / 64); the point hangs clear of the floor; u along the axis from the head's back, v across it (mm) */
+  const ax=(u,v)=>[x0+(u*Math.cos(a)+v*Math.sin(a))*s,fl-(H0-u*Math.sin(a)+v*Math.cos(a))*s];
+  const top=H0+hr*Math.cos(a),corners=[[0,-hr],[0,hr],[hl,-hr],[hl,hr],[hl,-sr],[hl+sl,-sr],[hl+sl,sr],[Ln,0]].map(([u,v])=>ax(u,v));
+  return {a,Ln,hl,hr,sl,sr,pl,ax,len:Ln*s,topmm:top,corners,w:Ln*Math.cos(a)*s}}
+/* the nail centred on dish G's floor */
+const nailAt=(G,s)=>{const N0=nailGeo(G.floor,0,s),N=nailGeo(G.floor,G.x0+(G.x1-G.x0-N0.w)/2,s);N.s=s;return N};
+function nailPic(g,N,n,coat,st){const {ax,hl,hr,sl,sr,pl}=N,ink=g.c('ink');
+  poly(g,[ax(0,-hr),ax(hl,-hr),ax(hl,hr),ax(0,hr)],g.c('steel'),ink,2.5);
+  poly(g,[ax(hl,-sr),ax(hl+sl,-sr),ax(hl+sl+pl,0),ax(hl+sl,sr),ax(hl,sr)],g.c('steel'),ink,2.5);st.add(N.len);
+  /* rust: n spots along the shank (0, 6, 22), each 2 to 3 mm across, at fixed places; day 8 adds a coat over the shank */
+  n=Math.round(n);if(coat>.01){g.ctx.save();g.ctx.globalAlpha*=coat;poly(g,[ax(hl,-sr+.6),ax(hl+sl,-sr+.6),ax(hl+sl+pl*.7,0),ax(hl+sl,sr-.6),ax(hl,sr-.6)],D.mix(g.c("rust"),g.c("steel"),.35));g.ctx.restore()}
+  for(let i=0;i<n;i++){const u=hl+3+((i*37)%61)/61*(sl-5),v=(((i*53)%7)-3)/3*(sr-1.2),[x,y]=ax(u,v);g.circle(x,y,(2+(i%3)*.5)*N.s/2,g.c('rust'))}
+  return n}
+/* the bench and the readouts as parts */
+function benchParts(g,P,R,s,I,st){const day=dayOf(s),withRead=s.startsWith('day'),L=benchLay(g,R,withRead),F={};
+  const from=I.playing?dayOf(I.from):day,k=I.playing?easeS(I.k):1;
+  P('daylabel:'+day,()=>say(g,'Day '+day,R.x0,R.y0+20,40));
+  P('benchtop',()=>{g.ctx.fillStyle=D.mix(g.c('line'),g.c('card'),.3);g.ctx.fillRect(R.x0,L.benchY,R.W,18);g.line(R.x0,L.benchY,R.x1,L.benchY,g.c('ink'),3)});
+  ['A','B'].forEach(d=>P('dlab:'+d,()=>say(g,'Dish '+d,(d==='A'?L.xA:L.xB)+L.dw/2,L.labY,36,{align:'center'})));
+  /* dish A: the level falls from the day before's depth; the salt ring (day 4) and the crust (day 8) grow as it falls */
+  const dA0=DISH.depth[from],dA1=DISH.depth[day],dA=lerp(dA0,dA1,k);
+  let geoA=null,geoB=null,nailN=0,lvB=null,nailTop=null,N=null;
+  P('dishA',k2=>{const kk=I.playing?easeS(k2):1,d=lerp(dA0,dA1,kk);const G=geoA=dishPic(g,L.xA,L);st.add(L.dw);
+    const y=G.floor-d*L.s;liquid(g,G.x0,G.x1,y,G.floor);
+    const ring=day>=4?(from>=4?1:kk):0,crust=day===8?(from===8?1:clamp((kk-.4)/.6,0,1)):0;
+    if(ring>.01){const h=DISH.depth[1]*L.s;[[G.x0,1],[G.x1,-1]].forEach(([x,dir])=>{for(let i=0;i<4;i++){const yy=G.floor-h+i*h/4,ww=(10+((i*7)%5)*2)*ring;g.rrect(dir>0?x:x-ww,yy,ww,h/4-1,3,g.c('salt'),'#a9afb7',1.5)}})}
+    if(crust>.01){const th=6*crust;g.ctx.save();g.ctx.beginPath();g.ctx.moveTo(G.x0,G.floor);for(let x=G.x0;x<=G.x1;x+=18)g.ctx.lineTo(x,G.floor-th-(((x-G.x0)/18)%2)*2*crust);g.ctx.lineTo(G.x1,G.floor);g.ctx.closePath();
+      g.ctx.fillStyle=g.c('salt');g.ctx.fill();g.ctx.lineWidth=1.5;g.ctx.strokeStyle='#a9afb7';g.ctx.stroke();g.ctx.restore()}},{play:true});
+  /* dish B: topped up, the nail under its water; the spots grow from the day before's count */
+  P('dishB',k2=>{const kk=I.playing?easeS(k2):1;const G=geoB=dishPic(g,L.xB,L);st.add(L.dw);
+    N=nailAt(G,L.s);
+    nailTop=G.floor-N.topmm*L.s;lvB=nailTop-B_ABOVE*L.s;
+    /* the spots grow from the day before's count to this day's; the coat and the loose flakes come on day 8 */
+    const n0=DISH.spots[from]||0,n1=DISH.spots[day]||0,coat=day===8?(from===8?1:clamp((kk-.3)/.7,0,1)):0;nailN=nailPic(g,N,lerp(n0,n1,kk),coat,st);
+    const nf=Math.round(DISH.flakes*coat);for(let i=0;i<nf;i++){const fx=G.x0+20+((i*41)%97)/97*(G.x1-G.x0-40),fw=(3+(i%3))*L.s;poly(g,[[fx,G.floor],[fx+fw*.4,G.floor-1.3*L.s],[fx+fw,G.floor-.8*L.s],[fx+fw*.9,G.floor]],g.c('rust'),g.c('ink'),1.5)}
+    /* the seawater over the nail (see-through, so the nail shows under it), its surface line */
+    g.ctx.save();g.ctx.globalAlpha*=.55;g.ctx.fillStyle=g.c('sea');g.ctx.fillRect(G.x0,lvB,G.x1-G.x0,G.floor-lvB);g.ctx.restore();g.line(G.x0+1.5,lvB,G.x1-1.5,lvB,g.c('ink'),3)},{play:true});
+  /* the readouts on day1, day4 and day8 only: they step to the new day's values as the play comes to rest */
+  if(withRead){const dd=I.playing&&I.k<.85?from:day,row=SDAYS.find(r=>r.n===dd);
+    P('readA:'+dd,()=>{lab(g,'Mass in dish A',L.xA+L.dw/2,L.readY,{align:'center',color:g.c('warm')});say(g,row.mass,L.xA+L.dw/2,L.readY+54,44,{align:'center'})});
+    P('readB:'+dd,()=>{lab(g,'Seen in dish B',L.xB+L.dw/2,L.readY,{align:'center',color:g.c('accent')});say(g,row.seen,L.xB+L.dw/2,L.readY+54,40,{align:'center'})});F.read={mass:row.mass,seen:row.seen}}
+  P('cap:dish',()=>drawCap(g,L.cap,R.x0,L.capY));
+  const units=[ub(box(R.x0,L.labY-18,R.W,L.benchY+18-(L.labY-18)+(withRead?L.readY+80-L.benchY:0)),'the dishes'),ub(box(R.x0,L.capY,Math.max(...L.cap.map(t=>tw(g,t,36))),capH(L.cap)),'the caption')];
+  return {L,units,F,get:()=>({geoA,geoB,N,lvB,nailTop,nailN})}}
+/* the particle frame of one dish box: on slides 10 and 11 (one box), its labels at the top left, dish A's rising water and its chip and
+   arrow in the band above the box, the key in a column beside it, the caption under it */
+function oneBoxLay(g,R,dish){const capT=CAP.part,cap=capLines(g,capT,R.W),up=dish==='A'?143:0,hh=46;
+  const tot=(dish==='A'?Math.max(up,hh):hh)+16+extH(DBH)+10+capH(cap),y0=R.y0+(dish==='A'?0:Math.max(0,(R.H-tot)/2));
+  const by=y0+(dish==="A"?up+16:hh+10),b=boxGeo(R.x0,by,DBW,DBH),capY=b.ext.y1+10,keyX=b.ext.x1+20;
+  return {b,cap,capT,capY,keyX,y0,fits:capY+capH(cap)<=R.y1&&keyX+keyColW(g,DKEY[dish])<=R.x1}}
+/* the model frame (slide 17): two dish boxes side by side, 60 px apart, their day labels above, the key row and the ring chip under them,
+   the caption at the bottom; the full width of the slide */
+function twoBoxLay(g,R,dish){const capT=CAP.part,cap=capLines(g,capT,R.W),capY=R.y1-capH(cap),keyY=capY-10-KEYD,by=keyY-10-extH(DBH),gap=60,x0=R.x0+(R.W-2*extW(DBW)-gap)/2;
+  const b1=boxGeo(x0,by,DBW,DBH),b2=boxGeo(x0+extW(DBW)+gap,by,DBW,DBH);return {b1,b2,cap,capT,capY,keyY,labY:by-26,fits:by-26-18>=R.y0&&x0>=R.x0}}
+D.sim('dishes',function(host){return sim12(host,{S:DSS,PLAY:DPLAY,PMS:DPMS,
+  plan(g,s,R,I,st){const parts=[],units=[],P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));let facts={},fits=true,mv=null;
+    if(s.startsWith('bare')||s.startsWith('day')){const Bp=benchParts(g,P,R,s,I,st),L=Bp.L,day=dayOf(s);units.push(...Bp.units);
+      /* the facts: computed from the same geometry the paint uses (a dry pass of the dishes) */
+      const gA=dishPic(g0(),L.xA,L),gB=dishPic(g0(),L.xB,L),N=nailAt(gB,L.s),nailTop=gB.floor-N.topmm*L.s,lvB=nailTop-B_ABOVE*L.s;
+      const pts=N.corners,nx0=Math.min(...pts.map(p=>p[0])),nx1=Math.max(...pts.map(p=>p[0])),ny0=Math.min(...pts.map(p=>p[1])),ny1=Math.max(...pts.map(p=>p[1]));
+      facts={day,mass:SDAYS.find(r=>r.n===day).mass,seen:SDAYS.find(r=>r.n===day).seen,readouts:s.startsWith('day')?Bp.F.read:null,depthA:DISH.depth[day],depthApx:r1(DISH.depth[day]*L.s),depthRatio:DISH.depth[4]/DISH.depth[1],
+        scale:r1(L.s),spots:DISH.spots[day],flakes:day===8?DISH.flakes:0,caption:L.capT,
+        nail:{inside:nx0>=gB.x0&&nx1<=gB.x1,onFloor:Math.abs(ny1-gB.floor)<1.5,top:r1(ny0),under:lvB<ny0,above:r1((ny0-lvB)/L.s)},
+        waterB:{level:r1(lvB),inside:lvB>gB.top,deepmm:r1((gB.floor-lvB)/L.s)},waterA:{level:r1(gA.floor-DISH.depth[day]*L.s),inside:gA.floor-DISH.depth[day]*L.s>gA.top},
+        salt:{ring:day>=4,crust:day===8,inside:true}};
+      fits=L.fits;
+      if(I.playing){const d=lerp(DISH.depth[dayOf(I.from)],DISH.depth[day],easeS(I.k));mv={levelA:[L.xA+L.dw/2,r1(gA.floor-d*L.s)]}}
+      return {parts,units,facts,fits,mv}}
+    const dish=s[1]==='B'||s==='modelB'?'B':'A',model=s.startsWith('model');
+    if(!model){const day=+s.slice(2),Lb=oneBoxLay(g,R,dish),b=Lb.b,list=dish==='A'?dishA(day):dishB(day);
+      const fromS=I.playing?I.from:null,fromDay=fromS?+fromS.slice(2):null;
+      /* the atoms by id: a play moves each atom from its place the day before */
+      const now=(dish==='A'?dishAAtoms:dishBAtoms)(day),was=fromS?(dish==='A'?dishAAtoms:dishBAtoms)(fromDay):null,W=was?Object.fromEntries(was.map(q=>[q.id,q.a])):{};
+      P('labels:'+dish,()=>{const t=say(g,dish==='A'?'Dish A':'Dish B, the nail\'s surface',R.x0,Lb.y0+18,36);say(g,'Day '+day,t.x1+30,Lb.y0+18,36)});
+      P('box',()=>boxBack(g,b));
+      mv={};now.forEach(q=>{const f=W[q.id],key='a:'+dish+':'+q.id;P(key,k=>{const e=easeS(k),x=f?lerp(f.x,q.a.x,e):q.a.x,y=f?lerp(f.y,q.a.y,e):q.a.y;atomD(g,q.a.e,b.cx+x,b.cy+y,st)},{play:!!f});
+        if(f){const e=easeS(I.k);mv[q.id]=[r1(b.cx+lerp(f.x,q.a.x,e)),r1(b.cy+lerp(f.y,q.a.y,e))]}});
+      P('front',()=>boxFront(g,b,3));
+      /* dish A on day 4: the risen water particle above the box, a short --ink arrow up beside it, the chip at the top left */
+      let chipB=null;if(dish==='A'&&day===4){const z=chipDim(g,'water leaves as a gas');chipB=box(R.x0,Lb.y0+64,z.w,z.h);
+        P('chip:gas',()=>chip1(g,'water leaves as a gas',R.x0,Lb.y0+64,g.c('ink')));
+        const w=list.find(p=>p.out),A=placed(b,w),ax=Math.max(...A.map(a=>a.x+a.r))+30,ay0=Math.max(...A.map(a=>a.y+a.r)),ay1=Math.min(...A.map(a=>a.y-a.r));
+        P('arrow:gas',()=>arrow(g,ax,ay0,ax,ay1+10,g.c('ink'),5))}
+      P('key:'+dish,()=>keyCol(g,DKEY[dish],Lb.keyX,b.fy0,st));
+      P('cap:part',()=>drawCap(g,Lb.cap,R.x0,Lb.capY));
+      units.push(ub(b.ext,'the box'));if(chipB){const w=list.find(p=>p.out),A=placed(b,w);units.push(ub(uni2(chipB,A.map(a=>box(a.x-a.r,a.y-a.r,2*a.r,2*a.r)).reduce(uni2)),'the water that leaves'))}
+      units.push(ub(box(Lb.keyX,b.fy0,keyColW(g,DKEY[dish]),DKEY[dish].length*72-12),'the key'));units.push(ub(box(R.x0,Lb.capY,Math.max(...Lb.cap.map(t=>tw(g,t,36))),capH(Lb.cap)),'the caption'));
+      const inBox=list.filter(p=>!p.out),chk=pcheck(b,inBox);
+      /* the risen particle: above the box's whole drawing, 16 px or more clear of it and of the chip */
+      const out=list.filter(p=>p.out).map(p=>{const A=placed(b,p);return {clear:r1(b.ext.y0-Math.max(...A.map(a=>a.y+a.r))),chip:chipB?r1(Math.min(...A.map(a=>a.x-a.r))-chipB.x1):null,top:r1(Math.min(...A.map(a=>a.y-a.r))-R.y0)}});
+      facts={dish,day,label:dish==='A'?'Dish A':'Dish B, the nail\'s surface',particles:pfact(b,list),inBox:pfact(b,inBox).length,check:chk,out,key:DKEY[dish].map(e=>ANAME[e]),caption:Lb.capT,
+        na:countE(list,'Na'),cl:countE(list,'Cl'),fe:countE(list,'Fe'),o:countE(list,'O'),water:list.filter(p=>p.kind==='water').length,
+        rustO:dish==='B'?(list.find(p=>p.id==='rust')||{atoms:[]}).atoms.filter(a=>a.e==='O').length:0,pairs:list.filter(p=>p.kind==='oxygen pair').length,chip:chipB?'water leaves as a gas':null,box:{ext:b.ext,clear:b.clear}};
+      return {parts,units,facts,fits:Lb.fits,mv:I.playing?mv:null}}
+    /* the models: modelA (pA1 and pA8, the salt ringed in both, the chip), modelA0 (the same, no ring, no chip), modelB (pB1 and pB8,
+       the rust ringed, the chip) */
+    const Lm=twoBoxLay(g,R,dish),days=[1,8],rings=s!=='modelA0',chipT=s==='modelA'?'the same salt particles':s==='modelB'?'iron and oxygen, joined':null,els=DKEY[dish];
+    const lists=days.map(d=>dish==='A'?dishA(d):dishB(d)),bs=[Lm.b1,Lm.b2],ringList=[];
+    days.forEach((d,i)=>{const b=bs[i],list=lists[i];P('mlab:'+i,()=>say(g,'Day '+d,b.fx0,Lm.labY,36));P('mbox:'+i,()=>boxBack(g,b));
+      list.forEach(p=>P('m:'+dish+i+':'+p.id,()=>placed(b,p).forEach(a=>atomD(g,a.e,a.x,a.y,st))));P('mfront:'+i,()=>boxFront(g,b,3));
+      if(rings){if(dish==='A'){list.forEach(p=>{if(p.kind==='water')return;if(p.id==='crystal'){const A=placed(b,p),x0=Math.min(...A.map(a=>a.x-a.r))-10,y0=Math.min(...A.map(a=>a.y-a.r))-10,x1=Math.max(...A.map(a=>a.x+a.r))+10,y1=Math.max(...A.map(a=>a.y+a.r))+10;
+            ringList.push({box:i,what:'the crystal',x0,y0,x1,y1});P('mring:'+i+':x',()=>g.rrect(x0,y0,x1-x0,y1-y0,40,null,g.c('ink'),4))}
+          else{const a=placed(b,p)[0];ringList.push({box:i,what:p.kind,x:a.x,y:a.y,r:a.r+8});P('mring:'+i+':'+p.id,()=>g.circle(a.x,a.y,a.r+8,null,g.c('ink'),4))}})}
+        else if(i===1){const A=placed(b,list[0]),x0=Math.min(...A.map(a=>a.x-a.r))-8,y0=Math.min(...A.map(a=>a.y-a.r))-8,x1=Math.max(...A.map(a=>a.x+a.r))+8,y1=Math.max(...A.map(a=>a.y+a.r))+8;
+          ringList.push({box:i,what:'the rust',x0,y0,x1,y1});P('mring:1:rust',()=>g.rrect(x0,y0,x1-x0,y1-y0,40,null,g.c('ink'),4))}}});
+    let kb=null;P('mkey:'+dish,()=>{kb=keyRow2(g,els,Lm.b1.fx0,Lm.keyY,st)});
+    const kw=keyRowW(g,els),cx=Lm.b1.fx0+kw+36;if(chipT)P('mchip:'+s,()=>chip1(g,chipT,cx,Lm.keyY+(KEYD-chipDim(g,chipT).h)/2,g.c('ink')));
+    P('cap:part',()=>drawCap(g,Lm.cap,R.x0,Lm.capY));
+    units.push(ub(uni2(Lm.b1.ext,box(Lm.b1.fx0,Lm.labY-18,100,36)),'Day 1'),ub(uni2(Lm.b2.ext,box(Lm.b2.fx0,Lm.labY-18,100,36)),'Day 8'));
+    units.push(ub(box(Lm.b1.fx0,Lm.keyY,kw+(chipT?36+chipDim(g,chipT).w:0),KEYD),'the key'),ub(box(R.x0,Lm.capY,Math.max(...Lm.cap.map(t=>tw(g,t,36))),capH(Lm.cap)),'the caption'));
+    facts={dish,days,rings:ringList,chip:chipT,key:els.map(e=>ANAME[e]),caption:Lm.capT,boxes:lists.map((l,i)=>({day:days[i],particles:pfact(bs[i],l),check:pcheck(bs[i],l)})),
+      same:{na:lists.map(l=>countE(l,'Na')),cl:lists.map(l=>countE(l,'Cl')),fe:lists.map(l=>countE(l,'Fe')),o:lists.map(l=>countE(l,'O'))},size:[DBW,DBH]};
+    fits=Lm.fits&&Lm.b1.fx0+kw+(chipT?36+chipDim(g,chipT).w:0)<=R.x1;
+    return {parts,units,facts,fits}},
+  meta:s=>({day:/\d/.test(s)?dayOf(s):null})})});
+/* @@NEXT@@ */
+})();
+</script>

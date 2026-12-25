@@ -1,0 +1,35 @@
+/* ===== Lesson 1.2 deck only (inserted into the shared head at build time); rules copied from parts/lessons/1-1/css.css (css-11) where
+   marked, and new ===== */
+/* Unit 1 color code (workshop/plan/1-2.md section 3; the next two lines are css-11's lines 6 and 7, byte for byte): observation
+   --accent (shared), inference --e (dark #cc99ff), independent variable --iv, dependent variable --dv (legend only in 1.2), mass --warm
+   (shared); values never get a role color */
+:root{--iv:#a35200;--dv:#2b55b8}
+:root[data-theme="dark"]{--e:#cc99ff;--iv:#ffb25e;--dv:#8fb3ff}
+/* the atom colors: the reading's COL, fixed in both themes (plan call 4); each disc gets an edge mix(color, black, .5) in the painter */
+:root,:root[data-theme="dark"]{--aO:#ff3020;--aH:#e8e8e8;--aNa:#ab5cf2;--aCl:#35c635;--aCu:#c87533;--aFe:#8a8f96;--aSi:#d8b26a}
+/* lesson tints (plan section 3): shapes only, never a role color, each named in words where it matters; pale in the light theme and
+   deep in the dark theme, so --ink edges and labels keep 3 : 1 on them (measured on every ground: workshop/artifacts/01/contrast.txt).
+   --glass, --atomA, --atomB and --metal are css-11's; --sea every liquid (the reading's water blue #7db6dc, made pale or deep), --salt
+   white crystals, --rust (the reading's #9a4b1f, darker in light and lighter in dark so the spots show on the nail), --steel the nail,
+   --sand, --filings (the reading's #41464d, lighter in dark), --paper filter paper (the reading's #e6dcc3), --gas the burner's flame (the
+   reading's #8fb4ff) and --gas2 its inner cone, --choc, --mallow, --char and --flame the hook's */
+:root{--glass:#e4eef2;--atomA:#ece4d2;--atomB:#b9c6d2;--metal:#8a929b;--sea:#cfe5f4;--salt:#fbfbf8;--rust:#8c4119;--steel:#b9bec3;--sand:#e2c78c;
+  --filings:#41464d;--paper:#e6dcc3;--gas:#8fb4ff;--gas2:#3f6fd8;--choc:#6b3a1d;--mallow:#fbf6ea;--char:#2a221d;--flame:#f28a1e;--wood:#8a5a32;--dash:#5b6670}
+:root[data-theme="dark"]{--glass:#263840;--atomA:#6e6656;--atomB:#4e5c6a;--metal:#626b68;--sea:#23506c;--salt:#eef0f2;--rust:#e28a4f;--steel:#4c5258;
+  --sand:#8c7140;--filings:#a3a9b0;--paper:#6e6654;--gas:#6f97e8;--gas2:#2c56b8;--choc:#8a5330;--mallow:#e8e2d2;--char:#0e0b09;--flame:#f59a3c;--wood:#7a4f2c;--dash:#39424a}
+/* wide concept slides (css-11): the picture over the whole body, the side column on the right; 1.2's column is 500 px (n500) so the
+   particle boxes keep the deck's scale (H 60 px); a column that steps aside for a full-width picture (slide 17) is .gone */
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:640px;background:var(--slide)}
+.sidecol.n580{width:580px}.sidecol.n540{width:540px}.sidecol.n500{width:500px}.sidecol.gone{display:none}
+.sidecol.acc{display:flex;gap:12px}.sidecol.acc.gone{display:none}
+/* slide 17's one-line band under its full-width boxes (62 px: one 44 px line) */
+.t-concept.wide .ptrow.ln1{height:62px;display:flex;align-items:stretch}
+.ptrow.ln1>.card{flex:1 1 auto;display:flex;align-items:center;padding:6px 30px}
+/* slide 3 (t-launch): the bench above its band (css-11) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+/* slide 19 (t-example): the picture 58%, the column 42% (css-11) */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
