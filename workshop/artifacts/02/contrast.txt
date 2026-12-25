@@ -1,0 +1,86 @@
+Contrast of the final deck 3.2 (md5 2660c64ddefbbe54c6524b6397f1781d), both themes. Step 02, item 3.
+Gates: text 4.5 : 1; shapes, strokes and edges 3 : 1 (or an outline that reaches it). WCAG 2 ratio.
+
+A. Canvas (the six animations), measured by the bench on a fresh build of the same parts
+   (build.py 3 2 --scratch, md5 8116782fe4d49cd2c8507c5ee6186aed; scratch-check.js: PASS 426 assertions, both themes),
+   tabled by the step 01 script contrast.js from scratch-check-32.json:
+
+| Theme | Token | Value | Hue | On panel | On --card | On --card2 | On --slide | On its .86 tint | Closest Unit 3 hue |
+|---|---|---|---|---|---|---|---|---|---|
+| light | --rad | #0a6680 | 193° | 6.46 | 6.51 | 5.92 | 6.39 | 5.29 | 19.37° |
+| light | --ien | #a3306f | 327° | 6.49 | 6.54 | 5.95 | 6.42 | 5.25 | 41.30° |
+| dark | --rad | #7fd3ec | 194° | 9.87 | 9.24 | 9.79 | 10.49 | 6.72 | 24.95° |
+| dark | --ien | #f291c4 | 328° | 7.64 | 7.15 | 7.57 | 8.12 | 5.54 | 41.45° |
+
+| Theme | Token | Value | On panel |
+|---|---|---|---|
+| light | --pom1 | #8c7b66 | 4.05 |
+| light | --pom2 | #687c8a | 4.30 |
+| dark | --pom1 | #b8a891 | 7.18 |
+| dark | --pom2 | #95a9b8 | 6.86 |
+
+| Theme | Ramp | Cells | Lowest symbol | Weakest fill (w) and ink, contrast | Strongest fill and ink, contrast | Ring on its --card halo | Halo on strongest fill | Ring on strongest fill (reported) |
+|---|---|---|---|---|---|---|---|---|
+| light | radius | 31 | Cs 5.00 | H #ebf3f5, ink #000000, 18.67 | Cs #3b8599, ink #000000, 5 | 8.2 | 4.2 | 1.95 |
+| light | ionization energy | 88 | He 4.77 | Cs #f8eef3, ink #000000, 18.52 | He #b5598c, ink #000000, 4.77 | 8.2 | 4.4 | 1.86 |
+| dark | radius | 31 | Na 4.98 | H #223433, ink #ffffff, 13.07 | Cs #6bb0c4, ink #000000, 8.63 | 7.85 | 6.42 | 1.22 |
+| dark | ionization energy | 88 | F 4.99 | Cs #2b2f30, ink #ffffff, 13.53 | He #c77ca4, ink #000000, 6.85 | 7.85 | 5.09 | 1.54 |
+
+| Theme | Lowest canvas text pair | Lowest mark pair |
+|---|---|---|
+| light | count chips --an on the shield band 5.51 | inner rings --muted on the band 5.75 |
+| dark | +Z --e on the nucleus tint 5.48 | inner rings --muted on the band 5.77 |
+
+   Every ramped symbol is 4.5 : 1 or more on its fill (lowest: light He 4.77, dark Na 4.98); chem.js asserts the same on the deck
+   (light in the suite, dark by hand: PASS 183 assertions each). The --accent ring against the strongest ramp fill (1.22 to 1.95) is
+   reported, not gated: its 3 px --card halo makes it touch only --card (7.85 to 8.2), and the halo stands off the strongest fill by
+   4.2 to 6.42. --pom1 and --pom2 are shapes (3 : 1): lowest 4.05 (light --pom1).
+
+B. Slide text (DOM), every visible text leaf on every one of the 169 frames at 1920 x 1080, its color against the nearest
+   ancestor with a plain opaque background (domcontrast02.js). Text in dimmed options (opacity under 1) is skipped; backgrounds
+   given by color-mix() (the chip tints) are skipped to the next plain background: the .86 chip tints are in table A.
+   Lowest pair: light 5.61, dark 6.96. No pair under 4.5 in either theme.
+
+slide text, light: 20 color pairs; lowest first (full opacity only; dimmed options skipped)
+5.61  #1f6e4f on #f1f5f2  at 18.7  [nw on slot ya blk on]  "128 pm − 57 pm ="
+6.03  #4b5c57 on #e3f0e8  at 24.0  [rev small on now]  "Review: slides 6 to 8"
+6.17  #ffffff on #1f6e4f  at 6.8  [B on B]  "B"
+6.17  #1f6e4f on #ffffff  at 6.8  [ans blk on on card check blk on done]  "B."
+6.37  #7a2fc0 on #f1f5f2  at 5.6  [SPAN on chip z]  "atomic number (protons)"
+6.43  #4b5c57 on #f1f5f2  at 19.0  [LI on LI]  "Think"
+6.51  #0a6680 on #ffffff  at 5.6  [SPAN on card u3leg blk on]  "atomic radius (pm)"
+6.54  #a3306f on #ffffff  at 5.6  [SPAN on card u3leg blk on]  "first ionization energy (kJ/mol)"
+6.94  #4b5c57 on #fcfdfc  at 13.0  [TH on MAIN]  "Question"
+6.98  #0b5951 on #e3f0e8  at 19.1  [lbl on now]  "Think · 30 s"
+7.08  #4b5c57 on #ffffff  at 1.0  [SPAN on key]  "next step"
+7.45  #0b5951 on #f1f5f2  at 5.0  [B on LI]  "3.2.1"
+8.20  #0b5951 on #ffffff  at 1.0  [tag on card dq reg]  "Driving question"
+8.20  #ffffff on #0b5951  at 19.1  [now on now]  "Think"
+11.60  #1b302e on #dcefe3  at 6.8  [SPAN on opt right]  "100 pm"
+11.86  #1b302e on #e3f0e8  at 12.2  [SPAN on SPAN]  "smaller"
+12.65  #1b302e on #f1f5f2  at 4.0  [SPAN on opt]  "It takes energy."
+13.65  #1b302e on #fcfdfc  at 1.0  [H2 on MAIN]  "Atomic radius and ionization energy"
+13.65  #fcfdfc on #1b302e  at 4.0  [B on B]  "A"
+13.92  #1b302e on #ffffff  at 1.0  [P on card dq reg]  "Why do atomic size and the energy to rem"
+
+slide text, dark: 20 color pairs; lowest first (full opacity only; dimmed options skipped)
+6.96  #a9bab3 on #163029  at 24.0  [rev small on now]  "Review: slides 6 to 8"
+7.09  #73c7b4 on #163029  at 19.1  [lbl on now]  "Think · 30 s"
+7.15  #f291c4 on #1a2623  at 5.6  [SPAN on card u3leg blk on]  "first ionization energy (kJ/mol)"
+7.53  #cc99ff on #16211e  at 5.6  [SPAN on chip z]  "atomic number (protons)"
+7.70  #a9bab3 on #1a2623  at 1.0  [SPAN on key]  "next step"
+7.85  #73c7b4 on #1a2623  at 1.0  [tag on card dq reg]  "Driving question"
+8.16  #a9bab3 on #16211e  at 19.0  [LI on LI]  "Think"
+8.31  #73c7b4 on #16211e  at 5.0  [B on LI]  "3.2.1"
+8.33  #06231f on #73c7b4  at 19.1  [now on now]  "Think"
+8.60  #7fd1a6 on #1a2623  at 6.8  [ans blk on on card check blk on done]  "B."
+8.75  #a9bab3 on #111a18  at 13.0  [TH on MAIN]  "Question"
+9.11  #7fd1a6 on #16211e  at 18.7  [nw on slot ya blk on]  "128 pm − 57 pm ="
+9.13  #06231f on #7fd1a6  at 6.8  [B on B]  "B"
+9.24  #7fd3ec on #1a2623  at 5.6  [SPAN on card u3leg blk on]  "atomic radius (pm)"
+12.16  #e8f0ec on #163029  at 12.2  [SPAN on SPAN]  "smaller"
+12.19  #e8f0ec on #163026  at 6.8  [SPAN on opt right]  "100 pm"
+13.46  #e8f0ec on #1a2623  at 1.0  [P on card dq reg]  "Why do atomic size and the energy to rem"
+14.25  #e8f0ec on #16211e  at 4.0  [SPAN on opt]  "It takes energy."
+15.28  #e8f0ec on #111a18  at 1.0  [H2 on MAIN]  "Atomic radius and ionization energy"
+15.28  #111a18 on #e8f0ec  at 4.0  [B on B]  "A"
