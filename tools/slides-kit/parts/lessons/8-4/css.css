@@ -82,8 +82,6 @@
 .card p:has(sub),.card p:has(sup),.isteps li:has(sup),.tbl td:has(sup),.frames li:has(sup),.check .q:has(sup),.opt:has(sup),.ans:has(sup),.caprow:has(sup),.ican li:has(sup){line-height:1.15}
 /* slide 2 (t-hook): the lines over the bus's caption line, as slide 3's band (new in 8.3) */
 .t-hook .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}
-/* slide 2 (t-hook): the everyday-model card under the lines, at 40 px (css-66) */
-.anl{display:flex;align-items:baseline;gap:18px;margin:0}.anl .tag{margin:0;flex:none}.anl .anlt{font-size:40px;line-height:1.15;margin:0}
 /* slide 3 (t-launch): once the driving question is up it fills the room, at 56 px (plan slide 3); the write row's timer at 64 px (css-66) */
 #s03-dq{flex:1 1 auto;flex-direction:column;justify-content:center}
 #s03-dq.on{display:flex}
@@ -101,24 +99,30 @@
 /* slide 5: the legend: ions and partial charges as badges, solvent and solute as their fills with --ink text, mass, the dashed attraction */
 .legend .sw{height:46px;width:auto;flex:none}.legend i.i-m{background:var(--warm);color:var(--slide)}
 .legend>.lsw{padding:0 18px;border:3px solid var(--ink);border-radius:12px;color:var(--ink)}.f8-solv{background:var(--solvent)}.f8-solu{background:var(--solute)}
-/* slide 5 (new in 8.3): the three amounts as badges, each with its unit (--warm g, --temp °C, --e mg/L), the label words of each group; the
-   curve swatch two tints of the curves; the word and mission icons' curve strokes in their salts' tints */
-.legend i.i-t{background:var(--temp);color:var(--slide)}.legend i.i-e{background:var(--e);color:var(--slide);padding:0 10px}
-.legend>.lg{font-weight:700;color:var(--muted)}
-.k-kno3{stroke:var(--kno3)}.k-nacl{stroke:var(--nacl)}
+/* slide 5 (css-83, adapted): the three amounts as badges, each with its unit (--warm g, --temp °C, --area cm², new in 8.4), the label words
+   of each group; the new faces as their --cut fill with --ink text; the trace swatch two trace tints, the line swatches --ink, solid and
+   dashed (new in 8.4) */
+.legend i.i-t{background:var(--temp);color:var(--slide)}.legend i.i-a{background:var(--area);color:var(--slide);padding:0 10px}
+.legend>.lg{font-weight:700;color:var(--muted)}.f8-cut{background:var(--cut)}
+.legend>.lbr{flex-basis:100%;height:0;padding:0;margin:-5px 0}
+.legend i.i-a sup{font-size:22px;line-height:1;vertical-align:12px}
+.k-t20{stroke:var(--t20)}.k-t80{stroke:var(--t80)}.f-cut{fill:var(--cut)}
 /* slide 5: the seventh word card alone on its frame fills the room (new in 8.3) */
 .t-words .words.w1{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-/* slide 3: the prediction with its timer and the Texas Parks and Wildlife card each fill the room on their frame (new in 8.3) */
+/* slide 5 (new in 8.4): the legend takes no room until its frame, so the cards fill the body before it (one third empty at most) */
+.t-words>.body>.legend.blk:not(.on){display:none}
+/* slide 23 (new in 8.4): four frames and a bank of seven, some of them long: a little tighter so the card stays in its room */
+#s23-write{gap:8px}#s23-write .frames li{line-height:1.12}#s23-write .bank{gap:8px 12px}
+/* slide 3: the prediction with its timer, the CK-12 card and the two-questions card each fill the room on their frame (css-83, adapted) */
 #s03-pr.on{flex:1 1 auto;align-items:stretch}#s03-pr>.card{display:flex;flex-direction:column;justify-content:center;gap:24px;padding:28px 48px}
 #s03-pr .big{font-size:60px;line-height:1.15;margin:0}#s03-pr .frames{margin:0}#s03-pr .frames li{font-size:48px;line-height:1.2}#s03-pr>.timer{align-self:center}
-#s03-tp.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:28px 48px}#s03-tp>p:not(.tag){font-size:60px;line-height:1.15}
-/* slide 7: the three-kinds table over the picture area, its rows filling the room (new in 8.3) */
-.pcover>.tbl.sd{height:100%;border-spacing:0 12px}.tbl.sd td,.tbl.sd th{font-size:44px;line-height:1.15;padding:10px 26px}.tbl.sd th{font-size:36px}
-/* slide 7 (t-concept wide, no picture): the solutions table, the prediction under it (css-71's timeline column) */
-.tlcol{display:flex;flex-direction:column;gap:16px;height:100%}
-.tlcol>.blk:not(.on){display:none}.tlcol>.card{flex:none}.tlcol .card .big{font-size:48px;line-height:1.15;margin:0}
-.tbl.sol{border-spacing:0 10px}.tbl.sol td{font-size:44px;line-height:1.15;padding:12px 24px}.tbl.sol td:first-child{width:300px}.tbl.sol .tv{display:inline}
-#s07-pr.on{flex:1 1 auto;padding:16px 36px;display:flex;flex-direction:column;justify-content:center}
+#s03-tp.on,#s03-tq.on{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:28px 48px}#s03-tp>p:not(.tag),#s03-tq>p:not(.tag){font-size:60px;line-height:1.15}
+/* new in 8.4: a card over the picture area whose lines show one per frame (slides 10, 12 and 15), each line its own paragraph at 52 px;
+   a working breaks only after its "=" */
+.pcover>.card.lines{gap:14px}.pcover>.card.lines>p:not(.tag){margin:0}
+/* new in 8.4: slide 17's variables table over the picture area, its three rows filling the room; the variable's name in the first column */
+.pcover>.tbl.var{height:100%;border-spacing:0 14px}.tbl.var th,.tbl.var td{font-size:48px;line-height:1.15;padding:12px 30px;text-align:left}
+.tbl.var th{width:34%;font-size:44px}
 /* slide 13 (t-summary tfill): the chain in the 540 px column right of the picture; the write card takes its place */
 #s13 .pcol>.simcap{text-align:center}
 .s13l{display:flex;flex-direction:column;min-width:0;min-height:0}.s13l>.pcol{flex:1 1 auto}

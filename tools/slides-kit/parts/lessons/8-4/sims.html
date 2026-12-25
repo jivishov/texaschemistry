@@ -488,10 +488,17 @@ sim84('cube',['whole','cut2/still','cut2','mm/still','mm','wedo','sum/blank','su
         fade(g,vis(p.x),()=>{const l=lab(g,'new faces',R.x0+24,cy,{align:'left',color:ink});leader(g,l.x1+10,cy,cx,cy);U.push([uni(l,...F.map(q=>rb(q[0]-1,q[1]-1,2,2))),'new faces']);
           const later=boxes.slice(boxes.indexOf(nf)+1),pts=[[cx,cy],...F.map(q=>[lerp(q[0],cx,.12),lerp(q[1],cy,.12)])];
           geo('named',[{face:F,minW:minWidth(F),covered:pts.some(([x,y])=>later.some(B=>inPoly(x,y,B.hex))),cut:true}])})}
-      const X0=R.x0+880;let y=R.y0+40;const C=[];
-      fade(g,vis(1-p.cl),()=>C.push(...chips([[T('edge 1 cm')],[T('each face '),T(cm2(1),A)],[T('area '),T(cm2(6),A)]],X0,y+40)));
-      fade(g,vis(p.cl),()=>C.push(lab(g,'2 pieces along each edge',X0,y+20,{align:'left',color:ink})));
-      fade(g,vis(p.c1),()=>C.push(...chips([[T('8 cubes, each 0.5 cm')],[T('each '),T(cm2(1.5),A)],[T(cm2(12),A),T(' in all')]],X0,y+80)));
+      /* the whole cube's numbers spread over the room it will explode into (RULES: animations fill their column): "edge 1 cm" at the
+         left with a leader to the cube's left vertical edge, "each face 1 cm²" at the top right with a leader to the top face, "area 6
+         cm²" at the bottom right; they stay while the cut lines are drawn and give way to the 8 cubes' numbers at the top right */
+      const X0=R.x0+880,C=[];
+      if(!exploded){const F=boxes[0].F,P=[...F.x,...F.y,...F.z],mx=Math.min(...P.map(q=>q[0])),ey=P.filter(q=>q[0]<mx+1).map(q=>q[1]),my=(Math.min(...ey)+Math.max(...ey))/2;
+        const tc=[F.y.reduce((a,q)=>a+q[0],0)/4,F.y.reduce((a,q)=>a+q[1],0)/4];
+        fade(g,vis(1-p.x),()=>{const l=lab(g,'edge 1 cm',R.x0+24,my,{align:'left',color:ink});leader(g,l.x1+10,my,mx-8,my);C.push(l);
+          const c=chipAt(g,[[T('each face '),T(cm2(1),A)]],X0,R.y0+20,g.c('muted'));leader(g,c.x0-8,(c.y0+c.y1)/2,tc[0]+6,tc[1]);C.push(c);
+          C.push(chipAt(g,[[T('area '),T(cm2(6),A)]],X0,R.y0+R.H-20-(PX+34),g.c('muted')))})}
+      fade(g,vis(p.cl),()=>C.push(lab(g,'2 pieces along each edge',X0,oy+10,{align:'left',color:ink})));
+      fade(g,vis(p.c1),()=>C.push(...chips([[T('8 cubes, each 0.5 cm')],[T('each '),T(cm2(1.5),A)],[T(cm2(12),A),T(' in all')]],X0,R.y0+20)));
       const hx=isoHex(isoP(ox,oy,s),{x0:-LH/2,x1:LH/2,y0:-LV/2,y1:LV/2,z0:-LH/2,z1:LH/2});geo('scale',{s,ox,oy});
       U.push([uni(...hx.map(([x,y])=>rb(x-2,y-2,4,4))),'the cube'],[uni(...C),'the numbers']);return U}
     if(sc==='m'||sc==='w'){const [E,n]=CUT[I.stage],s=Math.min(280,R.H/2-20)/E,ox=R.x0+320,oy=R.y0+R.H/2,b={x0:-E/2,x1:E/2,y0:-E/2,y1:E/2,z0:-E/2,z1:E/2};
@@ -596,14 +603,14 @@ sim84('trace',TST,TPAR,
     fade(g,chart,()=>labels.push(...taxes(g,P,R)));
     /* the tea glasses: large on tea3, icons at the left of the chart from axes on */
     if(S.ax==='tea'){const kinds=['iced','room','hot'],e=ease(clamp(p.ch,0,1));
-      kinds.forEach((k,i)=>{const big={x:R.x0+R.W*[.2,.5,.8][i]-110,y:R.y0+130,w:220,h:Math.min(290,R.H-210)},ic={x:R.x0+8,y:P.y0+P.H*[1/6,3/6,5/6][i]-40,w:62,h:80};
+      kinds.forEach((k,i)=>{const big={x:R.x0+R.W*[.15,.5,.85][i]-120,y:R.y0+130,w:240,h:Math.min(290,R.H-210)},ic={x:R.x0+8,y:P.y0+P.H*[1/6,3/6,5/6][i]-40,w:62,h:80};
         const q={x:lerp(big.x,ic.x,e),y:lerp(big.y,ic.y,e),w:lerp(big.w,ic.w,e),h:lerp(big.h,ic.h,e)};
         const r=run(k,0),lumpS=p.lump>=1?1:clamp(1-(1-p.lump)*A.xmax/r.tEnd,0,1);
         const V=glass(g,q.x,q.y,q.w,q.h,k,lumpS,st);geoP('glasses',{k,inner:V.inner,lump:lumpS});
         fade(g,vis(1-p.ch),()=>{const b=pline(g,nameOf(g,k)[0],q.x+q.w/2,q.y+q.h+40,'center');labels.push(b)});
         fade(g,vis(p.ch),()=>{const b=pline(g,nameOf(g,k)[0],ic.x+ic.w+16,ic.y+ic.h/2,'left');labels.push(b)})});
       fade(g,vis(1-p.ch),()=>labels.push(chipC(g,[[['each: ',ink],[gT(5,0),g.c('warm')],[' of sugar in ',ink],[gT(100,0),g.c('warm')],[' of water',ink]]],R.x0+R.W/2,R.y0+14,g.c('muted'),{px:36})));
-      if(p.ch<=.01)return [[uni(...labels.filter(Boolean),rb(R.x0+R.W*.2-120,R.y0+100,R.W*.6+240,R.H-140)),'three glasses of tea']]}
+      if(p.ch<=.01)return [[uni(...labels.filter(Boolean),rb(R.x0+R.W*.15-130,R.y0+100,R.W*.7+260,R.H-140)),'three glasses of tea']]}
     /* the jars */
     const jars=[];
     ['jar20','jar40','we8','we9'].forEach(k=>{const a=p['j_'+k];if(a==null||a<=.01)return;const S2=SAMP[k];

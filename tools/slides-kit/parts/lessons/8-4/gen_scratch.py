@@ -13,7 +13,7 @@ ORDER = [
     ('tea', ['pour', 'later']),
     ('surface', ['crystal', 'hit', 'warm/still', 'warm', 'still', 'stir', 'three']),
     ('pieces', ['same', 'drop/still', 'drop']),
-    ('cube', ['whole', 'cut2/still', 'cut2', 'mm/still', 'mm', 'wedo', 'sum/blank', 'sum']),
+    ('cube', ['whole', 'cut2/still', 'cut2', 'mm/still', 'mm', 'wedo', 'sum', 'sum/blank']),
     ('trace', ['tea3', 'axes', 'race', 'stir', 'jar/still', 'jar', 'jar/stir', 'jar/warm', 'ex/ido/still', 'ex/ido', 'ex/wedo/still', 'ex/wedo']),
     ('fair', ['flaw/still', 'flaw', 'plan', 'end', 'time', 'repeat']),
 ]
