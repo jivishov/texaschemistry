@@ -13,6 +13,7 @@ The Unit 3 deck `unit3/slides-3-1.html` (Lesson 3.1, the first Unit 3 deck) is b
 The Unit 8 deck `unit8/slides-8-1.html` (Lesson 8.1, the first Unit 8 deck; its lesson text is `unit8/lesson-8-1.html`, there is no reading file) is built and audited the same way; `docs/handoff-8-1.md` is its handoff, with the Unit 8 color code.
 The Unit 8 deck `unit8/slides-8-2.html` (Lesson 8.2, Electrolytes and nonelectrolytes; its lesson text is `unit8/lesson-8-2.html`) is built and audited the same way, on 8.1's parts and color code; `docs/handoff-8-2.md` is its handoff.
 The Unit 8 deck `unit8/slides-8-3.html` (Lesson 8.3; its lesson text is `unit8/lesson-8-3.html`, there is no reading file) is built and audited the same way; `docs/handoff-8-3.md` is its handoff.
+The Unit 9 deck `unit9/slides-9-1.html` (Lesson 9.1, What makes an acid or a base; its lesson text is `unit9/lesson-9-1.html`, there is no reading file) is built and audited the same way, with its own cross-check form (`audits/xcheck-unit9.js`, below, "Cross-check forms"); `docs/handoff-9-1.md` is its handoff, with the Unit 9 color code.
 
 No path in the kit is absolute. `build.py` and `suite.py` find the repo root two folders above themselves (`../..`); the audits get
 every path from the environment that `suite.py` sets. If the repo moves, nothing in the kit changes. No absolute path remains:
@@ -33,12 +34,13 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `parts/lessons/<U>-<L>/chem.js` | the lesson's chemistry audit (`meta()` of each placed animation, checked against the reading's data) |
 | `parts/lessons/<U>-<L>/zoomchecks.js` | optional: the teacher's explicit zoom checks for this deck (`module.exports=(rec,{has,cnt})=>[[name, ok], …]`), run by the zoom audit after its two generic checks |
 | `parts/lessons/<U>-<L>/scratch.html` | animation test bench: scratch slides of every stage (never in a repo deck) |
-| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (1.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 6.5 and 6.6 have one, and so do 7.1, 7.2, 7.3 and 3.1, as do 7.4, 8.1, 8.2 and 8.3, and so do 7.5 and 7.6; 4.1's `scratch.html` is hand-written) |
+| `parts/lessons/<U>-<L>/gen_scratch.py` | optional: writes `scratch.html` (1.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3, 6.4, 6.5 and 6.6 have one, and so do 7.1, 7.2, 7.3 and 3.1, as do 7.4, 8.1, 8.2 and 8.3, and so do 7.5 and 7.6, and 9.1; 4.1's `scratch.html` is hand-written) |
 | `registry.json` | every built deck: file, head strings, periods, checks, markers, audit settings (fields below) |
 | `build.py` | assembles decks (repo, `--out`, `--scratch`) |
 | `suite.py` | runs a deck's audits and writes logs, JSON, screenshots and sheets outside the repo |
 | `audits/` | `lib.js` (shared helpers) and the audits: walk, back, fonts, keys, readability, print, render3d, extras, timing, supgap, zoom, click, layout (with the overlap check), contact, zoomsheet, xcheck (Unit 4, Unit 5 and Unit 6 blueprint forms), units, cycle. Unit 7 decks use the `unit6` form. |
 | `audits/xcheck-unit2.js` | xcheck's Unit 2 blueprint form (`"unit2"`), loaded by `audits/xcheck.js` (below, "The blueprint cross-check") |
+| `audits/xcheck-unit9.js` | the Unit 9 blueprint form (`"unit9"`), a standalone audit that `suite.py` runs in place of `audits/xcheck.js` for an entry whose `blueprint.script` names it (below, "Cross-check forms") |
 | `split_parts.py` | splits a built deck back into its parts |
 | `docs/handoff-1-1.md` | the 1.1 handoff (deck facts, timers, animations and stages, the Unit 1 color code, the aquarium, the studies lanes, the jar test, the law-and-theory model, the lab, the SDS and the pictograms, captions, limitations, blueprint form) |
 | `docs/handoff-4-1-4-2.md` | the 4.1 and 4.2 handoff (clicker map, animations, limitations) |
@@ -65,6 +67,7 @@ history (its first line says so). The examples below write `<scratchpad>` for a 
 | `docs/handoff-8-1.md` | the 8.1 handoff (deck facts, timers, the nine animations and what each of their 45 stages shows, the Unit 8 color code with its contrast, the data and where it comes from, the bench, the blueprint form and the lines each later lesson adds, what to copy for 8.2 to 8.6, the layout lessons of the first render) |
 | `docs/handoff-8-2.md` | the 8.2 handoff (deck facts, timers, the seven animations and what each of their 42 stages shows, the color additions to 8.1's code, the data and where it comes from, the bench and its checks, the layout lessons for 8.3 to 8.6) |
 | `docs/handoff-8-3.md` | the 8.3 handoff (deck facts, timers, the seven animations and what each of their 46 stages shows, the color code additions (`--temp`, the seven curve tints) with contrast in both themes, the data and its sources, the bench, the blueprint lines, the layout lessons) |
+| `docs/handoff-9-1.md` | the 9.1 handoff (deck facts, timers, the five animations and their 44 stages, the copied 6.1 block and what changed, sizes and geometries, the Unit 9 color code with its legend, caption rule and contrast in both themes and the entries for 9.2 to 9.5, the cross-check form `unit9`, the bench, limitations, what 9.2 to 9.5 reuse, the teacher's screen rule) |
 
 ## Build
 ```sh
@@ -94,6 +97,7 @@ python3 build.py 3 1                                   # 3.1 -> unit3/slides-3-1
 python3 build.py 8 1                                   # 8.1 -> unit8/slides-8-1.html
 python3 build.py 8 2                                   # 8.2 -> unit8/slides-8-2.html
 python3 build.py 8 3                                   # 8.3 -> unit8/slides-8-3.html
+python3 build.py 9 1                                   # 9.1 -> unit9/slides-9-1.html
 python3 build.py --all                                 # every registered deck
 python3 build.py 4 2 --out /path/outside/deck42.html   # the same deck, written elsewhere
 python3 build.py 4 2 --scratch --out /path/outside/scratch42.html   # the 4.2 animation bench (runs gen_scratch.py first)
@@ -141,6 +145,7 @@ Lesson 3.1 (built, `unit3/slides-3-1.html`): `01-head-31`, `02-runtime`, `02b-sh
 Lesson 8.1 (built, `unit8/slides-8-1.html`): `01-head-81`, `02-runtime`, `02b-shared`, `sims-81`, `slides-81`, and the CSS marker `css-81` (it has a `css.css`). Its `views/` folder holds the scripts that searched and re-check the fixed 3D views (`check-views.py`); build.py does not read it.
 Lesson 8.2 (built, `unit8/slides-8-2.html`): `01-head-82`, `02-runtime`, `02b-shared`, `sims-82`, `slides-82`, and the CSS marker `css-82` (it has a `css.css`).
 Lesson 8.3 (built, `unit8/slides-8-3.html`): `01-head-83`, `02-runtime`, `02b-shared`, `sims-83`, `slides-83`, and the CSS marker `css-83` (it has a `css.css`).
+Lesson 9.1 (built, `unit9/slides-9-1.html`): `01-head-91`, `02-runtime`, `02b-shared`, `sims-91`, `slides-91`, and the CSS marker `css-91` (it has a `css.css`).
 
 ## Test
 Needs Node with Playwright and Chromium (`require('playwright')`, `chromium.launch()`; in a Claude cloud session both are installed:
@@ -287,6 +292,15 @@ The registry's `blueprint.form` names how `unit<U>/blueprint.html` prints a deck
   row's objectives (`docs/handoff-2-2.md`, "The Unit 2 form for the shared section").
 - All forms: the rate slide's review lines, every "slide N" mention (`mentions`) and the footer cues "slide N: title" of the walk.
 
+#### Cross-check forms
+A form can live in its own file. The registry's `blueprint.script` names it (`"script": "audits/xcheck-unit9.js"`), and `suite.py`
+runs that file for the xcheck step in place of `audits/xcheck.js`, with the same `XCHECK` and `OUT`; an entry without `script` runs
+`xcheck.js` as before. Form `"unit9"` (`audits/xcheck-unit9.js`) is for blueprints with no deck line and no slide numbers (Unit 9):
+it asserts what the blueprint does print (the lesson's objectives table with its TEKS and "§9.1.k" Reading cells, the lesson-map
+row, the matrix rows, the Checks table against the deck's check cards and their `data-item`, the Vocabulary table against the word
+cards) and checks the slide numbers, check count and period split against the deck and the registry, with the shared part (rate
+slide, mentions, footer cues) copied from `xcheck.js`. Its dry run is the 9.1 example below (`docs/handoff-9-1.md`, "The cross-check form "unit9"").
+
 A dry run reads a Unit 5 or Unit 6 blueprint without a deck and prints the numbers it parsed (exit 1 if something is not found):
 A Unit 2 blueprint (form `"unit2"`) has a dry run too; its example, for 2.1, is the last one below.
 ```sh
@@ -354,6 +368,9 @@ XCHECK='[{"lesson": "8.2", "blueprint": "../../unit8/blueprint.html", "section":
 XCHECK='[{"lesson": "8.3", "blueprint": "../../unit8/blueprint.html", "section": "l83", "next": "l84", "form": "unit6",
   "teks_rows": {"C.11(B)": ["8.3.1", "8.3.3"], "C.11(C)": ["8.3.2", "8.3.4"]}, "objectives": ["8.3.1", "8.3.2", "8.3.3", "8.3.4"]}]' \
   node audits/xcheck.js --dry          # the same for 8.3
+XCHECK='[{"lesson": "9.1", "blueprint": "../../unit9/blueprint.html", "section": "l91", "next": "l92", "form": "unit9",
+  "teks_rows": {"C.12(B)": ["9.1.1", "9.1.2", "9.1.3", "9.1.4"]}, "objectives": ["9.1.1", "9.1.2", "9.1.3", "9.1.4"]}]' \
+  node audits/xcheck-unit9.js --dry     # the Unit 9 form (its own file, above): what the blueprint prints for 9.1, with no deck
 ```
 
 ## registry.json

@@ -49,7 +49,7 @@ Object.entries(ROLES).forEach(([k,r])=>{if(!r.acid||!r.base||!r.atoms||!r.charge
 
 /* ---------- plan section 4: stages, names, captions ---------- */
 const CAP={pass:'A model of single particles. Atom colors show the element, not acid or base.',cloud:'A teacher demonstration in a fume hood only.',
-  tests:'A drawing of a lab test. The teacher prepares every solution.',lamp0:'A drawing.',lamp:'A drawing. Ions carry the current; whole molecules do not.'};
+  tests:'A drawing of a lab test. The teacher prepares every solution.',lamp0:'A drawing of a conductivity tester.',lamp:'A drawing. Ions carry the current; whole molecules do not.'};
 const WW_CHIP='About 2 in every billion are ionized at 25'+NB+'°C.';
 const ORDER={catch:['still','pass','back'],cloud:['bottles','gases','cloud','solid'],tests:['two','blue','red','zinc','carb'],lamp:['acid','base','sugar','ions'],
   pass:['hcl/start','hcl/pass','hcl/ions','naoh/crystal','naoh/apart','ba/start','ba/apart','gas/start','gas/pass','gas/ions','gas/solid','gas/sum',

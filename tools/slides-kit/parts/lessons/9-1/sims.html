@@ -4,8 +4,9 @@
    conductivity tester), pass 28 (the page's Pass the proton as ball-and-stick particle scenes: hcl 3, naoh 2, ba 2, gas 5, nh3w 4,
    hf 5, ww 3, hco3 2, mea 2). Each is a Deck.sim over Deck.canvasSim with named stages; every move is a scripted tween.
    Motion (plan section 4, brief B1): a stage that moves opens at rest on its own frame and plays on the next press; a move runs key to key
-   of its scene from the drawn state of the stage before, eased in and out (the pass scenes with a quintic smootherstep, so a 2.0 s pass
-   peaks at 1.875 times its mean speed; the drawings with the runtime's cubic ease), and ends at rest; a press during a move lets it
+   of its scene from the drawn state of the stage before, eased in and out after 6% of its time at rest (the pass, back, solid and apart
+   moves with a cruise ease, its peak 1.33 times its mean speed; the other pass moves and the drawings with a quintic smootherstep), and
+   ends at rest; a press during a move lets it
    finish, rests 0.3 s, then plays the next (6.1's regroup rule, the controller mover() below); a scene change, a slide's first frame,
    Back and reduced motion draw the stage's end state at once. No sphere passes through another: the moving H's path bends up in the
    screen plane just enough (its lift, searched below) to clear every sphere it is not bonded to by 8 px.
@@ -752,10 +753,10 @@ D.sim('tests',function(host){
    ("bulb lights"; the slide's first picture, drawn at once); base: over 2.0 s it lifts, moves to the base and lowers, and the bulb lights;
    sugar: the same to the sugar water, "bulb stays dark"; ions: a close-up circle (300 px) over each beaker: H₃O⁺ (an --cat ring, "+") and
    Cl⁻ ("−"); Na⁺ (--metal, "+") and OH⁻ (an --an ring, "−"); whole sugar molecules (--metal, no badge); each ion 124 px. No conductivity
-   number. Caption: "A drawing." on the tester's stages, "A drawing. Ions carry the current; whole molecules do not." on ions (its words
+   number. Caption: "A drawing of a conductivity tester." on the tester's stages, "A drawing. Ions carry the current; whole molecules do not." on ions (its words
    are slide 7's check answer, so they wait for the answer frame).
    ===================================================================================================================================== */
-const LAMP=['acid','base','sugar','ions'],LAMP_CAP0='A drawing.',LAMP_CAP='A drawing. Ions carry the current; whole molecules do not.',LAMP_ON='#fff3a6',LAMP_MS={base:2000,sugar:2000,ions:900};
+const LAMP=['acid','base','sugar','ions'],LAMP_CAP0='A drawing of a conductivity tester.',LAMP_CAP='A drawing. Ions carry the current; whole molecules do not.',LAMP_ON='#fff3a6',LAMP_MS={base:2000,sugar:2000,ions:900};
 D.sim('lamp',function(host){
   const st=stats();let last={},capNow=null;
   return keyedSim(host,LAMP,s=>({sc:'lamp',key:LAMP.indexOf(s)}),(sc,k)=>LAMP_MS[LAMP[k+1]],softE,M=>{
