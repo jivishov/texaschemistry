@@ -141,3 +141,13 @@
 .t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:162px}
 /* the lesson's drawing colors for the mission icons (plan section 3) */
 .f-e{fill:var(--e)}.k-e{stroke:var(--e)}.k-cat{stroke:var(--cat)}.k-an{stroke:var(--an)}
+/* fix round 01a, R2 (review 01): no superscript or subscript touches a glyph of the line above or below, nor a chip's border. A text
+   block that holds one keeps its lines 1.3 apart (#stage .slide: above the slides' own line heights; the type size stays); a word-bank chip that holds one raises it less and has room
+   above it */
+#stage .slide .card p:not(.bank):has(sub),#stage .slide .card p:not(.bank):has(sup),#stage .slide .isteps li:has(sub),#stage .slide .isteps li:has(sup),#stage .slide .tbl.wu td:has(sub),#stage .slide .tbl.wu td:has(sup),#stage .slide .tbl.ydstack td:has(sub),#stage .slide .tbl.ydstack td:has(sup),#stage .slide .frames li:has(sub),#stage .slide .frames li:has(sup),#stage .slide .check .q:has(sub),#stage .slide .check .q:has(sup),#stage .slide .opt:has(sup),#stage .slide .ans:has(sub),#stage .slide .ans:has(sup),#stage .slide .caprow:has(sub),#stage .slide .caprow:has(sup),#stage .slide .ican li:has(sup),#stage .slide .wsteps li:has(sub),#stage .slide .wsteps li:has(sup),#stage .slide .steps li:has(sub),#stage .slide .steps li:has(sup){line-height:1.3}
+/* the one-line table cells (slides 10, 13, 17) and the exit ticket's one-line starters keep their tighter lines (no line above or below) */
+#stage .slide.t-exit .frames li{line-height:1.15}
+#stage .slide .bank sup{top:-.3em}#stage .slide .bank span:has(sup){padding-top:9px}#stage .slide .bank span:has(sub){padding-bottom:7px}
+/* fix round 01a, R3 (review 01): no last line of one word: Chromium's pretty wrap on all slide text, balanced lines in the captions,
+   the cap rows and the rule cards (8.2's rule, its css line 147), and the check stems (slide 11's stem kept "acid-base?" alone) */
+.slide{text-wrap-style:pretty}.slide .caprow,.slide .simcap,.slide .card.rule p.big,.slide .check .q{text-wrap-style:balance}
