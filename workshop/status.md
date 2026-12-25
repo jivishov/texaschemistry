@@ -1,6 +1,6 @@
-turn: implementer (step 01)
-step: 01 (8.4): build of the deck, brief 01, plan revision 2
-waiting_for: reports/01-deck-8-4.md
+turn: implementer (step 01a)
+step: 01a (8.4): fixes to deck 8.4 (review 01), brief 01a
+waiting_for: reports/01a-fix-8-4.md
 
 ## Handoff to a new orchestrator session
 
