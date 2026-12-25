@@ -3,7 +3,7 @@
 - **Branch** `kit/audit-gaps`, head: the commit that adds this report (after `f7481ff`). The change: `35d35ff` (gaps A and B, fixtures, `--strict-gaps`),
   `dccbcac` (README, ORCHESTRATOR), `e6f0715` (screen classes, `--small-screens-warn`, fixture B4); main merged in at `46e57b6`
   (`05f6b85`, the 7.5 tube fix), `1f62183` (`25c6322`, deck 7.6) and `f7481ff` (`d4edd1f`, decks 8.2 and 8.3): no conflict, 26 registry
-  entries, each once, every README and log line kept. Not merged into main.
+  entries, each once, every README and log line kept. Merged into main after the gate (below).
 - **What changed**: `tools/slides-kit/audits/walk.js` (gap A: the shot waits for rest after the 1,100 ms floor, up to a 6 s ceiling,
   seen by test-time instrumentation of `Deck.canvasSim`, plus lesson `playing()` and CSS animations), `audits/zoom.js` (gap B: bare
   text of every re-flowed state, main pass and every matrix cell; screen classes; `SMALL_SCREENS_WARN`), `audits/contact.js` (NOT AT
@@ -29,6 +29,12 @@
   (a 6.2 s play) and 6.5 slides 7 and 8 (five frames of regrouping batches) are shot before they end. Also at laptop sizes, but
   nothing shows: 8.3 slide 5 frame 6, the legend line "concentration: dissolved oxygen (mg/L)" runs 2 px past the legend's box in the
   1366 x 768 and 1536 x 864 cells (and the tablet cells), clean at 1920 x 1080; the shot shows it whole, nothing clipped.
+
+**MERGED** into main at `fc64766b` (`--no-ff`, `kit/audit-gaps` at `c2301496` onto main `d4edd1f1`), pushed 2026-12-25 05:23 UTC.
+The gate was accepted with one change, made before the merge (`c2301496`): new workshops run their suites with `--strict-gaps
+--small-screens-warn` (README, ORCHESTRATOR), 1024 x 768 stays a tablet, and the README notes it is also XGA and how to reclassify
+it. Main had not moved since `d4edd1f1`. Fixtures 6 of 6 before the merge; `build.py --all` on the merged main: 26 decks
+byte-identical, tree clean. No deck fixed.
 
 # Kit audit gaps A and B: the change and what it finds on every registered deck
 
