@@ -50,9 +50,9 @@ module.exports=(rec,{has,cnt})=>{
     &&kind(6,5,'card','s06-cap')&&[1,2].every(f=>kind(18,f,'card','s18-i'))],
   ['the graph: the axes, the line and its chip on every graph frame (slide 7 frames 1 to 5); group 17 ringed (7.4, 7.5) and group 1 ringed (7.5) on their frames only',
     all(7,rg(1,5),['the axes','the line','chip 1'])&&all(7,[4,5],['group 17 ringed'])&&none(7,[1,2,3],'group 17 ringed')&&part(7,5,'group 1 ringed')&&none(7,rg(1,4),'group 1 ringed')],
-  ['the table: the table and the f rows on every table frame (slide 8 frames 0 to 3, slide 12 frames 0 and 1, slide 17 frame 6); the legend bar and the no-value key (8.0 to 8.3); the summary arrows with their chips (12.0, 12.1: across, down, "metals faster", "groups 1 and 2"); the two-trends arrows with their chips (17.6: down, up, "react faster down", "reacts faster up", "metals lose", "halogens gain")',
+  ['the table: the table and the f rows on every table frame (slide 8 frames 0 to 3, slide 12 frames 0 and 1, slide 17 frame 6); the legend bar and the no-value key (8.0 to 8.3); the summary arrows with their chips (12.0, 12.1: across, down, "metals faster", "groups 1 and 2"); the two-trends arrows with their chips (17.6: down, up, "react faster down", "react faster up", "metals lose", "halogens gain")',
     all(8,rg(0,3),['the table','the f rows','the legend bar','no value'])&&all(12,[0,1],['the table','the f rows','the across arrow','the down arrow','metals faster','groups 1 and 2'])
-    &&all(17,[6],['the table','the f rows','the down arrow','the up arrow','react faster down','reacts faster up','metals lose','halogens gain'],'s17-sim2')],
+    &&all(17,[6],['the table','the f rows','the down arrow','the up arrow','react faster down','react faster up','metals lose','halogens gain'],'s17-sim2')],
   ['the atoms: each atom of a pair a unit (slide 9: lithium and fluorine on frames 1 to 3, chlorine and iodine on 4; slide 11: lithium and cesium on 1 to 4; slide 17: fluorine and iodine on 1 to 4) with its caption card',
     all(9,rg(1,3),['lithium','fluorine'])&&all(9,[4],['chlorine','iodine'])&&none(9,[1,2,3],'iodine')&&all(11,rg(1,4),['lithium','cesium'])&&all(17,rg(1,4),['fluorine','iodine'],'s17-sim')
     &&CAPS.every(([s,fs,id])=>fs.every(f=>kind(s,f,'card',id)))],

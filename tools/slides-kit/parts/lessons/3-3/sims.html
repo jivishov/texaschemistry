@@ -546,13 +546,13 @@ D.sim('graph',function(host){
       faster down the group". two (slide 17's wide picture): the reading's opener figure: the table neutral (--card2 cells) with groups
       1 and 2 (hydrogen apart) and 17 in 3.1's category colors (alkali, alkaline earth, halogen: the color mixed with --card by --tmix,
       a 2 px edge darkened by --tedge), an arrow down beside groups 1 and 2 with "react faster down the group", an arrow up beside group
-      17 (a lane opened between groups 17 and 18) with "reacts faster up the group", the chips "metals lose electrons" and "halogens gain
+      17 (a lane opened between groups 17 and 18) with "react faster up the group", the chips "metals lose electrons" and "halogens gain
       one". On two the pitch narrows (73 px in the 52/48 slide's body) so the lane between groups 17 and 18 and the down arrow left of the period numbers fit the room.
    stages: encolor, icolor, rcolor, ensum, two */
 const PTS=['encolor','icolor','rcolor','ensum','two'];
 const PTRAMP={encolor:'n',icolor:'i',rcolor:'r',ensum:'n',two:null};
 const PTT={nov1:'no value in',nov2:'this data set',rises:'rises',falls:'falls',metals:'metals: faster down the group',
-  down:'react faster down the group',up:'reacts faster up the group',lose:'metals lose electrons',gain:'halogens gain one',
+  down:'react faster down the group',up:'react faster up the group',lose:'metals lose electrons',gain:'halogens gain one',
   name:{n:GRT.ye,i:GQ.i.title,r:GQ.r.title}};
 const PTEL=Array.from({length:118},(_,i)=>{const z=i+1,q=pos(z);return {z,sym:SYM[i],p:q.p,g:q.g,f:q.f||null}});
 /* 3.1's category colors for the opener figure (the readings' palette, css-31's --c-alkali, --c-alkaline, --c-halogen) */
@@ -599,7 +599,7 @@ D.sim('ptable',function(host){
       const b=putW('metals',PTT.metals,H.x0+8,yC,{align:'left'},'metals faster');units.push(ub(uni2(b,{x0:G.cx(1)-14,y0:G.ry(2)-14,x1:G.cx(2)+CW+14,y1:G.ry(7)+CHh+14}),'groups 1 and 2'))}
     if(two){const dx=G.tx-20,top=G.ry(2)+4,bot=G.ry(7)+CHh-4,ux=G.cx(17)+CW+G.LANE/2+1,utop=G.ry(2)+4,ubot=G.ry(7)+CHh-4;
       P('arrows2',()=>{arrow(g,dx,top,dx,bot,g.c('ink'),5);arrow(g,ux,ubot,ux,utop,g.c('ink'),5);facts.arrows={down:{x:r2(dx),from:r2(top),to:r2(bot)},up:{x:r2(ux),from:r2(ubot),to:r2(utop)}}});
-      const bd=putW('down',PTT.down,G.cx(2)+4,yA,{align:'left'},'react faster down');const bu=putW('up',PTT.up,G.cx(17)+CW,yA,{align:'right'},'reacts faster up');
+      const bd=putW('down',PTT.down,G.cx(2)+4,yA,{align:'left'},'react faster down');const bu=putW('up',PTT.up,G.cx(17)+CW,yA,{align:'right'},'react faster up');
       units.push(ub(uni2(bd,{x0:dx-12,y0:top,x1:dx+12,y1:bot}),'the down arrow'));units.push(ub(uni2(bu,{x0:ux-12,y0:utop,x1:ux+12,y1:ubot}),'the up arrow'));
       putW('lose',PTT.lose,H.x0+8,yB,{align:'left'},'metals lose');putW('gain',PTT.gain,H.x1-8,yC,{align:'right'},'halogens gain');
       facts.tinted={1:'alkali',2:'alkaline earth',17:'halogen'};facts.lane=G.LANE}
@@ -617,7 +617,8 @@ D.sim('ptable',function(host){
       levels(); inner = Z − outer. Two atoms side by side, each with its chip rows under it (the counts as chips: --an "N inner
       electrons", --e "N protons"; the stage's value chip: --eng, --ien or --rad). Slide 9: enLF (lithium 128 pm and fluorine 57 pm, both
       level 2 outside 2 inner electrons; on each outer circle, on the side facing the other atom, a shared pair: the atom's own electron
-      and its partner, side by side), enLF2 (--eng pull arrows from the nucleus to the pair, fluorine's thicker; "3 protons", "9
+      and its partner, side by side; on all three en stages the word chip "shared pair" with a dashed leader to each atom's pair, review
+      02), enLF2 (--eng pull arrows from the nucleus to the pair, fluorine's thicker; "3 protons", "9
       protons", "0.98", "3.98"), enCI (chlorine 102 pm, level 3, 10 inner, and iodine 139 pm, level 5, 46 inner; iodine's band brighter;
       "17 protons", "53 protons", "3.16", "2.66", chlorine's arrow thicker). Slide 11: lose0 (lithium 128 pm, 2 inner, and cesium 244 pm,
       54 inner, level 6; the outer electron on each outer circle, on the outer side), lose1 (plays, 900 ms: each outer electron moves
@@ -636,8 +637,9 @@ const ACH={inner:z=>innerN(z)+' inner electrons',prot:z=>z+' protons'};
 D.sim('atom',function(host){
   /* the nucleus radius: the "+Z" label's em box (36 px tall) inside the disc */
   const rnOf=(g,z)=>Math.max(26,Math.ceil(Math.hypot(lineW(g,'+'+z)/2,18)+1));
-  function lay(g,R,s){const grp=AGRP[s],zs=AZ[s],capN=Math.max(capLines(g,R,[CAP.model]).length,capLines(g,R,[CAP.ion]).length),capT=R.y1-capH(capN);
-    const out=grp==='en'?12:grp==='lose'?OUT_L+18:OUT_G+18,TT=grp==='lose'?56:78,Hav=capT-8-R.y0-TT-24-2*58-6,pm=zs.map(rad);
+  function lay(g,R,s,spb){const grp=AGRP[s],zs=AZ[s],capN=Math.max(capLines(g,R,[CAP.model]).length,capLines(g,R,[CAP.ion]).length),capT=R.y1-capH(capN);
+    /* spb (en stages): a band over the titles, as small as gives the "shared pair" chip a place clear of both atoms' zoom crops (spBand) */
+    const out=grp==='en'?12:grp==='lose'?OUT_L+18:OUT_G+18,TT=(grp==='lose'?56:78)+(spb||0),Hav=capT-8-R.y0-TT-24-2*58-6,pm=zs.map(rad);
     let sc=Math.min(Hav/(2*Math.max(...pm)),(R.W-16-2*out-24)/(2*(pm[0]+pm[1])));sc=Math.floor(sc*1000)/1000;
     const Rs=pm.map(v=>v*sc),Rmax=Math.max(...Rs),cy=R.y0+TT+Rmax,cxs=[R.x0+8+out+Rs[0],R.x1-8-out-Rs[1]];
     /* the outward angle of each atom (0: right) and the side facing the other atom */
@@ -662,22 +664,63 @@ D.sim('atom',function(host){
   function title(g,M,q,top){const sy=SYM[M.z-1],w1=lineW(g,sy,48),wi=tw(g,sy,52)+tw(g,'+',36)+4,wn=Math.max(w1,q?wi:w1),w2=lineW(g,NAME[M.z]),W=wn+16+w2,y=M.cy-M.R-(top?48:26),x0=M.cx-W/2;
     return {draw:a=>{a=a||0;const ao=1-clamp(a/.45,0,1),ai=clamp((a-.55)/.45,0,1);fade(g,ao,()=>say(g,sy,x0,y,48,{align:'left'}));if(q)fade(g,ai,()=>g.chem(sy+'^'+q,x0,y,52,{align:'left',color:g.c('ink')}));
       lab(g,NAME[M.z],x0+wn+16,y,{align:'left'})},box:{x0,x1:x0+W,y0:y-30,y1:y+26}}}
-  function plan(g,s,R,p,I,st){const L=lay(g,R,s),grp=L.grp,parts=[],units=[],facts={models:[],scale:L.sc};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
-    const play=(s==='lose1'||s==='gain1')&&I.playing,k=play?I.k:1,ek=ease(clamp(k/.75,0,1)),tail=play?clamp((k-.75)/.25,0,1):1;
-    const ion=s==='lose1'||s==='gain1',q=s==='lose1'?'+':s==='gain1'?'−':null,heavy=L.zs[enH(L.zs[0])>enH(L.zs[1])?0:1];
-    /* the chip rows under each atom: [row 0 chips, row 1 chips], each chip [text, token] */
+  /* the en stages' "shared pair" chip (review 02, call 24): one word chip (share's schip, SHT.pair) with a dashed leader to each atom's
+     pair. Placed by a search: the lowest place above the pairs, then nearest the middle between them, with the chip and its 2 px edge inside the room and
+     12 px or more from every title, chip, outer circle and electron (O: boxes and discs) and 12 px or more outside each atom's zoom box
+     (O.zones: its title, its circle with the electrons and 4 px, its chips, all with the unit's 8 px pad), so a zoomed atom's crop never
+     slices the chip (spBand() gives lay() the smallest band over the titles that lets it). Each leader runs from 4 px under the chip to
+     4 px off its atom's upper pair disc, coming from the gap's side (the left atom's from the right, the right atom's from the left), and
+     stays 6 px or more off every box and 4 px or more off every disc, the outer circles included (so off every ring, nucleus and pull
+     arrow inside them). Cached per stage and room; null when no place is found (then fits is false). */
+  const SPC={};
+  function sharedPair(g,R,L,s,O,capT,spb){const w=chipW(g,SHT.pair,36),h=chipH(g,SHT.pair,36),key=s+'|'+Math.round(R.W)+'|'+Math.round(R.H)+'|'+Math.round(w)+'|'+spb;if(key in SPC)return SPC[key];
+    const U=L.M.map(M=>{const d=Math.asin(19/M.R)/DEG;return [at(M,M.inA-d,M.R),at(M,M.inA+d,M.R)].sort((a,b)=>a[1]-b[1])[0]});
+    const dPt=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),segPt=(a,b,p)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1])};
+    const segBox=(a,b,B,m)=>{const x0=B.x0-m,x1=B.x1+m,y0=B.y0-m,y1=B.y1+m;let t0=0,t1=1;const dx=b[0]-a[0],dy=b[1]-a[1];
+      for(const [pp,qq] of [[-dx,a[0]-x0],[dx,x1-a[0]],[-dy,a[1]-y0],[dy,y1-a[1]]]){if(pp===0){if(qq<0)return false}else{const r=qq/pp;if(pp<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}return true};
+    const boxDisc=(B,d)=>Math.hypot(clamp(d.cx,B.x0,B.x1)-d.cx,clamp(d.cy,B.y0,B.y1)-d.cy);
+    const xm=(U[0][0]+U[1][0])/2,yHi=Math.min(U[0][1],U[1][1])-18-12-h/2;let out=null;
+    for(let cy=yHi;cy>=R.y0+h/2&&!out;cy-=2)for(let n=0;n<=160&&!out;n++){const cx=xm+(n%2?1:-1)*2*Math.ceil(n/2),b={x0:cx-w/2,x1:cx+w/2,y0:cy-h/2,y1:cy+h/2};
+      if(b.x0<R.x0+1||b.x1>R.x1-1||b.y0<R.y0+1||b.y1>capT-12)continue;if(O.boxes.some(o=>hitB(o,b,12))||O.discs.some(d=>boxDisc(b,d)<d.r+12)||O.zones.some(o=>hitB(o,b,12)))continue;
+      const bad=l=>O.boxes.some(o=>segBox(l.E,l.S,o,6))||O.discs.some(d=>segPt(l.E,l.S,[d.cx,d.cy])<d.r+4-.01);
+      const LD=U.map((D,i)=>{for(const kk of [.25,.35,.45,.15,.55]){const dy=D[1]-(b.y1+4),sx=clamp(i?D[0]-kk*dy:D[0]+kk*dy,b.x0+16,b.x1-16),S=[sx,b.y1+4],len=dPt(S,D),
+        l={S,E:[D[0]+(S[0]-D[0])/len*22,D[1]+(S[1]-D[1])/len*22],D};if(!bad(l))return l}return null});
+      if(LD.some(l=>!l)||!(LD[0].S[0]<LD[1].S[0]-12))continue;
+      out={box:b,cx,cy,leaders:LD}}
+    return SPC[key]=out}
+  /* the chip rows under each atom: [row 0 chips, row 1 chips], each chip [text, token] */
+  const CWa=(g,t)=>chipW(g,t,36,{pad:14});
+  function rowsOf(g,R,s,L){const grp=L.grp,q=s==='lose1'?'+':s==='gain1'?'−':null;
     const rows=M=>{const z=M.z,r0=[[ACH.inner(z),'an']],r1=[];
       if(s==='enLF2'||s==='enCI')r1.push([ACH.prot(z),'e'],[enS(z),'eng']);if(s==='lose1')r1.push([ien(z)+' kJ/mol','ien']);if(s==='gain1')r1.push([rad(z)+' pm','rad']);return [r0,r1]};
     /* the rows start 6 px under the electrons on each atom's own circle (a zoom crop is a rectangle): the left atom's rows stay 34 px or more left of
        the right atom's circle, moving left first and going to two lines when one chip is still too wide; the right atom's rows stay
        16 px or more right of all the left atom's drawing */
-    const CW=t=>chipW(g,t,36,{pad:14}),CH=t=>chipH(g,t,36,{pad:14}),rw=r=>r.reduce((a,[t])=>a+CW(t),0)+12*Math.max(0,r.length-1);
+    const CW=t=>CWa(g,t),CH=t=>chipH(g,t,36,{pad:14}),rw=r=>r.reduce((a,[t])=>a+CW(t),0)+12*Math.max(0,r.length-1);
     const lim0=L.M[1].cx-L.M[1].R-34-(R.x0+8),two=t=>[t.slice(0,t.lastIndexOf(' ')),t.slice(t.lastIndexOf(' ')+1)];
     const RS=L.M.map((M,i)=>rows(M).map(r=>i===0&&r.length===1&&rw(r)>lim0&&r[0][0].includes(' ')?[[two(r[0][0]),r[0][1]]]:r));
     const M0=L.M[0],T0=title(g,M0,q,grp!=='lose'&&eAngles(M0,grp).some(a=>Math.sin(a*DEG)<-.6)).box,PL=[];let right0=0;
     L.M.forEach((M,i)=>{let y=M.cy+M.R+24;PL[i]=RS[i].map(r=>{if(!r.length)return null;const w=rw(r),h=Math.max(...r.map(([t])=>CH(t)));let x=clamp(M.cx-w/2,R.x0+8,R.x1-8-w);
       if(i===0)x=Math.max(R.x0+8,Math.min(x,R.x0+8+lim0-w));else x=Math.min(R.x1-8-w,Math.max(x,right0+16));const o={x,y:y+h/2,w};y+=h+6;return o});
       if(i===0)right0=Math.max(M.cx+M.R+22,T0.x1,...PL[0].filter(Boolean).map(o=>o.x+o.w))});
+    return {RS,PL}}
+  /* the en stages' "shared pair" chip: its obstacles are both titles, every chip of the rows, each outer circle and every electron, and
+     each atom's zoom box */
+  function spOf(g,R,s,spb){const L=lay(g,R,s,spb),{RS,PL}=rowsOf(g,R,s,L),O={boxes:[],discs:[],zones:[]};
+    L.M.forEach((M,i)=>{const A=eAngles(M,'en'),tb=title(g,M,null,A.some(a=>Math.sin(a*DEG)<-.6)).box,zb=[tb,{x0:M.cx-M.R-22,x1:M.cx+M.R+22,y0:M.cy-M.R-22,y1:M.cy+M.R+22}];O.boxes.push(tb);
+      RS[i].forEach((r,j)=>{const o=PL[i][j];if(!o)return;let x=o.x;r.forEach(([t])=>{const c=chipBox(g,t,x,o.y,{align:'left',pad:14});O.boxes.push(c);zb.push(c);x+=CWa(g,t)+12})});
+      const z=zb.reduce(uni2);O.zones.push({x0:z.x0-8,y0:z.y0-8,x1:z.x1+8,y1:z.y1+8});
+      O.discs.push({cx:M.cx,cy:M.cy,r:M.R+1.5});A.forEach(a=>{const e=at(M,a,M.R);O.discs.push({cx:e[0],cy:e[1],r:18})})});
+    return sharedPair(g,R,L,s,O,L.capT,spb)}
+  /* the band: 0, 4, 8 ... 96 px, the first with a place for the chip on every stage of the same two atoms (enLF and enLF2 share one, so
+     the reveal moves nothing); 0 if none (then the chip is missing and fits is false) */
+  const SPB={};
+  function spBand(g,R,s){const ss=ATS.filter(t=>AGRP[t]==='en'&&AZ[t].join()===AZ[s].join()),key=ss.join()+'|'+Math.round(R.W)+'|'+Math.round(R.H)+'|'+Math.round(chipW(g,SHT.pair,36));
+    if(key in SPB)return SPB[key];for(let b=0;b<=96;b+=4)if(ss.every(t=>spOf(g,R,t,b)))return SPB[key]=b;return SPB[key]=0}
+  function plan(g,s,R,p,I,st){const spb=AGRP[s]==='en'?spBand(g,R,s):0,L=lay(g,R,s,spb),grp=L.grp,parts=[],units=[],facts={models:[],scale:L.sc};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
+    const play=(s==='lose1'||s==='gain1')&&I.playing,k=play?I.k:1,ek=ease(clamp(k/.75,0,1)),tail=play?clamp((k-.75)/.25,0,1):1;
+    const ion=s==='lose1'||s==='gain1',q=s==='lose1'?'+':s==='gain1'?'−':null,heavy=L.zs[enH(L.zs[0])>enH(L.zs[1])?0:1];
+    const CW=t=>CWa(g,t),{RS,PL}=rowsOf(g,R,s,L),SP=grp==='en'?spOf(g,R,s,spb):null;
     L.M.forEach((M,i)=>{const A=eAngles(M,grp),T=title(g,M,q,grp!=='lose'&&A.some(a=>Math.sin(a*DEG)<-.6)),band=s==='enCI'&&M.z===53?2:1,mf={z:M.z,sym:SYM[M.z-1],cx:r2(M.cx),cy:r2(M.cy),R:r2(M.R),rn:M.rn,rings:Array.from({length:M.n-1},(_,j)=>r2(M.ring(j))),
         levels:levels(M.z),inner:innerN(M.z),outer:outerN(M.z),outerLevel:M.n,pm:rad(M.z),scale:L.sc,band:r2(M.n>1?M.ring(M.n-2):0)};
       const outerA=s==='lose1'?1-clamp(k/.6,0,1):1;mf.outerCircle=outerA>0;
@@ -690,7 +733,8 @@ D.sim('atom',function(host){
         mf.electrons=E.map(e=>[r2(e[0]),r2(e[1])]);mf.moved=mv?[r2(mv[0]),r2(mv[1])]:null;mf.pair=grp==='en'?E.slice(0,2).map(e=>[r2(e[0]),r2(e[1])]):null;
         mf.marker=s==='gain1'?{from:[r2(M.cx),r2(M.cy)],to:at(M,M.outA,M.R).map(r2)}:null;facts.models.push(mf)},{play:true});
       /* the pull arrows: en, from the nucleus edge to the pair; gain1, outside the new electron, pointing at it toward the nucleus */
-      if(s==='enLF2'||s==='enCI'){const lw=M.z===heavy?8:4;P('pull'+M.z+s,()=>{const a=at(M,M.inA,M.rn+4),b=at(M,M.inA,M.R-22);arrow(g,a[0],a[1],b[0],b[1],g.c('eng'),lw,16)});facts.arrows=Object.assign(facts.arrows||{},{[SYM[M.z-1]]:lw})}
+      if(s==='enLF2'||s==='enCI'){const lw=M.z===heavy?8:4,a=at(M,M.inA,M.rn+4),b=at(M,M.inA,M.R-22);P('pull'+M.z+s,()=>{arrow(g,a[0],a[1],b[0],b[1],g.c('eng'),lw,16)});facts.arrows=Object.assign(facts.arrows||{},{[SYM[M.z-1]]:lw});
+        facts.pulls=Object.assign(facts.pulls||{},{[SYM[M.z-1]]:{from:a.map(r2),to:b.map(r2),lw}})}
       if(s==='gain1'){const lw=M.z===9?8:4,dir=M.outA===0?1:-1;P('gp'+M.z,()=>fade(g,tail,()=>{arrow(g,M.cx+dir*(M.R+18+60),M.cy,M.cx+dir*(M.R+18+6),M.cy,g.c('ink'),lw,16)}),{play:true});facts.pullOut=Object.assign(facts.pullOut||{},{[SYM[M.z-1]]:[r2(M.cx+dir*(M.R+78)),r2(M.cx+dir*(M.R+24))]});facts.arrows=Object.assign(facts.arrows||{},{[SYM[M.z-1]]:lw})}
       if(s==='lose1'){const e=at(M,M.outA,M.R+OUT_L);P('eminus'+M.z,()=>fade(g,tail,()=>say(g,'e⁻',e[0],e[1]-46,40,{align:'center'})),{play:true})}
       /* the chip rows */
@@ -700,8 +744,10 @@ D.sim('atom',function(host){
       const ex=grp==='lose'?at(M,M.outA,M.R+OUT_L):grp==='gain'?at(M,M.outA,M.R+OUT_G):null;
       let box=[T.box,{x0:M.cx-M.R-8,x1:M.cx+M.R+8,y0:M.cy-M.R-8,y1:M.cy+M.R+8}].concat(cb).reduce(uni2);
       if(ex)box=uni2(box,{x0:ex[0]-24,x1:ex[0]+24,y0:ex[1]-(grp==='lose'?72:24),y1:ex[1]+24});units.push(ub(box,NAME[M.z]))});
+    if(SP){const b=SP.box;P('spair'+Math.round(b.x0)+'_'+Math.round(b.y0),()=>{SP.leaders.forEach(l=>g.line(l.S[0],l.S[1],l.E[0],l.E[1],g.c('ink'),2,[8,7]));schip(g,SHT.pair,SP.cx,SP.cy)});
+      facts.sharedPair={chip:SHT.pair,box:[b.x0,b.y0,b.x1,b.y1].map(r2),leaders:SP.leaders.map((l,i)=>({atom:SYM[L.M[i].z-1],from:l.S.map(r2),to:l.E.map(r2),disc:l.D.map(r2)}))}}
     facts.pair=L.zs.map(z=>SYM[z-1]);facts.grp=grp;facts.ion=ion;
-    const ct=s==='lose1'?CAP.ion:CAP.model,capL=capLines(g,R,[ct]);caption(g,R,capL,P,'cap:'+ct);facts.caption=ct;facts.fits=L.fits;return {parts,units,facts,fits:L.fits}}
+    const ct=s==='lose1'?CAP.ion:CAP.model,capL=capLines(g,R,[ct]);caption(g,R,capL,P,'cap:'+ct);facts.caption=ct;const fits=L.fits&&(grp!=='en'||!!SP);facts.fits=fits;return {parts,units,facts,fits}}
   return mkSim(host,{stages:ATS,play:ATPLAY,params:P0(ATS),dur:{lose1:900,gain1:900},plan,
     meta:s=>{const zs=AZ[s];return {grp:AGRP[s],atoms:zs.map(z=>({z,sym:SYM[z-1],levels:levels(z),inner:innerN(z),outer:outerN(z),outerLevel:outerL(z),pm:rad(z),ie:ien(z),en:enS(z)})),
       ion:s==='lose1'?'+':s==='gain1'?'−':null,outerCircle:s!=='lose1',values:s==='enLF2'||s==='enCI',energies:s==='lose1',distances:s==='gain1',caption:s==='lose1'?CAP.ion:CAP.model}}});

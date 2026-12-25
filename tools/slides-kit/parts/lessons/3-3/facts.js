@@ -168,7 +168,7 @@ Object.entries(PRAMP).forEach(([st,k])=>S('ptable',st,m=>{const f=F(m),C=f.cells
     stage=f.legend&&eq(f.legend.ends,ends)&&f.legend.none==='no value in this data set'&&f.legend.name===(k==='n'?'electronegativity (no unit)':k==='r'?'atomic radius (pm)':'first ionization energy (kJ/mol)')}
   if(st==='ensum')stage=!!f.arrows&&eq(f.arrows.words,['rises','falls'])&&eq(f.band,[1,2])&&eq(ch,['metals: faster down the group']);
   if(st==='two')stage=f.ramp==='categories'&&!!f.arrows&&f.arrows.down&&f.arrows.up&&f.arrows.down.to>f.arrows.down.from&&f.arrows.up.to<f.arrows.up.from&&
-    eq(ch.slice().sort(),['halogens gain one','metals lose electrons','react faster down the group','reacts faster up the group'])&&!f.source;
+    eq(ch.slice().sort(),['halogens gain one','metals lose electrons','react faster down the group','react faster up the group'])&&!f.source;
   const src=k?f.source===(k==='n'?CAP.srcE:k==='r'?CAP.srcR:CAP.srcI)&&has(m,f.source):true;
   return [`ptable ${st}: 118 cells at the RSC places worked here and by the reading's pos() (${RDIFF.length} disagreements); ${k?'the '+({n:'electronegativity',i:'first ionization energy',r:'radius'})[k]+' ramp, every weight 0.08 + 0.72 × (v − '+RANGE[k].min+') ÷ '+(+(RANGE[k].max-RANGE[k].min).toFixed(2))+', the plain cells exactly the nulls ('+wantNull.length+'); the source line':'the category colors (groups 1, 2 and 17), no ramp'}${st==='ensum'?'; the arrows "rises" and "falls", groups 1 and 2 bracketed, "metals: faster down the group"':''}${st==='two'?'; the arrow down by groups 1 and 2, up by group 17, the four chips':''}`,
     place&&!RDIFF.length&&wts&&eq(nulls,wantNull)&&stage&&src,{ramp:f.ramp,chips:ch,nulls:nulls.length,legend:f.legend}]}));
@@ -188,10 +188,18 @@ Object.entries(AZ).forEach(([st,zs])=>S('atom',st,m=>{const f=F(m),Ms=f.models||
     if(st==='gain1'&&!(M.marker&&eq(M.marker.from,[M.cx,M.cy])&&near(M.marker.to[0],M.moved[0],.02)&&near(M.marker.to[1],M.moved[1],.02)))bad.push(M.sym+': the distance marker');
     const want=[[M.inner+' inner electrons']];if(st==='enLF2'||st==='enCI')want.push([M.z+' protons',ENS(M.z)]);if(st==='lose1')want.push([IE(M.z)+' kJ/mol']);if(st==='gain1')want.push([RAD(M.z)+' pm']);
     if(!eq(M.chips.filter(r=>r.length),want))bad.push(M.sym+': chips '+JSON.stringify(M.chips))});
+  /* the shared pair's chip (review 02, plan call 24): on each en stage the chip "shared pair" and a leader from under it to each atom's
+     pair, ending 0 to 6 px off the edge of one of that atom's pair discs (18 px) and crossing no electron; on no other stage */
+  const sp=f.sharedPair,segD=(a,b,p)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1])};
+  if(grp==='en'){if(!(sp&&sp.chip==='shared pair'&&has(m,'shared pair')&&Array.isArray(sp.box)&&sp.leaders&&sp.leaders.length===2))bad.push('the "shared pair" chip');
+    else sp.leaders.forEach((l,i)=>{const M=Ms[i]||{},d=Math.hypot(l.to[0]-l.disc[0],l.to[1]-l.disc[1]),onPair=(M.pair||[]).some(p=>near(p[0],l.disc[0],.02)&&near(p[1],l.disc[1],.02));
+      const under=l.from[1]>=sp.box[3]&&l.from[0]>=sp.box[0]&&l.from[0]<=sp.box[2],clear=Ms.every(N=>(N.electrons||[]).every(e=>segD(l.from,l.to,e)>=18-.01));
+      if(!(l.atom===M.sym&&onPair&&d>=18&&d<=24&&under&&clear))bad.push(M.sym+': the shared pair leader '+JSON.stringify({l,d,onPair,under,clear}))})}
+  else if(sp)bad.push('a "shared pair" chip off the en stages');
   const heavy=zs[EN(zs[0])>EN(zs[1])?0:1],arrows=st==='enLF2'||st==='enCI'?f.arrows&&f.arrows[SYM(heavy)]>f.arrows[SYM(zs.find(z=>z!==heavy))]:st==='gain1'?f.arrows&&f.arrows.F>f.arrows.I:!f.arrows;
   const ion=st==='lose1'?'+':st==='gain1'?'−':null,cap=st==='lose1'?CAP.ion:CAP.model;
   const noOut=(st==='enLF'?!/\d\.\d|protons/.test(T(m)):true)&&(st==='lose0'?!/kJ|⁺|\^\+/.test(T(m)):true)&&(st==='gain0'?!/pm|⁻|\^−/.test(T(m)):true);
-  return [`atom ${st}: ${zs.map(z=>SYM(z)+' '+RAD(z)+' pm').join(' and ')} on one px-per-pm scale (${k.toFixed(4)}); levels from the rules and the reading's levels() (${LDIFF.length} disagreements), inner = Z − outer; the nucleus inside the first ring, the rings increasing inside the outer circle; every outer electron on its circle${grp==='en'?', the shared pair on each circle':''}${st==='lose1'?'; each electron outside its old circle, no outer circle (ions)':''}${st==='gain1'?'; each new electron on the outer circle, the distance marker from the nucleus centre to it':''}; the chips from DATA${arrows&&(st==='enLF2'||st==='enCI'||st==='gain1')?'; the stronger pull thicker':''}; "${cap}"`,
+  return [`atom ${st}: ${zs.map(z=>SYM(z)+' '+RAD(z)+' pm').join(' and ')} on one px-per-pm scale (${k.toFixed(4)}); levels from the rules and the reading's levels() (${LDIFF.length} disagreements), inner = Z − outer; the nucleus inside the first ring, the rings increasing inside the outer circle; every outer electron on its circle${grp==='en'?', the shared pair on each circle; the chip "shared pair" with a leader from under it to each atom\'s pair, ending 0 to 6 px off a pair disc and crossing no electron':''}${st==='lose1'?'; each electron outside its old circle, no outer circle (ions)':''}${st==='gain1'?'; each new electron on the outer circle, the distance marker from the nucleus centre to it':''}; the chips from DATA${arrows&&(st==='enLF2'||st==='enCI'||st==='gain1')?'; the stronger pull thicker':''}; "${cap}"`,
     Ms.length===2&&!bad.length&&!LDIFF.length&&arrows&&noOut&&f.ion===!!ion&&f.caption===cap&&has(m,cap),{bad}]}));
 /* ions */
 const IOS=['na1','mg1','mg2','sum','na2'];

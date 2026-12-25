@@ -541,7 +541,7 @@ S.append(slide('s17','t-concept cw','Why faster up the halogen group?','Halogens
     <div class="col acc">
 {capcard('s17-cap', C17)}
     </div>
-    <div class="pwide" id="s17-pw" data-label="two trends">{sim('s17-sim2','ptable','The periodic table in its category colors: an arrow down beside groups 1 and 2, react faster down the group, metals lose electrons; an arrow up beside group 17, reacts faster up the group, halogens gain one.')}</div>
+    <div class="pwide" id="s17-pw" data-label="two trends">{sim('s17-sim2','ptable','The periodic table in its category colors: an arrow down beside groups 1 and 2, react faster down the group, metals lose electrons; an arrow up beside group 17, react faster up the group, halogens gain one.')}</div>
 {cover('s17-cv0',card('s17-c0','Gaining an electron','A halogen reacts by gaining one electron.','gaining an electron'),'card')}
 {cover('s17-cv1',card('s17-c1','The same order','The pull on shared electrons runs in the same order: 3.98, 3.16, 2.96, 2.66.','the same order'),'card')}
 {cover('s17-cv',rulecard('s17-rule',['Metals lose electrons, which is easier far out.','Halogens gain one, which is easier close in.']),'rule')}
@@ -563,7 +563,7 @@ S.append(slide('s17','t-concept cw','Why faster up the halogen group?','Halogens
   dict(hide='s17-cv',show=['s17-cq','s17-check'],note='Hands up for A, B or C. The check stands alone.'),
   dict(show='s17-ans',hide='s17-q',cls={'s17-a':'right','s17-check':'done'},note=ans_note('A','its atom is smaller, so a new electron is pulled closer and harder, with less shielding.',[('B','more protons','fluorine has 9 protons; chlorine has 17.'),('C','loses electrons more easily','fluorine needs 1681 kJ/mol to lose one, more than chlorine; halogens react by gaining an electron.')]) + ' The bank\'s u33-r14.')]))
 # ---------- 18 I do, we do, you do (t-example w58: the picture left, an accumulating column right; 3.2's slide 18)
-STEPS4 = ['Write both values.','Subtract, add or divide.','Keep the unit. These values have none.','Explain with the model.']
+STEPS4 = ['Write both values.','Subtract, add or divide.','Keep the unit, if there is one.','Explain with the model.']
 BANK18 = ['oxygen','rubidium','lithium','kJ/mol','no unit']
 WEMSG = 'Not yet. Check which value is larger, then redo the addition, subtraction or division step by step.'
 S.append(slide('s18','t-example w58','Pull and energy: I do, we do, you do','Practice','Reading §3.3.1 to §3.3.3',f'''    <div class="leftcol"><div class="stack">

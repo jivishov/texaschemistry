@@ -53,6 +53,33 @@ const toHex=s=>{const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(s);return m?'#'+[m
     ['halo:cl','no row 2 or 3 result',()=>(fx('halo:cl').tubes||[]).filter(t=>t.row>0).every(t=>t.color==='colorless')&&!tx('halo:cl').some(t=>/no reaction/.test(t))],
     ['atom:gain0','no distance chips',()=>!tx('atom:gain0').some(t=>/pm|⁻|\^−/.test(t))]];
   NO.forEach(([k,what,fn])=>{let p=false;try{p=fn()}catch(e){p=false}ok(`${k}: ${what}`,p,{texts:tx(k)})});
+  /* the shared pair's chip on atom enLF, enLF2 and enCI (review 02, plan call 24): the chip and its two leaders overlap no other mark the
+     painter recorded (every label, every chip and its text, every electron, nucleus and outer circle; the rings and the pull arrows lie
+     inside the outer circles, and the pull arrows are tested from meta() too). The chip: no label or chip box within 8 px, no disc reaching
+     into it (8 px). Each leader: 4 px or more from every label and chip box, 2 px or more outside every disc (its own pair disc
+     included), 2 px or more beyond half the width of every pull arrow, and apart from the other leader; the chip's own box and text,
+     which the leaders start 4 px under, are not tested against them */
+  for(const st of ['enLF','enLF2','enCI']){const x=list.find(r=>r.sim==='atom'&&r.stage===st);
+    const v=await page.evaluate(([i,id])=>{Deck.go(i,0);const h=document.getElementById(id),B=h.__boxes,m=Deck.sims[id].meta();
+      return {sp:m.facts&&m.facts.sharedPair,pulls:m.facts&&m.facts.pulls||{},labels:B.labels.map(l=>({t:l.text,x0:l.x0,y0:l.y0,x1:l.x1,y1:l.y1})),shapes:B.shapes.slice(1).map(s=>({k:s.kind,x0:s.x0,y0:s.y0,x1:s.x1,y1:s.y1,disc:s.disc||null}))}},[x.i,x.host]);
+    const sp=v.sp,bad=[];let gap=Infinity,lgap=Infinity;
+    if(!sp){ok(`atom ${st}: the "shared pair" chip and its leaders overlap no other mark (no chip in meta())`,false);continue}
+    const [bx0,by0,bx1,by1]=sp.box,box={x0:bx0,y0:by0,x1:bx1,y1:by1},inB=(b,t)=>b.x0>=box.x0-t&&b.x1<=box.x1+t&&b.y0>=box.y0-t&&b.y1<=box.y1+t;
+    const bgap=(a,b)=>Math.max(a.x0-b.x1,b.x0-a.x1,a.y0-b.y1,b.y0-a.y1),dDisc=(b,d)=>Math.hypot(Math.max(b.x0,Math.min(d.cx,b.x1))-d.cx,Math.max(b.y0,Math.min(d.cy,b.y1))-d.cy);
+    const segPt=(a,b,p)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1])};
+    const cross=(p,q,r,s)=>{const o=(a,b,c)=>Math.sign((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));return o(p,q,r)!==o(p,q,s)&&o(r,s,p)!==o(r,s,q)};
+    const segSeg=(p,q,r,s)=>cross(p,q,r,s)?0:Math.min(segPt(p,q,r),segPt(p,q,s),segPt(r,s,p),segPt(r,s,q));
+    const segBox=(a,b,B)=>{if(a[0]>=B.x0&&a[0]<=B.x1&&a[1]>=B.y0&&a[1]<=B.y1)return 0;const C=[[B.x0,B.y0],[B.x1,B.y0],[B.x1,B.y1],[B.x0,B.y1]];return Math.min(...C.map((c,j)=>segSeg(a,b,c,C[(j+1)%4])))};
+    /* the chip's own marks: its rrect and its text, both inside its box */
+    const own=b=>inB(b,1.5);
+    v.labels.filter(l=>!(own(l)&&l.t==='shared pair')).forEach(l=>{const g_=bgap(box,l);gap=Math.min(gap,g_);if(g_<8)bad.push(`chip within ${g_.toFixed(1)} px of label "${l.t}"`)});
+    v.shapes.filter(s=>!own(s)).forEach(s=>{const g_=s.disc?dDisc(box,s.disc)-s.disc.r:bgap(box,s);gap=Math.min(gap,g_);if(g_<8)bad.push(`chip within ${g_.toFixed(1)} px of ${s.k} [${[s.x0,s.y0,s.x1,s.y1].map(Math.round)}]`)});
+    sp.leaders.forEach((l,i)=>{const a=l.from,b=l.to;
+      v.labels.filter(L_=>!own(L_)).forEach(L_=>{const g_=segBox(a,b,L_);lgap=Math.min(lgap,g_);if(g_<4)bad.push(`${l.atom} leader within ${g_.toFixed(1)} px of label "${L_.t}"`)});
+      v.shapes.filter(s=>!own(s)).forEach(s=>{const g_=s.disc?segPt(a,b,[s.disc.cx,s.disc.cy])-s.disc.r:segBox(a,b,s);lgap=Math.min(lgap,g_);if(g_<(s.disc?2:4))bad.push(`${l.atom} leader within ${g_.toFixed(1)} px of ${s.k} [${[s.x0,s.y0,s.x1,s.y1].map(Math.round)}]`)});
+      Object.entries(v.pulls).forEach(([k,p])=>{const g_=segSeg(a,b,p.from,p.to)-p.lw/2;lgap=Math.min(lgap,g_);if(g_<2)bad.push(`${l.atom} leader within ${g_.toFixed(1)} px of ${k}'s pull arrow`)});
+      sp.leaders.forEach((o,j)=>{if(j>i&&segSeg(a,b,o.from,o.to)<4)bad.push('the two leaders meet')})});
+    ok(`atom ${st}: the "shared pair" chip [${sp.box.map(Math.round).join(', ')}] and its leaders (${sp.leaders.map(l=>l.atom+' ('+l.from.map(Math.round)+') to ('+l.to.map(Math.round)+')').join(', ')}) overlap no other mark: ${v.labels.length} labels, ${v.shapes.length} shapes${Object.keys(v.pulls).length?', '+Object.keys(v.pulls).length+' pull arrows':''}; the chip's closest mark ${gap.toFixed(1)} px, a leader's ${lgap.toFixed(1)} px`,!bad.length,bad)}
   /* the arithmetic of the lesson sheet's printed values, recomputed in facts.js; the readings' own pos() and levels() */
   ok(`every computed value of plan section 10 item 3 equals facts.js (${F.ARITH.length}: ${F.ARITH.map(a=>a[2]).join('; ')})`,F.ARITH.every(a=>String(a[1])===String(a[2])),F.ARITH.filter(a=>String(a[1])!==String(a[2])));
   ok(`the RSC layout worked in facts.js equals the 3.3 reading's pos() for all ${F.CELLS.length} elements; the shells worked from period and group equal the 3.2 reading's levels() for every main-group element of Z 1 to 56 (${F.RDIFF.length} and ${F.LDIFF.length} disagreements); 95 electronegativities, the nulls ${F.NULL_EN.length}`,F.CELLS.length===118&&!F.RDIFF.length&&!F.LDIFF.length&&F.NULL_EN.length===23,{r:F.RDIFF,l:F.LDIFF});
