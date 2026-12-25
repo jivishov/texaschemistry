@@ -1,0 +1,13 @@
+<script>
+/* ===== Fixture animation for the audit-gap fixtures (audits/fixtures/run.py; never in a repo deck). =====
+   fxBar paints its whole host in #ff00ff at an opacity that is the stage's parameter a: stage rest (a = 0) and stage grow (a = 1).
+   Entered from rest, grow is one canvasSim tween of data-ms milliseconds (the play), so the host's centre pixel is exactly #ff00ff
+   only once the play has ended. A caption names the play's length. */
+(function(){
+const D=window.Deck;
+D.sim('fxBar',host=>{const ms=+host.dataset.ms||2000;
+  return D.canvasSim(host,{stages:['rest','grow'],params:{rest:{a:0},grow:{a:1}},dur:{rest:300,grow:ms},
+    draw(g,p,I){const c=g.ctx;c.save();c.globalAlpha=Math.max(0,Math.min(1,p.a));g.rrect(0,0,I.w,I.h,0,'#ff00ff');c.restore();
+      g.text('fixture play: '+ms/1000+' s',I.w/2,44,40,{color:g.c('ink')})}})});
+})();
+</script>

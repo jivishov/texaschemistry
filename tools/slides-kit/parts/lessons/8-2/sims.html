@@ -1,0 +1,618 @@
+<script>
+/* ===== Animations for Lesson 8.2, Electrolytes and nonelectrolytes (workshop/plan/8-2.md revision 2, section 4). Seven animations, 42
+   stages: hook 2, meter 7, scale 3, cell 7, dissoc 11, acid 5, bars 7. Each is a Deck.sim over Deck.canvasSim with named stages. Every
+   stage is one still picture; a change of stage is one eased tween of 500 to 1,000 ms (the numbers of the old stage move to the numbers
+   of the new one), so nothing runs on its own: no particle engine, no live stage, no 3D. Reduced motion shows the end picture at once.
+   A picture that changes its subject fades the old one out over the first half of the tween and the new one in over the second, so two
+   sets of labels never stand at one place.
+   Unit 8 color code (docs/handoff-8-1.md, unchanged; docs/handoff-8-2.md for the additions): an ion's disc has its element's color, a
+   6 px ring in the color of its charge (--cat for +, --an for -) and the charge in its label; a polyatomic ion is its atoms inside one
+   ring in its charge's color, with one label; a molecule with no charge has its atoms' colors (or one neutral shape) and no ring; moles
+   of ions --accent chips with the unit mol; concentration as the subject --e chips with the unit M (slide 18 only); a reading --ink with
+   its unit; electrodes --metal plates with an --ink "+" or "-" (64 px) on a card tag, never a round badge; wires --ink. Atom colors
+   show the element: O red, H white, C gray, Na violet, Cl green, Ca #c9a227, S #f2c400, each disc with a 3 px --ink outline.
+   Ion discs: Na+ and Ca2+ 85 px, Cl- 151 px across (Shannon's 102 : 181, 8.1's sizes): the plan's 64 px cannot hold a 36 px "Na+"
+   label inside its disc, so 8.1's sizes stand (the report says so). Labels 36 px or more, primary shapes 60 px or more, everything 12 px
+   or more inside its panel. The captions are HTML lines in the band under each picture (p.simcap[data-cap]); the animation writes them,
+   stage by stage. Helpers copied from parts/lessons/8-1/sims.html (the drawing helpers, the room, the panel, the dry render and the crop
+   rule; sim81 renamed sim82, its contract kept); lessons never import each other. ===== */
+(function(){
+const D=window.Deck;
+const {clamp,lerp}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+const RAD=Math.PI/180,NB='\u00a0';
+
+/* ---------- lesson data: workshop/lessons/8-2.md, "Data the deck may use" (the page's COND); no other numbers ---------- */
+const COND={pure:0.055,distilled:1.10,tap:[50,800],goliad:{median:1160,p10:701,p90:1420},sea:53100,          // µS/cm at 25 °C (tap: no temperature)
+  kclStd:{M:0.0100,uS:1413},at0100:{NaCl:10.7,HCl:39.1},at0010:{NaCl:1.18,KCl:1.41,Na2SO4:2.13,CaCl2:2.31},     // mS/cm at 25 °C
+  crc20:{hcl:{pct:0.5,M:0.14,mS:45.1},ac05:{pct:0.5,M:0.083,mS:0.3},ac5:{pct:5,M:0.83,mS:1.2},ac10:{pct:10,M:1.7,mS:1.5},nacl:{pct:0.5,M:0.086,mS:8.2}},
+  kcl20:{M:0.010,mS:1.28},molten:{S:3.60,T:807}};                                                                // mS/cm at 20 °C; S/cm at 807 °C
+/* formula units: the ions each gives and their counts; the atoms in one unit */
+const FU={NaCl:{ions:[['Na',1],['Cl',1]],atoms:2},CaCl2:{ions:[['Ca',1],['Cl',2]],atoms:3},Na2SO4:{ions:[['Na',2],['SO4',1]],atoms:7}};
+const CHG={Na:1,Ca:2,Cl:-1,SO4:-2};
+const WATER={angle:104.5};
+const EL={O:'#e3332a',H:'#f4f4f4',C:'#50565c',Na:'#9b5ce0',Cl:'#35c635',Ca:'#c9a227',S:'#f2c400'};
+const fix=(v,dp)=>(Math.round(v*Math.pow(10,dp))/Math.pow(10,dp)).toFixed(dp);
+const grp=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const gin=v=>clamp(2*v-1,0,1),gout=v=>clamp(1-2*v,0,1);   // the second half of a tween (fade in), the first half (fade out)
+
+/* ---------- drawing helpers ---------- */
+const tw=(g,s,px,wt)=>{g.ctx.font=(wt||700)+' '+px+'px '+SANS;return g.ctx.measureText(String(s)).width};
+let SAID=null;   // the canvas sentences and labels of the last paint (meta: chem.js counts their words)
+const said=s=>{if(SAID)SAID.push(String(s))};
+/* a label (36 px, --muted unless o.color), centred on y; returns its em box as the layout audit records it */
+function lab(g,s,x,y,o){o=o||{};const px=o.px||36,w=tw(g,s,px,o.wt),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2;
+  g.text(String(s),x,y,px,{align:al,color:o.color||g.c('muted'),wt:o.wt});said(s);return {x0,x1:x0+w,y0:y-px/2,y1:y+px/2,w,h:px}}
+/* a chip: the value in a rounded box in its quantity's colour (the box holds the em box with 10 px to spare) */
+const chipW=(g,s,px)=>tw(g,s,px||40)+36,chipH=px=>(px||40)+20;
+function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,w=chipW(g,s,px),h=chipH(px),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2,y0=y-h/2;
+  const bg=o.bg||D.mix(col,g.c('card'),.88);g.rrect(x0,y0,w,h,14,bg,o.edge||col,3);g.text(String(s),x0+w/2,y,px,{color:o.ink||col});said(s);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
+/* the smallest primary shape of the last paint, for the 60 px rule */
+function stats(){let m=Infinity,n=0;return {reset(){m=Infinity;n=0},add(d){n++;if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null},get n(){return n}}}
+/* a straight arrow */
+function arrow(g,x0,y0,x1,y1,col,lw,hd){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=hd||20;g.line(x0,y0,x1-Math.cos(a)*L*.7,y1-Math.sin(a)*L*.7,col,lw);
+  const c=g.ctx;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));c.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill()}
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+/* wrap a label into lines no wider than maxW (36 px) */
+function wrap(g,s,maxW,px){px=px||36;const out=[];let cur='';s.split(' ').forEach(x=>{const n=cur?cur+' '+x:x;if(tw(g,n,px)<=maxW)cur=n;else{if(cur)out.push(cur);cur=x}});if(cur)out.push(cur);return out}
+/* a sub-unit's box in host px; one narrower than 250 px and lower than 130 px grows about its centre (sims-55) */
+const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
+const ub=(b,label,pad)=>{pad=pad==null?8:pad;return unit(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad,label)};
+const uni=(...bs)=>{bs=bs.filter(Boolean);return {x0:Math.min(...bs.map(b=>b.x0)),y0:Math.min(...bs.map(b=>b.y0)),x1:Math.max(...bs.map(b=>b.x1)),y1:Math.max(...bs.map(b=>b.y1))}};
+const rb=(x,y,w,h)=>({x0:x,y0:y,x1:x+w,y1:y+h});
+const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
+/* the room an animation has (6.6's room()): the whole host, or on a wide slide the host left of its side column (.sidecol) and above
+   its band (.ptrow), whichever the frame shows; everything is drawn 12 px or more inside the panel's border (x0 = 16) */
+function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full';
+  if(host.closest('.sidecol'))mode='col';
+  else if(host.classList.contains('blk')&&!shown(host)){}
+  else if(par){const side=par.querySelector(':scope>.sidecol'),bands=[...par.querySelectorAll(':scope>.ptrow')].filter(shown);
+    if(shown(side)){w=I.w-side.offsetWidth-32;mode='side'}
+    if(bands.length){h=I.h-Math.max(...bands.map(b=>b.offsetHeight));mode=mode==='side'?'side+band':'band'}}
+  return {w,h,mode,x0:16,y0:16,x1:w-16,y1:h-16,W:w-32,H:h-32}}
+function panel(g,R){g.rrect(3,3,R.w-6,R.h-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
+/* is the host hidden on this frame (a block not shown, an ancestor block not shown)? */
+const hidden=host=>{for(let e=host;e&&e.classList;e=e.parentElement){if(e.classList.contains('blk')&&!e.classList.contains('on'))return true;if(e.classList.contains('slide'))break}return false};
+/* the caption lines in the band under a picture: p.simcap[data-cap=host id][data-k=i] get the text of line i (B6) */
+function captions(host,lines){const sl=host.closest('.slide');if(!sl)return;sl.querySelectorAll('[data-cap="'+host.id+'"]').forEach(p=>{const k=+p.dataset.k||0;p.textContent=lines[k]||''})}
+/* what the painter draws at a stage, as boxes in host px (6.6's drawn(): a dry render, labels at the context's fillText with the font
+   in use, every other fill and stroke a 'path' box), for the crops */
+function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
+  const add=(x0,y0,x1,y1,t,s)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape',s})};
+  const ft=ctx.fillText.bind(ctx);ctx.fillText=function(s,x,y,mw){const out=ft(s,x,y,mw);s=String(s);
+    if(s.trim()){const m=ctx.measureText(s);add(x-m.actualBoundingBoxLeft,y-m.actualBoundingBoxAscent,x+m.actualBoundingBoxRight,y+m.actualBoundingBoxDescent,'label',s)}
+    return out};
+  let pb=null;const pt=(x,y)=>{const q=ctx.getTransform().transformPoint(new DOMPoint(x,y));if(!pb)pb={x0:q.x,y0:q.y,x1:q.x,y1:q.y};else{pb.x0=Math.min(pb.x0,q.x);pb.y0=Math.min(pb.y0,q.y);pb.x1=Math.max(pb.x1,q.x);pb.y1=Math.max(pb.y1,q.y)}};
+  const wr=(n,f)=>{const o=ctx[n].bind(ctx);ctx[n]=function(...a){f(...a);return o(...a)}};
+  wr('beginPath',()=>{pb=null});wr('moveTo',(x,y)=>pt(x,y));wr('lineTo',(x,y)=>pt(x,y));wr('quadraticCurveTo',(a,b,x,y)=>{pt(a,b);pt(x,y)});wr('bezierCurveTo',(a,b,c,d,x,y)=>{pt(a,b);pt(c,d);pt(x,y)});
+  wr('arc',(x,y,r)=>{pt(x-r,y-r);pt(x+r,y+r)});wr('ellipse',(x,y,rx,ry)=>{const r=Math.max(rx,ry);pt(x-r,y-r);pt(x+r,y+r)});wr('rect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});wr('roundRect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});
+  const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
+  wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
+  wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
+  const W={circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+    rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
+  const sv=SAID;SAID=null;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv}
+  return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
+/* every drawn box whose centre lies inside a sub-unit lies wholly inside it (6.6's enclose) */
+function enclose(U,B){B=B.filter(b=>b.t!=='path');return U.map(u=>{if(u.el)return u;const r0={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};let x0=r0.x0,y0=r0.y0,x1=r0.x1,y1=r0.y1;
+  for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>r0.x0&&cx<r0.x1&&cy>r0.y0&&cy<r0.y1))continue;
+    if(b.x0<x0+1)x0=b.x0-4;if(b.y0<y0+1)y0=b.y0-4;if(b.x1>x1-1)x1=b.x1+4;if(b.y1>y1-1)y1=b.y1+4}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0,_r0:r0})})}
+/* no two units start at one corner (the runtime's sameUnit) */
+function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j];
+  if(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3){const c=a.w*a.h>=b.w*b.h?a:b;c.x-=6;c.y-=6;c.w+=12;c.h+=12;moved=true}}if(!moved)break}return U}
+
+/* the crop of a canvas unit (6.6 brief 03, copied):  (its rect and the runtime's clip pad) never slices a label: each label drawn on the canvas is
+   wholly inside the crop or wholly outside it, CL px clear (2 px on the screen at the smallest scale the canvas is drawn at, and never
+   under 2 host px). A unit's own boxes are those whose centre lies inside it as planned (a unit lists its tags and readings in its plan
+   rect; its own shapes include the paths it holds whole as laid out). A label an edge cuts is left out where one edge can move in
+   without cutting the unit's own labels (and, first choice, its own shapes) and the unit keeps the 242 x 126 px it needs to fill 60% of
+   the slide at 4x; a label that is nobody's (a formula's run beside its own name) is taken in whole; a label of another unit that cannot
+   be left out is taken in whole too and named in u.cut (a sign shared by two parts of a setup line).
+   A neighbour's shape (an outline, a bar, an arc, a bracket) an edge cuts is left out the same way where it can be (rule C), never
+   taken in. Then the unit gets its pad: up to 12 host px (the runtime's default), stopping CL px before the nearest label outside and
+   at the nearest shape outside; the runtime reads pad in screen px and divides it by its zoom, so the pad is given times the zoom the
+   runtime will use (its own formula: z = min(4, (SW - 48 - 2 pad) / w, (SH - 48 - 2 pad) / h)). Last, no two units may start at one
+   corner (the runtime's sameUnit): one of them moves an edge 3 px where no label is cut. */
+const PADMAX=12;
+function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
+  const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
+  const lab=B.filter(b=>b.t==='label'),cen=(b,r)=>{const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1};
+  const inR=(b,r,m)=>b.x0>=r.x0+m&&b.x1<=r.x1-m&&b.y0>=r.y0+m&&b.y1<=r.y1-m,outR=(b,r,m)=>b.x1<=r.x0-m||b.x0>=r.x1+m||b.y1<=r.y0-m||b.y0>=r.y1+m;
+  const cutL=(b,r)=>!inR(b,r,CL)&&!outR(b,r,CL),big=r=>r.x1-r.x0>=242||r.y1-r.y0>=126,area=r=>(r.x1-r.x0)*(r.y1-r.y0);
+  const R0=U.map(u=>u.el?null:(u._r0||{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),holds=(a,b)=>a.x0<=b.x0+1&&a.y0<=b.y0+1&&a.x1>=b.x1-1&&a.y1>=b.y1-1;
+  const out=U.map((u,i)=>{if(u.el)return u;const r0=R0[i];let r={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};
+    const own=B.filter(b=>b.t!=='path'&&cen(b,r0)),ownP=B.filter(b=>b.t==='path'&&cen(b,r0)&&inR(b,r,0)),cut=[];
+    const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
+    const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
+    const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;const q=leave(L,CL,true)||leave(L,CL,false);
+      if(q){r=q;continue}
+      if(others(L))cut.push(L.s);
+      r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
+    for(const b of B){if(b.t==='label'||own.includes(b)||ownP.includes(b)||inR(b,r,0)||outR(b,r,0))continue;const q=leave(b,0,true);if(q)r=q}
+    const padOf=r=>{let P=PADMAX;for(const b of B){if(own.includes(b)||!outR(b,r,0))continue;const gx=Math.max(b.x0-r.x1,r.x0-b.x1),gy=Math.max(b.y0-r.y1,r.y0-b.y1);P=Math.min(P,Math.max(gx,gy)-(b.t==='label'?CL:0))}return Math.max(0,Math.floor(P*10)/10)};
+    /* the crop's corners are rounded (16 px): a label of the unit's own in a corner stays inside the arc, CL px clear; else the unit
+       grows 8 px up or down (or sideways) where that cuts no label */
+    const RAD=16,crop=(r,P)=>({x0:r.x0-P,y0:r.y0-P,x1:r.x1+P,y1:r.y1+P}),inCorner=(l,c)=>[[l.x0,l.y0],[l.x1,l.y0],[l.x0,l.y1],[l.x1,l.y1]].some(([x,y])=>{
+      const cx=x<c.x0+RAD?c.x0+RAD:x>c.x1-RAD?c.x1-RAD:null,cy=y<c.y0+RAD?c.y0+RAD:y>c.y1-RAD?c.y1-RAD:null;return cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>RAD-CL});
+    let P=padOf(r);
+    for(let n=0;n<6;n++){const c=crop(r,P),L=own.find(b=>b.t==='label'&&inCorner(b,c));if(!L)break;const up=L.y0-c.y0<c.y1-L.y1,lf=L.x0-c.x0<c.x1-L.x1;
+      const q=[up?{...r,y0:r.y0-8}:{...r,y1:r.y1+8},lf?{...r,x0:r.x0-8}:{...r,x1:r.x1+8}].find(q=>!lab.some(l=>!own.includes(l)&&cutL(l,crop(q,padOf(q)))));if(!q)break;r=q;P=padOf(r)}
+    const v=Object.assign({},u,{x:r.x0,y:r.y0,w:r.x1-r.x0,h:r.y1-r.y0,_P:P});delete v._r0;if(cut.length)v.cut=cut;return v});
+  /* no two units start at one corner */
+  const R=out.filter(u=>!u.el);for(let n=0;n<4;n++){let moved=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3))continue;
+    const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
+    const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
+  return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
+
+/* ---------- the wrapper every animation uses ----------
+   paint(g, p, I, R, st) draws a stage's picture in room R (its panel is already drawn), reports its primary shapes with st.add(px) and
+   returns its zoom sub-units as a list of [box, label] pairs. cap(stage) gives the caption lines of the band. facts(stage) the meta() facts. */
+function sim82(name,stages,params,paint,o){o=o||{};
+  D.sim(name,function(host){
+    const st=stats(),P={};stages.forEach(s=>P[s]=Object.assign({},params[s]));let last={},U0=[],capOf=null;
+    if(o.cap)captions(host,o.cap(stages[0]));
+    function draw(g,p,I){st.reset();st.extra=null;const sd=[];SAID=sd;const R=room(host,I);panel(g,R);const U=paint(g,p,I,R,st)||[];SAID=null;
+      if(!I.dry&&g.ctx.canvas.parentNode===host&&o.cap&&capOf!==I.stage){capOf=I.stage;captions(host,o.cap(I.stage))}
+      U0=U;if(!I.dry)last={stage:I.stage,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:sd.slice(),minShape:st.min,shapes:st.n,extra:st.extra}}
+    const boxes=(p,I)=>drawn(draw,p,Object.assign({},I));
+    /* the picture's extent: every drawn box, kept inside the room (a path's box counts a whole circle for an arc) */
+    const span=(B,R)=>{if(!B.length)return null;const u=uni(...B);return {x0:Math.max(R.x0,u.x0),y0:Math.max(R.y0,u.y0),x1:Math.min(R.x1,u.x1),y1:Math.min(R.y1,u.y1)}};
+    return D.canvasSim(host,{stages,params:P,draw,dur:o.dur||700,
+      bounds:(p,I)=>{const u=span(boxes(p,I),room(host,I));return u?{x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}:null},
+      units:(p,I)=>{const B=boxes(p,I),U=U0.filter(Boolean).map(([b,l])=>ub(b,l,8));return fitCrops(apart(enclose(U,B)),B,host)},
+      meta:(p,s,I)=>{let fits=null,out=null;if(I&&I.w&&I.h){const R=room(host,I),B=boxes(p,Object.assign({stage:s},I));const bad=B.filter(b=>!(b.t==='path'||b.x0>=R.x0-1&&b.y0>=R.y0-1&&b.x1<=R.x1+1&&b.y1<=R.y1+1));fits=!bad.length;out=bad.slice(0,3).map(b=>[b.t,b.s||'',Math.round(b.x0),Math.round(b.y0),Math.round(b.x1),Math.round(b.y1)])}
+        return Object.assign({stage:s,live:false,caption:o.cap?o.cap(s).filter(Boolean).join(' '):null},o.facts?o.facts(s,p):{},{cur:last.stage===s?Object.assign({},last,{fits,outside:out}):null})}})})}
+
+/* ---------- shared drawings ---------- */
+/* an atom: its element's color, a 3 px --ink outline, its symbol (36 px or more) */
+function atom(g,x,y,r,el,st,o){o=o||{};g.circle(x,y,r,EL[el],g.c('ink'),3);if(o.label!==false)g.text(el,x,y+1,Math.max(36,Math.round(r*(o.f||.8))),{color:D.lum(EL[el])>.3?'#10201c':'#ffffff'});if(st)st.add(2*r)}
+/* a stick between two atoms' centers, a 4 px --ink edge on a --card core */
+function stick(g,x0,y0,x1,y1,w){g.line(x0,y0,x1,y1,g.c('ink'),(w||18)+6);g.line(x0,y0,x1,y1,g.c('card2'),w||18)}
+/* a flat water molecule: O at (x, y), a the direction from O to the middle of its H atoms (radians), L the O to H distance in px */
+const FW={O:37,H:30,L:62};
+const HOH2=WATER.angle/2*RAD;
+const wpos=(x,y,a,L)=>({O:[x,y],H1:[x+L*Math.cos(a-HOH2),y+L*Math.sin(a-HOH2)],H2:[x+L*Math.cos(a+HOH2),y+L*Math.sin(a+HOH2)]});
+function flatWater(g,x,y,a,st){const w=wpos(x,y,a,FW.L);atom(g,w.H1[0],w.H1[1],FW.H,'H',st);atom(g,w.H2[0],w.H2[1],FW.H,'H',st);atom(g,x,y,FW.O,'O',st);return w}
+const wbox=(w,rO,rH)=>uni(rb(w.O[0]-rO,w.O[1]-rO,2*rO,2*rO),rb(w.H1[0]-rH,w.H1[1]-rH,2*rH,2*rH),rb(w.H2[0]-rH,w.H2[1]-rH,2*rH,2*rH));
+const dash=(g,x0,y0,x1,y1,a)=>fade(g,a==null?1:a,()=>g.line(x0,y0,x1,y1,g.c('muted'),4,[12,10]));
+/* an open vessel (a beaker, a glass, a tube, a cylinder): x, y its top left, w, h; the liquid from level lv (0 to 1 of h) in fill; r the
+   radius of its bottom corners */
+function vessel(g,x,y,w,h,lv,fill,r,st){const c=g.ctx;r=r||18;const path=(yt,e)=>{c.beginPath();c.moveTo(x+e,yt);c.lineTo(x+e,y+h-r);c.quadraticCurveTo(x+e,y+h-e,x+r,y+h-e);c.lineTo(x+w-r,y+h-e);c.quadraticCurveTo(x+w-e,y+h-e,x+w-e,y+h-r);c.lineTo(x+w-e,yt)};
+  if(lv>0&&fill){path(y+h*(1-lv),2);c.closePath();c.fillStyle=fill;c.fill();g.line(x+3,y+h*(1-lv),x+w-3,y+h*(1-lv),g.c('ink'),2)}
+  path(y,0);c.lineWidth=4;c.strokeStyle=g.c('ink');c.lineJoin='round';c.stroke();if(st)st.add(Math.min(w,h));return rb(x-2,y-2,w+4,h+4)}
+/* a label with a 3 px leader from (lx, ly) to (tx, ty) */
+const leader=(g,lx,ly,tx,ty)=>g.line(lx,ly,tx,ty,g.c('muted'),3);
+
+/* ---------- 8.2's drawings ---------- */
+/* an ion: its element's color, a 6 px ring in its charge's color, its symbol with the charge (Na+ and Ca2+ 36 px, Cl- 44 px) */
+const IR={Na:42.5,Ca:42.5,Cl:75.5};
+const ION={Na:{lab:'Na^+',txt:'Na⁺',pos:true,px:36},Ca:{lab:'Ca^{2+}',txt:'Ca²⁺',pos:true,px:36},Cl:{lab:'Cl^−',txt:'Cl⁻',pos:false,px:44}};
+function ion(g,x,y,k,st){const q=ION[k],r=IR[k];g.circle(x,y,r,EL[k],g.c(q.pos?'cat':'an'),6);
+  g.chem(q.lab,x,y+1,q.px,{color:D.lum(EL[k])>.3?'#10201c':'#ffffff'});said(q.txt);if(st)st.add(2*r);return rb(x-r-3,y-r-3,2*r+6,2*r+6)}
+/* a polyatomic ion: its atoms inside one ring in its charge's color (a stroke, no fill), one label outside the ring */
+const SO4={d:56,rS:32,rO:30,ring:94};
+function sulfate(g,x,y,st){const ink=g.c('ink');g.circle(x,y,SO4.ring,null,g.c('an'),6);
+  const O=[45,135,225,315].map(a=>[x+SO4.d*Math.cos(a*RAD),y+SO4.d*Math.sin(a*RAD)]);O.forEach(([a,b])=>stick(g,x,y,a,b,14));
+  atom(g,x,y,SO4.rS,'S',st);O.forEach(([a,b])=>atom(g,a,b,SO4.rO,'O',st));return {box:rb(x-SO4.ring-3,y-SO4.ring-3,2*SO4.ring+6,2*SO4.ring+6),atoms:[[x,y]].concat(O)}}
+/* H3O+: an O disc and three H discs inside a --cat ring; big: water's geometry (O 37, O to H 62 px), else compact (O 32, 52 px) */
+function hydronium(g,x,y,st,big,a0){const rO=big?37:32,L=big?62:52,ring=L+30+(big?8:6);a0=a0==null?-90:a0;
+  g.circle(x,y,ring,null,g.c('cat'),6);const H=[0,120,240].map(a=>[x+L*Math.cos((a0+a)*RAD),y+L*Math.sin((a0+a)*RAD)]);
+  H.forEach(([a,b])=>stick(g,x,y,a,b,14));H.forEach(([a,b])=>atom(g,a,b,30,'H',st));atom(g,x,y,rO,'O',st);return rb(x-ring-3,y-ring-3,2*ring+6,2*ring+6)}
+/* CH3COO-: the methyl C, the second C, its two O, the three H, inside one --an ring (a rounded box, its corners a half circle) */
+function acetate(g,x,y,st){const P={C1:[x-50,y],C2:[x+16,y]},L=62;P.O1=[P.C2[0]+L*Math.cos(-55*RAD),y+L*Math.sin(-55*RAD)];P.O2=[P.C2[0]+L*Math.cos(55*RAD),y+L*Math.sin(55*RAD)];
+  [180,120,240].forEach((a,i)=>P['H'+i]=[P.C1[0]+L*Math.cos(a*RAD),y+L*Math.sin(a*RAD)]);
+  const x0=P.H0[0]-38,x1=P.O1[0]+38,h=2*(L*Math.sin(55*RAD)+38);g.rrect(x0,y-h/2,x1-x0,h,h/2,null,g.c('an'),6);
+  [['C1','C2'],['C2','O1'],['C2','O2'],['C1','H0'],['C1','H1'],['C1','H2']].forEach(([a,b])=>stick(g,...P[a],...P[b],14));
+  ['H0','H1','H2'].forEach(k=>atom(g,...P[k],30,'H',st));atom(g,...P.O1,30,'O',st);atom(g,...P.O2,30,'O',st);atom(g,...P.C1,32,'C',st);atom(g,...P.C2,32,'C',st);
+  return rb(x0-3,y-h/2-3,x1-x0+6,h+6)}
+/* a molecule with no charge drawn as one neutral shape: a rounded box, a mix of --muted and --card, an --ink edge, no ring and no sign */
+const neutral=g=>D.mix(g.c('muted'),g.c('card'),.72);
+function blob(g,x,y,w,h,st){g.rrect(x-w/2,y-h/2,w,h,h/2,neutral(g),g.c('ink'),3);if(st)st.add(Math.min(w,h));return rb(x-w/2-2,y-h/2-2,w+4,h+4)}
+/* a sugar molecule (8.1's two joined rings, --solute fill), k its scale */
+const HEX=(cx,cy,r,a0,n)=>[...Array(n).keys()].map(i=>[cx+r*Math.cos(a0+i*2*Math.PI/n),cy+r*Math.sin(a0+i*2*Math.PI/n)]);
+function rings(g,x,y,k,st){const c=g.ctx,A=HEX(x-74*k,y,58*k,0,6),B=HEX(x+76*k,y,52*k,Math.PI,5),poly=P=>{c.beginPath();P.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=g.c('solute');c.fill();c.lineWidth=4;c.lineJoin='round';c.strokeStyle=g.c('ink');c.stroke()};
+  g.line(x-16*k,y,x+24*k,y,g.c('ink'),4+6*k);poly(A);poly(B);if(st)st.add(2*52*k*Math.cos(Math.PI/5));return rb(x-132*k-3,y-58*k-3,260*k+6,116*k+6)}
+/* a conductivity meter: a box with a display (the reading 44 px --ink), its cable down to a probe (two electrodes in one rod) */
+function meterBox(g,x,y,w,h,txt,st,a){const ink=g.c('ink');g.rrect(x,y,w,h,18,g.c('card2'),ink,4);g.rrect(x+16,y+14,w-32,h-28,10,g.c('card'),ink,3);
+  if(txt!=null)fade(g,a==null?1:a,()=>lab(g,txt,x+w/2,y+h/2+1,{px:44,color:ink}));if(st)st.add(h);return rb(x-2,y-2,w+4,h+4)}
+function probe(g,x,y0,y1,st){const ink=g.c('ink');g.rrect(x-14,y0,28,y1-y0,8,g.c('metal'),ink,3);g.rrect(x-10,y1-34,6,26,2,g.c('card'),null);g.rrect(x+4,y1-34,6,26,2,g.c('card'),null);return rb(x-16,y0-2,32,y1-y0+4)}
+const cable=(g,pts)=>{const c=g.ctx;c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.lineWidth=6;c.lineJoin='round';c.strokeStyle=g.c('ink');c.stroke()};
+/* a label in lines (36 px, --ink unless o.color), the first line's centre at y, 42 px apart; returns the box of all its lines */
+function labs(g,lines,x,y,o){o=o||{};const b=lines.map((s,i)=>lab(g,s,x,y+i*(o.lh||42),Object.assign({color:g.c('ink')},o)));return uni(...b)}
+
+/* ---------- hook (slide 2): no chemistry ----------
+   sign: a bathroom sink with water in it, a hair dryer on the counter beside it, its cord to a wall outlet, a tag on the cord;
+   glasses: the sink fades back; two glasses of clear water in front, "tap water" and "pure water", each with a "?" chip. No caption. */
+sim82('hook',['sign','glasses'],{sign:{gl:0},glasses:{gl:1}},
+  function(g,p,I,R,st){const ink=g.c('ink'),c=g.ctx,yc=R.y1-150,U=[];
+    const scene=()=>{
+      /* the counter, the cabinet under it */
+      g.rrect(R.x0+4,yc,R.W-8,34,8,g.c('card2'),ink,3);g.rrect(R.x0+34,yc+34,R.W-68,R.y1-yc-38,10,D.mix(g.c('card2'),g.c('muted'),.12),ink,3);
+      /* a bowl sink on the counter, water in it; the tap behind it */
+      const bx=R.x0+150,bw=440,bh=120,by=yc;c.save();c.beginPath();c.moveTo(bx,by-bh);c.quadraticCurveTo(bx+6,by,bx+bw*.18,by);c.lineTo(bx+bw*.82,by);c.quadraticCurveTo(bx+bw-6,by,bx+bw,by-bh);c.closePath();
+      c.fillStyle=g.c('card');c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();c.clip();c.fillStyle=g.c('solvent');c.fillRect(bx,by-bh*.55,bw,bh);g.line(bx,by-bh*.55,bx+bw,by-bh*.55,ink,2);c.restore();
+      c.beginPath();c.moveTo(bx+bw/2-18,by-bh);c.lineTo(bx+bw/2-18,by-bh-150);c.quadraticCurveTo(bx+bw/2-18,by-bh-200,bx+bw/2+40,by-bh-200);c.lineTo(bx+bw/2+120,by-bh-200);c.lineTo(bx+bw/2+120,by-bh-170);
+      c.lineWidth=22;c.lineJoin='round';c.lineCap='round';c.strokeStyle=ink;c.stroke();c.lineWidth=14;c.strokeStyle=g.c('metal');c.stroke();st.add(bh);
+      /* the hair dryer: its barrel, nozzle toward the sink, the handle standing on the counter */
+      const dx=R.x0+700,dy=yc-210;g.rrect(dx+70,dy+60,64,150,24,g.c('accent-soft'),ink,4);g.rrect(dx,dy,280,96,46,g.c('accent-soft'),ink,4);g.rrect(dx-58,dy+20,66,56,10,g.c('card2'),ink,4);st.add(96);
+      /* the cord: from the handle along the counter, up the wall to the outlet */
+      const ox=R.x1-150,oy=R.y0+60;c.beginPath();c.moveTo(dx+102,yc-6);c.bezierCurveTo(dx+300,yc-4,ox-120,yc-10,ox-40,oy+250);c.bezierCurveTo(ox,oy+200,ox+45,oy+190,ox+45,oy+150);
+      c.lineWidth=8;c.lineCap='round';c.strokeStyle=ink;c.stroke();
+      g.rrect(ox,oy,90,130,12,g.c('card'),ink,3);g.rrect(ox+24,oy+30,10,30,3,ink,null);g.rrect(ox+56,oy+30,10,30,3,ink,null);g.rrect(ox+22,oy+80,46,52,8,g.c('card2'),ink,3);st.add(90);
+      /* the tag on the cord */
+      const tx=R.x0+1000,ty=R.y0+236,tw2=420,th=64,cx=ox-90,cy=oy+300;g.line(tx+tw2-30,ty+th,cx,cy-40,ink,3);
+      g.rrect(tx,ty,tw2,th,14,g.c('warm-soft'),ink,3);g.circle(tx+tw2-26,ty+th/2,8,g.c('card'),ink,2);const t=lab(g,'keep away from water',tx+tw2/2-14,ty+th/2+1,{color:ink});
+      return {sink:rb(bx-4,by-bh-212,bw+8,bh+216),dryer:rb(dx-62,dy-4,346,yc-dy+8),tag:uni(rb(tx-3,ty-3,tw2+6,th+6),t),outlet:rb(ox-4,oy-4,98,138)}};
+    const gl=gin(p.gl),back=1-.78*p.gl;let S=null;fade(g,back,()=>{S=scene()});
+    if(p.gl<.5&&S)U.push([uni(S.sink,S.dryer),'the sink and the hair dryer'],[uni(S.tag,S.outlet),'the tag on the cord']);
+    if(gl>.01)fade(g,gl,()=>{[[R.x0+190,'tap water'],[R.x0+520,'pure water']].forEach(([x,t])=>{const w=220,h=270,y=yc-h+30;
+        const v=vessel(g,x,y,w,h,.82,D.mix(g.c('solvent'),g.c('card'),.35),26,st),q=chip(g,'?',x-56,y+40,ink,{bg:g.c('card'),px:44}),
+          n=lab(g,t,x+w/2,R.y1-46,{color:ink,px:40});U.push([uni(v,q,n),'the glass of '+t])})});
+    return U},
+  {dur:{sign:500,glasses:900},
+   facts:s=>({tag:'keep away from water',glasses:s==='glasses'?2:0,reading:false})});
+
+/* ---------- meter (slides 3, 6, 7): glassware and meters, no particles ----------
+   three/still, three: three beakers of the same clear liquid, each with a probe and a meter, displays "?" then the readings;
+   bulb: Unit 4's tester (a battery, a lit bulb, two wires into potassium chloride solution); probe: the tester gone, a meter in the
+   check standard with its two leaders; dist, sugar, salt: one beaker on the meter, its sample named at the right, the display changes.
+   The values are COND's: 1.1, 1,160, 53,100 µS/cm; 1,413 µS/cm; about 1 µS/cm; 10.7 mS/cm. */
+const uS=v=>v+NB+'µS/cm',mS=v=>v+NB+'mS/cm';
+const THREE=[['distilled water',uS(fix(COND.distilled,1))],['river at Goliad',uS(grp(COND.goliad.median))],['seawater',uS(grp(COND.sea))]];
+const SAMPLE=[{name:['distilled water,','open to the air'],disp:uS(fix(COND.distilled,1))},{name:['sugar water','(pure sucrose)'],disp:'about 1'+NB+'µS/cm'},
+  {name:['0.100'+NB+'M sodium','chloride'],disp:mS(fix(COND.at0100.NaCl,1))}];
+const MST=['three/still','three','bulb','probe','dist','sugar','salt'];
+const MP={'three/still':{val:0},three:{val:1},bulb:{tst:1},probe:{tst:0},dist:{q:0},sugar:{q:1},salt:{q:2}};
+MST.forEach(s=>MP[s]=Object.assign({val:0,tst:0,q:0},MP[s]));
+sim82('meter',MST,MP,
+  function(g,p,I,R,st){const s=I.stage,ink=g.c('ink'),U=[],water=g.c('solvent');
+    if(s.startsWith('three')){const cw=R.W/3,bw=230,bh=Math.min(190,R.H-230),mw=330,mh=110;
+      THREE.forEach(([n,v],i)=>{const cx=R.x0+cw*(i+.5),my=R.y0+4,by=R.y1-70-bh;
+        const m=meterBox(g,cx-mw/2,my,mw,mh,null,st);cable(g,[[cx,my+mh],[cx,by-20]]);const b=vessel(g,cx-bw/2,by,bw,bh,.8,water,24,st);probe(g,cx,by-24,by+bh-34,st);
+        fade(g,gout(p.val),()=>lab(g,'?',cx,my+mh/2+1,{px:44,color:ink}));fade(g,gin(p.val),()=>lab(g,v,cx,my+mh/2+1,{px:44,color:ink}));
+        const t=lab(g,n,cx,R.y1-26,{color:ink,px:40});U.push([uni(m,b,t),'the '+n])});return U}
+    if(s==='bulb'||s==='probe'){const bw=420,cb=R.x0+Math.round(R.W*.52),bx=cb-bw/2,by=R.y0+190,bh=R.H-58-174,e1=cb-130,e2=cb+130,yw=R.y0+110;
+      const b=vessel(g,bx,by,bw,bh,.78,water,30,st);
+      /* the tester (Unit 4): the left electrode to the battery, the battery over the top to the bulb, the bulb down to the right electrode */
+      const ta=gout(1-p.tst);if(ta>.01)fade(g,ta,()=>{const bl=R.x0+40,yt=R.y0+20,yb=yw;
+        [e1,e2].forEach(x=>g.rrect(x-16,yw+60,32,by+bh*.82-yw-60,8,g.c('metal'),ink,3));
+        cable(g,[[e1,yw+60],[e1,yw],[bl+250,yw]]);cable(g,[[bl,yw],[bl-24,yw],[bl-24,yt],[e2,yt],[e2,yb-54]]);cable(g,[[e2,yb+60],[e2,yw+60]]);
+        g.rrect(bl,yw-46,250,92,14,g.c('card2'),ink,4);g.rrect(bl+250,yw-18,18,36,4,ink,null);const t1=lab(g,'battery',bl+125,yw+1,{color:ink});st.add(92);
+        for(let i=0;i<8;i++){if(i===6)continue;const a=i*45*RAD;g.line(e2+Math.cos(a)*68,yb+Math.sin(a)*68,e2+Math.cos(a)*94,yb+Math.sin(a)*94,g.c('warm'),6)}
+        g.circle(e2,yb,54,g.c('oil'),ink,4);g.rrect(e2-24,yb+44,48,30,6,g.c('metal'),ink,3);st.add(108);
+        const t2=lab(g,'bright, dim or dark',e2+130,yb,{align:'left',color:ink});
+        const X=bx+bw+50,t3=labs(g,['potassium chloride','solution'],X,by+bh*.55-21,{align:'left'});leader(g,bx+bw-20,by+bh*.55,X-10,by+bh*.55);
+        U.push([uni(rb(bl-30,yt-6,e2+100-bl+30,yw+50-yt),rb(bl,yw-46,268,92),t1,t2),'the battery and the bulb'],[uni(b,t3,rb(e1-18,yw+58,e2-e1+36,40)),'the beaker and the electrodes'])});
+      /* the meter in the check standard */
+      const ma=gin(1-p.tst);if(ma>.01)fade(g,ma,()=>{const mw=400,mh=150,mx=R.x0+20,my=R.y0+30;
+        const m=meterBox(g,mx,my,mw,mh,uS(grp(COND.kclStd.uS)),st);cable(g,[[mx+mw,my+mh/2],[cb,my+mh/2],[cb,by-26]]);const q=probe(g,cb,by-26,by+bh-40,st);
+        const t1=lab(g,'reading at 25'+NB+'°C',mx+mw/2,my+mh+34,{color:ink});
+        const X=bx+bw+50,t2=labs(g,['0.0100'+NB+'M KCl,','the check standard'],X,by+bh*.55-21,{align:'left'});leader(g,bx+bw-20,by+bh*.55,X-10,by+bh*.55);
+        const t3=labs(g,['probe: two','electrodes a fixed','distance apart'],R.x0+20,by+bh-150,{align:'left'});leader(g,t3.x1+10,by+bh-108,cb-20,by+bh-60);
+        U.push([uni(m,t1),'the meter'],[uni(b,q,t2),'the beaker of the check standard'],[uni(t3,rb(cb-16,by+bh-80,32,40)),'the probe']);st.add(mh)});
+      return U}
+    /* dist, sugar, salt: one beaker on the meter; the sample's name at the right; the display changes */
+    const mw=420,mh=150,mx=R.x0+20,my=R.y0+40,bw=380,bh=R.H-90,bx=R.x0+R.W*.5-bw/2+10,by=R.y1-18-bh,px=bx+bw*.5;
+    const m=meterBox(g,mx,my,mw,mh,null,st);cable(g,[[mx+mw,my+mh/2],[px,my+mh/2],[px,by-26]]);const b=vessel(g,bx,by,bw,bh,.8,water,30,st);probe(g,px,by-26,by+bh-40,st);
+    const X=bx+bw+60;leader(g,bx+bw-24,by+bh*.55,X-10,by+bh*.55);let T=null;
+    SAMPLE.forEach((S,i)=>{const a=clamp(1-4*Math.abs(p.q-i),0,1);if(a>.01)fade(g,a,()=>{lab(g,S.disp,mx+mw/2,my+mh/2+1,{px:44,color:ink});T=labs(g,S.name,X,by+bh*.55-21,{align:'left',px:44,lh:50})})});
+    const t1=lab(g,'reading at 25'+NB+'°C',mx+mw/2,my+mh+34,{color:ink});
+    U.push([uni(m,t1),'the meter'],[uni(b,T||rb(X,by+bh*.4,300,100)),'the beaker and its sample']);return U},
+  {dur:{'three/still':500,three:900,bulb:500,probe:900,dist:500,sugar:900,salt:900},
+   facts:(s,p)=>({display:s==='three/still'?['?','?','?']:s==='three'?THREE.map(t=>t[1]):s==='probe'?[uS(grp(COND.kclStd.uS))]:s==='bulb'?[]:[SAMPLE[{dist:0,sugar:1,salt:2}[s]].disp],
+     opener:[COND.distilled,COND.goliad.median,COND.sea],seaOverDistilled:COND.sea/COND.distilled,tester:s==='bulb',meter:s!=='bulb'})});
+
+/* ---------- scale (slide 8): the page's log chart, 0.01 to 100,000 µS/cm ----------
+   A gridline at each power of ten, labeled (odd powers in the upper label row, even in the lower, so neighbours never touch); six rows,
+   the name at the left, a 60 px disc at the value or a 40 px bar over a range. low: rows 1 and 2; natural: and rows 3 and 4; high: and
+   rows 5 and 6 (each new row fades in). Every position is computed from its value on the log axis. */
+const GRID=[0.01,0.1,1,10,100,1000,10000,100000],GLAB=['0.01','0.1','1','10','100','1,000','10,000','100,000'];
+const ROWS=[{n:'pure water (calculated)',v:COND.pure},{n:'distilled water',v:COND.distilled},{n:'tap water',lo:COND.tap[0],hi:COND.tap[1]},
+  {n:'river at Goliad',v:COND.goliad.median,lo:COND.goliad.p10,hi:COND.goliad.p90},{n:'0.100'+NB+'M sodium chloride',v:COND.at0100.NaCl*1000},{n:'seawater (computed)',v:COND.sea}];
+sim82('scale',['low','natural','high'],{low:{r2:0,r3:0},natural:{r2:1,r3:0},high:{r2:1,r3:1}},
+  function(g,p,I,R,st){const ink=g.c('ink'),U=[],xN=R.x0+410,x0=xN+50,x7=R.x1-84,dec=(x7-x0)/7,X=v=>x0+dec*(Math.log10(v)+2);
+    const pitch=Math.min(70,(R.H-60-116)/5),y=i=>R.y0+34+i*pitch,yl=y(5)+56,fill=neutral(g),bar=D.mix(g.c('muted'),g.c('card'),.85);
+    /* gridlines first, under the rows: odd ones down to the upper label row, even ones on to the lower */
+    GRID.forEach((v,i)=>{const x=X(v);g.line(x,R.y0+2,x,yl+(i%2?-22:20),g.c('line'),3)});
+    const gl=GRID.map((v,i)=>lab(g,GLAB[i],X(v),i%2?yl:yl+42,{color:ink}));
+    /* the axis title right-aligned left of the labels, 48 px clear of the first one (0.01), so it never reads "at 25 °C 0.01" */
+    const tgap=gl[0].x0-48,ti=labs(g,['reading in µS/cm','at 25'+NB+'°C'],Math.min(xN,tgap),yl,{align:'right'});
+    const pos=[];
+    ROWS.forEach((r,i)=>{const a=i<2?1:i<4?p.r2:p.r3;if(a<=.01)return;fade(g,a,()=>{const yy=y(i),n=lab(g,r.n,xN,yy,{align:'right',color:ink});let b=null;
+      if(r.lo!=null){g.rrect(X(r.lo),yy-20,X(r.hi)-X(r.lo),40,12,bar,ink,3);b=rb(X(r.lo)-2,yy-22,X(r.hi)-X(r.lo)+4,44)}
+      if(r.v!=null){g.circle(X(r.v),yy,30,fill,ink,3);st.add(60);const d=rb(X(r.v)-32,yy-32,64,64);b=b?uni(b,d):d}
+      pos.push({row:i,v:r.v,lo:r.lo,hi:r.hi,x:r.v!=null?X(r.v):null,xlo:r.lo!=null?X(r.lo):null,xhi:r.hi!=null?X(r.hi):null});
+      U.push([uni(n,b),'the row: '+r.n.replace(NB,' ')])})});
+    if(!I.dry)st.extra={x0,dec,grid:GRID.map(X),rows:pos,titleGap:gl[0].x0-ti.x1};
+    U.push([uni(...gl,ti),'the axis']);return U},
+  {dur:{low:500,natural:900,high:900},cap:()=>['Each gridline is ten times the one before. The tap water range has no stated temperature.'],
+   facts:s=>({values:ROWS.map(r=>r.v!=null?r.v:[r.lo,r.hi]),rows:s==='low'?2:s==='natural'?4:6,gridRatio:GRID[1]/GRID[0]})});
+
+/* ---------- cell (slides 9, 10, 13): ions between the electrodes ----------
+   Two --metal plates in a tank, a "+" and a "-" on card tags, wires up to a battery with a switch; the positive electrode (left) is
+   joined to the battery's + terminal. off: salt water, four Na+ and four Cl- mixed, the switch open; on: the switch closed, each Na+
+   drifts 60 px toward the negative plate, each Cl- toward the positive plate, a trailing arrow beside each ion its way, an arrow along
+   each wire (electrons from the battery's - terminal to the negative electrode, and from the positive electrode to the + terminal);
+   sugar: sugar water, five sugar molecules, nothing drifts; solid/still, solid: no water, a slab of 4 x 2 ions, neighbours opposite and
+   touching; molten: the slab gone, the eight ions apart in molten salt, drifting, 3.60 S/cm; pure: pure water, eight water molecules,
+   spread four by two with a clear gap between molecules, so each O plainly holds its two H.
+   The ions are placed so that no two meet while they drift (opposite kinds that close in on each other sit a row apart, or 2 x 60 px plus
+   their radii and a gap apart in a row). A wide room puts the electrode names beside the tank and two rows of ions in it; a narrow one
+   (slide 13) puts the names over the wires and three rows in the tank, the drawing scaled to fit (never under 0.83, so the 36 px labels
+   stay inside their discs). */
+const CST=['off','on','sugar','solid/still','solid','molten','pure'];
+const C0={sw:0,d:0,ion:0,sug:0,slab:0,lw:0,lm:0,pw:0,el:0};
+const CP={off:{ion:1,lw:1},on:{sw:1,d:1,ion:1,lw:1,el:1},sugar:{sw:1,d:1,sug:1,lw:1},'solid/still':{slab:1},solid:{sw:1,slab:1},
+  molten:{sw:1,d:1,ion:1,lm:1,el:1},pure:{sw:1,pw:1,lw:1}};
+CST.forEach(s=>CP[s]=Object.assign({},C0,CP[s]));
+const TRAVEL=60;
+/* the ions' start places (x along the plates' axis, row), for radii scaled by k: wide, two rows; narrow, three */
+function cellIons(k,narrow){const rN=IR.Na*k,rC=IR.Cl*k,dv=rN+rC+6+12,dc=2*TRAVEL+rN+rC+6+24,V=rN+rC+6+10,cc=Math.sqrt(Math.pow(2*rC+6+4,2)-V*V)+1,L=[];
+  const row=(y,s,ks)=>{let x=s;ks.forEach((q,i)=>{if(i){const a=ks[i-1];x+=a===q?(q==='Cl'?2*rC+10:2*rN+10):a==='Cl'?dv:dc}L.push({k:q,x,y})})};
+  if(!narrow){row(0,0,['Cl','Na','Cl','Na']);row(V,cc,['Cl','Na','Cl','Na'])}
+  else{row(0,0,['Cl','Na','Cl']);row(V,0,['Na','Cl','Na']);row(2*V,dc-cc,['Cl','Na'])}
+  return {L,V,rN,rC,rows:narrow?3:2}}
+/* the solid slab: 4 x 2, touching, Cl- at the top left */
+function slabIons(k){const P=(IR.Na+IR.Cl)*k,L=[];for(let r=0;r<2;r++)for(let c=0;c<4;c++)L.push({k:(r+c)%2?'Na':'Cl',x:c*P,y:r*P});return {L,P}}
+let CELL=null;
+sim82('cell',CST,CP,
+  function(g,p,I,R,st){const s=I.stage,ink=g.c('ink'),c=g.ctx,U=[],narrow=R.W<1150;
+    /* scale: the tank and the label rows must fit the room */
+    const rowsN=narrow?3:2,need=k=>(2*IR.Cl*k+(rowsN-1)*(IR.Na*k+IR.Cl*k+16)+14)+(narrow?150:118);let k=1;while(k>.81&&need(k)>R.H)k-=.01;
+    const A=cellIons(k,narrow),rN=A.rN,rC=A.rC;
+    const ext=A.L.map(q=>{const r=q.k==='Na'?rN:rC,dx=q.k==='Na'?TRAVEL:-TRAVEL;return [Math.min(q.x,q.x+dx)-r,Math.max(q.x,q.x+dx)+r]});
+    const e0=Math.min(...ext.map(e=>e[0])),e1=Math.max(...ext.map(e=>e[1])),PW=64,tankW=(e1-e0)+2*12+2*PW+2*10;
+    const tankH=2*rC+(A.rows-1)*A.V+14,tx=R.x0+(R.W-tankW)/2,ty=R.y1-tankH,cx=R.x0+R.W/2,off=tx+10+PW+12-e0,yw=ty-36,ion0=ty+7+rC;
+    const pl=[tx+10,tx+tankW-10-PW],plc=pl.map(x=>x+PW/2);
+    /* the tank and what fills it: water, nothing, or molten salt */
+    const tank=()=>{const b=vessel(g,tx,ty,tankW,tankH,0,null,26);st.add(tankH);return b};
+    fade(g,p.lw,()=>vessel(g,tx,ty,tankW,tankH,.94,g.c('solvent'),26));fade(g,p.lm,()=>vessel(g,tx,ty,tankW,tankH,.94,D.mix(g.c('warm'),g.c('card'),.72),26));
+    const tb=tank();
+    /* the plates, their signs on card tags */
+    pl.forEach((x,i)=>{g.rrect(x,yw,PW,ty+tankH-14-yw,10,g.c('metal'),ink,3);g.rrect(x+6,ty+12,PW-12,76,10,g.c('card'),ink,3);lab(g,i?'−':'+',x+PW/2,ty+50,{px:64,color:ink});st.add(PW)});
+    /* the battery: + terminal at its left end, - at its right */
+    const bw=360,bl=cx-bw/2;g.rrect(bl,yw-26,bw,52,12,g.c('card2'),ink,4);const bt=[lab(g,'+',bl+26,yw+1,{color:ink,px:40}),lab(g,'battery',cx,yw+1,{color:ink}),lab(g,'−',bl+bw-26,yw+1,{color:ink,px:40})];
+    /* the wires; the switch on the negative side */
+    const sx=bl+bw+(plc[1]-bl-bw)*.42,sw=p.sw;g.line(plc[0],yw,bl,yw,ink,6);g.line(bl+bw,yw,sx,yw,ink,6);g.line(sx+70,yw,plc[1],yw,ink,6);
+    const a=-(1-sw)*25*RAD;g.line(sx,yw,sx+70*Math.cos(a),yw+70*Math.sin(a),ink,6);g.circle(sx,yw,8,g.c('card'),ink,3);g.circle(sx+70,yw,8,g.c('card'),ink,3);
+    /* the electrons in the wires: from the battery's - terminal toward the negative electrode; from the positive electrode toward + */
+    const ea=gin(p.el),EA=[];if(ea>.01)fade(g,ea,()=>{const y=yw+18,l0=plc[0]+40,l1=bl-30,r0=bl+bw+30,r1=sx-14;arrow(g,l0,y,Math.min(l1,l0+120),y,ink,6,24);arrow(g,r0,y,Math.min(r1,r0+120),y,ink,6,24);
+      EA.push({wire:'positive',from:l0,to:Math.min(l1,l0+120)},{wire:'negative',from:r0,to:Math.min(r1,r0+120)})});
+    /* the label rows over the wires: B just over them, A over B */
+    const yB=yw-52,yA=narrow?yw-96:yw-108,two=yA-28>=R.y0;
+    /* the ions */
+    const IA=[];const ionsAt=(al,d)=>{if(al<=.01)return;fade(g,al,()=>{A.L.forEach((q,i)=>{const dir=q.k==='Na'?1:-1,x=off+q.x+dir*TRAVEL*d,y=ion0+q.y,r=q.k==='Na'?rN:rC;
+        const ta=clamp((d-.6)/.4,0,1);if(ta>.01)fade(g,ta,()=>{const x0=x-dir*(r+52),x1=x-dir*(r+10);arrow(g,x0,y,x1,y,ink,6,22)});
+        ionK(g,x,y,q.k,r,st);IA.push({k:q.k,x0:off+q.x,x:x,y,r,dir})})})};
+    ionsAt(gin(p.ion),p.d);
+    /* sugar water: five sugar molecules, no charge, no drift */
+    let SG=null;if(p.sug>.01)fade(g,gin(p.sug),()=>{const w=e1-e0,P=narrow?[[.2,0],[.75,0],[.15,1],[.7,1],[.45,2]]:[[.1,.05],[.45,0],[.85,.1],[.28,.95],[.68,1]],yy=narrow?A.V:A.V;
+      SG=P.map(([fx,fy])=>rings(g,off+e0+rC+fx*(w-2*rC),ion0+fy*yy,.72,st))});
+    /* the solid slab between the plates */
+    if(p.slab>.01)fade(g,gin(p.slab),()=>{const S=slabIons(k),x0=cx-1.5*S.P,y0=ty+tankH/2-S.P/2;S.L.forEach(q=>{const r=q.k==='Na'?rN:rC;ionK(g,x0+q.x,y0+q.y,q.k,r,st);IA.push({k:q.k,x0:x0+q.x,x:x0+q.x,y:y0+q.y,r,dir:0,slab:true})})});
+    /* pure water: eight water molecules, each centered in its cell of a 4 x 2 grid between the plates */
+    let nW=0,wg=null;if(p.pw>.01)fade(g,gin(p.pw),()=>{const W=spreadWaters(tx+10+PW+8,ty+16,tankW-2*(10+PW+8),tankH-24);wg={gap:W.gap,inside:W.inside,box:W.box};W.at.forEach(([x,y,a])=>{flatWater(g,x,y,a,st);nW++})});
+    /* the labels of the stage, in slots: wide, B left and right over the wires and A left over B; narrow, the names take row B, so
+       B's labels move up to row A and A's stage labels have no slot (slide 13 shows only "on") */
+    const SL=narrow?{BL:[R.x0+8,yA,'left'],BR:[R.x1-8,yA,'right']}:{BL:[(plc[0]+bl)/2,yB,'center'],BR:[sx+35,yB,'center'],AL:[R.x0+12,yA,'left']};
+    const put=(slot,f)=>{const q=SL[slot];if(q&&(slot!=='AL'||two))f(...q)};
+    const swOn=gin(sw),swOff=gout(sw);
+    if(swOff>.01)put('BR',(x,y,al)=>fade(g,swOff,()=>lab(g,'switched off',x,y,{align:al,color:ink})));
+    if(swOn>.01)put('BR',(x,y,al)=>fade(g,swOn,()=>lab(g,'switched on',x,y,{align:al,color:ink})));
+    if(ea>.01)put('BL',(x,y,al)=>fade(g,ea,()=>lab(g,'electrons move in the wires',x,y,{align:al,color:ink})));
+    if(p.sug>.01&&SG)put('BL',(x,y,al)=>fade(g,gin(p.sug),()=>{const b=SG[0],t=lab(g,'sugar molecule',x,y,{align:al,color:ink});leader(g,(t.x0+t.x1)/2,y+20,(b.x0+b.x1)/2,b.y0+4)}));
+    if(s==='solid'&&p.slab>.5)put('AL',(x,y,al)=>lab(g,'solid salt: each ion held in place',x,y,{align:al,color:ink}));
+    if(p.lm>.01)put('AL',(x,y,al)=>fade(g,gin(p.lm),()=>{const t=lab(g,'molten sodium chloride, '+COND.molten.T+NB+'°C',x,y,{align:al,color:ink});chip(g,fix(COND.molten.S,2)+NB+'S/cm',t.x1+30,y,ink,{align:'left',bg:g.c('card'),px:36})}));
+    if(p.pw>.01)put('AL',(x,y,al)=>fade(g,gin(p.pw),()=>chip(g,'about 2 in a billion molecules form ions',x,y,ink,{align:al,bg:g.c('card'),px:36})));
+    /* the electrode names: beside the tank (wide), or over the wires (narrow) */
+    const nm=[];if(!narrow){const y=ty+tankH/2;nm.push(labs(g,['positive','electrode'],tx-16,y-21,{align:'right'}),labs(g,['negative','electrode'],tx+tankW+16,y-21,{align:'left'}))}
+    else{nm.push(lab(g,'positive electrode',R.x0+8,yB,{align:'left',color:ink}),lab(g,'negative electrode',R.x1-8,yB,{align:'right',color:ink}))}
+    if(!I.dry)st.extra={plates:{positive:plc[0],negative:plc[1]},terminals:{plus:bl,minus:bl+bw},ions:IA.slice(),electrons:EA.slice(),sw:sw>.5,k,narrow,
+      rings:{Na:rN,Cl:rC},waters:nW,waterGap:wg};
+    U.push([uni(rb(bl-4,yw-30,bw+8,60),...bt,rb(sx-12,yw-34,94,46)),'the battery and the switch'],[uni(tb,rb(pl[0],yw,PW,ty-yw),rb(pl[1],yw,PW,ty-yw)),'the tank between the electrodes'],
+      [nm[0],'the positive electrode'],[nm[1],'the negative electrode']);
+    return U},
+  {dur:{off:500,on:900,sugar:900,'solid/still':700,solid:500,molten:1000,pure:900},
+   cap:s=>s==='sugar'?['A model. Water molecules are left out. Sugar molecules have no charge.']:s==='pure'?['A sketch. Water molecules have no overall charge.']:
+     s.startsWith('solid')?['Atom colors show the element, not the charge.']:['A model. Water molecules are left out, and the voltage is held steady.','Atom colors show the element, not the charge.'],
+   facts:s=>({switch:CP[s].sw===1,moves:CP[s].d===1&&CP[s].ion===1,ions:CP[s].ion===1?{Na:4,Cl:4}:CP[s].slab===1?{Na:4,Cl:4}:{Na:0,Cl:0},
+     sugar:CP[s].sug===1?5:0,water:CP[s].pw===1?8:0,electrons:CP[s].el===1,liquid:CP[s].lw?'water':CP[s].lm?'molten':'none'})});
+function ionK(g,x,y,k,r,st){const q=ION[k];g.circle(x,y,r,EL[k],g.c(q.pos?'cat':'an'),6);g.chem(q.lab,x,y+1,q.px,{color:D.lum(EL[k])>.3?'#10201c':'#ffffff'});said(q.txt);if(st)st.add(2*r);return rb(x-r-3,y-r-3,2*r+6,2*r+6)}
+/* eight flat water molecules in a box, four by two: the H atoms in turn down and up, each a little aslant, each molecule's outline centered
+   in its cell; gap is the least distance between the surfaces of two atoms of different molecules, inside that every atom is in the box */
+const WTURN=[95,-85,80,-100,100,-80,85,-95];
+function spreadWaters(x0,y0,w,h){const at=[],A=[];
+  WTURN.forEach((d,i)=>{const a=d*RAD,q=wpos(0,0,a,FW.L),M=[[0,0,FW.O],[q.H1[0],q.H1[1],FW.H],[q.H2[0],q.H2[1],FW.H]];
+    const bx0=Math.min(...M.map(m=>m[0]-m[2])),bx1=Math.max(...M.map(m=>m[0]+m[2])),by0=Math.min(...M.map(m=>m[1]-m[2])),by1=Math.max(...M.map(m=>m[1]+m[2]));
+    const cx=x0+w*((i%4)+.5)/4,cy=y0+h*(Math.floor(i/4)+.5)/2,ox=cx-(bx0+bx1)/2,oy=cy-(by0+by1)/2;
+    at.push([ox,oy,a]);A.push(M.map(([u,v,r])=>[u+ox,v+oy,r,i]))});
+  const F=A.flat();let gap=Infinity;F.forEach(([u,v,r,i])=>F.forEach(([p,q,s,j])=>{if(i<j)gap=Math.min(gap,Math.hypot(u-p,v-q)-r-s)}));
+  return {at,gap:Math.round(gap),inside:F.every(([u,v,r])=>u-r>=x0&&u+r<=x0+w&&v-r>=y0&&v+r<=y0+h),box:[w,h].map(Math.round)}}
+
+/* ---------- dissoc (slides 11, 12, 15, 19): formula units and their ions, in water ----------
+   A flat sketch in a pool of water (one --solvent fill with the word "water"; water molecules left out); equations in the band, not on
+   the canvas. nacl/unit: one Na+ and one Cl- touching, a bracket "one formula unit, NaCl"; nacl/apart: they move apart, chip "2 ions";
+   cacl2/unit, cacl2/apart: Ca2+ between two Cl-, "one formula unit, CaCl2", then apart, "3 ions"; na2so4/unit, na2so4/apart: two Na+
+   touching one sulfate group, "Na2SO4: 7 atoms", then the Na+ move off and the sulfate group stays whole, "3 ions, not 7"; cacl2/check:
+   the apart picture with the two checks; moles/nacl, moles: "1 mol NaCl" and its ions with a mol chip (--accent) under each kind and the
+   total, then "1 mol CaCl2" beside it; ex/ido, ex/wedo: the CaCl2 ions under "0.500 mol CaCl2" with a "? mol" chip under each kind, then
+   the Na2SO4 ions under "0.200 mol Na2SO4" with "? mol Na+". */
+const DK={nacl:{ions:['Cl','Na'],lab:'one formula unit, NaCl',txt:'one formula unit, NaCl',chip:'2 ions',sep:300},
+  cacl2:{ions:['Cl','Ca','Cl'],lab:'one formula unit, CaCl_2',txt:'one formula unit, CaCl₂',chip:'3 ions',sep:420},
+  na2so4:{ions:['Na','SO4','Na'],lab:'Na_2SO_4: 7 atoms',txt:'Na₂SO₄: 7 atoms',chip:'3 ions, not 7',sep:420}};
+const RO=k=>k==='SO4'?SO4.ring+3:IR[k]+3;   // an ion's outer radius (its ring's outer edge)
+/* chemistry text as a label: its em box; said() gets the plain text */
+function clab(g,s,txt,x,y,o){o=o||{};const px=o.px||36,w=g.chem(s,x,y,px,{align:o.align||'center',color:o.color||g.c('ink')});said(txt);const al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2;
+  return {x0,x1:x0+w,y0:y-px/2,y1:y+px/2,w,h:px}}
+/* a chip whose text has formulas */
+function cchip(g,s,txt,x,y,col,o){o=o||{};const px=o.px||36,c=g.ctx;const w0=(()=>{const re=/([_^])(\{[^}]*\}|.)/g;let i=0,m,w=0;const f=(t,k)=>{c.font=700+' '+(k?Math.round(px*.7):px)+'px '+SANS;w+=c.measureText(t).width};
+    while((m=re.exec(s))){if(m.index>i)f(s.slice(i,m.index),0);f(m[2].replace(/[{}]/g,''),1);i=re.lastIndex}if(i<s.length)f(s.slice(i),0);return w})();
+  const w=w0+36,h=px+20,x0=x-w/2,y0=y-h/2;g.rrect(x0,y0,w,h,14,o.bg||D.mix(col,g.c('card'),.88),col,3);g.chem(s,x,y,px,{color:col});said(txt);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
+/* the pool of water every dissoc and ionize stage stands in */
+function pool(g,R){g.rrect(R.x0+2,R.y0+2,R.W-4,R.H-4,22,D.mix(g.c('solvent'),g.c('card'),.3),g.c('line'),2);return lab(g,'water',R.x1-26,R.y1-32,{align:'right',color:g.c('ink')})}
+/* one ion of any kind at (x, y); returns its box, and for sulfate its atoms' centres */
+function anyIon(g,k,x,y,st,out){if(k==='SO4'){const s=sulfate(g,x,y,st);if(out)out.push({k,x,y,atoms:s.atoms});return s.box}if(out)out.push({k,x,y});return ion(g,x,y,k,st)}
+/* a chain of ions touching, centred on cx: their centres */
+function chain(ks,cx){const xs=[0];for(let i=1;i<ks.length;i++)xs.push(xs[i-1]+RO(ks[i-1])+RO(ks[i]));const a=-RO(ks[0]),b=xs[xs.length-1]+RO(ks[ks.length-1]),m=(a+b)/2;return xs.map(x=>cx+x-m)}
+/* a row of ions 30 px apart, its left edge at x0: their centres */
+function rowAt(ks,x0,gap){gap=gap||30;const xs=[];let x=x0;ks.forEach((k,i)=>{x+=(i?gap:0)+RO(k);xs.push(x);x+=RO(k)});return xs}
+const rowW=(ks,gap)=>ks.reduce((s,k)=>s+2*RO(k),0)+(ks.length-1)*(gap||30);
+/* a group: its header, its ions in a row, a chip under each kind (one chip under two of a kind), maybe a total chip */
+function group(g,cx,y0,G,st,out){const ink=g.c('ink'),acc=g.c('accent'),U=[];const h=clab(g,G.head,G.headTxt,cx,y0+22,{px:40});
+  const Rm=Math.max(...G.ions.map(RO)),yi=y0+44+24+Rm,xs=rowAt(G.ions,cx-rowW(G.ions)/2),bs=[];G.ions.forEach((k,i)=>{bs.push(anyIon(g,k,xs[i],yi,st,out));if(k==='SO4')bs.push(clab(g,'SO_4^{2−}','SO₄²⁻',xs[i],yi+RO(k)+28))});
+  const yc=yi+Rm+12+28,cs=G.chips.map(([i0,i1,s,t])=>cchip(g,s,t,(xs[i0]+xs[i1])/2,yc,acc));
+  let tb=null;if(G.total)tb=cchip(g,G.total,G.total,cx,yc+28+22+30,acc,{px:40});
+  U.push([uni(h,...bs,...cs,tb),G.unit]);return {U,bottom:(tb||cs[0]).y1}}
+/* a group's height: header, ions, the chip row, the total */
+const gh=G=>68+2*Math.max(...G.ions.map(RO))+12+56+(G.total?22+60:0);
+const GR={nacl:{head:'1 mol NaCl',headTxt:'1 mol NaCl',ions:['Na','Cl'],chips:[[0,0,'1 mol','1 mol'],[1,1,'1 mol','1 mol']],total:'2 mol of ions',unit:'1 mol NaCl and its ions'},
+  cacl2:{head:'1 mol CaCl_2',headTxt:'1 mol CaCl₂',ions:['Ca','Cl','Cl'],chips:[[0,0,'1 mol','1 mol'],[1,2,'2 mol','2 mol']],total:'3 mol of ions',unit:'1 mol CaCl2 and its ions'},
+  ido:{head:'0.500 mol CaCl_2',headTxt:'0.500 mol CaCl₂',ions:['Ca','Cl','Cl'],chips:[[0,0,'? mol','? mol'],[1,2,'? mol','? mol']],unit:'0.500 mol CaCl2 and its ions'},
+  wedo:{head:'0.200 mol Na_2SO_4',headTxt:'0.200 mol Na₂SO₄',ions:['Na','Na','SO4'],chips:[[0,1,'? mol Na^+','? mol Na⁺']],unit:'0.200 mol Na2SO4 and its ions'}};
+const XST=['nacl/unit','nacl/apart','cacl2/unit','cacl2/apart','na2so4/unit','na2so4/apart','cacl2/check','moles/nacl','moles','ex/ido','ex/wedo'];
+const X0={kn:0,kc:0,ks:0,sn:1,sc:1,ss:1,chk:0,m1:0,m2:0,e1:0,e2:0};
+const XP={'nacl/unit':{kn:1,sn:0,sc:0,ss:0},'nacl/apart':{kn:1,sc:0,ss:0},'cacl2/unit':{kc:1,sc:0,ss:0},'cacl2/apart':{kc:1,ss:0},'na2so4/unit':{ks:1,ss:0},
+  'na2so4/apart':{ks:1},'cacl2/check':{kc:1,chk:1},'moles/nacl':{m1:1},moles:{m1:1,m2:1},'ex/ido':{e1:1},'ex/wedo':{e2:1}};
+XST.forEach(s=>XP[s]=Object.assign({},X0,XP[s]));
+sim82('dissoc',XST,XP,
+  function(g,p,I,R,st){const ink=g.c('ink'),U=[],cx=R.x0+R.W/2,ym=R.y0+R.H/2-21,out=[],W=pool(g,R);
+    /* a formula unit and its ions: s, how far apart (0 touching, 1 apart) */
+    const fu=(key,a,s)=>{if(a<=.01)return;fade(g,a,()=>{const K=DK[key],u=chain(K.ions,cx),n=K.ions.length,Rm=Math.max(...K.ions.map(RO));
+      const ap=K.ions.map((k,i)=>cx+(i-(n-1)/2)*(2*K.sep/(n-1))),xs=u.map((x,i)=>K.ions[i]==='SO4'?x:lerp(x,ap[i],s));
+      const bs=K.ions.map((k,i)=>{const b=anyIon(g,k,xs[i],ym,st,out);return k==='SO4'?uni(b,clab(g,'SO_4^{2−}','SO₄²⁻',xs[i],ym+RO(k)+28)):b});
+      const la=gout(s);let lb=null;if(la>.01)fade(g,la,()=>{const x0=u[0]-RO(K.ions[0]),x1=u[n-1]+RO(K.ions[n-1]),yb=ym-Rm-18;g.line(x0,yb,x1,yb,ink,4);g.line(x0,yb,x0,yb+14,ink,4);g.line(x1,yb,x1,yb+14,ink,4);
+        lb=clab(g,K.lab,K.txt,cx,yb-34,{px:40})});
+      const ca=gin(s);let cb=null;if(ca>.01)fade(g,ca,()=>{cb=chip(g,K.chip,cx,ym+180,ink,{bg:g.c('card'),px:40})});
+      if(s<.5)U.push([uni(...bs,lb),'the formula unit']);else{bs.forEach((b,i)=>U.push([b,'an ion']));if(cb)U.push([cb,'the count'])}})};
+    fu('nacl',gin(p.kn),p.sn);fu('cacl2',gin(p.kc),p.sc);fu('na2so4',gin(p.ks),p.ss);
+    /* the two checks */
+    const ka=gin(p.chk)*gin(p.kc);if(ka>.01)fade(g,ka,()=>{const y=ym-78.5-50;
+      const t1='atoms: 1 Ca and 2 Cl on each side',t2='charges: (+2) + 2(−1) = 0',W1=chipW(g,t1,40),W2=chipW(g,t2,40),x0=cx-(W1+W2+40)/2;
+      const b1=chip(g,t1,x0+W1/2,y,ink,{bg:g.c('card'),px:40}),b2=chip(g,t2,x0+W1+40+W2/2,y,ink,{bg:g.c('card'),px:40});U.push([b1,'the atom check'],[b2,'the charge check'])});
+    /* moles: one group or two, side by side */
+    const m1=gin(p.m1),m2=gin(p.m2);const gy=R.y0+Math.max(10,(R.H-gh(GR.nacl))/2-10);if(m1>.01)fade(g,m1,()=>{U.push(...group(g,R.x0+R.W/4,gy,GR.nacl,st,out).U)});
+    if(m2>.01)fade(g,m2,()=>{U.push(...group(g,R.x0+3*R.W/4,gy,GR.cacl2,st,out).U)});
+    /* the worked example: one group, centred */
+    [[p.e1,GR.ido],[p.e2,GR.wedo]].forEach(([v,G])=>{const a=gin(v);if(a>.01)fade(g,a,()=>{U.push(...group(g,cx,R.y0+Math.max(10,(R.H-gh(G))/2-20),G,st,out).U)})});
+    if(!I.dry)st.extra={ions:out};
+    U.push([W,'the water']);return U},
+  {dur:{'nacl/unit':500,'nacl/apart':800,'cacl2/unit':900,'cacl2/apart':800,'na2so4/unit':900,'na2so4/apart':800,'cacl2/check':600,'moles/nacl':500,moles:800,'ex/ido':500,'ex/wedo':900},
+   cap:()=>['A sketch, not to scale. Water molecules are left out.','Atom colors show the element, not the charge.'],
+   facts:s=>{const kind=s.split('/')[0];const ions=k=>FU[k].ions.reduce((a,[,n])=>a+n,0);
+     return {perUnit:{NaCl:ions('NaCl'),CaCl2:ions('CaCl2'),Na2SO4:ions('Na2SO4')},atoms:{NaCl:FU.NaCl.atoms,CaCl2:FU.CaCl2.atoms,Na2SO4:FU.Na2SO4.atoms},
+       charge:{NaCl:FU.NaCl.ions.reduce((a,[k,n])=>a+CHG[k]*n,0),CaCl2:FU.CaCl2.ions.reduce((a,[k,n])=>a+CHG[k]*n,0),Na2SO4:FU.Na2SO4.ions.reduce((a,[k,n])=>a+CHG[k]*n,0)},
+       molTotal:{NaCl:ions('NaCl'),CaCl2:ions('CaCl2')},ratio:ions('CaCl2')/ions('NaCl'),apart:/apart|check/.test(s),kind,
+       shown:{'nacl/unit':null,'nacl/apart':'2 ions','cacl2/unit':null,'cacl2/apart':'3 ions','na2so4/unit':null,'na2so4/apart':'3 ions, not 7','cacl2/check':'3 ions',
+         'moles/nacl':'2 mol of ions',moles:'3 mol of ions','ex/ido':'? mol','ex/wedo':'? mol Na⁺'}[s]}}});
+
+/* ---------- acid (slide 16): ionization, then two acids side by side ----------
+   ionize/still: one HCl molecule (an H disc and a Cl disc on a stick) beside one flat water molecule in a pool of water; ionize: the H
+   moves onto the water's O, an H3O+ group (its --cat ring) and a Cl- ion (its --an ring) form, each labeled; pair/still: two beakers
+   with meters at 20 °C, displays "?"; pair: 45.1 and 0.3 mS/cm; inside: each beaker gives way to a close-up of what is in it (four
+   H3O+ and four Cl-, no molecule; nine whole acetic acid molecules, one neutral shape labeled once, one H3O+ and one CH3COO-), the
+   name and the reading kept over each. A round close-up beside each beaker cannot hold these at 60 px or more, so the close-ups are
+   panels in the beakers' place (the report says so). */
+const AST=['ionize/still','ionize','pair/still','pair','inside'];
+const A0={io:0,k:1,pr:0,rd:0,ins:0};
+const AP={'ionize/still':{io:1,k:0},ionize:{io:1,k:1},'pair/still':{pr:1},pair:{pr:1,rd:1},inside:{pr:1,rd:1,ins:1}};
+AST.forEach(s=>AP[s]=Object.assign({},A0,AP[s]));
+const ACID=[{name:['hydrogen chloride, 0.5% by mass,','about 0.14'+NB+'M'],short:'hydrogen chloride',mS:COND.crc20.hcl.mS},
+  {name:['acetic acid, 0.5% by mass,','about 0.083'+NB+'M'],short:'acetic acid',mS:COND.crc20.ac05.mS}];
+sim82('acid',AST,AP,
+  function(g,p,I,R,st){const ink=g.c('ink'),U=[];let parts=null;
+    /* ionize: HCl and one water molecule; the H moves onto the O */
+    const ia=gin(p.io);if(ia>.01)fade(g,ia,()=>{const W=pool(g,R),k=p.k,ym=R.y0+R.H/2-40,xo=R.x0+R.W/2+160;
+      const xH=lerp(xo-240,xo-62,k),xC=lerp(xo-321,xo-380,k),rC=lerp(56,IR.Cl,k),wa=lerp(WATER.angle/2,60,k)*RAD;
+      /* the water's (then H3O+'s) atoms */
+      const H1=[xo+FW.L*Math.cos(wa),ym-FW.L*Math.sin(wa)],H2=[xo+FW.L*Math.cos(wa),ym+FW.L*Math.sin(wa)];
+      const ring=FW.L+30+8;fade(g,clamp((k-.9)/.1,0,1),()=>g.circle(xo,ym,ring,null,g.c('cat'),6));
+      stick(g,xo,ym,...H1,14);stick(g,xo,ym,...H2,14);if(k<1)stick(g,xC,ym,xH,ym,14);if(k>0)fade(g,k,()=>stick(g,xo,ym,xH,ym,14));
+      atom(g,...H1,FW.H,'H',st);atom(g,...H2,FW.H,'H',st);atom(g,xH,ym,FW.H,'H',st);atom(g,xo,ym,FW.O,'O',st);
+      /* the Cl atom grows into the Cl- ion */
+      g.circle(xC,ym,rC,EL.Cl,ink,3);st.add(2*rC);fade(g,gin(k),()=>g.circle(xC,ym,rC,null,g.c('an'),6));
+      fade(g,gout(k),()=>g.text('Cl',xC,ym+1,45,{color:'#10201c'}));fade(g,gin(k),()=>{g.chem('Cl^−',xC,ym+1,44,{color:'#10201c'})});said(k>.5?'Cl⁻':'Cl');
+      const yl=ym+ring+3+30,L=[];
+      if(gout(k)>.01)fade(g,gout(k),()=>{L.push(lab(g,'HCl molecule',(xC+xH)/2,yl,{color:ink}),lab(g,'water molecule',xo+20,yl,{color:ink}))});
+      if(gin(k)>.01)fade(g,gin(k),()=>{L.push(clab(g,'Cl^− ion','Cl⁻ ion',xC,yl),clab(g,'H_3O^+ ion','H₃O⁺ ion',xo,yl))});
+      U.push([uni(rb(xC-rC-3,ym-rC-3,2*rC+6,2*rC+6),L[0]),k>.5?'the chloride ion':'the HCl molecule'],[uni(rb(xo-ring-3,ym-ring-3,2*ring+6,2*ring+6),L[1]),k>.5?'the H3O+ ion':'the water molecule'],[W,'the water']);
+      parts={HCl:k<.5?1:0,H3O:k>.5?1:0,Cl:k>.5?1:0,H:{x:xH,O:xo}}});
+    /* pair: two beakers with meters at 20 °C */
+    const pa=gin(p.pr)*gout(p.ins);if(pa>.01)fade(g,pa,()=>{const hw=(R.W-28)/2;ACID.forEach((A,i)=>{const hx=R.x0+i*(hw+28),mw=Math.min(340,hw*.5),mh=120,bw=290,bx=hx+hw-bw-20,by=R.y0+150,bh=230,pc=bx+bw/2;
+      const m=meterBox(g,hx+10,R.y0+4,mw,mh,null,st);fade(g,gout(p.rd),()=>lab(g,'?',hx+10+mw/2,R.y0+4+mh/2+1,{px:44,color:ink}));fade(g,gin(p.rd),()=>lab(g,fix(A.mS,1)+NB+'mS/cm',hx+10+mw/2,R.y0+4+mh/2+1,{px:44,color:ink}));
+      const t=lab(g,'reading at 20'+NB+'°C',hx+10+mw/2,R.y0+mh+34,{color:ink});cable(g,[[hx+10+mw,R.y0+4+mh/2],[pc,R.y0+4+mh/2],[pc,by-26]]);
+      const b=vessel(g,bx,by,bw,bh,.8,g.c('solvent'),26,st);probe(g,pc,by-26,by+bh-40,st);const n=labs(g,A.name,hx+hw/2,R.y1-62,{});
+      U.push([uni(m,t),'the meter in '+A.short],[uni(b,n),'the beaker of '+A.short])})});
+    /* inside: the close-ups */
+    const na=gin(p.ins);if(na>.01)fade(g,na,()=>{const wH=Math.round((R.W-28)*740/1380),wA=R.W-28-wH,top=R.y0+66,ph=R.y1-top,fill=D.mix(g.c('solvent'),g.c('card'),.3);
+      const head=(x,w,A)=>{const n=lab(g,A.short,x+8,R.y0+32,{align:'left',color:ink});const c=chip(g,fix(A.mS,1)+NB+'mS/cm at 20'+NB+'°C',n.x1+24,R.y0+32,ink,{align:'left',bg:g.c('card'),px:36});return uni(n,c)};
+      const h1=head(R.x0,wH,ACID[0]),h2=head(R.x0+wH+28,wA,ACID[1]);
+      g.rrect(R.x0+2,top,wH-2,ph-2,22,fill,g.c('line'),2);g.rrect(R.x0+wH+28,top,wA-2,ph-2,22,fill,g.c('line'),2);
+      /* the hydrogen chloride side: 4 H3O+ and 4 Cl-, two rows */
+      const ix=R.x0+12,iy=top+12,iw=wH-24,A_=91,B_=78.5,d=A_+B_+8,xs=[0,d,2*d,3*d].map(v=>v+A_),off=(iw-(3*d+A_+B_))/2;let la=null;const P1=[];
+      [[0,1,0,1],[1,0,1,0]].forEach((row,r)=>row.forEach((t,c)=>{const x=ix+off+xs[c]+(r&&!t?0:0),y=iy+A_+r*d;if(t===0){hydronium(g,x,y,st,false,r?90:-90);P1.push('H3O')}else{ion(g,x,y,'Cl',st);P1.push('Cl')}}));
+      la=clab(g,'H_3O^+ ion','H₃O⁺ ion',ix+off+xs[1],iy+A_+d+A_+34);
+      /* the acetic acid side: 9 molecules, 1 H3O+, 1 CH3COO- */
+      const jx=R.x0+wH+28+12,jw=wA-24,P2=[];const l2=clab(g,'CH_3COOH molecule','CH₃COOH molecule',jx+8,iy+22,{align:'left'});
+      const bw=Math.min(100,(jw-4*14)/5);for(let i=0;i<9;i++){const r=i<5?0:1,c=i<5?i:i-5,x=jx+(jw-(5*bw+4*14))/2+bw/2+c*(bw+14)+(r?(bw+14)/2:0),y=iy+44+38+r*74;blob(g,x,y,bw,60,st);P2.push('CH3COOH')}
+      const yb=iy+(ph-24)-44-92;hydronium(g,jx+101,yb,st,false,-90);P2.push('H3O');const l3=clab(g,'H_3O^+ ion','H₃O⁺ ion',jx+101,yb+91+30);
+      const ab=acetate(g,jx+jw-140,yb,st);P2.push('CH3COO');const l4=clab(g,'CH_3COO^− ion','CH₃COO⁻ ion',(ab.x0+ab.x1)/2,yb+95+28);
+      U.push([h1,'hydrogen chloride and its reading'],[h2,'acetic acid and its reading'],[uni(rb(R.x0,top,wH,ph),la),'the hydrogen chloride close-up'],[uni(rb(R.x0+wH+28,top,wA,ph),l2,l3,l4),'the acetic acid close-up']);
+      parts={hcl:P1,acetic:P2}});
+    if(!I.dry)st.extra={parts};
+    return U},
+  {dur:{'ionize/still':500,ionize:900,'pair/still':700,pair:900,inside:1000},
+   cap:s=>s==='ionize/still'?['A sketch. Other water molecules are left out.']:s==='ionize'?['A sketch. Other water molecules are left out.','Atom colors show the element, not the charge.']:
+     s==='inside'?['A sketch, not to scale. In 0.10'+NB+'M acetic acid only about 1 molecule in 77 forms ions.']:[],
+   facts:s=>({readings:s==='pair'||s==='inside'?[COND.crc20.hcl.mS,COND.crc20.ac05.mS]:null,ratio:COND.crc20.hcl.mS/COND.crc20.ac05.mS,at:20,
+     molar:[COND.crc20.hcl.M,COND.crc20.ac05.M]})});
+
+/* ---------- bars (slides 17, 18): readings as horizontal bars ----------
+   The names at the left, the reading at each bar's end in --ink with its unit, a neutral fill with a 3 px --ink edge; one scale per
+   stage, from 0 (a baseline marked 0). ions/still: at 0.010 M and 25 °C, NaCl 1.18 and CaCl2 an empty bar with "?"; ions: CaCl2 grows
+   to 2.31, Na2SO4 2.13 fades in; kcl: KCl 1.41 under NaCl (the rows below move down); speed: a new chart at 0.100 M, NaCl 10.7 and HCl
+   39.1. conc/still: at 20 °C, acetic acid (chip about 0.83 M, --e) and sodium chloride (about 0.086 M), both "?"; conc: 1.2 and 8.2;
+   trap: potassium chloride 0.010 M 1.28 and acetic acid about 1.7 M 1.5. Values from COND. */
+const BST=['ions/still','ions','kcl','speed','conc/still','conc','trap'];
+const B0={c1:0,ca:0,so:0,kc:0,c2:0,c3:0,v3:0,c4:0};
+const BP={'ions/still':{c1:1},ions:{c1:1,ca:1,so:1},kcl:{c1:1,ca:1,so:1,kc:1},speed:{c2:1},'conc/still':{c3:1},conc:{c3:1,v3:1},trap:{c4:1}};
+BST.forEach(s=>BP[s]=Object.assign({},B0,BP[s]));
+const C10=COND.at0010,C100=COND.at0100,C20=COND.crc20;
+/* the charts: rows (name, its said text, the value, the --e chip), the scale's top */
+const tick=t=>String(t);
+const CH={c1:{max:2.5,ticks:[0,0.5,1,1.5,2,2.5],rows:[{n:'NaCl, 2 ions',t:'NaCl, 2 ions',v:C10.NaCl},{n:'KCl, 2 ions',t:'KCl, 2 ions',v:C10.KCl},{n:'CaCl_2, 3 ions',t:'CaCl₂, 3 ions',v:C10.CaCl2},{n:'Na_2SO_4, 3 ions',t:'Na₂SO₄, 3 ions',v:C10.Na2SO4}]},
+  c2:{max:40,ticks:[0,10,20,30,40],rows:[{n:'NaCl, 2 ions',t:'NaCl, 2 ions',v:C100.NaCl},{n:'HCl, 2 ions',t:'HCl, 2 ions',v:C100.HCl}]},
+  c3:{max:10,ticks:[0,2,4,6,8,10],rows:[{n:'acetic acid, weak',t:'acetic acid, weak',v:C20.ac5.mS,e:'about '+C20.ac5.M+NB+'M'},{n:'sodium chloride, strong',t:'sodium chloride, strong',v:C20.nacl.mS,e:'about '+C20.nacl.M+NB+'M'}]},
+  c4:{max:1.5,ticks:[0,0.5,1,1.5],rows:[{n:'potassium chloride, strong',t:'potassium chloride, strong',v:COND.kcl20.mS,e:fix(COND.kcl20.M,3)+NB+'M'},{n:'acetic acid, weak',t:'acetic acid, weak',v:C20.ac10.mS,e:'about '+C20.ac10.M+NB+'M'}]}};
+const mSs=v=>(v<10?fix(v,v<1?1:2):fix(v,1)).replace(/^(\d+\.\d)0$/,'$1');
+sim82('bars',BST,BP,
+  function(g,p,I,R,st){const ink=g.c('ink'),U=[],fill=D.mix(g.c('muted'),g.c('slide'),.55),L=[];
+    /* one chart: rows (with y, value, alpha), its scale */
+    const chart=(key,a,rows)=>{if(a<=.01)return;fade(g,a,()=>{const C=CH[key],e=!!C.rows[0].e,nx=R.x0+(e?520:330),bx=nx+30,rw=tw(g,'00.00'+NB+'mS/cm',40)+24,len=R.x1-rw-bx,sc=len/C.max;
+      const n=rows.length,pitch=e?Math.min(170,(R.H-90)/n):Math.min(n>2?116:230,(R.H-90)/n),yb=R.y0+(e?24:0)+pitch*n;
+      /* the axis: from 0 up the names' side, and along the bottom with its ticks and the unit */
+      g.line(bx,R.y0+4,bx,yb+8,ink,3);g.line(bx,yb+8,bx+C.max*sc,yb+8,ink,3);const z=C.ticks.map(t=>{g.line(bx+t*sc,yb+8,bx+t*sc,yb+20,ink,3);return lab(g,tick(t),bx+t*sc,yb+42,{color:ink})});
+      z.push(lab(g,'mS/cm',bx+C.max*sc+tw(g,tick(C.max),36)/2+20,yb+42,{align:'left',color:ink}));const out=[];
+      rows.forEach(r=>{if(r.a<=.01)return;fade(g,r.a,()=>{const y=R.y0+(e?24:0)+pitch*(r.y+.5)-(e?18:0),R0=C.rows[r.i],nm=clab(g,R0.n,R0.t,nx,e?y-34:y,{align:'right',px:40});let eb=null;
+        if(e)eb=chip(g,R0.e,nx,y+24,g.c('e'),{align:'right',px:36});
+        const w=r.v*sc;let bb=null;if(w>.5){g.rrect(bx,y-32,w,64,10,fill,ink,3);bb=rb(bx-2,y-34,w+4,68)}st.add(64);
+        const qa=gout(r.v/R0.v),va=gin(r.v/R0.v);let tb=null;
+        if(qa>.01)fade(g,qa,()=>{tb=lab(g,'?',bx+w+16,y,{align:'left',px:44,color:ink})});
+        if(va>.01)fade(g,va,()=>{tb=lab(g,mSs(R0.v)+NB+'mS/cm',bx+w+16,y,{align:'left',px:40,color:ink})});
+        out.push({name:R0.t,v:R0.v,shown:r.v,len:w,scale:sc});U.push([uni(nm,eb,bb,tb),'the bar of '+R0.t.split(',')[0]])})});
+      U.push([uni(...z),'the scale']);if(!I.dry){st.extra=st.extra||{charts:[]};st.extra.charts.push({key,a,rows:out,scale:sc})}})};
+    /* chart 1: NaCl, then KCl slides in under it, CaCl2 and Na2SO4 below */
+    chart('c1',gin(p.c1),[{i:0,y:0,v:C10.NaCl,a:1},{i:1,y:1,v:C10.KCl,a:gin(p.kc)},{i:2,y:1+p.kc,v:C10.CaCl2*p.ca,a:1},{i:3,y:2+p.kc,v:C10.Na2SO4,a:gin(p.so)}]);
+    chart('c2',gin(p.c2),[{i:0,y:0,v:C100.NaCl,a:1},{i:1,y:1,v:C100.HCl,a:1}]);
+    chart('c3',gin(p.c3),[{i:0,y:0,v:C20.ac5.mS*p.v3,a:1},{i:1,y:1,v:C20.nacl.mS*p.v3,a:1}]);
+    chart('c4',gin(p.c4),[{i:0,y:0,v:COND.kcl20.mS,a:1},{i:1,y:1,v:C20.ac10.mS,a:1}]);
+    return U},
+  {dur:{'ions/still':500,ions:900,kcl:800,speed:900,'conc/still':500,conc:900,trap:900},
+   cap:s=>[s==='speed'?'At 0.100'+NB+'M and 25'+NB+'°C. CRC Handbook.':s.startsWith('conc')?'At 20'+NB+'°C, by mass. CRC Handbook.':s==='trap'?'KCl: USGS. Acetic acid: CRC Handbook.':'At 0.010'+NB+'M and 25'+NB+'°C. CRC Handbook.'],
+   facts:s=>({ratios:{CaCl2_NaCl:C10.CaCl2/C10.NaCl,HCl_NaCl:C100.HCl/C100.NaCl,salt_acid:C20.nacl.mS/C20.ac5.mS,conc:C20.ac5.M/C20.nacl.M},
+     at:s==='speed'||s.startsWith('ions')||s==='kcl'?25:20})});
+})();
+</script>
