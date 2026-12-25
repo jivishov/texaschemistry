@@ -459,7 +459,7 @@ S.append(slide('s12','t-concept wide','From cubes to a powder','Surface area','R
 {band('s12-row','b10',caps('s12',[('Now cut the 1 cm cube into 1 mm cubes.','1 mm cubes'),('Cut finer, into 1 mm cubes. More area than 12 cm², or less?','predict'),
   ('One 1 mm cube, enlarged. 1,000 of them: 60 cm².','1,000 cubes'),('A 2 cm cube is cut into 0.5 cm cubes. What is their total area?','we do')]))}
 {cover('s12-cv',docard('s12-i','I do',[('s12-i1','I do: the count','10 pieces along each edge: 10³ = 1,000 cubes.'),('s12-i2','I do: one cube','One small cube: 6 × (0.1 cm)² = 0.06 cm².'),('s12-i3','I do: in all','1,000 × 0.06 cm² = 60 cm², ten times the area.')],'I do'),'I do')}
-{cover('s12-cv2',card('s12-c1','Units','Keep the units straight: 1 cm² = 10 mm × 10 mm = 100 mm².','units'),'card')}
+{cover('s12-cv2',card('s12-c1','Units','Keep the units straight: ' + eqline('1 cm² = 10 mm × 10 mm = 100 mm²') + '.','units'),'card')}
 {cover('s12-cv3',docard('s12-w','We do',[('s12-w1','we do: the count','4 pieces along each edge: 64 cubes of 1.5 cm² each.'),('s12-w2','we do: in all','64 × 1.5 cm² = 96 cm², four times 24 cm².')],'we do'),'we do')}
 {cover('s12-cv4',card('s12-c2','A model','Real grains are not perfect cubes. The pattern holds: finer pieces, more area.','a model'),'card')}
 {cover('s12-cq',check('s12','A 1 cm cube is cut into 0.25 cm cubes. How many times the area?',
@@ -640,7 +640,7 @@ YD = [('1. 220 g of sugar in 100 g of water at 20 °C (203.9 g per 100 g). How m
       ('2. 200 g of sugar in 80 g of water at 50 °C (260.4 g per 100 g). Can it all dissolve?',
        f'{GAP} g × 100 g ÷ {GAP} g = {GAP} g per 100 g. {GAP} {GAP} g: {GAP}.', eqline('200 g × 100 g ÷ 80 g = 250 g per 100 g') + '. Below 260.4 g: yes, given time.'),
       ('3. 300 g of sugar in 120 g of water at 30 °C (219.5 g per 100 g). How much stays solid?',
-       f'{GAP} g of water holds {GAP} g × {GAP} ÷ 100 = {GAP} g.<br>{GAP} g − {GAP} g <span class="nw">= {GAP} g.</span>', '120 g of water holds ' + eqline('219.5 g × 120 ÷ 100 = 263.4 g') + '. ' + eqline('300 g − 263.4 g = 36.6 g') + '.')]
+       f'{GAP} g of water holds {GAP} g × {GAP} ÷ 100 = {GAP} g.<br>{GAP} g − {GAP} g <span class="nw">= {GAP} g.</span>', '120 g of water holds ' + eqline('219.5 g × 120 ÷ 100 = 263.4 g') + '.<br>' + eqline('300 g − 263.4 g = 36.6 g') + '.')]
 ydr = '\n'.join(f'        <tr><td><span class="yq">{q}</span><span class="yfa"><span class="yf" id="s19-f{k+1}">{f}</span><span class="slot ya" data-b="s19-a{k+1}" data-label="answer {k+1}">{a}</span></span></td></tr>' for k, (q, f, a) in enumerate(YD))
 S.append(slide('s19','t-example w58','Checking a recipe: I do, we do, you do','Practice','Reading §8.4.3',f'''    <div class="leftcol"><div class="stack">
       {sim('s19-sim','trace','A chart from 0 to 250 grams per 100 grams of water against time from 0 to 400 model units. A stirred jar of 300 grams of sugar in 150 grams of water at 20 degrees Celsius, 200 grams per 100 grams, levels off at 200 grams, below the solubility of 203.9 grams. Then a stirred jar of 90 grams of sugar in 40 grams of water at 30 degrees, 225 grams per 100 grams, levels off at the solubility, 219.5 grams.')}

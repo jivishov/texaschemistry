@@ -72,7 +72,12 @@ const plw=(g,L,px)=>L.reduce((a,[t])=>a+tw(g,t,px||36),0);
    lines: one or more such part lists, one under another */
 const PX=40;
 function chipSize(g,lines,px){px=px||PX;const w=Math.max(...lines.map(L=>L.reduce((a,[t])=>a+tw(g,t,px),0)));return {w:w+36,h:lines.length*(px+6)+14}}
-function chipAt(g,lines,x0,y0,col,o){o=o||{};const px=o.px||PX,{w,h}=chipSize(g,lines,px);g.rrect(x0,y0,w,h,14,o.bg||D.mix(col,g.c('card'),.9),col,3);
+/* WCAG 2 contrast of two colors; a chip's ground: --card with a tenth of its edge color, made lighter (toward --card) only as far as every
+   word on it needs to reach 4.5 : 1 (step 02: --area and --temp on the light theme's chips were 4.14 and 4.39; the dark theme keeps .9) */
+const cr=(a,b)=>{const A=D.lum(a),B=D.lum(b);return (Math.max(A,B)+.05)/(Math.min(A,B)+.05)};
+function chipBg(g,col,lines){const card=g.c('card'),cs=[...new Set(lines.flat().map(q=>q[1]).filter(Boolean))];let t=.9,bg=D.mix(col,card,t);
+  while(t<1&&cs.some(c=>cr(c,bg)<4.5)){t=Math.min(1,t+.01);bg=D.mix(col,card,t)}return bg}
+function chipAt(g,lines,x0,y0,col,o){o=o||{};const px=o.px||PX,{w,h}=chipSize(g,lines,px);g.rrect(x0,y0,w,h,14,o.bg||chipBg(g,col,lines),col,3);
   if(g.mark)g.mark(x0-1.5,y0-1.5,x0+w+1.5,y0+h+1.5,'chip');
   lines.forEach((L,k)=>{const lw=L.reduce((a,[t])=>a+tw(g,t,px),0);let x=x0+(w-lw)/2;const y=y0+10+px/2+3+k*(px+6);L.forEach(([t,c])=>{g.text(t,x,y,px,{align:'left',color:c});x+=tw(g,t,px)})});
   const s=lines.map(L=>L.map(q=>q[0]).join('')).join(' ');said(s);return recL({x0,y0,x1:x0+w,y1:y0+h,w,h},s)}
@@ -308,7 +313,9 @@ sim84('towel',['wet','later','dry'],{wet:{wo:1,wf:1,sun:1,chip:1},later:{wo:0,wf
     geo('open',T1);geo('folded',{layers:[Tf,Tb],w:W,h:Hf});
     /* the sun: high over the line, low near the ground */
     const sx=R.x1-150,sy=lerp(yG-70,R.y0+76,p.sun),sr=44;
-    for(let i=0;i<8;i++){const a=i*Math.PI/4;g.line(sx+Math.cos(a)*(sr+8),sy+Math.sin(a)*(sr+8),sx+Math.cos(a)*(sr+24),sy+Math.sin(a)*(sr+24),D.mix(g.c('oil'),ink,.25),5)}
+    /* the rays: --oil a quarter toward --ink, further only as far as 3 : 1 on the panel needs (step 02: 2.39 in light; dark keeps .25) */
+    const gp=D.mix(g.c('card'),g.c('slide'),.5);let rt=.25,ray=D.mix(g.c('oil'),ink,rt);while(rt<1&&cr(ray,gp)<3){rt=Math.min(1,rt+.05);ray=D.mix(g.c('oil'),ink,rt)}
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;g.line(sx+Math.cos(a)*(sr+8),sy+Math.sin(a)*(sr+8),sx+Math.cos(a)*(sr+24),sy+Math.sin(a)*(sr+24),ray,5)}
     g.circle(sx,sy,sr,g.c('oil'),ink,3);st.add(2*sr);geo('sun',{x:sx,y:sy,r:sr});
     /* the chip over the line, between the towels */
     let ch=null;fade(g,vis(p.chip),()=>{ch=chipC(g,[[['just as wet',ink]]],(ox+W/2+fx+W/2)/2,R.y0+12,g.c('muted'),{px:36})});
