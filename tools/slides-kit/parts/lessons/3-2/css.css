@@ -1,0 +1,54 @@
+/* ===== Lesson 3.2 deck only (inserted into the shared head at build time); rules copied from parts/lessons/3-1/css.css (css-31) where
+   noted, ids adapted ===== */
+/* The Unit 3 color code (plan section 3), css-31's tokens byte for byte: the table colors are the Unit 3 readings' palette (--c-*, the
+   same values in reading-3-1.html to reading-3-4.html, the same in both themes); a cell or chip fill is the color mixed with --card by
+   --tmix; a cell's edge is 3 px in the color, darkened by --tedge in the light theme. 3.2 colors no block or region and uses no hatch. */
+:root{--c-s:#4c78c8;--c-p:#3fae6e;--c-d:#e0a030;--c-f:#a070dc;--c-metal:#4c78c8;--c-metalloid:#b49b2c;--c-nonmetal:#e8743b;--c-unknown:#9a96a6;
+  --c-alkali:#e05d5d;--c-alkaline:#e0a030;--c-transition:#4c78c8;--c-halogen:#3fae6e;--c-noble:#a070dc;--c-other:#b6ae9c;--c-hydrogen:#b6ae9c;
+  --tmix:0.7;--tedge:0.4}
+:root[data-theme="dark"]{--tmix:0.7;--tedge:0}
+/* the quantity colors are the site's tokens: atomic number and protons --e (css-31's dark --e) */
+:root[data-theme="dark"]{--e:#cc99ff}
+/* 3.2's additions (plan section 3; every later Unit 3 deck that shows these quantities uses them unchanged): atomic radius --rad (a cyan)
+   and first ionization energy --ien (a magenta), each 4.5 : 1 as text on the panel, --card, --card2, --slide and its own .86 chip tint,
+   3 : 1 as a mark on the panel, and 15 degrees or more in hue from every Unit 3 hue, in both themes (measured by the bench); the hook's
+   two neutral yarn tints --pom1 and --pom2, 3 : 1 on the panel */
+:root{--rad:#0a6680;--ien:#a3306f;--pom1:#8c7b66;--pom2:#687c8a}
+:root[data-theme="dark"]{--rad:#7fd3ec;--ien:#f291c4;--pom1:#b8a891;--pom2:#95a9b8}
+/* css-31: the wide concept slides: the periodic table (18 columns of 78 px) needs about 1490 px by 610 px; on this deck's wide slides
+   the slide's padding is 6 px 40 px 4 px with a 10 px gap (a lesson rule; no shared rule changes) */
+.slide.t-concept.wide{padding:6px 40px 4px;gap:10px}
+/* css-31: the band under a wide slide's picture: the frame's caption, two 40 px lines (d1) */
+.t-concept.wide .ptrow.d1{height:100px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack{height:auto;justify-items:center}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:40px;line-height:1.12;text-align:center;padding-bottom:.08em}
+.ptrow sup{top:-.35em}
+/* slide 12 (t-summary tfill with the table): the wide slide's padding and its band (3.2) */
+.slide.t-summary.tsum{padding:6px 40px 4px;gap:10px}
+.t-summary.tsum>.body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);position:relative}
+.t-summary.tsum .ptrow.d1{height:100px}
+/* the 52/48 concept slides (6, 9, 14): a card or a check over the whole body when the picture hides (3.2) */
+.t-concept.cw>.body{position:relative}
+/* css-31: a big card over a wide slide's picture area; a check that stands alone fills the picture area */
+.pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1}
+.pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
+.pcover>.card:not(.rule):not(.check)>p:not(.tag):not(.big){font-size:52px;line-height:1.2}
+.pchk>.check{justify-content:center}.pchk .check .q{font-size:52px}.pchk .check .opts.col1 .opt{font-size:48px}
+/* css-31: slide 3 (t-launch): the picture above its caption band */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:14px 30px;align-items:center;min-height:150px}
+.t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+/* css-31: slide 18 (t-example): the picture 58%, the column 42% */
+.t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* css-31: the predicted and measured chips: an estimate in a 3 px dashed --ink chip, a data value in a solid one; 3.2's quantity chips */
+.chip.pred{border:3px dashed var(--ink);background:var(--card)}.chip.meas{border:3px solid var(--ink);background:var(--card)}
+.chip.z{color:var(--e)}.chip .z,.chip b.z{color:var(--e);font-weight:800}
+.chip.rad{color:var(--rad);border:3px solid var(--rad);background:color-mix(in srgb,var(--rad) 14%,var(--card))}
+.chip.ien{color:var(--ien);border:3px solid var(--ien);background:color-mix(in srgb,var(--ien) 14%,var(--card))}
+.chip.rad.est,.chip.ien.est{border-style:dashed}
+.q-rad{color:var(--rad)}.q-ien{color:var(--ien)}.q-e{color:var(--e)}.q-an{color:var(--an)}
