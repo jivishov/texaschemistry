@@ -1,6 +1,6 @@
 turn: orchestrator
-step: 01 (brief 01 with resume note 2; the implementer finishes part B of the 10.1 deck)
-waiting_for: reports/01-deck-10-1.md
+step: 01a (review 01 accepted deck dedd3c06 with eight fixes found by eye; brief 01a-fix-10-1.md; implementer at work)
+waiting_for: reports/01a-fix-10-1.md
 
 ## Handoff to a new orchestrator session
 
@@ -8,7 +8,9 @@ waiting_for: reports/01-deck-10-1.md
 
 **2026-12-25:** the implementer stopped twice on the 5-hour usage limit; its work is committed as found (985f046, 90fd863: bench done, part B in progress). Main 745ebed2 (decks 2.2, 7.5, 7.6, 8.1 to 8.6, the kit's audit gaps) merged early (4a3a3599); every suite now runs with `--strict-gaps --small-screens-warn` (brief 01, resume note 2).
 
-Next: the implementer's report 01, then review 01, then merge main again, then the GATE MESSAGE (start message item 7) and stop.
+**2026-12-25, later:** report 01 (deck dedd3c06, 26 slides, 171 frames, strict light suite 16 of 17 with xcheck awaiting step 02) committed a47568bb; review 01 (`reviews/01-deck-10-1.md`) accepts it with eight fixes; brief `01a-fix-10-1.md` issued.
+
+Next: report 01a, then review 01a, then merge main again, then the GATE MESSAGE (start message item 7) and stop.
 
 ### Reference md5s (must stay; 29 decks after the merge of main 745ebed2 at 4a3a3599)
 
