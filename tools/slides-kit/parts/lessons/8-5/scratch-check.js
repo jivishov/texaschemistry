@@ -20,13 +20,16 @@ const PAGE=path.resolve(__dirname,'../../../../../unit8/lesson-8-5.html');
   const list=await page.evaluate(()=>Deck.slides.map((S,i)=>{const h=S.el.querySelector('.sim[data-sim]');return h&&{i,host:h.id,sim:h.dataset.sim,stage:S.frames[0].stage[0].s,frames:S.frames.length}}).filter(Boolean));
   const pic=(p,id)=>p.evaluate(id=>document.getElementById(id).querySelector('canvas').toDataURL(),id);
   const ref={},M={};
-  for(const x of list)for(let f=0;f<x.frames;f++){const v=await page.evaluate(([i,f,id])=>{Deck.go(i,f);const m=Deck.sims[id];return {meta:m.meta(),font:m.minFont,cut:m.outText,units:(m.units()||[]).length,panel:window.__panel85(id),
+  for(const x of list)for(let f=0;f<x.frames;f++){const v=await page.evaluate(([i,f,id])=>{Deck.go(i,f);const m=Deck.sims[id];return {meta:m.meta(),font:m.minFont,cut:m.outText,units:(m.units()||[]).length,U:(m.units()||[]).map(u=>({l:u.label,x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),panel:window.__panel85(id),
       lines:window.__lines85(id),cap:[...Deck.slides[i].el.querySelectorAll('.simcap[data-cap]')].filter(e=>e.offsetParent).map(e=>e.textContent.trim())}},[x.i,f,x.host]),c=v.meta.cur||{},k=x.sim+' '+x.stage+(f?' (frame '+(f+1)+', '+c.room+')':'');
     if(!f){ref[x.i]=await pic(page,x.host);(M[x.sim+' '+x.stage]=M[x.sim+' '+x.stage]||[]).push(v.meta)}
     ok(`${k}: labels 36 px or more (${v.font}), shapes 60 px or more (${c.minShape}), no text cut, 12 px margin (${v.panel.min} ${v.panel.worst||''}), ${v.units} sub-unit(s), inside its room (${c.room} ${c.R})`,
       (v.font>=36||v.font==null&&!(c.texts||[]).length)&&(c.minShape>=60||c.minShape==null)&&!v.cut&&v.panel.min>=12&&v.units>0&&c.fits===true,v.panel);
     ok(`${k}: no label reached by a leader, bracket, arrow or tail (${(c.lines||[]).length} lines, ${(c.labels||[]).length} labels)`,!v.lines.hits.length,v.lines.hits);
     if(v.cap.length||v.meta.caption)ok(`${k}: the band holds its caption lines`,v.cap.filter(Boolean).join(' ')===(v.meta.caption||''),v.cap);
+    /* every zoom unit (brief 01a): the crop fitCrops returns holds the unit's own declared box (meta().decl), within 2 px */
+    {const d=v.meta.decl||[],T=2,bad=v.U.filter((u,i)=>!d[i]||d[i].label!==u.l||!(u.x0<=d[i].x0+T&&u.y0<=d[i].y0+T&&u.x1>=d[i].x1-T&&u.y1>=d[i].y1-T)).map(u=>u.l);
+      ok(`${k}: each zoom unit's crop holds its own declared box within 2 px (${v.U.length} unit(s))`,v.U.length>0&&v.U.length===d.length&&!bad.length,{bad,U:v.U,decl:d})}
     ok(`${k}: its play lasts 1,000 ms or less (${v.meta.dur} ms)`,v.meta.dur>0&&v.meta.dur<=1000);
     if(f)continue;
     const r=F.STAGES.filter(q=>q[0]===x.sim&&q[1]===x.stage);ok(`${k}: a known stage`,r.length===1);r.forEach(q=>{const [n,p,i]=q[2](v.meta);ok(n+(x.host&&list.filter(y=>y.sim===x.sim&&y.stage===x.stage).length>1?' ('+c.room+' '+c.R+')':''),p,i)})}
@@ -35,6 +38,8 @@ const PAGE=path.resolve(__dirname,'../../../../../unit8/lesson-8-5.html');
   const G=(s,k)=>(M[s][0].cur||{}).geo[k];
   {const a=G('mix poured','mix').ions.filter(o=>!o.mover),b=G('mix solid','mix').ions.filter(o=>!o.mover),c=G('mix spect','mix').ions.filter(o=>!o.mover);
     ok('mix poured to solid to spect: the K⁺ and NO₃⁻ stay where they were',a.length===6&&F.eq(a,b)&&F.eq(b,c),{a,b})}
+  {const a=G('hard soft','hard').na,b=G('hard hard/still','hard').na,c=G('hard hard','hard').na;
+    ok('hard soft to hard/still to hard: the eight Na⁺ stay where they are (spectators, as K⁺ and NO₃⁻ in mix)',a.length===8&&F.eq(a,b)&&F.eq(b,c),{a,c})}
   {const a=G('hard hard/still','hard').heads,b=G('hard hard','hard').heads,ys=h=>[0,1,2,3].map(j=>h.filter(q=>q.pair===j).map(q=>q.y));
     ok('hard hard/still to hard: no clump moves up or down (each pair\'s heads at the same height), the pairs close sideways',F.eq(ys(a),ys(b))&&b.every((q,i)=>Math.abs(q.x-(a[i].x))<=30),{a:ys(a),b:ys(b)})}
   {const a=G('hard heat/still','hard').heater.crust,b=G('hard heat','hard').heater.crust;ok(`hard heat/still to heat: the crust thickens (${a.t} to ${b.t} px), on the element only`,b.t>a.t&&b.x0===a.x0,{a,b})}

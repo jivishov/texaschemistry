@@ -656,7 +656,7 @@ S.append(slide('s18','t-concept wide','Hard water','Hard water','Reading §8.5.4
   dict(hide='s18-cv2',show=['s18-sim','s18-row','s18-p0'],stage='s18-sim:soft',focus='s18-sim',note='A sketch of soap in soft water: soap ions, a charged head and a long tail, and their Na⁺ move about. One Ca²⁺ joins two soap ions; most soap stays dissolved.'),
   dict(show='s18-p1',note='Prediction: hard water holds more Ca²⁺. What will the soap ions do? Collect two answers. Listen for "the dirt comes off" (misconception 5).'),
   dict(show='s18-p2',stage='s18-sim:hard/still',note='The same soap in hard water: four Ca²⁺ spread among the soap ions.'),
-  dict(show='s18-p3',stage='s18-sim:hard',note='Each Ca²⁺ joins two soap ions. The groups gather where they are: a solid forms, calcium stearate, soap scum. Magnesium ions do the same.'),
+  dict(show='s18-p3',stage='s18-sim:hard',note='Each Ca²⁺ joins two soap ions. The groups gather where they are: a solid forms, calcium stearate, soap scum. Magnesium ions do the same. The Na⁺ ions stay dissolved: spectators, as on slide 15.'),
   dict(hide=['s18-sim','s18-row'],show=['s18-cv3','s18-c1'],note='Soap scum is a solid made from the soap itself, such as calcium stearate. It is not dirt washed off the body. Table 4.1 has no row for stearate: this comes from OpenStax\'s account of soaps.'),
   dict(hide='s18-cv3',show=['s18-sim','s18-row2','s18-p4'],stage='s18-sim:heat/still',focus='s18-sim',note='Back to slide 3\'s water heater: it warms hard water. Hard water also carries hydrogen carbonate ions, HCO₃⁻. A thin crust sits on the element.'),
   dict(show='s18-p5',stage='s18-sim:heat',note='When the water is heated, hydrogen carbonate breaks down, and calcium carbonate comes out as scale: the crust on the element thickens.'),

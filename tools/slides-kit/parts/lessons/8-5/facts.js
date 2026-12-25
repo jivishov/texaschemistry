@@ -222,15 +222,29 @@ Object.keys(roadChips).forEach(st=>S('mass',st,'the four-box road, its arrows, t
     /* across (slide 17): the reaction's equation above the road */
     (!g.across||has(m,'KBr(aq) + AgNO₃(aq) → AgBr(s) + KNO₃(aq)')&&g.eq&&g.eq.y<Math.min(...g.boxes.map(b=>b.y0)))}));
 /* hard */
-const soapGeo=(m,nCa)=>{const g=geo(m,'hard'),W0=g.water;if(g.heads.length!==8||g.na.length!==8||g.ca.length!==nCa)return false;
-  /* each Na⁺ beside the charged end of a soap ion (within 140 px of a head), not at the end of a tail */
-  return [...g.heads,...g.na,...g.ca].every(o=>o.x>W0.x0&&o.x<W0.x1&&o.y>W0.y0&&o.y<W0.y1)&&g.na.every(n=>g.heads.some(h=>Math.hypot(n.x-h.x,n.y-h.y)<=140))};
+/* the soap stages (brief 01a): (1) in water: every head, Ca²⁺ and Na⁺ disc, every tail point, patch, charge, chip and leader inside the
+   painted body of water (inside its 3 px edge); (2) the Na⁺ are spectators: none above a head (its disc over the head's column), each
+   one Na⁺ radius (42.5 px) or more clear of every head ring, tail, Ca²⁺ (and the Ca²⁺'s path on hard) and patch (and 20 px or more from
+   a patch), none overlapping a soap group's zoom unit; (3) each head's "−" on its own head: its box centred over the head (the same side
+   for every head), 0 to 8 px from the ring, its centre nearer its own head than any other ion (edge to edge) */
+const NAR=102*75.5/181,dpt=(b,x,y)=>Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.y0-y,0,y-b.y1));
+const dseg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L)):0;return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)};
+const dtail=(n,t)=>Math.min(...t.pts.slice(1).map((q,i)=>dseg(n.x,n.y,t.pts[i],q)));
+const soapIn=g=>{const W0=g.water,e=W0.edge/2,inside=b=>b.x0>=W0.x0+e&&b.x1<=W0.x1-e&&b.y0>=W0.y0+e&&b.y1<=W0.y1-e,disc=o=>({x0:o.x-o.r,y0:o.y-o.r,x1:o.x+o.r,y1:o.y+o.r});
+  return [...g.heads,...g.ca,...g.na].map(disc).concat(g.clumps.map(k=>({x0:k.x0-1.5,y0:k.y0-1.5,x1:k.x1+1.5,y1:k.y1+1.5})),g.charges,g.chips,
+    g.tails.flatMap(t=>t.pts.map(([x,y])=>({x0:x-t.w/2,y0:y-t.w/2,x1:x+t.w/2,y1:y+t.w/2}))),g.leads.map(l=>({x0:l.x-1.5,x1:l.x+1.5,y0:l.y0,y1:l.y1}))).every(inside)};
+const spectator=(g,n)=>g.heads.every(h=>Math.hypot(n.x-h.x,n.y-h.y)-h.r-n.r>=NAR&&!(n.y<h.y&&Math.abs(n.x-h.x)<h.r+n.r))&&g.tails.every(t=>dtail(n,t)-t.w/2-n.r>=NAR)&&
+  g.ca.every(c=>dseg(n.x,n.y,[c.x,c.from],[c.x,c.y])-c.r-n.r>=NAR)&&g.clumps.every(k=>dpt(k,n.x,n.y)-1.5-n.r>=Math.max(NAR,20))&&g.units.every(u=>dpt(u,n.x,n.y)>=n.r);
+const onHead=g=>g.charges.length===8&&g.charges.every(q=>{const h=g.heads[q.head],cx=(q.x0+q.x1)/2,cy=(q.y0+q.y1)/2,gap=dpt(q,h.x,h.y)-h.r,own=Math.hypot(cx-h.x,cy-h.y)-h.r;
+  return h.pair===q.pair&&gap>=0&&gap<=8&&near(cx,h.x,.01)&&cy<h.y&&[...g.heads.filter((_,i)=>i!==q.head),...g.ca,...g.na].every(o=>Math.hypot(cx-o.x,cy-o.y)-o.r>own)});
+const soapGeo=(m,nCa)=>{const g=geo(m,'hard');if(g.heads.length!==8||g.na.length!==8||g.ca.length!==nCa||g.tails.length!==8)return false;
+  return soapIn(g)&&g.na.every(n=>spectator(g,n))&&onHead(g)};
 const between=(g,c)=>{const h=g.heads.filter(q=>q.pair===c.pair);return h.length===2&&near(c.x,(h[0].x+h[1].x)/2,.01)&&near(c.y,h[0].y,.01)&&near(h[0].y,h[1].y,.01)};
-S('hard','soft','eight soap ions, eight Na⁺, one Ca²⁺ between two soap heads; no solid; "most soap stays dissolved"',m=>{const g=geo(m,'hard');
+S('hard','soft','in water: eight soap ions, each "−" on its own head, eight Na⁺ spectators clear of the soap, one Ca²⁺ between two soap heads; no solid; "most soap stays dissolved"',m=>{const g=geo(m,'hard');
   return soapGeo(m,1)&&between(g,g.ca[0])&&!g.clumps.length&&count(m,'Na⁺')===8&&count(m,'−')===8&&count(m,'Ca²⁺')===1&&has(m,'most soap stays dissolved')&&none(m,/scum|stearate|solid/)&&m.caption===CAP.soap});
-S('hard','hard/still','the same soap, four Ca²⁺ (three between the tails); no clump, no solid named',m=>{const g=geo(m,'hard');
+S('hard','hard/still','in water: the same soap and Na⁺, four Ca²⁺ (three between the tails); no clump, no solid named',m=>{const g=geo(m,'hard');
   return soapGeo(m,4)&&!g.clumps.length&&g.ca.filter(c=>!between(g,c)).length===3&&count(m,'Ca²⁺')===4&&none(m,/scum|stearate|solid|dissolved/)&&m.caption===CAP.soap});
-S('hard','hard','each Ca²⁺ between two soap heads; four clumps on --ppt patches; 8 of 8 soap ions in the solid; "a solid: calcium stearate (soap scum)"',m=>{const g=geo(m,'hard');
+S('hard','hard','in water: each Ca²⁺ between two soap heads; four clumps on --ppt patches, no Na⁺ on or within 20 px of one; 8 of 8 soap ions in the solid; "a solid: calcium stearate (soap scum)"',m=>{const g=geo(m,'hard');
   return soapGeo(m,4)&&g.ca.every(c=>between(g,c))&&g.clumps.length===4&&g.clumps.every(k=>g.heads.filter(h=>h.pair===k.pair).every(h=>h.x>k.x0&&h.x<k.x1&&near(h.y,k.cy,.01)))&&m.inSolid===8&&
     has(m,'a solid: calcium stearate (soap scum)')&&m.caption===CAP.soap});
 S('hard','heat/still','the heater alone, "heating hard water", a thin crust on the element; "calcium carbonate" not named',m=>heaterOK(geo(m,'hard').heater)&&has(m,'heating hard water')&&none(m,/calcium carbonate|CaCO/)&&m.crust===4&&m.caption===CAP.heat);

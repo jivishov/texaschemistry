@@ -161,8 +161,10 @@ function sim85(name,stages,params,paint,o){o=o||{};
     return D.canvasSim(host,{stages,params:P,draw,dur:o.dur||700,
       bounds:(p,I)=>{const u=span(boxes(p,I),room(host,I));return u?{x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}:null},
       units:(p,I)=>{const B=boxes(p,I),U=U0.filter(Boolean).map(([b,l])=>ub(b,l,8));return fitCrops(apart(enclose(U,B)),B,host)},
-      meta:(p,s,I)=>{let fits=null;if(I&&I.w&&I.h){const R=room(host,I),B=boxes(p,Object.assign({stage:s},I));fits=B.every(b=>b.t==='path'||b.x0>=R.x0-1&&b.y0>=R.y0-1&&b.x1<=R.x1+1&&b.y1<=R.y1+1)}
-        return Object.assign({stage:s,live:false,dur:dur(s),caption:o.cap?o.cap(s).filter(Boolean).join(' '):null},o.facts?o.facts(s,p,last.stage===s?last:null):{},{cur:last.stage===s?Object.assign({},last,{fits}):null})}})})}
+      meta:(p,s,I)=>{let fits=null,decl=null;if(I&&I.w&&I.h){const R=room(host,I),B=boxes(p,Object.assign({stage:s},I));fits=B.every(b=>b.t==='path'||b.x0>=R.x0-1&&b.y0>=R.y0-1&&b.x1<=R.x1+1&&b.y1<=R.y1+1);
+          /* decl: each zoom unit's own box as the painter declares it (before enclose, apart and fitCrops), for the bench's crop check */
+          decl=U0.filter(Boolean).map(([b,l])=>({label:l,x0:r2(b.x0),y0:r2(b.y0),x1:r2(b.x1),y1:r2(b.y1)}))}
+        return Object.assign({stage:s,live:false,dur:dur(s),caption:o.cap?o.cap(s).filter(Boolean).join(' '):null,decl},o.facts?o.facts(s,p,last.stage===s?last:null):{},{cur:last.stage===s?Object.assign({},last,{fits}):null})}})})}
 
 /* a label with a 3 px leader from (lx, ly) to (tx, ty) */
 const leader=(g,lx,ly,tx,ty)=>g.line(lx,ly,tx,ty,g.c('muted'),3);
@@ -307,9 +309,14 @@ sim85('ride',['sign','kids','call'],{sign:{kids:0,call:0},kids:{kids:1,call:0},c
     const t1=lab(g,l1,sx,by+36,{color:ink}),t2=lab(g,l2,sx,by+80,{color:ink});
     U.push([uni(rb(R.x0,ty-70,fx-R.x0+10,yG-ty+74),rb(sx-bw/2,by,bw,yG-by),t1,t2),'the stairs and the sign']);
     /* the height post: 56 in tall, the mark at 48 in */
-    const px=pxP,ym=yG-RIDE.mark*s;g.rrect(px-9,yG-56*s,18,56*s,6,g.c('metal'),ink,3);g.line(px-46,ym,px+46,ym,ink,6);
+    const px=pxP,ym=yG-RIDE.mark*s;g.rrect(px-9,yG-56*s,18,56*s,6,g.c('metal'),ink,3);
+    /* the mark in two strokes that meet 12 px right of the post's centre (one line to the eye; round caps): the left one lies inside the
+       post's unit, so its crop is never cut back to the mark's left end */
+    g.line(px-46,ym,px+12,ym,ink,6);g.line(px+12,ym,px+46,ym,ink,6);
     const mc=chipSize(g,[[['48 in',ink]]],36),mk=chipAt(g,[[['48 in',ink]]],px-54-mc.w,ym-mc.h/2,g.c('muted'),{px:36});
-    U.push([uni(rb(px-50,yG-56*s,100,56*s),mk),'the height post']);
+    /* its unit: the post's top with the mark and the chip, down to 12 px above the sign (the sign stands below the chip, and the 52 in
+       rider's chip beside the mark's right end): a box the crop can hold whole (brief 01a) */
+    U.push([uni(rb(px-49,yG-56*s-1.5,63,by-12-(yG-56*s-1.5)),mk),'the height post']);
     /* the riders: feet on the ground line, the top of the head at the rider's height */
     const xs=[.625,.77,.915].map(f=>R.x0+R.W*f),geoR=[];let RB=null;
     fade(g,vis(p.kids),()=>{RIDE.h.forEach((h,i)=>{const x=xs[i],H=h*s,hr=32,top=yG-H,hip=yG-.46*H,sh=top+2*hr+8;
@@ -625,24 +632,32 @@ sim85('mass',['filter','dry','road/we10','road/ido','road/wedo'],
    facts:s=>{const k=RSTAGE[s];return {road:k?road(k):null,display:s==='dry'?'? g':null}}});
 
 /* ---------- hard (slide 18): soap in soft and hard water, then the water heater ----------
-   A sketch of soap in water: each soap ion a head (CO2-: a C and two O inside an --an ring, the charge "-" beside it) and a long zigzag
-   tail, its Na+ under it. The soap ions stand in four pairs. soft: eight soap ions, eight Na+, one Ca2+ joined to the two soap ions of the
-   first pair; no solid. hard/still: the same, three more Ca2+ between the tails of the other pairs. hard (1,000 ms): each of those Ca2+
-   moves between the two soap heads of its pair and the pair closes on it, sideways only; the four groups gather where they are (no
-   rising, no sinking), each on a --ppt patch with an --ink edge. heat/still: home's heater painter, larger, alone, "heating hard water",
-   a thin crust on the element. heat (1,000 ms): the crust thickens, on the element only. */
-/* pairs' centers and head heights from the room's top left; the patch of a clump holds both heads, their charge labels and the Ca2+ */
-const SOAP={px:[180,530,880,1230],hy:[170,250,170,250],spread:110,joined:84,tail:12,seg:10,amp:12,pw:158,pt:66,pb:46,na:120};
-function soapIon(g,x,y,side,st){const c=g.ctx,ink=g.c('ink'),R0=36;
+   A sketch of soap in water: a body of water (--solvent, an --ink edge; its top edge the surface) holds every ion. Each soap ion is a head
+   (CO2-: a C and two O inside an --an ring, its charge "-" on top of the ring) and a long zigzag tail. The soap ions stand in four pairs.
+   The eight Na+ are spectators: spread among the soap ions (between the pairs among the tails, and lower down), never above a head, and
+   they stay where they are on every soap stage. soft: eight soap ions, eight Na+, one Ca2+ joined to the two soap ions of the first pair;
+   no solid. hard/still: the same, three more Ca2+ between the tails of the other pairs. hard (1,000 ms): each of those Ca2+ moves between
+   the two soap heads of its pair and the pair closes on it, sideways only; the four groups gather where they are (no rising, no
+   sinking), each on a --ppt patch with an --ink edge. heat/still: home's heater painter, larger, alone, "heating hard water", a thin
+   crust on the element. heat (1,000 ms): the crust thickens, on the element only. */
+/* in room px from the room's top left. water: the body's inset (x0 each side, y0 from the top, 4 px from the bottom). px, hy: the pairs'
+   centres and head heights; spread: a head's offset from its pair's centre on soft and hard/still, joined: round a Ca2+ (its ring meets
+   the heads'). q: the charge's box sits q px above the head's ring (centred over the head, the same side for every head). The patch of a
+   clump holds both heads, their charges and the Ca2+ (pw half its width; pt above, pb below the heads' centres). na: the Na+ centres,
+   each 42.5 px (one Na+ radius) or more clear of every head ring, tail, Ca2+ (and its path on hard) and patch, outside every pair's box,
+   none above a head. chipY: the chips' top, right of the picture below pair 4 and clear of every pair's box. */
+const SOAP={water:{x0:4,y0:8,r:18},px:[144,528,912,1296],hy:[118,126,116,124],spread:88,joined:84,tail:12,seg:10,amp:12,q:2,pw:128,pt:91,pb:47,
+  na:[[336,262],[720,244],[1104,240],[100,372],[252,400],[470,392],[680,358],[880,398]],chipY:300};
+function soapIon(g,x,y,st){const c=g.ctx,ink=g.c('ink'),R0=36;
   const pts=[];for(let i=0;i<=SOAP.tail;i++)pts.push([x+(i%2?SOAP.amp:-SOAP.amp)*(i?1:0),y+R0+i*SOAP.seg]);
   c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.lineWidth=6;c.lineJoin='round';c.lineCap='round';c.strokeStyle=ink;c.stroke();recP(pts,6,'tail');
   g.circle(x,y,R0,D.mix(g.c('an'),g.c('card'),.82),g.c('an'),6);st.add(2*R0);
   const disc=(cx,cy,r,col)=>{c.beginPath();c.arc(cx,cy,r,0,2*Math.PI);c.fillStyle=col;c.fill();c.lineWidth=2.5;c.strokeStyle=ink;c.stroke()};
   c.beginPath();c.moveTo(x,y+8);c.lineTo(x-13,y-10);c.moveTo(x,y+8);c.lineTo(x+13,y-10);c.lineWidth=5;c.strokeStyle=ink;c.stroke();
   disc(x-13,y-10,11,EL.O);disc(x+13,y-10,11,EL.O);disc(x,y+8,11,EL.C);
-  /* the charge at the head's upper outer side: 47 px out and 44 px up keep its box off the ring (40 px from the head's centre), inside
-     the clump's patch, and 36 px from the next pair's charge, so a pair's zoom crop never meets a neighbour's charge */
-  const sx=x+side*47,sb=lab(g,'−',sx,y-44,{px:44,color:ink});return uni(rb(x-R0-3,y-R0-3,2*R0+6,2*R0+6+SOAP.tail*SOAP.seg),sb)}
+  /* the charge on top of its own head, over the two O: its 44 px box 2 px above the ring (39 px from the head's centre) */
+  const sb=lab(g,'−',x,y-R0-3-SOAP.q-22,{px:44,color:ink});
+  return {box:uni(rb(x-R0-3,y-R0-3,2*R0+6,2*R0+6+SOAP.tail*SOAP.seg),sb),q:sb,tail:pts.map(q=>[r2(q[0]),r2(q[1])])}}
 sim85('hard',['soft','hard/still','hard','heat/still','heat'],
   {soft:{ca:0,j:0,t:4},'hard/still':{ca:1,j:0,t:4},hard:{ca:1,j:1,t:4},'heat/still':{ca:1,j:1,t:4},heat:{ca:1,j:1,t:16}},
   function(g,p,I,R,st){const ink=g.c('ink'),U=[],s=I.stage;
@@ -651,24 +666,31 @@ sim85('hard',['soft','hard/still','hard','heat/still','heat'],
       let CH=null;fade(g,vis((p.t-4)/12),()=>{const L=[[['calcium carbonate',ink]],[['comes out',ink]]],cs=chipSize(g,L,40),lx=x+Hh.W+60,ly=Hh.geo.element.y-cs.h-60;
         CH=chipAt(g,L,lx,ly,g.c('muted'));ilead(g,lx,ly+cs.h/2,Hh.anchor[0]+30,Hh.anchor[1])});
       if(CH)U.push([CH,'the chip']);G('hard',{heater:Hh.geo});return U}
-    const X=v=>R.x0+v,Y=v=>R.y0+v,heads=[],cas=[],nas=[],clumps=[];
-    SOAP.px.forEach((px0,j)=>{const px=X(px0),hy=Y(SOAP.hy[j]),on=j===0?1:clamp(p.j/.5,0,1),off=lerp(SOAP.spread,SOAP.joined,on);
+    const X=v=>R.x0+v,Y=v=>R.y0+v,heads=[],cas=[],nas=[],clumps=[],tails=[],charges=[],PB=[],rH=39,rCa=RO('Ca'),rNa=RO('Na');
+    /* the water: every ion, tail, patch, chip and leader lies inside it */
+    const wb={x0:X(SOAP.water.x0),y0:Y(SOAP.water.y0),x1:R.x1-SOAP.water.x0,y1:R.y1-4};
+    g.rrect(wb.x0,wb.y0,wb.x1-wb.x0,wb.y1-wb.y0,SOAP.water.r,g.c('solvent'),ink,3);
+    SOAP.px.forEach((px0,j)=>{const px=X(px0),hy=Y(SOAP.hy[j]),on=j===0?1:clamp(p.j/.5,0,1),off=lerp(SOAP.spread,SOAP.joined,on),B=[];
       /* the patch of a clump */
-      const pa=vis(p.j);fade(g,pa,()=>{g.rrect(px-SOAP.pw,hy-SOAP.pt,2*SOAP.pw,SOAP.pt+SOAP.pb,18,ppt(g),ink,3)});
-      if(pa>.01)clumps.push({pair:j,cy:r2(hy),x0:r2(px-SOAP.pw),x1:r2(px+SOAP.pw),y0:r2(hy-SOAP.pt),y1:r2(hy+SOAP.pb)});
-      [-1,1].forEach(sd=>{const x=px+sd*off;heads.push({pair:j,x:r2(x),y:r2(hy)});const b=soapIon(g,x,hy,sd,st);
-        const nx=px+sd*SOAP.spread,ny=hy-SOAP.na;nas.push({x:r2(nx),y:r2(ny)});ionD(g,nx,ny,'Na',1,st)});
+      const pa=vis(p.j),pr=rb(px-SOAP.pw,hy-SOAP.pt,2*SOAP.pw,SOAP.pt+SOAP.pb);fade(g,pa,()=>{g.rrect(pr.x0,pr.y0,2*SOAP.pw,SOAP.pt+SOAP.pb,18,ppt(g),ink,3)});
+      if(pa>.01){clumps.push({pair:j,cy:r2(hy),x0:r2(pr.x0),x1:r2(pr.x1),y0:r2(pr.y0),y1:r2(pr.y1)});B.push(rb(pr.x0-1.5,pr.y0-1.5,2*SOAP.pw+3,SOAP.pt+SOAP.pb+3))}
+      [-1,1].forEach(sd=>{const x=px+sd*off,o=soapIon(g,x,hy,st);heads.push({pair:j,x:r2(x),y:r2(hy),r:rH});tails.push({pair:j,pts:o.tail,w:6});
+        charges.push({pair:j,head:heads.length-1,x0:r2(o.q.x0),y0:r2(o.q.y0),x1:r2(o.q.x1),y1:r2(o.q.y1)});B.push(o.box)});
       /* its Ca2+: the first pair's from the start; the others between the tails, then between the heads */
-      const ca=j===0?1:vis(p.ca);if(ca>.01)fade(g,ca,()=>{const y=j===0?hy:lerp(hy+110,hy,clamp(p.j/.5,0,1));ionD(g,px,y,'Ca',1,st);cas.push({pair:j,x:r2(px),y:r2(y)})})});
-    const pairB=j=>rb(X(SOAP.px[j])-SOAP.pw,Y(SOAP.hy[j])-SOAP.na-46,2*SOAP.pw,SOAP.na+46+36+SOAP.tail*SOAP.seg+8);
-    [0,1,2,3].forEach(j=>U.push([pairB(j),'soap pair '+(j+1)]));
-    /* the chips under pair 3, between the tails of pairs 2 and 4; the solid's leader up between pair 3's tails to its patch */
-    const cxm=X(SOAP.px[2]),cy0=Y(SOAP.hy[2])+36+SOAP.tail*SOAP.seg+14,CH=[];
-    fade(g,vis(1-p.ca),()=>{const L=[[['most soap',ink]],[['stays dissolved',ink]]],cs=chipSize(g,L,36);CH.push(chipAt(g,L,cxm-cs.w/2,cy0,g.c('muted'),{px:36}))});
-    fade(g,vis(p.j),()=>{const L=[[['a solid: calcium stearate',ink]],[['(soap scum)',ink]]],cs=chipSize(g,L,36),b=chipAt(g,L,cxm-cs.w/2,cy0,g.c('muted'),{px:36});CH.push(b);
-      ilead(g,cxm,b.y0,cxm,Y(SOAP.hy[2])+SOAP.pb)});
+      const ca=j===0?1:vis(p.ca);if(ca>.01)fade(g,ca,()=>{const y=j===0?hy:lerp(hy+110,hy,clamp(p.j/.5,0,1));B.push(ionD(g,px,y,'Ca',1,st));cas.push({pair:j,x:r2(px),y:r2(y),r:r2(rCa),from:j?r2(hy+110):r2(hy)})});
+      PB.push(uni(...B))});
+    /* the Na+: spectators, where they are on every soap stage */
+    SOAP.na.forEach(([x,y])=>{ionD(g,X(x),Y(y),'Na',1,st);nas.push({x:r2(X(x)),y:r2(Y(y)),r:r2(rNa)})});
+    /* a soap group's unit: its two heads with their charges, its Ca2+ (and on hard its patch), both tails whole */
+    PB.forEach((b,j)=>U.push([b,'soap pair '+(j+1)]));
+    /* the chips at the right below pair 4, clear of every pair's box; the solid's leader up between pair 4's tails to its patch */
+    const CH=[],leads=[],cy0=Y(SOAP.chipY),xL=X(SOAP.px[3]),chipR=wb.x1-14;
+    fade(g,vis(1-p.ca),()=>{const L=[[['most soap',ink]],[['stays dissolved',ink]]],cs=chipSize(g,L,36);CH.push(chipAt(g,L,chipR-cs.w,cy0,g.c('muted'),{px:36}))});
+    fade(g,vis(p.j),()=>{const L=[[['a solid:',ink]],[['calcium stearate',ink]],[['(soap scum)',ink]]],cs=chipSize(g,L,36),b=chipAt(g,L,chipR-cs.w,cy0,g.c('muted'),{px:36});CH.push(b);
+      const ya=Y(SOAP.hy[3])+SOAP.pb+1.5;ilead(g,xL,b.y0,xL,ya);leads.push({x:r2(xL),y0:r2(ya),y1:r2(b.y0)})});
     if(CH.length)U.push([uni(...CH),'the chip']);
-    G('hard',{heads,ca:cas,na:nas,clumps,water:{x0:r2(R.x0),x1:r2(R.x1),y0:r2(R.y0),y1:r2(R.y1)}});return U},
+    G('hard',{heads,ca:cas,na:nas,clumps,tails,charges,units:PB.map(b=>({x0:r2(b.x0),y0:r2(b.y0),x1:r2(b.x1),y1:r2(b.y1)})),chips:CH.map(b=>({x0:r2(b.x0),y0:r2(b.y0),x1:r2(b.x1),y1:r2(b.y1)})),leads,
+      water:{x0:r2(wb.x0),x1:r2(wb.x1),y0:r2(wb.y0),y1:r2(wb.y1),edge:3}});return U},
   {dur:{soft:500,'hard/still':700,hard:1000,'heat/still':700,heat:1000},scene:s=>s.startsWith('heat')?'heat':'soap',
    cap:s=>s.startsWith('heat')?['An illustration of a water heater, not to scale.']:['A sketch, not to scale. Each soap ion has 18 carbon atoms in a chain.','The negative ions that came with Ca²⁺ are not drawn. Magnesium ions do the same.','Atom colors show the element, not the charge.'],
    facts:s=>({soap:s.startsWith('heat')?0:8,na:s.startsWith('heat')?0:8,ca:s==='soft'?1:s.startsWith('heat')?0:4,clumps:s==='hard'?4:0,inSolid:s==='hard'?8:0,heater:s.startsWith('heat'),crust:s==='heat'?16:s==='heat/still'?4:null})});
