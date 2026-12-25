@@ -424,3 +424,4 @@
 2026-12-25 orchestrator 00 (8.5): plan revision 1 written; fidelity review by the orchestrator and an independent read-only reviewer; revision 2 folds in 15 findings (leaks on slides 3, 7, 9, 13, 16; solid colors; unsourced drawing claims; you-do rows; Table 4.1 access), listed in plan section 6.
 2026-12-25 orchestrator 01 (8.5): brief 01-deck-8-5.md written; full setup md5s in artifacts/00/md5-setup.txt; implementer started in-session (extra-high).
 2026-12-25 orchestrator 01 (8.5): review 01 (reviews/01-deck-8-5.md): build accepted with one fix round; brief 01a-fix-8-5.md (slide 18 soap sketch: Na+ as spectators, water, charges, zoom crops; 8.5.4 slides 17 to 19); implementer started in-session (high).
+2026-12-25 orchestrator 01a (8.5): review 01a (reviews/01a-fix-8-5.md) accepted; deck 36c7a41d at 857fce5e; GATE MESSAGE written in status.md; waiting for the managing session's reply (step 02 go-ahead; merge only on its word).
