@@ -622,7 +622,7 @@ D.sim('catch',function(host){
   const st=stats();let last={};
   return keyedSim(host,CATCH,s=>({sc:'catch',key:CATCH.indexOf(s)}),()=>1600,softE,M=>{
     function geo(R){const head=45,torso={w:80,h:130},leg=96,ground=R.y1-50,headC=ground-leg-torso.h-12-head,cx=R.x0+R.W/2,xL=cx-350,xR=cx+350;
-      const hand=ground-leg-torso.h+38,hL=[xL+62,hand],hR=[xR-62,hand],peak=headC-head-56;return {head,torso,leg,ground,headC,xL,xR,hL,hR,peak,fits:peak-40>=R.y0-.5}}
+      const hand=ground-leg-torso.h+38,hL=[xL+62,hand],hR=[xR-62,hand],peak=headC-head-16;return {head,torso,leg,ground,headC,xL,xR,hL,hR,peak,fits:peak-40>=R.y0-.5}}
     function fig(g,x,G,flip){const ink=g.c('ink'),c2=g.c('card2');const tb=G.ground-G.leg-G.torso.h;
       g.line(x-18,G.ground-G.leg,x-30,G.ground,ink,8);g.line(x+18,G.ground-G.leg,x+30,G.ground,ink,8);
       g.rrect(x-G.torso.w/2,tb,G.torso.w,G.torso.h,24,c2,ink,4);st.add(G.torso.h);
@@ -790,12 +790,12 @@ D.sim('lamp',function(host){
       /* the labels on the side with room (toward the middle): "conductivity tester" at the box, the bulb's state at the bulb */
       const rt=tx<=G.cx+1,lx=rt?tx+100:tx-100,al2={color:ink,align:rt?'left':'right'};
       if(ta>.01){fade(g,ta,()=>lab(g,'conductivity tester',lx,bulbY+76,al2));
-        if(u<1e-6&&kf<=2)fade(g,ta,()=>lab(g,lit?'bulb lights':'bulb stays dark',lx,bulbY,al2))}
+        if(u<1e-6&&kf<=2)fade(g,ta,()=>lab(g,lit?'bulb lights':'bulb stays dark',tx,bulbY-50-(lit?24:0)-30,{color:ink}))}   // the bulb's state centred above it (over the glow when lit)
       /* the close-ups */
       if(kf>2.5){const al=clamp((kf-2.5)/.5,0,1);['acid','base','sugar'].forEach((k,i)=>close(g,G.xs[i],G.cy,k,al))}
       if(on)last={stage:I.stage,kf,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],fits:G.fits,tester:[Math.round(tx),Math.round(ty)],lit,texts:said_.slice(),minShape:st.min,shapes:st.n,caption:cap};SAID=null}
     const parts=I=>{const R=room(host,I),G=geo(R),k=LAMP.indexOf(I.stage),P={};G.xs.forEach((x,i)=>{P['b'+i]={x0:x-Math.max(G.bw/2,152),y0:k===3?G.cy-152:G.top,x1:x+Math.max(G.bw/2,152),y1:G.bot+100}});
-      if(k<3){const x=G.xs[k],rt=x<=G.cx+1;P.t={x0:rt?x-80:x-460,y0:G.yIn-G.EH-G.BX-112,x1:rt?x+460:x+80,y1:G.top}}return P};
+      if(k<3){const x=G.xs[k],rt=x<=G.cx+1;P.t={x0:rt?x-160:x-460,y0:G.yIn-G.EH-G.BX-100-24-30-22,x1:rt?x+460:x+160,y1:G.top}}return P};
     return {draw,
       bounds:(p,I)=>{const P=parts(I),u=uni(...Object.values(P));return {x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}},
       units:(p,I)=>{const P=parts(I),U=Object.entries(P).map(([k,b])=>ub(b,k==='t'?'the tester':['the acid','the base','the sugar water'][+k[1]],4));const B=drawn(draw,p,I);return fitCrops(apart(enclose(U,B)),B,host)},

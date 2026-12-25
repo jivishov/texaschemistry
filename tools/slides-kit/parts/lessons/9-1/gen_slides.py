@@ -241,8 +241,8 @@ ICAN = [('9.1.1','tell acidic and basic solutions apart, and handle both safely.
 # the legend's four entries (plan section 3, word for word): an --cat pill, an --an pill, an H sphere in its --e ring, three CPK atoms
 SWE = '<svg class="sw" viewBox="0 0 60 46" aria-hidden="true"><circle cx="30" cy="23" r="12" fill="#f2f4f3" class="k-ink" stroke-width="2"/><circle cx="30" cy="23" r="18" fill="none" class="k-e" stroke-width="5"/></svg>'
 SWA = '<svg class="sw" viewBox="0 0 120 46" aria-hidden="true"><circle cx="22" cy="23" r="14" fill="#e5484d" class="k-ink" stroke-width="2"/><circle cx="60" cy="23" r="14" fill="#3d6fd6" class="k-ink" stroke-width="2"/><circle cx="98" cy="23" r="14" fill="#2fb35a" class="k-ink" stroke-width="2"/></svg>'
-LEG = (f'<span><i class="i-cat">&nbsp;</i>acid (gives H⁺)</span><span><i class="i-an">&nbsp;</i>base (takes H⁺)</span>'
-       f'<span>{SWE}H⁺ on the move</span><span>{SWA}atom (color = which element)</span>')
+LEG = (f'<span><i class="i-cat">&nbsp;</i><span class="lt">acid (gives H⁺)</span></span><span><i class="i-an">&nbsp;</i><span class="lt">base (takes H⁺)</span></span>'
+       f'<span>{SWE}<span class="lt">H⁺ on the move</span></span><span>{SWA}<span class="lt">atom (color = which element)</span></span>')
 S.append(slide('s05','t-words','Targets and words','Targets','Reading §9.1 Vocabulary',f'''    <div class="stack">
       <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
 ''' + '\n'.join(f'        <li><b>{a}</b><span>{b}</span></li>' for a, b in ICAN) + f'''</ul></div>
@@ -357,7 +357,7 @@ S.append(slide('s09','t-concept wide','Counting H₃O⁺ and OH⁻','Arrhenius',
 # card; the check alone (the deck's own item))
 T10 = [('Hydrogen chloride, HCl','HCl + H₂O → H₃O⁺ + Cl⁻','acid'),('Nitric acid, HNO₃','HNO₃ + H₂O → H₃O⁺ + NO₃⁻','acid'),
        ('Sodium hydroxide, NaOH','NaOH → Na⁺ + OH⁻','base'),('Barium hydroxide, Ba(OH)₂','Ba(OH)₂ → Ba²⁺ + 2OH⁻','base'),('Ammonia, NH₃','its solution contains OH⁻','base, but how?')]
-t10 = '\n'.join(f'          <tr id="s10-r{k+1}" data-label="{a.split(",")[0].lower()}"><td>{a}</td><td>{b}</td><td>{c}</td></tr>' for k, (a, b, c) in enumerate(T10))
+t10 = '\n'.join(f'          <tr><td>{a}</td><td class="slot"><span data-b="s10-a{k+1}" data-label="{a.split(",")[0].lower()}">{b}</span></td><td class="slot"><span data-b="s10-a{k+1}">{c}</span></td></tr>' for k, (a, b, c) in enumerate(T10))
 S.append(slide('s10','t-concept wide','What Arrhenius cannot explain','Arrhenius','Reading §9.1.2',f'''    <div class="tcol" id="s10-col">
       <table class="tbl ar" id="s10-tbl" data-label="the page's table">
         <thead><tr><th>Substance</th><th>In water</th><th>Arrhenius</th></tr></thead>
@@ -373,12 +373,391 @@ S.append(slide('s10','t-concept wide','What Arrhenius cannot explain','Arrhenius
   ['The OH⁻ explains the litmus. The puzzle is where it comes from.','Dissolving is not the puzzle. The OH⁻ ions are.','Right. NH₃ has no OH of its own. The next slides show where it comes from.']),'check','pcover pchk')}''',
  'The page\'s §9.1.2, its table (Substance | In water | Arrhenius) and its last paragraph: "Ammonia counts as an Arrhenius base because its solution contains OH⁻, but the definition cannot explain where those ions come from." Two limits: Arrhenius describes only water (the white cloud had none), and NH₃ has no OH yet its solution has OH⁻. '
  'The check is the deck\'s own item (plan call 1), written from that paragraph; its three options and feedback are the deck\'s. Listen for "a base must have OH" (' + mis(2) + ')',
- [dict(show=['s10-col','s10-tbl','s10-r1'],note='The page\'s table, one row per press. Hydrogen chloride: HCl + H₂O → H₃O⁺ + Cl⁻; an Arrhenius acid (slide 8).'),
-  dict(show='s10-r2',note='Nitric acid: HNO₃ + H₂O → H₃O⁺ + NO₃⁻; an acid (the page\'s Watch, we1).'),
-  dict(show='s10-r3',note='Sodium hydroxide: NaOH → Na⁺ + OH⁻; a base (slide 8).'),
-  dict(show='s10-r4',note='Barium hydroxide: Ba(OH)₂ → Ba²⁺ + 2OH⁻; a base (slide 9).'),
+ [dict(show=['s10-col','s10-tbl','s10-a1'],note='The page\'s table, its five substances, one row\'s cells per press. Hydrogen chloride: HCl + H₂O → H₃O⁺ + Cl⁻; an Arrhenius acid (slide 8).'),
+  dict(show='s10-a2',note='Nitric acid: HNO₃ + H₂O → H₃O⁺ + NO₃⁻; an acid (the page\'s Watch, we1).'),
+  dict(show='s10-a3',note='Sodium hydroxide: NaOH → Na⁺ + OH⁻; a base (slide 8).'),
+  dict(show='s10-a4',note='Barium hydroxide: Ba(OH)₂ → Ba²⁺ + 2OH⁻; a base (slide 9).'),
   dict(show='s10-pr',note='Prediction: ammonia, NH₃, turns red litmus blue. Where could its OH⁻ come from? Collect two ideas; slide 12 answers.'),
-  dict(hide='s10-pr',show='s10-r5',note='The ammonia row: its solution contains OH⁻; base, but how? NH₃ has no OH of its own.'),
+  dict(hide='s10-pr',show='s10-a5',note='The ammonia row: its solution contains OH⁻; base, but how? NH₃ has no OH of its own.'),
   dict(show='s10-c1',note='Limit 1: Arrhenius describes only water; the white cloud had none. Limit 2: NH₃ has no OH, yet its solution has OH⁻. Two puzzles for one definition.'),
   dict(hide='s10-col',show=['s10-cq','s10-check'],note='Hands up for A, B or C. The check is the deck\'s own item (plan call 1).'),
   dict(show='s10-ans',hide='s10-q',cls={'s10-c':'right','s10-check':'done'},note='The question steps back for the answer line. C is right: NH₃ has no OH of its own; the next slides show where the OH⁻ comes from. A (the litmus): the OH⁻ explains the litmus; the puzzle is where it comes from. B (dissolving): dissolving is not the puzzle; the OH⁻ ions are. (The deck\'s own item: no option was dropped.)')]))
+# ---------- 11 Brønsted-Lowry: a proton changes hands (wide; the rule card first; gas over b11; the check alone; the card)
+S.append(slide('s11','t-concept wide','Brønsted-Lowry: a proton changes hands','Brønsted-Lowry','Reading §9.1.3',f'''    {sim('s11-sim','pass','A ball-and-stick model with no water: one hydrogen chloride molecule and one ammonia molecule; the hydrogen passes from hydrogen chloride to the ammonia, giving an ammonium ion and a chloride ion, which drift apart and pack with others into a small block of solid ammonium chloride.')}
+{band('s11-row','b11',caps('s11',[('Back to the white cloud: HCl and NH₃ meet as gases.','the gases'),('Follow the H⁺. Which molecule gives it, and which takes it?','predict'),
+  ('Follow the H⁺: HCl gives its H⁺ to NH₃.','the pass'),('Now there are two ions: NH₄⁺ and Cl⁻.','ions'),('The ions pack into the white solid, ammonium chloride.','the solid')]),'s11-sim')}
+{cover('s11-cv0',rulecard('s11-c0',['In 1923, Brønsted and Lowry gave a broader definition.','A Brønsted-Lowry acid gives an H⁺ (proton donor).','A Brønsted-Lowry base takes an H⁺ (proton acceptor).']),'rule')}
+{cover('s11-cq',check('s11','u91-r4','HCl(g) + NH₃(g) → NH₄Cl(s). No water is involved. Why is this still acid-base?',['Both gases form H₃O⁺ where they meet.','HCl gives an H⁺ to NH₃: a proton transfer.','NH₃ gives an OH⁻ ion to each HCl.'],True,
+  'B. HCl is the proton donor and NH₃ the acceptor. No water is needed.','B',
+  ['H₃O⁺ forms in water, and no water takes part. The H⁺ passes straight from HCl to NH₃.','Right. By Brønsted-Lowry, HCl is the proton donor and NH₃ the proton acceptor. No water is needed.','NH₃ has no OH⁻ to give. It takes an H⁺ from HCl instead.']),'check','pcover pchk')}
+{cover('s11-cv1',bigcard('s11-c1','An acid-base reaction moves an H⁺ from the acid to the base.','acid-base reaction'),'acid-base reaction')}''',
+ 'The page\'s §9.1.3: in 1923 Brønsted and Lowry defined acids and bases by the H⁺ they give and take, with or without water. The launch\'s question answered: HCl gives its H⁺ to NH₃ in the air, a proton transfer, the idea Unit 6 used. A Brønsted-Lowry base needs a lone pair of electrons to bond the H⁺ (the glossary). The page\'s acid-base reaction (reacción ácido-base): an acid transfers H⁺ to a base. '
+ 'Honors, notes only and never assessed (the page\'s box "A third definition"): the Lewis definition, in which a base donates an electron pair and an acid accepts it; every Brønsted-Lowry reaction is also one. The white cloud is a teacher demonstration in a fume hood only. Listen for "an acid-base reaction needs water" (' + mis(3) + ')',
+ [dict(show=['s11-cv0','s11-c0'],note='The rule, the page\'s words: in 1923, Brønsted and Lowry gave a broader definition. A Brønsted-Lowry acid gives an H⁺ (proton donor); a Brønsted-Lowry base takes an H⁺ (proton acceptor).'),
+  dict(hide='s11-cv0',show=['s11-sim','s11-row','s11-p0'],stage='s11-sim:gas/start',focus='s11-sim',note='Back to the white cloud: HCl and NH₃ meet as gases. No water panel: there is no water at all.'),
+  dict(show='s11-p1',note='Prediction: follow the H⁺. Which molecule gives it, and which takes it? Collect two answers.'),
+  dict(show='s11-p2',stage='s11-sim:gas/pass',note='HCl gives its H⁺ to NH₃. HCl is the proton donor, the acid; NH₃ the proton acceptor, the base. The H⁺ bonds to the nitrogen\'s lone pair.'),
+  dict(show='s11-p3',stage='s11-sim:gas/ions',note='Now there are two ions: NH₄⁺, the ammonium ion, and Cl⁻, the chloride ion. The badges show the charges.'),
+  dict(show='s11-p4',stage='s11-sim:gas/solid',note='The ions pack into the white solid, ammonium chloride: the white cloud of slide 3.'),
+  dict(hide=['s11-sim','s11-row'],show=['s11-cq','s11-check'],note='Hands up for A, B or C. Listen for "it needs water" (misconception 3).'),
+  dict(show='s11-ans',hide='s11-q',cls={'s11-b':'right','s11-check':'done'},note='The question steps back for the answer line. ' + ans_note('B','by Brønsted-Lowry, HCl is the proton donor and NH₃ the proton acceptor. No water is needed.',[('A','H₃O⁺ where they meet','H₃O⁺ forms in water, and no water takes part. The H⁺ passes straight from HCl to NH₃.'),('C','NH₃ gives OH⁻','NH₃ has no OH⁻ to give. It takes an H⁺ from HCl instead.')],('A solid forms, and that marks an acid-base change.','Many reactions form solids, such as precipitation. What makes this one acid-base is the H⁺ transfer.'))),
+  dict(hide='s11-cq',show=['s11-cv1','s11-c1'],note='An acid-base reaction moves an H⁺ from the acid to the base. The driving question\'s first part answered.')]))
+# ---------- 12 ammonia in water (wide; nh3w over b11; two cards, the side-by-side card and the check alone; the card)
+S.append(slide('s12','t-concept wide','Ammonia in water','Brønsted-Lowry','Reading §9.1.3',f'''    {sim('s12-sim','pass','A ball-and-stick model in water: one ammonia molecule beside one water molecule; the water passes a hydrogen to the ammonia, giving an ammonium ion and a hydroxide ion, which drift apart; then the hydrogen passes back and the starting molecules stand again.')}
+{band('s12-row','b11',caps('s12',[('Ammonia in water: one NH₃ beside one water molecule.','the model'),('Which particle gives the H⁺ this time?','predict'),
+  ('Follow the H⁺: the water gives its H⁺ to NH₃.','the pass'),('NH₄⁺ forms, and the water is left as OH⁻.','ions'),('⇌ means the reaction also runs backward.','the double arrow'),
+  ('At any moment, only a small fraction of NH₃ holds an extra H⁺.','back')]),'s12-sim')}
+{cover('s12-cv1',card('s12-c1','So',['So ammonia is a base: it takes a proton.','The OH⁻ comes from the water.'],'ammonia is a base'),'ammonia is a base')}
+{cover('s12-cv3',card('s12-c3','Two definitions side by side',['Arrhenius: an acid forms H⁺ in water; a base forms OH⁻. Water only.','Brønsted-Lowry: an acid gives H⁺; a base takes H⁺. With or without water.'],'two definitions'),'two definitions')}
+{cover('s12-cq',check('s12','u91-r11','Which statement about the two definitions is true?',['Every Arrhenius acid is also a Brønsted-Lowry acid.','Every Brønsted-Lowry base is also an Arrhenius base.','Brønsted-Lowry acids react only in water.'],True,
+  'A. An Arrhenius acid gives H⁺ to water, so it is a proton donor.','A',
+  ['Right. An Arrhenius acid gives H⁺ to water, so it is a proton donor.','Not in the gas reaction. There NH₃ takes H⁺ from HCl with no water.','HCl gives H⁺ to NH₃ in the gas phase. Brønsted-Lowry does not need water.']),'check','pcover pchk')}
+{cover('s12-cv4',bigcard('s12-c4','In the gas reaction, NH₃ is a Brønsted-Lowry base, not an Arrhenius base.','NH₃ in the gas'),'NH₃ in the gas')}''',
+ 'The page\'s §9.1.3, ammonia in water: NH₃(aq) + H₂O(l) ⇌ NH₄⁺(aq) + OH⁻(aq). Water gives the H⁺; NH₃ takes it; the OH⁻ comes from the water: slide 10\'s puzzle answered. The double arrow: the reaction also runs backward, and at any moment only a small fraction of NH₃ holds an extra H⁺ (the page\'s words; Lesson 9.4 makes it exact). '
+ 'The side-by-side card is the page\'s "Two definitions side by side", cut. The OH⁻ an Arrhenius base supplies takes H⁺ itself, so it is a Brønsted-Lowry base too. Listen for "a base must have OH" (' + mis(2) + ')',
+ [dict(show=['s12-sim','s12-row','s12-p0'],stage='s12-sim:nh3w/start',focus='s12-sim',note='Ammonia in water: one NH₃ beside one water molecule, in water.'),
+  dict(show='s12-p1',note='Prediction: which particle gives the H⁺ this time? Hands up: NH₃, or water.'),
+  dict(show='s12-p2',stage='s12-sim:nh3w/pass',note='The water gives its H⁺ to NH₃. NH₃ takes it with its lone pair: NH₄⁺, the ammonium ion.'),
+  dict(show='s12-p3',stage='s12-sim:nh3w/ions',note='NH₄⁺ forms, and the water is left as OH⁻, the hydroxide ion. The OH⁻ comes from the water: slide 10\'s puzzle answered.'),
+  dict(hide=['s12-sim','s12-row'],show=['s12-cv1','s12-c1'],note='So ammonia is a base: it takes a proton. The OH⁻ comes from the water. Misconception 2 answered.'),
+  dict(hide='s12-cv1',show=['s12-sim','s12-row','s12-p4'],note='The double arrow, ⇌, means the reaction also runs backward. The picture stays: the next press shows it. (The plan\'s card stands in the band, so the picture is up when the H⁺ passes back.)'),
+  dict(show='s12-p5',stage='s12-sim:nh3w/back',note='The H⁺ passes back, and the starting molecules stand again. At any moment, only a small fraction of NH₃ holds an extra H⁺ (the page\'s words).'),
+  dict(hide=['s12-sim','s12-row'],show=['s12-cv3','s12-c3'],note='The page\'s two definitions side by side. Arrhenius: an acid forms H⁺ in water, a base forms OH⁻; water only. Brønsted-Lowry: an acid gives H⁺, a base takes H⁺; with or without water.'),
+  dict(hide='s12-cv3',show=['s12-cq','s12-check'],note='Hands up for A, B or C.'),
+  dict(show='s12-ans',hide='s12-q',cls={'s12-a':'right','s12-check':'done'},note='The question steps back for the answer line. ' + ans_note('A','an Arrhenius acid forms H₃O⁺ by giving H⁺ to water, so it is a proton donor.',[('B','every Brønsted-Lowry base is Arrhenius','not in the gas reaction: there NH₃ takes H⁺ from HCl with no water, so Arrhenius does not apply.'),('C','only in water','HCl gives H⁺ to NH₃ in the gas phase. Brønsted-Lowry does not need water.')],('Arrhenius bases accept protons, but Brønsted-Lowry bases give OH⁻.','That mixes the two up. Arrhenius bases form OH⁻ in water; Brønsted-Lowry bases accept protons.'))),
+  dict(hide='s12-cq',show=['s12-cv4','s12-c4'],note='In the gas reaction, NH₃ is a Brønsted-Lowry base, not an Arrhenius base: there is no water. Period 1\'s last concept slide.')]))
+# ---------- 13 one picture: follow the H⁺ (t-summary: gas/sum over the review table; its rows' cells one row per press; the write step and
+# the thread line take the picture's place)
+RV = [('HCl + H₂O','HCl','H₂O','HCl: acid'),('NH₃ + H₂O','H₂O','NH₃','NH₃: base, not explained'),('HCl(g) + NH₃(g)','HCl','NH₃','does not apply')]
+rvr = '\n'.join(f'          <tr><td>{a}</td>' + ''.join(f'<td class="slot"><span data-b="s13-a{k+1}" data-label="row {k+1}">{x}</span></td>' for x in (b, c, d)) + '</tr>' for k, (a, b, c, d) in enumerate(RV))
+S.append(slide('s13','t-summary s13','One picture: follow the H⁺','Summary','Reading §9.1.1 to §9.1.3',f'''    <div class="s13top">
+      <div class="s13pic" id="s13-pc">{sim('s13-sim','pass','The summary picture: hydrogen chloride and ammonia side by side, tagged acid, gives H plus, and base, takes H plus, with a dashed arrow from the hydrogen of hydrogen chloride to the ammonia.')}{mcaps('s13-sim','s13-cap')}</div>
+      <div class="card s13wc" id="s13-w" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>An acid-base reaction moves an {GAP} from the acid to the base.</li></ol>{bank(["H⁺","OH⁻","water","donor","acceptor"])}<div class="timer"></div></div>
+      <div class="card" id="s13-th" data-label="the thread"><p>Follow the H⁺.</p></div>
+    </div>
+    <table class="tbl rvw" id="s13-tbl" data-label="the review table"><thead><tr><th>Reaction</th><th>Acid (gives H⁺)</th><th>Base (takes H⁺)</th><th>Arrhenius?</th></tr></thead><tbody>
+{rvr}
+    </tbody></table>''',
+ 'One picture closes period 1: the white cloud\'s reaction with its roles, and the page\'s review table (Reaction | Acid (gives H⁺) | Base (takes H⁺) | Arrhenius?), one row per press, word for word. The table\'s fourth row (H₂O + H₂O: acid H₂O, base H₂O, Arrhenius "neither") waits for slide 18. '
+ 'The thread, "Follow the H⁺.", is said here and stands in the band of every picture where the H⁺ moves. Period 1 ends: collect three notebooks; period 2 follows the H⁺ into conjugate pairs.',
+ [dict(show='s13-tbl',stage='s13-sim:gas/sum',focus='s13-sim',note='One picture: HCl gives its H⁺; NH₃ takes it. The review table\'s three reactions, their cells to fill.'),
+  dict(show='s13-a1',note='Row 1: HCl + H₂O. Acid HCl, base H₂O; by Arrhenius, HCl is an acid (slide 8).'),
+  dict(show='s13-a2',note='Row 2: NH₃ + H₂O. Acid H₂O, base NH₃; by Arrhenius, NH₃ is a base, but the definition does not explain it (slides 10 and 12).'),
+  dict(show='s13-a3',note='Row 3: HCl(g) + NH₃(g). Acid HCl, base NH₃; Arrhenius does not apply: no water (slide 11).'),
+  dict(hide='s13-pc',show='s13-w',timer=90,note='Ninety seconds of writing with the frame and the word bank; the table stays up. Answer: H⁺.'),
+  dict(hide='s13-w',show='s13-th',note='The thread line, said together: follow the H⁺. End of period 1; collect three notebooks.')]))
+# ---------- 14 warm-up (period 2 starts; the questions first, then the timer with the frames and the bank, then one answer per press)
+S.append(slide('s14','t-turn two','Warm-up','Warm-up','Reading §9.1.1 to §9.1.3',f'''    <div class="qrow" id="s14-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook.</p><ol class="frames"><li>Blue litmus turns {GAP} in an acid.</li><li>An Arrhenius base forms {GAP} ions in water.</li><li>In HCl(g) + NH₃(g), {GAP} gives the H⁺.</li></ol>{bank(["red","blue","OH⁻","H₃O⁺","HCl","NH₃"])}</div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>What color does blue litmus turn in an acid?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">Red: acidic solutions turn blue litmus red.</span></td></tr>
+        <tr><td>Which ions does an Arrhenius base form in water?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">OH⁻, hydroxide ions.</span></td></tr>
+        <tr><td>In the white cloud, which molecule gives the H⁺?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">HCl gives it, and NH₃ takes it.</span></td></tr>
+      </tbody>
+    </table>''',
+ 'Period 2 starts here. The three questions retrieve period 1: litmus (slide 6), the Arrhenius base (slides 8 and 9), and the white cloud\'s proton donor (slide 11). The frames and the bank are the support for the written answers.',
+ [dict(note='Students read the three questions while you take attendance.'),
+  dict(show='s14-q',timer=90,note='Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up.'),
+  dict(show='s14-a1',note='Red: acidic solutions turn blue litmus red (slide 6).'),
+  dict(show='s14-a2',note='OH⁻, hydroxide ions (slide 8). Listen for "H₃O⁺".'),
+  dict(show='s14-a3',note='HCl gives it, and NH₃ takes it (slide 11). Today: follow the H⁺ further.')]))
+# ---------- 15 follow the H⁺ (wide; the rule card first; hf/start beside the rule card in the side column, then the Watch card there one
+# step per press; hf/roles over b11; the check alone)
+WE4 = ['HF → F⁻: one H fewer, charge 0 to 1−.','H₂O → H₃O⁺: one H more, charge 0 to 1+.','HF is the acid; H₂O is the base.','Check: 0 + 0 = (+1) + (−1).']
+RULE15 = ['Compare each reactant with the product it becomes.','One H fewer, charge one lower: it gave the H⁺, so it is the acid.','One H more, charge one higher: it took the H⁺, so it is the base.']
+S.append(slide('s15','t-concept wide','Follow the H⁺','Brønsted-Lowry','Reading §9.1.3',f'''    {sim('s15-sim','pass','A ball-and-stick model in water: one hydrogen fluoride molecule beside one water molecule; then the same with tags, hydrogen fluoride the acid, one H fewer, charge 0 to 1 minus, and water the base, one H more, charge 0 to 1 plus, and a dashed arrow between them.')}
+{band('s15-row','b11',caps('s15',[('HF gives the H⁺, and H₂O takes it.','the roles')]),'s15-sim')}
+    <div class="sidecol col acc" id="s15-side" data-label="beside the picture">
+      <div class="card rule" id="s15-sr" data-label="rule"><p class="tag">Rule</p>{''.join(f'<p>{t}</p>' for t in RULE15)}</div>
+      {watch('s15-wt','Watch',WE4)}
+      <p class="caprow" id="s15-sp0" data-label="the model">A model: HF beside one water molecule.</p>
+      <p class="caprow" id="s15-sp1" data-label="predict">Which reactant gives the H⁺: HF or H₂O?</p>
+      {mcaps('s15-sim','s15-side')}
+    </div>
+{cover('s15-cv0',rulecard('s15-c0',RULE15),'rule')}
+{cover('s15-cq',check('s15','u91-r5','NH₄⁺(aq) + OH⁻(aq) ⇌ NH₃(aq) + H₂O(l). Which particle is the Brønsted-Lowry acid?',['NH₃: it can take an H⁺ from water','OH⁻: it ends as H₂O, one H more','NH₄⁺: it ends as NH₃, one H fewer'],True,
+  'C. NH₄⁺ loses an H⁺ and becomes NH₃: the proton donor.','C',
+  ['NH₃ is a product here. The acid is the reactant that loses an H⁺.','Gaining an H makes OH⁻ the proton acceptor: the base, not the acid.','Right. NH₄⁺ loses an H⁺ and becomes NH₃, so it is the proton donor.']),'check','pcover pchk')}''',
+ 'The page\'s rule (§9.1.3), cut into whole sentences: compare each reactant with the product it becomes; one H fewer and a charge one lower gave the H⁺ (the acid); one H more and a charge one higher took it (the base). The Watch is the page\'s we4, one step per press, beside the picture. '
+ 'The acid is always a reactant. The check (u91-r5) is slide 12\'s reaction run backward. The band does not repeat the canvas equation.',
+ [dict(show=['s15-cv0','s15-c0'],note='The rule, the page\'s words: compare each reactant with the product it becomes. One H fewer, charge one lower: it gave the H⁺, so it is the acid. One H more, charge one higher: it took the H⁺, so it is the base. Thread: follow the H⁺.'),
+  dict(hide='s15-cv0',show=['s15-sim','s15-side','s15-sr','s15-sp0'],stage='s15-sim:hf/start',focus='s15-sim',note='A model: HF beside one water molecule, in water. The rule stays beside it.'),
+  dict(hide='s15-sp0',show='s15-sp1',note='Prediction: which reactant gives the H⁺, HF or H₂O? Use the rule. Hands up for each.'),
+  dict(hide=['s15-sr','s15-sp1'],show=['s15-wt','s15-wt-1'],note='Watch, one step per press. HF → F⁻: one H fewer, charge 0 to 1−.'),
+  dict(show='s15-wt-2',note='H₂O → H₃O⁺: one H more, charge 0 to 1+.'),
+  dict(show='s15-wt-3',note='So HF is the acid; H₂O is the base. The prediction\'s answer.'),
+  dict(show='s15-wt-4',note='Check: the charges balance, 0 + 0 = (+1) + (−1).'),
+  dict(hide='s15-side',show=['s15-row','s15-p0'],stage='s15-sim:hf/roles',focus='s15-sim',note='The answer picture: HF the acid, one H fewer, charge 0 → 1−; H₂O the base, one H more, charge 0 → 1+. The dashed arrow shows where the H⁺ will go.'),
+  dict(hide=['s15-sim','s15-row'],show=['s15-cq','s15-check'],note='Hands up for A, B or C. Students compare each reactant with its product.'),
+  dict(show='s15-ans',hide='s15-q',cls={'s15-c':'right','s15-check':'done'},note='The question steps back for the answer line. ' + ans_note('C','NH₄⁺ loses an H⁺ and becomes NH₃, so it is the proton donor.',[('A','NH₃','NH₃ is a product here. The acid is the reactant that loses an H⁺.'),('B','OH⁻','gaining an H makes OH⁻ the proton acceptor: the base, not the acid.')],('H₂O: water can act as an acid','Water can act as an acid, but here it is a product. The acid is a reactant.')))]))
+# ---------- 16 conjugate pairs (wide; hf over b11; the rule card covers it; the pairs; pass it back; the card; the check alone)
+S.append(slide('s16','t-concept wide','Conjugate pairs','Conjugates','Reading §9.1.4',f'''    {sim('s16-sim','pass','A ball-and-stick model in water: hydrogen fluoride the acid and water the base; the hydrogen moves to the water, giving a fluoride ion and a hydronium ion; brackets mark the two pairs, HF and fluoride, water and hydronium; then the hydrogen passes back.')}
+{band('s16-row','b11',caps('s16',[('HF gives, and H₂O takes. Now watch what is left.','the roles'),('Follow the H⁺: the H⁺ moves from HF to H₂O.','the pass'),
+  ('After the pass, which particle could take the H⁺ back?','predict'),('Two pairs: HF and F⁻; H₂O and H₃O⁺.','the pairs'),('Pass it back. Which particle gives the H⁺ now?','predict'),
+  ('Follow the H⁺: passed back, H₃O⁺ gives and F⁻ takes.','passed back')]),'s16-sim')}
+{cover('s16-cv0',rulecard('s16-c0',['What is left of an acid is its conjugate base: F⁻.','A base that took an H⁺ is its conjugate acid: H₃O⁺.','A conjugate pair differs by exactly one H⁺.']),'rule')}
+{cover('s16-cv1',card('s16-c1','Pass it back',['The conjugates act as acid and base.','Like the playground pass: the one who gave can take it back.'],'pass it back'),'pass it back')}
+{cover('s16-cq',check('s16','u91-r7','Which of these is a conjugate acid-base pair?',['H₃O⁺ and OH⁻','H₂O and OH⁻','NH₄⁺ and NH₂⁻'],False,
+  'B. They differ by exactly one H⁺: H₂O minus H⁺ is OH⁻.','B',
+  ['They differ by two H⁺. A conjugate pair differs by exactly one.','Right. They differ by exactly one H⁺: H₂O minus H⁺ is OH⁻.','They differ by two H⁺. NH₄⁺ pairs with NH₃, and NH₃ with NH₂⁻.']),'check','pcover pchk')}''',
+ 'The page\'s §9.1.4: what is left of an acid is its conjugate base (base conjugada); a base that took an H⁺ is its conjugate acid (ácido conjugado); a conjugate pair differs by exactly one H⁺. The pass back is the page\'s "Pass it back": H₃O⁺ gives, F⁻ takes. '
+ 'The playground\'s limit, said here (plan call 2): the players stay the same, but particles change when the H⁺ moves. The band\'s last line keeps the plan\'s words in one row: its second sentence, "The conjugates act as acid and base.", opens the card that follows. Listen for "H₃O⁺ and OH⁻ are a pair" (' + mis(6) + ')',
+ [dict(show=['s16-sim','s16-row','s16-p0'],stage='s16-sim:hf/roles',focus='s16-sim',note='HF gives, and H₂O takes. Now watch what is left.'),
+  dict(show='s16-p1',stage='s16-sim:hf/pass',note='The H⁺ moves from HF to H₂O. Left behind: F⁻, the fluoride ion. Formed: H₃O⁺, the hydronium ion.'),
+  dict(show='s16-p2',note='Prediction: after the pass, which particle could take the H⁺ back? Collect two answers.'),
+  dict(hide=['s16-sim','s16-row'],show=['s16-cv0','s16-c0'],note='The rule, the page\'s words: what is left of an acid is its conjugate base, F⁻. A base that took an H⁺ is its conjugate acid, H₃O⁺. A conjugate pair differs by exactly one H⁺.'),
+  dict(hide='s16-cv0',show=['s16-sim','s16-row','s16-p3'],stage='s16-sim:hf/pairs',note='Two pairs: HF and F⁻; H₂O and H₃O⁺. The brackets join each pair: one above the equation, one below. Red marks the acids, blue the bases.'),
+  dict(show='s16-p4',note='Prediction: pass it back. Which particle gives the H⁺ now? Hands up: F⁻ or H₃O⁺.'),
+  dict(show='s16-p5',stage='s16-sim:hf/back',note='Passed back: H₃O⁺ gives, and F⁻ takes. The tags read acid on H₃O⁺ and base on F⁻ for the reverse step.'),
+  dict(hide=['s16-sim','s16-row'],show=['s16-cv1','s16-c1'],note='The conjugates act as acid and base. Like the playground pass: the one who gave can take it back. The limit: the players stay the same; particles change when the H⁺ moves.'),
+  dict(hide='s16-cv1',show=['s16-cq','s16-check'],note='Hands up for A, B or C. A click on A shows its feedback: they differ by two H⁺. Listen for misconception 6.'),
+  dict(show='s16-ans',hide='s16-q',cls={'s16-b':'right','s16-check':'done'},note='The question steps back for the answer line. ' + ans_note('B','they differ by exactly one H⁺: H₂O minus H⁺ is OH⁻.',[('A','H₃O⁺ and OH⁻','they differ by two H⁺. A conjugate pair differs by exactly one.'),('C','NH₄⁺ and NH₂⁻','they differ by two H⁺. NH₄⁺ pairs with NH₃, and NH₃ with NH₂⁻.')],('HNO₃ and NO₂⁻','They differ by an H and an O. A conjugate pair differs by one H⁺ only.')))]))
+# ---------- 17 writing conjugates (wide, no picture: the rule card first; the page's table, its conjugates one row per press; the Watch
+# covers the area one step per press; the card; the check alone)
+T17 = [('HF','F⁻','H₂O','H₃O⁺'),('H₂O','OH⁻','NH₃','NH₄⁺'),('HCl','Cl⁻','NH₃','NH₄⁺'),('HCO₃⁻','CO₃²⁻','OH⁻','H₂O')]
+t17 = '\n'.join(f'          <tr><td>{a}</td><td class="slot"><span data-b="s17-a{k+1}" data-label="row {k+1}">{b}</span></td><td>{c}</td><td class="slot"><span data-b="s17-a{k+1}">{d}</span></td></tr>' for k, (a, b, c, d) in enumerate(T17))
+WE7 = ['Write the conjugate base of carbonic acid, H₂CO₃.','H₂CO₃, charge 0, minus H⁺','HCO₃⁻, the hydrogen carbonate ion','HCO₃⁻ can give an H⁺ or take one back.']
+S.append(slide('s17','t-concept wide','Writing conjugates','Conjugates','Reading §9.1.4',f'''    <div class="tcol" id="s17-col">
+      <table class="tbl cj" id="s17-tbl" data-label="the page's table">
+        <thead><tr><th>Acid</th><th>Conjugate base</th><th>Base</th><th>Conjugate acid</th></tr></thead>
+        <tbody>
+{t17}
+        </tbody>
+      </table>
+    </div>
+{cover('s17-cv0',rulecard('s17-c0',['Conjugate base: remove one H, and lower the charge by one.','Conjugate acid: add one H, and raise the charge by one.']),'rule')}
+{cover('s17-cv1',watch('s17-wt','Watch',WE7),'watch')}
+{cover('s17-cv2',card('s17-c2','Careful',['The conjugate base is not the base of the reaction.','It is the acid\'s leftover, a product.'],'not the base'),'not the base')}
+{cover('s17-cq',check('s17','u91-r6','What is the conjugate base of nitric acid, HNO₃?',['NO₃⁻','H₂NO₃⁺','NO₂⁻'],False,
+  'A. Remove one H⁺: one H fewer, and a charge one lower.','A',
+  ['Right. Remove one H⁺: one H fewer and a charge one lower.','That adds an H⁺, which gives a conjugate acid. The conjugate base has one H fewer.','NO₂⁻ is nitrite: it has one O fewer, not one H fewer. Only the H⁺ leaves.']),'check','pcover pchk')}''',
+ 'The page\'s §9.1.4 rule and table (Acid | Conjugate base | Base | Conjugate acid), the conjugates one row per press. The Watch is the page\'s we7: carbonic acid, H₂CO₃, gives up H⁺ to become HCO₃⁻, the hydrogen carbonate ion, which is amphiprotic (slide 18). '
+ 'Said: HNO₂ → NO₂⁻ and HSO₄⁻ → SO₄²⁻ (the page\'s examples). Listen for "the conjugate base is the base" (' + mis(5) + ')',
+ [dict(show=['s17-cv0','s17-c0'],note='The rule, the page\'s words: conjugate base, remove one H and lower the charge by one; conjugate acid, add one H and raise the charge by one.'),
+  dict(hide='s17-cv0',show=['s17-col','s17-tbl','s17-a1'],note='The page\'s table, the conjugates one row per press. HF\'s conjugate base is F⁻; H₂O\'s conjugate acid is H₃O⁺ (slide 16).'),
+  dict(show='s17-a2',note='Row 2: H₂O gives OH⁻; NH₃ takes an H⁺ and gives NH₄⁺ (slide 12).'),
+  dict(show='s17-a3',note='Row 3: HCl gives Cl⁻; NH₃ gives NH₄⁺ (slide 11).'),
+  dict(show='s17-a4',note='Row 4: HCO₃⁻ gives CO₃²⁻; OH⁻ takes an H⁺ and gives H₂O (slide 19\'s I do).'),
+  dict(hide='s17-col',show=['s17-cv1','s17-wt','s17-wt-1'],note='Watch, one step per press: write the conjugate base of carbonic acid, H₂CO₃.'),
+  dict(show='s17-wt-2',note='H₂CO₃, charge 0, minus H⁺: one H fewer, the charge one lower.'),
+  dict(show='s17-wt-3',note='HCO₃⁻, the hydrogen carbonate ion.'),
+  dict(show='s17-wt-4',note='HCO₃⁻ can give an H⁺ or take one back: it is amphiprotic (slide 18).'),
+  dict(hide='s17-cv1',show=['s17-cv2','s17-c2'],note='Careful: the conjugate base is not the base of the reaction. It is the acid\'s leftover, a product. Misconception 5.'),
+  dict(hide='s17-cv2',show=['s17-cq','s17-check'],note='Hands up for A, B or C.'),
+  dict(show='s17-ans',hide='s17-q',cls={'s17-a':'right','s17-check':'done'},note='The question steps back for the answer line. ' + ans_note('A','remove one H⁺: one H fewer and a charge one lower. HNO₃ and NO₃⁻ are a conjugate pair.',[('B','H₂NO₃⁺','that adds an H⁺, which gives a conjugate acid. The conjugate base has one H fewer.'),('C','NO₂⁻','NO₂⁻ is nitrite: it has one O fewer, not one H fewer. Only the H⁺ leaves.')],('OH⁻','A conjugate base is what is left of the acid after it gives up H⁺, here NO₃⁻.')))]))
+# ---------- 18 water plays both parts (wide; two recaps drawn at once; the card; the prediction covers; ww over b11; the card; the check)
+S.append(slide('s18','t-concept wide','Water plays both parts','Conjugates','Reading §9.1.4',f'''    {sim('s18-sim','pass','Ball-and-stick models in water: water takes the hydrogen from hydrogen fluoride; water gives a hydrogen to ammonia; then one water molecule passes a hydrogen to another, giving a hydroxide ion and a hydronium ion.')}
+{band('s18-row','b11',caps('s18',[('With HF, water takes the H⁺: it acts as a base.','water as a base'),('With NH₃, water gives the H⁺: it acts as an acid.','water as an acid'),
+  ('One water molecule beside another.','two water molecules'),('Follow the H⁺: one water molecule gives an H⁺ to the other.','the pass'),('H₂O + H₂O ⇌ H₃O⁺ + OH⁻: equal amounts form.','ions')]),'s18-sim')}
+{cover('s18-cv1',bigcard('s18-c1','A substance that can give or take a proton is amphiprotic.','amphiprotic'),'amphiprotic')}
+{cover('s18-cv2',bigcard('s18-c2','Can one water molecule pass an H⁺ to another?','predict',tag='Predict'),'predict')}
+{cover('s18-cv3',card('s18-c3','Pure water',['At 25 °C, only about two water molecules in every billion are ionized.','Equal amounts of H₃O⁺ and OH⁻: pure water is neutral.'],'pure water'),'pure water')}
+{cover('s18-cq',check('s18','u91-r9','Which of these can act both as a Brønsted-Lowry acid and as a base?',['CO₃²⁻','Na⁺','H₂PO₄⁻'],False,
+  'C. It can give an H⁺ (HPO₄²⁻) or take one (H₃PO₄).','C',
+  ['Carbonate has no H to give. It can only take an H⁺, so it acts only as a base.','Na⁺ neither gives nor takes H⁺. It is neither an acid nor a base.','Right. It can give an H⁺ (becoming HPO₄²⁻) or take one (becoming H₃PO₄).']),'check','pcover pchk')}''',
+ 'The page\'s §9.1.4: water takes the H⁺ from HF (a base) and gives an H⁺ to NH₃ (an acid): it is amphiprotic (anfiprótico), as HCO₃⁻ is (slide 17). Water with water: H₂O + H₂O ⇌ H₃O⁺ + OH⁻, equal amounts; at 25 °C only about two water molecules in a billion are ionized at any moment (the page). Lesson 9.3 makes the neutral point exact. '
+ 'The review table\'s fourth row, said: H₂O + H₂O, acid H₂O, base H₂O, Arrhenius "neither". The two recaps draw their end states at once (plan revision 2, item 9).',
+ [dict(show=['s18-sim','s18-row','s18-p0'],stage='s18-sim:hf/pass',focus='s18-sim',note='A recap of slide 16, drawn at once: with HF, water takes the H⁺; it acts as a base.'),
+  dict(show='s18-p1',stage='s18-sim:nh3w/pass',note='A recap of slide 12, drawn at once: with NH₃, water gives the H⁺; it acts as an acid.'),
+  dict(hide=['s18-sim','s18-row'],show=['s18-cv1','s18-c1'],note='A substance that can give or take a proton is amphiprotic. Water is; so is HCO₃⁻.'),
+  dict(hide='s18-cv1',show=['s18-cv2','s18-c2'],note='Prediction: can one water molecule pass an H⁺ to another? Hands up yes or no.'),
+  dict(hide='s18-cv2',show=['s18-sim','s18-row','s18-p2'],stage='s18-sim:ww/start',note='One water molecule beside another.'),
+  dict(show='s18-p3',stage='s18-sim:ww/pass',note='One water molecule gives an H⁺ to the other: the prediction\'s answer, yes.'),
+  dict(show='s18-p4',stage='s18-sim:ww/ions',note='H₂O + H₂O ⇌ H₃O⁺ + OH⁻: equal amounts form. The chip: about 2 in every billion are ionized at 25 °C.'),
+  dict(hide=['s18-sim','s18-row'],show=['s18-cv3','s18-c3'],note='At 25 °C, only about two water molecules in every billion are ionized. Equal amounts of H₃O⁺ and OH⁻: pure water is neutral.'),
+  dict(hide='s18-cv3',show=['s18-cq','s18-check'],note='Hands up for A, B or C.'),
+  dict(show='s18-ans',hide='s18-q',cls={'s18-c':'right','s18-check':'done'},note='The question steps back for the answer line. ' + ans_note('C','it can give an H⁺ (becoming HPO₄²⁻) or take one (becoming H₃PO₄): it is amphiprotic.',[('A','CO₃²⁻','carbonate has no H to give. It can only take an H⁺, so it acts only as a base.'),('B','Na⁺','Na⁺ neither gives nor takes H⁺. It is neither an acid nor a base.')],('H₃O⁺','H₃O⁺ gives an H⁺ to become water, but it does not take another. It acts only as an acid.')))]))
+# ---------- 19 I do, we do, you do (t-example: the picture left with its caption under it, an accumulating column right; 7.1's slide 19)
+STEPS = ['Compare each reactant with its product.','One H fewer: the acid. One H more: the base.','Pair each reactant with the product it becomes.']
+YD = [('1. HPO₄²⁻ gives up an H⁺. Its conjugate base is PO₄ with what charge?','1. −3: PO₄³⁻, the phosphate ion.'),
+      ('2. Which is the conjugate acid of HSO₄⁻: SO₄²⁻, H₃O⁺ or H₂SO₄?','2. H₂SO₄, sulfuric acid.'),
+      ('3. Outside water, ammonia gives an H⁺ to a very strong base. Write its conjugate base.','3. NH₂⁻: one H fewer, charge one lower.')]
+ydr = '\n'.join(f'        <tr><td><span class="yq">{q}</span><span class="slot ya" data-b="s19-a{k+1}" data-label="answer {k+1}">{a}</span></td></tr>' for k, (q, a) in enumerate(YD))
+S.append(slide('s19','t-example w58','Acids and bases: I do, we do, you do','Practice','Reading §9.1.3, §9.1.4',f'''    <div class="leftcol"><div class="stack">
+      {sim('s19-sim','pass','A ball-and-stick model: the hydrogen carbonate ion beside a hydroxide ion; the hydrogen passes to the hydroxide, giving a carbonate ion and a water molecule, with brackets for the pairs; then methylamine beside a water molecule, the water passing a hydrogen to the methylamine.')}
+    </div>{mcaps('s19-sim','s19-cap')}</div>
+    <div class="col acc" id="s19-col">
+      <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+''' + '\n'.join(f'        <li><span class="k">{k+1}.</span><span>{b}</span></li>' for k, b in enumerate(STEPS)) + f'''</ol></div>
+      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
+        <li id="s19-i1" data-label="I do: question">HCO₃⁻ + OH⁻ → CO₃²⁻ + H₂O. Which reactant is the acid?</li>
+        <li id="s19-i2">HCO₃⁻ → CO₃²⁻: one H fewer, charge one lower.</li>
+        <li id="s19-i3">OH⁻ → H₂O: one H more, charge one higher.</li>
+        <li id="s19-i4" data-label="I do: answer">Acid HCO₃⁻, base OH⁻. Pairs: HCO₃⁻ and CO₃²⁻; OH⁻ and H₂O.</li></ol></div>
+      <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
+        <li id="s19-w1" data-label="we do: question">CH₃NH₂ + H₂O ⇌ CH₃NH₃⁺ + OH⁻. Which reactant is the base?</li>
+        <li id="s19-w2">CH₃NH₂ → CH₃NH₃⁺: one H more. It took the H⁺.</li>
+        <li id="s19-w3" data-label="we do: answer">Base: CH₃NH₂, methylamine. Water gave the H⁺, as with ammonia.</li></ol></div>
+      <div class="ydw" id="s19-yd" data-label="you do">
+        <div class="qrow" id="s19-yq"><div class="card" data-zoom="none"><p>Work alone. Then compare.</p></div><div class="timer"></div></div>
+        <table class="tbl compact yd ydstack" id="s19-ydt" data-label="you do"><tbody>
+{ydr}
+        </tbody></table>
+      </div>
+    </div>''',
+ 'The steps card is the deck\'s own, in the page\'s rule\'s order. I do: the page\'s we5 (HCO₃⁻ + OH⁻ → CO₃²⁻ + H₂O; HCO₃⁻ loses H⁺ and becomes CO₃²⁻, so it is the acid; OH⁻ takes the H⁺ and becomes H₂O, the base). We do: the page\'s we6 (CH₃NH₂, methylamine, takes H⁺ and becomes CH₃NH₃⁺: the base; water gives the H⁺, just as with ammonia). '
+ 'You do: 1 is the page\'s we8 (its wrong answer −1 reverses the direction: removing H⁺ lowers the charge); 2 is the page\'s we9 (SO₄²⁻ is HSO₄⁻\'s conjugate base, so HSO₄⁻ is amphiprotic too); 3 is u91-r8 (the page keeps "Outside water"; NH₄⁺ is the conjugate acid, NH₂⁺ gets the charge wrong, N³⁻ removes three). '
+ 'The pictures are the I do\'s and we do\'s answer pictures, with their conjugate tags and pair brackets. While circulating, ask each student which reactant ends with one H fewer.',
+ [dict(show='s19-steps',stage='s19-sim:hco3/start',focus='s19-steps',note='The steps of every task today: compare each reactant with its product; one H fewer is the acid, one H more the base; pair each reactant with the product it becomes.'),
+  dict(hide='s19-steps',show=['s19-i','s19-i1'],stage='s19-sim:hco3/start',focus='s19-sim',note='I do: HCO₃⁻ + OH⁻ → CO₃²⁻ + H₂O. Which reactant is the acid? Think aloud with the steps.'),
+  dict(show='s19-i2',stage='s19-sim:hco3/start',note='Step 1: HCO₃⁻ → CO₃²⁻: one H fewer, charge one lower. HCO₃⁻ gave the H⁺.'),
+  dict(show='s19-i3',note='OH⁻ → H₂O: one H more, charge one higher. OH⁻ took the H⁺.'),
+  dict(show='s19-i4',note='So the acid is HCO₃⁻ and the base OH⁻. Pairs: HCO₃⁻ and CO₃²⁻; OH⁻ and H₂O. The hint: products are not reactants; choose from the left side.'),
+  dict(stage='s19-sim:hco3/pass',label='the pass',note='The pass: the H⁺ moves from HCO₃⁻ to OH⁻. The tags name the products, carbonate ion and water molecule, with their conjugate tags; the brackets join the pairs.'),
+  dict(hide=['s19-i1','s19-i2','s19-i3'],show=['s19-w','s19-w1'],stage='s19-sim:mea/start',note='We do: CH₃NH₂ + H₂O ⇌ CH₃NH₃⁺ + OH⁻. Which reactant is the base? Students say each step before the press. The I-do card shrinks to its result.'),
+  dict(show='s19-w2',note='CH₃NH₂ → CH₃NH₃⁺: one H more. It took the H⁺.'),
+  dict(show='s19-w3',stage='s19-sim:mea/pass',note='Base: CH₃NH₂, methylamine. Water gave the H⁺, as with ammonia (slide 12). The picture shows the pass with its pairs.'),
+  dict(hide=['s19-steps','s19-i','s19-w'],show=['s19-yd','s19-yq','s19-ydt'],cls={'s19':'yd'},timer=240,label='you do, 4 min',note='You do: three items in the notebook, four minutes of silent work. Circulate. Hint for 1: removing an H⁺ lowers the charge by one.'),
+  dict(show='s19-a1',note='1. −3: PO₄³⁻, the phosphate ion. The wrong answer −1 reverses the direction (the page\'s we8).'),
+  dict(show='s19-a2',note='2. H₂SO₄, sulfuric acid. SO₄²⁻ is HSO₄⁻\'s conjugate base, so HSO₄⁻ is amphiprotic too (the page\'s we9).'),
+  dict(show='s19-a3',note='3. NH₂⁻: one H fewer, charge one lower (u91-r8). NH₄⁺ is the conjugate acid; NH₂⁺ gets the charge wrong; N³⁻ removes three.')]))
+# ---------- 20 checkpoint routine
+steps = [('Think · 30 s','alone, no talking'),('Talk · 60 s','tell your partner, then listen'),('Write · 90 s','use the sentence frames'),('Self-check','tick each criterion; did you follow the H⁺: who gave it, who took it?'),('Compare','read the sample and fix one line')]
+sr = '\n'.join(f'        <li id="s20-s{k+1}"><b class="lbl">{a}</b><span>{b}</span></li>' for k, (a, b) in enumerate(steps))
+S.append(slide('s20','t-routine','Checkpoint routine','Checkpoint','Objectives 9.1.1 to 9.1.4',f'''    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    {rail('s20')}
+    <ol class="steprows">
+{sr}
+    </ol>''',
+ 'Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as 7.1. The self-check adds the thread: "Did you follow the H⁺: who gave it, who took it?"',
+ [dict(note='Explain that the routine repeats for each question.')] +
+ [dict(cls=dict([(f's20-r{j+1}','done') for j in range(k)] + [(f's20-s{j+1}','') for j in range(k)] + [(f's20-r{k+1}','now'),(f's20-s{k+1}','now')]),label=['think','talk','write','self-check','compare'][k],note=n) for k, n in enumerate(['Think: silent, no pencils.','Talk: partner A first, then partner B.','Write: the sentence frames and word bank stay on screen.','Self-check: tick each criterion you met. Did you follow the H⁺: who gave it, who took it?','Compare: read the sample answer and fix one line.'])]))
+# ---------- 21 to 23 checkpoints
+def checkpoint(sid, title, ref, prompt, read, fr_lines, bank_w, crit, sample, notes, listen):
+    p = sid
+    fl = ''.join(f'<li>{x}</li>' for x in fr_lines); cr = ''.join(f'<li>{c}</li>' for c in crit)
+    body = f'''    <div class="card prompt reg" id="{p}-pr"><p>{prompt}</p></div>
+    {rail(p)}
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="{p}-read" data-label="read"><p class="big">{read}</p></div>
+        <div class="card phase" id="{p}-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="{p}-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="{p}-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames">{fl}</ol>{bank(bank_w)}</div>
+        <div class="card phase" id="{p}-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit">{cr}</ul></div>
+        <div class="card phase reg" id="{p}-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>{sample}</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>'''
+    fr = [dict(show=f'{p}-read',note=notes[0]),
+          dict(hide=f'{p}-read',show=f'{p}-think',cls={f'{p}-r1':'now'},timer=30,note='Silent thinking. No pencils yet.'),
+          dict(hide=f'{p}-think',show=f'{p}-talk',cls={f'{p}-r1':'done',f'{p}-r2':'now'},timer=60,note='Partner A speaks first, then B. Listen for: ' + listen),
+          dict(hide=f'{p}-talk',show=f'{p}-write',cls={f'{p}-r2':'done',f'{p}-r3':'now'},timer=90,note='Students write in notebooks with the frames; the word bank stays up.'),
+          dict(show=f'{p}-check',cls={f'{p}-r3':'done',f'{p}-r4':'now'},note='Students tick each criterion they met and fix one line. Did they follow the H⁺?'),
+          dict(show=f'{p}-sample',hide=f'{p}-pr',cls={f'{p}-r4':'done',f'{p}-r5':'now'},note='The question steps back for the sample (the 35-word budget). ' + notes[1])]
+    return slide(sid,'t-routine',title,'Checkpoint',ref,body,'Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.',fr)
+S.append(checkpoint('s21','Checkpoint 1','Objective 9.1.2',
+  'A student says HCl and NaOH are both acids, because both formulas have H. Explain the error.',
+  'Read the question. What decides it: the formula, or the ions in water?',
+  [f'In water, HCl forms {GAP} ions, so it is an acid.',f'NaOH forms {GAP} ions, so it is a {GAP}.',f'The ions formed in {GAP} decide it.'],
+  ['H₃O⁺','OH⁻','base','water','acid','formula'],
+  ['what decides it: the ions formed in water?','HCl forms H₃O⁺, so it is an acid?','NaOH forms OH⁻, so it is a base?'],
+  'In water, HCl forms H₃O⁺ ions, so it is an acid. NaOH forms OH⁻ ions, so it is a base. The ions formed in water decide it.',
+  ['Read the prompt aloud. Ask: what does each form in water (slides 8 and 9)?','Compare with the sample. The criteria: what decides is the ion formed in water; HCl forms H₃O⁺; NaOH forms OH⁻, so it is a base (the page\'s §9.1.2).'],
+  '"anything with H is an acid".'))
+S.append(checkpoint('s22','Checkpoint 2','Objective 9.1.3',
+  'A student says ammonia cannot be a base, because NH₃ has no OH. Explain the error.',
+  'Read the question. Where does the OH⁻ in ammonia water come from?',
+  [f'NH₃ {GAP} an H⁺ from a water molecule.',f'That water molecule is left as {GAP}.',f'So NH₃ is a Brønsted-Lowry {GAP}: a proton acceptor.'],
+  ['takes','gives','OH⁻','H₃O⁺','base','acid'],
+  ['NH₃ takes an H⁺ from water?','the water is left as OH⁻?','NH₃ is a proton acceptor, a base?'],
+  'NH₃ takes an H⁺ from a water molecule. That water molecule is left as OH⁻. So NH₃ is a Brønsted-Lowry base: a proton acceptor.',
+  ['Read the prompt aloud. Ask: which particle gave the H⁺ on slide 12?','Compare with the sample. The page\'s §9.1.3: ammonia takes an H⁺ from water, and that leaves OH⁻ ions behind.'],
+  '"a base must have OH" (' + mis(2) + ')'))
+S.append(checkpoint('s23','Checkpoint 3','Objective 9.1.4',
+  'HSO₄⁻ + H₂O ⇌ SO₄²⁻ + H₃O⁺. A student says SO₄²⁻ is the base, because it is the conjugate base. Explain the error.',
+  'Read the question. Which reactant takes the H⁺ going forward?',
+  [f'The base is the reactant that {GAP} the H⁺: H₂O.',f'SO₄²⁻ is a {GAP}: the acid\'s leftover.',f'It can take the H⁺ back only in the {GAP} step.'],
+  ['takes','gives','product','reactant','reverse','forward'],
+  ['the base takes the H⁺: H₂O?','SO₄²⁻ is a product, the acid\'s leftover?','it takes H⁺ back only in the reverse step?'],
+  'The base is the reactant that takes the H⁺: H₂O. SO₄²⁻ is a product: the acid\'s leftover. It can take the H⁺ back only in the reverse step.',
+  ['Read the prompt aloud. Ask: compare each reactant with the product it becomes.','Compare with the sample. The page\'s u91-r12, written: the conjugate base is the acid\'s leftover; the base of the forward reaction is the reactant that takes the H⁺, water. Its wrong options: "Nothing: the conjugate base is always the base"; "SO₄²⁻ is the acid, because it holds the most oxygen atoms"; "HSO₄⁻ is the base, because it carries a negative charge".'],
+  '"the conjugate base is the base" (' + mis(5) + ')'))
+# ---------- 24 predictions and exit ticket
+def pa(p, n, letter, right, reason, lab):
+    # the slide-4 stems are said, not shown: each answer card keeps the hands-up line inside the 35-word budget
+    return f'''      <div class="card check done" id="{p}" data-label="{lab}" data-mode="none"><p class="tag">Question {n}</p><ol class="opts" data-lay="row"><li class="opt right"><b>{letter}</b><span>{right}</span></li></ol><p class="reason">{reason}</p></div>'''
+BANK24 = ['proton','H⁺','hydronium ion','hydroxide ion','donor','acceptor','Arrhenius','Brønsted-Lowry','conjugate acid','conjugate base','amphiprotic']
+ST24 = [f'By the Arrhenius definitions, an acid {GAP} and a base {GAP}.',f'The white cloud of ammonium chloride is an acid-base reaction because {GAP}.',
+        f'Ammonia is a base even though it has no OH⁻, because {GAP}.',f'Water can act as an acid or a base, because {GAP}.']
+SM24 = ['By the Arrhenius definitions, an acid forms H⁺ and a base forms OH⁻.','The white cloud is an acid-base reaction because HCl passes an H⁺ to NH₃.',
+        'Ammonia is a base even though it has no OH⁻, because it takes H⁺.','Water can act as an acid or a base, because it gives or takes H⁺.']
+S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit ticket','Objectives 9.1.1 to 9.1.4',f'''    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+{pa('s24-p1',1,'B',QO1[1],'It travels as H₃O⁺, the hydronium ion.','answer 1')}
+{pa('s24-p2',2,'C',QO2[2],'Ammonia takes an H⁺ from water, and OH⁻ is left.','answer 2')}
+{pa('s24-p3',3,'A',QO3[0],'Water takes H⁺ from HF and gives H⁺ to NH₃.','answer 3')}
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        {dqcard('s24-dq','prompt')}
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="write"><p class="tag">Write</p><ol class="frames">''' + ''.join(f'<li>{x}</li>' for x in ST24) + f'''</ol>
+            {bank(BANK24)}</div>
+''' + '\n'.join(f'            <div class="card reg" id="s24-s{k+1}" data-label="sample {k+1}"><p class="tag">Sample, part {k+1}</p><p>{t}</p></div>' for k, t in enumerate(SM24)) + '''
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>''',
+ 'Predictions from slide 4 come back first, one per press, each replacing the last; students check their letters. Each reason is the page\'s agree feedback, cut: ag2 "In water, an H⁺ ion does not stay bare: it bonds to a water molecule as the hydronium ion, H₃O⁺."; ag3 "Ammonia, NH₃, has no OH, yet it is a base: it takes an H⁺ from water, and that leaves OH⁻ ions."; ag5 "Water takes H⁺ from HF and gives H⁺ to NH₃: it is amphiprotic." The stems are said, not shown. '
+ 'Then the CER exit ticket on the driving question, which stays on screen throughout: the page\'s four starters and word bank, three minutes. The sample comes in four parts, each replacing the last, so no frame passes 35 words with the question on screen. Collect the exit tickets.',
+ [dict(show=['s24-A','s24-p1'],note='Question 1 again: in water, what happens to an H⁺ ion? Answer B: it bonds to a water molecule; it travels as H₃O⁺, the hydronium ion (slide 8). Hands up if you predicted it; compare with the counts from slide 4.'),
+  dict(hide='s24-p1',show='s24-p2',note='Question 2 again: must a base have OH in its formula? Answer C: no, some bases have none. Ammonia takes an H⁺ from water, and OH⁻ is left (slide 12).'),
+  dict(hide='s24-p2',show='s24-p3',note='Question 3 again: can water act as an acid in one reaction and a base in another? Answer A: yes, it can give or take an H⁺. Water takes H⁺ from HF and gives H⁺ to NH₃ (slide 18).'),
+  dict(hide='s24-A',show=['s24-B','s24-fr'],note='Exit ticket on the driving question: four starters and the word bank. Read the starters aloud.'),
+  dict(timer=180,label='write 3 min',note='Three minutes of writing. Circulate: did each student follow the H⁺?'),
+  dict(show='s24-s1',note='Sample, part 1: by the Arrhenius definitions, an acid forms H⁺ and a base forms OH⁻.'),
+  dict(hide='s24-s1',show='s24-s2',note='Part 2: the white cloud is an acid-base reaction because HCl passes an H⁺ to NH₃.'),
+  dict(hide='s24-s2',show='s24-s3',note='Part 3: ammonia is a base even though it has no OH⁻, because it takes H⁺.'),
+  dict(hide='s24-s3',show='s24-s4',note='Part 4: water can act as an acid or a base, because it gives or takes H⁺. Collect the tickets.')]))
+# ---------- 25 rate your learning
+T = [(a, b, c) for (a, b), c in zip(ICAN, ['slides 6, 7','slides 8 to 10','slides 11, 12, 15','slides 16 to 18'])]
+rt = '\n'.join(f'        <li id="s25-t{k+1}"><span><b class="mono lbl">{a}</b> {b}</span><span class="rev small">Review: {c}</span></li>' for k, (a, b, c) in enumerate(T))
+S.append(slide('s25','t-routine','Rate your learning','Reflect','All objectives',f'''    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+{rt}
+    </ol>''',
+ 'Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.',
+ [dict(note='Explain the scale: 1 not yet, 2 almost, 3 I can teach it.')] +
+ [dict(cls=dict([(f's25-t{j+1}','') for j in range(k)] + [(f's25-t{k+1}','now')]),label=f'target {k+1}',note=f'Fingers for target 9.1.{k+1}. Note who shows 1 and point to the review slides.') for k in range(4)]))
+# ---------- 26 next
+MI = [('Who gives the proton','5 cases','<path d="M30 70a50 40 0 0 1 100 0" fill="none" class="k-e" stroke-width="6" stroke-dasharray="12 9" stroke-linecap="round"/><path d="M118 58l14 14-20 4Z" class="f-e"/><circle cx="30" cy="80" r="16" fill="#f2f4f3" class="k-ink" stroke-width="3"/><circle cx="130" cy="88" r="20" fill="#3d6fd6" class="k-ink" stroke-width="3"/>','a dashed arrow carries a hydrogen from one particle to another'),
+      ('Which definition fits','4 cases','<rect x="12" y="20" width="62" height="80" rx="10" class="f-card2 k-ink" stroke-width="3"/><rect x="86" y="20" width="62" height="80" rx="10" class="f-card2 k-ink" stroke-width="3"/><path d="M26 46h34M26 62h34M26 78h22" class="k-cat" stroke-width="6" stroke-linecap="round"/><path d="M100 46h34M100 62h34M100 78h22" class="k-an" stroke-width="6" stroke-linecap="round"/>','two cards side by side, one for each definition'),
+      ('Name the conjugate','4 cases','<path d="M24 34V20h112v14" fill="none" class="k-ink" stroke-width="5"/><path d="M24 20v14" class="k-cat" stroke-width="7"/><path d="M136 20v14" class="k-an" stroke-width="7"/><circle cx="40" cy="74" r="22" fill="#e5484d" class="k-ink" stroke-width="3"/><circle cx="120" cy="74" r="22" fill="#e5484d" class="k-ink" stroke-width="3"/><circle cx="62" cy="62" r="11" fill="#f2f4f3" class="k-ink" stroke-width="3"/>','a bracket joining a particle with one H more and the same particle with one H fewer')]
+S.append(slide('s26','t-summary tnext','Next','Next','Missions 9.1',f'''    <div class="mrow m3">
+''' + '\n'.join(f'      <div class="mission card"><svg viewBox="0 0 160 120" role="img" aria-label="Icon: {d}">{svg}</svg><b>{t}</b><span>{c}</span></div>' for t, c, svg, d in MI) + '''
+    </div>
+    <div class="card"><p class="big">Next: Lesson 9.2 names the acids and bases you have met.</p></div>''',
+ 'Missions for Lesson 9.1 (the page\'s three sets): Who gives the proton (5 cases), Which definition fits (4 cases), Name the conjugate (4 cases), in the next class or at home. '
+ 'The page\'s Next line: "Missions for Lesson 9.1: Who gives the proton, Which definition fits, and Name the conjugate. Lesson 9.2 then names the acids and bases you have met." (cut to one line).',
+ [dict(note='Point to the three missions. Next: Lesson 9.2 names the acids and bases you have met.')]))
+
+html = '<main id="stage">\n<div id="prog"><i></i></div>\n' + '\n'.join(S) + '''
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
+'''
+assert '…' not in html and '...' not in html
+assert len(S) == 26, len(S)
+open(OUT, 'w', encoding='utf-8').write(html)
+# budget.json: each slide's minutes, the sum of its frames' t
+BUD = {k: round(sum(v), 3) for k, v in TIMES.items()}
+open(os.path.join(os.path.dirname(__file__), 'budget.json'), 'w', encoding='utf-8').write(json.dumps(BUD) + '\n')
+P1, P2 = sum(BUD[f's{i:02d}'] for i in range(1, 14)), sum(BUD[f's{i:02d}'] for i in range(14, 27))
+assert abs(P1 - 46.25) < 1e-9 and abs(P2 - 46.25) < 1e-9, (P1, P2)
+print('slides:', len(S), 'periods', P1, P2)
