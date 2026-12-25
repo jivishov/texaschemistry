@@ -1,0 +1,196 @@
+Nowrap text at the 2.2 zoom, checked by hand (brief step 7; plan section 10, teacher's note 7)
+Script: <scratchpad>/impl85/nowrap.js (DECK=unit8/slides-8-5.html node nowrap.js light). Every frame of slides 1 to 26 is shown
+unzoomed and at every zoom unit the runtime offers ('.' key), each state after a 700 ms settle. In each state:
+- every footer text box (progress, cue, page) lies inside the viewport;
+- every nowrap DOM text box (equations, one-row check options, Table 4.1 cells, the s24 answer rows) lies inside the viewport,
+  unzoomed and in its re-flowed clone (.zflow) when zoomed;
+- every canvas label (chips, names, formulas, charges) under a transform zoom lies wholly inside the unit's crop and the slide,
+  or wholly outside the crop (the runtime clips the zoomed element to the crop, so a label outside it is not shown).
+A flag is a box cut by the viewport or by a crop edge.
+
+Final deck (md5 f0db8d2517bb67c5355f49a521d01c97): 0 flags.
+
+Before the P3 fix (deck a663e3df263baedc34f2b474bfbc1bcf): 4 flags, all on slide 18 frames 2 and 3, zoom unit 4 "soap pair 3":
+the "−" charge labels of the neighbouring heads (pairs 2 and 4), 6% and 7% of their em boxes inside the crop, no ink inside
+(the glyph's ink lies below the crop's edge). Looking at the zoom shots then showed the real fault the flags pointed to: pair 3's
+crop had stopped above those labels (fitCrops takes a label whole or leaves it out, and when it must leave one out it can cut the
+crop short), so the zoom showed the two Na+ ions and the top halves of the two heads, without the tails. Pairs 1, 2 and 4 showed
+heads and tails. Fix (sims.html soapIon): each head's "−" moved from 54 px out and 36 px up to 47 px out and 44 px up, so the
+marks of neighbouring pairs are 36 px apart instead of 22. On the fixed deck every pair's crop holds both Na+, both heads, their charges
+and both tails (zoom shots 0424 and 0432 of the suite run full2), and the scan has no flag.
+
+===== the final run, in full
+nowrap light: wait 700 ms, slides 1 to 26, 845 states; footer text boxes 2559, unzoomed nowrap boxes 901, re-flowed boxes 4753, transformed DOM boxes 0, canvas labels in a transform 1919; 0 flags
+
+===== the run before the fix, in full
+nowrap light: wait 700 ms, slides 1 to 26, 845 states; footer text boxes 2559, unzoomed nowrap boxes 901, re-flowed boxes 4753, transformed DOM boxes 0, canvas labels in a transform 1919; 4 flags
+s18f2 u4 part s18-sim soap pair 3: canvas label "−" cut by the crop edge: 6% of its box inside (77,908,190,1103 in crop 170,38,1749,974)
+s18f2 u4 part s18-sim soap pair 3: canvas label "−" cut by the crop edge: 7% of its box inside (1727,908,1840,1103 in crop 170,38,1749,974)
+s18f3 u4 part s18-sim soap pair 3: canvas label "−" cut by the crop edge: 6% of its box inside (77,908,190,1103 in crop 170,38,1749,974)
+s18f3 u4 part s18-sim soap pair 3: canvas label "−" cut by the crop edge: 7% of its box inside (1727,908,1840,1103 in crop 170,38,1749,974)
+
+===== the nowrap DOM texts checked, slide by slide (nwlist.js; widest box at 1920 x 1080, unzoomed)
+slide 3: 1 nowrap elements
+  gapk | . | widest 282 px
+slide 4: 3 nowrap elements
+  opt | AYes, always | widest 335 px
+  opt | BNo, never | widest 300 px
+  opt | CNot always | widest 329 px
+slide 5: 12 nowrap elements
+  lg | Ions | widest 78 px
+  SPAN | +positive ion: Ag+ | widest 369 px
+  SPAN | −negative ion: Cl− | widest 370 px
+  lt | Atom colors show the element, not the charge. | widest 839 px
+  lg | Amounts | widest 173 px
+  SPAN | gmass (g) | widest 226 px
+  SPAN | molmoles (mol) | widest 325 px
+  SPAN | mg/Lconcentration (mg/L) | widest 537 px
+  SPAN | °Ctemperature (°C) | widest 385 px
+  lg | Fills | widest 72 px
+  SPAN | water | widest 170 px
+  SPAN | a solid that forms (s) | widest 443 px
+slide 7: 5 nowrap elements
+  TD | Soluble | widest 228 px
+  TD | Insoluble | widest 228 px
+  opt | ACaCO3 | widest 260 px
+  opt | BNa2CO3 | widest 279 px
+  opt | CZnCO3 | widest 250 px
+slide 8: 5 nowrap elements
+  TD | Soluble | widest 228 px
+  TD | Insoluble | widest 228 px
+  opt | AAgI | widest 173 px
+  opt | BKI | widest 144 px
+  opt | CNH4I | widest 203 px
+slide 9: 11 nowrap elements
+  TD | Soluble | widest 228 px
+  TD | Insoluble | widest 228 px
+  fchip | Ca(NO3)2 | widest 248 px
+  fv | soluble | widest 135 px
+  fchip | CaSO4 | widest 186 px
+  fv | insoluble | widest 168 px
+  fchip | CaCO3 | widest 192 px
+  fchip | Ca3(PO4)2 | widest 268 px
+  opt | ACaCO3 | widest 260 px
+  opt | BCaSO4 | widest 254 px
+  opt | CCaCl2 | widest 231 px
+slide 10: 7 nowrap elements
+  tcue | Use Table 4.1 | widest 294 px
+  sp | AgNO3(aq) | widest 304 px
+  nw | + | widest 48 px
+  sp | KCl(aq) | widest 203 px
+  nw | → | widest 72 px
+  sp | AgCl(s) | widest 204 px
+  sp | KNO3(aq) | widest 266 px
+slide 11: 1 nowrap elements
+  tcue | Use Table 4.1 | widest 294 px
+slide 12: 4 nowrap elements
+  tcue | Use Table 4.1 | widest 294 px
+  opt | AKNO3 | widest 226 px
+  opt | BZnS | widest 183 px
+  opt | Cboth ZnS and KNO3 | widest 504 px
+slide 13: 1 nowrap elements
+  gapk | . | widest 196 px
+slide 14: 3 nowrap elements
+  tcue | Use Table 4.1 | widest 294 px
+  gapk | , | widest 173 px
+  gapk | . | widest 173 px
+slide 15: 11 nowrap elements
+  sp | Ag+(aq) | widest 215 px
+  nw | + | widest 48 px
+  sp | NO3−(aq) | widest 257 px
+  sp | K+(aq) | widest 177 px
+  sp | Cl−(aq) → | widest 269 px
+  sp | AgCl(s) | widest 204 px
+  sp | Cl−(aq) | widest 197 px
+  nw | → | widest 72 px
+  opt | APb2+ and CrO42− | widest 460 px
+  opt | BK+ and NO3− | widest 369 px
+  opt | CPb2+ and NO3− | widest 418 px
+slide 16: 10 nowrap elements
+  sp | Sr2+(aq) | widest 221 px
+  nw | + | widest 48 px
+  sp | SO42−(aq) | widest 278 px
+  nw | → | widest 72 px
+  sp | SrSO4(s) | widest 240 px
+  sp | 3Mg2+(aq) | widest 287 px
+  sp | 2PO43−(aq) | widest 313 px
+  sp | Mg3(PO4)2(s) | widest 369 px
+  nw | 3 × (+2) + 2 × (−3) = | widest 615 px
+  nw | 0 | widest 50 px
+slide 17: 13 nowrap elements
+  sp | KBr(aq) | widest 207 px
+  nw | + | widest 48 px
+  sp | AgNO3(aq) | widest 304 px
+  nw | → | widest 72 px
+  sp | AgBr(s) | widest 205 px
+  sp | KNO3(aq) | widest 266 px
+  nw | 0.01681 mol × 187.77 g/mol = | widest 903 px
+  nw | 3.16 g | widest 176 px
+  opt | A1.43 g | widest 222 px
+  opt | B143 g | widest 213 px
+  opt | C0.0100 g | widest 296 px
+  nw | 0.0100 mol × 143.32 g/mol = | widest 605 px
+  nw | 1.43 g | widest 120 px
+slide 18: 3 nowrap elements
+  opt | Amoderately hard | widest 449 px
+  opt | Bhard | widest 202 px
+  opt | Cvery hard | widest 302 px
+slide 19: 36 nowrap elements
+  sp | 2AgNO3 | widest 159 px
+  nw | + | widest 33 px
+  sp | Na2CO3 | widest 160 px
+  nw | → | widest 50 px
+  sp | Ag2CO3(s) | widest 210 px
+  sp | 2NaNO3 | widest 159 px
+  nw | 1.70 g ÷ 169.87 g/mol = | widest 421 px
+  nw | 0.01001 mol | widest 230 px
+  nw | ÷ 2 = | widest 90 px
+  nw | 0.005005 mol | widest 283 px
+  nw | × 275.75 g/mol = | widest 312 px
+  nw | 1.38 g | widest 104 px
+  sp | 2Na3PO4 | widest 179 px
+  sp | 3CaCl2 | widest 139 px
+  sp | Ca3(PO4)2(s) | widest 261 px
+  sp | 6NaCl | widest 116 px
+  nw | 1.64 g ÷ 163.94 g/mol = | widest 425 px
+  nw | 0.01000 mol | widest 247 px
+  nw | 0.005000 mol | widest 288 px
+  nw | × 310.17 g/mol = | widest 296 px
+  nw | 1.55 g | widest 103 px
+  sp | KBr | widest 66 px
+  sp | AgNO3 | widest 135 px
+  sp | AgBr(s) | widest 142 px
+  sp | KNO3 | widest 109 px
+  nw | 1.19 g ÷ 119.00 g/mol = | widest 402 px
+  nw | × 187.77 g/mol = | widest 294 px
+  nw | 1.88 g | widest 105 px
+  nw | 1.20 g ÷ 169.87 g/mol = | widest 416 px
+  nw | 0.007064 mol | widest 273 px
+  nw | 0.003532 mol | widest 266 px
+  nw | 0.974 g | widest 139 px
+  nw | 2.20 g ÷ 163.94 g/mol = | widest 429 px
+  nw | 0.01342 mol | widest 229 px
+  nw | 0.006710 mol | widest 261 px
+  nw | 2.08 g | widest 116 px
+slide 21: 2 nowrap elements
+  tcue | Use Table 4.1 | widest 294 px
+  gapk | . | widest 192 px
+slide 22: 1 nowrap elements
+  gapk | . | widest 192 px
+slide 23: 1 nowrap elements
+  gapk | . | widest 192 px
+slide 24: 9 nowrap elements
+  opt | BNo. Many barely dissolve. | widest 623 px
+  opt | CNot always | widest 329 px
+  opt | AA solid made from the soap itself | widest 776 px
+  gapk | . | widest 155 px
+  gapk | , | widest 155 px
+  chip | the two ions | widest 413 px
+  chip | two numbers | widest 446 px
+  chip | a row of Table 4.1 | widest 549 px
+  chip | what the table cannot decide | widest 929 px
+slide 25: 4 nowrap elements
+  rev | Review: slides 6 to 9 | widest 370 px
+  rev | Review: slides 10 to 12 | widest 397 px
+  rev | Review: slides 15, 16 | widest 356 px
+  rev | Review: slides 17, 18 | widest 352 px

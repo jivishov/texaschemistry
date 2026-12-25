@@ -640,7 +640,9 @@ function soapIon(g,x,y,side,st){const c=g.ctx,ink=g.c('ink'),R0=36;
   const disc=(cx,cy,r,col)=>{c.beginPath();c.arc(cx,cy,r,0,2*Math.PI);c.fillStyle=col;c.fill();c.lineWidth=2.5;c.strokeStyle=ink;c.stroke()};
   c.beginPath();c.moveTo(x,y+8);c.lineTo(x-13,y-10);c.moveTo(x,y+8);c.lineTo(x+13,y-10);c.lineWidth=5;c.strokeStyle=ink;c.stroke();
   disc(x-13,y-10,11,EL.O);disc(x+13,y-10,11,EL.O);disc(x,y+8,11,EL.C);
-  const sx=x+side*54,sb=lab(g,'−',sx,y-36,{px:44,color:ink});return uni(rb(x-R0-3,y-R0-3,2*R0+6,2*R0+6+SOAP.tail*SOAP.seg),sb)}
+  /* the charge at the head's upper outer side: 47 px out and 44 px up keep its box off the ring (40 px from the head's centre), inside
+     the clump's patch, and 36 px from the next pair's charge, so a pair's zoom crop never meets a neighbour's charge */
+  const sx=x+side*47,sb=lab(g,'−',sx,y-44,{px:44,color:ink});return uni(rb(x-R0-3,y-R0-3,2*R0+6,2*R0+6+SOAP.tail*SOAP.seg),sb)}
 sim85('hard',['soft','hard/still','hard','heat/still','heat'],
   {soft:{ca:0,j:0,t:4},'hard/still':{ca:1,j:0,t:4},hard:{ca:1,j:1,t:4},'heat/still':{ca:1,j:1,t:4},heat:{ca:1,j:1,t:16}},
   function(g,p,I,R,st){const ink=g.c('ink'),U=[],s=I.stage;
