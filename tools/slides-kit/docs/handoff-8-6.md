@@ -124,17 +124,37 @@ Rules for later decks:
 - `chem.js`: 435 checks (71 host-frames, 189 frames): the lesson page's data and sheet items; the 12 checks (letters, one right option, feedback, the sheet's right option, 30 words or fewer); the 46 stages placed in the plan's order, every moving stage entered from its still; the numbers; predictions before outcomes and no cue naming an outcome; the glossary and its Spanish; no later-lesson word; the notes, timers, Honors (slide 18's notes only) and safety lines; the color code's contrast and hues.
 - `zoomchecks.js`: 21 explicit checks (71 host-frames, 34 cover frames, 11 lone checks and slide 11's side check, 49 caption rows, 48 model captions, the cards and rows of slides 1 to 5, 12 to 14, 19 to 26, the sub-units of every animation).
 
-## Blueprint lines (plan section 9, not yet added)
+## Blueprint lines this lesson added
 
-To add in the last step to `unit8/blueprint.html` (Unit 6 form; no audit edited):
-- the `l86` objectives table: a `<th style="width:12%">Slides</th>` header cell, and the last cells 8.6.1 "6 to 10", 8.6.2 "11, 12", 8.6.3 "15, 16", 8.6.4 "17, 18";
-- the `l86` "Models and missions" card, after the item-bank line: `<li>Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25.</li>`;
+Added in the final step (brief 02) to `unit8/blueprint.html`, Unit 6 form, 10 lines changed, LF kept, no audit edited (`workshop/artifacts/02/blueprint-edits.diff`):
+- the Teach line: "Teacher decks of 26 slides in Lessons 8.1, 8.2, 8.3 and 8.6;";
+- the `l86` objectives table: the header cell `<th style="width:12%">Slides</th>`, and the last cells 8.6.1 "6 to 10", 8.6.2 "11, 12", 8.6.3 "15, 16", 8.6.4 "17, 18";
+- the `l86` "Models and missions" card, after the item-bank line on the same line (as 8.3's): `<li>Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25.</li>`;
 - the matrix: "Deck 8.6, slides 6 to 12, 15, 16" (the C.11(E) row) and "Deck 8.6, slides 17, 18" (the C.11(F) row), each as a fifth cell;
-- the Teach line "Lessons 8.1, 8.2 and 8.3;" and the note under the matrix "(Lessons 8.1, 8.2 and 8.3 so far)" add Lesson 8.6, every other lesson's words kept.
+- the note under the matrix: "(Lessons 8.1, 8.2, 8.3 and 8.6 so far)".
 
-Tried on a scratch copy of the blueprint with these lines (`workshop/artifacts/01/deck-xcheck-scratch-blueprint.txt`, the diff included): `XCHECK_DRY=1` finds every item (the deck line, the four slide cells, the two matrix cells, each row's slides equal to the union of its objectives' slides), and with the deck xcheck passes 115 of 115. The registry's `checks` is 11 (xcheck counts the slides with a check; slide 11 holds two, as 7.5's slides 16 and 18). On the repo's blueprint, without these lines, xcheck stops at the `l86` table's missing Slides column: the one expected fail of the light suite.
+The 8.4 and 8.5 workshops edit the Teach line and the note on their own branches; the merge joins them. `XCHECK_DRY=1` on all 27 registered decks before and after: only the `l86` block changes, and it finds every item (the deck line, the four slide cells, the two matrix cells, each row's slides equal to the union of its objectives' slides). xcheck on the repo blueprint: 8.6 115 of 115; 8.1 107, 8.2 111 and 8.3 106, as at their merges. The registry's `checks` is 11 (xcheck counts the slides with a check; slide 11 holds two, as 7.5's slides 16 and 18).
 
-Also in the last step (plan section 9): `"8.6": "slides-8-6.html"` in the `"slides"` map of `mockups/ui2/units/8/unit.json`, the Slides links on the unit page's 8.6 tile and the lesson page's top bar, and the README lines.
+Left for merge prep (the orchestrator's): `"8.6": "slides-8-6.html"` in the `"slides"` map of `mockups/ui2/units/8/unit.json`, and the Slides links on the unit page's 8.6 tile and the lesson page's top bar. The README lines are in (brief 02).
+
+## For the kit's owner: an overlap the layout audit does not see
+
+The layout audit does not compare the children of one `.stack`, so two lines shown together in one band count as 0 overlaps.
+- **Why.** The shared head puts every child of a `.stack` in one grid cell (`parts/shared/01-head.html`: `.stack{display:grid;min-width:0}`, `.stack>*{grid-area:1/1}`), so a frame can swap one line for the next in the same place. A frame that shows the new line without hiding the old one draws both on top of each other. The audit's DOM pair test skips a pair when one box lies inside the other within 2 px (meant for a line inside its card), and two lines centred in one cell are such a pair.
+- **Met twice.** 8.6's slide 3, frame 2 (review 01): `s03-l1` ("A lab compares each sample with standards of known concentration.") over `s03-l0` ("In 2001, 48 wells …") in the launch band; fixed in round 01a by hiding `s03-l0` on that frame. 8.4's slide 3 had the same fault, in its own workshop.
+- **8.6's guard** (`parts/lessons/8-6/chem.js`, round 01a) guards this deck only. Block B calls `Deck.go(s,f)` on every frame and records each `.stack` of the slide with more than one child shown, by block B's own test of shown (computed visibility `visible`, no ancestor with `display: none`):
+  ```js
+  const vis=window.__vis=e=>{if(!e||!e.isConnected)return false;if(getComputedStyle(e).visibility!=='visible')return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement)if(getComputedStyle(x).display==='none')return false;return true};
+  stacks:[...S.el.querySelectorAll('.stack')].map(st=>({id:st.id||(st.closest('[id]')||{}).id||'?',shown:[...st.children].filter(vis).map(c=>c.id||c.className)})).filter(x=>x.shown.length>1),
+  const STK=FR.filter(x=>x.stacks.length).map(x=>`s${x.s}f${x.f}: `+x.stacks.map(k=>k.id+' shows '+k.shown.join(' + ')).join('; '));
+  ok('every frame: each stacked band shows one line at a time',!STK.length,STK);
+  ```
+  It fails the unfixed deck (ffd0436) at s3f2 only, `s3f2: s03-band shows s03-l0 + s03-l1`, and passes the deck since 01a (`workshop/artifacts/01a/stack-guard.txt`). It is stricter than an overlap test: it fails any `.stack` that shows two children, also one that a lesson's CSS lays out as a column (8.6's `.ptrow.rows>.stack`; no 8.6 frame shows two of its children).
+- **A kit fix for every deck**, one line in `audits/layout.js`'s DOM pair loop, right after `const c=cut(A.r,B.r);`: two boxes in different children of one `.stack` that cut each other are an intersection, even when one lies inside the other.
+  ```js
+  {const k=A.e.closest('.stack');if(c&&k&&k===B.e.closest('.stack')&&[...k.children].findIndex(x=>x.contains(A.e))!==[...k.children].findIndex(x=>x.contains(B.e))){hits.push({kind:'dom',a:A.kind+' '+nm(A.e),b:B.kind+' '+nm(B.e),ox:c.ox,oy:c.oy,ra:A.r,rb:B.r});continue}}
+  ```
+  Tried in brief 02 on a scratch copy of the audit outside the repo (the kit's audit is not edited): on ffd0436 the layout audit fails with one intersection, `s3f2: text #s03-l0 "In 2001, 48 wells in Texas and …" ∩ text #s03-l1 "A lab compares each sample with…" (1408 × 129 px)`; on the accepted deck f5d3bc6b it passes, 0 intersections on 3,540 boxes. No other deck was run with the line: before adopting it, the kit's owner reruns every registered deck's layout audit.
 
 ## What later decks copy from 8.6
 

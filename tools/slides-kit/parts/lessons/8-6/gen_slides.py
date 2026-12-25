@@ -406,11 +406,11 @@ S.append(slide('s08','t-concept wide','Molarity from grams','Molarity','Reading 
 S.append(slide('s09','t-concept wide','The mass to weigh','Molarity','Reading §8.6.1',f'''{cover('s09-cv',rulecard('s09-rule',['Turn it around: mol = M × L.','Then grams = mol × molar mass.']),'rule')}
     {sim('s09-sim','bench','An empty 250.0 milliliter volumetric flask with a goal tag, 0.150 M KNO3, beside a balance reading 0.00 grams. Then the working: 0.150 mol per liter times 0.2500 liter is 0.0375 mol, times 101.10 grams per mole is 3.79 grams, and the balance reads 3.79 grams.')}
 {band('s09-row','b11',caps('s09',[('The task: 250.0 mL of 0.150 M KNO₃ (101.10 g/mol).','the task'),('What mass of KNO₃ goes on the balance?','predict'),
-  ('0.150 mol/L × 0.2500 L = 0.0375 mol. × 101.10 g/mol = 3.79 g.','the working')]),'s09-sim')}
+  (eqline('0.150 mol/L × 0.2500 L = 0.0375 mol. × 101.10 g/mol = 3.79 g.'),'the working')]),'s09-sim')}
 {cover('s09-cv2',card('s09-c1','Check the units','Check the units: mol/L × L × g/mol leaves g.','check the units'),'card')}
 {cover('s09-cq',check('s09','What mass of KCl (74.55 g/mol) makes 100.0 mL of 0.500 M solution?',
   ['3.73 g','37.3 g','0.0500 g'],False,
-  'A. 0.500 mol/L × 0.1000 L = 0.0500 mol. × 74.55 g/mol = 3.73 g.','A',
+  'A. ' + eqline('0.500 mol/L × 0.1000 L = 0.0500 mol. × 74.55 g/mol = 3.73 g.'),'A',
   ['Right. 0.500 mol/L × 0.1000 L = 0.0500 mol. × 74.55 g/mol = 3.73 g.','That uses 1.000 L. 100.0 mL is 0.1000 L.','0.0500 is the moles. Multiply by the molar mass.']),'check','pcover pchk')}''',
  'The reading\'s §8.6.1, "Molarity": "The same equation, turned around, gives the moles in a volume: mol = M × L. Then the mass to weigh is mol × molar mass." '
  'I do is the page\'s we7 (Watch): the mass of KNO₃ (101.10 g/mol) for 250.0 mL of 0.150 M; 0.150 mol/L × 0.2500 L = 0.0375 mol; × 101.10 g/mol = 3.79 g. Its check: "The units cancel: mol/L × L × g/mol leaves g." The empty flask carries a goal tag, not a molarity, and the balance reads 0.00 g before weighing (plan call 18). '
@@ -426,7 +426,7 @@ S.append(slide('s09','t-concept wide','The mass to weigh','Molarity','Reading §
 S.append(slide('s10','t-concept wide','Weighing a hydrate','Molarity','Reading §8.6.1',f'''{cover('s10-cv',card('s10-c1','Hydrates','A hydrate holds water in its crystals, in a fixed ratio (Unit 5).','hydrates'),'card')}
     {sim('s10-sim','bench','An empty 250.0 milliliter volumetric flask with a goal tag, 0.0500 M MgSO4, beside a balance reading 0.00 grams and crystals of MgSO4 with seven waters. Then the working: 0.01250 mol times 246.47 grams per mole is 3.08 grams of crystals, and the balance reads 3.08 grams.')}
 {band('s10-row','b21',caps('s10',[('250.0 mL of 0.0500 M MgSO₄, from crystals of MgSO₄·7H₂O.','the task'),('0.01250 mol is needed. Which molar mass goes with the crystals: 246.47 or 120.36 g/mol?','we do'),
-  ('0.01250 mol × 246.47 g/mol = 3.08 g of crystals.','the crystals')]),'s10-sim')}
+  (eqline('0.01250 mol × 246.47 g/mol = 3.08 g of crystals.'),'the crystals')]),'s10-sim')}
 {cover('s10-cv2',rulecard('s10-rule',['Weigh a hydrate with the hydrate\'s molar mass, water included.']),'rule')}
 {cover('s10-cv3',card('s10-c2','Without the water','MgSO₄ alone would be 1.50 g. The solution would come out too dilute.','without the water'),'card')}
 {cover('s10-cv4',card('s10-c3','Once dissolved','Once dissolved, the crystals\' water joins the solvent.','once dissolved'),'card')}
@@ -595,7 +595,7 @@ S.append(slide('s16','t-concept wide','Adding up the ions','Ions','Reading §8.6
 # ---------- 17 adding water to a solution (wide; the sketch and the flask over b11; the rule card; the cards; the check alone)
 S.append(slide('s17','t-concept wide','Adding water to a solution','Dilution','Reading §8.6.4',f'''    {sim('s17-sim','dil','A sketch: a square of 100 milliliters with 8 solute particles, and three dashed empty squares beside it. Then water fills the four squares: still 8 particles, 2 in each 100 milliliters. Then a pipette with its filler delivers 25.00 milliliters of 2.00 M KCl into an empty 500.0 milliliter volumetric flask, which is then filled to the mark: 0.100 M.')}
 {band('s17-row','b11',caps('s17',[('8 particles of solute in 100 mL of solution.','the sketch'),('Add water up to 400 mL. What happens to the 8 particles?','predict'),('Still 8 particles, now in 400 mL. Each 100 mL holds 2.','the same particles'),
-  ('A pipette delivers 25.00 mL of 2.00 M KCl into a 500.0 mL flask.','the pipette'),('Fill the flask to the mark. What is the new molarity?','predict'),('2.00 M × 25.00 mL ÷ 500.0 mL = 0.100 M.','filled to the mark')]),'s17-sim')}
+  ('A pipette delivers 25.00 mL of 2.00 M KCl into a 500.0 mL flask.','the pipette'),('Fill the flask to the mark. What is the new molarity?','predict'),(eqline('2.00 M × 25.00 mL ÷ 500.0 mL = 0.100 M.'),'filled to the mark')]),'s17-sim')}
 {cover('s17-cv',rulecard('s17-rule',['Dilution adds solvent, but no solute. The moles stay the same.','Moles are M × L. So M₁V₁ before equals M₂V₂ after.']),'rule')}
 {cover('s17-cv2',card('s17-c1','V₂','V₂ is the whole solution, 500.0 mL. It is not the water added.','V2'),'card')}
 {cover('s17-cv3',card('s17-c2','20 times','The volume grew 20 times. So the molarity fell 20 times.','20 times'),'card')}
