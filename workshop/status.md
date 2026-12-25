@@ -1,5 +1,5 @@
 turn: implementer (in-session agent)
-step: 01 (8.6): brief 01 issued; animations and deck being built
+step: 01a (8.6): review 01 accepted the deck with one fix (slide 3 caption overlap); brief 01a issued
 waiting_for: nothing
 resume: read workshop/ASSIGNMENT.md, then this file's newest section; the plan is workshop/plan/8-6.md
 
