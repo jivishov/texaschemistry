@@ -48,7 +48,52 @@ const ARITH=[['jar 20 °C: solid left (g)',W.solid20,'46.1'],['jar 40 °C: more 
   ['s5: solid left (g)',W.s5solid,'96.1'],['we8: per 100 g of water (g)',W.we8per,'200'],['we9: per 100 g of water (g)',W.we9per,'225'],['we9: what 40 g of water holds (g)',W.we9holds,'87.8'],
   ['we9: solid left (g)',W.we9solid,'2.2'],['we7: more could dissolve (g)',Math.round(W.iced),'174'],['we1: 1 cm cube cut into 1 mm cubes (cm²)',cube(1,10).after,'60'],
   ['we2: 2 cm cube cut into 0.5 cm cubes (cm²)',cube(2,4).after,'96'],['cut2: 8 cubes (cm²)',cube(1,2).after,'12']];
-const NUM=[];
+/* the two oxygen values slide 16's check quotes from Lesson 8.3 (the page's U2.U8.O2, mg/L at sea-level pressure; chem.js reads them
+   there), and the page's missions (slide 26) */
+const O2={0:14.62,30:7.56},MISSIONS=[['How much it can hold',6],['Cut it finer',4],['Is it fair?',4]];
+/* every line of the slides that prints a number: [slide, text, true when it recomputes] (chem.js: each is on its slide, and no other
+   digit is left there but timers, steps, question numbers, objective codes and slide lists) */
+const c12=cube(1,2),c22=cube(2,2),c110=cube(1,10),c24=cube(2,4),c14=cube(1,4),c33=cube(3,3),c15=cube(1,5);
+const R=(k,s)=>run(k,s),r5=k=>['iced','room','hot'].every(x=>R(x,k).final===TEA);
+const NUM=[
+  ['s11','Its area is 6E².',cube(1,1).before===6],['s11','A 1 cm cube: six faces of 1 cm² each, so 6 cm².',cube(1,1).before===6&&cube(1,1).e*cube(1,1).e===1],
+  ['s11','8 cubes, each 0.5 cm.',c12.cubes===8&&c12.e===0.5],['s11','New faces appear: 12 cm² in all.',c12.after===12],['s11','A 2 cm cube is cut into 1 cm cubes.',c22.e===1],
+  ['s11','24 cm²',c22.before===24],['s11','48 cm²',c22.after===48],['s11','192 cm²',c22.before*c22.cubes===192],
+  ['s11','8 cubes of 6 cm² each: 48 cm², twice the 24 cm².',c22.cubes===8&&c22.each===6&&c22.after===48&&c22.ratio===2],['s11','That is 24 cm² × 8.',c22.before*8===192],
+  ['s11','Each small cube has only 6 cm².',c22.each===6],
+  ['s12','Now cut the 1 cm cube into 1 mm cubes.',c110.e===0.1],['s12','Cut finer, into 1 mm cubes.',c110.e===0.1],['s12','More area than 12 cm², or less?',c12.after===12&&c110.after>12],
+  ['s12','10 pieces along each edge: 10³ = 1,000 cubes.',c110.cubes===1000],['s12','One small cube: 6 × (0.1 cm)² = 0.06 cm².',near(c110.each,0.06,1e-12)],
+  ['s12','1,000 × 0.06 cm² = 60 cm², ten times the area.',near(c110.after,60,1e-9)&&c110.ratio===10],['s12','One 1 mm cube, enlarged.',c110.e===0.1],['s12','1,000 of them: 60 cm².',c110.cubes===1000&&near(c110.after,60,1e-9)],
+  ['s12','1 cm² = 10 mm × 10 mm = 100 mm²',10*10===100],['s12','A 2 cm cube is cut into 0.5 cm cubes.',c24.e===0.5],['s12','4 pieces along each edge: 64 cubes of 1.5 cm² each.',c24.n===4&&c24.cubes===64&&c24.each===1.5],
+  ['s12','64 × 1.5 cm² = 96 cm², four times 24 cm².',c24.after===96&&c24.before===24&&c24.ratio===4],['s12','A 1 cm cube is cut into 0.25 cm cubes.',c14.e===0.25],
+  ['s12','4 times',c14.ratio===4],['s12','16 times',c14.n*c14.n===16],['s12','64 times',c14.cubes===64],
+  ['s12','4 pieces along each edge: 64 cubes and 4 times the area, 24 cm².',c14.cubes===64&&c14.ratio===4&&c14.after===24],['s12','16 is the count on one face.',c14.n*c14.n===16],['s12','64 is the number of cubes.',c14.cubes===64],
+  ['s13','10 pieces along each edge make the area',c110.ratio===10],['s13','10 100 1,000',c110.ratio===10&&10*10===100&&c110.cubes===1000],
+  ['s14','A 3 cm cube is cut into 1 cm cubes.',c33.e===1],['s14','27 6 162',c33.cubes===27&&c33.each===6&&c33.after===162],['s14','27 cubes × 6 cm² = 162 cm²',c33.cubes*c33.each===c33.after&&c33.after===162],
+  ['s15','Iced, room and hot tea each get 5 g of sugar per 100 g of water.',['iced','room','hot'].every(k=>SAMP[k].g===TEA)&&TEA===5&&BASIS===100],['s15','All three stop at 5 g.',r5(0)],
+  ['s15','5 g per 100 g is far below the solubility.',cs(0)>30*TEA],['s15','Even at 0 °C, it is 179.2 g.',cs(0)===179.2],['s15','Each still stops at 5 g.',r5(1)],
+  ['s15','Both 20 °C glasses end at 5 g.',R('room',0).final===TEA&&R('room',1).final===TEA&&R('room',1).tEnd<R('room',0).tEnd],['s15','Both glasses end at the same 5 g.',R('room',0).final===R('room',1).final],
+  ['s16','250 g of sugar goes into 100 g of water at 20 °C.',SAMP.jar20.g===250&&SAMP.jar20.T===20],['s16','It levels off at 203.9 g.',R('jar20',0).final===203.9],
+  ['s16','46.1 g stays solid: saturated.',agrees(R('jar20',0).left,'46.1')&&R('jar20',0).why==='saturated'],['s16','Stirred, it levels off sooner, at the same 203.9 g.',R('jar20',1).final===203.9&&R('jar20',1).tEnd<R('jar20',0).tEnd],
+  ['s16','Two jars at 20 °C each hold 300 g of sugar in 100 g of water.',SAMP.s5.g===300&&SAMP.s5.T===20],['s16','both near 204 g',Math.round(R('s5',0).final)===204&&Math.round(R('s5',1).final)===204],
+  ['s16','both at 300 g',SAMP.s5.g===300],['s16','300 g stirred, 204 g not',Math.round(cs(20))===204],['s16','Both near 204 g, the stirred one sooner.',Math.round(R('s5',1).final)===204&&R('s5',1).tEnd<R('s5',0).tEnd],
+  ['s16','About 96 g stays solid in each.',Math.round(R('s5',0).left)===96&&Math.round(R('s5',1).left)===96],['s16','Now warm the jar to 40 °C.',SAMP.jar40.T===40],
+  ['s16','At 40 °C it levels off higher: 238.1 g, 34.2 g more.',R('jar40',0).final===238.1&&agrees(W.more,'34.2')],
+  ['s16','Oxygen falls from 14.62 mg/L at 0 °C to 7.56 mg/L at 30 °C (Lesson 8.3).',O2[0]===14.62&&O2[30]===7.56&&O2[30]<O2[0]],['s16','The water holds only 203.9 g at 20 °C.',cs(20)===203.9],
+  ['s16','Both level off near 204 g.',Math.round(cs(20))===204],
+  ['s19','Scale the sugar to 100 g of water.',BASIS===100],['s19','300 g of sugar goes into 150 g of water at 20 °C.',REC8.sugar===300&&REC8.water===150&&REC8.T===20],
+  ['s19','300 g × 100 g ÷ 150 g = 200 g per 100 g',W.we8per===200],['s19','Below 203.9 g: yes, all of it, though slowly.',W.we8per<cs(20)&&R('we8',1).final===200],
+  ['s19','90 g of sugar goes into 40 g of water at 30 °C.',REC9.sugar===90&&REC9.water===40&&REC9.T===30],['s19','90 g × 100 g ÷ 40 g = 225 g per 100 g',W.we9per===225],
+  ['s19','Above 219.5 g.',W.we9per>cs(30)&&cs(30)===219.5],['s19','40 g of water holds 219.5 g × 40 ÷ 100 = 87.8 g.',agrees(W.we9holds,'87.8')],['s19','90 g − 87.8 g = 2.2 g stays solid.',agrees(W.we9solid,'2.2')],
+  ['s19','220 g of sugar in 100 g of water at 20 °C (203.9 g per 100 g).',cs(20)===203.9],['s19','220 g − 203.9 g = 16.1 g stays solid.',agrees(220-cs(20),'16.1')],
+  ['s19','200 g of sugar in 80 g of water at 50 °C (260.4 g per 100 g).',cs(50)===260.4],['s19','200 g × 100 g ÷ 80 g = 250 g per 100 g.',200*BASIS/80===250],['s19','Below 260.4 g: yes, given time.',250<cs(50)],
+  ['s19','300 g of sugar in 120 g of water at 30 °C (219.5 g per 100 g).',cs(30)===219.5],['s19','120 g of water holds 219.5 g × 120 ÷ 100 = 263.4 g.',agrees(cs(30)*120/BASIS,'263.4')],
+  ['s19','300 g − 263.4 g = 36.6 g.',agrees(300-cs(30)*120/BASIS,'36.6')],['s19','g × 100 g ÷ g = g per 100 g',BASIS===100],['s19','g × ÷ 100 = g',BASIS===100],
+  ['s22','A cube is cut into smaller cubes, 5 along each edge.',c15.n===5],['s22','5 25 125',c15.n===5&&c15.n*c15.n===25&&c15.cubes===125],['s22','125 small cubes?',c15.cubes===125],['s22','5 times the area?',c15.ratio===5],
+  ['s22','There are 125 small cubes.',c15.cubes===125],['s22','The total area becomes 5 times as large.',c15.ratio===5],
+  ['s24','Water at 0 °C holds 179.2 g per 100 g.',cs(0)===179.2],['s24','The model tea has 5 g.',SAMP.iced.g===5],['s24','Stirred or not, the jar leveled off at 203.9 g.',R('jar20',0).final===203.9&&R('jar20',1).final===203.9],
+  ['s24','179.2 5',cs(0)===179.2&&TEA===5],['s24','Water at 0 °C holds g of sugar per 100 g.',BASIS===100],['s24','Water at 0 °C holds 179.2 g of sugar per 100 g.',cs(0)===179.2],['s24','The model tea has only 5 g.',SAMP.iced.g===5],
+  ['s26','6 cases',MISSIONS[0][1]===6],['s26','4 cases',MISSIONS[1][1]===4&&MISSIONS[2][1]===4]];
 /* ---------- the captions (plan section 4) ---------- */
 const CAP={towel:'An everyday model: two towels on a line.',tea:'A kitchen example. Nothing in the lab is ever tasted.',surface:'A sketch, not to scale. Real particles are far smaller and more numerous.',
   pieces:'A drawing of what is seen, not a measurement.',trace:'A simulation from a stated model, not measured data. Time is in model units.',fair:'A sketch of the idea, not measured times.'};
@@ -83,7 +128,7 @@ S('pieces','drop','the grains gone, the cube smaller',m=>pc(m)&&m.grains===0&&m.
 /* cube: the numbers of every stage, then each stage's own words */
 const cb=(st,m)=>{const [E,n]=CUBES[st],q=cube(E,n);return m.E===E&&m.n===q.n&&m.cubes===q.cubes&&near(m.before,q.before,1e-9)&&near(m.after,q.after,1e-9)&&m.ratio===n&&near(m.each,q.each,1e-9)};
 S('cube','whole','n 1: 6 cm²; no word of the cut (the prediction stands on it)',m=>cb('whole',m)&&m.before===6&&has(m,'edge 1 cm','each face 1 cm²','area 6 cm²')&&none(m,/12|8 cubes|1\.5/));
-S('cube','cut2/still','the cut lines; no count or area of the pieces (the prediction stands on it)',m=>cb('cut2/still',m)&&m.after===12&&only(m,'2 pieces along each edge'));
+S('cube','cut2/still','the cut lines; the numbers of the whole cube stay; no count or area of the pieces (the prediction stands on it)',m=>cb('cut2/still',m)&&m.after===12&&has(m,'2 pieces along each edge')&&only(m,'2 pieces along each edge','edge 1 cm','each face 1 cm²','area 6 cm²'));
 S('cube','cut2','8 cubes of 1.5 cm²: 12 cm²',m=>cb('cut2',m)&&m.cubes===8&&near(m.each,1.5,1e-9)&&m.after===12&&has(m,'new faces','8 cubes, each 0.5 cm','each 1.5 cm²','12 cm² in all'));
 S('cube','mm/still','the 10 by 10 grid; no count or area (the prediction stands on it)',m=>cb('mm/still',m)&&only(m,'10 pieces along each edge'));
 S('cube','mm','1,000 cubes of 0.06 cm²: 60 cm²',m=>cb('mm',m)&&m.cubes===1000&&near(m.each,.06,1e-9)&&near(m.after,60,1e-9)&&has(m,'one 1 mm cube, enlarged','6 × (0.1 cm)² = 0.06 cm²','1,000 cubes','60 cm² in all'));
@@ -199,7 +244,7 @@ const LINES84=`window.__lines84=function(id){const m=Deck.sims[id].meta(),c=m.cu
   for(const L of c.lines){const end=L.pts[L.pts.length-1];for(const b of c.labels){if(L.kind==='leader'&&pb(b,...end)<=10)continue;
     for(let i=1;i<L.pts.length;i++){const d=sb(L.pts[i-1],L.pts[i],b);if(d<L.w/2){hits.push(L.kind+' '+(L.id||'')+' × '+b.s+' ('+d.toFixed(1)+' px)');break}}}}
   return {hits,n:c.lines.length*c.labels.length}};0`;
-module.exports={NB,plain,agrees,near,eq,rel,T10,SUCROSE,at,DIS,dissolve,cs,TEA,JAR,REC8,REC9,BASIS,SAMP,run,SHEET,cube,CUBES,AXIS,W,ARITH,NUM,CAP,AXT,STAGES,GEO,contrast,hexOf,PANEL84,LINES84};
+module.exports={NB,plain,agrees,near,eq,rel,T10,SUCROSE,at,DIS,dissolve,cs,TEA,JAR,REC8,REC9,BASIS,SAMP,run,SHEET,cube,CUBES,AXIS,W,ARITH,O2,MISSIONS,NUM,CAP,AXT,STAGES,GEO,contrast,hexOf,PANEL84,LINES84};
 if(require.main===module){const bad=ARITH.filter(([,x,v])=>!agrees(x,v)).concat(NUM.filter(n=>!n[2]));
   const tb=Object.entries(SHEET.tEnd).filter(([k,v])=>{const [s,st]=k.split(':'),r=run(s,st==='s');return !rel(r.tEnd,v,.005)});
   console.log(`facts: ${ARITH.length} printed values, ${NUM.length} lines, ${STAGES.length} stages, ${Object.keys(SHEET.tEnd).length} tEnds: ${bad.length||tb.length?'FAIL '+JSON.stringify(bad.concat(tb)):'PASS'}`);process.exitCode=bad.length||tb.length?1:0}

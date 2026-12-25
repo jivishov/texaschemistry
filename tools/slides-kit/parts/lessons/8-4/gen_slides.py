@@ -417,7 +417,7 @@ S.append(slide('s10','t-concept wide','Three ways to speed it up','Surface','Rea
 S.append(slide('s11','t-concept wide','Cutting a cube','Surface area','Reading §8.4.2',f'''{cover('s11-cv',rulecard('s11-rule',['A cube with edge E has six square faces.','Its area is 6E².']),'rule')}
     {sim('s11-sim','cube','A 1 centimeter sugar cube in a three-quarter view: six faces of 1 square centimeter, 6 square centimeters in all. Then it is cut in half along each edge, and its 8 pieces move apart, each 0.5 centimeters, showing the new faces in pink: 12 square centimeters in all.')}
 {band('s11-row','b10',caps('s11',[('A 1 cm cube: six faces of 1 cm² each, so 6 cm².','1 cm cube'),('Cut it in half along each edge. How many cubes? How much area?','predict'),
-  ('Cut in half along each edge.','cut in half'),('8 cubes, each 0.5 cm. New faces appear: 12 cm² in all.','8 cubes')]))}
+  ('Cut in half along each edge.','cut in half'),('8 cubes, each 0.5 cm. New faces appear: 12 cm² in all.','pieces apart')]))}
 {cover('s11-cv2',rulecard('s11-rule2',['n pieces along each edge make n³ cubes.','Their total area is n times as large.']),'rule')}
 {cover('s11-cv3',card('s11-c1','The same mass','The volume and the mass stay the same.','the same mass'),'card')}
 {cover('s11-cq',check('s11','A 2 cm cube is cut into 1 cm cubes. What is their total surface area?',
