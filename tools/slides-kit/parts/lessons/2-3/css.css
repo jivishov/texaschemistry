@@ -1,0 +1,44 @@
+/* ===== Lesson 2.3 deck only (inserted into the shared head at build time); rules copied from parts/lessons/2-2/css.css (css-22) and
+   adapted; only what the slides and the bench need ===== */
+/* lesson tokens (plan section 3, 2.2's): the neutron's gray (--neu), the detector's spots (--glow, 2.1's token) */
+:root{--neu:#6b7176;--glow:#6f8f00}
+:root[data-theme="dark"]{--neu:#9ba49f;--glow:#d4f542}
+:root[data-theme="dark"]{--e:#cc99ff}
+/* wide concept slides (css-22): a band under the picture (.ptrow) with the frame's caption lines; d1 two 44 px lines */
+.t-concept.wide .ptrow.d1{height:124px}
+.ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
+.ptrow.rows>.stack{height:auto;justify-items:center}
+.ptrow .stack>.blk:not(.on){display:none}
+.ptrow .caprow{font-size:44px;line-height:1.15;text-align:center;padding-bottom:.12em}
+/* 2.3: slides 6 and 8, whose drawings need the whole height (the carbon-12 atom over its 12 u bar; the jar of 100 atoms), set their
+   caption band in the picture's top right corner (.dr): four lines on slide 6, two on slide 8, a fixed height so the drawing never
+   moves between frames; the drawing steps around it (sims-23, room()) */
+.t-concept.wide .ptrow.dr{top:0;right:0;left:auto;bottom:auto;padding:0 10px 0 24px}
+.t-concept.wide .ptrow.dr.dr4{width:820px;height:224px}
+.t-concept.wide .ptrow.dr.dr2{width:880px;height:124px}
+.ptrow.dr>.stack{justify-items:start}
+.ptrow.dr .caprow{text-align:left}
+.t-concept.wide .ptrow.ck{height:auto;display:block;padding:10px 0 0}
+.ptrow.ck>.checkrow{padding:10px 24px 8px;border:2px solid var(--line);border-radius:22px;background:var(--card)}
+.sidecol{position:absolute;top:0;right:0;bottom:0;width:691px;background:var(--slide)}
+.sidecol.acc{display:flex;gap:12px}
+/* slide 8: the check beside the jar in a 560 px column (the jar of 100 atoms and its key need 862 px) */
+.sidecol.w560{width:560px}
+/* an equation line (8.6's eqline()): each "=" part keeps together */
+.nw{white-space:nowrap}
+/* slide 2 (t-hook): the band's lines at 44 px, the band tighter (css-22) */
+.t-hook .band{padding:6px 30px;min-height:0}
+.t-hook .band .line{font-size:44px;line-height:1.15}
+/* slide 3 (t-launch): the field above its caption band (css-22) */
+.t-launch>.body>.sim{flex:1 1 auto;min-height:0}
+.t-launch .band{padding:10px 30px;align-items:center;min-height:0}
+.t-launch .band .line{font-size:48px}
+/* slide 9 (t-example): the spectrum 55%, the column 45% (the worked rows need about 650 px) */
+.t-example.w55>.body{grid-template-columns:minmax(0,55fr) minmax(0,45fr)}
+.leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
+.leftcol>.stack>.sim{min-height:0}
+/* slide 12 (t-summary): the mass line with its callouts left, the thread card right (css-22's s13) */
+.t-summary.s12>.body{grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:minmax(0,1fr);align-content:stretch}
+.s12 .thread{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px 36px}
+.s12 .thread>p:not(.tag){font-size:48px;line-height:1.15;margin:0}
