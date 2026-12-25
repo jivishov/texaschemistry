@@ -90,7 +90,7 @@ const cap=(g,s,x,y,o)=>lab(g,s,x,y,Object.assign({k:'caption'},o||{}));
 const chipW=(g,s,px)=>tw(g,s,px||40)+36,CHIPH=60;
 function chip(g,s,x,y,r,o){o=o||{};const px=o.px||40,w=chipW(g,s,px),h=CHIPH,al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2,y0=y-h/2,c=col(g,r);
   role(r,()=>{const ctx=g.ctx;if(o.dash){ctx.save();ctx.setLineDash([10,8])}g.rrect(x0,y0,w,h,14,g.c('card2'),c,3);if(o.dash)ctx.restore();g.text(String(s),x0+w/2,y,px,{color:c})});
-  return item('chip',r,{x0,x1:x0+w,y0,y1:y0+h,w,h},{text:String(s),dash:!!o.dash})}
+  return item('chip',r,{x0:x0-1.5,x1:x0+w+1.5,y0:y0-1.5,y1:y0+h+1.5,w,h},{text:String(s),dash:!!o.dash})}
 /* a straight arrow (a filled polygon in its role's color): shaft width w, head 60 px long and at least 60 px (and w + 28 px) wide;
    o.dash: a dashed outline instead of a fill (an outcome that never happens, or an amount still to find) */
 function arrow(g,r,x0,y0,x1,y1,w,o){o=o||{};const L=Math.hypot(x1-x0,y1-y0);if(L<1)return null;const ux=(x1-x0)/L,uy=(y1-y0)/L,nx=-uy,ny=ux;
@@ -129,7 +129,11 @@ function thermo(g,x,yTop,h,reading,st){const tw2=30,R=32,c=g.c('temp'),by=yTop+h
 /* the steam wisp: a --muted S-curve (7.4's) */
 function wisp(g,x,y,hgt){const c=g.ctx;role('muted',()=>{c.save();c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x-16,y-hgt*.33,x+16,y-hgt*.66,x,y-hgt);c.lineWidth=5;c.lineCap='round';c.strokeStyle=g.c('muted');c.stroke();c.restore()});
   return item('wisp','muted',{x0:x-18,y0:y-hgt-3,x1:x+18,y1:y+3})}
-function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);try{fn()}finally{c.restore()}}
+/* fade(): an element that comes in shows over the second half of its tween and one that goes out is gone by its middle (a crossfade
+   in two halves: what leaves and what arrives never share a paint); alpha(): a plain alpha */
+function alpha(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);try{fn()}finally{c.restore()}}
+const half=a=>clamp(2*a-1,0,1);
+function fade(g,a,fn){alpha(g,half(a),fn)}
 const bbox=P=>({x0:Math.min(...P.map(p=>p[0])),y0:Math.min(...P.map(p=>p[1])),x1:Math.max(...P.map(p=>p[0])),y1:Math.max(...P.map(p=>p[1]))});
 /* a sub-unit's box in host px; one narrower than 250 px and lower than 130 px grows about its centre (sims-55) */
 const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
@@ -295,16 +299,16 @@ D.sim('house',function(host){
   const st=stats(),params={};HS_ST.forEach(s=>params[s]=Object.assign({},HS_P[s]));let last={};
   function plan(R,s){const ex=R.mode==='full'&&R.W<900,acc=!!HS_ACC[s],B={x0:R.x0,x1:R.x1,y0:R.y0,y1:R.y1};
     const rowsH=2*76+72,capH=ex?52:0;if(acc)B.y1=R.y1-rowsH-18-capH;
-    const G=B.y1-6,HW=ex?300:420,hx=B.x0+22,HH=Math.min(450,G-B.y0-72),bodyH=HH*.64,apex=G-HH,bodyTop=apex+HH*.36;
+    const G=B.y1-6,HW=ex?300:420,hx=B.x0+22,HH=Math.min(450,G-B.y0-78),bodyH=HH*.64,apex=G-HH,bodyTop=apex+HH*.36;
     const UW=ex?130:150,UH=ex?100:110,ux=hx+HW+(ex?200:290),uTop=G-14-UH,px=B.x1-34,ye=uTop+30;
     const winH=Math.min(140,bodyH-100),win={x0:hx+HW-150,x1:hx+HW-40,y0:bodyTop+20,y1:bodyTop+20+winH};
     const door={x:hx+40,w:64,h:Math.min(120,bodyH*.55)};
     const L={ex,acc,B,G,HW,hx,HH,bodyH,apex,bodyTop,UW,UH,ux,uTop,px,ye,win,door,yr:G-40,k:8};
     /* the account rows: labels right-aligned before bx, the bars from bx, the chips left-aligned at cx */
     const g=g0(),cw=Math.max(...Object.keys(HS_ACC).map(hsAcc).concat([hsAcc('ido/ans'),hsAcc('wedo/ans'),hsAcc('youdo/ans')]).flatMap(a=>a.txt).map(t=>chipW(g,t)));
-    const bx=R.x0+200,u=Math.min(90,Math.floor((R.x1-cw-20-bx)/4)),cx=bx+4*u+20,r0=B.y1+18+36;L.rows={u,bx,cx,cw,y:[r0,r0+76,r0+152]};
+    const bx=R.x0+200,u=Math.min(90,Math.floor((R.x1-cw-22-bx)/4)),cx=bx+4*u+20,r0=B.y1+18+36;L.rows={u,bx,cx,cw,y:[r0,r0+76,r0+152]};
     L.capXY=acc?(ex?[R.x0+R.W/2,R.y1-22]:[cx+260+(R.x1-cx-260)/2,r0+74]):[(hx+HW+(B.x1-300))/2,B.y0+30];
-    L.fits=HH>=280&&ux+UW+(ex?40:260)<=px&&(!acc||r0+152+36<=R.y1-capH+1&&u>=60&&cx+cw<=R.x1+.5);
+    L.fits=HH>=260&&ux+UW+(ex?40:260)<=px&&(!acc||r0+152+36<=R.y1-capH+1&&u>=60&&cx+cw<=R.x1+.5);
     return L}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R,s),ink=g.c('ink'),ctx=g.ctx,B=L.B,k=L.k;
     /* the outdoors: a pale neutral ground right of the house (no tint of hot or cold) */
@@ -324,8 +328,8 @@ D.sim('house',function(host){
     obj(g,L.px,L.uTop-80,16,L.G-L.uTop+80,4,'card2',{name:'power pole'});
     line(g,'ink',L.px,L.ye-40,L.ux+L.UW,L.ye-40,3,null,'power line');
     /* the chips */
-    chip(g,HS_L.inside,L.hx+L.HW/2,L.apex-42,'temp');
-    chip(g,HS_L.outside,B.x1-8,B.y0+30,'temp',{align:'right'});
+    chip(g,HS_L.inside,L.hx+L.HW/2,L.apex-44,'temp');
+    chip(g,HS_L.outside,B.x1-8,B.y0+32,'temp',{align:'right'});
     const lbl=!L.ex,arrows=[];
     /* on: removed, electrical, released (3 : 1 : 4) */
     if(p.on>.01)fade(g,p.on,()=>{
@@ -335,10 +339,10 @@ D.sim('house',function(host){
       if(lbl){lab(g,HS_L.rem,(L.hx+L.HW+L.ux)/2,L.yr-60);lab(g,HS_L.el,(L.ux+L.UW+L.px)/2,L.ye-64);lab(g,HS_L.rel,rx-40,(L.uTop-4+top)/2,{align:'right'});
         lab(g,HS_L.unit,L.ux+L.UW+20,L.ye+56,{align:'left'})}});
     /* open and off: heat flows in on its own (open: through the window; off: grown in through the walls and the window) */
-    if(p.lk>.01&&p.on<.5){const cy=(W.y0+W.y1)/2,out=L.hx+L.HW+230,ends=p.leak>=.5?[[cy-64,W.x0+40],[cy,W.x0+40],[cy+64,W.x0+40]]:[[cy,W.x0+40],[L.G-60,L.hx+L.HW-60],[L.bodyTop-30,L.hx+L.HW*.72]];
+    if(p.lk>.01&&p.on<.5)fade(g,p.lk>=.999||s==='off'||s==='off/still'?1:p.lk,()=>{const cy=(W.y0+W.y1)/2,out=L.hx+L.HW+230,ends=p.leak>=.5?[[cy-64,W.x0+40],[cy,W.x0+40],[cy+64,W.x0+40]]:[[cy,W.x0+40],[L.G-60,L.hx+L.HW-60],[L.bodyTop-30,L.hx+L.HW*.72]];
       ends.forEach(([y,x1],i)=>{const y0=p.leak>=.5?y:i===2?L.bodyTop-110:y,x0=out+(i===2&&p.leak<.5?40:0),f=p.lk,xe=x0+(x1-x0)*f,ye=y0+(y-y0)*f;
         if(Math.hypot(xe-x0,ye-y0)>2)arrows.push(arrow(g,'heat',x0,y0,xe,ye,16,{st,name:'heat in '+(i+1)}))});
-      if(!L.ex)lab(g,'heat',out+60,(p.leak>=.5?cy-64:cy)-50)}
+      if(!L.ex)lab(g,'heat',out+60,(p.leak>=.5?cy-64:cy)-50)});
     /* the account */
     const A=hsAcc(s);let rows=null;
     if(A){const Rw=L.rows,u=Rw.u;rows=[];
@@ -422,8 +426,8 @@ D.sim('tubmug',function(host){
       ghost:s==='count'||s==='energy',bars:s==='energy',grid:false,count:false,scale:TM_SCALE,cur:last.stage===s?last:null})})});
 
 /* ---------- blocks: two iron blocks in contact (slides 7, 10 and 13) ----------
-   Two iron blocks A and B (100 g each; a --metal mix, 4 px --ink; "A" and "B" inside, the --ink chips "100 g iron" under them), the
-   --temp chips above them. No thermal-energy bar (a bar empty at 20 °C would say B holds none). apart: "80 °C", "20 °C", a gap. touch:
+   Two iron blocks A and B (100 g each; a --metal mix, 4 px --ink; "A" and "B" inside, the --ink chips "100 g iron" under them) on a
+   bench (a --card2 slab, 60 px, across the room: the deck's rooms are filled, the walk's one-third rule), the --temp chips above them. No thermal-energy bar (a bar empty at 20 °C would say B holds none). apart: "80 °C", "20 °C", a gap. touch:
    the blocks slide together (700 ms), nothing else changes. flow (3 s, eased): a --heat arrow from A to B across the contact face,
    its width in proportion to the difference (30 px at 60 °C), labeled "heat"; the chips count to "50 °C" and "50 °C", the arrow
    gone at the end. equal: both 50 °C, no arrow, the caption "no net heat flows". both: two thin equal --e arrows across the contact
@@ -442,11 +446,15 @@ const BL_CAP={equal:'no net heat flows',probeA:'the same reading on A and B'};
 const BL_L={iron:BLOCK_G+NB+'g iron',heat:'heat',both:'energy passes both ways, equally',lost:'A lost '+fmt(BLOCKS.q,0)+NB+'J',gained:'B gained '+fmt(BLOCKS.qB,0)+NB+'J'};
 D.sim('blocks',function(host){
   const st=stats(),params={};BL_ST.forEach(s=>params[s]=Object.assign({},BL_P[s]));let last={};
-  function plan(R){const sum=R.mode==='full'&&R.W<900,bw=sum?220:280,bh=sum?170:200,cx=R.x0+R.W/2,gap=sum?0:440;
-    return {sum,bw,bh,cx,gap,chipY:R.y0+60,arrY:R.y0+134,top:R.y0+184,ironY:R.y0+184+bh+44,accY:R.y0+184+bh+44+100,capY:R.y1-25,
-      fits:(sum?R.H>=600:R.H>=520)&&cx-bw-gap/2-chipW(g0(),degC(80))/2>=R.x0}}
+  /* the deck's rooms are filled (the walk's one-third rule): large blocks on a 60 px bench that spans the room; the captions in the
+     arrow row, between the chips and the blocks */
+  function plan(R){const sum=R.mode==='full'&&R.W<900,bw=sum?240:340,bh=sum?190:220,cx=R.x0+R.W/2,gap=sum?0:380,top=sum?R.y0+150:R.y0+140,slab=top+bh;
+    return {sum,bw,bh,cx,gap,chipY:R.y0+46,arrY:top-40,top,slab,slabH:60,ironY:slab+60+40,accY:slab+60+40+100,capY:top-40,
+      fits:(sum?R.H>=600:R.H>=500)&&cx-bw-gap/2-chipW(g0(),degC(80))/2>=R.x0+30&&slab+60+40+30<=R.y1}}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R),ink=g.c('ink');
     const off=(1-p.bx)*L.gap/2,ax=L.cx-L.bw-off,bxx=L.cx+off,TA=p.TA,TB=p.TB,dT=TA-TB;
+    /* the bench they stand on */
+    obj(g,R.x0+30,L.slab,R.W-60,L.slabH,10,'card2',{st,name:'bench'});
     /* the blocks, their names, their masses */
     obj(g,ax,L.top,L.bw,L.bh,10,'metal',{st,name:'block A'});obj(g,bxx,L.top,L.bw,L.bh,10,'metal',{st,name:'block B'});
     lab(g,'A',ax+L.bw/2,L.top+L.bh/2,{px:48});lab(g,'B',bxx+L.bw/2,L.top+L.bh/2,{px:48});
@@ -455,20 +463,21 @@ D.sim('blocks',function(host){
     const tA=degC(TA),tB=degC(TB);chip(g,tA,ax+L.bw/2,L.chipY,'temp');chip(g,tB,bxx+L.bw/2,L.chipY,'temp');
     /* flow and sum: the heat arrow, its width in proportion to the difference */
     let aw=null;const al=Math.min(1,4*p.af)*clamp(dT/2,0,1);
-    if(al>.01&&dT>0){aw=30*dT/BLOCKS.dT0;fade(g,al,()=>{arrow(g,'heat',L.cx-110,L.arrY,L.cx+110,L.arrY,aw,{st,name:'heat A to B'});lab(g,BL_L.heat,L.cx,L.chipY)})}
+    if(al>.01&&dT>0){aw=30*dT/BLOCKS.dT0;alpha(g,al,()=>{arrow(g,'heat',L.cx-90,L.arrY,L.cx+90,L.arrY,aw,{st,name:'heat A to B'});lab(g,BL_L.heat,L.cx,L.chipY)})}
     /* both: equal arrows each way across the contact face */
     if(p.both>.01)fade(g,p.both,()=>{arrow(g,'e',L.cx-90,L.top+60,L.cx+90,L.top+60,6,{st,name:'energy A to B'});arrow(g,'e',L.cx+90,L.top+L.bh-60,L.cx-90,L.top+L.bh-60,6,{st,name:'energy B to A'});
       lab(g,BL_L.both,L.cx,L.arrY)});
     /* the probe: a small thermometer standing on B (then A), its reading chip on the outer side */
     let thx=null;if(p.thv>.01){const xB=bxx+L.bw-32,xA=ax+32,f=(1-p.ts)/2;thx=xB+(xA-xB)*f;
-      fade(g,p.thv,()=>{thermo(g,thx,R.y0+20,114,p.th,st);const rd=degC(p.th),side=p.ts>=0;chip(g,rd,side?thx+48:thx-48,R.y0+74,'temp',{align:side?'left':'right'})})}
+      fade(g,p.thv,()=>{thermo(g,thx,L.top-88,42,p.th,st);const rd=degC(p.th),side=p.ts>=0;alpha(g,half(Math.abs(p.ts)),()=>chip(g,rd,side?thx+48:thx-48,L.arrY,'temp',{align:side?'left':'right'}))})}
     /* sum: the account chips, at the end of the play only */
-    if(p.acc>=.999){chip(g,BL_L.lost,L.cx-12,L.accY,'e',{align:'right'});chip(g,BL_L.gained,L.cx+12,L.accY,'e',{align:'left'})}
-    const c=BL_CAP[s]||null;if(c)cap(g,c,L.cx,L.capY);
-    const K=keep(host,g,I,R,st,{fits:L.fits,caption:c,chips:[tA,tB],TA,TB,arrowW:aw,probe:p.thv>.5?degC(p.th):null,probeAt:p.thv>.5?(p.ts>=0?'B':'A'):null,acc:p.acc>=.999?[BL_L.lost,BL_L.gained]:null,blocks:[ax,bxx]});if(K)last=K;finish()}
+    if(p.acc>=.999&&I.k>=1){chip(g,BL_L.lost,L.cx-12,L.accY,'e',{align:'right'});chip(g,BL_L.gained,L.cx+12,L.accY,'e',{align:'left'})}
+    /* the captions stand in the arrow row; probeA's once the thermometer has crossed over (it moves through that row) */
+    const c=BL_CAP[s]&&(s!=='probeA'||p.ts<=-.999)?BL_CAP[s]:null;if(c)cap(g,c,L.cx,L.capY);
+    const K=keep(host,g,I,R,st,{fits:L.fits,caption:c,chips:[tA,tB],TA,TB,arrowW:aw,probe:p.thv>.5?degC(p.th):null,probeAt:p.thv>.5?(p.ts>=0?'B':'A'):null,acc:p.acc>=.999&&I.k>=1?[BL_L.lost,BL_L.gained]:null,blocks:[ax,bxx]});if(K)last=K;finish()}
   function parts(R,s){const L=plan(R),off=(1-BL_P[s].bx)*L.gap/2,ax=L.cx-L.bw-off,bx=L.cx+off,g=g0(),cw=Math.max(chipW(g,BL_L.gained),0);
-    const P=[[box4(ax-60,R.y0+2,bx+L.bw+60,L.ironY+32),'the blocks with their chips',4]];
-    if(BL_P[s].thv)P.push([box4(BL_P[s].ts>0?bx+L.bw-90:ax+10,R.y0+2,BL_P[s].ts>0?bx+L.bw+150:ax+90,L.top+20),'the thermometer and its reading',4]);
+    const P=[[box4(R.x0+26,R.y0+2,R.x1-26,L.ironY+32),'the blocks on their bench, with their chips',4]];
+    if(BL_P[s].thv)P.push([box4(BL_P[s].ts>0?bx+L.bw-70:ax-150,L.arrY-34,BL_P[s].ts>0?bx+L.bw+150:ax+70,L.top+20),'the thermometer and its reading',4]);
     if(s==='sum')P.push([box4(L.cx-12-cw,L.accY-32,L.cx+12+cw,L.accY+32),'the energy account',4]);return P}
   return D.canvasSim(host,{stages:BL_ST,params,draw,dur:{flow:3000,probe:2000,sum:3000},
     bounds:(p,I)=>mkBounds(parts(room(host,I),I.stage)),
@@ -489,10 +498,10 @@ const CP_CAP={heat:"the water's drop shows the energy the system took in"};
 const CP_L={cold:'slightly colder',sys:'system: the dissolving salt',sur:'surroundings',water:'water',cup:'cup',air:'air',heat:'heat'};
 D.sim('cup',function(host){
   const st=stats(),params={};CP_ST.forEach(s=>params[s]=Object.assign({},CP_P[s]));let last={};
-  function plan(R){const cx=R.x0+560,top=R.y0+90,bot=R.y0+454,tw2=210,bw=160,ws=R.y0+150;
+  function plan(R){const cx=R.x0+580,top=R.y0+90,bot=R.y0+476,tw2=210,bw=160,ws=R.y0+150;
     const xAt=(y,side)=>cx+side*(tw2+(bw-tw2)*(y-top)/(bot-top));
     const g=g0();return {cx,top,bot,tw2,bw,ws,xAt,bnd:{x0:cx-118,y0:R.y0+314,x1:cx+118,y1:bot-8},capY:R.y1-25,
-      fits:cx+tw2+26+chipW(g,CP_L.sys)<=R.x1+.5&&cx-tw2-24-chipW(g,CP_L.cold)>=R.x0}}
+      xr:cx+tw2+60,fits:cx+tw2+60+chipW(g,CP_L.sys)<=R.x1+.5&&cx-tw2-24-chipW(g,CP_L.cold)>=R.x0&&bot+12<=R.y1-25-18}}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R),ink=g.c('ink'),ctx=g.ctx;
     /* the cup and its water */
     const cupP=[[L.cx-L.tw2,L.top],[L.cx+L.tw2,L.top],[L.cx+L.bw,L.bot],[L.cx-L.bw,L.bot]];
@@ -505,7 +514,7 @@ D.sim('cup',function(host){
     /* system: the dashed boundary and its chip */
     if(p.sys>.01)fade(g,p.sys,()=>{const B=L.bnd;role('ink',()=>{ctx.save();ctx.setLineDash([14,10]);g.rrect(B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,30,null,ink,4);ctx.restore()});
       item('boundary','ink',box4(B.x0-2,B.y0-2,B.x1+2,B.y1+2),{dash:true,lw:4});
-      const yc=(B.y0+B.y1)/2,xr=L.cx+L.tw2+26;line(g,'ink',B.x1+2,yc,xr-4,yc,3,null,'system leader');chip(g,CP_L.sys,xr,yc,'ink',{align:'left'})});
+      const yc=(B.y0+B.y1)/2,xr=L.xr;line(g,'ink',B.x1+2,yc,xr-4,yc,3,null,'system leader');chip(g,CP_L.sys,xr,yc,'ink',{align:'left'})});
     /* surr: the surroundings named */
     if(p.sur>.01)fade(g,p.sur,()=>{lab(g,CP_L.water,L.cx+135,L.ws+50,{role:'muted'});lab(g,CP_L.cup,L.xAt(L.top+110,1)+40,L.top+110,{role:'muted',align:'left'});
       lab(g,CP_L.air,L.cx,R.y0+40,{role:'muted'});chip(g,CP_L.sur,L.xAt(L.top+110,1)+40,R.y0+40,'muted',{align:'left'})});
@@ -514,7 +523,7 @@ D.sim('cup',function(host){
     const c=CP_CAP[s]&&p.heat>=.5?CP_CAP[s]:null;if(c)cap(g,c,L.cx+150,L.capY);
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:c,boundary:p.sys>=.5,surr:p.sur>=.5,heat:p.heat>=.5});if(K)last=K;finish()}
   function parts(R){const L=plan(R),g=g0();return [[box4(L.xAt(L.ws+90,-1)-24-chipW(g,CP_L.cold),R.y0+10,L.cx+L.tw2+8,L.bot+4),'the cup, the salt and the water',4],
-    [box4(L.xAt(L.top+110,1)+30,R.y0+8,L.xAt(L.top+110,1)+40+chipW(g,CP_L.sys)+8,L.bnd.y1),'the labels of the system and the surroundings',4]]}
+    [box4(L.xAt(L.top+110,1)+30,R.y0+8,Math.max(L.xAt(L.top+110,1)+40+chipW(g,CP_L.sur),L.xr+chipW(g,CP_L.sys))+8,L.bnd.y1),'the labels of the system and the surroundings',4]]}
   return D.canvasSim(host,{stages:CP_ST,params,draw,dur:700,
     bounds:(p,I)=>mkBounds(parts(room(host,I))),
     units:(p,I)=>{const P=parts(room(host,I));return mkUnits(host,draw,p,I,I.stage==='still'?P.slice(0,1):P)},
@@ -522,35 +531,43 @@ D.sim('cup',function(host){
       heatArrows:s==='heat'?2:0,cur:last.stage===s?last:null})})});
 
 /* ---------- wrapper: joules and Calories (slide 9) ----------
-   label: a granola bar in its wrapper (a --card2 bar with crimped ends, 4 px --ink, "granola bar" on it) with its label box
-   "Calories" "190" in --chem. kJ: the bar moves left; beside it the unit ladder, one rung per line in --ink, "1 Cal = 1,000 cal",
-   "1 cal = 4.184 J", and the --chem chip "190 Cal ≈ 795 kJ" (190 × 1,000 × 4.184 ÷ 1,000 = 794.96, computed). drink: the bar steps
-   aside (down); a sports-drink bottle with its label "Calories" "80" in --chem; the ladder's last line hidden. */
+   label: a granola bar in its wrapper, large (a --card2 bar with crimped ends, 4 px --ink, "granola bar" on it) with its label box
+   "Calories" "190" in --chem. kJ: the bar narrows to the left; beside it the unit ladder, one rung per line in --ink, "1 Cal = 1,000
+   cal", "1 cal = 4.184 J", and the --chem chip "190 Cal ≈ 795 kJ" (190 × 1,000 × 4.184 ÷ 1,000 = 794.96, computed). drink: the bar
+   steps aside (a crossfade to a smaller bar under the ladder); a sports-drink bottle with its label "Calories" "80" in --chem; the
+   ladder's last line hidden. The pictures fill the deck's room (the walk's one-third rule). */
 const WR_ST=['label','kJ','drink'];
-const WR_P={label:{left:0,down:0,lad:0,last:0,drink:0},kJ:{left:1,down:0,lad:1,last:1,drink:0},drink:{left:1,down:1,lad:1,last:0,drink:1}};
+const WR_P={label:{nar:0,lad:0,last:0,drink:0},kJ:{nar:1,lad:1,last:1,drink:0},drink:{nar:1,lad:1,last:0,drink:1}};
 const WR_L={bar:'granola bar',cal:'Calories',l1:'1 Cal = 1,000 cal',l2:'1 cal = '+fmt(J_PER_CAL,3)+NB+'J',l3:BAR_CAL+NB+'Cal '+APPROX+' '+fmt(BAR_KJ,0)+NB+'kJ'};
 D.sim('wrapper',function(host){
   const st=stats(),params={};WR_ST.forEach(s=>params[s]=Object.assign({},WR_P[s]));let last={};
-  function plan(R){const narrow=R.W<900,ww=narrow?560:640,wh=200,cy=R.y0+R.H/2-30;
-    return {narrow,ww,wh,cy,xC:R.x0+(R.W-ww)/2,xL:R.x0+30,yU:cy-wh/2,yD:R.y1-wh-4,ladX:R.x0+800,bottle:{x:R.x0+270,y:R.y0+14,w:200},
-      fits:narrow?ww+40<=R.W:R.x0+800+chipW(g0(),WR_L.l3)<=R.x1+.5&&R.y1-wh-4>R.y0+14+340+20}}
-  function wrapperAt(g,x,y,w,h){const z=36,n=5,P=[];for(let i=0;i<=n;i++)P.push([x+(i%2?z:0),y+h*i/n]);
+  function plan(R){const narrow=R.W<900,wh=narrow?300:460,y=R.y0+(R.H-wh)/2,wL=narrow?R.W-60:R.W-60,wK=narrow?R.W-60:760,cy=R.y0+R.H/2;
+    const lx=R.x1-20-chipW(g0(),WR_L.l3);
+    return {narrow,wh,y,x:R.x0+30,wL,wK,cy,ladX:lx,pitch:150,small:{x:R.x1-20-540,y:R.y1-210,w:540,h:190},bottle:{x:R.x0+90,y:R.y0+14,w:300,h:540},
+      fits:!narrow&&lx>=R.x0+30+wK+120&&R.y1-210>cy+24+20&&R.y0+14+540<=R.y1&&R.H>=560}}
+  function wrapperAt(g,x,y,w,h){const k=clamp((h-190)/(460-190),0,1),z=36+10*k,n=5,P=[];for(let i=0;i<=n;i++)P.push([x+(i%2?z:0),y+h*i/n]);
     const Q=[];for(let i=n;i>=0;i--)Q.push([x+w-(i%2?z:0),y+h*i/n]);objPath(g,P.concat(Q),'card2',{st,name:'granola bar'});
-    lab(g,WR_L.bar,x+z+16+tw(g,WR_L.bar,36)/2,y+h/2);
-    const bx=x+w-z-24-220,by=y+(h-130)/2;role('object',()=>g.rrect(bx,by,220,130,14,g.c('card'),null));role('chem',()=>g.rrect(bx,by,220,130,14,null,g.c('chem'),3));item('label box','chem',box4(bx-1.5,by-1.5,bx+221.5,by+131.5));
-    lab(g,WR_L.cal,bx+110,by+38,{role:'chem'});lab(g,fmt(BAR_CAL,0),bx+110,by+90,{role:'chem',px:48})}
+    const bp=Math.round(36+12*k),cp=Math.round(36+16*k),np=Math.round(48+52*k),bh=130+90*k,bw=220+130*k;
+    lab(g,WR_L.bar,x+z+20+tw(g,WR_L.bar,bp)/2,y+h/2,{px:bp});
+    const bx=x+w-z-28-bw,by=y+(h-bh)/2;role('object',()=>g.rrect(bx,by,bw,bh,14,g.c('card'),null));role('chem',()=>g.rrect(bx,by,bw,bh,14,null,g.c('chem'),3));item('label box','chem',box4(bx-1.5,by-1.5,bx+bw+1.5,by+bh+1.5));
+    lab(g,WR_L.cal,bx+bw/2,by+bh*.3,{role:'chem',px:cp});lab(g,fmt(BAR_CAL,0),bx+bw/2,by+bh*.68,{role:'chem',px:np})}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R);
-    const x=L.xC+(L.xL-L.xC)*p.left,y=L.yU+(L.yD-L.yU)*p.down;wrapperAt(g,x,y,L.ww,L.wh);
-    if(p.lad>.01)fade(g,p.lad,()=>{lab(g,WR_L.l1,L.ladX,L.cy-90,{px:44,align:'left'});lab(g,WR_L.l2,L.ladX,L.cy,{px:44,align:'left'})});
-    if(p.last>.01)fade(g,p.last,()=>chip(g,WR_L.l3,L.ladX,L.cy+90,'chem',{align:'left'}));
-    if(p.drink>.01)fade(g,p.drink,()=>{const B=L.bottle,cx=B.x+B.w/2;obj(g,cx-42,B.y,84,30,8,'card2',{lw:3,name:'cap'});obj(g,cx-34,B.y+28,68,44,6,'card2',{lw:3,name:'neck'});
-      objPath(g,[[cx-34,B.y+70],[cx+34,B.y+70],[B.x+B.w,B.y+124],[B.x+B.w,B.y+340],[B.x,B.y+340],[B.x,B.y+124]],'water',{st,name:'sports-drink bottle'});
-      const lx=B.x+18,ly=B.y+170;role('object',()=>g.rrect(lx,ly,B.w-36,130,14,g.c('card'),null));role('chem',()=>g.rrect(lx,ly,B.w-36,130,14,null,g.c('chem'),3));item('label box','chem',box4(lx-1.5,ly-1.5,lx+B.w-34.5,ly+131.5));
-      lab(g,WR_L.cal,cx,ly+38,{role:'chem'});lab(g,fmt(DRINK_CAL,0),cx,ly+90,{role:'chem',px:48})});
-    const K=keep(host,g,I,R,st,{fits:L.fits,caption:null,wrapper:[Math.round(x),Math.round(y),L.ww,L.wh],ladder:p.lad>=.5?[WR_L.l1,WR_L.l2].concat(p.last>=.5?[WR_L.l3]:[]):[],drink:p.drink>=.5});if(K)last=K;finish()}
-  function parts(R,s){const L=plan(R),P=WR_P[s],x=L.xC+(L.xL-L.xC)*P.left,y=L.yU+(L.yD-L.yU)*P.down,out=[[box4(x,y,x+L.ww,y+L.wh),'the granola bar and its label',6]];
-    if(P.lad)out.push([box4(L.ladX,L.cy-90-26,L.ladX+chipW(g0(),WR_L.l3),L.cy+(P.last?120:26)),'the unit ladder',6]);
-    if(P.drink)out.push([box4(L.bottle.x,L.bottle.y,L.bottle.x+L.bottle.w,L.bottle.y+340),'the sports drink and its label',6]);return out}
+    /* the bar: label → kJ narrows it; kJ → drink crossfades it to the small bar under the ladder */
+    const w=L.wL+(L.wK-L.wL)*p.nar;let wr=[L.x,L.y,w,L.wh];
+    if(p.drink<.999)fade(g,1-p.drink,()=>wrapperAt(g,L.x,L.y,w,L.wh));
+    if(p.drink>.001){const S=L.small;fade(g,p.drink,()=>wrapperAt(g,S.x,S.y,S.w,S.h));if(p.drink>=.5)wr=[S.x,S.y,S.w,S.h]}
+    if(p.lad>.01)alpha(g,clamp(4*p.lad-3,0,1),()=>{lab(g,WR_L.l1,L.ladX,L.cy-L.pitch,{px:48,align:'left'});lab(g,WR_L.l2,L.ladX,L.cy,{px:48,align:'left'})});
+    if(p.last>.01)alpha(g,clamp(4*p.last-3,0,1),()=>chip(g,WR_L.l3,L.ladX,L.cy+L.pitch,'chem',{align:'left'}));
+    if(p.drink>.01)fade(g,p.drink,()=>{const B=L.bottle,cx=B.x+B.w/2;obj(g,cx-50,B.y,100,34,8,'card2',{lw:3,name:'cap'});obj(g,cx-40,B.y+32,80,56,6,'card2',{lw:3,name:'neck'});
+      objPath(g,[[cx-40,B.y+86],[cx+40,B.y+86],[B.x+B.w,B.y+160],[B.x+B.w,B.y+B.h],[B.x,B.y+B.h],[B.x,B.y+160]],'water',{st,name:'sports-drink bottle'});
+      const lw=B.w-60,lx=B.x+30,ly=B.y+250;role('object',()=>g.rrect(lx,ly,lw,180,14,g.c('card'),null));role('chem',()=>g.rrect(lx,ly,lw,180,14,null,g.c('chem'),3));item('label box','chem',box4(lx-1.5,ly-1.5,lx+lw+1.5,ly+181.5));
+      lab(g,WR_L.cal,cx,ly+52,{role:'chem',px:44});lab(g,fmt(DRINK_CAL,0),cx,ly+122,{role:'chem',px:72})});
+    const K=keep(host,g,I,R,st,{fits:L.fits,caption:null,wrapper:wr.map(Math.round),ladder:p.lad>=.5?[WR_L.l1,WR_L.l2].concat(p.last>=.5?[WR_L.l3]:[]):[],drink:p.drink>=.5});if(K)last=K;finish()}
+  function parts(R,s){const L=plan(R),P=WR_P[s],out=[];
+    if(P.drink){const S=L.small;out.push([box4(S.x,S.y,S.x+S.w,S.y+S.h),'the granola bar and its label',6])}
+    else{const w=L.wL+(L.wK-L.wL)*P.nar;out.push([box4(L.x,L.y,L.x+w,L.y+L.wh),'the granola bar and its label',6])}
+    if(P.lad)out.push([box4(L.ladX,L.cy-L.pitch-30,L.ladX+chipW(g0(),WR_L.l3),L.cy+(P.last?L.pitch+32:30)),'the unit ladder',6]);
+    if(P.drink)out.push([box4(L.bottle.x,L.bottle.y,L.bottle.x+L.bottle.w,L.bottle.y+L.bottle.h),'the sports drink and its label',6]);return out}
   return D.canvasSim(host,{stages:WR_ST,params,draw,dur:700,
     bounds:(p,I)=>mkBounds(parts(room(host,I),I.stage)),
     units:(p,I)=>mkUnits(host,draw,p,I,parts(room(host,I),I.stage)),
@@ -563,7 +580,8 @@ D.sim('wrapper',function(host){
    "500 kJ". car/split: the bar splits: "to the wheels" with the --ink chip "100 kJ" as an --ink arrow labeled "motion" (20%, computed),
    and the rest as three --heat arrows to "engine", "exhaust" and "air", "thermal energy" with the --ink chip "400 kJ". car/sum: the
    line "100 kJ + 400 kJ = 500 kJ" under the bars. The hand warmer (§10.1.3): hw/still: an iron hand warmer in a jacket pocket, its
-   --chem input bar "released" with the chip "6.0 kJ", turning --heat as it leaves (one --heat arrow, the bar's thickness). hw/hands:
+   --chem input bar "released" with the chip "6.0 kJ", turning --heat as it leaves (one --heat arrow, the bar's thickness, running on
+   to the panel's right side: the deck's rooms are filled; the car's fuel bar likewise runs on at car/still and draws back on car/split). hw/hands:
    a --heat arrow into a hand, "hands" with the --ink chip "3.8 kJ"; the rest still a short unlabeled stub. hw/rest: a --heat arrow
    into "pocket and air" with the --ink chip "2.2 kJ" (6.0 − 3.8, computed). */
 const AC_ST=['car/still','car/split','car/sum','hw/still','hw/hands','hw/rest'];
@@ -574,11 +592,13 @@ const AC_L={fuel:'fuel',wheels:'to the wheels',motion:'motion',te:'thermal energ
 D.sim('account',function(host){
   const st=stats(),params={};AC_ST.forEach(s=>params[s]=Object.assign({},AC_P[s]));let last={};
   const g=g0();
+  /* the deck's rooms are filled (the walk's one-third rule): the car low and large; at car/still the fuel bar runs on to the panel's
+     right side (bxL), and on car/split it draws back to the split point (bx1) as the outputs come in */
   function planCar(R){const k=.32,T=CARACC.fuel*k,tm=CARACC.wheels*k,th=CARACC.heat*k/3,y0=R.y0+104,bx0=R.x0+424,bx1=R.x0+744,sx=bx1+80,tip=R.x0+1094;
-    return {k,T,tm,th,y0,bx0,bx1,sx,tip,dy:[y0+tm/2+80,y0+tm/2+160,y0+tm/2+240],labY:R.y0+54,teY:R.y0+414,sumY:R.y1-37,
-      car:{x:R.x0+24,y:R.y0+290,w:360},fits:tip+16+tw(g,'exhaust',36)<=R.x1&&R.y0+414+30<R.y1-37-20}}
+    return {k,T,tm,th,y0,bx0,bx1,bxL:R.x1-30,sx,tip,dy:[y0+tm/2+80,y0+tm/2+160,y0+tm/2+240],labY:R.y0+54,teY:R.y0+414,sumY:R.y1-37,
+      car:{x:R.x0+24,y:R.y0+330,w:360},fits:tip+16+tw(g,'exhaust',36)<=R.x1&&R.y0+414+30<R.y1-37-20&&R.y0+330+142<=R.y1}}
   function planHw(R){const k=30,T=HWACC.released*k,th=HWACC.hands*k,tr=HWACC.rest*k,y0=R.y0+144,bx0=R.x0+364,bx1=R.x0+624,tip=R.x0+1080,rtip=R.x0+984;
-    return {k,T,th,tr,y0,bx0,bx1,tip,rtip,ry:R.y0+430,labY:R.y0+94,pocket:{x:R.x0+24,y:R.y0+190,w:300,h:300},warmer:{x:R.x0+104,y:R.y0+170,w:140,h:200},
+    return {k,T,th,tr,y0,bx0,bx1,tip,rtip,stillTip:R.x1-24,ry:R.y0+430,labY:R.y0+94,pocket:{x:R.x0+24,y:R.y0+190,w:300,h:300},warmer:{x:R.x0+104,y:R.y0+170,w:140,h:200},
       hand:{x:R.x0+1144},fits:R.x0+984+16+tw(g,AC_L.rest,36)+12+chipW(g,kJ(HWACC.rest,1))<=R.x1&&R.y1>R.y0+560}}
   function band(g,r,x0,a0,a1,x1,b0,b1,name){const ctx=g.ctx,c=col(g,r);role(r,()=>{ctx.beginPath();ctx.moveTo(x0,a0);ctx.bezierCurveTo((x0+x1)/2,a0,(x0+x1)/2,b0,x1,b0);ctx.lineTo(x1,b1);
     ctx.bezierCurveTo((x0+x1)/2,b1,(x0+x1)/2,a1,x0,a1);ctx.closePath();ctx.fillStyle=c;ctx.fill()});return item('band',r,box4(x0,Math.min(a0,b0),x1,Math.max(a1,b1)),{name:name||''})}
@@ -588,7 +608,8 @@ D.sim('account',function(host){
     obj(g,C.x,C.y,C.w,90,22,'card2',{st,name:'car'});obj(g,C.x+C.w-96,C.y+22,76,44,8,'metal',{lw:3,name:'fuel tank'});
     [C.x+80,C.x+C.w-80].forEach(x=>{role('object',()=>g.circle(x,C.y+100,40,D.mix(g.c('card2'),g.c('ink'),.6),ink,4));st.add(84);item('object','object',box4(x-42,C.y+58,x+42,C.y+142),{name:'wheel'})});
     /* the fuel's chemical energy: from the tank into the input bar */
-    band(g,'chem',C.x+C.w-20,C.y+28,C.y+60,L.bx0,L.y0,L.y0+L.T,'from the tank');bar(g,'chem',L.bx0,L.y0,L.bx1-L.bx0,L.T,{st,name:'fuel'});
+    const be=L.bxL+(L.bx1-L.bxL)*clamp(2*p.split,0,1);
+    band(g,'chem',C.x+C.w-20,C.y+28,C.y+60,L.bx0,L.y0,L.y0+L.T,'from the tank');bar(g,'chem',L.bx0,L.y0,be-L.bx0,L.T,{st,name:'fuel'});
     lab(g,AC_L.fuel,L.bx0,L.labY,{align:'left'});chip(g,kJ(CARACC.fuel),L.bx0+tw(g,AC_L.fuel,36)+16,L.labY,'chem',{align:'left'});
     if(p.split>.01)fade(g,p.split,()=>{
       arrow(g,'ink',L.bx1,L.y0+L.tm/2,L.tip,L.y0+L.tm/2,L.tm,{st,name:'motion'});lab(g,AC_L.motion,L.tip+16,L.y0+L.tm/2,{align:'left'});
@@ -608,8 +629,8 @@ D.sim('account',function(host){
     band(g,'chem',W.x+W.w,W.y+20,W.y+86,L.bx0,L.y0,L.y0+L.T,'from the warmer');bar(g,'chem',L.bx0,L.y0,L.bx1-L.bx0,L.T,{st,name:'released'});
     lab(g,AC_L.rel,L.bx0,L.labY,{align:'left'});chip(g,kJ(HWACC.released,1),L.bx0+tw(g,AC_L.rel,36)+16,L.labY,'chem',{align:'left'});
     /* still: one heat arrow as thick as the bar; hands: the hands' share to the hand, the rest a stub; rest: the stub reaches "pocket and air" */
-    if(p.hands<.01)arrow(g,'heat',L.bx1,L.y0+L.T/2,L.bx1+170,L.y0+L.T/2,L.T,{st,name:'released as heat'});
-    else fade(g,p.hands,()=>{const hy=L.y0+L.th/2;arrow(g,'heat',L.bx1,hy,L.tip,hy,L.th,{st,name:'hands'});hand(g,L.hand.x,L.y0-10);
+    if(p.hands<.999)fade(g,1-p.hands,()=>arrow(g,'heat',L.bx1,L.y0+L.T/2,L.stillTip,L.y0+L.T/2,L.T,{st,name:'released as heat'}));
+    if(p.hands>.001)fade(g,p.hands,()=>{const hy=L.y0+L.th/2;arrow(g,'heat',L.bx1,hy,L.tip,hy,L.th,{st,name:'hands'});hand(g,L.hand.x,L.y0-10);
       const hl=L.tip-60-tw(g,AC_L.hands,36)-16-chipW(g,kJ(HWACC.hands,1));lab(g,AC_L.hands,hl,L.labY,{align:'left'});chip(g,kJ(HWACC.hands,1),hl+tw(g,AC_L.hands,36)+16,L.labY,'ink',{align:'left'});
       const a0=L.y0+L.th,ry=L.ry,ex=L.bx1+120+(L.rtip-L.bx1-120)*p.rest;
       band(g,'heat',L.bx1,a0,a0+L.tr,L.bx1+120,ry-L.tr/2,ry+L.tr/2,'the rest');arrow(g,'heat',L.bx1+118,ry,Math.max(L.bx1+190,ex),ry,L.tr,{st,name:p.rest>=.5?'pocket and air':'the rest'});
@@ -617,9 +638,9 @@ D.sim('account',function(host){
     return L}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,car=s.startsWith('car'),L=car?drawCar(g,p,R,s):drawHw(g,p,R,s);
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:null,thick:car?{fuel:L.T,wheels:L.tm,heat:3*L.th}:{released:L.T,hands:L.th,rest:L.tr}});if(K)last=K;finish()}
-  function parts(R,s){if(s.startsWith('car')){const L=planCar(R),C=L.car;const P=[[box4(C.x-8,C.y-74,C.x+C.w+8,C.y+144),'the car and its fuel tank',4],[box4(L.bx0,L.labY-30,L.bx1+10,L.y0+L.T+4),'the fuel bar',4]];
+  function parts(R,s){if(s.startsWith('car')){const L=planCar(R),C=L.car;const P=[[box4(C.x-8,C.y-74,C.x+C.w+8,C.y+144),'the car and its fuel tank',4],[box4(L.bx0,L.labY-30,(AC_P[s].split?L.bx1:L.bxL)+10,L.y0+L.T+4),'the fuel bar',4]];
       if(AC_P[s].split)P.push([box4(L.bx1+30,L.labY-30,L.tip+16+tw(g,'exhaust',36),L.teY+30),'the outputs',4]);if(AC_P[s].sum)P.push([box4(L.bx0,L.sumY-26,L.tip,L.sumY+26),'the sum',4]);return P}
-    const L=planHw(R),P0=L.pocket;const P=[[box4(P0.x-8,L.warmer.y,P0.x+P0.w+8,P0.y+P0.h+60),'the hand warmer in its pocket',4],[box4(L.bx0,L.labY-30,L.bx1+190,L.y0+L.T+10),'the released bar',4]];
+    const L=planHw(R),P0=L.pocket;const P=[[box4(P0.x-8,L.warmer.y,P0.x+P0.w+8,P0.y+P0.h+60),'the hand warmer in its pocket',4],[box4(L.bx0,L.labY-30,(AC_P[s].hands?L.bx1+190:L.stillTip+4),L.y0+L.T+10),'the released bar',4]];
     if(AC_P[s].hands)P.push([box4(L.bx1+50,L.labY-30,L.hand.x+160,L.y0+L.th+40),'the hands and their share',4]);
     if(AC_P[s].rest)P.push([box4(L.bx1+110,L.ry-50,L.rtip+16+tw(g,AC_L.rest,36)+12+chipW(g,kJ(HWACC.rest,1)),L.ry+50),'the pocket and air',4]);return P}
   return D.canvasSim(host,{stages:AC_ST,params,draw,dur:700,
@@ -631,7 +652,7 @@ D.sim('account',function(host){
 
 /* ---------- engine: no engine turns all its heat into work (slide 16) ----------
    A schematic engine block (a --metal mix, 4 px --ink, "engine") between "burning fuel (hot)" (a --card2 box with a flame drawn in
-   --ink) and "cooler air" (the surroundings, --muted). still: no arrows. run: a wide --heat arrow from the fuel into the engine
+   --ink) and "cooler air" (the surroundings: a --muted outline box), three tall boxes across the room. still: no arrows. run: a wide --heat arrow from the fuel into the engine
    ("heat"); out of the engine an --ink arrow "work: moves the car", a --heat arrow "heat to the cooler air: must leave" and a thinner
    --heat arrow "friction and waste"; the --ink chip "engine's own losses: about 68 to 72%" (U.S. Department of Energy) by the heat
    arrows; the caption "not to scale" (the widths are schematic; no other percentage is drawn). better (900 ms): the "friction and
@@ -643,29 +664,36 @@ const EN_L={fuel:'burning fuel (hot)',air:'cooler air',engine:'engine',heat:'hea
   loss:"engine's own losses: about "+DOE_LOSS[0]+' to '+DOE_LOSS[1]+'%'};
 D.sim('engine',function(host){
   const st=stats(),params={};EN_ST.forEach(s=>params[s]=Object.assign({},EN_P[s]));let last={};
-  function plan(R){const g=g0();return {fuel:{x:R.x0+24,y:R.y0+184,w:240,h:220},eng:{x:R.x0+544,y:R.y0+184,w:280,h:220},ex:R.x0+828,tip:R.x0+1240,yw:R.y0+224,yl:R.y0+314,
-    capY:R.y0+30,chipY:R.y1-46,fits:R.x0+1240+16+tw(g,EN_L.air,36)<=R.x1&&R.x0+844+tw(g,EN_L.leave,36)<=R.x1&&R.H>=560}}
+  /* three tall boxes across the deck's room (the walk's one-third rule): the burning fuel, the engine, the cooler air (a --muted
+     outline: the surroundings); the work arrow leaves the engine's top; the heat that must leave and the waste flow into the air */
+  function plan(R){const g=g0(),fuel={x:R.x0+20,y:R.y0+80,w:220,h:420},eng={x:R.x0+440,y:R.y0+160,w:320,h:340},air={x:R.x1-230,y:R.y0+80,w:220,h:420};
+    return {fuel,eng,air,ex:eng.x+eng.w+4,tip:air.x-4,yw:eng.y-4,wx:eng.x+eng.w/2,yl:R.y0+260,yx:R.y0+440,labTop:R.y0+40,chipY:R.y1-46,
+      fits:R.x0+20+tw(g,EN_L.fuel,36)<R.x1-230&&eng.x+eng.w+40+tw(g,'heat to the cooler air:',36)<=air.x-16&&R.H>=560&&R.x0+20+chipW(g,EN_L.loss)<=R.x0+R.W/2}}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R),ink=g.c('ink');
     /* the fuel box and its flame */
-    const F=L.fuel;obj(g,F.x,F.y,F.w,F.h,18,'card2',{st,name:'fuel box'});lab(g,EN_L.fuel,F.x+F.w/2,F.y-36);
-    const fx=F.x+F.w/2,fy=F.y+F.h-30;objPath(g,[[fx,fy-150],[fx+30,fy-100],[fx+56,fy-60],[fx+58,fy-24],[fx+40,fy],[fx-40,fy],[fx-58,fy-24],[fx-56,fy-60],[fx-24,fy-96]],'card',{lw:3,st,name:'flame'});
+    const F=L.fuel;obj(g,F.x,F.y,F.w,F.h,18,'card2',{st,name:'fuel box'});lab(g,EN_L.fuel,F.x,L.labTop,{align:'left'});
+    const fx=F.x+F.w/2,fy=F.y+F.h/2+110;objPath(g,[[fx,fy-210],[fx+40,fy-140],[fx+76,fy-84],[fx+78,fy-34],[fx+54,fy],[fx-54,fy],[fx-78,fy-34],[fx-76,fy-84],[fx-32,fy-134]],'card',{lw:3,st,name:'flame'});
     /* the engine block */
-    const E=L.eng;obj(g,E.x,E.y,E.w,E.h,16,'metal',{st,name:'engine'});obj(g,E.x+40,E.y+30,70,90,10,'card2',{lw:3,name:'cylinder'});obj(g,E.x+E.w-110,E.y+30,70,90,10,'card2',{lw:3,name:'cylinder'});
-    lab(g,EN_L.engine,E.x+E.w/2,E.y+E.h-44);
-    lab(g,EN_L.air,L.tip+16,L.yl,{role:'muted',align:'left'});
+    const E=L.eng;obj(g,E.x,E.y,E.w,E.h,16,'metal',{st,name:'engine'});obj(g,E.x+40,E.y+40,80,120,10,'card2',{lw:3,name:'cylinder'});obj(g,E.x+E.w-120,E.y+40,80,120,10,'card2',{lw:3,name:'cylinder'});
+    lab(g,EN_L.engine,E.x+E.w/2,E.y+E.h-50);
+    /* the cooler air: the surroundings, a --muted outline */
+    const A=L.air;role('muted',()=>g.rrect(A.x,A.y,A.w,A.h,18,null,g.c('muted'),3));item('object','muted',box4(A.x-1.5,A.y-1.5,A.x+A.w+1.5,A.y+A.h+1.5),{name:'cooler air'});st.add(Math.min(A.w,A.h));
+    lab(g,EN_L.air,A.x+A.w/2,L.labTop,{role:'muted'});
     let widths=null;
-    if(p.run>.01)fade(g,p.run,()=>{const ww=20*p.waste+3*(1-p.waste);widths={in:100,work:40,leave:46,waste:Math.round(ww*10)/10};
-      arrow(g,'heat',F.x+F.w+4,F.y+F.h/2+16,E.x-4,F.y+F.h/2+16,100,{st,name:'heat into the engine'});lab(g,EN_L.heat,(F.x+F.w+E.x)/2,F.y+F.h/2+16-50-44);
-      arrow(g,'ink',L.ex,L.yw,L.tip-140,L.yw,40,{st,name:'work'});lab(g,EN_L.work,L.ex+16,L.yw-62,{align:'left'});
-      arrow(g,'heat',L.ex,L.yl,L.tip,L.yl,46,{st,name:'must leave'});lab(g,EN_L.leave,L.ex+16,L.yl+66,{align:'left'});
-      fade(g,.35+.65*p.waste,()=>arrow(g,'heat',E.x+E.w-60,E.y+E.h+4,E.x+E.w+180,E.y+E.h+100,ww,{st,name:'friction and waste'}));
-      lab(g,EN_L.waste,E.x+E.w+196,E.y+E.h+100,{align:'left'});
-      chip(g,EN_L.loss,F.x+186,L.chipY,'ink',{align:'left'})});
-    const caps=p.run>=.5?(p.waste<.5?EN_CAP.better:EN_CAP.run):[];if(caps.includes('not to scale'))cap(g,'not to scale',R.x1-8,L.capY,{align:'right'});
-    if(caps.includes(EN_CAP.better[0]))cap(g,EN_CAP.better[0],R.x0+R.W/2,L.capY);
+    if(p.run>.01)fade(g,p.run,()=>{const ww=20*p.waste+3*(1-p.waste),hy=F.y+F.h/2+40;widths={in:100,work:40,leave:46,waste:Math.round(ww*10)/10};
+      arrow(g,'heat',F.x+F.w+4,hy,E.x-4,hy,100,{st,name:'heat into the engine'});lab(g,EN_L.heat,(F.x+F.w+E.x)/2,hy-50-44);
+      arrow(g,'ink',L.wx,L.yw,L.wx,R.y0+20,40,{st,name:'work'});lab(g,EN_L.work,L.wx+44,R.y0+64,{align:'left'});
+      arrow(g,'heat',L.ex,L.yl,L.tip,L.yl,46,{st,name:'must leave'});lab(g,'heat to the cooler air:',L.ex+36,L.yl+62,{align:'left'});lab(g,'must leave',L.ex+36,L.yl+102,{align:'left'});
+      alpha(g,.35+.65*p.waste,()=>arrow(g,'heat',L.ex,L.yx,L.tip,L.yx,ww,{st,name:'friction and waste'}));
+      lab(g,EN_L.waste,L.ex+36,L.yx+52,{align:'left'});
+      chip(g,EN_L.loss,F.x,L.chipY,'ink',{align:'left'})});
+    const caps=p.run>=.5?(p.waste<.5?EN_CAP.better:EN_CAP.run):[];if(caps.includes('not to scale'))cap(g,'not to scale',R.x1-8,L.chipY,{align:'right'});
+    if(caps.includes(EN_CAP.better[0]))cap(g,EN_CAP.better[0],(L.ex+L.tip)/2,L.chipY);
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:caps.length?caps.join(' | '):null,widths});if(K)last=K;finish()}
-  function parts(R,s){const L=plan(R),g=g0(),P=[[box4(L.fuel.x,L.fuel.y-60,L.fuel.x+L.fuel.w,L.fuel.y+L.fuel.h),'the burning fuel',4],[box4(L.eng.x,L.eng.y,L.eng.x+L.eng.w,L.eng.y+L.eng.h),'the engine',4]];
-    if(EN_P[s].run)P.push([box4(L.ex+8,L.yw-86,R.x1-4,L.eng.y+L.eng.h+132),'the arrows out of the engine',4],[box4(L.fuel.x+186,L.chipY-32,L.fuel.x+186+chipW(g,EN_L.loss),L.chipY+32),"the engine's own losses",4]);
+  function parts(R,s){const L=plan(R),g=g0(),F=L.fuel,E=L.eng,A=L.air,P=[[box4(F.x,L.labTop-24,F.x+Math.max(F.w,tw(g,EN_L.fuel,36)),F.y+F.h),'the burning fuel',4],
+      [box4(E.x,E.y,E.x+E.w,E.y+E.h),'the engine',4],[box4(A.x,L.labTop-24,A.x+A.w,A.y+A.h),'the cooler air',4]];
+    if(EN_P[s].run)P.push([box4(L.wx-26,R.y0+18,L.ex+36+tw(g,EN_L.work,36)-50,E.y-2),'the work',4],[box4(L.ex,L.yl-34,L.tip,L.yx+74),'the heat that leaves',4],
+      [box4(F.x+F.w,F.y+F.h/2+40-140,E.x,F.y+F.h/2+40+52),'the heat into the engine',4],[box4(F.x,L.chipY-32,F.x+chipW(g,EN_L.loss),L.chipY+32),"the engine's own losses",4]);
     return P}
   return D.canvasSim(host,{stages:EN_ST,params,draw,dur:{still:700,run:700,better:900},
     bounds:(p,I)=>mkBounds(parts(room(host,I),I.stage)),
@@ -696,9 +724,9 @@ D.sim('ladder',function(host){
     for(let d=Math.ceil(p.lo-1e-9);d<=LD_HI;d++)line(g,'line',L.ax-70,Y(d),L.ax+70,Y(d),2,null,'gridline');
     line(g,'ink',L.ax,L.top-6,L.ax,L.bot+4,4,null,'axis');
     /* the label rows: right of the axis five rows centred on their rungs, 64 px apart; left the Sun, nitrogen and the atoms */
-    const rY=LD_RIGHT.map(k=>Y(by(k).log)),mean=rY.reduce((a,b)=>a+b,0)/rY.length;let r0=Math.max(R.y0+30,mean-2*64);if(r0+4*64>R.y1-30)r0=R.y1-30-4*64;
+    const rY=LD_RIGHT.map(k=>Y(by(k).log)),mean=rY.reduce((a,b)=>a+b,0)/rY.length;let r0=Math.max(R.y0+32,mean-2*64);if(r0+4*64>R.y1-32)r0=R.y1-32-4*64;
     const rows={};LD_RIGHT.forEach((k,i)=>rows[k]=r0+64*i);
-    rows.sun=Math.max(R.y0+30,Y(by('sun').log));rows.n2=Math.max(rows.sun+64,Y(by('n2').log));rows.rec=Math.min(L.bot,Y(by('rec').log));
+    rows.sun=Math.max(R.y0+32,Y(by('sun').log));rows.n2=Math.max(rows.sun+64,Y(by('n2').log));rows.rec=Math.min(L.bot,Y(by('rec').log));
     const labels=[];
     RUNGS.forEach(r=>{const a=shown(r,p);if(a<=.01)return;fade(g,a,()=>{const y=Y(r.log),right=LD_RIGHT.includes(r.k),ly=rows[r.k],sg=right?1:-1;
       role('ink',()=>g.rrect(L.ax-30,y-2.5,60,5,2,ink,null));st.add(60);item('rung','ink',box4(L.ax-30,y-2.5,L.ax+30,y+2.5),{name:r.k});

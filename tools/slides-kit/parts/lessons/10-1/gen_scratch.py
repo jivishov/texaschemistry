@@ -3,9 +3,8 @@
 # Each slide holds one host in the template and the room the deck gives that stage (gen_slides.py): the hook with its two-line band
 # (slide 2); the launch with its two-line band (slide 3); a wide concept slide's picture over its band b<C>0 (C caption-row lines:
 # b20 on slides 7, 8, 10, 11 and 19, b10 on slides 6, 9, 12, 15, 16 and 17: the rows the plan's captions take at 44 px); beside the 691 px side column that stops above the band
-# b10 (slide 9's Watch); slide 13's summary column; slide 18's example column (58 : 42). A label names the animation and the stage, and
-# frame 0 sets the stage. A stage the deck shows in two rooms gets a scratch slide for each (house on: the launch and slide 17's band;
-# wrapper label: slide 9's full band and beside its side column).
+# b10 (not used by 10.1's stages: slide 9's Watch covers the picture); slide 13's summary column; slide 18's example column (58 : 42). A label names the animation and the stage, and
+# frame 0 sets the stage. A stage the deck shows in two rooms gets a scratch slide for each (house on: the launch and slide 17's band).
 # Copied from parts/lessons/7-4/gen_scratch.py and adapted. Run by build.py 10 1 --scratch; never part of a repo build.
 import os
 
@@ -31,7 +30,7 @@ ROOMS = {
     'tubmug': {'*': ['b10']},
     'blocks': {'sum/still': ['sum'], 'sum': ['sum'], '*': ['b20']},
     'cup': {'*': ['b20']},
-    'wrapper': {'label': ['b10', 'sb10'], '*': ['b10']},
+    'wrapper': {'*': ['b10']},
     'account': {'hw/still': ['b10'], 'hw/hands': ['b10'], 'hw/rest': ['b10'], '*': ['b20']},
     'engine': {'*': ['b10']},
     'ladder': {'*': ['b20']},

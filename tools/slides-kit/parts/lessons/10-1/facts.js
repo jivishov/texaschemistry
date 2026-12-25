@@ -116,6 +116,9 @@ const MOVES=[['counter','still','later',900],['counter','later','never',700],
   ['cup','still','system',700],['cup','system','surr',700],['cup','surr','heat',700],['wrapper','label','kJ',700],['wrapper','kJ','drink',700],
   ['account','car/still','car/split',700],['account','car/split','car/sum',700],['account','hw/still','hw/hands',700],['account','hw/hands','hw/rest',700],
   ['engine','still','run',700],['engine','run','better',900],['ladder','top','cold',700],['ladder','cold','record',700],['ladder','record','never',700]];
+/* the presses the deck makes while a card covers the picture (the picture returns at the new stage): plan section 5 */
+const COVERED=[['tubmug','still','inside'],['cup','still','system'],['wrapper','label','kJ'],['blocks','both','probe/still'],['blocks','probe','probeA'],['engine','run','better'],
+  ['house','on','acct'],['ladder','record','never'],['blocks','touch','flow'],['house','off/still','off']];
 const PLAYS=[['blocks','touch','flow',3000],['blocks','probe/still','probe',2000],['blocks','sum/still','sum',3000],['house','off/still','off',2500]];
 const STAGES=[];const add=(sim,st,fn)=>STAGES.push([sim,st,fn]);
 const arrowsOf=(c,r)=>(c.items||[]).filter(x=>x.k==='arrow'&&(!r||x.role===r));
@@ -142,7 +145,7 @@ for(const st of ORDER.house)add('house',st,m=>{const c=m.cur||{},T=texts(c),F=T.
       rows[1].x0===rows[0].x1&&eq(rows.map(r=>r.dash),[H[5]==='removed',false,H[5]==='released'])&&m.account.sum&&near(H[0]+H[1],H[2],1e-9)}
   return [`house ${st}: the chips ${F.join(', ')} (no other °F); ${A.map(x=>x.name+' --'+x.role+' '+x.w+' px').join(', ')||'no arrows'}${H?'; the account '+accTxt:''}; the window ${c.win}; the caption "${c.caption}"`,
     !m.live&&eq(F,['75'+NB+'°F inside','100'+NB+'°F outside'])&&eq(chipsOf(c,'temp'),F)&&wOK&&accOK&&(!ins||A.length===3&&A.every(x=>x.role==='heat'))&&(on||ins||!A.length)&&
-    c.win===(st==='open'?'open':'shut')&&capOK('house',st,m,c)&&(c.arrowLabels===(c.room!=='full')),{F,A,rows:c.rows}]});
+    c.win===(st==='open'?'open':'shut')&&capOK('house',st,m,c)&&(c.arrowLabels===!(c.room==='full'&&c.R[0]<900)),{F,A,rows:c.rows}]});
 /* tubmug: the chips, one scale, the trail ratio, no grid or count, the ghost mug, the bars */
 for(const st of ORDER.tubmug)add('tubmug',st,m=>{const c=m.cur||{},T=texts(c),tr=c.trails,ratio=tr?tr.mug.reduce((a,b)=>a+b,0)/tr.mug.length/(tr.tub.reduce((a,b)=>a+b,0)/tr.tub.length):null;
   const bars=(c.items||[]).filter(x=>x.k==='bar'),dots=(c.items||[]).filter(x=>x.k==='dot');
@@ -201,4 +204,4 @@ if(STAGES.length!==49)throw new Error('facts: '+STAGES.length+' stages');
 const NO_MARKS=/…|\.\.\./;
 
 module.exports={PAGE,SRC,LIVE,IRON,PAGE_AC,PAGE_CAR,PAGE_REC,PAIR,ROOM,HOUSE,plain,roundDp,sigRound,sigOf,agrees,sep,fx,NB,MINUS,CAL,KJ,KCAL,TK,FtoK,CtoK,calToKJ,kJtoCal,
-  BL,TRAIL,CAR,R6,HW,ACCT,YOUDO,LADDER,LADDER_NAMES,ARITH,ROLE_TOKEN,eq,near,contrast,PANEL101,words,ORDER,LIVE_STAGES,CAPTIONS,MOVES,PLAYS,STAGES,NO_MARKS};
+  BL,TRAIL,CAR,R6,HW,ACCT,YOUDO,LADDER,LADDER_NAMES,ARITH,ROLE_TOKEN,eq,near,contrast,PANEL101,words,ORDER,LIVE_STAGES,CAPTIONS,MOVES,PLAYS,COVERED,STAGES,NO_MARKS};
