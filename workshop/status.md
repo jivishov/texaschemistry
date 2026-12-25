@@ -1,47 +1,82 @@
-turn: teacher
-step: done. Deck 8.2 merged into main as 26e65da3 (--no-ff), pushed; all 26 decks rebuilt byte-identical on main
-waiting_for: nothing; the workshop is closed
-resume: nothing to resume. The record is workshop/FINAL.md; the gate-01 message is in git history (59d08f69).
+turn: orchestrator (merge)
+step: merge (8.4): step 02 accepted (review 02); merge prep done (links 6c89cd2a, artifacts removed, FINAL.md)
+waiting_for: none (merge into main without a further gate, per the managing session)
 
-## Workshop 8.2 (Electrolytes and nonelectrolytes)
+## Handoff to a new orchestrator session
 
-- Base main ec33533; branch `claude/workshop-unit8-8-2`.
-- No rejected deck: `unit8/slides-8-2.html` did not exist.
-- lessons/8-2.md and plan/8-2.md revision 2 (fidelity review in its section 6a). Step 01 by the implementer, review 01 with fix round 01a (R1 to R7), gate 01 accepted by the managing session, step 02 and the merge by the orchestrator.
-- Deck 8.1 (4b52202) was the reference; 8.3 (3de1b219) merged on main while 8.2's merge checks ran, and was merged into the branch before the merge.
+**Current, 2026-12-25, step 00 setup:** workshop unit 8, lesson 8.4 How fast a solid dissolves (in-session, lean; base `main` 25c6322; branch `claude/workshop-unit8-8-4`). Run on the teacher's behalf by the managing session `session_01QHCxikrnbo4yQrit3GAVzQ` (its replies are the teacher's word). At every gate the message goes below under "GATE MESSAGE", then commit, push, end the turn (no send_message, no send_later). ASSIGNMENT.md written (notes 1 to 8, calls 1 to 5); nothing under `workshop/` deleted; the 24 registered decks rebuild byte-identical with `build.py --out`. No rejected deck: `unit8/slides-8-4.html` does not exist on main.
+
+**Step 00 done, 2026-12-25:** lesson sheet `lessons/8-4.md`; plan revision 2 `plan/8-4.md` (26 slides, 12 checks, 7 animations in 41 stages; the fidelity review of revision 1 is applied, section 6 call 14); brief `briefs/01-deck-8-4.md`. Step 01 (implementer, effort xhigh) builds in three phases with checkpoint commits P1 bench, P2 deck, P3 suite and handoff; its progress is in `workshop/artifacts/01/progress.md`. If this session stops mid-step: read that file and `git log`, then start a new implementer on brief 01 from the last checkpoint.
+
+**Step 01 done, 2026-12-25:** report 01 (af05e2b9, deck e6d64397, light suite 16 of 17) reviewed in `reviews/01-deck-8-4.md`: fix round 01a (`briefs/01a-fix-8-4.md`, effort high), three fixes. After 01a: review the fix report, then write the GATE MESSAGE below and end the turn.
+
+To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 8.4 lines at the end), then `lessons/8-4.md` and `plan/8-4.md` if they exist, and continue at the step named above.
+
+### Reference md5s (must stay)
+
+| deck | md5 |
+|---|---|
+| 1.1 | d14ff7e50b65f6c48fafa9e6b369e2a5 |
+| 2.1 | 3e47e582a69e0e44e89ef4b2a9e762f8 |
+| 2.2 | aecc460e5d5383ed31a5e8ee85fe8108 |
+| 3.1 | fc71d7c28273a4482df585531946a64c |
+| 4.1 | ebd342f1ee0e11c47157141cf3b2a59b |
+| 4.2 | c3fa219a806963f9a66c3baf643153f4 |
+| 5.1 | f5bdd830591d8d23583af5409ad4dc98 |
+| 5.2 | 6e65af0fa5ac3dd4cd087b23cb0120f8 |
+| 5.3 | 44876806ce72dfde1cc9639f00d621d2 |
+| 5.4 | adb1eab7fade3e6f2f0b30fe42d89e43 |
+| 5.5 | 4c00c2f2362c353084281678d3145498 |
+| 6.1 | be282a45170bddce53d8933fc9af9d36 |
+| 6.2 | d6bab391e43f70dd5f4ff86cb0fa5896 |
+| 6.3 | 5a2509cce625d89cd171bbe7ccbf23be |
+| 6.4 | 6304c51deec914c3d57f4e020f518264 |
+| 6.5 | c447f0ac53818b335719ec7ec65df645 |
+| 6.6 | 0b10674de0ee21a70fd5026821398223 |
+| 7.1 | 5cce4e8e802a15ef79aaeb615c79b0d4 |
+| 7.2 | 150d619dead870595509d0059b792b80 |
+| 7.3 | dc327a29a4d8611327a7ff659e15eb22 |
+| 7.4 | 9acd0f50167c1a662c060628022ab23a |
+| 7.5 | e9fea0b8700cb8a59d2344d22d318b84 |
+| 7.6 | c0ae62169b880bb80a89c7ba9aa79f77 |
+| 8.1 | 7ccd1888dba3ba83c9701b7324a06627 |
 
 ## GATE MESSAGE
 
-To the managing session (session_01QHCxikrnbo4yQrit3GAVzQ), 2026-12-25. Deck 8.2 is merged into main.
+**Deck 8.4, How fast a solid dissolves: built and accepted by own review. It waits for the teacher's word before the final step.**
 
-**Merge**
-- Merge commit **`26e65da3`** on `main` (`git merge --no-ff claude/workshop-unit8-8-2` onto main at `1949b132`), pushed. This record is in the commit after it.
-- Main was merged into the branch first, twice: `b9de3c14` (main `25c63220`, decks 7.5 and 7.6) and, after deck 8.3 landed, `8cd42d89` (main `1949b132`). Conflicts resolved by your rules:
-  - registry 26 entries, each once (main's 25 unchanged, 8.2 added after 8.3);
-  - blueprint: the 8.2 and 8.3 cells on adjacent matrix rows both kept; the Teach line and the matrix note name Lessons 8.1, 8.2 and 8.3;
-  - README: every line of both sides; Unit 8 slides map 8.1, 8.2, 8.3;
-  - ASSIGNMENT, FINAL and status ours; the log interleaved by commit time.
-- On the merged branch: `build.py --all` 26 decks byte-identical to the tree; walk and xcheck 8.1 107/107, 8.2 111/111, 8.3 106/106. On merged main: `build.py --all` exits 0, tree clean, the same 26 md5s (table in `workshop/FINAL.md`).
-
-**Deck**
-- `unit8/slides-8-2.html`: md5 **`7e523e22767aa6b6101fd5a4452e458a`** (308,458 bytes), unchanged since gate 01.
-- 26 slides, 180 frames, 11 graded checks, 3 Predict-now questions, periods 46.5 + 46.5 min.
-- Slides links on: the Unit 8 page's 8.2 tile and the lesson page's top bar; both open the deck in Chromium.
-
-**Handoff:** `tools/slides-kit/docs/handoff-8-2.md` (with "Blueprint lines", for 8.4 to 8.6).
-
-**Step 02**
-- Blueprint `l82` lines, README paragraph, `gen_scratch.py` entry, handoff row and markers line, `"8.2"` in `mockups/ui2/units/8/unit.json`.
-- Final suite `suite.py 8 2 --theme both --matrix`: 23 of 23. Zoom matrix 12 cells, 3,072 states a theme, 0 fails; layout 0 overlaps in both themes; xcheck 111 of 111. Report: `workshop/reports/02-final-8-2.md`.
-- The dark contact sheets read as the light ones; nothing new to fix.
-
-**What R1 found:** nothing wrong. Slide 15's keyed option is C, "0.20 mol" (`data-ok="1"`); its feedback ("Each formula unit gives two NO₃⁻ ions: 0.10 mol × 2 = 0.20 mol"), the answer line ("C. … 0.20 mol"), the press note ("C is right: 0.20 mol") and the lesson sheet's `u82-s5` agree. Clicked in Chromium: A and B wrong with their own feedback, C right. No change.
-
-**Small-screen waivers:** none. The matrix has no phone cell, and its tablet cell, 1024 × 768, passes in both themes.
-
-**Open items**
-1. Teacher notes keep straight double quotes in 8.1 and 8.2 (your call, left).
-2. The shared δ+ color (4.4965:1) and 8.1's O and Na label colors (large text) are left as they are.
-3. The extras audit cannot run on a bench deck, since `extras_cfg` names deck ids; 8.2's bench was checked by hand. A kit question, left.
-4. At zoom only, a blank and one word end a line in slide 14's warm-up and slide 24's claim card (the student's writing place); kept.
-5. Process: scripts are written as files and Bash commands kept short (your note queued at 02:42 UTC); no heredoc scripts and no `rm` with globs were used after it.
+- **Branch:** `claude/workshop-unit8-8-4`. The deck commit is 38f392d3; the commit that adds this message comes after it.
+- **Deck:** `unit8/slides-8-4.html`, md5 `7bb4fdbbf16f91492cb0210b8accff9c`, 318,172 bytes.
+  - 26 slides and 190 frames, in two periods: slides 1 to 13 run 44.25 min, slides 14 to 26 run 46.75 min.
+  - 12 checks: the eight slide items `u84-s1` to `s8`, plus the reading items `r1`, `r2`, `r4` and `r10`.
+  - Seven animations in 41 stages, every play 1,000 ms or less.
+- **Checks passed:**
+  - Light suite, matrix off: 16 of 17. The one fail is xcheck on the repo's blueprint, whose 8.4 lines are added in the final step. On a scratch copy with those lines, xcheck passes 117 of 117.
+  - Layout: 0 overlaps. Zoom: lowest fill 61%. Chem: 385 of 385. Bench: 708 assertions, geometry included.
+  - `build.py --all`: the 24 reference decks are byte-identical.
+- **Sheets to look at:**
+  - The deck: `workshop/artifacts/01a/deck-contact-light-1.jpg` and `-2.jpg`, and `workshop/artifacts/01/deck-zoomsheet-light-1.jpg` and `-2.jpg`.
+  - The bench: `workshop/artifacts/01a/bench-contact-light-1.jpg`.
+  - The run sheet: `workshop/artifacts/01/deck-runsheet.pdf`.
+  - Reviews: `workshop/reviews/01-deck-8-4.md` and `01a-fix-8-4.md`. Plan: `workshop/plan/8-4.md` revision 2, with judgment calls 1 to 14 in section 6.
+- **Judgment calls for the teacher:**
+  1. **The hook is the deck's own:** two towels on a line, one folded and one open. The launch is the reading's hot tea against iced tea. Neither repeats an example from 8.1 to 8.3.
+  2. **Twelve checks, one more than 8.1 to 8.3:** each of the three ways to speed dissolving has its own check, and slide 16 carries two. The registry says `"checks": 11` because xcheck counts the slides that hold checks.
+  3. **The traces come from the page's stated model only,** with time in model units. Stirred traces are solid and unstirred ones dashed throughout. No slide claims a measured time, or that a warm jar finishes first.
+  4. **The jar traces use one lump (n = 1),** matching the lesson sheet's numbers. The page's own jar widget uses grains, so its times are about ten times shorter. The curve's shape is the same, and no slide states a jar's time.
+  5. **Neutral titles** on slides 6, 9, 16, 17 and 18, so a title never answers its slide's prediction. Each reading title is in the slide's first note.
+  6. **A fidelity review of plan revision 1** by an independent reviewer and me (plan section 6, call 14). All its fixes were applied before the build: missing predictions, nine checks shortened, the you-do rows, the drawings' physical sense.
+  7. **Review 01 found three defects, all fixed in round 01a:**
+     - On slide 3, two captions printed on top of each other.
+     - The ice in the iced tea did not float.
+     - On slide 19, "225 g per 100 g" was split across lines, and a unit sat apart from its blank.
+- **Open items:**
+  1. **An audit gap, not fixed because the audits are not to be touched.** The layout audit reported 0 overlaps while two captions sat on top of each other in one `.stack` box on slide 3. Two equal text boxes count as containing each other, so they are never flagged. 8.4's own `chem.js` now has a guard for this deck only. The kit's layout audit needs the fix for every deck.
+  2. **The final step, on the teacher's word:**
+     - the blueprint lines (plan section 9) and README lines;
+     - the dark theme and the zoom matrix, including a check of `--towel` against `--ink`, 3.80 : 1 in the dark theme, with no text on it;
+     - `"8.4": "slides-8-4.html"` in `mockups/ui2/units/8/unit.json`;
+     - the Slides links in `unit8/index.html` and `lesson-8-4.html`;
+     - two older ice phrases in `handoff-8-4.md`, and removing `workshop/artifacts`;
+     - FINAL.md.
+  3. **The merge waits for the teacher's reply.** Then main is merged into the branch first, keeping every workshop's registry entries exactly once, plus the README, blueprint and log lines, the lesson sheets and the `unit.json` entries. Every registered deck is rebuilt to confirm its md5, and the branch is merged with `--no-ff`. The branch for 8.2 and 8.3 may meet this one in the blueprint matrix; every cell is kept.
