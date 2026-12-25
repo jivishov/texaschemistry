@@ -176,7 +176,7 @@ const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',htmlText=h=>String(h).replace(/<sup>([^<
       c.querySelectorAll('sub').forEach(s=>s.replaceWith(s.textContent.replace(/\d/g,d=>sub[d])));c.querySelectorAll('sup').forEach(s=>s.replaceWith(s.textContent.replace(/\d/g,d=>sup[d]).replace(/−/g,'⁻')));return c.textContent.replace(/[\s\u00a0]+/g,' ').trim()};
     return [...document.querySelectorAll('.card.check[id$="-check"], .card.check[id^="s04-q"], .card.check[id^="s24-p"]')].map(c=>({id:c.id,q:[...c.querySelectorAll('.q')].map(X).join(' '),opts:[...c.querySelectorAll('.opt')].map(o=>X(o.querySelector('span'))),
       right:[...c.querySelectorAll('.opt')].filter(o=>o.dataset.ok==='1'||o.classList.contains('right')).map(o=>o.querySelector('b').textContent),letters:[...c.querySelectorAll('.opt b')].map(b=>b.textContent),ans:X(c.querySelector('.ans')),
-      fb:[...c.querySelectorAll('.opt')].map(o=>(o.dataset.fb||'').replace(/[\s\u00a0]+/g,' ')),lay:(c.querySelector('.opts')||{dataset:{}}).dataset.lay,mode:c.dataset.mode||null,reason:X(c.querySelector('.reason')),
+      fb:[...c.querySelectorAll('.opt')].map(o=>(o.dataset.fb||'').replace(/[\s\u00a0]+/g,' ')),lay:(c.querySelector('.opts')||{dataset:{}}).dataset.lay,mode:c.dataset.mode||null,reason:X(c.querySelector('.reason')),kids:[...c.children].map(e=>e.classList[0]||e.tagName.toLowerCase()),
       fbPx:Math.min(...[...c.querySelectorAll('.fb')].map(e=>parseFloat(getComputedStyle(e).fontSize)))}))});
   const BANKID={s06:'u111-r1',s07:'u111-r2',s09:'u111-r3',s10:'u111-r4',s11:'u111-r5',s14:'u111-r6',s16:'u111-r7',s17:'u111-r11',s18:'u111-r10'};
   const RIGHT={s06:'B',s07:'C',s09:'A',s10:'C',s11:'B',s14:'A',s16:'C',s17:'B',s18:'A'};
@@ -207,6 +207,12 @@ const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',htmlText=h=>String(h).replace(/<sup>([^<
   const s24=slideFR('s24'),paF=PA.map(([id])=>s24.findIndex(x=>x.on.includes(id)));
   ok(`Predict now's answers B, A, B (the page's: ${PNQ.map(([,k])=>AG[k][1]?'agree':'disagree').join(', ')}) return on slide 24 one per frame (frames ${paF.join(', ')}), each with "Hands up if you predicted this." and the page's own feedback, cut; slide 4 gives none`,
     !paBad.length&&eq(paF,[0,1,2])&&paF.every(f=>s24[f].text.includes('Hands up if you predicted this.'))&&!PA.some(([id])=>DT[3].includes((CQ.find(x=>x.id===id)||{}).reason||'@@')),{paBad,paF});
+  /* review 01, F1 (plan slide 24 as amended): each answer frame shows its slide-4 statement word for word under "Question k", above the
+     picked chip (7.1 slide 24's form), and stays within 35 words */
+  const stBad=PA.map(([id],j)=>{const c=CQ.find(x=>x.id===id)||{},q4=(CQ.find(x=>x.id==='s04-q'+(j+1))||{}).q,f=paF[j],w=f>=0?words(s24[f].text.replace(/^Question \d\s*/,'').replace(/Question \d/,'')):99;
+    const k=c.kids||[],qi=k.indexOf('q'),oi=k.indexOf('opts');
+    return {id,q:c.q,q4,w,order:k.join(' '),ok:!!q4&&c.q===q4&&k[0]==='tag'&&qi===1&&oi>qi&&k.slice(qi,oi).every(x=>x==='q')&&w<=35}}).filter(x=>!x.ok);
+  ok(`F1: slide 24's answers each show the slide-4 statement word for word under "Question k", above the picked chip (${PA.map(([id],j)=>(CQ.find(x=>x.id===id)||{}).q).map(q=>'"'+q+'"').join(', ')}); each answer frame within 35 words`,!stBad.length,stBad);
   /* each check: alone, no answer before its answer frame; the answer frame next */
   const CK={s06:/comes through unchanged|stays the same|only the bonds/i,s07:/54 protons|xenon-131\. A fast|became a proton|proton count/i,s09:/= 21\b|\b21\./,s10:/very short reach|pull is gone|beyond its reach|it wins/i,
     s11:/adds pull|no charge|without push/i,s14:/bends toward more neutrons\.|1\.54/,s16:/phosphorus-32[^.]*beta|above the band\./i,s17:/no element beyond lead|bismuth too|decays very slowly/i,s18:/paired nucleons|held more tightly/i};
@@ -268,6 +274,32 @@ const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',htmlText=h=>String(h).replace(/<sup>([^<
   ok('B6: the hook has no caption; the chart frames say "Data: IAEA chart of nuclides (2023). Each square is one nuclide."; slide 6 "Atom colors show the element. Electrons are not drawn."',
     slideFR('s02').every(x=>!x.caps.some(c=>c.t))&&FR.filter(x=>x.hosts.some(h=>h.shown&&h.sim==='chart')).every(x=>x.caps.some(c=>c.t==='Data: IAEA chart of nuclides (2023). Each square is one nuclide.'))
     &&FR.filter(x=>x.hosts.some(h=>h.shown&&h.sim==='change'&&h.stage[0]==='c')).every(x=>x.caps.some(c=>c.t==='Atom colors show the element. Electrons are not drawn.')));
+
+  /* review 01, F2: "N = A − Z" never breaks: in student text (the slides; the print run-sheet is the notes') inside a no-wrap span on one line, in a feedback line joined by no-break spaces */
+  const NAZ=await page.evaluate(()=>{const out=[],fb=[];const tw=document.createTreeWalker(document.querySelector('#deck')||document.body,NodeFilter.SHOW_TEXT);let n;
+    while(n=tw.nextNode()){const e=n.parentElement;if(!e.closest('.slide')||e.closest('script,style,.notes'))continue;const t=n.nodeValue;if(!/N[\s\u00a0]=[\s\u00a0]A[\s\u00a0]−[\s\u00a0]Z/.test(t))continue;
+      const nw=e.closest('.nw');out.push({at:(e.closest('.slide')||{}).id+' '+((e.closest('[id]')||{}).id||''),nw:!!nw&&getComputedStyle(nw).whiteSpace==='nowrap',nb:/N\u00a0=\u00a0A\u00a0−\u00a0Z/.test(t)})}
+    document.querySelectorAll('[data-fb]').forEach(o=>{if(/N[\s\u00a0]=[\s\u00a0]A[\s\u00a0]−[\s\u00a0]Z/.test(o.dataset.fb))fb.push({at:o.id,nb:/N\u00a0=\u00a0A\u00a0−\u00a0Z/.test(o.dataset.fb)})});return {out,fb}});
+  const nazBad=NAZ.out.filter(x=>!x.nw||!x.nb).concat(NAZ.fb.filter(x=>!x.nb));
+  ok(`F2: "N = A − Z" kept on one line: ${NAZ.out.length} places in student text, each in a no-wrap span (${[...new Set(NAZ.out.map(x=>x.at))].join(', ')}), and ${NAZ.fb.length} feedback line(s) with no-break spaces (${NAZ.fb.map(x=>x.at).join(', ')})`,
+    !nazBad.length&&NAZ.out.length>=4&&['s09 s09-rule','s09 s09-ans','s12 s12-r3','s19 s19-steps'].every(a=>NAZ.out.some(x=>x.at.startsWith(a.split(' ')[0])&&x.at.includes(a.split(' ')[1]))),nazBad);
+  /* review 01, F3: slide 19's data line runs under both columns, on one line, at 34 px; on the you do the picture and its line step out */
+  const D19=[];for(const f of [0,9]){await page.evaluate(f=>Deck.go(18,f),f);await L.wait(page,300);
+    D19.push(await page.evaluate(()=>{const e=document.getElementById('s19-cap-m0'),b=document.querySelector('#s19>.body'),cs=getComputedStyle(e),r=e.getBoundingClientRect(),br=b.getBoundingClientRect(),k=br.width/b.offsetWidth;
+      return {parentIsBody:e.parentElement===b,disp:cs.display,px:parseFloat(cs.fontSize),lines:Math.round(r.height/k/parseFloat(cs.lineHeight)),spans:Math.abs(r.width-br.width)<2,lc:getComputedStyle(document.getElementById('s19-lc')).display,
+        colTop:Math.abs(document.getElementById('s19-col').getBoundingClientRect().top-br.top)<2}}))}
+  ok(`F3: slide 19's data line runs under both columns on one line at ${D19[0].px} px (frame 0: ${D19[0].lines} line); on the you do (frame 9) the picture and the line step out and the table has the whole body`,
+    D19[0].parentIsBody&&D19[0].spans&&D19[0].lines===1&&D19[0].px>=34&&D19[1].disp==='none'&&D19[1].lc==='none'&&D19[1].colTop,D19);
+  /* review 01, F4: slide 5's legend zoomed (re-flow) fits: every entry's text inside the card and the slide, with the card's margin */
+  await page.evaluate(()=>Deck.go(4,4));await L.wait(page,300);
+  const zu=await page.evaluate(()=>Deck.zoomUnits().map(u=>u.id||''));const zi=zu.indexOf('s05-leg');
+  for(let i=0;i<=zi;i++){await page.keyboard.press('.');await L.wait(page,600)}
+  const ZL=await page.evaluate(()=>{const ov=document.querySelector('.zflow'),card=ov&&ov.querySelector('.legend.card');if(!card)return null;const c=card.getBoundingClientRect(),sl=card.closest('.slide').getBoundingClientRect();
+    return {z:+getComputedStyle(ov.firstElementChild).zoom,e:[...card.querySelectorAll(':scope>span')].map(sp=>{const r=document.createRange();r.selectNodeContents(sp);const q=r.getBoundingClientRect();
+      return {t:sp.textContent.trim(),inCard:q.left>=c.left+20&&q.right<=c.right-20,inSlide:q.left>=sl.left&&q.right<=sl.right}})}});
+  await page.keyboard.press('Escape');await L.wait(page,300);
+  ok(`F4: slide 5's legend zoomed (unit ${zi+1} of frame 4, re-flow at ${ZL&&ZL.z.toFixed(2)} times): all six entries inside the card, 20 px or more from its edges, and on the slide`,
+    !!ZL&&ZL.z>1&&ZL.e.length===6&&ZL.e.every(x=>x.inCard&&x.inSlide),ZL);
 
   /* 9. B7 timers; B8 notes */
   const TM=FR.filter(x=>x.timer).map(x=>({at:x.sid+' f'+x.f,timer:x.timer,t:x.t}));

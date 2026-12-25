@@ -54,24 +54,30 @@ def nb_text(t):
     return t
 def sup_text(t):
     return re.sub(f'[{SUPD}]+', lambda m: '<sup>' + m.group(0).translate(str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹⁻', '0123456789−')) + '</sup>', t)
+# "N = A − Z" never breaks (review 01, F2): in student text a no-wrap span, in a feedback attribute non-breaking spaces
+NAZ = re.compile(r'N(?: |&nbsp;)=(?: |&nbsp;)A(?: |&nbsp;)−(?: |&nbsp;)Z')
+def naz_span(t):
+    return NAZ.sub('<span class="nw">N&nbsp;=&nbsp;A&nbsp;−&nbsp;Z</span>', t)
+def naz_nb(t):
+    return NAZ.sub('N&nbsp;=&nbsp;A&nbsp;−&nbsp;Z', t)
 def nb_html(h):
     out, skip = [], 0
     for part in re.split(r'(<[^>]+>)', h):
         if part.startswith('<'):
             if re.match(r'<(script|aside|svg|style)\b', part): skip += 1
             elif re.match(r'</(script|aside|svg|style)>', part): skip -= 1
-            part = re.sub(r'data-fb="([^"]*)"', lambda m: 'data-fb="' + nb_text(m.group(1)) + '"', part)
+            part = re.sub(r'data-fb="([^"]*)"', lambda m: 'data-fb="' + naz_nb(nb_text(m.group(1))) + '"', part)
             out.append(part)
         else:
-            out.append(part if skip else sup_text(nb_text(part)))
+            out.append(part if skip else naz_span(sup_text(nb_text(part))))
     return ''.join(out)
 # a write-frame blank keeps its punctuation (6.1)
 def gapkeep(h):
     return re.sub(r'<span class="gap"></span>([.,;:?!)])', r'<span class="gapk"><span class="gap"></span>\1</span>', h)
 # a working on screen breaks only right after its "=" (the teacher's equation rule): each piece up to and with its "=" a no-wrap span
 def eqline(s):
-    parts = s.split(' = ')
-    return ' '.join(f'<span class="nw">{p}{" =" if k < len(parts) - 1 else ""}</span>' for k, p in enumerate(parts))
+    parts = s.replace('N = A − Z', 'N\x01A − Z').split(' = ')
+    return ' '.join(f'<span class="nw">{p}{" =" if k < len(parts) - 1 else ""}</span>'.replace('\x01', ' = ') for k, p in enumerate(parts))
 def slide(sid, cls, title, sec, ref, body, notes, fr):
     per = '1' if int(sid[1:]) <= 12 else '2'
     body = gapkeep(nb_html(body))
@@ -616,7 +622,7 @@ YD = [('1. Radium-226: 88 protons, 138 neutrons. How is it likely to decay?', ''
 ydr = '\n'.join(f'        <tr><td><span class="yq">{q}</span><span class="yfa"><span class="yf" id="s19-f{k+1}">{f}</span><span class="slot ya" data-b="s19-a{k+1}" data-label="answer {k+1}">{a}</span></span></td></tr>' for k, (q, f, a) in enumerate(YD))
 S.append(slide('s19','t-example w58','Predict a decay: I do, we do, you do','Practice','Reading §11.1.3',f'''    <div class="leftcol" id="s19-lc"><div class="stack">
       {sim('s19-sim','chart','The light chart, known nuclei neutral and stable ones dark, with rings on sodium-24, 13 neutrons, and sodium-23, 12 neutrons, stable; then sodium-24\'s square turns blue with the label beta decay; then rings on fluorine-18, 9 neutrons, and fluorine-19, 10 neutrons, stable; then fluorine-18\'s square turns red-orange with the label p to n.')}
-    </div>{mcaps('s19-sim',[0],'s19-cap')}</div>
+    </div></div>
     <div class="col acc" id="s19-col">
       <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
 ''' + '\n'.join(f'        <li><span class="k">{k+1}.</span><span>{b}</span></li>' for k, b in enumerate(STEPS4)) + f'''</ol></div>
@@ -636,7 +642,8 @@ S.append(slide('s19','t-example w58','Predict a decay: I do, we do, you do','Pra
 {ydr}
         </tbody></table>
       </div>
-    </div>''',
+    </div>
+    {mcaps('s19-sim',[0],'s19-cap')}''',
  'The steps card is the page\'s method for predicting a decay: count, compare, place, choose. '
  'I do: the page\'s we10 (its check: "the IAEA chart lists sodium-24 as a beta emitter, half-life 15.0 hours"). We do: we11 (its explanation: "Too few neutrons, so too many protons: below the band. Fluorine-18 turns a proton into a neutron and becomes oxygen-18. Its positrons make PET scans possible (Lesson 11.3)."). '
  'Fluorine-18 has N = Z = 9 yet is unstable: N = Z is not enough; compare with the stable isotope. '
@@ -720,9 +727,11 @@ S.append(checkpoint('s23','Checkpoint 3','Objective 11.1.3',
    'The criteria in full: below the band means too many protons; beta decay adds a proton and moves it farther from the band; a proton must become a neutron, by giving off a positron or capturing one of its own electrons.'],
   '"every unstable nucleus sends out an electron" (' + mis(5) + ')'))
 # ---------- 24 predictions and exit ticket
-def pa(p, n, letter, right, reason, lab):
-    # the slide-4 statement is said, not shown: each answer card stays inside the 35-word budget with the hands-up line
-    return f'''      <div class="card check done" id="{p}" data-label="{lab}" data-mode="none"><p class="tag">Question {n}</p><ol class="opts" data-lay="row"><li class="opt right"><b>{letter}</b><span>{right}</span></li></ol><p class="reason">{reason}</p></div>'''
+def pa(p, n, q, letter, right, reason, lab):
+    # 7.1 slide 24's form (plan slide 24 as amended at review 01, F1): the slide-4 statement word for word under "Question k", above the
+    # picked chip; each answer frame stays inside the 35-word budget with the hands-up line
+    qs = ''.join(f'<p class="q">{x}</p>' for x in q)
+    return f'''      <div class="card check done" id="{p}" data-label="{lab}" data-mode="none"><p class="tag">Question {n}</p>{qs}<ol class="opts" data-lay="row"><li class="opt right"><b>{letter}</b><span>{right}</span></li></ol><p class="reason">{reason}</p></div>'''
 SELF = ['too many neutrons for 53 protons','78 neutrons against 74','a short-range pull holds near neighbors','beta decay: a neutron becomes a proton']
 BANK24 = ['nucleon','nuclide','strong nuclear force','proton','neutron','band of stability','neutron-to-proton ratio','radioactive','beta decay','nuclear reaction']
 SAMP = [('Sample: what holds it',['A nucleus is held together by the strong nuclear force, a short-range pull.']),
@@ -731,9 +740,9 @@ SAMP = [('Sample: what holds it',['A nucleus is held together by the strong nucl
 S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit ticket','Objectives 11.1.1 to 11.1.4',f'''    <div class="stack">
       <div class="phaseA" id="s24-A" data-label="answers">
         <div class="stack">
-{pa('s24-p1',1,'B','Disagree.','A decay can change the proton count. Iodine-131 becomes xenon-131.','answer 1')}
-{pa('s24-p2',2,'A','Agree.','Like charges repel. The strong force holds the nucleus together anyway.','answer 2')}
-{pa('s24-p3',3,'B','Disagree.','No element beyond lead has one. Neither do technetium and promethium.','answer 3')}
+{pa('s24-p1',1,Q1,'B','Disagree.','A decay can change the proton count. Iodine-131 becomes xenon-131.','answer 1')}
+{pa('s24-p2',2,Q2,'A','Agree.','Like charges repel. The strong force holds the nucleus together anyway.','answer 2')}
+{pa('s24-p3',3,Q3,'B','Disagree.','No element beyond lead has one. Neither do technetium and promethium.','answer 3')}
         </div>
         <p class="handsup">Hands up if you predicted this.</p>
       </div>
@@ -757,13 +766,13 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
         </div>
       </div>
     </div>''',
- 'Predictions from slide 4 come back first; students check their letters. The slide-4 statements are said, not shown (the 35-word budget). Each reason is the page\'s own feedback for its anticipation guide, cut. '
+ 'Predictions from slide 4 come back first; students check their letters. Each answer shows its slide-4 statement word for word above the picked chip, as in Lesson 7.1. Each reason is the page\'s own feedback for its anticipation guide, cut. '
  'Then the CER exit ticket on the driving question, which stays on screen throughout. The four starters and the word bank are the page\'s (its summary; SEP 3(A)); the page ends each starter with a gap, written here as a blank. '
  'The criteria: claim, iodine-131 has too many neutrons for its 53 protons, so it lies above the band and decays; evidence, 74 against 78 neutrons, carbon-14\'s 1.33 against carbon\'s stable 1.00 and 1.17, and half of an iodine-131 sample decays in 8.02 days; '
  'reasoning, the strong pull holds near neighbors, neutrons add pull but too many is unstable, and beta decay turns a neutron into a proton and moves the nuclide toward the band. Collect the exit tickets.',
- [dict(show=['s24-A','s24-p1'],note='Question 1 again (said): "A radioactive atom decays. Afterward, it is still the same element." Answer: B, disagree. A decay can change the proton count: iodine-131 becomes xenon-131 (slide 7). Hands up if you predicted it. Compare with the counts from slide 4.'),
-  dict(hide='s24-p1',show='s24-p2',note='Question 2 again (said): "Protons in a nucleus push each other apart." Answer: A, agree. Like charges repel; the strong force holds the nucleus together anyway (slide 10).'),
-  dict(hide='s24-p2',show='s24-p3',note='Question 3 again (said): "Every element has at least one stable isotope." Answer: B, disagree. No element beyond lead has one; neither do technetium and promethium (slide 17).'),
+ [dict(show=['s24-A','s24-p1'],note='Question 1 again, on screen: "A radioactive atom decays. Afterward, it is still the same element." Answer: B, disagree. A decay can change the proton count: iodine-131 becomes xenon-131 (slide 7). Hands up if you predicted it. Compare with the counts from slide 4.'),
+  dict(hide='s24-p1',show='s24-p2',note='Question 2 again, on screen: "Protons in a nucleus push each other apart." Answer: A, agree. Like charges repel; the strong force holds the nucleus together anyway (slide 10).'),
+  dict(hide='s24-p2',show='s24-p3',note='Question 3 again, on screen: "Every element has at least one stable isotope." Answer: B, disagree. No element beyond lead has one; neither do technetium and promethium (slide 17).'),
   dict(hide='s24-A',show=['s24-B','s24-fr'],cls={'s24-r1':'now'},note='Exit ticket on the driving question. Read the four starters aloud: what holds a nucleus, the band, too many neutrons, no longer iodine. The word bank stays up.'),
   dict(cls={'s24-r1':'done','s24-r2':'now'},timer=180,label='write 3 min',note='Three minutes of writing. Circulate: numbers in the evidence (74 and 78 neutrons, 53 and 54 protons); the pull and the push in the reasoning.'),
   dict(show='s24-check',cls={'s24-r2':'done','s24-r3':'now'},note='Self-check with the four chips: too many neutrons for 53 protons; 78 neutrons against 74; a short-range pull holds near neighbors; beta decay turns a neutron into a proton.'),

@@ -412,6 +412,10 @@ html.flow #foot,html.flow #prog{display:none}
 /* slide 19 (t-example): the chart 58%, the column 42%; on the you do the picture steps back (css-74) */
 .t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
 .t-example.w58.yd>.body{grid-template-columns:minmax(0,1fr)}
+/* slide 19: the data line runs under both columns, as on the other chart slides (review 01, F3); on the you do the picture and its line
+   step out of the grid, so the table has the whole body */
+#s19>.body{grid-template-rows:minmax(0,1fr) auto;row-gap:6px}#s19>.body>.simcap{grid-column:1/-1}
+#s19.yd>.body{grid-template-rows:minmax(0,1fr)}#s19.yd>.body>.simcap,#s19.yd>.body>#s19-lc:not(.on){display:none}
 .leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
 .leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
 .leftcol>.stack>.sim{min-height:0}
@@ -469,6 +473,9 @@ html.flow #foot,html.flow #prog{display:none}
 .legcol{display:flex;flex-direction:column;gap:20px;height:100%}.legcol.blk:not(.on){display:none}
 .legcol>.legend.card{flex:1 1 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:40px 30px;font-size:46px;padding:22px 36px}
 .legcol .legend .sw{height:64px}
+/* the legend zoomed (re-flow, review 01 F4): its two columns take their width from their entries, so the zoom stops where the widest
+   row fits, and the right margin is carried by the right column's entries, so the fit keeps it */
+.zflow .legcol>.legend.card{grid-template-columns:repeat(2,max-content);padding-right:0}.zflow .legcol>.legend.card>span:nth-child(2n){padding-right:36px}
 .legcol>.cog.card{flex:none;display:block;padding:16px 36px}.cog .tag{margin:0 0 6px}
 .cogs{list-style:none;display:flex;flex-wrap:wrap;gap:10px 40px;margin:0;padding:0;font-size:40px;line-height:1.2}.cogs i{color:var(--muted);font-style:normal}
 /* a Watch, Finish-it or On-your-own card, its question line first (bold), then one line per press; over the picture at 52 px, in the
@@ -2208,7 +2215,7 @@ D.lesson111={ELEM,CHART,CHART_DATE,NUC,CH,EN,TUG,strong,PAIRS,IOD,EGG,ATOM,VDW_P
       <p class="caprow" id="s09-p3" data-label="technetium-99m">Technetium-99m: mass number 99, atomic number 43.</p>
     </div><p class="simcap lbl" id="s09-row-m0" data-cap="s09-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
     <div class="sidecol col acc up11 w600" id="s09-side">
-      <div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A nucleus holds protons and neutrons: nucleons.</p><p class="big">Mass number A, top left: the number of nucleons.</p><p class="big">Atomic number Z, bottom left: the number of protons.</p><p class="big">Neutrons: N&nbsp;=&nbsp;A − Z.</p></div>
+      <div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A nucleus holds protons and neutrons: nucleons.</p><p class="big">Mass number A, top left: the number of nucleons.</p><p class="big">Atomic number Z, bottom left: the number of protons.</p><p class="big">Neutrons: <span class="nw">N&nbsp;=&nbsp;A&nbsp;−&nbsp;Z</span>.</p></div>
       <div class="card steps4 reg" id="s09-w" data-label="watch"><p class="tag">Watch</p><p class="wq" id="s09-w-q" data-label="the question">Iodine-131: how many of each?</p><ol class="wsteps"><li id="s09-w1" data-label="the protons">Z&nbsp;=&nbsp;53&nbsp;protons</li><li id="s09-w2" data-label="the neutrons"><span class="nw">N =</span> <span class="nw">131&nbsp;−&nbsp;53 =</span> <span class="nw">78</span> neutrons</li><li id="s09-w3" data-label="the check"><span class="nw">Check: 53&nbsp;+&nbsp;78 =</span> <span class="nw">131</span> nucleons</li></ol></div>
       <div class="card steps4 reg" id="s09-f" data-label="finish it"><p class="tag">Finish it</p><p class="wq" id="s09-f-q" data-label="the question">How many neutrons in uranium-238?</p><ol class="wsteps"><li id="s09-f1" data-label="the answer"><span class="nw">N =</span> <span class="nw">238&nbsp;−&nbsp;92 =</span> <span class="nw">146</span> neutrons</li></ol></div>
       <div class="card steps4 reg" id="s09-o" data-label="on your own"><p class="tag">On your own</p><p class="wq" id="s09-o-q" data-label="the question">Technetium-99m: how many neutrons?</p><ol class="wsteps"><li id="s09-o1" data-label="the answer"><span class="nw">99&nbsp;−&nbsp;43 =</span> <span class="nw">56</span>. The m means extra energy, not an extra particle.</li></ol></div>
@@ -2216,8 +2223,8 @@ D.lesson111={ELEM,CHART,CHART_DATE,NUC,CH,EN,TUG,strong,PAIRS,IOD,EGG,ATOM,VDW_P
     <div class="pcover pchk" id="s09-cq" data-label="check">      <div class="card check" id="s09-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q" id="s09-q">How many neutrons are in potassium-40, <span class="isn" role="img" aria-label="K, mass number 40, atomic number 19"><span class="isn-az"><span>40</span><span>19</span></span><span class="isn-s">K</span></span>?</p>
-        <ol class="opts" id="s09-opts" data-lay="row"><li class="opt" id="s09-a" data-ok="1" data-fb="Right. N&nbsp;=&nbsp;A − Z&nbsp;=&nbsp;40&nbsp;−&nbsp;19&nbsp;=&nbsp;21."><b>A</b><span>21</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="19 is the atomic number: the number of protons."><b>B</b><span>19</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="40 is the mass number: protons and neutrons together."><b>C</b><span>40</span></li></ol>
-        <div class="af"><p class="ans" id="s09-ans" data-label="answer"><span class="nw">A. N =</span> <span class="nw">A&nbsp;−&nbsp;Z =</span> <span class="nw">40&nbsp;−&nbsp;19 =</span> <span class="nw">21.</span></p><p class="fb" aria-live="polite"></p></div>
+        <ol class="opts" id="s09-opts" data-lay="row"><li class="opt" id="s09-a" data-ok="1" data-fb="Right. N&nbsp;=&nbsp;A&nbsp;−&nbsp;Z&nbsp;=&nbsp;40&nbsp;−&nbsp;19&nbsp;=&nbsp;21."><b>A</b><span>21</span></li><li class="opt" id="s09-b" data-ok="0" data-fb="19 is the atomic number: the number of protons."><b>B</b><span>19</span></li><li class="opt" id="s09-c" data-ok="0" data-fb="40 is the mass number: protons and neutrons together."><b>C</b><span>40</span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer"><span class="nw">A. <span class="nw">N&nbsp;=&nbsp;A&nbsp;−&nbsp;Z</span> =</span> <span class="nw">40&nbsp;−&nbsp;19 =</span> <span class="nw">21.</span></p><p class="fb" aria-live="polite"></p></div>
       </div></div>
     <div class="pcover" id="s09-cv" data-label="card">      <div class="card" id="s09-c1" data-label="the card"><p class="tag">Nuclides</p><p>Each kind of nucleus is a nuclide.</p><p>Iodine-127 and iodine-131 are two isotopes of iodine.</p></div></div>
   </div>
@@ -2321,7 +2328,7 @@ D.lesson111={ELEM,CHART,CHART_DATE,NUC,CH,EN,TUG,strong,PAIRS,IOD,EGG,ATOM,VDW_P
         <tbody>
           <tr><td><span class="rv" id="s12-r1" data-label="row 1"><span class="ro">Chemical change</span><span class="rx">Atoms trade partners. Every nucleus stays the same.</span></span></td></tr>
           <tr><td><span class="rv" id="s12-r2" data-label="row 2"><span class="ro">Nuclear change</span><span class="rx">A nucleus changes, so the element can change. Far more energy per mole.</span></span></td></tr>
-          <tr><td><span class="rv" id="s12-r3" data-label="row 3"><span class="ro">A nuclide</span><span class="rx">Z protons and N&nbsp;=&nbsp;A − Z neutrons.</span></span></td></tr>
+          <tr><td><span class="rv" id="s12-r3" data-label="row 3"><span class="ro">A nuclide</span><span class="rx">Z protons and <span class="nw">N&nbsp;=&nbsp;A&nbsp;−&nbsp;Z</span> neutrons.</span></span></td></tr>
           <tr><td><span class="rv" id="s12-r4" data-label="row 4"><span class="ro">Forces</span><span class="rx">A short-range pull holds nucleons. The push between protons reaches across.</span></span></td></tr>
         </tbody>
       </table>
@@ -2519,10 +2526,10 @@ D.lesson111={ELEM,CHART,CHART_DATE,NUC,CH,EN,TUG,strong,PAIRS,IOD,EGG,ATOM,VDW_P
   <div class="body">
     <div class="leftcol" id="s19-lc"><div class="stack">
       <div class="sim" id="s19-sim" data-sim="chart" aria-label="The light chart, known nuclei neutral and stable ones dark, with rings on sodium-24, 13 neutrons, and sodium-23, 12 neutrons, stable; then sodium-24's square turns blue with the label beta decay; then rings on fluorine-18, 9 neutrons, and fluorine-19, 10 neutrons, stable; then fluorine-18's square turns red-orange with the label p to n."></div>
-    </div><p class="simcap lbl" id="s19-cap-m0" data-cap="s19-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    </div></div>
     <div class="col acc" id="s19-col">
       <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
-        <li><span class="k">1.</span><span>Count Z protons and N&nbsp;=&nbsp;A − Z neutrons.</span></li>
+        <li><span class="k">1.</span><span>Count Z protons and <span class="nw">N&nbsp;=&nbsp;A&nbsp;−&nbsp;Z</span> neutrons.</span></li>
         <li><span class="k">2.</span><span>Compare with a stable isotope, or find N/Z.</span></li>
         <li><span class="k">3.</span><span>Place it: in the band, above, below, or beyond lead.</span></li>
         <li><span class="k">4.</span><span>Choose the decay that moves it toward the band.</span></li></ol></div>
@@ -2545,6 +2552,7 @@ D.lesson111={ELEM,CHART,CHART_DATE,NUC,CH,EN,TUG,strong,PAIRS,IOD,EGG,ATOM,VDW_P
         </tbody></table>
       </div>
     </div>
+    <p class="simcap lbl" id="s19-cap-m0" data-cap="s19-sim" data-k="0" data-label="model caption" data-zoom="caption"></p>
   </div>
   <aside class="notes">The steps card is the page's method for predicting a decay: count, compare, place, choose. I do: the page's we10 (its check: "the IAEA chart lists sodium-24 as a beta emitter, half-life 15.0 hours"). We do: we11 (its explanation: "Too few neutrons, so too many protons: below the band. Fluorine-18 turns a proton into a neutron and becomes oxygen-18. Its positrons make PET scans possible (Lesson 11.3)."). Fluorine-18 has N = Z = 9 yet is unstable: N = Z is not enough; compare with the stable isotope. You do: row 1 is the page's we12 ("Radium is beyond lead, where no nuclide is stable, so it mainly sheds alpha particles."); row 2 is the bank's u111-r8 ("The IAEA lists nitrogen-13 as decaying this way, half-life 9.96 minutes"; its wrong answers: oxygen-13, a neutron becoming a proton; boron-9, alpha decay; capturing a neutron); row 3 is we3 ("Even a weak nuclear change outweighs a chemical one by thousands of times."; the slip 5.9 × 10⁻⁵, upside down). On the you do the picture steps back and the table takes the slide. While circulating, check the counts first.</aside>
   <script>Deck.frames('s19',[
@@ -2673,9 +2681,9 @@ D.lesson111={ELEM,CHART,CHART_DATE,NUC,CH,EN,TUG,strong,PAIRS,IOD,EGG,ATOM,VDW_P
     <div class="stack">
       <div class="phaseA" id="s24-A" data-label="answers">
         <div class="stack">
-      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>Disagree.</span></li></ol><p class="reason">A decay can change the proton count. Iodine-131 becomes xenon-131.</p></div>
-      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>Agree.</span></li></ol><p class="reason">Like charges repel. The strong force holds the nucleus together anyway.</p></div>
-      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>Disagree.</span></li></ol><p class="reason">No element beyond lead has one. Neither do technetium and promethium.</p></div>
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">A radioactive atom decays.</p><p class="q">Afterward, it is still the same element.</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>Disagree.</span></li></ol><p class="reason">A decay can change the proton count. Iodine-131 becomes xenon-131.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">Protons in a nucleus push each other apart.</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>Agree.</span></li></ol><p class="reason">Like charges repel. The strong force holds the nucleus together anyway.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">Every element has at least one stable isotope.</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>Disagree.</span></li></ol><p class="reason">No element beyond lead has one. Neither do technetium and promethium.</p></div>
         </div>
         <p class="handsup">Hands up if you predicted this.</p>
       </div>
@@ -2702,11 +2710,11 @@ D.lesson111={ELEM,CHART,CHART_DATE,NUC,CH,EN,TUG,strong,PAIRS,IOD,EGG,ATOM,VDW_P
       </div>
     </div>
   </div>
-  <aside class="notes">Predictions from slide 4 come back first; students check their letters. The slide-4 statements are said, not shown (the 35-word budget). Each reason is the page's own feedback for its anticipation guide, cut. Then the CER exit ticket on the driving question, which stays on screen throughout. The four starters and the word bank are the page's (its summary; SEP 3(A)); the page ends each starter with a gap, written here as a blank. The criteria: claim, iodine-131 has too many neutrons for its 53 protons, so it lies above the band and decays; evidence, 74 against 78 neutrons, carbon-14's 1.33 against carbon's stable 1.00 and 1.17, and half of an iodine-131 sample decays in 8.02 days; reasoning, the strong pull holds near neighbors, neutrons add pull but too many is unstable, and beta decay turns a neutron into a proton and moves the nuclide toward the band. Collect the exit tickets.</aside>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. Each answer shows its slide-4 statement word for word above the picked chip, as in Lesson 7.1. Each reason is the page's own feedback for its anticipation guide, cut. Then the CER exit ticket on the driving question, which stays on screen throughout. The four starters and the word bank are the page's (its summary; SEP 3(A)); the page ends each starter with a gap, written here as a blank. The criteria: claim, iodine-131 has too many neutrons for its 53 protons, so it lies above the band and decays; evidence, 74 against 78 neutrons, carbon-14's 1.33 against carbon's stable 1.00 and 1.17, and half of an iodine-131 sample decays in 8.02 days; reasoning, the strong pull holds near neighbors, neutrons add pull but too many is unstable, and beta decay turns a neutron into a proton and moves the nuclide toward the band. Collect the exit tickets.</aside>
   <script>Deck.frames('s24',[
-    {show:["s24-A", "s24-p1"],t:0.5,note:"Question 1 again (said): \"A radioactive atom decays. Afterward, it is still the same element.\" Answer: B, disagree. A decay can change the proton count: iodine-131 becomes xenon-131 (slide 7). Hands up if you predicted it. Compare with the counts from slide 4."},
-    {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Question 2 again (said): \"Protons in a nucleus push each other apart.\" Answer: A, agree. Like charges repel; the strong force holds the nucleus together anyway (slide 10)."},
-    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Question 3 again (said): \"Every element has at least one stable isotope.\" Answer: B, disagree. No element beyond lead has one; neither do technetium and promethium (slide 17)."},
+    {show:["s24-A", "s24-p1"],t:0.5,note:"Question 1 again, on screen: \"A radioactive atom decays. Afterward, it is still the same element.\" Answer: B, disagree. A decay can change the proton count: iodine-131 becomes xenon-131 (slide 7). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s24-p2",hide:"s24-p1",t:0.25,note:"Question 2 again, on screen: \"Protons in a nucleus push each other apart.\" Answer: A, agree. Like charges repel; the strong force holds the nucleus together anyway (slide 10)."},
+    {show:"s24-p3",hide:"s24-p2",t:0.25,note:"Question 3 again, on screen: \"Every element has at least one stable isotope.\" Answer: B, disagree. No element beyond lead has one; neither do technetium and promethium (slide 17)."},
     {show:["s24-B", "s24-fr"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.5,note:"Exit ticket on the driving question. Read the four starters aloud: what holds a nucleus, the band, too many neutrons, no longer iodine. The word bank stays up."},
     {cls:{"s24-r1": "done", "s24-r2": "now"},timer:180,label:"write 3 min",t:3,note:"Three minutes of writing. Circulate: numbers in the evidence (74 and 78 neutrons, 53 and 54 protons); the pull and the push in the reasoning."},
     {show:"s24-check",cls:{"s24-r2": "done", "s24-r3": "now"},t:0.25,note:"Self-check with the four chips: too many neutrons for 53 protons; 78 neutrons against 74; a short-range pull holds near neighbors; beta decay turns a neutron into a proton."},

@@ -40,6 +40,10 @@
 /* slide 19 (t-example): the chart 58%, the column 42%; on the you do the picture steps back (css-74) */
 .t-example.w58>.body{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
 .t-example.w58.yd>.body{grid-template-columns:minmax(0,1fr)}
+/* slide 19: the data line runs under both columns, as on the other chart slides (review 01, F3); on the you do the picture and its line
+   step out of the grid, so the table has the whole body */
+#s19>.body{grid-template-rows:minmax(0,1fr) auto;row-gap:6px}#s19>.body>.simcap{grid-column:1/-1}
+#s19.yd>.body{grid-template-rows:minmax(0,1fr)}#s19.yd>.body>.simcap,#s19.yd>.body>#s19-lc:not(.on){display:none}
 .leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
 .leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
 .leftcol>.stack>.sim{min-height:0}
@@ -97,6 +101,9 @@
 .legcol{display:flex;flex-direction:column;gap:20px;height:100%}.legcol.blk:not(.on){display:none}
 .legcol>.legend.card{flex:1 1 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:40px 30px;font-size:46px;padding:22px 36px}
 .legcol .legend .sw{height:64px}
+/* the legend zoomed (re-flow, review 01 F4): its two columns take their width from their entries, so the zoom stops where the widest
+   row fits, and the right margin is carried by the right column's entries, so the fit keeps it */
+.zflow .legcol>.legend.card{grid-template-columns:repeat(2,max-content);padding-right:0}.zflow .legcol>.legend.card>span:nth-child(2n){padding-right:36px}
 .legcol>.cog.card{flex:none;display:block;padding:16px 36px}.cog .tag{margin:0 0 6px}
 .cogs{list-style:none;display:flex;flex-wrap:wrap;gap:10px 40px;margin:0;padding:0;font-size:40px;line-height:1.2}.cogs i{color:var(--muted);font-style:normal}
 /* a Watch, Finish-it or On-your-own card, its question line first (bold), then one line per press; over the picture at 52 px, in the

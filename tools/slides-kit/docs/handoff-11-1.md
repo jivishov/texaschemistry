@@ -2,7 +2,7 @@
 
 **Deck.** `unit11/slides-11-1.html`, Lesson 11.1 The nucleus and its stability (TEKS C.14(A), C.14(C)): 26 slides in two periods
 (period 1 = slides 1 to 12, 40 min; period 2 = slides 13 to 26, 46 min), 168 frames, 9 checks (slides 6, 7, 9, 10, 11, 14, 16, 17 and 18;
-answer letters B, C, A, C, B, A, C, B, A) and 3 Predict-now questions on slide 4 (B, A, B; their answers on slide 24), as
+answer letters B, C, A, C, B, A, C, B, A) and 3 Predict-now questions on slide 4 (B, A, B; their answers on slide 24, each under its statement word for word, 7.1's form), as
 `workshop/plan/11-1.md` revision 2 section 5 lists them (slide 11 as amended at review 01: `c12/still` opens it; 4.75 min). Built by
 `python3 build.py 11 1` from `parts/shared/` and `parts/lessons/11-1/` (markers `01-head-111`, `css-111`, `02-runtime`, `02b-shared`,
 `sims-111`, `slides-111`; `gen_slides.py` writes `slides.html`, `budget.json` and `mentions.json`, the registry's `mentions`); audited by
@@ -42,7 +42,9 @@ right one); every check stands alone with its picture hidden (`pcover pchk`) and
 steps back. Each check is cut to three of the bank's four options; the cut option and its feedback are said in the answer frame's note.
 **Rooms**: every placed stage stands in a room the bench proved (gen_scratch.py ROOMS): the hook; the launch's band; b11 under a wide
 picture (one caption row 44 px, or 40 px past 60 characters, and the model caption 34 px); beside slide 9's 600 px side column; slide 12's
-summary column (808 × 608); slide 19's 58 : 42 column. Slide 8 has no picture: its energy strip stands with the Watch and Finish-it cards.
+summary column (808 × 608); slide 19's 58 : 42 column. Since fix round 01a (review 01, F3) slide 19's data line runs under both
+columns, as on the other chart slides, so the chart's room in the deck is 803 × 608, 41 px taller than the bench's 803 × 567 (`chem.js`
+checks its four stages there); on the you do the picture and its line leave the grid. Slide 8 has no picture: its energy strip stands with the Watch and Finish-it cards.
 
 **Animations** (`parts/lessons/11-1/sims.html`): eight animations, 40 stages, none live; all are scripted drawings over `Deck.canvasSim`.
 Every moving stage opens at rest on its own frame and plays on the next press (the standing rule; review 01 refused the own-clock reveal).
@@ -96,6 +98,9 @@ The legend on slide 5 prints six entries, word for word: "proton (+)" (a `--prot
 disc), "electron (−)" (a `--beta` disc with "−"), "pull arrow" (a solid `--pull` arrow), "push arrow" (a dashed `--prot` arrow), "stable
 nucleus" (an `--ink` chart square). The arrows' meanings are slide 10's: the legend names them "pull arrow" and "push arrow", not what
 pushes, so it does not answer Predict-now Q2 (plan call 19).
+On the slide the legend is a card of two equal columns. Zoomed (re-flow), its columns take their widths from their entries and the right
+column's entries carry the right margin, so the zoom stops where the widest row, "neutron (no charge)", fits (about 1.56 times at
+1920 × 1080; fix round 01a, F4: the equal columns had let the zoomed text run off the slide). Copy that `.zflow` rule with the legend.
 
 | Token | Light | Dark | Means | 11.1 uses |
 |---|---|---|---|---|
@@ -179,7 +184,10 @@ registry's `extras_cfg` names deck ids) and runs by hand with
   on the slides, recomputed; plan section 10 item 2's forbidden list and every answer-leak and prediction-outcome assertion; the nine checks
   against the page's bank (`window.LIVE.items`: the stem, which bank option each of A, B and C is, the right one the bank's correct one,
   each feedback line the bank's for its option, cut); the words slide against `window.LIVE.gloss`; the captions, timers, notes, minutes,
-  ids, titles, templates, references and the registry; reduced motion and Back; the colors of its theme. Run once per theme
+  ids, titles, templates, references and the registry; reduced motion and Back; the colors of its theme; fix round 01a's four items
+  (slide 24's slide-4 statements word for word above the picked chips; every "N = A − Z" in student text in a no-wrap span, and
+  no-break spaces in its feedback line; slide 19's data line on one line under both columns; slide 5's legend zoomed, every entry inside
+  the card and the slide). Run once per theme
   (`node parts/lessons/11-1/chem.js light|dark` with `DECK` and `OUT`).
 - `zoomchecks.js`: the hosts and their sub-units by stage, the cover frames, the caption rows and model captions, the rule cards, the
   cards, the predictions, the routines and the checks, each a unit filling 60% or more.
@@ -195,6 +203,6 @@ registry's `extras_cfg` names deck ids) and runs by hand with
   rate slide's line that compares with them); the unchanged audit on the scratch blueprint (`workshop/artifacts/00/blueprint-additions.py`)
   passes 111 of 111. The last step writes the blueprint's numbers; no audit was changed.
 - **The light chart's plot** is set by its room's height: 31 rows of square cells between the axis titles (review 01 P1) are 13.3 px
-  (13.8 px in slide 19's column), under the plan's "about 20 px"; the labels were scaled up instead (44 px).
+  (15.2 px in slide 19's column since fix round 01a; 13.8 px before), under the plan's "about 20 px"; the labels were scaled up instead (44 px).
 - **Bounds.** Most 11.1 animations report their whole room as their drawn rect (`bounds()`), as part A did; the emptiness gate is then
   met by the room, and review 01 P5's fill was judged on the sheets.

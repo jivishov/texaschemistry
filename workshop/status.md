@@ -1,5 +1,5 @@
 turn: orchestrator
-step: 01 (part B built, e42d90d; review 01-deck: accepted after fix round 01a, F1 to F3, in progress)
+step: 01 accepted (fix round 01a F1 to F4 confirmed; deck md5 1b309975632f690c2756662783817784); next: merge main, rebuild every deck, strict suite, GATE MESSAGE
 waiting_for: nothing (in-session; the teacher gate comes after review 01)
 
 ## Handoff to a new orchestrator session
