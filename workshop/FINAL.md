@@ -6,7 +6,7 @@
 - Managing session `session_01QHCxikrnbo4yQrit3GAVzQ` ran it on the teacher's behalf. Its replies were the teacher's word here.
 - Decks 8.2 and 8.4 to 8.6 are built side by side on their own branches. 8.2's plan was read once: nothing in 8.3 repeats its hook, examples or checks.
 
-**Status:** merge prep done; merging. The managing session authorized the merge at the gate (2026-12-25, 01:40 UTC): "After step 02, merge without a further gate". No pull request. The merge record is at the end of this file.
+**Status:** merged into `main` on 2026-12-25, merge commit **`3de1b219`** (`--no-ff`). The managing session authorized it at the gate (2026-12-25, 01:40 UTC): "After step 02, merge without a further gate". No pull request. The merge record is at the end of this file.
 
 ## What is on the branch
 
@@ -59,4 +59,46 @@
 - 8.1's `fitCrops` can still shave a sliver off a chip's border at a crop edge; the teacher's word is to leave 8.1 as is.
 
 ## Merge record
-(written after the merge)
+1. **Merge prep on the branch:**
+   - `da758365`: the 8.3 Slides links were switched on (the Unit 8 page's tile, the lesson page's top-bar button); both open `slides-8-3.html` in Chromium (26 slides). `workshop/artifacts` was removed (kept in history at `5be88090`), and FINAL.md was written.
+   - `17bee4ff`: the `"8.3"` entry in the Unit 8 slides map (`mockups/ui2/units/8/unit.json`), next to main's `"8.1"`.
+2. **Main merged into the branch first:** `d2fa3d8e`, main at `25c63220` (decks 7.5 and 7.6, the 7.5 tube fix, the Unit 7 slides map). Deck 8.2 and the fix to 8.1's slide 12 title were not on main yet.
+   - The registry has 25 entries: main's 24 unchanged, plus 8.3 once.
+   - The README keeps every line of both sides; the `gen_scratch.py` row names "7.4, 8.1 and 8.3, and so do 7.5 and 7.6".
+   - The log keeps both sides' lines, interleaved by commit time. ASSIGNMENT, FINAL and status are ours.
+   - `unit8/blueprint.html`, `unit8/index.html` and the Unit 8 slides map had no conflict: main had not touched them since the branch's base.
+3. **Checks on the merged branch:**
+   - Every registered deck built with `--out`: all 25 byte-identical to the tree; no deck file differs from main's except the new 8.3.
+   - Walk and xcheck on every Unit 8 deck: 8.1 107/107, 8.3 106/106.
+4. **Merge:** `3de1b219`, `git merge --no-ff claude/workshop-unit8-8-3` onto `main` at `25c63220`. Pushed.
+5. **Rebuild on the merged `main`:** every registered deck built again: all 25 byte-identical, and the tree stays clean. The 25 md5s:
+
+| Deck | File | md5 |
+|---|---|---|
+| 1.1 | `unit1/slides-1-1.html` | `d14ff7e50b65f6c48fafa9e6b369e2a5` |
+| 2.1 | `unit2/slides-2-1.html` | `3e47e582a69e0e44e89ef4b2a9e762f8` |
+| 4.1 | `unit4/slides-4-1.html` | `ebd342f1ee0e11c47157141cf3b2a59b` |
+| 4.2 | `unit4/slides-4-2.html` | `c3fa219a806963f9a66c3baf643153f4` |
+| 5.1 | `unit5/slides-5-1.html` | `f5bdd830591d8d23583af5409ad4dc98` |
+| 5.2 | `unit5/slides-5-2.html` | `6e65af0fa5ac3dd4cd087b23cb0120f8` |
+| 5.3 | `unit5/slides-5-3.html` | `44876806ce72dfde1cc9639f00d621d2` |
+| 5.4 | `unit5/slides-5-4.html` | `adb1eab7fade3e6f2f0b30fe42d89e43` |
+| 5.5 | `unit5/slides-5-5.html` | `4c00c2f2362c353084281678d3145498` |
+| 6.1 | `unit6/slides-6-1.html` | `be282a45170bddce53d8933fc9af9d36` |
+| 6.2 | `unit6/slides-6-2.html` | `d6bab391e43f70dd5f4ff86cb0fa5896` |
+| 6.3 | `unit6/slides-6-3.html` | `5a2509cce625d89cd171bbe7ccbf23be` |
+| 6.4 | `unit6/slides-6-4.html` | `6304c51deec914c3d57f4e020f518264` |
+| 6.5 | `unit6/slides-6-5.html` | `c447f0ac53818b335719ec7ec65df645` |
+| 6.6 | `unit6/slides-6-6.html` | `0b10674de0ee21a70fd5026821398223` |
+| 7.1 | `unit7/slides-7-1.html` | `5cce4e8e802a15ef79aaeb615c79b0d4` |
+| 3.1 | `unit3/slides-3-1.html` | `fc71d7c28273a4482df585531946a64c` |
+| 2.2 | `unit2/slides-2-2.html` | `aecc460e5d5383ed31a5e8ee85fe8108` |
+| 7.3 | `unit7/slides-7-3.html` | `dc327a29a4d8611327a7ff659e15eb22` |
+| 7.2 | `unit7/slides-7-2.html` | `150d619dead870595509d0059b792b80` |
+| 7.4 | `unit7/slides-7-4.html` | `9acd0f50167c1a662c060628022ab23a` |
+| 8.1 | `unit8/slides-8-1.html` | `7ccd1888dba3ba83c9701b7324a06627` |
+| 7.5 | `unit7/slides-7-5.html` | `e9fea0b8700cb8a59d2344d22d318b84` |
+| 7.6 | `unit7/slides-7-6.html` | `c0ae62169b880bb80a89c7ba9aa79f77` |
+| 8.3 | `unit8/slides-8-3.html` | `27d7f5a58bda9ee656e469aee07c72a5` |
+
+**For 8.2's merge:** keep 8.3's registry entry after 8.1's; on the blueprint's Teach line and the note under the matrix, join the lessons ("Lessons 8.1, 8.2 and 8.3"); keep 8.3's matrix cells next to 8.2's; keep both entries in the Unit 8 slides map.
