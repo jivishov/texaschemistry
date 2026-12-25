@@ -102,7 +102,10 @@ const lab=(g,s,x,y,o)=>{o=o||{};return line(g,s,x,y,o.px||36,o.color||g.c('muted
 const say=(g,s,x,y,px,o)=>{o=o||{};return line(g,s,x,y,px,o.color||g.c('ink'),o)};
 function wrap(g,s,px,maxW){const w=String(s).split(' '),out=[];let cur='';w.forEach(x=>{const n=cur?cur+' '+x:x;if(lineW(g,n,px)<=maxW||!cur)cur=n;else{out.push(cur);cur=x}});if(cur)out.push(cur);return out}
 const rlW=(g,R,px)=>R.reduce((a,[t,c,wt])=>a+tw(g,t,px,wt),0);
+/* a run line ("Ar 1521", "Na 166 pm"): in the dry render its whole box is marked as one label, so a zoom crop takes the line whole or
+   leaves it out (8.3's chip mark, applied to a line of runs) */
 function rline(g,R,x,y,px,o){o=o||{};const w=rlW(g,R,px),x0=o.align==='center'?x-w/2:o.align==='right'?x-w:x;let xx=x0;said(g,R.map(r=>r[0]).join(''));
+  if(g.mark&&R.length>1)g.mark(x0,y-.5*px,x0+w,y+.5*px,'line');
   R.forEach(([t,c,wt])=>{if(t.trim())g.text(t,xx,y+.3*px,px,{align:'left',base:'alphabetic',color:g.c(c),wt});xx+=tw(g,t,px,wt)});return {x0,x1:x0+w,y0:y-.5*px,y1:y+.5*px,w}}
 /* a quantity chip: one or more lines (or runs) inside a rounded box; fill the color mixed .86 with --card, a 3 px outline in the color,
    solid (a data value) or dashed (an estimate); text in the color (o.ink overrides). 8.3's fix: in the dry render the box is marked as a
@@ -463,7 +466,7 @@ D.sim('graph',function(host){
     if(L.band){const b=L.band;P('band',()=>{g.rrect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,16,null,g.c('accent'),4)});facts.band=L.q==='r'?3:3;units.push(unit(b.x0-8,b.y0-8,b.x1-b.x0+16,b.y1-b.y0+16,'period 3'))}
     if(L.arrow){const a=L.arrow;P('arrow',()=>{arrow(g,a.x0,a.y0,a.x1,a.y1,g.c('ink'),5)});facts.arrow=['Cl','K']}
     if(L.guide){P('guide',()=>{const c=g.ctx;c.save();c.setLineDash([12,9]);c.beginPath();L.guide.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.lineWidth=3;c.strokeStyle=g.c('ink');c.stroke();c.restore()});facts.guide=L.guide.map(q=>SYM[q.z-1])}
-    if(L.labels.length){P('labels',()=>{L.labels.forEach(l=>{const b=l.b;if(l.kind==='two')l.lines.forEach((r,j)=>rline(g,r,b.cx,b.y0+20+j*42,36,{align:'center'}));else say(g,l.s,b.cx,b.cy,36,{align:'center'})})});
+    if(L.labels.length){P('labels',()=>{L.labels.forEach(l=>{const b=l.b;if(l.kind==='two'){l.lines.forEach((r,j)=>rline(g,r,b.cx,b.y0+20+j*42,36,{align:'center'}));if(g.mark)g.mark(b.x0,b.y0,b.x1,b.y1,'label')}else say(g,l.s,b.cx,b.cy,36,{align:'center'})})});
       facts.labels=L.labels.map(l=>l.kind==='two'?l.lines.map(r=>r.map(x=>x[0]).join('')).join(' '):l.s);
       const grp=[L.rings.length?L.rings:[]];if(L.rings.length){const bb=L.rings.map(q=>({x0:q.x-34,x1:q.x+34,y0:q.y-34,y1:q.y+34})).concat(L.labels.filter(l=>L.rings.some(r=>r.z===l.z)).map(l=>l.b));
         units.push(ub(bb.reduce(uni2),'the ringed set'))}
@@ -527,6 +530,8 @@ D.sim('ptable',function(host){
     const putQ=(key,s_,x,y,tok,o,label)=>{const b=chipBox(g,s_,x,y,o);P(key,()=>{chip(g,s_,x,y,g.c(tok),o)});units.push(ub(b,label||key));return b};
     const putW=(key,s_,x,y,o,label)=>{const b=chipBox(g,s_,x,y,o);P(key,()=>{schip(g,s_,x,y,o)});units.push(ub(b,label||key));return b};
     const chips=[];
+    /* a ringed cell with its chips as one zoom unit */
+    const cellU=(z,bs,label)=>{const q=C(z);units.push(ub(bs.reduce(uni2,{x0:q.x,y0:q.y,x1:q.x+CW,y1:q.y+CHh}),label))};
     if(s==='plain'){putW('order',PTT.order,hx,yB,{});chips.push(PTT.order)}
     /* the source line, on every colored stage, in the period 1 strip from group 4 */
     if(k){const src=GQ[k].src;P('src'+k,()=>{lab(g,src,G.cx(4),yA,{align:'left'})});facts.source=src}
@@ -538,27 +543,28 @@ D.sim('ptable',function(host){
       units.push(unit(H.x0,G.ry(2)-4,H.x1-H.x0,2*PH+6,'the legend bar'));units.push(unit(G.ll.x0-38,G.ll.y0-4,G.ll.x1-G.ll.x0+42,G.ll.y1-G.ll.y0+8,"no value"))}
     if(s==='icolor'){const b=putW('rev',PTT.rev,G.strip.x1-8,yA,{align:'right'},'the pattern reverses');chips.push(PTT.rev)}
     if(s==='rcorner'){ringZ([CORN.max,CORN.min,9]);const h=C(1),f=C(9),cs=C(CORN.max);
-      putQ('vH',rad(1)+' pm',G.cx(2)+4,yA,'rad',{align:'left'},'H 31 pm');putQ('vF',rad(9)+' pm',f.x+CW,yA,'rad',{align:'right'},'F 57 pm');
+      const bH=putQ('vH',rad(1)+' pm',G.cx(2)+4,yA,'rad',{align:'left'},'H 31 pm'),bF=putQ('vF',rad(9)+' pm',f.x+CW,yA,'rad',{align:'right'},'F 57 pm');cellU(1,[bH],'H ringed');cellU(9,[bF],'F ringed');
       const gx=G.cx(2)-1,cy=G.ll.y0+28+4;P('lead',()=>{const c=g.ctx;c.save();c.beginPath();c.moveTo(gx,cs.y+CHh+4);c.lineTo(gx,cy-30);c.lineWidth=3;c.strokeStyle=g.c('ink');c.stroke();c.restore()});
-      putQ('vCs',rad(CORN.max)+' pm',G.ll.x0+4,cy,'rad',{align:'left'},'Cs 244 pm');
+      const bCs=putQ('vCs',rad(CORN.max)+' pm',G.ll.x0+4,cy,'rad',{align:'left'},'Cs 244 pm');cellU(CORN.max,[bCs],'Cs ringed');
       putW('small',PTT.small,H.x1-8,yB,{align:'right'},'smallest');putW('big',PTT.big,H.x0+8,yC,{align:'left'},'largest');chips.push(PTT.big,PTT.small);
       facts.corners={max:SYM[CORN.max-1],min:SYM[CORN.min-1]};facts.values=[rad(CORN.max),rad(1),rad(9)]}
     if(s==='rsum'){const ax0=H.x0+16,ax1=H.x1-16,dx=G.tx-20;
       P('arrows',()=>{arrow(g,ax0,yB,ax1,yB,g.c('ink'),5);arrow(g,dx,G.ry(1)+4,dx,G.ry(7)+CHh-4,g.c('ink'),5);facts.arrows={across:[ax0,ax1],down:[G.ry(1),G.ry(7)+CHh]}});
-      units.push(unit(dx-14,G.ry(1)-6,28,7*PH+8,'the down arrow'));
-      putW('across',PTT.across,hx,yC,{},'across a period');const L=chipLines(g,PTT.down,G.ll.x1-G.ll.x0,36,12);putW('down',L,G.ll.x0+2,(G.ll.y0+G.ll.y1)/2,{align:'left',pad:12},'down a group');
+      const bA=putW('across',PTT.across,hx,yC,{},'across a period');const L=chipLines(g,PTT.down,G.ll.x1-G.ll.x0,36,12),bD=putW('down',L,G.ll.x0+2,(G.ll.y0+G.ll.y1)/2,{align:'left',pad:12},'down a group');
+      units.push(ub(uni2({x0:ax0,y0:yB-14,x1:ax1,y1:yB+14},bA),'the across arrow'));units.push(ub(uni2({x0:dx-12,y0:G.ry(1),x1:dx+12,y1:G.ry(7)+CHh},bD),'the down arrow'));
       chips.push(PTT.across,PTT.down)}
     if(s==='rank'){ringZ([11,12,17]);const xs=[];let x=H.x0+8;const L=[11,12,17].map(z=>[[SYM[z-1]+' ','ink'],[rad(z)+' pm','rad']]),ws=L.map(r=>chipW(g,[r]));
-      L.forEach((r,i)=>{putQ('v'+i,[r],x,yC,'rad',{align:'left'},SYM[[11,12,17][i]-1]);x+=ws[i]+16});
+      L.forEach((r,i)=>{const z=[11,12,17][i],b=putQ('v'+i,[r],x,yC,'rad',{align:'left'},SYM[z-1]);cellU(z,[b],SYM[z-1]+' ringed');x+=ws[i]+16});
+      units.push(unit(G.cx(1)-6,G.ry(3)-6,18*PW+10,CHh+12,'period 3'));
       const rk=RANK_R.map(z=>SYM[z-1]).join(' > ');putW('rk',rk,hx,yB,{},'the rank');chips.push(rk);facts.rank=rk}
     if(s==='ihal'||s==='ibr'){P('band',()=>{g.rrect(G.cx(17)-9,G.ry(2)-9,CW+18,6*PH-2+18,14,null,g.c("accent"),4)});units.push(unit(G.cx(17)-14,G.ry(2)-14,CW+28,6*PH+26,"group 17"));
       ringZ([9,17,53]);const L=[[9,false],[17,false],[53,true]].map(([z,u])=>[[SYM[z-1]+' ','ink'],[ien(z)+(u?' kJ/mol':''),'ien']]),ws=L.map(r=>chipW(g,[r]));let x=H.x1-8-ws.reduce((a,b)=>a+b,0)-32;
-      L.forEach((r,i)=>{putQ('h'+i,[r],x,yB,'ien',{align:'left'},['F','Cl','I'][i]);x+=ws[i]+16});
-      if(s==='ihal'){putQ('brq',[[['Br ','ink'],['?','ien']]],H.x1-8,yC,'ien',{align:'right',dash:true},'Br ?');facts.br='hidden'}
-      else{putQ('bre',[[['Br: ','ink'],['between '+BR_EST.lo+' and '+BR_EST.hi+' kJ/mol','ien']]],H.x1-8,yC,'ien',{align:'right',dash:true},'the estimate');
+      L.forEach((r,i)=>{const z=[9,17,53][i],b=putQ('h'+i,[r],x,yB,'ien',{align:'left'},['F','Cl','I'][i]);cellU(z,[b],SYM[z-1]+' ringed');x+=ws[i]+16});
+      if(s==='ihal'){const b=putQ('brq',[[['Br ','ink'],['?','ien']]],H.x1-8,yC,'ien',{align:'right',dash:true},'Br ?');facts.br='hidden'}
+      else{const be=putQ('bre',[[['Br: ','ink'],['between '+BR_EST.lo+' and '+BR_EST.hi+' kJ/mol','ien']]],H.x1-8,yC,'ien',{align:'right',dash:true},'the estimate');
         putQ('brv',[[['Br ','ink'],[ien(35)+' kJ/mol','ien']]],G.cx(17)-20,yA,'ien',{align:'right'},'Br 1140');facts.br=ien(35);facts.estimate=[BR_EST.lo,BR_EST.hi]}}
     if(s==='mgli'){ringZ([12,3]);const pad=14;
-      const rows=[[3,yB],[12,yC]];rows.forEach(([z,y])=>{let x=H.x0+8;const a=rad(z)+' pm',b=ien(z)+' kJ/mol';putQ('r'+z,a,x,y,'rad',{align:'left',pad},SYM[z-1]+' radius');x+=chipW(g,a,36,{pad})+12;putQ('i'+z,b,x,y,'ien',{align:'left',pad},SYM[z-1]+' energy')});
+      const rows=[[3,yB],[12,yC]];rows.forEach(([z,y])=>{let x=H.x0+8;const a=rad(z)+' pm',b=ien(z)+' kJ/mol';const b1=putQ('r'+z,a,x,y,'rad',{align:'left',pad},SYM[z-1]+' radius');x+=chipW(g,a,36,{pad})+12;const b2=putQ('i'+z,b,x,y,'ien',{align:'left',pad},SYM[z-1]+' energy');cellU(z,[b1,b2],SYM[z-1]+' ringed')});
       const WL=chipLines(g,PTT.mgli,H.x1-H.x0-8-(chipW(g,rad(12)+' pm',36,{pad})+12+chipW(g,ien(12)+' kJ/mol',36,{pad}))-24,36,14);putW('mgli',WL,H.x1-8,(yB+yC)/2,{align:'right',pad:14},'larger, yet higher');chips.push(PTT.mgli);
       facts.mgli={mg:[rad(12),ien(12)],li:[rad(3),ien(3)]}}
     facts.chips=chips;facts.fits=G.fits;return {parts,units,facts,fits:G.fits}}
@@ -690,6 +696,7 @@ D.sim('atom',function(host){
           else{softDisk(g,x,L.yb-r,r,st);say(g,'+'+z,x,L.yb-r,36,{align:'center',color:g.c('e')});say(g,SYM[z-1],x,L.yb-2*r-26,36,{align:'center'});facts.disks.push({z,sym:SYM[z-1],x:r2(x),r:r2(r),bottom:r2(L.yb)})}});
         rowsK.forEach((rk,j)=>{const v=rk==='lvl'?outerL(z):rk==='p'?z:rk==='i'?innerN(z):(hid?'?':rad(z));P('v'+rk+z+(hid?'q':''),()=>say(g,String(v),x,L.rowY(j),36,{align:'center',color:g.c(tok[rk])}))});
         const w=hid?110:2*r;units.push(unit(x-Math.max(w,80)/2-8,L.yb-(hid?110:2*r)-50,Math.max(w,80)+16,(hid?110:2*r)+50+14+rowsK.length*44+8,SYM[z-1]))});
+      {const D=L.zs.map((z,i)=>({x:L.xs[i],r:z===37&&s==='g1'?55:rad(z)*L.sc})),top=L.yb-Math.max(...D.map(d=>2*d.r))-50;units.push(unit(D[0].x-D[0].r-8,top,D[D.length-1].x+D[D.length-1].r+8-(D[0].x-D[0].r-8),L.yb+8-top,'the disks'))}
       units.push(unit(R.x0+2,L.rowY(0)-26,L.xs[L.xs.length-1]+120-R.x0,rowsK.length*44+12,'the rows'));
       facts.rows=rowsK.map(rk=>L.zs.map(z=>rk==='lvl'?outerL(z):rk==='p'?z:rk==='i'?innerN(z):(z===37&&s==='g1'?'?':rad(z))));facts.scale=L.sc;facts.baseline=r2(L.yb);facts.equalColumns=L.eq;
       if(rb){const x=L.xs[3],y=L.yb-2*rad(55)*L.sc-50-34,e=ATT.rbEst,v=rad(37)+' pm',we=chipW(g,e),wv=chipW(g,v),x0=x-(we+16+wv)/2;

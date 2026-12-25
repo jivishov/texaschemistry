@@ -247,7 +247,7 @@ WIC = {'ic-rad':'an atom with a dashed outer circle and a radius line','ic-cov':
        'ic-trend':'a sawtooth line that rises and falls','ic-nuc':'a nucleus with a plus sign','ic-shield':'a gray band of inner electrons between the nucleus and an outer electron',
        'ic-inner':'inner rings and an outer electron','ic-ie':'an electron leaving an atom with an arrow'}
 wcs = [f'        <div class="wcard" id="s05-w{k+1}">{use(i,"Icon: "+WIC[i],vb="0 0 160 120")}<p class="t">{t} <span class="es">({es})</span></p><p class="m">{SUP(m)}</p></div>' for k,(i,t,es,m) in enumerate(W)]
-ICAN = [('3.2.1','read radius and ionization energy graphs to find their patterns.'),('3.2.2','explain the radius trend with nuclear charge, energy levels and shielding.'),
+ICAN = [('3.2.1','read radius and ionization energy graphs to find their patterns.'),('3.2.2','explain the radius trend with nuclear charge, levels and shielding.'),
         ('3.2.3','explain the ionization energy trend with the same model.'),('3.2.4','rank elements and predict missing values from their neighbors.')]
 SW = {'nuc':'<svg class="sw" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="f-ens k-e" stroke-width="3"/></svg>',
       'el':'<svg class="sw" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" class="f-an"/><path d="M13 20h14" class="k-card" stroke-width="4"/></svg>',
@@ -261,7 +261,7 @@ S.append(slide('s05','t-words','Targets and words','Targets','Reading §3.2 Voca
 ''' + '\n'.join(f'        <li><b>{a}</b><span>{b}</span></li>' for a, b in ICAN[:2]) + '</ul></div>\n' + '''      <div class="card" id="s05-ican2" data-label="targets, period 2"><p class="tag">I can (period 2)</p><ul class="ican">
 ''' + '\n'.join(f'        <li><b>{a}</b><span>{b}</span></li>' for a, b in ICAN[2:]) + '</ul></div>\n' + '\n'.join(f'''      <div class="words w2" id="s05-w{chr(97+k)}" data-label="words {2*k+1} and {2*k+2}">
 {chr(10).join(wcs[2*k:2*k+2])}
-      </div>''' for k in range(4)) + '\n      <div class="card u3leg" id="s05-leg" data-label="color code"><p class="tag">The Unit 3 color code</p>' + ''.join(f'<div class="legrow"><p class="lbl">{a}</p><p class="chips">{b}</p></div>' for a, b in LEG) + '''</div>
+      </div>''' for k in range(4)) + '\n      <div class="card u3leg" id="s05-leg" data-label="color code"><p class="tag">The Unit 3 color code</p>' + ''.join(f'<div class="legrow"><p class="lbl">{a}</p><div class="chips">{b}</div></div>' for a, b in LEG) + '''</div>
     </div>''',
  'The four targets of Lesson 3.2. Spanish cognates from the unit glossary (GLOSS). The meanings are the glossary\'s, cut to 14 words or fewer; the covalent radius card does not say "half" and the shielding card does not say "block", since slides 6 and 9 ask students to predict them (plan call 12). '
  'The Unit 3 color code: 3.1\'s, with 3.2\'s additions. Atomic number violet, atomic radius cyan, first ionization energy magenta, an estimate in a dashed chip; the nucleus a violet disc, an electron a blue disc with a minus sign, the inner electrons a gray band; a table colored by a value: stronger color, larger value; plain cells have no value. Every color comes with its words.',
@@ -345,7 +345,7 @@ S.append(slide('s09','t-concept cw','A model with three factors','The model','Re
 {cover('s09-cv0',card('s09-c0','A model','A model explains these patterns. Sodium has 11 protons and 11 electrons.','a model'),'card')}
 {cover('s09-cv1',card('s09-c1','Not wanting','Atoms do not "want" anything. The pull of the nucleus is the real reason.','not wanting'),'card')}
 {cover('s09-cv',rulecard('s09-rule',['Three factors set the pull on the outer electrons.','More protons pull harder.','Higher levels are farther out.','Inner electrons block part of the pull.']),'rule')}
-{cover('s09-cq',check('s09','In the atom model, what is shielding?',['Outer electrons protect the nucleus from other atoms.','Neutrons block part of the protons\' pull.','Inner electrons cancel part of the nucleus\'s pull on the outer electrons.'],True,'C. In sodium, 10 inner electrons shield the outer electron from most of the pull.','C',
+{cover('s09-cq',check('s09','In the atom model, what is shielding?',['Outer electrons protect the nucleus from other atoms.','Neutrons block part of the protons\' pull.','Inner electrons cancel part of the nucleus\'s pull on the outer electrons.'],True,'C. 10 inner electrons shield sodium\'s outer electron.','C',
   ['Shielding is about the pull on the outer electrons. The inner electrons do it.','Neutrons have no charge, so they do not change the pull.','Right. In sodium, 10 inner electrons shield the outer electron from most of the pull.']),'check','pcover pchk')}''',
  'The reading\'s §3.2.2: three factors set the pull on the outer electrons, the valence electrons, and so the size. ' + MODEL + ' '
  'Misconception 3 (' + MC[3] + '). The Unit 2 shorthand "an atom wants a full level" is not a reason: atoms want nothing; the pull of the nucleus is the reason.',
@@ -366,7 +366,7 @@ S.append(slide('s10','t-concept wide','Across a period, atoms shrink','Across a 
 {cover('s10-cv1',card('s10-c1','Predict','Each step also adds one electron. Which level does it join?','predict'),'card')}
 {cover('s10-cv2',lines('s10-c2','The model misses a detail',['From gallium, 122 pm, to bromine, 120 pm, the radius barely changes.','A model can explain the main pattern and still miss details.'],'a detail'),'card')}
 {cover('s10-cv',rulecard('s10-rule',['Across a period, the nuclear charge increases.','The inner electrons stay the same.','The outer electrons are pulled closer, so atoms get smaller.']),'rule')}
-{cover('s10-cq',check('s10','Chlorine (102 pm) is smaller than sodium (166 pm). Why?',['Its extra electrons attract each other.','It has 6 more protons on the same level, with the same 10 inner electrons.','Its outer electrons are in a lower level.'],True,'B. The pull on level 3 is stronger, so its electrons are drawn closer.','B',
+{cover('s10-cq',check('s10','Chlorine (102 pm) is smaller than sodium (166 pm). Why?',['Its extra electrons attract each other.','It has 6 more protons on the same level, with the same 10 inner electrons.','Its outer electrons are in a lower level.'],True,'B. A stronger pull draws level 3 closer.','B',
   ['Electrons repel each other. The extra protons pull the outer level closer.','Right. The pull on level 3 is stronger, so its electrons are drawn closer.','Both atoms are in period 3. Both have their outer electrons in level 3.']),'check','pcover pchk')}''',
  'The reading\'s §3.2.2, across a period. Electrons in the same level shield each other very little. The rows of disks are drawn to scale from covalent radii; the pair carries the model caption. '
  'The flat stretch from gallium (122 pm) to bromine (120 pm): the d electrons that cause it are beyond this course (SEP 2(A)): a model can explain the main pattern and still miss details. '
@@ -386,7 +386,7 @@ S.append(slide('s11','t-concept wide','Down a group, atoms grow','Down a group',
 {cover('s11-cv0',card('s11-c0','Group 1','Down group 1, each element adds a new energy level.','group 1'),'card')}
 {cover('s11-cv1',card('s11-c1','Protons attract','Protons attract electrons. They never push them away. The added distance wins.','protons attract'),'card')}
 {cover('s11-cv',rulecard('s11-rule',['Down a group, each element adds an energy level.','Extra inner electrons shield the extra protons.','The outer electrons are farther out, so atoms get larger.']),'rule')}
-{cover('s11-cq',check('s11','Cesium (55 protons) is larger than lithium (3 protons). Why?',['Its outer electron is in level 6, shielded by 54 inner electrons.','The extra protons push the electrons outward.','It has fewer inner electrons.'],True,'A. The higher level is farther out. Inner electrons cancel most of the extra charge.','A',
+{cover('s11-cq',check('s11','Cesium (55 protons) is larger than lithium (3 protons). Why?',['Its outer electron is in level 6, shielded by 54 inner electrons.','The extra protons push the electrons outward.','It has fewer inner electrons.'],True,'A. Level 6 is farther out, and inner electrons shield the extra charge.','A',
   ['Right. The higher level is farther out. Inner electrons cancel most of the extra charge.','Protons attract electrons. The atom is larger because its outer electron is in a higher level.','Cesium has 54 inner electrons and lithium has 2.']),'check','pcover pchk')}''',
  'The reading\'s §3.2.2, down a group, and its Try it (estimate a hidden value from its neighbors; the reference value is not a measurement students made). The rows of disks are drawn to scale from covalent radii; rubidium\'s disk stays a dashed square with a question mark, with no size, until its value is revealed. '
  'Misconception 4 (' + MC[4] + '). '
@@ -546,9 +546,9 @@ S.append(slide('s18','t-example w58','Size and energy: I do, we do, you do','Pra
  'For a wrong step, the reading\'s message: "' + 'Not yet. Check which value is larger, then redo the subtraction or division step by step.' + '" Extension for a fast finisher (the reading\'s Finish it, §3.2.1): how many times wider is potassium than fluorine? 203 pm ÷ 57 pm = 3.56, about 3.6.',
  [dict(show='s18-steps',stage='s18-sim:p3cmp',focus='s18-steps',note='The steps of every task today: write both values with their units; subtract the smaller from the larger, or divide; keep the unit, pm or kJ/mol; explain with the three factors.'),
   dict(show=['s18-i','s18-i1'],stage='s18-sim:p3cmp',focus='s18-sim',note='I do: how much smaller is a chlorine atom than a sodium atom? Think aloud: step 1, sodium 166 pm and chlorine 102 pm from the models. Step 2, subtract the smaller from the larger.'),
-  dict(show=['s18-i2','s18-i3'],note='166 pm − 102 pm = 64 pm. Keep the unit. Six more protons, the same shielding: the outer level is pulled 64 pm closer.'),
+  dict(show=['s18-i2','s18-i3'],stage='s18-sim:p3cmp',note='166 pm − 102 pm = 64 pm. Keep the unit. Six more protons, the same shielding: the outer level is pulled 64 pm closer.'),
   dict(hide=['s18-steps','s18-i1','s18-i2','s18-i3','s18-sim'],show=['s18-w','s18-w1','s18-sim2'],stage='s18-sim2:iark',note='We do: argon is 1521 kJ/mol and potassium 419 kJ/mol; how large is the drop? Students say each step before the press: the larger value first, then subtract.'),
-  dict(show=['s18-w2','s18-w3'],note='1521 kJ/mol − 419 kJ/mol = 1102 kJ/mol. Potassium\'s electron starts level 4, farther out and shielded. For a wrong step: "Not yet. Check which value is larger, then redo the subtraction or division step by step."'),
+  dict(show=['s18-w2','s18-w3'],stage='s18-sim2:iark',note='1521 kJ/mol − 419 kJ/mol = 1102 kJ/mol. Potassium\'s electron starts level 4, farther out and shielded. For a wrong step: "Not yet. Check which value is larger, then redo the subtraction or division step by step."'),
   dict(hide=['s18-w','s18-i','s18-sim2'],show=['s18-yq','s18-yd','s18-steps'],note='You do: three tasks in the notebook. The steps card comes back beside them. Show each step and write the units. Each row has a sentence frame; the word bank is for all three. Read the three rows aloud.'),
   dict(timer=240,label='timer 4 min',note='Four minutes of silent work. Circulate and read the setups, not the numbers. Fast finishers: 203 pm ÷ 57 pm, how many times wider is potassium than fluorine?'),
   dict(show='s18-a1',note='128 pm − 57 pm = 71 pm. Fluorine is 71 pm smaller: more protons on the same level.'),
@@ -608,7 +608,7 @@ S.append(checkpoint('s21','Checkpoint 2','Objective 3.2.2',
   ['Read the prompt aloud. Ask: do protons push or pull electrons?','Compare with the sample. Reading §3.2.2: down a group each element adds a level, and the inner electrons shield the extra protons (slide 11).'],
   '"the protons push the electrons out" (the blueprint\'s misconception 4: ' + MC[4] + ').'))
 S.append(checkpoint('s22','Checkpoint 3','Objective 3.2.3',
-  'A student says a heavy metal such as iron is the hardest element to ionize. Use the data to explain the error.',
+  'A student says a heavy metal like iron is hardest to ionize. Use the data to explain the error.',
   'Read the question. Which element needs the most energy?',
   [f'Helium needs the most energy: {GAP} kJ/mol.',f'Iron needs only {GAP} kJ/mol.',f'Ionization energy is highest at the {GAP} of the table.'],
   ['2372','762','upper right','lower left','noble gases'],
@@ -685,7 +685,7 @@ S.append(slide('s25','t-summary tnext','Next','Next','Missions 3.2',f'''    <div
       <div class="mission card">{use('ic-model','Icon: an atom model with a shield band','',vb='0 0 160 120')}<b>Explain the model</b><span>5 cases</span></div>
       <div class="mission card">{use('ic-rank','Icon: three bars from tall to short','',vb='0 0 160 120')}<b>Rank it</b><span>8 sets</span></div>
     </div>
-    <div class="card"><p class="big">Next: Lesson 3.3 uses the same model for electronegativity and reactivity.</p><p class="chips"><span class="chip"><span>electronegativity</span></span><span class="chip"><span>reactivity</span></span></p></div>''',
+    <div class="card"><p class="big">Next: Lesson 3.3 uses the same model for two more trends.</p><p class="chips"><span class="chip"><span>electronegativity</span></span><span class="chip"><span>reactivity</span></span></p></div>''',
  'Missions for Lesson 3.2 (the missions page, missions-3-2.html): Data detective (5 cases), Explain the model (5 cases), Rank it (8 sets). The reading\'s Next, cut to one line and two chips.',
  [dict(note='Point to the three missions. Next: Lesson 3.3 uses the same model for electronegativity and reactivity.')]))
 
