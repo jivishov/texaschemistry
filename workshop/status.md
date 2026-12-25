@@ -1,6 +1,65 @@
 turn: orchestrator
-step: 01a (review 01 accepted deck dedd3c06 with eight fixes found by eye; brief 01a-fix-10-1.md; implementer at work)
-waiting_for: reports/01a-fix-10-1.md
+step: teacher gate (deck 10.1 built and accepted by review 01a; main 1914f852 merged; GATE MESSAGE below)
+waiting_for: the teacher's reply to the GATE MESSAGE (pasted by the managing session)
+
+## GATE MESSAGE
+
+**Deck 10.1 is built and accepted by my own review; waiting for the teacher's reply. Nothing is merged or pushed to main.**
+
+- **Branch:** `claude/workshop-unit10-10-1` (pushed). Deck as accepted: commit 0232043a; main 1914f852 (decks 9.1 and 11.1) merged
+  in at 8c83f4c0; this message is the commit after it.
+- **Deck:** `unit10/slides-10-1.html`, md5 **b058b7a4248400f51cbd54be1e16a9c3** (320,759 bytes), 26 slides, 171 frames, two periods
+  (slides 1 to 13, 42.0 min; slides 14 to 26, 42.25 min), 11 checks (B C A C A B C A B A C), Predict now B, C, A.
+- **Suite** (`--strict-gaps --small-screens-warn`, light, matrix off; my own run): 16 of 17 pass. Walk 171 of 171 frames at rest,
+  0 at the 6 s ceiling; zoom 582 states, 0 bare text out; layout 0 overlaps, 0 clipped; chem 218 checks. The one fail is xcheck: it
+  crashes (`xcheck.js:32`, `range`) because today's blueprint has no 10.1 matrix cells. The final step writes the three additive
+  lines; on a scratch copy with them, xcheck passes 113 of 113. No small-screen finding, so nothing waived under the teacher's rule.
+- **Other decks:** after the merge, `build.py --all` builds 32 decks; the 31 others are byte-identical to main (table below); tree
+  clean.
+- **Contact sheets** (light): `workshop/artifacts/01a/deck/contact-light-1-a.jpg`, `-1-b`, `-2-a`, `-2-b`; zoom sheets
+  `workshop/artifacts/01a/deck/zoomsheet-light-1-a.jpg`, `-1-b`, `-2`; before/after frames of the fix round
+  `workshop/artifacts/01a/before-*.png`, `after-*.png`; bench sheets `workshop/artifacts/01/bench/bench-sheet-1.jpg` to `-5`;
+  step 01 sheets `workshop/artifacts/01/deck/`.
+
+**Fixes outside the deck (teacher notes 1 and 2)**
+- Blueprint `l101` checked against `unit10/lesson-10-1.html` (objectives, 18 words with Spanish and meaning, statements, checks,
+  missions, matrix, models, data notes): one sentence corrected (29f65f4): the air conditioner's account "answers the driving
+  question" (the blueprint said it "closes the lesson"; the third law follows it).
+- Lesson pages, own commit d590986 (the four "Wrong numbers" of `workshop/blueprint-10-notes.md`; nothing under "Open questions"):
+  1. `lesson-10-4.html` Honors heating curve, 18.02 g/mol: melt 6,005 → 6,003 J; boil 40,636 → 40,625 J; total 54,883 → 54,870 J.
+  2. `lesson-10-2.html` case hu-4: 350 × 0.897 × 155 = 48,661 → 48,662 J, with the stored J-for-kJ wrong answer 48661 → 48662.
+  3. `lesson-10-2.html` worked example we3: 502 × 0.449 × 225.0 = 50,714 → 50,715 J, stored wrong answer likewise.
+  4. `lesson-10-3.html` we1 check: "418.4 × 3.97 = 1,662 J" → "418.4 × 3.972 = 1,662 J".
+  Isotope names: no Unit 10 page names an isotope and the notes show no step written two ways, so nothing changed.
+- **Unit 10 color code** (this deck sets it; `tools/slides-kit/docs/handoff-10-1.md`): heat (q) red-orange arrows only; temperature
+  teal thermometer and chips; thermal energy purple bars and particle dots; electrical energy brown; chemical energy green; motion
+  and work dark ink arrows; the system boundary dashed ink; objects never tinted hot or cold. The legend's five entries, the
+  contrast table (every token 4.5:1 or better in both themes), and guidance for 10.2 to 10.5. The handoff also holds the
+  teacher's screen rule word for word.
+
+**Judgment calls (say if any is wrong)**
+1. Cross-check form "unit6", unchanged, with no audit file changed. A new form file would need a hook in xcheck.js or suite.py.
+2. Two periods, split after the first law (slide 13); the second law, engines, the air conditioner and the third law fill period 2.
+3. Checks from the reading's item bank cut to three options (eight), three of the deck's own; seven stems cut to 35 words on the
+   check frame (feedback as printed); three rule cards eased to reading grade 8 (slides 6, 8, 10).
+4. The 3 : 1 air conditioner is the page's model, captioned "A model unit, not a rating". The blocks' 1,347 J are the page's
+   model, with no q = mcΔT on screen. Entropy stays in the notes. The ladder leaves out the page's "A room" rung.
+5. Slides 17 and 18: the energy amounts stand in one column beside the bars, written like a sum, not at each bar's tip.
+6. Slide 16: the losses badge (about 68 to 72%) stands with the loss arrows, and "less waste, never zero" under the engine.
+7. Slide 24: the timer is 76 px (96 px elsewhere), so the ten-word bank fits two lines.
+8. Footers keep the reading reference on one line (lesson CSS only); on four frames the "Next" cue sits up to 69 px right of
+   centre.
+9. Main was merged twice before the gate (745ebed2 early, because the audits changed; 1914f852 now). Main had removed the 2.1
+   workshop's files under `workshop/`; they stay removed. Every other workshop's files and every log line are kept.
+
+**Open items**
+1. xcheck's rate-slide pattern expects one-digit unit numbers (`(?= \d\.\d|\s*$)`), so for Unit 10 it checks only the last review
+   line. The lesson's chem.js checks all four. A one-character fix (`\d+\.\d`) is for the kit's owner, on your word; I changed no
+   audit. xcheck also crashes, rather than failing lines, on a blueprint without the deck's matrix cells; 11.1 saw the same.
+2. The final step after your reply: the blueprint's three additive lines (Slides cells, the deck line "Deck: 26 slides. Checkpoint
+   20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25.", the matrix Slides column), the rest of the handoff,
+   README lines, the dark theme, the final suite in both themes with the zoom matrix, the Slides links (unit page tile and lesson
+   top bar), one more merge of main, and a rebuild of every deck.
 
 ## Handoff to a new orchestrator session
 
@@ -10,9 +69,11 @@ waiting_for: reports/01a-fix-10-1.md
 
 **2026-12-25, later:** report 01 (deck dedd3c06, 26 slides, 171 frames, strict light suite 16 of 17 with xcheck awaiting step 02) committed a47568bb; review 01 (`reviews/01-deck-10-1.md`) accepts it with eight fixes; brief `01a-fix-10-1.md` issued.
 
-Next: report 01a, then review 01a, then merge main again, then the GATE MESSAGE (start message item 7) and stop.
+**Gate, 2026-12-25:** review 01a accepted the fixes (deck b058b7a4); main 1914f852 merged (8c83f4c0); GATE MESSAGE above.
 
-### Reference md5s (must stay; 29 decks after the merge of main 745ebed2 at 4a3a3599)
+Next: the teacher's reply, then step 02 (final step) as the reply allows.
+
+### Reference md5s (must stay; 31 decks after the merge of main 1914f852 at 8c83f4c0)
 
 | deck | md5 |
 |---|---|
@@ -45,3 +106,5 @@ Next: report 01a, then review 01a, then merge main again, then the GATE MESSAGE 
 | 8.4 | 87f9c922c64fdba694476e9df2d37bc7 |
 | 8.5 | 9c9c536eaa1347d2f108b9e314f86b27 |
 | 8.6 | dd1ab0b77da20ba9c7857fd53d55bc41 |
+| 9.1 | 80317d1e0548f3727112bd9c0925118a |
+| 11.1 | 1b309975632f690c2756662783817784 |
