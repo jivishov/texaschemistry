@@ -2,7 +2,7 @@
 
 Deck `unit8/slides-8-3.html`, "Saturation and solubility curves", Lesson 8.3, TEKS C.11(B), C.11(C). 26 slides, 174 frames, two periods (slides 1 to 13, 46.0 min; slides 14 to 26, 46.5 min), 11 checks, 7 animations with 46 stages. Built from `workshop/plan/8-3.md` (revision 2) and `workshop/lessons/8-3.md` on deck 8.1's pattern; it adds `--temp`, mg/L in `--e` and seven curve tints to the Unit 8 color code.
 
-**State at brief 01's end, 25 December 2026: rendered in Chromium, light theme, matrix off; the full light suite 16 of 17 (xcheck fails only because the blueprint has no 8.3 lines yet: on a scratch copy with plan section 9's lines, 106 of 106). Not yet seen by the teacher. The blueprint lines are not in `unit8/blueprint.html` (they come after the gate).** Deck md5 63c27e0d6652bba2ae2cb54253bbb9ce, 307,707 bytes. The parts are in `parts/lessons/8-3/`, the settings in `registry.json`.
+**State at the final step (brief 02), 25 December 2026: accepted by the teacher at the gate after fix 01a; rendered in Chromium in both themes, with the zoom matrix; the blueprint lines are in `unit8/blueprint.html` (xcheck 106 of 106, and 8.1's 107 of 107 on the same blueprint). The final suite's tally is in `workshop/reports/02-final-8-3.md`.** Deck md5 27d7f5a58bda9ee656e469aee07c72a5, 308,260 bytes (01's deck was 63c27e0d…, 307,707 bytes; 01a moved slide 15's "crystals" label). The parts are in `parts/lessons/8-3/`, the settings in `registry.json`.
 
 ## Slides
 
@@ -103,7 +103,7 @@ Everything of `handoff-8-1.md`, "The Unit 8 color code", stays. 8.3 declares in 
 | sodium sulfate curve | `--na2so4` | #3f7f00 | #8fd94a | Na₂SO₄ |
 | cerium(III) sulfate curve | `--ce` | #9b2a94 | #ee88e6 | Ce₂(SO₄)₃ |
 
-Contrast (light, dark) on `--slide`: `--temp` 4.97, 8.44; `--e` 6.88, 8.08; `--warm` 6.11, 10.01; `--kno3` 5.76, 7.46; `--nano3` 4.94, 10.41; `--kcl` 5.28, 9.43; `--nacl` 5.39, 8.70; `--nh4cl` 5.63, 7.19; `--na2so4` 4.85, 10.29; `--ce` 6.53, 7.85. On `--card` every tint is 3 : 1 or more too (lowest: `--na2so4` 4.94 light, `--nh4cl` 6.33 dark). The table with the nearest code hue of each tint is `workshop/artifacts/01/contrast.txt`; `chem.js` asserts contrast and a hue 15° or more from `--cat`, `--an`, `--dplus`, `--dminus`, `--temp`, `--warm`, `--e`, `--muted` and `--solute` (closest: `--kcl` and `--muted`, 17° dark).
+Contrast (light, dark) on `--slide`: `--temp` 4.97, 8.44; `--e` 6.88, 8.08; `--warm` 6.11, 10.01; `--kno3` 5.76, 7.46; `--nano3` 4.94, 10.41; `--kcl` 5.28, 9.43; `--nacl` 5.39, 8.70; `--nh4cl` 5.63, 7.19; `--na2so4` 4.85, 10.29; `--ce` 6.53, 7.85. On `--card` every tint is 3 : 1 or more too (lowest: `--na2so4` 4.94 light, `--nh4cl` 6.33 dark). The table with the nearest code hue of each tint is `workshop/artifacts/01/contrast.txt`, measured again on the final deck in both themes in step 02 (`workshop/artifacts/02/contrast.txt`, every row unchanged; both files stay in the branch history after merge prep removes `workshop/artifacts/`); `chem.js` asserts contrast and a hue 15° or more from `--cat`, `--an`, `--dplus`, `--dminus`, `--temp`, `--warm`, `--e`, `--muted` and `--solute` (closest: `--kcl` and `--muted`, 17° dark).
 
 Rules for 8.4 to 8.6:
 - `--warm` and `--temp` are both browns, and `--temp` is 2° (light) to 6° (dark) from `--dplus`: never put a δ mark on a slide that shows `--temp`, and never let a color be the only sign (g, °C and mg/L are always written).
@@ -122,6 +122,26 @@ Every number on a slide is on a `NUM` line of `facts.js` that recomputes from th
 - The bench (`gen_scratch.py` → `scratch.html`, `scratch-check.js`): one scratch slide per stage, in the room the deck gives it: 460 checks PASS; `suite.py 8 3 --deck <scratch> --only walk,layout,contact`: 3 of 3 (49 states, max empty 31%, 0 overlaps, 46 of 46 animations instrumented). Sheets in `workshop/artifacts/01/bench-*.jpg`.
 - `chem.js`: 386 checks (69 host-frames, 174 frames): labels 36 px, shapes 60 px, the 12 px margin, a zoom sub-unit, the room, no label reached by a line, every plotted point its table value; the 46 stages' facts where placed and in the plan's order; every moving stage entered from its still; the numbers; predictions before outcomes and no cue naming an outcome; the checks (letters, one right option, feedback, the sheet's right option or a tightening of it); notes, timers, Honors, safety; contrast and hue.
 - `zoomchecks.js`: 17 explicit checks on 645 zoom states (69 host-frames, 27 cover frames, 8 lone checks and 3 side checks, caption rows, model captions, the cards and rows of slides 2 to 5, 7, 13, 14, 19, 21 to 26, the sub-units of every animation).
+
+## Blueprint lines this lesson added
+
+In `unit8/blueprint.html` (Unit 6 form; the diff is `workshop/artifacts/02/blueprint-edits.diff` in the branch history), at the final step:
+- the Teach line: "Lesson 8.1;" became "Lessons 8.1 and 8.3;" (8.2 and later lessons add themselves at their merges);
+- the `l83` objectives table: a `<th style="width:12%">Slides</th>` header cell, and the last cells 8.3.1 "6, 7, 12", 8.3.2 "8 to 12, 15", 8.3.3 "16", 8.3.4 "17, 18";
+- the `l83` "Models and missions" card: `<li>Deck: 26 slides. Checkpoint 20 to 23, predictions revisited 24, CER exit ticket 24, self-rating 25.</li>`;
+- the matrix: "Deck 8.3, slides 6, 7, 12, 16" (C.11(B) unsaturated, saturated, supersaturated), "Deck 8.3, slides 8 to 12, 15" (C.11(C) solid solubility), "Deck 8.3, slides 17, 18" (C.11(C) gas solubility);
+- the note under the matrix: "(Lesson 8.1 so far)" became "(Lessons 8.1 and 8.3 so far)".
+
+The registry's `blueprint` entry: section `l83`, next `l84`, form `unit6`, `teks_rows` C.11(B) 8.3.1 and 8.3.3, C.11(C) 8.3.2 and 8.3.4. xcheck: 106 of 106; 8.1 on the same blueprint: 107 of 107.
+
+## What 8.4 to 8.6 copy from 8.3, and what they replace
+
+- **The `sim83` contract** (`sims.html`, "the wrapper every animation uses"): `sim83(name, stages, params, paint, o)` over `D.canvasSim`; `paint(g, p, I, R, st)` draws a stage in room R, reports primary shapes with `st.add` and returns its zoom sub-units as `[box, label]` pairs; `o.cap`, `o.facts` and `o.scene` give the captions, the `meta()` facts and the scene (a change of scene fades out over the first 45% of the tween and in over the last 45%); `dur` 1,000 ms or less. Copy it whole and rename it (`sim84`…); replace the seven animations and their stages.
+- **The graph painter `curves`** (`gplan`, `axes`, `geo`, `obstacles`, `chipsOf`, `names`, `lay`, with the placer): one solubility graph for any set of curves from `CUR`, the table points joined by straight lines (`read`, `tempFor`, `crossing`), chips placed clear of every curve, guide and ring. Keep the painter and the tints' tokens; replace `CV` (the stages: which curves, the y range, the points, rings and guides) and `CUR` if a lesson draws other salts. A curve is only drawn from table data: never smooth it.
+- **The curve tints** (`--kno3`, `--nano3`, `--kcl`, `--nacl`, `--nh4cl`, `--na2so4`, `--ce` in `css.css`, both themes): reuse them for the same salts, so a salt keeps its color across the unit. A new salt needs a new tint at 3 : 1 on `--slide` and `--card` in both themes and 15° or more from every code hue; `chem.js` checks this.
+- **The crop fix in `fitCrops`** (8.1's function, copied unchanged) **with the chip box marked as a label**: `chipAt` calls `g.mark(x0,y0,x1,y1)` in the dry render, so a crop takes a chip whole or leaves it out (layout lesson 9). Copy `fitCrops`, `enclose`, `apart` and `chipAt` together. 8.1 keeps its own copy without the mark (the teacher's word at the 8.3 gate).
+- **The `--temp` caution next to `--dplus`**: `--temp` is 2° (light) to 6° (dark) from `--dplus`, so never show a δ mark on a slide that shows `--temp`, and always write °C beside a temperature (the rules above).
+- **The checks**: `facts.js` (`NUM` lines, rounding half up), `chem.js` and `zoomchecks.js` are 8.3's; copy the pattern, replace the data and the assertions.
 
 ## Layout lessons of this render
 
