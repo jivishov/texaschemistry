@@ -30,3 +30,9 @@ waiting_for: nothing (in-session; the teacher gate comes after review 01)
 | 7.2 | 150d619dead870595509d0059b792b80 |
 | 7.3 | dc327a29a4d8611327a7ff659e15eb22 |
 | 7.4 | 9acd0f50167c1a662c060628022ab23a |
+| 2.2 | aecc460e5d5383ed31a5e8ee85fe8108 |
+| 8.1 | 7ccd1888dba3ba83c9701b7324a06627 |
+| 7.5 | e9fea0b8700cb8a59d2344d22d318b84 |
+| 7.6 | c0ae62169b880bb80a89c7ba9aa79f77 |
+| 8.3 | 27d7f5a58bda9ee656e469aee07c72a5 |
+| 8.2 | 7e523e22767aa6b6101fd5a4452e458a |

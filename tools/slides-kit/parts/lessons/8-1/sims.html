@@ -1,0 +1,519 @@
+<script>
+/* ===== Animations for Lesson 8.1, Water as a solvent (workshop/plan/8-1.md revision 2, section 4, simplified as Emil asked on
+   2026-12-24: "Keep animations simple and close to existing ones"). Nine animations, 45 stages: haul 4, mine 3, bench 10, mol 6,
+   hbond 4, crystal 8, shell 2, sugar 3, tubes 5. Each is a Deck.sim over Deck.canvasSim with named stages. Every stage is one still
+   picture; a change of stage is one tween (the numbers of the old stage move to the numbers of the new one, 0.7 to 1.6 s), so nothing
+   runs on its own, there is no particle engine and no live stage. Reduced motion shows the end picture of each stage.
+   Unit 8 color code (docs/handoff-8-1.md): an ion's disc has its element's color, a 6 px ring in the color of its charge (--cat for +,
+   --an for −) and the charge in its label; a partial charge is a badge with the letter δ (--dplus, --dminus); mass --warm; hydrogen
+   bonds and other attractions dashed 4 px --muted; solvent, solute and nonpolar liquid the fills --solvent, --solute, --npliq, always
+   with a word. Atom colors show the element: O red, H white, C gray, Na violet, Cl green, each disc with a 3 px --ink outline.
+   Labels 36 px or more, primary shapes 60 px or more, everything 12 px or more inside its panel. The captions are HTML lines in the
+   band under each picture (p.simcap[data-cap]); the animation writes them, stage by stage.
+   Helpers copied from parts/lessons/7-1/sims.html (its drawing helpers, the room, the panel, the dry render and the crop rule) and
+   adapted; lessons never import each other. ===== */
+(function(){
+const D=window.Deck;
+const {clamp,lerp}=D.util;
+const SANS="'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+const RAD=Math.PI/180,NB='\u00a0';
+
+/* ---------- lesson data: workshop/lessons/8-1.md, "Data the deck may use"; no other numbers ---------- */
+const WATER={oh:95.8,angle:104.5,hoh:280,per:3.3,ice:4};                    // pm, degrees, pm (O to O in ice), hydrogen bonds per molecule
+const CO2={co:116,angle:180};
+const EN={O:3.44,H:2.20,C:2.55};                                            // Pauling
+const SHELL={na:{r:102,O:243,n:6},cl:{r:181,H:225,Hlo:220,Hhi:230,O:320,n:6}};   // pm
+const DEPTH={top:213,rooms:700,miles:4};                                    // ft, ft, miles
+const M={water:100.0,salt:10.0,beaker:85.20,w2:150.0,sugar:12.5,sea:1000,seaSalt:35};   // g
+const V={eth:50.0,wat:50.0,mix:96.5,mark:100};                              // mL
+const EL={O:'#e3332a',H:'#f4f4f4',C:'#50565c',Na:'#9b5ce0',Cl:'#35c635'};
+const fix=(v,dp)=>(Math.round(v*Math.pow(10,dp))/Math.pow(10,dp)).toFixed(dp);
+
+/* ---------- drawing helpers ---------- */
+const tw=(g,s,px,wt)=>{g.ctx.font=(wt||700)+' '+px+'px '+SANS;return g.ctx.measureText(String(s)).width};
+let SAID=null;   // the canvas sentences and labels of the last paint (meta: chem.js counts their words)
+const said=s=>{if(SAID)SAID.push(String(s))};
+/* a label (36 px, --muted unless o.color), centred on y; returns its em box as the layout audit records it */
+function lab(g,s,x,y,o){o=o||{};const px=o.px||36,w=tw(g,s,px,o.wt),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2;
+  g.text(String(s),x,y,px,{align:al,color:o.color||g.c('muted'),wt:o.wt});said(s);return {x0,x1:x0+w,y0:y-px/2,y1:y+px/2,w,h:px}}
+/* a chip: the value in a rounded box in its quantity's colour (the box holds the em box with 10 px to spare) */
+const chipW=(g,s,px)=>tw(g,s,px||40)+36,chipH=px=>(px||40)+20;
+function chip(g,s,x,y,col,o){o=o||{};const px=o.px||40,w=chipW(g,s,px),h=chipH(px),al=o.align||'center',x0=al==='left'?x:al==='right'?x-w:x-w/2,y0=y-h/2;
+  const bg=o.bg||D.mix(col,g.c('card'),.88);g.rrect(x0,y0,w,h,14,bg,o.edge||col,3);g.text(String(s),x0+w/2,y,px,{color:o.ink||col});said(s);return {x0,x1:x0+w,y0,y1:y0+h,w,h}}
+/* the smallest primary shape of the last paint, for the 60 px rule */
+function stats(){let m=Infinity,n=0;return {reset(){m=Infinity;n=0},add(d){n++;if(d<m)m=d},get min(){return isFinite(m)?Math.round(m*10)/10:null},get n(){return n}}}
+/* a straight arrow */
+function arrow(g,x0,y0,x1,y1,col,lw,hd){lw=lw||5;const a=Math.atan2(y1-y0,x1-x0),L=hd||20;g.line(x0,y0,x1-Math.cos(a)*L*.7,y1-Math.sin(a)*L*.7,col,lw);
+  const c=g.ctx;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.45),y1-L*Math.sin(a-.45));c.lineTo(x1-L*Math.cos(a+.45),y1-L*Math.sin(a+.45));c.closePath();c.fillStyle=col;c.fill()}
+function fade(g,a,fn){if(a<=.01)return;const c=g.ctx;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()}
+/* wrap a label into lines no wider than maxW (36 px) */
+function wrap(g,s,maxW,px){px=px||36;const out=[];let cur='';s.split(' ').forEach(x=>{const n=cur?cur+' '+x:x;if(tw(g,n,px)<=maxW)cur=n;else{if(cur)out.push(cur);cur=x}});if(cur)out.push(cur);return out}
+/* a sub-unit's box in host px; one narrower than 250 px and lower than 130 px grows about its centre (sims-55) */
+const unit=(x,y,w,h,label)=>{if(w<250&&h<130){if(250/w<=130/h){x-=(250-w)/2;w=250}else{y-=(130-h)/2;h=130}}return {x,y,w,h,label}};
+const ub=(b,label,pad)=>{pad=pad==null?8:pad;return unit(b.x0-pad,b.y0-pad,b.x1-b.x0+2*pad,b.y1-b.y0+2*pad,label)};
+const uni=(...bs)=>{bs=bs.filter(Boolean);return {x0:Math.min(...bs.map(b=>b.x0)),y0:Math.min(...bs.map(b=>b.y0)),x1:Math.max(...bs.map(b=>b.x1)),y1:Math.max(...bs.map(b=>b.y1))}};
+const rb=(x,y,w,h)=>({x0:x,y0:y,x1:x+w,y1:y+h});
+const g0=()=>D.painter(document.createElement('canvas').getContext('2d'));
+/* the room an animation has (6.6's room()): the whole host, or on a wide slide the host left of its side column (.sidecol) and above
+   its band (.ptrow), whichever the frame shows; everything is drawn 12 px or more inside the panel's border (x0 = 16) */
+function room(host,I){const par=host.parentElement,shown=e=>e&&(!e.classList.contains('blk')||e.classList.contains('on'));let w=I.w,h=I.h,mode='full';
+  if(host.closest('.sidecol'))mode='col';
+  else if(host.classList.contains('blk')&&!shown(host)){}
+  else if(par){const side=par.querySelector(':scope>.sidecol'),bands=[...par.querySelectorAll(':scope>.ptrow')].filter(shown);
+    if(shown(side)){w=I.w-side.offsetWidth-32;mode='side'}
+    if(bands.length){h=I.h-Math.max(...bands.map(b=>b.offsetHeight));mode=mode==='side'?'side+band':'band'}}
+  return {w,h,mode,x0:16,y0:16,x1:w-16,y1:h-16,W:w-32,H:h-32}}
+function panel(g,R){g.rrect(3,3,R.w-6,R.h-6,22,D.mix(g.c('card'),g.c('slide'),.5),g.c('line'),2)}
+/* is the host hidden on this frame (a block not shown, an ancestor block not shown)? */
+const hidden=host=>{for(let e=host;e&&e.classList;e=e.parentElement){if(e.classList.contains('blk')&&!e.classList.contains('on'))return true;if(e.classList.contains('slide'))break}return false};
+/* the caption lines in the band under a picture: p.simcap[data-cap=host id][data-k=i] get the text of line i (B6) */
+function captions(host,lines){const sl=host.closest('.slide');if(!sl)return;sl.querySelectorAll('[data-cap="'+host.id+'"]').forEach(p=>{const k=+p.dataset.k||0;p.textContent=lines[k]||''})}
+/* what the painter draws at a stage, as boxes in host px (6.6's drawn(): a dry render, labels at the context's fillText with the font
+   in use, every other fill and stroke a 'path' box), for the crops */
+function drawn(draw,p,I){const oc=document.createElement('canvas');oc.width=Math.max(1,Math.ceil(I.w));oc.height=Math.max(1,Math.ceil(I.h));
+  const ctx=oc.getContext('2d'),g=D.painter(ctx),B=[],seen=()=>ctx.globalAlpha>.01;g.W=I.w;
+  const add=(x0,y0,x1,y1,t,s)=>{if(!seen()||!(x1>x0&&y1>y0))return;const m=ctx.getTransform();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const q=m.transformPoint(new DOMPoint(x,y));a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x);d=Math.max(d,q.y)}B.push({x0:a,y0:b,x1:c,y1:d,t:t||'shape',s})};
+  const ft=ctx.fillText.bind(ctx);ctx.fillText=function(s,x,y,mw){const out=ft(s,x,y,mw);s=String(s);
+    if(s.trim()){const m=ctx.measureText(s);add(x-m.actualBoundingBoxLeft,y-m.actualBoundingBoxAscent,x+m.actualBoundingBoxRight,y+m.actualBoundingBoxDescent,'label',s)}
+    return out};
+  let pb=null;const pt=(x,y)=>{const q=ctx.getTransform().transformPoint(new DOMPoint(x,y));if(!pb)pb={x0:q.x,y0:q.y,x1:q.x,y1:q.y};else{pb.x0=Math.min(pb.x0,q.x);pb.y0=Math.min(pb.y0,q.y);pb.x1=Math.max(pb.x1,q.x);pb.y1=Math.max(pb.y1,q.y)}};
+  const wr=(n,f)=>{const o=ctx[n].bind(ctx);ctx[n]=function(...a){f(...a);return o(...a)}};
+  wr('beginPath',()=>{pb=null});wr('moveTo',(x,y)=>pt(x,y));wr('lineTo',(x,y)=>pt(x,y));wr('quadraticCurveTo',(a,b,x,y)=>{pt(a,b);pt(x,y)});wr('bezierCurveTo',(a,b,c,d,x,y)=>{pt(a,b);pt(c,d);pt(x,y)});
+  wr('arc',(x,y,r)=>{pt(x-r,y-r);pt(x+r,y+r)});wr('ellipse',(x,y,rx,ry)=>{const r=Math.max(rx,ry);pt(x-r,y-r);pt(x+r,y+r)});wr('rect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});wr('roundRect',(x,y,w,h)=>{pt(x,y);pt(x+w,y+h)});
+  const path=e=>{if(pb&&seen()&&(pb.x1>pb.x0||pb.y1>pb.y0))B.push({x0:pb.x0-e,y0:pb.y0-e,x1:pb.x1+e,y1:pb.y1+e,t:'path'})};
+  wr('fill',()=>path(0));wr('stroke',()=>path(ctx.lineWidth*Math.abs(ctx.getTransform().a)/2));
+  wr('fillRect',(x,y,w,h)=>{pb=null;pt(x,y);pt(x+w,y+h);path(0);pb=null});
+  const W={circle(x,y,r,fill,stroke,lw){const out=g.circle(x,y,r,fill,stroke,lw);if((fill||stroke)&&r>0){const R=r+(stroke?(lw||3)/2:0);add(x-R,y-R,x+R,y+R)}return out},
+    rrect(x,y,w,h,r,fill,stroke,lw){const out=g.rrect(x,y,w,h,r,fill,stroke,lw);if(fill||stroke){const e=stroke?(lw||3)/2:0;add(Math.min(x,x+w)-e,Math.min(y,y+h)-e,Math.max(x,x+w)+e,Math.max(y,y+h)+e)}return out}};
+  const sv=SAID;SAID=null;try{draw(new Proxy(g,{get:(t,k)=>Object.prototype.hasOwnProperty.call(W,k)?W[k]:t[k]}),Object.assign({},p),{w:I.w,h:I.h,stage:I.stage,from:I.stage,k:1,t:0,clock:0,live:false,dry:true})}finally{SAID=sv}
+  return B.filter(b=>!(b.x0<6&&b.y0<6&&b.x1-b.x0>I.w*.4&&b.y1-b.y0>I.h*.4))}
+/* every drawn box whose centre lies inside a sub-unit lies wholly inside it (6.6's enclose) */
+function enclose(U,B){B=B.filter(b=>b.t!=='path');return U.map(u=>{if(u.el)return u;const r0={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};let x0=r0.x0,y0=r0.y0,x1=r0.x1,y1=r0.y1;
+  for(const b of B){const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;if(!(cx>r0.x0&&cx<r0.x1&&cy>r0.y0&&cy<r0.y1))continue;
+    if(b.x0<x0+1)x0=b.x0-4;if(b.y0<y0+1)y0=b.y0-4;if(b.x1>x1-1)x1=b.x1+4;if(b.y1>y1-1)y1=b.y1+4}
+  return Object.assign({},u,{x:x0,y:y0,w:x1-x0,h:y1-y0,_r0:r0})})}
+/* no two units start at one corner (the runtime's sameUnit) */
+function apart(U){for(let n=0;n<4;n++){let moved=false;for(let i=0;i<U.length;i++)for(let j=i+1;j<U.length;j++){const a=U[i],b=U[j];
+  if(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3){const c=a.w*a.h>=b.w*b.h?a:b;c.x-=6;c.y-=6;c.w+=12;c.h+=12;moved=true}}if(!moved)break}return U}
+
+/* the crop of a canvas unit (6.6 brief 03, copied):  (its rect and the runtime's clip pad) never slices a label: each label drawn on the canvas is
+   wholly inside the crop or wholly outside it, CL px clear (2 px on the screen at the smallest scale the canvas is drawn at, and never
+   under 2 host px). A unit's own boxes are those whose centre lies inside it as planned (a unit lists its tags and readings in its plan
+   rect; its own shapes include the paths it holds whole as laid out). A label an edge cuts is left out where one edge can move in
+   without cutting the unit's own labels (and, first choice, its own shapes) and the unit keeps the 242 x 126 px it needs to fill 60% of
+   the slide at 4x; a label that is nobody's (a formula's run beside its own name) is taken in whole; a label of another unit that cannot
+   be left out is taken in whole too and named in u.cut (a sign shared by two parts of a setup line).
+   A neighbour's shape (an outline, a bar, an arc, a bracket) an edge cuts is left out the same way where it can be (rule C), never
+   taken in. Then the unit gets its pad: up to 12 host px (the runtime's default), stopping CL px before the nearest label outside and
+   at the nearest shape outside; the runtime reads pad in screen px and divides it by its zoom, so the pad is given times the zoom the
+   runtime will use (its own formula: z = min(4, (SW - 48 - 2 pad) / w, (SH - 48 - 2 pad) / h)). Last, no two units may start at one
+   corner (the runtime's sameUnit): one of them moves an edge 3 px where no label is cut. */
+const PADMAX=12;
+function fitCrops(U,B,host){const sl=host.closest('.slide'),SW=sl&&sl.offsetWidth||1600,SH=sl&&sl.offsetHeight||828;
+  const cv=host.querySelector('canvas'),cpx=cv&&cv.clientWidth?cv.width/cv.clientWidth:1,CL=Math.max(2,2/cpx)+.5;
+  const lab=B.filter(b=>b.t==='label'),cen=(b,r)=>{const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;return x>r.x0&&x<r.x1&&y>r.y0&&y<r.y1};
+  const inR=(b,r,m)=>b.x0>=r.x0+m&&b.x1<=r.x1-m&&b.y0>=r.y0+m&&b.y1<=r.y1-m,outR=(b,r,m)=>b.x1<=r.x0-m||b.x0>=r.x1+m||b.y1<=r.y0-m||b.y0>=r.y1+m;
+  const cutL=(b,r)=>!inR(b,r,CL)&&!outR(b,r,CL),big=r=>r.x1-r.x0>=242||r.y1-r.y0>=126,area=r=>(r.x1-r.x0)*(r.y1-r.y0);
+  const R0=U.map(u=>u.el?null:(u._r0||{x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h})),holds=(a,b)=>a.x0<=b.x0+1&&a.y0<=b.y0+1&&a.x1>=b.x1-1&&a.y1>=b.y1-1;
+  const out=U.map((u,i)=>{if(u.el)return u;const r0=R0[i];let r={x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h};
+    const own=B.filter(b=>b.t!=='path'&&cen(b,r0)),ownP=B.filter(b=>b.t==='path'&&cen(b,r0)&&inR(b,r,0)),cut=[];
+    const others=b=>R0.some((q,j)=>q&&j!==i&&cen(b,q)&&!holds(q,r0));
+    const ok=(q,strict)=>q.x1>q.x0&&q.y1>q.y0&&big(q)&&own.every(b=>b.t==='label'?inR(b,q,CL):!strict||inR(b,q,0))&&(!strict||ownP.every(b=>inR(b,q,0)));
+    const leave=(b,m,strict)=>[{...r,x0:b.x1+m},{...r,x1:b.x0-m},{...r,y0:b.y1+m},{...r,y1:b.y0-m}].filter(q=>ok(q,strict)&&!lab.some(l=>!own.includes(l)&&!cutL(l,r)&&cutL(l,q))).sort((a,c)=>area(c)-area(a))[0]||null;
+    for(let n=0;n<40;n++){const L=lab.find(b=>!own.includes(b)&&cutL(b,r));if(!L)break;const q=leave(L,CL,true)||leave(L,CL,false);
+      if(q){r=q;continue}
+      if(others(L))cut.push(L.s);
+      r={x0:Math.min(r.x0,L.x0-CL-1),y0:Math.min(r.y0,L.y0-CL-1),x1:Math.max(r.x1,L.x1+CL+1),y1:Math.max(r.y1,L.y1+CL+1)};own.push(L)}
+    for(const b of B){if(b.t==='label'||own.includes(b)||ownP.includes(b)||inR(b,r,0)||outR(b,r,0))continue;const q=leave(b,0,true);if(q)r=q}
+    const padOf=r=>{let P=PADMAX;for(const b of B){if(own.includes(b)||!outR(b,r,0))continue;const gx=Math.max(b.x0-r.x1,r.x0-b.x1),gy=Math.max(b.y0-r.y1,r.y0-b.y1);P=Math.min(P,Math.max(gx,gy)-(b.t==='label'?CL:0))}return Math.max(0,Math.floor(P*10)/10)};
+    /* the crop's corners are rounded (16 px): a label of the unit's own in a corner stays inside the arc, CL px clear; else the unit
+       grows 8 px up or down (or sideways) where that cuts no label */
+    const RAD=16,crop=(r,P)=>({x0:r.x0-P,y0:r.y0-P,x1:r.x1+P,y1:r.y1+P}),inCorner=(l,c)=>[[l.x0,l.y0],[l.x1,l.y0],[l.x0,l.y1],[l.x1,l.y1]].some(([x,y])=>{
+      const cx=x<c.x0+RAD?c.x0+RAD:x>c.x1-RAD?c.x1-RAD:null,cy=y<c.y0+RAD?c.y0+RAD:y>c.y1-RAD?c.y1-RAD:null;return cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>RAD-CL});
+    let P=padOf(r);
+    for(let n=0;n<6;n++){const c=crop(r,P),L=own.find(b=>b.t==='label'&&inCorner(b,c));if(!L)break;const up=L.y0-c.y0<c.y1-L.y1,lf=L.x0-c.x0<c.x1-L.x1;
+      const q=[up?{...r,y0:r.y0-8}:{...r,y1:r.y1+8},lf?{...r,x0:r.x0-8}:{...r,x1:r.x1+8}].find(q=>!lab.some(l=>!own.includes(l)&&cutL(l,crop(q,padOf(q)))));if(!q)break;r=q;P=padOf(r)}
+    const v=Object.assign({},u,{x:r.x0,y:r.y0,w:r.x1-r.x0,h:r.y1-r.y0,_P:P});delete v._r0;if(cut.length)v.cut=cut;return v});
+  /* no two units start at one corner */
+  const R=out.filter(u=>!u.el);for(let n=0;n<4;n++){let moved=false;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(!(Math.abs(a.x-b.x)<3&&Math.abs(a.y-b.y)<3))continue;
+    const c=a.w*a.h>=b.w*b.h?a:b,tries=[{x:c.x-3,y:c.y,w:c.w+3,h:c.h},{x:c.x,y:c.y-3,w:c.w,h:c.h+3},{x:c.x-3,y:c.y-3,w:c.w+3,h:c.h+3}];
+    const t=tries.find(q=>lab.every(l=>{const r={x0:q.x-c._P,y0:q.y-c._P,x1:q.x+q.w+c._P,y1:q.y+q.h+c._P};return !cutL(l,r)}))||tries[2];Object.assign(c,t);moved=true}if(!moved)break}
+  return out.map(u=>{if(u.el)return u;const P=u._P,z=Math.max(1,Math.min(4,(SW-48)/(u.w+2*P),(SH-48)/(u.h+2*P)));const v=Object.assign({},u,{pad:Math.floor(P*z*100)/100});delete v._P;return v})}
+
+/* ---------- the wrapper every animation uses ----------
+   paint(g, p, I, R, st) draws a stage's picture in room R (its panel is already drawn), reports its primary shapes with st.add(px) and
+   returns its zoom sub-units as a list of [box, label] pairs. cap(stage) gives the caption lines of the band. facts(stage) the meta() facts. */
+function sim81(name,stages,params,paint,o){o=o||{};
+  D.sim(name,function(host){
+    const st=stats(),P={};stages.forEach(s=>P[s]=Object.assign({},params[s]));let last={},U0=[],capOf=null;
+    if(o.cap)captions(host,o.cap(stages[0]));
+    function draw(g,p,I){st.reset();const sd=[];SAID=sd;const R=room(host,I);panel(g,R);const U=paint(g,p,I,R,st)||[];SAID=null;
+      if(!I.dry&&g.ctx.canvas.parentNode===host&&o.cap&&capOf!==I.stage){capOf=I.stage;captions(host,o.cap(I.stage))}
+      U0=U;if(!I.dry)last={stage:I.stage,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],texts:sd.slice(),minShape:st.min,shapes:st.n}}
+    const boxes=(p,I)=>drawn(draw,p,Object.assign({},I));
+    /* the picture's extent: every drawn box, kept inside the room (a path's box counts a whole circle for an arc) */
+    const span=(B,R)=>{if(!B.length)return null;const u=uni(...B);return {x0:Math.max(R.x0,u.x0),y0:Math.max(R.y0,u.y0),x1:Math.min(R.x1,u.x1),y1:Math.min(R.y1,u.y1)}};
+    return D.canvasSim(host,{stages,params:P,draw,dur:o.dur||700,
+      bounds:(p,I)=>{const u=span(boxes(p,I),room(host,I));return u?{x:u.x0-12,y:u.y0-12,w:u.x1-u.x0+24,h:u.y1-u.y0+24}:null},
+      units:(p,I)=>{const B=boxes(p,I),U=U0.filter(Boolean).map(([b,l])=>ub(b,l,8));return fitCrops(apart(enclose(U,B)),B,host)},
+      meta:(p,s,I)=>{let fits=null;if(I&&I.w&&I.h){const R=room(host,I),B=boxes(p,Object.assign({stage:s},I));fits=B.every(b=>b.t==='path'||b.x0>=R.x0-1&&b.y0>=R.y0-1&&b.x1<=R.x1+1&&b.y1<=R.y1+1)}
+        return Object.assign({stage:s,live:false,caption:o.cap?o.cap(s).filter(Boolean).join(' '):null},o.facts?o.facts(s,p):{},{cur:last.stage===s?Object.assign({},last,{fits}):null})}})})}
+
+/* ---------- shared drawings ---------- */
+/* an atom: its element's color, a 3 px --ink outline, its symbol (36 px or more) */
+function atom(g,x,y,r,el,st,o){o=o||{};g.circle(x,y,r,EL[el],g.c('ink'),3);if(o.label!==false)g.text(el,x,y+1,Math.max(36,Math.round(r*(o.f||.8))),{color:D.lum(EL[el])>.3?'#10201c':'#ffffff'});if(st)st.add(2*r)}
+/* an ion: its element's color, a 6 px ring in its charge's color, its symbol with the charge */
+function ion(g,x,y,r,k,st){const pos=k==='Na';g.circle(x,y,r,EL[k],g.c(pos?'cat':'an'),6);g.chem(pos?'Na^+':'Cl^−',x,y+1,pos?36:44,{color:D.lum(EL[k])>.3?'#10201c':'#ffffff'});said(pos?'Na⁺':'Cl⁻');if(st)st.add(2*r)}
+/* a stick between two atoms' centers, a 4 px --ink edge on a --card core */
+function stick(g,x0,y0,x1,y1,w){g.line(x0,y0,x1,y1,g.c('ink'),(w||18)+6);g.line(x0,y0,x1,y1,g.c('card2'),w||18)}
+/* a flat water molecule: O at (x, y), a the direction from O to the middle of its H atoms (radians), L the O to H distance in px */
+const FW={O:37,H:30,L:62};
+const HOH2=WATER.angle/2*RAD;
+const wpos=(x,y,a,L)=>({O:[x,y],H1:[x+L*Math.cos(a-HOH2),y+L*Math.sin(a-HOH2)],H2:[x+L*Math.cos(a+HOH2),y+L*Math.sin(a+HOH2)]});
+function flatWater(g,x,y,a,st){const w=wpos(x,y,a,FW.L);atom(g,w.H1[0],w.H1[1],FW.H,'H',st);atom(g,w.H2[0],w.H2[1],FW.H,'H',st);atom(g,x,y,FW.O,'O',st);return w}
+const wbox=(w,rO,rH)=>uni(rb(w.O[0]-rO,w.O[1]-rO,2*rO,2*rO),rb(w.H1[0]-rH,w.H1[1]-rH,2*rH,2*rH),rb(w.H2[0]-rH,w.H2[1]-rH,2*rH,2*rH));
+const dash=(g,x0,y0,x1,y1,a)=>fade(g,a==null?1:a,()=>g.line(x0,y0,x1,y1,g.c('muted'),4,[12,10]));
+/* an open vessel (a beaker, a glass, a tube, a cylinder): x, y its top left, w, h; the liquid from level lv (0 to 1 of h) in fill; r the
+   radius of its bottom corners */
+function vessel(g,x,y,w,h,lv,fill,r,st){const c=g.ctx;r=r||18;const path=(yt,e)=>{c.beginPath();c.moveTo(x+e,yt);c.lineTo(x+e,y+h-r);c.quadraticCurveTo(x+e,y+h-e,x+r,y+h-e);c.lineTo(x+w-r,y+h-e);c.quadraticCurveTo(x+w-e,y+h-e,x+w-e,y+h-r);c.lineTo(x+w-e,yt)};
+  if(lv>0&&fill){path(y+h*(1-lv),2);c.closePath();c.fillStyle=fill;c.fill();g.line(x+3,y+h*(1-lv),x+w-3,y+h*(1-lv),g.c('ink'),2)}
+  path(y,0);c.lineWidth=4;c.strokeStyle=g.c('ink');c.lineJoin='round';c.stroke();if(st)st.add(Math.min(w,h));return rb(x-2,y-2,w+4,h+4)}
+/* a heap of white grains, w wide, its base on y, centered on x (a: how much of it is left, 0 to 1) */
+function heap(g,x,y,w,a,seed){if(a<=.01)return;const c=g.ctx,n=5;c.save();c.globalAlpha*=Math.min(1,a);
+  for(let r=0;r<3;r++)for(let i=0;i<n-r*1.5;i++){const k=n-Math.ceil(r*1.5),u=w/n,px=x-(k*u)/2+i*u,py=y-(r+1)*u*.72;if(i>=k)continue;c.beginPath();c.rect(px+1,py,u-2,u*.72);c.fillStyle='#ffffff';c.fill();c.lineWidth=2;c.strokeStyle=g.c('ink');c.stroke()}c.restore()}
+/* a digital balance: x its center, y its pan's top; the display in --warm */
+function balance(g,x,y,w,txt,st){const ink=g.c('ink');g.rrect(x-w/2+20,y,w-40,14,7,g.c('metal'),ink,3);g.rrect(x-24,y+14,48,18,0,g.c('metal'),ink,3);
+  g.rrect(x-w/2,y+32,w,104,20,g.c('card2'),ink,4);g.rrect(x-w/2+70,y+46,w-140,76,12,g.c('card'),ink,3);const b=lab(g,txt,x,y+85,{px:52,color:g.c('warm')});st.add(104);return uni(rb(x-w/2,y,w,138),b)}
+/* a label with a 3 px leader from (lx, ly) to (tx, ty) */
+const leader=(g,lx,ly,tx,ty)=>g.line(lx,ly,tx,ty,g.c('muted'),3);
+
+/* ---------- haul (slide 2): the hook, no chemistry ----------
+   A car stuck in mud, a rope, one person; then eight. u: the pull (0 at rest, 1 done); n: how much of persons 2 to 8 is shown;
+   go: how far the car rolls. The rope is slack at rest, straight when pulled; the people lean back as they pull. */
+const HAUL_DX=130,HP=96;
+sim81('haul',['one/still','one','many/still','many'],
+  {'one/still':{u:0,n:0,go:0},one:{u:1,n:0,go:0},'many/still':{u:0,n:1,go:0},many:{u:1,n:1,go:1}},
+  function(g,p,I,R,st){const ink=g.c('ink'),c=g.ctx,W=1250+HAUL_DX,x0=R.x0+Math.max(4,(R.W-W)/2),yG=R.y1-76;
+    const go=p.go*clamp((p.u-.2)/.8,0,1),dx=HAUL_DX*go,sink=26*(1-go);
+    /* the sky: a sun and two hills, no meaning */
+    g.circle(R.x0+96,R.y0+66,46,g.c('oil'),ink,3);
+    c.save();c.beginPath();c.moveTo(R.x0+4,yG);c.quadraticCurveTo(R.x0+R.W*.3,yG-210,R.x0+R.W*.55,yG);c.closePath();c.fillStyle=g.c('card2');c.fill();c.lineWidth=2;c.strokeStyle=g.c('line');c.stroke();
+    c.beginPath();c.moveTo(R.x0+R.W*.42,yG);c.quadraticCurveTo(R.x0+R.W*.75,yG-300,R.x1-4,yG);c.closePath();c.fill();c.stroke();c.restore();
+    /* the ground and the mud */
+    g.line(R.x0+4,yG,R.x1-4,yG,ink,4);
+    const basin=()=>{c.beginPath();c.moveTo(x0-4,yG+2);c.quadraticCurveTo(x0+20,yG+56,x0+170,yG+58);c.quadraticCurveTo(x0+330,yG+56,x0+356,yG+2);c.closePath()};
+    c.save();basin();c.fillStyle=g.c('mud');c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();c.restore();
+    /* the car: 330 px long */
+    const cx=x0+10+dx,cy=yG-34+sink;
+    c.save();c.beginPath();c.moveTo(cx+62,cy-86);c.lineTo(cx+104,cy-160);c.lineTo(cx+214,cy-160);c.lineTo(cx+262,cy-86);c.closePath();c.fillStyle=g.c('card');c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();c.restore();
+    g.line(cx+160,cy-160,cx+160,cy-86,ink,4);
+    g.rrect(cx,cy-88,330,80,22,g.c('metal'),ink,4);st.add(80);
+    [72,256].forEach(q=>{g.circle(cx+q,cy,34,g.c('ink'),ink,3);g.circle(cx+q,cy,14,g.c('card2'),ink,2);st.add(68)});
+    /* the mud covers the lower part of the wheels while they are stuck */
+    if(sink>1){c.save();basin();c.clip();c.globalAlpha*=clamp(sink/26,0,1);c.fillStyle=g.c('mud');c.fillRect(x0-4,yG+4,360,60);c.restore()}
+    /* the people, HP px apart; hands at hy, where the rope runs; they lean back as they pull */
+    const px=i=>cx+330+110+i*HP,hy=yG-128,lean=.26*p.u,hand=i=>{const a=lean,x=-44,y=-122;return [px(i)+26+x*Math.cos(a)-y*Math.sin(a),yG+x*Math.sin(a)+y*Math.cos(a)]};
+    const hook=[cx+328,cy-50],h0=hand(0),h7=hand(p.n>.5?7:0),sag=(1-p.u)*46;
+    c.save();c.beginPath();c.moveTo(hook[0],hook[1]);c.quadraticCurveTo((hook[0]+h0[0])/2,(hook[1]+h0[1])/2+sag,h0[0],h0[1]);c.lineTo(h7[0]+10,h7[1]);c.lineWidth=8;c.strokeStyle=g.c('rope');c.lineCap='round';c.stroke();c.restore();
+    const person=(i,a)=>fade(g,a,()=>{c.save();c.translate(px(i)+26,yG);c.rotate(lean);
+      g.line(-14,0,-6,-70,ink,12);g.line(16,0,6,-70,ink,12);g.rrect(-24,-160,48,98,20,g.c(i%2?'accent-soft':'warm-soft'),ink,3);g.circle(0,-194,31,g.c('card'),ink,4);g.line(0,-138,-44,-122,ink,11);c.restore();st.add(62)});
+    person(0,1);for(let i=1;i<8;i++)person(i,p.n);
+    const last=p.n>.5?7:0;
+    return [[rb(cx-6,cy-166,342,210),'the car'],[rb(px(0)-50,yG-232,last*HP+176,236),last?'the eight people':'the person']]},
+  {dur:{'one/still':500,one:900,'many/still':700,many:1600},
+   facts:s=>({people:s.startsWith('one')?1:8,travelPx:s==='many'?HAUL_DX:0,pulling:s==='one'||s==='many'})});
+
+/* ---------- mine (slide 3): the reading's opener ----------
+   Left: the ground cut open, the salt body with its three depths; right: a glass of water with a spoonful of salt, which fades. */
+sim81('mine',['ground','glass','gone'],{ground:{gl:0,salt:1},glass:{gl:1,salt:1},gone:{gl:1,salt:0}},
+  function(g,p,I,R,st){const ink=g.c('ink'),c=g.ctx,x=R.x0+24,w=540,y0=R.y0+48,y1=R.y1-8,H=y1-y0,sTop=y0+H*.2,rooms=y0+H*.4,cut=y0+H*.68;
+    /* soil and rock, then the salt body */
+    g.rrect(x,y0,w,H,10,g.c('rock'),ink,4);g.rrect(x+2,y0+2,w-4,34,6,g.c('mud'),null);
+    g.rrect(x+90,sTop,w-180,y1-sTop-2,26,'#f7f5ef',ink,4);st.add(w-180);
+    [0,1,2].forEach(i=>g.rrect(x+w/2-32+(i-1)*96,rooms-30,64,60,8,'#2a2f33',null));st.add(60);
+    /* a shaft from the surface to the rooms, a small mine building */
+    g.line(x+w/2,y0,x+w/2,rooms-30,ink,10);g.rrect(x+w/2-34,y0-40,68,40,4,g.c('card2'),ink,3);
+    /* the break mark: the body goes on far below */
+    c.save();c.beginPath();const zz=q=>{for(let i=0;i<=10;i++){const X=x-14+i*(w+28)/10,Y=q+(i%2?12:-12);i?c.lineTo(X,Y):c.moveTo(X,Y)}};zz(cut);c.lineWidth=22;c.strokeStyle=D.mix(g.c('card'),g.c('slide'),.5);c.stroke();c.beginPath();zz(cut-13);c.lineWidth=3;c.strokeStyle=ink;c.stroke();c.beginPath();zz(cut+13);c.stroke();c.restore();
+    const lx=x+w+54,rows=[[sTop+4,['top of the salt:','about '+DEPTH.top+' ft down']],[rooms+18,['mine rooms:','about '+DEPTH.rooms+' ft down']],[y1-52,['salt thought to reach','nearly '+DEPTH.miles+' miles down']]],B=[];
+    rows.forEach(([y,t],i)=>{leader(g,i===1?x+w/2+130:x+w-90,i===1?rooms:i?y:sTop+4,lx-14,y);t.forEach((s,k)=>B.push(lab(g,s,lx,y-21+k*42,{align:'left',color:ink})))});
+    let G=null;if(p.gl>.01)fade(g,p.gl,()=>{const gw=250,gh=Math.min(330,R.H-150),gx=R.x1-gw-60,gy=R.y0+84,lv=.78,by=gy+gh-4;
+      vessel(g,gx,gy,gw,gh,lv,g.c('solvent'),24,st);heap(g,gx+gw/2,by,170,p.salt);
+      /* the spoon stands in the glass */
+      g.line(gx+gw-52,by-26,gx+gw+34,gy-52,g.c('metal'),12);g.circle(gx+gw-58,by-34,20,g.c('metal'),ink,3);
+      G=rb(gx-4,gy-60,gw+60,gh+64);const t=lab(g,'water',gx+gw/2,gy+gh+30,{color:ink});G=uni(G,t)});
+    return [[uni(rb(x-14,y0-42,w+28,H+44),...B),'the ground cut open'],G?[G,'the glass']:null]},
+  {dur:{ground:500,glass:700,gone:1500},cap:()=>['Illustration. Not to scale.'],
+   facts:s=>({depths:[DEPTH.top,DEPTH.rooms,DEPTH.miles],glass:s!=='ground',grains:s!=='gone'})});
+
+/* ---------- bench (slides 6, 17, 18, 19): glassware on one painter ----------
+   parts: a beaker and a spoon of salt, then stirred, then named; mass: a balance, before, after, and dry; vol: two measuring
+   cylinders, then one; ex: the two worked examples. All masses and volumes from M and V; the sums computed. */
+const g1=(v,dp)=>fix(v,dp==null?1:dp)+NB+'g',ml=v=>fix(v,1)+NB+'mL',grp=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const SUM=M.water+M.salt,ISUM=M.beaker+M.w2+M.sugar;
+const BST=['parts/apart','parts/mixed','parts/named','mass/apart','mass/mixed','mass/dry','vol/two','vol/mixed','ex/ido','ex/wedo'];
+sim81('bench',BST,{'parts/apart':{mix:0,nm:0},'parts/mixed':{mix:1,nm:0},'parts/named':{mix:1,nm:1},'mass/apart':{mix:0,dry:0},'mass/mixed':{mix:1,dry:0},'mass/dry':{mix:1,dry:1},
+    'vol/two':{mix:0},'vol/mixed':{mix:1},'ex/ido':{k:1},'ex/wedo':{k:1}},
+  function(g,p,I,R,st){const s=I.stage,ink=g.c('ink'),c=g.ctx,cx=R.x0+R.W/2;
+    if(s.startsWith('parts')){const bw=480,bh=R.H-90,bx=R.x0+90,by=R.y0+10,b=vessel(g,bx,by,bw,bh,.76,g.c('solvent'),34,st),U=[];
+      if(p.mix>.01&&p.mix<.99)heap(g,bx+bw/2,by+bh-4,180,p.mix*(1-p.mix)*3);
+      let t=lab(g,p.mix>.5?'salt water':'water',bx+bw/2,by+bh+34,{color:ink,px:40});U.push([uni(b,t),p.mix>.5?'the salt water':'the beaker of water']);
+      /* the spoon: full, then empty after the stirring; it gives its place to the two names */
+      if(p.nm<.5)fade(g,1-2*p.nm,()=>{const sx=bx+bw+230,sy=by+bh*.62;g.line(sx+200,sy,sx+490,sy-70,g.c('metal'),18);c.beginPath();c.ellipse(sx+110,sy+8,140,40,0,0,2*Math.PI);c.fillStyle=g.c('metal');c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();heap(g,sx+110,sy+2,220,1-p.mix);
+        const q=lab(g,p.mix>.5?'the spoon, empty':'salt',sx+110,sy+92,{color:ink,px:40});st.add(80);U.push([uni(rb(sx-34,sy-116,530,170),q),'the spoon'])});
+      if(p.nm>.5)fade(g,2*p.nm-1,()=>{const X=bx+bw+190,y1=by+bh*.42,y2=by+bh*.74,o=k=>({px:56,align:'left',bg:g.c(k),edge:ink,ink});leader(g,bx+bw-80,y1,X-4,y1);leader(g,bx+bw-80,y2,X-4,y2);
+        const a=chip(g,'solvent: water',X,y1,ink,o('solvent')),b2=chip(g,'solute: salt',X,y2,ink,o('solute'));U.push([uni(a,b2),'the names'])});
+      return U}
+    if(s.startsWith('mass')){const bw=330,bh=R.H-158,bal=700,px=R.x0+60+bal/2,pan=R.y0+10+bh,by=pan-bh,wet=.62*(1-p.dry);
+      const txt=I.k<.6&&s!==I.from?(s==='mass/dry'?g1(SUM):g1(M.water)):s==='mass/apart'?g1(M.water):s==='mass/mixed'?g1(SUM):g1(M.salt);
+      const b=vessel(g,px-bw/2,by,bw,bh,Math.max(0,wet),g.c('solvent'),28,st);heap(g,px,pan-4,200,p.dry);
+      const q=balance(g,px,pan+2,bal,txt,st),U=[[uni(b,q),'the balance']];
+      /* the dish: its salt goes into the beaker, the empty dish stays */
+      const dx=px+bal/2+300,dy=pan+126;c.beginPath();c.moveTo(dx-150,dy-46);c.quadraticCurveTo(dx-124,dy+6,dx-70,dy+6);c.lineTo(dx+70,dy+6);c.quadraticCurveTo(dx+124,dy+6,dx+150,dy-46);c.closePath();c.fillStyle=g.c('card2');c.fill();c.lineWidth=4;c.strokeStyle=ink;c.stroke();st.add(300);
+      heap(g,dx,dy-46,220,1-p.mix);let kb=null;if(p.mix<.99)fade(g,1-p.mix,()=>{kb=chip(g,'salt '+g1(M.salt),dx,dy-46-170,g.c('warm'),{px:44})});
+      U.push([kb&&p.mix<.5?uni(rb(dx-154,dy-180,308,190),kb):rb(dx-154,dy-52,308,62),p.mix<.5?'the dish of salt':'the empty dish']);return U}
+    if(s.startsWith('vol')){const w=190,H0=R.H-70,k=H0/112,y=R.y0+8,U=[],liq=D.mix(g.c('solvent'),g.c('ethanol'),.5),xe=R.x0+150,xw=xe+400,xm=xw+400;   // k px per mL: one scale in every cylinder
+      const cyl=(x,v,fill,txt)=>{const b=vessel(g,x-w/2,y,w,H0,v*k/H0,fill,14,st);[25,50,75,100].forEach(t=>g.line(x+w/2-(t===100?64:40),y+H0-t*k,x+w/2-2,y+H0-t*k,ink,3));const q=lab(g,txt,x,y+H0+32,{color:ink});return uni(b,q)};
+      const left=1-clamp(p.mix/.6,0,1),got=clamp((p.mix-.2)/.8,0,1),poured=p.mix>.5;
+      U.push([cyl(xe,V.eth*left,g.c('ethanol'),poured?'empty':'ethanol '+ml(V.eth)),'the first cylinder'],[cyl(xw,V.wat*left,g.c('solvent'),poured?'empty':'water '+ml(V.wat)),'the second cylinder']);
+      const b=cyl(xm,V.mix*got,liq,poured?'ethanol and water':'empty'),yM=y+H0-V.mark*k,yV=y+H0-V.mix*k,X=xm+w/2+96;g.line(xm+w/2+8,yM,X-10,yM,g.c('muted'),4,[12,10]);
+      const m=lab(g,'100 mL mark',X,yM,{align:'left'});let q=null;if(p.mix>.95){leader(g,xm+w/2+4,yV,X-6,yM+78);q=chip(g,ml(V.mix),X,yM+82,ink,{align:'left',bg:g.c('card2'),edge:g.c('line'),ink,px:52})}
+      U.push([uni(b,m,q),'the third cylinder']);return U}
+    if(s==='ex/ido'){const bal=Math.min(440,R.W-330),bw=230,bh=250,px=R.x0+16+bal/2,pan=R.y0+(R.H-bh-140)/2+bh;const b=vessel(g,px-bw/2,pan-bh,bw,bh,.62,g.c('solvent'),24,st),q=balance(g,px,pan+2,bal,'?',st);
+      const X=R.x1-12,Y=pan-bh+36,rows=[['beaker',fix(M.beaker,2)],['water',fix(M.w2,1)],['sugar',fix(M.sugar,1)]],bs=rows.map(([n,v],i)=>{const a=lab(g,n,X,Y+i*128,{align:'right',color:ink}),k=chip(g,v+NB+'g',X,Y+i*128+52,g.c('warm'),{align:'right'});return uni(a,k)});
+      return [[uni(b,q),'the balance'],[uni(...bs),'the three masses']]}
+    /* ex/wedo: a jug of seawater */
+    const jw=300,jh=Math.min(380,R.H-120),jx=R.x0+60,jy=R.y0+(R.H-jh)/2+20,b=vessel(g,jx,jy,jw,jh,.8,g.c('solvent'),34,st);
+    c.beginPath();c.arc(jx+jw+2,jy+jh*.42,58,-Math.PI/2,Math.PI/2);c.lineWidth=16;c.strokeStyle=ink;c.stroke();const t=lab(g,'seawater '+grp(M.sea)+NB+'g',jx+jw/2,jy-34,{color:ink});
+    const X=R.x1-12,k1=chip(g,'salts '+M.seaSalt+NB+'g',X,jy+jh*.36,g.c('warm'),{align:'right'}),k2=chip(g,'water ?',X,jy+jh*.36+96,g.c('warm'),{align:'right'});
+    return [[uni(b,t,rb(jx+jw,jy+jh*.42-66,68,132)),'the jug of seawater'],[uni(k1,k2),'the parts']]},
+  {dur:{'parts/mixed':1200,'mass/mixed':1200,'mass/dry':1500,'vol/mixed':1500,'parts/apart':600,'parts/named':700,'mass/apart':600,'vol/two':600,'ex/ido':500,'ex/wedo':500},
+   cap:s=>s.startsWith('mass')?['The balance was set to zero with the empty beaker.']:[''],
+   facts:s=>({display:s==='mass/apart'?g1(M.water):s==='mass/mixed'?g1(SUM):s==='mass/dry'?g1(M.salt):s==='ex/ido'?'?':null,sum:SUM,idoSum:ISUM,wedo:M.sea-M.seaSalt,volumes:s==='vol/two'?[V.eth,V.wat]:s==='vol/mixed'?[V.mix]:null,volSum:V.eth+V.wat})});
+
+/* ---------- mol (slides 8, 9): one large water molecule; then water and carbon dioxide ----------
+   Flat: every atom of both molecules lies in one plane, so nothing is lost. The pull arrows point toward the more electronegative atom,
+   as Unit 4 draws them. The vector sums are computed: water's is not zero, carbon dioxide's is. */
+const molSum=(()=>{const u=a=>[Math.cos(a),Math.sin(a)],w=[u(Math.PI/2-HOH2),u(Math.PI/2+HOH2)].map(v=>[-(EN.O-EN.H)*v[0],-(EN.O-EN.H)*v[1]]),c=[u(0),u(Math.PI)].map(v=>[(EN.O-EN.C)*v[0],(EN.O-EN.C)*v[1]]);
+  const len=L=>Math.hypot(L[0][0]+L[1][0],L[0][1]+L[1][1]);return {water:len(w),co2:len(c)}})();
+sim81('mol',['shape','en','pull','delta','pair','pair/net'],{shape:{en:0,pu:0,de:0},en:{en:1,pu:0,de:0},pull:{en:1,pu:1,de:0},delta:{en:1,pu:1,de:1},pair:{net:0},'pair/net':{net:1}},
+  function(g,p,I,R,st){const ink=g.c('ink'),c=g.ctx,cx=R.x0+R.W/2,s=I.stage;
+    /* an arrow beside the bond from (x0,y0) to (x1,y1), o px to its side, from 20% to 80% of the bond */
+    const pull=(x0,y0,x1,y1,o,a)=>{const d=Math.hypot(x1-x0,y1-y0),nx=-(y1-y0)/d*o,ny=(x1-x0)/d*o,q=(t)=>[x0+(x1-x0)*t+nx,y0+(y1-y0)*t+ny],A=q(.14),B=q(a);arrow(g,A[0],A[1],B[0],B[1],ink,8,28)};
+    if(!s.startsWith('pair')){const rO=104,rH=72,L=Math.min(390,(R.H-10-rO-rH)/Math.cos(HOH2)),x=R.x0+24+L*Math.sin(HOH2)+rH,y=R.y0+4+rO,w=wpos(x,y,Math.PI/2,L),[ax,ay]=w.H2,[bx,by]=w.H1,U=[];   // H2 left, H1 right
+      stick(g,x,y,ax,ay,26);stick(g,x,y,bx,by,26);
+      c.beginPath();c.arc(x,y,158,Math.PI/2-HOH2+.1,Math.PI/2+HOH2-.1);c.lineWidth=4;c.strokeStyle=g.c('muted');c.stroke();
+      atom(g,ax,ay,rH,'H',st);atom(g,bx,by,rH,'H',st);atom(g,x,y,rO,'O',st);
+      const ang=lab(g,fix(WATER.angle,1)+'°',x,y+192,{color:ink,px:48});let box=uni(wbox(w,rO,rH),ang);
+      /* the facts at the right: the bond, then the electronegativities, which stay */
+      const X=R.x1-310,o={align:'left',bg:g.c('card2'),edge:g.c('line'),ink,px:44},f1=lab(g,'one O–H bond',X,R.y0+36,{align:'left'}),f2=chip(g,WATER.oh+NB+'pm long',X,R.y0+96,ink,o),fs=[f1,f2];
+      if(p.en>.01)fade(g,p.en,()=>{const Y=R.y0+R.H*.5;fs.push(lab(g,'electronegativity',X,Y,{align:'left'}),chip(g,'O '+fix(EN.O,2),X,Y+60,ink,o),chip(g,'H '+fix(EN.H,2),X,Y+140,ink,o))});
+      if(p.pu>.01)fade(g,p.pu,()=>{pull(ax,ay,x,y,-50,.6);pull(bx,by,x,y,50,.6)});
+      if(p.de>.01)fade(g,p.de,()=>{g.badge(x-rO-56,y-46,'δ−',g.c('dminus'),44);g.badge(ax-20,ay-rH-54,'δ+',g.c('dplus'),44);g.badge(bx+20,by-rH-54,'δ+',g.c('dplus'),44);st.add(88);said('δ−');said('δ+');said('δ+');
+        const a=lab(g,'O end',x-rO-56-60,y-46,{align:'right',color:ink,px:40}),b=lab(g,'H ends',x,ay+36,{color:ink,px:40});g.line(b.x0-14,ay+36,ax+rH+4,ay+36,ink,3);g.line(b.x1+14,ay+36,bx-rH-4,ay+36,ink,3);
+        U.push([uni(a,rb(x-rO-102,y-92,92,92),rb(x-rO,y-rO,2*rO,2*rO)),'the O end']);box=uni(box,a,b)});
+      return [[box,'the water molecule'],[uni(...fs),'the facts'],...U]}
+    /* pair: both on one scale, 1.9 px per pm */
+    const k=1.9,Lw=WATER.oh*k,Lc=CO2.co*k,rO=70,rH=52,rC=62,xw=R.x0+6+Lw*Math.sin(HOH2)+rH+80,xc=R.x1-6-Lc-rO-80,y0=R.y0+(R.H-470)/2+86+rO,w=wpos(xw,y0,Math.PI/2,Lw),yc=y0+24,U=[],[ax,ay]=w.H2,[bx,by]=w.H1;
+    stick(g,xw,y0,ax,ay,18);stick(g,xw,y0,bx,by,18);atom(g,ax,ay,rH,'H',st);atom(g,bx,by,rH,'H',st);atom(g,xw,y0,rO,'O',st);
+    [-1,1].forEach(q=>{[-13,13].forEach(d=>g.line(xc,yc+d,xc+q*Lc,yc+d,ink,10))});atom(g,xc-Lc,yc,rO,'O',st);atom(g,xc+Lc,yc,rO,'O',st);atom(g,xc,yc,rC,'C',st);
+    pull(ax,ay,xw,y0,-66,.72);pull(bx,by,xw,y0,66,.72);
+    [-1,1].forEach(q=>arrow(g,xc+q*36,yc-100,xc+q*(Lc+10),yc-100,ink,8,28));
+    g.badge(xw,y0-rO-44,'δ−',g.c('dminus'),36);g.badge(ax-rH-42,ay+22,'δ+',g.c('dplus'),36);g.badge(bx+rH+42,by+22,'δ+',g.c('dplus'),36);
+    g.badge(xc-Lc-rO-42,yc,'δ−',g.c('dminus'),36);g.badge(xc+Lc+rO+42,yc,'δ−',g.c('dminus'),36);g.badge(xc,yc+rC+42,'δ+',g.c('dplus'),36);st.add(72);['δ−','δ+','δ+','δ−','δ−','δ+'].forEach(said);
+    const yT=y0+Lw*Math.cos(HOH2)+rH+64,tw1=lab(g,'water',xw,yT,{color:ink,px:40}),tc=lab(g,'carbon dioxide',xc,yT,{color:ink,px:40});let A=uni(wbox(w,rO,rH),tw1,rb(xw-36,y0-rO-80,72,72),rb(ax-rH-78,ay-14,72,72),rb(bx+rH+6,by-14,72,72)),B=uni(rb(xc-Lc-rO-78,yc-118,2*(Lc+rO+78),118+rC+78),tc);
+    if(p.net>.01)fade(g,p.net,()=>{const xn=xw+Lw*Math.sin(HOH2)+rH+112;arrow(g,xn,y0+100,xn,y0-84,g.c('accent'),16,44);const nl=lab(g,'net pull',xn,y0-124,{color:g.c('accent'),px:36});A=uni(A,nl);const a=lab(g,'pulls add: polar',xw,yT+52,{color:g.c('accent'),px:40}),b=lab(g,'pulls cancel: nonpolar',xc,yT+52,{color:ink,px:40});A=uni(A,a,rb(xn-24,y0-88,48,196));B=uni(B,b)});
+    U.push([A,'water'],[B,'carbon dioxide']);return U},
+  {dur:{shape:500,en:600,pull:800,delta:700,pair:500,'pair/net':800},cap:()=>['A ball-and-stick model. Colors are a code.'],
+   facts:s=>({angle:WATER.angle,co2angle:CO2.angle,en:EN,toward:'O',sums:molSum,badges:s==='delta'?3:s.startsWith('pair')?6:0,net:s==='pair/net'})});
+/* ---------- the 3D scenes (hbond ice and liquid, shell): positions in pm, one fixed view each, no turn ----------
+   A turning scene hides atoms behind atoms, so each scene keeps the one view where every disc is fully visible (searched and re-checked
+   with views/geo.py, ice.py, liq.py and shells.py; views/check-views.py re-checks them. The shells are seen from near a body diagonal,
+   so no two waters stack). basis(f): right, up and toward-the-viewer for the direction f. */
+const v3={add:(a,b)=>a.map((x,i)=>x+b[i]),sub:(a,b)=>a.map((x,i)=>x-b[i]),mul:(a,k)=>a.map(x=>x*k),dot:(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm:a=>{const l=Math.hypot(...a);return a.map(x=>x/l)}};
+const AN=WATER.angle*RAD;
+const basis=f=>{f=v3.norm(f);const r=v3.norm(v3.cross([0,1,0],f));return {f,r,u:v3.cross(f,r)}};
+const view=(p,B)=>[v3.dot(p,B.r),v3.dot(p,B.u),v3.dot(p,B.f)];
+/* a direction at right angles to d, and the part of s at right angles to d */
+const perp=(s,d)=>v3.norm(v3.sub(s,v3.mul(d,v3.dot(s,d))));
+const turn=(sp,d)=>{d=v3.norm(d);const a=v3.norm(v3.cross(d,[.31,.77,.55])),b=v3.cross(d,a);return v3.add(v3.mul(a,Math.cos(sp)),v3.mul(b,Math.sin(sp)))};
+/* a water molecule: its H atoms on the side of direction b (waterO), or one O to H bond along h (waterH) */
+const waterO=(O,b,s)=>{b=v3.norm(b);s=perp(s,b);return [O].concat([1,-1].map(q=>v3.add(O,v3.add(v3.mul(b,WATER.oh*Math.cos(AN/2)),v3.mul(s,q*WATER.oh*Math.sin(AN/2))))))};
+const waterH=(O,h,s)=>{h=v3.norm(h);s=perp(s,h);return [O,v3.add(O,v3.mul(h,WATER.oh)),v3.add(O,v3.add(v3.mul(h,WATER.oh*Math.cos(AN)),v3.mul(s,WATER.oh*Math.sin(AN))))]};
+/* ice: the ringed molecule (0), two neighbors its H atoms point at (1, 2), two neighbors whose H points at its O (3, 4) */
+const ICE=(()=>{const C=waterO([0,0,0],[0,1,0],[1,0,0]),SP=[1.44,2.42,5.49,.67],L=[[0,-1/Math.sqrt(3),Math.sqrt(2/3)],[0,-1/Math.sqrt(3),-Math.sqrt(2/3)]],m=[C];
+  [0,1].forEach(i=>{const u=v3.norm(C[i+1]);m.push(waterO(v3.mul(u,WATER.hoh),u,turn(SP[i],u)))});
+  [0,1].forEach(i=>{const l=L[i];m.push(waterH(v3.mul(l,WATER.hoh),v3.mul(l,-1),turn(SP[i+2],l)))});
+  /* the liquid: neighbor 4 has turned away, no H of it points at the ringed molecule */
+  const l=L[1],O=v3.mul(l,WATER.hoh),q=waterO(O,l,turn(4.8,l));
+  return {ice:m,liq:m.slice(0,4).concat([[q[0],q[2],q[1]]]),
+    /* the dashed lines: [H of molecule a (index 1 or 2), molecule a, O of molecule b] */
+    bonds:[[0,1,1],[0,2,2],[3,1,0],[4,1,0]],B:basis([-.717,.014,-.697])}})();
+/* a hydration shell: six waters on the axes; the O end toward Na⁺, one H toward Cl⁻ */
+const AX=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const SHELLS={na:{B:basis([-.534,.46,-.539]),sp:[.48,6.2,2.46,5.24,3.45,3.4]},cl:{B:basis([.959,-.948,.955]),sp:[.29,.84,5.77,3.39,3.32,2.55]}};
+for(const k in SHELLS){const S=SHELLS[k];S.w=AX.map((d,i)=>{const s=v3.add(v3.mul(AX[(i+2)%6],Math.cos(S.sp[i])),v3.mul(AX[(i+4)%6],Math.sin(S.sp[i])));
+  return k==='na'?waterO(v3.mul(d,SHELL.na.O),d,s):waterH(v3.mul(d,SHELL.cl.H+WATER.oh),v3.mul(d,-1),s)})}
+/* draws molecules, each [O, H, H], and an optional ion in a fixed view; returns the projected atoms */
+function scene3(g,mols,B,cx,cy,k,o){const atoms=[],bonds=[];if(o.ion)atoms.push({p:[0,0,0],r:o.ion.r,color:EL[o.ion.k],label:o.ion.k==='Na'?'Na^+':'Cl^−',labelPx:o.ion.k==='Na'?36:46});
+  const n0=atoms.length;mols.forEach(m=>{const i=atoms.length;m.forEach((p,j)=>atoms.push({p:view(p,B),r:j?o.rH:o.rO,color:EL[j?'H':'O'],label:j?'H':'O',labelPx:j?36:44}));bonds.push({a:i,b:i+1,w:o.w||16},{a:i,b:i+2,w:o.w||16})});
+  const P=D.spheres(g,{atoms,bonds},{cx,cy,scale:k,yaw:0,pitch:0,dist:1e9,fog:.1,minLabel:36});return {P,n0}}
+
+/* ---------- hbond (slide 10) ----------
+   two: two flat molecules, the dashed line between them; ice: one molecule and its four neighbors in 3D; liq: one neighbor has turned
+   away and its dashed line is gone. */
+sim81('hbond',['two','ice','liq/still','liq'],{two:{q:0},ice:{q:0},'liq/still':{q:0},liq:{q:1}},
+  function(g,p,I,R,st){const ink=g.c('ink'),mu=g.c('muted'),s=I.stage,U=[];
+    if(s==='two'){const L=Math.min(250,(R.H/2-76)/Math.sin(2*HOH2)),rO=96,rH=70,gap=380,y=R.y0+R.H/2,x1=R.x0+R.W/2-460,a1=HOH2,w1=wpos(x1,y,a1,L);   // donor: H1 straight right
+      const x2=x1+L+rH+gap+rO,w2=wpos(x2,y,0,L);
+      dash(g,x1+L+rH+8,y,x2-rO-8,y);stick(g,...w1.O,...w1.H1,28);stick(g,...w1.O,...w1.H2,28);stick(g,...w2.O,...w2.H1,28);stick(g,...w2.O,...w2.H2,28);
+      [w1,w2].forEach(w=>{atom(g,...w.H1,rH,'H',st);atom(g,...w.H2,rH,'H',st);atom(g,...w.O,rO,'O',st)});
+      const yT=R.y0+34,xs=(x1+rO+x1+L-rH)/2,xd=(x1+L+rH+x2-rO)/2,yB=y+130;
+      const a=lab(g,'covalent bond, inside',xs+190,yT+20,{align:'right',color:ink,px:44});leader(g,xs,yT+50,xs,y-18);
+      const b=lab(g,'hydrogen bond,',xd,yB,{color:ink,px:44}),b2=lab(g,'between molecules',xd,yB+52,{color:ink,px:44});leader(g,xd,yB-30,xd,y+10);
+      U.push([uni(wbox(w1,rO,rH),a),'one molecule and its covalent bonds'],[uni(b,b2,rb(x1+L+rH,y-20,gap,40)),'the hydrogen bond'],[wbox(w2,rO,rH),'the next molecule']);return U}
+    const k=Math.min(.9,(R.H-6)/572),q=p.q,B=ICE.B,mix=(a,b,O)=>q<=0?a:q>=1?b:v3.add(O,v3.mul(v3.norm(v3.add(v3.mul(v3.sub(a,O),1-q),v3.mul(v3.sub(b,O),q))),WATER.oh));
+    const mols=ICE.ice.map((m,i)=>i<4?m:[m[0],mix(m[1],ICE.liq[4][1],m[0]),mix(m[2],ICE.liq[4][2],m[0])]);
+    /* the extent of both ends of the tween, so the scene never moves */
+    const all=[].concat(...ICE.ice.map(m=>m.map((a,j)=>[view(a,B),j?34:48])),...ICE.liq.map(m=>m.map((a,j)=>[view(a,B),j?34:48]))),ex=i=>[Math.min(...all.map(([v,r])=>v[i]-r)),Math.max(...all.map(([v,r])=>v[i]+r))],X=ex(0),Y=ex(1);
+    const w=(X[1]-X[0])*k,cx=R.x0+60-X[0]*k,cy=R.y0+R.H/2+(Y[0]+Y[1])/2*k,at=v=>{const e=view(v,B);return [cx+e[0]*k,cy-e[1]*k]};
+    /* the dashed lines first, from the edge of the H disc to the edge of the O disc */
+    const hb=[];ICE.bonds.forEach(([a,h,b],i)=>{const A=at(mols[a][h]),C=at(mols[b][0]),d=Math.hypot(C[0]-A[0],C[1]-A[1]),ux=(C[0]-A[0])/d,uy=(C[1]-A[1])/d,al=i===3?clamp(1-2*q,0,1):1,e=[A[0]+ux*(34*k+5),A[1]+uy*(34*k+5),C[0]-ux*(48*k+5),C[1]-uy*(48*k+5)];dash(g,...e,al);if(al>.5)hb.push(e)});
+    /* the ringed molecule: a 6 px --accent ring around it, behind its atoms */
+    const O=at(mols[0][0]);{const c=g.ctx;c.beginPath();c.arc(O[0],O[1],48*k+12,0,2*Math.PI);c.lineWidth=7;c.strokeStyle=g.c('accent');c.stroke()}
+    const {P}=scene3(g,mols,B,cx,cy,k,{rO:48,rH:34,w:14});P.forEach(a=>st.add(2*a.r));
+    const lx=R.x0+60+w+130,n=q>.5?WATER.ice-1:WATER.ice,y0=R.y0+R.H/2;
+    const t0=lab(g,s==='ice'?'ice':'liquid water, one moment',lx,y0-140,{align:'left',color:ink,px:52}),t1=lab(g,'ringed: this molecule',lx,y0-62,{align:'left',color:g.c('accent'),px:44}),
+      c1=chip(g,n+' hydrogen bonds'+(s==='ice'?'':' now'),lx,y0+24,ink,{align:'left',bg:g.c('card2'),edge:g.c('line'),ink,px:52});
+    U.push([rb(cx+X[0]*k,cy-Y[1]*k,w,(Y[1]-Y[0])*k),'the molecule and its four neighbors'],[uni(t0,t1,c1),'the count']);return U},
+  {dur:{two:600,ice:700,'liq/still':500,liq:900},
+   cap:s=>[s==='two'?'A model of two water molecules.':s==='ice'?'A model. Each neighbor also has four, but only one is drawn.':s==='liq/still'?'A model of five molecules at one moment.':'A model of one moment. The molecules keep moving.'],
+   facts:s=>({count:s==='two'?1:s==='liq'?WATER.ice-1:WATER.ice,OO:WATER.hoh,
+     /* every dashed line: from an H of one molecule to the O of another, O to O 280 pm, the H on the straight line between them */
+     bonds:s==='two'?[]:ICE.bonds.slice(0,s==='liq'?3:4).map(([a,h,b])=>{const m=ICE.ice,Oa=m[a][0],H=m[a][h],Ob=m[b][0],d=v3.sub(Ob,Oa);return {from:a,to:b,OO:Math.round(Math.hypot(...d)),angle:Math.round(Math.acos(clamp(v3.dot(v3.norm(v3.sub(H,Oa)),v3.norm(d)),-1,1))/RAD)}}),
+     away:s==='liq'?[1,2].map(h=>{const m=ICE.liq[4],d=v3.mul(m[0],-1);return Math.round(Math.acos(v3.dot(v3.norm(v3.sub(m[h],m[0])),v3.norm(d)))/RAD)}):null})});
+
+/* ---------- crystal (slides 11, 12, 13): a flat sketch of a salt corner in water ----------
+   A slab of 4 x 2 ions, Na⁺ 85 px and Cl⁻ 151 px across (102 : 181), neighbors of opposite charge. Its top right corner is Na⁺, its top
+   left corner Cl⁻. wet: three waters near the Na⁺ corner, pointing every way; naTurn: they turn their O ends to it;
+   naOut: it leaves with them; clWet, clTurn, clOut: the same at the Cl⁻ corner, one H of each water toward it; sum (slide 13):
+   the two ions, five waters drawn around each. */
+const IR={Na:42.5,Cl:75.5},PIT=118;
+const RNA=104,RCL=IR.Cl+20+FW.H;                                                    // px: Na⁺ to the O of a water; Cl⁻ to the H of a water
+const NA_A=[-114,-50,14,82,150].map(a=>a*RAD),CL_A=[-75,-135,165,105,45].map(a=>a*RAD);
+/* a water around an ion at (0, 0): toward Na⁺ its O end; toward Cl⁻ one H (its other H turned to side q) */
+const byNa=a=>[RNA*Math.cos(a),RNA*Math.sin(a),a],byCl=(a,q)=>{const r=RCL+FW.L;return [r*Math.cos(a),r*Math.sin(a),a+Math.PI+q*HOH2]};
+/* the start: three waters near the corner, pointing every way (x, y from the corner ion, the direction of the H side); poses searched so
+   that no two particles meet at rest or on the way (views/corner-search.js) */
+const NA0=[[-161,-194,277],[115,-199,88],[284,118,341]].map(([x,y,a])=>[x,y,a*RAD]);
+const CL0=[[29,-238,48],[-204,-31,259],[-333,73,156]].map(([x,y,a])=>[x,y,a*RAD]);
+const near=(a,b)=>{while(b-a>Math.PI)b-=2*Math.PI;while(b-a<-Math.PI)b+=2*Math.PI;return b};
+const CRY=(()=>{const f=L=>[].concat(...L),face=(fin,L)=>f(fin.slice(0,3).map((w,i)=>[w[0],w[1],near(L[i][2],w[2])]));   // each turns the short way round
+  const N=NA_A.map(byNa),C=CL_A.map(a=>byCl(a,1)),NO=[278,-52],CO=[-277,-44];                                          // how far each ion leaves, px
+  const S=(o)=>Object.assign({nw:f(NA0),nd:0,na:[0,0],nk:0,cw:f(CL0),cd:0,cl:[0,0],ck:0},o),a={nk:1,nw:face(N,NA0),nd:1},b=Object.assign({na:NO,ck:1},a),t={cw:face(C,CL0),cd:1};
+  return {dry:S({}),wet:S({nk:1}),naTurn:S(a),naOut:S(Object.assign({na:NO},a)),clWet:S(b),clTurn:S(Object.assign({},b,t)),clOut:S(Object.assign({cl:CO},b,t)),
+    sum:S({nk:1,nw:f(N),nd:1,ck:1,cw:f(C),cd:1})}})();
+sim81('crystal',['dry','wet','naTurn','naOut','clWet','clTurn','clOut','sum'],CRY,
+  function(g,p,I,R,st){const s=I.stage,ink=g.c('ink'),U=[],un=L=>[...Array(L.length/3).keys()].map(i=>L.slice(i*3,i*3+3));
+    const wat=(ox,oy,L,k,kd,cl)=>{if(k<=.01)return null;let B=null;fade(g,k,()=>{un(L).forEach(([x,y,a],i)=>{const w=wpos(ox+x,oy+y,a,FW.L);
+        if(kd.a>.6){const t=cl?w.H1:w.O,r=cl?FW.H:FW.O,d=Math.hypot(t[0]-ox,t[1]-oy),R0=(cl?IR.Cl:IR.Na)+4;dash(g,ox+(t[0]-ox)/d*R0,oy+(t[1]-oy)/d*R0,ox+(t[0]-ox)/d*(d-r),oy+(t[1]-oy)/d*(d-r),(kd.a-.6)/.4)}
+        flatWater(g,ox+x,oy+y,a,st);const b=wbox(w,FW.O+2,FW.H+2);B=B?uni(B,b):b})});return B};
+    if(s==='sum'){const ext=L=>un(L).map(([x,y,a])=>wbox(wpos(x,y,a,FW.L),FW.O+2,FW.H+2)).reduce((a,b)=>uni(a,b)),E1=ext(p.nw),E2=ext(p.cw),xn=R.x0+2-E1.x0,xc=R.x1-2-E2.x1,y=R.y0+R.H/2;const B1=wat(xn,y,p.nw,1,{a:1},false),B2=wat(xc,y,p.cw,1,{a:1},true);ion(g,xn,y,IR.Na,'Na',st);ion(g,xc,y,IR.Cl,'Cl',st);
+      return [[B1,'the sodium ion and its waters'],[B2,'the chloride ion and its waters']]}
+    const x0=R.x0+R.W/2-1.5*PIT,y1=R.y1-14-IR.Cl,y0=y1-PIT,X=i=>x0+i*PIT,k=(c,r)=>(c+r)%2?'Na':'Cl';
+    const nx=X(3)+p.na[0],ny=y0+p.na[1],cx=X(0)+p.cl[0],cy=y0+p.cl[1];
+    const B1=wat(nx,ny,p.nw,p.nk,{a:p.nd},false),B2=wat(cx,cy,p.cw,clamp(p.ck*2-1,0,1),{a:p.cd},true);
+    for(let r=0;r<2;r++)for(let c=0;c<4;c++){if(r===0&&(c===0||c===3))continue;ion(g,X(c),r?y1:y0,IR[k(c,r)],k(c,r),st)}
+    ion(g,nx,ny,IR.Na,'Na',st);ion(g,cx,cy,IR.Cl,'Cl',st);
+    U.push([rb(X(0)-IR.Cl-4,y0-IR.Cl-4,3*PIT+2*IR.Cl+8,PIT+2*IR.Cl+8),'the salt crystal']);
+    /* the key, while the left of the picture is free */
+    if(p.ck<.5)fade(g,1-2*p.ck,()=>{const kx=R.x0+30,ky=R.y0+56;ion(g,kx+42,ky,IR.Na,'Na');const a=lab(g,'sodium ion',kx+104,ky,{align:'left',color:ink});ion(g,kx+76,ky+140,IR.Cl,'Cl');const b=lab(g,'chloride ion',kx+172,ky+140,{align:'left',color:ink});U.push([uni(rb(kx-4,ky-46,92,92),rb(kx-4,ky+60,160,160),a,b),'the key'])});
+    if(s==='dry')U.push([lab(g,'a salt crystal, NaCl',X(3)+IR.Cl+36,y0+59,{align:'left',color:ink,px:44}),'the name']);
+    if(B1&&(s==='wet'||s==='naTurn'||s==='naOut'))U.push([uni(B1,rb(nx-IR.Na,ny-IR.Na,2*IR.Na,2*IR.Na)),'the sodium ion and the water']);
+    if(B2)U.push([uni(B2,rb(cx-IR.Cl,cy-IR.Cl,2*IR.Cl,2*IR.Cl)),'the chloride ion and the water']);return U},
+  {dur:{dry:500,wet:700,naTurn:900,naOut:1500,clWet:700,clTurn:900,clOut:1500,sum:500},
+   cap:s=>s==='sum'?['A flat sketch, not to scale. Only some of the water is drawn. Atom colors show the element, not the charge.']:
+     ['A flat sketch, not to scale. Real crystals and water fill all three dimensions. Atom colors show the element, not the charge.'],
+   facts:(s,p)=>{/* which atom of each water is nearest to its ion */
+     const facing=L=>[...Array(L.length/3).keys()].map(i=>{const [x,y,a]=L.slice(i*3,i*3+3),w=wpos(x,y,a,FW.L),d=q=>Math.hypot(...q),v=[['O',d(w.O)],['H',d(w.H1)],['H',d(w.H2)]].sort((m,n)=>m[1]-n[1]);return v[0][0]});
+     const q=CRY[s];return {ions:s==='sum'?2:8,left:{Na:s==='naOut'||s.startsWith('cl'),Cl:s==='clOut'},ratio:IR.Cl/IR.Na,slab:s==='sum'?null:{Na:4-(s==='naOut'||s.startsWith('cl')?1:0),Cl:4-(s==='clOut'?1:0)},
+       naFacing:q.nd?facing(q.nw):[],clFacing:q.cd?facing(q.cw):[]}}});
+
+/* ---------- shell (slide 12): the first layer of water in three dimensions, one ion at a time ----------
+   The ions are drawn at 0.6 of their radii (Na⁺ 102 pm, Cl⁻ 181 pm), so the two keep their ratio and the waters stay clear of them. */
+const SHK=.92,SRO=46,SRH=35,ION42=.6;
+sim81('shell',['na','cl'],{na:{k:1},cl:{k:1}},
+  function(g,p,I,R,st){const s=I.stage,S=SHELLS[s],T=SHELL[s],ink=g.c('ink'),B=S.B,at=[[0,0,T.r*ION42]].concat(...S.w.map(m=>m.map((a,j)=>{const v=view(a,B);return [v[0],v[1],j?SRH:SRO]})));
+    const e=i=>[Math.min(...at.map(v=>v[i]-v[2])),Math.max(...at.map(v=>v[i]+v[2]))],X=e(0),Y=e(1),k=Math.min(SHK,(R.H-4)/(Y[1]-Y[0])),w=(X[1]-X[0])*k,cx=R.x0+30-X[0]*k,cy=R.y0+R.H/2+(Y[0]+Y[1])/2*k;
+    const {P}=scene3(g,S.w,B,cx,cy,k,{rO:SRO,rH:SRH,w:14,ion:{k:s==='na'?'Na':'Cl',r:T.r*ION42}});P.forEach(a=>st.add(2*a.r));
+    g.circle(P[0].x,P[0].y,P[0].r+1,null,g.c(s==='na'?'cat':'an'),6);
+    const x=R.x0+30+w+60,mw=R.x1-8-x,y0=R.y0+40,chips=s==='na'?['O to Na⁺: '+T.O+NB+'pm','Na⁺ radius: '+T.r+NB+'pm']:['H to Cl⁻: '+T.Hlo+' to '+T.Hhi+NB+'pm','O to Cl⁻: about '+T.O+NB+'pm','Cl⁻ radius: '+T.r+NB+'pm'];
+    const cs=chips.map((t,i)=>chip(g,t,x,y0+i*72,ink,{align:'left',bg:g.c('card2'),edge:g.c('line'),ink}));
+    const notes=['Distances are to scale.','The two ions share one size scale. Water’s atoms do not.','Only the first layer of water is shown.','Atom colors show the element, not the charge.'].map(t=>t.replace('’','\''));let y=y0+chips.length*72+20;const nb=[];
+    notes.forEach(t=>{wrap(g,t,mw).forEach(l=>{nb.push(lab(g,l,x,y,{align:'left'}));y+=43});y+=10});
+    return [[rb(cx+X[0]*k,cy-Y[1]*k,w,(Y[1]-Y[0])*k),'the ion and its six water molecules'],[uni(...cs),'the distances'],[uni(...nb),'what the model shows']]},
+  {dur:500,facts:s=>{const T=SHELL[s],S=SHELLS[s],d=S.w.map(m=>m.map(a=>Math.round(Math.hypot(...a)*10)/10));return {waters:S.w.length,nearest:d.map(q=>q[0]<Math.min(q[1],q[2])?'O':'H'),dist:d.map(q=>Math.min(...q)),O:d.map(q=>q[0]),want:s==='na'?T.O:T.H,ratio:SHELL.cl.r/SHELL.na.r,
+    /* the share of the smallest disc the others leave visible (0.84 or more) is checked in views/check-views.py */ Hpx:2*SRH*SHK}}});
+
+/* ---------- sugar (slide 15): a flat sketch ----------
+   One sugar molecule is one shape: two joined rings. crystal: six in a stack at rest; leave: three whole ones move off; hold: one
+   large molecule with its eight O–H groups, four waters joined to them by dashed lines, always an H to an O. */
+const HEX=(cx,cy,r,a0,n)=>[...Array(n).keys()].map(i=>[cx+r*Math.cos(a0+i*2*Math.PI/n),cy+r*Math.sin(a0+i*2*Math.PI/n)]);
+function rings(g,x,y,k,w){const c=g.ctx,A=HEX(x-74*k,y,58*k,0,6),B=HEX(x+76*k,y,52*k,Math.PI,5),poly=(P)=>{c.beginPath();P.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=g.c('solute');c.fill();c.lineWidth=w||4;c.lineJoin='round';c.strokeStyle=g.c('ink');c.stroke()};
+  g.line(x-16*k,y,x+24*k,y,g.c('ink'),(w||4)+6*k);poly(A);poly(B);return {A,B}}
+const SGS=[[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]];                                    // the stack: 3 x 2
+const SGT={1:[60,-176],2:[320,-150],5:[330,-6]};                                     // how far three of them go, px
+/* hold: the stubs [ring, angle] and the waters; computed once, in px from the middle of the molecule */
+const SUG=(()=>{const rx=[-150,150],rr=[104,92],st=[[0,120],[0,180],[0,240],[0,300],[1,-108],[1,-36],[1,36],[1,108]].map(([q,a])=>{a*=RAD;const e=d=>[rx[q]+(rr[q]+d)*Math.cos(a),(rr[q]+d)*Math.sin(a)];return {q,a,v:e(0),O:e(44),H:e(100)}});
+  const W=[];
+  /* two waters take a sugar H on their O (stubs 1 and 6), two give an H to a sugar O (stubs 0 and 5) */
+  [1,6].forEach(i=>{const S=st[i],d=FW.H+46+FW.O,O=[S.H[0]+d*Math.cos(S.a),S.H[1]+d*Math.sin(S.a)];W.push({x:O[0],y:O[1],a:i===6?-35*RAD:S.a,from:'sugar H',dash:[S.H,O,FW.H,FW.O]})});
+  [[0,Math.PI,1],[5,30*RAD,1]].forEach(([i,th,q])=>{const S=st[i],d=FW.H+46+30,H=[S.O[0]+d*Math.cos(th),S.O[1]+d*Math.sin(th)],O=[H[0]+FW.L*Math.cos(th),H[1]+FW.L*Math.sin(th)];W.push({x:O[0],y:O[1],a:th+Math.PI+q*HOH2,from:'water H',dash:[H,S.O,FW.H,30]})});
+  return {st,W,rx,rr}})();
+sim81('sugar',['crystal','leave','hold'],{crystal:{go:0},leave:{go:1},hold:{go:1}},
+  function(g,p,I,R,st){const ink=g.c('ink'),c=g.ctx,s=I.stage;
+    if(s==='hold'){const Z=1.17,x=R.x0+R.W/2+12,y=R.y0+R.H/2+4,P=([a,b])=>[x+a*Z,y+b*Z],B=[];
+      SUG.W.forEach(w=>{const [a,b,ra,rbb]=w.dash,A=P(a),C=P(b),d=Math.hypot(C[0]-A[0],C[1]-A[1]),u=[(C[0]-A[0])/d,(C[1]-A[1])/d];dash(g,A[0]+u[0]*(ra*Z+4),A[1]+u[1]*(ra*Z+4),C[0]-u[0]*(rbb*Z+4),C[1]-u[1]*(rbb*Z+4))});
+      SUG.st.forEach(q=>{const v=P(q.v),O=P(q.O),H=P(q.H);stick(g,...v,...O,12);stick(g,...O,...H,12)});
+      g.line(x-46*Z,y,x+58*Z,y,ink,16);[0,1].forEach(q=>{const V=HEX(x+SUG.rx[q]*Z,y,SUG.rr[q]*Z,q?Math.PI:0,q?5:6);c.beginPath();V.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=g.c('solute');c.fill();c.lineWidth=5;c.lineJoin='round';c.strokeStyle=ink;c.stroke();st.add(2*SUG.rr[q])});
+      const t=lab(g,'sugar',x+SUG.rx[0]*Z,y,{color:ink,px:44});
+      SUG.st.forEach(q=>{atom(g,...P(q.H),30*Z,'H',st);atom(g,...P(q.O),30*Z,'O',st)});
+      SUG.W.forEach(w=>{const q=wpos(...P([w.x,w.y]),w.a,FW.L*Z);atom(g,...q.H1,FW.H*Z,'H',st);atom(g,...q.H2,FW.H*Z,'H',st);atom(g,...q.O,FW.O*Z,'O',st);B.push(wbox(q,FW.O*Z+2,FW.H*Z+2))});
+      return [[uni(rb(x-300*Z,y-215*Z,610*Z,430*Z),t),'the sugar molecule'],...B.map((b,i)=>[b,'water molecule '+(i+1)])]}
+    /* the crystal in water */
+    g.rrect(R.x0+4,R.y0+4,R.W-8,R.H-8,16,g.c('solvent'),null);const x0=R.x0+R.W*.41,yb=R.y1-88,U=[];let mv=[];
+    SGS.forEach(([a,r],i)=>{const t=SGT[i],go=p.go,x=x0+a*308+(t?t[0]*go:0),y=yb-(1-r)*136+(t?t[1]*go:0);rings(g,x,y,1.1);st.add(120);const b=rb(x-150,y-62,300,124);if(t&&go>.5)mv.push([b,'a sugar molecule in the water'])});
+    const t=lab(g,'sugar crystal',x0-308-146,yb-136-96,{align:'left',color:ink,px:44}),t2=lab(g,'water',R.x1-30,R.y0+40,{align:'right',color:ink,px:44});
+    U.push([uni(rb(x0-308-152,yb-136-64,924,262),t),'the sugar crystal'],...mv);return U},
+  {dur:{crystal:500,leave:1500,hold:500},cap:()=>['A sketch, not to scale. A real sugar molecule has 45 atoms.'],
+   facts:s=>({charges:0,molecules:s==='hold'?1:SGS.length,moved:s==='leave'?Object.keys(SGT).length:0,stubs:s==='hold'?SUG.st.length:0,waters:s==='hold'?SUG.W.map(w=>w.from):[]})});
+
+/* ---------- tubes (slide 16): two test tubes ----------
+   water (polar) at the left, hexane (nonpolar) at the right; oil shaken in, then two layers; iodine crystals, then the colors; oil in
+   hexane, one liquid. The colors are also named in words. */
+sim81('tubes',['oil/still','oil','iodine/still','iodine','oilhex'],{'oil/still':{lay:0},oil:{lay:1},'iodine/still':{io:0},iodine:{io:1},oilhex:{k:1}},
+  function(g,p,I,R,st){const s=I.stage,ink=g.c('ink'),c=g.ctx,w=210,h=R.H-84,y=R.y0+6,cx=R.x0+R.W/2,U=[];
+    /* the rack: two shelves and two posts, --metal */
+    [[y+46],[y+h+2]].forEach(([q])=>g.rrect(R.x0+50,q,R.W-100,18,6,g.c('card2'),ink,3));[R.x0+74,R.x1-94].forEach(q=>g.rrect(q,y+64,20,h-62,0,g.c('card2'),ink,3));
+    const tube=(x,lv,fill,over)=>{const X=x-w/2;/* the liquid */const yt=y+h*(1-lv);c.save();c.beginPath();c.moveTo(X+2,yt);c.lineTo(X+2,y+h-w/2);c.arc(x,y+h-w/2,w/2-2,Math.PI,0,true);c.lineTo(X+w-2,yt);c.closePath();c.fillStyle=fill;c.fill();c.clip();if(over)over(X,yt);c.restore();
+      g.line(X+3,yt,X+w-3,yt,ink,2);c.beginPath();c.moveTo(X,y);c.lineTo(X,y+h-w/2);c.arc(x,y+h-w/2,w/2,Math.PI,0,true);c.lineTo(X+w,y);c.lineWidth=4;c.strokeStyle=ink;c.stroke();g.line(X-12,y,X,y,ink,4);g.line(X+w,y,X+w+12,y,ink,4);st.add(w);return rb(X-14,y-2,w+28,h+4)};
+    const oil=g.c('oil'),wat=g.c('solvent'),hex=g.c('npliq');
+    if(s==='oil/still'||s==='oil'){const x=cx-260,lv=.8,q=p.lay,top=y+h*(1-lv),lay=h*.24;const b=tube(x,lv,wat,(X)=>{
+        /* the drops of oil rise and join: 14 drops spread through the water, then one layer on top */
+        for(let i=0;i<14;i++){const a=((i*61+7)%97)/97,bb=((i*i*13+i*29)%89)/89,dx=X+26+a*(w-52),dy=top+30+bb*(h*lv-120),ty=top+lay*.5;const r=13+(i%3)*4;c.globalAlpha=1-clamp((q-.75)/.25,0,1);c.beginPath();c.arc(dx,dy+(ty-dy)*q,r,0,2*Math.PI);c.fillStyle=oil;c.fill();c.lineWidth=2;c.strokeStyle=ink;c.stroke()}
+        c.globalAlpha=clamp((q-.35)/.6,0,1);c.fillStyle=oil;c.fillRect(X,top,w,lay);c.fillStyle=ink;c.fillRect(X,top+lay-1,w,2);c.globalAlpha=1});
+      const X=x+w/2+70;let B=[];if(q<.5)B=[lab(g,'water with drops of oil',X,y+h*.5,{align:'left',color:ink,px:52})];else{leader(g,x+w/2-20,top+lay/2,X-8,top+lay/2);leader(g,x+w/2-20,y+h*.72,X-8,y+h*.72);B=[lab(g,'oil (nonpolar)',X,top+lay/2,{align:'left',color:ink,px:52}),lab(g,'water (polar)',X,y+h*.72,{align:'left',color:ink,px:52})]}
+      U.push([uni(b,...B),q<.5?'the shaken tube':'the two layers']);return U}
+    const x1=cx-470,x2=cx+210,yL=y+h+54,cr=(x,n)=>{for(let i=0;i<n;i++){const a=x-54+(i%4)*36,bb=y+h-26-Math.floor(i/4)*20-((i%4===0||i%4===3)?12:0);c.beginPath();c.rect(a-13,bb-9,26,18);c.fillStyle='#4a3a5e';c.fill();c.lineWidth=2;c.strokeStyle='#8f7bb0';c.stroke()}};
+    if(s==='oilhex'){const b=tube(cx-430,.8,D.mix(oil,hex,.55)),t=lab(g,'oil in hexane: one clear liquid',cx-430+w/2+60,y+h*.5,{align:'left',color:ink,px:52}),t2=lab(g,'both are nonpolar',cx-430+w/2+60,y+h*.5+66,{align:'left',px:44});return [[uni(b,t,t2),'the tube']]}
+    const q=p.io,b1=tube(x1,.75,D.mix(wat,'#c98a3c',.42*q),()=>cr(x1,8)),b2=tube(x2,.75,D.mix(hex,'#8a3fb0',.72*q),()=>{c.globalAlpha=1-q;cr(x2,8);c.globalAlpha=1});
+    const a1=lab(g,'water (polar)',x1,yL,{color:ink}),a2=lab(g,'hexane (nonpolar)',x2,yL,{color:ink}),L=[];
+    if(q<.5){const m=lab(g,'iodine crystals',(x1+x2)/2,y+h-40,{color:ink});leader(g,m.x0-8,y+h-40,x1+w/2-34,y+h-40);leader(g,m.x1+8,y+h-40,x2-w/2+34,y+h-40);L.push(m);return [[uni(b1,b2,a1,a2,m),'the two tubes']]}
+    const c1=lab(g,'pale brown',x1+w/2+24,y+h*.5-21,{align:'left',color:ink}),c2=lab(g,'most stays solid',x1+w/2+24,y+h*.5+21,{align:'left',color:ink}),d1=lab(g,'violet',x2+w/2+24,y+h*.5-21,{align:'left',color:ink}),d2=lab(g,'all dissolved',x2+w/2+24,y+h*.5+21,{align:'left',color:ink});
+    return [[uni(b1,a1,c1,c2),'iodine in water'],[uni(b2,a2,d1,d2),'iodine in hexane']]},
+  {dur:{'oil/still':500,oil:1500,'iodine/still':500,iodine:1500,oilhex:700},cap:()=>['A drawing of what is seen. Hexane and iodine: teacher only, in a fume hood.'],
+   facts:s=>({mixes:s==='oilhex',oilOnTop:s==='oil',tubes:s.startsWith('iodine')?2:1})});
+})();
+</script>
