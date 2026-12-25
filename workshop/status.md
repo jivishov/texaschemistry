@@ -12,7 +12,7 @@ waiting_for: the teacher's reply, pasted by the managing session (no merge or pu
 
 The teacher gate: a "GATE MESSAGE" section at the end of this file, committed and pushed; then stop until the teacher's reply is pasted.
 
-### Reference md5s (must stay; verified 2026-12-25 after the second merge of main, d4edd1f: 26 built decks)
+### Reference md5s (must stay; verified 2026-12-25 after the third merge of main, 745ebed2: 29 built decks besides 9.1)
 
 | deck | md5 |
 |---|---|
@@ -42,6 +42,9 @@ The teacher gate: a "GATE MESSAGE" section at the end of this file, committed an
 | 8.1 | 7ccd1888dba3ba83c9701b7324a06627 |
 | 8.2 | 7e523e22767aa6b6101fd5a4452e458a |
 | 8.3 | 27d7f5a58bda9ee656e469aee07c72a5 |
+| 8.4 | 87f9c922c64fdba694476e9df2d37bc7 |
+| 8.5 | 9c9c536eaa1347d2f108b9e314f86b27 |
+| 8.6 | dd1ab0b77da20ba9c7857fd53d55bc41 |
 
 ## GATE MESSAGE
 

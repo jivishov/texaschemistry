@@ -1,0 +1,871 @@
+<main id="stage">
+<div id="prog"><i></i></div>
+<svg class="sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="ic-next" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M48 30v40l32-20Z" class="f-acc"/></symbol>
+<symbol id="ic-back" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M72 30v40L40 50Z" class="f-acc"/></symbol>
+<symbol id="ic-blank" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><rect x="34" y="30" width="52" height="34" rx="4" class="f-ink"/><path d="M52 74h16" class="k-ink" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="ic-start" viewBox="0 0 120 100"><rect x="6" y="10" width="108" height="80" rx="22" class="f-card2 k-ink" stroke-width="3"/><path d="M30 34v-8h10M90 34v-8H80M30 66v8h10M90 66v8H80" fill="none" class="k-acc" stroke-width="5" stroke-linecap="round"/><path d="M52 38v24l20-12Z" class="f-acc"/></symbol>
+<symbol id="ic-sol" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><circle cx="60" cy="56" r="11" class="f-card2 k-cat" stroke-width="4"/><path d="M55 56h10M60 51v10" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="96" cy="52" r="11" class="f-card2 k-an" stroke-width="4"/><path d="M91 52h10" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="72" cy="86" r="11" class="f-card2 k-an" stroke-width="4"/><path d="M67 86h10" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="104" cy="84" r="11" class="f-card2 k-cat" stroke-width="4"/><path d="M99 84h10M104 79v10" class="k-ink" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="ic-insol" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><rect x="56" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="70" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="84" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="98" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="63" y="74" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="77" y="74" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="91" y="74" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/></symbol>
+<symbol id="ic-rules" viewBox="0 0 160 120"><rect x="14" y="14" width="132" height="92" rx="10" class="f-card2 k-ink" stroke-width="3"/><path d="M14 37h132" class="k-ink" stroke-width="2"/><path d="M14 60h132" class="k-ink" stroke-width="2"/><path d="M14 83h132" class="k-ink" stroke-width="2"/><path d="M56 14v92" class="k-ink" stroke-width="2"/><rect x="10" y="56" width="140" height="31" rx="8" fill="none" class="k-acc" stroke-width="5"/></symbol>
+<symbol id="ic-ppt" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><rect x="60" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="74" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="88" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="67" y="74" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="81" y="74" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="66" y="46" width="10" height="10" class="f-ppt k-ink" stroke-width="2"/><rect x="90" y="58" width="10" height="10" class="f-ppt k-ink" stroke-width="2"/><path d="M70 20v14M64 28l6 8 6-8M94 20v14M88 28l6 8 6-8" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-dr" viewBox="0 0 160 120"><circle cx="22" cy="30" r="13" class="f-card2 k-cat" stroke-width="4"/><path d="M16 30h12M22 24v12" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="30" r="13" class="f-card2 k-an" stroke-width="4"/><path d="M42 30h12" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="30" r="13" class="f-card2 k-cat" stroke-width="4"/><path d="M104 30h12M110 24v12" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="136" cy="30" r="13" class="f-card2 k-an" stroke-width="4"/><path d="M130 30h12" class="k-ink" stroke-width="3" stroke-linecap="round"/><path d="M48 48L110 82M110 48L48 82" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="96" r="13" class="f-card2 k-cat" stroke-width="4"/><path d="M16 96h12M22 90v12" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="136" cy="96" r="13" class="f-card2 k-an" stroke-width="4"/><path d="M130 96h12" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="96" r="13" class="f-card2 k-cat" stroke-width="4"/><path d="M104 96h12M110 90v12" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="96" r="13" class="f-card2 k-an" stroke-width="4"/><path d="M42 96h12" class="k-ink" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="ic-spec" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><rect x="66" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="80" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="94" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="73" y="74" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="87" y="74" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><circle cx="58" cy="48" r="12" class="f-card2 k-cat" stroke-width="4"/><path d="M53 48h11M58 43v11" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="104" cy="44" r="12" class="f-card2 k-an" stroke-width="4"/><path d="M99 44h11" class="k-ink" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="ic-net" viewBox="0 0 160 120"><circle cx="22" cy="60" r="15" class="f-card2 k-cat" stroke-width="4"/><path d="M15 60h14M22 53v14" class="k-ink" stroke-width="3" stroke-linecap="round"/><path d="M40 60h12M46 54v12" class="k-ink" stroke-width="4" stroke-linecap="round"/><circle cx="70" cy="60" r="15" class="f-card2 k-an" stroke-width="4"/><path d="M63 60h14" class="k-ink" stroke-width="3" stroke-linecap="round"/><path d="M92 60h22M106 52l9 8-9 8" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round"/><rect x="122" y="50" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="136" y="50" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="122" y="64" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="136" y="64" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/></symbol>
+<symbol id="ic-hard" viewBox="0 0 160 120"><path d="M20 16h52v14H52v12" fill="none" class="k-ink" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 60h88v45q0 7 -8 7h-72q-8 0 -8 -7Z" class="f-solv"/><path d="M36 40v65q0 7 8 7h72q8 0 8 -7v-65" fill="none" class="k-ink" stroke-width="4"/><circle cx="62" cy="80" r="11" class="f-card2 k-cat" stroke-width="4"/><path d="M57 80h10M62 75v10" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="98" cy="76" r="11" class="f-card2 k-cat" stroke-width="4"/><path d="M93 76h10M98 71v10" class="k-ink" stroke-width="3" stroke-linecap="round"/><circle cx="80" cy="98" r="10" class="f-card2 k-cat" stroke-width="4"/><path d="M76 98h9M80 94v9" class="k-ink" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="ic-m1" viewBox="0 0 160 120"><rect x="14" y="14" width="132" height="92" rx="10" class="f-card2 k-ink" stroke-width="3"/><path d="M14 37h132" class="k-ink" stroke-width="2"/><path d="M14 60h132" class="k-ink" stroke-width="2"/><path d="M14 83h132" class="k-ink" stroke-width="2"/><path d="M56 14v92" class="k-ink" stroke-width="2"/><rect x="10" y="33" width="140" height="31" rx="8" fill="none" class="k-acc" stroke-width="5"/></symbol>
+<symbol id="ic-m2" viewBox="0 0 160 120"><path d="M36 38h88v62q0 10 -8 10h-72q-8 0 -8 -10Z" class="f-solv"/><path d="M36 10v90q0 10 8 10h72q8 0 8 -10v-90" fill="none" class="k-ink" stroke-width="4"/><rect x="60" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="74" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="88" y="88" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="67" y="74" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><rect x="81" y="74" width="14" height="14" class="f-ppt k-ink" stroke-width="2"/><path d="M64 6v22M58 22l6 8 6-8M96 6v22M90 22l6 8 6-8" fill="none" class="k-ink" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="ic-m3" viewBox="0 0 160 120"><path d="M10 34h140v10C140 104 20 104 10 44Z" class="f-card2 k-ink" stroke-width="4"/><path d="M24 54h112" class="k-ink" stroke-width="2"/><rect x="22" y="50" width="116" height="8" rx="4" class="f-ppt k-ink" stroke-width="2"/></symbol>
+</defs></svg>
+<section class="slide t-cover" id="s01" data-period="1" data-title="Solubility rules and precipitates" data-sec="Lesson 8.5" data-ref="Reading §8.5">
+  <h2>Solubility rules and precipitates</h2>
+  <div class="body">
+    <div class="card dq reg"><p class="tag">Question</p><p>Mix two clear solutions. Will a solid form? Could you predict it?</p></div>
+    <div class="r800">
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Next button"><use href="#ic-next"/></svg><b>Next</b><span>next step</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Back button"><use href="#ic-back"/></svg><b>Back</b><span>one step back</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Blank button"><use href="#ic-blank"/></svg><b>Blank</b><span>zoom part by part<br>twice fast: blank</span></div>
+      <div class="key"><svg class="" viewBox="0 0 120 100" role="img" aria-label="Start button"><use href="#ic-start"/></svg><b>Start</b><span>full screen</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Driving question.</b> The page's question: "Soap scum and scale form from ions dissolved in hard water. Which ions, and could you have predicted the solids before they formed?" It first appears on slide 3, after the prediction, since its first sentence answers it; the cover asks a neutral question. Slides 6 to 18 answer it; the exit ticket (slide 24) argues it. <b>Order.</b> Unit 8: 8.1 water as a solvent; 8.2 which solutions conduct; 8.3 how much dissolves; 8.4 how fast; 8.5 which solids form; 8.6 concentration. <b>Periods.</b> Period 1 (slides 1 to 13): Table 4.1, its exceptions, and whether mixing two solutions makes a solid (8.5.1, 8.5.2). Period 2 (slides 14 to 26): net ionic equations and spectators, the mass of a precipitate, hard water, practice, the checkpoints and the exit ticket (8.5.3, 8.5.4). <b>What comes first.</b> Unit 4 (ions, charges, formulas balanced by charge, polyatomic ions), Unit 6 (double replacement, 6.2; precipitation, 6.3; mass from a balanced equation) and Lesson 8.2 (a soluble ionic compound is a strong electrolyte). <b>Models.</b> Every particle picture is a model or a sketch, and its caption says what it leaves out. The well plate follows Table 4.1, not measurements. <b>Safety for the whole deck.</b> Concentrated silver nitrate irritates and discolors the skin, can cause sores, and badly irritates the eyes (PubChem). Barium and lead compounds appear in this course only in simulations and data. Nothing in the laboratory is tasted. <b>Honors.</b> The page's Honors box ("The solubility product, K_sp") is in slide 17's notes only: never on screen, never assessed. <b>Boundaries.</b> No K_sp on a slide, no molarity (8.6), no rates (8.4), no solubility curves (8.3); scale is never drawn as a double replacement. <b>Sources.</b> OpenStax Chemistry 2e 4.2 (Table 4.1, Example 4.3), 1.2, 2.7, 11.5, Appendix J; OpenStax Organic Chemistry 27.2; Hem 1985, USGS WSP 2254; USGS Water Science School; USGS WRIR 02-4045; San Antonio Water System 2012 report; PubChem; Shannon radii. <b>Clicker.</b> Logitech R800: Next = PageDown, Back = PageUp (while zoomed: exit the zoom), Start/stop = F5 then Escape, Blank = period. Blank zooms one part of the slide per press, animation first; the press after the last part exits; two fast presses on an unzoomed slide blank the screen. Mouse: click an option to mark it right or wrong; click the slide number or the section label for the slide list. Laptop: N notes, O overview, T theme, Ctrl+P run-sheet.</aside>
+  <script>Deck.frames('s01',[
+    {t:0.5,note:"Two periods. Read the question on the card aloud; students copy it. Show the four clicker buttons once, so a zoom or a blank screen is on purpose."}
+  ]);</script>
+</section>
+
+<section class="slide t-hook" id="s02" data-period="1" data-title="Who may ride?" data-sec="Hook" data-ref="Reading §8.5 (everyday model)">
+  <h2>Who may ride?</h2>
+  <div class="body">
+    <div class="sim" id="s02-sim" data-sim="ride" aria-label="The stairs of a water slide with a sign at their foot: Everyone may ride. Except: riders under 48 inches. Beside it a height post with a mark at 48 inches. Then three riders stand beside the post, 52, 44 and 50 inches tall. Then chips under them: may ride, must wait, may ride."></div>
+    <div class="card band fband" id="s02-band"><div class="stack">
+      <p class="line" id="s02-l0">A sign at a water slide gives a rule, then an exception.</p>
+      <p class="line" id="s02-l1" data-label="the riders">Three riders wait. They are 52&nbsp;in, 44&nbsp;in and 50&nbsp;in tall.</p>
+      <p class="line" id="s02-l2" data-label="predict">Who may ride? Who must wait?</p>
+      <p class="line" id="s02-l3" data-label="the call">Two may ride. The 44&nbsp;in rider must wait.</p>
+      <p class="line" id="s02-l4" data-label="prompt">Which part of the sign decided for that rider?</p>
+    </div></div>
+  </div>
+  <aside class="notes">No chemistry yet: the deck's own everyday model (plan call 4). A rule with one exception, that three riders meet. Take answers and do not sum up: the card "Like the water slide's sign" waits for slide 8. The model's limit, for a question: people write a sign; Table 4.1 comes from what chemists observed for many compounds.</aside>
+  <script>Deck.frames('s02',[
+    {show:"s02-l0",stage:"s02-sim:sign",focus:"s02-sim",t:0.4,note:"A sign at a water slide: \"Everyone may ride.\" Then its exception: \"Except: riders under 48 in.\" Point to the mark on the height post."},
+    {show:"s02-l1",hide:"s02-l0",stage:"s02-sim:kids",t:0.4,note:"Three riders wait: 52 in, 44 in and 50 in tall. Each stands beside the post."},
+    {show:"s02-l2",hide:"s02-l1",t:0.5,note:"Prediction: who may ride? Who must wait? Collect two answers; do not judge."},
+    {show:"s02-l3",hide:"s02-l2",stage:"s02-sim:call",t:0.3,note:"The calls: two may ride. The 44 in rider must wait: the head is below the 48 in mark."},
+    {show:"s02-l4",hide:"s02-l3",t:0.4,note:"Ask: which part of the sign decided for that rider? Take answers and do not sum up; slide 8 returns to the sign."}
+  ]);</script>
+</section>
+
+<section class="slide t-launch" id="s03" data-period="1" data-title="Rings and crusts" data-sec="Launch" data-ref="Reading §8.5 opener">
+  <h2>Rings and crusts</h2>
+  <div class="body">
+    <div class="sim" id="s03-sim" data-sim="home" aria-label="An illustration of an empty bathtub from the side, a thin ring of soap scum on its inner wall. Then beside it a home water heater cut open: a tall tank of water, the cold and hot water pipes through its top, an electric heating element through its side wall, with a crust of scale on the element."></div>
+    <div class="card band fband" id="s03-band"><div class="stack">
+      <p class="line" id="s03-l0">A ring of scum around a bathtub.</p>
+      <p class="line" id="s03-l1" data-label="the heater">A crust of scale on a water heater's element.</p>
+    </div>
+    <p class="simcap lbl" id="s03-band-m0" data-cap="s03-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="qrow" id="s03-pr" data-label="predict, write 60 s"><div class="card"><p class="big">Both are solids. Where could they have come from?</p><ol class="frames"><li>I think the solids came from <span class="gap"></span> because <span class="gapk"><span class="gap"></span>.</span></li></ol></div><div class="timer"></div></div>
+    <div class="card reg" id="s03-tp" data-label="San Antonio Water System"><p class="tag">San Antonio Water System, 2012 report</p><p>Total hardness: 198 to 316&nbsp;mg/L as calcium carbonate.</p><p>The USGS calls anything above 180&nbsp;mg/L very hard.</p></div>
+    <div class="card dq reg" id="s03-dq" data-label="driving question"><p>Soap scum and scale form from ions dissolved in hard water.<br>Which ions, and could you have predicted the solids before they formed?</p></div>
+  </div>
+  <aside class="notes">The page's opener: "Much of San Antonio's water comes from the Edwards Aquifer, which is limestone. The San Antonio Water System tested its main system's water in 2011. It found a total hardness of 198 to 316 mg/L, counted as calcium carbonate. The U.S. Geological Survey calls anything above 180 mg/L very hard. In hard water, soap leaves a ring of scum around the tub. A water heater builds up a crust of scale. Both are solids. They formed from ions dissolved in the water." The report's tables are for tests made in 2011, main system; calcium 60.8 to 103 ppm. "As calcium carbonate" is explained on slide 18. Do not resolve the question; slides 18 and 24 answer it. Listen for "dirt" (Misconception 5 (the blueprint): "Soap scum is dirt washed off the body." Its correction: Soap scum is a precipitate: the calcium and magnesium ions of hard water join the soap's fatty-acid ions, such as stearate, as a solid.)</aside>
+  <script>Deck.frames('s03',[
+    {show:"s03-l0",stage:"s03-sim:tub",focus:"s03-sim",t:0.3,note:"An empty bathtub from the side, with a ring of scum on its inner wall. Ask: who has seen a ring like this?"},
+    {show:"s03-l1",hide:"s03-l0",stage:"s03-sim:heater",t:0.3,note:"A home water heater, cut open: a tank of water, its two pipes through the top, an electric element through the side wall. A crust of scale sits on the element."},
+    {show:"s03-pr",hide:["s03-sim", "s03-band"],timer:60,t:1.25,note:"Prediction with the starter: both are solids. Where could they have come from? Sixty seconds of writing. Collect two answers; do not correct. Listen for \"dirt\" (misconception 5)."},
+    {show:"s03-tp",hide:"s03-pr",t:0.6,note:"The San Antonio Water System's 2012 report, for tests in 2011: total hardness 198 to 316 mg/L as calcium carbonate. The USGS calls anything above 180 mg/L very hard."},
+    {show:"s03-dq",hide:"s03-tp",t:0.8,note:"Read the driving question. Students copy it at the top of the notebook page. Do not answer it yet: slides 18 and 24 do."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine pn" id="s04" data-period="1" data-title="Predict now" data-sec="Predict" data-ref="Reading §8.5 Before you read">
+  <h2>Predict now</h2>
+  <div class="body">
+    <div class="scale lbl"><span>A&nbsp;=&nbsp;1 finger</span><span>B&nbsp;=&nbsp;2 fingers</span><span>C&nbsp;=&nbsp;3 fingers</span></div>
+    <div class="pnq">
+      <div class="stack top">
+      <div class="card check" id="s04-q1" data-label="question 1" data-mode="pick"><p class="tag">Question 1</p><p class="q">Do all ionic compounds dissolve in water?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>Yes. Water pulls every ion apart.</span></li><li class="opt"><b>B</b><span>No. Many barely dissolve.</span></li><li class="opt"><b>C</b><span>Only if the water is hot.</span></li></ol></div>
+      <div class="card check" id="s04-q2" data-label="question 2" data-mode="pick"><p class="tag">Question 2</p><p class="q">Two clear salt solutions are mixed. Must a solid form?</p><ol class="opts" data-lay="row"><li class="opt"><b>A</b><span>Yes, always</span></li><li class="opt"><b>B</b><span>No, never</span></li><li class="opt"><b>C</b><span>Not always</span></li></ol></div>
+      <div class="card check" id="s04-q3" data-label="question 3" data-mode="pick"><p class="tag">Question 3</p><p class="q">What is soap scum?</p><ol class="opts col1" data-lay="col"><li class="opt"><b>A</b><span>A solid made from the soap itself</span></li><li class="opt"><b>B</b><span>Dirt washed off the body</span></li><li class="opt"><b>C</b><span>Limestone from the water</span></li></ol></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">No answers on this slide. Students keep their letters; slide 24 returns all three answers. The questions are the page's anticipation guide statements ag1, ag3 and ag5 as A, B or C; the options are the deck's own (the guide has statements only). ag2 ("Insoluble means that none of the compound dissolves at all.") is slide 6's check; ag4 ("Spectator ions take part in the reaction, since they are in the equation.") is slide 15.</aside>
+  <script>Deck.frames('s04',[
+    {show:"s04-q1",t:0.6,note:"Hands up: one finger A, two B, three C. Count and write the counts on the board. Do not react. A mouse click on an option only highlights it; there is no grading on this slide. Listen for \"water pulls every ion apart\" (misconception 1)."},
+    {show:"s04-q2",hide:"s04-q1",t:0.7,note:"Count hands. Listen for \"yes, always\" (misconception 2)."},
+    {show:"s04-q3",hide:"s04-q2",t:0.7,note:"Count hands. Listen for \"dirt washed off the body\" (misconception 5). Keep the three counts for slide 24."}
+  ]);</script>
+</section>
+
+<section class="slide t-words" id="s05" data-period="1" data-title="Targets and words" data-sec="Targets" data-ref="Reading §8.5 Vocabulary">
+  <h2>Targets and words</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="card" id="s05-ican" data-label="targets, period 1"><p class="tag">I can: period 1</p><ul class="ican">
+        <li><b>8.5.1</b><span>sort ionic compounds with the solubility rules.</span></li>
+        <li><b>8.5.2</b><span>predict whether mixing two solutions makes a solid.</span></li></ul></div>
+      <div class="card" id="s05-ican2" data-label="targets, period 2"><p class="tag">I can: period 2</p><ul class="ican">
+        <li><b>8.5.3</b><span>write a net ionic equation and name the spectators.</span></li>
+        <li><b>8.5.4</b><span>find the mass of a precipitate.</span></li>
+        <li><b>8.5.4</b><span>explain soap scum and scale in hard water.</span></li></ul></div>
+      <div class="words w2" id="s05-wa" data-label="words 1 and 2">
+        <div class="wcard" id="s05-w1"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker of water with positive and negative ions spread through it"><use href="#ic-sol"/></svg><p class="t">soluble</p><p class="es">soluble</p><p class="m">dissolves to a large extent</p></div>
+        <div class="wcard" id="s05-w2"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker of water with a heap of solid at the bottom"><use href="#ic-insol"/></svg><p class="t">insoluble</p><p class="es">insoluble</p><p class="m">so little dissolves that it is treated as none</p></div>
+      </div>
+      <div class="words w2" id="s05-wb" data-label="words 3 and 4">
+        <div class="wcard" id="s05-w3"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a table with one row outlined"><use href="#ic-rules"/></svg><p class="t">solubility rules</p><p class="es">reglas de solubilidad</p><p class="m">a table that sorts ionic compounds by their ions</p></div>
+        <div class="wcard" id="s05-w4"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker of water with solid pieces falling to its bottom"><use href="#ic-ppt"/></svg><p class="t">precipitate</p><p class="es">precipitado</p><p class="m">a solid that forms when two solutions mix</p></div>
+      </div>
+      <div class="words w2" id="s05-wc" data-label="words 5 and 6">
+        <div class="wcard" id="s05-w5"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two pairs of ions, a positive and a negative each, trading partners"><use href="#ic-dr"/></svg><p class="t">double-replacement reaction</p><p class="es">reacción de doble sustitución</p><p class="m">the cations trade partners: AB + CD → AD + CB</p></div>
+        <div class="wcard" id="s05-w6"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a beaker with a solid at the bottom and two ions dissolved above it"><use href="#ic-spec"/></svg><p class="t">spectator ion</p><p class="es">ion espectador</p><p class="m">in the solution, unchanged; it takes no part</p></div>
+      </div>
+      <div class="words w2" id="s05-wd" data-label="words 7 and 8">
+        <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a positive ion plus a negative ion, an arrow, then a small solid"><use href="#ic-net"/></svg><p class="t">net ionic equation</p><p class="es">ecuación iónica neta</p><p class="m">shows only what changes</p></div>
+        <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a tap over a beaker of water with three positive ions"><use href="#ic-hard"/></svg><p class="t">hard water</p><p class="es">agua dura</p><p class="m">holds a lot of dissolved Ca<sup>2+</sup> and Mg<sup>2+</sup></p></div>
+      </div>
+    </div>
+    <div class="legend" id="s05-leg" data-label="color code"><span class="lg">Ions</span><span><i class="i-cat">+</i><span>positive ion: Ag<sup>+</sup></span></span><span><i class="i-an">−</i><span>negative ion: Cl<sup>−</sup></span></span><span class="lt">Atom colors show the element, not the charge.</span><b class="br"></b><span class="lg">Amounts</span><span><i class="i-m">g</i>mass (g)</span><span><i class="i-mol">mol</i>moles (mol)</span><span><i class="i-e">mg/L</i>concentration (mg/L)</span><span><i class="i-t">°C</i>temperature (°C)</span><b class="br"></b><span class="lg">Fills</span><span><b class="lsq f8-solv"></b>water</span><span><b class="lsq f8-ppt"></b>a solid that forms (s)</span></div>
+  </div>
+  <aside class="notes">The color code: Unit 8's, as Lesson 8.1 set it. A positive ion has a red-orange ring with "+", a negative ion a blue ring with "−"; atoms are filled by element, so the caption says "Atom colors show the element, not the charge." wherever ions are drawn. A mass in grams is brown (--warm), moles are in the accent color with "mol", a concentration in mg/L is violet (--e), a temperature in °C orange (--temp); each always carries its unit. Water is a pale blue fill. Every solid that forms is one neutral gray with a dark edge and the word "solid" or (s) near it; only lead(II) iodide is drawn yellow, as the reading states. The eight words are the glossary's, each meaning cut to 14 words or fewer, with the Spanish cognates. Two more are said where they come up: precipitation reaction (reacción de precipitación) on slide 10, complete ionic equation (ecuación iónica completa) on slide 15.</aside>
+  <script>Deck.frames('s05',[
+    {show:"s05-ican",t:0.3,note:"Read the two targets of period 1. Students copy 8.5.1 and 8.5.2. They rate themselves on slide 25."},
+    {show:"s05-ican2",hide:"s05-ican",t:0.3,note:"Read the targets of period 2: 8.5.3 and the two parts of 8.5.4."},
+    {show:"s05-wa",hide:"s05-ican2",t:0.4,note:"Choral reading: English term, then the Spanish cognate. Soluble: dissolves to a large extent. Insoluble: so little dissolves that it is treated as none."},
+    {show:"s05-wb",hide:"s05-wa",t:0.4,note:"Solubility rules: a table that sorts ionic compounds by their ions. Precipitate: a solid that forms when two solutions mix."},
+    {show:"s05-wc",hide:"s05-wb",t:0.45,note:"Double-replacement reaction: the cations trade partners, AB + CD → AD + CB (Unit 6). Spectator ion: in the solution, unchanged; it takes no part."},
+    {show:"s05-wd",hide:"s05-wc",t:0.45,note:"Net ionic equation: shows only what changes. Hard water: holds a lot of dissolved Ca²⁺ and Mg²⁺."},
+    {show:"s05-leg",t:0.7,note:"Color code: ions by their rings and signs; grams brown, moles in the accent color, mg/L violet, degrees Celsius orange, each with its unit. Water pale blue; a solid that forms gray with a dark edge."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s06" data-period="1" data-title="Three solids in water" data-sec="Solubility" data-ref="Reading §8.5.1">
+  <h2>Three solids in water</h2>
+  <div class="body">
+    <div class="sim" id="s06-sim" data-sim="tubes" aria-label="A drawing of three test tubes upright in a rack, each two-thirds full of water at 25 degrees Celsius: sodium chloride, calcium sulfate and silver chloride, each with the same small scoop of solid on its bottom. Then the sodium chloride tube turns clear; the other two keep their solid. Then chips with the amounts that dissolve: about 36 grams in 100 grams of water; about 0.2 grams in 100 grams of water, or about 2.1 grams in a liter; about 0.002 grams in a liter; a bracket joins the two per-liter values: about 1,000 times more."></div>
+    <div class="ptrow rows b11" id="s06-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s06-p0" data-label="three tubes">Three tubes of water. Each gets the same small scoop of a solid.</p>
+      <p class="caprow" id="s06-p1" data-label="predict">Shake each tube. Which solids will dissolve?</p>
+      <p class="caprow" id="s06-p2" data-label="shake">Sodium chloride dissolves. The other two stay at the bottom.</p>
+      <p class="caprow" id="s06-p3" data-label="the amounts">Each amount dissolves at 25&nbsp;°C.</p>
+    </div><p class="simcap lbl" id="s06-row-m0" data-cap="s06-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s06-cv" data-label="rule"><div class="card rule reg" id="s06-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Soluble: it dissolves to a large extent.</p><p class="big">Insoluble: so little dissolves that it is treated as none.</p></div></div>
+    <div class="pcover" id="s06-cv2" data-label="card">      <div class="card" id="s06-c1" data-label="a cutoff"><p class="tag">A cutoff</p><p>Insoluble is a cutoff, not zero. A little still dissolves.</p></div></div>
+    <div class="pcover" id="s06-cv3" data-label="card">      <div class="card" id="s06-c2" data-label="why"><p class="tag">Why</p><p>In silver chloride, the pull between the ions tends to win over the water's.</p></div></div>
+    <div class="pcover pchk" id="s06-cq" data-label="check">      <div class="card check" id="s06-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s06-q">Silver chloride is insoluble in water. What does that mean?</p>
+        <ol class="opts col1" id="s06-opts" data-lay="col"><li class="opt" id="s06-a" data-ok="0" data-fb="A little does dissolve, about 0.002&nbsp;g per liter. Insoluble is not zero."><b>A</b><span>None of it dissolves at all.</span></li><li class="opt" id="s06-b" data-ok="0" data-fb="Insoluble tells how little dissolves, not a temperature it needs."><b>B</b><span>It dissolves only in hot water.</span></li><li class="opt" id="s06-c" data-ok="1" data-fb="Right. Insoluble is a cutoff. So little dissolves that it is treated as none."><b>C</b><span>Very little: about 0.002&nbsp;g in a liter.</span></li></ol>
+        <div class="af"><p class="ans" id="s06-ans" data-label="answer">C. Insoluble is a cutoff. So little dissolves that it is treated as none.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.5.1, "Which solids stay out of solution" (a neutral title here: the reading's answers Predict now question 1; plan call 6): "Table salt dissolves in water. The water pulls its Na⁺ and Cl⁻ ions apart (Lesson 8.1). Many ionic compounds do not dissolve. Limestone is mostly calcium carbonate, an ionic compound. A whole aquifer of it sits in water. In crystals like calcium carbonate and silver chloride, the pull between the ions tends to win over the pull of the water. Very little dissolves." "Insoluble is a cutoff, not zero. About 0.002 g of silver chloride dissolves in a liter of water at 25 °C. The rules also call calcium sulfate insoluble. About 2.1 g of it dissolves per liter at 25 °C, counted as CaSO₄ (from Hem, 1985). That is about a thousand times more than silver chloride. It is still only about 0.2 g per 100 g of water. 100 g of water holds about 36 g of sodium chloride (Lesson 8.3)." PubChem gives 1.93 mg of silver chloride per liter. Silver chloride is a white solid that darkens in light (PubChem); early photography was based on its breakdown in light (OpenStax, 1.2). The tubes are a drawing, not a student lab. Misconception 1 (the blueprint): "Every ionic compound dissolves in water, because ions are attracted to water." Its correction: Calcium carbonate, silver chloride and barium sulfate are ionic and barely dissolve: in these crystals the pull between the ions tends to win over the pull of the water. Misconception 3 (the blueprint): "Insoluble means none dissolves at all." Its correction: Insoluble means very little dissolves: about 0.002 g of silver chloride per liter at 25 °C. The rules sort compounds into soluble and insoluble at a cutoff. Predict now question 1 is answered here. The check is u85-r1; the bank's fourth option, said: "It dissolves fully, but much more slowly than table salt" is a rate (Lesson 8.4): insoluble means very little dissolves, however long you wait.</aside>
+  <script>Deck.frames('s06',[
+    {show:["s06-p0", "s06-sim", "s06-row"],stage:"s06-sim:shake/still",focus:"s06-sim",t:0.3,note:"Three tubes of water at 25 °C: sodium chloride, calcium sulfate and silver chloride. Each gets the same small scoop of solid."},
+    {show:"s06-p1",hide:["s06-p0"],t:0.5,note:"Prediction: shake each tube. Which solids will dissolve? Students write the names. Collect two answers; do not judge. Listen for \"all of them\" (misconception 1)."},
+    {show:"s06-p2",hide:["s06-p1"],stage:"s06-sim:shake",t:0.3,note:"Sodium chloride dissolves: its tube turns clear. The other two stay at the bottom."},
+    {show:["s06-rule", "s06-cv"],hide:["s06-sim", "s06-row"],t:1.0,note:"Students copy the rule card: soluble, it dissolves to a large extent. Insoluble, so little dissolves that it is treated as none."},
+    {show:["s06-p3", "s06-sim", "s06-row"],hide:["s06-cv", "s06-p2"],stage:"s06-sim:amounts",focus:"s06-sim",t:0.75,note:"Each amount dissolves at 25 °C: about 36 g of sodium chloride in 100 g of water; calcium sulfate about 0.2 g in 100 g, or about 2.1 g in a liter; silver chloride about 0.002 g in a liter. 2.1 g is about 1,000 times 0.002 g."},
+    {show:["s06-c1", "s06-cv2"],hide:["s06-sim", "s06-row"],t:0.45,note:"Insoluble is a cutoff, not zero. A little still dissolves. Listen for \"none dissolves\" (misconception 3)."},
+    {show:["s06-c2", "s06-cv3"],hide:"s06-cv2",t:0.45,note:"Why: in crystals like silver chloride, the pull between the ions tends to win over the pull of the water. Very little dissolves."},
+    {show:["s06-check", "s06-cq"],hide:"s06-cv3",t:0.5,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s06-ans",hide:"s06-q",cls:{"s06-c": "right", "s06-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: very little: about 0.002 g in a liter. Insoluble is a cutoff: so little dissolves that it is treated as none. A (none of it dissolves): a little does dissolve, about 0.002 g per liter; insoluble is not zero. B (only in hot water): insoluble tells how little dissolves, not a temperature it needs."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s07" data-period="1" data-title="Table 4.1" data-sec="Solubility rules" data-ref="Reading §8.5.1">
+  <h2>Table 4.1</h2>
+  <div class="body">
+    <div class="pcover" id="s07-cv" data-label="rule"><div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p class="big">The solubility rules sort ionic compounds by their ions.</p><p class="big">This course uses OpenStax Table&nbsp;4.1.</p></div></div>
+    <div class="pcover" id="s07-cv2" data-label="rule"><div class="card rule reg" id="s07-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">Look at the cation first.</p><p class="big">Compounds of NH<sub>4</sub><sup>+</sup> and group 1 always dissolve.</p></div></div>
+    <div class="t41col" id="s07-col" data-label="Table 4.1">
+      <table class="tbl t41" id="s07-tbl" data-label="Table 4.1">
+        <thead><tr><th></th><th>Contain these ions</th><th>Exceptions</th></tr></thead>
+        <tbody>
+          <tr id="s07-t1"><td>Soluble</td><td>NH<sub>4</sub><sup>+</sup>; group 1 cations: Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, Rb<sup>+</sup>, Cs<sup>+</sup></td><td id="s07-x1">none</td></tr>
+          <tr id="s07-t2"><td>Soluble</td><td>Cl<sup>−</sup>, Br<sup>−</sup>, I<sup>−</sup></td><td id="s07-x2">compounds with Ag<sup>+</sup>, Hg<sub>2</sub><sup>2+</sup>, and Pb<sup>2+</sup></td></tr>
+          <tr id="s07-t3"><td>Soluble</td><td>F<sup>−</sup></td><td id="s07-x3">compounds with group 2 metal cations, Pb<sup>2+</sup>, and Fe<sup>3+</sup></td></tr>
+          <tr id="s07-t4"><td>Soluble</td><td>C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>−</sup>, HCO<sub>3</sub><sup>−</sup>, NO<sub>3</sub><sup>−</sup>, ClO<sub>3</sub><sup>−</sup></td><td id="s07-x4">none</td></tr>
+          <tr id="s07-t5"><td>Soluble</td><td>SO<sub>4</sub><sup>2−</sup></td><td id="s07-x5">compounds with Ag<sup>+</sup>, Ba<sup>2+</sup>, Ca<sup>2+</sup>, Hg<sub>2</sub><sup>2+</sup>, Pb<sup>2+</sup> and Sr<sup>2+</sup></td></tr>
+          <tr id="s07-t6"><td>Insoluble</td><td>CO<sub>3</sub><sup>2−</sup>, CrO<sub>4</sub><sup>2−</sup>, PO<sub>4</sub><sup>3−</sup>, S<sup>2−</sup></td><td id="s07-x6">compounds with group 1 cations and NH<sub>4</sub><sup>+</sup></td></tr>
+          <tr id="s07-t7"><td>Insoluble</td><td>OH<sup>−</sup></td><td id="s07-x7">compounds with group 1 cations and Ba<sup>2+</sup></td></tr>
+        </tbody></table>
+      <div class="t41band" id="s07-row" data-label="caption"><div class="stack">
+        <p class="caprow" id="s07-p0" data-label="the rows">Five rows dissolve. Two rows do not. Most rows list exceptions.</p>
+        <p class="caprow" id="s07-p1" data-label="predict">The table lists phosphates as insoluble. Does K<sub>3</sub>PO<sub>4</sub> dissolve?</p>
+        <p class="caprow" id="s07-p2" data-label="row 1">NH<sub>4</sub><sup>+</sup> and group 1: Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, Rb<sup>+</sup>, Cs<sup>+</sup>. No exceptions.</p>
+        <p class="caprow c40" id="s07-p3" data-label="I do">K<sub>3</sub>PO<sub>4</sub>: K<sup>+</sup> is in group 1, so it dissolves. The row lists group 1 as an exception too.</p>
+      </div></div>
+      <div class="card check" id="s07-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s07-q">Which carbonate is soluble in water?</p>
+        <ol class="opts" id="s07-opts" data-lay="row"><li class="opt" id="s07-a" data-ok="0" data-fb="Ca²⁺ is not a carbonate exception. CaCO₃ is insoluble."><b>A</b><span>CaCO<sub>3</sub></span></li><li class="opt" id="s07-b" data-ok="1" data-fb="Right. Carbonates do not dissolve, except with group 1 and NH₄⁺. Na⁺ is in group 1."><b>B</b><span>Na<sub>2</sub>CO<sub>3</sub></span></li><li class="opt" id="s07-c" data-ok="0" data-fb="Zn²⁺ is not a carbonate exception. ZnCO₃ is insoluble."><b>C</b><span>ZnCO<sub>3</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s07-ans" data-label="answer">B. Carbonates do not dissolve, except with group 1 and NH<sub>4</sub><sup>+</sup>. Na<sup>+</sup> is in group 1.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §8.5.1, "The solubility rules": "You cannot see a compound's solubility in its formula. But chemists have found patterns. OpenStax gathers them in its Table 4.1. These are the solubility rules this course uses. They come from what has been observed for many ionic compounds. Each row names some ions and the exceptions to its rule." OpenStax: "For purposes of predicting the identities of solids formed by precipitation reactions, one may simply refer to patterns of solubility that have been observed for many ionic compounds." The table has no title, so it is named by its number. Hg₂²⁺ is mercury(I). A polyatomic ion stays whole: in Ca(NO₃)₂ the nitrate row decides. The table has no row for perchlorate or for stearate (slide 18): "Where the table has no row, it cannot decide. Another source is needed." The reading's own example, sodium carbonate, is the check, so the I do uses u85-r3's potassium phosphate. u85-r2, said: of K₂CO₃, NH₄Cl, Ca(NO₃)₂ and FeS, only FeS, iron(II) sulfide, is insoluble. The check is u85-s2; the dropped option, said: Ag₂CO₃ (Ag⁺ is not a carbonate exception: insoluble).</aside>
+  <script>Deck.frames('s07',[
+    {show:["s07-rule", "s07-cv"],t:1.0,note:"The rule first, a definition. Students copy it: the solubility rules sort ionic compounds by their ions. This course uses OpenStax Table 4.1."},
+    {show:["s07-tbl", "s07-p0", "s07-col", "s07-row"],hide:"s07-cv",t:0.5,note:"Table 4.1, row for row. Five rows dissolve; the two at the bottom do not. Most rows list exceptions; rows 1 and 4 list none. Students find their printed copy."},
+    {show:"s07-p1",hide:["s07-p0"],t:0.5,note:"Prediction: the table lists phosphates as insoluble. Does K₃PO₄ dissolve? Hands up for yes, then no."},
+    {show:["s07-rule2", "s07-cv2"],hide:"s07-col",t:1.0,note:"Students copy the rule card: look at the cation first. Compounds of NH₄⁺ and group 1 always dissolve, whatever the anion."},
+    {show:["s07-p2", "s07-col"],hide:["s07-cv2", "s07-p1"],cls:{"s07-t1": "hl"},t:0.25,note:"Row 1, outlined: NH₄⁺ and the group 1 cations Li⁺, Na⁺, K⁺, Rb⁺, Cs⁺. No exceptions."},
+    {show:"s07-p3",hide:["s07-p2"],cls:{"s07-t6": "hl"},t:0.25,note:"I do: K₃PO₄. K⁺ is in group 1, so it dissolves. The phosphate row, outlined too, lists group 1 as an exception: the rows agree."},
+    {show:"s07-check",hide:["s07-row"],cls:{"s07-t2": "off", "s07-t3": "off", "s07-t4": "off", "s07-t5": "off", "s07-t7": "off", "s07-t1": "", "s07-t6": ""},t:0.5,note:"Hands up for A, B or C. The table keeps its header, row 1 and the carbonate row."},
+    {show:"s07-ans",hide:"s07-q",cls:{"s07-b": "right", "s07-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: Na₂CO₃. Carbonates do not dissolve, except with group 1 and NH₄⁺; Na⁺ is in group 1. A (CaCO₃): Ca²⁺ is not a carbonate exception, so CaCO₃ is insoluble. C (ZnCO₃): Zn²⁺ is not a carbonate exception, so ZnCO₃ is insoluble."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s08" data-period="1" data-title="Read the exceptions" data-sec="Solubility rules" data-ref="Reading §8.5.1">
+  <h2>Read the exceptions</h2>
+  <div class="body">
+    <div class="pcover" id="s08-cv" data-label="rule"><div class="card rule reg" id="s08-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Otherwise, find the anion's row. Then check its exceptions.</p><p class="big">An exception flips the answer.</p></div></div>
+    <div class="pcover" id="s08-cv2" data-label="card">      <div class="card" id="s08-c1" data-label="like the sign"><p class="tag">Like the water slide's sign</p><p>Like the water slide's sign: read the rule, then its exceptions.</p></div></div>
+    <div class="t41col" id="s08-col" data-label="Table 4.1">
+      <table class="tbl t41" id="s08-tbl" data-label="Table 4.1">
+        <thead><tr><th></th><th>Contain these ions</th><th>Exceptions</th></tr></thead>
+        <tbody>
+          <tr id="s08-t1"><td>Soluble</td><td>NH<sub>4</sub><sup>+</sup>; group 1 cations: Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, Rb<sup>+</sup>, Cs<sup>+</sup></td><td id="s08-x1">none</td></tr>
+          <tr id="s08-t2"><td>Soluble</td><td>Cl<sup>−</sup>, Br<sup>−</sup>, I<sup>−</sup></td><td id="s08-x2">compounds with Ag<sup>+</sup>, Hg<sub>2</sub><sup>2+</sup>, and Pb<sup>2+</sup></td></tr>
+          <tr id="s08-t3"><td>Soluble</td><td>F<sup>−</sup></td><td id="s08-x3">compounds with group 2 metal cations, Pb<sup>2+</sup>, and Fe<sup>3+</sup></td></tr>
+          <tr id="s08-t4"><td>Soluble</td><td>C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>−</sup>, HCO<sub>3</sub><sup>−</sup>, NO<sub>3</sub><sup>−</sup>, ClO<sub>3</sub><sup>−</sup></td><td id="s08-x4">none</td></tr>
+          <tr id="s08-t5"><td>Soluble</td><td>SO<sub>4</sub><sup>2−</sup></td><td id="s08-x5">compounds with Ag<sup>+</sup>, Ba<sup>2+</sup>, Ca<sup>2+</sup>, Hg<sub>2</sub><sup>2+</sup>, Pb<sup>2+</sup> and Sr<sup>2+</sup></td></tr>
+          <tr id="s08-t6"><td>Insoluble</td><td>CO<sub>3</sub><sup>2−</sup>, CrO<sub>4</sub><sup>2−</sup>, PO<sub>4</sub><sup>3−</sup>, S<sup>2−</sup></td><td id="s08-x6">compounds with group 1 cations and NH<sub>4</sub><sup>+</sup></td></tr>
+          <tr id="s08-t7"><td>Insoluble</td><td>OH<sup>−</sup></td><td id="s08-x7">compounds with group 1 cations and Ba<sup>2+</sup></td></tr>
+        </tbody></table>
+      <div class="t41band" id="s08-row" data-label="caption"><div class="stack">
+        <p class="caprow" id="s08-p0" data-label="I do">PbSO<sub>4</sub>: Pb<sup>2+</sup> is not in group 1. The sulfate row decides.</p>
+        <p class="caprow" id="s08-p1" data-label="predict">Sulfates tend to dissolve. Does PbSO<sub>4</sub>?</p>
+        <p class="caprow" id="s08-p2" data-label="the exception">Pb<sup>2+</sup> is an exception. PbSO<sub>4</sub> is insoluble.</p>
+        <p class="caprow" id="s08-p3" data-label="we do">Mg(OH)<sub>2</sub>: which row decides? Is Mg<sup>2+</sup> an exception?</p>
+        <p class="caprow" id="s08-p4" data-label="the hydroxide row">Hydroxides do not dissolve. Mg<sup>2+</sup> is not an exception: insoluble.</p>
+      </div></div>
+      <div class="card check" id="s08-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s08-q">Which iodide is insoluble in water?</p>
+        <ol class="opts" id="s08-opts" data-lay="row"><li class="opt" id="s08-a" data-ok="1" data-fb="Right. Iodides dissolve, except with Ag⁺, Hg₂²⁺ and Pb²⁺."><b>A</b><span>AgI</span></li><li class="opt" id="s08-b" data-ok="0" data-fb="K⁺ is a group 1 cation, so KI dissolves."><b>B</b><span>KI</span></li><li class="opt" id="s08-c" data-ok="0" data-fb="Compounds of NH₄⁺ dissolve."><b>C</b><span>NH<sub>4</sub>I</span></li></ol>
+        <div class="af"><p class="ans" id="s08-ans" data-label="answer">A. Iodides dissolve, except with Ag<sup>+</sup>, Hg<sub>2</sub><sup>2+</sup> and Pb<sup>2+</sup>.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §8.5.1, "The solubility rules": "To use the table, first look at the cation. Table 4.1 lists compounds of NH₄⁺ and of the group 1 cations (Li⁺, Na⁺, K⁺, Rb⁺, Cs⁺) as soluble. It lists no exceptions. So sodium carbonate dissolves, though most carbonates do not. Otherwise, find the anion's row. Then check whether the cation is one of that row's exceptions. An exception flips the row's answer. Sulfates tend to dissolve. But barium sulfate is an exception, so it is insoluble." The page's we1 check: "Always read the exceptions before answering. "Sulfates dissolve" alone would give the wrong answer." For fast finishers, we3: (NH₄)₃PO₄ is soluble: compounds of NH₄⁺ dissolve, and the phosphate row agrees. Lead compounds appear in this course only in data and items. The check is u85-s1; the dropped option, said: NaI (Na⁺ is a group 1 cation, so NaI dissolves).</aside>
+  <script>Deck.frames('s08',[
+    {show:["s08-rule", "s08-cv"],t:1.0,note:"The rule first, a method. Students copy it: otherwise, find the anion's row. Then check its exceptions. An exception flips the answer."},
+    {show:["s08-tbl", "s08-p0", "s08-col", "s08-row"],hide:"s08-cv",cls:{"s08-t5": "hl"},t:0.35,note:"I do, the page's we1: PbSO₄. Pb²⁺ is not NH₄⁺ or group 1, so the anion's row decides: the sulfate row, outlined."},
+    {show:"s08-p1",hide:["s08-p0"],t:0.5,note:"Prediction: sulfates tend to dissolve. Does PbSO₄? Hands up for yes, then no."},
+    {show:"s08-p2",hide:["s08-p1"],cls:{"s08-x5": "hlc"},t:0.3,note:"Read the exceptions cell, now filled: Ag⁺, Ba²⁺, Ca²⁺, Hg₂²⁺, Pb²⁺ and Sr²⁺. Pb²⁺ is an exception, so PbSO₄ is insoluble."},
+    {show:["s08-c1", "s08-cv2"],hide:"s08-col",t:0.4,note:"Back to the water slide on slide 2: read the rule, then its exceptions. The 44 in rider met the exception."},
+    {show:["s08-p3", "s08-col"],hide:["s08-cv2", "s08-p2"],cls:{"s08-t5": "", "s08-x5": ""},t:0.6,note:"We do, the page's we2: Mg(OH)₂. Students say which row decides, and whether Mg²⁺ is an exception, before the press."},
+    {show:"s08-p4",hide:["s08-p3"],cls:{"s08-t7": "hl"},t:0.35,note:"The hydroxide row, outlined: hydroxides do not dissolve, except with group 1 and Ba²⁺. Mg²⁺ is not an exception: insoluble."},
+    {show:"s08-check",hide:["s08-row"],cls:{"s08-t3": "off", "s08-t4": "off", "s08-t5": "off", "s08-t6": "off", "s08-t7": "off"},t:0.5,note:"Hands up for A, B or C. The table keeps its header, row 1 and the halide row."},
+    {show:"s08-ans",hide:"s08-q",cls:{"s08-a": "right", "s08-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: AgI. Iodides dissolve, except with Ag⁺, Hg₂²⁺ and Pb²⁺. B (KI): K⁺ is a group 1 cation, so KI dissolves. C (NH₄I): compounds of NH₄⁺ dissolve."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s09" data-period="1" data-title="Calcium compounds" data-sec="Solubility rules" data-ref="Reading §8.5.1">
+  <h2>Calcium compounds</h2>
+  <div class="body">
+    <div class="t41col" id="s09-col" data-label="Table 4.1">
+      <div class="t41row">
+        <div class="t41w">
+      <table class="tbl t41" id="s09-tbl" data-label="Table 4.1">
+        <thead><tr><th></th><th>Contain these ions</th><th>Exceptions</th></tr></thead>
+        <tbody>
+          <tr id="s09-t1"><td>Soluble</td><td>NH<sub>4</sub><sup>+</sup>; group 1 cations: Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, Rb<sup>+</sup>, Cs<sup>+</sup></td><td id="s09-x1">none</td></tr>
+          <tr id="s09-t2"><td>Soluble</td><td>Cl<sup>−</sup>, Br<sup>−</sup>, I<sup>−</sup></td><td id="s09-x2">compounds with Ag<sup>+</sup>, Hg<sub>2</sub><sup>2+</sup>, and Pb<sup>2+</sup></td></tr>
+          <tr id="s09-t4"><td>Soluble</td><td>C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>−</sup>, HCO<sub>3</sub><sup>−</sup>, NO<sub>3</sub><sup>−</sup>, ClO<sub>3</sub><sup>−</sup></td><td id="s09-x4">none</td></tr>
+          <tr id="s09-t5"><td>Soluble</td><td>SO<sub>4</sub><sup>2−</sup></td><td id="s09-x5">compounds with Ag<sup>+</sup>, Ba<sup>2+</sup>, Ca<sup>2+</sup>, Hg<sub>2</sub><sup>2+</sup>, Pb<sup>2+</sup> and Sr<sup>2+</sup></td></tr>
+          <tr id="s09-t6"><td>Insoluble</td><td>CO<sub>3</sub><sup>2−</sup>, CrO<sub>4</sub><sup>2−</sup>, PO<sub>4</sub><sup>3−</sup>, S<sup>2−</sup></td><td id="s09-x6">compounds with group 1 cations and NH<sub>4</sub><sup>+</sup></td></tr>
+        </tbody></table>
+        </div>
+        <div class="card fcard" id="s09-fc" data-label="four formulas"><p class="tag">Four calcium compounds</p><ol class="flist">
+          <li id="s09-f1"><span class="fchip">Ca(NO<sub>3</sub>)<sub>2</sub></span><span class="fv" id="s09-v1">soluble</span></li>
+          <li id="s09-f2"><span class="fchip">CaSO<sub>4</sub></span><span class="fv" id="s09-v2">insoluble</span></li>
+          <li id="s09-f3"><span class="fchip">CaCO<sub>3</sub></span><span class="fv" id="s09-v3">insoluble</span></li>
+          <li id="s09-f4"><span class="fchip">Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub></span><span class="fv" id="s09-v4">insoluble</span></li>
+        </ol></div>
+      </div>
+      <div class="t41band" id="s09-row" data-label="caption"><div class="stack">
+        <p class="caprow" id="s09-p0" data-label="calcium">Hard water holds Ca<sup>2+</sup>. Which calcium compounds dissolve?</p>
+        <p class="caprow" id="s09-p1" data-label="predict">Which of the four dissolve?</p>
+        <p class="caprow" id="s09-p2" data-label="Ca(NO₃)₂">Ca(NO<sub>3</sub>)<sub>2</sub>: soluble. Nitrates have no exceptions.</p>
+        <p class="caprow" id="s09-p3" data-label="CaSO₄">CaSO<sub>4</sub>: insoluble. Ca<sup>2+</sup> is a sulfate exception.</p>
+        <p class="caprow" id="s09-p4" data-label="CaCO₃">CaCO<sub>3</sub>: insoluble. Ca<sup>2+</sup> is not a carbonate exception.</p>
+        <p class="caprow" id="s09-p5" data-label="Ca₃(PO₄)₂">Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub>: insoluble. The same row decides.</p>
+      </div></div>
+      <div class="card check" id="s09-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s09-q">A student says every calcium compound is insoluble, since limestone is calcium carbonate. Which compound shows this is wrong?</p>
+        <ol class="opts" id="s09-opts" data-lay="row"><li class="opt" id="s09-a" data-ok="0" data-fb="Calcium carbonate is insoluble. That agrees with the student."><b>A</b><span>CaCO<sub>3</sub></span></li><li class="opt" id="s09-b" data-ok="0" data-fb="Ca²⁺ is a sulfate exception: insoluble. That agrees with the student."><b>B</b><span>CaSO<sub>4</sub></span></li><li class="opt" id="s09-c" data-ok="1" data-fb="Right. Chlorides dissolve, except with Ag⁺, Hg₂²⁺ and Pb²⁺. CaCl₂ is soluble."><b>C</b><span>CaCl<sub>2</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s09-ans" data-label="answer">C. Chlorides dissolve, except with Ag<sup>+</sup>, Hg<sub>2</sub><sup>2+</sup> and Pb<sup>2+</sup>. CaCl<sub>2</sub> is soluble.</p><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The reading's §8.5.1, "The solubility rules", applied to calcium. The page's we6: "Calcium is in hard water, but not every calcium compound is insoluble." Calcium sulfate is called insoluble, yet about 2.1 g dissolves in a liter (slide 6). Calcium chloride is kept off the formula card, so the check asks for a row not yet read on this slide. For fast finishers, u85-r4: of MgSO₄, SrSO₄, Ag₂SO₄ and PbSO₄, only MgSO₄ is soluble (Mg²⁺ is not a sulfate exception). The check is u85-r12; the dropped option, said: Ca₃(PO₄)₂, which is on the formula card and agrees with the student. The options show the formulas only, so they stand in one row under the table, as on slides 7 and 8; say each name: calcium carbonate, calcium sulfate, calcium chloride.</aside>
+  <script>Deck.frames('s09',[
+    {show:["s09-tbl", "s09-fc", "s09-p0", "s09-col", "s09-row"],t:0.5,note:"Hard water holds Ca²⁺ (slide 3). The table's header, row 1, and the chloride, nitrate, sulfate and carbonate rows, beside four calcium compounds."},
+    {show:"s09-p1",hide:["s09-p0"],t:0.5,note:"Prediction: which of the four dissolve? Students write each formula with soluble or insoluble."},
+    {show:["s09-p2", "s09-v1"],hide:["s09-p1"],cls:{"s09-t4": "hl", "s09-f1": "done"},t:0.55,note:"Students name the row before the press. Ca(NO₃)₂: the nitrate row decides, and it has no exceptions: soluble."},
+    {show:["s09-p3", "s09-v2"],hide:["s09-p2"],cls:{"s09-t4": "", "s09-t5": "hl", "s09-f2": "done"},t:0.55,note:"CaSO₄: the sulfate row lists Ca²⁺ as an exception: insoluble. About 2.1 g still dissolves in a liter (slide 6)."},
+    {show:["s09-p4", "s09-v3"],hide:["s09-p3"],cls:{"s09-t5": "", "s09-t6": "hl", "s09-f3": "done"},t:0.55,note:"CaCO₃: carbonates do not dissolve, and Ca²⁺ is not one of their exceptions: insoluble. Limestone is mostly calcium carbonate."},
+    {show:["s09-p5", "s09-v4"],hide:["s09-p4"],cls:{"s09-f4": "done"},t:0.55,note:"Ca₃(PO₄)₂: the same row, carbonates, chromates, phosphates and sulfides, decides: insoluble."},
+    {show:"s09-check",hide:["s09-fc", "s09-row"],cls:{"s09-t4": "off", "s09-t6": ""},t:0.5,note:"Hands up for A, B or C. The formula card steps back; the table keeps its header, row 1 and the chloride, sulfate and carbonate rows."},
+    {show:"s09-ans",hide:"s09-q",cls:{"s09-c": "right", "s09-check": "done"},t:0.8,note:"The question steps back for the answer line. C is right: CaCl₂, calcium chloride. Chlorides dissolve, except with Ag⁺, Hg₂²⁺ and Pb²⁺, so CaCl₂ is soluble. A (CaCO₃, calcium carbonate): it is insoluble, which agrees with the student. B (CaSO₄, calcium sulfate): Ca²⁺ is a sulfate exception: insoluble, which agrees with the student. Then say the summing line: calcium ions stay dissolved with chloride or nitrate. With carbonate, they form a solid. Back to slide 3."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s10" data-period="1" data-title="Mixing two solutions" data-sec="Precipitates" data-ref="Reading §8.5.2">
+  <h2>Mixing two solutions</h2>
+  <div class="body">
+    <div class="pcover" id="s10-cv" data-label="rule"><div class="card rule reg" id="s10-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Mix two ionic solutions, and four kinds of ions meet.</p><p class="big">The cations can trade partners.</p></div></div>
+    <div class="sim" id="s10-sim" data-sim="mix" aria-label="A model: two beakers of water side by side, silver nitrate solution with three silver ions and three nitrate ions, and potassium chloride solution with three potassium ions and three chloride ions. Then both in one larger beaker, the twelve ions spread among each other: four kinds of ions. Then the three silver ions and three chloride ions move together into a small block on the beaker floor: silver chloride, a white solid. The potassium and nitrate ions stay where they were."></div>
+    <div class="ptrow rows b12" id="s10-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s10-p0" data-label="two solutions">Silver nitrate: Ag<sup>+</sup> and NO<sub>3</sub><sup>−</sup>. Potassium chloride: K<sup>+</sup> and Cl<sup>−</sup>.</p>
+      <p class="caprow" id="s10-p1" data-label="predict">Pour them together. What will you see? <span class="tcue lbl">Use Table&nbsp;4.1</span></p>
+      <p class="caprow" id="s10-p2" data-label="poured">Four kinds of ions meet in one beaker.</p>
+      <p class="caprow" id="s10-p3" data-label="the solid">Ag<sup>+</sup> and Cl<sup>−</sup> join. A white solid forms: silver chloride.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s10-row-m0" data-cap="s10-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s10-row-m1" data-cap="s10-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="pcover" id="s10-cv2" data-label="rule"><div class="card rule reg" id="s10-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">A solid that forms when two solutions mix is a precipitate.</p></div></div>
+    <div class="pcover" id="s10-cv3" data-label="card"><div class="card" id="s10-c1" data-label="the new pairs"><p class="tag">The new pairs</p><p class="big">The new pairs: AgCl and KNO<sub>3</sub>. Check each in Table&nbsp;4.1.</p><p class="big">AgCl: a chloride exception, insoluble. KNO<sub>3</sub>: soluble.</p></div></div>
+    <div class="pcover" id="s10-cv4" data-label="card"><div class="card eqc" id="s10-e1" data-label="the equation"><p class="tag">The equation</p><p class="eq"><span class="sp">AgNO<sub>3</sub>(aq)</span><span class="nw"> +</span> <span class="sp">KCl(aq)</span><span class="nw"> →</span> <span class="sp">AgCl(s)</span><span class="nw"> +</span> <span class="sp">KNO<sub>3</sub>(aq)</span></p><p class="big">(s) marks the solid. (aq) means dissolved in water.</p></div></div>
+    <div class="pcover pchk" id="s10-cq" data-label="check">      <div class="card check" id="s10-check" data-label="check">
+        <p class="tag">Check <span class="tcue lbl">Use Table&nbsp;4.1</span></p>
+        <p class="q" id="s10-q">Silver nitrate and potassium iodide solutions are mixed. What are the products?</p>
+        <ol class="opts col1" id="s10-opts" data-lay="col"><li class="opt" id="s10-a" data-ok="1" data-fb="Right. AgI is an exception to the iodide rule. KNO₃ dissolves."><b>A</b><span>AgI(s) and KNO<sub>3</sub>(aq)</span></li><li class="opt" id="s10-b" data-ok="0" data-fb="Nitrates and group 1 compounds dissolve. AgI is the insoluble one."><b>B</b><span>AgI(aq) and KNO<sub>3</sub>(s)</span></li><li class="opt" id="s10-c" data-ok="0" data-fb="A cation pairs with an anion, never with another cation."><b>C</b><span>AgK(s) and INO<sub>3</sub>(aq)</span></li></ol>
+        <div class="af"><p class="ans" id="s10-ans" data-label="answer">A. AgI is an exception to the iodide rule. KNO<sub>3</sub> dissolves.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.5.2, "Predicting a precipitate" (a neutral title here; plan call 6): "A soluble ionic compound in water is a strong electrolyte. Its ions move about separately (Lesson 8.2). Mix two such solutions, and four kinds of ions are in one beaker. In a double-replacement reaction, the cations trade partners (Unit 6): AB + CD → AD + CB. Whether anything happens depends on the new pairs." OpenStax: "One merely needs to identify all the ions present in the solution and then consider if possible cation/anion pairing could result in an insoluble compound." Say the term once: a precipitation reaction (reacción de precipitación). The model leaves the water out; nitrate is drawn whole, one N with three O, about the size of a chloride disc (a drawing choice: the reading gives no radius for nitrate). Students keep the reading's Table 4.1 in front of them, open or printed: the slides no longer show it (the cue "Use Table 4.1"). Safety: Concentrated silver nitrate irritates and discolors the skin, can cause sores, and badly irritates the eyes (PubChem). Barium and lead compounds appear in this course only in simulations and data. Nothing in the laboratory is tasted. This is a drawing, not a student lab. The check is u85-s3; the dropped option, said: "No products: no reaction" (AgI is insoluble, so it precipitates).</aside>
+  <script>Deck.frames('s10',[
+    {show:["s10-rule", "s10-cv"],t:1.0,note:"From here on, students keep the reading's Table 4.1 in front of them, open or printed. The rule first: mix two ionic solutions, and four kinds of ions meet. The cations can trade partners (double replacement, Unit 6)."},
+    {show:["s10-p0", "s10-sim", "s10-row"],hide:"s10-cv",stage:"s10-sim:two",focus:"s10-sim",t:0.3,note:"Two beakers: silver nitrate solution, Ag⁺ and NO₃⁻; potassium chloride solution, K⁺ and Cl⁻. Each beaker is neutral. The water is left out of the model."},
+    {show:"s10-p1",hide:["s10-p0"],t:0.5,note:"Prediction: pour them together. What will you see? Students use Table 4.1. Collect two answers; do not judge."},
+    {show:"s10-p2",hide:["s10-p1"],stage:"s10-sim:poured",t:0.25,note:"Poured together: four kinds of ions meet in one beaker, spread among each other."},
+    {show:"s10-p3",hide:["s10-p2"],stage:"s10-sim:solid",t:0.3,note:"Ag⁺ and Cl⁻ join. A white solid forms on the floor: silver chloride. The K⁺ and NO₃⁻ stay where they were."},
+    {show:["s10-rule2", "s10-cv2"],hide:["s10-sim", "s10-row"],t:1.0,note:"Students copy the rule card: a solid that forms when two solutions mix is a precipitate. Say the term once: a precipitation reaction (reacción de precipitación)."},
+    {show:["s10-c1", "s10-cv3"],hide:"s10-cv2",t:0.4,note:"The new pairs: AgCl and KNO₃. Check each in Table 4.1. AgCl is a chloride exception, insoluble; KNO₃ is soluble."},
+    {show:["s10-e1", "s10-cv4"],hide:"s10-cv3",t:0.25,note:"The equation, as in Unit 6: (s) marks the solid, (aq) means dissolved in water."},
+    {show:["s10-check", "s10-cq"],hide:"s10-cv4",t:0.5,note:"Hands up for A, B or C. The check stands alone; students use Table 4.1."},
+    {show:"s10-ans",hide:"s10-q",cls:{"s10-a": "right", "s10-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: AgI(s) and KNO₃(aq). AgI is an exception to the iodide rule; KNO₃ dissolves. B (AgI(aq) and KNO₃(s)): nitrates and group 1 compounds dissolve; AgI is the insoluble one. C (AgK(s) and INO₃(aq)): the cations trade anions: a cation pairs with an anion, never with another cation."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s11" data-period="1" data-title="Two more clear solutions" data-sec="Precipitates" data-ref="Reading §8.5.2">
+  <h2>Two more clear solutions</h2>
+  <div class="body">
+    <div class="sim" id="s11-sim" data-sim="mix" aria-label="A model: two beakers of water, calcium chloride solution with one calcium ion and two chloride ions, and sodium nitrate solution with two sodium ions and two nitrate ions. Then both in one beaker, the seven ions spread, and no solid: all four kinds still dissolved."></div>
+    <div class="ptrow rows b12" id="s11-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s11-p0" data-label="two solutions">Calcium chloride solution and sodium nitrate solution.</p>
+      <p class="caprow" id="s11-p1" data-label="predict">Mix them. Will a solid form this time? <span class="tcue lbl">Use Table&nbsp;4.1</span></p>
+      <p class="caprow" id="s11-p2" data-label="mixed">All four kinds of ions stay dissolved. No solid forms.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s11-row-m0" data-cap="s11-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s11-row-m1" data-cap="s11-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="pcover" id="s11-cv" data-label="rule"><div class="card rule reg" id="s11-rule" data-label="rule"><p class="tag">Rule</p><p class="big">If both new pairs dissolve, nothing forms.</p><p class="big">There is no reaction.</p></div></div>
+    <div class="pcover" id="s11-cv2" data-label="card"><div class="card" id="s11-c1" data-label="the new pairs"><p class="tag">The new pairs</p><p class="big">Ca(NO<sub>3</sub>)<sub>2</sub>: nitrates dissolve.</p><p class="big">NaCl: Na<sup>+</sup> is in group 1.</p></div></div>
+    <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
+        <p class="tag">Check <span class="tcue lbl">Use Table&nbsp;4.1</span></p>
+        <p class="q" id="s11-q">Which pair of solutions gives no precipitate when mixed?</p>
+        <ol class="opts col1" id="s11-opts" data-lay="col"><li class="opt" id="s11-a" data-ok="0" data-fb="AgBr is an exception to the bromide rule. It precipitates."><b>A</b><span>NaBr and AgNO<sub>3</sub></span></li><li class="opt" id="s11-b" data-ok="0" data-fb="MgCO₃ is insoluble. Mg²⁺ is not a carbonate exception."><b>B</b><span>K<sub>2</sub>CO<sub>3</sub> and MgCl<sub>2</sub></span></li><li class="opt" id="s11-c" data-ok="1" data-fb="Right. LiNO₃ and MgCl₂ both dissolve. All four ions stay dissolved."><b>C</b><span>LiCl and Mg(NO<sub>3</sub>)<sub>2</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s11-ans" data-label="answer">C. LiNO<sub>3</sub> and MgCl<sub>2</sub> both dissolve. All four ions stay dissolved.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.5.2, "Predicting a precipitate": "To predict, write the two new pairs. Balance each formula by charge. Check each pair with Table 4.1. If one is insoluble, it comes out as a precipitate. If both new pairs are soluble, nothing forms. All four ions stay dissolved. There is no reaction." "So mixing two salt solutions does not always make a solid." The mixture is the page's we6 and the anticipation guide's ag3: calcium chloride and sodium nitrate. Misconception 2 (the blueprint): "Mixing any two salt solutions makes a solid." Its correction: Calcium chloride and sodium nitrate solutions mix with no change: every possible product is soluble, so all four ions stay dissolved. Predict now question 2 is answered here. u85-r6 (ammonium chloride and potassium bromide: no reaction) is checkpoint 1 (slide 21). Students keep the reading's Table 4.1 in front of them, open or printed: the slides no longer show it (the cue "Use Table 4.1"). The check is u85-s4; the dropped option, said: Li₂SO₄ and Sr(NO₃)₂ (SrSO₄ is an exception to the sulfate rule, so it precipitates).</aside>
+  <script>Deck.frames('s11',[
+    {show:["s11-p0", "s11-sim", "s11-row"],stage:"s11-sim:none/two",focus:"s11-sim",t:0.4,note:"Two more clear solutions: calcium chloride, one Ca²⁺ and two Cl⁻; sodium nitrate, two Na⁺ and two NO₃⁻."},
+    {show:"s11-p1",hide:["s11-p0"],t:0.6,note:"Prediction: mix them. Will a solid form this time? Students write both new pairs first, then check each in Table 4.1. Listen for \"mixing always makes a solid\" (misconception 2)."},
+    {show:"s11-p2",hide:["s11-p1"],stage:"s11-sim:none",t:0.4,note:"Mixed: all four kinds of ions stay dissolved, spread through the beaker. No solid forms."},
+    {show:["s11-rule", "s11-cv"],hide:["s11-sim", "s11-row"],t:1.0,note:"Students copy the rule card: if both new pairs dissolve, nothing forms. There is no reaction."},
+    {show:["s11-c1", "s11-cv2"],hide:"s11-cv",t:0.75,note:"The new pairs: Ca(NO₃)₂, the nitrate row, no exceptions; NaCl, Na⁺ is in group 1. Both dissolve."},
+    {show:["s11-check", "s11-cq"],hide:"s11-cv2",t:0.5,note:"Hands up for A, B or C. The check stands alone; students write the new pairs for each option."},
+    {show:"s11-ans",hide:"s11-q",cls:{"s11-c": "right", "s11-check": "done"},t:0.6,note:"The question steps back for the answer line. C is right: LiCl and Mg(NO₃)₂: the new pairs LiNO₃ and MgCl₂ both dissolve, so all four ions stay dissolved. A (NaBr and AgNO₃): AgBr is an exception to the bromide rule, so it precipitates. B (K₂CO₃ and MgCl₂): MgCO₃ is insoluble: Mg²⁺ is not a carbonate exception."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s12" data-period="1" data-title="Sixteen wells" data-sec="Precipitates" data-ref="Reading §8.5.2">
+  <h2>Sixteen wells</h2>
+  <div class="body">
+    <div class="pcover" id="s12-cv" data-label="rule"><div class="card rule reg" id="s12-rule" data-label="rule"><p class="tag">Rule</p><p class="big">To predict: write both new pairs. Balance each by charge.</p><p class="big">Check each in Table&nbsp;4.1.</p></div></div>
+    <div class="sim" id="s12-sim" data-sim="plate" aria-label="A simulation of a white well plate seen from above, four rows by four columns of round wells of clear liquid. The rows are silver nitrate, barium nitrate, zinc nitrate and lead(II) nitrate; the columns are sodium iodide, sodium carbonate, sodium phosphate and sodium fluoride. Then twelve wells turn cloudy with a gray solid, the lead(II) iodide well yellow, and four stay clear. Then a ring marks each clear well: both new pairs dissolve."></div>
+    <div class="ptrow rows b11" id="s12-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s12-p0" data-label="the plate">Four nitrate solutions down. Four sodium salt solutions across.</p>
+      <p class="caprow" id="s12-p1" data-label="predict">Which wells will stay clear? <span class="tcue lbl">Use Table&nbsp;4.1</span></p>
+      <p class="caprow" id="s12-p2" data-label="mixed">12 wells form a solid. 4 stay clear.</p>
+      <p class="caprow" id="s12-p3" data-label="the clear wells">In each clear well, both new pairs dissolve.</p>
+    </div><p class="simcap lbl" id="s12-row-m0" data-cap="s12-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s12-cv2" data-label="card">      <div class="card" id="s12-c1" data-label="colors"><p class="tag">Colors</p><p>Lead(II) iodide is a bright yellow solid.</p></div></div>
+    <div class="pcover pchk" id="s12-cq" data-label="check">      <div class="card check" id="s12-check" data-label="check">
+        <p class="tag">Check <span class="tcue lbl">Use Table&nbsp;4.1</span></p>
+        <p class="q" id="s12-q">Zinc nitrate and potassium sulfide solutions are mixed. Which product precipitates?</p>
+        <ol class="opts" id="s12-opts" data-lay="row"><li class="opt" id="s12-a" data-ok="0" data-fb="Nitrates dissolve, and so do compounds of K⁺."><b>A</b><span>KNO<sub>3</sub></span></li><li class="opt" id="s12-b" data-ok="1" data-fb="Right. Sulfides do not dissolve, except with group 1 and NH₄⁺. KNO₃ dissolves."><b>B</b><span>ZnS</span></li><li class="opt" id="s12-c" data-ok="0" data-fb="Only one new pair is insoluble. KNO₃ stays dissolved."><b>C</b><span>both ZnS and KNO<sub>3</sub></span></li></ol>
+        <div class="af"><p class="ans" id="s12-ans" data-label="answer">B. Sulfides do not dissolve, except with group 1 and NH<sub>4</sub><sup>+</sup>. KNO<sub>3</sub> dissolves.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's "Try it: a well plate". The four clear wells: AgF (Ag⁺ is not a fluoride exception), BaI₂, ZnI₂ and ZnF₂, each with NaNO₃: both new pairs soluble. Formulas are balanced by charge: Ag₃PO₄, Ba₃(PO₄)₂, Zn₃(PO₄)₂, Pb₃(PO₄)₂. The plate follows OpenStax's table for "reasonably concentrated solutions" (Example 4.3): a dilute mixture may stay clear where the table predicts a solid. Its solids are drawn in one gray because the reading states only lead(II) iodide's color. Barium and lead compounds appear in this course only in simulations and data. Students keep the reading's Table 4.1 in front of them, open or printed: the slides no longer show it (the cue "Use Table 4.1"). The check is u85-r5; the dropped option, said: "neither of the two" (ZnS is insoluble: Zn²⁺ is not an exception for sulfides).</aside>
+  <script>Deck.frames('s12',[
+    {show:["s12-rule", "s12-cv"],t:1.0,note:"The rule first, a method. Students copy it: write both new pairs, balance each by charge, check each in Table 4.1."},
+    {show:["s12-p0", "s12-sim", "s12-row"],hide:"s12-cv",stage:"s12-sim:empty",focus:"s12-sim",t:0.6,note:"A well plate from above. Four nitrate solutions down the side: AgNO₃, Ba(NO₃)₂, Zn(NO₃)₂, Pb(NO₃)₂. Four sodium salt solutions across: NaI, Na₂CO₃, Na₃PO₄, NaF. Every well is clear before mixing."},
+    {show:"s12-p1",hide:["s12-p0"],t:1.0,note:"Prediction: which wells will stay clear? Students use Table 4.1 and mark each well on a 4 by 4 grid in the notebook. Two minutes of quiet work, then hands up for the clear wells."},
+    {show:"s12-p2",hide:["s12-p1"],stage:"s12-sim:mixed",t:0.4,note:"12 wells form a solid; 4 stay clear. Lead(II) iodide's well is yellow; the other solids are drawn one gray."},
+    {show:"s12-p3",hide:["s12-p2"],stage:"s12-sim:clear",t:0.5,note:"A ring marks each clear well: AgF, BaI₂, ZnI₂ and ZnF₂, each with NaNO₃. In each clear well, both new pairs dissolve."},
+    {show:["s12-c1", "s12-cv2"],hide:["s12-sim", "s12-row"],t:0.25,note:"The reading names two colors only: silver chloride is a white solid, and lead(II) iodide is a bright yellow solid."},
+    {show:["s12-check", "s12-cq"],hide:"s12-cv2",t:0.5,note:"Hands up for A, B or C. The check stands alone; students use Table 4.1."},
+    {show:"s12-ans",hide:"s12-q",cls:{"s12-b": "right", "s12-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: ZnS. Sulfides do not dissolve, except with group 1 and NH₄⁺; KNO₃ dissolves. A (KNO₃): nitrates dissolve, and so do compounds of K⁺. C (both ZnS and KNO₃): only one of the new pairs is insoluble; KNO₃ stays dissolved."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tfill" id="s13" data-period="1" data-title="One picture: will a solid form?" data-sec="Summary" data-ref="Reading §8.5.1, §8.5.2">
+  <h2>One picture: will a solid form?</h2>
+  <div class="body">
+    <div class="pcol" id="s13-pc"><div class="sim" id="s13-sim" data-sim="mix" aria-label="A model: one beaker of water after silver nitrate and potassium chloride were mixed: a small block of silver chloride on the floor, the potassium and nitrate ions still spread through the water."></div><p class="simcap lbl" id="s13-pc-m0" data-cap="s13-sim" data-k="0" data-label="model caption" data-zoom="caption"></p><p class="simcap lbl" id="s13-pc-m1" data-cap="s13-sim" data-k="1" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="s13r" id="s13-rc">
+      <table class="tbl rvt" id="s13-tbl" data-label="the chain">
+        <tbody>
+          <tr><td><span class="rv" id="s13-r1" data-label="step 1"><span class="rn">1</span><span class="rx">Look at the cation first. NH<sub>4</sub><sup>+</sup> and group 1 always dissolve.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r2" data-label="step 2"><span class="rn">2</span><span class="rx">Otherwise the anion's row decides, unless the cation is an exception.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r3" data-label="step 3"><span class="rn">3</span><span class="rx">Mix two solutions: the cations trade partners.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r4" data-label="step 4"><span class="rn">4</span><span class="rx">Check both new pairs in Table&nbsp;4.1.</span></span></td></tr>
+          <tr><td><span class="rv" id="s13-r5" data-label="step 5"><span class="rn">5</span><span class="rx">An insoluble pair precipitates. If both dissolve, there is no reaction.</span></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card s13wc" id="s13-w" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Silver nitrate and potassium chloride are mixed. The new pairs are <span class="gap"></span> and <span class="gapk"><span class="gap"></span>.</span></li><li><span class="gap"></span> is insoluble, so it comes out as a <span class="gapk"><span class="gap"></span>.</span></li><li>If both new pairs dissolve, there is <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">AgCl</span> <span class="term">KNO<sub>3</sub></span> <span class="term">precipitate</span> <span class="term">no reaction</span> <span class="term">soluble</span></p><div class="timer"></div></div>
+  </div>
+  <aside class="notes">One picture closes period 1. The page's review table: trade partners, AgCl and KNO₃; check each in Table 4.1, AgCl an exception for chlorides, insoluble, KNO₃ soluble. The thread: check the new pairs; an insoluble pair comes out as a solid. The write step's answers: AgCl, KNO₃; AgCl, precipitate; no reaction ("soluble" is the distractor). The chain and the picture step back for the write, so AgCl(s) is not on screen. Period 1 ends here: collect three notebooks.</aside>
+  <script>Deck.frames('s13',[
+    {show:["s13-rc", "s13-tbl", "s13-r1", "s13-pc"],stage:"s13-sim:solid",focus:"s13-sim",t:0.3,note:"Step 1: look at the cation first. NH₄⁺ and group 1 always dissolve (slide 7)."},
+    {show:"s13-r2",t:0.3,note:"Step 2: otherwise the anion's row decides, unless the cation is an exception (slide 8, and the water slide's sign on slide 2)."},
+    {show:"s13-r3",t:0.3,note:"Step 3: mix two solutions, and the cations trade partners (slide 10)."},
+    {show:"s13-r4",t:0.3,note:"Step 4: check both new pairs in Table 4.1 (slides 10 to 12)."},
+    {show:"s13-r5",t:0.3,note:"Step 5: an insoluble pair precipitates. If both dissolve, there is no reaction (slide 11). Point to the solid in the picture."},
+    {show:"s13-w",hide:["s13-pc", "s13-rc"],cls:{"s13": "wr"},timer:90,t:2.0,note:"Ninety seconds of writing with the frames and the bank; the chain and the picture step back. Answers: AgCl and KNO₃; AgCl, precipitate; no reaction. End of period 1; collect three notebooks."}
+  ]);</script>
+</section>
+
+<section class="slide t-turn two" id="s14" data-period="2" data-title="Warm-up" data-sec="Warm-up" data-ref="Reading §8.5.1, §8.5.2">
+  <h2>Warm-up</h2>
+  <div class="body">
+    <div class="qrow" id="s14-q" data-label="answer in your notebook, 90 s">
+      <div class="card"><p>Answer in your notebook. <span class="tcue lbl">Use Table&nbsp;4.1</span></p><ol class="frames"><li>First the <span class="gapk"><span class="gap"></span>,</span> because <span class="gap"></span> always dissolve.</li><li><span class="gapk"><span class="gap"></span>.</span> Carbonates do not dissolve, except with <span class="gapk"><span class="gap"></span>.</span></li><li><span class="gap"></span> forms. <span class="gap"></span> stays dissolved.</li></ol><p class="bank"><b>Word bank:</b> <span class="term">cation</span> <span class="term">NH<sub>4</sub><sup>+</sup> and group 1</span> <span class="term">No</span> <span class="term">MgCO<sub>3</sub></span> <span class="term">NaCl</span></p></div>
+      <div class="timer"></div>
+    </div>
+    <table class="tbl fill wu" id="s14-tbl">
+      <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>Which do you check first: the cation or the anion's row?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">The cation. NH<sub>4</sub><sup>+</sup> and group 1 always dissolve.</span></td></tr>
+        <tr><td>Is CaCO<sub>3</sub> soluble in water?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">No. Carbonates do not dissolve, and Ca<sup>2+</sup> is not an exception.</span></td></tr>
+        <tr><td>Magnesium chloride and sodium carbonate solutions are mixed. Which solid forms?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">MgCO<sub>3</sub>. NaCl stays dissolved.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">Period 2 starts here. The three questions retrieve period 1: the cation first (slide 7), a carbonate (slide 9) and the page's we5, magnesium chloride with sodium carbonate: MgCl₂(aq) + Na₂CO₃(aq) → MgCO₃(s) + 2NaCl(aq). The frames and the bank support the written answers. Students keep the reading's Table 4.1 in front of them, open or printed: the slides no longer show it (the cue "Use Table 4.1").</aside>
+  <script>Deck.frames('s14',[
+    {t:0.25,note:"Students read the three questions while you take attendance. They keep Table 4.1 in front of them."},
+    {show:"s14-q",timer:90,t:1.5,note:"Ninety seconds. Students answer in the notebook with the three frames; the word bank stays up."},
+    {show:"s14-a1",t:0.25,note:"The cation first: compounds of NH₄⁺ and group 1 always dissolve, whatever the anion."},
+    {show:"s14-a2",t:0.25,note:"No: carbonates do not dissolve, and Ca²⁺ is not one of their exceptions. Limestone is mostly calcium carbonate."},
+    {show:"s14-a3",t:0.25,note:"MgCO₃ forms, since Mg²⁺ is not a carbonate exception. NaCl stays dissolved: Na⁺ is in group 1. Listen for \"NaCl precipitates\"."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s15" data-period="2" data-title="Who takes part?" data-sec="Net ionic equations" data-ref="Reading §8.5.3">
+  <h2>Who takes part?</h2>
+  <div class="body">
+    <div class="sim" id="s15-sim" data-sim="mix" aria-label="A model: one beaker of water after silver nitrate and potassium chloride were mixed: a small block of silver chloride on the floor, the potassium and nitrate ions spread through the water. Then chips with leaders: K plus and NO3 minus, still dissolved, unchanged; Ag plus and Cl minus, joined the solid."></div>
+    <div class="ptrow rows b12" id="s15-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s15-p0" data-label="mixed">Silver nitrate and potassium chloride, mixed: a white solid.</p>
+      <p class="caprow" id="s15-p1" data-label="the spectators">K<sup>+</sup> and NO<sub>3</sub><sup>−</sup> are dissolved before and after, unchanged.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s15-row-m0" data-cap="s15-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s15-row-m1" data-cap="s15-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="pcover" id="s15-cv" data-label="rule"><div class="card rule reg" id="s15-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A complete ionic equation writes each dissolved compound as its ions.</p><p class="big">The solid stays whole.</p></div></div>
+    <div class="pcover" id="s15-cv2" data-label="card"><div class="card eqc" id="s15-e1" data-label="complete ionic equation"><p class="tag">Complete ionic equation</p><p class="eq ci"><span class="sp">Ag<sup>+</sup>(aq)</span><span class="nw"> +</span> <span class="sp" id="s15-n1">NO<sub>3</sub><sup>−</sup>(aq)</span><span class="nw"> +</span> <span class="sp" id="s15-k1">K<sup>+</sup>(aq)</span><span class="nw"> +</span> <span class="sp">Cl<sup>−</sup>(aq) →</span></p><p class="eq ci"><span class="sp">AgCl(s)</span><span class="nw"> +</span> <span class="sp" id="s15-k2">K<sup>+</sup>(aq)</span><span class="nw"> +</span> <span class="sp" id="s15-n2">NO<sub>3</sub><sup>−</sup>(aq)</span></p><p class="big" id="s15-pq" data-label="predict">Which ions are the same on both sides?</p></div></div>
+    <div class="pcover" id="s15-cv3" data-label="rule"><div class="card rule reg" id="s15-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">Ions unchanged on both sides are spectator ions.</p><p class="big">Leave them out: the net ionic equation.</p></div></div>
+    <div class="pcover" id="s15-cv4" data-label="card"><div class="card eqc" id="s15-e2" data-label="net ionic equation"><p class="tag">Net ionic equation</p><p class="eq"><span class="sp">Ag<sup>+</sup>(aq)</span><span class="nw"> +</span> <span class="sp">Cl<sup>−</sup>(aq)</span><span class="nw"> →</span> <span class="sp">AgCl(s)</span></p></div></div>
+    <div class="pcover" id="s15-cv5" data-label="card">      <div class="card" id="s15-c1" data-label="like fans"><p class="tag">Like fans at a game</p><p>Like fans at a game: there before and after. They do not play.</p></div></div>
+    <div class="pcover pchk" id="s15-cq" data-label="check">      <div class="card check" id="s15-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s15-q">Lead(II) nitrate and potassium chromate are mixed. Lead(II) chromate precipitates. Which ions are the spectators?</p>
+        <ol class="opts" id="s15-opts" data-lay="row"><li class="opt" id="s15-a" data-ok="0" data-fb="These join as the precipitate, lead(II) chromate."><b>A</b><span>Pb<sup>2+</sup> and CrO<sub>4</sub><sup>2−</sup></span></li><li class="opt" id="s15-b" data-ok="1" data-fb="Right. They stay dissolved, unchanged. Pb²⁺ and CrO₄²⁻ form PbCrO₄(s)."><b>B</b><span>K<sup>+</sup> and NO<sub>3</sub><sup>−</sup></span></li><li class="opt" id="s15-c" data-ok="0" data-fb="Pb²⁺ leaves the solution in the precipitate."><b>C</b><span>Pb<sup>2+</sup> and NO<sub>3</sub><sup>−</sup></span></li></ol>
+        <div class="af"><p class="ans" id="s15-ans" data-label="answer">B. They stay dissolved, unchanged. Pb<sup>2+</sup> and CrO<sub>4</sub><sup>2−</sup> form PbCrO<sub>4</sub>(s).</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.5.3, "Net ionic equations and spectator ions" (a neutral title here; plan call 6): "An equation like AgNO₃(aq) + KCl(aq) → AgCl(s) + KNO₃(aq) hides what the particles do. The complete ionic equation writes every dissolved strong electrolyte as its separate ions. It leaves the solid whole." Say the term once: complete ionic equation (ecuación iónica completa). "K⁺ and NO₃⁻ appear on both sides, unchanged. They are dissolved before mixing and still dissolved after. They are spectator ions. Leave them out, and you get the net ionic equation. It shows only what changes." "Spectator ions are not used up. They do not join the solid. Their charges still balance the solution." "Any soluble silver compound mixed with any soluble chloride gives this same net ionic equation, as long as the other new pair dissolves." Chromate is in Table 4.1's carbonate row. Misconception 4 (the blueprint): "The spectator ions take part in the reaction because they are in the equation." Its correction: K⁺ and NO₃⁻ are in the water before and after mixing, unchanged; only Ag⁺ and Cl⁻ come together as the solid. The anticipation guide's ag4 is answered here. u85-r7, said: calcium nitrate and potassium phosphate give calcium phosphate; the spectators are K⁺ and NO₃⁻. The check is u85-s6; the dropped option, said: K⁺ and CrO₄²⁻ (CrO₄²⁻ leaves the solution in the precipitate).</aside>
+  <script>Deck.frames('s15',[
+    {show:["s15-p0", "s15-sim", "s15-row"],stage:"s15-sim:solid",focus:"s15-sim",t:0.25,note:"Back to slide 10's beaker: silver nitrate and potassium chloride, mixed. A white solid, silver chloride, sits on the floor."},
+    {show:["s15-rule", "s15-cv"],hide:["s15-sim", "s15-row"],t:1.0,note:"Students copy the rule card: a complete ionic equation writes each dissolved compound as its ions. The solid stays whole. Say the term once: complete ionic equation (ecuación iónica completa)."},
+    {show:["s15-e1", "s15-cv2"],hide:"s15-cv",t:0.25,note:"The complete ionic equation: Ag⁺, NO₃⁻, K⁺ and Cl⁻ on the left, all dissolved; AgCl(s) whole on the right, with K⁺ and NO₃⁻."},
+    {show:"s15-pq",t:0.5,note:"Prediction: which ions are the same on both sides? Students circle them in their notebook. Listen for \"they all react\" (misconception 4)."},
+    {show:["s15-p1", "s15-sim", "s15-row"],hide:["s15-cv2", "s15-p0"],stage:"s15-sim:spect",focus:"s15-sim",t:0.25,note:"The chips: K⁺ and NO₃⁻ are dissolved before and after, unchanged. Ag⁺ and Cl⁻ joined the solid."},
+    {show:["s15-e1", "s15-cv2"],hide:["s15-sim", "s15-row", "s15-pq"],cls:{"s15-n1": "strike", "s15-k1": "strike", "s15-k2": "strike", "s15-n2": "strike"},t:0.25,note:"Back to the equation: K⁺ and NO₃⁻ are struck through on both sides. They are dissolved before and after, unchanged."},
+    {show:["s15-rule2", "s15-cv3"],hide:"s15-cv2",t:1.0,note:"Students copy the rule card: ions unchanged on both sides are spectator ions. Leave them out: the net ionic equation."},
+    {show:["s15-e2", "s15-cv4"],hide:"s15-cv3",t:0.25,note:"The net ionic equation: Ag⁺(aq) + Cl⁻(aq) → AgCl(s). It shows only what changes."},
+    {show:["s15-c1", "s15-cv5"],hide:"s15-cv4",t:0.25,note:"Like fans at a game: there before and after. They do not play. The model's limit: fans choose to come; spectator ions are simply the ions that stay dissolved."},
+    {show:["s15-check", "s15-cq"],hide:"s15-cv5",t:0.5,note:"Hands up for A, B or C. The check stands alone. Lead compounds appear only in data and items."},
+    {show:"s15-ans",hide:"s15-q",cls:{"s15-b": "right", "s15-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: K⁺ and NO₃⁻: they stay dissolved, unchanged; Pb²⁺ and CrO₄²⁻ form PbCrO₄(s). A (Pb²⁺ and CrO₄²⁻): these join as the precipitate, lead(II) chromate. C (Pb²⁺ and NO₃⁻): Pb²⁺ leaves the solution in the precipitate."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s16" data-period="2" data-title="How many of each ion?" data-sec="Net ionic equations" data-ref="Reading §8.5.3">
+  <h2>How many of each ion?</h2>
+  <div class="body">
+    <div class="sim" id="s16-sim" data-sim="lattice" aria-label="A 3D model of solid silver chloride: a block of two by two by two ions, four silver ions and four chloride ions at alternate corners, each silver ion beside three chloride ions. Sizes in the ratio of their radii, 115 and 181 picometers; the block opened up so all eight show."></div>
+    <div class="ptrow rows b12" id="s16-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s16-p0" data-label="the solid">A model of solid silver chloride: Ag<sup>+</sup> and Cl<sup>−</sup>&nbsp;in a block.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s16-row-m0" data-cap="s16-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s16-row-m1" data-cap="s16-sim" data-k="1" data-label="model caption"></p></div></div>
+    <div class="pcover" id="s16-cv" data-label="card">      <div class="card" id="s16-c1" data-label="one for each"><p class="tag">One for each</p><p>In the solid there is one Ag<sup>+</sup> for each Cl<sup>−</sup>. The charges cancel.</p></div></div>
+    <div class="pcover" id="s16-cv2" data-label="rule"><div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Rule</p><p class="big">A net ionic equation balances in atoms and in charge.</p><p class="big">Use the lowest whole numbers.</p></div></div>
+    <div class="pcover" id="s16-cv3" data-label="I do"><div class="card eqc" id="s16-i" data-label="I do"><p class="tag">I do</p><p class="big">Strontium nitrate and sodium sulfate: SrSO<sub>4</sub> precipitates.</p><p class="eq" id="s16-i2" data-label="I do: equation"><span class="sp">Sr<sup>2+</sup>(aq)</span><span class="nw"> +</span> <span class="sp">SO<sub>4</sub><sup>2−</sup>(aq)</span><span class="nw"> →</span> <span class="sp">SrSO<sub>4</sub>(s)</span></p><p class="big" id="s16-i3" data-label="I do: charge">Charge: +2 and −2 make 0.</p></div></div>
+    <div class="pcover" id="s16-cv4" data-label="we do"><div class="card eqc" id="s16-w" data-label="we do"><p class="tag">We do</p><p class="big">Magnesium chloride and potassium phosphate: Mg<sup>2+</sup> and PO<sub>4</sub><sup>3−</sup> join as a solid. How many of each ion?</p><p class="eq" id="s16-w2" data-label="we do: equation"><span class="sp">3Mg<sup>2+</sup>(aq)</span><span class="nw"> +</span> <span class="sp">2PO<sub>4</sub><sup>3−</sup>(aq)</span><span class="nw"> →</span> <span class="sp">Mg<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub>(s)</span></p><p class="big" id="s16-w3" data-label="we do: charge"><span class="nw">3&nbsp;×&nbsp;(+2)&nbsp;+&nbsp;2 × (−3) =</span> <span class="nw">0</span></p></div></div>
+    <div class="pcover pchk" id="s16-cq" data-label="check">      <div class="card check" id="s16-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s16-q">In 2Ag<sup>+</sup>(aq) + CrO<sub>4</sub><sup>2−</sup>(aq) → Ag<sub>2</sub>CrO<sub>4</sub>(s), why are there two Ag<sup>+</sup>?</p>
+        <ol class="opts col1" id="s16-opts" data-lay="col"><li class="opt" id="s16-a" data-ok="0" data-fb="Each Ag⁺ moves on its own. The 2 comes from balancing charge."><b>A</b><span>Silver ions always travel in pairs.</span></li><li class="opt" id="s16-b" data-ok="0" data-fb="Both Ag⁺ join the solid, Ag₂CrO₄."><b>B</b><span>One Ag<sup>+</sup> is a spectator that stays dissolved.</span></li><li class="opt" id="s16-c" data-ok="1" data-fb="Right. The equation balances in atoms and in charge."><b>C</b><span>Two +1 charges balance one −2 charge.</span></li></ol>
+        <div class="af"><p class="ans" id="s16-ans" data-label="answer">C. The equation balances in atoms and in charge.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.5.3: "A net ionic equation must balance in atoms and in charge. Use the lowest whole-number coefficients." The 3D model's spacing is a drawing choice; its sizes keep the ratio of the radii, Ag⁺ 115 pm and Cl⁻ 181 pm (Shannon). I do is the page's we7: complete ionic Sr²⁺ + 2NO₃⁻ + 2Na⁺ + SO₄²⁻ → SrSO₄(s) + 2Na⁺ + 2NO₃⁻; the spectators are Na⁺ and NO₃⁻. "Charge: +2 and −2 make 0 on the left, and the solid is neutral." We do is the page's we8: the spectators are K⁺ and Cl⁻; "Charge: 3 × (+2) + 2 × (−3) = 0." u85-r8, said: zinc chloride and sodium carbonate give Zn²⁺(aq) + CO₃²⁻(aq) → ZnCO₃(s). The check is u85-s5; the dropped option, said: "Chromate ions break into two parts in water" (a polyatomic ion such as chromate stays whole).</aside>
+  <script>Deck.frames('s16',[
+    {show:["s16-p0", "s16-sim", "s16-row"],stage:"s16-sim:agcl",focus:"s16-sim",t:0.35,note:"A 3D model of solid silver chloride: four Ag⁺ and four Cl⁻ at alternate corners of a block. Each Ag⁺ sits beside three Cl⁻. The sizes keep the ratio 115 : 181 pm; the block is opened up so all eight show."},
+    {show:["s16-c1", "s16-cv"],hide:["s16-sim", "s16-row"],t:0.25,note:"In the solid there is one Ag⁺ for each Cl⁻: four and four. The charges cancel, +1 and −1."},
+    {show:["s16-rule", "s16-cv2"],hide:"s16-cv",t:1.0,note:"Students copy the rule card: a net ionic equation balances in atoms and in charge. Use the lowest whole numbers."},
+    {show:["s16-i", "s16-cv3"],hide:"s16-cv2",t:0.25,note:"I do, the page's we7: strontium nitrate and sodium sulfate. SrSO₄ precipitates: Sr²⁺ is a sulfate exception. Think aloud: which ions join the solid?"},
+    {show:["s16-i2", "s16-i3"],t:0.35,note:"Sr²⁺(aq) + SO₄²⁻(aq) → SrSO₄(s). Charge: +2 and −2 make 0, and the solid is neutral. The spectators, Na⁺ and NO₃⁻, are left out."},
+    {show:["s16-w", "s16-cv4"],hide:"s16-cv3",t:0.75,note:"We do, the page's we8: Mg²⁺ and PO₄³⁻ join as a solid. How many of each ion? Students find the charges first: +2 and −3. They write the equation before the press."},
+    {show:["s16-w2", "s16-w3"],t:0.3,note:"3Mg²⁺(aq) + 2PO₄³⁻(aq) → Mg₃(PO₄)₂(s). Charge: 3 × (+2) + 2 × (−3) = 0. The spectators are K⁺ and Cl⁻."},
+    {show:["s16-check", "s16-cq"],hide:"s16-cv4",t:0.5,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s16-ans",hide:"s16-q",cls:{"s16-c": "right", "s16-check": "done"},t:0.5,note:"The question steps back for the answer line. C is right: two +1 charges balance one −2 charge in the solid; the equation balances in atoms and in charge. A (silver ions travel in pairs): each Ag⁺ moves on its own; the 2 comes from balancing charge. B (one Ag⁺ is a spectator): both Ag⁺ join the solid, Ag₂CrO₄."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s17" data-period="2" data-title="How much solid?" data-sec="Precipitate mass" data-ref="Reading §8.5.4">
+  <h2>How much solid?</h2>
+  <div class="body">
+    <div class="sim" id="s17-sim" data-sim="mass" aria-label="A drawing of a funnel holding a folded filter-paper cone, its stem inside the neck of a flask below; a solid on the paper and clear liquid in the flask: the solid stays on the paper. Then the paper, opened flat with its dry solid, on a balance pan; the display reads question mark grams. Then a road of four boxes, grams, moles, moles of solid, grams of solid, with arrows: divide by the molar mass, times the mole ratio, times the molar mass; chips 2.00 grams of KBr, 0.01681 moles, 0.01681 moles of AgBr, 3.16 grams of AgBr."></div>
+    <div class="ptrow rows b10" id="s17-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s17-p0" data-label="filter">Pour the mixture through filter paper. The solid stays on the paper.</p>
+      <p class="caprow" id="s17-p1" data-label="dry">The solid is dried, then weighed.</p>
+      <p class="caprow c40" id="s17-p2" data-label="the road">2.00&nbsp;g KBr&nbsp;÷&nbsp;119.00&nbsp;g/mol&nbsp;=&nbsp;0.01681&nbsp;mol. One AgBr for each KBr.</p>
+    </div></div>
+    <div class="pcover" id="s17-cv" data-label="card"><div class="card eqc" id="s17-e1" data-label="the equation"><p class="tag">The equation</p><p class="eq"><span class="sp">KBr(aq)</span><span class="nw"> +</span> <span class="sp">AgNO<sub>3</sub>(aq)</span><span class="nw"> →</span> <span class="sp">AgBr(s)</span><span class="nw"> +</span> <span class="sp">KNO<sub>3</sub>(aq)</span></p><p class="big" id="s17-pq" data-label="predict">2.00&nbsp;g of KBr reacts with excess AgNO<sub>3</sub>. More than 2.00&nbsp;g of solid, or less?</p></div></div>
+    <div class="pcover" id="s17-cv2" data-label="rule"><div class="card rule reg" id="s17-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Grams to moles. Use the mole ratio.</p><p class="big">Then moles to grams.</p></div></div>
+    <div class="pcover" id="s17-cv3" data-label="card"><div class="card" id="s17-c1" data-label="moles to grams"><p class="tag">Moles to grams</p><p class="big"><span class="nw">0.01681&nbsp;mol&nbsp;×&nbsp;187.77&nbsp;g/mol =</span> <span class="nw">3.16&nbsp;g</span> of AgBr.</p><p class="big">More grams of solid than of KBr: Ag is heavier&nbsp;than&nbsp;K.</p></div></div>
+    <div class="pcover" id="s17-cv4" data-label="card">      <div class="card" id="s17-c2" data-label="the most"><p class="tag">The most</p><p>That is the most that can form. A tiny amount stays dissolved.</p></div></div>
+    <div class="pcover pchk" id="s17-cq" data-label="check">      <div class="card check" id="s17-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s17-q">A reaction forms 0.0100&nbsp;mol of silver chloride (143.32&nbsp;g/mol). What mass is that?</p>
+        <ol class="opts" id="s17-opts" data-lay="row"><li class="opt" id="s17-a" data-ok="1" data-fb="Right. 0.0100&nbsp;mol&nbsp;×&nbsp;143.32&nbsp;g/mol&nbsp;=&nbsp;1.43&nbsp;g."><b>A</b><span>1.43&nbsp;g</span></li><li class="opt" id="s17-b" data-ok="0" data-fb="That is the mass of a whole mole. Multiply by 0.0100&nbsp;mol."><b>B</b><span>143&nbsp;g</span></li><li class="opt" id="s17-c" data-ok="0" data-fb="That gives the moles as grams. Multiply by the molar mass."><b>C</b><span>0.0100&nbsp;g</span></li></ol>
+        <div class="af"><p class="ans" id="s17-ans" data-label="answer">A. <span class="nw">0.0100&nbsp;mol&nbsp;×&nbsp;143.32&nbsp;g/mol =</span> <span class="nw">1.43&nbsp;g</span>.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.5.4, "The mass of a precipitate" (a neutral title here; plan call 6): "A balanced equation also tells how much precipitate can form, as in Unit 6. Change the grams of the reactant to moles with its molar mass. Use the mole ratio from the coefficients to get moles of the precipitate. Change those to grams with the precipitate's molar mass. The other reactant is taken to be in excess. So the one given sets the amount." "The answer is the most that can form, with the solid collected and dried. A tiny amount stays dissolved. For silver chloride it is about 0.002 g per liter. So a real yield is a little lower. Molar masses come from the course's atomic weights." The paper is weighed first, and its mass is subtracted. I do is the page's we10: 2.00 g ÷ 119.00 g/mol = 0.01681 mol of KBr, 1 : 1, so 0.01681 mol of AgBr × 187.77 g/mol = 3.16 g. Its check: "More grams of solid than of KBr is fine: Ag is heavier than K." <b>Honors, notes only, never assessed: "The solubility product, K_sp".</b> "In a saturated solution of silver chloride, dissolving and precipitating go on at the same rate (Lesson 8.3): AgCl(s) ⇌ Ag⁺(aq) + Cl⁻(aq). OpenStax calls the equilibrium constant the solubility product, K_sp = [Ag⁺][Cl⁻], and lists 1.6 × 10⁻¹⁰ at 25 °C. If s mol of AgCl dissolves in a liter, [Ag⁺] = [Cl⁻] = s, so s² = 1.6 × 10⁻¹⁰ and s = 1.3 × 10⁻⁵ M, or 0.0018 g per liter (× 143.32 g/mol). Lead(II) iodide gives two I⁻ for each Pb²⁺, so K_sp = s(2s)² = 4s³ = 1.4 × 10⁻⁸, s = 1.5 × 10⁻³ M, about 0.70 g per liter: insoluble in Table 4.1, yet hundreds of times more soluble by mass than silver chloride. Calcium sulfate is left out here: for it this simple calculation gives only about half of the measured solubility." u85-r10, said: 0.0200 mol of NaI with excess lead(II) nitrate gives 0.0100 mol of PbI₂ (2NaI to 1 PbI₂). The check is u85-s7; the dropped option, said: 14.3 g multiplies by 0.100, not 0.0100.</aside>
+  <script>Deck.frames('s17',[
+    {show:["s17-p0", "s17-sim", "s17-row"],stage:"s17-sim:filter",focus:"s17-sim",t:0.4,note:"Pour the mixture through filter paper in a funnel. The solid stays on the paper; the clear liquid runs into the flask."},
+    {show:"s17-p1",hide:["s17-p0"],stage:"s17-sim:dry",t:0.25,note:"The solid is dried, then weighed on the paper. The paper was weighed first; its mass is subtracted. The display reads ? g."},
+    {show:["s17-e1", "s17-cv"],hide:["s17-sim", "s17-row"],t:0.25,note:"The equation: KBr(aq) + AgNO₃(aq) → AgBr(s) + KNO₃(aq). One AgBr for each KBr."},
+    {show:"s17-pq",t:0.5,note:"Prediction: 2.00 g of KBr reacts with excess AgNO₃. More than 2.00 g of solid, or less? Hands up for more, then less."},
+    {show:["s17-rule", "s17-cv2"],hide:"s17-cv",t:1.0,note:"Students copy the rule card: grams to moles, use the mole ratio, then moles to grams. The other reactant is in excess, so the one given sets the amount."},
+    {show:["s17-p2", "s17-sim", "s17-row"],hide:["s17-cv2", "s17-p1"],stage:"s17-sim:road/we10",focus:"s17-sim",t:0.6,note:"I do, the page's we10, along the road: 2.00 g of KBr ÷ 119.00 g/mol = 0.01681 mol. One AgBr for each KBr, so 0.01681 mol of AgBr."},
+    {show:["s17-c1", "s17-cv3"],hide:["s17-sim", "s17-row"],t:0.5,note:"0.01681 mol × 187.77 g/mol = 3.16 g of AgBr. More grams of solid than of KBr is fine: Ag is heavier than K. The prediction's answer: more."},
+    {show:["s17-c2", "s17-cv4"],hide:"s17-cv3",t:0.25,note:"That is the most that can form. A tiny amount stays dissolved, so a real yield is a little lower."},
+    {show:["s17-check", "s17-cq"],hide:"s17-cv4",t:0.5,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s17-ans",hide:"s17-q",cls:{"s17-a": "right", "s17-check": "done"},t:0.5,note:"The question steps back for the answer line. A is right: 0.0100 mol × 143.32 g/mol = 1.43 g. B (143 g): that is the mass of a whole mole; multiply by 0.0100 mol. C (0.0100 g): that gives the moles as grams; multiply by the molar mass."}
+  ]);</script>
+</section>
+
+<section class="slide t-concept wide" id="s18" data-period="2" data-title="Hard water" data-sec="Hard water" data-ref="Reading §8.5.4">
+  <h2>Hard water</h2>
+  <div class="body">
+    <div class="pcover" id="s18-cv" data-label="rule"><div class="card rule reg" id="s18-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Hard water holds a lot of dissolved Ca<sup>2+</sup> and Mg<sup>2+</sup>.</p><p class="big">They come from rocks such as limestone.</p></div></div>
+    <div class="pcover" id="s18-cv2" data-label="hardness classes"><div class="card hcard" id="s18-hc" data-label="hardness classes"><p class="tag">USGS classes</p><p>Hardness, in mg/L as CaCO<sub>3</sub>. Each Ca<sup>2+</sup> or Mg<sup>2+</sup> counts as one CaCO<sub>3</sub>.</p>
+      <table class="tbl hcl" id="s18-tbl"><tbody>
+          <tr><td>0 to 60&nbsp;mg/L</td><td>soft</td></tr>
+          <tr><td>61 to 120&nbsp;mg/L</td><td>moderately hard</td></tr>
+          <tr><td>121 to 180&nbsp;mg/L</td><td>hard</td></tr>
+          <tr><td>more than 180&nbsp;mg/L</td><td>very hard</td></tr>
+      </tbody></table></div></div>
+    <div class="sim" id="s18-sim" data-sim="hard" aria-label="A sketch of soap in water: eight soap ions, each a charged head and a long zigzag tail, each with a sodium ion nearby; in soft water one calcium ion joins two soap ions. Then the same soap in hard water with four calcium ions spread. Then each calcium ion moves between two soap heads, and the four groups gather where they are on gray patches: a solid, calcium stearate, soap scum. Then a home water heater warming hard water, a thin crust on its element; then the crust thickens on the element only: calcium carbonate comes out."></div>
+    <div class="ptrow rows b13" id="s18-row" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p0" data-label="soft water">Soap in soft water: soap ions and Na<sup>+</sup> move about.</p>
+      <p class="caprow" id="s18-p1" data-label="predict">Hard water holds more Ca<sup>2+</sup>. What will the soap ions do?</p>
+      <p class="caprow" id="s18-p2" data-label="hard water">The same soap in hard water.</p>
+      <p class="caprow" id="s18-p3" data-label="the soap ions">Each Ca<sup>2+</sup> joins two soap ions. A solid forms: soap scum.</p>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s18-row-m0" data-cap="s18-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s18-row-m1" data-cap="s18-sim" data-k="1" data-label="model caption"></p><p class="simcap lbl" id="s18-row-m2" data-cap="s18-sim" data-k="2" data-label="model caption"></p></div></div>
+    <div class="ptrow rows b21" id="s18-row2" data-label="caption"><div class="stack">
+      <p class="caprow" id="s18-p4" data-label="the heater">A water heater warms hard water. Hard water also carries hydrogen carbonate ions, HCO<sub>3</sub><sup>−</sup>.</p>
+      <p class="caprow c40" id="s18-p5" data-label="heated">Hydrogen carbonate breaks down. Calcium carbonate comes out as scale.</p>
+    </div><p class="simcap lbl" id="s18-row2-m0" data-cap="s18-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
+    <div class="pcover" id="s18-cv3" data-label="card">      <div class="card" id="s18-c1" data-label="soap scum"><p class="tag">Soap scum</p><p>Soap scum is a solid made from the soap itself, such as calcium stearate. It is not dirt.</p></div></div>
+    <div class="pcover" id="s18-cv4" data-label="card">      <div class="card" id="s18-c2" data-label="scale"><p class="tag">Scale</p><p>Scale is a precipitate too. It does not come from mixing two solutions.</p></div></div>
+    <div class="pcover pchk" id="s18-cq" data-label="check">      <div class="card check" id="s18-check" data-label="check">
+        <p class="tag">Check</p>
+        <p class="q" id="s18-q">A town's water has a hardness of 170&nbsp;mg/L as CaCO<sub>3</sub>. How does the USGS scale class it?</p>
+        <ol class="opts" id="s18-opts" data-lay="row"><li class="opt" id="s18-a" data-ok="0" data-fb="Moderately hard is 61 to 120&nbsp;mg/L."><b>A</b><span>moderately hard</span></li><li class="opt" id="s18-b" data-ok="1" data-fb="Right. 121 to 180&nbsp;mg/L is hard."><b>B</b><span>hard</span></li><li class="opt" id="s18-c" data-ok="0" data-fb="Very hard is more than 180&nbsp;mg/L."><b>C</b><span>very hard</span></li></ol>
+        <div class="af"><p class="ans" id="s18-ans" data-label="answer">B. 121 to 180&nbsp;mg/L is hard.</p><p class="fb" aria-live="polite"></p></div>
+      </div></div>
+  </div>
+  <aside class="notes">The reading's §8.5.4, "Hard water, soap scum and scale" (a neutral title here: the reading's answers Predict now question 3; plan call 6): "Hard water holds a lot of dissolved calcium and magnesium ions. They come from rocks, for example limestone. Hardness is given in mg/L as calcium carbonate. Each Ca²⁺ or Mg²⁺ ion is counted as one CaCO₃ (Hem, 1985). Divide by CaCO₃'s molar mass, 100.09 g/mol, to get millimoles of the two ions per liter. 100 mg/L as CaCO₃ is about 1.00 mmol of Ca²⁺ and Mg²⁺ together in each liter." The classes are Durfor and Becker's (1964, in Hem, 1985). u85-r11, said: 1.50 mmol × 100.09 mg/mmol = 150 mg/L, hard. San Antonio's 198 to 316 mg/L is very hard (slide 3). OpenStax: soaps "form insoluble calcium and magnesium compounds in hard water", "the familiar ring of scum around bathtubs and a gray tinge on white clothes". The soap is sodium stearate, C₁₇H₃₅CO₂Na; its stearate ion has 18 carbon atoms in a chain. Table 4.1 has no row for stearate: this comes from OpenStax's account of soaps. Where scum collects in a real tub is not shown. The USGS: when hard water is heated, as in a home water heater, solid calcium carbonate can form. "Hard water also carries hydrogen carbonate ions. When the water is heated, the hydrogen carbonate breaks down. Calcium carbonate comes out. That is a precipitate. But it does not come from mixing two solutions, so it is not a double-replacement reaction." Misconception 5 (the blueprint): "Soap scum is dirt washed off the body." Its correction: Soap scum is a precipitate: the calcium and magnesium ions of hard water join the soap's fatty-acid ions, such as stearate, as a solid. Predict now question 3 is answered here. The check is u85-s8; the dropped option, said: soft (0 to 60 mg/L).</aside>
+  <script>Deck.frames('s18',[
+    {show:["s18-rule", "s18-cv"],t:1.0,note:"The rule first, a definition. Students copy it: hard water holds a lot of dissolved Ca²⁺ and Mg²⁺. They come from rocks such as limestone."},
+    {show:["s18-hc", "s18-cv2"],hide:"s18-cv",t:0.6,note:"Hardness is given in mg/L as CaCO₃: each Ca²⁺ or Mg²⁺ counts as one CaCO₃. The USGS classes: 0 to 60 soft, 61 to 120 moderately hard, 121 to 180 hard, more than 180 very hard."},
+    {show:["s18-p0", "s18-sim", "s18-row"],hide:"s18-cv2",stage:"s18-sim:soft",focus:"s18-sim",t:0.3,note:"A sketch of soap in soft water: soap ions, a charged head and a long tail, and their Na⁺ move about. One Ca²⁺ joins two soap ions; most soap stays dissolved."},
+    {show:"s18-p1",hide:["s18-p0"],t:0.5,note:"Prediction: hard water holds more Ca²⁺. What will the soap ions do? Collect two answers. Listen for \"the dirt comes off\" (misconception 5)."},
+    {show:"s18-p2",hide:["s18-p1"],stage:"s18-sim:hard/still",t:0.25,note:"The same soap in hard water: four Ca²⁺ spread among the soap ions."},
+    {show:"s18-p3",hide:["s18-p2"],stage:"s18-sim:hard",t:0.3,note:"Each Ca²⁺ joins two soap ions. The groups gather where they are: a solid forms, calcium stearate, soap scum. Magnesium ions do the same. The Na⁺ ions stay dissolved: spectators, as on slide 15."},
+    {show:["s18-c1", "s18-cv3"],hide:["s18-sim", "s18-row"],t:0.4,note:"Soap scum is a solid made from the soap itself, such as calcium stearate. It is not dirt washed off the body. Table 4.1 has no row for stearate: this comes from OpenStax's account of soaps."},
+    {show:["s18-p4", "s18-sim", "s18-row2"],hide:["s18-cv3", "s18-p3"],stage:"s18-sim:heat/still",focus:"s18-sim",t:0.3,note:"Back to slide 3's water heater: it warms hard water. Hard water also carries hydrogen carbonate ions, HCO₃⁻. A thin crust sits on the element."},
+    {show:"s18-p5",hide:["s18-p4"],stage:"s18-sim:heat",t:0.3,note:"When the water is heated, hydrogen carbonate breaks down, and calcium carbonate comes out as scale: the crust on the element thickens."},
+    {show:["s18-c2", "s18-cv4"],hide:["s18-sim", "s18-row2"],t:0.3,note:"Scale is a precipitate too. It does not come from mixing two solutions, so it is not a double-replacement reaction."},
+    {show:["s18-check", "s18-cq"],hide:"s18-cv4",t:0.5,note:"Hands up for A, B or C. The check stands alone."},
+    {show:"s18-ans",hide:"s18-q",cls:{"s18-b": "right", "s18-check": "done"},t:0.5,note:"The question steps back for the answer line. B is right: hard: 121 to 180 mg/L is hard. A (moderately hard): moderately hard is 61 to 120 mg/L. C (very hard): very hard is more than 180 mg/L."}
+  ]);</script>
+</section>
+
+<section class="slide t-example w58" id="s19" data-period="2" data-title="The mass of a precipitate: I do, we do, you do" data-sec="Practice" data-ref="Reading §8.5.4">
+  <h2>The mass of a precipitate: I do, we do, you do</h2>
+  <div class="body">
+    <div class="leftcol"><div class="stack">
+      <div class="sim" id="s19-sim" data-sim="mass" aria-label="A road of four boxes down the picture, grams, moles, moles of solid, grams of solid, with arrows: divide by the molar mass, times the mole ratio, times the molar mass. Chips for the I do: 1.70 grams of AgNO3, 0.01001 moles, 0.005005 moles of Ag2CO3, 1.38 grams. Then for the we do: 1.64 grams of Na3PO4, 0.01000 moles, 0.005000 moles of Ca3(PO4)2, 1.55 grams."></div>
+    </div></div>
+    <div class="col acc" id="s19-col">
+      <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+        <li><span class="k">1.</span><span>Grams to moles: divide by the molar mass.</span></li>
+        <li><span class="k">2.</span><span>Use the mole ratio from the equation.</span></li>
+        <li><span class="k">3.</span><span>Moles to grams: multiply by the solid's molar mass.</span></li></ol></div>
+      <div class="card ido" id="s19-i" data-label="I do"><p class="tag">I do</p><ol class="isteps">
+        <li id="s19-i1" data-label="I do: question">1.70&nbsp;g of AgNO<sub>3</sub> reacts with excess Na<sub>2</sub>CO<sub>3</sub>. <span class="sp">2AgNO<sub>3</sub></span><span class="nw"> +</span> <span class="sp">Na<sub>2</sub>CO<sub>3</sub></span><span class="nw"> →</span> <span class="sp">Ag<sub>2</sub>CO<sub>3</sub>(s)</span><span class="nw"> +</span> <span class="sp">2NaNO<sub>3</sub></span>. What mass of Ag<sub>2</sub>CO<sub>3</sub> can form?</li>
+        <li class="dl">AgNO<sub>3</sub> 169.87&nbsp;g/mol, Ag<sub>2</sub>CO<sub>3</sub> 275.75&nbsp;g/mol</li>
+        <li id="s19-i2" data-label="I do: answer"><span class="nw">1.70&nbsp;g&nbsp;÷&nbsp;169.87&nbsp;g/mol =</span> <span class="nw">0.01001&nbsp;mol</span><br><span class="nw">÷ 2 =</span> <span class="nw">0.005005&nbsp;mol</span><br><span class="nw">× 275.75&nbsp;g/mol =</span> <span class="nw">1.38&nbsp;g</span></li></ol></div>
+      <div class="card ido" id="s19-w" data-label="we do"><p class="tag">We do</p><ol class="isteps">
+        <li id="s19-w1" data-label="we do: question">1.64&nbsp;g of Na<sub>3</sub>PO<sub>4</sub> reacts with excess CaCl<sub>2</sub>. <span class="sp">2Na<sub>3</sub>PO<sub>4</sub></span><span class="nw"> +</span> <span class="sp">3CaCl<sub>2</sub></span><span class="nw"> →</span> <span class="sp">Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub>(s)</span><span class="nw"> +</span> <span class="sp">6NaCl</span>.</li>
+        <li class="dl">Na<sub>3</sub>PO<sub>4</sub> 163.94&nbsp;g/mol, Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub> 310.17&nbsp;g/mol</li>
+        <li id="s19-w2" data-label="we do: answer"><span class="nw">1.64&nbsp;g&nbsp;÷&nbsp;163.94&nbsp;g/mol =</span> <span class="nw">0.01000&nbsp;mol</span><br><span class="nw">÷ 2 =</span> <span class="nw">0.005000&nbsp;mol</span><br><span class="nw">× 310.17&nbsp;g/mol =</span> <span class="nw">1.55&nbsp;g</span></li></ol></div>
+      <div class="ydw" id="s19-yd" data-label="you do">
+        <div class="qrow" id="s19-yq"><div class="card stepscard" id="s19-steps2" data-label="steps"><p class="tag">Steps</p><ol class="steps">
+          <li><span class="k">1.</span><span>Grams to moles: divide by the molar mass.</span></li>
+          <li><span class="k">2.</span><span>Use the mole ratio from the equation.</span></li>
+          <li><span class="k">3.</span><span>Moles to grams: multiply by the solid's molar mass.</span></li></ol></div><div class="timer"></div></div>
+        <table class="tbl compact yd ydstack" id="s19-ydt" data-label="you do table"><tbody>
+        <tr><td><span class="yq">1. 1.19&nbsp;g KBr, excess AgNO<sub>3</sub>. Mass of AgBr?</span><span class="yd8 cell"><span class="sp">KBr</span><span class="nw"> +</span> <span class="sp">AgNO<sub>3</sub></span><span class="nw"> →</span> <span class="sp">AgBr(s)</span><span class="nw"> +</span> <span class="sp">KNO<sub>3</sub></span> · KBr 119.00, AgBr 187.77&nbsp;g/mol</span><span class="yfa"><span class="yf cell" id="s19-f1"><span class="gap"></span> g ÷ <span class="gap"></span> g/mol = <span class="gap"></span> mol. × <span class="gap"></span> g/mol = <span class="gap"></span> g</span><span class="slot ya cell" data-b="s19-a1" data-label="answer 1"><span class="nw">1.19&nbsp;g&nbsp;÷&nbsp;119.00&nbsp;g/mol =</span> <span class="nw">0.01000&nbsp;mol</span>. <span class="nw">× 187.77&nbsp;g/mol =</span> <span class="nw">1.88&nbsp;g</span></span></span></td></tr>
+        <tr><td><span class="yq">2. 1.20&nbsp;g AgNO<sub>3</sub>, excess Na<sub>2</sub>CO<sub>3</sub>. Mass of Ag<sub>2</sub>CO<sub>3</sub>?</span><span class="yd8 cell"><span class="sp">2AgNO<sub>3</sub></span><span class="nw"> +</span> <span class="sp">Na<sub>2</sub>CO<sub>3</sub></span><span class="nw"> →</span> <span class="sp">Ag<sub>2</sub>CO<sub>3</sub>(s)</span><span class="nw"> +</span> <span class="sp">2NaNO<sub>3</sub></span> · AgNO<sub>3</sub> 169.87, Ag<sub>2</sub>CO<sub>3</sub> 275.75&nbsp;g/mol</span><span class="yfa"><span class="yf cell" id="s19-f2"><span class="gap"></span> g ÷ <span class="gap"></span> g/mol = <span class="gap"></span> mol.&nbsp;÷&nbsp;2 = <span class="gap"></span> mol. × <span class="gap"></span> g/mol = <span class="gap"></span> g</span><span class="slot ya cell" data-b="s19-a2" data-label="answer 2"><span class="nw">1.20&nbsp;g&nbsp;÷&nbsp;169.87&nbsp;g/mol =</span> <span class="nw">0.007064&nbsp;mol</span>. <span class="nw">÷ 2 =</span> <span class="nw">0.003532&nbsp;mol</span>. <span class="nw">× 275.75&nbsp;g/mol =</span> <span class="nw">0.974&nbsp;g</span></span></span></td></tr>
+        <tr><td><span class="yq">3. 2.20&nbsp;g Na<sub>3</sub>PO<sub>4</sub>, excess CaCl<sub>2</sub>. Mass of Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub>?</span><span class="yd8 cell"><span class="sp">2Na<sub>3</sub>PO<sub>4</sub></span><span class="nw"> +</span> <span class="sp">3CaCl<sub>2</sub></span><span class="nw"> →</span> <span class="sp">Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub>(s)</span><span class="nw"> +</span> <span class="sp">6NaCl</span> · Na<sub>3</sub>PO<sub>4</sub> 163.94, Ca<sub>3</sub>(PO<sub>4</sub>)<sub>2</sub> 310.17&nbsp;g/mol</span><span class="yfa"><span class="yf cell" id="s19-f3"><span class="gap"></span> g ÷ <span class="gap"></span> g/mol = <span class="gap"></span> mol.&nbsp;÷&nbsp;2 = <span class="gap"></span> mol. × <span class="gap"></span> g/mol = <span class="gap"></span> g</span><span class="slot ya cell" data-b="s19-a3" data-label="answer 3"><span class="nw">2.20&nbsp;g&nbsp;÷&nbsp;163.94&nbsp;g/mol =</span> <span class="nw">0.01342&nbsp;mol</span>. <span class="nw">÷ 2 =</span> <span class="nw">0.006710&nbsp;mol</span>. <span class="nw">× 310.17&nbsp;g/mol =</span> <span class="nw">2.08&nbsp;g</span></span></span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The steps card is the reading's §8.5.4 "The mass of a precipitate": grams to moles, the mole ratio, moles to grams. I do: the page's we12, 1.70 g of AgNO₃ with excess Na₂CO₃: 1.70 ÷ 169.87 = 0.01001 mol; two AgNO₃ give one Ag₂CO₃, so ÷ 2 = 0.005005 mol; × 275.75 g/mol = 1.38 g (tolerance 0.007 g). We do: the page's we11, 1.64 g of Na₃PO₄ with excess CaCl₂: 0.01000 mol; ÷ 2 = 0.005000 mol; × 310.17 g/mol = 1.55 g (tolerance 0.008 g). You do: computed from the reading's molar masses; each intermediate is rounded to 4 significant figures, the page's way, and each row gives the same answer unrounded. The rows use only the steps card and each row's own data line. For fast finishers: u85-r10 (moles only: 0.0200 mol of NaI gives 0.0100 mol of PbI₂) and we10's check (slide 17).</aside>
+  <script>Deck.frames('s19',[
+    {show:"s19-steps",stage:"s19-sim:road/ido",focus:"s19-steps",t:0.25,note:"The three steps: grams to moles, divide by the molar mass; use the mole ratio from the equation; moles to grams, multiply by the solid's molar mass."},
+    {show:["s19-i", "s19-i1"],hide:"s19-steps",stage:"s19-sim:road/ido",focus:"s19-sim",t:0.4,note:"I do, the page's we12. Think aloud: 1.70 g of AgNO₃, excess Na₂CO₃. The equation: two AgNO₃ give one Ag₂CO₃. Read both molar masses."},
+    {show:"s19-i2",stage:"s19-sim:road/ido",t:0.4,note:"1.70 g ÷ 169.87 g/mol = 0.01001 mol. ÷ 2 = 0.005005 mol of Ag₂CO₃. × 275.75 g/mol = 1.38 g. Follow the road on the left: each chip is one step."},
+    {show:["s19-w", "s19-w1"],hide:"s19-i",t:0.45,note:"We do, the page's we11: 1.64 g of Na₃PO₄ with excess CaCl₂. Students say each step before the press: the moles, the mole ratio (two Na₃PO₄ give one Ca₃(PO₄)₂), then the grams."},
+    {show:"s19-w2",stage:"s19-sim:road/wedo",t:0.5,note:"1.64 g ÷ 163.94 g/mol = 0.01000 mol. ÷ 2 = 0.005000 mol. × 310.17 g/mol = 1.55 g. Accept 1.54 g to 1.56 g. The road now shows the we do."},
+    {show:["s19-yd", "s19-yq", "s19-steps2", "s19-ydt", "s19-f1", "s19-f2", "s19-f3"],hide:["s19-sim", "s19-w"],cls:{"s19": "yd"},focus:"s19-ydt",t:0.25,note:"You do: three tasks in the notebook, one per row. Each row has its own equation, molar masses and frame. Read the three rows aloud."},
+    {timer:240,label:"timer 4 min",t:4.0,note:"Four minutes of silent work. Circulate and read the units. Hints: which rows need ÷ 2? Look at the coefficients."},
+    {show:"s19-a1",hide:"s19-f1",t:0.25,note:"1.19 g ÷ 119.00 g/mol = 0.01000 mol of KBr, 1 : 1, so 0.01000 mol of AgBr. × 187.77 g/mol = 1.88 g."},
+    {show:"s19-a2",hide:"s19-f2",t:0.25,note:"1.20 g ÷ 169.87 g/mol = 0.007064 mol. ÷ 2 = 0.003532 mol. × 275.75 g/mol = 0.974 g."},
+    {show:"s19-a3",hide:"s19-f3",t:0.25,note:"2.20 g ÷ 163.94 g/mol = 0.01342 mol. ÷ 2 = 0.006710 mol. × 310.17 g/mol = 2.08 g."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s20" data-period="2" data-title="Checkpoint routine" data-sec="Checkpoint" data-ref="Objectives 8.5.1 to 8.5.4">
+  <h2>Checkpoint routine</h2>
+  <div class="body">
+    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
+    <ol class="rail"><li id="s20-r1">Think</li><li id="s20-r2">Talk</li><li id="s20-r3">Write</li><li id="s20-r4">Self-check</li><li id="s20-r5">Compare</li></ol>
+    <ol class="steprows">
+        <li id="s20-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
+        <li id="s20-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
+        <li id="s20-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>tick each criterion; name the rule and each ion's charge</span></li>
+        <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as Lesson 8.1. The self-check adds the thread: "Did you name the rule, and write each ion with its charge?"</aside>
+  <script>Deck.frames('s20',[
+    {t:0.5,note:"Explain that the routine repeats for each question."},
+    {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
+    {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you name the rule, and write each ion with its charge?"},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s21" data-period="2" data-title="Checkpoint 1" data-sec="Checkpoint" data-ref="Objectives 8.5.1, 8.5.2">
+  <h2>Checkpoint 1</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s21-pr"><p>Ammonium chloride and potassium bromide solutions are mixed. Does a solid form? <span class="tcue lbl">Use Table&nbsp;4.1</span></p></div>
+    <ol class="rail"><li id="s21-r1">Think</li><li id="s21-r2">Talk</li><li id="s21-r3">Write</li><li id="s21-r4">Self-check</li><li id="s21-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s21-read" data-label="read"><p class="big">Read the question. Write both new pairs first.</p></div>
+        <div class="card phase" id="s21-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s21-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s21-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>The new pairs are <span class="gap"></span> and <span class="gapk"><span class="gap"></span>.</span></li><li>Compounds of <span class="gap"></span> and of <span class="gap"></span> always dissolve.</li><li>So <span class="gap"></span> forms. All four ions stay <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">NH<sub>4</sub>Br</span> <span class="term">KCl</span> <span class="term">NH<sub>4</sub><sup>+</sup></span> <span class="term">group 1</span> <span class="term">no solid</span> <span class="term">dissolved</span> <span class="term">a precipitate</span></p></div>
+        <div class="card phase" id="s21-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>both new pairs?</li><li>the rule for NH<sub>4</sub><sup>+</sup> and group 1?</li><li>no solid, all four ions dissolved?</li></ul></div>
+        <div class="card phase reg" id="s21-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>The new pairs are NH<sub>4</sub>Br and KCl. Compounds of NH<sub>4</sub><sup>+</sup> and of group 1 always dissolve. So no solid forms. All four ions stay dissolved.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s21',[
+    {show:"s21-read",t:0.2,note:"Read the prompt aloud. Students keep Table 4.1 in front of them. Ask: which row decides first (slide 7)?"},
+    {show:"s21-think",hide:"s21-read",cls:{"s21-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s21-talk",hide:"s21-think",cls:{"s21-r1": "done", "s21-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"a solid always forms when two solutions mix\" (Misconception 2 (the blueprint): \"Mixing any two salt solutions makes a solid.\" Its correction: Calcium chloride and sodium nitrate solutions mix with no change: every possible product is soluble, so all four ions stay dissolved.)"},
+    {show:"s21-write",hide:"s21-talk",cls:{"s21-r2": "done", "s21-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s21-check",cls:{"s21-r3": "done", "s21-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they name the rule, and write each ion with its charge?"},
+    {show:"s21-sample",hide:"s21-pr",cls:{"s21-r4": "done", "s21-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The bank's u85-r6: \"No reaction: all four ions stay dissolved. The new pairs, NH₄Br and KCl, are both soluble.\" (slides 7 and 11)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s22" data-period="2" data-title="Checkpoint 2" data-sec="Checkpoint" data-ref="Objective 8.5.3">
+  <h2>Checkpoint 2</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s22-pr"><p>Iron(III) chloride and sodium phosphate are mixed. FePO<sub>4</sub> forms. Write the net ionic equation. Name the spectators.</p></div>
+    <ol class="rail"><li id="s22-r1">Think</li><li id="s22-r2">Talk</li><li id="s22-r3">Write</li><li id="s22-r4">Self-check</li><li id="s22-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s22-read" data-label="read"><p class="big">Read the question. Which two ions join the solid?</p></div>
+        <div class="card phase" id="s22-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s22-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s22-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Net ionic: <span class="gap"></span>(aq) + <span class="gap"></span>(aq) → FePO<sub>4</sub>(s).</li><li>The spectators are <span class="gap"></span> and <span class="gapk"><span class="gap"></span>.</span></li><li>They are dissolved <span class="gap"></span> and <span class="gap"></span> mixing.</li></ol><p class="bank"><b>Word bank:</b> <span class="term">Fe<sup>3+</sup></span> <span class="term">PO<sub>4</sub><sup>3−</sup></span> <span class="term">Na<sup>+</sup></span> <span class="term">Cl<sup>−</sup></span> <span class="term">before</span> <span class="term">after</span></p></div>
+        <div class="card phase" id="s22-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>the two ions that join, with their charges?</li><li>the two spectators?</li><li>dissolved before and after mixing?</li></ul></div>
+        <div class="card phase reg" id="s22-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Net ionic: Fe<sup>3+</sup>(aq) + PO<sub>4</sub><sup>3−</sup>(aq) → FePO<sub>4</sub>(s). The spectators are Na<sup>+</sup> and Cl<sup>−</sup>. They are dissolved before and after mixing.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s22',[
+    {show:"s22-read",t:0.2,note:"Read the prompt aloud. Ask: which ions stayed dissolved on slide 15?"},
+    {show:"s22-think",hide:"s22-read",cls:{"s22-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s22-talk",hide:"s22-think",cls:{"s22-r1": "done", "s22-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"the spectators take part because they are in the equation\" (Misconception 4 (the blueprint): \"The spectator ions take part in the reaction because they are in the equation.\" Its correction: K⁺ and NO₃⁻ are in the water before and after mixing, unchanged; only Ag⁺ and Cl⁻ come together as the solid.)"},
+    {show:"s22-write",hide:"s22-talk",cls:{"s22-r2": "done", "s22-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s22-check",cls:{"s22-r3": "done", "s22-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they name the rule, and write each ion with its charge?"},
+    {show:"s22-sample",hide:"s22-pr",cls:{"s22-r4": "done", "s22-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample: the page's we9. Charge: +3 and −3 make 0 (slides 15 and 16)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 8.5.4">
+  <h2>Checkpoint 3</h2>
+  <div class="body">
+    <div class="card prompt reg" id="s23-pr"><p>Why does soap leave more scum in hard water than in soft water?</p></div>
+    <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
+    <div class="rt-main">
+      <div class="acc">
+        <div class="card phase" id="s23-read" data-label="read"><p class="big">Read the question. Which ions does hard water hold more of?</p></div>
+        <div class="card phase" id="s23-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
+        <div class="card phase" id="s23-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
+        <div class="card phase" id="s23-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames"><li>Hard water holds more <span class="gap"></span> and <span class="gap"></span> ions.</li><li>They join the soap's <span class="gap"></span> ions.</li><li>The solid is soap scum, such as <span class="gapk"><span class="gap"></span>.</span></li></ol><p class="bank"><b>Word bank:</b> <span class="term">Ca<sup>2+</sup></span> <span class="term">Mg<sup>2+</sup></span> <span class="term">stearate</span> <span class="term">calcium stearate</span> <span class="term">Na<sup>+</sup></span> <span class="term">dirt</span></p></div>
+        <div class="card phase" id="s23-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit"><li>Ca<sup>2+</sup> and Mg<sup>2+</sup>?</li><li>the soap's stearate ions?</li><li>a solid such as calcium stearate?</li></ul></div>
+        <div class="card phase reg" id="s23-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>Hard water holds more Ca<sup>2+</sup> and Mg<sup>2+</sup> ions. They join the soap's stearate ions. The solid is soap scum, such as calcium stearate. It is not dirt.</p></div>
+      </div>
+      <div class="timer"></div>
+    </div>
+  </div>
+  <aside class="notes">Routine: think 30 s, talk 60 s, write 90 s, self-check, compare. The question stays on screen until the sample.</aside>
+  <script>Deck.frames('s23',[
+    {show:"s23-read",t:0.2,note:"Read the prompt aloud. Ask: what did the Ca²⁺ do on slide 18?"},
+    {show:"s23-think",hide:"s23-read",cls:{"s23-r1": "now"},timer:30,t:0.5,note:"Silent thinking. No pencils yet."},
+    {show:"s23-talk",hide:"s23-think",cls:{"s23-r1": "done", "s23-r2": "now"},timer:60,t:1,note:"Partner A speaks first, then B. Listen for: \"dirt\" and \"the soap freezes out\" (Misconception 5 (the blueprint): \"Soap scum is dirt washed off the body.\" Its correction: Soap scum is a precipitate: the calcium and magnesium ions of hard water join the soap's fatty-acid ions, such as stearate, as a solid.)"},
+    {show:"s23-write",hide:"s23-talk",cls:{"s23-r2": "done", "s23-r3": "now"},timer:90,t:1.5,note:"Students write in notebooks with the frames; the word bank stays up."},
+    {show:"s23-check",cls:{"s23-r3": "done", "s23-r4": "now"},t:0.025,note:"Students tick each criterion they met and fix one line. Did they name the rule, and write each ion with its charge?"},
+    {show:"s23-sample",hide:"s23-pr",cls:{"s23-r4": "done", "s23-r5": "now"},t:0.025,note:"The question steps back for the sample (the 35-word budget). Compare with the sample. The bank's u85-r9: \"Hard water has more Ca²⁺ and Mg²⁺ to join stearate ions as a solid.\" (slide 18)."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine t-exit" id="s24" data-period="2" data-title="Predictions and exit ticket" data-sec="Exit ticket" data-ref="Objectives 8.5.1 to 8.5.4">
+  <h2>Predictions and exit ticket</h2>
+  <div class="body">
+    <div class="stack">
+      <div class="phaseA" id="s24-A" data-label="answers">
+        <div class="stack">
+      <div class="card check done" id="s24-p1" data-label="answer 1" data-mode="none"><p class="tag">Question 1</p><p class="q">Do all ionic compounds dissolve in water?</p><ol class="opts" data-lay="row"><li class="opt right"><b>B</b><span>No. Many barely dissolve.</span></li></ol><p class="reason">Silver chloride and calcium carbonate barely dissolve.</p></div>
+      <div class="card check done" id="s24-p2" data-label="answer 2" data-mode="none"><p class="tag">Question 2</p><p class="q">Two clear salt solutions are mixed. Must a solid form?</p><ol class="opts" data-lay="row"><li class="opt right"><b>C</b><span>Not always</span></li></ol><p class="reason">Calcium chloride and sodium nitrate mix with no solid.</p></div>
+      <div class="card check done" id="s24-p3" data-label="answer 3" data-mode="none"><p class="tag">Question 3</p><p class="q">What is soap scum?</p><ol class="opts" data-lay="row"><li class="opt right"><b>A</b><span>A solid made from the soap itself</span></li></ol><p class="reason">Ca<sup>2+</sup> and Mg<sup>2+</sup> join the soap's own ions.</p></div>
+        </div>
+        <p class="handsup">Hands up if you predicted this.</p>
+      </div>
+      <div class="phaseB" id="s24-B" data-label="exit ticket">
+        <div class="card prompt reg dq"><p>Soap scum and scale form from ions dissolved in hard water. Which ions, and could you have predicted the solids before they formed?</p></div>
+        <ol class="rail"><li id="s24-r1">Claim</li><li id="s24-r2">Evidence</li><li id="s24-r3">Reasoning</li><li id="s24-r4">Self-check</li><li id="s24-r5">Sample</li></ol>
+        <div class="rt-main">
+          <div class="acc">
+            <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
+              <li id="s24-f1">Both solids come from the <span class="gap"></span> and <span class="gap"></span> ions of hard water.</li>
+              <li id="s24-f2" data-label="evidence">San Antonio's water is <span class="gap"></span> to <span class="gap"></span> mg/L as CaCO<sub>3</sub>: very hard. Carbonates do not dissolve, except with <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f3" data-label="reasoning">So Table&nbsp;4.1 predicts that CaCO<sub>3</sub> <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f4">Table&nbsp;4.1 has no row for <span class="gapk"><span class="gap"></span>,</span> so soap scum needs another source.</li>
+            </ol>
+            <p class="bank" id="s24-bank"><b>Word bank:</b> <span class="term">Ca<sup>2+</sup></span> <span class="term">Mg<sup>2+</sup></span> <span class="term">198</span> <span class="term">316</span> <span class="term">group 1 and NH<sub>4</sub><sup>+</sup></span> <span class="term">is insoluble</span> <span class="term">stearate</span></p></div>
+            <div class="card" id="s24-check" data-label="self-check"><p class="tag">Self-check: did you write</p><p class="chips"><span class="chip"><span class="line">the two ions</span></span><span class="chip"><span class="line">two numbers</span></span><span class="chip"><span class="line">a row of Table&nbsp;4.1</span></span><span class="chip"><span class="line">what the table cannot decide</span></span></p></div>
+            <div class="card reg" id="s24-sample" data-label="sample, first part"><p class="tag">Sample, first part</p><p>Both solids come from the Ca<sup>2+</sup> and Mg<sup>2+</sup> ions of hard water. San Antonio's water is 198 to 316&nbsp;mg/L as CaCO<sub>3</sub>: very hard.</p></div>
+            <div class="card reg" id="s24-sample2" data-label="sample, second part"><p class="tag">Sample, second part</p><p>Carbonates do not dissolve, except with group 1 and NH<sub>4</sub><sup>+</sup>. So Table&nbsp;4.1 predicts that CaCO<sub>3</sub> is insoluble. Table&nbsp;4.1 has no row for stearate, so soap scum needs another source.</p></div>
+          </div>
+          <div class="timer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. The reasons are the anticipation guide's own feedback, cut: ag1 "silver chloride and calcium carbonate: the pull between the ions tends to win"; ag3 "calcium chloride and sodium nitrate solutions mix with no change"; ag5 "the calcium and magnesium ions of hard water join the soap's stearate ions". Then the exit ticket on the driving question, which stays on screen throughout: claim, evidence, reasoning, from the reading's Summarize starters, cut to the deck's frames. Collect the exit tickets.</aside>
+  <script>Deck.frames('s24',[
+    {show:["s24-A", "s24-p1"],t:0.4,note:"Question 1 again: do all ionic compounds dissolve in water? Answer 1: B, no, many barely dissolve: silver chloride and calcium carbonate (slide 6). Hands up if you predicted it. Compare with the counts from slide 4."},
+    {show:"s24-p2",hide:"s24-p1",t:0.4,note:"Question 2 again: two clear salt solutions are mixed; must a solid form? Answer 2: C, not always: calcium chloride and sodium nitrate mix with no solid (slide 11)."},
+    {show:"s24-p3",hide:"s24-p2",t:0.4,note:"Question 3 again: what is soap scum? Answer 3: A, a solid made from the soap itself: Ca²⁺ and Mg²⁺ join the soap's stearate ions (slide 18)."},
+    {show:["s24-B", "s24-fr", "s24-f1"],hide:"s24-A",cls:{"s24-r1": "now"},t:0.25,note:"Exit ticket on the driving question. Claim first: which ions of hard water make both solids?"},
+    {show:"s24-f2",cls:{"s24-r1": "done", "s24-r2": "now"},t:0.25,note:"Evidence: San Antonio's two numbers (slide 3), and the carbonate row of Table 4.1 (slide 9)."},
+    {show:["s24-f3", "s24-f4"],cls:{"s24-r2": "done", "s24-r3": "now"},timer:180,label:"write 3 min",t:3.0,note:"Reasoning: what Table 4.1 predicts for CaCO₃, and what it cannot decide (slide 18). Three minutes of writing."},
+    {show:"s24-check",cls:{"s24-r3": "done", "s24-r4": "now"},t:0.3,note:"Self-check with the four chips: the two ions; two numbers; a row of Table 4.1; what the table cannot decide."},
+    {show:"s24-sample",cls:{"s24-r4": "done", "s24-r5": "now"},t:0.25,note:"Compare the claim and the evidence with the sample."},
+    {show:"s24-sample2",hide:["s24-fr", "s24-check", "s24-sample"],t:0.25,note:"Compare the reasoning with the sample; the second card replaces the first. Collect the tickets."}
+  ]);</script>
+</section>
+
+<section class="slide t-routine" id="s25" data-period="2" data-title="Rate your learning" data-sec="Reflect" data-ref="All objectives">
+  <h2>Rate your learning</h2>
+  <div class="body">
+    <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
+    <p class="tag">I can</p>
+    <ol class="rate">
+        <li id="s25-t1"><span><b class="mono lbl">8.5.1</b> sort ionic compounds with the solubility rules.</span><span class="rev small">Review: slides 6 to 9</span></li>
+        <li id="s25-t2"><span><b class="mono lbl">8.5.2</b> predict whether mixing two solutions makes a solid.</span><span class="rev small">Review: slides 10 to 12</span></li>
+        <li id="s25-t3"><span><b class="mono lbl">8.5.3</b> write a net ionic equation and name the spectators.</span><span class="rev small">Review: slides 15, 16</span></li>
+        <li id="s25-t4"><span><b class="mono lbl">8.5.4</b> find the mass of a precipitate; explain soap scum and scale.</span><span class="rev small">Review: slides 17 to 19</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Fingers 1 to 3 for each target. Students below 3 revisit the review slides named on the right, then the missions.</aside>
+  <script>Deck.frames('s25',[
+    {t:0.25,note:"Explain the scale: 1 not yet, 2 almost, 3 I can teach it."},
+    {cls:{"s25-t1": "now"},label:"target 1",t:0.25,note:"Fingers for target 8.5.1. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "now"},label:"target 2",t:0.25,note:"Fingers for target 8.5.2. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "now"},label:"target 3",t:0.25,note:"Fingers for target 8.5.3. Note who shows 1 and point to the review slides."},
+    {cls:{"s25-t1": "", "s25-t2": "", "s25-t3": "", "s25-t4": "now"},label:"target 4",t:0.25,note:"Fingers for target 8.5.4. Note who shows 1 and point to the review slides."}
+  ]);</script>
+</section>
+
+<section class="slide t-summary tnext" id="s26" data-period="2" data-title="Next" data-sec="Next" data-ref="Missions 8.5">
+  <h2>Next</h2>
+  <div class="body">
+    <div class="mrow m3">
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a table with one row outlined"><use href="#ic-m1"/></svg><b>Which rule decides</b><span>6 compounds</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: two solutions poured into a beaker, a solid at its bottom"><use href="#ic-m2"/></svg><b>Will it precipitate</b><span>4 cases</span></div>
+      <div class="mission card"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a bathtub with a ring of scum"><use href="#ic-m3"/></svg><b>Hard water</b><span>4 cases</span></div>
+    </div>
+    <div class="card"><p class="big">Next: Lesson 8.6 measures how much solute a solution holds.</p></div>
+  </div>
+  <aside class="notes">Missions for Lesson 8.5: Which rule decides (6 compounds), Will it precipitate (4 cases), Hard water (4 cases). The page's Next: "Missions for Lesson 8.5: Which rule decides, Will it precipitate, and Hard water. Lesson 8.6 then measures how much solute a solution holds: molarity and dilution."</aside>
+  <script>Deck.frames('s26',[
+    {t:0.5,note:"Point to the three missions. Next: Lesson 8.6 measures how much solute a solution holds: molarity and dilution."}
+  ]);</script>
+</section>
+
+<footer id="foot"><span id="sec"></span><span id="cue"></span><span id="count"></span></footer>
+</main>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+<div id="blank" hidden></div>
+<div id="runsheet"></div>
+<script>Deck.start()</script>
+</body>
+</html>
