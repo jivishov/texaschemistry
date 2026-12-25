@@ -1,6 +1,6 @@
-turn: orchestrator
-step: 01b (1.2): 01a fixed the seven items (d0537381, md5 e9ac2d99…), review 01a accepted them and found the zoomed banks and slide 25's zoomed row; fix brief 01b; the implementer fixes
-waiting_for: the implementer (in-session agent, step 01b)
+turn: teacher
+step: gate (1.2): deck 1.2 built and accepted by review 01b (6a59b26f, md5 246e4ac5…); the GATE MESSAGE below
+waiting_for: the teacher's reply (the managing session); then the final step 02 and, on the teacher's word, the merge
 
 ## Handoff to a new orchestrator session
 
@@ -11,6 +11,8 @@ waiting_for: the implementer (in-session agent, step 01b)
 **Update, step 01a started:** step 01 built the deck (afdac12c; `unit1/slides-1-2.html` md5 dcbf2aecbc295d3d78de5816846acfac; suite 22 of 23, xcheck only on the old blueprint lines). Review `workshop/reviews/01-deck-1-2.md` found seven items: a box spill on 13.8, a repeated check on slides 11 and 12, no water in dish B's boxes, slide 2's footer, slide 4's Q3 lengths, a one-word line on slide 26 and slide 14's bank. Plan revision 3 fixes the plan's own two (slide 12's check, slide 4's Q3) and slide 2's footer. Fix brief `workshop/briefs/01a-fix-1-2.md`; progress in `workshop/artifacts/01a/progress.md`. After 01a: review 01a, then the GATE MESSAGE below.
 
 **Update, step 01b started:** step 01a fixed the seven items (d0537381; deck md5 e9ac2d9967868865b2498aede20dc71f; suite 22 of 23, xcheck only on the old blueprint lines). Review `workshop/reviews/01a-fix-1-2.md` accepted all seven and found, in the zoomed states, a chip alone on the last row of four word banks (13.9, 14.1 to 14.4, 21.3 to 21.5, 23.3 to 23.5) and slide 25's zoomed row 1.2.3 broken one word per line; the cover's zoomed controls (every deck) are left for the teacher. Fix brief `workshop/briefs/01b-fix-1-2.md` (the slide at rest unchanged); progress in `workshop/artifacts/01b/progress.md`. After 01b: review 01b, then the GATE MESSAGE below.
+
+**Update, gate:** step 01b fixed the zoomed banks and rows (6a59b26f; deck md5 246e4ac5673ff6e13181698c3f071418; suite 22 of 23, xcheck only on the old blueprint lines; every frame at rest pixel-identical to 01a). Review `workshop/reviews/01b-fix-1-2.md` accepted it. The GATE MESSAGE is below; the turn is the teacher's. On the reply: write brief 02 (the final step, as the gate message's open item 1 lists it), and merge only when the reply says so.
 
 To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 1.2 lines at the end), then `lessons/1-2.md` and `plan/1-2.md` if they exist, and continue at the step named above.
 
@@ -48,4 +50,53 @@ To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 1.2 lines at th
 
 ## GATE MESSAGE
 
-(none yet for 1.2)
+**Gate, lesson 1.2, 2026-12-25.** I built deck 1.2 and my review accepts it. Your turn: reply with go, or with changes. The final step and the merge wait for your reply.
+
+**Branch and deck**
+- Branch `claude/workshop-unit1-1-2`, from `main` 7c0505a. The deck's last commit is 6a59b26f (parts and deck in 3dde454b). This message is in the branch head.
+- `unit1/slides-1-2.html`: md5 **246e4ac5673ff6e13181698c3f071418**, 336406 bytes.
+- 26 slides, 193 frames, 11 graded checks, 3 Predict-now questions. Two periods: 46.5 and 46 min.
+- Suite (`suite.py 1 2 --strict-gaps --small-screens-warn`, both themes): 22 of 23 pass.
+  - The one fail is xcheck, on the blueprint's old 19-slide lines for 1.2 (18 lines). Against the plan's lines on a scratch blueprint, xcheck passes 100 of 100. The final step replaces the blueprint lines.
+  - No small-screen warning came up, so no waiver was used.
+- The 27 reference decks rebuild byte-identical (table above).
+- Rounds: step 01 built the deck; 01a made seven fixes; 01b fixed the zoomed word banks and the zoomed rows. I checked each round myself: reshot and diffed all 193 frames, rebuilt all 28 decks, and opened every sheet.
+
+**What to look at**
+- The deck at rest: `workshop/artifacts/01a/deck/contact-light-1.jpg`, `contact-light-2.jpg`, `contact-dark-1.jpg` and `contact-dark-2.jpg`. 01b left every frame at rest pixel-identical, so these show the final deck.
+- Zoomed: `workshop/artifacts/01b/deck/zoomsheet-light-1.jpg`, `-2`, `zoomsheet-dark-1.jpg` and `-2`, plus 11 full-size shots in `workshop/artifacts/01b/zoom/`.
+- Drawings: `workshop/artifacts/01/bench-contact-light.jpg` (every animation and apparatus, from step 01) and `workshop/artifacts/01a/bench/bench-dishB-light.jpg` (dish B redrawn with water in 01a).
+- Run sheet: `workshop/artifacts/01/runsheet.pdf`, from step 01. Slide 12's check changed after it; the minutes did not.
+- Plan revision 3: `workshop/plan/1-2.md` (section 6 lists all 21 judgment calls). Lesson sheet: `workshop/lessons/1-2.md`.
+- Reviews: `workshop/reviews/00-plan-1-2.md`, `01-deck-1-2.md`, `01a-fix-1-2.md` and `01b-fix-1-2.md`.
+
+**Judgment calls to confirm or change**
+1. 26 slides in 1.1's shape. The blueprint's 19 come from the old deck; the final step changes those numbers.
+2. The 3D particle boxes are drawn in one fixed view with one layer of atoms, and they do not turn. Counts are cut from the plan's so that hydrogen, the smallest atom, is still drawn at the 60 px floor:
+   - copper 6 atoms (plan 12);
+   - water 5 particles (plan 7);
+   - table salt 6 atoms;
+   - salt water 4 water particles, 1 sodium and 1 chlorine, so slide 18 says "only 6 particles";
+   - dish B: 2 iron atoms, 2 oxygen pairs and 1 water particle.
+3. **Rust is drawn 2 iron to 4 oxygen.** Real rust is near 2 to 3 and holds water. 1.2 teaches no formula (that is Unit 6). A 2-to-3 box would need 4 iron atoms and 3 pairs, which do not fit at a readable size. The water particle in dish B joins nothing.
+4. Atom colors are the reading's, the same in both themes. Sodium and chlorine are called "particles", never ions.
+5. The legend keeps 1.1's four entries and adds mass and atom, six in all. The word slide has twelve cards (1.1 had eight).
+6. Eleven checks, one per concept slide: five from the slide bank, five from the reading, and one written for slide 12, so no check repeats. Answer letters: A 4, B 3, C 4, never the same letter twice in a row.
+7. Three checkpoints, none on 1.2.3. Slide 19's you-do is 1.2.3's written step.
+8. Bank items are cut to 35 words a frame and 14 words a sentence, meaning unchanged; the full lines are in the notes. On answer frames the stem steps back, as in 1.1.
+9. The blueprint's `package` and `assess` lines gain words ("Lessons 1.1 and 1.2", "decks 1.1 and 1.2"), as 1.1's edit of the same lines did.
+
+**Open items**
+1. **The final step, after your reply:**
+   - The blueprint's 1.2 lines, so xcheck passes 23 of 23.
+   - The README, `docs/handoff-1-2.md`, and `"1.2": "slides-1-2.html"` in `mockups/ui2/units/1/unit.json`.
+   - The Slides links on `unit1/index.html` and `unit1/lesson-1-2.html`.
+   - A stale comment in the lesson CSS. Fixing it changes the deck's md5 but no pixel.
+   - The full suite, matrix included.
+   - Then the merge as your note 7 says, only on your word.
+2. **Zoomed views not fixed, because they are shared with other decks or copied from 1.1:**
+   - The cover's controls in every deck: "one step / back", "full / screen".
+   - The Think/Talk/Write rail on slides 20 to 23 breaks "Self- / check". Deck 1.1 does the same.
+   - My zoom probe finds 56 such flaws in the merged deck 1.1: lone chips and one-word lines.
+   - Say if you want a kit fix or a 1.1 fix.
+3. **A kit question** (report 01, question 7): a check standing alone in a side column is set to 48 px by the shared lone-card rule, and 1.2 sets it back to 40 px itself. A kit change would remove that override from every lesson.
