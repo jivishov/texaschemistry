@@ -1,6 +1,6 @@
 turn: implementer
-step: 01a (review 01 accepted deck f549cd77 with fixes R1 to R5; brief 01a-fix-9-1.md issued; the implementer fixes)
-waiting_for: workshop/reports/01a-fix-9-1.md
+step: 01b (review 01a accepted R1 to R4, R5 kept by rule, deck 5979f20d; new finding R6, spheres cover the water box's border; brief 01b-fix-9-1.md issued; the implementer fixes)
+waiting_for: workshop/reports/01b-fix-9-1.md
 
 ## Handoff to a new orchestrator session
 
