@@ -68,10 +68,15 @@ const REG=JSON.parse(fs.readFileSync(path.join(__dirname,'../../../registry.json
       out.push({sid:S.id,s:s+1,f,timer:fr.timer||0,note:fr.note||'',cue:document.getElementById('cue').textContent,text:window.__txt(body),outside:window.__txt(body,p=>inCk(p)||cap(p)),prose:window.__txt(body,notProse),
         checks:Object.fromEntries(cks.map(c=>{const p=c.id.replace(/-check$/,'');return [p,{shown:vis(c),ans:vis(document.getElementById(p+'-ans')),marked:[...c.querySelectorAll('.opt.right,.opt.wrong')].map(o=>o.id),
           words:window.__txt(c,q=>q.closest('.ans,.reason,.tag,.opt>b'))}]})),side:vis(sd),
+        stacks:[...S.el.querySelectorAll('.stack')].map(st=>({id:st.id||(st.closest('[id]')||{}).id||'?',shown:[...st.children].filter(vis).map(c=>c.id||c.className)})).filter(x=>x.shown.length>1),
         hosts:hosts.map(h=>{const m=Deck.sims[h.id],shown=vis(h);if(!shown)return {id:h.id,sim:h.dataset.sim,shown,stage:m.get()};const me=m.meta();
           return {id:h.id,sim:h.dataset.sim,shown,stage:m.get(),meta:Object.assign({},me,{cur:{texts:(me.cur||{}).texts,minShape:(me.cur||{}).minShape,fits:(me.cur||{}).fits,room:(me.cur||{}).room}}),full:me,
             texts:((me.cur||{}).texts||[]).map(t=>t.replace(/\u00a0/g,' ')),minFont:m.minFont,cut:m.outText,units:(m.units&&m.units()||[]).length,panel:window.__panel86(h.id),lines:window.__lines86(h.id).hits}})})});
     return out},s));
+  /* the stack guard (review 01): the layout audit does not test overlaps between the children of one .stack (they share one grid cell),
+     so on every frame each .stack of the slide shows one child at most (shown: block B's vis) */
+  const STK=FR.filter(x=>x.stacks.length).map(x=>`s${x.s}f${x.f}: `+x.stacks.map(k=>k.id+' shows '+k.shown.join(' + ')).join('; '));
+  ok('every frame: each stacked band shows one line at a time',!STK.length,STK);
   const of=sid=>FR.filter(x=>x.sid===sid),cvs=x=>[].concat(...x.hosts.filter(h=>h.shown).map(h=>h.texts)),all=x=>x.text+' | '+cvs(x).join(' | ');
   /* 1. every frame that shows an animation */
   let hf=0;for(const x of FR)for(const h of x.hosts.filter(h=>h.shown)){hf++;const c=h.meta.cur||{},bad=[];

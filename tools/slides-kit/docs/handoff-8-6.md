@@ -77,6 +77,7 @@ Each is a `sim86(name, stages, params, paint, o)` over `D.canvasSim` (8.3's `sim
 - `acid` (900 ms): the scene changes: a volumetric flask with water to about half its bulb; a pipette with its filler, "a concentrated acid", its tip inside the neck and above the water; "acid into water, slowly". No numbers, no acid name. Caption: "In this course, a concentrated acid is diluted only on paper."
 - `ex/ido` (500 ms): a bottle "stock: 1.50 M KNO₃", a pipette "? mL" in the neck of an empty 250.0 mL flask tagged "goal: 0.300 M KNO₃". `ex/wedo` (800 ms): "stock: 1.00 M", "10.00 mL" to a 100.0 mL flask "? M" (which then stands 10% below its mark), "10.00 mL" to a 250.0 mL flask "? M". The example's solutions are clear (no tint, no caption).
 - Sizes: the chain's flask radius 56 px, the pipette's low point 60 px above the bench line.
+- Slide 19 draws its solutions pale blue, without the tint code, as slide 11 does. Slides 17 and 18 announce the code on each frame.
 
 ## The color code
 
@@ -153,3 +154,4 @@ Also in the last step (plan section 9): `"8.6": "slides-8-6.html"` in the `"slid
 7. **The 34 px floor holds on crowded cards.** Slide 21's write card overflowed by 28 px at the default 38 px; its frames went to 36 px and its bank to 34 px with less padding, never under the floor.
 8. **A cue must not name the outcome** (8.3's lesson 4): slide 6's cue "still 1.00 M" became "half the volume".
 9. **Physical sense needs pixel tests, not only boxes.** The bench's first volumetric flask filled its bulb only as wide as its neck; the geometry boxes were right, and only a pixel test of the fill (full width below the neck, 42 flasks) found it. Compare vessels on one volume scale (the 1 kg beaker and the 1 L flask), and let a flask that gives some of its contents stand below its mark.
+10. **Lines in one `.stack` are not tested for overlap.** The layout audit does not count overlaps between children of one `.stack`. A frame that shows a new line must hide the old one, and 8.6's `chem.js` guards this.
