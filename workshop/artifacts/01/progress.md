@@ -37,20 +37,23 @@ The step's branch. Updated at each checkpoint so a new session can resume.
   `build-all.txt`, `contrast.md`. The bench rerun after the sulfate join: scratch-check 278 PASS, bench suite 6 of 6 PASS.
 - `docs/handoff-8-2.md` final (layout lessons 14 and 15, the rendered results); `workshop/reports/01-deck-8-2.md` written.
 
-## Fix round 01a (the review of deck 0c30474f)
-- Done, not yet suite-verified: R1 `css.css` pretty wrap on the slide, balance on captions and rule cards, `TAILS` in
-  `gen_slides.py` joins the last words of five blocks; the review's scan now finds only s16's two table cells and s25's
-  rating row (allowed). R2 the scale axis title right-aligned 48 px clear of "0.01" (`facts.js` checks 24 px or more on all
-  three stages). R3 caption "The tap water range has no stated temperature." R4 `pure`: eight waters, 4 x 2, 24 px or more
-  apart, checked. R5 s24 answer 1 "Pure water is calculated to read about 0.055 µS/cm. Its few ions barely conduct." R6 s23
-  curly quotes (the only straight quotes in visible text). R7 exit ticket "Word bank:" 12 px from its first chip.
-- Bench rebuilt: scratch-check PASS 278 (sims.html md5 576b384937b4a6b6ffeff00387df3ad4). readability, chem, timing, supgap
-  PASS on the new deck.
+## Fix round 01a (the review of deck 0c30474f): done
+- R1 `css.css` pretty wrap on the slide, balance on captions and rule cards; `TAILS` in `gen_slides.py` joins the last words of
+  seven blocks (two of them found on the new zoom sheet). The review's scan (`logs/orphans-scan.txt`) finds only s16's two table
+  cells and s25's rating row (allowed). R2 the scale axis title right-aligned 48 px clear of "0.01" (`facts.js` checks 24 px or
+  more on all three stages). R3 caption "The tap water range has no stated temperature." R4 `pure`: eight waters, 4 x 2, 36 px
+  apart at the least, inside the tank, checked. R5 s24 answer 1 "Pure water is calculated to read about 0.055 µS/cm. Its few
+  ions barely conduct." R6 s23 curly quotes (the only straight double quotes in visible text, canvas included). R7 exit ticket
+  "Word bank:" 12 px from its first chip.
+- Bench md5 7cd2afc74e333095517a25134e4f9d9b (sims.html 576b384937b4a6b6ffeff00387df3ad4): scratch-check PASS 278; bench
+  suite 6 of 6 PASS.
+- Deck 7e523e22: full light suite, matrix off, 16 of 17 PASS (xcheck the expected fail on the repo blueprint); xcheck on the
+  scratch blueprint 111 of 111, dry run PASS; `build.py --all` 22 other decks byte-identical. Sheets, logs, run sheet replaced.
+  Report section "Fix round 01a" written; handoff updated.
 
 ## Next
-- Bench suite (sims.html changed), then the full light suite (matrix off), the real xcheck on the scratch blueprint, build.py
-  --all; fresh sheets into `sheets/`; a "Fix round 01a" section in the report; handoff results.
+- Nothing for this step. The blueprint's `l82` lines and the real xcheck on `unit8/blueprint.html` belong to the last step.
 
 ## Deck md5
-- `unit8/slides-8-2.html` 0ee805fe60c390e080cc20db6fece99d (308448 bytes, 2611 lines), 01a build, not yet suite-verified
+- `unit8/slides-8-2.html` 7e523e22767aa6b6101fd5a4452e458a (308458 bytes, 2611 lines), after fix round 01a
 - before 01a: 0c30474f59c7aa9d4b17dbac932268e1 (307400 bytes, 2603 lines)

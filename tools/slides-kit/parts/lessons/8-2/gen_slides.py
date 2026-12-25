@@ -53,8 +53,9 @@ def nb_text(t):
     t = re.sub(r'\babout (\d)', r'about&nbsp;\1', t)
     for k in TAILS: t = t.replace(k, k.replace(' ', '&nbsp;'))
     return t
-# fix round 01a (R1): where the pretty wrap still leaves one word alone on a block's last line, its last words are joined
-TAILS = ['weak one\'s.', 'weak electrolyte?', 'does it give?', 'NaCl give?', 'Three ions.']
+# fix round 01a (R1): where the pretty wrap still leaves one word alone on a block's last line (at 100% or in a zoomed part),
+# its last words are joined
+TAILS = ['weak one\'s.', 'weak electrolyte?', 'does it give?', 'NaCl give?', 'Three ions.', 'barely conduct.', 'predicted this.']
 def sup_text(t):
     t = re.sub(f'[{SUPD}]+', lambda m: '<sup>' + m.group(0).translate(str.maketrans(SUPD, '0123456789+−')) + '</sup>', t)
     t = re.sub(f'[{SUBD}]+', lambda m: '<sub>' + m.group(0).translate(str.maketrans(SUBD, '0123456789')) + '</sub>', t)
