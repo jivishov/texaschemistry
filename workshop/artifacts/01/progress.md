@@ -2,9 +2,16 @@
 
 Implementer: in-session agent, brief `workshop/briefs/01-deck-1-2.md`. Scratch: `/tmp/claude-0/s/312394076707/scratchpad/impl01/`.
 
-- Phase: P2 done (checkpoint P2: `unit1/slides-1-2.html` built, md5 0a5208e9d2f2ce5db48a8769268c59f8; registry entry `built: true`
-  with 54 mentions; old-slides README's two lines; `zoomchecks.js`; `contrast.txt`). P3 (the light suite) next. The scratch-blueprint
-  cross-check: `python3 <scratch>/xc12.py dry` passes (10 lines replaced, each once); real run `python3 <scratch>/xc12.py <suite out>`.
+- Phase: P3 in progress. P2 done (checkpoint P2 5c24c10f). First full light suite on the P2 deck (light theme, `<scratch>/suite2`):
+  12 of 17 (walk, readability, click, layout failed; xcheck on the repo blueprint expected to fail). Fixed since (all lesson parts):
+  side-column checks in a wider column on their check and answer frames (`wck` 712 px on slides 8, 10, 11, 15, 16; `wcb` 580 px on
+  slide 6; slide 12's column 45 % on its check frame; slides 7 and 18 keep 500), the lone side check's stem 40 px, tighter stem and
+  option gaps; the box layout's 300 px column needed only with readouts or chips (sims.html, bench re-proved PASS 474); slide 5's legend
+  one card; slide 7's first card on a cover; slide 9's board full width while its column is empty, its bins accumulating columns, its
+  stem stepping back on the answer frame; slide 4's Q3 options B and C, slide 8's three questions and slide 23's prompt tightened or
+  split; slide 24's hands-up line a label. Probe `<scratch>/ck12b.js`: every check fits before and after each click.
+  Repo deck rebuilt (md5 faa87a0e3ad8f9249fe345c0cb928afd); full light suite running (`<scratch>/suite3`, both themes).
+  The scratch-blueprint cross-check: `python3 <scratch>/xc12.py dry` passes; real run `python3 <scratch>/xc12.py <suite out>/1-2`.
 - Last passing checks: P1.0, the 27 registered decks byte-identical (27 of 27). `scratch-check.js` PASS 474 on the bench rebuilt after
   the look and plan centering (`artifacts/01/scratch-check-12.txt`); bench suite 3 of 3 at P1. Scratch deck
   (`build.py 1 2 --out <scratch>/deck12.html`): `chem.js` PASS 235 checks (97 host-frames, 193 frames).

@@ -315,6 +315,7 @@ D.sim('boxes',function(host){return sim12(host,{S:BXS,PLAY:{},PMS:{},
     /* the limit chips, stacked beside the box, the earlier ones staying */
     let cy=y0;const chips=lim.map(([n,t])=>{const z=chipDim(g,t,colW),q={n,t,x:colX,y:cy,w:z.w,h:z.h};cy+=z.h+14;return q});
     chips.forEach(q=>P('chip:'+q.n,()=>chip1(g,q.t,q.x,q.y,g.c('ink'),colW)));
+    /* the column beside the box (300 px at least) is needed only by the readouts and the chips: a check frame's box needs no column */
     /* the zoom units: the box (with its readouts), the key, the caption, the chips */
     units.push(ub(readout?uni2(b.ext,box(colX,y0,colW,300)):b.ext,'the box'));if(els.length)units.push(ub(box(R.x0,keyY,keyRowW(g,els),KEYD),'the key'));
     units.push(ub(box(R.x0,capY,Math.max(...cap.map(t=>tw(g,t,36))),capH(cap)),'the caption'));if(chips.length)units.push(ub(chips.map(q=>box(q.x,q.y,q.w,q.h)).reduce(uni2),'the limits'));
@@ -322,7 +323,7 @@ D.sim('boxes',function(host){return sim12(host,{S:BXS,PLAY:{},PMS:{},
     const facts={heading:head,particles:pfact(b,list),nParticles:list.length,nAtoms:atomsOf(list),key:els.map(e=>ANAME[e]),caption:capT,capLines:cap,readouts:readout?{kinds:readout[0],same:readout[1]}:null,
       chips:chips.map(q=>q.t),rings,frame:has('lNumber')?6:3,check:chk,box:{ext:b.ext,clear:b.clear,content:[BXW,BXH]},
       layer:true,ringFree:big?r1(free(big)):null};
-    const fits=b.ext.x1<=R.x1&&keyY+KEYD+10<=capY&&(!els.length||keyRowW(g,els)<=R.W)&&cap.length<=2&&colW>=300&&(!chips.length||cy-14<=b.ext.y1);
+    const fits=b.ext.x1<=R.x1&&keyY+KEYD+10<=capY&&(!els.length||keyRowW(g,els)<=R.W)&&cap.length<=2&&(colW>=300||(!readout&&!chips.length))&&(!chips.length||cy-14<=b.ext.y1);
     return {parts,units,facts,fits}},
   meta:s=>({base:BXBASE(s)})})});
 

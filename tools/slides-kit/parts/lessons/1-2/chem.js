@@ -305,7 +305,7 @@ const PO={'s02-l1':['start','hot'],'s03-l1':['bare1','bare8'],'s06-pr1':['copper
     &&['physical','water','heterogeneous','an element','a compound'].every(b=>DT[13].includes(b)),T14);
   const CPW={s21:['A student says: “Seawater looks the same all through, so it is pure.” Explain the error.','Seawater holds water and salts mixed together. It looks the same because the salt is spread evenly. So it is a homogeneous mixture.',['salts','evenly','homogeneous','heterogeneous','compound']],
     s22:['A student sees bubbles in heated water and writes “a chemical change happened.” Explain the error.','Boiling makes bubbles of water vapor. That vapor is still water, so no new substance formed. Only a new substance shows a chemical change.',['vapor','water','substance','gas','clue']],
-    s23:['A classmate says: “Real oxygen atoms are red, and as big as in the model.” Explain the error.','The colors in a model are only a code. Real atoms are far too small to see. The model is useful, but it has limits.',['code','small','limits','big','color']]};
+    s23:['A classmate says: “Real oxygen atoms are red. They are as big as in the model.” Explain the error.','The colors in a model are only a code. Real atoms are far too small to see. The model is useful, but it has limits.',['code','small','limits','big','color']]};
   for(const [sid,W] of Object.entries(CPW)){const t=DT[sidx(sid)],fr=slideFR(sid),bad=W.slice(0,2).filter(w=>!t.includes(w));if(!W[2].every(b=>t.includes(b)))bad.push('bank');
     const tm=fr.map(x=>x.timer).filter(Boolean);if(!eq(tm,[30,60,90]))bad.push('timers '+tm.join());
     ok(`slide ${sidx(sid)+1}: the prompt, the three frames, the bank, the sample, think 30 s, talk 60 s, write 90 s`,!bad.length,bad)}

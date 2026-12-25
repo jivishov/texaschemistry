@@ -211,7 +211,7 @@ Q2 = 'Seawater dries and leaves white salt. Is the salt a new substance?'
 Q3 = 'Does a particle model show atoms at their real size and color?'
 QO1 = ['Yes. It looks the same everywhere.', 'No. It is water with salts mixed in.']
 QO2 = ['Yes. It formed as the water dried.', 'Yes. A white solid is always new.', 'No. It was in the water all along.']
-QO3 = ['No. Atoms are far too small, and the colors are a code.', 'Yes. It shows their real size and color.', 'It shows their real color, but not their size.']
+QO3 = ['No. Atoms are far too small, and the colors are a code.', 'Yes. Real size and color.', 'Real color, but not real size.']
 S.append(slide('s04','t-routine pn','Predict now','Predict','Reading §1.2 Before you read',f'''    <div class="scale lbl" id="s04-sc"><span>A: 1 finger</span><span>B: 2 fingers</span><span>C: 3 fingers</span></div>
     <div class="pnq">
       <div class="stack top">
@@ -264,7 +264,7 @@ S.append(slide('s05','t-words','Targets and words','Targets','Reading §1.2 Voca
       <div class="words" id="s05-wc" data-label="changes and models">
 {chr(10).join(wcs[8:])}
       </div>
-      <div class="legend lg2" id="s05-leg" data-label="color code">''' + ''.join(f'<span><i class="lg lg-{c}"></i><b class="r-{c}">{a}</b> ({b})</span>' for c, a, b in LEG) + f'''<span>{use('ic-atomdot','an oxygen atom: a red disc with its symbol O','lgatom',vb='0 0 40 40')}<b>atom</b> (color and symbol = element)</span></div>
+      <div class="legend lg2 card" id="s05-leg" data-zoom="legend" data-label="color code">''' + ''.join(f'<span><i class="lg lg-{c}"></i><b class="r-{c}">{a}</b> ({b})</span>' for c, a, b in LEG) + f'''<span>{use('ic-atomdot','an oxygen atom: a red disc with its symbol O','lgatom',vb='0 0 40 40')}<b>atom</b> (color and symbol = element)</span></div>
     </div>''',
  'The Unit 1 color code: 1.1\'s four legend entries word for word (observation in the accent color, inference violet, the independent variable orange, the dependent variable blue; the two variable colors come back in later Unit 1 lessons), then 1.2\'s two: mass in its own color, and an atom (its color and symbol name the element). Values never get a role color: a mass stays ink. '
  'Spanish cognates from the reading\'s glossary. "Homogeneous" is said "ho-mo-JEE-nee-us". The ten other terms of the glossary appear on their slides without Spanish; their Spanish, to say aloud: '
@@ -298,12 +298,11 @@ S.append(slide('s06','t-concept wide','Elements and compounds','Kinds of matter'
   dict(hide='s06-rule1',show='s06-pr2',stage='s06-sim:water',note='Water: every particle in this box is alike. Prediction: what is inside each of these particles? Students point at one particle and count its atoms.'),
   dict(hide='s06-pr2',show='s06-rule2',stage='s06-sim:waterR',note='Students copy the rule card: a compound joins two or more elements in a fixed ratio. Each water particle has one oxygen atom and two hydrogen atoms. The readouts: one kind of particle, the same all through.'),
   dict(hide='s06-rule2',show='s06-c3',stage='s06-sim:salt',note='Table salt is a compound too: its sodium and chlorine join in one repeating pattern, every atom touching its neighbours.'),
-  dict(hide='s06-c3',show='s06-check',stage='s06-sim:water',note='Hands up for A, B or C. The check stands alone: the cards step back; the box shows water with no readout.'),
+  dict(hide='s06-c3',show='s06-check',cls={'s06-side':'wcb'},stage='s06-sim:water',note='Hands up for A, B or C. The check stands alone: the cards step back; the box shows water with no readout.'),
   dict(hide='s06-q',show='s06-ans',cls=CK('s06','B'),note='The stem steps back for the answer. ' + ans_note('B','water is a compound. A chemical change can break down a compound, never an element.',[('A','an element','an element cannot be broken down by a chemical change. Water can, so it is a compound.'),('C','a mixture','a mixture is separated by physical changes. Splitting water needs a chemical change.')]))]))
 # ---------- 7 mixtures (wide; salt water and sand; the check on two unnamed kinds of atom)
 S.append(slide('s07','t-concept wide','Mixtures','Kinds of matter','Reading §1.2.1',f'''    {sim('s07-sim','boxes','A particle box of salt water: water particles with one sodium and one chlorine particle spread apart; then the readouts kinds of particle 3 and same all through yes; then sand in water, the sand grain in one region and water particles in the rest; then the readouts 2 and no; for the check, a box of two unnamed kinds of atom, not joined, spread evenly.')}
-''' + side('s07', '\n'.join([card('s07-c1', 'Mixtures', ['A mixture has two or more substances, mixed but not joined.', 'The amounts can change: one cup of seawater can be saltier than another.'], 'mixtures'),
-  predict('s07-pr', 'Seawater is water with salt in it. Is every part of it the same?'),
+''' + cover('s07-cv', card('s07-c1', 'Mixtures', ['A mixture has two or more substances, mixed but not joined.', 'The amounts can change: one cup of seawater can be saltier than another.'], 'mixtures'), 'mixtures') + '\n' + side('s07', '\n'.join([predict('s07-pr', 'Seawater is water with salt in it. Is every part of it the same?'),
   rulecard('s07-rule1', ['A homogeneous mixture is the same everywhere.', 'Seawater is about 3.5% salt by mass. The salt is spread out evenly.']),
   card('s07-c2', 'Sand in water', 'In sand and water, the sand sits in one place.', 'sand in water'),
   rulecard('s07-rule2', ['A heterogeneous mixture is not the same everywhere.', 'You can often see its parts, like sand in water.']),
@@ -314,8 +313,8 @@ S.append(slide('s07','t-concept wide','Mixtures','Kinds of matter','Reading §1.
  'The reading\'s §1.2.1: a mixture has two or more substances, mixed but not joined, in amounts that can vary. Homogeneous mixtures are also called solutions (the glossary; Unit 8); air is a homogeneous mixture too. '
  'The readouts are the reading\'s sample table (salt water: 3 kinds of particle, the same all through; sand in water: 2, not the same all through). The box\'s salt is far more than real seawater holds (a limit, slide 18). '
  'The check\'s picture draws two unnamed kinds of atom ("' + CAPQ['two'] + '"). Listen for "seawater looks the same, so it is pure" (misconception 1).',
- [dict(show=['s07-c1','s07-side'],note='A mixture has two or more substances, mixed but not joined. The amounts can change: one cup of seawater can be saltier than another.'),
-  dict(hide='s07-c1',show=['s07-pr','s07-sim'],stage='s07-sim:saltwater',focus='s07-sim',note='Salt water as particles: water particles, one sodium and one chlorine particle. Prediction: is every part of it the same? Hands up for yes, then no.'),
+ [dict(show=['s07-c1','s07-cv'],note='A mixture has two or more substances, mixed but not joined. The amounts can change: one cup of seawater can be saltier than another.'),
+  dict(hide='s07-cv',show=['s07-side','s07-pr','s07-sim'],stage='s07-sim:saltwater',focus='s07-sim',note='Salt water as particles: water particles, one sodium and one chlorine particle. Prediction: is every part of it the same? Hands up for yes, then no.'),
   dict(hide='s07-pr',show='s07-rule1',stage='s07-sim:saltwaterR',note='Students copy the rule card: a homogeneous mixture is the same everywhere. Seawater is about 3.5% salt by mass; the salt is spread out evenly. The readouts: 3 kinds of particle, the same all through.'),
   dict(hide='s07-rule1',show='s07-c2',stage='s07-sim:sand',note='Sand in water: the sand sits in one place, and water particles fill the rest of the box.'),
   dict(hide='s07-c2',show='s07-rule2',stage='s07-sim:sandR',note='Students copy the rule card: a heterogeneous mixture is not the same everywhere. You can often see its parts, like sand in water. The readouts: 2 kinds of particle, not the same all through.'),
@@ -328,9 +327,9 @@ S.append(slide('s08','t-concept wide','Two clear liquids','Kinds of matter','Rea
   predict('s08-pr', 'One of these dishes holds a mixture. How could a test tell which?'),
   rulecard('s08-rule', ['Looks can fool you, but a test can tell them apart.', 'Dry salt water, and salt is left. Dry pure water, and nothing is left.']),
   '      <div class="card steps" id="s08-how" data-label="how to classify"><p class="tag">How to classify a sample</p><ol class="steps">'
-  + '<li id="s08-h1" data-label="question 1"><span class="k">1.</span><span>Is every particle the same, or one repeating pattern? If not, it is a mixture.</span></li>'
-  + '<li id="s08-h2" data-label="question 2"><span class="k">2.</span><span>A mixture: is every part the same? Yes: homogeneous. No: heterogeneous.</span></li>'
-  + '<li id="s08-h3" data-label="question 3"><span class="k">3.</span><span>A pure substance: are two or more kinds of atom joined? Yes: compound. No: element.</span></li></ol></div>',
+  + '<li id="s08-h1" data-label="question 1"><span class="k">1.</span><span>Is every particle the same, or one repeating pattern? If not: mixture.</span></li>'
+  + '<li id="s08-h2" data-label="question 2"><span class="k">2.</span><span>Mixture: is every part the same? Yes: homogeneous. No: heterogeneous.</span></li>'
+  + '<li id="s08-h3" data-label="question 3"><span class="k">3.</span><span>Pure substance: are different kinds of atom joined? Yes: compound. No: element.</span></li></ol></div>',
   check('s08', 'Clear seawater looks the same all the way through. It is about 96.5% water and 3.5% dissolved salts by mass. How is it classified?', ['A homogeneous mixture', 'A compound', 'A heterogeneous mixture'], True,
         A_('A','Water and salts are mixed so evenly that every part is the same.'), 'A',
         ['Correct. It holds more than one substance. They are mixed so evenly that every part looks and tests the same.', 'The amount of salt in water can vary, and evaporation separates the salt. A compound has a fixed ratio and is not separated by a physical change.', 'A heterogeneous mixture\'s parts differ from place to place. You can often see them, but dissolved salt cannot be seen.'])])),
@@ -343,7 +342,7 @@ S.append(slide('s08','t-concept wide','Two clear liquids','Kinds of matter','Rea
   dict(show=['s08-h1','s08-how'],hide='s08-sim',cls={'s08-side':'full'},note='The picture steps aside and the column spans the slide. How to classify a sample, question 1: is every particle the same, or one repeating pattern? If not, it is a mixture.'),
   dict(show='s08-h2',note='Question 2: a mixture. Is every part the same? Yes: homogeneous. No: heterogeneous.'),
   dict(show='s08-h3',note='Question 3: a pure substance. Are two or more kinds of atom joined? Yes: compound. No: element.'),
-  dict(hide=['s08-rule','s08-how'],show=['s08-check','s08-sim'],cls={'s08-side':''},stage='s08-sim:clear',note='Hands up for A, B or C. The check stands alone: the cards step back; the picture is back to the two clear dishes with their tag and no guess.'),
+  dict(hide=['s08-rule','s08-how'],show=['s08-check','s08-sim'],cls={'s08-side':'wck'},stage='s08-sim:clear',note='Hands up for A, B or C. The check stands alone: the cards step back; the picture is back to the two clear dishes with their tag and no guess.'),
   dict(hide='s08-q',show='s08-ans',cls=CK('s08','A'),note='The stem steps back for the answer. ' + ans_note('A','a homogeneous mixture. Water and salts are mixed so evenly that every part is the same.',[('B','a compound','the amount of salt in water can vary, and evaporation separates the salt. A compound has a fixed ratio and is not separated by a physical change.'),('C','a heterogeneous mixture','its parts differ from place to place, but dissolved salt cannot be seen.')]) + ' ' + MIS[1])]))
 # ---------- 9 physical and chemical properties (the sort board left, 58/42; the column right; the sort after the check)
 # the reading's sorter SORTS.prop with each card's why line (lesson sheet); 1.1's bins (slide 6), with --ink borders and no role color
@@ -352,7 +351,7 @@ SORT = [('Water boils at 100 °C at sea level.','P','Boiling point is measured w
         ('Wood burns in air.','C','It describes how wood forms new substances, ash and gases.'),('A magnet attracts iron filings.','P','Being magnetic is observed without making a new substance.')]
 pend9 = ''.join(f'<p class="ent" id="s09-n{k+1}" data-label="the next property">{t}</p>' for k, (t, b, w) in enumerate(SORT))
 def ents9(b): return ''.join(f'<p class="ent" id="s09-e{k+1}" data-label="sort the next property">{t}</p>' for k, (t, bb, w) in enumerate(SORT) if bb == b)
-S.append(slide('s09','t-concept wide','Physical and chemical properties','Properties','Reading §1.2.2',f'''    <div class="card bins" id="s09-bins" data-label="sort the properties" data-zoom="none"><p class="tag">Sort the properties</p><div class="pend" data-zoom="entry" data-label="the property to sort">{pend9}</div><div class="bcols"><div class="bin" data-zoom="bin" data-label="the Physical bin"><p class="binh">Physical</p>{ents9("P")}</div><div class="bin" data-zoom="bin" data-label="the Chemical bin"><p class="binh">Chemical</p>{ents9("C")}</div></div></div>
+S.append(slide('s09','t-concept wide','Physical and chemical properties','Properties','Reading §1.2.2',f'''    <div class="card bins" id="s09-bins" data-label="sort the properties" data-zoom="none"><p class="tag">Sort the properties</p><div class="pend" data-zoom="entry" data-label="the property to sort">{pend9}</div><div class="bcols"><div class="bin" data-zoom="bin" data-label="the Physical bin"><p class="binh">Physical</p><div class="acc nolone bents">{ents9("P")}</div></div><div class="bin" data-zoom="bin" data-label="the Chemical bin"><p class="binh">Chemical</p><div class="acc nolone bents">{ents9("C")}</div></div></div></div>
     <div class="col acc s09c" id="s09-side">
 ''' + '\n'.join([predict('s09-pr', 'Water boils at 100 °C at sea level. Does measuring that make a new substance?'),
   rulecard('s09-rule1', ['A physical property can be seen or measured without making a new substance.', 'Color, shine and hardness are examples. So are magnetism, melting point and boiling point.']),
@@ -365,15 +364,15 @@ S.append(slide('s09','t-concept wide','Physical and chemical properties','Proper
  'The reading\'s §1.2.2: a physical property can be seen or measured without making a new substance; a chemical property tells how a substance reacts to make new substances, and you only see it when the change happens. '
  'The sort is the reading\'s sorter (SORTS.prop); ask "Physical or chemical?" before each press. Each card\'s why: ' + ' '.join(f'"{t}" {"physical" if b == "P" else "chemical"}: {w}' for t, b, w in SORT) + ' '
  'Listen for "dissolving is chemical" (the salt can be recovered: slide 16). The bins have no role color.',
- [dict(show='s09-bins',note='The board: two bins, physical and chemical, empty for now. The sort comes after the check.'),
-  dict(show='s09-pr',note='Prediction: water boils at 100 °C at sea level. Does measuring that make a new substance? Hands up for yes, then no.'),
+ [dict(show='s09-bins',cls={'s09-bins':'full'},note='The board: two bins, physical and chemical, empty for now. The sort comes after the check.'),
+  dict(show='s09-pr',cls={'s09-bins':''},note='Prediction: water boils at 100 °C at sea level. Does measuring that make a new substance? Hands up for yes, then no.'),
   dict(hide='s09-pr',show='s09-rule1',note='Students copy the rule card: a physical property can be seen or measured without making a new substance. Color, shine and hardness are examples; so are magnetism, melting point and boiling point. The prediction\'s answer: no new substance.'),
   dict(hide='s09-rule1',show='s09-rule2',note='Students copy the second rule card: a chemical property tells how a substance reacts to make new substances. You only see it when the change happens.'),
   dict(hide='s09-rule2',show='s09-check',note='Hands up for A, B or C. The check stands alone: the rule cards step back; the board\'s bins are still empty.'),
-  dict(show='s09-ans',cls=CK('s09','C'),note=ans_note('C','it combines with oxygen in the presence of water to form rust. It describes how iron reacts to form a new substance.',[('A','it melts at about 1538 °C','a melting point can be measured without making a new substance, so it is a physical property.'),('B','it is gray and shiny','color and shine are observed without changing the substance, so they are physical properties.')])),
-  dict(hide='s09-check',show='s09-n1',note=f'The sort. Read the card aloud, then ask: physical or chemical? Hands up, then press. "{SORT[0][0]}"'),
+  dict(hide='s09-q',show='s09-ans',cls=CK('s09','C'),note='The stem steps back for the answer (the 35-word budget). ' + ans_note('C','it combines with oxygen in the presence of water to form rust. It describes how iron reacts to form a new substance.',[('A','it melts at about 1538 °C','a melting point can be measured without making a new substance, so it is a physical property.'),('B','it is gray and shiny','color and shine are observed without changing the substance, so they are physical properties.')])),
+  dict(hide='s09-check',show='s09-n1',cls={'s09-bins':'full'},note=f'The sort. Read the card aloud, then ask: physical or chemical? Hands up, then press. "{SORT[0][0]}"'),
   ] + [dict(hide=f's09-n{k+1}',show=[f's09-e{k+1}']+([f's09-n{k+2}'] if k < 5 else []),note=f'"{SORT[k][0]}" {"Physical" if SORT[k][1] == "P" else "Chemical"}: {SORT[k][2]}' + (f' Ask about the next card before the press: "{SORT[k+1][0]}"' if k < 5 else '')) for k in range(6)]
-  + [dict(show='s09-c1',note='Ask: does observing it make a new substance? That one question sorts every property. The reading\'s done line: "Every property is sorted: a chemical property is about forming new substances."')]))
+  + [dict(show='s09-c1',cls={'s09-bins':''},note='Ask: does observing it make a new substance? That one question sorts every property. The reading\'s done line: "Every property is sorted: a chemical property is about forming new substances."')]))
 # ---------- 10 dish A, day by day (wide; the bench days, then dish A's particles)
 S.append(slide('s10','t-concept wide','Dish A, day by day','Changes','Reading §1.2.2',f'''    {sim('s10-sim','dishes','The two dishes on day 1 with the readouts mass in dish A 50.0 g and seen in dish B gray and shiny; day 4: dish A half dry with a white ring, 26.0 g, orange-brown spots on the nail; day 8: dish A dry with a white crust, 1.8 g; then dish A as particles: water particles with two sodium and two chlorine particles; on day 4 a water particle rises out of the box, tagged water leaves as a gas; on day 8 no water is left and the salt packs into a crystal.')}
 ''' + side('s10', '\n'.join([card('s10-c1', 'Dish A', 'Dish A holds 50.0 g of seawater.', 'dish A'),
@@ -399,7 +398,7 @@ S.append(slide('s10','t-concept wide','Dish A, day by day','Changes','Reading §
   dict(hide='s10-pr2',show='s10-rule',note='Students copy the rule card: in a physical change, the form or state changes, but no new substance forms. When seawater dries, the water leaves as a gas (evaporation). The thread: same stuff, or new stuff?'),
   dict(stage='s10-sim:pA4',label='day 4',note='Day 4: one water particle leaves the box as a gas. The salt particles stay.'),
   dict(hide='s10-rule',show='s10-c5',stage='s10-sim:pA8',note='Day 8: no water is left. The salt was in the water all along; it stays behind in the dish as crystals. The same salt particles are there on every day.'),
-  dict(hide='s10-c5',show='s10-check',stage='s10-sim:day8',note='Hands up for A, B or C. The check stands alone: the cards step back; the picture is back to the dishes on day 8.'),
+  dict(hide='s10-c5',show='s10-check',cls={'s10-side':'wck'},stage='s10-sim:day8',note='Hands up for A, B or C. The check stands alone: the cards step back; the picture is back to the dishes on day 8.'),
   dict(hide='s10-q',show='s10-ans',cls=CK('s10','B'),note='The stem steps back for the answer. ' + ans_note('B','physical: the water left, and the salt was already there. No new substance formed; only the water left, as a gas.',[('A','chemical: a new white solid appeared','the solid is not new: it is the dissolved salt. Evaporation changes only the state of the water, so it is a physical change.'),('C','chemical: the water disappeared','the water did not stop existing. It turned into water vapor, the same substance as a gas.')]))]))
 # ---------- 11 dish B, day by day (wide; the bench days, then the nail's surface as particles)
 S.append(slide('s11','t-concept wide','Dish B, day by day','Changes','Reading §1.2.2',f'''    {sim('s11-sim','dishes','The two dishes on day 1, the nail in dish B gray and shiny under its water; day 4: orange-brown spots form on the nail; day 8: a flaky orange-brown coat covers it and flakes lie on the dish floor; then the nail\'s surface as particles: three gray iron atoms with two pairs of joined red oxygen atoms above them; on day 4 one iron atom joins both atoms of one pair; on day 8 the iron atoms and all four oxygen atoms are joined as rust.')}
@@ -428,7 +427,7 @@ S.append(slide('s11','t-concept wide','Dish B, day by day','Changes','Reading §
   dict(hide='s11-pr2',show='s11-rule',note='Students copy the rule card: in a chemical change, new substances form with different properties. Unit 6 calls this a chemical reaction. The thread: same stuff, or new stuff?'),
   dict(stage='s11-sim:pB4',label='day 4',note='Day 4: one iron atom joins both atoms of one oxygen pair. That is new stuff.'),
   dict(hide='s11-rule',show='s11-c6',stage='s11-sim:pB8',note='Day 8: iron atoms join with oxygen atoms, and together they make rust. The same iron atoms are there; none is made or lost.'),
-  dict(hide='s11-c6',show='s11-check',stage='s11-sim:day8',note='Hands up for A, B or C. The check stands alone: the cards step back; the picture is back to the dishes on day 8.'),
+  dict(hide='s11-c6',show='s11-check',cls={'s11-side':'wck'},stage='s11-sim:day8',note='Hands up for A, B or C. The check stands alone: the cards step back; the picture is back to the dishes on day 8.'),
   dict(hide='s11-q',show='s11-ans',cls=CK('s11','A'),note='The stem steps back for the answer. ' + ans_note('A','a new solid with different properties formed. Rust is orange-brown and flaky; iron is gray and hard.',[('B','the nail is wet','being wet is not a change in the nail\'s substance.'),('C','the nail keeps its length','a change in size or shape would be physical. The evidence for a chemical change is a new substance.')]))]))
 # ---------- 12 clues of a change (the clue table left, 58/42; one row per press; the check with the table's heading only)
 CLUES = [('Bubbles of gas','Baking soda in vinegar','Water boiling'),('Color change','Iron rusting','A drop of food coloring in water'),
@@ -453,8 +452,8 @@ S.append(slide('s12','t-concept wide','Clues of a change','Changes','Reading §1
   dict(show='s12-r4',note='A solid appears: rust forming on a nail, but also salt left as seawater dries (slide 10).'),
   dict(hide='s12-pr',show='s12-c1',note='The prediction\'s answer: boiling makes bubbles of water vapor, and that vapor is still water. No new substance: a physical change.'),
   dict(hide='s12-c1',show='s12-rule',note='Students copy the rule card: one clue alone does not prove a chemical change. The real sign is a new substance with new properties. Many clues together make a stronger case.'),
-  dict(hide=['s12-rule','s12-tbody'],show='s12-check',note='Hands up for A, B or C. The check stands alone: the rule card and the table\'s rows step back; the heading stays.'),
-  dict(show=['s12-ans','s12-tbody'],cls=CK('s12','C'),note=ans_note('C','a new substance with different properties forms. That is what a chemical change means.',[('A','the sample gets warmer','warming happens in physical changes too: steam that condenses on a cold window warms the glass, and the water is still water.'),('B','bubbles appear','boiling makes bubbles too, without a new substance.')]) + ' The table\'s rows come back.')]))
+  dict(hide=['s12-rule','s12-tbody'],show='s12-check',cls={'s12-side':'wck'},note='Hands up for A, B or C. The check stands alone: the rule card and the table\'s rows step back; the heading stays.'),
+  dict(show=['s12-ans','s12-tbody'],cls=dict(CK('s12','C'),**{'s12-side':''}),note=ans_note('C','a new substance with different properties forms. That is what a chemical change means.',[('A','the sample gets warmer','warming happens in physical changes too: steam that condenses on a cold window warms the glass, and the water is still water.'),('B','bubbles appear','boiling makes bubbles too, without a new substance.')]) + ' The table\'s rows come back.')]))
 # ---------- 13 one picture: matter and its changes (t-summary tfill: the tree and the two change cards, one part per press; the band)
 S.append(slide('s13','t-summary tfill','One picture: matter and its changes','Summary','Reading Review',f'''    <div class="card tree" id="s13-pic" data-label="matter and its changes" data-zoom="none">
       <div class="tgrid">
@@ -525,7 +524,7 @@ S.append(slide('s15','t-concept wide','Magnet and filtration','Separating','Read
   dict(stage='s15-sim:filter',label='the pour',note='The beaker pours. The sand stays on the paper; the salt water drips through into the flask.'),
   dict(hide='s15-pr2',show='s15-rule2',note='Students copy the rule card: filtration separates by size. Sand stays on the filter paper; water and dissolved salt pass through it.'),
   dict(hide='s15-rule2',show='s15-c2',note='Dissolved salt particles are far smaller than the holes in the paper, so the salt goes through with the water. The thread: same stuff, or new stuff? Each part is still the same stuff.'),
-  dict(hide='s15-c2',show='s15-check',note='Hands up for A, B or C. The check stands alone: the cards step back; the picture keeps the filter and its tags.'),
+  dict(hide='s15-c2',show='s15-check',cls={'s15-side':'wck'},note='Hands up for A, B or C. The check stands alone: the cards step back; the picture keeps the filter and its tags.'),
   dict(show='s15-ans',cls=CK('s15','A'),note=ans_note('A','particle size. Large grains stay on the paper; the liquid and anything dissolved pass through.',[('B','boiling point','distillation uses boiling point. Filtration uses size.'),('C','color','color does not separate anything here. Filtration sorts by size.')]))]))
 # ---------- 16 evaporation and distillation (wide; separate evap, evapDone, distill, distilled)
 S.append(slide('s16','t-concept wide','Evaporation and distillation','Separating','Reading §1.2.3',f'''    {sim('s16-sim','separate','An evaporating dish of salt water on gauze over a tripod and a burner; then the water leaves as vapor and white salt is left in the dish, tagged stays: salt and lost to the air: water; then a distillation setup: salt water in a flask over a burner, a tube through a condenser with cold water in at the low end and out at the high end, down into a second flask; then water drips into the second flask and the salt stays in the first, tagged stays: salt and collected: water.')}
@@ -548,7 +547,7 @@ S.append(slide('s16','t-concept wide','Evaporation and distillation','Separating
   dict(hide='s16-pr2',show='s16-c2',stage='s16-sim:distill',note='Distillation keeps both the salt and the water. Point to the first flask, the condenser and the second flask.'),
   dict(hide='s16-c2',show='s16-rule2',note='Students copy the rule card: the water boils in the first flask. A tube called a condenser cools the vapor back to liquid. It drips into a second flask, and the salt stays behind. Cold water enters the condenser at the low end.'),
   dict(stage='s16-sim:distilled',label='the water drips',note='The water boils, condenses and drips into the second flask; the salt stays in the first flask.'),
-  dict(hide='s16-rule2',show='s16-check',stage='s16-sim:evap',note='Hands up for A, B or C. The check stands alone: the rule card steps back, and the picture is back to the dish before heating, with no distillation.'),
+  dict(hide='s16-rule2',show='s16-check',cls={'s16-side':'wck'},stage='s16-sim:evap',note='Hands up for A, B or C. The check stands alone: the rule card steps back, and the picture is back to the dish before heating, with no distillation.'),
   dict(hide='s16-q',show='s16-ans',cls=CK('s16','B'),note='The stem steps back for the answer. ' + ans_note('B','distillation. Only the water boils off, at 100 °C, and the condenser turns it back to liquid; salt does not boil until about 1465 °C.',[('A','filtration','dissolved salt passes through a filter. Filtration cannot separate a homogeneous mixture.'),('C','evaporation in an open dish','this keeps the salt, but the water escapes into the air.')]))]))
 # ---------- 17 what a model shows (the two dish boxes over the whole width above a one-line band; the cards and the check on a cover)
 S.append(slide('s17','t-concept wide','What a model shows','Models','Reading §1.2.4',f'''{cover('s17-cv', card('s17-c1', 'A model', ['The particle pictures are a model.', 'A model is a simple picture that explains what we see.', 'It also predicts what comes next.'], 'a model', 'big3') + rulecard('s17-rule', ['A model shows which atoms are joined and which are only mixed.', 'A photo could never show that.']) + check('s17', 'Which is an advantage of the 3D particle model?', ['It shows the true size of atoms.', 'It shows the real number of particles.', 'It shows which atoms are joined and which are only mixed.'], True,
@@ -677,7 +676,7 @@ S.append(checkpoint('s22','Checkpoint 2','Objective 1.2.2',
   ['Read the prompt aloud (u12-r8\'s case). Ask: what are the bubbles made of?','Compare with the sample. Reading §1.2.2: one clue alone does not prove a chemical change; the real sign is a new substance (slide 12). ' + MIS[3]],
   '"bubbles always mean a reaction" (misconception 3).'))
 S.append(checkpoint('s23','Checkpoint 3','Objective 1.2.4',
-  'A classmate says: ' + q('Real oxygen atoms are red, and as big as in the model.') + ' Explain the error.', READ,
+  'A classmate says: ' + q('Real oxygen atoms are red. They are as big as in the model.') + ' Explain the error.', READ,
   [f'The colors in a model are only a {GAP}.', f'Real atoms are far too {GAP} to see.', f'The model is useful, but it has {GAP}.'],
   ['code','small','limits','big','color'],
   ['a code?','far too small?','useful, with limits?'],
@@ -696,7 +695,7 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
 {pa('s24-p2',2,Q2,'C','No. It was in the water all along.','Evaporation is a physical change.','answer 2')}
 {pa('s24-p3',3,Q3,'A','No. Atoms are far too small, and the colors are a code.','A model is useful, and it has limits.','answer 3')}
         </div>
-        <p class="handsup">Hands up if you predicted this.</p>
+        <p class="handsup lbl">Hands up if you predicted this.</p>
       </div>
       <div class="phaseB" id="s24-B" data-label="exit ticket">
         <div class="card prompt reg dq"><p>{DQ}</p></div>

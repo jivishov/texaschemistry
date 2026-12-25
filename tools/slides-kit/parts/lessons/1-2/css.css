@@ -45,12 +45,12 @@
 .lg-obs{background:var(--accent)}.lg-inf{background:var(--e)}.lg-iv{background:var(--iv)}.lg-dv{background:var(--dv)}.lg-mass{background:var(--warm)}
 .legend.lg2{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:26px 70px;align-content:center;justify-content:center;font-size:44px}
 .legend.lg2>span{display:flex;align-items:center;gap:16px}.legend.lg2 .lg{min-width:46px;width:46px;height:46px}.legend .lgatom{width:64px;height:64px;flex:none;margin:-9px 0}
-#s05-leg.blk:not(.on){display:none}#s05-leg{align-self:center}
+#s05-leg.blk:not(.on){display:none}#s05-leg{align-self:stretch;height:100%;box-sizing:border-box;font-size:40px;gap:56px 48px;padding:24px 28px}
 /* a big card over a wide slide's picture area (css-11): slide 17's first cards and its check */
 .pcover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:stretch;gap:24px;padding:0;z-index:1;background:var(--slide)}
 .pcover>.card,.pcover>.blk{flex:1}.pcover>.blk:not(.on){display:none}.pcover .card{padding:28px 48px;display:flex;flex-direction:column;justify-content:center}.pcover .big{font-size:60px}
 .pcover.blk:not(.on){display:none}
-#s17-cv>.card:not(.check):not(.rule)>p:not(.tag){font-size:56px;line-height:1.2;margin:0 0 .3em}
+#s07-cv>.card>p:not(.tag),#s17-cv>.card:not(.check):not(.rule)>p:not(.tag){font-size:56px;line-height:1.2;margin:0 0 .3em}
 #s17-cv .check .q{font-size:52px;line-height:1.15}#s17-cv .check .opts.col1{gap:12px}#s17-cv .check .opts.col1 .opt{font-size:48px;white-space:normal}#s17-cv .check .af>p{font-size:46px}
 /* slide 17's band: one 44 px line, one at a time */
 .ptrow.ln1>.stack{width:100%;height:100%;align-items:center;padding:0 30px}
@@ -62,9 +62,9 @@
 .sidecol>.card>.tag{margin-bottom:.3em}
 :is(.sidecol,.s09c,.s12c)>.card:not(.check):not(.rule):not(.prompt)>p:not(.tag){font-size:42px;line-height:1.2}
 :is(.sidecol,.s09c,.s12c)>.card .big{font-size:44px;line-height:1.2}
-:is(.sidecol,.s09c,.s12c) .check .q{font-size:40px;line-height:1.15}
-:is(.sidecol,.s09c,.s12c) .check .opts.col1{gap:6px}
-:is(.sidecol,.s09c,.s12c) .check .opts.col1 .opt{white-space:normal;font-size:38px;line-height:1.15;padding-top:3px;padding-bottom:3px}
+:is(.sidecol,.s09c,.s12c) .check .q{font-size:40px;line-height:1.15;margin-bottom:6px}
+:is(.sidecol,.s09c,.s12c) .check .opts.col1{gap:6px;margin-top:4px}
+:is(.sidecol,.s09c,.s12c) .check .opts.col1 .opt{white-space:normal;font-size:38px;line-height:1.1;padding-top:3px;padding-bottom:3px}:is(.sidecol,.s09c,.s12c) .check .af{margin-top:2px}
 :is(.sidecol,.s09c,.s12c) .check .af>p{font-size:36px;line-height:1.15}
 :is(.sidecol,.s09c,.s12c)>.card.check{padding:14px 22px}
 .check .opts:not(.col1){margin-top:28px}
@@ -103,12 +103,13 @@
 #s09>.body,#s12>.body{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:28px}
 .s09c,.s12c{display:flex;flex-direction:column;gap:12px;min-height:0}
 #s09-bins{display:flex;flex-direction:column;justify-content:flex-start;padding:16px 24px}
+#s09-bins.full{grid-column:1/-1}#s09-bins.full~.s09c{display:none}#s09-bins.full .bcols{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .bins .pend{display:grid;margin:0 0 12px;min-height:72px}.bins .pend>*{grid-area:1/1}.bins .pend .ent{font-size:40px;font-weight:700;line-height:1.15;border:3px dashed var(--line);border-radius:16px;padding:8px 14px;margin:0}
 .bins .pend>.ent:not(.on){display:none}
 .bins .bcols{flex:1 1 auto;display:grid;grid-template-rows:minmax(0,4fr) minmax(0,3fr);gap:12px}
 .bins .bin{border:3px solid var(--ink);border-radius:16px;padding:6px 16px;display:flex;flex-direction:column;gap:4px}
 .bins .binh{font-size:38px;font-weight:700;margin:0;min-width:500px}
-.bins .bin .ent{font-size:38px;line-height:1.15;margin:0}
+.bins .bin .ent{font-size:38px;line-height:1.15;margin:0}.bins .bents{gap:4px}.bins .bents>.act{flex:0 0 auto}
 /* slide 12: the clue table left (58%), one row per press; its heading stays on the check frame, its body hidden in place */
 #s12-clues{display:flex;flex-direction:column;justify-content:center;padding:14px 22px}
 .tbl.clue{border-spacing:0 8px}.tbl.clue th{font-size:34px;line-height:1.1;padding:0 12px;vertical-align:bottom}
@@ -172,6 +173,12 @@
 .t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
 /* a write-frame blank and the punctuation after it never break apart (gapkeep) */
 .gapk{white-space:nowrap}
+/* a side-column check and its answer take a wider column, so the stem, three stacked options and the longest click line fit: 712 px (the
+   52/48 split) beside a drawing (slides 8, 10, 11, 15, 16), 580 px beside slide 6's particle box (slides 7 and 18 keep 500: their box
+   captions need the width), and slide 12's column 45 % on its check frame (the table keeps 55). A lone check's stem stays 40 px: the
+   shared lone-card rule (48 px) is undone only after an overflow on entering the frame, never after a click */
+.sidecol.n500.wck{width:712px}.sidecol.n500.wcb{width:580px}#s12>.body:has(>.s12c.wck){grid-template-columns:minmax(0,55fr) minmax(0,45fr)}
+:is(.sidecol,.s09c,.s12c).acc>.card.lone.check>p.q{font-size:40px}
 /* the re-flow zoom (.zflow, the runtime's clone; 1.1's pattern): slide 17's one-line band lines may wrap in the clone; slide 4's one-row
    options and the legend's two columns stack there; a one-word tree node and the property waiting to be sorted keep a 460 px measure, so
    their zoom fills 60% at 2.2 (1.1's .lh rule) */
