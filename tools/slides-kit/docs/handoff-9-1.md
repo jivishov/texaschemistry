@@ -1,5 +1,12 @@
 # Unit 9 deck 9.1: handoff
 
+**State at the final step (brief 02), 25 December 2026:** accepted by the teacher at the gate with no change to the deck: md5
+`80317d1e0548f3727112bd9c0925118a`, 320,663 bytes (after fix rounds 01a and 01b). Final suite `suite.py 9 1 --theme both
+--matrix --strict-gaps --small-screens-warn`: **23 of 23 pass** (walk at rest 197 of 197 in each theme, 0 at the 6 s ceiling; zoom 780
+states a theme, bare text measured in 2,200 re-flowed states, 0 out; layout overlap 0 in both themes; xcheck 127 of 127; chem 160 in
+each theme); the zoom matrix 12 cells × 214 = 2,568 states a theme, 0 fails, 0 gap warnings, so no small-screen finding to waive.
+The 29 other registered decks rebuild byte-identical (`workshop/artifacts/02/`).
+
 **Deck.** `unit9/slides-9-1.html`, Lesson 9.1 What makes an acid or a base (TEKS C.12(B)); its lesson text is `unit9/lesson-9-1.html`
 (there is no reading file). 26 slides, 197 frames, 11 checks (slides 6 to 12 and 15 to 18; letters 6 C, 7 A, 8 B, 9 A, 10 C, 11 B,
 12 A, 15 C, 16 B, 17 A, 18 C; slide 10's check is the deck's own, `data-item="deck"`, the other ten carry their bank ids u91-r1 to
@@ -9,7 +16,8 @@ u91-r11 without u91-r8 and u91-r12) and 3 Predict-now questions on slide 4 (B, C
 both sums. Frames per slide: 1, 6, 8, 3, 5, 11, 9, 11, 9, 9, 9, 11, 6, 5, 10, 10, 12, 10, 13, 6, 6, 6, 6, 9, 5, 1.
 Built by `python3 build.py 9 1` from `parts/shared/` and `parts/lessons/9-1/` (markers `01-head-91`, `css-91`, `02-runtime`,
 `02b-shared`, `sims-91`, `slides-91`); `gen_slides.py` writes `slides.html` and `budget.json` (run it first when a slide changes).
-Audited by `python3 suite.py 9 1 --theme light` (the workshop's run; `--theme both` and `--matrix` as for every deck). 9.1 is the first
+Audited by `python3 suite.py 9 1 --theme both --matrix --strict-gaps --small-screens-warn` (the final run; a dark-only run fails
+xcheck, which reads `walk-light.json`, as for every deck). 9.1 is the first
 rebuilt Unit 9 deck: 9.2 to 9.5 start from this file, from its color code (below) and from its cross-check form.
 
 | slides | what | animation |
@@ -133,6 +141,18 @@ not."); the hook has none.
 | close-up labels `--ink` on `--card` / on `--metal` | 13.92 / 5.02 | 13.46 / 7.77 |
 | close-ups' rings `--cat` and `--an` on `--card` | 5.47 | 6.77 |
 
+Slide text (the DOM), every text token on every background the deck uses (`workshop/artifacts/02/contrast.txt`):
+
+| Token | on --slide, --card, --card2 (light) | on --water (light) | on --slide, --card, --card2 (dark) | on --water (dark) |
+|---|---|---|---|---|
+| `--ink` | 13.65, 13.92, 12.65 | 11.04 | 15.28, 13.46, 14.25 | 9.33 |
+| `--muted` | 6.94, 7.08, 6.43 | 5.61 | 8.75, 7.70, 8.16 | 5.34 |
+| `--cat` | 5.36, 5.47, 4.97 | 4.33 | 7.68, 6.77, 7.17 | 4.69 |
+| `--an` | 6.66, 6.79, 6.17 | 5.38 | 8.49, 7.48, 7.92 | 5.18 |
+| `--e` | 6.88, 7.01, 6.37 | 5.56 | 8.08, 7.11, 7.53 | 4.93 |
+| `--accent` | 8.04, 8.20, 7.45 | 6.50 | 8.91, 7.85, 8.31 | 5.44 |
+| `--ok`, `--bad` | 5.55 to 6.17 | 4.90, 4.84 | 7.17 to 9.77 | 5.96, 4.97 |
+
 `--cat` on light `--water` measures 4.33, under 4.5: no `--cat` text sits on water (the tags hang 36 px below the panel). Fills are
 reported, not gated (light: `--water` 1.25, `--metal` 4.97, H 1.10, Cl 2.70, F 1.64 on the panel; every sphere has a 2 px `--ink`
 edge and its symbol).
@@ -152,6 +172,10 @@ check), the Vocabulary table (every word card's term and Spanish word for word),
 and the period split ([1, 13], [14, 26]) against the registry, the rate slide's review lines, the 77 registry `mentions` and the
 footer cues (copied from `xcheck.js`'s shared part). Dry run: README's 9.1 example. 9.2 to 9.5 register `"form": "unit9"` and
 `"script": "audits/xcheck-unit9.js"` with their own section, next, objectives and teks_rows.
+
+**The teacher's decisions of 2026-12-25 (the gate of step 01):** the deck is accepted as it is; the Unit 9 blueprint stays without
+deck lines (and its periods cell stays "Not stated"), so the cross-check stays form "unit9" in `audits/xcheck-unit9.js`. Decks 9.2
+to 9.5 use the same form unless the teacher adds deck lines to the blueprint; then a form that reads them (as "unit6") replaces it.
 
 ## The bench
 
@@ -176,6 +200,11 @@ speed), then `python3 suite.py 9 1 --deck <scratch deck> --only walk,back,fonts,
 Reuse: the `pass` scene engine (species table with CCCBDB geometries, `TURN`, the role rule, the equation size search, the water
 panel, the speed cap), the `lamp` drawing (strong and weak electrolytes), the color code and legend above, the caption rule, the
 cross-check form "unit9", `facts.js`'s pattern (every number and word re-derived from the lesson page), `chem.js` and `zoomchecks.js`.
+
+**Lesson 9.4, case m-3:** its feedback reads "Both are 0.050 M." on this branch (`unit9/lesson-9-4.html`, fixed in 4ba678e), but the
+mockup source `origin/staging/unit-9` (read by `mockups/ui2/build.sh 9`) still reads "Both are 0.010 M."
+(`_staging/unit-9/src/lessons/94/missions.js`). This workshop did not push that branch (the teacher's word), so whoever next
+updates it carries the fix. Deck 9.4 must read its numbers from `unit9/lesson-9-4.html`.
 Copy, do not import: each lesson's `sims.html` stands alone.
 
 Lessons of the first full run (fixed before the gate): the readability audit counts each piece of a formula cut by a subscript or a
