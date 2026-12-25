@@ -1,6 +1,6 @@
-turn: orchestrator
-step: merge (merge prep: FINAL.md written, workshop/artifacts removed, kept in history at 5e10b2dc; next the merge into main with --no-ff)
-waiting_for: nothing
+turn: done
+step: merged (deck 9.1 merged into main as 95437e16, --no-ff, 2026-12-25; recorded under GATE MESSAGE)
+waiting_for: nothing (the workshop is finished; a new workshop starts from main)
 
 ## Handoff to a new orchestrator session
 
@@ -128,3 +128,27 @@ To the managing session (the parent of session_01Wzg9afyM1V5pJU94uPtH4x), 2026-1
 8. **Merge prep:** as earlier workshops did, `workshop/artifacts` (about 17 MB) can come out before the merge and stay in history.
 
 I stop here. No merge and no push to main until your reply says so.
+
+### After the gate: the merge (2026-12-25)
+
+- **Merge commit `95437e16`** on `main` (`--no-ff`, from `claude/workshop-unit9-9-1` at 8f150cae), pushed. Main was at dea4eb51 (deck 11.1, merged first at 1c8235de).
+- **Deck `unit9/slides-9-1.html`: md5 `80317d1e0548f3727112bd9c0925118a`**, 320,663 bytes, unchanged since the gate.
+- **Final suite** (step 02, review 02): `suite.py 9 1 --theme both --matrix --strict-gaps --small-screens-warn`, **23 of 23 pass**.
+  - walk at rest 197 of 197 in each theme, 0 at the ceiling
+  - zoom: 0 bare text out; matrix 12 cells x 214 = 2,568 states a theme, 0 fails, 0 gap warnings
+  - layout: 0 overlaps
+  - xcheck: 127 of 127
+  - Small screen, waived by the teacher's rule: none.
+- **Before the merge:** main merged into the branch twice more: 745ebed2 (decks 8.4, 8.5, 8.6) at d0b82b11 and dea4eb51 (deck 11.1) at 5e10b2dc. Every registry entry appears once (31, 9.1 last); README, log and every workshop's files and `unit.json` entries are kept. All 31 registered decks rebuild byte-identical, checked again on the merged tree.
+- **Changed after the gate:**
+  - none to the deck;
+  - the Slides links switched on (the `unit9/index.html` tile, the `unit9/lesson-9-1.html` top bar) and `"9.1": "slides-9-1.html"` in `mockups/ui2/units/9/unit.json` (7d9bf6f9);
+  - `docs/handoff-9-1.md` brought to its final state (dark-theme contrast, the teacher's decisions, the lesson 9.4 m-3 staging note);
+  - `workshop/FINAL.md` written;
+  - `workshop/artifacts` removed (kept in history at 5e10b2dc).
+- **The teacher's other items:**
+  - the blueprint is unchanged (no deck lines; the periods cell stays "Not stated");
+  - no tracked copy under `mockups/ui2` held the m-3 line (Unit 9's mockup source is `origin/staging/unit-9`), so there was nothing to fix there;
+  - `staging/unit-9` was not pushed; this is noted in the handoff;
+  - `unit9/blueprint.html` and the lesson-9-4 fix are carried by the merge;
+  - `suite.py` keeps the two-line hook and main's changes.

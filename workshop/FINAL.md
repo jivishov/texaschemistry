@@ -8,7 +8,7 @@
 - **The teacher's word:** the session that started this workshop, `session_01Wzg9agktSKSA8fCFQ3Thgd`, relayed the teacher's start message, the screen rule and the teacher's reply to the gate. Those messages counted as the teacher's word.
 - **No rejected deck:** `unit9/slides-9-1.html` did not exist at setup, so nothing went to `unit9/old-slides/`.
 
-**Status:** ready to merge into `main` (`--no-ff`). The teacher's reply to the gate, 2026-12-25, says:
+**Status:** merged into `main` on 2026-12-25 as merge commit **`95437e16`** (`--no-ff`). The teacher's reply to the gate, 2026-12-25, says:
 
 > "Accept. No changes to the deck (md5 80317d1e0548f3727112bd9c0925118a). Judgment calls 1 to 6 stand, including the Unit 9 color code and the "unit9" cross-check form in its own file."
 
