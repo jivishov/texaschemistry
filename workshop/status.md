@@ -1,6 +1,6 @@
-turn: teacher (gate)
-step: gate (8.4): deck built and accepted by own review; final step waits for the teacher
-waiting_for: the managing session's reply to the GATE MESSAGE
+turn: implementer (step 02)
+step: 02 (8.4): final step (gate accepted by the managing session; main b2faae0e merged in as 313f4abd), brief 02
+waiting_for: reports/02-final-8-4.md
 
 ## Handoff to a new orchestrator session
 
