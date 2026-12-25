@@ -47,9 +47,10 @@
 .leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
 .leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
 .leftcol>.stack>.sim{min-height:0}
-/* new in 8.4: the model caption lines under slide 19's picture keep their row while empty (the trace fills them on entering a stage) */
-.leftcol>.simcap{flex:none;min-height:1.2em}
-/* slide 13 (t-summary tfill): the two ions with their waters and the caption in the left column (900 px), the chain of five steps, then
+/* new in 8.4: the model caption lines under slide 19's picture keep their row while empty (the trace fills them on entering a stage);
+   the two lines zoom as one unit (a .capgrp, as in the band of slides 15 and 16) */
+.leftcol>.capgrp{flex:none;display:flex;flex-direction:column;gap:2px}.leftcol>.capgrp>.simcap{min-height:1.2em}
+/* slide 13 (t-summary tfill): the two cubes (cube sum) in the left column, the chain of five steps, then
    the write card, in a 540 px column right (css-71's grid) */
 #s13>.body,.t-summary.tfill>.body.s13g{display:grid;grid-template-columns:minmax(0,1fr) 540px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
 .pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}.pcol>.simcap{flex:none}
@@ -105,7 +106,8 @@
 .legend i.i-t{background:var(--temp);color:var(--slide)}.legend i.i-a{background:var(--area);color:var(--slide);padding:0 10px}
 .legend>.lg{font-weight:700;color:var(--muted)}.f8-cut{background:var(--cut)}
 .legend>.lbr{flex-basis:100%;height:0;padding:0;margin:-5px 0}
-.legend sup{font-size:22px;line-height:1;vertical-align:12px}
+/* the raised ² of "cm²" (34 px, the shared sup rule) stays inside the legend: room above its first row */
+#s05-leg{padding-top:26px}
 .k-t20{stroke:var(--t20)}.k-t80{stroke:var(--t80)}.f-cut{fill:var(--cut)}
 /* slide 5: the seventh word card alone on its frame fills the room (new in 8.3) */
 .t-words .words.w1{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}

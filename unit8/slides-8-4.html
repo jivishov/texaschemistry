@@ -419,9 +419,10 @@ html.flow #foot,html.flow #prog{display:none}
 .leftcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
 .leftcol>.stack,.leftcol>.sim{flex:1;min-height:0}
 .leftcol>.stack>.sim{min-height:0}
-/* new in 8.4: the model caption lines under slide 19's picture keep their row while empty (the trace fills them on entering a stage) */
-.leftcol>.simcap{flex:none;min-height:1.2em}
-/* slide 13 (t-summary tfill): the two ions with their waters and the caption in the left column (900 px), the chain of five steps, then
+/* new in 8.4: the model caption lines under slide 19's picture keep their row while empty (the trace fills them on entering a stage);
+   the two lines zoom as one unit (a .capgrp, as in the band of slides 15 and 16) */
+.leftcol>.capgrp{flex:none;display:flex;flex-direction:column;gap:2px}.leftcol>.capgrp>.simcap{min-height:1.2em}
+/* slide 13 (t-summary tfill): the two cubes (cube sum) in the left column, the chain of five steps, then
    the write card, in a 540 px column right (css-71's grid) */
 #s13>.body,.t-summary.tfill>.body.s13g{display:grid;grid-template-columns:minmax(0,1fr) 540px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:stretch}
 .pcol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}.pcol>.sim{flex:1 1 auto;min-height:0}.pcol>.simcap{flex:none}
@@ -477,7 +478,8 @@ html.flow #foot,html.flow #prog{display:none}
 .legend i.i-t{background:var(--temp);color:var(--slide)}.legend i.i-a{background:var(--area);color:var(--slide);padding:0 10px}
 .legend>.lg{font-weight:700;color:var(--muted)}.f8-cut{background:var(--cut)}
 .legend>.lbr{flex-basis:100%;height:0;padding:0;margin:-5px 0}
-.legend sup{font-size:22px;line-height:1;vertical-align:12px}
+/* the raised ² of "cm²" (34 px, the shared sup rule) stays inside the legend: room above its first row */
+#s05-leg{padding-top:26px}
 .k-t20{stroke:var(--t20)}.k-t80{stroke:var(--t80)}.f-cut{fill:var(--cut)}
 /* slide 5: the seventh word card alone on its frame fills the room (new in 8.3) */
 .t-words .words.w1{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
@@ -2165,7 +2167,7 @@ window.__data84={T10,SUCROSE,DIS,cs,SAMP,run:(k,s)=>{const r=run(k,s);return {g:
     <div class="ptrow rows b11" id="s09-row" data-label="caption"><div class="stack">
       <p class="caprow" id="s09-p0" data-label="the same mass">A sugar cube and the same mass of granulated sugar.</p>
       <p class="caprow" id="s09-p1" data-label="into water">Each goes into the same water. Neither is stirred.</p>
-      <p class="caprow" id="s09-p2" data-label="predict">Which is gone first?</p>
+      <p class="caprow" id="s09-p2" data-label="predict">Neither is stirred. Which is gone first?</p>
       <p class="caprow" id="s09-p3" data-label="grains gone">The grains are gone. The cube is still there.</p>
     </div><p class="simcap lbl" id="s09-row-m0" data-cap="s09-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
     <div class="pcover" id="s09-cv" data-label="rule"><div class="card rule reg" id="s09-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Dissolving happens at the surface.</p><p class="big">More surface open to water: faster.</p></div></div>
@@ -2445,7 +2447,7 @@ window.__data84={T10,SUCROSE,DIS,cs,SAMP,run:(k,s)=>{const r=run(k,s);return {g:
     </div><p class="simcap lbl" id="s17-row-m0" data-cap="s17-sim" data-k="0" data-label="model caption" data-zoom="caption"></p></div>
     <div class="pcover" id="s17-cv2" data-label="the variables"><table class="tbl var" id="s17-tbl" data-label="the variables"><tbody>          <tr><th>independent variable</th><td>stirring</td></tr>
           <tr><th>dependent variable</th><td>the time until all the sugar dissolves</td></tr>
-          <tr><th>controlled variables</th><td>the mass of sugar, the grain size, the volume of water, the temperature</td></tr></tbody></table></div>
+          <tr><th>controlled variables</th><td>the mass of sugar, the grain size, <br>the volume of water, the temperature</td></tr></tbody></table></div>
     <div class="pcover" id="s17-cv3" data-label="rule"><div class="card rule reg" id="s17-rule2" data-label="rule"><p class="tag">Rule</p><p class="big">Measure the rate, not the amount.</p><p class="big">Time each beaker until all dissolves.</p></div></div>
     <div class="pcover pchk" id="s17-cq" data-label="check">      <div class="card check" id="s17-check" data-label="check">
         <p class="tag">Check</p>
@@ -2507,7 +2509,7 @@ window.__data84={T10,SUCROSE,DIS,cs,SAMP,run:(k,s)=>{const r=run(k,s);return {g:
   <div class="body">
     <div class="leftcol"><div class="stack">
       <div class="sim" id="s19-sim" data-sim="trace" aria-label="A chart from 0 to 250 grams per 100 grams of water against time from 0 to 400 model units. A stirred jar of 300 grams of sugar in 150 grams of water at 20 degrees Celsius, 200 grams per 100 grams, levels off at 200 grams, below the solubility of 203.9 grams. Then a stirred jar of 90 grams of sugar in 40 grams of water at 30 degrees, 225 grams per 100 grams, levels off at the solubility, 219.5 grams."></div>
-    </div><p class="simcap lbl" id="s19-m0" data-cap="s19-sim" data-k="0" data-label="model caption" data-zoom="caption"></p><p class="simcap lbl" id="s19-m1" data-cap="s19-sim" data-k="1" data-label="model caption" data-zoom="caption"></p></div>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions"><p class="simcap lbl" id="s19-m0" data-cap="s19-sim" data-k="0" data-label="model caption"></p><p class="simcap lbl" id="s19-m1" data-cap="s19-sim" data-k="1" data-label="model caption"></p></div></div>
     <div class="col acc" id="s19-col">
       <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
         <li><span class="k">1.</span><span>Scale the sugar to 100&nbsp;g of water.</span></li>

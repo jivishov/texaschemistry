@@ -374,7 +374,7 @@ S.append(slide('s08','t-concept wide','Stirring','Stirring','Reading §8.4.1',f'
   dict(show='s08-ans',hide='s08-q',cls={'s08-c':'right','s08-check':'done'},note='The question steps back for the answer line. ' + ans_note('C','the water right at its surface fills with dissolved sugar, which slows further dissolving; stirring brings fresh water.',[('A','it cannot start','it starts at once; the random motion of the water slowly brings fresh water.'),('B','colder','stirring does not change the temperature here; it changes which water touches the lump.')]))]))
 # ---------- 9 a cube and grains (wide; the cube and the heap over b11; the rule card and the cards after drop; the check alone)
 S.append(slide('s09','t-concept wide','A cube and grains','Surface area','Reading §8.4.1',f'''    {sim('s09-sim','pieces','A drawing: a sugar cube and a heap of granulated sugar of the same mass. Then each goes into a beaker of the same water, neither stirred. Then the grains are gone and the cube is still there.')}
-{band('s09-row','b11',caps('s09',[('A sugar cube and the same mass of granulated sugar.','the same mass'),('Each goes into the same water. Neither is stirred.','into water'),('Which is gone first?','predict'),('The grains are gone. The cube is still there.','grains gone')]),'s09-sim')}
+{band('s09-row','b11',caps('s09',[('A sugar cube and the same mass of granulated sugar.','the same mass'),('Each goes into the same water. Neither is stirred.','into water'),('Neither is stirred. Which is gone first?','predict'),('The grains are gone. The cube is still there.','grains gone')]),'s09-sim')}
 {cover('s09-cv',rulecard('s09-rule',['Dissolving happens at the surface.','More surface open to water: faster.']),'rule')}
 {cover('s09-cv2',card('s09-c1','Like the towels','Like the towels: more surface changed how fast, not how much.','like the towels'),'card')}
 {cover('s09-cv3',card('s09-c2','Grinding','Grinding keeps the mass the same. It does not change how much can dissolve.','grinding'),'card')}
@@ -569,7 +569,7 @@ S.append(slide('s16','t-concept wide','A jar with 250 g of sugar','Rate and solu
   dict(hide='s16-cv2',show=['s16-cq2','s16b-check'],note='Hands up for A, B or C. The check stands alone. Hint: think of Lesson 8.3.'),
   dict(show='s16b-ans',hide='s16b-q',cls={'s16b-c':'right','s16b-check':'done'},note='The question steps back for the answer line. ' + ans_note('C','oxygen falls from 14.62 mg/L at 0 °C to 7.56 mg/L at 30 °C (Lesson 8.3): warmer water holds less of a gas.',[('A','sugar more','that supports the claim for sugar; look for a substance that dissolves less when warm.'),('B','grains faster','that is about surface area, not about heating.')]))]))
 # ---------- 17 testing stirring (wide; the rule card first; the beakers over b11; the variables table; the rule card; the check alone)
-VT = [('independent variable','stirring'),('dependent variable','the time until all the sugar dissolves'),('controlled variables','the mass of sugar, the grain size, the volume of water, the temperature')]
+VT = [('independent variable','stirring'),('dependent variable','the time until all the sugar dissolves'),('controlled variables','the mass of sugar, the grain size, <br>the volume of water, the temperature')]
 vtr = '\n'.join(f'          <tr><th>{a}</th><td>{b}</td></tr>' for a, b in VT)
 S.append(slide('s17','t-concept wide','Testing stirring','Fair test','Reading §8.4.4',f'''{cover('s17-cv',rulecard('s17-rule',['A fair test changes only one variable.','Everything else stays the same.']),'rule')}
     {sim('s17-sim','fair','Two beakers, A and B, each with 5 grams of sugar on its floor and the same volume of water, chips under each: A hot water and stirred, B cold water and not stirred. Then both differences ringed. Then the plan fixed: both at 20 degrees Celsius, and only B stirred. Then next day, neither beaker has any solid left.')}
@@ -629,7 +629,7 @@ YD = [('1. 220 g of sugar in 100 g of water at 20 °C (203.9 g per 100 g). How m
 ydr = '\n'.join(f'        <tr><td><span class="yq">{q}</span><span class="yfa"><span class="yf" id="s19-f{k+1}">{f}</span><span class="slot ya" data-b="s19-a{k+1}" data-label="answer {k+1}">{a}</span></span></td></tr>' for k, (q, f, a) in enumerate(YD))
 S.append(slide('s19','t-example w58','Checking a recipe: I do, we do, you do','Practice','Reading §8.4.3',f'''    <div class="leftcol"><div class="stack">
       {sim('s19-sim','trace','A chart from 0 to 250 grams per 100 grams of water against time from 0 to 400 model units. A stirred jar of 300 grams of sugar in 150 grams of water at 20 degrees Celsius, 200 grams per 100 grams, levels off at 200 grams, below the solubility of 203.9 grams. Then a stirred jar of 90 grams of sugar in 40 grams of water at 30 degrees, 225 grams per 100 grams, levels off at the solubility, 219.5 grams.')}
-    </div>{mcaps('s19-sim', [0, 1], 's19')}</div>
+    </div><div class="capgrp" data-zoom="caption" data-label="model captions">{mcaps('s19-sim', [0, 1], 's19').replace(' data-zoom="caption"', '')}</div></div>
     <div class="col acc" id="s19-col">
       <div class="card stepscard" id="s19-steps" data-label="steps"><p class="tag">Steps</p><ol class="steps">
 ''' + '\n'.join(f'        <li><span class="k">{k+1}.</span><span>{b}</span></li>' for k, b in enumerate(STEPS3)) + f'''</ol></div>

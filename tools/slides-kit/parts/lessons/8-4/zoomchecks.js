@@ -17,9 +17,10 @@ module.exports=(rec,{has,cnt})=>{
   /* the caption row of each picture frame: slide -> frame -> the row shown */
   const CAP={6:{1:0,4:1},7:{0:0,1:1,2:2},8:{0:0,1:1,2:2},9:{0:0,1:1,2:2,3:3},10:{1:0},11:{1:0,2:1,3:2,4:3},12:{0:0,1:1,5:2,7:3},15:{0:0,1:1,2:2,3:3,7:4,8:5},16:{0:0,1:1,2:2,4:3,5:4,8:5,9:6},
     17:{1:0,2:1,3:2,4:3,6:4,7:5},18:{0:0,1:1,2:2}};
-  /* the model caption (plan section 4): every particle sketch, the pieces, the traces but the tea glasses alone (two lines, as one group on
-     slides 15 and 16, two units in slide 19's column), the repeats; none on the towels' band, the tea, the cube or the beakers' plan */
-  const MCAP={6:[1,4],7:rg(0,2),8:rg(0,2),9:rg(0,3),10:[1],15:[1,2,3,7,8],16:[0,1,2,4,5,8,9],18:[2]};
+  /* the model caption (plan section 4): every particle sketch, the pieces, the traces but the tea glasses alone (two lines, one unit:
+     the group in the band of slides 15 and 16 and under slide 19's chart), the repeats; none on the towels' band, the tea, the cube or
+     the beakers' plan */
+  const MCAP={6:[1,4],7:rg(0,2),8:rg(0,2),9:rg(0,3),10:[1],15:[1,2,3,7,8],16:[0,1,2,4,5,8,9],18:[2],19:rg(0,9)};
   return [
   [`every animation host is a unit with fill 0.6 or more on every frame that shows it (${Object.keys(H).length} slides, ${nHF} host-frames)`,nHF===67&&Object.entries(H).every(([s,o])=>Object.entries(o).every(([id,v])=>v.every(f=>anim(+s,f,id))))&&rec.filter(r=>r.kind==='animation').length===nHF],
   ['every animation unit and sub-unit fills 0.6 or more',rec.filter(r=>r.kind==='animation'||r.kind==='part').every(r=>r.fill>=.6)],
@@ -27,8 +28,8 @@ module.exports=(rec,{has,cnt})=>{
     &&rows(17,5,'s17-tbl')===3&&!has(17,5,r=>r.kind==='animation')],
   [`every check stands alone (${CHECK.length}, two on slide 16): a unit on its question frame and its answer frame, with no animation unit`,CHECK.every(([s,f,p])=>[f,f+1].every(q=>kind(s,q,'check',p+'-check')&&!has(s,q,r=>r.kind==='animation')&&cnt(s,q,r=>r.kind==='check')===1))],
   ['the caption row of each picture frame is a unit',Object.entries(CAP).every(([s,o])=>Object.entries(o).every(([f,k])=>kind(+s,+f,'caprow',sid(s)+'-p'+k)))],
-  ['the model caption is a unit on every frame that shows it, and nowhere else; slide 19 its two lines on frames 0 to 9',Object.entries(MCAP).every(([s,v])=>v.every(f=>kind(+s,f,'caption')))
-    &&rg(0,9).every(f=>kind(19,f,'caption','s19-m0')&&kind(19,f,'caption','s19-m1'))&&rec.filter(r=>r.kind==='caption').length===Object.values(MCAP).reduce((a,v)=>a+v.length,0)+20],
+  ['the model caption is a unit on every frame that shows it, and nowhere else; the two lines of the traces one unit (slides 15, 16 and 19)',Object.entries(MCAP).every(([s,v])=>v.every(f=>kind(+s,f,'caption')))
+    &&[15,16,19].every(s=>MCAP[s].every(f=>kind(s,f,'caption','capgrp')))&&rec.filter(r=>r.kind==='caption').length===Object.values(MCAP).reduce((a,v)=>a+v.length,0)],
   ['slides 2 and 3: the band card with the picture on every frame that shows it; slide 3 the prediction card (frame 1), the CK-12 card (3), the two questions (4) and the driving question (5)',
     rg(0,5).every(f=>kind(2,f,'card','s02-band'))&&[0,2].every(f=>kind(3,f,'card','s03-band'))&&kind(3,1,'card')&&kind(3,3,'card','s03-tp')&&kind(3,4,'card','s03-tq')&&kind(3,5,'prompt','s03-dq')],
   ['slide 4: each Predict now question a check unit on its frame, with the scale',rg(0,2).every(f=>kind(4,f,'check','s04-q'+(f+1))&&kind(4,f,'scale'))],
