@@ -8,6 +8,8 @@ waiting_for: reports/01a-fix-8-4.md
 
 **Step 00 done, 2026-12-25:** lesson sheet `lessons/8-4.md`; plan revision 2 `plan/8-4.md` (26 slides, 12 checks, 7 animations in 41 stages; the fidelity review of revision 1 is applied, section 6 call 14); brief `briefs/01-deck-8-4.md`. Step 01 (implementer, effort xhigh) builds in three phases with checkpoint commits P1 bench, P2 deck, P3 suite and handoff; its progress is in `workshop/artifacts/01/progress.md`. If this session stops mid-step: read that file and `git log`, then start a new implementer on brief 01 from the last checkpoint.
 
+**Step 01 done, 2026-12-25:** report 01 (af05e2b9, deck e6d64397, light suite 16 of 17) reviewed in `reviews/01-deck-8-4.md`: fix round 01a (`briefs/01a-fix-8-4.md`, effort high), three fixes. After 01a: review the fix report, then write the GATE MESSAGE below and end the turn.
+
 To resume: read ASSIGNMENT.md, this file, `workshop/log.md` (the 8.4 lines at the end), then `lessons/8-4.md` and `plan/8-4.md` if they exist, and continue at the step named above.
 
 ### Reference md5s (must stay)
