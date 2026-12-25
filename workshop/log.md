@@ -498,3 +498,4 @@
 2026-12-25 orchestrator 00 (3.3): setup on main e92ceec, branch claude/workshop-unit3-3-3; rejected unit3/slides-3-3.html (25947058) moved unread to unit3/old-slides/; build --all: 32 decks byte-identical; xcheck --dry l33 every item found (three C.5(C) rows); ASSIGNMENT.md and status.md rewritten for 3.3.
 - 2026-12-25 orchestrator 00: lesson sheet and plan 3.3 revision 2 (fidelity review, calls 14 to 23); briefs 01 and 02; step 02 (deck 3.3) started while step 01's suite runs.
 - 2026-12-25 step 01 (teacher's 3.2 fix): suite 23 of 23 both themes with the matrix; review 01 accepted; committed d58ecfd; new 3.2 md5 bd5dacca03b256d8fb71ee3c00f0ebbc.
+- 2026-12-25 step 02 (deck 3.3): built 67e48219, light suite 16 of 17 (xcheck: the 12 old blueprint lines only); review 02 accepted with three fixes; brief 02a (plan call 24).
