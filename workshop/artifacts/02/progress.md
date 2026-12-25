@@ -20,9 +20,9 @@ Accepted deck: f5d3bc6b2b14db121cd480f15ae9f48c.
 - [x] `contrast.txt`: chem.js VERBOSE light and dark on dd1ab0b7; 18 of 18 rows of 01's sheet, all PASS, values unchanged; chem 436 in each theme.
 - [x] Item 3 and item 4 logs: `suite-light-item3.txt`, `suite-dark-item4.txt`, `zoom-matrix-light-fix1.txt`.
 - [x] Checkpoint commit after the dark run (this file's commit).
-- [ ] Item 5: final suite, both themes, matrix, strict flags (`run-final.sh`, out `final`).
-- [ ] Item 5: final suite, both themes, matrix, strict flags.
-- [ ] Item 6: frame text diff (if anything changed); build every deck with `--out`; `build-all.txt`.
-- [ ] Item 7: README lines; `readme.diff`.
-- [ ] Item 8: handoff final state.
-- [ ] Report, final commit, artifacts removal commit.
+- [x] Item 5: final suite, both themes, matrix, strict flags (`run-final.sh`, out `final`): 23 of 23, 2,537 s, exit 0 (`final-suite.txt`). Matrix per theme (`matrix-light.txt`, `matrix-dark.txt`): projector 0, laptop 0, tablet 3 (s5f6 legend, 3 px, waived). Layout 0 in both themes; chem 436 in both.
+- [x] Sheets: `deck-contact-*`, `deck-zoomsheet-*` (JPEG, under 800 KB), `zoomsheet-s3f2-light.jpg` and `-dark.jpg` (s3f2 card: one caption line).
+- [x] Item 6: `frame-text-diff.txt` (no text difference; walk records equal); `build-all.txt` (26 of 26 equal to status.md; 8.6 dd1ab0b7; git clean). `projected-lines.txt` (the four fixed lines unzoomed, same line and box).
+- [x] Item 8: handoff state line, contrast note, chem 436, layout lesson 11.
+- [x] Report `workshop/reports/02-final-8-6.md`.
+- [ ] Final commit, push; then `git rm -r -q workshop/artifacts`, commit, push. (Item 7, the README lines, went into checkpoint 79de55d1.)
