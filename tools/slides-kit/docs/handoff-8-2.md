@@ -109,6 +109,10 @@ Every number is the page's: `facts.js` reads `unit8/lesson-8-2.html`, its text a
 - `chem.js` (336 checks) has 8.1's shape, and adds: the checks against the lesson sheet's items (stem and options equal, or a difference named as "plan" or "cut", a cut always shorter), contrast tables written for both themes, and the atoms' label colors on their fills.
 - `zoomchecks.js` (19 checks) is written from the measured zoom records, not before them.
 
+## Blueprint lines (added at step 02)
+
+8.2 added the three things of `handoff-8-1.md`, "Blueprint form", to `unit8/blueprint.html`: the Slides column of `l82`'s objectives (6 to 8; 9, 10; 11, 12, 15; 16 to 18), the deck line after the item bank, and the last cell of the C.11(B) electrolytes row, "Deck 8.2, slides 6 to 12, 15 to 18". The Teach line now reads "Teacher decks of 26 slides in Lessons 8.1 and 8.2; …" and the note under the matrix "(Lessons 8.1 and 8.2 so far)". A later lesson adds itself to both sentences and keeps the earlier lessons' words; at a merge, adjacent rows that each gained a cell meet as one conflict: keep every cell. xcheck: 111 of 111.
+
 ## Layout lessons, for 8.3 to 8.6
 
 1. **Ion sizes.** 8.1's ion discs (Na⁺ and Ca²⁺ 85 px, Cl⁻ 151 px across, Shannon's 102 : 181) keep the unit's picture of an ion, and a smaller disc cannot hold a 36 px "Na⁺". The cell holds 8 ions and two plates only by scaling every disc down, to 0.81 at the least, when its room is short. Shrink the picture, never the ions' ratio.
