@@ -5,8 +5,8 @@ Branch `claude/workshop-unit1-1-2`, started at aaef2cd9 (clean tree).
 
 | Item | State | Last passing check | Commit |
 |---|---|---|---|
-| 0 reference md5s | done | `build.py --all` exit 0, 34 decks; `md5sum -c md5-merged.txt` 34 OK; 1.2 = 246e4ac5673ff6e13181698c3f071418; tree clean | (this checkpoint) |
-| 1 xcheck before the blueprint | next | | |
+| 0 reference md5s | done | `build.py --all` exit 0, 34 decks; `md5sum -c md5-merged.txt` 34 OK; 1.2 = 246e4ac5673ff6e13181698c3f071418; tree clean | 03f15b99 |
+| 1 xcheck before the blueprint | done | walk light 193 of 193 at rest; xcheck 76 of 94, 18 FAIL; sorted PASS/FAIL lines = 01b's (diff empty) | (this checkpoint) |
 | 2 blueprint numbers | | | |
 | 3 stale CSS comment | | | |
 | 4 Slides links, unit.json | | | |
@@ -16,4 +16,4 @@ Branch `claude/workshop-unit1-1-2`, started at aaef2cd9 (clean tree).
 | 8 fixes recheck | | | |
 | 9 rebuild check, handoff, README | | | |
 
-Next step: item 1, `suite.py 1 2 --only walk,xcheck --theme light --strict-gaps --small-screens-warn --out <scratch>/xc-before`.
+Next step: item 2, the ten blueprint line edits (`artifacts/02/ref/blueprint-expected-diff.txt`).
