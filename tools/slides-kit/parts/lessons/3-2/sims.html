@@ -215,10 +215,16 @@ function mkSim(host,spec){const st=stats();let last={};const S=spec.stages,PL=sp
     if(!I.dry&&I.from&&I.from!==s&&I.k<1&&S.includes(I.from))prev=new Set(spec.plan(g0(),I.from,R,spec.params[I.from],Object.assign({},I,{stage:I.from,dry:true,playing:false}),stats()).parts.map(q=>q.key));
     paintParts(g,L,prev,I,playing);
     if(!I.dry)last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],facts:L.facts,fits:L.fits,texts:said_.slice(),minShape:st.min,playing};SAID=I.dry?sv:null}
-  return D.canvasSim(host,{stages:S,params:spec.params,dur:spec.dur,draw,
+  const api=D.canvasSim(host,{stages:S,params:spec.params,dur:spec.dur,draw,
     units:(p,I)=>{const R=room(host,I);const B=drawn(draw,p,I);return fitCrops(apart(enclose(spec.plan(g0(),I.stage,R,p,Object.assign({},I,{dry:true,playing:false}),stats()).units,B)),B,host)},
     meta:(p,s)=>{const cur=last.stage===s;return Object.assign({stage:s,play:PL[s]||null,live:false},spec.meta?spec.meta(s):{},
-      {room:cur?last.room:null,R:cur?last.R:null,fits:cur?last.fits:null,facts:cur?last.facts:null,texts:cur?last.texts:null,minShape:cur?last.minShape:null})}})}
+      {room:cur?last.room:null,R:cur?last.R:null,fits:cur?last.fits:null,facts:cur?last.facts:null,texts:cur?last.texts:null,minShape:cur?last.minShape:null})}});
+  /* for the bench's crop check: each zoom unit as the painter declares it, the chips' boxes of the dry render, and the crops */
+  api.cropInfo=()=>{const s=api.get(),I={w:host.clientWidth,h:host.clientHeight,stage:s},p=spec.params[s],R=room(host,I);
+    const dec=spec.plan(g0(),s,R,p,Object.assign({},I,{from:s,k:1,t:0,dry:true,playing:false}),stats()).units,B=drawn(draw,p,I),U=api.units();
+    const bb=u=>({label:u.label,x0:u.x,y0:u.y,x1:u.x+u.w,y1:u.y+u.h,pad:u.pad||0});
+    return {decl:dec.map(bb),U:U.map(bb),B:B.map(b=>({x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1,t:b.t,s:b.s})),chips:B.filter(b=>b.t==='label'&&(b.s==='chip'||b.s==='count')).map(b=>({x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1}))}};
+  return api}
 const ease=u=>.5-.5*Math.cos(Math.PI*clamp(u,0,1));
 const P0=S=>Object.fromEntries(S.map(s=>[s,{k:1}]));
 /* the caption under a picture (36 px --muted, left), one or more lines, wrapped to the room; returns its top */
@@ -379,7 +385,7 @@ D.sim('bond',function(host){
       "Cl 102 pm"), rjump (an arrow from Cl to K, "a new period: up to 203 pm"). Ionization energy: iall, ipeaks (the noble gases ringed
       with symbols, "highest: the noble gases"; group 1 labeled with symbols, "lowest: group 1"), iacross (period 3 banded, "Na 496
       kJ/mol", "Ar 1521 kJ/mol"), idown (group 1 joined by a dashed guide, "Li 520 kJ/mol", "Cs 376 kJ/mol"), idips (B and O ringed,
-      "B 801 below Be 900", "O 1314 below N 1402"), iark (a zoom of Z 16 to 21, every point labeled with its symbol and value: Ar above
+      "B 801 below Be 900", "O 1314 below N 1402"), iark (a zoom of Z 16 to 21, every point labeled with its symbol and value, the unit in the axis title: Ar above
       K). No stage labels rubidium's radius or bromine's ionization energy. Chips and labels are placed by a search for the nearest free
       spot: clear of every point, every line segment, every ring and band edge and every label placed before.
    stages: r23, rall, rteeth, racross, rjump, iall, ipeaks, iacross, idown, idips, iark */
@@ -390,11 +396,11 @@ const GQ={r:{f:rad,max:250,step:50,tok:'rad',title:GRT.yr,src:CAP.srcR},i:{f:ien
 const vchip=(z,f,u,tok)=>[[SYM[z-1]+' ','ink'],[f(z)+(u?' '+u:''),tok]];
 const GLAY={};
 D.sim('graph',function(host){
-  function box(g,R,capN,ymax){const top=R.y0+58,bot=R.y1-capH(capN)-8-44-48,left=R.x0+8+lineW(g,String(ymax))+36,right=R.x1-24;return {x0:left,x1:right,y0:top,y1:bot,fits:bot-top>=260}}
+  function box(g,R,capN,ymax){const top=R.y0+70,bot=R.y1-capH(capN)-8-44-48,left=R.x0+8+lineW(g,String(ymax))+36,right=R.x1-24;return {x0:left,x1:right,y0:top,y1:bot,fits:bot-top>=260}}
   function axes(g,B,xs,ys,X,Y,yl,ytok){g.line(B.x0,B.y1,B.x1,B.y1,g.c('ink'),4);g.line(B.x0,B.y0-10,B.x0,B.y1,g.c('ink'),4);
     xs.forEach(v=>{const x=X(v);g.line(x,B.y1,x,B.y1+12,g.c('ink'),3);lab(g,String(v),x,B.y1+36,{align:'center'})});
     ys.forEach(v=>{const y=Y(v);g.line(B.x0-12,y,B.x0,y,g.c('ink'),3);lab(g,String(v),B.x0-18,y,{align:'right'})});
-    lab(g,yl,B.x0-12,B.y0-40,{color:g.c(ytok)});lab(g,GRT.x,B.x1,B.y1+84,{align:'right',color:g.c('e')})}
+    lab(g,yl,B.x0-12,B.y0-50,{color:g.c(ytok)});lab(g,GRT.x,B.x1,B.y1+84,{align:'right',color:g.c('e')})}
   /* a segment against a box (the box grown by m) */
   function segHit(p,q,b,m){const x0=b.x0-m,x1=b.x1+m,y0=b.y0-m,y1=b.y1+m;let t0=0,t1=1;const dx=q.x-p.x,dy=q.y-p.y;
     for(const [pp,qq] of [[-dx,p.x-x0],[dx,x1-p.x],[-dy,p.y-y0],[dy,y1-p.y]]){if(pp===0){if(qq<0)return false}else{const r=qq/pp;if(pp<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}return true}
@@ -412,7 +418,7 @@ D.sim('graph',function(host){
     const segs=[];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(a.v!=null&&b.v!=null)segs.push([a,b])}
     const PR=zoom?30:10,O={boxes:pts.filter(p=>p.v!=null).map(p=>({x0:p.x-PR,x1:p.x+PR,y0:p.y-PR,y1:p.y+PR})),segs:segs.slice()};
     const gaps=pts.filter(p=>p.v==null).map(p=>p.z);
-    const lim={x0:B.x0+8,x1:B.x1-6,y0:B.y0-4,y1:B.y1-8},L={q,Q,B,X,Y,xs,ys,pts,segs,gaps,capL,zoom,rings:[],labels:[],chips:[],band:null,arrow:null,guide:null,ok:true};
+    const lim={x0:B.x0+8,x1:B.x1-6,y0:B.y0-4,y1:B.y1-8},L={ymax,q,Q,B,X,Y,xs,ys,pts,segs,gaps,capL,zoom,rings:[],labels:[],chips:[],band:null,arrow:null,guide:null,ok:true};
     const P=z=>pts.find(p=>p.z===z);
     const ring=z=>{const p=P(z);L.rings.push(p);O.boxes.push({x0:p.x-33,x1:p.x+33,y0:p.y-33,y1:p.y+33})};
     const put=(kind,s_,ax,ay,pref,extra)=>{const runs=Array.isArray(s_),w=kind==='label'?(runs?rlW(g,s_,36):lineW(g,s_)):chipW(g,runs?[s_]:s_),h=kind==='label'?40:56;
@@ -442,7 +448,7 @@ D.sim('graph',function(host){
     if(s!=='r23'&&q==='r'&&gaps.length){const gz=gaps.filter(z=>z>=21&&z<=30),ax=X((gz[0]+gz[gz.length-1])/2);put('chip',GRT.gap,ax,Y(55),[0,1],{gap:true})}
     L.fits=B.fits&&L.ok;GLAY[key]=L;return L}
   function plan(g,s,R,p,I,st){const L=lay(g,s,R),B=L.B,parts=[],units=[],facts={};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));const Q=L.Q,tok=Q.tok;
-    P('ax'+L.q+(L.zoom?'z':''),()=>{axes(g,B,L.xs,L.ys,L.X,L.Y,Q.title,tok)});units.push(unit(B.x0-90,B.y0-60,B.x1-B.x0+100,B.y1+104-(B.y0-60),'the axes'));
+    P('ax'+L.q+(L.zoom?'z':''),()=>{axes(g,B,L.xs,L.ys,L.X,L.Y,Q.title,tok)});units.push(unit(B.x0-90,B.y0-72,B.x1-B.x0+100,B.y1+104-(B.y0-72),'the axes'));
     P('frame',()=>{g.rrect(B.x0,B.y0-10,B.x1-B.x0,B.y1-B.y0+10,6,null,g.c('line'),2);st.add(Math.min(B.x1-B.x0,B.y1-B.y0+10));
       L.gaps.forEach(z=>{const c=g.ctx;c.fillStyle=g.c('line');c.fillRect(L.X(z)-2,B.y0-8,4,B.y1-B.y0+6)})});
     /* the line, one segment per part (a reveal fades in the new ones) */
@@ -451,7 +457,7 @@ D.sim('graph',function(host){
       else{c.beginPath();c.arc(q.x,q.y,7,0,2*Math.PI);c.fillStyle=g.c(tok);c.fill()}})});
     units.push(unit(B.x0-10,B.y0-14,B.x1-B.x0+20,B.y1-B.y0+24,L.zoom?'the zoom panel':'the line'));
     facts.points=L.pts.filter(q=>q.v!=null).map(q=>({z:q.z,v:q.v,x:Math.round(q.x*100)/100,y:Math.round(q.y*100)/100}));facts.gaps=L.gaps.slice();facts.q=L.q;
-    facts.scale={x0:B.x0,x1:B.x1,y0:B.y0,y1:B.y1,zspan:L.zoom?[15.4,21.6]:[0,57],ymax:L.zoom?1750:Q.max};
+    facts.scale={x0:B.x0,x1:B.x1,y0:B.y0,y1:B.y1,zspan:L.zoom?[15.4,21.6]:[0,57],ymax:L.ymax};
     facts.segments=L.segs.map(([a,b])=>[a.z,b.z]);facts.yTitle=Q.title;facts.range=[L.pts[0].z,L.pts[L.pts.length-1].z];
     if(L.rings.length){P('rings',()=>{L.rings.forEach(q=>{g.circle(q.x,q.y,30,null,g.c('accent'),4);st.add(60)})});facts.ringed=L.rings.map(q=>SYM[q.z-1])}
     if(L.band){const b=L.band;P('band',()=>{g.rrect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,16,null,g.c('accent'),4)});facts.band=L.q==='r'?3:3;units.push(unit(b.x0-8,b.y0-8,b.x1-b.x0+16,b.y1-b.y0+16,'period 3'))}
@@ -468,7 +474,7 @@ D.sim('graph',function(host){
   return mkSim(host,{stages:GRS,play:{},params:P0(GRS),dur:700,plan,
     meta:s=>{const q=s[0]==='r'?'r':'i',f=GQ[q].f,za=s==='iark'?16:1,zb=s==='iark'?21:s==='r23'?17:56,Z=[];for(let z=za;z<=zb;z++)Z.push(z);
       return {q,points:Z.filter(z=>f(z)!=null).map(z=>({z,sym:SYM[z-1],v:f(z)})),gaps:Z.filter(z=>f(z)==null),
-        g1max:RUNS.filter(([a,b])=>b<=56&&b-a>2).map(([a,b])=>SYM[runMax(rad,a,b)-1]),g1min:RUNS.filter(([a,b])=>b<=56&&b-a>2).map(([a,b])=>SYM[runMin(ien,a,b)-1]),
+        g1max:RUNS.filter(([a,b])=>b<=56&&b-a>2).map(([a,b])=>SYM[runMax(rad,a,b)-1]),g1min:RUNS.filter(([a,b])=>b<=56&&a>1).map(([a,b])=>SYM[runMin(ien,a,b)-1]),
         nobleMax:RUNS.filter(([a,b])=>b<=54).map(([a,b])=>SYM[runMax(ien,a,b)-1]),dips:DIPS.map(([z,w])=>[SYM[z-1],SYM[w-1]]),drop:{from:'Cl',to:'K',r:[rad(17),rad(19)]},caption:[GQ[q].src,CAP.guide]}}});
 });
 /* =====================================================================================================================================
@@ -550,7 +556,7 @@ D.sim('ptable',function(host){
       L.forEach((r,i)=>{putQ('h'+i,[r],x,yB,'ien',{align:'left'},['F','Cl','I'][i]);x+=ws[i]+16});
       if(s==='ihal'){putQ('brq',[[['Br ','ink'],['?','ien']]],H.x1-8,yC,'ien',{align:'right',dash:true},'Br ?');facts.br='hidden'}
       else{putQ('bre',[[['Br: ','ink'],['between '+BR_EST.lo+' and '+BR_EST.hi+' kJ/mol','ien']]],H.x1-8,yC,'ien',{align:'right',dash:true},'the estimate');
-        putQ('brv',[[['Br ','ink'],[ien(35)+' kJ/mol','ien']]],G.strip.x1-8,yA,'ien',{align:'right'},'Br 1140');facts.br=ien(35);facts.estimate=[BR_EST.lo,BR_EST.hi]}}
+        putQ('brv',[[['Br ','ink'],[ien(35)+' kJ/mol','ien']]],G.cx(17)-20,yA,'ien',{align:'right'},'Br 1140');facts.br=ien(35);facts.estimate=[BR_EST.lo,BR_EST.hi]}}
     if(s==='mgli'){ringZ([12,3]);const pad=14;
       const rows=[[3,yB],[12,yC]];rows.forEach(([z,y])=>{let x=H.x0+8;const a=rad(z)+' pm',b=ien(z)+' kJ/mol';putQ('r'+z,a,x,y,'rad',{align:'left',pad},SYM[z-1]+' radius');x+=chipW(g,a,36,{pad})+12;putQ('i'+z,b,x,y,'ien',{align:'left',pad},SYM[z-1]+' energy')});
       const WL=chipLines(g,PTT.mgli,H.x1-H.x0-8-(chipW(g,rad(12)+' pm',36,{pad})+12+chipW(g,ien(12)+' kJ/mol',36,{pad}))-24,36,14);putW('mgli',WL,H.x1-8,(yB+yC)/2,{align:'right',pad:14},'larger, yet higher');chips.push(PTT.mgli);
@@ -610,7 +616,7 @@ D.sim('atom',function(host){
   function elec(g,x,y){g.circle(x,y,18,g.c('an'));g.line(x-9,y,x+9,y,g.c('card'),4)}
   /* one model at (cx, cy): o.band 0 none, 1 the band, 2 brightened; o.outer the outer circle's alpha; o.eAt an outer electron's place (ie1) */
   function model(g,M,o,st,facts){const c=g.ctx,{z,cx,cy,R,rn}=M,A=M.A,mut=g.c('muted');o=o||{};
-    const lv=levels(z),bandR=A.n>1?A.ring(A.n-2)+3:null;
+    const lv=levels(z),bandR=A.n>1?A.ring(A.n-2):null;
     if(o.band&&bandR){c.beginPath();c.arc(cx,cy,bandR,0,2*Math.PI);c.fillStyle=D.mix(mut,g.c('card'),o.band===2?.7:.86);c.fill()}
     for(let i=0;i<A.n-1;i++){c.beginPath();c.arc(cx,cy,A.ring(i),0,2*Math.PI);c.lineWidth=2;c.strokeStyle=mut;c.stroke()}
     const oa=o.outer==null?1:o.outer;
@@ -624,12 +630,16 @@ D.sim('atom',function(host){
     if(facts)facts.models.push({z,sym:SYM[z-1],cx:r2(cx),cy:r2(cy),R:r2(R),rn,rings:Array.from({length:A.n-1},(_,i)=>r2(A.ring(i))),band:o.band?r2(bandR):null,levels:lv,inner:innerN(z),outer:outerN(z),
       electrons:E.map(p=>[r2(p[0]),r2(p[1])]),leader:[r2(rn),r2(R),M.lA],pm:rad(z),scale:M.s,outerCircle:oa>0})}
   const r2=v=>Math.round(v*100)/100;
-  function title(g,M,ion,side){const sy=SYM[M.z-1],w1=lineW(g,sy,48),w2=lineW(g,NAME[M.z]),W=w1+16+w2,y=side?M.cy-M.R+6:M.cy-M.R-18-34,x0=side?M.cx+M.R+34:M.cx-W/2;
-    return {draw:a=>{fade(g,1-(a||0),()=>say(g,sy,x0,y,48,{align:'left'}));if(a)fade(g,a,()=>g.chem(sy+'^+',x0,y,52,{align:'left',color:g.c('ink')}));lab(g,NAME[M.z],x0+w1+16+(a?14*a:0),y,{align:'left'})},box:{x0,x1:x0+W+14,y0:y-28,y1:y+26}}}
+  /* the symbol and name: above the model, or (side) right of the single model's top; on ie1 the symbol becomes the ion: the atom's symbol
+     fades out before the ion's fades in, and the name keeps one place (after the wider of the two) */
+  function title(g,M,ion,side){const sy=SYM[M.z-1],w1=lineW(g,sy,48),wi=side?tw(g,sy,52)+tw(g,'+',36)+4:w1;
+    const wn=Math.max(w1,wi),w2=lineW(g,NAME[M.z]),W=wn+16+w2,y=side?M.cy-M.R+6:M.cy-M.R-18-34,x0=side?M.cx+M.R+46:M.cx-W/2;
+    return {draw:a=>{a=a||0;const ao=1-clamp(a/.45,0,1),ai=clamp((a-.55)/.45,0,1);fade(g,ao,()=>say(g,sy,x0,y,48,{align:'left'}));fade(g,ai,()=>g.chem(sy+'^+',x0,y,52,{align:'left',color:g.c('ink')}));
+      lab(g,NAME[M.z],x0+wn+16,y,{align:'left'})},box:{x0,x1:x0+W,y0:y-30,y1:y+26}}}
   /* the layouts */
-  function one(g,R,s){const capL=capLines(g,R,[s==='ie1'?CAP.ion:CAP.model]),capN=Math.max(capLines(g,R,[CAP.model]).length,capLines(g,R,[CAP.ion]).length),capT=R.y1-capH(capN),top=R.y0+30,rcw=chipW(g,rad(11)+' pm'),tw_=lineW(g,'Na',48)+16+lineW(g,NAME[11])+14;
-    const Ro=Math.floor(Math.min((capT-16-132-16-top-30)/2,(R.W-Math.max(rcw,tw_)-44-30-16)/2)),sc=Ro/rad(11),cx=R.x0+8+30+Ro,cy=top+Ro;
-    const M={z:11,cx,cy,R:Ro,rn:RN1,s:Math.round(sc*1e4)/1e4,lA:24};M.A=angles(11,Ro,RN1,24,[150,210]);return {capL,capT,M,chipY:cy+Ro+30+16+28,rcw,fits:Ro>=140&&cx+Ro+44+Math.max(rcw,tw_)<=R.x1+.5}}
+  function one(g,R,s){const capL=capLines(g,R,[s==='ie1'?CAP.ion:CAP.model]),capN=Math.max(capLines(g,R,[CAP.model]).length,capLines(g,R,[CAP.ion]).length),capT=R.y1-capH(capN),top=R.y0+30,rcw=chipW(g,rad(11)+' pm'),tw_=tw(g,'Na',52)+tw(g,'+',36)+4+16+lineW(g,NAME[11]);
+    const Ro=Math.floor(Math.min((capT-16-132-16-top-30)/2,(R.W-Math.max(rcw,tw_)-56-30-16)/2)),sc=Ro/rad(11),cx=R.x0+8+30+Ro,cy=top+Ro;
+    const M={z:11,cx,cy,R:Ro,rn:RN1,s:Math.round(sc*1e4)/1e4,lA:24};M.A=angles(11,Ro,RN1,24,[150,210]);return {capL,capT,M,chipY:cy+Ro+30+16+28,rcw,fits:Ro>=140&&cx+Ro+56+Math.max(rcw,tw_)<=R.x1+.5}}
   function two(g,R,s,K){const zs=ATZ[s],capL=capLines(g,R,[CAP.model]),capT=R.y1-capH(capL.length),top=R.y0+60,words=K==='d1';
     const big=Math.max(...zs.map(rad)),cw=zs.map(z=>Math.max(chipW(g,rad(z)+' pm'),s==='cmpA'||s==='cmpD'?chipW(g,ien(z)+' kJ/mol'):0));
     let sc;if(K==='ex'){sc=Math.min((capT-16-64-top-36)/(2*big),(R.W-16-24-72)/(2*(rad(zs[0])+rad(zs[1]))))}
@@ -641,7 +651,7 @@ D.sim('atom',function(host){
     const fits=x-(K==='ex'?24:40)<=R.x1+.5&&chipY+28<=capT+.5&&Math.min(...M.map(m=>m.A.ring(0)))>=RN2+22;return {capL,capT,M,chipY,words,fits,K}}
   function rows(g,R,s){const zs=s==='p3'?P3:G1,eq=s!=='p3',capL=capLines(g,R,[CAP.scale]),capT=R.y1-capH(capL.length),RW=Object.values(ATT.rows),LW=Math.max(...RW.map(t=>lineW(g,t)))+28;
     const nr=eq?4:3,W=R.W-8-LW,top0=R.y0+(eq?68:0)+44,sumD=zs.reduce((a,z)=>a+2*rad(z),0);
-    let sc=eq?Math.min((W/5-28)/(2*rad(55)),(capT-14-nr*44-8-top0)/(2*rad(55))):Math.min((W-28*6)/sumD,(capT-14-nr*44-8-top0)/(2*rad(11)));sc=Math.floor(sc*1000)/1000;
+    let sc=eq?Math.min((W/5-28)/(2*rad(55)),(capT-14-nr*44-8-top0)/(2*rad(55))):Math.min((W-28*7)/sumD,(capT-14-nr*44-8-top0)/(2*rad(11)));sc=Math.floor(sc*1000)/1000;
     const Dm=2*Math.max(...zs.map(rad))*sc,top=top0+Math.max(0,Math.floor((capT-14-nr*44-8-top0-Dm)/2)),yb=top+Dm,xs=[];let x=R.x0+8+LW;zs.forEach((z,i)=>{if(eq){xs.push(x+W/10);x+=W/5}else{const w=2*rad(z)*sc;xs.push(x+14+w/2);x+=w+28}});
     return {zs,eq,capL,capT,LW,sc,yb,xs,rowY:i=>yb+14+22+i*44,fits:yb+14+nr*44<=capT+.5&&2*Math.min(...zs.map(rad))*sc>=60}}
   function plan(g,s,R,p,I,st){const parts=[],units=[],facts={models:[]};const P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));const K=ATK[s];let fits=true,capL;
@@ -650,13 +660,13 @@ D.sim('atom',function(host){
       const T=title(g,M,ion,true);P('title',()=>T.draw(ion?clamp((k-.4)/.3,0,1):0),{play:true});
       P('model'+band,()=>model(g,M,{band,outer:oa,eAt},st,facts),{play:true});
       units.push(unit(M.cx-M.R-26,M.cy-M.R-26,2*M.R+52,2*M.R+52,'the atom'));units.push(ub(T.box,'the name'));
-      const ra=M.lA*DEG,rx=M.cx+Math.cos(ra)*(M.R+44),ry=M.cy+Math.sin(ra)*(M.R+44);
+      const ra=M.lA*DEG,rx=M.cx+Math.cos(ra)*(M.R+60),ry=M.cy+Math.sin(ra)*(M.R+60);
       P('rchip',()=>fade(g,oa,()=>qchip(g,rad(11)+' pm',rx,ry,'rad',{align:'left'})),{play:true});if(!ion)units.push(ub(chipBox(g,rad(11)+' pm',rx,ry,{align:'left'}),'the radius'));
       const rowsC=[];const W=R.W-16;
       if(s==='nuc'){P('nring',()=>{g.circle(M.cx,M.cy,M.rn+9,null,g.c('accent'),4);const pull=(a,r0)=>{const t=a*DEG;arrow(g,M.cx+Math.cos(t)*r0,M.cy+Math.sin(t)*r0,M.cx+Math.cos(t)*(M.rn+16),M.cy+Math.sin(t)*(M.rn+16),g.c('ink'),4)};
           pull(0,M.R-22);pull(150,M.A.ring(1));pull(210,M.A.ring(0));facts.pull=[0,150,210]});rowsC.push(chipLines(g,ATT.nuc,W,36))}
       if(s==='lvl'){P('oring',()=>{g.circle(M.cx,M.cy,M.R+26,null,g.c('accent'),4)});rowsC.push([ATT.lvl]);facts.ringedLevel=outerL(11)}
-      if(s==='shield'){P('sarrow',()=>{const br=M.A.ring(M.A.n-2)+3;arrow(g,M.cx+M.R-21,M.cy,M.cx+br+6,M.cy,g.c('ink'),4,14);facts.stop=r2(br+6);facts.band=r2(br)});rowsC.push([ATT.sh1],[ATT.sh2])}
+      if(s==='shield'){P('sarrow',()=>{const br=M.A.ring(M.A.n-2);arrow(g,M.cx+M.R-21,M.cy,M.cx+br+6,M.cy,g.c('ink'),4,14);facts.stop=r2(br+6);facts.band=r2(br)});rowsC.push([ATT.sh1],[ATT.sh2])}
       if(s==='ie0')rowsC.push([ATT.gas]);
       let y=L.chipY;rowsC.forEach((Ls,i)=>{const h=chipH(g,Ls),yy=y+h/2-28;P('w'+s+i,()=>schip(g,Ls,R.x0+8,yy,{align:'left'}));units.push(ub(chipBox(g,Ls,R.x0+8,yy,{align:'left'}),'chip '+(i+1)));y+=h+16});
       facts.chips=rowsC.map(l=>l.join(' '));
@@ -667,8 +677,8 @@ D.sim('atom',function(host){
     else if(K==='two'){const L=two(g,R,s,kind());capL=L.capL;fits=L.fits;
       L.M.forEach((M,i)=>{const T=title(g,M,false);P('t'+M.z+i,()=>T.draw(0));P('m'+M.z+i,()=>model(g,M,{band:1},st,facts));units.push(unit(M.cx-M.R-22,M.cy-M.R-22,2*M.R+44,2*M.R+44,NAME[M.z]));
         if(L.K==='ex'){const y=M.cy+M.R+18+16+28;P('r'+i,()=>qchip(g,rad(M.z)+' pm',M.cx,y,'rad',{}));units.push(ub(chipBox(g,rad(M.z)+' pm',M.cx,y,{}),SYM[M.z-1]+' radius'))}
-        else{const a=M.lA*DEG,x=M.cx+Math.cos(a)*(M.R+30),y=M.cy+Math.sin(a)*(M.R+30);P('r'+i,()=>qchip(g,rad(M.z)+' pm',x,y,'rad',{align:'left'}));units.push(ub(chipBox(g,rad(M.z)+' pm',x,y,{align:'left'}),SYM[M.z-1]+' radius'));
-          if(s==='cmpA'||s==='cmpD'){const yi=M.cy-Math.sin(a)*(M.R+30);P('e'+i,()=>qchip(g,ien(M.z)+' kJ/mol',x,yi,'ien',{align:'left'}));units.push(ub(chipBox(g,ien(M.z)+' kJ/mol',x,yi,{align:'left'}),SYM[M.z-1]+' energy'))}}});
+        else{const a=M.lA*DEG,x=M.cx+Math.cos(a)*(M.R+44),y=M.cy+Math.sin(a)*(M.R+44);P('r'+i,()=>qchip(g,rad(M.z)+' pm',x,y,'rad',{align:'left'}));units.push(ub(chipBox(g,rad(M.z)+' pm',x,y,{align:'left'}),SYM[M.z-1]+' radius'));
+          if(s==='cmpA'||s==='cmpD'){const yi=M.cy-Math.sin(a)*(M.R+44);P('e'+i,()=>qchip(g,ien(M.z)+' kJ/mol',x,yi,'ien',{align:'left'}));units.push(ub(chipBox(g,ien(M.z)+' kJ/mol',x,yi,{align:'left'}),SYM[M.z-1]+' energy'))}}});
       facts.pair=L.M.map(m=>SYM[m.z-1]);facts.chips=[];
       if(L.words){const Wd=ATWORDS[s],ws=Wd.map(t=>chipW(g,t)),tot=ws.reduce((a,b)=>a+b,0)+24*(Wd.length-1);let x=R.x0+(R.W-tot)/2;
         Wd.forEach((t,i)=>{const xx=x;P('w'+s+i,()=>schip(g,t,xx,L.chipY,{align:'left'}));units.push(ub(chipBox(g,t,xx,L.chipY,{align:'left'}),'chip '+(i+1)));x+=ws[i]+24});facts.chips=Wd.slice();fits=fits&&tot<=R.W}
