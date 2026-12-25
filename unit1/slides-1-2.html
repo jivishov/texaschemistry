@@ -483,10 +483,10 @@ html.flow #foot,html.flow #prog{display:none}
 .bins .binh{font-size:38px;font-weight:700;margin:0;min-width:500px}
 .bins .bin .ent{font-size:38px;line-height:1.15;margin:0}.bins .bents{gap:4px}.bins .bents>.act{flex:0 0 auto}
 /* slide 12: the clue table left (58%), one row per press; its heading stays on the check frame, its body hidden in place */
-#s12-clues{display:flex;flex-direction:column;justify-content:center;padding:14px 22px}
-.tbl.clue{border-spacing:0 8px}.tbl.clue th{font-size:34px;line-height:1.1;padding:0 12px;vertical-align:bottom}
-.tbl.clue td{font-size:36px;line-height:1.15;padding:8px 12px}
-.tbl.clue :is(td,th):nth-child(1){width:210px}.tbl.clue :is(td,th):nth-child(2){width:300px}.tbl.clue :is(td,th):nth-child(3){width:300px}
+#s12-clues{display:flex;flex-direction:column;justify-content:center;padding:14px 8px}
+.tbl.clue{border-spacing:0 8px}.tbl.clue th{font-size:34px;line-height:1.1;padding:0 6px;vertical-align:bottom}
+.tbl.clue td{font-size:36px;line-height:1.15;padding:8px 6px}.tbl.clue td:first-child{font-size:34px}.tbl.clue :is(td,th):first-child{padding-left:12px}.tbl.clue :is(td,th):last-child{padding-right:8px}
+.tbl.clue :is(td,th):nth-child(1){width:270px}.tbl.clue :is(td,th):nth-child(2){width:280px}.tbl.clue :is(td,th):nth-child(3){width:270px}
 /* slide 13 (t-summary tfill): the tree of matter and the two changes, one part per press, each part's room kept; the band under it for
    the thread and the write step; on the write frame the definitions step back (.wr) */
 #s13>.body{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0}
@@ -545,6 +545,10 @@ html.flow #foot,html.flow #prog{display:none}
 .t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
 /* a write-frame blank and the punctuation after it never break apart (gapkeep) */
 .gapk{white-space:nowrap}
+/* no last line of one word (8.4's lesson 9, 8.2's rule): pretty wrapping on the slide, balanced in every text block of six lines or fewer */
+.slide{text-wrap-style:pretty}.slide :is(p,li,td,th,.tdef,.opt>span){text-wrap-style:balance}
+/* the word banks of slides 13, 19 and 21 wrap their last chip alone; their label takes its own row and the chips one row */
+:is(#s13-w,#s19,#s21) .bank>b{flex-basis:100%}
 /* a side-column check and its answer take a wider column, so the stem, three stacked options and the longest click line fit: 712 px (the
    52/48 split) beside a drawing (slides 8, 10, 11, 15, 16), 580 px beside slide 6's particle box (slides 7 and 18 keep 500: their box
    captions need the width), and slide 12's column 45 % on its check frame (the table keeps 55). A lone check's stem stays 40 px: the
@@ -2403,7 +2407,7 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
   <h2>Clues of a change</h2>
   <div class="body">
     <div class="card cluec" id="s12-clues" data-label="clues" data-zoom="none"><p class="tag">Clues</p>
-      <table class="tbl clue" id="s12-tbl"><thead><tr><th>Clue</th><th>Can come from a chemical change</th><th>Can also come from a physical change</th></tr></thead><tbody id="s12-tbody">
+      <table class="tbl clue" id="s12-tbl"><thead><tr><th>Clue</th><th>Can come from a chemical&nbsp;change</th><th>Can also come from a physical&nbsp;change</th></tr></thead><tbody id="s12-tbody">
         <tr id="s12-r1" data-label="Bubbles of gas"><td>Bubbles of gas</td><td>Baking soda in vinegar</td><td>Water boiling</td></tr>
         <tr id="s12-r2" data-label="Color change"><td>Color change</td><td>Iron rusting</td><td>A drop of food coloring in water</td></tr>
         <tr id="s12-r3" data-label="Heat or light"><td>Heat or light</td><td>Wood burning</td><td>A light bulb glowing</td></tr>
@@ -2444,8 +2448,8 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
         <div class="tn t1" id="s13-n1" data-label="pure substance" data-zoom="step"><b class="k">Pure substance</b></div>
         <div class="tn t2" id="s13-n2" data-label="mixture" data-zoom="step"><b class="k">Mixture</b></div>
         <div class="tn t3" id="s13-n3" data-label="element" data-zoom="step"><b class="k">Element</b><span class="lbl"><span class="tdef">one kind of atom. </span>Copper, iron.</span></div>
-        <div class="tn t4" id="s13-n4" data-label="compound" data-zoom="step"><b class="k">Compound</b><span class="lbl"><span class="tdef">kinds of atom joined. </span>Water, table salt.</span></div>
-        <div class="tn t5" id="s13-n5" data-label="homogeneous" data-zoom="step"><b class="k">Homogeneous</b><span class="lbl"><span class="tdef">the same everywhere. </span>Seawater, air.</span></div>
+        <div class="tn t4" id="s13-n4" data-label="compound" data-zoom="step"><b class="k">Compound</b><span class="lbl"><span class="tdef">kinds of atom&nbsp;joined. </span>Water, table salt.</span></div>
+        <div class="tn t5" id="s13-n5" data-label="homogeneous" data-zoom="step"><b class="k">Homogeneous</b><span class="lbl"><span class="tdef">the same&nbsp;everywhere. </span>Seawater, air.</span></div>
         <div class="tn t6" id="s13-n6" data-label="heterogeneous" data-zoom="step"><b class="k">Heterogeneous</b><span class="lbl"><span class="tdef">parts differ. </span>Sand in water.</span></div>
         <div class="tchg" id="s13-chg" data-label="the two changes" data-zoom="step"><div class="tc"><b class="k">Physical change</b><span class="lbl">no new substance. Dish&nbsp;A dries.</span></div><div class="tc"><b class="k">Chemical change</b><span class="lbl">a new substance. The nail rusts.</span></div></div>
       </div>
@@ -2745,7 +2749,7 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
 <section class="slide t-routine" id="s23" data-period="2" data-title="Checkpoint 3" data-sec="Checkpoint" data-ref="Objective 1.2.4">
   <h2>Checkpoint 3</h2>
   <div class="body">
-    <div class="card prompt reg" id="s23-pr"><p>A classmate says: “Real oxygen atoms are red. They are as big as in the model.” Explain the error.</p></div>
+    <div class="card prompt reg" id="s23-pr"><p>A classmate says: “Oxygen atoms are red, and as big as in the model.” Explain the error.</p></div>
     <ol class="rail"><li id="s23-r1">Think</li><li id="s23-r2">Talk</li><li id="s23-r3">Write</li><li id="s23-r4">Self-check</li><li id="s23-r5">Compare</li></ol>
     <div class="rt-main">
       <div class="acc">
@@ -2792,7 +2796,7 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
               <li id="s24-f2" data-label="evidence">This is a physical change because <span class="gapk"><span class="gap"></span>.</span> When the nail rusts, a new substance <span class="gapk"><span class="gap"></span>.</span></li>
               <li id="s24-f3" data-label="reasoning">The particle model shows <span class="gapk"><span class="gap"></span>.</span></li>
             </ol>
-            <p class="bank"><b>Word bank:</b> <span>homogeneous mixture</span> <span>evaporation</span> <span>physical change</span> <span>chemical change</span></p><p class="bank" id="s24-bank2"><span>new substance</span> <span>particle diagram</span> <span>model</span></p></div>
+            <p class="bank"><b>Word bank:</b> <span>homogeneous mixture</span> <span>evaporation</span> <span>physical&nbsp;change</span> <span>chemical&nbsp;change</span></p><p class="bank" id="s24-bank2"><span>new substance</span> <span>particle diagram</span> <span>model</span></p></div>
             <div class="card reg" id="s24-sample" data-label="claim and evidence"><p class="tag">Claim and evidence</p><p>When seawater dries, the salt stays behind. It was in the water all along. This is a physical change because no new substance forms. When the nail rusts, a new substance forms: rust.</p></div>
             <div class="card reg" id="s24-sample2" data-label="reasoning"><p class="tag">Reasoning</p><p>The particle model shows the same salt, but iron joined to oxygen.</p></div>
           </div>

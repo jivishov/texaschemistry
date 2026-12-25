@@ -36,7 +36,10 @@ def frames(sid, fr):
 def nb_text(t):
     t = re.sub(r'(\d\.?) (°C|mL|L|cm|mm|g|minutes|seconds|s|min)(?![\w/])', r'\1&nbsp;\2', t)
     t = re.sub(r'\b(Day|day|Dish|dish|Lesson|slide|slides|Unit) (\d|A\b|B\b)', r'\1&nbsp;\2', t)
+    for x in TAILS: t = re.sub(x, lambda m: m.group(0).replace(' ', '&nbsp;', 1), t)
     return t
+# no last line of one word (8.4's lesson 9): the last two words of the blocks that the balanced wrap still leaves with one word alone
+TAILS = [r'chemical change$', r'physical change$', r'atom joined\. $', r'same everywhere\. $']
 def nb_html(h):
     out, skip = [], 0
     for part in re.split(r'(<[^>]+>)', h):
@@ -676,7 +679,7 @@ S.append(checkpoint('s22','Checkpoint 2','Objective 1.2.2',
   ['Read the prompt aloud (u12-r8\'s case). Ask: what are the bubbles made of?','Compare with the sample. Reading §1.2.2: one clue alone does not prove a chemical change; the real sign is a new substance (slide 12). ' + MIS[3]],
   '"bubbles always mean a reaction" (misconception 3).'))
 S.append(checkpoint('s23','Checkpoint 3','Objective 1.2.4',
-  'A classmate says: ' + q('Real oxygen atoms are red. They are as big as in the model.') + ' Explain the error.', READ,
+  'A classmate says: ' + q('Oxygen atoms are red, and as big as in the model.') + ' Explain the error.', READ,
   [f'The colors in a model are only a {GAP}.', f'Real atoms are far too {GAP} to see.', f'The model is useful, but it has {GAP}.'],
   ['code','small','limits','big','color'],
   ['a code?','far too small?','useful, with limits?'],

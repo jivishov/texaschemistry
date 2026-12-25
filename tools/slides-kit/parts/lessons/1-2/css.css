@@ -111,10 +111,10 @@
 .bins .binh{font-size:38px;font-weight:700;margin:0;min-width:500px}
 .bins .bin .ent{font-size:38px;line-height:1.15;margin:0}.bins .bents{gap:4px}.bins .bents>.act{flex:0 0 auto}
 /* slide 12: the clue table left (58%), one row per press; its heading stays on the check frame, its body hidden in place */
-#s12-clues{display:flex;flex-direction:column;justify-content:center;padding:14px 22px}
-.tbl.clue{border-spacing:0 8px}.tbl.clue th{font-size:34px;line-height:1.1;padding:0 12px;vertical-align:bottom}
-.tbl.clue td{font-size:36px;line-height:1.15;padding:8px 12px}
-.tbl.clue :is(td,th):nth-child(1){width:210px}.tbl.clue :is(td,th):nth-child(2){width:300px}.tbl.clue :is(td,th):nth-child(3){width:300px}
+#s12-clues{display:flex;flex-direction:column;justify-content:center;padding:14px 8px}
+.tbl.clue{border-spacing:0 8px}.tbl.clue th{font-size:34px;line-height:1.1;padding:0 6px;vertical-align:bottom}
+.tbl.clue td{font-size:36px;line-height:1.15;padding:8px 6px}.tbl.clue td:first-child{font-size:34px}.tbl.clue :is(td,th):first-child{padding-left:12px}.tbl.clue :is(td,th):last-child{padding-right:8px}
+.tbl.clue :is(td,th):nth-child(1){width:270px}.tbl.clue :is(td,th):nth-child(2){width:280px}.tbl.clue :is(td,th):nth-child(3){width:270px}
 /* slide 13 (t-summary tfill): the tree of matter and the two changes, one part per press, each part's room kept; the band under it for
    the thread and the write step; on the write frame the definitions step back (.wr) */
 #s13>.body{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0}
@@ -173,6 +173,10 @@
 .t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
 /* a write-frame blank and the punctuation after it never break apart (gapkeep) */
 .gapk{white-space:nowrap}
+/* no last line of one word (8.4's lesson 9, 8.2's rule): pretty wrapping on the slide, balanced in every text block of six lines or fewer */
+.slide{text-wrap-style:pretty}.slide :is(p,li,td,th,.tdef,.opt>span){text-wrap-style:balance}
+/* the word banks of slides 13, 19 and 21 wrap their last chip alone; their label takes its own row and the chips one row */
+:is(#s13-w,#s19,#s21) .bank>b{flex-basis:100%}
 /* a side-column check and its answer take a wider column, so the stem, three stacked options and the longest click line fit: 712 px (the
    52/48 split) beside a drawing (slides 8, 10, 11, 15, 16), 580 px beside slide 6's particle box (slides 7 and 18 keep 500: their box
    captions need the width), and slide 12's column 45 % on its check frame (the table keeps 55). A lone check's stem stays 40 px: the

@@ -10,7 +10,19 @@ Implementer: in-session agent, brief `workshop/briefs/01-deck-1-2.md`. Scratch: 
   one card; slide 7's first card on a cover; slide 9's board full width while its column is empty, its bins accumulating columns, its
   stem stepping back on the answer frame; slide 4's Q3 options B and C, slide 8's three questions and slide 23's prompt tightened or
   split; slide 24's hands-up line a label. Probe `<scratch>/ck12b.js`: every check fits before and after each click.
-  Repo deck rebuilt (md5 faa87a0e3ad8f9249fe345c0cb928afd); full light suite running (`<scratch>/suite3`, both themes).
+  Then (after hourly checkpoint 3946f01a): slide 23's prompt tightened by one word ("Real" cut) instead of split; the wrap rules
+  (pretty on the slide, balanced in short blocks) and six non-breaking tails: probe `<scratch>/orphan12.js` finds no text block
+  ending on one word (only three word banks with a lone last chip). By-hand nowrap and crop probe `<scratch>/nowrap12.js` (light,
+  193 frames, 813 zoom states): every footer text, one-row option, nowrap text and canvas label on screen, no crop cutting a label;
+  its only flags are slide 2's footer section label wrapping to two lines on frames 3, 4, 6, 7 (the plan's long footer text).
+  Repo deck be8edde9588f8a0a987a7f70779768cf; the 27 reference decks rebuilt to scratch, 27 of 27 unchanged.
+  Full light suite on be8edde9 (`<scratch>/suite4`, both themes): 18 of 23; FAIL walk light and dark, layout light and dark (all one
+  cause: slide 12's table 8 px past its card once the heading tails were joined), xcheck (the repo blueprint, expected).
+  Fixed: slide 12's table padding and widths (every clue on one line), the two cell joins dropped; the three word banks put their label
+  on its own row. Probes on the build: no block ending on one word (934 blocks), every side check fits.
+  Repo deck now 106c585c944cdf68e8a2a589b3efcf76 (hourly checkpoint 4); full light suite running on it (`<scratch>/suite5`).
+  Next: bench rebuilt from current parts (`<scratch>/scratch12c.html`, md5 6087547f) to re-check and bench suite; xcheck on the
+  scratch blueprint; artifacts; report (`workshop/reports/01-deck-1-2.md`, draft with TBD marks); checkpoint P3.
   The scratch-blueprint cross-check: `python3 <scratch>/xc12.py dry` passes; real run `python3 <scratch>/xc12.py <suite out>/1-2`.
 - Last passing checks: P1.0, the 27 registered decks byte-identical (27 of 27). `scratch-check.js` PASS 474 on the bench rebuilt after
   the look and plan centering (`artifacts/01/scratch-check-12.txt`); bench suite 3 of 3 at P1. Scratch deck
