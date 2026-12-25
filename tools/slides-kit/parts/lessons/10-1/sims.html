@@ -123,7 +123,7 @@ function trail(g,x,y,ux,uy,L,r){const ctx=g.ctx;role('e',()=>{const gr=ctx.creat
   return item('trail','e',{x0:Math.min(x,x-ux*(L+r))-r*.3,y0:Math.min(y,y-uy*(L+r))-r*.3,x1:Math.max(x,x-ux*(L+r))+r*.3,y1:Math.max(y,y-uy*(L+r))+r*.3},{len:Math.round(L*1000)/1000})}
 /* a thermometer: its tube (--card2 inside, a 3 px --temp edge), the liquid column and the 64 px bulb in --temp; the column's height
    is the reading on a 0 to 60 °C scale; returns the boxes */
-function thermo(g,x,yTop,h,reading,st){const tw2=30,R=32,c=g.c('temp'),by=yTop+h+R-8,lo=0,hi=60;
+function thermo(g,x,yTop,h,reading,st){const tw2=30,R=30,c=g.c('temp'),by=yTop+h+R-8,lo=0,hi=60;
   role('temp',()=>{g.rrect(x-tw2/2,yTop,tw2,h,tw2/2,g.c('card2'),c,3);const top=yTop+h-(h-14)*clamp((reading-lo)/(hi-lo),0,1);g.rrect(x-7,top,14,yTop+h-top+4,7,c,null);g.circle(x,by,R,c,c,3)});
   if(st)st.add(2*R+3);return item('thermo','temp',{x0:x-R-1.5,y0:yTop-1.5,x1:x+R+1.5,y1:by+R+1.5},{bulb:2*R+3,reading})}
 /* the steam wisp: a --muted S-curve (7.4's) */
@@ -343,6 +343,11 @@ D.sim('house',function(host){
       ends.forEach(([y,x1],i)=>{const y0=p.leak>=.5?y:i===2?L.bodyTop-110:y,x0=out+(i===2&&p.leak<.5?40:0),f=p.lk,xe=x0+(x1-x0)*f,ye=y0+(y-y0)*f;
         if(Math.hypot(xe-x0,ye-y0)>2)arrows.push(arrow(g,'heat',x0,y0,xe,ye,16,{st,name:'heat in '+(i+1)}))});
       if(!L.ex)lab(g,'heat',out+60,(p.leak>=.5?cy-64:cy)-50)});
+    /* the house's outlines again, over the heat arrows that cross them: an arrow passes under the wall, the roof and the window frame,
+       which stay drawn (no arrow covers a border) */
+    if(p.on>.01||p.lk>.01)role('object',()=>{ctx.save();ctx.strokeStyle=ink;ctx.lineJoin='round';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(L.hx,L.bodyTop,L.HW,L.G-L.bodyTop,4);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(L.hx-14,L.bodyTop);ctx.lineTo(L.hx+L.HW/2,L.apex);ctx.lineTo(L.hx+L.HW+14,L.bodyTop);ctx.closePath();ctx.stroke();
+      ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(W.x0,W.y0,W.x1-W.x0,W.y1-W.y0,6);ctx.stroke();ctx.restore()});
     /* the account */
     const A=hsAcc(s);let rows=null;
     if(A){const Rw=L.rows,u=Rw.u;rows=[];
@@ -431,7 +436,8 @@ D.sim('tubmug',function(host){
    the blocks slide together (700 ms), nothing else changes. flow (3 s, eased): a --heat arrow from A to B across the contact face,
    its width in proportion to the difference (30 px at 60 °C), labeled "heat"; the chips count to "50 °C" and "50 °C", the arrow
    gone at the end. equal: both 50 °C, no arrow, the caption "no net heat flows". both: two thin equal --e arrows across the contact
-   face, one each way, labeled "energy passes both ways, equally". probe/still: a small thermometer (--temp) on B, its --temp chip
+   face, one each way, labeled "energy passes both ways, equally". probe/still: a small thermometer (--temp), standing on B with its bulb
+   just clear of the block's edge, its --temp chip
    "25 °C" (room air, the page's model). probe (2 s): the reading climbs to "50 °C" and holds; B's chip unchanged (the page's
    thermometer is too small to change B). probeA: the thermometer moves to A (700 ms), still "50 °C", the caption "the same reading on
    A and B". sum/still: touch again. sum: flow's play, then the --e chips "A lost 1,347 J" and "B gained 1,347 J" (100 g × 0.449
@@ -467,9 +473,11 @@ D.sim('blocks',function(host){
     /* both: equal arrows each way across the contact face */
     if(p.both>.01)fade(g,p.both,()=>{arrow(g,'e',L.cx-90,L.top+60,L.cx+90,L.top+60,6,{st,name:'energy A to B'});arrow(g,'e',L.cx+90,L.top+L.bh-60,L.cx-90,L.top+L.bh-60,6,{st,name:'energy B to A'});
       lab(g,BL_L.both,L.cx,L.arrY)});
+    /* the contact face again, over the arrows that cross it */
+    if(p.both>.01&&p.bx>.99)role('object',()=>g.line(L.cx,L.top+2,L.cx,L.top+L.bh-2,ink,4));
     /* the probe: a small thermometer standing on B (then A), its reading chip on the outer side */
     let thx=null;if(p.thv>.01){const xB=bxx+L.bw-32,xA=ax+32,f=(1-p.ts)/2;thx=xB+(xA-xB)*f;
-      fade(g,p.thv,()=>{thermo(g,thx,L.top-88,42,p.th,st);const rd=degC(p.th),side=p.ts>=0;alpha(g,half(Math.abs(p.ts)),()=>chip(g,rd,side?thx+48:thx-48,L.arrY,'temp',{align:side?'left':'right'}))})}
+      fade(g,p.thv,()=>{thermo(g,thx,L.top-123,68,p.th,st);const rd=degC(p.th),side=p.ts>=0;alpha(g,half(Math.abs(p.ts)),()=>chip(g,rd,side?thx+48:thx-48,L.arrY,'temp',{align:side?'left':'right'}))})}
     /* sum: the account chips, at the end of the play only */
     if(p.acc>=.999&&I.k>=1){chip(g,BL_L.lost,L.cx-12,L.accY,'e',{align:'right'});chip(g,BL_L.gained,L.cx+12,L.accY,'e',{align:'left'})}
     /* the captions stand in the arrow row; probeA's once the thermometer has crossed over (it moves through that row) */
@@ -477,7 +485,7 @@ D.sim('blocks',function(host){
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:c,chips:[tA,tB],TA,TB,arrowW:aw,probe:p.thv>.5?degC(p.th):null,probeAt:p.thv>.5?(p.ts>=0?'B':'A'):null,acc:p.acc>=.999&&I.k>=1?[BL_L.lost,BL_L.gained]:null,blocks:[ax,bxx]});if(K)last=K;finish()}
   function parts(R,s){const L=plan(R),off=(1-BL_P[s].bx)*L.gap/2,ax=L.cx-L.bw-off,bx=L.cx+off,g=g0(),cw=Math.max(chipW(g,BL_L.gained),0);
     const P=[[box4(R.x0+26,R.y0+2,R.x1-26,L.ironY+32),'the blocks on their bench, with their chips',4]];
-    if(BL_P[s].thv)P.push([box4(BL_P[s].ts>0?bx+L.bw-70:ax-150,L.arrY-34,BL_P[s].ts>0?bx+L.bw+150:ax+70,L.top+20),'the thermometer and its reading',4]);
+    if(BL_P[s].thv)P.push([box4(BL_P[s].ts>0?bx+L.bw-70:ax-150,L.top-126,BL_P[s].ts>0?bx+L.bw+150:ax+70,L.top+4),'the thermometer and its reading',4]);
     if(s==='sum')P.push([box4(L.cx-12-cw,L.accY-32,L.cx+12+cw,L.accY+32),'the energy account',4]);return P}
   return D.canvasSim(host,{stages:BL_ST,params,draw,dur:{flow:3000,probe:2000,sum:3000},
     bounds:(p,I)=>mkBounds(parts(room(host,I),I.stage)),
@@ -488,7 +496,7 @@ D.sim('blocks',function(host){
 
 /* ---------- cup: system and surroundings (slide 8) ----------
    A foam cup of water seen from the side (a --card2 trapezoid, 4 px --ink; its water a pale neutral), four salt crystals (64 px,
-   --card, 3 px --ink) dissolving at the bottom, the --temp chip "slightly colder" beside the water. still: as drawn. system: a 4 px
+   --card, 3 px --ink) dissolving at the bottom, inside the water and the boundary, the --temp chip "slightly colder" beside the water. still: as drawn. system: a 4 px
    dashed --ink boundary around the dissolving salt and the --ink chip "system: the dissolving salt" beside the cup. surr: the --muted
    labels "water", "cup" and "air" and the --muted chip "surroundings". heat: two --heat arrows from the water across the boundary
    into the salt, labeled "heat", the caption "the water's drop shows the energy the system took in". */
@@ -500,7 +508,7 @@ D.sim('cup',function(host){
   const st=stats(),params={};CP_ST.forEach(s=>params[s]=Object.assign({},CP_P[s]));let last={};
   function plan(R){const cx=R.x0+580,top=R.y0+90,bot=R.y0+476,tw2=210,bw=160,ws=R.y0+150;
     const xAt=(y,side)=>cx+side*(tw2+(bw-tw2)*(y-top)/(bot-top));
-    const g=g0();return {cx,top,bot,tw2,bw,ws,xAt,bnd:{x0:cx-118,y0:R.y0+314,x1:cx+118,y1:bot-8},capY:R.y1-25,
+    const g=g0();return {cx,top,bot,tw2,bw,ws,xAt,bnd:{x0:cx-118,y0:bot-186,x1:cx+118,y1:bot-8},capY:R.y1-25,
       xr:cx+tw2+60,fits:cx+tw2+60+chipW(g,CP_L.sys)<=R.x1+.5&&cx-tw2-24-chipW(g,CP_L.cold)>=R.x0&&bot+12<=R.y1-25-18}}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R),ink=g.c('ink'),ctx=g.ctx;
     /* the cup and its water */
@@ -508,7 +516,7 @@ D.sim('cup',function(host){
     objPath(g,cupP,'card2',{st,name:'foam cup'});
     objPath(g,[[L.xAt(L.ws,-1)+10,L.ws],[L.xAt(L.ws,1)-10,L.ws],[L.cx+L.bw-10,L.bot-6],[L.cx-L.bw+10,L.bot-6]],'water',{lw:2,name:'water'});
     /* the salt crystals */
-    [[-70,30,.25],[2,36,-.2],[72,26,.35],[0,-30,.1]].forEach(([dx,dy,a])=>{const x=L.cx+dx,y=L.bot-60+dy-6,h=32,c=Math.cos(a),s_=Math.sin(a);
+    [[-66,24,.25],[4,30,-.2],[70,20,.35],[2,-34,.1]].forEach(([dx,dy,a])=>{const x=L.cx+dx,y=L.bot-92+dy,h=32,c=Math.cos(a),s_=Math.sin(a);
       objPath(g,[[-h,-h],[h,-h],[h,h],[-h,h]].map(([u,v])=>[x+u*c-v*s_,y+u*s_+v*c]),'card',{lw:3,st,name:'salt crystal'})});
     chip(g,CP_L.cold,L.xAt(L.ws+90,-1)-24,L.ws+90,'temp',{align:'right'});
     /* system: the dashed boundary and its chip */
@@ -516,10 +524,12 @@ D.sim('cup',function(host){
       item('boundary','ink',box4(B.x0-2,B.y0-2,B.x1+2,B.y1+2),{dash:true,lw:4});
       const yc=(B.y0+B.y1)/2,xr=L.xr;line(g,'ink',B.x1+2,yc,xr-4,yc,3,null,'system leader');chip(g,CP_L.sys,xr,yc,'ink',{align:'left'})});
     /* surr: the surroundings named */
-    if(p.sur>.01)fade(g,p.sur,()=>{lab(g,CP_L.water,L.cx+135,L.ws+50,{role:'muted'});lab(g,CP_L.cup,L.xAt(L.top+110,1)+40,L.top+110,{role:'muted',align:'left'});
+    if(p.sur>.01)fade(g,p.sur,()=>{lab(g,CP_L.water,L.cx,L.ws+28,{role:'muted'});lab(g,CP_L.cup,L.xAt(L.top+110,1)+40,L.top+110,{role:'muted',align:'left'});
       lab(g,CP_L.air,L.cx,R.y0+40,{role:'muted'});chip(g,CP_L.sur,L.xAt(L.top+110,1)+40,R.y0+40,'muted',{align:'left'})});
     /* heat: from the water into the system */
-    if(p.heat>.01)fade(g,p.heat,()=>{[-50,50].forEach(dx=>arrow(g,'heat',L.cx+dx,L.ws+40,L.cx+dx,L.bnd.y0+44,18,{st,name:'heat into the salt'}));lab(g,CP_L.heat,L.cx-50-40,L.ws+100,{align:'right'})});
+    if(p.heat>.01)fade(g,p.heat,()=>{[-50,50].forEach(dx=>arrow(g,'heat',L.cx+dx,L.ws+60,L.cx+dx,L.bnd.y0+10,18,{st,name:'heat into the salt'}));lab(g,CP_L.heat,L.cx-50-40,L.ws+100,{align:'right'})});
+    /* the boundary again, over the arrows that cross it */
+    if(p.heat>.01&&p.sys>.5){const B=L.bnd;role('ink',()=>{ctx.save();ctx.setLineDash([14,10]);g.rrect(B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,30,null,ink,4);ctx.restore()})}
     const c=CP_CAP[s]&&p.heat>=.5?CP_CAP[s]:null;if(c)cap(g,c,L.cx+150,L.capY);
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:c,boundary:p.sys>=.5,surr:p.sur>=.5,heat:p.heat>=.5});if(K)last=K;finish()}
   function parts(R){const L=plan(R),g=g0();return [[box4(L.xAt(L.ws+90,-1)-24-chipW(g,CP_L.cold),R.y0+10,L.cx+L.tw2+8,L.bot+4),'the cup, the salt and the water',4],
@@ -603,13 +613,14 @@ D.sim('account',function(host){
   function band(g,r,x0,a0,a1,x1,b0,b1,name){const ctx=g.ctx,c=col(g,r);role(r,()=>{ctx.beginPath();ctx.moveTo(x0,a0);ctx.bezierCurveTo((x0+x1)/2,a0,(x0+x1)/2,b0,x1,b0);ctx.lineTo(x1,b1);
     ctx.bezierCurveTo((x0+x1)/2,b1,(x0+x1)/2,a1,x0,a1);ctx.closePath();ctx.fillStyle=c;ctx.fill()});return item('band',r,box4(x0,Math.min(a0,b0),x1,Math.max(a1,b1)),{name:name||''})}
   function drawCar(g,p,R,s){const L=planCar(R),C=L.car,ink=g.c('ink');
+    /* the fuel's chemical energy: from the tank into the input bar (the band drawn first: it leaves from behind the car's body) */
+    const be=L.bxL+(L.bx1-L.bxL)*clamp(2*p.split,0,1);
+    band(g,'chem',C.x+C.w-60,C.y+28,C.y+60,L.bx0,L.y0,L.y0+L.T,'from the tank');
     line(g,'ink',R.x0+8,C.y+140,L.bx0-30,C.y+140,3,null,'road');
     obj(g,C.x+70,C.y-70,200,74,24,'card2',{name:'cabin'});obj(g,C.x+90,C.y-58,72,48,8,'card',{lw:3,name:'window'});obj(g,C.x+178,C.y-58,72,48,8,'card',{lw:3,name:'window'});
     obj(g,C.x,C.y,C.w,90,22,'card2',{st,name:'car'});obj(g,C.x+C.w-96,C.y+22,76,44,8,'metal',{lw:3,name:'fuel tank'});
     [C.x+80,C.x+C.w-80].forEach(x=>{role('object',()=>g.circle(x,C.y+100,40,D.mix(g.c('card2'),g.c('ink'),.6),ink,4));st.add(84);item('object','object',box4(x-42,C.y+58,x+42,C.y+142),{name:'wheel'})});
-    /* the fuel's chemical energy: from the tank into the input bar */
-    const be=L.bxL+(L.bx1-L.bxL)*clamp(2*p.split,0,1);
-    band(g,'chem',C.x+C.w-20,C.y+28,C.y+60,L.bx0,L.y0,L.y0+L.T,'from the tank');bar(g,'chem',L.bx0,L.y0,be-L.bx0,L.T,{st,name:'fuel'});
+    bar(g,'chem',L.bx0,L.y0,be-L.bx0,L.T,{st,name:'fuel'});
     lab(g,AC_L.fuel,L.bx0,L.labY,{align:'left'});chip(g,kJ(CARACC.fuel),L.bx0+tw(g,AC_L.fuel,36)+16,L.labY,'chem',{align:'left'});
     if(p.split>.01)fade(g,p.split,()=>{
       arrow(g,'ink',L.bx1,L.y0+L.tm/2,L.tip,L.y0+L.tm/2,L.tm,{st,name:'motion'});lab(g,AC_L.motion,L.tip+16,L.y0+L.tm/2,{align:'left'});
@@ -623,10 +634,12 @@ D.sim('account',function(host){
     [0,32,64,96].forEach(dx=>obj(g,x+22+dx,y-74,28,96,14,'card2',{lw:3,name:'finger'}));obj(g,x-40,y+64,90,36,18,'card2',{lw:3,name:'thumb'});
     obj(g,x+10,y,140,140,40,'card2',{lw:3,st,name:'hand'})}
   function drawHw(g,p,R,s){const L=planHw(R),P=L.pocket,W=L.warmer;
+    /* the band, the warmer over its start, then the pocket in front (the band leaves from the warmer inside the pocket, under its flap) */
+    band(g,'chem',W.x+W.w-40,W.y+20,W.y+86,L.bx0,L.y0,L.y0+L.T,'from the warmer');
     obj(g,W.x,W.y,W.w,W.h,18,'card',{lw:3,st,name:'hand warmer'});
     obj(g,P.x,P.y+70,P.w,P.h-70,26,'card2',{st,name:'pocket'});obj(g,P.x-8,P.y+60,P.w+16,30,10,'card2',{lw:3,name:'pocket flap'});
     lab(g,AC_L.warmer,P.x+P.w/2,P.y+P.h+40);
-    band(g,'chem',W.x+W.w,W.y+20,W.y+86,L.bx0,L.y0,L.y0+L.T,'from the warmer');bar(g,'chem',L.bx0,L.y0,L.bx1-L.bx0,L.T,{st,name:'released'});
+    bar(g,'chem',L.bx0,L.y0,L.bx1-L.bx0,L.T,{st,name:'released'});
     lab(g,AC_L.rel,L.bx0,L.labY,{align:'left'});chip(g,kJ(HWACC.released,1),L.bx0+tw(g,AC_L.rel,36)+16,L.labY,'chem',{align:'left'});
     /* still: one heat arrow as thick as the bar; hands: the hands' share to the hand, the rest a stub; rest: the stub reaches "pocket and air" */
     if(p.hands<.999)fade(g,1-p.hands,()=>arrow(g,'heat',L.bx1,L.y0+L.T/2,L.stillTip,L.y0+L.T/2,L.T,{st,name:'released as heat'}));

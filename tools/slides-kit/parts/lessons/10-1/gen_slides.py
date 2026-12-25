@@ -298,10 +298,10 @@ W = [('ic-heat','heat','calor','Energy that moves because two temperatures diffe
      ('ic-cal','calorie','caloría','Exactly 4.184 J. A food Calorie is 1,000 calories.','a food wrapper with a Calorie label')]
 wcs = [f'        <div class="wcard" id="s05-w{k+1}">{use(i,"Icon: "+d)}<p class="t">{t}</p><p class="es">{es}</p><p class="m">{m}</p></div>' for k,(i,t,es,m,d) in enumerate(W)]
 # the I-can lines (plan section 5, cut to the 35-word budget: 39 words as printed; see the report)
-ICAN = [('10.1.1','tell heat, temperature and thermal energy apart; name the system; change units.'),('10.1.2','explain thermal equilibrium and why thermometers work.'),
+ICAN = [('10.1.1','tell heat, temperature and thermal energy apart. Name the system; change units.'),('10.1.2','explain thermal equilibrium and why thermometers work.'),
         ('10.1.3','account for every joule a system releases.'),('10.1.4','explain the second and third laws: heat, engines, 0 K.')]
 assert sum(words(b) for a, b in ICAN) <= 35
-LAWS = [('zeroth law','ley cero de la termodinámica'),('first law','primera ley de la termodinámica'),('second law','segunda ley de la termodinámica'),('third law','tercera ley de la termodinámica')]
+LAWS = [('zeroth law','ley cero'),('first law','primera ley'),('second law','segunda ley'),('third law','tercera ley')]
 # the legend, five entries word for word (plan section 3; B5), with their swatches: a --heat arrow, a --temp thermometer chip, an --e bar
 # with three dots, an --elec arrow, a --chem bar
 SW = '<svg class="sw" viewBox="0 0 {w} 46" aria-hidden="true">{b}</svg>'
@@ -319,7 +319,7 @@ S.append(slide('s05','t-words','Targets and words','Targets','Reading §10.1 Voc
       <div class="words w4" id="s05-wb" data-label="words 5 to 8">
 {chr(10).join(wcs[4:])}
       </div>
-      <div class="card laws" id="s05-laws" data-label="the four laws"><p class="tag">The four laws of thermodynamics</p><ul class="lawl">''' + ''.join(f'<li><span class="ln">{a}</span><span class="es">{b}</span></li>' for a, b in LAWS) + f'''</ul></div>
+      <div class="card laws" id="s05-laws" data-label="the four laws"><p class="tag">The four laws of thermodynamics</p><ul class="lawl">''' + ''.join(f'<li><span class="ln">{a}</span><span class="es">{b}</span></li>' for a, b in LAWS) + f'''</ul><p class="es lawf">de la termodinámica</p></div>
     </div>
     <div class="legend" id="s05-leg" data-label="color code">''' + ''.join(f'<span>{s}{t}</span>' for t, s in LEGEND) + '''</div>''',
  'The Unit 10 color code, set by this lesson (plan section 3; recorded in docs/handoff-10-1.md for 10.2 to 10.5), the five legend entries word for word: heat (q), energy on the move, is always an arrow, red-orange, its width in proportion to the amount; temperature (T) is teal, the thermometer and every temperature chip; thermal energy, the particles\' motion, is violet (lilac in the dark theme), the bars, the dots and their trails; electrical energy is brown-gold, the arrow along a power line; chemical energy, in fuel and food, is green. Three different shapes for heat, temperature and thermal energy, because the lesson\'s first misconception is that heat and temperature are the same. No object is ever tinted hot or cold. '
@@ -355,7 +355,7 @@ S.append(slide('s07','t-concept wide','Two blocks in contact','Heat','Reading §
 {cover('s07-cq',check('s07',['Block A is at 80 °C and block B at 20 °C. They touch.','What moves, and which way?'],['Cold moves from B into A.','Heat moves from B into A.','Heat moves from A into B.'],True,
   'Heat flows on its own from hot to cold.','C',['Nothing called cold ever flows. Only energy moves, as heat.','On its own, heat flows from hotter to cooler. A is hotter.','Correct. Heat flows on its own from the hotter block to the cooler one.']),'check','pcover pchk')}
 {cover('s07-cv',rulecard('s07-rule',['Heat (q): energy moving because two temperatures differ.','On its own, it flows only from hotter to cooler.','Nothing called cold ever flows.']),'rule')}
-{cover('s07-cv2',card('s07-c1','An ice cube','An ice cube cools a drink: heat flows out of the drink into the ice.','the ice cube'),'card')}
+{cover('s07-cv2',card('s07-c1','An ice cube','An ice cube cools a drink: heat flows from the drink into the ice.','the ice cube'),'card')}
 {cover('s07-cv3',card('s07-c2','Thermal energy and heat','An object holds thermal energy. Heat is thermal energy on the move.','thermal energy and heat'),'card')}''',
  '§10.1.1, Heat, temperature and thermal energy. The reading: "Heat, symbol q, is energy transferred because two objects are at different temperatures. On its own, heat flows only from the hotter object to the cooler one, and it keeps flowing until their temperatures are equal. An object does not contain heat; it contains thermal energy, and heat is thermal energy on the move. Nothing called "cold" ever flows: an ice cube cools a drink because heat flows out of the drink into the ice." '
  'The blocks are the page\'s model (U2.u10Blocks, "Equal blocks"): 100 g of iron each, A at 80 °C and B at 20 °C; they settle at 50 °C. The arrow\'s width is in proportion to the temperature difference; time is not to scale. The thread, "Heat flows on its own from hot to cold.", is the answer line. '
@@ -440,7 +440,7 @@ S.append(slide('s11','t-concept wide',"The first law: a car's fuel",'First law',
     {sim('s11-sim','account','A drawing of a car with a fuel tank and a green input bar for the fuel\'s 500 kilojoules; then the bar splits: a dark arrow of 100 kilojoules to the wheels, marked motion, and red-orange heat arrows of 400 kilojoules in all to the engine, the exhaust and the air; then the line 100 plus 400 equals 500 kilojoules.')}
 {band('s11-row','b20',caps('s11',[("On a short drive, a car's fuel releases 500 kJ.",'the fuel'),('20% reaches the wheels. Where does the rest go?','predict'),
   ('100 kJ reaches the wheels. 400 kJ warms the engine, exhaust and air.','the split'),('100 kJ + 400 kJ = 500 kJ: nothing lost, nothing made.','the sum')]))}
-{cover('s11-cv2',card('s11-c1','The U.S. Department of Energy',["Only about 12 to 30% of a car's fuel energy moves it.",'(U.S. Department of Energy)'],'the real car'),'card')}
+{cover('s11-cv2',card('s11-c1','Real cars',["Only about 12 to 30% of a car's fuel energy moves it.",'(U.S. Department of Energy)'],'the real car'),'card')}
 {cover('s11-cq',check('s11',["A car's fuel releases 800 kJ; 25% moves the car.",'Which agrees with the first law?'],['Friction destroys the other 600 kJ.','600 kJ warms the engine, exhaust and air.','Only 200 kJ was released; the fuel kept the rest.'],True,
   '0.25 × 800 = 200 kJ moves the car. 600 kJ warms the surroundings.','B',['Friction turns energy into thermal energy. It does not destroy it.','Correct. 200 kJ moves the car; 600 kJ warms the surroundings.','The fuel released 800 kJ. The first law tracks where all of it went.']),'check','pcover pchk')}''',
  '§10.1.3, Energy is conserved: the first law. The reading: "The first law of thermodynamics is the law of conservation of energy: energy can be neither created nor destroyed, only changed in form or transferred. Whatever energy a system loses, its surroundings gain, and the other way around. It is the energy version of the law of conservation of mass from Unit 1." '
@@ -511,7 +511,7 @@ S.append(slide('s14','t-turn two','Warm-up','Warm-up','Reading §10.1.1 to §10.
       <tbody>
         <tr><td>Heat or temperature: which is energy on the move?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">Heat: energy moving because two temperatures differ.</span></td></tr>
         <tr><td>A thermometer's reading holds steady. What does that tell you?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">It is at the temperature of what it touches.</span></td></tr>
-        <tr><td>1 Cal = how many kJ?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">4.184 kJ: 1,000 cal × 4.184 J per cal = 4,184 J.</span></td></tr>
+        <tr><td>1 Cal = how many kJ?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">4.184 kJ: 1,000 cal × 4.184 J per cal<br>= 4,184 J.</span></td></tr>
       </tbody>
     </table>''',
  'Period 2 starts here. The three questions retrieve period 1: heat and temperature (slides 6 and 7; misconception 1), the thermometer\'s steady reading (slide 10: thermal equilibrium, the zeroth law\'s use), and the food Calorie (slide 9: 1 Cal = 1,000 cal = 4,184 J = 4.184 kJ). Question 1 leads to slide 15; question 2 to the zeroth law\'s use. The frames and the bank are the RULES 7 support for the written answers.',
@@ -544,7 +544,7 @@ S.append(slide('s16','t-concept wide','No engine turns all its heat into work','
 {band('s16-row','b10',caps('s16',[('An engine burns fuel to move a car.','the engine'),("Could a perfect engine turn all the fuel's energy into motion?",'predict'),
   ('Some heat becomes work. The rest must flow on to the cooler air.','the engine running'),('Better design cuts friction and waste. Some heat must still leave.','a better engine')]))}
 {cover('s16-cv',rulecard('s16-rule',['An engine turns heat into work only by letting some heat flow on.',"So no engine turns all its fuel's energy into motion."],tag='Engines'),'rule')}
-{cover('s16-cv2',card('s16-c1','The U.S. Department of Energy',["In a car, the engine's own losses are about 68 to 72%.",'(U.S. Department of Energy)'],'the real engine'),'card')}
+{cover('s16-cv2',card('s16-c1','Real engines',["In a car, the engine's own losses are about 68 to 72%.",'(U.S. Department of Energy)'],'the real engine'),'card')}
 {cover('s16-cq',check('s16',["An inventor's engine turns all its fuel's heat into motion.",'It releases no heat at all. Which law rules it out?'],['The first law','The second law','The third law'],False,
   'Some heat must always flow out of any engine.','B',['The claim conserves energy. It breaks the second law: some heat must leave.','Correct. An engine turns heat into work only by letting some flow on.','The third law is about absolute zero, not engines.']),'check','pcover pchk')}''',
  '§10.1.4, Heat flows downhill: the second law. The reading: "The second law also limits engines. An engine turns some of the heat from burning fuel into work only by letting the rest flow on to cooler surroundings, so no engine can turn all of its fuel\'s energy into motion. Better design can cut friction and waste, but some heat must always leave. In a car, the engine\'s own losses are about 68 to 72% of the fuel energy in combined city and highway driving (U.S. Department of Energy)." '
@@ -594,8 +594,8 @@ S.append(slide('s18','t-example w58',"The air conditioner's account: I do, we do
         <li id="s18-w3" data-label="we do: step 2">= 48,000 kJ released outdoors</li></ol></div>
       <div class="card ido" id="s18-y" data-label="you do"><p class="tag">You do</p><ol class="isteps">
         <li id="s18-y1" data-label="you do: question">A unit releases 20.0 kJ outdoors and uses 5.0 kJ. How much heat did it remove from the house?</li></ol></div>
-      <div class="qrow" id="s18-yq" data-label="you do, 4 min"><div class="card" data-zoom="none"><ol class="frames"><li>Removed = released − {GAP}.</li><li>Removed = 20.0 kJ − {GAP} = {GAP} kJ.</li></ol></div><div class="timer"></div></div>
-      <div class="card reg" id="s18-ya" data-label="you do: answer"><p class="tag">Answer</p><p>{eqline('Removed = 20.0 kJ − 5.0 kJ = 15.0 kJ.')}</p><p>{eqline('Check: 15.0 kJ + 5.0 kJ = 20.0 kJ.')}</p></div>
+      <div class="qrow" id="s18-yq" data-label="you do, 4 min"><div class="card" data-zoom="none"><ol class="frames"><li>Removed = released − {GAP}.</li><li>Removed = 20.0 kJ − {GAP}<br>= {GAP} kJ.</li></ol></div><div class="timer"></div></div>
+      <div class="card reg" id="s18-ya" data-label="you do: answer"><p class="tag">Answer</p><p>Removed = 20.0 kJ − 5.0 kJ</p><p>= 15.0 kJ.</p><p>Check: 15.0 kJ + 5.0 kJ</p><p>= 20.0 kJ.</p></div>
     </div>''',
  'The steps card is the reading\'s method (§10.1.4): find the heat removed and the electrical energy; released outdoors = removed indoors + electrical energy; check that more heat leaves than was removed. It steps back when the I-do question appears. '
  'I do: the reading\'s we7 (Watch): "The model unit removes 9.0 kJ of heat from the house while using 3.0 kJ of electrical energy. How much heat does it release outdoors?" 9.0 kJ + 3.0 kJ = 12.0 kJ released outdoors; its check: "More heat leaves the outdoor unit than was taken from the house: the electrical energy leaves as heat too." The released bar fills on the step that says it. '
@@ -604,7 +604,7 @@ S.append(slide('s18','t-example w58',"The air conditioner's account: I do, we do
  'The model is the page\'s 3 : 1 unit (we7, the acct stage) and two real-sized accounts (we8, we9); every bar is in proportion within its stage, and a dashed bar with "?" is the one to find. Slide 3\'s ideas are answered here: the unit pushes heat out by paying with electrical energy, and that energy leaves as heat too.',
  [dict(show='s18-steps',stage='s18-sim:ido',focus='s18-steps',note='The steps of every account today: find the heat removed and the electrical energy; released outdoors = removed indoors + electrical energy; check that more heat leaves than was removed.'),
   dict(hide='s18-steps',show=['s18-i','s18-i1'],stage='s18-sim:ido',focus='s18-sim',note='I do (the reading\'s we7): the model unit removes 9.0 kJ and uses 3.0 kJ. How much heat leaves outdoors? The picture\'s released bar is dashed: that is the unknown.'),
-  dict(show='s18-i2',note='Released = removed + electrical = 9.0 kJ + 3.0 kJ. Think aloud: the electrical energy is not destroyed; it leaves as heat too.'),
+  dict(show='s18-i2',stage='s18-sim:ido',note='Released = removed + electrical = 9.0 kJ + 3.0 kJ. Think aloud: the electrical energy is not destroyed; it leaves as heat too.'),
   dict(show='s18-i3',stage='s18-sim:ido/ans',note='= 12.0 kJ released outdoors. The dashed bar fills: 9.0 : 3.0 : 12.0, the bars in proportion.'),
   dict(show='s18-i4',note='Check: more leaves than was removed, because the electrical energy leaves too. 12.0 kJ is more than 9.0 kJ.'),
   dict(hide='s18-i',show=['s18-w','s18-w1'],stage='s18-sim:wedo',note='We do (the reading\'s we8): in one hour, a unit removes 36,000 kJ and uses 12,000 kJ. How much heat does it release outdoors? Students say the first step before the press.'),
@@ -634,16 +634,16 @@ S.append(slide('s19','t-concept wide','No one reaches absolute zero: the third l
   dict(hide='s19-cq',show=['s19-cv','s19-rule'],note='Students copy the rule card. Third law: absolute zero can be approached, but never reached. Each cooling step removes only part of the energy left. Tercera ley de la termodinámica.'),
   dict(hide='s19-cv',show=['s19-sim','s19-row','s19-p4'],stage='s19-sim:never',focus='s19-sim',note='The answer\'s picture: 0 K would lie infinitely far down this scale. Approached, never reached.')]))
 # ---------- 20 checkpoint routine
-steps = [('Think · 30 s','alone, no talking'),('Talk · 60 s','tell your partner, then listen'),('Write · 90 s','use the sentence frames'),('Self-check','Did you say which way the energy moves, and where it ends?'),('Compare','read the sample and fix one line')]
+steps = [('Think · 30 s','alone, no talking'),('Talk · 60 s','tell your partner, then listen'),('Write · 90 s','use the sentence frames'),('Self-check','Did you say which way energy moves, and where it ends?'),('Compare','read the sample and fix one line')]
 sr = '\n'.join(f'        <li id="s20-s{k+1}"><b class="lbl">{a}</b><span>{b}</span></li>' for k, (a, b) in enumerate(steps))
 S.append(slide('s20','t-routine','Checkpoint routine','Checkpoint','Objectives 10.1.2 to 10.1.4',f'''    <div class="card prompt"><p>Each checkpoint uses five steps.</p></div>
     {rail('s20')}
     <ol class="steprows">
 {sr}
     </ol>''',
- 'Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as 7.1. The self-check adds the thread: "Did you say which way the energy moves, and where it ends?" 7.1\'s lead-in, "tick each criterion", is said.',
+ 'Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as 7.1. The self-check adds the thread: "Did you say which way energy moves, and where it ends?" (the plan\'s "the energy" cut for the 35-word budget) 7.1\'s lead-in, "tick each criterion", is said.',
  [dict(note='Explain that the routine repeats for each question.')]+
- [dict(cls=dict([(f's20-r{j+1}','done') for j in range(k)]+[(f's20-s{j+1}','') for j in range(k)]+[(f's20-r{k+1}','now'),(f's20-s{k+1}','now')]),label=['think','talk','write','self-check','compare'][k],note=n) for k,n in enumerate(['Think: silent, no pencils.','Talk: partner A first, then partner B.','Write: the sentence frames and word bank stay on screen.','Self-check: tick each criterion you met. Did you say which way the energy moves, and where it ends?','Compare: read the sample answer and fix one line.'])]))
+ [dict(cls=dict([(f's20-r{j+1}','done') for j in range(k)]+[(f's20-s{j+1}','') for j in range(k)]+[(f's20-r{k+1}','now'),(f's20-s{k+1}','now')]),label=['think','talk','write','self-check','compare'][k],note=n) for k,n in enumerate(['Think: silent, no pencils.','Talk: partner A first, then partner B.','Write: the sentence frames and word bank stay on screen.','Self-check: tick each criterion you met. Did you say which way energy moves, and where it ends?','Compare: read the sample answer and fix one line.'])]))
 # ---------- 21 to 23 checkpoints
 def checkpoint(sid, title, ref, prompt, read, fr_lines, bank_w, crit, sample, notes, listen):
     p = sid
@@ -718,7 +718,7 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
       </div>
       <div class="phaseB" id="s24-B" data-label="exit ticket">
         <div class="card prompt reg dq">{''.join(f'<p>{x}</p>' for x in DQ)}</div>
-        <ol class="rail"><li id="s24-r1">Read</li><li id="s24-r2">Write</li><li id="s24-r3">Sample</li></ol>
+        <ol class="rail"><li id="s24-r1">Read the starters</li><li id="s24-r2">Write · 3 min</li><li id="s24-r3">Compare with the sample</li></ol>
         <div class="rt-main">
           <div class="acc">
             <div class="card phase" id="s24-fr" data-label="the starters"><p class="tag">Write: claim, evidence, reasoning</p><ol class="frames">
@@ -729,21 +729,20 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
             </ol>
             <p class="bank" id="s24-bank"><b>Word bank:</b> ''' + ' '.join(f'<span>{b}</span>' for b in BANK24[:5]) + f'''</p>
             <p class="bank bank2" id="s24-bank2">''' + ' '.join(f'<span>{b}</span>' for b in BANK24[5:]) + f'''</p></div>
-            <div class="card reg" id="s24-s1" data-label="sample: claim and evidence"><p class="tag">Sample</p><p>{SAMP[0]}</p><p>{SAMP[1]}</p></div>
-            <div class="card reg" id="s24-s2" data-label="sample: reasoning"><p class="tag">Sample</p><p>{SAMP[2]}</p><p>{SAMP[3]}</p></div>
+            <div class="card reg" id="s24-sm" data-label="sample"><p class="tag">Sample</p><div class="stack"><div id="s24-s1" data-label="sample: claim and evidence"><p>{SAMP[0]}</p><p>{SAMP[1]}</p></div><div id="s24-s2" data-label="sample: reasoning"><p>{SAMP[2]}</p><p>{SAMP[3]}</p></div></div></div>
           </div>
           <div class="timer"></div>
         </div>
       </div>
     </div>''',
  'Predictions from slide 4 come back first; students check their letters. The slide-4 stems are said, not shown (the 35-word budget). Each reason is the anticipation guide\'s own feedback, cut: ag1 "Disagree. Temperature measures how hot something is and tracks the average kinetic energy of its particles. Heat is energy that moves because two temperatures differ."; ag4 "Disagree. Energy is never used up. Most of the fuel\'s energy ends as thermal energy in the engine, the exhaust and the air."; ag5 "Disagree. Absolute zero can be approached ever more closely, but no method of cooling reaches it." '
- 'Then the CER exit ticket on the driving question, which stays on screen throughout. The four starters and the word bank are the reading\'s ("Summarize in your notebook"; SEP 3(A)). The sample (the plan\'s four sentences) comes in two presses, claim and evidence, then reasoning (the 35-word budget); the question stays visible. '
+ 'Then the CER exit ticket on the driving question, which stays on screen throughout. The four starters and the word bank are the reading\'s ("Summarize in your notebook"; SEP 3(A)). The sample (the plan\'s four sentences) is one card in two presses, claim and evidence, then reasoning, the second half replacing the first (the 35-word budget; as one card it reads at grade 7.2, the second half alone at 8.8); the question stays visible. '
  'The criteria: claim, heat flows on its own from hot to cold, and the air conditioner moves it the other way only by using electrical energy; evidence, released outdoors = removed indoors + electrical energy (slides 17 and 18); reasoning, the first law (the electrical energy ends as heat too) and the second law (no engine or air conditioner works without releasing heat). Collect the exit tickets.',
  [dict(show=['s24-A','s24-p1'],note='Question 1 again (said): heat and temperature, are they two words for the same thing? Answer: B, no: temperature is how hot; heat is energy moving. Heat is energy that moves because two temperatures differ (slides 6 and 7). Hands up if you predicted it. Compare with the counts from slide 4.'),
   dict(hide='s24-p1',show='s24-p2',note='Question 2 again (said): a car burns fuel; where does most of the fuel\'s energy end up? Answer: C, it warms the engine, exhaust and air. Energy is never used up; most ends as thermal energy (slide 11).'),
   dict(hide='s24-p2',show='s24-p3',note='Question 3 again (said): could good enough equipment cool matter to exactly 0 K? Answer: A, no: only closer and closer. Absolute zero can be approached, but no method reaches it (slide 19).'),
   dict(hide='s24-A',show=['s24-B','s24-fr'],cls={'s24-r1':'done','s24-r2':'now'},timer=180,label='exit ticket, 3 min',note='Exit ticket on the driving question. Read the four starters aloud, then three minutes of writing; the word bank stays up. Circulate: the electrical energy in the evidence, both laws in the reasoning.'),
-  dict(show='s24-s1',cls={'s24-r2':'done','s24-r3':'now'},note='Compare with the sample, two sentences at a time. Claim and evidence: on its own, heat flows from hot to cold. An air conditioner moves heat out because it uses electrical energy.'),
+  dict(show=['s24-s1','s24-sm'],cls={'s24-r2':'done','s24-r3':'now'},note='Compare with the sample, two sentences at a time. Claim and evidence: on its own, heat flows from hot to cold. An air conditioner moves heat out because it uses electrical energy.'),
   dict(hide='s24-s1',show='s24-s2',note='Reasoning: its outdoor unit releases more heat, because the electrical energy ends as heat too. No air conditioner or engine can work without releasing heat. Collect the tickets.')]))
 # ---------- 25 rate your learning
 T = [(a, b, c) for (a, b), c in zip(ICAN, ['slides 6 to 9','slide 10','slides 11 and 12','slides 15 to 19'])]

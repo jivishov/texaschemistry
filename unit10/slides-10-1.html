@@ -493,6 +493,9 @@ html.flow #foot,html.flow #prog{display:none}
 .t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
 /* new: slide 18's you-do frames over their timer (the column is 42%: the frames keep their lines) */
 #s18 #s18-yq{grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:8px}#s18 #s18-yq .timer{justify-self:center}
+/* new: no one-word last line in this deck's wrapped text (cards, rule cards, checks, captions, steps, table cells): balanced lines (the
+   browser's "pretty" wrapping left some, e.g. slide 7's caption); the number of lines and the boxes do not change */
+.slide :is(p,li,td,.caprow,.opt>span,.anlt){text-wrap:balance}
 /* part: css-101 end */
 </style>
 </head>
@@ -1261,7 +1264,7 @@ function trail(g,x,y,ux,uy,L,r){const ctx=g.ctx;role('e',()=>{const gr=ctx.creat
   return item('trail','e',{x0:Math.min(x,x-ux*(L+r))-r*.3,y0:Math.min(y,y-uy*(L+r))-r*.3,x1:Math.max(x,x-ux*(L+r))+r*.3,y1:Math.max(y,y-uy*(L+r))+r*.3},{len:Math.round(L*1000)/1000})}
 /* a thermometer: its tube (--card2 inside, a 3 px --temp edge), the liquid column and the 64 px bulb in --temp; the column's height
    is the reading on a 0 to 60 °C scale; returns the boxes */
-function thermo(g,x,yTop,h,reading,st){const tw2=30,R=32,c=g.c('temp'),by=yTop+h+R-8,lo=0,hi=60;
+function thermo(g,x,yTop,h,reading,st){const tw2=30,R=30,c=g.c('temp'),by=yTop+h+R-8,lo=0,hi=60;
   role('temp',()=>{g.rrect(x-tw2/2,yTop,tw2,h,tw2/2,g.c('card2'),c,3);const top=yTop+h-(h-14)*clamp((reading-lo)/(hi-lo),0,1);g.rrect(x-7,top,14,yTop+h-top+4,7,c,null);g.circle(x,by,R,c,c,3)});
   if(st)st.add(2*R+3);return item('thermo','temp',{x0:x-R-1.5,y0:yTop-1.5,x1:x+R+1.5,y1:by+R+1.5},{bulb:2*R+3,reading})}
 /* the steam wisp: a --muted S-curve (7.4's) */
@@ -1481,6 +1484,11 @@ D.sim('house',function(host){
       ends.forEach(([y,x1],i)=>{const y0=p.leak>=.5?y:i===2?L.bodyTop-110:y,x0=out+(i===2&&p.leak<.5?40:0),f=p.lk,xe=x0+(x1-x0)*f,ye=y0+(y-y0)*f;
         if(Math.hypot(xe-x0,ye-y0)>2)arrows.push(arrow(g,'heat',x0,y0,xe,ye,16,{st,name:'heat in '+(i+1)}))});
       if(!L.ex)lab(g,'heat',out+60,(p.leak>=.5?cy-64:cy)-50)});
+    /* the house's outlines again, over the heat arrows that cross them: an arrow passes under the wall, the roof and the window frame,
+       which stay drawn (no arrow covers a border) */
+    if(p.on>.01||p.lk>.01)role('object',()=>{ctx.save();ctx.strokeStyle=ink;ctx.lineJoin='round';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(L.hx,L.bodyTop,L.HW,L.G-L.bodyTop,4);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(L.hx-14,L.bodyTop);ctx.lineTo(L.hx+L.HW/2,L.apex);ctx.lineTo(L.hx+L.HW+14,L.bodyTop);ctx.closePath();ctx.stroke();
+      ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(W.x0,W.y0,W.x1-W.x0,W.y1-W.y0,6);ctx.stroke();ctx.restore()});
     /* the account */
     const A=hsAcc(s);let rows=null;
     if(A){const Rw=L.rows,u=Rw.u;rows=[];
@@ -1569,7 +1577,8 @@ D.sim('tubmug',function(host){
    the blocks slide together (700 ms), nothing else changes. flow (3 s, eased): a --heat arrow from A to B across the contact face,
    its width in proportion to the difference (30 px at 60 °C), labeled "heat"; the chips count to "50 °C" and "50 °C", the arrow
    gone at the end. equal: both 50 °C, no arrow, the caption "no net heat flows". both: two thin equal --e arrows across the contact
-   face, one each way, labeled "energy passes both ways, equally". probe/still: a small thermometer (--temp) on B, its --temp chip
+   face, one each way, labeled "energy passes both ways, equally". probe/still: a small thermometer (--temp), standing on B with its bulb
+   just clear of the block's edge, its --temp chip
    "25 °C" (room air, the page's model). probe (2 s): the reading climbs to "50 °C" and holds; B's chip unchanged (the page's
    thermometer is too small to change B). probeA: the thermometer moves to A (700 ms), still "50 °C", the caption "the same reading on
    A and B". sum/still: touch again. sum: flow's play, then the --e chips "A lost 1,347 J" and "B gained 1,347 J" (100 g × 0.449
@@ -1605,9 +1614,11 @@ D.sim('blocks',function(host){
     /* both: equal arrows each way across the contact face */
     if(p.both>.01)fade(g,p.both,()=>{arrow(g,'e',L.cx-90,L.top+60,L.cx+90,L.top+60,6,{st,name:'energy A to B'});arrow(g,'e',L.cx+90,L.top+L.bh-60,L.cx-90,L.top+L.bh-60,6,{st,name:'energy B to A'});
       lab(g,BL_L.both,L.cx,L.arrY)});
+    /* the contact face again, over the arrows that cross it */
+    if(p.both>.01&&p.bx>.99)role('object',()=>g.line(L.cx,L.top+2,L.cx,L.top+L.bh-2,ink,4));
     /* the probe: a small thermometer standing on B (then A), its reading chip on the outer side */
     let thx=null;if(p.thv>.01){const xB=bxx+L.bw-32,xA=ax+32,f=(1-p.ts)/2;thx=xB+(xA-xB)*f;
-      fade(g,p.thv,()=>{thermo(g,thx,L.top-88,42,p.th,st);const rd=degC(p.th),side=p.ts>=0;alpha(g,half(Math.abs(p.ts)),()=>chip(g,rd,side?thx+48:thx-48,L.arrY,'temp',{align:side?'left':'right'}))})}
+      fade(g,p.thv,()=>{thermo(g,thx,L.top-123,68,p.th,st);const rd=degC(p.th),side=p.ts>=0;alpha(g,half(Math.abs(p.ts)),()=>chip(g,rd,side?thx+48:thx-48,L.arrY,'temp',{align:side?'left':'right'}))})}
     /* sum: the account chips, at the end of the play only */
     if(p.acc>=.999&&I.k>=1){chip(g,BL_L.lost,L.cx-12,L.accY,'e',{align:'right'});chip(g,BL_L.gained,L.cx+12,L.accY,'e',{align:'left'})}
     /* the captions stand in the arrow row; probeA's once the thermometer has crossed over (it moves through that row) */
@@ -1615,7 +1626,7 @@ D.sim('blocks',function(host){
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:c,chips:[tA,tB],TA,TB,arrowW:aw,probe:p.thv>.5?degC(p.th):null,probeAt:p.thv>.5?(p.ts>=0?'B':'A'):null,acc:p.acc>=.999&&I.k>=1?[BL_L.lost,BL_L.gained]:null,blocks:[ax,bxx]});if(K)last=K;finish()}
   function parts(R,s){const L=plan(R),off=(1-BL_P[s].bx)*L.gap/2,ax=L.cx-L.bw-off,bx=L.cx+off,g=g0(),cw=Math.max(chipW(g,BL_L.gained),0);
     const P=[[box4(R.x0+26,R.y0+2,R.x1-26,L.ironY+32),'the blocks on their bench, with their chips',4]];
-    if(BL_P[s].thv)P.push([box4(BL_P[s].ts>0?bx+L.bw-70:ax-150,L.arrY-34,BL_P[s].ts>0?bx+L.bw+150:ax+70,L.top+20),'the thermometer and its reading',4]);
+    if(BL_P[s].thv)P.push([box4(BL_P[s].ts>0?bx+L.bw-70:ax-150,L.top-126,BL_P[s].ts>0?bx+L.bw+150:ax+70,L.top+4),'the thermometer and its reading',4]);
     if(s==='sum')P.push([box4(L.cx-12-cw,L.accY-32,L.cx+12+cw,L.accY+32),'the energy account',4]);return P}
   return D.canvasSim(host,{stages:BL_ST,params,draw,dur:{flow:3000,probe:2000,sum:3000},
     bounds:(p,I)=>mkBounds(parts(room(host,I),I.stage)),
@@ -1626,7 +1637,7 @@ D.sim('blocks',function(host){
 
 /* ---------- cup: system and surroundings (slide 8) ----------
    A foam cup of water seen from the side (a --card2 trapezoid, 4 px --ink; its water a pale neutral), four salt crystals (64 px,
-   --card, 3 px --ink) dissolving at the bottom, the --temp chip "slightly colder" beside the water. still: as drawn. system: a 4 px
+   --card, 3 px --ink) dissolving at the bottom, inside the water and the boundary, the --temp chip "slightly colder" beside the water. still: as drawn. system: a 4 px
    dashed --ink boundary around the dissolving salt and the --ink chip "system: the dissolving salt" beside the cup. surr: the --muted
    labels "water", "cup" and "air" and the --muted chip "surroundings". heat: two --heat arrows from the water across the boundary
    into the salt, labeled "heat", the caption "the water's drop shows the energy the system took in". */
@@ -1638,7 +1649,7 @@ D.sim('cup',function(host){
   const st=stats(),params={};CP_ST.forEach(s=>params[s]=Object.assign({},CP_P[s]));let last={};
   function plan(R){const cx=R.x0+580,top=R.y0+90,bot=R.y0+476,tw2=210,bw=160,ws=R.y0+150;
     const xAt=(y,side)=>cx+side*(tw2+(bw-tw2)*(y-top)/(bot-top));
-    const g=g0();return {cx,top,bot,tw2,bw,ws,xAt,bnd:{x0:cx-118,y0:R.y0+314,x1:cx+118,y1:bot-8},capY:R.y1-25,
+    const g=g0();return {cx,top,bot,tw2,bw,ws,xAt,bnd:{x0:cx-118,y0:bot-186,x1:cx+118,y1:bot-8},capY:R.y1-25,
       xr:cx+tw2+60,fits:cx+tw2+60+chipW(g,CP_L.sys)<=R.x1+.5&&cx-tw2-24-chipW(g,CP_L.cold)>=R.x0&&bot+12<=R.y1-25-18}}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R),ink=g.c('ink'),ctx=g.ctx;
     /* the cup and its water */
@@ -1646,7 +1657,7 @@ D.sim('cup',function(host){
     objPath(g,cupP,'card2',{st,name:'foam cup'});
     objPath(g,[[L.xAt(L.ws,-1)+10,L.ws],[L.xAt(L.ws,1)-10,L.ws],[L.cx+L.bw-10,L.bot-6],[L.cx-L.bw+10,L.bot-6]],'water',{lw:2,name:'water'});
     /* the salt crystals */
-    [[-70,30,.25],[2,36,-.2],[72,26,.35],[0,-30,.1]].forEach(([dx,dy,a])=>{const x=L.cx+dx,y=L.bot-60+dy-6,h=32,c=Math.cos(a),s_=Math.sin(a);
+    [[-66,24,.25],[4,30,-.2],[70,20,.35],[2,-34,.1]].forEach(([dx,dy,a])=>{const x=L.cx+dx,y=L.bot-92+dy,h=32,c=Math.cos(a),s_=Math.sin(a);
       objPath(g,[[-h,-h],[h,-h],[h,h],[-h,h]].map(([u,v])=>[x+u*c-v*s_,y+u*s_+v*c]),'card',{lw:3,st,name:'salt crystal'})});
     chip(g,CP_L.cold,L.xAt(L.ws+90,-1)-24,L.ws+90,'temp',{align:'right'});
     /* system: the dashed boundary and its chip */
@@ -1654,10 +1665,12 @@ D.sim('cup',function(host){
       item('boundary','ink',box4(B.x0-2,B.y0-2,B.x1+2,B.y1+2),{dash:true,lw:4});
       const yc=(B.y0+B.y1)/2,xr=L.xr;line(g,'ink',B.x1+2,yc,xr-4,yc,3,null,'system leader');chip(g,CP_L.sys,xr,yc,'ink',{align:'left'})});
     /* surr: the surroundings named */
-    if(p.sur>.01)fade(g,p.sur,()=>{lab(g,CP_L.water,L.cx+135,L.ws+50,{role:'muted'});lab(g,CP_L.cup,L.xAt(L.top+110,1)+40,L.top+110,{role:'muted',align:'left'});
+    if(p.sur>.01)fade(g,p.sur,()=>{lab(g,CP_L.water,L.cx,L.ws+28,{role:'muted'});lab(g,CP_L.cup,L.xAt(L.top+110,1)+40,L.top+110,{role:'muted',align:'left'});
       lab(g,CP_L.air,L.cx,R.y0+40,{role:'muted'});chip(g,CP_L.sur,L.xAt(L.top+110,1)+40,R.y0+40,'muted',{align:'left'})});
     /* heat: from the water into the system */
-    if(p.heat>.01)fade(g,p.heat,()=>{[-50,50].forEach(dx=>arrow(g,'heat',L.cx+dx,L.ws+40,L.cx+dx,L.bnd.y0+44,18,{st,name:'heat into the salt'}));lab(g,CP_L.heat,L.cx-50-40,L.ws+100,{align:'right'})});
+    if(p.heat>.01)fade(g,p.heat,()=>{[-50,50].forEach(dx=>arrow(g,'heat',L.cx+dx,L.ws+60,L.cx+dx,L.bnd.y0+10,18,{st,name:'heat into the salt'}));lab(g,CP_L.heat,L.cx-50-40,L.ws+100,{align:'right'})});
+    /* the boundary again, over the arrows that cross it */
+    if(p.heat>.01&&p.sys>.5){const B=L.bnd;role('ink',()=>{ctx.save();ctx.setLineDash([14,10]);g.rrect(B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,30,null,ink,4);ctx.restore()})}
     const c=CP_CAP[s]&&p.heat>=.5?CP_CAP[s]:null;if(c)cap(g,c,L.cx+150,L.capY);
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:c,boundary:p.sys>=.5,surr:p.sur>=.5,heat:p.heat>=.5});if(K)last=K;finish()}
   function parts(R){const L=plan(R),g=g0();return [[box4(L.xAt(L.ws+90,-1)-24-chipW(g,CP_L.cold),R.y0+10,L.cx+L.tw2+8,L.bot+4),'the cup, the salt and the water',4],
@@ -1741,13 +1754,14 @@ D.sim('account',function(host){
   function band(g,r,x0,a0,a1,x1,b0,b1,name){const ctx=g.ctx,c=col(g,r);role(r,()=>{ctx.beginPath();ctx.moveTo(x0,a0);ctx.bezierCurveTo((x0+x1)/2,a0,(x0+x1)/2,b0,x1,b0);ctx.lineTo(x1,b1);
     ctx.bezierCurveTo((x0+x1)/2,b1,(x0+x1)/2,a1,x0,a1);ctx.closePath();ctx.fillStyle=c;ctx.fill()});return item('band',r,box4(x0,Math.min(a0,b0),x1,Math.max(a1,b1)),{name:name||''})}
   function drawCar(g,p,R,s){const L=planCar(R),C=L.car,ink=g.c('ink');
+    /* the fuel's chemical energy: from the tank into the input bar (the band drawn first: it leaves from behind the car's body) */
+    const be=L.bxL+(L.bx1-L.bxL)*clamp(2*p.split,0,1);
+    band(g,'chem',C.x+C.w-60,C.y+28,C.y+60,L.bx0,L.y0,L.y0+L.T,'from the tank');
     line(g,'ink',R.x0+8,C.y+140,L.bx0-30,C.y+140,3,null,'road');
     obj(g,C.x+70,C.y-70,200,74,24,'card2',{name:'cabin'});obj(g,C.x+90,C.y-58,72,48,8,'card',{lw:3,name:'window'});obj(g,C.x+178,C.y-58,72,48,8,'card',{lw:3,name:'window'});
     obj(g,C.x,C.y,C.w,90,22,'card2',{st,name:'car'});obj(g,C.x+C.w-96,C.y+22,76,44,8,'metal',{lw:3,name:'fuel tank'});
     [C.x+80,C.x+C.w-80].forEach(x=>{role('object',()=>g.circle(x,C.y+100,40,D.mix(g.c('card2'),g.c('ink'),.6),ink,4));st.add(84);item('object','object',box4(x-42,C.y+58,x+42,C.y+142),{name:'wheel'})});
-    /* the fuel's chemical energy: from the tank into the input bar */
-    const be=L.bxL+(L.bx1-L.bxL)*clamp(2*p.split,0,1);
-    band(g,'chem',C.x+C.w-20,C.y+28,C.y+60,L.bx0,L.y0,L.y0+L.T,'from the tank');bar(g,'chem',L.bx0,L.y0,be-L.bx0,L.T,{st,name:'fuel'});
+    bar(g,'chem',L.bx0,L.y0,be-L.bx0,L.T,{st,name:'fuel'});
     lab(g,AC_L.fuel,L.bx0,L.labY,{align:'left'});chip(g,kJ(CARACC.fuel),L.bx0+tw(g,AC_L.fuel,36)+16,L.labY,'chem',{align:'left'});
     if(p.split>.01)fade(g,p.split,()=>{
       arrow(g,'ink',L.bx1,L.y0+L.tm/2,L.tip,L.y0+L.tm/2,L.tm,{st,name:'motion'});lab(g,AC_L.motion,L.tip+16,L.y0+L.tm/2,{align:'left'});
@@ -1761,10 +1775,12 @@ D.sim('account',function(host){
     [0,32,64,96].forEach(dx=>obj(g,x+22+dx,y-74,28,96,14,'card2',{lw:3,name:'finger'}));obj(g,x-40,y+64,90,36,18,'card2',{lw:3,name:'thumb'});
     obj(g,x+10,y,140,140,40,'card2',{lw:3,st,name:'hand'})}
   function drawHw(g,p,R,s){const L=planHw(R),P=L.pocket,W=L.warmer;
+    /* the band, the warmer over its start, then the pocket in front (the band leaves from the warmer inside the pocket, under its flap) */
+    band(g,'chem',W.x+W.w-40,W.y+20,W.y+86,L.bx0,L.y0,L.y0+L.T,'from the warmer');
     obj(g,W.x,W.y,W.w,W.h,18,'card',{lw:3,st,name:'hand warmer'});
     obj(g,P.x,P.y+70,P.w,P.h-70,26,'card2',{st,name:'pocket'});obj(g,P.x-8,P.y+60,P.w+16,30,10,'card2',{lw:3,name:'pocket flap'});
     lab(g,AC_L.warmer,P.x+P.w/2,P.y+P.h+40);
-    band(g,'chem',W.x+W.w,W.y+20,W.y+86,L.bx0,L.y0,L.y0+L.T,'from the warmer');bar(g,'chem',L.bx0,L.y0,L.bx1-L.bx0,L.T,{st,name:'released'});
+    bar(g,'chem',L.bx0,L.y0,L.bx1-L.bx0,L.T,{st,name:'released'});
     lab(g,AC_L.rel,L.bx0,L.labY,{align:'left'});chip(g,kJ(HWACC.released,1),L.bx0+tw(g,AC_L.rel,36)+16,L.labY,'chem',{align:'left'});
     /* still: one heat arrow as thick as the bar; hands: the hands' share to the hand, the rest a stub; rest: the stub reaches "pocket and air" */
     if(p.hands<.999)fade(g,1-p.hands,()=>arrow(g,'heat',L.bx1,L.y0+L.T/2,L.stillTip,L.y0+L.T/2,L.T,{st,name:'released as heat'}));
@@ -2005,7 +2021,7 @@ D.l101={fmt,BLOCKS,TRAIL,BAR_KJ,DRINK_KJ,CARACC,HWACC,ACC,RUNGS,TK,J_PER_CAL};
   <div class="body">
     <div class="stack">
       <div class="card" id="s05-ican" data-label="targets"><p class="tag">I can</p><ul class="ican">
-        <li><b>10.1.1</b><span>tell heat, temperature and thermal energy apart; name the system; change units.</span></li>
+        <li><b>10.1.1</b><span>tell heat, temperature and thermal energy apart. Name the system; change units.</span></li>
         <li><b>10.1.2</b><span>explain thermal equilibrium and why thermometers work.</span></li>
         <li><b>10.1.3</b><span>account for every joule a system releases.</span></li>
         <li><b>10.1.4</b><span>explain the second and third laws: heat, engines, 0&nbsp;K.</span></li></ul></div>
@@ -2021,7 +2037,7 @@ D.l101={fmt,BLOCKS,TRAIL,BAR_KJ,DRINK_KJ,CARACC,HWACC,ACC,RUNGS,TK,J_PER_CAL};
         <div class="wcard" id="s05-w7"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: the letter J in a box"><use href="#ic-joule"/></svg><p class="t">joule</p><p class="es">julio</p><p class="m">The SI unit of energy, J.</p></div>
         <div class="wcard" id="s05-w8"><svg class="" viewBox="0 0 160 120" role="img" aria-label="Icon: a food wrapper with a Calorie label"><use href="#ic-cal"/></svg><p class="t">calorie</p><p class="es">caloría</p><p class="m">Exactly 4.184&nbsp;J. A food Calorie is 1,000 calories.</p></div>
       </div>
-      <div class="card laws" id="s05-laws" data-label="the four laws"><p class="tag">The four laws of thermodynamics</p><ul class="lawl"><li><span class="ln">zeroth law</span><span class="es">ley cero de la termodinámica</span></li><li><span class="ln">first law</span><span class="es">primera ley de la termodinámica</span></li><li><span class="ln">second law</span><span class="es">segunda ley de la termodinámica</span></li><li><span class="ln">third law</span><span class="es">tercera ley de la termodinámica</span></li></ul></div>
+      <div class="card laws" id="s05-laws" data-label="the four laws"><p class="tag">The four laws of thermodynamics</p><ul class="lawl"><li><span class="ln">zeroth law</span><span class="es">ley cero</span></li><li><span class="ln">first law</span><span class="es">primera ley</span></li><li><span class="ln">second law</span><span class="es">segunda ley</span></li><li><span class="ln">third law</span><span class="es">tercera ley</span></li></ul><p class="es lawf">de la termodinámica</p></div>
     </div>
     <div class="legend" id="s05-leg" data-label="color code"><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><path d="M4 15h60V3l28 20-28 20V31H4Z" class="f-heat"/></svg>heat (q): energy on the move</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><rect x="2" y="3" width="92" height="40" rx="12" class="f-card2 k-temp" stroke-width="3"/><rect x="40" y="9" width="12" height="24" rx="6" class="f-card k-ink" stroke-width="2"/><circle cx="46" cy="34" r="7" class="f-temp k-ink" stroke-width="2"/><rect x="43.5" y="18" width="5" height="12" class="f-temp"/></svg>temperature (T)</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><circle cx="18" cy="11" r="8" class="f-e"/><circle cx="48" cy="9" r="8" class="f-e"/><circle cx="78" cy="12" r="8" class="f-e"/><rect x="2" y="26" width="92" height="18" rx="4" class="f-e"/></svg>thermal energy (particle motion)</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><path d="M4 15h60V3l28 20-28 20V31H4Z" class="f-elec"/></svg>electrical energy</span><span><svg class="sw" viewBox="0 0 96 46" aria-hidden="true"><rect x="2" y="9" width="92" height="28" rx="4" class="f-chem"/></svg>chemical energy (fuel, food)</span></div>
   </div>
@@ -2080,7 +2096,7 @@ D.l101={fmt,BLOCKS,TRAIL,BAR_KJ,DRINK_KJ,CARACC,HWACC,ACC,RUNGS,TK,J_PER_CAL};
         <div class="af"><p class="ans" id="s07-ans" data-label="answer">C. Heat flows on its own from hot to cold.</p><p class="fb" aria-live="polite"></p></div>
       </div></div>
     <div class="pcover" id="s07-cv" data-label="rule"><div class="card rule reg" id="s07-rule" data-label="rule"><p class="tag">Rule</p><p class="big">Heat (q): energy moving because two temperatures differ.</p><p class="big">On its own, it flows only from hotter to cooler.</p><p class="big">Nothing called cold ever flows.</p></div></div>
-    <div class="pcover" id="s07-cv2" data-label="card">      <div class="card" id="s07-c1" data-label="the ice cube"><p class="tag">An ice cube</p><p>An ice cube cools a drink: heat flows out of the drink into the ice.</p></div></div>
+    <div class="pcover" id="s07-cv2" data-label="card">      <div class="card" id="s07-c1" data-label="the ice cube"><p class="tag">An ice cube</p><p>An ice cube cools a drink: heat flows from the drink into the ice.</p></div></div>
     <div class="pcover" id="s07-cv3" data-label="card">      <div class="card" id="s07-c2" data-label="thermal energy and heat"><p class="tag">Thermal energy and heat</p><p>An object holds thermal energy. Heat is thermal energy on the move.</p></div></div>
   </div>
   <aside class="notes">§10.1.1, Heat, temperature and thermal energy. The reading: "Heat, symbol q, is energy transferred because two objects are at different temperatures. On its own, heat flows only from the hotter object to the cooler one, and it keeps flowing until their temperatures are equal. An object does not contain heat; it contains thermal energy, and heat is thermal energy on the move. Nothing called "cold" ever flows: an ice cube cools a drink because heat flows out of the drink into the ice." The blocks are the page's model (U2.u10Blocks, "Equal blocks"): 100 g of iron each, A at 80 °C and B at 20 °C; they settle at 50 °C. The arrow's width is in proportion to the temperature difference; time is not to scale. The thread, "Heat flows on its own from hot to cold.", is the answer line. The check is the deck's own (plan call 3), from §10.1.1 and the anticipation guide's ag2 ("An ice cube cools a drink by giving its cold to the drink."), asked as the prediction. Slide 2's puzzle (what moves?) is answered here. Misconception 1 (the lesson sheet): "Heat and temperature are two words for the same thing." Its correction: "Temperature measures how hot something is. Heat is energy that moves because two temperatures differ (§10.1.1)." Misconception 2 (the lesson sheet): "An ice cube cools a drink by giving its cold to the drink." Its correction: "Nothing called cold flows. Heat flows out of the warmer drink into the ice (§10.1.1)."</aside>
@@ -2209,7 +2225,7 @@ D.l101={fmt,BLOCKS,TRAIL,BAR_KJ,DRINK_KJ,CARACC,HWACC,ACC,RUNGS,TK,J_PER_CAL};
       <p class="caprow" id="s11-p2" data-label="the split">100&nbsp;kJ reaches the wheels. 400&nbsp;kJ warms the engine, exhaust and air.</p>
       <p class="caprow" id="s11-p3" data-label="the sum">100&nbsp;kJ&nbsp;+&nbsp;400&nbsp;kJ&nbsp;=&nbsp;500&nbsp;kJ: nothing lost, nothing made.</p>
     </div></div>
-    <div class="pcover" id="s11-cv2" data-label="card">      <div class="card" id="s11-c1" data-label="the real car"><p class="tag">The U.S. Department of Energy</p><p>Only about 12 to 30% of a car's fuel energy moves it.</p><p>(U.S. Department of Energy)</p></div></div>
+    <div class="pcover" id="s11-cv2" data-label="card">      <div class="card" id="s11-c1" data-label="the real car"><p class="tag">Real cars</p><p>Only about 12 to 30% of a car's fuel energy moves it.</p><p>(U.S. Department of Energy)</p></div></div>
     <div class="pcover pchk" id="s11-cq" data-label="check">      <div class="card check" id="s11-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q" id="s11-q">A car's fuel releases 800&nbsp;kJ; 25% moves the car. Which agrees with the first law?</p>
@@ -2306,7 +2322,7 @@ D.l101={fmt,BLOCKS,TRAIL,BAR_KJ,DRINK_KJ,CARACC,HWACC,ACC,RUNGS,TK,J_PER_CAL};
       <tbody>
         <tr><td>Heat or temperature: which is energy on the move?</td><td class="slot"><span data-b="s14-a1" data-label="answer 1">Heat: energy moving because two temperatures differ.</span></td></tr>
         <tr><td>A thermometer's reading holds steady. What does that tell you?</td><td class="slot"><span data-b="s14-a2" data-label="answer 2">It is at the temperature of what it touches.</span></td></tr>
-        <tr><td>1&nbsp;Cal = how many kJ?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">4.184&nbsp;kJ: 1,000&nbsp;cal&nbsp;×&nbsp;4.184&nbsp;J per cal&nbsp;=&nbsp;4,184&nbsp;J.</span></td></tr>
+        <tr><td>1&nbsp;Cal = how many kJ?</td><td class="slot"><span data-b="s14-a3" data-label="answer 3">4.184&nbsp;kJ: 1,000&nbsp;cal&nbsp;×&nbsp;4.184&nbsp;J per cal<br>= 4,184&nbsp;J.</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -2361,7 +2377,7 @@ D.l101={fmt,BLOCKS,TRAIL,BAR_KJ,DRINK_KJ,CARACC,HWACC,ACC,RUNGS,TK,J_PER_CAL};
       <p class="caprow" id="s16-p3" data-label="a better engine">Better design cuts friction and waste. Some heat must still leave.</p>
     </div></div>
     <div class="pcover" id="s16-cv" data-label="rule"><div class="card rule reg" id="s16-rule" data-label="rule"><p class="tag">Engines</p><p class="big">An engine turns heat into work only by letting some heat flow on.</p><p class="big">So no engine turns all its fuel's energy into motion.</p></div></div>
-    <div class="pcover" id="s16-cv2" data-label="card">      <div class="card" id="s16-c1" data-label="the real engine"><p class="tag">The U.S. Department of Energy</p><p>In a car, the engine's own losses are about 68 to 72%.</p><p>(U.S. Department of Energy)</p></div></div>
+    <div class="pcover" id="s16-cv2" data-label="card">      <div class="card" id="s16-c1" data-label="the real engine"><p class="tag">Real engines</p><p>In a car, the engine's own losses are about 68 to 72%.</p><p>(U.S. Department of Energy)</p></div></div>
     <div class="pcover pchk" id="s16-cq" data-label="check">      <div class="card check" id="s16-check" data-label="check">
         <p class="tag">Check</p>
         <p class="q" id="s16-q">An inventor's engine turns all its fuel's heat into motion. It releases no heat at all. Which law rules it out?</p>
@@ -2432,15 +2448,15 @@ D.l101={fmt,BLOCKS,TRAIL,BAR_KJ,DRINK_KJ,CARACC,HWACC,ACC,RUNGS,TK,J_PER_CAL};
         <li id="s18-w3" data-label="we do: step 2">= 48,000&nbsp;kJ released outdoors</li></ol></div>
       <div class="card ido" id="s18-y" data-label="you do"><p class="tag">You do</p><ol class="isteps">
         <li id="s18-y1" data-label="you do: question">A unit releases 20.0&nbsp;kJ outdoors and uses 5.0&nbsp;kJ. How much heat did it remove from the house?</li></ol></div>
-      <div class="qrow" id="s18-yq" data-label="you do, 4 min"><div class="card" data-zoom="none"><ol class="frames"><li>Removed = released − <span class="gapk"><span class="gap"></span>.</span></li><li>Removed&nbsp;=&nbsp;20.0&nbsp;kJ − <span class="gap"></span> = <span class="gap"></span> kJ.</li></ol></div><div class="timer"></div></div>
-      <div class="card reg" id="s18-ya" data-label="you do: answer"><p class="tag">Answer</p><p><span class="nw">Removed =</span> <span class="nw">20.0&nbsp;kJ&nbsp;−&nbsp;5.0&nbsp;kJ =</span> <span class="nw">15.0&nbsp;kJ.</span></p><p><span class="nw">Check: 15.0&nbsp;kJ&nbsp;+&nbsp;5.0&nbsp;kJ =</span> <span class="nw">20.0&nbsp;kJ.</span></p></div>
+      <div class="qrow" id="s18-yq" data-label="you do, 4 min"><div class="card" data-zoom="none"><ol class="frames"><li>Removed = released − <span class="gapk"><span class="gap"></span>.</span></li><li>Removed&nbsp;=&nbsp;20.0&nbsp;kJ − <span class="gap"></span><br>= <span class="gap"></span> kJ.</li></ol></div><div class="timer"></div></div>
+      <div class="card reg" id="s18-ya" data-label="you do: answer"><p class="tag">Answer</p><p>Removed&nbsp;=&nbsp;20.0&nbsp;kJ&nbsp;−&nbsp;5.0&nbsp;kJ</p><p>= 15.0&nbsp;kJ.</p><p>Check: 15.0&nbsp;kJ&nbsp;+&nbsp;5.0&nbsp;kJ</p><p>= 20.0&nbsp;kJ.</p></div>
     </div>
   </div>
   <aside class="notes">The steps card is the reading's method (§10.1.4): find the heat removed and the electrical energy; released outdoors = removed indoors + electrical energy; check that more heat leaves than was removed. It steps back when the I-do question appears. I do: the reading's we7 (Watch): "The model unit removes 9.0 kJ of heat from the house while using 3.0 kJ of electrical energy. How much heat does it release outdoors?" 9.0 kJ + 3.0 kJ = 12.0 kJ released outdoors; its check: "More heat leaves the outdoor unit than was taken from the house: the electrical energy leaves as heat too." The released bar fills on the step that says it. We do: the reading's we8 (Finish it): 36,000 kJ + 12,000 kJ = 48,000 kJ; the class says each step before the press. Its slips: 36,000 kJ (the electrical energy left out) and 24,000 kJ (the electrical energy subtracted) ("elec"); its hint: "Electrical energy is not destroyed: it leaves as heat too." You do: the reading's we9 (On your own): 20.0 kJ − 5.0 kJ = 15.0 kJ removed; 15.0 + 5.0 = 20.0 kJ released. Its slips: 25.0 kJ (the electrical energy added, "elec") and 4.0 (a ratio, "share"); its message: "Released = removed + electrical, so removed = released − electrical." The model is the page's 3 : 1 unit (we7, the acct stage) and two real-sized accounts (we8, we9); every bar is in proportion within its stage, and a dashed bar with "?" is the one to find. Slide 3's ideas are answered here: the unit pushes heat out by paying with electrical energy, and that energy leaves as heat too.</aside>
   <script>Deck.frames('s18',[
     {show:"s18-steps",stage:"s18-sim:ido",focus:"s18-steps",t:0.25,note:"The steps of every account today: find the heat removed and the electrical energy; released outdoors = removed indoors + electrical energy; check that more heat leaves than was removed."},
     {show:["s18-i", "s18-i1"],hide:"s18-steps",stage:"s18-sim:ido",focus:"s18-sim",t:0.25,note:"I do (the reading's we7): the model unit removes 9.0 kJ and uses 3.0 kJ. How much heat leaves outdoors? The picture's released bar is dashed: that is the unknown."},
-    {show:"s18-i2",t:0.25,note:"Released = removed + electrical = 9.0 kJ + 3.0 kJ. Think aloud: the electrical energy is not destroyed; it leaves as heat too."},
+    {show:"s18-i2",stage:"s18-sim:ido",t:0.25,note:"Released = removed + electrical = 9.0 kJ + 3.0 kJ. Think aloud: the electrical energy is not destroyed; it leaves as heat too."},
     {show:"s18-i3",stage:"s18-sim:ido/ans",t:0.25,note:"= 12.0 kJ released outdoors. The dashed bar fills: 9.0 : 3.0 : 12.0, the bars in proportion."},
     {show:"s18-i4",t:0.25,note:"Check: more leaves than was removed, because the electrical energy leaves too. 12.0 kJ is more than 9.0 kJ."},
     {show:["s18-w", "s18-w1"],hide:"s18-i",stage:"s18-sim:wedo",t:0.25,note:"We do (the reading's we8): in one hour, a unit removes 36,000 kJ and uses 12,000 kJ. How much heat does it release outdoors? Students say the first step before the press."},
@@ -2493,17 +2509,17 @@ D.l101={fmt,BLOCKS,TRAIL,BAR_KJ,DRINK_KJ,CARACC,HWACC,ACC,RUNGS,TK,J_PER_CAL};
         <li id="s20-s1"><b class="lbl">Think · 30&nbsp;s</b><span>alone, no talking</span></li>
         <li id="s20-s2"><b class="lbl">Talk · 60&nbsp;s</b><span>tell your partner, then listen</span></li>
         <li id="s20-s3"><b class="lbl">Write · 90&nbsp;s</b><span>use the sentence frames</span></li>
-        <li id="s20-s4"><b class="lbl">Self-check</b><span>Did you say which way the energy moves, and where it ends?</span></li>
+        <li id="s20-s4"><b class="lbl">Self-check</b><span>Did you say which way energy moves, and where it ends?</span></li>
         <li id="s20-s5"><b class="lbl">Compare</b><span>read the sample and fix one line</span></li>
     </ol>
   </div>
-  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as 7.1. The self-check adds the thread: "Did you say which way the energy moves, and where it ends?" 7.1's lead-in, "tick each criterion", is said.</aside>
+  <aside class="notes">Routine for slides 21 to 23: think 30 s, talk 60 s, write 90 s, self-check, compare, as 7.1. The self-check adds the thread: "Did you say which way energy moves, and where it ends?" (the plan's "the energy" cut for the 35-word budget) 7.1's lead-in, "tick each criterion", is said.</aside>
   <script>Deck.frames('s20',[
     {t:0.5,note:"Explain that the routine repeats for each question."},
     {cls:{"s20-r1": "now", "s20-s1": "now"},label:"think",t:0.1,note:"Think: silent, no pencils."},
     {cls:{"s20-r1": "done", "s20-s1": "", "s20-r2": "now", "s20-s2": "now"},label:"talk",t:0.1,note:"Talk: partner A first, then partner B."},
     {cls:{"s20-r1": "done", "s20-r2": "done", "s20-s1": "", "s20-s2": "", "s20-r3": "now", "s20-s3": "now"},label:"write",t:0.1,note:"Write: the sentence frames and word bank stay on screen."},
-    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you say which way the energy moves, and where it ends?"},
+    {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-r4": "now", "s20-s4": "now"},label:"self-check",t:0.1,note:"Self-check: tick each criterion you met. Did you say which way energy moves, and where it ends?"},
     {cls:{"s20-r1": "done", "s20-r2": "done", "s20-r3": "done", "s20-r4": "done", "s20-s1": "", "s20-s2": "", "s20-s3": "", "s20-s4": "", "s20-r5": "now", "s20-s5": "now"},label:"compare",t:0.1,note:"Compare: read the sample answer and fix one line."}
   ]);</script>
 </section>
@@ -2606,7 +2622,7 @@ D.l101={fmt,BLOCKS,TRAIL,BAR_KJ,DRINK_KJ,CARACC,HWACC,ACC,RUNGS,TK,J_PER_CAL};
       </div>
       <div class="phaseB" id="s24-B" data-label="exit ticket">
         <div class="card prompt reg dq"><p>Heat flows on its own from hot to cold.</p><p>How does an air conditioner push heat from a cool house into hotter air?</p><p>And what does it cost?</p></div>
-        <ol class="rail"><li id="s24-r1">Read</li><li id="s24-r2">Write</li><li id="s24-r3">Sample</li></ol>
+        <ol class="rail"><li id="s24-r1">Read the starters</li><li id="s24-r2">Write · 3&nbsp;min</li><li id="s24-r3">Compare with the sample</li></ol>
         <div class="rt-main">
           <div class="acc">
             <div class="card phase" id="s24-fr" data-label="the starters"><p class="tag">Write: claim, evidence, reasoning</p><ol class="frames">
@@ -2617,21 +2633,20 @@ D.l101={fmt,BLOCKS,TRAIL,BAR_KJ,DRINK_KJ,CARACC,HWACC,ACC,RUNGS,TK,J_PER_CAL};
             </ol>
             <p class="bank" id="s24-bank"><b>Word bank:</b> <span>heat</span> <span>temperature</span> <span>thermal energy</span> <span>system</span> <span>surroundings</span></p>
             <p class="bank bank2" id="s24-bank2"><span>electrical energy</span> <span>first law</span> <span>second law</span> <span>conserved</span> <span>joule</span></p></div>
-            <div class="card reg" id="s24-s1" data-label="sample: claim and evidence"><p class="tag">Sample</p><p>On its own, heat flows from hot to cold.</p><p>An air conditioner moves heat out because it uses electrical energy.</p></div>
-            <div class="card reg" id="s24-s2" data-label="sample: reasoning"><p class="tag">Sample</p><p>Its outdoor unit releases more heat, because the electrical energy ends as heat too.</p><p>No air conditioner or engine can work without releasing heat.</p></div>
+            <div class="card reg" id="s24-sm" data-label="sample"><p class="tag">Sample</p><div class="stack"><div id="s24-s1" data-label="sample: claim and evidence"><p>On its own, heat flows from hot to cold.</p><p>An air conditioner moves heat out because it uses electrical energy.</p></div><div id="s24-s2" data-label="sample: reasoning"><p>Its outdoor unit releases more heat, because the electrical energy ends as heat too.</p><p>No air conditioner or engine can work without releasing heat.</p></div></div></div>
           </div>
           <div class="timer"></div>
         </div>
       </div>
     </div>
   </div>
-  <aside class="notes">Predictions from slide 4 come back first; students check their letters. The slide-4 stems are said, not shown (the 35-word budget). Each reason is the anticipation guide's own feedback, cut: ag1 "Disagree. Temperature measures how hot something is and tracks the average kinetic energy of its particles. Heat is energy that moves because two temperatures differ."; ag4 "Disagree. Energy is never used up. Most of the fuel's energy ends as thermal energy in the engine, the exhaust and the air."; ag5 "Disagree. Absolute zero can be approached ever more closely, but no method of cooling reaches it." Then the CER exit ticket on the driving question, which stays on screen throughout. The four starters and the word bank are the reading's ("Summarize in your notebook"; SEP 3(A)). The sample (the plan's four sentences) comes in two presses, claim and evidence, then reasoning (the 35-word budget); the question stays visible. The criteria: claim, heat flows on its own from hot to cold, and the air conditioner moves it the other way only by using electrical energy; evidence, released outdoors = removed indoors + electrical energy (slides 17 and 18); reasoning, the first law (the electrical energy ends as heat too) and the second law (no engine or air conditioner works without releasing heat). Collect the exit tickets.</aside>
+  <aside class="notes">Predictions from slide 4 come back first; students check their letters. The slide-4 stems are said, not shown (the 35-word budget). Each reason is the anticipation guide's own feedback, cut: ag1 "Disagree. Temperature measures how hot something is and tracks the average kinetic energy of its particles. Heat is energy that moves because two temperatures differ."; ag4 "Disagree. Energy is never used up. Most of the fuel's energy ends as thermal energy in the engine, the exhaust and the air."; ag5 "Disagree. Absolute zero can be approached ever more closely, but no method of cooling reaches it." Then the CER exit ticket on the driving question, which stays on screen throughout. The four starters and the word bank are the reading's ("Summarize in your notebook"; SEP 3(A)). The sample (the plan's four sentences) is one card in two presses, claim and evidence, then reasoning, the second half replacing the first (the 35-word budget; as one card it reads at grade 7.2, the second half alone at 8.8); the question stays visible. The criteria: claim, heat flows on its own from hot to cold, and the air conditioner moves it the other way only by using electrical energy; evidence, released outdoors = removed indoors + electrical energy (slides 17 and 18); reasoning, the first law (the electrical energy ends as heat too) and the second law (no engine or air conditioner works without releasing heat). Collect the exit tickets.</aside>
   <script>Deck.frames('s24',[
     {show:["s24-A", "s24-p1"],t:0.5,note:"Question 1 again (said): heat and temperature, are they two words for the same thing? Answer: B, no: temperature is how hot; heat is energy moving. Heat is energy that moves because two temperatures differ (slides 6 and 7). Hands up if you predicted it. Compare with the counts from slide 4."},
     {show:"s24-p2",hide:"s24-p1",t:0.5,note:"Question 2 again (said): a car burns fuel; where does most of the fuel's energy end up? Answer: C, it warms the engine, exhaust and air. Energy is never used up; most ends as thermal energy (slide 11)."},
     {show:"s24-p3",hide:"s24-p2",t:0.5,note:"Question 3 again (said): could good enough equipment cool matter to exactly 0 K? Answer: A, no: only closer and closer. Absolute zero can be approached, but no method reaches it (slide 19)."},
     {show:["s24-B", "s24-fr"],hide:"s24-A",cls:{"s24-r1": "done", "s24-r2": "now"},timer:180,label:"exit ticket, 3 min",t:3.5,note:"Exit ticket on the driving question. Read the four starters aloud, then three minutes of writing; the word bank stays up. Circulate: the electrical energy in the evidence, both laws in the reasoning."},
-    {show:"s24-s1",cls:{"s24-r2": "done", "s24-r3": "now"},t:0.25,note:"Compare with the sample, two sentences at a time. Claim and evidence: on its own, heat flows from hot to cold. An air conditioner moves heat out because it uses electrical energy."},
+    {show:["s24-s1", "s24-sm"],cls:{"s24-r2": "done", "s24-r3": "now"},t:0.25,note:"Compare with the sample, two sentences at a time. Claim and evidence: on its own, heat flows from hot to cold. An air conditioner moves heat out because it uses electrical energy."},
     {show:"s24-s2",hide:"s24-s1",t:0.25,note:"Reasoning: its outdoor unit releases more heat, because the electrical energy ends as heat too. No air conditioner or engine can work without releasing heat. Collect the tickets."}
   ]);</script>
 </section>
@@ -2642,7 +2657,7 @@ D.l101={fmt,BLOCKS,TRAIL,BAR_KJ,DRINK_KJ,CARACC,HWACC,ACC,RUNGS,TK,J_PER_CAL};
     <div class="scale lbl"><span>1 finger: not yet</span><span>2 fingers: almost</span><span>3 fingers: I can teach it</span></div>
     <p class="tag">I can</p>
     <ol class="rate">
-        <li id="s25-t1"><span><b class="mono lbl">10.1.1</b> tell heat, temperature and thermal energy apart; name the system; change units.</span><span class="rev small">Review: slides 6 to 9</span></li>
+        <li id="s25-t1"><span><b class="mono lbl">10.1.1</b> tell heat, temperature and thermal energy apart. Name the system; change units.</span><span class="rev small">Review: slides 6 to 9</span></li>
         <li id="s25-t2"><span><b class="mono lbl">10.1.2</b> explain thermal equilibrium and why thermometers work.</span><span class="rev small">Review: slide 10</span></li>
         <li id="s25-t3"><span><b class="mono lbl">10.1.3</b> account for every joule a system releases.</span><span class="rev small">Review: slides 11 and 12</span></li>
         <li id="s25-t4"><span><b class="mono lbl">10.1.4</b> explain the second and third laws: heat, engines, 0&nbsp;K.</span><span class="rev small">Review: slides 15 to 19</span></li>

@@ -303,8 +303,8 @@ const sents=t=>nb(t).split(/(?<=[.?!])\s+(?=[A-Z0-9"(−])/).filter(Boolean);
     S18.every(t=>has('s18',t))&&yd===9&&eq(st18,['ido','ido','ido','ido/ans','ido/ans','wedo','wedo','wedo/ans','youdo','youdo','youdo/ans'])&&s18[3].text.includes('= 12.0 kJ released outdoors')&&!s18[2].text.includes('12.0 kJ released')
     &&s18[7].text.includes('48,000 kJ released')&&s18[10].text.includes('15.0 kJ.')&&!s18[9].text.includes('= 15.0'),S18.filter(t=>!has('s18',t)));
   const s20=DT[19];
-  ok('slide 20: the routine, Think 30 s, Talk 60 s, Write 90 s, Self-check, Compare, as 7.1, the self-check line the plan\'s "Did you say which way the energy moves, and where it ends?"',
-    ['Each checkpoint uses five steps.','Think · 30 s','alone, no talking','Talk · 60 s','tell your partner, then listen','Write · 90 s','use the sentence frames','Self-check','Did you say which way the energy moves, and where it ends?','Compare','read the sample and fix one line'].every(t=>s20.includes(t)),s20);
+  ok('slide 20: the routine, Think 30 s, Talk 60 s, Write 90 s, Self-check, Compare, as 7.1, the self-check line the plan\'s "Did you say which way energy moves, and where it ends?" (its "the" cut for the 35-word budget)',
+    ['Each checkpoint uses five steps.','Think · 30 s','alone, no talking','Talk · 60 s','tell your partner, then listen','Write · 90 s','use the sentence frames','Self-check','Did you say which way energy moves, and where it ends?','Compare','read the sample and fix one line'].every(t=>s20.includes(t)),s20);
   const CPX=[['s21','A cook reads a thermometer the moment it touches the soup. Explain the error.',['A thermometer reads its own ____.','Heat flows into it until the two reach ____.','So the cook waits until the reading is ____.'],
       ['temperature','thermal equilibrium','steady','cold','hotter'],'A thermometer reads its own temperature. Heat flows into it until the two reach thermal equilibrium. So the cook waits until the reading is steady.'],
     ['s22',"A student says a car engine uses up most of its fuel's energy. Explain the error.",['Energy is never ____ or destroyed.','About 12 to 30% of the fuel energy ____ the car.','The rest becomes ____ energy in the engine, exhaust and air.'],
@@ -333,7 +333,7 @@ const sents=t=>nb(t).split(/(?<=[.?!])\s+(?=[A-Z0-9"(−])/).filter(Boolean);
   const RLV=RL.map(r=>({...r,ok:r.nums.length>0&&r.nums.every(k=>T.refs[k-1]&&T.refs[k-1].includes('§'+r.ob))&&eq(r.nums,ALIGN[r.ob])}));
   ok(`the rate slide's four review lines (plan call 4; xcheck reads only the last for a two-digit unit): ${RLV.map(r=>r.ob+' slides '+r.nums.join(', ')+(r.ok?'':' (NOT OK)')).join('; ')}; each slide exists, carries the objective in its footer reference, and lies in that objective's list`,
     RLV.length===4&&RLV.every(r=>r.ok)&&eq(RLV.map(r=>r.ob),['10.1.1','10.1.2','10.1.3','10.1.4']),RLV);
-  const ICAN=[['10.1.1','tell heat, temperature and thermal energy apart; name the system; change units.'],['10.1.2','explain thermal equilibrium and why thermometers work.'],
+  const ICAN=[['10.1.1','tell heat, temperature and thermal energy apart. Name the system; change units.'],['10.1.2','explain thermal equilibrium and why thermometers work.'],
     ['10.1.3','account for every joule a system releases.'],['10.1.4','explain the second and third laws: heat, engines, 0 K.']];
   ok('slides 5 and 25: the four "I can" lines (cut to the 35-word budget, as the report lists); slide 25\'s fingers 1 to 3 and its review lines',
     ICAN.every(([o,t])=>DT[4].includes(o)&&DT[4].includes(t)&&DT[24].includes(o)&&DT[24].includes(t))&&['1 finger: not yet','2 fingers: almost','3 fingers: I can teach it'].every(t=>DT[24].includes(t)),{s5:DT[4].slice(0,400),s25:DT[24]});
@@ -354,7 +354,8 @@ const sents=t=>nb(t).split(/(?<=[.?!])\s+(?=[A-Z0-9"(−])/).filter(Boolean);
   ok(`slide 5: eight word cards, term, Spanish and meaning as plan section 5 prints them, each Spanish term the page's glossary's, each meaning cut from the glossary's (shared content words: ${WCV.map(w=>w.t+' '+w.share).join(', ')})`,
     WC.length===8&&WCV.every(w=>w.ok),WCV.filter(w=>!w.ok));
   const LW=await page.evaluate(()=>[...document.querySelectorAll('#s05 .lawl li')].map(li=>[li.querySelector('.ln').textContent.trim(),li.querySelector('.es').textContent.trim()]));
-  ok(`slide 5: the four laws and their Spanish names, the glossary's (${LW.map(l=>l.join(' = ')).join('; ')})`,LW.length===4&&LW.every(([en,es])=>GL[en+' of thermodynamics']&&GL[en+' of thermodynamics'].es===es),LW);
+  const LF=await page.evaluate(()=>(document.querySelector('#s05 .lawf')||{textContent:''}).textContent.trim());
+  ok(`slide 5: the four laws and their Spanish names, the glossary's with "${LF}" once under them, as plan section 5's band (${LW.map(l=>l.join(' = ')).join('; ')})`,LW.length===4&&LF==='de la termodinámica'&&LW.every(([en,es])=>GL[en+' of thermodynamics']&&GL[en+' of thermodynamics'].es===es+' '+LF),LW);
   const LG=await page.evaluate(()=>[...document.querySelectorAll('#s05 .legend>span')].map(e=>{const c=e.cloneNode(true);c.querySelectorAll('svg').forEach(x=>x.remove());return c.textContent.replace(/[\s\u00a0]+/g,' ').trim()}));
   const LGS=await page.evaluate(()=>[...document.querySelectorAll('#s05 .legend>span svg')].map(s=>[...s.querySelectorAll('[class]')].map(e=>e.getAttribute('class')).join(' ')));
   ok(`slide 5 the Unit 10 legend: five entries word for word ("${LG.join('", "')}"), their swatches a --heat arrow, a --temp thermometer chip, an --e bar with three dots, an --elec arrow, a --chem bar`,

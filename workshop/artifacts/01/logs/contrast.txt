@@ -1,0 +1,32 @@
+Contrast of the Unit 10 tokens, measured on the built deck unit10/slides-10-1.html (md5 dedd3c0612f1588b6d632a3e5cee8ab0)
+Colors read from the deck's computed style in each theme (scratchpad tool contrast.js); WCAG ratios against --slide, --card, --card2
+and the canvas panel (mix(--card, --slide, .5): #fefefe light, #16201e dark). Text needs 4.5:1, shapes 3:1.
+
+token    light     slide   card  card2  panel   dark      slide   card  card2  panel
+heat     #c0391b    5.36   5.47   4.97   5.42   #ff8a6c    7.68   6.77   7.17   7.23
+temp     #00777a    5.25   5.36   4.87   5.31   #4fd6cf   10.00   8.81   9.33   9.41
+e        #7a2fc0    6.88   7.01   6.37   6.95   #cc99ff    8.08   7.11   7.53   7.60
+elec     #835811    6.11   6.23   5.66   6.18   #e6bd6c   10.01   8.82   9.34   9.42
+chem     #2f7d3a    5.00   5.10   4.64   5.06   #80d48c    9.89   8.71   9.22   9.30
+ink      #1b302e   13.65  13.92  12.65  13.80   #e8f0ec   15.28  13.46  14.25  14.38
+muted    #4b5c57    6.94   7.08   6.43   7.02   #a9bab3    8.75   7.70   8.16   8.23
+metal    #68707a    4.92   5.02   4.56   4.97   #aab2ad    8.17   7.20   7.62   7.69
+
+Site tokens behind the lesson tokens (light / dark): heat = --cat #c0391b / #ff8a6c; temp = --dminus #00777a / #4fd6cf; e (dark overridden) #7a2fc0 / #cc99ff; elec = --warm #835811 / #e6bd6c; chem = --nonmetal #2f7d3a / #80d48c.
+
+Canvas pairs from the painter's record (scratch-check.js on the bench, the same css-101 and sims-101 as the deck; both themes):
+  contrast light: ink on the panel 13.80; muted on the panel 7.02; heat on the panel 5.42; temp on the panel 5.31; e on the panel 6.95; elec on the panel 6.18; chem on the panel 5.06; temp chip text on --card2 4.87; e chip text on --card2 6.37; elec chip text on --card2 5.66; chem chip text on --card2 4.64; ink chip text on --card2 12.65; muted chip text on --card2 6.43; ink labels on the metal mix ("A", "B", "engine") 8.07; ink labels on the outdoors 12.75; chem text on --card (food labels) 5.10
+  contrast light shapes: ink outlines on the panel 13.80; ink outlines on --card2 12.65; heat arrows on the panel 5.42; heat arrows on the outdoors 5.01; heat arrows on the metal mix 3.17; elec arrow on the outdoors 5.71; e bars and dots on the panel 6.95; e dots on --card (close-ups) 7.01; chem bars on the panel 5.06; temp thermometer on the panel 5.31; temp thermometer on the metal mix 3.11; ink motion arrows on the panel 13.80; muted leaders on the panel 7.02
+  contrast light fills (reported, carried by an --ink outline): --card2 objects on the panel 1.09; the metal mix on the panel 1.71; water on --card2 1.19
+  contrast dark: ink on the panel 14.38; muted on the panel 8.23; heat on the panel 7.23; temp on the panel 9.41; e on the panel 7.60; elec on the panel 9.42; chem on the panel 9.30; temp chip text on --card2 9.33; e chip text on --card2 7.53; elec chip text on --card2 9.34; chem chip text on --card2 9.22; ink chip text on --card2 14.25; muted chip text on --card2 8.16; ink labels on the metal mix ("A", "B", "engine") 6.77; ink labels on the outdoors 11.79; chem text on --card (food labels) 8.71
+  contrast dark shapes: ink outlines on the panel 14.38; ink outlines on --card2 14.25; heat arrows on the panel 7.23; heat arrows on the outdoors 5.93; heat arrows on the metal mix 3.40; elec arrow on the outdoors 7.72; e bars and dots on the panel 7.60; e dots on --card (close-ups) 7.11; chem bars on the panel 9.30; temp thermometer on the panel 9.41; temp thermometer on the metal mix 4.43; ink motion arrows on the panel 14.38; muted leaders on the panel 8.23
+  contrast dark fills (reported, carried by an --ink outline): --card2 objects on the panel 1.01; the metal mix on the panel 2.12; water on --card2 1.31
+
+DOM text sweep of the built deck (md5 dedd3c0612f1588b6d632a3e5cee8ab0), every frame, both themes, reduced motion (scratchpad tool sweep.js):
+each visible text element against the first opaque background behind it, alpha composited; dimmed elements blended at their opacity.
+light: 171 frames, 1706 text items (1662 at full opacity, 44 dimmed); under 4.5:1 at full opacity: 0
+  lowest: 6.03 s25f1 "Review: slides 6 to 9" (rev small, 34px); 6.03 s25f2 "Review: slide 10" (rev small, 34px); 6.03 s25f3 "Review: slides 11 and 12" (rev small, 34px); 6.03 s25f4 "Review: slides 15 to 19" (rev small, 34px); 6.17 s6f2 "B" (-, 34px); 6.17 s6f2 "B. Thermal energy also counts how many p" (ans blk on, 40px); 6.17 s7f3 "C" (-, 34px); 6.17 s7f3 "C. Heat flows on its own from hot to col" (ans blk on, 40px)
+  dimmed lowest: 2.27 (opacity 0.4) s6f2 "The mug, because it is hotter."; 2.27 (opacity 0.4) s6f2 "Both hold the same heat: both are water."; 2.27 (opacity 0.4) s7f3 "Cold moves from B into A."
+dark: 171 frames, 1706 text items (1662 at full opacity, 44 dimmed); under 4.5:1 at full opacity: 0
+  lowest: 6.96 s25f1 "Review: slides 6 to 9" (rev small, 34px); 6.96 s25f2 "Review: slide 10" (rev small, 34px); 6.96 s25f3 "Review: slides 11 and 12" (rev small, 34px); 6.96 s25f4 "Review: slides 15 to 19" (rev small, 34px); 7.09 s20f1 "Think · 30 s" (lbl, 44px); 7.09 s20f2 "Talk · 60 s" (lbl, 44px); 7.09 s20f3 "Write · 90 s" (lbl, 44px); 7.09 s20f4 "Self-check" (lbl, 44px)
+  dimmed lowest: 2.47 (opacity 0.4) s6f2 "A"; 2.47 (opacity 0.4) s6f2 "C"; 2.47 (opacity 0.4) s7f3 "A"
