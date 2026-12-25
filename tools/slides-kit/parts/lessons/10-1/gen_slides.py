@@ -166,7 +166,13 @@ def stepcard(i, tag, lines, lab, head=None):
     ls = ''.join(f'<li id="{i}{k+1}" data-label={js(l)}>{t}</li>' for k, (t, l) in enumerate(lines))
     return f'<div class="card steps4 reg" id="{i}" data-label="{lab}"><p class="tag">{tag}</p>{hd}<ol class="wsteps">{ls}</ol></div>'
 GAP = '<span class="gap"></span>'
-def bank(xs, cls=''): return f'<p class="bank{(" " + cls) if cls else ""}"><b>Word bank:</b> ' + ' '.join(f'<span>{b}</span>' for b in xs) + '</p>'
+# a word bank: the label and its pills; split=k: two lines, the label and the first k pills, then the rest (no pill alone on a line;
+# review 01 finding 7)
+def bank(xs, cls='', split=None):
+    c = f'bank{(" " + cls) if cls else ""}'
+    if not split: return f'<p class="{c}"><b>Word bank:</b> ' + ' '.join(f'<span>{b}</span>' for b in xs) + '</p>'
+    return (f'<p class="{c}"><b>Word bank:</b> ' + ' '.join(f'<span>{b}</span>' for b in xs[:split]) + '</p>'
+            f'<p class="{c} bank2">' + ' '.join(f'<span>{b}</span>' for b in xs[split:]) + '</p>')
 # the lesson sheet's misconceptions and their corrections (the blueprint's words, numbered as the lesson sheet numbers them), for the notes
 MIS = {1: ('"Heat and temperature are two words for the same thing."', '"Temperature measures how hot something is. Heat is energy that moves because two temperatures differ (§10.1.1)."'),
        2: ('"An ice cube cools a drink by giving its cold to the drink."', '"Nothing called cold flows. Heat flows out of the warmer drink into the ice (§10.1.1)."'),
@@ -351,7 +357,7 @@ S.append(slide('s06','t-concept wide','A mug and a bathtub','Thermal energy','Re
 # ---------- 7 two blocks in contact (wide b20; apart, touch; the check alone; the answer; the rule card; flow; two cards)
 S.append(slide('s07','t-concept wide','Two blocks in contact','Heat','Reading §10.1.1',f'''    {sim('s07-sim','blocks','A drawing of two 100 gram iron blocks on a bench, A with its chip reading 80 degrees Celsius and B with its chip reading 20 degrees Celsius, apart; then they slide together; then a heat arrow from A to B that thins as the chips count to 50 and 50 degrees Celsius.')}
 {band('s07-row','b20',caps('s07',[('Two iron blocks: A at 80 °C, B at 20 °C.','the blocks'),('Now they touch. Nothing else is added.','they touch'),
-  ('Heat flows from A to B. The arrow thins as the temperatures draw together.','the answer picture')]))}
+  ('Heat flows from A to B until both reach 50 °C.','the answer picture')]))}
 {cover('s07-cq',check('s07',['Block A is at 80 °C and block B at 20 °C. They touch.','What moves, and which way?'],['Cold moves from B into A.','Heat moves from B into A.','Heat moves from A into B.'],True,
   'Heat flows on its own from hot to cold.','C',['Nothing called cold ever flows. Only energy moves, as heat.','On its own, heat flows from hotter to cooler. A is hotter.','Correct. Heat flows on its own from the hotter block to the cooler one.']),'check','pcover pchk')}
 {cover('s07-cv',rulecard('s07-rule',['Heat (q): energy moving because two temperatures differ.','On its own, it flows only from hotter to cooler.','Nothing called cold ever flows.']),'rule')}
@@ -365,13 +371,13 @@ S.append(slide('s07','t-concept wide','Two blocks in contact','Heat','Reading §
   dict(hide=['s07-sim','s07-row'],show=['s07-cq','s07-check'],note='The check is the prediction: what moves, and which way? Hands up for A, B or C. Listen for "the cold moves into A" (misconception 2).'),
   ansframe('s07','C',ans_note('C','heat moves from A into B. Heat flows on its own from hot to cold: from the hotter block to the cooler one.',[('A','cold moves from B into A','nothing called cold ever flows; only energy moves, as heat.'),('B','heat moves from B into A','on its own, heat flows from hotter to cooler, and A is hotter.')])),
   dict(hide='s07-cq',show=['s07-cv','s07-rule'],note='Students copy the rule card. Heat, symbol q: energy moving because two temperatures differ. On its own it flows only from hotter to cooler. Nothing called cold ever flows.'),
-  dict(hide='s07-cv',show=['s07-sim','s07-row','s07-p2'],stage='s07-sim:flow',focus='s07-sim',note='The answer\'s picture: heat flows from A to B. The arrow thins as the temperatures draw together: A cools, B warms, both end at 50 °C. Time is not to scale.'),
+  dict(hide='s07-cv',show=['s07-sim','s07-row','s07-p2'],stage='s07-sim:flow',focus='s07-sim',note='The answer\'s picture: heat flows from A to B until both reach 50 °C. As it plays, the arrow thins while A cools and B warms; at rest no arrow is left. Time is not to scale.'),
   dict(hide=['s07-sim','s07-row'],show=['s07-cv2','s07-c1'],note='An ice cube cools a drink: heat flows out of the drink into the ice. The ice gives nothing called cold (misconception 2; the anticipation guide\'s ag2).'),
   dict(hide='s07-cv2',show=['s07-cv3','s07-c2'],note='An object holds thermal energy. Heat is thermal energy on the move. So we never say an object holds heat (misconception 1).')]))
 # ---------- 8 system and surroundings (wide b20; the check alone as the prediction; the rule card; system, surr, heat)
 S.append(slide('s08','t-concept wide','System and surroundings','System','Reading §10.1.1',f'''    {sim('s08-sim','cup','A drawing of a foam cup of water with salt crystals dissolving at the bottom, the water\'s chip reading slightly colder; then a dashed boundary around the dissolving salt with the chip system, the dissolving salt; then the labels water, cup and air with the chip surroundings; then two heat arrows from the water into the salt.')}
 {band('s08-row','b20',caps('s08',[('Salt dissolves in a cup of water. The water gets slightly colder.','the cup'),('The system: the dissolving salt.','the system'),
-  ('The surroundings: the water, the cup and the air.','the surroundings'),("Heat flows from the water into the system. The water's drop shows it.",'the heat')]))}
+  ('The surroundings: the water, the cup and the air.','the surroundings'),("Heat flows from the water into the system. The water's temperature drop shows it.",'the heat')]))}
 {cover('s08-cq',check('s08',['Salt dissolves in a cup of water. The water gets slightly colder.','What is the system?'],['The dissolving salt','The water in the cup','The cup and the air around it'],True,
   'The system is the part being studied.','A',['Correct. The system is the part being studied: the substance that changes.',"The water is part of the surroundings. Its temperature change is the evidence.",'Those are part of the surroundings, with the water.']),'check','pcover pchk')}
 {cover('s08-cv',rulecard('s08-rule',['System: the part being studied. It is usually what is changing.','Surroundings: everything else that can exchange energy with it.']),'rule')}''',
@@ -384,7 +390,7 @@ S.append(slide('s08','t-concept wide','System and surroundings','System','Readin
   dict(hide='s08-cq',show=['s08-cv','s08-rule'],note='Students copy the rule card. System: the part being studied, usually what is changing. Surroundings: everything else that can exchange energy with it.'),
   dict(hide='s08-cv',show=['s08-sim','s08-row','s08-p1'],stage='s08-sim:system',focus='s08-sim',note='The system: the dissolving salt, inside the dashed boundary.'),
   dict(show='s08-p2',stage='s08-sim:surr',note='The surroundings: the water, the cup and the air, named in gray.'),
-  dict(show='s08-p3',stage='s08-sim:heat',note='Heat flows from the water into the system, across the boundary. The water\'s drop in temperature is the evidence of the energy the system took in.')]))
+  dict(show='s08-p3',stage='s08-sim:heat',note='Heat flows from the water into the system, across the boundary. The water\'s temperature drop shows the energy the system took in.')]))
 # ---------- 9 joules and Calories (wide b10; the rule card first; label; the Watch covers the picture, one step per press; kJ; drink;
 # the check alone)
 S.append(slide('s09','t-concept wide','Joules and Calories','Units','Reading §10.1.1',f'''{cover('s09-cv',rulecard('s09-rule',['The SI unit of energy is the joule, J. 1 kJ = 1,000 J.','1 calorie (cal) = 4.184 J, exactly.','A food Calorie: 1 Cal = 1,000 cal = 4.184 kJ.'],tag='Units of energy'),'rule')}
@@ -592,10 +598,12 @@ S.append(slide('s18','t-example w58',"The air conditioner's account: I do, we do
         <li id="s18-w1" data-label="we do: question">In one hour, a unit removes 36,000 kJ and uses 12,000 kJ. How much heat does it release outdoors?</li>
         <li id="s18-w2" data-label="we do: step 1">{eqline('Released = 36,000 kJ + 12,000 kJ')}</li>
         <li id="s18-w3" data-label="we do: step 2">= 48,000 kJ released outdoors</li></ol></div>
-      <div class="card ido" id="s18-y" data-label="you do"><p class="tag">You do</p><ol class="isteps">
-        <li id="s18-y1" data-label="you do: question">A unit releases 20.0 kJ outdoors and uses 5.0 kJ. How much heat did it remove from the house?</li></ol></div>
-      <div class="qrow" id="s18-yq" data-label="you do, 4 min"><div class="card" data-zoom="none"><ol class="frames"><li>Removed = released − {GAP}.</li><li>Removed = 20.0 kJ − {GAP}<br>= {GAP} kJ.</li></ol></div><div class="timer"></div></div>
-      <div class="card reg" id="s18-ya" data-label="you do: answer"><p class="tag">Answer</p><p>Removed = 20.0 kJ − 5.0 kJ</p><p>= 15.0 kJ.</p><p>Check: 15.0 kJ + 5.0 kJ</p><p>= 20.0 kJ.</p></div>
+      <div class="ydo" id="s18-yd" data-label="you do">
+        <div class="card ido" id="s18-y" data-label="you do"><p class="tag">You do</p><ol class="isteps">
+          <li id="s18-y1" data-label="you do: question">A unit releases 20.0 kJ outdoors and uses 5.0 kJ. How much heat did it remove from the house?</li></ol></div>
+        <div class="qrow" id="s18-yq" data-label="you do, 4 min"><div class="card" data-zoom="none"><ol class="frames"><li>Removed = released − {GAP}.</li><li>Removed = 20.0 kJ − {GAP}<br>= {GAP} kJ.</li></ol></div><div class="timer"></div></div>
+        <div class="card reg" id="s18-ya" data-label="you do: answer"><p class="tag">Answer</p><p>Removed = 20.0 kJ − 5.0 kJ</p><p>= 15.0 kJ.</p><p>Check: 15.0 kJ + 5.0 kJ</p><p>= 20.0 kJ.</p></div>
+      </div>
     </div>''',
  'The steps card is the reading\'s method (§10.1.4): find the heat removed and the electrical energy; released outdoors = removed indoors + electrical energy; check that more heat leaves than was removed. It steps back when the I-do question appears. '
  'I do: the reading\'s we7 (Watch): "The model unit removes 9.0 kJ of heat from the house while using 3.0 kJ of electrical energy. How much heat does it release outdoors?" 9.0 kJ + 3.0 kJ = 12.0 kJ released outdoors; its check: "More heat leaves the outdoor unit than was taken from the house: the electrical energy leaves as heat too." The released bar fills on the step that says it. '
@@ -610,7 +618,7 @@ S.append(slide('s18','t-example w58',"The air conditioner's account: I do, we do
   dict(hide='s18-i',show=['s18-w','s18-w1'],stage='s18-sim:wedo',note='We do (the reading\'s we8): in one hour, a unit removes 36,000 kJ and uses 12,000 kJ. How much heat does it release outdoors? Students say the first step before the press.'),
   dict(show='s18-w2',note='Released = 36,000 kJ + 12,000 kJ (the class says it first). Listen for 36,000 kJ (the electrical energy left out) and 24,000 kJ (subtracted).'),
   dict(show='s18-w3',stage='s18-sim:wedo/ans',note='= 48,000 kJ released outdoors. The released bar fills.'),
-  dict(hide='s18-w',show=['s18-y','s18-y1'],stage='s18-sim:youdo',note='You do (the reading\'s we9): a unit releases 20.0 kJ outdoors and uses 5.0 kJ. How much heat did it remove from the house? This time the removed bar is the dashed one.'),
+  dict(hide='s18-w',show=['s18-yd','s18-y','s18-y1'],stage='s18-sim:youdo',note='You do (the reading\'s we9): a unit releases 20.0 kJ outdoors and uses 5.0 kJ. How much heat did it remove from the house? This time the removed bar is the dashed one.'),
   dict(show='s18-yq',timer=240,label='you do, 4 min',note='Four minutes of silent work with the two frames. Circulate: released = removed + electrical, so removed = released − electrical. Listen for 25.0 kJ (added) and 4.0 (a ratio).'),
   dict(hide='s18-yq',show='s18-ya',stage='s18-sim:youdo/ans',note='Removed = 20.0 kJ − 5.0 kJ = 15.0 kJ. Check: 15.0 kJ + 5.0 kJ = 20.0 kJ released. The dashed bar fills. Slide 3\'s question is answered: the unit pays with electrical energy, and that leaves as heat too.')]))
 # ---------- 19 no one reaches absolute zero: the third law (wide b20; top; cold; predict; record; the check alone; the rule card; never)
@@ -645,7 +653,7 @@ S.append(slide('s20','t-routine','Checkpoint routine','Checkpoint','Objectives 1
  [dict(note='Explain that the routine repeats for each question.')]+
  [dict(cls=dict([(f's20-r{j+1}','done') for j in range(k)]+[(f's20-s{j+1}','') for j in range(k)]+[(f's20-r{k+1}','now'),(f's20-s{k+1}','now')]),label=['think','talk','write','self-check','compare'][k],note=n) for k,n in enumerate(['Think: silent, no pencils.','Talk: partner A first, then partner B.','Write: the sentence frames and word bank stay on screen.','Self-check: tick each criterion you met. Did you say which way energy moves, and where it ends?','Compare: read the sample answer and fix one line.'])]))
 # ---------- 21 to 23 checkpoints
-def checkpoint(sid, title, ref, prompt, read, fr_lines, bank_w, crit, sample, notes, listen):
+def checkpoint(sid, title, ref, prompt, read, fr_lines, bank_w, crit, sample, notes, listen, bank_split=None):
     p = sid
     reg(prompt, p + '-pr'); reg(sample, p + '-sample')
     fl = ''.join(f'<li>{x}</li>' for x in fr_lines); cr = ''.join(f'<li>{c}</li>' for c in crit)
@@ -656,7 +664,7 @@ def checkpoint(sid, title, ref, prompt, read, fr_lines, bank_w, crit, sample, no
         <div class="card phase" id="{p}-read" data-label="read"><p class="big">{read}</p></div>
         <div class="card phase" id="{p}-think" data-label="think 30 s"><p class="big">Think alone. Do not talk yet.</p></div>
         <div class="card phase" id="{p}-talk" data-label="talk 60 s"><p class="big">Tell your partner your answer. Then listen.</p></div>
-        <div class="card phase" id="{p}-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames">{fl}</ol>{bank(bank_w)}</div>
+        <div class="card phase" id="{p}-write" data-label="write 90 s"><p class="tag">Write</p><ol class="frames">{fl}</ol>{bank(bank_w, split=bank_split)}</div>
         <div class="card phase" id="{p}-check" data-label="self-check"><p class="tag">Self-check: did you write</p><ul class="crit">{cr}</ul></div>
         <div class="card phase reg" id="{p}-sample" data-label="sample answer"><p class="tag">Sample answer</p><p>{sample}</p></div>
       </div>
@@ -678,7 +686,7 @@ S.append(checkpoint('s21','Checkpoint 1','Objective 10.1.2',
   'A thermometer reads its own temperature. Heat flows into it until the two reach thermal equilibrium. So the cook waits until the reading is steady.',
   ['Read the prompt aloud. Ask: on slide 10, when did the thermometer\'s reading match B?','Compare with the sample. The reading: "A thermometer reports its own temperature, so a cooking thermometer must stay in the food until its reading holds steady. Then no net heat flows between them, and the two are at the same temperature." (slide 10).',
    'The criteria in full: a thermometer shows its own temperature; heat flows between the soup and the thermometer until they are at one temperature (thermal equilibrium); only the steady reading is the soup\'s temperature (the zeroth law).'],
-  '"the thermometer makes its own heat", "the soup cools down to the thermometer" (the bank\'s u101-r4 wrong options).'))
+  '"the thermometer makes its own heat", "the soup cools down to the thermometer" (the bank\'s u101-r4 wrong options).', bank_split=2))
 S.append(checkpoint('s22','Checkpoint 2','Objective 10.1.3',
   'A student says a car engine uses up most of its fuel\'s energy. Explain the error.',
   'Read the question. Can energy be used up?',

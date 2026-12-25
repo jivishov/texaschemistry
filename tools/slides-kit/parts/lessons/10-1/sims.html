@@ -48,7 +48,7 @@ const RUNGS=[{k:'sun',name:'Surface of the Sun',K:5772,txt:'5,772'+NB+'K',stage:
   {k:'txlo',name:'Texas record low',K:(-23-32)*5/9+TK,txt:null,dp:0,stage:'top'},
   {k:'dry',name:'Dry ice',K:273.15-78.5,txt:null,dp:2,stage:'cold'},
   {k:'n2',name:'Liquid nitrogen',K:77.34,txt:'about 77'+NB+'K',stage:'cold'},
-  {k:'rec',name:'Atoms cooled in 2021:',K:38e-12,txt:'38'+NB+'pK',stage:'record'}];
+  {k:'rec',name:'Atoms cooled in 2021',K:38e-12,txt:'38'+NB+'pK',stage:'record'}];
 
 /* ---------- numbers as the page prints them (U2.U10.fx: fixed decimals with thousands separators) ---------- */
 const fmt=(v,dp)=>{dp=dp||0;const q=Math.pow(10,dp),s=(Math.round(Math.abs(v)*q)/q).toFixed(dp),[a,b]=s.split('.');return (v<0?MINUS:'')+a.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b?'.'+b:'')};
@@ -495,29 +495,40 @@ D.sim('blocks',function(host){
       bars:0,dur:s==='flow'||s==='sum'?3000:s==='probe'?2000:700,cur:last.stage===s?last:null}}})});
 
 /* ---------- cup: system and surroundings (slide 8) ----------
-   A foam cup of water seen from the side (a --card2 trapezoid, 4 px --ink; its water a pale neutral), four salt crystals (64 px,
-   --card, 3 px --ink) dissolving at the bottom, inside the water and the boundary, the --temp chip "slightly colder" beside the water. still: as drawn. system: a 4 px
-   dashed --ink boundary around the dissolving salt and the --ink chip "system: the dissolving salt" beside the cup. surr: the --muted
+   A foam cup of water seen from the side (a --card2 trapezoid, 4 px --ink; its water a pale neutral), a spoonful of salt dissolving
+   at the bottom: a small heap (168 x 64 px) of 29 fine grains, 8 to 16 px each (--card, 2 px --ink), and 5 fainter grains just above
+   it where they dissolve, inside the water and the boundary (a heap of fine grains, so nothing reads as ice cubes; review 01 finding 2);
+   the --temp chip "slightly colder" beside the water. still: as drawn. system: a 4 px dashed --ink boundary hugging the heap and the
+   --ink chip "system: the dissolving salt" beside the cup. surr: the --muted
    labels "water", "cup" and "air" and the --muted chip "surroundings". heat: two --heat arrows from the water across the boundary
-   into the salt, labeled "heat", the caption "the water's drop shows the energy the system took in". */
+   into the salt, ending just inside the boundary, labeled "heat", the caption "the water's temperature drop shows the energy the system took in". */
 const CP_ST=['still','system','surr','heat'];
 const CP_P={still:{sys:0,sur:0,heat:0},system:{sys:1,sur:0,heat:0},surr:{sys:1,sur:1,heat:0},heat:{sys:1,sur:1,heat:1}};
-const CP_CAP={heat:"the water's drop shows the energy the system took in"};
+const CP_CAP={heat:"the water's temperature drop shows the energy the system took in"};
 const CP_L={cold:'slightly colder',sys:'system: the dissolving salt',sur:'surroundings',water:'water',cup:'cup',air:'air',heat:'heat'};
+/* the heap's grains, fixed (a small linear congruential sequence, no Math.random): [dx, dy, size, angle, alpha] about the heap's base
+   centre; five layers, each narrower and higher than the one below; then five faint grains just above the heap, dissolving */
+const CP_GRAINS=(()=>{let q=20231;const r=()=>(q=(q*1103515245+12345)%2147483648)/2147483648,G=[];
+  [[76,8],[63,7],[49,6],[34,5],[18,3]].forEach(([hw,n],i)=>{for(let k=0;k<n;k++){const sz=8+Math.round(r()*8),x=-hw+(2*hw)*(k+.5)/n+(r()-.5)*6;
+    G.push([Math.round(x),-(sz/2+2)-i*12-Math.round(r()*3),sz,Math.round(r()*90)/100*Math.PI/2,1])}});
+  [[-52,-56],[-24,-78],[10,-72],[40,-58],[64,-40]].forEach(([x,y])=>G.push([x,y,8+Math.round(r()*4),Math.round(r()*90)/100*Math.PI/2,.4]));return G})();
+const CP_HEAP={hw:84,h:64};
 D.sim('cup',function(host){
   const st=stats(),params={};CP_ST.forEach(s=>params[s]=Object.assign({},CP_P[s]));let last={};
   function plan(R){const cx=R.x0+580,top=R.y0+90,bot=R.y0+476,tw2=210,bw=160,ws=R.y0+150;
     const xAt=(y,side)=>cx+side*(tw2+(bw-tw2)*(y-top)/(bot-top));
-    const g=g0();return {cx,top,bot,tw2,bw,ws,xAt,bnd:{x0:cx-118,y0:bot-186,x1:cx+118,y1:bot-8},capY:R.y1-25,
+    const hb=bot-22,g=g0();return {cx,top,bot,tw2,bw,ws,xAt,hb,bnd:{x0:cx-CP_HEAP.hw-14,y0:hb-104,x1:cx+CP_HEAP.hw+14,y1:bot-10},capY:R.y1-25,
       xr:cx+tw2+60,fits:cx+tw2+60+chipW(g,CP_L.sys)<=R.x1+.5&&cx-tw2-24-chipW(g,CP_L.cold)>=R.x0&&bot+12<=R.y1-25-18}}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R),ink=g.c('ink'),ctx=g.ctx;
     /* the cup and its water */
     const cupP=[[L.cx-L.tw2,L.top],[L.cx+L.tw2,L.top],[L.cx+L.bw,L.bot],[L.cx-L.bw,L.bot]];
     objPath(g,cupP,'card2',{st,name:'foam cup'});
     objPath(g,[[L.xAt(L.ws,-1)+10,L.ws],[L.xAt(L.ws,1)-10,L.ws],[L.cx+L.bw-10,L.bot-6],[L.cx-L.bw+10,L.bot-6]],'water',{lw:2,name:'water'});
-    /* the salt crystals */
-    [[-66,24,.25],[4,30,-.2],[70,20,.35],[2,-34,.1]].forEach(([dx,dy,a])=>{const x=L.cx+dx,y=L.bot-92+dy,h=32,c=Math.cos(a),s_=Math.sin(a);
-      objPath(g,[[-h,-h],[h,-h],[h,h],[-h,h]].map(([u,v])=>[x+u*c-v*s_,y+u*s_+v*c]),'card',{lw:3,st,name:'salt crystal'})});
+    /* the spoonful of salt: a heap of fine grains on the bottom, a few faint ones above it where they dissolve; the heap as a whole is
+       the shape (168 x 64 px), each grain an object of its own */
+    CP_GRAINS.forEach(([dx,dy,sz,a,al])=>{const x=L.cx+dx,y=L.hb+dy,h=sz/2,c=Math.cos(a),s_=Math.sin(a);
+      alpha(g,al,()=>objPath(g,[[-h,-h],[h,-h],[h,h],[-h,h]].map(([u,v])=>[x+u*c-v*s_,y+u*s_+v*c]),'card',{lw:2,name:al<1?'dissolving grain':'salt grain'}))});
+    st.add(Math.min(2*CP_HEAP.hw-10,CP_HEAP.h));item('heap','object',box4(L.cx-CP_HEAP.hw,L.hb-CP_HEAP.h,L.cx+CP_HEAP.hw,L.hb+2),{name:'the heap of salt',grains:CP_GRAINS.length});
     chip(g,CP_L.cold,L.xAt(L.ws+90,-1)-24,L.ws+90,'temp',{align:'right'});
     /* system: the dashed boundary and its chip */
     if(p.sys>.01)fade(g,p.sys,()=>{const B=L.bnd;role('ink',()=>{ctx.save();ctx.setLineDash([14,10]);g.rrect(B.x0,B.y0,B.x1-B.x0,B.y1-B.y0,30,null,ink,4);ctx.restore()});
@@ -665,27 +676,47 @@ D.sim('account',function(host){
 
 /* ---------- engine: no engine turns all its heat into work (slide 16) ----------
    A schematic engine block (a --metal mix, 4 px --ink, "engine") between "burning fuel (hot)" (a --card2 box with a flame drawn in
-   --ink) and "cooler air" (the surroundings: a --muted outline box), three tall boxes across the room. still: no arrows. run: a wide --heat arrow from the fuel into the engine
+   --ink: three curved tongues and an inner tongue, the light --card fill, never a hot tint; review 01 finding 4) and "cooler air" (the
+   surroundings: a --muted outline box), three tall boxes across the room. still: no arrows. run: a wide --heat arrow from the fuel into the engine
    ("heat"); out of the engine an --ink arrow "work: moves the car", a --heat arrow "heat to the cooler air: must leave" and a thinner
-   --heat arrow "friction and waste"; the --ink chip "engine's own losses: about 68 to 72%" (U.S. Department of Energy) by the heat
-   arrows; the caption "not to scale" (the widths are schematic; no other percentage is drawn). better (900 ms): the "friction and
+   --heat arrow "friction and waste"; the --ink chip "engine's own losses: about 68 to 72%" (U.S. Department of Energy) in two lines
+   under "friction and waste", with the loss arrows it names (review 01 finding 5); the caption "not to scale" (the widths are schematic; no other percentage is drawn). better (900 ms): the "friction and
    waste" arrow fades to a hairline, the "must leave" arrow stays, the caption "less waste, never zero". */
 const EN_ST=['still','run','better'];
 const EN_P={still:{run:0,waste:1},run:{run:1,waste:1},better:{run:1,waste:0}};
 const EN_CAP={run:['not to scale'],better:['less waste, never zero','not to scale']};
 const EN_L={fuel:'burning fuel (hot)',air:'cooler air',engine:'engine',heat:'heat',work:'work: moves the car',leave:'heat to the cooler air: must leave',waste:'friction and waste',
   loss:"engine's own losses: about "+DOE_LOSS[0]+' to '+DOE_LOSS[1]+'%'};
+/* the losses chip in two lines (it stands under "friction and waste", in the loss arrows' column): 40 px text, 48 px apart */
+const EN_LOSS=["engine's own losses:",'about '+DOE_LOSS[0]+' to '+DOE_LOSS[1]+'%'],EN_LOSSH=2*48+20;
+/* a two-line --ink chip: one record item with the whole text (the audits read it as the one chip it is) */
+function lossChip(g,L){const x0=L.lossX,w=L.lossW,y0=L.lossY-EN_LOSSH/2,c=col(g,'ink');
+  role('ink',()=>{g.rrect(x0,y0,w,EN_LOSSH,14,g.c('card2'),c,3);EN_LOSS.forEach((t,i)=>g.text(t,x0+18,L.lossY+(i-.5)*48,40,{align:'left',color:c}))});
+  return item('chip','ink',{x0:x0-1.5,x1:x0+w+1.5,y0:y0-1.5,y1:y0+EN_LOSSH+1.5,w,h:EN_LOSSH},{text:EN_L.loss,lines:EN_LOSS})}
 D.sim('engine',function(host){
   const st=stats(),params={};EN_ST.forEach(s=>params[s]=Object.assign({},EN_P[s]));let last={};
   /* three tall boxes across the deck's room (the walk's one-third rule): the burning fuel, the engine, the cooler air (a --muted
      outline: the surroundings); the work arrow leaves the engine's top; the heat that must leave and the waste flow into the air */
   function plan(R){const g=g0(),fuel={x:R.x0+20,y:R.y0+80,w:220,h:420},eng={x:R.x0+440,y:R.y0+160,w:320,h:340},air={x:R.x1-230,y:R.y0+80,w:220,h:420};
-    return {fuel,eng,air,ex:eng.x+eng.w+4,tip:air.x-4,yw:eng.y-4,wx:eng.x+eng.w/2,yl:R.y0+260,yx:R.y0+440,labTop:R.y0+40,chipY:R.y1-46,
-      fits:R.x0+20+tw(g,EN_L.fuel,36)<R.x1-230&&eng.x+eng.w+40+tw(g,'heat to the cooler air:',36)<=air.x-16&&R.H>=560&&R.x0+20+chipW(g,EN_L.loss)<=R.x0+R.W/2}}
+    const ex=eng.x+eng.w+4,yx=R.y0+380,lossY=yx+50+18+16+EN_LOSSH/2,lw=Math.max(...EN_LOSS.map(t=>tw(g,t,40)))+36;
+    return {fuel,eng,air,ex,tip:air.x-4,yw:eng.y-4,wx:eng.x+eng.w/2,yl:R.y0+210,yx,labTop:R.y0+40,chipY:R.y1-46,lossX:ex+36,lossY,lossW:lw,
+      fits:R.x0+20+tw(g,EN_L.fuel,36)<R.x1-230&&eng.x+eng.w+40+tw(g,'heat to the cooler air:',36)<=air.x-16&&R.H>=560&&ex+36+lw+12<=R.x1-8-tw(g,'not to scale',36)&&
+        lossY+EN_LOSSH/2+2<=R.y1-4&&fuel.x+tw(g,EN_CAP.better[0],36)<=ex+36-16,
+      /* "less waste, never zero" under the engine (the better design), clear of the losses chip */
+      betterX:Math.min(eng.x+eng.w/2,ex+36-16-tw(g,EN_CAP.better[0],36)/2)}}
+  /* the flame: three curved tongues (the middle one tallest) and an inner tongue, each a closed outline of cubic curves sampled to a
+     polygon (the painter's record keeps the points); base centre (fx, fy) */
+  function curve(x,y,segs){const P=[[x,y]];let p=[x,y];segs.forEach(([a,b,c,d,e,f])=>{for(let i=1;i<=10;i++){const t=i/10,u=1-t;
+    P.push([u*u*u*p[0]+3*u*u*t*a+3*u*t*t*c+t*t*t*e,u*u*u*p[1]+3*u*u*t*b+3*u*t*t*d+t*t*t*f])}p=[e,f]});return P}
+  function flame(g,fx,fy){const T=(P)=>P.map(([x,y])=>[fx+x,fy+y]);
+    const outer=curve(0,0,[[50,0,82,-34,80,-80],[78,-118,70,-142,66,-172],[54,-150,44,-140,34,-128],[36,-170,22,-208,0,-238],[-16,-206,-34,-176,-36,-136],
+      [-44,-146,-58,-156,-70,-166],[-70,-136,-82,-112,-80,-80],[-82,-34,-50,0,0,0]]);
+    const inner=curve(0,-14,[[30,-14,40,-46,28,-76],[20,-94,10,-110,8,-134],[-8,-114,-24,-100,-28,-78],[-34,-48,-26,-14,0,-14]]);
+    objPath(g,T(outer),'card',{lw:4,st,name:'flame'});objPath(g,T(inner),'card',{lw:3,name:'inner flame'})}
   function draw(g,p,I){begin(g);st.reset();const R=room(host,I);panel(g,R);const s=I.stage,L=plan(R),ink=g.c('ink');
     /* the fuel box and its flame */
     const F=L.fuel;obj(g,F.x,F.y,F.w,F.h,18,'card2',{st,name:'fuel box'});lab(g,EN_L.fuel,F.x,L.labTop,{align:'left'});
-    const fx=F.x+F.w/2,fy=F.y+F.h/2+110;objPath(g,[[fx,fy-210],[fx+40,fy-140],[fx+76,fy-84],[fx+78,fy-34],[fx+54,fy],[fx-54,fy],[fx-78,fy-34],[fx-76,fy-84],[fx-32,fy-134]],'card',{lw:3,st,name:'flame'});
+    flame(g,F.x+F.w/2,F.y+F.h/2+124);
     /* the engine block */
     const E=L.eng;obj(g,E.x,E.y,E.w,E.h,16,'metal',{st,name:'engine'});obj(g,E.x+40,E.y+40,80,120,10,'card2',{lw:3,name:'cylinder'});obj(g,E.x+E.w-120,E.y+40,80,120,10,'card2',{lw:3,name:'cylinder'});
     lab(g,EN_L.engine,E.x+E.w/2,E.y+E.h-50);
@@ -699,14 +730,14 @@ D.sim('engine',function(host){
       arrow(g,'heat',L.ex,L.yl,L.tip,L.yl,46,{st,name:'must leave'});lab(g,'heat to the cooler air:',L.ex+36,L.yl+62,{align:'left'});lab(g,'must leave',L.ex+36,L.yl+102,{align:'left'});
       alpha(g,.35+.65*p.waste,()=>arrow(g,'heat',L.ex,L.yx,L.tip,L.yx,ww,{st,name:'friction and waste'}));
       lab(g,EN_L.waste,L.ex+36,L.yx+52,{align:'left'});
-      chip(g,EN_L.loss,F.x,L.chipY,'ink',{align:'left'})});
+      lossChip(g,L)});
     const caps=p.run>=.5?(p.waste<.5?EN_CAP.better:EN_CAP.run):[];if(caps.includes('not to scale'))cap(g,'not to scale',R.x1-8,L.chipY,{align:'right'});
-    if(caps.includes(EN_CAP.better[0]))cap(g,EN_CAP.better[0],(L.ex+L.tip)/2,L.chipY);
+    if(caps.includes(EN_CAP.better[0]))cap(g,EN_CAP.better[0],L.betterX,L.chipY);
     const K=keep(host,g,I,R,st,{fits:L.fits,caption:caps.length?caps.join(' | '):null,widths});if(K)last=K;finish()}
   function parts(R,s){const L=plan(R),g=g0(),F=L.fuel,E=L.eng,A=L.air,P=[[box4(F.x,L.labTop-24,F.x+Math.max(F.w,tw(g,EN_L.fuel,36)),F.y+F.h),'the burning fuel',4],
       [box4(E.x,E.y,E.x+E.w,E.y+E.h),'the engine',4],[box4(A.x,L.labTop-24,A.x+A.w,A.y+A.h),'the cooler air',4]];
     if(EN_P[s].run)P.push([box4(L.wx-26,R.y0+18,L.ex+36+tw(g,EN_L.work,36)-50,E.y-2),'the work',4],[box4(L.ex,L.yl-34,L.tip,L.yx+74),'the heat that leaves',4],
-      [box4(F.x+F.w,F.y+F.h/2+40-140,E.x,F.y+F.h/2+40+52),'the heat into the engine',4],[box4(F.x,L.chipY-32,F.x+chipW(g,EN_L.loss),L.chipY+32),"the engine's own losses",4]);
+      [box4(F.x+F.w,F.y+F.h/2+40-140,E.x,F.y+F.h/2+40+52),'the heat into the engine',4],[box4(L.lossX,L.lossY-EN_LOSSH/2,L.lossX+L.lossW,L.lossY+EN_LOSSH/2),"the engine's own losses",4]);
     return P}
   return D.canvasSim(host,{stages:EN_ST,params,draw,dur:{still:700,run:700,better:900},
     bounds:(p,I)=>mkBounds(parts(room(host,I),I.stage)),
@@ -720,7 +751,7 @@ D.sim('engine',function(host){
    no two touch (the five rungs between 194 and 373 K right of the axis; the Sun, liquid nitrogen and the 2021 atoms left of it). top:
    the Sun 5,772 K, water boils 373.15 K, the Texas record high 322 K, ice melts 273.15 K, the Texas record low 243 K (the scale 1 K
    to 10,000 K). cold: adds dry ice 194.65 K and liquid nitrogen about 77 K. record: the scale extends down to a trillionth of a kelvin
-   and adds "Atoms cooled in 2021:" "38 pK". never: an --ink arrow down off the scale, "0 K: infinitely far down", the caption
+   and adds "Atoms cooled in 2021" "38 pK". never: an --ink arrow down off the scale, "0 K: infinitely far down", the caption
    "approached, never reached". 0 K is never drawn as a rung; the page's "A room" rung is left out (plan call 11). */
 const LD_ST=['top','cold','record','never'];
 const LD_P={top:{lo:0,cold:0,rec:0,never:0},cold:{lo:0,cold:1,rec:0,never:0},record:{lo:-12,cold:1,rec:1,never:0},never:{lo:-12,cold:1,rec:1,never:1}};

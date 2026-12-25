@@ -10,6 +10,8 @@
 .t-hook .band.hb,.t-launch .band.hb{height:166px;min-height:0;padding:10px 30px}
 .t-launch>.body>.sim{flex:1 1 auto;min-height:0}
 .t-launch .band.fband{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px}.fband>.stack{height:auto}
+/* new (review 01, small item): a one-line caption sits in the middle of the two-line band, not at its top */
+.band.hb.stack,.band.hb>.stack{align-items:center}
 /* wide concept slides (css-74): a band under the picture (.ptrow) with the frame's caption rows (44 px). b<C>0: C caption-row lines */
 .t-concept.wide .ptrow.b10{height:62px}.t-concept.wide .ptrow.b20{height:124px}
 .ptrow.rows{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;padding:0 8px}
@@ -96,14 +98,20 @@
 .tbl.wu td{font-size:38px;line-height:1.15;padding:6px 18px}.tbl.wu td:first-child{width:52%}#s14 .tbl.wu{border-spacing:0 8px}
 .zflow .tbl.wu tr{display:block}.zflow .tbl.wu td{display:block;width:auto;max-width:18em}
 #s14 .qrow .card{padding:8px 22px}#s14 .qrow .card>p:first-child{font-size:38px;margin:0}#s14 .qrow .frames{margin:2px 0}
-#s14 .qrow .frames li{font-size:38px;line-height:1.2}#s14 .qrow .gap{width:3.4em}#s14 .qrow .bank span{font-size:34px;padding:0 12px}#s14 .qrow .bank{gap:8px;margin-top:6px}
+#s14 .qrow .frames li{font-size:38px;line-height:1.2}#s14 .qrow .gap{width:3.4em}#s14 .qrow .bank span{font-size:34px;padding:0 12px}#s14 .qrow .bank{gap:12px;margin-top:6px}
 #s14>.body>.qrow.blk:not(.on){display:none}#s14>.body>.qrow{grid-row:1}#s14>.body>.tbl{grid-row:2}
 /* slide 18 (t-example): each step one paragraph, its number first; the I do, we do and you do lines (css-74's slide 18); new: the
    you-do frames with the timer, and the answer card, in the column */
 .t-example.w58 .stepscard .steps li{display:block;font-size:38px;line-height:1.15}.t-example.w58 .stepscard .steps .k{margin-right:14px}
 .ido .isteps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}.ido .isteps>.blk:not(.on){display:none}.ido .isteps li{font-size:38px;line-height:1.15}
-#s18 .qrow{gap:16px;align-items:center}#s18 .qrow .card{padding:8px 20px}#s18 .qrow .frames li{font-size:38px;line-height:1.2}#s18 .qrow .gap{width:2.6em}
 #s18 .timer{font-size:52px;padding:2px 14px 6px}
+/* new (review 01 finding 6): the you do, one block of the column (#s18-yd), so the column has no earlier card to compact and the
+   question card stays in full: the question card, then the frames over the 4-minute timer (frame 9) or the answer (frame 10); alone
+   (frame 8) the question card fills the column, as the active card did */
+#s18-yd{display:flex;flex-direction:column;gap:14px;min-height:0}#s18-yd>.blk:not(.on){display:none}
+#s18-yd>#s18-y{flex:none}#s18-yd:not(:has(>.blk.on~.blk.on))>#s18-y{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}#s18-yd>#s18-ya.on{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+#s18 #s18-yq{flex:1 0 auto;grid-template-columns:minmax(0,1fr);justify-items:stretch;align-content:center;gap:16px}#s18 #s18-yq .timer{justify-self:center}
+#s18 #s18-yq .card{padding:8px 20px}#s18 #s18-yq .frames li{font-size:38px;line-height:1.2}#s18 #s18-yq .gap{width:2.6em}
 #s18-ya p:not(.tag){font-size:40px;line-height:1.2;margin:0}
 /* slide 20: five rows (css-74's slide 19) */
 #s20 .steprows{gap:8px}
@@ -111,16 +119,22 @@
 #s21 .frames li,#s22 .frames li,#s23 .frames li{font-size:40px}#s21 .gap,#s22 .gap,#s23 .gap{width:3.6em}#s21 .bank span,#s22 .bank span,#s23 .bank span{font-size:34px;padding:0 14px}
 /* slide 24: the driving question stays on screen while students write; the exit ticket tighter (css-74) */
 .t-exit .phaseB{gap:8px}.t-exit .phaseB>.prompt{padding:10px 24px}.t-exit .rail li{font-size:34px;padding:2px 6px}
-.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:4px}.t-exit .bank span{font-size:34px;padding:0 8px}
-.t-exit .phase{padding:12px 24px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15;margin:0}
+.t-exit .frames{font-size:34px;gap:2px;line-height:1.1}.t-exit .gap{width:3.4em}.t-exit .bank{gap:12px}.t-exit .bank span{font-size:34px;padding:0 8px}
+.t-exit .phase{padding:12px 20px}.t-exit .dq p:not(.tag){font-size:36px;line-height:1.15;margin:0}
+/* new (review 01 finding 7): every word bank keeps slide 3's 12 px between its pills and after "Word bank:", and no pill stands alone on
+   a line: a bank too long for one line is two lines (gen_slides.py bank(split)), the second under the first, about 14 px apart. Slide 24's
+   ten pills fit two lines in a write card 70 px wider: its timer at 76 px (still twice the body text) and 20 px from the card */
+.bank+.bank2{margin-top:0}
+.t-exit .rt-main{gap:20px}.t-exit .timer{font-size:76px}
 /* slide 26: three mission cards (css-74) */
 .mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.mrow.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mission{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 16px 22px;border:3px solid var(--line);border-radius:22px;background:var(--card)}
 .mission b{font-size:44px;line-height:1.1}.mission span{font-size:40px;color:var(--muted)}
 .t-summary.tnext>.body{grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
 .t-summary.tnext .mission{align-content:center}.t-summary.tnext .mission svg{width:216px;height:180px}
-/* new: slide 18's you-do frames over their timer (the column is 42%: the frames keep their lines) */
-#s18 #s18-yq{grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:8px}#s18 #s18-yq .timer{justify-self:center}
 /* new: no one-word last line in this deck's wrapped text (cards, rule cards, checks, captions, steps, table cells): balanced lines (the
    browser's "pretty" wrapping left some, e.g. slide 7's caption); the number of lines and the boxes do not change */
 .slide :is(p,li,td,.caprow,.opt>span,.anlt){text-wrap:balance}
+/* new (review 01 finding 8): the footer's reference never wraps; the cue stays centred on the slide, and moves right only as far as a
+   long reference needs (each side column at least as wide as its content, max-content, then the two shared equally) */
+#foot{grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}#sec{white-space:nowrap}

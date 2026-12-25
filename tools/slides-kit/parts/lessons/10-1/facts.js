@@ -63,7 +63,7 @@ const LADDER=[{k:'sun',K:5772,txt:'5,772'+NB+'K'},{k:'boil',K:373.15,txt:'373.15
   {k:'ice',K:273.15,txt:'273.15'+NB+'K'},{k:'txlo',K:FtoK(PAGE_REC.low),txt:roundDp(FtoK(PAGE_REC.low),0)+NB+'K'},{k:'dry',K:TK-78.5,txt:roundDp(TK-78.5,2)+NB+'K'},
   {k:'n2',K:77.34,txt:'about '+roundDp(77.34,0)+NB+'K'},{k:'rec',K:38e-12,txt:'38'+NB+'pK'}];
 LADDER.forEach(r=>{r.log=Math.log10(r.K);r.name=ladK(r.k).name});
-const LADDER_NAMES={sun:'Surface of the Sun',boil:'Water boils',txhi:'Texas record high',ice:'Ice melts',txlo:'Texas record low',dry:'Dry ice',n2:'Liquid nitrogen',rec:'Atoms cooled in 2021:'};
+const LADDER_NAMES={sun:'Surface of the Sun',boil:'Water boils',txhi:'Texas record high',ice:'Ice melts',txlo:'Texas record low',dry:'Dry ice',n2:'Liquid nitrogen',rec:'Atoms cooled in 2021'};
 /* [name, computed, as printed] (the lesson sheet's printed values and the numbers the deck draws or prints) */
 const ARITH=[['we1: 190 Cal in kJ',calToKJ(190),'795'],['we1: 1 Cal in kJ',calToKJ(1),'4.184'],['u101-r3: 80 Cal in kJ',calToKJ(80),'334.7'],['u101-r3: about',calToKJ(80),'335'],
   ['we2: 12.0 kJ in cal',kJtoCal(12.0),'2868'],['we3: 650 Cal in kJ',calToKJ(650),'2720'],['h-2: 230 Cal in kJ',calToKJ(230),'962'],['h-5: 45.0 kJ in cal',kJtoCal(45.0),'10755'],
@@ -102,7 +102,7 @@ const CAPTIONS={counter:{still:null,later:'An hour later',never:'Back to icy on 
     wedo:'A model unit, not a rating','wedo/ans':'A model unit, not a rating',youdo:'A model unit, not a rating','youdo/ans':'A model unit, not a rating'},
   tubmug:{still:null,inside:null,count:'hundreds of times as much water',energy:'not to scale'},
   blocks:{apart:null,touch:null,flow:null,equal:'no net heat flows',both:null,'probe/still':null,probe:null,probeA:'the same reading on A and B','sum/still':null,sum:null},
-  cup:{still:null,system:null,surr:null,heat:"the water's drop shows the energy the system took in"},wrapper:{label:null,kJ:null,drink:null},
+  cup:{still:null,system:null,surr:null,heat:"the water's temperature drop shows the energy the system took in"},wrapper:{label:null,kJ:null,drink:null},
   account:{'car/still':null,'car/split':null,'car/sum':null,'hw/still':null,'hw/hands':null,'hw/rest':null},
   engine:{still:null,run:'not to scale',better:'less waste, never zero | not to scale'},ladder:{top:null,cold:null,record:null,never:'approached, never reached'}};
 /* the presses between stages (the deck's frame orders, plan section 5; the bench presses them in this order): [animation, from, to, ms];
