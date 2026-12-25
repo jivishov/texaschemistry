@@ -1,9 +1,9 @@
 # GATE MESSAGE
 
-- **Branch** `kit/audit-gaps`, head: the commit that adds this report (after `1f62183`). The change: `35d35ff` (gaps A and B, fixtures, `--strict-gaps`),
+- **Branch** `kit/audit-gaps`, head: the commit that adds this report (after `f7481ff`). The change: `35d35ff` (gaps A and B, fixtures, `--strict-gaps`),
   `dccbcac` (README, ORCHESTRATOR), `e6f0715` (screen classes, `--small-screens-warn`, fixture B4); main merged in at `46e57b6`
-  (`05f6b85`, the 7.5 tube fix) and `1f62183` (`25c6322`, deck 7.6): no conflict, 24 registry entries, each once, every README and log
-  line kept. Not merged into main.
+  (`05f6b85`, the 7.5 tube fix), `1f62183` (`25c6322`, deck 7.6) and `f7481ff` (`d4edd1f`, decks 8.2 and 8.3): no conflict, 26 registry
+  entries, each once, every README and log line kept. Not merged into main.
 - **What changed**: `tools/slides-kit/audits/walk.js` (gap A: the shot waits for rest after the 1,100 ms floor, up to a 6 s ceiling,
   seen by test-time instrumentation of `Deck.canvasSim`, plus lesson `playing()` and CSS animations), `audits/zoom.js` (gap B: bare
   text of every re-flowed state, main pass and every matrix cell; screen classes; `SMALL_SCREENS_WARN`), `audits/contact.js` (NOT AT
@@ -11,13 +11,14 @@
   `--small-screens-warn`), `README.md` (the section "The audit gaps" and four lines), `workshop/ORCHESTRATOR.md` (two clauses), this
   report. Nothing under `parts/`, no registry entry.
 - **Deck bytes: none changed.** No change to `parts/shared` was needed (the engine has no idle flag; the walk instruments it at test
-  time, as the layout audit does). `build.py --all` after the change and after each merge: all 24 decks byte-identical to the
+  time, as the layout audit does). `build.py --all` after the change and after each merge: all 26 decks byte-identical to the
   committed files.
 - **Fixtures**: 6 of 6 cases pass on this branch; on main before the change (`--before d2ceda2`) 1 of 6 (only the control).
-- **Findings per deck** (both themes; walk and zoom on 24 decks, the light zoom matrix on 24): 2.1: 1 A, 0 B laptop/projector, 0 B tablet only; 6.3: 0 A, 1 B laptop/projector, 0 B tablet only; 6.5: 5 A, 0 B laptop/projector, 0 B tablet only; 7.2: 0 A, 0 B laptop/projector, 1 B tablet only; 7.3: 0 A, 3 B laptop/projector, 0 B tablet only; 7.4: 0 A, 0 B laptop/projector, 1 B tablet only; 7.5: 0 A, 0 B laptop/projector, 3 B tablet only. No finding: 1.1, 2.2, 3.1, 4.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.4, 6.6, 7.1, 7.6, 8.1.
-  In default mode every suite still passes (the findings are WARN lines). With `--strict-gaps` the seven decks named would fail;
-  with `--strict-gaps --small-screens-warn` four would (2.1, 6.3, 6.5, 7.3), since 7.2, 7.4 and 7.5 fail only in tablet cells (2 to
-  3 px past a unit's box).
+- **Findings per deck** (both themes; walk and zoom on 26 decks, the light zoom matrix on 26): 2.1: 1 A, 0 B laptop/projector, 0 B tablet only; 6.3: 0 A, 1 B laptop/projector, 0 B tablet only; 6.5: 5 A, 0 B laptop/projector, 0 B tablet only; 7.2: 0 A, 0 B laptop/projector, 1 B tablet only; 7.3: 0 A, 3 B laptop/projector, 0 B tablet only; 7.4: 0 A, 0 B laptop/projector, 1 B tablet only; 7.5: 0 A, 0 B laptop/projector, 3 B tablet only; 8.3: 0 A, 1 B laptop/projector, 0 B tablet only. No finding: 1.1, 2.2, 3.1, 4.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.4, 6.6, 7.1, 7.6, 8.1, 8.2.
+  In default mode every suite still passes (the findings are WARN lines). With `--strict-gaps` (matrix off, the suite's default)
+  4 decks would fail (2.1, 6.3, 6.5, 7.3: their findings are on the main pass); with `--matrix --strict-gaps` the 8 decks
+  named (2.1, 6.3, 6.5, 7.2, 7.3, 7.4, 7.5, 8.3); with `--matrix --strict-gaps --small-screens-warn` 5 (2.1, 6.3, 6.5, 7.3, 8.3), since
+  7.2, 7.4, 7.5 have findings only in tablet cells (2 to 3 px past a unit's box).
 - **Matrix cells counted as**: projector 1920 x 1080 (the main pass and the three 1920 x 1080 cells), laptop 1366 x 768 and
   1536 x 864 (six cells), tablet 1024 x 768 (three cells), phone none (no cell is under 760 px wide, where the deck becomes a
   scrolling page). The device scale factor does not change the class. 1024 x 768 is also an XGA projector size: reclassify those
@@ -25,11 +26,13 @@
   gaps").
 - **Laptop and projector findings that may get fix rounds**: 6.3 slide 18 frame 10 (the hydrogen safety badge, 504 px past the right
   edge), 7.3 slides 8 (frames 6 and 7, the 1/V strip, 1,471 px) and 9 (frame 1, the P × V strip, 1,621 px). Gap A: 2.1 slide 18 frame 3
-  (a 6.2 s play) and 6.5 slides 7 and 8 (five frames of regrouping batches) are shot before they end.
+  (a 6.2 s play) and 6.5 slides 7 and 8 (five frames of regrouping batches) are shot before they end. Also at laptop sizes, but
+  nothing shows: 8.3 slide 5 frame 6, the legend line "concentration: dissolved oxygen (mg/L)" runs 2 px past the legend's box in the
+  1366 x 768 and 1536 x 864 cells (and the tablet cells), clean at 1920 x 1080; the shot shows it whole, nothing clipped.
 
 # Kit audit gaps A and B: the change and what it finds on every registered deck
 
-Branch `kit/audit-gaps` (from main `d2ceda2`; main merged in twice: `05f6b85`, the 7.5 tube fix, and `25c6322`, deck 7.6). The teacher's request through the managing session: close two
+Branch `kit/audit-gaps` (from main `d2ceda2`; main merged in three times: `05f6b85`, the 7.5 tube fix, `25c6322`, deck 7.6, and `d4edd1f`, decks 8.2 and 8.3). The teacher's request through the managing session: close two
 gaps of the shared audits, prove each fix on a fixture, run the changed audits on every registered deck in both themes, fix no deck.
 
 ## What changed
@@ -45,7 +48,7 @@ gaps of the shared audits, prove each fix on a fixture, run the changed audits o
 | `workshop/ORCHESTRATOR.md` | Two clauses: every suite a brief asks for runs with `--strict-gaps`; a review confirms the suites ran with it and passed. |
 
 No file under `tools/slides-kit/parts/` changed, and no registry entry. **No deck byte changed**: `python3 build.py --all` after the
-change, and again after merging main, writes all 24 decks byte-identical to the committed files (`git status` clean); the md5s are
+change, and again after each merge of main, writes all 26 decks byte-identical to the committed files (`git status` clean); the md5s are
 listed at the end.
 
 ## The fixtures (rule 2)
@@ -89,11 +92,11 @@ fixtures: 1 of 6 cases pass
 
 ## How the decks were run (rule 3)
 
-`python3 suite.py <U> <L> --only walk,zoom --theme both --out <scratchpad>` for each of the 24 decks registered on the branch (7.6 once it merged from main; the
+`python3 suite.py <U> <L> --only walk,zoom --theme both --out <scratchpad>` for each of the 26 decks registered on the branch (7.6, 8.2 and 8.3 once they merged from main; the
 default mode, gaps as warnings; the matrix off, as the suite's default; four decks at a time). 7.5 ran on its bytes after the tube fix
 merged from main (`e9fea0b8…`). The main pass of the zoom audit measures every re-flowed state of every frame at projector size
 (1920 x 1080). The zoom matrix (12 cells, about 15 to 25 minutes a deck) ran in the light theme on every deck,
-`python3 suite.py <U> <L> --only zoom --theme light --matrix`, three or four decks at a time (24 of 24 decks). Its findings are split by
+`python3 suite.py <U> <L> --only zoom --theme light --matrix`, three or four decks at a time (26 of 26 decks). Its findings are split by
 the cell's screen class, as the teacher asked: laptop and projector cells first, tablet- and phone-only findings apart, as low
 priority. The matrix cycles each slide's last frame and the frames of the animation slides; the dark theme's matrix was not run (the
 re-flow is laid out in slide px, the same in both themes, and the main pass found the same lines in both).
@@ -126,6 +129,8 @@ Summary (findings counted once for both themes; a finding is one slide, frame an
 | 7.5 | 0 | 0 | 3 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
 | 7.6 | 0 | 0 | 0 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
 | 8.1 | 0 | 0 | 0 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
+| 8.2 | 0 | 0 | 0 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
+| 8.3 | 0 | 1 | 0 | walk light PASS; zoom light PASS; walk dark PASS; zoom dark PASS |
 
 ## Findings per deck
 
@@ -345,6 +350,26 @@ Capture: light 9 of 181 frames waited past the floor, the longest 1642 ms; dark 
 
 No gap A or gap B finding in either theme.
 
+### 8.2 (`unit8/slides-8-2.html`): pass
+
+Capture: light 0 of 180 frames waited past the floor, the longest 1108 ms; dark 0 of 180 frames waited past the floor, the longest 1107 ms. Zoom matrix: light (12 cells, 3072 states).
+
+No gap A or gap B finding in either theme.
+
+### 8.3 (`unit8/slides-8-3.html`): 1 B laptop/projector
+
+Capture: light 0 of 174 frames waited past the floor, the longest 1106 ms; dark 0 of 174 frames waited past the floor, the longest 1110 ms. Zoom matrix: light (12 cells, 2832 states).
+
+Gap B at laptop and projector sizes (these matter):
+
+| slide.frame | unit | text (first words) | how far | theme | cells |
+|---|---|---|---|---|---|
+| 5.6 | unit 2 legend | concentration: dissolved oxygen (mg/L) | 2 px out of the zoomed unit (right) | light | 1024x768@1, 1024x768@1.25, 1024x768@1.5, 1366x768@1, 1366x768@1.25, 1366x768@1.5, 1536x864@1, 1536x864@1.25, 1536x864@1.5 |
+
+Gap B only in tablet- or phone-size cells (low priority, waived by the teacher's rule):
+
+None.
+
 ## Notes for the teacher
 
 - **Gap A, what plays past 6 s.** 2.1 slide 18 frame 3: the electron cloud's `thousand` play is 6.2 s (the 2.1 handoff's longest
@@ -365,12 +390,14 @@ No gap A or gap B finding in either theme.
   (below 760 px the deck becomes a scrolling page and the zoom is off); the device scale factor (1, 1.25, 1.5) does not change the
   class. 1024 x 768 is also XGA, the size of some older projectors: if the teacher's projector is one, those three cells belong with
   the projector. `--small-screens-warn` turns every finding of a tablet or phone cell into a warning; the cells are unchanged.
-- **What the matrix adds.** Five lines in three decks, all in the three tablet cells only and all within 1 px of the 2 px tolerance:
+- **What the matrix adds.** Six lines in four decks, all within 1 px of the 2 px tolerance. Five are in the three tablet cells only:
   7.2 slide 5 frame 3, the legend's "steam" (3 px past the legend's box); 7.4 slide 22 frame 5, a line of the last card ("A lower
   pressure outside lets the …", 2 px); 7.5 slide 6 frame 7 (a caption row, "V₂ = V₁ × n₂/n₁ = …"), slide 13 frame 0 (the caption "A
-  model, slowed about 300 billion …") and slide 14 frame 4 (a card's "L/mol"), 3 px each. None is past the slide's edge, and none
-  would show at the projector. Every laptop and projector cell of every deck is clean, and no cell of any deck has a geometry
-  failure (0 matrix failures over 24 decks).
+  model, slowed about 300 billion …") and slide 14 frame 4 (a card's "L/mol"), 3 px each. One reaches laptop cells: 8.3 slide 5
+  frame 6, the legend's "concentration: dissolved oxygen (mg/L)", 2 px past the legend's box in the six laptop and three tablet
+  cells, clean at 1920 x 1080. The shot at 1366 x 768 shows the line whole, well inside the slide, nothing clipped: by the teacher's
+  rule it counts (a laptop size), but nothing shows. None of the six is past the slide's edge, and none shows at the projector. No
+  cell of any deck has a geometry failure (0 matrix failures over 26 decks).
 - **What the checks do not see.** Gap A: a live stage counts as at rest once its tween has ended, so motion a lesson drives by time
   inside a live stage (the Unit 7 particle boxes) is never waited for; a play that a lesson runs outside `canvasSim`'s tween and
   without a `playing()` would not be seen (none was found: every long wait above is a tween). Gap B: re-flowed (text) zooms only; the
@@ -409,3 +436,5 @@ No gap A or gap B finding in either theme.
 | 7.5 | `unit7/slides-7-5.html` | 348982 | `e9fea0b8700cb8a59d2344d22d318b84` |
 | 7.6 | `unit7/slides-7-6.html` | 338565 | `c0ae62169b880bb80a89c7ba9aa79f77` |
 | 8.1 | `unit8/slides-8-1.html` | 285507 | `7ccd1888dba3ba83c9701b7324a06627` |
+| 8.2 | `unit8/slides-8-2.html` | 308458 | `7e523e22767aa6b6101fd5a4452e458a` |
+| 8.3 | `unit8/slides-8-3.html` | 308260 | `27d7f5a58bda9ee656e469aee07c72a5` |
