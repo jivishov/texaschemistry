@@ -1,15 +1,14 @@
 # Step 02 progress (implementer, brief 02, deck 8.4)
 
-Phase: item 3 done (checkpoint 2); item 5 done in the parts; README (item 7) and handoff (item 8) drafted, not final.
+Phase: item 4, the final suite (both themes, matrix, strict gaps, small screens warn) is running on deck
+b12719369c1531d38beaefefea7244e1. README (item 7) and handoff (item 8) drafted in the tree; the handoff's state line waits for the
+final counts.
 Last passing checks:
 - item 2: walk + xcheck light, strict gaps: 8.4 117 of 117, 8.1 107 of 107, 8.2 111 of 111, 8.3 106 of 106.
-- dark suite (matrix off, strict gaps, deck 7bb4fdbb): 15 of 17. Fails: xcheck (no walk-light.json in a dark-only run, ENOENT; it
-  runs in the final suite) and zoom dark, one gap B finding at projector size: s12f6, the Units card, "." 20 px out of the zoomed unit.
-- fixes (8.4 parts only), deck b12719369c1531d38beaefefea7244e1:
-  - slide 12 Units card: the equation is eqline's no-wrap pieces, so the zoom breaks after "=" (it was one no-break run);
-  - light-theme contrast: chips with --area or --temp words get a lighter ground (chipBg, 4.14 and 4.39 before); the sun's rays
-    mixed toward --ink until 3 : 1 (2.39 before). The dark theme's colors are unchanged (dark shots pixel-identical);
-  - item 5: slide 19 row 3's answer breaks at its sentence (words unchanged).
-- contrast.txt measured on the new deck, both themes: every row passes but the O symbol (4.40, unit color, open question).
-- textscan 0 flags (19 equation states, 128 multi-line blocks); nowrap on slides 12 and 19, 132 states, 0 flags.
-Next step: bench check, zoom-only run with the matrix in both themes, then the final suite (item 4).
+- item 3: dark suite on 7bb4fdbb 15 of 17 (xcheck ENOENT in a dark-only run; one gap B line, s12f6, projector size), fixed in the
+  parts (checkpoint 2); contrast.txt both themes.
+- zoom only, both themes, matrix, strict gaps, on b1271936: light PASS, dark PASS; 12 cells x 224 states each, 0 fails, 0 gap
+  warnings; main pass min fill 61%, bare text in 1987 re-flowed states, 0 out (zoom-matrix-run.log).
+- bench scratch-check.js PASS 708; textscan 0 flags; nowrap on slides 12 and 19, 0 flags.
+- frame text against the accepted deck 7bb4fdbb: 190 frames, the words equal; only whitespace differs on s12f6 and s19f14.
+Next step: the final suite's verdict, build-all, the handoff state line, the report.
