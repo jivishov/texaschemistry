@@ -1,6 +1,6 @@
 turn: implementer
-step: 01 (brief 01-deck-9-1.md issued; the implementer agent builds)
-waiting_for: workshop/reports/01-deck-9-1.md
+step: 01a (review 01 accepted deck f549cd77 with fixes R1 to R5; brief 01a-fix-9-1.md issued; the implementer fixes)
+waiting_for: workshop/reports/01a-fix-9-1.md
 
 ## Handoff to a new orchestrator session
 
