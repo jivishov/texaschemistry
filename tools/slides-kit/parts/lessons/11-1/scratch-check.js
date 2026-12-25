@@ -1,5 +1,5 @@
-// Lesson 11.1 bench check (brief 01, A2 and A3): opens the scratch deck (build.py 11 1 --scratch) and checks the eight animations, 39
-// stages (eggs 3, iodine 3, change 4, nucleus 4, tug 5, pairs 3, chart 14, evens 3), every stage in every room the bench gives it.
+// Lesson 11.1 bench check (brief 01, A2 and A3): opens the scratch deck (build.py 11 1 --scratch) and checks the eight animations, 40
+// stages (eggs 3, iodine 3, change 4, nucleus 4, tug 5, pairs 4, chart 14, evens 3), every stage in every room the bench gives it.
 // With reduced motion: labels 36 px, shapes 60 px (the chart's cells are a texture), a zoom sub-unit, no canvas text cut, the 12 px panel
 // margin, the layout in its room, the caption line; the meta() facts of plan section 4 (facts.js STAGES) against the page's own data read
 // by facts.js (CHART, the element table, U2.nuc's constants, I131_MEV, PAIRS, the strong rule); the deck's CHART byte for byte the
@@ -8,8 +8,9 @@
 // With motion on, under the test's clock (installed, then paused, so only runFor moves time; 7.1's rule): every scripted move of the
 // deck (facts.js MOVES): 150 ms after the press nothing has moved more than 3 px from the previous stage's drawn state; it settles by its
 // time plus 0.3 s (no paint after); eased ends; the layout audit's overlap check at five moments of the move; the tug's arrows on every
-// paint against the page's rule (the pull full to 2 fm, half at 2.5 fm, zero at 3 fm; the push ∝ 1/d²); the reveal of pairs c12 from
-// the entry of its slide (no line at 150 ms; 15 lines and the chip by 3.3 s); Back to a move's first stage restores its picture exactly.
+// paint against the page's rule (the pull full to 2 fm, half at 2.5 fm, zero at 3 fm; the push ∝ 1/d²); pairs c12 from c12/still on a
+// press (no line at 150 ms, the lines one by one, 15 lines and the chip by 3.3 s; review 01); Back to a move's first stage restores its
+// picture exactly.
 // Copied in part from parts/lessons/7-4/scratch-check.js and adapted.
 // Run with the environment suite.py sets: DECK=<scratch deck> OUT=<folder> node parts/lessons/11-1/scratch-check.js
 const L=require('../../../audits/lib'),{instrument,overlap}=require('../../../audits/layout'),F=require('./facts');
@@ -84,7 +85,7 @@ const SNAP=['eggs:spin','iodine:nuclei','change:chem/after','change:nuc/after','
     const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)+(parseInt(b.slice(i,i+2),16)-parseInt(a.slice(i,i+2),16))*t).toString(16).padStart(2,'0')).join('');
     const shp=CT[th+' shapes']={'proton --prot on the panel':contrast(T.prot,P),'neutron --neut on the panel':contrast(T.neut,P),'electron --beta on the panel':contrast(T.beta,P),
       'disc outlines --ink on the panel':contrast(T.ink,P),'"+" on a proton':contrast(mk(T.prot),T.prot),'"−" on the electron':contrast(mk(T.beta),T.beta),
-      'push arrows --prot':contrast(T.prot,P),'pull arrows --pull':contrast(T.pull,P),'alpha cells --alpha':contrast(T.alpha,P),'other cells --muted':contrast(T.muted,P),'stable cells --ink':contrast(T.ink,P),
+      'push arrows --prot':contrast(T.prot,P),'pull arrows --pull':contrast(T.pull,P),'alpha cells --alpha':contrast(T.alpha,P),'other cells\' and their key swatch\'s 1 px edge --muted':contrast(T.muted,P),'stable cells --ink':contrast(T.ink,P),
       'known cells\' edge --muted':contrast(T.muted,P),'rings and frames --ink':contrast(T.ink,P),'region underlines (the lowest of --beta, --prot, --alpha)':Math.min(contrast(T.beta,P),contrast(T.prot,P),contrast(T.alpha,P))};
     const ls=Object.entries(shp).sort((a,b)=>a[1]-b[1])[0];
     ok(`${th} theme: discs, marks, arrows, cells, rings and underlines 3:1 or more against what they meet (lowest ${ls[0]} ${ls[1].toFixed(2)}:1)`,ls[1]>=3,shp);
@@ -93,7 +94,7 @@ const SNAP=['eggs:spin','iodine:nuclei','change:chem/after','change:nuc/after','
     Object.entries(AT).forEach(([e,[f,k]])=>{sym[e+' on its fill']=contrast(k,f);sym[e+' on the shaded centre']=contrast(k,mix(f,'#ffffff',.203))});
     const la=Object.entries(sym).sort((a,b)=>a[1]-b[1])[0];
     ok(`${th} theme: the atom symbols 4.5:1 or more on their balls (lowest ${la[0]} ${la[1].toFixed(2)}:1)`,la[1]>=4.5,sym);CT[th+' atoms']=sym;
-    CT[th+' reported']={'--card2 known cells on the panel (their --muted edge carries them)':contrast(T.card2,P),'the egg white #fbfaf5 on the panel (4 px --ink edge)':contrast('#fbfaf5',P),
+    CT[th+' reported']={'--card2 known and other cells on the panel (their --muted edge carries them)':contrast(T.card2,P),'the egg white #fbfaf5 on the panel (4 px --ink edge)':contrast('#fbfaf5',P),
       'the yolk #e8a317 on the white (3 px --ink edge)':contrast('#e8a317','#fbfaf5'),'--fis (defined for 11.4, not drawn) on the panel':contrast(T.fis,P),'--alpha as text on the panel (not drawn: notes are --ink)':contrast(T.alpha,P)}}
   await page.evaluate(()=>Deck.theme('light'));await page.context().close();
   /* ===== motion on, under the test's clock ===== */
@@ -113,7 +114,7 @@ const SNAP=['eggs:spin','iodine:nuclei','change:chem/after','change:nuc/after','
     await cp.evaluate(([id,to])=>Deck.sims[id].set(to),[x.host,to]);
     await cp.clock.runFor(150);const c150=(await look(x.host)).cur;
     const moments=[];let tnow=150;
-    if(dur)for(const q of [.2,.4,.6,.75,.9]){const t=Math.max(tnow,Math.round(q*dur));await cp.clock.runFor(t-tnow);tnow=t;const v=await look(x.host);moments.push({at:t,hits:v.hits,panel:v.panel,font:v.font,out:v.out})}
+    if(dur)for(const q of [.2,.4,.6,.75,.9]){const t=Math.max(tnow,Math.round(q*dur));await cp.clock.runFor(t-tnow);tnow=t;const v=await look(x.host);moments.push({at:t,hits:v.hits,panel:v.panel,font:v.font,out:v.out,lines:v.cur.lines==null?null:v.cur.lines,chip:v.cur.chip||null})}
     await cp.clock.runFor(Math.max(dur,150)+300-tnow);const cEnd=(await look(x.host)).cur;
     const S=await cp.evaluate(()=>window.__smp.slice());await cp.clock.runFor(800);const after=await cp.evaluate(()=>window.__smp.length)-S.length;
     /* the end state equals the stage set at once */
@@ -133,27 +134,21 @@ const SNAP=['eggs:spin','iodine:nuclei','change:chem/after','change:nuc/after','
       ok(`${sim} ${from} → ${to} (${dur} ms): paints until ${lastPaint} ms, ${ms.length?'its moving parts until '+g.lastMove+' ms':'nothing moves (a fade)'}${ease?', eased ends '+ease.start+' and '+ease.end+' px/s over the first and last 8% against a mean of '+ease.mean+' px/s':''}; at rest by ${dur+300} ms (${after} paints in the next 0.8 s), ${g.dEnd} px from its end state; at ${moments.map(m=>m.at).join(', ')} ms overlaps ${moments.map(m=>m.hits.length).join(', ')}, closest to the panel's border ${Math.min(...moments.map(m=>m.panel))} px`,
         moments.every(good)&&after===0&&lastPaint<=dur+300&&dEnd<=.01&&(!ease||(ease.egg1?[ease.egg1,ease.egg2]:[ease]).every(e=>e.start<=e.mean/3&&e.end<=e.mean/3)),g)}
     else ok(`${sim} ${from} → ${to} (at once): the end state at 150 ms (${dist(endAt,c150.pts).toFixed(2)} px from it), no paint after (${after}); the layout's overlaps ${(await look(x.host)).hits.length}`,dist(endAt,c150.pts)<=.01&&after===0,g);
+    if(sim==='pairs'&&to==='c12'){const L_=moments.map(m=>m.lines);
+      ok(`pairs c12/still → c12 on a press: ${c150.lines} lines at 150 ms; ${L_.join(', ')} at ${moments.map(m=>m.at).join(', ')} ms (one by one, no chip before the last); ${cEnd.lines} lines and the chip "${cEnd.chip}" by ${dur+300} ms`,
+        c150.lines===0&&!c150.chip&&L_.every((v,i)=>v>=(i?L_[i-1]:0))&&L_[0]<L_[L_.length-1]&&moments.every(m=>m.lines>=15||!m.chip)&&cEnd.lines===15&&cEnd.chip==='15 pairs push apart',moments)}
     if(sim==='tug'&&to==='far'){const P=S.filter(s=>s[2]&&s[2][0]).map(s=>s[2][0]);let worst=0;P.forEach(a=>{worst=Math.max(worst,Math.abs(a.pull-F.PULL*F.strongPage(a.d)),Math.abs(a.push-F.PUSH/(a.d*a.d)))});
       const at=d=>P.reduce((b,a)=>Math.abs(a.d-d)<Math.abs(b.d-d)?a:b,P[0]);const pts=[1,2,2.5,3].map(d=>{const a=at(d);return [d,a.d,a.pull,a.push]});tugRule.push(...pts);
       ok(`tug pull → far: on every paint (${P.length}) the pull is ${F.PULL} × strong(d) and the push ${F.PUSH} ÷ d² (largest error ${worst.toFixed(3)} px); the nearest paints to 1, 2, 2.5, 3 fm: ${pts.map(p=>p[1].toFixed(3)+' fm pull '+p[2].toFixed(1)+' push '+p[3].toFixed(1)).join('; ')}`,
-        worst<.02&&P.length>60&&Math.abs(at(2).d-2)<.1&&Math.abs(at(2.5).d-2.5)<.1&&near(at(1).pull,F.PULL,.01)&&near(at(3).pull,0,.01))}
+        worst<.02&&P.length>60&&Math.abs(at(2).d-2)<.1&&Math.abs(at(2.5).d-2.5)<.1&&near(at(1).pull,F.PULL,.01)&&near(P[P.length-1].d,3,1e-6)&&P[P.length-1].pull===0)}
     /* Back to the first stage: its picture exactly */
     if(dur){const pic=()=>cp.evaluate(id=>document.getElementById(id).querySelector('canvas').toDataURL(),x.host);
       await cp.evaluate(([id,f])=>Deck.sims[id].set(f,true),[x.host,from]);await cp.clock.runFor(200);const a=await pic();
       await cp.evaluate(([id,t])=>Deck.sims[id].set(t),[x.host,to]);await cp.clock.runFor(dur+400);await cp.evaluate(([id,f])=>Deck.sims[id].set(f,true),[x.host,from]);await cp.clock.runFor(200);const b=await pic();
       ok(`${sim} ${to} → Back to ${from}: its picture exactly`,a===b)}}
-  /* the reveal of pairs c12 from the entry of its slide */
-  for(const [sim,st,dur] of F.ENTRY){const x=first(sim,st),other=list.find(r=>r.i!==x.i);
-    await cp.evaluate(i=>Deck.go(i,0),other.i);await cp.clock.runFor(300);await cp.evaluate(i=>Deck.go(i,0),x.i);
-    await cp.clock.runFor(150);const v150=await look(x.host);const moments=[];let tnow=150;
-    for(const q of [.2,.4,.6,.75,.9]){const t=Math.round(q*dur);await cp.clock.runFor(t-tnow);tnow=t;const v=await look(x.host);moments.push({at:t,hits:v.hits.length,lines:v.cur.lines,panel:v.panel})}
-    await cp.clock.runFor(dur+300-tnow);const vEnd=await look(x.host);
-    await cp.evaluate(id=>{const h=document.getElementById(id);window.__pb=h.__boxes},x.host);await cp.clock.runFor(800);const still=await cp.evaluate(id=>document.getElementById(id).__boxes===window.__pb,x.host);
-    ok(`${sim} ${st} entered with its slide: ${v150.cur.lines} lines at 150 ms; ${moments.map(m=>m.lines).join(', ')} at ${moments.map(m=>m.at).join(', ')} ms (one by one); ${vEnd.cur.lines} lines and the chip "${vEnd.cur.chip}" by ${dur+300} ms; at rest after (no paint in 0.8 s: ${still}); overlaps ${moments.map(m=>m.hits).join(', ')}`,
-      v150.cur.lines===0&&!v150.cur.chip&&moments.every((m,i)=>!m.hits&&m.panel>=12&&(i===0||m.lines>=moments[i-1].lines))&&vEnd.cur.lines===15&&vEnd.cur.chip==='15 pairs push apart'&&still&&!vEnd.hits.length)}
   await ctx.close();
   const stages=Object.keys(seen);
-  ok(`every stage of section 4 has a scratch slide (39 stages: eggs 3, iodine 3, change 4, nucleus 4, tug 5, pairs 3, chart 14, evens 3; ${list.length} slides)`,stages.length===39&&F.STAGES.length===39,{slides:list.length,stages:stages.length});
+  ok(`every stage of section 4 has a scratch slide (40 stages: eggs 3, iodine 3, change 4, nucleus 4, tug 5, pairs 4, chart 14, evens 3; ${list.length} slides)`,stages.length===40&&F.STAGES.length===40,{slides:list.length,stages:stages.length});
   ok(`no stage is live (${Object.entries(metas).filter(([k,m])=>m.live).length} live)`,Object.values(metas).every(m=>m.live===false));
   ok('no console errors',!errors.length,errors);
   L.save('scratch-check-111.json',{res,floors,glides,tugRule,contrast:CT,captions:capTable,arithmetic:AR,texts:uniq});

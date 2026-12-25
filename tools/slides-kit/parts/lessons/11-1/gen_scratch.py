@@ -1,5 +1,6 @@
 # Writes scratch.html: the Lesson 11.1 animation bench (brief 01, A1 to A3), one scratch slide per stage of every animation in brief
-# A1's order (39 stages: eggs 3, iodine 3, change 4, nucleus 4, tug 5, pairs 3, chart 14, evens 3), plus nucleus i131 in its second room.
+# A1's order (40 stages: eggs 3, iodine 3, change 4, nucleus 4, tug 5, pairs 4, chart 14, evens 3; pairs c12/still added at review 01
+# part A), plus nucleus i131 in its second room.
 # Each slide holds one host in the template and the room the deck gives that stage: the hook (slide 2, its band of two lines); the launch
 # (slide 3, its band of two lines and the model caption); a wide concept slide over its band b11 (one caption row and the model caption:
 # slides 6, 7, 10, 11, 14 to 18; slide 11's second host has the same room); beside slide 9's 600 px side column, which stops above the band
@@ -14,12 +15,12 @@ ORDER = [
     ('change', ['chem/before', 'chem/after', 'nuc/before', 'nuc/after']),
     ('nucleus', ['i131', 'i131/AZ', 'u238', 'tc99m']),
     ('tug', ['push', 'pull', 'far', 'pn', 'sum']),
-    ('pairs', ['c12', 'bars', 'neutrons']),
+    ('pairs', ['c12/still', 'c12', 'bars', 'neutrons']),
     ('chart', ['light/all', 'light/stable', 'light/line', 'all/stable', 'carbon', 'carbon/14', 'regions', 'arrows', 'lead', 'gaps',
                'na24', 'na24/mode', 'f18', 'f18/mode']),
     ('evens', ['all', 'split', 'oo']),
 ]
-assert sum(len(s) for _, s in ORDER) == 39
+assert sum(len(s) for _, s in ORDER) == 40
 ROOMS = {
     'eggs': {'*': ['hook']},
     'iodine': {'*': ['launch']},

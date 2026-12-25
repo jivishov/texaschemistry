@@ -78,13 +78,12 @@ const NB='\u00a0',MINUS='\u2212';
 
 /* ---------- the stages, the moves, the captions (plan section 4; brief A1) ---------- */
 const ORDER={eggs:['still','spin','open'],iodine:['salt','nuclei','fate'],change:['chem/before','chem/after','nuc/before','nuc/after'],nucleus:['i131','i131/AZ','u238','tc99m'],
-  tug:['push','pull','far','pn','sum'],pairs:['c12','bars','neutrons'],
+  tug:['push','pull','far','pn','sum'],pairs:['c12/still','c12','bars','neutrons'],
   chart:['light/all','light/stable','light/line','all/stable','carbon','carbon/14','regions','arrows','lead','gaps','na24','na24/mode','f18','f18/mode'],evens:['all','split','oo']};
-/* [animation, from, to, the move's time in ms (0: at once)]; pairs c12 is entered with its slide (its reveal: ENTRY) */
+/* [animation, from, to, the move's time in ms (0: at once)]; every moving stage opens at rest on its own frame (review 01: pairs c12 from c12/still) */
 const MOVES=[['eggs','still','spin',4000],['iodine','salt','nuclei',700],['change','chem/before','chem/after',1500],['change','nuc/before','nuc/after',1900],
-  ['tug','pull','far',1500],['pairs','c12','bars',2200],['chart','light/all','light/stable',700],['chart','light/line','all/stable',1200],['evens','all','split',1200],
+  ['tug','pull','far',1500],['pairs','c12/still','c12',3000],['pairs','c12','bars',2200],['chart','light/all','light/stable',700],['chart','light/line','all/stable',1200],['evens','all','split',1200],
   ['eggs','spin','open',0],['iodine','nuclei','fate',0],['nucleus','i131','i131/AZ',0],['tug','push','pull',0],['pairs','bars','neutrons',0],['chart','light/stable','light/line',0],['evens','split','oo',0]];
-const ENTRY=[['pairs','c12',3000]];
 const CAPTIONS={eggs:()=>null,iodine:s=>s==='salt'?null:'Each nucleus is a sketch with only a few of its particles drawn.',
   change:s=>s[0]==='c'?'Atom colors show the element. Electrons are not drawn.':'A sketch, not to scale: only a few particles are drawn.',
   nucleus:()=>'A sketch: only a few of its particles are drawn.',tug:()=>'A sketch: the arrows are not measured.',pairs:()=>'Only the protons are drawn. A sketch.',
@@ -105,7 +104,7 @@ for(const st of ORDER.iodine)add('iodine',st,m=>{const c=m.cur||{},N=c.nuclei||[
 /* change: the same atoms by element, the nucleus counts and names, the electron the smallest disc, the ring --ink */
 for(const st of ORDER.change)add('change',st,m=>{const c=m.cur||{};
   if(st[0]==='c')return [`change ${st}: atoms before ${JSON.stringify(m.atomsBefore)}, after ${JSON.stringify(m.atomsAfter)} (the same by element); sizes H ${c.sizes&&c.sizes.H}, C ${c.sizes&&c.sizes.C}, O ${c.sizes&&c.sizes.O} px; formulas ${m.formulas.join(', ')}; chip ${c.chip}`,
-    !m.live&&sameCount(m.atomsBefore,{C:1,H:4,O:4})&&sameCount(m.atomsAfter,m.atomsBefore)&&sameCount(c.before,c.after)&&c.sizes&&near(c.sizes.H,60,.01)&&near(c.sizes.C,88.5,.01)&&near(c.sizes.O,75,.01)&&
+    !m.live&&sameCount(m.atomsBefore,{C:1,H:4,O:4})&&sameCount(m.atomsAfter,m.atomsBefore)&&sameCount(c.before,c.after)&&c.sizes&&c.sizes.H>=60&&near(c.sizes.C/c.sizes.H,1.77/1.20,.002)&&near(c.sizes.O/c.sizes.H,1.50/1.20,.002)&&near(c.sizes.H,76.8,.01)&&
       c.chip===(st==='chem/after'?'same atoms: C, H, O':null)&&m.caption===CAPTIONS.change(st),m];
   const after=st==='nuc/after',want=after?NUC.xe131:NUC.i131;
   return [`change ${st}: chips ${(c.chips||[]).join(', ')}; counts ${c.counts&&c.counts.Z}/${c.counts&&c.counts.N}; the ring --${c.ring&&c.ring.color}; drawn ${c.drawn&&c.drawn.p} p + ${c.drawn&&c.drawn.n} n${after?'; the electron '+c.eR*2+' px (nucleons '+c.nR*2+' px), the smallest shape '+c.minShape+' px':''}`,
@@ -115,14 +114,14 @@ for(const st of ORDER.change)add('change',st,m=>{const c=m.cur||{};
 /* nucleus: A, Z per stage; no count chip */
 const NUCLW={i131:NUC.i131,'i131/AZ':NUC.i131,u238:NUC.u238,tc99m:NUC.tc99m};
 for(const st of ORDER.nucleus)add('nucleus',st,m=>{const c=m.cur||{},n=NUCLW[st],t=c.texts||[];
-  return [`nucleus ${st}: ${t.slice(0,3).join(' ')} (A ${m.A}${m.m}, Z ${m.Z}, N ${m.N}: ${n.name}); callouts ${m.callouts.length}; drawn ${c.discs&&c.discs.p} p + ${c.discs&&c.discs.n} n; no count chip`,
-    !m.live&&m.A===n.A&&m.Z===n.Z&&m.N===n.N&&m.m===n.m&&m.name===n.name&&t[0]===String(n.A)+n.m&&t[1]===String(n.Z)&&t[2]===n.s&&t.includes(n.name)&&
+  return [`nucleus ${st}: ${t.slice(0,3).join(' ')} (A ${m.A}${m.m}, Z ${m.Z}, N ${m.N}: ${n.name}); callouts ${m.callouts.length}; leaders ${(c.leaders||[]).map(l=>l.to+' '+l.gap+' px short').join(', ')||'none'}; drawn ${c.discs&&c.discs.p} p + ${c.discs&&c.discs.n} n; no count chip`,
+    !m.live&&(c.leaders||[]).length===(st==='i131'?0:st==='tc99m'?3:2)&&(c.leaders||[]).every(l=>l.gap>=8)&&m.A===n.A&&m.Z===n.Z&&m.N===n.N&&m.m===n.m&&m.name===n.name&&t[0]===String(n.A)+n.m&&t[1]===String(n.Z)&&t[2]===n.s&&t.includes(n.name)&&
       !t.some(x=>/^\d+ (protons|neutrons)$/.test(x))&&m.callouts.length===(st==='i131'?0:st==='tc99m'?4:3)&&c.discs&&c.discs.p===Math.round(19*n.Z/n.A)&&c.discs.p+c.discs.n===19&&m.caption===CAPTIONS.nucleus(st),m]});
 /* tug: the page's rule; the words beside every pair; push dashed */
 const PULL=220,PUSH=140;
 for(const st of ORDER.tug)add('tug',st,m=>{const c=m.cur||{},a=(c.arrows||[])[0]||{},t=c.texts||[],cnt=w=>t.filter(x=>x===w).length;
-  if(st==='sum')return [`tug sum: ${c.links} pull links to touching neighbours, ${c.pushLines} push lines to the other protons (${c.protons} protons of ${c.discs}); labels ${t.join(', ')}`,
-    !m.live&&c.pushLines===c.protons-1&&c.links>=2&&t.includes('pull: only near neighbors')&&t.includes('push: every other proton')&&m.caption===CAPTIONS.tug(st),m];
+  if(st==='sum')return [`tug sum: ${c.links} pull links to touching neighbours (${c.linkW} px solid --pull, over the discs), ${c.pushLines} push lines to the other protons (${c.pushW} px dashed; ${c.protons} protons of ${c.discs}, discs ${c.disc} px); labels ${t.join(', ')}`,
+    !m.live&&c.pushLines===c.protons-1&&c.links>=2&&c.linkW===8&&c.linkOver===true&&c.pushW===4&&eq(c.pushDash,[14,10])&&c.disc>=100&&t.includes('pull: only near neighbors')&&t.includes('push: every other proton')&&m.caption===CAPTIONS.tug(st),m];
   const d=st==='far'?3:1,pp=st!=='pn',pushOn=st!=='pn',pullOn=st!=='push';
   const wantPush=pp&&pushOn?PUSH/(d*d):0,wantPull=pullOn?PULL*strongPage(d):0;
   return [`tug ${st}: ${d} fm (${m.ppf} px per fm, discs ${m.disc} px); push ${a.push} px (${PUSH} ÷ d² = ${wantPush.toFixed(2)}${a.pushDash?', dashed':''}), pull ${a.pull} px (the page's rule: ${wantPull.toFixed(2)}); heads ${a.head} px; words push ${cnt('push')}, pull ${cnt('pull')}`,
@@ -132,10 +131,13 @@ for(const st of ORDER.tug)add('tug',st,m=>{const c=m.cur||{},a=(c.arrows||[])[0]
 /* pairs: Z(Z - 1)/2 from the page's PAIRS; lengths in that ratio; 15 lines */
 for(const st of ORDER.pairs)add('pairs',st,m=>{const c=m.cur||{},B=c.bars||[];
   const want=PAIRS_PAGE.map(([n,Z,N])=>({Z,N,pairs:pairs(Z)}));
-  const ratioOK=st==='c12'||B.length===4&&B.every((b,i)=>near(b.len/c.Lmax,want[i].pairs/want[3].pairs,2e-4));
-  return [`pairs ${st}: ${m.pairs.map(p=>p.name+' '+p.Z+' → '+p.pairs).join(', ')} (Z(Z − 1)/2 of the page's PAIRS); ${st==='c12'?c.lines+' lines, the chip "'+c.chip+'"':'bars '+B.map(b=>b.len).join(', ')+' px of '+c.Lmax+' (carbon-12 a '+(B[0]&&B[0].len)+' px stub)'}${st==='neutrons'?'; chips '+m.neutronChips.join(', '):''}`,
+  const ratioOK=st==='c12'||st==='c12/still'||B.length===4&&B.every((b,i)=>near(b.len/c.Lmax,want[i].pairs/want[3].pairs,2e-4));
+  return [`pairs ${st}: ${m.pairs.map(p=>p.name+' '+p.Z+' → '+p.pairs).join(', ')} (Z(Z − 1)/2 of the page's PAIRS); ${st[0]==='c'?c.lines+' lines, the chip "'+c.chip+'"':'bars '+B.map(b=>b.len).join(', ')+' px of '+c.Lmax+' (carbon-12 a '+(B[0]&&B[0].len)+' px stub)'}${st==='neutrons'?'; chips '+m.neutronChips.join(', '):''}`,
     !m.live&&eq(m.pairs.map(p=>[p.Z,p.N,p.pairs]),want.map(w=>[w.Z,w.N,w.pairs]))&&eq(m.pairs.map(p=>p.pairs),[15,325,1225,3321])&&ratioOK&&
-      (st!=='c12'||c.lines===15&&c.chip==='15 pairs push apart')&&(st!=='neutrons'||eq(m.neutronChips,['6 neutrons','30 neutrons','70 neutrons','126 neutrons','44 more neutrons than protons']))&&m.caption===CAPTIONS.pairs(st),m]});
+      (st!=='c12'||c.lines===15&&c.chip==='15 pairs push apart')&&(st!=='c12/still'||c.lines===0&&c.chip===null&&m.lines===0)&&(st!=='neutrons'||eq(m.neutronChips,['6 neutrons','30 neutrons','70 neutrons','126 neutrons','44 more neutrons than protons']))&&m.caption===CAPTIONS.pairs(st),m]});
+/* the axis titles beside their axes (review 01 P1): "neutrons, N" wholly above the plot, starting at the N axis; "protons, Z" under the plot,
+   centred on it; neither right of the plot */
+const titlesOK=T=>{if(!T)return false;const [x0,y0,x1,y1]=T.axis,N=T.N,Z=T.Z;return N[3]<=y0&&N[0]>=x0&&N[0]<=x0+12&&N[2]<=x1+400&&Z[1]>=y1+50&&Math.abs((Z[0]+Z[2])/2-(x0+x1)/2)<1&&N[0]<x1&&Z[2]<=x1+((Z[2]-Z[0])/2)};
 /* chart: the drawn cells by mode in the window equal CHART's; the rings' modes; no decay color before regions; the arrows' steps */
 const RINGMODE={'light/line':[[20,20,'S']],'all/stable':[[26,30,'S'],[82,126,'S']],carbon:[[6,8,'b']],'carbon/14':[[6,8,'b']],lead:[[83,126,'a']],na24:[[11,13,'b'],[11,12,'S']],'na24/mode':[[11,13,'b'],[11,12,'S']],f18:[[9,9,'p'],[9,10,'S']],'f18/mode':[[9,9,'p'],[9,10,'S']]};
 for(const st of ORDER.chart)add('chart',st,m=>{const c=m.cur||{},light=m.window==='light',stableOnly=!['light/all','regions','arrows','na24','na24/mode','f18','f18/mode'].includes(st),region=st==='regions'||st==='arrows';
@@ -146,14 +148,14 @@ for(const st of ORDER.chart)add('chart',st,m=>{const c=m.cur||{},light=m.window=
   return [`chart ${st}: drawn ${JSON.stringify(c.drawn)} (CHART in the ${m.window} window: ${JSON.stringify(want)}); rings ${rings.map(r=>r.join('/')).join(', ')||'none'}; decay colors ${m.decayColors.join('')||'none'}; least label-to-cell ${c.leastLabelToCell} px${st==='arrows'?'; arrows '+c.arrows.map(a=>a.m+' ('+a.dZ+', '+a.dN+')').join(', '):''}`,
     !m.live&&eq(c.drawn,want)&&eq(rings,RINGMODE[st]||[])&&(noDecay?m.decayColors.length===0:true)&&(st!=='na24/mode'||eq(m.decayColors,['b']))&&(st!=='f18/mode'||eq(m.decayColors,['p']))&&
       c.leastLabelToCell>=2&&arrowsOK&&m.counts.stable===COUNTS.stable&&m.counts.ee===COUNTS.ee&&m.counts.oo===COUNTS.oo&&eq(m.counts.noStable,[43,61])&&m.counts.lastStableZ===82&&
-      m.counts.heaviestNeqZ.Z===20&&m.date===CHART_DATE&&m.caption===CAPTIONS.chart(st)&&(region?eq(c.key,['stable','beta decay','a proton becomes a neutron','alpha decay','other']):c.key===null),m]});
+      m.counts.heaviestNeqZ.Z===20&&m.date===CHART_DATE&&m.caption===CAPTIONS.chart(st)&&(region?eq(c.key,['stable','beta decay','a proton becomes a neutron','alpha decay','other'])&&eq(c.other,{fill:'card2',edge:'muted',lw:1}):c.key===null)&&titlesOK(c.titles)&&c.labelPx===(light?44:36),m]});
 /* evens: 140, 100 and 4 from CHART; lengths in proportion; the four odd-odd names */
 for(const st of ORDER.evens)add('evens',st,m=>{const c=m.cur||{},S=c.segs||[];
   return [`evens ${st}: ${m.total} stable = ${m.ee} even-even + ${m.one} one odd + ${m.oo} odd-odd (CHART: ${COUNTS.stable}, ${COUNTS.ee}, ${COUNTS.one}, ${COUNTS.oo}); bars ${S.map(s=>s.w).join(', ')} px; ${st==='oo'?(c.nuclei||[]).map(n=>n.name+' '+n.drawn.p+' p + '+n.drawn.n+' n').join(', '):''}`,
-    !m.live&&m.total===COUNTS.stable&&m.ee===COUNTS.ee&&m.one===COUNTS.one&&m.oo===COUNTS.oo&&eq(m.ooNames,COUNTS.ooNames)&&S.length===3&&S.every((s,i)=>near(s.w/S.reduce((a,x)=>a+x.w,0),[m.ee,m.one,m.oo][i]/m.total,1e-3))&&
+    !m.live&&m.total===COUNTS.stable&&m.ee===COUNTS.ee&&m.one===COUNTS.one&&m.oo===COUNTS.oo&&eq(m.ooNames,COUNTS.ooNames)&&(st==='oo'?S.length===0&&(c.nuclei||[]).every(n=>n.disc>=60):S.length===3&&c.thick>=60)&&S.every((s,i)=>near(s.w/S.reduce((a,x)=>a+x.w,0),[m.ee,m.one,m.oo][i]/m.total,1e-3))&&
       (st!=='oo'||eq((c.nuclei||[]).map(n=>[n.name,n.drawn.p,n.drawn.n]),[['hydrogen-2',1,1],['lithium-6',3,3],['boron-10',5,5],['nitrogen-14',7,7]]))&&m.caption===CAPTIONS.evens(st),m]});
-if(STAGES.length!==39)throw new Error('facts: '+STAGES.length+' stages');
+if(STAGES.length!==40)throw new Error('facts: '+STAGES.length+' stages');
 const NO_MARKS=/…|\.\.\./;
 
 module.exports={sameCount,PAGE,READ,CHART,CHART_TEXT,CHART_DATE,E3,ELEM,U_MEV,MEV_J,NA,I131_MEV,KJ,PAIRS_PAGE,STRONG_SRC,strongPage,LIVE,NUC,ratio,pairs,ARITH,cells,stable,mode,COUNTS,windowCounts,
-  plain,roundDp,sigRound,sigOf,agrees,sci,eq,near,contrast,PANEL,NB,MINUS,ORDER,MOVES,ENTRY,CAPTIONS,STAGES,NO_MARKS,PULL,PUSH};
+  plain,roundDp,sigRound,sigOf,agrees,sci,eq,near,contrast,PANEL,NB,MINUS,ORDER,MOVES,CAPTIONS,STAGES,NO_MARKS,PULL,PUSH};
