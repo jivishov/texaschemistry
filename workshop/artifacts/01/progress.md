@@ -20,9 +20,16 @@ Implementer: in-session agent, brief `workshop/briefs/01-deck-1-2.md`. Scratch: 
   cause: slide 12's table 8 px past its card once the heading tails were joined), xcheck (the repo blueprint, expected).
   Fixed: slide 12's table padding and widths (every clue on one line), the two cell joins dropped; the three word banks put their label
   on its own row. Probes on the build: no block ending on one word (934 blocks), every side check fits.
-  Repo deck now 106c585c944cdf68e8a2a589b3efcf76 (hourly checkpoint 4); full light suite running on it (`<scratch>/suite5`).
-  Next: bench rebuilt from current parts (`<scratch>/scratch12c.html`, md5 6087547f) to re-check and bench suite; xcheck on the
-  scratch blueprint; artifacts; report (`workshop/reports/01-deck-1-2.md`, draft with TBD marks); checkpoint P3.
+  Repo deck 106c585c (hourly checkpoint 4, 866904a4). Then: slide 13's tree joins removed (they left "the" alone on a first line;
+  the tree labels are balanced whole instead). Suite on 54cc39e0 (`<scratch>/suite6`): 22 of 23, only xcheck on the repo blueprint;
+  on the scratch blueprint 100 of 100. By eye on its sheets, fixed after it: slides 10 and 11's check frames ("1.8 g" touched "flaky
+  orange-brown coat": dish B's value wraps into two lines when nearer than 40 px, sims.html), slide 15's check frame (the tag
+  "through the paper: salt water" covered the flask's neck: a tag pushed left over 40 px wraps, sims.html), slide 24 (one bank of
+  seven chips instead of two; the evidence frame breaks at its second sentence). Bench re-proved: `scratch-check.js` PASS 474 on
+  `<scratch>/scratch12e.html` (md5 818956f0), bench suite 3 of 3 (`<scratch>/bench4`).
+  Repo deck now dcbf2aecbc295d3d78de5816846acfac (hourly checkpoint 5); final full light suite running on it (`<scratch>/suite7`).
+  Next: xc12 on suite7, probes (orphan12, ck12b, nowrap12) on the final deck, planq, rebuild27, artifacts from suite7 (`arts.sh`
+  with suite7, `tojpg2.py`), the report (draft `workshop/reports/01-deck-1-2.md` plus `<scratch>/rep-*.md`), checkpoint P3.
   The scratch-blueprint cross-check: `python3 <scratch>/xc12.py dry` passes; real run `python3 <scratch>/xc12.py <suite out>/1-2`.
 - Last passing checks: P1.0, the 27 registered decks byte-identical (27 of 27). `scratch-check.js` PASS 474 on the bench rebuilt after
   the look and plan centering (`artifacts/01/scratch-check-12.txt`); bench suite 3 of 3 at P1. Scratch deck

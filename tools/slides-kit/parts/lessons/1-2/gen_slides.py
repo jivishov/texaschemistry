@@ -39,7 +39,7 @@ def nb_text(t):
     for x in TAILS: t = re.sub(x, lambda m: m.group(0).replace(' ', '&nbsp;', 1), t)
     return t
 # no last line of one word (8.4's lesson 9): the last two words of the blocks that the balanced wrap still leaves with one word alone
-TAILS = [r'chemical change$', r'physical change$', r'atom joined\. $', r'same everywhere\. $']
+TAILS = [r'chemical change$', r'physical change$']
 def nb_html(h):
     out, skip = [], 0
     for part in re.split(r'(<[^>]+>)', h):
@@ -707,10 +707,10 @@ S.append(slide('s24','t-routine t-exit','Predictions and exit ticket','Exit tick
           <div class="acc">
             <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
               <li id="s24-f1">When seawater dries, the salt {GAP}.</li>
-              <li id="s24-f2" data-label="evidence">This is a physical change because {GAP}. When the nail rusts, a new substance {GAP}.</li>
+              <li id="s24-f2" data-label="evidence">This is a physical change because {GAP}. <br>When the nail rusts, a new substance {GAP}.</li>
               <li id="s24-f3" data-label="reasoning">The particle model shows {GAP}.</li>
             </ol>
-            {bank(BANK24[:4])}<p class="bank" id="s24-bank2">{' '.join(f'<span>{b}</span>' for b in BANK24[4:])}</p></div>
+            {bank(BANK24)}</div>
             <div class="card reg" id="s24-sample" data-label="claim and evidence"><p class="tag">Claim and evidence</p><p>When seawater dries, the salt stays behind. It was in the water all along. This is a physical change because no new substance forms. When the nail rusts, a new substance forms: rust.</p></div>
             <div class="card reg" id="s24-sample2" data-label="reasoning"><p class="tag">Reasoning</p><p>The particle model shows the same salt, but iron joined to oxygen.</p></div>
           </div>

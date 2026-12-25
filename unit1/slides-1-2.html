@@ -546,7 +546,7 @@ html.flow #foot,html.flow #prog{display:none}
 /* a write-frame blank and the punctuation after it never break apart (gapkeep) */
 .gapk{white-space:nowrap}
 /* no last line of one word (8.4's lesson 9, 8.2's rule): pretty wrapping on the slide, balanced in every text block of six lines or fewer */
-.slide{text-wrap-style:pretty}.slide :is(p,li,td,th,.tdef,.opt>span){text-wrap-style:balance}
+.slide{text-wrap-style:pretty}.slide :is(p,li,td,th,.tn .lbl,.tc .lbl,.opt>span){text-wrap-style:balance}
 /* the word banks of slides 13, 19 and 21 wrap their last chip alone; their label takes its own row and the chips one row */
 :is(#s13-w,#s19,#s21) .bank>b{flex-basis:100%}
 /* a side-column check and its answer take a wider column, so the stem, three stacked options and the longest click line fit: 712 px (the
@@ -1627,13 +1627,17 @@ function benchParts(g,P,R,s,I,st){const day=dayOf(s),withRead=s.startsWith('day'
     /* the seawater over the nail (see-through, so the nail shows under it), its surface line */
     g.ctx.save();g.ctx.globalAlpha*=.55;g.ctx.fillStyle=g.c('sea');g.ctx.fillRect(G.x0,lvB,G.x1-G.x0,G.floor-lvB);g.ctx.restore();g.line(G.x0+1.5,lvB,G.x1-1.5,lvB,g.c('ink'),3)},{play:true});
   /* the readouts on day1, day4 and day8 only: they step to the new day's values as the play comes to rest */
+  let readX=0;
   if(withRead){const dd=I.playing&&I.k<.85?from:day,row=SDAYS.find(r=>r.n===dd);
     P('readA:'+dd,()=>{lab(g,'Mass in dish A',L.xA+L.dw/2,L.readY,{align:'center',color:g.c('warm')});say(g,row.mass,L.xA+L.dw/2,L.readY+54,44,{align:'center'})});
-    /* dish B's readout centred under the dish, moved left only as far as its longest line needs to stay inside the room */
-    const cxB=Math.min(L.xB+L.dw/2,R.x1-Math.max(tw(g,row.seen,40),tw(g,'Seen in dish B',36))/2);
-    P('readB:'+dd,()=>{lab(g,'Seen in dish B',cxB,L.readY,{align:'center',color:g.c('accent')});say(g,row.seen,cxB,L.readY+54,40,{align:'center'})});F.read={mass:row.mass,seen:row.seen}}
+    /* dish B's readout centred under the dish, moved left only as far as its longest line needs to stay inside the room; a value that
+       would come nearer than 40 px to dish A's wraps into two lines, the last of two words (a narrow room: slides 10 and 11's checks) */
+    const wbL=tw(g,'Seen in dish B',36),cxOf=v=>Math.min(L.xB+L.dw/2,R.x1-Math.max(wbL,...v.map(t=>tw(g,t,40)))/2),aR=L.xA+L.dw/2+tw(g,row.mass,44)/2;
+    let vB=[row.seen],cxB=cxOf(vB);const wds=row.seen.split(' ');
+    if(cxB-tw(g,row.seen,40)/2<aR+40&&wds.length>2){vB=[wds.slice(0,-2).join(' '),wds.slice(-2).join(' ')];cxB=cxOf(vB);readX=48}
+    P('readB:'+dd,()=>{lab(g,'Seen in dish B',cxB,L.readY,{align:'center',color:g.c('accent')});vB.forEach((t,i)=>say(g,t,cxB,L.readY+54+48*i,40,{align:'center'}))});F.read={mass:row.mass,seen:row.seen}}
   P('cap:dish',()=>drawCap(g,L.cap,R.x0,L.capY));
-  const units=[ub(box(R.x0,L.labY-18,R.W,L.benchY+18-(L.labY-18)+(withRead?L.readY+80-L.benchY:0)),'the dishes'),ub(box(R.x0,L.capY,Math.max(...L.cap.map(t=>tw(g,t,36))),capH(L.cap)),'the caption')];
+  const units=[ub(box(R.x0,L.labY-18,R.W,L.benchY+18-(L.labY-18)+(withRead?L.readY+80+readX-L.benchY:0)),'the dishes'),ub(box(R.x0,L.capY,Math.max(...L.cap.map(t=>tw(g,t,36))),capH(L.cap)),'the caption')];
   return {L,units,F,get:()=>({geoA,geoB,N,lvB,nailTop,nailN})}}
 /* the particle frame of one dish box: on slides 10 and 11 (one box), its labels at the top left, dish A's rising water and its chip and
    arrow in the band above the box, the key in a column beside it, the caption under it */
@@ -1877,7 +1881,8 @@ D.sim('separate',function(host){return sim12(host,{S:SPS,PLAY:SPLAY,PMS:SPMS,
   plan(g,s,R,I,st){const parts=[],units=[],P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));const L=sepLay(g,R,s),ink=g.c('ink');
     let mv=null;const geo={},tags=[],labs=[];
     P('bench',()=>{g.ctx.fillStyle=D.mix(g.c('line'),g.c('card'),.3);g.ctx.fillRect(R.x0,L.bench,R.W,18);g.line(R.x0,L.bench,R.x1,L.bench,ink,3)});
-    const tag=(t,x,y)=>{const z=chipDim(g,t);x=Math.max(R.x0,Math.min(x,R.x1-z.w));tags.push({t,x0:x,y0:y,x1:x+z.w,y1:y+z.h});P('tag:'+t,()=>tagAt(g,t,x,y))};
+    /* a tag the room's right edge would push left by more than 40 px (onto the apparatus) wraps into balanced lines instead (a narrow room) */
+    const tag=(t,x,y)=>{let mw=1e4,z=chipDim(g,t);if(x+z.w>R.x1+40){mw=Math.max(R.x1-x,Math.max(...t.split(' ').map(w=>tw(g,w,PX)))+40);z=chipDim(g,t,mw)}x=Math.max(R.x0,Math.min(x,R.x1-z.w));tags.push({t,x0:x,y0:y,x1:x+z.w,y1:y+z.h});P('tag:'+t,()=>chip1(g,t,x,y,g.c('ink'),mw))};
     const lab2=(t,x,y,al)=>{const w=tw(g,t,36),x0=al==='center'?x-w/2:al==='right'?x-w:x;labs.push({t,x0,x1:x0+w,y0:y-18,y1:y+18});P('lab:'+t,()=>say(g,t,x,y,36,{align:al||'left'}))};
     if(s==='mix'||s==='magnet'){const B=L.bk,M=L.mag,mg=s==='magnet';
       /* the magnet's path: down through the open top to the filings (first half), back up (second half), each half eased */
@@ -2448,8 +2453,8 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
         <div class="tn t1" id="s13-n1" data-label="pure substance" data-zoom="step"><b class="k">Pure substance</b></div>
         <div class="tn t2" id="s13-n2" data-label="mixture" data-zoom="step"><b class="k">Mixture</b></div>
         <div class="tn t3" id="s13-n3" data-label="element" data-zoom="step"><b class="k">Element</b><span class="lbl"><span class="tdef">one kind of atom. </span>Copper, iron.</span></div>
-        <div class="tn t4" id="s13-n4" data-label="compound" data-zoom="step"><b class="k">Compound</b><span class="lbl"><span class="tdef">kinds of atom&nbsp;joined. </span>Water, table salt.</span></div>
-        <div class="tn t5" id="s13-n5" data-label="homogeneous" data-zoom="step"><b class="k">Homogeneous</b><span class="lbl"><span class="tdef">the same&nbsp;everywhere. </span>Seawater, air.</span></div>
+        <div class="tn t4" id="s13-n4" data-label="compound" data-zoom="step"><b class="k">Compound</b><span class="lbl"><span class="tdef">kinds of atom joined. </span>Water, table salt.</span></div>
+        <div class="tn t5" id="s13-n5" data-label="homogeneous" data-zoom="step"><b class="k">Homogeneous</b><span class="lbl"><span class="tdef">the same everywhere. </span>Seawater, air.</span></div>
         <div class="tn t6" id="s13-n6" data-label="heterogeneous" data-zoom="step"><b class="k">Heterogeneous</b><span class="lbl"><span class="tdef">parts differ. </span>Sand in water.</span></div>
         <div class="tchg" id="s13-chg" data-label="the two changes" data-zoom="step"><div class="tc"><b class="k">Physical change</b><span class="lbl">no new substance. Dish&nbsp;A dries.</span></div><div class="tc"><b class="k">Chemical change</b><span class="lbl">a new substance. The nail rusts.</span></div></div>
       </div>
@@ -2793,10 +2798,10 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
           <div class="acc">
             <div class="card phase" id="s24-fr" data-label="claim"><p class="tag">Write</p><ol class="frames">
               <li id="s24-f1">When seawater dries, the salt <span class="gapk"><span class="gap"></span>.</span></li>
-              <li id="s24-f2" data-label="evidence">This is a physical change because <span class="gapk"><span class="gap"></span>.</span> When the nail rusts, a new substance <span class="gapk"><span class="gap"></span>.</span></li>
+              <li id="s24-f2" data-label="evidence">This is a physical change because <span class="gapk"><span class="gap"></span>.</span> <br>When the nail rusts, a new substance <span class="gapk"><span class="gap"></span>.</span></li>
               <li id="s24-f3" data-label="reasoning">The particle model shows <span class="gapk"><span class="gap"></span>.</span></li>
             </ol>
-            <p class="bank"><b>Word bank:</b> <span>homogeneous mixture</span> <span>evaporation</span> <span>physical&nbsp;change</span> <span>chemical&nbsp;change</span></p><p class="bank" id="s24-bank2"><span>new substance</span> <span>particle diagram</span> <span>model</span></p></div>
+            <p class="bank"><b>Word bank:</b> <span>homogeneous mixture</span> <span>evaporation</span> <span>physical&nbsp;change</span> <span>chemical&nbsp;change</span> <span>new substance</span> <span>particle diagram</span> <span>model</span></p></div>
             <div class="card reg" id="s24-sample" data-label="claim and evidence"><p class="tag">Claim and evidence</p><p>When seawater dries, the salt stays behind. It was in the water all along. This is a physical change because no new substance forms. When the nail rusts, a new substance forms: rust.</p></div>
             <div class="card reg" id="s24-sample2" data-label="reasoning"><p class="tag">Reasoning</p><p>The particle model shows the same salt, but iron joined to oxygen.</p></div>
           </div>
