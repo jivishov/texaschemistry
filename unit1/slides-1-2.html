@@ -566,6 +566,16 @@ html.flow #foot,html.flow #prog{display:none}
 .zflow .opts[data-lay="row"]{flex-wrap:wrap}
 .zflow .legend.lg2{grid-template-columns:max-content}
 .zflow .tn,.zflow .tc{min-width:460px}.zflow .pend{min-width:460px}
+/* a zoomed word bank (step 01b): the label on its own row, the chips in rows of half the bank, rounded up, so the last row holds at
+   least two chips (5 chips 3 + 2, 4 chips 2 + 2, 7 chips 4 + 3); the clone's flex wrap left one chip alone at the wider zoom */
+.zflow .bank{display:grid;grid-template-columns:repeat(3,max-content);justify-content:start;justify-items:start;align-items:center}
+.zflow .bank>b{grid-column:1/-1}
+.zflow .bank:not(:has(>span:nth-of-type(5))){grid-template-columns:repeat(2,max-content)}
+.zflow .bank:has(>span:nth-of-type(7)){grid-template-columns:repeat(4,max-content)}
+/* slide 22's five short chips fit one row zoomed: they keep it, under the label */
+#s22 .zflow .bank{display:flex}#s22 .zflow .bank>b{flex-basis:100%}
+/* slide 25's zoomed target row: the review line under the objective, so the objective takes the row's full width */
+.zflow .rate li{grid-template-columns:minmax(0,1fr);row-gap:4px}
 /* part: css-12 end */
 </style>
 </head>
@@ -2460,7 +2470,7 @@ D.sim('plan',function(host){return sim12(host,{S:PLS,PLAY:{},PMS:{},
     {show:"s12-c1",hide:"s12-pr",t:0.25,note:"The prediction's answer: boiling makes bubbles of water vapor, and that vapor is still water. No new substance: a physical change."},
     {show:"s12-rule",hide:"s12-c1",t:1.0,note:"Students copy the rule card: one clue alone does not prove a chemical change. The real sign is a new substance with new properties. Many clues together make a stronger case."},
     {show:"s12-check",hide:["s12-rule", "s12-tbody"],cls:{"s12-side": "wck"},t:0.75,note:"Hands up for A, B or C. The check stands alone: the rule card and the table's rows step back; the heading stays."},
-    {show:["s12-ans", "s12-tbody"],hide:"s12-q",cls:{"s12-c": "right", "s12-check": "done", "s12-side": ""},t:0.25,note:"The stem steps back for the answer (the 35-word budget). C is right: several clues agree, and new substances form. Heat, light and new ash together make a strong case. A (heat or light alone proves it): heat and light are only clues. A light bulb glows, and no new substance forms. B (the wood gets smaller): a change in size alone can be physical. The proof is the new substances, like ash. The table's rows come back. Teacher talk, if a student says warming proves it: warming happens in physical changes too; steam that condenses on a cold window warms the glass, and the water is still water."}
+    {show:["s12-ans", "s12-tbody"],hide:"s12-q",cls:{"s12-c": "right", "s12-check": "done", "s12-side": ""},t:0.25,note:"The stem steps back for the answer. C is right: several clues agree, and new substances form. Heat, light and new ash together make a strong case. A (heat or light alone proves it): heat and light are only clues. A light bulb glows, and no new substance forms. B (the wood gets smaller): a change in size alone can be physical. The proof is the new substances, like ash. The table's rows come back. Teacher talk, if a student says warming proves it: warming happens in physical changes too; steam that condenses on a cold window warms the glass, and the water is still water."}
   ]);</script>
 </section>
 

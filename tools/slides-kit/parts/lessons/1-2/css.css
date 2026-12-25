@@ -194,3 +194,13 @@
 .zflow .opts[data-lay="row"]{flex-wrap:wrap}
 .zflow .legend.lg2{grid-template-columns:max-content}
 .zflow .tn,.zflow .tc{min-width:460px}.zflow .pend{min-width:460px}
+/* a zoomed word bank (step 01b): the label on its own row, the chips in rows of half the bank, rounded up, so the last row holds at
+   least two chips (5 chips 3 + 2, 4 chips 2 + 2, 7 chips 4 + 3); the clone's flex wrap left one chip alone at the wider zoom */
+.zflow .bank{display:grid;grid-template-columns:repeat(3,max-content);justify-content:start;justify-items:start;align-items:center}
+.zflow .bank>b{grid-column:1/-1}
+.zflow .bank:not(:has(>span:nth-of-type(5))){grid-template-columns:repeat(2,max-content)}
+.zflow .bank:has(>span:nth-of-type(7)){grid-template-columns:repeat(4,max-content)}
+/* slide 22's five short chips fit one row zoomed: they keep it, under the label */
+#s22 .zflow .bank{display:flex}#s22 .zflow .bank>b{flex-basis:100%}
+/* slide 25's zoomed target row: the review line under the objective, so the objective takes the row's full width */
+.zflow .rate li{grid-template-columns:minmax(0,1fr);row-gap:4px}
