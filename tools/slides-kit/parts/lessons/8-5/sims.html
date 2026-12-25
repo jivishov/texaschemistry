@@ -314,9 +314,13 @@ sim85('ride',['sign','kids','call'],{sign:{kids:0,call:0},kids:{kids:1,call:0},c
        post's unit, so its crop is never cut back to the mark's left end */
     g.line(px-46,ym,px+12,ym,ink,6);g.line(px+12,ym,px+46,ym,ink,6);
     const mc=chipSize(g,[[['48 in',ink]]],36),mk=chipAt(g,[[['48 in',ink]]],px-54-mc.w,ym-mc.h/2,g.c('muted'),{px:36});
-    /* its unit: the post's top with the mark and the chip, down to 12 px above the sign (the sign stands below the chip, and the 52 in
-       rider's chip beside the mark's right end): a box the crop can hold whole (brief 01a) */
-    U.push([uni(rb(px-49,yG-56*s-1.5,63,by-12-(yG-56*s-1.5)),mk),'the height post']);
+    /* its unit: the post's top with the mark and the chip, down to the chip's foot, about 26 px above the sign's edge (the sign stands
+       below the chip, and the 52 in rider's chip beside the mark's right end): a box the crop can hold whole (brief 01a). With ub's 8 px
+       it is 132 px tall or more, so unit() never grows it about its centre down onto the sign: its extra height goes up, into the empty
+       sky above the post (brief 02). The crop's pad (12 px at most) then ends it 5 px or more above the sign's edge: no part of the sign
+       shows in the zoom */
+    const yb=by-30,yt=Math.min(yG-56*s-1.5,yb-116);
+    U.push([uni(rb(px-49,yt,63,yb-yt),mk),'the height post']);
     /* the riders: feet on the ground line, the top of the head at the rider's height */
     const xs=[.625,.77,.915].map(f=>R.x0+R.W*f),geoR=[];let RB=null;
     fade(g,vis(p.kids),()=>{RIDE.h.forEach((h,i)=>{const x=xs[i],H=h*s,hr=32,top=yG-H,hip=yG-.46*H,sh=top+2*hr+8;

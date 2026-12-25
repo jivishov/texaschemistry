@@ -231,7 +231,7 @@ S.append(slide('s01','t-cover','Solubility rules and precipitates','Lesson 8.5',
 # ---------- 2 hook: who may ride? (the deck's own everyday model; no chemistry; plan call 4)
 HL = [('A sign at a water slide gives a rule, then an exception.', None), ('Three riders wait. They are 52 in, 44 in and 50 in tall.', 'the riders'),
       ('Who may ride? Who must wait?', 'predict'), ('Two may ride. The 44 in rider must wait.', 'the call'), ('Which part of the sign decided for that rider?', 'prompt')]
-S.append(slide('s02','t-hook','Who may ride?','Hook','Reading §8.5 (an everyday model)',f'''    {sim('s02-sim','ride','The stairs of a water slide with a sign at their foot: Everyone may ride. Except: riders under 48 inches. Beside it a height post with a mark at 48 inches. Then three riders stand beside the post, 52, 44 and 50 inches tall. Then chips under them: may ride, must wait, may ride.')}
+S.append(slide('s02','t-hook','Who may ride?','Hook','Reading §8.5 (everyday model)',f'''    {sim('s02-sim','ride','The stairs of a water slide with a sign at their foot: Everyone may ride. Except: riders under 48 inches. Beside it a height post with a mark at 48 inches. Then three riders stand beside the post, 52, 44 and 50 inches tall. Then chips under them: may ride, must wait, may ride.')}
     <div class="card band fband" id="s02-band"><div class="stack">
 ''' + '\n'.join(f'      <p class="line" id="s02-l{k}"{(" data-label=" + js(l)) if l else ""}>{t}</p>' for k, (t, l) in enumerate(HL)) + '''
     </div></div>''',
