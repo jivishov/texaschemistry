@@ -1,6 +1,6 @@
 turn: implementer
-step: 01 (animations and deck, one lean step; brief briefs/01-deck-8-5.md)
-waiting_for: the in-session implementer (extra-high effort) to finish P1 to P3 and write reports/01-deck-8-5.md; then the orchestrator reviews
+step: 01a (fix round after review 01; brief briefs/01a-fix-8-5.md)
+waiting_for: the in-session implementer (high effort) to fix slide 18 soap sketch and 8.5.4 slides, and write reports/01a-fix-8-5.md; then the orchestrator reviews and writes the GATE MESSAGE
 resume: read this file, ASSIGNMENT.md, plan/8-5.md and the newest brief and report; continue from the step named above.
 
 ## Workshop 8.5 (Solubility rules and precipitates)
