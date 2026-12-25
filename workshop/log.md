@@ -423,3 +423,4 @@
 2026-12-25 orchestrator 00 (8.6): workshop setup on main d4edd1f, branch claude/workshop-unit8-8-6; no rejected deck; build --all reproduces all 26 decks byte-identical; ASSIGNMENT.md and status.md written for 8.6.
 2026-12-25 orchestrator 00 (8.6): lesson sheet lessons/8-6.md from the reading (data-simple), items.js at 4a72ae8, window.LIVE and the blueprint.
 2026-12-25 orchestrator 00 (8.6): plan revision 1 (plan/8-6.md): 26 slides, 12 checks, 7 animations with 42 stages; fidelity review next.
+2026-12-25 orchestrator 00 (8.6): fidelity review (own pass and an independent reviewer's 40 findings) applied as plan revision 2: new hook (plant food; 8.4's tea was too close), stacked ion columns (8.2's bars), wells as data, pipette fillers, goal tags, leaks fixed, 46 stages, periods 44.25 and 46.5. Brief 01 issued.
