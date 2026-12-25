@@ -179,22 +179,24 @@ function paintParts(g,L,P,I,playing){const c=g.ctx,keys=new Set(L.parts.map(q=>q
 /* every animation of 1.2: stages S, the plays PLAY {stage: the stage it plays from}, their lengths PMS, plan(g, stage, room, info, stats)
    -> {parts, units, facts, fits, mv (the moving points' positions)}, meta(stage) -> its facts. The draw records the last paint (stage,
    room, facts, texts, the smallest shape) and, during a play, each paint's moving points with its time (meta().motion) */
-function sim12(host,spec){const st=stats(),params={};spec.S.forEach((s,i)=>params[s]={i});let last={},MV=[],mvKey='';
+function sim12(host,spec){const st=stats(),params={};spec.S.forEach((s,i)=>params[s]={i});let last={},MV=[],mvKey='',durFrom=null,curDur=700;
   function draw(g,p,I){st.reset();const said_=[];SAID=said_;const R=room(host,I);panel(g,R);const s=I.stage;
     /* a frame that sets the stage already showing (the runtime keeps the stage before it as "from" and restarts the tween): drawn at
        rest, so nothing fades in or plays again; a real change has I.t equal to the tween's elapsed time */
-    if(!I.dry&&I.k<1&&I.from!==s&&I.t*1000-I.k*(spec.PMS[s]||700)>120)I=Object.assign({},I,{k:1,from:s});
+    if(!I.dry&&I.k<1&&I.from!==s&&I.t*1000-I.k*curDur>120)I=Object.assign({},I,{k:1,from:s});
     const playing=!I.dry&&spec.PLAY[s]===I.from&&I.k<1;
     const L=spec.plan(g,s,R,Object.assign({},I,{playing}),st);let prev=null;
     if(I.from&&I.from!==s&&I.k<1&&spec.S.includes(I.from))prev=spec.plan(g,I.from,R,Object.assign({},I,{stage:I.from,from:I.from,k:1,playing:false,prev:true}),stats());
     paintParts(g,L,prev,I,playing);
     if(!I.dry&&spec.PLAY[s]&&L.mv){const key=I.from+'>'+s;if(playing){if(mvKey!==key||!MV.length||MV[MV.length-1].k>I.k){MV=[];mvKey=key}MV.push({t:performance.now(),k:I.k,P:L.mv})}}
     last={stage:s,room:R.mode,R:[Math.round(R.W),Math.round(R.H)],facts:L.facts,fits:L.fits,texts:said_.slice(),minShape:st.min,playing};SAID=null}
-  return D.canvasSim(host,{stages:spec.S,params,dur:Object.fromEntries(spec.S.map(s=>[s,spec.PMS[s]||700])),draw,
+  const api=D.canvasSim(host,{stages:spec.S,params,dur:new Proxy({},{get:(o,s)=>(curDur=spec.PLAY[s]&&spec.PLAY[s]===durFrom&&spec.PMS[s]||700)}),draw,
     units:(p,I)=>{const R=room(host,I);const B=drawn(draw,p,I);return fitCrops(apart(enclose(spec.plan(g0(),I.stage,R,Object.assign({},I,{dry:true,from:I.stage,k:1,playing:false}),stats()).units,B)),B,host)},
     meta:(p,s)=>{const cur=last.stage===s;return Object.assign({stage:s,play:spec.PLAY[s]||null,playMs:spec.PMS[s]||null},spec.meta?spec.meta(s):{},
       {room:cur?last.room:null,R:cur?last.R:null,fits:cur?last.fits:null,facts:cur?last.facts:null,texts:cur?last.texts:null,minShape:cur?last.minShape:null,
-       motion:mvKey.endsWith('>'+s)?MV.map(m=>({t:Math.round(m.t*10)/10,k:Math.round(m.k*1000)/1000,P:m.P})):null,live:false})}})}
+       motion:mvKey.endsWith('>'+s)?MV.map(m=>({t:Math.round(m.t*10)/10,k:Math.round(m.k*1000)/1000,P:m.P})):null,live:false})}});
+  /* a change into a playing stage from any stage but its own start is a plain tween (700 ms): the runtime asks the length by the target only */
+  const set0=api.set;api.set=function(s,i){durFrom=api.get();return set0.call(api,s,i)};return api}
 
 /* ---------- the particle painter (plan section 4) ---------- */
 /* the deck's one scale: H's drawn radius 36 pm is 30 px (60 px across); A and B are slide 7's two unnamed kinds (1.1's tints) */
@@ -242,12 +244,13 @@ function pcheck(b,list){let touch=0,gap=Infinity,inside=Infinity;const A=list.ma
     for(let j=i+1;j<list.length;j++)for(const a of at)for(const q of A[j])gap=Math.min(gap,Math.hypot(q.x-a.x,q.y-a.y)-a.r-q.r)});
   return {touch:r1(touch),gap:isFinite(gap)?r1(gap):null,inside:r1(inside)}}
 /* the key row: a 60 px disc of each element's color with its symbol, then its name (36 px --ink); returns its box */
-const KEYD=60;
+const KEYD=60;/* a key disc is 60 px, a little more where the symbol's box (36 px bold) would reach past its edge (Cu: 62 px) */
+const keyR=(g,e)=>Math.max(KEYD/2,Math.ceil(Math.hypot(tw(g,e,36,700)/2,18)+1));
 function keyW(g,els){return els.reduce((a,e,i)=>a+KEYD+12+tw(g,ANAME[e],36)+(i?36:0),0)}
-function keyRow(g,els,x,y,st){let bx=null;els.forEach((e,i)=>{const r=KEYD/2;atomD(g,e,x+r,y+r,st,{r});const b=say(g,ANAME[e],x+KEYD+12,y+r,36);bx=uni2(bx,uni2(box(x,y,KEYD,KEYD),b));x=b.x1+36});return bx}
+function keyRow(g,els,x,y,st){let bx=null;els.forEach((e,i)=>{const r=keyR(g,e);atomD(g,e,x+r,y+r,st,{r});const b=say(g,ANAME[e],x+2*r+12,y+r,36);bx=uni2(bx,uni2(box(x,y,2*r,2*r),b));x=b.x1+36});return bx}
 /* the key as a column (where the room beside a box is narrow): one entry a row, 72 px apart */
-function keyCol(g,els,x,y,st){let bx=null;els.forEach((e,i)=>{const r=KEYD/2,yy=y+i*72;atomD(g,e,x+r,yy+r,st,{r});const b=say(g,ANAME[e],x+KEYD+12,yy+r,36);bx=uni2(bx,uni2(box(x,yy,KEYD,KEYD),b))});return bx}
-const keyColW=(g,els)=>KEYD+12+Math.max(...els.map(e=>tw(g,ANAME[e],36)));
+function keyCol(g,els,x,y,st){let bx=null;els.forEach((e,i)=>{const r=keyR(g,e),yy=y+i*72;atomD(g,e,x+r,yy+r,st,{r});const b=say(g,ANAME[e],x+2*r+12,yy+r,36);bx=uni2(bx,uni2(box(x,yy,2*r,2*r),b))});return bx}
+const keyColW=(g,els)=>Math.max(...els.map(e=>2*keyR(g,e)+12+tw(g,ANAME[e],36)));
 /* the particles of a box as parts, one per particle; a particle in the stage before (from) too moves from its place there when the
    stage plays (k eased), else it is drawn at rest */
 function pParts(g,P,b,list,fromList,st,k0,pre){const F=fromList?Object.fromEntries(fromList.map(p=>[p.id,p])):{};const mv={};pre=pre||'p:';
@@ -287,8 +290,8 @@ const BXHEAD={copper:'Copper',water:'Water',salt:'Table salt',saltwater:'Salt wa
 const BXBASE=s=>s.endsWith('R')&&s!=='lColor'?s.slice(0,-1):s.startsWith('l')?'saltwater':s;
 const LIM=[['lSize','drawn far too big'],['lNumber','far too few'],['lColor','the colors are a code'],['lMotion','held still']];
 const KEYGAP=24;
-function keyRowW(g,els){return els.reduce((a,e,i)=>a+KEYD+10+tw(g,ANAME[e],36)+(i?KEYGAP:0),0)}
-function keyRow2(g,els,x,y,st){let bx=null;els.forEach(e=>{const r=KEYD/2;atomD(g,e,x+r,y+r,st,{r});const b=say(g,ANAME[e],x+KEYD+10,y+r,36);bx=uni2(bx,uni2(box(x,y,KEYD,KEYD),b));x=b.x1+KEYGAP});return bx}
+function keyRowW(g,els){return els.reduce((a,e,i)=>a+2*keyR(g,e)+10+tw(g,ANAME[e],36)+(i?KEYGAP:0),0)}
+function keyRow2(g,els,x,y,st){let bx=null;els.forEach(e=>{const r=keyR(g,e);atomD(g,e,x+r,y+r,st,{r});const b=say(g,ANAME[e],x+2*r+10,y+r,36);bx=uni2(bx,uni2(box(x,y,2*r,2*r),b));x=b.x1+KEYGAP});return bx}
 D.sim('boxes',function(host){return sim12(host,{S:BXS,PLAY:{},PMS:{},
   plan(g,s,R,I,st){const parts=[],units=[],P=(key,draw,o)=>parts.push(Object.assign({key,draw},o||{}));
     const base=BXBASE(s),list=BX[base](),head=BXHEAD[base],els=BXK[base],y0=R.y0+(head?46:0),b=boxGeo(R.x0,y0,BXW,BXH);
@@ -418,7 +421,9 @@ function benchParts(g,P,R,s,I,st){const day=dayOf(s),withRead=s.startsWith('day'
   /* the readouts on day1, day4 and day8 only: they step to the new day's values as the play comes to rest */
   if(withRead){const dd=I.playing&&I.k<.85?from:day,row=SDAYS.find(r=>r.n===dd);
     P('readA:'+dd,()=>{lab(g,'Mass in dish A',L.xA+L.dw/2,L.readY,{align:'center',color:g.c('warm')});say(g,row.mass,L.xA+L.dw/2,L.readY+54,44,{align:'center'})});
-    P('readB:'+dd,()=>{lab(g,'Seen in dish B',L.xB+L.dw/2,L.readY,{align:'center',color:g.c('accent')});say(g,row.seen,L.xB+L.dw/2,L.readY+54,40,{align:'center'})});F.read={mass:row.mass,seen:row.seen}}
+    /* dish B's readout centred under the dish, moved left only as far as its longest line needs to stay inside the room */
+    const cxB=Math.min(L.xB+L.dw/2,R.x1-Math.max(tw(g,row.seen,40),tw(g,'Seen in dish B',36))/2);
+    P('readB:'+dd,()=>{lab(g,'Seen in dish B',cxB,L.readY,{align:'center',color:g.c('accent')});say(g,row.seen,cxB,L.readY+54,40,{align:'center'})});F.read={mass:row.mass,seen:row.seen}}
   P('cap:dish',()=>drawCap(g,L.cap,R.x0,L.capY));
   const units=[ub(box(R.x0,L.labY-18,R.W,L.benchY+18-(L.labY-18)+(withRead?L.readY+80-L.benchY:0)),'the dishes'),ub(box(R.x0,L.capY,Math.max(...L.cap.map(t=>tw(g,t,36))),capH(L.cap)),'the caption')];
   return {L,units,F,get:()=>({geoA,geoB,N,lvB,nailTop,nailN})}}
@@ -461,14 +466,14 @@ D.sim('dishes',function(host){return sim12(host,{S:DSS,PLAY:DPLAY,PMS:DPMS,
         P('chip:gas',()=>chip1(g,'water leaves as a gas',R.x0,Lb.y0+64,g.c('ink')));
         const w=list.find(p=>p.out),A=placed(b,w),ax=Math.max(...A.map(a=>a.x+a.r))+30,ay0=Math.max(...A.map(a=>a.y+a.r)),ay1=Math.min(...A.map(a=>a.y-a.r));
         P('arrow:gas',()=>arrow(g,ax,ay0,ax,ay1+10,g.c('ink'),5))}
-      P('key:'+dish,()=>keyCol(g,DKEY[dish],Lb.keyX,b.fy0,st));
+      const keyE=DKEY[dish].filter(e=>countE(list,e)>0);P('key:'+dish,()=>keyCol(g,keyE,Lb.keyX,b.fy0,st));
       P('cap:part',()=>drawCap(g,Lb.cap,R.x0,Lb.capY));
       units.push(ub(b.ext,'the box'));if(chipB){const w=list.find(p=>p.out),A=placed(b,w);units.push(ub(uni2(chipB,A.map(a=>box(a.x-a.r,a.y-a.r,2*a.r,2*a.r)).reduce(uni2)),'the water that leaves'))}
-      units.push(ub(box(Lb.keyX,b.fy0,keyColW(g,DKEY[dish]),DKEY[dish].length*72-12),'the key'));units.push(ub(box(R.x0,Lb.capY,Math.max(...Lb.cap.map(t=>tw(g,t,36))),capH(Lb.cap)),'the caption'));
+      units.push(ub(box(Lb.keyX,b.fy0,keyColW(g,keyE),keyE.length*72-12),'the key'));units.push(ub(box(R.x0,Lb.capY,Math.max(...Lb.cap.map(t=>tw(g,t,36))),capH(Lb.cap)),'the caption'));
       const inBox=list.filter(p=>!p.out),chk=pcheck(b,inBox);
       /* the risen particle: above the box's whole drawing, 16 px or more clear of it and of the chip */
       const out=list.filter(p=>p.out).map(p=>{const A=placed(b,p);return {clear:r1(b.ext.y0-Math.max(...A.map(a=>a.y+a.r))),chip:chipB?r1(Math.min(...A.map(a=>a.x-a.r))-chipB.x1):null,top:r1(Math.min(...A.map(a=>a.y-a.r))-R.y0)}});
-      facts={dish,day,label:dish==='A'?'Dish A':'Dish B, the nail\'s surface',particles:pfact(b,list),inBox:pfact(b,inBox).length,check:chk,out,key:DKEY[dish].map(e=>ANAME[e]),caption:Lb.capT,
+      facts={dish,day,label:dish==='A'?'Dish A':'Dish B, the nail\'s surface',particles:pfact(b,list),inBox:pfact(b,inBox).length,check:chk,out,key:keyE.map(e=>ANAME[e]),caption:Lb.capT,
         na:countE(list,'Na'),cl:countE(list,'Cl'),fe:countE(list,'Fe'),o:countE(list,'O'),water:list.filter(p=>p.kind==='water').length,
         rustO:dish==='B'?(list.find(p=>p.id==='rust')||{atoms:[]}).atoms.filter(a=>a.e==='O').length:0,pairs:list.filter(p=>p.kind==='oxygen pair').length,chip:chipB?'water leaves as a gas':null,box:{ext:b.ext,clear:b.clear}};
       return {parts,units,facts,fits:Lb.fits,mv:I.playing?mv:null}}
@@ -536,7 +541,7 @@ D.sim('snack',function(host){return sim12(host,{S:SNS,PLAY:{hot:'start'},PMS:{ho
        marshmallow clear of the flame's tip */
     const w=L.wrap,b=L.bar,M=L.mal,f=L.fire,k0=L.stick,px0=lerp(b.x0,w.x0+14,melt),px1=lerp(b.x1,w.x1-14,melt);
     const facts={melt,puddle:{inside:px0>=w.x0&&px1<=w.x1,height:r1(lerp(b.y1-b.y0,14,melt))},segments:melt===0,flame:s!=='cool',
-      mallow:s==='start'?'white':'black',onTip:k0.x1>M.x-M.w/2&&k0.x1<M.x&&Math.abs(k0.y1-M.y)<M.h/2,stickOut:k0.x0>=R.x1,clear:r1(f.tip-(M.y+M.h/2)),
+      mallow:s==='start'?'white':'black',onTip:Math.abs(k0.x1-M.x)<M.w/2-8&&Math.abs(k0.y1-M.y)<M.h/2-8&&k0.x0>M.x+M.w/2,stickOut:k0.x0>=R.x1,clear:r1(f.tip-(M.y+M.h/2)),
       sunOutside:L.sun.x+L.sun.r+22<L.ws.bx+(L.ws.tx-L.ws.bx)*(L.ws.by-L.sun.y)/(L.ws.by-L.ws.ty)};
     return {parts,units,facts,fits:L.fits,mv:I.playing?{bar:[r1((px0+px1)/2),r1(b.y1-lerp(b.y1-b.y0,14,easeS(I.k)))]}:null}}})});
 
@@ -626,7 +631,7 @@ const tagAt=(g,t,x,y)=>chip1(g,t,x,y,g.c('ink'));
 
 /* ---------- separate (slides 15, 16; the reading's separator, drawn for the projector) ---------- */
 const SPS=['mix','magnet','pour','filter','evap','evapDone','distill','distilled'];
-const SPLAY={magnet:'mix',filter:'pour',evapDone:'evap',distilled:'distill'},SPMS={magnet:1600,filter:2000,evapDone:2000,distilled:2500};
+const SPLAY={magnet:'mix',filter:'pour',evapDone:'evap',distilled:'distill'},SPMS={magnet:2200,filter:2000,evapDone:2000,distilled:2500};
 /* the filter's phases (fractions of the play): the beaker fades from the bench to its tilted pose at the funnel's rim (a lift and a turn
    would pass 400 px/s inside 2.5 s), then pours; drops fall from the stem 4 times a play; distilled's from the tube 5 times */
 const FPH={fade:[0,.3],pour:[.3,.86],sand:[.32,.76],left:[.32,.8],drip:[.38,1],drops:4},DDROPS=5;
