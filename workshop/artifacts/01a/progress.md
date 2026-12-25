@@ -16,4 +16,12 @@ Started 18:26 UTC. Time box 2.5 h (to about 20:56 UTC).
   (`<scratch>/bench1s`). Placement search: `<scratch>/dishb.js`, `dishb2.js`.
 - Item 4 (slide 2's footer "Reading §1.2 opener"), item 5 (Q3 options; slide 24 and chem.js PN), item 6 (`.mission span` balanced),
   item 7 (#s14 in the bank-label rule): done in the parts; to verify with the probes.
-- Next: commit and push checkpoint A; then the full suite to `<scratch>/suiteA`, xc12 on its walk, probes, rebuild27, sheets, report.
+- Checkpoint A pushed (4e21a347). Full suite `<scratch>/suiteA` on that deck: 21 of 23; xcheck the 18 of step 01 (same lines),
+  and readability: slide 12 had 40 words at frame 8 (the brief's stem, options and answer line together). Fixed by the deck's own
+  convention: the stem steps back on the answer frame (gen_slides.py, hide='s12-q'). Deck rebuilt: md5 e9ac2d9967868865b2498aede20dc71f.
+- Probes on e7d726bb (slide 12 f8 differs only by the stem): orphan12x 0 of 1121 blocks (the old deck: 1, slide 26 "methods");
+  nowrap12 no flag (193 frames, 813 zoom states, 3018 footer texts); ck12b all fit; bank12 slides 13 and 14 label row + one chip row;
+  no ellipsis; rebuild27 27 of 27 same md5.
+- Final (20:30 UTC): suite `<scratch>/suiteB` on e9ac2d99: 22 of 23, xcheck the same 18 lines; xc12 on its walk 100 of 100;
+  chem PASS 236 (spill guard 807 box-frames, none); orphan12x 0 of 1120; nowrap12 no flag; ck12b 50 of 50; rebuild27 27 of 27.
+  Sheets, bench sheet and frames in this folder; report `workshop/reports/01a-fix-1-2.md`. State: done, final commit next.

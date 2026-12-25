@@ -198,7 +198,7 @@ const PO={'s02-l1':['start','hot'],'s03-l1':['bare1','bare8'],'s06-pr1':['copper
       if(o.fb.split(/(?<=[.?!][”"’)]?)\s+/).some(x=>words(x)>14))bad.push('feedback '+o.l+' sentence over 14 words')});
     if(c.lay!=='col')bad.push('layout '+c.lay);
     CKV.push({sid,item,letter:L_,cuts});
-    ok(`slide ${sidx(sid)+1} (${item}): the stem, options, right option ${L_}, reason and feedback are the bank's${cuts.length?' (cuts listed: '+cuts.join(', ')+')':''}; options stacked`,!bad.length,{bad,deck:c,bank:B})}
+    ok(`slide ${sidx(sid)+1} (${item}): the stem, options, right option ${L_}, reason and feedback are ${OWN[item]?'the plan\'s own (revision 3)':'the bank\'s'}${cuts.length?' (cuts listed: '+cuts.join(', ')+')':''}; options stacked`,!bad.length,{bad,deck:c,bank:B})}
   ok(`the letters as built: slides 6 to 12 ${CKV.slice(0,7).map(c=>c.letter).join(', ')}; 15 to 18 ${CKV.slice(7).map(c=>c.letter).join(', ')} (call 15)`,CKV.map(c=>c.letter).join('')==='BCACBACABCA');
   ok(`${CK.filter(c=>!c.mode||c.mode==='quiz').length} checks, as the registry's ${REG.checks}`,CK.filter(c=>!c.mode||c.mode==='quiz').length===REG.checks);
   const P4=CK.filter(c=>/^s04-q/.test(c.id));
