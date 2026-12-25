@@ -6,10 +6,12 @@ revisited on slide 22); one and a half periods: period 1 = slides 1 to 12 (40.5 
 fill the rest), per-slide minutes in `parts/lessons/7-6/budget.json` (period 1: 0.5, 2.5, 3.5, 2, 2.5, 4, 4.25, 4.75, 4.25, 5, 3.75,
 3.5; period 2: 2.5, 5, 4.5, 4.5, 7.5, 1, 3.25, 3.25, 3.25, 5.5, 1, 0.5). Built by `python3 build.py 7 6` from `parts/shared/` and
 `parts/lessons/7-6/` (markers `01-head-76`, `css-76`, `02-runtime`, `02b-shared`, `sims-76`, `slides-76`);
-audited by `python3 suite.py 7 6 --theme both` (add `--matrix` once per workshop). {{SUITE}}
+audited by `python3 suite.py 7 6 --theme both` (add `--matrix` once per workshop). Step 02's run with it, on md5
+c0ae62169b880bb80a89c7ba9aa79f77 (338,565 bytes, 2,872 lines): 23 of 23 audit runs pass in both themes, xcheck 90 of 90, the zoom
+matrix 0 fails in 2,652 measured states a theme, layout overlap 0 with no baseline, chem 195 checks in each theme
 (`workshop/artifacts/02/`). The rejected older deck is `unit7/old-slides/slides-7-6.html` and was never read (nor hashed). 7.6 starts
 from `docs/handoff-7-1.md` (the engine, the color code, the bench, the routines) and `docs/handoff-7-4.md` (the copied engine, the
-chips, the side-column and tube-like drawings) and copies what it uses; lessons never import each other.
+chips, the side-column rule, the flask and bath drawings) and copies what it uses; lessons never import each other.
 
 **Running it and the clicker map.** Exactly as `docs/handoff-4-1-4-2.md` ("Run a deck", "Clicker map"): the same runtime and keys.
 In 7.6 the timers are on slides 3 (60 s, frame 7: the launch's starter "I think ____ of the gas is hydrogen, because ____." with its
@@ -237,7 +239,8 @@ every kelvin without a degree sign. The footers are one line each on every frame
 through 7.1); `chem.js` checks every crop against every label's glyphs on every frame. `zoomchecks.js` adds 13 checks to the audit's 2
 (each host's sub-units, the covers, slide 5's targets, word cards and legend, slide 11's rows, slide 15's rows and source line, slide
 12's box, rows, thread and Write card, the warm-up rows, slide 17's steps and phases, the captions, the side cards, rules, routines and
-checks). The audit: 553 zoomed states over 156 frames in each theme (re-flow 343, transform 210), min fill 63%, 17 Back tests. {{MATRIX}}
+checks). The audit: 553 zoomed states over 156 frames in each theme (re-flow 343, transform 210), min fill 63%, 17 Back tests. The matrix (12 viewport and
+scale combinations, 221 states each) 2,652 states a theme, 0 fails (`workshop/artifacts/02/zoom-matrix.txt`).
 
 ## Known limitations
 
@@ -263,7 +266,9 @@ checks). The audit: 553 zoomed states over 156 frames in each theme (re-flow 343
   `ENOENT` on `<out>/walk-light.json` (7.1's limitation, the suite's); step 02's dark run passed the other 16 audits. Run dark with `--theme both`.
 - The walk audit's shots catch eases near their start; the settled states are checked by layout (reduced motion), chem, zoom, the bench
   and the end-state sheets.
-{{SMALL}}
+- **The teacher's small-screen rule** (phone and tablet cells of the zoom matrix and the layout audits do not count; never make the
+  projected slide worse for them): the matrix's viewports are tablet 1024 × 768, laptop 1366 × 768 and 1536 × 864, projector
+  1920 × 1080 (no phone size); step 02's run had no fail in any cell, so nothing is waived.
 
 ## For the next work (the case file and Unit 8)
 
@@ -291,4 +296,4 @@ to 17"; the objective wording stays); the matrix rows C.10(C) ("Deck 7.6, slides
 ("Deck 7.6, slide 17"); the package line and the unit-wide sentence (above). No xcheck change: the C.10(C) row's 7.6 slides equal the
 union of 7.6.1 to 7.6.3, and its objectives cell ("§7.6.1 to §7.6.3") names them; slide 23's review lines name the same ranges; the
 C.9(C) row is not in the registry's `teks_rows`, so xcheck does not read it. The blueprint prints no check count or period split: xcheck
-asserts those against the registry and the deck ({{XCHECK}}). The dry run for `l76` is the README's 7.6 example.
+asserts those against the registry and the deck (90 of 90). The dry run for `l76` is the README's 7.6 example.

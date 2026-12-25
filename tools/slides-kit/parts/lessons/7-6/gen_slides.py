@@ -790,7 +790,7 @@ html = '<main id="stage">\n<div id="prog"><i></i></div>\n' + SPRITE + '\n' + '\n
 </body>
 </html>
 '''
-assert '…' not in html and '...' not in html
+assert '\u2026' not in html and '...' not in html
 assert 'GAPX' not in html
 assert len(S) == 24, len(S)
 open(OUT, 'w', encoding='utf-8').write(html)

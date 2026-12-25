@@ -1,6 +1,6 @@
 // Lesson 7.6: the explicit zoom checks of brief 01 (V3), run by audits/zoom.js after its two generic checks (every zoomed check shows
 // its options; every prompt on a routine slide is a unit), in 7.1's and 7.4's pattern. rec: one row per zoomed state {s, f, i, n, kind,
-// label, id, mode, fill, …}; has(s,f,pred) and cnt(s,f,pred) look rows up. Frame numbers are those of gen_slides.py (slides from 1,
+// label, id, mode, fill and the rest}; has(s,f,pred) and cnt(s,f,pred) look rows up. Frame numbers are those of gen_slides.py (slides from 1,
 // frames from 0). The frames of an animation slide with every host hidden are covers (a rule card, a check alone, a Watch, Finish-it or
 // history card, the driving question, the you-do card, the vapor-pressure rows): there the cover is the unit. Each animation's sub-units
 // are its own (sims.html units(), cropped by 6.6's rule as 7.1's: its own labels whole, no neighbour's text; chem.js checks every crop

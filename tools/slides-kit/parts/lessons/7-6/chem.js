@@ -206,7 +206,7 @@ const jac=(a,b)=>{const A=new Set(tok(a)),B=new Set(tok(b));let n=0;A.forEach(w=
   const dis=DT.map((t,i)=>({i,n:(t.match(/dissolv/gi)||[]).length})).filter(x=>x.n);
   const disOK=dis.length===1&&dis[0].i===14&&DT[14].includes('Some hydrogen dissolves in the water.')&&(DT[14].match(/dissolv/gi)||[]).length===2&&DT[14].includes('Very little hydrogen dissolves.');
   ok(`"dissolve" only in u76-s6's option (slide 15's option C and its feedback line) and the notes (${dis.map(x=>'slide '+(x.i+1)+' ×'+x.n).join(', ')}); none on any canvas`,disOK&&!canvasT.some(x=>/dissolv/i.test(x.t)),dis);
-  const ELL=/…|\.\.\./;const noteEll=NT.map((n,i)=>ELL.test(n.aside+' '+n.frames.join(' '))?i+1:null).filter(Boolean);
+  const ELL=/\u2026|\.\.\./;const noteEll=NT.map((n,i)=>ELL.test(n.aside+' '+n.frames.join(' '))?i+1:null).filter(Boolean);
   ok('no ellipsis in any slide text, feedback line, canvas text, zoom unit or note',!DT.some(t=>ELL.test(t))&&!canvasT.some(x=>ELL.test(x.t))&&!noteEll.length,{noteEll});
   const degK=[].concat(...DT.map((t,i)=>(t.match(/\d[\d.,]*\s*°\s*K\b/g)||[]).map(m=>'slide '+(i+1)+': '+m)),...canvasT.filter(x=>/\d\s*°\s*K\b/.test(x.t)).map(x=>x.at+': '+x.t));
   ok('every printed kelvin has no degree sign (slides, feedback and canvas)',!degK.length,degK);
@@ -438,7 +438,7 @@ const jac=(a,b)=>{const A=new Set(tok(a)),B=new Set(tok(b));let n=0;A.forEach(w=
   const BUD=JSON.parse(fs.readFileSync(path.join(__dirname,'budget.json'),'utf8'));
   const T=await page.evaluate(()=>({ids:Deck.slides.map(S=>S.id),periods:Deck.slides.map(S=>+S.el.dataset.period),titles:Deck.slides.map(S=>S.el.dataset.title),refs:Deck.slides.map(S=>S.el.dataset.ref),
     cls:Deck.slides.map(S=>[...S.el.classList].filter(c=>c!=='slide'&&c!=='current').join(' ')),mins:Deck.slides.map(S=>S.frames.map(f=>f.t||0)),checks:Deck.slides.filter(S=>S.el.querySelector('.card.check[id$="-check"]')).map(S=>S.id),
-    slots:Deck.slides.map(S=>!!S.el.querySelector('.timer')),ell:Deck.slides.filter(S=>/…/.test(S.el.textContent)).map(S=>S.id)}));
+    slots:Deck.slides.map(S=>!!S.el.querySelector('.timer')),ell:Deck.slides.filter(S=>/\u2026/.test(S.el.textContent)).map(S=>S.id)}));
   const per=T.mins.map(m=>m.reduce((a,b)=>a+b,0)),P1=per.slice(0,12).reduce((a,b)=>a+b,0),P2=per.slice(12).reduce((a,b)=>a+b,0);
   const PLM=[0.5,2.5,3.5,2,2.5,4,4.25,4.75,4.25,5,3.75,3.5,2.5,5,4.5,4.5,7.5,1,3.25,3.25,3.25,5.5,1,0.5];
   const FM={s02:[0.25,0.5,0.5,0.5,0.75],s03:[0.25,0.5,0.5,0.25,0.5,0.25,0.25,1],s04:[0.5,0.75,0.75],s05:[0.5,0.75,0.75,0.5],s06:[0.25,0.5,1,1,0.5,0.25,0.25,0.25],s07:[0.25,0.25,0.5,1,0.25,1,0.5,0.5],

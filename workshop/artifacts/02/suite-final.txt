@@ -1,0 +1,68 @@
+Step 02, item 6: the final suite on unit7/slides-7-6.html (md5 c0ae62169b880bb80a89c7ba9aa79f77).
+Command: python3 tools/slides-kit/suite.py 7 6 --theme both --matrix --out <scratch>/final (run in the background to its end; 2,310 s; exit 0).
+
+== 7.6: unit7/slides-7-6.html
+   out /tmp/claude-0/s/240194922473/scratchpad/impl01/final/7-6, theme both, matrix on
+  PASS  walk light          188.7 s  walk light: 156 states, max empty 31% (s15f4), PASS
+  PASS  walk dark           188.8 s  walk dark: 156 states, max empty 31% (s15f4), PASS
+  PASS  back light           77.9 s  back: 156 forward, 156 back, PASS
+  PASS  back dark            77.7 s  back: 156 forward, 156 back, PASS
+  PASS  fonts light          46.8 s  fonts: PASS
+  PASS  keys                 36.0 s  keys: PASS 48 checks
+  PASS  readability           3.0 s  readability: PASS
+  PASS  print                 2.0 s  print: PASS stage hidden=true, 24 slides, 156 frame lines, 19 PDF page(s)
+  PASS  render3d              2.1 s  render3d: PASS
+  PASS  extras                5.3 s  extras: PASS
+  PASS  chem                 16.3 s  chem76 (deck): PASS 195 checks
+  PASS  timing                1.0 s  timing: period 1 40.5 min, period 2 41.75 min, PASS
+  PASS  supgap                4.3 s  supgap: 70 symbol+charge pairs checked, PASS
+  PASS  zoom light          765.4 s  zoom light: 553 zoomed states over 156 frames (re-flow 343, transform 210), prompt 26, r800 1, animation 58, part 152, card 96, frames 1, bank 1, scale 7, check 24, wcard 7, legend 1, caprow 19, caption 32, rule 8, row 51, rail 24, li 42, handsup 3; min fill 63%; Back tests 17; PASS
+  PASS  zoom dark           768.1 s  zoom dark: 553 zoomed states over 156 frames (re-flow 343, transform 210), prompt 26, r800 1, animation 58, part 152, card 96, frames 1, bank 1, scale 7, check 24, wcard 7, legend 1, caprow 19, caption 32, rule 8, row 51, rail 24, li 42, handsup 3; min fill 63%; Back tests 17; PASS
+  PASS  click                28.6 s  click: 9 graded checks, 3 Predict-now questions, 47 assertions, PASS
+  PASS  layout light         42.7 s  layout light: 156 frames, 24 visible option lists (stacked 13, row 11), max empty 31% (s15f4), gate 33%, clipped or ellipsized text: 0, overlap: 0 intersections on 0 frames, no baseline (2940 boxes (2006 DOM boxes, 306 canvas labels, 628 canvas shapes), 0 covered canvas labels, 0 spheres scenes (live moments included), 12 of 12 canvas animations instrumented), live: 8 frames at two moments, PASS
+  PASS  layout dark          42.9 s  layout dark: 156 frames, 24 visible option lists (stacked 13, row 11), max empty 31% (s15f4), gate 33%, clipped or ellipsized text: 0, overlap: 0 intersections on 0 frames, no baseline (2940 boxes (2006 DOM boxes, 306 canvas labels, 628 canvas shapes), 0 covered canvas labels, 0 spheres scenes (live moments included), 12 of 12 canvas animations instrumented), live: 8 frames at two moments, PASS
+  PASS  xcheck                1.1 s  xcheck: 90 of 90 pass
+  PASS  contact light         3.4 s  contact sheets light: contact-light-1.png (100 shots, 3710 px tall), contact-light-2.png (56 shots, 2205 px tall)
+  PASS  contact dark          3.5 s  contact sheets dark: contact-dark-1.png (100 shots, 3710 px tall), contact-dark-2.png (56 shots, 2205 px tall)
+  PASS  zoomsheet light       2.3 s  zoom sheet light: zoomsheet-light-1.png (101 shots, 3710 px tall)
+  PASS  zoomsheet dark        2.3 s  zoom sheet dark: zoomsheet-dark-1.png (101 shots, 3710 px tall)
+== 7.6: 23 of 23 pass, 0 fail, 2310.0 s
+EXIT 0
+
+--- the zoom matrix lines (logs/zoom-light.log, logs/zoom-dark.log): 12 cells a theme, 221 zoomed states each, 0 fails; 2,652 states a theme (zoom-matrix.txt)
+
+--- chem.js alone in the dark theme (the suite runs it with no theme argument, so in light):
+DECK=unit7/slides-7-6.html OUT=<scratch>/chemdark node tools/slides-kit/parts/lessons/7-6/chem.js dark
+chem76 (deck): PASS 195 checks
+  PASS  dark theme: --vring #111a18 (the dark --slide): 8.59:1 on the water vapor's cyan, 14.47:1 on the hydrogen band; slide 5's vapor-pressure icon draws its 2 rings in it
+
+--- item 4: python3 tools/slides-kit/suite.py 7 6 --only walk,xcheck --theme light
+== 7.6: unit7/slides-7-6.html
+   out /tmp/claude-0/s/240194922473/scratchpad/impl01/x4/7-6, theme light, matrix off
+  PASS  walk light          189.7 s  walk light: 156 states, max empty 31% (s15f4), PASS
+  PASS  xcheck                1.5 s  xcheck: 90 of 90 pass
+== 7.6: 2 of 2 pass, 0 fail, 191.2 s
+
+--- the dark-only run before (item 5: suite.py 7 6 --theme dark, the same deck):
+== 7.6: unit7/slides-7-6.html
+   out /tmp/claude-0/s/240194922473/scratchpad/impl01/dark02/7-6, theme dark, matrix off
+  PASS  walk dark           189.4 s  walk dark: 156 states, max empty 31% (s15f4), PASS
+  PASS  back dark            77.7 s  back: 156 forward, 156 back, PASS
+  PASS  fonts dark           47.0 s  fonts: PASS
+  PASS  keys                 36.0 s  keys: PASS 48 checks
+  PASS  readability           3.0 s  readability: PASS
+  PASS  print                 2.0 s  print: PASS stage hidden=true, 24 slides, 156 frame lines, 19 PDF page(s)
+  PASS  render3d              2.0 s  render3d: PASS
+  PASS  extras                5.3 s  extras: PASS
+  PASS  chem                 16.8 s  chem76 (deck): PASS 195 checks
+  PASS  timing                1.2 s  timing: period 1 40.5 min, period 2 41.75 min, PASS
+  PASS  supgap                4.4 s  supgap: 70 symbol+charge pairs checked, PASS
+  PASS  zoom dark           223.2 s  zoom dark: 553 zoomed states over 156 frames (re-flow 343, transform 210), prompt 26, r800 1, animation 58, part 152, card 96, frames 1, bank 1, scale 7, check 24, wcard 7, legend 1, caprow 19, caption 32, rule 8, row 51, rail 24, li 42, handsup 3; min fill 63%; Back tests 17; PASS
+  PASS  click                28.2 s  click: 9 graded checks, 3 Predict-now questions, 47 assertions, PASS
+  PASS  layout dark          42.9 s  layout dark: 156 frames, 24 visible option lists (stacked 13, row 11), max empty 31% (s15f4), gate 33%, clipped or ellipsized text: 0, overlap: 0 intersections on 0 frames, no baseline (2940 boxes (2006 DOM boxes, 306 canvas labels, 628 canvas shapes), 0 covered canvas labels, 0 spheres scenes (live moments included), 12 of 12 canvas animations instrumented), live: 8 frames at two moments, PASS
+  FAIL  xcheck                1.0 s  Node.js v22.24.0
+  PASS  contact dark          3.4 s  contact sheets dark: contact-dark-1.png (100 shots, 3710 px tall), contact-dark-2.png (56 shots, 2205 px tall)
+  PASS  zoomsheet dark        2.4 s  zoom sheet dark: zoomsheet-dark-1.png (101 shots, 3710 px tall)
+== 7.6: 16 of 17 pass, 1 fail, 685.9 s
+EXIT 1
+(xcheck in the dark-only run: ENOENT on <out>/walk-light.json, the dark-only run having no light walk; the suite's known limitation)

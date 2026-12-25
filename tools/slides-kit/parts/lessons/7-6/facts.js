@@ -157,6 +157,6 @@ for(const st of ORDER.vapor)add('vapor',st,m=>{const c=m.cur||{},t=st==='v22'?22
   return [`vapor ${st}: ${c.discs} discs (${n} for ${roundDp(vpAt(t),3)} kPa, 5 at 22 °C), each ${m.color} with its inner ring, ${m.discPx} px; labels outside the gas space ${c.labelsOutside}; the chip "${c.chip}"`,
     c.discs===n&&m.discs===n&&m.color==='#4fc3dc'&&m.ring&&m.discPx>=60&&c.labelsOutside&&has(c.texts,'water: '+t+NB+'°C')&&c.discGap>=8,{discs:c.discs}]});
 
-const NO_MARKS=/…|\.\.\./;
+const NO_MARKS=/\u2026|\.\.\./;
 module.exports={READ,K,xAir,P_PEAK,P_REEF,SP,ATM,VP,AIR,SEA,vpAt,TK,R,RGAS,MM,PB,MG,T_IDO,T_WEDO,T_YOUDO,P_SEA,PEAK_M,REEF_M,WE1,WE2,WE6,BOX,we1,we2,we6,air,o2,tube,nH2,vrms,SLOW,screenRms,discPx,areaOf,vaN,
   ARITH,plain,roundDp,sigRound,sigOf,agrees,eq,near,contrast,PANEL76,NB,has,ORDER,LIVE,MOVES,TWEENS,STAGES,NO_MARKS,TUBE_T,vText,MIX_BARS};
