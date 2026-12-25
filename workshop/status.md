@@ -24,6 +24,13 @@ resume: read workshop/ASSIGNMENT.md, the GATE MESSAGE below, the teacher's reply
   - Item 3: after the merge, record the merge commit, deck md5, final suite and post-gate changes here and in FINAL.md, push, end the turn.
   - Item 4: the shell rules for every agent; no send_message or send_later.
 - **02, 2026-12-25:** main e92ceec2 (decks 8.5, 9.1, 11.1, 3.2) merged into the branch as 2d0f8d5f. Conflicts: registry.json (33 entries, each once, 2.3 last), log.md (every line kept), ASSIGNMENT.md and status.md (2.3's). `build.py --all`: 33 decks byte-identical. Brief `briefs/02-final-2-3.md`.
+  - **The implementer's final step:** d8fe7ebf, report `reports/02-final-2-3.md`. The deck is now a79b1c77, after two layout fixes at laptop and projector size, with no word changed:
+    - the word-bank chips each draw one pill;
+    - zoomed option rows keep the card's margin.
+
+    The final suite (both themes, matrix, strict gaps) passes 23 of 23.
+  - **Review 02** (`reviews/02-final-2-3.md`): accepted. My own rebuild gives 33 of 33 md5s.
+  - **Merge prep:** `FINAL.md` written, and `workshop/artifacts/` removed (kept in history at d8fe7ebf).
 
 ## GATE MESSAGE
 
